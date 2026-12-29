@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.WeylArea
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.RodCornerOrbit
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -236,12 +237,6 @@ private theorem first_smooth {ρ : OrbitPlane → ℝ} {p : OrbitPlane} (hρ : C
   apply directional_contDiffAt
   simpa using hρ
 
-private theorem determinant_smooth {q : OrbitPlane → OrbitMatrix} {p : OrbitPlane}
-    (hc : ∀ i j : OrbitSlot, ContDiffAt ℝ ∞ (fun y => q y i j) p) :
-    ContDiffAt ℝ ∞ (fun y => (q y).det) p := by
-  simp_rw [Matrix.det_fin_two]
-  exact ((hc 0 0).mul (hc 1 1)).sub ((hc 0 1).mul (hc 1 0))
-
 theorem conjugacy_smooth (q : OrbitPlane → OrbitMatrix) (ρ : OrbitPlane → ℝ) {p : OrbitPlane}
     (hd : 0 < (q p).det) (hc : ∀ i j : OrbitSlot, ContDiffAt ℝ ∞ (fun y => q y i j) p)
     (hρ : ContDiffAt ℝ ∞ ρ p) :
@@ -253,7 +248,7 @@ theorem conjugacy_smooth (q : OrbitPlane → OrbitMatrix) (ρ : OrbitPlane → �
   let R (y : OrbitPlane) := √(q y).det
   let w₀ (y : OrbitPlane) := (B y * first ρ 0 y - A y * first ρ 1 y) / R y
   let w₁ (y : OrbitPlane) := (D y * first ρ 0 y - C y * first ρ 1 y) / R y
-  have hR : ContDiffAt ℝ ∞ R p := (determinant_smooth hc).sqrt hd.ne'
+  have hR : ContDiffAt ℝ ∞ R p := (TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_det hc).sqrt hd.ne'
   have hRn : R p ≠ 0 := (Real.sqrt_pos.mpr hd).ne'
   have h₀ : ContDiffAt ℝ ∞ w₀ p :=
     (((hc 0 1).mul (first_smooth hρ 0)).sub ((hc 0 0).mul (first_smooth hρ 1))).div hR hRn
@@ -292,7 +287,7 @@ private theorem weylFactor_smooth {q : OrbitPlane → OrbitMatrix} {ρ : OrbitPl
   have hb : ContDiffAt ℝ ∞ (fun y => 2*q y 0 1 * first ρ 0 y * first ρ 1 y) p :=
     (((contDiffAt_const (c := (2:ℝ))).mul (hc 0 1)).mul h₀).mul h₁
   have hc' : ContDiffAt ℝ ∞ (fun y => q y 0 0 * (first ρ 1 y)^2) p := (hc 0 0).mul (h₁.pow 2)
-  exact (determinant_smooth hc).div ((ha.sub hb).add hc') hn.ne'
+  exact (TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_det hc).div ((ha.sub hb).add hc') hn.ne'
 
 private theorem conformal_gram_from_hodge (q : Matrix (Fin 2) (Fin 2) ℝ)
     (α : Fin 2 → ℝ) (hs : q 0 1 = q 1 0) (hd : 0 < q.det)

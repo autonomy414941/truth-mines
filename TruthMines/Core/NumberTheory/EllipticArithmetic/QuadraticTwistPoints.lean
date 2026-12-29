@@ -153,14 +153,27 @@ private theorem anti_fixed_short_twist_equation
       ring
     _ = _ := by rw [h0]; ring
 
+/-- Compatibility of the short Weierstrass equation with change of coefficients. -/
+theorem shortWeierstrassCurve_map_ringHom
+    {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (A B : R) :
+    (shortWeierstrassCurve A B).map f = shortWeierstrassCurve (f A) (f B) := by
+  ext <;> simp [shortWeierstrassCurve,WeierstrassCurve.map]
+
+/-- The actual discriminant scales by the sixth power of the twist radicand. -/
+theorem shortWeierstrassCurve_twist_delta
+    {R : Type*} [CommRing R] (A B e : R) :
+    (shortWeierstrassCurve (e^2*A) (e^3*B)).Δ =
+      e^6*(shortWeierstrassCurve A B).Δ := by
+  simp [shortWeierstrassCurve,WeierstrassCurve.Δ,WeierstrassCurve.b₂,
+    WeierstrassCurve.b₄,WeierstrassCurve.b₆,WeierstrassCurve.b₈]
+  ring
+
 /-- A nonzero quadratic twist preserves ellipticity of a short Weierstrass model. -/
 theorem short_twist_elliptic (A B e : K)
     [(shortWeierstrassCurve A B).IsElliptic] (he : e ≠ 0) :
     (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)).IsElliptic := by
   have hd : (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)).Δ =
-      e ^ 6 * (shortWeierstrassCurve A B).Δ := by
-    simp only [shortWeierstrassCurve_Δ]
-    ring
+      e ^ 6 * (shortWeierstrassCurve A B).Δ := shortWeierstrassCurve_twist_delta A B e
   rw [WeierstrassCurve.isElliptic_iff, hd]
   exact ((isUnit_iff_ne_zero.mpr he).pow 6).mul (shortWeierstrassCurve A B).isUnit_Δ
 
@@ -199,7 +212,8 @@ private theorem short_twist_transport_some
         Point.some (s ^ 2 * x + 0) (s ^ 3 * y + s ^ 2 * 0 * x + 0) h' := ⟨_, rfl⟩
   simpa only [mul_zero, zero_mul, add_zero, hs, hs3] using raw
 
-private theorem anti_fixed_short_twist_point_descent
+/-- Anti-invariant points in the quadratic extension descend on the quadratic twist. -/
+theorem anti_fixed_short_twist_point_descent
     [FiniteDimensional K L] [IsGalois K L] [DecidableEq K] (d : Module.finrank K L = 2)
     (g : L ≃ₐ[K] L) (hg : g ≠ 1) (A B e : K) [(shortWeierstrassCurve A B).IsElliptic]
     (he : e ≠ 0) (s : L) (hs0 : s ≠ 0) (hsg : g s = -s) (hs : s ^ 2 = algebraMap K L e)

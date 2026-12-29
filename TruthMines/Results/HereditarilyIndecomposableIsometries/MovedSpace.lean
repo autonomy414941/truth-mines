@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.InvariantSubspace
 
 /-!
@@ -13,7 +14,8 @@ vectors it spans the whole space.
 
 @[expose] public section
 
-open Module Set TruthMines.Results.MazurRotationFiniteRankIsometry
+open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 

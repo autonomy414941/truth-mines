@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierTransport.Statement
 public import TruthMines.Results.FourierCritical.Statement
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.CriticalFourierDisk
 
-open TruthMines.EvenSlicing
+open TruthMines.Core.Analysis.SlicedTransport
 
 def realize {d : ℕ} (μ : Measure (Disk d)) := μ.map Subtype.val
 
@@ -36,7 +36,7 @@ end TruthMines.CriticalFourierDisk
 
 namespace TruthMines.Results.CriticalFourierDisk
 
-open MeasureTheory Real TruthMines.EvenSlicing TruthMines.SlicingSharpness
+open MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
 open TruthMines.FourierTransport TruthMines.FourierCritical TruthMines.CriticalFourierDisk
 
 def Claim.upper : Prop :=

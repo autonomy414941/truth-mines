@@ -10,6 +10,7 @@ section. The square of the two geometric vector bundles and their bases is
 Cartesian for every base morphism, not just for flat morphisms. -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (localBasis)
 namespace TruthMines.Core.Geometry.EtaleMotives
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
@@ -49,7 +50,7 @@ abbrev chartMap (A : Pair f E d) := Spec.map (CommRingCat.ofHom A.graded.toRingH
 theorem chartCartesian (A : Pair f E d) :
     IsPullback (chartMap A) (VectorTotalSpace.chartProjection ((Scheme.Modules.pullback f).obj E) d A.framed)
       (VectorTotalSpace.chartProjection E d A.target) (f.resLE _ _ A.property) := by
-  have H := VectorTotalSpace.framedAffine_cartesian A.scalar (Relative.localBasis E d (le_refl A.target))
+  have H := VectorTotalSpace.framedAffine_cartesian A.scalar (localBasis E d (le_refl A.target))
     ((pulledSectionBasis f A.target.property.choose_spec.2.some A.target.property.choose_spec.1
       A.property).reindex Equiv.ulift.symm)
   apply H.of_iso (Iso.refl _) (Iso.refl _) A.source.property.isoSpec.symm A.target.val.property.isoSpec.symm

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.InducedActions
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpace
 
@@ -18,6 +19,7 @@ moved by a finitely generated subgroup.
 @[expose] public section
 
 open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 

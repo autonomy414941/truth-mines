@@ -1,7 +1,10 @@
 module
 
 public import TruthMines.Core.Automata.MergeGraph
-public import TruthMines.Results.TripleRendezvous.EdgeCounts
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Uncrossing rectangles of slowly merging pairs
@@ -14,7 +17,7 @@ large, without iterating intersections of cliques.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open Finset TruthMines.Core.Automata
 open scoped Classical
 
 namespace TruthMines.Results.FourRendezvous
@@ -68,10 +71,10 @@ lemma Rectangle.combine (h : Rectangle A R t X Y) (g : Rectangle A R t U V)
 
 omit [DecidableEq Q] in
 lemma Rectangle.right_le (h : Rectangle A R t X Y) {D : ℕ}
-    (hd : ∀ x ∈ R, #(neighbors (Slow A t) R x) ≤ D) : Y.card ≤ D := by
+    (hd : ∀ x ∈ R, #(bipartiteAbove (Slow A t) R x) ≤ D) : Y.card ≤ D := by
   obtain ⟨x,hx⟩ := h.xl
-  exact (card_le_card (show Y ⊆ neighbors (Slow A t) R x from
-    fun y hy => mem_neighbors.mpr ⟨h.right hy,h.cross x hx y hy⟩)).trans (hd x (h.left hx))
+  exact (card_le_card (show Y ⊆ bipartiteAbove (Slow A t) R x from
+    fun y hy => (mem_bipartiteAbove _).mpr ⟨h.right hy,h.cross x hx y hy⟩)).trans (hd x (h.left hx))
 
 /-- The linear term rewards total size. The quadratic term controls
 the cost of uncrossing two different rectangles. -/

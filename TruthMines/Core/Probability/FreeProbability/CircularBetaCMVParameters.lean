@@ -160,7 +160,8 @@ def circularCMVParameterLaw (s : ℝ) : (n : ℕ)→Measure (Fin (n+1)→ℂ)
   | n+1=>Measure.map (fun p : ℂ×(Fin (n+1)→ℂ)=>(Fin.cons p.1 p.2 : Fin (n+2)→ℂ))
       ((complexDiskLaw (s*(n+1))).prod (circularCMVParameterLaw s n))
 
-private theorem measurable_consCoefficients (n : ℕ) :
+/-- Measurability of prepending one coefficient to a finite vector. -/
+theorem measurable_consCoefficients (n : ℕ) :
     Measurable (fun p : ℂ×(Fin (n+1)→ℂ)=>(Fin.cons p.1 p.2 : Fin (n+2)→ℂ)) := by
   apply Measurable.of_eval
   intro i

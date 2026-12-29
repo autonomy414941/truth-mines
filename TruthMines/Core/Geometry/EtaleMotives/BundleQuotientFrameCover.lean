@@ -10,9 +10,10 @@ public import TruthMines.Core.Geometry.EtaleMotives.RelativeTwistDiagram
 
 A common affine is subordinate to a frame of each sheaf. Restrictions of
 its quotient map agree even when the independently chosen frames do not. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (chartGraded chart_scalar chart_generator)
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading (linearGraded linearGraded_generator linearGraded_scalar linearGraded_surjective)
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra TopologicalSpace.Opens
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Quotient
 open Relative
 universe u
@@ -74,7 +75,7 @@ theorem graded_naturality (q : E ⟶ F) {A B : Index E F e f} (h : A ≤ B) :
   change chartGraded F f (U := A.src) (V := B.src) h (linearGraded _ z) =
     linearGraded (sections q A.tgt.val.val) (chartGraded E e (U := A.tgt) (V := B.tgt) h z)
   induction z using SymmetricAlgebra.induction with
-  | algebraMap a => rw [linearGraded_scalar,chart_scalar,chart_scalar,linearGraded_scalar]
+  | algebraMap a => rw [linearGraded_scalar,chart_scalar,chart_scalar,linearGraded_scalar]; rfl
   | ι v =>
     rw [linearGraded_generator,chart_generator,chart_generator,linearGraded_generator]
     exact congrArg (ι _ _) (PresheafOfModules.naturality_apply q.val

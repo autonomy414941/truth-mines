@@ -1,0 +1,25 @@
+module
+
+public import TruthMines.Results.NumberFieldLucasNonWieferich.Statement
+import TruthMines.Results.NumberFieldLucasNonWieferich.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions for `TruthMines.Results.NumberFieldLucasNonWieferich`
+
+Public theorem proofs discharging `TruthMines.Results.NumberFieldLucasNonWieferich.Claim`.
+-/
+
+namespace TruthMines.Results.NumberFieldLucasNonWieferich
+
+public theorem numberFieldLucasNonWieferichProgressionBound : Claim.numberFieldLucasNonWieferichProgressionBound :=
+  TruthMines.NumberFieldLucasNonWieferich.numberFieldLucasNonWieferichProgressionBound_proved
+
+public theorem numberFieldLucasNonWieferichProgressionBoundMasser : Claim.numberFieldLucasNonWieferichProgressionBoundMasser :=
+  TruthMines.NumberFieldLucasNonWieferich.numberFieldLucasNonWieferichProgressionBoundMasser_proved
+
+public theorem numberFieldLucasNonWieferichInfiniteIff : Claim.numberFieldLucasNonWieferichInfiniteIff :=
+  TruthMines.NumberFieldLucasNonWieferich.numberFieldLucasNonWieferichInfiniteIff_proved
+
+end TruthMines.Results.NumberFieldLucasNonWieferich

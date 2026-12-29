@@ -8,6 +8,7 @@ The indexing order is inclusion of *ambient* affine opens. Containment of
 their traces on the centre need not imply containment of the ambient opens.
 The common refinement below is therefore chosen around the ambient image
 of the point of the scheme-theoretic overlap. -/
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry TopologicalSpace.Opens
 open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

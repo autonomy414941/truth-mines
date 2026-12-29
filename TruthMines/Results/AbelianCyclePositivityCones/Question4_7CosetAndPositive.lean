@@ -23,6 +23,8 @@ This file establishes:
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+
 open TruthMines.Core.Geometry.Hodge
 
 /-! ### 1. `2 × 2` determinant, Boolean product summation, and double-site involutions -/

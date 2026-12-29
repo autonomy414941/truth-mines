@@ -15,7 +15,7 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
-open Projectivization Projectivization.Relative
+open Projectivization
 namespace NormalDeformation
 open VectorTotalSpace.Universal
 variable {X : Scheme.{u}} (I : X.IdealSheafData)

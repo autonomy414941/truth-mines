@@ -343,7 +343,7 @@ merging word. [PairBounds.lean](PairBounds.lean) gives two cases.
   lies in a short image, so each has at least $2n/3$ slow neighbors.
   This gives $6t\le n^2$.
 * Otherwise the fast graph within every short image has small maximum
-  degree. Apply the [sparse reachable-pair count](../CompressWithAnother/Reachable.lean)
+  degree. Apply the [sparse reachable-pair count](../../Core/Automata/ReachablePairs/Bounds.lean)
   to obtain $2t\le c^2$. Here $3c\le2n$ since $v$ has no fiber of size four.
 
 At this same corank the [triple estimates](../TripleRendezvous/README.md)

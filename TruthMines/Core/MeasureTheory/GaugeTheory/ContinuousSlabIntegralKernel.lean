@@ -106,13 +106,14 @@ def kernelToL2 :
     (Lp ℂ (2 : ℝ≥0∞) μ) (ContinuousMap.toLp 2 μ ℂ)).comp (kernelToContinuous μ)
 
 omit [SecondCountableTopology X] in
-theorem kernelToL2_pairedKernel (φ ψ : C(X, ℂ)) :
-    kernelToL2 μ (FiniteKernelTrace.pairedOuterKernel φ ψ) =
-      rankOne ℂ (ContinuousMap.toLp 2 μ ℂ φ) (ContinuousMap.toLp 2 μ ℂ ψ) := by
+/-- A separated kernel already acts by a single inner product before
+passing its continuous representative to the Hilbert space. -/
+theorem kernelToContinuous_pairedKernel (φ ψ : C(X, ℂ)) :
+    kernelToContinuous μ (FiniteKernelTrace.pairedOuterKernel φ ψ) =
+      (innerSL ℂ (ContinuousMap.toLp 2 μ ℂ ψ)).smulRight φ := by
   apply ContinuousLinearMap.ext
   intro f
-  change toLp2 μ (kernelToContinuous μ (FiniteKernelTrace.pairedOuterKernel φ ψ) f) = _
-  rw [rankOne_apply]
+  change kernelToContinuous μ _ f = ⟪toLp2 μ ψ, f⟫_ℂ • φ
   have hInner : ⟪toLp2 μ ψ, f⟫_ℂ = ∫ y, star (ψ y) * f y ∂μ := by
     rw [L2.inner_def]
     apply integral_congr_ae
@@ -120,15 +121,23 @@ theorem kernelToL2_pairedKernel (φ ψ : C(X, ℂ)) :
     change (toLp2 μ ψ : X → ℂ) y = ψ y at hy
     rw [hy, RCLike.inner_apply]
     exact mul_comm _ _
-  have hf : kernelToContinuous μ (FiniteKernelTrace.pairedOuterKernel φ ψ) f = ⟪toLp2 μ ψ, f⟫_ℂ • φ := by
-    apply ContinuousMap.ext
-    intro x
-    rw [kernelToContinuous_apply, ContinuousMap.smul_apply, smul_eq_mul, hInner,
-      mul_comm (∫ y, star (ψ y) * f y ∂μ) (φ x), ← integral_const_mul]
-    apply integral_congr_ae
-    exact Filter.Eventually.of_forall fun y => by
-      simp only [FiniteKernelTrace.pairedOuterKernel, ContinuousMap.coe_mk, mul_assoc]
-  rw [hf, map_smul]
+  apply ContinuousMap.ext
+  intro x
+  rw [kernelToContinuous_apply, ContinuousMap.smul_apply, smul_eq_mul, hInner,
+    mul_comm (∫ y, star (ψ y) * f y ∂μ) (φ x), ← integral_const_mul]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun y => by
+    simp only [FiniteKernelTrace.pairedOuterKernel, ContinuousMap.coe_mk, mul_assoc]
+
+omit [SecondCountableTopology X] in
+theorem kernelToL2_pairedKernel (φ ψ : C(X, ℂ)) :
+    kernelToL2 μ (FiniteKernelTrace.pairedOuterKernel φ ψ) =
+      rankOne ℂ (ContinuousMap.toLp 2 μ ℂ φ) (ContinuousMap.toLp 2 μ ℂ ψ) := by
+  apply ContinuousLinearMap.ext
+  intro f
+  change toLp2 μ (kernelToContinuous μ (FiniteKernelTrace.pairedOuterKernel φ ψ) f) = _
+  rw [kernelToContinuous_pairedKernel, ContinuousLinearMap.smulRight_apply, map_smul]
+  rfl
 
 
 end

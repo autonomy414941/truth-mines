@@ -1,7 +1,7 @@
 # 3D Periodic Incompressible Euler: Local Strong Well-Posedness, Energy Conservation, and Beale–Kato–Majda Criterion
 
 This directory implements **Track 10, item 2** (`fluid-kinetic-pde`,
-`TruthMines/Core/FOUNDATIONS.md`) under `TruthMines.Core.Analysis.FluidKinetic.Euler`.
+`TruthMines/Core/README.md`, formerly `FOUNDATIONS.md`) under `TruthMines.Core.Analysis.FluidKinetic.Euler`.
 It proves unconditional local strong `H^m` (`m ≥ 3`) well-posedness, exact kinetic-energy
 conservation, maximal-interval continuation, and the original **Beale–Kato–Majda (1984)**
 blow-up / continuation criterion for the 3D unforced periodic incompressible Euler equations

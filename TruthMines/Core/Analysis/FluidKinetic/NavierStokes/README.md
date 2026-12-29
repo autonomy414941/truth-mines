@@ -1,7 +1,7 @@
 # 3D Periodic Incompressible Navier–Stokes: Leray–Hopf Weak Solutions, Local Strong Well-Posedness, Beale–Kato–Majda, and Prodi–Serrin Criteria
 
 This directory implements **Track 10, item 2** (`fluid-kinetic-pde`,
-`TruthMines/Core/FOUNDATIONS.md`) under `TruthMines.Core.Analysis.FluidKinetic.NavierStokes`.
+`TruthMines/Core/README.md`, formerly `FOUNDATIONS.md`) under `TruthMines.Core.Analysis.FluidKinetic.NavierStokes`.
 It establishes the spectral convective form and dual Sobolev estimates, global existence and
 uniqueness of finite-dimensional Fourier–Leray Galerkin approximations, global existence of
 Leray–Hopf weak solutions with the strong energy inequality, the 3D Biot–Savart and

@@ -8,6 +8,8 @@ public import TruthMines.Results.MomentSlicing.Restore
 
 @[expose] public section
 
+open TruthMines.Core.MeasureTheory.WeakMoment
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
@@ -15,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
 
 variable {d : ℕ} {L t q s M : ℝ} {μ ν : Measure (Space d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]

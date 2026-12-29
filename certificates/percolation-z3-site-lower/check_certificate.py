@@ -100,9 +100,34 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional exact full_extensions count to check.",
     )
+    parser.add_argument(
+        "--match-certificate",
+        type=Path,
+        default=None,
+        help="Optional reference certificate.txt that must match header, counts, vector, and 9x9 matrix exactly.",
+    )
     args = parser.parse_args(argv)
 
     cert = parse_certificate(args.certificate)
+    if args.match_certificate is not None:
+        ref = parse_certificate(args.match_certificate)
+        for field in (
+            "length",
+            "max_detour",
+            "base_ppm",
+            "rank_mode",
+            "group_limit",
+            "orbit_representatives",
+            "full_extensions",
+            "vector",
+            "matrix",
+        ):
+            if cert[field] != ref[field]:
+                print(
+                    f"NOT CERTIFIED: regenerated certificate field {field} "
+                    f"does not match reference certificate"
+                )
+                return 1
     length = int(cert["length"])
     base_ppm = int(cert["base_ppm"])
     target_ppm = base_ppm if args.target_ppm is None else args.target_ppm

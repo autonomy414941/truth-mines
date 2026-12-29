@@ -25,6 +25,8 @@ This file resolves the second half of Max Rempel's Question 4.7
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+
 open TruthMines.Core.Geometry.Hodge
 
 /-! ### 1. Elementary calculus of `hermiteTopSymBlock` and the `k = g` boundary case -/

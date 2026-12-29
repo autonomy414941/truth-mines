@@ -1,10 +1,10 @@
 schema_version = 1
 family = "periodic-billiards-in-the-forty-five-degree-cone"
-description = "Exact scaled-integer and symbolic unfolding certificate establishing a periodic billiard trajectory in every triangle inside the 45-degree angular cone."
+description = "Exact scaled-integer and symbolic unfolding certificate for stable periodic billiard trajectories on the angular cone alpha in (0, 5/8], |d| <= 1/64 (beta = pi/4 + d*alpha, gamma = 3*pi/4 - alpha*(1+d) > 90 deg, containing no right triangles; obtuse leaves gamma in (90, 100) deg rely on Schwartz's 100 Degree Theorem; for alpha > 5/8, Schwartz covers obtuse triangles, Fagnano covers acute triangles, and right triangles have no stable periodic paths by Hooper's theorem)."
 
 [[claims]]
 id = "complete-45-degree-angular-cone"
-summary = "Replays the exact literal reflection controls, cusp phase rectangles, and finite scaled-integer subdivision cover of the 45-degree angular cone."
+summary = "Replays the exact literal reflection controls, cusp phase rectangles, and finite scaled-integer subdivision cover on alpha in (0, 5/8], |d| <= 1/64 (relying on Schwartz's 100 Degree Theorem on obtuse-angle leaves)."
 tier = "standard"
 
 [[claims.inputs]]
@@ -21,7 +21,7 @@ sha256 = "b95c0cfc2d5a6b9ec07c17ea665b8a0225aa19797e1bd6d5223a6fb0cb28014c"
 
 [[claims.inputs]]
 path = "compact.py"
-sha256 = "7764f41a08d173e672e2b1d58e5166838539219de8cf7d321f7466e177fff18d"
+sha256 = "0a9d62afbd31cd5a25925031a5e0a41da6b728154c5fb2472ae1fac23b7edee3"
 
 [[claims.inputs]]
 path = "cusp.py"

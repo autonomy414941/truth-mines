@@ -5,12 +5,12 @@ public import Mathlib.Data.Matrix.Basic
 public import TruthMines.Results.SmoothExtremalKerrUniqueness.OuterAlignedBochnerPackage4
 
 /-!
-# Extended Horizon-Collar Axisymmetry, General Twist/Conjugate Pullbacks, & Global Axial Twist `u₃`
+# Extended Horizon-Collar Axisymmetry, Corotating Horizon Frame, & Global Axial Twist `u₃`
 
 Bridges the global exterior rotational symmetry `A : GlobalSmoothExteriorAxisymmetry4 S` across an
 open two-sided horizon-collar neighborhood `W_ball = S₀.Ψ₃ '' exteriorBall3 r_ball`
-(`max S₀.r_in (1 / 2) < r_ball < 1`, containing `S₀.Q ∪ S₀.horizonSection3`), establishes the
-general `4D` diffeomorphism pullback laws for `twistOneForm4` and `weylConjugateOneForm4`, and
+(`max S₀.r_in (1 / 2) < r_ball < 1`, containing `S₀.Q ∪ S₀.horizonSection3`), applies the
+pullback laws of `WeylOneFormPullbacks4` to the corotating chart, and
 integrates `twistOneForm4 S₀.g Z_ext` via `exists_smooth_potential_on_exteriorBall3` to obtain the
 global `C^∞` `S¹`-invariant axial Ernst twist potential `u₃ : W_ball → ℝ` with exact Near-Horizon
 Extremal Kerr (`NHEK`) horizon profile
@@ -28,516 +28,6 @@ namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
-
-/-! ### 1. General `4D` diffeomorphism pullback laws for `twistOneForm4` & `weylConjugateOneForm4` -/
-
-lemma bilinForm4_pullback_mulVec_eq (Φ : Vec4 → Vec4) (G : Sym2Field4) (z u v : Vec4) :
-    bilinForm4 (pullbackSym2_4 Φ G z) u v =
-      bilinForm4 (G (Φ z)) ((jacobianMat4 Φ z).mulVec u) ((jacobianMat4 Φ z).mulVec v) := by
-  unfold bilinForm4
-  simp_rw [pullbackSym2_4_apply]
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-  ring
-
-lemma isSmoothLorentzianMetric4_pullback_on
-    {g : Sym2Field4} {U_src U_dst : Set Vec4} {Φ : Vec4 → Vec4}
-    (hU_src : IsOpen U_src)
-    (hg : IsSmoothLorentzianMetric4 g U_dst)
-    (hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ U_src)
-    (hΦ_maps : MapsTo Φ U_src U_dst)
-    (hJ_unit : ∀ z ∈ U_src, IsUnit (jacobianMat4 Φ z).det) :
-    IsSmoothLorentzianMetric4 (pullbackSym2_4 Φ g) U_src := by
-  refine
-    { open_domain := hU_src
-      smooth := fun a b => ?_
-      lorentzian := fun z hz => ?_ }
-  · have hfn : (fun z => pullbackSym2_4 Φ g z a b) = fun z =>
-        ∑ m : Fin 4, ∑ n : Fin 4,
-          jacobianMat4 Φ z m a * g (Φ z) m n * jacobianMat4 Φ z n b := by
-      ext z; exact pullbackSym2_4_apply Φ g z a b
-    rw [hfn]
-    have hJ_cd : ∀ m d : Fin 4,
-        ContDiffOn ℝ (⊤ : ℕ∞) (fun z => jacobianMat4 Φ z m d) U_src := fun m d =>
-      contDiffOn_pderiv4_top d hU_src ((coordCLM4 m).contDiff.comp_contDiffOn hΦ_cd)
-    exact ContDiffOn.sum fun m _ => ContDiffOn.sum fun n _ =>
-      ((hJ_cd m a).mul ((hg.smooth m n).comp hΦ_cd hΦ_maps)).mul (hJ_cd n b)
-  · have hJz_u := hJ_unit z hz
-    have hlor := hg.lorentzian (Φ z) (hΦ_maps hz)
-    have hmat : pullbackSym2_4 Φ g z =
-        (jacobianMat4 Φ z).transpose * g (Φ z) * jacobianMat4 Φ z := rfl
-    refine
-      { symm := isSymm_pullbackSym2_4 hlor.symm
-        det_neg := by
-          rw [hmat, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
-          nlinarith [hlor.det_neg, sq_pos_of_ne_zero hJz_u.ne_zero]
-        timelike_split := by
-          obtain ⟨t, ht_quad, ht_orth⟩ := hlor.timelike_split
-          refine ⟨(jacobianMat4 Φ z)⁻¹.mulVec t, ?_, ?_⟩
-          · unfold quadForm4 at ht_quad ⊢
-            rw [bilinForm4_pullback_mulVec_eq, Matrix.mulVec_mulVec,
-              Matrix.mul_nonsing_inv _ hJz_u, Matrix.one_mulVec]
-            exact ht_quad
-          · intro u hu_orth hu_ne
-            have hJu_orth :
-                bilinForm4 (g (Φ z)) t ((jacobianMat4 Φ z).mulVec u) = 0 := by
-              rw [← hu_orth, bilinForm4_pullback_mulVec_eq, Matrix.mulVec_mulVec,
-                Matrix.mul_nonsing_inv _ hJz_u, Matrix.one_mulVec]
-            have hJu_ne : (jacobianMat4 Φ z).mulVec u ≠ 0 := by
-              intro h0
-              apply hu_ne
-              have h1 := congr_arg ((jacobianMat4 Φ z)⁻¹).mulVec h0
-              rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hJz_u,
-                Matrix.one_mulVec, Matrix.mulVec_zero] at h1
-            unfold quadForm4
-            rw [bilinForm4_pullback_mulVec_eq]
-            exact ht_orth _ hJu_orth hJu_ne }
-
-lemma isKillingField4_pullback_on
-    {g : Sym2Field4} {U_src U_dst : Set Vec4} {Φ : Vec4 → Vec4}
-    {X_src X_dst : VecField4}
-    (hU_src : IsOpen U_src)
-    (hg : IsSmoothLorentzianMetric4 g U_dst)
-    (hX_dst : IsKillingField4 X_dst g U_dst)
-    (hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ U_src)
-    (hΦ_maps : MapsTo Φ U_src U_dst)
-    (hJ_unit : ∀ z ∈ U_src, IsUnit (jacobianMat4 Φ z).det)
-    (hX_src_cd : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => X_src z μ) U_src)
-    (hpush : ∀ z ∈ U_src, (jacobianMat4 Φ z).mulVec (X_src z) = X_dst (Φ z)) :
-    IsKillingField4 X_src (pullbackSym2_4 Φ g) U_src := by
-  refine
-    { smooth := hX_src_cd
-      killing := fun z hz a b => ?_ }
-  let J := jacobianMat4 Φ z
-  have hJu := hJ_unit z hz
-  have hΦz : Φ z ∈ U_dst := hΦ_maps hz
-  have hΦ_d : DifferentiableAt ℝ Φ z :=
-    ((hΦ_cd.contDiffAt (hU_src.mem_nhds hz)).of_le (by simp)).differentiableAt one_ne_zero
-  have hJ_cd : ∀ m d : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => jacobianMat4 Φ w m d) U_src :=
-    fun m d => contDiffOn_pderiv4_top d hU_src ((coordCLM4 m).contDiff.comp_contDiffOn hΦ_cd)
-  have hJ_d : ∀ m d : Fin 4, DifferentiableAt ℝ (fun w => jacobianMat4 Φ w m d) z := fun m d =>
-    (((hJ_cd m d).contDiffAt (hU_src.mem_nhds hz)).of_le (by simp)).differentiableAt one_ne_zero
-  have hXs_d : ∀ c : Fin 4, DifferentiableAt ℝ (fun w => X_src w c) z := fun c =>
-    (((hX_src_cd c).contDiffAt (hU_src.mem_nhds hz)).of_le (by simp)).differentiableAt one_ne_zero
-  have hg_d : ∀ m n : Fin 4, DifferentiableAt ℝ (fun y => g y m n) (Φ z) := fun m n =>
-    (((hg.smooth m n).contDiffAt (hg.open_domain.mem_nhds hΦz)).of_le
-      (by simp)).differentiableAt one_ne_zero
-  have hXd_d : ∀ m : Fin 4, DifferentiableAt ℝ (fun y => X_dst y m) (Φ z) := fun m =>
-    (((hX_dst.smooth m).contDiffAt (hg.open_domain.mem_nhds hΦz)).of_le
-      (by simp)).differentiableAt one_ne_zero
-  -- Differentiate `∑_c jacobianMat4 Φ w m c * X_src w c = X_dst (Φ w) m` at `z`:
-  have hpush_deriv : ∀ (d m : Fin 4),
-      (∑ c : Fin 4,
-        (pderiv4 d (fun w => jacobianMat4 Φ w m c) z * X_src z c +
-         J m c * pderiv4 d (fun w => X_src w c) z)) =
-      ∑ r : Fin 4, pderiv4 r (fun y => X_dst y m) (Φ z) * J r d := by
-    intro d m
-    have hev : (fun w => ∑ c : Fin 4, jacobianMat4 Φ w m c * X_src w c) =ᶠ[nhds z]
-        fun w => X_dst (Φ w) m := by
-      filter_upwards [hU_src.mem_nhds hz] with w hw
-      have := congr_fun (hpush w hw) m
-      simpa [Matrix.mulVec, dotProduct] using this
-    have hlhs := pderiv4_eq_of_eventuallyEq hev d
-    rw [pderiv4_sum Finset.univ (fun c _ => (hJ_d m c).fun_mul (hXs_d c)) d] at hlhs
-    have hsum_prod :
-        (∑ c : Fin 4, pderiv4 d (fun w => jacobianMat4 Φ w m c * X_src w c) z) =
-        ∑ c : Fin 4,
-          (pderiv4 d (fun w => jacobianMat4 Φ w m c) z * X_src z c +
-           J m c * pderiv4 d (fun w => X_src w c) z) :=
-      Finset.sum_congr rfl fun c _ => pderiv4_mul (hJ_d m c) (hXs_d c) d
-    rw [hsum_prod, pderiv4_comp_vec4 (hXd_d m) hΦ_d d] at hlhs
-    exact hlhs
-  have hJ_comm : ∀ (m c d : Fin 4),
-      pderiv4 c (fun w => jacobianMat4 Φ w m d) z =
-        pderiv4 d (fun w => jacobianMat4 Φ w m c) z := fun m c d =>
-    pderiv4_comm c d
-      (((((coordCLM4 m).contDiff.comp_contDiffOn hΦ_cd).contDiffAt
-        (hU_src.mem_nhds hz)).of_le (by simp)))
-  -- Compute `pderiv4 c (pullbackSym2_4 Φ g · a b) z`:
-  have hpb_deriv : ∀ c : Fin 4,
-      pderiv4 c (fun w => pullbackSym2_4 Φ g w a b) z =
-        ∑ m : Fin 4, ∑ n : Fin 4,
-          (pderiv4 c (fun w => jacobianMat4 Φ w m a) z * g (Φ z) m n * J n b +
-           J m a * (∑ r : Fin 4, pderiv4 r (fun y => g y m n) (Φ z) * J r c) * J n b +
-           J m a * g (Φ z) m n * pderiv4 c (fun w => jacobianMat4 Φ w n b) z) := by
-    intro c
-    have hfn : (fun w => pullbackSym2_4 Φ g w a b) = fun w =>
-        ∑ m : Fin 4, ∑ n : Fin 4,
-          jacobianMat4 Φ w m a * g (Φ w) m n * jacobianMat4 Φ w n b := by
-      ext w; exact pullbackSym2_4_apply Φ g w a b
-    rw [hfn]
-    have hgn : ∀ m n : Fin 4, DifferentiableAt ℝ (fun w => g (Φ w) m n) z :=
-      fun m n => (hg_d m n).comp z hΦ_d
-    rw [pderiv4_sum Finset.univ
-      (fun m _ => DifferentiableAt.fun_sum fun n _ =>
-        ((hJ_d m a).fun_mul (hgn m n)).fun_mul (hJ_d n b)) c]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [pderiv4_sum Finset.univ
-      (fun n _ => ((hJ_d m a).fun_mul (hgn m n)).fun_mul (hJ_d n b)) c]
-    refine Finset.sum_congr rfl fun n _ => ?_
-    rw [pderiv4_mul ((hJ_d m a).fun_mul (hgn m n)) (hJ_d n b) c,
-        pderiv4_mul (hJ_d m a) (hgn m n) c,
-        pderiv4_comp_vec4 (hg_d m n) hΦ_d c]
-    dsimp only [J]
-    ring
-  unfold lieDerivMetric4
-  simp_rw [hpb_deriv, pullbackSym2_4_apply]
-  -- Match with `∑_{m, n} J m a * J n b * lieDerivMetric4 X_dst g (Φ z) m n = 0`:
-  have htarget0 :
-      (∑ m : Fin 4, ∑ n : Fin 4,
-        J m a * J n b * lieDerivMetric4 X_dst g (Φ z) m n) = 0 := by
-    simp_rw [hX_dst.killing (Φ z) hΦz, mul_zero, Finset.sum_const_zero]
-  have htarget_rew :
-      (∑ m : Fin 4, ∑ n : Fin 4,
-        J m a * J n b * lieDerivMetric4 X_dst g (Φ z) m n) =
-      (∑ m : Fin 4, ∑ n : Fin 4,
-        J m a * J n b * ∑ r : Fin 4, X_dst (Φ z) r * pderiv4 r (fun y => g y m n) (Φ z)) +
-      (∑ ρ : Fin 4, (∑ n : Fin 4, g (Φ z) ρ n * J n b) *
-        (∑ m : Fin 4, pderiv4 m (fun y => X_dst y ρ) (Φ z) * J m a)) +
-      (∑ ρ : Fin 4, (∑ m : Fin 4, J m a * g (Φ z) m ρ) *
-        (∑ n : Fin 4, pderiv4 n (fun y => X_dst y ρ) (Φ z) * J n b)) := by
-    unfold lieDerivMetric4
-    simp only [Fin.sum_univ_four]
-    ring
-  rw [← htarget0, htarget_rew]
-  have hXr_eq : ∀ r : Fin 4, X_dst (Φ z) r = ∑ c : Fin 4, J r c * X_src z c := by
-    intro r
-    have := congr_fun (hpush z hz) r
-    simpa [Matrix.mulVec, dotProduct] using this.symm
-  simp_rw [hXr_eq, ← hpush_deriv, hJ_comm]
-  simp only [Fin.sum_univ_four]
-  ring
-
-/-- General open-set pullback law for `twistOneForm4`: under any `C^∞` local diffeomorphism
-`Φ : U_src → U_dst` pushing `X_src` forward to a Killing vector field `X_dst` of `g`,
-`(Φ^* ω^{X_dst})_a = (det DΦ / |det DΦ|) * ω^{X_src}_a`. -/
-lemma pullback_twistOneForm4_on_open
-    {g : Sym2Field4} {U_src U_dst : Set Vec4} {Φ : Vec4 → Vec4}
-    {X_src X_dst : VecField4}
-    (hU_src : IsOpen U_src)
-    (hg : IsSmoothLorentzianMetric4 g U_dst)
-    (hX_dst : IsKillingField4 X_dst g U_dst)
-    (hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ U_src)
-    (hΦ_maps : MapsTo Φ U_src U_dst)
-    (hJ_unit : ∀ z ∈ U_src, IsUnit (jacobianMat4 Φ z).det)
-    (hX_src_cd : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => X_src z μ) U_src)
-    (hpush : ∀ z ∈ U_src, (jacobianMat4 Φ z).mulVec (X_src z) = X_dst (Φ z))
-    {x : Vec4} (hx : x ∈ U_src) (a : Fin 4) :
-    let J := jacobianMat4 Φ x
-    (∑ σ : Fin 4, J σ a * twistOneForm4 g X_dst (Φ x) σ) =
-      (J.det / |J.det|) * twistOneForm4 (pullbackSym2_4 Φ g) X_src x a := by
-  intro J
-  let h := pullbackSym2_4 Φ g
-  have hh_lor : IsSmoothLorentzianMetric4 h U_src :=
-    isSmoothLorentzianMetric4_pullback_on hU_src hg hΦ_cd hΦ_maps hJ_unit
-  have hXs_kill : IsKillingField4 X_src h U_src :=
-    isKillingField4_pullback_on hU_src hg hX_dst hΦ_cd hΦ_maps hJ_unit hX_src_cd hpush
-  have hJu : IsUnit J.det := hJ_unit x hx
-  have hJ_ne : J.det ≠ 0 := hJu.ne_zero
-  have hJ_abs_ne : |J.det| ≠ 0 := abs_ne_zero.mpr hJ_ne
-  have hΦx : Φ x ∈ U_dst := hΦ_maps hx
-  have hdet_h : (h x).det = J.det ^ 2 * (g (Φ x)).det := by
-    change ((jacobianMat4 Φ x).transpose * g (Φ x) * jacobianMat4 Φ x).det = _
-    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]; ring
-  have hsdet_g_pos : 0 < Real.sqrt (-(g (Φ x)).det) :=
-    Real.sqrt_pos.mpr (neg_pos.mpr (hg.lorentzian (Φ x) hΦx).det_neg)
-  have hsdet_g_ne : Real.sqrt (-(g (Φ x)).det) ≠ 0 := ne_of_gt hsdet_g_pos
-  have hsdet_h :
-      Real.sqrt (-(h x).det) = |J.det| * Real.sqrt (-(g (Φ x)).det) := by
-    have h1 : -(h x).det = J.det ^ 2 * (-(g (Φ x)).det) := by rw [hdet_h]; ring
-    rw [h1, Real.sqrt_mul (sq_nonneg J.det), Real.sqrt_sq_eq_abs]
-  -- 1. Lowered 1-form pullback:
-  have hlow_eq : ∀ z ∈ U_src, ∀ b : Fin 4,
-      covectorLower4 h X_src z b =
-        ∑ μ : Fin 4, jacobianMat4 Φ z μ b * covectorLower4 g X_dst (Φ z) μ := by
-    intro z hz b
-    unfold covectorLower4 h
-    simp_rw [pullbackSym2_4_apply]
-    have hlhs :
-        (∑ c : Fin 4,
-          (∑ m : Fin 4, ∑ n : Fin 4, jacobianMat4 Φ z m b * g (Φ z) m n *
-            jacobianMat4 Φ z n c) * X_src z c) =
-        ∑ m : Fin 4, jacobianMat4 Φ z m b *
-          ∑ n : Fin 4, g (Φ z) m n * ((jacobianMat4 Φ z).mulVec (X_src z)) n := by
-      simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun m _ => ?_
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun n _ => by ring
-    rw [hlhs, hpush z hz]
-  -- 2. Covariant curl pullback via `covDerivCovec4_killing_eq_half_curl`:
-  have hcurl_eq : ∀ c d : Fin 4,
-      covDerivCovec4 h X_src x c d =
-        ∑ γ : Fin 4, ∑ δ : Fin 4,
-          J γ c * J δ d * covDerivCovec4 g X_dst (Φ x) γ δ := by
-    intro c d
-    rw [covDerivCovec4_killing_eq_half_curl hh_lor hXs_kill hx c d]
-    have hXd_flat_cd : ∀ μ : Fin 4,
-        ContDiffOn ℝ (⊤ : ℕ∞) (fun w => covectorLower4 g X_dst w μ) U_dst :=
-      fun μ => ContDiffOn.sum fun ρ _ => (hg.smooth μ ρ).mul (hX_dst.smooth ρ)
-    have hΦ_d : DifferentiableAt ℝ Φ x :=
-      ((hΦ_cd.contDiffAt (hU_src.mem_nhds hx)).of_le (by simp)).differentiableAt one_ne_zero
-    have hp_low : ∀ p q : Fin 4,
-        pderiv4 p (fun z => covectorLower4 h X_src z q) x =
-          ∑ μ : Fin 4,
-            (pderiv4 p (pderiv4 q (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-             J μ q * ∑ γ : Fin 4, J γ p *
-               pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) := by
-      intro p q
-      have hev : (fun z => covectorLower4 h X_src z q) =ᶠ[nhds x]
-          fun z => ∑ μ : Fin 4, pderiv4 q (fun u => Φ u μ) z *
-            covectorLower4 g X_dst (Φ z) μ := by
-        filter_upwards [hU_src.mem_nhds hx] with z hz using hlow_eq z hz q
-      rw [pderiv4_eq_of_eventuallyEq hev p]
-      have hterm_d : ∀ μ : Fin 4,
-          DifferentiableAt ℝ (fun z => pderiv4 q (fun u => Φ u μ) z) x ∧
-          DifferentiableAt ℝ (fun z => covectorLower4 g X_dst (Φ z) μ) x := by
-        intro μ
-        have hΦμ_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun u => Φ u μ) U_src :=
-          (coordCLM4 μ).contDiff.comp_contDiffOn hΦ_cd
-        have h1 : DifferentiableAt ℝ (pderiv4 q (fun u => Φ u μ)) x :=
-          (((contDiffOn_pderiv4_top q hU_src hΦμ_cd).contDiffAt
-            (hU_src.mem_nhds hx)).of_le (by simp)).differentiableAt one_ne_zero
-        have h2 : DifferentiableAt ℝ (fun w => covectorLower4 g X_dst w μ) (Φ x) :=
-          (((hXd_flat_cd μ).contDiffAt (hg.open_domain.mem_nhds hΦx)).of_le
-            (by simp)).differentiableAt one_ne_zero
-        exact ⟨h1, h2.comp x hΦ_d⟩
-      rw [pderiv4_sum Finset.univ (fun μ _ => (hterm_d μ).1.fun_mul (hterm_d μ).2) p]
-      refine Finset.sum_congr rfl fun μ _ => ?_
-      rw [pderiv4_mul (hterm_d μ).1 (hterm_d μ).2 p]
-      have hXdμ_d : DifferentiableAt ℝ (fun w => covectorLower4 g X_dst w μ) (Φ x) :=
-        (((hXd_flat_cd μ).contDiffAt (hg.open_domain.mem_nhds hΦx)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      rw [pderiv4_comp_vec4 hXdμ_d hΦ_d p]
-      have hcomm_mul :
-          (∑ γ : Fin 4, pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x) *
-            jacobianMat4 Φ x γ p) =
-          ∑ γ : Fin 4, J γ p *
-            pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x) :=
-        Finset.sum_congr rfl fun γ _ => mul_comm _ _
-      rw [hcomm_mul]; rfl
-    rw [hp_low c d, hp_low d c]
-    have hcomm_Φ : ∀ μ : Fin 4,
-        pderiv4 c (pderiv4 d (fun z => Φ z μ)) x =
-          pderiv4 d (pderiv4 c (fun z => Φ z μ)) x := fun μ =>
-      pderiv4_comm c d
-        ((((coordCLM4 μ).contDiff.comp_contDiffOn hΦ_cd).contDiffAt
-          (hU_src.mem_nhds hx)).of_le (by simp))
-    simp_rw [hcomm_Φ, ← Finset.sum_sub_distrib]
-    have hsimp :
-        (1 / 2 : ℝ) * (∑ μ : Fin 4,
-          ((pderiv4 d (pderiv4 c (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-            J μ d * ∑ γ : Fin 4, J γ c *
-              pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) -
-           (pderiv4 d (pderiv4 c (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-            J μ c * ∑ γ : Fin 4, J γ d *
-              pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)))) =
-        ∑ γ : Fin 4, ∑ δ : Fin 4,
-          J γ c * J δ d *
-            ((1 / 2 : ℝ) *
-              (pderiv4 γ (fun w => covectorLower4 g X_dst w δ) (Φ x) -
-               pderiv4 δ (fun w => covectorLower4 g X_dst w γ) (Φ x))) := by
-      have hsub : ∀ μ : Fin 4,
-          (pderiv4 d (pderiv4 c (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-            J μ d * ∑ γ : Fin 4, J γ c *
-              pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) -
-          (pderiv4 d (pderiv4 c (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-            J μ c * ∑ γ : Fin 4, J γ d *
-              pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) =
-          (∑ γ : Fin 4, J γ c * J μ d *
-            pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) -
-          (∑ δ : Fin 4, J μ c * J δ d *
-            pderiv4 δ (fun w => covectorLower4 g X_dst w μ) (Φ x)) := by
-        intro μ
-        have hcancel :
-            (pderiv4 d (pderiv4 c (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-              J μ d * ∑ γ : Fin 4, J γ c *
-                pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) -
-            (pderiv4 d (pderiv4 c (fun z => Φ z μ)) x * covectorLower4 g X_dst (Φ x) μ +
-              J μ c * ∑ γ : Fin 4, J γ d *
-                pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) =
-            J μ d * (∑ γ : Fin 4, J γ c *
-              pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) -
-            J μ c * (∑ γ : Fin 4, J γ d *
-              pderiv4 γ (fun w => covectorLower4 g X_dst w μ) (Φ x)) := by ring
-        rw [hcancel]
-        congr 1
-        · rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => by ring
-        · rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => by ring
-      simp_rw [hsub, Finset.sum_sub_distrib]
-      rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
-      simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun δ _ => by ring
-    rw [hsimp]
-    refine Finset.sum_congr rfl fun γ _ => Finset.sum_congr rfl fun δ _ => ?_
-    rw [← covDerivCovec4_killing_eq_half_curl hg hX_dst hΦx γ δ]
-  -- 3. Contract with `leviCivita4` via `sum_leviCivita4_mul_four_eq_det`:
-  have hnum_eq :
-      (∑ p : Fin 4, h x a p * twistDualVec4 h X_src x p) =
-      J.det * ∑ σ : Fin 4, J σ a *
-        (∑ α : Fin 4, g (Φ x) σ α * twistDualVec4 g X_dst (Φ x) α) := by
-    unfold twistDualVec4
-    simp_rw [hlow_eq x hx, hcurl_eq]
-    have hh_entry : ∀ p : Fin 4,
-        h x a p = ∑ σ : Fin 4, ∑ α : Fin 4, J σ a * g (Φ x) σ α * J α p :=
-      fun p => pullbackSym2_4_apply Φ g x a p
-    simp_rw [hh_entry]
-    let Z_low : Fin 4 → ℝ := covectorLower4 g X_dst (Φ x)
-    let C_cov : Fin 4 → Fin 4 → ℝ := covDerivCovec4 g X_dst (Φ x)
-    have hstep_cd : ∀ p m : Fin 4,
-        (∑ c : Fin 4, ∑ d : Fin 4,
-          leviCivita4 p m c d * (∑ μ : Fin 4, J μ m * Z_low μ) *
-            (∑ γ : Fin 4, ∑ δ : Fin 4, J γ c * J δ d * C_cov γ δ)) =
-        (∑ μ : Fin 4, J μ m * Z_low μ) *
-          ∑ γ : Fin 4, ∑ δ : Fin 4, C_cov γ δ *
-            (∑ c : Fin 4, ∑ d : Fin 4, J γ c * J δ d * leviCivita4 p m c d) := by
-      intro p m
-      set L_m : ℝ := ∑ μ : Fin 4, J μ m * Z_low μ
-      have h1 : ∀ c : Fin 4,
-          (∑ d : Fin 4,
-            leviCivita4 p m c d * L_m *
-              (∑ γ : Fin 4, ∑ δ : Fin 4, J γ c * J δ d * C_cov γ δ)) =
-          L_m * ∑ γ : Fin 4, ∑ δ : Fin 4, C_cov γ δ *
-            (J γ c * ∑ d : Fin 4, J δ d * leviCivita4 p m c d) := by
-        intro c
-        have h2 : ∀ d : Fin 4,
-            leviCivita4 p m c d * L_m *
-              (∑ γ : Fin 4, ∑ δ : Fin 4, J γ c * J δ d * C_cov γ δ) =
-            ∑ γ : Fin 4, ∑ δ : Fin 4,
-              L_m * (C_cov γ δ * (J γ c * (J δ d * leviCivita4 p m c d))) := by
-          intro d; simp only [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-        simp_rw [h2]; rw [Finset.mul_sum, Finset.sum_comm]
-        refine Finset.sum_congr rfl fun γ _ => ?_
-        rw [Finset.mul_sum, Finset.sum_comm]
-        refine Finset.sum_congr rfl fun δ _ => ?_
-        simp only [Finset.mul_sum]
-      simp_rw [h1, ← Finset.mul_sum]
-      congr 1; rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun γ _ => ?_
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun δ _ => ?_
-      simp only [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-    let S_cd : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ :=
-      fun p m γ δ => ∑ c : Fin 4, ∑ d : Fin 4, J γ c * J δ d * leviCivita4 p m c d
-    let T_mcd : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ :=
-      fun p μ γ δ => ∑ m : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-        J μ m * J γ c * J δ d * leviCivita4 p m c d
-    have hstep_m : ∀ p : Fin 4,
-        (∑ m : Fin 4,
-          (∑ μ : Fin 4, J μ m * Z_low μ) *
-            ∑ γ : Fin 4, ∑ δ : Fin 4, C_cov γ δ * S_cd p m γ δ) =
-        ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ δ : Fin 4, (Z_low μ * C_cov γ δ) * T_mcd p μ γ δ := by
-      intro p
-      have h1 : ∀ m : Fin 4,
-          (∑ μ : Fin 4, J μ m * Z_low μ) *
-            (∑ γ : Fin 4, ∑ δ : Fin 4, C_cov γ δ * S_cd p m γ δ) =
-          ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ δ : Fin 4,
-            (Z_low μ * C_cov γ δ) * (J μ m * S_cd p m γ δ) := by
-        intro m; rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun μ _ => ?_
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun γ _ => ?_
-        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-      simp_rw [h1]; rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun μ _ => ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun γ _ => ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun δ _ => ?_
-      rw [← Finset.mul_sum]; congr 1
-      refine Finset.sum_congr rfl fun m _ => ?_
-      dsimp only [S_cd]; simp only [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-    have hexp :
-        (∑ p : Fin 4,
-          (∑ σ : Fin 4, ∑ α : Fin 4, J σ a * g (Φ x) σ α * J α p) *
-          ∑ m : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-            leviCivita4 p m c d *
-              (∑ μ : Fin 4, J μ m * Z_low μ) *
-              (∑ γ : Fin 4, ∑ δ : Fin 4, J γ c * J δ d * C_cov γ δ)) =
-        ∑ σ : Fin 4, ∑ α : Fin 4, ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ δ : Fin 4,
-          (J σ a * g (Φ x) σ α * (Z_low μ * C_cov γ δ)) *
-            (∑ p : Fin 4, J α p * T_mcd p μ γ δ) := by
-      have h2 : ∀ p : Fin 4,
-          (∑ σ : Fin 4, ∑ α : Fin 4, J σ a * g (Φ x) σ α * J α p) *
-            (∑ μ : Fin 4, ∑ γ : Fin 4, ∑ δ : Fin 4, (Z_low μ * C_cov γ δ) * T_mcd p μ γ δ) =
-          ∑ σ : Fin 4, ∑ α : Fin 4, ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ δ : Fin 4,
-            (J σ a * g (Φ x) σ α * (Z_low μ * C_cov γ δ)) * (J α p * T_mcd p μ γ δ) := by
-        intro p; rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun σ _ => ?_
-        rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun α _ => ?_
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun μ _ => ?_
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun γ _ => ?_
-        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-      have hp_eq :
-          (∑ p : Fin 4,
-            (∑ σ : Fin 4, ∑ α : Fin 4, J σ a * g (Φ x) σ α * J α p) *
-            ∑ m : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-              leviCivita4 p m c d *
-                (∑ μ : Fin 4, J μ m * Z_low μ) *
-                (∑ γ : Fin 4, ∑ δ : Fin 4, J γ c * J δ d * C_cov γ δ)) =
-          ∑ p : Fin 4, ∑ σ : Fin 4, ∑ α : Fin 4, ∑ μ : Fin 4, ∑ γ : Fin 4, ∑ δ : Fin 4,
-            (J σ a * g (Φ x) σ α * (Z_low μ * C_cov γ δ)) * (J α p * T_mcd p μ γ δ) := by
-        refine Finset.sum_congr rfl fun p _ => ?_
-        have hm_eq :
-            (∑ m : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-              leviCivita4 p m c d *
-                (∑ μ : Fin 4, J μ m * Z_low μ) *
-                (∑ γ : Fin 4, ∑ δ : Fin 4, J γ c * J δ d * C_cov γ δ)) =
-            ∑ m : Fin 4,
-              (∑ μ : Fin 4, J μ m * Z_low μ) *
-                ∑ γ : Fin 4, ∑ δ : Fin 4, C_cov γ δ * S_cd p m γ δ :=
-          Finset.sum_congr rfl fun m _ => hstep_cd p m
-        rw [hm_eq, hstep_m p, h2 p]
-      rw [hp_eq, Finset.sum_comm]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ => ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun γ _ => ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun δ _ => ?_
-      rw [← Finset.mul_sum]
-    rw [hexp]
-    have hfour : ∀ α μ γ δ : Fin 4,
-        (∑ p : Fin 4, J α p * T_mcd p μ γ δ) = leviCivita4 α μ γ δ * J.det := by
-      intro α μ γ δ
-      have hdet_J := sum_leviCivita4_mul_four_eq_det J α μ γ δ
-      dsimp only [T_mcd]
-      have hrew :
-          (∑ p : Fin 4, J α p *
-            ∑ m : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-              J μ m * J γ c * J δ d * leviCivita4 p m c d) =
-          ∑ p : Fin 4, ∑ m : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-            J α p * J μ m * J γ c * J δ d * leviCivita4 p m c d := by
-        refine Finset.sum_congr rfl fun p _ => ?_
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ => ?_
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun c _ => ?_
-        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-      rw [hrew, hdet_J]
-    simp_rw [hfour]
-    dsimp only [Z_low, C_cov]
-    simp_rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun α _ =>
-      Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun γ _ =>
-        Finset.sum_congr rfl fun _ _ => by ring
-  unfold twistOneForm4
-  change (∑ σ : Fin 4, J σ a *
-      (-(Real.sqrt (-(g (Φ x)).det))⁻¹ *
-        ∑ α : Fin 4, g (Φ x) σ α * twistDualVec4 g X_dst (Φ x) α)) =
-    (J.det / |J.det|) *
-      (-(Real.sqrt (-(h x).det))⁻¹ * ∑ p : Fin 4, h x a p * twistDualVec4 h X_src x p)
-  rw [hsdet_h, hnum_eq]
-  have hpull_lhs :
-      (∑ σ : Fin 4, J σ a *
-        (-(Real.sqrt (-(g (Φ x)).det))⁻¹ *
-          ∑ α : Fin 4, g (Φ x) σ α * twistDualVec4 g X_dst (Φ x) α)) =
-      -(Real.sqrt (-(g (Φ x)).det))⁻¹ *
-        (∑ σ : Fin 4, J σ a * (∑ α : Fin 4, g (Φ x) σ α * twistDualVec4 g X_dst (Φ x) α)) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => by ring
-  rw [hpull_lhs]
-  have hsq_abs : |J.det| ^ 2 = J.det ^ 2 := sq_abs J.det
-  field_simp [hJ_ne, hJ_abs_ne, hsdet_g_ne]
-  rw [hsq_abs]
 
 /-- Algebraic invariance of `orbitAreaInvariant4` under `T ↦ ε • K + Ω • Z` (`ε² = 1`). -/
 lemma orbitAreaInvariant4_add_smul_left
@@ -591,7 +81,7 @@ lemma weylConjugateOneForm4_add_smul_left
       pderiv4 lam (orbitAreaInvariant4 (fun y => ε • K y + Ω • Z y) Z g) x =
         pderiv4 lam (orbitAreaInvariant4 K Z g) x :=
     fun lam => pderiv4_eq_of_eventuallyEq hevW lam
-  unfold weylConjugateOneForm4
+  unfold weylConjugateOneForm4 crossQuotientForm4
   rw [hevW.self_of_nhds]
   simp_rw [hpW]
   -- Cancel the `Ω * Z μ * Z ν` antisymmetric contribution:
@@ -639,238 +129,6 @@ lemma weylConjugateOneForm4_add_smul_left
     ring
   rw [hsplit, hZ_antisym, mul_zero, add_zero]
   ring
-
-/-- General open-set pullback law for `weylConjugateOneForm4`: under any `C^∞` local diffeomorphism
-`Φ : U_src → U_dst` pushing `T_src` forward to `T_dst` and `Z_src` forward to `Z_dst`,
-`(det DΦ / |det DΦ|) * (Φ^* β_Weyl)_a = β_Weyl(pullbackSym2_4 Φ g, T_src, Z_src)_a`. -/
-lemma pullback_weylConjugateOneForm4_on_open
-    {g : Sym2Field4} {U_src U_dst : Set Vec4} {Φ : Vec4 → Vec4}
-    {T_src Z_src T_dst Z_dst : VecField4}
-    (hU_src : IsOpen U_src)
-    (hg : IsSmoothLorentzianMetric4 g U_dst)
-    (hT_dst_cd : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => T_dst w μ) U_dst)
-    (hZ_dst_cd : ∀ μ : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => Z_dst w μ) U_dst)
-    (hΦ_cd : ContDiffOn ℝ (⊤ : ℕ∞) Φ U_src)
-    (hΦ_maps : MapsTo Φ U_src U_dst)
-    (hJ_unit : ∀ z ∈ U_src, IsUnit (jacobianMat4 Φ z).det)
-    (hpush_T : ∀ z ∈ U_src, (jacobianMat4 Φ z).mulVec (T_src z) = T_dst (Φ z))
-    (hpush_Z : ∀ z ∈ U_src, (jacobianMat4 Φ z).mulVec (Z_src z) = Z_dst (Φ z))
-    {x : Vec4} (hx : x ∈ U_src) (a : Fin 4) :
-    let J := jacobianMat4 Φ x
-    (J.det / |J.det|) *
-      (∑ σ : Fin 4, J σ a * weylConjugateOneForm4 g T_dst Z_dst (Φ x) σ) =
-    weylConjugateOneForm4 (pullbackSym2_4 Φ g) T_src Z_src x a := by
-  intro J
-  let h := pullbackSym2_4 Φ g
-  have hJu : IsUnit J.det := hJ_unit x hx
-  have hJ_ne : J.det ≠ 0 := hJu.ne_zero
-  have hJ_abs_ne : |J.det| ≠ 0 := abs_ne_zero.mpr hJ_ne
-  have hΦx : Φ x ∈ U_dst := hΦ_maps hx
-  have hGu : IsUnit (g (Φ x)).det :=
-    isUnit_iff_ne_zero.mpr (ne_of_lt (hg.lorentzian (Φ x) hΦx).det_neg)
-  have hdet_h : (h x).det = J.det ^ 2 * (g (Φ x)).det := by
-    change ((jacobianMat4 Φ x).transpose * g (Φ x) * jacobianMat4 Φ x).det = _
-    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]; ring
-  have hsdet_h :
-      Real.sqrt (-(h x).det) = |J.det| * Real.sqrt (-(g (Φ x)).det) := by
-    have h1 : -(h x).det = J.det ^ 2 * (-(g (Φ x)).det) := by rw [hdet_h]; ring
-    rw [h1, Real.sqrt_mul (sq_nonneg J.det), Real.sqrt_sq_eq_abs]
-  -- 1. Orbit-area invariant pullback:
-  let W2_src := orbitAreaInvariant4 T_src Z_src h
-  let W2_dst := orbitAreaInvariant4 T_dst Z_dst g
-  have hW2_eq : ∀ z ∈ U_src, W2_src z = W2_dst (Φ z) := by
-    intro z hz
-    unfold W2_src W2_dst orbitAreaInvariant4 killingNorm4 quadForm4
-    rw [bilinForm4_pullback_mulVec_eq, bilinForm4_pullback_mulVec_eq,
-      bilinForm4_pullback_mulVec_eq, hpush_T z hz, hpush_Z z hz]
-  have hW2_dst_cd : ContDiffOn ℝ (⊤ : ℕ∞) W2_dst U_dst := by
-    unfold W2_dst orbitAreaInvariant4 killingNorm4 quadForm4 bilinForm4
-    refine ContDiffOn.sub ?_ ?_
-    · exact (ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-        ((hT_dst_cd μ).mul (hg.smooth μ ν)).mul (hZ_dst_cd ν)).pow 2
-    · refine ContDiffOn.mul ?_ ?_
-      · exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-          ((hT_dst_cd μ).mul (hg.smooth μ ν)).mul (hT_dst_cd ν)
-      · exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-          ((hZ_dst_cd μ).mul (hg.smooth μ ν)).mul (hZ_dst_cd ν)
-  have hW2_d_dst : DifferentiableAt ℝ W2_dst (Φ x) :=
-    ((hW2_dst_cd.contDiffAt (hg.open_domain.mem_nhds hΦx)).of_le (by simp)).differentiableAt
-      one_ne_zero
-  have hΦ_d : DifferentiableAt ℝ Φ x :=
-    ((hΦ_cd.contDiffAt (hU_src.mem_nhds hx)).of_le (by simp)).differentiableAt one_ne_zero
-  have hpW_pb : ∀ b : Fin 4,
-      pderiv4 b W2_src x = ∑ lam : Fin 4, pderiv4 lam W2_dst (Φ x) * J lam b := by
-    intro b
-    have hev : W2_src =ᶠ[nhds x] fun z => W2_dst (Φ z) := by
-      filter_upwards [hU_src.mem_nhds hx] with z hz using hW2_eq z hz
-    rw [pderiv4_eq_of_eventuallyEq hev b, pderiv4_comp_vec4 hW2_d_dst hΦ_d b]
-  -- 2. Pushforward of raised gradient `V_src`:
-  let V_src : Vec4 := fun p => ∑ b : Fin 4, (h x)⁻¹ p b * pderiv4 b W2_src x
-  let V_dst : Vec4 := fun α => ∑ lam : Fin 4, (g (Φ x))⁻¹ α lam * pderiv4 lam W2_dst (Φ x)
-  have hJV : J.mulVec V_src = V_dst := by
-    have hinv : (h x)⁻¹ = J⁻¹ * (g (Φ x))⁻¹ * (J⁻¹).transpose :=
-      inv_pullbackSym2_4 hJu hGu
-    have hdW : (fun b => pderiv4 b W2_src x) =
-        J.transpose.mulVec (fun lam => pderiv4 lam W2_dst (Φ x)) := by
-      ext b; rw [hpW_pb b]
-      simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, mul_comm]
-    have hVs_eq : V_src = (h x)⁻¹.mulVec (fun b => pderiv4 b W2_src x) := by
-      ext p; simp [V_src, Matrix.mulVec, dotProduct]
-    have hVd_eq : V_dst = (g (Φ x))⁻¹.mulVec (fun lam => pderiv4 lam W2_dst (Φ x)) := by
-      ext α; simp [V_dst, Matrix.mulVec, dotProduct]
-    rw [hVs_eq, hVd_eq, hinv, hdW, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-    have hJt : J * (J⁻¹ * (g (Φ x))⁻¹ * (J⁻¹).transpose) * J.transpose = (g (Φ x))⁻¹ := by
-      have h1 : J * J⁻¹ = 1 := Matrix.mul_nonsing_inv J hJu
-      have h2 : (J⁻¹).transpose * J.transpose = 1 := by
-        rw [← Matrix.transpose_mul, h1, Matrix.transpose_one]
-      calc J * (J⁻¹ * (g (Φ x))⁻¹ * (J⁻¹).transpose) * J.transpose
-          = (J * J⁻¹) * (g (Φ x))⁻¹ * ((J⁻¹).transpose * J.transpose) := by
-            simp only [Matrix.mul_assoc]
-        _ = (g (Φ x))⁻¹ := by rw [h1, h2, Matrix.one_mul, Matrix.mul_one]
-    rw [hJt]
-  -- 3. Contract `leviCivita4` via `sum_leviCivita4_mul_four_eq_det J.transpose`:
-  have hlev_pull :
-      (∑ σ : Fin 4, J σ a *
-        ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-          leviCivita4 μ ν α σ * T_dst (Φ x) μ * Z_dst (Φ x) ν * V_dst α) =
-      J.det *
-        ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4,
-          leviCivita4 p q r a * T_src x p * Z_src x q * V_src r := by
-    rw [← hpush_T x hx, ← hpush_Z x hx, ← hJV]
-    have hdet_t : J.transpose.det = J.det := Matrix.det_transpose J
-    have hfour : ∀ p q r : Fin 4,
-        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
-          J μ p * J ν q * J α r * J σ a * leviCivita4 μ ν α σ) =
-        leviCivita4 p q r a * J.det := by
-      intro p q r
-      have h := sum_leviCivita4_mul_four_eq_det J.transpose p q r a
-      rw [hdet_t] at h
-      rw [← h]
-      refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
-        Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun σ _ => ?_
-      simp only [Matrix.transpose_apply]
-    have h1 :
-        (∑ σ : Fin 4, J σ a *
-          ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-            leviCivita4 μ ν α σ * (J.mulVec (T_src x)) μ *
-              (J.mulVec (Z_src x)) ν * (J.mulVec V_src) α) =
-        ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4,
-          (T_src x p * Z_src x q * V_src r) *
-            (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
-              J μ p * J ν q * J α r * J σ a * leviCivita4 μ ν α σ) := by
-      have hexp_mv : ∀ σ μ ν α : Fin 4,
-          J σ a * (leviCivita4 μ ν α σ * (J.mulVec (T_src x)) μ *
-            (J.mulVec (Z_src x)) ν * (J.mulVec V_src) α) =
-          ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4,
-            (T_src x p * Z_src x q * V_src r) *
-              (J μ p * J ν q * J α r * J σ a * leviCivita4 μ ν α σ) := by
-        intro σ μ ν α
-        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-        ring
-      have hpull_σ :
-          (∑ σ : Fin 4, J σ a *
-            ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-              leviCivita4 μ ν α σ * (J.mulVec (T_src x)) μ *
-                (J.mulVec (Z_src x)) ν * (J.mulVec V_src) α) =
-          ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
-            ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4,
-              (T_src x p * Z_src x q * V_src r) *
-                (J μ p * J ν q * J α r * J σ a * leviCivita4 μ ν α σ) := by
-        have hdist : ∀ σ : Fin 4,
-            J σ a *
-              (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-                leviCivita4 μ ν α σ * (J.mulVec (T_src x)) μ *
-                  (J.mulVec (Z_src x)) ν * (J.mulVec V_src) α) =
-            ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-              ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4,
-                (T_src x p * Z_src x q * V_src r) *
-                  (J μ p * J ν q * J α r * J σ a * leviCivita4 μ ν α σ) := by
-          intro σ
-          simp only [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
-            Finset.sum_congr rfl fun α _ => hexp_mv σ μ ν α
-        simp_rw [hdist]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun μ _ => ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun ν _ => ?_
-        rw [Finset.sum_comm]
-      rw [hpull_σ]
-      have hcomm1 : ∀ (F : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ),
-          (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4, ∑ p : Fin 4, F μ ν α σ p) =
-          ∑ p : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4, F μ ν α σ p := by
-        intro F
-        calc (∑ μ, ∑ ν, ∑ α, ∑ σ, ∑ p, F μ ν α σ p)
-            = ∑ μ, ∑ ν, ∑ α, ∑ p, ∑ σ, F μ ν α σ p :=
-                Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-                  Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-          _ = ∑ μ, ∑ ν, ∑ p, ∑ α, ∑ σ, F μ ν α σ p :=
-                Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-          _ = ∑ μ, ∑ p, ∑ ν, ∑ α, ∑ σ, F μ ν α σ p :=
-                Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-          _ = ∑ p, ∑ μ, ∑ ν, ∑ α, ∑ σ, F μ ν α σ p := Finset.sum_comm
-      rw [hcomm1]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [hcomm1]
-      refine Finset.sum_congr rfl fun q _ => ?_
-      rw [hcomm1]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      simp only [Finset.mul_sum]
-    rw [h1]
-    simp_rw [hfour]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun q _ => ?_
-    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun r _ => by ring
-  unfold weylConjugateOneForm4
-  change (J.det / |J.det|) *
-      (∑ σ : Fin 4, J σ a *
-        (-(Real.sqrt (-(g (Φ x)).det) / (2 * W2_dst (Φ x))) *
-          ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ lam : Fin 4,
-            leviCivita4 μ ν α σ * T_dst (Φ x) μ * Z_dst (Φ x) ν *
-              (g (Φ x))⁻¹ α lam * pderiv4 lam W2_dst (Φ x))) =
-    -(Real.sqrt (-(h x).det) / (2 * W2_src x)) *
-      ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4, ∑ b : Fin 4,
-        leviCivita4 p q r a * T_src x p * Z_src x q * (h x)⁻¹ r b * pderiv4 b W2_src x
-  have hsum_dst :
-      (∑ σ : Fin 4, J σ a *
-        (-(Real.sqrt (-(g (Φ x)).det) / (2 * W2_dst (Φ x))) *
-          ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ lam : Fin 4,
-            leviCivita4 μ ν α σ * T_dst (Φ x) μ * Z_dst (Φ x) ν *
-              (g (Φ x))⁻¹ α lam * pderiv4 lam W2_dst (Φ x))) =
-      -(Real.sqrt (-(g (Φ x)).det) / (2 * W2_dst (Φ x))) *
-        (∑ σ : Fin 4, J σ a *
-          ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-            leviCivita4 μ ν α σ * T_dst (Φ x) μ * Z_dst (Φ x) ν * V_dst α) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    have hinner :
-        (∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4, ∑ lam : Fin 4,
-          leviCivita4 μ ν α σ * T_dst (Φ x) μ * Z_dst (Φ x) ν *
-            (g (Φ x))⁻¹ α lam * pderiv4 lam W2_dst (Φ x)) =
-        ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ α : Fin 4,
-          leviCivita4 μ ν α σ * T_dst (Φ x) μ * Z_dst (Φ x) ν * V_dst α := by
-      refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
-        Finset.sum_congr rfl fun α _ => ?_
-      dsimp only [V_dst]; rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun _ _ => by ring
-    rw [hinner]; ring
-  have hsum_src :
-      (∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4, ∑ b : Fin 4,
-        leviCivita4 p q r a * T_src x p * Z_src x q * (h x)⁻¹ r b * pderiv4 b W2_src x) =
-      ∑ p : Fin 4, ∑ q : Fin 4, ∑ r : Fin 4,
-        leviCivita4 p q r a * T_src x p * Z_src x q * V_src r := by
-    refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ =>
-      Finset.sum_congr rfl fun r _ => ?_
-    dsimp only [V_src]; rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ => by ring
-  rw [hsum_dst, hsum_src, hlev_pull, hsdet_h, hW2_eq x hx]
-  by_cases hW0 : W2_dst (Φ x) = 0
-  · simp [hW0]
-  · have h2W : 2 * W2_dst (Φ x) ≠ 0 := mul_ne_zero two_ne_zero hW0
-    have hsq_abs : |J.det| ^ 2 = J.det ^ 2 := sq_abs J.det
-    field_simp [hJ_ne, hJ_abs_ne, h2W]
-    rw [hsq_abs]
 
 /-! ### 2. Extended two-sided collar-and-exterior axisymmetry `ExtendedCollarAxisymmetryData4` -/
 
@@ -1929,7 +1187,7 @@ private lemma pderiv4_zero_eq_deriv_at_corot {f : Vec4 → ℝ} {u : ℝ}
     simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const (basisVec4 0)).const_add (![0, 0, u, 0] : Vec4)
   exact (hf.hasFDerivAt.comp_hasDerivAt 0 hin).deriv.symm
 
-private lemma corotHorizonMat4_det_eq_neg_one {p : ℝ} (hp : p ≠ 0) :
+lemma corotHorizonMat4_det_eq_neg_one {p : ℝ} (hp : p ≠ 0) :
     (corotHorizonMat4 p).det = -1 := by
   have h := sum_leviCivita4_mul_four_eq_det (corotHorizonMat4 p) 0 1 2 3
   have h0123 : leviCivita4 0 1 2 3 = 1 := by unfold leviCivita4; norm_num
@@ -1950,6 +1208,451 @@ private lemma corotHorizonMat4_det_eq_neg_one {p : ℝ} (hp : p ≠ 0) :
   have h1023 : leviCivita4 1 0 2 3 = -1 := by unfold leviCivita4; norm_num
   rw [h1023]
   simp [corotHorizonMat4, inv_mul_cancel₀ hp]
+
+/-- Pair a frame column with a vector field by lowering the field's index. -/
+lemma bilinForm4_eq_pair_lower {g : Sym2Field4} {x : Vec4}
+    (X : VecField4) (v : Vec4) (hg : (g x).IsSymm) :
+    bilinForm4 (g x) (X x) v = ∑ μ, covectorLower4 g X x μ * v μ := by
+  rw [bilinForm4_symm hg]
+  unfold bilinForm4 covectorLower4
+  simp_rw [Finset.sum_mul]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+/-- Columns before applying the stationary translation and collar flow.
+The transverse jet is evaluated at meridional parameter s and radial parameter R. -/
+def corotFrameColumn4 (S₀ : RotatingDegenerateVacuumExterior4)
+    (σ_u : ℝ → Vec3) (z₀ : ℝ → ℝ → Vec4) : Fin 4 → ℝ → ℝ → Vec4
+    | 0, R, s => S₀.orientedGen4 (z₀ R s)
+    | 1, R, s => S₀.outwardNull4 (σ_u s) + R • S₀.transverseAccel2 (σ_u s)
+    | 2, R, s =>
+        fderiv ℝ S₀.horizonEmbed4 (σ_u s) (S₀.horizonMeridionalVec3 (σ_u s)) +
+        R • fderiv ℝ S₀.outwardNull4 (σ_u s) (S₀.horizonMeridionalVec3 (σ_u s)) +
+        ((1 / 2 : ℝ) * R ^ 2) •
+          fderiv ℝ S₀.transverseAccel2 (σ_u s) (S₀.horizonMeridionalVec3 (σ_u s))
+    | 3, R, s => S₀.Z_col (z₀ R s)
+
+/-- First jet of the corotating chart on the invariant collar. Both the
+axial twist and the Weyl coordinate use this metric and its frame at the
+horizon, but they restrict the chart to different open neighbourhoods. -/
+lemma corotating_meridian_chart4
+    (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4)
+    (A : GlobalSmoothExteriorAxisymmetry4 S)
+    (E_col : ExtendedCollarAxisymmetryData4 S A)
+    {I_u : Set ℝ} (hI_u : IsOpen I_u)
+    {σ_u : ℝ → Vec3}
+    (hσ_cd : ContDiffOn ℝ (⊤ : ℕ∞) σ_u I_u)
+    (hσ_reg : ∀ u ∈ I_u, σ_u u ∈ S.toExterior.regSphere3)
+    (hσ_hd : ∀ u ∈ I_u, HasDerivAt σ_u (S.toExterior.horizonMeridionalVec3 (σ_u u)) u) :
+    let S₀ := S.toExterior
+    let Uinv := stationaryCylinder4 E_col.W_inv
+    let Ucol := stationaryCylinder4 S₀.W_col
+    let z₀ : ℝ → ℝ → Vec4 := fun R s => S₀.transverseJet4 (σ_u s) R
+    let W_ru : Set (ℝ × ℝ) :=
+      ((Set.univ : Set ℝ) ×ˢ I_u) ∩ (fun p : ℝ × ℝ => z₀ p.1 p.2) ⁻¹' Uinv
+    let U_corot : Set Vec4 := (fun x : Vec4 => (x 1, x 2)) ⁻¹' W_ru
+    let Φ_corot : Vec4 → Vec4 := fun x =>
+      stationaryFlow4 (S₀.ε_K * x 0)
+        (S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2)))
+    let E := corotFrameColumn4 S₀ σ_u z₀
+    let h := pullbackSym2_4 Φ_corot S₀.g
+    IsOpen U_corot ∧
+    MapsTo Φ_corot U_corot Uinv ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) Φ_corot U_corot ∧
+    ContinuousOn (fun x => (jacobianMat4 Φ_corot x).det) U_corot ∧
+    (∀ s, ∀ {z : Vec4}, z ∈ Ucol → S₀.Z_col (stationaryFlow4 s z) = S₀.Z_col z) ∧
+    (∀ x ∈ U_corot, (jacobianMat4 Φ_corot x).mulVec (basisVec4 0) = S₀.orientedGen4 (Φ_corot x)) ∧
+    (∀ x ∈ U_corot, (jacobianMat4 Φ_corot x).mulVec (basisVec4 3) = E_col.Z_ext (Φ_corot x)) ∧
+    (∀ a b, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => h x a b) U_corot) ∧
+    (∀ {x}, x ∈ U_corot → ∀ a b,
+      h x a b = bilinForm4 (S₀.g (z₀ (x 1) (x 2))) (E a (x 1) (x 2)) (E b (x 1) (x 2))) ∧
+    (∀ x ∈ U_corot, h x = h ![0, x 1, x 2, 0]) ∧
+    (∀ u ∈ I_u, (![0, 0, u, 0] : Vec4) ∈ U_corot) ∧
+    ∀ u ∈ I_u,
+      let q : Vec4 := ![0, 0, u, 0]
+      Φ_corot q = S₀.horizonEmbed4 (σ_u u) ∧
+      jacobianMat4 Φ_corot q = corotHorizonFrameMat4 S₀ (σ_u u) := by
+  intro S₀ Uinv Ucol z₀ W_ru U_corot Φ_corot E h
+  have hσ_rsh : MapsTo σ_u I_u S₀.regShell3 :=
+    fun s hs => S₀.regSphere3_sub_regShell3 (hσ_reg s hs)
+  have hσ_osh : MapsTo σ_u I_u S₀.outwardShell3 := fun s hs => (hσ_rsh hs).1
+  have hσ_ssh : MapsTo σ_u I_u S₀.sphereShell3 :=
+    fun s hs => S₀.outwardShell3_sub_sphereShell3 (hσ_osh hs)
+  let Uext : Set Vec4 := stationaryCylinder4 E_col.W_ext
+  have hUinv_open : IsOpen Uinv := isOpen_stationaryCylinder4 E_col.W_inv_open
+  have hUcol_open : IsOpen Ucol := isOpen_stationaryCylinder4 S₀.W_col_open
+  have hUinv_sub_col : Uinv ⊆ Ucol :=
+    stationaryCylinder4_mono (E_col.W_inv_sub.trans A.W_col'_sub)
+  have hUinv_sub_ext : Uinv ⊆ Uext := by
+    dsimp only [Uinv, Uext]; rw [E_col.W_ext_eq]
+    exact stationaryCylinder4_mono Set.subset_union_left
+  have hUext_sub_Ω : Uext ⊆ stationaryCylinder4 S₀.Ω₃ :=
+    stationaryCylinder4_mono E_col.W_ext_sub_Ω₃
+  have hz₀_prod_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => z₀ p.1 p.2)
+      ((Set.univ : Set ℝ) ×ˢ I_u) := by
+    change ContDiffOn ℝ (⊤ : ℕ∞)
+      ((fun q : Vec3 × ℝ => S₀.transverseJet4 q.1 q.2) ∘
+        fun p : ℝ × ℝ => (σ_u p.2, p.1))
+      ((Set.univ : Set ℝ) ×ˢ I_u)
+    exact S₀.contDiffOn_transverseJet4.comp
+      ((hσ_cd.comp contDiff_snd.contDiffOn fun _ hp => hp.2).prodMk contDiff_fst.contDiffOn)
+      fun _ hp => ⟨hσ_osh hp.2, trivial⟩
+  have hW_ru_open : IsOpen W_ru :=
+    hz₀_prod_cd.continuousOn.isOpen_inter_preimage (isOpen_univ.prod hI_u) hUinv_open
+  have hU_corot_open : IsOpen U_corot :=
+    hW_ru_open.preimage ((coordCLM4 1).continuous.prodMk (coordCLM4 2).continuous)
+  have hU_cyl : ∀ x : Vec4, x ∈ U_corot ↔ (![0, x 1, x 2, 0] : Vec4) ∈ U_corot := fun _ => Iff.rfl
+  have hq_mem_corot : ∀ u ∈ I_u, (![0, 0, u, 0] : Vec4) ∈ U_corot := by
+    intro u hu
+    refine ⟨⟨trivial, hu⟩, ?_⟩
+    change z₀ 0 u ∈ Uinv; dsimp only [z₀]; rw [S₀.transverseJet4_zero]
+    exact E_col.horizon_sub_W_inv (S₀.horizonEmbed4_maps_horizon (hσ_reg u hu).1)
+  have hΦ_eq_add : ∀ x : Vec4,
+      Φ_corot x =
+        S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2)) +
+          (S₀.ε_K * x 0) • basisVec4 0 :=
+    fun x => stationaryFlow4_eq_add_smul _ _
+  have hΦ_maps_inv : MapsTo Φ_corot U_corot Uinv := by
+    intro x hx
+    have hz_inv : z₀ (x 1) (x 2) ∈ Uinv := hx.2
+    have hz_col : z₀ (x 1) (x 2) ∈ Ucol := hUinv_sub_col hz_inv
+    change spatialProj4 (Φ_corot x) ∈ E_col.W_inv
+    have hsp : spatialProj4 (Φ_corot x) =
+        spatialProj4 (S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2))) := by
+      ext i; simp [Φ_corot, stationaryFlow4, spatialProj4]
+    rw [hsp, S₀.spatialProj4_Φ_col _ hz_col]
+    exact E_col.W_inv_flow_invariant _ _ hz_inv
+  have hΦ_col_joint_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun q : ℝ × Vec4 => S₀.Φ_col q.1 q.2) ((Set.univ : Set ℝ) ×ˢ Ucol) :=
+    contDiffOn_pi.mpr fun μ => S₀.periodic_collar_flow.flow_smooth μ
+  have hz₀_U_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec4 => z₀ (x 1) (x 2)) U_corot := by
+    change ContDiffOn ℝ (⊤ : ℕ∞)
+      ((fun p : ℝ × ℝ => z₀ p.1 p.2) ∘ fun x : Vec4 => (x 1, x 2)) U_corot
+    exact hz₀_prod_cd.comp
+      ((coordCLM4 1).contDiff.contDiffOn.prodMk (coordCLM4 2).contDiff.contDiffOn)
+      fun _ hx => hx.1
+  have hΦ_cd_corot : ContDiffOn ℝ (⊤ : ℕ∞) Φ_corot U_corot := by
+    have hang_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun x : Vec4 => x 3 - S₀.ε_K * S₀.Ω_rot * x 0) U_corot :=
+      (coordCLM4 3).contDiff.contDiffOn.sub
+        (contDiffOn_const.mul (coordCLM4 0).contDiff.contDiffOn)
+    have hfl_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun x : Vec4 => S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2))) U_corot := by
+      change ContDiffOn ℝ (⊤ : ℕ∞)
+        ((fun q : ℝ × Vec4 => S₀.Φ_col q.1 q.2) ∘
+          fun x : Vec4 => (x 3 - S₀.ε_K * S₀.Ω_rot * x 0, z₀ (x 1) (x 2))) U_corot
+      exact hΦ_col_joint_cd.comp (hang_cd.prodMk hz₀_U_cd)
+        fun _ hx => ⟨trivial, hUinv_sub_col hx.2⟩
+    have hsh_cd : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun x : Vec4 => (S₀.ε_K * x 0) • basisVec4 0) U_corot :=
+      (contDiffOn_const.mul (coordCLM4 0).contDiff.contDiffOn).smul contDiffOn_const
+    exact (hfl_cd.add hsh_cd).congr fun x _ => hΦ_eq_add x
+  have hΦ_col_d : ∀ (α : ℝ) {z : Vec4}, z ∈ Ucol → DifferentiableAt ℝ (S₀.Φ_col α) z := by
+    intro α z hz
+    have hp_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun q : ℝ × Vec4 => S₀.Φ_col q.1 q.2) (α, z) :=
+      hΦ_col_joint_cd.contDiffAt ((isOpen_univ.prod hUcol_open).mem_nhds ⟨trivial, hz⟩)
+    exact ((hp_cd.comp z (contDiffAt_const.prodMk contDiffAt_id)).of_le
+      (by simp)).differentiableAt one_ne_zero
+  have hfd_basis : ∀ {x : Vec4}, x ∈ U_corot → ∀ a : Fin 4,
+      fderiv ℝ Φ_corot x (basisVec4 a) =
+        fderiv ℝ (S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0)) (z₀ (x 1) (x 2))
+          (E a (x 1) (x 2)) := by
+    intro x hx a
+    let α := x 3 - S₀.ε_K * S₀.Ω_rot * x 0
+    let z := z₀ (x 1) (x 2)
+    have hz : z ∈ Ucol := hUinv_sub_col hx.2
+    have hu : x 2 ∈ I_u := hx.1.2
+    let y := S₀.Φ_col α z
+    have hy : y ∈ Ucol := S₀.periodic_collar_flow.flow_maps α z hz
+    have hΦ_d : DifferentiableAt ℝ Φ_corot x :=
+      (((hΦ_cd_corot.contDiffAt (hU_corot_open.mem_nhds hx)).of_le
+        (by simp)).differentiableAt one_ne_zero)
+    have hlhs : HasDerivAt (fun t : ℝ => Φ_corot (x + t • basisVec4 a))
+        (fderiv ℝ Φ_corot x (basisVec4 a)) 0 := by
+      have hat : HasFDerivAt Φ_corot (fderiv ℝ Φ_corot x) (x + (0 : ℝ) • basisVec4 a) := by
+        simp only [zero_smul, add_zero]; exact hΦ_d.hasFDerivAt
+      exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 x a 0)
+    fin_cases a <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hlhs ⊢
+    · have heq : (fun t : ℝ => Φ_corot (x + t • basisVec4 0)) =
+          fun t : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * t) y +
+            (S₀.ε_K * (x 0 + t)) • basisVec4 0 := by
+        ext t μ; rw [hΦ_eq_add]
+        have hc0 : (x + t • basisVec4 0) 0 = x 0 + t := by simp [basisVec4]
+        have hc1 : (x + t • basisVec4 0) 1 = x 1 := by simp [basisVec4]
+        have hc2 : (x + t • basisVec4 0) 2 = x 2 := by simp [basisVec4]
+        have hc3 : (x + t • basisVec4 0) 3 = x 3 := by simp [basisVec4]
+        rw [hc0, hc1, hc2, hc3]
+        have hang : x 3 - S₀.ε_K * S₀.Ω_rot * (x 0 + t) = (-S₀.ε_K * S₀.Ω_rot) * t + α := by
+          dsimp only [α]; ring
+        rw [hang, S₀.periodic_collar_flow.flow_add _ _ z hz]
+      have hd_fl : HasDerivAt (fun t : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * t) y)
+          ((-S₀.ε_K * S₀.Ω_rot) • S₀.Z_col y) 0 := by
+        have hlin : HasDerivAt (fun t : ℝ => (-S₀.ε_K * S₀.Ω_rot) * t) (-S₀.ε_K * S₀.Ω_rot) 0 := by
+          simpa using (hasDerivAt_id' (0 : ℝ)).const_mul (-S₀.ε_K * S₀.Ω_rot)
+        have hat : HasDerivAt (fun s : ℝ => S₀.Φ_col s y) (S₀.Z_col y)
+            ((-S₀.ε_K * S₀.Ω_rot) * 0) := by
+          rw [mul_zero]; exact S₀.hasDerivAt_Φ_col_zero hy
+        have hc := hat.hasFDerivAt.comp_hasDerivAt 0 hlin
+        change HasDerivAt (fun t : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * t) y) _ 0 at hc
+        simpa only [ContinuousLinearMap.toSpanSingleton_apply] using hc
+      have hd_sh : HasDerivAt (fun t : ℝ => (S₀.ε_K * (x 0 + t)) • basisVec4 0)
+          (S₀.ε_K • basisVec4 0) 0 := by
+        have hl : HasDerivAt (fun t : ℝ => S₀.ε_K * (x 0 + t)) S₀.ε_K 0 := by
+          simpa using ((hasDerivAt_id' (0 : ℝ)).const_add (x 0)).const_mul S₀.ε_K
+        simpa using hl.smul_const (basisVec4 0)
+      rw [heq] at hlhs
+      rw [hlhs.unique (hd_fl.add hd_sh)]
+      dsimp only [E, corotFrameColumn4]
+      rw [S₀.fderiv_Φ_col_orientedGen4 α hz]
+      ext μ
+      simp only [orientedGen4, rawGen4, stationaryVec4, y, z,
+        Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    · have heq : (fun t : ℝ => Φ_corot (x + t • basisVec4 1)) =
+          fun t : ℝ => S₀.Φ_col α (z₀ (x 1 + t) (x 2)) + (S₀.ε_K * x 0) • basisVec4 0 := by
+        ext t μ; rw [hΦ_eq_add]
+        have hc0 : (x + t • basisVec4 1) 0 = x 0 := by simp [basisVec4]
+        have hc1 : (x + t • basisVec4 1) 1 = x 1 + t := by simp [basisVec4]
+        have hc2 : (x + t • basisVec4 1) 2 = x 2 := by simp [basisVec4]
+        have hc3 : (x + t • basisVec4 1) 3 = x 3 := by simp [basisVec4]
+        rw [hc0, hc1, hc2, hc3]
+      have hz_hd : HasDerivAt (fun t : ℝ => z₀ (x 1 + t) (x 2)) (E 1 (x 1) (x 2)) 0 := by
+        apply hasDerivAt_vec4_of_coords
+        intro μ
+        have hat : HasFDerivAt (fun s : ℝ => z₀ s (x 2) μ)
+            (ContinuousLinearMap.toSpanSingleton ℝ
+              (S₀.outwardNull4 (σ_u (x 2)) μ + x 1 * S₀.transverseAccel2 (σ_u (x 2)) μ))
+            (x 1 + 0) := by
+          rw [add_zero]
+          exact (S₀.hasDerivAt_transverseJet4_coord (σ_u (x 2)) (x 1) μ).hasFDerivAt
+        have hlin : HasDerivAt (fun t : ℝ => x 1 + t) 1 0 := by
+          simpa using (hasDerivAt_id' (0 : ℝ)).const_add (x 1)
+        have hc := hat.comp_hasDerivAt 0 hlin
+        change HasDerivAt (fun t : ℝ => z₀ (x 1 + t) (x 2) μ) _ 0 at hc
+        simpa only [ContinuousLinearMap.toSpanSingleton_apply, one_smul, one_mul, E, corotFrameColumn4,
+          Pi.add_apply, Pi.smul_apply, smul_eq_mul] using hc
+      have hat_Φ : HasFDerivAt (S₀.Φ_col α) (fderiv ℝ (S₀.Φ_col α) z) (z₀ (x 1 + 0) (x 2)) := by
+        rw [add_zero]; exact (hΦ_col_d α hz).hasFDerivAt
+      rw [heq] at hlhs
+      exact hlhs.unique ((hat_Φ.comp_hasDerivAt 0 hz_hd).add_const ((S₀.ε_K * x 0) • basisVec4 0))
+    · have heq : (fun t : ℝ => Φ_corot (x + t • basisVec4 2)) =
+          fun t : ℝ => S₀.Φ_col α (z₀ (x 1) (x 2 + t)) + (S₀.ε_K * x 0) • basisVec4 0 := by
+        ext t μ; rw [hΦ_eq_add]
+        have hc0 : (x + t • basisVec4 2) 0 = x 0 := by simp [basisVec4]
+        have hc1 : (x + t • basisVec4 2) 1 = x 1 := by simp [basisVec4]
+        have hc2 : (x + t • basisVec4 2) 2 = x 2 + t := by simp [basisVec4]
+        have hc3 : (x + t • basisVec4 2) 3 = x 3 := by simp [basisVec4]
+        rw [hc0, hc1, hc2, hc3]
+      have hσ_t_hd : HasDerivAt (fun t : ℝ => σ_u (x 2 + t))
+          (S₀.horizonMeridionalVec3 (σ_u (x 2))) 0 := by
+        have hat : HasFDerivAt σ_u
+            (ContinuousLinearMap.toSpanSingleton ℝ (S₀.horizonMeridionalVec3 (σ_u (x 2))))
+            (x 2 + 0) := by
+          rw [add_zero]; exact (hσ_hd (x 2) hu).hasFDerivAt
+        have hlin : HasDerivAt (fun t : ℝ => x 2 + t) 1 0 := by
+          simpa using (hasDerivAt_id' (0 : ℝ)).const_add (x 2)
+        have hc := hat.comp_hasDerivAt 0 hlin
+        change HasDerivAt (fun t : ℝ => σ_u (x 2 + t)) _ 0 at hc
+        simpa only [ContinuousLinearMap.toSpanSingleton_apply, one_smul] using hc
+      have hemb_d : DifferentiableAt ℝ S₀.horizonEmbed4 (σ_u (x 2)) :=
+        (((S₀.contDiffOn_horizonEmbed4.contDiffAt
+          (S₀.isOpen_sphereShell3.mem_nhds (hσ_ssh hu))).of_le
+          (by simp)).differentiableAt one_ne_zero)
+      have hL_d : DifferentiableAt ℝ S₀.outwardNull4 (σ_u (x 2)) :=
+        (((S₀.contDiffOn_outwardNull4.contDiffAt
+          (S₀.isOpen_outwardShell3.mem_nhds (hσ_osh hu))).of_le
+          (by simp)).differentiableAt one_ne_zero)
+      have ha2_d : DifferentiableAt ℝ S₀.transverseAccel2 (σ_u (x 2)) :=
+        (((S₀.contDiffOn_transverseAccel2.contDiffAt
+          (S₀.isOpen_outwardShell3.mem_nhds (hσ_osh hu))).of_le
+          (by simp)).differentiableAt one_ne_zero)
+      have hd_emb : HasDerivAt (fun t : ℝ => S₀.horizonEmbed4 (σ_u (x 2 + t)))
+          (fderiv ℝ S₀.horizonEmbed4 (σ_u (x 2)) (S₀.horizonMeridionalVec3 (σ_u (x 2)))) 0 := by
+        have hat : HasFDerivAt S₀.horizonEmbed4 (fderiv ℝ S₀.horizonEmbed4 (σ_u (x 2)))
+            (σ_u (x 2 + 0)) := by rw [add_zero]; exact hemb_d.hasFDerivAt
+        exact HasFDerivAt.comp_hasDerivAt 0 (l := S₀.horizonEmbed4)
+          (f := fun t : ℝ => σ_u (x 2 + t)) hat hσ_t_hd
+      have hd_L : HasDerivAt (fun t : ℝ => S₀.outwardNull4 (σ_u (x 2 + t)))
+          (fderiv ℝ S₀.outwardNull4 (σ_u (x 2)) (S₀.horizonMeridionalVec3 (σ_u (x 2)))) 0 := by
+        have hat : HasFDerivAt S₀.outwardNull4 (fderiv ℝ S₀.outwardNull4 (σ_u (x 2)))
+            (σ_u (x 2 + 0)) := by rw [add_zero]; exact hL_d.hasFDerivAt
+        exact HasFDerivAt.comp_hasDerivAt 0 (l := S₀.outwardNull4)
+          (f := fun t : ℝ => σ_u (x 2 + t)) hat hσ_t_hd
+      have hd_a2 : HasDerivAt (fun t : ℝ => S₀.transverseAccel2 (σ_u (x 2 + t)))
+          (fderiv ℝ S₀.transverseAccel2 (σ_u (x 2)) (S₀.horizonMeridionalVec3 (σ_u (x 2)))) 0 := by
+        have hat : HasFDerivAt S₀.transverseAccel2 (fderiv ℝ S₀.transverseAccel2 (σ_u (x 2)))
+            (σ_u (x 2 + 0)) := by rw [add_zero]; exact ha2_d.hasFDerivAt
+        exact HasFDerivAt.comp_hasDerivAt 0 (l := S₀.transverseAccel2)
+          (f := fun t : ℝ => σ_u (x 2 + t)) hat hσ_t_hd
+      have hz_hd : HasDerivAt (fun t : ℝ => z₀ (x 1) (x 2 + t)) (E 2 (x 1) (x 2)) 0 :=
+        (hd_emb.add (hd_L.const_smul (x 1))).add (hd_a2.const_smul ((1 / 2 : ℝ) * x 1 ^ 2))
+      have hat_Φ : HasFDerivAt (S₀.Φ_col α) (fderiv ℝ (S₀.Φ_col α) z) (z₀ (x 1) (x 2 + 0)) := by
+        rw [add_zero]; exact (hΦ_col_d α hz).hasFDerivAt
+      rw [heq] at hlhs
+      exact hlhs.unique ((hat_Φ.comp_hasDerivAt 0 hz_hd).add_const ((S₀.ε_K * x 0) • basisVec4 0))
+    · have heq : (fun t : ℝ => Φ_corot (x + t • basisVec4 3)) =
+          fun t : ℝ => S₀.Φ_col t y + (S₀.ε_K * x 0) • basisVec4 0 := by
+        ext t μ; rw [hΦ_eq_add]
+        have hc0 : (x + t • basisVec4 3) 0 = x 0 := by simp [basisVec4]
+        have hc1 : (x + t • basisVec4 3) 1 = x 1 := by simp [basisVec4]
+        have hc2 : (x + t • basisVec4 3) 2 = x 2 := by simp [basisVec4]
+        have hc3 : (x + t • basisVec4 3) 3 = x 3 + t := by simp [basisVec4]
+        rw [hc0, hc1, hc2, hc3]
+        have hang : x 3 + t - S₀.ε_K * S₀.Ω_rot * x 0 = t + α := by dsimp only [α]; ring
+        rw [hang, S₀.periodic_collar_flow.flow_add t α z hz]
+      rw [heq] at hlhs
+      rw [hlhs.unique ((S₀.hasDerivAt_Φ_col_zero hy).add_const ((S₀.ε_K * x 0) • basisVec4 0))]
+      dsimp only [E, corotFrameColumn4, y, z]
+      exact (S₀.fderiv_Φ_col_Z_col α hz).symm
+  have hJ_entry_cd : ∀ m d : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => jacobianMat4 Φ_corot x m d) U_corot :=
+    fun m d => contDiffOn_pderiv4_top d hU_corot_open
+      ((coordCLM4 m).contDiff.comp_contDiffOn hΦ_cd_corot)
+  have hJ_det_cont : ContinuousOn (fun x => (jacobianMat4 Φ_corot x).det) U_corot := by
+    have hfn : (fun x => (jacobianMat4 Φ_corot x).det) = fun x =>
+        ∑ σ : Equiv.Perm (Fin 4),
+          ((Equiv.Perm.sign σ : ℤ) : ℝ) *
+            (((jacobianMat4 Φ_corot x (σ 0) 0 * jacobianMat4 Φ_corot x (σ 1) 1) *
+              jacobianMat4 Φ_corot x (σ 2) 2) * jacobianMat4 Φ_corot x (σ 3) 3) := by
+      ext x; rw [Matrix.det_apply]
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ <;>
+        simp [hσ, Fin.prod_univ_four, mul_assoc]
+    rw [hfn]
+    exact (ContDiffOn.sum fun σ _ =>
+      contDiffOn_const.mul
+        ((((hJ_entry_cd (σ 0) 0).mul (hJ_entry_cd (σ 1) 1)).mul (hJ_entry_cd (σ 2) 2)).mul
+          (hJ_entry_cd (σ 3) 3))).continuousOn
+  let K_src : VecField4 := fun _ => basisVec4 0
+  let X_src : VecField4 := fun _ => basisVec4 3
+  -- Pushforwards `K_src ↦ S₀.orientedGen4` and `X_src ↦ E_col.Z_ext` on `U_corot`:
+  have hZ_stat_col : ∀ (s : ℝ) {z : Vec4}, z ∈ Ucol →
+      S₀.Z_col (stationaryFlow4 s z) = S₀.Z_col z := by
+    intro s z hz; ext μ
+    have hzs : stationaryFlow4 s z ∈ Ucol := by
+      change spatialProj4 (stationaryFlow4 s z) ∈ S₀.W_col
+      have hsp : spatialProj4 (stationaryFlow4 s z) = spatialProj4 z := by
+        ext i; simp [stationaryFlow4, spatialProj4]
+      rw [hsp]; exact hz
+    rw [← S₀.periodic_collar_flow.flow_generator _ hzs μ,
+        ← S₀.periodic_collar_flow.flow_generator _ hz μ]
+    have hfl : (fun θ : ℝ => S₀.Φ_col θ (stationaryFlow4 s z) μ) =
+        fun θ : ℝ => S₀.Φ_col θ z μ + (s • basisVec4 0 : Vec4) μ := by
+      ext θ; rw [S₀.periodic_collar_flow.flow_stationary θ s z hz, stationaryFlow4_eq_add_smul]; rfl
+    rw [hfl, deriv_add_const]
+  have hpush_K : ∀ x ∈ U_corot,
+      (jacobianMat4 Φ_corot x).mulVec (K_src x) = S₀.orientedGen4 (Φ_corot x) := by
+    intro x hx
+    have hΦ_d : DifferentiableAt ℝ Φ_corot x :=
+      ((hΦ_cd_corot.contDiffAt (hU_corot_open.mem_nhds hx)).of_le (by simp)).differentiableAt one_ne_zero
+    have hmv : (jacobianMat4 Φ_corot x).mulVec (K_src x) = fderiv ℝ Φ_corot x (basisVec4 0) := by
+      ext μ; rw [← jacobianMat4_eq_fderiv_apply hΦ_d μ 0]
+      simp [K_src, Matrix.mulVec, dotProduct]
+    rw [hmv, hfd_basis hx 0]
+    let α := x 3 - S₀.ε_K * S₀.Ω_rot * x 0
+    have hz : z₀ (x 1) (x 2) ∈ Ucol := hUinv_sub_col hx.2
+    have hy : S₀.Φ_col α (z₀ (x 1) (x 2)) ∈ Ucol := S₀.periodic_collar_flow.flow_maps α _ hz
+    dsimp only [E, corotFrameColumn4]
+    rw [S₀.fderiv_Φ_col_orientedGen4 α hz]
+    unfold orientedGen4 rawGen4
+    ext μ; simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    dsimp only [Φ_corot, α]
+    rw [hZ_stat_col (S₀.ε_K * x 0) hy]; rfl
+  have hpush_X : ∀ x ∈ U_corot,
+      (jacobianMat4 Φ_corot x).mulVec (X_src x) = E_col.Z_ext (Φ_corot x) := by
+    intro x hx
+    have hΦ_d : DifferentiableAt ℝ Φ_corot x :=
+      ((hΦ_cd_corot.contDiffAt (hU_corot_open.mem_nhds hx)).of_le (by simp)).differentiableAt one_ne_zero
+    have hmv : (jacobianMat4 Φ_corot x).mulVec (X_src x) = fderiv ℝ Φ_corot x (basisVec4 3) := by
+      ext μ; rw [← jacobianMat4_eq_fderiv_apply hΦ_d μ 3]
+      simp [X_src, Matrix.mulVec, dotProduct]
+    rw [hmv, hfd_basis hx 3]
+    let α := x 3 - S₀.ε_K * S₀.Ω_rot * x 0
+    have hz : z₀ (x 1) (x 2) ∈ Ucol := hUinv_sub_col hx.2
+    have hy : S₀.Φ_col α (z₀ (x 1) (x 2)) ∈ Ucol := S₀.periodic_collar_flow.flow_maps α _ hz
+    dsimp only [E, corotFrameColumn4]
+    rw [S₀.fderiv_Φ_col_Z_col α hz, E_col.agrees_Z_on_W_inv (Φ_corot x) (hΦ_maps_inv hx)]
+    dsimp only [Φ_corot, α]
+    exact (hZ_stat_col (S₀.ε_K * x 0) hy).symm
+  have hh_cd_corot : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => h x a b) U_corot := by
+    intro a b
+    have hfn : (fun x => h x a b) = fun x =>
+        ∑ m : Fin 4, ∑ n : Fin 4,
+          jacobianMat4 Φ_corot x m a * S₀.g (Φ_corot x) m n * jacobianMat4 Φ_corot x n b := by
+      ext x; exact pullbackSym2_4_apply Φ_corot S₀.g x a b
+    rw [hfn]
+    exact ContDiffOn.sum fun m _ => ContDiffOn.sum fun n _ =>
+      ((hJ_entry_cd m a).mul
+        (((S₀.vacuum.smooth m n).mono (hUinv_sub_ext.trans hUext_sub_Ω)).comp
+          hΦ_cd_corot hΦ_maps_inv)).mul (hJ_entry_cd n b)
+  have hh_formula : ∀ {x : Vec4}, x ∈ U_corot → ∀ a b : Fin 4,
+      h x a b = bilinForm4 (S₀.g (z₀ (x 1) (x 2))) (E a (x 1) (x 2)) (E b (x 1) (x 2)) := by
+    intro x hx a b
+    have hΦ_d : DifferentiableAt ℝ Φ_corot x :=
+      ((hΦ_cd_corot.contDiffAt (hU_corot_open.mem_nhds hx)).of_le (by simp)).differentiableAt
+        one_ne_zero
+    let α := x 3 - S₀.ε_K * S₀.Ω_rot * x 0
+    have hz : z₀ (x 1) (x 2) ∈ Ucol := hUinv_sub_col hx.2
+    have hy_Ω : S₀.Φ_col α (z₀ (x 1) (x 2)) ∈ stationaryCylinder4 S₀.Ω₃ :=
+      S₀.W_col_sub (S₀.periodic_collar_flow.flow_maps α _ hz)
+    dsimp only [h]; rw [pullbackSym2_4_apply]
+    have hrew :
+        (∑ m : Fin 4, ∑ n : Fin 4,
+          jacobianMat4 Φ_corot x m a * S₀.g (Φ_corot x) m n * jacobianMat4 Φ_corot x n b) =
+        bilinForm4 (S₀.g (Φ_corot x))
+          (fderiv ℝ Φ_corot x (basisVec4 a)) (fderiv ℝ Φ_corot x (basisVec4 b)) := by
+      unfold bilinForm4
+      refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
+      rw [jacobianMat4_eq_fderiv_apply hΦ_d m a, jacobianMat4_eq_fderiv_apply hΦ_d n b]
+    rw [hrew]
+    have hg_eq : S₀.g (Φ_corot x) = S₀.g (S₀.Φ_col α (z₀ (x 1) (x 2))) :=
+      S₀.g_stationaryFlow4_eq (S₀.ε_K * x 0) hy_Ω
+    rw [hg_eq, hfd_basis hx a, hfd_basis hx b]
+    exact S₀.Φ_col_isometry α hz (E a (x 1) (x 2)) (E b (x 1) (x 2))
+  have hh_indep : ∀ x ∈ U_corot, h x = h ![0, x 1, x 2, 0] := by
+    intro x hx; ext a b
+    have hx0 : (![0, x 1, x 2, 0] : Vec4) ∈ U_corot := (hU_cyl x).mp hx
+    rw [hh_formula hx a b, hh_formula hx0 a b]; rfl
+  refine ⟨hU_corot_open, hΦ_maps_inv, hΦ_cd_corot, hJ_det_cont, hZ_stat_col,
+    hpush_K, hpush_X, hh_cd_corot, hh_formula, hh_indep, hq_mem_corot, ?_⟩
+  intro u hu
+  let w_u := σ_u u
+  have hJ_u : jacobianMat4 Φ_corot ![0, 0, u, 0] = corotHorizonFrameMat4 S₀ w_u := by
+    have hqu_c : (![0, 0, u, 0] : Vec4) ∈ U_corot := hq_mem_corot u hu
+    have hΦ_d : DifferentiableAt ℝ Φ_corot ![0, 0, u, 0] :=
+      ((hΦ_cd_corot.contDiffAt (hU_corot_open.mem_nhds hqu_c)).of_le
+        (by simp)).differentiableAt one_ne_zero
+    ext μ b
+    rw [jacobianMat4_eq_fderiv_apply hΦ_d μ b, hfd_basis hqu_c b]
+    have hz00 : z₀ 0 u = S₀.horizonEmbed4 w_u := S₀.transverseJet4_zero w_u
+    have hp_col_u : S₀.horizonEmbed4 w_u ∈ Ucol := S₀.horizonEmbed4_maps_collar (hσ_ssh hu)
+    have hid_Φ : fderiv ℝ (S₀.Φ_col 0) (S₀.horizonEmbed4 w_u) =
+        ContinuousLinearMap.id ℝ Vec4 := by
+      have hev_id : S₀.Φ_col 0 =ᶠ[nhds (S₀.horizonEmbed4 w_u)] id := by
+        filter_upwards [hUcol_open.mem_nhds hp_col_u] with z hz
+        exact S₀.periodic_collar_flow.flow_zero z hz
+      rw [hev_id.fderiv_eq, fderiv_id]
+    have hc0 : (![0, 0, u, 0] : Vec4) 0 = 0 := rfl
+    have hc1 : (![0, 0, u, 0] : Vec4) 1 = 0 := rfl
+    have hc2 : (![0, 0, u, 0] : Vec4) 2 = u := rfl
+    have hc3 : (![0, 0, u, 0] : Vec4) 3 = 0 := rfl
+    rw [hc0, hc1, hc2, hc3]; simp only [mul_zero, sub_zero]
+    rw [hz00, hid_Φ, ContinuousLinearMap.id_apply]
+    fin_cases b <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, E, corotFrameColumn4,
+      corotHorizonFrameMat4, w_u]
+    · rw [hz00]; rfl
+    · simp
+    · simp
+    · rw [hz00]; rfl
+  have hΦ_u : Φ_corot ![0, 0, u, 0] = S₀.horizonEmbed4 w_u := by
+    rw [hΦ_eq_add]
+    have hc0 : (![0, 0, u, 0] : Vec4) 0 = 0 := rfl
+    have hc1 : (![0, 0, u, 0] : Vec4) 1 = 0 := rfl
+    have hc2 : (![0, 0, u, 0] : Vec4) 2 = u := rfl
+    have hc3 : (![0, 0, u, 0] : Vec4) 3 = 0 := rfl
+    rw [hc0, hc1, hc2, hc3]; simp only [mul_zero, sub_zero, zero_smul, add_zero]
+    dsimp only [z₀]; rw [S₀.transverseJet4_zero]
+    exact S₀.periodic_collar_flow.flow_zero _ (S₀.horizonEmbed4_maps_collar (hσ_ssh hu))
+  exact ⟨hΦ_u, hJ_u⟩
 
 /-- Meridional derivative of a raw axial twist potential `u₃_raw` along any local meridional curve
 `σ_u : I_u → S₀.regSphere3` (`σ_u'(u) = V_u3(σ_u u)`):
@@ -2002,228 +1705,20 @@ private lemma corot_horizon_meridional_twist_deriv
   have hp_col : p_u ∈ Ucol := hUinv_sub_col hp_inv
   have hp_ball : p_u ∈ stationaryCylinder4 E_col.W_ball := E_col.horizon_sub_W_ball hp_H
   -- 1. Corotating geodesic-jet map `Φ_corot` into `Uinv ⊆ Uext`:
-  have hσ_osh : MapsTo σ_u I_u S₀.outwardShell3 :=
-    fun s hs => (S₀.regSphere3_sub_regShell3 (hσ_reg s hs)).1
   let z₀ : ℝ → ℝ → Vec4 := fun R s => S₀.transverseJet4 (σ_u s) R
-  have hz₀_prod_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => z₀ p.1 p.2)
-      ((Set.univ : Set ℝ) ×ˢ I_u) := by
-    change ContDiffOn ℝ (⊤ : ℕ∞)
-      ((fun q : Vec3 × ℝ => S₀.transverseJet4 q.1 q.2) ∘
-        fun p : ℝ × ℝ => (σ_u p.2, p.1))
-      ((Set.univ : Set ℝ) ×ˢ I_u)
-    exact S₀.contDiffOn_transverseJet4.comp
-      ((hσ_cd.comp contDiff_snd.contDiffOn fun _ hp => hp.2).prodMk contDiff_fst.contDiffOn)
-      fun _ hp => ⟨hσ_osh hp.2, trivial⟩
   let W_ru : Set (ℝ × ℝ) :=
     ((Set.univ : Set ℝ) ×ˢ I_u) ∩ (fun p : ℝ × ℝ => z₀ p.1 p.2) ⁻¹' Uinv
-  have hW_ru_open : IsOpen W_ru :=
-    hz₀_prod_cd.continuousOn.isOpen_inter_preimage (isOpen_univ.prod hI_u) hUinv_open
   let U_corot : Set Vec4 := (fun x : Vec4 => (x 1, x 2)) ⁻¹' W_ru
-  have hU_corot_open : IsOpen U_corot :=
-    hW_ru_open.preimage ((coordCLM4 1).continuous.prodMk (coordCLM4 2).continuous)
-  let q_u : Vec4 := ![0, 0, u, 0]
-  have hqu_corot : q_u ∈ U_corot := by
-    refine ⟨⟨trivial, hu⟩, ?_⟩
-    change z₀ 0 u ∈ Uinv
-    dsimp only [z₀]
-    rw [S₀.transverseJet4_zero]
-    exact hp_inv
   let Φ_corot : Vec4 → Vec4 := fun x =>
     stationaryFlow4 (S₀.ε_K * x 0)
       (S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2)))
-  have hΦ_eq_add : ∀ x : Vec4,
-      Φ_corot x =
-        S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2)) +
-          (S₀.ε_K * x 0) • basisVec4 0 :=
-    fun x => stationaryFlow4_eq_add_smul _ _
-  have hΦ_maps_inv : MapsTo Φ_corot U_corot Uinv := by
-    intro x hx
-    have hz_inv : z₀ (x 1) (x 2) ∈ Uinv := hx.2
-    have hz_col : z₀ (x 1) (x 2) ∈ Ucol := hUinv_sub_col hz_inv
-    change spatialProj4 (Φ_corot x) ∈ E_col.W_inv
-    have hsp : spatialProj4 (Φ_corot x) =
-        spatialProj4 (S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2))) := by
-      ext i; simp [Φ_corot, stationaryFlow4, spatialProj4]
-    rw [hsp, S₀.spatialProj4_Φ_col _ hz_col]
-    exact E_col.W_inv_flow_invariant _ _ hz_inv
-  have hΦ_col_joint_cd : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun q : ℝ × Vec4 => S₀.Φ_col q.1 q.2) ((Set.univ : Set ℝ) ×ˢ Ucol) :=
-    contDiffOn_pi.mpr fun μ => S₀.periodic_collar_flow.flow_smooth μ
-  have hz₀_U_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec4 => z₀ (x 1) (x 2)) U_corot := by
-    change ContDiffOn ℝ (⊤ : ℕ∞)
-      ((fun p : ℝ × ℝ => z₀ p.1 p.2) ∘ fun x : Vec4 => (x 1, x 2)) U_corot
-    exact hz₀_prod_cd.comp
-      ((coordCLM4 1).contDiff.contDiffOn.prodMk (coordCLM4 2).contDiff.contDiffOn)
-      fun _ hx => hx.1
-  have hΦ_cd_corot : ContDiffOn ℝ (⊤ : ℕ∞) Φ_corot U_corot := by
-    have hang_cd : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun x : Vec4 => x 3 - S₀.ε_K * S₀.Ω_rot * x 0) U_corot :=
-      (coordCLM4 3).contDiff.contDiffOn.sub
-        (contDiffOn_const.mul (coordCLM4 0).contDiff.contDiffOn)
-    have hfl_cd : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun x : Vec4 => S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2))) U_corot := by
-      change ContDiffOn ℝ (⊤ : ℕ∞)
-        ((fun q : ℝ × Vec4 => S₀.Φ_col q.1 q.2) ∘
-          fun x : Vec4 => (x 3 - S₀.ε_K * S₀.Ω_rot * x 0, z₀ (x 1) (x 2))) U_corot
-      exact hΦ_col_joint_cd.comp (hang_cd.prodMk hz₀_U_cd)
-        fun _ hx => ⟨trivial, hUinv_sub_col hx.2⟩
-    have hsh_cd : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun x : Vec4 => (S₀.ε_K * x 0) • basisVec4 0) U_corot :=
-      (contDiffOn_const.mul (coordCLM4 0).contDiff.contDiffOn).smul contDiffOn_const
-    exact (hfl_cd.add hsh_cd).congr fun x _ => hΦ_eq_add x
-  -- 2. Evaluate `Φ_corot q_u = p_u` and `jacobianMat4 Φ_corot q_u = corotHorizonFrameMat4 S₀ w`:
-  have hΦ_qu : Φ_corot q_u = p_u := by
-    rw [hΦ_eq_add]
-    have hc0 : q_u 0 = 0 := rfl
-    have hc1 : q_u 1 = 0 := rfl
-    have hc2 : q_u 2 = u := rfl
-    have hc3 : q_u 3 = 0 := rfl
-    rw [hc0, hc1, hc2, hc3]
-    simp only [mul_zero, sub_zero, zero_smul, add_zero]
-    dsimp only [z₀]
-    rw [S₀.transverseJet4_zero]
-    exact S₀.periodic_collar_flow.flow_zero p_u hp_col
-  have hJ_qu : jacobianMat4 Φ_corot q_u = corotHorizonFrameMat4 S₀ w := by
-    have hΦ_d_qu : DifferentiableAt ℝ Φ_corot q_u :=
-      (((hΦ_cd_corot.contDiffAt (hU_corot_open.mem_nhds hqu_corot)).of_le
-        (by simp)).differentiableAt one_ne_zero)
-    have hcol_eq : ∀ b : Fin 4,
-        fderiv ℝ Φ_corot q_u (basisVec4 b) = fun μ => corotHorizonFrameMat4 S₀ w μ b := by
-      intro b
-      have hlhs : HasDerivAt (fun t : ℝ => Φ_corot (q_u + t • basisVec4 b))
-          (fderiv ℝ Φ_corot q_u (basisVec4 b)) 0 := by
-        have hat : HasFDerivAt Φ_corot (fderiv ℝ Φ_corot q_u) (q_u + (0 : ℝ) • basisVec4 b) := by
-          simp only [zero_smul, add_zero]; exact hΦ_d_qu.hasFDerivAt
-        exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 q_u b 0)
-      fin_cases b <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at hlhs ⊢
-      · have heq : (fun t : ℝ => Φ_corot (q_u + t • basisVec4 0)) =
-            fun t : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * t) p_u +
-              (S₀.ε_K * t) • basisVec4 0 := by
-          ext t μ; rw [hΦ_eq_add]
-          have hc0 : (q_u + t • basisVec4 0) 0 = t := by simp [q_u, basisVec4]
-          have hc1 : (q_u + t • basisVec4 0) 1 = 0 := by simp [q_u, basisVec4]
-          have hc2 : (q_u + t • basisVec4 0) 2 = u := by simp [q_u, basisVec4]
-          have hc3 : (q_u + t • basisVec4 0) 3 = 0 := by simp [q_u, basisVec4]
-          rw [hc0, hc1, hc2, hc3]
-          dsimp only [z₀]; rw [S₀.transverseJet4_zero]
-          have hang : (0 : ℝ) - S₀.ε_K * S₀.Ω_rot * t = (-S₀.ε_K * S₀.Ω_rot) * t := by ring
-          rw [hang]
-        have hd_fl : HasDerivAt (fun t : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * t) p_u)
-            ((-S₀.ε_K * S₀.Ω_rot) • S₀.Z_col p_u) 0 := by
-          have hlin : HasDerivAt (fun t : ℝ => (-S₀.ε_K * S₀.Ω_rot) * t)
-              (-S₀.ε_K * S₀.Ω_rot) 0 := by
-            simpa using (hasDerivAt_id' (0 : ℝ)).const_mul (-S₀.ε_K * S₀.Ω_rot)
-          have hat : HasDerivAt (fun s : ℝ => S₀.Φ_col s p_u) (S₀.Z_col p_u)
-              ((-S₀.ε_K * S₀.Ω_rot) * 0) := by
-            rw [mul_zero]; exact S₀.hasDerivAt_Φ_col_zero hp_col
-          have hc := hat.hasFDerivAt.comp_hasDerivAt 0 hlin
-          change HasDerivAt (fun t : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * t) p_u) _ 0 at hc
-          simpa only [ContinuousLinearMap.toSpanSingleton_apply] using hc
-        have hd_sh : HasDerivAt (fun t : ℝ => (S₀.ε_K * t) • basisVec4 0)
-            (S₀.ε_K • basisVec4 0) 0 := by
-          have hl : HasDerivAt (fun t : ℝ => S₀.ε_K * t) S₀.ε_K 0 := by
-            simpa using (hasDerivAt_id' (0 : ℝ)).const_mul S₀.ε_K
-          simpa using hl.smul_const (basisVec4 0)
-        rw [heq] at hlhs
-        rw [hlhs.unique (hd_fl.add hd_sh)]
-        ext μ
-        unfold corotHorizonFrameMat4 orientedGen4 rawGen4 stationaryVec4
-        dsimp only [Matrix.of_apply, p_u, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-        ring
-      · have hev : (fun t : ℝ => Φ_corot (q_u + t • basisVec4 1)) =ᶠ[nhds 0]
-            fun t : ℝ => S₀.transverseJet4 w t := by
-          have hrc : Continuous (fun t : ℝ => q_u + t • basisVec4 1) :=
-            continuous_const.add (continuous_id.smul continuous_const)
-          have hpre : (fun t : ℝ => q_u + t • basisVec4 1) ⁻¹' U_corot ∈ nhds (0 : ℝ) := by
-            refine hrc.continuousAt.preimage_mem_nhds (hU_corot_open.mem_nhds ?_)
-            simpa using hqu_corot
-          filter_upwards [hpre] with t ht
-          rw [hΦ_eq_add]
-          have hc0 : (q_u + t • basisVec4 1) 0 = 0 := by simp [q_u, basisVec4]
-          have hc1 : (q_u + t • basisVec4 1) 1 = t := by simp [q_u, basisVec4]
-          have hc2 : (q_u + t • basisVec4 1) 2 = u := by simp [q_u, basisVec4]
-          have hc3 : (q_u + t • basisVec4 1) 3 = 0 := by simp [q_u, basisVec4]
-          have hz_col : z₀ t u ∈ Ucol := hUinv_sub_col (by simpa [hc1, hc2] using ht.2)
-          rw [hc0, hc1, hc2, hc3]
-          simp only [mul_zero, sub_zero, zero_smul, add_zero]
-          exact S₀.periodic_collar_flow.flow_zero _ hz_col
-        have hrhs : HasDerivAt (S₀.transverseJet4 w) (S₀.outwardNull4 w) 0 :=
-          hasDerivAt_vec4_of_coords fun μ =>
-            by simpa using S₀.hasDerivAt_transverseJet4_coord w 0 μ
-        rw [(hlhs.congr_of_eventuallyEq hev.symm).unique hrhs]
-        ext μ; rfl
-      · have hev : (fun t : ℝ => Φ_corot (q_u + t • basisVec4 2)) =ᶠ[nhds 0]
-            fun t : ℝ => S₀.horizonEmbed4 (σ_u (u + t)) := by
-          have hrc : Continuous (fun t : ℝ => q_u + t • basisVec4 2) :=
-            continuous_const.add (continuous_id.smul continuous_const)
-          have hpre : (fun t : ℝ => q_u + t • basisVec4 2) ⁻¹' U_corot ∈ nhds (0 : ℝ) := by
-            refine hrc.continuousAt.preimage_mem_nhds (hU_corot_open.mem_nhds ?_)
-            simpa using hqu_corot
-          filter_upwards [hpre] with t ht
-          rw [hΦ_eq_add]
-          have hc0 : (q_u + t • basisVec4 2) 0 = 0 := by simp [q_u, basisVec4]
-          have hc1 : (q_u + t • basisVec4 2) 1 = 0 := by simp [q_u, basisVec4]
-          have hc2 : (q_u + t • basisVec4 2) 2 = u + t := by simp [q_u, basisVec4]
-          have hc3 : (q_u + t • basisVec4 2) 3 = 0 := by simp [q_u, basisVec4]
-          have hz_col : z₀ 0 (u + t) ∈ Ucol := hUinv_sub_col (by simpa [hc1, hc2] using ht.2)
-          rw [hc0, hc1, hc2, hc3]
-          simp only [mul_zero, sub_zero, zero_smul, add_zero]
-          rw [S₀.periodic_collar_flow.flow_zero _ hz_col]
-          exact S₀.transverseJet4_zero (σ_u (u + t))
-        have hσ_t_hd : HasDerivAt (fun t : ℝ => σ_u (u + t))
-            (S₀.horizonMeridionalVec3 w) 0 := by
-          have hat : HasFDerivAt σ_u
-              (ContinuousLinearMap.toSpanSingleton ℝ (S₀.horizonMeridionalVec3 w)) (u + 0) := by
-            rw [add_zero]; exact (hσ_hd u hu).hasFDerivAt
-          have hlin : HasDerivAt (fun t : ℝ => u + t) 1 0 := by
-            simpa using (hasDerivAt_id' (0 : ℝ)).const_add u
-          have hc := hat.comp_hasDerivAt 0 hlin
-          change HasDerivAt (fun t : ℝ => σ_u (u + t)) _ 0 at hc
-          simpa only [ContinuousLinearMap.toSpanSingleton_apply, one_smul] using hc
-        have hemb_d : DifferentiableAt ℝ S₀.horizonEmbed4 w :=
-          (((S₀.contDiffOn_horizonEmbed4.contDiffAt
-            (S₀.isOpen_sphereShell3.mem_nhds hw_ssh)).of_le (by simp)).differentiableAt one_ne_zero)
-        have hat_emb : HasFDerivAt S₀.horizonEmbed4 (fderiv ℝ S₀.horizonEmbed4 w)
-            (σ_u (u + 0)) := by rw [add_zero]; exact hemb_d.hasFDerivAt
-        have hrhs := HasFDerivAt.comp_hasDerivAt 0 (l := S₀.horizonEmbed4)
-          (f := fun t : ℝ => σ_u (u + t)) hat_emb hσ_t_hd
-        rw [(hlhs.congr_of_eventuallyEq hev.symm).unique hrhs]
-        ext μ; rfl
-      · have heq : (fun t : ℝ => Φ_corot (q_u + t • basisVec4 3)) =
-            fun t : ℝ => S₀.Φ_col t p_u := by
-          ext t μ; rw [hΦ_eq_add]
-          have hc0 : (q_u + t • basisVec4 3) 0 = 0 := by simp [q_u, basisVec4]
-          have hc1 : (q_u + t • basisVec4 3) 1 = 0 := by simp [q_u, basisVec4]
-          have hc2 : (q_u + t • basisVec4 3) 2 = u := by simp [q_u, basisVec4]
-          have hc3 : (q_u + t • basisVec4 3) 3 = t := by simp [q_u, basisVec4]
-          rw [hc0, hc1, hc2, hc3]
-          simp only [mul_zero, sub_zero, zero_smul, add_zero]
-          dsimp only [z₀]; rw [S₀.transverseJet4_zero]
-        rw [heq] at hlhs
-        rw [hlhs.unique (S₀.hasDerivAt_Φ_col_zero hp_col)]
-        ext μ; rfl
-    ext μ b
-    rw [jacobianMat4_eq_fderiv_apply hΦ_d_qu μ b, hcol_eq b]
-  -- 3. Restrict to open `U_src = {x ∈ U_corot | det(DΦ_corot(x)) ≠ 0}` around `q_u`:
-  have hJ_entry_cd : ∀ m d : Fin 4,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => jacobianMat4 Φ_corot x m d) U_corot :=
-    fun m d => contDiffOn_pderiv4_top d hU_corot_open
-      ((coordCLM4 m).contDiff.comp_contDiffOn hΦ_cd_corot)
-  have hJ_det_cont : ContinuousOn (fun x => (jacobianMat4 Φ_corot x).det) U_corot := by
-    have hfn : (fun x => (jacobianMat4 Φ_corot x).det) = fun x =>
-        ∑ σ : Equiv.Perm (Fin 4),
-          ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-            (((jacobianMat4 Φ_corot x (σ 0) 0 * jacobianMat4 Φ_corot x (σ 1) 1) *
-              jacobianMat4 Φ_corot x (σ 2) 2) * jacobianMat4 Φ_corot x (σ 3) 3) := by
-      ext x; rw [Matrix.det_apply]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ <;>
-        simp [hσ, Fin.prod_univ_four, mul_assoc]
-    rw [hfn]
-    exact (ContDiffOn.sum fun σ _ =>
-      contDiffOn_const.mul
-        ((((hJ_entry_cd (σ 0) 0).mul (hJ_entry_cd (σ 1) 1)).mul (hJ_entry_cd (σ 2) 2)).mul
-          (hJ_entry_cd (σ 3) 3))).continuousOn
+  let q_u : Vec4 := ![0, 0, u, 0]
+  obtain ⟨hU_corot_open, hΦ_maps_inv, hΦ_cd_corot, hJ_det_cont, _, _, hpush3, _,
+      hh_formula, hh_indep, hq_mem_corot, hjet⟩ :=
+    corotating_meridian_chart4 S A E_col hI_u hσ_cd hσ_reg hσ_hd
+  have hqu_corot : q_u ∈ U_corot := hq_mem_corot u hu
+  obtain ⟨hΦ_qu, hJ_qu⟩ : Φ_corot q_u = p_u ∧
+      jacobianMat4 Φ_corot q_u = corotHorizonFrameMat4 S₀ w := hjet u hu
   let U_src : Set Vec4 := U_corot ∩ (fun x => (jacobianMat4 Φ_corot x).det) ⁻¹' {(0 : ℝ)}ᶜ
   have hU_src_open : IsOpen U_src :=
     hJ_det_cont.isOpen_inter_preimage hU_corot_open isOpen_compl_singleton
@@ -2244,43 +1739,13 @@ private lemma corot_horizon_meridional_twist_deriv
     fun _ => contDiffOn_const
   have hpush : ∀ x ∈ U_src,
       (jacobianMat4 Φ_corot x).mulVec (X_src x) = E_col.Z_ext (Φ_corot x) := by
-    intro x hx
-    have hΦ_d : DifferentiableAt ℝ Φ_corot x :=
-      (((hΦ_src_cd.contDiffAt (hU_src_open.mem_nhds hx)).of_le (by simp)).differentiableAt
-        one_ne_zero)
-    have hmv : (jacobianMat4 Φ_corot x).mulVec (X_src x) = fderiv ℝ Φ_corot x (basisVec4 3) := by
-      ext μ
-      rw [← jacobianMat4_eq_fderiv_apply hΦ_d μ 3]
-      simp [X_src, Matrix.mulVec, dotProduct]
-    rw [hmv]
-    have hlhs : HasDerivAt (fun t : ℝ => Φ_corot (x + t • basisVec4 3))
-        (fderiv ℝ Φ_corot x (basisVec4 3)) 0 := by
-      have hat : HasFDerivAt Φ_corot (fderiv ℝ Φ_corot x) (x + (0 : ℝ) • basisVec4 3) := by
-        simp only [zero_smul, add_zero]; exact hΦ_d.hasFDerivAt
-      exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 x 3 0)
-    have hz_col : z₀ (x 1) (x 2) ∈ Ucol := hUinv_sub_col hx.1.2
-    have hΦx_inv : Φ_corot x ∈ Uinv := hΦ_maps_inv hx.1
-    have hΦx_col : Φ_corot x ∈ Ucol := hUinv_sub_col hΦx_inv
-    have heq : (fun t : ℝ => Φ_corot (x + t • basisVec4 3)) =
-        fun t : ℝ => S₀.Φ_col t (Φ_corot x) := by
-      ext t μ
-      dsimp only [Φ_corot]
-      have hc0 : (x + t • basisVec4 3) 0 = x 0 := by simp [basisVec4]
-      have hc1 : (x + t • basisVec4 3) 1 = x 1 := by simp [basisVec4]
-      have hc2 : (x + t • basisVec4 3) 2 = x 2 := by simp [basisVec4]
-      have hc3 : (x + t • basisVec4 3) 3 = x 3 + t := by simp [basisVec4]
-      rw [hc0, hc1, hc2, hc3]
-      have hang : x 3 + t - S₀.ε_K * S₀.Ω_rot * x 0 =
-          t + (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) := by ring
-      rw [hang, S₀.periodic_collar_flow.flow_add t _ _ hz_col]
-      have hy_col : S₀.Φ_col (x 3 - S₀.ε_K * S₀.Ω_rot * x 0) (z₀ (x 1) (x 2)) ∈ Ucol :=
-        S₀.periodic_collar_flow.flow_maps _ _ hz_col
-      rw [S₀.periodic_collar_flow.flow_stationary t (S₀.ε_K * x 0) _ hy_col]
-    rw [heq] at hlhs
-    rw [hlhs.unique (S₀.hasDerivAt_Φ_col_zero hΦx_col)]
-    exact (E_col.agrees_Z_on_W_inv (Φ_corot x) hΦx_inv).symm
+    exact fun x hx => hpush3 x hx.1
   -- 4. Pullback `twistOneForm4` at `q_u` and evaluate `twistOneForm4 h X_src q_u 2 = B_φ(w)`:
+  let E := corotFrameColumn4 S₀ σ_u z₀
   let h : Sym2Field4 := pullbackSym2_4 Φ_corot S₀.g
+  change ∀ {x : Vec4}, x ∈ U_corot → ∀ a b : Fin 4,
+      h x a b = bilinForm4 (S₀.g (z₀ (x 1) (x 2))) (E a (x 1) (x 2)) (E b (x 1) (x 2))
+    at hh_formula
   have hh_lor : IsSmoothLorentzianMetric4 h U_src :=
     isSmoothLorentzianMetric4_pullback_on hU_src_open hgU hΦ_src_cd hΦ_src_maps hJ_src_unit
   have hXs_kill : IsKillingField4 X_src h U_src :=
@@ -2315,113 +1780,9 @@ private lemma corot_horizon_meridional_twist_deriv
       · exact continuous_const
     have hpre : (fun t : ℝ => (![t, 0, u, 0] : Vec4)) ⁻¹' U_src ∈ nhds (0 : ℝ) :=
       hrc.continuousAt.preimage_mem_nhds (hU_src_open.mem_nhds hqu_src)
-    have hev : (fun t : ℝ => h ![t, 0, u, 0] 1 3) =ᶠ[nhds 0] fun _ => (0 : ℝ) := by
+    have hev : (fun t : ℝ => h ![t, 0, u, 0] 1 3) =ᶠ[nhds 0] fun _ => h q_u 1 3 := by
       filter_upwards [hpre] with t ht
-      let x_t : Vec4 := ![t, 0, u, 0]
-      let α_t : ℝ := -S₀.ε_K * S₀.Ω_rot * t
-      have hΦ_d : DifferentiableAt ℝ Φ_corot x_t :=
-        (((hΦ_src_cd.contDiffAt (hU_src_open.mem_nhds ht)).of_le (by simp)).differentiableAt
-          one_ne_zero)
-      have hΦ_col_d : DifferentiableAt ℝ (S₀.Φ_col α_t) p_u := by
-        have hp_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun q : ℝ × Vec4 => S₀.Φ_col q.1 q.2) (α_t, p_u) :=
-          hΦ_col_joint_cd.contDiffAt ((isOpen_univ.prod hUcol_open).mem_nhds ⟨trivial, hp_col⟩)
-        exact ((hp_cd.comp p_u (contDiffAt_const.prodMk contDiffAt_id)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      have hJ1 : (fun m => jacobianMat4 Φ_corot x_t m 1) =
-          fderiv ℝ (S₀.Φ_col α_t) p_u (S₀.outwardNull4 w) := by
-        have hl : HasDerivAt (fun r : ℝ => Φ_corot (x_t + r • basisVec4 1))
-            (fderiv ℝ Φ_corot x_t (basisVec4 1)) 0 := by
-          have hat : HasFDerivAt Φ_corot (fderiv ℝ Φ_corot x_t) (x_t + (0 : ℝ) • basisVec4 1) := by
-            simp only [zero_smul, add_zero]; exact hΦ_d.hasFDerivAt
-          exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 x_t 1 0)
-        have heq : (fun r : ℝ => Φ_corot (x_t + r • basisVec4 1)) =
-            fun r : ℝ => S₀.Φ_col α_t (S₀.transverseJet4 w r) + (S₀.ε_K * t) • basisVec4 0 := by
-          ext r μ; rw [hΦ_eq_add]
-          have hc0 : (x_t + r • basisVec4 1) 0 = t := by simp [x_t, basisVec4]
-          have hc1 : (x_t + r • basisVec4 1) 1 = r := by simp [x_t, basisVec4]
-          have hc2 : (x_t + r • basisVec4 1) 2 = u := by simp [x_t, basisVec4]
-          have hc3 : (x_t + r • basisVec4 1) 3 = 0 := by simp [x_t, basisVec4]
-          rw [hc0, hc1, hc2, hc3]
-          have hang : (0 : ℝ) - S₀.ε_K * S₀.Ω_rot * t = α_t := by dsimp [α_t]; ring
-          rw [hang]
-        have hjet_hd : HasDerivAt (S₀.transverseJet4 w) (S₀.outwardNull4 w) 0 :=
-          hasDerivAt_vec4_of_coords fun μ =>
-            by simpa using S₀.hasDerivAt_transverseJet4_coord w 0 μ
-        have hat_Φ : HasFDerivAt (S₀.Φ_col α_t) (fderiv ℝ (S₀.Φ_col α_t) p_u)
-            (S₀.transverseJet4 w 0) := by
-          rw [S₀.transverseJet4_zero]; exact hΦ_col_d.hasFDerivAt
-        have hr := (hat_Φ.comp_hasDerivAt 0 hjet_hd).add_const ((S₀.ε_K * t) • basisVec4 0)
-        rw [heq] at hl
-        ext m; rw [jacobianMat4_eq_fderiv_apply hΦ_d m 1, hl.unique hr]
-      have hJ3 : (fun m => jacobianMat4 Φ_corot x_t m 3) =
-          fderiv ℝ (S₀.Φ_col α_t) p_u (S₀.Z_col p_u) := by
-        have hmv : (fun m => jacobianMat4 Φ_corot x_t m 3) = E_col.Z_ext (Φ_corot x_t) := by
-          rw [← hpush x_t ht]
-          ext m; simp [X_src, Matrix.mulVec, dotProduct]
-        rw [hmv, E_col.agrees_Z_on_W_inv (Φ_corot x_t) (hΦ_maps_inv ht.1)]
-        have hΦxt : Φ_corot x_t = stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u) := by
-          dsimp only [Φ_corot, x_t]
-          have hc0 : (![t, 0, u, 0] : Vec4) 0 = t := rfl
-          have hc1 : (![t, 0, u, 0] : Vec4) 1 = 0 := rfl
-          have hc2 : (![t, 0, u, 0] : Vec4) 2 = u := rfl
-          have hc3 : (![t, 0, u, 0] : Vec4) 3 = 0 := rfl
-          rw [hc0, hc1, hc2, hc3]
-          dsimp only [z₀]; rw [S₀.transverseJet4_zero]
-          have hang : (0 : ℝ) - S₀.ε_K * S₀.Ω_rot * t = α_t := by dsimp [α_t]; ring
-          rw [hang]
-        have hy_col : S₀.Φ_col α_t p_u ∈ Ucol := S₀.periodic_collar_flow.flow_maps α_t p_u hp_col
-        have hZ_stat : S₀.Z_col (stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u)) =
-            S₀.Z_col (S₀.Φ_col α_t p_u) := by
-          ext μ
-          have hy_s_col : stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u) ∈ Ucol := by
-            change spatialProj4 (stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u)) ∈ S₀.W_col
-            have hsp : spatialProj4 (stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u)) =
-                spatialProj4 (S₀.Φ_col α_t p_u) := by ext i; simp [stationaryFlow4, spatialProj4]
-            rw [hsp]; exact hy_col
-          rw [← S₀.periodic_collar_flow.flow_generator _ hy_s_col μ,
-              ← S₀.periodic_collar_flow.flow_generator _ hy_col μ]
-          have hfl_eq : (fun r : ℝ =>
-              S₀.Φ_col r (stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u)) μ) =
-              fun r : ℝ => S₀.Φ_col r (S₀.Φ_col α_t p_u) μ +
-                ((S₀.ε_K * t) • basisVec4 0 : Vec4) μ := by
-            ext r
-            rw [S₀.periodic_collar_flow.flow_stationary r (S₀.ε_K * t) _ hy_col,
-                stationaryFlow4_eq_add_smul]
-            rfl
-          rw [hfl_eq, deriv_add_const]
-        rw [hΦxt, hZ_stat, ← S₀.fderiv_Φ_col_Z_col α_t hp_col]
-      have hg_xt : S₀.g (Φ_corot x_t) = S₀.g (S₀.Φ_col α_t p_u) := by
-        have hΦxt : Φ_corot x_t = stationaryFlow4 (S₀.ε_K * t) (S₀.Φ_col α_t p_u) := by
-          dsimp only [Φ_corot, x_t]
-          have hc0 : (![t, 0, u, 0] : Vec4) 0 = t := rfl
-          have hc1 : (![t, 0, u, 0] : Vec4) 1 = 0 := rfl
-          have hc2 : (![t, 0, u, 0] : Vec4) 2 = u := rfl
-          have hc3 : (![t, 0, u, 0] : Vec4) 3 = 0 := rfl
-          rw [hc0, hc1, hc2, hc3]
-          dsimp only [z₀]; rw [S₀.transverseJet4_zero]
-          have hang : (0 : ℝ) - S₀.ε_K * S₀.Ω_rot * t = α_t := by dsimp [α_t]; ring
-          rw [hang]
-        rw [hΦxt]
-        exact S₀.g_stationaryFlow4_eq (S₀.ε_K * t)
-          (S₀.W_col_sub (S₀.periodic_collar_flow.flow_maps α_t p_u hp_col))
-      dsimp only [h]
-      rw [pullbackSym2_4_apply]
-      have hbil :
-          (∑ m : Fin 4, ∑ n : Fin 4,
-            jacobianMat4 Φ_corot x_t m 1 * S₀.g (Φ_corot x_t) m n *
-              jacobianMat4 Φ_corot x_t n 3) =
-          bilinForm4 (S₀.g (Φ_corot x_t))
-            (fun m => jacobianMat4 Φ_corot x_t m 1)
-            (fun n => jacobianMat4 Φ_corot x_t n 3) := rfl
-      rw [hbil, hg_xt, hJ1, hJ3, S₀.Φ_col_isometry α_t hp_col, S₀.Z_col_horizonEmbed4 hw_ssh]
-      have hZ_tang : (∑ i : Fin 3, w i * S₀.sphereGen3 w i) = 0 :=
-        S₀.sphereGen3_tangent_unitSphere3 hw_sph
-      have hte : fderiv ℝ S₀.horizonEmbed4 w (S₀.sphereGen3 w) =
-          S₀.tangEmbedVec4 w (S₀.sphereGen3 w) := by
-        unfold tangEmbedVec4
-        rw [tangProj3_eq_self_of_orth hZ_tang]
-      rw [hte]
-      exact S₀.outwardNull4_orth_tangEmbedVec4 hw_sph (S₀.sphereGen3 w)
+      exact congr_fun (congr_fun (hh_indep _ ht.1) 1) 3
     rw [hev.deriv_eq, deriv_const]
   have hp1_h03 : pderiv4 1 (fun z => h z 0 3) q_u = S₀.horizonTwistAxial3 w := by
     have hd : DifferentiableAt ℝ (fun z => h z 0 3) q_u :=
@@ -2446,83 +1807,9 @@ private lemma corot_horizon_meridional_twist_deriv
       filter_upwards [hpre] with s hs
       let x_s : Vec4 := ![0, s, u, 0]
       have hz_col : S₀.transverseJet4 w s ∈ Ucol := hUinv_sub_col hs.1.2
-      have hΦ_xs : Φ_corot x_s = S₀.transverseJet4 w s := by
-        rw [hΦ_eq_add]
-        have hc0 : x_s 0 = 0 := rfl
-        have hc1 : x_s 1 = s := rfl
-        have hc2 : x_s 2 = u := rfl
-        have hc3 : x_s 3 = 0 := rfl
-        rw [hc0, hc1, hc2, hc3]
-        simp only [mul_zero, sub_zero, zero_smul, add_zero]
-        exact S₀.periodic_collar_flow.flow_zero _ hz_col
-      have hΦ_d : DifferentiableAt ℝ Φ_corot x_s :=
-        (((hΦ_src_cd.contDiffAt (hU_src_open.mem_nhds hs)).of_le (by simp)).differentiableAt
-          one_ne_zero)
-      have hJ0 : (fun m => jacobianMat4 Φ_corot x_s m 0) =
-          S₀.orientedGen4 (S₀.transverseJet4 w s) := by
-        have hl : HasDerivAt (fun r : ℝ => Φ_corot (x_s + r • basisVec4 0))
-            (fderiv ℝ Φ_corot x_s (basisVec4 0)) 0 := by
-          have hat : HasFDerivAt Φ_corot (fderiv ℝ Φ_corot x_s) (x_s + (0 : ℝ) • basisVec4 0) := by
-            simp only [zero_smul, add_zero]; exact hΦ_d.hasFDerivAt
-          exact hat.comp_hasDerivAt 0 (hasDerivAt_shift_basisVec4 x_s 0 0)
-        have heq : (fun r : ℝ => Φ_corot (x_s + r • basisVec4 0)) =
-            fun r : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * r) (S₀.transverseJet4 w s) +
-              (S₀.ε_K * r) • basisVec4 0 := by
-          ext r μ; rw [hΦ_eq_add]
-          have hc0 : (x_s + r • basisVec4 0) 0 = r := by simp [x_s, basisVec4]
-          have hc1 : (x_s + r • basisVec4 0) 1 = s := by simp [x_s, basisVec4]
-          have hc2 : (x_s + r • basisVec4 0) 2 = u := by simp [x_s, basisVec4]
-          have hc3 : (x_s + r • basisVec4 0) 3 = 0 := by simp [x_s, basisVec4]
-          rw [hc0, hc1, hc2, hc3]
-          have hang : (0 : ℝ) - S₀.ε_K * S₀.Ω_rot * r = (-S₀.ε_K * S₀.Ω_rot) * r := by ring
-          rw [hang]
-        have hd_fl : HasDerivAt
-            (fun r : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * r) (S₀.transverseJet4 w s))
-            ((-S₀.ε_K * S₀.Ω_rot) • S₀.Z_col (S₀.transverseJet4 w s)) 0 := by
-          have hlin : HasDerivAt (fun r : ℝ => (-S₀.ε_K * S₀.Ω_rot) * r)
-              (-S₀.ε_K * S₀.Ω_rot) 0 := by
-            simpa using (hasDerivAt_id' (0 : ℝ)).const_mul (-S₀.ε_K * S₀.Ω_rot)
-          have hat : HasDerivAt (fun r : ℝ => S₀.Φ_col r (S₀.transverseJet4 w s))
-              (S₀.Z_col (S₀.transverseJet4 w s)) ((-S₀.ε_K * S₀.Ω_rot) * 0) := by
-            rw [mul_zero]; exact S₀.hasDerivAt_Φ_col_zero hz_col
-          have hc := hat.hasFDerivAt.comp_hasDerivAt 0 hlin
-          change HasDerivAt
-            (fun r : ℝ => S₀.Φ_col ((-S₀.ε_K * S₀.Ω_rot) * r) (S₀.transverseJet4 w s)) _ 0 at hc
-          simpa only [ContinuousLinearMap.toSpanSingleton_apply] using hc
-        have hd_sh : HasDerivAt (fun r : ℝ => (S₀.ε_K * r) • basisVec4 0)
-            (S₀.ε_K • basisVec4 0) 0 := by
-          have hlin : HasDerivAt (fun r : ℝ => S₀.ε_K * r) S₀.ε_K 0 := by
-            simpa using (hasDerivAt_id' (0 : ℝ)).const_mul S₀.ε_K
-          simpa using hlin.smul_const (basisVec4 0)
-        rw [heq] at hl
-        ext m
-        rw [jacobianMat4_eq_fderiv_apply hΦ_d m 0, hl.unique (hd_fl.add hd_sh)]
-        unfold orientedGen4 rawGen4 stationaryVec4
-        dsimp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-        ring
-      have hJ3 : (fun n => jacobianMat4 Φ_corot x_s n 3) =
-          S₀.Z_col (S₀.transverseJet4 w s) := by
-        have hmv : (fun n => jacobianMat4 Φ_corot x_s n 3) = E_col.Z_ext (Φ_corot x_s) := by
-          rw [← hpush x_s hs]
-          ext n; simp [X_src, Matrix.mulVec, dotProduct]
-        rw [hmv, E_col.agrees_Z_on_W_inv (Φ_corot x_s) (hΦ_maps_inv hs.1), hΦ_xs]
-      dsimp only [h]
-      rw [pullbackSym2_4_apply]
-      have hgs := (S₀.vacuum.lorentzian _ (S₀.W_col_sub hz_col)).symm
-      have hsym : ∀ a b : Fin 4,
-          S₀.g (S₀.transverseJet4 w s) a b = S₀.g (S₀.transverseJet4 w s) b a := fun a b => by
-        have := congr_fun (congr_fun hgs b) a
-        simpa [Matrix.transpose_apply] using this
-      rw [hΦ_xs]
-      have h1 : ∀ m n : Fin 4,
-          jacobianMat4 Φ_corot x_s m 0 = S₀.orientedGen4 (S₀.transverseJet4 w s) m ∧
-          jacobianMat4 Φ_corot x_s n 3 = S₀.Z_col (S₀.transverseJet4 w s) n :=
-        fun m n => ⟨congr_fun hJ0 m, congr_fun hJ3 n⟩
-      unfold covectorLower4
-      simp only [Finset.sum_mul]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
-      rw [(h1 ν μ).1, (h1 ν μ).2, hsym ν μ]; ring
+      rw [hh_formula hs.1 0 3]
+      exact bilinForm4_eq_pair_lower S₀.orientedGen4 (S₀.Z_col (S₀.transverseJet4 w s))
+        (S₀.vacuum.lorentzian _ (S₀.W_col_sub hz_col)).symm
     rw [hev.deriv_eq]
     have hZ_d : DifferentiableAt ℝ S₀.Z_col p_u :=
       ((((contDiffOn_pi.mpr S₀.periodic_collar_flow.killing.smooth).contDiffAt

@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.RadialProjections
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss exponent
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
@@ -83,7 +83,7 @@ theorem upper (d : ℕ) [NeZero d] (hp : 0 < p) :
     rw [← mul_div_assoc,le_div_iff₀ (sub_pos.mpr hq)]
     linarith
   refine (h hD hr hm (lt_min hD zero_lt_one) (weak_choice hp hq hD)
-    (Tails.intermediate hp hq hμ) (Tails.intermediate hp hq hν) ha).mono (le_of_eq ?_)
+    (tails_intermediate hp hq hμ) (tails_intermediate hp hq hν) ha).mono (le_of_eq ?_)
   unfold weakRate
   ring
 

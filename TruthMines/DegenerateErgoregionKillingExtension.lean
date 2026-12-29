@@ -1,3 +1,0 @@
-module
-
-public import TruthMines.DegenerateErgoregionKillingExtension.Main

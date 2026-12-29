@@ -44,9 +44,7 @@ lemma read_assembled (p : Parameter) (f : Signal) (hx : x.length ≤ n) :
     readTrace p x (assembled p n f) = f x := by
   change cm _ _ = _
   rw [← unbiased p f x]
-  apply Complex.ext
-  · exact econgr (P := trace p x) fun u hu => congrArg Complex.re (assembled_eq p f ((trace_le hu).trans hx))
-  exact econgr (P := trace p x) fun u hu => congrArg Complex.im (assembled_eq p f ((trace_le hu).trans hx))
+  exact cm_congr _ _ _ (fun u hu => assembled_eq p f ((trace_le hu).trans hx))
 
 variable {T V : Finset Bits} {w v : Bits → ℝ}
 

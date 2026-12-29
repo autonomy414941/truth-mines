@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ChronologicalRamp
 public import Mathlib.Analysis.Calculus.TaylorIntegral
-public import Mathlib.Analysis.Calculus.Taylor
+public import TruthMines.Core.Analysis.FlatTaylor
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-! Weighted Taylor flatness along actual rays and reciprocal time-gap decay. -/
@@ -12,6 +12,7 @@ set_option autoImplicit false
 noncomputable section
 
 open Set Filter MeasureTheory Function
+open TruthMines.Core.Analysis.FlatTaylor
 open scoped Topology SchwartzMap BigOperators ContDiff NNReal ENNReal InnerProductSpace
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
@@ -83,23 +84,12 @@ theorem weighted_flat_ray (f : 𝓢(E,ℂ)) (p q : ℕ) (c v : E) (hv : ‖v‖ 
   have hN : 0 < N := by dsimp [N]; positivity
   have hM : 0 ≤ M := mul_nonneg (by positivity) (weightedJetBudget_nonneg f p (q+1))
   have hr := ray_smooth f c v
-  have hrD (j : ℕ) (u : ℝ) : ContDiffAt ℝ j r u := (hr.of_le (by simp)).contDiffAt
-  have hZero (j : ℕ) (hj : j≤q) : iteratedDerivWithin j r (Icc 0 t) 0 = 0 := by
-    rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc ht.1) (hrD _ _) (left_mem_Icc.mpr ht.1.le)]
+  have hZero (j : ℕ) (hj : j≤q) : iteratedDeriv j r 0 = 0 := by
     change iteratedDeriv j (ray f c v) 0 = 0
     rw [ray_iteratedDeriv,zero_smul,add_zero,hf j hj]
     rfl
-  have hTaylor : taylorWithinEval r q (Icc 0 t) 0 t = 0 := by
-    have hAll : ∀ j≤q, taylorWithinEval r j (Icc 0 t) 0 t = 0 := by
-      intro j hj
-      induction j with
-      | zero => simpa using hZero 0 (Nat.zero_le _)
-      | succ j ih =>
-        rw [taylorWithinEval_succ,ih (by omega),hZero _ hj,smul_zero,add_zero]
-    exact hAll q le_rfl
   have hwithin (u : ℝ) (hu : u ∈ Icc (0:ℝ) t) :
-      ‖iteratedDerivWithin (q+1) r (Icc 0 t) u‖ ≤ M/N := by
-    rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc ht.1) (hrD _ _) hu]
+      ‖iteratedDeriv (q+1) r u‖ ≤ M/N := by
     apply (ray_jet_norm_le f c v u (q+1) hv).trans
     apply (le_div_iff₀ hN).2
     have hNorm : ‖c+t • v‖ ≤ ‖c+u • v‖+1 := by
@@ -120,11 +110,8 @@ theorem weighted_flat_ray (f : 𝓢(E,ℂ)) (p q : ℕ) (c v : E) (hv : ‖v‖ 
         mul_le_mul_of_nonneg_left hd (norm_nonneg _)
       _ = (2:ℝ)^p*((1+‖c+u • v‖)^p*‖iteratedFDeriv ℝ (q+1) f (c+u • v)‖) := by ring
       _ ≤ M := mul_le_mul_of_nonneg_left h (by positivity)
-  have hrc : ContDiffOn ℝ (q+1) r (Icc 0 t) := (hr.of_le (by simp)).contDiffOn
-  have hR := taylor_mean_remainder_bound ht.1.le hrc (right_mem_Icc.mpr ht.1.le) hwithin
-  simp only [hTaylor,sub_zero] at hR
-  have hS : 1 ≤ (q.factorial:ℝ) := by exact_mod_cast (Nat.factorial_pos q)
-  have hR' : ‖r t‖ ≤ (M/N)*t^(q+1) := hR.trans (div_le_self (mul_nonneg (div_nonneg hM hN.le) (pow_nonneg ht.1.le _)) hS)
+  have hR' := norm_le_mul_pow_of_zero_jets ht.1 (div_nonneg hM hN.le)
+    (hr.of_le (by simp)) (right_mem_Icc.mpr ht.1.le) hZero hwithin
   have hh := mul_le_mul_of_nonneg_left hR' hN.le
   change N * ‖r t‖ ≤ M*t^(q+1)
   refine hh.trans_eq ?_
@@ -187,7 +174,7 @@ theorem chronological_flat_weighted_gap {k : ℕ} (f : Test (k+1)) (hf : Chronol
       have ht1 : timeVector 1 0 = 1 := by simp [timeVector,EuclideanSpace.single]
       rw [ht1] at h
       dsimp [t] at h
-      simp only [PiLp.zero_apply,mul_zero,mul_one,sub_zero] at h
+      simp only [mul_zero,mul_one,sub_zero] at h
       linarith
     have hBack : c+t • v = x := by dsimp [c]; abel
     have h₁ := weighted_flat_ray f p q c v hV (t := t) ⟨ht,hsmall⟩

@@ -64,7 +64,7 @@ lemma lifted_bound (p : Parameter) (hn : 0 < n) (hf : bounded f) : bounded (lift
 lemma lifted_mean (p : Parameter) (hn : 0 < n) (hx : x.length = n) (f : Test) :
     (circular p x).E (lifted p n f) = rate p * (randomRead p x).E f := by
   let F := fun y => (f y:ℂ)
-  have he (u : Bits) : score p F u = ((trace p u).E f:ℂ) := SyncTrace.cm_real _ _
+  have he (u : Bits) : score p F u = ((trace p u).E f:ℂ) := AverageTrace.cm_real _ _
   have h := congrArg Complex.re (transfer_cuts p F x)
   simp only [cuts,he,hx,Complex.re_sum,Complex.ofReal_re] at h
   unfold lifted

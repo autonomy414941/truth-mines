@@ -9,6 +9,8 @@ public import TruthMines.Results.FourierCritical.Dilution
 
 @[expose] public section
 
+open TruthMines.Core.MeasureTheory.WeakMoment
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
@@ -16,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.AngularMoments
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold

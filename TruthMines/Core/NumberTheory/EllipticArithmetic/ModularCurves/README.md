@@ -1,6 +1,6 @@
 # Modular curves: the $\Gamma_0(N)$ cusp interface
 
-Foundation track: [elliptic-iwasawa](../../../FOUNDATIONS.md). The cusp set is
+Foundation track: [Core/README.md](../../../README.md) (formerly `elliptic-iwasawa`). The cusp set is
 Mathlib's `CuspOrbits` of the real image of `CongruenceSubgroup.Gamma0`,
 not a parallel quotient. These orbits are the boundary labels for later
 modular-symbol work; before quotienting, the endpoints are individual

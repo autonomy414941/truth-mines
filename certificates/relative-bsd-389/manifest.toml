@@ -1,0 +1,121 @@
+schema_version = 1
+family = "relative-bsd-389"
+description = "Relative BSD and elementary divisors at 5, Greenberg semisimplicity and the first-derivative formula at 11 for 389a1."
+
+[[claims]]
+id = "all-layers"
+summary = "Finite certificate for the all-layer theorem in README.md. Check the 389a1 plus eigensymbol, rank and determinant witnesses, 4031 nontrivial orbits, stable-range moments, and the order formula with eventual step 311248."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "44bd860ce42ca91386ce94985d03e343279451c3fbb5e06d767033c4fabc2f07"
+
+[[claims.inputs]]
+path = "orbits.tsv"
+sha256 = "10d4d5a4f142865dc2c48a5d7d67318b895b8aa9fc4a35bc4e4998b3125e2c7a"
+
+[[claims.build]]
+name = "compile-exact-distributions"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-fopenmp", "{family_dir}/distributions.cpp", "-o", "{build_dir}/distributions"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "all-orbits-and-moments"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/distributions"]
+timeout_seconds = 540
+expect_stdout_contains = ["Verified 2730 relations of rank 389", "Verified 4031 character orbits with nonzero central twists.", "Orbit sums: 880 3530 17498 55250 181250 311250", "Relative lengths: 870 4398 21894 77142 258390 569638 eventual step 311248"]
+
+[[claims.checks]]
+name = "reject-wrong-manin-coordinate"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/distributions", "--bad-symbol"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["Rejected: violated Manin or Hecke relation"]
+
+[[claims.checks]]
+name = "reject-wrong-full-support-level-two-valuation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "{build_dir}/distributions", "--bad-orbit"]
+timeout_seconds = 540
+expect_exit = 1
+expect_stderr_contains = ["Rejected: incorrect orbit in row 4031"]
+
+[[claims]]
+id = "conic"
+summary = "Elementary divisors of Sha at all subfields of the 101,151,cyclotomic tower of 389a1 at 5. Verify the ternary quadratic, full matrix witness to precision nine, 2607 subgroup computations to precision seven and the 23-row table in conic.md."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "44bd860ce42ca91386ce94985d03e343279451c3fbb5e06d767033c4fabc2f07"
+
+[[claims.inputs]]
+path = "action.tsv"
+sha256 = "fb662eb744fcab4a4473fdb73e52a7a1cc6fcad9132db5e54f03cdb929b2f7d9"
+
+[[claims.inputs]]
+path = "profiles.tsv"
+sha256 = "b1029d622fd4775eb673545771bfcec5da94f9979bd2205e33ba9f764cbee3bc"
+
+[[claims.build]]
+name = "compile-conic"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-fopenmp", "{family_dir}/conic.cpp", "-o", "{build_dir}/conic"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "check-matrix-and-all-profiles"
+kind = "positive"
+argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv", "{family_dir}/profiles.tsv"]
+timeout_seconds = 560
+expect_stdout_contains = ["Verified the ternary quadratic and quartic contact at 24 vectors.", "Verified both remainder coordinates modulo 5^9.", "Verified 2607 subfields, 23 rows, all Smith profiles and orbit lengths."]
+
+[[claims.checks]]
+name = "reject-error-in-last-digit"
+kind = "negative"
+argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv", "{family_dir}/profiles.tsv", "--bad-action"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["Rejected: nonzero determinant remainder"]
+
+[[claims.checks]]
+name = "reject-same-order-different-group"
+kind = "negative"
+argv = ["{build_dir}/conic", "{family_dir}/plus.txt", "{family_dir}/action.tsv", "{family_dir}/profiles.tsv", "--bad-profile"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["Rejected: incorrect elementary divisors"]
+
+[[claims]]
+id = "semisimplicity"
+summary = "Verify the arithmetic, Fourier quadratic at 186461, and exhaustive tangent and anisotropy tests for Greenberg semisimplicity and the first-derivative Selmer formula at 11 in semisimple.md."
+tier = "standard"
+
+[[claims.inputs]]
+path = "plus.txt"
+sha256 = "44bd860ce42ca91386ce94985d03e343279451c3fbb5e06d767033c4fabc2f07"
+
+[[claims.checks]]
+name = "check-ordinary-quadratic-and-duality"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/semisimple.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["Verified 2730 relations of rank 389", "Verified conductor 186461, quadratic 5 4 10 0 9 6", "Verified 1320 compatible pairs and 55 anisotropic forms."]
+
+[[claims.checks]]
+name = "reject-incorrect-mixed-coefficient"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/semisimple.py", "--bad-mixed"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Rejected: wrong quadratic"]
+
+[[claims.checks]]
+name = "reject-nonsingular-but-split"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/semisimple.py", "--isotropic"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Rejected: isotropic residual form"]

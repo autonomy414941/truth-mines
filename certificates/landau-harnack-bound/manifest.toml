@@ -1,10 +1,10 @@
 schema_version = 1
 family = "landau-harnack-bound"
-description = "Exact rational Harnack-extension bounds and independent archive verifier improving Landau's constant lower bound to L > 0.51025."
+description = "Exact rational Harnack-extension scalar checks and synthetic self-tests for the archive verifiers supporting L > 0.51025 from Wikstrom's pinned Zenodo disk certificate (full archive replay requires downloading the external Zenodo zip)."
 
 [[claims]]
 id = "harnack-extension-landau-051025"
-summary = "Exact rational verification of the Harnack extension scalar rows and independent archive-verifier self-test establishing L > 0.51025 from Wikstrom's Zenodo disk certificate."
+summary = "Exact rational verification of the Harnack extension scalar rows, built-in negative controls, and synthetic archive-verifier self-tests (standard-tier checks do not read the external Zenodo archive; full archive verification requires running with --archive)."
 tier = "standard"
 
 [[claims.inputs]]

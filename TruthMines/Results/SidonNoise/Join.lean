@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SidonNoise.Independent
+public import TruthMines.Results.SidonNoise.Entropy
+public import TruthMines.Core.InformationTheory.FiniteProductInformation
 
 /-!
 # Two independent blocks of noise
@@ -16,6 +17,7 @@ open Finset Function Real
 open scoped Classical
 
 open TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory.Law (fluct variance fluct_mean)
 
 variable {Z W : Type} [Fintype Z] [Fintype W]
 

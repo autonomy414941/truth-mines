@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.AverageTrace.Skip
+public import TruthMines.Results.AverageTrace.Weighted
+public import TruthMines.Results.AverageTrace.Comparison
 
 /-!
 # A test on a short observed window

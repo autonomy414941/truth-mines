@@ -1,7 +1,7 @@
 # Håstad's switching lemma and `PARITY ∉ AC⁰`
 
 Lean namespace `TruthMines.Core.Complexity.SwitchingLemma` (Track 7, `circuit-and-proof-complexity`,
-item 3 of [../../FOUNDATIONS.md](../../FOUNDATIONS.md)).
+item 3 of [Core/README.md](../../README.md)).
 
 This package builds directly on the merged unbounded-fan-in circuit model
 [`TruthMines.Core.Complexity.ACC.Circuit`](../ACC/Circuit.lean) (its `MOD`-free fragment: `NOT` and

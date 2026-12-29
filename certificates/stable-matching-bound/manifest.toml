@@ -1,10 +1,10 @@
 schema_version = 1
 family = "stable-matching-bound"
-description = "Exact rational and independent fixed-point certificates establishing the upper bound 2.7826^n on the maximum number of stable matchings."
+description = "Exact rational and independent fixed-point certificates verifying a bidirectional weight vector (exp(S) < 2.7826) under monotonicity, H2, and a modified/relaxed H3 condition (sufficiency for the global stable-matching bound is external to this package)."
 
 [[claims]]
 id = "bidirectional-weight-certificate"
-summary = "Primary exact-rational verification of the bidirectional weight certificate (exp(S) < 2.7826), finite rotation-chain charge check, and negative controls."
+summary = "Primary exact-rational verification of the bidirectional weight certificate (exp(S) < 2.7826) under modified H3, finite rotation-chain charge checks (exhaustive n <= 4 plus star chains for n in {9, 15, 25}), and negative controls."
 tier = "standard"
 
 [[claims.inputs]]

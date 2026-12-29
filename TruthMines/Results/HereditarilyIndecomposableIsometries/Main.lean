@@ -18,7 +18,7 @@ Every isometry is a unimodular scalar multiple of an element of `𝒢`.
 
 @[expose] public section
 
-open Module Set TruthMines.Results.MazurRotationFiniteRankIsometry
+open Module Set
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 

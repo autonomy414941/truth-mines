@@ -109,7 +109,6 @@ theorem wilson_weighted_kp_condition {N : ℕ} (hN : 1≤N) (β : ℂ)
   weighted_kp_condition_of_bound β hβ _ (fun P=>
     norm_occupiedActivity_le hN β (hβ.trans strongCouplingRadius_le_half) P.val)
 
-set_option maxHeartbeats 1200000 in
 /-- The exact Kotecký--Preiss conclusions for this actual Wilson model:
 nonvanishing, absolutely convergent cluster logarithm on every finite
 face domain, and the global exponentially weighted touching estimate. -/
@@ -130,20 +129,10 @@ theorem wilson_kotecky_preiss_of_condition {N : ℕ} (β : ℂ) (aRate : ℝ)
         ‖polymerClusterWeight G w c‖*Real.exp (∑ i,d (c.1.2 i))) ∧
       ∑' c : {c : Σ n,Fin n→FacePolymer L // ∃ i,c.2 i=P ∨ G.Adj P (c.2 i)},
         ‖polymerClusterWeight G w c‖*Real.exp (∑ i,d (c.1.2 i))≤a P := by
-  dsimp only
-  let G := incompatGraph (faceGraph L)
-  let w := fun P : FacePolymer L=>occupiedActivity N β P.val
-  let a := fun P : FacePolymer L=>aRate*(P.val.card:ℝ)
-  let d := fun P : FacePolymer L=>(P.val.card:ℝ)
-  have h : ∀ x : FacePolymer L,
-      Summable (fun y : {y // y=x ∨ G.Adj x y} => ‖‖w y.val‖*Real.exp (d y.val)‖*Real.exp (a y.val)) ∧
-      ∑' y : {y // y=x ∨ G.Adj x y},‖‖w y.val‖*Real.exp (d y.val)‖*Real.exp (a y.val)≤a x :=
-    koteckyPreissCondition_iff_tsum.mp hk
-  have hp (y : FacePolymer L) : ‖‖w y‖*Real.exp (d y)‖*Real.exp (a y)=
-      ‖w y‖*Real.exp (a y+d y) := by
-    rw [Real.norm_eq_abs,abs_of_nonneg (by positivity),mul_assoc,Real.exp_add,mul_comm (Real.exp (d y))]
-  simp_rw [hp] at h
-  exact kotecky_preiss (G:=G) (w:=w) (a:=a) (d:=d) (fun _=>Nat.cast_nonneg _) h
+  let w := fun P : FacePolymer L => occupiedActivity N β P.val
+  let d := fun P : FacePolymer L => (P.val.card : ℝ)
+  exact ⟨(hk.of_weighted (w := w) (d := d) (fun _ => Nat.cast_nonneg _)).finite_volume,
+    fun P => hk.weighted_cluster_bound (w := w) (d := d) P _ (fun _ hc => hc)⟩
 
 /-- The exact Kotecký--Preiss conclusions for this actual Wilson model:
 nonvanishing, absolutely convergent cluster logarithm on every finite
@@ -190,15 +179,9 @@ theorem wilsonClusterLog_correct {N : ℕ} (hN : 1≤N) (β : ℂ) (hβ : ‖β�
 /-- A single face is a valid connected polymer, even if its activity
 happens to vanish. It can serve as an incompatibility witness. -/
 def singleFacePolymer (p : Plaquette4D L) : FacePolymer L :=
-  ⟨{p},{
-    nonempty := ⟨⟨p,by simp⟩⟩
-    preconnected := by
-      intro u v
-      have hu : u.val=p := by simpa using u.property
-      have hv : v.val=p := by simpa using v.property
-      have he : u=v := Subtype.ext (hu.trans hv.symm)
-      subst v
-      exact Reachable.refl _ }⟩
+  ⟨{p}, by
+    rw [Finset.coe_singleton]
+    exact Connected.of_subsingleton⟩
 
 def clusterContainsFace (c : WilsonCluster L) (p : Plaquette4D L) : Prop :=
   ∃ i : Fin c.1,p∈(c.2 i).val
@@ -225,30 +208,12 @@ theorem touching_cluster_weighted_bound_of_condition {N : ℕ} (β : ℂ) (aRate
       ‖wilsonClusterWeight N β c.val‖*Real.exp (clusterSize c.val:ℝ)) ∧
     ∑' c : {c : WilsonCluster L // clusterContainsFace c p},
       ‖wilsonClusterWeight N β c.val‖*Real.exp (clusterSize c.val:ℝ)≤aRate := by
-  classical
-  let P := singleFacePolymer p
-  let G := incompatGraph (faceGraph L)
-  let W := fun c : WilsonCluster L=>‖wilsonClusterWeight N β c‖*Real.exp (clusterSize c:ℝ)
-  obtain ⟨hS,hB⟩ := (wilson_kotecky_preiss_of_condition (L:=L) β aRate hk).2 P
-  let R := {c : WilsonCluster L // clusterContainsFace c p}
-  let I := {c : WilsonCluster L // ∃ i,c.2 i=P ∨ G.Adj P (c.2 i)}
-  let e : R ↪ I :=
-    { toFun := fun c=>⟨c.val,contains_incompatible c.val p c.property⟩
-      inj' := fun x y h=>Subtype.ext (congrArg (fun z : I=>z.val) h) }
-  have hS' : Summable (fun c : I=>W c.val) := by
-    simpa only [W,wilsonClusterWeight,clusterSize,Nat.cast_sum] using hS
-  have hB' : ∑' c : I,W c.val≤aRate := by
-    have hB0 : ∑' c : I,W c.val≤aRate*(P.val.card:ℝ) := by
-      simpa only [W,wilsonClusterWeight,clusterSize,Nat.cast_sum] using hB
-    exact hB0.trans_eq (by simp [P,singleFacePolymer])
-  have hFin (A : Finset R) : ∑ c∈A,W c.val≤aRate := by
-    have he := (hS'.sum_le_tsum (A.map e) (fun _ _=>by
-      dsimp [W]; positivity)).trans hB'
-    rw [Finset.sum_map] at he
-    exact he
-  have hs : Summable (fun c : R=>W c.val) :=
-    summable_of_sum_le (fun c=>by dsimp [W]; positivity) hFin
-  exact ⟨hs,hs.tsum_le_of_sum_le hFin⟩
+  let w := fun P : FacePolymer L => occupiedActivity N β P.val
+  let d := fun P : FacePolymer L => (P.val.card : ℝ)
+  have h := hk.weighted_cluster_bound (w := w) (d := d) (singleFacePolymer p)
+    (fun c => clusterContainsFace c p) (fun c => contains_incompatible c p)
+  simpa only [wilsonClusterWeight, clusterSize, Nat.cast_sum, w, d, singleFacePolymer,
+    Finset.card_singleton, Nat.cast_one, mul_one] using h
 
 /-- Uniform exponential norm majorant over every connected cluster
 touching one specified actual plaquette. The bound is independent of

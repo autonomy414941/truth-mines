@@ -29,7 +29,7 @@ and every probability coupling γ of μ and ν satisfies
     ∫ |x−y|^s dγ ≥ c S^a (log(1/S))^(1−a).
 
 The Lean statement includes integrability of the cost. The definition
-[`average`](../MomentSlicing/Distance.lean) rotates by a Haar orthogonal
+[`average`](../../Core/Analysis/TransportDual/UnboundedSliced.lean) rotates by a Haar orthogonal
 transformation and projects onto Vᗮ. It uses the supremum over normalized
 1-Lipschitz tests for projected W₁. Its identification with projected
 optimal transport by Kantorovich–Rubinstein duality is external.

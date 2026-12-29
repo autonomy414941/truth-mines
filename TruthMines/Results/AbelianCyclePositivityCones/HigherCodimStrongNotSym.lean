@@ -35,6 +35,8 @@ every `e ≥ 2`, and every codimension `3 ≤ k ≤ g`,
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+
 open Complex Set
 open scoped BigOperators Matrix
 open TruthMines.Core.Geometry.Hodge

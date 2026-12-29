@@ -45,7 +45,7 @@ gives the squarefree density for irreducible quartics and the
 $(d-2)$-power-free density in degrees four through eight under the
 local condition. [Tomar](https://aixiv.online/pdf/2612.03518#page=1)
 covers further ranges of $k$ relative to the degree. The repository's
-[quartic transfer result](../../../experiments/quartic-squarefree-primes-in-progressions/README.md)
+quartic transfer result (previously in the removed `experiments/quartic-squarefree-primes-in-progressions` directory)
 also studies prime arguments. Here we count at integer arguments.
 The estimate applies to every degree and every
 $k\ge2$, including reducible separable polynomials.

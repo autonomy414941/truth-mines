@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Analysis.InnerProductSpace.OfNorm
 public import Mathlib.LinearAlgebra.Reflection
 public import TruthMines.Results.MazurRotationFiniteRankIsometry.CornerForm
@@ -33,6 +34,7 @@ only on the inner product of `x` with itself. Convex-transitive norms are maxima
 @[expose] public section
 
 open Module Metric
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.MazurRotationFiniteRankIsometry
 

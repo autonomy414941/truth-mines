@@ -587,19 +587,10 @@ private lemma phi_tilde_int_two_pi {Φ_tilde : ℝ → Vec3 → Vec3}
         θ + (-(i : ℝ)) * (2 * Real.pi) := by ring
     rw [← hΦ_add_2pi _ q hq, hrw, ih θ q hq]
 
-private lemma unitSphere2_coords_sq_sum {q : Vec3} (hq : q ∈ unitSphere2) :
-    (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 = 1 := by
-  have h1 : ‖q‖ ^ 2 = 1 := by
-    have hq1 : ‖q‖ = 1 := hq
-    rw [hq1]; norm_num
-  rw [PiLp.norm_sq_eq_of_L2] at h1
-  simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs] at h1
-  exact h1
-
 private lemma unitSphere2_eq_sphereChart2 {q : Vec3} (hq : q ∈ unitSphere2) :
     q 2 ∈ Icc (-1 : ℝ) 1 ∧
     q = sphereChart2 (q 2) (azimuthalAngle2 (q 0) (q 1)) := by
-  have hsum := unitSphere2_coords_sq_sum hq
+  have hsum := unitSphere2_sq_sum hq
   have hy_sq : (q 2) ^ 2 ≤ 1 := by nlinarith only [sq_nonneg (q 0), sq_nonneg (q 1), hsum]
   have hy_mem : q 2 ∈ Icc (-1 : ℝ) 1 :=
     ⟨by nlinarith only [hy_sq], by nlinarith only [hy_sq]⟩
@@ -660,7 +651,7 @@ lemma nhekSphereMap3_sphereChart2
       let φ₀ := azimuthalAngle2 ((sphereChart2 y φ) 0) ((sphereChart2 y φ) 1)
       have hcs₀ := azimuthalAngle2_cos_sin ((sphereChart2 y φ) 0) ((sphereChart2 y φ) 1)
       have hr_xy : Real.sqrt (((sphereChart2 y φ) 0) ^ 2 + ((sphereChart2 y φ) 1) ^ 2) = r := by
-        have hsum := unitSphere2_coords_sq_sum hq_S2
+        have hsum := unitSphere2_sq_sum hq_S2
         have hq2 : (sphereChart2 y φ) 2 = y := by simp [sphereChart2]
         rw [hq2] at hsum
         dsimp only [r]
@@ -846,7 +837,7 @@ lemma contDiffOn_nhekSphereMap3
       (((hcoord_sm 1).mono fun _ hx => hx.1).div
         ((hcoord_sm 0).mono fun _ hx => hx.1) fun _ hx => hx.2.ne').arctan
       (fun x hx => ?_) (fun x hx => ?_) x₀ ⟨hx₀, hpx⟩
-    · have hsum := unitSphere2_coords_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
+    · have hsum := unitSphere2_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
       have hpos : 0 < (radProjS2 x 0) ^ 2 := sq_pos_of_pos hx.2
       have hlt : (radProjS2 x 2) ^ 2 < 1 := by
         nlinarith only [hsum, hpos, sq_nonneg (radProjS2 x 1)]
@@ -866,7 +857,7 @@ lemma contDiffOn_nhekSphereMap3
         ((contDiffOn_const (c := Real.pi)).add ((((hcoord_sm 1).mono fun _ hx => hx.1).div
           ((hcoord_sm 0).mono fun _ hx => hx.1) fun _ hx => hx.2.ne).arctan))
         (fun x hx => ?_) (fun x hx => ?_) x₀ ⟨hx₀, hnx⟩
-      · have hsum := unitSphere2_coords_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
+      · have hsum := unitSphere2_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
         have hpos : 0 < (radProjS2 x 0) ^ 2 := sq_pos_of_neg hx.2
         have hlt : (radProjS2 x 2) ^ 2 < 1 := by
           nlinarith only [hsum, hpos, sq_nonneg (radProjS2 x 1)]
@@ -887,14 +878,14 @@ lemma contDiffOn_nhekSphereMap3
           ((contDiffOn_const (c := Real.pi / 2)).sub ((((hcoord_sm 0).mono fun _ hx => hx.1).div
             ((hcoord_sm 1).mono fun _ hx => hx.1) fun _ hx => hx.2.ne').arctan))
           (fun x hx => ?_) (fun x hx => ?_) x₀ ⟨hx₀, hpy⟩
-        · have hsum := unitSphere2_coords_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
+        · have hsum := unitSphere2_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
           have hpos : 0 < (radProjS2 x 1) ^ 2 := sq_pos_of_pos hx.2
           have hlt : (radProjS2 x 2) ^ 2 < 1 := by
             nlinarith only [hsum, hpos, sq_nonneg (radProjS2 x 0)]
           exact ⟨by nlinarith only [hlt], by nlinarith only [hlt]⟩
         · let q := radProjS2 x
           have hq_S2 : q ∈ unitSphere2 := radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1)
-          have hsum := unitSphere2_coords_sq_sum hq_S2
+          have hsum := unitSphere2_sq_sum hq_S2
           let r := Real.sqrt (1 - (q 2) ^ 2)
           have hr_eq : r = Real.sqrt ((q 0) ^ 2 + (q 1) ^ 2) := by
             dsimp only [r]; congr 1; linarith
@@ -934,14 +925,14 @@ lemma contDiffOn_nhekSphereMap3
               ((((hcoord_sm 0).mono fun _ hx => hx.1).div
                 ((hcoord_sm 1).mono fun _ hx => hx.1) fun _ hx => hx.2.ne).arctan))
             (fun x hx => ?_) (fun x hx => ?_) x₀ ⟨hx₀, hny⟩
-          · have hsum := unitSphere2_coords_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
+          · have hsum := unitSphere2_sq_sum (radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1))
             have hpos : 0 < (radProjS2 x 1) ^ 2 := sq_pos_of_neg hx.2
             have hlt : (radProjS2 x 2) ^ 2 < 1 := by
               nlinarith only [hsum, hpos, sq_nonneg (radProjS2 x 0)]
             exact ⟨by nlinarith only [hlt], by nlinarith only [hlt]⟩
           · let q := radProjS2 x
             have hq_S2 : q ∈ unitSphere2 := radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1)
-            have hsum := unitSphere2_coords_sq_sum hq_S2
+            have hsum := unitSphere2_sq_sum hq_S2
             let r := Real.sqrt (1 - (q 2) ^ 2)
             have hr_eq : r = Real.sqrt ((q 0) ^ 2 + (q 1) ^ 2) := by
               dsimp only [r]; congr 1; linarith
@@ -979,7 +970,7 @@ lemma contDiffOn_nhekSphereMap3
         · -- Polar cap cases: q₀ 0 = 0 ∧ q₀ 1 = 0, so (q₀ 2)² = 1
           have hq₀0 : q₀ 0 = 0 := le_antisymm (not_lt.mp hpx) (not_lt.mp hnx)
           have hq₀1 : q₀ 1 = 0 := le_antisymm (not_lt.mp hpy) (not_lt.mp hny)
-          have hsum₀ := unitSphere2_coords_sq_sum hq₀_S2
+          have hsum₀ := unitSphere2_sq_sum hq₀_S2
           rw [hq₀0, hq₀1] at hsum₀
           have hq₀2_ne : q₀ 2 ≠ 0 := by
             intro h0; rw [h0] at hsum₀; norm_num at hsum₀
@@ -1050,7 +1041,7 @@ lemma contDiffOn_nhekSphereMap3
               filter_upwards [hOpenU.mem_nhds hx₀_U] with x hx
               let q := radProjS2 x
               have hq_S2 : q ∈ unitSphere2 := radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1)
-              have hsum := unitSphere2_coords_sq_sum hq_S2
+              have hsum := unitSphere2_sq_sum hq_S2
               let r := Real.sqrt (u_fn x)
               have hr_mem : r ∈ Icc (0 : ℝ) (Real.sqrt (3 / 4)) :=
                 ⟨Real.sqrt_nonneg _, Real.sqrt_le_sqrt (le_of_lt (lt_of_lt_of_le hx.2.2 hδ_le34))⟩
@@ -1100,7 +1091,7 @@ lemma contDiffOn_nhekSphereMap3
               filter_upwards [hOpenU.mem_nhds hx₀_U] with x hx
               let q := radProjS2 x
               have hq_S2 : q ∈ unitSphere2 := radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx.1)
-              have hsum := unitSphere2_coords_sq_sum hq_S2
+              have hsum := unitSphere2_sq_sum hq_S2
               let r := Real.sqrt (u_fn x)
               have hr_mem : r ∈ Icc (0 : ℝ) (Real.sqrt (3 / 4)) :=
                 ⟨Real.sqrt_nonneg _, Real.sqrt_le_sqrt (le_of_lt (lt_of_lt_of_le hx.2.2 hδ_le34))⟩
@@ -1214,7 +1205,7 @@ private lemma sphere_tangent_decomp_nonpole {q u : Vec3} (hq : q ∈ unitSphere2
     let e_φ := mkVec3 (-q 1) (q 0) 0
     u = (u 2) • e_y + ((q 0 * u 1 - q 1 * u 0) / (1 - (q 2) ^ 2)) • e_φ := by
   dsimp only
-  have hsum := unitSphere2_coords_sq_sum hq
+  have hsum := unitSphere2_sq_sum hq
   have h1_pos : 0 < 1 - (q 2) ^ 2 := by nlinarith only [hy₀.1, hy₀.2]
   have hxy : (q 0) ^ 2 + (q 1) ^ 2 = 1 - (q 2) ^ 2 := by linarith
   have hinner : q 0 * u 0 + q 1 * u 1 + q 2 * u 2 = 0 := by
@@ -1277,15 +1268,7 @@ private lemma pullbackSym2_4_eq_bilinForm4 {Φ : Vec4 → Vec4} {g : Sym2Field4}
     (hd : DifferentiableAt ℝ Φ z) (α β : Fin 4) :
     pullbackSym2_4 Φ g z α β =
       bilinForm4 (g (Φ z)) (fderiv ℝ Φ z (basisVec4 α)) (fderiv ℝ Φ z (basisVec4 β)) := by
-  have hcoord : ∀ μ γ : Fin 4,
-      jacobianMat4 Φ z μ γ = (fderiv ℝ Φ z (basisVec4 γ)) μ := by
-    intro μ γ
-    have hcomp := (EuclideanSpace.proj (𝕜 := ℝ) μ).hasFDerivAt.comp z hd.hasFDerivAt
-    change fderiv ℝ (fun w => Φ w μ) z (basisVec4 γ) = _
-    have hcomp' : HasFDerivAt (fun w => Φ w μ)
-        ((EuclideanSpace.proj (𝕜 := ℝ) μ).comp (fderiv ℝ Φ z)) z := hcomp
-    rw [hcomp'.fderiv]
-    rfl
+  have hcoord := jacobianMat4_apply_basis hd
   dsimp only [pullbackSym2_4, bilinForm4]
   simp only [Matrix.mul_apply, Matrix.transpose_apply, hcoord, Fin.sum_univ_four]
   ring
@@ -1334,7 +1317,7 @@ private lemma nhekBoostedGeodesicMap4_fderiv_nonpole
   have hΓ_bds : ∀ x ∈ shellO_S2, a₀ ^ 2 ≤ nhekBoostScale3 a₀ x ∧ nhekBoostScale3 a₀ x ≤ 2 * a₀ ^ 2 := by
     intro x hx
     have hq_S2 := radProjS2_mem_unitSphere2 (shellO_S2_ne_zero hx)
-    have hsum := unitSphere2_coords_sq_sum hq_S2
+    have hsum := unitSphere2_sq_sum hq_S2
     have hsq_nn : 0 ≤ (radProjS2 x 2) ^ 2 := sq_nonneg _
     have hsq_le1 : (radProjS2 x 2) ^ 2 ≤ 1 := by
       nlinarith only [hsum, sq_nonneg (radProjS2 x 0), sq_nonneg (radProjS2 x 1)]
@@ -1634,7 +1617,7 @@ private lemma nhekBoostedGeodesicMap4_section_metric
         hg22, hg23, hg32, hg33]
     have h1_pos : 0 < 1 - y₀ ^ 2 := by nlinarith only [hy₀.1, hy₀.2]
     have h1_add : 0 < 1 + y₀ ^ 2 := by positivity
-    have hsum := unitSphere2_coords_sq_sum hq
+    have hsum := unitSphere2_sq_sum hq
     have hxy : (q 0) ^ 2 + (q 1) ^ 2 = 1 - y₀ ^ 2 := by dsimp only [y₀]; linarith
     have huw_inner : @inner ℝ Vec3 _ u w =
         c_y * d_y / (1 - y₀ ^ 2) + c_φ * d_φ * (1 - y₀ ^ 2) := by
@@ -1711,7 +1694,7 @@ private lemma nhekBoostedGeodesicMap4_section_metric
       unfold R_fn
       fun_prop (disch := exact h1)
     let σ_z : ℝ := if 0 ≤ q 2 then 1 else -1
-    have hsum := unitSphere2_coords_sq_sum hq
+    have hsum := unitSphere2_sq_sum hq
     have hq2_sq : (q 2) ^ 2 = 1 := by
       have hle : (q 2) ^ 2 ≤ 1 := by nlinarith only [hsum, sq_nonneg (q 0), sq_nonneg (q 1)]
       have hge : 1 ≤ |q 2| := not_lt.mp hy_lt
@@ -1784,7 +1767,7 @@ private lemma nhekBoostedGeodesicMap4_section_metric
             _ = 1 := by rw [hσ_sq]; linarith
         nlinarith only [norm_nonneg (q_seq n), hsq]
       have hqn_Ioo : (q_seq n) 2 ∈ Ioo (-1 : ℝ) 1 := by
-        have hsum_n := unitSphere2_coords_sq_sum hqn_S2
+        have hsum_n := unitSphere2_sq_sum hqn_S2
         have h0_pos : 0 < ((q_seq n) 0) ^ 2 := by
           dsimp only [q_seq]; rw [mkVec3_zero]; exact sq_pos_of_pos hsin_pos
         have hlt : ((q_seq n) 2) ^ 2 < 1 := by
@@ -2039,7 +2022,7 @@ private lemma nhekBoostedGeodesicMap4_meridian_shift_deriv
     by_cases hy_lt : |q 2| < 1
     · exact hD_nonpole q hq (abs_lt.mp hy_lt) u hu hmer
     · let σ_z : ℝ := if 0 ≤ q 2 then 1 else -1
-      have hsum := unitSphere2_coords_sq_sum hq
+      have hsum := unitSphere2_sq_sum hq
       have hq2_sq : (q 2) ^ 2 = 1 := by
         have hle : (q 2) ^ 2 ≤ 1 := by nlinarith only [hsum, sq_nonneg (q 0), sq_nonneg (q 1)]
         have hge : 1 ≤ |q 2| := not_lt.mp hy_lt
@@ -2127,7 +2110,7 @@ private lemma nhekBoostedGeodesicMap4_meridian_shift_deriv
               _ = 1 := by rw [hσ_sq, hcs2, mul_one, one_mul]; linarith
           nlinarith only [norm_nonneg (q_seq n), hsq]
         have hqn_Ioo : (q_seq n) 2 ∈ Ioo (-1 : ℝ) 1 := by
-          have hsum_n := unitSphere2_coords_sq_sum hqn_S2
+          have hsum_n := unitSphere2_sq_sum hqn_S2
           have hcs_α := Real.cos_sq_add_sin_sq α
           have hxy_pos : 0 < ((q_seq n) 0) ^ 2 + ((q_seq n) 1) ^ 2 := by
             dsimp only [q_seq]; rw [mkVec3_zero, mkVec3_one]
@@ -2497,7 +2480,7 @@ lemma bijOn_nhekSphereMap3_unitSphere2
         · exact Or.inr h2
         · exact False.elim (hnot_Ioo ⟨h1, h2⟩)
     rcases hy_cases with hym1 | hyp1
-    · have hsum := unitSphere2_coords_sq_sum hq
+    · have hsum := unitSphere2_sq_sum hq
       rw [hym1] at hsum
       have hq0 : q 0 = 0 := by nlinarith only [hsum, sq_nonneg (q 0), sq_nonneg (q 1)]
       have hq1 : q 1 = 0 := by nlinarith only [hsum, sq_nonneg (q 0), sq_nonneg (q 1)]

@@ -1,0 +1,58 @@
+module
+
+public import TruthMines.Results.LonelyRunnerShiftedLacunary.Statement
+import TruthMines.Results.LonelyRunnerShiftedLacunary.ZeroShaveLacunaryLRC
+import TruthMines.Results.LonelyRunnerShiftedLacunary.SuperincreasingAndTwoLacunary
+import TruthMines.Results.LonelyRunnerShiftedLacunary.NonDyadicLacunaryMeasure
+import TruthMines.Results.LonelyRunnerShiftedLacunary.PerDyadicBlockShifted
+
+set_option autoImplicit false
+
+/-!
+# Solutions: Shifted and Lacunary Lonely Runner Bounds
+
+Public theorem proofs discharging `TruthMines.Results.LonelyRunnerShiftedLacunary.Claim`.
+-/
+
+namespace TruthMines.Results.LonelyRunnerShiftedLacunary
+
+public theorem shifted_lacunary_lrc_all_k : Claim.shifted_lacunary_lrc_all_k :=
+  @TruthMines.LonelyRunnerShiftedLacunary.shifted_lacunary_lrc_all_k
+
+public theorem shifted_lacunary_lrc_sub_two_e : Claim.shifted_lacunary_lrc_sub_two_e :=
+  @TruthMines.LonelyRunnerShiftedLacunary.shifted_lacunary_lrc_sub_two_e
+
+public theorem shifted_lacunary_lrc_above_delayPoly5 : Claim.shifted_lacunary_lrc_above_delayPoly5 :=
+  @TruthMines.LonelyRunnerShiftedLacunary.shifted_lacunary_lrc_above_delayPoly5
+
+public theorem shifted_tail_lacunary_lrc_seventh_prefix : Claim.shifted_tail_lacunary_lrc_seventh_prefix :=
+  @TruthMines.LonelyRunnerShiftedLacunary.shifted_tail_lacunary_lrc_seventh_prefix
+
+public theorem weakly_superincreasing_shifted_loneliness_infinite : Claim.weakly_superincreasing_shifted_loneliness_infinite :=
+  @TruthMines.LonelyRunnerShiftedLacunary.weakly_superincreasing_shifted_loneliness_infinite
+
+public theorem superincreasing_int_shifted_loneliness_finite : Claim.superincreasing_int_shifted_loneliness_finite :=
+  @TruthMines.LonelyRunnerShiftedLacunary.superincreasing_int_shifted_loneliness_finite
+
+public theorem superincreasing_positive_measure_one_over_94 : Claim.superincreasing_positive_measure_one_over_94 :=
+  @TruthMines.LonelyRunnerShiftedLacunary.superincreasing_positive_measure_one_over_94
+
+public theorem superincreasing_positive_measure_one_over_91_same_base : Claim.superincreasing_positive_measure_one_over_91_same_base :=
+  @TruthMines.LonelyRunnerShiftedLacunary.superincreasing_positive_measure_one_over_91_same_base
+
+public theorem superincreasing_positive_measure_one_over_90 : Claim.superincreasing_positive_measure_one_over_90 :=
+  @TruthMines.LonelyRunnerShiftedLacunary.superincreasing_positive_measure_one_over_90
+
+public theorem two_lacunary_shifted_loneliness_infinite : Claim.two_lacunary_shifted_loneliness_infinite :=
+  @TruthMines.LonelyRunnerShiftedLacunary.two_lacunary_shifted_loneliness_infinite
+
+public theorem two_lacunary_int_shifted_loneliness_finite : Claim.two_lacunary_int_shifted_loneliness_finite :=
+  @TruthMines.LonelyRunnerShiftedLacunary.two_lacunary_int_shifted_loneliness_finite
+
+public theorem per_dyadic_block_1_real_shifted_loneliness : Claim.per_dyadic_block_1_real_shifted_loneliness :=
+  @TruthMines.LonelyRunnerShiftedLacunary.per_dyadic_block_1_real_shifted_loneliness
+
+public theorem per_dyadic_block_1_int_shifted_loneliness : Claim.per_dyadic_block_1_int_shifted_loneliness :=
+  @TruthMines.LonelyRunnerShiftedLacunary.per_dyadic_block_1_int_shifted_loneliness
+
+end TruthMines.Results.LonelyRunnerShiftedLacunary

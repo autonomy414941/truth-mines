@@ -24,6 +24,8 @@ separation from `e = 2` to arbitrary `e ≥ 2`.
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+
 open Complex Set
 open scoped BigOperators Matrix
 open TruthMines.Core.Geometry.Hodge

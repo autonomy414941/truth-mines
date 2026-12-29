@@ -22,8 +22,10 @@ short model `y² = x³ + A x + B`, and `Wᵉ : y² = x³ + e² A x + e³ B` its 
 * `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and every quadratic extension
   `L / K` admit such data.
 
-These are the Mordell–Weil counterparts of the factorization
-`L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, which is not formalized here.
+These are the Mordell–Weil counterparts of the quadratic Hasse–Weil
+central-order additivity in BSD/QuadraticAnalyticDescent. That comparison
+uses an explicit finite analytic-unit correction; the uncorrected bad-prime
+L-series equality is not asserted.
 
 The regulator identity is the curve-level form of the Core `regulator_relIndex_sq_quadratic`,
 which is stated for given families of independent points. The regulators use the relative

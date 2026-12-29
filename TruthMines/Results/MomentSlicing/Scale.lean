@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.MomentSlicing.Exponents
+public import TruthMines.Results.MomentSlicing.Localization
+public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 
 /-!
 # Cost at the balanced radius
@@ -15,7 +16,29 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+
+section LocalScale
+
+variable {q r L : ℝ}
+
+lemma radius_range (m : ℕ) (hq : 1 < q) (hr : 0 < r) (hu : r ≤ 1) :
+    r ≤ r ^ radiusPower m q ∧ r ^ radiusPower m q ≤ 1 := by
+  constructor
+  · simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_ge hr hu (radius_lt m hq).le
+  exact Real.rpow_le_one hr.le hu (radius_pos m hq).le
+
+lemma tail_scale (a q : ℝ) (hr : 0 < r) (hL : 0 < L) :
+    (L * r ^ a)^q = L^q * r ^ (a*q) := by
+  rw [Real.mul_rpow hL.le (by positivity),← Real.rpow_mul hr.le]
+
+lemma test_scale (m : ℕ) (hq : 1 < q) (hr : 0 < r) :
+    r ^ critical m q * (r ^ radiusPower m q)^m = r^m * r := by
+  rw [← Real.rpow_natCast,← Real.rpow_mul hr.le,← Real.rpow_add hr,critical_eq m hq,
+    Real.rpow_add hr, Real.rpow_natCast,Real.rpow_one]
+
+end LocalScale
 
 variable {d n m : ℕ} [NeZero d] {A : Slab d n} {V : Submodule ℝ (Space d)}
   {μ ν : Measure (Space d)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]

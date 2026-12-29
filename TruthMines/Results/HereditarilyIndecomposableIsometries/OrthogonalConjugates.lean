@@ -1,9 +1,9 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.AverageProjection
-public import TruthMines.Results.MazurRotationFiniteRankIsometry.AdjointPairs
 
 /-!
 # Almost orthogonal conjugates of a finite-rank projection
@@ -22,7 +22,8 @@ at most twice the rank of `P`.
 
 @[expose] public section
 
-open Module Set TruthMines.Results.MazurRotationFiniteRankIsometry
+open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 

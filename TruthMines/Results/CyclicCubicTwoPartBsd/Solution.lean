@@ -1,0 +1,22 @@
+module
+
+public import TruthMines.Results.CyclicCubicTwoPartBsd.Statement
+import TruthMines.Results.CyclicCubicTwoPartBsd.Main
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.CyclicCubicTwoPartBsd
+
+public theorem x024_cubicTwist_entireL_and_analyticNat : Claim.x024_cubicTwist_entireL_and_analyticNat :=
+  TruthMines.CyclicCubicTwoPartBsd.x024_cubicTwist_entireL_and_analyticNat
+
+public theorem x024_sexticTwist_mod_two_dichotomy : Claim.x024_sexticTwist_mod_two_dichotomy :=
+  TruthMines.CyclicCubicTwoPartBsd.x024_sexticTwist_mod_two_dichotomy
+
+public theorem cyclicCubic_twoDescent_classNumber_equiv_and_twoPartStrongBsd : Claim.cyclicCubic_twoDescent_classNumber_equiv_and_twoPartStrongBsd :=
+  TruthMines.CyclicCubicTwoPartBsd.cyclicCubic_twoDescent_classNumber_equiv_and_twoPartStrongBsd
+
+public theorem infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic : Claim.infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic :=
+  TruthMines.CyclicCubicTwoPartBsd.infinite_nonIsomorphic_nonCm_bsd_over_cyclicCubic
+
+end TruthMines.Results.CyclicCubicTwoPartBsd

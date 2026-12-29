@@ -1,0 +1,201 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=21mm,right=21mm,top=19mm,bottom=19mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,lmodern,microtype,xcolor,fancyhdr,hyperref}
+\definecolor{pine}{HTML}{104F5C}
+\definecolor{blue}{HTML}{176A89}
+\definecolor{gray}{HTML}{536370}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=pine,pdftitle={Exceptional zeros of symmetric powers against tensor products}}
+\newcommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\color{pine}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{gray}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{gray}\small\sffamily Zero-free regions\enspace / \enspace Symmetric powers}
+\rfoot{\color{pine}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\raggedbottom
+\predisplaypenalty=10000\postdisplaypenalty=300
+\begin{document}
+
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+{\color{pine}\LARGE\bfseries Exceptional zeros of symmetric powers against tensor products\par}
+\vspace{2mm}
+\textbf{Abstract.} We obtain an effective logarithmic zero-free region without an exception for a symmetric power of a non-CM Hilbert cusp form against one or two independent \(\mathrm{GL}_2\) factors with symmetric powers on the latter side. Only the first form needs to have all its symmetric powers available. In particular the other side may be a symmetric cube or fourth power of a Maaß form, or a cuspidal tensor transfer of degrees two and three. For two Hilbert cusp forms the bound is quadratic in the larger degree at arbitrary levels and uses the product of degrees in the twist and height terms. The proof uses a pointwise character inequality and a square of four consecutive characters. It also proves the separation of the two representations needed to rule out poles.
+
+\subsection*{\color{pine}1. Statement and comparison}\label{statement-and-comparison}
+
+Let \(F\) be a fixed totally real field, \(d=[F:\mathbb Q]\). Use unitary normalization and analytic conductor \(C\) as in \cite[§3]{T}. Let \(\pi\) be a non-CM cuspidal representation on \(\mathrm{GL}_2(\mathbb A_F)\) with essentially square-integrable archimedean components. For \(m\ge1\) put \(\Pi=\mathrm{Sym}^m\pi\), \(M=m+1\). Take one of the following choices of \(\Sigma\), of degree \(N\). Each \(\tau_i\) is a non-dihedral cuspidal representation of \(\mathrm{GL}_2(\mathbb A_F)\), twist-inequivalent to \(\pi\). In the two-factor case also require \(\tau_1,\tau_2\) twist-inequivalent to each other.
+
+\begin{itemize}
+\tightlist
+\item
+  One factor \(\Sigma=\mathrm{Sym}^n\tau_1\), \(1\le n\le4\), whenever that lift is cuspidal. For \(\tau_1\) as in the hypothesis on \(\pi\), allow \textbf{every} \(n\ge1\).
+\item
+  Two factors \(\Sigma=\tau_1\boxtimes\tau_2\) or \(\tau_1\boxtimes\mathrm{Sym}^2\tau_2\). Here \(\boxtimes\) denotes tensor transfer.
+\end{itemize}
+
+In particular the two-factor case permits two nonalgebraic Maaß forms. The listed transfers and their cuspidality follow from \cite[Theorem A]{NT} and \cite[Lemma 3.2 and Theorem 3.7]{TZ}. For the last transfer, \(\mathrm{Sym}^2\tau_2\) is twist-inequivalent to \(\mathrm{Sym}^2\tau_1\) by \cite[Theorem 3.7(3)]{TZ}. More precisely, part (1) gives the cuspidality of the product of the two degree-two forms. Part (3) gives that of \(\tau_1\boxtimes A^2(\tau_2)\), and hence of its twist by \(\omega_{\tau_2}\). Both statements require only nondihedrality and the given twist separation.
+
+\textbf{Theorem 1.} For every unitary Hecke character \(\chi\) and every real \(t\), put \[
+ D=\log\left((e(M+N))^d C_\pi\prod_i C_{\tau_i}\right),\qquad
+ H=\log(C_\chi(3+|t|)^d),\qquad
+ \mathcal B=(M^2+N^2)D+MN H .
+\] There is an effectively computable \(c_F>0\), independent of both degrees, such that the completed Rankin--Selberg function satisfies \[
+ \boxed{\displaystyle
+ \Lambda(\sigma+it,\Pi\times(\Sigma\otimes\chi))\ne0
+ \quad\text{for}\quad \sigma\ge1-c_F/\mathcal B.}
+ \tag{1}
+\] There is no exception at a real zero or for a self-dual product. The two representations \(\Pi\) and \(\widetilde\Sigma\) are twist-inequivalent.
+
+\textbf{Comparison.} Thorner \cite[Theorem 1.1 and Corollary 1.2]{T} proves a logarithmic region without an exception for two non-CM regular algebraic forms over totally real fields and a ray class character with a vertical shift. For fixed field and \(K=\max(m,n)\) the denominator there has the form \[
+ K^2(K^y\log(K C_\pi C_{\tau_1})+\log(C_\chi(3+|t|)))
+\] up to fixed factors, with \(y=2\) in the general level case and \(y=0\) under additional restrictions. Here the first term is \(O_F(K^2 D)\) at all levels, the second uses \(MN\), and the twist can have arbitrary archimedean type. The auxiliary product \cite[(4.1)]{T} uses the even symmetric powers of the other form through degree \(2n\). The use of just the adjoint traces of the other inputs here is what allows the indicated Maaß partners. The product of a varying high symmetric power with a cuspidal tensor transfer is another case outside that theorem. We retain a fixed field throughout. In particular we do not compare field uniformity.
+
+Theorem 1.3 of \cite{TZ} and the triple product results in \cite{Z} exclude exceptional zeros in several low degrees. For example they include products with two degree-two forms and one degree-three form. They do not provide (1) with arbitrarily large \(m\) and a symmetric cube of a general Maaß form, or with arbitrarily large \(m\) and two such degree-two forms. The general region in \cite[(1.4)--(1.5)]{S} can permit one simple real zero, and \cite[Theorem 1.2]{S} has an ineffective inverse small power with a fixed partner. Our main comparison concerns the simultaneous variation of degree, representations and twists.
+
+We exclude from our priority claim the specializations covered by the recent GRH preprints of Chen \cite{Ch} on classical weight-two forms and Goel \cite{Go} on elliptic curves and \cite{We} on algebraic Weil parameters. Those results are not used. The general nonalgebraic cuspidal inputs here need have no such geometric or Weil description.
+
+\subsection*{\color{pine}2. The analytic statement}\label{the-analytic-statement}
+
+Write \(V_0(t)=1,V_1(t)=t\) and \(V_{j+2}(t)=tV_{j+1}(t)-V_j(t)\). These are the characters of symmetric powers on determinant-one matrices of trace \(t\). At each index of a common set take real numbers \(a,b,c,z\). Fix integers \(m\ge1\) and \(n,l\ge0\). Define the real traces \[
+\begin{gathered}
+ x=a^2,\qquad U_j=V_{2j}(a),\qquad P=V_m(a)^2,\\
+ A=b^2+c^2-2,\qquad Q=V_n(b)^2 V_l(c)^2,\qquad
+ z^2\le P Q .
+\end{gathered}
+\tag{2}
+\] Use \(c=1,l=0\) to omit the last input. In the application \(a,b,c\) are absolute traces at a power of a finite prime. The inequality permits taking a real part with any unitary phase.
+
+For \(L>0\) write \(\mathcal R(Y,r,L)\) if there is a function \(f\) holomorphic in \(|w-1|<12\), continuous up to the boundary, nonzero for \(\Re w>0\) there, such that \[
+ |f(w)|\le e^L |f(1)|,\qquad
+ \sum_j \mu_j(u)Y_j=r/u-\Re(f'(u)/f(u))\qquad(0<u\le1).
+ \tag{3}
+\] We require absolute convergence and the same nonnegative weights \(\mu_j(u)\) for all traces. We use the disk coordinate \(w=200(s-1)\) later. Boundary differentiability can be imposed as well.
+
+\textbf{Theorem 2.} Suppose \(L\ge1\), \(M=m+1\), and the following representations hold, with any fixed choices of the functions. \[
+\begin{aligned}
+ &\mathcal R(z,0,L),\qquad \mathcal R(Q,1,L),\\
+ &\mathcal R(U_j,\mathbf 1_{j=0},L/M) && (0\le j\le 2m+10),\\
+ &\mathcal R(AU_j,0,L/M) && (0\le j\le m+2).
+\end{aligned}
+\tag{4}
+\] Then the function representing \(z\) has no real zero on \([-10^{-18}/L,0]\).
+
+\textbf{Logarithmic derivative estimate.} Under (3), writing \(E Y=u\sum_j\mu_j(u)Y_j\), we have \[
+ E Y\le r+10uL .
+ \tag{5}
+\] If \(f(-h)=0\), \(0\le h\le1\), subtract \(u/(u+h)\) on the right. Indeed divide out each zero \(\rho\) with \(|\rho-1|<4\) by the factor \((w-\rho)/4\). This halves the relative outer bound each time without decreasing the center modulus, so the process terminates by maximum modulus. The real logarithmic derivative of each removed factor at \(u\) is nonnegative, and equals \(1/(u+h)\) for the specified zero. For the remaining function \(g\) the logarithm of \(g(w)/g(1)\) vanishing at one has real part at most \(L\) on \(|w-1|<4\). Borel--Carathéodory bounds its modulus by \(2L\) on \(|w-1|\le2\). Cauchy's estimate on the unit circle about \(u\) proves (5).
+
+\subsection*{\color{pine}3. An inequality with one family of characters}\label{an-inequality-with-one-family-of-characters}
+
+The recurrence gives \[
+ (4-t^2)V_n(t)^2 + (t V_n(t)-2 V_{n-1}(t))^2=4
+ \tag{6}
+\] with \(V_{-1}=0\). Indeed \(V_n^2-t V_nV_{n-1}+V_{n-1}^2\) is invariant. Consequently \[
+ (2-A)Q\le4 .
+ \tag{7}
+\] If \(b^2+c^2\ge4\) this is immediate. Otherwise multiply (6) for the two inputs after discarding the squares. Use \((4-b^2)(4-c^2)\ge 4(4-b^2-c^2)\). This argument is valid for unbounded real inputs.
+
+Write \(R=P+Q+2z\ge0\). We claim the pointwise inequality \[
+ 0\le 16384 R+x^2 P A-2 x^2(P-2)+x^4 P/1024 .
+ \tag{8}
+\] In fact \((2-A)P-4\le0\) unless \(A<2\) and \(P>Q\). In the latter case it is at most \(4(P-Q)\) by (7). Since \(R\ge(\sqrt P-\sqrt Q)^2\), we have \(P-Q\le 2\sqrt{P R}\). Finally \(8 x^2\sqrt{P R}\le 16384 R+x^4P/1024\) by completing a square. This proves (8).
+
+The usefulness of (8) is that the full partner trace \(Q\) occurs only on its own, together with \(P\) and the target in \(R\). The interaction term uses just the adjoints of the individual factors. The other side of the product will supply the characters in the following correction.
+
+\textbf{Expansion.} By the recurrence or the Clebsch--Gordan identity, \[
+ U_iU_j=\sum_{k=|i-j|}^{i+j}U_k,\qquad P=\sum_{j=0}^m U_j,\qquad x=1+U_1.
+ \tag{9}
+\] Multiplication by \(x\) sends \(U_0\) to \(U_0+U_1\) and \(U_j\) to \(U_{j-1}+2U_j+U_{j+1}\) for \(j\ge1\). In particular \(xP=4P-2-U_m+U_{m+1}\). Another multiplication gives \[
+ W=x^2(P-2)=16P-14-8U_1-2U_2-U_{m-1}-5U_m+5U_{m+1}+U_{m+2}.
+ \tag{10}
+\] This identity includes the overlaps at \(m=1,2\).
+
+Add to (8) the nonnegative quantity \[
+ t_m G^2,\qquad G=\sum_{i=m+2}^{m+5} U_i,\qquad
+ t_m=\begin{cases}3/7&m=1,\\5/8&m\ge2.\end{cases}
+ \tag{11}
+\] Call the resulting expression \(\Phi\). We record the exact sign and size properties of \[
+ \Phi=32768z+16384 Q+\sum_{j=0}^{2m+10} d_j U_j+
+ \sum_{j=0}^{m+2} e_j A U_j .
+ \tag{12}
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  The coefficients \(e_j\) of \(x^2P\) are in \([0,16]\), since each multiplication by \(x\) at most quadruples the largest coefficient. The coefficients of \(x^4P\) are in \([0,256]\). Its constant coefficient is at most \(70\) because \(x^4=14+28U_1+20U_2+7U_3+U_4\) and (9) applies.
+\item
+  For \(j\le m\), the coefficient \(16384\) in \(16384P\) covers all negative contributions from \(-2W\). Beyond \(m\) only the indices \(m+1,m+2\) can have a negative contribution. The coefficients of \(G^2\) count ordered pairs of four consecutive indices in (9). For \(m=1\) the two relevant counts are \(14,16\), covering the deficits \(6,2\) with weight \(3/7\). For \(m\ge2\) they are \(16,16\), covering \(10,2\) with weight \(5/8\). Thus \(0\le d_j\le16500\) throughout.
+\item
+  The constant coefficient of \(W\) is \(1\) for \(m=1\) and \(2\) otherwise. The constant coefficient of \(G^2\) is \(4\). Hence \[
+   16384+d_0 \le 32768-2[U_0]W+4t_m+70/1024
+   <32768-1/5 .
+   \tag{13}
+  \] Here \([U_0]W\) denotes coefficient extraction. The left side is the sum of all possible pole contributions.
+\end{itemize}
+
+\textbf{Proof of Theorem 2.} Suppose the specified zero exists. Apply (5) at \(u=10^{-11}/L\) to (12). Since \(2m+11\le7M\) and \(m+3\le2M\), this gives \[
+ 0\le E\Phi
+ < -1/5+32768\cdot10^{-7}
+ +10^{-10}(32768+16384+7\cdot16500+2\cdot16)<0 .
+\] We used \(1-u/(u+h)\le h/u\le10^{-7}\). This proves the theorem. \(\square\)
+
+\subsection*{\color{pine}4. Realization and uniformity in the degrees}\label{realization-and-uniformity-in-the-degrees}
+
+Write \(\xi=\chi|\cdot|^{it}\). Take \(\mathcal S\) to be the union of the finite ramification sets of \(\pi\) and the \(\tau_i\). In particular \(\sum_{v\in\mathcal S}\log Nv\ll_F D\). The extra primes of \(\xi\) will be treated just in the target.
+
+At \(v\notin\mathcal S\) use every power \(k\ge1\). Take \(a,b,c\) to be the absolute values of the degree-two traces of the \(k\)-th powers of the local parameters of \(\pi,\tau_1,\tau_2\), with \(c=1\) if the last factor is absent. Use the symmetric exponents of the factors of \(\Sigma\) for \(n,l\) in (2), allowing \(l=0\) for the absent factor. The determinant has modulus one. After dividing the two eigenvalues by a square root of their product, the trace is real by unitarity, and its sign is immaterial in the squared characters and the even characters. Hence \(P\) and \(Q\) are the two squared absolute traces. At unramified places of \(\xi\) use the real part of the target trace for \(z\). Elsewhere outside \(\mathcal S\) set \(z=0\), since the local factor of the twisted unramified tensor is one.
+
+The trace \(U_j\) is that of the self-dual cuspidal representation \[
+ \rho_j=\mathrm{Sym}^{2j}\pi\otimes\omega_\pi^{-j},
+\] where \(\rho_0=1\). For \(AU_j\) use the product over the one or two present factors of the Rankin--Selberg functions of \(\rho_j\) and \(\mathrm{Ad}(\tau_i)\). Each is entire since the degrees differ unless \(j=1\), when the two adjoints are twist-inequivalent \cite[Theorem 3.7(3)]{TZ}. For \(Q\) use \(L(s,\Sigma\times\widetilde\Sigma)\) with its simple pole. Delete the factors in \(\mathcal S\) from every product.
+
+\textbf{Separation.} Suppose \(\Pi\) and \(\widetilde\Sigma\) are twist-equivalent. Then \(P=Q\) everywhere in the index set. Take the auxiliary real trace \(z=-P\) in (8)--(12). For fixed data use weights \[
+ \mu_{v,k}(u)=\frac{\log Nv}{200}(Nv)^{-k(1+u/200)} .
+ \tag{14}
+\] As \(u\) decreases to zero, \(E U_0\to1\), \(E U_j\to0\) for \(j>0\) and \(E(AU_j)\to0\). These limits follow from the pole criterion and nonvanishing on \(\Re s=1\) for the standard and Rankin--Selberg functions just listed \cite[§§1--2]{TZ}. Finite omissions do not affect these limits. Hence \(EP=EQ\to1\) and \(E z\to-1\). Equation (12) contradicts (13). Thus separation holds, and \(L(s,\Pi\times(\Sigma\otimes\xi))\) is entire. This argument does not assume any Galois representation attached to the second input.
+
+\textbf{Conductor estimates.} We give details to keep the bounds independent of both degrees. For a two-dimensional Weil--Deligne parameter \(V=(r,N_V)\) at a finite place the conductor exponent is \[
+ a(V)=\mathrm{codim}(\ker N_V)^I+\mathrm{Sw}(r).
+\] See \cite[p.~21]{Ta} for the conductor formula, with the Artin conductor written as the inertia codimension plus Swan conductor. For a symmetric power of degree \(k\) in the eigenvalues the dimension is \(k+1\). At each positive ramification group the codimension on the power is at most \(k+1\) times the original codimension. Indeed if the original codimension vanishes the group acts trivially, and otherwise the assertion follows from the dimension. Sum with the nonnegative ramification weights. The first term of the formula obeys the same inequality, since its vanishing means trivial inertia and zero monodromy. The argument also works after integral powers of the determinant have been inserted. Thus \[
+ a(\mathrm{Sym}^k V\otimes\det(V)^h)\le (k+1)a(V).
+ \tag{15}
+\] Local Langlands preserves conductors by compatibility of epsilon factors. In particular the all-place compatibility in \cite[Theorem A]{NT} permits (15) at every prime, including primes of wild ramification. At infinity the gamma parameters for the symmetric powers and determinant shifts in use have size at most \(O((k+1)(1+\max|\mu_i|))\) at each place by the real Weil parameters. This follows by taking the weights \(k,k-2,\ldots,-k\) of the two-dimensional parameter and the induced scalar exponent, with at most a parity shift. The fixed small powers of the other representations obey the same logarithmic estimate \cite[Lemma 3.4]{TZ}.
+
+We obtain \[
+ \log C_\Pi\ll_F MD,\qquad \log C_{\rho_j}\ll_F MD
+ \quad (j\le 2m+10),\qquad \log C_\Sigma\ll_F ND .
+ \tag{16}
+\] For the low-degree tensor transfers use the conductor bound for Rankin products \cite[(2.8)]{TZ}. In general the finite conductor of a product of degrees \(h,k\) divides the \(k\)-th power of the first conductor times the \(h\)-th power of the second. At infinity the tensor parameters have size at most a constant times the product of the individual sizes with \(3\) added, by the real Weil parameters. Therefore \[
+ \log C_{\Pi\times(\Sigma\otimes\xi)}\ll_F MN(D+H),\qquad
+ \log C_{\Sigma\times\widetilde\Sigma}\ll_F N^2 D,\qquad
+ \log C_{\rho_j\times\mathrm{Ad}(\tau_i)}\ll_F MD .
+ \tag{17}
+\] In the first estimate \(\log C_\xi\ll_F H\). Only the target needs this twist. These estimates improve the cubic bound on the finite part in \cite[Lemma 3.6]{T} by using the full local statement of \cite{NT}.
+
+\textbf{Relative bounds on the disk.} For clarity we justify uniform constants in (3). The normalization of \cite{PT} divides a unitary cusp by \(|\det|^{iv}\) to trivialize its central character on the positive real diagonal. Restore it by evaluating its normalized function at \(s+iv\), and add the shifts for a tensor product. This leaves the finite arithmetic conductor unchanged and replaces every archimedean parameter \(\mu\) by \(\mu+iv\) for that shift. In the functional equation the contragredient has shift \(-v\), so the same bounds apply with the actual shifted parameters. The factors with poles are the diagonals and the trivial character, with total shift zero. Thus no separate power of \(3+|v|\) is charged beyond the analytic conductors in (16) and (17). For any of the standard or Rankin--Selberg products \(D_0(s)\) of degree \(k\) over \(F\) used above, including the diagonal ones, let \(r=0,1\) be its pole order at one. Then \[
+ \sup_{|w-1|\le12}|w^r D_0(1+w/200)|\le \exp(O_F(\log C_{D_0})).
+ \tag{18}
+\] Here are the details. On \(\Re s=3\) the Euler logarithm is absolutely bounded by \(O_F(k)\) since each root parameter has modulus at most \(Nv\) \cite[(3.7)]{PT}. On \(\Re s=-2\) apply the functional equation. Each real gamma ratio is bounded by a fixed constant times \((3+|\mu|+|\Im s|)^{5/2}\) by Stirling's formula. Indeed, after conjugation in the numerator the two ordinary gamma arguments differ by \(5/2\), and the real part of the lower argument is greater than \(-3/2\). On bounded sets use that reciprocal gamma is entire. Together with the conductor factor this bounds \(D_0(s)\) by \(\exp(O_F(\log C_{D_0}))(3+|\Im s|)^{5kd/2}\). On the strip apply Phragmén--Lindelöf to \((s-1)^r D_0(s)/(s+4)^{3kd+2}\). The finite order needed here follows from the completed order-one functions \cite[(3.8)--(3.11)]{PT} and reciprocal gamma. We used \(k\ll_F\log C_{D_0}\). This proves (18). Removing the primes of \(\mathcal S\) costs at most \(\exp(O_F(kD))\) by the local reciprocal polynomials. This is adequate in (16)--(17), including for \(k=MN\).
+
+At \(s_0=1+1/200\) the reciprocal bounds must keep the smaller budget \(O_F(MD)\) for the many functions involving \(\rho_j\). For \(\tau'\) equal to \(\mathrm{Ad}(\tau_i)\) or the trivial character, Cauchy--Schwarz on the good Euler logarithms gives \[
+ \sum_{v\notin\mathcal S,k\ge1}
+ \frac{|a_{\rho_j}(v^k)a_{\tau'}(v^k)|}{k(Nv)^{ks_0}}
+ \le\big(\log L(s_0,\rho_j\times\widetilde\rho_j)
+ \log L(s_0,\tau'\times\widetilde{\tau'})\big)^{1/2}\ll_F MD .
+\] Here the omitted diagonal coefficients are nonnegative \cite[Lemma 4.6]{PT}. The first logarithm costs \(O_F(M^2D)\) by (17) and (18) applied to the diagonal of degree \((2j+1)^2\) with \(j\ll M\), using (15) and the product conductor bound. The second costs \(O_F(D)\). This proves the smaller budget for both types of traces using \(\rho_j\). The diagonal function of \(\Sigma\) has nonnegative Euler logarithm on the good primes. For the target, the absolute Euler logarithm on the remaining primes is at most the half sum of the two full diagonal logarithms for \(\Pi\) and \(\Sigma\), at cost \(O_F((M^2+N^2)D)\) by (18). The phase from \(\xi\) has modulus one wherever present.
+
+Finally, use the incomplete functions at \(s=1+w/200\) multiplied by \(w^r\). Absolute convergence gives (3) with (14). Equations (16)--(18) and the bounds just proved give (4) with \(L=C_F^*\mathcal B\) for an effective \(C_F^*\ge1\), since \(\mathcal B/M\ge MD\). Theorem 2 gives (1) after rescaling. A zero of the completed function would persist on multiplying by the reciprocal archimedean and removed finite factors. This completes the proof. \(\square\)
+\small\let\originalbibliography\thebibliography\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{1pt}}\setlength{\parskip}{1pt}
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

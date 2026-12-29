@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.StationaryPrehorizonClosure.Statement
-public import TruthMines.DegenerateErgoregionKillingExtension.TwistPotentialAndCircularity4
+public import TruthMines.Results.DegenerateErgoregionKillingExtension.TwistPotentialAndCircularity4
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp

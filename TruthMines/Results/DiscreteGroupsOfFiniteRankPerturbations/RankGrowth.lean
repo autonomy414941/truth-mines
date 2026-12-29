@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Rank
 
 /-!
@@ -17,7 +18,7 @@ converges to the identity on a subspace that contains the ranges of all operator
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

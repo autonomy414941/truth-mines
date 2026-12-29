@@ -33,7 +33,7 @@ The switch occurs at p = s. The second bound is obtained by integrating
 the first one together with the probability bound and
 `t^q γ{D ≥ t} ≤ 2^(q+1) M`. The smaller-power estimate is exactly
 `s/(s−p) A^(p/s)`. The constants for both regimes are in
-[PowerLaws.lean](PowerLaws.lean). The critical estimate in this theorem
+[PowerTailScaling.lean](../../Core/Analysis/TransportDual/PowerTailScaling.lean). The critical estimate in this theorem
 is a weak bound.
 
 In particular, for line projections the first Wasserstein distance is at most
@@ -46,7 +46,7 @@ moment bound, using `Tails.of_moment`. The formal outputs are inequalities
 on actual plans and include integrability. This implies the corresponding
 upper bounds for infima over all plans.
 
-[Distance.lean](Distance.lean) defines S as `average`. The formal
+[UnboundedSliced.lean](../../Core/Analysis/TransportDual/UnboundedSliced.lean) defines S as `average`. The formal
 coordinates are a Haar orthogonal transformation followed by projection
 onto the orthogonal complement of a fixed m-plane. Each projected distance
 is the supremum of differences of integrals over 1-Lipschitz real functions
@@ -128,5 +128,5 @@ the orthogonal projection preserves the relevant test class.
    and the original radial tail bounds when t ≥ 2L. If S = 0 the argument
    works for every L. [Separation.lean](Separation.lean) then compares
    closed sets with their thickenings and uses the diagonal coupling.
-   Finally [Layers.lean](Layers.lean) and [Interpolation.lean](Interpolation.lean)
-   integrate the tails to get all the noncritical powers on the same plan.
+   Finally [WeakMoment.lean](../../Core/MeasureTheory/WeakMoment.lean)
+   integrates the tails to get all the noncritical powers on the same plan.

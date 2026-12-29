@@ -1,6 +1,6 @@
 schema_version = 1
 family = "selberg-eigenvalue-atkin-lehner-sieve"
-description = "Rigorous interval-arithmetic Atkin-Lehner sieve certificates proving Selberg's eigenvalue conjecture (no exceptional Maass newforms with eigenvalue in (0, 1/4)) for Gamma_0(2310), Gamma_0(8610), and a 542-level squarefree family with kappa(N) <= 120."
+description = "Rigorous interval-arithmetic Atkin-Lehner sieve certificates proving Selberg's eigenvalue conjecture (no exceptional Maass newforms with eigenvalue in (0, 1/4)) for Gamma_0(2310) and Gamma_0(8610), together with structural checks and partial replay (75 recomputed rows, 468 recorded rows) of a 543-row / 542-level squarefree family table with kappa(N) <= 120."
 
 [[claims]]
 id = "gamma0-2310-and-arithmetic"
@@ -17,15 +17,15 @@ sha256 = "4719466a471642ec41824df229410b4206fcc9a78639b44770cb7a8f8b6ef72b"
 
 [[claims.inputs]]
 path = "check_transform_identities.py"
-sha256 = "bfc0a7f5b729a32dd63e4f88b3d2e173d04a33222821b40fa77a722cf22ce37c"
+sha256 = "4bdcb2dbdb396e72ab8f4220d94172bdef4cbfce781785bbe37527d9be3133f7"
 
 [[claims.inputs]]
 path = "check_known_maass_forms.py"
-sha256 = "ff115e4b6094e97bbea5d0670c9479f0298ff6ebf38f33de1c9a6011c9f42816"
+sha256 = "10cae0dc17ce2872a15002036bce29af507f23f67587d06452ac799718c9c23a"
 
 [[claims.inputs]]
 path = "verify_negative_controls.py"
-sha256 = "d2f50eea45c6455e653067aee880af560a221df2442fe25577529f6efe7624e3"
+sha256 = "5774195cd456695e9dfedcb918349adfc15b87a93a472dd333ac4e01f85f9288"
 
 [[claims.inputs]]
 path = "level_certificates.py"
@@ -33,7 +33,7 @@ sha256 = "cd1f7aa433952a720f44ae8b41be3cc0d4a841733741b60d7f5715686fefae29"
 
 [[claims.inputs]]
 path = "class_trace.py"
-sha256 = "cb9c1a481fc74f6037ef8c1c1ebbf2c912a8bc78052bc7f462213387ad6f0fc2"
+sha256 = "e0881348cc2415c8dc4f2a36ad031fde784b36cb8a66f30c04c518043b877b0c"
 
 [[claims.inputs]]
 path = "positivity_certificate.py"
@@ -109,7 +109,7 @@ sha256 = "f305eb2efeffd82fb29a101ea7f96f131fb3f7a9964fad89da91767d73ea1d6f"
 
 [[claims.inputs]]
 path = "verify_family_table.py"
-sha256 = "09acc86a335c7aae6b0a2d9f5ca530c3fd625e122c84a8de2ac33d41d78fa487"
+sha256 = "410b6f53aa83e81e79fdc7efc394dea4d44df537e6a59f1d1cb227567f4a9fef"
 
 [[claims.inputs]]
 path = "run_family_certificates.py"
@@ -151,7 +151,7 @@ sha256 = "cd1f7aa433952a720f44ae8b41be3cc0d4a841733741b60d7f5715686fefae29"
 
 [[claims.inputs]]
 path = "class_trace.py"
-sha256 = "cb9c1a481fc74f6037ef8c1c1ebbf2c912a8bc78052bc7f462213387ad6f0fc2"
+sha256 = "e0881348cc2415c8dc4f2a36ad031fde784b36cb8a66f30c04c518043b877b0c"
 
 [[claims.inputs]]
 path = "positivity_certificate.py"

@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 variable {d m : ℕ}
 
 open TruthMines.Core.TransportDual

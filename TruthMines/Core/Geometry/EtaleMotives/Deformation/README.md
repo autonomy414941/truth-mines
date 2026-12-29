@@ -96,3 +96,7 @@ integral-ambient formula a second time would give the wrong cycle.
 Given regular closed immersions of constant codimensions `r` and `d` in two ambient schemes, test both on a separated finite-type scheme `S` over a field. Write `A,B` for the scheme-theoretic inverse images in `S`. On every integral Chow class, the two ordered refined intersections agree in **Chow of (A ×_S B)**, after the canonical exchange of the factors; pushforward to `S` is not needed. Regularity is required of the original immersions, not of their inverse images. The latter may coincide or have excess intersection, including over nonreduced test schemes.
 
 The entry point is `NormalDeformation.refinedGysin_commute` in `RefinedGysinInterchange`. It implements William Fulton, [*Intersection Theory*, 2nd ed.](https://doi.org/10.1007/978-1-4612-1700-8), §6.4, Theorem 6.4. The proof pulls the asserted equality up to the fibre product of the two normal bundles. There it follows from the two-centre cone specialization; homotopy invariance makes pullback injective. This commutation for independent embeddings is distinct from the composition rule for a chain of embeddings (§6.5).
+
+## Rational and numerical Chow algebras and correspondences
+
+See [Chow correspondence operations and degree adjointness](FultonCorrespondence.md), for the genuine integral/rational covariance and descent to numerical classes over any field.

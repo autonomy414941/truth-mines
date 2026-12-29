@@ -28,4 +28,4 @@ Every polynomial-time decision, verifier, and reduction theorem witnesses an exp
 
 ## Scope relative to Track 7, item 1
 
-This package covers the deterministic and nondeterministic uniform polynomial-time classes (`InP`, `InNP`), polynomial-time many-one reductions (`PolyTimeReducible`), and the Cook–Levin theorem for `SAT` and exact `ThreeSAT` from Track 7, item 1 of [FOUNDATIONS.md](../../FOUNDATIONS.md). Probabilistic/exponential classes (`BPP`, `NEXP`) and Boolean circuit completeness for `NP` remain future Track 7 PRs.
+This package covers the deterministic and nondeterministic uniform polynomial-time classes (`InP`, `InNP`), polynomial-time many-one reductions (`PolyTimeReducible`), and the Cook–Levin theorem for `SAT` and exact `ThreeSAT` from Track 7, item 1 of [Core/README.md](../../README.md). Probabilistic/exponential classes (`BPP`, `NEXP`) and Boolean circuit completeness for `NP` remain future Track 7 PRs.

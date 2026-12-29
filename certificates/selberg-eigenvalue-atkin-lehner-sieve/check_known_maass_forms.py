@@ -14,13 +14,13 @@ eigenvalue) that the LMFDB lists.  The data do not contain the single signs at l
 
 The single signs are tested through oldforms: a newform of level 2 with W_2 = e lies, as
 an oldform of level 6, in the classes (W_2, W_3) = (e, 1) and (e, -1) of its parity and
-in no other class (Lemma 1.1 of proof.md).  With the formula of level 6 without the
+in no other class (by oldform Atkin-Lehner sign decomposition).  With the formula of level 6 without the
 newform sieve the script checks that every form of level 2 in the list is seen in these
 two classes, and that for the four lowest ones the ratio is below 0.9 in each of the six
 other classes of level 6.  (Higher up, other forms of level 6 lie too close for a test
 function of this size to separate.)
 
-This is a consistency check of the formula of proof.md with independent data, not a step
+This is a consistency check of the class trace formula with independent data, not a step
 of the proof.  F(R) is evaluated in floating point; the trace is enclosed rigorously.
 """
 import math

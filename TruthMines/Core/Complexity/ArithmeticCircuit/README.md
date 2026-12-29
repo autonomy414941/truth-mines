@@ -1,7 +1,7 @@
 # Division-free arithmetic gate DAGs
 
 This is the circuit representation already used by the
-[tetrahedron tensor package](../../../TetrahedronCircuitExponent/README.md),
+[tetrahedron tensor package](../../../Results/TetrahedronCircuitExponent/README.md),
 now available without importing that application. The namespace is
 `TruthMines.Core.Complexity.DivisionFree`.
 
@@ -60,7 +60,7 @@ open TruthMines.Core.Complexity.DivisionFree
 #check MultiCircuit.eval_splice
 ```
 
-The existing [Kronecker vector circuit](../../../TetrahedronCircuitExponent/KroneckerVectorCircuit.lean) uses this smaller interface directly; importing its program and formal evaluation proof no longer imports any tensor-rank or tensor-exponent theorem. It uses Mathlib's `Fin.consEquiv` directly rather than maintaining a second copy. The existing [rectangular matrix multiplication module](../../../TetrahedronCircuitExponent/RectangularMatMul.lean) imports the shared circuit layer for weighted forms and composition; it no longer depends on the application file that also defines the asymptotic circuit exponent.
+The existing [Kronecker vector circuit](../../../Results/TetrahedronCircuitExponent/KroneckerVectorCircuit.lean) uses this smaller interface directly; importing its program and formal evaluation proof no longer imports any tensor-rank or tensor-exponent theorem. It uses Mathlib's `Fin.consEquiv` directly rather than maintaining a second copy. The existing [rectangular matrix multiplication module](../../../Results/TetrahedronCircuitExponent/RectangularMatMul.lean) imports the shared circuit layer for weighted forms and composition; it no longer depends on the application file that also defines the asymptotic circuit exponent.
 
 ## Field expressions with division
 

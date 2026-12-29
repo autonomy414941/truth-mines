@@ -1,0 +1,50 @@
+module
+
+public import TruthMines.Core.RingTheory.LocalHomological.GrowthRate
+
+public import TruthMines.Core.RingTheory.LocalHomological.Betti
+
+public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.RingTheory.Length
+public import Mathlib.Basic.Real.Basic
+
+@[expose] public section
+
+universe u
+
+namespace TruthMines.Results.LocalBettiGrowth
+
+open CategoryTheory IsLocalRing
+
+/-- Compatibility abbreviation for the native Core local Betti length. -/
+noncomputable abbrev bettiLength (R : Type u) [CommRing R] [IsLocalRing R]
+    (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ∞ :=
+  TruthMines.Core.RingTheory.LocalHomological.bettiLength R M n
+
+/-- Compatibility abbreviation for the native Core local Betti number. -/
+noncomputable abbrev betti (R : Type u) [CommRing R] [IsLocalRing R]
+    (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ :=
+  TruthMines.Core.RingTheory.LocalHomological.betti R M n
+
+/-- Compatibility abbreviation for the Core exponential upper rate. -/
+abbrev exponentialUpperRate (β : ℕ → ℕ) (r : ℝ) : Prop :=
+  TruthMines.Core.RingTheory.LocalHomological.exponentialUpperRate β r
+
+/-- There is a finite bound, depending only on the commutative Noetherian
+local ring, on the polynomial exponent of any finite module after removing
+any exponential upper rate r ≥ 1. In particular there is no intermediate
+superpolynomial subexponential Betti growth (Avramov, Problem 4.3.7). -/
+def Claim.uniformPolynomialMultiplicity : Prop :=
+  ∀ (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R],
+    ∃ D : ℕ,
+      ∀ (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M],
+        (∀ n : ℕ, bettiLength R M n ≠ ⊤) ∧
+        ∀ r : ℝ, 1 ≤ r → exponentialUpperRate (betti R M) r →
+          ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
+            (betti R M n : ℝ) ≤ C * ((n+1 : ℕ) : ℝ)^D * r^n
+
+end TruthMines.Results.LocalBettiGrowth

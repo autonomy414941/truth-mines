@@ -30,7 +30,7 @@ nonnegative slopes and $\{0,1\}$ coefficients whose supports tile $[0,n)$ as a d
 `exists_mixedRadixSystem` decomposes such a tiling into a mixed-radix system, and
 `isTotallyDecomposable_wordOfHeights_of_slope_tiling` rebuilds the word from it by the
 Hillar–Levine–Rhea operations.
-[Experiment and analytic proof](../../../experiments/divisible-group-word-equations/README.md)
+Experiment and analytic proof (previously in the removed `experiments/divisible-group-word-equations` directory)
 
 ## Verification
 

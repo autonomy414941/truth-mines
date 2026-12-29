@@ -2,6 +2,23 @@
 
 Maintainer-approved Core foundation track: `hodge-abelian-geometry`.
 
+## Graded Poincaré duality and mixed Lefschetz
+
+[GradedPoincareDuality/](GradedPoincareDuality/README.md) provides the
+ordinary and mixed Hodge–Riemann properties on finite-dimensional
+graded oriented real algebras, the genuine colon hyperplane quotient,
+and the equivalence of ordinary and mixed Hodge–Riemann on arbitrary
+convex sets, each implying mixed Hard Lefschetz. The existing
+ConvexMixedHodgeRiemann result uses this engine directly.
+
+## Analytic positivity on complex tori
+
+[ComplexTori/PositiveCycleCones/](ComplexTori/PositiveCycleCones/README.md)
+provides the analytic strong and semipositive cone definitions on real
+pure Hodge classes, the Hermitian exterior pairing and its full
+mixed determinant formula on decomposable strongly positive classes.
+It proves the strong-to-semipositive cone inclusion in every degree.
+
 ## Smooth Chern–Weil character
 
 [ChernWeil/](ChernWeil/README.md) develops genuine complex-valued de Rham
@@ -307,7 +324,7 @@ forms), its pure-tangent restriction `pairHochschildAction_inl_inl` to
 `leftDualExteriorAction`, and the coordinate specialization
 `coordHochschildAction`, `coordHochschildContraction`, and
 `coordHochschildContractionRank` / `coordHochschildContractionRank2`
-(shared directly with `TruthMines.QuarticCMHochschildRank`).
+(shared directly with `TruthMines.Results.QuarticCMHochschildRank`).
 
 [ComplexTori/HochschildContraction.lean](ComplexTori/HochschildContraction.lean)
 lifts the smooth Dolbeault operations to the left `ℂ`-algebra action

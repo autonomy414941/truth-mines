@@ -2,7 +2,7 @@
 
 This package formalizes classical foundation infrastructure for the approved
 `lorentzian-einstein-pde` track (target 6 in
-[`TruthMines/Core/FOUNDATIONS.md`](../../../FOUNDATIONS.md)). It claims no new
+[`TruthMines/Core/README.md`](../../../README.md)). It claims no new
 open-problem result.
 
 ## Integration

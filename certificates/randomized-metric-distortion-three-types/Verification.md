@@ -1,10 +1,10 @@
 # Checking the quadratic certificate
 
 The verifier establishes exactly the localization implication
-[ThreeTypes.Certificate](../../TruthMines/MetricVoting/ThreeTypes/Checks.lean).
+[ThreeTypes.Certificate](../../TruthMines/Results/MetricVoting/ThreeTypes/Checks.lean).
 The numerical implication and the correspondence below are outside the
 Lean kernel. All subsequent use of the neighborhood belongs to the
-[distortion proof](../../TruthMines/MetricVoting/ThreeTypes/README.md).
+[distortion proof](../../TruthMines/Results/MetricVoting/ThreeTypes/README.md).
 
 From the repository root run
 

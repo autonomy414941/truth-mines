@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.AverageTrace.Unit
+public import TruthMines.Results.AverageTrace.Disk
+public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
@@ -85,9 +86,11 @@ lemma growth (hz : Disk 0 δ 1 z) (hd : δ ≤ 1/4) (ht : 0 < t) (ht' : t ≤ 1/
     (Complex.log z * point w).re ≤ 6*t^2 := by
   obtain ⟨_,hc,he⟩ := log_bounds hz hd
   have hw' := (radii ht ht' hw).1
-  let u := direction w
-  have hh := distance (dir_norm hw') ht ht' hw
-  rw [norm_dir hw'] at hh
+  let u := NormedSpace.normalize w
+  have hh := distance (NormedSpace.norm_normalize (norm_pos_iff.mp hw')) ht ht' hw
+  have hn : (‖w‖ : ℂ) * NormedSpace.normalize w = w := by
+    simpa only [Complex.real_smul] using NormedSpace.norm_smul_normalize w
+  rw [hn] at hh
   let x := ‖1+u‖
   let y := ‖Complex.log z‖
   have hx : 0 ≤ x := norm_nonneg _

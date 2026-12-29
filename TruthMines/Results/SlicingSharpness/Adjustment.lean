@@ -8,6 +8,8 @@ public import TruthMines.Results.SlicingSharpness.PileBounds
 
 @[expose] public section
 
+open TruthMines.Core.MeasureTheory.WeakMoment
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
@@ -15,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
 variable {d : ℕ} {μ ν : Measure (Space d)} {t u q M : ℝ}
@@ -74,7 +76,7 @@ private lemma adjust_le (hμ : First μ) (hν : First ν) (ht : 0 ≤ t) (hu : 0
       (∫ x, ‖x‖ ∂ν) * |t-u| := by
   have ha := adjust_first hν t
   have hb := adjust_first hν u
-  unfold MomentSlicing.average
+  unfold TruthMines.Core.Analysis.SlicedTransport.average
   rw [← integral_sub (direction_int V hμ ha) (direction_int V hμ hb)]
   refine (integral_mono ((direction_int V hμ ha).sub (direction_int V hμ hb))
     (integrable_const ((∫ x, ‖x‖ ∂ν) * |t-u|)) (fun g => ?_)).trans_eq (by simp)

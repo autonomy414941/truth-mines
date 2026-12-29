@@ -23,7 +23,8 @@ open TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble
 open TruthMines.Core.Probability.DirichletSimplex
 attribute [local fun_prop] continuous_un1Entry
 
-private theorem map_density_comp {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+/-- Pushforward commutes with a density pulled back along the measurable map. -/
+theorem map_density_comp {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) {f : X→Y} (hf : Measurable f) {w : Y→ℝ≥0∞} (hw : Measurable w) :
     Measure.map f (μ.withDensity (w∘f))=(Measure.map f μ).withDensity w := by
   apply Measure.ext_of_lintegral
@@ -35,7 +36,8 @@ private theorem map_density_comp {X Y : Type*} [MeasurableSpace X] [MeasurableSp
   have H : Measurable (w*g) := hw.mul hg
   exact (lintegral_map H hf).symm
 
-private theorem beta_one_normalizer (a : ℝ) (ha : 0<a) : ProbabilityTheory.beta 1 a=1/a := by
+/-- Exact beta normalizer at first shape one. -/
+theorem beta_one_normalizer (a : ℝ) (ha : 0<a) : ProbabilityTheory.beta 1 a=1/a := by
   rw [ProbabilityTheory.beta,Real.Gamma_one,one_mul,add_comm,Real.Gamma_add_one ha.ne']
   field_simp [ha.ne',(Real.Gamma_pos_of_pos ha).ne']
 
@@ -192,12 +194,14 @@ where s=β/2>0. -/
 def circularBetaNormalizer (s : ℝ) (m : ℕ) : ℝ :=
   Real.Gamma (1+(m:ℝ)*s)/Real.Gamma (1+s)^m
 
-private theorem circularBetaNormalizer_pos (s : ℝ) (hs : 0<s) (m : ℕ) :
+/-- Positivity of the finite circular beta normalizer. -/
+theorem circularBetaNormalizer_pos (s : ℝ) (hs : 0<s) (m : ℕ) :
     0<circularBetaNormalizer s m := by
   unfold circularBetaNormalizer
   exact div_pos (Real.Gamma_pos_of_pos (by positivity)) (pow_pos (Real.Gamma_pos_of_pos (by positivity)) _)
 
-private theorem continuous_nodeGram (m : ℕ) :
+/-- Continuity of the full labeled torus Vandermonde Gram determinant. -/
+theorem continuous_nodeGram (m : ℕ) :
     Continuous (fun z : FullTorus m=>Complex.normSq (Matrix.vandermonde (fun i=>un1Entry (z i))).det) := by
   have he : (fun z : FullTorus m=>Complex.normSq (Matrix.vandermonde (fun i=>un1Entry (z i))).det)=
       fun z=>cueDensity m z*(m.factorial:ℝ) := by

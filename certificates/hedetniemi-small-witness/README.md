@@ -57,7 +57,7 @@ Suppose $H$ had a 5-coloring normalized at the anchors. The root receives a colo
 
 ## Reproduction and scope
 
-Run `python3 -E -B -O verify.py` in this directory. The program constructs both graphs from integers, checks both orientations of every product edge and exhausts the possible normalized colorings of each small factor. It finds and checks a $(c+1)$-coloring for each $H$, completing the upper bounds. Both small factors are vertex-critical. For each of the 34 and 30 single-vertex deletions, the verifier finds a $c$-coloring and checks its colors on every surviving edge. Changing one color on a small factor or one evaluation on the product produces a monochromatic edge in the corresponding graph. The source chromatic numbers use the cited wide-coloring theorem.
+Run `python3 -E -B -O verify.py` in this directory. The program constructs both graphs from integers, checks both orientations of every product edge and exhausts the possible normalized colorings of each small factor. It finds and checks a $(c+1)$-coloring for each $H$, completing the upper bounds. Both small factors are vertex-critical. For each of the 34 and 30 single-vertex deletions, the verifier finds a $c$-coloring and checks its colors on every surviving edge. Targeted collision-forcing single-color mutations on a small factor and single-evaluation mutations on the product produce a monochromatic edge in the corresponding graph (not arbitrary single-color changes). The source chromatic numbers use the cited wide-coloring theorem.
 
 Explicit colorings of the two small factors are given below. Each digit colors one column in the construction order, beginning with the constant clique.
 

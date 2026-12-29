@@ -80,57 +80,39 @@ def goodPlaceWhittakerKernel (S : Finset (FinPlace K))
 
 attribute [local instance] placeGL_secondCountable placeGL_locallyCompact
 
-set_option maxHeartbeats 800000 in
-/-- Exact Eulerian factorization for the authentic global zeta integral
-with actual Whittaker factors at the good places. No additional
-integrability assumption on the joint exceptional factor is required. -/
-theorem globalRankinSelberg_euler_product
-    {μ : Measure G₁} [μ.IsHaarMeasure]
+set_option maxHeartbeats 700000 in
+/-- Exact restricted-product Euler integration with a genuine joint
+exceptional block. The input pointwise factorization can be obtained
+from fixed or row-dependent actual Whittaker representatives. -/
+theorem integral_whittakerEuler_of_factorization
     (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
-    (S : Finset (FinPlace K)) (T : RestrictedTest (Fin (n+1)) K)
-    (hT : ∀ v∉S,T.fin v=basicVec (Fin (n+1)) v)
+    (S : Finset (FinPlace K))
     (hdx : ∀ v∉S,(Place.fin v).dx (Place.fin v).subring=1)
-    (ω : CFT.Hecke K) (φ ψ : GlobalRapidInput μ)
-    (hφ : IsCuspidalAutomorphicFunction φ.toFun) (hψ : Continuous ψ.toFun)
-    (ω₁ ω₂ : Idele K→*Circle)
-    (hc₁ : ∀ t g,φ.toFun (scalarAdelicGL (n+1) t*g)=(ω₁ t:ℂ)*φ.toFun g)
-    (hc₂ : ∀ t g,ψ.toFun (scalarAdelicGL (n+1) t*g)=(ω₂ t:ℂ)*ψ.toFun g)
-    (hω : ∀ t,(ω t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ))
     (W V : (v : {v : FinPlace K // v∉S})→FinitePlaceGL (n+1) v.val→ℂ)
     (hW : ∀ v,IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (W v))
     (hV : ∀ v,IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (V v))
     (hW1 : ∀ v,W v 1=1) (hV1 : ∀ v,V v 1=1)
-    (hWfac : ∀ (v : {v : FinPlace K // v∉S}) (g : G),adelicGLEval (n+1) (.fin v.val) g=1 →
-      ∀ x : FinitePlaceGL (n+1) v.val,
-      globalWhittakerCoeff φ.toFun (g*placeGLEmbed (n+1) (.fin v.val) x)=globalWhittakerCoeff φ.toFun g*W v x)
-    (hVfac : ∀ (v : {v : FinPlace K // v∉S}) (g : G),adelicGLEval (n+1) (.fin v.val) g=1 →
-      ∀ x : FinitePlaceGL (n+1) v.val,
-      globalWhittakerCoeff ψ.toFun (g*placeGLEmbed (n+1) (.fin v.val) x)=globalWhittakerCoeff ψ.toFun g*V v x)
-    (s : ℂ) (hs : 3<s.re) {L : ℂ}
+    (s : ℂ) {L : ℂ}
     (hL : HasProd (fun v : {v : FinPlace K // v∉S} =>
       ∫ q,intrinsicEqualRankIntegrand v.val (W v) (fun g=>star (V v g)) s q
-        ∂leftUnipotentQuotientMeasure (n+1) v.val) L) :
-    Integrable (exceptionalWhittakerKernel S T φ.toFun ψ.toFun s)
-      (exceptionalWhittakerMeasure S μC) ∧
-    globalRankinSelberg T.eval ω φ ψ s =
-      (rankinSelbergHaarNormalization μ μC).toReal •
-        ((∫ z,exceptionalWhittakerKernel S T φ.toFun ψ.toFun s z
-          ∂exceptionalWhittakerMeasure S μC) * L) := by
-  letI (v : Place K) : (placeGLHaar (n+1) μC v).IsHaarMeasure :=
-    placeGLHaar_isHaar (n+1) μC v
+        ∂leftUnipotentQuotientMeasure (n+1) v.val) L)
+    (H : G→ℂ) (hHm : Measurable H)
+    (hI₀ : Integrable H (adelicGLProductHaar (n+1) μC))
+    (hpoint₀ : ∀ g,H g=H (clearFinitePlaces (S:Set _)ᶜ g)*
+      ∏ᶠ v : {v : FinPlace K//v∉S},weightedLocalWhittakerKernel v.val (W v) (V v) s
+        (adelicGLEval (n+1) (.fin v.val) g)) :
+    Integrable (fun z : (v : eulerExceptionalBlock S)→PlaceGL (n+1) v.val=>
+      H (eulerBlockMatrix (eulerExceptionalBlock S) z)) (exceptionalWhittakerMeasure S μC) ∧
+    (∫ g,H g ∂adelicGLProductHaar (n+1) μC)=
+      (∫ z,H (eulerBlockMatrix (eulerExceptionalBlock S) z)
+        ∂exceptionalWhittakerMeasure S μC)*L := by
+  letI (v : Place K) : (placeGLHaar (n+1) μC v).IsHaarMeasure := placeGLHaar_isHaar (n+1) μC v
   let B := eulerExceptionalBlock S
-  let F := exceptionalWhittakerKernel S T φ.toFun ψ.toFun s
+  let F (z : (v : B)→PlaceGL (n+1) v.val) := H (eulerBlockMatrix B z)
   let f := goodPlaceWhittakerKernel S W V s
-  let H (g : G) := (adelicGLWeilCutoff (n+1) g).toReal •
-    fullWhittakerKernel T.eval φ.toFun ψ.toFun s g
   let η := restrictedAdelicGLHaar (K:=K) (n+1) μC
   let ν := placeGLHaar (K:=K) (n+1) μC
   let e := adelicGLRestrictedProductEquiv (n+1) K
-  have hTm : T.eval∈SchwartzBruhat (Fin (n+1)) K := Submodule.subset_span ⟨T,rfl⟩
-  have hglobal := (exists_globalRankinSelberg_fullWhittakerIntegral μ μC).choose_spec.2.2
-    T.eval hTm ω φ ψ hφ hψ ω₁ ω₂ hc₁ hc₂ hω s hs
-  have hHm : Measurable H := (measurable_adelicGLWeilCutoff (n+1)).ennreal_toReal.smul
-    (continuous_fullWhittakerKernel T.continuous hφ.continuous hψ s).measurable
   have hF : Measurable F := hHm.comp (continuous_eulerBlockMatrix B).measurable
   have hf (i : {v : Place K // v∉B}) : Measurable (f i) := by
     obtain ⟨j,rfl⟩ := (eulerGoodPlaceEquiv S).surjective i
@@ -179,8 +161,7 @@ theorem globalRankinSelberg_euler_product
     rw [hp]
     change H (eulerBlockMatrix B (RProd.block B (adelicGLToPlaces g)))*_ =H g
     rw [eulerBlockMatrix_clear]
-    exact (fullWhittakerKernel_eulerFactorization S T hT hdx φ.toFun ψ.toFun
-      hφ.continuous hψ W V hW hV hW1 hV1 hWfac hVfac s g).symm
+    exact (hpoint₀ g).symm
   have hfun : RProd.jointBlockTensor B F f = H ∘ e.symm := by
     funext x
     change RProd.jointBlockTensor B F f x=H (e.symm x)
@@ -191,7 +172,7 @@ theorem globalRankinSelberg_euler_product
     ⟨e.symm.continuous.measurable,rfl⟩
   have hI : Integrable (RProd.jointBlockTensor B F f) η := by
     rw [hfun]
-    exact (hmPres.integrable_comp hHm.aestronglyMeasurable).mpr hglobal.1
+    exact (hmPres.integrable_comp hHm.aestronglyMeasurable).mpr hI₀
   obtain ⟨hFI,hint⟩ := RProd.Projective.integral_jointBlock ν
     (restrictedAdelicGLHaar_projective (K:=K) (n+1) μC) B F hF f hf hf1 hmass hI hL'
   have hEq : (∫ x,RProd.jointBlockTensor B F f x ∂η)=
@@ -200,7 +181,59 @@ theorem globalRankinSelberg_euler_product
     change (∫ x,H (e.symm x) ∂η)=_
     rw [←integral_map hmPres.measurable.aemeasurable hHm.aestronglyMeasurable,hmPres.map_eq]
   refine ⟨hFI,?_⟩
-  rw [hglobal.2,←hEq,hint]
+  rw [←hEq,hint]
+  rfl
+
+
+set_option maxHeartbeats 800000 in
+/-- Exact Eulerian factorization for the authentic global zeta integral
+with actual Whittaker factors at the good places. No additional
+integrability assumption on the joint exceptional factor is required. -/
+theorem globalRankinSelberg_euler_product
+    {μ : Measure G₁} [μ.IsHaarMeasure]
+    (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
+    (S : Finset (FinPlace K)) (T : RestrictedTest (Fin (n+1)) K)
+    (hT : ∀ v∉S,T.fin v=basicVec (Fin (n+1)) v)
+    (hdx : ∀ v∉S,(Place.fin v).dx (Place.fin v).subring=1)
+    (ω : CFT.Hecke K) (φ ψ : GlobalRapidInput μ)
+    (hφ : IsCuspidalAutomorphicFunction φ.toFun) (hψ : Continuous ψ.toFun)
+    (ω₁ ω₂ : Idele K→*Circle)
+    (hc₁ : ∀ t g,φ.toFun (scalarAdelicGL (n+1) t*g)=(ω₁ t:ℂ)*φ.toFun g)
+    (hc₂ : ∀ t g,ψ.toFun (scalarAdelicGL (n+1) t*g)=(ω₂ t:ℂ)*ψ.toFun g)
+    (hω : ∀ t,(ω t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ))
+    (W V : (v : {v : FinPlace K // v∉S})→FinitePlaceGL (n+1) v.val→ℂ)
+    (hW : ∀ v,IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (W v))
+    (hV : ∀ v,IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (V v))
+    (hW1 : ∀ v,W v 1=1) (hV1 : ∀ v,V v 1=1)
+    (hWfac : ∀ (v : {v : FinPlace K // v∉S}) (g : G),adelicGLEval (n+1) (.fin v.val) g=1 →
+      ∀ x : FinitePlaceGL (n+1) v.val,
+      globalWhittakerCoeff φ.toFun (g*placeGLEmbed (n+1) (.fin v.val) x)=globalWhittakerCoeff φ.toFun g*W v x)
+    (hVfac : ∀ (v : {v : FinPlace K // v∉S}) (g : G),adelicGLEval (n+1) (.fin v.val) g=1 →
+      ∀ x : FinitePlaceGL (n+1) v.val,
+      globalWhittakerCoeff ψ.toFun (g*placeGLEmbed (n+1) (.fin v.val) x)=globalWhittakerCoeff ψ.toFun g*V v x)
+    (s : ℂ) (hs : 3<s.re) {L : ℂ}
+    (hL : HasProd (fun v : {v : FinPlace K // v∉S} =>
+      ∫ q,intrinsicEqualRankIntegrand v.val (W v) (fun g=>star (V v g)) s q
+        ∂leftUnipotentQuotientMeasure (n+1) v.val) L) :
+    Integrable (exceptionalWhittakerKernel S T φ.toFun ψ.toFun s)
+      (exceptionalWhittakerMeasure S μC) ∧
+    globalRankinSelberg T.eval ω φ ψ s =
+      (rankinSelbergHaarNormalization μ μC).toReal •
+        ((∫ z,exceptionalWhittakerKernel S T φ.toFun ψ.toFun s z
+          ∂exceptionalWhittakerMeasure S μC) * L) := by
+  let H (g : G) := (adelicGLWeilCutoff (n+1) g).toReal •
+    fullWhittakerKernel T.eval φ.toFun ψ.toFun s g
+  have hTm : T.eval∈SchwartzBruhat (Fin (n+1)) K := Submodule.subset_span ⟨T,rfl⟩
+  have hglobal := (exists_globalRankinSelberg_fullWhittakerIntegral μ μC).choose_spec.2.2
+    T.eval hTm ω φ ψ hφ hψ ω₁ ω₂ hc₁ hc₂ hω s hs
+  have hHm : Measurable H := (measurable_adelicGLWeilCutoff (n+1)).ennreal_toReal.smul
+    (continuous_fullWhittakerKernel T.continuous hφ.continuous hψ s).measurable
+  obtain ⟨hFI,hInt⟩ := integral_whittakerEuler_of_factorization μC S hdx W V hW hV hW1 hV1 s hL
+    H hHm hglobal.1
+    (fullWhittakerKernel_eulerFactorization S T hT hdx φ.toFun ψ.toFun hφ.continuous hψ
+      W V hW hV hW1 hV1 hWfac hVfac s)
+  refine ⟨hFI,?_⟩
+  rw [hglobal.2,hInt]
   rfl
 
 

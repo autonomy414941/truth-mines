@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 public import TruthMines.Results.TripleRendezvous.Containers
 public import TruthMines.Results.TripleRendezvous.Projection
 public import TruthMines.Results.TripleRendezvous.ShortImages
@@ -16,74 +17,18 @@ bound gives the estimate for low corank.
 
 @[expose] public section
 
-open TruthMines.Core.Automata
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 open Finset
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
+
+open scoped Classical
 
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {R : Finset Q} {t : ℕ}
 
-/-- An edge in the merge graph whose endpoints occur in a common image of `R`. -/
-def Reachable (A : Automaton Q α) (R : Finset Q) (t : ℕ) (x y : Q) : Prop :=
-  A.AreMergedWithin t x y ∧ ∃ w, x ∈ A.image R w ∧ y ∈ A.image R w
-
-lemma Reachable.symm {x y : Q} (h : Reachable A R t x y) : Reachable A R t y x := by
-  obtain ⟨he, w, hx, hy⟩ := h
-  exact ⟨A.areMergedWithin_symm he, w, hy, hx⟩
-
-private lemma new_edge (hsync : A.IsSynchronizing)
-    {x y : Q} (hx : x ∈ R) (hy : y ∈ R) (hne : x ≠ y)
-    (hlate : ¬ A.AreMergedWithin t x y) :
-    ∃ a b, Reachable A R (t+1) a b ∧ ¬ A.AreMergedWithin t a b := by
-  by_contra hn
-  have shorten (w : List α) (u : List α) (a b : Q)
-      (ha : a ∈ A.image R u) (hb : b ∈ A.image R u) (hab : a ≠ b)
-      (he : A.eval a w = A.eval b w) : A.AreMergedWithin t a b := by
-    induction w generalizing a b u with
-    | nil => exact absurd he hab
-    | cons c w ih =>
-      by_contra hlong
-      apply hn
-      refine ⟨a, b, ⟨⟨hab, ?_⟩, u, ha, hb⟩, hlong⟩
-      by_cases hstep : A.step a c = A.step b c
-      · exact ⟨[c], by simp, hstep⟩
-      have next (z : Q) (hz : z ∈ A.image R u) : A.step z c ∈ A.image R (u ++ [c]) := by
-        rw [A.image_append]
-        exact A.mem_image.mpr ⟨z, hz, rfl⟩
-      obtain ⟨v, hv, heq⟩ :=
-        (ih (u ++ [c]) _ _ (next a ha) (next b hb) hstep he).2
-      exact ⟨c :: v, by simp [hv], heq⟩
-  obtain ⟨w, _, hw⟩ := hsync
-  exact hlate (shorten w [] x y (by simpa) (by simpa) hne ((hw x).trans (hw y).symm))
-
 variable [Fintype Q]
-
-lemma reachable_lower (hsync : A.IsSynchronizing)
-    {x y : Q} (hx : x ∈ R) (hy : y ∈ R) (hne : x ≠ y)
-    (hlate : ¬ A.AreMergedWithin t x y) :
-    2*t ≤ #(edges (Reachable A R t) univ univ) := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    have hle : ¬ A.AreMergedWithin t x y :=
-      fun h => hlate (A.areMergedWithin_mono (Nat.le_succ t) h)
-    obtain ⟨a, b, hab, hold⟩ := new_edge hsync hx hy hne hle
-    let S := edges (Reachable A R t) univ univ
-    have h₁ : (a, b) ∉ S := fun h => hold (mem_edges.mp h).2.2.1
-    have h₂ : (b, a) ∉ insert (a, b) S := by
-      intro h
-      rcases mem_insert.mp h with he | h
-      · exact hab.1.1 (congrArg Prod.snd he)
-      · exact hold (A.areMergedWithin_symm (mem_edges.mp h).2.2.1)
-    have hsub : insert (b, a) (insert (a, b) S) ⊆ edges (Reachable A R (t+1)) univ univ := by
-      refine insert_subset_iff.mpr ⟨mem_edges.mpr ⟨mem_univ _, mem_univ _, hab.symm⟩,
-        insert_subset_iff.mpr ⟨mem_edges.mpr ⟨mem_univ _, mem_univ _, hab⟩, ?_⟩⟩
-      exact edges_mono (fun _ _ h => ⟨A.areMergedWithin_mono (Nat.le_succ t) h.1, h.2⟩)
-        (subset_refl _) (subset_refl _)
-    have hc := card_le_card hsub
-    rw [card_insert_of_notMem h₂, card_insert_of_notMem h₁] at hc
-    have : 2*t ≤ S.card := ih hle
-    omega
 
 /-- All but a controlled number of the reachable edges inject into ordered
 pairs of double fibers. -/
@@ -97,7 +42,7 @@ lemma reachable_upper
     (hB : ∀ x, m x ≠ x → f x ∈ B)
     (hs : ∀ u : List α, u.length ≤ 2*P →
       Sparse (A.AreMergedWithin (t+P)) m e (A.image R u)) :
-    #(edges (Reachable A R t) univ univ) ≤ B.card^2 +
+    #(Rel.interedges (Reachable A R t) univ univ) ≤ B.card^2 +
       (6*e + 4*h + b^b*(3*e))*Fintype.card Q := by
   let G := Reachable A R t
   have gsymm : ∀ ⦃x y⦄, G x y → G y x := fun _ _ he => he.symm
@@ -116,8 +61,8 @@ lemma reachable_upper
     refine ⟨hm, fun _ _ => A.areMergedWithin_symm, hsmall, fun x hx => ?_⟩
     refine (hdeg x hx).trans (card_le_card ?_)
     intro y hy
-    obtain ⟨hy, h₁, h₂⟩ := mem_neighbors.mp hy
-    exact mem_neighbors.mpr ⟨hy, h₁.1, h₂.1⟩
+    obtain ⟨hy, h₁, h₂⟩ := (mem_bipartiteAbove _).mp hy
+    exact (mem_bipartiteAbove _).mpr ⟨hy, h₁.1, h₂.1⟩
   obtain ⟨J, U, hJ, hcover, hU⟩ := containers hn hb herr hsep hP hR hc hs
   have hcov (x y : Q) (he : G x y) : ∃ j ∈ J, x ∈ U j ∧ y ∈ U j := by
     obtain ⟨w, hx, hy⟩ := he.2

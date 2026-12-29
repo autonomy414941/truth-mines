@@ -1,0 +1,326 @@
+module
+
+public import TruthMines.Results.LefschetzPrimitiveLifting.Statement
+import Mathlib.Tactic.Ring
+
+/-!
+# Satisfiability check for both branches of the signed primitive dichotomy
+
+This checks instances independently of the proof of the result. The two
+choices are full rational matrices and rational matrices preserving the
+weight filtration, with the same Poincaré form and ambient Lefschetz triple.
+-/
+
+set_option autoImplicit false
+noncomputable section
+open LinearMap Module TruthMines.Results.LefschetzPrimitiveLifting
+open scoped Matrix
+namespace TruthMines.Results.LefschetzPrimitiveLifting.Model
+
+section Matrices
+
+variable {K U J : Type*} [Field K] [CharZero K] [AddCommGroup U] [Module K U]
+  [Module ℚ U] [IsScalarTower ℚ K U] [Fintype J] [DecidableEq J]
+
+def RatEntry (v : K) := ∃ q : ℚ, v = (q : K)
+
+omit [CharZero K] in
+theorem ratZero : RatEntry (0 : K) := ⟨0, Rat.cast_zero.symm⟩
+omit [CharZero K] in
+theorem ratOne : RatEntry (1 : K) := ⟨1, Rat.cast_one.symm⟩
+theorem ratAdd {a b : K} (ha : RatEntry a) (hb : RatEntry b) : RatEntry (a+b) := by
+  obtain ⟨q,rfl⟩ := ha
+  obtain ⟨r,rfl⟩ := hb
+  exact ⟨q+r,(Rat.cast_add _ _).symm⟩
+theorem ratMul {a b : K} (ha : RatEntry a) (hb : RatEntry b) : RatEntry (a*b) := by
+  obtain ⟨q,rfl⟩ := ha
+  obtain ⟨r,rfl⟩ := hb
+  exact ⟨q*r,(Rat.cast_mul _ _).symm⟩
+theorem ratSum {I : Type*} [Fintype I] {x : I → K} (hx : ∀ i, RatEntry (x i)) :
+    RatEntry (∑ i, x i) := by
+  unfold RatEntry at *
+  choose q hq using hx
+  exact ⟨∑ i, q i, by rw [Rat.cast_sum]; exact Finset.sum_congr rfl fun i _ => hq i⟩
+
+def Allowed (all : Bool) (w : J → ℤ) (M : Matrix J J K) :=
+  ∀ i j, RatEntry (M i j) ∧ (all = false → w i < w j → M i j = 0)
+
+def table (b : Basis J K U) (all : Bool) (w : J → ℤ) : Subalgebra ℚ (End K U) where
+  carrier := {a | Allowed all w (toMatrix b b a)}
+  zero_mem' := by
+    change Allowed all w (toMatrix b b 0)
+    rw [map_zero]
+    exact fun _ _ => ⟨ratZero, fun _ _ => rfl⟩
+  add_mem' := by
+    intro a c ha hc
+    change Allowed all w (toMatrix b b (a+c))
+    rw [map_add]
+    intro i j
+    exact ⟨ratAdd (ha i j).1 (hc i j).1, fun hv h => by rw [Matrix.add_apply,
+      (ha i j).2 hv h, (hc i j).2 hv h, add_zero]⟩
+  mul_mem' := by
+    intro a c ha hc
+    change Allowed all w (toMatrix b b (a*c))
+    rw [toMatrix_mul]
+    intro i j
+    rw [Matrix.mul_apply]
+    refine ⟨ratSum (fun k => ratMul (ha i k).1 (hc k j).1), ?_⟩
+    intro hv h
+    refine Finset.sum_eq_zero fun k _ => ?_
+    rcases lt_or_ge (w i) (w k) with h'|h'
+    · rw [(ha i k).2 hv h', zero_mul]
+    · rw [(hc k j).2 hv (lt_of_le_of_lt h' h), mul_zero]
+  algebraMap_mem' := by
+    intro q
+    change Allowed all w (toMatrix b b (algebraMap ℚ (End K U) q))
+    rw [Algebra.algebraMap_eq_smul_one, ← Rat.cast_smul_eq_qsmul K, map_smul, toMatrix_one]
+    intro i j
+    rw [Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
+    split
+    · subst j
+      exact ⟨by rw [mul_one]; exact ⟨q,rfl⟩, fun _ h => (lt_irrefl _ h).elim⟩
+    · rw [mul_zero]
+      exact ⟨ratZero, fun _ _ => rfl⟩
+
+section Pairing
+omit [CharZero K] [Module ℚ U] [IsScalarTower ℚ K U]
+variable (b : Basis J K U) (τ : J → J)
+
+def adj : End K (End K U) where
+  toFun a := (toMatrix b b).symm (Matrix.of fun i j => toMatrix b b a (τ j) (τ i))
+  map_add' a c := by
+    apply (toMatrix b b).injective
+    ext i j
+    simp only [map_add, LinearEquiv.apply_symm_apply, Matrix.of_apply, Matrix.add_apply]
+  map_smul' r a := by
+    apply (toMatrix b b).injective
+    ext i j
+    simp only [map_smul, LinearEquiv.apply_symm_apply, RingHom.id_apply,
+      Matrix.of_apply, Matrix.smul_apply]
+
+theorem adj_apply (a : End K U) (i j : J) :
+    toMatrix b b (adj b τ a) i j = toMatrix b b a (τ j) (τ i) := by
+  simp [adj]
+
+def form : LinearMap.BilinForm K U :=
+  LinearMap.mk₂ K (fun x y => ∑ i, b.repr x (τ i) * b.repr y i)
+    (by intros; simp [add_mul,Finset.sum_add_distrib])
+    (by intros; simp [Finset.mul_sum,mul_assoc])
+    (by intros; simp [mul_add,Finset.sum_add_distrib])
+    (by intros; simp [Finset.mul_sum,mul_left_comm])
+
+theorem eval_right (x : U) (i : J) : form b τ x (b i) = b.repr x (τ i) := by
+  simp [form, Finsupp.single_apply]
+
+variable (hi : Function.Involutive τ)
+include hi
+
+theorem symmetric (x y : U) : form b τ y x = form b τ x y := by
+  have hf : (form b τ).flip = form b τ := by
+    apply LinearMap.BilinForm.ext_basis b
+    intro i j
+    change form b τ (b j) (b i) = form b τ (b i) (b j)
+    rw [eval_right, eval_right, Basis.repr_self, Basis.repr_self,
+      Finsupp.single_apply, Finsupp.single_apply]
+    have hh : j = τ i ↔ i = τ j :=
+      ⟨fun h => by rw [h, hi i], fun h => by rw [h, hi j]⟩
+    simp only [hh]
+  exact LinearMap.congr_fun (LinearMap.congr_fun hf x) y
+
+theorem perfect : (form b τ).Nondegenerate := by
+  have ht (x : U) (hx : ∀ y, form b τ x y = 0) : x = 0 := by
+    apply b.repr.injective
+    rw [map_zero]
+    ext i
+    have hu := hx (b (τ i))
+    rw [eval_right, hi i] at hu
+    exact hu
+  exact ⟨ht, fun x hx => ht x fun y => (symmetric b τ hi y x).trans (hx y)⟩
+
+theorem adjoint_pair (a : End K U) : IsAdjointPair (form b τ) (form b τ) a (adj b τ a) := by
+  have ha : (form b τ).compLeft a = (form b τ).compRight (adj b τ a) := by
+    apply LinearMap.BilinForm.ext_basis b
+    intro i j
+    change form b τ (a (b i)) (b j) = form b τ (b i) (adj b τ a (b j))
+    rw [symmetric b τ hi (adj b τ a (b j)), eval_right, eval_right]
+    rw [← toMatrix_apply, ← toMatrix_apply, adj_apply, hi i]
+  exact fun x y => LinearMap.congr_fun (LinearMap.congr_fun ha x) y
+
+end Pairing
+
+end Matrices
+
+section Grading
+
+variable {K U J : Type*} [Field K] [CharZero K] [AddCommGroup U] [Module K U]
+  [Module ℚ U] [IsScalarTower ℚ K U] [Fintype J] [DecidableEq J]
+  {all : Bool} {w : J → ℤ} {τ : J → J} {n : ℕ} (b : Basis J K U) {h e : End K U}
+
+theorem grading_of_diagonal (all : Bool)
+    (hh : toMatrix b b h = Matrix.diagonal (fun i => (w i : K))) :
+    rationalGrading (table b all w) h := by
+  let I := Finset.univ.image w
+  let a (t : ℤ) (i : J) : K := if w i = t then 1 else 0
+  let p (t : ℤ) := (toMatrix b b).symm (Matrix.diagonal (a t))
+  have hp (t : ℤ) : toMatrix b b (p t) = Matrix.diagonal (a t) :=
+    LinearEquiv.apply_symm_apply _ _
+  refine ⟨I, p, ?_, ?_⟩
+  · apply (toMatrix b b).injective
+    rw [map_sum, toMatrix_one]
+    ext i j
+    by_cases h : i = j
+    · subst j
+      have hm : w i ∈ I := Finset.mem_image_of_mem _ (Finset.mem_univ i)
+      simp [Matrix.sum_apply, hp, a, hm]
+    · simp [Matrix.sum_apply, hp, h]
+  intro t _
+  refine ⟨?_, ?_, ?_⟩
+  · change Allowed all w (toMatrix b b (p t))
+    rw [hp]
+    intro i j
+    by_cases hij : i = j
+    · subst j
+      rw [Matrix.diagonal_apply_eq]
+      exact ⟨by unfold a; split; exact ratOne; exact ratZero, fun _ h => (lt_irrefl _ h).elim⟩
+    · rw [Matrix.diagonal_apply_ne _ hij]
+      exact ⟨ratZero, fun _ _ => rfl⟩
+  · apply (toMatrix b b).injective
+    rw [toMatrix_mul, hh, hp, map_smul, hp, Matrix.diagonal_mul_diagonal]
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      simp [a]; split <;> simp_all
+    · simp [Matrix.diagonal_apply_ne _ hij]
+  · apply (toMatrix b b).injective
+    rw [toMatrix_mul, hh, hp, map_smul, hp, Matrix.diagonal_mul_diagonal]
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      simp [a]; split <;> simp_all
+    · simp [Matrix.diagonal_apply_ne _ hij]
+
+omit [Module ℚ U] [IsScalarTower ℚ K U] in
+theorem pure_even (hh : toMatrix b b h = Matrix.diagonal (fun i => (w i : K)))
+    (hp : ∀ j, parity n (w j) = 1) (t : ℤ) (v : U) (hv : h v = (t : K) • v) :
+    (1 : End K U) v = parity n t • v := by
+  by_cases he : parity n t = 1
+  · rw [he, one_smul, Module.End.one_apply]
+  have hz : v = 0 := by
+    apply b.repr.injective
+    rw [map_zero]
+    ext i
+    have hh' := congrFun (toMatrix_mulVec_repr b b h v) i
+    rw [hh, Matrix.mulVec_diagonal, hv, map_smul] at hh'
+    change (w i : K) * b.repr v i = (t : K) * b.repr v i at hh'
+    have hn : w i ≠ t := fun h => he (h ▸ hp i)
+    have h0 : ((w i : K) - (t : K)) * b.repr v i = 0 := by rw [sub_mul, hh', sub_self]
+    exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr (Int.cast_injective.ne hn))
+  rw [hz, map_zero, smul_zero]
+
+theorem make_system (hi : Function.Involutive τ) (hw : ∀ i, w (τ i) = -w i)
+    (hp : ∀ i, parity n (w i) = 1)
+    (hh : toMatrix b b h = Matrix.diagonal (fun i => (w i : K)))
+    (he : e ∈ table b all w) (hd : adj b τ e = e) :
+    Correspondences n (table b all w) h e 1 (adj b τ) := by
+  refine ⟨grading_of_diagonal b all hh, he, ?_, pure_even b hh hp,
+    ⟨form b τ, perfect b τ hi, symmetric b τ hi, adjoint_pair b τ hi⟩, ?_, hd, ?_⟩
+  · intro a ha
+    rw [trace_eq_matrix_trace K b]
+    exact ratSum (fun i => (ha i i).1)
+  · apply (toMatrix b b).injective
+    ext i j
+    rw [adj_apply, map_neg, Matrix.neg_apply, hh, Matrix.diagonal_apply,
+      Matrix.diagonal_apply]
+    simp only [hi.injective.eq_iff]
+    by_cases h : i = j
+    · subst j
+      simp [hw]
+    · simp [h,Ne.symm h]
+  · intro a ha
+    refine ⟨?_, by rw [one_mul, mul_one]⟩
+    intro i j
+    rw [adj_apply]
+    exact ⟨(ha _ _).1, fun h ht => (ha _ _).2 h (by rw [hw,hw]; omega)⟩
+
+end Grading
+
+section String
+
+def wt (i : Bool) : ℤ := if i then 1 else -1
+
+variable (K : Type*) [Field K]
+
+abbrev V := Bool → K
+abbrev b := Pi.basisFun K Bool
+
+def H : End K (V K) where
+  toFun x i := (wt i : K) * x i
+  map_add' _ _ := by ext; simp [mul_add]
+  map_smul' _ _ := by ext; simp [mul_left_comm]
+
+def E : End K (V K) where
+  toFun x i := if i then x false else 0
+  map_add' _ _ := by ext i; cases i <;> simp
+  map_smul' _ _ := by ext i; cases i <;> simp
+
+def F : End K (V K) where
+  toFun x i := if i then 0 else x true
+  map_add' _ _ := by ext i; cases i <;> simp
+  map_smul' _ _ := by ext i; cases i <;> simp
+
+theorem sl :
+    H K * E K - E K * H K = (2 : K) • E K ∧
+    H K * F K - F K * H K = (-2 : K) • F K ∧
+    E K * F K - F K * E K = H K := by
+  refine ⟨?_,?_,?_⟩ <;> ext v i <;> cases i <;>
+    simp [H,E,F,wt, Module.End.mul_apply] <;> ring
+
+theorem mat_H :
+    toMatrix (b K) (b K) (H K) = Matrix.diagonal (fun i => (wt i : K)) := by
+  ext i j
+  cases i <;> cases j <;> simp [b, H, toMatrix'_apply]
+
+def D := adj (b K) Bool.not
+
+theorem adj_E : D K (E K) = E K := by
+  apply (toMatrix (b K) (b K)).injective
+  ext i j
+  rw [D, adj_apply]
+  cases i <;> cases j <;> simp [b,E,toMatrix'_apply]
+
+variable [CharZero K]
+
+abbrev R (all : Bool) := table (b K) all wt
+
+theorem mem_E (all : Bool) : E K ∈ R K all := by
+  intro i j
+  cases i <;> cases j <;>
+    simp [b,E,toMatrix'_apply,wt,ratOne,ratZero]
+
+theorem mem_F (all : Bool) : F K ∈ R K all ↔ all = true := by
+  constructor
+  · intro hf
+    by_contra h
+    have h0 := (hf false true).2 (by cases all <;> simp_all) (by decide)
+    simp [b,F,toMatrix'_apply] at h0
+  · rintro rfl i j
+    cases i <;> cases j <;> simp [b,F,toMatrix'_apply,ratOne,ratZero]
+
+theorem base (all : Bool) : Correspondences 1 (R K all) (H K) (E K) 1 (D K) :=
+  make_system (b K) (τ := Bool.not) (by intro i; cases i <;> rfl)
+    (fun i => by cases i <;> decide) (fun i => by cases i <;> decide)
+    (mat_H K) (mem_E K all) (adj_E K)
+
+end String
+
+/-- Both branches have explicit operator models; no realization by a
+variety is claimed. -/
+public theorem realized (K : Type*) [Field K] [CharZero K] (all : Bool) :
+    ∃ (S : Subalgebra ℚ (End K (Bool → K))) (h e f ε : End K (Bool → K))
+      (d : End K (End K (Bool → K))),
+      Correspondences 1 S h e ε d ∧ h*e - e*h = (2 : K) • e ∧
+      h*f - f*h = (-2 : K) • f ∧ e*f - f*e = h ∧ (f ∈ S ↔ all = true) :=
+  ⟨R K all, H K, E K, F K, 1, D K, base K all, (sl K).1, (sl K).2.1, (sl K).2.2, mem_F K all⟩
+
+end TruthMines.Results.LefschetzPrimitiveLifting.Model
+end

@@ -8,7 +8,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Subject layout**: Place shared modules in one of the approved subject directories enforced in `tools/check_submission.py` (the 24 Mathlib mathematical top-level domains plus 6 Truth Mines extensions: `Automata`, `Complexity`, `Distributed`, `GameTheory`, `OperatorTheory`, `Verification`).
 * **Existing home wins**: When a concept already has a `TruthMines/Core/` subtree, extend it in place rather than starting a parallel copy in another subject directory; relocate only via a Consolidation PR moving the whole subtree.
-* **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/KroneckerSDP/` is a documented sibling package).
+* **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/Results/KroneckerSDP/` is a documented sibling package).
 * **Lean 4.35 `module` isolation**: Begin with `module`, use narrow `public import`s (never `import Mathlib`), and export via `@[expose] public section`.
 * **Dependency direction**: Never import problem-specific packages outside `TruthMines/Core/`.
 * **No compatibility shims**: Migrate callers directly instead of keeping re-export shims.
@@ -30,24 +30,28 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * **Special functions & radial kernels**: [BesselKernels](Analysis/BesselKernels.lean) ($J_n, \Omega_4$), [BesselEnvelopes](Analysis/BesselEnvelopes.lean) (WKB / Pohlke decay), [HarmonicTensors](Analysis/HarmonicTensors.lean) (Gegenbauer PSD features), [BetaIntegral](Analysis/BetaIntegral.lean), [RadialDecay](Analysis/RadialDecay.lean), [CompactTests](Analysis/CompactTests.lean) (directional IBP)
+* [FiniteDimensionalIsometry/](Analysis/FiniteDimensionalIsometry/README.md) — dimension-controlled invariant forms, Euclidean models, isometry averaging, and rank bounds
+* [MatrixSmoothness/](Analysis/MatrixSmoothness/README.md) — componentwise determinants and nonsingular inverse entries, in normed and manifold charts
+* **Local vanishing and Taylor estimates**: [VanishingOrder](Analysis/VanishingOrder.lean) (native Big-O powers, radial and Euler bounds), [FlatTaylor](Analysis/FlatTaylor.lean) (zero jets and quantitative Taylor estimates)
 * **Optimal transport & inequalities**: [TransportDual](Analysis/TransportDual.lean), [TransportGauge](Analysis/TransportGauge.lean), [TransportPlans](Analysis/TransportPlans.lean), [ReverseMinkowski](Analysis/ReverseMinkowski.lean), [WeightedVariance](Analysis/WeightedVariance.lean), [ExponentialGap](Analysis/ExponentialGap.lean) *(Apache-2.0)*
 
 ### Automata
 
-* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport)
+* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
 
 ### Combinatorics
 
 * **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity)
 * **Extremal, hypergraphs & complexes**: [AhlswedeKatona](Combinatorics/AhlswedeKatona.lean), [ChvatalHanson](Combinatorics/ChvatalHanson.lean), [OrderStatisticTuran](Combinatorics/OrderStatisticTuran.lean), [SimplicialComplex](Combinatorics/SimplicialComplex.lean) (Frohmader constructibility), [StanleyDecomposition](Combinatorics/StanleyDecomposition.lean)
 * **Concentration, shattering & binomials**: [LovaszLocalLemma](Combinatorics/LovaszLocalLemma.lean), [Talagrand](Combinatorics/Talagrand.lean), [AntipodalShattering](Combinatorics/AntipodalShattering.lean) (Cover VC bound), [BinomialMode](Combinatorics/BinomialMode.lean), [CentralBinomialBound](Combinatorics/CentralBinomialBound.lean)
-* **Words, Ramsey & packing**: [Words/](Combinatorics/Words) (Rauzy markings, subword complexity), [VanDerWaerden/](Combinatorics/VanDerWaerden) (cyclic bit-windows, Hales–Jewett), [DifferencePacking](Combinatorics/DifferencePacking.lean) (DTS / OOC bitmask verifier)
+* **Words, Ramsey & packing**: [Words/](Combinatorics/Words) (Rauzy markings, subword complexity), [VanDerWaerden/](Combinatorics/VanDerWaerden) (cyclic bit-windows, Hales–Jewett), [DifferencePacking](Combinatorics/DifferencePacking.lean) (DTS / OOC bitmask verifier), [FiniteRelationPacking](Combinatorics/FiniteRelationPacking.lean) (cross-packing bound and representative covers)
 
 ### Complexity
 
 * [ACC/](Complexity/ACC/README.md) — $\mathrm{AC}^0[m]$ circuits and Razborov–Smolensky lower bound for majority
 * [ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) — arithmetic DAGs, Brent / Ladner–Fischer parallel evaluation, Wallace multiplication
 * [FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) — composable polynomial-time `FinTM2` simulation on Mathlib's `TM2`
+* [Sparsification/](Complexity/Sparsification/README.md) — Impagliazzo–Paturi–Zane finite-family and CNF sparsification
 * [SwitchingLemma/](Complexity/SwitchingLemma/README.md) — Håstad's switching lemma and $\mathrm{PARITY} \notin \mathrm{AC}^0$
 
 ### Distributed
@@ -61,6 +65,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GameTheory
 
+* [AdditiveEFX/](GameTheory/AdditiveEFX/README.md) — additive fair division, strong $\mathrm{EFX}_0$ / `IsEFXPos`, base-3 non-degenerate perturbation, `remVal` calculus, and complete 3-agent $\mathrm{EFX}_0$ existence over $\mathbb{R}$ and $\mathbb{Z}$
 * [ShapleyNetworkDesign](GameTheory/ShapleyNetworkDesign.lean) — Rosenthal potential and $H_n$ price of stability
 
 ### Geometry
@@ -78,7 +83,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### InformationTheory
 
-* [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo
+* [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo, and PPT separability / positive-map decomposability (`Separability/`: Peres–Horodecki–Størmer $2 \otimes 2$, Woronowicz $2 \otimes 3$ / $3 \otimes 2$, Yang–Leung–Tang $3 \otimes 3$)
 * **Entropy & channels**: [FiniteEntropy](InformationTheory/FiniteEntropy.lean), [BinaryEntropy](InformationTheory/BinaryEntropy.lean) (Pinsker), [SubsetEntropy](InformationTheory/SubsetEntropy.lean), [BinaryAdder](InformationTheory/BinaryAdder.lean), [BinaryMultiplyingChannel](InformationTheory/BinaryMultiplyingChannel.lean), [DyadicLog](InformationTheory/DyadicLog.lean) (pure-kernel $\exp/\log$)
 * **Packing, subset sums & averages**: [ExponentialPacking](InformationTheory/ExponentialPacking.lean), [SubsetSumFourier](InformationTheory/SubsetSumFourier.lean), [SubsetSumPacking](InformationTheory/SubsetSumPacking.lean), [UniformAverage](InformationTheory/UniformAverage.lean) (Chernoff typicality)
 
@@ -90,7 +95,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### MeasureTheory
 
-* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, spin dual, Wilson flow, Dobrushin
+* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block and explicit single-link heat-bath, spin dual, Wilson flow, Dobrushin
+* **Integration**: [CompactKernelDerivative](MeasureTheory/CompactKernelDerivative.lean) *(Apache-2.0; extracted from existing sphere-moment library)* — compact parameter differentiation with integrable signed weights.
 * **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [HaarAutomorphism](MeasureTheory/HaarAutomorphism.lean) (involutive group automorphisms preserve Haar), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [GeneralWeilIntegration](MeasureTheory/GeneralWeilIntegration.lean) (closed unimodular-subgroup Weil quotients), [WeilDoubleCoset](MeasureTheory/WeilDoubleCoset.lean) (supported compact-open double-coset masses), [WeilTransport](MeasureTheory/WeilTransport.lean) (exact conjugation and Haar transport), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory
@@ -100,7 +106,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
 * [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
 * [EuclideanNumberFields/](NumberTheory/EuclideanNumberFields/README.md) — Motzkin–Samuel filtration, finite-unit classification, multidimensional torus / Wilson large sieve, Harper's criterion, and Weinberger–Lenstra classification (via ERH)
-* [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, modular curves & Manin symbols
+* [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, formal-group Banach divisibility, local completion Kummer/Sha fidelity, modular curves & Manin symbols
+  Includes [number-field BSD comparison](NumberTheory/EllipticArithmetic/BSD/README.md): model invariance, quadratic Sha splitting, and degree-two isogeny height/regulator comparisons.
 * [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, crystalline fundamental exact sequences, admissible, Hodge–Tate, de Rham, crystalline and semistable representations (including the actual $B_{\mathrm{st}}$ with Frobenius and monodromy and the crystalline zero-monodromy criterion), continuous Galois Hilbert 90, torsion, integral and rational adic Kummer theory, all-degree localization of continuous cohomology for finite free adic lattices, and the native all-degree Milnor exact sequence and Mittag–Leffler comparison
 * [Sieve/BetaSieve/](NumberTheory/Sieve/BetaSieve/README.md) (MIT) — Rosser–Iwaniec upper/lower fundamental lemma, native weighted and linear-forms sieves
 * **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)
@@ -116,6 +123,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Probability
 
+* **Directional statistics**: [von Mises–Fisher](Probability/README.md) (actual uniform sphere, exact Bessel density, vector mean and covariance in every dimension). Shared [SphereMeasure](MeasureTheory/SphereMeasure.lean), [ModifiedBessel](Analysis/ModifiedBessel.lean), and actual [SU(2) Wilson specialization](MeasureTheory/GaugeTheory/SU2WilsonHeatBath/README.md).
+
+* **Markov chains**: [Doeblin](Probability/Doeblin.lean) (global minorization and uniform ergodicity), [DoeblinL2](Probability/DoeblinL2.lean) (stationary minorization, centered L² contraction and covariance)
+
 * [StatMech/](Probability/StatMech/README.md) — percolation (sharpness, Harris–Kesten, RSW, Burton–Keane), random-cluster/Potts on $\mathbb{Z}^2$, DLR Gibbs, [ClusterExpansion/](Probability/StatMech/ClusterExpansion/README.md), [ContinuousGas/](Probability/StatMech/ContinuousGas/README.md) (Penrose–Ruelle theorem for classical gases with pair potentials), [Ising/](Probability/StatMech/Ising/README.md) (Lee–Yang theorem, uniqueness in a magnetic field), [Loewner/](Probability/StatMech/Loewner/README.md) (chordal $\mathrm{SLE}_\kappa$, Schramm's theorem, Wiener measure), [RandomCurves/](Probability/StatMech/RandomCurves/README.md) (Aizenman–Burchard tightness), [TriangularLattice/](Probability/StatMech/TriangularLattice/README.md) (Cardy's formula, tightness of the exploration path), [SelfAvoidingWalk/](Probability/StatMech/SelfAvoidingWalk/README.md) (connective constant $\sqrt{2+\sqrt 2}$ of the honeycomb lattice)
 * **Testing, mixtures & polynomial approximation**: [NeymanPearson](Probability/NeymanPearson.lean), [ProbabilityMixtures](Probability/ProbabilityMixtures.lean), [ProbabilisticPolynomials](Probability/ProbabilisticPolynomials.lean) (Hoeffding, majority amplification)
 * *Cross-domain*: Dobrushin comparison for compact-spin systems lives in [MeasureTheory/GaugeTheory/DobrushinComparison.lean](MeasureTheory/GaugeTheory/DobrushinComparison.lean).
@@ -129,7 +140,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Zero-Mathlib stream & interval engines (+ soundness)**: [PureKernelStreamEngine](Verification/PureKernelStreamEngine.lean) / [Soundness](Verification/PureKernelStreamSoundness.lean), [SignedKernelEngine](Verification/SignedKernelEngine.lean) / [Soundness](Verification/SignedKernelSoundness.lean), [IntervalChainEngine](Verification/IntervalChainEngine.lean) / [Soundness](Verification/IntervalChainSoundness.lean), [IntervalBnB](Verification/IntervalBnB.lean)
 * **Fixed-point trig / Bessel & radial dual LP checkers (+ soundness)**: [KernelFixedPoint](Verification/KernelFixedPoint.lean) / [TrigHornerSoundness](Verification/TrigHornerSoundness.lean), [BesselFixedPoint](Verification/BesselFixedPoint.lean) / [BesselIntervalSoundness](Verification/BesselIntervalSoundness.lean), [SphericalBesselChecker](Verification/SphericalBesselChecker.lean) / [Horner](Verification/SphericalBesselHorner.lean) / [DualLP](Verification/SphericalDualLP.lean)
 * **Graph certificates**: [PureKernelGraphCert](Verification/PureKernelGraphCert.lean), [DegreeDiameterCertificate](Verification/DegreeDiameterCertificate.lean)
-* [../KroneckerSDP/README.md](../KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
+* [../Results/KroneckerSDP/README.md](../Results/KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 

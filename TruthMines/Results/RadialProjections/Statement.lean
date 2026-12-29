@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
-public import TruthMines.Results.MomentSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
 public import TruthMines.Results.CramerWold.Statement
 public import TruthMines.Results.FourierTransport.Statement
 public import TruthMines.Results.Zolotarev.Statement
@@ -21,7 +21,7 @@ noncomputable section
 
 namespace TruthMines.RadialProjections
 
-open TruthMines.EvenSlicing TruthMines.Zolotarev
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Zolotarev
 open TruthMines.CramerWold (gap)
 
 def surplus (p : ℕ) (q : ℝ) := (q-p)/q
@@ -53,7 +53,7 @@ end TruthMines.RadialProjections
 
 namespace TruthMines.Results.RadialProjections
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.MomentSlicing
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.FourierTransport TruthMines.Zolotarev TruthMines.RadialProjections
 
 def Claim.upper : Prop :=

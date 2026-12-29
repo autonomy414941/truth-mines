@@ -191,7 +191,7 @@ The other half of the proof uses the earlier reachable-pair count.
    states, the internal degrees on all these $Ru$ are small.
 2. **Reachable pairs.** Adopt the closures of [Gu, §6](https://doi.org/10.5281/zenodo.25196201)
    with a time allowance for comparing any two short images. The packing
-   bound from [TripleRendezvous](../TripleRendezvous/Packing.lean) gives
+   bound from [the shared finite relation packing theorem](../../Core/Combinatorics/FiniteRelationPacking.lean) gives
    a bounded family of closures covering all $Rw$, even for long $w$.
    Each starts with a short image. New vertices have at least
    $d=m-o(n)$ earlier non-neighbors in $E_t$.

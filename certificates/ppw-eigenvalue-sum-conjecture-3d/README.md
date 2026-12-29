@@ -14,4 +14,4 @@ This certificate family (`ppw-eigenvalue-sum-conjecture-3d`) certifies `ThreeDim
   3. **30 Two-Zone Outer-Ellipsoid Trapezoid Triangles (`"outer"`)**: two-zone (`|y|^2 < 1` and `1 <= |y|^2, E(y) < 1`) Barta witnesses on axis-aligned ellipsoids `R_k = R_num[k] / 16 > 1`.
 - `verify.cpp` — independent C++20 verifier using IEEE-754 hardware directed outward rounding (`FE_UPWARD`), 3D `j_{3/2,1}` enclosure, exact mesh partition check, Bernstein algebraic simplex positivity, and adaptive radial subdivision.
 - `verify_dyadic.py` — independent pure-Python 3.12 stdlib verifier using exact 160-bit dyadic integer interval arithmetic (`[lo, hi] * 2^-160`, zero floating-point operations) and multivariate Bernstein simplex subdivision.
-- `manifest.toml` — `standard`-tier manifest binding both positive verifiers and 10 negative tamper-rejection checks to the Lean reduction in `TruthMines/PPWEigenvalueSumConjecture3D/`.
+- `manifest.toml` — `standard`-tier manifest binding both positive verifiers and 10 negative tamper-rejection checks to the Lean reduction in `TruthMines/Results/PPWEigenvalueSumConjecture3D/`.

@@ -139,7 +139,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
 
 ## Curve periods and algebraic independence of logarithms (Apache-2.0)
 
-The proof used in [MahlerPeriods](../MahlerPeriods/) is adapted from the
+The proof used in [MahlerPeriods](../Results/MahlerPeriods/) is adapted from the
 [OpenAI Math transcendence library at 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
 under the [Apache License 2.0](LICENSE-APACHE). The attribution includes
 the imported auxiliaries in `NumberTheory/Arith/`,
@@ -192,7 +192,9 @@ adapted to Lean 4.35.0 as follows:
   `TruthMines.Core.NumberTheory.Arith` place and adelic modules) with per-file
   SPDX headers.
 * `Schanuel/ExteriorCost/Sphere.lean` imports the analytic uniqueness API
-  explicitly.
+  explicitly. Its existing signed weighted compact-kernel derivative
+  has been moved to `MeasureTheory/CompactKernelDerivative.lean`; the extracted
+  source retains the same Apache-2.0 license and attribution.
 * `TensorRate/Entropy.lean` comes from
   `OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/` and uses the
   parallel `Transcendence.TensorRate` implementation so only one copy of the

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import TruthMines.Results.CompressWithAnother.Independent
 
 /-!
@@ -14,7 +15,10 @@ image can be grown and then tested against any second word.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata Finset
+
+
+open scoped Classical
 
 namespace TruthMines.Results.CompressWithAnother
 
@@ -39,7 +43,7 @@ lemma exists_priced (A : Automaton Q α) (j : ℕ) : ∃ v, Priced A j v := by
 private lemma Priced.degree (hv : Priced A j v) (hj : 0 < j) (hT : Isolated A q T)
     (hsc : A.IsStronglyConnected) (ht : v.length + Fintype.card Q + t ≤ T)
     (x : Q) (hx : x ∈ A.image univ v) :
-    #(neighbors (A.AreMergedWithin t) (A.image univ v) x) < j := by
+    #(bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) < j := by
   obtain ⟨a, ha, hcut⟩ := hT.omissions hsc v ht x hx
   have hn := Fintype.card_pos_iff.mpr (show Nonempty Q from ⟨q⟩)
   have hc := hv (a ++ v)
@@ -50,13 +54,13 @@ private lemma Priced.degree (hv : Priced A j v) (hj : 0 < j) (hT : Isolated A q 
   exact Nat.lt_of_mul_lt_mul_right (by omega : _ * Fintype.card Q < j * Fintype.card Q)
 
 private lemma independent_fraction (A : Automaton Q α) (R : Finset Q)
-    (hd : ∀ x ∈ R, #(neighbors (A.AreMergedWithin t) R x) < j) :
+    (hd : ∀ x ∈ R, #(bipartiteAbove (A.AreMergedWithin t) R x) < j) :
     ∃ S : Finset Q, S ⊆ R ∧ A.IsMergeIndependent t S ∧ R.card ≤ j*S.card := by
   induction R using Finset.strongInductionOn with
   | _ R ih =>
     by_cases h : R.Nonempty
     · obtain ⟨x, hx⟩ := h
-      let B := insert x (neighbors (A.AreMergedWithin t) R x)
+      let B := insert x (bipartiteAbove (A.AreMergedWithin t) R x)
       let U := R \ B
       have hxb : x ∈ B := mem_insert_self _ _
       have hsub : U ⊆ R := sdiff_subset
@@ -65,12 +69,12 @@ private lemma independent_fraction (A : Automaton Q α) (R : Finset Q)
         intro y hy
         refine lt_of_le_of_lt (card_le_card ?_) (hd y (hsub hy))
         intro z hz
-        exact mem_neighbors.mpr ⟨hsub (mem_neighbors.mp hz).1, (mem_neighbors.mp hz).2⟩)
+        exact (mem_bipartiteAbove _).mpr ⟨hsub ((mem_bipartiteAbove _).mp hz).1, ((mem_bipartiteAbove _).mp hz).2⟩)
       have hxs : x ∉ S := fun hs => hno (hsu hs)
       have hsep (y : Q) (hy : y ∈ S) : ¬ A.AreMergedWithin t x y := by
         intro he
         exact (mem_sdiff.mp (hsu hy)).2
-          (mem_insert_of_mem (mem_neighbors.mpr ⟨hsub (hsu hy), he⟩))
+          (mem_insert_of_mem ((mem_bipartiteAbove _).mpr ⟨hsub (hsu hy), he⟩))
       refine ⟨insert x S, insert_subset hx (hsu.trans hsub), ?_, ?_⟩
       · intro y hy z hz he
         have hem := A.mem_mergeNeighbors.mp he
@@ -83,7 +87,7 @@ private lemma independent_fraction (A : Automaton Q α) (R : Finset Q)
         exact hi y hyS z hz he
       · rw [card_insert_of_notMem hxs, mul_add, mul_one]
         have hb : B.card ≤ j := (card_insert_le _ _).trans (hd x hx)
-        have hbr : B ⊆ R := insert_subset hx (fun y hy => (mem_neighbors.mp hy).1)
+        have hbr : B ⊆ R := insert_subset hx (fun y hy => ((mem_bipartiteAbove _).mp hy).1)
         have he : U.card = R.card - B.card := card_sdiff_of_subset hbr
         omega
     · rw [not_nonempty_iff_eq_empty.mp h]

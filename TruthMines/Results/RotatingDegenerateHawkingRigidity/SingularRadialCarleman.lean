@@ -3751,7 +3751,7 @@ private lemma varWaveFy4D_eq_sqrt_mul_Bfy4D {a b : ℝ} {C : VarCoeffSphereWaveC
   have hs2_ne : s ^ 2 ≠ 0 := pow_ne_zero 2 hs_ne
   field_simp [hs_ne, hs2_ne]
 
-private lemma continuous_collarVarWaveDt4D {a b : ℝ} {C : VarCoeffSphereWaveCoeffs b}
+lemma continuous_collarVarWaveDt4D {a b : ℝ} {C : VarCoeffSphereWaveCoeffs b}
     (S : C2VarCoeffSpherePhaseWaveProfile4D a b C) :
     Continuous fun p : ℝ × ℝ × ℝ × ℝ => collarVarWaveDt4D S p.1 p.2.1 p.2.2.1 p.2.2.2 := by
   unfold collarVarWaveDt4D

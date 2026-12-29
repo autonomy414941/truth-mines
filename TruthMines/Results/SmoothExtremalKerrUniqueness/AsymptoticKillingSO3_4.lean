@@ -2506,144 +2506,50 @@ private lemma hasDerivAt_one_div_sq_real {t : ℝ} (ht : t ≠ 0) :
   convert hinv using 1
   field_simp [ht]; ring
 
-private lemma abs_sub_le_of_deriv_le_on_Icc
+lemma abs_sub_le_of_deriv_le_on_Icc
     {f f' g g' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ∀ t ∈ Icc a b, HasDerivAt f (f' t) t)
     (hg : ∀ t ∈ Icc a b, HasDerivAt g (g' t) t)
     (hbnd : ∀ t ∈ Icc a b, |f' t| ≤ g' t) :
     |f b - f a| ≤ g b - g a := by
-  rcases eq_or_lt_of_le hab with rfl | hlt
-  · simp
-  · obtain ⟨c₁, hc₁_mem, hc₁_eq⟩ := exists_hasDerivAt_eq_slope (fun t => f t - g t)
-      (fun t => f' t - g' t) hlt
-      (fun t ht => ((hf t ht).sub (hg t ht)).continuousAt.continuousWithinAt)
-      (fun t ht => (hf t ⟨le_of_lt ht.1, le_of_lt ht.2⟩).sub (hg t ⟨le_of_lt ht.1, le_of_lt ht.2⟩))
-    have hc₁_le : f' c₁ - g' c₁ ≤ 0 := by
-      linarith [(abs_le.mp (hbnd c₁ ⟨le_of_lt hc₁_mem.1, le_of_lt hc₁_mem.2⟩)).2]
-    rw [hc₁_eq, div_le_iff₀ (sub_pos.mpr hlt), zero_mul] at hc₁_le
-    obtain ⟨c₂, hc₂_mem, hc₂_eq⟩ := exists_hasDerivAt_eq_slope (fun t => f t + g t)
-      (fun t => f' t + g' t) hlt
-      (fun t ht => ((hf t ht).add (hg t ht)).continuousAt.continuousWithinAt)
-      (fun t ht => (hf t ⟨le_of_lt ht.1, le_of_lt ht.2⟩).add (hg t ⟨le_of_lt ht.1, le_of_lt ht.2⟩))
-    have hc₂_ge : 0 ≤ f' c₂ + g' c₂ := by
-      linarith [(abs_le.mp (hbnd c₂ ⟨le_of_lt hc₂_mem.1, le_of_lt hc₂_mem.2⟩)).1]
-    rw [hc₂_eq, le_div_iff₀ (sub_pos.mpr hlt), zero_mul] at hc₂_ge
-    rw [abs_le]
-    exact ⟨by linarith, by linarith⟩
+  have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary'
+    (f := fun t => f t - f a) (f' := f') (B := fun t => g t - g a) (B' := g')
+    (a := a) (b := b)
+    (fun t ht => ((hf t ht).sub_const _).continuousAt.continuousWithinAt)
+    (fun t ht => ((hf t (Ico_subset_Icc_self ht)).sub_const _).hasDerivWithinAt)
+    (by simp)
+    (fun t ht => ((hg t ht).sub_const _).continuousAt.continuousWithinAt)
+    (fun t ht => ((hg t (Ico_subset_Icc_self ht)).sub_const _).hasDerivWithinAt)
+    (fun t ht => by simpa only [Real.norm_eq_abs] using hbnd t (Ico_subset_Icc_self ht))
+  simpa only [Real.norm_eq_abs] using h (right_mem_Icc.mpr hab)
 
-private lemma sq_sum_fin4_le (f : Fin 4 → ℝ) :
-    (∑ ρ : Fin 4, f ρ) ^ 2 ≤ 4 * ∑ ρ : Fin 4, (f ρ) ^ 2 := by
-  simp only [Fin.sum_univ_four]
-  nlinarith [sq_nonneg (f 0 - f 1), sq_nonneg (f 0 - f 2), sq_nonneg (f 0 - f 3),
-             sq_nonneg (f 1 - f 2), sq_nonneg (f 1 - f 3), sq_nonneg (f 2 - f 3)]
-
-private lemma sq_sum_fin3x4_le (f : Fin 3 → Fin 4 → ℝ) :
-    (∑ l : Fin 3, ∑ ρ : Fin 4, f l ρ) ^ 2 ≤ 12 * ∑ l : Fin 3, ∑ ρ : Fin 4, (f l ρ) ^ 2 := by
-  have h3 : (∑ l : Fin 3, ∑ ρ : Fin 4, f l ρ) ^ 2 ≤
-      3 * ∑ l : Fin 3, (∑ ρ : Fin 4, f l ρ) ^ 2 := by
-    let g : Fin 3 → ℝ := fun l => ∑ ρ : Fin 4, f l ρ
-    change (∑ l : Fin 3, g l) ^ 2 ≤ 3 * ∑ l : Fin 3, (g l) ^ 2
-    simp only [Fin.sum_univ_three]
-    nlinarith [sq_nonneg (g 0 - g 1), sq_nonneg (g 0 - g 2), sq_nonneg (g 1 - g 2)]
-  calc (∑ l : Fin 3, ∑ ρ : Fin 4, f l ρ) ^ 2
-      ≤ 3 * ∑ l : Fin 3, (∑ ρ : Fin 4, f l ρ) ^ 2 := h3
-    _ ≤ 3 * ∑ l : Fin 3, (4 * ∑ ρ : Fin 4, (f l ρ) ^ 2) :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => sq_sum_fin4_le (f l)) (by norm_num)
-    _ = 12 * ∑ l : Fin 3, ∑ ρ : Fin 4, (f l ρ) ^ 2 := by rw [← Finset.mul_sum]; ring
-
-set_option maxHeartbeats 400000 in
-/-- Radial Gronwall bound in the outer end chart: on `{‖y‖ ≥ asymptoticKillingRadius S}`,
-`|Z_end^ρ| ≤ C_gr r`, `|∂_{k+1} Z_end^ρ| ≤ C_gr`, `|∂_{j+1} ∂_{k+1} Z_end^ρ| ≤ C_gr / r²`,
-and `|∂_{k+1} Z_end^0| ≤ C_gr / r²`. -/
-lemma endKillingVec4_radial_gronwall
+/-- The integrating factor controls the radial Killing jet independently of the
+initial data on the inner sphere. The term `Z - t Z'` eliminates the linear mode. -/
+private lemma radial_killing_energy_le
     (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4)
-    (A : GlobalSmoothExteriorAxisymmetry4 S) :
-    ∃ C_gr > (0 : ℝ),
-      ∀ x_end : Vec4,
-        asymptoticKillingRadius S ≤ euclidNorm3 (spatialProj4 x_end) →
-        let r := euclidNorm3 (spatialProj4 x_end)
-        let Z := endKillingVec4 S A
-        (∀ ρ : Fin 4, |Z x_end ρ| ≤ C_gr * r) ∧
-        (∀ (k : Fin 3) (ρ : Fin 4), |pderiv4 k.succ (fun z => Z z ρ) x_end| ≤ C_gr) ∧
-        (∀ (j k : Fin 3) (ρ : Fin 4),
-          |pderiv4 j.succ (pderiv4 k.succ (fun z => Z z ρ)) x_end| ≤ C_gr / r ^ 2) ∧
-        (∀ k : Fin 3, |pderiv4 k.succ (fun z => Z z 0) x_end| ≤ C_gr / r ^ 2) := by
-  let R₀ : ℝ := asymptoticKillingRadius S
+    (A : GlobalSmoothExteriorAxisymmetry4 S)
+    (u : Vec3) (hu_sq : euclidNormSq3 u = 1) (hu_coord_le : ∀ k : Fin 3, |u k| ≤ 1)
+    {r : ℝ} (hr_ge_R₀ : asymptoticKillingRadius S ≤ r) :
+    let R₀ : ℝ := asymptoticKillingRadius S
+    let Z := endKillingVec4 S A
+    let K_exp : ℝ := 44928 * S.C_af
+    let p : ℝ → Vec4 := fun t => spacetimePoint4 0 (t • u)
+    let Z_t : ℝ → Fin 4 → ℝ := fun t ρ => Z (p t) ρ
+    let D_t : ℝ → Fin 3 → Fin 4 → ℝ := fun t k ρ => pderiv4 k.succ (fun z => Z z ρ) (p t)
+    let Z_t' : ℝ → Fin 4 → ℝ := fun t ρ => ∑ k : Fin 3, u k * D_t t k ρ
+    let A_t : ℝ → Fin 4 → ℝ := fun t ρ => Z_t t ρ - t * Z_t' t ρ
+    let E : ℝ → ℝ := fun t =>
+      (1 / t ^ 2) * (∑ ρ : Fin 4, (A_t t ρ) ^ 2) +
+      (∑ k : Fin 3, ∑ ρ : Fin 4, (D_t t k ρ) ^ 2) + 1
+    let G : ℝ → ℝ := fun t => E t * Real.exp (K_exp / t)
+    G r ≤ G R₀ := by
+  intro R₀ Z K_exp p Z_t D_t Z_t' A_t E G
   have hR₀_gt_end : S.R_end < R₀ := asymptoticKillingRadius_gt_R_end S
   have hR₀_ge1 : (1 : ℝ) ≤ R₀ := asymptoticKillingRadius_ge_one S
   have hR₀_pos : 0 < R₀ := lt_of_lt_of_le zero_lt_one hR₀_ge1
   let U := stationaryCylinder4 (exteriorBall3 S.R_end)
   have hU : IsOpen U := isOpen_stationaryCylinder4 (isOpen_exteriorBall3 S.R_end)
-  let Z := endKillingVec4 S A
   have hZ_kill := isKillingField4_endKillingVec4 S A
-  -- Bound `|Z|` and `|∂Z|` uniformly on the compact initial sphere `Sph₀ = euclidSphere3 0 R₀`.
-  let Sph₀ : Set Vec3 := euclidSphere3 0 R₀
-  have hSph₀_compact : IsCompact Sph₀ := isCompact_euclidSphere3 0 (le_of_lt hR₀_pos)
-  have hSph₀_U : ∀ y₀ ∈ Sph₀, spacetimePoint4 0 y₀ ∈ U := by
-    intro y₀ hy₀
-    change S.R_end ^ 2 < euclidNormSq3 (spatialProj4 (spacetimePoint4 0 y₀))
-    rw [spatialProj4_spacetimePoint4]
-    have hsq : euclidNormSq3 y₀ = R₀ ^ 2 := by simpa [Sph₀, euclidSphere3] using hy₀
-    rw [hsq]; nlinarith [S.R_end_pos]
-  let init_sum : Vec3 → ℝ := fun y₀ =>
-    (∑ ρ : Fin 4, |Z (spacetimePoint4 0 y₀) ρ|) +
-    (∑ k : Fin 3, ∑ ρ : Fin 4, |pderiv4 k.succ (fun z => Z z ρ) (spacetimePoint4 0 y₀)|)
-  have hlift0 : Continuous (fun y₀ : Vec3 => spacetimePoint4 0 y₀) :=
-    continuous_pi fun μ => Fin.cases continuous_const (fun i => continuous_apply i) μ
-  have hinit_cont : ContinuousOn init_sum Sph₀ := by
-    refine ContinuousOn.add ?_ ?_
-    · refine continuousOn_finsetSum Finset.univ fun ρ _ => ?_
-      exact (((hZ_kill.smooth ρ).continuousOn.comp hlift0.continuousOn hSph₀_U)).abs
-    · refine continuousOn_finsetSum Finset.univ fun k _ =>
-        continuousOn_finsetSum Finset.univ fun ρ _ => ?_
-      exact ((contDiffOn_pderiv4_top k.succ hU (hZ_kill.smooth ρ)).continuousOn.comp
-        hlift0.continuousOn hSph₀_U).abs
-  have hy₀_base : (![R₀, 0, 0] : Vec3) ∈ Sph₀ := by
-    change euclidNormSq3 (![R₀, 0, 0] - 0) = R₀ ^ 2
-    unfold euclidNormSq3; simp [Fin.sum_univ_three]
-  obtain ⟨y_m, hy_m_mem, hy_m_max⟩ :=
-    hSph₀_compact.exists_isMaxOn ⟨![R₀, 0, 0], hy₀_base⟩ hinit_cont
-  obtain ⟨M₀, hM₀_def⟩ : ∃ x : ℝ, x = max 1 (init_sum y_m) := ⟨_, rfl⟩
-  have hM₀_pos : 0 < M₀ := hM₀_def ▸ lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  let K_exp : ℝ := 44928 * S.C_af
-  have hK_pos : 0 < K_exp := by positivity [S.C_af_pos]
-  obtain ⟨E_bound, hEb_def⟩ : ∃ x : ℝ, x = (26 * M₀ ^ 2 + 1) * Real.exp (K_exp / R₀) := ⟨_, rfl⟩
-  have hE_bound_pos : 0 < E_bound := by rw [hEb_def]; positivity
-  obtain ⟨M_E, hME_def⟩ : ∃ x : ℝ, x = Real.sqrt E_bound := ⟨_, rfl⟩
-  have hME_pos : 0 < M_E := hME_def ▸ Real.sqrt_pos.mpr hE_bound_pos
-  obtain ⟨C_gr, hCgr_def⟩ : ∃ x : ℝ, x = max (4 * M_E) (max (600 * S.C_af * M_E) 1) := ⟨_, rfl⟩
-  have hCgr_pos : 0 < C_gr :=
-    hCgr_def ▸ lt_of_lt_of_le zero_lt_one (le_trans (le_max_right _ _) (le_max_right _ _))
-  refine ⟨C_gr, hCgr_pos, fun x_end hr => ?_⟩
-  let y : Vec3 := spatialProj4 x_end
-  let r : ℝ := euclidNorm3 y
-  have hr_ge_R₀ : R₀ ≤ r := hr
-  have hr_ge1 : (1 : ℝ) ≤ r := le_trans hR₀_ge1 hr_ge_R₀
-  have hr_pos : 0 < r := lt_of_lt_of_le zero_lt_one hr_ge1
-  have hx_U : x_end ∈ U := by
-    change S.R_end ^ 2 < euclidNormSq3 y
-    have hsq : r ^ 2 = euclidNormSq3 y := sq_euclidNorm3 y
-    nlinarith [S.R_end_pos]
-  -- Unit radial direction `u = (1 / r) • y`:
-  let u : Vec3 := (1 / r) • y
-  have hu_sq : euclidNormSq3 u = 1 := by
-    dsimp [u]; rw [euclidNormSq3_smul, ← sq_euclidNorm3 y]
-    change (1 / r) ^ 2 * r ^ 2 = 1
-    field_simp [ne_of_gt hr_pos]
-  have hu_norm : euclidNorm3 u = 1 := by
-    unfold euclidNorm3; rw [hu_sq, Real.sqrt_one]
-  have hu_coord_le : ∀ k : Fin 3, |u k| ≤ 1 := fun k => by
-    have hsq : (u k) ^ 2 ≤ 1 := by
-      rw [← hu_sq]; unfold euclidNormSq3
-      exact Finset.single_le_sum (fun j _ => sq_nonneg (u j)) (Finset.mem_univ k)
-    rw [← Real.sqrt_sq_eq_abs]; simpa using Real.sqrt_le_sqrt hsq
-  have hy_eq : r • u = y := by
-    dsimp [u]; rw [smul_smul]; field_simp [ne_of_gt hr_pos]; exact one_smul ℝ y
-  have hy₀_sph : R₀ • u ∈ Sph₀ := by
-    change euclidNormSq3 (R₀ • u - 0) = R₀ ^ 2
-    rw [sub_zero, euclidNormSq3_smul, hu_sq, mul_one]
-  -- Along the ray `t ∈ [R₀, ∞)`, define `Z_t`, `D_t`, `Z_t'`, `D_t'`, `A_t`, `E`:
-  let p : ℝ → Vec4 := fun t => spacetimePoint4 0 (t • u)
   have hp_norm : ∀ t : ℝ, 0 ≤ t → euclidNorm3 (spatialProj4 (p t)) = t := by
     intro t ht
     rw [spatialProj4_spacetimePoint4]
@@ -2654,16 +2560,9 @@ lemma endKillingVec4_radial_gronwall
     change S.R_end ^ 2 < euclidNormSq3 (t • u)
     rw [euclidNormSq3_smul, hu_sq, mul_one]
     nlinarith [S.R_end_pos]
-  let Z_t : ℝ → Fin 4 → ℝ := fun t ρ => Z (p t) ρ
-  let D_t : ℝ → Fin 3 → Fin 4 → ℝ := fun t k ρ => pderiv4 k.succ (fun z => Z z ρ) (p t)
-  let Z_t' : ℝ → Fin 4 → ℝ := fun t ρ => ∑ k : Fin 3, u k * D_t t k ρ
   let D_t' : ℝ → Fin 3 → Fin 4 → ℝ := fun t k ρ =>
     ∑ j : Fin 3, u j * pderiv4 j.succ (pderiv4 k.succ (fun z => Z z ρ)) (p t)
-  let A_t : ℝ → Fin 4 → ℝ := fun t ρ => Z_t t ρ - t * Z_t' t ρ
   let A_t' : ℝ → Fin 4 → ℝ := fun t ρ => -t * ∑ k : Fin 3, u k * D_t' t k ρ
-  let E : ℝ → ℝ := fun t =>
-    (1 / t ^ 2) * (∑ ρ : Fin 4, (A_t t ρ) ^ 2) +
-    (∑ k : Fin 3, ∑ ρ : Fin 4, (D_t t k ρ) ^ 2) + 1
   let E' : ℝ → ℝ := fun t =>
     -(2 / t ^ 3) * (∑ ρ : Fin 4, (A_t t ρ) ^ 2) +
     (2 / t ^ 2) * (∑ ρ : Fin 4, A_t t ρ * A_t' t ρ) +
@@ -2731,21 +2630,19 @@ lemma endKillingVec4_radial_gronwall
     have hSA_nn : 0 ≤ SA := Finset.sum_nonneg fun _ _ => div_nonneg (abs_nonneg _) ht_nn
     have hSD_nn : 0 ≤ SD := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
     have hSA_sq : SA ^ 2 ≤ 4 * E t := by
-      have h1 := sq_sum_fin4_le (fun ρ => |A_t t ρ| / t)
-      have h2 : (∑ ρ : Fin 4, (|A_t t ρ| / t) ^ 2) =
-          (1 / t ^ 2) * ∑ ρ : Fin 4, (A_t t ρ) ^ 2 := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun ρ _ => by rw [div_pow, sq_abs]; ring
-      rw [h2] at h1
+      have h1 : (∑ ρ : Fin 4, |A_t t ρ|) ^ 2 ≤ 4 * ∑ ρ : Fin 4, (A_t t ρ) ^ 2 := by
+        simpa using sq_sum_abs_le_card_mul_sum_sq (A_t t)
+      have h2 := div_le_div_of_nonneg_right h1 (sq_nonneg t)
+      unfold SA
+      rw [← Finset.sum_div, div_pow]
+      rw [div_eq_mul_one_div (4 * _), mul_assoc, mul_comm _ (1 / t ^ 2)] at h2
       have hD_nn : 0 ≤ ∑ k : Fin 3, ∑ ρ : Fin 4, (D_t t k ρ) ^ 2 :=
         Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
       dsimp [E]; linarith
     have hSD_sq : SD ^ 2 ≤ 12 * E t := by
-      have h1 := sq_sum_fin3x4_le (fun k ρ => |D_t t k ρ|)
-      have h2 : (∑ k : Fin 3, ∑ ρ : Fin 4, |D_t t k ρ| ^ 2) =
-          ∑ k : Fin 3, ∑ ρ : Fin 4, (D_t t k ρ) ^ 2 :=
-        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun ρ _ => sq_abs _
-      rw [h2] at h1
+      have h1 : SD ^ 2 ≤ 12 * ∑ k : Fin 3, ∑ ρ : Fin 4, (D_t t k ρ) ^ 2 := by
+        simpa [SD, Fintype.sum_prod_type, Fintype.card_prod] using
+          sq_sum_abs_le_card_mul_sum_sq (fun i : Fin 3 × Fin 4 => D_t t i.1 i.2)
       have hA_nn : 0 ≤ (1 / t ^ 2) * ∑ ρ : Fin 4, (A_t t ρ) ^ 2 :=
         mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
       dsimp [E]; linarith
@@ -2924,7 +2821,6 @@ lemma endKillingVec4_radial_gronwall
     exact (add_le_add (add_le_add hneg_first htermA) htermD).trans
       (by simpa only [zero_add] using hcomb)
   -- Monotonicity of `G(t) = E(t) * Real.exp (K_exp / t)` on `[R₀, r]`:
-  let G : ℝ → ℝ := fun t => E t * Real.exp (K_exp / t)
   have hG_hd : ∀ t : ℝ, R₀ ≤ t →
       HasDerivAt G ((E' t - (K_exp / t ^ 2) * E t) * Real.exp (K_exp / t)) t := by
     intro t ht
@@ -2938,17 +2834,118 @@ lemma endKillingVec4_radial_gronwall
     have hprod := (hE_hd t ht).mul hexp
     convert hprod using 1
     ring
-  have hGr_le_GR₀ : G r ≤ G R₀ := by
-    rcases eq_or_lt_of_le hr_ge_R₀ with h_eq | h_lt
-    · rw [← h_eq]
-    · obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope G _ h_lt
-        (fun t ht => (hG_hd t ht.1).continuousAt.continuousWithinAt)
-        (fun t ht => hG_hd t (le_of_lt ht.1))
-      have hnonpos : (E' c - (K_exp / c ^ 2) * E c) * Real.exp (K_exp / c) ≤ 0 :=
-        mul_nonpos_of_nonpos_of_nonneg (by linarith [hE'_le c (le_of_lt hc_mem.1)])
-          (le_of_lt (Real.exp_pos _))
-      rw [hc_eq, div_le_iff₀ (sub_pos.mpr h_lt), zero_mul] at hnonpos
-      linarith
+  rcases eq_or_lt_of_le hr_ge_R₀ with h_eq | h_lt
+  · rw [← h_eq]
+  · obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope G _ h_lt
+      (fun t ht => (hG_hd t ht.1).continuousAt.continuousWithinAt)
+      (fun t ht => hG_hd t (le_of_lt ht.1))
+    have hnonpos : (E' c - (K_exp / c ^ 2) * E c) * Real.exp (K_exp / c) ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (by linarith [hE'_le c (le_of_lt hc_mem.1)])
+        (le_of_lt (Real.exp_pos _))
+    rw [hc_eq, div_le_iff₀ (sub_pos.mpr h_lt), zero_mul] at hnonpos
+    linarith
+
+/-- Radial Gronwall bound in the outer end chart: on `{‖y‖ ≥ asymptoticKillingRadius S}`,
+`|Z_end^ρ| ≤ C_gr r`, `|∂_{k+1} Z_end^ρ| ≤ C_gr`, `|∂_{j+1} ∂_{k+1} Z_end^ρ| ≤ C_gr / r²`,
+and `|∂_{k+1} Z_end^0| ≤ C_gr / r²`. -/
+lemma endKillingVec4_radial_gronwall
+    (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4)
+    (A : GlobalSmoothExteriorAxisymmetry4 S) :
+    ∃ C_gr > (0 : ℝ),
+      ∀ x_end : Vec4,
+        asymptoticKillingRadius S ≤ euclidNorm3 (spatialProj4 x_end) →
+        let r := euclidNorm3 (spatialProj4 x_end)
+        let Z := endKillingVec4 S A
+        (∀ ρ : Fin 4, |Z x_end ρ| ≤ C_gr * r) ∧
+        (∀ (k : Fin 3) (ρ : Fin 4), |pderiv4 k.succ (fun z => Z z ρ) x_end| ≤ C_gr) ∧
+        (∀ (j k : Fin 3) (ρ : Fin 4),
+          |pderiv4 j.succ (pderiv4 k.succ (fun z => Z z ρ)) x_end| ≤ C_gr / r ^ 2) ∧
+        (∀ k : Fin 3, |pderiv4 k.succ (fun z => Z z 0) x_end| ≤ C_gr / r ^ 2) := by
+  let R₀ : ℝ := asymptoticKillingRadius S
+  have hR₀_gt_end : S.R_end < R₀ := asymptoticKillingRadius_gt_R_end S
+  have hR₀_ge1 : (1 : ℝ) ≤ R₀ := asymptoticKillingRadius_ge_one S
+  have hR₀_pos : 0 < R₀ := lt_of_lt_of_le zero_lt_one hR₀_ge1
+  let U := stationaryCylinder4 (exteriorBall3 S.R_end)
+  have hU : IsOpen U := isOpen_stationaryCylinder4 (isOpen_exteriorBall3 S.R_end)
+  let Z := endKillingVec4 S A
+  have hZ_kill := isKillingField4_endKillingVec4 S A
+  -- Bound `|Z|` and `|∂Z|` uniformly on the compact initial sphere `Sph₀ = euclidSphere3 0 R₀`.
+  let Sph₀ : Set Vec3 := euclidSphere3 0 R₀
+  have hSph₀_compact : IsCompact Sph₀ := isCompact_euclidSphere3 0 (le_of_lt hR₀_pos)
+  have hSph₀_U : ∀ y₀ ∈ Sph₀, spacetimePoint4 0 y₀ ∈ U := by
+    intro y₀ hy₀
+    change S.R_end ^ 2 < euclidNormSq3 (spatialProj4 (spacetimePoint4 0 y₀))
+    rw [spatialProj4_spacetimePoint4]
+    have hsq : euclidNormSq3 y₀ = R₀ ^ 2 := by simpa [Sph₀, euclidSphere3] using hy₀
+    rw [hsq]; nlinarith [S.R_end_pos]
+  let init_sum : Vec3 → ℝ := fun y₀ =>
+    (∑ ρ : Fin 4, |Z (spacetimePoint4 0 y₀) ρ|) +
+    (∑ k : Fin 3, ∑ ρ : Fin 4, |pderiv4 k.succ (fun z => Z z ρ) (spacetimePoint4 0 y₀)|)
+  have hlift0 : Continuous (fun y₀ : Vec3 => spacetimePoint4 0 y₀) :=
+    continuous_pi fun μ => Fin.cases continuous_const (fun i => continuous_apply i) μ
+  have hinit_cont : ContinuousOn init_sum Sph₀ := by
+    refine ContinuousOn.add ?_ ?_
+    · refine continuousOn_finsetSum Finset.univ fun ρ _ => ?_
+      exact (((hZ_kill.smooth ρ).continuousOn.comp hlift0.continuousOn hSph₀_U)).abs
+    · refine continuousOn_finsetSum Finset.univ fun k _ =>
+        continuousOn_finsetSum Finset.univ fun ρ _ => ?_
+      exact ((contDiffOn_pderiv4_top k.succ hU (hZ_kill.smooth ρ)).continuousOn.comp
+        hlift0.continuousOn hSph₀_U).abs
+  have hy₀_base : (![R₀, 0, 0] : Vec3) ∈ Sph₀ := by
+    change euclidNormSq3 (![R₀, 0, 0] - 0) = R₀ ^ 2
+    unfold euclidNormSq3; simp [Fin.sum_univ_three]
+  obtain ⟨y_m, hy_m_mem, hy_m_max⟩ :=
+    hSph₀_compact.exists_isMaxOn ⟨![R₀, 0, 0], hy₀_base⟩ hinit_cont
+  obtain ⟨M₀, hM₀_def⟩ : ∃ x : ℝ, x = max 1 (init_sum y_m) := ⟨_, rfl⟩
+  have hM₀_pos : 0 < M₀ := hM₀_def ▸ lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  let K_exp : ℝ := 44928 * S.C_af
+  have hK_pos : 0 < K_exp := by positivity [S.C_af_pos]
+  obtain ⟨E_bound, hEb_def⟩ : ∃ x : ℝ, x = (26 * M₀ ^ 2 + 1) * Real.exp (K_exp / R₀) := ⟨_, rfl⟩
+  have hE_bound_pos : 0 < E_bound := by rw [hEb_def]; positivity
+  obtain ⟨M_E, hME_def⟩ : ∃ x : ℝ, x = Real.sqrt E_bound := ⟨_, rfl⟩
+  have hME_pos : 0 < M_E := hME_def ▸ Real.sqrt_pos.mpr hE_bound_pos
+  obtain ⟨C_gr, hCgr_def⟩ : ∃ x : ℝ, x = max (4 * M_E) (max (600 * S.C_af * M_E) 1) := ⟨_, rfl⟩
+  have hCgr_pos : 0 < C_gr :=
+    hCgr_def ▸ lt_of_lt_of_le zero_lt_one (le_trans (le_max_right _ _) (le_max_right _ _))
+  refine ⟨C_gr, hCgr_pos, fun x_end hr => ?_⟩
+  let y : Vec3 := spatialProj4 x_end
+  let r : ℝ := euclidNorm3 y
+  have hr_ge_R₀ : R₀ ≤ r := hr
+  have hr_ge1 : (1 : ℝ) ≤ r := le_trans hR₀_ge1 hr_ge_R₀
+  have hr_pos : 0 < r := lt_of_lt_of_le zero_lt_one hr_ge1
+  have hx_U : x_end ∈ U := by
+    change S.R_end ^ 2 < euclidNormSq3 y
+    have hsq : r ^ 2 = euclidNormSq3 y := sq_euclidNorm3 y
+    nlinarith [S.R_end_pos]
+  -- Unit radial direction `u = (1 / r) • y`:
+  let u : Vec3 := (1 / r) • y
+  have hu_sq : euclidNormSq3 u = 1 := by
+    dsimp [u]; rw [euclidNormSq3_smul, ← sq_euclidNorm3 y]
+    change (1 / r) ^ 2 * r ^ 2 = 1
+    field_simp [ne_of_gt hr_pos]
+  have hu_norm : euclidNorm3 u = 1 := by
+    unfold euclidNorm3; rw [hu_sq, Real.sqrt_one]
+  have hu_coord_le : ∀ k : Fin 3, |u k| ≤ 1 := fun k => by
+    have hsq : (u k) ^ 2 ≤ 1 := by
+      rw [← hu_sq]; unfold euclidNormSq3
+      exact Finset.single_le_sum (fun j _ => sq_nonneg (u j)) (Finset.mem_univ k)
+    rw [← Real.sqrt_sq_eq_abs]; simpa using Real.sqrt_le_sqrt hsq
+  have hy_eq : r • u = y := by
+    dsimp [u]; rw [smul_smul]; field_simp [ne_of_gt hr_pos]; exact one_smul ℝ y
+  have hy₀_sph : R₀ • u ∈ Sph₀ := by
+    change euclidNormSq3 (R₀ • u - 0) = R₀ ^ 2
+    rw [sub_zero, euclidNormSq3_smul, hu_sq, mul_one]
+  -- Along the ray `t ∈ [R₀, ∞)`, define `Z_t`, `D_t`, `Z_t'`, `D_t'`, `A_t`, `E`:
+  let p : ℝ → Vec4 := fun t => spacetimePoint4 0 (t • u)
+  let Z_t : ℝ → Fin 4 → ℝ := fun t ρ => Z (p t) ρ
+  let D_t : ℝ → Fin 3 → Fin 4 → ℝ := fun t k ρ => pderiv4 k.succ (fun z => Z z ρ) (p t)
+  let Z_t' : ℝ → Fin 4 → ℝ := fun t ρ => ∑ k : Fin 3, u k * D_t t k ρ
+  let A_t : ℝ → Fin 4 → ℝ := fun t ρ => Z_t t ρ - t * Z_t' t ρ
+  let E : ℝ → ℝ := fun t =>
+    (1 / t ^ 2) * (∑ ρ : Fin 4, (A_t t ρ) ^ 2) +
+    (∑ k : Fin 3, ∑ ρ : Fin 4, (D_t t k ρ) ^ 2) + 1
+  let G : ℝ → ℝ := fun t => E t * Real.exp (K_exp / t)
+  have hGr_le_GR₀ : G r ≤ G R₀ := radial_killing_energy_le S A u hu_sq hu_coord_le hr_ge_R₀
   -- Bound `E(R₀) ≤ 26 * M₀ ^ 2 + 1`:
   have hER₀_le : E R₀ ≤ 26 * M₀ ^ 2 + 1 := by
     have hinit_le : init_sum (R₀ • u) ≤ M₀ := by

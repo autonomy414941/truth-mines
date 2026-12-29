@@ -6,7 +6,7 @@ description = "Upper bounds for unrestricted mixed binary and ternary codes of m
 id = "four-bits-eight-trits"
 summary = "Exclude 27 words on four bits and eight trits, giving N(4,8,7) <= 26, N(5,8,7) <= 52 and N(6,8,7) <= 104."
 tier = "standard"
-lean_reduction = ["TruthMines.MixedHammingCodes.EightTritGrid"]
+lean_reduction = ["TruthMines.Results.MixedHammingCodes.EightTritGrid"]
 
 [[claims.inputs]]
 path = "census.txt"

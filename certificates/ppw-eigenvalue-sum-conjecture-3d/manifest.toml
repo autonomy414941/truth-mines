@@ -7,9 +7,9 @@ id = "three-dim-ppw-barta-cover"
 summary = "Certifies ThreeDimPPWBartaCoverHolds across all 73 rational regions partitioning the ordered 3D anisotropy simplex {(p, q) : p >= 0, q >= 0, p + q < 1} (Regime I corner 0 <= p + q <= 1/8 via O(h^2)-divided unit-ball perturbation and 72 piecewise-affine trapezoid mesh triangles covering 1/8 <= p + q < 1 across 42 unit-ball witnesses and 30 two-zone outer-ellipsoid witnesses) via two independent verifiers (C++20 IEEE-754 FE_UPWARD outward rounding and pure-Python 160-bit dyadic integer interval + Bernstein subdivision arithmetic), discharging three_dim_ppw_eigenvalue_sum_conjecture."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.PPWEigenvalueSumConjecture3D.CertificateData3D.ThreeDimPPWBartaCoverHolds",
-  "TruthMines.PPWEigenvalueSumConjecture3D.AnisotropicBartaReduction3D.three_dim_barta_family_of_certificate",
-  "TruthMines.PPWEigenvalueSumConjecture3D.Main.three_dim_ppw_eigenvalue_sum_conjecture",
+  "TruthMines.Results.PPWEigenvalueSumConjecture3D.CertificateData3D.ThreeDimPPWBartaCoverHolds",
+  "TruthMines.Results.PPWEigenvalueSumConjecture3D.AnisotropicBartaReduction3D.three_dim_barta_family_of_certificate",
+  "TruthMines.Results.PPWEigenvalueSumConjecture3D.Main.three_dim_ppw_eigenvalue_sum_conjecture",
 ]
 
 [[claims.inputs]]

@@ -1,7 +1,7 @@
 # Nuclearity, CPAP, Arveson Extension, and Choi–Effros Lifting
 
 Shared Lean 4 infrastructure for Track 11 (`operator-algebras-ktheory`, item 1, part 2) in
-[FOUNDATIONS.md](../../../FOUNDATIONS.md): the completely positive approximation property (CPAP),
+[Core/README.md](../../../README.md): the completely positive approximation property (CPAP),
 Arveson's extension theorem for operator systems, permanence properties of CPAP (including
 commutative C*-algebras and dense directed unions), Arveson's quasicentral approximate unit
 theorem, and the Choi–Effros lifting theorem for separable unital C*-algebras with CPAP.

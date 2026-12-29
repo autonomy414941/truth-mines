@@ -9,10 +9,10 @@ public import TruthMines.Core.Geometry.EtaleMotives.MarkedFrameChartPath
 The isomorphism on each common affine identifies actual homogeneous
 sections, via the given vector-sheaf map; arbitrary line isomorphisms on
 an affine cover would not imply the same global polarization. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace (linearGraded linearGraded_surjective linearGraded_generator)
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Quotient
 open Relative
 universe u

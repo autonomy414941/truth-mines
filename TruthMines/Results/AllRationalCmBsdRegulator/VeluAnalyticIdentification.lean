@@ -1,6 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
 public import TruthMines.Results.AllRationalCmBsdRegulator.VeluCmEndomorphism
 public import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
 
@@ -27,14 +31,18 @@ Completes the bridge from `cert : OddVeluKernelCert` to `RationalModelCmEndoData
 
 @[expose] public noncomputable section
 
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
+
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 
 open Complex Polynomial Filter Topology Metric WeierstrassCurve WeierstrassCurve.Affine
 open NumberField TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MultiplicativeBsdRegulator
-open TruthMines.UniversalBsdRegulatorAndPeriods
-open TruthMines.NumberFieldBsdRegulatorAndPeriods
+open TruthMines.Results.MultiplicativeBsdRegulator
+open TruthMines.Results.UniversalBsdRegulatorAndPeriods
+open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open scoped BigOperators Polynomial Topology
 
 /-! ## Section 1: Complex Cyclic Kernel Subgroup and Kohel Derivative Formula -/
@@ -778,8 +786,8 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
             {R ∈ G_C.erase 0 | shortPointX R = XE ω₁ q z} := by
           rw [hfib]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
         exact Finset.mem_of_mem_erase (Finset.mem_filter.mp hm).1
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm z, hpt_z]
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((cert.q_norm : ℂ) * z)).mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm z, hpt_z]
     exact hG_ord _ hmem_G
   -- Open preconnected domain `U = {z | z ∉ Λ ∧ α_C * z ∉ Λ ∧ XE z ∉ S_C}`:
   let U₀ : Set ℂ := Λᶜ ∩ ((fun z : ℂ ↦ α_C * z) ⁻¹' Λ)ᶜ
@@ -794,7 +802,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
   have hU_mem : ∀ {z : ℂ}, z ∈ U ↔ z ∉ Λ ∧ α_C * z ∉ Λ ∧ XE ω₁ q z ∉ S_C := by
     intro z; simp [U, U₀, and_assoc]
   have hU_pre : IsPreconnected U := by
-    have hΛ_cnt : Λ.Countable := countable_periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+    have hΛ_cnt : Λ.Countable := TruthMines.Core.Geometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
     have hα_cnt : ((fun z : ℂ ↦ α_C * z) ⁻¹' Λ).Countable := by
       refine (hΛ_cnt.image (fun w ↦ α_C⁻¹ * w)).mono fun z hz ↦ ?_
       exact ⟨α_C * z, hz, inv_mul_cancel_left₀ hα_ne z⟩
@@ -810,7 +818,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
         · exact Or.inl (Or.inr hz2)
         · have hxS : XE ω₁ q z ∈ S_C := by tauto
           exact Or.inr (hS_q_mem_Λ hz1 hxS)
-    simpa only [compl_compl] using isPreconnected_compl_of_countable hUc_cnt
+    simpa only [compl_compl] using ((hUc_cnt).isPathConnected_compl_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)).isConnected.isPreconnected
   have hmul_nhdsNE0 : ∀ {c : ℂ}, c ≠ 0 →
       Tendsto (fun z : ℂ ↦ c * z) (𝓝[≠] (0 : ℂ)) (𝓝[≠] (0 : ℂ)) := by
     intro c hc
@@ -1001,16 +1009,19 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
           nhdsWithin_le_nhds
       filter_upwards [hev1, hev_q, hev_α] with z hz1 hzq hzα
       have hzw_not_Λ : z + w ∉ Λ := fun hm ↦
-        hz1 (by simpa using sub_mem_periodLattice hm hw)
+        hz1 (by
+          change z ∈ Λ
+          simpa using sub_mem_periodLattice hm hw)
       have hzw_not_S : XE ω₁ q (z + w) ∉ S_C := by
         intro hxS
         have hqw := hS_q_mem_Λ hzw_not_Λ hxS
         have hqw_Λ : (cert.q_norm : ℂ) * w ∈ Λ := by
-          rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-            ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm w,
+          refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((cert.q_norm : ℂ) * w)).mp ?_
+          rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm w,
             (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ w).mpr hw, nsmul_zero]
         apply hzq
         have hsub := sub_mem_periodLattice hqw hqw_Λ
+        change (cert.q_norm : ℂ) * z ∈ Λ
         simpa [mul_add] using hsub
       exact hU_mem.mpr ⟨hzw_not_Λ, hzα, hzw_not_S⟩
     have hlhs0 : Tendsto (fun z : ℂ ↦ z ^ 2 * W₂ (z + w)) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
@@ -1063,6 +1074,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
         refine hU_mem.mpr ⟨hz_not, hα_not, fun hxS ↦ hq_not ?_⟩
         have hqz := hS_q_mem_Λ hz_not hxS
         have hsub := sub_mem_periodLattice hqz hqz₁_Λ
+        change (cert.q_norm : ℂ) * (z - z₁) ∈ Λ
         simpa [mul_sub] using hsub
       have hX_cont₁ : ContinuousAt (XE ω₁ q) z₁ :=
         ((differentiableOn_XE hω₁ τ).differentiableAt
@@ -1168,6 +1180,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
           z hz_not hxS_not hα_diff_not
         refine hU_mem.mpr ⟨hz_not, fun hαz_Λ ↦ hα_diff_not ?_, hxS_not⟩
         have hsub := sub_mem_periodLattice hαz_Λ hα_Λ
+        change α_C * (z - z₁) ∈ Λ
         simpa [mul_sub] using hsub
       have hW₁_cont : ContinuousAt W₁ z₁ := by
         have hsum_cont : ContinuousAt
@@ -1311,7 +1324,7 @@ theorem mapShortPointRingHom_certPointFun (cert : OddVeluKernelCert)
   | zero =>
     change mapShortPointRingHom cert.A₀ cert.B₀ g 0 =
       certPointFun cert hF₂ hs₂ (mapShortPointRingHom cert.A₀ cert.B₀ g 0)
-    rw [mapShortPointRingHom_zero]; rfl
+    rw [map_zero]; rfl
   | some x y hns =>
     rw [mapShortPointRingHom_some]
     dsimp only [certPointFun]
@@ -1322,7 +1335,7 @@ theorem mapShortPointRingHom_certPointFun (cert : OddVeluKernelCert)
       exact ⟨fun h0 ↦ g.injective (h0.trans (map_zero g).symm), fun h0 ↦ by rw [h0, map_zero]⟩
     by_cases hH₁ : (cert.hPoly s₁).eval x = 0
     · have hH₂ : (cert.hPoly s₂).eval (g x) = 0 := hH_iff.mpr hH₁
-      simp only [hH₁, hH₂, ↓reduceDIte, mapShortPointRingHom_zero]
+      simp only [hH₁, hH₂, ↓reduceDIte, map_zero]
     · have hH₂ : (cert.hPoly s₂).eval (g x) ≠ 0 := mt hH_iff.mp hH₁
       simp only [hH₁, hH₂, ↓reduceDIte, mapShortPointRingHom_some,
         map_certKohelX, map_certKohelY, hgs]
@@ -1470,7 +1483,7 @@ private lemma mapShortPointRingHom_shortHomothetyEquiv
   | zero =>
     change mapShortPointRingHom A₀ B₀ g (shortHomothetyEquiv u₁ hA₁ hB₁ 0) =
       shortHomothetyEquiv u₂ hA₂ hB₂ (mapShortPointRingHom A B g 0)
-    rw [map_zero, mapShortPointRingHom_zero, mapShortPointRingHom_zero, map_zero]
+    simp only [map_zero]
   | some x y hns =>
     rw [mapShortPointRingHom_some]
     dsimp only [shortHomothetyEquiv, AddEquiv.trans_apply, affineCurveEqPointEquiv,
@@ -1716,7 +1729,7 @@ theorem exists_galois_closure_and_rationalModelCmEndoData_of_cert
     cases P with
     | zero =>
       change eqv_qb (toQbarPointNF L A B 0) = mapShortPointRingHom A B (inclQbar L).toRingHom 0
-      rw [map_zero, map_zero, mapShortPointRingHom_zero]
+      simp only [map_zero]
     | some x y hns =>
       rw [mapShortPointRingHom_some]
       dsimp only [toQbarPointNF, eqv_qb, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
@@ -1740,7 +1753,7 @@ theorem exists_galois_closure_and_rationalModelCmEndoData_of_cert
     | zero =>
       change eqv_qb (Point.map (g : GQ).toAlgHom 0) =
         mapShortPointRingHom A B (g : GQ).toAlgHom.toRingHom (eqv_qb 0)
-      rw [Point.map_zero, map_zero, mapShortPointRingHom_zero]
+      simp only [map_zero]
     | some x y hns =>
       rw [Point.map_some]
       dsimp only [eqv_qb]

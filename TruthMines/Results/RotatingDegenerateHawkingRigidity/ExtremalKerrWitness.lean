@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.KillingWaveTransport
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SectionRegularity
 
 /-!
 # Global Pole-Free 4D Kerr–Schild Extremal Kerr Non-Vacuity and Model-Fidelity Witness
@@ -35,6 +36,8 @@ noncomputable section
 
 open Finset Matrix Set
 open scoped ContDiff Real
+
+open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
@@ -474,15 +477,6 @@ lemma pderiv4_coord (μ ν : Fin 4) (x : Vec4) :
   unfold pderiv4
   rw [heq, proj.fderiv, hproj (basisVec4 μ)]
   fin_cases μ <;> fin_cases ν <;> simp [basisVec4, EuclideanSpace.single]
-
-lemma pderiv4_add {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
-    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (μ : Fin 4) :
-    pderiv4 μ (fun z => f₁ z + f₂ z) x = pderiv4 μ f₁ x + pderiv4 μ f₂ x := by
-  unfold pderiv4
-  have ha : HasFDerivAt (fun z => f₁ z + f₂ z) (fderiv ℝ f₁ x + fderiv ℝ f₂ x) x :=
-    hf₁.hasFDerivAt.add hf₂.hasFDerivAt
-  rw [ha.fderiv]
-  simp
 
 lemma pderiv4_pow {f : Vec4 → ℝ} {x : Vec4} (hf : DifferentiableAt ℝ f x)
     (n : ℕ) (μ : Fin 4) :
@@ -1394,93 +1388,11 @@ theorem bilinForm4_covDerivAlongVec4_killing_self
     ∀ x ∈ U, ∀ E : Vec4,
       bilinForm4 (g x) (covDerivAlongVec4 g E K x) E = 0 := by
   intro x hx E
-  have hgs : ∀ μ ν : Fin 4, g x μ ν = g x ν μ := fun μ ν =>
-    congr_fun (congr_fun (hSymm x hx) ν) μ
-  have hdg_sym : ∀ ν μ α : Fin 4,
-      pderiv4 ν (fun z => g z μ α) x = pderiv4 ν (fun z => g z α μ) x := by
-    intro ν μ α
-    have hev : (fun z => g z μ α) =ᶠ[nhds x] (fun z => g z α μ) := by
-      filter_upwards [hOpen.mem_nhds hx] with z hz
-      exact congr_fun (congr_fun (hSymm z hz) α) μ
-    unfold pderiv4
-    rw [hev.fderiv_eq]
-  have hmul_inv : g x * (g x)⁻¹ = 1 :=
-    (g x).mul_nonsing_inv (isUnit_iff_ne_zero.mpr (hDet x hx))
-  have hchris_low : ∀ α μ ν : Fin 4,
-      (∑ σ : Fin 4, g x α σ * christoffel4 g x σ μ ν) =
-        (1 / 2 : ℝ) * (pderiv4 μ (fun z => g z ν α) x +
-          pderiv4 ν (fun z => g z μ α) x -
-          pderiv4 α (fun z => g z μ ν) x) := by
-    intro α μ ν
-    unfold christoffel4
-    have hswap : (∑ σ : Fin 4, g x α σ *
-        ((1 / 2 : ℝ) * ∑ τ : Fin 4, (g x)⁻¹ σ τ *
-          (pderiv4 μ (fun z => g z ν τ) x +
-           pderiv4 ν (fun z => g z μ τ) x -
-           pderiv4 τ (fun z => g z μ ν) x))) =
-        (1 / 2 : ℝ) * ∑ τ : Fin 4,
-          (∑ σ : Fin 4, g x α σ * (g x)⁻¹ σ τ) *
-            (pderiv4 μ (fun z => g z ν τ) x +
-             pderiv4 ν (fun z => g z μ τ) x -
-             pderiv4 τ (fun z => g z μ ν) x) := by
-      simp only [Fin.sum_univ_four]
-      ring
-    rw [hswap]
-    have hdelta : ∀ τ : Fin 4, (∑ σ : Fin 4, g x α σ * (g x)⁻¹ σ τ) =
-        if α = τ then 1 else 0 := by
-      intro τ
-      have h1 := congr_fun (congr_fun hmul_inv α) τ
-      simpa [Matrix.mul_apply, Matrix.one_apply] using h1
-    simp [hdelta]
-  have hkill_quad : ∑ μ : Fin 4, ∑ α : Fin 4, E μ * E α * lieDerivMetric4 K g x μ α = 0 := by
-    apply Finset.sum_eq_zero; intro μ _
-    apply Finset.sum_eq_zero; intro α _
-    rw [hKill x hx μ α, mul_zero]
-  have hexp :
-      2 * bilinForm4 (g x) (covDerivAlongVec4 g E K x) E =
-        ∑ μ : Fin 4, ∑ α : Fin 4, E μ * E α * lieDerivMetric4 K g x μ α := by
-    have hcov_apply : ∀ σ : Fin 4,
-        (covDerivAlongVec4 g E K x) σ =
-          ∑ μ : Fin 4, E μ *
-            (pderiv4 μ (fun z => K z σ) x + ∑ ν : Fin 4, christoffel4 g x σ μ ν * K x ν) :=
-      fun _ => rfl
-    have hstep1 :
-        bilinForm4 (g x) (covDerivAlongVec4 g E K x) E =
-          (∑ μ : Fin 4, ∑ α : Fin 4, ∑ σ : Fin 4,
-            E μ * E α * g x α σ * pderiv4 μ (fun z => K z σ) x) +
-          (∑ μ : Fin 4, ∑ α : Fin 4, ∑ ν : Fin 4,
-            E μ * E α * K x ν * (∑ σ : Fin 4, g x α σ * christoffel4 g x σ μ ν)) := by
-      unfold bilinForm4
-      simp_rw [hcov_apply]
-      have hgs10 := hgs 1 0; have hgs20 := hgs 2 0; have hgs30 := hgs 3 0
-      have hgs21 := hgs 2 1; have hgs31 := hgs 3 1; have hgs32 := hgs 3 2
-      simp only [Fin.sum_univ_four, hgs10, hgs20, hgs30, hgs21, hgs31, hgs32]
-      ring
-    rw [hstep1]
-    simp_rw [hchris_low]
-    unfold lieDerivMetric4
-    have hgs10 := hgs 1 0; have hgs20 := hgs 2 0; have hgs30 := hgs 3 0
-    have hgs21 := hgs 2 1; have hgs31 := hgs 3 1; have hgs32 := hgs 3 2
-    have hd : ∀ ν : Fin 4,
-        pderiv4 ν (fun z => g z 1 0) x = pderiv4 ν (fun z => g z 0 1) x ∧
-        pderiv4 ν (fun z => g z 2 0) x = pderiv4 ν (fun z => g z 0 2) x ∧
-        pderiv4 ν (fun z => g z 3 0) x = pderiv4 ν (fun z => g z 0 3) x ∧
-        pderiv4 ν (fun z => g z 2 1) x = pderiv4 ν (fun z => g z 1 2) x ∧
-        pderiv4 ν (fun z => g z 3 1) x = pderiv4 ν (fun z => g z 1 3) x ∧
-        pderiv4 ν (fun z => g z 3 2) x = pderiv4 ν (fun z => g z 2 3) x :=
-      fun ν => ⟨hdg_sym ν 1 0, hdg_sym ν 2 0, hdg_sym ν 3 0,
-        hdg_sym ν 2 1, hdg_sym ν 3 1, hdg_sym ν 3 2⟩
-    rcases hd 0 with ⟨h0_10, h0_20, h0_30, h0_21, h0_31, h0_32⟩
-    rcases hd 1 with ⟨h1_10, h1_20, h1_30, h1_21, h1_31, h1_32⟩
-    rcases hd 2 with ⟨h2_10, h2_20, h2_30, h2_21, h2_31, h2_32⟩
-    rcases hd 3 with ⟨h3_10, h3_20, h3_30, h3_21, h3_31, h3_32⟩
-    simp only [Fin.sum_univ_four, hgs10, hgs20, hgs30, hgs21, hgs31, hgs32,
-      h0_10, h0_20, h0_30, h0_21, h0_31, h0_32,
-      h1_10, h1_20, h1_30, h1_21, h1_31, h1_32,
-      h2_10, h2_20, h2_30, h2_21, h2_31, h2_32,
-      h3_10, h3_20, h3_30, h3_21, h3_31, h3_32]
-    ring
-  linarith only [hexp, hkill_quad]
+  have h := killing_covDerivAlongVec4_eq_lieDerivMetric4 (K := K) hOpen hSymm hDet hx E E
+  have hz : bilinForm4 (lieDerivMetric4 K g x) E E = 0 := by
+    simp [bilinForm4, hKill x hx]
+  rw [hz] at h
+  linarith only [h]
 
 /-- Continuous linear map realizing `kerrSchildSphereEmbed4 a : Vec3 → Vec4`. -/
 def kerrSchildSphereEmbedCLM4 (a : ℝ) : Vec3 →L[ℝ] Vec4 :=
@@ -1570,33 +1482,8 @@ lemma bilinForm4_lorentzGrad4_left {g : Sym2Field4} {f : Vec4 → ℝ} {x : Vec4
     (hSymm : (g x).IsSymm) (hDet : (g x).det ≠ 0) (E : Vec4) :
     bilinForm4 (g x) (lorentzGrad4 g f x) E =
       ∑ μ : Fin 4, E μ * pderiv4 μ f x := by
-  have hgs : ∀ μ ν : Fin 4, g x μ ν = g x ν μ := fun μ ν =>
-    congr_fun (congr_fun hSymm ν) μ
-  have hmul_inv : g x * (g x)⁻¹ = 1 :=
-    (g x).mul_nonsing_inv (isUnit_iff_ne_zero.mpr hDet)
-  have hlg_apply : ∀ α : Fin 4,
-      (lorentzGrad4 g f x) α = ∑ ν : Fin 4, (g x)⁻¹ α ν * pderiv4 ν f x :=
-    fun _ => rfl
-  unfold bilinForm4
-  simp_rw [hlg_apply]
-  have hswap :
-      (∑ α : Fin 4, ∑ β : Fin 4,
-        g x α β * (∑ ν : Fin 4, (g x)⁻¹ α ν * pderiv4 ν f x) * E β) =
-      ∑ β : Fin 4, ∑ ν : Fin 4,
-        (∑ α : Fin 4, g x β α * (g x)⁻¹ α ν) * pderiv4 ν f x * E β := by
-    have hgs10 := hgs 1 0; have hgs20 := hgs 2 0; have hgs30 := hgs 3 0
-    have hgs21 := hgs 2 1; have hgs31 := hgs 3 1; have hgs32 := hgs 3 2
-    simp only [Fin.sum_univ_four, hgs10, hgs20, hgs30, hgs21, hgs31, hgs32]
-    ring
-  rw [hswap]
-  have hdelta : ∀ β ν : Fin 4, (∑ α : Fin 4, g x β α * (g x)⁻¹ α ν) =
-      if β = ν then 1 else 0 := by
-    intro β ν
-    have h1 := congr_fun (congr_fun hmul_inv β) ν
-    simpa [Matrix.mul_apply, Matrix.one_apply] using h1
-  simp_rw [hdelta]
-  simp only [Fin.sum_univ_four, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-  ring
+  rw [bilinForm4_lorentzGrad4_left_gnj hSymm hDet]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
 lemma kerrSchild_tangent_orthog_to_horizonGen {a : ℝ} (ha : 0 < a) {q : Vec3}
     (hq : q ∈ unitSphere2) {u : Vec3} (hqu : @inner ℝ Vec3 _ q u = 0) :
@@ -2003,40 +1890,6 @@ lemma mat3_inv_eq_explicit {M : Matrix (Fin 3) (Fin 3) ℝ} (hdet : M.det ≠ 0)
      rw [Matrix.det_fin_three];
      ring)
 
-private lemma differentiableAt_mat3InvExplicit {M : Vec3 → Matrix (Fin 3) (Fin 3) ℝ} {q : Vec3}
-    (hM : ∀ i j : Fin 3, DifferentiableAt ℝ (fun w => M w i j) q)
-    (hdet_d : DifferentiableAt ℝ (fun w => (M w).det) q)
-    (hdet_ne : (M q).det ≠ 0) (i j : Fin 3) :
-    DifferentiableAt ℝ (fun w => mat3InvExplicit (M w) i j) q := by
-  rcases fin3_cases i with rfl | rfl | rfl <;> rcases fin3_cases j with rfl | rfl | rfl
-  · simp only [mat3InvExplicit, Fin.isValue, ↓reduceIte]
-    exact differentiableAt_fun_div
-      (((hM 1 1).fun_mul (hM 2 2)).fun_sub ((hM 1 2).fun_mul (hM 2 1))) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      ((((hM 0 1).fun_mul (hM 2 2)).fun_sub ((hM 0 2).fun_mul (hM 2 1))).neg) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      (((hM 0 1).fun_mul (hM 1 2)).fun_sub ((hM 0 2).fun_mul (hM 1 1))) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      ((((hM 1 0).fun_mul (hM 2 2)).fun_sub ((hM 1 2).fun_mul (hM 2 0))).neg) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      (((hM 0 0).fun_mul (hM 2 2)).fun_sub ((hM 0 2).fun_mul (hM 2 0))) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      ((((hM 0 0).fun_mul (hM 1 2)).fun_sub ((hM 0 2).fun_mul (hM 1 0))).neg) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      (((hM 1 0).fun_mul (hM 2 1)).fun_sub ((hM 1 1).fun_mul (hM 2 0))) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      ((((hM 0 0).fun_mul (hM 2 1)).fun_sub ((hM 0 1).fun_mul (hM 2 0))).neg) hdet_d hdet_ne
-  · simp only [mat3InvExplicit, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    exact differentiableAt_fun_div
-      (((hM 0 0).fun_mul (hM 1 1)).fun_sub ((hM 0 1).fun_mul (hM 1 0))) hdet_d hdet_ne
-
 /-- **Exact identification of `sectionShiftParam3`, `sectionGeneratorVec4`, and vanishing of
 `sectionGeneratorAccel4`, `sectionSurfaceGravity3`, and `totalSurfaceGravityIntegral4` across all
 of `unitSphere2` (including both poles)**. -/
@@ -2118,20 +1971,10 @@ theorem kerrSchild_sectionSurfaceGravity_and_totalIntegral_eq_zero {a : ℝ} (ha
             rw [hbj, bilinForm4_symm hSymm]
     have hGinv_b : ∀ i : Fin 3, ∑ j : Fin 3, G⁻¹ i j * b j = u_rot i := by
       intro i
-      have hmul : G⁻¹ * G = 1 :=
-        G.nonsing_inv_mul (isUnit_iff_ne_zero.mpr hdet_pos.ne')
-      simp_rw [← hGu]
-      calc ∑ j : Fin 3, G⁻¹ i j * (∑ k : Fin 3, G j k * u_rot k)
-          = ∑ k : Fin 3, (∑ j : Fin 3, G⁻¹ i j * G j k) * u_rot k := by
-              simp only [Fin.sum_univ_three]; ring
-        _ = u_rot i := by
-              have hdelta : ∀ k : Fin 3, (∑ j : Fin 3, G⁻¹ i j * G j k) =
-                  if i = k then 1 else 0 := by
-                intro k
-                have h1 := congr_fun (congr_fun hmul i) k
-                simpa [Matrix.mul_apply, Matrix.one_apply] using h1
-              simp_rw [hdelta]
-              rcases fin3_cases i with rfl | rfl | rfl <;> simp
+      change (G⁻¹.mulVec b) i = _
+      have hb : b = G.mulVec (fun j => u_rot j) := funext fun j => (hGu j).symm
+      rw [hb, Matrix.mulVec_mulVec,
+        Matrix.nonsing_inv_mul G (isUnit_iff_ne_zero.mpr hdet_pos.ne'), Matrix.one_mulVec]
     have hshift_eq : sectionShiftParam3 g T ι q = u_rot := by
       dsimp [G, b] at hGinv_b
       unfold sectionShiftParam3
@@ -2153,129 +1996,11 @@ theorem kerrSchild_sectionSurfaceGravity_and_totalIntegral_eq_zero {a : ℝ} (ha
     have hdet_pos : 0 < (sectionGramMat3 g ι q).det :=
       sectionGramMat3_det_pos hq hSymm (fun u hu hne =>
         kerrSchildSphereEmbed4_spacelike ha hq hu hne)
-    -- Step A: Differentiability of `w ↦ sectionGeneratorVec4 g T ι w σ` at `q ∈ unitSphere2`
-    have hw_coord : ∀ i : Fin 3, DifferentiableAt ℝ (fun w : Vec3 => w i) q :=
-      fun i => (EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).differentiableAt
     have hι_diff : DifferentiableAt ℝ ι q :=
       (contDiff_kerrSchildSphereEmbed4 a).contDiffAt.differentiableAt (by simp)
-    have hgι_diff : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun w : Vec3 => g (ι w) μ ν) q := by
-      intro μ ν
-      have hg_at : DifferentiableAt ℝ (fun z : Vec4 => g z μ ν) (ι q) :=
-        ((contDiffOn_kerrSchildExtremalKerrMetric4 ha μ ν).contDiffAt
-          ((isOpen_kerrSchildDomain4 a).mem_nhds hp_H.1)).differentiableAt (by simp)
-      exact hg_at.comp q hι_diff
-    have hP_coord : ∀ j α : Fin 3,
-        DifferentiableAt ℝ (fun w : Vec3 => sphereTangentProj3 w (basisVec3 j) α) q := by
-      intro j α
-      have hfn : (fun w : Vec3 => sphereTangentProj3 w (basisVec3 j) α) =
-          fun w : Vec3 => (basisVec3 j α) - (w 0 * basisVec3 j 0 + w 1 * basisVec3 j 1 +
-            w 2 * basisVec3 j 2) * w α := by
-        ext w
-        unfold sphereTangentProj3
-        change (basisVec3 j) α - (@inner ℝ Vec3 _ w (basisVec3 j)) * w α = _
-        rw [vec3_inner_eq_sum, Fin.sum_univ_three]
-      rw [hfn]
-      exact (differentiableAt_const _).fun_sub
-        (((((hw_coord 0).fun_mul (differentiableAt_const _)).fun_add
-          ((hw_coord 1).fun_mul (differentiableAt_const _))).fun_add
-          ((hw_coord 2).fun_mul (differentiableAt_const _))).fun_mul (hw_coord α))
-    have hdιP_coord : ∀ j : Fin 3, ∀ μ : Fin 4,
-        DifferentiableAt ℝ (fun w : Vec3 =>
-          (fderiv ℝ ι w (sphereTangentProj3 w (basisVec3 j))) μ) q := by
-      intro j μ
-      dsimp [ι]
-      simp_rw [fderiv_kerrSchildSphereEmbed4]
-      rcases fin4_cases μ with rfl | rfl | rfl | rfl
-      · exact differentiableAt_const 0
-      · exact (differentiableAt_const (Real.sqrt 2 * a)).fun_mul (hP_coord j 0)
-      · exact (differentiableAt_const (Real.sqrt 2 * a)).fun_mul (hP_coord j 1)
-      · exact (differentiableAt_const a).fun_mul (hP_coord j 2)
-    have hG_diff : ∀ i j : Fin 3,
-        DifferentiableAt ℝ (fun w : Vec3 => sectionGramMat3 g ι w i j) q := by
-      intro i j
-      unfold sectionGramMat3 bilinForm4
-      exact ((hw_coord i).fun_mul (hw_coord j)).fun_add
-        (DifferentiableAt.fun_sum fun μ _ =>
-          DifferentiableAt.fun_sum fun ν _ =>
-            ((hgι_diff μ ν).fun_mul (hdιP_coord i μ)).fun_mul (hdιP_coord j ν))
-    have hdetG_diff : DifferentiableAt ℝ (fun w : Vec3 => (sectionGramMat3 g ι w).det) q := by
-      have hfn : (fun w : Vec3 => (sectionGramMat3 g ι w).det) = fun w =>
-          sectionGramMat3 g ι w 0 0 *
-            (sectionGramMat3 g ι w 1 1 * sectionGramMat3 g ι w 2 2 -
-             sectionGramMat3 g ι w 1 2 * sectionGramMat3 g ι w 2 1) -
-          sectionGramMat3 g ι w 0 1 *
-            (sectionGramMat3 g ι w 1 0 * sectionGramMat3 g ι w 2 2 -
-             sectionGramMat3 g ι w 1 2 * sectionGramMat3 g ι w 2 0) +
-          sectionGramMat3 g ι w 0 2 *
-            (sectionGramMat3 g ι w 1 0 * sectionGramMat3 g ι w 2 1 -
-             sectionGramMat3 g ι w 1 1 * sectionGramMat3 g ι w 2 0) := by
-        ext w; rw [Matrix.det_fin_three]; ring
-      rw [hfn]
-      exact (((hG_diff 0 0).fun_mul
-        (((hG_diff 1 1).fun_mul (hG_diff 2 2)).fun_sub
-          ((hG_diff 1 2).fun_mul (hG_diff 2 1)))).fun_sub
-        ((hG_diff 0 1).fun_mul
-          (((hG_diff 1 0).fun_mul (hG_diff 2 2)).fun_sub
-            ((hG_diff 1 2).fun_mul (hG_diff 2 0))))).fun_add
-        ((hG_diff 0 2).fun_mul
-          (((hG_diff 1 0).fun_mul (hG_diff 2 1)).fun_sub
-            ((hG_diff 1 1).fun_mul (hG_diff 2 0))))
-    have hGinv_diff : ∀ i j : Fin 3,
-        DifferentiableAt ℝ (fun w : Vec3 => (sectionGramMat3 g ι w)⁻¹ i j) q := by
-      intro i j
-      have hev : (fun w : Vec3 => (sectionGramMat3 g ι w)⁻¹ i j) =ᶠ[nhds q]
-          (fun w : Vec3 => mat3InvExplicit (sectionGramMat3 g ι w) i j) := by
-        filter_upwards [hdetG_diff.continuousAt.eventually_ne hdet_pos.ne'] with w hw
-        rw [mat3_inv_eq_explicit hw]
-      have h_exp : DifferentiableAt ℝ
-          (fun w : Vec3 => mat3InvExplicit (sectionGramMat3 g ι w) i j) q :=
-        differentiableAt_mat3InvExplicit hG_diff hdetG_diff hdet_pos.ne' i j
-      exact (hev.symm.hasFDerivAt_iff.mp h_exp.hasFDerivAt).differentiableAt
-    have hb_diff : ∀ j : Fin 3,
-        DifferentiableAt ℝ (fun w : Vec3 =>
-          bilinForm4 (g (ι w)) (T (ι w))
-            (fderiv ℝ ι w (sphereTangentProj3 w (basisVec3 j)))) q := by
-      intro j
-      unfold bilinForm4
-      exact DifferentiableAt.fun_sum fun μ _ =>
-        DifferentiableAt.fun_sum fun ν _ =>
-          ((hgι_diff μ ν).fun_mul (differentiableAt_const (basisVec4 0 μ))).fun_mul
-            (hdιP_coord j ν)
-    have hus_coord_diff : ∀ α : Fin 3,
-        DifferentiableAt ℝ (fun w : Vec3 => sectionShiftParam3 g T ι w α) q := by
-      intro α
-      have hfn : (fun w : Vec3 => sectionShiftParam3 g T ι w α) = fun w =>
-          ∑ i : Fin 3, (∑ j : Fin 3, (sectionGramMat3 g ι w)⁻¹ i j *
-            bilinForm4 (g (ι w)) (T (ι w))
-              (fderiv ℝ ι w (sphereTangentProj3 w (basisVec3 j)))) *
-            sphereTangentProj3 w (basisVec3 i) α := by
-        ext w
-        unfold sectionShiftParam3
-        dsimp only
-        conv_lhs => rw [Fin.sum_univ_three]
-        conv_rhs => rw [Fin.sum_univ_three]
-        rfl
-      rw [hfn]
-      exact DifferentiableAt.fun_sum fun i _ =>
-        (DifferentiableAt.fun_sum fun j _ => (hGinv_diff i j).fun_mul (hb_diff j)).fun_mul
-          (hP_coord i α)
-    have hn0_diff : ∀ σ : Fin 4,
-        DifferentiableAt ℝ (fun w : Vec3 => sectionGeneratorVec4 g T ι w σ) q := by
-      intro σ
-      have hfn : (fun w : Vec3 => sectionGeneratorVec4 g T ι w σ) = fun w =>
-          basisVec4 0 σ - (ι (sectionShiftParam3 g T ι w)) σ := by
-        ext w
-        unfold sectionGeneratorVec4 sectionShiftVec4
-        dsimp [ι]
-        rw [fderiv_kerrSchildSphereEmbed4]
-        rfl
-      rw [hfn]
-      refine (differentiableAt_const _).fun_sub ?_
-      rcases fin4_cases σ with rfl | rfl | rfl | rfl
-      · exact differentiableAt_const 0
-      · exact (differentiableAt_const (Real.sqrt 2 * a)).fun_mul (hus_coord_diff 0)
-      · exact (differentiableAt_const (Real.sqrt 2 * a)).fun_mul (hus_coord_diff 1)
-      · exact (differentiableAt_const a).fun_mul (hus_coord_diff 2)
+    have hn0_diff := differentiableAt_sectionGenerator_coord (T := T)
+      (isOpen_kerrSchildDomain4 a) hp_H.1 hdet_pos.ne' (contDiffOn_kerrSchildExtremalKerrMetric4 ha)
+      (by exact contDiffOn_const) (contDiff_kerrSchildSphereEmbed4 a)
     -- Step B: Differentiate along the `S¹` curve `γ(θ) ∈ unitSphere2` through `q`
     let γ : ℝ → Vec3 := fun θ =>
       mkVec3 (Real.cos θ * q 0 + Real.sin θ * q 1)
@@ -2451,18 +2176,6 @@ private lemma contDiffAt_pderiv4 {f : Vec4 → ℝ} {x : Vec4}
   let ev : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec4 μ)
   exact ev.contDiff.contDiffAt.comp x (hf.fderiv_right (m := (⊤ : ℕ∞)) (by simp))
 
-private lemma contDiffOn_pderiv4 {f : Vec4 → ℝ} {U : Set Vec4}
-    (hU : IsOpen U) (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (μ : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (pderiv4 μ f) U := by
-  intro z hz
-  exact (contDiffAt_pderiv4 (hf.contDiffAt (hU.mem_nhds hz)) μ).contDiffWithinAt
-
-private lemma pderiv4_congr_of_eventuallyEq {f₁ f₂ : Vec4 → ℝ} {x : Vec4}
-    (h : f₁ =ᶠ[nhds x] f₂) (μ : Fin 4) :
-    pderiv4 μ f₁ x = pderiv4 μ f₂ x := by
-  change fderiv ℝ f₁ x (basisVec4 μ) = fderiv ℝ f₂ x (basisVec4 μ)
-  rw [h.fderiv_eq]
-
 private lemma dpow {f : Vec4 → ℝ} {x : Vec4}
     (hf : DifferentiableAt ℝ f x) (n : ℕ) :
     DifferentiableAt ℝ (fun z => (f z) ^ n) x := hf.pow n
@@ -2497,7 +2210,7 @@ private lemma minkowskiBox4_const_mul (c : ℝ) {f : Vec4 → ℝ} {U : Set Vec4
       exact pderiv4_const_mul c ((hf.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)) σ
     have hpeq : pderiv4 σ (pderiv4 σ (fun z => c * f z)) x =
         pderiv4 σ (fun z => c * pderiv4 σ f z) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     rw [hpeq, pderiv4_const_mul c
       ((contDiffAt_pderiv4 (hf.contDiffAt (hU.mem_nhds hx)) σ).differentiableAt (by simp)) σ]
   simp_rw [hterm]
@@ -2525,7 +2238,7 @@ private lemma minkowskiBox4_mul {f₁ f₂ : Vec4 → ℝ} {U : Set Vec4}
         ((hf₂.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)) σ
     have hpeq : pderiv4 σ (pderiv4 σ (fun z => f₁ z * f₂ z)) x =
         pderiv4 σ (fun z => pderiv4 σ f₁ z * f₂ z + f₁ z * pderiv4 σ f₂ z) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     have hd1 : DifferentiableAt ℝ f₁ x :=
       (hf₁.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
     have hd2 : DifferentiableAt ℝ f₂ x :=
@@ -2575,7 +2288,7 @@ private lemma minkowskiBox4_of_radial_decomp (a : ℝ) {Φ α : Vec4 → ℝ}
       exact hdecomp z hz μ
     have hpeq : pderiv4 μ (pderiv4 μ Φ) x =
         pderiv4 μ (fun z => α z * pderiv4 μ (kerrSchildRadius4 a) z + β μ z) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     have hpdr : DifferentiableAt ℝ (pderiv4 μ (kerrSchildRadius4 a)) x :=
       (contDiffAt_pderiv4
         ((contDiffOn_kerrSchildRadius4 a).contDiffAt (hopen.mem_nhds hx)) μ).differentiableAt
@@ -2638,6 +2351,125 @@ private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
           (f₂ := fun _ => a ^ 2) ((dpow hrd 2)) (differentiableAt_const (a ^ 2)),
         pderiv4_pow hrd 1, pderiv4_const]
     dsimp [r]; ring
+  -- The axial parts of the profile and of the last covector component
+  -- have the same contraction, independently of their radial coefficients.
+  have haxial (A B : ℝ) (γ : Vec4 → ℝ) :
+      (∑ μ : Fin 4, minkowskiMat4 μ μ *
+        ((A * pderiv4 μ (kerrSchildRadius4 a) x + B * (if μ = 3 then 1 else 0)) *
+          pderiv4 μ (kerrSchildRadius4 a) x + (if μ = 3 then 1 else 0) * pderiv4 μ γ x)) =
+      A * (∑ μ : Fin 4, minkowskiMat4 μ μ * (pderiv4 μ (kerrSchildRadius4 a) x) ^ 2) +
+        B * pderiv4 3 (kerrSchildRadius4 a) x + pderiv4 3 γ x := by
+    simp only [Fin.sum_univ_four, minkowskiMat4, Matrix.diagonal_apply, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.reduceEq, ↓reduceIte]
+    ring
+  -- Rotating the two equatorial indices reverses the spin term. Keep the
+  -- common radius fixed and differentiate the two components just once.
+  have hequatorial (i j : Fin 4) (b : ℝ)
+      (hij : (i = 1 ∧ j = 2 ∧ b = a) ∨ (i = 2 ∧ j = 1 ∧ b = -a)) :
+      minkowskiBox4 (fun z => kerrSchildNullCov4 a z i) x =
+        -(2 * r ^ 2 / S_KS) * kerrSchildNullCov4 a x i := by
+    let numα : Vec4 → ℝ := fun z =>
+      (a ^ 2 - (kerrSchildRadius4 a z) ^ 2) * z i - 2 * b * kerrSchildRadius4 a z * z j
+    let denRA2 : Vec4 → ℝ := fun z => ((kerrSchildRadius4 a z) ^ 2 + a ^ 2) ^ 2
+    let α : Vec4 → ℝ := fun z => numα z / denRA2 z
+    let γ₁ : Vec4 → ℝ := fun z => kerrSchildRadius4 a z / ((kerrSchildRadius4 a z) ^ 2 + a ^ 2)
+    let γ₂ : Vec4 → ℝ := fun z => b / ((kerrSchildRadius4 a z) ^ 2 + a ^ 2)
+    let β : Fin 4 → Vec4 → ℝ := fun μ z =>
+      (if μ = i then (1 : ℝ) else 0) * γ₁ z + (if μ = j then (1 : ℝ) else 0) * γ₂ z
+    have hnumα_d : DifferentiableAt ℝ numα x :=
+      (((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))).fun_mul (hcd i)).fun_sub
+        (((differentiableAt_const (2 * b)).fun_mul hrd).fun_mul (hcd j))
+    have hdenRA2_d : DifferentiableAt ℝ denRA2 x := (dpow hra_d 2)
+    have hdenRA2_ne : denRA2 x ≠ 0 := pow_ne_zero 2 hra_pos.ne'
+    have hα_d : DifferentiableAt ℝ α x := differentiableAt_fun_div hnumα_d hdenRA2_d hdenRA2_ne
+    have hγ₁_d : DifferentiableAt ℝ γ₁ x := differentiableAt_fun_div hrd hra_d hra_pos.ne'
+    have hγ₂_d : DifferentiableAt ℝ γ₂ x :=
+      differentiableAt_fun_div (differentiableAt_const b) hra_d hra_pos.ne'
+    have hβ_d : ∀ μ : Fin 4, DifferentiableAt ℝ (β μ) x := fun μ =>
+      ((differentiableAt_const _).fun_mul hγ₁_d).fun_add ((differentiableAt_const _).fun_mul hγ₂_d)
+    have hdec : ∀ z ∈ kerrSchildPosDomain4 a, ∀ μ : Fin 4,
+        pderiv4 μ (fun w => kerrSchildNullCov4 a w i) z =
+          α z * pderiv4 μ (kerrSchildRadius4 a) z + β μ z := by
+      intro z hz μ
+      have hraz : 0 < (kerrSchildRadius4 a z) ^ 2 + a ^ 2 := by
+        have hrz : 0 < kerrSchildRadius4 a z := hz; positivity
+      dsimp [α, β, γ₁, γ₂, numα, denRA2]
+      rcases hij with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+      · rw [(pderiv4_kerrSchildProfile_and_nullCov ha hz μ).2.2.1]
+        field_simp [hraz.ne']
+      · rw [(pderiv4_kerrSchildProfile_and_nullCov ha hz μ).2.2.2.1]
+        field_simp [hraz.ne']
+        ring
+    rw [minkowskiBox4_of_radial_decomp a hx hα_d hβ_d hdec, hbox_r']
+    have hdα : ∀ μ : Fin 4,
+        pderiv4 μ α x =
+          (((-2 * r * x i - 2 * b * x j) * (r ^ 2 + a ^ 2) ^ 2 -
+            ((a ^ 2 - r ^ 2) * x i - 2 * b * r * x j) * (4 * r * (r ^ 2 + a ^ 2))) /
+            (r ^ 2 + a ^ 2) ^ 4) * pderiv4 μ (kerrSchildRadius4 a) x +
+          ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * (if μ = i then 1 else 0) +
+          (-2 * b * r / (r ^ 2 + a ^ 2) ^ 2) * (if μ = j then 1 else 0) := by
+      intro μ
+      have hd_numα : pderiv4 μ numα x =
+          (-2 * r * x i - 2 * b * x j) * pderiv4 μ (kerrSchildRadius4 a) x +
+            (a ^ 2 - r ^ 2) * (if μ = i then 1 else 0) -
+            2 * b * r * (if μ = j then 1 else 0) := by
+        dsimp [numα]
+        rw [pderiv4_sub
+              (((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))).fun_mul (hcd i))
+              (((differentiableAt_const (2 * b)).fun_mul hrd).fun_mul (hcd j)),
+            pderiv4_mul ((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))) (hcd i),
+            pderiv4_sub (differentiableAt_const (a ^ 2)) ((dpow hrd 2)),
+            pderiv4_const, pderiv4_pow hrd 1, pderiv4_coord μ i x,
+            pderiv4_mul ((differentiableAt_const (2 * b)).fun_mul hrd) (hcd j),
+            pderiv4_const_mul (2 * b) hrd, pderiv4_coord μ j x]
+        dsimp [r]; ring
+      have hd_denRA2 : pderiv4 μ denRA2 x =
+          4 * r * (r ^ 2 + a ^ 2) * pderiv4 μ (kerrSchildRadius4 a) x := by
+        dsimp [denRA2]; rw [pderiv4_pow hra_d 1, hdra μ]; ring
+      dsimp [α]
+      rw [pderiv4_div hnumα_d hdenRA2_d hdenRA2_ne, hd_numα, hd_denRA2]
+      dsimp [numα, denRA2, r]
+      field_simp [hra_pos.ne']
+      ring
+    have hdβ : ∀ μ : Fin 4,
+        pderiv4 μ (β μ) x =
+          (if μ = i then (1 : ℝ) else 0) * pderiv4 μ γ₁ x +
+            (if μ = j then (1 : ℝ) else 0) * pderiv4 μ γ₂ x := by
+      intro μ
+      dsimp [β]
+      rw [pderiv4_add ((differentiableAt_const _).fun_mul hγ₁_d)
+            ((differentiableAt_const _).fun_mul hγ₂_d),
+          pderiv4_const_mul _ hγ₁_d, pderiv4_const_mul _ hγ₂_d]
+    have hdγ₁ : pderiv4 i γ₁ x =
+        (a ^ 2 - r ^ 2) * pderiv4 i (kerrSchildRadius4 a) x / (r ^ 2 + a ^ 2) ^ 2 := by
+      dsimp [γ₁]
+      rw [pderiv4_div hrd hra_d hra_pos.ne', hdra i]
+      dsimp [r]; ring
+    have hdγ₂ : pderiv4 j γ₂ x =
+        -2 * b * r * pderiv4 j (kerrSchildRadius4 a) x / (r ^ 2 + a ^ 2) ^ 2 := by
+      dsimp [γ₂]
+      rw [pderiv4_div (differentiableAt_const b) hra_d hra_pos.ne', pderiv4_const, hdra j]
+      dsimp [r]; ring
+    simp_rw [hdα, hdβ]
+    have hsplit (A B C : ℝ) :
+        (∑ μ : Fin 4, minkowskiMat4 μ μ *
+          ((A * pderiv4 μ (kerrSchildRadius4 a) x + B * (if μ = i then 1 else 0) +
+            C * (if μ = j then 1 else 0)) * pderiv4 μ (kerrSchildRadius4 a) x +
+            ((if μ = i then (1 : ℝ) else 0) * pderiv4 μ γ₁ x +
+             (if μ = j then (1 : ℝ) else 0) * pderiv4 μ γ₂ x))) =
+        A * (∑ μ : Fin 4, minkowskiMat4 μ μ * (pderiv4 μ (kerrSchildRadius4 a) x) ^ 2) +
+          B * pderiv4 i (kerrSchildRadius4 a) x + C * pderiv4 j (kerrSchildRadius4 a) x +
+          pderiv4 i γ₁ x + pderiv4 j γ₂ x := by
+      rcases hij with ⟨rfl, rfl, _⟩ | ⟨rfl, rfl, _⟩ <;>
+        simp only [Fin.sum_univ_four, minkowskiMat4, Matrix.diagonal_apply, Fin.isValue,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.reduceEq, ↓reduceIte] <;>
+        ring
+    rw [hsplit, hgrad_r, hdγ₁, hdγ₂]
+    rcases hij with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+      rw [hdr1, hdr2] <;>
+      simp only [kerrSchildNullCov4, Fin.isValue, Matrix.cons_val] <;>
+      dsimp [α, numα, denRA2, r, S_KS] at hra_pos hS_pos ⊢ <;>
+      field_simp [hra_pos.ne', hS_pos.ne'] <;> ring
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- 1. □_η H = 0
     let numα : Vec4 → ℝ := fun z =>
@@ -2730,26 +2562,7 @@ private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
       rw [pderiv4_div hnumγ_d hdenS2_d hdenS2_ne, hd_numγ, hd_denS2]
       dsimp [numγ, denS2, r, S_KS]; ring
     simp_rw [hdα, hdβ]
-    have hsplit :
-        (∑ μ : Fin 4, minkowskiMat4 μ μ *
-          (((2 * a * r * (-3 * r ^ 4 + 3 * a ^ 2 * (x 3) ^ 2) * S_KS ^ 2 -
-              a * r ^ 2 * (-r ^ 4 + 3 * a ^ 2 * (x 3) ^ 2) * (8 * r ^ 3 * S_KS)) / S_KS ^ 4 *
-              pderiv4 μ (kerrSchildRadius4 a) x +
-            (6 * a ^ 3 * r ^ 2 * x 3 * S_KS ^ 2 -
-              a * r ^ 2 * (-r ^ 4 + 3 * a ^ 2 * (x 3) ^ 2) * (4 * a ^ 2 * x 3 * S_KS)) / S_KS ^ 4 *
-              (if μ = 3 then 1 else 0)) * pderiv4 μ (kerrSchildRadius4 a) x +
-            (if μ = 3 then (1 : ℝ) else 0) * pderiv4 μ γ x)) =
-        ((2 * a * r * (-3 * r ^ 4 + 3 * a ^ 2 * (x 3) ^ 2) * S_KS ^ 2 -
-            a * r ^ 2 * (-r ^ 4 + 3 * a ^ 2 * (x 3) ^ 2) * (8 * r ^ 3 * S_KS)) / S_KS ^ 4) *
-          (∑ μ : Fin 4, minkowskiMat4 μ μ * (pderiv4 μ (kerrSchildRadius4 a) x) ^ 2) +
-        ((6 * a ^ 3 * r ^ 2 * x 3 * S_KS ^ 2 -
-            a * r ^ 2 * (-r ^ 4 + 3 * a ^ 2 * (x 3) ^ 2) * (4 * a ^ 2 * x 3 * S_KS)) / S_KS ^ 4) *
-          pderiv4 3 (kerrSchildRadius4 a) x +
-        pderiv4 3 γ x := by
-      simp only [Fin.sum_univ_four, minkowskiMat4, Matrix.diagonal_apply, Fin.isValue,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.reduceEq, ↓reduceIte]
-      ring
-    rw [hsplit, hgrad_r, hdγ3, hdr3]
+    rw [haxial, hgrad_r, hdγ3, hdr3]
     dsimp [α, numα, denS2, r, S_KS] at hS_pos ⊢
     field_simp [hS_pos.ne']
     ring
@@ -2761,217 +2574,8 @@ private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
         ext z; exact pderiv4_const 1 σ z
       rw [heq, pderiv4_const]
     simp [h0]
-  · -- 3. □_η ℓ_1 = -(2 r² / S_KS) ℓ_1
-    let numα : Vec4 → ℝ := fun z =>
-      (a ^ 2 - (kerrSchildRadius4 a z) ^ 2) * z 1 - 2 * a * kerrSchildRadius4 a z * z 2
-    let denRA2 : Vec4 → ℝ := fun z => ((kerrSchildRadius4 a z) ^ 2 + a ^ 2) ^ 2
-    let α : Vec4 → ℝ := fun z => numα z / denRA2 z
-    let γ₁ : Vec4 → ℝ := fun z => kerrSchildRadius4 a z / ((kerrSchildRadius4 a z) ^ 2 + a ^ 2)
-    let γ₂ : Vec4 → ℝ := fun z => a / ((kerrSchildRadius4 a z) ^ 2 + a ^ 2)
-    let β : Fin 4 → Vec4 → ℝ := fun μ z =>
-      (if μ = 1 then (1 : ℝ) else 0) * γ₁ z + (if μ = 2 then (1 : ℝ) else 0) * γ₂ z
-    have hnumα_d : DifferentiableAt ℝ numα x :=
-      (((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))).fun_mul (hcd 1)).fun_sub
-        (((differentiableAt_const (2 * a)).fun_mul hrd).fun_mul (hcd 2))
-    have hdenRA2_d : DifferentiableAt ℝ denRA2 x := (dpow hra_d 2)
-    have hdenRA2_ne : denRA2 x ≠ 0 := pow_ne_zero 2 hra_pos.ne'
-    have hα_d : DifferentiableAt ℝ α x := differentiableAt_fun_div hnumα_d hdenRA2_d hdenRA2_ne
-    have hγ₁_d : DifferentiableAt ℝ γ₁ x := differentiableAt_fun_div hrd hra_d hra_pos.ne'
-    have hγ₂_d : DifferentiableAt ℝ γ₂ x :=
-      differentiableAt_fun_div (differentiableAt_const a) hra_d hra_pos.ne'
-    have hβ_d : ∀ μ : Fin 4, DifferentiableAt ℝ (β μ) x := fun μ =>
-      ((differentiableAt_const _).fun_mul hγ₁_d).fun_add ((differentiableAt_const _).fun_mul hγ₂_d)
-    have hdec : ∀ z ∈ kerrSchildPosDomain4 a, ∀ μ : Fin 4,
-        pderiv4 μ (fun w => kerrSchildNullCov4 a w 1) z =
-          α z * pderiv4 μ (kerrSchildRadius4 a) z + β μ z := by
-      intro z hz μ
-      rw [(pderiv4_kerrSchildProfile_and_nullCov ha hz μ).2.2.1]
-      have hraz : 0 < (kerrSchildRadius4 a z) ^ 2 + a ^ 2 := by
-        have hrz : 0 < kerrSchildRadius4 a z := hz; positivity
-      dsimp [α, β, γ₁, γ₂, numα, denRA2]
-      field_simp [hraz.ne']
-    rw [minkowskiBox4_of_radial_decomp a hx hα_d hβ_d hdec, hbox_r']
-    have hdα : ∀ μ : Fin 4,
-        pderiv4 μ α x =
-          (((-2 * r * x 1 - 2 * a * x 2) * (r ^ 2 + a ^ 2) ^ 2 -
-            ((a ^ 2 - r ^ 2) * x 1 - 2 * a * r * x 2) * (4 * r * (r ^ 2 + a ^ 2))) /
-            (r ^ 2 + a ^ 2) ^ 4) * pderiv4 μ (kerrSchildRadius4 a) x +
-          ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 1 then 1 else 0) +
-          (-2 * a * r / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 2 then 1 else 0) := by
-      intro μ
-      have hd_numα : pderiv4 μ numα x =
-          (-2 * r * x 1 - 2 * a * x 2) * pderiv4 μ (kerrSchildRadius4 a) x +
-            (a ^ 2 - r ^ 2) * (if μ = 1 then 1 else 0) -
-            2 * a * r * (if μ = 2 then 1 else 0) := by
-        dsimp [numα]
-        rw [pderiv4_sub
-              (((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))).fun_mul (hcd 1))
-              (((differentiableAt_const (2 * a)).fun_mul hrd).fun_mul (hcd 2)),
-            pderiv4_mul ((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))) (hcd 1),
-            pderiv4_sub (differentiableAt_const (a ^ 2)) ((dpow hrd 2)),
-            pderiv4_const, pderiv4_pow hrd 1, pderiv4_coord μ 1 x,
-            pderiv4_mul ((differentiableAt_const (2 * a)).fun_mul hrd) (hcd 2),
-            pderiv4_const_mul (2 * a) hrd, pderiv4_coord μ 2 x]
-        dsimp [r]; ring
-      have hd_denRA2 : pderiv4 μ denRA2 x =
-          4 * r * (r ^ 2 + a ^ 2) * pderiv4 μ (kerrSchildRadius4 a) x := by
-        dsimp [denRA2]; rw [pderiv4_pow hra_d 1, hdra μ]; ring
-      dsimp [α]
-      rw [pderiv4_div hnumα_d hdenRA2_d hdenRA2_ne, hd_numα, hd_denRA2]
-      dsimp [numα, denRA2, r]
-      field_simp [hra_pos.ne']
-      ring
-    have hdβ : ∀ μ : Fin 4,
-        pderiv4 μ (β μ) x =
-          (if μ = 1 then (1 : ℝ) else 0) * pderiv4 μ γ₁ x +
-            (if μ = 2 then (1 : ℝ) else 0) * pderiv4 μ γ₂ x := by
-      intro μ
-      dsimp [β]
-      rw [pderiv4_add ((differentiableAt_const _).fun_mul hγ₁_d)
-            ((differentiableAt_const _).fun_mul hγ₂_d),
-          pderiv4_const_mul _ hγ₁_d, pderiv4_const_mul _ hγ₂_d]
-    have hdγ₁ : pderiv4 1 γ₁ x =
-        (a ^ 2 - r ^ 2) * pderiv4 1 (kerrSchildRadius4 a) x / (r ^ 2 + a ^ 2) ^ 2 := by
-      dsimp [γ₁]
-      rw [pderiv4_div hrd hra_d hra_pos.ne', hdra 1]
-      dsimp [r]; ring
-    have hdγ₂ : pderiv4 2 γ₂ x =
-        -2 * a * r * pderiv4 2 (kerrSchildRadius4 a) x / (r ^ 2 + a ^ 2) ^ 2 := by
-      dsimp [γ₂]
-      rw [pderiv4_div (differentiableAt_const a) hra_d hra_pos.ne', pderiv4_const, hdra 2]
-      dsimp [r]; ring
-    simp_rw [hdα, hdβ]
-    have hsplit :
-        (∑ μ : Fin 4, minkowskiMat4 μ μ *
-          ((((-2 * r * x 1 - 2 * a * x 2) * (r ^ 2 + a ^ 2) ^ 2 -
-              ((a ^ 2 - r ^ 2) * x 1 - 2 * a * r * x 2) * (4 * r * (r ^ 2 + a ^ 2))) /
-              (r ^ 2 + a ^ 2) ^ 4 * pderiv4 μ (kerrSchildRadius4 a) x +
-            ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 1 then 1 else 0) +
-            (-2 * a * r / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 2 then 1 else 0)) *
-              pderiv4 μ (kerrSchildRadius4 a) x +
-            ((if μ = 1 then (1 : ℝ) else 0) * pderiv4 μ γ₁ x +
-              (if μ = 2 then (1 : ℝ) else 0) * pderiv4 μ γ₂ x))) =
-        (((-2 * r * x 1 - 2 * a * x 2) * (r ^ 2 + a ^ 2) ^ 2 -
-            ((a ^ 2 - r ^ 2) * x 1 - 2 * a * r * x 2) * (4 * r * (r ^ 2 + a ^ 2))) /
-            (r ^ 2 + a ^ 2) ^ 4) *
-          (∑ μ : Fin 4, minkowskiMat4 μ μ * (pderiv4 μ (kerrSchildRadius4 a) x) ^ 2) +
-        ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * pderiv4 1 (kerrSchildRadius4 a) x +
-        (-2 * a * r / (r ^ 2 + a ^ 2) ^ 2) * pderiv4 2 (kerrSchildRadius4 a) x +
-        pderiv4 1 γ₁ x + pderiv4 2 γ₂ x := by
-      simp only [Fin.sum_univ_four, minkowskiMat4, Matrix.diagonal_apply, Fin.isValue,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.reduceEq, ↓reduceIte]
-      ring
-    rw [hsplit, hgrad_r, hdγ₁, hdγ₂, hdr1, hdr2]
-    simp only [kerrSchildNullCov4, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero]
-    dsimp [α, numα, denRA2, r, S_KS] at hra_pos hS_pos ⊢
-    field_simp [hra_pos.ne', hS_pos.ne']
-    ring
-  · -- 4. □_η ℓ_2 = -(2 r² / S_KS) ℓ_2
-    let numα : Vec4 → ℝ := fun z =>
-      (a ^ 2 - (kerrSchildRadius4 a z) ^ 2) * z 2 + 2 * a * kerrSchildRadius4 a z * z 1
-    let denRA2 : Vec4 → ℝ := fun z => ((kerrSchildRadius4 a z) ^ 2 + a ^ 2) ^ 2
-    let α : Vec4 → ℝ := fun z => numα z / denRA2 z
-    let γ₂ : Vec4 → ℝ := fun z => kerrSchildRadius4 a z / ((kerrSchildRadius4 a z) ^ 2 + a ^ 2)
-    let γ₁ : Vec4 → ℝ := fun z => -a / ((kerrSchildRadius4 a z) ^ 2 + a ^ 2)
-    let β : Fin 4 → Vec4 → ℝ := fun μ z =>
-      (if μ = 1 then (1 : ℝ) else 0) * γ₁ z + (if μ = 2 then (1 : ℝ) else 0) * γ₂ z
-    have hnumα_d : DifferentiableAt ℝ numα x :=
-      (((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))).fun_mul (hcd 2)).fun_add
-        (((differentiableAt_const (2 * a)).fun_mul hrd).fun_mul (hcd 1))
-    have hdenRA2_d : DifferentiableAt ℝ denRA2 x := (dpow hra_d 2)
-    have hdenRA2_ne : denRA2 x ≠ 0 := pow_ne_zero 2 hra_pos.ne'
-    have hα_d : DifferentiableAt ℝ α x := differentiableAt_fun_div hnumα_d hdenRA2_d hdenRA2_ne
-    have hγ₂_d : DifferentiableAt ℝ γ₂ x := differentiableAt_fun_div hrd hra_d hra_pos.ne'
-    have hγ₁_d : DifferentiableAt ℝ γ₁ x :=
-      differentiableAt_fun_div (differentiableAt_const (-a)) hra_d hra_pos.ne'
-    have hβ_d : ∀ μ : Fin 4, DifferentiableAt ℝ (β μ) x := fun μ =>
-      ((differentiableAt_const _).fun_mul hγ₁_d).fun_add ((differentiableAt_const _).fun_mul hγ₂_d)
-    have hdec : ∀ z ∈ kerrSchildPosDomain4 a, ∀ μ : Fin 4,
-        pderiv4 μ (fun w => kerrSchildNullCov4 a w 2) z =
-          α z * pderiv4 μ (kerrSchildRadius4 a) z + β μ z := by
-      intro z hz μ
-      rw [(pderiv4_kerrSchildProfile_and_nullCov ha hz μ).2.2.2.1]
-      have hraz : 0 < (kerrSchildRadius4 a z) ^ 2 + a ^ 2 := by
-        have hrz : 0 < kerrSchildRadius4 a z := hz; positivity
-      dsimp [α, β, γ₁, γ₂, numα, denRA2]
-      field_simp [hraz.ne']
-      ring
-    rw [minkowskiBox4_of_radial_decomp a hx hα_d hβ_d hdec, hbox_r']
-    have hdα : ∀ μ : Fin 4,
-        pderiv4 μ α x =
-          (((-2 * r * x 2 + 2 * a * x 1) * (r ^ 2 + a ^ 2) ^ 2 -
-            ((a ^ 2 - r ^ 2) * x 2 + 2 * a * r * x 1) * (4 * r * (r ^ 2 + a ^ 2))) /
-            (r ^ 2 + a ^ 2) ^ 4) * pderiv4 μ (kerrSchildRadius4 a) x +
-          (2 * a * r / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 1 then 1 else 0) +
-          ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 2 then 1 else 0) := by
-      intro μ
-      have hd_numα : pderiv4 μ numα x =
-          (-2 * r * x 2 + 2 * a * x 1) * pderiv4 μ (kerrSchildRadius4 a) x +
-            2 * a * r * (if μ = 1 then 1 else 0) +
-            (a ^ 2 - r ^ 2) * (if μ = 2 then 1 else 0) := by
-        dsimp [numα]
-        rw [pderiv4_add
-              (((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))).fun_mul (hcd 2))
-              (((differentiableAt_const (2 * a)).fun_mul hrd).fun_mul (hcd 1)),
-            pderiv4_mul ((differentiableAt_const (a ^ 2)).fun_sub ((dpow hrd 2))) (hcd 2),
-            pderiv4_sub (differentiableAt_const (a ^ 2)) ((dpow hrd 2)),
-            pderiv4_const, pderiv4_pow hrd 1, pderiv4_coord μ 2 x,
-            pderiv4_mul ((differentiableAt_const (2 * a)).fun_mul hrd) (hcd 1),
-            pderiv4_const_mul (2 * a) hrd, pderiv4_coord μ 1 x]
-        dsimp [r]; ring
-      have hd_denRA2 : pderiv4 μ denRA2 x =
-          4 * r * (r ^ 2 + a ^ 2) * pderiv4 μ (kerrSchildRadius4 a) x := by
-        dsimp [denRA2]; rw [pderiv4_pow hra_d 1, hdra μ]; ring
-      dsimp [α]
-      rw [pderiv4_div hnumα_d hdenRA2_d hdenRA2_ne, hd_numα, hd_denRA2]
-      dsimp [numα, denRA2, r]
-      field_simp [hra_pos.ne']
-      ring
-    have hdβ : ∀ μ : Fin 4,
-        pderiv4 μ (β μ) x =
-          (if μ = 1 then (1 : ℝ) else 0) * pderiv4 μ γ₁ x +
-            (if μ = 2 then (1 : ℝ) else 0) * pderiv4 μ γ₂ x := by
-      intro μ
-      dsimp [β]
-      rw [pderiv4_add ((differentiableAt_const _).fun_mul hγ₁_d)
-            ((differentiableAt_const _).fun_mul hγ₂_d),
-          pderiv4_const_mul _ hγ₁_d, pderiv4_const_mul _ hγ₂_d]
-    have hdγ₁ : pderiv4 1 γ₁ x =
-        2 * a * r * pderiv4 1 (kerrSchildRadius4 a) x / (r ^ 2 + a ^ 2) ^ 2 := by
-      dsimp [γ₁]
-      rw [pderiv4_div (differentiableAt_const (-a)) hra_d hra_pos.ne', pderiv4_const, hdra 1]
-      dsimp [r]; ring
-    have hdγ₂ : pderiv4 2 γ₂ x =
-        (a ^ 2 - r ^ 2) * pderiv4 2 (kerrSchildRadius4 a) x / (r ^ 2 + a ^ 2) ^ 2 := by
-      dsimp [γ₂]
-      rw [pderiv4_div hrd hra_d hra_pos.ne', hdra 2]
-      dsimp [r]; ring
-    simp_rw [hdα, hdβ]
-    have hsplit :
-        (∑ μ : Fin 4, minkowskiMat4 μ μ *
-          ((((-2 * r * x 2 + 2 * a * x 1) * (r ^ 2 + a ^ 2) ^ 2 -
-              ((a ^ 2 - r ^ 2) * x 2 + 2 * a * r * x 1) * (4 * r * (r ^ 2 + a ^ 2))) /
-              (r ^ 2 + a ^ 2) ^ 4 * pderiv4 μ (kerrSchildRadius4 a) x +
-            (2 * a * r / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 1 then 1 else 0) +
-            ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * (if μ = 2 then 1 else 0)) *
-              pderiv4 μ (kerrSchildRadius4 a) x +
-            ((if μ = 1 then (1 : ℝ) else 0) * pderiv4 μ γ₁ x +
-              (if μ = 2 then (1 : ℝ) else 0) * pderiv4 μ γ₂ x))) =
-        (((-2 * r * x 2 + 2 * a * x 1) * (r ^ 2 + a ^ 2) ^ 2 -
-            ((a ^ 2 - r ^ 2) * x 2 + 2 * a * r * x 1) * (4 * r * (r ^ 2 + a ^ 2))) /
-            (r ^ 2 + a ^ 2) ^ 4) *
-          (∑ μ : Fin 4, minkowskiMat4 μ μ * (pderiv4 μ (kerrSchildRadius4 a) x) ^ 2) +
-        (2 * a * r / (r ^ 2 + a ^ 2) ^ 2) * pderiv4 1 (kerrSchildRadius4 a) x +
-        ((a ^ 2 - r ^ 2) / (r ^ 2 + a ^ 2) ^ 2) * pderiv4 2 (kerrSchildRadius4 a) x +
-        pderiv4 1 γ₁ x + pderiv4 2 γ₂ x := by
-      simp only [Fin.sum_univ_four, minkowskiMat4, Matrix.diagonal_apply, Fin.isValue,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.reduceEq, ↓reduceIte]
-      ring
-    rw [hsplit, hgrad_r, hdγ₁, hdγ₂, hdr1, hdr2]
-    simp only [kerrSchildNullCov4, Fin.isValue, Matrix.cons_val]
-    dsimp [α, numα, denRA2, r, S_KS] at hra_pos hS_pos ⊢
-    field_simp [hra_pos.ne', hS_pos.ne']
-    ring
+  · exact hequatorial 1 2 a (Or.inl ⟨rfl, rfl, rfl⟩)
+  · exact hequatorial 2 1 (-a) (Or.inr ⟨rfl, rfl, rfl⟩)
   · -- 5. □_η ℓ_3 = -(2 r² / S_KS) ℓ_3
     let α : Vec4 → ℝ := fun z => (-1 * z 3) / (kerrSchildRadius4 a z) ^ 2
     let γ₃ : Vec4 → ℝ := fun z => 1 / kerrSchildRadius4 a z
@@ -3013,18 +2617,7 @@ private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
       rw [pderiv4_div (differentiableAt_const 1) hrd hr_pos.ne', pderiv4_const]
       dsimp [r]; ring
     simp_rw [hdα, hdβ]
-    have hsplit :
-        (∑ μ : Fin 4, minkowskiMat4 μ μ *
-          (((2 * x 3 / r ^ 3) * pderiv4 μ (kerrSchildRadius4 a) x +
-            (-1 / r ^ 2) * (if μ = 3 then 1 else 0)) * pderiv4 μ (kerrSchildRadius4 a) x +
-            (if μ = 3 then (1 : ℝ) else 0) * pderiv4 μ γ₃ x)) =
-        (2 * x 3 / r ^ 3) *
-          (∑ μ : Fin 4, minkowskiMat4 μ μ * (pderiv4 μ (kerrSchildRadius4 a) x) ^ 2) +
-        (-1 / r ^ 2) * pderiv4 3 (kerrSchildRadius4 a) x + pderiv4 3 γ₃ x := by
-      simp only [Fin.sum_univ_four, minkowskiMat4, Matrix.diagonal_apply, Fin.isValue,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.reduceEq, ↓reduceIte]
-      ring
-    rw [hsplit, hgrad_r, hdγ₃, hdr3]
+    rw [haxial, hgrad_r, hdγ₃, hdr3]
     simp only [kerrSchildNullCov4, Fin.isValue, Matrix.cons_val]
     dsimp [α, r, S_KS] at hr_pos hS_pos ⊢
     field_simp [hr_pos.ne', hS_pos.ne']
@@ -3054,7 +2647,7 @@ private lemma kerrSchildNullCov4_dnull_and_geodesic {a : ℝ} (ha : 0 < a) {x : 
       have hp : pderiv4 μ
           (fun z => ∑ ρ : Fin 4, minkowskiMat4 ρ ρ * (kerrSchildNullCov4 a z ρ) ^ 2) x =
           pderiv4 μ (fun _ => (0 : ℝ)) x := by
-        exact pderiv4_congr_of_eventuallyEq hev _
+        exact pderiv4_congr_nhds hev _
       rw [hp, pderiv4_const]
     have hld : ∀ ρ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z ρ) x :=
       fun ρ => ((contDiffOn_kerrSchildNullCov4 ha ρ).contDiffAt
@@ -3167,7 +2760,7 @@ private lemma contDiffOn_ksDhDotL4 {a : ℝ} (ha : 0 < a) :
         (fun z => minkowskiMat4 ρ ρ * kerrSchildNullCov4 a z ρ *
           pderiv4 ρ (kerrSchildProfile4 a) z) (kerrSchildPosDomain4 a) := fun ρ =>
     ((contDiffOn_const.mul (contDiffOn_kerrSchildNullCov4 ha ρ)).mul
-      (contDiffOn_pderiv4 (isOpen_kerrSchildPosDomain4 a) (contDiffOn_kerrSchildProfile4 a) ρ))
+      (contDiffOn_pderiv4_of_isOpen (isOpen_kerrSchildPosDomain4 a) (contDiffOn_kerrSchildProfile4 a) ρ))
   have hfn : ksDhDotL4 a = fun z =>
       (minkowskiMat4 0 0 * kerrSchildNullCov4 a z 0 * pderiv4 0 (kerrSchildProfile4 a) z +
        minkowskiMat4 1 1 * kerrSchildNullCov4 a z 1 * pderiv4 1 (kerrSchildProfile4 a) z) +
@@ -3181,9 +2774,9 @@ private lemma contDiffOn_ksLinChris4 {a : ℝ} (ha : 0 < a) (σ μ ν : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ksLinChris4 a z σ μ ν) (kerrSchildPosDomain4 a) := by
   have hopen := isOpen_kerrSchildPosDomain4 a
   exact (contDiffOn_const.mul contDiffOn_const).mul
-    (((contDiffOn_pderiv4 hopen (contDiffOn_ksPert4 ha ν σ) μ).add
-      (contDiffOn_pderiv4 hopen (contDiffOn_ksPert4 ha μ σ) ν)).sub
-      (contDiffOn_pderiv4 hopen (contDiffOn_ksPert4 ha μ ν) σ))
+    (((contDiffOn_pderiv4_of_isOpen hopen (contDiffOn_ksPert4 ha ν σ) μ).add
+      (contDiffOn_pderiv4_of_isOpen hopen (contDiffOn_ksPert4 ha μ σ) ν)).sub
+      (contDiffOn_pderiv4_of_isOpen hopen (contDiffOn_ksPert4 ha μ ν) σ))
 
 private lemma contDiffOn_ksNonlinChris4 {a : ℝ} (ha : 0 < a) (σ μ ν : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun z => ksNonlinChris4 a z σ μ ν) (kerrSchildPosDomain4 a) :=
@@ -3201,7 +2794,7 @@ private lemma contDiffOn_ksVecDiv4 {a : ℝ} (ha : 0 < a) :
         (fun z => minkowskiMat4 σ σ *
           pderiv4 σ (fun w => 2 * kerrSchildProfile4 a w * kerrSchildNullCov4 a w σ) z)
         (kerrSchildPosDomain4 a) := fun σ =>
-    contDiffOn_const.mul (contDiffOn_pderiv4 hopen
+    contDiffOn_const.mul (contDiffOn_pderiv4_of_isOpen hopen
       ((contDiffOn_const.mul (contDiffOn_kerrSchildProfile4 a)).mul
         (contDiffOn_kerrSchildNullCov4 ha σ)) σ)
   have hfn : ksVecDiv4 a = fun z =>
@@ -3225,9 +2818,7 @@ private lemma pderiv4_ksPert4 {a : ℝ} (ha : 0 < a) {x : Vec4}
   have hopen := isOpen_kerrSchildPosDomain4 a
   have hHd : DifferentiableAt ℝ (kerrSchildProfile4 a) x :=
     ((contDiffOn_kerrSchildProfile4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
-  have hld : ∀ μ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z μ) x :=
-    fun μ => ((contDiffOn_kerrSchildNullCov4 ha μ).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hld (μ : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha μ)
   unfold ksPert4
   rw [pderiv4_mul (((differentiableAt_const 2).fun_mul hHd).fun_mul (hld β)) (hld γ),
       pderiv4_mul ((differentiableAt_const 2).fun_mul hHd) (hld β),
@@ -3258,7 +2849,7 @@ private lemma kerrSchild_christoffel_decomp_and_trace {a : ℝ} (ha : 0 < a) {x 
       christoffel4 (kerrSchildExtremalKerrMetric4 a) x σ μ ν =
         ksLinChris4 a x σ μ ν + ksNonlinChris4 a x σ μ ν := by
     intro σ μ ν
-    unfold christoffel4
+    unfold christoffel4 Coordinate.christoffel
     rw [kerrSchildExtremalKerrMetric4_inv ha hx]
     simp_rw [hpg]
     have hginv_expand : ∀ ρ : Fin 4,
@@ -3633,9 +3224,7 @@ private lemma kerrSchild_div_nonlin_and_lin {a : ℝ} (ha : 0 < a) {x : Vec4}
     ((contDiffOn_kerrSchildProfile4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
   have hdHld : DifferentiableAt ℝ (ksDhDotL4 a) x :=
     ((contDiffOn_ksDhDotL4 ha).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
-  have hld : ∀ α : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z α) x :=
-    fun α => ((contDiffOn_kerrSchildNullCov4 ha α).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hld (α : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha α)
   refine ⟨?_, ?_⟩
   · have hterm : ∀ σ : Fin 4,
         pderiv4 σ (fun z => ksNonlinChris4 a z σ ν μ) x =
@@ -3745,7 +3334,7 @@ private lemma kerrSchild_div_nonlin_and_lin {a : ℝ} (ha : 0 < a) {x : Vec4}
           (fun z => ∑ σ : Fin 4, minkowskiMat4 σ σ *
             pderiv4 σ (fun w => ksPert4 a w α σ) z) x =
           pderiv4 β (fun z => ksVecDiv4 a z * kerrSchildNullCov4 a z α) x := by
-        exact pderiv4_congr_of_eventuallyEq hev _
+        exact pderiv4_congr_nhds hev _
       rw [← hpeq, pderiv4_sum Finset.univ (fun σ _ =>
         (differentiableAt_const _).fun_mul
           ((contDiffAt_pderiv4 ((contDiffOn_ksPert4 ha α σ).contDiffAt
@@ -3848,9 +3437,7 @@ private lemma kerrSchild_scalars_eval {a : ℝ} (ha : 0 < a) {x : Vec4}
     · rw [hP0, mul_zero]
   · have hHd : DifferentiableAt ℝ (kerrSchildProfile4 a) x :=
       ((contDiffOn_kerrSchildProfile4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
-    have hld : ∀ σ : Fin 4, DifferentiableAt ℝ (fun w => kerrSchildNullCov4 a w σ) x :=
-      fun σ => ((contDiffOn_kerrSchildNullCov4 ha σ).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-        (by simp)
+    have hld (σ : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha σ)
     have hp : ∀ σ : Fin 4,
         pderiv4 σ (fun w => 2 * kerrSchildProfile4 a w * kerrSchildNullCov4 a w σ) x =
           2 * pderiv4 σ (kerrSchildProfile4 a) x * kerrSchildNullCov4 a x σ +
@@ -3950,7 +3537,7 @@ private lemma kerrSchild_nonlin_ricci_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
       pderiv4 σ (fun z => 2 * kerrSchildProfile4 a z * ksDhDotL4 a z *
         kerrSchildNullCov4 a z σ) x =
       pderiv4 σ (fun z => B z * kerrSchildNullCov4 a z σ) x := by
-    intro σ; exact pderiv4_congr_of_eventuallyEq (hB_ev σ) σ
+    intro σ; exact pderiv4_congr_nhds (hB_ev σ) σ
   simp_rw [hp_B_l]
   have hrd : DifferentiableAt ℝ (kerrSchildRadius4 a) x :=
     ((contDiffOn_kerrSchildRadius4 a).contDiffAt (hopen.mem_nhds hx)).differentiableAt (by simp)
@@ -3965,9 +3552,7 @@ private lemma kerrSchild_nonlin_ricci_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
       (((differentiableAt_const (a ^ 2)).fun_mul ((dpow hx3_d 2))).fun_sub ((dpow hrd 4)))
   have hB_d : DifferentiableAt ℝ B x :=
     differentiableAt_fun_div hnumB_d ((dpow hS_d 3)) (pow_ne_zero 3 hS_pos.ne')
-  have hld : ∀ σ : Fin 4, DifferentiableAt ℝ (fun z => kerrSchildNullCov4 a z σ) x :=
-    fun σ => ((contDiffOn_kerrSchildNullCov4 ha σ).contDiffAt (hopen.mem_nhds hx)).differentiableAt
-      (by simp)
+  have hld (σ : Fin 4) := differentiableComponent4 hopen hx (contDiffOn_kerrSchildNullCov4 ha σ)
   have hdB : ∀ σ : Fin 4,
       pderiv4 σ B x =
         2 * a ^ 2 * r ^ 4 *
@@ -4095,7 +3680,7 @@ private lemma kerrSchild_lin_vec_and_mat_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
           a ^ 2 * r * x 3 * (if m = 3 then 1 else 0)) / S_KS ^ 2 := by
     intro m
     have hpeq : pderiv4 m (ksVecDiv4 a) x = pderiv4 m Vcl x := by
-      exact pderiv4_congr_of_eventuallyEq hV_ev m
+      exact pderiv4_congr_nhds hV_ev m
     rw [hpeq]
     dsimp [Vcl]
     rw [pderiv4_div ((differentiableAt_const (2 * a)).fun_mul ((dpow hrd 2))) hS_d hS_pos.ne',
@@ -4374,7 +3959,7 @@ theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
       exact htr_zero z hz μ
     have hpeq : pderiv4 ν (fun z => ∑ σ : Fin 4, christoffel4 g z σ σ μ) x =
         pderiv4 ν (fun _ => (0 : ℝ)) x := by
-      exact pderiv4_congr_of_eventuallyEq hev _
+      exact pderiv4_congr_nhds hev _
     rw [hpeq, pderiv4_const]
   have hquad_tr :
       (∑ σ : Fin 4, ∑ lam : Fin 4,
@@ -4392,7 +3977,7 @@ theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
         (∑ σ : Fin 4, pderiv4 σ (fun z => ksNonlinChris4 a z σ ν μ) x) -
         (∑ σ : Fin 4, ∑ lam : Fin 4,
           christoffel4 g x σ ν lam * christoffel4 g x lam σ μ) := by
-    unfold ricci4 riemann4
+    unfold ricci4 Coordinate.ricci riemann4 Coordinate.riemann
     have hp_split : ∀ σ : Fin 4,
         pderiv4 σ (fun z => christoffel4 g z σ ν μ) x =
           pderiv4 σ (fun z => ksLinChris4 a z σ ν μ) x +
@@ -4404,7 +3989,7 @@ theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
         exact (kerrSchild_christoffel_decomp_and_trace ha hz).1 σ ν μ
       have hpeq : pderiv4 σ (fun z => christoffel4 g z σ ν μ) x =
           pderiv4 σ (fun z => ksLinChris4 a z σ ν μ + ksNonlinChris4 a z σ ν μ) x := by
-        exact pderiv4_congr_of_eventuallyEq hev _
+        exact pderiv4_congr_nhds hev _
       rw [hpeq, pderiv4_add
         (((contDiffOn_ksLinChris4 ha σ ν μ).contDiffAt
           (hopen.mem_nhds hx)).differentiableAt (by simp))

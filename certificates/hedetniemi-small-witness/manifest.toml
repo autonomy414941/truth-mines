@@ -4,7 +4,7 @@ description = "Exact combinatorial verifiers for small finite counterexamples to
 
 [[claims]]
 id = "hedetniemi-counterexamples-c4-c5"
-summary = "Verifies explicit vertex-critical finite witnesses with chi(G), chi(H) >= c+1 and chi(G x H) = c for c = 4 and c = 5."
+summary = "Verifies explicit finite witnesses with chi(G), chi(H) >= c+1, chi(G x H) = c, and vertex-critical small factors H for c = 4 and c = 5."
 tier = "standard"
 
 [[claims.inputs]]

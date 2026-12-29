@@ -24,8 +24,7 @@ def score (p : Parameter) (f : Signal) (x : Bits) := cm (trace p x) f
 lemma score_cons (p : Parameter) (f : Signal) (a : Sym) (x : Bits) :
     score p f (a::x) = p.d*score p f x +
       rate p*score p (fun y => f (a::y)) x := by
-  apply Complex.ext <;> simp only [score,cm,trace_cons,Complex.add_re,Complex.add_im,
-    Complex.re_ofReal_mul,Complex.im_ofReal_mul]
+  exact cm_cons p a x f
 
 lemma score_bound (hf : ∀ u : Bits, u.length ≤ n → ‖f u‖ ≤ B)
     (hx : x.length ≤ n) : ‖score p f x‖ ≤ B :=

@@ -3,7 +3,7 @@
 ## Scope and track alignment
 
 This directory belongs to Target 3 (*Critical scaling limits & Loewner evolution*) of the approved
-`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../../FOUNDATIONS.md), under
+`lattice-statmech-critical` foundation track in [`Core/README.md`](../../../README.md), under
 the namespace `TruthMines.Core.Probability.StatMech`. It treats the chordal Loewner equation in the
 upper half-plane `ℍ` for a continuous driving function, and chordal `SLE_κ`, which is the case of
 the driving function `√κ B` for a Brownian motion `B`. The main theorem is Schramm's

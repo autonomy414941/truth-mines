@@ -465,7 +465,7 @@ lemma sigTailDenLo_le (K : ℕ) :
 lemma cauchyBoundHi_sound {rc_num k bhi : ℕ} (h : cauchyBoundHi rc_num k = some bhi)
     {f : ℂ → ℂ} (hf : IsNormalizedBlochDeriv f) {u : ℂ} (hu : ‖u‖ = 1) :
     |dirRealCoeff f u k| ≤ (bhi : ℝ) / (certScaleNat : ℝ) := by
-  unfold cauchyBoundHi at h
+  unfold cauchyBoundHi cauchyDen at h
   simp only [Bool.and_eq_true, Nat.blt_eq, nat_mul_eq, nat_pow_eq, nat_sub_eq] at h
   split_ifs at h with hrc hden_pos
   injection h with hbhi
@@ -581,6 +581,13 @@ private lemma pBound_props :
   unfold pBoundLoNat pBoundHiNat aBoundLoNat wMaxNat scaleMinus1Nat bias2Nat biasNat certScaleNat
   decide
 
+private lemma smulBiased_le (s : Bool) (m : ℕ) {lo hi : ℕ} (h : lo ≤ hi) :
+    smulBiasedLo s m lo hi ≤ smulBiasedHi s m lo hi := by
+  cases s <;> simp only [smulBiasedLo, smulBiasedHi, Bool.cond_eq_ite, ↓reduceIte, Bool.false_eq_true,
+    nat_mul_eq, nat_sub_eq]
+  · exact Nat.mul_le_mul_left m (by omega)
+  · exact Nat.mul_le_mul_left m h
+
 private lemma linCombDiv_sound
     {s1 : Bool} {m1 : ℕ} {s2 : Bool} {m2 den : ℕ}
     (hden : 0 < den) (hm12 : m1 + m2 ≤ 2 * den)
@@ -619,7 +626,7 @@ private lemma linCombDiv_sound
       (le_div_iff₀ hS).mp hbx.2.2
     cases s with
     | true =>
-        simp only [smulBiasedLo, smulBiasedHi, ↓reduceIte, sgnReal, nat_mul_eq]
+        simp only [smulBiasedLo, smulBiasedHi, Bool.cond_eq_ite, ↓reduceIte, sgnReal, nat_mul_eq]
         refine ⟨Nat.mul_le_mul_left m hlo, Nat.mul_le_mul_left m hhi, ?_, ?_⟩
         · push_cast
           have := mul_le_mul_of_nonneg_left hx_loR (Nat.cast_nonneg m)
@@ -628,7 +635,7 @@ private lemma linCombDiv_sound
           have := mul_le_mul_of_nonneg_left hx_hiR (Nat.cast_nonneg m)
           linarith
     | false =>
-        simp only [smulBiasedLo, smulBiasedHi, Bool.false_eq_true, ↓reduceIte, sgnReal,
+        simp only [smulBiasedLo, smulBiasedHi, Bool.cond_eq_ite, Bool.false_eq_true, ↓reduceIte, sgnReal,
           nat_mul_eq, nat_sub_eq]
         have hsub_hi : pBoundLoNat ≤ bias2Nat - uHi := by omega
         have hsub_lo : bias2Nat - uLo ≤ pBoundHiNat := by omega
@@ -662,16 +669,8 @@ private lemma linCombDiv_sound
       rw [← Nat.mul_add, Nat.sub_add_cancel hB_ge8]
     omega
   have hm12B_le_lo : m12B ≤ rawLo := le_trans (Nat.le_add_right _ _) hrawLo_ge
-  have hsmul_le1 : smulBiasedLo s1 m1 u1Lo u1Hi ≤ smulBiasedHi s1 m1 u1Lo u1Hi := by
-    cases s1 <;> simp only [smulBiasedLo, smulBiasedHi, ↓reduceIte, Bool.false_eq_true,
-      nat_mul_eq, nat_sub_eq]
-    · exact Nat.mul_le_mul_left m1 (by have := hx1.1; omega)
-    · exact Nat.mul_le_mul_left m1 hx1.1
-  have hsmul_le2 : smulBiasedLo s2 m2 u2Lo u2Hi ≤ smulBiasedHi s2 m2 u2Lo u2Hi := by
-    cases s2 <;> simp only [smulBiasedLo, smulBiasedHi, ↓reduceIte, Bool.false_eq_true,
-      nat_mul_eq, nat_sub_eq]
-    · exact Nat.mul_le_mul_left m2 (by have := hx2.1; omega)
-    · exact Nat.mul_le_mul_left m2 hx2.1
+  have hsmul_le1 := smulBiased_le s1 m1 hx1.1
+  have hsmul_le2 := smulBiased_le s2 m2 hx2.1
   have hm12B_le_hi : m12B ≤ rawHi := hm12B_le_lo.trans (by dsimp [rawLo, rawHi]; omega)
   have hlo_eq : lo = (rawLo - m12B) / den := rfl
   have hhi_eq : hi = natDivCeil (rawHi - m12B) den := rfl
@@ -791,7 +790,7 @@ private lemma scaleSigned_sound
 
   have htLo_spec : biasNat / 2 ≤ tLo ∧ ((tLo : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) ≤ w * re := by
     dsimp [tLo]; unfold scaleSignedLo
-    simp only [nat_add_eq, nat_sub_eq, nat_mul_eq, nat_div_eq]
+    simp only [Bool.cond_eq_ite, nat_add_eq, nat_sub_eq, nat_mul_eq, nat_div_eq]
     split_ifs with hble
     · have hge : biasNat ≤ reLo := Nat.ble_eq.mp hble
       refine ⟨(Nat.div_le_self biasNat 2).trans (Nat.le_add_right _ _), ?_⟩
@@ -851,7 +850,7 @@ private lemma scaleSigned_sound
   have htHi_spec : tHi ≤ 3 * (biasNat / 2) ∧
       w * re ≤ ((tHi : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) := by
     dsimp [tHi]; unfold scaleSignedHi
-    simp only [nat_add_eq, nat_sub_eq, nat_mul_eq, nat_div_eq]
+    simp only [Bool.cond_eq_ite, nat_add_eq, nat_sub_eq, nat_mul_eq, nat_div_eq]
     split_ifs with hble
     · have hge : biasNat ≤ reHi := Nat.ble_eq.mp hble
       set mag : ℕ := (wHi * (reHi - biasNat) + scaleMinus1Nat) / certScaleNat
@@ -915,6 +914,27 @@ private lemma scaleSigned_sound
     exact_mod_cast hR
   exact ⟨ht_le, htLo_spec.1, htHi_spec.1, ⟨ht_le, htLo_spec.2, htHi_spec.2⟩⟩
 
+/-- Multiplying a fixed-point enclosure by a nonnegative rational rounds
+outwards. Used for the row weights, powers and integral divisors. -/
+private lemma scale_rat_bounds (n : ℕ) {d lo hi : ℕ} {x : ℝ} (hd : 0 < d)
+    (hl : (lo : ℝ) / certScaleNat ≤ x) (hu : x ≤ (hi : ℝ) / certScaleNat) :
+    ((lo * n / d : ℕ) : ℝ) / certScaleNat ≤ x * ((n : ℝ) / d) ∧
+    x * ((n : ℝ) / d) ≤ (natDivCeil (hi * n) d : ℝ) / certScaleNat := by
+  have hs : (0 : ℝ) ≤ certScaleNat := Nat.cast_nonneg _
+  have hd' : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have hq : 0 ≤ (n : ℝ) / d := by positivity
+  constructor
+  · refine le_trans ?_ (mul_le_mul_of_nonneg_right hl hq)
+    rw [div_mul_div_comm, mul_comm (certScaleNat : ℝ), ← div_div]
+    apply div_le_div_of_nonneg_right _ hs
+    rw [le_div_iff₀ hd']
+    exact_mod_cast Nat.div_mul_le_self (lo * n) d
+  · refine le_trans (mul_le_mul_of_nonneg_right hu hq) ?_
+    rw [div_mul_div_comm, mul_comm (certScaleNat : ℝ), ← div_div]
+    apply div_le_div_of_nonneg_right _ hs
+    rw [div_le_iff₀ hd']
+    exact_mod_cast natDivCeil_mul_ge (hi * n) hd
+
 private lemma addRowInPlace_sound
     {rhoNum : ℕ} (hrho : rhoNum < 995)
     {szx : Bool} {mzx : ℕ} {szy : Bool} {mzy denZ : ℕ}
@@ -951,7 +971,6 @@ private lemma addRowInPlace_sound
           (fAcc m + lam_r * rowReal ρ ζ ω (k₀ + m))) ∧
         lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + accQ.length) ≤ (res.2 : ℝ) / (certScaleNat : ℝ) := by
   intro ρ denZm1 denZB mzzB denWm1 denWB mwwB accQ
-  have hS : (0 : ℝ) < (certScaleNat : ℝ) := Nat.cast_pos.mpr certScaleNat_pos
   have hρ0 : 0 ≤ ρ := by dsimp [ρ]; positivity
   have hρ1 : ρ < 1 := by
     dsimp [ρ]; have : (rhoNum : ℝ) < 995 := by exact_mod_cast hrho
@@ -966,7 +985,7 @@ private lemma addRowInPlace_sound
       intro k₀ fAcc wLo wHi pxLo pxHi pyLo pyHi hacc hwLo hwHi hwMax hpx hpy res hlen
       dsimp only [res] at hlen ⊢
       unfold addRowInPlace at hlen
-      dsimp only at hlen
+      simp only [Bool.cond_eq_ite] at hlen
       split_ifs at hlen with hguard
       have hguard_orig := hguard
       simp only [Bool.and_eq_true, Nat.ble_eq, nat_add_eq, nat_sub_eq] at hguard
@@ -983,16 +1002,8 @@ private lemma addRowInPlace_sound
       have hreLo_le_Hi : reLo ≤ reHi := by
         dsimp [reLo, reHi]; unfold linCombDivLo linCombDivHi
         simp only [nat_add_eq, nat_sub_eq, nat_div_eq]
-        have hs1 : smulBiasedLo swx mwx pxLo pxHi ≤ smulBiasedHi swx mwx pxLo pxHi := by
-          cases swx <;> simp only [smulBiasedLo, smulBiasedHi, ↓reduceIte, Bool.false_eq_true,
-            nat_mul_eq, nat_sub_eq]
-          · exact Nat.mul_le_mul_left mwx (by have := hpx.1; omega)
-          · exact Nat.mul_le_mul_left mwx hpx.1
-        have hs2 : smulBiasedLo swy mwy pyLo pyHi ≤ smulBiasedHi swy mwy pyLo pyHi := by
-          cases swy <;> simp only [smulBiasedLo, smulBiasedHi, ↓reduceIte, Bool.false_eq_true,
-            nat_mul_eq, nat_sub_eq]
-          · exact Nat.mul_le_mul_left mwy (by have := hpy.1; omega)
-          · exact Nat.mul_le_mul_left mwy hpy.1
+        have hs1 := smulBiased_le swx mwx hpx.1
+        have hs2 := smulBiased_le swy mwy hpy.1
         exact Nat.div_le_div_right (by omega)
       rcases linCombDiv_sound hdenW hmww hpx_min hpx_max hpy_min hpy_max hpx hpy hreLo_le_Hi with
         ⟨hre_cont, hre_b1, hre_b2⟩
@@ -1053,31 +1064,19 @@ private lemma addRowInPlace_sound
         simpa only [hmzz_comm] using hc
       let nwLo := (wLo * rhoNum) / 1000
       let nwHi := (wHi * rhoNum + 999) / 1000
-      have hnwLo : (nwLo : ℝ) / (certScaleNat : ℝ) ≤ lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + 1) := by
-        have hdiv := Nat.div_mul_le_self (wLo * rhoNum) 1000
-        have hdivR : (nwLo : ℝ) * 1000 ≤ (wLo : ℝ) * (rhoNum : ℝ) := by exact_mod_cast hdiv
-        calc (nwLo : ℝ) / (certScaleNat : ℝ)
-            ≤ ((wLo : ℝ) / (certScaleNat : ℝ)) * ρ := by
-              dsimp [ρ]; rw [div_mul_div_comm, div_le_div_iff₀ hS (by positivity)]; nlinarith
-          _ ≤ (lam_r * (1 - ρ ^ 2) * ρ ^ k₀) * ρ := mul_le_mul_of_nonneg_right hwLo hρ0
-          _ = lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + 1) := by rw [pow_succ]; ring
-      have hnwHi : lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + 1) ≤ (nwHi : ℝ) / (certScaleNat : ℝ) := by
-        have hnw_eq : nwHi = natDivCeil (wHi * rhoNum) 1000 := rfl
-        have hcl := natDivCeil_mul_ge (wHi * rhoNum) (by norm_num : 0 < 1000)
-        rw [← hnw_eq] at hcl
-        have hclR : (wHi : ℝ) * (rhoNum : ℝ) ≤ (nwHi : ℝ) * 1000 := by exact_mod_cast hcl
-        calc lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + 1)
-            = (lam_r * (1 - ρ ^ 2) * ρ ^ k₀) * ρ := by rw [pow_succ]; ring
-          _ ≤ ((wHi : ℝ) / (certScaleNat : ℝ)) * ρ := mul_le_mul_of_nonneg_right hwHi hρ0
-          _ ≤ (nwHi : ℝ) / (certScaleNat : ℝ) := by
-              dsimp [ρ]; rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) hS]; nlinarith
+      obtain ⟨hnwLo, hnwHi⟩ : (nwLo : ℝ) / certScaleNat ≤ lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + 1) ∧
+          lam_r * (1 - ρ ^ 2) * ρ ^ (k₀ + 1) ≤ (nwHi : ℝ) / certScaleNat := by
+        rw [pow_succ ρ k₀, ← mul_assoc]
+        have step := scale_rat_bounds rhoNum (by decide : 0 < 1000) hwLo hwHi
+        simp only [Nat.cast_ofNat] at step
+        exact step
       have hnwMax : nwHi ≤ wMaxNat :=
         nwMax_div_bound certScaleNat_pos pBound_props.2.2.2.2.2.2.1 hwMax hrho
       have hih := ih (k₀ + 1) (fun m => fAcc (m + 1)) nwLo nwHi _ _ _ _
         (fun m hm => hacc (m + 1) (Nat.succ_lt_succ hm))
         hnwLo hnwHi hnwMax hnpx_cont hnpy_cont hlen
       unfold addRowInPlace
-      dsimp only
+      simp only [Bool.cond_eq_ite]
       split_ifs
       refine ⟨?_, ?_⟩
       · intro m hm
@@ -1136,18 +1135,11 @@ private lemma evalRowStep_sound {K sden : ℕ}
     dsimp [omrNum, ρ]; rw [Nat.cast_sub hrr_le, Nat.cast_mul]; ring
   let w0Lo : ℕ := (row.lam * omrNum) / 1000000
   let w0Hi : ℕ := natDivCeil (row.lam * omrNum) 1000000
-  have hw0Lo : (w0Lo : ℝ) / (certScaleNat : ℝ) ≤ lam_r * (1 - ρ ^ 2) * ρ ^ 0 := by
-    rw [pow_zero, mul_one, homr_eq]; dsimp [lam_r]
-    rw [div_mul_div_comm, div_le_div_iff₀ hS (by positivity)]
-    have hdiv := Nat.div_mul_le_self (row.lam * omrNum) 1000000
-    have hdivR : (w0Lo : ℝ) * 1000000 ≤ (row.lam : ℝ) * (omrNum : ℝ) := by exact_mod_cast hdiv
-    nlinarith
-  have hw0Hi : lam_r * (1 - ρ ^ 2) * ρ ^ 0 ≤ (w0Hi : ℝ) / (certScaleNat : ℝ) := by
-    rw [pow_zero, mul_one, homr_eq]; dsimp [lam_r]
-    rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) hS]
-    have hcl := natDivCeil_mul_ge (row.lam * omrNum) (by norm_num : 0 < 1000000)
-    have hclR : (row.lam : ℝ) * (omrNum : ℝ) ≤ (w0Hi : ℝ) * 1000000 := by exact_mod_cast hcl
-    nlinarith
+  obtain ⟨hw0Lo, hw0Hi⟩ : (w0Lo : ℝ) / certScaleNat ≤ lam_r * (1 - ρ ^ 2) * ρ ^ 0 ∧
+      lam_r * (1 - ρ ^ 2) * ρ ^ 0 ≤ (w0Hi : ℝ) / certScaleNat := by
+    rw [pow_zero, mul_one, homr_eq]
+    simpa only [Nat.cast_ofNat] using scale_rat_bounds omrNum (by decide : 0 < 1000000)
+      (le_refl ((row.lam : ℝ) / certScaleNat)) (le_refl _)
   rcases stereoNumDen_spec row.tz with ⟨hdenZ, hmzz, hζ_re, hζ_im⟩
   rcases stereoNumDen_spec row.tw with ⟨hdenW, hmww, hω_re, hω_im⟩
   let ζ := stereoUnit row.tz
@@ -1591,67 +1583,54 @@ theorem norm_taylorCoeff_three_le_of_cert
         rw [← hre3]
         exact hdir3 hu_norm
 
-private lemma buildIntegralDList_sound {r_num r_den : ℕ} (hrd : 0 < r_den) :
-    let r : ℝ := (r_num : ℝ) / (r_den : ℝ)
+/-- The point and integral lists have the same enclosure invariant. At
+degree `k` their addends are respectively `r ^ k` and `r ^ (k + 1) / (k + 1)`. -/
+private lemma buildPowerDList_sound (offset : ℕ) (D : ℕ → ℕ) (hD : ∀ k, 0 < D k)
+    {r_num r_den : ℕ} (hrd : 0 < r_den) :
+    let r : ℝ := (r_num : ℝ) / r_den
     ∀ (qs : List (ℕ × ℕ)) (k₀ rLo rHi : ℕ) (fQ : ℕ → ℝ)
       {ds : List (ℕ × ℕ)} {rEndHi : ℕ},
-      (rLo : ℝ) / (certScaleNat : ℝ) ≤ r ^ (k₀ + 1) →
-      r ^ (k₀ + 1) ≤ (rHi : ℝ) / (certScaleNat : ℝ) →
+      (rLo : ℝ) / certScaleNat ≤ r ^ (k₀ + offset) →
+      r ^ (k₀ + offset) ≤ (rHi : ℝ) / certScaleNat →
       (∀ m < qs.length,
         BiasedContains (qs.getD m (biasNat, biasNat)).1
           (qs.getD m (biasNat, biasNat)).2 (fQ m)) →
-      buildIntegralDList r_num r_den k₀ rLo rHi qs = some (ds, rEndHi) →
+      buildPowerDList r_num r_den D k₀ rLo rHi qs = some (ds, rEndHi) →
       ds.length = qs.length ∧
         (∀ m < qs.length,
           BiasedContains (ds.getD m (biasNat, biasNat)).1
             (ds.getD m (biasNat, biasNat)).2
-            (r ^ (k₀ + m + 1) / ((k₀ + m : ℕ) + 1 : ℝ) + fQ m)) ∧
-        r ^ (k₀ + qs.length + 1) ≤ (rEndHi : ℝ) / (certScaleNat : ℝ) := by
+            (r ^ (k₀ + m + offset) / (D (k₀ + m) : ℝ) + fQ m)) ∧
+        r ^ (k₀ + qs.length + offset) ≤ (rEndHi : ℝ) / certScaleNat := by
   intro r qs
-  have hS : (0 : ℝ) < (certScaleNat : ℝ) := Nat.cast_pos.mpr certScaleNat_pos
-  have hrdR : (0 : ℝ) < (r_den : ℝ) := Nat.cast_pos.mpr hrd
-  have hr0 : 0 ≤ r := by dsimp [r]; positivity
   induction qs with
   | nil =>
       intro k₀ rLo rHi fQ ds rEndHi _ hrHi _ h
-      simp only [buildIntegralDList, Option.some.injEq, Prod.mk.injEq] at h
+      simp only [buildPowerDList, Option.some.injEq, Prod.mk.injEq] at h
       rcases h with ⟨rfl, rfl⟩
       exact ⟨rfl, fun m hm => absurd hm (Nat.not_lt_zero m), by simpa using hrHi⟩
-  | cons qPair qs ih =>
-      rcases qPair with ⟨qLo, qHi⟩
+  | cons pair qs ih =>
+      rcases pair with ⟨qLo, qHi⟩
       intro k₀ rLo rHi fQ ds rEndHi hrLo hrHi hq h
-      unfold buildIntegralDList at h
+      unfold buildPowerDList at h
       dsimp only at h
       simp only [nat_add_eq, nat_mul_eq, nat_div_eq] at h
       split_ifs at h with hguard
       simp only [Bool.and_eq_true, Nat.ble_eq] at hguard
       let nrLo := (rLo * r_num) / r_den
       let nrHi := natDivCeil (rHi * r_num) r_den
-      cases hrest : buildIntegralDList r_num r_den (k₀ + 1) nrLo nrHi qs with
+      cases hrest : buildPowerDList r_num r_den D (k₀ + 1) nrLo nrHi qs with
       | none => rw [hrest] at h; simp at h
       | some restPair =>
           rw [hrest] at h
           rcases restPair with ⟨rest, rEndHi'⟩
           injection h with hp
           rcases Prod.mk.inj hp with ⟨rfl, rfl⟩
-          have hnrLo : (nrLo : ℝ) / (certScaleNat : ℝ) ≤ r ^ ((k₀ + 1) + 1) := by
-            have hdiv := Nat.div_mul_le_self (rLo * r_num) r_den
-            have hdivR : (nrLo : ℝ) * (r_den : ℝ) ≤ (rLo : ℝ) * (r_num : ℝ) := by
-              exact_mod_cast hdiv
-            calc (nrLo : ℝ) / (certScaleNat : ℝ)
-                ≤ ((rLo : ℝ) / (certScaleNat : ℝ)) * r := by
-                  dsimp [r]; rw [div_mul_div_comm, div_le_div_iff₀ hS (mul_pos hS hrdR)]; nlinarith
-              _ ≤ r ^ (k₀ + 1) * r := mul_le_mul_of_nonneg_right hrLo hr0
-              _ = r ^ ((k₀ + 1) + 1) := (pow_succ r (k₀ + 1)).symm
-          have hnrHi : r ^ ((k₀ + 1) + 1) ≤ (nrHi : ℝ) / (certScaleNat : ℝ) := by
-            have hcl := natDivCeil_mul_ge (rHi * r_num) hrd
-            have hclR : (rHi : ℝ) * (r_num : ℝ) ≤ (nrHi : ℝ) * (r_den : ℝ) := by
-              exact_mod_cast hcl
-            calc r ^ ((k₀ + 1) + 1) = r ^ (k₀ + 1) * r := pow_succ r (k₀ + 1)
-              _ ≤ ((rHi : ℝ) / (certScaleNat : ℝ)) * r := mul_le_mul_of_nonneg_right hrHi hr0
-              _ ≤ (nrHi : ℝ) / (certScaleNat : ℝ) := by
-                  dsimp [r]; rw [div_mul_div_comm, div_le_div_iff₀ (mul_pos hS hrdR) hS]; nlinarith
-          rcases ih (k₀ + 1) nrLo nrHi (fun m => fQ (m + 1)) hnrLo hnrHi
+          have step := scale_rat_bounds r_num hrd hrLo hrHi
+          have he : r ^ (k₀ + 1 + offset) = r ^ (k₀ + offset) * r := by
+            rw [Nat.add_right_comm, pow_succ]
+          rcases ih (k₀ + 1) nrLo nrHi (fun m => fQ (m + 1))
+              (by rw [he]; exact step.1) (by rw [he]; exact step.2)
               (fun m hm => hq (m + 1) (Nat.succ_lt_succ hm)) hrest with
             ⟨hlenR, hdR, hrEnd⟩
           refine ⟨by simp [hlenR], ?_, ?_⟩
@@ -1659,46 +1638,21 @@ private lemma buildIntegralDList_sound {r_num r_den : ℕ} (hrd : 0 < r_den) :
             cases m with
             | zero =>
                 have hq0 := hq 0 (by simp)
-                have hkp_pos : 0 < k₀ + 1 := Nat.succ_pos k₀
-                have hkpR : (0 : ℝ) < ((k₀ : ℝ) + 1) := by positivity
-                let wLo := rLo / (k₀ + 1)
-                let wHi := natDivCeil rHi (k₀ + 1)
-                have hwLo : (wLo : ℝ) / (certScaleNat : ℝ) ≤ r ^ (k₀ + 1) / ((k₀ : ℝ) + 1) := by
-                  have hdiv := Nat.div_mul_le_self rLo (k₀ + 1)
-                  have hdivR : (wLo : ℝ) * ((k₀ : ℝ) + 1) ≤ (rLo : ℝ) := by exact_mod_cast hdiv
-                  calc (wLo : ℝ) / (certScaleNat : ℝ)
-                      ≤ ((rLo : ℝ) / (certScaleNat : ℝ)) / ((k₀ : ℝ) + 1) := by
-                        rw [div_div, div_le_div_iff₀ hS (mul_pos hS hkpR)]; nlinarith
-                    _ ≤ r ^ (k₀ + 1) / ((k₀ : ℝ) + 1) := div_le_div_of_nonneg_right hrLo hkpR.le
-                have hwHi : r ^ (k₀ + 1) / ((k₀ : ℝ) + 1) ≤ (wHi : ℝ) / (certScaleNat : ℝ) := by
-                  have hcl := natDivCeil_mul_ge rHi hkp_pos
-                  have hclR : (rHi : ℝ) ≤ (wHi : ℝ) * ((k₀ : ℝ) + 1) := by exact_mod_cast hcl
-                  calc r ^ (k₀ + 1) / ((k₀ : ℝ) + 1)
-                      ≤ ((rHi : ℝ) / (certScaleNat : ℝ)) / ((k₀ : ℝ) + 1) :=
-                        div_le_div_of_nonneg_right hrHi hkpR.le
-                    _ ≤ (wHi : ℝ) / (certScaleNat : ℝ) := by
-                        rw [div_div, div_le_div_iff₀ (mul_pos hS hkpR) hS]; nlinarith
+                have hw := scale_rat_bounds 1 (hD k₀) hrLo hrHi
+                simp only [Nat.mul_one, Nat.cast_one, ← div_eq_mul_one_div] at hw
                 refine ⟨hguard.1, ?_, ?_⟩
-                · simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, Nat.add_zero]
-                  change (((qLo + wLo : ℕ) : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) ≤ _
-                  push_cast
-                  have : ((qLo : ℝ) + (wLo : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) =
-                      (wLo : ℝ) / (certScaleNat : ℝ) +
-                        ((qLo : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) := by ring
-                  rw [this]; exact add_le_add hwLo hq0.2.1
-                · simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, Nat.add_zero]
-                  change _ ≤ (((qHi + wHi : ℕ) : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ)
-                  push_cast
-                  have : ((qHi : ℝ) + (wHi : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) =
-                      (wHi : ℝ) / (certScaleNat : ℝ) +
-                        ((qHi : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) := by ring
-                  rw [this]; exact add_le_add hwHi hq0.2.2
+                · simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, Nat.add_zero,
+                    Nat.cast_add, add_comm (qLo : ℝ), add_sub_assoc, add_div]
+                  exact add_le_add hw.1 hq0.2.1
+                · simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, Nat.add_zero,
+                    Nat.cast_add, add_comm (qHi : ℝ), add_sub_assoc, add_div]
+                  exact add_le_add hw.2 hq0.2.2
             | succ m' =>
-                have hm' : m' < qs.length := Nat.lt_of_succ_lt_succ hm
                 have hidx : k₀ + (m' + 1) = (k₀ + 1) + m' := by omega
-                simpa [hidx] using hdR m' hm'
-          · have hidx : k₀ + (qs.length + 1) + 1 = (k₀ + 1) + qs.length + 1 := by omega
+                simpa [hidx] using hdR m' (Nat.lt_of_succ_lt_succ hm)
+          · have hidx : k₀ + (qs.length + 1) = (k₀ + 1) + qs.length := by omega
             simpa [hidx] using hrEnd
+
 
 /-- **Soundness of `evalIntegralMinorantCached`**: certifies an affine lower bound on the radial
 integral $\int_0^r \operatorname{Re} G'(t u)\,dt$. -/
@@ -1773,9 +1727,10 @@ theorem radial_integral_ge_affine_of_cert
               exact_mod_cast hcl
             linarith
           rcases evalRowsBiasedCached_sound hsden hq hf hu with ⟨q, hlenQ, hq_cont, hq_sum⟩
-          rcases buildIntegralDList_sound hrd_pos qList 0 r1Lo r1Hi q hr1Lo hr1Hi
+          rcases buildPowerDList_sound (r_num := r_num) 1 (fun k => k + 1) Nat.succ_pos hrd_pos
+              qList 0 r1Lo r1Hi q hr1Lo hr1Hi
               (fun m hm => hq_cont m (hlenQ ▸ hm)) hd with ⟨hlenD, hd_cont, hrK2⟩
-          simp only [zero_add] at hd_cont hrK2
+          simp only [zero_add, Nat.cast_add, Nat.cast_one] at hd_cont hrK2
           rw [hlenQ] at hlenD hrK2
           have hint_sum := hasSum_dirRealCoeff_radial_integral hG hG0 hu hr0 hr1
           have hint_shift := (hasSum_nat_add_iff'
@@ -2337,93 +2292,6 @@ theorem abs_re_sub_le_on_subdisk {f : ℂ → ℂ} (hf : IsNormalizedBlochDeriv 
   rw [hint, Real.norm_eq_abs] at hnorm_int
   exact hnorm_int
 
-private lemma buildPointDList_sound {x_num x_den : ℕ} (hxd : 0 < x_den) :
-    let x : ℝ := (x_num : ℝ) / (x_den : ℝ)
-    ∀ (qs : List (ℕ × ℕ)) (k₀ xLo xHi : ℕ) (fQ : ℕ → ℝ)
-      {ds : List (ℕ × ℕ)} {xEndHi : ℕ},
-      (xLo : ℝ) / (certScaleNat : ℝ) ≤ x ^ k₀ →
-      x ^ k₀ ≤ (xHi : ℝ) / (certScaleNat : ℝ) →
-      (∀ m < qs.length,
-        BiasedContains (qs.getD m (biasNat, biasNat)).1
-          (qs.getD m (biasNat, biasNat)).2 (fQ m)) →
-      buildPointDList x_num x_den xLo xHi qs = some (ds, xEndHi) →
-      ds.length = qs.length ∧
-        (∀ m < qs.length,
-          BiasedContains (ds.getD m (biasNat, biasNat)).1
-            (ds.getD m (biasNat, biasNat)).2 (x ^ (k₀ + m) + fQ m)) ∧
-        x ^ (k₀ + qs.length) ≤ (xEndHi : ℝ) / (certScaleNat : ℝ) := by
-  intro x qs
-  have hS : (0 : ℝ) < (certScaleNat : ℝ) := Nat.cast_pos.mpr certScaleNat_pos
-  have hxdR : (0 : ℝ) < (x_den : ℝ) := Nat.cast_pos.mpr hxd
-  have hx0 : 0 ≤ x := by dsimp [x]; positivity
-  induction qs with
-  | nil =>
-      intro k₀ xLo xHi fQ ds xEndHi _ hxHi _ h
-      simp only [buildPointDList, Option.some.injEq, Prod.mk.injEq] at h
-      rcases h with ⟨rfl, rfl⟩
-      exact ⟨rfl, fun m hm => absurd hm (Nat.not_lt_zero m), by simpa using hxHi⟩
-  | cons qPair qs ih =>
-      rcases qPair with ⟨qLo, qHi⟩
-      intro k₀ xLo xHi fQ ds xEndHi hxLo hxHi hq h
-      unfold buildPointDList at h
-      dsimp only at h
-      simp only [nat_add_eq, nat_mul_eq, nat_div_eq] at h
-      split_ifs at h with hguard
-      simp only [Bool.and_eq_true, Nat.ble_eq] at hguard
-      let nxLo := (xLo * x_num) / x_den
-      let nxHi := natDivCeil (xHi * x_num) x_den
-      cases hrest : buildPointDList x_num x_den nxLo nxHi qs with
-      | none => rw [hrest] at h; simp at h
-      | some restPair =>
-          rw [hrest] at h
-          rcases restPair with ⟨rest, xEndHi'⟩
-          injection h with hp
-          rcases Prod.mk.inj hp with ⟨rfl, rfl⟩
-          have hnxLo : (nxLo : ℝ) / (certScaleNat : ℝ) ≤ x ^ (k₀ + 1) := by
-            have hdiv := Nat.div_mul_le_self (xLo * x_num) x_den
-            have hdivR : (nxLo : ℝ) * (x_den : ℝ) ≤ (xLo : ℝ) * (x_num : ℝ) := by
-              exact_mod_cast hdiv
-            calc (nxLo : ℝ) / (certScaleNat : ℝ)
-                ≤ ((xLo : ℝ) / (certScaleNat : ℝ)) * x := by
-                  dsimp [x]; rw [div_mul_div_comm, div_le_div_iff₀ hS (mul_pos hS hxdR)]; nlinarith
-              _ ≤ x ^ k₀ * x := mul_le_mul_of_nonneg_right hxLo hx0
-              _ = x ^ (k₀ + 1) := (pow_succ x k₀).symm
-          have hnxHi : x ^ (k₀ + 1) ≤ (nxHi : ℝ) / (certScaleNat : ℝ) := by
-            have hcl := natDivCeil_mul_ge (xHi * x_num) hxd
-            have hclR : (xHi : ℝ) * (x_num : ℝ) ≤ (nxHi : ℝ) * (x_den : ℝ) := by
-              exact_mod_cast hcl
-            calc x ^ (k₀ + 1) = x ^ k₀ * x := pow_succ x k₀
-              _ ≤ ((xHi : ℝ) / (certScaleNat : ℝ)) * x := mul_le_mul_of_nonneg_right hxHi hx0
-              _ ≤ (nxHi : ℝ) / (certScaleNat : ℝ) := by
-                  dsimp [x]; rw [div_mul_div_comm, div_le_div_iff₀ (mul_pos hS hxdR) hS]; nlinarith
-          rcases ih (k₀ + 1) nxLo nxHi (fun m => fQ (m + 1)) hnxLo hnxHi
-              (fun m hm => hq (m + 1) (Nat.succ_lt_succ hm)) hrest with
-            ⟨hlenR, hdR, hxEnd⟩
-          refine ⟨by simp [hlenR], ?_, ?_⟩
-          · intro m hm
-            cases m with
-            | zero =>
-                have hq0 := hq 0 (by simp)
-                refine ⟨hguard.1, ?_, ?_⟩
-                · simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, Nat.add_zero]
-                  push_cast
-                  have : ((qLo : ℝ) + (xLo : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) =
-                      (xLo : ℝ) / (certScaleNat : ℝ) +
-                        ((qLo : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) := by ring
-                  rw [this]; exact add_le_add hxLo hq0.2.1
-                · simp only [List.getD, List.getElem?_cons_zero, Option.getD_some, Nat.add_zero]
-                  push_cast
-                  have : ((qHi : ℝ) + (xHi : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) =
-                      (xHi : ℝ) / (certScaleNat : ℝ) +
-                        ((qHi : ℝ) - (biasNat : ℝ)) / (certScaleNat : ℝ) := by ring
-                  rw [this]; exact add_le_add hxHi hq0.2.2
-            | succ m' =>
-                have hm' : m' < qs.length := Nat.lt_of_succ_lt_succ hm
-                have hidx : k₀ + (m' + 1) = (k₀ + 1) + m' := by omega
-                simpa [hidx] using hdR m' hm'
-          · have hidx : k₀ + (qs.length + 1) = (k₀ + 1) + qs.length := by omega
-            simpa [hidx] using hxEnd
-
 theorem evalPointLowerCached_sound
     {K sden : ℕ} {rc_fn : ℕ → ℕ} {bTable : List ℕ}
     (hsden : sigTailDenLo K = sden)
@@ -2477,9 +2345,10 @@ theorem evalPointLowerCached_sound
             rw [div_self hS.ne', pow_zero]
           have hx0_hi : x ^ 0 ≤ (certScaleNat : ℝ) / (certScaleNat : ℝ) := by
             rw [div_self hS.ne', pow_zero]
-          rcases buildPointDList_sound hxd_pos qList 0 certScaleNat certScaleNat q hx0_lo hx0_hi
+          rcases buildPowerDList_sound (r_num := x_num) 0 (fun _ => 1) (fun _ => Nat.one_pos) hxd_pos
+              qList 0 certScaleNat certScaleNat q hx0_lo hx0_hi
               (fun m hm => hq_cont m (hlenQ ▸ hm)) hd with ⟨hlenD, hd_cont, hxK1⟩
-          simp only [zero_add] at hd_cont hxK1
+          simp only [zero_add, Nat.add_zero, Nat.cast_one, div_one] at hd_cont hxK1
           rw [hlenQ] at hlenD hxK1
           have hxu_ball : (x : ℂ) * u ∈ ball (0 : ℂ) 1 := by
             rw [mem_ball, dist_zero_right, norm_mul, Complex.norm_real,

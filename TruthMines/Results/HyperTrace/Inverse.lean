@@ -43,9 +43,7 @@ lemma inverse_const (p : Parameter) (d : ℕ) (I : Axes d) (z : ℂ) :
     obtain ⟨I,J⟩ := I
     rw [inverse]
     simp_rw [ih]
-    have hh := inv_geometric p 1 z I
-    rwa [show weighted 1 (fun _ : List ℕ => z) = fun _ => z by
-      funext x; simp [weighted],inverse_one,one_pow,one_mul] at hh
+    exact inv_const p z I
 
 lemma inverse_exact (p : Parameter) (d : ℕ) (I : Axes d) (f : Axes d → ℂ) :
     cm (masks p d I) (inverse p d f) = f I := by

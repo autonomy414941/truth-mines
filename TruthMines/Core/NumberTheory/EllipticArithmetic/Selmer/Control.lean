@@ -362,7 +362,7 @@ private theorem surjective_nativeRestrictionToInvariants_of_subsingleton (A : Re
     Subsingleton.elim _ _
   exact (QuotientAddGroup.eq_zero_iff x).mp hmk
 
-private def repEquivHomForward {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
+@[expose] def repEquivHomForward {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
     [Group H₂] [TopologicalSpace H₂]
     (φ : H₁ ≃ₜ* H₂) {A₁ : Rep ℤ H₁} {A₂ : Rep ℤ H₂} (e : A₁ ≃+ A₂)
     (he : ∀ g : H₁, ∀ a : A₁, e (A₁.ρ g a) = A₂.ρ (φ g) (e a)) :
@@ -371,7 +371,7 @@ private def repEquivHomForward {H₁ H₂ : Type} [Group H₁] [TopologicalSpace
     change e (A₁.ρ (φ.symm h₂) a) = A₂.ρ h₂ (e a)
     rw [he (φ.symm h₂) a, ContinuousMulEquiv.apply_symm_apply]⟩
 
-private def repEquivHomBackward {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
+@[expose] def repEquivHomBackward {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
     [Group H₂] [TopologicalSpace H₂]
     (φ : H₁ ≃ₜ* H₂) {A₁ : Rep ℤ H₁} {A₂ : Rep ℤ H₂} (e : A₁ ≃+ A₂)
     (he : ∀ g : H₁, ∀ a : A₁, e (A₁.ρ g a) = A₂.ρ (φ g) (e a)) :
@@ -381,7 +381,7 @@ private def repEquivHomBackward {H₁ H₂ : Type} [Group H₁] [TopologicalSpac
     apply e.injective
     rw [AddEquiv.apply_symm_apply, he h₁ (e.symm a), AddEquiv.apply_symm_apply]⟩
 
-private def nativeH1Equiv {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁] [IsTopologicalGroup H₁]
+@[expose] def nativeH1Equiv {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁] [IsTopologicalGroup H₁]
     [Group H₂] [TopologicalSpace H₂] [IsTopologicalGroup H₂]
     (φ : H₁ ≃ₜ* H₂) {A₁ : Rep ℤ H₁} {A₂ : Rep ℤ H₂}
     (hA₁ : ∀ a : A₁, IsLocallyConstant (fun g : H₁ => A₁.ρ g a))
@@ -438,7 +438,7 @@ private def nativeH1Equiv {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁
     map_add' := fun x y => map_add (ConcreteCategory.hom toF) x y
   }
 
-private theorem nativeH1Equiv_natural {H₁ H₂ : Type}
+theorem nativeH1Equiv_natural {H₁ H₂ : Type}
     [Group H₁] [TopologicalSpace H₁] [IsTopologicalGroup H₁]
     [Group H₂] [TopologicalSpace H₂] [IsTopologicalGroup H₂]
     (φ : H₁ ≃ₜ* H₂) {A₁ B₁ : Rep ℤ H₁} {A₂ B₂ : Rep ℤ H₂}
@@ -619,7 +619,7 @@ private theorem exists_gk_comp (K : IntermediateField ℚ ℂ) [NumberField K]
     ι.injective ((hσ_app (inclAlg K a)).trans (hK a).symm)
   exact ⟨⟨σ, hσK⟩, hσ_app⟩
 
-private def gkRelHomeo {F L : IntermediateField ℚ ℂ} (hFL : F ≤ L) :
+@[expose] def gkRelHomeo {F L : IntermediateField ℚ ℂ} (hFL : F ≤ L) :
     GK L ≃ₜ* GKrel F L where
   toMulEquiv := (Subgroup.subgroupOfEquivOfLe (GK_antitone hFL)).symm
   continuous_toFun :=
@@ -627,7 +627,7 @@ private def gkRelHomeo {F L : IntermediateField ℚ ℂ} (hFL : F ≤ L) :
   continuous_invFun :=
     Continuous.subtype_mk (continuous_subtype_val.comp continuous_subtype_val) _
 
-private def geomPointEquiv {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+@[expose] def geomPointEquiv {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (hFL : F ≤ L) (W : WeierstrassCurve F) :
     letI := incAlg hFL
     GeometricPoints (W.baseChange L) ≃+ GeometricPoints W :=
@@ -650,7 +650,7 @@ private theorem geomPointEquiv_symm_some {F L : IntermediateField ℚ ℂ}
   let := incAlg hFL
   exact affineCurveEqPointEquiv_symm_some (by ext <;> rfl) h
 
-private theorem geomPointEquiv_intertwines {F L : IntermediateField ℚ ℂ}
+theorem geomPointEquiv_intertwines {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) (W : WeierstrassCurve F)
     (g : GK L) :
     letI := incAlg hFL
@@ -663,7 +663,7 @@ private theorem geomPointEquiv_intertwines {F L : IntermediateField ℚ ℂ}
   | zero => rfl
   | some x y h => rfl
 
-private def pointH1RelEquiv {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+@[expose] def pointH1RelEquiv {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (hFL : F ≤ L) (W : WeierstrassCurve F) :
     letI := incAlg hFL
     nativeH1 (pointRep (W.baseChange L)) ≃+
@@ -741,7 +741,7 @@ private theorem pointH1RelEquiv_primaryInclude {F L : IntermediateField ℚ ℂ}
     (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p))
     (fun _ => rfl) x
 
-private def fullH1Restrict {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+@[expose] def fullH1Restrict {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (hFL : F ≤ L) (W : WeierstrassCurve F) :
     letI := incAlg hFL
     nativeH1 (pointRep W) →+ nativeH1 (pointRep (W.baseChange L)) :=
@@ -799,7 +799,7 @@ private theorem nativeConjMap_resPrimaryInclude {F L : IntermediateField ℚ ℂ
   exact congrArg (fun f : nativeH1 (Rep.res (GKrel F L).subtype (primaryPointRep (pointRep W) p)) ⟶
     nativeH1 (Rep.res (GKrel F L).subtype (pointRep W)) => f y) hcomp
 
-private def pointH1Conj {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+@[expose] def pointH1Conj {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (hFL : F ≤ L) [(GKrel F L).Normal] (W : WeierstrassCurve F) (g₀ : GK F) :
     letI := incAlg hFL
     nativeH1 (pointRep (W.baseChange L)) →+ nativeH1 (pointRep (W.baseChange L)) :=
@@ -881,7 +881,7 @@ private theorem exists_conjAbsGalois
 
 set_option maxHeartbeats 600000 in
 /-- Conjugation by any `g₀ : GK F` preserves `pointSha L (W.baseChange L)`. -/
-private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
+theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
     (W : WeierstrassCurve F) (g₀ : GK F)
     {y : letI := incAlg hFL; nativeH1 (pointRep (W.baseChange L))}
@@ -1063,7 +1063,7 @@ section LocalCompletionCompatibility
 
 attribute [local instance] qbAlg
 
-private def localClosureEquiv {E₀ E₁ : Type} [Field E₀] [Field E₁] [Algebra E₀ E₁]
+@[expose] def localClosureEquiv {E₀ E₁ : Type} [Field E₀] [Field E₁] [Algebra E₀ E₁]
     [FiniteDimensional E₀ E₁] :
     AlgebraicClosure E₀ ≃ₐ[E₀] AlgebraicClosure E₁ := by
   letI : Algebra (AlgebraicClosure E₀) (AlgebraicClosure E₁) := (closureEmbedding E₀ E₁).toAlgebra
@@ -1147,7 +1147,7 @@ private theorem localFixingHom_ker_fixes_base {E₀ E₁ : Type} [Field E₀] [F
     congrArg (fun f : Gal(E₁ / E₀) => f c) hn_ker
   exact hcomm.trans (congrArg (algebraMap E₁ (AlgebraicClosure E₁)) h1)
 
-private theorem exists_placeClosureCompat
+theorem exists_placeClosureCompat
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (hFL : F ≤ L) {v : Place F} {w : Place L} (hw : w.comap (inc hFL) = v) :
     letI := incAlg hFL
@@ -1212,7 +1212,7 @@ private theorem exists_placeClosureCompat
     σ₀_aut (placeQbarMap F v ((u : GQ) x)) at hc₀
   rw [hc₁, hc₀, hΨ_σ, hΨ_u]
 
-private def placeClosurePointEquiv {F L : IntermediateField ℚ ℂ}
+@[expose] def placeClosurePointEquiv {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) (W : WeierstrassCurve F)
     {v : Place F} {w : Place L}
     (Ψ_F : letI := incAlg hFL;
@@ -1227,7 +1227,7 @@ private def placeClosurePointEquiv {F L : IntermediateField ℚ ℂ}
     ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra
   baseChangeAlgEquivPointEquiv W Ψ_F rfl (by ext <;> rfl)
 
-private theorem placeClosurePointEquiv_placeQbarMap {F L : IntermediateField ℚ ℂ}
+theorem placeClosurePointEquiv_placeQbarMap {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) (W : WeierstrassCurve F)
     {v : Place F} {w : Place L}
     (Ψ_F : letI := incAlg hFL;
@@ -1267,7 +1267,7 @@ private theorem placeClosurePointEquiv_placeQbarMap {F L : IntermediateField ℚ
 set_option maxHeartbeats 600000 in
 /-- If a global class `y ∈ H¹(F, W)` vanishes locally at `v = w.comap (inc hFL)`, then its
 restriction `fullH1Restrict hFL W y ∈ H¹(L, W_L)` vanishes locally at `w`. -/
-private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
+theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (hFL : F ≤ L) (W : WeierstrassCurve F)
     {v : Place F} {w : Place L} (hw : w.comap (inc hFL) = v)

@@ -10,6 +10,8 @@ open Finset TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 namespace TruthMines.Results.StabilizerEnergy
+
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 noncomputable section
 
 variable {n m : ℕ}
@@ -20,18 +22,6 @@ variable {n m : ℕ}
     {A : AddSubgroup α} {x : α} : x ∈ elements A ↔ x ∈ A := by
   simp [elements]
 
-theorem bits_self (a : Bits n) : a + a = 0 := by
-  funext j
-  exact CharTwo.add_self_eq_zero (a j)
-
-theorem pairing_add_left (a b c : Bits n) :
-    pairing (a + b) c = pairing a c + pairing b c := by
-  simp [pairing, add_mul, sum_add_distrib]
-
-theorem pairing_add_right (a b c : Bits n) :
-    pairing a (b + c) = pairing a b + pairing a c := by
-  simp [pairing, mul_add, sum_add_distrib]
-
 theorem Across.swap {A B : Block n} (h : Across A B) : Across B A :=
   fun q hq p hp => (h p hp q hq).symm
 
@@ -39,13 +29,13 @@ theorem Across.grow {A B C : Block n} (h : Across A B) (k : Across C B) :
     Across (A ⊔ C) B := by
   intro x hx y hy
   obtain ⟨p, hp, q, hq, rfl⟩ := AddSubgroup.mem_sup.mp hx
-  simp only [Compatible, Prod.snd_add, Prod.fst_add, pairing_add_left, pairing_add_right]
-  rw [show pairing p.2 y.1 = _ from h p hp y hy, show pairing q.2 y.1 = _ from k q hq y hy]
+  simp only [Compatible, Prod.snd_add, Prod.fst_add, add_dotProduct, dotProduct_add]
+  rw [show dotProduct p.2 y.1 = _ from h p hp y hy, show dotProduct q.2 y.1 = _ from k q hq y hy]
 
 theorem across_bot (A : Block n) : Across ⊥ A := by
   intro p hp q _
   rw [AddSubgroup.mem_bot.mp hp]
-  simp [Compatible, pairing]
+  simp [Compatible, dotProduct]
 
 theorem shift_mem {A : Block n} {p : Word n} (h : p ∈ A) : p.1 ∈ shifts A :=
   AddSubgroup.mem_map.mpr ⟨p, h, rfl⟩
@@ -62,13 +52,13 @@ theorem two_sides {A B C D : Block n} {p q : Word n}
   change a.1 = p.1 at hx
   change b.1 = q.1 at hy
   exact calc
-    pairing p.2 q.1 = pairing p.2 b.1 := by rw [hy]
-    _ = pairing b.2 p.1 := hbc.swap p hp b hb
-    _ = pairing b.2 a.1 := by rw [hx]
-    _ = pairing a.2 b.1 := hab.swap b hb a ha
-    _ = pairing a.2 q.1 := by rw [hy]
-    _ = pairing q.2 a.1 := had a ha q hq
-    _ = pairing q.2 p.1 := by rw [hx]
+    dotProduct p.2 q.1 = dotProduct p.2 b.1 := by rw [hy]
+    _ = dotProduct b.2 p.1 := hbc.swap p hp b hb
+    _ = dotProduct b.2 a.1 := by rw [hx]
+    _ = dotProduct a.2 b.1 := hab.swap b hb a ha
+    _ = dotProduct a.2 q.1 := by rw [hy]
+    _ = dotProduct q.2 a.1 := had a ha q hq
+    _ = dotProduct q.2 p.1 := by rw [hx]
 
 /-- The containing coset, represented by its members. -/
 def fiber (A : Block n) (x : Bits n) : Finset (Bits n) :=

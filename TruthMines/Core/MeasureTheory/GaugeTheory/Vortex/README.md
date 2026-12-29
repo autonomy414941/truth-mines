@@ -83,7 +83,7 @@ lattice result, not a weak-coupling, crossover, or continuum mass-gap theorem.
 For the loop comparison see [the static-charge package](../StaticCharge/README.md)
 (Tomboulis–Yaffe, Commun. Math. Phys. **100** (1985), Appendix I.B–I.C,
 including (A1.6)–(A1.7) for the single rectangle).
-The separate [direct strong-coupling Wilson loop theorem](../../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
+The separate [direct strong-coupling Wilson loop theorem](../../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
 has a wider temperature range for the ordinary loop, but does not bound the
 center-twisted partition function.
 

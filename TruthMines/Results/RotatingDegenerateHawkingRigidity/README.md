@@ -114,6 +114,9 @@ shrinking `Ω` to a smaller `ΦT`-invariant open collar around `H`.
   horizons, effective `2π`-periodic `S¹` Killing flows, pole-free intrinsic `S²` section geometry
   (`sectionGramMat3`, `sectionAreaDensity3`, `sectionGeneratorVec4`, `sectionGeneratorAccel4`,
   `sectionSurfaceGravity3`, `totalSurfaceGravityIntegral4`), entry data `RotatingMeanDegenerateHorizonData4`, and `Claim.smooth_hawking_rigidity_rotating_mean_degenerate_horizon`.
+  The coordinate formulas for the Levi-Civita connection, curvature, Ricci contraction and
+  vector derivative specialize `TruthMines.Core.Geometry.Lorentzian.CoordinateCurvature`
+  to `pderiv4` on Euclidean space.
 - `SectionCalibration.lean` — Pole-free positivity of `det(sectionGramMat3)` across all of
   `unitSphere2` (including both poles), `g`-orthogonality and non-vanishing of
   `sectionGeneratorVec4`, and global continuity and coordinate derivative identities of
@@ -128,18 +131,19 @@ shrinking `Ω` to a smaller `ΦT`-invariant open collar around `H`.
   rotational gain `τ^{13/5}`, Wirtinger `S¹`-zero-mean Poincaré inequality, and the 4D
   variable-coefficient sphere-phase singular wave Carleman inequality
   (`weighted_two_sided_varcoeff_sphere_phase_carleman_4d`) across both poles `y = ±1` of `S²`.
-- `KillingWaveTransport.lean` — Step 4 PDE & curvature tensor algebra: 4D Yano–Palatini identities,
-  second Bianchi identity, pure-vacuum Penrose–Eddington curvature wave equation
-  `□_g Riem = Riem * Riem`, Ionescu–Klainerman modified curvature deformation-curl Palatini
-  cancellation, derivative-loss-free wave–transport system for
-  `(B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK)`, 4D radial transport ODE Carleman inequality
-  (`weighted_radial_ode_carleman_4d`), coupled 4D variable-coefficient sphere-phase singular
-  wave–transport unique continuation
-  (`coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d`), and subcollar
-  Killing-to-degenerate-horizon assembly (`periodicFlow_and_degenerateHorizon_of_subcollar_killing`).
+- `KillingDeformation.lean` — Step 4 differential identities, circle projection, flow isometry,
+  horizon assembly (`periodicFlow_and_degenerateHorizon_of_subcollar_killing`), Yano–Palatini
+  identities, second Bianchi identity and transverse jet propagation.
+- `CurvatureWave.lean` — Pure-vacuum Penrose–Eddington curvature wave equation
+  `□_g Riem = Riem * Riem`, Ionescu–Klainerman modified curvature and the closed transport
+  equations for `(B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK)`.
+- `KillingWaveTransport.lean` — Radial cutoffs, sphere profiles, transport ODE Carleman inequality
+  (`weighted_radial_ode_carleman_4d`) and coupled unique continuation
+  (`coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d`).
 - `BoostedCollarBase.lean`, `BoostedCollarFrame.lean`, `BoostedCollarMetric.lean`,
   `BoostedCollarQuotients.lean`, `BoostedCollarWaveCoeffs.lean`, `BoostedCollarGeometry.lean`,
-  `BoostedCollarClosure.lean`, `BoostedCollarTransport.lean`, `BoostedCollarWaveClosure.lean` —
+  `BoostedCollarProfiles.lean`, `BoostedCollarClosure.lean`, `BoostedCollarTransport.lean`,
+  `BoostedCollarWaveFrame.lean`, `BoostedCollarWaveClosure.lean` —
   Step 4 boosted regular-frame collar lift and unique-continuation closure:
   `StationaryGaussianNullCollar4`, unit-determinant Lorentz boost frame `boostFrameMat4` with
   `SO(2)` equivariance, Hadamard radial and polar quotients across `r = 0` and `q = (0, 0, ±1)`,
@@ -149,7 +153,8 @@ shrinking `Ω` to a smaller `ΦT`-invariant open collar around `H`.
   subcollar Killing closure (`collar_killing_extension_of_stationary_gnc_collar`).
 - `HorizonFoundation.lean`, `HorizonSectionIsometry.lean`, `HorizonMeridianAxisymmetry.lean`,
   `HorizonIntrinsicAxisymmetry.lean`, `HorizonNhekCalibration.lean`, `HorizonSphereDiffeo.lean`,
-  `HorizonModelShell.lean`, `HorizonModelCollar.lean`, `HorizonCollarConstruction.lean` —
+  `HorizonModelShell.lean`, `HorizonModelCollar.lean`, `HorizonRainichCalibration.lean`,
+  `HorizonCollarConstruction.lean` —
   Step 1 geometric Gaussian null collar construction: Banach-IFT `C^∞` parametric ODE flows,
   pure-vacuum horizon Raychaudhuri zero-shear (`horizon_second_fundamental_form_zero`) and intrinsic
   `2π`-periodic `S¹` section isometry flow, pole-to-pole meridian geodesic shooting, zero orbit-mean

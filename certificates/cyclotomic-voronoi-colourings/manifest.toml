@@ -11,6 +11,10 @@ tier = "standard"
 path = "attainment.json"
 sha256 = "ab108c9b3a2006b08813e5055fa9f63b412f45eeea0cc94b69a4032f4b776998"
 
+[[claims.inputs]]
+path = "order-5.json"
+sha256 = "8dd59375410718f7beedc051d0be1f3bad36baa7780471f7e7548d79cb26818b"
+
 [[claims.build]]
 name = "compile-cover"
 argv = ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "{family_dir}/cover.cpp", "-o", "{build_dir}/cover"]
@@ -47,7 +51,7 @@ expect_stderr_contains = ["insufficient separating gap"]
 
 [[claims]]
 id = "cyclotomic-sublattice-lower-bound-exhaustion"
-summary = "Certifies sharp minimum sublattice-coloring lower bounds 54 (order 5), 49 (order 8), and 49 (order 12) across all parameter intervals and 912 radius/parameter rectangles via full HNF coverage (~208s)."
+summary = "Certifies sublattice-coloring lower bounds 54 (order 5), 49 (order 8), and 49 (order 12) across all base parameter intervals and 912 radius/parameter rectangles covering excluded-distance radius bins in [3, 22] via upper-half HNF coverage (indices 27..53 for order 5, 25..48 for orders 8 and 12; lower indices reduce by sublattice refinement and the reduction from arbitrary excluded distances is external) (~208s)."
 tier = "heavy"
 
 [[claims.inputs]]

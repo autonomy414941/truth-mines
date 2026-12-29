@@ -379,6 +379,33 @@ bad reduction, no finiteness of the whole Tate–Shafarevich group, and no
 identification of the descent image of `MordellWeil/SplitModel.lean` with the
 Core 2-Selmer group is claimed.
 
+## Rational short-Weierstrass denominators
+
+[ShortRationalDenominators.lean](ShortRationalDenominators.lean) shares the canonical
+denominator of a rational point on an integral short Weierstrass curve: the reduced
+x- and y-coordinate denominators are its square and cube, respectively. It provides
+the exact doubling arithmetic, including growth of an even denominator and the
+resulting non-torsion criterion. The existing regulator packages use these
+declarations directly.
+
+## Odd-order Vélu coordinate identities
+
+[ShortAffineCoordinates.lean](ShortAffineCoordinates.lean) supplies the x- and y-projections of
+the native affine coordinate pair on a short Weierstrass curve, together with its cubic equation.
+[OddVeluCoordinates.lean](OddVeluCoordinates.lean) provides the explicit Vélu rational coordinate
+formulas and polynomial identities, translation invariance on a finite subgroup with no nonzero
+2-torsion, the residual-polynomial and actual affine curve equations over an algebraically closed
+characteristic-zero field, and the exact two-element fibres of the kernel x-coordinate set. This
+coordinate calculus is used by the local Tate torsion and rational-CM endomorphism constructions.
+It does not assert a new general isogeny morphism or a complete arbitrary-characteristic
+uniformization theorem.
+
+## Tate curves and coordinate series
+
+[TateCurve/README.md](TateCurve/README.md) contains the shared integral Lambert coefficients,
+ultrametric Tate Weierstrass curve and unique $j$-inversion, explicit scaling and bilateral coordinate series, the short Weierstrass model, the Roquette–Tate zeta addition formula, and the exact Tate parameter point group law and kernel.
+The previously verified multiplicative arithmetic and complex period calculations import these directly.
+
 ## Néron–Tate heights and regulator lattices
 
 [Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the
@@ -653,9 +680,13 @@ over `K` with short model `y² = x³ + A x + B`, and
 - `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and
   every quadratic extension `L/K` admit such a model and such an `e`.
 
-The factorization `L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, the behaviour of the
-Tate–Shafarevich group, the torsion and the Tamagawa numbers under quadratic
-base change, and the value of `k` are not treated.
+The actual quadratic Euler identity with a finite analytic-unit correction
+and central-order additivity are proved in
+[BSD/QuadraticAnalyticDescent.lean](BSD/QuadraticAnalyticDescent.lean). The
+uncorrected equality at bad primes, the quadratic torsion and Tamagawa
+comparisons, the full strong-BSD quotient, and the value of `k` are not
+asserted here. The actual Sha splitting is in
+[Selmer/ShaBaseChange.lean](Selmer/ShaBaseChange.lean).
 
 ## Agreed boundary for the modular side
 
@@ -767,7 +798,7 @@ square root at simple real roots and by an inverse three-halves power
 at positive infinity. The existing rational real period
 `UniversalBsdRegulatorAndPeriods.realPeriod` agrees with the total mass
 after real base change in
-[RealGaugeComparison.lean](../../../UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
+[RealGaugeComparison.lean](../../../Results/UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
 equation; the mass is the BSD real factor when it is a Néron differential,
 for example for a global minimal model over the rationals.
 
@@ -809,8 +840,8 @@ native Borel set by the two measurable sheet preimages.
 specifies this `|ω ∧ ω̄|` normalization. Dokchitser--Dokchitser's convention
 has a further factor of two at each complex place; it is not used here.
 The scalar formulas in
-[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
-and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
+[NumberFieldBsdRegulatorAndPeriods](../../../Results/NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
+and [CyclicCubicTwoPartBsd](../../../Results/CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
 are identified with the actual measure's mass in their own packages.
 The
 [Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)
@@ -849,7 +880,7 @@ Adelic/HaarNormalization.lean.
 [Adelic/DifferentialScaling.lean](Adelic/DifferentialScaling.lean)
 proves that any nonzero global scalar multiple of the fixed invariant
 differential gives the same normalized measure by the product formula.
-[AdelicGaugeVolume.lean](../../../CyclicCubicTwoPartBsd/AdelicGaugeVolume.lean)
+[AdelicGaugeVolume.lean](../../../Results/CyclicCubicTwoPartBsd/AdelicGaugeVolume.lean)
 identifies the archimedean factors with the existing BSD scalar
 periods. The theorem does not identify schematic Néron component
 groups, compare the functor of points over the adele ring, or assert
@@ -898,7 +929,7 @@ computed from the codifferent in
 [Arith/Thesis/CodifferentHaar.lean](../Arith/Thesis/CodifferentHaar.lean).
 No general abelian-variety or Weil-restriction formula is asserted.
 
-The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
+The downstream [AdelicTamagawaComparison.lean](../../../Results/CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
 expresses those archimedean factors in the existing BSD period convention.
 The correction there is written as a product of local scales. The
 Core fractional-ideal formula above identifies that same product
@@ -1324,3 +1355,107 @@ variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19).
   `hasProd_numberFieldEulerFactor_LSeries`,
   `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`), and non-vanishing
   `weierstrassLSeries_ne_zero` on `{s : ℂ | (3 : ℝ) / 2 < s.re}`.
+
+## Explicit Vélu `2`-isogeny, Kummer descent, and good-odd local Euler invariance
+
+[TwoIsogeny.lean](TwoIsogeny.lean) formalizes explicit descent by `2`-isogeny
+and finite-field / good-odd local Euler polynomial invariance for elliptic curves
+with a rational `2`-torsion point written in Silverman's normal form
+`E_{a, b} : y² = x³ + a x² + b x` over any field of characteristic `≠ 2`
+(`b ≠ 0`, `a² - 4 b ≠ 0`), following J. H. Silverman, *The Arithmetic of
+Elliptic Curves*, 2nd ed., GTM 106, Ch. III §4.5, Ch. X §4 Proposition 4.9,
+Ch. V Exercise 5.4, and Ch. V §2:
+
+- **Explicit Vélu `2`-isogeny and dual `2`-isogeny**: defines
+  `twoIsogenyCurve K a b`, the codomain
+  `twoIsogenyCodomain K a b` (`Y² = X³ - 2 a X² + (a² - 4 b) X`), the additive
+  group homomorphism `twoIsogenyHom : E_{a, b}(K) →+ E'_{a, b}(K)` with kernel
+  `{0, (0, 0)}` (`mem_ker_twoIsogenyHom_iff`), and the dual `2`-isogeny
+  `dualTwoIsogenyHom : E'_{a, b}(K) →+ E_{a, b}(K)` (constructed via
+  [AffinePointChange.lean](AffinePointChange.lean)) with kernel `{0, (0, 0)}`
+  (`mem_ker_dualTwoIsogenyHom_iff`) and composition identities
+  `φ̂(φ(P)) = 2 • P` (`dualTwoIsogenyHom_comp_twoIsogenyHom`) and
+  `φ(φ̂(Q)) = 2 • Q` (`twoIsogenyHom_comp_dualTwoIsogenyHom`). `twoIsogenyY`
+  uses `y (1 - b / x²)` (`[-1]` composed with Silverman's formula
+  `y (b - x²) / x²`), with the dual flipped correspondingly so compositions,
+  kernels, and images are unchanged.
+- **Exact Kummer descent sequence**: constructs the connecting homomorphisms
+  `twoIsogenyKummerHom : E'_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  (`δ_φ`) and
+  `dualTwoIsogenyKummerHom : E_{a, b}(K) →+ Additive (SingleFold.Descent.Classes K)`
+  (`δ_{φ̂}`) into the existing Core square-class quotient
+  `SingleFold.Descent.Classes K` (`Kˣ ⧸ (powMonoidHom 2).range`, shared with
+  [MordellWeil/TwoDescent.lean](MordellWeil/TwoDescent.lean)), and proves
+  exactness in both directions over every field of characteristic `≠ 2`:
+  `(twoIsogenyKummerHom h2 hb hdisc).ker = (twoIsogenyHom h2 hb hdisc).range`
+  (`ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom`) and
+  `(dualTwoIsogenyKummerHom h2 hb hdisc).ker = (dualTwoIsogenyHom h2 hb hdisc).range`
+  (`ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom`).
+- **Finite-field point count and Kummer surjectivity**: proves
+  `#E'_{a, b}(F) = #E_{a, b}(F)` (`card_twoIsogenyCodomain_point_eq`, via
+  Mathlib's `quadraticChar`) and surjectivity of both `twoIsogenyKummerHom` and
+  `dualTwoIsogenyKummerHom` onto `Additive (SingleFold.Descent.Classes F)`
+  (`twoIsogenyKummerHom_surjective_of_finite`,
+  `dualTwoIsogenyKummerHom_surjective_of_finite`, reusing
+  [LocalReduction/FiniteFieldPoints.lean](LocalReduction/FiniteFieldPoints.lean))
+  over every finite field `F` of characteristic `≠ 2`.
+- **Good-odd local Euler polynomial invariance**: over any discrete valuation
+  ring `R` with finite residue field of characteristic `≠ 2` and fraction field
+  `K`, if `b₀` and `a₀² - 4 b₀` are units in `R`, then
+  `localPolynomial_twoIsogeny_eq_of_good_odd` proves
+  `(twoIsogenyCodomain K (algebraMap R K a₀) (algebraMap R K b₀)).localPolynomial R = (twoIsogenyCurve K (algebraMap R K a₀) (algebraMap R K b₀)).localPolynomial R`
+  via [LFunction/LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean).
+
+This module does not cover characteristic `2`, arbitrary-degree Vélu isogenies,
+local Euler invariance at bad or dyadic places, or global `2`-isogeny Selmer
+groups.
+
+## Formal-group Banach divisibility and local completion Kummer/Sha fidelity
+
+[LocalReduction/FormalGroupBanachDivisibility.lean](LocalReduction/FormalGroupBanachDivisibility.lean)
+proves uniform `[m]`-divisibility on a formal neighborhood of the identity
+for every short Weierstrass curve `y² = x³ + A x + B` over any complete
+normed field `K` of characteristic `0` (archimedean or non-archimedean,
+without assuming integral coefficients or good reduction; Silverman,
+*The Arithmetic of Elliptic Curves*, Ch. IV §2–§6). Working in the
+invariant formal parameter `z = -x/y`, it proves a quantitative Lipschitz
+bound for the formal-group addition law and `[m]`-multiplication series and
+applies Banach's contraction principle to obtain
+`exists_formalNsmul_neighborhood` (together with `exists_banach_sqrt_near`
+for Hensel/Newton square roots near nonzero elements).
+
+[Selmer/CompletionFidelity.lean](Selmer/CompletionFidelity.lean) applies
+this openness of `m • W(L)` in `W(L)` together with the finiteness of
+geometric torsion ([Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean))
+and positive-degree profinite cohomology torsion
+([Cohomology/StrictCohomologicalDimension.lean](Cohomology/StrictCohomologicalDimension.lean))
+to prove the completion-closure comparison (Silverman, Ch. X §4; extending
+[Milne, *Arithmetic Duality Theorems*, Remark I.3.10](https://www.jmilne.org/math/Books/ADTnot.pdf#page=55),
+which treats excellent Henselian DVRs with finite residue field, to elliptic
+curves over any characteristic-zero field `K` and any complete nontrivially
+normed extension `L / K` with dense `K`-image, including archimedean completions):
+
+- `localKummerQuotientCompletionEquiv`:
+  `(W(K̄)^{G_L} ⧸ m • W(K̄)^{G_L}) ≃+ (W(L) ⧸ m • W(L))` for `m > 0`;
+- `localCohomologyCompletionEquiv`:
+  `H¹_cont(G_L, W(K̄)) ≃+ H¹_cont(G_L, W(AlgebraicClosure L))`;
+- `ellipticSelmer_eq_classicalCompletionSelmer` and
+  `ellipticTateShafarevich_eq_classicalCompletionTateShafarevich`: exact
+  equality of the global-closure `m`-Selmer group and Mathlib's
+  `ContinuousCohomology.tateShafarevich` with the classical
+  completion-closure `Sel_m` and `Ш` across any family of dense complete
+  normed completions, instantiated both for all places `v : Place K` of any
+  number field (`numberField_*`) and for `ℚ` across `ℝ` and all `ℚ_[p]`
+  (`rat_*`).
+
+This work covers elliptic curves in characteristic `0` and degree-one
+continuous cohomology; positive-characteristic fields, general abelian
+varieties, and higher-degree `H^i` (`i ≥ 2`) are not formalized here.
+
+## Number-field BSD comparison
+
+[BSD/](BSD/README.md) links the model-independent BSD vocabulary to
+Weierstrass model invariance, restriction and quadratic splitting of the actual
+Tate–Shafarevich group, degree-two isogeny height and regulator identities,
+and quadratic central-order and weak BSD synthesis/cancellation, using
+the genuine arithmetic normalizations. No general conjecture is assumed or asserted.

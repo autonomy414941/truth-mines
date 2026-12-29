@@ -9,6 +9,8 @@ public import TruthMines.Results.FourierCritical.Loss
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 

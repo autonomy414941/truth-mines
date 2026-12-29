@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.Analysis.PolynomialExponentialDecay
 public import TruthMines.Results.OddSums.Statement
 import TruthMines.Results.OddSums.Balance
 import TruthMines.Core.InformationTheory.DyadicLog
@@ -31,7 +32,7 @@ private theorem eventual_tests (hs : 2 ≤ s) (ht : 0 ≤ t) (hp : 0 ≤ p) (hp'
   have hc : 0 < K := add_pos_of_pos_of_nonneg (constant_pos _ ht) (by positivity)
   have hsp : 0 < (s:ℝ) := by exact_mod_cast (show 0 < s by omega)
   apply eventually_atTop.1
-  filter_upwards [BinarySidon.exponential_decay s (mul_pos hsp (sub_pos.mpr hr))
+  filter_upwards [TruthMines.Core.Analysis.eventually_pow_add_one_mul_exp_neg_le s (mul_pos hsp (sub_pos.mpr hr))
     (inv_pos.mpr hc)] with n hn
   intro A _ f hf
   by_cases hm : (Fintype.card A : ℝ) ≤ exp (n*R)

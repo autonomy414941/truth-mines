@@ -11,14 +11,14 @@ Read [AGENTS.md](AGENTS.md) for the mission, significance bar, consolidation, an
 
 ## Result package layout (`TruthMines/Results/<Pkg>/`)
 
-Shared classical infrastructure lives under `TruthMines/Core/<Subject>/`. Every **new** result package lives under `TruthMines/Results/<Pkg>/` (existing legacy packages under `TruthMines/<LegacyPkg>/` remain untouched, while creating new top-level packages outside `Core/` and `Results/` is blocked by `tools/check_submission.py`).
+Shared classical infrastructure lives under `TruthMines/Core/<Subject>/`. Every result package lives under `TruthMines/Results/<Pkg>/`; top-level Lean files or packages outside `Core/` and `Results/` are blocked by `tools/check_submission.py`.
 
 Every package under `TruthMines/Results/<Pkg>/` separates its formal specification from its proof:
 
-- **`Statement.lean` (required):** must begin with `module`, use `@[expose] public section` (so `module` proof files can unfold claims), and declare one or more public, transparent, closed claim definitions `def TruthMines.Results.<Pkg>.Claim.<name> : Prop := ...`. It may define problem-specific vocabulary and helper theorems referenced by the claims, with **no line-count cap**, **no `opaque` declarations**, and **no unreachable source-written `theorem`/`lemma` declarations**. Its direct and transitive local imports are restricted to `TruthMines.Core.*`, its own 1-level `TruthMines.Results.<Pkg>.Statement.<Name>` submodules, and other `TruthMines.Results.<OtherPkg>.Statement*` modules (never proof/solution modules or legacy top-level packages).
+- **`Statement.lean` (required):** must begin with `module`, use `@[expose] public section` (so `module` proof files can unfold claims), and declare one or more public, transparent, closed claim definitions `def TruthMines.Results.<Pkg>.Claim.<name> : Prop := ...`. It may define problem-specific vocabulary and helper theorems referenced by the claims, with **no line-count cap**, **no `opaque` declarations**, and **no unreachable source-written `theorem`/`lemma` declarations**. Its direct and transitive local imports are restricted to `TruthMines.Core.*`, its own 1-level `TruthMines.Results.<Pkg>.Statement.<Name>` submodules, and other `TruthMines.Results.<OtherPkg>.Statement*` modules (never proof or solution modules).
 - **`Statement/<Name>.lean` (optional, max 1 level deep):** vocabulary submodules following the same `module`, import, no-`opaque`, and no-unreachable-theorem rules, transitively imported by `Statement.lean`. All `Claim.*` declarations live in `Statement.lean`.
 - **`Solution.lean` (required):** directly imports `TruthMines.Results.<Pkg>.Statement` (plus any internal proof modules) and proves public theorems `TruthMines.Results.<Pkg>.<name> : Claim.<name>` in exact 1-to-1 bijection with `Claim.<name>` (exact structural constant with exact universe parameters; no extra public theorems). Internal proof modules under `TruthMines/Results/<Pkg>/` may prove any classical helper lemmas that `Solution.lean` actually uses—without waiting for shared `Core` foundations or splitting them into a separate foundation PR—while avoiding duplication of existing Mathlib or `TruthMines/Core` modules.
-- **Monotonic `module` adoption:** `Solution.lean` and proof helper files under `TruthMines/Results/<Pkg>/` must begin with `module` unless their transitive local imports include a pre-existing legacy non-`module` file outside `TruthMines/Core/` and `TruthMines/Results/` (permitted with a warning). Once any non-Core Lean file adopts `module`, removing `module` in a later PR is rejected.
+- **Universal `module` headers:** Every Lean module under `TruthMines/Core/` and `TruthMines/Results/<Pkg>/` (statements, proofs, and `Solution.lean`) must begin with `module`.
 
 Minimal Lean 4.35 template:
 
@@ -50,14 +50,14 @@ end TruthMines.Results.MyResult
 
 ## External prior-art check
 
-Before investing heavily in an external problem, and again before marking a PR Ready, check primary literature, open and recent PRs (`gh pr list --state all --limit 50`), and the relevant live registries for your topic:
+Before investing heavily in an external problem, before starting another PR toward the same parent problem, and again before marking a PR Ready, check primary literature, open and recent PRs (`gh pr list --state all --limit 50`), and relevant live sources for **both your exact claim and the parent open problem it advances** (including natural generalizations):
 
 - **Literature & preprints:** [arXiv](https://arxiv.org/), [OpenAlex](https://openalex.org/), [Hexagon Math](https://hexagonmath.org/), [Zenodo](https://zenodo.org/), [AIRR](https://airr.science/)
 - **Problem & formalization registries:** [Palomar Registry](https://palomar-registry.org/), [LeftToSolve](https://lefttosolve.com/), [Erdős Problems](https://www.erdosproblems.com/) ([`teorth/erdosproblems`](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml)), [QIQCOP Zoo](https://qiqc-op.com/), [IsItSolved](https://isitsolved.com/), and [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures).
 
-Check only sources relevant to your problem using web search or direct page fetches; do not loop `gh search` or bulk-query the GitHub Search API.
+Complete proofs and formalizations often appear first in personal GitHub repositories or on author pages before reaching registries or major indices; include them via topic-scoped web search or direct page fetches, and do not loop `gh search` or bulk-query the GitHub Search API. Inspect external Lean repositories only for mathematical status and statements—never copy non-MIT or unlicensed Lean code or docstrings into Truth Mines.
 
-- **New-result PRs:** state in the PR body the closest known primary source, the exact mathematical delta, the scope checked, and any unchecked gaps. Unreachable external sites do not block Ready submission.
+- **New-result PRs:** state in the PR body the parent open problem (if incremental), the closest known primary source, the exact mathematical delta, the date and scope checked, and any unchecked gaps. Unreachable external sites do not block Ready submission.
 - **Foundation and Consolidation PRs:** checking Mathlib, `TruthMines/Core/`, and active PRs is sufficient.
 
 ## Checking a Lean file

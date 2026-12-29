@@ -4,7 +4,7 @@
 
 This directory covers the cluster expansion of Target 2 (*DLR Gibbs measures & cluster expansions*)
 of the approved `lattice-statmech-critical` foundation track in
-[`FOUNDATIONS.md`](../../../FOUNDATIONS.md), under the namespace
+[`Core/README.md`](../../../README.md), under the namespace
 `TruthMines.Core.Probability.StatMech`: the theorem of Kotecký and Preiss for abstract polymer
 systems, the decay of truncated correlations, and the hard-core lattice gas at small activity with
 an analytic pressure on `ℤ^d`.

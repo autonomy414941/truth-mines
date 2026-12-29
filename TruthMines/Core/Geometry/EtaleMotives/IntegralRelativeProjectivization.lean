@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sets.OpenCover
 For an integral base and a locally free sheaf of any positive finite rank,
 the actual glued projective bundle is integral. Nonempty framed affine
 charts are integral projective spectra and their images always intersect. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading

@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.RadialProjections
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss exponent
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap

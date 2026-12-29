@@ -4,7 +4,6 @@ public import TruthMines.Results.CompositionVandermonde.Statement
 public import TruthMines.Results.CompositionVandermonde.Moments
 public import TruthMines.Results.Composition.Histograms
 public import TruthMines.Core.InformationTheory.SubsetSumPacking
-public import TruthMines.Results.BinarySidon.Typical
 
 /-!
 # Closed-form multi-band Vandermonde rate bounds for even and odd compositional B–MAC codes
