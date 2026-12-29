@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Two flat future ends in one-ended vacuum data},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Two flat future ends\\[3pt] in one-ended vacuum data\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Continuous inextendibility at one end and a smooth exit at the other\par}
+\bigskip
+
+\noindent
+The rank of collapse can matter even when every curvature derivative
+vanishes. A compact hyperbolic surface collapsing inside a flat cone
+gives an obstruction at continuous regularity. A collapsing periodic
+axis in a second flat cone allows a smooth extension. We put both
+phenomena into the future of one Cauchy slice with a single
+asymptotically flat end. A future end here refers to a specified
+product and the limit of its time coordinate. There is no assumed
+common future completion.
+
+\begin{thm}\label{both}
+There are smooth complete orientable three-dimensional vacuum initial
+data with one asymptotically flat end, of decay orders $1,2$ with
+all derivatives for the metric deviation and second fundamental form,
+respectively, whose maximal globally hyperbolic development $M$ has
+the following properties.
+\begin{enumerate}
+\item In its future there is a flat region
+\begin{equation}\label{two}
+ (0,1)\times\Sigma\times(-c,c),\qquad
+  -d\rho^2+\rho^2 h_\Sigma+dz^2
+\end{equation}
+with $\Sigma$ a closed hyperbolic surface, $c>0$.
+No sequence with $\rho\to0$ and $z$ in a compact subinterval
+can accumulate in \emph{any} continuous Lorentzian manifold
+admitting a smooth open isometric embedding of $M$.
+There are strictly future trapped surfaces there. The radial optical
+shear and tidal tensor vanish identically.
+\item A second flat region, disjoint from the first, has the form
+\begin{equation}\label{one}
+ (0,1)\times(\R/\mathbb Z)\times D_c,\qquad
+  -d\rho^2+\rho^2 d\psi^2+dx^2+dy^2
+\end{equation}
+with $D_c$ a Euclidean disk. Here $M$ admits a smooth vacuum
+extension with a smooth future timelike exit.
+\item In both cases, time runs toward decreasing $\rho$. The
+initial pasts of the displayed regions are bounded by compact
+sets. In the universal cover the union of the initial pasts
+along a central lifted worldline to either end is not relatively
+compact.
+\end{enumerate}
+\end{thm}
+
+The first two assertions separate an obstruction at a particular
+singularity from inextendibility of a spacetime. The third concerns a
+change of cover in a proposed bounded-curvature argument. Compactness
+of past footprints need not survive that step. No requirement that the
+region be visible from a specified asymptotic observer is imposed.
+In particular this gives no counterexample to generic strong cosmic
+censorship. We describe the effect of changing the initial slice
+in the last section.
+
+\section{Two flat geometries}
+
+\subsection{A local obstruction at continuous regularity}
+
+Here is a direct proof for \eqref{two}, independent of the general
+volume test in \cite{volume}. Suppose a smooth open isometric
+embedding of just this region into a continuous Lorentzian manifold
+admits an accumulation as in part 1. In a small normalized target
+chart at the point, given $\delta>0$ as small as desired, on
+timelike paths with the time sign chosen on the piece of interest,
+\begin{equation}\label{chart}
+   |dY|\le 2\,dt,\qquad ds\le(1+\delta)\,dt,\qquad
+   ds\ge(1-\delta)\,dt\ \ \text{on verticals}.
+\end{equation}
+Here $Y$ denotes the three spatial coordinates and $s$ proper time.
+The volume density is bounded below.
+
+Take a late point of the sequence at time $t_0$, close to chart centre.
+On a small closed ball $B$ of vertical starts at $t_0$ in the image,
+$\rho$ lies between $a/2$ and $2a$ for some fixed small $a>0$, and
+the $z$ margin exceeds $3a$. Every vertical stays in the middle
+of the chart until first exit from the image of \eqref{two}, within
+time $2a/(1-\delta)$, since $ds\le -d\rho$. Choose $a$ sufficiently
+small for this and the chart margins below. Since $|dz|\le-d\rho$
+and $\Sigma$ is compact, the first exit must have $\rho\to0$.
+A positive limiting level would keep the curve in an interior
+compact set, allowing continuation. The exit time $f(Y)$
+is measurable, being the increasing limit of continuous hitting
+times of small positive levels. The span $f-t_0$ is bounded below
+by a positive constant by compactness of the starting ball.
+
+Lift each vertical to the Minkowski cover, choosing each initial lift
+over a fixed compact set projecting onto $\Sigma$. With
+$\eta$ the Minkowski metric in dimension three, the cone coordinates
+are
+\[
+    X=-\rho\, \xi\in\R^{1,2},\qquad
+    \eta(\xi,\xi)=-1,\quad \xi^0>0,
+\]
+with unchanged extra coordinate $z$. The inertial time $X^0$
+increases and is bounded above by zero. Its full variation, the
+spatial variations and the components of the lifted paths
+are uniformly bounded. The lifted limits exist, possibly on the
+light cone away from its vertex.
+
+On any interval of coordinate time length $\ell$ before exit let
+$D$ be the displacement in this four-dimensional flat cover and
+$|D|$ its Lorentzian length. Then
+\begin{equation}\label{chord}
+ (1-\delta)\ell\le |D|\le(1+\delta)\ell .
+\end{equation}
+The first inequality follows by the reverse triangle inequality.
+For the second deform the lifted path linearly, at common parameter,
+to its straight chord. All paths are future timelike by convexity.
+They stay in the open cone and in the $z$ interval, with $\rho$
+decreasing, hence project to the region. After projecting into
+the target, all paths stay in the chosen chart. Indeed the parameters
+for which they do are open, and closed since \eqref{chart} confines
+such paths to a common compact subchart by their endpoints and
+the bound $2\ell$ on spatial displacement. Apply \eqref{chart} to the
+chord.
+
+For the two halves $D_1,D_2$ of a displacement in coordinate time,
+the rapidity $b$ between their unit directions satisfies
+\[
+   |D|^2=(|D_1|-|D_2|)^2+4|D_1||D_2|\cosh^2(b/2),
+   \qquad \cosh(b/2)\le R:=\frac{1+\delta}{1-\delta}.
+\]
+The ratio of inertial time components of two such unit vectors is
+at most $e^b$ in either order, by the hyperbolic triangle inequality.
+Hence
+\[
+  D_i^0\le q D^0,\qquad
+  q=\frac{R\exp(2\operatorname{arcosh} R)}
+          {1+R\exp(2\operatorname{arcosh} R)}.
+\]
+Let the right endpoint tend to $f(Y)$. Apply the same estimate
+successively to terminal halves. With $\alpha=-\log_2 q$,
+monotonicity and the uniform lower bound on $f-t_0$ give
+\[
+  |X^0(f)-X^0(t)|\le C(f-t)^\alpha,\qquad
+  \rho(t)^2=-\eta(X(t),X(t))\le C'(f-t)^\alpha .
+\]
+For the second bound use nullity of the limit, bounded components
+and the spatial speed bound in the cover. Take $\delta$ small enough
+that $\alpha>2/3$, possible since $q\to1/2$.
+Over every label in $B$, the terminal portion of height
+$c_1 r^{2/\alpha}$ therefore belongs to $\rho<r$ for all small $r$,
+for a fixed $c_1>0$. Its integrated target volume is at least
+$c_2 r^{2/\alpha}$. The entire source volume below $r$ is
+$2c\,\mu_{h_\Sigma}(\Sigma)r^3/3$, a contradiction since
+$2/\alpha<3$.
+
+\subsection{Optics and the other cone}
+
+In \eqref{two} the compact cuts at constant $\rho,z$ have future
+affine null normals $-\partial_\rho\pm\partial_z$. Each second
+fundamental form in the expansion convention is $-\gamma/\rho$,
+where $\gamma=\rho^2 h_\Sigma$. Thus both expansions are $-2/\rho$,
+and both shears and the entire Weyl tensor vanish. Along either
+family the area radius, normalized by the unit surface, satisfies
+$r''=0$ and tends linearly to zero. On a cut a remaining affine
+distance $d$ from zero the shape operator is $-I/d$. Shrinking
+$d$ does not make the product of the initial shape norm and the
+remaining distance small. Bounded tidal curvature alone therefore
+does not give a uniform two-sided screen comparison from such
+a moving initial cut. This particular Jacobi phenomenon also
+occurs at an ordinary light cone vertex in Minkowski space.
+
+For \eqref{one} use
+\[
+    w=\rho^2/2,\qquad \eta=\psi+\log\rho\pmod1 .
+\]
+The metric becomes
+\[
+   -2\,dw\,d\eta+2w\,d\eta^2+dx^2+dy^2 .
+\]
+It is smooth Lorentzian across $w=0$, flat by analyticity, and
+$-\partial_w-\partial_\eta$ is future timelike near zero. To use
+this as an extension of a \emph{whole} development we still have
+to rule out double limits when gluing. We do this below. Earlier
+work on compact hyperbolic quotients and extension on the cover
+includes \cite{IKSK}. For the insertion of Taub regions into
+vacuum data and smooth extendibility see \cite{germs,taub}.
+The argument here for the obstruction allows
+an arbitrary continuous target and uses only a small product
+in the original spacetime.
+
+\section{Three input data sets}
+
+We use the vacuum local connected sum theorem of Chru\'sciel,
+Isenberg and Pollack \cite[Theorem 1.1]{CIP}. In the form needed
+here, on each input choose a precompact open set with smooth boundary
+carrying no nonzero Killing initial datum (KID) defined on that set.
+Choose the joining point in each set. The data after a small connected
+sum can be taken identical to the old data off the two open sets and
+arbitrarily close in any preassigned finite order off small balls
+about the joining points. A KID on an open set is the restriction
+of a Killing field on its domain of dependence. The condition
+concerns fields on the entire chosen set, even if smaller open sets
+have local symmetries. This distinction is important in both
+compact inputs.
+
+\subsection{The compact hyperbolic-surface block}
+
+Take the orientation double cover $\Sigma$ of a closed nonorientable
+hyperbolic surface of genus at least three, with the lifted curvature
+$-1$ metric. Let $\iota$ be the free orientation-reversing isometric
+involution. Use the slice $\rho=1$ of the first flat metric with
+a periodic direction $Z$ of period $200$, modulo the free involution
+\[
+                   (\xi,Z)\mapsto(\iota\xi,-Z).
+\]
+The quotient is orientable. We reserve the band about $Z=50$,
+writing $z=Z-50$, and use as two joining regions the images of
+$|Z|<2$ and $|Z-100|<2$, respectively, with distances read modulo
+the period.
+
+Each joining region has trivial KID space. To see it, lift a Killing
+germ along the region to the cone over the hyperbolic plane times
+the line. It is the restriction of an affine Minkowski Killing field
+on this connected lift, since second derivatives vanish. Invariance
+under the surface group first kills all parts except the translation
+in $Z$. Indeed $\R^{1,2}$ has no nonzero fixed vector under the
+cocompact surface group (use two hyperbolic translations with
+different axes). The Lorentz algebra in that three-space is
+equivariantly isomorphic to its vector representation by the volume
+form, and the mixed generators with the $Z$ axis form one more
+copy of that representation. The residual reflection kills the
+translation in $Z$. Equivariance here holds for fields on a small
+neighbourhood of the lifted slice by the KID correspondence.
+No assumption on extension of the fields through a cone tip is used.
+
+\subsection{The compact periodic-axis block}
+
+Use the slice $\rho=1$ of the second flat metric on a torus with
+periods $1,200,200$ in $\psi,X,Y$. Divide by the group generated by
+\[
+   A(\psi,X,Y)=(\psi+1/2,-X,-Y),\qquad
+   D(\psi,X,Y)=(-\psi,X+100,-Y+100).
+\]
+This is a free orientation-preserving group of order four. Each
+of $A,D,AD$ shifts its fixed linear axis by a half period. The
+four base points above the orbit of $(50,50)$ are pairwise at
+least $100$ apart in the flat base torus. Reserve the full periodic
+axis over the disk of radius $25$ there, writing
+$(x,y)=(X-50,Y-50)$. For gluing take the quotient of the complement
+of the four closed solid tori over those disks.
+
+The complement is connected and its lift to the unwrapped axes is
+connected, since the perforated plane is connected. Lift a Killing
+field as before. The period in $\psi$ is a nonzero boost in the
+cone plane, and the other two periods are independent translations.
+Commutation with both translations forces the linear Lorentz part
+to annihilate both transverse basis vectors, leaving only the
+infinitesimal boost. The discrete boost fixes only the transverse
+translations among the constant fields. Thus the invariants under
+the periods are spanned by $\partial_\psi,\partial_X,\partial_Y$.
+The two sign patterns of $A,D$ have no common fixed direction
+in this span. This proves the KID condition for the stated region.
+
+\subsection{An explicit one-ended input}
+
+For the noncompact input use the round unit sphere in the quaternions
+and the free action by left multiplication of
+$Q_8=\{\pm1,\pm i,\pm j,\pm k\}$. On the complement of this orbit
+use the time-symmetric data
+\[
+  h=\left(\sqrt{2}\sum_{p\in Q_8}|X-p|^{-1}\right)^4 h_{\rm round},
+       \qquad K=0.
+\]
+Here $|X-p|$ is Euclidean chord distance. In stereographic coordinates
+$X=(|x|^2-1,2x)/(1+|x|^2)$ the metric is $h=\psi^4\delta$ with
+\[
+   \psi=1+\frac{1}{|x|}
+       +\sqrt{2}\sum_{j=1}^3
+           \left(\frac{1}{|x-e_j|}+\frac{1}{|x+e_j|}\right).
+\]
+It is scalar flat by harmonicity. All ends are complete and the
+action permutes them freely and transitively. The quotient has
+one ordinary Euclidean end with the required all-order decay,
+since a small punctured neighbourhood at one deleted point
+embeds isometrically as a full end.
+
+We verify the KID condition directly. For the shift part, a Killing
+field of $h$ on a ball must be conformal Killing for the Euclidean
+metric there. It therefore has the form
+\[
+   Y=c+Lx+\lambda x+|x|^2 b-2(b\cdot x)x,\qquad L^t=-L .
+\]
+This is the Euclidean conformal Killing equation in dimension three
+(differentiating twice makes the gradient of the conformal factor
+constant). The identity
+$2Y\psi+(\lambda-2b\cdot x)\psi=0$
+continues analytically on the punctured space. The linear growth
+at infinity gives $b=0$, and then the constant term gives
+$\lambda=0$. The leading singular derivative at each finite pole
+forces $Y$ to vanish there. Three noncollinear poles suffice to
+kill this Euclidean motion.
+
+For the lapse part, a static potential obeys
+$\nabla^2 N=N\Ric_h$ since the scalar curvature is zero. The
+Cotton tensor vanishes by conformal flatness. In an orthonormal
+Ricci eigenframe, with eigenvalues $R_i$, commute the $i,j$
+derivatives of $dN$ on the $j$ component for $i\ne j$. This gives
+$R_j\partial_i N=-(R_i+R_j)\partial_i N$ since the sectional
+curvature is $R_i+R_j$ and the derivatives of Ricci cancel.
+Thus $(R_j-R_k)\partial_i N=0$ for distinct $i,j,k$.
+On an open ball with simple Ricci spectrum it follows that $N$
+is constant and then zero.
+
+At $x=(1,1,0)$ the Euclidean-coordinate matrix
+\[
+      \psi^2\Ric_h=-2\psi\,\partial^2\psi+
+           6\,d\psi\otimes d\psi-2|\partial\psi|_\delta^2 I
+\]
+is diagonal in the basis $(1,1,0),(1,-1,0),(0,0,1)$ by the
+symmetries. Its eigenvalues are distinct by a simple field
+automorphism. In $\mathbb Q(\sqrt2,\sqrt3,\sqrt5)$ change the sign
+of $\sqrt2$ only. At this point $\psi-1$ and the first and second
+derivatives of $\psi$ are odd under this change, from the distances
+$\sqrt2,1,\sqrt5,\sqrt3$ in the formula for $\psi$. Hence the odd
+part of the matrix is just $-2\partial^2\psi$. The three
+eigenvalues of $\partial^2\psi$ in the displayed order are
+\[
+  \tfrac32\sqrt2+\tfrac29\sqrt6+\tfrac{17}{125}\sqrt{10},
+  \quad
+  \tfrac34\sqrt2-\tfrac29\sqrt6-\tfrac7{125}\sqrt{10},
+  \quad
+  -\tfrac94\sqrt2-\tfrac2{25}\sqrt{10}.
+\]
+They are distinct already in the coefficient of $\sqrt6$.
+Equality of two original eigenvalues would imply equality of
+their odd parts. Raising an index multiplies by a common positive
+scalar and preserves simplicity. We can take a joining ball in the
+simple-spectrum set small enough that a second such ball is
+untouched. In fact the nonvanishing discriminant is dense by
+analyticity, so there are no Killing germs near any point of the
+unmodified time-symmetric slice. For this last statement use a
+simple-spectrum subball of any open ball and uniqueness of Killing
+transport.
+
+\section{Placement in the whole development}
+
+Join the noncompact input to the first compact block at $Z=0$,
+then join the second compact block to the result at $Z=100$.
+These names specify the joining neighbourhoods; the points within
+them can be chosen freely. The two modifications in the first
+block have disjoint supports. The gluing theorem gives smooth
+complete vacuum data on the connected sum with the same single
+asymptotically flat end and both reserved regions intact. Call
+the slice $S$. The untouched ball of the noncompact input also
+ensures that the data on $S$ have no global nonzero KID.
+
+\subsection{Local development and pasts}
+
+We recall the local maximality statement, cf.\
+\cite[Lemma 2.2]{germs}. If $U$ is connected open in $S$, then
+$D_M(U)$ is the maximal globally hyperbolic development of the
+restricted data. Here and below a domain uses both time directions.
+Here is an argument. In $M$ a point on the future side belongs to
+this domain precisely if its initial causal past is contained in $U$.
+Use time reversal on the past side. The domain is open by compactness
+of initial pasts below a fixed later interior point and closedness
+of the causal relation. Causal segments to the initial slice stay
+in the domain. It has Cauchy surface $U$ and admits the canonical
+open embedding into the maximal development $M_U$.
+
+Glue $M_U$ to $M$ along this embedding. For Hausdorff separation,
+if a sequence in the overlap converges on both sides, pass to a
+subsequence on one time side, say the future. Its initial pasts
+are then contained in a compact subset $L$ of $U$ by taking a point
+strictly later than its limit in $M_U$. They agree on both sides
+by the segment property. Every point of the initial past of the
+limit in $M$ belongs to $L$. Indeed approximate an initial point
+from its strict past. From each approximant a timelike segment
+to a sufficiently late sequence member crosses $L$. A limit
+of the crossing points lies causally above the initial point
+and hence equals it by acausality. This puts the limit in the
+overlap and excludes a double limit. The union has Cauchy
+surface $S$: the time sides agree, and an inextendible causal
+curve on either side followed toward $S$ in its open piece must
+meet the initial surface before leaving that piece. To see this, if the part of the curve followed in that piece
+had no endpoint in the piece before reaching the initial surface,
+it would already be inextendible in that direction there,
+contradicting the Cauchy property. An interior endpoint in the
+piece permits continuation there by openness and Hausdorff separation.
+Thus the union embeds in $M$, fixing $M$ by uniqueness of the
+isometry on that piece. Injectivity gives the stated maximality.
+This uses the standard vacuum development theorem \cite{CBG}.
+
+The elementary products before taking any of the extra finite
+quotients, with $\rho>0$ and complete transverse factors, have
+Cauchy surface $\rho=1$. On any compact positive level range
+the spatial speeds are bounded for a fixed complete product metric.
+For each reserved band or disk of radius $20$ on that slice, the
+region
+\[
+         \rho>0,\qquad R+|\rho-1|<20
+\]
+lies in its domain of dependence, with $R=|z|$ or
+$R=\sqrt{x^2+y^2}$ centred as above, since
+$|dR|\le|d\rho|$ on causal curves. By local maximality, embed
+these developments into $M$. For each such point on the future
+side all past curves to $S$ stay in the common development until
+the slice. This follows from the Cauchy property of the initial
+open set in that development. Both \eqref{two} and \eqref{one}
+now occur, for example with $c=1/10$, with compact initial past
+bounds $R\le 1+c$. Their pasts lie in disjoint bands, so they
+cannot intersect. Part 1 follows from the previous proof.
+
+Both the surface group of the first band and the periodic axis
+group of the second inject in $\pi_1(S)$. Before the connected
+sums this follows from the covering products and their product
+inclusions. Removing joining balls in dimension three leaves
+the fundamental groups unchanged, and the free product description
+of a connected sum preserves the injections. Also
+$\pi_1(S)\simeq\pi_1(M)$ by Cauchy splitting. On the universal
+cover take the central worldline with constant spatial coordinates
+in either product. At the same base coordinate ($z=0$ or
+$x=y=0$), the initial past of its point at $\rho$ contains the
+open ball of radius $\log(1/\rho)$ in the hyperbolic plane or the
+unwrapped rapidity line, respectively. Indeed follow a spatial
+geodesic at speed strictly less than one in the parameter
+$-\log\rho$. The lifted fibre is the full universal cover by the
+injections just proved. The union contains an infinite deck orbit
+on the initial slice, hence is not relatively compact by proper
+discontinuity. In particular a lifted cone vertex fixed by many
+deck transformations need not have a precompact lifted footprint.
+
+\subsection{The extension is Hausdorff}
+
+The change of coordinates to $(w,\eta,x,y)$ in \eqref{one}
+locally continues the metric. We show that no sequence with
+$\rho\to0$ in this small region accumulates \emph{in $M$}.
+Suppose it converges to $q\in M$. Join a fixed point $p\in S$
+at the central base and rapidity zero to each late member.
+There are arbitrarily many distinct homotopy classes of such
+future timelike paths, with the endpoints of each pair fixed.
+First move in the transverse base at fixed rapidity while
+$\rho$ drops from $1$ to $1/2$, possible since $c=1/10$.
+Then move only along the periodic axis, winding by any unwrapped
+rapidity displacement of magnitude less than
+$\log(1/(2\rho))$ representing the required endpoint.
+These paths lie in the reserved development. Their classes
+are distinct by the injection of the periodic axis, or by
+retracting this part of the product to its initial slice.
+
+On the other hand, choose $q'\gg q$ and connect each endpoint
+to $q'$ by a fixed path for that endpoint. Concatenation preserves
+distinctness. There are only finitely many homotopy classes in
+$M$ of causal paths from $p$ to $q'$. Indeed the diamond is compact,
+and parametrizing by a smooth Cauchy temporal function gives
+a uniform auxiliary speed bound there. Any infinite list has
+a uniformly converging subsequence. Uniformly close paths in a
+compact set are homotopic rel endpoints by short auxiliary
+geodesics. This contradiction proves the claim.
+
+Now glue to $M$ the open box $|w|<w_0$, $\eta$ periodic,
+$(x,y)\in D_c$ by identifying its whole positive part with
+the displayed region there, $0<w_0<1/2$. A double limit in
+the union would be at $w=0$ and has just been excluded.
+It is a smooth Hausdorff second-countable Lorentzian extension,
+with the timelike crossing described earlier. A short crossing
+segment can be reparametrized to give a smooth curve on $\R$
+equal to the desired parametrization near exit and constant
+off a slightly larger interval. No global causal condition on
+the extension is required. This completes the proof of
+Theorem~\ref{both}.
+
+\section{Removing initial local symmetry}
+
+The geometric result above uses only the stated gluing and
+development results. We record separately what follows from
+the finite-jet argument of the companion draft \cite{jets}.
+This strengthening uses that paper's mathematical argument,
+without claiming independent formal verification.
+
+\begin{cor}\label{nogerm}
+Using the null-direction access proposition and the Killing-jet
+test in \cite[Sections 3,5,6]{jets}, the data in
+Theorem~\ref{both} can be chosen with no nonzero Killing germ
+at any point of an open spacetime neighbourhood of the initial
+slice. The two flat future regions may be kept exactly as in that
+theorem.
+\end{cor}
+\begin{proof}
+Call the gluing slice $Y$. In its two product pieces protect
+the closed sets $Q_i$ given by $R\le5/4$, with $Q=Q_1\cup Q_2$.
+This protects the entire future of interest in the sense that
+all initial pasts of \eqref{two} and \eqref{one} on $Y$ lie
+in their interiors with a margin. Place a second spacelike
+cut $X$ to the past by replacing $\rho=1$ in the two disjoint
+reserved developments by
+\[
+     \rho=1+2\chi(R),\qquad
+     0\le\chi\le1,\quad \chi=1\ (R\le2),\qquad
+     \chi=0\ (R\ge8),\qquad |2\chi'|<1.
+\]
+The intervening compact regions fit in the displayed domains
+with radius $20$. This is a Cauchy cut. Indeed use a timelike
+flow equal to the normal coordinate lines throughout the modified
+regions, joined to a global timelike field and normalized by
+a Cauchy temporal function based on $Y$. The replacement gives a
+compactly supported graph. An inextendible causal curve crosses
+its graph function through zero in just one direction, and must
+cross it by the unbounded time range. There is strict separation
+$Q\subset I^+(X)$.
+
+Take a large open truncation $O\subset Y$ with boundary in
+the unmodified asymptotic end. The complement of $Q$ in $O$
+has two connected components. Indeed the middle hyperbolic band
+separates the twisted block into its two ends, whereas deleting
+the second solid torus does not disconnect its block. The latter
+claim follows by detouring paths in a collar of the connected
+boundary. Each component has trivial KID space. On the side
+meeting the asymptotic end this follows from the unaffected
+time-symmetric ball. On the other side use a smaller twisted
+neighbourhood of $Z=100$ minus a fixed small closed joining
+ball. Before gluing it has trivial KID space by the same holonomy
+argument: deleting a ball does not remove the generating loops.
+After gluing it retains this property for small enough neck
+by finite-order closeness away from the ball. Triviality is open
+here by Killing transport. Indeed otherwise normalize the
+Killing value and antisymmetric derivative at a fixed interior
+point and pass to a converging subsequence there. Transport on
+each fixed path in the slice has converging coefficients
+(the curvature is determined by the vacuum data). This gives
+a nonzero limiting KID on the whole connected open set, a
+contradiction. These tests persist on fixed smaller domains
+in both components.
+
+Identify $X$ with $Y$ by the graph map. At every $x\in O\subset X$
+an open set of null directions meets $Y$ in one component of
+$O\setminus Q$. If the cuts agree at the point, the meeting is
+at parameter zero. In a modified piece, choose the future null
+direction moving radially outward at unit base speed and keeping
+the other coordinate fixed. At the centre either sign in the
+line, or any radial direction in the disk, works. Its meeting
+radius is $R+2\chi(R)>5/4$ and at most $10$. The segment stays
+in the reserved development. All the required meetings are
+transverse. On a compact neighbourhood of the modifications
+openness persists under small perturbations by finite-time
+Cauchy stability and compactness.
+
+For precision about exterior points, take variations of the data
+on $Y$ fixed off $O\setminus Q$ and allow embedding variations of
+$X$ supported in $\overline O$, small in
+$C^1$ and zero to infinite order at $\partial O$. At points near
+$\partial O$ the displacement in space and time is bounded by
+a small constant times the distance to $\partial O$. Uniform
+bounds on null speeds in a fixed boundary collar ensure that the
+meetings still lie in $O\setminus Q$.
+
+We spell out the input from \cite{jets}. For nearby configurations
+of two cuts, a point of the observation cut with an open cone
+of null directions reaching a connected KID-free variation
+domain on the other cut admits submersive variation of its
+constraint jets to any specified finite order. Variations of the
+vacuum data may be supported in the domain and embedding variations
+near the observation point. The single-point assertion suffices
+here. Apply it in the appropriate component, leaving the other
+one fixed. The admissible small configurations form a Baire space
+by the closed support and constraint conditions and the Cauchy
+stability argument of that paper. Its countable rank test on
+order-eight jets for the absence of Killing germs is achieved
+throughout $O$ by compact exhaustion and parametric transversality.
+For each compact observation set, take the union of the parameter
+directions from finitely many neighbourhoods, with the compactly
+supported constraint corrections in their respective components.
+This gives the finite-dimensional submersion used in that argument.
+Inside $O$ the rank test is open in spacetime.
+
+There is also an open spacetime obstruction at each point
+of the exterior, including $\partial O$, since all Cauchy jets
+there agree with the analytic time-symmetric input. To check this,
+take an initial Killing value and skew derivative at one point,
+ten parameters, and parallel transport for the Killing transport
+connection along radial coordinate segments of the analytic slice.
+The resulting section is analytic. Test the tangential parallel
+equations and the KID equations on the induced lapse and shift by
+all Taylor derivatives at the centre. If they vanish, the analytic
+section gives a KID locally. Its lapse and shift vanish by the
+calculation on the input. Hence so does its skew derivative,
+since the tangential derivatives of the field vanish and the
+derivative is skew. The infinite system of linear tests on ten
+parameters therefore has trivial kernel and a finite subsystem
+already has full rank. Its entries depend continuously on finite
+data jets since tangential Killing transport uses only the
+spacetime connection and curvature on the slice. On a nearby
+point of a smooth local spacelike foliation the same finite
+radial Taylor tests are necessary for every Killing germ there,
+whether or not those data are analytic. The full rank persists
+in a neighbourhood. This proves the stated open-neighbourhood
+assertion even at the boundary of the perturbation.
+
+The two cuts are Cauchy for the same maximal development, as
+in \cite[Section 5]{jets}. By local maximality on the interiors
+of $Q_i$, the two small future products survive and $Q$ stays
+strictly to the future of $X$. The compact initial past bounds
+on $X$ follow from compactness of $J^-(Q)\cap X$. The lifted
+noncompactness persists: the past union on the lift of $Y$
+contains all translates of a central point by the indicated
+infinite subgroup. Lift a timelike path from $X$ to that point
+and translate it too. The winding and gluing argument is unchanged.
+\end{proof}
+
+\section{Scope}
+
+The extension constructed here is smooth and vacuum, so in particular
+it qualifies when an extension is allowed to have only a continuous
+metric in local $W^{1,2}$ and no field equation. The obstruction at
+the first end already holds for arbitrary continuous extensions.
+Neither statement classifies the rest of the boundary. Even the
+stronger conclusion of Corollary~\ref{nogerm} is compatible with a
+dense $G_\delta$ set of inextendible data. Prescribing exact regions
+on a later cut is a substantial restriction. In particular one
+cannot infer open-set stability of the two phenomena in the full
+initial-data space from finite-time Cauchy stability.
+
+\begin{thebibliography}{9}
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch, Global aspects of the
+Cauchy problem in general relativity,
+Comm.\ Math.\ Phys.\ \textbf{14} (1969), 329--335.
+\bibitem{CIP} P.~T.~Chru\'sciel, J.~Isenberg and D.~Pollack,
+Initial data engineering,
+\href{https://arxiv.org/abs/gr-qc/0403066}{arXiv:gr-qc/0403066}.
+\bibitem{IKSK} A.~Ishibashi, T.~Koike, M.~Siino and S.~Kojima,
+Compact hyperbolic universe and singularities,
+\href{https://arxiv.org/abs/gr-qc/9605041}{arXiv:gr-qc/9605041}.
+\bibitem{germs} D.~Iarochkin, A.~Mamleev, A.~Solganik and E.~Yurov,
+Finitely many vacuum germs cannot exclude a singularity-free universe,
+\href{https://doi.org/10.5281/zenodo.25561119}{doi:10.5281/zenodo.25561119}.
+\bibitem{taub} D.~Iarochkin, A.~Mamleev, A.~Solganik and E.~Yurov,
+Vacuum data with smoothly extendible developments,
+\href{https://doi.org/10.5281/zenodo.25630230}{doi:10.5281/zenodo.25630230}.
+\bibitem{volume} A causal flow test for continuous inextendibility,
+companion note, \texttt{retime.tex}.
+\bibitem{jets} Companion draft on compact pasts,
+\href{https://github.com/autonomy414941/truth-mines/blob/862f8b9d103ebdd915eddbc37ffabc0ac145093d/Research/CompactPast/analysis.tex}{Research/CompactPast/analysis.tex},
+in particular the proposition on access from null directions and the
+Killing-jet test.
+\end{thebibliography}
+\end{document}
