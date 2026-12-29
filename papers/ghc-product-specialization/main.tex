@@ -1,0 +1,1206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=26mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau after specialization to algebraic strata},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Coniveau and specialization}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\VHS}{\mathrm{VHS}}
+\newcommand{\MHS}{\mathrm{MHS}}
+\newcommand{\spc}{\operatorname{sp}}
+\newcommand{\topw}{\mathrm{top}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\ch}{\mathrm{CH}}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\Tot}{\operatorname{Tot}}
+\newcommand{\ox}{\boxtimes}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau after specialization\\[3pt]to algebraic strata}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+Let $X$ be any smooth projective complex variety. We show that
+adjoining a very general member $Y$ of a family with a semistable
+degeneration to strata with algebraic cohomology cannot hide a
+geometric coniveau defect of $X$ in any Hodge summand of $Y$.
+We give an upper bound for support on the product and an exact
+formula for the Hodge filtration by rational substructures.
+In particular, the corrected generalized Hodge conjecture for
+$X\times Y$ is equivalent to the two separate conjectures.
+The family can be an arbitrary power of the universal smooth
+complete intersection of fixed multidegree, with the same member
+in every slot. The proof specializes supported homology and uses
+the weight filtration of an ordinary normal crossings fiber.
+Pairing with an invariant class on the opposite weight gives
+the sharp codimension on $X$. We also give counterexamples to
+two proposed rules about invariant Hodge classes in limits.
+\end{abstract}
+
+\section{A product theorem}\label{s:result}
+
+All cohomology is rational Betti cohomology over $\C$. For a
+smooth projective variety $S$ set
+\[
+ N^a H^k(S)=\sum_{\codim Z\ge a}\ker\bigl(H^k(S)\to H^k(S\setminus Z)\bigr).
+\]
+Let $M^a H^k(S)$ be the largest rational sub-Hodge structure with
+both Hodge indices at least $a$. At nonpositive steps take both
+filtrations to be the whole group. The corrected generalized Hodge
+conjecture, denoted by $\GHC(S)$, asks for equality in all degrees
+and steps \cite{Gro,Voisin}. We abbreviate $H^j(X)$ to $H^j X$
+in formulas.
+
+Let $\pi:\cY\to B$ be smooth projective of relative dimension $d$
+over a smooth connected complex algebraic variety. Assume there
+is a smooth pointed algebraic curve $(C,0)$ and a morphism
+$C\setminus\{0\}\to B$, possibly after shrinking $C$ at $0$,
+such that the pulled-back family has a projective model with
+the following properties:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The total space is smooth and the central fiber is a reduced
+simple normal crossings divisor $D$.
+\item For every intersection of distinct components of $D$,
+including individual components, the rational cohomology is
+spanned by algebraic cycle classes.
+\end{enumerate}
+One curve and one model suffice. A prior finite base change
+is allowed. Condition (b) includes the vanishing of odd
+cohomology on these smooth projective strata. It refers to
+closed intersections throughout.
+
+\begin{thm}\label{t:main}
+Fix a smooth projective $X$. Let $Y$ be a very general fiber
+of $\pi$ relative to $X$. In $H^K(X\times Y)$ one has
+\begin{align}
+ M^c H^K(X\times Y)
+  &=\sum_{j+m=K}\ \sum_{a+b=c} M^a H^j X\otimes M^b H^mY ,
+                      \label{eq:hodge}\\
+ \sum_{j+m=K}\ \sum_{a+b=c} N^a H^j X\otimes N^b H^mY
+ &\ \subseteq\ N^c H^K(X\times Y) \notag\\
+ &\ \subseteq\sum_{j+m=K}\ \sum_{a+b=c} N^a H^j X\otimes M^b H^mY .
+                      \label{eq:geom}
+\end{align}
+The steps in the sums may be taken nonnegative for $c\ge0$.
+In particular
+\begin{equation}\label{eq:iff}
+ \GHC(X\times Y)\quad\Longleftrightarrow\quad
+                     \GHC(X)\ \text{and}\ \GHC(Y).
+\end{equation}
+If $\GHC(Y)$ holds, both inclusions in \eqref{eq:geom} are
+equalities, even when $\GHC(X)$ is unknown.
+\end{thm}
+
+\begin{cor}\label{c:ci}
+Let $S$ be a very general smooth complete intersection of any
+fixed multidegree in projective space, relative to a fixed $X$.
+Theorem~\ref{t:main} holds with $Y=S^l$ simultaneously for
+all $l\ge1$. In particular
+\[
+          \GHC(X\times S^l)\quad\Longleftrightarrow\quad
+                         \GHC(X)\ \text{and}\ \GHC(S^l).
+\]
+One can also take any finite product of powers of independently
+very general complete intersections.
+\end{cor}
+
+Here $S^l$ is a self-product. Only the filtration between the
+fixed factor $X$ and the entire moving factor $S^l$ is split.
+The moving factor can have diagonal classes, exotic substructures
+and its own unsolved support problems. No algebraic K\"unneth
+projectors on $X$ or $Y$ are assumed.
+
+\paragraph{Comparison.}
+Exact detection under products with very general hyperelliptic
+curves, and with one very general high-degree hypersurface,
+appears in Henriksson \cite{HenC,HenH}. Those proofs use vanishing
+tori. Pineda Montoya \cite{Pin} gives general finite tests for
+the rational Hodge filtration and, under further hypotheses,
+tests on mixed products using exterior powers. The theorem here
+removes the need for separate mixed support tests under (a)--(b).
+The limiting Hodge--Tate property used below is familiar in
+tropical geometry \cite{IKMZ,KS}. For geometric support we will
+also use the algebraicity of classes on closed strata and a
+dimension estimate on the limit of the supporting family.
+
+\section{Subvariations and the lowest weight}\label{s:weights}
+
+We recall the inputs from Hodge theory and give the details of
+their use. Deligne's theorem \cite[Corollary 8.2.8]{Del} identifies
+the restriction kernel for a fixed support $Z$ in $S$ with the
+sum of the Gysin images from projective resolutions of its
+irreducible components. A component of codimension $e$ contributes
+via $H^{k-2e}(-e)$ on its resolution. In particular $N^a$ is a
+sub-Hodge structure of $M^a$. A finite union gives one common
+support for all classes in $N^a$.
+
+\begin{lem}\label{l:spread}
+In a smooth projective family over $B$, the spaces $N^c$ and
+$M^c$ in degree $K$ at a very general point are the fibers of
+rational subvariations of the cohomology variation on $B$.
+At every point their fibers are contained in the corresponding
+spaces there. On any punctured algebraic curve in $B$, after
+shrinking and finite base change, the subvariation for $N^c$
+has a simultaneous closed algebraic support of fiberwise
+codimension at least $c$.
+\end{lem}
+
+\begin{proof}
+For each rational Hodge substructure at a very general point,
+its orthogonal projector for a flat polarization is a Hodge
+tensor. By the Hodge locus theorem \cite{CDK} this tensor
+continues to be Hodge on the universal cover. Indeed one discards
+the countably many proper algebraic images of nondominating
+Hodge loci for rational flat tensors, clearing denominators.
+A dominating local branch gives the Hodge equations on an open
+germ and hence everywhere by analytic continuation. The Hodge
+ranks of a flat Hodge projector are locally constant. This
+gives the assertion for $M^c$, including invariance under the
+whole monodromy group.
+
+For $N^c$ consider the countably many projective relative
+Hilbert schemes of closed subschemes with the required dimension
+bound. On each take a finite stratification into smooth connected
+algebraic strata on which the universal pairs of fiber and
+closed subset are topologically locally trivial. This follows
+from proper stratification and the first isotopy lemma.
+Restriction kernels are local subsystems on a stratum. Discard
+the closures in $B$ of the images of nondominating strata.
+A supporting point over a remaining base point is now on a
+dominating stratum. A closed point over the generic point of
+$B$, followed by normalization and shrinking, gives a finite
+\'etale multisection there over a dense open $B'$. Within the
+stratum travel first to this multisection. Every path in $B'$
+from the new base point lifts to it and transports the support.
+The inclusion of $B'$ into $B$ surjects on fundamental groups
+by general position. Thus every desired path class from the
+original point to a point of $B'$ can be realized.
+
+For an endpoint outside $B'$ approximate it inside a trivializing
+ball by points of $B'$ and take a convergent subsequence of
+supports in the proper Hilbert scheme. Every cycle in the
+complement of the limiting support has compact image. Its
+translates avoid the supports in this subsequence eventually,
+by closedness of the universal subset. The transported classes
+pair to zero with the cycle. This proves the restriction
+assertion by the universal coefficient theorem. In particular
+$N^c$ at the very general point is monodromy stable. Its
+orthogonal projector remains Hodge by the same Hodge locus
+argument as above, so it defines the asserted subvariation.
+
+Finally pull this subvariation back to the given curve.
+Containment in the restriction kernel on a Hilbert stratum
+is locally constant, now for the entire pulled-back subvariation.
+Since there is a common support on each fiber, some such stratum
+dominates the curve by uncountability. Its multisection gives the
+last assertion. This works also when the given curve is contained
+in the original exceptional locus.
+\end{proof}
+
+For a variation on the punctured curve write a subscript
+$\infty$ for its limiting mixed Hodge structure and $W$ for
+the increasing weight filtration. For cohomology of the
+semistable model in Section~\ref{s:result}, the monodromy is
+unipotent. We use the following classical results
+\cite{Schmid,Steen,CS,PS}.
+\begin{itemize}
+\item The logarithm of monodromy, denoted by $L$, lowers weights
+by two, with monodromy weight filtration centered at the weight
+of the variation. The dimensions of the limiting Hodge filtration
+are those on a smooth fiber. The construction respects tensor
+products, duals, polarizations and direct summands.
+\item The specialization map $\spc:H^k(D)\to H^k_\infty$ is a
+morphism of mixed Hodge structures with image $\ker L$.
+It is induced by restricting classes on a small total space,
+retracted to the central fiber, to a nearby smooth fiber. We
+use its transpose on homology. For a fixed factor $X$, the
+model $X\times\cY_C$ is semistable as well.
+\item Morphisms of mixed Hodge structures are strict for $W$
+and the Hodge filtration. A morphism of the pure polarized
+variations used here has split image and kernel by taking flat
+orthogonal complements with respect to polarizations. Thus its
+image on limits, and on each weight graded piece, is the limit
+of the image, respectively its weight graded piece.
+\end{itemize}
+For clarity, in the last item one takes complements in the
+source and target separately. These are flat Hodge summands
+because the restrictions of a polarization to sub-Hodge
+structures are nondegenerate.
+
+\begin{lem}\label{l:tate}
+Under conditions \textup{(a)--(b)}, every $\Gr^W_w H^k_\infty$
+is zero for odd $w$ and of type $(u,u)$ for $w=2u$. The same
+holds on any rational subvariation. If $U\subset H^m$ is a
+nonzero subvariation and $v$ is its smallest Hodge index, then
+\[
+ \min\{w:\Gr^W_w U_\infty\ne0\}=2v,\qquad
+ \max\{w:\Gr^W_w U_\infty\ne0\}=2m-2v .
+\]
+Furthermore $U^\vee(-d)$ embeds as a summand of $H^{2d-m}$
+by Poincar\'e duality and a splitting of $U$. Its lowest
+weight space, in weight $2s$ for $s=d-m+v$, pairs perfectly
+with $\Gr^W_{2m-2v} U_\infty$ into $\Q(-d)$. Every vector in
+this lowest space is invariant and lifts to $W_{2s}H^{2d-m}(D)$.
+\end{lem}
+
+\begin{proof}
+The spectral sequence of the components of $D$ expresses the
+weight graded pieces of $H^k(D)$ as subquotients of cohomology
+of the closed strata. We recall this sequence in
+Section~\ref{s:central}. Hence $\ker L$ has the asserted Tate
+property by specialization. On each weight graded piece of
+the limit, the kernel of the induced logarithm is the graded
+piece of its kernel, by strictness with the indicated twist.
+The image lies in a lower weight piece up to a Tate twist.
+Induction upward on weights gives the assertion on the entire
+limit.
+
+The limit of $U$ inherits this property. Strictness shows that
+the dimension of $\Gr_F^u U_\infty$ is the dimension of
+$\Gr^W_{2u}U_\infty$, with no other weights contributing.
+On the smooth fibers the first and last nonzero Hodge indices
+are $v$ and $m-v$. This proves the two formulas. Duality gives
+the perfect pairing. The logarithm kills the lowest weight
+in the dual summand. Specialization and strictness give the
+lift in the asserted weight. Notice $s\ge0$ since $m-v\le d$.
+\end{proof}
+
+\section{Supported homology on the central fiber}\label{s:central}
+
+Let $n=\dim X$, $0\le j\le 2n$, $0\le m\le 2d$, and $K=j+m$.
+For the moment take any integers $v,s,r$ with
+\begin{equation}\label{eq:book}
+ r=m-2v\ge0,\qquad s=d-m+v\ge0,\qquad
+ k=2n+2d-K,\qquad k-r=2n-j+2s .
+\end{equation}
+In particular $2d-m=r+2s$. The following assertion is the
+geometric part of the proof.
+
+\begin{prop}\label{p:pair}
+Take a class
+\[
+ w\in W_{K+r}H^K(X\times Y)_\infty
+\]
+belonging to the limit of a subvariation supported in step $c$
+in a family over the punctured curve, as in Lemma~\ref{l:spread}.
+Let $\lambda\in W_{2s} H^{2d-m}_\infty$ be in the image of
+specialization. Define $u\in H^j X$ by
+\begin{equation}\label{eq:pair}
+      \int_X u\smile\beta
+        =\int_{X\times Y} w\smile(\beta\ox\lambda),
+              \qquad\beta\in H^{2n-j}X ,
+\end{equation}
+using the underlying vector spaces of the limits. Then
+\[
+                         u\in N^{c-v}H^j X .
+\]
+\end{prop}
+
+\paragraph{The spectral sequence used below.}
+For a projective simple normal crossings divisor $A$ write
+$A^{[p]}$ for the disjoint union of the intersections of
+$p+1$ distinct components in a fixed increasing order. The
+augmented alternating complex of their constant sheaves
+resolves the constant sheaf on $A$, as is seen on the simplex
+of components through each point. Its spectral sequence and
+the dual homology spectral sequence have
+\begin{align}
+ E_1^{p,q}&=H^q(A^{[p]})\ \Longrightarrow\ H^{p+q}(A),
+       &E_2^{p,q}&=\Gr^W_q H^{p+q}(A),\label{eq:coh}\\
+ E^1_{p,q}&=H_q(A^{[p]})\ \Longrightarrow\ H_{p+q}(A),
+       &E^2_{p,q}&=\Gr^W_{-q} H_{p+q}(A).\label{eq:hom}
+\end{align}
+These are the ordinary proper descent sequences in mixed Hodge
+theory \cite[Sections 7--8]{Del}. The first differential is
+alternating restriction or its transpose. Each closed stratum
+is smooth projective, so purity kills all higher differentials.
+The two descriptions of the graded groups are dual.
+
+We spell out functoriality for the situation at hand.
+For $g:A\to D$ taking each component into a component, choose
+one target component for each source component. Order the
+source components so that the assignment is nondecreasing.
+On an increasing tuple with distinct images take the pullback
+by the map of intersections. If an image index is repeated
+take zero. This is a map of the alternating complexes, since
+the two nonzero face terms at a single repetition cancel.
+It agrees with pullback at the augmentations. This also
+gives the map on \eqref{eq:coh}, by the functoriality of
+the resolution or by taking the alternating double complexes
+of cochains. In particular, for $A\to X\times D$ one pulls
+$\beta\ox\mu$ back on the indicated intersections, with zero
+on collapsed tuples. Exterior product by a class from $X$
+acts term by term, up to the uniform sign for ordering the
+two factors of a total complex.
+
+\begin{lem}\label{l:central}
+Let $A$ be a projective simple normal crossings divisor whose
+components have dimension at most $n+d-c$. Suppose
+$g=(g_X,g_D):A\to X\times D$ is algebraic and
+$\delta\in W_{-(k-r)}H_k(X\times D)$ lies in the image of
+$g_*:H_k(A)\to H_k(X\times D)$. For
+$\mu\in W_{2s}H^{2d-m}(D)$, the functional
+\[
+        \beta\longmapsto
+           \big\langle\delta,\beta\ox\mu\big\rangle
+\]
+is represented under Poincar\'e duality on $X$ by a class in
+$N^{c-v}H^j X$.
+\end{lem}
+\begin{proof}
+By strictness choose a lift
+$\eta\in W_{-(k-r)}H_k(A)$ of $\delta$. Since
+$\beta\ox\mu$ has weight at most $2n-j+2s=k-r$, only the
+opposite weight graded pieces can pair. This follows directly
+from the dual weight filtration. In \eqref{eq:hom}, represent
+the graded part of $\eta$ by classes $\eta_I$ on intersections
+$A_I$ of $r+1$ components, of homological degree $k-r$.
+In \eqref{eq:coh} for $D$, represent the graded part of $\mu$
+by classes $\mu_J\in H^{2s}(D_J)$ on intersections of $r+1$
+components. We take cycles for the first differential representing
+the $E_2$ classes. No choice of algebraic splitting of a
+spectral sequence is involved.
+
+By functoriality the pairing is a signed sum of
+\begin{equation}\label{eq:piece}
+     \big\langle\eta_I,\,
+       g_{X,I}^*\beta\smile g_{D,I}^*\mu_J\big\rangle
+\end{equation}
+over the noncollapsed tuples. Every $\mu_J$ is algebraic by
+hypothesis (b). Its pullback on the smooth projective $A_I$
+is represented by an algebraic cycle of codimension $s$,
+using the graph pullback in Chow groups. Thus \eqref{eq:piece}
+factors through the homology of the support of such a cycle,
+followed by projection to $X$. For example, apply duality on
+$A_I$ to $\eta_I$, cup with the pulled-back cycle class with
+supports and push forward. The image support has dimension at
+most
+\begin{equation}\label{eq:dimension}
+    \dim A_I-s\ \le\ n+d-c-r-s\ =\ n-c+v .
+\end{equation}
+The inequality uses the $r$ extra component intersections.
+Properness and a finite union give a closed support with
+the asserted codimension. The argument allows an empty stratum
+or a vanishing class at any stage.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{p:pair}]
+By Poincar\'e duality, $w$ defines a class in $H_k(X\times Y)_\infty$
+of weight at most $K+r-2(n+d)=-(k-r)$. Here and below we use
+the dual of cohomological specialization for homology. Map it
+to $\delta\in H_k(X\times D)$ by this specialization. Its weight
+bound persists since the specialization is a morphism of mixed
+Hodge structures.
+
+We verify that $\delta$ lies in the image allowed in
+Lemma~\ref{l:central}. After finite base change choose the
+simultaneous support, take the closures of its horizontal
+components and resolve them projectively, also resolving the
+reduced inverse image of the central fiber to simple normal
+crossings. Take the disjoint union of these resolutions. After
+further shrinking, the resolutions are smooth over the punctured
+curve and resolve the components on a general fiber. One can
+first separate the geometric generic components by a finite
+cover. Write $A$ for the reduced central divisor in these
+resolutions. Its components have dimension at most $n+d-c$.
+There is a proper map $g:A\to X\times D$. Multiplicities in the
+source special fiber are immaterial.
+
+On a nearby smooth fiber the dual homology class of $w$ is in
+the image of the homology of the resolved supports by Deligne's
+theorem. Specialize this homology lift to $A$. The square of
+proper pushforwards and specializations commutes, so the image
+is $\delta$. For this step only the underlying topological
+specialization on the source is needed. To see the compatibility,
+restrict the proper families to a sufficiently small closed disk.
+The inclusions of the central fibers into these total spaces
+are homotopy equivalences by the local retraction theorem for
+proper algebraic maps to a curve, equivalently by compatible
+triangulation over a small interval of radii. The map from the
+homology of a nearby fiber to that of the central fiber is
+inclusion into the total space followed by the inverse of the
+central inclusion on homology. The commutativity is then
+naturality of inclusion, also for disks related by a finite
+base change. This is dual to the usual specialization to
+nearby cohomology on the target. No strictness statement
+for a source degeneration with multiplicities is needed.
+
+Choose $\mu\in W_{2s}H^{2d-m}(D)$ specializing to $\lambda$,
+by strictness. The right side of \eqref{eq:pair} equals
+$\langle\delta,\beta\ox\mu\rangle$ by the definition of
+$\delta$. Lemma~\ref{l:central} finishes the proof.
+\end{proof}
+
+\section{Testing coefficients without algebraic projectors}\label{s:proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Write $P$ for either $N$ or $M$. The exterior product gives
+the lower inclusion with $P$ on both factors by products of
+supports or by Hodge type. We prove the upper inclusion with
+$P$ on $X$ and $M$ on $Y$.
+
+Fix $K,c$ and use the subvariation $\cP$ of Lemma~\ref{l:spread}
+with very general fiber $P^c H^K(X\times Y)$. For $j+m=K$
+and $1\le a\le c$ set
+\[
+          B_a=H^j X/P^a H^j X .
+\]
+Use the K\"unneth component followed by the vector space
+quotient to form the morphism of variations
+\[
+        \rho:\cP\ \longrightarrow\ B_a\otimes R^m\pi_*\Q .
+\]
+Here $B_a$ is constant and pure of weight $j$. Let $\cU$
+be the image of $B_a^\vee\otimes\cP\to R^m\pi_*\Q$ by
+evaluation after $\rho$. It is the smallest coefficient
+subvariation for which the image lies in $B_a\otimes\cU$.
+We claim
+\begin{equation}\label{eq:quotient}
+                   U\subseteq M^{c-a+1} H^m Y .
+\end{equation}
+This claim for all $a$ suffices. In fact, split the decreasing
+filtration $P^a H^j X$ as rational vector spaces in steps
+$0,\ldots,c$, with the last space left intact. For the summand
+of step $a-1$ use its projection from $B_a$. By
+\eqref{eq:quotient} its coefficients lie in $M^{c-a+1}$.
+The last space has no further constraint. This gives the
+desired sum over all pairs of steps.
+
+Suppose $\cU\ne0$ and its smallest Hodge index is $v\le c-a$.
+Pull back to the curve of Section~\ref{s:result} and use the
+notation of \eqref{eq:book}. The image defining $\cU$ is split
+in the category of variations. In particular
+\[
+ B_a^\vee\otimes\Gr^W_{K+r}\cP_\infty
+          \longrightarrow \Gr^W_{2m-2v}U_\infty
+\]
+is onto since $K+r=j+2m-2v$. The target is nonzero by
+Lemma~\ref{l:tate}. Thus there exist a rational
+$w\in W_{K+r}\cP_\infty$ and a rational $\lambda$ in the
+lowest weight of $U^\vee(-d)_\infty\subset H^{2d-m}_\infty$
+such that the class $u$ of \eqref{eq:pair} has nonzero image in
+$B_a$. Indeed choose one pure tensor in the source with nonzero
+image and use the perfect graded pairing. On the entire
+cohomology this is precisely contraction by $\lambda$ on the
+$H^m Y$ factor up to a fixed sign. Other K\"unneth degrees do
+not contribute. This is a test on $w$ itself, so we never apply
+a K\"unneth projector to a support.
+
+If $P=N$, Proposition~\ref{p:pair} gives
+$u\in N^{c-v}H^j X\subseteq N^a H^j X$, a contradiction.
+For $P=M$, the limit $\cP_\infty$ satisfies
+$F^c\cP_{\infty,\C}=\cP_{\infty,\C}$.
+Here use the \emph{opposite} pair of weights. The surjection
+\[
+ B_a^\vee\otimes\Gr^W_{K-r}\cP_\infty
+          \longrightarrow \Gr^W_{2v}U_\infty
+\]
+has nonzero target. Contract $\Gr^W_{K-r}\cP_\infty$ with
+$\Gr^W_{2d-2v}(U^\vee(-d)_\infty)$, now of pure type
+$(d-v,d-v)$. This is the graded map induced by cup product
+and integration over $Y$, and by the perfect graded pairing
+its image in $H^j X$ has nonzero projection to $B_a$.
+The first factor has both indices at least $c$ by strictness
+for the limiting Hodge filtration and conjugation on the pure
+graded piece. The image therefore has both indices at least
+$c+(d-v)-d=c-v$. It is contained in $M^a H^j X$, again a
+contradiction. In this Hodge calculation no specialization
+lift of the highest dual weight is necessary.
+
+This proves \eqref{eq:quotient} and both filtration assertions.
+If both factors satisfy the conjecture, the bounds coincide
+with \eqref{eq:hodge}. Conversely each factor is a retract
+by projection and the section given by a closed point on
+the other factor. Pullback on smooth projective varieties
+preserves geometric coniveau \cite{AK}. For example, move
+the graph of the map against a product with the supporting
+subset and use cohomology with supports. This proves
+\eqref{eq:iff}.
+\end{proof}
+
+\begin{rem}\label{rem:opposite}
+The use of opposite weights is essential to the proof.
+For the geometric estimate one needs the \emph{lowest} dual
+weight so as to lift it to the central fiber. Its Hodge type
+alone would yield only $c-m+v$. The $r=m-2v$ extra intersections
+in \eqref{eq:dimension} give the stronger bound $c-v$.
+For the Hodge estimate one uses the highest dual weight directly.
+\end{rem}
+
+\section{A simultaneous degeneration of complete intersections}\label{s:toric}
+
+We construct models with properties (a)--(b). This section
+includes repeated copies of the same complete intersection,
+so the coefficients in different copies need not be independent.
+The use of unimodular initial systems and torus strata in
+degenerations is classical \cite{KKMS,IKMZ,KS}. We give a direct
+choice of heights and the argument for the Chow groups of the
+closed strata.
+
+Let $\Delta\subset\R^n$ be the simplex on $e_0=0,e_1,\ldots,e_n$
+with $e_1,\ldots,e_n$ the standard basis. For a height function
+$h_i$ on the lattice points of $d_i\Delta$ and $w\in\R^n$, put
+\[
+ A_i(w)=\arg\min_{u\in d_i\Delta\cap\Z^n}
+                            \bigl(h_i(u)+\langle w,u\rangle\bigr).
+\]
+The following elementary form of joint unimodularity will be
+useful.
+
+\begin{lem}\label{l:height}
+For any positive degrees $d_1,\ldots,d_f$ one can choose integer
+heights so that for every $w$, and any choice $u_i\in A_i(w)$,
+the list
+\[
+     u-u_i,\qquad u\in A_i(w)\setminus\{u_i\},\quad 1\le i\le f
+\]
+extends to an integral basis of $\Z^n$.
+\end{lem}
+
+\begin{proof}
+Use $d_i$ labeled copies of $\Delta$ for equation $i$. Assign
+each copy $b$ independent generic rational costs $\gamma_{b,j}$
+at the vertices $e_j$. More precisely avoid vanishing of every
+nonzero linear form in these costs with coefficients in
+$\{-1,0,1\}$. This excludes only finitely many hyperplanes.
+For each $u$ take as preliminary height the minimum total cost
+of a choice of one vertex in every copy of that equation, with
+sum $u$. There is a unique minimizing tuple by genericity.
+Every lattice point has such a representation.
+
+For a given $w$, the minimizing tuples use in each copy $b$
+any vertex of the set $J_b$ minimizing
+$\gamma_{b,j}+\langle w,e_j\rangle$. In each $J_b$ draw a tree
+on its vertex labels, for example a star rooted at its smallest
+label. The union of all these trees, on the common labels
+$0,\ldots,n$, is a forest even with multiple edges allowed.
+A simple cycle would sum the equalities along it and eliminate
+$w$, giving a relation in the costs. Its coefficients in each
+copy are $0,\pm1$, and at least one is nonzero since a single
+tree has no cycle and a nonempty subforest has a leaf. This
+contradicts the choice of costs. The associated edge differences
+are part of a lattice basis: extend to a spanning tree and use
+paths to $0$ to recover the standard basis. In particular the
+sums within each product of minimizing faces identify that
+product affinely and integrally with its image.
+
+Refine the preliminary heights. For the unique minimizing
+tuple $(j_b)$ at a lattice point add a small positive rational
+multiple of
+\[
+                        -\sum_{b<b'} j_b j_{b'}
+\]
+within the equation. For all sufficiently small perturbations
+the new simultaneous minimizer lists are contained in old
+simultaneous minimizer lists, possibly at different $w$. Indeed
+for any prescribed finite lists the heights admitting a common
+$w$ with those lists among the minimizers form a closed
+polyhedral set, by elimination of the linear equalities and
+weak inequalities in $w$. There are finitely many lists.
+
+Inside each old product of faces, the tuples minimizing the
+perturbed expression form a chain for coordinatewise order.
+If two are incomparable, replacing them by their coordinatewise
+minimum and maximum preserves the sum of the old costs and of
+the linear terms. It strictly lowers the sum of the new costs:
+each pair of coordinates ordered in opposite directions gives
+a strict improvement and all other pairs give equality.
+The two new tuples are still minimizing tuples for the
+preliminary representation of their respective lattice points,
+since they belong to the old product of faces.
+
+Extend each chain to a maximal chain in the old product,
+ordering vertex labels in each copy increasingly. Its consecutive
+differences are the edges of a path on each $J_b$, interleaved
+between copies. These paths form a forest by the same argument.
+Thus all the consecutive differences from all equations are
+part of a lattice basis. Differences along a subchain are sums
+over disjoint consecutive blocks of this basis. Such sums are
+still part of a lattice basis by elementary integral operations.
+Changing from consecutive differences to differences based at
+any fixed vertex in the subchain is unimodular. Clearing
+denominators gives the assertion, since it only rescales $w$.
+\end{proof}
+
+We will also use the following basic observation about Chow
+groups. If a smooth projective variety $T$ admits a finite
+stratification by Zariski open subsets of affine spaces, with
+closures unions of strata, then all its rational cohomology is
+algebraic and even. Indeed, for any projective $Z$, exterior
+products generate $\ch_*(T\times Z)_\Q$. To see this, on each
+open stratum times $Z$ use localization from the affine space
+times $Z$ and homotopy invariance. Lift the generators by
+the product with the stratum closure and proceed by localization
+on the closed remainder. Taking $Z=T$ gives a decomposition of
+the diagonal by products. The resulting identity map on
+cohomology has image in the span of algebraic classes.
+
+\begin{prop}\label{p:toric}
+For the family of self-products of any fixed length of smooth
+complete intersections of a fixed multidegree in projective
+space, conditions \textup{(a)--(b)} hold. They hold also for
+products of such families in separate blocks.
+\end{prop}
+
+\begin{proof}
+In the dense torus of projective space use equations
+\begin{equation}\label{eq:family}
+       \sum_{u\in d_i\Delta\cap\Z^n} c_{i,u}\,
+                               t^{h_i(u)} x^u=0
+                  \qquad (1\le i\le f)
+\end{equation}
+with the heights of Lemma~\ref{l:height}, homogenizing in the
+projective space. Choose nonzero coefficients giving a smooth
+complete intersection at $t=1$. On a punctured Zariski
+neighborhood of zero the fibers are smooth of the expected
+dimension. Repeat the same equations in different blocks of
+projective coordinates for a self-product, retaining the same
+$t$ and coefficients. The lattice is a direct sum over the
+blocks, so the basis property holds simultaneously for all of
+them. Different families can be treated in the same way.
+
+\paragraph{The toric model.}
+For clarity we describe the ambient construction. Over
+$\mathbb A^1$ start with the fan of the product of projective
+spaces times the nonnegative ray. Refine it by the common
+domains of linearity of
+\[
+         (w,\tau)\longmapsto
+           \min_u\bigl(\langle w,u\rangle+\tau h_i(u)\bigr)
+                         \qquad(\tau\ge0)
+\]
+in all equations and blocks. This is a projective toric
+modification, given by the corresponding coherent subdivisions
+(or normalized blowups of the monomial systems after removing
+common local factors). At $\tau=0$ it induces no subdivision:
+the degree simplices have the projective space normal fan.
+Make a projective toric resolution unchanged away from the
+central fiber. Apply toroidal semistable reduction over a curve
+\cite[Chapter II]{KKMS} to the ambient toric morphism. After
+$t=u_0^e$, normalization and further projective subdivisions,
+we have a smooth toric total space with reduced simple normal
+crossings central divisor. Here one may use the toric form of
+that theorem: the base change rescales the slice $\tau=1$
+and the modifications subdivide cones over the special fiber,
+preserving the smooth part over the punctured base. Equivalently
+after the first resolution, the toroidal modifications for
+the divisor of $t$ are monomial in invariant vertical divisors
+and are toric. In the new lattice the last coordinates of the
+monomial exponents are $e h_i(u)$.
+
+\paragraph{The equation on each orbit.}
+In any chart divide each equation by a monomial attaining
+the minimum on the cone. Every ratio is regular there.
+Changing the chosen minimal monomial changes the equation by
+a unit on overlaps. On a torus orbit over zero take a point
+in the relative interior of its cone, with last coordinate
+positive. Exactly the minimizing terms there survive on the
+orbit, with minimizers described by Lemma~\ref{l:height}
+after rescaling the weight vector. Write $u_i$ for one such
+term in each equation. The characters of the remaining ratios
+have exponents
+\[
+       (u-u_i,\ e(h_i(u)-h_i(u_i))) .
+\]
+They vanish on the cone in the sense of the lattice pairing,
+so belong to the character lattice of the orbit. Their
+horizontal projections extend to a lattice basis by
+Lemma~\ref{l:height}. Consequently the characters are
+independent and primitive as a system also on the orbit:
+the integral coordinate functionals selecting them on the
+horizontal lattice, composed with projection, give a left
+inverse on the orbit lattice. Thus they can be used as
+separate torus coordinates.
+
+If an equation has just one minimizing term there is no
+intersection on the orbit. Otherwise the equations there
+have the form
+\[
+               c_{i,0}'+\sum_{\nu=1}^{k_i}
+                                c_{i,\nu}' z_{i,\nu}=0
+\]
+with all coefficients nonzero and disjoint coordinate sets.
+Their common locus is smooth of the expected codimension
+and is an open subset of an affine space by eliminating
+one coordinate per equation. This includes the remaining
+free torus coordinates.
+
+The closures are therefore transverse to every orbit over
+zero. More explicitly, orbit tangent directions already
+give independent equation differentials. The local parameters
+for all boundary divisors through the point are still part
+of a regular parameter system after imposing the equations.
+The central fiber is still a reduced simple normal crossings
+divisor, and no extra vertical components of the total
+intersection occur. Hence the chart equations give the
+desired projective model after shrinking the base.
+
+Every closed intersection of its central components is a
+union of connected components of intersections with ambient
+toric strata. The orbit pieces on a given closed intersection
+are empty or the entire corresponding orbit loci just
+described, since a nonempty such locus is irreducible and the
+boundary is simple normal crossings. Their closures are unions
+of pieces by transversality to the smaller orbits. In detail,
+near each point of a smaller orbit intersection, the toric
+boundary parameters belonging to the larger orbit can be
+made nonzero independently inside the complete intersection.
+The Chow group observation proves (b).
+\end{proof}
+
+This proves Corollary~\ref{c:ci} by Theorem~\ref{t:main}.
+There are only countably many lengths and steps, so the
+exceptional sets can be discarded simultaneously.
+
+\section{Exactly which exterior powers need support}\label{s:columns}
+
+Here we make the remaining tests on $S^l$ explicit. The
+symplectic column argument is closely related to
+\cite[Theorem C and Section 6]{Pin}. We include both parities,
+the full orthogonal group including its determinant, and the
+conclusion for any fixed extra factor, using the preceding
+product theorem.
+
+Let $S$ be a very general complete intersection of positive
+dimension $m$ in projective space. Take $V=H^m_{\prim}(S)\ne0$
+with its intersection pairing, and list the first indices of its
+Hodge types in nondecreasing order, with multiplicities,
+\[
+ p_1\le\cdots\le p_R,\qquad R=\dim V,\qquad
+ t=p_1,\qquad h=\#\{i:p_i=t\}.
+\]
+Assume $m>2t$. Put
+\[
+ g=\begin{cases}R/2,&m\text{ odd},\\R,&m\text{ even},\end{cases}
+ \quad
+ A_k=\begin{cases}
+   \ker(\bigwedge^k V\to\bigwedge^{k-2}V(-m)),&m\text{ odd},\\
+   \bigwedge^k V,&m\text{ even},
+ \end{cases}
+ \qquad \sigma(k)=\sum_{i=1}^k p_i.
+\]
+The arrow is contraction by the intersection pairing, zero
+at $k=1$. All exterior powers are ordinary exterior powers
+of the underlying vector space, included by alternation in
+the ordered tensor product. On cohomology, permutations of
+odd-degree slots must accordingly include the Koszul signs.
+
+\begin{thm}\label{t:columns}
+For $l\ge1$ and $S$ very general relative to $X$, the following
+conditions are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\GHC(X\times S^l)$.
+\item $\GHC(X)$ and the inclusions
+\begin{equation}\label{eq:columns}
+       A_k\ \subseteq\ N^{\sigma(k)}H^{km}(S^k)
+                    \qquad(1\le k\le\min(l,g)).
+\end{equation}
+\end{enumerate}
+For $k\le h$ all the inclusions follow from the one for $k=1$.
+If $m$ is even and $l\ge R$, it suffices to keep $k\le R/2$
+and $k=R$. The latter is the ordinary algebraicity of the
+determinant line in degree $Rm$.
+\end{thm}
+
+\begin{proof}
+Necessity follows by taking retracts. Every wedge of length $k$
+has both Hodge indices at least $\sigma(k)$ by the ordered list
+and Hodge symmetry. For sufficiency we need only treat $S^l$
+by Corollary~\ref{c:ci}. All ambient K\"unneth slots are Tate
+and the needed insertions are products with powers of the
+hyperplane class. The primitive diagonal is algebraic, being
+the diagonal minus the sum of the ambient projectors
+$H^{m-i}\ox H^i/\deg S$ for $0\le i\le m$, where $H$ here is
+the hyperplane class. Thus it suffices to treat $V^{\otimes b}$
+for $b\le l$.
+
+\paragraph{Monodromy.}
+The Zariski closure on $V_\C$ contains the full symplectic
+group for odd $m$ and the full orthogonal group for even $m$.
+Indeed fix all but the last equation generally and vary the
+last on the smooth partial intersection by its Veronese system.
+By weak Lefschetz the fixed ambient cohomology is the projective
+space part. Picard--Lefschetz gives vanishing cycles spanning
+$V$ in one orbit up to sign, and meridians generating monodromy.
+A nonzero invariant complex subspace contains a vanishing cycle
+by subtracting the identity in the Picard--Lefschetz formula.
+Hence it is all of $V_\C$. The algebraic transvection and
+reflection lemmas \cite[4.4.2]{WeilII} give the assertion with
+only the possibility of finite orthogonal monodromy. In that
+case on a finite \'etale cover the primitive variation on this
+system would be constant by the fixed part theorem
+\cite[Corollary 4.1.2]{DelII}. Its monodromy before passing
+to the cover would preserve each Hodge summand. This contradicts
+absolute irreducibility since $m>2t$.
+
+\paragraph{Harmonic tensors.}
+Let $G$ denote this full complex classical group. Write
+$\cT_b$ for the common kernel in $V^{\otimes b}$ of all
+pairwise contractions. The sum of the images inserting the
+inverse pairing tensor in two slots is a direct complement.
+Indeed in coordinates with standard symmetric or alternating
+matrix, insertions up to sign are Hermitian adjoints of the
+contractions for the coordinate inner product. The two spaces
+are rational Hodge substructures since the contractions and
+insertions are Hodge maps with the appropriate twists.
+On this complement, $M^c$ is the sum of insertions of
+$M^{c-m}$ from $b-2$ slots, by taking a Hodge splitting of
+the joint surjection. This is geometrically supported in step
+$c$ by induction and the primitive diagonal.
+
+We recall the precise classical tensor theorem we use
+\cite{Weyl,FH}. On $\cT_{b,\C}$ the joint $G\times\mathfrak S_b$
+decomposition is multiplicity free, indexed by partitions
+of $b$ with column lengths $k_1\ge k_2\ge\cdots$. For
+$\Sp$ one requires $k_1\le R/2$, for $\mathrm O$ one requires
+$k_1+k_2\le R$, taking a missing second column to have length
+zero. The joint irreducible summand of this shape is generated
+using the Young symmetrizer on harmonic tensors. Using the
+full orthogonal group is important at the middle exterior
+power. This is Weyl's construction by traceless tensors.
+
+Both the geometric and the rational Hodge steps restricted to
+$\cT_b$ are invariant under $G\times\mathfrak S_b$ after
+complexification. For $G$ use Lemma~\ref{l:spread}, then
+Zariski density. For permutations use the algebraic factor
+switches. Thus either step is a sum of entire joint summands.
+
+\paragraph{The extremal vector.}
+Choose an ordered homogeneous Hodge basis $e_1,\ldots,e_R$
+with first indices $p_i$, paired only at opposite positions
+$i+j=R+1$. This is possible by duality, taking a split
+basis over $\C$ also in the symmetric middle type. For the
+given shape take in each column the wedge
+$e_1\wedge\cdots\wedge e_{k_i}$. Within a column the contraction
+is zero by antisymmetry in the orthogonal case and by isotropy
+in the symplectic case. Between two columns no opposite positions
+can occur, since their lengths sum to at most $R$. So the
+tensor product of these wedges is harmonic. Symmetrizing in
+rows gives a nonzero vector of the given shape. In fact the
+coefficient of the pure tensor with $e_j$ throughout row $j$
+is nonzero: only the identity column permutation can give these
+entries after row permutations. The first Hodge index of this
+vector is
+\[
+                             \sum_i\sigma(k_i).
+\]
+It follows that the summand cannot be in $M^c$ for larger $c$.
+By \eqref{eq:columns} and products, the vector is in the
+complexification of $N^{\sum_i\sigma(k_i)}$. Permutations do
+not change that support bound. Invariance and irreducibility
+therefore give that bound on the entire summand. This proves
+equality of the two filtrations on harmonic tensors. The
+induction on $b$ proves sufficiency, starting with $\Q$.
+
+\paragraph{Redundancies.}
+For $k\le h$, $\sigma(k)=kt$, so the assertion follows by
+products from the first column test. In the orthogonal case,
+contracting $R-k$ slots of $\bigwedge^R V$ against
+$\bigwedge^{R-k}V$ surjects onto $\bigwedge^k V$. These
+contractions are induced by partial diagonals and integration
+over the paired factors. Each loses $m$ in the support
+filtration by functoriality of coniveau. The resulting step is
+\[
+       Rm/2+\sigma(R-k)-(R-k)m=\sigma(k)
+\]
+by Hodge symmetry. This proves the final assertions.
+\end{proof}
+
+\begin{cor}\label{c:bound}
+In the notation above, for $1\le l\le h$ one has
+\[
+          \GHC(X\times S^l)\quad\Longleftrightarrow\quad
+                       \GHC(X)\ \text{and}\ \GHC(S).
+\]
+If $h<g$, at $l=h+1$ the only additional test is support of
+$A_{h+1}$ in step $ht+p_{h+1}$. If $m=2t+1$, the equivalence
+holds for every $l$.
+\end{cor}
+
+\begin{proof}
+Apply Theorem~\ref{t:columns} also to $l=1$ and the point
+as fixed factor. In level one, $m$ is odd and $h=g$.
+\end{proof}
+
+\begin{ex}[Index one]
+Take a degree $d\ge4$ hypersurface $S$ in $\PP^d$, so $m=d-1$.
+It is Fano. Rational connectedness and the decomposition of
+the diagonal give $H^m(S)=N^1H^m(S)$
+\cite[Theorem 5.6 and Corollary 5.7]{Voisin}.
+By the Jacobian ring description \cite{Griffiths},
+\[
+      t=1,\qquad
+      h=[z^{d-1}](1+z+\cdots+z^{d-2})^{d+1}
+         =\binom{2d-1}{d-1}-(d+1).
+\]
+The last equality removes exactly the $d+1$ forbidden pure
+powers of degree $d-1$. Hence for every $l\le h$,
+$\GHC(X\times S^l)$ is equivalent to $\GHC(X)$.
+In particular a very general quintic fourfold has this
+property up to and including $l=120$. At $l=121$ the extra
+test is
+\[
+       \bigwedge^{121}V\ \subseteq\ N^{122}H^{484}(S^{121}),
+\]
+since the primitive $(2,2)$ part is nonzero. The argument
+does not supply this extra step.
+\end{ex}
+
+\begin{cor}[Complete intersections of level one]\label{c:one}
+If the primitive middle group of a very general projective
+complete intersection $S$ has Hodge level one, then for all
+$l\ge1$,
+$\GHC(X\times S^l)$ is equivalent to $\GHC(X)$.
+\end{cor}
+\begin{proof}
+It suffices to verify the first column. Remove linear equations
+and write $r$ for the number of remaining equations in $\PP^n$,
+$d$ for the maximum degree. Curves have $t=0$ and need no
+support assertion. In higher dimension set $m=2t+1$.
+If $d=2$, the support bound for intersections of quadrics is
+\cite[Proposition 8.1 and Corollary 5.4]{Shim}. For $d\ge3$
+use the Hodge number formula in \cite[(1.1)]{Shim}, namely
+$n\ge\sum_i d_i+(t-1)d$. Substituting $n=2t+1+r$ gives
+\[
+             (d-2)(t-1)+r+\sum_i(d_i-2)\le3 .
+\]
+For $t=1$ the variety is Fano and the preceding argument
+applies. For $t\ge2$ only the cubic fivefold with $t=2$
+remains. Its planes supply the support by
+\cite[Theorem 7.2 and Corollary 5.4]{Shim}, or use
+\cite{Collino}. Apply Corollary~\ref{c:bound}.
+\end{proof}
+
+\section{A specialization pitfall}\label{s:check}
+
+Theorem~\ref{t:main} uses the specialization of \emph{supported}
+classes and the lowest dual weight. A different assertion would
+be that invariant Hodge classes of a limit of a product are limits
+of Hodge classes on the general fiber whenever this holds for
+each factor. We give precise counterexamples. In the terminology
+of Dan and Kaur \cite[Section 3.1]{DK}, their property asks for
+surjectivity from invariant Hodge classes at general $t$ to
+invariant limit Hodge classes. We refer specifically to
+version 1 of that preprint.
+
+\begin{prop}\label{p:jump}
+For each $d\ge4$ and $g=(d-1)(d-2)/2$, there is a smooth family
+of degree-$d$ plane curves over a disk with trivial local
+monodromy, satisfying the indicated surjectivity in every
+degree, for which the following failures occur in degree two:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On the relative ordered square the cokernel has dimension
+at least $2g-1$.
+\item On the relative Hilbert square the cokernel has dimension
+at least $g-1$.
+\end{enumerate}
+The extra classes exhibited on the central fibers are algebraic.
+\end{prop}
+
+\begin{proof}
+Use a pencil from the Fermat curve $C_0$ of degree $d$ to a
+very general plane curve of that degree, restricted to a small
+disk at $0$ of smooth fibers. Limit cohomology is ordinary
+cohomology at the center and local monodromy is trivial. A
+curve has only the two even cohomology groups generated by
+the unit and the point, which persist. In particular the
+hypothesis on each factor holds.
+
+For the general fiber $C$, the Hodge endomorphisms of $H^1 C$
+are scalars. Here are details to avoid an assumption about
+generic Jacobians. For a very general member of the full plane
+curve family every such endomorphism remains Hodge on the
+universal cover by \cite{CDK}. Thus all its conjugates under
+monodromy commute with the Hodge circle. By the symplectic
+density in Section~\ref{s:columns} it commutes with the
+conjugates of this circle under the full complex symplectic
+group. Their Zariski closed normal closure is the whole group
+since the circle is noncentral and the symplectic Lie algebra
+is simple. The standard representation has scalar commutant.
+Choosing the endpoint very general ensures that the pencil is
+not contained in any exceptional Hodge locus. Hence the same
+conclusion holds outside a countable subset in the disk.
+
+The mixed K\"unneth term $H^1 C\otimes H^1 C$ in degree two of
+the square has Hodge classes identified by the polarization
+with those endomorphisms, so contributes one dimension.
+It contributes the same one dimension in the exchange
+invariants, by the diagonal. The two ambient dimensions of
+the ordered square give one in the exchange invariants.
+For curves the Hilbert square is the symmetric square, with
+rational cohomology the exchange invariants by the finite
+quotient map.
+
+At the center let $G=(\boldsymbol\mu_d)^2$ act by scaling
+the first two coordinates of the Fermat equation. The
+characters on $H^{1,0}$ are
+\[
+          (i,j),\qquad i,j\ge1,\quad i+j\le d-1 .
+\]
+This follows by adjunction, taking residues of degree-$d-3$
+monomials times the homogeneous volume form divided by the
+equation. The conjugate characters occur on $H^{0,1}$.
+All $2g$ characters are distinct, with no self-inverse one.
+The image of $\Q[G]$ on $H^1 C_0$ has dimension $2g$: after
+complexification the character idempotents project separately
+onto the $2g$ lines. Its part invariant under inversion has
+dimension $g$, by pairing the characters with their inverses.
+
+These endomorphisms are supplied by graphs of automorphisms.
+After subtracting their ambient K\"unneth terms the classes
+are still algebraic. Transposing a graph takes the inverse,
+so the symmetric graph sums give at least $g$ independent
+mixed classes on the symmetric square by rational pushforward
+and pullback. The ordered and symmetric mixed contributions
+on the general fiber were each one-dimensional. The extra
+dimensions are as claimed.
+\end{proof}
+
+In particular \cite[Theorems 1.2 and 3.6, parts (2) and (3)]{DK}
+fail as stated, already for two equal families of ample
+hypersurfaces in $\PP^2$. In the proof following their (3.2),
+the range $2p\le n-1$ does not cover the middle of the product.
+For $n=2$ the missing term is precisely $H^1\otimes H^1$.
+Even two different cubic families suffice for the product
+issue: fix an elliptic plane cubic in one slot and vary the
+other through it with nonconstant $j$-invariant. A very general
+fiber of the latter is not isogenous to the fixed cubic, so
+the mixed divisor space is zero there, whereas at the center
+there is the diagonal. These failures concern the asserted
+closure rules. We draw no inference about the separate
+claims for singular hypersurfaces in that paper.
+
+\paragraph{Remaining question.}
+Neither these jumps nor the transfer theorem give a
+counterexample to the corrected conjecture. For the tests
+\eqref{eq:columns}, the required support on the moving factor
+must still be constructed. In particular the determinant
+line in the orthogonal case is a rational Hodge class whose
+algebraicity cannot be inferred just from its Hodge type.
+For arbitrary $X$ the step $K=2c$ of the original problem
+already includes the ordinary rational Hodge conjecture.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{CS} C. H. Clemens, \emph{Degeneration of K\"ahler manifolds},
+Duke Math. J. 44 (1977), 215--290.
+\bibitem{Collino} A. Collino,
+\emph{The Abel--Jacobi isomorphism for the cubic fivefold},
+Pacific J. Math. 122 (1986), 43--55.
+\doilink{10.2140/pjm.1986.122.43}.
+\bibitem{DK} A. Dan and I. Kaur, \emph{Hodge Conjecture via Singular Varieties},
+version of 28 September 2025, Section 3.1 and Theorems 1.2 and 3.6.
+\arx{2509.25273v1}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{WeilII} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252,
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Sections 4.2 and 4.4}.
+\bibitem{FH} W. Fulton and J. Harris, \emph{Representation Theory. A First Course},
+Graduate Texts in Math. 129, Springer, 1991, Lectures 17 and 19.
+\bibitem{Griffiths} P. A. Griffiths,
+\emph{On the periods of certain rational integrals I, II},
+Ann. of Math. 90 (1969), 460--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{IKMZ} I. Itenberg, L. Katzarkov, G. Mikhalkin and I. Zharkov,
+\emph{Tropical homology}, Theorem 1 and Section 5. \arx{1604.01838}.
+\bibitem{KS} E. Katz and A. Stapledon, \emph{Tropical geometry, the motivic
+nearby fiber and limit mixed Hodge numbers of hypersurfaces}.
+\arx{1404.3000}.
+\bibitem{KKMS} G. Kempf, F. Knudsen, D. Mumford and B. Saint-Donat,
+\emph{Toroidal Embeddings I}, Lecture Notes in Math. 339, Springer,
+1973, Chapter II, semistable reduction over a curve.
+\bibitem{PS} C. Peters and J. Steenbrink, \emph{Mixed Hodge Structures},
+Ergebnisse der Mathematik 52, Springer, 2008, Chapters 5 and 11.
+\bibitem{Pin} S. Pineda Montoya, \emph{Effective finite tests for Hodge
+coniveau and Tate classes on arbitrary products}, research draft,
+17 December 2026, \href{https://hexagonmath.org/abs/2612.03733v1}{Hexagon 2612.03733v1}.
+\bibitem{Schmid} W. Schmid, \emph{Variation of Hodge structure: the singularities
+of the period mapping}, Invent. Math. 22 (1973), 211--319.
+\bibitem{Shim} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture and
+Gr\"obner bases}, in particular Theorem 7.2 and Tables 8.1--8.2.
+\arx{math/0311180}. \doilink{10.4064/bc65-0-15}.
+\bibitem{Steen} J. Steenbrink, \emph{Limits of Hodge structures}, Invent. Math. 31
+(1976), 229--257.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Weyl} H. Weyl, \emph{The Classical Groups, Their Invariants
+and Representations}, Princeton University Press, Chapter VI.
+\end{thebibliography}
+\end{document}
