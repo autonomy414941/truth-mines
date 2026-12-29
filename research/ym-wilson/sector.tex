@@ -1,0 +1,311 @@
+\section{One electric component in a simultaneous periodic limit}\label{sec:sector}
+
+Here is a second application of the midpoint method. Unlike the argument
+at fixed $T$, it applies when the four periods grow together, with no
+aspect-ratio condition. It does not depend on the filling lemma.
+
+\subsection{Statement and definitions}
+
+Keep $\beta>0$ fixed. Write $L$ for the period along the rectangle's
+spatial axis 1, $T$ for its time period, and $A,B$ for the two transverse
+periods. Let all four tend to infinity along a sequence of boxes $\Lambda$
+with $T$ even, on which the ordinary periodic Wilson laws $\mu_\Lambda$
+have a common local limit $\mu$. Write $\zeta=e^{2\pi i/N}$.
+Twist the $01$ plaquettes at one fixed pair of coordinates $(x_0,x_1)$,
+for all transverse coordinates, by $\zeta^u$. This means replacing
+$w(U_p)$ by $w(\zeta^u U_p)$ on the stack, orienting it consistently.
+Let $Z(u)$ be the resulting partition function. Define
+\[
+ Z_j^{\rm el}=\frac1N\sum_{u=0}^{N-1}\zeta^{-ju} Z(u),\qquad
+ X_j=\frac{Z_j^{\rm el}}{Z(0)},\qquad
+ E_j=\limsup_{\Lambda}\frac{-\log X_j}{LT}
+ \quad (j\in\Z/N\Z).
+\]
+Here $Z(0)$ is untwisted, whereas $Z_0^{\rm el}$ is the projection to
+electric charge zero for this coordinate pair, with the other electric
+charges unrestricted. In $\mathrm{SU}(2)$ we have
+$X_1=(1-Z(1)/Z(0))/2$.
+
+\begin{theorem}[A single Fourier component]\label{thm:single}
+For every irreducible $\lambda$ of class $k$ and all integers $r,t,m\ge1$,
+the normalized Wilson mean in $\mu$ satisfies
+\begin{equation}\label{eq:single}
+  W_{\lambda}(r,t)^m\le \exp(-E_{mk}rt).
+\end{equation}
+In particular all $E_j$ are finite and
+\begin{equation}\label{eq:single-rate}
+  \sigma^{\rm lat}_{\lambda}\ge
+      \max_{1\le m<N}\frac{E_{mk}}{m}.
+\end{equation}
+\end{theorem}
+
+For comparison, \cite{Kanazawa}, (26), has two terms, one involving
+$X_k$ and another involving $1-X_0$, with powers equal to an area
+fraction. For $N>3$ an estimate of $X_k$ alone need not imply such an
+estimate on $1-X_0$ just by Fourier algebra. Our assertion concerns the
+ordinary \emph{limit state}. To handle other sectors we first estimate
+a law projected on the closing arc. An estimate uniform in the width
+of extra insertions lets us return to $\mu$, even if there are several
+phases. The multiplication of charges is a separate step.
+
+\subsection{A positive ensemble with a neutral closing arc}
+
+In transfer along time let $U$ multiply every 1-link on the cut at a
+fixed $x_1$ by $\zeta$. It commutes with the ordinary transfer and the
+gauge projection. All spatial plaquettes have zero net intersection with
+the cut. Closing the transfer trace with $U^u$ inserts exactly the stated
+stack, up to reversal of its orientation. The same construction in
+direction 1 uses a cut on the 0-links. Thus in either direction
+$Z_j^{\rm el}$ is the trace with the orthogonal spectral projection to
+charge $j$ or $-j$, including the common normalization in
+\eqref{eq:transfer}. Complex conjugation of all link matrices shows
+$Z_j^{\rm el}=Z_{-j}^{\rm el}$. These traces are strictly positive: a
+character of a line winding across the cut in a representation of that
+class is a nonzero gauge-invariant vector, and the transfer is injective.
+Consequently
+\[
+ \sum_j X_j=1,\qquad X_0\ge 1/N,\qquad 0<X_j\le X_0.
+\]
+For the last two facts use $Z(u)>0$ and the triangle inequality.
+
+Use the probability law $\nu_\Lambda$ whose density is the arithmetic
+mean of the $N$ unnormalized twisted densities, divided by
+$Z_0^{\rm el}$. The position of the stack is chosen far from the origin in
+\emph{both} coordinates. At finite volume
+\begin{equation}\label{eq:dom}
+ \mu_\Lambda\le N X_0\,\nu_\Lambda\le N\,\nu_\Lambda .
+\end{equation}
+This is a statement about probabilities, not an order comparison of
+density operators. A stack can be moved by one step along either coordinate
+without changing the integral of an observable away from that move:
+multiply the intervening links of the other direction by a common central
+element for every transverse coordinate. All factors cancel except on
+the old and new stacks. In particular any two positions far from a fixed
+coordinate rectangle can be joined in the complement of that rectangle,
+with a fixed extra margin for its incident links. Place the stack at
+distance tending to infinity from the origin in each coordinate.
+Every subsequential local limit $\nu$ is translation invariant and invariant
+under time reflection, as are $\mu$ and the underlying untwisted weights.
+Indeed a fixed translation of the stack can be undone away from a given
+test, and reflection can reverse the twist sign, which permutes the sum.
+Both laws are invariant under vertex gauge transformations.
+Inequality \eqref{eq:dom} passes to limits by continuous local tests and
+compactness. Thus $\mu\le N\nu$.
+
+\subsection{Polyakov arrays with the projection}
+
+Choose finitely many parallel rectangles of the same size $r,t$ at
+distinct transverse positions, with all first-axis starts at zero and
+with representations $\lambda_i$. Set
+\[
+  D_0=\prod_i d_{\lambda_i},\qquad q=\sum_i\cen(\lambda_i),\qquad
+  A_\eta=\prod_i\chi_{\lambda_i}(P_i).
+\]
+For fixed positions the two ends form a neutral pair array $\rho$.
+For the moment work at finite periods with $r<L$ and cut $x_1$ outside
+the traversed segment. Write $G_\nu(r)$ for the expectation in
+$\nu_\Lambda$ of $A_\eta(0)\overline{A_\eta(r)}$. Though these holonomies
+wind in time, no change of variables through them is needed.
+
+In direction 1 the long arc has the electric projector to zero. The
+multiplication by $A_\eta$ shifts the electric sector by $q$, up to sign.
+H\"older for the two powers on their respective spaces gives
+\begin{equation}\label{eq:projPoly}
+ 0\le G_\nu(r)\le D_0^2
+           (Z_q^{\rm el}/Z_0^{\rm el})^{r/L}.
+\end{equation}
+In detail, the numerator is the trace of a power $L-r$ in sector zero,
+an intertwining multiplication, a power $r$ in sector $\pm q$, and the
+adjoint multiplication. The multiplications have norm at most $D_0$.
+The exponents are $L/(L-r)$ and $L/r$. The transfer normalizations cancel.
+
+In direction 0 write $S$ for the scalar transfer restricted to gauge
+invariants and electric zero across the chosen 1-cut, and $R$ for the
+transfer in the pair space $\cH_\rho$ with that same electric projection.
+Use the symmetric split $M^{1/2}K_\varnothing M^{1/2}$. The cut operation
+on configurations acts trivially on source indices and commutes with
+the joint gauge action. In this description
+\begin{equation}\label{eq:chargedratio}
+       G_\nu(r)=\frac{\tr R^T}{\tr S^T}.
+\end{equation}
+This follows from \eqref{eq:transfer} with the same average over all
+closings. In both descriptions the stack lies on the complementary arc
+when there is a short arc. No projection has been inserted through a
+source or an open path.
+
+\subsection{An estimate with an arbitrary past insertion}
+
+Let $O(r,t)$ be the product of the normalized Wilson characters of these
+rectangles. Let $f$ be any continuous gauge-invariant cylinder function
+in the slab $[-h,0]$, $h\ge1$, including its two end slices but only
+links internal to the slab. Denote by $\theta_t$ reflection about time
+$t/2$, reversing the appropriate oriented links, and set
+$M_f=\|f\|_\infty$. For $T>4h$, $0\le t\le T/2$, put
+\[
+ B_f(t)=\int f\,\overline{f\circ\theta_t}\,O(r,t)\,d\nu_\Lambda ,
+\]
+choosing the seam of the twist outside these insertions. The stack may
+be moved on the temporal complement, keeping the spatial cut fixed
+off all supports. We claim
+\begin{equation}\label{eq:uniform}
+ 0\le B_f(t)\le M_f^2 G_\nu(r)^{t/T}.
+\end{equation}
+In particular the prefactor has no dependence on $h$ or on the number
+of links on which $f$ depends.
+
+To see this, on the last slice of the past slab use the tensor of the
+open spatial transporters in the chosen representations, normalized by
+$D_0^{-1/2}$. As a vector in the source space it has norm one at every
+configuration. Let $C$ be the resulting $h$-step operator from the vacuum
+space to the pair space, inserting $f$ in those steps. Explicitly, integrate
+over the internal slices and temporal links with the ordinary positive
+Wilson kernels, the spatial half weights at the ends, and the factor $f$,
+then multiply at the output by the normalized vector. The two boundary
+projections onto invariants and electric zero can be included. The spatial
+cut is away from the supports, so multiplication by the transporter
+intertwines the cut operations. Vertex gauge invariance at the two ends
+of the slab gives the usual vacuum and source covariance. Hence the
+projections give the same trace as a single projection on the closing arc.
+Reflection supplies $C^*$ and contracts all color indices. Thus
+\[
+ B_f(t)=\frac{\tr(C^*R^t C S^{T-2h-t})}{\tr S^T}.
+\]
+The choices of orientation amount at most to conjugating the characters,
+which may equivalently be handled with the dual representations. The
+spectral sum is nonnegative and log convex in $t$, with
+$B_f(0)\le M_f^2$ directly from the integral.
+
+Here is the endpoint estimate that preserves the uniform prefactor.
+Extend the projected operators by zero on the orthogonal complements and
+write their kernels on the original slice spaces. The scalar kernel of
+$S^h$ is nonnegative. We have the pointwise vector bound
+\[
+           \|C(u,v)\|\le M_f S^h(u,v).
+\]
+Before endpoint projection this is the triangle inequality in the slab
+integral with unitarity of the open transporters. Averaging boundary gauge
+actions and cut operations preserves the inequality: the matrices acting
+on source indices are unitary and the scalar majorant is averaged by
+the corresponding scalar projections. The repeated scalar projections
+collapse by commutation and idempotence.
+For $H=T/2$, the kernel of $C S^{H-2h} C^*$ is an integral of rank-one
+operators. The Hilbert--Schmidt norm of an outer product is the product
+of its vector norms. Thus its pointwise Hilbert--Schmidt norm is at most
+$M_f^2 S^H(u,v)$. Integrating the square gives
+\[
+ \|C S^{H-2h} C^*\|_{\rm HS}
+   \le M_f^2 (\tr S^T)^{1/2},\qquad
+ B_f(H)\le M_f^2\left(\frac{\tr R^T}{\tr S^T}\right)^{1/2}
+\]
+by Hilbert--Schmidt Cauchy--Schwarz against $R^H$. Log convexity between
+zero and $H$ proves \eqref{eq:uniform}. This argument requires no positive
+kernel in the pair space.
+
+\subsection{Returning to the ordinary state}
+
+Pass to a subsequence realizing the limsup defining $E_q$, allowing
+infinity provisionally, and to a further subsequence for $\nu$.
+For each fixed $f,r,t$ the two estimates give
+\begin{equation}\label{eq:nu}
+ 0\le \int f\,\overline{f\circ\theta_t}\, O(r,t)\,d\nu
+          \le M_f^2 \exp(-E_q rt).
+\end{equation}
+Indeed $D_0^{2t/T}\to1$ and $X_0\ge1/N$. The left hand side concerns
+only fixed local observables. This step uses no interchange of a limit
+of Polyakov lines with a limit of rectangles.
+
+Let $g=\sqrt{d\mu/d\nu}$, so $0\le g\le\sqrt N$. Invariance of both
+measures implies invariance of $g$ in $L^2(\nu)$ under every translation,
+every vertex gauge transformation and $\theta_t$. There are real
+gauge-invariant continuous cylinder functions $f_n$ taking values in
+$[0,\sqrt N]$, supported in past slabs, such that $f_n\to g$ in $L^2(\nu)$.
+In fact approximate by real continuous cylinder functions using density
+on the compact product, clip to this interval and average over the gauge
+groups at the finitely many incident vertices. Both operations contract
+the distance to $g$. Translate each finite support into the past, which
+does not change the distance. For each fixed $t$,
+$f_n\circ\theta_t\to g$ also in $L^2(\nu)$. Their products tend to $g^2$
+in $L^1(\nu)$. Since $|O|\le1$, \eqref{eq:nu} gives
+\[
+            0\le\langle O(r,t)\rangle_\mu\le N e^{-E_q rt}.
+\]
+The ordinary means are log convex in $t$, with value one at zero, by
+the unprojected-in-electric-charge version of the two-transfer calculation.
+For $t'>t$ their value at $t$ is at most the $t/t'$ power of that at $t'$.
+Letting $t'\to\infty$ removes the factor $N$. We have proved, independently
+of the transverse separations,
+\begin{equation}\label{eq:product}
+       0\le\langle O(r,t)\rangle_\mu\le e^{-E_q rt}.
+\end{equation}
+One rectangle of each class, with Lemma~\ref{lem:nonvan}, now proves
+finiteness of all the $E_q$.
+
+\subsection{Multiples of the charge}
+
+For completeness we spell out the vector version of the midpoint argument.
+Take $t=2l$ fixed and choose $m$ copies of one representation $\lambda$.
+Use the \emph{ordinary} torus and temporal transfer in this paragraph.
+On the scalar slice let $S_*$ be the unprojected symmetric transfer and
+$P_*$ its gauge projection. Write $V_i$ for the isometric multiplication
+by the normalized open transporter at the $i$-th transverse position, and
+$V_D$ for the corresponding tensor multiplication for a finite set $D$ of
+distinct positions. In the ordinary expectation of the product of the
+loops for $D$, the middle part of the scalar trace is
+\[
+ V_D^* (S_*^{2l}\otimes1) V_D
+   = \big[V_D^*(S_*^l\otimes1)\big]\big[V_D^*(S_*^l\otimes1)\big]^* .
+\]
+The complementary part is $S_*^{T-2l}P_*$. Indeed joint gauge projections
+in the middle may be omitted because $V_D$ intertwines gauge actions,
+the transfer commutes with them and the scalar closing arc is projected.
+
+Apply Lemma~\ref{lem:mid} to all scalar entries of the local row $V_i^*$.
+Choose the intermediate Fourier approximations for this finite list at
+once, taking the maximum of the finitely many kernel ratio bounds at
+each layer. For any $\delta>0$ there are bounded local row operators $B_i$
+such that for every set $D$ of at most $m$ separated copies,
+\[
+ \big\|\big[V_D^*(S_*^l\otimes1)-S_*^l B_D\big](u,v)\big\|
+                  \le\delta S_*^l(u,v).
+\]
+Here $B_D$ is the product on disjoint patches, contracting its own
+source indices at each patch. For example, entrywise tolerance
+$\delta/d_\lambda^m$ suffices, since the row has at most $d_\lambda^{2m}$
+entries. Neither the support enlargement nor the norm bounds depend on
+the number of available translates or the periods once large enough.
+
+The unapproximated row has pointwise norm $S_*^l(u,v)$. Composing and
+closing as in the proof of \eqref{eq:power}, the loop product mean differs
+from $\omega_*(\prod_{i\in D} Q_i)$ by at most
+$\Delta=\delta(2+\delta)$, where
+\[
+ Q_i=B_iB_i^*,\qquad
+ \omega_*(C)=\frac{\tr(S_*^T P_* C)}{\tr(S_*^T P_*)}.
+\]
+The $Q_i$ are commuting positive scalar operators. For $K_0$ separated
+positions apply Jensen to their empirical mean and bound repeated tuples
+by $\binom m2 \sup_i\|Q_i\|^m/K_0$. First pass to the given ordinary
+local limit for the finitely many distinct tuples. By \eqref{eq:product}
+the result is
+\[
+   (W_\lambda(r,2l)-\Delta)_+^m\le
+     e^{-2lrE_{mk}}+\Delta+\binom m2\frac{\sup_i\|Q_i\|^m}{K_0}.
+\]
+Take $K_0\to\infty$ before $\delta\downarrow0$. This proves
+\eqref{eq:single} at even $t$, and log convexity with value one at zero
+gives the remaining lengths. Theorem~\ref{thm:single} follows.
+
+\begin{remark}
+For $\mathrm{SU}(2)$, the $m=1$ conclusion can also be obtained directly
+from the ordinary finite-volume rectangle--flux comparison
+\cite{TY}. With length-$t$ side along period $T$ and length-$r$ side
+along $L$, for even periods and sides up to the half-period, its
+two-step form gives
+\[
+ |W(r,t)|^{TL}\le4^{tL}(4X_1)^{rt}.
+\]
+After first taking the limit at fixed $r,t$, both extra factors disappear
+upon extraction of the $TL$-th root. This is the route in the accompanying
+formal proof. The projection and midpoint arguments for general $N$
+are paper arguments.
+\end{remark}

@@ -55,8 +55,12 @@ energy agree within each $N$-ality class. With spatial volume sent to
 infinity first, the thermal decay rates obey $\gamma_{mk}\le m\gamma_k$
 without any clustering hypothesis, reducing a sufficient positivity test
 to one class of order $p$ per prime divisor $p$ of $N$. We specify a one-sided implication
-for renormalized rectangles, and test several published or posted arguments
-for continuum confinement. Positivity of the nonzero-class slopes in the
+for renormalized rectangles, and test several proposed continuum arguments. In an arbitrary common
+periodic limit with even time periods, we bound the $m$-th power of a
+class-$k$ loop by the area exponential from just the $mk$ electric
+Fourier component. A positive average of twisted measures and a uniform
+bound on insertions in a past slab allow the passage back to the
+ordinary state. Positivity of the nonzero-class slopes in the
 weak-coupling continuum limit remains open.
 \end{abstract}
 
@@ -431,6 +435,7 @@ Dividing by $R$ proves the remaining assertions.
 \end{proof}
 
 \input{power}
+\input{sector}
 
 \section{What transfers to a renormalized rectangle}\label{sec:bridge}
 
@@ -588,9 +593,34 @@ one can use just the fundamental class, allowing conjugation.
 This is a one-sided implication. At no stage did we identify a thin
 connector with the lowest state in its full sector.
 
+More generally use the simultaneous limits of
+Section~\ref{sec:sector}, with time periods even. Denote their electric
+rates by $E_{j,a}$. With the same two anchors and fixed-rectangle
+renormalized limits, \eqref{eq:limsup} and \eqref{eq:single-rate} give
+\begin{equation}\label{eq:sector-cont}
+ \boxed{\displaystyle
+ \tau_\lambda\ge \frac1m\limsup_{a\downarrow0}
+     \frac{1}{a^2}\limsup_{\Lambda}
+       \frac{-\log X_{m\cen(\lambda),a}(\Lambda)}{LT}.}
+\end{equation}
+It suffices that for each $p\mid N$ prime there is a constant $c_p>0$
+and a subsequence of cutoffs such that at each selected cutoff,
+arbitrarily far along its own sequence of boxes,
+\[
+               X_{N/p,a}(\Lambda)\le \exp[-c_p a^2 LT].
+\]
+One then has $\tau_\lambda\ge c_p/m$ whenever
+$m\cen(\lambda)=\pm N/p$. In particular there is no requirement on
+the decay of the \emph{sum} over all nonzero sectors. The cutoffs may
+depend on $p$, the boxes on the cutoff, and neither subsequence on
+the test rectangle. The limiting state for any chosen subsequence of
+boxes must be the state defining the lattice loops. For $N=2$ and the
+fundamental loop this two-subsequence implication, with all periods
+even, is the formal theorem \texttt{area\_law\_of\_frequent\_flux}.
+
 The two substantive physical inputs remain. One needs control of
 renormalized extended observables, including \eqref{eq:anchor}, and a
-weak-coupling lower bound in \eqref{eq:IR} or \eqref{eq:target}.
+weak-coupling lower bound in \eqref{eq:IR}, \eqref{eq:target} or \eqref{eq:sector-cont}.
 Neither comparison generates a positive lower bound. A finite change
 of subtraction proportional to perimeter or to the four corner
 contributions cannot change the limiting coefficient.
