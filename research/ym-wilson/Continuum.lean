@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.StringTension
+public import TruthMines.Core.MeasureTheory.GaugeTheory.StaticCharge.ElectricRectangles
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -15,8 +16,10 @@ the rescaled fixed-cutoff string tensions. A lower anchor at one reference
 width in each orientation suffices. There is no uniform-in-area convergence
 hypothesis. The physical assumptions are explicit in the last theorem.
 
-This file does not construct continuum loops or prove positivity of the
-rescaled fixed-cutoff tension.
+For SU(2) we also control the exponential rate of the actual finite-torus
+electric flux, with the same limiting state, through the two ordered limits.
+No continuum construction or positive weak-coupling rate is assumed to follow
+from reflection positivity alone.
 -/
 
 @[expose] public section
@@ -263,7 +266,6 @@ private theorem ratio_limit {A : ℝ → ℝ → ℝ} {σ : ℝ} (h : SlopeBound
     rw [div_div, mul_comm y x, ← hr x y hx (hx.trans hy)]
     exact hg (show (x,x) ≤ (x,y) from ⟨le_rfl, hy⟩)
 
-
 /-- Removing a constant and a linear correction does not change the
 area coefficient. The long-time energy is shifted by a constant. -/
 theorem rate_affine {A : ℝ → ℝ → ℝ} {τ c u w : ℝ}
@@ -364,7 +366,6 @@ theorem wilson_renormalized_rate
       exact anchored_concave (hP j) (hβ j) hμν.symm _ _ _ _ x n
   obtain ⟨τ,hτσ,hτ⟩ := ratio_limit hb
   exact ⟨hb.1, τ, hτσ, rate_affine (c := A 0 0) (u := M) (w := M) hτ⟩
-
 
 
 /-- Floor sampling requires no commensurability of physical lengths. -/
@@ -514,5 +515,176 @@ theorem physical_rate_dominates_lattice
   by_contra! hge
   have hh := mul_le_mul_of_nonneg_right hge (sq_nonneg (n : ℝ))
   linarith only [hh, hlt']
+
+
+section Electric
+
+open TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux
+open TruthMines.Core.MeasureTheory.GaugeTheory.StaticCharge
+
+/-- The same growing even boxes must be used for the sector test and for
+the state whose contractible rectangles enter the limit. -/
+def AlongBoxes (β : ℝ) (P : ProbabilityMeasure (InfiniteGaugeConfig 2))
+    (L : ℕ → Fin 4 → ℕ) [∀ n i, NeZero (L n i)] : Prop :=
+  (∀ n i, Even (L n i)) ∧ (∀ i, Tendsto (fun n => L n i) atTop atTop) ∧
+    Tendsto (fun n => wilsonPeriodicProbMeasure 2 (L n) β) atTop (𝓝 P)
+
+variable {P : ProbabilityMeasure (InfiniteGaugeConfig 2)}
+    {d : Fin 4} {β : ℝ} {L : ℕ → Fin 4 → ℕ} [hpos : ∀ n i, NeZero (L n i)]
+
+theorem AlongBoxes.state (h : AlongBoxes β P L) : IsEvenPeriodicLimit 2 β P :=
+  ⟨L,hpos,h⟩
+
+theorem AlongBoxes.loop (h : AlongBoxes β P L) (d : Fin 4) (a b : ℕ) :
+    Tendsto (fun n => rectangleMean β (periodicLiftSite (L n) 0) d 0 a b)
+      atTop (𝓝 (wilsonLoopMean P 0 d 0 a b)) := by
+  have hc : Continuous fun ω : InfiniteGaugeConfig 2 =>
+      (rectangleHolonomyZ4 ω 0 d 0 a b).1.trace.re / (2 : ℝ) :=
+    (Complex.continuous_re.comp
+      (continuous_trace_rectangleHolonomyZ4 0 d 0 a b)).div_const 2
+  unfold wilsonLoopMean
+  rw [Nat.cast_ofNat]
+  refine ((ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp h.2.2)
+    (BoundedContinuousFunction.mkOfCompact ⟨_, hc⟩)).congr fun n => ?_
+  refine (integral_wilsonPeriodicProbMeasure β hc).trans ?_
+  simp only [rectangleMean, SU2WilsonBessel.halfTrace, rectangleHolonomyZ4_periodicLiftConfig]
+
+private theorem power_flux {Q : Fin 4 → ℕ} [∀ i, NeZero (Q i)]
+    (hd : d ≠ 0) (he : ∀ i, Even (Q i)) (hβ : 0 ≤ β) (z : Site4D Q)
+    (a b : ℕ) (ha : 2*a ≤ Q d) (hb : 2*b ≤ Q 0) :
+    |rectangleMean β z d 0 a b| ^ (Q d * Q 0) ≤
+      (4 : ℝ)^(a * Q 0) * (4 * electricFlux (L := Q) β d 0)^(a*b) := by
+  obtain ⟨i, hi⟩ := he d
+  obtain ⟨j, hj⟩ := he 0
+  rw [← two_mul] at hi hj
+  have h := wilsonRectangle_electricFlux hd hi hj hβ z a b (by omega) (by omega)
+  rw [← hi, ← hj] at h
+  exact h
+
+/-- Strict positivity here follows from the fixed plaquette, not from a
+prior nondegeneracy assumption on the twisted partition function. -/
+theorem AlongBoxes.electric_pos (h : AlongBoxes β P L) (hβ : 0 < β) (hd : d ≠ 0) :
+    ∀ᶠ n in atTop, 0 < electricFlux (L := L n) β d 0 := by
+  have h1 := (h.loop d 1 1).eventually_const_lt (wilsonLoopMean_pos h.state hβ 0 hd 1 1)
+  filter_upwards [h1,(h.2.1 d).eventually_ge_atTop 2,
+    (h.2.1 0).eventually_ge_atTop 2] with n hn hl hr
+  have hf := power_flux hd (h.1 n) hβ.le (periodicLiftSite (L n) 0) 1 1 hl hr
+  simp only [one_mul, pow_one, abs_of_pos hn] at hf
+  have ht := (pow_pos hn (L n d * L n 0)).trans_le hf
+  have hp : 0 < (4 : ℝ)^(L n 0) := by positivity
+  exact pos_of_mul_pos_right (pos_of_mul_pos_right ht hp.le) (by norm_num)
+
+/-- Scalar part of the rectangle comparison. If the electric sector were
+smaller than exp(-s m n), a fixed positive rectangle would have to lie on
+the indicated side of the logarithmic inequality. -/
+private theorem flux_cost {m n i j : ℕ} {w f s : ℝ} (hn : 0 < n) (hw : 0 < w)
+    (hf : 0 < f) (hs : f ≤ Real.exp (-(s * (m*n))))
+    (h : |w|^(m*n) ≤ (4:ℝ)^(i*n)*(4*f)^(i*j)) :
+    (m : ℝ) * (Real.log w + s * (i*j)) ≤ Real.log 4 * (i + i*j) := by
+  rw [abs_of_pos hw] at h
+  have h4 : 0 < (4:ℝ) := by norm_num
+  have hx := Real.log_le_log (pow_pos hw (m*n)) h
+  rw [Real.log_mul (pow_pos h4 _).ne' (pow_pos (mul_pos h4 hf) _).ne',
+    Real.log_pow, Real.log_pow, Real.log_pow, Real.log_mul h4.ne' hf.ne'] at hx
+  push_cast at hx
+  have hq := Real.log_le_log hf hs
+  rw [Real.log_exp] at hq
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hz : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  apply le_of_mul_le_mul_right _ (zero_lt_one.trans_le hn')
+  have ht := mul_le_mul_of_nonneg_left hq
+    (mul_nonneg (Nat.cast_nonneg i : (0:ℝ) ≤ i) (Nat.cast_nonneg j))
+  have htn := mul_le_mul_of_nonneg_left hn'
+    (show 0 ≤ Real.log 4 * (i : ℝ) * j by positivity)
+  linarith only [hx, ht, htn]
+
+/-- At fixed lattice spacing the limsup of the finite-torus odd electric
+cost per winding area is bounded by the infinite-state string tension.
+The rectangles are fixed while the tori grow. -/
+theorem AlongBoxes.flux_rate (h : AlongBoxes β P L) (hβ : 0 < β) (hd : d ≠ 0)
+    {s : ℝ} (hs : stringTension P d 0 < s) :
+    ∀ᶠ n in atTop, Real.exp (-(s * ((L n d : ℝ) * L n 0))) <
+      electricFlux (L := L n) β d 0 := by
+  have htest := (tendsto_stringTension h.state hβ hd 0).eventually_lt_const hs
+  obtain ⟨⟨i,j⟩,hij,hr⟩ :=
+    ((eventually_ge_atTop ((1,1) : ℕ × ℕ)).and htest).exists
+  have hi : (0 : ℝ) < i := by exact_mod_cast (show 1 ≤ i from hij.1)
+  have hj : (0 : ℝ) < j := by exact_mod_cast (show 1 ≤ j from hij.2)
+  have hl : 0 < Real.log (wilsonLoopMean P 0 d 0 i j) + s*(i*j) := by
+    have hk : -Real.log (wilsonLoopMean P 0 d 0 i j) < s * (i*j) :=
+      (div_lt_iff₀ (mul_pos hi hj)).mp hr
+    linarith only [hk]
+  let C : ℝ := Real.log 4 * (i + i*j)
+  have hz : Tendsto (fun n => C / L n d) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp (h.2.1 d))
+  have hw := h.loop d i j
+  have hp := wilsonLoopMean_pos h.state hβ 0 hd i j
+  have ht := hz.eventually_lt ((hw.log hp.ne').add_const (s * (i*j))) hl
+  filter_upwards [ht,hw.eventually_const_lt hp,h.electric_pos hβ hd,
+    (h.2.1 d).eventually_ge_atTop (2*i), (h.2.1 0).eventually_ge_atTop (2*j)]
+    with n hn hnw hnf hni hnj
+  have hn' : (0 : ℝ) < L n d := by exact_mod_cast NeZero.pos (L n d)
+  have hgt := (div_lt_iff₀ hn').mp hn
+  rw [mul_comm] at hgt
+  by_contra! hle
+  exact (flux_cost (NeZero.pos (L n 0)) hnw hnf hle
+    (power_flux hd (h.1 n) hβ.le (periodicLiftSite (L n) 0) i j hni hnj)).not_gt hgt
+
+end Electric
+
+open TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux
+
+/-- The continuum coefficient dominates the two successive limsup
+electric rates in physical units. The inner limit varies the tori at one
+cutoff and only the outer limit varies the cutoff. -/
+theorem physical_rate_dominates_electric
+    {μ : Fin 4} (hμ : μ ≠ 0)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig 2)} {β a d e c : ℕ → ℝ}
+    {p q : ℕ → ℕ} {A : ℝ → ℝ → ℝ} {r M : ℝ}
+    {L : ℕ → ℕ → Fin 4 → ℕ} [∀ j n i, NeZero (L j n i)]
+    (hL : ∀ j, AlongBoxes (β j) (P j) (L j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : Tendsto (fun j => a j * p j) atTop (𝓝 r))
+    (hq : Tendsto (fun j => a j * q j) atTop (𝓝 r))
+    (hd : ∀ j, d j - M*a j ≤ staticPotential (P j) μ 0 (q j))
+    (he : ∀ j, e j - M*a j ≤ staticPotential (P j) 0 μ (p j))
+    (hA : PhysicalLimit P μ 0 a d e c r A) :
+    ∃ τ, 0 ≤ τ ∧ PhysicalRate A r τ ∧
+    ∀ b : ℝ, τ < b → ∀ᶠ j in atTop, ∀ᶠ n in atTop,
+      Real.exp (-(b * a j ^ 2 * ((L j n μ : ℝ) * L j n 0))) <
+        electricFlux (L := L j n) (β j) μ 0 := by
+  obtain ⟨τ,hτ,hR,hst⟩ := physical_rate_dominates_lattice hμ
+    (fun j => (hL j).state) hβ ha hz hp hq hd he hA
+  refine ⟨τ,hτ,hR,fun b hb => ?_⟩
+  filter_upwards [hst b hb] with j hj
+  exact (hL j).flux_rate (hβ j) hμ ((div_lt_iff₀ (pow_pos (ha j) 2)).mp hj)
+
+/-- A two-subsequence sufficient condition for a strictly positive physical
+area law. No uniform bound away from the selected pairs of subsequences
+or uniform convergence over a class of rectangles occurs in this criterion. -/
+theorem area_law_of_frequent_flux
+    {μ : Fin 4} (hμ : μ ≠ 0)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig 2)} {β a d e c : ℕ → ℝ}
+    {p q : ℕ → ℕ} {A : ℝ → ℝ → ℝ} {r M : ℝ}
+    {L : ℕ → ℕ → Fin 4 → ℕ} [∀ j n i, NeZero (L j n i)]
+    (hL : ∀ j, AlongBoxes (β j) (P j) (L j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : Tendsto (fun j => a j * p j) atTop (𝓝 r))
+    (hq : Tendsto (fun j => a j * q j) atTop (𝓝 r))
+    (hd : ∀ j, d j - M*a j ≤ staticPotential (P j) μ 0 (q j))
+    (he : ∀ j, e j - M*a j ≤ staticPotential (P j) 0 μ (p j))
+    (hA : PhysicalLimit P μ 0 a d e c r A)
+    {s : ℝ} (hs : 0 < s)
+    (hflux : ∃ᶠ j in atTop, ∃ᶠ n in atTop, electricFlux (L := L j n) (β j) μ 0 ≤
+        Real.exp (-(s * a j ^ 2 * ((L j n μ : ℝ) * L j n 0)))) :
+    ∃ τ, 0 < τ ∧ s ≤ τ ∧ PhysicalRate A r τ := by
+  obtain ⟨τ,_,hR,hf⟩ :=
+    physical_rate_dominates_electric hμ hL hβ ha hz hp hq hd he hA
+  have hu : s ≤ τ := by
+    by_contra! ht
+    obtain ⟨j,hj,hj'⟩ := (hflux.and_eventually (hf s ht)).exists
+    obtain ⟨n,hn,hn'⟩ := (hj.and_eventually hj').exists
+    exact hn'.not_ge hn
+  exact ⟨τ,hs.trans_le hu,hu,hR⟩
 
 end WilsonScreening
