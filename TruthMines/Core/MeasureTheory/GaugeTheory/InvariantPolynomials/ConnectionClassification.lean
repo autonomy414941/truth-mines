@@ -305,7 +305,7 @@ theorem compactSimple_firstJet_hypercubic_polynomial_le_four
     hkernel] at hJ
   exact hJ
 
-/-- The physical full orthogonal symmetry of degree-four first
+/-- The formal full orthogonal symmetry of degree-four first
 connection-jet invariant polynomials: not merely invariance on
 abstract curvature labels, but on all genuine connection and
 derivative components under the linear coordinate pullback. -/

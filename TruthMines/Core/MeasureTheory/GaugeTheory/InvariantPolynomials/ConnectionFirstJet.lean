@@ -302,38 +302,48 @@ theorem formalJetCurvature_color (e : L ≃ₗ⁅ℝ⁆ L) (J : ConnectionFirstJ
   change firstJetCurvature (colorFirstJet e J) i j = e (firstJetCurvature J i j)
   simp [firstJetCurvature,colorFirstJet,e.map_lie]
 
-/-- Equivariance descends through the curvature factor, in addition
-to the kernel-orbit factorization. The target transformations can be
-those of any residual coordinate and color action. This is the
-set-level formal-coordinate orbit reduction of KMS §28.1 and §52.3;
-no smooth bundle or global gauge action is postulated. -/
-theorem firstJetInvariant_equivariant_curvatureFactorization {T : Type*}
+/-- Equivariance descends through the curvature factor for the
+supplied residual coordinate and color transformation families.
+In particular, the coordinate family can be the invertible
+coordinate second jets, and the color family can be the adjoint
+automorphisms of the specified gauge group; no equivariance under
+singular coordinate maps or unrelated automorphisms is required.
+This is the set-level formal-coordinate orbit reduction of KMS
+§28.1 and §52.3, not the smooth principal-bundle theorem. -/
+theorem firstJetInvariant_equivariant_curvatureFactorization {Coord Color T : Type*}
     (f : ConnectionFirstJet I L → T)
     (hkernel : ∀ u J, f (gaugeFirstJetAct u J) = f J)
-    (coordinateAction : Matrix I I ℝ → (I → I → I → ℝ) → T → T)
-    (colorAction : (L ≃ₗ⁅ℝ⁆ L) → T → T)
-    (hcoord : ∀ Q H, (∀ a i j, H a i j = H a j i) → ∀ J,
-      f (coordinatePullbackFirstJet Q H J) = coordinateAction Q H (f J))
-    (hcolor : ∀ e J, f (colorFirstJet e J) = colorAction e (f J)) :
+    (coordinateFirst : Coord → Matrix I I ℝ)
+    (coordinateSecond : Coord → I → I → I → ℝ)
+    (coordinateSymmetric : ∀ c a i j,
+      coordinateSecond c a i j = coordinateSecond c a j i)
+    (colorEquiv : Color → (L ≃ₗ⁅ℝ⁆ L))
+    (coordinateAction : Coord → T → T) (colorAction : Color → T → T)
+    (hcoord : ∀ c J,
+      f (coordinatePullbackFirstJet (coordinateFirst c) (coordinateSecond c) J) =
+        coordinateAction c (f J))
+    (hcolor : ∀ c J, f (colorFirstJet (colorEquiv c) J) = colorAction c (f J)) :
     ∃! g : AlternatingCurvature I L → T,
       (∀ J, f J = g (formalJetCurvature J)) ∧
-      (∀ Q H, (∀ a i j, H a i j = H a j i) → ∀ F,
-        g (formalCoordinateCurvature Q F) = coordinateAction Q H (g F)) ∧
-      (∀ e F, g (colorCurvature e F) = colorAction e (g F)) := by
+      (∀ c F, g (formalCoordinateCurvature (coordinateFirst c) F) =
+        coordinateAction c (g F)) ∧
+      (∀ c F, g (colorCurvature (colorEquiv c) F) = colorAction c (g F)) := by
   obtain ⟨g,hg,hu⟩ := (firstJetInvariant_iff_unique_curvatureFactorization f).mp hkernel
   refine ⟨g,⟨hg,?_,?_⟩,fun g' h' ↦ hu g' h'.1⟩
-  · intro Q H hH F
-    have h1 := hg (coordinatePullbackFirstJet Q H (curvatureNormalJet F))
-    rw [formalJetCurvature_coordinatePullback Q H hH,formalJetCurvature_normalJet] at h1
+  · intro c F
+    have h1 := hg (coordinatePullbackFirstJet (coordinateFirst c)
+      (coordinateSecond c) (curvatureNormalJet F))
+    rw [formalJetCurvature_coordinatePullback _ _ (coordinateSymmetric c),
+      formalJetCurvature_normalJet] at h1
     have h2 := hg (curvatureNormalJet F)
     rw [formalJetCurvature_normalJet] at h2
-    rw [← h1,hcoord Q H hH,h2]
-  · intro e F
-    have h1 := hg (colorFirstJet e (curvatureNormalJet F))
+    rw [← h1,hcoord c,h2]
+  · intro c F
+    have h1 := hg (colorFirstJet (colorEquiv c) (curvatureNormalJet F))
     rw [formalJetCurvature_color,formalJetCurvature_normalJet] at h1
     have h2 := hg (curvatureNormalJet F)
     rw [formalJetCurvature_normalJet] at h2
-    rw [← h1,hcolor,h2]
+    rw [← h1,hcolor c,h2]
 
 end Residual
 

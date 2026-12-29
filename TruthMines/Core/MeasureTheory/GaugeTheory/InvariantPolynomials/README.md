@@ -45,7 +45,10 @@ matrix groups, and the existing six coordinate-plane indices
   induce exactly the tensorial curvature transformation; the symmetric
   second-derivative contribution cancels. The theorem
   `firstJetInvariant_equivariant_curvatureFactorization` descends
-  both equivariances to the unique factor. These are the set-level
+  both equivariances to the unique factor, for the supplied transformation
+  families (in particular invertible coordinate jets and a specified
+  group's adjoint automorphisms). Equivariance under singular maps or
+  unrelated Lie automorphisms is not assumed. These are the set-level
   formal-coordinate statements, not hypotheses postulating a reduction.
 * [ConnectionClassification](ConnectionClassification.lean) gives the
   native polynomial substitution associated to this normal section.
