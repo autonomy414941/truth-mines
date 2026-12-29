@@ -1,0 +1,196 @@
+\section{Compactness from a small set of Wilson means}\label{sec:five}
+
+The previous implications start with renormalized limits. We now give
+a different criterion in which these limits are \emph{conclusions}. It
+needs only five rectangular means at each cutoff. The trade-off is
+subsequence extraction, and the conclusion addresses rectangles with
+both sides above a fixed positive reference length. We still require a
+nonperturbative estimate on the inputs.
+
+\subsection{Five rectangles and two tests}
+
+Measure physical distances in units of the reference width. Let
+$p\to\infty$ be integers and $a=1/p$. Use integers $H\ge2p$ with
+$K=H/p\to\infty$ and put $R=p+H$. All of these may depend on the cutoff.
+Write $A(n,t)=-\log W(n,t)$ for the \emph{unsubtracted} log cost at
+that cutoff, suppressing the cutoff index. Use either of the following
+models of the data.
+\begin{enumerate}
+\item At each cutoff take an ordinary periodic limit of the Wilson
+theory at its own $\beta>0$.
+\item At each cutoff take a finite periodic box with both in-plane
+periods even and strictly greater than $R$. For an infinite physical
+box require the two transverse periods also to diverge in physical units.
+Here the continuum and volume limits are taken on a single diagonal.
+\end{enumerate}
+In either case the cost is finite and separately concave on the integer
+square through $R$, by the proof of Lemma~\ref{lem:nonvan}. In the second
+case no wrapping side is used. The finite-box result alone does not imply
+a result in an independently specified thermodynamic state.
+
+Compute
+\begin{align}
+ \Delta&=A(R,R)-A(R,p)-A(p,R)+A(p,p),\label{eq:mixed}\\
+ U&=A(2p,2p)-A(p,p)-\frac{A(R,p)+A(p,R)-2A(p,p)}{K}.\label{eq:inner}
+\end{align}
+Both expressions are unchanged by adding $d n+e t+c$ to $A$.
+The first is a sum of elementary log Creutz ratios:
+\[
+  \Delta=\sum_{i,j=p}^{R-1}
+   \log\frac{W(i+1,j)\,W(i,j+1)}{W(i,j)\,W(i+1,j+1)} .
+\]
+No sign is assumed for an individual summand. In a state symmetric
+in the two axes the two off-diagonal measurements coincide.
+
+\begin{theorem}[A finite list of tests]\label{thm:five}
+Suppose along a sequence as above, for constants $s>0$ and $C<\infty$,
+\begin{equation}\label{eq:five}
+             \boxed{\qquad \Delta\ge sK^2,\qquad U\le C.\qquad}
+\end{equation}
+Use the following line and constant subtractions:
+\[
+ \widehat A(n,t)= A(n,t)-A(p,p)
+  -\frac{A(R,p)-A(p,p)}H(n-p)
+  -\frac{A(p,R)-A(p,p)}H(t-p).
+\]
+There is a single further subsequence and a finite continuous function
+$\mathcal A(x,y)$ on $x,y>1$ such that
+$\widehat A(n,t)\to\mathcal A(x,y)$ whenever $an\to x$, $at\to y$.
+Convergence is locally uniform on this domain. Moreover
+\begin{align}
+ \mathcal A(x,y)&\ge s(x-1)(y-1),\label{eq:secant-lo}\\
+ \lim_{x,y\to\infty}\frac{\mathcal A(x,y)}{xy}
+  &=\lim_{x\to\infty}\frac1x\lim_{y\to\infty}\frac{\mathcal A(x,y)}y
+    =\lim_{y\to\infty}\frac1y\lim_{x\to\infty}\frac{\mathcal A(x,y)}x
+    =\tau,\qquad s\le\tau\le C .\label{eq:secant-rate}
+\end{align}
+In particular $e^{-\mathcal A(x,y)}$ is a finite nonvanishing rectangular
+limit with a strictly positive joint area coefficient.
+\end{theorem}
+
+\begin{proof}
+For $0\le i,j\le H$ write $B(i,j)=\widehat A(p+i,p+j)$.
+It is separately concave. Its values at $(0,0),(H,0),(0,H)$ vanish,
+and $B(H,H)=\Delta$. The two successive chord inequalities thus give
+\[
+ B(i,j)\ge\frac{ij}{H^2}\Delta\ge s\,\frac{ij}{p^2}.
+\]
+Since the two initial axes have nonnegative values, $B(i,j)/(ij)$
+decreases separately at positive arguments. In the other direction the
+chord to $H$ gives
+\begin{equation}\label{eq:chord-fit}
+ B(i',j)\ge\frac{H-i'}{H-i}B(i,j)
+ \quad (0\le i\le i'\le H,\ i<H)
+\end{equation}
+and the analogue for $j$. The secant subtraction need not leave a
+monotone cost at any finite cutoff. From these two comparisons and
+$H\ge2p$ we obtain
+\[
+        B(i,j)\le B(p,p)\max(2,i/p)\max(2,j/p)
+                       \le C\max(2,i/p)\max(2,j/p).
+\]
+
+Extract a subsequence with limits $g(u,v)$ at all positive rational
+offsets $u,v$ on the floor mesh. This uses only countably many bounded
+sequences. For $X,Y>0$ put
+\[
+    F(X,Y)=\sup_{\substack{0<u<X,\ 0<v<Y\\u,v\in\mathbb Q}} g(u,v).
+\]
+For any rounding $i/p\to X$, $j/p\to Y$, the offsets are eventually
+within the window. Compare with a fixed rational pair below $X,Y$.
+The two factors in \eqref{eq:chord-fit} tend to one since $H/p\to\infty$.
+Thus $\liminf B(i,j)\ge g(u,v)$, so it is at least $F(X,Y)$.
+The decreasing quotients give
+\[
+       \limsup B(i,j)\le\frac{XY}{uv}\,g(u,v)
+                       \le \frac{XY}{uv}\,F(X,Y).
+\]
+Let $u\uparrow X$, $v\uparrow Y$. This proves convergence with all
+roundings. The limiting function is increasing in each argument and
+$F(X,Y)/(XY)$ decreases in each. These two comparisons give continuity
+on the positive quadrant. Local uniform convergence follows as well:
+any violating sequence in a compact set has a subsequence with convergent
+coordinates, contradicting convergence for arbitrary roundings.
+Set $\mathcal A(x,y)=F(x-1,y-1)$. The joint and both iterated limits
+equal $\inf_{X,Y>0}F(X,Y)/(XY)$ by the same quotient argument as in
+Section~\ref{sec:bridge}. It lies between $s$ and $F(1,1)\le C$.
+\end{proof}
+
+\paragraph{Formal scope.}
+The companion theorems \texttt{five\_wilson\_means} and
+\texttt{five\_torus\_means} prove the common subsequence, arbitrary-rounding
+convergence, pointwise lower bound, joint limit and the first iterated
+limit in \eqref{eq:secant-rate} for the fundamental representation in
+arbitrary rank. The latter theorem uses only finite Wilson integrals.
+In its compactness proof the maximum over smaller offsets is an auxiliary
+monotone array, with its error controlled by \eqref{eq:chord-fit}.
+The theorem for other irreducibles and the remaining conclusions above
+are paper arguments.
+
+\subsection{A converse with room at the reference length}\label{sec:converse}
+
+Suppose the same family admits a subsequence with finite limits $A_*(x,y)$
+after some affine subtractions at every physical $x,y\ge1$, with
+arbitrary rounding. Suppose the joint log cost per area tends to
+$\tau>0$ and the slopes on the two reference lines $A_*(x,1)/x$ and
+$A_*(1,y)/y$ have finite limits. The reference may be chosen strictly
+inside a domain already known to have both iterated limits at every
+larger width. Then, after possibly passing to another subsequence, the
+two tests hold for every prescribed $s<\tau$, $s>0$, with some $C$ and
+a suitable choice of $K\to\infty$.
+
+Indeed take a fixed integer $K\ge2$, $H=Kp$, and first pass to the
+continuum limit. Affine invariance gives
+\begin{align*}
+ \lim \Delta/K^2
+   &=\frac{A_*(1+K,1+K)-A_*(1+K,1)-A_*(1,1+K)+A_*(1,1)}{K^2},\\
+ \lim U
+   &=A_*(2,2)-A_*(1,1)
+      -\frac{A_*(1+K,1)+A_*(1,1+K)-2A_*(1,1)}K.
+\end{align*}
+As $K$ grows the first line tends to $\tau$ and the second to a finite
+constant. Choose a strictly increasing sequence of sufficiently late
+cutoff indices, one for each sufficiently large integer $K$, making both
+approximations accurate within $1/K$ and satisfying the size restrictions.
+This proves the assertion. Prescribing a fast growth of $K$ before
+taking the continuum limit is not justified by this argument.
+
+\paragraph{Accuracy of the tests.}
+Uniform absolute errors in the five log costs of at most $\varepsilon$
+give errors in $\Delta$ and $U$ of at most $4\varepsilon$ and
+$(2+4/K)\varepsilon$, respectively, by the triangle inequality.
+Multiplicative bounds on the actual means therefore suffice. An
+additive bound independent of the magnitude of those means need not
+suffice.
+
+\subsection{One upper test when a lattice lower bound is available}
+
+Return to the infinite-volume means. The static slopes $u,v$ are as
+in Section~\ref{sec:bridge}, with $u$ referring to the first side.
+In a scheme fixed by these slopes put
+\[
+   D_p=A(2p,2p)-A(p,p)-p[u(p)+v(p)] .
+\]
+Suppose $D_p\le C$ and $\sigma^{\rm lat}\ge s/p^2$ at each cutoff in
+a sequence, allowing $s=0$. Then the subsequence conclusion holds with
+line subtractions $u(p),v(p)$ and the reference square normalized to
+one, with $s\le\tau\le C$. Indeed in offsets from $p,p$, the subtracted
+cost $B$ is separately concave on the infinite quadrant and dominates
+$\sigma^{\rm lat}ij$ by the increment proof in Section~\ref{sec:bridge}.
+It is therefore increasing and the quotient comparison gives
+\[
+  B(i,j)\le B(p+i,p+j)\le D_p(1+i/p)(1+j/p).
+\]
+Repeat the rational argument with no finite window. In particular the
+bound on $D_p$ alone, without any positive lower hypothesis, gives a
+subsequence with a nonnegative rate. The formal versions are
+\texttt{compactness\_of\_doubling} and, for the two-step electric
+criterion in $\mathrm{SU}(2)$, \texttt{compact\_area\_law\_of\_flux}.
+This is one way to use the electric hypotheses of
+\eqref{eq:sector-cont} without first postulating convergence of the
+renormalized rectangles.
+
+These results address a family of extended observables on a specified
+scaling trajectory. They do not prove a unique continuum Yang--Mills
+measure, its rotational invariance, independence of the subsequence,
+or the two inequalities \eqref{eq:five} in the weak-coupling regime.

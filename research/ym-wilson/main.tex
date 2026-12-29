@@ -6,9 +6,9 @@
 \definecolor{ink}{HTML}{173758}
 \definecolor{teal}{HTML}{006759}
 \hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
-pdftitle={Screening costs for static sources in four-dimensional Wilson theory}}
+pdftitle={Wilson rectangles, center sectors and continuum area rates}}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\textcolor{ink}{STATIC SOURCES IN WILSON THEORY}}
+\fancyhead[L]{\small\textcolor{ink}{FOUR-DIMENSIONAL WILSON THEORY}}
 \fancyhead[R]{\small\textcolor{ink}{Research draft}}
 \fancyfoot[C]{\small\thepage}
 \setlength{\parskip}{3pt}
@@ -38,11 +38,14 @@ pdftitle={Screening costs for static sources in four-dimensional Wilson theory}}
 \begin{document}
 \begin{center}
 {\small\color{teal}\bfseries FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[6pt]
-{\LARGE\color{ink}\bfseries Screening costs for static sources\\[3pt] in Wilson lattice gauge theory}\\[8pt]
+{\LARGE\color{ink}\bfseries Wilson rectangles, center sectors\\[3pt] and continuum area rates}\\[8pt]
 {\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
 \end{center}
 \begin{abstract}
-For the unmodified periodic four-dimensional $\G$ Wilson action, we compare
+For the periodic four-dimensional $\G$ Wilson action, two inequalities
+on just five finite rectangular means per cutoff imply a common
+subsequential renormalized limit with a positive area rate for rectangles
+above a reference size (Section~\ref{sec:five}). We also compare
 the partition functions with external static sources in arbitrary irreducible
 representations. Changing a source while preserving its central character
 costs a bounded amount of free energy per time step, uniformly in the spatial
@@ -624,6 +627,8 @@ weak-coupling lower bound in \eqref{eq:IR}, \eqref{eq:target} or \eqref{eq:secto
 Neither comparison generates a positive lower bound. A finite change
 of subtraction proportional to perimeter or to the four corner
 contributions cannot change the limiting coefficient.
+
+\input{criteria}
 
 \section{Checks against proposed shortcuts}\label{sec:checks}
 
