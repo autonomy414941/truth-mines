@@ -161,3 +161,39 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`b >= 2.48`), `2.8 L_0` (`b >= 4`) (`1024x` smaller than `3072 L_0`), proves 4-doubling
    (`h = 8 L_0`, `32,768x` smaller than `2^18 L_0`) discharge of the `1/65536` winding/static-potential
    purity test (`< 1.89e-6 < 1/65536`), and certifies mid-link RP necessity `Foil S74-A3`.
+20. **`su2-higher-nullity-odd-and-crossing-torus-sv-140`**: Exact rational certificate for
+   higher-nullity odd supports and vertex-intersecting mixed patch boundary networks outside `MX`
+   and `PSC` at `b <= 1.40`: constructs the 24-face pure-fourfold (`E_4 = 4, E_6 = 0, k = 3`) and
+   62-face sixfold (`E_6 = 4, E_4 = 0, k = 5`) odd theta-complexes `Foil S75-A1a` in `Z^4` whose
+   fundamental Ursell cumulants `c = -16 Q^24` and `c = +320 Q^62` strictly exceed `PSC` Eq. `(1)`
+   (`13.9001 Q^24`, `11.217 Q^24`) and raw sixfold incidence (`60.441 Q^62`) without the binary-kernel
+   sheet-basis hypothesis while summing over all odd spin tuples and all 4D polycube caps (`m >= 24`)
+   to `< 0.00000040` negative and `< 0.000240` derivative SV charge; constructs the 27-face Clifford
+   torus + two transversely vertex-crossing patches `Foil S75-A1b` (`c_{1/2;1,1} = -3 Q^24 q_2^3 < 0`),
+   proves the doubly-unital Kraus-channel Cauchy-Schwarz sewing bound `|(2t) J(t; h_1, h_2)| < 1`
+   (`1 - 4/(4 t^2 - 1)` at `h_1 = h_2 = 1`) and `< 0.00000110` 4D crossing-torus SV derivative sum;
+   and certifies `Foil S75-A1c` (55-plaquette conditional two-color correlation `-531441 / 281476198 < 0`
+   at `t = 0.36`) plus the incidence-only `X = 1.293` helical SV reconciliation (`(.014636, .84003)`,
+   residual `> 0.02787`, `< 0.90%` consumed).
+21. **`su2-zero-flint-signed-replica-ix-full-and-x-first-box`**: Pure-stdlib zero-`flint`
+   `fractions.Fraction` / `RatInterval` certificate completing all six rows of `Signed Replica IX`
+   (`121` leaves at `Q in [2, 4], d_0 = 0.014, K = 32` and `236` leaves at `Q in [2, 4], d_0 = 0.01981,
+   K = 41 < K_crit = 49.006668`, proving relative spatial doubling down to `L >= 2 L_0`, `1,010`
+   leaves total across `IX`) together with `Signed Replica X` first-box (`q_0 = 1`) two-axis
+   Gamma-contour spatial doubling `8 a_3(theta) <= 32` (`24964/1635 < 15.2686` at `theta = 3`,
+   `1752305071616/157501916481 < 11.1257` at `theta = 4`, `< 8.1854` at `theta = 8`), rational-interval
+   kernel concavity `(a+1)^2 (log^2(a+1))' >= 4 log 2 > 2 - (log 2)^2 >= (a+1)^2 ((a/(a+1)) z(2-z))'`,
+   the sharp 4-variable separate-Laplace endpoint polynomial `Foil S75-A2` saturating `32`, and the
+   rational partition-function gap equivalence `(RF)`.
+22. **`su2-rainbow-halmos-heatbath-and-so3-z2-ward-junction`**: Exact rational audit, repair, and
+   `SO(3) x_eta Z_2` thin-wrapping crossover certificate for `Exit Cell 2`: proves `Foil S75-A3a`
+   (`1276307` Theorem 2 unweighted block anticommutator bound `1 - 18/r + 3/r^2 < 0` fails even at
+   `b = 0` for all `1 <= r <= 17`, requiring `4 * 18^4 = 419,904` links for `+1/108`) and repairs it
+   via the Halmos two-projection + Birkhoff cross-ratio inequality `{Q_e, Q_f} >= -tanh(b)(Q_e + Q_f)`
+   (recovering `1` at `b = 0` for all `r >= 1` and global heat-bath gap `1 - 18 tanh(1/19) > 0.0535`
+   on all `L >= 4`); constructs the optimal Hurwitz-`A_4` rainbow 4-coloring of all `4 |V|` links on
+   every even 4-torus (`chi(G_link) = omega(G_link) = 4`, `(0, 6, 6, 6)` neighbors by color, `2x`
+   fewer macro-projections than 8-color checkerboard) alongside `Foil S75-A3b` (`3 Q(5/2) > 1.5215 > 1`);
+   and certifies that on Peierls-ordered `SO(3)` backgrounds (`|Tr_2 U_p| >= 48/25`), the `Z_2`
+   thin-plaquette finite-size wrapping defect across `[1.195648, 2.50]` is `> 859x` (`b = 1.195648,
+   L = 384`) and `> 9,200x` (`b >= 1.40, L = 64`) smaller than the eighth-aspect pure-Lean Ward budget.

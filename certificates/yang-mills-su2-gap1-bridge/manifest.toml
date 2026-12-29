@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gap1-bridge"
-description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, multi-component & Mayer-Vietoris 1.40 bounds, two-torus bare-transfer OS clustering, anisotropic cylinder Ward RT-383 closure, S^3 torus commutator & bipartite mixed-parity cuts, 4D polycube-chain SV & 5-step dyadic Ward staircase, sharp Schur 0.669579 & canonical Dobrushin no-go, non-disjoint flaps & singular spin-2 1.40 bounds, short-aspect purity-Gronwall advances, degree-graded R^4-harmonic Gaussian Wick & K_3 contact laws, 4D contact-tree & intra-cube mixed-cluster 1.40 bounds, canonical Cell 2C/2D junction repairs, helical 5.018x SV budget & non-separating torus patches, 21-face branched-odd theta-books, and zero-flint Theorem 10' + 1/65536 purity junction."
+description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, multi-component & Mayer-Vietoris 1.40 bounds, two-torus bare-transfer OS clustering, anisotropic cylinder Ward RT-383 closure, S^3 torus commutator & bipartite mixed-parity cuts, 4D polycube-chain SV & 5-step dyadic Ward staircase, sharp Schur 0.669579 & canonical Dobrushin no-go, non-disjoint flaps & singular spin-2 1.40 bounds, short-aspect purity-Gronwall advances, degree-graded R^4-harmonic Gaussian Wick & K_3 contact laws, 4D contact-tree & intra-cube mixed-cluster 1.40 bounds, canonical Cell 2C/2D junction repairs, helical 5.018x SV budget & non-separating torus patches, 21-face branched-odd theta-books, zero-flint Theorem 10' + 1/65536 purity junction, higher-nullity odd theta-books & vertex-crossing torus networks inside .02787 SV, complete zero-flint Signed Replica IX + X first-box Gamma-contour doubling, and Hurwitz-A_4 rainbow 4-coloring + Halmos-Birkhoff heat-bath repair + SO(3)xZ_2 thin-wrapping Ward bounds."
 
 [[claims]]
 id = "su2-wilson-shortbox-1195651"
@@ -9,15 +9,15 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "27e8a3a28fda5f6e08201cb2fd897d7b70151bf06db4e055ff8583e95a308278"
+sha256 = "a39133a0d0693f7f0089ed9d34415fd49fe627495cd9e85883b534215b7206bb"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-shortbox-1195651"
@@ -41,11 +41,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-aspect-klein-bottle"
@@ -77,11 +77,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-schatten-staircase"
@@ -105,11 +105,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-pure-lean-ward-f1-f2"
@@ -133,11 +133,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-multicomponent-mixed-140"
@@ -161,11 +161,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-mayer-vietoris-cuprank-140"
@@ -189,11 +189,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-two-torus-os-clustering"
@@ -217,11 +217,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-anisotropic-cylinder-ward"
@@ -245,11 +245,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-mixed-parity-torus-140"
@@ -273,11 +273,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-polycube-ward-staircase"
@@ -301,11 +301,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-sharp-schur-dobrushin"
@@ -329,11 +329,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-nondisjoint-flaps-spin2-140"
@@ -357,11 +357,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-purity-gronwall-short-aspect"
@@ -385,11 +385,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-harmonic-gaussian-wick-140"
@@ -413,11 +413,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-contact-tree-mixed-140"
@@ -441,11 +441,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-canonical-cell2-junction"
@@ -469,11 +469,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-helical-nonseparating-140"
@@ -497,11 +497,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-branched-odd-theta-140"
@@ -525,11 +525,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b00b60a7088377e401491f74d67d63a8d17e0a595c42d24b91ae77d80e304225"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "a800da115d65caa5c0ea9dc9cc16c06400a02f769138655ad2e64f426322d1bb"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
 
 [[claims.checks]]
 name = "verify-zero-flint-theorem10-prime"
@@ -545,3 +545,87 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "zero
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: 4-doubling (h = 8 L_0) purity defect exceeded static-potential threshold"]
+
+[[claims]]
+id = "su2-higher-nullity-odd-and-crossing-torus-sv-140"
+summary = "Certify 24-face pure-fourfold (E_4=4, E_6=0, k=3 > r=2, c=-16 Q^24 > PSC Eq.(1)) and 62-face sixfold (E_6=4, E_4=0, k=5, c=+320 Q^62) higher-nullity odd theta-complexes Foil S75-A1a in Z^4 with all-odd-spin 4D polycube-cap SV charges (< 0.00000040 neg, < 0.000240 der), 27-face Clifford torus + two transversely vertex-crossing patches Foil S75-A1b (c_{1/2;1,1} = -3 Q^24 q_2^3 < 0, Kraus-channel Cauchy-Schwarz |(2t) J(t;h_1,h_2)| < 1, < 0.00000110 SV der), and Foil S75-A1c (55-plaquette conditional two-color correlation -531441/281476198 < 0 at t=0.36) + X=1.293 incidence-only SV reconciliation (.014636, .84003, residual > 0.02787)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
+
+[[claims.checks]]
+name = "verify-higher-nullity-crossing-140"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "higher-nullity-crossing-140"]
+timeout_seconds = 120
+expect_stdout_contains = ["[higher-nullity-crossing-140] c_O24=-16 c_O62=+320 hn_der=0.000234 cross_c=-3 cross_der=0.000001011 rem_sv=0.02787 certified."]
+
+[[claims.checks]]
+name = "reject-understated-higher-nullity-sv-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "higher-nullity-crossing-140", "--higher-nullity-sv-cap-override", "0.00001"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: higher-nullity odd theta SV derivative sum exceeded cap"]
+
+[[claims]]
+id = "su2-zero-flint-signed-replica-ix-full-and-x-first-box"
+summary = "Certify pure-stdlib zero-flint completion of all 6 rows of Signed Replica IX (121 leaves at Q in [2,4], d_0=0.014, K=32 and 236 leaves at Q in [2,4], d_0=0.01981, K=41 < K_crit=49.006668, 1,010 leaves total across IX) together with Signed Replica X first-box (q_0=1) two-axis Gamma-contour spatial doubling 8 a_3(theta) <= 32 (24964/1635 < 15.2686 at theta=3, 1752305071616/157501916481 < 11.1257 at theta=4), rational-interval kernel concavity, sharp 4-variable separate-Laplace endpoint polynomial Foil S75-A2 saturating 32, and rational partition-function gap equivalence (RF)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
+
+[[claims.checks]]
+name = "verify-zero-flint-sr-ix-x"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "zero-flint-sr-ix-x"]
+timeout_seconds = 120
+expect_stdout_contains = ["[zero-flint-sr-ix-x] leaves_2_4=121+236 srx_th3=15.2685 sharp_4P=32 RF_equiv certified."]
+
+[[claims.checks]]
+name = "reject-understated-srx-theta3-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "zero-flint-sr-ix-x", "--srx-theta3-cap-override", "12.0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Signed Replica X spatial doubling factor exceeded cap at theta=3"]
+
+[[claims]]
+id = "su2-rainbow-halmos-heatbath-and-so3-z2-ward-junction"
+summary = "Certify Foil S75-A3a (1276307 Theorem 2 unweighted block anticommutator bound 1 - 18/r + 3/r^2 < 0 fails at b=0 for all 1 <= r <= 17, requiring 419,904 links at r=18 for +1/108), Halmos two-projection + Birkhoff cross-ratio repair {Q_e, Q_f} >= -tanh(b)(Q_e + Q_f) (18 tanh(1/19) < 0.9465 < 1), optimal Hurwitz-A_4 rainbow 4-coloring of all 4|V| links on even 4-tori (chi(G_link)=4, (0,6,6,6) neighbors) + Foil S75-A3b (3 Q(5/2) > 1.5215 > 1), and SO(3)xZ_2 two-torus thin-plaquette finite-size wrapping discharge (> 859x at b=1.195648, L=384 and > 9,200x at b>=1.40, L=64 below eighth-aspect pure-Lean Ward budget)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3b918c16753e4eb14e4ee7529fcd8f004c4ca666afe1d91e513aabea7a5963a6"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "0957a9eaf16b5af4bfc842868768b310e793dd67aff12b4e9aa99fb2f4506147"
+
+[[claims.checks]]
+name = "verify-rainbow-halmos-z2-ward"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "rainbow-halmos-z2-ward"]
+timeout_seconds = 120
+expect_stdout_contains = ["[rainbow-halmos-z2-ward] chi_link=4 18tanh(1/19)=0.9465<1 foil_r17=-14/289 thin_wrap_margin(b0,384)=859.4x certified."]
+
+[[claims.checks]]
+name = "reject-inflated-thin-wrap-ward-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "rainbow-halmos-z2-ward", "--thin-wrap-margin-override", "5000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: SO(3)xZ_2 thin-wrapping Ward margin below threshold at b=18682/15625"]
