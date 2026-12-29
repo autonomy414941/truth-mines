@@ -17935,18 +17935,19 @@ def _load_frontier_foils2():
             run_frontier_foils_67 as _f67,
             run_frontier_foils_68 as _f68,
             run_frontier_foils_69 as _f69,
+            run_frontier_foils_70 as _f70,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19313,8 +19314,16 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil69["rt282_gear1_neutral_frame_spectral_comparison_and_quarter_time_test"]["psd_only_foil_k2_lhs_vs_rhs"][0] > 0.90
     assert foil69["rt282_gear1_neutral_frame_spectral_comparison_and_quarter_time_test"]["shortdual_max_lo_and_hi_ratio"][1] < 1.0
 
+    foil70 = run_frontier_foils_70()
+    assert foil70["rt283_gear3_integer_rectangle_rigidity_every_fraction_below_one"]["quarter_power_drop_exponents"] == [2, 3, 5, 0]
+    assert foil70["rt284_gear3_internal_prism_collisions_and_1187876"]["endpoint_1187876_row"][1] <= 0.0205913
+    assert foil70["rt285_gear3_pruned_prism_tree_turns_and_wilson_through_119"]["endpoint_1185_and_119_rows"][1][1] <= 0.016185
+    assert foil70["rt285_gear3_pruned_prism_tree_turns_and_wilson_through_119"]["signed_winding_neg_log10_at_24576"] > 3094.0
+    assert foil70["rt286_gear1_neutral_entry_2d_base_either_spectator_flux"]["max_ZK_half_excess_lt_0142"] < 0.142
+    assert foil70["rt287_gear1_fixed_transverse_torus_state_count_free_gap_test"]["r5_limsup_v_mu_caps"][0] < 44.0
+
     return {
-        "status": "ALL_69_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_70_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19385,6 +19394,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil67_gear3_vacancy_1185507_and_gear1_neutral_gate_local_gi_half_instanton_poisson_helical_boost_pressure_audit": foil67,
         "foil68_gear3_020596_1185523_time3_seams_and_gear1_common_step_finite_cube_skew_flux_square_tension_audit": foil68,
         "foil69_single_neutral_cube_no_branch_selection_long_time_mass_and_neutral_frame_quarter_time_audit": foil69,
+        "foil70_gear3_rectangle_rigidity_prism_tree_wilson_119_and_gear1_2d_plane_entry_gap_test_audit": foil70,
     }
 
 
