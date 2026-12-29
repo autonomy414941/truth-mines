@@ -952,7 +952,14 @@ other parameter spaces of cycles, and Voisin's bigness question.
 The auxiliary \texttt{check\_dimensions.py} recomputes the examples
 and compares the binomial expansion in Section~\ref{s:numbers}
 with Hilbert series arithmetic. The proofs above do not depend on a
-finite search.
+finite search. The accompanying Lean package
+\texttt{CompleteIntersectionCylinderBound} proves
+Lemma~\ref{l:hilb}, including the equality cases, with the
+Hilbert function defined by coefficient convolution. Its proof
+compares successive quadratic entries directly. The statements
+\texttt{cylinderBound} and \texttt{equalityCases} concern this
+numerical lemma only. The geometric arguments in this paper
+have not been formalized.
 
 \begin{thebibliography}{10}
 \bibitem{BBOV} E. Ballico, A. Bik, A. Oneto and E. Ventura,
