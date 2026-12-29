@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactKernelIntegral
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransferKernel
 public import Mathlib.Analysis.Matrix.Order
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonLoopReflection
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -16,6 +17,8 @@ Real Frobenius coordinates turn the Wilson one-step kinetic kernel into
 a Gaussian. The algebraic feature series below proves the contraction
 identity for arbitrary finite lists of multivariate monomials. No
 asymptotic Taylor approximation or small field cutoff is used.
+The final section applies the coordinate estimate to a crossing
+plaquette on the actual Wilson torus, at every positive coupling.
 -/
 
 @[expose] public section
@@ -731,4 +734,237 @@ theorem wilson_increment [NeZero N] {β : ℝ} (hb : 0 < β)
 
 end Wilson
 
+
+/-! ## An unconditional plaquette bound for the Wilson law -/
+
+section GaussianPlaquette
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
+open Filter Topology MeasureTheory
+
+/-- The coordinate specialization does not discard the sign of the
+Gaussian polynomial remainder. -/
+theorem coordinate_psd {J D : Type*} [Fintype J] [Fintype D]
+    {s : ℝ} (hs : 0 < s) (x : J → D → ℝ) (d : D) :
+    (Matrix.of fun i j => kinetic s (x i) (x j) *
+      (s - (x i d - x j d)^2)).PosSemidef := by
+  classical
+  let m (_ : Unit) (e : D) := if d = e then 1 else (0:ℕ)
+  let c (_ : Unit) := (1:ℝ)
+  have hv (y : D → ℝ) : value c m y = y d := by
+    simp only [value, c, monomial, Fintype.sum_unique, one_mul]
+    rw [prod_eq_single d]
+    · simp [m]
+    · intro e _ he
+      simp [m,he.symm]
+    · simp
+  have hc (y z : D → ℝ) : contraction s c c m y z = z d * y d + s := by
+    simp only [contraction, c, Fintype.sum_unique, one_mul, pairing]
+    rw [prod_eq_single d]
+    · simp [m, wick]
+    · intro b _ hb
+      simp [m,hb.symm]
+    · simp
+  have hr (y z : D → ℝ) : remainder s c m y z = s := by
+    rw [remainder, hc, hv, hv]
+    ring
+  simpa only [hr,hv] using difference_psd hs x m c
+
+variable {M N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+
+private lemma squared_chord (u v : SUN N) :
+    (∑ a : Fin N × Fin N × Fin 2,
+      (cPart a.2.2 (u.1 a.1 a.2.1) - cPart a.2.2 (v.1 a.1 a.2.1))^2) =
+      2 * (N:ℝ) - 2 * ((u*v⁻¹).1.trace).re := by
+  let f (g : SUN N) (a : Fin N × Fin N × Fin 2) := cPart a.2.2 (g.1 a.1 a.2.1)
+  have ht (g h : SUN N) : ∑ a, f g a * f h a = ((g*h⁻¹).1.trace).re := by
+    simp only [f, Fintype.sum_prod_type, re_trace_mul_inv_eq_sum_cPart]
+  have hn (g : SUN N) : ∑ a, (f g a)^2 = (N:ℝ) := by
+    simp_rw [sq]
+    rw [ht]
+    simp
+  calc
+    _ = (∑ a, (f u a)^2) + (∑ a, (f v a)^2) - 2 * ∑ a, f u a * f v a := by
+      rw [← sum_add_distrib, mul_sum, ← sum_sub_distrib]
+      refine sum_congr rfl fun a _ => ?_
+      unfold f
+      ring
+    _ = _ := by rw [hn,hn,ht]; ring
+
+private theorem block_coordinates {B D J : Type*} [Fintype B] [Fintype D] [Fintype J]
+    {s : ℝ} (hs : 0 < s) (x : J → D → ℝ) (d : B → D) :
+    (Matrix.of fun i j => kinetic s (x i) (x j) *
+      ((Fintype.card B : ℝ)*s - ∑ b, (x i (d b)-x j (d b))^2)).PosSemidef := by
+  let K (b : B) : Matrix J J ℝ := Matrix.of fun i j =>
+    kinetic s (x i) (x j) * (s - (x i (d b)-x j (d b))^2)
+  have h : (∑ b, K b).PosSemidef :=
+    Matrix.posSemidef_sum _ fun b _ => coordinate_psd hs x (d b)
+  convert h using 1
+  ext i j
+  rw [Matrix.sum_apply]
+  simp only [K,Matrix.of_apply]
+  rw [← mul_sum, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul]
+
+private lemma half_chord (s : ℝ) (u v : SUN N) :
+    (1/2:ℝ)*((Fintype.card (Fin N × Fin N × Fin 2) : ℝ)*s -
+      ∑ a : Fin N × Fin N × Fin 2, (cPart a.2.2 (u.1 a.1 a.2.1) -
+        cPart a.2.2 (v.1 a.1 a.2.1))^2) =
+      ((u*v⁻¹).1.trace).re - ((N:ℝ) - N^2*s) := by
+  rw [squared_chord]
+  simp only [Fintype.card_prod,Fintype.card_fin]
+  push_cast
+  ring
+
+private lemma marked_link {E J : Type*} [Fintype E] [Fintype J]
+    {s : ℝ} (hs : 0 < s) (x : J → E → SUN N) (e : E) :
+    (Matrix.of fun i j => kinetic s (entry (x i)) (entry (x j)) *
+       (((x i e * (x j e)⁻¹).1.trace).re - ((N:ℝ) - N^2*s))).PosSemidef := by
+  have h := block_coordinates hs (fun i => entry (x i))
+    (fun d : Fin N × Fin N × Fin 2 => (e,d))
+  convert h.smul (by norm_num : (0:ℝ) ≤ 1/2) using 1
+  ext i j
+  rw [Matrix.smul_apply, Matrix.of_apply, Matrix.of_apply, smul_eq_mul,
+    mul_left_comm, ← half_chord s (x i e) (x j e)]
+  rfl
+
+/-- Split at the two link reflection planes. In real integrals of
+gauge invariant functions the independent crossing Haars drop out.
+Only integrability of the original observable is required. -/
+theorem integral_pair (h : L 0 = 2 * M) (hM : 2 ≤ M)
+    {G : GaugeConfig N L → ℝ} (hi : Integrable G (configHaar N L))
+    (hg : ∀ g U, G (gaugeTransform g U) = G U) :
+    (∫ U, G U ∂configHaar N L) =
+      ∫ x, G (pairLinkCfg h hM x.1 x.2)
+        ∂((sunProductHaar N (LinkPosSub M L)).prod (sunProductHaar N (LinkPosSub M L))) := by
+  let C := sunProductHaar N (CrossingSub M L)
+  let B := sunProductHaar N (NonCrossingSub M L)
+  let P := sunProductHaar N (LinkPosSub M L)
+  let Q := sunProductHaar N (LinkNegSub M L)
+  let cut := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Link4D L => SUN N) (IsCrossingLink M)
+  let side := MeasurableEquiv.piEquivPiSubtypeProd
+    (fun _ : NonCrossingSub M L => SUN N) (IsPosNonCrossing M)
+  have hc : MeasurePreserving cut (configHaar N L) (C.prod B) :=
+    measurePreserving_piEquivPiSubtypeProd (fun _ => sunHaar N) (IsCrossingLink M)
+  have hs : MeasurePreserving side B (P.prod Q) :=
+    measurePreserving_piEquivPiSubtypeProd (fun _ => sunHaar N) (IsPosNonCrossing M)
+  have hf : Integrable (fun z => G (cut.symm z)) (C.prod B) :=
+    hc.symm.integrable_comp_of_integrable hi
+  rw [← hc.symm.integral_comp' G, integral_prod _ hf]
+  have hn : IsProbabilityMeasure C := by unfold C sunProductHaar; infer_instance
+  let T := (MeasurableEquiv.refl (LinkPosSub M L → SUN N)).prodCongr
+    (posToNegLinkMeasurableEquiv N h hM)
+  have hT : MeasurePreserving T (P.prod P) (P.prod Q) :=
+    (MeasurePreserving.id P).prod (measurePreserving_posToNegLink N h hM)
+  let J := fun z : (LinkPosSub M L → SUN N) × (LinkNegSub M L → SUN N) =>
+    G (assembleLinkCfg (fun _ => 1) z.1 z.2)
+  have hstep (b : CrossingSub M L → SUN N) :
+      (∫ y, G (cut.symm (b,y)) ∂B) = ∫ z, J z ∂(P.prod Q) := by
+    rw [← hs.symm.integral_comp' (fun y => G (cut.symm (b,y)))]
+    let g := crossingGauge h hM b
+    let p := leftRightMulPiEquiv (fun e : LinkPosSub M L => g e.1.1.1)
+      (fun e => (g (shiftSite e.1.1.1 e.1.1.2))⁻¹)
+    let q := leftRightMulPiEquiv (fun e : LinkNegSub M L => g e.1.1.1)
+      (fun e => (g (shiftSite e.1.1.1 e.1.1.2))⁻¹)
+    have hrot : MeasurePreserving (p.prodCongr q) (P.prod Q) (P.prod Q) :=
+      (measurePreserving_leftRightMulPiEquiv _ _).prod
+        (measurePreserving_leftRightMulPiEquiv _ _)
+    rw [← hrot.integral_comp' J]
+    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+    change G (assembleLinkCfg b z.1 z.2) = _
+    rw [← hg g (assembleLinkCfg b z.1 z.2)]
+    unfold g
+    rw [gaugeTransform_crossingGauge_eq]
+    rfl
+  simp_rw [hstep]
+  rw [integral_const, probReal_univ, one_smul, ← hT.integral_comp' J]
+  rfl
+
+private def across (h : L 0 = 2*M) (hM : 2 ≤ M)
+    (u : LinkPosSub M L → SUN N) : CrossingPlaqSub M L → SUN N :=
+  u ∘ crossPosLink h hM
+
+/-- Gaussian form of the kinetic factor on precisely the two cuts.
+It is immaterial here whether all spatial links are distinct. -/
+private theorem split_weight [NeZero N] (h : L 0 = 2*M) (hM : 2 ≤ M)
+    {β : ℝ} (hb : 0 < β) (u v : LinkPosSub M L → SUN N) :
+    boltzmannWeight β (pairLinkCfg h hM u v) =
+      Real.exp (-actionLinkPos h hM β u) * Real.exp (-actionLinkPos h hM β v) *
+        kinetic (N/β) (entry (across h hM u)) (entry (across h hM v)) := by
+  rw [kinetic_wilson hb, boltzmannWeight, wilsonAction_pairLinkCfg_split,
+    ← Real.exp_add, ← Real.exp_add]
+  have he := entry_dot (across h hM u) (across h hM v)
+  change (∑ α, crossEntryFn h hM α u * crossEntryFn h hM α v) = _ at he
+  rw [he, wilsonKernelEnergy, sum_sub_distrib, sum_const, card_univ,
+    nsmul_eq_mul, ← sum_div]
+  congr 1
+  ring
+
+/-- A marked crossing plaquette in the genuine gauge integral.
+In particular this is independent of the size of the transverse section. -/
+theorem crossing_floor [NeZero N] (h : L 0 = 2*M) (hM : 2 ≤ M)
+    {β : ℝ} (hb : 0 < β) (e : CrossingPlaqSub M L) :
+    (N:ℝ) - N^2*(N/β) ≤
+      wilsonExpectation N L β (fun U => (plaquetteHolonomy U e.1).1.trace.re) := by
+  let b := (N:ℝ) - N^2*(N/β)
+  let r (U : GaugeConfig N L) := (plaquetteHolonomy U e.1).1.trace.re
+  let G (U : GaugeConfig N L) := (r U-b) * boltzmannWeight β U
+  have hr : Continuous r :=
+    Complex.continuous_re.comp (continuous_plaquetteHolonomy e.1).subtype_val.matrix_trace
+  have hG : Continuous G := (hr.sub continuous_const).mul (continuous_boltzmannWeight β)
+  have hgi : Integrable G (configHaar N L) :=
+    hG.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hg (g : Site4D L → SUN N) (U : GaugeConfig N L) : G (gaugeTransform g U) = G U := by
+    simp only [G,r,boltzmannWeight,wilsonAction_gaugeTransform,trace_plaquetteHolonomy_gaugeTransform]
+  have hn : 0 < (N : ℝ) := by exact_mod_cast NeZero.pos N
+  have hpos : 0 ≤ ∫ U, G U ∂configHaar N L := by
+    rw [integral_pair h hM hgi hg]
+    apply integral_psd _ (hG.comp (continuous_pairLinkCfg h hM))
+    intro n y
+    have H := (outer_psd (fun i => Real.exp (-actionLinkPos h hM β (y i)))).hadamard
+      (marked_link (div_pos hn hb) (across h hM ∘ y) e)
+    convert H using 1
+    ext i j
+    simp only [Matrix.of_apply, Matrix.hadamard_apply, G, r, b,
+      crossingPlaquette_trace_pairLinkCfg, split_weight h hM hb, Function.comp_apply]
+    dsimp only [across, Function.comp_apply]
+    ring
+  have hi : Integrable (boltzmannWeight β) (configHaar N L) :=
+    (continuous_boltzmannWeight β).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hrw : Integrable (fun U => r U * boltzmannWeight β U) (configHaar N L) :=
+    (hr.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  simp only [G,sub_mul] at hpos
+  rw [integral_sub hrw (hi.const_mul _), integral_const_mul] at hpos
+  exact (le_div_iff₀ (partitionFunction_pos N L β)).mpr (sub_nonneg.mp hpos)
+
+private theorem first_floor [NeZero N] {β : ℝ} (hb : 0 < β)
+    (he : Even (L 0)) (h4 : 4 ≤ L 0) {ν : Fin 4} (hν : ν ≠ 0) (x : Site4D L) :
+    (N:ℝ) - N^2*(N/β) ≤
+      wilsonExpectation N L β (fun U => (rectangleHolonomy U x 0 ν 1 1).1.trace.re) := by
+  obtain ⟨m,hm⟩ := he
+  rw [← two_mul] at hm
+  have hv := Fin.pos_of_ne_zero hν
+  let e : CrossingPlaqSub m L := ⟨⟨(0,0,ν), hv⟩,rfl,Or.inl (by simp)⟩
+  have ht := wilsonExpectation_rectangle_base (N := N) β
+    (φ := fun z => z) continuous_id x 0 0 ν 1 1
+  rw [ht]
+  simp only [rectangleHolonomy_one_one _ _ hv]
+  exact crossing_floor hm (by omega) hb e
+
+/-- Normalized plaquette on any torus even in one in-plane direction,
+with that period at least four. No thermodynamic or pressure hypothesis. -/
+theorem plaquette_floor [NeZero N] {β : ℝ} (hb : 0 < β) {μ ν : Fin 4}
+    (hμν : μ ≠ ν) (he : Even (L μ)) (h4 : 4 ≤ L μ) (x : Site4D L) :
+    1 - (N:ℝ)^2 / β ≤ (wilsonExpectation N L β
+      (fun U => (rectangleHolonomy U x μ ν 1 1).1.trace.re)) / N := by
+  let σ : Equiv.Perm (Fin 4) := Equiv.swap μ 0
+  have ht : spacetimePermDim σ L 0 = L μ := by simp [σ, spacetimePermDim]
+  have hν : σ ν ≠ 0 := fun hh => hμν (σ.injective (by rw [hh]; exact Equiv.swap_apply_left μ 0))
+  have hn : 0 < (N : ℝ) := by exact_mod_cast NeZero.pos N
+  rw [le_div_iff₀ hn, ← wilsonExpectation_pullSpacetimePerm N σ L β]
+  simp only [rectangleHolonomy_pullSpacetimePerm, σ, Equiv.swap_apply_left]
+  rw [show (1 - (N:ℝ)^2 / β) * N = N - (N:ℝ)^2*(N/β) by ring]
+  exact first_floor (L := spacetimePermDim σ L) hb (by rwa [ht]) (by rwa [ht]) hν _
+end GaussianPlaquette
 end WilsonScreening.Gaussian
