@@ -21,7 +21,8 @@ lake build TruthMines.Core.Geometry.Lorentzian.MGHD.Development \
   TruthMines.Core.Geometry.Lorentzian.Hypersurface.CovariantSecondTensor
 lake env lean -R "$inp" -o "$out/$spec.olean" "$inp/$spec.lean"
 
-modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDeltaEmbedding Christoffel)
+modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDeltaEmbedding Christoffel
+  ConnectionLimits SecondLimits RicciLimits FixedContractions ConstraintLimits DataBaire)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -43,6 +44,16 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms complete_of_embedding_gdelta
 #print axioms gamma_actual
 #print axioms gamma_smooth
+#print axioms coefficient_rate_formula
+#print axioms SliceLimit.dk
+#print axioms SliceLimit.ricci
+#print axioms SliceLimit.invGram
+#print axioms equations_limit
+#print axioms constraints_of_positive_limit
+#print axioms range_jet
+#print axioms data_complete
+#print axioms data_baire
+#print axioms claim_iff_residual
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
