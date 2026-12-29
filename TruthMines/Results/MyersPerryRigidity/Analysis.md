@@ -7,15 +7,63 @@ including in the second-order part of each estimate.
 
 ## 1. Normalize without a compact Cauchy problem
 
-Use ρ=r−1, Lρ=grad ρ, g(Lρ,Lρ)=ρ fρ as in Proof.md. On the horizon
-fρ>0 and Lρ⁰>0. Work modulo integer time translations. The horizon
-is compact, so Lρ is complete there. Also ∇_{Lρ} Lρ=fρ Lρ/2.
-The nonaffine vacuum Raychaudhuri equation is
-Lρ θ=fρ θ/2−θ²/3−|shear|². At a negative minimum the left side vanishes
-and the right side is strictly negative. Thus θ≥0. The field U=Lρ/Lρ⁰
-carries time sections to time sections. Their common volume by stationarity
-has derivative ∫θ/Lρ⁰=0 by first variation. Hence θ and shear vanish,
-so the induced tensor q is preserved and the horizon is totally geodesic.
+### The null cylinder in Cartesian coordinates
+
+Use ρ=r−1, Lρ=grad r, Fρ=g(Lρ,Lρ), Nρ=(0,n), Hρ=Hess r
+and d=√(−det g). The first part of `Comparison.uniform_geometry`
+gives Lρ⁰>0 and Nρ Fρ>0 on the horizon. The following argument is
+checked in the Optical modules and `Comparison.total_geodesy`. Use
+ν=dr, viewed also as the Cartesian column (0,n), and f=Nρ Fρ.
+The radial derivative f agrees with the smooth quotient Fρ/ρ
+**on** the horizon. The two extensions need not agree elsewhere.
+
+1. On r=1, dFρ=fν since Fρ vanishes there. Thus Hρ Lρ=(f/2)ν and
+   ∇_{Lρ} Lρ=(f/2)Lρ. Put θ=□r−f and A=g⁻¹ Hρ. In vacuum
+   `Optics.bochner` gives □Fρ/2=tr(A²)+Lρ(□r). To compute □Fρ,
+   differentiate the components of dFρ−fν tangentially. This gives
+
+       Hess Fρ − f Hρ = df ⊗ ν + ν ⊗ w
+
+   for a covector w. Symmetry on (Nρ,Lρ) gives w(Lρ)=Lρ f.
+   Hence □Fρ=f□r+2Lρ f, as checked in `box_restriction`. It follows that
+
+       Lρ θ = (f/2) θ − Q,     Q = tr(A²) − 2(f/2)².
+
+2. `Optics.screen_bound` proves Q≥0 with the needed equality case.
+   Write k=Hρν−(νᵀHρν/2)ν and B=Hρ−ν⊗k−k⊗ν. Then B kills ν
+   and Lρ, and Q=tr((g⁻¹B)²). Reflect the inverse metric by adding
+   twice the outer square of Nρ−(g(Nρ,Nρ)+1)Lρ/2. This vector is
+   unit timelike and killed by B. The resulting positive definite
+   matrix R has RB=g⁻¹B. Thus Q is the quadratic form of R⊗R on B,
+   so Q=0 implies B=0 and Hρ vanishes on pairs of tangents.
+3. The minimum of θ on the time-zero sphere is a minimum on the
+   entire horizon by stationarity. There Lρ θ=0, hence θ≥0 since
+   f>0. To prove equality, use the radial projection P(x)=x/r(x)
+   on all five coordinates. For χ≥0 a smooth bump equal to one at 1
+   and supported in [1/2,3/2], extend the current χ(r)(d Lρ)(P(x))
+   by zero near r=0. It is stationary. Its Cartesian divergence is
+
+       χ(r)/r · (d θ)(P(x)).
+
+   Indeed the derivative of χ pairs with Fρ=0 at the projection.
+   The differential of P subtracts the derivative in direction y=P(x)
+   contracted with ν(y). This contraction is d(y)f(y) by differentiating
+   ν·(d Lρ)=d Fρ along y, since ν is constant on rays and dr_y(y)=1.
+   The ordinary wave divergence supplies the other term d□r.
+   The time derivative vanishes and the spatial support is compact.
+   The divergence theorem on ℝ⁴ gives zero integral. Continuity and
+   nonnegativity imply pointwise zero. At r=1, d>0 gives θ=0.
+   Apply the evolution equation once more to get Q=0 everywhere.
+
+Thus the induced tensor q is preserved by Lρ on the horizon, and
+polarization gives total geodesy. The argument uses all horizon angles.
+It needs no quotient causality assertion or prior Killing germ.
+
+### Unit surface gravity and the transverse field
+
+Write Fρ=ρ fρ by smooth division. On the horizon fρ=f.
+Work modulo integer time translations so the horizon is compact and
+its smooth vector fields are complete. Put U=Lρ/Lρ⁰.
 
 On the lifted horizon U=T+Y with Y a time-independent Killing field
 of the Riemannian metric on the sphere. This follows from the tangential
@@ -322,11 +370,13 @@ product flow on the signed tube, with isometry only on s≥0.
 
 ## 5. Handoff order
 
-1. Use ReferenceWitness, ComparisonExterior and VacuumBridge unchanged.
-   Establish total geodesy in §1 to discharge `Comparison.horizonFlat`.
-   The parameter order in Proof.md §2 gives the two initial inequalities
-   without this step.
-2. Implement the smooth null tube and normal jet recursion of §§1–2.
+1. Use `Comparison.full_geometry` in RadialGeometry.lean for all
+   radial levels, total geodesy, the rotation point and the two
+   initial inequalities. It depends only on the public assumptions.
+   ReferenceWitness and VacuumBridge handle the example and the
+   connection to the five-dimensional coordinates.
+2. Starting at “Unit surface gravity” in §1, implement the normalized
+   generator, smooth null tube and normal jet recursion of §§1–2.
 3. Use the scalar identities, integrated differences and potential bounds
    in §4. Prove the remaining geometric horizon coercivity, support,
    regularity and termwise bounds. Construct the gauges in §3, sum over

@@ -4,7 +4,8 @@
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
 is open in Lean. Checked parts include the reference vacuum witness,
-the sign and perturbation estimates below, the component bounds,
+total geodesy, the strict sign and perturbation estimates below,
+the component bounds,
 the stationary integral identities, multiplier choices and parts of
 the torus construction. See Analysis.md for the remaining work.
 
@@ -131,13 +132,15 @@ even on the limiting line. It explains the loss at extremality.
 
 ## 2. Control the collapsing null cone
 
-The comparison in `Comparison.uniform_geometry` uses exactly the
-derivative ranges of `Close`. It supplies the input to
-`ExteriorGermGoal`, a point with g(T,T)>0 on the horizon, and, given
-total geodesy, `strictLevel` everywhere on the exterior. Here
-`Comparison.horizonFlat` means Hρ(X,X)=0 at r=1 for every tangent X.
-Prove this from Analysis.md §1 before using the last implication.
-The first two conclusions require no such input.
+The checked theorem `Comparison.full_geometry` in RadialGeometry.lean
+uses exactly the hypotheses of the claim. It gives the input to
+`ExteriorGermGoal`, a point with g(T,T)>0 on the horizon,
+`Comparison.horizonFlat` and `strictLevel` everywhere in the open
+exterior. Here total geodesy means Hρ(X,X)=0 at r=1 for every
+tangent X. The intermediate `Comparison.uniform_geometry` gives
+the initial inequalities independently of total geodesy. These
+inequalities allow the vacuum argument in Analysis.md §1, which
+then supplies the endpoint equality needed for the Hessian estimate.
 
 1. Fix the spin pair and R=2+μ. On the compact time-zero shell
    1≤r≤R the reference Fρ/(r−1)=(r+1)(r²−a²b²)/(r²Σ) and Lρ⁰=μ/Σ
@@ -269,7 +272,7 @@ inside the initial radial band, the global flow agrees for all times
 with the periodic germ by uniqueness and invariance of that sub-tube.
 The time-one isometry is the identity there and
 therefore everywhere by connectedness and geodesic uniqueness. No
-smaller positive period works on the collar. This proves the claim.
+smaller positive period works on the collar. This completes the proposed argument for the claim.
 
 ## Implementation order and failure tests
 
