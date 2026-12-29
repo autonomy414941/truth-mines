@@ -169,25 +169,44 @@ does not give this nondegenerate induction.
 
 ## 3. One system on both kinds of shell
 
-Use the geodesic field D=∂s above. For a regular level R in ShellGoal,
-launch unit spacelike outward normals instead from R−η in the known
-region. On a fixed neighborhood of R, F>0. The inverse function theorem
-with parameters on the time quotient supplies a uniform open tube
-|s|<s₀ for starting levels close to R, with Dr≥d>0 throughout after
-shrinking. Choose η<d s₀/4 and R−η>l. The tube crosses R and contains
-a full band about it by monotonicity, local inversion and compactness.
-There is no universal affine crossing time proportional to η with
-spin-independent factor three.
+Use the geodesic field D=∂s above. For the regular construction
+`RegularGaugeGoal`, center a signed geodesic product at the target
+level R. One can take initial velocity (0,n) there. It has Dr=1 and
+need not be normal. To see local invertibility use the displacement
+r−R and projection to the sphere of radius R at fixed time. The map
+from these ambient coordinates to the geodesic at parameter r−R has
+derivative the identity on the level. Smooth ODE dependence and the
+inverse function theorem give a uniform product by compactness
+modulo time. For injectivity, a contradicting sequence of pairs at
+parameters tending to zero has base points converging to the same
+point after passing to subsequences in the time quotient, contradicting
+local injectivity there. Lift using time equivariance. Shrink until
+Dr has a positive lower bound. Thus every negative parameter is
+on the known side, and we can arrange r>l throughout. The image
+contains a full radial band about R. There is no need for a
+spin-independent affine crossing time. Strict convexity enters the
+estimate after this construction.
 
-In the regular tube extend Z by Jacobi transport from its known first
-jet. For J=Lie_Z g and v_i=J_si, the variation of ∇_D D is zero
-by Jacobi, so ∂s v_i−∂i v_s/2=0 in geodesic coordinates. Taking
-i=s first and then all i gives v=0 by the initial data. On the null
-tube take Z=V with the same gauge already proved. Solve the skew
-transport equation in `Gauge.ode` with zero initial data. All objects
-are stationary by uniqueness. On the regular known side this procedure
-returns the original field and zero auxiliary form. On the null tube
-the auxiliary form is flat by differentiating its ODE.
+Take data at a fixed negative parameter. A direct alternative to
+Jacobi transport uses only linear systems. Put c=g(Z,D), initially
+with the given Killing field, and extend by Dc=0. Solve for a
+covector B with initial value g(Z,·) by
+
+    (∇_D B)ᵢ = Bⱼ ∇ᵢ Dʲ − ∂ᵢ c.
+
+Contract with D. Since ∇_D D=0, D(B(D))=0, hence B(D)=c. The
+raised field then satisfies (Lie_Z g)(D,·)=0. The original Killing
+field on the known side satisfies both equations and agrees there
+by uniqueness. On the null tube take Z=V with the same gauge already
+proved. Solve the skew transport equation in `Gauge.ode` with zero
+initial data at the chosen negative slice in the regular case and at
+zero in the null case. In the regular case it stays zero on the known
+side. All these fields are stationary by uniqueness. Along the product
+lines one may solve each linear system by a fundamental matrix started
+at zero, then integrate the forcing after multiplying by its inverse.
+Choose the tube for the homogeneous matrices first. These depend on
+the connection and D, independently of the size of the unknown Killing
+extension or its derivatives at the starting slice.
 
 Use the fixed Cartesian basis, which descends through integer time
 translations. Put b=(B,Bdot,P,∇B,∇Bdot,∇P) for the actual IKFive
@@ -389,9 +408,9 @@ and `Transport.regular`.
 The following steps are checked. Use integers λ=n>0 in both estimates.
 Fix the signed tube, metric, stationary gauge and the compact K first.
 In the horizon case take a compact part containing every time-zero
-slice point of 0<s<t for some t>0. For the regular estimate first
-choose γ and β at the level, then place the compact part of the
-geodesic tube in their neighborhood. Take a closed subband with
+slice point of 0<s<t for some t>0. For the regular estimate
+use the gauge on a band first. Choose γ and β at the level, then
+place the compact part of the tube in their neighborhood. Take a closed subband with
 positive outward Dr and inner edge in the open known region.
 All constants from `Gauge.compactEstimate` and the cost of lowering
 gradients refer to this fixed K. `Horizon.wave_lower` and the
@@ -468,28 +487,39 @@ to the cutoff fields (χW,χb) before conjugation.
 `Gauge.regular` in GaugeContinuation.lean uses the open known side
 with A=0. `Gauge.null_collar` in NullContinuation.lean uses flatness
 of π, the initial value A=0, normalized face data and the signed rays.
-The conclusions are Killing on smaller full strips. Isometry on a
-closed exterior tube follows by integrating the field and continuity
-as described in Proof.md §3.
+The conclusions are Killing on smaller full strips.
+
+* `Gauge.extend_band` uses `Section.thicken` and `regular_selection`
+  to get a compact time-zero window about the target R in the band.
+  With half-width δ one can take q=R−δ, r₊=R+δ and p=R+δ/2
+  capped by the band upper endpoint. `shell_of_gauge` glues by
+  agreement on the full overlap.
+* `SignedTube.positive_strip` constructs K from the time-zero
+  projections of the closed half-width product with the compact
+  horizon section. `SignedTube.divide` uses the initial moment for
+  F=sf. At the face, ds is proportional to dr. Since ds(N)=1 and
+  g(V,N)=1, `NormalFlow.gradient` identifies grad s with V.
+  `NormalFlow.normalized` differentiates their equality tangentially
+  to transfer the acceleration. `germ_of_gauge` supplies the signed
+  tube and exterior isometry as described in Proof.md §3.
 
 ## 5. Handoff order
 
-Start with `rigidity_of_goals` in Globalization.lean. It uses
+Start with `rigidity_of_gauges` in Globalization.lean. It applies
+`germ_of_gauge`, `shell_of_gauge` and `rigidity_of_goals`, including
 `Comparison.full_geometry` for the entire radial comparison and
-`Sweep.global_field` for gluing. The four arguments are internal
-proof obligations. None may enter the public hypotheses.
+`Sweep.global_field` for gluing. Its arguments are internal proof
+obligations. None may enter the public hypotheses.
 
-1. **Regular gauge.** Supply the stationary geodesic and Jacobi
-   construction of §3, with agreement and A=0 on the known side.
-   Apply `regular_selection` on the compact time-zero level and
-   `Gauge.regular`, then join to the original field for `ShellGoal`.
-2. **Null gauge.** Start at “Unit surface gravity” in §1. Construct
-   the normalized generator, signed geodesic product and smooth
-   stationary fields. Formalize the leading tensor recursion of §2
-   and convert it to ambient flatness. Apply `Gauge.null_collar`,
-   using `Horizon.face_of_normalized` and `NormalRays.of_product`.
-   Keep the smooth signed product chart and the positive-side isometry
-   when restricting to `HorizonTube` for `ExteriorGermGoal`.
+1. **Regular gauge.** Prove `RegularGaugeGoal` in RegularBand.lean
+   by the stationary signed geodesic and linear transport construction
+   of §3. It asks for agreement and A=0 on the known side, with
+   transverse gauge on the larger band. It assumes no convexity.
+2. **Null gauge.** Prove `NullGaugeGoal` in HorizonGerm.lean. Start at
+   “Unit surface gravity” in §1. Construct the normalized generator,
+   signed geodesic product, smooth product flow, and stationary fields.
+   Formalize the leading tensor recursion of §2 and convert it to
+   ambient flatness. No exterior isometry goes into this construction.
 3. **Periodic germ.** Prove `PeriodicGermGoal` by the compact closure,
    winding and lift in Proof.md §3. Use PeriodKernel.lean for the
    lattice subtraction and exact kernel. This is where the field fed

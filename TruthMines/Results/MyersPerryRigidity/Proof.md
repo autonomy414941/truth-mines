@@ -3,7 +3,7 @@
 ## Scope and comparison
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
-is open in Lean. The checked theorem `rigidity_of_goals` in
+is open in Lean. The checked theorem `rigidity_of_gauges` in
 Globalization.lean gives the exact reduction to four geometric and
 flow constructions. The reference witness, comparison on the moving
 cones, both coupled estimates in a stationary gauge, period normalization
@@ -205,19 +205,24 @@ Hessian proof avoids choosing these auxiliary constants.
 
 ## 3. Produce a periodic germ
 
-Use the exterior construction in Analysis.md §§1–4. Its internal
-target `ExteriorGermGoal` keeps a smooth field V on a radial band
-and a `HorizonTube` inside that band. Start with the signed geodesic
-coordinates on a larger neighborhood. After proving Killing on the
-positive side, take a uniform radial subband, then a narrower product
-tube inside that band. It still contains a smaller radial band by
-compactness modulo T. Neither radial band need be preserved by V.
+The exterior construction in Analysis.md §§1–4 goes from a smooth
+normalized product flow and flat deformation jets to `ExteriorGermGoal`.
+This implication is `germ_of_gauge` in HorizonGerm.lean. The signed
+coordinates (`SignedTube`) and normalized product flow (`NormalFlow`)
+carry no isometry assumption. After proving Killing on the positive
+side, `SignedTube.covers_part` takes a uniform radial subband and
+`SignedTube.inside_band` a narrower product tube inside that band.
+It still contains a smaller radial band by compactness modulo T.
+Neither radial band need be preserved by V.
 
 Write s for signed affine parameter and N = ∂s. Time translation and
 the V-flow act by (s,p) ↦ (s,ψ(p)), commute and are complete on the
-common product tube. V is Killing for s>0. Integrate along these
-trajectories and take limits to s=0 for the isometry of the full
-tangent form. **No isometry for s<0 is needed or asserted.** On the
+common product tube. V is Killing for s>0 and its deformation
+vanishes at s=0 by the initial jets. On an invariant subtube use
+`Flow.Solves.isometry`. The spatial variational equation from the
+shared smooth flow library gives the exact derivative of the pulled
+back metric along each orbit, including on the horizon. This gives
+isometry of the full tangent form in `HorizonTube`. **No isometry for s<0 is needed or asserted.** On the
 horizon g(N,·)=ω with ω(V)=1, and q is the induced degenerate form.
 The `HorizonTube` lemmas prove preservation of N by differentiating the
 product laws. They give invariance and positivity of `sectionForm`,
