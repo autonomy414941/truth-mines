@@ -5,7 +5,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! A smooth map fixing a compact set with identity differential admits
+/-! A smooth map fixing a compact set with invertible differential admits
 one smooth inverse on a neighborhood of the whole set. -/
 
 @[expose] public noncomputable section
@@ -27,7 +27,7 @@ variable {F : Vec5 → Vec5} {U K : Set Vec5}
 
 private theorem injective_near (hk : IsCompact K) (hi : K ⊆ U)
     (ho : IsOpen U) (hf : ContDiffOn ℝ ∞ F U) (he : EqOn F id K)
-    (hd : ∀ x ∈ K, HasFDerivAt F (ContinuousLinearMap.id ℝ Vec5) x) :
+    (hd : ∀ x ∈ K, (fderiv ℝ F x).IsInvertible) :
     ∃ V : Set Vec5, IsOpen V ∧ K ⊆ V ∧ InjOn F V := by
   let A : Set (Vec5 × Vec5) := {p | F p.1 = F p.2 → p.1 = p.2}
   have hsub : K ×ˢ K ⊆ interior A := by
@@ -37,8 +37,10 @@ private theorem injective_near (hk : IsCompact K) (hi : K ⊆ U)
     apply mem_interior_iff_mem_nhds.mpr
     by_cases h : x = y
     · subst y
-      have hD : HasFDerivAt F (ContinuousLinearEquiv.refl ℝ Vec5).toContinuousLinearMap x :=
-        hd x hx
+      obtain ⟨e',he'⟩ := hd x hx
+      have hD : HasFDerivAt F (e' : Vec5 →L[ℝ] Vec5) x := by
+        rw [he']
+        exact (hX.differentiableAt (by simp)).hasFDerivAt
       have hp := hX.mem_toOpenPartialHomeomorph_source hD (by simp)
       let e := hX.toOpenPartialHomeomorph F hD (by simp)
       have hn := e.open_source.mem_nhds hp
@@ -55,9 +57,9 @@ private theorem injective_near (hk : IsCompact K) (hi : K ⊆ U)
   exact ⟨V ∩ W,hV.inter hW,subset_inter hv hw,
     fun x hx y hy => interior_subset (h (show (x,y) ∈ V ×ˢ W from ⟨hx.1,hy.2⟩))⟩
 
-theorem inverse_near (hk : IsCompact K) (hi : K ⊆ U)
+theorem inverse_of_regular (hk : IsCompact K) (hi : K ⊆ U)
     (ho : IsOpen U) (hf : ContDiffOn ℝ ∞ F U) (he : EqOn F id K)
-    (hd : ∀ x ∈ K, HasFDerivAt F (ContinuousLinearMap.id ℝ Vec5) x) :
+    (hd : ∀ x ∈ K, (fderiv ℝ F x).IsInvertible) :
     ∃ (V : Set Vec5) (G : Vec5 → Vec5), IsOpen V ∧ K ⊆ V ∧ V ⊆ U ∧
       LeftInvOn G F V ∧ IsOpen (F '' V) ∧ ContDiffOn ℝ ∞ G (F '' V) := by
   obtain ⟨W,hW,hw,hj⟩ := injective_near hk hi ho hf he hd
@@ -69,9 +71,7 @@ theorem inverse_near (hk : IsCompact K) (hi : K ⊆ U)
   have hK : K ⊆ V := by
     intro x hx
     refine ⟨hw hx,hi hx,?_⟩
-    change (fderiv ℝ F x).IsInvertible
-    rw [(hd x hx).fderiv]
-    exact ⟨ContinuousLinearEquiv.refl ℝ Vec5,rfl⟩
+    exact hd x hx
   let G := Function.invFunOn F V
   have hL : LeftInvOn G F V := (hj.mono inter_subset_left).leftInvOn_invFunOn
   have h {x : Vec5} (hx : x ∈ V) :
@@ -94,6 +94,16 @@ theorem inverse_near (hk : IsCompact K) (hi : K ⊆ U)
     exact (h hx).1
   · rintro _ ⟨x,hx,rfl⟩
     exact (h hx).2.contDiffWithinAt
+
+theorem inverse_near (hk : IsCompact K) (hi : K ⊆ U)
+    (ho : IsOpen U) (hf : ContDiffOn ℝ ∞ F U) (he : EqOn F id K)
+    (hd : ∀ x ∈ K, HasFDerivAt F (ContinuousLinearMap.id ℝ Vec5) x) :
+    ∃ (V : Set Vec5) (G : Vec5 → Vec5), IsOpen V ∧ K ⊆ V ∧ V ⊆ U ∧
+      LeftInvOn G F V ∧ IsOpen (F '' V) ∧ ContDiffOn ℝ ∞ G (F '' V) := by
+  apply inverse_of_regular hk hi ho hf he
+  intro x hx
+  rw [(hd x hx).fderiv]
+  exact ⟨ContinuousLinearEquiv.refl ℝ Vec5,rfl⟩
 
 end Congruence
 
