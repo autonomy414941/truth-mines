@@ -483,7 +483,7 @@ of the continuous function
     max(|s|, min(|L⁰|, max(|Z⁰|, |Zs−τ(b−fα)|, B/(1+|αL+τZ|²)))).
 
 It is positive, including where the constraints have no solutions.
-Choose a positive lower bound c. Where 0<s<c this ensures L⁰≠0.
+Choose a positive lower bound c. Where `0 < s < c` this ensures L⁰≠0.
 On constrained unit triples it gives B≥c|αL+τZ|², and homogeneity removes the unit
 restriction. Thus Q≥cλ|X|² uniformly on that side, including for
 nonstationary test gradients. This argument requires no moving
@@ -562,21 +562,22 @@ and `Transport.regular`.
 The following steps are checked. Use integers λ=n>0 in both estimates.
 Fix the signed tube, metric, stationary gauge and the compact K first.
 In the horizon case take a compact part containing every time-zero
-slice point of 0<s<t for some t>0. For the regular estimate
+slice point with `0 < s < t` for some t>0. For the regular estimate
 use the gauge on a band first. Choose γ and β at the level, then
-place the compact part of the tube in their neighborhood. Take a closed subband with
-positive outward Dr and inner edge in the open known region.
+place the compact part of the tube in their neighborhood. Take a
+closed subband with positive outward Dr and inner edge in the open
+known region.
 All constants from `Gauge.compactEstimate` and the cost of lowering
 gradients refer to this fixed K. `Horizon.wave_lower` and the
 transport estimate give a common width δ and an initial threshold
 on K independently of n. For the regular shell use the lower bounds
 on K itself.
 
-Write U₀ for the full open strip q<R<r₊, with R the defining
+Write U₀ for the full open strip `q < R < r₊`, with R the defining
 function and D the affine field. At the horizon take q=0,
 r₊=min(t,δ), p=r₊/2. At a regular target level choose q below
 the target, p above it, and r₊>p, all within the chosen band with
-a known neighborhood of the lower edge. The inner strip I is q<R<p.
+a known neighborhood of the lower edge. The inner strip I is `q < R < p`.
 With a=(p+r₊)/2, take χ equal to the smooth transition from zero
 to one evaluated at (a−R)/(a−p). It is one throughout I and zero
 near the upper edge. There is no angular cutoff. Apply the equations
@@ -632,7 +633,7 @@ to the cutoff fields (χW,χb) before conjugation.
                  w² S₀ ≤ E + ℓ S₀        on U₀ outside I.
 
    Integrate with ∫E≤∫w²S₀ and cancel ℓ>0. Thus
-   k∫_I z²≤∫_{U₀} S₀ for every k>0 with the same finite right side.
+   `k ∫_I z² ≤ ∫_{U₀} S₀` for every k>0 with the same finite right side.
    Continuity and positive density imply z=0 on the inner slice.
    This is `Components.vanish`. Stationarity and `Gauge.killing_of_B_zero`
    give Killing throughout I. There is no bound on differentiated
