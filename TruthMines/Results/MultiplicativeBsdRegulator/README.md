@@ -225,6 +225,7 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
    ([`CanonicalHeightFoundations.lean`](CanonicalHeightFoundations.lean),
    [`RealTateUniformizationAndHeight.lean`](RealTateUniformizationAndHeight.lean),
    [`ComplexGroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ComplexGroupLaw.lean),
+   [`ThetaSigma.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ThetaSigma.lean),
    [`ArchimedeanHeightAndPeriods.lean`](ArchimedeanHeightAndPeriods.lean)).**
    * *Zero-cancellation denominator formula:* Passing via [`shortIntegralChange`](VeluQuotientAndOpenImage.lean)
      to $E : y^2 = x^3 + A x + B$ ($A, B \in \mathbb Z$) and scaling by a common positive integer

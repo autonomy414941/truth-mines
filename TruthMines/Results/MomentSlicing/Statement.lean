@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.WeakSlicing.Statement
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.WeakSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.WeakSlicing
 
 section DistanceDefs
 
@@ -111,7 +111,7 @@ end TruthMines.MomentSlicing
 
 namespace TruthMines.Results.MomentSlicing
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.MomentSlicing
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing
 
 def Claim.endpoint : Prop :=
   ∀ {d m : ℕ} [NeZero d] {V : Submodule ℝ (Space d)}

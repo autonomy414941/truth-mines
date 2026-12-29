@@ -1,6 +1,10 @@
 module
 
 public import TruthMines.Results.SparseSeries.Density
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Common sampling scales
@@ -15,8 +19,7 @@ noncomputable section
 
 namespace TruthMines.SparseSeries
 
-open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.Combinatorics.Words Filter Real Finset
 open scoped Classical Topology
 
 def total (P : ℕ → Finset ℕ) (d : ℕ → ℕ) (t n : ℕ) :=

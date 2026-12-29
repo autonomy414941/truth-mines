@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Finset
 
 def residual (m N : ℕ) := (4 * scale (N+1))^(m+1)

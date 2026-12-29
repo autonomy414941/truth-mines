@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 /-- No dimension or codimension enters the choice of C. The two quantities
 use the continuous dual on the Euclidean unit ball. The Haar average keeps
 the orthogonal complement of V in randomly rotated coordinates. -/

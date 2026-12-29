@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.EvenSums.Finite
-public import TruthMines.Results.BinarySidon.Typical
 
 /-!
 # Rounding the prefix length and controlling the polynomial factor

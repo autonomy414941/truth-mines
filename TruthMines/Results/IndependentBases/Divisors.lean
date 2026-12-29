@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
 public import TruthMines.Results.IndependentBases.Overshoot
 
 /-!
@@ -102,7 +103,7 @@ theorem den_moderate {B : ℝ} (hB : 0 < B) (h : ∀ᶠ n in along, log (u n).de
     Moderate (den u) := by
   refine ⟨B,hB,?_⟩
   filter_upwards [h] with n hn
-  rw [den,height_eq,Module.finrank_self,Nat.cast_one,div_one,Rat.logHeight₁_eq_log_max,
+  rw [den,height_rat_eq_log_max,
     Rat.num_natCast,Int.natAbs_natCast,Rat.den_natCast,max_eq_left (u n).den_pos]
   exact hn
 

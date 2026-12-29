@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.MomentSlicing.Statement
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierTransport.Statement
@@ -21,7 +21,7 @@ noncomputable section
 
 namespace TruthMines.FourierCritical
 
-open TruthMines.EvenSlicing TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing
 
 /-- Number of visible logarithmic scales. -/
 def depth (D : ℝ) := log (1/D)
@@ -44,7 +44,7 @@ end TruthMines.FourierCritical
 
 namespace TruthMines.Results.FourierCritical
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.MomentSlicing
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing
 open TruthMines.SlicingSharpness TruthMines.FourierTransport TruthMines.FourierCritical
 
 def Claim.upper : Prop :=

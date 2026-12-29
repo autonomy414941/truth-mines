@@ -1,9 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.Representations
-public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.RingTheory.Trace.Basic
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.TraceCoordinates
 
 /-!
 # Rational coordinates from the field trace
@@ -25,48 +23,21 @@ open scoped NumberField
 def Generated (v : ℕ → ℂ) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧ v ∈ generators qbar x
 
-/-- At most linear growth of absolute logarithmic height. -/
-def LinearHeight {K : Type} [Field K] [CharZero K] (u : ℕ → K) : Prop :=
-  ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ n in atTop, height (u n) ≤ B * n
-
-theorem LinearHeight.controlled {u : ℕ → ℚ} (h : LinearHeight u) : Controlled u := by
+theorem controlled_of_linearHeight {u : ℕ → ℚ} (h : LinearHeight u) : Controlled u := by
   obtain ⟨B, hB, h⟩ := h
   refine ⟨B, hB, fun n => (u n).num, fun n => (u n).den, ?_⟩
   filter_upwards [h] with n hn
   have hd := (u n).den_pos
-  rw [height_eq, finrank_self, Nat.cast_one, div_one, Rat.logHeight₁_eq_log_max,
-    Real.log_le_iff_le_exp (by positivity), Nat.cast_max, max_le_iff] at hn
-  refine ⟨by positivity, ?_, ?_, by rw [Int.norm_natCast]; exact hn.2⟩
+  have hb := height_rat_num_den_bounds (u n)
+  have he := Real.exp_le_exp.mpr hn
+  refine ⟨by positivity, ?_, ?_, by rw [Int.norm_natCast]; exact hb.2.trans he⟩
   · rw [Int.cast_natCast, Rat.den_mul_eq_num]
-  · simpa only [Int.norm_eq_abs, Nat.cast_natAbs, Int.cast_abs, scale] using hn.1
+  · simpa only [Int.norm_eq_abs, Nat.cast_natAbs, Int.cast_abs, scale] using hb.1.trans he
 
 variable {K : Type} [Field K] [NumberField K] {u : ℕ → K}
 
-theorem trace_bound (x : K) :
-    height (Algebra.trace ℚ K x) ≤ Real.log (Fintype.card (K →ₐ[ℚ] qbar)) +
-      Fintype.card (K →ₐ[ℚ] qbar) * height x := by
-  rw [← height_map (algebraMap ℚ qbar), trace_eq_sum_embeddings]
-  simpa only [height_map, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using
-    height_sum_le Finset.univ (fun σ : K →ₐ[ℚ] qbar => σ x)
-
-theorem LinearHeight.trace_mul (h : LinearHeight u) (b : K) :
-    LinearHeight (fun n => Algebra.trace ℚ K (u n * b)) := by
-  obtain ⟨B, hB, h⟩ := h
-  let d := Fintype.card (K →ₐ[ℚ] qbar)
-  have hc : 0 ≤ Real.log d + d * height b :=
-    add_nonneg (Real.log_natCast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (height_nonneg _))
-  refine ⟨Real.log d + d * height b + d * B,
-    add_nonneg hc (mul_nonneg (Nat.cast_nonneg _) hB), ?_⟩
-  filter_upwards [h, eventually_ge_atTop 1] with n hn h1
-  refine (trace_bound _).trans ((add_le_add le_rfl (mul_le_mul_of_nonneg_left
-    ((height_mul_le _ _).trans (add_le_add hn le_rfl)) (Nat.cast_nonneg _))).trans ?_)
-  have h1' : (1 : ℝ) ≤ n := by exact_mod_cast h1
-  calc
-    _ = (Real.log d + d * height b) + d * B * n := by dsimp [d]; ring
-    _ ≤ _ := by rw [add_mul]; exact add_le_add (le_mul_of_one_le_right hc h1') le_rfl
-
 /-- Rationalization in a fixed number field, with any complex embedding. -/
-theorem LinearHeight.generated (h : LinearHeight u) (σ : K →ₐ[ℚ] ℂ) :
+theorem generated_of_linearHeight (h : LinearHeight u) (σ : K →ₐ[ℚ] ℂ) :
     Generated (fun n => σ (u n)) := by
   let b := finBasis ℚ K
   let x (i : Fin (finrank ℚ K)) (n : ℕ) := b.traceDual.repr (u n) i
@@ -75,7 +46,7 @@ theorem LinearHeight.generated (h : LinearHeight u) (σ : K →ₐ[ℚ] ℂ) :
       (IsAlgebraic.algHom σ (Algebra.IsAlgebraic.isAlgebraic _))⟩
   refine ⟨_, inferInstance, x, fun i => ?_, ?_⟩
   · simp only [x, Basis.traceDual_repr_apply, Algebra.traceForm_apply]
-    exact (h.trace_mul (b i)).controlled
+    exact controlled_of_linearHeight (h.trace_mul (b i))
   · have he : (fun n => σ (u n)) = ∑ i, a i • complexify (x i) := by
       funext n
       conv_lhs => rw [← b.traceDual.sum_repr (u n)]

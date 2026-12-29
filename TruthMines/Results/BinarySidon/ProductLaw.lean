@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BinarySidon.Tensor
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import TruthMines.Core.InformationTheory.FiniteProductInformation
 
 /-!
 # Information variance of an independent Bernoulli word
@@ -14,6 +14,7 @@ noncomputable section
 namespace TruthMines.Results.BinarySidon
 
 open Finset Function Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {p : ℝ} {n : ℕ}
@@ -35,64 +36,47 @@ theorem prob_shuffle (p : ℝ) (σ : Reorder n) (x : Word n) :
     prob p (shuffle σ x) = prob p x :=
   Equiv.prod_comp σ (fun i ↦ law p (x i))
 
-theorem prob_cons (p : ℝ) (b : Bool) (x : Word n) :
-    prob p (Fin.cons b x) = law p b * prob p x :=
-  product_cons _ _ _
-
 theorem prob_total (p : ℝ) (n : ℕ) : ∑ x : Word n, prob p x = 1 := by
   have he : ∑ b, law p b = 1 := by simp [law]
   simpa only [prob, product, he, prod_const_one] using
     (Fintype.prod_sum (fun (_ : Fin n) (b : Bool) ↦ law p b)).symm
 
+/-- A Bernoulli bit as the existing finite probability law. -/
+def bitLaw (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) : Law Bool where
+  w := law p
+  nonneg b := by cases b <;> simp [law, hp.1, sub_nonneg.mpr hp.2]
+  total := by simp [law]
+
+/-- The native iid probability law on the binary word. -/
+def wordLaw (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) : Law (Word n) :=
+  (bitLaw p hp).iid n
+
+private theorem bitLaw_entropy (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    (bitLaw p hp).entropy = binEntropy p := by
+  simp [Law.entropy, Law.mean, bitLaw, law, binEntropy_eq_negMulLog_add_negMulLog_one_sub,
+    negMulLog_def]
+  ring
+
+/-- Centered log probability of a word, with the same sign as the finite law information fluctuation. -/
 def centered (p : ℝ) {n : ℕ} (x : Word n) : ℝ := log (prob p x) + n * binEntropy p
 
+/-- Single-letter centered log probability. -/
 def noise (p : ℝ) (b : Bool) : ℝ := log (law p b) + binEntropy p
 
+/-- Single-letter information variance of the Bernoulli weights. -/
 def variance (p : ℝ) : ℝ := ∑ b, law p b * noise p b ^ 2
 
-theorem noise_mean (p : ℝ) : ∑ b, law p b * noise p b = 0 := by
-  simp [law, noise, binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog_def]
-  ring
-
-theorem centered_cons (hp : p ∈ Set.Ioo (0:ℝ) 1) (b : Bool) (x : Word n) :
-    centered p (Fin.cons b x) = noise p b + centered p x := by
-  rw [centered, prob_cons, log_mul (law_pos hp _).ne' (prob_pos hp _).ne', centered, noise]
-  push_cast
-  ring
-
-theorem centered_mean (hp : p ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
-    ∑ x : Word n, prob p x * centered p x = 0 := by
-  induction n with
-  | zero => simp [centered, prob, product]
-  | succ n ih =>
-    rw [Core.InformationTheory.BinaryAdder.sum_cons]
-    have h (b : Bool) : ∑ x : Word n, prob p (Fin.cons b x) * centered p (Fin.cons b x) =
-        law p b * noise p b := by
-      simp only [prob_cons, centered_cons hp, mul_add, sum_add_distrib, mul_assoc,
-        ← mul_sum, ← sum_mul, prob_total, ih]
-      ring
-    simp only [h, noise_mean]
-
+/-- Exact variance growth, specialized from the shared iid information
+variance theorem for arbitrary finite probability laws. -/
 theorem centered_square (hp : p ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
     ∑ x : Word n, prob p x * centered p x ^ 2 = n * variance p := by
-  induction n with
-  | zero => simp [centered, prob, product]
-  | succ n ih =>
-    rw [Core.InformationTheory.BinaryAdder.sum_cons]
-    have h (b : Bool) :
-        ∑ x : Word n, prob p (Fin.cons b x) * centered p (Fin.cons b x) ^ 2 =
-        law p b * noise p b ^ 2 + law p b * (n * variance p) := by
-      calc
-        _ = law p b * noise p b ^ 2 * (∑ x : Word n, prob p x) +
-            2 * law p b * noise p b * (∑ x : Word n, prob p x * centered p x) +
-            law p b * (∑ x : Word n, prob p x * centered p x ^ 2) := by
-              simp only [prob_cons, centered_cons hp, mul_sum, ← sum_add_distrib]
-              exact sum_congr rfl fun x _ ↦ by ring
-        _ = _ := by rw [prob_total, centered_mean hp, ih]; ring
-    have he : ∑ b, law p b = 1 := by simp [law]
-    simp only [h, sum_add_distrib, ← sum_mul, he]
-    rw [← variance]
-    push_cast
-    ring
+  let P := bitLaw p ⟨hp.1.le, hp.2.le⟩
+  have hp' (b : Bool) : 0 < P.w b := law_pos hp b
+  have hP : P.entropy = binEntropy p := bitLaw_entropy p _
+  have hN : (P.iid n).entropy = n * binEntropy p := by
+    rw [Law.iid_entropy hp', hP]
+  have hv := Law.iid_variance hp' n
+  simp only [Law.variance, Law.mean, Law.fluct, hN, hP] at hv
+  exact hv
 
 end TruthMines.Results.BinarySidon

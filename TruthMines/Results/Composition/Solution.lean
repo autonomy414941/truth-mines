@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.Analysis.PolynomialExponentialDecay
 public import TruthMines.Results.Composition.Statement
 import TruthMines.Results.Composition.Packing
 import TruthMines.Results.Composition.Head
@@ -48,7 +49,7 @@ private theorem rate_at (hq : 2 ≤ q) (hs : 2 ≤ s) (ht : 0 ≤ t) (hp : 0 ≤
     exact add_pos_of_nonneg_of_pos (by positivity) (constant_pos _ (by positivity))
   have hsp : 0 < (s:ℝ) := by exact_mod_cast (show 0 < s by omega)
   apply eventually_atTop.1
-  filter_upwards [BinarySidon.exponential_decay s (mul_pos hsp (sub_pos.mpr hr))
+  filter_upwards [TruthMines.Core.Analysis.eventually_pow_add_one_mul_exp_neg_le s (mul_pos hsp (sub_pos.mpr hr))
     (inv_pos.mpr hc)] with n hn
   intro A _ f hf
   obtain ⟨a,b,rfl,h3,h4⟩ := round_costs (prefix_gt hq hs).le (partition_ge hq hs ht)

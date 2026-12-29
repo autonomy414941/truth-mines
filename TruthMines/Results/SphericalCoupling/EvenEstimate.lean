@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.SphericalCoupling
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
 
 open TruthMines.PhaseOverlap.Frame
 open scoped TruthMines.PhaseOverlap.Frame

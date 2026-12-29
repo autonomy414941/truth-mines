@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleChernOperations
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorDegreeTwo
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
@@ -33,6 +34,8 @@ bundle `ppavWitnessBundle g hg` (`g ≥ 3`) required by `Claim.markmanQuestion11
 @[expose] public section
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Bundle Set Filter TruthMines.Core.Geometry.Hodge
 open TruthMines.Core.Geometry.Hodge.TorusHodge
@@ -2256,44 +2259,6 @@ theorem ppavKerProj_intertwine (l : (ppavPeriodData 3).L₀) (y : AbelianCover 3
     Matrix.mul_assoc, ppavG0_intertwine, ← Matrix.mul_assoc, ppavRightInv_intertwine,
     Matrix.mul_assoc]
 
-private theorem contDiff_real_matrix_det {n : ℕ} {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {M : E → Matrix (Fin n) (Fin n) ℂ}
-    (hM : ∀ i j, ContDiff ℝ ∞ (fun y => M y i j)) :
-    ContDiff ℝ ∞ (fun y => (M y).det) := by
-  have hrewrite : (fun y => (M y).det) =
-      fun y => ∑ σ : Equiv.Perm (Fin n),
-        (((Equiv.Perm.sign σ : ℤ) : ℂ)) * ∏ i : Fin n, M y (σ i) i := by
-    funext y
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul]
-  rw [hrewrite]
-  refine ContDiff.sum fun σ _ => contDiff_const.mul ?_
-  have hprod : ∀ (s : Finset (Fin n)),
-      ContDiff ℝ ∞ (fun y => ∏ i ∈ s, M y (σ i) i) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty => simpa using (contDiff_const : ContDiff ℝ ∞ (fun _ : E => (1 : ℂ)))
-    | insert a s ha ih =>
-      simp_rw [Finset.prod_insert ha]
-      exact (hM (σ a) a).mul ih
-  exact hprod Finset.univ
-
-private theorem contDiff_real_matrix_adjugate {n : ℕ} {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {M : E → Matrix (Fin n) (Fin n) ℂ}
-    (hM : ∀ i j, ContDiff ℝ ∞ (fun y => M y i j)) (i j : Fin n) :
-    ContDiff ℝ ∞ (fun y => (M y).adjugate i j) := by
-  have hrewrite : (fun y => (M y).adjugate i j) =
-      fun y => ((M y).updateRow j (Pi.single i (1 : ℂ))).det := by
-    funext y; exact Matrix.adjugate_apply (M y) i j
-  rw [hrewrite]
-  refine contDiff_real_matrix_det fun k l => ?_
-  by_cases hk : k = j
-  · subst hk; simp only [Matrix.updateRow_self]; exact contDiff_const
-  · simp only [Matrix.updateRow_ne hk]; exact hM k l
-
 theorem contDiff_ppavRightInv_entry (i : Fin 10) (r : Fin 6) :
     ContDiff ℝ ∞ (fun y : AbelianCover 3 => ppavRightInv y i r) := by
   have hG0 : ∀ a b, ContDiff ℝ ∞ (fun z : AbelianCover 3 => ppavG0 z a b) :=
@@ -2308,12 +2273,8 @@ theorem contDiff_ppavRightInv_entry (i : Fin 10) (r : Fin 6) :
       (ContDiff.sum fun m _ => (hG0 a m).mul (contDiff_ppavD10_entry m k)).mul (hG0H k b)
   have hH6Inv : ∀ a b, ContDiff ℝ ∞ (fun z : AbelianCover 3 => ppavH6Inv z a b) := by
     intro a b
-    have hdet : ContDiff ℝ ∞ (fun z : AbelianCover 3 => ((ppavH6 z).det)⁻¹) :=
-      contDiff_iff_contDiffAt.mpr fun z =>
-        (contDiff_real_matrix_det hH6).contDiffAt.inv (ppavH6_det_ne_zero z)
-    unfold ppavH6Inv
-    simp only [Matrix.smul_apply, smul_eq_mul]
-    exact hdet.mul (contDiff_real_matrix_adjugate hH6 a b)
+    simpa only [ppavH6Inv, Matrix.inv_def, Ring.inverse_eq_inv'] using
+      (contDiff_inv_entry hH6 ppavH6_det_ne_zero a b)
   have hR0 : ContDiff ℝ ∞ (fun z : AbelianCover 3 => ppavRightInv0 z i r) := by
     unfold ppavRightInv0
     simp only [Matrix.mul_apply]

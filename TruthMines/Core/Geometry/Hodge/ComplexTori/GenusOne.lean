@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.LinearAlgebra.Countable
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -49,6 +50,26 @@ end
 public theorem pairPeriodLattice_eq_span (a b : ℂ) :
     pairPeriodLattice a b = Submodule.span ℤ ({a, b} : Set ℂ) :=
   Submodule.copy_eq _ _ _
+
+/-- The integer span of a period pair is countable, by the countability
+of a span of a countable family over the countable ring of integers. -/
+public theorem countable_pairPeriodLattice (a b : ℂ) :
+    (pairPeriodLattice a b : Set ℂ).Countable := by
+  rw [pairPeriodLattice_eq_span]
+  let v : Bool → ℂ := fun t ↦ if t then a else b
+  have hr : Set.range v = ({a, b} : Set ℂ) := by
+    ext x
+    constructor
+    · rintro ⟨t, rfl⟩
+      cases t <;> simp [v]
+    · intro hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl
+      · exact ⟨true, by simp [v]⟩
+      · exact ⟨false, by simp [v]⟩
+  rw [← hr]
+  exact Set.countable_coe_iff.mp
+    (inferInstance : Countable (Submodule.span ℤ (Set.range v)))
 
 private def scaleEval (a : ℂ) : (Fin 1 → ℂ) →ₗ[ℂ] ℂ :=
   a • LinearMap.proj (0 : Fin 1)
@@ -129,6 +150,33 @@ public theorem isClosed_pairPeriodLattice (a : ℂ) (ha : a ≠ 0) (τ : UpperHa
   rw [← map_periodLattice_fin_one a (τ : ℂ)]
   change IsClosed (e '' ((periodLattice M : Submodule ℤ (Fin 1 → ℂ)) : Set (Fin 1 → ℂ)))
   exact e.isClosed_image.2 hC
+
+/-- A continuous function periodic under the genuine genus-one period pair
+has compact range. Use the normalized full lattice and Mathlib's existing
+compact-range theorem, without reducing individual real coordinates. -/
+public theorem isCompact_range_of_periodic_pairPeriodLattice {F : Type*}
+    [TopologicalSpace F] (a : ℂ) (ha : a ≠ 0) (τ : UpperHalfPlane)
+    (f : ℂ → F) (hf : Continuous f)
+    (hper : ∀ z w, w ∈ pairPeriodLattice a (a * (τ : ℂ)) → f (z + w) = f z) :
+    IsCompact (Set.range f) := by
+  let M := onePeriod (τ : ℂ)
+  have hS : M.IsSymm := rfl
+  have hY := onePeriod_im_posDef τ
+  obtain ⟨hD, hL, _⟩ := riemannPeriodConverse M hS hY
+  let _ := hD
+  let _ := hL
+  let e := scaleEvalEquiv a ha
+  have hperiod : ∀ z w, w ∈ periodLattice M → (f ∘ e) (z + w) = (f ∘ e) z := by
+    intro z w hw
+    change f (e (z + w)) = f (e z)
+    rw [map_add]
+    apply hper
+    rw [← map_periodLattice_fin_one a (τ : ℂ)]
+    exact Submodule.mem_map.mpr ⟨w, hw, rfl⟩
+  have hc := IsZLattice.isCompact_range_of_periodic (periodLattice M) (f ∘ e)
+    (hf.comp e.toLinearMap.continuous_of_finiteDimensional) hperiod
+  rw [Set.range_comp, e.surjective.range_eq, Set.image_univ] at hc
+  exact hc
 
 /-- The existing exponential membership criterion for a genus-one period pair,
 phrased using the genuine integer span. The first period can be any nonzero

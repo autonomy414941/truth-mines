@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
 open TruthMines.Core.RadialDecay
@@ -54,7 +54,7 @@ lemma ball_tube (hm : 0 < m) (hv : Module.finrank ℝ V = m) (he : 0 < ε) :
     have hu : (L x).2 ∈ ball (0:Vᗮ) 1 := by
       change (V.orthogonalDecomposition x).snd ∈ _
       rw [V.snd_orthogonalDecomposition_apply,mem_ball,dist_zero_right]
-      exact lt_of_le_of_lt (keep_norm V x) (by simpa using hx)
+      exact lt_of_le_of_lt (Submodule.norm_starProjection_apply_le Vᗮ x) (by simpa using hx)
     rw [show H (L x) = F (L x).1 * G (L x).2 from rfl,show G (L x).2 = 1 from
       indicator_of_mem hu _,mul_one]
     change _ = F (V.orthogonalDecomposition x).fst

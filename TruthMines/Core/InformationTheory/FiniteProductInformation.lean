@@ -1,24 +1,34 @@
 module
 
-public import TruthMines.Results.SidonNoise.Entropy
 public import TruthMines.Core.InformationTheory.BinaryAdder
 
 /-!
-# Independent noise across coordinates and its information variance
+# Independent finite laws and information variance
+
+The native finite Law construction of iid words, with exact expectation
+splitting, entropy additivity and additivity of the centered information
+variance, shared by the existing Sidon noise and Bernoulli word arguments.
 -/
 
 @[expose] public section
-
 noncomputable section
 
-namespace TruthMines.Results.SidonNoise
+namespace TruthMines.Core.InformationTheory.Law
 
 open Finset Function Real
 open scoped Classical
 
-open TruthMines.Core.InformationTheory
-
 variable {Z : Type} [Fintype Z] {n : ℕ}
+
+/-- Centered log probability, the negative of centered self-information. -/
+def fluct (p : Law Z) (z : Z) := log (p.w z) + p.entropy
+
+/-- Information variance (varentropy) in nats squared. -/
+def variance (p : Law Z) := p.mean (fun z ↦ fluct p z ^ 2)
+
+theorem fluct_mean (p : Law Z) : p.mean (fluct p) = 0 := by
+  unfold fluct
+  rw [Law.add, Law.const, Law.entropy, Law.neg, add_neg_cancel]
 
 def iid (p : Law Z) (n : ℕ) : Law (Fin n → Z) where
   w z := ∏ i, p.w (z i)
@@ -90,4 +100,4 @@ theorem iid_variance (hp : ∀ z, 0 < p.w z) (n : ℕ) :
     push_cast
     ring
 
-end TruthMines.Results.SidonNoise
+end TruthMines.Core.InformationTheory.Law

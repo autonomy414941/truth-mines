@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.MomentSlicing.Statement
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierCritical.Statement
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.AngularMoments
 
-open TruthMines.EvenSlicing TruthMines.MomentSlicing TruthMines.FourierCritical TruthMines.MixedSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing TruthMines.FourierCritical TruthMines.MixedSlicing
 
 structure Setting (d : ℕ) (r q : ℝ) : Prop where
   dim : 2 < d
@@ -47,7 +47,7 @@ end TruthMines.AngularMoments
 
 namespace TruthMines.Results.AngularMoments
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.MomentSlicing
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing
 open TruthMines.SlicingSharpness TruthMines.FourierCritical TruthMines.MixedSlicing
 open TruthMines.AngularMoments
 

@@ -17,6 +17,7 @@ open Finset Function Real
 open scoped Classical
 
 open TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory.Law (iid iid_sum)
 
 
 variable {q n L : ℕ} {Z : Type}

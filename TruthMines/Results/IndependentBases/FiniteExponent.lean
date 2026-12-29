@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
 public import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.Topology.Instances.Irrational
 public import TruthMines.Results.IndependentBases.Ordinary
@@ -45,9 +46,8 @@ theorem denominator_bound (h : Moderate u) :
   obtain ⟨B,hB,h⟩ := h
   refine ⟨B,hB,?_⟩
   filter_upwards [h] with n hn
-  rw [height_eq,Module.finrank_self,Nat.cast_one,div_one,Rat.logHeight₁_eq_log_max] at hn
-  exact (log_le_log (by have := (u n).den_pos; positivity)
-    (Nat.cast_le.mpr (le_max_right ..))).trans hn
+  exact (log_le_iff_le_exp (by exact_mod_cast (u n).den_pos)).mpr
+    ((height_rat_num_den_bounds (u n)).2.trans (exp_le_exp.mpr hn))
 
 theorem liouville_of_allOrders (hx : Irrational x)
     (h : allOrders (algebraMap ℚ ℝ) x u) : Liouville x := by

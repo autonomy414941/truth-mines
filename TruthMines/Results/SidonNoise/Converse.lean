@@ -16,6 +16,7 @@ open Finset Function Real
 open scoped Classical
 
 open TruthMines.Core.InformationTheory Filter
+open TruthMines.Core.InformationTheory.Law (variance)
 
 /-- Natural logarithmic rate, with one threshold for all codes at each length. -/
 def RateLE (q : ℕ) (R : ℝ) : Prop :=

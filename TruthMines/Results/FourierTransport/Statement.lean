@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.MomentSlicing.Statement
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
 
 def loss (d : ℕ) := (d:ℝ)/2
 
@@ -53,7 +53,7 @@ end TruthMines.FourierTransport
 
 namespace TruthMines.Results.FourierTransport
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.MomentSlicing TruthMines.FourierTransport
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing TruthMines.FourierTransport
 
 def Claim.quadratic : Prop :=
   ∀ {q : ℝ} (d : ℕ) [NeZero d], 2 < q →
