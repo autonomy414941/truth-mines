@@ -25,11 +25,11 @@ namespace StripEnvelope
 variable {P : Set (ℝ × ℝ)} (E : StripEnvelope P)
 
 noncomputable def slabLo (s t : ℝ) : ℝ :=
-  stripLo P s - (prefix (fun y => 1-stripLo P y) E.b t -
-    prefix (fun y => 1-stripLo P y) E.b s)
+  stripLo P s - (prefixPeak (fun y => 1-stripLo P y) E.b t -
+    prefixPeak (fun y => 1-stripLo P y) E.b s)
 
 noncomputable def slabHi (s t : ℝ) : ℝ :=
-  stripHi P s + (prefix (stripHi P) E.a t - prefix (stripHi P) E.a s)
+  stripHi P s + (prefixPeak (stripHi P) E.a t - prefixPeak (stripHi P) E.a s)
 
 theorem slab_encloses {s y t x : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1)
     (hsy : s ≤ y) (hyt : y ≤ t) (hx : (y,x) ∈ P) :

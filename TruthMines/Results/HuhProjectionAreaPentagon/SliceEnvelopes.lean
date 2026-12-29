@@ -20,7 +20,7 @@ structure UnitPeak (f : ℝ → ℝ) (a : ℝ) : Prop where
   peak_mem : a ∈ Icc (0 : ℝ) 1
   peak_max : ∀ x ∈ Icc (0 : ℝ) 1, f x ≤ f a
 
-def prefix (f : ℝ → ℝ) (a y : ℝ) : ℝ := f (min y a)
+def prefixPeak (f : ℝ → ℝ) (a y : ℝ) : ℝ := f (min y a)
 def suffix (f : ℝ → ℝ) (a y : ℝ) : ℝ := f (max y a)
 
 namespace UnitPeak
@@ -46,7 +46,7 @@ private theorem min_mem {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) : min y a ∈ Icc
 private theorem max_mem {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) : max y a ∈ Icc a 1 :=
   ⟨le_max_right _ _,max_le hy.2 h.peak_mem.2⟩
 
-theorem prefix_mono : MonotoneOn (prefix f a) (Icc (0 : ℝ) 1) := by
+theorem prefix_mono : MonotoneOn (prefixPeak f a) (Icc (0 : ℝ) 1) := by
   intro x hx y hy hxy
   exact h.mono_left (h.min_mem hx) (h.min_mem hy) (min_le_min_right _ hxy)
 
@@ -54,8 +54,8 @@ theorem suffix_anti : AntitoneOn (suffix f a) (Icc (0 : ℝ) 1) := by
   intro x hx y hy hxy
   exact h.anti_right (h.max_mem hx) (h.max_mem hy) (max_le_max_right _ hxy)
 
-theorem prefix_ge {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : f x ≤ prefix f a x := by
-  unfold prefix
+theorem prefix_ge {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : f x ≤ prefixPeak f a x := by
+  unfold prefixPeak
   rcases le_total x a with hxa | hax
   · rw [min_eq_left hxa]
   · rw [min_eq_right hax]
@@ -82,10 +82,10 @@ private theorem max_image : (fun x : ℝ => max x a) '' Icc 0 1 = Icc a 1 := by
   · intro x hx
     exact ⟨x, ⟨h.peak_mem.1.trans hx.1,hx.2⟩, max_eq_left hx.1⟩
 
-theorem prefix_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) (prefix f a) := by
+theorem prefix_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) (prefixPeak f a) := by
   have hg : ConcaveOn ℝ (Icc (0 : ℝ) 1) (fun x => min x a) :=
     (concaveOn_id (convex_Icc 0 1)).inf (concaveOn_const a (convex_Icc 0 1))
-  apply ConcaveOn.comp (f := fun x : ℝ => min x a) _ hg
+  refine ConcaveOn.comp (f := fun x : ℝ => min x a) ?_ hg ?_
   · rw [h.min_image]
     exact h.concave.subset (Icc_subset_Icc le_rfl h.peak_mem.2) (convex_Icc 0 a)
   · rw [h.min_image]
@@ -94,13 +94,13 @@ theorem prefix_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) (prefix f a) := by
 theorem suffix_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) (suffix f a) := by
   have hg : ConvexOn ℝ (Icc (0 : ℝ) 1) (fun x => max x a) :=
     (convexOn_id (convex_Icc 0 1)).sup (convexOn_const a (convex_Icc 0 1))
-  apply ConcaveOn.comp_convexOn (f := fun x : ℝ => max x a) _ hg
+  refine ConcaveOn.comp_convexOn (f := fun x : ℝ => max x a) ?_ hg ?_
   · rw [h.max_image]
     exact h.concave.subset (Icc_subset_Icc h.peak_mem.1 le_rfl) (convex_Icc a 1)
   · rw [h.max_image]
     exact h.anti_right
 
-theorem prefix_continuous : ContinuousOn (prefix f a) (Icc (0 : ℝ) 1) := by
+theorem prefix_continuous : ContinuousOn (prefixPeak f a) (Icc (0 : ℝ) 1) := by
   apply h.continuous.comp (continuous_id.min continuous_const).continuousOn
   exact fun x hx => Icc_subset_Icc le_rfl h.peak_mem.2 (h.min_mem hx)
 
@@ -108,15 +108,15 @@ theorem suffix_continuous : ContinuousOn (suffix f a) (Icc (0 : ℝ) 1) := by
   apply h.continuous.comp (continuous_id.max continuous_const).continuousOn
   exact fun x hx => Icc_subset_Icc h.peak_mem.1 le_rfl (h.max_mem hx)
 
-theorem prefix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : prefix f a x ≤ f a :=
+theorem prefix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : prefixPeak f a x ≤ f a :=
   h.peak_max _ (Icc_subset_Icc le_rfl h.peak_mem.2 (h.min_mem hx))
 
 theorem suffix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : suffix f a x ≤ f a :=
   h.peak_max _ (Icc_subset_Icc h.peak_mem.1 le_rfl (h.max_mem hx))
 
 omit h in
-theorem prefix_add_suffix (x : ℝ) : prefix f a x + suffix f a x = f x + f a := by
-  unfold prefix suffix
+theorem prefix_add_suffix (x : ℝ) : prefixPeak f a x + suffix f a x = f x + f a := by
+  unfold prefixPeak suffix
   rcases le_total x a with hxa | hax
   · rw [min_eq_left hxa,max_eq_right hxa]
   · rw [min_eq_right hax,max_eq_left hax,add_comm (f a)]
@@ -124,11 +124,11 @@ theorem prefix_add_suffix (x : ℝ) : prefix f a x + suffix f a x = f x + f a :=
 /-- A forward slab accommodates every intervening value, even across the maximum. -/
 theorem le_forward {s y t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
     (ht : t ∈ Icc (0 : ℝ) 1) (hsy : s ≤ y) (hyt : y ≤ t) :
-    f y ≤ f s + (prefix f a t - prefix f a s) := by
+    f y ≤ f s + (prefixPeak f a t - prefixPeak f a s) := by
   have hy : y ∈ Icc (0 : ℝ) 1 := ⟨hs.1.trans hsy,hyt.trans ht.2⟩
   rcases le_total s a with hsa | has
   · have h1 := (h.prefix_ge hy).trans (h.prefix_mono hy ht hyt)
-    have h2 : prefix f a s = f s := by simp [prefix,min_eq_left hsa]
+    have h2 : prefixPeak f a s = f s := by simp [prefixPeak,min_eq_left hsa]
     linarith
   · have h1 := h.anti_right (show s ∈ Icc a 1 from ⟨has,hs.2⟩)
         (show y ∈ Icc a 1 from ⟨has.trans hsy,hy.2⟩) hsy
@@ -170,22 +170,19 @@ noncomputable def FullStrip.envelopes {P : Set (ℝ × ℝ)} (hP : FullStrip P) 
     ⟨(concaveOn_const 1 (convex_Icc 0 1)).sub hP.lo_convex,
       continuousOn_const.sub hP.lo_continuous,hb.1,?_⟩,ha.2,?_⟩
   · intro x hx
-    change stripHi P x ≤ stripHi P a
     rw [show stripHi P a = 1 from ha.2]
     exact (hP.hi_bounds hx).2
   · intro x hx
-    change 1 - stripLo P x ≤ 1 - stripLo P b
     rw [show stripLo P b = 0 from hb.2]
     linarith [(hP.lo_bounds hx).1]
-  · change 1 - stripLo P b = 1
-    rw [show stripLo P b = 0 from hb.2,sub_zero]
+  · rw [show stripLo P b = 0 from hb.2,sub_zero]
 
 namespace StripEnvelope
 
 variable {P : Set (ℝ × ℝ)} (E : StripEnvelope P)
 
 noncomputable def forward : ℝ → ℝ := fun y =>
-  prefix (stripHi P) E.a y + prefix (fun x => 1 - stripLo P x) E.b y - 1
+  prefixPeak (stripHi P) E.a y + prefixPeak (fun x => 1 - stripLo P x) E.b y - 1
 
 noncomputable def backward : ℝ → ℝ := fun y =>
   suffix (stripHi P) E.a y + suffix (fun x => 1 - stripLo P x) E.b y - 1
@@ -218,18 +215,22 @@ theorem backward_continuous : ContinuousOn E.backward (Icc (0 : ℝ) 1) :=
   (E.upper_peak.suffix_continuous.add E.lower_peak.suffix_continuous).sub continuousOn_const
 
 theorem forward_zero : E.forward 0 = stripWidth P 0 := by
-  unfold forward prefix stripWidth
+  unfold forward prefixPeak stripWidth
   rw [min_eq_left E.upper_peak.peak_mem.1, min_eq_left E.lower_peak.peak_mem.1]
   ring
 
 theorem forward_one : E.forward 1 = 1 := by
-  unfold forward prefix
-  rw [min_eq_right E.upper_peak.peak_mem.2, min_eq_right E.lower_peak.peak_mem.2,E.upper_one,E.lower_one]
+  unfold forward prefixPeak
+  rw [min_eq_right E.upper_peak.peak_mem.2, min_eq_right E.lower_peak.peak_mem.2]
+  dsimp only
+  rw [E.upper_one,E.lower_one]
   norm_num
 
 theorem backward_zero : E.backward 0 = 1 := by
   unfold backward suffix
-  rw [max_eq_right E.upper_peak.peak_mem.1, max_eq_right E.lower_peak.peak_mem.1,E.upper_one,E.lower_one]
+  rw [max_eq_right E.upper_peak.peak_mem.1, max_eq_right E.lower_peak.peak_mem.1]
+  dsimp only
+  rw [E.upper_one,E.lower_one]
   norm_num
 
 theorem backward_one : E.backward 1 = stripWidth P 1 := by
