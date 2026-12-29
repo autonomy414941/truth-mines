@@ -3,7 +3,7 @@
 The public statement is unchanged. All analysis uses g itself,
 including in the second-order part of each estimate. Sections 1–2
 distinguish the proved horizon geometry from the remaining construction
-of the normalized field and its flat jets. Sections 3–4 give the checked
+of the transverse gauge and the flat jets. Sections 3–4 give the checked
 regular continuation theorem and the null estimate in its gauge. Section 5
 lists the obligations in the conditional reduction.
 
@@ -63,34 +63,82 @@ It needs no quotient causality assertion or prior Killing germ.
 
 ### Unit surface gravity and the transverse field
 
-Write Fρ=ρ fρ by smooth division. On the horizon fρ=f.
-Work modulo integer time translations so the horizon is compact and
-its smooth vector fields are complete. Put U=Lρ/Lρ⁰.
+The proof of `Surface.normalized` builds the field on the time cover.
+Let ℓ=Lρ⁰, b=1/ℓ, f=Nρ Fρ and X=T−bLρ. These formulas are used
+on the horizon, where b and f are positive. X is purely spatial,
+stationary and tangent. Its Lie derivative of q vanishes on tangent
+pairs by total geodesy and stationarity. `Surface.isometric`
+checks this using ambient derivatives and a radial retraction.
 
-On the lifted horizon U=T+Y with Y a time-independent Killing field
-of the Riemannian metric on the sphere. This follows from the tangential
-components of the Lie derivative of q and U⁰=1. On the quotient the U-flow
-is an isometry of dt² plus this sphere metric. Put
-k=fρ/(2Lρ⁰)−U(log Lρ⁰), so ∇_U U=kU. For its flow Φ define
+For the smooth estimates put P(t,x)=(0,x/|x|), with x spatial,
+and extend X to r>0 as r X(P). Its flow Φ preserves time and
+radius, commutes with P, and acts by isometries of
+dr²+dt²+P* q. The metric is positive by the spatial hypothesis.
+Every point has a compact invariant neighborhood. This is
+`Cylinder.Field.preserves` and `invariant_compact`. Pull b and
+a=−bf/2 back by P. Solve
 
-    H(p) = ∫_{−∞}^0 exp(−∫_s^0 k(Φ_u p) du) ds.
+    X B + a B + b = 0,
+    B(p) = ∫₀^∞ exp(∫₀ᵗ a(Φᵤ p) du) b(Φₜ p) dt.
 
-The integral in the exponent before negation is ≥ c|s|−C because
-fρ/(2Lρ⁰) has positive minimum and the log term telescopes. Every covariant
-derivative of k composed with Φ_u is uniformly bounded by isometry.
-Differentiation of the exponential therefore costs only a polynomial
-in |s| at each order. H is smooth, positive and stationary. Differentiating
-along the flow gives UH+kH=1. Thus V=HU has gravity **one**.
-This choice also avoids estimating high derivatives of the Lρ-flow.
+Here X also denotes the extension. In Lean the integral is the sum
+of its unit intervals. On each compact invariant neighborhood
+a≤−c<0. All derivatives of the isometries are bounded uniformly
+in time on this set. First bound the frames by metric comparison,
+then use the smooth local determination by first jets in
+`Returns.model` and a finite cover (`Discount.pullback_bounds`).
+The exponential on the nth interval costs at most a polynomial in n
+times exp(−cn) at each order, by the chain rule applied to the
+partial sums of the unit integrals. `Discount.Data.smooth` gives a
+smooth sum. It is positive and stationary. Translation of the
+series by one interval makes it a fixed point of the time-one
+affine evolution. Uniqueness among continuous fixed points follows
+from a maximum on each invariant compact. The evolution law now
+makes it a fixed point at every time. Differentiate at zero.
 
-Write ∇_A V=ω(A)V on the horizon. Curvature gives
-R(A,B)V=dω(A,B)V for tangent A,B. Trace in a null frame (V,N,eᵢ)
-with g(V,N)=1. The screen terms g(R(eᵢ,A)V,eᵢ) vanish and
-g(R(N,A)V,V)=0. Vacuum gives dω(V,A)=0, hence Lie_V ω=0 since
-ω(V)=1. Thus V preserves q+ω². Take the unique null N with
-g(N,V)=1, N orthogonal to ker ω. Since V is a positive multiple of Lρ, dρ(N)>0. Affine geodesics
-with initial velocity N give a uniform signed tube by compactness.
-Extend V by product transport. It commutes with T. In the tube coordinate
+Since TB=0, the equation on the horizon is Lρ B+(f/2)B=1.
+Thus V=B Lρ satisfies ∇_V V=V. This uses the radial gradient,
+so no derivative estimates on the flow of V enter the series.
+
+Write ∇_A V=ω(A)V on the horizon. This follows from total geodesy
+and nondegeneracy. Use the ambient extension
+ω(A)=(∇_A V)⁰/V⁰ near the horizon. To compute curvature,
+write ∇_A V=ω(A)V+dr(A)W there for arbitrary A with
+W=∇_p V−ω(p)V at p, using dr(p)=1. Differentiate in tangent
+directions on the horizon. For tangent A,B the extra second
+derivatives of r cancel by symmetry, giving
+R(A,B)V=dω(A,B)V. In the trace of A↦R(A,B)V subtract
+dr(A)p from A. The transverse contribution is zero because
+g(V,R(p,B)V)=0. The tangent part has trace dω(V,B) since
+dr(V)=0. Vacuum gives dω(V,B)=0. Differentiating ω(V)=1
+tangentially gives Lie_V ω=0 (`Surface.Seed.invariant`).
+
+Raise the ambient covector ω to O. The unique transverse null N
+with g(N,A)=ω(A) on all tangents is O−g(O,O)V/2. Indeed
+g(O,V)=1, g(V,V)=0, and two such choices differ by a multiple
+of V. In particular dr(N)=1/B>0.
+In `Tube.Spray.coordinates`, start the geodesic at time t and the
+given angle on r=1, with velocity N, and evaluate at affine parameter
+s=r−1. The position map fixes the horizon. Its differential on the
+face is I+(N−Nρ)⊗dr and is invertible by dr(N)>0. Apply the inverse
+function theorem near the time-zero sphere. As in §3 compactness of
+pairs gives a single injective neighborhood. If G is the local inverse
+there, the full inverse is G at the time-zero projection of the image
+followed by translation back by the image time. Verify the left inverse
+on a uniform band by requiring the source translated by minus its
+**image** time to lie in the original neighborhood. These steps give
+a signed, open product with s>0 exactly on the exterior by a uniform
+positive radial derivative. The width here may depend on the metric.
+
+`Tube.Spray.affine` pushes the velocities to this product.
+Carry V by keeping the base dynamics and fixing s, with the smooth
+complete base action given by `Cylinder.Field.complete`. The
+result is a stationary field Z and a `NormalFlow` in
+`Surface.Seed.product`. It agrees with V at s=0 and has the same
+acceleration there. Below we use V also for the product extension
+where no distinction is needed.
+
+In the tube coordinate
 s, g_ss=0, g_sA=ω_A by the geodesic equation. Consequently π=Lie_V g
 satisfies π_sμ=0 exactly. This uses no integrability of ker ω.
 
@@ -523,11 +571,10 @@ are internal steps. No germ, gauge or group is supplied by the user.
 
 The remaining construction is `NullGaugeGoal` in HorizonGerm.lean.
 
-1. Start at “Unit surface gravity” in §1. Construct the normalized
-   generator and the invariant transverse null direction. Build
-   the signed geodesic product, the smooth product flow and the
-   stationary fields. Solve the auxiliary transport equation with
-   zero data on the face. No exterior isometry is needed here.
+1. Start with `Surface.normalized` and `Surface.Seed.product` in §1.
+   Verify the transverse component of the deformation on the signed
+   tube and solve the auxiliary transport equation with zero data on
+   the face. No exterior isometry is needed here.
 2. Prove the tensor recursion of §2 and convert this to flatness
    in Cartesian components for the deformation. Only the value
    of the auxiliary form is required on the face. Its higher jets
