@@ -1,0 +1,843 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A vacuum vertex with shrinking conjugate depth},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A vacuum vertex\\[3pt] with shrinking conjugate depth\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A nonlinear test of local criteria for weak inextendibility\par}
+\bigskip
+
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\del}{\partial}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\vk}{\mathsf v}
+\newcommand{\suppp}{\mathop{\rm supp}}
+\noindent
+Can unbounded Weyl curvature in the whole setting of a
+one-sided vacuum diamond, even with collapse of the minimum
+conjugate depth at every approaching pole, force a trapped
+surface or rule out a continuous extension with locally
+square-integrable first derivatives? We give a negative
+answer at this level. The construction uses an exact sum
+in the polarized cylindrical wave equation and its full
+quadratic constraint. In the null lens calculation the
+first-order term cancels. The quadratic correction gives
+a nonzero focusing effect even on rays nearly parallel
+to the axis.
+
+\begin{thm}\label{main}
+There exist smooth complete vacuum data on $\R^3$ with smooth
+maximal globally hyperbolic development $M$, a continuous
+Lorentz extension of $M$ in $W^{1,p}_{\rm loc}$ for every
+$1\le p<6$, and a smooth timelike exit at a point $P$ such
+that the following all hold.
+\begin{enumerate}
+\item The strict chronological past of $P$ in the extension
+lies in $M$. In particular a whole local chronological
+diamond below $P$ is smooth vacuum in the future of
+the data. Curvature is unbounded there, even on the
+timelike axis approaching $P$.
+\item There is no smooth compact boundaryless strictly
+future trapped spacelike two-surface in $M$.
+\item For every sufficiently late pole $q\in I^-(P)$
+there is a past null ray from $q$ with a conjugate
+point $p$ to $q$ in the diamond. As $q\to P$ the
+rays can be chosen with both affine depth (normalized
+by a unit coordinate time speed at $q$) and
+$\TT(q)-\TT(p)$ tending to zero. Here $\TT$ is
+Lorentzian distance from the data surface, bounded
+in this region. Thus the infimum over directions tends
+to zero, even along arbitrary approaches within the
+strict past.
+\end{enumerate}
+\end{thm}
+
+The data are \emph{not asymptotically flat}. In fact
+Theorem~\ref{AF} below prevents even the entire chronological
+past of the tip from being embedded in a spacetime with
+the prescribed end geometry. Initial
+footprints here are not uniformly compact: static
+meridian points on $S$ with $r$ arbitrarily large are
+strictly below sufficiently late axis points. The point is the tip of a null boundary, not
+a spacelike tangent. This excludes an implication based
+only on the listed local hypotheses, even combined with
+smooth complete data, maximality and absence of trapping.
+It supplies no counterexample to generic strong cosmic
+censorship for asymptotically flat data.
+
+\section{The cylindrical waves}
+
+Write $r=(x^2+y^2)^{1/2}$ and $\phi$ for polar angle.
+Use the Einstein--Rosen metric
+\begin{equation}\label{metric}
+ g=e^{2(\gamma-\psi)}(-\dd t^2+\dd r^2)
+     +r^2 e^{-2\psi}\dd\phi^2+e^{2\psi}\dd z^2,
+\end{equation}
+where
+\begin{align}
+ \psi_{tt}-\psi_{rr}-r^{-1}\psi_r&=0,\label{wave}\\
+ \gamma_r=r(\psi_t^2+\psi_r^2),\qquad
+ \gamma_t&=2r\psi_t\psi_r,\qquad \gamma(t,0)=0.\label{constraint}
+\end{align}
+These are the usual polarized vacuum equations
+\cite{ER,BCM}. For example, with base
+$h=e^{2(\gamma-\psi)}(-\dd t^2+\dd r^2)$ and logarithmic
+warp factors $f=\log r-\psi$, $l=\psi$, the fibre
+equations are $\Delta_h f+\ip{df}{d(f+l)}_h=0$ and
+the same with $l$ in place of $f$, equivalent to
+\eqref{wave}. The base Ricci equation is
+$\Ric(h)=\mathrm{Hess}_h(f+l)+df^2+dl^2$,
+which follows by substituting \eqref{constraint} and
+\eqref{wave}. Integrating the first equation of
+\eqref{constraint} gives the second by \eqref{wave}
+and regularity at the axis.
+
+Take a nonzero nonnegative $F\in C_c^\infty((-1,1))$ and
+put
+\begin{equation}\label{U}
+ U(s,\rho)=\frac1\pi\int_0^\pi F(s+\rho\cos\theta)\dd\theta .
+\end{equation}
+It solves \eqref{wave} by averaging plane waves, and
+is smooth and even in signed radius. For $n$ sufficiently
+large set
+\begin{equation}\label{sizes}
+ d_n=2^{-n},\quad t_n=-d_n,\quad
+ w_n=\exp(-8^n),\quad a_n=d_n^{-3}\sqrt{w_n},
+ \qquad R_n=w_n d_n^{-2}.
+\end{equation}
+In particular
+\[
+ w_n\ll R_n\ll a_n^2 d_n\ll d_n,\qquad
+ a_n^2/R_n=d_n^{-4},\qquad
+ \sum_{k>n}a_k=o(R_n/d_n).
+\]
+Use
+\begin{equation}\label{psi}
+ \psi(t,r)=\sum_n a_n U\left(\frac{t-t_n}{w_n},
+                                      \frac r{w_n}\right).
+\end{equation}
+With $u=t-r$, $v=t+r$ take $M=\{v<0\}$.
+The sum is locally finite there since $U=0$ if
+$|s|>\rho+1$ for $\rho\ge0$. The radial integral defining
+$\gamma$ is also locally finite. The metric is smooth
+vacuum, including at the axis where $\gamma$ is smooth
+even and $O(r^2)$.
+
+\subsection{Bounds for one wave}
+
+Use $C$ for constants depending on $F$. The following
+bounds on the full half-plane will be useful:
+\begin{align}
+ |U_s|+|U_\rho|
+ &\le \frac{C\,\mathbf1_{\{|s|\le\rho+1\}}}
+ {(1+\rho)^{1/2}(1+||s|-\rho|)^{3/2}},\label{env}\\
+ |(\del_s\pm\del_\rho)U|
+ &\le C(1+|s\pm\rho|)^{-3/2},\label{null1}\\
+ \sqrt{\rho}|(\del_s\pm\del_\rho)U|
+ &\le C(1+|s\pm\rho|)^{-1}.\label{null2}
+\end{align}
+For $\rho\le4$ these follow from smoothness and support.
+For larger $\rho$ write
+\[
+ U=\frac1\pi\int_{s-\rho}^{s+\rho}
+ \frac{F(b)\dd b}{\sqrt{(s+\rho-b)(b-s+\rho)}}.
+\]
+When both endpoint distances from $0$ exceed $2$ and
+the integral is nonzero, differentiate the kernel. With
+$h=1+\rho-|s|$ the smaller factor is comparable to $h$
+and the larger to $\rho$. Each derivative with respect
+to just one endpoint costs the reciprocal of its own
+factor. This gives all three estimates there. Within
+$2$ of one endpoint the angular interval in \eqref{U}
+has length $O(\rho^{-1/2})$. The derivative corresponding
+to the \emph{other} endpoint gains another $\rho^{-1}$
+from $1\pm\cos\theta$ in differentiating the integrand.
+This proves the bounds.
+
+For later use on the incoming edge at $s=-\rho+b$ with
+$b$ in a bounded interval, define
+\[
+ H(b)=\frac1{\pi\sqrt2}\int_{-\infty}^b
+                        \frac{F(c)}{\sqrt{b-c}}\dd c .
+\]
+Then as $\rho\to\infty$
+\begin{equation}\label{edge}
+ U(-\rho+b,\rho)=\rho^{-1/2}
+           (H(b)+O(\rho^{-1})).
+\end{equation}
+This holds through any fixed $b$ derivatives and the
+remainder inside the parentheses gains a power of
+$\rho^{-1}$ per $\rho$ derivative at fixed $b$.
+Substitute $c=b-l$ in the integral and expand the smooth
+factor $(2-l/\rho)^{-1/2}$ on bounded $l$. There is
+a corresponding expansion at $s=\rho+b$ with
+$\int_b^\infty F(c)(c-b)^{-1/2}\dd c$ in place of
+the integral. Neither $H'$ nor $H''$ vanishes identically.
+
+\section{The extension and the Cauchy surface}
+
+Use \eqref{psi} on the whole spacetime and define $\gamma$
+there by the radial integral, first using partial sums.
+Equation~\eqref{env} gives a uniform bound
+\[
+ \sup_t\left(\int_0^\infty r
+   (|\del_t\psi_n|^2+|\del_r\psi_n|^2)\dd r\right)^{1/2}
+          \le C a_n
+\]
+for the $n$-th summand. In particular $\psi,\gamma$ are
+bounded and continuous on the full space by uniform
+convergence, also for $\gamma$ by the norm difference
+estimate for the squared radial energies.
+Moreover uniformly in $t$,
+\begin{equation}\label{axis}
+ \sqrt{\gamma(t,r)}
+ \le C\sum_n a_n \min(1,r/w_n)\le C_\sigma r^\sigma
+ \quad(0<\sigma<1/2).
+\end{equation}
+Use the pointwise derivative bound $Ca_n/w_n$ for the
+first step. The series $\sum a_n w_n^{-\sigma}$ converges.
+
+Here are the Sobolev estimates on bounded coordinate sets.
+For $4<p<6$ the $L^p$ norm to the power $p$ of
+$\del\psi_n$ is bounded by
+\[
+ C_p a_n^p w_n^{3-p}\int_0^\infty
+              \rho(1+\rho)^{-p/2}\dd\rho
+       \le C_p d_n^{-3p} w_n^{3-p/2}
+\]
+by \eqref{env}, integrating first in $s$. Also
+$\sqrt r\,\del\psi_n$ has $L^{2p}$ norm to the
+power $2p$ bounded for $p\ge1$ by
+$C_p a_n^{2p} w_n^{1-p}=C_p d_n^{-6p}w_n$ using
+\eqref{null2} and integrating first in $t$.
+These estimates are summable even after taking roots.
+Thus both quadratic right sides of \eqref{constraint}
+converge in $L^p_{\rm loc}$ for all finite $p\ge1$.
+For the transverse metric in Cartesian coordinates the
+remaining term is $e^{-2\psi}(e^{2\gamma}-1)\dd r^2$.
+Differentiating the angular projector costs
+$C\gamma/r$, uniformly controlled in every finite local
+moment by \eqref{axis}. Passing from partial sums proves
+the asserted $W^{1,p}_{\rm loc}$ regularity for $p<6$.
+The metric is continuous nondegenerate at the axis.
+In particular $t\mapsto(t,0,0,0)$ is a smooth timelike
+exit to $P=(0,0,0,0)$.
+
+Every future causal curve satisfies $|dr|\le dt$,
+so $v$ is nondecreasing and the strict past of $P$
+is contained in $M$. All Cartesian speeds in time
+parameter are uniformly bounded by \eqref{metric}.
+In $M$ the hypersurface
+\[
+ S=\{t=-\sqrt{1+r^2}\}
+\]
+is smooth spacelike and Cauchy. In fact along an
+inextendible causal curve $t$ tends to $-\infty$ to
+the past and $v$ tends to $0$ to the future, since
+otherwise the speed bounds give an interior endpoint
+at finite limiting time. The function $t+\sqrt{1+r^2}$
+is strictly increasing and positive near the future
+endpoint. To the past $v$ stays bounded above by a
+negative constant and $\sqrt{1+r^2}-r$ tends to zero
+when $r$ tends to infinity. This gives the negative
+sign for sufficiently early times also when $r$ ranges
+between small and large values. The induced metric
+dominates a positive constant times
+\[
+ \frac{\dd r^2}{1+r^2}+r^2\dd\phi^2+\dd z^2 ,
+\]
+so $S$ is complete. It is uniformly comparable to the
+displayed product of a hyperbolic plane and a line.
+In particular the exponential lower volume growth
+precludes standard asymptotic flatness.
+
+Let $\TT$ denote distance from $S$ on its future side.
+Then $\TT\le C$. Indeed every causal length is at most
+$C$ times the flat length of its projection to $(t,r)$,
+bounded by the endpoint flat separation. In the past
+wedge $t<-r$ the reversed radial Minkowski proper time
+$\sqrt{t^2-r^2}$ decreases along such paths at a rate
+at least the length density of the projection. It starts
+at one. Moreover $\TT$ has a single limit as $q\to P$
+within $I^-(P)$. Take the increasing limit on the
+vertical to $P$. For each fixed $q\ll P$ late points
+of the vertical are timelike above it by openness of
+the strict chronology; the connecting curves stay
+in $M$ by monotonicity of $v$. Conversely, any fixed
+vertical point below $P$ is strictly below all sufficiently
+nearby approaching points by the same argument.
+Here chronology in the extension can use piecewise
+smooth strictly timelike curves.
+
+\section{Smooth maximality}
+
+We prove that $M$ is already the smooth maximal globally
+hyperbolic development of the indicated data. The
+distinction between an actual maximal development and
+a truncated smooth solution matters here.
+
+\subsection{A uniform geodesic comparison}
+
+The null derivative estimates imply
+\begin{equation}\label{major}
+ |\psi_u|+|\gamma_u|\le B_-(u),\qquad
+ |\psi_v|+|\gamma_v|\le B_+(v),\qquad B_\pm\in L^1(\R),
+\end{equation}
+for $r>0$. Indeed \eqref{null1} yields a sum of majorants
+with $L^1$ costs $C a_n$, and \eqref{null2} gives
+majorants for $\sqrt r\,|\psi_{u,v}|$ with $L^2$
+costs $C a_n$. Use
+$\gamma_v=2r\psi_v^2$, $\gamma_u=-2r\psi_u^2$.
+
+Write $A=e^{\gamma-\psi}$. For a future unit timelike
+geodesic with proper time parameter, the momenta
+$p_z=e^{2\psi}\dot z$, $p_\phi=r^2 e^{-2\psi}\dot\phi$
+are constant. Put
+\[
+ Z=p_z^2e^{-2\psi},\quad B=p_\phi^2 e^{2\psi}/r^2,\quad
+ J=1+Z+B=A^2\dot u\dot v,\quad P_t=A^2\dot t .
+\]
+The time equation gives
+\[
+ \dot P_t=\gamma_t J-\psi_t(1+2Z),\qquad
+ \left|\frac d{ds}\log P_t\right|
+ \le C(B_-(u)\dot u+B_+(v)\dot v).
+\]
+For the first formula differentiate $-g(\partial_t,\dot c)$.
+For the second use $1+2Z\le2J$ and
+$J/P_t=2\dot u\dot v/(\dot u+\dot v)$.
+Thus $P_t$ stays bounded above and below by fixed
+multiples of its initial value on the whole geodesic.
+At axis crossings use continuity on the adjacent intervals.
+With zero angular momentum the motion lies in a fixed
+meridian by reflection symmetry and uniqueness, and axis
+crossings are isolated unless the curve lies on the axis,
+where the same estimate follows directly by \eqref{null1}.
+In all cases the monotone-coordinate integral in
+\eqref{major} is counted only once. Hence timelike
+geodesics are past complete. A future one leaving at
+finite proper time has a coordinate endpoint with $v=0$,
+and $p_\phi\ne0$ forces $r$ there strictly positive.
+For the null rays used below the same comparison holds
+with $J=Z+B$ and $1+2Z$ replaced by $2Z$ whenever
+$J>0$.
+
+\subsection{The incoming fronts away from the axis}
+
+No timelike geodesic with endpoint $r_*>0$, $v=0$ can
+continue in a smooth extension. Indeed $\dot t$ is
+bounded and $\dot u,\dot v$ have positive lower bounds
+near that endpoint by the normalization. The Christoffel
+symbols are integrable along the curve there by
+\eqref{major}. Thus any parallel frame and its inverse
+are bounded in coordinates on this last part. But the
+component
+\begin{equation}\label{vv}
+ R_{vzvz}=-e^{2\psi}\left(\psi_{vv}+3\psi_v^2
+                                      -2\gamma_v\psi_v\right)
+\end{equation}
+up to curvature sign is unbounded along it.
+
+For detail choose $b_0$ with $H''(b_0)\ne0$ in
+\eqref{edge} and evaluate when $v=t_n+w_n b_0$.
+On a compact interval of positive radii about $r_*$,
+the $n$-th wave contributes
+\[
+ \del_v^j \psi_n=
+       \frac{a_n w_n^{1/2-j}}{\sqrt r}
+          (H^{(j)}(b_0)+O(w_n)),\qquad j=1,2,
+\]
+using $\del_v$ at fixed $u$, so that $\del_v r=1/2$.
+Later waves vanish there. All earlier waves together
+give bounded contributions to these two derivatives:
+for sufficiently large $k<n$ the incoming endpoint
+distance is comparable to $d_k$, the other endpoint
+is a fixed distance away, and differentiating the kernel
+gives $C a_k w_k d_k^{-1/2-j}$, summable. Finitely many
+remaining terms are smooth with fixed bounds. Thus the
+second derivative has size comparable to $d_n^{-3}/w_n$
+and $|\psi_v|\le C(1+d_n^{-3})$, proving the assertion
+even with the cubic term in \eqref{vv}. Bounded curvature
+in a parallel frame of a continuing geodesic is impossible.
+
+If the embedding in the smooth maximal development of
+$S$ were proper, a timelike curve through $S$ would have
+a first exit on one side, by the Cauchy property in the
+larger solution. At such an exit there is also a finite
+timelike geodesic exit, and one can vary its initial
+phase in an open set. To verify this, take a short
+timelike segment from an interior point to a point
+strictly beyond the exit along the curve, in a convex
+normal neighbourhood. The latter point and a neighbourhood
+are outside $M$. Indeed $M$ is causally convex in any
+Cauchy development extension: a maximal segment in $M$
+of an inextendible causal curve there meets $S$,
+so two separated visits would give two Cauchy crossings.
+The same argument excludes any return after the first
+exit. The connecting geodesics to the exterior neighbourhood
+supply the open phases, allowing variation also of the
+interior endpoint. Past exits contradict completeness;
+for future exits choose $p_\phi\ne0$, contradicting
+\eqref{vv}. This proves maximality by geometric
+uniqueness \cite{CBG}.
+
+\subsection{An expansion barrier and curvature at the tip}
+
+On any smooth closed spacelike two-surface in $M$,
+$u=t-r$ has a minimum at a point with $r>0$. At the
+axis the two opposite tangent variations would require
+$dt(V)=0$ and $dx(V)=dy(V)=0$ for every tangent $V$,
+impossible for a two-plane. Off the axis,
+$\nabla u=-A^{-2}(\del_t+\del_r)$ is past null, and
+the future generator $-\nabla u$ has expansion
+$A^{-2}/r>0$ on its level, since the screen area
+density is $r$. At a minimum, tracing the ambient
+Hessian over the tangent plane gives $-A^{-2}/r$,
+independent of a tilt along the generator by the
+eikonal equation. For a strictly future trapped surface
+the mean curvature vector (trace of the normal component
+of $\nabla_V W$) is past timelike, so its pairing with
+$\nabla u$ is negative. The surface Laplacian of $u$
+would be negative at its minimum. This excludes the
+claimed trapping.
+
+On the axis $\gamma=0$, $\psi_r=0$, and up to sign
+$R_{tztz}=-e^{2\psi}(\psi_{tt}+2\psi_t^2)$ there by
+the same warped metric calculation. Choose $b$ with
+$F''(b)\ne0$ and take $t=t_n+w_n b$. The first term
+in parentheses has size comparable to $a_n/w_n^2$
+and dominates the second. In fact the axis curvature
+peaks grow faster than every fixed power of $d_n^{-1}$.
+All these events are in the strict past of $P$ and
+to the future of any fixed earlier axis point nearby.
+
+\section{The lens seen from every late pole}
+
+Fix $n$ large and abbreviate $a=a_n$, $w=w_n$,
+$d=d_n$, $R=R_n$, $t_0=t_n$. Put
+\[
+ \delta=w/R=d^2,\quad \theta=R/d,\quad
+ \lambda=a\sqrt{\delta}.
+\]
+These are three distinct small parameters.
+In particular $\theta=o(a)$ and $\lambda=o(a)$.
+For any $q$ in the strict past sufficiently close to
+$P$, rotate the meridian so that $q$ has $y=0$ and
+$x_q\ge0$. Require
+\begin{equation}\label{near}
+ |t_q|\le d^2,\qquad x_q\le d R .
+\end{equation}
+The ray from $q$ used below lies in this meridian.
+Use signed $x$, so $r=|x|$. Its time-parametrized
+slope $\vk=dx/dt$ at $q$ is $-\theta$, and its $z$
+velocity is chosen by the null condition with positive
+sign. This makes $p_z\ne0$. We follow it backwards,
+writing all derivative formulas in increasing time.
+
+\subsection{Reaching the first edge}
+
+On the meridian the metric is conformal to
+$e^{2m}(-\dd t^2+\dd x^2)+\dd z^2$, $m=\gamma-2\psi$.
+In this representative the projection to $(t,x)$
+is a timelike geodesic. Its slope equation is
+\begin{equation}\label{ray}
+ \frac d{dt}\operatorname{arctanh}\vk=-m_x-\vk m_t .
+\end{equation}
+All profile functions are even in signed $x$.
+The ray extends to $t=t_0-d/4$ by the past speed bounds
+and the geodesic equation in the smooth region. For
+$|\vk|\le1/4$, both $u,v$ have derivatives between
+$3/4$ and $5/4$ almost everywhere. On any such segment
+\eqref{major} bounds the total variation of rapidity
+from a tail of packets by a constant times the sum of
+their amplitudes plus its square, provided only those
+packets occur. For this statement the bounds apply
+pointwise to $\gamma_t,\gamma_x$ via the quadratic
+constraints at the points of the ray.
+
+Throughout the segment the earlier packets $k<n$ are
+absent under this slope bootstrap: $|x|\le
+dR+(5d/4+d^2)/4$, and $d_k\ge2d$. Hence the bound
+by $C\sum_{k\ge n}a_k$ closes by continuity.
+Before meeting the $n$-th packet, tracing into the
+past, one has
+$\vk=-\theta+O(\sum_{k>n}a_k)=-\theta+o(\theta)$.
+The first possible contact is where $t-t_0=|x|+w$,
+since on the later side this packet vanishes. This
+crossing exists between $t_0$ and $t_q$ and is unique
+by the slope bound. At contact
+\[
+ x=x_q+(\theta+o(\theta))(t_q-t)=R(1+o(1)).
+\]
+Indeed $t-t_0=O(R+w)$ follows first from the slope
+estimate before contact and \eqref{near}. Over
+$I=[t_0-2R,t_0+2R]$ the preliminary bound
+$|\vk|\le\theta+C a=o(1)$ now gives uniformly
+\begin{equation}\label{position}
+ x=R(1+o(1)).
+\end{equation}
+On $J=[t_0-d/4,t_0+d/4]$ no packet other than $n$
+occurs, even in the radial integral for $\gamma$.
+Indeed the slope and \eqref{position} give
+$|x|\le (1+o(1))R+o(1)|t-t_0|$, while the distances
+to the other packet times are at least $d/4$.
+Outside $I$ in $J$ even the $n$-th packet vanishes,
+and the metric is exactly flat there near the ray.
+This includes any subsequent signed axis crossing.
+
+\subsection{Two edges and a cancellation}
+
+Along $I$ write
+\[
+ \mathcal I=\int_I \psi_t(t,x(t))^2\dd t .
+\]
+The estimates needed are
+\begin{align}
+ c\,a^2/R\le \mathcal I&\le C\,a^2/R,\qquad
+ \int_I\psi_x^2\dd t=\mathcal I+o(a^2/R),
+ \label{I}\\
+ \int_I(|\psi_x|+|\psi_t|)\dd t&\le C\lambda,\qquad
+ \sup_I|\vk|+\int_I|\vk'|\dd t
+       \le C(\theta+\lambda+a^2)=o(a).
+ \label{variation}
+\end{align}
+In fact \eqref{env} bounds the two derivatives by
+\[
+ \frac{C a}{\sqrt{wR}}\left(1+
+       \frac{\big||t-t_0|-x(t)\big|}{w}\right)^{-3/2}.
+\]
+On each half the argument before the outer absolute
+value is monotone with speed comparable to one.
+This proves the upper bounds for the integrals and
+then the slope estimate from \eqref{ray}, since
+the two $\gamma$ derivatives cost $O(a^2)$ in $L^1$.
+For the lower bound use \eqref{edge} on a bounded
+interval of $(t+x(t)-t_0)/w$ where $|H'|$ is positive
+and bounded below. For the difference of the two
+squared integrals restrict first to where the endpoint
+variable on each half has magnitude at most $K$.
+As $n\to\infty$, $\psi_x$ there differs from $\psi_t$
+at the incoming edge, or from $-\psi_t$ at the outgoing
+edge, by $o(a/\sqrt{wR})$ for fixed $K$, from the
+factor $1\mp\cos$ as in \eqref{null1}. The omitted
+squares cost $O(K^{-2}a^2/R)$. This proves \eqref{I}.
+
+The absolute integral in \eqref{variation} need not
+be $o(a^2)$. But the signed integral satisfies
+\begin{equation}\label{cancel}
+ \int_I\psi_x(t,x(t))\dd t=o(a^2).
+\end{equation}
+Indeed with $c=\cos\vartheta$ write the integrand
+from \eqref{U} as the angular mean of
+\[
+ \frac{ac}{1+\vk c}\frac d{dt}
+     F\left(\frac{t-t_0+x(t)c}{w}\right).
+\]
+At both endpoints $F$ vanishes for every direction.
+Integration by parts bounds the result by
+$C a\int_I|\vk'|\dd t=o(a^2)$.
+The other linear term $\int_I\vk\psi_t\dd t$ is
+$o(a^2)$ by \eqref{variation}. From \eqref{constraint}
+and \eqref{I},
+\[
+ \int_I\gamma_x\dd t=2R\mathcal I+o(a^2),\qquad
+ \int_I|\gamma_t|\dd t=O(a^2).
+\]
+Consequently with $-$ and $+$ denoting the earlier
+and later ends of $I$, \eqref{ray} gives
+\begin{equation}\label{kick}
+ \vk_+-\vk_-=-2R\mathcal I+o(a^2).
+\end{equation}
+Replacing rapidities by slopes costs $o(a^2)$ by
+\eqref{variation}. Also $x_+-x_-=o(a)R$.
+All little-oh estimates are uniform over the poles
+satisfying \eqref{near}.
+
+\subsection{The angular Jacobi equation}
+
+Use future increasing affine parameter $s$ for $g$
+with $p_z=1$. Write $b=dt/ds$. The null constraint
+gives
+\[
+ b=e^{-\gamma}(1-\vk^2)^{-1/2}.
+\]
+On $I$, $b=1+O(a^2)$ by the single-wave energy bound,
+and at the ends $b_\pm=1+o(a^2)$.
+The rotational Killing field on $I$ is an angular
+Jacobi field of length $j=x e^{-\psi}$. Its unit
+direction is parallel along the meridian by the
+warped product formula. The parallel direction
+extends over all $J$ by parallel transport, including
+any axis crossing in the flat regions. Let $V$ be
+the tidal component in this direction, with scalar
+Jacobi equation $j''+Vj=0$ in affine parameter.
+On $I$ the field is nonvanishing and
+\[
+ \int_I V\dd s=
+ -[j'/j]_-^+ - \int_I (j'/j)^2\dd s,\qquad
+ j'/j=b\left(\vk/x-\psi_t-\vk\psi_x\right).
+\]
+The bracket is $-2\mathcal I+o(a^2/R)$. Indeed the
+wave derivatives vanish at the endpoints, so use
+\eqref{kick} divided by $R(1+o(1))$, and the error
+from changing $x_-$ to $x_+$ costs at most
+$C|\vk_-||x_+-x_-|/R^2=o(a^2/R)$.
+The squared integral is $\mathcal I+o(a^2/R)$:
+the $L^2(\dd t)$ norms of $\vk/x,\vk\psi_x$ are
+$o(a/\sqrt R)$, and $b\to1$. Hence
+\begin{equation}\label{lens}
+ \int_I V\dd s=\mathcal I+o(a^2/R)\ge c' d^{-4}.
+\end{equation}
+In particular the nonlinear change in slope and
+the squared logarithmic derivative do not cancel.
+We use no sign condition on pointwise curvature.
+
+\subsection{A conjugate point from the prescribed pole}
+
+Choose a scalar cutoff equal to one on $I$ and zero
+outside $J$, linear in affine parameter on the two
+ramps. The affine length of either ramp is comparable
+to $d$ since the metric there is flat and the slope
+small. Use this cutoff times the angular unit field
+as screen variation on the null segment between the
+pole and the early end of $J$. Its index is at most
+\[
+ C/d-c' d^{-4}<0
+\]
+by \eqref{lens}, since the rest of $J$ is flat.
+Thus there is a conjugate point to the pole on this
+segment. Indeed without one the Jacobi matrix with
+vertex at the pole is invertible away from it, and
+the usual completion of the square by its symmetric
+logarithmic derivative gives nonnegative index for
+all compactly supported variations. One can smooth
+and shorten the ramps slightly to have such support.
+
+The whole segment has coordinate and normalized
+affine length $O(d)$ by the speed and slope bounds
+and boundedness of $\gamma$. It lies in $I^-(P)$:
+the endpoint $q$ is strictly below $P$ and the preceding
+null segment can be pushed up in the smooth interior
+to a point slightly above $q$ still strictly below
+$P$. It is above any fixed earlier axis point for
+all large $n$ and $q$ sufficiently near $P$.
+Condition~\eqref{near} holds for all sufficiently close
+poles at each fixed $n$. We can therefore take
+$n\to\infty$ as $q\to P$. The common limit of $\TT$
+in this chronological past gives the conjugate-depth
+assertion in Theorem~\ref{main}.
+
+\section{Why the initial surface cannot just be replaced}
+
+The hyperbolic volume growth of one Cauchy surface alone
+does not answer whether another could be asymptotically
+flat. We prove a stronger statement which does not assume
+that the whole spacetime has been embedded.
+
+\begin{thm}\label{AF}
+Let $\mathcal P=I^-(P)$, with the strict chronology in
+the constructed extension. There is no smooth open
+isometric embedding of $\mathcal P$ in a smooth spacetime
+having a complete smooth spacelike Cauchy surface $S'$ with
+finitely many standard asymptotically flat ends and a
+compact core, with
+\[
+ h_{ij}-\delta_{ij}=O(\varrho^{-1}),\qquad
+ \partial h=O(\varrho^{-2}),\qquad K=O(\varrho^{-2})
+\]
+in their exterior radii $\varrho$. The ambient spacetime
+need not be vacuum.
+\end{thm}
+
+\begin{proof}
+Assume such an embedding, orienting the target in time
+accordingly. The image is a past set. Indeed all past
+timelike geodesics in $\mathcal P$ are complete since
+$\mathcal P$ is a past set in $M$ and $M$ is past
+timelike complete. Thus past timelike geodesic segments
+in the target starting in the image remain in it by
+uniqueness; concatenate such segments to obtain the
+claim. In particular points in the image whose original
+$t$ tends to $-\infty$ cannot accumulate in the target.
+From a putative accumulation point choose a fixed
+point in its strict past. This point is in the image
+and is chronologically below a subsequence also in
+the image, contradicting monotonicity of $t$.
+
+Use the meridian $x=r>0,\ y=z=0$. Its whole region
+$t<-r$ belongs to $\mathcal P$, since one may reach
+the axis strictly before $P$ at any fixed radial speed
+sufficiently close to one and then go up the axis.
+Each static line $r=\mathrm{const}>0$ is inextendible
+in the target. To the past this follows from the
+preceding paragraph. To the future the integral of
+the coordinate connection along this line is finite
+by \eqref{major}. Thus a parallel frame and its inverse
+remain bounded. If there were a target endpoint, the
+curve would have finite coordinate length on a final
+piece in a regular local time chart there, by the
+causal speed bound. The same frame would therefore
+be bounded in that chart as well. Smooth target
+curvature would contradict \eqref{vv} along the
+static line, where exactly the same incoming-edge
+argument applies.
+
+The crossings with $S'$ consequently form a smooth
+curve $t=f(r)$ for all $r>0$ with $|f'|<1$ and
+$f(r)<-r$. It escapes every compact set since
+$t\to-\infty$, and its $S'$-arclength $s$ tends to
+infinity by completeness. In fact its intrinsic
+acceleration is controlled by the extrinsic curvature
+of $S'$. Let $V$ be its unit tangent for increasing
+$r$. The meridian is totally geodesic (fixed by
+reflections), so $\nabla_V V=\kappa W$, where $W$
+is the unit future normal to $V$ in the meridian.
+For the future unit normal $N$ to $S'$ this gives
+\[
+ |\kappa|\le |K(V,V)|,\qquad
+ |\nabla^{S'}_V V|^2=|K(V,V)|^2-\kappa^2\le |K|^2 .
+\]
+No relative normal bound is needed.
+
+Eventually the curve stays in one end, where
+$\varrho\to\infty$. There
+\[
+ \frac{d^2}{ds^2}\varrho^2
+ =\mathrm{Hess}_{h}(\varrho^2)(V,V)
+           +d(\varrho^2)(\nabla^{S'}_V V)
+ =2+O(\varrho^{-1}).
+\]
+Thus $\varrho\ge c s$ for large $s$ and
+$\int^\infty|\kappa|\dd s<\infty$.
+In the meridian orthonormal frame
+$A^{-1}\partial_t,A^{-1}\partial_r$, write
+$V=(\sinh\beta,\cosh\beta)$.
+The connection one-form, up to sign convention, is
+\[
+ (\partial_r\log A)\dd t+(\partial_t\log A)\dd r
+   =-(\partial_u\log A)\dd u+(\partial_v\log A)\dd v .
+\]
+Its absolute integral on the curve is finite by
+\eqref{major}, since $u=f(r)-r$ decreases and
+$v=f(r)+r$ increases. The equation for the signed
+geodesic curvature thus gives finite total variation
+of $\beta$. But $f'(r)=\tanh\beta$ now stays bounded
+away from $-1$, contradicting $f(r)+r<0$ for every
+$r$. This proves the theorem.
+\end{proof}
+
+The last argument applies to other past-complete regions
+with such a totally geodesic timelike meridian, the same
+integrable connection bound and an inextendible static
+edge. It concerns an \emph{entire past}. It does not
+forbid embedding a finite diamond or changing the
+geometry farther down the incoming null generators.
+
+\section{Scope of the example}
+
+The small angular set of nearly axial directions
+matters. The conclusion concerns the \emph{minimum}
+over the sky. It is consistent with square-integrable
+tidal primitives on almost every regular arriving
+geodesic in \cite{Tides}. The entire wave is a
+solution of the nonlinear vacuum equations on the
+past side, not a linearized tidal profile. No claim
+of smooth vacuum evolution across the missing face
+is made.
+
+In particular, a local implication taking unbounded
+curvature in the strict past diamond, smoothness at
+each interior pole, shrinking minimum conjugate depth
+and the vacuum focusing equations to either a closed
+strictly trapped surface or failure of every weak
+extension cannot hold under just these hypotheses.
+A proof in the asymptotically flat problem using a
+general vacuum diamond would have to use more, for
+example the origin of the pulses on an asymptotically
+flat surface, a quantitative angular condition, a
+global bound on causal access, or a genuine instability
+under variation of data. The example does not address
+a variational minimum over a full open set of data.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ER} A.~Einstein and N.~Rosen,
+\emph{On gravitational waves}, J.\ Franklin Inst.\
+\textbf{223} (1937), 43--54.
+\bibitem{BCM} B.~K.~Berger, P.~T.~Chru\'sciel and
+V.~Moncrief, \emph{On \textquotedblleft asymptotically flat\textquotedblright\
+space-times with $G_2$-invariant Cauchy surfaces},
+\href{https://arxiv.org/abs/gr-qc/9404005}{arXiv:gr-qc/9404005}.
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch,
+\emph{Global aspects of the Cauchy problem in general
+relativity}, Comm.\ Math.\ Phys.\ \textbf{14} (1969),
+329--335.
+\bibitem{Tides} Companion paper \emph{Tidal forces
+at a continuous exit with square-integrable connection}, \texttt{tidal.tex}.
+\end{thebibliography}
+\end{document}
