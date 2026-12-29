@@ -9,8 +9,10 @@ public import Mathlib.GroupTheory.GroupAction.ConjAct
 
 The canonical conjugation maps for a normal subgroup, their multiplication
 law and triviality on subgroup elements, and the restriction into the
-invariant subgroup. These definitions and proofs were formerly private
-to the finite-layer Selmer control theorem.
+invariant subgroup. These definitions and proofs are extracted from the
+finite-layer Selmer control theorem. Six conjugation declarations were
+already public in its former namespace; existing consumers migrate directly
+to the canonical cohomology home.
 -/
 
 @[expose] public noncomputable section

@@ -9,9 +9,10 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.Quotien
 # The continuous five-term inflation–restriction sequence
 
 Reference: Neukirch–Schmidt–Wingberg, Cohomology of Number Fields,
-second edition, I §6, Proposition 1.6.6. The connecting map is the
-cohomology class of the descending coboundary (with the positive
-coboundary convention); all terms are the native continuous cohomology
+second edition, I §6, Proposition 1.6.6 (transgression) and the first
+sequence of Proposition 1.6.7 (five-term exactness). The connecting map
+is the cohomology class of the descending coboundary, with the positive
+coboundary convention; all terms are the native continuous cohomology
 objects. The normal subgroup can be any closed normal subgroup, not
 necessarily open.
 -/
@@ -29,6 +30,23 @@ set_option backward.isDefEq.respectTransparency false
 
 open ContinuousCocycles ContinuousBoundaries ContinuousClassAdd
 open ContinuousCoboundaryConverse ContinuousRepresentability
+
+section NativeInflationDegreeTwo
+
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    (A : Rep.{0,0,0} ℤ G) (N : Subgroup G) [N.Normal]
+
+/-- Degree-two inflation is the native continuous cohomology map along the
+quotient projection and the genuine inclusion of invariant coefficients,
+provided by the existing quotient-invariants adjunction counit. -/
+def nativeInflationTwo :
+    continuousCohomology (k := ℤ) (G := G ⧸ N) 2 (discreteTopRep (A.quotientToInvariants N)) ⟶
+      continuousCohomology (k := ℤ) (G := G) 2 (discreteTopRep A) :=
+  _root_.ContinuousCohomology.map (k := ℤ) (G := G ⧸ N) (H := G)
+    ⟨QuotientGroup.mk' N,QuotientGroup.continuous_mk⟩
+    (discreteTopHom ((quotientInvariantsAdjunction (k := ℤ) N).counit.app A)) 2
+
+end NativeInflationDegreeTwo
 
 section Normalize
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -422,9 +440,22 @@ theorem witnessClass_add {x x' : nativeRestrictionInvariants A N}
 
 end NativeTransgressionConstruction
 
+end NativeTransgressionData
+
 open NativeTransgressionConstruction
 
-/-- The canonical positive-coboundary transgression on native continuous cohomology. -/
+section NativeTransgressionMap
+
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [ZeroDimensionalSpace G]
+    (A : Rep.{0,0,0} ℤ G) (N : Subgroup G) [N.Normal] [hN : IsClosed (N : Set G)]
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+
+include hA hN
+
+/-- The canonical transgression on native continuous cohomology with the
+positive coboundary sign: its value is the quotient class of `δy(g,h) =
+A.ρ g (y h) - y (g*h) + y g` for an extending cochain. -/
 def nativeTransgression :
     nativeRestrictionInvariants A N →+
       continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) where
@@ -440,8 +471,22 @@ def nativeTransgression :
       transgressionValue_eq N A hA a,transgressionValue_eq N A hA b,
       witnessClass_add]
 
-/-- The transgression sends a class represented by z to the degree-two
-class of the descending coboundary of any mixed extending cochain y. -/
+end NativeTransgressionMap
+
+section NativeTransgressionData
+
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [ZeroDimensionalSpace G]
+    (N : Subgroup G) [N.Normal] [hN : IsClosed (N : Set G)]
+    (A : Rep.{0,0,0} ℤ G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+
+include hA hN
+
+/-- The transgression sends an invariant class represented by z to the
+native degree-two class of the positive descending coboundary of any
+locally constant cochain y extending z, whenever that coboundary descends
+to the stated quotient cocycle d. The mixed identities follow from descent. -/
 theorem nativeTransgression_eq_residual
     (x : nativeRestrictionInvariants A N)
     (z : cocycles₁ (Rep.res N.subtype A)) (y : G → A)
@@ -455,7 +500,7 @@ theorem nativeTransgression_eq_residual
       A.ρ g (y h)-y (g*h)+y g)
     (hcoc : ∀ g h k, (A.quotientToInvariants N).ρ g (d (h,k)) -
       d (g*h,k)+d (g,h*k)-d (g,h) = 0) :
-    nativeTransgression N A hA x =
+    nativeTransgression A N hA x =
       nativeTwoClass (discreteTopRep (A.quotientToInvariants N))
         (fun g h => d (g,h)) hd (quotient_orbit_locallyConstant A N hA) hcoc := by
 
@@ -486,7 +531,7 @@ theorem nativeTransgression_eq_residual
 
 private theorem transgression_zero_extends
     (x : nativeRestrictionInvariants A N)
-    (hzero : nativeTransgression N A hA x = 0) :
+    (hzero : nativeTransgression A N hA x = 0) :
     ∃ v : nativeH1 A, nativeRestriction A N v = x.val := by
   let w := Classical.choice (witness_nonempty N A hA x)
   have hw : witnessClass N A hA w = 0 := by
@@ -563,13 +608,6 @@ private theorem transgression_zero_extends
   ext n
   exact hres n
 
-omit hA hN in
-def nativeInflationTwo :
-    continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)) ⟶
-      continuousCohomology 2 (discreteTopRep A) :=
-  _root_.ContinuousCohomology.map ⟨QuotientGroup.mk' N,QuotientGroup.continuous_mk⟩
-    (discreteTopHom ((quotientInvariantsAdjunction (k := ℤ) N).counit.app A)) 2
-
 omit [T2Space G] [ZeroDimensionalSpace G] hN in
 set_option maxHeartbeats 500000 in
 private theorem nativeInflationTwo_representation
@@ -583,7 +621,7 @@ private theorem nativeInflationTwo_representation
         (r (QuotientGroup.mk (g*h)) (QuotientGroup.mk k)).val +
         (r (QuotientGroup.mk g) (QuotientGroup.mk (h*k))).val -
         (r (QuotientGroup.mk g) (QuotientGroup.mk h)).val = 0,
-        nativeInflationTwo N A
+        nativeInflationTwo A N
           (nativeTwoClass (discreteTopRep (A.quotientToInvariants N)) r hr
             (quotient_orbit_locallyConstant A N hA) hc) =
           nativeTwoClass (discreteTopRep A)
@@ -609,10 +647,10 @@ private theorem nativeInflationTwo_representation
 
 private theorem nativeInflationTwo_transgression_zero
     (x : nativeRestrictionInvariants A N) :
-    nativeInflationTwo N A (nativeTransgression N A hA x) = 0 := by
+    nativeInflationTwo A N (nativeTransgression A N hA x) = 0 := by
   let w := Classical.choice (witness_nonempty N A hA x)
   have hval := transgressionValue_eq N A hA w
-  change nativeInflationTwo N A (transgressionValue N A hA x) = 0
+  change nativeInflationTwo A N (transgressionValue N A hA x) = 0
   rw [hval]
   unfold witnessClass
   obtain ⟨hr,hc,he⟩ := nativeInflationTwo_representation N A hA
@@ -623,8 +661,8 @@ private theorem nativeInflationTwo_transgression_zero
 
 private theorem nativeInflationTwo_kernel_transgression
     (x : continuousCohomology 2 (discreteTopRep (A.quotientToInvariants N)))
-    (hx : nativeInflationTwo N A x = 0) :
-    ∃ v : nativeRestrictionInvariants A N, nativeTransgression N A hA v = x := by
+    (hx : nativeInflationTwo A N x = 0) :
+    ∃ v : nativeRestrictionInvariants A N, nativeTransgression A N hA v = x := by
   obtain ⟨d,hd,hc,hnorm,hclass⟩ := normalized_nativeTwoClass
     (A.quotientToInvariants N) (quotient_orbit_locallyConstant A N hA) x
   obtain ⟨hr,hc',he⟩ := nativeInflationTwo_representation N A hA d hd hc
@@ -703,7 +741,7 @@ private theorem nativeInflationTwo_kernel_transgression
   exact hclass
 
 private theorem restriction_transgression_zero (v : nativeH1 A) :
-    nativeTransgression N A hA (nativeRestrictionToInvariants A hA N v) = 0 := by
+    nativeTransgression A N hA (nativeRestrictionToInvariants A hA N v) = 0 := by
   let hAN := restricted_orbit_locallyConstant A N hA
   obtain ⟨z,hz,hclass⟩ := (mem_continuousClasses_iff _ _).mp
     (discreteH1Comparison A hA v).prop
@@ -744,14 +782,14 @@ private theorem restriction_transgression_zero (v : nativeH1 A) :
   intro g h
   simp [w]
 
-/-- Shape of the complete classical five-term sequence. No theorem of
-a spectral differential comparison is asserted until separately
-identified with the actual native d₂. -/
+/-- The complete ordinary continuous five-term exact sequence, Neukirch–
+Schmidt–Wingberg I §6, Proposition 1.6.7 (first sequence). We do not assert
+identification with the spectral object's native d₂. -/
 theorem native_five_term_exact :
     Function.Injective (nativeInflation A N) ∧
     Function.Exact (nativeInflation A N) (nativeRestrictionToInvariants A hA N) ∧
-    Function.Exact (nativeRestrictionToInvariants A hA N) (nativeTransgression N A hA) ∧
-    Function.Exact (nativeTransgression N A hA) (nativeInflationTwo N A) := by
+    Function.Exact (nativeRestrictionToInvariants A hA N) (nativeTransgression A N hA) ∧
+    Function.Exact (nativeTransgression A N hA) (nativeInflationTwo A N) := by
   have e := native_inflation_restriction A N hA
   refine ⟨e.1,?_,?_,?_⟩
   · intro v
