@@ -31,6 +31,7 @@ def density (m : Sym2Field5) (u : Scalar) (X : Vec4) :=
 
 def estimate (m : Sym2Field5) (U : Set Vec5) (G rhs : Scalar) : Prop :=
   IntegrableOn (density m G) (embed04CLM ⁻¹' U) ∧
+    IntegrableOn (density m rhs) (embed04CLM ⁻¹' U) ∧
     (∫ X in embed04CLM ⁻¹' U, density m G X) ≤ ∫ X in embed04CLM ⁻¹' U, density m rhs X
 
 /-- Only the squared source needs a separate integrability proof. The
@@ -59,7 +60,7 @@ theorem estimate_of_balance (h : Patch m U) (hb : balance m U R)
     filter_upwards [ae_restrict_mem (μ := volume) hm] with X hx
     rw [Real.norm_eq_abs,abs_of_nonneg (hd X hx).1]
     exact (hd X hx).2
-  refine ⟨hi,(setIntegral_mono_on hi (he.sub hr) hm (fun X hx => (hd X hx).2)).trans ?_⟩
+  refine ⟨hi,he,(setIntegral_mono_on hi (he.sub hr) hm (fun X hx => (hd X hx).2)).trans ?_⟩
   have hz : (∫ X in S, density m R X) = 0 := hb.2
   simp only [Pi.sub_apply]
   rw [integral_sub he hr,hz,sub_zero]
