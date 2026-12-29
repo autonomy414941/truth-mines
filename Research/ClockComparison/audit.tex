@@ -1,0 +1,400 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Three tests for a global censorship argument},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Three tests for a global\\[3pt] censorship argument\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Exterior domains, luminosity flux and the constraint variation\par}
+\bigskip
+
+\noindent
+Three reductions need to be kept separate. An early exterior
+domain of dependence is insufficient to define visibility
+to arbitrarily late retarded times. In vacuum the spherical
+shear average leaves a remainder in the Hawking mass
+transport even at regular vertices. A proposed conformal
+variation of extrinsic curvature can be identically stationary
+in the space of Cauchy data, even with nonflat development
+and nonconstant mean curvature. We give explicit tests
+for each issue.
+
+\section{The causal past of the early exterior}
+Let $\Sigma$ be a Cauchy surface of a time-oriented spacetime
+$M$, $E\subset\Sigma$ the exterior part on one end, and
+$W=D^+(E)$. Use the definition by all past inextendible
+causal curves.
+\begin{thm}
+One has
+\[
+                 J^-(W)\cap J^+(\Sigma)=W .
+\]
+In particular $M\setminus J^-(W)$ contains the entire
+chronological future of $\Sigma\setminus E$.
+\end{thm}
+\begin{proof}
+For $\Sigma\le p\le q$ with $q\in W$, concatenate any
+past inextendible causal curve from $p$ with the segment
+from $q$ back to $p$. Its unique intersection with $\Sigma$
+is in $E$, and occurs at or to the past of $p$. Thus $p\in W$.
+The other inclusion follows by reflexivity. For the second
+statement, any segment from $\Sigma\setminus E$ furnishes
+a forbidden intersection. Here $\Sigma\le p$ denotes
+$p\in J^+(\Sigma)$.
+\end{proof}
+
+Even for Minkowski space, $\Sigma=\{t=0\}$ and
+$E=\{|x|>R\}$ give $W=\{t\ge0,\ |x|>R+t\}$. The boundary
+in $t>0$ is the future null cone from the initial sphere.
+Restricting future access to $W$ puts every event above
+the initial ball on the inaccessible side. A future source
+can never return to $W$ after leaving it. The boundary is
+therefore unsuitable as an event horizon for a global
+dichotomy. Completeness of generators on this boundary
+does not repair the definition.
+
+For comparison, a sufficient observation principle uses a
+genuine timelike tube on which a first arrival is attained.
+Suppose a compact future trapped two-surface $S$ lies inside
+such a tube, with a first reachable cut $B$ beyond it.
+Suppose the first arrival is by a null geodesic from $S$
+arriving from inside in the outgoing future direction and
+the expansion of $B$ in this direction is positive. This
+is impossible under null convergence. Indeed the segment
+maximises to first contact and is orthogonal at both ends.
+With affine tangent $k$ and two parallel unit screen vectors,
+the trace of the second variation of energy, including the
+endpoint terms from the two free surfaces, equals
+\[
+       \theta_{S,k}-\theta_{B,k}
+                   -\int\Ric(k,k)\dd\lambda <0 .
+\]
+The parallel fields at $B$ may be adjusted by multiples of
+$k$ to lie in $TB$, interpolating the adjustments along
+the segment. This changes none of the terms. A negative
+index gives a timelike curve to $B$, contradicting first
+arrival by openness. More explicitly, the first pointwise
+energy derivative vanishes for the screen variation,
+and the second can be made equal to its negative average
+by an order-two longitudinal correction pairing with $k$,
+zero at the endpoints. This argument needs the stated tube
+geometry or a substitute, not just initial AF decay.
+
+\section{A missing angular term changes even the leading order}
+Use the conventions of \emph{A signed mass excess without
+trapped cuts}. In particular $u=r\theta_N/2$, $\theta_L=2/r$,
+$L=\partial_r$ past outward, $g(L,N)=2$,
+$S=\frac12h^{-1}\partial_{\log r}h$ for the normalised
+angular metric, $b=\frac12\tr S^2$ and
+$\zeta_A=g(\nabla_A L,N)/2$.
+Let $\av{\cdot}$ denote the spherical mean,
+$P(r)=\av b/r$ and $I(r)=\exp\int_r^R P$.
+Set $y=r-2m_H=r\av u$. The exact vacuum equations imply
+\begin{align}
+ m_H'+P m_H&=\tfrac12 rP+T,\qquad
+       2T=\av{|\zeta|_h^2}+
+                         \av{b(u-\av u)},          \label{mass}\\
+ \frac{y(r)}{I(r)}&=y(R)-\int_r^R\frac{1-2T(\rho)}{I(\rho)}
+                                      \dd\rho .     \label{def}
+\end{align}
+Indeed $2m_H'=\av{b u+|\zeta|^2}$, so
+$y'+P y=1-2T$. If the integrals converge, the difference
+between a deficit using the shear factor alone and the
+true excess is exactly
+\begin{equation}\label{diff}
+ \underbrace{\int_0^R I^{-1}\dd r-y(R)}_{\text{shear-only deficit}}
+     - 2\lim_{r\to0}m_H/I
+               =2\int_0^R T/I\dd r .
+\end{equation}
+An alternative coefficient $P_{\rm eff}=2m_H'/y$
+would give a homogeneous equation wherever $y>0$, but its
+integrating factor depends on the unknown expansion, contains
+torsion and correlation, and can be singular at $y=0$.
+
+\subsection{A regular vacuum vertex with a strictly positive deficit}
+Consider a small past light cone of an exterior point in
+Schwarzschild with mass $M>0$ and areal position $r_*>2M$.
+Use the static observer to normalise initial null directions
+$k=-T+n$, $|n|=1$. Define $r$ by fixing the area density
+$r^2\dd\mu_{\rm round}$ in these angles. Along each generator
+let $\lambda$ be the affine parameter from the vertex with
+initial tangent $k$. Put $W(X,Y)=g(R(X,k)k,Y)$ in a
+parallel screen, evaluated at the vertex.
+The Jacobi matrix with initial values $0,\Id$ is
+$\lambda\Id-\lambda^3 W/6+O(\lambda^4)$.
+The leading correction is trace-free, so $\lambda=r+O(r^4)$
+and
+\[
+    h=\sigma-r^2 W/3+O(r^3),\qquad
+    S=r^2 S_2+O(r^3),\quad S_2=-W/3 .
+\]
+These angular expansions hold smoothly by smooth dependence
+of geodesics and Jacobi fields. Also $u=1+O(r^2)$ and
+$\zeta$ is bounded, as follows by rescaling normal coordinates:
+on annuli the rescaled metric differs from Minkowski by
+$O(r^2)$ with its fixed-order derivatives. The equation
+$(r\partial_r+2)\zeta=D b-\Div S$ then gives
+$\zeta=-(r^2/4)\Div_\sigma S_2+O(r^3)$.
+
+With polar axis the radial direction and $\ell=M/r_*^3$,
+the static electric part is $\pm\ell\,\mathrm{diag}(1,1,-2)$
+and the magnetic part vanishes. In the meridional and
+azimuthal orthonormal basis one gets
+\[
+     S_2=\pm\ell\sin^2\theta\,\mathrm{diag}(1,-1).
+\]
+Indeed in a purely electric vacuum the optical tidal block
+is the tangential electric block minus its rotation by
+$\pi/2$ in the screen. The meridional divergence of the
+displayed diagonal form is the derivative of its first
+eigenvalue plus twice that eigenvalue times $\cot\theta$.
+Writing $z=\cos\theta$ we find
+\begin{align*}
+   \av b &=\ell^2 r^4\av{(1-z^2)^2}+O(r^5)
+                     =\tfrac8{15}\ell^2 r^4+O(r^5),\\
+   \av{|\zeta|^2}&=\ell^2 r^4\av{z^2(1-z^2)}+O(r^5)
+                     =\tfrac2{15}\ell^2 r^4+O(r^5).
+\end{align*}
+The angular correlation is $O(r^6)$, and $I=1+O(R^4)$
+uniformly for $0<r\le R$. Hence
+\[
+     m_H(r)=\tfrac1{15}\ell^2 r^5+O(r^6),\qquad
+     \int_0^R I^{-1}\dd r-y(R)=\tfrac2{75}\ell^2 R^5+O(R^6)>0
+\]
+for small $R$. The true excess vanishes. The cone is
+untrapped throughout. At the maximum of the radius on
+any graph the outgoing expansion is strictly positive by
+the graph formula, so even a weakly trapped cut is
+impossible. The discrepancy is present in the smooth
+maximal development of complete two-ended AF data.
+
+\subsection{A model with infinite total shear}
+The bounded background of the rotating characteristic example
+from Section 3 of \emph{A signed mass excess without trapped
+cuts} has the same discrepancy with $I(0+)=\infty$.
+Here $R=1$, $t=\log r$,
+$h=\sigma+\epsilon P(t,x)+O(\epsilon^2)$,
+$\epsilon=\sqrt\beta$, and $P$ is the trace-free rotating
+matrix times a fixed amplitude, frequency 2. Then
+$S=\epsilon S_1+O(\epsilon^2)$,
+$S_1=\partial_t P/2$, $b=\epsilon^2 v^2$ and
+$u=1+O(\epsilon)$ uniformly. The bounded torsion solution is
+\[
+   \zeta=-\epsilon\Div_\sigma
+      \int_{-\infty}^t e^{-2(t-a)}S_1(a)\dd a+O(\epsilon^2).
+\]
+The tensor inside the divergence is trace-free and is
+nonzero as a field for every $t$. Indeed convolution rotates
+and scales the sine and cosine by a fixed nonsingular
+two-by-two matrix, with the two polarisations independent
+where the amplitude is nonzero. On a round sphere there
+are no nonzero divergence-free trace-free symmetric
+two-tensors: in conformal coordinates they are real parts
+of holomorphic quadratic differentials, and regularity at
+infinity would make the entire coefficient $O(|z|^{-4})$.
+Thus the leading torsion has positive $L^2$ norm, bounded
+away from zero by periodicity. Since the correlation is
+$O(\epsilon^3)$, $T\ge c\epsilon^2$ for all sufficiently
+small $\epsilon>0$. The true excess is zero and $u>0$
+throughout, while the shear-only deficit is strictly positive
+by \eqref{diff}. This is a characteristic example, without
+a claim of global AF origin.
+
+\section{A stationary conformal perturbation with nonzero mean curvature}
+For a Riemannian metric $g$ on a three-manifold let
+$\mathcal L_gX=\mathcal L_X^{\rm Lie}g-
+\tfrac23(\Div_g X)g$ be its conformal Killing operator.
+Write $K=\sigma+\tau g/3$ with $\tau=\tr_g K$.
+Consider the fixed-mean-curvature prescription
+\begin{equation}\label{york}
+ g_s=\phi_s^4g,\quad
+ K_s=\phi_s^{-2}\big((1+s)\sigma+\mathcal L_g W_s\big)
+                           +\tau g_s/3 .
+\end{equation}
+If $\sigma=\mathcal L_g X$ then $\phi_s=1$, $W_s=-sX$
+makes the family exactly constant. This is not merely a
+formal possibility in the constraints.
+
+\begin{thm}\label{ctt}
+There are smooth, complete, one-ended AF vacuum data on
+$\R^3$ with nonflat spacetime development and nonconstant
+compactly supported $\tau$ for which $\sigma\ne0$ is
+entirely longitudinal. For such examples close enough to
+Euclidean data the unique local decaying solution branch
+of \eqref{york} through $(1,0)$ is the constant-data
+branch. In particular the conformal factor and ADM mass
+both have zero first variation.
+\end{thm}
+
+\begin{proof}
+Choose $h=\delta+\epsilon k$ with smooth compactly
+supported $k$ such that $h$ is not conformally flat for
+small nonzero $\epsilon$. One explicit choice has only
+$k_{22}=x_1^3$ near the origin with a smooth cutoff.
+There the first variation of the $22$ component of
+$\Ric-\tfrac14 R h$ is $-\partial_1^2 k_{22}/4$, and
+the $21$ component vanishes, so the Cotton tensor has
+a nonzero first variation at the origin.
+Set $\tau=\eta f$ for a fixed nonconstant compactly
+supported smooth $f$. Look for
+\[
+     g=\varphi^4 h,\qquad K=\mathcal L_g X+\tau g/3 .
+\]
+The vacuum equations are precisely
+\begin{align}
+   -8\Delta_h\varphi+R_h\varphi+
+    \left(\tfrac23\tau^2-|\mathcal L_h X|_h^2\right)\varphi^5&=0,
+                    \label{build}\\
+    \Div_h(\varphi^6\mathcal L_h X)
+                         &=\tfrac23\varphi^6 D\tau . \notag
+\end{align}
+Indeed $\mathcal L_g X=\varphi^4\mathcal L_h X$ and
+$\Div_g(\varphi^{-2}A)=\varphi^{-6}\Div_h A$ on
+trace-free covariant two-tensors.
+
+Use weighted H\"older spaces $C^{k,\alpha}_d$ with derivatives
+of order $j$ of size $O((1+|x|)^{d-j})$ and corresponding
+rescaled annular seminorms, $d=-3/4$. The derivative in
+$(\varphi-1,X)$ at Euclidean zero parameters is
+\[
+               (-8\Delta,\ \Delta+\tfrac13 D\Div)
+      : C^{2,\alpha}_d\longrightarrow C^{0,\alpha}_{d-2}.
+\]
+Both blocks are isomorphisms on $\R^3$. To recall why,
+the scalar inverse is Newtonian and the vector inverse
+has Fourier multiplier
+$-|\xi|^{-2}(\Id-\xi\otimes\xi/(4|\xi|^2))$,
+whose kernel is homogeneous of degree $-1$ and smooth off
+zero (use two derivatives of the biharmonic kernel).
+Convolution against the stated decay gives $O((1+|x|)^d)$
+by splitting at half and twice $|x|$, since $-1<d<0$.
+The remaining estimates follow from rescaled interior
+Schauder estimates. A decaying homogeneous solution has
+Fourier transform supported at zero, hence vanishes.
+The maps in \eqref{build} are smooth between these spaces
+near $(1,0)$. The implicit function theorem gives the
+desired solution for small $(\epsilon,\eta)$.
+
+On the end the constant-coefficient equations have sources
+$O(|x|^{2d-2})=O(|x|^{-7/2})$,
+from $|\mathcal L X|^2$ and $D\log\varphi\cdot\mathcal L X$.
+The same kernel estimates now give $\varphi-1,X=O(|x|^{-1})$.
+Rescaled elliptic estimates and bootstrapping give
+$g-\delta=O(|x|^{-1})$ and $K=O(|x|^{-2})$ with the
+corresponding decay for every derivative. The metric is
+uniformly close to Euclidean and complete.
+
+Fix small $\epsilon\ne0$. At $\eta=0$ one has $X=0$.
+Then $\varphi^4 h$ is not flat by the Cotton test. The
+Gauss equation at a point with nonzero Riemann tensor
+therefore forces nonzero spacetime curvature. This persists
+for small nonzero $\eta$ by continuity. The momentum
+constraint implies $\mathcal L_g X\ne0$ since $D\tau\ne0$.
+Finally, the conformal equations of \eqref{york} at $s=0$,
+$\phi=1,W=0$, have derivative in $(\phi,W)$ close in
+operator norm to the same invertible Euclidean pair.
+This follows by the weighted coefficient bounds, including
+the smallness of $\sigma,\tau,D\tau$. Local uniqueness
+and the explicit cancelling choice prove the claim.
+\end{proof}
+
+This rules out a universal strict positivity conclusion from
+the positive diagonal term of a coupled elliptic system.
+It does not rule out mass submersion by other directions,
+or exhibit a development with a singular endpoint.
+
+\subsection{The sign in the time-symmetric calculation}
+Let $(g,0)$ be one-ended, complete and scalar flat with
+no boundary. For a compactly supported variation $h$ of
+$g$, suppose $\phi_s^4(g+s h)$ is a smooth scalar-flat
+family with $\phi_s\to1$ at infinity. At $s=0$ take
+$\phi_0=1$. With $\Delta=\Div D$,
+\[
+   8\Delta\dot\phi=D R_g(h)
+     =-\Ric:h+\Div\Div h-\Delta\tr h .
+\]
+By the ADM surface integral the only variation at infinity
+is $-(2\pi)^{-1}\int_\infty \partial_\nu\dot\phi$.
+Consequently
+\[
+                 16\pi\,\dot m_{\rm ADM}
+                        =\int\Ric:h\dd\mu_g .
+\]
+For example $h=-\chi\Ric$ with $\chi\ge0$ gives a
+\emph{negative} derivative if the integrand is nonzero.
+Reversing $h$ reverses the sign, so the submersion idea
+for a globally time-symmetric nonflat slice survives.
+If $K$ only vanishes in a subregion, replacing it by zero
+everywhere is not a curve through the original data.
+
+\paragraph{Scope.}
+The first test concerns a proposed visibility dichotomy.
+The second separates genuine mass excess from the dropped
+angular contribution. The third addresses a particular
+choice of conformal free data. None proves generic
+extendibility or generic inextendibility of a maximal
+globally hyperbolic development.
+\end{document}

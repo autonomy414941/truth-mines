@@ -1,0 +1,426 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Trapped cuts from the angular terminal measure},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Trapped cuts from the\\[3pt] angular terminal measure\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A nonlinear deformation criterion on a shrinking vacuum hypersurface\par}
+\bigskip
+
+\noindent
+We combine positivity from spacelike fillings with a
+nonlinear elliptic construction on one null hypersurface.
+A nonzero terminal measure forces a closed trapped surface
+under explicit controls on the normalised angular metric,
+normal connection, shear and \emph{positive} cross-focusing
+source. The trapped surface is a graph of variable radius.
+This addresses a contribution from a signed transport
+equation, including arbitrary shear directions and movable
+angular sets. It does not assume a field equation beyond the
+development. We do not know that the hypotheses hold for
+all candidate exits in four-dimensional vacuum gravity.
+
+\section{Statement and geometric hypotheses}
+In a smooth globally hyperbolic vacuum spacetime with a
+complete smooth spacelike Cauchy surface let a smooth embedded
+achronal null hypersurface have coordinates
+$(r,x)\in(0,1]\times\Sph$ and luminosity metric
+\[
+   \gamma=r^2 h(t),\qquad t=\log r,\qquad
+   \dd\mu_h=\dd\mu_\sigma ,
+\]
+where $\sigma$ is unit round. Let $L=\partial_r$ be past
+outward, $N$ future outgoing, $g(L,N)=2$. Use
+\begin{align*}
+ S&=\tfrac12h^{-1}h_t,\quad b=\tfrac12\tr S^2,\quad
+ \zeta_A=\tfrac12g(\nabla_A L,N),\quad u=\tfrac r2\theta_N,\\
+ F&=K_h-\Div_h\zeta-|\zeta|_h^2,\qquad
+ J(t,x)=e^t\exp\left(-\int_t^0 b(a,x)\dd a\right).
+\end{align*}
+Write $\dd\nu=\dd\mu_\sigma/(4\pi)$.
+Assume, for some $k<\infty$ and $p>1$, that
+\begin{align}
+ &k^{-1}\sigma\le h\le k\sigma,\qquad
+ Z(x)=\sup_{t\le0}|\zeta(t,x)|_{h(t,x)}
+                         \ \in L^2(\dd\nu),\label{basic}\\
+ &G(x)=\sup_{t\le0}\int_{-\infty}^t e^{a-t} F_+(a,x)\dd a
+                         \ \in L^p(\dd\nu).          \label{pos}
+\end{align}
+Here $F_+=\max(F,0)$. Taking the supremum before integrating
+in angle in \eqref{basic} is significant. An estimate on
+each constant cut need not hold on a graph.
+
+Use either one of the following alternatives:
+\begin{align}
+ &\exists\,\delta>0,\ C<\infty:\quad
+  \int_t^a b(q,x)\dd q\le (1-\delta)(a-t)+C
+       \quad(t\le a\le0,\ x\in\Sph),                 \label{gap}\\
+ &\int_{-\infty}^0 e^t\|F(t)\|_\infty\dd t<\infty .  \label{cont}
+\end{align}
+There is no shear gap in the second alternative.
+Both allow infinite total dimensionless shear.
+
+\begin{thm}\label{trapped}
+Under \eqref{basic}--\eqref{pos} and either \eqref{gap}
+or \eqref{cont}, the limit
+$V=\lim_{t\to-\infty}J u$ exists in $L^1(\dd\nu)$ and
+almost everywhere. It satisfies $V\le0$. The following
+conditions are equivalent.
+\begin{enumerate}
+ \item $V$ is nonzero as an $L^1$ function.
+ \item The limiting Hawking mass is strictly positive,
+ including possibly $+\infty$.
+\end{enumerate}
+If these conditions hold, the hypersurface contains smooth
+strictly future trapped spherical cuts below every given
+positive radius. In particular the conclusion follows from
+a strictly positive limit of $m_H/I$, where
+$I(r)=\exp\int_t^0\int b(a,\cdot)\dd\nu\dd a$.
+In case \eqref{gap}, $-V\dd\mu_\sigma$ is precisely the
+angular terminal measure of the spinor flux.
+\end{thm}
+
+The converse from the mere existence of some trapped
+surface to positive limiting mass is not asserted. In
+particular a trapped surface elsewhere in the spacetime
+does not prescribe these data.
+
+\section{A common upper bound on all sufficiently late graphs}
+Gauss--Bonnet, \eqref{basic} and \eqref{pos} give
+\[
+   \left|\int F\dd\nu\right|\le 1+\int Z^2\dd\nu,
+   \qquad \int_{-\infty}^0 e^t\int F_+\dd\nu\dd t\le\int G\dd\nu .
+\]
+Consequently
+\begin{equation}\label{int}
+              \int_{-\infty}^0 e^t\int |F|\dd\nu\dd t<\infty .
+\end{equation}
+The normalised vacuum transport is $\partial_t(Ju)=JF$,
+so $J\le e^t$ gives the asserted convergence.
+
+For clarity we specify which positivity result is needed.
+Under \eqref{gap}, \eqref{int} and
+$\int_{-\infty}^0\int J|\zeta|^2\dd\nu\dd t<\infty$,
+Theorem 3 in \emph{Angular spinor flux on a shrinking null
+sheet} gives $V\le0$. It uses the positive angular quadratic
+form on the filling and the null spinor transport. Under
+\eqref{cont} uniform convergence gives a continuous $V$.
+If $V>0$ somewhere then $u\ge c e^{-t}$ on a fixed disk
+for small $r$. The disk bound of Theorem 2 in
+\emph{A one-sided bound on achronal spheres} rules this out
+by \eqref{basic}. This is the only use of the filling.
+
+Integrating the transport from $-\infty$ to $t$ now gives
+for almost every $x$, simultaneously for all $t$,
+\begin{equation}\label{ineq}
+        u(t,x)\le G(x)+ e^{-t}V(x).
+\end{equation}
+Indeed $V/J\le e^{-t}V$ and
+$J(a,x)/J(t,x)\le e^{a-t}$ when $a\le t$.
+Moreover
+\[
+ m_H(r)=-\tfrac12\int_{\Sph}
+       \exp\left(\int_t^0 b(a,x)\dd a\right)V(x)\dd\nu+o(1).
+\]
+The absolute error is at most $r/2$ plus half the tail
+integral in \eqref{int} up to $t$.
+This proves the equivalence in Theorem~\ref{trapped} by
+monotone convergence. If $V\not\equiv0$, fix a measurable
+set $E$ of positive measure on which $V\le-\eta<0$ almost
+everywhere. For each $M>0$ one then has
+\begin{equation}\label{patch}
+     u(t,x)\le G(x)-M\mathbf 1_E(x)
+       \quad\text{for almost every }x,\quad
+                   t\le\log(\eta/M).
+\end{equation}
+No open sector or sign outside $E$ is required.
+
+\section{A uniformly controlled Poisson problem with drift}
+We give the estimates including the borderline $L^2$
+norm of the drift on a two-sphere. For smooth $h$ and
+one-form $z$ on a single sphere with the area density above,
+assume $k^{-1}\sigma\le h\le k\sigma$ and
+$\||z|_h\|_2\le A$. Define
+\[
+         \mathscr L w=\Delta_h w+2z\cdot_h Dw .
+\]
+All $L^q$ norms and means use $\nu$ unless indicated.
+
+\begin{lem}\label{frozen}
+There is a positive smooth $\psi$ with $\int\psi=1$ and
+$\mathscr L^*\psi=0$. For each finite $s\ge1$,
+\[
+         \|\psi\|_s+\|\psi^{-1}\|_s\le C(k,A,s).
+\]
+For every smooth $H$ there is a unique zero-mean solution
+of
+\[
+  \mathscr L w=H-c,\qquad c=\int\psi H,
+\]
+and
+\begin{equation}\label{bound}
+      |c|+\|w\|_\infty\le C(k,A,p)\|H\|_p
+                  \quad (1<p<\infty).
+\end{equation}
+The constants do not involve derivatives of $h$ or $z$.
+\end{lem}
+
+\begin{proof}
+The kernel consists of constants by the strong maximum
+principle. Elliptic Fredholm theory on the closed sphere
+gives index zero by homotopy to the Laplacian. The
+one-dimensional adjoint kernel has nonzero integral,
+since $\mathscr Lw=1$ is impossible. Normalise its smooth
+generator to integral one. It is nonnegative, for a
+nonnegative smooth $H$ with $\int\psi H<0$ would give
+a solution with $\mathscr Lw$ everywhere positive. Strict
+positivity follows from Harnack for the smooth adjoint
+equation. These steps require no uniform Harnack constant.
+
+The adjoint equation is
+$\Div_h(D\psi-2z\psi)=0$ using metric duals.
+Test with $\psi^{-1}$ to find
+\[
+    \int|D\log\psi|_h^2=2\int z\cdot_h D\log\psi
+                         \le 2 A\||D\log\psi|_h\|_2 .
+\]
+The mean-zero Moser--Trudinger inequality on the round
+sphere bounds all fixed exponential moments of
+$\log\psi-\int\log\psi$, by comparison of energies.
+Since $\int\psi=1$, Jensen and the first exponential
+moment also bound $\int\log\psi$ from both sides.
+This proves the two norm estimates and the bound for $c$.
+
+Let $m$ be a median of $w$, and for $l\ge m$ put
+$v=(w-l)_+$, $a_l=\nu(w>l)$. Multiplying the equation by
+$\psi v$ and integrating, the lower order term vanishes
+because $(D\psi-2z\psi)\cdot D(v^2/2)$ has mean zero.
+Consequently
+\[
+             \int\psi|Dv|_h^2\le\int\psi v|H-c|.
+\]
+Choose $s>2p/(p-1)$ and $q=2s/(s+1)$. Since $v$ vanishes
+on at least half the sphere, the Sobolev--Poincar\'e
+inequality for $q<2$ and H\"older give
+\begin{align*}
+ \|v\|_{2s}^2
+   &\le C\||Dv|_h\|_q^2
+   \le C\|\psi^{-1}\|_s\int\psi|Dv|_h^2\\
+   &\le C\|v\|_{2s}\|H\|_p\,
+                a_l^{\,1-1/p-3/(2s)}.
+\end{align*}
+Thus for every $d>0$,
+\[
+       a_{l+d}\le \left(\frac{C\|H\|_p}{d}\right)^{2s}
+                         a_l^{\,2s(1-1/p)-3}.
+\]
+The exponent $\lambda=2s(1-1/p)-3$ is greater than one.
+For example use $l_n=m+D(1-2^{-n})$ and choose
+$\alpha=2s/(\lambda-1)$. Taking
+$D\ge 2 C\|H\|_p\,2^{\alpha/(2s)}$ gives
+$a_{l_n}\le 2^{-\alpha n}$ by induction. Apply the same
+argument to $-w$. Subtracting the zero mean instead of the
+median at most doubles the final bound.
+\end{proof}
+
+\section{Solving with the metric of the unknown graph}
+Let $[a-L,a+L]\subset(-\infty,0]$ be a finite slab. For
+a graph $f$ with values in this slab, write
+\[
+        \mathscr L_f w
+          =\Delta_{h_f} w+2\zeta_f\cdot_{h_f} Dw,\qquad
+         h_f(x)=h(f(x),x),\quad \zeta_f(x)=\zeta(f(x),x).
+\]
+The Laplacian differentiates the pullback, including its
+dependence on $f$. We use the following sufficient condition
+on a common smooth upper bound $H(x)\ge u(t,x)$ on the slab.
+\begin{equation}\label{hypH}
+   L>C_1\|H\|_p,\qquad \int\psi_f H\le-\kappa<0
+                 \quad\text{for every smooth trial graph }f.
+\end{equation}
+Here $C_1$ is the constant of \eqref{bound} with
+$A=\|Z\|_2$ and $\psi_f$ denotes the normalised adjoint
+solution in Lemma~\ref{frozen}.
+
+\begin{lem}\label{fixed}
+If \eqref{hypH} holds, there is a smooth graph in the slab
+with
+\[
+             \mathscr L_f f=H-c,\qquad c\le-\kappa .
+\]
+In particular there is a smooth strictly trapped sphere.
+\end{lem}
+
+\begin{proof}
+On the closed convex set of $L^2(\dd\nu)$ functions with
+$a-L\le v\le a+L$, first regularise $v$ by the round heat
+operator $P_\epsilon$ for fixed positive time. This preserves
+the interval. For $g=P_\epsilon v$ solve
+$\mathscr L_g w=H-\int\psi_g H$ with zero mean and send
+$v$ to $a+w$. By Lemma~\ref{frozen} and \eqref{hypH}
+the image stays in the set. This map is compact and
+continuous. Indeed the regularised coefficients range in
+a relatively compact smooth class for fixed $\epsilon$.
+The uniform $L^\infty$ bound and the equation give smooth
+compactness by ordinary elliptic estimates. Uniqueness of
+the solution pair $(w,c)$, by the maximum principle and
+normalisation, identifies all limits. Schauder's fixed
+point theorem gives $f_\epsilon=a+w_\epsilon$.
+
+Now let $\epsilon\downarrow0$ on the \emph{fixed} slab.
+The coefficients are bounded there, even in supremum norm
+for the drift, by smoothness of the data and compactness
+of the slab. We do not require this supremum bound to be
+uniform in the position or width of the slab. Testing
+the equation by $w_\epsilon$, with ellipticity, the drift
+bound, \eqref{bound} and Young's inequality gives a uniform
+$H^1$ bound. Along a subsequence we have weak $H^1$ and
+strong $L^2$ convergence of $f_\epsilon$ to $f$ and
+$c_\epsilon\to c\le-\kappa$. Then
+$P_\epsilon f_\epsilon\to f$ in $L^2$ by contraction
+and strong continuity. After another subsequence the
+coefficients converge almost everywhere and in all finite
+$L^q$. The divergence form uses the fixed density
+$\dd\mu_\sigma$, so testing against smooth functions
+passes the equation to the limit by weak convergence of
+the gradients.
+
+For detail on regularity, in local coordinates the equation
+is $\partial_i(A^{ij}(x,f)\partial_j f)=g_0$ with
+$g_0$ a smooth function of $x,f$ plus a bounded smooth
+coefficient depending on $x,f$ times $Df$. The coefficients
+include the fixed density. Initially $g_0\in L^2$. The
+interior De Giorgi--Nash estimate with this source in
+dimension two gives $f\in C^\alpha$ for some $\alpha>0$.
+For instance write $g_0$ as a divergence by solving the
+local Euclidean Poisson equation with $L^2$ data. The
+resulting vector field belongs locally to every finite
+$L^q$. The leading coefficients are now H\"older, so the
+interior divergence-form $W^{1,q}$ estimate for continuous
+coefficients gives $Df\in L^q_{\rm loc}$ for $q>2$.
+This estimate also follows by freezing coefficients on
+small balls and absorbing the oscillation using the
+constant-coefficient gradient estimate. Now $g_0\in L^q$
+and the Poisson vector field is H\"older. Divergence-form
+Schauder estimates give $f\in C^{1,\alpha'}$, and smooth
+bootstrap applies. The strict height bound holds in the
+limit. In particular the coefficients can be extended
+smoothly past the range of the solution if needed.
+
+With $R=e^f$ the exact optical graph identity is
+\[
+     \frac{R}{2}\theta_{\rm out}[f]
+          =u_f-\mathscr L_f f-b_f|Df|_{h_f}^2
+          \le c\le-\kappa .
+\]
+See Section 2 of \emph{A signed mass excess without trapped
+cuts} for the derivation. Raychaudhuri gives $b\ge0$.
+The incoming expansion is $-2/R$. Hence both future
+expansions are strictly negative.
+\end{proof}
+
+\section{Choice of the slab}
+Assume now $V\not\equiv0$. Fix $E,\eta$ as in \eqref{patch}.
+The constants in Lemma~\ref{frozen} give for all smooth
+trial graphs, independently of the slab,
+\[
+ \int_E\psi_f\ge
+       \frac{\nu(E)^2}{\int\psi_f^{-1}}\ge c_E>0,\qquad
+ \int\psi_f G\le C_2\|G\|_p.
+\]
+Choose $M$ so large that $M c_E>C_2\|G\|_p+2$.
+Choose $L>C_1(M+1+\|G\|_p)$ and then $a$ so negative
+that $a+L\le\log(\eta/M)$, below the prescribed log radius.
+On this finite slab the function
+\[
+       H_0(x)=\max\{-M,\ \max_{a-L\le t\le a+L}u(t,x)\}
+\]
+is continuous and $-M\le H_0\le G-M\mathbf 1_E$ almost
+everywhere by \eqref{patch}. Approximate from above by a
+smooth function $H_0\le H\le H_0+1$. Then
+\[
+  \|H\|_p\le M+1+\|G\|_p,\qquad
+  \int\psi_f H\le C_2\|G\|_p-Mc_E+1<-1 .
+\]
+These are \eqref{hypH}. Lemma~\ref{fixed} supplies the
+trapped surface. This proves Theorem~\ref{trapped}.
+
+\paragraph{Comparison and remaining tasks.}
+The use of a deformed cut to turn localised focusing into
+closed trapping is central to Klainerman--Luk--Rodnianski,
+arXiv:1302.5951, and An--Han, arXiv:2010.12524.
+Here a priori the homogeneous solution of the vacuum
+transport can have both signs. Achronal spacelike fillability
+is used before the nonlinear deformation to control that
+freedom. The hypotheses of Theorem~\ref{trapped}
+are not derived from all-order AF initial data here.
+Also, forming a trapped surface is not itself a contradiction
+to a weak metric extension. One must address the causal
+location of the candidate endpoint and establish an
+instability or another exclusion in the appropriate globally
+hyperbolic development.
+\end{document}
