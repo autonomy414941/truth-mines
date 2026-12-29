@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.LocalKloostermanSum
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
 import Mathlib.Tactic.FieldSimp
 
 /-! Group a local summation only after the equality of finite coefficients
@@ -12,7 +12,7 @@ zeta average, with its native coefficients and residue rings. -/
 
 open IsDiscreteValuationRing IsLocalRing NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 
@@ -155,7 +155,7 @@ theorem localKloosterman_grouped (p : LocalIntegers v) (hp : Irreducible p)
   rw [H',localQuadraticCoeff_pullback v _ k _ (by omega),
     ←localQuadraticCoeff_completion_average v c k,
     show fourExponent v+k-k=fourExponent v by omega,pow_add]
-  have hq : (v.asIdeal.absNorm:ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans (absNorm_prime_gt_one v)).ne'
+  have hq : (v.asIdeal.absNorm:ℂ) ≠ 0 := by exact_mod_cast (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   field_simp [pow_ne_zero _ hq]
 
 end TruthMines.Results.BeyondEndoscopyDyadicKloosterman

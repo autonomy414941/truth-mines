@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.DyadicLocalValuation
 public import TruthMines.Core.NumberTheory.Arith.Place.Approx
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
+public import TruthMines.Core.NumberTheory.Arith.Place.IdealExponents
 
 /-! The residue rings at every prime power are identified with those of
 the actual complete DVR, by the established finite-place integral
@@ -107,7 +107,7 @@ instance localResidueField_finite (v:FinPlace K):Finite (ResidueField (LocalInte
   exact Finite.of_equiv _ (localResidueEquiv v 1).toEquiv
 
 theorem local_residueCard (v:FinPlace K):
-    HigherRankBeyondEndoscopy.residueCard (LocalIntegers v)=v.asIdeal.absNorm:=by
+    TruthMines.Core.NumberTheory.Arith.Local.residueCard (LocalIntegers v)=v.asIdeal.absNorm:=by
   change Nat.card (LocalIntegers v⧸maximalIdeal (LocalIntegers v))=Nat.card (𝓞 K⧸v.asIdeal)
   simpa only [pow_one] using Nat.card_congr (localResidueEquiv v 1).toEquiv.symm
 

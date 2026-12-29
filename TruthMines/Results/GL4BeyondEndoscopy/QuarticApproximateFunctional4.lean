@@ -18,7 +18,7 @@ set_option autoImplicit false
 open NumberField Set Filter MeasureTheory Complex
 open scoped Classical Topology BigOperators
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

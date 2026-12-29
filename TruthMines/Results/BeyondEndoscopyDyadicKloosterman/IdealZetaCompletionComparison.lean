@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.CompletionResiduePowers
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 
 /-! Reuse the existing rank-two ideal zeta function at the localizations.
 The kernel-counted ideals agree with those of the complete DVR because
@@ -11,7 +11,7 @@ both counts are already reduced to the same finite base-changed ring. -/
 
 open NumberField IsDedekindDomain IsDiscreteValuationRing IsLocalRing
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

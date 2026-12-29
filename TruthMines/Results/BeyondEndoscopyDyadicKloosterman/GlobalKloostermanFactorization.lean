@@ -13,7 +13,7 @@ each place, including powers of two in its modulus. -/
 
 open NumberField IsDedekindDomain IsDiscreteValuationRing IsLocalRing
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

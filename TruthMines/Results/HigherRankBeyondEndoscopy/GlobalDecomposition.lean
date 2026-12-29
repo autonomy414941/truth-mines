@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalIdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimaryCount
+public import TruthMines.Core.NumberTheory.Arith.Place.IdealExponents
+public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
 public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Finsupp
@@ -15,152 +17,13 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function
 open scoped BigOperators Classical Polynomial
 open TruthMines.Core.NumberTheory.Arith
 
 variable {K : Type} [Field K] [NumberField K]
-
-/-- The ordinary prime localization of the ring of integers. No completion is needed
-to count its finite residue-ring ideals. -/
-abbrev PrimeDVR (v : FinPlace K) := Localization.AtPrime v.asIdeal
-
-instance (v : FinPlace K) : IsDiscreteValuationRing (PrimeDVR v) :=
-  IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain (𝓞 K) v.ne_bot _
-
-instance (v : FinPlace K) : Finite (IsLocalRing.ResidueField (PrimeDVR v)) :=
-  haveI : Finite (𝓞 K ⧸ v.asIdeal) := Ring.HasFiniteQuotients.finiteQuotient v.ne_bot
-  Finite.of_equiv _ (IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal
-    (PrimeDVR v)).toEquiv
-
-theorem primeDVR_residueCard (v : FinPlace K) :
-    residueCard (PrimeDVR v) = v.asIdeal.absNorm := by
-  exact (Nat.card_congr (IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal
-    (PrimeDVR v)).toEquiv.symm)
-
-theorem placeIdeal_injective (K : Type) [Field K] [NumberField K] :
-    Function.Injective (fun v : FinPlace K => v.asIdeal) := fun _ _ h =>
-  HeightOneSpectrum.ext h
-
-/-- Mathlib's ideal factorization, reindexed onto the finite-place Finsupp space used by
-CRT residue tuples and the Dedekind Euler product. This is a coordinate adapter, not a
-second ideal factorization construction. -/
-noncomputable def idealExponents (m : Ideal (𝓞 K)) : FinPlace K →₀ ℕ :=
-  Finsupp.comapDomain (fun v : FinPlace K => v.asIdeal) (factorization m)
-    (placeIdeal_injective K).injOn
-
-theorem idealExponents_apply {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace K) :
-    idealExponents m v = multiplicity v.asIdeal m := by
-  change factorization m v.asIdeal = _
-  rw [factorization_eq_count, multiplicity_eq_count_normalizedFactors v.prime.irreducible hm,
-    normalize_eq]
-
-/-- The inverse coordinate adapter uses Mathlib's finite prime-power product. -/
-noncomputable def idealFromExponents (e : FinPlace K →₀ ℕ) : Ideal (𝓞 K) :=
-  e.prod fun v k => v.asIdeal ^ k
-
-omit [NumberField K] in
-theorem idealFromExponents_ne_bot (e : FinPlace K →₀ ℕ) :
-    idealFromExponents e ≠ ⊥ := by
-  exact Finset.prod_ne_zero_iff.mpr fun v _ => pow_ne_zero _ v.ne_bot
-
-omit [NumberField K] in
-theorem idealFromExponents_add (e f : FinPlace K →₀ ℕ) :
-    idealFromExponents (e + f) = idealFromExponents e * idealFromExponents f := by
-  exact Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _)
-
-omit [NumberField K] in
-@[simp] theorem idealFromExponents_zero :
-    idealFromExponents (0 : FinPlace K →₀ ℕ) = ⊤ := by simp [idealFromExponents, Ideal.one_eq_top]
-
-omit [NumberField K] in
-@[simp] theorem idealFromExponents_single (v : FinPlace K) (k : ℕ) :
-    idealFromExponents (Finsupp.single v k) = v.asIdeal ^ k :=
-  Finsupp.prod_single_index (pow_zero _)
-
-theorem idealExponents_mul {m d : Ideal (𝓞 K)} (hm : m ≠ ⊥) (hd : d ≠ ⊥) :
-    idealExponents (m * d) = idealExponents m + idealExponents d := by
-  ext v
-  change factorization (m * d) v.asIdeal =
-    factorization m v.asIdeal + factorization d v.asIdeal
-  rw [factorization_mul hm hd, Finsupp.add_apply]
-
-@[simp] theorem idealExponents_top :
-    idealExponents (⊤ : Ideal (𝓞 K)) = 0 := by
-  ext v
-  change factorization (⊤ : Ideal (𝓞 K)) v.asIdeal = (0 : FinPlace K →₀ ℕ) v
-  rw [← Ideal.one_eq_top, factorization_one]
-  simp
-
-theorem idealExponents_prime_pow (v : FinPlace K) (k : ℕ) :
-    idealExponents (v.asIdeal ^ k) = Finsupp.single v k := by
-  ext w
-  change factorization (v.asIdeal ^ k) w.asIdeal = _
-  rw [factorization_eq_count, normalizedFactors_of_irreducible_pow v.prime.irreducible,
-    normalize_eq]
-  by_cases h : v = w
-  · subst w; simp
-  · have hn : w.asIdeal ≠ v.asIdeal :=
-      fun h' => h ((placeIdeal_injective K h').symm)
-    rw [Multiset.count_replicate, Finsupp.single_eq_of_ne (Ne.symm h)]
-    split_ifs with h'
-    · exact (Ne.symm hn h').elim
-    · rfl
-
-theorem idealExponents_from (e : FinPlace K →₀ ℕ) :
-    idealExponents (idealFromExponents e) = e := by
-  induction e using Finsupp.induction with
-  | zero => simp
-  | single_add v k e hv hk ih =>
-    rw [idealFromExponents_add, idealFromExponents_single,
-      idealExponents_mul (pow_ne_zero _ v.ne_bot) (idealFromExponents_ne_bot _),
-      idealExponents_prime_pow, ih]
-
-theorem idealFromExponents_exponents {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) :
-    idealFromExponents (idealExponents m) = m := by
-  have hbij : Set.BijOn (fun v : FinPlace K => v.asIdeal)
-      ((fun v : FinPlace K => v.asIdeal) ⁻¹' ↑(factorization m).support)
-      ↑(factorization m).support := by
-    refine ⟨fun _ h => h, (placeIdeal_injective K).injOn, ?_⟩
-    intro p hp
-    have hmem : p ∈ normalizedFactors m := by
-      have h' : p ∈ (factorization m).support := hp
-      rw [support_factorization] at h'
-      exact Multiset.mem_toFinset.mp h'
-    obtain ⟨hp', hle⟩ := (Ideal.mem_normalizedFactors_iff hm).mp hmem
-    exact ⟨⟨p, hp', ne_bot_of_le_ne_bot hm hle⟩, hp, rfl⟩
-  unfold idealFromExponents idealExponents
-  change (Finsupp.comapDomain (fun v : FinPlace K => v.asIdeal) (factorization m)
-    hbij.injOn).prod ((fun p k => p ^ k) ∘ fun v => v.asIdeal) = m
-  rw [Finsupp.prod_comapDomain _ _ _ hbij]
-  simp only [Finsupp.prod, support_factorization, factorization_eq_count]
-  exact (Finset.prod_multiset_map_count (normalizedFactors m) id).symm.trans
-    (by rw [Multiset.map_id, Ideal.prod_normalizedFactors_eq_self hm])
-
-theorem idealExponents_injective {m d : Ideal (𝓞 K)} (hm : m ≠ ⊥) (hd : d ≠ ⊥)
-    (h : idealExponents m = idealExponents d) : m = d := by
-  rw [← idealFromExponents_exponents hm, ← idealFromExponents_exponents hd, h]
-
-/-- The exact modulus power comparison on the monogenic quotient. -/
-def monogenicLocalizationEquiv (v : FinPlace K) (b n : ℕ)
-    (a : Fin (n - 1) → 𝓞 K) (c : 𝓞 K) :
-    (MonogenicOrder (𝓞 K) n a c ⧸ Ideal.map (algebraMap (𝓞 K) (MonogenicOrder (𝓞 K) n a c)) (v.asIdeal ^ b))
-      ≃+*
-    (MonogenicOrder (PrimeDVR v) n
-      (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
-      (algebraMap (𝓞 K) (PrimeDVR v) c) ⧸
-        Ideal.map (algebraMap (PrimeDVR v) (MonogenicOrder (PrimeDVR v) n
-          (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
-          (algebraMap (𝓞 K) (PrimeDVR v) c))) (IsLocalRing.maximalIdeal (PrimeDVR v) ^ b)) := by
-  let e := (IsLocalization.AtPrime.equivQuotMaximalIdealPow v.asIdeal (PrimeDVR v) b).toRingEquiv
-  refine (monogenicQuotBaseChangeEquiv (v.asIdeal ^ b) n a c).trans
-    ((AdjoinRoot.mapRingEquiv e _ _ ?_).trans
-      (monogenicQuotBaseChangeEquiv (IsLocalRing.maximalIdeal (PrimeDVR v) ^ b) n
-        (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
-        (algebraMap (𝓞 K) (PrimeDVR v) c)).symm)
-  rw [steinbergCharPoly_map]
-  apply Associated.of_eq
-  congr 1
 
 /-! ## Finite DVR module lengths and primary indices -/
 
@@ -318,26 +181,9 @@ theorem primary_product_sup {S ι : Type*} [CommRing S] (s : Finset ι)
 
 /-! ## Ideal-indexed primary products -/
 
-theorem absNorm_prime_gt_one (v : FinPlace K) : 1 < v.asIdeal.absNorm := by
-  rw [← primeDVR_residueCard v]
-  exact residueCard_one_lt _
-
-theorem idealFromExponents_norm (e : FinPlace K →₀ ℕ) :
-    (idealFromExponents e).absNorm = ∏ v ∈ e.support, v.asIdeal.absNorm ^ e v := by
-  simp [idealFromExponents, Finsupp.prod, map_prod, map_pow]
-
 section Primary
 
 variable {S : Type*} [CommRing S] [Algebra (𝓞 K) S]
-
-abbrev primaryIdeal (e : FinPlace K →₀ ℕ) (v : FinPlace K) : Ideal S :=
-  Ideal.map (algebraMap (𝓞 K) S) (v.asIdeal ^ e v)
-
-omit [NumberField K] in
-theorem map_idealFromExponents (e : FinPlace K →₀ ℕ) :
-    Ideal.map (algebraMap (𝓞 K) S) (idealFromExponents e) =
-      ∏ v ∈ e.support, primaryIdeal (S := S) e v := by
-  exact map_prod (Ideal.mapHom (algebraMap (𝓞 K) S)) _ _
 
 theorem primaryIdeal_pairwise (e : FinPlace K →₀ ℕ) :
     Pairwise (IsCoprime on primaryIdeal (S := S) e) := by
@@ -427,7 +273,7 @@ theorem hasIndexIdeal_unique {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
   change Nat.card (_ ⧸ (I ⊔ primaryIdeal (idealExponents m) v)) = _ at hmc
   change Nat.card (_ ⧸ (I ⊔ primaryIdeal (idealExponents d) v)) = _ at hdc
   rw [hsup, hdc] at hmc
-  exact (Nat.pow_right_injective (absNorm_prime_gt_one v)) hmc.symm
+  exact (Nat.pow_right_injective (NumberField.HeightOneSpectrum.one_lt_absNorm v)) hmc.symm
 
 theorem hasIndexIdeal_exists {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
     (I : Ideal (MonogenicOrder (𝓞 K) n a c)) (hcard : 0 < Nat.card (_ ⧸ I)) :
@@ -460,7 +306,7 @@ theorem hasIndexIdeal_exists {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
     have hz : b v = 0 := Finsupp.notMem_support_iff.mp hv
     have h := (hf v).1
     simp [A, primaryIdeal, hz, Ideal.map_top] at h
-    exact Nat.pow_right_injective (absNorm_prime_gt_one v) (h.symm.trans (pow_zero _).symm)
+    exact Nat.pow_right_injective (NumberField.HeightOneSpectrum.one_lt_absNorm v) (h.symm.trans (pow_zero _).symm)
   let e : FinPlace K →₀ ℕ := Finsupp.onFinset b.support f
     (fun v hv => by_contra fun hn => hv (hzero v hn))
   have he (v : FinPlace K) : e v = f v := Finsupp.onFinset_apply
@@ -495,41 +341,6 @@ theorem global_index_exists_unique {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : �
   exact ⟨m, ⟨hm, hasIndexIdeal_card I hm⟩, fun d hd => hasIndexIdeal_unique I hd.1 hm⟩
 
 /-! ## Exact primary factorization of ideal counts -/
-
-theorem localIdealCount_zero {R : Type*} [CommRing R] [IsLocalRing R]
-    (n : ℕ) (a : Fin (n - 1) → R) (c : R) :
-    localIdealCount R n a c 0 = 1 := by
-  unfold localIdealCount
-  simp only [pow_zero]
-  apply Nat.card_eq_one_iff_exists.mpr
-  refine ⟨⟨⊤, by simp⟩, ?_⟩
-  intro J
-  apply Subtype.ext
-  let : Subsingleton (MonogenicOrder R n a c ⧸ J.1) :=
-    (Nat.card_eq_one_iff_unique.mp J.2).1
-  exact (Ideal.eq_top_iff_one _).mpr
-    (Ideal.Quotient.eq_zero_iff_mem.mp (Subsingleton.elim _ _))
-
-theorem primaryIdeal_count_eq_local (v : FinPlace K) (k n : ℕ)
-    (a : Fin (n - 1) → 𝓞 K) (c : 𝓞 K) :
-    Nat.card {I : Ideal (MonogenicOrder (𝓞 K) n a c) //
-      Ideal.map (algebraMap (𝓞 K) (MonogenicOrder (𝓞 K) n a c)) (v.asIdeal ^ k) ≤ I ∧
-      Nat.card (_ ⧸ I) = v.asIdeal.absNorm ^ k} =
-    localIdealCount (PrimeDVR v) n
-      (fun i => algebraMap (𝓞 K) (PrimeDVR v) (a i))
-      (algebraMap (𝓞 K) (PrimeDVR v) c) k := by
-  rw [← primeDVR_residueCard v]
-  let R := PrimeDVR v
-  let S := MonogenicOrder R n (fun i => algebraMap (𝓞 K) R (a i)) (algebraMap (𝓞 K) R c)
-  let A := Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R ^ k)
-  refine Nat.card_congr ((idealAboveCardEquivQuotIdeal _ _).trans
-    ((idealCardSubtypeEquivOfRingEquiv (monogenicLocalizationEquiv v k n a c) _).trans
-      ((idealAboveCardEquivQuotIdeal A _).symm.trans ?_)))
-  exact
-    { toFun := fun J => ⟨J.1, J.2.2⟩
-      invFun := fun J => ⟨J.1, dvr_maxIdeal_pow_le_of_quotient_card le_rfl J.2, J.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 /-- The primary factorization on ideals, independent of the monogenic presentation. -/
 def primaryIndexEquiv {S : Type*} [CommRing S] [Algebra (𝓞 K) S]

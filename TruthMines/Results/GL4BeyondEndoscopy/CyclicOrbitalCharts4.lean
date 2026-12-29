@@ -11,7 +11,6 @@ set_option autoImplicit false
 
 open Matrix Polynomial Set Filter
 open scoped Classical Matrix BigOperators Polynomial ComplexConjugate
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

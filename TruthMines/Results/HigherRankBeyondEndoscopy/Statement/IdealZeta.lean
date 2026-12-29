@@ -2,14 +2,15 @@
 module
 
 public import Mathlib.NumberTheory.NumberField.DedekindZeta
-public import Mathlib.RingTheory.AdjoinRoot
-public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 
 /-!
 # Definitions for All-Rank Reduced Monogenic Ideal Zeta
 
-Arithmetic objects for all-rank averaged reduced monogenic ideal-zeta series over arbitrary
+The local order and counts are imported from Core; this file retains the result-specific global index-ideal vocabulary and q-binomial normalization.
+
+Arithmetic objects (including the imported local definitions) for all-rank averaged reduced monogenic ideal-zeta series over arbitrary
 discrete valuation rings and arbitrary number fields `K`. The definitions count ideals;
 no orbital-integral identification is built into them:
 
@@ -33,44 +34,7 @@ namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
-open TruthMines.Core.NumberTheory.Arith
-
-/-! ### 1. Steinberg–Hitchin Monogenic Orders -/
-
-/-- Monic degree-`n` characteristic polynomial on the `GL_n` Steinberg–Hitchin fiber at
-determinant `c ∈ R` with trace coordinates `a : Fin (n - 1) → R`:
-`P_{a,c}(X) = X^n + ∑_{i < n-1} (-1)^{i+1} a_i X^{n-1-i} + (-1)^n c`. -/
-def steinbergCharPoly {R : Type*} [CommRing R] (n : ℕ)
-    (a : Fin (n - 1) → R) (c : R) : R[X] :=
-  X ^ n +
-    (∑ i : Fin (n - 1),
-      C ((-1 : R) ^ ((i : ℕ) + 1) * a i) * X ^ (n - 1 - (i : ℕ))) +
-    C ((-1 : R) ^ n * c)
-
-/-- The monogenic `R`-order `R[X] ⧸ (P_{a,c}(X))`, defined uniformly across both the regular
-semisimple locus `disc(P_{a,c}) ≠ 0` and the singular discriminant locus `disc(P_{a,c}) = 0`. -/
-abbrev MonogenicOrder (R : Type*) [CommRing R] (n : ℕ)
-    (a : Fin (n - 1) → R) (c : R) : Type _ :=
-  AdjoinRoot (steinbergCharPoly n a c)
-
-/-! ### 2. Local DVR Ideal-Counting & Reduced Ideal Coefficients -/
-
-/-- Residue field cardinality `q = |R ⧸ 𝔪_R|` of a local commutative ring `R`. -/
-def residueCard (R : Type*) [CommRing R] [IsLocalRing R] : ℕ :=
-  Nat.card (IsLocalRing.ResidueField R)
-
-/-- Number `N_n(a, c; k)` of ideals `I ◁ R[X] ⧸ (P_{a,c}(X))` of finite quotient cardinality
-`|R_{a,c} ⧸ I| = q^k`. -/
-def localIdealCount (R : Type*) [CommRing R] [IsLocalRing R]
-    (n : ℕ) (a : Fin (n - 1) → R) (c : R) (k : ℕ) : ℕ :=
-  Nat.card {I : Ideal (MonogenicOrder R n a c) //
-    Nat.card (MonogenicOrder R n a c ⧸ I) = (residueCard R) ^ k}
-
-/-- Reduced local ideal coefficient `C_n(a, c; k) = [q^{-k s}] ((1 - q^{-s}) Z_{R_{a,c}}(s))`. -/
-def localReducedIdealCoeff (R : Type*) [CommRing R] [IsLocalRing R]
-    (n : ℕ) (a : Fin (n - 1) → R) (c : R) : ℕ → ℤ
-  | 0 => (localIdealCount R n a c 0 : ℤ)
-  | k + 1 => (localIdealCount R n a c (k + 1) : ℤ) - (localIdealCount R n a c k : ℤ)
+open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
 /-- Gaussian `q`-binomial / complete homogeneous symmetric polynomial
 `[e + m choose m]_x = h_e(1, x, x^2, …, x^m) = ∑_{d_0 + ⋯ + d_m = e} x^{∑_{i=0}^m i d_i}`. -/
@@ -79,7 +43,7 @@ def qBinom (e m : ℕ) (x : ℂ) : ℂ :=
       (fun d => (∑ i : Fin (m + 1), d i) = e),
     x ^ (∑ i : Fin (m + 1), (i : ℕ) * d i)
 
-/-! ### 3. Global Number-Field Ideal-Indexed Reduced Ideal Coefficients -/
+/-! ### Global Number-Field Ideal-Indexed Reduced Ideal Coefficients -/
 
 /-- An ideal `I ◁ (𝓞 K)[X] ⧸ (P_{a,c}(X))` has `(𝓞 K)`-Jordan–Hölder index ideal `𝔪` (`𝔪 ≠ ⊥`) if
 `𝔪 ≠ ⊥`, `𝔪 · R_{a,c} ⊆ I`, and at every finite place `v : FinPlace K` its `v`-primary quotient

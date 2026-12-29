@@ -16,7 +16,6 @@ set_option autoImplicit false
 open Matrix MeasureTheory MeasureTheory.Measure Set Filter Topology
 open scoped Classical BigOperators Matrix Matrix.Norms.Operator ENNReal Topology
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

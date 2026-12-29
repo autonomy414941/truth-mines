@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.LocalYunDirichlet4
 public import TruthMines.Results.GL4BeyondEndoscopy.DedekindRationalEulerFibers4
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
+public import TruthMines.Core.Analysis.FinsuppEuler
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -20,7 +20,7 @@ open NumberField Polynomial Filter Set
 open scoped Classical BigOperators Polynomial Topology
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.Analysis
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

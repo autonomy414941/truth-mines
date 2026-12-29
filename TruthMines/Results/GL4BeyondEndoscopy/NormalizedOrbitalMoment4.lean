@@ -13,7 +13,6 @@ open MeasureTheory MeasureTheory.Measure Set Matrix Filter
 open scoped Classical ENNReal Matrix BigOperators Polynomial
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

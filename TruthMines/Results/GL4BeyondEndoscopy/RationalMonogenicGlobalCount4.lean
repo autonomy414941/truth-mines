@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.CompletedMonogenicCount4
 public import TruthMines.Results.GL4BeyondEndoscopy.Statement
+public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 
 /-! # Identification of rational global ideal counts
@@ -19,6 +20,7 @@ open scoped Classical Polynomial BigOperators
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

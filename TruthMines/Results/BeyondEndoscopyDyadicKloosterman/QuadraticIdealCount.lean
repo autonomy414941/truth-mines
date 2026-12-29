@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.MonicShiftReduction
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealDecomposition
 import Mathlib.RingTheory.Polynomial.Ideal
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 import Mathlib.Tactic.Ring
@@ -11,8 +11,8 @@ ideal decomposition is literally the root fiber modulo a prime power.
 No new ideal-counting model is introduced. -/
 @[expose] public noncomputable section
 
-open NumberField Polynomial IsLocalRing IsDiscreteValuationRing
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open Polynomial IsLocalRing IsDiscreteValuationRing
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 open scoped Classical Polynomial
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

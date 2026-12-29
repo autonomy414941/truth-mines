@@ -10,7 +10,7 @@ translation followed by multiplication by the uniformizer. -/
 @[expose] public noncomputable section
 
 open IsLocalRing IsDiscreteValuationRing
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

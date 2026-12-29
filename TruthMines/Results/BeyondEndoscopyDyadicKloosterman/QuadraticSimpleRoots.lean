@@ -13,7 +13,7 @@ The Hensel lift is used only at a simple residue root. -/
 
 open Polynomial IsLocalRing IsDiscreteValuationRing
 open TruthMines.Core.NumberTheory.Arith.Local
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith
 open scoped Classical Polynomial
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

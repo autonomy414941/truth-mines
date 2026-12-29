@@ -15,7 +15,7 @@ of labels or an assumption of the required Hilbert-symbol bridge. -/
 
 open NumberField IsLocalRing IsDiscreteValuationRing
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

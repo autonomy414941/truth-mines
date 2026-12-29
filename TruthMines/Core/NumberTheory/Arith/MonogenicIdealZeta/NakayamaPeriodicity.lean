@@ -1,13 +1,13 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Ring
 
 /-!
-# Characteristic-Free Nakayama Periodicity, Quotient Base-Change & Global CRT Factorization
+# Characteristic-Free Nakayama Periodicity and Quotient Base-Change
 
 Proves:
 1. `steinbergCharPoly_monic`, `steinbergCharPoly_natDegree`, and `steinbergCharPoly_map`.
@@ -18,11 +18,11 @@ Proves:
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open NumberField Polynomial
+open Polynomial
 open scoped BigOperators Classical Polynomial
-open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Local
 
 /-! ### 1. Monicity, Degree, and Ring-Homomorphism Naturality of `steinbergCharPoly` -/
 
@@ -79,90 +79,21 @@ theorem steinbergCharPoly_natDegree {R : Type*} [CommRing R] [Nontrivial R]
 
 /-! ### 2. Quotient Base-Change Isomorphism for `AdjoinRoot` and `MonogenicOrder` -/
 
-/-- For any commutative ring `R`, ideal `J ◁ R`, polynomial `P ∈ R[X]`, and `Q ∈ (R ⧸ J)[X]`
-with `P.map (Ideal.Quotient.mk J) = Q`, quotienting `AdjoinRoot P` by
-`Ideal.map (AdjoinRoot.of P) J` is canonically ring-isomorphic to `AdjoinRoot Q`. -/
-def adjoinRootQuotMapEquivOfEq {R : Type*} [CommRing R] (J : Ideal R) (P : R[X])
-    (Q : (R ⧸ J)[X]) (hPQ : P.map (Ideal.Quotient.mk J) = Q) :
-    (AdjoinRoot P ⧸ Ideal.map (AdjoinRoot.of P) J) ≃+* AdjoinRoot Q := by
-  let π : R →+* R ⧸ J := Ideal.Quotient.mk J
-  let I_map : Ideal (AdjoinRoot P) := Ideal.map (AdjoinRoot.of P) J
-  let mkQ : AdjoinRoot P →+* (AdjoinRoot P ⧸ I_map) := Ideal.Quotient.mk I_map
-  let fwd_raw : AdjoinRoot P →+* AdjoinRoot Q :=
-    AdjoinRoot.map π P Q (hPQ ▸ dvd_rfl)
-  have hfwd_ker : I_map ≤ RingHom.ker fwd_raw := by
-    rw [Ideal.map_le_iff_le_comap]
-    intro r hr
-    change fwd_raw (AdjoinRoot.of P r) = 0
-    simp only [fwd_raw, AdjoinRoot.map_of]
-    have h0 : π r = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hr
-    rw [h0, map_zero]
-  let fwd : (AdjoinRoot P ⧸ I_map) →+* AdjoinRoot Q :=
-    Ideal.Quotient.lift I_map fwd_raw hfwd_ker
-  let base_to_quot : (R ⧸ J) →+* (AdjoinRoot P ⧸ I_map) :=
-    Ideal.Quotient.lift J (mkQ.comp (AdjoinRoot.of P)) (fun r hr => by
-      change mkQ (AdjoinRoot.of P r) = 0
-      exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ hr))
-  have hbwd_root : Polynomial.eval₂ base_to_quot (mkQ (AdjoinRoot.root P)) Q = 0 := by
-    rw [← hPQ, Polynomial.eval₂_map]
-    change Polynomial.eval₂ (mkQ.comp (AdjoinRoot.of P)) (mkQ (AdjoinRoot.root P)) P = 0
-    rw [← Polynomial.hom_eval₂, ← AdjoinRoot.algebraMap_eq, ← Polynomial.aeval_def,
-      AdjoinRoot.aeval_eq, AdjoinRoot.mk_self, map_zero]
-  let bwd : AdjoinRoot Q →+* (AdjoinRoot P ⧸ I_map) :=
-    AdjoinRoot.lift base_to_quot (mkQ (AdjoinRoot.root P)) hbwd_root
-  have hleft : bwd.comp fwd = RingHom.id (AdjoinRoot P ⧸ I_map) := by
-    apply Ideal.Quotient.ringHom_ext
-    apply AdjoinRoot.ringHom_ext
-    · ext r
-      change bwd (fwd (mkQ (AdjoinRoot.of P r))) = mkQ (AdjoinRoot.of P r)
-      change bwd (fwd_raw (AdjoinRoot.of P r)) = mkQ (AdjoinRoot.of P r)
-      rw [AdjoinRoot.map_of, AdjoinRoot.lift_of]
-      rfl
-    · change bwd (fwd (mkQ (AdjoinRoot.root P))) = mkQ (AdjoinRoot.root P)
-      change bwd (fwd_raw (AdjoinRoot.root P)) = mkQ (AdjoinRoot.root P)
-      rw [AdjoinRoot.map_root, AdjoinRoot.lift_root]
-  have hright : fwd.comp bwd = RingHom.id (AdjoinRoot Q) := by
-    apply AdjoinRoot.ringHom_ext
-    · ext r
-      change fwd (bwd (AdjoinRoot.of Q (π r))) = AdjoinRoot.of Q (π r)
-      rw [AdjoinRoot.lift_of]
-      change fwd (mkQ (AdjoinRoot.of P r)) = AdjoinRoot.of Q (π r)
-      change fwd_raw (AdjoinRoot.of P r) = AdjoinRoot.of Q (π r)
-      exact AdjoinRoot.map_of (f := π) (p := P) (q := Q) (hPQ ▸ dvd_rfl) r
-    · change fwd (bwd (AdjoinRoot.root Q)) = AdjoinRoot.root Q
-      rw [AdjoinRoot.lift_root]
-      change fwd_raw (AdjoinRoot.root P) = AdjoinRoot.root Q
-      exact AdjoinRoot.map_root π P Q (hPQ ▸ dvd_rfl)
-  exact
-    { toFun := fwd
-      invFun := bwd
-      left_inv := fun x => DFunLike.congr_fun hleft x
-      right_inv := fun x => DFunLike.congr_fun hright x
-      map_mul' := fwd.map_mul'
-      map_add' := fwd.map_add' }
-
 /-- Base-change ring isomorphism for `MonogenicOrder R n a c` modulo an ideal `J ◁ R`. -/
 def monogenicQuotBaseChangeEquiv {R : Type*} [CommRing R] (J : Ideal R)
     (n : ℕ) (a : Fin (n - 1) → R) (c : R) :
     (MonogenicOrder R n a c ⧸
       Ideal.map (algebraMap R (MonogenicOrder R n a c)) J) ≃+*
       MonogenicOrder (R ⧸ J) n
-        (fun i => Ideal.Quotient.mk J (a i)) (Ideal.Quotient.mk J c) :=
-  adjoinRootQuotMapEquivOfEq J (steinbergCharPoly n a c)
-    (steinbergCharPoly n (fun i => Ideal.Quotient.mk J (a i)) (Ideal.Quotient.mk J c))
-    (steinbergCharPoly_map (Ideal.Quotient.mk J) n a c)
+        (fun i => Ideal.Quotient.mk J (a i)) (Ideal.Quotient.mk J c) := by
+  change (AdjoinRoot (steinbergCharPoly n a c) ⧸
+      Ideal.map (AdjoinRoot.of _) J) ≃+*
+      AdjoinRoot (steinbergCharPoly n (fun i => Ideal.Quotient.mk J (a i))
+        (Ideal.Quotient.mk J c))
+  rw [← steinbergCharPoly_map (Ideal.Quotient.mk J) n a c]
+  exact AdjoinRoot.quotAdjoinRootEquivQuotPolynomialQuot J (steinbergCharPoly n a c)
 
 /-! ### 3. Characteristic-Free DVR Annihilation & Mod-`𝔪_R^k` Periodicity -/
-
-theorem residueCard_one_lt (R : Type*) [CommRing R] [IsLocalRing R]
-    [Finite (IsLocalRing.ResidueField R)] :
-    1 < residueCard R :=
-  Finite.one_lt_card
-
-theorem residueCard_pos (R : Type*) [CommRing R] [IsLocalRing R]
-    [Finite (IsLocalRing.ResidueField R)] :
-    0 < residueCard R :=
-  zero_lt_one.trans (residueCard_one_lt R)
 
 private lemma dvr_submodule_card_ge_residueCard_mul {R M : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
@@ -533,4 +464,4 @@ theorem localReducedIdealCoeff_congr_mod {R : Type*}
     rw [localIdealCount_congr_mod n le_rfl ha hc,
       localIdealCount_congr_mod n (Nat.le_succ k) ha hc]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

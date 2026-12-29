@@ -10,7 +10,7 @@ the positive even index restricts traces to two simple-root classes. -/
 
 open IsDiscreteValuationRing IsLocalRing NumberField
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

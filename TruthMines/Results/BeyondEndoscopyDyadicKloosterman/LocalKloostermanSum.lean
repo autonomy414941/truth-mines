@@ -10,7 +10,7 @@ their actual nonsplit dyadic modulus. -/
 
 open NumberField IsDedekindDomain IsDiscreteValuationRing IsLocalRing
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open WithZeroMulInt WithZero
 open scoped Classical WithZero
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman

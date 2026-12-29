@@ -13,7 +13,7 @@ for every Re(z)>1/2, before any grouping of the global double series. -/
 open IsLocalRing IsDiscreteValuationRing NumberField IsDedekindDomain
 open WithZeroMulInt WithZero
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical WithZero
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 
@@ -40,12 +40,12 @@ theorem localPairTail_good_bound (p : LocalIntegers v) (hp : Irreducible p)
   let A := (1-ρ)⁻¹
   have hρ0 : 0≤ρ := by positivity
   have hρ1 : ρ<1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
-  have hq : 2≤q := by dsimp [q];exact_mod_cast (show 2≤v.asIdeal.absNorm from absNorm_prime_gt_one v)
+  have hq : 2≤q := by dsimp [q];exact_mod_cast (show 2≤v.asIdeal.absNorm from NumberField.HeightOneSpectrum.one_lt_absNorm v)
   have hq0 : 0<q := by linarith
   have hx0 : 0≤x := norm_nonneg _
   have hx : x≤ρ := by
     dsimp [x,ρ,q]
-    rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (absNorm_prime_gt_one v)),Complex.neg_re]
+    rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)),Complex.neg_re]
     exact Real.rpow_le_rpow_of_nonpos (by norm_num) hq (by linarith)
   have hy0 : 0≤y := by positivity
   have hy : y≤x^2 := by
@@ -125,7 +125,7 @@ theorem localPairTail_good_bound (p : LocalIntegers v) (hp : Irreducible p)
   convert E using 1
   have hX : x=q^(-z.re) := by
     dsimp [x,q]
-    rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (absNorm_prime_gt_one v)),Complex.neg_re]
+    rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)),Complex.neg_re]
   rw [hX,←Real.rpow_neg_one,←Real.rpow_add hq0,←Real.rpow_mul_natCast hq0.le]
   congr 2 <;> ring_nf
 
