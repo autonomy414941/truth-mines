@@ -27,7 +27,7 @@ abbrev extType : Type := (rationalRestriction R).obj M ⊗[ℚ] (rationalRestric
 
 /-- The right factor acts by transport of the native left tensor-module
 structure across the usual tensor symmetry. -/
-private abbrev extRightModule : Module S (extType R S M N) :=
+abbrev extRightModule : Module S (extType R S M N) :=
   (TensorProduct.comm ℚ ((rationalRestriction R).obj M)
     ((rationalRestriction S).obj N)).toAddEquiv.module S
 
@@ -35,32 +35,31 @@ private theorem extRight_tmul (b : S) (x : (rationalRestriction R).obj M)
     (y : (rationalRestriction S).obj N) :
     letI := extRightModule R S M N
     b • (x ⊗ₜ[ℚ] y : extType R S M N) = x ⊗ₜ[ℚ] (b • y) := by
-  letI := extRightModule R S M N
+  let := extRightModule R S M N
   change (TensorProduct.comm ℚ _ _).symm
     (b • (TensorProduct.comm ℚ _ _ (x ⊗ₜ[ℚ] y))) = _
   rw [TensorProduct.comm_tmul, TensorProduct.smul_tmul', TensorProduct.comm_symm_tmul]
 
-private theorem extRightTower :
+theorem extRightTower :
     letI := extRightModule R S M N
     IsScalarTower ℚ S (extType R S M N) :=
   (TensorProduct.comm ℚ ((rationalRestriction R).obj M)
     ((rationalRestriction S).obj N)).isScalarTower S
 
-private theorem extComm :
+theorem extComm :
     letI := extRightModule R S M N
     SMulCommClass R S (extType R S M N) := by
-  letI := extRightModule R S M N
+  let := extRightModule R S M N
   constructor
   intro a b z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul x y =>
     rw [extRight_tmul, TensorProduct.smul_tmul', TensorProduct.smul_tmul', extRight_tmul]
   | add x y hx hy => simp only [smul_add, hx, hy]
 
 /-- The standard Mathlib tensor-algebra module of two commuting actions,
 applied to the genuine external tensor product. -/
-private abbrev extModule : Module (R ⊗[ℚ] S) (extType R S M N) :=
+abbrev extModule : Module (R ⊗[ℚ] S) (extType R S M N) :=
   letI := extRightModule R S M N
   letI := extRightTower R S M N
   letI := extComm R S M N
@@ -75,10 +74,10 @@ def extObj : ModuleCat (R ⊗[ℚ] S) :=
     (y : (rationalRestriction S).obj N) :
     (a ⊗ₜ[ℚ] b) • (show extObj R S M N from x ⊗ₜ[ℚ] y) =
       (show extObj R S M N from (a • x) ⊗ₜ[ℚ] (b • y)) := by
-  letI := extRightModule R S M N
-  letI := extRightTower R S M N
-  letI := extComm R S M N
-  letI := extModule R S M N
+  let := extRightModule R S M N
+  let := extRightTower R S M N
+  let := extComm R S M N
+  let := extModule R S M N
   change (a ⊗ₜ[ℚ] b) • (x ⊗ₜ[ℚ] y : extType R S M N) = _
   rw [TensorProduct.Algebra.smul_def, extRight_tmul, TensorProduct.smul_tmul']
 
@@ -86,8 +85,7 @@ def extObj : ModuleCat (R ⊗[ℚ] S) :=
     (algebraMap ℚ (R ⊗[ℚ] S) q) • (show extObj R S M N from x) =
       (show extObj R S M N from q • x) := by
   rw [show algebraMap ℚ (R ⊗[ℚ] S) q = (algebraMap ℚ R q) ⊗ₜ[ℚ] (1 : S) from rfl]
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul x y =>
     rw [extS_mul, one_smul, IsScalarTower.algebraMap_smul, TensorProduct.smul_tmul']
   | add x y hx hy => simp only [smul_add, hx, hy]
@@ -117,7 +115,7 @@ def extMap {M' : ModuleCat R} {N' : ModuleCat S} (f : M ⟶ M') (g : N ⟶ N') :
         | tmul a b =>
           induction z using TensorProduct.induction_on with
           | zero => simp
-          | tmul x y => simp [extS_mul,TensorProduct.map_tmul,LinearMap.map_smul]
+          | tmul x y => simp [extS_mul,TensorProduct.map_tmul]
           | add x y hx hy =>
             simp only [RingHom.id_apply,LinearMap.toFun_eq_coe] at hx hy
             simp only [RingHom.id_apply,LinearMap.toFun_eq_coe,smul_add,map_add,hx,hy]
