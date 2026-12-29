@@ -14,7 +14,7 @@ For the actual fundamental Wilson means of even periodic limits on the
 four-dimensional lattice, compare the continuum-first coefficient with
 the rescaled fixed-cutoff string tensions. A lower anchor at one reference
 width in each orientation suffices. There is no uniform-in-area convergence
-hypothesis. The physical assumptions are explicit in the last theorem.
+hypothesis. The physical assumptions are explicit. A later compactness theorem uses only one upper cost test.
 
 For SU(2) we also control the exponential rate of the actual finite-torus
 electric flux, with the same limiting state, through the two ordered limits.
@@ -367,7 +367,6 @@ theorem wilson_renormalized_rate
   obtain ⟨τ,hτσ,hτ⟩ := ratio_limit hb
   exact ⟨hb.1, τ, hτσ, rate_affine (c := A 0 0) (u := M) (w := M) hτ⟩
 
-
 /-- Floor sampling requires no commensurability of physical lengths. -/
 theorem mesh_limit {a : ℕ → ℝ} (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
     (x : ℝ) (hx : 0 < x) :
@@ -515,7 +514,6 @@ theorem physical_rate_dominates_lattice
   by_contra! hge
   have hh := mul_le_mul_of_nonneg_right hge (sq_nonneg (n : ℝ))
   linarith only [hh, hlt']
-
 
 section Electric
 
@@ -686,5 +684,344 @@ theorem area_law_of_frequent_flux
     obtain ⟨n,hn,hn'⟩ := (hj.and_eventually hj').exists
     exact hn'.not_ge hn
   exact ⟨τ,hs.trans_le hu,hu,hR⟩
+
+
+/-! ## Compactness from the cost of doubling one square -/
+
+/-- Line counterterms are the asymptotic slopes at the reference width.
+The remaining additive constant makes the reference square have cost zero.
+The variables of this function are the two extra lengths. -/
+def referenceCost {N : ℕ} [NeZero N] (P : ProbabilityMeasure (InfiniteGaugeConfig N))
+    (μ ν : Fin 4) (p : ℕ) : ℕ → ℕ → ℝ :=
+  anchored P μ ν p p (staticPotential P μ ν p) (staticPotential P ν μ p)
+
+/-- The single number used in the compactness test. -/
+def doublingCost {N : ℕ} [NeZero N] (P : ProbabilityMeasure (InfiniteGaugeConfig N))
+    (μ ν : Fin 4) (p : ℕ) : ℝ := referenceCost P μ ν p p p
+
+private theorem monotone_of_concave {u : ℕ → ℝ} (h : ∀ i, 0 ≤ u i)
+    (hc : ∀ i, u i + u (i+2) ≤ 2 * u (i+1)) : Monotone u := by
+  have ha : Antitone (fun j : ℕ => u (j+1) - u j) := by
+    apply antitone_nat_of_succ_le
+    intro j
+    linarith [hc j]
+  apply monotone_nat_of_le_succ
+  intro j
+  by_contra! hx
+  have hk (k : ℕ) : u (j+k) ≤ u j + (u (j+1)-u j) * k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hu : u (j+k+1) - u (j+k) ≤ u (j+1)-u j := ha (Nat.le_add_right _ _)
+      rw [← Nat.add_assoc, Nat.cast_succ]
+      linarith only [ih,hu]
+  obtain ⟨k,hk'⟩ := exists_nat_gt (u j / (u j - u (j+1)))
+  have hl := (div_lt_iff₀ (sub_pos.mpr hx)).mp hk'
+  linarith only [hl,hk k,h (j+k)]
+
+private structure Shape (f : ℕ → ℕ → ℝ) : Prop where
+  nonneg : ∀ i j, 0 ≤ f i j
+  first : ∀ j i, f i j + f (i+2) j ≤ 2 * f (i+1) j
+  second : ∀ i j, f i j + f i (j+2) ≤ 2 * f i (j+1)
+
+private theorem reference_shape {N : ℕ} [NeZero N] {P : ProbabilityMeasure (InfiniteGaugeConfig N)}
+    {μ ν : Fin 4} {β : ℝ} (hP : IsEvenPeriodicLimit N β P)
+    (hβ : 0 < β) (hμν : μ ≠ ν) (p : ℕ) : Shape (referenceCost P μ ν p) := by
+  constructor
+  · intro i j
+    have hs := (stringTension_mem_Icc hP hβ hμν).1
+    exact le_trans (by positivity) (anchored_lower hP hβ hμν
+      (le_refl (staticPotential P μ ν p)) (le_refl (staticPotential P ν μ p)) i j)
+  · exact anchored_concave hP hβ hμν _ _ _ _
+  · intro i j
+    simp only [referenceCost, anchored_swap (P := P) (μ := μ) (ν := ν)]
+    exact anchored_concave hP hβ hμν.symm _ _ _ _ i j
+
+private theorem Shape.mono {f : ℕ → ℕ → ℝ} (h : Shape f)
+    {i i' k k' : ℕ} (hi : i ≤ i') (hk : k ≤ k') : f i k ≤ f i' k' :=
+  (monotone_of_concave (u := fun n => f n k) (fun n => h.nonneg n k) (h.first k) hi).trans
+    (monotone_of_concave (h.nonneg i') (h.second i') hk)
+
+private theorem Shape.cross {f : ℕ → ℕ → ℝ} (h : Shape f)
+    {i i' k k' : ℕ} (hi : i ≤ i') (hk : k ≤ k') :
+    f i' k' * ((i : ℝ) * k) ≤ f i k * ((i' : ℝ) * k') := by
+  have h1 := quotient_cross (f := fun n => f n k') (h.nonneg 0 k') (h.first k') hi
+  have h2 := quotient_cross (f := f i) (h.nonneg i 0) (h.second i) hk
+  linarith only [mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg k : (0 : ℝ) ≤ k),
+    mul_le_mul_of_nonneg_right h2 (Nat.cast_nonneg i' : (0 : ℝ) ≤ i')]
+
+private theorem Shape.control {f : ℕ → ℕ → ℝ} (h : Shape f)
+    {p : ℕ} {a C : ℝ} (hp : a * p = 1) (hC : f p p ≤ C)
+    (i k : ℕ) : f i k ≤ C * ((1 + a * i) * (1 + a * k)) := by
+  have hh : f i k ≤ f (p+i) (p+k) := h.mono (Nat.le_add_left _ _) (Nat.le_add_left _ _)
+  have hu := h.cross (Nat.le_add_right p i) (Nat.le_add_right p k)
+  have hp' := mul_le_mul_of_nonneg_right
+    (hu.trans (mul_le_mul_of_nonneg_right hC (by positivity))) (sq_nonneg a)
+  push_cast at hp'
+  apply hh.trans
+  calc
+    _ = (f (p+i) (p+k) * ((p : ℝ)*p)) * a^2 := by
+       calc
+         _ = f (p+i) (p+k) * (a * p)^2 := by rw [hp]; ring
+         _ = _ := by ring
+    _ ≤ _ := hp'
+    _ = _ := by rw [←hp]; ring
+
+private abbrev TestSide := {q : ℚ // 0 < q}
+
+private def side (q : TestSide) : ℝ := q.val
+
+private theorem side_pos (q : TestSide) : 0 < side q := Rat.cast_pos.mpr q.property
+
+private def stepIndex (a : ℝ) (q : TestSide) : ℕ := ⌊side q / a⌋₊
+
+private theorem side_below {x A B : ℝ} (hx : 0 < x) (hB : 0 < B) (hA : A < B * x) :
+    ∃ u : TestSide, side u < x ∧ A < B * side u := by
+  obtain ⟨q,hq,hqx⟩ := exists_rat_btwn
+    (max_lt hx ((div_lt_iff₀ hB).mpr (by rwa [mul_comm])))
+  obtain ⟨hq0,hq'⟩ := max_lt_iff.mp hq
+  refine ⟨⟨q,Rat.cast_pos.mp hq0⟩,hqx,?_⟩
+  rw [mul_comm]
+  exact (div_lt_iff₀ hB).mp hq'
+
+private theorem select_tests {f : ℕ → ℕ → ℕ → ℝ} {a : ℕ → ℝ}
+    {p : ℕ → ℕ} {C : ℝ} (h : ∀ j, Shape (f j)) (ha : ∀ j, 0 < a j)
+    (hp : ∀ j, a j * p j = 1) (hC : ∀ j, f j (p j) (p j) ≤ C) :
+    ∃ (φ : ℕ → ℕ) (g : TestSide × TestSide → ℝ), StrictMono φ ∧
+    (∀ q, 0 ≤ g q ∧ g q ≤ C * ((1 + side q.1) * (1 + side q.2))) ∧
+    ∀ q : TestSide × TestSide,
+      Tendsto (fun j => f (φ j) (stepIndex (a (φ j)) q.1) (stepIndex (a (φ j)) q.2))
+        atTop (𝓝 (g q)) := by
+  let B (q : TestSide × TestSide) := C * ((1 + side q.1) * (1 + side q.2))
+  let z (j : ℕ) (q : TestSide × TestSide) :=
+    f j (stepIndex (a j) q.1) (stepIndex (a j) q.2)
+  have hbound (j : ℕ) (q : TestSide) : a j * stepIndex (a j) q ≤ side q := by
+    rw [mul_comm]
+    exact (le_div_iff₀ (ha j)).mp (Nat.floor_le (div_pos (side_pos q) (ha j)).le)
+  have hc : 0 ≤ C := ((h 0).nonneg _ _).trans (hC 0)
+  have hmem (j : ℕ) : z j ∈ Set.univ.pi (fun q => Set.Icc 0 (B q)) := by
+    intro q _
+    have hge := (ha j).le
+    refine ⟨(h j).nonneg _ _,((h j).control (hp j) (hC j) _ _).trans ?_⟩
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul (add_le_add_right (hbound j q.1) _) (add_le_add_right (hbound j q.2) _)
+        (by positivity) (add_nonneg zero_le_one (side_pos _).le)) hc
+  have hs : IsCompact (Set.univ.pi (fun q => Set.Icc 0 (B q))) :=
+    isCompact_univ_pi fun _ => isCompact_Icc
+  obtain ⟨g,hg,φ,hφ,ht⟩ := hs.isSeqCompact hmem
+  exact ⟨φ,g,hφ,fun q => hg q (Set.mem_univ q), tendsto_pi_nhds.mp ht⟩
+
+private theorem smaller_mesh {a : ℕ → ℝ} (ha : ∀ j, 0 < a j)
+    (hz : Tendsto a atTop (𝓝 0)) {x : ℝ} {l : ℕ → ℕ}
+    (hl : Tendsto (fun j => a j * l j) atTop (𝓝 x))
+    {u : TestSide} (hu : side u < x) :
+    ∀ᶠ j in atTop, stepIndex (a j) u ≤ l j := by
+  filter_upwards [(mesh_limit ha hz (side u) (side_pos u)).eventually_lt hl hu] with j hj
+  exact Nat.cast_le.mp (le_of_mul_le_mul_left hj.le (ha j))
+
+private theorem scaled_cross {f : ℕ → ℕ → ℝ} (h : Shape f) (a : ℝ)
+    {i l j t : ℕ} (hi : i ≤ l) (hj : j ≤ t) :
+    f l t * ((a*i)*(a*j)) ≤ f i j * ((a*l)*(a*t)) := by
+  linarith only [mul_le_mul_of_nonneg_right (h.cross hi hj) (sq_nonneg a)]
+
+private theorem extend_tests {f : ℕ → ℕ → ℕ → ℝ} {a : ℕ → ℝ}
+    {g : TestSide × TestSide → ℝ} {C : ℝ}
+    (h : ∀ j, Shape (f j)) (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hC : 0 ≤ C)
+    (hg : ∀ q, 0 ≤ g q ∧ g q ≤ C * ((1 + side q.1) * (1 + side q.2)))
+    (ht : ∀ q : TestSide × TestSide,
+      Tendsto (fun j => f j (stepIndex (a j) q.1) (stepIndex (a j) q.2))
+        atTop (𝓝 (g q))) :
+    ∃ A : ℝ → ℝ → ℝ, ∀ x y, 0 < x → 0 < y → ∀ l t : ℕ → ℕ,
+      Tendsto (fun j => a j * l j) atTop (𝓝 x) →
+      Tendsto (fun j => a j * t j) atTop (𝓝 y) →
+      Tendsto (fun j => f j (l j) (t j)) atTop (𝓝 (A x y)) := by
+  let values (x y : ℝ) : Set ℝ :=
+    {z | ∃ u v : TestSide, side u < x ∧ side v < y ∧ g (u,v) = z}
+  refine ⟨fun x y => sSup (values x y), ?_⟩
+  intro x y hx hy l t hl ht'
+  have hb : BddAbove (values x y) := by
+    refine ⟨C * ((1+x)*(1+y)), ?_⟩
+    rintro z ⟨u,v,hu,hv,rfl⟩
+    apply (hg (u,v)).2.trans
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul (add_le_add_right hu.le _) (add_le_add_right hv.le _)
+        (add_nonneg zero_le_one (side_pos v).le) (by positivity)) hC
+  have hne : (values x y).Nonempty := by
+    obtain ⟨u,hu,_⟩ := side_below hx zero_lt_one (by simpa using hx : (0:ℝ)<1*x)
+    obtain ⟨v,hv,_⟩ := side_below hy zero_lt_one (by simpa using hy : (0:ℝ)<1*y)
+    exact ⟨_,u,v,hu,hv,rfl⟩
+  let F := sSup (values x y)
+  have h0 : 0 ≤ F := by
+    obtain ⟨z,hz'⟩ := hne
+    have hlz := le_csSup hb hz'
+    obtain ⟨u,v,_,_,rfl⟩ := hz'
+    exact (hg (u,v)).1.trans hlz
+  apply tendsto_order.mpr
+  constructor
+  · intro b hlt
+    obtain ⟨z,⟨u,v,hu,hv,rfl⟩,hlz⟩ := exists_lt_of_lt_csSup hne hlt
+    filter_upwards [smaller_mesh ha hz hl hu,smaller_mesh ha hz ht' hv,
+      (ht (u,v)).eventually_const_lt hlz] with j hju hjv hj
+    exact hj.trans_le ((h j).mono hju hjv)
+  · intro b hgt
+    have hb0 := h0.trans_lt hgt
+    have hprod : F * (x*y) < b*y*x := by
+      rw [show b*y*x = b*(x*y) by ring]
+      exact mul_lt_mul_of_pos_right hgt (mul_pos hx hy)
+    obtain ⟨u,hu,hux⟩ := side_below hx (mul_pos hb0 hy) hprod
+    rw [show b * y * side u = b * side u * y by ring] at hux
+    obtain ⟨v,hv,hvy⟩ := side_below hy (mul_pos hb0 (side_pos u)) hux
+    have hv' : g (u,v) ≤ F := le_csSup hb ⟨u,v,hu,hv,rfl⟩
+    have hmid : g (u,v) * (x*y) < b * (side u * side v) := by
+      rw [← mul_assoc b]
+      exact (mul_le_mul_of_nonneg_right hv' (mul_pos hx hy).le).trans_lt hvy
+    have hru := mesh_limit ha hz (side u) (side_pos u)
+    have hrv := mesh_limit ha hz (side v) (side_pos v)
+    have hu' := (hru.mul hrv).eventually_const_lt (mul_pos (side_pos u) (side_pos v))
+    have hlt := ((ht (u,v)).mul (hl.mul ht')).eventually_lt
+      ((hru.mul hrv).const_mul b) hmid
+    filter_upwards [smaller_mesh ha hz hl hu, smaller_mesh ha hz ht' hv,hu',hlt]
+      with j hju hjv hjpos hjlt
+    apply lt_of_mul_lt_mul_right _ hjpos.le
+    exact (scaled_cross (h j) (a j) hju hjv).trans_lt hjlt
+
+/-- The subtraction has one constant and a term linear in each side.
+At the reference square itself the value is exactly zero. -/
+def referenceRenormalized {N : ℕ} [NeZero N] (P : ProbabilityMeasure (InfiniteGaugeConfig N))
+    (μ ν : Fin 4) (p l t : ℕ) : ℝ :=
+  cost P μ ν l t - cost P μ ν p p - staticPotential P μ ν p * ((l:ℝ)-p)
+     - staticPotential P ν μ p * ((t:ℝ)-p)
+
+/-- All physical rectangles with both sides strictly beyond the unit
+reference length. Convergence must hold for every rounding of both sides. -/
+def ReferenceLimit {N : ℕ} [NeZero N] (P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (μ ν : Fin 4) (a : ℕ → ℝ) (p : ℕ → ℕ) (A : ℝ → ℝ → ℝ) : Prop :=
+  ∀ x y, 1 < x → 1 < y → ∀ l t : ℕ → ℕ,
+    Tendsto (fun j => a j * l j) atTop (𝓝 x) →
+    Tendsto (fun j => a j * t j) atTop (𝓝 y) →
+    Tendsto (fun j => referenceRenormalized (P j) μ ν (p j) (l j) (t j))
+      atTop (𝓝 (A x y))
+
+private theorem remove_reference_length {a : ℕ → ℝ} {p l : ℕ → ℕ}
+    (ha : ∀ j, 0 < a j) (hp : ∀ j, a j * p j = 1)
+    {x : ℝ} (hx : 1 < x)
+    (hl : Tendsto (fun j => a j * l j) atTop (𝓝 x)) :
+    (∀ᶠ j in atTop, p j ≤ l j) ∧
+    Tendsto (fun j => a j * ((l j - p j : ℕ):ℝ)) atTop (𝓝 (x-1)) := by
+  have ht : ∀ᶠ j in atTop, p j ≤ l j := by
+    filter_upwards [hl.eventually_const_lt hx] with j hj
+    rw [← hp j] at hj
+    exact Nat.cast_le.mp (le_of_mul_le_mul_left hj.le (ha j))
+  refine ⟨ht,(hl.sub_const 1).congr' ?_⟩
+  filter_upwards [ht] with j hj
+  rw [Nat.cast_sub hj, mul_sub, hp]
+
+private theorem rate_bound_one {F : ℝ → ℝ → ℝ} {s τ : ℝ} (hb : SlopeBounds F s)
+    (hr : Rate F τ) : τ ≤ F 1 1 := by
+  apply le_of_tendsto hr.1
+  filter_upwards [eventually_ge_atTop ((1,1) : ℝ × ℝ)] with z h
+  have hx : 0 < z.1 := zero_lt_one.trans_le h.1
+  have hy : 0 < z.2 := zero_lt_one.trans_le h.2
+  rw [div_le_iff₀ (mul_pos hx hy)]
+  have h1 := hb.2.1 1 z.1 z.2 zero_lt_one h.1 hy
+  have h2 := hb.2.2 1 1 z.2 zero_lt_one zero_lt_one h.2
+  linarith only [h1,mul_le_mul_of_nonneg_right h2 hx.le]
+
+/-- One upper test on the doubled reference square yields a common
+subsequence for the renormalized means of all larger rectangles.
+Taking s = 0 always gives the nonnegative rate. A rescaled lower bound s
+is inherited by the continuum-first coefficient. -/
+theorem compactness_of_doubling
+    {N : ℕ} [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)} {β a : ℕ → ℝ}
+    {p : ℕ → ℕ} {s C : ℝ}
+    (hP : ∀ j, IsEvenPeriodicLimit N (β j) (P j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ j, a j * p j = 1)
+    (hC : ∀ j, doublingCost (P j) μ ν (p j) ≤ C)
+    (hl : ∀ j, s * a j ^ 2 ≤ stringTension (P j) μ ν) :
+    ∃ (φ : ℕ → ℕ) (A : ℝ → ℝ → ℝ) (τ : ℝ), StrictMono φ ∧
+      ReferenceLimit (P ∘ φ) μ ν (a ∘ φ) (p ∘ φ) A ∧
+      s ≤ τ ∧ τ ≤ C ∧ PhysicalRate A 1 τ ∧
+      ∀ x y, 1 < x → 1 < y → s * (x-1) * (y-1) ≤ A x y := by
+  let f (j : ℕ) := referenceCost (P j) μ ν (p j)
+  have hf (j : ℕ) : Shape (f j) := reference_shape (hP j) (hβ j) hμν (p j)
+  have hC' : 0 ≤ C := ((hf 0).nonneg (p 0) (p 0)).trans (hC 0)
+  obtain ⟨φ,g,hφ,hg,ht⟩ := select_tests hf ha hp hC
+  let a' := a ∘ φ
+  have ha' (j : ℕ) : 0 < a' j := ha _
+  have hz' : Tendsto a' atTop (𝓝 0) := hz.comp hφ.tendsto_atTop
+  have hp' (j : ℕ) : a' j * p (φ j) = 1 := hp _
+  obtain ⟨F,hF⟩ := extend_tests (f := f ∘ φ) (fun j => hf (φ j))
+    ha' hz' hC' hg ht
+  let grid (j : ℕ) (x : ℝ) := ⌊x/a' j⌋₊
+  have hgrid (x : ℝ) (hx : 0 < x) :
+      Tendsto (fun j => a' j * grid j x) atTop (𝓝 x) := mesh_limit ha' hz' x hx
+  have hB : SlopeBounds F s := by
+    apply scaled_bounds (f := f ∘ φ) ha' (tendsto_const_nhds (x := s)) hgrid
+    · exact fun x y hx hy => hF x y hx hy _ _ (hgrid x hx) (hgrid y hy)
+    · intro j x y
+      have hv := anchored_lower (hP (φ j)) (hβ (φ j)) hμν
+        (le_refl (staticPotential (P (φ j)) μ ν (p (φ j))))
+        (le_refl (staticPotential (P (φ j)) ν μ (p (φ j)))) x y
+      apply le_trans _ hv
+      have hs : s * a' j ^ 2 ≤ stringTension (P (φ j)) μ ν := hl _
+      linarith only [mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg y : (0 : ℝ) ≤ y))
+        (Nat.cast_nonneg x : (0 : ℝ) ≤ x)]
+    · intro j x x' y hxx
+      exact quotient_cross (f := fun i => f (φ j) i y) ((hf _).nonneg 0 y)
+        ((hf _).first y) hxx
+    · intro j x y y' hyy
+      exact quotient_cross (f := f (φ j) x) ((hf _).nonneg x 0) ((hf _).second x) hyy
+  obtain ⟨τ,hτ,hr⟩ := ratio_limit hB
+  have h1 : Tendsto (fun j => a' j * p (φ j)) atTop (𝓝 1) := by
+    simp only [hp']
+    exact tendsto_const_nhds
+  have htau : τ ≤ C := (rate_bound_one hB hr).trans
+    (le_of_tendsto (hF 1 1 zero_lt_one zero_lt_one _ _ h1 h1)
+      (Eventually.of_forall fun j => hC (φ j)))
+  let A (x y : ℝ) := F (x-1) (y-1)
+  refine ⟨φ,A,τ,hφ,?_,hτ,htau,?_,?_⟩
+  · intro x y hx hy l t hl' ht'
+    obtain ⟨hl0,hl1⟩ := remove_reference_length ha' hp' hx hl'
+    obtain ⟨ht0,ht1⟩ := remove_reference_length ha' hp' hy ht'
+    apply (hF (x-1) (y-1) (sub_pos.mpr hx) (sub_pos.mpr hy) _ _ hl1 ht1).congr'
+    filter_upwards [hl0,ht0] with j hj hk
+    simp only [Function.comp_apply, f, referenceCost, anchored, Nat.add_sub_of_le hj,
+      Nat.add_sub_of_le hk, Nat.cast_sub hj, Nat.cast_sub hk, referenceRenormalized]
+  · apply shift_rate
+    simpa [A] using hr
+  · intro x y hx hy
+    rw [mul_right_comm]
+    exact hB.1 _ _ (sub_pos.mpr hx) (sub_pos.mpr hy)
+
+
+/-- The SU(2) version needs no hypothesized continuum family or convergence
+of the static potentials. At each selected cutoff use the bound on one
+doubled square and arbitrarily late successes of the electric test. -/
+theorem compact_area_law_of_flux
+    {μ : Fin 4} (hμ : μ ≠ 0)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig 2)} {β a : ℕ → ℝ}
+    {p : ℕ → ℕ} {s C : ℝ}
+    {L : ℕ → ℕ → Fin 4 → ℕ} [∀ j n i, NeZero (L j n i)]
+    (hL : ∀ j, AlongBoxes (β j) (P j) (L j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ j, a j * p j = 1) (hs : 0 < s)
+    (hC : ∀ j, doublingCost (P j) μ 0 (p j) ≤ C)
+    (hflux : ∀ j, ∃ᶠ n in atTop, electricFlux (L := L j n) (β j) μ 0 ≤
+        Real.exp (-(s * a j ^ 2 * ((L j n μ : ℝ) * L j n 0)))) :
+    ∃ (φ : ℕ → ℕ) (A : ℝ → ℝ → ℝ) (τ : ℝ), StrictMono φ ∧
+      ReferenceLimit (P ∘ φ) μ 0 (a ∘ φ) (p ∘ φ) A ∧
+      0 < τ ∧ s ≤ τ ∧ τ ≤ C ∧ PhysicalRate A 1 τ ∧
+      ∀ x y, 1 < x → 1 < y → s * (x-1) * (y-1) ≤ A x y := by
+  have hl (j : ℕ) : s * a j ^ 2 ≤ stringTension (P j) μ 0 := by
+    by_contra! ht
+    obtain ⟨n,hn,hn'⟩ := ((hflux j).and_eventually ((hL j).flux_rate (hβ j) hμ ht)).exists
+    exact hn'.not_ge hn
+  obtain ⟨φ,A,τ,hφ,hA,hτ,hr⟩ :=
+    compactness_of_doubling hμ (fun j => (hL j).state) hβ ha hz hp hC hl
+  exact ⟨φ,A,τ,hφ,hA,hs.trans_le hτ,hτ,hr⟩
 
 end WilsonScreening
