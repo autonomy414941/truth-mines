@@ -4,10 +4,10 @@
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
 is open in Lean. The checked theorem `rigidity_of_gauges` in
-Globalization.lean gives the exact reduction to four geometric and
+Globalization.lean gives the exact reduction to three geometric and
 flow constructions. The reference witness, comparison on the moving
 cones, both coupled estimates in a stationary gauge, period normalization
-and continuation from compatible bands are proved in Lean. See
+and regular continuation through the whole exterior are proved in Lean. See
 Analysis.md §5 for the outstanding obligations.
 
 Fix the scale by setting the outer radius to one. Work in any stationary
@@ -323,8 +323,10 @@ the development. The direct proof above uses no inner evolution.
 ## 4. Continue and integrate
 
 The field to extend is the one selected in §3. It need not generate
-the original V-flow or preserve r. Given `ShellGoal`, BandGluing
-and Globalization prove this entire continuation step. Form a maximal
+the original V-flow or preserve r. `shell` in RegularShell.lean gives
+`ShellGoal`, including the geodesic gauge and transverse transport
+in Analysis.md §3. BandGluing and Globalization then prove the
+continuation step. Form a maximal
 family of stationary Killing fields on full bands 1<r<R which agree
 on every overlap and which includes the selected germ. The union
 of a chain is again compatible. Glue pointwise, using openness for

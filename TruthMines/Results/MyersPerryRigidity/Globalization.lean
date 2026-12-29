@@ -1,10 +1,10 @@
 module
-public import TruthMines.Results.MyersPerryRigidity.RegularBand
+public import TruthMines.Results.MyersPerryRigidity.RegularShell
 public import TruthMines.Results.MyersPerryRigidity.HorizonGerm
 import Mathlib.Order.Zorn
 import Mathlib.Tactic.Linarith
 
-/-! Test the four internal interfaces against the unchanged exterior claim. -/
+/-! Combine regular continuation and the horizon and flow constructions. -/
 
 @[expose] public noncomputable section
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
@@ -55,8 +55,7 @@ def GlobalizeGoal : Prop :=
     ∀ P : PeriodicGerm (g ∘ coords), ∀ Z, StationaryKilling (g ∘ coords) outside Z →
       EqOn Z P.field (band 1 (1+P.width)) → ∃ F, Rotation g F
 
-/-- Interface check only. Each of the four arguments is an outstanding
-proof obligation, none is included in the statement of the problem. -/
+/-- Combine the component theorems. These inputs are internal to the proof. -/
 theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal)
     (shell : ShellGoal) (globalize : GlobalizeGoal) : Claim.smoothRigidity := by
   intro a b hs hab
@@ -67,11 +66,10 @@ theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal
   obtain ⟨P⟩ := periodic g U h hp δ hδ hb V hV hT hk tube
   obtain ⟨Z,hZ,hZP⟩ := Sweep.global_field P (Sweep.from_shell h shell hr)
   exact globalize a b ε he hε g U h hd P Z hZ hZP
-
-/-- Handoff after both Carleman estimates. Only the geometry of the
-two gauges and the two flow constructions remain here. -/
+/-- The stationary vacuum estimates and full regular-shell construction
+are discharged. The horizon construction and two flow steps remain. -/
 theorem rigidity_of_gauges (nullGauge : NullGaugeGoal) (periodic : PeriodicGermGoal)
-    (regularGauge : RegularGaugeGoal) (globalize : GlobalizeGoal) : Claim.smoothRigidity :=
-  rigidity_of_goals (germ_of_gauge nullGauge) periodic (shell_of_gauge regularGauge) globalize
+    (globalize : GlobalizeGoal) : Claim.smoothRigidity :=
+  rigidity_of_goals (germ_of_gauge nullGauge) periodic shell globalize
 
 end TruthMines.Results.MyersPerryRigidity

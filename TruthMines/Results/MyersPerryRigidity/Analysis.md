@@ -4,7 +4,7 @@ The public statement is unchanged. All analysis uses g itself,
 including in the second-order part of each estimate. Sections 1–2
 distinguish the proved horizon geometry from the remaining construction
 of the normalized field and its flat jets. Sections 3–4 give the checked
-continuation argument once the geometric gauges are built. Section 5
+regular continuation theorem and the null estimate in its gauge. Section 5
 lists the obligations in the conditional reduction.
 
 ## 1. Normalize without a compact Cauchy problem
@@ -169,44 +169,52 @@ does not give this nondegenerate induction.
 
 ## 3. One system on both kinds of shell
 
-Use the geodesic field D=∂s above. For the regular construction
-`RegularGaugeGoal`, center a signed geodesic product at the target
-level R. One can take initial velocity (0,n) there. It has Dr=1 and
-need not be normal. To see local invertibility use the displacement
-r−R and projection to the sphere of radius R at fixed time. The map
-from these ambient coordinates to the geodesic at parameter r−R has
-derivative the identity on the level. Smooth ODE dependence and the
-inverse function theorem give a uniform product by compactness
-modulo time. For injectivity, a contradicting sequence of pairs at
-parameters tending to zero has base points converging to the same
-point after passing to subsequences in the time quotient, contradicting
-local injectivity there. Lift using time equivariance. Shrink until
-Dr has a positive lower bound. Thus every negative parameter is
-on the known side, and we can arrange r>l throughout. The image
-contains a full radial band about R. There is no need for a
-spin-independent affine crossing time. Strict convexity enters the
-estimate after this construction.
+The regular construction is checked in `regularGauge` in RegularShell.lean.
+There is no convexity input until the Carleman estimate.
 
-Take data at a fixed negative parameter. A direct alternative to
-Jacobi transport uses only linear systems. Put c=g(Z,D), initially
-with the given Killing field, and extend by Dc=0. Solve for a
-covector B with initial value g(Z,·) by
+* **Geodesics.** `Congruence.exists_affine` constructs D on a full
+  band around R. Start at the point of radius R with the given time
+  and angle, with velocity (0,n). Evaluate the geodesic at affine
+  parameter r−R. Its position map fixes the level and has identity
+  derivative there. On the compact time-zero section K the inverse
+  function theorem gives local injectivity. On K×K, every off-diagonal
+  pair has distinct images. The tube lemma thus gives one injectivity
+  neighborhood of K. Invert there and lift the velocity by time
+  translations. The velocity is stationary, satisfies ∇_D D=0 and
+  has Dr>0 after shrinking. Choose the subband with r>l.
+* **Transport.** `Crossing.extend` solves any smooth stationary affine
+  system across R from a smooth stationary solution on the inner
+  side. Divide the vector field and right hand side by Dr, so the
+  flow advances radius at unit speed. Homogenize the equation with
+  an extra constant component. For the homogeneous system, choose
+  δ>0 so all trajectories with |r−R|<5δ and data in the closed unit
+  ball exist smoothly for times |t|<5δ. This uses compactness at time
+  zero and translation equivariance. Travel back to r=R−2δ from
+  |r−R|<δ. On that fixed launch section the given data are bounded
+  modulo time. Rescale them into the unit ball, flow forward and
+  undo the scaling. The time of travel is between δ and 3δ.
+  Uniqueness gives agreement on the whole inner overlap, with no
+  bound at R on the incoming field or its derivatives. In particular
+  `Crossing.coincide` keeps the extra component equal to one on a
+  smaller band.
+* **Transversality.** Put c=g(Z,D) on the known side. Extend by Dc=0,
+  then solve for a covector B, initially dual to Z, by
 
-    (∇_D B)ᵢ = Bⱼ ∇ᵢ Dʲ − ∂ᵢ c.
+      (∇_D B)ᵢ = Bⱼ ∇ᵢ Dʲ − ∂ᵢ c.
 
-Contract with D. Since ∇_D D=0, D(B(D))=0, hence B(D)=c. The
-raised field then satisfies (Lie_Z g)(D,·)=0. The original Killing
-field on the known side satisfies both equations and agrees there
-by uniqueness. On the null tube take Z=V with the same gauge already
-proved. Solve the skew transport equation in `Gauge.ode` with zero
-initial data at the chosen negative slice in the regular case and at
-zero in the null case. In the regular case it stays zero on the known
-side. All these fields are stationary by uniqueness. Along the product
-lines one may solve each linear system by a fundamental matrix started
-at zero, then integrate the forcing after multiplying by its inverse.
-Choose the tube for the homogeneous matrices first. These depend on
-the connection and D, independently of the size of the unknown Killing
-extension or its derivatives at the starting slice.
+  `Crossing.contraction` gives the precise coordinate identity for
+  c=B(D). For an independent c, `Crossing.conservation` gives
+  D(B(D))+Dc=0 by the geodesic equation. On the known side the
+  Killing equation implies this system with c=B(D), hence Dc=0.
+  On the extended side uniqueness for constant transport recovers
+  c=B(D). Raising B now gives (Lie_Z g)(D,·)=0.
+* **Auxiliary form.** Start with A=0 on the inner side. Expand the
+  connection on both lower indices to get the ordinary affine equation
+  `Crossing.theta` for `Gauge.ode`. Its forcing vanishes where Z is
+  Killing. The negative transpose is another solution. Uniqueness
+  therefore proves skew symmetry. This gives the three stationary
+  fields in `Crossing.construct`. On the null tube take D=∂s, Z=V
+  and solve the same auxiliary equation with zero data at s=0.
 
 Use the fixed Cartesian basis, which descends through integer time
 translations. Put b=(B,Bdot,P,∇B,∇Bdot,∇P) for the actual IKFive
@@ -493,7 +501,8 @@ The conclusions are Killing on smaller full strips.
   to get a compact time-zero window about the target R in the band.
   With half-width δ one can take q=R−δ, r₊=R+δ and p=R+δ/2
   capped by the band upper endpoint. `shell_of_gauge` glues by
-  agreement on the full overlap.
+  agreement on the full overlap. The resulting theorem `shell`
+  discharges `ShellGoal` including the gauge construction.
 * `SignedTube.positive_strip` constructs K from the time-zero
   projections of the closed half-width product with the compact
   horizon section. `SignedTube.divide` uses the initial moment for
@@ -506,26 +515,22 @@ The conclusions are Killing on smaller full strips.
 ## 5. Handoff order
 
 Start with `rigidity_of_gauges` in Globalization.lean. It applies
-`germ_of_gauge`, `shell_of_gauge` and `rigidity_of_goals`, including
+`germ_of_gauge`, `shell` and `rigidity_of_goals`, including
 `Comparison.full_geometry` for the entire radial comparison and
 `Sweep.global_field` for gluing. Its arguments are internal proof
 obligations. None may enter the public hypotheses.
 
-1. **Regular gauge.** Prove `RegularGaugeGoal` in RegularBand.lean
-   by the stationary signed geodesic and linear transport construction
-   of §3. It asks for agreement and A=0 on the known side, with
-   transverse gauge on the larger band. It assumes no convexity.
-2. **Null gauge.** Prove `NullGaugeGoal` in HorizonGerm.lean. Start at
+1. **Null gauge.** Prove `NullGaugeGoal` in HorizonGerm.lean. Start at
    “Unit surface gravity” in §1. Construct the normalized generator,
    signed geodesic product, smooth product flow, and stationary fields.
    Formalize the leading tensor recursion of §2 and convert it to
    ambient flatness. No exterior isometry goes into this construction.
-3. **Periodic germ.** Prove `PeriodicGermGoal` by the compact closure,
+2. **Periodic germ.** Prove `PeriodicGermGoal` by the compact closure,
    winding and lift in Proof.md §3. Use PeriodKernel.lean for the
    lattice subtraction and exact kernel. This is where the field fed
    into continuation is selected.
-4. **Global action.** Complete `GlobalizeGoal` from the global field
+3. **Global action.** Complete `GlobalizeGoal` from the global field
    and agreement on the initial band by Proof.md §4. Use the resulting
-   four proofs in Solution.lean for the sole public theorem
+   three proofs in Solution.lean for the sole public theorem
    `smoothRigidity : Claim.smoothRigidity`. Audit the declarations and
    repeat the prior-art check before proposing a merge.
