@@ -27,6 +27,7 @@ variable {L : Fin 4 → ℕ} [∀ i,NeZero (L i)]
 def extendFaceMask {A B : Finset (Plaquette4D L)} (u : B → F₂) : A → F₂ :=
   fun p => if hp : p.val ∈ B then u ⟨p.val,hp⟩ else 0
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem binaryFaceBoundary_extendFaceMask {A B : Finset (Plaquette4D L)}
     (hBA : B ⊆ A) (u : B → F₂) :
     binaryFaceBoundary A (extendFaceMask u) = binaryFaceBoundary B u := by
@@ -50,11 +51,12 @@ theorem binaryFaceBoundary_extendFaceMask {A B : Finset (Plaquette4D L)}
       intro p _
       change (if e ∈ univ.image (plaquetteEdge p.val) then
         (if hp : p.val ∈ B then u ⟨p.val,hp⟩ else 0) else 0) = _
-      rw [dif_pos p.property]
+      rw [dite_eq_left p.property]
 
 variable (A : Finset (Plaquette4D L)) (hA : (1 : A → F₂) ∈ binaryKernel A)
 variable (c : MatroidComponents A hA)
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem matroidPart_mem_iff (p : A) :
     p.val ∈ matroidPart A hA c ↔ componentOf (binaryKernel A) hA p = c := by
   constructor
@@ -63,6 +65,7 @@ theorem matroidPart_mem_iff (p : A) :
   · intro hp
     exact (mem_matroidPart A hA).mpr ⟨p.property,hp⟩
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem extendPart_mem (u : binaryKernel (matroidPart A hA c)) :
     extendFaceMask (A:=A) u.val ∈ componentKernel (binaryKernel A) hA c := by
   refine (mem_componentKernel _ _).mpr ⟨?_,fun p hp => ?_⟩
@@ -114,6 +117,7 @@ def componentKernelEquivPart :
     unfold extendFaceMask
     split_ifs <;> simp
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 /-- The actual component kernel has no further multiplicative
 stabilizer components. -/
 theorem component_stabilizer_constant

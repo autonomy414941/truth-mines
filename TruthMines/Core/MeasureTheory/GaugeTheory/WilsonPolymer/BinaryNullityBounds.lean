@@ -27,6 +27,7 @@ local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
 variable {L : Fin 4 → ℕ} [∀ i,NeZero (L i)]
 variable (A : Finset (Plaquette4D L))
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 private theorem sum_sheetIndicator :
     (∑ s : Sheets A,sheetIndicator A s) = 1 := by
   classical
@@ -34,6 +35,7 @@ private theorem sum_sheetIndicator :
   rw [Finset.sum_apply]
   simp [sheetIndicator,eq_comm]
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 private theorem three_sheets_not_rank_one
     (hA : (1 : A → F₂) ∈ binaryKernel A)
     (hconnected : ∀ u : stabilizer (binaryKernel A) hA,∀ p q : A,u.val p=u.val q)
@@ -103,6 +105,7 @@ theorem component_nullity_bound (hL : ∀ i,4 ≤ L i)
 def internalSurplus (hA : (1 : A → F₂) ∈ binaryKernel A) : ℕ :=
   ∑ c : MatroidComponents A hA,singularitySurplus (matroidPart A hA c)
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem componentCount_le_nullity (hA : (1 : A → F₂) ∈ binaryKernel A) :
     Fintype.card (MatroidComponents A hA) ≤ finrank F₂ (binaryKernel A) := by
   rw [finrank_binaryKernel_eq_sum A hA]
@@ -142,7 +145,7 @@ theorem internalSurplus_strong_bound (hL : ∀ i,4 ≤ L i)
         simp only [ite_eq_left hk,mul_one]
         omega
       · have hp := hkpos c
-        simp [hk,show k c=1 by omega])
+        simp [show k c=1 by omega])
   rw [sum_add_distrib,hsum,← mul_sum,← card_filter] at h
   exact h
 
@@ -158,7 +161,7 @@ theorem internalSurplus_bound (hL : ∀ i,4 ≤ L i)
     have hex : ∃ c : MatroidComponents A hA,
         2 ≤ finrank F₂ (componentKernel (binaryKernel A) hA c) := by
       by_contra hn
-      push_neg at hn
+      push Not at hn
       have hconst (c : MatroidComponents A hA) :
           finrank F₂ (componentKernel (binaryKernel A) hA c)=1 := by
         have hp := componentKernel_finrank_pos (binaryKernel A) hA c

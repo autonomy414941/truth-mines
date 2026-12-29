@@ -53,6 +53,7 @@ theorem singularitySurplus_eq_four_six (hL : ∀ i,4 ≤ L i)
         simp only [mem_filter,mem_univ,true_and]
         exact ⟨And.right,fun h => ⟨edgeMultiplicity_pos_iff.mp (by rw [h]; decide),h⟩⟩
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem sheetIndicator_boundary_zero_of_degree_two (s : Sheets A) {e : Link4D L}
     (he : edgeMultiplicity A e=2) :
     binaryFaceBoundary A (sheetIndicator A s) e=0 := by
@@ -64,6 +65,7 @@ theorem sheetIndicator_boundary_zero_of_degree_two (s : Sheets A) {e : Link4D L}
   simp only [sheetIndicator,heq]
   rw [← two_mul,show (2:F₂)=0 by decide,zero_mul]
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 private theorem sheetIndicator_boundary_zero_of_degree_zero (s : Sheets A) {e : Link4D L}
     (he : edgeMultiplicity A e=0) :
     binaryFaceBoundary A (sheetIndicator A s) e=0 := by
@@ -73,6 +75,7 @@ private theorem sheetIndicator_boundary_zero_of_degree_zero (s : Sheets A) {e : 
 def nonzeroSheetCount (e : Link4D L) : ℕ :=
   (univ.filter (fun s : Sheets A => binaryFaceBoundary A (sheetIndicator A s) e≠0)).card
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 private theorem nonzeroSheetCount_le_degree (e : Link4D L) :
     nonzeroSheetCount A e ≤ edgeMultiplicity A e := by
   classical
@@ -89,6 +92,7 @@ private theorem nonzeroSheetCount_le_degree (e : Link4D L) :
     exact (mem_filter.mp hs).2 hz
   exact (card_le_card hsub).trans (card_image_le.trans (incidentFaces_card A e).le)
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 private theorem nonzeroSheetCount_zero_of_zero_or_two {e : Link4D L}
     (he : edgeMultiplicity A e=0 ∨ edgeMultiplicity A e=2) :
     nonzeroSheetCount A e=0 := by

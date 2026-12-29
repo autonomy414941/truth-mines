@@ -44,13 +44,16 @@ theorem mem_matroidPart {p : Plaquette4D L} {c : MatroidComponents A hA} :
   simp only [matroidPart,mem_filter]
   exact ⟨And.right,fun h => ⟨h.choose,h⟩⟩
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem matroidPart_subset (c : MatroidComponents A hA) : matroidPart A hA c ⊆ A :=
   fun _ hp => ((mem_matroidPart A hA).mp hp).choose
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem matroidPart_nonempty (c : MatroidComponents A hA) : (matroidPart A hA c).Nonempty := by
   obtain ⟨p,hp⟩ := Quotient.exists_rep c
   exact ⟨p.val,(mem_matroidPart A hA).mpr ⟨p.property,hp⟩⟩
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem matroidPart_disjoint {c d : MatroidComponents A hA} (hcd : c ≠ d) :
     Disjoint (matroidPart A hA c) (matroidPart A hA d) := by
   rw [disjoint_left]
@@ -59,6 +62,7 @@ theorem matroidPart_disjoint {c d : MatroidComponents A hA} (hcd : c ≠ d) :
   obtain ⟨hqA,hpd⟩ := (mem_matroidPart A hA).mp hq
   exact hcd (hpc.symm.trans hpd)
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem matroidParts_union :
     Finset.univ.biUnion (matroidPart A hA) = A := by
   classical
@@ -71,6 +75,7 @@ theorem matroidParts_union :
     exact ⟨componentOf (binaryKernel A) hA ⟨p,hp⟩,mem_univ _,
       (mem_matroidPart A hA).mpr ⟨hp,rfl⟩⟩
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem sum_card_matroidParts :
     (∑ c : MatroidComponents A hA,(matroidPart A hA c).card) = A.card := by
   classical
@@ -79,6 +84,7 @@ theorem sum_card_matroidParts :
   · intro c _ d _ hn
     exact matroidPart_disjoint A hA hn
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 theorem faceMask_matroidPart (c : MatroidComponents A hA) :
     faceMask A (matroidPart A hA c) = componentIndicator (binaryKernel A) hA c := by
   classical
@@ -91,6 +97,7 @@ theorem faceMask_matroidPart (c : MatroidComponents A hA) :
       exact (mem_matroidPart A hA).mpr ⟨p.property,hp⟩
   simp [faceMask,componentIndicator,he]
 
+omit [∀ i : Fin 4,NeZero (L i)] in
 /-- Each binary component separately has even link incidences. -/
 theorem matroidPart_even (c : MatroidComponents A hA) :
     (1 : matroidPart A hA c → ZMod 2) ∈ binaryKernel (matroidPart A hA c) := by
