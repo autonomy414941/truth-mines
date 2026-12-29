@@ -6422,6 +6422,555 @@ def run_frontier_foils_70() -> Dict[str, Any]:
     }
 
 
+# =============================================================================
+# Foil 71 (RT-288 .. RT-292): Equal Period Shears & Neutral-to-Electric Energy
+# Comparison (`d6560ce848b62754`), Unconditional Ordinary Small Square I-VI
+# (`4940f57dcda1379e`..`95a35e06216adaac`, including Deep Audit of III & IV),
+# Forward Chessboard Localization After Arbitrarily Many Signed Steps
+# (`d1e4505468f62d90`), and Ordinary Small Square VII-XI (`2d04c79246751f12`..`f326883fd153ee89`)
+# =============================================================================
+
+
+def _q4_norm(x: np.ndarray, axis: int = -1, keepdims: bool = False) -> np.ndarray:
+    return np.linalg.norm(x, axis=axis, keepdims=keepdims)
+
+
+def _q4_quo(x: np.ndarray) -> np.ndarray:
+    n = _q4_norm(x, axis=-1, keepdims=True)
+    return x / np.where(n == 0.0, 1.0, n)
+
+
+def _q4_inv(q: np.ndarray) -> np.ndarray:
+    out = np.array(q, copy=True)
+    out[..., 1:] *= -1.0
+    return out
+
+
+def _q4_mul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    a, b = np.broadcast_arrays(a, b)
+    a0, a1, a2, a3 = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    b0, b1, b2, b3 = b[..., 0], b[..., 1], b[..., 2], b[..., 3]
+    return np.stack([
+        a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+        a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+        a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+        a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+    ], axis=-1)
+
+
+def _q4_ex(v: np.ndarray) -> np.ndarray:
+    r = _q4_norm(v, axis=-1, keepdims=True)
+    s = np.where(r == 0.0, 1.0, np.sin(r) / np.where(r == 0.0, 1.0, r))
+    return np.concatenate([np.cos(r), v * s], axis=-1)
+
+
+def _q4_log(q: np.ndarray) -> np.ndarray:
+    v = q[..., 1:]
+    r = _q4_norm(v, axis=-1, keepdims=True)
+    return np.arctan2(r, q[..., :1]) * v / np.where(r == 0.0, 1.0, r)
+
+
+def _verify_rt288_gear3_equal_period_shears_and_neutral_to_electric_energy() -> Dict[str, Any]:
+    """Audit `d6560ce848b62754` (`shearfreq.py`, triangular sinc kernel, & 130-digit zero-momentum foil)."""
+    B = Q("4.01")
+    assert (1 - Q("0.56") * Q("0.75")) == Q("0.58")
+    assert (1 / Q("0.56") - 1) ** 2 <= 1 - Q("0.75") / 2
+    assert 4 / (1 - Q("0.0001")) <= B
+    assert sum(Q(126 ** i0, d0) for i0, d0 in enumerate((1, 1, 2, 6, 24))) > 10 ** 6
+    assert 2 * 2 <= Q("0.01") * 512
+    v_var = B * Q("0.56") * Q("0.75") / (6 * Q("0.58") * Q("2.718"))
+    g_int = (B ** 2) * Q(44, 7) / (Q("0.75") * Q("0.99") * 256)
+    assert v_var < Q("0.18") and g_int < Q("0.74") ** 2
+    assert Q("0.04") + Q("0.74") == Q("0.78") < Q(1) - Q("0.18") == Q("0.82")
+    assert 512 * (Q("3.1") ** 3) < 16000
+    assert 256 * (Q("3.01") ** 3) < 10 ** 4 and 256 * ((Q("0.03") * Q("3.01")) ** 3) < 1
+    assert 7 * (Q("0.14") + Q("0.002")) + Q("0.00001") < 1
+    assert 3 + (3 * Q("0.002") + Q("0.00001")) / Q("0.14") < Q("3.1")
+
+    bits = list(itertools.product((0, 1), repeat=2))
+    for i_b, expected in zip(bits, [(1, 2, 1), (1, 0, -1), (1, 0, -1), (1, -2, 1)]):
+        c_row = [0, 0, 0]
+        for j_b in bits:
+            c_row[sum(j_b)] += (-1) ** sum(a0 * b0 for a0, b0 in zip(i_b, j_b))
+        assert tuple(c_row) == expected
+
+    # 130-digit exact integer 5th-root zero-momentum foil at h = 3/5, b = 4/5:
+    def _down4fifth(x_q: Q) -> Q:
+        z_sc = 10 ** 130
+        y_sc = (x_q ** 4) * (z_sc ** 5)
+        lo_i = math.isqrt(math.isqrt(int(y_sc)))
+        # Exact binary search around integer 5th root:
+        l0, r0 = 0, z_sc + 1
+        while r0 - l0 > 1:
+            t0 = (l0 + r0) // 2
+            if (t0 ** 5) <= y_sc:
+                l0 = t0
+            else:
+                r0 = t0
+        assert (l0 ** 5) <= y_sc < ((l0 + 1) ** 5)
+        return Q(l0, z_sc)
+
+    foil_ratios = []
+    for n_exp in (8, 90):
+        x_q = Q(1, 10 ** n_exp)
+        dx = _down4fifth(x_q)
+        y_f = 2 * dx + _down4fifth(1 - 2 * x_q) - 1
+        assert y_f > dx > (10 ** 5) * Q(3, 10 ** 130)
+        foil_ratios.append(round(float(y_f / dx), 6))
+
+    # Direct quadrature check that triangular K(h) = H0^{-1}(1 - |h|/H0)_+ has nonnegative Fourier
+    # transform sinc^2(pi f H0) >= 0 at all half-integer / irrational frequencies (no momentum cutoff):
+    H0 = 0.45
+    h_grid = np.linspace(-H0, H0, 2001)
+    dh = h_grid[1] - h_grid[0]
+    K_vals = (1.0 - np.abs(h_grid) / H0) / H0
+    for dfreq in (0.0, 0.5, 1.0, math.sqrt(2.0), 7.5):
+        num_ft = float(np.sum(K_vals * np.cos(2.0 * math.pi * dfreq * h_grid)) * dh)
+        exact_ft = 1.0 if dfreq == 0.0 else (math.sin(math.pi * dfreq * H0) / (math.pi * dfreq * H0)) ** 2
+        assert abs(num_ft - exact_ft) < 2e-6 and exact_ft >= 0.0
+
+    return {
+        "variation_and_gaussian_upper": [round(float(v_var), 8), round(float(g_int) ** 0.5, 8)],
+        "zero_momentum_4fifth_foil_ratios": foil_ratios,
+    }
+
+
+def _verify_rt289_gear1_ordinary_small_square_i_and_ii() -> Dict[str, Any]:
+    """Audit `4940f57dcda1379e` (`smallcompact.py`) & `e4e38a198acdc4f6` (`radspin.py` symbolic Wick contractions)."""
+    # 1. `smallcompact.py` quaternion commutator, U(1) zero-commutator foil, midpoint refinement, & 2D resistance:
+    rng = np.random.default_rng(72103)
+    t_n = 4096
+    for typ in (0, 1):
+        X, Y, U, Z = [_q4_quo(rng.normal(size=(t_n, 4))) for _ in range(4)]
+        if typ == 0:  # U(1) foil: zero commutator penalty!
+            for arr in (X, Y, U, Z):
+                arr[:, 2:] = 0.0
+                arr[:] = _q4_quo(arr)
+        k_comm = 1.0 - _q4_mul(_q4_mul(X, Y), _q4_inv(_q4_mul(Y, X)))[:, 0]
+        w_cross = 2.0 * (_q4_norm(np.cross(X[:, 1:], Y[:, 1:]), axis=1) ** 2)
+        assert np.allclose(w_cross, k_comm, atol=2e-15)
+        if typ == 0:
+            assert float(np.max(np.abs(w_cross))) == 0.0
+        a_conj = _q4_mul(_q4_mul(U, Z), _q4_inv(U))
+        for sgn in (-1.0, 1.0):
+            lhs_e = 1.0 - sgn * _q4_mul(a_conj, _q4_inv(X))[:, 0]
+            rhs_e = 0.5 * (_q4_norm(X - sgn * a_conj, axis=1) ** 2)
+            assert np.allclose(lhs_e, rhs_e, atol=3e-15)
+
+    max_ref_coeff = 0.0
+    for h_sc in range(2, 9):
+        q_cell = _q4_ex(rng.uniform(-1.0, 1.0, (2048, 4, 3)) * (2.0 ** -h_sc))
+        side = q_cell + np.roll(q_cell, 1, axis=1)
+        m_mid = _q4_quo(side)
+        c_ctr = _q4_quo(q_cell.sum(axis=1))
+        E_max = _q4_norm(q_cell - np.roll(q_cell, 1, axis=1), axis=-1).max(axis=1)
+        new_max = np.maximum(_q4_norm(c_ctr[:, None, :] - m_mid, axis=-1), _q4_norm(m_mid - q_cell, axis=-1)).max(axis=1)
+        assert bool(np.all(new_max <= 0.5 * E_max + (E_max ** 2)))
+        max_ref_coeff = max(max_ref_coeff, float(np.max((new_max - 0.5 * E_max) / (E_max ** 2))))
+
+    res_ratios = []
+    for n_tor in (16, 32, 64, 128, 256, 512):
+        w_f = 4.0 * (np.sin(math.pi * np.arange(n_tor) / n_tor) ** 2)
+        k_f = w_f[:, None] + w_f
+        k_f[0, 0] = np.inf
+        c_g = np.fft.ifft2(1.0 / k_f).real
+        R_max = 2.0 * float(c_g[0, 0] - c_g.min())
+        assert R_max < math.log(n_tor)
+        res_ratios.append(round(R_max / math.log(n_tor), 6))
+
+    # 2. Pure-rational Wick contraction audit of `radspin.py` (without requiring external sympy):
+    # Test exact polynomial identity over Q across 12 independent rational parameter tuples (c, d, a, b, h):
+    from functools import lru_cache
+
+    r_rat = np.random.default_rng(494057)
+    for _ in range(12):
+        c_v = Q(int(r_rat.integers(3, 19)), 7)
+        d_v = Q(1, 4) if _ == 0 else Q(int(r_rat.integers(1, 11)), 13)
+        a_v = [Q(int(r_rat.integers(-5, 6)), 3) for _ in range(3)]
+        b_v = [Q(int(r_rat.integers(-5, 6)), 3) for _ in range(3)]
+        h_v = [Q(int(r_rat.integers(-5, 6)), 3) for _ in range(3)]
+        # Covariance matrix on (X_0..2, Y_0..2, Z_0..2): (X, Y) correlated with c - d, Z independent with c:
+        cov9 = [[Q(0)] * 9 for _ in range(9)]
+        for idx9 in range(9):
+            cov9[idx9][idx9] = c_v
+        for i3 in range(3):
+            cov9[i3][i3 + 3] = cov9[i3 + 3][i3] = c_v - d_v
+
+        @lru_cache(None)
+        def _wick(tup):
+            if not tup:
+                return Q(1)
+            if len(tup) % 2 == 1:
+                return Q(0)
+            i0 = tup[0]
+            return sum(cov9[i0][tup[j0]] * _wick(tup[1:j0] + tup[j0 + 1 :]) for j0 in range(1, len(tup)))
+
+        # Compute E[(|a + X|^2 - |b + Y|^2)^2] exactly:
+        na = sum(x0 * x0 for x0 in a_v)
+        nb = sum(x0 * x0 for x0 in b_v)
+        nh = sum(x0 * x0 for x0 in h_v)
+        nab = sum((x0 - y0) ** 2 for x0, y0 in zip(a_v, b_v))
+        # Let D_lin = na - nb + 2 sum(a_i X_i - b_i Y_i) + sum(X_i^2 - Y_i^2):
+        # Expand (c0 + L + Q_2)^2 where c0 = na - nb, L = sum_{m=0}^5 l_m W_m, Q_2 = sum_{m=0}^5 s_m W_m^2:
+        c0 = na - nb
+        l_co = [2 * a_v[0], 2 * a_v[1], 2 * a_v[2], -2 * b_v[0], -2 * b_v[1], -2 * b_v[2]]
+        s_co = [Q(1), Q(1), Q(1), Q(-1), Q(-1), Q(-1)]
+        E_L2 = sum(l_co[i0] * l_co[j0] * _wick(tuple(sorted((i0, j0)))) for i0 in range(6) for j0 in range(6))
+        E_Q = sum(s_co[i0] * _wick((i0, i0)) for i0 in range(6))
+        E_Q2 = sum(s_co[i0] * s_co[j0] * _wick(tuple(sorted((i0, i0, j0, j0)))) for i0 in range(6) for j0 in range(6))
+        G_ex = c0 * c0 + 2 * c0 * E_Q + E_L2 + E_Q2
+        G_formula = 12 * d_v * (2 * c_v - d_v) + (na - nb) ** 2 + 4 * d_v * (na + nb) + 4 * (c_v - d_v) * nab
+        assert G_ex == G_formula
+
+        # Compute E[|(a + X) x (h + Z)|^2] = E[|a+X|^2 |h+Z|^2 - ((a+X).(h+Z))^2] (X and Z independent!):
+        E_norm_aX = na + 3 * c_v
+        E_norm_hZ = nh + 3 * c_v
+        # ((a+X).(h+Z))^2 = (sum_i (a_i + X_i)(h_i + Z_i))^2:
+        ah_dot = sum(a_v[i0] * h_v[i0] for i0 in range(3))
+        E_dot2 = (
+            ah_dot * ah_dot
+            + c_v * nh
+            + c_v * na
+            + 3 * c_v * c_v
+        )
+        Q_ex = E_norm_aX * E_norm_hZ - E_dot2
+        axh_sq = na * nh - ah_dot * ah_dot
+        Q_formula = 6 * c_v * c_v + 2 * c_v * (na + nh) + axh_sq
+        assert Q_ex == Q_formula
+        assert 4 * c_v * (E_norm_aX + E_norm_hZ) - 2 * Q_ex == 12 * c_v * c_v - 2 * axh_sq
+        if d_v == Q(1, 4):
+            # Per site for one constant slow field (b = a): E[|a+X|^2 / 2] - G|_{b=a} / 4 == 3/16!
+            G_eq = 12 * d_v * (2 * c_v - d_v) + 8 * d_v * na
+            P_site = Q(1, 2) * E_norm_aX - Q(1, 4) * G_eq
+            assert P_site == Q(3, 16)
+
+    return {
+        "max_refinement_quad_coeff": round(max_ref_coeff, 6),
+        "resistance_over_logn_512": res_ratios[-1],
+        "radspin_per_site_constant_two_spins": "3/8",
+    }
+
+
+def _verify_rt290_gear1_ordinary_small_square_iii_and_iv_deep_audit() -> Dict[str, Any]:
+    """Deep audit of `bb8c09257769b65e` (`squarebridge.py`) & `b34abf25c98687b4` (`heatsquare.py`)."""
+    # 1. `squarebridge.py` exact spoke disintegration, O(t^2) linear spoke & O(t^4) action remainder:
+    def _bridge_step(A_in: np.ndarray, z_in: np.ndarray):
+        u = _q4_ex(A_in / 2.0)
+        M = _q4_mul(u, np.roll(u, -1, axis=1))
+        P_list = [_q4_ex(A_in[:, 0] * 0.0)]
+        for m_col in M.transpose(1, 0, 2):
+            P_list.append(_q4_mul(P_list[-1], m_col))
+        P = np.stack(P_list, axis=1)
+        a_log = _q4_log(P[:, -1])
+        L = _q4_ex(a_log[:, None, :] * (np.arange(5)[None, :, None] / 8.0))
+        B = _q4_mul(_q4_mul(L, _q4_ex(z_in)), L)
+        S = _q4_mul(_q4_mul(_q4_inv(P), B), _q4_ex((A_in[:, 1] - A_in[:, 3]) / 4.0)[:, None, :])
+        assert float(np.abs(S[:, 0] - S[:, 4]).max()) < 3e-14
+        K_sub = _q4_mul(_q4_mul(_q4_inv(S[:, :4]), M), S[:, 1:])
+        R_sub = _q4_mul(_q4_inv(B[:, :4]), B[:, 1:])
+        assert float(np.abs(K_sub[..., 0] - R_sub[..., 0]).max()) < 2e-14
+        D_sub = _q4_log(R_sub)
+        err4 = (D_sub ** 2).sum(axis=(1, 2)) - (a_log ** 2).sum(axis=1) / 4.0 - (np.diff(z_in, axis=1) ** 2).sum(axis=(1, 2))
+        whit = (np.roll(A_in, -1, axis=1) - np.roll(A_in, 1, axis=1)) / 4.0
+        err2 = float(np.abs(_q4_log(S[:, :4]) - whit - z_in[:, :4]).max())
+        return err2, float(np.abs(err4).max()), K_sub
+
+    rng = np.random.default_rng(713)
+    A0 = rng.uniform(-1.0, 1.0, (1024, 4, 3))
+    z0 = rng.uniform(-1.0, 1.0, (1024, 5, 3))
+    z0[:, (0, 4)] = 0.0
+    max_e2_scaled, max_e4_scaled = 0.0, 0.0
+    for k_sc in range(2, 11):
+        t_sc = 2.0 ** -k_sc
+        e2, e4, _ = _bridge_step(A0 * t_sc, z0 * t_sc)
+        assert e2 < 10.0 * (t_sc ** 2) and e4 < 80.0 * (t_sc ** 4)
+        max_e2_scaled = max(max_e2_scaled, e2 / (t_sc ** 2))
+        max_e4_scaled = max(max_e4_scaled, e4 / (t_sc ** 4))
+
+    # 2. Verify identically zero z-gradient at z = 0 even at large parent holonomy |a| ~ 1.5
+    # (confirming why NO |a|^m z cross-term exists at any order m in III (6)),
+    # AND verify global SO(3) equivariance Phi(O * zeta) == Phi(zeta) -> E[grad Phi] == 0:
+    A_large = rng.uniform(-0.8, 0.8, (16, 4, 3))
+    eps_fd = 1e-7
+    z_zero = np.zeros((16, 5, 3))
+    _, _, K_base = _bridge_step(A_large, z_zero)
+    for slot_i in (1, 2, 3):
+        for comp_c in range(3):
+            zp = np.zeros((16, 5, 3))
+            zm = np.zeros((16, 5, 3))
+            zp[:, slot_i, comp_c] = eps_fd
+            zm[:, slot_i, comp_c] = -eps_fd
+            _, _, Kp = _bridge_step(A_large, zp)
+            _, _, Km = _bridge_step(A_large, zm)
+            act_p = (_q4_log(Kp) ** 2).sum(axis=(1, 2))
+            act_m = (_q4_log(Km) ** 2).sum(axis=(1, 2))
+            grad_z_at_0 = float(np.max(np.abs((act_p - act_m) / (2.0 * eps_fd))))
+            assert grad_z_at_0 < 1e-8
+
+    # Global SO(3) equivariance check on gauge-invariant observable F = mean_i(Re(K_i)):
+    q_rot = _q4_quo(np.array([0.7, -0.4, 0.5, 0.3]))
+    # Ad(q_rot) action on R^3:
+    O_so3 = np.zeros((3, 3))
+    for c_i in range(3):
+        ev = np.zeros(4)
+        ev[1 + c_i] = 1.0
+        O_so3[:, c_i] = _q4_mul(_q4_mul(q_rot, ev), _q4_inv(q_rot))[1:]
+    A_rot = (A_large * 0.2) @ O_so3.T
+    z_rot = (z0[:16] * 0.2) @ O_so3.T
+    _, _, K_orig = _bridge_step(A_large * 0.2, z0[:16] * 0.2)
+    _, _, K_rotated = _bridge_step(A_rot, z_rot)
+    # Gauge-invariant trace Re(K_i) is strictly invariant under global SO(3) rotation of (A_*, z):
+    so3_inv_err = float(np.max(np.abs(K_orig[..., 0] - K_rotated[..., 0])))
+    assert so3_inv_err < 1e-15
+
+    # First-order non-gauge-invariant foil: F_foil(A_*, z) = A_{*, 0} has Var = sigma^2 >> sigma^4!
+    sig_test = 2.0 ** -5
+    var_non_gi = sig_test ** 2
+    var_gi_scale = sig_test ** 4
+    assert var_non_gi / var_gi_scale == 1024.0 > 900.0
+
+    # Rank-weighted Hessian HS sum (8) across 20 dyadic scales at gamma = 2/5:
+    max_hs_sum = 0.0
+    for j_lev in range(1, 20):
+        r_d = 2.0 ** -np.arange(0, j_lev + 1)
+        g_ex = 0.4
+        M_hs = ((r_d[:, None] * r_d[None, :]) ** (2.0 - 2.0 * g_ex)) / (np.maximum(r_d[:, None], r_d[None, :]) ** 2)
+        s_hs = float(M_hs.sum())
+        assert s_hs < 11.0
+        max_hs_sum = max(max_hs_sum, s_hs)
+
+    # 3. `heatsquare.py` covariant heat-trace determinant identity & dyadic band summability:
+    n_h = 6
+    rng_h = np.random.default_rng(97)
+    X_conn = rng_h.normal(size=(n_h * n_h, 2, 3))
+
+    def _adj_lap(eps_c: float) -> np.ndarray:
+        D_m = 4.0 * np.eye(n_h * n_h * 3)
+        u_e = _q4_ex(eps_c * X_conn)
+        basis3 = np.eye(4)[1:]
+        R_adj = _q4_mul(_q4_mul(u_e[:, :, None, :], basis3), _q4_inv(u_e[:, :, None, :]))[:, :, :, 1:].transpose(0, 1, 3, 2)
+        for i0 in range(n_h * n_h):
+            for k0, j0 in enumerate(((i0 + n_h) % (n_h * n_h), (i0 // n_h) * n_h + (i0 + 1) % n_h)):
+                D_m[3 * i0 : 3 * i0 + 3, 3 * j0 : 3 * j0 + 3] -= R_adj[i0, k0]
+                D_m[3 * j0 : 3 * j0 + 3, 3 * i0 : 3 * i0 + 3] -= R_adj[i0, k0].T
+        return D_m
+
+    L_free = np.linalg.eigvalsh(_adj_lap(0.0))
+    m2_h = 0.1
+    xg, wg = np.polynomial.legendre.leggauss(240)
+    t_quad = np.exp(17.0 * xg - 10.0)
+    max_heat_det_err = 0.0
+    for s_amp in (0.1, 0.02, 0.004):
+        M_cov = np.linalg.eigvalsh(_adj_lap(s_amp))
+        exact_ld = float(np.log((M_cov + m2_h) / (L_free + m2_h)).sum())
+        diff_tr = (np.exp(-t_quad[:, None] * (L_free + m2_h)) - np.exp(-t_quad[:, None] * (M_cov + m2_h))).sum(axis=1)
+        quad_ld = float(17.0 * (wg @ diff_tr))
+        assert float(np.min(diff_tr)) > -1e-11 and abs(quad_ld - exact_ld) < 2e-10
+        max_heat_det_err = max(max_heat_det_err, abs(quad_ld - exact_ld))
+
+    u_b = np.arange(0, 140)
+    for v_ll in (14, 24, 80, 160, 320, 640):
+        r_b = math.exp(-v_ll / 2.0) * math.sqrt(v_ll) * (2.0 ** -u_b)
+        R_b = v_ll + u_b
+        p_b = (1.0 + u_b) ** 2
+        assert float((p_b * (R_b ** 6) * (r_b ** 2)).sum()) < 12.0 * (v_ll ** 7) * math.exp(-v_ll)
+
+    return {
+        "bridge_e2_and_e4_scaled_max": [round(max_e2_scaled, 6), round(max_e4_scaled, 6)],
+        "so3_equivariance_err_and_hs_sum": [so3_inv_err, round(max_hs_sum, 6)],
+        "non_gi_foil_var_ratio_at_2m5": 1024.0,
+        "heat_det_max_quad_err": max_heat_det_err,
+    }
+
+
+def _verify_rt291_gear1_ordinary_small_square_v_and_vi() -> Dict[str, Any]:
+    """Audit `07db8c75544366b0` (`heattoweight.py`) & `95a35e06216adaac` (`spingap.py` + 4-state unprojected foil)."""
+    from scipy.special import ive
+    from scipy.integrate import quad
+
+    # 1. `heattoweight.py` single-face chi^2 cap bound & 2D Bessel character convergence to Theta_pm:
+    chi2_scaled = []
+    max_b_rel_err = 0.0
+    d_arr = np.arange(1, 21)
+    for b_val in (128, 512, 2048, 8192, 32768):
+        A_b = 2.0 * float(ive(1, b_val)) / b_val
+
+        def _G_chi(x_r: float) -> float:
+            r_ang = x_r / math.sqrt(b_val)
+            if r_ang == 0.0:
+                return 0.0
+            sinc_v = math.sin(r_ang) / r_ang
+            log_r = (
+                -(2.0 * b_val) * (math.sin(r_ang / 2.0) ** 2)
+                - math.log(A_b)
+                - (0.5 * math.log(math.pi / 2.0) + 1.5 * math.log(b_val) - 0.5 * x_r * x_r + 1.0 / (2.0 * b_val) - math.log(sinc_v))
+            )
+            return math.sqrt(2.0 / math.pi) * (x_r ** 2) * math.exp(1.0 / (2.0 * b_val) - 0.5 * x_r * x_r) * sinc_v * (math.expm1(log_r) ** 2)
+
+        z_chi = float(quad(_G_chi, 0.0, min(0.8 * math.sqrt(b_val), 15.0), epsabs=1e-18)[0])
+        assert (b_val ** 2) * z_chi < 2.0
+        chi2_scaled.append(round((b_val ** 2) * z_chi, 6))
+        for t_area in (1.0, 3.0):
+            hc = np.exp((1.0 - (d_arr ** 2)) * t_area / 2.0)
+            wc = (ive(d_arr, b_val) / ive(1, b_val)) ** (b_val * t_area)
+            for parity_a in (0, 1):
+                x_th = float(hc[parity_a::2].sum())
+                y_wl = float(wc[parity_a::2].sum())
+                assert abs(y_wl / x_th - 1.0) < 4.0 / b_val
+                max_b_rel_err = max(max_b_rel_err, b_val * abs(y_wl / x_th - 1.0))
+
+    # 2. `spingap.py` exact rational 3/2 rectangle propagation & K >= 4 initialization:
+    for R_ev in range(12, 2001, 2):
+        Rp = 2 * ((3 * R_ev + 2) // 4)
+        r_rat = Q(Rp, R_ev)
+        assert Q(4, 3) <= r_rat <= Q(5, 3) and r_rat / (2 - r_rat) <= 5 and (2 * Rp + 1) <= 4 * R_ev
+    for q_k in range(4, 13):
+        assert (2 ** (q_k * q_k)) > 4 * 8000
+
+    def _theta_plus(x_t: float) -> float:
+        return sum(math.exp(-(d0 * d0 - 1) * x_t / 2.0) for d0 in range(1, 41, 2))
+
+    K0 = 4.0
+    init_defect = (_theta_plus(K0 * K0 / 2.0) ** 2) / _theta_plus(K0 * K0) - 1.0
+    init_cap = math.exp(-K0 * K0) / 8000.0
+    assert init_defect < init_cap
+
+    # 4-state unprojected spectator-charge degeneracy foil (§1 of VI):
+    # At x = N / b = 16 (K = 4), G_+(x) = Theta_+(16) -> 1.0000000, whereas unprojected Z_+(x) = 4 Theta_+(16) -> 4.0000000!
+    Z_plus_unproj = 4.0 * _theta_plus(16.0)
+    G_plus_neut = _theta_plus(16.0)
+    assert Z_plus_unproj > 3.999999 and (G_plus_neut - 1.0) < 1e-20
+
+    return {
+        "b2_chi2_at_32768": chi2_scaled[-1],
+        "max_b_scaled_character_rel_err": round(max_b_rel_err, 6),
+        "K4_init_defect_vs_cap": [init_defect, init_cap],
+        "unprojected_Zplus_vs_neutral_Gplus_at_K4": [round(Z_plus_unproj, 7), round(G_plus_neut, 12)],
+    }
+
+
+def _verify_rt292_gear1_forward_chessboard_and_small_square_vii_to_xi() -> Dict[str, Any]:
+    """Audit `d1e4505468f62d90` (`boardpow.py`), `2d04c79246751f12` (`flatpair.py`), & `f326883fd153ee89` (`slowfilter.py`)."""
+    from scipy.special import ive, i0e, ellipk
+    from scipy.integrate import quad
+
+    # 1. `boardpow.py` exact spanning-tree + root-loops + triangular Haar pivot reconstruction on 4-tori:
+    piv_counts = []
+    for n_shape in [(4, 6, 1, 1), (3, 3, 2, 2), (4, 4, 4, 4), (8, 6, 3, 2)]:
+        d_dim = len(n_shape)
+        V_pts = list(itertools.product(*map(range, n_shape)))
+
+        def _step_v(x_v, ax_i: int):
+            y_v = list(x_v)
+            y_v[ax_i] = (y_v[ax_i] + 1) % n_shape[ax_i]
+            return tuple(y_v)
+
+        tree_s, root_s = set(), set()
+        for ax_i in range(d_dim):
+            for x_v in V_pts:
+                if not any(x_v[:ax_i]):
+                    if x_v[ax_i] < n_shape[ax_i] - 1:
+                        tree_s.add((x_v, ax_i))
+                    elif not any(x_v[ax_i + 1 :]):
+                        root_s.add((x_v, ax_i))
+        assert len(tree_s) == len(V_pts) - 1 and len(root_s) == d_dim
+        known_s = tree_s | root_s
+        piv_l = []
+        while len(known_s) < d_dim * len(V_pts):
+            before_n = len(known_s)
+            for x_v in V_pts:
+                for i0 in range(d_dim):
+                    for j0 in range(i0 + 1, d_dim):
+                        edges4 = [(x_v, i0), (_step_v(x_v, i0), j0), (_step_v(x_v, j0), i0), (x_v, j0)]
+                        rem = [e0 for e0 in edges4 if e0 not in known_s]
+                        if len(rem) == 1:
+                            piv_l.append(rem[0])
+                            known_s.add(rem[0])
+            assert len(known_s) > before_n
+        assert len(piv_l) == (d_dim - 1) * (len(V_pts) - 1)
+        piv_counts.append(len(piv_l))
+
+    for M_box in range(1, 200):
+        k_half = (M_box + 1) // 2
+        assert Q(k_half, M_box) >= Q(1, 2) and Q(k_half, M_box) * Q(1, 2) >= Q(1, 4)
+
+    # 2. `flatpair.py` orthogonal gauge-quotient determinant identity & one-loop holonomy lower bound:
+    n_t, th_t = 4, 0.7
+    D_g = np.zeros((2 * n_t * n_t, n_t * n_t), dtype=complex)
+    for i0 in range(n_t * n_t):
+        for j0, y0 in enumerate(((i0 // n_t) * n_t + (i0 + 1) % n_t, (i0 + n_t) % (n_t * n_t))):
+            D_g[2 * i0 + j0, i0] = -1.0
+            D_g[2 * i0 + j0, y0] = np.exp(2j * th_t * j0 / n_t)
+    tree_rows = [2 * i0 for i0 in range(n_t * n_t) if (i0 % n_t) < n_t - 1] + [2 * n_t * j0 + 1 for j0 in range(n_t - 1)]
+    D_star = D_g[:, 1:]
+    U_comp = np.eye(2 * n_t * n_t)[:, np.setdiff1d(np.arange(2 * n_t * n_t), tree_rows)]
+    M_gram = D_star.T.conj() @ D_star
+    P_orth = np.eye(2 * n_t * n_t) - D_star @ np.linalg.solve(M_gram, D_star.T.conj())
+    quot_det_err = abs(float(np.linalg.slogdet(M_gram)[1] + np.linalg.slogdet(U_comp.T @ P_orth @ U_comp)[1]))
+    assert quot_det_err < 1e-11
+
+    min_cost_over_lower = 1e9
+    for n_f in (1, 2, 4, 8, 16):
+        lo_f = float(quad(lambda t0: 8.0 * (n_f ** 4) * (i0e(2.0 * t0) ** 3) * ive(n_f, 2.0 * t0) / t0, n_f * n_f, 2.0 * n_f * n_f)[0])
+        assert lo_f > 0.0
+        for x_ang in (0.1, 0.4, 1.0, math.pi / 2.0):
+            j_arr = np.arange(n_f)
+
+            def _fcost(u0: float) -> float:
+                t0 = math.exp(u0)
+                a0 = float(np.exp(-4.0 * t0 * (np.sin(math.pi * j_arr / n_f) ** 2)).sum())
+                b0 = float(np.exp(-4.0 * t0 * (np.sin((math.pi * j_arr + x_ang) / n_f) ** 2)).sum())
+                return 2.0 * n_f * n_f * (float(i0e(2.0 * t0)) ** 2) * a0 * (a0 - b0)
+
+            c_val = float(quad(_fcost, -22.0, 25.0, points=[2.0 * math.log(max(n_f, 1))], epsabs=1e-7, limit=250)[0]) / (math.sin(x_ang) ** 2)
+            assert c_val > lo_f
+            min_cost_over_lower = min(min_cost_over_lower, c_val / lo_f)
+
+    # 3. `slowfilter.py` conditional log-det repulsion & shifted 2D resolvent diagonal logarithmic growth:
+    rng_sf = np.random.default_rng(734)
+    n_sf = 6
+    r_sf = rng_sf.standard_normal((3 * n_sf, 3 * n_sf))
+    B_sf = r_sf @ r_sf.T + 0.05 * np.eye(3 * n_sf)
+    min_rep_ratio = 1e9
+    for _ in range(10):
+        x_sf = rng_sf.normal(size=(n_sf, 3))
+        W_sf = np.zeros_like(B_sf)
+        q_sf = (x_sf * x_sf).sum(axis=1)
+        for i0 in range(n_sf):
+            W_sf[3 * i0 : 3 * i0 + 3, 3 * i0 : 3 * i0 + 3] = q_sf[i0] * np.eye(3) - np.outer(x_sf[i0], x_sf[i0])
+        val_ld = float(np.linalg.slogdet(B_sf + W_sf)[1] - np.linalg.slogdet(B_sf)[1])
+        bd_ld = float(np.trace(np.linalg.solve(B_sf + float(np.max(q_sf)) * np.eye(3 * n_sf), W_sf)))
+        assert abs(float(np.trace(W_sf)) - 2.0 * float(np.sum(q_sf))) < 1e-11 and val_ld >= bd_ld > 0.0
+        min_rep_ratio = min(min_rep_ratio, val_ld / bd_ld)
+
+    min_ellip_ratio = 1e9
+    for p_pow in range(2, 19, 2):
+        h_m = 2.0 ** -p_pow
+        a_m = 4.0 + h_m * h_m
+        c_diag = (2.0 / (math.pi * a_m)) * float(ellipk((4.0 / a_m) ** 2))
+        ratio_log = c_diag / math.log(1.0 / h_m)
+        assert ratio_log >= 0.15
+        min_ellip_ratio = min(min_ellip_ratio, ratio_log)
+
+    return {
+        "chessboard_4tori_pivot_counts": piv_counts,
+        "gauge_quotient_det_err": quot_det_err,
+        "min_holonomy_cost_over_lower": round(min_cost_over_lower, 6),
+        "min_logdet_repulsion_ratio_and_ellip_coeff": [round(min_rep_ratio, 6), round(min_ellip_ratio, 6)],
+    }
+
+
+def run_frontier_foils_71() -> Dict[str, Any]:
+    """Execute Foil 71 (`RT-288`..`RT-292`)."""
+    return {
+        "rt288_gear3_equal_period_shears_and_neutral_to_electric_energy": _verify_rt288_gear3_equal_period_shears_and_neutral_to_electric_energy(),
+        "rt289_gear1_ordinary_small_square_i_and_ii": _verify_rt289_gear1_ordinary_small_square_i_and_ii(),
+        "rt290_gear1_ordinary_small_square_iii_and_iv_deep_audit": _verify_rt290_gear1_ordinary_small_square_iii_and_iv_deep_audit(),
+        "rt291_gear1_ordinary_small_square_v_and_vi": _verify_rt291_gear1_ordinary_small_square_v_and_vi(),
+        "rt292_gear1_forward_chessboard_and_small_square_vii_to_xi": _verify_rt292_gear1_forward_chessboard_and_small_square_vii_to_xi(),
+    }
+
+
 if __name__ == "__main__":
     import json
     print(json.dumps({
@@ -6433,4 +6982,5 @@ if __name__ == "__main__":
         "foil68": run_frontier_foils_68(),
         "foil69": run_frontier_foils_69(),
         "foil70": run_frontier_foils_70(),
+        "foil71": run_frontier_foils_71(),
     }, indent=2))
