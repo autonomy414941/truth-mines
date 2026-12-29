@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
@@ -197,40 +198,8 @@ theorem analyticTorsionEquiv_compat
     (galoisTorsionRep (analyticTorsionEquiv D ℓ (n + 1)) σ).val.map
       (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
     (galoisTorsionRep (analyticTorsionEquiv D ℓ n) σ).val := by
-  have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-  have : NeZero (ellLvl ℓ (n + 1)) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) (n + 1)⟩
-  let Ψ_an := analyticTorsionEquiv D ℓ
-  let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-  have hℓ_pos : 0 < ℓ := Nat.pos_of_ne_zero (NeZero.ne ℓ)
-  have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-  have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-    Nat.mul_div_right ℓ (ellLvl_pos hℓ_pos n)
-  ext a b
-  set col_b := (galoisTorsionRep (Ψ_an (n + 1)) σ).val.mulVec (Pi.single b 1)
-  have hpt_hi : Point.map σ.toAlgHom (Ψ_an (n + 1) (Pi.single b 1)).1 =
-      (Ψ_an (n + 1) col_b).1 :=
-    (galoisTorsionRep_mulVec_iff (Ψ_an (n + 1)) σ (Pi.single b 1) col_b).mp rfl
-  have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-  rw [← map_nsmul] at hpt_lo
-  have hlhs : ℓ • (Ψ_an (n + 1) (Pi.single b 1)).1 = (Ψ_an n (Pi.single b 1)).1 := by
-    have h1 := D.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-    rw [hquot] at h1
-    refine h1.trans (congrArg Subtype.val (congrArg (D.torsionHom (ellLvl ℓ n)) ?_))
-    ext j; by_cases hj : j = b <;> simp [hj]
-  have hrhs : ℓ • (Ψ_an (n + 1) col_b).1 = (Ψ_an n (fun j ↦ φ (col_b j))).1 := by
-    have h1 := D.div_nsmul_torsionHom hdvd col_b
-    rwa [hquot] at h1
-  rw [hlhs, hrhs] at hpt_lo
-  have hmv_lo := (galoisTorsionRep_mulVec_iff (Ψ_an n) σ (Pi.single b 1)
-    (fun j ↦ φ (col_b j))).mpr hpt_lo
-  have ha := congrFun hmv_lo a
-  rw [Matrix.mulVec_single_one] at ha
-  have hcol_a : col_b a = (galoisTorsionRep (Ψ_an (n + 1)) σ).val a b := by
-    dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-  change φ ((galoisTorsionRep (Ψ_an (n + 1)) σ).val a b) =
-    (galoisTorsionRep (Ψ_an n) σ).val a b
-  rw [← hcol_a]
-  exact ha.symm
+  exact galoisTorsionRep_map_ellLvl_of_nsmul (analyticTorsionEquiv D ℓ) n
+    (fun v ↦ D.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v) σ
 
 /-- Explicit action of standard complex conjugation `conjQ : GQ` on `D.analyticTorsionEquiv ℓ n`
 whenever `cexp (2 * π * I * τ) = q_r ∈ ℝ \ {0}` (`|q_r| < 1`): there exists `k₂ : ℤ` (`2 * τ.re = k₂`)
@@ -1364,81 +1333,26 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
   let Ψ_ref (n : ℕ) : (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
       torsionAddSubgroup (Affine.baseChange E.toAffine qbar) (ellLvl ℓ n) :=
     (Ψ_d n).trans (torsMap n)
+  have hΨ_ref_div : ∀ (n : ℕ) (v : Fin 2 → ZMod (ellLvl ℓ (n + 1))),
+      (ellLvl ℓ (n + 1) / ellLvl ℓ n) • (Ψ_ref (n + 1) v).1 =
+        (Ψ_ref n (fun j ↦ (v j).cast)).1 := by
+    intro n v
+    change (ellLvl ℓ (n + 1) / ellLvl ℓ n) • ptMap (Ψ_d (n + 1) v).1 =
+      ptMap (Ψ_d n (fun j ↦ (v j).cast)).1
+    rw [← map_nsmul]
+    exact congrArg ptMap (D_d.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v)
   have hΨ_ref_step : ∀ (n : ℕ) (b : Fin 2),
       ℓ • (Ψ_ref (n + 1) (Pi.single b 1)).1 = (Ψ_ref n (Pi.single b 1)).1 := by
     intro n b
-    have hℓ_pos : 0 < ℓ := Nat.pos_of_ne_zero (NeZero.ne ℓ)
-    have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-    have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-      Nat.mul_div_right ℓ (ellLvl_pos hℓ_pos n)
-    change ℓ • ptMap (Ψ_d (n + 1) (Pi.single b 1)).1 = ptMap (Ψ_d n (Pi.single b 1)).1
-    rw [← map_nsmul]
-    refine congrArg ptMap ?_
-    have h1 := D_d.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-    rw [hquot] at h1
-    refine h1.trans (congrArg Subtype.val (congrArg (D_d.torsionHom (ellLvl ℓ n)) ?_))
+    have h := hΨ_ref_div n (Pi.single b 1)
+    rw [Nat.mul_div_right ℓ (ellLvl_pos (Nat.pos_of_ne_zero (NeZero.ne ℓ)) n)] at h
+    refine h.trans (congrArg Subtype.val (congrArg (Ψ_ref n) ?_))
     ext j; by_cases hj : j = b <;> simp [hj]
   have hΨ_ref_compat : ∀ (σ : GQ) (n : ℕ),
       (galoisTorsionRep (Ψ_ref (n + 1)) σ).val.map
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_ref n) σ).val := by
-    intro σ n
-    have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-    have : NeZero (ellLvl ℓ (n + 1)) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) (n + 1)⟩
-    let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-    ext a b
-    set col_b := (galoisTorsionRep (Ψ_ref (n + 1)) σ).val.mulVec (Pi.single b 1)
-    have hpt_hi : Point.map σ.toAlgHom (Ψ_ref (n + 1) (Pi.single b 1)).1 =
-        (Ψ_ref (n + 1) col_b).1 :=
-      (galoisTorsionRep_mulVec_iff (Ψ_ref (n + 1)) σ (Pi.single b 1) col_b).mp rfl
-    have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-    rw [← map_nsmul, hΨ_ref_step n b] at hpt_lo
-    have hrhs : ℓ • (Ψ_ref (n + 1) col_b).1 = (Ψ_ref n (fun j ↦ φ (col_b j))).1 := by
-      have hv_hi : col_b = col_b 0 • Pi.single 0 1 + col_b 1 • Pi.single 1 1 := by
-        ext j; fin_cases j <;> simp
-      have hv_lo : (fun j ↦ φ (col_b j)) =
-          φ (col_b 0) • Pi.single 0 1 + φ (col_b 1) • Pi.single 1 1 := by
-        ext j; fin_cases j <;> simp
-      conv_lhs => rw [hv_hi]
-      rw [map_add, AddSubgroup.coe_add, nsmul_add,
-        show col_b 0 • (Pi.single (0 : Fin 2) (1 : ZMod (ellLvl ℓ (n + 1)))) =
-          (col_b 0).val • Pi.single 0 1 by ext j; simp [nsmul_eq_mul],
-        show col_b 1 • (Pi.single (1 : Fin 2) (1 : ZMod (ellLvl ℓ (n + 1)))) =
-          (col_b 1).val • Pi.single 1 1 by ext j; simp [nsmul_eq_mul],
-        map_nsmul, map_nsmul, AddSubgroup.coe_nsmul, AddSubgroup.coe_nsmul,
-        smul_comm ℓ (col_b 0).val, smul_comm ℓ (col_b 1).val,
-        hΨ_ref_step n 0, hΨ_ref_step n 1]
-      conv_rhs => rw [hv_lo]
-      rw [map_add, AddSubgroup.coe_add,
-        show φ (col_b 0) • (Pi.single (0 : Fin 2) (1 : ZMod (ellLvl ℓ n))) =
-          ((col_b 0).val : ZMod (ellLvl ℓ n)) • Pi.single 0 1 by
-            ext j; simp [φ, ZMod.castHom_apply],
-        show φ (col_b 1) • (Pi.single (1 : Fin 2) (1 : ZMod (ellLvl ℓ n))) =
-          ((col_b 1).val : ZMod (ellLvl ℓ n)) • Pi.single 1 1 by
-            ext j; simp [φ, ZMod.castHom_apply]]
-      have hns : ∀ (m : ℕ),
-          (Ψ_ref n ((m : ZMod (ellLvl ℓ n)) • Pi.single 0 1)).1 =
-            m • (Ψ_ref n (Pi.single 0 1)).1 ∧
-          (Ψ_ref n ((m : ZMod (ellLvl ℓ n)) • Pi.single 1 1)).1 =
-            m • (Ψ_ref n (Pi.single 1 1)).1 := by
-        intro m
-        induction m with
-        | zero => simp
-        | succ m ih =>
-          have ih' := ih
-          simp only [Nat.cast_add, Nat.cast_one, add_smul, one_smul, map_add,
-            AddSubgroup.coe_add, ih'.1, ih'.2, and_self]
-      rw [(hns (col_b 0).val).1, (hns (col_b 1).val).2]
-    rw [hrhs] at hpt_lo
-    have hmv_lo := (galoisTorsionRep_mulVec_iff (Ψ_ref n) σ (Pi.single b 1)
-      (fun j ↦ φ (col_b j))).mpr hpt_lo
-    have ha := congrFun hmv_lo a
-    rw [Matrix.mulVec_single_one] at ha
-    have hcol_a : col_b a = (galoisTorsionRep (Ψ_ref (n + 1)) σ).val a b := by
-      dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-    change φ ((galoisTorsionRep (Ψ_ref (n + 1)) σ).val a b) =
-      (galoisTorsionRep (Ψ_ref n) σ).val a b
-    rw [← hcol_a]; exact ha.symm
+      (galoisTorsionRep (Ψ_ref n) σ).val :=
+    fun σ n ↦ galoisTorsionRep_map_ellLvl_of_nsmul Ψ_ref n (hΨ_ref_div n) σ
   refine ⟨⟨Ψ_ref, hΨ_ref_step, hΨ_ref_compat⟩, fun n Ψ_n σ ↦ ?_⟩
   have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
   have hσ_u : σ u_qb = u_qb ∨ σ u_qb = -u_qb :=

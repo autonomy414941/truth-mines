@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
@@ -2455,54 +2456,12 @@ theorem analyticTorsionEquiv_of_sl2
   classical
   let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
   -- Step 1: Bijectivity of `D₀.torsionHom (ellLvl ℓ n)` for all `n : ℕ`.
-  have hbij_1 : Function.Bijective (D₀.torsionHom ℓ) := by
-    have hinj_comp : Function.Injective (Ψ_p.symm.toAddMonoidHom.comp (D₀.torsionHom ℓ)) :=
-      Ψ_p.symm.injective.comp (D₀.torsionHom_injective ℓ)
-    have hbij_comp : Function.Bijective (Ψ_p.symm.toAddMonoidHom.comp (D₀.torsionHom ℓ)) :=
-      Finite.injective_iff_bijective.mp hinj_comp
-    refine ⟨D₀.torsionHom_injective ℓ, fun P ↦ ?_⟩
-    obtain ⟨v, hv⟩ := hbij_comp.2 (Ψ_p.symm P)
-    exact ⟨v, Ψ_p.symm.injective hv⟩
-  have hbij_all : ∀ n : ℕ, Function.Bijective (D₀.torsionHom (ellLvl ℓ n)) := by
-    intro n
-    induction n with
-    | zero => exact hbij_1
-    | succ n ih =>
-      refine ⟨D₀.torsionHom_injective (ellLvl ℓ (n + 1)), ?_⟩
-      rintro ⟨P, hP⟩
-      have hℓP_tors : ℓ • P ∈ torsionAddSubgroup (Affine.baseChange E.toAffine qbar)
-          (ellLvl ℓ n) := by
-        change (ellLvl ℓ n) • (ℓ • P) = 0
-        rw [← mul_nsmul', ← ellLvl_succ]
-        exact hP
-      obtain ⟨v, hv⟩ := ih.2 ⟨ℓ • P, hℓP_tors⟩
-      let w : Fin 2 → ZMod (ellLvl ℓ (n + 1)) := fun j ↦ ((v j).val : ZMod (ellLvl ℓ (n + 1)))
-      have hdvd_n : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-      have hquot_n : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-        Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)
-      have hℓw : ℓ • (D₀.torsionHom (ellLvl ℓ (n + 1)) w).1 = ℓ • P := by
-        have h1 := D₀.div_nsmul_torsionHom hdvd_n w
-        rw [hquot_n] at h1
-        rw [h1]
-        have hcast_w : (fun j : Fin 2 ↦ (w j).cast) = v := by
-          ext j; dsimp [w]; rw [ZMod.cast_natCast hdvd_n, ZMod.natCast_zmod_val]
-        rw [hcast_w, hv]
-      have hdiff_tors : P - (D₀.torsionHom (ellLvl ℓ (n + 1)) w).1 ∈
-          torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ := by
-        change ℓ • (P - (D₀.torsionHom (ellLvl ℓ (n + 1)) w).1) = 0
-        have hsub_add : P = (P - (D₀.torsionHom (ellLvl ℓ (n + 1)) w).1) +
-            (D₀.torsionHom (ellLvl ℓ (n + 1)) w).1 := by abel
-        have hadd := congrArg (fun X ↦ ℓ • X) hsub_add
-        rw [nsmul_add, ← hℓw] at hadd
-        exact add_right_cancel (hadd.symm.trans (zero_add _).symm)
-      obtain ⟨u, hu⟩ := hbij_1.2 ⟨P - (D₀.torsionHom (ellLvl ℓ (n + 1)) w).1, hdiff_tors⟩
-      have hdvd_1 : ℓ ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_zero ℓ (n + 1)
-      let w' : Fin 2 → ZMod (ellLvl ℓ (n + 1)) :=
-        fun j ↦ ((ellLvl ℓ (n + 1) / ℓ : ℕ) : ZMod (ellLvl ℓ (n + 1))) *
-          ((u j).val : ZMod (ellLvl ℓ (n + 1)))
-      refine ⟨w + w', Subtype.ext ?_⟩
-      rw [map_add, AddSubgroup.coe_add, D₀.torsionHom_mul_quot hdvd_1 u, hu]
-      dsimp; abel
+  have hbij_all : ∀ n : ℕ, Function.Bijective (D₀.torsionHom (ellLvl ℓ n)) :=
+    torsionHom_bijective_ellLvl_of_baseEquiv (Affine.baseChange E.toAffine qbar) ℓ
+      (fun n ↦ D₀.torsionHom (ellLvl ℓ n)) Ψ_p
+      (fun n ↦ D₀.torsionHom_injective (ellLvl ℓ n))
+      (fun n v ↦ D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v)
+      (fun n u ↦ D₀.torsionHom_mul_quot (ellLvl_dvd_zero ℓ (n + 1)) u)
   let Ψ_an : ∀ n : ℕ,
       (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
         torsionAddSubgroup (Affine.baseChange E.toAffine qbar) (ellLvl ℓ n) :=
@@ -2549,36 +2508,8 @@ theorem analyticTorsionEquiv_of_sl2
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
       (galoisTorsionRep (Ψ_an n) σ).val := by
     intro σ n
-    let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-    have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-    have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-      Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)
-    ext a b
-    set col_b := (galoisTorsionRep (Ψ_an (n + 1)) σ).val.mulVec (Pi.single b 1)
-    have hpt_hi : Point.map σ.toAlgHom (Ψ_an (n + 1) (Pi.single b 1)).1 =
-        (Ψ_an (n + 1) col_b).1 :=
-      (galoisTorsionRep_mulVec_iff (Ψ_an (n + 1)) σ (Pi.single b 1) col_b).mp rfl
-    have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-    rw [← map_nsmul] at hpt_lo
-    have hlhs : ℓ • (Ψ_an (n + 1) (Pi.single b 1)).1 = (Ψ_an n (Pi.single b 1)).1 := by
-      have h1 := D₀.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-      rw [hquot] at h1
-      refine h1.trans (congrArg Subtype.val (congrArg (D₀.torsionHom (ellLvl ℓ n)) ?_))
-      ext j; by_cases hj : j = b <;> simp [hj]
-    have hrhs : ℓ • (Ψ_an (n + 1) col_b).1 = (Ψ_an n (fun j ↦ φ (col_b j))).1 := by
-      have h1 := D₀.div_nsmul_torsionHom hdvd col_b
-      rwa [hquot] at h1
-    rw [hlhs, hrhs] at hpt_lo
-    have hmv_lo := (galoisTorsionRep_mulVec_iff (Ψ_an n) σ (Pi.single b 1)
-      (fun j ↦ φ (col_b j))).mpr hpt_lo
-    have ha := congrFun hmv_lo a
-    rw [Matrix.mulVec_single_one] at ha
-    have hcol_a : col_b a = (galoisTorsionRep (Ψ_an (n + 1)) σ).val a b := by
-      dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-    change φ ((galoisTorsionRep (Ψ_an (n + 1)) σ).val a b) =
-      (galoisTorsionRep (Ψ_an n) σ).val a b
-    rw [← hcol_a]
-    exact ha.symm
+    exact galoisTorsionRep_map_ellLvl_of_nsmul Ψ_an n
+      (fun v ↦ D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v) σ
   have hσ₁_pow_negI : ∀ n : ℕ,
       (galoisTorsionRep (Ψ_an n) ((σ₁ ^ (ℓ ^ n) : GK K_gauss) : GQ)).val = -1 := by
     intro n
