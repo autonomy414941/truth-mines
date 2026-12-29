@@ -207,8 +207,8 @@ private theorem area_increment_bound {T R : Set (ℝ × ℝ)} (V : ℕ → Set (
   have hsum : volume R + ∑ j ∈ Finset.range n, volume (V j) ≠ ∞ :=
     ENNReal.add_ne_top.mpr ⟨hR,hs⟩
   have hle : volume T ≤ volume R + ∑ j ∈ Finset.range n, volume (V j) :=
-    (measure_mono hsub).trans ((measure_union_le _ _).trans (add_le_add_left
-      (measure_biUnion_finset_le (Finset.range n) V) _))
+    (measure_mono hsub).trans ((measure_union_le _ _).trans (add_le_add le_rfl
+      (measure_biUnion_finset_le (Finset.range n) V)))
   simpa only [Measure.real,ENNReal.toReal_add hR hs,
     ENNReal.toReal_sum (fun j hj => hV j (Finset.mem_range.mp hj))] using
       ENNReal.toReal_mono hsum hle
@@ -232,7 +232,7 @@ theorem forward_area_bound (B : Set (ℝ × ℝ × ℝ))
     endpointRect_subset_slab E F (gridPoint_mem hn hj.le)
       (gridPoint_mem hn (Nat.succ_le_of_lt hj)) (gridPoint_mono (Nat.le_succ j)) le_rfl
   have hfin j : volume (U j) ≠ ∞ := rectangle_finite _ _ _ _
-  have h := area_increment_bound (fun j => U j \ R j) n (rectangle_finite _ _ _ _)
+  have h := area_increment_bound (R := R 0) (fun j => U j \ R j) n (rectangle_finite _ _ _ _)
     (fun j _ => measure_ne_top_of_subset Set.sdiff_subset (hfin j))
     ((projectionXZ_subset_slabs B E F hn).trans (chain_forward_cover R U n ht))
   have hR0 : volume.real (R 0) =
@@ -275,7 +275,7 @@ theorem backward_area_bound (B : Set (ℝ × ℝ × ℝ))
     endpointRect_subset_slab E F (gridPoint_mem hn hj.le)
       (gridPoint_mem hn (Nat.succ_le_of_lt hj)) (gridPoint_mono (Nat.le_succ j)) le_rfl
   have hfin j : volume (U j) ≠ ∞ := rectangle_finite _ _ _ _
-  have h := area_increment_bound (fun j => U j \ R (j+1)) n (rectangle_finite _ _ _ _)
+  have h := area_increment_bound (R := R n) (fun j => U j \ R (j+1)) n (rectangle_finite _ _ _ _)
     (fun j _ => measure_ne_top_of_subset Set.sdiff_subset (hfin j))
     ((projectionXZ_subset_slabs B E F hn).trans (chain_backward_cover R U n hr))
   have hRn : volume.real (R n) =
