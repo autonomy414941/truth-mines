@@ -1,0 +1,1201 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{173758}
+\definecolor{teal}{HTML}{006759}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Weak-coupling bounds for thin Wilson loops in four dimensions}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{FOUR-DIMENSIONAL WILSON THEORY}}
+\fancyhead[R]{\small\textcolor{ink}{Research draft}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2.5em}
+
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\q}{\mathfrak q}
+\newcommand{\cas}{c_\rho}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\small\color{teal}\bfseries FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[6pt]
+{\LARGE\color{ink}\bfseries Weak-coupling bounds for thin Wilson loops\\[3pt] and static energies in four dimensions}\\[8pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+\begin{abstract}
+Consider the four-dimensional periodic Wilson action for $\G$ at
+inverse coupling $\beta$ and a fixed irreducible representation.
+We give a proof of an upper bound $C/\beta^{5/2}$ on the string tension
+in lattice units, uniformly over periodic thermodynamic limits.
+The bound concerns the potential seen by a straight Wilson connector.
+In a range of separations from order $\sqrt\beta$ to order $\beta$
+this potential differs from the Coulomb self-energy of the two ends
+by at most $C/\beta^{3/2}$. A separate finite-volume estimate is
+$1-W(a,t)\le C(a+t)/\beta$. We use a complex Gaussian kernel identity,
+a bound on joint exponential moments for parallel copies of loops,
+and a comparison of a family of distributed transporters with the
+straight one. The results do not give a positive lower bound on
+string tension or a finite upper bound in physical units at
+exponentially small lattice spacing.
+\end{abstract}
+
+\section{Statements and conventions}
+
+On a rectangular periodic lattice in four dimensions use product Haar
+probability on positively oriented links $U_e\in\G$, $N\ge2$, inverse
+links on reversed edges, and a density proportional to
+\[
+ \exp\left\{-\beta\sum_{p}\q(U_p)\right\},\qquad
+ \q(g)=1-\frac1N\re\tr g=\frac1{2N}|g-I|_{\mathrm F}^2 .
+\]
+The sum counts each unoriented unit plaquette once.
+All lengths in this paper are in lattice units. Fix a unitary irreducible
+representation $\rho$ of dimension $d$, and write $|H|^2=d^{-1}\tr H^*H$
+on its matrices. Let $X_c$ be an orthonormal real basis of $\mathfrak{su}(N)$
+for the \emph{unnormalized} real Frobenius metric. Put $J_c=d\rho(X_c)$
+and $\sum_c J_c^*J_c=\cas I$. Thus $\cas=2C_2(\rho)$ with the convention
+$\tr(t_a t_b)=\delta_{ab}/2$ for Hermitian generators.
+Use $G$ for the Green function on $\Z^3$ for the graph Laplacian
+$D=6I-\mathrm{adjacency}$. Define
+\[
+  G_0=G(0)=\int_{[-\pi,\pi]^3}
+     \frac{d^3p}{(2\pi)^3\,4\sum_{i=1}^3\sin^2(p_i/2)},\qquad
+  E_0=\frac{N\cas G_0}{\beta}.
+\]
+Unless specified, constants can depend on $N,\rho$ only.
+
+Write $W(a,t)$ for the mean real normalized character around an
+$a$ by $t$ coordinate rectangle. A periodic limit is a subsequential
+local limit along periodic lattices on which every period diverges,
+at \emph{fixed} coupling. No aspect-ratio or boundary-state selection
+is made. For such a limit define
+\[
+  V(a)=\lim_{t\to\infty}\frac{-\log W(a,t)}t,\qquad
+  \sigma_{\rm lat}=\lim_{a\to\infty}\frac{V(a)}a .
+\]
+
+\begin{theorem}\label{thm:weak}
+There are $C<\infty$, $c>0$, $\beta_0<\infty$ with the following properties
+for $\beta\ge\beta_0$.
+\begin{enumerate}
+\item For finite tori with periods at least $10\max(a,t)+10$, and in
+every periodic limit,
+\begin{equation}\label{eq:per}
+   0\le 1-W(a,t)\le C\frac{a+t}{\beta}.
+\end{equation}
+\item In every periodic limit the potentials and tension above exist.
+For each plane and orientation,
+\begin{equation}\label{eq:stat}
+ \begin{aligned}
+   V(a)&\ge E_0-C\beta^{-3/2} &&(a\ge 5\sqrt\beta),\\
+   V(a)&\le E_0+C\beta^{-3/2} &&(20\sqrt\beta\le a\le c\beta).
+ \end{aligned}
+\end{equation}
+Consequently
+\begin{equation}\label{eq:main}
+       0\le \sigma_{\rm lat}\le C\beta^{-5/2}.
+\end{equation}
+The same coefficient is the joint limit of $-\log W(a,t)/(at)$
+as both sides go to infinity.
+\end{enumerate}
+\end{theorem}
+
+The easy consequence of \eqref{eq:per} alone is $C\beta^{-2}$.
+The extra half power comes from cancellation of the same end energy
+in \eqref{eq:stat}. The lower estimate will apply to all bounded
+connectors of the same type, not just to the thin one. We will transfer
+a sharp upper estimate from a trial connector \emph{without} an
+assumption of nonzero overlap of the thin connector with a lowest state.
+
+\paragraph{Background and comparison.}
+Reflection positivity and the concavity of the potential are classical
+\cite{OS,Bachas}. Takada \cite{Takada}, in a study of the full static
+sector for $\mathrm{SU}(3)$ with infinite time first, uses conditional
+Fisher information for the lower bound and positivity of a mixed
+derivative of the kinetic kernel for the upper bound. That work gives
+the leading large-separation coefficient under $a^4/\beta\to0$.
+Our proof uses these two ideas, with different quantitative steps
+on both sides. In particular a polynomial identity replaces the local
+Taylor estimate for growing paths. Yates \cite{Yates} uses a
+Ward and Bianchi decomposition and induction for a string-tension
+upper bound in \emph{three} dimensions. Our induction uses transverse
+paths and one-step transfer estimates. No dimensional extrapolation
+of either prior theorem is used.
+
+\paragraph{Proof map.}
+Sections~\ref{sec:fock}--\ref{sec:thin} suffice for \eqref{eq:per}.
+Section~\ref{sec:col} supplies uniform estimates on many parallel
+copies at once. Section~\ref{sec:green} constructs local frames.
+Section~\ref{sec:lower} bounds charge transmission through a layer
+and then through a long cylinder. Sections~\ref{sec:arms} and
+\ref{sec:trial} give the trial current, and Section~\ref{sec:finish}
+compares spectral supports.
+
+\section{A polynomial identity for a Gaussian kernel}\label{sec:fock}
+
+Let $u,v$ lie in a compact subset of a real Euclidean space and
+$K(u,v)=e^{-|u-v|^2/(2s)}$, $s>0$. For a real polynomial map $h$
+into a Euclidean space write
+\[
+  R_h(u,v)=\sum_{|\alpha|\ge1}\frac{s^{|\alpha|}}{\alpha!}
+     \langle \partial^\alpha h(u),\partial^\alpha h(v)\rangle,\qquad
+  r_h=\sup_u R_h(u,u).
+\]
+Here and throughout, a complex matrix-valued polynomial on real
+coordinates is read in its real and imaginary coordinates with the
+specified norm. Positive definite kernels may have a null space.
+
+\begin{lemma}[A difference of kernels]\label{lem:feature}
+The kernel
+\begin{equation}\label{eq:gram}
+    K(u,v)\big(R_h(u,v)-|h(u)-h(v)|^2\big)
+\end{equation}
+is positive definite. In particular if a probability has density
+proportional to $K(u,v)L(u,v)$ with respect to the product of two copies
+of the same finite measure, where $L$ is continuous, nonnegative and
+positive definite, then under this probability
+\begin{equation}\label{eq:derivs}
+ \E |h(u)-h(v)|^2
+       \le \E R_h(u,v)\le \E R_h(u,u)
+\end{equation}
+when the two marginals agree.
+\end{lemma}
+
+\begin{proof}
+It suffices to take one real output. In $L^2$ of the standard
+complex Gaussian $z$ (independent coordinates, each of density
+$\pi^{-1}e^{-|z_j|^2}$), take the vectors
+\[
+  k_u(z)=\exp(u\cdot z/\sqrt{s}-|u|^2/(2s)),\qquad
+  l_u(z)=(h(\sqrt{s}z)-h(u))\,k_u(z).
+\]
+In this expression $h$ is evaluated by its polynomial extension.
+Use the inner product linear in the first argument here. Then
+$\langle k_u,k_v\rangle=K(u,v)$ and
+$\langle l_u,k_v\rangle=(h(v)-h(u))K(u,v)$.
+In the mixed product of $h(\sqrt{s}z)$ and its conjugate, division by
+$K(u,v)$ gives
+\[
+  \sum_{\alpha\ge0}\frac{s^{|\alpha|}}{\alpha!}
+                  \partial^\alpha h(v)\partial^\alpha h(u).
+\]
+Indeed introducing auxiliary exponentials with parameters $p,q$
+gives $\exp(p\cdot v+q\cdot u+s\,p\cdot q)$ after division. Differentiate
+in $p,q$ at zero. Thus $\langle l_u,l_v\rangle$ is exactly
+\eqref{eq:gram}. The product with $L$ is positive definite, and its
+integral against two copies of the same measure is nonnegative.
+The last inequality of \eqref{eq:derivs} is Cauchy--Schwarz.
+\end{proof}
+
+We also record a bound for real exponential tilts with no hypothesis
+on the number of coordinates.
+
+\begin{lemma}[A two by two kernel]\label{lem:block}
+For a real scalar polynomial $h$ with $|h|\le 1/2$ on the compact set,
+there is a positive definite block kernel
+$\left(\begin{smallmatrix}D_+&B\\ B^*&D_-\end{smallmatrix}\right)$
+on two copies of the set, with real entries satisfying
+\[
+  0\le D_\pm(u,v)\le (1+2r_h)K(u,v),\qquad
+  B(u,v)\ge e^{h(u)-h(v)}K(u,v).
+\]
+If $h$ and the metric are invariant under simultaneous orthogonal
+actions on the inputs, with the polynomial identity for $h$ holding
+on the ambient space, the kernels share this invariance.
+\end{lemma}
+\begin{proof}
+Use the Gram kernel of the two lists of triples
+\[
+ \left(k_u\mp\tfrac12 l_u,\ \pm\tfrac{\sqrt3}2l_u,\ \sqrt{r_h}\,k_u\right).
+\]
+With $x=h(u)-h(v)$, the diagonal and upper off-diagonal blocks divided
+by $K$ are respectively
+\[
+      1-x^2+R_h(u,v)+r_h,\qquad
+      1+x+x^2-R_h(u,v)+r_h .
+\]
+Use $|R_h(u,v)|\le r_h$, $|x|\le1$ and $e^x\le1+x+x^2$ on that interval.
+The derivative sum in each homogeneous degree is a contraction of
+Euclidean derivative tensors, so it respects the stated symmetries.
+\end{proof}
+
+\subsection{Wilson transfer and polynomial paths}\label{sec:transfer}
+
+For a chosen direction with period $P$ take configurations $u$ of all
+positive links in the other three directions in one slice. Their entries
+are real Frobenius coordinates (real and imaginary parts). With $s=N/\beta$
+the kinetic factor is exactly $K$ above. Let $M$ multiply by the
+exponential of minus half the spatial action and write $T=MKM$ for the
+unprojected transfer on $L^2$ of product Haar measure. Let $P_0$ be the
+orthogonal projection averaging the vertex gauge group and $S=P_0 T=T P_0$.
+All kernels used here are continuous. $K$ is positive by the Gaussian
+formula, $T$ is positive and commutes with the action of the vertex
+gauge group. Hence $S$ is positive. These positive operators are trace
+class by the finite integral of the diagonal, or by the feature
+factorization. Their kernels are pointwise nonnegative.
+Gauge fixing consecutive interslice links to identity, with their
+product left on a closing seam, gives the partition function $\tr S^P$.
+For any single temporal step with the seam elsewhere the joint density
+of the two slices is
+\begin{equation}\label{eq:one}
+   \frac{T(u,v)S^{P-1}(v,u)}{\tr S^P}.
+\end{equation}
+Indeed successive changes of spatial variables are vertex gauge
+transformations preserving Haar measure. The final seam integral gives
+the projection. Thus Lemma~\ref{lem:feature} applies.
+
+A connector is a continuous matrix-valued function of a slice
+transforming as $h(g\cdot u)=\rho(g_x)h(u)\rho(g_y)^*$ at two specified
+sites. In identities with two slices we set the intervening time links to
+identity, or equivalently parallel transport the endpoints before
+comparison. Use $u_0,u_t$ for these variables and denote the real
+normalized matrix inner product by a dot. For $0\le t<P$ set
+\[
+   C_h(t)=\E[h(u_0)\cdot h(u_t)],\qquad
+   \E|h(u_0)-h(u_t)|^2=2(C_h(0)-C_h(t)).
+\]
+In particular a straight transporter gives $C_h(t)=W(a,t)$.
+For each real normalized component $h_i$, evaluation of the integral
+gives $\tr(M_{h_i} T^t M_{h_i} S^{P-t})/\tr S^P$, with $M_f$
+multiplication by $f$. Expanding in the spectral bases of $T$ and $S$
+shows that $C_h$ is nonnegative and log convex where defined. In
+particular it is convex and
+\begin{equation}\label{eq:time}
+  \E|h(u_0)-h(u_t)|^2 \le t\,\E|h(u_0)-h(u_1)|^2 .
+\end{equation}
+The two endpoint marginals are equal by invariance and cyclicity.
+Only gauge invariant scalar expressions are needed.
+
+To use the identity, extend each link matrix in the representation
+to a polynomial of its real coordinates. Such an extension follows
+by embedding the representation in a tensor product of defining
+representations and their duals and compressing the matrix product.
+Inverses on the group use adjoints. The extension is equivariant
+under left and right special unitary actions. We may make its
+differential zero on the normal bundle: first replace each input $U$ by
+\begin{equation}\label{eq:tangent}
+ U-\tfrac12(UU^*-I)U-\tfrac{i}{N}\operatorname{Im}(\det U)\,U.
+\end{equation}
+At a special unitary matrix this leaves $U$ unchanged, and differentiation
+at $U$ maps $H$ to $\operatorname{proj}_{\mathfrak{su}(N)}(HU^*)U$.
+Thus in the first derivative term ambient contraction agrees exactly
+with tangent contraction. This convention is used below.
+
+\begin{lemma}[Shared edges]\label{lem:overlap}
+Let $h=\E_\gamma \rho(U_\gamma)$ for a probability on walks of length
+at most $B\beta$, each using a given unoriented edge at most $B$ times.
+For an independent pair of walks let $m$ be the number of common
+unoriented edges. With constants also depending on $B$,
+\begin{align}
+ r_h&\le \frac{C}{\beta}\E_{\gamma,\gamma'}m
+   =\frac C\beta\sum_e \Pr(e\in\gamma)^2,\label{eq:b2}\\
+ R_h(u,u)&\le \frac N\beta\sum_{e,c}|\partial_{e,c}h(u)|^2+
+       \frac{C}{\beta^2}\E_{\gamma,\gamma'} m^2.\label{eq:b4}
+\end{align}
+Here $\partial_{e,c}$ differentiates $U_e\mapsto e^{zX_c}U_e$
+for real $z$ at zero. The first bound also holds for a real linear
+functional of $h$ of norm at most one.
+\end{lemma}
+\begin{proof}
+For a pair of walks every differentiated link must occur in both.
+At one link, the number of coordinates, maximal derivative order,
+and number of terms from the product rule are bounded solely in
+terms of $N,\rho,B$. Products of the undifferentiated matrices
+between them have operator norm one. Consequently the absolute sum
+for a fixed set of $j$ differentiated links is bounded by
+$(C/\beta)^j$, for $\beta\ge1$. Terms involving just one link to
+order at least two cost at most $C/\beta^2$ per link.
+Thus the sum is bounded by $(1+C/\beta)^m-1\le C'm/\beta$,
+and the part of order at least two by $C'm^2/\beta^2$.
+Take expectations. The order-one contraction is as stated by
+\eqref{eq:tangent}.
+\end{proof}
+
+\section{Returning to a thin rectangle}\label{sec:thin}
+
+We give a finite-volume proof of \eqref{eq:per}. We can assume
+$1\le a,t\le\beta$ since $|W|\le1$. Use
+\[
+  D(a,t)=\left(\E|\rho(U_{\partial(a,t)})-I|^2\right)^{1/2}.
+\]
+Then $D(a,t)^2=2(1-W(a,t))$. Bounds below hold in every plane
+and for both choices of direction. Take maxima over these choices
+when writing $D$ in inequalities between sizes. Write
+$M_*(n)=\max_{a,t\le n} D(a,t)$ for positive sides.
+The direct straight path in \eqref{eq:derivs}, \eqref{eq:time},
+\eqref{eq:b2} gives $D(a,t)\le C\sqrt{at/\beta}$.
+
+For a large integer $a$ choose a power of two $b$ with
+$\sqrt a/2<b\le\sqrt a$ and $2b\le a$. We construct a random
+walk between the endpoints at distance $a$ along the first spatial
+axis. From both ends, at each successive scale $l=1,2,4,\ldots,b/2$,
+move either zero or $l$ steps in each of the three spatial coordinates
+in a fixed order, using fair independent bits at each level. Point
+longitudinal steps inward. Use the same bits at the two ends for
+the transverse coordinates, pointing in the positive directions.
+Finally join by a longitudinal segment, reversing the second arm
+in the full path. These are simple paths of length at most $C a$.
+At the start of scale $l$ the position on each arm is uniform on
+a cube of side $l$. During a given coordinate move the other two
+coordinates still have atom masses at most $1/l$ each, independently.
+Hence the maximum probability of traversing a given edge at this
+scale is at most $1/l^2$ and the sum of traversal probabilities is at
+most $3l$. For the joining segment these bounds are $1/b^2$ and $a$.
+The triangle inequality for the $\ell^2$ norm of the probability
+vectors gives
+\[
+    \left(\sum_e\Pr(e\in\gamma)^2\right)^{1/2}
+       \le C\sum_{l\ \mathrm{dyadic}} l^{-1/2}+\sqrt{a}/b \le C'.
+\]
+For the averaged path $h$, \eqref{eq:time} and \eqref{eq:b2} bound
+the root-mean-square change in $t$ steps by $C\sqrt{t/\beta}$.
+
+To compare $h$ with the thin path, insert each new coordinate move
+into the sorted list of earlier moves on its arm. At most two exchanges
+with a whole coordinate block are needed per move, each costing in
+$L^2$ at most $M_*(l)$. Indeed the difference is that of going around
+two sides of a rectangle in the two possible orders. Earlier blocks
+have lengths at most $l-1$ before the level starts, and the new moves
+can be processed in sorted order. A fixed factor in the side lengths
+would also suffice. After sorting in the order longitudinal, second,
+third, the two straight transverse displacements at the ends of the
+middle segment can be removed using two rectangles of sides at most
+$b,a$, one in each of the two planes. The longitudinal pieces left
+over give precisely the straight transporter. Unitary multiplication
+preserves the norm. The triangle inequality at both time slices therefore
+gives
+\begin{equation}\label{eq:recur}
+ D(a,t)\le C\sqrt{t/\beta}
+     + C\sum_{l\le b,\ l\ \mathrm{dyadic}} M_*(l)
+     + C\max_{u\le b,\ v\le a} D(u,v).
+\end{equation}
+In the last term apply \eqref{eq:recur} with $u$ as spatial side and
+$v$ as time, using the straight bound for bounded $u$. The new terminal
+maximum is at most $M_*(b)$. For $n$ sufficiently large this yields
+\[
+   M_*(n)\le C\sqrt{n/\beta}
+      + C\sum_{l\le\sqrt n,\ l\ \mathrm{dyadic}} M_*(l).
+\]
+Strong induction gives $M_*(n)\le C'\sqrt{n/\beta}$:
+the geometric sum of $\sqrt l$ is at most $C'' n^{1/4}$.
+Take the induction threshold so the second term costs at most half
+the claimed bound, then enlarge $C'$ for the finite initial range
+by the straight estimate. All comparisons fit the period hypothesis.
+This proves \eqref{eq:per}.
+
+In a periodic limit the mean is nonnegative and log convex in each
+length with value one at zero in the other direction. The straight
+estimate gives $W(1,1)>0$ at sufficiently large $\beta$. Log convexity
+propagates strict positivity to every pair of sides. Thus $A=-\log W$
+is separately concave and nonnegative, vanishes on the axes, and
+$A(a,t)/(at)$ decreases in each integer variable separately. Its
+infimum equals both iterated limits and the joint limit. In particular
+$V$ exists, is nonnegative and concave on the integers, and
+\begin{equation}\label{eq:chord}
+ \sigma_{\rm lat}\le\frac{V(a_2)-V(a_1)}{a_2-a_1}
+                   \qquad(0<a_1<a_2).
+\end{equation}
+With $a=t=\lfloor c\beta\rfloor$ in \eqref{eq:per}, for sufficiently
+small $c>0$, one already gets $\sigma_{\rm lat}\le C/\beta^2$.
+
+\section{Exponential moments in columns}\label{sec:col}
+
+It is important that the following constants do not depend on the
+number of loops. All estimates in this section are in the ordinary
+periodic limit, \emph{first} for fixed finite lists. The number of
+copies can then be taken as large as desired.
+
+\begin{lemma}[Parallel displacements]\label{lem:tilt}
+In the transfer setup of Section~\ref{sec:transfer}, suppose
+$h_j$ are finitely many real polynomial maps on pairwise disjoint
+sets of links of a slice, with $|h_j|\le1$.
+Assume that they are invariant under vertex transformations fixing
+a finite set of vertices $J$, also on the ambient input space.
+Compare the values at times zero and $t$ in temporal gauge.
+If the observable depends on local gauge data and the intermediate
+gauge choice is fixed by the above temporal convention, then
+\begin{equation}\label{eq:mgf}
+ \E\exp\left(\theta\sum_j |h_j(u_0)-h_j(u_t)|^2\right)
+ \le \exp\left(C\theta t\sum_j r_{h_j}\right)
+ \quad(0\le\theta\le\theta_0)
+\end{equation}
+for gauge-invariant squared displacements as above. Here the output
+dimensions are bounded and the constants may depend on this bound.
+\end{lemma}
+
+\begin{proof}
+First take scalar $f_j=w_j\cdot h_j$ with $|w_j|\le1/2$.
+Use the block kernel of Lemma~\ref{lem:block} on each separate support
+and the original kinetic kernel on unused links. Taking tensor products
+of the features with all $+$ signs or all $-$ signs gives a positive
+block operator after including the two spatial multipliers $M$. Its
+diagonal kernels $D_\pm$ and off-diagonal kernel $B$ satisfy pointwise
+\[
+  0\le D_\pm\le e^b T,\qquad
+  B(u,v)\ge e^{f(u)-f(v)} T(u,v),\qquad
+  f=\sum_j f_j,\quad b=2\sum_j |w_j|^2 r_{h_j}.
+\]
+Let $P_J$ average all gauges fixing $J$ pointwise.
+The blocks commute with $P_J$ by the stated invariance.
+Write $T_J=P_J T$, $B_J=P_J B P_J$, and similarly for $D_\pm$.
+These are compressions, extended by zero on the complement.
+In particular the positive block property is preserved, as is the
+pointwise diagonal bound with $T_J$. For Schatten norms, with $P$
+the period in the propagation direction,
+\begin{equation}\label{eq:schatten}
+ \|B_J\|_P
+ \le\|(D_+)_J\|_P^{1/2}\|(D_-)_J\|_P^{1/2}
+ \le e^b (\tr T_J^P)^{1/P}.
+\end{equation}
+For the first inequality factor through the diagonal square roots
+and a contraction, using the Cauchy--Schwarz inequality of the block
+form, then use Schatten H\"older. For the second integrate around a
+cycle of $P$ copies of the nonnegative diagonal kernel. All these
+norms are finite by the continuous Gram factorizations.
+
+Take $1\le t<P$. Multiplication of the pointwise bounds along the
+open arc telescopes $f$. The closing arc uses $S^{P-t}$. Its range
+lies in that of $P_J$, so commutation allows the indicated compression:
+\[
+ \E e^{f(u_0)-f(u_t)}
+ \le \frac{\tr(B^t S^{P-t})}{\tr S^P}
+ =\frac{\tr(B_J^t S^{P-t})}{\tr S^P}
+ \le e^{bt}\left(\frac{\tr T_J^P}{\tr S^P}\right)^{t/P}.
+\]
+The last ratio \emph{before} taking the power is at most
+$\exp(C\beta |J|)$. Indeed commute all projections to a single seam.
+Averaging the remaining gauge variables at the vertices in $J$ on
+that seam changes only the kinetic factors on at most $6|J|$ edges,
+each with cost between zero and $2\beta$. The spatial action is
+unchanged. This comparison has no factor involving the rest of the
+volume. Send the periods to infinity with the list and $t$ fixed.
+
+For \eqref{eq:mgf}, take $w_j$ to be a small common multiple of
+$\sqrt\theta$ times independent coordinate signs, using orthonormal
+real coordinates. More precisely use $2\sqrt\theta$ per coordinate,
+choosing $\theta_0$ so $|w_j|\le1/2$ and all arguments of the resulting
+hyperbolic cosines have absolute value at most one. Since
+$\log\cosh x\ge x^2/4$ on that interval, averaging over the signs
+gives \eqref{eq:mgf}. The finite-volume calculation applies to each
+choice of signs. Only the resulting invariant inequality is needed
+in the local limit.
+\end{proof}
+
+For copies indexed by $j=1,\ldots,m$ write
+$\|F\|_{\rm col}^2=\sum_j |F_j|^2$. We say that an array has bound
+$B$ if
+\begin{equation}\label{eq:column}
+       \log\E e^{\theta\|F\|_{\rm col}^2}\le C\theta m B
+                          \quad(0\le\theta\le\theta_0)
+\end{equation}
+with fixed constants. This terminology is local to this proof.
+It applies also to scalar nonnegative arrays of norms.
+An average of such arrays with a common bound has the same bound,
+by convexity. A sum of a fixed number of arrays with common bound
+has it after adjusting the constants. More generally if $Y_j$ are
+nonnegative arrays with bounds $B_j$ (now $j$ indexes arrays) and
+$a_j\ge0$, then
+\[
+  \Big\|\sum_j a_j Y_j\Big\|_{\rm col}^2
+       \le \Big(\sum_j a_j w_j\Big)
+               \sum_j (a_j/w_j)\|Y_j\|_{\rm col}^2
+       \quad(w_j>0).
+\]
+When both $\sum a_j w_j$ and $\sum a_j/w_j$ are bounded, Jensen with
+weights proportional to $a_j/w_j$ thus gives a bound proportional
+to $(\sum a_j w_j)\sum (a_j/w_j)B_j$.
+A second useful version, used below for unequal sizes, is to choose
+weights $p_j>0$ of sum one and use
+$\|\sum a_jY_j\|_{\rm col}^2\le\sum_j p_j(a_j/p_j)^2\|Y_j\|_{\rm col}^2$.
+In that version it suffices that $a_j/p_j$ be bounded, and the
+resulting bound is the weighted average of $(a_j/p_j)^2 B_j$.
+
+\begin{lemma}[A saving over area]\label{lem:column}
+Translate a fixed rectangle with sides at most $l\le\beta$ to $m$
+distinct locations along a coordinate perpendicular to its plane.
+Then the array of Frobenius norms $|U_\Box-I|_{\mathrm F}$ has bound
+$C l^{3/2}/\beta$. A unit plaquette translated in one of its own two
+directions has bound $C/\beta$ as well.
+\end{lemma}
+\begin{proof}
+With one side $a$ as a straight spatial path, the other side $t$ as
+propagation, and the defining representation, \eqref{eq:mgf} and
+\eqref{eq:b2} give bound $C at/\beta$. Distinct translated paths
+use disjoint edges. For a unit plaquette in the last assertion use
+the translation direction for the path and the other direction for
+propagation. The length-one paths still have disjoint edges.
+
+To save a power, use the fourth direction, distinct from the two
+of the rectangle and from the copy direction. Take the average of
+paths shifted by $u=0,\ldots,b-1$ in this fourth direction with
+$b=\lceil\sqrt l\rceil$. Each goes out by $u$, traverses the length
+$a$, and returns by $u$. Their squared traversal probabilities sum
+to at most $2b+a/b$. The different copies still have disjoint supports.
+Thus the displacement of the average in $t$ steps has bound
+$C t(b+a/b)/\beta$. At each end the average differs from the thin
+path by at most the average of norms of the $a$ by $u$ rectangle
+displacements. Use the straight estimate for each such column and
+convexity of the exponential of the squared norm. Combining these
+three bounds proves the assertion.
+\end{proof}
+
+\section{Spatial cutoffs and parallel frames}\label{sec:green}
+
+We work in one three-dimensional spatial slice. All objects in
+this section have finite support when used on the lattice. Distances
+in the following estimates can use any fixed lattice norm.
+
+\begin{lemma}[Green estimates]\label{lem:green}
+We have $G>0$, $DG=\delta_0$ and, for $i=0,1,2$,
+\[
+       |\nabla^i G(z)|\le C(1+|z|)^{-1-i}
+\]
+for any choices of forward or backward differences. $G$ is
+nonincreasing as any single absolute coordinate increases, and
+$\sum_e |\nabla G(e)|^2=G_0$, with each unoriented edge counted once.
+For $R\ge 2$ take $f_z=G(z)\chi(z/R)$, with a nonnegative smooth
+cutoff bounded by one, one on the $\ell^1$ ball of radius $1/3$
+and zero outside the $\ell^1$ ball of radius $1$. Then
+\begin{align}
+ \sum_z f_z^2&\le CR,\qquad
+ \sum_e |\nabla f(e)|^2=G_0+O(1/R),\nonumber\\
+ \sum_{z\ne0}|f_z Df(z)|&\le C/R,\qquad
+ f_0Df(0)=G_0\quad (R\ge 4).\label{eq:cut}
+\end{align}
+\end{lemma}
+\begin{proof}
+The Fourier multiplier of $G$ is the reciprocal of the symbol in
+the integral defining $G_0$. It is integrable and has derivatives
+of order $j$ bounded by $C_j |p|^{-2-j}$ near zero. For the multiplier
+of an $i$-fold difference replace the exponent by $i-2-j$.
+With a smooth dyadic partition, an annulus of radius $\delta$
+contributes at most
+$C_L\delta^{1+i}(1+\delta|z|)^{-L}$ by rescaling and integration
+by parts. Sum for $L>1+i$, treating the smooth part away from
+zero directly. The energy identity is Plancherel.
+For monotonicity integrate the heat kernel $e^{-tD}$, a product
+of the one-dimensional kernels. For a one-dimensional kernel $p_n(t)$
+started at zero, $p_n-p_{n+1}$, $n\ge0$, solves the half-line heat
+equation with initial value $\delta_0$ and first row
+$\dot u_0=u_1-3u_0$. Its bounded generator has nonnegative
+off-diagonal entries, giving positivity. The heat integral agrees
+with the Fourier formula by integrability, and is strictly positive.
+Finally $Df$ vanishes off zero and the cutoff annulus, up to its
+nearest neighbors, and on the latter is $O(R^{-3})$ by the difference
+bounds. Summation and discrete integration by parts give \eqref{eq:cut}.
+\end{proof}
+
+For each site $z$ with $|z|_1\le R+1$ we need a map $A_z$ taking a
+Lie algebra vector at the origin into the frame at $z$. Write $U_{zw}$
+for the spatial link transporting a color vector at $w$ to $z$.
+For a path $P$ from $0$ to $z$ write $U_P$ in the same convention.
+All operator norms on the finite-dimensional Lie algebra may be
+replaced by Frobenius bounds up to a fixed factor.
+
+\begin{lemma}[Averaging paths]\label{lem:frames}
+For $\beta$ sufficiently large and $4\le R\le \sqrt\beta$, there
+are covariant maps $A_z$ of norm at most one with $A_0=I$ such that
+\[
+  d_e=\|A_z-\Ad_{U_{zw}} A_w\|,\quad e=(z,w)
+\]
+has bound $C/\beta$ in \eqref{eq:column} for copies at distinct
+times. For a fixed coordinate-ordered shortest path $P_z$ from $0$
+to $z$,
+\begin{equation}\label{eq:close}
+     \E\|A_z-\Ad_{U_{P_z}^{-1}}\|^2\le C R/\beta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use nested cubical grids in $\Z^3$ of sides $l=1,2,\ldots,L$ in
+powers of two, with $4R+8\le L<8R+16$ and a common uniform integer
+shift modulo $L$. Represent a cell by its least corner. From a site
+$z$ go up the nested chain of corners, joining each pair by a
+coordinate-ordered shortest path. Join the two top corners for
+$z$ and $0$ by such a path. Reversing the chain at the other end
+gives a path between the two sites. Let $A_z$ be the average of
+the adjoint transports from the origin to $z$. This is a contraction
+and at zero every path cancels.
+
+Here are details of the path comparisons. A concatenation of a bounded
+number of axis segments of lengths at most $C l$ can be put in
+coordinate order by a bounded number of exchanges of perpendicular
+blocks and cancellations along a line. Each exchange is measured
+by a rectangle of sides at most $C' l$. For a whole chain one can
+process from the small scales up: after sorting the part so far,
+retain just its three coordinate displacements, of size $O(l)$.
+This uses a bounded number of rectangles at each dyadic scale.
+Sorting the two chains separately and then the top segments gives
+the comparison with $P_z$. The adjoint norm difference for a single
+exchange is at most $C|U_\Box-I|_{\mathrm F}$. By \eqref{eq:per}
+the sum of the $L^2$ bounds is at most
+$C\sum_{l\le L}\sqrt{l/\beta}\le C'\sqrt{R/\beta}$.
+
+For neighbors use the same shift. Above their first common cell
+the paths coincide and cancel in the comparison, including the
+top connector when it is shared. If the first common cell has
+side $l$, the difference, including the edge $(z,w)$, is controlled
+by a bounded number of rectangles per scale up to $l$ as just
+described. If there is no common cell, use the two top connectors
+as well and stop at $L$. The probability a scale $l>1$ is needed
+is at most $2/l$, since the neighbors must be in different cells
+of side $l/2$. Thus $d_e$ is bounded pointwise by a sum over
+scales of $C/l$ times averages of rectangle displacements at that
+scale, allowing zero terms. The locations and weights are deterministic
+after averaging over shifts, and the same construction works on each
+time copy. Lemma~\ref{lem:column} gives bound $C l^{3/2}/\beta$
+per average. For the weighted sum take probabilities proportional to
+$l^{-1/4}$ in the last Jensen inequality following \eqref{eq:column}.
+The ratios of coefficients to probabilities are $O(l^{-3/4})$.
+This gives the claimed $C/\beta$ bound. The constant multiples of
+$L$ in the rectangles are below $\beta$ for all sufficiently large
+$\beta$.
+\end{proof}
+
+\section{A common lower bound on charged energies}\label{sec:lower}
+
+Take spatial endpoints $x,y$ at distance $a\ge 5\sqrt\beta$ along
+one axis and put $R=\lfloor\sqrt\beta\rfloor$. Translate $f,A$ to
+each endpoint, with superscripts $x,y$ when necessary. The supports
+of the two cutoffs, even after one edge of enlargement, are disjoint.
+
+\begin{proposition}\label{prop:lower}
+For every bounded local connector $h$ in this representation,
+in a periodic limit and at every integer $t\ge1$,
+\begin{equation}\label{eq:trans}
+   |C_h(t)|\le \|h\|_\infty^2
+                 \exp\{-t(E_0-C\beta^{-3/2})\}.
+\end{equation}
+Here the supremum uses the normalized matrix norm. The constant on
+the right in the energy is independent of $h,a,t$ and of the limit.
+\end{proposition}
+
+\begin{proof}
+Condition on the spatial links and initially work on a finite torus
+large enough to contain the supports. The temporal link variables
+in different layers are independent conditional on these links.
+For a layer with spatial fields $u,v$ at its two ends let $g_z$
+be the temporal links. The conditional density relative to product Haar
+is proportional to
+\[
+  e^{-\mathcal S},\qquad
+  \mathcal S=\beta\sum_{e=(z,w)}
+       \q(P_e),\qquad P_e=g_z v_{zw}g_w^{-1}u_{zw}^{-1}.
+\]
+Let $\E_g$ denote this conditional expectation. On $d$ by $d$
+matrices let $\mathcal R(g)H=\rho(g_x)H\rho(g_y)^*$. The layer
+transmission has norm $m(u,v)=\|\E_g\mathcal R(g)\|_{\rm op}$.
+Thus $|C_h(t)|$ is bounded by $\|h\|_\infty^2$ times the expectation
+of the product of $m$ over $t$ layers. This conclusion also holds
+in the infinite-volume limit with $m$ replaced by any local bounds
+as derived below. We take the limit only after eliminating
+the conditional expectations.
+
+\paragraph{A conditional Hessian bound.}
+At each site make the left variation $g_z\mapsto e^{s H_z}g_z$,
+where
+\[
+    H_z=f_z^x A_z^x \xi+ f_z^y A_z^y \eta ,
+          \qquad \xi,\eta\in\mathfrak{su}(N).
+\]
+These vectors depend only on the fixed spatial field $u$.
+Write $\psi(\xi,\eta)$ for the derivative of $\mathcal S$.
+Haar integration by parts gives $\E_g\psi=0$ and
+$\E_g\psi^2=\E_g \mathcal S''$.
+For an edge put $H=H_z$ and $K=\Ad_{u_{zw}}H_w$, so that the
+plaquette changes to $e^{sH}P_e e^{-sK}$. After cycling the trace,
+its contribution to $\mathcal S''$ is at most
+\begin{equation}\label{eq:hess}
+ \frac\beta N
+   \left(|H-K|_{\mathrm F}^2+
+     |[H,K]|_{\mathrm F}\,|P_e-I|_{\mathrm F}\right).
+\end{equation}
+Indeed the matrix in the second derivative of the trace is
+$H^2+K^2-2KH=(H-K)^2+[H,K]$. The negative square is
+positive semidefinite and the commutator has trace zero.
+
+For one end the exact identity for the sum of squares in
+\eqref{eq:hess} is
+\begin{align}
+ \sum_{(z,w)}
+ |f_z A_z\xi-f_w\Ad_{u_{zw}}A_w\xi|_{\mathrm F}^2
+  &=\sum_z f_z Df(z)|A_z\xi|_{\mathrm F}^2 \nonumber\\
+  &\quad+\sum_{(z,w)}f_z f_w
+        |(A_z-\Ad_{u_{zw}}A_w)\xi|_{\mathrm F}^2 .
+ \label{eq:ground}
+\end{align}
+Expand the squares and collect the vertex coefficients.
+The first sum is at most $(G_0+C/R)|\xi|_{\mathrm F}^2$.
+The commutator norm is bounded by
+$C f_z f_w d_e|\xi|_{\mathrm F}^2$, since the commutator of a
+matrix with itself vanishes. Using $2ab\le a^2+b^2$ and the
+disjoint support property, we obtain
+\begin{align}
+  \E_g\psi(\xi,\eta)^2
+   &\le \frac{\beta}{N}
+       \big(G_0+C/R+C\,\E_g B\big)
+              (|\xi|_{\mathrm F}^2+|\eta|_{\mathrm F}^2),
+                  \label{eq:fisher}\\
+  B &=\sum_{\text{two ends}}\ \sum_{e=(z,w)}
+               f_z f_w\big(d_e^2+|P_e-I|_{\mathrm F}^2\big).
+                  \label{eq:bad}
+\end{align}
+
+\paragraph{The two Casimirs.}
+For a unit matrix vector $b$ put $Y=\mathcal R(g)b$,
+$w=\E_g Y$. The score components $\psi_j$ for the two orthonormal
+lists at $x,y$ have a covariance matrix bounded by the scalar
+in \eqref{eq:fisher} times the identity.
+By integration by parts, $\E_g[\psi_j(Y-w)]$ is $G_0$ times the
+corresponding generator applied to $w$, namely $J_c w$ or $-w J_c$.
+Here $A_0=I$ at each endpoint. Thus
+\[
+  2\cas G_0^2 |w|^2=\sum_j|\E_g[\psi_j(Y-w)]|^2
+   \le \frac{\beta}{N}(G_0+C/R+C\E_g B)\,(1-|w|^2).
+\]
+The inequality is the squared norm bound for the analysis map of the
+score list applied to each real output coordinate, with
+$\E_g|Y-w|^2=1-|w|^2$. Take the supremum over $b$. The scalar
+inequalities $\log(1+q)\ge q-q^2/2$ for $q\ge0$ and
+$G_0^2/(G_0+z)\ge G_0-z$ for $z\ge0$ give
+\[
+ m(u,v)\le
+     \exp\left(-E_0+\frac C{\beta R}
+                    +\frac C{\beta^2}+\frac C\beta \E_g B\right).
+\]
+
+\paragraph{Expectation over the whole column.}
+By conditional independence and Jensen, multiplication and integration
+of these inequalities give
+\[
+ |C_h(t)|\le \|h\|_\infty^2
+   e^{t(-E_0+C/(\beta R)+C/\beta^2)}
+    \E\exp\left(\frac C\beta\sum_{j=0}^{t-1} B_j\right).
+\]
+All observables are now bounded and local for each fixed list,
+including the actual time plaquettes in $B_j$. Take the periodic limit.
+The sum of all nonnegative weights $f_z f_w$, including both ends
+and both types of defects, is at most $C R$ by \eqref{eq:cut}.
+Use Jensen with probabilities proportional to these weights.
+Each individual time column has bound $C/\beta$ by
+Lemmas~\ref{lem:column} and \ref{lem:frames}, and the exponential
+parameter $C R/\beta$ is below the required $\theta_0$.
+The logarithm of the last expectation is at most $C t R/\beta^2$.
+This proves \eqref{eq:trans}.
+\end{proof}
+
+Taking the straight connector gives the first inequality in
+\eqref{eq:stat}. In particular the self-energy lower bound is
+uniform for unrestricted large lattice separations. Dividing just
+this lower bound by the separation would give zero.
+
+\section{A family of trial paths with short end corrections}\label{sec:arms}
+
+We next construct a probability distribution of paths used only
+as a trial connector in a periodic limit. Let $R=\lfloor\sqrt\beta\rfloor$
+and
+\[
+                20\sqrt\beta\le a\le c\beta,\qquad c\le 1 .
+\]
+Take $x=0$, $y=(a,0,0)$. In estimates on paths, the gauge configuration
+has the given Wilson limit law, independently of our path choices.
+All path randomizations involve finite sets. We use the notation
+$C_z$ for coordinate-ordered transport from $z$ to the center of
+the end under consideration, so $C_z=U_{P_z}$ in Lemma~\ref{lem:frames}.
+
+\subsection{The end at one charge}
+
+Orient the nearest-neighbor edges in the diamond $|z|_1\le R$
+outward (increasing $\ell^1$ distance). For each such edge from
+$z$ to $w$ take the unsigned weight
+\[
+                     j_e=G(z)-G(w)\ge0.
+\]
+This is a unit flow from the center to the outer shell. Harmonicity
+away from the origin gives exact conservation at every interior site.
+Every path $\gamma$ following this flow to the shell obeys
+\begin{equation}\label{eq:pathsum}
+      \sum_{e\in\gamma} j_e=G_0-G(\mathrm{exit})\le G_0,
+          \qquad \sum_e j_e^2\le G_0 .
+\end{equation}
+
+\begin{lemma}[A choice of routing]\label{lem:routes}
+There is a path law with edge probabilities $j_e$ for which, for each
+sampled path, all prefixes to sites $z$ on that path satisfy
+\begin{equation}\label{eq:prefix}
+     \E_U |U_{\gamma[0,z]}-C_z|_{\mathrm F}^2\le Q_\gamma,
+                        \qquad \E_\gamma Q_\gamma\le C R/\beta .
+\end{equation}
+The same bounds, with a fixed factor, hold for the representation
+matrices. The exit law has atom masses at most $C/R^2$ and each
+two-coordinate projection also has atom masses at most $C/R^2$.
+\end{lemma}
+
+\begin{proof}
+At each interior vertex send as much as possible of each incoming
+stream straight on, then match the remaining incoming and outgoing
+flows arbitrarily. The outgoing edge continuing an incoming one
+always exists there. This gives a path distribution by splitting
+the mass at each step. The mass turning there is at most the sum,
+over incoming directions, of the positive differences between the
+incoming current and the straight continuation. Each such difference
+is at most $C(1+|z|_1)^{-3}$ by Lemma~\ref{lem:green}.
+There are $O(l^3)$ vertices at distances $l$ through $2l-1$.
+Thus the expected number of turns in each dyadic shell is bounded
+by an absolute constant. The exit bounds follow from the gradient
+estimate and the fact that fixing two coordinates leaves at most
+two possibilities for the last coordinate on $|z|_1=R$.
+
+For completeness, consider a path segment of length at most $l$
+with $b$ straight runs. Split the list of runs as evenly as possible
+by count and recurse. After each of the two parts has been sorted,
+sorting the concatenation uses a bounded number of block exchanges
+of cost at most $C\sqrt{L/\beta}$ in $L^2$, for total length $L$
+of that node, by \eqref{eq:per}. At depth $k$ the total of the
+lengths is at most $l$, so that level costs at most
+$C\sqrt{2^k l/\beta}$. Summing to depth $\lceil\log_2 b\rceil$
+gives $C\sqrt{b l/\beta}$. Comparisons use the defining representation
+and can also use any fixed $\rho$ by the Lipschitz estimate for smooth
+representations on a compact group.
+
+Split the path into the initial step and its parts in the shells
+$l\le |z|_1<2l$ for dyadic $l$. If $b_l$ is one plus the number of
+turns of that part, the same bound applies to every prefix of the part
+with this $b_l$. After sorting each part, merge the shells in increasing
+order using a bounded number of exchanges of size $O(l)$ per merge.
+Consequently one may take
+\[
+       Q_\gamma=\frac C\beta
+            \left(1+\sum_{l\le R,\ l\ {\rm dyadic}}\sqrt{l b_l}\right)^2 .
+\]
+This is a simultaneous bound on the individual $L^2$ costs, not
+an interchange of a supremum and expectation over fields.
+Minkowski in the path law and the turn estimate give \eqref{eq:prefix}.
+\end{proof}
+
+\subsection{Joining the two ends}
+
+Use independent such paths at the two ends. We specify the remaining
+randomness independently of these paths. Let $b$ be a power of two
+with $R/2<b\le R$ and $B$ the largest power of two at most $a/4$.
+Choose uniform sites $Z_x,Z_y$ in the two inward-pointing cubes
+of side $b$, with the same two transverse offsets and independent
+longitudinal offsets. All three offsets at each end are independent
+and uniform in $\{0,\ldots,b-1\}$. From each exit connect to its
+corresponding $Z$ by a three-segment coordinate-ordered path.
+Continue from $Z_x,Z_y$ by the dyadic construction of
+Section~\ref{sec:thin} at levels $b,2b,\ldots,B/2$, then join by
+the longitudinal segment and reverse the second arm as before.
+Refer to the original flow parts as the \emph{inner paths}, the
+rest including both exit connections as the \emph{outer parts}.
+Let $\Gamma$ denote the resulting walk, $H_\Gamma=\rho(U_\Gamma)$
+and $h=\E_\Gamma H_\Gamma$. Let $q$ denote the thin transporter.
+
+\begin{lemma}\label{lem:bridge}
+The resulting walks have length at most $C a$ and bounded edge
+multiplicity. The following bounds hold:
+\begin{enumerate}
+\item If $p_e$ is the expected number of traversals by the outer
+parts, then $\sum_e p_e^2\le C/R$. For a pair of independent walks,
+the shared-edge count of Lemma~\ref{lem:overlap} satisfies
+$\E m^2\le C R$.
+\item There is a matrix $H_*$ depending on the outer random choices
+and the field alone, independent of the two inner path choices
+conditional on the field, such that
+\begin{align}
+  \E_{\Gamma,U}|H_\Gamma-H_*|^2&\le C R/\beta,\label{eq:replace}\\
+  \E_U |h-q|^2&\le C a/\beta.\label{eq:angle}
+\end{align}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A given edge of an exit connection is traversed with probability
+at most $C/R^2$. At each coordinate move its other two coordinates
+are either exit coordinates, coordinates of $Z$, or one of each.
+Use the projection bound in Lemma~\ref{lem:routes}, independence
+and the corresponding one-coordinate bound $C/R$ for the exit.
+The length is $O(R)$. The remaining outer parts give a total
+$\ell^2$ norm of their expected traversal vector bounded by
+\[
+        C\sum_{b\le l<B,\ l\ {\rm dyadic}} l^{-1/2}
+                          +\sqrt a/B \le C'/\sqrt R.
+\]
+These estimates give the first assertion. Each component path is
+monotone in its coordinates or has just three segments. Hence the
+length and multiplicity assertions hold even with overlaps.
+For the count in which both walks use inner paths, the mean is
+at most $2G_0$ by \eqref{eq:pathsum}, and the count is $O(R)$.
+When just one walk uses an inner path in the count, the mean
+is bounded by Cauchy--Schwarz from the traversal vectors, and the
+count is still $O(R)$. When both use outer parts the mean is
+$O(1/R)$ and the count is $O(a)$. The sum of the second moments
+is $O(R+a/R)=O(R)$, proving the assertion for $m^2$.
+
+To obtain $H_*$ replace the portion from each source through
+its exit and up to $Z$ by the sorted path directly to $Z$.
+Lemma~\ref{lem:routes} controls each inner part. Comparing a sorted
+path to the exit followed by the exit connection with the sorted
+path to $Z$ uses a bounded number of rectangles of sides $O(R)$,
+and cancellation of opposite steps, so \eqref{eq:per} gives
+\eqref{eq:replace}. The path defining $H_*$ has three initial
+moves, followed by a bounded number of segments at each dyadic
+scale. Sort its two arms as in Section~\ref{sec:thin}.
+The $L^2$ cost sums to $C\sqrt{a/\beta}$ by the geometric series
+and \eqref{eq:per}, including the two final rectangles at the
+joining segment. Average and use \eqref{eq:replace} to get
+\eqref{eq:angle}.
+\end{proof}
+
+\section{The trial energy}\label{sec:trial}
+
+In this section index spatial edges $e=(z,w)$ by the original positive
+coordinate orientation, and use $j_e^p$ to mean the \emph{signed}
+inner current from end $p=x,y$ along that orientation, zero outside
+the corresponding diamond. Let
+$\mathcal J_c^x H=J_c H$ and $\mathcal J_c^y H=-H J_c$.
+For a Lie algebra vector $X$ write $\mathcal J_X^p$ for the
+corresponding generator. Write
+\[
+      \|D h\|^2=\E_U\sum_{e,c}|\partial_{e,c}h|^2
+\]
+and use the analogous real $L^2$ inner product for all arrays.
+The symbol $D$ here in $D h$ denotes link derivatives, as distinct
+from the graph Laplacian on sites.
+
+\begin{proposition}\label{prop:upper}
+The trial connector of Lemma~\ref{lem:bridge} satisfies
+\[
+       \|D h\|^2\le 2\cas G_0\,\E_U |h|^2+C/R .
+\]
+Consequently
+\begin{equation}\label{eq:ray}
+       C_h(0)-C_h(1)\le E_0 C_h(0)+C\beta^{-3/2}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The factor $\E_U|h|^2$ is essential since the separation can be a
+fixed small multiple of $\beta$. We first approximate the derivative
+array, then use the exact infinitesimal gauge identity to obtain the
+coefficient of this factor.
+
+\paragraph{Approximation with endpoint frames.}
+Let $C_z^p$ denote the sorted transport of the corresponding end.
+Define
+\[
+      L_{e,c}=\sum_{p=x,y} j_e^p\,
+                  \mathcal J^p_{\Ad_{C_z^p} X_c} h .
+\]
+We claim
+\begin{equation}\label{eq:approx}
+              \|D h-L\|^2\le C(1/R+R/\beta).
+\end{equation}
+The derivative from outer occurrences has squared norm at most
+$C\sum_e p_e^2\le C/R$ by unitarity.
+For an inner occurrence, differentiation gives exactly the
+corresponding generator on $H_\Gamma$ times the orientation sign,
+using the prefix transport from $z$ to $p$ along that inner path.
+For a reverse traversal the prefix includes that inverse link,
+by differentiating $(e^{s X_c}U_e)^{-1}=U_e^{-1}e^{-s X_c}$.
+At the second source use the outward path before reversal and
+the right generator $-H J_c$. The sign of the outward traversal
+is fixed on every inner edge.
+
+For clarity, if $I_e^p$ is the indicator that the inner path at
+$p$ uses $e$, then for any family of errors $Z_{e,\Gamma}$,
+\[
+  \sum_e \E_U|\E_\Gamma I_e^p Z_{e,\Gamma}|^2
+   \le \E_\Gamma\sum_{e:\,I_e^p=1}
+          |j_e^p|\,\E_U |Z_{e,\Gamma}|^2 .
+\]
+Replacing the prefix by $C_z^p$ therefore costs $O(R/\beta)$
+in squared norm by \eqref{eq:prefix} and \eqref{eq:pathsum}.
+With this replacement made, replace $H_\Gamma$ by $H_*$ using
+the same inequality, \eqref{eq:replace} and \eqref{eq:pathsum}.
+Now the average of $I_e^p H_*$ conditional on the field is
+$|j_e^p|\E_\Gamma H_*$. Return from $\E_\Gamma H_*$ to $h$ at
+squared cost $O(R/\beta)$ by \eqref{eq:replace} and the bound
+on $\sum_e (j_e^p)^2$. This proves \eqref{eq:approx}.
+
+\paragraph{A gradient with known pairing.}
+Use the maps of Lemma~\ref{lem:frames} and the cutoff $f$ of
+Lemma~\ref{lem:green}. Put
+\[
+    Y_{z,b}^p=f_z^p A_z^p X_b,\qquad
+    F_{e,c}=\sum_{p,b}
+       \langle X_c,Y_{z,b}^p-\Ad_{u_{zw}}Y_{w,b}^p\rangle
+                             \mathcal J_b^p h .
+\]
+Then
+\begin{equation}\label{eq:approxF}
+           \|F-L\|^2\le C(1/R+R/\beta).
+\end{equation}
+Indeed the edge difference splits as
+$(f_z^p-f_w^p)A_z^p+ f_w^p(A_z^p-\Ad_{u_{zw}}A_w^p)$
+as a map on $X_b$. The second term contributes $O(R/\beta)$ in
+squared norm since $\sum (f_w^p)^2\le C R$ and
+$\E d_e^2\le C/\beta$ by the column bound at one copy.
+Replace $A_z^p$ by $\Ad_{(C_z^p)^{-1}}$ in the first term using
+\eqref{eq:close} and the bounded energy of $f$. Finally
+\[
+     \sum_e |(f_z^p-f_w^p)-j_e^p|^2\le C/R .
+\]
+The two currents agree up to the inner cutoff region. Outside
+that region sum the squared gradient bound $C/(1+|z-p|)^4$
+and the squared cutoff error on its annulus. This proves
+\eqref{eq:approxF}.
+
+At each configuration, differentiating the gauge transformation
+with prescribed site values $Y_{z,b}^p$ gives
+\[
+  \sum_{e,c}\langle X_c,Y_{z,b}^p-\Ad_{u_{zw}}Y_{w,b}^p\rangle
+                    \partial_{e,c}h=G_0\mathcal J_b^p h .
+\]
+The coefficients specify a tangent vector at this configuration
+and are not themselves differentiated. Therefore
+\begin{equation}\label{eq:exact}
+      \langle D h,F\rangle=2\cas G_0\,\E_U |h|^2 .
+\end{equation}
+Also
+\begin{equation}\label{eq:Fnorm}
+      \|F\|^2\ge 2\cas G_0 \E_U|h|^2-C/R .
+\end{equation}
+In fact apply \eqref{eq:ground} with the tensor
+$\sum_b A_z^p X_b\otimes\mathcal J_b^p h$ in place of $A_z\xi$,
+transporting only the first factor. Its squared norm at the
+center is $\cas|h|^2$ and everywhere it is bounded by this value
+by contractivity. The second term of \eqref{eq:ground} is
+nonnegative and \eqref{eq:cut} controls the first. The two end
+supports do not overlap.
+
+Now use
+$\|D h\|^2=2\langle D h,F\rangle-\|F\|^2+\|D h-F\|^2$
+and \eqref{eq:approx}--\eqref{eq:Fnorm}. Since $R/\beta\le 1/R$,
+the first assertion follows. By \eqref{eq:derivs} and \eqref{eq:b4},
+\[
+     C_h(0)-C_h(1)
+        \le \frac{N}{2\beta}\|D h\|^2
+             +C\beta^{-2}\E m^2 .
+\]
+These local inequalities hold first at finite periods and then
+in the limit. Lemma~\ref{lem:bridge} now gives \eqref{eq:ray}.
+\end{proof}
+
+\section{The spectral edge seen by the straight connector}\label{sec:finish}
+
+It remains to compare the trial form with the potential of interest.
+Here is a short construction that works within the specified periodic
+limit. On the real span of $q,h$ use the polarized forms $C_{f,g}(t)$
+of $C_f(t)$. For $k=0,1$ the forms on finite lists
+\[
+                \sum_{i,j} C_{f_i,f_j}(i+j+k)
+\]
+are positive semidefinite. Indeed in the finite spectral expansion
+preceding \eqref{eq:time}, take periods larger than all the indices.
+For eigenvalues $\lambda$ of $T$ and $\eta>0$ of $S$, the terms
+are Gram forms with factors $(\lambda/\eta)^i$ and nonnegative
+weights proportional to $\eta^P(\lambda/\eta)^k$. Zero eigenvalues
+of $S$ give no term in the indicated range. Pass to the limit.
+
+Using the $k=0$ form, quotient out null vectors and complete.
+The forward shift of the list is a positive symmetric contraction:
+for any list, the squared norms of its successive shifts are bounded
+by a constant depending on the list, using boundedness of the
+correlators. They are log convex by symmetry and Cauchy--Schwarz,
+so they do not increase. This proves also that the shift respects
+null vectors. Denote the resulting operator by $T_*$, writing $f$
+for the class concentrated at index zero. Then
+\[
+       C_{f,g}(t)=\langle f,T_*^t g\rangle,\qquad
+       \|f\|^2=\E_U |f|^2,\qquad 0\le T_*\le I .
+\]
+The upper support of the scalar spectral measure of a nonzero vector
+is the limit of the $t$-th roots of its moments, by bounding the
+moments above by the support endpoint to the $t$-th power times the
+total mass, and below by the mass in any left neighborhood of that
+endpoint times the corresponding lower endpoint to that power.
+
+Put $\Lambda=\exp(-E_0+C_1\beta^{-3/2})$ with $C_1$ as in
+Proposition~\ref{prop:lower}. The spectral measures of both $h,q$
+are supported in $[0,\Lambda]$ by \eqref{eq:trans}. The support
+endpoint for $q$ is $\lambda_q=e^{-V(a)}$.
+By \eqref{eq:angle} and the choice of a sufficiently small fixed $c$
+in the separation restriction, $|\langle q,h\rangle|\ge1/2$,
+since $\|q\|=1$. If $P_q$ is the spectral projection on
+$[0,\lambda_q]$, then $\|P_q h\|\ge1/2$. Consequently
+\[
+ \frac14(\Lambda-\lambda_q)
+     \le\langle h,(\Lambda-T_*)h\rangle
+     =C_h(0)-C_h(1)-(1-\Lambda)C_h(0)
+     \le C\beta^{-3/2}.
+\]
+The last step uses \eqref{eq:ray}, $C_h(0)\le1$, and
+$1-\Lambda=E_0+O(\beta^{-3/2})$. No mass at a spectral endpoint
+was assumed. Taking the negative logarithm proves the second line
+of \eqref{eq:stat}. Finally choose $a_2=\lfloor c\beta\rfloor$ and
+$a_1=\lfloor a_2/2\rfloor$ in \eqref{eq:chord}. The terms $E_0$
+cancel and $a_2-a_1\ge c\beta/3$ at sufficiently large $\beta$.
+This proves \eqref{eq:main} and completes Theorem~\ref{thm:weak}.
+
+\section{What the upper bound tests}
+
+These estimates cannot decide area-law positivity. For example, the
+two functions $V_1(a)=b(1-e^{-a})/\beta$ and
+$V_2(a)=V_1(a)+a e^{-k\beta}$, with $b=N\cas G_0$ and $k>0$,
+have exactly the same precision in \eqref{eq:stat} for large $\beta$.
+Both are nonnegative concave potentials vanishing at zero. Their
+asymptotic slopes are different. These are tests of the conclusion
+as a scalar estimate, not examples of Wilson measures.
+
+Along a trajectory with lattice spacing $\epsilon(\beta)$ one cannot
+obtain a positive physical coefficient from \eqref{eq:main}. In
+particular, for $\epsilon(\beta)$ exponentially small the upper bound
+$C/(\beta^{5/2}\epsilon(\beta)^2)$ diverges. Even matching bounds on
+$\sigma_{\rm lat}/\epsilon^2$ would require a separate analysis of
+fixed-physical-size renormalized rectangles and the order of limits.
+The present estimates are on the ordinary pure Wilson measure at
+each cutoff.
+
+\begin{thebibliography}{9}
+\bibitem{OS}
+K.~Osterwalder and E.~Seiler,
+Gauge field theories on a lattice,
+\emph{Ann.\ Phys.} \textbf{110} (1978), 440--471.
+\bibitem{Bachas}
+C.~Bachas, Convexity of the quarkonium potential,
+\emph{Phys.\ Rev.\ D} \textbf{33} (1986), 2723--2725.
+\bibitem{Takada}
+Y.~Takada, Weak-coupling energies of static sources in
+$\mathrm{SU}(3)$ Wilson lattice gauge theory, preprint,
+27 December 2026,
+\href{https://doi.org/10.5281/zenodo.25668413}{Zenodo 25668413},
+especially Sections 4--6.
+\bibitem{Yates}
+B.~Yates, An upper bound on the string tension of three-dimensional
+$\mathrm{SU}(2)$ lattice gauge theory at weak coupling, preprint,
+22 December 2026,
+\href{https://doi.org/10.5281/zenodo.25551756}{Zenodo 25551756}.
+\end{thebibliography}
+\end{document}
