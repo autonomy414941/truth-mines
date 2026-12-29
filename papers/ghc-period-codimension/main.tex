@@ -939,6 +939,22 @@ for a rational class, also at special points by
 Section~\ref{s:limit}. A quadric appearing only at a rank
 jump need not satisfy the hypothesis.
 
+\paragraph{Verification boundary.}
+The polynomial estimates of Lemma~\ref{l:product} for two
+factors and Proposition~\ref{p:rank} through the bound
+$h_j(a)\le C_j\rho$ are checked over arbitrary fields in Lean,
+in \texttt{TruthMines.Results.PeriodCodimension}.
+The claims are \texttt{productGap} and \texttt{periodRanks}.
+The latter takes as input $T\subset(I_0)_d$ and the product
+inclusions \eqref{e:differ} through the specified index.
+Contractions use the full complementary homogeneous piece.
+For the probabilistic calculation, weighted draws adding a
+letter $i$ to exponents $\alpha$ with probability
+$(\alpha_i+1)/(|\alpha|+v)$ give uniform layers. Interchanging
+the order of two blocks preserves the weights, so both marginals
+are uniform. This verification does not include the derivation
+of the input from periods or any geometric conclusion.
+
 \paragraph{Limits of the results.}
 The argument gives no upper bound on the codimension of an
 arbitrary filtration locus sufficient for
