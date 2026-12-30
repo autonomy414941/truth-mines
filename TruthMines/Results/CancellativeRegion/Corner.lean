@@ -18,8 +18,9 @@ noncomputable section
 namespace TruthMines.Cancellative
 
 open Finset Filter Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-variable {I : Type*} [DecidableEq I] {F G : Family I} {s : Finset I}
+variable {I : Type*} [DecidableEq I] {F G : Finset (Finset I)} {s : Finset I}
 
 theorem Decodes.projection (h : Decodes G F) (hg : G ⊆ s.powerset) {a : Finset I}
     (ha : a ∈ F) : G.card ≤ 2 ^ (s \ a).card := by
@@ -62,7 +63,7 @@ theorem corner_bound (h : Decodes F G) (h' : Decodes G F)
   obtain ⟨a,ha',hm⟩ := F.exists_max_image Finset.card ha
   have hx : 0 < x := by norm_num [x]
   have hx' : x ≤ 1 := by norm_num [x]
-  have he := h.enumerators (t := 7/4) (by norm_num) hx.le hx' zero_le_one hf hg
+  have he := Decodes.enumerators (t := 7/4) (by norm_num) hx.le hx' zero_le_one h hf hg
   rw [at_two] at he
   simp only [one_pow,sum_const,nsmul_eq_mul,mul_one] at he
   have hl : (F.card : ℝ) * x^a.card ≤ ∑ b ∈ F, x^b.card := by
@@ -74,7 +75,7 @@ theorem corner_bound (h : Decodes F G) (h' : Decodes G F)
   have h₃ := log_le_log (by positivity) h₂
   rw [log_mul (by positivity) h₁.ne',log_rpow (by positivity),
     log_mul h₀.ne' (by positivity),log_pow,log_pow] at h₃
-  have hu : (G.card:ℝ) ≤ 2 ^ (s \ a).card := by exact_mod_cast h'.projection hg ha'
+  have hu : (G.card:ℝ) ≤ 2 ^ (s \ a).card := by exact_mod_cast Decodes.projection h' hg ha'
   have hv := log_le_log h₁ hu
   have hs := mem_powerset.mp (hf ha')
   rw [log_pow,card_sdiff_of_subset hs,Nat.cast_sub (card_le_card hs)] at hv

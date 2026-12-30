@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.CancellativeRegion.Statement
+public import TruthMines.Core.Combinatorics.CancellativeFamily
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Topology.Basic
 
@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.Cancellative.Density
 
 open Finset
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 
 def pairs (n k : ℕ) :=

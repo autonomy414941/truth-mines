@@ -28,7 +28,7 @@ To prove it, split at a coordinate and delete it from all sets. Let a,b be the r
 
     M^t c ≤ K,    S^t d ≤ K.
 
-Indeed each slice of F decodes against the zero slice of G. Against the one slice, even the union of both slices must decode, and the two slices must be disjoint if the one slice of G is nonempty. These are the set-theoretic steps in [Slices.lean](Slices.lean).
+Indeed each slice of F decodes against the zero slice of G. Against the one slice, even the union of both slices must decode, and the two slices must be disjoint if the one slice of G is nonempty. These are the set-theoretic steps in [CancellativeFamily.lean](../../Core/Combinatorics/CancellativeFamily.lean).
 
 For M > 0 write S = (1+q)M with q ∈ [0,1]. Then
 

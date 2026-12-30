@@ -22,12 +22,13 @@ noncomputable section
 namespace TruthMines.Results.CancellativeStability
 
 open Finset Real Filter
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-open TruthMines.Sandglass TruthMines.Cancellative TruthMines.Cancellative.Stability
+open TruthMines.Cancellative.Stability
 
 section Helpers
 
-variable {d : ℝ} {n : ℕ} {F G : Family (Fin n)}
+variable {d : ℝ} {n : ℕ} {F G : Finset (Finset (Fin n))}
 
 private theorem upper_loss (hd : 0 < d) (hu : d ≤ 1/25)
     (hf : F.Nonempty) (hg : G.Nonempty) (hf' : Decodes F G) (hg' : Decodes G F)
@@ -38,7 +39,7 @@ private theorem upper_loss (hd : 0 < d) (hu : d ≤ 1/25)
   linarith only [hh,mul_le_mul_of_nonneg_left he hd.le]
 
 private theorem lower_loss (hd : 0 < d) (hu : d ≤ 1/25) :
-    ∀ᶠ n : ℕ in atTop, ∃ F G : Family (Fin n), F.Nonempty ∧ G.Nonempty ∧
+    ∀ᶠ n : ℕ in atTop, ∃ F G : Finset (Finset (Fin n)), F.Nonempty ∧ G.Nonempty ∧
       Decodes F G ∧ Decodes G F ∧ n*d ≤ log F.card - log G.card ∧
       n*(2*log (3/2)-3*d^2/4) ≤ log F.card + log G.card := by
   let p := 1/3+3*d/8

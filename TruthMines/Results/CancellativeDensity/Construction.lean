@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.CancellativeFamily
 public import TruthMines.Results.CancellativeDensity.Labels
 
 /-!
@@ -17,6 +18,7 @@ noncomputable section
 namespace TruthMines.Cancellative.Density
 
 open Finset Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 
 variable {I : Type*} [DecidableEq I] {k : ℕ}
@@ -45,7 +47,7 @@ theorem decode {f : I → Label k} {a b c : Finset I}
   exact Subset.antisymm hf.1 hf.2
 
 omit [DecidableEq I] in
-theorem large_fiber (F : Family I) (f : I → Label k) :
+theorem large_fiber (F : Finset (Finset I)) (f : I → Label k) :
     ∃ G ⊆ F, F.card ≤ 2^(k+1)*G.card ∧
       ∀ a ∈ G, ∀ b ∈ G, ∑ i ∈ a, f i = ∑ i ∈ b, f i := by
   let g (a : Finset I) := ∑ i ∈ a, f i
@@ -60,7 +62,7 @@ theorem large_fiber (F : Family I) (f : I → Label k) :
 
 variable [Fintype I]
 
-theorem many_free (S : Family I) (hk : ∀ a ∈ S, a.card = k) :
+theorem many_free (S : Finset (Finset I)) (hk : ∀ a ∈ S, a.card = k) :
     ∃ f : I → Label k, S.card ≤ 2*(S.filter (Free f)).card := by
   let L (f : I → Label k) := (S.filter (Free f)).card
   let V := I → Label k
@@ -79,7 +81,7 @@ theorem many_free (S : Family I) (hk : ∀ a ∈ S, a.card = k) :
     _ = _ := by simp [L,V,mul_left_comm]
 
 theorem uniform_lower (s : Finset I) (k : ℕ) :
-    ∃ F : Family I, F ⊆ s.powerset ∧ (∀ a ∈ F, a.card = k) ∧ Decodes F F ∧
+    ∃ F : Finset (Finset I), F ⊆ s.powerset ∧ (∀ a ∈ F, a.card = k) ∧ Decodes F F ∧
       s.card.choose k ≤ 4 * (2^k * F.card) := by
   obtain ⟨f,hf⟩ := many_free (k := k) (s.powersetCard k)
     (fun a ha ↦ (mem_powersetCard.mp ha).2)
