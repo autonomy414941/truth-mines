@@ -1,0 +1,890 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A common radical at every positive coniveau step},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A common radical for coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\GN}{\operatorname{Gr}_N}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\sG}{\mathcal G}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sLh}{\mathcal L}
+\newcommand{\sP}{\mathcal P}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\sQ}{\mathcal Q}
+\newcommand{\sX}{\mathcal X}
+\newcommand{\sS}{\mathcal S}
+\newcommand{\ga}{\mathfrak c}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\La}{\mathcal L}
+\newcommand{\bh}{\bar H}
+\newcommand{\chh}{\check H}
+\newcommand{\dd}{\partial}
+\newcommand{\sJ}{\mathcal J}
+\newcommand{\sq}{\mathcal Q}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\cDelt}{\mathcal{D}}
+\newcommand{\sA}{\mathcal A}
+\newcommand{\bbP}{\mathbf P}
+\newcommand{\Ff}{\mathbf F}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\vv}{\mathsf V}
+\newcommand{\Tate}{\mathsf T}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\Cok}{\operatorname{coker}}
+\newcommand{\GLat}{\mathcal G}
+\newcommand{\HHg}{\operatorname{Hg}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\RAD}{\operatorname{rad}}
+\newcommand{\satL}{\mathsf L}
+\newcommand{\ssR}{\mathsf R}
+\newcommand{\ssV}{\mathsf V}
+\newcommand{\ssN}{\mathsf S}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}A common radical at every positive\\[4pt]coniveau step}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+Suppose the Lefschetz standard conjecture fails over
+$\C$. Then on one smooth projective $(2k+1)$-fold
+there are very ample classes $A,B$ and a fixed nonzero
+rational polynomial $r$ in divisors of degree $k$,
+primitive as a lattice vector, with the following
+property. For every positive integer $n$ coprime to
+one fixed integer, the pairing with $A+(n-1)B$
+in cohomological degree $2k$ is perfect modulo $n$.
+Yet $r$ modulo $n$ generates a free rank-one summand
+inside the radical at \emph{every} coniveau step
+$1,\ldots,k$. We give equivalent characteristic-zero,
+determinantal and prime tests using the rectangular
+pairing between divisor products and all classes with
+proper support. The proof constructs one big integral
+divisor with maximal rank in every degree, then uses
+the splitting principle in fixed dimension while
+preserving the required ranks. These universal tests
+remain open.
+\end{abstract}
+
+\section{One pair of different spaces}
+
+Let $Y$ be smooth, connected and projective over $\C$
+of dimension $2k+1$, $k\ge2$. Put
+\[
+  L=H^{2k}(Y,\Z)/\mathrm{torsion},\qquad V=L_\Q.
+\]
+We use rational singular cohomology unless indicated.
+Inside $V$ write $R$ for the span of $k$-fold products
+of divisor classes, $A^k$ for the span of classes of
+algebraic cycles of codimension $k$, and $S=N^1V$
+for the classes supported on a proper closed algebraic
+subset. Thus for $1\le c\le k$
+\[
+         R\subseteq A^k=N^kV\subseteq N^cV\subseteq S.
+\]
+Here $N^c$ denotes geometric coniveau, defined using
+supports of codimension at least $c$. The equality
+at step $k$ follows from resolution of supports.
+Polarization of the power map on the open ample cone
+shows that $R$ is already spanned by $k$-th powers of
+very ample classes. Indeed a functional vanishing on
+those powers gives a homogeneous polynomial vanishing
+on a dense set of rational rays.
+
+For a subspace $U$ use the saturated lattice
+$U_\Z=U\cap L$. Put
+\[
+    Q_d(x,y)=\int_Y dxy,\qquad
+    D(d)=\det Q_d,\qquad
+    F(d)=Q_d|_{R\times S}
+\]
+for a divisor class $d$. Take matrices in integral
+bases of the specified lattices. Thus $D$ and the
+entries of $F$ are polynomials on the free
+N\'eron--Severi lattice. Let $I$ be the ideal of
+maximal minors of the rectangular matrix $F$, over
+$\Q$. Injectivity for $F$ means injectivity from
+$R$ to $S^\vee$. Reductions always use the above
+lattices. No finite-coefficient definition of
+geometric coniveau enters.
+
+\begin{thm}\label{t:main}
+Let $\Bsc$ be the Lefschetz standard conjecture for
+all smooth projective varieties over $\C$. The following
+are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Bsc$.
+\item On every $Y$ as above, $D\in I$.
+\item On every $Y$, for every integral divisor class
+$d$ with $D(d)\ne0$, the pairing $F(d)$ is injective
+over $\Q$. It suffices to test big $d$ for which
+there is a very ample class $b$ such that
+\begin{equation}\label{e:mixed}
+        d\,b^{2k-j}: H^j(Y)\longrightarrow
+                   H^{4k+2-j}(Y)
+         \quad\text{is an isomorphism for } 0\le j\le2k.
+\end{equation}
+\item For each $Y$ there are infinitely many primes
+$\ell$ such that for \emph{all} very ample $h$ with
+$\ell\nmid D(h)$ the pairing $F(h)$ is injective
+modulo $\ell$.
+\end{enumerate}
+If these hold, all but finitely many primes work on
+each $Y$. If they fail, the following simultaneous
+failure occurs on one $Y$. There are very ample
+$A,B$ with $d=A-B$ big and satisfying \eqref{e:mixed},
+and $r\in R_\Z$ primitive in $L$, such that
+\begin{equation}\label{e:wit}
+            D(d)\ne0,\qquad Q_d(r,S)=0.
+\end{equation}
+For every integer $n\ge2$ prime to $D(d)$ the single
+very ample class
+\[
+                  h_n=A+(n-1)B
+\]
+then has perfect pairing on $L/nL$, but the same
+$r$ generates a copy of $\Z/n\Z$ as a direct summand
+of the radical of the restriction to $U_\Z/nU_\Z$,
+\emph{simultaneously for every rational subspace}
+$R\subseteq U\subseteq S$.
+\end{thm}
+
+Condition \eqref{e:mixed} implies that multiplication
+by $d$ has maximal rank from any degree to the next
+of the same parity, by injectivity below the middle
+and Poincar\'e duality. We do not require $d$ to
+be ample. For ample $d$, \eqref{e:wit} is impossible
+unconditionally since $Q_d|_S$ is nondegenerate.
+
+\begin{cor}\label{c:steps}
+For every $k\ge2$, choose any nonempty subset
+$C_k\subseteq\{1,\ldots,k\}$. The following condition
+is equivalent to $\Bsc$. On each $Y$ there are
+infinitely many primes $\ell$ for which every very
+ample $h$ with $\ell\nmid D(h)$ satisfies
+\[
+     Q_h\text{ is nondegenerate modulo }\ell
+     \text{ on }(N^cV)_\Z\quad\text{for some }c\in C_k.
+\]
+The choice of $c$ may depend on $Y,\ell,h$. The same
+equivalence holds if each step in a chosen set must
+pass.
+\end{cor}
+
+The endpoint versions of this statement were proved
+in \cite[Theorem 1.1]{Disc}. The witness here is fixed
+before choosing the modulus, and belongs to the
+divisor algebra. The new rectangular condition permits
+the larger testing space $S$ even though the class being
+tested is in $R$. The distinction matters, as we
+illustrate at the end.
+
+\paragraph{Relation to the corrected Hodge question.}
+The equality of $N^c$ and the maximal rational Hodge
+substructure of indices at least $c$ is Grothendieck's
+corrected generalized Hodge conjecture
+\cite{Gro,Voisin}. It implies $\Bsc$ by algebraicity of
+the inverse Lefschetz correspondences. Our tests concern
+this necessary part of the question. The common radical
+in the theorem is a conditional conclusion, not a
+constructed counterexample to a standard conjecture.
+
+\section{The implications from algebraic inverses}
+
+Assume $\Bsc$. Hard Lefschetz for any fixed ample
+$h$ identifies $A^k$ with $A^{k+1}$ by algebraicity
+of the inverse. The Poincar\'e pairing of these two
+spaces is perfect. Indeed primitive decomposition
+preserves algebraic classes, so the Hodge--Riemann
+relations apply separately to their primitive
+summands. See \cite[Section 4]{Ara} for the standard
+relation with numerical equivalence.
+
+For any $d$ the map $d:V\to V^\vee$ takes $A^k$
+into $A^{k+1}$, identified with a subspace of
+$V^\vee$ by Poincar\'e duality. Thus
+$V=A^k\oplus\Ann(A^{k+1})$ is $Q_d$-orthogonal for
+every $d$. In particular $D$ is divisible over $\Q$
+by $\det(Q_d|_{A^k})$. Choose bases adapted to
+$R\subseteq A^k\subseteq S$. Laplace expansion of this
+last determinant along the $R$ rows puts it in $I$.
+Rational changes of bases preserve the ideal. This
+proves \textup{(ii)}. Evaluating it proves
+\textup{(iii)}, and clearing one integer denominator
+proves \textup{(iv)} for all sufficiently large primes.
+
+Under $\Bsc$, each $N^cV$ has a nondegenerate
+$Q_h$-pairing for an ample $h$. In the primitive
+decomposition, multiplication by $h$ increases step
+by one and inverse hard Lefschetz has the corresponding
+negative shift, by functoriality for algebraic
+correspondences \cite{AK}. Hence the primitive
+decomposition restricts to this space, and each
+primitive piece has nondegenerate pairing as a
+Hodge substructure. Also $h^{-1}d$ acting on $V$
+is an algebraic correspondence preserving every
+step, so the $Q_h$-orthogonal splitting for each
+$N^cV$ works for all $Q_d$. As above, divisibility
+proves all the assertions in Corollary~\ref{c:steps}
+away from a finite set of primes for each $Y$.
+
+It remains to derive \eqref{e:wit} from failure
+of $\Bsc$. It implies failure of \textup{(iii)}.
+For the modular conclusions, $h_n\equiv d\bmod n$,
+so $Q_{h_n}$ is perfect on the ambient module for
+$\gcd(n,D(d))=1$. The image of $r$ pairs trivially
+with all of $S_\Z$ modulo $n$. Any integral functional
+on $L$ taking $r$ to one splits its span after
+reduction, also inside every indicated radical. This
+proves the remaining implications once
+\eqref{e:wit} is established.
+
+\section{The algebraic component of the plane class}
+
+We recall the precise geometric input and explain
+a consequence of taking the first failure. For
+each $i\ge0$ let $P_i$ be the assertion that in all
+dimensions $a\ge2i$ and for all very ample $h$,
+\[
+                 (h^{a-2i})^{-1}A^{a-i}=A^i .
+\]
+We use $A^i$ on any smooth projective variety to
+denote the span of classes of algebraic cycles.
+
+\begin{lem}\label{l:start}
+If $\Bsc$ fails, some $P_i$ fails. Take $k$ least
+with this property. There exist a smooth projective
+$(2k+1)$-fold $X$, very ample $h$, and a smooth
+divisor fibred in homologous linearly embedded
+$\PP^k$'s over a smooth connected $k$-fold, with
+the following properties. A fiber $P$ has normal
+bundle $\cO^{\oplus k}\oplus\cO(-1)$ in $X$. Put
+$z=h^{-1}[P]$, $S_X=N^1H^{2k}(X)$.
+There is a decomposition
+\begin{equation}\label{e:decomp}
+  z=a+v,\qquad a\in A^k(X),\qquad
+  Q_h(v,S_X)=0,\qquad (-1)^k Q_h(v,v)>0.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+For the first assertion and the construction of
+$X$ with $z\notin S_X$ we use
+\cite[Proposition 2.2 and Sections 3--5]{Powers},
+as in \cite[Lemma 2.1]{Disc}. To recall the reduction,
+all $P_i$ imply that the lowering operator preserves
+algebraic classes, including on a polarized square.
+Half its application to the diagonal gives the lowering
+correspondence, which yields the inverses on all
+strings. The least failure has $k\ge2$ by Lefschetz
+$(1,1)$. By adjunction from resolutions of proper
+supports, at that least $k$ some inverse class lies
+outside $N^1$. Lift a resolution of one witnessing
+$k$-cycle to a graph in the product with a sufficiently
+large projective space, blow up, and cut the blowup
+to dimension $2k+1$ by very general members of a large
+multiple of the product polarization minus the exceptional
+divisor. The comparison of \cite[Lemma 3.1]{Powers}
+and support strictness give $z\notin S_X$ for a
+fiber of the cut exceptional divisor.
+
+For clarity we prove the simultaneous orthogonality
+in \eqref{e:decomp}. The form on $A^k(X)$ is
+nondegenerate by the lower $P_i$. In fact for an
+algebraic class in degree $2k$ on an $a'$-fold,
+$a'\ge2k$, the projection onto $hH^{2k-2}$ is
+$hw$ where $h^{a'-2k+2}w=h^{a'-2k+1}$ times that
+class, so $w$ is algebraic. Continuing down and
+using the primitive relations proves the assertion.
+Let $a$ be the orthogonal projection of $z$ onto
+$A^k(X)$, and $v=z-a$. Then $hv$ is algebraic.
+For a morphism $f:Z\to X$ resolving a subvariety of
+codimension $e$, $1\le e\le k$, use a very ample
+class $l$ on $Z$. The class
+\[
+             w=(l^{e+1})^{-1} f^*(hv)
+                     \ \in H^{2k-2e}(Z)
+\]
+is algebraic by $P_{k-e}$. For every algebraic $w'$
+in that degree,
+\[
+            \int_Z l^{e+1}ww'=Q_h(v,f_*w')=0.
+\]
+By the same nondegeneracy $w=0$. These Gysin
+sources span $S_X$ by resolution and purity
+\cite[Corollaire 8.2.8]{Del}, so $v\perp S_X$.
+As $S_X$ contains $h H^{2k-2}$, this also proves
+$h^2 v=0$. The rational Hodge class $v$ is nonzero
+because $z\notin S_X$. The primitive Hodge--Riemann
+relations prove the strict inequality.
+\end{proof}
+
+In particular the two rational numbers
+\begin{equation}\label{e:b}
+   b_A=(-1)^k Q_h(a,a),\qquad b_V=(-1)^k Q_h(z,z)
+\end{equation}
+satisfy $b_V>b_A$. The same class $a$ represents the
+functional $\lambda(x)=\int_P x$ on \emph{all} of
+$S_X$ for $Q_h$. No nondegeneracy assumption on
+intermediate coniveau spaces is required.
+
+\section{One rational specialization}
+
+Blow up finitely many disjoint fibers as in
+Lemma~\ref{l:start}. Write
+$\pi:X'\to X$, use $E_i$ for the exceptional divisors,
+and take
+\[
+                    d=\pi^*h-\sum_i t_i E_i.
+\]
+Here $t_i$ will be \emph{strictly negative rational numbers}.
+Thus $d$ is big, being a big pullback plus an effective
+rational divisor. Put $\epsilon=(-1)^k$.
+
+\begin{prop}\label{p:rat}
+One can choose the number of fibers and the $t_i$
+so that $Q_d$ is nondegenerate on $H^{2k}(X')$
+and for a nonzero $a'\in A^k(X')$,
+\begin{equation}\label{e:old}
+                        Q_d(a',N^1H^{2k}(X'))=0.
+\end{equation}
+\end{prop}
+
+\begin{proof}
+We include the matrices. On each exceptional divisor
+$i:E\hookrightarrow X'$ over $P$ use lines in the
+normal bundle, $\xi=c_1(\cO_E(1))$ and $u$ the
+pullback of $h|_P$. With parameter $t$, use
+$y_j=i_*(\xi^{j-1}u^{k-j})$ for $1\le j\le k$.
+The extra classes are algebraic and give all the
+exceptional summands. Since $\pi_*$ preserves coniveau,
+the new $N^1$ is $\pi^*S_X$ plus those summands.
+The base pairing is $Q_h$, the blocks at distinct
+centers are orthogonal, and the cross column and
+exceptional matrix are
+\begin{align}
+ Q_d(\pi^*x,y_j)&=t\lambda(x)\mathbf 1_{j=k},
+   \label{e:cross}\\
+ C(t)_{jl}&=-\mathbf 1_{j+l\ge k+1}
+                         -t\mathbf 1_{j+l\ge k}.
+   \label{e:C}
+\end{align}
+Indeed, $i^*d=u+t\xi$, $i^*i_*=-\xi$, and
+$\xi^{k+b}$ integrates to $u^b$ over the projective
+fibers in the sense of the projective bundle formula,
+while lower powers push forward to zero.
+
+If $b_A=0$ take one $t=-1$. The first $k-1$ rows
+and columns of $C(-1)$ give the reversal matrix and
+the last row and column are zero. Coupling the last
+row to the base by $-\lambda$ gives a nondegenerate
+form since $\lambda(z)=\epsilon b_V\ne0$.
+The nonzero class $a'=\pi^*a+y_k$ works, since
+$\lambda(a)=0$ and $Q_h(a,-)=\lambda$ on $S_X$.
+
+Suppose $b_A\ne0$. For $t\ne-1$ one has
+\[
+        C(t)\ \text{invertible},\qquad
+        (C(t)^{-1})_{kk}=\epsilon\,\frac{t^{k-1}}{1+t}.
+\]
+In fact subtracting row $j+1$ from row $j$ in
+ascending order gives a one in column $k-j$ and
+a $t$ in column $k-j-1$ when present, with all
+other entries zero. The unchanged last row is
+constant $-(1+t)$. Solving for the last column
+of the inverse gives entries $-(-t)^{l-1}$ for
+$l<k$ and total sum $-1/(1+t)$, giving the formula.
+
+Write $f(t)=t^{k+1}/(1+t)$. Every nonzero rational
+number $q$ is a finite sum of values $f(t_i)$ with
+negative rational $t_i\ne-1$. Indeed
+\[
+         f(-2)=\epsilon 2^{k+1},\qquad
+         f(-1/M)=\frac{-\epsilon}{M^k(M-1)}\quad(M\ge2).
+\]
+Subtract enough copies of $f(-2)$ to leave a
+nonzero remainder of sign $-\epsilon$. Take $M\ge2$
+a multiple of its denominator. Then $f(-1/M)$ divides
+the remainder with a positive integer quotient.
+Repeated parameters are allowed at different fibers.
+
+Choose the sum to be $1/b_A$. The Schur complement
+of the exceptional blocks on the base is
+\begin{equation}\label{e:schur}
+                   Q_h-\frac{\epsilon}{b_A}\lambda^2 .
+\end{equation}
+Its determinant divided by $\det Q_h$ is
+$1-b_V/b_A\ne0$. On the other hand, $a\ne0$ and
+\eqref{e:schur} pairs $a$ trivially with $S_X$.
+Add to $\pi^*a$ the exceptional coordinates
+$-t_i\lambda(a) C(t_i)^{-1} e_k$ in each block,
+where $e_k$ is the last coordinate vector. This
+lift is orthogonal to all exceptional classes and
+has the required pairing with $\pi^*S_X$. It is
+algebraic since all the added terms are algebraic.
+\end{proof}
+
+\section{Mixed ranks below the middle}
+
+The next two calculations allow the replacement of
+$a'$ by a polynomial in divisors while keeping the
+dimension fixed. We will use a simple fact about
+binomial matrices, with out-of-range coefficients zero.
+We give the path argument of Lindstr\"om and
+Gessel--Viennot, compare \cite{GV}.
+
+\begin{lem}\label{l:bin}
+For integers $0\le R\le M$ and $l\ge1$, the matrix
+$\big(\binom{M}{R+i-j}\big)_{0\le i,j<l}$
+has strictly positive determinant.
+\end{lem}
+
+\begin{proof}
+Use paths of $M$ unit time steps, increasing height
+by zero or one each time. The entry counts paths
+from height $j$ to height $R+i$. The signed expansion
+cancels intersecting families by exchanging tails at
+the first collision, breaking ties by starting labels.
+Disjoint families preserve order since the steps
+cannot reverse two paths without a collision.
+Using the same $R$ rises for each starting height
+gives at least one disjoint family.
+\end{proof}
+
+\begin{lem}\label{l:below}
+On $X'$ in Proposition~\ref{p:rat}, \eqref{e:mixed}
+holds for $d$ and a suitable very ample $b$.
+\end{lem}
+
+\begin{proof}
+Take the rational ample classes
+$b_s=\pi^*h-s\sum_i E_i$ for small positive
+rational $s$, scaling later to a very ample class.
+For odd $j$ there are no new summands. At $s=0$
+the pairing with $d b_s^{2k-j}$ on pullbacks is
+the original one with $h^{2k+1-j}$, hence remains
+nondegenerate nearby. The same argument on the base
+block works in even degree. The degree $2k$ case is
+already proved.
+
+Write $j=2k-2p$, $1\le p\le k$, and put $l=k-p$.
+At a center with parameter $t$ use the exceptional
+basis
+\[
+                   i_*(\xi^{a-1}u^{l-a}),
+                     \qquad 1\le a\le l .
+\]
+If $l=0$ only the base block occurs. For $l>0$
+multiply basis element $a$ by $s^{a-k/2}$. We
+compute the matrix limit as $s\to0^+$ on the real
+spaces. The unscaled exceptional entry for $a,c$ is
+\[
+      -\int_E \xi^{a+c-1}u^{2l-a-c}(u+t\xi)(u+s\xi)^{2p}.
+\]
+A term using the $t\xi$ factor contributes exactly when
+the exponent $b$ of $s$ satisfies $b\ge k-a-c$,
+and then contributes $-t\binom{2p}{b}s^b$. The term
+using $u$ instead requires $b\ge k+1-a-c$.
+Consequently after scaling the limit is
+\begin{equation}\label{e:limit}
+                  -t\binom{2p}{k-a-c}.
+\end{equation}
+The unscaled cross entry with a base class is
+$O(s^{k-a})$, since $\xi^{a-1}$ needs at least
+$k-a+1$ additional $\xi$ factors. After scaling it
+is $O(s^{k/2})$. All exceptional blocks therefore
+separate in the limit. Reversing columns in
+\eqref{e:limit} gives, up to the nonzero $-t$, the
+matrix with entries $\binom{2p}{p-1+c-a}$.
+Lemma~\ref{l:bin} applies. The limiting block matrix
+is nondegenerate, proving the assertion simultaneously
+in every degree for small $s$.
+\end{proof}
+
+\section{The splitting principle in fixed dimension}
+
+We use a projective bundle followed by a complete
+intersection of the same codimension as the relative
+dimension. The point is to keep the mixed ranks even
+when $d$ is outside the ample cone. For the mixed
+K\"ahler setting see \cite[Theorem B]{DN}. For the
+scaling limit with a polarizing operator on a projective
+bundle module see \cite[Lemma 8.2]{LZ}. Here the form
+with $d$ need have no prescribed signature.
+
+\begin{lem}\label{l:split}
+Let $T$ be a smooth projective $(2k+1)$-fold with
+$d,b$ as in \eqref{e:mixed}, allowing rational $d$.
+Let $\rho:P\to T$ be a projective bundle of relative
+dimension $m\ge1$ with tautological hyperplane
+class $\xi$. There is a smooth connected complete
+intersection $T'\subset P$ of dimension $2k+1$ for
+which $g=\rho|_{T'}$ is generically finite and
+surjective, and $g^*d$ satisfies \eqref{e:mixed}
+with a new very ample class on $T'$.
+\end{lem}
+
+\begin{proof}
+For small rational $s>0$ the class
+$H_s=\rho^*b+s\xi$ is ample. Take $T'$ cut by $m$
+general members of a sufficiently divisible very ample
+multiple $M H_s$. It is smooth connected by Bertini
+and weak Lefschetz, and $g_*[T']=(Ms)^m[T]$.
+By weak Lefschetz it suffices, in each degree $j\le2k$,
+to show nondegeneracy on $H^j(P)$ of pairing with
+\[
+             \rho^*d\,H_s^{m+q},\qquad q=2k-j.
+\]
+Here the omitted scalar from intersection and the
+choice of $b'$ on $T'$ is nonzero.
+
+Write $V_i=H^{j-2i}(T)$ for $i\ge0$, zero in
+negative degree. Use $s^{i-m/2}\xi^i\rho^*V_i$,
+$0\le i\le m$, as scaled summands. In the pairing
+of the $i,l$ summands the powers of $\xi$ below
+$m$ push to zero and the $m$-th pushes to one.
+Higher powers have coefficients tending to zero
+after scaling. The limiting block is
+\begin{equation}\label{e:scaled}
+      \binom{m+q}{m-i-l}\int_T d\,b^{q+i+l}xy ,
+                           \qquad x\in V_i,\ y\in V_l.
+\end{equation}
+For $i+l>m$ this is zero. No relations between the
+Chern classes of the original bundle and $d,b$ were
+used.
+
+On $V_i$ use the nondegenerate form with
+$d b^{q+2i}$. Its restriction to $b V_{i+1}$
+identifies with the next nondegenerate form.
+Indeed multiplication by $b$ is injective in the
+required degrees. Write $U_i$ for the orthogonal
+complement of $bV_{i+1}$ in $V_i$. Then
+\[
+             V_i=\bigoplus_{a\ge i} b^{a-i}U_a .
+\]
+Terms with distinct $a$ in \eqref{e:scaled} are
+orthogonal. For example for $a<c$, pairing $U_a$
+with $b^{c-a}U_c$ in $V_a$ gives zero. Each fixed
+$a$ therefore gives a tensor product of the
+nondegenerate form on $U_a$ and the matrix
+\[
+              \left(\binom{m+q}{m-i-l}\right)_{0\le i,l\le e},
+                       \qquad e=\min(a,m).
+\]
+Reversing columns and using Lemma~\ref{l:bin}
+with $R=m-e$ proves invertibility. This works
+also for odd $j$, when the forms on the $U_a$
+are alternating. Hence the limiting matrix is
+nondegenerate and small $s$ works in all degrees.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{t:main}]
+Start with $X',d,a'$ of Proposition~\ref{p:rat}
+and use Lemma~\ref{l:below}. Every class of a
+codimension $k$ subvariety on a smooth projective
+variety is a rational polynomial in Chern classes of
+algebraic vector bundles. Indeed use the degree $k$
+part of the Chern character of its structure sheaf
+and a finite locally free resolution
+\cite[Chapters 15 and 18]{Fulton}. Fix finitely many
+bundles for $a'$. Split them successively by taking
+projective bundles, each time passing immediately to
+the complete intersection of Lemma~\ref{l:split}.
+The pulled back bundle has a tautological line
+subbundle or quotient and a remaining bundle of
+rank one less. These sequences persist under further
+pullback. After finitely many steps all needed Chern
+classes are polynomials in divisors.
+
+At each step $g^*$ is injective since $g_*g^*$ is
+multiplication by a positive degree. Pullback by a generically finite surjective
+morphism preserves bigness, as is seen by pulling back
+sections of positive multiples. Also, for the
+class being lifted, the vanishing against $N^1$
+persists:
+\[
+       \int_{T'} g^*(d\,a')\,w=\int_T d\,a'\,g_*w=0
+                       \quad (w\in N^1 H^{2k}(T')).
+\]
+Indeed $g_*$ preserves proper support since the
+dimensions agree. Thus on the final $Y$ the pulled
+back $a'$ is a nonzero element of $R$ and the pulled
+back $d$ satisfies \eqref{e:mixed}. Scale $a'$ on
+its rational line to a primitive lattice vector $r$,
+and scale $d$ to be integral. Write $d=A-B$ with
+$B$ sufficiently ample for both $A$ and $B$ to be
+very ample. This gives \eqref{e:wit}. Section 2
+now finishes the proof, including
+Corollary~\ref{c:steps}.
+\end{proof}
+
+\section{Testing on divisor products alone fails}
+
+In Theorem~\ref{t:main} one cannot use $R$ for
+the testing space $S$. Here is one integral
+specialization, even with \eqref{e:mixed}.
+
+\begin{prop}\label{p:HW}
+There is a smooth rational fivefold with algebraic
+fourth cohomology, a big integral $d$ as in
+\eqref{e:mixed}, $D(d)=6144$, and a primitive vector
+$r\in R_\Z$ with $Q_d(r,R)=0$ but $Q_d(r,S)\ne0$.
+\end{prop}
+
+\begin{proof}
+Use the example of Huh--Wang \cite[Proposition 8]{HW}
+with the coordinates computed in \cite[Section 6]{Disc}.
+Blow up $\PP^5$ along $C\times\PP^1$ embedded by
+Segre, where $C$ is a smooth plane cubic. Let $w$
+be the hyperplane pullback, $e$ the exceptional
+divisor and $h=4w-e$, which is very ample. Write
+$\beta e$ for the exceptional class from
+$\{\mathrm{pt}\}\times\PP^1$. In the integral basis
+$w^2,we,e^2,\beta e$ the first three vectors span
+$R$ and the form and fiber-plane functional are
+\[
+  Q_h=\begin{pmatrix}
+ 4&0&-6&0\\
+ 0&-6&-6&-1\\
+ -6&-6&30&0\\
+ 0&-1&0&0
+ \end{pmatrix},
+ \qquad\lambda=(0,0,1,0).
+\]
+The determinant is $-84$ and the inverse pairing
+on $\lambda$ is $1/21$ for the full form, $1/27$
+for its first three rows and columns.
+
+Blow up four disjoint fiber planes. Choose $t=-3/2$
+at all four in \eqref{e:cross}--\eqref{e:C}, so
+$\sum t^3/(1+t)=27$. Each new block consists of
+divisor products since $y_1=\pi^*h E_i$ and
+$y_2=-E_i^2$. All new products lie in their span
+together with the old products by restriction to
+each plane. Use the big integral divisor $d=2\pi^*h+3\sum E_i$,
+scaling the full form by two. Each scaled block has
+determinant $2$, and the Schur complement gives
+\[
+           D(d)=2^4(-84)2^4(1-27/21)=6144 .
+\]
+The vector with old coordinates $(3,-2,2,0)$
+and new coordinates $(-3,9)$ at each center is
+primitive. Direct multiplication gives its row
+zero except for entry $4$ at $\pi^*(\beta e)$.
+Thus it annihilates divisor products and is detected
+in $S$. Lemma~\ref{l:below} uses only the ambient
+nondegeneracy and nonzero parameters in this
+geometry, so \eqref{e:mixed} follows as well.
+All classes in the displayed basis and in the
+exceptional blocks are algebraic.
+\end{proof}
+
+In this example the same failure for the smaller
+testing space occurs along the single progression
+$A+(n-1)B$ for all $n$ prime to $6$, $n>1$.
+There is no failure for the actual coniveau spaces.
+The finite program accompanying this note checks
+the matrices, including the two limiting block
+calculations on integer data. The universal geometric
+implications are written proofs.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge cycles},
+Section 4. \arx{math/0501348}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{DN} T.-C. Dinh and V.-A. Nguy\^en,
+\emph{The mixed Hodge--Riemann bilinear relations for
+compact K\"ahler manifolds}, Theorem B. \arx{math/0501449}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory},
+2nd ed., Springer, 1998, Chapters 6, 14, 15 and 18.
+\bibitem{GV} I. Gessel and G. Viennot,
+\emph{Binomial determinants, paths, and hook length
+formulae}, Adv. in Math. 58 (1985), 300--321.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HW} J. Huh and B. Wang, \emph{Lefschetz classes on
+projective varieties}, Section 3.1 and Proposition 8. \arx{1609.08808}.
+\bibitem{LZ} E. Li and W. Zheng,
+\emph{Hodge--Riemann relations for nef bundles},
+Section 8. \arx{2610.37650v3}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Powers} \emph{Divisor powers and the Lefschetz
+standard conjecture}, companion research note,
+\texttt{papers/ghc-divisor-powers}.
+\bibitem{Disc} \emph{Discriminants of coniveau and the
+Lefschetz standard conjecture}, companion research
+note, \texttt{papers/ghc-coniveau-discriminants}.
+\end{thebibliography}
+\endgroup
+\end{document}
