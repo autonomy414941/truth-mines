@@ -44,7 +44,7 @@ theorem polarWeight_integral_pos (n : ℕ) (κ : ℝ) :
 private theorem projection_axis_polar (n : ℕ) (κ θ : ℝ) (y : S[n+1]) :
     projection (n+2) (κ • e0 (n+2)) (polarSphere (n+1) θ y) = κ * Real.cos θ := by
   unfold projection
-  rw [real_inner_smul_left, real_inner_comm (e0 (n+2)), inner_e0]
+  rw [real_inner_smul_left, inner_e0]
   rfl
 
 /-- Integral of a continuous observable under the native axial vMF tilt
@@ -63,7 +63,9 @@ theorem integral_vmf_axis_polar (n : ℕ) (κ : ℝ) {G : S[n+2] → ℝ} (hG : 
   have hh : Continuous h := continuous_projection _ _
   have hnorm : (∫ x, Real.exp (h x) ∂μ) =
       (∫ θ in 0..Real.pi, polarWeight n κ θ) / wallisIntegral n := by
-    rw [integral_uniformSphere_polar n (Real.continuous_exp.comp hh)]
+    have hc : Continuous (fun x : S[n+2] => Real.exp (h x)) :=
+      Real.continuous_exp.comp hh
+    rw [integral_uniformSphere_polar n hc]
     simp_rw [show ∀ θ y, h (polarSphere (n+1) θ y) = κ * Real.cos θ from
       fun θ y => projection_axis_polar n κ θ y, integral_const]
     simp only [measure_univ,ENNReal.toReal_one,one_smul]
@@ -71,7 +73,9 @@ theorem integral_vmf_axis_polar (n : ℕ) (κ : ℝ) {G : S[n+2] → ℝ} (hG : 
     rfl
   have hnum : (∫ x, Real.exp (h x) * G x ∂μ) =
       (∫ θ in 0..Real.pi, polarWeight n κ θ * A θ) / wallisIntegral n := by
-    rw [integral_uniformSphere_polar n ((Real.continuous_exp.comp hh).mul hG)]
+    have hc : Continuous (fun x : S[n+2] => Real.exp (h x) * G x) :=
+      (Real.continuous_exp.comp hh).mul hG
+    rw [integral_uniformSphere_polar n hc]
     simp_rw [show ∀ θ y, h (polarSphere (n+1) θ y) = κ * Real.cos θ from
       fun θ y => projection_axis_polar n κ θ y,integral_const_mul]
     rw [integral_uniformLatitude n]
@@ -89,6 +93,7 @@ theorem integral_vmf_axis_polar (n : ℕ) (κ : ℝ) {G : S[n+2] → ℝ} (hG : 
     funext x; ring
   rw [he,integral_div,hnorm,hnum]
   field_simp [wallisIntegral_ne_zero n,(polarWeight_integral_pos n κ).ne']
+  rfl
 
 /-- One polar induction step: the unweighted Poincare estimate on the
 angular sphere implies the axial vMF estimate on the next sphere.
@@ -130,8 +135,11 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
     ((hgt.inner (continuous_subtype_val.comp continuous_snd)).pow 2)
   have hderiv : ∀ θ y, HasDerivAt (fun t => F (t,y)) (F' (θ,y)) θ := by
     intro θ y
-    have h := (hf.differentiable (by norm_num) (polarPoint (n+2) θ y.1)).hasFDerivAt.comp_hasDerivAt θ (hasDerivAt_polarPoint (n+2) θ y.1)
-    simpa only [F,F',inner_gradient_left] using h
+    change HasDerivAt (fun t => f (polarPoint (n+2) t y.1))
+      (inner ℝ (gradient f (polarPoint (n+2) θ y.1)) (polarRadialVector (n+2) θ y.1)) θ
+    rw [inner_gradient_left]
+    exact (hf.differentiable (by norm_num) (polarPoint (n+2) θ y.1)).hasFDerivAt.comp_hasDerivAt θ
+      (hasDerivAt_polarPoint (n+2) θ y.1)
   have hleft : ∀ y z : S[n+2], F (0,y) = F (0,z) := by
     intro y z; simp [F,polarPoint]
   have hright : ∀ y z : S[n+2], F (Real.pi,y) = F (Real.pi,z) := by
@@ -142,37 +150,46 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
     intro θ _
     have htest : ContDiff ℝ 1 (polarAngularTest (n+2) f θ) := by
       unfold polarAngularTest polarPoint joinCoord
-      exact hf.comp ((joinCoordCLM _).contDiff.comp
-        (contDiff_const.prodMk (contDiff_const.smul contDiff_id)))
+      have hc : ContDiff ℝ 1 (fun y : E (Fin (n+2)) => Real.sin θ • y) :=
+        contDiff_const.smul contDiff_id
+      have hc' : ContDiff ℝ 1 (fun y : E (Fin (n+2)) => (Real.cos θ,Real.sin θ • y)) :=
+        contDiff_const.prodMk hc
+      exact hf.comp ((joinCoordCLM _).contDiff.comp hc')
     have h := hprev htest
     simp_rw [roundGradientSq_polarAngularTest (n+2) hf,integral_const_mul] at h
     simpa only [polarAverage,F,G,μ,polarAngularTest,Nat.cast_succ] using h
+  have hfi : Integrable (fun x : S[n+3] => f x.1) ν :=
+    (hf.continuous.comp continuous_subtype_val).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
   have hmean0 : (∫ x : S[n+3], f x.1 - m ∂ν) = 0 := by
-    rw [integral_sub ((hf.continuous.comp continuous_subtype_val).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)) (integrable_const _),integral_const]
+    rw [integral_sub hfi (integrable_const m),integral_const]
     simp [m]
-  have hm' := integral_vmf_axis_polar (n+1) κ
-    ((hf.continuous.comp continuous_subtype_val).sub continuous_const : Continuous (fun x : S[n+3] => f x.1 - m))
-  rw [hmean0, eq_comm,div_eq_zero_iff] at hm'
+  have hmc : Continuous (fun x : S[n+3] => f x.1 - m) :=
+    (hf.continuous.comp continuous_subtype_val).sub continuous_const
+  have hm' := integral_vmf_axis_polar (n+1) κ hmc
+  change (∫ x : S[n+3], f x.1 - m ∂ν) = _ at hm'
+  rw [hmean0] at hm'
+  have hn' := (div_eq_zero_iff.mp hm'.symm).resolve_right (polarWeight_integral_pos (n+1) κ).ne'
   have hmean : (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ *
       (polarAverage μ F θ - m)) = 0 := by
-    rcases hm' with hm' | hbad
-    · simp only [polarSphere,F,polarAverage,μ] at *
-      convert hm' using 1
-      apply intervalIntegral.integral_congr
-      intro θ _
-      congr 1
-      rw [integral_sub ((hf.continuous.comp
-        ((continuous_polarPoint _).comp (continuous_const.prodMk continuous_subtype_val))).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) (integrable_const _)]
-      simp
-    · exact ((polarWeight_integral_pos (n+1) κ).ne' hbad).elim
+    have hinner (θ : ℝ) : (∫ y : S[n+2], f (polarSphere (n+2) θ y).1 - m ∂μ) =
+        polarAverage μ F θ - m := by
+      have hi : Integrable (fun y : S[n+2] => f (polarSphere (n+2) θ y).1) μ :=
+        (hf.continuous.comp (continuous_subtype_val.comp
+          ((continuous_polarSphere _).comp (continuous_const.prodMk continuous_id)))).integrable_of_hasCompactSupport
+            (HasCompactSupport.of_compactSpace _)
+      rw [integral_sub hi (integrable_const m), integral_const]
+      simp only [measure_univ, ENNReal.toReal_one, one_smul]
+      rfl
+    simpa only [hinner] using hn' 
   have hpoin := polar_product_poincare μ (n+1) κ (by omega) hF hF' hG hderiv
     hleft hright hang hmean
-  have hV := integral_vmf_axis_polar (n+1) κ
-    (((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2 :
-      Continuous (fun x : S[n+3] => (f x.1-m)^2))
-  have hE := integral_vmf_axis_polar (n+1) κ
-    ((continuous_roundGradientSq hf).comp continuous_subtype_val)
+  have hVc : Continuous (fun x : S[n+3] => (f x.1-m)^2) :=
+    ((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2
+  have hEc : Continuous (fun x : S[n+3] => roundGradientSq f x.1) :=
+    (continuous_roundGradientSq hf).comp continuous_subtype_val
+  have hV := integral_vmf_axis_polar (n+1) κ hVc
+  have hE := integral_vmf_axis_polar (n+1) κ hEc
   have hEp : ∀ θ,
       (∫ y : S[n+2], roundGradientSq f (polarSphere (n+2) θ y).1 ∂μ) =
         polarAverage μ (fun p => F' p ^ 2) θ + polarAverage μ G θ := by
@@ -201,8 +218,10 @@ theorem vmf_four_axis_poincare (κ : ℝ) {f : E (Fin 4) → ℝ} (hf : ContDiff
       (f x.1 - ∫ z : S[4], f z.1 ∂vmf 4 (κ • e0 4)) ^ 2 ∂vmf 4 (κ • e0 4)) ≤
       ∫ x : S[4], roundGradientSq f x.1 ∂vmf 4 (κ • e0 4) := by
   have h := vmf_axis_poincare_step 1 κ (fun {g} hg => by
-    simpa using uniformSphere_two_poincare hg) hf
-  simpa using h
+    norm_num
+    exact uniformSphere_two_poincare hg) hf
+  norm_num at h
+  exact h
 
 
 private theorem integral_vmf_orth {n : ℕ} [NeZero n]
@@ -271,22 +290,25 @@ theorem vmf_four_poincare (b : E (Fin 4)) {f : E (Fin 4) → ℝ} (hf : ContDiff
   have hV :
       (∫ x : S[4], (f x.1 - ∫ z : S[4], f z.1 ∂vmf 4 b)^2 ∂vmf 4 b) =
         ∫ x : S[4], (fR x.1 - ∫ z : S[4], fR z.1 ∂vmf 4 a)^2 ∂vmf 4 a := by
-    have h := integral_vmf_orth R a ((((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2) :
-      Continuous (fun x : S[4] => (f x.1 - ∫ z : S[4], f z.1 ∂vmf 4 b)^2))
+    have hc : Continuous (fun x : S[4] => (f x.1 - ∫ z : S[4], f z.1 ∂vmf 4 b)^2) :=
+      ((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2
+    have h := integral_vmf_orth R a hc
     rw [hRb] at h
     rw [h, hmean]
     rfl
   have hE :
       (∫ x : S[4], roundGradientSq f x.1 ∂vmf 4 b) =
         ∫ x : S[4], roundGradientSq fR x.1 ∂vmf 4 a := by
-    have h := integral_vmf_orth R a ((continuous_roundGradientSq hf).comp continuous_subtype_val)
+    have hc : Continuous (fun x : S[4] => roundGradientSq f x.1) :=
+      (continuous_roundGradientSq hf).comp continuous_subtype_val
+    have h := integral_vmf_orth R a hc
     rw [hRb] at h
     rw [h]
     apply integral_congr_ae
     filter_upwards [] with x
     exact (roundGradientSq_comp_isometry R hf x.1).symm
-  rw [variance_eq_integral (hf.continuous.comp continuous_subtype_val).measurable.aemeasurable,
-    hV, hE]
+  have hc : Continuous (fun x : S[4] => f x.1) := hf.continuous.comp continuous_subtype_val
+  rw [variance_eq_integral (μ := vmf 4 b) hc.measurable.aemeasurable, hV, hE]
   have h := vmf_four_axis_poincare ‖b‖ hfR
   change 3 * (∫ x : S[4], (fR x.1 - ∫ z : S[4], fR z.1 ∂vmf 4 a)^2 ∂vmf 4 a) ≤
     ∫ x : S[4], roundGradientSq fR x.1 ∂vmf 4 a at h
@@ -308,15 +330,20 @@ theorem vmf_four_poincare_equality :
     exact hg.gradient
   have hv := mean_variance_zero 4 (by decide : 2 ≤ 4) A
   have hvar : Var[(fun x : S[4] => f x.1); vmf 4 0] = 1 / 4 := by
-    simpa [A, f, projection, norm_e0] using hv.2
+    change Var[projection 4 A; vmf 4 0] = 1 / 4
+    rw [hv.2]
+    norm_num [A,norm_e0]
   have hm : (∫ x : S[4], f x.1 ∂vmf 4 0) = 0 := hv.1
   have hs := hvar
-  rw [variance_eq_integral (hf.continuous.comp continuous_subtype_val).measurable.aemeasurable,
-    hm] at hs
+  have hc : Continuous (fun x : S[4] => f x.1) := hf.continuous.comp continuous_subtype_val
+  rw [variance_eq_integral (μ := vmf 4 0) hc.measurable.aemeasurable, hm] at hs
   simp only [sub_zero] at hs
   refine ⟨f,hf,hvar,?_⟩
   simp_rw [roundGradientSq, hgrad, show ‖A‖ = 1 from norm_e0 4, one_pow]
-  rw [integral_sub (integrable_const _) (((hf.continuous.comp continuous_subtype_val).pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)), integral_const]
+  have hi : Integrable (fun x : S[4] => f x.1 ^ 2) (vmf 4 0) :=
+    (hc.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  change (∫ x : S[4], 1-f x.1^2 ∂vmf 4 0) = _
+  rw [integral_sub (integrable_const 1) hi, integral_const]
   simp only [measure_univ, ENNReal.toReal_one, one_smul]
   change (1 : ℝ) - (∫ x : S[4], f x.1 ^ 2 ∂vmf 4 0) = 3 / 4
   rw [hs]
