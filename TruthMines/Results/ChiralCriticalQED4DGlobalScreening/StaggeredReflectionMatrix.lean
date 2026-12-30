@@ -31,17 +31,17 @@ def axisReflectLinks (α : Fin 4) (U : Link4D L → ℂ) : Link4D L → ℂ :=
   fun p ↦ if p.2 = α then star (U (axisReflectPartner α p)) else U (axisReflectPartner α p)
 
 omit [∀ μ, NeZero (L μ)] in
-private theorem reflectSite_injective (α : Fin 4) : Function.Injective (axisReflectSite (L := L) α) :=
+theorem reflectSite_injective (α : Fin 4) : Function.Injective (axisReflectSite (L := L) α) :=
   fun _ _ h ↦ by simpa only [axisReflectSite_involutive] using congrArg (axisReflectSite α) h
 
 omit [∀ μ, NeZero (L μ)] in
-private theorem reflect_forward_other (α μ : Fin 4) (h : μ ≠ α)
+theorem reflect_forward_other (α μ : Fin 4) (h : μ ≠ α)
     (x y : Site4D L) :
     axisReflectSite α y = shiftSite (axisReflectSite α x) μ ↔ y = shiftSite x μ := by
   rw [← axisReflectSite_shift_other α μ h, (reflectSite_injective α).eq_iff]
 
 omit [∀ μ, NeZero (L μ)] in
-private theorem reflect_forward_axis (α : Fin 4) (x y : Site4D L) :
+theorem reflect_forward_axis (α : Fin 4) (x y : Site4D L) :
     axisReflectSite α y = shiftSite (axisReflectSite α x) α ↔ x = shiftSite y α := by
   constructor
   · intro h
