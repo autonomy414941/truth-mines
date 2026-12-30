@@ -1,5 +1,5 @@
 module
-public import TruthMines.Results.DistributedReadoutBarrier.Statement
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Readout
 
 /-!
 # Compression to a pair of records
@@ -29,16 +29,16 @@ public theorem unit_candidate (hW : W.realizes A) : vectorNormSq W.candidate = 1
   rw [← he]
   simp [Network.candidate, Fintype.sum_prod_type, ite_and, apply_ite, sum_ite_irrel]
 
-private def block (H : Op (Space b d c q)) (y w : Data c) : Op (Data q) :=
+@[expose] public def block (H : Op (Space b d c q)) (y w : Data c) : Op (Data q) :=
   Matrix.of fun z u => H (0,y,z) (0,w,u)
 
-private theorem pin_overlap (H : Op (Space b d c q)) (y w : Data c) (v u : Data q → ℂ) :
+public theorem pin_overlap (H : Op (Space b d c q)) (y w : Data c) (v u : Data q → ℂ) :
     overlap (pin b d y v) (H *ᵥ pin b d w u) =
       overlap v (block H y w *ᵥ u) := by
   simp [overlap, pin, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, ite_and,
     apply_ite, ite_mul, sum_ite_irrel, block]
 
-private theorem local_block (hV : V.supports H) (y w : Data c) :
+public theorem local_block (hV : V.supports H) (y w : Data c) :
     ∃ P : Op (On V.qubits), block H y w = lift V.qubits P := by
   obtain ⟨M,hM⟩ := hV
   by_cases he : sameOff V.reads y w

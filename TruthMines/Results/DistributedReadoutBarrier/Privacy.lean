@@ -23,7 +23,7 @@ variable {n b d c q : ℕ}
 variable {W : Network n b d c q} {A : Instance n}
   {H : Op (Space b d c q)} {V : View b c q}
 
-private theorem diagonal_sum {ι α : Type} [Fintype ι] [Fintype α]
+public theorem diagonal_sum {ι α : Type} [Fintype ι] [Fintype α]
     (L : Op ι) (v : α → ι → ℂ) (r : α → ℂ)
     (hc : ∀ i j, i ≠ j → r i ≠ 0 → r j ≠ 0 → overlap (v i) (L *ᵥ v j) = 0) :
     energy L (∑ i, r i • v i) = ∑ i, ‖r i‖^2 * energy L (v i) := by

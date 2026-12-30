@@ -1,5 +1,5 @@
 module
-public import TruthMines.Results.DistributedReadoutBarrier.Statement
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Readout
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 
