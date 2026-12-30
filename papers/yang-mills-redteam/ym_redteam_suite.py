@@ -17997,6 +17997,25 @@ def _load_frontier_foils3():
 run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91, run_frontier_foils_92, run_frontier_foils_93, run_frontier_foils_94, run_frontier_foils_95, run_frontier_foils_96, run_frontier_foils_97 = _load_frontier_foils3()
 
 
+def _load_frontier_foils4():
+    import importlib.util
+    import pathlib
+    try:
+        from ym_redteam_frontier_foils4 import run_frontier_foils_98 as _f98
+        return _f98
+    except ImportError:
+        p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
+        spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
+        if spec is None or spec.loader is None:
+            raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.run_frontier_foils_98
+
+
+run_frontier_foils_98 = _load_frontier_foils4()
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
     """Executes all 55 red-team foil engines (RT-1 through RT-200) and verifies every invariant assertion."""
     t0 = time.time()
@@ -19669,8 +19688,23 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 97 suite assertion failed")
 
+    foil98 = run_frontier_foils_98()
+    if not (
+        foil98["rt491_lxvii_to_lxix_two_energy_m086_closure"]["unconditional_z4_stationary_exclusion_m"] == "43/500"
+        and foil98["rt491_lxvii_to_lxix_two_energy_m086_closure"]["capode_332_89010_brackets_and_boxes"] == [26, 108, 12135]
+        and foil98["rt492_pass13_shared_edge_repairs_clover_decoupling_and_rho6132_junction"]["full_lxix_eq2_refuted_at_m0167_all_c"] is True
+        and foil98["rt492_pass13_shared_edge_repairs_clover_decoupling_and_rho6132_junction"]["repaired_shared_face_ideal_m0200_and_m0225"] is True
+        and foil98["rt492_pass13_shared_edge_repairs_clover_decoupling_and_rho6132_junction"]["hyb_colortriple_points_and_lxix_rho0"] == [9, "1533/2500", "1721/20000"]
+        and foil98["rt493_signed_replica_xxvi_zero_flint_first_crossing_and_stirling_jet"]["j4_at_00172_bracket_1e10"] == [68955043, 68955044]
+        and foil98["rt494_signed_replica_xxvii_three_quarter_power_dispersed_loop_audit"]["closing_arc_even_powers_verified"] == 20
+        and foil98["rt495_sec83_claim44_sr_xxv_open_strip_contour_equivalence"]["im_b_global_upper_lt"] == "63951/100000"
+        and foil98["rt496_sec83_claims45_46_unpaid_isolated_noncircuits_and_sextic_4cycles"]["a48_pure_sixfold_cumulants"]["333"] == "3072"
+        and foil98["rt497_and_rt498_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 98 suite assertion failed")
+
     return {
-        "status": "ALL_97_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_98_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19769,12 +19803,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning_audit": foil95,
         "foil96_lxii_to_lxiv_m071_replica_xxiii_and_sec81_audit": foil96,
         "foil97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt_audit": foil97,
+        "foil98_lxix_m086_pass13_repairs_sr26_27_and_sec83_audit": foil98,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil97-only" in sys.argv[1:]:
+    if "--foil98-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_98_VERIFIED", "foil98": run_frontier_foils_98()}, indent=2))
+    elif "--foil97-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_97_VERIFIED", "foil97": run_frontier_foils_97()}, indent=2))
     elif "--foil96-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_96_VERIFIED", "foil96": run_frontier_foils_96()}, indent=2))

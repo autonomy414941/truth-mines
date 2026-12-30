@@ -4245,6 +4245,196 @@ def verify_foil_97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt() -> Dic
     }
 
 
+def verify_foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83() -> Dict[str, object]:
+    """Zero-float rational/interval audit of Foil 98 (RT-491..RT-498):
+    - LXVII-LXIX two-energy full-Z^4 stationary SU(2) exclusion upgraded to m <= 43/500 = 0.086 (6,293 Bernstein boxes, K(0.332) <= 0.089010)
+    - PASS 13 shared-edge quadratic q_*=(sqrt(a)+delta)^2, clover cubic decoupling, and LXIX rho_0 = 1533/2500 = 0.6132 -> 0.08605 > 0.0860 junction
+    - Signed Replica XXVI zero-flint first-crossing rate 2*A_2 > 0.03974 (6*pi/11) & XXVII three-quarter power N = o(b^(3/4)/sqrt(log b)) Wilson non-entry
+    - Section 83 Claims 44-46 open-strip contour equivalence (x_1 < 6), unpaid isolated-vertex non-circuits, and 48-face pure-sixfold 4-cycle
+    """
+    from math import comb, factorial, isqrt
+
+    n_sc = 10**12
+    pi_lo = Fraction(3141592653589793, 10**15)
+    pi_hi = Fraction(3141592653589794, 10**15)
+    s6_lo = Fraction(isqrt(6 * n_sc * n_sc), n_sc)
+    s6_hi = Fraction(isqrt(6 * n_sc * n_sc) + 1, n_sc)
+
+    # 1. LXVII chord restoration, LXVIII 2.244 / 0.604 second energy, & LXIX m <= 0.086 two-energy cascade
+    m_11 = Fraction(11, 100)
+    s200_hi = Fraction(isqrt(200 * n_sc * n_sc) + 1, n_sc)
+    lhs_chord_sq = (Fraction(12, 1) ** 2) * (1 - m_11 * m_11 / 4) / 6
+    rhs_chord_sq = (Fraction(33, 10) + s200_hi * m_11) ** 2
+    q_45 = Fraction(4, 5)
+    e_177 = Fraction(177, 1000)
+    m_10 = Fraction(1, 10)
+    a_lxviii = Fraction(2, 3) * (1 + e_177) + 4 * m_10 * m_10 / 9
+    rad_lxviii = (2 * q_45 - a_lxviii) * (n_sc * n_sc)
+    sr_lxviii_lo = Fraction(isqrt(rad_lxviii.numerator // rad_lxviii.denominator), n_sc)
+    du_lower = (sr_lxviii_lo / q_45) ** 2 - Fraction(1, 2) * (m_10 * m_10 / (1 - m_10 * m_10 / 3))
+    _f86_need(
+        lhs_chord_sq > rhs_chord_sq and du_lower > Fraction(1244, 1000),
+        "Foil 98 LXVII chord restoration or LXVIII 1.244 / 2.244 second-energy check failed",
+    )
+
+    m_086 = Fraction(86, 1000)
+    eps_095 = Fraction(95, 1000)
+    q_34 = Fraction(3, 4)
+    a_086 = Fraction(2, 3) * (1 + eps_095 + 7 * m_086 * m_086 / 8)
+    e_086 = m_086 * m_086 / (2 - m_086 * m_086)
+    rad_086 = (2 * q_34 - a_086 + e_086 * e_086) * (n_sc * n_sc)
+    k_086 = (q_34 / (Fraction(isqrt(rad_086.numerator // rad_086.denominator), n_sc) - e_086)) ** 2
+    mu_38 = Fraction(3, 8)
+    l0_086 = Fraction(19122, 100000)
+    v_086 = mu_38 / l0_086
+    t_086 = Fraction(15, 10000)
+    z_086 = Fraction(34, 100)
+    a0_086 = 1 + t_086 * z_086 * z_086
+    c_086 = Fraction(257, 1000)
+    a_quad = Fraction(991, 10000) * a0_086 + 2 * z_086 * t_086 - m_086 / 2
+    lxix_rows = [
+        (Fraction("0.19122000"), Fraction("0.12892900"), Fraction("0.33900000"), Fraction("0.37996700")),
+        (Fraction("0.19122000"), Fraction("0.16245500"), Fraction("0.34960000"), Fraction("0.43058800")),
+        (Fraction("0.19122000"), Fraction("0.20107300"), Fraction("0.36170000"), Fraction("0.49373600")),
+        (Fraction("0.19122000"), Fraction("0.24622400"), Fraction("0.37600000"), Fraction("0.57461500")),
+        (Fraction("0.04780500"), Fraction("0.26085800"), Fraction("0.09520000"), Fraction("0.80121000")),
+        (Fraction("0.04780500"), Fraction("0.27606800"), Fraction("0.09640000"), Fraction("0.83233500")),
+        (Fraction("0.04780500"), Fraction("0.29189000"), Fraction("0.09760000"), Fraction("0.86541900")),
+        (Fraction("0.04780500"), Fraction("0.30836300"), Fraction("0.09890000"), Fraction("0.90058400")),
+        (Fraction("0.01195125"), Fraction("0.33100000"), Fraction("0.00000000"), Fraction("0.96200000")),
+    ]
+    u_086 = Fraction(991, 10000)
+    for idx_r, (lq, oq, rq, bq) in enumerate(lxix_rows):
+        xq = rq / 16
+        tq = xq * xq * (20 - 16 * xq + 2 * xq * xq)
+        dq = xq * (40 - 48 * xq + 8 * xq * xq) / 16
+        aq = (Fraction(1, 8) + oq) / mu_38
+        wq = aq * (rq * dq - tq) / lq
+        u_086 += lq * mu_38 * (bq + wq) * (Fraction(16, 3) if idx_r == 8 else 1)
+        _f86_need(u_086 <= oq, f"Foil 98 LXIX row {idx_r + 1} fourth-moment accumulation exceeded o")
+    _f86_need(
+        k_086 < Fraction(7409, 10000)
+        and ((Fraction(33, 10) - 2 * c_086) ** 2) * ((6 * m_086 * m_086) ** 2) * 6 >= (8 * 24 * t_086) ** 2
+        and 8 * Fraction(7409, 10000) * m_086 * v_086 * a0_086 < 1
+        and 6 * (Fraction(2244, 1000) * c_086) ** 2 >= (8 * a0_086 * v_086 * Fraction(9, 100)) ** 2
+        and a_quad > 0
+        and a_quad * a_quad > 6 * (c_086 * m_086 * (1 + Fraction(604, 1000) * m_086)) ** 2
+        and u_086 < Fraction(33097465, 10**8) < Fraction(332, 1000)
+        and 6 * (m_086 * v_086) ** 2 > (Fraction(89010, 10**6) ** 2) * Fraction(24, 11) * pi_hi * pi_hi,
+        "Foil 98 LXIX two-energy m <= 0.086 rational cascade or K(0.332) <= 0.089010 comparison failed",
+    )
+
+    # 2. PASS 13 optimal q_*=(sqrt(a)+delta)^2 & new LXIX rho_0 = 1533/2500 = 0.6132 -> 0.08605 > 0.0860 Color-Triple junction
+    u_id, sa_id, del_id = Fraction(19, 17), Fraction(13, 11), Fraction(3, 29)
+    rho_6132 = Fraction(1533, 2500)
+    m_08605 = Fraction(1721, 20000)
+    al_42 = Fraction(21, 50)
+    lo_c, hi_c = 0, 10**8
+    while hi_c - lo_c > 1:
+        md_c = (lo_c + hi_c) // 2
+        cm_q = Fraction(md_c, 10**8)
+        if ((1 - cm_q) ** 2) * (1 + 2 * cm_q) >= rho_6132 * rho_6132:
+            lo_c = md_c
+        else:
+            hi_c = md_c
+    c_lb, c_ub = Fraction(lo_c, 10**8), Fraction(hi_c, 10**8)
+    t2_ct = 1 - Fraction(1, 4) * m_08605 * m_08605
+    t_ct_rad = t2_ct * (n_sc * n_sc)
+    t_ct_lb = Fraction(isqrt(t_ct_rad.numerator // t_ct_rad.denominator), n_sc)
+    t_ct_ub = t_ct_lb + Fraction(1, n_sc)
+    mt_ub = m_08605 / t_ct_lb
+    pref_ub = 8 * rho_6132 + 12 * c_ub * mt_ub + 4 * m_08605 / (t2_ct * t_ct_lb)
+    b_ub = pref_ub / s6_lo
+    bu_ub = pref_ub * m_08605 * t_ct_ub
+    n_ub_rad = Fraction(24, 11) * pi_hi * pi_hi * (n_sc * n_sc)
+    n_ub_ct = Fraction(isqrt(n_ub_rad.numerator // n_ub_rad.denominator) + 1, n_sc)
+    c_gn_ub = Fraction(74184, 10**6)
+    # Outward cube-root bounds via exact integer bracketing at scale 10^9:
+    sc3 = 10**9
+    al_num = al_42.numerator * (sc3**3) // al_42.denominator
+    lo3, hi3 = 0, sc3
+    while hi3 - lo3 > 1:
+        md3 = (lo3 + hi3) // 2
+        if md3 * md3 * md3 <= al_num:
+            lo3 = md3
+        else:
+            hi3 = md3
+    cbrt_al_lb = Fraction(lo3, sc3)
+    arg_ct = (2 * b_ub * c_gn_ub * n_ub_ct) ** 2
+    arg_num = (arg_ct.numerator * (sc3**3) + arg_ct.denominator - 1) // arg_ct.denominator
+    lo3b, hi3b = 0, 10 * sc3
+    while hi3b - lo3b > 1:
+        md3b = (lo3b + hi3b) // 2
+        if md3b * md3b * md3b >= arg_num:
+            hi3b = md3b
+        else:
+            lo3b = md3b
+    cbrt_arg_ub = Fraction(hi3b, sc3)
+    rhs_hyb_6132 = ((1 + al_42) / (3 * cbrt_al_lb)) * cbrt_arg_ub + (1 + al_42) * (bu_ub / 6)
+    _f86_need(
+        (u_id * u_id + sa_id * sa_id - del_id * del_id) - 2 * (u_id - del_id) * (sa_id + del_id) == (u_id - sa_id - del_id) ** 2
+        and m_08605 > m_086
+        and 4 * c_lb * c_lb >= mt_ub * mt_ub * (1 + 2 * c_lb)
+        and rhs_hyb_6132 < 1,
+        "Foil 98 PASS 13 q_* identity or rho_0 = 0.6132 -> 0.08605 > 0.0860 Color-Triple junction check failed",
+    )
+
+    # 3. Signed Replica XXVI sharp factorial rate 6*pi/11 & XXVII three-quarter power bootstrap + mixed-derivative tail
+    rate_xxvi_lo = 6 * pi_lo / 11
+    rate_xxvi_hi = 6 * pi_hi / 11
+    a_boot0 = Fraction(1, 3)
+    a_boot1 = (1 + 2 * a_boot0) / 3
+    for pv in range(1, 16, 2):
+        ep_v = Fraction(1, 8 * pv)
+        eb_v = (1 + ep_v) ** (2 * pv)
+        pl_v = sum(comb(pv, jv) ** 2 * factorial(jv) * (ep_v ** (2 * jv)) for jv in range(1, pv + 1))
+        _f86_need(eb_v < Fraction(4, 3) and eb_v * pl_v < Fraction(1, 30), f"Foil 98 XXVII Gaussian derivative bound failed at p={pv}")
+    _f86_need(
+        Fraction(1713595, 10**6) < rate_xxvi_lo < rate_xxvi_hi < Fraction(1713597, 10**6)
+        and a_boot1 == Fraction(5, 9) > Fraction(1, 2)
+        and 2 * Fraction(3, 4) - Fraction(1, 2) - 1 == 0,
+        "Foil 98 Signed Replica XXVI/XXVII rate or exponent check failed",
+    )
+
+    # 4. Section 83 Claims 44-46 kinematic branch x_1 = ln(256/pi) = 6*ln(2) + ln(4/pi) < 6 & 60 external single-link 3-cubes
+    y_ln2 = Fraction(1, 3)
+    ln2_lo = sum(2 * (y_ln2**iv) / iv for iv in range(1, 31, 2))
+    ln2_hi = ln2_lo + 2 * (y_ln2**31) / (31 * (1 - y_ln2 * y_ln2))
+    r4_lo = Fraction(4, 1) / pi_hi
+    r4_hi = Fraction(4, 1) / pi_lo
+    y_x1_lo = (r4_lo - 1) / (r4_lo + 1)
+    y_x1_hi = (r4_hi - 1) / (r4_hi + 1)
+    x1_lo = 6 * ln2_lo + sum(2 * (y_x1_lo**iv) / iv for iv in range(1, 31, 2))
+    x1_hi = 6 * ln2_hi + sum(2 * (y_x1_hi**iv) / iv for iv in range(1, 31, 2)) + 2 * (y_x1_hi**31) / (31 * (1 - y_x1_hi * y_x1_hi))
+    x_act_83 = Fraction(127, 100)
+    occ_gain_83 = 4 * (25 * x_act_83 + 35 * (x_act_83 - 1))
+    _f86_need(
+        Fraction(44004, 10**4) < x1_lo < x1_hi < Fraction(44005, 10**4) < 6
+        and occ_gain_83 == Fraction(824, 5) > 160,
+        "Foil 98 Section 83 kinematic branch x_1 < 6 or 60-external-cube occupancy gain failed",
+    )
+
+    return {
+        "foil_98_status": "VERIFIED",
+        "lxvii_to_lxix_m086_closure": [
+            "LXVII stationary quartic + LXVIII 2.244*I_U + LXIX shared-edge eps=.095 (K<.7409) & shared-face caps 3/4, 35/128, 35/256",
+            "9 rows / 96 charts / 6,293 boxes <.33097465<.332 + .088958<K(.332)<=.089010 => m<=0.086",
+        ],
+        "pass13_repairs_and_rho6132": [
+            "full LXIX Eq.(2) (+5th-order R & |dH|<=3/4 M^2) refuted at m=0.167; repaired shared-face ideal eps=0 at m=0.200 & m=0.225",
+            "72-var PolyZ clover decoupling (84.43% in u,f on XXXVII_rat(23)) + M_CT^hyb(0.6132)=0.08605>0.0860 => 1A rho>0.6132",
+        ],
+        "replica_xxvi_and_xxvii": [
+            "zero-flint XXVI first-crossing 2*A_2 >= .039745 > .03974 & sharp factorial rate 6*pi/11 (Stirling jet p=12..96)",
+            "XXVII periodic Wilson non-entry through N = o(b^(3/4)/sqrt(log b)) (dyadic-fan load <=27451/4096, 12x12 indefinite kernel)",
+        ],
+        "sec83_strip_and_sextic_4cycle": [
+            "SR-XXV open-strip |Im b|<.63951<.644, x_1=ln(256/pi)~4.4005<6 indent, |b(6+i*th)|<.49332<.936 => L_k^(2D)=B_k^(loc,2D)=0",
+            "unpaid 28/34-face isolated-vertex (-16,+36; +64,-144) SV <9.77e-8 + 48-face E_6=4 4-cycle ((2,2,2)->0, (3,3,3)->+3072) SV <1e-16",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -4295,6 +4485,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f97_audit = verify_foil_97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt()
     if f97_audit["foil_97_status"] != "VERIFIED":
         raise RuntimeError("Foil 97 zero-float audit check failed")
+    f98_audit = verify_foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83()
+    if f98_audit["foil_98_status"] != "VERIFIED":
+        raise RuntimeError("Foil 98 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -4316,6 +4509,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning": f95_audit,
         "foil_96_lxii_to_lxiv_m071_replica_xxiii_and_sec81": f96_audit,
         "foil_97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt": f97_audit,
+        "foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83": f98_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -4339,22 +4533,23 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f95 = ledger["foil_95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning"]
     f96 = ledger["foil_96_lxii_to_lxiv_m071_replica_xxiii_and_sec81"]
     f97 = ledger["foil_97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt"]
+    f98 = ledger["foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f91, f93, f94, f95, f96, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
-        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXV` `{f97['lxv_lxvi_m082_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, vacancy-tilt turn kernel, `Sec 82` `j=3/2` flips | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f97['sec82_and_vacancy_tilt_05020'][1]}` | `.05020` unpaid SV der >20 suffices (`+49.0%` vs `.03369`); `j=3/2` SV `<4.17e-8` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XXIV-XXV` pressure bands + `Sec 82` strip | `D_{{2L}} <= 26 D_L^2`, `{f97['replica_xxiv_xxv_fixed_seed'][1]}`, `{f97['sec82_and_vacancy_tilt_05020'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; `XXV` reduces to `L_k, B_k^loc` |",
+        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `.05020` turn kernel, `Sec 83` `E_6=4` 4-cycles | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f98['sec83_strip_and_sextic_4cycle'][1]}` | `.05020` unpaid SV der >20 suffices; `28/34`-face `<9.77e-8`, `E_6=4` `<1e-16` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XXVI-XXVII` (`b^(3/4)/sqrt(log b)`) + `Sec 83` | `D_{{2L}} <= 26 D_L^2`, `{f98['replica_xxvi_and_xxvii'][1]}`, `{f98['sec83_strip_and_sextic_4cycle'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; `XXVI` `{f98['replica_xxvi_and_xxvii'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
-        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / `XXIV-XXV` pressure bands |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXV-LXVI` full-`Z^4` **`m <= 0.082`**; `1B` `M_chord > 0.3788` | `{f97['lxv_lxvi_m082_closure'][1]}`; `{f97['pass12_1a_ceiling_and_1b_3788'][0]}` | `1A` narrowed to `(0.0820, 0.3195]`; `1B` `{f97['pass12_1a_ceiling_and_1b_3788'][1]}` |",
+        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / `XXIV-XXVII` pressure & dispersed loops |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXVII-LXIX` full-`Z^4` **`m <= 0.086`**; `1A` `rho > 0.6132`; `1B` `> 0.3788` | `{f98['lxvii_to_lxix_m086_closure'][1]}`; `{f98['pass13_repairs_and_rho6132'][1]}` | `1A` narrowed to `(0.0860, 0.3195], rho > 0.6132`; `{f98['pass13_repairs_and_rho6132'][0]}` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
