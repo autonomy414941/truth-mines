@@ -1,0 +1,493 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A controlled connection remainder on every angular graph},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A controlled connection remainder\\[3pt] on every angular graph\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Vacuum, a clipped time and the boundary term of an optical current\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pa}{\partial}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\sK}{\mathcal K}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\sJ}{\mathsf J}
+\newcommand{\vB}{\mathfrak B}
+\newcommand{\vZ}{\mathfrak Z}
+\newcommand{\VE}{\mathsf E}
+
+\noindent
+Fix a smooth vacuum double-null product with continuous
+nondegenerate coefficients up to $v=0$. We give an angular
+frame form of the curvature primitive of \cite{Sq}. The
+resulting maximal estimate on the connection remainder works
+on arbitrary graphs in the outgoing direction, including
+moving clock sections. One consequence is that the entire
+boundary cost of the outgoing conserved current of \cite{Two}
+tends to zero on dyadic bands without an assumption on the
+incoming lapse derivative. We isolate what must still be
+estimated in the interior of a band.
+
+\section{The angular frame}
+
+Use the conventions
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),\qquad
+   L=\partial_v/a,\quad N=\partial_u+b,\quad\cN=\partial_u+\Lie_b ,
+\]
+\[
+ K=\tfrac12\cN\gamma,\quad H=\tfrac12 L\gamma,\quad
+ \kappa=\tr K,\quad \theta=\tr H,\quad \chi=aH,
+\]
+\[
+ \xi=(d_x\log a-\gamma(\partial_v b,\cdot)/a)/2,\quad
+ \nu=d_x\log a-\xi .
+\]
+Here $L\gamma$ means the component derivative. The hypotheses
+are those of \cite[Theorem 1]{Sq}, including continuity of
+$a,\gamma,b$ with $a,\gamma>0$ on the face. All estimates are
+local on smaller products in the two angular variables $x$
+and the longitudinal variable $u$, with margins.
+Write $J$ for positive rotation in the oriented angular plane
+or on covectors, identifying by the metric, and $D$ for the
+angular Levi-Civita connection.
+
+Choose a smooth oriented orthonormal frame $E_1,E_2$ at a fixed
+interior level $v_b$ and propagate it by $\partial_v E_j=-\chi^\sharp E_j$
+where $\chi^\sharp$ is the associated endomorphism.
+This is parallel transport for the projected connection along $L$.
+Let $\omega(U)=\gamma(D_U E_1,E_2)$ for angular $U$, and put
+\[
+                    \vZ=J\omega-\xi .
+\]
+In particular $\Div_\gamma E_j=-(\xi+\vZ)(E_j)$
+for both indices. We use the following bound for $\vZ$.
+\begin{thm}\label{rem}
+On each smaller original label box $Q$,
+\begin{equation}\label{max}
+ \lim_{d\downarrow0}d\int_Q
+            \sup_{-2d\le v\le-d} |\vZ|^2\du\dx=0.
+\end{equation}
+For an arbitrary smooth graph $v=V(x)$ at fixed $u$, set
+$Z=-a\,d_x V$ and use its orthonormal frame
+$E'_j=E_j-Z(E_j)L$. With $\omega'$ the Levi-Civita connection
+one-form of this frame on the graph,
+\begin{equation}\label{graph}
+                 J\omega'=(\xi-HZ)+\theta Z+\vZ .
+\end{equation}
+All terms on the right are evaluated at $v=V(x)$ and expressed
+in the corresponding angular slots.
+\end{thm}
+\begin{proof}
+Put $\sigma=\sqrt{\det\gamma}$ and $M=\sigma\gamma^{-1}$.
+In oriented angular coordinates $M J\omega$ has components
+$(-\omega_2,\omega_1)$. Its divergence is $\sigma\sK$ with
+$\sK$ the Gauss curvature, since $d\omega=-\sK\,dA_\gamma$.
+The projected parallel transport gives the actual vector
+density identity
+\begin{equation}\label{variation}
+        \partial_v(M J\omega)=M(\Div_\gamma\chi-d_x\tr\chi).
+\end{equation}
+Indeed differentiate $\gamma(D_i E_1,E_2)$ by the metric
+variation $2\chi$, including the two frame derivatives. At a
+point in normal angular coordinates agreeing with $E_1,E_2$
+the result is $D_1\chi_{i2}-D_2\chi_{i1}$. Rotation of the
+two components yields \eqref{variation}. In particular there
+is no undetermined divergence-free field in this identity.
+
+The outgoing momentum equation is
+\[
+        \partial_v\xi=\Div_\gamma\chi-d_x\tr\chi+a\theta\nu .
+\]
+Thus $\partial_v(M\vZ)=2M\chi\xi-M\theta d_x a$. On choosing
+an auxiliary $z<0$ with $z>v$ define
+\[
+       P=d_x\left(-\int_v^z a(s)\dd s\right),\qquad U=\xi-H P .
+\]
+Since $(M\theta)'=-2 M\chi^2/a$ with prime denoting $\partial_v$,
+we have
+\begin{equation}\label{z}
+           M(\vZ+\theta P)
+             =M_b(\vZ_b+\theta_b P_b)+\int_{v_b}^v 2M\chi U\dd s .
+\end{equation}
+This is the primitive in the completed square of \cite{Sq}.
+Take $v_b$ sufficiently late as in that paper. We have uniformly
+over $z$ near zero
+\[
+   \int_Q\int_{v_b}^z |U|^2\dv\du\dx\le C,\qquad
+    |P(v)|\le C\left(|b(v)-b(z)|+
+                         \sqrt{(z-v)\int_v^z |U|^2\dd s}\right).
+\]
+The second estimate follows from
+$\partial_v(b-P^\sharp)=-2a U^\sharp$. Choose $z=-d/2$ on
+a band $[-2d,-d]$. The maximal shift estimate in \cite{Sq}
+now gives
+\[
+       \int_Q |P_b|^2\du\dx\le C,\qquad
+       \int_Q\sup_{[-2d,-d]}|P|^2\du\dx\le C d.
+\]
+Outgoing focusing and continuity give
+\[
+ d\sup_{[-2d,-d]}|\theta|=o(1),\qquad
+       d\sup_Q\int_{v_b}^{-d}|\chi|^2\dv=o(1).
+\]
+Cauchy--Schwarz in \eqref{z} proves \eqref{max}.
+The initial choice of $v_b$ can be moved to an earlier interior
+level by parallel transport on a compact interval.
+
+For \eqref{graph}, the projection of $\nabla_{E_i}L$ on the
+angular plane is $H^\sharp E_i$ and that of $\nabla_L E_j$
+is zero. Using affinity and the angular connection on the
+original cut gives
+\[
+       \omega'=\omega+Z(E_2)H(\cdot,E_1)-Z(E_1)H(\cdot,E_2)
+                       =\omega-HJZ .
+\]
+Use $-J H J=\theta \Id-H$ in two dimensions.
+\end{proof}
+
+\section{Boundary cost with no rate on the lapse}
+
+Use now a smooth open isometric embedding into any continuous
+nondegenerate $\smash{W^{1,2}_{\rm loc}}$ Lorentzian metric
+$G$ of the same dimension, with a smooth timelike crossing
+lifting to an interior face label, as in \cite{V,Two}. The
+following calculation takes place in a smaller mixed chart of
+\cite[Section 2]{V}. Write $t$ for the pulled back time coordinate,
+$h=Nt$, $k=Lt$, $X=-\nabla t$, $\mu=-g^{-1}(dt,dt)$ and
+$\HH=\nabla^2 t$. Set
+\[
+  A=N\log a,\quad r=1/h,\quad q=k/h,\quad P=d_x t/h,
+\]
+\[
+  Z=d_x t/k=P/q,\quad D_2=\xi-HZ,\quad R=\xi\cdot P-q A .
+\]
+Here $P$ is the clock quantity, different from the auxiliary
+covector in the proof of Theorem~\ref{rem}. In particular
+$2q=|P|^2+\mu r^2$. We use the clipped time $T$ in original
+labels with fixed lower and upper constants as in \cite{V}.
+On the transition region $T=t$, elsewhere its derivative
+vanishes almost everywhere. On every fixed-label ray in
+the working set
+\[
+       \int_{\rm active} k\dv\le C,\qquad
+       \int_{\rm active\ in\ band} h\dvol\le C d
+             \quad\text{after integration also in the labels}.
+\]
+The first bound follows from the total increase of $T$.
+For the second use $h\dvol=a\dd A_{\rm cut}\dd t\dv$ in
+mixed coordinates with uniformly comparable angular area.
+We use the compact original-label cutoffs with margins of
+\cite[Section 4]{Two}.
+
+\begin{lem}\label{edge}
+Let $\eta$ be a fixed smooth compact original-label cutoff and
+$\Psi$ smooth on the clipped range. On a band $I_d=[-2d,-d]$,
+\begin{equation}\label{vbound}
+   \int_{I_d}\left|\int_Q \eta\Psi(T)
+                 \sigma(|\xi|^2-A\theta)\du\dx\right|\dv=o(1).
+\end{equation}
+\end{lem}
+\begin{proof}
+The incoming derivative of the outgoing expansion and
+the frame formula give
+\[
+ \sigma(|\xi|^2-A\theta)
+     =\cN(\sigma\theta)+\sigma\sK-\Div(M\xi)
+     =\cN(\sigma\theta)+\Div(M\vZ).
+\]
+In this formula $\cN$ acts on densities and $\Div$ denotes
+angular divergence of a vector density. At each $v$ integrate
+by parts first in the original labels. The terms with $\theta$
+cost at most $C d\sup_{I_d}|\theta|$ after integration in $v$,
+since $NT=h$ on the active set. The terms with the angular
+derivative of $\eta$ cost at most $C d\int_Q\sup_{I_d}|\vZ|\du\dx$
+and hence tend to zero by \eqref{max}. The last term is
+bounded using
+\begin{align*}
+   \int_{\rm active\ in\ band}h|P|\,|\vZ|\dvol
+       &\le C\left(d\int_{\rm active\ in\ band}k|\vZ|^2\dvol\right)^{1/2}\\
+       &\le C'\left(d\int_Q\sup_{I_d}|\vZ|^2\du\dx\right)^{1/2}=o(1).
+\end{align*}
+Here the second inequality uses the clipped time on each ray
+after taking the supremum. Absolute value outside the label
+integral in \eqref{vbound} is important.
+\end{proof}
+
+Use the conserved density of \cite{Two} in $N,\partial_v$
+and angular slots
+\[
+ \sJ=\left(a\sigma(|H|^2-\theta^2),\
+      \sigma(|\xi|^2-A\theta),\
+                   -2aM(H-\theta\Id)\xi\right).
+\]
+Take bounded weights $w=\rho(v)\eta(u,x)\Psi'(t)$ as in the
+energy estimate there. Thus $\rho$ is supported on the band
+and its two neighbours, $|\rho'|\le C/d$, and $w$ is
+nonnegative and one on an inner active band. In the following
+integrals with $w$ only the active set is used.
+Since $d$ times the absolute value of the original-label
+cutoff cost is at most
+\[
+   C d\int_{-4d}^{-d/2}\int_Q (|H|^2+|H||\xi|)\dvol=o(1)
+\]
+by focusing and square integrability of $\xi$, Lemma~\ref{edge}
+gives
+\begin{equation}\label{total}
+                 d\int w\,\sJ(dt)\du\dx\dv=o(1)
+\end{equation}
+by testing the conservation law with $\rho\eta\Psi(T)$.
+No condition on a derivative of a source coefficient at the
+face has been imposed.
+
+\begin{thm}\label{flux}
+With this notation we have
+\begin{equation}\label{left}
+ d\int w\left(k|D_2|^2+
+       \frac{\mu}{2k}|H|^2\right)\dvol
+        \le o(1)-2d\int w h\theta R\dvol .
+\end{equation}
+In particular the rightmost signed integral including $d$
+has upper limit at most zero when written with positive sign.
+If it tends to zero, the left side tends to zero and
+$\int_{I_d}h|P||D_2|\dvol=o(1)$ on the inner mixed region.
+\end{thm}
+\begin{proof}
+By the exact clock flux formula of \cite{Two},
+\[
+   \sJ(dt)/(a\sigma)
+       = k |D_2|^2+\frac{\mu}{2k}(|H|^2-\theta^2)
+                                  +h\theta(R+D_2\cdot P).
+\]
+As $1/k\le Ch$ the negative square of the trace in
+\eqref{total} costs $O(d^2\sup\theta^2)=o(1)$.
+Absorb the mixed term by half the $k|D_2|^2$ term and
+$C h\theta^2$, with the same cost. The last assertion uses
+$h|P|\le\sqrt{2hk}$ and $\int_{I_d} h\dvol\le C d$.
+\end{proof}
+
+\section{A test just for the difference}
+
+The nonnegative cost
+\[
+      m_j=\int_{I_{d_j}} h|R|\dvol,\qquad d_j=2^{-j}d_0
+\]
+on an intermediate mixed product can be much smaller at the
+algebraic level than a sum of absolute costs. We show it is
+the only one needed in the separation argument. The point is
+that truncating the negative tail of the entropy of $k$ must
+also respect this cancellation.
+
+\begin{thm}\label{test}
+In the setting of \cite[Theorem 1]{V}, failure of its first
+alternative forces
+\begin{equation}\label{infty}
+           \frac1n\sum_{j=1}^n m_j\longrightarrow+\infty
+\end{equation}
+in the mixed chart. Thus a finite lower limit suffices for
+the optical conclusion. More precisely, in that case on a
+nonempty open patch of original labels near the exit,
+\[
+       \int\left((1+|K|^2)k/h+|H|^2/k^2\right)\du\dx\dv<\infty .
+\]
+There $\int^0 |H|^2\dv<\infty$ on almost every outgoing ray,
+and on each such good ray the embedding differential and
+inverse differential are bounded with ray-dependent constants.
+\end{thm}
+\begin{proof}
+Suppose the averages of $m_j$ are bounded along a subsequence
+and the optical conclusion fails. All integrals below are
+on interior mixed products with fixed margins. Write
+$M_j=1+m_{j-1}+m_j+m_{j+1}$. The small trace bound and
+Theorem~\ref{flux} imply on a slightly smaller region
+\begin{equation}\label{sm}
+ d_j\int_{I_{d_j}} k |D_2|^2\dvol=o(M_j),\qquad
+     \int_{I_{d_j}} h |P||D_2|\dvol=o(M_j).
+\end{equation}
+As usual $o(M_j)$ means bounded by $\eps_j M_j$ with
+$\eps_j\to0$. Take the smooth nonnegative target cutoff $\psi$
+of \cite[Section 4]{Two} supported away from the sides and
+equal to one on a smaller product for all late levels. Put
+$g_*=1+|\partial G|\circ Y$ with $Y$ the embedding.
+Recall
+\begin{equation}\label{tot}
+       \int(h+k+g_*^2+|\log k|^2)\dvol<\infty,\qquad
+                X\log k=hR+h P\cdot D_2+O(g_*).
+\end{equation}
+
+For a fixed large $B>1$ choose $f$ smooth with $0\le f'\le1$,
+$f=0$ on $(-\infty,-B]$, $f'=1$ on $[0,\infty)$ and
+$|f''|\le C/B$. Put $z=\log k$. We claim, uniformly on
+subintervals $I$ of $I_{d_j}$,
+\begin{equation}\label{bounded}
+ \left|\int_I \psi X f(z)\dvol\right|
+       \le o_B(M_j)+\frac CB M_j
+\end{equation}
+where the little-oh is for fixed $B$ and $C$ is independent
+of $B$. By \eqref{sm}--\eqref{tot} we need only bound
+$\int_I\psi f'(z) h R\dvol$.
+
+On the cuts $t,v$ let $F_i=e_i-P_i N$ denote the angular
+vectors using the $N$-transported coordinates and let $\D$
+denote the cut connection. Two identities needed below are
+\begin{align}
+ 2hR &= h\theta+h(q-|P|^2)\kappa-h\Div_{\D}P^\sharp
+                +\tr_\gamma\HH(F,F)-\mu r A,           \label{tr}\\
+ \mu r A&=-N(\mu r)+O(g_*) .                             \label{nr}
+\end{align}
+These are the traced time equation and the reciprocal speed
+equation in \cite{Two}. In addition one has the exact formulas
+\begin{align}
+ N z&=R/q+\HH(N,L)/k,\nonumber\\
+ \D_i z&=-(D_2)_i-P_i R/q+\HH(F_i,L)/k .                 \label{dz}
+\end{align}
+Use $\nabla_N L=\xi^\sharp-A L$ and
+$\nabla_i L=H_i{}^j e_j-\xi_i L$. The respective Hessian
+terms are bounded by $Ch g_*$ and $C g_*$, by the target
+sizes of $N,L,F_i$.
+
+Replace the lapse $a$ in the measure of the integral of
+$\psi f'(z) h R$ by a smooth positive $a_\delta$ within
+$\delta$ uniformly, at cost $C\delta m_j$. Apply \eqref{tr}
+and \eqref{nr}, integrating by parts on the cuts and along
+$N$. The measure $h\sigma\du\dx\dv$ is $\dd A_{\rm cut}\dd t\dv$.
+Except for derivatives of $f'$, the resulting terms are
+bounded by
+\[
+ C d_j\sup_{I_{d_j}}|\theta|+
+   C_\delta\int_{I_{d_j}}(h|P|+k+1+g_*)\dvol=o_\delta(1).
+\]
+Indeed $|\kappa|\le C$, $h|P|^2\le2k$, $r\le C k$,
+$|\D a_\delta|\le C_\delta(1+|P|)$, $|\D\psi|\le C$ and
+$|N\psi|\le Ch$. In the integration by parts along $N$ with
+density $\sigma$ the expansion is $\kappa$.
+
+For the additional terms it suffices to bound
+\[
+        \frac CB\int_{I_{d_j}\cap\{k\le1\}}
+                         (h|P|\,|\D z|+r|Nz|)\dvol .
+\]
+By \eqref{dz}, $|P|^2\le2q$ and $r/q\le C h$, the integrand
+is bounded by
+\[
+       C\left(h|R|+h|P|\,|D_2|+(1+h|P|)g_*\right).
+\]
+On this set $h|P|\le\sqrt{2h}$, and the integral of
+$\sqrt h\,g_*$ is $O(\sqrt{d_j})$. Use \eqref{sm}, divide
+by $M_j$ and send $j$ to infinity before $\delta$ to zero.
+This proves \eqref{bounded}. In particular no term with
+$k|A|$ on the low speed set was estimated separately.
+
+Integrate $\Div_g(\psi X f(z))$ up to levels $v=-s$ in
+band $n-1$ on the subsequence. By \eqref{tot} the terms
+with derivatives of $\psi$ and divergence of $X$ cost
+$O_B(1)$ in total. Since $Xv=h/a$, the upper limit along
+this subsequence of
+\[
+          \frac1n\int_{v=-s}\psi f(\log k)\dd A_{\rm cut}\dd t
+\]
+is bounded by $C'/B$ uniformly in the choice of $s$.
+But the simultaneous lower bound of \cite[Lemma 3]{Two}
+gives some such levels with a fixed strictly positive lower
+bound, since $f(\log k)\ge\log^+ k$. Taking $B$ sufficiently
+large gives the contradiction.
+\end{proof}
+
+\section{What remains}
+
+The combination $R$ is also the derivative of $\log k$ along
+$N$ after removal of the target Hessian and multiplication
+by $q$. The factor multiplying that Hessian in the unscaled
+equation for $k$ can be as large as $hk$. Thus finite
+spacetime $L^2$ of the target connection does not directly
+give an absolute estimate by this representation. In the
+frame description on a $t,u$ graph, \eqref{graph} identifies
+$D_2$ with the rotated angular connection modulo the bounded
+costs in \eqref{max} and the trace term. In particular
+\[
+ d\int_{I_d} k\left(|\vZ|^2+\theta^2|Z|^2\right)\dvol=o(1)
+\]
+on an inner mixed product, by the fixed-ray bound and
+$k|Z|^2\le2h$. The signed interior term of \eqref{left}
+and the unsigned test of Theorem~\ref{test} remain genuine
+conditions in this argument. No vacuum equation was used
+outside the original open product. We have not established
+separation under continuity alone or a generic supply of
+such horizons with optical instability.
+
+\begin{thebibliography}{9}
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{V} \emph{A necessary rate of time compression at a
+vacuum exit}, \texttt{verticalpair.tex}.
+\bibitem{Two} \emph{Two conserved currents at a continuous
+vacuum null face}, \texttt{twocurrents.tex}.
+\end{thebibliography}
+\end{document}
