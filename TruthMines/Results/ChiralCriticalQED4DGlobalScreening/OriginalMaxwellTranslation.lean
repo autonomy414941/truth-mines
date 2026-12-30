@@ -35,6 +35,7 @@ def linkTranslationEquiv (a : Site4D L) : Link4D L≃Link4D L :=
 def realLinkTranslationEquiv (a : Site4D L) : NoncompactGaugeConfig L≃ᵐNoncompactGaugeConfig L :=
   MeasurableEquiv.piCongrLeft (fun _ : Link4D L ↦ ℝ) (linkTranslationEquiv a).symm
 
+omit [∀ μ, NeZero (L μ)] in
 theorem realLinkTranslationEquiv_apply (a : Site4D L) (A : NoncompactGaugeConfig L) :
     realLinkTranslationEquiv a A=translateRealLinks a A := by
   funext p

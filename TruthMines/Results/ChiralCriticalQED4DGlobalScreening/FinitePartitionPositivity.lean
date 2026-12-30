@@ -72,7 +72,7 @@ theorem fermion_linear_secondMoment_pos_of_witness (e₀ ξ : ℝ)
       shiftedFermionIntegral e₀ ξ W 0 := by
   have hnonzero : ∃ B, ℓ B≠0 := by
     by_contra! h
-    simpa [freeMaxwellExpectation,h] using hℓ
+    simp [freeMaxwellExpectation,h] at hℓ
   obtain ⟨v,hv⟩ := hnonzero
   let U := {B : NoncompactGaugeConfig L | 0<W B} ∩ interior (zeroModeDomain L e₀)
   have hU : IsOpen U := (isOpen_lt continuous_const hW).inter isOpen_interior
@@ -85,7 +85,7 @@ theorem fermion_linear_secondMoment_pos_of_witness (e₀ ξ : ℝ)
       obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp (hU.preimage hγ) 0 h0
       let t := ε/2
       have ht : 0<t := by unfold t; positivity
-      refine ⟨γ t,hball (by simpa [Metric.mem_ball,Real.dist_eq,abs_of_pos ht,t] using half_lt_self hε),?_⟩
+      refine ⟨γ t,hball (by simpa [Metric.mem_ball,Real.dist_eq,t,abs_of_pos hε] using half_lt_self hε),?_⟩
       unfold γ
       rw [map_add,map_smul,h,zero_add,smul_eq_mul]
       exact mul_ne_zero ht.ne' hv

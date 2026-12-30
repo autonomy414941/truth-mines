@@ -62,7 +62,7 @@ theorem originalMaxwell_average_of_modes (e₀ ξ : ℝ) (he : 0<e₀)
   have hmass : freeMaxwellPartitionFunction L e₀ ξ=(k*v).toReal := by
     have h := congrArg (fun μ : Measure (MaxwellChartSpace L) ↦ μ Set.univ) hmap'
     rw [Measure.map_apply T.measurable MeasurableSet.univ,Set.preimage_univ,
-      Measure.smul_apply,measure_univ,smul_eq_mul,mul_one] at h
+      Measure.smul_apply,measure_univ (μ := ν.prod ρ),smul_eq_mul,mul_one] at h
     rw [← originalMaxwellMeasure_real_mass (L := L) e₀ ξ,Measure.real]
     exact congrArg ENNReal.toReal h
   have hpos : 0<(k*v).toReal := ENNReal.toReal_pos
@@ -71,8 +71,11 @@ theorem originalMaxwell_average_of_modes (e₀ ξ : ℝ) (he : 0<e₀)
   have hG (A : NoncompactGaugeConfig L) : G (T A)=F A := by
     change F (maxwellModeChart b ((maxwellModeChart b).symm A))=F A
     rw [LinearEquiv.apply_symm_apply]
-  simp_rw [← hG]
-  rw [← integral_map_equiv T G,hmap',integral_smul_measure,hmass,smul_eq_mul]
+  have hI : (∫ A, F A ∂μ) = ∫ z, G z ∂Measure.map T μ := by
+    rw [integral_map_equiv T G]
+    exact integral_congr_ae (Filter.Eventually.of_forall (fun A ↦ (hG A).symm))
+  change (∫ A, F A ∂μ) / freeMaxwellPartitionFunction L e₀ ξ = ∫ z, G z ∂ν.prod ρ
+  rw [hI,hmap',integral_smul_measure,hmass,smul_eq_mul]
   exact mul_div_cancel_left₀ _ hpos.ne'
 
 theorem normalizedMaxwellCharge_integral (e₀ ξ : ℝ) (he : 0<e₀)
@@ -102,12 +105,14 @@ theorem normalizedMaxwellCharge_integral (e₀ ξ : ℝ) (he : 0<e₀)
   have : IsProbabilityMeasure ρ := by unfold ρ; infer_instance
   let F (z : MaxwellChartSpace L) := W (maxwellModeChart b (e₀•z)+h)
   let G (z : MaxwellChartSpace L) := W (maxwellModeChart b (z.1,e₀•z.2)+h)
+  have hce : Continuous (fun _ : MaxwellChartSpace L ↦ e₀) := continuous_const
+  have hch : Continuous (fun _ : MaxwellChartSpace L ↦ h) := continuous_const
   have hF : Continuous F :=
     hW.comp (((maxwellModeChart b).continuous_of_finiteDimensional.comp
-      (continuous_const.smul continuous_id)).add continuous_const)
+      (hce.smul continuous_id)).add hch)
   have hG : Continuous G :=
     hW.comp (((maxwellModeChart b).continuous_of_finiteDimensional.comp
-      (continuous_fst.prodMk (continuous_const.smul continuous_snd))).add continuous_const)
+      (continuous_fst.prodMk (hce.smul continuous_snd))).add hch)
   have hIF : Integrable F (ν.prod ρ) := Integrable.of_bound hF.aestronglyMeasurable C
     (Filter.Eventually.of_forall fun z ↦ by simpa [F,Real.norm_eq_abs] using hC _)
   have hIG : Integrable G (ν₁.prod ρ) := Integrable.of_bound hG.aestronglyMeasurable C
@@ -127,6 +132,7 @@ theorem normalizedMaxwellCharge_integral (e₀ ξ : ℝ) (he : 0<e₀)
   unfold shiftedFermionIntegral
   simp_rw [hLshift]
   rw [hZ]
+  simp only [← map_smul]
   change (∫ z,F z ∂ν.prod ρ) = ∫ z,G z ∂ν₁.prod ρ
   rw [integral_prod_symm F hIF,integral_prod_symm G hIG]
   apply integral_congr_ae

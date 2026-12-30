@@ -62,6 +62,7 @@ theorem wilsonPartitionRatio_gaugeIndependent (α : Fin 4) (M : ℕ) (hL : L α=
   have h := gaugeFixedIntegral_ratio_independent α M hL hM e₀ ξ ξ' he hξ hξ'
     W (fun _ ↦ 1) (continuous_wilsonFermionWeight (2*Nf) κ e₀) continuous_const
     C 1 hC (fun _ ↦ by simp) (wilsonFermionWeight_gauge (2*Nf) κ e₀) (fun _ _ ↦ rfl)
+  simp only [integral_const,smul_eq_mul,mul_one,originalMaxwellMeasure_real_mass] at h
   simpa [originalMaxwell_integral_real,wilsonPartitionRatio,wilsonPartitionFunction,
     wilsonBoltzmannWeight,freeMaxwellPartitionFunction,freeMaxwellBoltzmannWeight,W,wilsonFermionWeight] using h
 
@@ -73,6 +74,7 @@ theorem staggeredPartitionRatio_gaugeIndependent (α : Fin 4) (M : ℕ) (hL : L 
   have h := gaugeFixedIntegral_ratio_independent α M hL hM e₀ ξ ξ' he hξ hξ'
     W (fun _ ↦ 1) (continuous_staggeredFermionWeight Nf m e₀) continuous_const
     C 1 hC (fun _ ↦ by simp) (staggeredFermionWeight_gauge Nf m e₀) (fun _ _ ↦ rfl)
+  simp only [integral_const,smul_eq_mul,mul_one,originalMaxwellMeasure_real_mass] at h
   simpa [originalMaxwell_integral_real,staggeredPartitionRatio,staggeredPartitionFunction,
     staggeredBoltzmannWeight,freeMaxwellPartitionFunction,freeMaxwellBoltzmannWeight,W,staggeredFermionWeight] using h
 

@@ -49,10 +49,10 @@ theorem gaugeFixedNonnegativeIntegral_ratio_independent (α : Fin 4) (M : ℕ)
     have h := hint t (fun A ↦ ENNReal.ofReal (H A)) (fun B ↦ ENNReal.ofReal (H B.val))
       (hH.comp measurable_subtype_coe).ennreal_ofReal (fun z ↦ by
         rw [coulombDivergenceChart_apply,hHg])
-    rw [integral_eq_lintegral_of_nonneg_ae
-      (Filter.Eventually.of_forall fun A ↦ mul_nonneg (Real.exp_nonneg _) (hH0 A))
-      (((continuous_freeMaxwellBoltzmannWeight t).measurable.mul hH).aestronglyMeasurable)]
     have hw (A : NoncompactGaugeConfig L) : 0≤freeMaxwellBoltzmannWeight L t A := Real.exp_nonneg _
+    rw [integral_eq_lintegral_of_nonneg_ae
+      (Filter.Eventually.of_forall fun A ↦ mul_nonneg (hw A) (hH0 A))
+      (((continuous_freeMaxwellBoltzmannWeight t).measurable.mul hH).aestronglyMeasurable)]
     simp_rw [ENNReal.ofReal_mul (hw _)]
     rw [h,ENNReal.toReal_mul,ENNReal.toReal_mul,ENNReal.coe_toReal]
     change (c:ℝ)*I H*d t=_

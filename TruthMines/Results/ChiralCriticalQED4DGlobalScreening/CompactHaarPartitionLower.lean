@@ -23,11 +23,6 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4→ℕ} [∀ μ, NeZero (L μ)]
 
-theorem originalMaxwellMeasure_real_mass (e₀ ξ : ℝ) :
-    (originalMaxwellMeasure (L := L) e₀ ξ).real Set.univ = freeMaxwellPartitionFunction L e₀ ξ := by
-  have h := originalMaxwell_integral_real (L := L) e₀ ξ (fun _ ↦ 1)
-  simpa [integral_const,freeMaxwellPartitionFunction] using h
-
 def compactLinkHaarAverage (W : NoncompactGaugeConfig L→ℝ) :=
   ∫ θ, W θ ∂Measure.pi (fun _ : Link4D L ↦ normalizedInterval (2*Real.pi))
 
@@ -46,7 +41,7 @@ theorem compactLinkHaarAverage_le_ratio (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0<�
     normalizedInterval_probability _ (mul_pos two_pos Real.pi_pos)
   have : IsProbabilityMeasure ν := by unfold ν; infer_instance
   let P (z : NoncompactGaugeConfig L × NoncompactGaugeConfig L) := W (e₀•z.1+z.2)
-  have hP : Continuous P := hW.comp ((continuous_const.smul continuous_fst).add continuous_snd)
+  have hP : Continuous P := hW.comp ((show Continuous (fun _ : NoncompactGaugeConfig L × NoncompactGaugeConfig L ↦ e₀) from continuous_const).smul continuous_fst |>.add continuous_snd)
   have hI : Integrable P (μ.prod ν) :=
     Integrable.of_bound hP.aestronglyMeasurable C (Filter.Eventually.of_forall fun z ↦ by
       simpa [P,Real.norm_eq_abs] using hC (e₀•z.1+z.2))
@@ -60,15 +55,15 @@ theorem compactLinkHaarAverage_le_ratio (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0<�
     have h := hZ θ
     unfold shiftedFermionIntegral at h
     simp only [smul_add,smul_smul,mul_inv_cancel₀ he.ne',one_smul] at h
-    simpa [μ,originalMaxwell_integral_real] using h
+    simpa [μ,originalMaxwell_integral_real,shiftedFermionIntegral] using h
   have hSwap : (∫ θ, ∫ A,W (e₀•A+θ) ∂μ ∂ν) =
       ∫ A, ∫ θ,W (e₀•A+θ) ∂ν ∂μ := by
     simpa [P] using (integral_prod_symm P hI).symm.trans (integral_prod P hI)
   have hinner : Integrable (fun θ ↦ ∫ A, W (e₀•A+θ) ∂μ) ν :=
-    hI.integral_prod_left
+    hI.integral_prod_right
   have h := integral_mono hinner (integrable_const _) hZ'
   rw [hSwap] at h
-  simp only [hH,integral_const,measureReal_def,measure_univ,ENNReal.toReal_one,one_smul,smul_eq_mul] at h
+  simp only [hH,integral_const,measureReal_def,measure_univ,ENNReal.toReal_one,smul_eq_mul] at h
   have hmass : μ.real Set.univ=freeMaxwellPartitionFunction L e₀ ξ := originalMaxwellMeasure_real_mass e₀ ξ
   change μ.real Set.univ*compactLinkHaarAverage W ≤ _ at h
   rw [hmass] at h
@@ -111,9 +106,8 @@ theorem wilsonCompactHaarPartition_le_ratio (K : Fin 4→ℕ) (hK : ∀ i, 1≤K
       shiftedFermionIntegral e₀ ξ (fun A ↦ W (e₀•A)) h≤
         shiftedFermionIntegral e₀ ξ (fun A ↦ W (e₀•A)) 0 := by
     simp only [W,← wilsonFermionWeight_scale]
-    simpa [shiftedFermionIntegral,wilsonFermionWeight,wilsonPartitionFunction,wilsonBoltzmannWeight,
-      freeMaxwellBoltzmannWeight,wilsonShiftedPartitionFunction] using
-        wilsonShiftedPartitionFunction_domination K hK hL Nf κ e₀ ξ he hξ h
+    simp only [shiftedFermionIntegral,add_zero]
+    exact wilsonShiftedPartitionFunction_domination K hK hL Nf κ e₀ ξ he hξ h
   have h := compactLinkHaarAverage_le_ratio e₀ ξ he hξ W
     (continuous_wilsonFermionWeight (2*Nf) κ 1) C hC hper hdom
   simpa [compactLinkHaarAverage,normalizedFullAngle_uniformAverage,W,← wilsonFermionWeight_scale,
@@ -138,9 +132,8 @@ theorem staggeredCompactHaarPartition_le_ratio (K : Fin 4→ℕ) (hK : ∀ i, 1�
       shiftedFermionIntegral e₀ ξ (fun A ↦ W (e₀•A)) h≤
         shiftedFermionIntegral e₀ ξ (fun A ↦ W (e₀•A)) 0 := by
     simp only [W,← staggeredFermionWeight_scale]
-    simpa [shiftedFermionIntegral,staggeredFermionWeight,staggeredPartitionFunction,staggeredBoltzmannWeight,
-      freeMaxwellBoltzmannWeight,staggeredShiftedPartitionFunction] using
-        staggeredShiftedPartitionFunction_domination K hK hL Nf m e₀ ξ hm he hξ h
+    simp only [shiftedFermionIntegral,add_zero]
+    exact staggeredShiftedPartitionFunction_domination K hK hL Nf m e₀ ξ hm he hξ h
   have h := compactLinkHaarAverage_le_ratio e₀ ξ he hξ W
     (continuous_staggeredFermionWeight Nf m 1) C hC hper hdom
   simpa [compactLinkHaarAverage,normalizedFullAngle_uniformAverage,W,← staggeredFermionWeight_scale,

@@ -62,16 +62,14 @@ theorem originalMaxwell_integral_real (e₀ ξ : ℝ) (F : NoncompactGaugeConfig
     (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun A ↦ by
+    dsimp only
     rw [ENNReal.toReal_ofReal (by unfold freeMaxwellBoltzmannWeight; positivity)]
     rfl
 
-theorem shiftedFermionIntegral_gauge (e₀ ξ : ℝ) (W : NoncompactGaugeConfig L→ℝ)
-    (hG : ∀ A χ, W (A+gaugeGradient χ)=W A)
-    (h : NoncompactGaugeConfig L) (χ : Site4D L→ℝ) :
-    shiftedFermionIntegral e₀ ξ W (h+gaugeGradient χ)=shiftedFermionIntegral e₀ ξ W h := by
-  unfold shiftedFermionIntegral
-  apply integral_congr_ae
-  exact Filter.Eventually.of_forall fun A ↦ by rw [← add_assoc,hG]
+theorem originalMaxwellMeasure_real_mass (e₀ ξ : ℝ) :
+    (originalMaxwellMeasure (L := L) e₀ ξ).real Set.univ = freeMaxwellPartitionFunction L e₀ ξ := by
+  have h := originalMaxwell_integral_real (L := L) e₀ ξ (fun _ ↦ 1)
+  simpa [integral_const,freeMaxwellPartitionFunction] using h
 
 theorem shiftedFermionIntegral_harmonic (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0<ξ)
     (W : NoncompactGaugeConfig L→ℝ) (hW : Continuous W) (C : ℝ) (hC : ∀ A, |W A|≤C)
@@ -99,12 +97,12 @@ theorem shiftedFermionIntegral_translate (e₀ ξ : ℝ) (W : NoncompactGaugeCon
     (a : Site4D L) (h : NoncompactGaugeConfig L) :
     shiftedFermionIntegral e₀ ξ W (translateRealLinks a h)=shiftedFermionIntegral e₀ ξ W h := by
   let F (A : NoncompactGaugeConfig L) := W (A+translateRealLinks a h)
-  have h := originalMaxwell_integral_translate a e₀ ξ F
+  have hI := originalMaxwell_integral_translate a e₀ ξ F
   have hF A : F (translateRealLinks a A)=W (A+h) := by
     unfold F
     rw [← translateRealLinks_add,hT]
-  simp_rw [hF] at h
-  simpa [F,originalMaxwell_integral_real,shiftedFermionIntegral] using h.symm
+  simp_rw [hF] at hI
+  simpa [F,originalMaxwell_integral_real,shiftedFermionIntegral] using hI.symm
 
 theorem wilsonShiftedPartitionFunction_domination (K : Fin 4→ℕ)
     (hK : ∀ i, 1≤K i) (hL : ∀ i, L i=4*K i)

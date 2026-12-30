@@ -19,7 +19,7 @@ noncomputable section
 namespace TruthMines.Results.ChiralCriticalQED4DGlobalScreening
 
 open MeasureTheory
-open scoped ENNReal
+open scoped ENNReal NNReal
 open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
@@ -62,6 +62,7 @@ theorem freeWeight_mul_exp_integrableOn (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0<�
   exact ((zeroModeDomain_measurePreserving_meanZeroShift e₀ v hv).integrable_comp_emb
     (MeasurableEquiv.addRight v).measurableEmbedding).mp hc
 
+omit [∀ μ, NeZero (L μ)] in
 theorem normalizedBoltzmann_integrable_of_mul (μ : Measure (NoncompactGaugeConfig L))
     (w : NoncompactGaugeConfig L→ℝ) (hw : ∀ A, 0≤w A) (hm : Measurable w)
     (hi : Integrable w μ) (hZ : 0<∫ A,w A ∂μ) (F : NoncompactGaugeConfig L→ℝ)
@@ -83,6 +84,7 @@ theorem normalizedBoltzmann_integrable_of_mul (μ : Measure (NoncompactGaugeConf
   rw [FiniteMeasure.toMeasure_normalize_eq_of_nonzero ν hn]
   exact hi'.smul_measure ENNReal.coe_ne_top
 
+omit [∀ μ, NeZero (L μ)] in
 theorem normalizedBoltzmann_mul_integrable_of_integrable
     (μ : Measure (NoncompactGaugeConfig L)) (w : NoncompactGaugeConfig L→ℝ)
     (hw : ∀ A, 0≤w A) (hm : Measurable w) (hi : Integrable w μ)
@@ -134,7 +136,7 @@ theorem finiteFermionLaplaceAndCovariance (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0
     have hℓt (c : Fin 4→ℝ) : (t•ℓ) (harmonicEmbedding L c)=0 := by simp [hℓ]
     have hI := freeWeight_mul_exp_integrableOn e₀ ξ he hξ (t•ℓ) hℓt W hW C hC
     exact normalizedBoltzmann_integrable_of_mul ν w hw hm hi hZ' _
-      (by simpa [w,ν,LinearMap.smul_apply,smul_eq_mul] using hI)
+      (by simpa [w,ν,IntegrableOn,LinearMap.smul_apply,smul_eq_mul] using hI)
   have hmgf (t : ℝ) : (∫ A, Real.exp (t*ℓ A) ∂(μ : Measure _))≤Real.exp (V*t^2/2) := by
     have hℓt (c : Fin 4→ℝ) : (t•ℓ) (harmonicEmbedding L c)=0 := by simp [hℓ]
     obtain ⟨v,_,hI⟩ := maxwell_shiftedIntegral_complete_square e₀ ξ he hξ (t•ℓ) hℓt
@@ -148,7 +150,8 @@ theorem finiteFermionLaplaceAndCovariance (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0
     rw [h,hh,show (1/2:ℝ)*(t^2*V)=V*t^2/2 by ring]
     have hden : ∫ A,w A ∂ν=shiftedFermionIntegral e₀ ξ W 0 := by simp [w,ν,shiftedFermionIntegral]
     rw [hden,div_le_iff₀ hZ, mul_comm (Real.exp _) _]
-    exact mul_le_mul_of_nonneg_right (hdom v) (Real.exp_nonneg _)
+    simpa only [mul_comm (Real.exp _) (shiftedFermionIntegral e₀ ξ W 0)] using
+      mul_le_mul_of_nonneg_right (hdom v) (Real.exp_nonneg (V*t^2/2))
   have hcov := subGaussian_secondMoment (μ : Measure _) ℓ
     ℓ.continuous_of_finiteDimensional.aestronglyMeasurable V hV hint hmgf
   have heI (O : NoncompactGaugeConfig L→ℝ) :
@@ -161,7 +164,7 @@ theorem finiteFermionLaplaceAndCovariance (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0
   simp only [one_mul,one_pow,mul_one] at hmg
   rw [heI] at hmg
   rw [heI] at hcov
-  exact ⟨by simpa [V] using hmg,hcov.2,
+  exact ⟨by simpa [V,div_eq_mul_inv,mul_comm] using hmg,hcov.2,
     normalizedBoltzmann_mul_integrable_of_integrable ν w hw hm hi hZ' _ hcov.1⟩
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening
