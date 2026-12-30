@@ -52,9 +52,12 @@ def localGaugeTransform (directions : I → E) (g h : E → A) (a : I → E → 
     (j : I) (y : E) : A :=
   g y * a j y * h y - (fderiv ℝ g y (directions j)) * h y
 
-/-- Logarithmic Taylor coefficients of a C² identity-valued gauge.
-The logarithmic second derivative is the actual second derivative
-minus the symmetrized quadratic first-derivative product. -/
+/-- The logarithmic Taylor coefficients at a point of a C² gauge
+normalized by g(x) = 1. The expression is defined for any C² map,
+but identifies the logarithmic identity-valued jet only under this
+normalization, as imposed by the transformation and product theorems.
+The second coefficient subtracts the symmetrized quadratic first
+derivative product from the actual second derivative. -/
 def localIdentityGaugeJet (directions : I → E) (g : E → A) (x : E)
     (hg : ContDiffAt ℝ 2 g x) : IdentityGaugeSecondJet I A where
   first i := fderiv ℝ g x (directions i)

@@ -23,9 +23,11 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
 
 variable {I L G : Type*} [Fintype I] [LieRing L] [LieAlgebra ℝ L] [Group G]
 
-/-- The specified adjoint action of the gauge group on its Lie algebra.
-Only elements of this group act; no equivariance under unrelated Lie
-algebra automorphisms is required. -/
+/-- Algebraic data for the specified bracket-preserving group
+representation. The intended geometric instance is the gauge
+group's actual adjoint action; the structure does not identify L
+with the Lie algebra of an arbitrary abstract group. Only elements
+of the specified group act, not unrelated Lie automorphisms. -/
 structure GaugeAdjoint (G L : Type*) [Group G] [LieRing L] [LieAlgebra ℝ L] where
   representation : G →* (L ≃ₗ[ℝ] L)
   map_bracket : ∀ g x y, representation g ⁅x,y⁆ = ⁅representation g x,representation g y⁆

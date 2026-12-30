@@ -35,9 +35,10 @@ for orbit descent. All constructions permit arbitrary finite coordinate dimensio
   residual group projection `gaugeProlongationProjection`, and
   the full connection and residual curvature actions with identity
   and composition laws.
-* [UnitGaugeAdjoint](UnitGaugeAdjoint.lean): conjugation by the actual
-  full group of algebra units gives `unitGaugeAdjoint`, in particular
-  for the matrix general linear group.
+* [UnitGaugeAdjoint](UnitGaugeAdjoint.lean): `unitGaugeAdjoint` uses the
+  existing Core `CentralSimple.unitConjugationHom` and its algebra
+  automorphism laws directly, in particular for the matrix general
+  linear group.
 
 ## Genuine local realization and curvature descent
 
@@ -71,8 +72,10 @@ The headline
 `firstJetInvariant_equivariant_curvatureFactorization`
 gives unique equivariant descent of any map of that full group
 space to a residual group space through the exact curvature map.
-This is Proposition 52.3 in formal coordinates, with the group laws
-and the local realization and transformation checked. It does not
+This is Proposition 52.3 in formal coordinates, with the group laws,
+the local realization, and the local identity-gauge transformation
+and product rules checked. The coordinate transformation uses the
+explicit second-order chain formulas. It does not
 assert the global smooth natural-bundle theorem §52.4 for arbitrary
 principal bundles; the actual smooth realization of gauge jets
 here is for normed associative algebra units.
