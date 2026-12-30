@@ -104,9 +104,10 @@ instance residualBaseHaar_isAddHaar (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM :
   have : MeasurableAdd ((Bool → TransverseZeroMean L α)×ℝ) :=
     ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable,
       fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
-  letI : IsTopologicalAddGroup ((halfPairMean (L := L) α M hL hM).ker) :=
+  have : IsTopologicalAddGroup ((halfPairMean (L := L) α M hL hM).ker) :=
     Submodule.isTopologicalAddGroup (halfPairMean (L := L) α M hL hM).ker
-  letI : ContinuousAdd ((halfPairMean (L := L) α M hL hM).ker) := IsTopologicalAddGroup.toContinuousAdd
+  have : ContinuousAdd ((halfPairMean (L := L) α M hL hM).ker) :=
+    (Submodule.isTopologicalAddGroup (halfPairMean (L := L) α M hL hM).ker).toContinuousAdd
   have : MeasurableAdd ((halfPairMean (L := L) α M hL hM).ker) :=
     ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable,
       fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
@@ -125,13 +126,16 @@ theorem halfProductHaar_split (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M
     let T : CoulombHalfProduct L α M ≃L[ℝ] CoulombSplitSpace α M hL hM :=
       LinearEquiv.toContinuousLinearEquiv (𝕜 := ℝ) (E := CoulombHalfProduct L α M)
         (F := CoulombSplitSpace α M hL hM) (halfProductSplit α M hL hM)
-    exact T.isAddHaarMeasure_map _
+    exact ContinuousLinearEquiv.isAddHaarMeasure_map
+      (E := CoulombHalfProduct L α M) (F := CoulombSplitSpace α M hL hM)
+      (R := ℝ) (S := ℝ) (σ := RingHom.id ℝ) (σ' := RingHom.id ℝ) T _
   have : Measure.IsAddHaarMeasure ν := by
     dsimp [ν]
-    letI : IsTopologicalAddGroup ((halfPairMean (L := L) α M hL hM).ker) :=
+    have : IsTopologicalAddGroup ((halfPairMean (L := L) α M hL hM).ker) :=
       Submodule.isTopologicalAddGroup (halfPairMean (L := L) α M hL hM).ker
-    letI : ContinuousAdd ((halfPairMean (L := L) α M hL hM).ker) := IsTopologicalAddGroup.toContinuousAdd
-    letI : ContinuousAdd (CoulombResidualSpace (L := L) α M hL hM) := by
+    have : ContinuousAdd ((halfPairMean (L := L) α M hL hM).ker) :=
+      (Submodule.isTopologicalAddGroup (halfPairMean (L := L) α M hL hM).ker).toContinuousAdd
+    have : ContinuousAdd (CoulombResidualSpace (L := L) α M hL hM) := by
       unfold CoulombResidualSpace
       infer_instance
     have : Measure.IsAddHaarMeasure (residualBaseHaar α M hL hM c) := residualBaseHaar_isAddHaar α M hL hM c

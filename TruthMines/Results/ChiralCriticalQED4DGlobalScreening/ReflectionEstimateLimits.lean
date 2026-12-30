@@ -32,7 +32,8 @@ theorem normalized_reflection_self_tendsto (s : ℕ→ℝ) (hs : ∀ n, 0<s n)
     rw [← Complex.ofReal_inv,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero,
       (hP n).2,mul_zero]
   refine ⟨ge_of_tendsto' hre (fun n ↦ ?_),?_⟩
-  · rw [he]
+  · change 0 ≤ (((s n:ℝ):ℂ)⁻¹ * P n).re
+    rw [he]
     exact mul_nonneg (inv_nonneg.mpr (hs n).le) (hP n).1
   · have hzero : Tendsto (fun n : ℕ ↦ (0:ℝ)) atTop (𝓝 p.im) := by
       simpa only [Function.comp_def,hi] using him

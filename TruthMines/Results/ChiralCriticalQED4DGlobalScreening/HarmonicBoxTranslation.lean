@@ -42,7 +42,9 @@ private theorem insertNth_add_harmonicCoordShift (i : Fin (n+1)) (a d : ℝ)
   · simp [harmonicCoordShift,Fin.succAbove_ne]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+  [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
 
+omit [CompleteSpace E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] in
 private theorem integral_Ico_periodic_shift (T d : ℝ) (hT : 0 < T)
     (f : ℝ → E) (hf : Function.Periodic f T) :
     (∫ x in Ico 0 T, f (x+d)) = ∫ x in Ico 0 T, f x := by
