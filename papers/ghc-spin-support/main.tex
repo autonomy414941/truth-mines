@@ -1,0 +1,1177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Recovering Kuga-Satake correspondences from partial support in degree three},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Partial support and Kuga--Satake correspondences}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hg}{Hg}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\KS}{KS}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Nrd}{Nrd}
+\newcommand{\td}{\widetilde}
+\newcommand{\Hdg}{\mathrm{Hdg}}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\rs}[2]{\href{https://rstation.ai/problems/hodge_conjecture/papers/#1/v#2}{rStation #1, v#2}}
+\newcommand{\FF}{\mathbf F}
+\newcommand{\ov}{\overline}
+\newcommand{\Std}{\mathrm{Std}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Spc}{\mathrm{Sp}}
+\newcommand{\rkV}{\mathrm{rk}}
+\newcommand{\triv}{\mathrm{triv}}
+\newcommand{\z}{\zeta}
+\newcommand{\ud}{\mathrm{d}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cRr}{\mathcal R}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\Dim}{\operatorname{dim}}
+\newcommand{\Spn}{\mathscr S}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\act}{\mathrm{act}}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\rat}{\mathfrak r}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Recovering Kuga--Satake correspondences\\[4pt]from partial support in degree three}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+For a projective K3 surface we study the fraction of a particular
+Hodge substructure in degree three that is supported on divisors.
+For odd rank over a totally real endomorphism field, the nonzero
+fraction is the reciprocal of the index of the subfield acting
+algebraically. For even rank we give a formula in terms of edges
+of a cube, and for CM endomorphism field a weighted formula on a
+grid. Algebraic edges are closed under completion along paths.
+This gives criteria for the generalized Hodge conjecture on all
+mixed powers of the surface and its Kuga--Satake variety. In
+particular a single nonzero supported part suffices for even
+rank over a real quadratic field with nonsquare signed
+discriminant. We also treat arbitrary curve sources, for which
+the conclusion in even rank is ordinary algebraicity on all
+powers of the surface.
+\end{abstract}
+
+\section{Degree three and arbitrary powers}
+
+All varieties are smooth projective over $\C$ and cohomology is
+rational. Write $M^a$ for the largest rational sub-Hodge structure
+having both Hodge indices at least $a$. Write $N^a$ for the
+classes vanishing off some algebraic subset of codimension at
+least $a$. We use $\GHC$ for the assertion $M^a=N^a$ in all
+degrees and steps, and $\HC$ for ordinary rational algebraicity.
+
+Let $S$ be a projective K3 surface, $T=\mathrm{NS}(S)_\Q^\perp$ in its
+second cohomology, $q$ the cup product, and
+\[
+ E=\End_{\Hdg}(T),\qquad e=[E^+:\Q],\qquad d=\dim_E T.
+\]
+Here $E^+=E$ in the totally real case, and $E^+$ is the maximal
+totally real subfield in the CM case. In the first case $d\ge3$.
+Use the full even-Clifford construction for $T$,
+\[
+    A=\KS(T),\qquad P=H^1(A)=\Cl^+(T,q),\qquad D=\dim_\Q P .
+\]
+The \emph{specified correspondence} is the map
+\begin{equation}\label{eq:KS}
+     \mu:T(1)\longrightarrow\End(P),\qquad
+                v\longmapsto (a\mapsto vaw)
+\end{equation}
+with a fixed rational nonisotropic $w$. Algebraicity is independent
+of $w$ by right multiplication. We identify the target with
+$(P\otimes P)(1)$ using an algebraic polarization. Set
+\[
+ B=T\otimes P\subset H^3(S\times A),\quad
+ M=M^1B,\quad N=B\cap N^1H^3(S\times A),\quad
+ \rat=\frac{\dim N}{\dim M}.
+\]
+Only the indicated K\"unneth summand is used.
+
+\begin{thm}\label{thm:main}
+For every $S$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\rat=1$.
+\item The specified correspondence \eqref{eq:KS} is algebraic.
+\item $\GHC$ holds on $S^a\times A^b$ for all $a,b\ge0$.
+\end{enumerate}
+The same test can be made in $H^3(S\times C)$ on the corresponding
+summand for one smooth curve $C$ with $P$ a summand of $H^1(C)$
+by an abelian isogeny splitting. In (iii) one may include abelian
+isogeny factors of powers of $A$ and Hilbert schemes of points
+on $S$.
+\end{thm}
+
+Here are criteria needing only a fraction of this degree-three
+test. In the real case let $E_0\subset E$ be the subfield of
+endomorphisms induced on $T$ by algebraic correspondences. It
+is a subfield since it is a unital finite-dimensional subalgebra
+of a field. Let $q_E$ denote the $E$-form with trace $q$.
+
+\begin{thm}\label{thm:fraction}
+The following statements hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $E$ is totally real and $d$ odd, $\dim M=eD$ and
+\[
+                  \rat\in\{0,1/[E:E_0]\}.
+\]
+If $\rat>0$ the value is exactly $1/[E:E_0]$. Thus
+$\rat>1/p$ suffices for Theorem~\ref{thm:main}(iii) when $p$
+is the smallest prime divisor of $e>1$. If $E_0=E$, any
+$\rat>0$ suffices.
+\item If $E$ is totally real and $d$ even, $\dim M=eD$.
+Let $F$ be the normal closure of $E$, and let $r$ be the rank
+over $\FF_2$ of the classes in $F^\times/F^{\times2}$ of the
+$e$ conjugates of
+\[
+                 \delta=(-1)^{d/2}\det q_E .
+\]
+Then $\rat$ is an integral multiple of
+$2^{-\max(0,e-1-r)}$. Any $\rat>0$ implies $\HC$ on all
+powers of $S$. If $r\ge e-1$, any $\rat>0$ implies (iii).
+This includes every $e=2$ with $\delta$ nonsquare, in
+particular $d\equiv2\bmod4$ for $e=2$.
+\item For CM $E$ one has $\dim M=2e(1-2^{-d})D$.
+Let $F$ be the normal closure of $E^+$ and let $r$ be the
+rank of the conjugate square classes of $\eta$ over $F$, where
+$E=E^+(\sqrt\eta)$. Put $s=r$ if $d$ is even, and
+$s=\min(r,e-1)$ otherwise. If
+\[
+        \rat>1-\frac{2^s(d+1)}{2(1-2^{-d})2^{ed}},
+\]
+then (iii) holds. For instance when $d=1$ and $r\ge e-1$,
+any $\rat>0$ suffices. There is also a test by paths, valid also
+in (b). In either case a connected graph of supported
+transitions suffices, with no condition on their number
+beyond connectivity.
+\end{enumerate}
+\end{thm}
+
+The graph, its weights and the exact formula for $\rat$ in
+(b) and (c) are in Section~\ref{sec:graph}. In particular the
+coarse bound in (c) is not a claim of optimality. The assertions
+are restrictions on possible defects, with no claim of examples
+of nonzero defects.
+
+\begin{thm}\label{thm:any}
+Suppose $E$ totally real. Assume for \emph{some} smooth
+projective curve $C$ that
+\begin{equation}\label{eq:curve}
+   (T\otimes H^1(C))\cap N^1H^3(S\times C)\ne0 .
+\end{equation}
+Equivalently there exists a nonzero algebraic correspondence
+from $T$ to $H^1(C)\otimes H^1(C')$ for some pair of curves.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $d$ is even, or if $E_0=E$, then $\HC$ holds on
+all powers of $S$.
+\item For $d$ odd one has
+\[
+                  2g(C)\ \ge\
+                 2^{[E:E_0](d-1)/2}.
+\]
+If $[E:\Q]>1$ is prime, $d$ odd, and
+$2g(C)<2^{e(d-1)/2}$, then (a) holds.
+\item If $E=\Q$, \eqref{eq:curve} alone gives (iii) of
+Theorem~\ref{thm:main}. For general real $E$, in the cases of
+(a), it gives (iii) if the two irreducible weight-one factors
+in a nonzero component of the correspondence use spin modules
+at every place and either $d$ is odd or $r\ge e-1$ in (b)
+of Theorem~\ref{thm:fraction}.
+\end{enumerate}
+\end{thm}
+
+\begin{thm}\label{thm:adjoin}
+Let $S_j$ be any finite list of projective K3 surfaces with
+$E_j=\Q$, each satisfying \eqref{eq:curve}, or equivalently
+one of the conditions of Theorem~\ref{thm:main}. Write
+$A_j=\KS(T(S_j))$. Then for any abelian variety $B'$ one has
+\[
+ \GHC(B')\quad\Longleftrightarrow\quad
+ \GHC\left(B'\times\prod_j S_j^{a_j}\times A_j^{b_j}\right)
+                    \qquad(a_j,b_j\ge0).
+\]
+The product assertion holds with an arbitrary single smooth
+projective curve in place of $B'$. One may include Hilbert
+schemes of points on the $S_j$. There is no independence
+condition on the surfaces or their Hodge groups.
+\end{thm}
+
+Here $\GHC(B')$ only concerns $B'$ itself. For instance one
+may adjoin the indicated factors to any product already known
+to satisfy $\GHC$ for which that product is abelian. The scope
+extends further by algebraic retractions.
+
+\paragraph{Relation with prior work.}
+The passage from \emph{exact} Clifford multiplication to ordinary
+and generalized HC on powers of $S$, including the volume tensors
+and recovery of real multiplication, is in
+\cite[Theorem 1.1 and Section 2]{Quad}. We include the argument
+needed here. For $S$ and $A$ together compare
+\cite[Theorems 1.1 and 1.2]{Full}, where the assumptions include
+both the specified map and ordinary HC for all powers of $S$.
+See Floccari \cite[Theorem 3.5]{Flo} for the equivalence of
+the two ordinary all-powers statements under the specified map.
+For curve sources and $E=\Q$ see \cite[Theorem A]{Curve}
+and the half-spin calculation for rank eight in
+\cite[Section 7]{Quad}. For $e=2$, $d=6$ compare
+\cite[Theorem B]{Twelve}, which uses splitting and a
+biquadratic center to obtain ordinary HC from a weak Kuga--Satake
+map. Our question concerns \emph{partial} geometric support,
+its dimension and how to recover all the maps. We will work
+with complex irreducibles and all multiplicities on a rational
+space. We make no splitting assumption and no assertion of
+priority. The research manuscripts are cited for comparison.
+No general algebraicity theorem for \eqref{eq:KS} is assumed.
+
+\section{Support and algebraic maps}\label{sec:support}
+
+By an algebraic map we mean the action of a rational algebraic
+correspondence in cohomology, with a Tate twist as needed.
+On complex constituents algebraicity means membership in the
+complex span of such maps after extension by zero. We use
+composition, external product, permutation, transposition with
+the cup pairing, and the following facts.
+\begin{itemize}
+\item The projector to $T$ is algebraic by the inverse divisor
+intersection matrix, the point class and the diagonal. The pairing
+on $T$ and its inverse tensor are algebraic.
+\item Projectors to degree one on curves and abelian varieties
+are algebraic, in the latter case by interpolation in a
+multiplication map. Hodge maps between these spaces are
+algebraic by the abelian variety description, using Jacobians
+for curves. The polarizations and inverse tensors are algebraic
+by the same description and the Poincar\'e bundle. In particular
+\emph{every} projector to a complex irreducible for the joint
+Hodge group on degree one, even within a multiplicity space,
+is algebraic in our convention. The complex commutant is the
+scalar extension of the rational one.
+\item Algebraic correspondences of degree $a$ take $N^b$ into
+$N^{a+b}$. Move the correspondence to intersect a support
+times the target properly and project the intersection.
+Equivalently use resolutions of supports and the projection
+formula, see \cite{AK,Del}. In particular a map from degree
+$j-2a$ into degree $j$ has image in $N^a$ for $a\ge0$.
+Inclusion in the complex span after scalar extension suffices
+for this conclusion on a rational space.
+\end{itemize}
+
+\begin{lem}\label{lem:lift}
+For $H=H^1(A')$ or $H^1(C)$, with $A'$ abelian and $C$ a
+curve, the intersection of $T\otimes H$ with $N^1$ in degree
+three is the sum of images of algebraic maps from degree one
+of curves with twist $(-1)$. Every Hodge map from degree one
+with this twist, of a curve or an abelian variety, into this
+intersection is algebraic.
+\end{lem}
+\begin{proof}
+For degree three the image with a divisorial support is
+generated by degree one of resolutions of its divisors via
+Gysin. This follows from purity of the target and lowest
+weight on homology of a proper variety, see
+\cite[Corollary 8.2.8]{Del}. Higher codimension gives zero.
+Degree one of a resolution is that of its Albanese, hence is
+supplied by curves, for example by a generating complete
+intersection curve and an isogeny splitting. Apply the algebraic
+projector to $T\otimes H$. A finite sum suffices by finite
+dimensionality. A Hodge map to its image lifts to the source
+by semisimplicity of polarizable Hodge structures. After
+untwisting this lift is algebraic by the assertion about
+degree one. The converse follows by support.
+\end{proof}
+
+The lemma also gives the equivalence in
+Theorem~\ref{thm:any} by transposing a degree-one factor using
+the two polarizations and $q$. Taking a curve generating $A$
+gives algebraic maps in both directions between its first
+cohomology and $P$ with composite the identity on $P$. These
+preserve $M^1$ and $N^1$ after tensoring with $T$, proving
+the curve assertion of Theorem~\ref{thm:main}.
+
+\begin{lem}\label{lem:adjoint}
+Suppose $M(1)$ is a summand of a finite sum of copies of $P$ as
+a Hodge structure. Then $N(1)$ is exactly the sum of images
+of the algebraic maps
+\[
+                         P\longrightarrow T(1)\otimes P.
+\]
+Equivalently one may compute the algebraic subspace among
+the maps $T(1)\otimes P\to P$, using adjoints. In particular
+$N=M$ if and only if \emph{every} Hodge map of the latter
+kind is algebraic.
+\end{lem}
+\begin{proof}
+Since $N\subset M$, the hypothesis and semisimplicity express
+$N(1)$ as a sum of Hodge images of $P$. Lemma~\ref{lem:lift}
+applies to each map. The adjoints use the algebraic bilinear
+pairings. Every Hodge map from $P$ lands in $M(1)$ by its
+Hodge types. This proves all assertions.
+\end{proof}
+
+We can take Hermitian adjoints on individual complex
+representations. Take the conjugate map and then the transpose
+with the rational bilinear polarizations. This gives the
+adjoint for the positive Hermitian metrics defined with the
+Weil operators, since a Hodge map intertwines those operators.
+Orthogonal splittings of multiplicities can be used. This
+operation preserves the complex span of algebraic maps even
+though the Weil operators themselves need not be algebraic.
+
+\section{The representations in degree three}\label{sec:rep}
+
+Use the connected Hodge group, generated over $\Q$ by the Hodge
+circle. By Zarhin \cite{Zar}, its complexification on $T(1)$ has
+the indicated form, with $i$ running over the $e$ real embeddings
+of $E^+$.
+\[
+\begin{array}{c|c|c}
+ &\text{group}&T(1)_\C\\\hline
+ E\text{ real}&\prod_i\SO(V_i)&\bigoplus_i V_i\\
+ E\text{ CM}&\prod_i\GL(V_i)&\bigoplus_i(V_i\oplus V_i^*)
+\end{array}
+\qquad \dim V_i=d .
+\]
+In the second row we have chosen one extension to $E$ at each
+place. Use the identity component of the inverse image under
+the spin covering for the joint action on $T(1)$ and $P$.
+Indeed the Hodge circle on the even Clifford algebra acts by
+left multiplication by the lift of the rotation in the
+distinguished two-plane. Its projection generates the group
+on $T(1)$ over $\Q$, and the spin covering has finite kernel.
+Thus the joint group has the same Lie algebra as the indicated
+inverse image. We keep the central Lie algebra in the CM case.
+The Lie algebra calculations give isomorphisms for the actual
+connected group when the modules have already been realized
+on it.
+
+\paragraph{Weight convention.}
+Use orthogonal coordinates on each orthogonal factor and
+diagonal coordinates on each general linear factor. On the
+distinguished factor the Hodge circle on $T(1)$ has nonzero
+weights $2,-2$, so it tests twice the first coordinate, up to
+sign, with the other places inactive. This includes $\SO_3$
+and $\SO_4$ in the usual spin conventions. For an irreducible
+rational summand with a complex highest weight $\lambda$, the
+Hodge level, that is, the maximum absolute difference of Hodge
+indices, is
+\begin{equation}\label{eq:level}
+  \ell=\begin{cases}
+       2\max_i\lambda_{i,1},&E\text{ real},\\
+       2\max_{i,j}|\lambda_{i,j}|,&E\text{ CM}.
+       \end{cases}
+\end{equation}
+Indeed all complex constituents are conjugate up to multiplicity,
+and every place can be brought to the distinguished one. The
+orthogonal Weyl group permits either sign on the first coordinate
+of an extremal weight, including in dimension four. The general
+linear Weyl group permits every coordinate there. Changing the
+chosen extension to $E$ negates and reverses the list. The
+extrema just given are unchanged by the remaining descent
+operations. For type $D_4$ the vector representation is defined
+over the field of the form, so descent fixes its node and can
+only interchange the two spin nodes. The formula follows from
+the weight polytope. In testing $M^1$ we always take the whole
+rational orbit.
+
+\paragraph{The full spin space.}
+Write $P_\C=\bigoplus_a S_a^{\oplus h}$, with $S_a$ an
+external tensor product indexed by the places.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For real $E$ and odd $d$, there is a single $a$ and
+$S_a$ is the product of the unique spin representations,
+of dimension $p=2^{e(d-1)/2}$ in total. Here $h=D/p$.
+\item For real $E$ and even $d$, $a\in\{0,1\}^e$ specifies one
+of the two half-spins at each place. Each product has dimension
+$p=2^{e(d/2-1)}$, and $h=D/(2^e p)$.
+\item For CM $E$ take $a\in\{0,\ldots,d\}^e$ and
+\[
+ S_a=\boxtimes_i \left(\bigwedge^{a_i} V_i\otimes
+           \det(V_i)^{-1/2}\right),\qquad
+ p_a=\dim S_a=\prod_i\binom d{a_i},\qquad h=D/2^{ed}.
+\]
+The half determinant notation refers to a weight on the
+covering group.
+\end{enumerate}
+Use the Clifford model by exterior multiplication and contraction
+on a maximal isotropic space \cite{FH,vG}. In even total dimension
+the even regular representation contains both half-spins with
+equal multiplicity. Their sum uses all sign patterns. In odd
+total dimension it contains copies of the unique spin. For a
+sum of odd blocks first take the isotropic pairs in each block.
+The remaining one coordinate per block contributes only a
+common multiplicity to the spin character on the product of the
+orthogonal tori. In the unitary case use the isotropic sum of the
+$V_i$ and the exterior algebra with the indicated shift. These
+calculations require no rational irreducibility assumption.
+
+\begin{lem}\label{lem:trans}
+In $T(1)\otimes P$ the summands giving $M(1)$ are as follows,
+with multiplicity one per indicated transition and per copy
+of the input $S_a$.
+\begin{itemize}
+\item For odd $d$ and real $E$ there is one copy of the same
+spin product in $V_i\otimes S_a$ for each $i$.
+\item For even $d$ and real $E$ there is one copy of $S_b$,
+where $b$ is obtained by flipping bit $i$ of $a$, in
+$V_i\otimes S_a$.
+\item For CM $E$ there is one copy of $S_{a+\ep_i}$ in
+$V_i\otimes S_a$, and one of $S_{a-\ep_i}$ in
+$V_i^*\otimes S_a$, whenever the indicated vertex exists.
+Here $\ep_i$ is the $i$th coordinate vector.
+\end{itemize}
+All other summands have level three on their rational orbit.
+In particular the hypothesis of Lemma~\ref{lem:adjoint}
+holds, and $\dim M$ is as in Theorem~\ref{thm:fraction}.
+\end{lem}
+\begin{proof}
+Apply the minuscule tensor rule to the spin factor and the
+vector highest weight. It gives the Clifford multiplication
+summand and the highest weight with first coordinate $3/2$.
+The first has all absolute coordinates $1/2$ and flips chirality
+in even dimension. Indeed add weights $(\pm1/2,\ldots,\pm1/2)$
+of the given spin factor to $(1,0,\ldots,0)$, retaining the
+dominant sums. In type $D$ the sign on the last coordinate is
+fixed by parity once the first sign has been chosen.
+This includes $D_2$. In type $B_1$ this is the two-summand
+$\SL_2$ rule. For the unitary factors use the exterior Pieri
+rule and its dual. Besides the exterior multiplication or
+contraction term, the remaining term, if present, has a
+coordinate $3/2$ or $-3/2$ after shifting. At an endpoint an
+unavailable transition contributes nothing. The minuscule
+rules also follow by multiplying the Weyl numerator by a
+single orbit of weights. A shifted weight on a wall contributes
+zero, and the other sums after adding the Weyl vector are
+strictly dominant since the added weights have simple coroot
+pairings at least $-1$. Formula~\eqref{eq:level} separates
+the indicated terms.
+
+All retained modules occur in $P_\C$. A rational simple in
+$M(1)$ with one such constituent has nonzero Hom to $P$ by
+scalar extension, hence embeds. In the real case the dimension
+count gives $eD$. In the CM case a vertex $a$ is counted with
+its degree in the grid. Thus the dimension is
+$h\sum_a p_a\deg(a)=2e(1-2^{-d})D$, by summing binomial
+coefficients.
+\end{proof}
+
+\section{Edges and paths}\label{sec:graph}
+
+Suppose $E$ is CM or $E$ is real and $d$ is even. Form the
+grid or cube on the vertices $a$ of Section~\ref{sec:rep}, with
+edges between vertices differing by one in just one coordinate.
+For an oriented edge $a\to b$ take the nonzero map
+\begin{equation}\label{eq:edge}
+       f_{ab}:T(1)_\C\otimes S_a\longrightarrow S_b
+\end{equation}
+of Lemma~\ref{lem:trans}, zero on all other inputs. It is unique
+up to scalar. We call the edge supported when this map is
+algebraic. In making this definition one must project only
+on the two copies of $P$ at first. The assertion that a pair
+$(a,b)$ selects a unique coordinate and input in $T(1)_\C$
+is crucial. We have not used the algebraicity of any of its
+place projections.
+
+\begin{prop}\label{prop:graph}
+Support is independent of the copies used and of orientation.
+Let $\cG$ be the resulting undirected subgraph with all vertices.
+Setting $p_a=p$ in the cube case, one has
+\begin{equation}\label{eq:count}
+         \dim N=h\sum_{\{a,b\}\in\cG}(p_a+p_b).
+\end{equation}
+Each connected component contains every edge of the original
+graph between its vertices. In particular $\rat=1$ is equivalent
+to connectivity of $\cG$.
+\end{prop}
+\begin{proof}
+All matrix units on the multiplicity spaces are algebraic by
+degree one. Given $f_{ab}$ take its Hermitian adjoint and
+contract the $T(1)$ leg using the algebraic pairing. This is
+a nonzero map in the reverse direction. It uses the dual input,
+which in the CM case interchanges $V_i$ and $V_i^*$. It is
+therefore a multiple of $f_{ba}$. By Lemma~\ref{lem:adjoint}
+the algebraic maps, decomposed using the matrix units on
+source and target, measure precisely the supported copies in
+Lemma~\ref{lem:trans}. The edge $a\to b$ contributes $h p_b$
+to $\dim N$. Together the two orientations give \eqref{eq:count}.
+
+Let an edge of the original graph have endpoints joined by a
+path of supported edges. Compose the maps along the path with
+one independent $T(1)$ input for each step, carrying along the
+other input factors. We can contract any two inputs by the
+inverse form on $T(1)$. No projection on an individual place
+is required. Up to nonzero scalars, the step maps act only
+on the indicated spin or exterior factor and as identity
+elsewhere. Thus at the level of linear maps we may group
+the steps by coordinate, preserving the order within each
+coordinate. At every coordinate cancel consecutive opposite
+steps by contracting their two inputs. For the cube these are
+two Clifford multiplications. In an orthonormal basis their
+contraction is a nonzero multiple of
+$\sum_{j=1}^d c(v_j)^2=d\,\one$.
+For the grid, on $\bigwedge^k V_i$ the two possible contractions
+are
+\[
+ \sum_{j=1}^d\iota_{v_j^*}(v_j\wedge-)
+       =(d-k)\one,\qquad
+ \sum_{j=1}^d v_j\wedge\iota_{v_j^*}=k\,\one ,
+\]
+where the first requires $k<d$ and the second $k>0$.
+The inverse form on $T(1)$ pairs exactly the required two
+inputs up to a nonzero scalar. The other terms vanish.
+Continue until each coordinate walk is monotone. Since the
+endpoints are adjacent, just one step remains. We have produced
+a nonzero multiple of its map by algebraic operations. This
+proves the component assertion. All vertices have positive
+dimension, and the original graph is connected, proving the
+last assertion.
+\end{proof}
+
+\paragraph{The fraction in the real even case.}
+All edges have the same weight, hence $\rat$ is the fraction
+of supported edges out of $e\,2^{e-1}$. The set of these edges
+is Galois invariant because algebraic maps in the present sense
+form the scalar extension of a rational subspace. The Galois
+action here is descent on cohomology vector spaces. In
+particular it requires no assertion about applying a field
+automorphism to cycles on $S$.
+
+Galois acts transitively on the directions. Over the normal
+closure $F$, the action on the vertices by translations has
+rank $r$. Indeed at each place the product of an orthogonal
+basis in the Clifford algebra has square the signed
+discriminant, up to choice of basis, and its two eigenvalues
+distinguish the half-spins. Their interchange is given by the
+quadratic character of that discriminant. This description
+also holds in dimensions four and eight. Adjoining all the
+square roots gives the asserted rank by elementary quadratic
+extension theory. Write $K\subset\FF_2^e$ for the translation
+group. The stabilizer in $K$ of an undirected edge of direction
+$i$ is $K\cap\langle\ep_i\rangle$. If $r<e$ this is zero,
+since a single coordinate vector in $K$ would give all of
+them by conjugation. Otherwise it has order two. The number
+of supported edges in each direction is therefore a multiple
+of $2^{\min(r,e-1)}$ and is the same in all directions.
+This proves the divisibility in Theorem~\ref{thm:fraction}(b).
+For a quadratic field with nonsquare signed discriminant the
+normal closure is already $E$ and $r\ge1$. For $d\equiv2\bmod4$
+the discriminant is negative at every real place.
+
+\paragraph{The CM bound.}
+In each direction the weight of the edge from coordinate $k$
+to $k+1$ is
+\[
+       \binom {d+1}{k+1}\prod_{j\ne i}\binom d{a_j}\ge d+1 .
+\]
+Over the normal closure of $E^+$ the group of coordinate
+reversals $a_j\mapsto d-a_j$ has rank $r$, by the same
+square-root description applied to $\eta$. In fact swapping
+the chosen extension to $E$ negates and reverses the highest
+weight, interchanging the exterior powers with complementary
+indices. For $d$ odd no vertex coordinate is fixed by reversal,
+so the stabilizer of an unordered edge in direction $i$ is
+contained in $\langle\ep_i\rangle$ and is trivial if $r<e$.
+This gives at least $2^{\min(r,e-1)}$ edges in its orbit.
+For $d$ even reversal in direction $i$ cannot preserve the edge,
+since $k$ and $k+1$ are not complementary. The stabilizer has
+order at most $2^t$ if $t$ of the other coordinates equal
+$d/2$. The edge weight is then at least
+$(d+1)\binom{d}{d/2}^t\ge(d+1)2^t$. Thus in either case the
+weight of the orbit is at least $(d+1)2^s$.
+
+A missing edge forces such an orbit missing in every direction
+by Galois transitivity on embeddings of $E^+$. Thus
+$\dim(M/N)$ is zero or at least $he(d+1)2^s$. Dividing by
+$\dim M$ gives (c). Formula
+\eqref{eq:count} also allows tests with the actual orbits of
+edges. For example, when $d=1$ this is again a cube, with
+coordinate reversal given by interchange of the two extensions
+to $E$ at the respective place.
+
+\section{Odd rank and arbitrary curves}\label{sec:odd}
+
+\subsection{A trace calculation}
+
+Let $E$ be real. We use a slightly more general situation than
+for $P$. Suppose that for a joint Hodge group acting on $T$ and
+two weight-one spaces we have fixed irreducible submodules
+$U,W$ on the weight-one sides. Assume the Hodge maps from
+$T(1)_\C\otimes U$ to $W$ are spanned by maps $f_i$, one for
+each $i$ in some index set $I$, supported on $V_i$ and
+injective as maps $V_i\to\Hom(U,W)$. Here being supported on
+$V_i$ just means zero on the other direct summands. Use
+orthogonal multiplicity splittings. Denote the algebraic
+coefficient space by
+\[
+ \mathcal L=\left\{x\in\C^I:\sum_{i\in I} x_i f_i
+                    \text{ is algebraic}\right\}.
+\]
+It is stable under the coordinate action of
+$E_0\otimes_\Q\C$, by precomposition on $T$. As a subalgebra
+of $E\otimes_\Q\C$ this is the space of tuples constant on the
+fibers of
+\begin{equation}\label{eq:blocks}
+           \Hom(E,\C)\longrightarrow\Hom(E_0,\C).
+\end{equation}
+
+\begin{lem}\label{lem:block}
+For every $x\in\mathcal L$ its nonzero coordinates form a union
+of fibers of \eqref{eq:blocks}. On each fiber the projected
+coefficient space has dimension at most one, with zero values
+understood outside $I$.
+\end{lem}
+\begin{proof}
+Regard the map for $x$ as
+$F_x:T(1)_\C\to\Hom(U,W)$. The endomorphism
+$F_x^\dagger F_y$ is algebraic for all $x,y\in\mathcal L$
+by the Hermitian adjoint observation, using the weight-one
+pairings to contract the two Hom legs. It lies in
+$E_0\otimes\C$. To justify this last assertion, the algebraic
+subspace of endomorphisms of $T$ is the scalar extension of
+the rational image under the algebraic $T$-projectors. That
+image is precisely $E_0$. On $V_i$ the endomorphism acts by
+$c_i\bar x_i y_i$ with $c_i>0$, by Schur's lemma and the
+injectivity hypothesis. With $y=x$ its support is therefore
+a union of fibers. On any fiber where $x$ is nonzero the
+ratios $y_i/x_i$ are constant by dividing the two tuple
+identities. This gives the dimension bound.
+\end{proof}
+
+For odd $d$ take $U=W=S_a$ from the unique spin product in $P$.
+Lemma~\ref{lem:trans} gives exactly the required one-dimensional
+maps at all $e$ places. Their nonzero linear combinations are
+injective on each place with nonzero coefficient by irreducibility
+of $V_i$. By the matrix units on $P$, the algebraic coefficient
+space is the same between any two copies with fixed
+identifications. The union of its nonzero coordinate sets is
+Galois stable, since this is exactly the set of places where
+some algebraic map $T(1)\otimes P\to P$ is nonzero. Hence
+it is empty or full. In the full case one can project to each
+fiber by $E_0\otimes\C$, so
+$\dim\mathcal L=[E_0:\Q]$ by Lemma~\ref{lem:block}.
+With $p$ and $h$ as above, Lemma~\ref{lem:adjoint} gives
+\[
+       \dim N=hp\dim\mathcal L .
+\]
+Indeed for a fixed copy of the input spin product in
+$T(1)\otimes P$ the target multiplicity space in $M(1)$ has
+dimension $e$, and the independent adjoint images have
+multiplicity $\dim\mathcal L$. This proves the fraction
+in Theorem~\ref{thm:fraction}(a).
+
+\subsection{Spin factors for two arbitrary curves}
+
+Assume \eqref{eq:curve}. Let $H,H'$ be the degree-one
+cohomologies of the two curves and take an algebraic map
+$T(1)\otimes H\to H'$ or its adjoint, choosing $H=H^1(C)$.
+The joint Hodge group is reductive. Its complex Lie algebra
+is the direct sum of an ideal mapping isomorphically to
+$\bigoplus_i\mathfrak{so}(V_i)$ and the kernel $\mathfrak k$
+of projection. Indeed the quotient is semisimple, and the
+complement is the sum of its lifting simple ideals. This
+splitting is defined over $\Q$ as a splitting into the kernel
+and its semisimple complement, with the individual places
+permuted under descent. Work in irreducible complex factors
+$U$ of $H$ and $W$ of $H'$ with nonzero induced map, using
+algebraic projections on degree one.
+
+\begin{lem}\label{lem:partial}
+At each $i$ such a factor of $H$ or $H'$ uses either the trivial
+representation or a spin representation, one half-spin when
+$d$ is even. The subsets of nontrivial places for $U,W$ coincide,
+and their $\mathfrak k$-modules agree. When $d$ is even the
+half-spin patterns differ at exactly one place and the map
+uses only that place. When $d$ is odd the two modules are
+isomorphic and the possible maps have one coordinate per
+nontrivial place. If the subset is full then the kernel acts
+trivially and the two representations occur in $P_\C$.
+\end{lem}
+\begin{proof}
+The Hodge weights on degree one have spread at most two.
+For an embedding moved to the distinguished place by descent,
+the projection of the Hodge circle to its orthogonal Lie
+algebra has weight spread $4\lambda_1$ on the corresponding
+factor, by the Weyl group argument of \eqref{eq:level}.
+Spreads on external tensor products add. Thus $\lambda_1\le1/2$
+at every place, giving exactly the stated possibilities by
+the spin weight lattice. For dimension four this uses the two
+simple ideals together, with a simultaneous nonzero projection
+of the Hodge circle to both. It permits either of the two
+half-spins but not their product.
+
+For a nonzero map on $V_i$, all factors outside $i$ must agree
+by Schur's lemma, including the kernel representation. At $i$
+neither side can be trivial, since the other would then have
+to be the vector representation. The tensor rule of
+Lemma~\ref{lem:trans} gives the claims about the maps. If
+every place is used, the active spin factor already uses both
+weights $1,-1$. All weights of the kernel component of the
+circle on the other tensor factor are therefore zero. This
+holds on every conjugate as well. To see that the entire kernel
+Lie algebra acts trivially, take the rational isotypic summand
+containing $U$. The annihilator in the rational kernel of
+this summand is an ideal, and after quotient by it the Hodge
+circle has zero kernel component. Equivalently, in the connected
+joint group the subalgebra consisting of the semisimple
+complement and this annihilator contains the circle differential.
+It is the Lie algebra of a rational algebraic subgroup: take
+the product of the lifting simple factors and the kernel of
+the action on that summand inside the original kernel. The
+minimality of the Hodge group forces the assertion. Apply this
+argument also to $W$. In the joint group with $P$ adjoined
+there is only a finite change over the previous group, by
+the spin covering. Thus the full spin products in question
+are actual constituents of $P_\C$ as claimed.
+\end{proof}
+
+If $d$ is odd, Lemma~\ref{lem:block} now shows that the common
+nontrivial subset contains a fiber of size $[E:E_0]$. The
+dimension of $U$ is at least $2^{[E:E_0](d-1)/2}$. This proves
+Theorem~\ref{thm:any}(b), including its subfield consequence.
+
+\subsection{Ordinary Hodge classes from one place}\label{sec:ordinary}
+
+Suppose first that $d$ is even. The map between $U,W$ from
+Lemma~\ref{lem:partial} uses only one place $i$. Applying
+Lemma~\ref{lem:block} gives $[E:E_0]=1$. In case $d$ is odd
+and $E_0=E$ we can isolate any of the nonzero place components
+by precomposition. In either case we have an algebraic map
+\[
+               V_i\longrightarrow\Hom(U,W)
+\]
+extended by zero on the other places. Its reverse, formed as
+in Proposition~\ref{prop:graph}, is algebraic as well. On the
+spin factors these are Clifford multiplication up to scalar,
+with identity on the other factors after equivariant
+identifications. In odd dimension the two factors are
+isomorphic and the unique spin can be extended to a module for
+the full complex Clifford algebra by either choice of the
+volume scalar. Identify $U,W$ by an algebraic weight-one Hom
+in this case.
+
+Alternate the $d$-fold composition, alternating the two
+directions when $d$ is even, and take its trace. On an
+orthonormal basis of $V_i$ it gives a nonzero multiple of the
+trace of the Clifford volume element. This element acts by a
+nonzero scalar on the chosen half-spin in even dimension or
+on the chosen extension in odd dimension, since it commutes
+with the even Clifford algebra and is invertible. We obtain
+the volume tensor of $V_i$ by algebraic operations, identifying
+a tensor and its dual by $q$. Its conjugates in the scalar
+extension of the rational algebraic subspace give the other
+places. All pairings are algebraic by $E_0=E$ and $q$.
+The first fundamental theorem for the special orthogonal group
+now gives all invariants on tensors of $T$, place by place
+\cite[Theorem 2.16]{Var}. Taking rational classes gives ordinary
+HC on every power of $S$, since its other cohomology is Tate
+and algebraic. This proves Theorem~\ref{thm:any}(a).
+By Lemma~\ref{lem:lift}, a nonzero $N$ also gives such a pair
+of curves, after pulling a degree-one factor back to a
+generating curve. This proves the ordinary assertion of
+Theorem~\ref{thm:fraction}(b).
+
+In the full-subset case the two factors can be transferred to
+$P$ by degree-one Hom by Lemma~\ref{lem:partial}. The nonzero
+map then gives $\rat>0$. The fractions already proved force
+$\rat=1$ in the cases of Theorem~\ref{thm:any}(c), in particular
+when $e=1$ and $E=\Q$. This proves (c) subject only to the
+equivalence of Theorem~\ref{thm:main}.
+
+\section{From exact multiplication to all powers}
+
+We complete Theorem~\ref{thm:main}. Implication (iii) to (i)
+is immediate. For (i) to (ii), apply Lemmas~\ref{lem:adjoint}
+and \ref{lem:trans} to the evaluation map of \eqref{eq:KS}.
+We give details of the implication (ii) to (iii) to separate
+the exact input from arbitrary nonzero maps. This step uses
+the ideas of \cite[Section 2]{Quad} and \cite{Full}.
+
+\subsection{Recovering the place projections}
+
+Temporarily give $\Cl^-(T,q)$ the weight-one structure by the
+same left action as on $P$. It is isomorphic to $P$ via right
+multiplication by $w$. Work with
+$P'=P\oplus\Cl^-(T,q)$ as two copies of $P$. Under (ii),
+\[
+                   T(1)\otimes P'\to P',\qquad
+                          (v,a)\mapsto va
+\]
+is algebraic. Indeed on even inputs this is \eqref{eq:KS}
+followed by right multiplication by $w^{-1}$, and on odd
+inputs one uses the same argument commuting the right
+multiplication past the left multiplication.
+
+In the real case fix a Clifford volume element $\omega_i$ of
+$V_i$, the product of the vectors of an orthonormal basis.
+Left multiplication by $\omega_i$ is a complex Hodge
+endomorphism of $P'$ because its conjugation transform under
+the spin action is the volume tensor of $V_i$, invariant under
+the corresponding special orthogonal group. It is therefore
+algebraic by degree one, even when it interchanges the two
+copies of $P$. In the Clifford algebra one has
+\begin{equation}\label{eq:vol}
+        \omega_i v\omega_i^{-1}
+         =(-1)^{d-1}v_i+(-1)^d\sum_{j\ne i}v_j,\qquad
+                         v=\sum_j v_j .
+\end{equation}
+Consequently left multiplication by $v_i$ is an algebraic
+linear function of $v$, by adding the original map and the
+conjugate with the appropriate sign and dividing by two.
+To return to $T(1)$ use the trace pairing. The trace of
+$L_u L_v$ on $P'$ is $(\dim P')q(u,v)$ by the Clifford
+anticommutator and cyclic invariance. Pairing with the original
+map therefore gives the actual $i$th projector on $T(1)_\C$.
+This recovers $E_0=E$ by descent. The alternating volume
+construction of Section~\ref{sec:ordinary} now gives ordinary
+HC for all powers of $S$. Alternatively the trace of
+$L_{\omega_i}^{-1}$ times the alternating product of projected
+multiplications directly gives the nonzero volume functional
+on $V_i$.
+
+In the CM case the $E$-action is algebraic by Buskin \cite{Bus}
+since elements of norm one span the CM field over $\Q$.
+For the spanning statement choose a nonzero imaginary
+$\alpha$ with $\bar\alpha=-\alpha$ and generic
+$b\in E^+$. The element $(1+b\alpha)/(1-b\alpha)$ has distinct
+values at all embeddings: the equalities to be avoided are
+proper rational linear conditions on $b$ after applying the
+inverse fractional transformation. Thus it generates $E$
+and all its powers have norm one. These elements are Hodge
+isometries of $T$ and extend by identity on divisors. By the
+first fundamental theorem for the general linear group the
+pairings between $V_i$ and $V_i^*$ now give all invariants.
+This is the usual CM endomorphism argument for K3 powers,
+see \cite{Var}.
+
+\subsection{Ordinary invariants with the abelian variety}
+
+There is an algebraic surjection from a finite sum of powers
+of $T(1)$ onto $\End(P')$. Here and below a zeroth tensor
+power is allowed. In fact the maps
+\[
+        (v_1,\ldots,v_j)\longmapsto L_{v_1}\cdots L_{v_j}R_b
+\]
+are algebraic, since every fixed right multiplication $R_b$
+commutes with the left spin action. When $\dim T$ is even the
+complex Clifford algebra is a matrix algebra, and the left and
+right multiplications span all endomorphisms. In odd dimension
+the full complex algebra has two matrix blocks. The parity
+automorphism interchanges the blocks, commutes with the even
+spin action, and hence is algebraic on degree one. Compose
+also with that automorphism to obtain all the off-block maps.
+Products of at most $\dim T$ vectors span the algebra by the
+Clifford relations. This proves the rational surjectivity by
+extension of scalars, using a rational basis of right factors.
+
+Projecting gives the same conclusion for $\End(P)$. An even
+number of copies of $P$ in a tensor can therefore be supplied,
+up to Tate twist, by tensors of $T$, via the polarization.
+An odd number cannot contribute a Hodge class by weight.
+Every invariant lifts invariantly through the indicated
+surjections by reductivity. Thus all Hodge classes in tensors
+of $T,P$ are algebraic. Cohomology of $A$ is generated by
+degree one, with exterior powers obtained by cup product, and
+the other K3 summands are algebraic Tate structures. This
+gives $\HC$ on every $S^a\times A^b$. It also recovers
+algebraicity of all the Hodge maps of Lemma~\ref{lem:adjoint}.
+
+\subsection{The degree of a source}
+
+For clarity we give the highest-weight argument including
+the half-integral case of \cite{Full}. Take a rational simple
+$U$ in degree $j$ of $X=S^a\times A^b$. Let $\ell$ be its
+level. Up to twist $U$ occurs in a tensor power of $P$, by
+\eqref{eq:KS} and the polarization. Choose one complex
+highest weight $\lambda$. Its coordinates are either all
+integers or all half-integers with fractional part $1/2$,
+since each spin slot uses all signs of $1/2$ at all places,
+as a union over the available constituents. By \eqref{eq:level}
+each coordinate is between $-\ell/2$ and $\ell/2$, and
+\[
+                  b_{i,k}=\ell/2+\lambda_{i,k}
+                   \quad\text{lies in }\{0,\ldots,\ell\}.
+\]
+Express the weight as a sum of $\ell$ spin weights. In position
+$(i,k)$ use $+1/2$ for the first $b_{i,k}$ steps and $-1/2$
+afterwards. In a type $D$ block with negative last coordinate
+do this for its absolute value and negate that entire column.
+Each step is a weight of an available minuscule constituent of
+$P_\C$. For unitary factors choose the exterior degree equal
+to the number of plus signs in the step, and for even
+orthogonal factors choose chirality by the parity of the signs.
+
+All partial sums are dominant. Before the possible column
+negation the partial coordinate after $t$ steps is
+$\min(t,b_{i,k})-t/2$, which preserves weak order and is
+nonnegative whenever the final coordinate is nonnegative.
+For type $D$ the last absolute value satisfies the same
+comparison with the preceding coordinate. The minuscule tensor
+rule now produces $\lambda$ inside $P_\C^{\otimes\ell}$
+by induction. This includes $\ell=0$ with the empty product.
+Consequently the rational structure $U((j-\ell)/2)$ is a
+quotient of $P^{\otimes\ell}$: a complex nonzero Hom gives
+a rational nonzero Hom by descent, and the target is simple.
+The map onto $U$, with the twist restored, extends by the
+K\"unneth projection from $H^\ell(A^\ell)$. Ordinary HC
+on the product with $X$ makes this map algebraic by Poincar\'e
+duality. It follows that $U$ lies in $N^{(j-\ell)/2}$.
+Splitting $M^c$ into simples proves (iii) since always
+$N^c\subset M^c$ by resolution of supports.
+
+For the stated additional factors, an abelian isogeny splitting
+gives an algebraic retraction on cohomology. The theorem of
+de Cataldo and Migliorini \cite{dCM} gives the Hilbert scheme
+as a motivic summand of sums of Tate shifts of powers of the
+surface. In both cases apply inclusion and retraction, shifting
+both coniveau indices by the degree of the maps. This completes
+the proofs of the three theorems.
+
+\section{Adjoining a surface with rational endomorphism field}
+
+We prove Theorem~\ref{thm:adjoin}. We first record the support
+argument for independent actions. Let $X,Y$ satisfy $\GHC$
+and suppose their joint Hodge Lie algebra on cohomology is
+the direct sum of the respective images. Assume that in each
+rational simple on $X$, \emph{each} complex constituent has both
+extreme circle weights $\pm\ell_X$, where $\ell_X$ is the
+level of that simple. Then $X\times Y$ satisfies $\GHC$.
+Indeed take a pair of rational simples, of degrees $s,t$ and
+levels $\ell_X,\ell_Y$. Each complex constituent of their
+product is a tensor of complex irreducibles. For any rational
+simple therein, start with one such tensor and conjugate the
+second factor to one attaining an extreme of absolute value
+$\ell_Y$. The first factor still has both extremes by
+assumption. Thus the level of the resulting rational simple
+is exactly $\ell_X+\ell_Y$. The product of supports for the
+two original simples already has codimension at least
+\[
+                  (s-\ell_X)/2+(t-\ell_Y)/2 .
+\]
+This suffices for the entire tensor. Decompose by K\"unneth
+and into rational simples. The projections here need only be
+Hodge maps, since supports were obtained for the full tensors
+and finite sums use unions. This proves the assertion. It also
+works for a single summand on the second side if that summand
+is already supported in its required step.
+
+Take one of the surfaces with $E=\Q$ and write $A$ for its
+Kuga--Satake variety. The equivalence with \eqref{eq:curve}
+in the statement follows from Theorem~\ref{thm:any} and,
+in reverse, the nonzero specified map restricted to generating
+curves. On any $S^a\times A^b$ the condition about both
+extreme weights holds by \eqref{eq:level}, since there is
+only one orthogonal place. Consider the joint group with
+$H^1(B')$. As in Lemma~\ref{lem:partial}, every irreducible
+complex constituent of $H^1(B')$ using the orthogonal Lie
+algebra at all must be a spin module there. The two-weight
+argument then kills the residual kernel on that constituent
+and its rational isotypic summand. This includes dimension
+four, where using just one of the two $\mathfrak{sl}_2$
+ideals gives one of the available half-spins. Thus every
+rational simple using this ideal or either ideal in dimension
+four occurs in $P$ by descent. There is a splitting up to
+isogeny
+\[
+                   B'\sim B_1\times B_2
+\]
+where $B_1$ is a factor of a power of $A$ and the orthogonal
+Lie algebra acts trivially on $H^1(B_2)$. This uses only the
+degree-one correspondence theorem. The joint Lie algebra on
+$S^a\times A^b\times B_1$ and $B_2$ is therefore a direct sum
+of the images, with the first image entirely from the spin
+cover. Indeed the complementary ideal acts trivially on the
+first space and the lifting orthogonal ideal acts trivially
+on the second.
+
+If $B'$ satisfies $\GHC$, so does $B_2$ by inclusion and
+retraction. Apply the preceding support argument to conclude
+for $B'\times S^a\times A^b$. In particular the operation of
+adjoining \emph{only} powers of $A$ preserves $\GHC$ for an
+abelian variety. Iterate this last assertion for the finite
+list, with arbitrarily many copies of each $A_j$. To restore
+all the $S_j$, use that their $T$ projectors are algebraic
+retracts of $P_j^{\otimes2}$. In fact \eqref{eq:KS} has an
+algebraic left inverse by the trace calculation, using right
+multiplication by $w^{-1}$ on the two copies in the construction
+with $P'$. More directly,
+\[
+             \Tr_P(\mu(v)\mu(u))=D\,q(w,w)q(v,u),
+\]
+by taking the trace of the Clifford anticommutator. All other
+summands of the surfaces are Tate. Tensor the inclusions and
+retractions and shift the coniveau steps accordingly. The
+reverse implication is projection onto the original factor
+by a point section. The motivic decomposition of Hilbert
+schemes gives the additional assertion.
+
+For the assertion about a single curve, a step of adjoining
+$A$ may be made to $C\times B'$ if one knows the result on
+$C\times B'$ for the given $B'$. Here a small qualification
+in the argument is useful. Split both $H^1(C)$ and $H^1(B')$
+by the orthogonal ideal as above. On the residual curve
+summand times $B_2$ the needed supports are inherited by
+algebraic projection from $C\times B'$. For the summand using
+the spin ideal, the curve leg is a summand of copies of $P$,
+so the result follows from $B_2$ and the first-factor argument.
+The degree-zero and degree-two curve legs are Tate. This proves
+the induction step without assuming $\GHC$ on the entire
+Jacobian. Start with $C$ and $B'$ a point, and restore the
+surface factors as above.
+\hfill$\square$
+
+\section{Tests and scope}
+
+\paragraph{A degree-three formulation.}
+If generalized HC in degree three holds on all threefolds
+$S\times C$, then the mixed conclusions for one arbitrary
+$S$ in Theorem~\ref{thm:main} follow. The same conclusion
+follows from ordinary HC in degree four on $S\times C\times C$
+for a curve generating its $A$. Indeed pull the specified
+tensor back to the two curves and apply the isogeny retractions.
+For illustration, the isometric embedding condition of
+\cite[Theorem 5.11]{Flo} gives the specified correspondence,
+and the same is stated for the quadratic locus of
+\cite[Theorem 1.2]{Quad}. The latter is a separate research
+manuscript. No use is made of the withdrawn general
+Kuga--Satake claim \cite{Withdraw}.
+
+\paragraph{What has to be found.}
+For even $d$ and real $E$ the precise task on $S\times C$
+can be stated using a spanning tree. Take a degree-one copy
+of $P$ on $C$. It suffices for the complexification of the
+divisor-supported image on $S\times C$ to contain, for each
+edge of a spanning tree, a single copy of the corresponding
+summand in Lemma~\ref{lem:trans} in one orientation, with
+a fixed input vertex. Indeed the copy defines a Hodge-group
+map in the scalar extension of rational Hom, so
+Lemma~\ref{lem:lift} and projection give the edge. The same
+criterion applies to the CM grid. Conversely under (iii) all
+of these copies are supported. Just exhibiting the theoretical
+complex representations does not establish this geometric
+condition.
+
+The attached \texttt{check\_support.py} checks the cut and
+orbit counts in small dimensions, the cancellation coefficients,
+the degree-three dimensions and the dominant partial sums.
+These are consistency tests. The results do not produce
+the needed divisors for all K3 surfaces or resolve generalized
+HC for arbitrary smooth projective varieties.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration}. \arx{math/0501347}.
+\bibitem{Bus} N. Buskin, \emph{Every rational Hodge isometry
+between two K3 surfaces is algebraic}, J. Reine Angew. Math. 755
+(2019), 127--150. \arx{1510.02852}.
+\bibitem{dCM} M. A. A. de Cataldo and L. Migliorini,
+\emph{The Chow groups and the motive of the Hilbert scheme
+of points on a surface}, J. Algebra 251 (2002), 824--848.
+\arx{math/0005249}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\bibitem{Flo} S. Floccari, \emph{K3 surfaces associated with
+varieties of generalized Kummer type}. \arx{2501.02315v2}.
+\bibitem{FH} W. Fulton and J. Harris, \emph{Representation theory:
+a first course}, Graduate Texts in Mathematics 129, Springer (1991).
+\bibitem{vG} B. van Geemen, \emph{Real multiplication on K3
+surfaces and Kuga Satake varieties}. \arx{math/0609839}.
+\bibitem{Var} M. Varesco, \emph{The Hodge conjecture for powers
+of K3 surfaces of Picard number 16}. \arx{2203.09778}.
+\bibitem{Zar} Yu. G. Zarhin, \emph{Hodge groups of K3 surfaces},
+J. Reine Angew. Math. 341 (1983), 193--220.
+
+\medskip
+\noindent\emph{Research manuscripts and status notices, 2026.}
+
+\bibitem{Quad} OpenAI, \emph{Algebraic Kuga--Satake
+correspondences and Hodge conjectures on a K3 quadratic locus},
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Algebraic-Kuga-Satake-correspondences-and-Hodge-conjectures-on-a-K3-quadratic-locus-September-30-2026/paper.pdf}
+{30 September 2026}, Theorems 1.1 and 1.2, Sections 2 and 7.
+\bibitem{Full} \emph{Full-spin domination and generalized Hodge
+support for K3 surfaces}. \rs{36}{3}.
+\bibitem{Curve} \emph{Products of curves and the determinant
+class: the Hodge conjecture for all powers of K3 surfaces with
+trivial endomorphism field that receive a curve-product
+correspondence}. \rs{99}{1}.
+\bibitem{Twelve} \emph{Kuga--Satake varieties of rank-twelve K3
+surfaces with real multiplication: the determinant follows from
+the Kuga--Satake Hodge conjecture, and Weil classes cannot
+replace it}. \rs{113}{1}.
+\bibitem{Withdraw} OpenAI, \emph{Algebraicity of Kuga--Satake
+correspondences for K3 surfaces}, 3 October 2026.
+\href{https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Algebraicity-of-Kuga-Satake-Correspondences-for-K3-Surfaces-October-3-2026/README.md}{Withdrawal notice of 6 October 2026}.
+\end{thebibliography}
+\end{document}
