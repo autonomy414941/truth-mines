@@ -20,9 +20,9 @@ Connects the smooth double-null chart frame `(E₄_field, E₁_field, E₂_field
 `SphericalCollarChart.lean` to the intrinsic second fundamental form `H.χ_incoming` and the
 Riemann tidal scalar `psi_tf` in `SphericalSpin2CauchyHorizon4`:
 
-1. Coordinate-free 4D unpolarized null tidal shear propagation (`unpolarized_tidal_shear_propagation4`
-   and linear-reparameterization `unpolarized_tidal_shear_propagation4_scaled`), proved directly from
-   `TruthMines.Core.Geometry.Lorentzian.CurvatureTensor` with zero legacy dependencies.
+1. Coordinate-free 4D unpolarized null tidal shear propagation and arbitrary real scaled curve
+   velocity (`hasDerivAt_psiChi4_along_scaled_null`), shared with StrongCosmicCensorship through
+   the intrinsic Core `NullOptics.ScreenPropagation4` proof.
 2. Pair-exchange symmetry of `CurvatureOperator.loweredRiemann` and exact sign bridge
    `psiAlphaTf4 = -psi_tf` at every point `q = H.Φ u v ϑ`.
 3. Koszul + `flow_bv` Clairaut identification `g(∇_{∂_A} E₄_field, ∂_B) = H.χ_incoming u v ϑ w_A w_B`,

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Minkowski
+public import TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic.LinearCombination
@@ -28,25 +29,30 @@ open Schwinger
 
 local notation "S3" => EuclideanSpace ℝ (Fin 3)
 
-/-- Spatial component of a genuine four-coordinate point. -/
-@[expose] def spatialPart (x : Euclidean4) : S3 := WithLp.toLp 2 (fun j => x j.succ)
+/-- Spatial component of a genuine four-coordinate point, shared with the continuous
+Lorentzian chart geometry. -/
+@[expose] def spatialPart (x : Euclidean4) : S3 :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4 x
 
 /-- Insert a time coordinate in the actual Euclidean coordinate space. -/
-@[expose] def spacetimePoint (t : ℝ) (z : S3) : Euclidean4 := WithLp.toLp 2 (Fin.cons t (fun i => z i))
+@[expose] def spacetimePoint (t : ℝ) (z : S3) : Euclidean4 :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4 t z
 
-@[simp] theorem spacetimePoint_time (t : ℝ) (z : S3) : spacetimePoint t z 0=t := rfl
+@[simp] theorem spacetimePoint_time (t : ℝ) (z : S3) : spacetimePoint t z 0=t :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_zero t z
 
-@[simp] theorem spatialPart_point (t : ℝ) (z : S3) : spatialPart (spacetimePoint t z)=z := by
-  ext i
-  rfl
+@[simp] theorem spatialPart_point (t : ℝ) (z : S3) : spatialPart (spacetimePoint t z)=z :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_joinTimeSpatial4 t z
 
 @[simp] theorem spacetimePoint_decompose (x : Euclidean4) :
-    spacetimePoint (x 0) (spatialPart x)=x := by
-  ext i
-  exact Fin.cases rfl (fun _=>rfl) i
+    spacetimePoint (x 0) (spatialPart x)=x :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_spatialProj4 x
 
-@[simp] theorem spatialPart_add (x y : Euclidean4) : spatialPart (x+y)=spatialPart x+spatialPart y := rfl
-@[simp] theorem spatialPart_smul (r : ℝ) (x : Euclidean4) : spatialPart (r • x)=r • spatialPart x := rfl
+@[simp] theorem spatialPart_add (x y : Euclidean4) : spatialPart (x+y)=spatialPart x+spatialPart y :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_add x y
+
+@[simp] theorem spatialPart_smul (r : ℝ) (x : Euclidean4) : spatialPart (r • x)=r • spatialPart x :=
+  TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_smul r x
 
 theorem minkowskiSq_time_space (x : Euclidean4) :
     minkowskiSq x=x 0^2-‖spatialPart x‖^2 := by

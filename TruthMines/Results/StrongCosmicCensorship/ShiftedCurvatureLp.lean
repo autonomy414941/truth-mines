@@ -66,14 +66,13 @@ export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
 lemma joinTimeSpatial4_add_time (y₀ t : ℝ) (y' : Vec3) :
     joinTimeSpatial4 (y₀ + t) y' = joinTimeSpatial4 y₀ y' + t • basisVec4 0 := by
   ext a
-  fin_cases a <;> simp [joinTimeSpatial4, mkVec4, basisVec4_apply]
+  refine Fin.cases ?_ (fun i => ?_) a <;> simp [basisVec4_apply]
 
 lemma joinTimeSpatial4_add_spatial (y₀ t : ℝ) (y' : Vec3) (i : Fin 3) :
     joinTimeSpatial4 y₀ (y' + t • basisVec3 i) =
       joinTimeSpatial4 y₀ y' + t • basisVec4 i.succ := by
   ext a
-  fin_cases i <;> fin_cases a <;>
-    simp [joinTimeSpatial4, mkVec4, basisVec3, basisVec4_apply]
+  refine Fin.cases ?_ (fun j => ?_) a <;> simp [basisVec3, basisVec4_apply, PiLp.single_apply]
 
 export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (joinTimeSpatialCLE4)
 
@@ -581,11 +580,11 @@ lemma norm_basisVec3 (i : Fin 3) : ‖basisVec3 i‖ = 1 := by
 lemma dist_joinTimeSpatial4_sq (a₁ a₂ : ℝ) (z₁ z₂ : Vec3) :
     dist (joinTimeSpatial4 a₁ z₁) (joinTimeSpatial4 a₂ z₂) ^ 2 =
       (a₁ - a₂) ^ 2 + dist z₁ z₂ ^ 2 := by
-  rw [dist_eq_norm, dist_eq_norm, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq,
-    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
-    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
-  simp [Fin.sum_univ_four, Fin.sum_univ_three, joinTimeSpatial4, mkVec4]
-  ring
+  rw [dist_eq_norm, dist_eq_norm, TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.norm_sq_vec4_split]
+  have hsp : spatialProj4 (joinTimeSpatial4 a₁ z₁ - joinTimeSpatial4 a₂ z₂) = z₁ - z₂ := by
+    ext i; simp
+  rw [hsp]
+  simp
 
 lemma abs_boundaryNormalWeight4_le {f : Vec3 → ℝ} {Kf : ℝ≥0}
     (hf : LipschitzWith Kf f) (a : Fin 4) (y' : Vec3) :
@@ -661,12 +660,7 @@ lemma hasLineDerivAt_shifted_spatial {H : Vec4 → ℝ} {f : Vec3 → ℝ} {y' :
     change joinTimeSpatial4 (fderiv ℝ f y' (basisVec3 i)) (basisVec3 i) = _
     rw [h1]
     have h3 : joinTimeSpatial4 0 (basisVec3 i) = basisVec4 i.succ := by
-      have := h2
-      simp [one_smul] at this
-      have h00 : joinTimeSpatial4 0 0 = 0 := by
-        ext a; fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
-      rw [h00, zero_add] at this
-      exact this
+      simpa only [zero_add, one_smul, TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_zero_zero] using h2
     rw [h3, add_comm]
   rw [hcle_val, map_add, map_smul, smul_eq_mul, mul_comm] at hcomp
   exact hcomp

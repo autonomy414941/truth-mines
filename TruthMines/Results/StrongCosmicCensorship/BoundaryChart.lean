@@ -1472,22 +1472,7 @@ lemma exists_mcshane_extension_vec3
       linarith
     exact le_antisymm hupper hlower
 
-lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
-    ‖joinTimeSpatial4 y₀ y'‖ ≤ |y₀| + ‖y'‖ := by
-  have hnn : 0 ≤ |y₀| + ‖y'‖ := add_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  rw [← Real.sqrt_sq hnn, ← Real.sqrt_sq (norm_nonneg (joinTimeSpatial4 y₀ y'))]
-  apply Real.sqrt_le_sqrt
-  rw [EuclideanSpace.norm_sq_eq]
-  have hsp : ‖y'‖ ^ 2 = (y' 0) ^ 2 + (y' 1) ^ 2 + (y' 2) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
-  simp only [Fin.sum_univ_four, joinTimeSpatial4_zero, Real.norm_eq_abs, sq_abs]
-  have hs0 : joinTimeSpatial4 y₀ y' 1 = y' 0 := rfl
-  have hs1 : joinTimeSpatial4 y₀ y' 2 = y' 1 := rfl
-  have hs2 : joinTimeSpatial4 y₀ y' 3 = y' 2 := rfl
-  rw [hs0, hs1, hs2]
-  have hprod : 0 ≤ |y₀| * ‖y'‖ := mul_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  nlinarith [sq_abs y₀]
+export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (norm_joinTimeSpatial4_le)
 
 lemma abs_apply_le_norm4 (y : Vec4) (a : Fin 4) : |y a| ≤ ‖y‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg y)]
@@ -2370,7 +2355,7 @@ theorem exists_firstExitGraphChart4
           rw [dist_eq_norm]
           have hdiff : joinTimeSpatial4 t_u (σ_b t_u) - joinTimeSpatial4 t_u y'₂ =
               joinTimeSpatial4 0 (σ_b t_u - y'₂) := by
-            ext a; fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
+            ext a; refine Fin.cases ?_ (fun i => ?_) a <;> simp
           rw [hdiff]
           calc ‖joinTimeSpatial4 0 (σ_b t_u - y'₂)‖
               ≤ |0| + ‖σ_b t_u - y'₂‖ := norm_joinTimeSpatial4_le _ _
@@ -2502,7 +2487,7 @@ theorem exists_firstExitGraphChart4
       have h0_in := h_stepB 0 T_hi 0 y' (by linarith) (by linarith)
         (by linarith [norm_nonneg y']) hT_le (by rw [norm_zero]; exact hr_pos.le) hy'_norm
         (by simpa using hT_gt) hseg
-      have hj0 : joinTimeSpatial4 0 0 = 0 := by ext a; fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
+      have hj0 : joinTimeSpatial4 0 0 = 0 := TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_zero_zero
       rw [hj0] at h0_in
       exact hc_symm_zero_not h0_in
     have h2y_lt : 2 * ‖y'‖ < h₀ / 8 := by dsimp [r] at hy'_norm; linarith

@@ -1196,8 +1196,7 @@ lemma image_graphShearEquiv4_eq_underGraphCollar4
     refine ⟨(f (spatialProj4 y) - y 0, spatialProj4 y), ?_, ?_⟩
     · exact ⟨⟨by linarith, by linarith⟩, hy'⟩
     · simp only [graphShearEquiv4_apply]
-      ext a
-      fin_cases a <;> simp [joinTimeSpatial4, mkVec4, spatialProj4]
+      rw [sub_sub_cancel, joinTimeSpatial4_spatialProj4]
 
 /-- 1D optical pullback `L^q` integrability (`1 ≤ q`): on `{y ∈ U_col | b_half ≤ ξ₀ y}` where
 `ξ₀ y = pderiv4 0 V_opt y > 0`, pulling back any nonnegative measurable `H_v ∈ L^q(-V_max, 0)`

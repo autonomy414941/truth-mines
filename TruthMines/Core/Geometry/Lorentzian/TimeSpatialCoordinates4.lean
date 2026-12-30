@@ -4,6 +4,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Topology.Algebra.Module.Equiv.Prod
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 
 /-!
 # Time–space coordinates in the four-dimensional Euclidean chart model
@@ -25,10 +26,10 @@ local notation "Vec4" => EuclideanSpace ℝ (Fin 4)
 local notation "Vec3" => EuclideanSpace ℝ (Fin 3)
 
 /-- Spatial projection onto the last three coordinates. -/
-def spatialProj4 (y : Vec4) : Vec3 := WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
+abbrev spatialProj4 (y : Vec4) : Vec3 := WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
 
 /-- Insert the time coordinate before the three spatial coordinates. -/
-def joinTimeSpatial4 (t : ℝ) (x : Vec3) : Vec4 :=
+abbrev joinTimeSpatial4 (t : ℝ) (x : Vec3) : Vec4 :=
   WithLp.toLp 2 (Fin.cases t (fun i : Fin 3 => x i))
 
 @[simp] lemma spatialProj4_apply (y : Vec4) (i : Fin 3) :
@@ -101,13 +102,28 @@ lemma contDiff_spatialProj4 : ContDiff ℝ (⊤ : ℕ∞) spatialProj4 :=
   (contDiff_snd : ContDiff ℝ (⊤ : ℕ∞) (Prod.snd : ℝ × Vec3 → Vec3)).comp
     joinTimeSpatialCLE4.symm.contDiff
 
+@[simp] lemma spatialProj4_add (u v : Vec4) :
+    spatialProj4 (u + v) = spatialProj4 u + spatialProj4 v := rfl
+
+@[simp] lemma spatialProj4_smul (a : ℝ) (v : Vec4) :
+    spatialProj4 (a • v) = a • spatialProj4 v := rfl
+
 lemma spatialProj4_linear (a b : ℝ) (u v : Vec4) :
     spatialProj4 (a • u + b • v) = a • spatialProj4 u + b • spatialProj4 v := by
-  ext i; simp [spatialProj4]
+  rw [spatialProj4_add, spatialProj4_smul, spatialProj4_smul]
 
 lemma norm_sq_vec4_split (y : Vec4) :
     ‖y‖ ^ 2 = (y 0) ^ 2 + ‖spatialProj4 y‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ]
   simp [Real.norm_eq_abs, sq_abs]
+
+lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
+    ‖joinTimeSpatial4 y₀ y'‖ ≤ |y₀| + ‖y'‖ := by
+  have hnn : 0 ≤ |y₀| + ‖y'‖ := add_nonneg (abs_nonneg y₀) (norm_nonneg y')
+  rw [← Real.sqrt_sq hnn, ← Real.sqrt_sq (norm_nonneg (joinTimeSpatial4 y₀ y'))]
+  apply Real.sqrt_le_sqrt
+  rw [norm_sq_vec4_split, joinTimeSpatial4_zero, spatialProj4_joinTimeSpatial4]
+  have hprod : 0 ≤ |y₀| * ‖y'‖ := mul_nonneg (abs_nonneg y₀) (norm_nonneg y')
+  nlinarith [sq_abs y₀]
 
 end TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4

@@ -46,14 +46,7 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Chart Fields, Continuous Cone Transitivity, and Collar Metric Characterization -/
 
-lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
-    ‖joinTimeSpatial4 y₀ y'‖ ≤ |y₀| + ‖y'‖ := by
-  have hnn : 0 ≤ |y₀| + ‖y'‖ := add_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  rw [← Real.sqrt_sq hnn, ← Real.sqrt_sq (norm_nonneg (joinTimeSpatial4 y₀ y'))]
-  apply Real.sqrt_le_sqrt
-  rw [norm_sq_vec4_split, joinTimeSpatial4_zero, spatialProj4_joinTimeSpatial4]
-  have hprod : 0 ≤ |y₀| * ‖y'‖ := mul_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  nlinarith [sq_abs y₀]
+export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (norm_joinTimeSpatial4_le)
 
 lemma abs_apply_le_norm3 (x : Vec3) (i : Fin 3) : |x i| ≤ ‖x‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg x)]
