@@ -34,7 +34,7 @@ theorem normalizedBox_mass (T : ι→ℝ) (hT : ∀ i, 0<T i) :
     unfold normalizedInterval
     rw [smul_smul,← ENNReal.ofReal_mul (hT i).le,mul_inv_cancel₀ (hT i).ne',ENNReal.ofReal_one,one_smul]
   have h := Measure.pi_eq (μ := fun i ↦ (volume : Measure ℝ).restrict (Ico 0 (T i)))
-    (ν := (∏ i, ENNReal.ofReal (T i)) • Measure.pi (fun i ↦ normalizedInterval (T i)))
+    (μ' := (∏ i, ENNReal.ofReal (T i)) • Measure.pi (fun i ↦ normalizedInterval (T i)))
   apply h
   intro s hs
   rw [Measure.smul_apply,smul_eq_mul,Measure.pi_pi]

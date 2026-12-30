@@ -35,16 +35,21 @@ theorem normalizedInterval_dilate (T e : ℝ) (hT : 0<T) (he : 0<e) :
       (fun x : ℝ ↦ e*x) ⁻¹' (s ∩ Ico 0 (e*T)) := by
     ext x
     simp only [Set.mem_inter_iff,Set.mem_preimage,Set.mem_Ico]
-    rw [mul_nonneg_iff,mul_lt_mul_left he]
     constructor
     · rintro ⟨hx,hx0,hxT⟩
-      exact ⟨hx,Or.inl ⟨he.le,hx0⟩,hxT⟩
+      exact ⟨hx,mul_nonneg he.le hx0,mul_lt_mul_of_pos_left hxT he⟩
     · rintro ⟨hx,hx0,hxT⟩
-      exact ⟨hx,by rcases hx0 with h | h <;> linarith,hxT⟩
+      refine ⟨hx,?_,?_⟩
+      · by_contra! hn
+        exact (not_le_of_gt (mul_neg_of_pos_of_neg he hn)) hx0
+      · by_contra! hn
+        exact (not_lt_of_ge (mul_le_mul_of_nonneg_left hn he.le)) hxT
+  simp only [smul_eq_mul]
   rw [heq,Real.volume_preimage_mul_left he.ne',abs_of_nonneg (inv_nonneg.mpr he.le),
     ← mul_assoc,← ENNReal.ofReal_mul (inv_nonneg.mpr hT.le)]
-  congr 1
-  rw [mul_inv_rev₀]
+  have hi : T⁻¹*e⁻¹=(e*T)⁻¹ := by
+    field_simp [he.ne',hT.ne']
+  rw [hi]
 
 theorem normalizedBox_dilate {ι : Type*} [Fintype ι] (T : ι→ℝ)
     (hT : ∀ i, 0<T i) (e : ℝ) (he : 0<e) :

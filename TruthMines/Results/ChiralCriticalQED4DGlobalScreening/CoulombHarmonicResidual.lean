@@ -128,7 +128,7 @@ theorem halfProductHaar_split (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M
         (F := CoulombSplitSpace α M hL hM) (halfProductSplit α M hL hM)
     exact ContinuousLinearEquiv.isAddHaarMeasure_map
       (E := CoulombHalfProduct L α M) (F := CoulombSplitSpace α M hL hM)
-      (R := ℝ) (S := ℝ) (σ := RingHom.id ℝ) (σ' := RingHom.id ℝ) T _
+      (R := ℝ) (S := ℝ) (σ := RingHom.id ℝ) (σ' := RingHom.id ℝ) T (fullHalfProductHaar (L := L) α M b c)
   have : Measure.IsAddHaarMeasure ν := by
     dsimp [ν]
     have : IsTopologicalAddGroup ((halfPairMean (L := L) α M hL hM).ker) :=
