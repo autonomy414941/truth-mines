@@ -1,0 +1,897 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Discriminants of coniveau and the Lefschetz standard conjecture},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Discriminants of coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\GN}{\operatorname{Gr}_N}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\sG}{\mathcal G}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sLh}{\mathcal L}
+\newcommand{\sP}{\mathcal P}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\sQ}{\mathcal Q}
+\newcommand{\sX}{\mathcal X}
+\newcommand{\sS}{\mathcal S}
+\newcommand{\ga}{\mathfrak c}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\La}{\mathcal L}
+\newcommand{\bh}{\bar H}
+\newcommand{\chh}{\check H}
+\newcommand{\dd}{\partial}
+\newcommand{\sJ}{\mathcal J}
+\newcommand{\sq}{\mathcal Q}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\cDelt}{\mathcal{D}}
+\newcommand{\sA}{\mathcal A}
+\newcommand{\bbP}{\mathbf P}
+\newcommand{\Ff}{\mathbf F}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\vv}{\mathsf V}
+\newcommand{\Tate}{\mathsf T}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Discriminants of coniveau and the\\[4pt]Lefschetz standard conjecture}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+For a complex smooth projective $(2k+1)$-fold, cup
+product with a divisor gives a symmetric form on
+cohomology in degree $2k$. Consider the saturated lattice
+of classes of geometric coniveau one. We prove that the
+Lefschetz standard conjecture is equivalent to the following
+test on every such variety. For infinitely many primes,
+simultaneously for all very ample divisors, nondegeneracy
+of the form modulo the prime implies nondegeneracy on this
+lattice modulo the same prime. One may use the lattice of
+rationally algebraic classes instead. If the conjecture
+fails, a single variety violates the implication for all
+sufficiently large primes. The proof uses a rank-one
+calculation on blowups in disjoint planes. It also gives
+polynomial divisibility, rational denominator and real
+concavity criteria. The universal test remains open.
+\end{abstract}
+
+\section{A prime test and a polynomial test}
+
+Let $X$ be smooth, connected and projective over $\C$,
+$\dim X=2k+1$, $k\ge2$. Use singular cohomology. Write
+\[
+  V_{\Z}=H^{2k}(X,\Z)/\mathrm{torsion},\qquad
+  V=V_{\Z}\otimes\Q,\qquad Q_h(x,y)=\int_X hxy,
+\]
+where $h$ is a divisor class. Fix for each $k$ one of
+the following two choices of $W\subset V$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $N^1 V$, the space of rational classes which vanish
+off some proper algebraic subset of $X$,
+\item $\Alg^k(X)$, the span over $\Q$ of codimension $k$
+algebraic cycle classes.
+\end{enumerate}
+Put $W_{\Z}=W\cap V_{\Z}$. Thus membership is
+tested in rational cohomology. We reduce the indicated free
+lattices modulo primes. We do not replace them by
+geometric coniveau for cohomology with finite coefficients.
+
+Write $D_V(h),D_W(h)$ for the determinants of $Q_h$
+on the two lattices in integral bases. These are homogeneous
+polynomials over $\Z$ in the coordinates of $h$ in the free
+N\'eron--Severi lattice. In particular, hard Lefschetz
+gives $D_V(h)\ne0$ for $h$ ample. Use determinant one
+in rank zero. Let $\Bsc$ denote the Lefschetz standard
+conjecture over $\C$ for all smooth projective varieties
+\cite{Ara,Charles}.
+
+\begin{thm}\label{t:prime}
+For any sequence of choices \textup{(a)} or \textup{(b)},
+the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Bsc$.
+\item On every $X$ as above, $D_W$ divides $D_V$ over $\Q$.
+\item For every $X$ there are infinitely many primes $\ell$
+such that for every very ample $h$,
+\begin{equation}\label{e:prime}
+   \ell\nmid D_V(h)\quad\Longrightarrow\quad
+                       \ell\nmid D_W(h).
+\end{equation}
+\end{enumerate}
+If these hold, all but finitely many primes work for
+each $X$. If they fail, there is one $X$ such that for
+every sufficiently large $\ell$ a very ample class violates
+\eqref{e:prime}. On that class the restricted form has
+corank exactly one modulo $\ell$.
+\end{thm}
+
+The quantifier on $h$ in \eqref{e:prime} is essential.
+For a single ample $h$ and choice \textup{(a)}, both
+forms are nondegenerate over $\Q$, so the implication
+is automatic outside a finite set depending on $h$.
+
+\paragraph{Relation to the generalized Hodge conjecture.}
+The Grothendieck correction asks for equality of geometric
+coniveau and the maximal rational Hodge substructure with
+both indices at least the specified step
+\cite{Gro,Voisin}. It implies $\Bsc$. In particular, our
+test is a necessary condition. Even in choice \textup{(b)}
+we use the saturation of the cycle lattice in rational
+cohomology. Torsion or finite indices at individual primes
+do not decide the test.
+
+\section{Orthogonal complements and the geometric input}
+
+For choice \textup{(a)}, $Q_h|_W$ is nondegenerate for
+every real ample divisor class $h$. Indeed $W_{\R}$
+contains $hH^{2k-2}(X,\R)$, and splits as this subspace
+and its primitive part, orthogonally. On the former use
+hard Lefschetz in degree $2k-2$, on the latter the
+Hodge--Riemann relations for a Hodge substructure.
+For choice \textup{(b)} we will use nondegeneracy by
+induction as detailed below.
+
+\begin{proof}[Proof of \textup{(i)} $\Rightarrow$
+\textup{(ii)} $\Rightarrow$ \textup{(iii)}]
+Assume $\Bsc$. Then $Q_h|_W$ is nondegenerate also
+in choice \textup{(b)} for very ample $h$. Algebraicity
+of the primitive decomposition and Hodge--Riemann on each
+primitive summand give this assertion. For any divisor
+class $u$, the endomorphism
+\[
+        (h\cup-)^{-1}(u\cup-)\quad\text{on }V
+\]
+is induced by a degree-zero algebraic correspondence. It
+preserves $W$ for either choice, by moving against supports
+for \textup{(a)} \cite{AK}. Consequently the fixed
+decomposition $V=W\oplus W^{\perp_{Q_h}}$ is orthogonal
+for \emph{all} $Q_u$. A change of rational basis proves
+polynomial divisibility. Clearing a fixed denominator
+proves \eqref{e:prime} away from its prime factors.
+\end{proof}
+
+Here is the input on the potential failure of $\Bsc$.
+The plane criterion of \cite{Powers} by itself concerns
+choice \textup{(a)}. We record the details needed for
+mixed choices and positivity in \textup{(b)}.
+
+\begin{lem}\label{l:plane}
+If $\Bsc$ fails, for some $k\ge2$ there are a
+$(2k+1)$-fold $X$ with very ample $h$ and a smooth
+prime divisor $J$ which is a $\PP^k$-bundle over a
+smooth connected $k$-fold, with the following properties.
+Each fiber $P$ is linear for $h$ and has normal bundle
+$\cO^{\oplus k}\oplus\cO(-1)$ in $X$.
+The form $Q_h|_W$ is nondegenerate. For the class $z$
+with $hz=[P]$ write $z=z_W+z_T$ according to $W$
+and its $Q_h$-orthogonal complement $T$. Then
+\[
+                   c=(-1)^k Q_h(z_T,z_T)>0.
+\]
+\end{lem}
+
+\begin{proof}
+Let $A_j$ mean that inverse hard Lefschetz with target
+degree $2j$ carries algebraic classes to algebraic classes,
+for every polarized variety of dimension $d\ge2j$.
+The conjunction of all $A_j$ implies $\Bsc$: it gives
+algebraic primitive decomposition, so the lowering
+operator preserves algebraic classes, also on a
+polarized square. Half the product lowering applied to
+the diagonal induces lowering on the original variety.
+Invert a power of raising by a power of lowering and
+a polynomial in their composite, as in
+\cite[Proposition 2.2]{Powers}. Thus take $k$ least
+with $A_k$ false. This gives $k\ge2$ by Lefschetz $(1,1)$.
+
+There must be an inverse image in degree $2k$ of an
+algebraic class which does not belong even to $N^1$.
+For clarity, for a $d$-fold with very ample $H$ put
+$\Phi=H^{d-2k}\cup-$, and use the pairing with this
+power. By the lower $A_j$ the algebraic subspace in
+degree $2k$ has nondegenerate pairing: the projection
+to $H H^{2k-2}$ of an algebraic class $y$ is $Hy_1$ with
+$H^{d-2k+2}y_1=H^{d-2k+1}y$, and one continues down.
+If an inverse class is in $N^1$, subtract an algebraic
+one to make it orthogonal to the algebraic subspace.
+For a Gysin source $g:Z\to X'$ of codimension $e\ge1$
+on the $d$-fold $X'$, its adjoint sends this difference
+to $\Phi_Z^{-1}g^*\Phi$ of the difference in degree
+$2k-2e$. This is algebraic by $A_{k-e}$ when $e\le k$,
+and orthogonal to algebraic classes, hence zero.
+These sources span $N^1$ by resolution of supports
+\cite{Del}. The pairing on $N^1$ is nondegenerate by
+the same primitive splitting as above. Thus the original
+class would be algebraic.
+
+The construction in \cite[Sections 3--5]{Powers}
+now gives $(X,h,J)$ with $z\notin N^1$. Recall the
+transfer. Lift a resolution of a $k$-cycle witnessing
+failure to a graph in the product $X'\times\PP^N$,
+taking $D=d+N\ge4k$. Blow up the graph and
+cut by $D-2k-1$ very general divisors of class $aG-E$,
+where $G$ is the product polarization and $E$ the
+exceptional divisor. For $a$ large the resulting
+$X$ and $J=E\cap X$ have the stated geometry.
+Inverse restriction, blowdown and the adjoint of
+product pullback together preserve $N^1$ and take
+$z$ to a nonzero multiple of the inverse cycle class.
+Here inverse restriction uses very general support
+strictness and the last map is a weighted sum of the
+projective coefficients. The nonzero multiple is the
+orthogonal recovery calculation of
+\cite[Lemma 3.1]{Powers}.
+
+In either choice $z_T$ is now a nonzero rational Hodge
+class. For \textup{(a)} it is primitive. For
+\textup{(b)}, $h^2z_T$ is algebraic, since $hz$ and
+$z_W$ are. Write it as $h^3y$, with $y$ algebraic by
+$A_{k-1}$. The class $y$ pairs trivially with all
+algebraic classes for $h^3$, by orthogonality of $z_T$
+to $h\Alg^{k-1}(X)$. Hence $y=0$ and $z_T$ is again
+primitive. Hodge--Riemann proves $c>0$.
+\end{proof}
+
+\section{The determinant of a plane blowup}\label{s:det}
+
+In the geometry of Lemma~\ref{l:plane} we need only
+the stated properties of $P$, its normal bundle and
+nondegeneracy on $W$ for the following calculation.
+Allow $c=0$. Choose $s$ disjoint fibers $P_i$ of $J$.
+They are homologous, so
+\[
+  \lambda(x)=\int_{P_i}x=Q_h(z,x)
+\]
+is independent of $i$. Put $\epsilon=(-1)^k$,
+$b_V=\epsilon Q_h(z,z)$ and $b_W=\epsilon Q_h(z_W,z_W)$.
+In particular $b_V-b_W=c$. Write $\pi:\widehat X\to X$
+for the blowup of the union, with exceptional divisors
+$E_i$. Use the variable divisor
+\[
+          H(\mathbf t)=\pi^*h-\sum_{i=1}^s t_i E_i .
+\]
+Write $\widehat V,\widehat W$ for the resulting spaces on
+the blowup with the same choice of $W$ in this degree.
+
+\begin{prop}\label{p:det}
+For $U=V,W$ we have the following polynomial identity in
+compatible bases, with a common sign $\delta_k\in\{1,-1\}$:
+\begin{equation}\label{e:pol}
+ \frac{D_{\widehat U}(H(\mathbf t))}{D_U(h)}
+  =\delta_k^s\left(
+  \prod_i(1+t_i)- b_U
+          \sum_i t_i^{k+1}\prod_{j\ne i}(1+t_j)
+                 \right).
+\end{equation}
+At a point over a field where all $1+t_i$ are nonzero,
+the restricted form on $\widehat U$ has corank at most
+one, provided the original form on $U$ is nondegenerate
+and the displayed data can be specialized there.
+\end{prop}
+
+\begin{proof}
+For one center write $\iota:E\to\widehat X$ and $p:E\to P$.
+Use lines in the normal bundle and
+$\xi=c_1(\cO_E(1))$, $u=p^* h|_P$.
+The integral blowup formula gives $k$ extra terms with basis
+\[
+          y_j=\iota_*(\xi^{j-1}u^{k-j}),\qquad 1\le j\le k.
+\]
+Each is algebraic, hence belongs to both choices of
+$\widehat W$. Together with pullbacks of $W$ these span
+$\widehat W$ since pushforward preserves both steps. This
+also gives compatible integral bases after saturation.
+Different exceptional blocks are orthogonal.
+
+The Segre classes of the normal bundle are the successive
+powers of the hyperplane class, so $p_*(\xi^{k+l})=h|_P^l$
+for $0\le l\le k$ and the smaller powers than $k$ push
+to zero. Using $\iota^*\iota_*=-\xi$ as an operator, we get
+\begin{align}
+  Q_{H(t)}(\pi^*x,\pi^*x')&=Q_h(x,x'),\nonumber\\
+  Q_{H(t)}(\pi^*x,y_j)&=t\lambda(x)\,\mathbf 1_{j=k},
+                       \label{e:cross}\\
+  C(t)_{ij}=Q_{H(t)}(y_i,y_j)
+         &=-\big(\mathbf 1_{i+j\ge k+1}
+                 +t\mathbf 1_{i+j\ge k}\big).\nonumber
+\end{align}
+In fact the last integral is the negative of the integral
+on $E$ of $\xi^{i+j-1}u^{2k-i-j}(u+t\xi)$.
+Subtract row $i+1$ from row $i$ in ascending order,
+$i=1,\ldots,k-1$. The new row has $1$ in column
+$k-i$, and $t$ in column $k-i-1$ if this column exists.
+The last row is constant $-(1+t)$. Hence
+\[
+ \det C(t)=\delta_k(1+t),\qquad
+       \delta_k=(-1)^{1+(k-1)(k-2)/2}.
+\]
+For $C(t)w=e_k$, the same operations give
+$w_1=-1$, $w_j=-t w_{j-1}$ for $2\le j\le k-1$
+and $\sum_j w_j=-1/(1+t)$. Thus
+\[
+             C(t)^{-1}_{kk}=\epsilon\,\frac{t^{k-1}}{1+t}.
+\]
+Taking Schur complements of the exceptional blocks gives
+on $U$ the form
+\begin{equation}\label{e:schur}
+       Q_h|_U-\epsilon R\,(\lambda|_U)^{\otimes 2},
+       \qquad R=\sum_i\frac{t_i^{k+1}}{1+t_i}.
+\end{equation}
+This proves the corank assertion. Its determinant divided
+by the original determinant is $1-b_U R$ by the rank-one
+determinant identity. Restoring the exceptional factors
+and clearing denominators proves \eqref{e:pol}, including at
+$t_i=-1$.
+\end{proof}
+
+\section{Two fibers suffice over all large prime fields}
+
+\begin{lem}\label{l:cover}
+Let $q$ be any odd prime power, $n\ge1$ and
+$f(t)=t^n/(1+t)$ on $\Ff_q\setminus\{-1\}$. Then
+\[
+       |\im f|\ge (q+1)/2,\qquad
+       \im f+\im f=\Ff_q .
+\]
+\end{lem}
+
+\begin{proof}
+On nonzero inputs count ordered pairs of distinct points
+of a common fiber. Given the ratio $u=x/y\ne1$, the
+equality $f(x)=f(y)$ gives
+\[
+               (u^n-u)y=1-u^n.
+\]
+The two coefficients cannot vanish together. Thus each
+of the $q-2$ ratios yields at most one such pair. For
+multiplicities $m_a$ of nonzero values,
+$\sum m_a=q-2$ and $\sum m_a^2\le2(q-2)$. By
+Cauchy--Schwarz there are at least $(q-2)/2$ distinct
+nonzero values, hence at least $(q-1)/2$ by integrality.
+Add $f(0)=0$. Now $\im f$ intersects $a-\im f$ for
+every $a$ by cardinality.
+\end{proof}
+
+This elementary observation suffices for all existence
+arguments. For the number of witnesses we also give an
+estimate retaining the dependence on $n$.
+
+\begin{lem}\label{l:curve}
+Let $n\ge3$ and $a\in\Q^\times$. For all sufficiently
+large primes $\ell$, the number of pairs
+$(x,y)\in\Ff_\ell^2$, $x,y\ne-1$, satisfying
+\begin{equation}\label{e:curve}
+       \frac{x^n}{1+x}+\frac{y^n}{1+y}=a
+\end{equation}
+is $\ell+O_n(\sqrt\ell)$, where $a$ is reduced modulo
+$\ell$. In fact for $\ell>n$ and any nonzero value of
+$a$ in $\Ff_\ell$, the count $N$ satisfies
+\[
+       |N-(\ell+1)|\le n(n-1)\sqrt\ell+n+6 .
+\]
+\end{lem}
+
+\begin{proof}
+Work in characteristic $\ell>n$ over the algebraic closure.
+The polynomial $y^n-a(1+y)$ has a simple root $y_0$.
+Indeed a multiple root must equal $-n/(n-1)$ by the
+derivative equation, and has multiplicity exactly two.
+No root equals $-1$. Thus $a-y^n/(1+y)$ has order one
+at $y_0$. As a polynomial in $x$,
+\[
+         x^n-\left(a-\frac{y^n}{1+y}\right)(1+x)
+\]
+is Eisenstein there. Clearing the denominator gives an
+absolutely irreducible polynomial since its coefficients
+have no common factor in $y$. The projective closure
+in $\PP^1\times\PP^1$ has bidegree $(n,n)$, of
+arithmetic genus $(n-1)^2$. At $(\infty,\infty)$ in
+reciprocal coordinates $s,t$ the initial form is
+$s^{n-1}+t^{n-1}$. This ordinary multiple point lowers
+the genus by $(n-1)(n-2)/2$. Thus the normalization has
+genus at most $n(n-1)/2$.
+
+The omitted points are this multiple point and the
+three smooth points $(-1,-1)$, $(-1,\infty)$ and $(\infty,-1)$.
+This costs at most $n+2$ geometric points on the
+normalization. In the remaining open the only critical
+coordinates for $x^n/(1+x)$ are $0$ and $-n/(n-1)$.
+The two critical values are distinct, one zero, and
+the second critical coordinate has ramification two.
+Since $a\ne0$, there are at most two singular points,
+each of multiplicity two. Replacing these by the points of
+the normalization changes the count by at most four.
+The Weil bound \cite{Weil} proves the estimate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:prime}, converse]
+Assume failure of $\Bsc$. Apply Lemma~\ref{l:plane}
+and blow up two disjoint fibers as in Section~\ref{s:det}.
+Exclude finitely many primes so that the two original
+pairings remain nondegenerate, all the rational data
+are defined, and $b_V-b_W$ remains nonzero. If
+$b_W\ne0$ keep its reduction nonzero as well.
+
+When $b_W\ne0$ take any pair solving \eqref{e:curve}
+with $n=k+1$ and $a=1/b_W$. Lemma~\ref{l:cover}
+works at every odd prime after the stated exclusions.
+Lemma~\ref{l:curve} gives $\ell+O_k(\sqrt\ell)$ such
+pairs.
+Then $1-b_W R=0$ while $1-b_V R\ne0$.
+Proposition~\ref{p:det} proves the desired failure of
+\eqref{e:prime}, with corank one. When $b_W=0$ take
+$t_1=-1$ and any $t_2\ne-1$. Now the polynomial for
+$\widehat W$ vanishes simply in $t_1$ and the one for
+$\widehat V$ does not vanish, by \eqref{e:pol}. Simple
+vanishing of a determinant forces corank one since
+otherwise all its first cofactors would vanish.
+
+Every residue class of divisors on $\widehat X$ used
+here has a very ample representative. For example
+choose positive integers $m_i$ representing $t_i$,
+and use $a'\pi^*h-\sum m_i E_i$ with $a'\equiv1\bmod\ell$
+sufficiently large. The negative weighted exceptional
+divisor is relatively very ample since the centers are
+disjoint. Alternatively add a large $\ell$-multiple of
+one fixed very ample divisor to any lift. Thus on the
+single variety $\widehat X$ the test fails for every
+sufficiently large prime. This proves the theorem.
+\end{proof}
+
+\begin{cor}\label{c:exact}
+For the geometry of Proposition~\ref{p:det} with two
+fibers, fix any odd prime $\ell$ at which the original
+two forms are nondegenerate modulo $\ell$. The implication
+\eqref{e:prime} on the blowup, tested on the residues
+$H(t_1,t_2)$, holds for all $t_1,t_2\in\Ff_\ell$ if
+and only if $b_V-b_W=0\bmod\ell$.
+\end{cor}
+
+\begin{proof}
+The two constants $b_U$ are defined modulo $\ell$ since
+they use only the inverse forms on the two lattices and
+the integral functional $\lambda$. For equal constants
+\eqref{e:pol} gives the assertion. Otherwise the proof
+above works according as $b_W$ is nonzero or zero
+\emph{in the field}, using Lemma~\ref{l:cover}.
+\end{proof}
+
+\paragraph{Algebraic meaning.}
+One can also read the obstruction over characteristic zero.
+In \eqref{e:pol} with two parameters and $b_W\ne0$,
+the affine curve on which the restricted determinant
+vanishes away from the exceptional factors is geometrically
+irreducible, by the same proof. It is absent from the
+zero set of the full determinant on that open. For
+$b_W=0$ the line $t_1=-1$ plays the same role. No
+complex ample class with a degenerate rational support
+pairing is needed.
+
+\section{Denominators and a single plane}\label{s:den}
+
+Write $\Delta_X(h)=D_V(h)/D_W(h)$ when the denominator
+is nonzero, and let $\den$ denote the positive denominator
+in lowest terms. Thus $\Delta_X$ is the determinant of
+the form on $V/W$ using orthogonal lifts and the free
+quotient lattice. For this interpretation extend a basis
+of $W_\Z$ to one of $V_\Z$, then subtract the orthogonal
+projections onto $W$ from the added vectors. The latter
+operation is triangular of determinant one.
+
+\begin{thm}\label{t:den}
+For any of the choices of Theorem~\ref{t:prime}, $\Bsc$
+is equivalent to the following condition. On each $X$ for
+every pair of very ample classes $h,v$, the values
+$\Delta_X(mh+v)$ are defined for large positive integers
+$m$ and
+\[
+               \liminf_{m\to\infty}
+               \frac{\den\Delta_X(mh+v)}{m}=0 .
+\]
+It suffices to impose the condition on pairs for which
+$h-v$ is a smooth divisor isomorphic to
+$\PP_{\PP^k}(\cO^{\oplus k}\oplus\cO(-1))$ with
+tautological negative normal line and $h$ of degree
+one on its linear fibers.
+\end{thm}
+
+\begin{proof}
+Under $\Bsc$ the denominators are bounded on each
+variety by polynomial divisibility. Conversely, in
+case of failure use Lemma~\ref{l:plane} and blow up
+just one $P$. For large fixed $a$, take the pair
+$a\pi^*h-E$, $a\pi^*h-2E$ on $\widehat X$. The class in
+the test is $A\pi^*h-BE$ with $A=a(m+1)$, $B=m+2$.
+Put $r=\dim V/W$. Scaling \eqref{e:pol} gives
+\begin{equation}\label{e:disc}
+  \Delta_{\widehat X}(A\pi^*h-BE)
+    =\Delta_X(h)\, A^r
+        \frac{A^k(A+B)-b_V B^{k+1}}{A^k(A+B)-b_W B^{k+1}}.
+\end{equation}
+The two homogeneous polynomials in this fraction have
+no common projective zero because $b_V\ne b_W$. The
+denominator has degree $k+1$ in $m$ for $a$ large.
+As $A,B$ are independent affine linear polynomials,
+after cancellation against $A^r$ and reduction over
+$\Q[m]$ the denominator has degree
+\[
+             d=\begin{cases}
+             k+1 & b_W\ne0,\\
+             k+1-\min(k,r)& b_W=0.
+             \end{cases}
+\]
+This is positive even in the second case. Two relatively
+prime polynomials over $\Q$ can be scaled simultaneously
+to integer polynomials whose evaluated gcd divides a
+fixed nonzero integer, by B\'ezout. Thus the denominator
+in lowest terms is bounded above and below by positive
+constants times $m^d$. This proves the converse.
+\end{proof}
+
+\paragraph{Recovering a squared norm.}
+With $A$ tending to infinity and $B=1$ the normalized
+ratio in \eqref{e:disc} gives
+\[
+  1-\frac{\Delta_{\widehat X}(A\pi^*h-E)}
+             {A^r\Delta_X(h)}
+       =\frac{c}{A^k(A+1)-b_W}.
+\]
+This formula applies to every such plane whenever the
+original two forms are nondegenerate. In choice
+\textup{(a)} the first possible nonzero coefficient
+at infinity is the squared Hodge norm of the class of
+$h^{-1}[P]$ modulo $N^1$, with the primitive normalization.
+In particular the numerator on the right vanishes
+exactly for the desired support. The normalized difference
+has denominator of order $A^{k+1}$ if nonzero.
+
+\section{Concavity on the real ample cone}
+
+Here always take $W=N^1V$. Real divisor classes vary
+in the real ample cone in the N\'eron--Severi space.
+Let $s_h:(V/W)_{\R}\to V_{\R}$ be the orthogonal lift
+for $Q_h$, and $C$ the Weil operator, acting by $i^{p-q}$
+on types $(p,q)$. Define
+\[
+                g_h(x,y)=(-1)^k Q_h(s_h x,Cs_h y).
+\]
+The lift preserves types and has primitive image, so this
+is a positive definite real metric. It varies rationally
+in $h$ by nondegeneracy on $W$. For variation of Hodge
+metrics over the K\"ahler cone see \cite{Wang}. The
+identity below uses that $W$ contains \emph{all} products
+of divisor classes with degree $2k-2$.
+
+\begin{thm}\label{t:cone}
+The metric $g_h$ is concave in the order on symmetric
+forms. For every real divisor direction $v$ and every
+fixed $x$, differentiating the lift along $h+tv$ gives
+\begin{equation}\label{e:second}
+   \left.\frac{d^2}{dt^2}g_{h+tv}(x,x)\right|_{t=0}
+      =-2(-1)^k Q_h(s'_h x,Cs'_h x)\le0 .
+\end{equation}
+Equality for $x$ holds exactly if the lift of $x$ is
+constant along that line inside the cone. The universal
+midpoint equality
+\[
+      g_{(h+v)/2}(x,x)
+           =\tfrac12\big(g_h(x,x)+g_v(x,x)\big)
+\]
+on rational Hodge classes $x$ in $V/W$ and pairs of
+very ample $h,v$ is equivalent to $\Bsc$.
+\end{thm}
+
+\begin{proof}
+Set $u=s_h x$. We have $h v u=0$ for every divisor
+$v$, since it pairs to zero with every class of
+degree $2k-2$. Differentiating $h^2u=0$ therefore
+gives $h^2u'=0$. Also $u'\in W_\R$ because $u$ lifts
+a constant class. In the first derivative of the metric
+only $(-1)^k Q_v(u,Cu)$ remains by orthogonality.
+Differentiating again gives $2(-1)^k Q_v(u,Cu')$.
+For fixed $w\in W_\R$, differentiating $Q_h(u,w)=0$
+gives
+\begin{equation}\label{e:variation}
+             Q_v(u,w)=-Q_h(u',w).
+\end{equation}
+Apply this at the point to $w=Cu'$. Primitivity of
+$u'$ and Hodge--Riemann give \eqref{e:second} with
+equality exactly when $u'=0$. In that case $u$ itself
+is orthogonal to $W$ for both $Q_h$ and $Q_v$, so it
+remains the lift along the whole line.
+
+If $\Bsc$ holds, the constant orthogonal complement
+from Section~2 gives affine dependence, first on
+rational polarizations and then by continuity.
+Conversely, midpoint equality implies affineness
+on the segment by concavity. For any very ample $h,v$
+take $z=h^{-1}v^{k+1}$ and $x$ its class modulo $W$.
+This is a rational Hodge class. Its lift $u$ is the same
+at both endpoints. Thus
+\[
+    Q_h(u,u)=Q_h(z,u)=Q_v(v^k,u)=0
+\]
+since $v^k\in W$. Positivity on primitive Hodge classes
+gives $u=0$. This proves the divisor power test of
+\cite[Theorem 1.1]{Powers} and hence $\Bsc$.
+\end{proof}
+
+\begin{rem}
+A zero-dimensional Hodge class space in $V/W$ makes
+the midpoint test vacuous on that particular $X$.
+Concavity alone gives no general proof of equality.
+For nonzero $x$ there is no presumption here that
+its rational lift is algebraic.
+\end{rem}
+
+
+\section{A fivefold where the divisor subalgebra fails}
+
+The use of the specified lattices is important. Restricting
+in degree four to the span $R^2$ of products of divisors
+can violate \eqref{e:prime} at almost every prime, even
+with entirely algebraic fourth cohomology.
+
+\begin{prop}
+There is a single smooth rational fivefold $Y$ with
+$H^4(Y,\Q)=\Alg^2(Y)$ such that for every prime
+$\ell\ge5$, $\ell\ne7$, the form $Q$ of some very ample
+class on $Y$ is nondegenerate modulo $\ell$ but has
+corank one on the saturated lattice of $R^2$ modulo $\ell$.
+\end{prop}
+
+\begin{proof}
+Start with the Huh--Wang example \cite[Proposition 8]{HW}
+as in \cite[Section 6]{Powers}. Blow up $\PP^5$ in the
+Segre embedding of $Z=C\times\PP^1$ for a smooth
+plane cubic $C$. Denote this blowup by $X$, the
+pullback of the hyperplane by $w$ and the exceptional
+divisor by $e$. Use $h=4w-e$. This is very ample.
+Indeed the ideal of $Z$ twisted by three is generated
+by the multiples of the Segre quadrics together with
+lifts of the cubic equation times all binary cubics.
+The latter generate the twisted ideal on the Segre
+variety, and lift by surjectivity for sections of
+$\cO(3,3)$. Thus the graph embedding of the blowup
+has the two classes $w$ and $3w-e$ from its factors.
+
+Use $\alpha=[C\times\{\mathrm{pt}\}]$ and
+$\beta=[\{\mathrm{pt}\}\times\PP^1]$ on $Z$.
+Then $w|_Z=\alpha+3\beta$,
+$c_1(N_{Z/\PP^5})=4\alpha+18\beta$ and
+$\int_Z c_2(N_{Z/\PP^5})=54$ by the tangent sequence.
+In the integral basis $w^2,we,e^2,\beta e$ of $V_{\Z}$
+the first three vectors span the saturated divisor
+products. Here $\beta e$ denotes exceptional pushforward
+of the pullback of $\beta$. The standard blowup formula
+gives
+\[
+ Q_h=
+ \begin{pmatrix}
+ 4&0&-6&0\\
+ 0&-6&-6&-1\\
+ -6&-6&30&0\\
+ 0&-1&0&0
+ \end{pmatrix},
+ \qquad \lambda=(0,0,1,0)
+\]
+for a fiber plane. For instance
+$\int_X w^2e^3=6$, $\int_X we^4=30$, $\int_X e^5=90$
+by the Segre classes. The two determinants for $V$
+and $R^2$ are $-84$ and $-648$, and the corresponding
+$b$ values are $1/21$ and $1/27$.
+
+Now take $Y$ to be the blowup in two disjoint fiber
+planes. Both new exceptional summands at each center
+are products of divisors, represented up to sign by
+$\pi^*h\,E_i$ and $E_i^2$. All divisor products are
+generated by these and the old ones by restriction
+to each plane. Thus the block computation and
+Corollary~\ref{c:exact} apply to $R^2$ as well. The
+difference $2/189$ stays nonzero at all indicated
+primes, giving the asserted failure by the simple
+corank calculation. The entire fourth cohomology on
+both blowups is algebraic by the same decomposition.
+\end{proof}
+
+\paragraph{Scope of the computations.}
+The accompanying program checks the exceptional
+matrices, the two-center polynomial including its
+exceptional factors, the finite field count and
+rational cancellation in bounded ranges. Its abstract
+examples with $c\ne0$ test the implications of the
+formulas and do not produce algebraic varieties
+violating a standard conjecture.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge cycles},
+Section 4. \arx{math/0501348}.
+\bibitem{Charles} F. Charles, \emph{Remarks on the Lefschetz
+standard conjecture and hyperk\"ahler varieties}, Section 2.
+\arx{1002.5011}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{HW} J. Huh and B. Wang, \emph{Lefschetz classes on
+projective varieties}, Section 3.1 and Proposition 8. \arx{1609.08808}.
+\bibitem{Weil} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252,
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Sections 1.4 and 3.2}.
+\bibitem{Wang} X. Wang, \emph{A flat Higgs bundle structure on
+the complexified K\"ahler cone}, Sections 1--2. \arx{1612.02182}.
+\bibitem{Powers} \emph{Divisor powers and the Lefschetz
+standard conjecture}, companion research note,
+\texttt{papers/ghc-divisor-powers}.
+\end{thebibliography}
+\endgroup
+\end{document}
