@@ -567,3 +567,33 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `(2,2,2,3) -> +2816`, `(3,3,3,3) -> 0`, and `Foil S87-A3`: `(3,3,3,2) -> -23328/25 != 0`), and bounding the
    untruncated all-spin (`2 <= d < infinity`) 4+-component cyclic SV derivative load below `1e-8` (`3.74e-9 <<
    0.00360`) at `b <= 1.40`.
+59. **`su2-zero-assert-sr-xxxiv-xxxv-four-thirds-exclusion-and-sr-xxxiii-strong-collar`**: Zero-assert,
+   zero-float exact rational and outward-rounded `RatInterval` certificate proving the exact first-order ODE
+   Newton-binomial normalization deficit identity `1 - (1 - u) S_p(u)^2 = (2 p + 1) c_p sum_{j=0}^p (c_j /
+   (p + j + 1)) u^(p + j + 1)` across `1 <= p <= 49` (`S_p(u) = sum_{j=0}^p 4^(-j) C(2 j, j) u^j`), certifying
+   `Signed Replica XXXIV` (`15` differentiated coherent-vector Gram pairings and recenterings, `42` finite
+   endpoint charge-compression traces with `Foil S88-A1a` `36/36` `h >= 2` failures of vacuum-only truncation,
+   and `1,936` dyadic smoothing schedules `<= 2^50`) and `Signed Replica XXXV` (`6,561` reflected `SU(2)`
+   adjoint quaternion pairings, `7` disjoint Taylor norm products, exact planar dyadic-fan loads `A(m) <= 6 +
+   4 log_2 r` through `A(128) = 11735/1024`, and the `4/3`-power 4D periodic Wilson non-entry exponent vs `3/2`
+   in 5D and `1` in 3D `Foil S88-A1b`), and extending `Signed Replica XXXIII`'s zero- and pole-free strong-coupling
+   strip collar `6x` to `[-3/2, 3/2] x [-pi/2, pi/2]` inside `SR XIX`'s consecutive-cube disk `|b| < 0.9775 < 0.980546`.
+60. **`su2-minimum-44face-bicyclic-diamond-double-6j-law-140`**: Exact geometric, relative-Euler `E_2`-contraction,
+   and Coupled Double-Wigner-`6j` certificate proving `44` faces (`10+10+10+14` and `6+10+14+14`, both with
+   `E_2 = 54, E_4 = 14, E_6 = 2, nul = 9`, `511` `F_2`-cycles) as the sharp global minimum area of any
+   4-component bicyclic Diamond (`K_4 - e`) cluster of embedded 2-manifold circuits in 4D `Z^4` (exhaustively
+   excluding `36/38/40/42`-face candidates on `L = 8`), certifying topological 14-disk 7-branch invariance and
+   exact Coupled Double-`6j` evaluation across all `81` spin quadruples in `{2, 3, 4}^4` (`(2,2;2,2) -> -462848/81`,
+   `(2,2;3,2) -> +12416/3`, `(2,2;3,3) -> +36`, `(3,3;2,2) -> +13122`, `(2,3;2,3) -> -3024`), and proving
+   `Foil S88-A2`: pure-adjoint `(3,3;3,3) -> +682344/625 > 0` (refuting unicyclic `C_4`/Tadpole and naive
+   disjoint-circle punctured-sphere adjoint vanishing on bicyclic 4D clusters).
+61. **`su2-minimum-52face-complete-k4-clique-and-all-4component-closure-140`**: Exact geometric, relative-Euler
+   `E_2`-contraction, and spin-network certificate proving `52` faces (`10+14+14+14`, `E_2 = 62, E_4 = 18,
+   E_6 = 2, nul = 10`, `1,023` `F_2`-cycles; `0` at `<= 50` faces) as the sharp global minimum area of any true
+   6-cycle-seam Complete `K_4`-clique of embedded 2-manifold circuits in 4D `Z^4`, proving the Open-4-Path
+   Pseudo-`K_4` Collapse Theorem (`Foil S88-A3`: `52`-face `6+10+18+18` with `E_6 = 3` shares `>= 4` links on all
+   `6` pairs yet one acyclic open-path pair collapses `F_2`-nullity `10 -> 9` and cumulant `-1608704/81 ->
+   -429056/81`), certifying the 16-patch (`14` `chi = 1` disks + `2` `chi = 0` annuli) Annulus-Double-`6j` law
+   (`(2,2,2,2) -> -1608704/81`, `(3,3,3,3) -> +1364688/625`), and closing the untruncated all-spin (`2 <= d <
+   infinity`) bicyclic Diamond + tricyclic `K_4` SV derivative envelope (`9.15e-12 < 1e-9 << 0.00360`) across all
+   `6` connected 4-component overlap topologies at `b <= 1.40`.
