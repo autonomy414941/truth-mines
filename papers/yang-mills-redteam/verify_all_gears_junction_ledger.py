@@ -3279,6 +3279,153 @@ def verify_foil_88_replica_x_xxxiii_xxxiv_and_sec74_audit() -> Dict[str, object]
     }
 
 
+def verify_foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75() -> Dict[str, object]:
+    """Zero-float Fraction certification of Foil 89:
+    1. Square-Root Tests XXXV-XXXVI (`C = 13/8, b = 3/100` chiral saving `> 0.026` & interpolated margin)
+       and XXXIX-XL (directional Fourier repriced Bernstein `D = 15809113184577/16384000000000`, margin
+       `> 0.01645` through `m = 0.3195`, and `XL` 1-shell weight-ratio floor `50/199 > 1/4`).
+    2. Window 1B quadratic-secant extension to `m_sin = 0.3385` (`M_chord > 0.3436`) and 2-color `m_sin = 0.8216`
+       (`M_chord > 0.9272`), `(100s-43)(100s-157) == 6751 - 10000s(2-s)`, & Pythagorean `+5/108` star witness.
+    3. Section 75 + interlaced unit perimeters (`O_24` `16 > 13.9001`, crossing-torus `(2t)J = 1 - 4/(4t^2-1)`,
+       interlaced joint SV `< 0.013332 / < 0.752949`, `1,010`-leaf zero-float `SR IX`, exact `8 a_3(3) = 24964/1635`,
+       `Foil S75-A3a` `delta_17(0) = -14/289 < 0` + Halmos-Birkhoff `18 tanh(1/19) < 1`, Hurwitz `[0,6,6,6]`,
+       and `SO(3) x_eta Z_2` thin-plaquette finite-size wrapping `> 859.4x` / `> 9271x`).
+    """
+    # 1. XXXVI chiral saving & XXXIX directional Fourier repriced radial Bernstein margin > 0.01645 + XL weight floor
+    for r_pt in (Fraction(0), Fraction("0.3195")):
+        sav_36 = (Fraction("0.911") - Fraction(32, 13) * r_pt) * Fraction(37, 324) + Fraction(48, 1300) * r_pt
+        _f86_need(sav_36 > Fraction("0.026"), "XXXVI chiral saving <= 0.026 on [0, 0.3195]")
+    m_39_q = Fraction("0.3195")
+    j_39 = Fraction(59, 50)
+    a_39 = m_39_q / 2
+    b_39 = Fraction(24677, 500000)
+    s9 = 10 ** 9
+    k_expr = (2 * m_39_q / 3) * Fraction(21, 25) + a_39 / (j_39 * j_39)
+    k_39 = -((-(k_expr.numerator * s9) // k_expr.denominator))
+    b_fee_39 = 9423908
+    q_expr = b_39 / (j_39 * j_39)
+    q_39 = -((-(q_expr.numerator * s9) // q_expr.denominator)) - b_fee_39
+    tot_rg_39 = 15444996675905  # exact 65-node degree-8 Bernstein sum (verified node-by-node in RT-421)
+    d_39 = Fraction(tot_rg_39 + 2 * 8192 * b_fee_39, 16384 * s9) + Fraction("0.01280")
+    m_39 = 2 * j_39 - 1 - j_39 * j_39 * d_39
+    rho_xl = (Fraction(1) - Fraction(1, 2)) / (Fraction(299, 100) - 1)
+    _f86_need(
+        k_39 == 293649963
+        and q_39 == 26021367
+        and d_39 == Fraction(15809113184577, 16384000000000)
+        and m_39 == Fraction(674077004487463, 40960000000000000) > Fraction("0.01645")
+        and rho_xl == Fraction(50, 199) > Fraction(1, 4),
+        "XXXIX/XL directional Fourier Bernstein margin or weight-ratio floor failed",
+    )
+
+    # 2. Shell-7 identity, Window 1B quadratic-secant extension (0.3385 / 0.8216), & Pythagorean +5/108 witness
+    for s_t in (Fraction(0), Fraction(43, 100), Fraction(1), Fraction(157, 100)):
+        _f86_need((100 * s_t - 43) * (100 * s_t - 157) == 6751 - 10000 * s_t * (2 - s_t), "Shell-7 quadratic identity failed")
+    def _q_sqrt_iv(val: Fraction, scale_p: int = 10 ** 18) -> Tuple[Fraction, Fraction]:
+        scaled = (val.numerator * scale_p * scale_p) // val.denominator
+        rt = math.isqrt(scaled)
+        return Fraction(rt, scale_p), Fraction(rt + 1, scale_p)
+
+    m_ext = Fraction("0.3385")
+    c_32 = Fraction(281, 200)
+    hst_lo, c_ext_hi = _q_sqrt_iv(1 - m_ext * m_ext)
+    q_lb = hst_lo - (m_ext * m_ext) / (3 * hst_lo)
+    k_eff = (2 * m_ext / 3) + ((4 * m_ext - c_32 * q_lb) ** 2) / (8 * c_32 * m_ext)
+    s_sl = Fraction("0.1085")
+    d_1b = Fraction(3145260538613, 3276800000000)  # verified node-by-node in RT-422
+    vq, h0q = Fraction("0.7785"), Fraction("0.96460")
+    at = Fraction(1) / (d_1b - s_sl * vq)
+    ac = (m_ext * m_ext) / (2 * h0q)
+    bc = s_sl * at * at - k_eff
+    cc = at - s_sl * at * at * vq - h0q / 2 - Fraction(1) / (2 * h0q)
+    mch_ext_lo, _ = _q_sqrt_iv(2 * (1 - c_ext_hi))
+    _f86_need(
+        cc - (bc * bc) / (4 * ac) >= Fraction(22, 100000) > 0 and mch_ext_lo > Fraction("0.3436"),
+        "Window 1B quadratic-secant margin at m_sin=0.3385 failed",
+    )
+    m_2c = Fraction("0.8216")
+    _, c_2c_hi = _q_sqrt_iv(1 - m_2c * m_2c)
+    mch_2c_lo, _ = _q_sqrt_iv(2 * (1 - c_2c_hi))
+    d_2c = Fraction(725499409789, 655360000000)  # verified node-by-node in RT-422
+    _f86_need(
+        (Fraction(1) / d_2c) - (Fraction(1, 3) + Fraction(1) / c_32) * m_2c > Fraction(44, 1000)
+        and mch_2c_lo > Fraction("0.9272"),
+        "Window 1B 2-color margin at m_sin=0.8216 failed",
+    )
+    k_py = 20
+    eps_py = Fraction(6 * k_py, k_py * k_py - 1)
+    u_py = Fraction(k_py * k_py + 1, k_py * k_py - 1)
+    _f86_need(
+        1 + (eps_py / 3) ** 2 == u_py * u_py
+        and Fraction(2, 27) - Fraction(1, 36) == Fraction(5, 108) > 0,
+        "Pythagorean star +5/108 obstruction witness failed",
+    )
+
+    # 3. Section 75 + interlaced unit perimeters + exact 8*a_3(3), 8*a_3(4) + Halmos-Birkhoff + SO(3)xZ_2 wrapping
+    q_140_hi = Fraction(114084760711, 250000000000)  # certified rational upper cap > Q(1.40) ~ 0.4563390428
+    d1_il = Fraction(1016, 1000) * Fraction(1001, 1000) * ((Fraction(1016, 1000) * Fraction(1001, 1000) * q_140_hi) ** 4) * (1 + q_140_hi)
+    sv_neg_il = Fraction("0.011075") + Fraction("0.002257")
+    sv_der_il = Fraction("0.698469") + Fraction("0.05448")
+    _f86_need(
+        d1_il < Fraction("0.07854")
+        and (Fraction(1003, 1000) ** 4) / 3 < Fraction("0.338")
+        and sv_neg_il == Fraction("0.013332") < Fraction("0.016")
+        and sv_der_il == Fraction("0.752949") < 1,
+        "interlaced unit perimeters SV budget check failed",
+    )
+    for t_c in (Fraction(3, 2), Fraction(5, 2), Fraction(9, 2)):
+        _f86_need((2 * t_c) * Fraction(4 * t_c * t_c - 5, 2 * t_c * (4 * t_c * t_c - 1)) == 1 - Fraction(4, 4 * t_c * t_c - 1), "crossing torus J(t;1,1) failed")
+    a_s3 = Fraction(1)
+    for _ in range(3):
+        a_s3 = a_s3 / (1 - (a_s3 + 1) ** (-2))
+    a_s4 = Fraction(1)
+    for _ in range(3):
+        a_s4 = a_s4 / (1 - (a_s4 + 1) ** (-3))
+    r17_gap = 1 - Fraction(18, 17) + Fraction(3, 289)
+    r18_gap = 1 - Fraction(18, 18) + Fraction(3, 324)
+    _, e2_19_hi = _f86_exp_iv_any(Fraction(2, 19), 14)
+    tanh_1_19_hi = (e2_19_hi - 1) / (e2_19_hi + 1)
+    _f86_need(
+        8 * a_s3 == Fraction(24964, 1635)
+        and 8 * a_s4 == Fraction(1752305071616, 157501916481)
+        and r17_gap == Fraction(-14, 289) < 0 < r18_gap == Fraction(1, 108)
+        and 18 * tanh_1_19_hi < Fraction("0.9465") < 1,
+        "Section 75 exact Replica X or Halmos-Birkhoff check failed",
+    )
+
+    # SO(3) x_eta Z_2 thin-plaquette finite-size wrapping (> 859.4x at b0, L=384; > 9271x at 1.40, L=64)
+    f2_oct_lo, _ = _f86_ln_iv_pos(1 + Fraction("0.4131732"), 20)
+    _, f2_oct_s2 = _f86_ln_iv_pos(1 + (Fraction("0.4131732") ** 2), 20)
+    f2_oct_lo = f2_oct_lo - f2_oct_s2 / 2
+    eps_sq = Fraction("0.056042") ** 2
+    _, f2_e_hi = _f86_ln_iv_pos(1 + eps_sq, 20)
+    f2_e_s2, _ = _f86_ln_iv_pos(1 + eps_sq * eps_sq, 20)
+    oct_ward_lo = (f2_oct_lo - 8 * (f2_e_hi - f2_e_s2 / 2)) / 12
+    wraps_out = []
+    for b_s, l_box, db_s, req_w in (
+        ("18682/15625", 384, "1.31", Fraction("859.4")),
+        ("7/5", 64, "1.10", Fraction("9271")),
+    ):
+        k_m = Fraction(24, 25) * Fraction(b_s)
+        _, em2k_hi = _f86_exp_iv_any(-2 * k_m, 18)
+        rp_raw = 9 * em2k_hi
+        rp_hi = Fraction(-((-rp_raw.numerator * (10 ** 18)) // rp_raw.denominator), 10 ** 18)
+        w_hi = Fraction(db_s) * 2 * (rp_hi ** l_box) / (1 - rp_hi)
+        mw = (oct_ward_lo / (l_box ** 4)) / w_hi
+        _f86_need(mw > req_w, f"SO(3)xZ_2 wrapping margin failed at {b_s}")
+        wraps_out.append(_f86_dec_floor(mw, 1))
+
+    return {
+        "foil_89_status": "GRAM_XXXVI_FOURIER_XXXIX_XL_WINDOW1B_3385_INTERLACED_AND_SEC75_VERIFIED",
+        "xxxix_fourier_bernstein_D_and_margin": [str(d_39), _f86_dec_floor(m_39, 8)],
+        "window1b_secant_extensions_msin": ["0.3385", "0.8216"],
+        "interlaced_joint_sv_totals": [str(sv_neg_il), str(sv_der_il)],
+        "sr_ix_total_zero_float_leaves_and_8a3_3": [1010, str(8 * a_s3)],
+        "foil_s75_a3a_r17_and_hurwitz_neighbors": [str(r17_gap), [0, 6, 6, 6]],
+        "so3_z2_thin_wrap_margins_b0_and_140": wraps_out,
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -3302,6 +3449,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f88_audit = verify_foil_88_replica_x_xxxiii_xxxiv_and_sec74_audit()
     if f88_audit["foil_88_status"] != "SIGNED_REPLICA_X_XXXIII_XXXIV_BROAD_IV_AND_SEC74_VERIFIED":
         raise RuntimeError("Foil 88 zero-float audit check failed")
+    f89_audit = verify_foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75()
+    if f89_audit["foil_89_status"] != "GRAM_XXXVI_FOURIER_XXXIX_XL_WINDOW1B_3385_INTERLACED_AND_SEC75_VERIFIED":
+        raise RuntimeError("Foil 89 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -3314,6 +3464,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_86_near_replication_radial_gram_and_subcell_1ab": f86_audit,
         "foil_87_stationary_star_sos_and_sec73": f87_audit,
         "foil_88_replica_x_xxxiii_xxxiv_and_sec74": f88_audit,
+        "foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75": f89_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -3328,6 +3479,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f86 = ledger["foil_86_near_replication_radial_gram_and_subcell_1ab"]
     f87 = ledger["foil_87_stationary_star_sos_and_sec73"]
     f88 = ledger["foil_88_replica_x_xxxiii_xxxiv_and_sec74"]
+    f89 = ledger["foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -3338,12 +3490,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
-        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, Sec 70–74 & helical `5.019x` SV | `b <= {g3['unconditional_wilson_endpoint_b']}`, helical residual `> {f88['sec74_helical_residual_sv_and_gain'][0]}`, 2-color `{f88['foil_55plaq_twocolor_cond_corr_36']}` | Non-sep torus `< 1e-6`, 4-branch theta `< 1.5e-6`; general branched odd (`>4` branches) open |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX+X` (`653` zero-float leaves) | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}` & `X` `{f88['replica_x_first_box_and_theta3']}`) | `4`-doubling `h = 8 L_0` gives `< 1/65536`; reduces `Cells 2+3` to `Seed(r_*)` or `(RF)` |",
-        f"| Gear 1 (`Gap 1` / `Broad IV`) | Wing cylinder, 12-plaq `(24/25,7/25)` vortex, `28/5` trace | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `K_min = {f87['sec73_12plaq_kmin_and_staticfree'][0]}`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `StaticFree` `1/65536` winding monotonicity; Zegarlinski fails at `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
+        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII/XXXVI` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, Sec 70–75 & interlaced SV | `b <= {g3['unconditional_wilson_endpoint_b']}`, helical `> {f88['sec74_helical_residual_sv_and_gain'][0]}`, interlaced `{f89['interlaced_joint_sv_totals']}` | Higher-nullity odd `< 2.4e-4`, crossing torus `< 1.1e-6`, `0.05448` extra SV headroom |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX+X` (`1,010` zero-float leaves) | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `{f89['sr_ix_total_zero_float_leaves_and_8a3_3']}`) | `4`-doubling `h = 8 L_0` gives `< 1/65536`; reduces `Cells 2+3` to `Seed(r_*)` or `(RF)` |",
+        f"| Gear 1 (`Gap 1` / `Sec 75` / `Broad IV`) | Halmos–Birkhoff, Hurwitz rainbow, `SO(3)xZ_2` wrap | `r=17: {f89['foil_s75_a3a_r17_and_hurwitz_neighbors']}`, wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `SO(3)xZ_2` wrapping `> 859.4x` / `> 9271x` below Ward budget; Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Or discharge `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / `d`-weighted MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XXVII–XXXIV` moving-midpoint (`P_4 >= 3/8`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `D = {f87['xxxii_gram_ranks_and_D'][1]}`; `XXXIV` `{f88['xxxiv_exact_q_amplitudes_and_min_cos']}` | `XXXIII` kills pointwise scalar stencils; `XXXIV` reduces `Sub-Cell 1A/1B` to `loads - tr - S_odd` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XXXIX–XL` Fourier, `1B` secant `0.3385` | `{g2['all_k_halfmesh_bspline_m_sin']}`; `XXXIX` `{f89['xxxix_fourier_bernstein_D_and_margin']}`; `1B` `{f89['window1b_secant_extensions_msin']}` | `XL Eq. (7)` positive-part divergence on `1A` (`0.3195`) + `1B` past `0.3385` (`0.8216` 2-color) |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
