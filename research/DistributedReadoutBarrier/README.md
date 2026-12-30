@@ -13,13 +13,13 @@ There is no bound on the strength of the changed term. The same comparison holds
 
 **[Application to private outgoing programs](outgoing.md).** An odd cycle of length \(L\) gives a test with ideal NO energy amplified from \(1/L\) to \(1/2\). In a grouped two-player Choi implementation using a private encoded outgoing sign, the physical ground energies differ by at most \(\pi^2/(4q^2)\) when the sign is hidden from \(q\) ports on the path construction. This comparison requires matched weights and positive filters and allows the receivers to retain all work. The proof handles dressed parent projectors separately. A growing code gives a vanishing bound with growing alphabet. A sufficiently large fixed code defeats a prescribed fixed separation for this construction.
 
-**[Separate X and Z layers](cross.md).** A second obstruction uses eight finite parity instances. A common encoding, approximate preservation of half mixtures up to \(\varepsilon\), and cross commutators at most \(\delta\) for the weighted layers force some NO energy below or equal to the mean YES energy plus \(\varepsilon+2\sqrt{\delta/\sqrt2}\). Bounded site load gives an explicit sufficient condition. The argument uses the maximum modulus principle and has a type-checked statement only.
+**[Separate X and Z layers](cross.md).** A second obstruction uses eight finite parity instances. A common encoding, approximate preservation of half mixtures up to \(\varepsilon\), and cross commutators at most \(\delta\) for the weighted layers force some NO energy below or equal to the mean YES energy plus \(\varepsilon+2\sqrt{\delta/\sqrt2}\). Bounded site load gives an explicit sufficient condition. The proof uses a half-plane maximum principle. The operator inequality and its block extension are proved in Lean.
 
 These are restrictions on particular reductions. They leave the general constant-gap quantum PCP conjecture open.
 
 ## Verification and handoff
 
-The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/Statement.lean) imports closed propositions. Its proof modules live beside it. The package was checked with Lean 4.35.0. The final combined build completed 3,041 jobs. The axiom audit for all 47 public results named `verified` or ending in `_verified` used only the standard axioms of Lean. Each manuscript distinguishes the formal statements from their interpretations. In particular, `Claim.cross_layer` has a paper proof and is excluded from that count.
+The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/Statement.lean) imports closed propositions. Its proof modules live beside it. The package was checked with Lean 4.35.0. The final combined build completed 3,041 jobs. The axiom audit for all 47 public results named `verified` or ending in `_verified` used only the standard axioms of Lean. Each manuscript distinguishes the formal statements from their interpretations. The block contraction argument and the original two-outcome operator inequality were verified in a subsequent build.
 
 | Reading order | Formal anchors | Independent checks |
 |---|---|---|
@@ -29,7 +29,7 @@ The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/S
 | [Coded returns](distance.md) and [packet construction](gauge.md) | `distance_verified`, `coded_cycle_verified`, `return_packets_verified` | [Distance](distance_checks.py), [packets](gauge_checks.py) |
 | [Terminal decoders](terminal.md) and [fixed layouts](widths.md) | `decoder_verified`, `collapse_verified`, `widths_verified` | [Decoding](decoder_checks.py), [Choi kernels](choi_checks.py), [width](width_checks.py) |
 | [Distributed histories](readout.md), [ports](ports.md), [scales](scales.md), [noise](noisy.md) | `verified`, `ports_verified`, `scales_verified`, `noisy_verified` | [Readout](readout_checks.py), [packets](packet_checks.py), [noise](noisy_checks.py) |
-| [Separate layer localization](cross.md) | `Claim.cross_layer`, manuscript proof | [Exact parity and overlap checks](cross_checks.py) |
+| [Separate layer localization](cross.md) | `coherent_verified`, `cross_layer_verified` | [Exact parity and overlap checks](cross_checks.py) |
 
 The fourteen computations are standalone standard-library scripts. Assertions must be enabled. They exercise examples and boundary cases. The universal statements are justified in their respective proofs.
 
