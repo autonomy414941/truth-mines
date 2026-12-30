@@ -41,6 +41,25 @@ public theorem pulled [DecidableEq α] (hu : U * Uᴴ = 1) (v : α → ℂ) :
   rw [Matrix.star_mulVec,Matrix.conjTranspose_conjTranspose,← Matrix.dotProduct_mulVec,
     Matrix.mulVec_mulVec,hu,Matrix.one_mulVec]
 
+public theorem unit_root [DecidableEq α] {m : ℕ} {Y N : Fin m → Op α}
+    (hy : projective Y) (hn : projective N) (hr : U * Uᴴ = 1)
+    (hp : 0 < δ) (hc : ∀ i v, vectorNormSq (Uᴴ *ᵥ (N i *ᵥ (U *ᵥ v)) - Y i *ᵥ v) ≤
+      δ^2 * vectorNormSq v) {p : Fin m → ℝ} (hw : ∀ i, 0 ≤ p i) (hm : ∑ i, p i = 1)
+    (v : α → ℂ) (hv : vectorNormSq v = 1) :
+    |Real.sqrt (energy (program N p) (U *ᵥ v)) - Real.sqrt (energy (program Y p) v)| ≤ δ := by
+  let u i := Uᴴ *ᵥ (N i *ᵥ (U *ᵥ v))
+  let w i := Y i *ᵥ v
+  have hs' := root_both hw hm hp (u := u) (v := w)
+    (fun i => (hc i v).trans_eq (by rw [hv,mul_one]))
+  have he (i : Fin m) : energy (N i) (U *ᵥ v) = vectorNormSq (u i) := by
+    rw [(energy_proj (hn i).1 (hn i).2 _).1]
+    exact (pulled hr _).symm
+  have he' (i : Fin m) : energy (Y i) v = vectorNormSq (w i) :=
+    (energy_proj (hy i).1 (hy i).2 _).1
+  unfold program
+  simp only [energy_weighted, he, he']
+  exact hs'
+
 end FormNorm
 
 public theorem root_distance_verified : Claim.root_distance := by
@@ -53,18 +72,7 @@ public theorem root_distance_verified : Claim.root_distance := by
   have hc (i : Fin m) := FormNorm.crossed (hy i).1 (hn i).1 hp (h i)
   refine ⟨U,hl,hr,hc,?_⟩
   intro p hw hm v hv
-  let u i := Uᴴ *ᵥ (H r i *ᵥ (U *ᵥ v))
-  let w i := H 0 i *ᵥ v
-  have hs' := FormNorm.root_both hw hm hp (u := u) (v := w)
-    (fun i => (hc i v).trans_eq (by rw [hv,mul_one]))
-  have he (i : Fin m) : energy (H r i) (U *ᵥ v) = vectorNormSq (u i) := by
-    rw [(energy_proj (hn i).1 (hn i).2 _).1]
-    exact (FormNorm.pulled hr _).symm
-  have he' (i : Fin m) : energy (H 0 i) v = vectorNormSq (w i) :=
-    (energy_proj (hy i).1 (hy i).2 _).1
-  unfold program
-  simp only [energy_weighted, he, he']
-  exact hs'
+  exact FormNorm.unit_root hy hn hr hp hc hw hm v hv
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

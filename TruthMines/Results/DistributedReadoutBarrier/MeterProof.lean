@@ -77,7 +77,8 @@ public theorem meter_verified : Claim.meter_change := by
   exact ⟨M.frame.reflection (Matrix.diagonal f), f, M.frame.refl_herm (Matrix.diagonal f),
     Frame.refl_sq (Meter.raw_valid h) (Meter.diagonal_align h hf),
     Frame.refl_fix (Meter.raw_valid h) (Meter.diagonal_align h hf),
-      hf, hi, Frame.exchange (Meter.raw_valid h) (Matrix.diagonal f), fun _ _ _ => Meter.term_change h ⟨hf,hi,hg⟩⟩
+      hf, hi, Frame.exchange (Meter.raw_valid h) (Matrix.diagonal f),
+      fun _ _ _ => Meter.term_change h ⟨hf,hi,hg⟩⟩
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

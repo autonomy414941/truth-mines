@@ -37,7 +37,8 @@ private theorem diff_norm (h : M.valid) (hf : M.align f) (hg : M.align g)
 
 public theorem transport (h : M.valid) (hf : M.align f) (hg : M.align g)
     (hz : (∑ y, star (z y) * z y) = 1) {a : ℝ} (ha : 0 ≤ a)
-    (hc : Real.sqrt 2 * a ≤ δ) (hd : ∀ x, vectorNormSq (f *ᵥ x - g *ᵥ x) ≤ a^2 * vectorNormSq x) (ρ : ℂ) (x : β → ℂ) :
+    (hc : Real.sqrt 2 * a ≤ δ)
+    (hd : ∀ x, vectorNormSq (f *ᵥ x - g *ᵥ x) ≤ a^2 * vectorNormSq x) (ρ : ℂ) (x : β → ℂ) :
     vectorNormSq (M.reflection f *ᵥ (M.dress ρ z false *ᵥ x) -
       M.dress ρ z true *ᵥ (g *ᵥ x)) ≤
       δ^2 * vectorNormSq (M.dress ρ z false *ᵥ x) := by
