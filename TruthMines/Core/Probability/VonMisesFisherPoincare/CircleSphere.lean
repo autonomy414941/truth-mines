@@ -186,10 +186,8 @@ theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
     intro θ
     have he := roundGradientSq_polarPoint 1 hf θ (e0 1)
     have hgd : deriv g θ = deriv (fun t => f (polarPoint 1 t (e0 1))) θ := by
-      exact (((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt
-        .comp_hasDerivAt θ (hasDerivAt_polarPoint 1 θ (e0 1))).sub_const a).deriv.trans
-        (((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt
-        .comp_hasDerivAt θ (hasDerivAt_polarPoint 1 θ (e0 1))).deriv.symm
+      exact (((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt.comp_hasDerivAt θ (hasDerivAt_polarPoint 1 θ (e0 1))).sub_const a).deriv.trans
+        (((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt.comp_hasDerivAt θ (hasDerivAt_polarPoint 1 θ (e0 1))).deriv.symm
     rw [hgd]
     change roundGradientSq f (polarPoint 1 θ (e0 1)) = _
     rw [he]

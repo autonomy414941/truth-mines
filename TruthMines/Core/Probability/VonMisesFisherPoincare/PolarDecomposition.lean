@@ -47,8 +47,7 @@ theorem continuous_polarAverage {F : ℝ × Y → ℝ} (hF : Continuous F) :
   rw [continuous_iff_continuousAt]
   intro θ
   obtain ⟨C,hC⟩ :=
-    ((isCompact_Icc (a := θ - 1) (b := θ + 1)).prod (isCompact_univ (X := Y)))
-      .exists_bound_of_continuousOn hF.continuousOn
+    ((isCompact_Icc (a := θ - 1) (b := θ + 1)).prod (isCompact_univ (X := Y))).exists_bound_of_continuousOn hF.continuousOn
   apply tendsto_integral_filter_of_dominated_convergence (bound := fun _ => C)
   · exact Eventually.of_forall fun t => (integrable_slice μ hF t).aestronglyMeasurable
   · filter_upwards [Icc_mem_nhds (show θ - 1 < θ by linarith)
@@ -203,8 +202,7 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
     have hder : ∀ θ ∈ uIcc (0 : ℝ) Real.pi,
         HasDerivAt (fun t => Q t * V t) (deriv Q θ * V θ + Q θ * V' θ) θ := by
       intro θ _
-      exact ((polarBartaFlux_contDiff d c κ).differentiable (by simp)).differentiableAt
-        .hasDerivAt.mul (hVderiv θ)
+      exact ((polarBartaFlux_contDiff d c κ).differentiable (by simp)).differentiableAt.hasDerivAt.mul (hVderiv θ)
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder
       (((hQ'.mul hV).add (hQ.mul hV')).intervalIntegrable _ _),hVzero,hVpi,mul_zero,mul_zero,sub_self]
   have hvInt : λ * (∫ θ in 0..Real.pi, w θ * V θ) ≤

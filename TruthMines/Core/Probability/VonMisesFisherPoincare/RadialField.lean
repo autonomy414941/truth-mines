@@ -39,7 +39,7 @@ theorem hasDerivAt_polarPrimitive (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
   have hcont : Continuous (fun t => polarWeight d κ t * f t) :=
     (polarWeight_contDiff d κ).continuous.mul hf
   exact intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable _ _)
-    hcont.aestronglyMeasurable.stronglyMeasurableAtFilter hcont.continuousAt
+    (hcont.stronglyMeasurableAtFilter volume (𝓝 θ)) hcont.continuousAt
 
 theorem hasDerivAt_polarPoissonField (d : ℕ) (κ : ℝ) (hd : 0 < d)
     {f : ℝ → ℝ} (hf : Continuous f) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) Real.pi) :
@@ -49,7 +49,7 @@ theorem hasDerivAt_polarPoissonField (d : ℕ) (κ : ℝ) (hd : 0 < d)
   have h := (hasDerivAt_polarPrimitive d κ hf θ).div (hasDerivAt_polarWeight d κ θ hd hs) hw
   convert h using 1
   unfold polarPoissonDerivative polarPoissonField
-  field_simp [hw]
+  field_simp [hw] <;> ring
 
 private theorem polarWeight_nonneg_on (d : ℕ) (κ : ℝ) {θ : ℝ}
     (hθ : θ ∈ Icc (0 : ℝ) Real.pi) :
@@ -111,8 +111,7 @@ theorem polarPoissonField_abs_le_sin (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     (hf : Continuous f) (hmean : polarPrimitive d κ f Real.pi = 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ θ ∈ Ioo (0 : ℝ) Real.pi,
       |polarPoissonField d κ f θ| ≤ C * Real.sin θ := by
-  obtain ⟨M₀, hM₀⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) Real.pi))
-    .exists_bound_of_continuousOn hf.continuousOn
+  obtain ⟨M₀, hM₀⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) Real.pi)).exists_bound_of_continuousOn hf.continuousOn
   let M : ℝ := max M₀ 0
   have hM : 0 ≤ M := le_max_right _ _
   have hMf : ∀ θ ∈ Icc (0 : ℝ) Real.pi, |f θ| ≤ M := by
@@ -174,8 +173,7 @@ theorem polarPoissonDerivative_bounded (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     ∃ C : ℝ, ∀ θ ∈ Ioo (0 : ℝ) Real.pi,
       |polarPoissonDerivative d κ f θ| ≤ C := by
   obtain ⟨C, hC, hfield⟩ := polarPoissonField_abs_le_sin d κ hf hmean
-  obtain ⟨M, hM⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) Real.pi))
-    .exists_bound_of_continuousOn hf.continuousOn
+  obtain ⟨M, hM⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) Real.pi)).exists_bound_of_continuousOn hf.continuousOn
   refine ⟨M + (d : ℝ) * C + |κ| * C, ?_⟩
   intro θ hθ
   let u : ℝ := polarPoissonField d κ f θ
@@ -211,8 +209,7 @@ theorem polarPoissonField_tendsto_left (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     Tendsto (polarPoissonField d κ f) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, _, hC⟩ := polarPoissonField_abs_le_sin d κ hf hmean
   have hzero : Tendsto (fun θ => C * Real.sin θ) (𝓝[>] 0) (𝓝 0) := by
-    have h := (continuous_const.mul Real.continuous_sin : Continuous (fun θ => C * Real.sin θ))
-      .continuousWithinAt (s := Ioi (0 : ℝ)) (x := 0)
+    have h := (continuous_const.mul Real.continuous_sin : Continuous (fun θ => C * Real.sin θ)).continuousWithinAt (s := Ioi (0 : ℝ)) (x := 0)
     simpa using h
   refine squeeze_zero_norm' ?_ hzero
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
@@ -224,8 +221,7 @@ theorem polarPoissonField_tendsto_right (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     Tendsto (polarPoissonField d κ f) (𝓝[<] Real.pi) (𝓝 0) := by
   obtain ⟨C, _, hC⟩ := polarPoissonField_abs_le_sin d κ hf hmean
   have hzero : Tendsto (fun θ => C * Real.sin θ) (𝓝[<] Real.pi) (𝓝 0) := by
-    have h := (continuous_const.mul Real.continuous_sin : Continuous (fun θ => C * Real.sin θ))
-      .continuousWithinAt (s := Iio Real.pi) (x := Real.pi)
+    have h := (continuous_const.mul Real.continuous_sin : Continuous (fun θ => C * Real.sin θ)).continuousWithinAt (s := Iio Real.pi) (x := Real.pi)
     simpa using h
   refine squeeze_zero_norm' ?_ hzero
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds

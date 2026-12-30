@@ -131,8 +131,7 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
     ((hgt.inner (continuous_subtype_val.comp continuous_snd)).pow 2)
   have hderiv : ∀ θ y, HasDerivAt (fun t => F (t,y)) (F' (θ,y)) θ := by
     intro θ y
-    have h := (hf.differentiable (by norm_num) (polarPoint (n+2) θ y.1)).hasFDerivAt
-      .comp_hasDerivAt θ (hasDerivAt_polarPoint (n+2) θ y.1)
+    have h := (hf.differentiable (by norm_num) (polarPoint (n+2) θ y.1)).hasFDerivAt.comp_hasDerivAt θ (hasDerivAt_polarPoint (n+2) θ y.1)
     simpa only [F,F',inner_gradient_left] using h
   have hleft : ∀ y z : S (n+2), F (0,y) = F (0,z) := by
     intro y z; simp [F,polarPoint]
@@ -165,8 +164,7 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
       intro θ _
       congr 1
       rw [integral_sub ((hf.continuous.comp
-        ((continuous_polarPoint _).comp (continuous_const.prodMk continuous_subtype_val)))
-          .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) (integrable_const _)]
+        ((continuous_polarPoint _).comp (continuous_const.prodMk continuous_subtype_val))).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) (integrable_const _)]
       simp
     · exact ((polarWeight_integral_pos (n+1) κ).ne' hbad).elim
   have hpoin := polar_product_poincare μ (n+1) κ (by omega) hF hF' hG hderiv
@@ -183,8 +181,7 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
     simp_rw [polarSphere,roundGradientSq_polarPoint (n+2) hf,deriv_polarRadialTest (n+2) hf]
     exact integral_add ((hF'.pow 2).comp (continuous_const.prodMk continuous_id)
       |>.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-      ((hG.comp (continuous_const.prodMk continuous_id))
-        .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      ((hG.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
   simp_rw [hEp] at hE
   change ((n : ℝ) + 2) * (∫ x : S (n+3), (f x.1-m)^2 ∂ν) ≤
     ∫ x : S (n+3), roundGradientSq f x.1 ∂ν
@@ -320,8 +317,7 @@ theorem vmf_four_poincare_equality :
   simp only [sub_zero] at hs
   refine ⟨f,hf,hvar,?_⟩
   simp_rw [roundGradientSq, hgrad, show ‖A‖ = 1 from norm_e0 4, one_pow]
-  rw [integral_sub (integrable_const _) (((hf.continuous.comp continuous_subtype_val).pow 2)
-    .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)), integral_const]
+  rw [integral_sub (integrable_const _) (((hf.continuous.comp continuous_subtype_val).pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)), integral_const]
   simp only [measure_univ, ENNReal.toReal_one, one_smul]
   change (1 : ℝ) - (∫ x : S 4, f x.1 ^ 2 ∂vmf 4 0) = 3 / 4
   rw [hs]
