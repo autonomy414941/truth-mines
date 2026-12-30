@@ -2,6 +2,10 @@
 
 Research handoff for the family and obstruction results of w-3f6c, 2026-12-30. **Both general conjectures remain open.** The work consists of mathematical arguments, finite computations and closed statement declarations. The declarations elaborate. They do not contain proofs of the research claims. No priority or review decision is implied. See [prior work and scope](Prior.md) and the [guide to the declarations](Blueprint.md).
 
+## Starting point for general varieties
+
+[One system of Frobenius representatives](Universal.md) proves a uniform finite detection statement for arbitrary smooth projective varieties over a number field. It treats the original Galois groups, including possible unipotent radicals. The representatives can be chosen once per field, before choosing the varieties. The finite places depend on the varieties and work for every coefficient prime and every power. The exact obstruction to lifting the detected classes to global cycles is described in §6. Compare [the counterexample for arbitrary representatives](Markings.md) and [the dense trace obstruction](TraceGap.md). The quantifiers on representatives and the information about products are essential.
+
 ## Results to check first
 
 | Family or question | Result in the arguments | Qualification |
@@ -49,6 +53,7 @@ The first column names the mathematical topic. Checks are finite exact arithmeti
 | Dwork quotients | [MirrorCheck](MirrorCheck.py), [RankFiveCheck](RankFiveCheck.py) | [Mirrors](Mirror/Statement.lean) |
 | Full fourfold, single | [SexticCheck](SexticCheck.py), [FullFieldCheck](FullFieldCheck.py), [TransportCheck](TransportCheck.py) | [Full sextic](Sextic/Statement.lean) |
 | Full fourfold, mixed | [KummerCheck](KummerCheck.py), [CyclicCheck](CyclicCheck.py), [PowerCheck](PowerCheck.py) | [Products](Products/Statement.lean) |
+| Uniform generation | [UniversalCheck](UniversalCheck.py) | [Universal](Universal/Statement.lean) |
 | Frobenius lifts | [MarkingCheck](MarkingCheck.py) | [Transport](Transport/Statement.lean) |
 | Cross-prime trace | [TraceGapCheck](TraceGapCheck.py) | [Dense trace](Dense/Statement.lean) |
 
@@ -56,4 +61,4 @@ The computation labels in this table are the module names used by the companion 
 
 ## Open after these arguments
 
-The missing steps for the parent problems include algebraicity of arbitrary fixed primitive classes in even middle degree, existence of global cycles realizing the exceptional determinant lines after orientation is killed, and reliable transfer of joint Galois information across primes in settings beyond the groups computed here. The general fourfold problem over finite fields and all-codimension surjectivity over arbitrary number fields are not reduced to the families in this collection.
+The missing steps for the parent problems include algebraicity of arbitrary fixed primitive classes in even middle degree, existence of global cycles realizing the exceptional determinant lines after orientation is killed, and algebraic lifting of globally compatible special-fiber classes in the general Frobenius theorem. The general fourfold problem over finite fields and all-codimension surjectivity over arbitrary number fields are not reduced to the families in this collection.
