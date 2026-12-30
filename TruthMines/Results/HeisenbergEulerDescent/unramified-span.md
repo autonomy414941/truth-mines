@@ -140,3 +140,18 @@ $$
 The logarithm preserves this lower bound by its series. The trace formula on powers shows $\operatorname{Tr}_{K_{k+1}/\mathbb Q_p}((1-\xi_{k+1}^M)O_{k+1})\subset p^{k+1}\mathbb Z_p$, since shifting the exponent by $M$ cancels the $p^k$ term. This proves that the class is exactly the desired vector. Multiplying the independently chosen factors gives every function asserted.
 
 The [finite checks](checks/moments.py) test the spanning calculation and, at $p=3$, also compute the actual rational quotient in the cyclic algebra with its central root before reduction.
+
+## 5. Reading the obstruction on the unsplit cyclic ring
+
+For the closed polynomial statement in [the formal definitions](Statement.lean), one can read $f$ without a logarithm. At the first possible failure write the nonlinear coordinate at layer $N$ as $s=1+p^{r-1}\pi b$. The proper-section and root results in Theorems 1 and 8 imply $b^2\in pB_N$ because its reduction lies in the square-zero joint ideal. It follows that
+$$
+ \log(s)/(p^{r-1}\pi)\equiv b\bmod pB_N .
+$$
+Indeed for every power $l\ge2$ the factor $(p^{r-1}\pi)^{l-1}/l$ is integral, and the series converges. In the cyclic basis the coefficient on the left is $D_N(i)/p^{N-1}$ by Fourier inversion. Thus $f(i)$ is the coefficient of $\bar b$ at $t^i$. For $h=0$, $a=1$, $r=1$ this is precisely
+$$
+ s\equiv1+\sum_{i=0}^{p^{k+1}-1}(\zeta^i-1)c(i\bmod p^k)t^i
+          \pmod{p\pi B_{k+1}},
+$$
+with arbitrary lifts of the coefficients and $c$ set to zero at nonunits. Conversely (11.2) is necessary for such a polynomial since §4 gives the lower layers and all the root tests for **every** $H$ with $H(1)$ a unit. The basis decomposition in §2 isolates this single central direction.
+
+A second verification for $k=1$ uses $H(t)^p$ modulo $(p^2,t^p-1)$. Its coefficient at each nonconstant $t^i$ is divisible by $p$ and $H(t)^p\equiv H(1)\bmod p$. The corresponding coefficient of $\mathcal L H$ modulo $p$ is therefore the coefficient of $H(t)^p$ divided by $pH(1)$ modulo $p$. This follows directly from the logarithm on $1+p\mathbb Z_p[C_p]$ and $t^p=1$.

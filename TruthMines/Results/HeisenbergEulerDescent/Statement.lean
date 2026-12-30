@@ -388,6 +388,57 @@ def Claim.symmetricTower : Prop :=
       PairOrder 11 j 2 (symPair d n e (centralRoot 11 j) (cyclicGenerator 11 j)) ∧
       PairRootTest 11 j (symPair d n e (formalRoot 11 j) (scalarRoot 11 j))
 
+/-! ### Exact range of the unramified obstruction in one conductor -/
+
+/-- The denominator-clearing normalization at zero cancels between the two factors. -/
+def momentPolynomial {p : ℕ} [Fact p.Prime] (k : ℕ) (H : Polynomial ℤ_[p]) :
+    Polynomial ℤ_[p] :=
+  1 - X ^ (p ^ k) + (p : Polynomial ℤ_[p]) * H
+
+def momentPair {R : Type} [CommRing R] {p : ℕ} [Fact p.Prime]
+    (ι : ℤ_[p] →+* R) (k : ℕ) (H : Polynomial ℤ_[p]) (z t : R) : R × R :=
+  let P := momentPolynomial k H
+  (P.eval₂ ι (z * t), P.eval₂ ι t)
+
+def momentLayer {p : ℕ} [Fact p.Prime] (k j : ℕ) (H : Polynomial ℤ_[p]) :
+    Block p j × Block p j :=
+  let ι := (AdjoinRoot.of (cyclotomic p (Coeff p j))).comp
+    (algebraMap ℤ_[p] (Coeff p j))
+  momentPair ι k H (centralRoot p j) (cyclicGenerator p j)
+
+def momentRoot {p : ℕ} [Fact p.Prime] (k j : ℕ) (H : Polynomial ℤ_[p]) :
+    RootBlock p j × RootBlock p j :=
+  let ι := (AdjoinRoot.of (cyclotomic p (RootRing p j))).comp
+    (AdjoinRoot.of (cyclotomic (p ^ j) ℤ_[p]))
+  momentPair ι k H (formalRoot p j) (scalarRoot p j)
+
+/-- The index modulo p^k is repeated through the p lifts at the first failed layer.
+The central direction is z. The weight (z^i - 1) includes the factor π. -/
+def momentCorrection {p k : ℕ} [Fact p.Prime] (c : Layer p k) : Block p (k + 1) :=
+  ∑ i ∈ Finset.range (p ^ (k + 1)),
+    ((c.coeff (i : ZMod (p ^ k))).val : Block p (k + 1)) *
+      (centralRoot p (k + 1) ^ i - 1) * cyclicGenerator p (k + 1) ^ i
+
+/-- Match the exact class modulo integral determinants. -/
+def MatchesMoment {p k : ℕ} [Fact p.Prime] (c : Layer p k) (H : Polynomial ℤ_[p]) :
+    Prop :=
+  let u := momentLayer k (k + 1) H
+  RegularPair u ∧ ∃ b : Block p (k + 1),
+    (1 + momentCorrection c +
+      (p : Block p (k + 1)) * (centralRoot p (k + 1) - 1) * b) * u.2 ^ p = u.1 ^ p
+
+/-- A polynomial of degree p^k suffices for every allowed vector. The unique
+moment condition is also necessary. Every nonzero such vector gives the full
+order law, including all higher layers and separate integral root tests. -/
+def Claim.unramifiedSpan : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ k : ℕ, 0 < k → ∀ c : Layer p k,
+    (∀ i : ZMod (p ^ k), p ∣ i.val → c.coeff i = 0) →
+    ((∑ i ∈ Finset.range (p ^ k), (i : ZMod p) * c.coeff (i : ZMod (p ^ k))) = 0 ↔
+      ∃ H : Polynomial ℤ_[p], H.natDegree < p ^ k ∧ IsUnit (H.eval 1) ∧
+        MatchesMoment c H ∧
+        (∀ j, PairRootTest p j (momentRoot k j H)) ∧
+        (c ≠ 0 → ∀ j, PairOrder p j (k + 1) (momentLayer k j H)))
+
 end
 
 end TruthMines.Results.HeisenbergEulerDescent
