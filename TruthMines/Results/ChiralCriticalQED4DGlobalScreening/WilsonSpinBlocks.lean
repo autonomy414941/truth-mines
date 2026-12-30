@@ -129,6 +129,7 @@ theorem wilsonSpinMatrix_entry (G : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ) (κ : 
   rw [hf, hb]
   rfl
 
+omit [∀ μ, NeZero (L μ)] in
 theorem wilsonSpinMatrix_original (κ : ℝ) (U : Link4D L → ℂ) :
     wilsonSpinMatrix euclideanGamma κ U = wilsonLinkMatrix κ U := by
   ext p q
