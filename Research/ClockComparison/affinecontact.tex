@@ -1,0 +1,792 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={From one outgoing ray to a patch under incoming contraction},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+From one outgoing ray to a patch\\[3pt] under incoming contraction\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Affine depth, a time graph and a continuous shift\par}
+\bigskip
+
+\noindent
+We study the obstruction in which a single ray sees a corner
+of an extension, while almost all neighbouring rays miss it.
+For a vacuum double-null product with bounded incoming screen
+deformation and bounded incoming derivative of the lapse, strict
+contraction of the limiting area rules this out. The extension
+only has a continuous nondegenerate metric with locally
+square-integrable first derivatives. No bound on any derivative of
+the shift is required.
+
+The key change from the time graphs in \cite{C} is to test with
+\emph{affine} distance to the face. The derivative of the shift
+drops out of both the longitudinal and angular equations.
+The errors can be integrated on fixed tubes even though the
+point of evaluation of the shift can vary with all three labels.
+
+\section{Statement}
+
+Use local coordinates on an open box in $(u,v,x)$, $v<0$,
+$x\in\R^2$. Use the assumptions of \cite{O}, spelled out here.
+The smooth vacuum metric
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu)
+\]
+has continuous coefficients to $v=0$, with $a>0$, $\gamma>0$
+through the face. Both $L=a^{-1}\partial_v$ and
+$N=\partial_u+b$ are future directed. Set
+\[
+ H=\partial_v\gamma/(2a),\quad K=(\partial_u+\mathcal L_b)\gamma/2,\quad |K|+|N\log a|\le C,\]
+\[
+ \theta=\tr H,\quad\kappa=\tr K,\quad \sigma=\sqrt{\det\gamma}.
+\]
+Angular operations use $\gamma$. All bounds are local up to
+the face. The limiting subscript is zero, with
+\begin{equation}\label{k0}
+ \partial_u\sigma_0+\partial_i(\sigma_0 b_0^i)=\sigma_0\kappa_0
+\end{equation}
+in distributions. In particular $\kappa_0$ is locally bounded,
+by the corresponding identity inside, and
+$\kappa(v)\to\kappa_0$ weak star locally. A ray has fixed label
+$(u,x)$ and $v$ increasing to zero.
+
+\begin{thm}\label{main}
+Suppose a smooth open isometric embedding $Y$ of the box into a
+four-manifold with a $\W$ Lorentzian metric $G$ has a ray with
+a target endpoint in a chart. Suppose $\kappa_0\le-c_0<0$
+a.e.\ near its label. Arbitrarily close to the label and
+endpoint there is an open label subpatch and an interior
+$v_1<0$ such that the following hold.
+\begin{enumerate}
+\item Its product with $[v_1,0)$ maps into a compact subset of
+a temporal chart, and every ray there has a target endpoint.
+\item On almost every ray the coordinate norms of $dY$ and
+its inverse are bounded up to the face, with a bound allowed
+to depend on the ray.
+\item For target time $t$ there is a smaller product on which
+\begin{equation}\label{kh}
+       \int \frac{Lt}{Nt}\du\dv\dx<\infty .
+\end{equation}
+\end{enumerate}
+A smooth future timelike crossing also exists nearby.
+\end{thm}
+
+There is no field equation for $G$ on the added side. In the
+last assertion a crossing means a target timelike curve smooth
+through an endpoint, lifting before that endpoint to a curve
+tending to the face at an interior label. The theorem concerns
+the given open product. It makes no assertion of continuous
+injective extension of the entire identification to the face.
+
+\section{Fixed tubes and traces}
+
+The estimates from \cite{O} will be used in two sizes. We work
+on a compact subbox of labels, or on a tube $D_d$ of angular
+radius a fixed multiple of $\sqrt d$ around the $N_0$ flow
+over a fixed longitudinal interval. In formulas involving
+the two sizes at once put $A=1$ on the fixed box, $A=d$ on
+the tube, and denote the label domain by $D$. Write
+\[
+ B=b-b_0,\qquad \xi=(d_x a-\gamma(\partial_v b,\cdot))/(2a),\qquad
+ \chi=a H .
+\]
+The following bounds hold with respect to coordinate measures
+as $d\downarrow0$:
+\begin{align}
+ \int_D\int_{-d}^0|\xi|^2\dv\du\dx&=o(A),&
+ \int_D |B(-s)|^2\du\dx&\le C A s,\quad 0<s\le d, \label{small}\\
+ \int_D\left(\frac1s\int_{-2s}^{-s}|B|^4\dv\right)^{1/2}\du\dx
+                         &\le C A s,\quad 0<s\le d/2. \label{four}
+\end{align}
+These are the last estimates in \cite{O}. On the fixed box the
+first also follows by absolute continuity after the torsion
+estimate. Recall that $\theta$ is bounded above,
+$\sup_{u,x}\int_{-d}^0|\theta|\dv=o(1)$ and
+\begin{equation}\label{focus}
+  \partial_v\theta=-a|H|^2,\qquad
+  \sup_{u,x}\int_{-2s}^{-s}|\chi|^2\dv=o(1/s).
+\end{equation}
+Consequently, if
+\[
+ e_d=2\int_{-d}^0 (|a\xi|+|\chi||B|)\dv,\qquad
+ f_d=\int_{-d}^0 (|\chi||B|^2+2|a\xi||B|)\dv ,
+\]
+with comparable norms in a fixed angular frame, then
+\begin{equation}\label{err}
+               \int_D (e_d^2+ f_d)\du\dx=o(A d).
+\end{equation}
+Indeed on each dyadic band $[-2s,-s]$ the $L^2(D)$ norm of
+the integral of $|\chi||B|$ is $o(\sqrt{A s})$ by
+\eqref{small} and \eqref{focus}, and the $L^1(D)$ norm with
+two factors of $B$ is $o(A s)$ by \eqref{four}. Sum the
+geometric series. The $\xi$ terms follow directly by
+Cauchy--Schwarz. These estimates also control integrals with
+variable endpoints inside the tail.
+
+\section{Stopping the rays}
+
+Choose a target chart about the endpoint with time form $dt$
+and coordinate time vector uniformly timelike, oriented towards
+increasing time on future causal curves. Start at a fixed late
+$v_0<0$ on a small open label box containing the specified ray.
+Stop each ray on first reaching time $t_3$. Choose
+$t_1<t_2<t_3$ strictly above the central endpoint time, with
+all initial times below $t_1$. Work so close to the endpoint
+that all the stopped pieces are contained in a fixed compact
+part of the chart. This is possible by bounded spatial speed in
+target time and continuity on the starting cut.
+
+Let $T_v(u,x)$ denote the target time frozen at $t_3$ after the
+stop. It is continuous inside and nondecreasing in $v$.
+Indeed the first hit is transverse, and every compact segment
+ending before it is stable under small changes of label.
+There is no dependence on later reentry into the chart.
+Put $T_0=\lim_{v\uparrow0}T_v$, a lower semicontinuous function.
+A label with $T_0<t_3$ is retained. Its image converges by the
+spatial speed bound. At each interior $v$ the derivative $N T_v$
+is nonnegative in the sense of monotonicity on the $N_v$ flow.
+It equals the active derivative before the stop and zero after it.
+Near a first hit this is the chain rule for truncation.
+Where the inequalities are non-strict this description is
+understood a.e. In particular $T_v$ is nondecreasing along
+all future causal paths in the starting product.
+
+On the active set use $t$ for the pulled back time, and put
+\[
+ h=Nt,\quad k=Lt,\quad R=1/k,\quad Z_i=R\,\partial_i t,\quad
+ \mu=-G^{-1}(dt,dt),\quad W=h/k=(\mu R^2+|Z|^2)/2 .
+\]
+Here $h,k>0$, $\mu\asymp1$. The target metric is smooth on the
+image of the original open set. The function
+$g_*=1+|\partial G|\circ Y$ on the active portion, extended by
+zero, has finite squared integral in the source, by the volume
+comparison and injectivity. Put $\mathbb T=\nabla^2t$. Then
+\[
+ |\mathbb T(X,X')|\le Cg_*|dY(X)|\,|dY(X')|
+\]
+in target coordinate norms. The fields $F_i=\partial_i-Z_i L$
+are tangent to a time slice and have Gram matrix $\gamma$.
+Their images are therefore bounded.
+
+\section{Affine depth}
+
+For $t_1<t<t_2$ let $s(t,u,x)=-v$ at the intersection of
+a ray with time $t$, using zero if there is no intersection.
+This is continuous, including at a zero since every fixed
+interior segment then ends below the prescribed time.
+At a positive value attach the subscript $s$ to evaluations
+at $v=-s$, suppressing it on $R,Z,W,\theta,\mu,F$.
+Implicit differentiation gives
+\begin{equation}\label{imp}
+ s_t=-R/a_s,\qquad d_xs=Z/a_s,\qquad
+                    s_u+b_s\cdot d_xs=W/a_s .
+\end{equation}
+The density identity of \cite[Section 8]{C} on this open set is
+\begin{align}
+ \partial_i(\sigma_s Z^i)
+  &=\partial_u\sigma_s+\partial_i(\sigma_s b_s^i)
+      +\sigma_s\left(\mu R^2\theta+
+                          R\gamma_s^{ij}\mathbb T(F_i,F_j)\right).
+                                                     \label{density}
+\end{align}
+The derivatives on the left and on the densities are graph
+derivatives. For a verification, at fixed $v$ one has
+\begin{align}
+ \partial_v Z_i &=a H_i{}^jZ_j+a\nu_i+aR\mathbb T(L,F_i),
+                               \quad \nu=d_x\log a-\xi, \label{zv}\\
+ \partial_i R&=-R(H_i{}^jZ_j-\xi_i)-R^2\mathbb T(\partial_i,L),
+                                                        \label{rx}\\
+ D_i Z_j&= K_{ij}+ W H_{ij}-Z_j(H_i{}^l Z_l-\xi_i)
+                                 +R\mathbb T(\partial_i,F_j),\label{zx}
+\end{align}
+by the null connection identities, with $D$ angular covariant
+differentiation. Differentiate $Z^i$ on the graph by $F_i$.
+The term from $L\gamma^{ij}=-2H^{ij}$ cancels the two terms
+in $H(Z^\sharp,Z^\sharp)$. Hence
+\[
+ \partial_i Z^i=\kappa+W\theta
+    -Z^i(\partial_i\log\sigma+\gamma_{ij}\partial_v b^j/a)
+                              +R\gamma^{ij}\mathbb T(F_i,F_j)
+\]
+with original partial derivatives on the right. Using
+$\partial_v\sigma=a\theta\sigma$ and the incoming density
+equation gives \eqref{density}.
+
+Now put
+\[
+ S=\int_{-s}^0 a\dv,\quad Z_*=Z-B_s^\flat,\quad
+   P=R^2+|Z_*|^2,\qquad B_s=b_s-b_0.
+\]
+Take $R,Z_*,P$ zero on $\{s=0\}$. On $\{s>0\}$ we claim
+\begin{align}
+ \partial_t S&=-R,\qquad
+ d_x S=Z_*+2\int_{-s}^0 (a\xi-\chi(B,\cdot))\dv,        \label{aff}\\
+ N_0 S&=\tfrac12(\mu R^2+|Z_*|^2)
+           +\int_{-s}^0(N\!a+\chi(B,B)-2a\xi(B))\dv .    \label{affN}
+\end{align}
+These are the fixed-label first derivatives, in the weak sense
+if needed. In fact use $d_x a=2a\xi+\gamma(\partial_v b,\cdot)$
+and $N_0a=Na-d_x a(B)$. Integrate the shift derivatives by
+parts, using $B=0$ at the face. The lower terms in $N_0S$
+are $W-Z(B_s)+|B_s|^2/2$, as required. For justification
+truncate the upper limit at $-\epsilon$ on any compact part of
+the positive set. The upper boundary terms involving $B$ tend
+uniformly to zero and \eqref{err} gives convergence of the
+integrals in $L^1$, in $L^2$ for the angular errors.
+Thus $S$ is locally $W^{1,1}$ there with the indicated derivatives.
+
+Finally the entire shift change in \eqref{density} cancels:
+\begin{equation}\label{flux}
+ \partial_i(\sigma_s (Z_*)^i)
+     \le \partial_u\sigma_s+\partial_i(\sigma_s b_0^i)
+                                   + C(R^2+R g_*) .
+\end{equation}
+Here $ (Z_*)^i=\gamma_s^{ij}(Z_*)_j$. The flux on the left
+differs from $\sigma_s\gamma_s^{-1}d_x S$ by at most $C e_d$
+where $s\le d$. The bound in \eqref{flux} uses only the upper
+bound for $\theta$.
+
+\section{Strict contraction forces a positive measure set}
+
+Let $x_*(u)$ denote the limiting $N_0$ flow through the central
+label $(u_0,x_0)$. Fix a short interval $J$ strictly to the left
+of $u_0$, with margins. The following bound holds uniformly in
+$t_1<t<t_2$:
+\begin{equation}\label{quad}
+       0\le S\le C|x-x_*(u)|^2,\qquad u\in J .
+\end{equation}
+Indeed for $v=-d$ sufficiently close to zero, every point at
+$u\in J$ within $c\sqrt d$ of $x_*(u)$ can be joined by a
+future timelike path to $(u_0,-d/2,x_0)$. Use Theorem 1 of
+\cite{O} with $J$ close enough to $u_0$ that the aperture is at
+least half its leading value, including the change of centre
+to the face flow. The constants can be fixed on a closed
+range of positive $u$ separations. Keep all paths in the label
+box by the crude displacement bound from bounded $b$ and
+ellipticity. The stopped time at the last point is below $t_1$.
+By monotonicity the same holds at the first point. This proves
+\eqref{quad} since $S\asymp s$.
+
+Take a small $r>0$ and integrate on $Q_r=(t_1,t_2)\times J$
+times the angular tube $|x-x_*(u)|<C_1 r$, allowing any
+fixed $C_1$. We have
+\begin{equation}\label{mass}
+ \int_{Q_r}(P+R+|d_x S|^2)\le C r^4,\qquad
+ \int_{Q_r} (R^2+R g_*)=o(r^2).
+\end{equation}
+To verify the $P$ bound, \eqref{affN} gives
+\[
+                  N_0 S\ge cP-C s-C f_d
+\]
+on the positive set, with $d=C_2r^2$ by \eqref{quad}.
+Use initial angles transported by the limiting flow. This
+change is bi-Lipschitz, with uniformly comparable measures, by
+\cite{O}. Along almost every flow line the chain rule holds
+locally on the positive set by the Sobolev change of variables.
+Integrate over its components, first on compact intervals.
+At any internal endpoint the continuous function $S$ vanishes,
+so after summation the endpoint cost is at most $C r^2$ per line.
+The other terms cost $O(r^4)$ in total by \eqref{err} and
+\eqref{quad}. These arguments may use a fixed transported
+disk containing the tube and contained in a fixed enlargement.
+Similarly integrate $-\partial_t S=R$ until $S$ reaches zero.
+The angular gradient on the positive set has the asserted
+estimate by \eqref{aff}. It extends by zero as a weak gradient
+using $(S-\epsilon)_+$ and convergence in $L^2$ of the
+gradients. The same argument in $W^{1,1}$ applies to the
+longitudinal derivative using \eqref{affN}.
+Finally $\int_{Q_r}R g_*^2=o(1)$ since $R\,dt=a\,dv$ on hits
+at fixed label and they lie in the tail of depth $d$.
+Cauchy--Schwarz proves the remaining estimate.
+
+\subsection{No defect at a null set}
+
+Suppose for a contradiction that the labels with $T_0<t_2$
+have measure zero. Then $S>0$ a.e. on these cylinders.
+Take increasing smooth $\lambda_\epsilon$ vanishing below
+$\epsilon$, equal to one above $2\epsilon$, and with derivative
+at most $C/\epsilon$. For any smooth nonnegative test $\psi$
+interior to a fixed cylinder,
+\begin{equation}\label{remove}
+       \int\psi\lambda_\epsilon'(S)(P+|d_x S|^2)\longrightarrow0 .
+\end{equation}
+In fact integrate \eqref{affN} against
+$\sigma_0\psi\lambda_\epsilon'(S)$, using \eqref{k0}. The
+longitudinal derivative after parts gives
+\[
+   -\int\sigma_0\lambda_\epsilon(S)(N_0\psi+\kappa_0\psi)\to0 .
+\]
+This use of \eqref{k0} is justified by smooth approximation of
+compact $W^{1,1}$ tests since the density, flux and divergence
+are bounded. The $s$ error costs at most a constant times the
+measure of $\{0<S\le2\epsilon\}$. The $f_{C\epsilon}$ and
+$e_{C\epsilon}^2$ errors tend to zero after division by
+$\epsilon$ by \eqref{err} on a fixed box. This proves
+\eqref{remove}. Test \eqref{flux} with
+$\psi\lambda_\epsilon(S)$, supported in the positive set.
+The cutoff terms involve the angular gradient paired with
+$Z_*$ and the derivative $N_0 S$. They tend to zero by the
+same estimates. The test can again be justified by approximation
+on compact subsets. Thus \eqref{flux} holds on the cylinder
+including the zero set. No estimate of the negative part of
+$R^2\theta$ at a zero is required.
+
+\subsection{The rescaled angular inequality}
+
+We explain how to pass to the limit without differentiability of
+the limiting spatial flow. Fix the midpoint $\bar u$ inside the
+chosen interval with a fixed positive separation from $u_0$.
+Normalize $\gamma_0$ to $I_2$ at $x_*(\bar u)$ by constant
+coordinates. Use shorter intervals of length $l$ about $\bar u$.
+Uniformly on $|z|\le1$ put
+\[
+ x=\Phi_0(u,\bar u)(x_*(\bar u)+rz),\qquad S_r(t,u,z)=r^{-2}S(t,u,x).
+\]
+Then $0\le S_r\le C|z|^2$ and by \eqref{mass}
+$\int |\nabla_z S_r|^2\dd t\du\dd z\le C$ with $C$ independent of
+$l$ because the bound was on a fixed larger interval.
+If $D$ denotes the spatial differential of $\Phi_0$ in its
+initial angle, almost everywhere
+\[
+   D^T\gamma_s D=I_2+O(l)+o_r(1),\qquad
+           \sigma_s |\det D|=1+O(l)+o_r(1).
+\]
+Indeed on this short interval the initial metric is uniformly
+near $I_2$ on shrinking angular sets and the pullback changes
+by $O(l)$ at every negative level. Equivalently compare small
+distances at the two ends using the deformation bound.
+Pass to the limiting distance comparison by uniform convergence
+of the flows and metrics, then differentiate spatially a.e.
+Continuity permits replacing the face coefficient by the one
+at the hit. The same density bound holds at zero.
+
+Use as test a fixed nonnegative smooth compact angular function
+$\varphi(z)$, a compact time weight of integral one and a
+nonnegative smooth longitudinal weight of integral one, supported
+on the interval of length $l$ and bounded by $C/l$.
+These give Lipschitz tests in the original coordinates for each
+fixed $r,l$, permissible by \eqref{mass} and approximation.
+Divide by $r^2$. In the term
+$\partial_u\sigma_s+\partial_i(b_0^i\sigma_s)$ replace $\sigma_s$
+by $\sigma_0$. The error tends to zero for fixed $l$ because
+$N_0$ annihilates the transported angular test, and the remaining
+derivatives are bounded for fixed $l$. Equation \eqref{k0}
+makes the resulting term at most $-c\int\varphi\dd z$
+for some $c>0$ independent of small $l$. The positive errors
+on the right of \eqref{flux} disappear by \eqref{mass}.
+Replacing the angular flux by $\sigma_s\gamma_s^{-1}d_x S$
+costs $o_r(1)$ for fixed $l$ by \eqref{err}, since
+$\|e_{C_2r^2}\|_{L^2(Q_r)}=o(r^2)$ and the unscaled test
+gradient has bounded $L^2$ norm for fixed $l$.
+
+In the pulled back Dirichlet integral the matrix becomes
+$\sigma_s|\det D|(D^T\gamma_s D)^{-1}$. The error from replacing
+it by $I_2$ is at most $C_\varphi\sqrt l+o_r(1)$ by
+Cauchy--Schwarz and the unweighted gradient bound. Let $\bar S_r$
+be the weighted average of $S_r$ in $t,u$. We have proved
+\[
+     -\int\bar S_r\Delta\varphi\dd z
+                     \ge c\int\varphi\dd z-C_\varphi\sqrt l-o_r(1).
+\]
+Use a countable dense family of tests and weak star compactness
+in $L^\infty$, first sending $r$ to zero and then $l$ to zero.
+The limit $S_\infty$ satisfies
+$0\le S_\infty\le C|z|^2$ and $-\Delta S_\infty\ge c$ on the disk.
+This is impossible. For instance convolve on smaller disks with
+a positive mollifier and compare on the half disk with
+$c(1/4-|z|^2)/4$. The lower bound at zero stays strictly
+positive as the mollification radius tends to zero.
+This proves the positive measure assertion.
+
+
+\section{Relative velocities on the retained rays}
+
+We now use the fixed-box estimates in \eqref{small}--\eqref{err}
+directly on rays. Work on smaller compact label boxes.
+By affinity of $L$,
+\[
+       |\partial_v R|=|a R^2\mathbb T(L,L)|\le Cg_*.
+\]
+On active points let $Z_*=Z-B^\flat$ as before.
+By \eqref{zv}, $a\nu=a\xi+\gamma(\partial_v b,\cdot)$ and
+$\partial_v\gamma=2\chi$,
+\[
+  \partial_v(Z_*)_i
+       =\chi_i{}^j(Z_*)_j+a\xi_i-\chi_{ij}B^j+O(g_*).
+\]
+Consequently
+\begin{equation}\label{comp}
+ |\partial_v |Z_*|_\gamma|\le C(g_*+|\xi|+|\chi||B|).
+\end{equation}
+The homogeneous term cancels the inverse metric derivative.
+This estimate of a norm also holds almost everywhere at zeros.
+Thus $R$ and $|Z|$ have finite limits on almost every retained
+ray. The function $\mu$ has a positive limit there by continuity.
+
+For any smooth nonnegative time cutoff $\rho$ supported below
+$t_3$ on the working time range,
+\[
+           \sup_{v_0<v<0}\int \rho(t) h\du\dx<\infty
+\]
+on the active part of an interior label box. Apply $N$ to a
+bounded primitive of the cutoff at $T_v$, use a label cutoff
+and integrate by parts with $\sigma$. This uses bounded $\kappa$.
+Hence, on the set $A_0$ of retained labels with $R\to0$, also
+$|Z|\to0$ a.e., by Fatou and $2hR=\mu R^2+|Z|^2$, exhausting
+the time range by countably many cutoffs. Here an integral on
+$A_0$ is on the full late parts of the retained rays.
+Using \eqref{comp}, \eqref{err} and \eqref{small} gives
+\begin{equation}\label{A0}
+ \int_{A_0}\big(R^2+|Z_*|^2\big)(-s)\du\dx=o(s),\qquad
+ \int_{A_0}\big(R^2+|Z|^2\big)(-s)\du\dx\le C s.
+\end{equation}
+
+To identify the incoming expansion on $A_0$ it matters that
+we do not divide $Z$ by $a$. By \eqref{rx}--\eqref{zx}, for
+$d_*=(R^2+|Z|^2)^{1/2}$,
+\begin{equation}\label{trace}
+ |D R|+|D Z-K|\le C\big(|H|d_*^2+(|\xi|+g_*)d_*\big).
+\end{equation}
+Indeed $\partial_i=F_i+Z_i L$ and $|dY(L)|\le C k$.
+There is no $\nu$ in \eqref{trace}. At $v=-s$ take a fixed
+$M\ge1$ and a smooth cutoff $\psi$ equal to one below one
+and zero above two, lying in $[0,1]$. Test the coordinate
+divergence
+\[
+       \partial_i\big(\sigma\,\rho(t)
+             \psi(d_* /(M\sqrt s)) Z^i\big)
+\]
+against a smooth compact label function. Extend by zero
+after the stop, which is smooth due to the strict cutoff.
+The tested divergence is $O(M\sqrt s)$. On expansion the main
+term is $\sigma\rho\psi\kappa$. All other terms have absolute
+value bounded by
+\[
+ C_M\big(\sqrt s(|\xi|+g_*)+s(|H|+k)\big)
+                +C|K|\mathbf1_{\{M\sqrt s\le d_*\le2M\sqrt s\}}
+\]
+on the active set. For the time derivative of the cutoff use
+$|d_x t|=k|Z|$. The final constant is independent of $M$.
+The first three quantities involving $\xi,g_*,H$ are in
+$L^2(\du\dx\,ds/s)$ by \eqref{small}, \eqref{focus} and
+$\int |v||H|^2\dv\le C$ from integration by parts in
+\eqref{focus}. Also $s k$ is integrable for this measure since
+$dt=a k\,dv$ along stopped rays. Thus there is a common sequence
+of slices tending to zero on which the first group tends to
+zero in label $L^1$.
+
+On $A_0$ the measure of the omitted labels with $d_*>M\sqrt s$
+and of the transition region is $O(M^{-2})$ by \eqref{A0}.
+Elsewhere on retained labels $R$ has positive limit a.e.
+On labels reaching or tending to $t_3$ the time cutoff eventually
+vanishes, and for the transition error one may keep its factor
+$\rho$. Bounded $K$ therefore permits replacing $\rho\psi$
+by $\rho(T_0)\mathbf1_{A_0}$ in the main term with limiting
+error $O(M^{-2})$, and discarding the transition term at
+the same cost. Use the weak star convergence in \eqref{k0}
+and send $M$ to infinity. We obtain
+\[
+                 \sigma_0\kappa_0\rho(T_0)\mathbf1_{A_0}=0
+                 \quad\text{a.e.}
+\]
+Consequently strict contraction makes $A_0$ null. On the other
+retained rays $k$ and $h$ are bounded above and below, and
+$|d_x t|$ is bounded. The bounds for the differential and
+inverse follow by the null frame identities and uniform
+nondegeneracy of both metrics. No uniform constant over labels
+has been shown.
+
+\section{From a time difference to an open subpatch}
+
+For clarity we give the continuation argument. It does not
+require transport differentiable in $v$ up to the face.
+Use angular labels from the $N_v$ flow on each level, based at
+a common interior longitudinal coordinate. Denote that flow
+by $\Phi_v(u,y)$ here. It and its inverse have bounded spatial
+derivatives uniformly for $v<0$, and converge uniformly to
+the corresponding limiting maps. The function
+$T_0(u,\Phi_0(u,y))$ is nondecreasing in $u$ for every $y$.
+Indeed compare the two labels by the $N_v$ flow, fixing the
+later angular point. At the earlier label one can lower
+bound $T_v$ by any fixed preceding $T_w$ before passing to
+$v=0$, then take the supremum in $w$.
+
+On a positive measure subset $A$ of the retained labels
+we have $Nt\ge c>0$ for all sufficiently late levels,
+with common constants by the previous section.
+Consequently in distributions in the transported variables,
+\begin{equation}\label{mono}
+       \partial_u(T_0\circ\Phi_0)\ge c\,\mathbf1_A\circ\Phi_0 .
+\end{equation}
+For the passage to the limit, $T_v\to T_0$ in $L^1$ in the
+original coordinates. Composing the difference with $\Phi_v$
+preserves convergence by uniform Jacobian bounds. Composition
+of the fixed $T_0$ or indicator converges in $L^1$ by continuous
+approximation. This proves \eqref{mono} on smaller products
+with the longitudinal argument suppressed in composition.
+Choose one where the right side has positive integral.
+We obtain two labels on a common limiting generator at $u=P,Q$,
+$P<Q$, such that
+\begin{equation}\label{gap}
+        T_0(P,\Phi_0(P,y_*))<t_-<t_+
+                             <T_0(Q,\Phi_0(Q,y_*))\le t_3.
+\end{equation}
+Indeed use a countable dense family of one-dimensional tests
+and Fubini, then choose points of agreement with the monotone
+representative. The whole segment can be kept in the interior,
+with fixed small margins. Points and subintervals preceding $P$
+can be retained in the label domain.
+
+Start a target time vertical at the first label at $v=-\delta$
+for small $\delta>0$, at time $t_b<t_-$. Continue its lift for
+increasing time. While $u\le Q$ its angular coordinates in the
+limiting flow differ from $y_*$ by $O(\sqrt\delta)$ by
+Corollary 2 and the band argument in \cite{O}. More explicitly,
+telescope the successive halvings from $-\delta$, using the
+last, possibly partial, band with its full width.
+The time elapsed is at most $C\sqrt{\delta(Q-P)}$ by the
+timelike norm of the target coordinate vector and
+$ds_{\rm proper}^2\le 2a\,du\,dv$. All sufficiently late
+$T_v$ near the second label exceed $t_+$ by continuity at a
+fixed earlier level. Thus this vertical cannot reach $u=Q$,
+the angular sides, or even a fixed time $t_a$ strictly between
+$t_-$ and $t_+$. It stays in the active region since departure
+at negative $v$ would require time $t_3$. The only possible
+end has $v=0$, with limiting label by the causal bound.
+This is the smooth crossing.
+
+\subsection{A lower barrier for the longitudinal coordinate}
+
+Fix this one vertical, choosing $\delta$ small once.
+We prove that at all sufficiently late levels, the stopped
+times are at most $t_a$ on an open set just to the past in
+$u$ of $P$, near the limiting angular label of the vertical.
+Work on a slightly larger longitudinal interval than $[P,Q]$.
+At time $t_b$ take a small closed spatial disk in the target
+centred on the vertical, contained in the active image of the
+interior. Its inverse is compact, has $u$ in
+$(P-\eta,P+\eta)$ for as small a fixed $\eta>0$ as required,
+and is as close to the initial label as required. Choose
+the angular domain with margin. All active lifts of target
+verticals from the disk, as long as $u\le Q$ plus a small
+margin, stay away from the angular sides. This follows from
+the same bound on angular motion taking the disk and $\delta$
+small.
+
+At fixed late $v$ let $t_c(v)$ be the time of the chosen
+vertical there. Continue the point along small straight segments
+in the transported angles $y$ holding $v,t_c(v)$ fixed. This
+is locally possible since $Nt>0$. The speed of the target
+position in $y$ is uniformly bounded. Indeed a vector at fixed
+$v$ has angular part $D_y\Phi_v\,dy$ modulo $N$, its metric
+norm is the angular norm of this part and the vector in the
+target has zero time component. Therefore a fixed small
+angular radius keeps the spatial position strictly inside the
+projection of the earlier disk. On the whole segment
+$u<Q$ by the high time bound near the second label.
+The radius here is allowed to depend on $\delta$.
+
+On any such segment inside the longitudinal margins, access
+by the past vertical down to the earlier disk is open and
+closed. Openness follows from compactness of the vertical
+segment in the open active image. For closedness observe
+that on the approximating verticals $u$ lies between
+$P-\eta$ and $Q$, the angle stays inside by the preceding
+bound, and $v$ lies between the levels of the earlier disk
+and the fixed negative level. Thus the lifts lie in a
+compact interior product. Passing to limits at each intermediate
+time gives the desired lift, using injectivity and the
+active time bound below $t_3$. Access holds at the centre,
+so holds throughout. In particular $u\ge P-\eta$.
+These bounds and compactness at the fixed negative level
+allow continuation over the whole small angular disk by the
+implicit function theorem. This argument is the vertical
+barrier of \cite{A} with the upper bound supplied by \eqref{gap}.
+
+The centre in $y$ converges as $v\uparrow0$, so a common open
+angular disk works at every sufficiently late level.
+By monotonicity of $T_v$ on $N_v$ this gives
+\begin{equation}\label{low}
+       T_v\le t_a
+\end{equation}
+on a strip just below $P-\eta$, for all late levels.
+We can express that strip in fixed limiting angular coordinates
+after shrinking it, by uniform convergence of the flows.
+In particular there is an open product of retained labels.
+It may be centred at a different label from the original ray.
+
+
+\section{A local relative speed integral}
+
+Work now entirely inside the retained open product, where all
+late rays are in the compact chart. The speed bounds on almost
+every ray apply throughout this product. Repeat \eqref{mono}
+and \eqref{gap} \emph{inside} it, taking the second application
+of the vertical barrier there. In this way we get a longitudinal
+strip of uniformly low times as in \eqref{low}, followed by a
+strip with $t>t_+$, on a common open disk of transported angles.
+Indeed the vertical starting at $P$ can be kept arbitrarily
+close in these angles to $y_*$, within the fixed neighbourhood
+where the high bound at $Q$ holds. The disk for the low times
+can then be shrunk further. The intermediate tube is contained
+in the original retained open product. In particular no
+uniform upper bound for $T_0$ on nearby labels was inferred
+directly from lower semicontinuity.
+
+Hereafter put $X=-\nabla t=hL+kN-W_x$, $W_x=(d_x t)^\sharp$,
+and $F=1/(a h)$. The following differential identity avoids
+$\partial_v b$ in the estimates:
+\begin{equation}\label{inv}
+ X F=L(1/a)+F\left(-2k N\log a+K(W_x,W_x)/h
+                  +2\xi(W_x)-\mathbb T(X,N)/h\right).
+\end{equation}
+In fact $\nabla_N N=(N\log a)N$,
+$\nabla_L N=\nu^\sharp$ and
+$\nabla_i N=K_i{}^j\partial_j+\xi_i N$. Thus
+\[
+ X\log h=k N\log a-K(W_x,W_x)/h
+                 +(\nu-\xi)(W_x)+\mathbb T(X,N)/h .
+\]
+Adding $X\log a$ cancels $\nu$ using $\nu+\xi=d_x\log a$,
+giving \eqref{inv}. We have
+$|\mathbb T(X,N)/h|+|\Div_g X|\le C g_*$ using the target,
+and $|W_x|^2=2hk-\mu$.
+
+Take a smooth angular cutoff $\phi$ transported by $N$ at
+one \emph{fixed} sufficiently late level from a disk as above.
+It is supported inside the common angular margins for all late
+levels and equal to one on a smaller common tube. Its angular
+derivatives are bounded and $N\phi$ is uniformly bounded,
+but in the term $k N(\phi^2)/h$ we need a one-sided bound.
+Choose the support radii decreasing slightly with $u$ so that
+$N\phi\le0$ on the working interval for all sufficiently late
+levels. Explicitly in those fixed transported labels take
+a nonincreasing radial cutoff of the distance to the centre
+plus $\epsilon(u-u_{\rm left})$, constant near the centre
+throughout. The derivative of the fixed labels along $N_v$
+is at most $C\sup|b_v-b_{\rm fixed}|<\epsilon$ by choosing
+the fixed level and the working tail sufficiently close to
+zero. Take $\epsilon$ small compared to the margins.
+Multiply by a longitudinal cutoff rising only in the low
+strip and decreasing to zero after an interior part of the
+high strip. Denote the product by $\eta$. Then $N\eta\le0$
+where a time cutoff $\beta(t)$ is nonzero, if $\beta$ vanishes
+on $t\le t_a$ and is one on $t\ge t_+$. In particular
+$L\eta=0$ everywhere.
+
+Let $D=\exp(-C_1(u+v))$, with $C_1$ sufficiently large,
+and take a smooth cutoff $\rho(v)$ with fixed rise inside,
+one up to $-2\delta$ on the tail and decreasing to zero by
+$-\delta$. Integrate the divergence of
+$\rho\eta^2\beta^2 D F X$ in spacetime volume.
+The upper fall of $\rho$ is favourable, the lower rise is
+in a fixed compact region, and $X\beta$ is bounded since
+$Xt=\mu$. The contribution of $L(1/a)$ in \eqref{inv}
+is uniformly bounded in absolute value after parts.
+Indeed $\Div_g L=\theta$ is integrable, $L\beta$ costs
+$Ck$ with $\int k<\infty$ by the time range on rays,
+and $\rho$ has bounded variation. No $v$ derivative of
+the lapse needs to be bounded.
+
+Since $X(u+v)=k+h/a$, the factor $D$ absorbs the $O(k)$
+terms in the parentheses in \eqref{inv}. Write $J=k/h$.
+Use $1/h\le C\sqrt J$, $|W_x|/h\le C\sqrt J$, and
+$X\eta=k N\eta-d_x\eta(W_x)$. We obtain, using comparability
+of densities,
+\[
+  c\int \rho\eta^2\beta^2 J
+       \le C+C\int \rho\eta\beta\sqrt J\,(1+|\xi|+g_*).
+\]
+Young's inequality and Fatou's lemma give \eqref{kh} on
+a smaller product about the high strip. This concludes
+Theorem~\ref{main}.
+
+\section{Scope}
+
+An active ray suffices. More generally, if a converging
+causal path is already in such a stopped family, with times
+bounded strictly below the stopping time, it supplies a
+retained ray. At its limiting label each fixed preceding $T_w$
+is bounded by the limiting time by monotonicity and continuity,
+so the same holds for $T_0$. The construction of a stopped
+family around an arbitrary converging curve is a distinct issue.
+At a fixed level the initial neighbourhood of a point of
+the curve in a target chart might fail to contain its limiting
+label. The opening estimates alone give no uniform size for
+that initial neighbourhood. Neither the formation of these
+collars nor an assertion on generic data is part of this theorem.
+
+\begin{thebibliography}{9}
+\bibitem{O} \emph{Causal opening at a continuous vacuum null face},
+\texttt{opening.tex}.
+\bibitem{C} \emph{A power gap at weak null exits},
+\texttt{celestial.tex}.
+\bibitem{A} \href{https://github.com/tomato414941/truth-mines/pull/1762}
+{Truth Mines \#1762}, vertical continuation in the geometric
+attachment argument. The comparison hypotheses of that theorem
+are not used here.
+\end{thebibliography}
+\end{document}
