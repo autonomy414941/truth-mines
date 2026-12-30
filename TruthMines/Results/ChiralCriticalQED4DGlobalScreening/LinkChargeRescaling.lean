@@ -48,13 +48,20 @@ theorem zeroModeDomain_dilate (e₁ e₂ : ℝ) (he₁ : 0<e₁) (he₂ : 0<e₂
   have hi : 2*Real.pi/(e₁*(L i:ℝ))=(e₂/e₁)*(2*Real.pi/(e₂*(L i:ℝ))) := by
     field_simp [he₁.ne',he₂.ne',show (L i:ℝ)≠0 by exact_mod_cast NeZero.ne (L i)]
   rw [hi]
-  simp only [Set.mem_Ico,mul_nonneg_iff_of_pos_left hr,mul_lt_mul_left hr]
+  simp only [Set.mem_Ico,mul_nonneg_iff_of_pos_left hr]
+  constructor
+  · intro h
+    refine ⟨h.1,?_⟩
+    by_contra! hn
+    exact not_lt_of_ge (mul_le_mul_of_nonneg_left hn hr.le) h.2
+  · intro h
+    exact ⟨h.1,mul_lt_mul_of_pos_left h.2 hr⟩
 
 theorem integral_zeroModeDomain_dilate (e₁ e₂ : ℝ) (he₁ : 0<e₁) (he₂ : 0<e₂) :
     ∃ c : ℝ, 0<c ∧ ∀ F : NoncompactGaugeConfig L→ℝ,
       (∫ A in zeroModeDomain L e₁,F A) =
         c*∫ A in zeroModeDomain L e₂,F ((e₂/e₁)•A) := by
-  let E := LinearEquiv.smulOfNeZero (M := NoncompactGaugeConfig L) (e₂/e₁) (div_pos he₂ he₁).ne'
+  let E := LinearEquiv.smulOfNeZero ℝ (NoncompactGaugeConfig L) (e₂/e₁) (div_pos he₂ he₁).ne'
   let T := E.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
   have hT (A : NoncompactGaugeConfig L) : T A=(e₂/e₁)•A := rfl
   let μ := Measure.map E.symm (volume : Measure (NoncompactGaugeConfig L))
@@ -73,13 +80,15 @@ theorem integral_zeroModeDomain_dilate (e₁ e₂ : ℝ) (he₁ : 0<e₁) (he₂
     rw [hpre]
     have h := map_restrict_withDensity_equiv T.symm volume (zeroModeDomain L e₂)
       (zeroModeDomain_measurable e₂) (fun _ ↦ (1:ℝ≥0∞))
-    simpa [hmap,Measure.restrict_smul] using h
+    simpa [Function.comp_def,hmap,Measure.restrict_smul] using h
   refine ⟨(k:ℝ),NNReal.coe_pos.mpr hk,?_⟩
   intro F
   let G (A : NoncompactGaugeConfig L) := F (T A)
   have h := integral_map_equiv T.symm G (μ := volume.restrict (zeroModeDomain L e₁))
   simp only [G,MeasurableEquiv.apply_symm_apply] at h
-  rw [hm,integral_smul_measure] at h
+  rw [hm] at h
+  change (∫ A,F (T A) ∂((k:ℝ≥0∞)•volume.restrict (zeroModeDomain L e₂))) = _ at h
+  rw [integral_smul_measure] at h
   simpa [hT,ENNReal.coe_toReal,smul_eq_mul] using h.symm
 
 theorem freeMaxwellBoltzmannWeight_dilate (ξ r : ℝ) (hr : 0<r) (A : NoncompactGaugeConfig L) :

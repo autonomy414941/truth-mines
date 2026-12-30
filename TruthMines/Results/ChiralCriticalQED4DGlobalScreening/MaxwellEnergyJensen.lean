@@ -95,6 +95,7 @@ theorem fermionWeightedEnergy_jensen_lower (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 
     have hC' : W A≤C := (le_abs_self _).trans (hC A)
     have hf : 0≤freeMaxwellBoltzmannWeight L ξ A := Real.exp_nonneg _
     unfold w
+    dsimp only
     rw [show C*(freeMaxwellBoltzmannWeight L ξ A*P A)=freeMaxwellBoltzmannWeight L ξ A*C*P A by ring]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC' hf) (Real.exp_nonneg _)
   have hfree := freeMaxwell_energy_laplace (L := L) e₀ ξ t he hξ ht.le
@@ -108,10 +109,10 @@ theorem fermionWeightedEnergy_jensen_lower (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 
     rw [integral_boltzmannProbabilityMeasure ν w hw hm hi hZ' _,hden]
     apply (div_le_iff₀ hZ).mpr
     rw [hF] at hM
-    have h := mul_le_mul_of_nonneg_right hcompare (pow_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _)) _)
+    have h := mul_le_mul_of_nonneg_right hcompare (pow_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg (1+t))) d)
     calc
       _ ≤ C*(freeMaxwellPartitionFunction L e₀ ξ * (Real.sqrt (1+t))⁻¹^d) := hM
-      _ ≤ _ := by rw [← mul_assoc]; convert h using 1 <;> ring
+      _ ≤ _ := by rw [← mul_assoc]; convert h using 1; ring
   rw [hE] at hJ
   have hlog := Real.log_le_log (Real.exp_pos _) (hJ.trans hbound)
   have hs : 0<Real.sqrt (1+t) := Real.sqrt_pos.mpr (by linarith)
@@ -122,7 +123,7 @@ theorem fermionWeightedEnergy_jensen_lower (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 
     have heq : Real.log B-(d:ℝ)*(c/2)=-(d:ℝ)/2 := by
       unfold c
       field_simp
-      <;> ring
+      ring
     rw [show (d:ℝ)* (-(c/2))= -(d:ℝ)*(c/2) by ring] at hlog
     linarith
   rw [freeMaxwell_energy_mean (L := L) e₀ ξ he hξ]
@@ -139,7 +140,8 @@ theorem fermionWeightedEnergy_jensen_lower (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 
   rw [hE']
   have h := hmain.trans (show t*fermionWeightedExpectation e₀ ξ W maxwellAction≤
     (1+t)*fermionWeightedExpectation e₀ ξ W maxwellAction by nlinarith)
+  rw [← div_eq_inv_mul]
   apply (div_le_iff₀ (by linarith : 0<1+t)).mpr
-  simpa only [div_eq_inv_mul] using h
+  simpa only [mul_comm] using h
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

@@ -746,6 +746,16 @@ private theorem staggered_det_upper (hL : ∀ μ, 4 ≤ L μ) (hEven : ∀ μ, 2
   rw [show Fintype.card (Site4D L)=Fintype.card (Site4D L)/2*2 by omega, pow_mul] at h
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp h
 
+/-- Pointwise modulus bound used by the zero-mode average and the
+actual relative-density comparison. -/
+theorem staggered_weight_upper (hL : ∀ μ, 4≤L μ) (hEven : ∀ μ, 2∣L μ)
+    (Nf : ℕ) (m : ℝ) (hm : 0≤m) (θ : NoncompactGaugeConfig L) :
+    |staggeredFermionWeight Nf m 1 θ|≤(m^2+4)^(Nf*(Fintype.card (Site4D L)/2)) := by
+  unfold staggeredFermionWeight
+  rw [staggered_weight_norm hEven Nf m 1 hm,abs_of_nonneg (pow_nonneg (norm_nonneg _) _),
+    mul_comm Nf,pow_mul]
+  exact pow_le_pow_left₀ (norm_nonneg _) (staggered_det_upper hL hEven m θ) Nf
+
 theorem staggeredZeroModeAverage_upper (hL : ∀ μ, 4 ≤ L μ) (hEven : ∀ μ, 2 ∣ L μ)
     (Nf : ℕ) (m₀ : ℝ) (hm : 0 ≤ m₀) :
     staggeredZeroModeAverage L Nf m₀ ≤ (m₀^2+4)^(Nf*(Fintype.card (Site4D L)/2)) := by
