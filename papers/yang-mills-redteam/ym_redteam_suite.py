@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-110 (`RT-1`..`RT-594`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-111 (`RT-1`..`RT-602`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17893,8 +17893,9 @@ def _load_frontier_foils4():
             run_frontier_foils_108 as _f108,
             run_frontier_foils_109 as _f109,
             run_frontier_foils_110 as _f110,
+            run_frontier_foils_111 as _f111,
         )
-        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108, _f109, _f110
+        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108, _f109, _f110, _f111
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17902,10 +17903,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108, mod.run_frontier_foils_109, mod.run_frontier_foils_110
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108, mod.run_frontier_foils_109, mod.run_frontier_foils_110, mod.run_frontier_foils_111
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108, run_frontier_foils_109, run_frontier_foils_110 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108, run_frontier_foils_109, run_frontier_foils_110, run_frontier_foils_111 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -18674,8 +18675,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert abs(f34_107["a_0.0"] - 0.266274) < 2e-5 and 0.250 < f34_107["a_8.0"] < 0.253
     assert f34_108[0] > 1.5e-12 and abs(f34_108[1] - 1.0 / 256.0) < 1e-6 and f34_108[2] > 9.0e-27
 
-    # Foil 35: Thm 14.1(2) k=0 vs all-Bloch-k Harge & shared-gradient collar check (RT-109), b0=16 r_ext
-    # unmarked percolation (RT-110), full non-vMF wbpf + rough <1/12 foil (RT-111), and Gear 3 deletion >27/200000 (RT-112):
+    # Foil 35 (RT-109..RT-112):
     f35_109 = foil35["rt109_bloch_harge_and_shared_gradient"]
     f35_110 = foil35["rt110_b0_16_rext_unmarked_violation_prob"]
     f35_111 = foil35["rt111_nonvmf_wbpf_and_rough_foil"]
@@ -18688,8 +18688,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f35_111["rough_output_ratio_vs_1_div_12"] < 1.0 / 12.0
     assert f35_112 > 27.0 / 200000.0
 
-    # Foil 36: Anisotropic Zero-N1 Nyquist refinement (RT-113), zero-Lambda_collar BCH commutator foil (RT-114),
-    # 223323Z n=10 (2^-36) comb counterexample + Bessel-ratio Bennett closure (RT-115), and 4D U(1) deletion foil (RT-116):
+    # Foil 36 (RT-113..RT-116):
     f36_113 = foil36["rt113_stepB_aniso_b_claimed_vs_nyquist"]
     f36_114 = foil36["rt114_zero_lambda_KG_and_theta_stepA_stepB"]
     f36_115 = foil36["rt115_comb_n10_2m36_and_bessel_majorization"]
@@ -18701,8 +18700,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f36_115["max_bessel_ratio_and_xi_ub_at_0p130421"][0] < 0.601 and f36_115["max_bessel_ratio_and_xi_ub_at_0p130421"][1] < 0.10
     assert f36_116[0] > 1.04e-3 and f36_116[1] > 1.874e7
 
-    # Foil 37: 2-inv vs 1-inv coarse W1 + sharp S^3 rearrangement K_arc(t) (RT-117), Thm 16.2 ln(sinh u) recalibration
-    # (RT-118), pure-gauge V!=I fixed-origin foil + transverse-gauge invariance (RT-119), and 7^6 Z^4 star-trees (RT-120):
+    # Foil 37 (RT-117..RT-120):
     f37_117 = foil37["rt117_coarse_w1_1inv_vs_2inv_and_s3_arc"]
     f37_118 = foil37["rt118_thm16_2_lnsinh_recalibration"]
     f37_119 = foil37["rt119_nonflat_v_pure_gauge_vs_shear"]
@@ -18715,8 +18713,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f37_119["curved_shear_min_action"] > 7.5
     assert f37_120[0] == [0, 0, 1, 3, 5, 8, 12, 12, 13, 15, 17, 20, 24] and abs(f37_120[1] - 0.49408) < 2e-5
 
-    # Foil 38: SU(3) multiplier monotonicity vs negative-adjoint & Q8 curved-V dissemination foil (RT-121),
-    # Step B b=31 & b=132/708 whole-layer checks (RT-122), 40-face 2-class circuit (RT-123), and gamma=1.035 unification (RT-124):
+    # Foil 38 (RT-121..RT-124):
     f38_121 = foil38["rt121_su3_mono_negadj_and_q8_dissem"]
     f38_122 = foil38["rt122_stepB_rg_b30_31_132_708"]
     f38_123 = foil38["rt123_circuit40_faces_and_f2_ker"]
@@ -19712,8 +19709,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 110 suite assertion failed")
 
+    foil111 = run_frontier_foils_111()
+    if not (
+        foil111["rt595_w8b4e_terminal_noise_magnetic_log_9_44_and_pin_instability"]["rel_21_44_and_deficits_c_pi2"] == ["21/44", "-27/484", "-9/44"]
+        and foil111["rt596_w8b4e_flattwist_heat_convexity_twist_profile_and_slab_moments"]["doubled_and_convexity_slopes"] == ["-3/4", "9/4", "-3"]
+        and foil111["rt597_w9c5a_toron_nonlocality_soft_flux_and_allorder_quartic_loops"]["wishart_m123_and_c123"] == [[72, 9504, 2004480], [72, 4320, 698112]]
+        and foil111["rt598_w9c5a_torus_chart_law_and_marginal_farweak_sectors"]["cutoff_rat_const_and_m4_tail"] == [-4, "9/2"]
+        and foil111["rt599_to_rt602_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 111 suite assertion failed")
+
     return {
-        "status": "ALL_110_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_111_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19825,12 +19832,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94_audit": foil108,
         "foil109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95_audit": foil109,
         "foil110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96_audit": foil110,
+        "foil111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors_audit": foil111,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil110-only" in sys.argv[1:]:
+    if "--foil111-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_111_VERIFIED", "foil111": run_frontier_foils_111()}, indent=2))
+    elif "--foil110-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_110_VERIFIED", "foil110": run_frontier_foils_110()}, indent=2))
     elif "--foil109-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_109_VERIFIED", "foil109": run_frontier_foils_109()}, indent=2))

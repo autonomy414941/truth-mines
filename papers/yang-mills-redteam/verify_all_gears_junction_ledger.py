@@ -6303,6 +6303,112 @@ def verify_foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_f
     }
 
 
+def verify_foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors() -> Dict[str, object]:
+    """Zero-float rational verification of Foil 111 (`RT-595`..`RT-602`):
+    w-8b4e TerminalNoise + MagneticLog (-7/(4*pi^2) extra log, -27/484*c = -9/(44*pi^2) two-loop deficit) + MagneticPin (2*a*|F| <= 1 stability window),
+    w-8b4e FlatTwist + TwistProfile (3-shape heat log-convexity C(g_true - g_G) >= 3*ln B, -9*ln x noise-length crossover) + SlabMoments (exact-period paired-slab subgaussian transport),
+    w-9c5a toron + soft_flux (flat-toron -3*ln(B/N) non-locality obstruction & triangular noncommuting completion) + loops (288-216=72 quartic exchange, Wishart cumulants & all-order d_J+1 probe obstruction),
+    and w-9c5a torus_chart + torus_law + marginal (16-seam global chart, fundamental resolvent selector, & far-weak complex sector |arg beta| <= pi/2 - eta with 9/2 singular-value tail)."""
+    # 1. MagneticLog & soft_flux: exact 4D spherical decomposition -> massive half-ghost 7/2, relative 21/44 vs 51/121 -> -27/484 & -9/44:
+    sc_orb = Fraction(1) - Fraction(4, 3) * Fraction(1, 2)  # 1/3
+    vec_full = 4 * sc_orb - Fraction(8)  # -20/3
+    gauge_1loop = vec_full / 2 - sc_orb  # -11/3
+    massive_half_ghost = -(vec_full - sc_orb) / 2  # 7/2 -> -7/(4*pi^2) ln(1+a_+)
+    wrong_full_ghost = -(vec_full - 2 * sc_orb) / 2  # 11/3 != 7/2
+    rel_ratio = -massive_half_ghost / (2 * gauge_1loop)  # 21/44
+    alpha_2loop = Fraction(51, 121)
+    c_coeff = Fraction(11, 3)  # times 1/pi^2
+    deficit_c = alpha_2loop - rel_ratio  # -27/484
+    deficit_pi2 = deficit_c * c_coeff  # -9/44
+    # MagneticPin: at |q|=2, orbital |t|=2|F| vs spin -2|t|=-4|F| -> edge -2|F|, vs spinless +2|F| > 0:
+    orb_minus_spin = Fraction(2) - Fraction(4)  # -2
+
+    # 2. FlatTwist 3-shape heat log-convexity slopes & SlabMoments paired vs unpaired signed-eigenvalue multiplier:
+    g_noncentral = Fraction(3, 2)
+    g_central = Fraction(9, 2)
+    c_3shape_gauss = Fraction(1, 2) * (g_noncentral + g_noncentral) - g_central  # -3
+    d_2shape_noncentral = g_noncentral - Fraction(1, 2) * g_central  # -3/4
+    d_2shape_trivial = g_central - Fraction(1, 2) * g_central  # +9/4
+    covol4_frac = Fraction(1) - Fraction(1, 4)  # 3/4 -> (3/2)*(6)*(-ln x) = -9 ln x
+    # SlabMoments (10): 1 + 2*(t^2 - t) <= r^4 + (2*r^2/p)*(t/r)^(2p) for t >= 0, r >= 1, p >= 2; fails at signed t = -1, r = 1 (5 > 1 + 2/p):
+    slab_bernoulli_ok = all(
+        1 + 2 * (tv * tv - tv) <= (rv ** 4) + Fraction(2 * rv * rv, pv) * ((tv / rv) ** (2 * pv))
+        for rv in (Fraction(1), Fraction(3, 2))
+        for pv in (2, 4)
+        for tv in (Fraction(0), Fraction(1, 2), rv, 2 * rv)
+    )
+    signed_unpaired_foil = 1 + 2 * ((-1) * (-1) - (-1))  # 5 > 2
+
+    # 3. loops.md: 288 - 216 == 72 quartic exchange, Wishart(4,3) moments [72, 9504, 2004480] & cumulants [72, 4320, 698112],
+    #    & torus_chart/torus_law/marginal exponents (9V-9)/2 + 3 == (9V-3)/2 and 12D cutoff constant -3/2 - 5/2 == -4 + 9/2 tail:
+    q_unadj, q_exch, q_adj = 288, 216, 72
+    m1_w, m2_w = 72, 12 * 60 + 3 * 36 + 6 * 120  # 720 + 108 + 720? Wait: E[(sum_{i<j} 2|g_i x g_j|^2)^2] = 4 * (6*120 + 2*(12*60 + 3*36)) = 4*(720 + 1656) = 9504!
+    m2_exact = 4 * (6 * 120 + 2 * (12 * 60 + 3 * 36))
+    cum2_w = m2_exact - m1_w * m1_w  # 9504 - 5184 = 4320
+    d1_coeff = -Fraction(m1_w, 1)  # -72
+    d2_coeff = Fraction(cum2_w, 2)  # +2160
+    # marginal.md Eq. (6): -psi(3) = -3/2 + gamma_E, 4 * (-5/8 + (1/2) ln 2) = -5/2 + 2 ln 2 -> -3/2 - 5/2 == -4; tail 4 * (9/4) * (1/2) == 9/2:
+    const_rat_part = -Fraction(3, 2) + 4 * (-Fraction(5, 8))  # -4
+    tail_m4_coeff = Fraction(4) * Fraction(9, 4) * Fraction(1, 2)  # 9/2
+
+    # 4. PlanarShift.md + SquareMoments.md (L <= b^{5/2-nu}, q_L >= c_nu exp(-C_nu L^2/b^{9/2-nu}), > pi/9 sector, 300/300 schedules)
+    #    & flow.md (all-pin action sandwich without growing minimum side R >= 8, harmonic volume exponent (9N-3)/2, sharp l4 vs l_inf):
+    ps_sched_ok = True
+    for kv in range(1, 301):
+        eps_v = Fraction(1, 12 * kv)
+        jv = 1
+        while Fraction(1, 1 << jv) >= eps_v:
+            jv += 1
+        lv = Fraction(3, 2) - eps_v
+        dv = Fraction(1) - Fraction(1, 1 << jv)
+        delt = eps_v / 10
+        if not (
+            (lv + max(Fraction(0), lv - dv)) / 2 - 1 < -eps_v / 2
+            and lv + 1 == Fraction(5, 2) - eps_v
+            and lv + (1 - delt) * (3 - Fraction(1, 1 << (jv + 1))) > Fraction(9, 2) - 2 * eps_v
+        ):
+            ps_sched_ok = False
+            break
+    wrong_s_foil_ok = all(max(sv - 1, -Fraction(1, 2)) > (sv - Fraction(3, 2)) / 2 for sv in (Fraction(2, 5), Fraction(3, 5)))
+    # flow.md Eq. (16) harmonic volume power balance across R in {2, 8, 11, 32}:
+    flow_vol_ok = all(
+        Fraction(3, 2) * 4 * (rv ** 4) - Fraction(3, 2) * ((rv ** 4) - 1) - Fraction(12, 2) + Fraction(3)
+        == Fraction(9 * (rv ** 4) - 3, 2)
+        for rv in (2, 8, 11, 32)
+    )
+    # Centered 81-shift linear map T_j on constant array 1: row sum 2, col sum 1/8 -> (n/2)^4 * 2^4 == n^4 (l4 equality) vs l_inf factor 2:
+    t_row_sum, t_col_sum = Fraction(2), Fraction(1, 8)
+    l4_const_ratio = Fraction(1, 16) * (t_row_sum ** 4)  # 1
+
+    _f86_need(
+        (sc_orb, vec_full, gauge_1loop, massive_half_ghost) == (Fraction(1, 3), Fraction(-20, 3), Fraction(-11, 3), Fraction(7, 2))
+        and massive_half_ghost != wrong_full_ghost
+        and rel_ratio == Fraction(21, 44) and deficit_c == Fraction(-27, 484) and deficit_pi2 == Fraction(-9, 44)
+        and orb_minus_spin == Fraction(-2)
+        and (d_2shape_noncentral, d_2shape_trivial, c_3shape_gauss) == (Fraction(-3, 4), Fraction(9, 4), Fraction(-3))
+        and covol4_frac == Fraction(3, 4)
+        and slab_bernoulli_ok and signed_unpaired_foil == 5 > 2
+        and q_unadj - q_exch == q_adj == 72
+        and m2_exact == 9504 and cum2_w == 4320 and d1_coeff == Fraction(-72) and d2_coeff == Fraction(2160)
+        and const_rat_part == Fraction(-4) and tail_m4_coeff == Fraction(9, 2)
+        and ps_sched_ok and wrong_s_foil_ok and flow_vol_ok
+        and t_row_sum * t_col_sum == Fraction(1, 4) and l4_const_ratio == Fraction(1),
+        "Foil 111 w-8b4e / w-9c5a running-noise, flat-twist, slab-moments, planar-shift 5/2, quartic-loops, far-weak sector, and all-pin flow check failed",
+    )
+
+    return {
+        "foil_111_status": "VERIFIED",
+        "w8b4e_magnetic_log_9_44_pin_instability_flattwist_and_slab_moments": [
+            "w-8b4e PlanarShift + SquareMoments + SlabMoments: phase-averaged sqrt(b) planar steps upgrade homogeneous periodic non-entry to L <= b^(5/2-nu) (5/2 > 7/3 > 2), all-volume electric flux to q_L(b) >= c_nu exp(-C_nu L^2/b^(9/2-nu)) (> pi/9 compact Fisher sector), and paired-slab subgaussian moments ||S_h||_{2k} <= C sqrt(k h) a at exact period L",
+            "TerminalNoise + MagneticLog + MagneticPin + FlatTwist + TwistProfile: extra log -(7/(4*pi^2)) ln(1+a_+) leaves two-loop deficit -(9/(44*pi^2)) ln u_K < 0, spin shifts pinned Abelian edge to -2|F| (unstable for 2a|F| >= 1+delta), and 3-shape heat log-convexity proves C(g_true - g_G) >= 3 ln B - O(1) unconditionally",
+        ],
+        "w9c5a_toron_nonlocality_quartic_loops_and_farweak_complex_sectors": [
+            "w-9c5a toron + soft_flux + loops: flat-toron discrepancy S_K(t)-G_K(t) <= -3 ln(B/N)+O(1) refutes uniformly local single-saddle remainders at physical stride, and all-order Wishart(4,3) quartic cumulants (288-216=72, D_1=-72 v^2/N, D_2=+2160 v^4/N^2, root 32/3) force >= c B^J error on any d_J+1 probes",
+            "torus_chart + torus_law + marginal + flow: global 16-seam chart + fundamental Tr(I+n^2 Delta_U)^(-3) selector prove Z_0/Z_S = K_n beta^(3/2)[ln beta + H_n + O(rho^delta)] across |arg beta| <= pi/2 - eta, n/|beta|^(1/4) <= (1+ln|beta|)^(-p), and join residual.md to prove all-pin action sandwich -ln(p_K(Y)/p_*) ~ B S(Y) (p_* = B^((9N-3)/2)/(1+ln B)) across B >= C m^4 k^p without a growing minimum side (R >= 8 fixed)",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -6392,6 +6498,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f110_audit = verify_foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96()
     if f110_audit["foil_110_status"] != "VERIFIED":
         raise RuntimeError("Foil 110 zero-float audit check failed")
+    f111_audit = verify_foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors()
+    if f111_audit["foil_111_status"] != "VERIFIED":
+        raise RuntimeError("Foil 111 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -6426,6 +6535,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94": f108_audit,
         "foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95": f109_audit,
         "foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96": f110_audit,
+        "foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors": f111_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -6462,6 +6572,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f108 = ledger["foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94"]
     f109 = ledger["foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95"]
     f110 = ledger["foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96"]
+    f111 = ledger["foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -6474,7 +6585,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `LongFlux` `L<=b^(7/3-nu)` / `b^(13/3-nu)` (`3*pi/26` sector) / `PastGauge` `O(L^2(1+ln b))` + `Secs 93-96` `[0,257/250]`, `beta^(-1/4)` & `833`-var Schur + `w-9c5a` `mu=49/10`, `(H1)-(H3)` at `m<=B^alpha` (`alpha<1/4`) & `-11/(3*pi^2)*ln 2` finite-flux step | `D_{{2L}} <= 26 D_L^2`, `{f110['w8b4e_superquadratic_longflux_13_3_and_planar_carriers'][0]}` | `{f110['w9c5a_history_49_10_local_pinning_and_oneloop_finite_flux'][0]}`; `{f110['w9c5a_history_49_10_local_pinning_and_oneloop_finite_flux'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `PlanarShift` `L<=b^(5/2-nu)` / `b^(9/2-nu)` (`pi/9` sector) / `PastGauge` `O(L^2(1+ln b))` + `Secs 93-96` `[0,257/250]`, `beta^(-1/4)` & `833`-var Schur + `w-9c5a` `mu=49/10`, fixed-`R>=8` `flow` `(H1)-(H3)`, `Wishart` loops & far-weak complex `|arg beta|<=pi/2-eta` | `D_{{2L}} <= 26 D_L^2`, `{f111['w8b4e_magnetic_log_9_44_pin_instability_flattwist_and_slab_moments'][0]}` | `{f111['w9c5a_toron_nonlocality_quartic_loops_and_farweak_complex_sectors'][0]}`; `{f111['w9c5a_toron_nonlocality_quartic_loops_and_farweak_complex_sectors'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",

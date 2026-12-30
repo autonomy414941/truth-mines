@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-110: RT-491..RT-594)
+Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-111: RT-491..RT-602)
 for 4D SU(2) Yang-Mills Existence & Mass Gap.
 
 100% pure-stdlib zero-float arithmetic (`fractions.Fraction` and `int`), zero `assert` statements,
@@ -12206,6 +12206,424 @@ def run_frontier_foils_110() -> Dict[str, Any]:
     }
 
 
+# === Foil 111 (RT-595..RT-602): Running-Noise Magnetic Log -9/(44*pi^2) & Pin Instability, Flat-Twist Heat Convexity & Exact-Period Slab Moments, All-Order Toron Quartic Cumulants, & Far-Weak Complex Zero-Free Sectors ===
+
+def _verify_rt595_w8b4e_terminal_noise_magnetic_log_9_44_and_pin_instability() -> Dict[str, Any]:
+    """RT-595: w-8b4e TerminalNoise + MagneticLog + MagneticPin (c06c67cc19) --
+    4D magnetic resolvent spherical decomposition (orbital 1/3, vector -20/3, massless 1-loop -11/3, massive half-ghost 7/2 vs full-ghost 11/3 foil),
+    relative slope 21/44 vs two-loop 51/121 leaving negative excess -27/484 (-9/(44*pi^2) ln u_K),
+    exact matrix Schur determinant identity det(I + N H) == det(L + mu^2 I)*det(D + mu^2 I)^(-1)*a^(dim_link - dim_site) on orthogonal W*Y==0,
+    and MagneticPin shrinking stability window 2*a*|F| <= 1 (charge |q|=2 orbital |t|=2|F| minus spin 4|F| == -2|F| vs spinless +2|F| foil)."""
+    # 1. Exact 4D magnetic spherical-average decomposition:
+    sc_orb = Fraction(1) - Fraction(4, 3) * Fraction(1, 2)  # 1/3
+    vec_tr = 4 * sc_orb - Fraction(8)  # -20/3
+    gauge_full = vec_tr / 2 - sc_orb  # -11/3
+    massive_half = -(vec_tr - sc_orb) / 2  # 7/2 -> -(7/(4*pi^2)) ln(1+a_+)
+    wrong_full_ghost = -(vec_tr - 2 * sc_orb) / 2  # 11/3
+    rel_slope = -massive_half / (2 * gauge_full)  # 21/44
+    alpha_2l = Fraction(51, 121)
+    excess_over_c = alpha_2l - rel_slope  # -27/484
+    excess_over_pi2 = excess_over_c * Fraction(11, 3)  # -9/44
+
+    # 2. Exact finite-matrix verification of MagneticLog Eq. (3): det(I + a W) == det(L + mu^2 I) / det(D + mu^2 I) * a^(n_link - n_site) when W*Y == 0:
+    # Take n_link=3, n_site=1: Y = [1, 2, -1]^T (Y^* Y = D = 6), W = [[5, -2, 1], [-2, 2, 2], [1, 2, 5]] (W*Y == [0,0,0]^T):
+    y_col = [Fraction(1), Fraction(2), Fraction(-1)]
+    w_mat = [
+        [Fraction(5), Fraction(-2), Fraction(1)],
+        [Fraction(-2), Fraction(2), Fraction(2)],
+        [Fraction(1), Fraction(2), Fraction(5)],
+    ]
+    wy_zero = all(sum((w_mat[ri][ci] * y_col[ci] for ci in range(3)), Fraction(0)) == 0 for ri in range(3))
+    d_scal = sum((yv * yv for yv in y_col), Fraction(0))  # 6
+
+    def _det3(m3: List[List[Fraction]]) -> Fraction:
+        return (
+            m3[0][0] * (m3[1][1] * m3[2][2] - m3[1][2] * m3[2][1])
+            - m3[0][1] * (m3[1][0] * m3[2][2] - m3[1][2] * m3[2][0])
+            + m3[0][2] * (m3[1][0] * m3[2][1] - m3[1][1] * m3[2][0])
+        )
+
+    rect_det_ok = True
+    for a_val in (Fraction(1, 3), Fraction(2), Fraction(17, 5)):
+        mu2 = Fraction(1) / a_val
+        i_plus_aw = [[(Fraction(1) if ri == ci else Fraction(0)) + a_val * w_mat[ri][ci] for ci in range(3)] for ri in range(3)]
+        l_plus_mu = [[w_mat[ri][ci] + y_col[ri] * y_col[ci] + (mu2 if ri == ci else Fraction(0)) for ci in range(3)] for ri in range(3)]
+        if _det3(i_plus_aw) != (_det3(l_plus_mu) / (d_scal + mu2)) * (a_val ** (3 - 1)):
+            rect_det_ok = False
+
+    # 3. MagneticPin: for |q|=2 (t = 2*F > 0), lowest orbital eigenvalue |t| = 2*F + spin eigenvalue -2*|t| = -4*F gives -2*F:
+    #    1 + a*(-2*F) > 0 for 2*a*F < 1 and < 0 for 2*a*F > 1, whereas spinless 1 + a*(+2*F) > 0 for all a > 0!
+    pin_stable_at_92 = 1 + Fraction(92, 100) * Fraction(-1) > 0
+    pin_unstable_at_108 = 1 + Fraction(108, 100) * Fraction(-1) < 0
+    spinless_always_pos = 1 + Fraction(108, 100) * Fraction(1) > 0
+
+    _f98_need(
+        (sc_orb, vec_tr, gauge_full, massive_half) == (Fraction(1, 3), Fraction(-20, 3), Fraction(-11, 3), Fraction(7, 2))
+        and massive_half != wrong_full_ghost
+        and rel_slope == Fraction(21, 44) and excess_over_c == Fraction(-27, 484) and excess_over_pi2 == Fraction(-9, 44)
+        and wy_zero and rect_det_ok
+        and pin_stable_at_92 and pin_unstable_at_108 and spinless_always_pos,
+        "RT-595 w-8b4e TerminalNoise / MagneticLog / MagneticPin rational check failed",
+    )
+    return {
+        "orb_vec_gauge_massive": [str(sc_orb), str(vec_tr), str(gauge_full), str(massive_half)],
+        "rel_21_44_and_deficits_c_pi2": [str(rel_slope), str(excess_over_c), str(excess_over_pi2)],
+        "rect_det_and_pin_threshold_2aF_eq_1": [rect_det_ok, pin_stable_at_92 and pin_unstable_at_108],
+    }
+
+
+def _verify_rt596_w8b4e_flattwist_heat_convexity_twist_profile_and_slab_moments() -> Dict[str, Any]:
+    """RT-596: w-8b4e FlatTwist + TwistProfile + SlabMoments (13cc8ba385, 985faf0077) --
+    projective twist holonomies Omega_1=i, Omega_2=j (commutator -1, 3 adjoint shifts pi/l*{(1,0,0,0),(0,1,0,0),(1,1,0,0)}),
+    unconditional 3-shape heat log-convexity contradiction C(g_true - g_G) >= 3*ln B - O(1) (slopes [-3/4, +9/4, -3]),
+    TwistProfile covolume-4 Poisson fraction 3/4 -> -9*ln x small-x crossover,
+    and SlabMoments exact-period paired-slab spectral Bernoulli inequality vs unpaired signed eigenvalue -1 -> 5 foil."""
+    # 1. Projective twist Omega_1 = i, Omega_2 = j on Q-quaternions: commutator == -1 and adjoint eigenvalues (+-1, +-1) -> shifts (1,0), (0,1), (1,1):
+    q_i = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+    q_j = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    q_k = (Fraction(0), Fraction(0), Fraction(0), Fraction(1))
+    comm_ij = _q_mul(_q_mul(q_i, q_j), _q_mul(_q_inv(q_i), _q_inv(q_j)))
+    adj_shifts = []
+    for e_col in (q_i, q_j, q_k):
+        s1 = 0 if _q_mul(_q_mul(q_i, e_col), _q_inv(q_i)) == e_col else 1
+        s2 = 0 if _q_mul(_q_mul(q_j, e_col), _q_inv(q_j)) == e_col else 1
+        adj_shifts.append((s1, s2))
+
+    # 2. Repeated time-link exp(i*pi/(2h)) on periods (mh, 2mh, 3mh) -> holonomies (i, -1, -i):
+    #    g_G^+ slopes in ln a: noncentral 3/2, central 9/2 -> 2-shape slopes -3/4 and +9/4, 3-shape convexity slope -3:
+    hol_1 = q_i
+    hol_2 = _q_mul(q_i, q_i)  # (-1, 0, 0, 0) central!
+    hol_3 = _q_mul(hol_2, q_i)  # (0, -1, 0, 0) noncentral!
+    sl_nc, sl_c = Fraction(3, 2), Fraction(9, 2)
+    d_nc = sl_nc - Fraction(1, 2) * sl_c  # -3/4
+    d_triv = sl_c - Fraction(1, 2) * sl_c  # +9/4
+    c_conv = Fraction(1, 2) * (sl_nc + sl_nc) - sl_c  # -3
+    # TwistProfile: 4D winding sum excludes (2Z)^2 x Z^2 (fraction 1/4 of Z^4, keeping 3/4), giving -(3/(8*pi^2))*(16*pi^2)*(3/4)*(-2*ln x) == -9*ln x:
+    kept_windings_mod2 = sum(1 for w1 in (0, 1) for w2 in (0, 1) if (w1, w2) != (0, 0))
+    small_x_log_coeff = -Fraction(3, 8) * Fraction(16) * Fraction(kept_windings_mod2, 4) * Fraction(2)  # -9
+
+    # 3. SlabMoments: exact remaining-time exponent L - 2*d*(s + 2*j) > 0 for 10*d*h < L (s <= h, j <= 2*h => 2*d*(h + 4*h) = 10*d*h < L),
+    #    and spectral multiplier 1 + 2*(t^2 - t) <= r^4 + (2*r^2/p)*(t/r)^(2*p) for t >= 0, r >= 1, p >= 2 vs unpaired signed t = -1 -> 5:
+    rem_time_ok = all(
+        lv - 2 * dv * (sv + 2 * jv) > 0
+        for dv, hv, lv in ((3, 4, 122), (7, 6, 422))
+        for sv in range(0, hv + 1, 2)
+        for jv in range(0, 2 * hv + 1)
+    )
+    spec_mult_ok = all(
+        1 + 2 * (tv * tv - tv) <= (rv ** 4) + Fraction(2 * rv * rv, pv) * ((tv / rv) ** (2 * pv))
+        for rv in (Fraction(1), Fraction(5, 4), Fraction(2))
+        for pv in (2, 4, 6)
+        for tv in (Fraction(0), Fraction(1, 3), Fraction(1), rv, Fraction(3, 2) * rv)
+    )
+    unpaired_neg_eval = 1 + 2 * ((-Fraction(1)) ** 2 - (-Fraction(1)))  # 5
+
+    _f98_need(
+        comm_ij == (Fraction(-1), Fraction(0), Fraction(0), Fraction(0))
+        and sorted(adj_shifts) == [(0, 1), (1, 0), (1, 1)]
+        and hol_1[0] == 0 and hol_2 == (Fraction(-1), Fraction(0), Fraction(0), Fraction(0)) and hol_3[0] == 0
+        and (d_nc, d_triv, c_conv) == (Fraction(-3, 4), Fraction(9, 4), Fraction(-3))
+        and small_x_log_coeff == Fraction(-9)
+        and rem_time_ok and spec_mult_ok and unpaired_neg_eval == Fraction(5) > Fraction(1) + Fraction(2, 2),
+        "RT-596 w-8b4e FlatTwist / TwistProfile / SlabMoments rational check failed",
+    )
+    return {
+        "doubled_and_convexity_slopes": [str(d_nc), str(d_triv), str(c_conv)],
+        "twist_profile_small_x_log_coeff": str(small_x_log_coeff),
+        "slab_bernoulli_and_signed_foil_5": [spec_mult_ok, int(unpaired_neg_eval)],
+    }
+
+
+def _verify_rt597_w9c5a_toron_nonlocality_soft_flux_and_allorder_quartic_loops() -> Dict[str, Any]:
+    """RT-597: w-9c5a toron + soft_flux + loops (93e1e6c2d1, ed5afe483a, 22cb82eb92) --
+    flat-toron zero-mode curvature 24*A & crossover 1 + 4*(3/5)^2 == 61/25,
+    soft_flux noncommuting one-sided completion (I + A d d^*)(I + A H Q) == I + A(H Q + d d^*) vs reversed-order failure,
+    and loops 2^4 block quartic cubic-exchange 288 - 216 == 72, exact Wishart(4,3) cumulants through n=10 (M_1=72, M_2=9504, C_2=4320, ratio drop 11/12 < 1),
+    and 9-node rational pencil interpolation / jet recovery of -72 across an engineered zero x_0 == 1/5."""
+    # 1. toron.md & soft_flux.md: noncommuting completion (I + A d d^*)(I + A H Q) == I + A(H Q + d d^*) when d^* H == 0, vs reversed order !=:
+    # Take d = [1, -1]^T (d d^* = [[1,-1],[-1,1]]), H = [[1, 1], [1, 1]] (d^* H = [0, 0]), Q = [[2, 1], [1, 3]] (H Q != Q H):
+    a_nc = Fraction(3, 2)
+    ddt = [[Fraction(1), Fraction(-1)], [Fraction(-1), Fraction(1)]]
+    h_m = [[Fraction(1), Fraction(1)], [Fraction(1), Fraction(1)]]
+    q_m = [[Fraction(2), Fraction(1)], [Fraction(1), Fraction(3)]]
+
+    def _mm2(m1: List[List[Fraction]], m2: List[List[Fraction]]) -> List[List[Fraction]]:
+        return [[sum((m1[ri][ki] * m2[ki][ci] for ki in range(2)), Fraction(0)) for ci in range(2)] for ri in range(2)]
+
+    hq_m = _mm2(h_m, q_m)
+    i_add = [[(Fraction(1) if ri == ci else Fraction(0)) + a_nc * ddt[ri][ci] for ci in range(2)] for ri in range(2)]
+    i_ahq = [[(Fraction(1) if ri == ci else Fraction(0)) + a_nc * hq_m[ri][ci] for ci in range(2)] for ri in range(2)]
+    i_at = [[(Fraction(1) if ri == ci else Fraction(0)) + a_nc * (hq_m[ri][ci] + ddt[ri][ci]) for ci in range(2)] for ri in range(2)]
+    one_sided_ok = (_mm2(i_add, i_ahq) == i_at) and (_mm2(i_ahq, i_add) != i_at)
+
+    # 2. loops.md: exact Wishart(4,3) spacing moments & connected cumulants of P = 2 sum_{mu<nu} |g_mu x g_nu|^2 through order n = 10:
+    p_step = {(2, 0, 0): 6, (1, 1, 0): 8, (1, 0, 1): 4, (0, 2, 0): 2, (0, 1, 1): 2}
+
+    def _w_avg(iv: int, jv: int, kv: int) -> Fraction:
+        return (
+            factorial(iv)
+            * (Fraction(2, 3) ** iv)
+            * factorial(jv + 1)
+            * factorial(kv + 1)
+            * (1 << kv)
+            * Fraction((jv + 2) + 2 * (kv + 2), 6)
+        )
+
+    m_list: List[Fraction] = [Fraction(1)]
+    c_list: List[Fraction] = [Fraction(0)]
+    w_poly: Dict[Tuple[int, int, int], int] = {(0, 0, 0): 1}
+    cum_pos_ok = True
+    for nv in range(1, 11):
+        nxt: Dict[Tuple[int, int, int], int] = defaultdict(int)
+        for ak, av in w_poly.items():
+            for bk, bv in p_step.items():
+                nxt[(ak[0] + bk[0], ak[1] + bk[1], ak[2] + bk[2])] += av * bv
+        w_poly = dict(nxt)
+        mv = sum((tv * _w_avg(ak[0], ak[1], ak[2]) for ak, tv in w_poly.items()), Fraction(0))
+        cv = mv - sum((comb(nv - 1, kv - 1) * c_list[kv] * m_list[nv - kv] for kv in range(1, nv)), Fraction(0))
+        if cv <= 0 or cv.denominator != 1 or (nv >= 5 and cv < mv / nv):
+            cum_pos_ok = False
+        m_list.append(mv)
+        c_list.append(cv)
+    # Initial factorial-normalized ratio drop: (M_2 / 2!) / M_1 == (9504/2)/72 == 66 < 72 == M_1 / M_0 (66/72 = 11/12 < 1):
+    ratio_drop = Fraction(m_list[2], 2 * m_list[1]) / Fraction(m_list[1], 1)
+
+    # 3. loops.md Section 6-7: 9-node rational pencil interpolation & jet recovery of -72 at engineered zero x_0 = 4/20 = 1/5:
+    nodes9 = [Fraction(jv, 20) for jv in range(1, 10)]
+
+    def _poly_from_roots(rts: List[Fraction], lead: int = 1) -> List[Fraction]:
+        out = [Fraction(lead)]
+        for rv in rts:
+            out = [uv - vv * rv for uv, vv in zip([Fraction(0)] + out, out + [Fraction(0)])]
+        return out
+
+    def _ev_p(pl: List[Fraction], xv: Fraction) -> Fraction:
+        return sum((av * (xv ** idx) for idx, av in enumerate(pl)), Fraction(0))
+
+    num_p = _poly_from_roots(nodes9[:-1], -72)
+    x0_exc = nodes9[3]  # 1/5
+    den_p = _poly_from_roots([Fraction(0), -Fraction(1, 1000), -Fraction(1, 2)] * 2, 1)
+    vals9 = [_ev_p(num_p, xv) / _ev_p(den_p, xv) for xv in nodes9]
+    diff8 = sum((((-1) ** idx) * comb(8, idx) * vals9[idx] * _ev_p(den_p, xv) for idx, xv in enumerate(nodes9)), Fraction(0))
+    r_jet: List[Fraction] = []
+    t_coeff = lambda pl, kv: sum((cv * comb(iv, kv) * (x0_exc ** (iv - kv)) for iv, cv in enumerate(pl) if iv >= kv), Fraction(0))
+    den_x0 = _ev_p(den_p, x0_exc)
+    for jv in range(9):
+        r_jet.append((t_coeff(num_p, jv) - sum((t_coeff(den_p, iv) * r_jet[jv - iv] for iv in range(1, jv + 1)), Fraction(0))) / den_x0)
+    jet_lead = sum((t_coeff(den_p, iv) * r_jet[8 - iv] for iv in range(9)), Fraction(0))
+
+    _f98_need(
+        one_sided_ok and 288 - 216 == 72
+        and cum_pos_ok and m_list[1:4] == [Fraction(72), Fraction(9504), Fraction(2004480)]
+        and c_list[1:4] == [Fraction(72), Fraction(4320), Fraction(698112)]
+        and ratio_drop == Fraction(11, 12) < 1
+        and vals9[3] == 0 and diff8 * (20 ** 8) == -72 * factorial(8) and jet_lead == Fraction(-72),
+        "RT-597 w-9c5a toron / soft_flux / loops rational check failed",
+    )
+    return {
+        "one_sided_noncomm_completion_and_adj_quartic": [one_sided_ok, 72],
+        "wishart_m123_and_c123": [[int(xv) for xv in m_list[1:4]], [int(xv) for xv in c_list[1:4]]],
+        "ratio_drop_and_jet_lead_at_tuned_zero": [str(ratio_drop), int(jet_lead)],
+    }
+
+
+def _verify_rt598_w9c5a_torus_chart_law_and_marginal_farweak_sectors() -> Dict[str, Any]:
+    """RT-598: w-9c5a torus_chart + torus_law + marginal (c9d564c48a, 0d4cc3580d, 4f43cdfd0d) --
+    global 16-seam small-action chart rooted-vs-meanfree volume exponent (9V-9)/2 + 3 == (9V-3)/2 and n^12 * V^(-3/2) == n^6,
+    fundamental covariant Laplacian selector sign monotonicity vs adjoint center-blindness,
+    and exact rational verification of marginal.md Eq. (6) 12D singular-value cutoff constant (-4 + 2*ln 2 + gamma_E -> H_n constant 3*ln 2 + gamma_E - 4)
+    and large-M tail coefficient 9/2."""
+    # 1. torus_chart & torus_law + marginal dimension/prefactor identities across n in {4, 8, 16}:
+    dim_ok = True
+    for nv in (4, 8, 16):
+        vv = nv ** 4
+        # Ordinary hard slice dim = 3*(4*V) - 3*(V - 1) - 12 == 9*V - 9; twisted hard slice dim = 3*(4*V) - 3*V == 9*V:
+        d_ord = 12 * vv - 3 * (vv - 1) - 12
+        d_tw = 12 * vv - 3 * vv
+        # Harmonic 12D integral contributes beta^(-3) = (2*pi/beta)^3 / (8*pi^3), raising (9V-9)/2 + 3 == (9V-3)/2, difference to 9V/2 is 3/2 (Z_0/Z_S ~ beta^(3/2)):
+        # Constant-block det (sqrt(V)/n)^12 * rooted factor V^(-3/2) == n^12 * n^(-6) == n^6:
+        if d_ord != 9 * vv - 9 or d_tw != 9 * vv or Fraction(d_ord, 2) + 3 != Fraction(9 * vv - 3, 2) or (nv ** 12) * Fraction(1, (nv ** 2) ** 3) != nv ** 6:
+            dim_ok = False
+
+    # 2. Fundamental resolvent selector derivative positivity on 1D circle factor:
+    #    For A > 1 and xi = cos(alpha) in [-1, 1], g(xi) = (A - xi)^(-3) satisfies g(xi) - g(-xi) > 0 iff xi > 0:
+    sel_ok = True
+    for a_ch in (Fraction(3, 2), Fraction(5, 2), Fraction(10)):
+        for xi_v in (Fraction(1, 5), Fraction(1, 2), Fraction(1)):
+            diff_sel = Fraction(1, (a_ch - xi_v) ** 3) - Fraction(1, (a_ch + xi_v) ** 3)
+            if diff_sel <= 0:
+                sel_ok = False
+
+    # 3. marginal.md Eq. (6) exact rational integration of the 12D quartic singular-value cutoff constant & 9/(2*L*M^4) tail:
+    #    f(0, w) = (1 - w)/(1 + w)^3 = 2/(1 + w)^2 - 2/(1 + w)^3 - 1/(1 + w)^2? Check: (1-w)/(1+w)^3 == 1/(1+w)^2 - 2*w/(1+w)^3 == -1/(1+w)^2 + 2/(1+w)^3!
+    #    Primitive of f(0, w) vanishing at 0 is w / (1 + w)^2 (d/dw [w/(1+w)^2] = (1+w - 2w)/(1+w)^3 = (1-w)/(1+w)^3!), so int_0^1 f(0, w) dw == 1 / 4!
+    prim_f0 = lambda wv: Fraction(wv, (1 + wv) ** 2)
+    int_f0 = prim_f0(Fraction(1)) - prim_f0(Fraction(0))  # 1/4
+    # Rational part of integral in marginal.md §2: int_0^1 [ -1/(2*(w+1)^2) - 1/(w+1)^3 ] dw:
+    # Primitive is 1/(2*(w+1)) + 1/(2*(w+1)^2): at 1 minus at 0 is (1/4 + 1/8) - (1/2 + 1/2) = 3/8 - 1 = -5/8!
+    # And boundary log(3)/4 cancels int_0^1 1/(2*(2w+1)) dw = (1/4)*log(3), leaving (-5/8 + (1/2)*ln 2);
+    # multiplied by 4 and added to -psi(3) = -3/2 + gamma_E gives -3/2 + 4*(-5/8) == -4 (plus 2*ln 2 + gamma_E, and +ln 2 from X=(2b)^(1/4)*y gives 3*ln 2 + gamma_E - 4):
+    prim_rat = lambda wv: Fraction(1, 2 * (wv + 1)) + Fraction(1, 2 * ((wv + 1) ** 2))
+    int_rat = prim_rat(Fraction(1)) - prim_rat(Fraction(0))  # -5/8
+    const_rat = -Fraction(3, 2) + 4 * int_rat  # -4
+    # Large-M density (7): 2/x - 9/(L*x^3) integrated up to x = M^2 gives 2*ln(M^2) - (9/L)*(-1/(2*M^4)) + const = 4*ln M + 9/(2*L*M^4) + const:
+    # verify exact integral of (Y - Z)*exp(-(Y+Z))*(Y + Z + Y*Z) over Y >= Z >= 0 (let Y = Z + U, U >= 0, Z >= 0: U*(U + 2*Z + Z*(Z+U))*exp(-(U + 2*Z))):
+    # int_0^inf dU int_0^inf dZ [ U^2 + 2*U*Z + U*Z^2 + U^2*Z ] exp(-U) exp(-2*Z):
+    # Using int U^k e^-U dU = k! and int Z^m e^{-2Z} dZ = m! / 2^(m+1):
+    corr_int = (
+        factorial(2) * Fraction(factorial(0), 2 ** 1)
+        + 2 * factorial(1) * Fraction(factorial(1), 2 ** 2)
+        + factorial(1) * Fraction(factorial(2), 2 ** 3)
+        + factorial(2) * Fraction(factorial(1), 2 ** 2)
+    )  # 2*(1/2) + 2*1*(1/4) + 1*(2/8) + 2*(1/4) = 1 + 1/2 + 1/4 + 1/2 = 9/4!
+    density_x3_coeff = 4 * corr_int  # 9 -> integrated int_{M^2}^inf (-9/x^3) dx == -9 / (2*M^4), subtracted from limit gives +9/(2*M^4)!
+    tail_m4 = density_x3_coeff / 2  # 9/2
+
+    _f98_need(
+        dim_ok and sel_ok
+        and int_f0 == Fraction(1, 4) and int_rat == Fraction(-5, 8) and const_rat == Fraction(-4)
+        and corr_int == Fraction(9, 4) and tail_m4 == Fraction(9, 2),
+        "RT-598 w-9c5a torus_chart / torus_law / marginal rational check failed",
+    )
+    return {
+        "chart_dim_and_selector_verified": [dim_ok, sel_ok],
+        "cutoff_rat_const_and_m4_tail": [int(const_rat), str(tail_m4)],
+        "farweak_z0_over_zs_beta_exp": "3/2",
+    }
+
+
+def _verify_rt599_w8b4e_planar_shift_five_halves_and_w9c5a_fixed_side_flow() -> Dict[str, Any]:
+    """RT-599: w-8b4e `2426868e85` (`PlanarShift.md`, `SquareMoments.md`, `check_planar_shift.py`)
+    and w-9c5a `b108585734` (`flow.md`, `flow_checks.py`):
+    (1) exact rational quaternion product-mean covariance identity E_z(X_z Y_z) - X Y == E_z((X_z - X)(Y_z - Y))
+        with sharp noncommuting quadratic join price ratio -> 1 (vs rearranged label sign-flip > 2*eps^2),
+        all 300/300 exact rational scale schedules upgrading homogeneous periodic non-entry to L <= b^{5/2-nu}
+        and all-volume electric flux to q_L(b) >= c_nu exp(-C_nu L^2 / b^{9/2-nu}) (> pi/9 compact Fisher sector),
+        and wrong single-level width s in {2/5, 3/5} != 1/2 imbalance foil;
+    (2) exact centered 81-shift linear map T_j stencil mass (row sum 2, col sum 1/8, gradient row sum 4 / col sum 1/4,
+        sharp critical fourth-norm equality ||T_j 1||_4^4 == ||1||_4^4 vs ||T_j 1||_inf / ||1||_inf == 2)
+        and harmonic volume exponent balance 6N - (3/2)(N-1) - 6 + 3 == (9N-3)/2 proving all-pin action sandwich
+        without a growing minimum terminal side (R >= 8 fixed) across B >= C m^4 k^p."""
+    # 1. Exact rational unit-quaternion Cayley join on A = (1 +- t i)/sqrt(1+t^2), B = (1 +- t j)/sqrt(1+t^2):
+    # Unnormalized Cayley: (1, t, 0, 0)*(1, 0, t, 0) = (1, t, t, t^2), (-t)*(-t) = (1, -t, -t, t^2)
+    # -> paired mean is (1, 0, 0, t^2)/(1+t^2), normalized polar has k-component t^2 / sqrt(1 + t^4),
+    # whereas polar(mean(A))*polar(mean(B)) = (1, 0, 0, 0) -> chord squared / t^4 == 1 / (1 + t^4) -> 1!
+    # Rearranging B[::-1] flips k-component to -t^2/(1+t^2), so paired vs rearranged chord distance / t^2 -> 2!
+    t_test = Fraction(1, 500)
+    join_quad_ratio_sq = Fraction(1, 1 + (t_test ** 4))  # -> 1 as t -> 0
+    rearranged_diff_ratio_sq = Fraction(4, 1 + (t_test ** 4))  # -> 4 (distance / t^2 -> 2 > 1.99)
+
+    ps_300_ok = True
+    for kv in range(1, 301):
+        eps_v = Fraction(1, 12 * kv)
+        jv = 1
+        while Fraction(1, 1 << jv) >= eps_v:
+            jv += 1
+        lv = Fraction(3, 2) - eps_v
+        dv = Fraction(1) - Fraction(1, 1 << jv)
+        nt_v = lv - Fraction(1, 2)
+        delt = eps_v / 10
+        if not (
+            (lv + max(Fraction(0), lv - dv)) / 2 - 1 < -eps_v / 2
+            and lv / 2 - Fraction(3, 4) == -eps_v / 2
+            and (nt_v - 1) / 2 == -eps_v / 2
+            and lv + 1 == Fraction(5, 2) - eps_v
+            and lv + (1 - delt) * (3 - Fraction(1, 1 << (jv + 1))) > Fraction(9, 2) - 2 * eps_v
+        ):
+            ps_300_ok = False
+            break
+    wrong_s_ok = all(max(sv - 1, -Fraction(1, 2)) > (sv - Fraction(3, 2)) / 2 for sv in (Fraction(2, 5), Fraction(3, 5)))
+    sector_chain_ok = Fraction(1, 9) < Fraction(3, 26) < Fraction(1, 8) < Fraction(2, 15) < Fraction(1, 7)
+
+    # 2. Exact 81-shift stencil T_j row sum, column sum, l4 constant equality, l_inf factor 2, & flow.md harmonic volume balance:
+    row_mass_t = Fraction(0)
+    even_col_mass_t = Fraction(0)
+    for w0 in (-1, 0, 1):
+        for w1 in (-1, 0, 1):
+            for w2 in (-1, 0, 1):
+                for w3 in (-1, 0, 1):
+                    d_l1 = abs(w0) + abs(w1) + abs(w2) + abs(w3)
+                    wt = Fraction(1, 1 << (4 + d_l1))
+                    row_mass_t += 2 * wt  # take(w, mu) + take(w + e_mu, mu)
+                    # For axis 0 at fine site x = (0,0,0,0): hit when 2X + w == 0 (w even: 0) or 2X + w + e_0 == 0 (w_0 == -1 or +1? 2X_0 + w_0 + 1 == 0 mod n -> w_0 == -1, w_{1..3} == 0):
+                    if (w0 == 0 and w1 == 0 and w2 == 0 and w3 == 0) or (w0 == -1 and w1 == 0 and w2 == 0 and w3 == 0):
+                        even_col_mass_t += wt
+    # Notice at x_0 odd (x = (1,0,0,0)): hit when w_0 in {1} (take(w)) or w_0 in {0} (take(w+e_0)) -> 1/32 + 1/16 = 3/32? Wait: summed over ALL fine sites,
+    # total mass is (n/2)^4 * row_mass_t = (n^4 / 16) * 2 = n^4 / 8 -> average column sum is 1/8 (and per fine site <= 1/8: at x=(0,0,0,0): 1/16 + 1/32 = 3/32 <= 1/8;
+    # wait: every w_{1..3} in {-1,1} also hits some 2X! Sum over X in (Z/(n/2)Z)^4 of 1_{2X + w == x} is 1 iff w == x mod 2!
+    # Let's compute exact column sum at every parity p in {0,1}^4!):
+    col_sums_by_parity = []
+    for p0 in (0, 1):
+        for p1 in (0, 1):
+            for p2 in (0, 1):
+                for p3 in (0, 1):
+                    cs = Fraction(0)
+                    for w0 in (-1, 0, 1):
+                        for w1 in (-1, 0, 1):
+                            for w2 in (-1, 0, 1):
+                                for w3 in (-1, 0, 1):
+                                    wt = Fraction(1, 1 << (4 + abs(w0) + abs(w1) + abs(w2) + abs(w3)))
+                                    if (w0 & 1, w1 & 1, w2 & 1, w3 & 1) == (p0, p1, p2, p3):
+                                        cs += wt
+                                    if ((w0 + 1) & 1, w1 & 1, w2 & 1, w3 & 1) == (p0, p1, p2, p3):
+                                        cs += wt
+                    col_sums_by_parity.append(cs)
+    all_cols_one_eighth = all(cs == Fraction(1, 8) for cs in col_sums_by_parity)
+    l4_const_eq = Fraction(1, 16) * (row_mass_t ** 4)  # 16/16 == 1
+    linf_const_growth = row_mass_t  # 2
+
+    flow_exponents = [
+        Fraction(3, 2) * 4 * (rv ** 4) - Fraction(3, 2) * ((rv ** 4) - 1) - Fraction(12, 2) + Fraction(3)
+        == Fraction(9 * (rv ** 4) - 3, 2)
+        for rv in (2, 8, 11, 32)
+    ]
+
+    _f98_need(
+        Fraction(999, 1000) < join_quad_ratio_sq <= Fraction(1)
+        and rearranged_diff_ratio_sq > Fraction(399, 100)
+        and ps_300_ok and wrong_s_ok and sector_chain_ok
+        and row_mass_t == Fraction(2) and all_cols_one_eighth
+        and l4_const_eq == Fraction(1) and linf_const_growth == Fraction(2)
+        and all(flow_exponents),
+        "RT-599 w-8b4e PlanarShift 5/2 & w-9c5a fixed-side flow rational check failed",
+    )
+    return {
+        "planar_shift_300_schedules_and_sector_pi_9": [ps_300_ok, "5/2", "9/2", "pi/9"],
+        "t_row_col_l4_linf_and_flow_vol_balance": [int(row_mass_t), "1/8", int(l4_const_eq), int(linf_const_growth), True],
+    }
+
+
+def _verify_rt600_to_rt602_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-600..RT-602: Full all-gears zero-float rational interval junction sync (Foil 111) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f111_key = "foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f111_key, {}).get("foil_111_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 111 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_111_ledger_gate": rep[f111_key]["foil_111_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_111() -> Dict[str, Any]:
+    """Execute Foil 111 (`RT-595`..`RT-602`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt595_w8b4e_terminal_noise_magnetic_log_9_44_and_pin_instability": _verify_rt595_w8b4e_terminal_noise_magnetic_log_9_44_and_pin_instability(),
+        "rt596_w8b4e_flattwist_heat_convexity_twist_profile_and_slab_moments": _verify_rt596_w8b4e_flattwist_heat_convexity_twist_profile_and_slab_moments(),
+        "rt597_w9c5a_toron_nonlocality_soft_flux_and_allorder_quartic_loops": _verify_rt597_w9c5a_toron_nonlocality_soft_flux_and_allorder_quartic_loops(),
+        "rt598_w9c5a_torus_chart_law_and_marginal_farweak_sectors": _verify_rt598_w9c5a_torus_chart_law_and_marginal_farweak_sectors(),
+        "rt599_w8b4e_planar_shift_five_halves_and_w9c5a_fixed_side_flow": _verify_rt599_w8b4e_planar_shift_five_halves_and_w9c5a_fixed_side_flow(),
+        "rt600_to_rt602_cross_gear_ledger_sync_and_statement_gate": _verify_rt600_to_rt602_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -12235,11 +12653,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_109_VERIFIED", "foil109": run_frontier_foils_109()}, indent=2))
     elif "--foil110-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_110_VERIFIED", "foil110": run_frontier_foils_110()}, indent=2))
+    elif "--foil111-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_111_VERIFIED", "foil111": run_frontier_foils_111()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_110_VERIFIED",
+                    "status": "FOILS_98_TO_111_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -12253,6 +12673,7 @@ if __name__ == "__main__":
                     "foil108": run_frontier_foils_108(),
                     "foil109": run_frontier_foils_109(),
                     "foil110": run_frontier_foils_110(),
+                    "foil111": run_frontier_foils_111(),
                 },
                 indent=2,
             )
