@@ -1,0 +1,1057 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage{framed}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Finite-Dimensional Stability of Rotations: Sharp Orbit-Defect Bounds, Non-Even lp Extension, and Quartic Obstructions},
+  pdfauthor={},
+  pdfsubject={Functional Analysis (math.FA)},
+  pdfkeywords={Mazur rotations problem, orbit defect, Banach-Mazur distance, Riesz-Thorin interpolation, Plotkin-Rudin equimeasurability, Lean 4 formalization}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dBM}{d_{\mathrm{BM}}}
+\newcommand{\Iso}{\operatorname{Iso}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\lcode}[1]{\textnormal{\nolinkurl{#1}}}
+
+\title{\textbf{Finite-Dimensional Stability of Rotations: Sharp Orbit-Defect Bounds, Non-Even $\ell_p^n$ Extension, and Quartic Obstructions}}
+\author{}
+\date{\vspace{-2.2em}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We resolve Problem~5.1 of Cabello S\'anchez, Ferenczi, and Randrianantoanina~\cite{CabelloFerencziRandrianantoanina2022} on the finite-dimensional stability of the Mazur rotations problem, establishing a quantitative dichotomy between isometric transitivity and isomorphic transitivity over both $\K = \R$ and $\K = \C$, together with a sharp contrast at $p = 4$ for subspace isometry extension in finite-dimensional $\ell_p^n$ spaces.
+First, for any nonzero finite-dimensional normed space $X$ of dimension $n$ whose isometry-orbit defect $\delta_X = \sup_{x,y \in S_X} \inf_{U \in \Iso(X)} \|Ux - y\|$ satisfies $\delta_X < 1$, we prove the dimension-free bound $\dBM(X, \ell_2^n) \le (1 - \delta_X^2)^{-1/2}$, answering the $\delta$-transitive half of Problem~5.1 affirmatively with $\delta_\varepsilon = \sqrt{1 - (1 + \varepsilon)^{-2}}$.
+This bound is attained with equality along the regular $(4j+2)$-gon real normed planes ($j \ge 1$), which satisfy $\delta_{P_j} = \sin(\pi/(4j+2)) \to 0^+$ and $\dBM(P_j, \ell_2^2) = \sec(\pi/(4j+2))$, proving optimality of the leading quadratic constant $1/2$; meanwhile real $\ell_\infty^n$ satisfies $\delta_{\ell_\infty^n} \le 1$ and $\dBM(\ell_\infty^n, \ell_2^n) = \sqrt{n}$, showing that no dimension-free bound can persist at $\delta = 1$.
+Second, for every $1 \le p < \infty$ and every $n$, weighted complex Riesz--Thorin interpolation yields explicit dimension-free automorphisms of $\ell_p^n$ transporting any unit vector to any other with $\max(\|T\|, \|T^{-1}\|) \le 18^{|1 - 2/p|}$.
+Combining this transport with a finite atomic Plotkin--Rudin equimeasurability theorem, we prove that whenever $1 \le p < \infty$ is not an even integer $\ge 4$, every linear isometry between subspaces of $\ell_p^n$ extends to an automorphism $T$ of $\ell_p^n$ with $\max(\|T\|, \|T^{-1}\|) \le 18^{|1 - 2/p|}$.
+Consequently, for every $\delta > 0$ and $M \in \R$, spaces $\ell_{p_k}^{n_k}$ with $p_k \to 2^+$ are $\delta$-asymptotically transitive, admit norm-$1$ hyperplane projections, and satisfy $(1+\delta)$-extension of all subspace isometries, yet have $\dBM(\ell_{p_k}^{n_k}, \ell_2^{n_k}) > M$; this refutes Problem~5.1 under $\delta$-asymptotic transitivity even under the hyperplane-projection hypothesis discussed in~\cite{CabelloFerencziRandrianantoanina2022}.
+Finally, at the first excluded even exponent $p = 4$, we exhibit an explicit isometry $u$ between two planes in $\ell_4^3$ whose every linear extension satisfies $\|T\|^4 \ge 68608/66929 > 1$, and prove that every linear operator extending $u^{\otimes h}$ on elementary tensors in $\ell_4^{3^h}$ satisfies $\|T\|^4 \ge (68608/66929)^h$, yielding polynomial dimension growth of the minimal extension norm.
+The seven core mathematical claims are machine-checked in Lean~4 using only the three standard axioms.
+\end{abstract}
+
+\begin{framed}
+\footnotesize
+\noindent\textbf{Authorship, AI Disclosure, and Verification Scope.}
+This preprint is submitted under \emph{no human author claimed} (human mathematical understanding claimed: none; sponsor and submitting contributor: Toru Tanaka; license: CC BY~4.0).
+AI system roles: Gemini (Google) generated the Lean~4 proofs and drafted this manuscript; Codex (OpenAI) and Muse (Muse) conducted independent mathematical and formalization-fidelity peer review.
+The seven core Lean claims (grouped here into Theorems~\ref{thm:orbit-defect}, \ref{thm:lp-transport-extension}, \ref{thm:quartic}, and Corollary~\ref{cor:problem51}) are verified in Lean~4 (\lcode{v4.35.0}) at pinned commit \lcode{2f2a77a76ca99e3d49991d72d0bf83e606d01fd0} of \url{https://github.com/tomato414941/truth-mines} (full hashes and module inventory in Section~\ref{sec:formalization}); \texttt{\#print axioms} confirms that all seven exported theorems depend only on \texttt{[propext, Classical.choice, Quot.sound]}, and a source audit of the 12 project modules finds no \texttt{sorry}, \texttt{admit}, custom axioms, or \texttt{native\_decide}.
+Prose discussions, literature comparisons, elementary corollaries not separately stated in \lcode{Statement.lean}, and the slice-induction Lemma~\ref{lem:tensor-iso} identifying $u^{\otimes h}$ as a subspace isometry on $E^{\otimes h} \subseteq \ell_4^{3^h}$ are proved in prose and not separately formalized in Lean.
+\emph{Provenance:} All seven results (together with a non-formalized discussion of even integers $p \ge 6$) first appeared in an earlier informal manuscript in this repository (commit \lcode{e944c22f28bb}); the two quartic results were formalized first (commit \lcode{bf8e84db3}), and the five Problem~5.1 results were formalized in commit \lcode{23f37b6c5}.
+\end{framed}
+
+\medskip
+\noindent\textbf{MSC 2020:} 46B04 (Primary); 46B07, 46B20, 46C15, 03B35 (Secondary).
+
+\section{Introduction}\label{sec:intro}
+
+The Mazur rotations problem~\cite{Banach1932} asks whether every separable Banach space whose surjective linear isometry group acts transitively on the unit sphere is isometric to a Hilbert space.
+In finite dimensions the answer is classical: every compact linear group preserves an inner product (by compact-group averaging, or equivalently via Auerbach's theorem on bounded linear groups~\cite{Auerbach1933}), so any finite-dimensional normed space with transitive isometry group is isometric to a Euclidean space.
+
+Cabello S\'anchez, Ferenczi, and Randrianantoanina~\cite[Problem~5.1, arXiv:2012.08344v2, p.~46]{CabelloFerencziRandrianantoanina2022} asked for a dimension-independent finite-dimensional stability theorem:
+for every $\varepsilon > 0$, does there exist $\delta > 0$ such that every finite-dimensional normed space $X$ that is $\delta$-transitive (or $\delta$-asymptotically transitive; cf.~\cite[arXiv:2012.08344v2, p.~11]{CabelloFerencziRandrianantoanina2022}) satisfies $\dBM(X, \ell_2^{\dim X}) \le 1 + \varepsilon$ independently of $\dim X$?
+Immediately following Problem~5.1~\cite[arXiv:2012.08344v2, p.~46]{CabelloFerencziRandrianantoanina2022}, they also remarked that the answer would be positive if one additionally assumes the existence of a $(1+\delta)$-complemented hyperplane.
+
+In this paper we resolve Problem~5.1 completely over both $\K = \R$ and $\K = \C$, establishing a sharp dichotomy between isometric and isomorphic approximate transitivity:
+\begin{itemize}[leftmargin=1.8em]
+\item Under \emph{isometric} approximate transitivity ($\delta$-transitivity, controlled by the orbit defect $\delta_X$ of $\Iso_{\K}(X)$), the answer is \emph{affirmative} without any hyperplane hypothesis: whenever $\delta_X < 1$, we prove the dimension-free bound $\dBM(X, \ell_2^{\dim X}) \le (1 - \delta_X^2)^{-1/2}$, giving $\dBM(X, \ell_2^{\dim X}) \le 1 + \varepsilon$ for $\delta_\varepsilon = \sqrt{1 - (1 + \varepsilon)^{-2}}$.
+This bound is attained with equality along a sequence of real normed planes with $\delta_{P_j} \to 0^+$ (so its leading quadratic coefficient $1/2$ is optimal), while real $\ell_\infty^n$ shows that no dimension-free bound can hold at $\delta = 1$.
+\item Under \emph{isomorphic} approximate transitivity ($\delta$-asymptotic transitivity, allowing $(1+\delta)$-almost isometries $T \in \Aut_{\K}(X)$), the answer is \emph{negative}: no dimension-independent Banach--Mazur bound exists---not even when $X$ simultaneously admits a norm-$1$ hyperplane projection and satisfies $(1+\delta)$-extension of every linear isometry between subspaces of every dimension.
+In particular, this refutes the hyperplane-projection remark in~\cite[arXiv:2012.08344v2, p.~46]{CabelloFerencziRandrianantoanina2022} for $\delta$-asymptotic transitivity (note that knowing a non-principal ultraproduct of a sequence of finite-dimensional spaces is isometric to a Hilbert space does not uniformly bound $\dBM(X_k, \ell_2^{\dim X_k})$ as $\dim X_k \to \infty$).
+\item Furthermore, subspace isometry extension inside finite-dimensional $\ell_p^n$ exhibits a genuine exponent obstruction: it holds with dimension-free constant $18^{|1 - 2/p|}$ for every $1 \le p < \infty$ that is not an even integer $\ge 4$ (with exact isometric extension at $p = 2$), whereas at the first excluded even exponent $p = 4$ the minimal extension norm of a subspace isometry grows at least as a positive power of the ambient dimension.
+\end{itemize}
+
+\subsection{Definitions and Main Results}\label{sec:main-results}
+
+Throughout, $\K \in \{\R, \C\}$ (formalized via Mathlib's \lcode{RCLike}).
+For normed $\K$-vector spaces $X, Y$, we denote by $\Iso_{\K}(X)$ the group of surjective $\K$-linear isometries $X \simeq_{\mathrm{iso}} X$, by $\Aut_{\K}(X)$ the group of continuous $\K$-linear automorphisms $X \simeq_L X$, and by $S_X = \{x \in X : \|x\| = 1\}$ the unit sphere.
+For nonzero finite-dimensional spaces $X, Y$ of the same dimension, the Banach--Mazur distance is
+\[
+  \dBM(X, Y) \coloneqq \inf \bigl\{ \|T\|\,\|T^{-1}\| : T \colon X \simeq_L Y \bigr\}.
+\]
+We write $\ell_p^n = \ell_p^n(\K)$ for $\K^n$ equipped with the $\ell_p$ norm ($1 \le p \le \infty$), and $\ell_2^n = \ell_2^n(\K)$ for the standard $n$-dimensional Euclidean/Hermitian space over $\K$.
+
+\begin{definition}\label{def:transitivity}
+Let $X$ be a normed space over $\K \in \{\R, \C\}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item For $X \neq \{0\}$, the \emph{orbit gap} between $x, y \in X$ and the \emph{orbit defect} of $X$ are
+\[
+  \operatorname{gap}_X(x, y) \coloneqq \inf_{U \in \Iso_{\K}(X)} \|Ux - y\|,
+  \qquad
+  \delta_X \coloneqq \sup_{x, y \in S_X} \operatorname{gap}_X(x, y).
+\]
+When $X$ is nonzero and finite-dimensional, $\Iso_{\K}(X)$ is compact, so the infimum in $\operatorname{gap}_X(x, y)$ is attained for every $x, y \in S_X$; hence $\delta_X \le \delta$ is equivalent to $\delta$-transitivity in the sense of~\cite[arXiv:2012.08344v2, p.~11]{CabelloFerencziRandrianantoanina2022} (for all $x, y \in S_X$, there exists $U \in \Iso_{\K}(X)$ with $\|Ux - y\| \le \delta$).
+\item Given $\delta \in \R$, the space $X$ is \emph{$\delta$-asymptotically transitive} if for all $x, y \in S_X$ there exists $T \in \Aut_{\K}(X)$ with $Tx = y$ and $\max(\|T\|, \|T^{-1}\|) \le 1 + \delta$.
+\item $X$ \emph{admits a norm-$1$ hyperplane projection} if there exist a subspace $H \le X$ of codimension $\dim_{\K}(X / H) = 1$ and $P \in \mathcal{B}(X)$ with $P^2 = P$, $\ran P = H$, and $\|P\| = 1$.
+\item Given $C \in \R$, $X$ satisfies the \emph{$C$-subspace isometry extension bound} if for every pair of subspaces $E, F \le X$ and every linear isometry $u \colon E \simeq_{\mathrm{iso}} F$, there exists $T \in \Aut_{\K}(X)$ such that $T|_E = u$ and $\max(\|T\|, \|T^{-1}\|) \le C$.
+\end{enumerate}
+\end{definition}
+
+Our first main theorem gives the dimension-free stability bound for $\delta$-transitivity, its exact attainment along a sequence of real normed planes with $\delta \to 0^+$, and the sharpness of the cutoff $\delta < 1$.
+
+\begin{theorem}[Sharp orbit-defect stability and cutoff]\label{thm:orbit-defect}
+Let $\K \in \{\R, \C\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For every nonzero finite-dimensional normed space $X$ over $\K$ of dimension $n = \dim_{\K} X$, if $\delta_X < 1$ then
+\[
+  \dBM(X, \ell_2^n) \le \bigl(1 - \delta_X^2\bigr)^{-1/2}.
+\]
+In particular, for every $\varepsilon > 0$, taking $\delta_\varepsilon \coloneqq \sqrt{1 - (1 + \varepsilon)^{-2}} \in (0, 1)$ gives $\dBM(X, \ell_2^n) \le 1 + \varepsilon$ whenever $\delta_X \le \delta_\varepsilon$.
+\item For every integer $j \ge 1$, there exists a $2$-dimensional real normed space $P_j$ (constructed explicitly as the regular $(4j+2)$-gon plane) satisfying
+\[
+  \delta_{P_j} = \sin\!\left(\frac{\pi}{4j+2}\right) \in (0, 1)
+  \qquad\text{and}\qquad
+  \dBM(P_j, \ell_2^2) = \bigl(1 - \delta_{P_j}^2\bigr)^{-1/2} = \sec\!\left(\frac{\pi}{4j+2}\right).
+\]
+In particular, the upper bound in \textup{(a)} is attained along a sequence of real planes with $\delta_{P_j} \to 0^+$, and its leading quadratic constant $1/2$ is optimal:
+\[
+  \lim_{j \to \infty} \frac{\dBM(P_j, \ell_2^2) - 1}{\delta_{P_j}^2} = \frac{1}{2}.
+\]
+\item For every integer $n \ge 1$, real $\ell_\infty^n$ satisfies
+\[
+  \delta_{\ell_\infty^n} \le 1
+  \qquad\text{and}\qquad
+  \dBM(\ell_\infty^n, \ell_2^n) = \sqrt{n}.
+\]
+Combined with \textup{(a)}, this forces $\delta_{\ell_\infty^n} \ge \sqrt{1 - 1/n} \to 1$ while $\dBM(\ell_\infty^n, \ell_2^n) = \sqrt{n} \to \infty$, ruling out any finite dimension-independent bound at $\delta = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}\label{rem:pointwise-opt}
+Theorem~\ref{thm:orbit-defect}(b) establishes exact attainment along the discrete sequence $t_j = \sin(\pi/(4j+2)) \in (0, 1/2]$ (with $t_j \to 0^+$) for real normed spaces, and hence optimality of the asymptotic expansion $1 + \frac{1}{2}\delta^2 + O(\delta^4)$.
+We do not claim pointwise optimality of $(1 - t^2)^{-1/2}$ at arbitrary $t \in (0, 1)$ (in particular for $t \in (1/2, 1)$), nor attainment over $\C$ alone.
+\end{remark}
+
+Next, we establish dimension-free unit-vector transport in all finite-dimensional $\ell_p^n$ spaces ($1 \le p < \infty$) and dimension-free extension of arbitrary subspace isometries off the even integers $p \in \{4, 6, 8, \dots\}$.
+
+\begin{theorem}[Dimension-free transport and non-even subspace extension in $\ell_p^n$]\label{thm:lp-transport-extension}
+Let $\K \in \{\R, \C\}$, let $1 \le p < \infty$, and let $n \in \N$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For any two unit vectors $x, y \in S_{\ell_p^n}$, there exists $T \in \Aut_{\K}(\ell_p^n)$ such that $Tx = y$ and
+\[
+  \max\bigl(\|T\|, \|T^{-1}\|\bigr) \le 18^{|1 - 2/p|}.
+\]
+In particular, $\max(\|T\|, \|T^{-1}\|) \le 1$ when $p = 2$.
+\item Suppose in addition that $p$ is not an even integer $\ge 4$ (that is, $p \neq 2k$ for every integer $k \ge 2$). Then every linear isometry $u \colon E \simeq_{\mathrm{iso}} F$ between subspaces $E, F \le \ell_p^n$ extends to an automorphism $T \in \Aut_{\K}(\ell_p^n)$ with
+\[
+  \max\bigl(\|T\|, \|T^{-1}\|\bigr) \le 18^{|1 - 2/p|}.
+\]
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:lp-transport-extension} with the exact Gurarii--Kadets--Matsaev formula $\dBM(\ell_p^n, \ell_2^n) = n^{|1 - 2/p|/2}$~\cite{GurariiKadetsMatsaev1966} (proved directly in Section~\ref{sec:gkm}) resolves Problem~5.1 negatively for $\delta$-asymptotic transitivity, even under strong additional geometric hypotheses.
+
+\begin{corollary}[Negative resolution of Problem~5.1 under $\delta$-asymptotic transitivity]\label{cor:problem51}
+For every $\K \in \{\R, \C\}$, every $\delta > 0$, and every $M \in \R$, there exists a nonzero finite-dimensional normed space $X$ over $\K$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item $X$ is $\delta$-asymptotically transitive;
+\item $X$ admits a norm-$1$ hyperplane projection;
+\item $X$ satisfies the $(1 + \delta)$-subspace isometry extension bound; and
+\item $\dBM(X, \ell_2^{\dim_{\K} X}) > M$.
+\end{enumerate}
+\end{corollary}
+
+At the first excluded even exponent $p = 4$, Plotkin--Rudin equimeasurability fails because $|s + x t|^4$ is a polynomial of degree at most $4$ in the real variable $x$, allowing distinct atomic distributions to agree on all moments of degree $\le 4$.
+Using a binomially weighted pair of planes in $\ell_4^3$ and its tensor powers, we prove that no dimension-independent extension bound can exist at $p = 4$.
+
+\begin{theorem}[Quartic plane obstruction and tensor-power growth at $p = 4$]\label{thm:quartic}
+Let $\K \in \{\R, \C\}$, set $c_j \coloneqq \binom{5}{j}^{1/4}$ for $0 \le j \le 5$, and define $\K$-linear maps $J_e, J_o \colon \K^2 \to \ell_4^3(\K)$ by
+\begin{align*}
+  J_e(s, t) &\coloneqq \bigl(c_0 s,\, c_2(s + 2t),\, c_4(s + 4t)\bigr), \\
+  J_o(s, t) &\coloneqq \bigl(c_1(s + t),\, c_3(s + 3t),\, c_5(s + 5t)\bigr).
+\end{align*}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item Both $J_e$ and $J_o$ are injective and satisfy $\|J_o z\|_4 = \|J_e z\|_4$ for all $z \in \K^2$, so $u \coloneqq J_o J_e^{-1}$ is a linear isometry between two planes in $\ell_4^3(\K)$. Yet every linear operator $T \colon \ell_4^3(\K) \to \ell_4^3(\K)$ satisfying $T \circ J_e = J_o$ obeys
+\[
+  \|T\|^4 \ge \frac{68608}{66929} > 1.
+\]
+In particular, $u$ admits no contractive linear extension to $\ell_4^3(\K)$.
+\item For every integer $h \ge 0$, identify $\ell_4^{3^h}(\K)$ with $\K^{\{0,1,2\}^h}$ and write $f_1 \otimes \cdots \otimes f_h$ for the elementary tensor $w \mapsto \prod_{\ell=1}^h f_\ell(w_\ell)$. Every linear operator $T \colon \ell_4^{3^h}(\K) \to \ell_4^{3^h}(\K)$ satisfying
+\[
+  T\bigl(J_e(z_1) \otimes \cdots \otimes J_e(z_h)\bigr) = J_o(z_1) \otimes \cdots \otimes J_o(z_h)
+  \qquad \text{for all } z_1, \dots, z_h \in \K^2
+\]
+satisfies
+\[
+  \|T\|^4 \ge \left(\frac{68608}{66929}\right)^h.
+\]
+Combined with Lemma~\ref{lem:tensor-iso} below (identifying $u^{\otimes h}$ as a well-defined linear isometry between the $2^h$-dimensional subspaces $E^{\otimes h}, F^{\otimes h} \le \ell_4^{3^h}(\K)$), the minimal extension norm grows at least as $(3^h)^\alpha$ in the ambient dimension $N = 3^h$, where $\alpha = \frac{\log(68608/66929)}{4\log 3} > 0.0056$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Relation to Prior Literature}\label{sec:prior-work}
+
+The survey of Cabello S\'anchez, Ferenczi, and Randrianantoanina~\cite{CabelloFerencziRandrianantoanina2022} formulated Problem~5.1 alongside a suite of infinite-dimensional problems on Mazur's rotations problem.
+Recent work of Wu~\cite{Wu2026} addresses several infinite-dimensional questions from that survey (Problems~5.4, 5.5, and~5.11), whereas the present paper resolves the finite-dimensional stability question (Problem~5.1).
+
+The analytic core of Theorem~\ref{thm:lp-transport-extension} builds on three classical pillars:
+(1)~the Riesz--Thorin complex interpolation theorem~\cite{Riesz1926,Thorin1948}, implemented directly in finite-dimensional weighted form from Hadamard's three-lines theorem;
+(2)~the equimeasurability theorem for $L_p$-isometries when $1 \le p < \infty$ is not a positive even integer ($p \notin 2\N_{>0}$), due to Plotkin~\cite{Plotkin1974} and Rudin~\cite{Rudin1976}, which we prove in the finite atomic setting via the non-$C^\infty$ singularity of $t \mapsto |t|^p$ at $0$ (whereas at $p = 2$, equimeasurability fails---for instance $|s|^2 + |t|^2 = |\frac{s+t}{\sqrt{2}}|^2 + |\frac{s-t}{\sqrt{2}}|^2$---and extension holds instead via Hilbert-space orthogonal complements); and
+(3)~structural extension and homogeneity results for $L_p$-isometries due to Lusky~\cite{Lusky1978}, Randrianantoanina~\cite[Theorem~1 and Corollary~2]{Randrianantoanina1999}, and Ferenczi, L\'opez-Abad, Mbombo, and Todor\v{c}evi\'c~\cite[Example~2.8 and Proposition~2.10]{FerencziLopezAbadMbomboTodorcevic2020}.
+Randrianantoanina~\cite{Randrianantoanina1999} studied isometric stability of complemented subspaces and extensions on generated sub-$\sigma$-algebras in $L_p$, while Lusky~\cite{Lusky1978} and Ferenczi--L\'opez-Abad--Mbombo--Todor\v{c}evi\'c~\cite{FerencziLopezAbadMbomboTodorcevic2020} established approximate homogeneity in infinite-dimensional $L_p[0, 1]$ and showed (\cite[Proposition~2.10]{FerencziLopezAbadMbomboTodorcevic2020}) that for even $p \ge 4$ extensions inside non-atomic $L_p(0,1)$ can have arbitrarily large norm.
+Our contributions here are specifically finite-dimensional and quantitative: (i)~extension inside the \emph{same} finite atomic ambient space $\ell_p^n(\K)$ with the explicit, dimension-free constant $18^{|1 - 2/p|}$ converging to $1$ as $p \to 2$ (Theorem~\ref{thm:lp-transport-extension}); and (ii)~at $p = 4$, an explicit pair of planes in $\ell_4^3(\K)$ with a rational certificate $68608/66929$ whose tensor powers yield explicit polynomial growth $(3^h)^\alpha$ in the ambient dimension $3^h$ (Theorem~\ref{thm:quartic}).
+We do not formalize obstructions at even integers $p \ge 6$ in this work.
+
+\subsection{Outline of the Paper}\label{sec:outline}
+
+Section~\ref{sec:orbit-defect} establishes Theorem~\ref{thm:orbit-defect} and gives a direct proof of the exact Gurarii--Kadets--Matsaev distance formula $\dBM(\ell_p^n, \ell_2^n) = n^{|1 - 2/p|/2}$.
+Section~\ref{sec:transport} develops weighted finite-dimensional Riesz--Thorin interpolation and proves the dimension-free unit-vector transport bound of Theorem~\ref{thm:lp-transport-extension}(a).
+Section~\ref{sec:extension} proves finite atomic Plotkin--Rudin equimeasurability, derives the non-even subspace isometry extension result (Theorem~\ref{thm:lp-transport-extension}(b)), and constructs the counterexample proving Corollary~\ref{cor:problem51}.
+Section~\ref{sec:quartic} establishes the quartic plane obstruction, proves the tensor-power subspace isometry lemma, and derives the tensor-power blowup at $p = 4$ (Theorem~\ref{thm:quartic}).
+Section~\ref{sec:formalization} documents the Lean~4 formalization, theorem correspondence, module inventory, and statement-fidelity audit.
+
+\section{Sharp Orbit-Defect Stability and Extremality}\label{sec:orbit-defect}
+
+This section proves Theorem~\ref{thm:orbit-defect} and the auxiliary exact distance formula $\dBM(\ell_p^n, \ell_2^n) = n^{|1 - 2/p|/2}$ used both for the cutoff at $p = \infty$ and for Corollary~\ref{cor:problem51}.
+
+\subsection{Invariant Hermitian Euclidean Models and the Upper Bound}\label{sec:orbit-upper}
+
+Let $X$ be a nonzero finite-dimensional normed space over $\K \in \{\R, \C\}$ of dimension $n = \dim_{\K} X \ge 1$.
+To construct an $\Iso_{\K}(X)$-invariant Euclidean structure without invoking Haar measure on $\Iso_{\K}(X)$, we follow the direct dual-ball Hausdorff average formalized in \lcode{Core.Analysis.FiniteDimensionalIsometry.InvariantForm}.
+
+\begin{lemma}[Isometry-invariant Hermitian Euclidean model]\label{lem:invariant-model}
+Let $X$ be a finite-dimensional normed space over $\K \in \{\R, \C\}$ with $n = \dim_{\K} X$.
+There exists a $\K$-linear equivalence $\varphi \colon X \simeq_{\K} \ell_2^n(\K)$ such that
+\[
+  \|\varphi(Ux)\|_2 = \|\varphi(x)\|_2
+  \qquad\text{for all } U \in \Iso_{\K}(X) \text{ and } x \in X.
+\]
+\end{lemma}
+
+\begin{proof}
+Viewing $X$ as a real normed space of dimension $d = \dim_{\R} X$, equip the real dual $X^* = \operatorname{Hom}_{\R}(X, \R)$ with its $d$-dimensional Hausdorff measure $\mu_H$ (which is finite and strictly positive on the closed dual unit ball $B_{X^*}$).
+Every $U \in \Iso_{\R}(X)$ has adjoint $U^* \in \Iso_{\R}(X^*)$ preserving both $B_{X^*}$ and $\mu_H$.
+Hence the normalized real symmetric bilinear form
+\[
+  B(x, y) \coloneqq \frac{1}{\mu_H(B_{X^*})} \int_{B_{X^*}} f(x)\,f(y)\,d\mu_H(f)
+\]
+is $\Iso_{\R}(X)$-invariant and positive definite on $X$.
+Indeed, for any $x \in X$ with $\|x\| = 1$, Hahn--Banach supplies $f_0 \in S_{X^*}$ with $f_0(x) = 1$; on the ball $B(f_0/2, 1/4) \subseteq B_{X^*}$ every $f$ satisfies $f(x) \ge 1/4$, and scaling invariance of $\mu_H$ gives $\mu_H(B(f_0/2, 1/4)) = (1/4)^d \mu_H(B_{X^*})$, yielding $B(x, x) \ge (1/4)^2 (1/4)^d = 4^{-(d+2)} > 0$.
+
+When $\K = \R$, Gram--Schmidt diagonalization of $B$ produces an $\R$-linear equivalence $\varphi \colon X \simeq_{\R} \ell_2^n(\R)$ with $\|\varphi(x)\|_2^2 = B(x, x)$.
+When $\K = \C$, multiplication by $i$ lies in $\Iso_{\R}(X)$, so $B(ix, iy) = B(x, y)$ and $B(x, iy) = -B(ix, y)$.
+Hence
+\[
+  H(x, y) \coloneqq B(x, y) - i\,B(x, iy)
+\]
+defines an $\Iso_{\C}(X)$-invariant Hermitian inner product on $X$ (conjugate-linear in the first variable and linear in the second, matching Mathlib's convention) with $H(x, x) = B(x, x) > 0$ for $x \neq 0$.
+Applying Gram--Schmidt to $H$ yields a $\C$-linear equivalence $\varphi \colon X \simeq_{\C} \ell_2^n(\C)$ with $\|\varphi(x)\|_2^2 = B(x, x)$, which is preserved by every $U \in \Iso_{\C}(X) \subseteq \Iso_{\R}(X)$.
+\end{proof}
+
+The heart of Theorem~\ref{thm:orbit-defect}(a) is a sharp inner-product inequality at a point of minimal Euclidean norm on the unit sphere $S_X$.
+
+\begin{lemma}[Inner contact tangent inequality]\label{lem:tangent-ineq}
+Let $\varphi \colon X \simeq_{\K} \ell_2^n(\K)$ be a $\K$-linear equivalence on a nonzero finite-dimensional normed space $X$.
+Since $S_X$ is compact and nonempty and $z \mapsto \|\varphi(z)\|_2$ is continuous and strictly positive on $S_X$ (by injectivity of $\varphi$), the minimum
+\[
+  m \coloneqq \min_{z \in S_X} \|\varphi(z)\|_2 > 0
+\]
+is attained. If $y \in S_X$ attains $\|\varphi(y)\|_2 = m$, then for every $x \in S_X$,
+\[
+  \operatorname{Re}\langle \varphi(x), \varphi(y) \rangle \le m^2.
+\]
+\end{lemma}
+
+\begin{proof}
+For every $t > 0$, set $w_t \coloneqq y + t(y - x)$.
+Since $y = \frac{1}{1+t} w_t + \frac{t}{1+t} x$ and $\|x\| = \|y\| = 1$, convexity of the norm gives
+\[
+  1 = \|y\| \le \frac{1}{1+t}\|w_t\| + \frac{t}{1+t}\|x\| = \frac{\|w_t\| + t}{1+t},
+\]
+which rearranges to $\|w_t\| \ge 1$.
+By definition of $m$, $\|\varphi(w_t)\|_2^2 \ge m^2 \|w_t\|^2 \ge m^2$.
+Expanding $\|\varphi(y + t(y - x))\|_2^2$ using $\|\varphi(y)\|_2^2 = m^2$ yields
+\[
+  m^2 + 2t\bigl(m^2 - \operatorname{Re}\langle \varphi(x), \varphi(y)\rangle\bigr) + t^2 \|\varphi(y - x)\|_2^2 \ge m^2.
+\]
+Subtracting $m^2$, dividing by $t > 0$, and letting $t \to 0^+$ gives $\operatorname{Re}\langle \varphi(x), \varphi(y)\rangle \le m^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:orbit-defect}(a)]
+Let $\varphi \colon X \simeq_{\K} \ell_2^n(\K)$ be the $\Iso_{\K}(X)$-invariant Euclidean model from Lemma~\ref{lem:invariant-model}.
+By compactness of $S_X$, there exist $x, y_0 \in S_X$ attaining
+\[
+  M \coloneqq \max_{z \in S_X} \|\varphi(z)\|_2 = \|\varphi(x)\|_2,
+  \qquad
+  m \coloneqq \min_{z \in S_X} \|\varphi(z)\|_2 = \|\varphi(y_0)\|_2 > 0.
+\]
+Clearly $\|\varphi\| = M$ and $\|\varphi^{-1}\| = m^{-1}$, so $\dBM(X, \ell_2^n) \le M/m$.
+
+Assume $\delta_X < 1$ and let $\varepsilon \in (0, 1 - \delta_X)$ be arbitrary.
+Since $\operatorname{gap}_X(y_0, x) \le \delta_X < \delta_X + \varepsilon$, there exists $U \in \Iso_{\K}(X)$ such that $\|U y_0 - x\| < \delta_X + \varepsilon$.
+Set $y \coloneqq U y_0 \in S_X$.
+By $\Iso_{\K}(X)$-invariance of $\varphi$, we have $\|\varphi(y)\|_2 = \|\varphi(y_0)\|_2 = m$.
+Applying Lemma~\ref{lem:tangent-ineq} to $x$ and $y$, we obtain $\operatorname{Re}\langle \varphi(x), \varphi(y)\rangle \le m^2$, and therefore
+\begin{align*}
+  M^2 - m^2
+  &= \|\varphi(x)\|_2^2 + \|\varphi(y)\|_2^2 - 2m^2 \\
+  &\le \|\varphi(x)\|_2^2 + \|\varphi(y)\|_2^2 - 2\operatorname{Re}\langle \varphi(x), \varphi(y)\rangle
+  = \|\varphi(x - y)\|_2^2.
+\end{align*}
+On the other hand, $\|\varphi(x - y)\|_2 \le M \|x - y\| \le M(\delta_X + \varepsilon)$, so
+\[
+  M^2 - m^2 \le M^2(\delta_X + \varepsilon)^2,
+\]
+whence $m^2 \ge M^2\bigl(1 - (\delta_X + \varepsilon)^2\bigr)$.
+Taking square roots and rearranging gives
+\[
+  \dBM(X, \ell_2^n) \le \frac{M}{m} \le \bigl(1 - (\delta_X + \varepsilon)^2\bigr)^{-1/2}.
+\]
+Letting $\varepsilon \to 0^+$ yields $\dBM(X, \ell_2^n) \le (1 - \delta_X^2)^{-1/2}$.
+For any $\varepsilon > 0$, substituting $\delta_X \le \delta_\varepsilon = \sqrt{1 - (1 + \varepsilon)^{-2}}$ gives $\dBM(X, \ell_2^n) \le 1 + \varepsilon$.
+\end{proof}
+
+\subsection{Exactness on Regular \texorpdfstring{$(4j+2)$}{(4j+2)}-Gon Planes}\label{sec:polygons}
+
+For an integer $j \ge 1$, set $N \coloneqq 2j + 1 \ge 3$ and $a_j \coloneqq \frac{\pi}{4j+2} = \frac{\pi}{2N} \in (0, \frac{\pi}{6}]$.
+Define a norm on $P_j \coloneqq \R^2$ whose unit ball is the regular $(4j+2)$-gon with a vertex at $v_0 = (1, 0)$:
+\[
+  \|(z_1, z_2)\|_{P_j} \coloneqq (\cos a_j)^{-1} \max_{0 \le m < N} \bigl|z_1 \cos((2m+1)a_j) + z_2 \sin((2m+1)a_j)\bigr|.
+\]
+In polar coordinates $z = (r\cos\phi, r\sin\phi)$ with $r \ge 0$ and $\phi \in [0, a_j]$, the maximum is attained at $m = 0$:
+\[
+  \|(r\cos\phi, r\sin\phi)\|_{P_j} = (\cos a_j)^{-1}\, r \cos(a_j - \phi).
+\]
+In particular, the vertex $v_0 = (1, 0)$ and the adjacent edge midpoint $m_0 = (\cos^2 a_j, \cos a_j \sin a_j)$ both lie on $S_{P_j}$.
+Every Euclidean rotation $R_{2r a_j}$ ($r \in \Z$) cyclically permutes the $N$ parallel strip pairs up to sign, and the reflection $(z_1, z_2) \mapsto (z_1, -z_2)$ reverses strip indices $m \mapsto N - 1 - m$; hence the dihedral group $D_{4j+2}$ acts on $P_j$ by linear isometries.
+
+\begin{proof}[Proof of Theorem~\ref{thm:orbit-defect}(b)]
+First, we show $\delta_{P_j} \le \sin a_j$.
+Given any $z \in S_{P_j}$ with polar angle $\theta \in (-\pi, \pi]$, round $\theta/(2a_j)$ to the nearest integer $m \in \Z$ so that $|\theta - 2m a_j| \le a_j$.
+Rotating by $-2m a_j$ and, if necessary, reflecting across the horizontal axis moves $z$ via a dihedral isometry $U \in \Iso_{\R}(P_j)$ to a unit vector $Uz = (r\cos\psi, r\sin\psi)$ with $\psi \in [0, a_j]$.
+Since $1 = \|Uz\|_{P_j} = (\cos a_j)^{-1} r \cos(a_j - \psi)$, we have $r \cos(a_j - \psi) = \cos a_j$.
+Set $t \coloneqq \frac{r \sin\psi}{\cos a_j \sin a_j} \ge 0$.
+The trigonometric identity $\cos(a_j - \psi)\sin a_j - \sin\psi = \cos a_j \sin(a_j - \psi) \ge 0$ implies
+\[
+  \cos a_j \sin a_j - r \sin\psi = r \cos a_j \sin(a_j - \psi) \ge 0,
+\]
+so $t \in [0, 1]$, and directly comparing coordinates shows that $Uz$ lies on the half-edge $[v_0, m_0]$:
+\[
+  Uz = (1 - t) v_0 + t m_0.
+\]
+For any $x, y \in S_{P_j}$, choose $U_1, U_2 \in \Iso_{\R}(P_j)$ and $t_1, t_2 \in [0, 1]$ with $U_1 x = (1-t_1)v_0 + t_1 m_0$ and $U_2 y = (1-t_2)v_0 + t_2 m_0$.
+Setting $U = U_2^{-1} U_1 \in \Iso_{\R}(P_j)$, we have
+\[
+  \|Ux - y\|_{P_j} = \|U_1 x - U_2 y\|_{P_j} = |t_1 - t_2|\,\|m_0 - v_0\|_{P_j}.
+\]
+Notice that $m_0 - v_0 = (\cos^2 a_j - 1, \cos a_j \sin a_j) = \sin a_j \cdot (-\sin a_j, \cos a_j)$.
+Because $2(j+1)a_j = (2j+2)\frac{\pi}{4j+2} = \frac{\pi}{2} + a_j$, the vector $(-\sin a_j, \cos a_j) = R_{2(j+1)a_j}(v_0)$ is a unit vector of $P_j$, so $\|m_0 - v_0\|_{P_j} = \sin a_j$.
+Hence $\operatorname{gap}_{P_j}(x, y) \le |t_1 - t_2| \sin a_j \le \sin a_j$, giving $\delta_{P_j} \le \sin a_j < 1$.
+
+Next, we prove $\dBM(P_j, \ell_2^2) \ge (\cos a_j)^{-1}$.
+Let $T \colon P_j \simeq_L \ell_2^2(\R)$ be any linear isomorphism, and define the averaged quadratic form
+\[
+  Q(z) \coloneqq \frac{1}{N} \sum_{r=0}^{N-1} \bigl\|T(R_{2ra_j} z)\bigr\|_2^2.
+\]
+Expanding $R_{2ra_j}(z_1, z_2)$ in terms of $\cos(2ra_j)$ and $\sin(2ra_j)$ and using the $N$-th roots of unity $\zeta = e^{4 i a_j} = e^{2\pi i / N}$ ($N = 2j+1 \ge 3$, so $\zeta \neq 1$ and $\sum_{r=0}^{N-1} \zeta^r = 0$), we find
+\[
+  \sum_{r=0}^{N-1} \cos(4 r a_j) = 0,
+  \qquad
+  \sum_{r=0}^{N-1} \sin(4 r a_j) = 0,
+\]
+and therefore $\frac{1}{N}\sum_{r=0}^{N-1} \cos^2(2ra_j) = \frac{1}{N}\sum_{r=0}^{N-1} \sin^2(2ra_j) = \frac{1}{2}$ and $\sum_{r=0}^{N-1} \cos(2ra_j)\sin(2ra_j) = 0$.
+Consequently,
+\[
+  Q(z) = c\,\|z\|_2^2, \qquad c \coloneqq \frac{1}{2}\bigl(\|T e_0\|_2^2 + \|T e_1\|_2^2\bigr) > 0,
+\]
+where $e_0 = (1, 0)$ and $e_1 = (0, 1)$.
+Since each $R_{2ra_j}$ is an isometry of $P_j$, every $z \in S_{P_j}$ satisfies $\|T^{-1}\|^{-2} \le Q(z) \le \|T\|^2$.
+Evaluating at $v_0$ ($\|v_0\|_2 = 1$) and $m_0$ ($\|m_0\|_2 = \cos a_j$) yields
+\[
+  c = Q(v_0) \le \|T\|^2,
+  \qquad
+  c \cos^2 a_j = Q(m_0) \ge \|T^{-1}\|^{-2},
+\]
+so $\|T\|\,\|T^{-1}\| \ge (\cos a_j)^{-1}$. Taking the infimum over $T$ gives $\dBM(P_j, \ell_2^2) \ge (\cos a_j)^{-1}$.
+
+Finally, combining this lower bound with Theorem~\ref{thm:orbit-defect}(a) and $\delta_{P_j} \le \sin a_j < 1$, we obtain
+\[
+  (\cos a_j)^{-1} \le \dBM(P_j, \ell_2^2) \le \bigl(1 - \delta_{P_j}^2\bigr)^{-1/2} \le \bigl(1 - \sin^2 a_j\bigr)^{-1/2} = (\cos a_j)^{-1}.
+\]
+Hence every inequality is an equality: $\delta_{P_j} = \sin a_j$ and $\dBM(P_j, \ell_2^2) = (1 - \delta_{P_j}^2)^{-1/2} = \sec(\pi/(4j+2))$.
+In particular, as $j \to \infty$ we have $\delta_{P_j} \to 0^+$ and
+\[
+  \frac{\dBM(P_j, \ell_2^2) - 1}{\delta_{P_j}^2}
+  = \frac{(1 - \delta_{P_j}^2)^{-1/2} - 1}{\delta_{P_j}^2}
+  = \frac{1}{\sqrt{1 - \delta_{P_j}^2}\,\bigl(1 + \sqrt{1 - \delta_{P_j}^2}\bigr)}
+  \longrightarrow \frac{1}{2}. \qedhere
+\]
+\end{proof}
+
+\subsection{Exact Distance \texorpdfstring{$\dBM(\ell_p^n, \ell_2^n)$}{dBM(lp, l2)} and Sharpness of the Cutoff \texorpdfstring{$\delta < 1$}{delta < 1}}\label{sec:gkm}
+
+To prove both Theorem~\ref{thm:orbit-defect}(c) and Corollary~\ref{cor:problem51}, we record the classical Gurarii--Kadets--Matsaev~\cite{GurariiKadetsMatsaev1966} formula for $\dBM(\ell_p^n, \ell_2^n)$ over both $\R$ and $\C$.
+Throughout, we index coordinates of $\K^n$ by $0, \dots, n - 1$ (matching Lean's \texttt{Fin n}).
+
+\begin{proposition}[Gurarii--Kadets--Matsaev formula]\label{prop:gkm}
+Let $\K \in \{\R, \C\}$, $1 \le p \le \infty$, and $n \ge 1$.
+Set $r(p) = |1 - 2/p|$ for $1 \le p < \infty$ and $r(\infty) = 1$.
+Then
+\[
+  \dBM\bigl(\ell_p^n(\K), \ell_2^n(\K)\bigr) = n^{r(p)/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+For the upper bound, the identity map $\mathrm{id} \colon \ell_p^n \to \ell_2^n$ satisfies, by H\"older's inequality and monotonicity of $\ell_p$ norms,
+\[
+  \|\mathrm{id}\|_{\ell_p^n \to \ell_2^n} = \begin{cases} 1 & (p \le 2), \\ n^{1/2 - 1/p} & (p > 2), \end{cases}
+  \qquad
+  \|\mathrm{id}^{-1}\|_{\ell_2^n \to \ell_p^n} = \begin{cases} n^{1/p - 1/2} & (p \le 2), \\ 1 & (p > 2), \end{cases}
+\]
+(with $1/\infty = 0$), so $\|\mathrm{id}\|\,\|\mathrm{id}^{-1}\| \le n^{|1/2 - 1/p|} = n^{r(p)/2}$.
+
+For the lower bound, let $T \colon \ell_p^n(\K) \simeq_L \ell_2^n(\K)$ be any linear isomorphism.
+Averaging over all sign changes $D_\varepsilon x = (\varepsilon_i x_i)_{i=0}^{n-1}$ ($\varepsilon \in \{\pm 1\}^n$) cancels cross terms in the Euclidean norm squared:
+\[
+  \frac{1}{2^n} \sum_{\varepsilon \in \{\pm 1\}^n} \|T D_\varepsilon x\|_2^2 = \sum_{i=0}^{n-1} |x_i|^2 \|T e_i\|_2^2.
+\]
+Further averaging over the $n$ cyclic coordinate shifts $S^k$ ($0 \le k < n$) produces the symmetrized quadratic form
+\[
+  \frac{1}{n \cdot 2^n} \sum_{k=0}^{n-1} \sum_{\varepsilon \in \{\pm 1\}^n} \|T S^k D_\varepsilon x\|_2^2 = c\,\|x\|_2^2,
+  \qquad
+  c \coloneqq \frac{1}{n} \sum_{i=0}^{n-1} \|T e_i\|_2^2 > 0.
+\]
+Since every $S^k D_\varepsilon$ is an isometry of $\ell_p^n$, every nonzero $x \in \ell_p^n$ satisfies
+\[
+  \|T^{-1}\|^{-2}\,\|x\|_p^2 \le c\,\|x\|_2^2 \le \|T\|^2\,\|x\|_p^2.
+\]
+Evaluating at the basis vector $e_0$ ($\|e_0\|_p = \|e_0\|_2 = 1$) and at the all-ones vector $\mathbf{1} = (1,\dots,1)$ ($\|\mathbf{1}\|_2 = \sqrt{n}$, $\|\mathbf{1}\|_p = n^{1/p}$ for $p < \infty$ and $1$ for $p = \infty$) yields
+\[
+  \frac{\|e_0\|_2 / \|e_0\|_p}{\|\mathbf{1}\|_2 / \|\mathbf{1}\|_p} = n^{1/p - 1/2} \le \|T\|\,\|T^{-1}\|
+  \qquad\text{and}\qquad
+  \frac{\|\mathbf{1}\|_2 / \|\mathbf{1}\|_p}{\|e_0\|_2 / \|e_0\|_p} = n^{1/2 - 1/p} \le \|T\|\,\|T^{-1}\|.
+\]
+In either regime ($p \le 2$ or $p \ge 2$), we obtain $\|T\|\,\|T^{-1}\| \ge n^{|1/2 - 1/p|} = n^{r(p)/2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:orbit-defect}(c)]
+For real $\ell_\infty^n$ ($n \ge 1$), Proposition~\ref{prop:gkm} at $p = \infty$ gives $\dBM(\ell_\infty^n, \ell_2^n) = \sqrt{n}$.
+To verify $\delta_{\ell_\infty^n} \le 1$, take any $x, y \in S_{\ell_\infty^n}$ and define a coordinate sign isometry $U \in \Iso_{\R}(\ell_\infty^n)$ by $(Ux)_i = \varepsilon_i x_i$, where $\varepsilon_i = 1$ if $x_i y_i \ge 0$ and $\varepsilon_i = -1$ if $x_i y_i < 0$.
+Then for every coordinate $i$, the numbers $\varepsilon_i x_i$ and $y_i$ have the same sign (or one is zero) and both lie in $[-1, 1]$, so $|\varepsilon_i x_i - y_i| = \bigl||x_i| - |y_i|\bigr| \le 1$.
+Hence $\|Ux - y\|_\infty \le 1$, proving $\delta_{\ell_\infty^n} \le 1$.
+Finally, if $\delta_{\ell_\infty^n} < 1$, then Theorem~\ref{thm:orbit-defect}(a) gives $\sqrt{n} = \dBM(\ell_\infty^n, \ell_2^n) \le (1 - \delta_{\ell_\infty^n}^2)^{-1/2}$, whence $\delta_{\ell_\infty^n} \ge \sqrt{1 - 1/n}$; the same inequality holds trivially if $\delta_{\ell_\infty^n} = 1$.
+\end{proof}
+
+\section{Weighted Riesz--Thorin Interpolation and Unit-Vector Transport}\label{sec:transport}
+
+We now prove Theorem~\ref{thm:lp-transport-extension}(a), constructing explicit automorphisms of $\ell_p^n(\K)$ ($1 \le p < \infty$) sending any unit vector to any other with $\max(\|T\|, \|T^{-1}\|) \le 18^{|1 - 2/p|}$.
+
+\subsection{Finite-Dimensional Weighted Riesz--Thorin Interpolation}\label{sec:riesz-thorin}
+
+Let $\iota$ be a finite index set and let $w \colon \iota \to (0, \infty)$ be strictly positive weights.
+For $x \colon \iota \to \K$ and $1 \le p < \infty$, define
+\[
+  \|x\|_{p, w} \coloneqq \left(\sum_{i \in \iota} w_i |x_i|^p\right)^{1/p},
+  \qquad
+  \|x\|_\infty \coloneqq \max_{i \in \iota} |x_i|
+\]
+(with $\|x\|_\infty = 0$ if $\iota = \emptyset$).
+
+\begin{proposition}[Weighted complex Riesz--Thorin interpolation]\label{prop:riesz-thorin}
+Let $T \colon \C^\iota \to \C^\iota$ be a $\C$-linear operator, and let $M > 0$.
+Suppose that for all $x \in \C^\iota$,
+\[
+  \|Tx\|_{2, w} \le \|x\|_{2, w},
+  \qquad
+  \|Tx\|_{1, w} \le M\,\|x\|_{1, w},
+  \qquad
+  \|Tx\|_\infty \le M\,\|x\|_\infty.
+\]
+Then for every $1 \le p < \infty$ and every $x \in \C^\iota$,
+\[
+  \|Tx\|_{p, w} \le M^{|1 - 2/p|}\,\|x\|_{p, w}.
+\]
+\end{proposition}
+
+\begin{proof}
+The boundary cases $p = 1$ and $p = 2$ are immediate from the hypotheses.
+For $p > 2$ (respectively $1 < p < 2$), set $q = p/(p-1)$ and assume without loss of generality that $\|x\|_{p, w} = 1$ and $Tx \neq 0$.
+Define the dual vector $y \in \C^\iota$ by $y_i \coloneqq 0$ if $(Tx)_i = 0$ and
+\[
+  y_i \coloneqq \|Tx\|_{p, w}^{1 - p}\,|(Tx)_i|^{p - 2}\,\overline{(Tx)_i} \qquad\text{if } (Tx)_i \neq 0.
+\]
+Then $\|y\|_{q, w} = 1$ (since $q(p - 1) = p$) and $\sum_{i \in \iota} w_i (Tx)_i y_i = \|Tx\|_{p, w}$.
+Define entire vector-valued functions $x(z), y(z) \in \C^\iota$ on the closed strip $0 \le \operatorname{Re} z \le 1$ by setting $x_i(z) = 0$ if $x_i = 0$ and $y_i(z) = 0$ if $y_i = 0$, and otherwise:
+\begin{itemize}[leftmargin=1.8em]
+\item for $p > 2$, take $\theta = 1 - 2/p \in (0, 1)$,
+\[
+  x_i(z) = |x_i|^{p(1-z)/2} \frac{x_i}{|x_i|},
+  \qquad
+  y_i(z) = |y_i|^{q(1+z)/2} \frac{y_i}{|y_i|};
+\]
+\item for $1 < p < 2$, take $\theta = 2/p - 1 \in (0, 1)$,
+\[
+  x_i(z) = |x_i|^{p(1+z)/2} \frac{x_i}{|x_i|},
+  \qquad
+  y_i(z) = |y_i|^{q(1-z)/2} \frac{y_i}{|y_i|}.
+\]
+\end{itemize}
+In both cases, $F(z) \coloneqq \sum_{i \in \iota} w_i (T x(z))_i y_i(z)$ is entire and bounded on the closed strip $0 \le \operatorname{Re} z \le 1$.
+On the line $\operatorname{Re} z = 0$, we have $\|x(z)\|_{2, w} = \|y(z)\|_{2, w} = 1$, so Cauchy--Schwarz and the $L_2(w)$ contraction bound give $|F(z)| \le 1$.
+On the line $\operatorname{Re} z = 1$:
+for $p > 2$, $\|x(z)\|_\infty \le 1$ and $\|y(z)\|_{1, w} = 1$, so the $L_\infty$ hypothesis and weighted $(L_\infty, L_1(w))$ H\"older give $|F(z)| \le M$;
+for $1 < p < 2$, $\|x(z)\|_{1, w} = 1$ and $\|y(z)\|_\infty \le 1$, so the $L_1(w)$ hypothesis and weighted $(L_1(w), L_\infty)$ H\"older again give $|F(z)| \le M$.
+Applying Hadamard's three-lines theorem on $0 \le \operatorname{Re} z \le 1$ at $z = \theta$ yields
+\[
+  \|Tx\|_{p, w} = |F(\theta)| \le 1^{1 - \theta} M^\theta = M^{|1 - 2/p|},
+\]
+completing the proof.
+\end{proof}
+
+\subsection{The Weighted Rotation Operator and Exact Unit-Vector Transport}\label{sec:weighted-rot}
+
+Let $S$ be a finite index set equipped with strictly positive probability weights $w \colon S \to (0, \infty)$ summing to $\sum_{j \in S} w_j = 1$.
+Extend $w$ to $\iota \coloneqq \{0\} \sqcup S$ by setting $w_0 = 1$.
+Given real parameters $\alpha, \beta \in [0, 1]$ with $\alpha^2 + \beta^2 = 1$ and a sign $\sigma \in \{+1, -1\}$, define the real-coefficient linear operator $U_\sigma \colon \K^\iota \to \K^\iota$ by
+\begin{equation}\label{eq:weighted-rot}
+  (U_\sigma f)_0 \coloneqq \alpha f_0 - \sigma \beta E(f),
+  \qquad
+  (U_\sigma f)_j \coloneqq f_j + \sigma \beta f_0 + (\alpha - 1) E(f) \quad (j \in S),
+\end{equation}
+where $E(f) \coloneqq \sum_{k \in S} w_k f_k$ is the weighted expectation on the tail $S$.
+
+\begin{lemma}[Weighted rotation bounds]\label{lem:weighted-rot}
+For $\alpha, \beta \in [0, 1]$ with $\alpha^2 + \beta^2 = 1$, $\sigma \in \{+1, -1\}$, and strictly positive probability weights $w$ on $S$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item $U_{-\sigma} \circ U_\sigma = \mathrm{id}_{\K^\iota}$;
+\item $\|U_\sigma f\|_{2, w} = \|f\|_{2, w}$ for all $f \in \C^\iota$;
+\item $\|U_\sigma f\|_\infty \le 3\,\|f\|_\infty$ and $\|U_\sigma f\|_{1, w} \le 3\,\|f\|_{1, w}$ for all $f \in \C^\iota$;
+\item for every $1 \le p < \infty$ and every $f \in \K^\iota$, $\|U_\sigma f\|_{p, w} \le 3^{|1 - 2/p|}\,\|f\|_{p, w}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $\sum_{k \in S} w_k = 1$, the tail mean transforms as $E(U_\sigma f) = \sigma \beta f_0 + \alpha E(f)$.
+Since $\alpha, \beta \in [0, 1]$ and $\alpha^2 + \beta^2 = 1$, the pair $(f_0, E(f))$ undergoes a planar rotation of angle $\sigma \arccos \alpha$ while the centered tail $f_j - E(f)$ is fixed.
+This immediately gives (i) and the exact $L_2(w)$ conservation (ii):
+\begin{align*}
+  \|U_\sigma f\|_{2, w}^2
+  &= |(U_\sigma f)_0|^2 + |E(U_\sigma f)|^2 + \sum_{j \in S} w_j |f_j - E(f)|^2 \\
+  &= |f_0|^2 + |E(f)|^2 + \sum_{j \in S} w_j |f_j - E(f)|^2 = \|f\|_{2, w}^2.
+\end{align*}
+For (iii), since $\alpha, \beta \in [0, 1]$ and $|\alpha - 1| = 1 - \alpha \le 1$, the bound $|E(f)| \le \|f\|_\infty$ yields
+\[
+  |(U_\sigma f)_0| \le (\alpha + \beta)\|f\|_\infty \le 2\|f\|_\infty \le 3\|f\|_\infty,
+\]
+and for every $j \in S$,
+\[
+  |(U_\sigma f)_j| \le |f_j| + \beta\,|f_0| + (1 - \alpha)|E(f)| \le (1 + 1 + 1)\|f\|_\infty = 3\|f\|_\infty.
+\]
+Similarly, for the weighted $L_1(w)$ norm, letting $S_1 \coloneqq \sum_{k \in S} w_k |f_k|$ so that $|E(f)| \le S_1$, we have
+\[
+  \|U_\sigma f\|_{1, w}
+  \le (\alpha + \beta)|f_0| + \bigl(\beta + 1 + (1 - \alpha)\bigr) S_1
+  \le 2|f_0| + 3 S_1 \le 3\,\|f\|_{1, w}.
+\]
+Part~(iv) now follows over $\C$ from Proposition~\ref{prop:riesz-thorin} with $M = 3$, and descends to $\K = \R$ by complexifying $f \in \R^\iota \hookrightarrow \C^\iota$, since $U_\sigma$ has real coefficients.
+\end{proof}
+
+We also need an elementary two-coordinate scaling inequality.
+
+\begin{lemma}[Two-coordinate scaling bound]\label{lem:two-coord}
+Let $1 \le p < \infty$, and let $a, b \ge 0$ satisfy $a^p + b^p = 1$.
+Set $h \coloneqq \sqrt{a^2 + b^2}$. Then
+\[
+  \max\bigl(h, h^{-1}\bigr) \le (\sqrt{2})^{|1 - 2/p|}.
+\]
+\end{lemma}
+
+\begin{proof}
+If $p \ge 2$, then $a^p + b^p = 1$ implies $a^2 + b^2 \ge (a^p + b^p)^{2/p} = 1$, so $h \ge 1$ and $h^{-1} \le 1 \le h$.
+By H\"older's inequality, $a^2 + b^2 \le 2^{1 - 2/p}(a^p + b^p)^{2/p} = 2^{1 - 2/p}$, so $h \le (\sqrt{2})^{1 - 2/p} = (\sqrt{2})^{|1 - 2/p|}$.
+If $1 \le p < 2$, then $a^2 + b^2 \le (a^p + b^p)^{2/p} = 1$, so $h \le 1 \le h^{-1}$, while H\"older gives $1 = a^p + b^p \le 2^{1 - p/2}(a^2 + b^2)^{p/2} = 2^{1 - p/2} h^p$, whence $h^{-1} \le 2^{1/p - 1/2} = (\sqrt{2})^{2/p - 1} = (\sqrt{2})^{|1 - 2/p|}$.
+\end{proof}
+
+\begin{proposition}[Coordinate-to-unit transport]\label{prop:coord-transport}
+Let $\K \in \{\R, \C\}$, $1 \le p < \infty$, $s \in \N$, $i_0 \in \{0, \dots, s-1\}$, and $v \in S_{\ell_p^s(\K)}$.
+There exists $A \in \Aut_{\K}(\ell_p^s(\K))$ such that $A e_{i_0} = v$ and
+\[
+  \max\bigl(\|A\|, \|A^{-1}\|\bigr) \le \bigl(3\sqrt{2}\bigr)^{|1 - 2/p|}.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $a \coloneqq |v_{i_0}| \ge 0$ and $S \coloneqq \{j \neq i_0 : v_j \neq 0\}$.
+Set $b \coloneqq \bigl(\sum_{j \in S} |v_j|^p\bigr)^{1/p} \ge 0$, so $a^p + b^p = 1$.
+If $b = 0$, then $v$ is a unimodular scalar multiple of $e_{i_0}$, so a diagonal phase isometry suffices with norm $1$.
+
+Assume now that $b > 0$.
+Define strictly positive probability weights $w_j \coloneqq (|v_j|/b)^p$ on $S$, so $\sum_{j \in S} w_j = 1$, and define the diagonal rescaling $J \colon \ell_p(\{0\} \sqcup S, w) \to \ell_p(\{i_0\} \cup S)$ by
+\[
+  (Jf)_{i_0} \coloneqq f_0,
+  \qquad
+  (Jf)_j \coloneqq \frac{|v_j|}{b}\, f_j \quad (j \in S).
+\]
+Then $\|Jf\|_p^p = |f_0|^p + \sum_{j \in S} (|v_j|/b)^p |f_j|^p = \|f\|_{p, w}^p$, so $J$ is an exact isometry.
+Set $h \coloneqq \sqrt{a^2 + b^2} > 0$, $\alpha \coloneqq a/h \in [0, 1]$, and $\beta \coloneqq b/h \in (0, 1]$, let $U_{+1}$ be the weighted rotation~\eqref{eq:weighted-rot}, and extend $J \circ (h U_{+1}) \circ J^{-1}$ by the identity on the complementary zero coordinates $\{j \neq i_0 : v_j = 0\}$.
+Finally, post-compose with the diagonal phase isometry $D$ multiplying coordinate $j$ by $v_j / |v_j|$ when $v_j \neq 0$ and by $1$ when $v_j = 0$, obtaining $A \in \Aut_{\K}(\ell_p^s(\K))$.
+
+On $e_{i_0}$ we have $J^{-1} e_{i_0} = \mathbf{1}_{\{0\}}$, so $U_{+1}(J^{-1} e_{i_0})$ takes value $\alpha = a/h$ at $0$ and value $\beta = b/h$ at every $j \in S$.
+Multiplying by $h$ gives $a = |v_{i_0}|$ at $0$ and $b$ at every $j \in S$; applying $J$ yields $|v_{i_0}|$ at $i_0$ and $|v_j|$ at every $j \in S$; and applying $D$ recovers $A e_{i_0} = v$.
+For the operator norms, $A$ is block-diagonal with respect to the $\ell_p$-direct sum $\ell_p(\{i_0\} \cup S) \oplus_p \ell_p(\{j \neq i_0 : v_j = 0\})$, acting as the identity on the second summand and via the composition $D \circ J \circ (h U_{+1}) \circ J^{-1}$ (with inverse $J \circ (h^{-1} U_{-1}) \circ J^{-1} \circ D^{-1}$) of isometries with $h U_{+1}$ on the first.
+Since $(3\sqrt{2})^{|1 - 2/p|} \ge 1$, Lemma~\ref{lem:weighted-rot}(iv) and Lemma~\ref{lem:two-coord} yield
+\begin{align*}
+  \|A\| &\le \max\bigl(1,\, h \cdot 3^{|1 - 2/p|}\bigr) \le \bigl(3\sqrt{2}\bigr)^{|1 - 2/p|}, \\
+  \|A^{-1}\| &\le \max\bigl(1,\, h^{-1} \cdot 3^{|1 - 2/p|}\bigr) \le \bigl(3\sqrt{2}\bigr)^{|1 - 2/p|}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lp-transport-extension}(a)]
+If $n = 0$ then $S_{\ell_p^0}$ is empty and the statement is vacuous.
+For $n \ge 1$ and $x, y \in S_{\ell_p^n(\K)}$, apply Proposition~\ref{prop:coord-transport} with $i_0 = 0$ to obtain $A_x, A_y \in \Aut_{\K}(\ell_p^n(\K))$ with $A_x e_0 = x$, $A_y e_0 = y$, and $\max(\|A_x\|, \|A_x^{-1}\|, \|A_y\|, \|A_y^{-1}\|) \le (3\sqrt{2})^{|1 - 2/p|}$.
+Then $T \coloneqq A_y \circ A_x^{-1}$ satisfies $Tx = y$ and
+\[
+  \max\bigl(\|T\|, \|T^{-1}\|\bigr) \le \bigl((3\sqrt{2})^{|1 - 2/p|}\bigr)^2 = 18^{|1 - 2/p|}.
+\]
+When $p = 2$, $|1 - 2/p| = 0$ and $18^0 = 1$.
+\end{proof}
+
+\section{Finite Atomic Plotkin--Rudin Equimeasurability, Subspace Extension, and the Problem~5.1 Counterexample}\label{sec:extension}
+
+To promote unit-vector transport to extension of arbitrary subspace isometries $u \colon E \simeq_{\mathrm{iso}} F$ inside $\ell_p^n(\K)$ when $p \notin \{4, 6, 8, \dots\}$, we first prove a finite atomic version of the Plotkin--Rudin equimeasurability theorem~\cite{Plotkin1974,Rudin1976}.
+
+\subsection{Finite Atomic Plotkin--Rudin Equimeasurability}\label{sec:plotkin-rudin}
+
+Given an integer $n \in \N$ and a subspace $E \le \ell_p^n(\K)$ together with a linear isometry $u \colon E \simeq_{\mathrm{iso}} F \le \ell_p^n(\K)$, define the continuous coordinate evaluation functionals $\alpha_i, \beta_i \in E^*$ ($0 \le i < n$) by
+\[
+  \alpha_i(x) \coloneqq x_i, \qquad \beta_i(x) \coloneqq (ux)_i \qquad (x \in E).
+\]
+Then the isometry condition $\|ux\|_p = \|x\|_p$ reads
+\begin{equation}\label{eq:atomic-iso}
+  \sum_{i=0}^{n-1} |\alpha_i(x)|^p = \sum_{j=0}^{n-1} |\beta_j(x)|^p \qquad \text{for all } x \in E.
+\end{equation}
+Call two nonzero functionals $\phi, \psi \in E^*$ \emph{proportional} if $\phi = c \psi$ for some $c \in \K^\times$.
+For any nonzero continuous linear functional $\psi \in E^*$, define the proportionality blocks
+\begin{align*}
+  A(\psi) &\coloneqq \{i \in \{0,\dots,n-1\} : \exists c \in \K^\times,\; \alpha_i = c\psi\}, \\
+  B(\psi) &\coloneqq \{j \in \{0,\dots,n-1\} : \exists c \in \K^\times,\; \beta_j = c\psi\}.
+\end{align*}
+For $i \in A(\psi)$ let $\lambda_i \in \K^\times$ be the unique scalar with $\alpha_i = \lambda_i \psi$, and for $j \in B(\psi)$ let $\mu_j \in \K^\times$ be the unique scalar with $\beta_j = \mu_j \psi$.
+
+\begin{theorem}[Finite atomic Plotkin--Rudin equimeasurability]\label{thm:atomic-pr}
+Let $\K \in \{\R, \C\}$, let $E$ be a normed $\K$-vector space, let $1 \le p < \infty$ be a real number that is not a positive even integer (so $p \notin 2\N_{>0}$), and let $\alpha_0, \dots, \alpha_{n-1}, \beta_0, \dots, \beta_{n-1} \in E^*$ be continuous linear functionals satisfying~\eqref{eq:atomic-iso} for all $x \in E$.
+Then for every nonzero continuous linear functional $\psi \in E^*$,
+\begin{equation}\label{eq:block-mass-eq}
+  \sum_{i \in A(\psi)} |\lambda_i|^p = \sum_{j \in B(\psi)} |\mu_j|^p.
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+The proof uses only restriction to one-dimensional real affine lines $t \mapsto x_0 + t y$, so the algebraic statement without continuity assumptions holds by the exact same proof; we state Theorem~\ref{thm:atomic-pr} for continuous functionals on a normed space $E$ to match the Lean lemma \lcode{finite_atomic_plotkin_rudin} directly (which is applied to finite-dimensional subspaces $E \le \ell_p^n(\K)$, where every linear functional is continuous).
+\end{remark}
+
+\begin{proof}
+We first establish that the one-variable real function $g(t) \coloneqq |t|^p$ is not $C^\infty$ at $t = 0$ whenever $p \in [1, \infty)$ is not a positive even integer (formalized in \lcode{PlotkinRudinExtension.lean} as the private lemma \lcode{not_contDiffAt_abs_rpow_of_not_even}).
+Suppose for contradiction that $g$ is $C^\infty$ in a neighborhood of $0$.
+If $p = 2m + 1$ is an odd integer, then $g^{(p)}(t) = p!$ for all $t > 0$ and $g^{(p)}(t) = -p!$ for all $t < 0$, so the right and left limits of $g^{(p)}$ at $0$ differ by $2 p! > 0$, contradicting continuity of $g^{(p)}$ at $0$.
+If $p \notin \Z$, set $k \coloneqq \lfloor p \rfloor \ge 1$; for all $t > 0$,
+\[
+  g^{(k)}(t) = c_k t^{p - k}, \qquad g^{(k+1)}(t) = c_k (p - k) t^{p - k - 1},
+  \qquad c_k \coloneqq \prod_{r=0}^{k-1} (p - r) \neq 0.
+\]
+Since $0 < p - k < 1$, we have $p - k - 1 < 0$, so $|g^{(k+1)}(t)| \to \infty$ as $t \to 0^+$, contradicting continuity of $g^{(k+1)}$ at $0$.
+
+Now fix a nonzero $\psi \in E^*$ and choose $y \in E$ with $\psi(y) = 1$.
+For any $i \notin A(\psi)$ with $\alpha_i \neq 0$, we claim that $\ker \alpha_i \cap \ker \psi$ is a proper subspace of $\ker \psi$: otherwise $\ker \psi \subseteq \ker \alpha_i$, so every $x \in E$ satisfies $x - \psi(x) y \in \ker \psi \subseteq \ker \alpha_i$, giving $\alpha_i = \alpha_i(y)\psi$ and hence (since $\alpha_i \neq 0$) $\alpha_i(y) \neq 0$ and $i \in A(\psi)$, a contradiction.
+Likewise $\ker \beta_j \cap \ker \psi$ is a proper subspace of $\ker \psi$ for every nonzero $\beta_j$ with $j \notin B(\psi)$.
+Because $\K$ is an infinite field, a vector space over $\K$ cannot be covered by finitely many proper subspaces; hence there exists $x_0 \in \ker \psi$ such that
+\[
+  \alpha_i(x_0) \neq 0 \quad \text{for all } i \notin A(\psi) \text{ with } \alpha_i \neq 0,
+  \qquad
+  \beta_j(x_0) \neq 0 \quad \text{for all } j \notin B(\psi) \text{ with } \beta_j \neq 0.
+\]
+(Note that if $\dim E = 1$, there are no indices outside $A(\psi)$ or $B(\psi)$ with nonzero functional, and $x_0 = 0 \in \ker \psi$ works vacuously.)
+
+Evaluating~\eqref{eq:atomic-iso} along the real line $t \mapsto x_0 + t y$ ($t \in \R$) and rearranging gives
+\begin{equation}\label{eq:singularity-isolation}
+  \left(\sum_{i \in A(\psi)} |\lambda_i|^p - \sum_{j \in B(\psi)} |\mu_j|^p\right) |t|^p
+  = \sum_{\substack{j \notin B(\psi)\\ \beta_j \neq 0}} |\beta_j(x_0) + t\,\beta_j(y)|^p
+    - \sum_{\substack{i \notin A(\psi)\\ \alpha_i \neq 0}} |\alpha_i(x_0) + t\,\alpha_i(y)|^p.
+\end{equation}
+For every term on the right-hand side of~\eqref{eq:singularity-isolation}, the affine map $t \mapsto c_0 + t c_1$ satisfies $c_0 \neq 0$, so $t \mapsto |c_0 + t c_1|^2 = (\operatorname{Re}(c_0 + t c_1))^2 + (\operatorname{Im}(c_0 + t c_1))^2$ is strictly positive in a neighborhood of $t = 0$.
+Since $s \mapsto s^{p/2}$ is $C^\infty$ on $(0, \infty)$, the entire right-hand side of~\eqref{eq:singularity-isolation} is $C^\infty$ at $t = 0$.
+If the coefficient $C \coloneqq \sum_{i \in A(\psi)} |\lambda_i|^p - \sum_{j \in B(\psi)} |\mu_j|^p$ were nonzero, dividing~\eqref{eq:singularity-isolation} by $C$ would make $t \mapsto |t|^p$ smooth at $t = 0$, a contradiction.
+Therefore $C = 0$, establishing~\eqref{eq:block-mass-eq}.
+\end{proof}
+
+\subsection{Block-Diagonal Assembly and Non-Even Subspace Extension}\label{sec:subspace-ext}
+
+Let $1 \le p < \infty$ not be an even integer $\ge 4$, let $n \in \N$, and let $u \colon E \simeq_{\mathrm{iso}} F$ be a linear isometry between subspaces $E, F \le \ell_p^n(\K)$.
+Set $I \coloneqq \{0, \dots, n - 1\}$, and for any subset $A \subseteq I$ let $\iota_A \colon \ell_p(A, \K) \to \ell_p^n(\K)$ denote the isometric embedding by zero extension outside $A$.
+
+If $E = \{0\}$ (which also covers $n = 0$), then $F = u(E) = \{0\}$ and $T \coloneqq \mathrm{id}_{\ell_p^n(\K)}$ extends $u$ with $\max(\|T\|, \|T^{-1}\|) \le 1 \le 18^{|1 - 2/p|}$.
+When $p = 2$, $\ell_2^n(\K)$ is an inner product space; choosing orthonormal bases of $E^\perp$ and $F^\perp$ (which have equal dimension $n - \dim E = n - \dim F$) extends $u$ to a unitary/orthogonal operator $T \in \Iso_{\K}(\ell_2^n(\K))$ with $\max(\|T\|, \|T^{-1}\|) \le 1 = 18^0$.
+
+Assume now that $E \neq \{0\}$ and $1 \le p < \infty$ is not a positive even integer (so $p \notin 2\N_{>0}$).
+Let $\psi_1, \dots, \psi_m \in E^*$ ($m \ge 1$) be representatives of the distinct proportionality classes occurring in $\bigl(\{\alpha_i : i \in I\} \cup \{\beta_j : j \in I\}\bigr) \setminus \{0\}$, with corresponding pairwise disjoint blocks $A_r \coloneqq A(\psi_r)$ and $B_r \coloneqq B(\psi_r)$ ($1 \le r \le m$).
+For each $r$, at least one of $A_r, B_r$ is nonempty by choice of $\psi_r$; by Theorem~\ref{thm:atomic-pr}, the two block $p$-masses coincide,
+\[
+  M_r \coloneqq \left(\sum_{i \in A_r} |\lambda_i|^p\right)^{1/p} = \left(\sum_{j \in B_r} |\mu_j|^p\right)^{1/p} > 0,
+\]
+which forces \emph{both} $A_r$ and $B_r$ to be nonempty.
+Pick distinguished anchor indices $a_r \in A_r$ and $b_r \in B_r$ for each $r = 1, \dots, m$, and define normalized block vectors $v_r \in S_{\ell_p(A_r)}$ and $w_r \in S_{\ell_p(B_r)}$ by
+\[
+  (v_r)_i \coloneqq \frac{\lambda_i}{M_r} \quad (i \in A_r),
+  \qquad
+  (w_r)_j \coloneqq \frac{\mu_j}{M_r} \quad (j \in B_r).
+\]
+Then for every $x \in E$, the coordinate restrictions to $A_r$ and $B_r$ are scalar multiples of $v_r$ and $w_r$:
+\begin{equation}\label{eq:block-vectors}
+  x|_{A_r} = M_r \psi_r(x)\, v_r, \qquad (ux)|_{B_r} = M_r \psi_r(x)\, w_r,
+\end{equation}
+while $x_i = 0$ for all $i \in I \setminus \bigcup_{r=1}^m A_r$ and $(ux)_j = 0$ for all $j \in I \setminus \bigcup_{r=1}^m B_r$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lp-transport-extension}(b)]
+Having handled $E = \{0\}$ and $p = 2$ above, let $E \neq \{0\}$ and $p \notin 2\N_{>0}$.
+Applying Proposition~\ref{prop:coord-transport} independently inside each block $A_r$ (with anchor $a_r$ and target $v_r$) and inside each block $B_r$ (with anchor $b_r$ and target $w_r$), and setting the map to the identity on the complementary coordinates $I \setminus \bigcup_{r=1}^m A_r$ and $I \setminus \bigcup_{r=1}^m B_r$ respectively, we assemble block-diagonal automorphisms $G_A, G_B \in \Aut_{\K}(\ell_p^n(\K))$ satisfying:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item $G_A(e_{a_r}) = \iota_{A_r}(v_r)$ and $G_B(e_{b_r}) = \iota_{B_r}(w_r)$ for every $1 \le r \le m$;
+\item because the blocks $A_1, \dots, A_m$ and $I \setminus \bigcup_{r=1}^m A_r$ (respectively $B_1, \dots, B_m$ and $I \setminus \bigcup_{r=1}^m B_r$) partition $I$ into pairwise disjoint $\ell_p$-summands and $(3\sqrt{2})^{|1 - 2/p|} \ge 1$, both forward and inverse norms are uniformly bounded by the block constant:
+\[
+  \max\bigl(\|G_A\|, \|G_A^{-1}\|, \|G_B\|, \|G_B^{-1}\|\bigr) \le \bigl(3\sqrt{2}\bigr)^{|1 - 2/p|}.
+\]
+\end{enumerate}
+Since $\{a_1, \dots, a_m\}$ and $\{b_1, \dots, b_m\}$ are subsets of $I$ of the same cardinality $m$, there exists a bijection $\pi \in S_n$ such that $\pi(a_r) = b_r$ for every $1 \le r \le m$.
+Let $P_\pi \in \Iso_{\K}(\ell_p^n(\K))$ be the isometric coordinate permutation $(P_\pi z)_{\pi(i)} = z_i$ (so $P_\pi e_{a_r} = e_{b_r}$), and define
+\[
+  T \coloneqq G_B \circ P_\pi \circ G_A^{-1} \in \Aut_{\K}(\ell_p^n(\K)).
+\]
+For every $x \in E$, equation~\eqref{eq:block-vectors} gives
+\[
+  x = \sum_{r=1}^m M_r \psi_r(x)\,\iota_{A_r}(v_r) = G_A\!\left(\sum_{r=1}^m M_r \psi_r(x)\,e_{a_r}\right),
+\]
+whence
+\[
+  Tx = G_B\!\left(P_\pi \sum_{r=1}^m M_r \psi_r(x)\,e_{a_r}\right)
+     = G_B\!\left(\sum_{r=1}^m M_r \psi_r(x)\,e_{b_r}\right)
+     = \sum_{r=1}^m M_r \psi_r(x)\,\iota_{B_r}(w_r) = ux.
+\]
+Finally, since $P_\pi$ is an isometry,
+\[
+  \max\bigl(\|T\|, \|T^{-1}\|\bigr)
+  \le \bigl(3\sqrt{2}\bigr)^{|1 - 2/p|} \cdot 1 \cdot \bigl(3\sqrt{2}\bigr)^{|1 - 2/p|}
+  = 18^{|1 - 2/p|}. \qedhere
+\]
+\end{proof}
+
+\subsection{Proof of the Problem~5.1 Counterexample}\label{sec:problem51-proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:problem51}]
+Fix $\K \in \{\R, \C\}$, $\delta > 0$, and $M \in \R$.
+Choose an integer
+\[
+  k \coloneqq \max\bigl(4,\, \lceil 17/\delta \rceil,\, \lceil \max(M, 0) \rceil + 1\bigr) \ge 4,
+\]
+and set
+\[
+  p_k \coloneqq \frac{2k}{k - 1}, \qquad n_k \coloneqq 2^{2k^2}, \qquad X \coloneqq \ell_{p_k}^{n_k}(\K).
+\]
+Observe the following properties:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item Since $k \ge 4$, we have $2 < p_k \le \frac{8}{3} < 4$, so $p_k$ is not an even integer $\ge 4$, and $|1 - 2/p_k| = 1/k$.
+\item By Bernoulli's inequality applied to $1 + \delta \ge 1 + 17/k$, we have
+\[
+  (1 + \delta)^k \ge 1 + k \delta \ge 1 + 17 = 18,
+\]
+so $18^{|1 - 2/p_k|} = 18^{1/k} \le 1 + \delta$.
+\item By Theorem~\ref{thm:lp-transport-extension}(a)--(b), $X = \ell_{p_k}^{n_k}(\K)$ is $\delta$-asymptotically transitive and satisfies the $(1+\delta)$-subspace isometry extension bound.
+\item Since $n_k = 2^{2k^2} \ge 2$, the coordinate-deletion projection $P \colon X \to X$ defined by $(Px)_0 = 0$ and $(Px)_i = x_i$ for $1 \le i < n_k$ satisfies $P^2 = P$, $\dim_{\K}(X / \ran P) = 1$, $\|Px\|_{p_k} \le \|x\|_{p_k}$, and $\|P e_1\|_{p_k} = \|e_1\|_{p_k} = 1$, so $\|P\| = 1$. Thus $X$ admits a norm-$1$ hyperplane projection.
+\item By Proposition~\ref{prop:gkm},
+\[
+  \dBM(X, \ell_2^{n_k}) = n_k^{|1 - 2/p_k|/2} = \bigl(2^{2k^2}\bigr)^{1/(2k)} = 2^k > k > M. \qedhere
+\]
+\end{enumerate}
+\end{proof}
+
+\section{Quartic Obstruction at \texorpdfstring{$p = 4$}{p = 4} and Tensor-Power Growth}\label{sec:quartic}
+
+We now prove Theorem~\ref{thm:quartic}, showing that the exclusion of even exponents in Theorem~\ref{thm:lp-transport-extension}(b) is genuinely necessary at the first excluded even exponent $p = 4$.
+
+\subsection{The Binomially Weighted Planes in \texorpdfstring{$\ell_4^3$}{l4-3}}\label{sec:quartic-base}
+
+Let $\K \in \{\R, \C\}$ and recall $c_j = \binom{5}{j}^{1/4}$ ($0 \le j \le 5$) and the linear maps $J_e, J_o \colon \K^2 \to \ell_4^3(\K)$ from Theorem~\ref{thm:quartic}:
+\begin{align*}
+  J_e(s, t) &= \bigl(c_0 s,\, c_2(s + 2t),\, c_4(s + 4t)\bigr), \\
+  J_o(s, t) &= \bigl(c_1(s + t),\, c_3(s + 3t),\, c_5(s + 5t)\bigr).
+\end{align*}
+The first two coordinates of $J_e$ and $J_o$ have $2 \times 2$ matrices
+\[
+  \begin{pmatrix} c_0 & 0 \\ c_2 & 2 c_2 \end{pmatrix}
+  \qquad\text{and}\qquad
+  \begin{pmatrix} c_1 & c_1 \\ c_3 & 3 c_3 \end{pmatrix},
+\]
+whose determinants are $2 c_0 c_2 > 0$ and $2 c_1 c_3 > 0$, respectively; hence both $J_e$ and $J_o$ are injective.
+
+\begin{lemma}[Isometry of $J_e$ and $J_o$]\label{lem:quartic-iso}
+For every $z = (s, t) \in \K^2$, $\|J_o z\|_4 = \|J_e z\|_4$.
+\end{lemma}
+
+\begin{proof}
+The alternating fifth binomial difference vanishes on every real polynomial of degree at most $4$:
+\[
+  \sum_{j=0}^5 (-1)^j \binom{5}{j} j^r = 0 \qquad (r = 0, 1, 2, 3, 4).
+\]
+For fixed $s, t \in \K$, the real-valued function $g(x) \coloneqq |s + x t|^4 = \bigl(|s|^2 + 2\operatorname{Re}(\bar{s} t) x + |t|^2 x^2\bigr)^2$ is a polynomial of degree at most $4$ in the real variable $x \in \R$.
+Hence
+\[
+  \|J_e(s, t)\|_4^4 - \|J_o(s, t)\|_4^4
+  = \sum_{j=0}^5 (-1)^j \binom{5}{j} |s + j t|^4 = 0,
+\]
+and taking fourth roots gives $\|J_o z\|_4 = \|J_e z\|_4$.
+\end{proof}
+
+To lower-bound $\|T\|^4$ for any linear operator $T \colon \ell_4^3(\K) \to \ell_4^3(\K)$ extending $u = J_o J_e^{-1}$, we use the first-order convexity (tangent) inequality for the quartic norm: for any vector $x \in \ell_4^3(\K)$ with real coordinates $x_i \in \R$, any $w \in \ell_4^3(\K)$, and any $a \in \R$,
+\begin{equation}\label{eq:quartic-tangent}
+  \|x + a w\|_4^4 \ge \sum_{i=0}^2 x_i^4 + 4 a \sum_{i=0}^2 x_i^3 \operatorname{Re}(w_i).
+\end{equation}
+This follows directly from $|z|^4 \ge (\operatorname{Re} z)^4$ and the elementary real identity
+\[
+  (u + d)^4 - u^4 - 4 u^3 d = d^2\bigl(2 u^2 + (2u + d)^2\bigr) \ge 0
+\]
+applied coordinatewise with $u = x_i$ and $d = a \operatorname{Re}(w_i)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:quartic}(a)]
+Let $T \colon \ell_4^3(\K) \to \ell_4^3(\K)$ satisfy $T(J_e z) = J_o z$ for all $z \in \K^2$, and set $w \coloneqq T e_0 \in \ell_4^3(\K)$, where $e_0 = (1, 0, 0)$ is the first basis vector of $\ell_4^3(\K)$.
+Consider the four test triples $(s_r, a_r, b_r)$ ($r = 1, 2, 3, 4$) given by
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$r$ & $s_r$ & $a_r$ & $b_r$ \\
+\midrule
+$1$ & $-7$ & $-1/2$ & $1$ \\
+$2$ & $-3$ & $1/2$ & $25$ \\
+$3$ & $-2$ & $1/2$ & $16$ \\
+$4$ & $-1$ & $-1/2$ & $10$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For each $r$, evaluate $T$ at the perturbed vector $v_r \coloneqq J_e(s_r, 1) + a_r e_0$, which satisfies $T v_r = J_o(s_r, 1) + a_r w$.
+Because every $J_o(s_r, 1)$ has real coordinates $c_j(s_r + j)$ ($j \in \{1, 3, 5\}$), the coordinatewise tangent inequality~\eqref{eq:quartic-tangent} gives
+\[
+  \|T v_r\|_4^4
+  \ge \sum_{j \in \{1, 3, 5\}} \binom{5}{j} (s_r + j)^4
+    + 4 a_r \sum_{j \in \{1, 3, 5\}} c_j^3 (s_r + j)^3 \operatorname{Re}(w_{(j-1)/2}).
+\]
+Multiply by the positive weight $b_r > 0$ and sum over $r = 1, 2, 3, 4$.
+A direct rational check shows that for every odd node $j \in \{1, 3, 5\}$, the linear perturbation coefficient cancels identically:
+\begin{equation}\label{eq:cubic-cancel}
+  \sum_{r=1}^4 b_r a_r (s_r + j)^3 = 0 \qquad (j = 1, 3, 5).
+\end{equation}
+Indeed, for $j = 1, 3, 5$ respectively, the four terms $2 b_r a_r (s_r + j)^3$ sum to:
+\begin{align*}
+  j = 1\colon &\quad -(-6)^3 + 25(-2)^3 + 16(-1)^3 - 10(0)^3 = 216 - 200 - 16 - 0 = 0, \\
+  j = 3\colon &\quad -(-4)^3 + 25(0)^3 + 16(1)^3 - 10(2)^3 = 64 + 0 + 16 - 80 = 0, \\
+  j = 5\colon &\quad -(-2)^3 + 25(2)^3 + 16(3)^3 - 10(4)^3 = 8 + 200 + 432 - 640 = 0.
+\end{align*}
+Consequently, the unknown vector $w = T e_0$ drops out completely, leaving
+\[
+  \sum_{r=1}^4 b_r \|T v_r\|_4^4
+  \ge \sum_{r=1}^4 b_r \|J_o(s_r, 1)\|_4^4
+  = 1 \cdot 9056 + 25 \cdot 96 + 16 \cdot 96 + 10 \cdot 416 = 17152.
+\]
+On the other hand, $\|T v_r\|_4^4 \le \|T\|^4 \|v_r\|_4^4$, and the weighted sum of input norms is
+\[
+  \sum_{r=1}^4 b_r \|v_r\|_4^4
+  = \sum_{r=1}^4 b_r \left((s_r + a_r)^4 + 10(s_r + 2)^4 + 5(s_r + 4)^4\right)
+  = \frac{66929}{4}.
+\]
+(Specifically, the four values $\|v_r\|_4^4$ are $\frac{157105}{16}, \frac{865}{16}, \frac{1361}{16}, \frac{6721}{16}$, whose $b_r$-weighted sum is $\frac{267716}{16} = \frac{66929}{4}$.)
+Therefore
+\[
+  17152 \le \sum_{r=1}^4 b_r \|T v_r\|_4^4 \le \|T\|^4 \cdot \frac{66929}{4},
+\]
+which rearranges to $\|T\|^4 \ge \frac{4 \cdot 17152}{66929} = \frac{68608}{66929} > 1$.
+\end{proof}
+
+\subsection{Tensor-Power Blowup in \texorpdfstring{$\ell_4^{3^h}$}{l4-3h}}\label{sec:quartic-tensor}
+
+To interpret the conditional lower bound of Theorem~\ref{thm:quartic}(b) as a lower bound on the minimal extension norm of a subspace isometry on $\ell_4^{3^h}(\K)$, we first record why $u^{\otimes h}$ is a well-defined linear isometry on the linear span of elementary tensors.
+(As noted in Section~\ref{sec:formalization}, Lemma~\ref{lem:tensor-iso} is proved here in prose and is not separately formalized in Lean.)
+
+\begin{lemma}[Tensor-power subspace isometry]\label{lem:tensor-iso}
+Let $E \coloneqq \ran J_e$, $F \coloneqq \ran J_o \le \ell_4^3(\K)$, and $u \coloneqq J_o J_e^{-1} \colon E \simeq_{\mathrm{iso}} F$.
+For every integer $h \ge 0$, let $E^{\otimes h}, F^{\otimes h} \le \ell_4^{3^h}(\K)$ denote the linear spans of the elementary tensors $\{f_1 \otimes \cdots \otimes f_h : f_\ell \in E\}$ and $\{g_1 \otimes \cdots \otimes g_h : g_\ell \in F\}$, respectively.
+Then there is a unique linear isometry $u^{\otimes h} \colon E^{\otimes h} \simeq_{\mathrm{iso}} F^{\otimes h}$ satisfying
+\[
+  u^{\otimes h}\bigl(J_e(z_1) \otimes \cdots \otimes J_e(z_h)\bigr) = J_o(z_1) \otimes \cdots \otimes J_o(z_h)
+  \qquad\text{for all } z_1, \dots, z_h \in \K^2.
+\]
+Moreover, $\dim_{\K} E^{\otimes h} = \dim_{\K} F^{\otimes h} = 2^h$, and linear extensions $T \colon \ell_4^{3^h}(\K) \to \ell_4^{3^h}(\K)$ of $u^{\otimes h}$ exist and attain a minimum operator norm.
+\end{lemma}
+
+\begin{proof}
+Identify $\ell_4^{3^h}(\K)$ with the $h$-fold algebraic tensor product $(\K^3)^{\otimes h}$ equipped with the coordinatewise $\ell_4$ norm on the product basis.
+Since $E \le \K^3$ is $2$-dimensional, the subspace $E^{\otimes h} \le (\K^3)^{\otimes h}$ has dimension $2^h$, and similarly $\dim_{\K} F^{\otimes h} = 2^h$; by the universal property of tensor products, $u^{\otimes h} \colon E^{\otimes h} \to F^{\otimes h}$ is a well-defined linear bijection acting on elementary tensors as stated.
+Factor $u^{\otimes h} = U_h \circ \cdots \circ U_1$, where $U_\ell$ applies $u$ in tensor slot $\ell$ and the identity in all other slots ($U_\ell$ maps $F^{\otimes (\ell - 1)} \otimes E^{\otimes (h - \ell + 1)}$ onto $F^{\otimes \ell} \otimes E^{\otimes (h - \ell)}$).
+For any tensor $x$ in the domain of $U_\ell$ and any fixed choice of the remaining $h - 1$ coordinate indices $w' \in \{0, 1, 2\}^{h - 1}$, the $1$-dimensional slice $i \mapsto x(w', i)$ lies in $E$, and $(U_\ell x)(w', \cdot) = u(x(w', \cdot))$.
+Since $u$ is an $\ell_4^3$-isometry, each slice preserves $\sum_{i=0}^2 |\cdot|^4$; summing over all $w' \in \{0, 1, 2\}^{h - 1}$ shows $\|U_\ell x\|_4^4 = \|x\|_4^4$.
+Composing $U_1, \dots, U_h$ proves that $u^{\otimes h}$ is an isometry.
+By finite-dimensionality, extending a basis of $E^{\otimes h}$ to $\ell_4^{3^h}(\K)$ yields a linear extension $T$, and the operator norm attains its minimum on the nonempty closed affine set of extensions.
+\end{proof}
+
+We now prove the conditional lower bound of Theorem~\ref{thm:quartic}(b), showing how the cubic cancellation identity~\eqref{eq:cubic-cancel} tensorizes across $h$ slots.
+
+\begin{proof}[Proof of Theorem~\ref{thm:quartic}(b)]
+Let $T \colon \ell_4^{3^h}(\K) \to \ell_4^{3^h}(\K)$ satisfy $T\bigl(\bigotimes_{\ell=1}^h J_e(z_\ell)\bigr) = \bigotimes_{\ell=1}^h J_o(z_\ell)$ for all $z_1, \dots, z_h \in \K^2$.
+For each multi-index $\mathbf{r} = (r_1, \dots, r_h) \in \{1, 2, 3, 4\}^h$, define the product weight $B_{\mathbf{r}} \coloneqq \prod_{\ell=1}^h b_{r_\ell} > 0$ and the input elementary tensor
+\[
+  V_{\mathbf{r}} \coloneqq \bigotimes_{\ell=1}^h \bigl(J_e(s_{r_\ell}, 1) + a_{r_\ell} e_0\bigr) \in \ell_4^{3^h}(\K).
+\]
+Expanding this tensor multilinearly over subsets $S \subseteq \{1, \dots, h\}$ (recording which slots pick $a_{r_\ell} e_0$ rather than $J_e(s_{r_\ell}, 1)$), the $S = \emptyset$ term maps under $T$ to
+\[
+  Y_{\mathbf{r}} \coloneqq \bigotimes_{\ell=1}^h J_o(s_{r_\ell}, 1),
+\]
+so we can write $T V_{\mathbf{r}} = Y_{\mathbf{r}} + \Delta_{\mathbf{r}}$, where
+\[
+  \Delta_{\mathbf{r}} = \sum_{\emptyset \neq S \subseteq \{1, \dots, h\}} \left(\prod_{\ell \in S} a_{r_\ell}\right) T\!\left(\bigotimes_{\ell=1}^h f_{\ell, S, r_\ell}\right),
+\]
+with $f_{\ell, S, r_\ell} = e_0$ if $\ell \in S$ and $f_{\ell, S, r_\ell} = J_e(s_{r_\ell}, 1)$ if $\ell \notin S$.
+Apply the coordinatewise quartic tangent inequality~\eqref{eq:quartic-tangent} to $T V_{\mathbf{r}} = Y_{\mathbf{r}} + \Delta_{\mathbf{r}}$ (noting that $Y_{\mathbf{r}}$ has real coordinates), multiply by $B_{\mathbf{r}}$, and sum over all $\mathbf{r} \in \{1, 2, 3, 4\}^h$:
+\begin{align*}
+  \sum_{\mathbf{r}} B_{\mathbf{r}} \|T V_{\mathbf{r}}\|_4^4
+  &\ge \sum_{\mathbf{r}} B_{\mathbf{r}} \|Y_{\mathbf{r}}\|_4^4 \\
+  &\quad + 4 \sum_{w \in \{0,1,2\}^h} \sum_{\emptyset \neq S \subseteq \{1, \dots, h\}}
+      \sum_{\mathbf{r}} B_{\mathbf{r}} \left(\prod_{\ell \in S} a_{r_\ell}\right) (Y_{\mathbf{r}})_w^3\, \operatorname{Re}\!\left(T\!\left(\bigotimes_{\ell=1}^h f_{\ell, S, r_\ell}\right)_w\right).
+\end{align*}
+Fix any word $w = (w_1, \dots, w_h) \in \{0, 1, 2\}^h$ and any nonempty subset $S \subseteq \{1, \dots, h\}$, and choose an index $\ell_0 \in S$.
+Because $\ell_0 \in S$, the vector $f_{\ell_0, S, r_{\ell_0}} = e_0$ does not depend on $r_{\ell_0}$.
+Hence, holding all coordinates $r_\ell$ ($\ell \neq \ell_0$) fixed and summing over $r_{\ell_0} \in \{1, 2, 3, 4\}$, the factor depending on $r_{\ell_0}$ separates out completely as
+\[
+  c_{2 w_{\ell_0} + 1}^3 \sum_{r_{\ell_0}=1}^4 b_{r_{\ell_0}} a_{r_{\ell_0}} (s_{r_{\ell_0}} + 2 w_{\ell_0} + 1)^3 = 0
+\]
+by~\eqref{eq:cubic-cancel}, because $2 w_{\ell_0} + 1 \in \{1, 3, 5\}$.
+Thus, for each nonempty $S$ and each output coordinate $w$, the weighted sum of the corresponding linear perturbation terms vanishes.
+
+Finally, both the remaining output sum and the input norm sum factorize over the $h$ slots because $\|\bigotimes_{\ell=1}^h g_\ell\|_4^4 = \prod_{\ell=1}^h \|g_\ell\|_4^4$ (including the degenerate case $h = 0$, where empty products equal $1$ and $T(1) = 1$ gives $\|T\|^4 \ge 1$):
+\[
+  \sum_{\mathbf{r}} B_{\mathbf{r}} \|Y_{\mathbf{r}}\|_4^4 = 17152^h,
+  \qquad
+  \sum_{\mathbf{r}} B_{\mathbf{r}} \|V_{\mathbf{r}}\|_4^4 = \left(\frac{66929}{4}\right)^h.
+\]
+Therefore
+\[
+  17152^h \le \sum_{\mathbf{r}} B_{\mathbf{r}} \|T V_{\mathbf{r}}\|_4^4 \le \|T\|^4 \left(\frac{66929}{4}\right)^h,
+\]
+yielding $\|T\|^4 \ge \left(\frac{68608}{66929}\right)^h$.
+\end{proof}
+
+\section{Lean~4 Formalization and Verification Audit}\label{sec:formalization}
+
+The complete machine-checked proof of all seven core claims resides in the following pinned repository artifact:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Lean toolchain:} \lcode{leanprover/lean4:v4.35.0}
+\item \emph{Mathlib revision:} \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\item \emph{Pinned repository commit:} \lcode{2f2a77a76ca99e3d49991d72d0bf83e606d01fd0}
+\item \emph{Pinned package directory:} \href{https://github.com/tomato414941/truth-mines/tree/2f2a77a76ca99e3d49991d72d0bf83e606d01fd0/TruthMines/Results/FiniteDimensionalRotationStability}{\lcode{TruthMines/Results/FiniteDimensionalRotationStability}} (GitHub tree at pinned commit)
+\item \emph{Package tree SHA:} \lcode{87fe80f87bab062ee16b054148b8d2d51a17118e}
+\end{itemize}
+
+\subsection{Theorem Correspondence and Verification Checks}\label{sec:correspondence}
+
+Inside the package namespace \lcode{TruthMines.Results.FiniteDimensionalRotationStability}, every public theorem exported by \lcode{Solution.lean} matches a \lcode{Claim.*} proposition in \lcode{Statement.lean} one-to-one, as summarized in Table~\ref{tab:correspondence} (which also lists the key internal Lean lemmas corresponding to Sections~\ref{sec:orbit-defect}--\ref{sec:quartic}).
+Two independent checks were executed against the pinned commit above:
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Kernel build and axiom check.} Running \texttt{lake build} on \lcode{Solution} followed by \texttt{\#check} and \texttt{\#print axioms} on all seven exported declarations confirms that every proof compiles without error and depends exclusively on Lean's three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\item \emph{Project source audit.} A static scan of all 12 project modules listed in Table~\ref{tab:modules} (6,495~lines across the package and shared \lcode{Core} modules) found zero occurrences of \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{unsafe}. (Standard Lean core and Mathlib internals, which legitimately use runtime \texttt{extern}/\texttt{unsafe} primitives outside the logical kernel, are audited via \texttt{\#print axioms} rather than keyword scanning.)
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean Declaration & Proof Module \\
+\midrule
+Theorem~\ref{thm:orbit-defect}(a) & \lcode{orbitDefect_banachMazur_bound} & \lcode{OrbitDefect} \\
+Theorem~\ref{thm:orbit-defect}(b)--(c) & \lcode{orbitDefect_banachMazur_sharp} & \lcode{OrbitDefect} \\
+Theorem~\ref{thm:lp-transport-extension}(a) & \lcode{lpSpace_unitVector_transport} & \lcode{WeightedTransport} \\
+Theorem~\ref{thm:lp-transport-extension}(b) & \lcode{lpSpace_subspace_isometry_extension_nonEven} & \lcode{PlotkinRudinExtension} \\
+Corollary~\ref{cor:problem51} & \lcode{problem51_asymptotic_transitivity_counterexample} & \lcode{PlotkinRudinExtension} \\
+Theorem~\ref{thm:quartic}(a) & \lcode{quarticPlaneIsometryExtensionObstruction} & \lcode{QuarticPlanes} \\
+Theorem~\ref{thm:quartic}(b) & \lcode{quarticTensorPowerExtensionGrowth} & \lcode{TensorPowers} \\
+\midrule
+Proposition~\ref{prop:gkm} & \lcode{banachMazurDist_lpSpace_eq} & \lcode{LpBanachMazur} \\
+Proposition~\ref{prop:riesz-thorin} & \lcode{riesz_thorin_weighted_complex_all_p} & \lcode{RieszThorin} \\
+Lemma~\ref{lem:two-coord} & \lcode{two_coord_scale_bound} (private) & \lcode{WeightedTransport} \\
+Proposition~\ref{prop:coord-transport} & \lcode{exists_coord_to_unit_transport} & \lcode{WeightedTransport} \\
+Theorem~\ref{thm:atomic-pr} & \lcode{finite_atomic_plotkin_rudin} (private) & \lcode{PlotkinRudinExtension} \\
+Lemma~\ref{lem:quartic-iso} & \lcode{norm_oddPlane_eq_norm_evenPlane} & \lcode{QuarticPlanes} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the mathematical results in this paper and the Lean~4 declarations (top block: the seven public \lcode{Claim.*} theorems exported by \lcode{Solution.lean}; bottom block: key auxiliary results).}
+\label{tab:correspondence}
+\end{table}
+
+\subsection{Module Inventory}\label{sec:inventory}
+
+The transitive closure inside \texttt{TruthMines} comprises 12~modules totaling 6,495~lines: 9~package modules (6,169~lines) and 3~shared \lcode{Core} modules (326~lines), itemized in Table~\ref{tab:modules}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Module & Lines & Role \\
+\midrule
+\lcode{Statement.lean} & 236 & Public definitions and seven \lcode{Claim.*} statements \\
+\lcode{Solution.lean} & 48 & Public exports matching \lcode{Claim.*} 1-to-1 \\
+\lcode{OrbitDefect.lean} & 1,509 & Hermitian model, tangent bound, $(4j+2)$-gon sharpness, $\ell_\infty^n$ cutoff \\
+\lcode{PlotkinRudinExtension.lean} & 1,495 & Atomic Plotkin--Rudin, block transport, Problem~5.1 counterexample \\
+\lcode{WeightedTransport.lean} & 878 & Weighted rotation $U_\sigma$, scaling lemma, $18^{|1-2/p|}$ transport \\
+\lcode{RieszThorin.lean} & 784 & Hadamard three-lines wrapper, weighted complex Riesz--Thorin \\
+\lcode{LpBanachMazur.lean} & 707 & Exact Gurarii--Kadets--Matsaev distance $\dBM(\ell_p^n, \ell_2^n) = n^{|1-2/p|/2}$ \\
+\lcode{TensorPowers.lean} & 302 & Multilinear tensorization and $(68608/66929)^h$ growth in $\ell_4^{3^h}$ \\
+\lcode{QuarticPlanes.lean} & 210 & Binomial planes $J_e, J_o$ and 4-point rational certificate in $\ell_4^3$ \\
+\midrule
+\lcode{Core/.../InvariantForm.lean} & 219 & Normalized Hausdorff dual-ball isometry-invariant bilinear form \\
+\lcode{Core/.../Basic.lean} & 70 & Finite-rank isometries and invariant-subspace restrictions \\
+\lcode{Core/.../ScalarRestriction.lean} & 37 & Real scalar restriction of complex linear isometries \\
+\midrule
+\textbf{Total (12 modules)} & \textbf{6,495} & Complete self-contained transitive closure above Mathlib \\
+\bottomrule
+\end{tabular}
+\caption{Transitive module inventory of the formalization at the pinned commit above (shared \lcode{Core} prefix: \lcode{TruthMines/Core/Analysis/FiniteDimensionalIsometry/}).}
+\label{tab:modules}
+\end{table}
+
+\subsection{Statement-Fidelity Audit}\label{sec:fidelity}
+
+We record four fidelity points comparing the Lean statements in \lcode{Statement.lean} with their prose formulations:
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Both scalar fields simultaneously.} Every claim except \lcode{orbitDefect_banachMazur_sharp} (which explicitly constructs real extremal examples) is universally quantified over \texttt{(K : Type) [RCLike K]}, covering both $\R$ and $\C$ in one statement.
+\item \emph{Empty-set conventions for \lcode{sInf}/\lcode{sSup}.} The quantities \lcode{banachMazurDist}, \lcode{orbitGap}, and \lcode{orbitDefect} take real \lcode{sInf} and \lcode{sSup} over all continuous linear equivalences and surjective linear isometries (\lcode{LinearIsometryEquiv}), without restricting to finite subgroups or matrix representations. In Lean, real \lcode{sInf} and \lcode{sSup} default to $0$ on empty sets (so formally $\dBM(X, Y) = 0$ if $X \not\simeq_L Y$ and $\delta_{\{0\}} = 0$); however, every theorem in \lcode{Statement.lean} invoking \lcode{banachMazurDist} or \lcode{orbitDefect} explicitly assumes \texttt{[Nontrivial X]} (or $n \ge 1$) and equal-dimension target $\ell_2^{\dim X}$, so this default is never triggered.
+\item \emph{Exact norm-one hyperplane projection.} The predicate \lcode{HasNormOneHyperplaneProjection} requires $\operatorname{finrank}_{\K}(X / H) = 1$, idempotence $P \circ P = P$, exact range $\ran P = H$, and exact equality $\|P\| = 1$ (not merely $\|P\| \le 1$).
+\item \emph{Scope of formalized statements versus prose corollaries.} \lcode{orbitDefect_banachMazur_sharp} states the existence of a $2$-dimensional real normed space achieving $\delta_X = \sin(\pi/(4j+2))$ and $\dBM(X, \ell_2^2) = (1 - \delta_X^2)^{-1/2}$ (witnessed internally by \texttt{PolygonPlane (j - 1)}); the elementary trigonometric rewriting $\sec(\pi/(4j+2))$ and the limit $(\dBM - 1)/\delta^2 \to 1/2$ are immediate prose corollaries. Likewise, \lcode{quarticTensorPowerExtensionGrowth} directly formalizes the conditional lower bound $\|T\|^4 \ge (68608/66929)^h$ for every linear operator mapping elementary tensors $\bigotimes J_e(z_\ell) \mapsto \bigotimes J_o(z_\ell)$, while the slice-induction Lemma~\ref{lem:tensor-iso} identifying this action with extending a linear isometry $u^{\otimes h} \colon E^{\otimes h} \simeq_{\mathrm{iso}} F^{\otimes h}$ is proved in prose in Section~\ref{sec:quartic-tensor}.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
