@@ -142,6 +142,6 @@ theorem normalizedMaxwellCharge_integral (e₀ ξ : ℝ) (he : 0<e₀)
     have heq (x : Fin 4→ℝ) : F (x,y)=H (e₀•x) := rfl
     simp_rw [heq]
     rw [← integral_map (show Measurable (fun x : Fin 4→ℝ ↦ e₀•x) from
-      (continuous_const.smul continuous_id).measurable).aemeasurable hH.aestronglyMeasurable,hscale]
+      ((show Continuous (fun _ : Fin 4→ℝ ↦ e₀) from continuous_const).smul continuous_id).measurable).aemeasurable hH.aestronglyMeasurable,hscale]
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

@@ -55,20 +55,20 @@ theorem normalizedMaxwellCharge_integral_scaled (e₀ ξ : ℝ) (he : 0<e₀)
     unfold ρ centeredGaussianProduct
     congr 1
     funext i
-    exact dif_pos (ha i)
+    exact dite_eq_left (ha i)
   have hm : Measure.map (fun y : MeanZeroModeIndex L→ℝ ↦ e₀•y) ρ=σ := by
     rw [hρ,centeredGaussianProduct_dilate]
     rfl
   have hp : Measure.map (Prod.map id (fun y : MeanZeroModeIndex L→ℝ ↦ e₀•y)) (ν.prod ρ)=
       ν.prod σ := by
     rw [← Measure.map_prod_map ν ρ measurable_id
-      (show Measurable (fun y : MeanZeroModeIndex L→ℝ ↦ e₀•y) from (continuous_const.smul continuous_id).measurable),
+      (show Measurable (fun y : MeanZeroModeIndex L→ℝ ↦ e₀•y) from ((show Continuous (fun _ : MeanZeroModeIndex L→ℝ ↦ e₀) from continuous_const).smul continuous_id).measurable),
       Measure.map_id,hm]
   rw [normalizedMaxwellCharge_integral e₀ ξ he a ha b hQ W hW C hC h]
   change (∫ z,F (Prod.map id (fun y ↦ e₀•y) z) ∂ν.prod ρ)=∫ z,F z ∂ν.prod σ
   rw [← hp,integral_map (measurable_id.prodMap
     (show Measurable (fun y : MeanZeroModeIndex L→ℝ ↦ e₀•y) from
-      (continuous_const.smul continuous_id).measurable)).aemeasurable hF.aestronglyMeasurable]
+      ((show Continuous (fun _ : MeanZeroModeIndex L→ℝ ↦ e₀) from continuous_const).smul continuous_id).measurable)).aemeasurable hF.aestronglyMeasurable]
 
 theorem gaussianShiftedAverage_add (b : OrthonormalBasis (MeanZeroModeIndex L) ℝ (meanZeroLinkEuclidean L))
     (v w : MeanZeroModeIndex L→ℝ≥0) (W : NoncompactGaugeConfig L→ℝ)
@@ -99,11 +99,13 @@ theorem gaussianShiftedAverage_add (b : OrthonormalBasis (MeanZeroModeIndex L) �
       (show Measurable (fun z : (MeanZeroModeIndex L→ℝ)×(MeanZeroModeIndex L→ℝ) ↦ z.1+z.2)
         from measurable_fst.add measurable_snd),Measure.map_id,centeredGaussianProduct_add]
   change (∫ z,F z ∂ν.prod σ)=_
-  rw [← hm,integral_map (measurable_id.prodMap (measurable_fst.add measurable_snd)).aemeasurable
+  rw [← hm,integral_map (show Measurable (Prod.map id (fun z : (MeanZeroModeIndex L→ℝ)×(MeanZeroModeIndex L→ℝ) ↦ z.1+z.2) :
+      (Fin 4→ℝ) × _ → MaxwellChartSpace L) from measurable_id.prodMap
+        (show Measurable (fun z : (MeanZeroModeIndex L→ℝ)×(MeanZeroModeIndex L→ℝ) ↦ z.1+z.2) from measurable_fst.add measurable_snd)).aemeasurable
     hF.aestronglyMeasurable]
   change (∫ z,P z ∂ν.prod (μ.prod ρ))=_
   rw [integral_prod_symm P hI]
-  rw [integral_prod_symm _ hI.integral_prod_left]
+  rw [integral_prod_symm _ hI.integral_prod_right]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun δ ↦ by
     let G (z : MaxwellChartSpace L) := W (maxwellModeChart b z+(h+maxwellModeChart b (0,δ)))
@@ -118,6 +120,7 @@ theorem gaussianShiftedAverage_add (b : OrthonormalBasis (MeanZeroModeIndex L) �
       apply integral_congr_ae
       exact Filter.Eventually.of_forall fun x ↦ by
         unfold P F G
+        dsimp only
         rw [show (x,y+δ)=(x,y)+(0,δ) by simp,map_add]
         congr 1
         abel
@@ -135,7 +138,7 @@ theorem shiftedFermionIntegral_charge_monotone (ξ : ℝ) (hξ : 0<ξ)
   let w := chargeModeVariance a ha e₂-v
   have hv (i : MeanZeroModeIndex L) : v i≤chargeModeVariance a ha e₂ i := by
     unfold v chargeModeVariance
-    exact mul_le_mul_right' ((show NNReal.mk (e₁^2) (sq_nonneg e₁)≤NNReal.mk (e₂^2) (sq_nonneg e₂) from pow_le_pow_left₀ he₁.le he 2)) _
+    exact mul_le_mul_of_nonneg_right (show NNReal.mk (e₁^2) (sq_nonneg e₁)≤NNReal.mk (e₂^2) (sq_nonneg e₂) from pow_le_pow_left₀ he₁.le he 2) (by positivity)
   have hsum : v+w=chargeModeVariance a ha e₂ := by
     funext i
     exact add_tsub_cancel_of_le (hv i)
@@ -156,23 +159,32 @@ theorem shiftedFermionIntegral_charge_monotone (ξ : ℝ) (hξ : 0<ξ)
     unfold gaussianShiftedAverage
     have (i : Fin 4) : IsProbabilityMeasure (normalizedInterval (physicalHarmonicPeriods L 1 i)) :=
       normalizedInterval_probability _ (physicalHarmonicPeriods_pos 1 zero_lt_one i)
-    exact continuous_of_dominated (bound := fun _ : MaxwellChartSpace L ↦ C)
-      (fun _ ↦ (hW.comp (continuous_const.add continuous_const)).aestronglyMeasurable)
-      (fun _ ↦ Filter.Eventually.of_forall fun _ ↦ by simpa [Real.norm_eq_abs] using hC _)
-      (integrable_const _)
-      (Filter.Eventually.of_forall fun z ↦ hW.comp
-        (continuous_const.add (continuous_const.add ((maxwellModeChart b).continuous_of_finiteDimensional.comp
-          (continuous_const.prodMk continuous_id)))))
+    have hc : Continuous (fun p : (MeanZeroModeIndex L→ℝ) × MaxwellChartSpace L ↦
+        W (maxwellModeChart b p.2+(0+maxwellModeChart b (0,p.1)))) := by
+      have hT : Continuous (maxwellModeChart b) := (maxwellModeChart b).continuous_of_finiteDimensional
+      exact hW.comp ((hT.comp continuous_snd).add
+        (continuous_const.add (hT.comp (continuous_const.prodMk continuous_fst))))
+    apply continuous_of_dominated (bound := fun _ : MaxwellChartSpace L ↦ C)
+    · intro δ
+      exact (hc.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+    · intro δ
+      exact Filter.Eventually.of_forall fun z ↦ by simpa [Real.norm_eq_abs] using hC _
+    · exact integrable_const _
+    · exact Filter.Eventually.of_forall fun z ↦ hc.comp (continuous_id.prodMk continuous_const)
   have hB (δ : MeanZeroModeIndex L→ℝ) :
       |gaussianShiftedAverage b v W (0+maxwellModeChart b (0,δ))|≤C := by
     unfold gaussianShiftedAverage
     have (i : Fin 4) : IsProbabilityMeasure (normalizedInterval (physicalHarmonicPeriods L 1 i)) :=
       normalizedInterval_probability _ (physicalHarmonicPeriods_pos 1 zero_lt_one i)
     rw [← Real.norm_eq_abs]
-    exact (norm_integral_le_integral_norm _).trans
-      (by simpa [integral_const] using integral_mono_of_nonneg
-        (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-        (integrable_const C) (Filter.Eventually.of_forall fun z ↦ by simpa [Real.norm_eq_abs] using hC _))
+    apply (norm_integral_le_integral_norm _).trans
+    let ν := (Measure.pi (fun i ↦ normalizedInterval (physicalHarmonicPeriods L 1 i))).prod
+      (centeredGaussianProduct v)
+    let P (z : MaxwellChartSpace L) := ‖W (maxwellModeChart b z+(0+maxwellModeChart b (0,δ)))‖
+    have hi : (∫ z,P z ∂ν)≤∫ _ : MaxwellChartSpace L,C ∂ν :=
+      integral_mono_of_nonneg (Filter.Eventually.of_forall fun z ↦ norm_nonneg _)
+        (integrable_const C) (Filter.Eventually.of_forall fun z ↦ by simpa only [P,Real.norm_eq_abs] using hC _)
+    simpa [ν,P] using hi
   have hI : Integrable (fun δ : MeanZeroModeIndex L→ℝ ↦ gaussianShiftedAverage b v W
       (0+maxwellModeChart b (0,δ))) (centeredGaussianProduct w) :=
     Integrable.of_bound hF.aestronglyMeasurable C

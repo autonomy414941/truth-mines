@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Results.ChiralCriticalQED4DGlobalScreening
 
 open MeasureTheory Filter
+open scoped Topology
 open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4→ℕ} [∀ μ, NeZero (L μ)]
@@ -67,9 +68,11 @@ theorem shiftedZeroModeIntegral_eq_physical (W : NoncompactGaugeConfig L→ℝ)
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun θ ↦ by
     unfold H D
-    congr 2
-    funext i
-    exact mul_div_cancel_left₀ (θ i) (show (L i:ℝ)≠0 by exact_mod_cast NeZero.ne (L i))
+    have heq : (fun i : Fin 4 ↦ (L i:ℝ)*θ i/(L i:ℝ))=θ := by
+      funext i
+      exact mul_div_cancel_left₀ (θ i) (show (L i:ℝ)≠0 by exact_mod_cast NeZero.ne (L i))
+    dsimp only
+    rw [heq]
 
 theorem shiftedPartitionRatio_tendsto_zero (ξ : ℝ) (hξ : 0<ξ)
     (W : NoncompactGaugeConfig L→ℝ) (hW : Continuous W) (C : ℝ) (hC : ∀ A, |W A|≤C)
@@ -89,7 +92,8 @@ theorem shiftedPartitionRatio_tendsto_zero (ξ : ℝ) (hξ : 0<ξ)
   let P (t : ℝ) (z : MaxwellChartSpace L) := W (maxwellModeChart b (z.1,t•z.2)+h)
   have hP (t : ℝ) : Continuous (P t) :=
     hW.comp (((maxwellModeChart b).continuous_of_finiteDimensional.comp
-      (continuous_fst.prodMk (continuous_const.smul continuous_snd))).add continuous_const)
+      (continuous_fst.prodMk ((show Continuous (fun _ : MaxwellChartSpace L ↦ t) from continuous_const).smul continuous_snd))).add
+      (show Continuous (fun _ : MaxwellChartSpace L ↦ h) from continuous_const))
   have hI : Integrable (P 0) (ν.prod ρ) := Integrable.of_bound (hP 0).aestronglyMeasurable C
     (Filter.Eventually.of_forall fun z ↦ by simpa [P,Real.norm_eq_abs] using hC _)
   have hzero : (∫ z,P 0 z ∂ν.prod ρ)=shiftedZeroModeIntegral W h := by
@@ -99,7 +103,7 @@ theorem shiftedPartitionRatio_tendsto_zero (ξ : ℝ) (hξ : 0<ξ)
       rw [zero_smul,maxwellModeChart_apply]
       simp [add_comm]
     simp_rw [heq]
-    simp [integral_const,measureReal_def,measure_univ]
+    simp [integral_const,measureReal_def,measure_univ,ν]
   rw [← hzero]
   simp_rw [normalizedMaxwellCharge_integral (e _) ξ (he _) a ha b hQ W hW C hC h]
   change Tendsto (fun n ↦ ∫ z,P (e n) z ∂ν.prod ρ) atTop (𝓝 (∫ z,P 0 z ∂ν.prod ρ))
@@ -113,7 +117,9 @@ theorem shiftedPartitionRatio_tendsto_zero (ξ : ℝ) (hξ : 0<ξ)
       have hc : Continuous (fun t : ℝ ↦ P t z) := by
         unfold P
         exact hW.comp (((maxwellModeChart b).continuous_of_finiteDimensional.comp
-          (continuous_const.prodMk (continuous_id.smul continuous_const))).add continuous_const)
+          ((show Continuous (fun _ : ℝ ↦ z.1) from continuous_const).prodMk
+            (continuous_id.smul (show Continuous (fun _ : ℝ ↦ z.2) from continuous_const)))).add
+          (show Continuous (fun _ : ℝ ↦ h) from continuous_const))
       exact hc.continuousAt.tendsto.comp hle
 
 theorem shiftedZeroModeIntegral_domination (ξ : ℝ) (hξ : 0<ξ)
@@ -126,7 +132,7 @@ theorem shiftedZeroModeIntegral_domination (ξ : ℝ) (hξ : 0<ξ)
   have he (n : ℕ) : 0<e n := by unfold e; positivity
   have hle : Tendsto e atTop (𝓝 0) := by
     unfold e
-    exact tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add_const_right _ _)
+    exact tendsto_inv_atTop_zero.comp (atTop.tendsto_atTop_add_const_right 1 tendsto_natCast_atTop_atTop)
   apply le_of_tendsto_of_tendsto'
     (shiftedPartitionRatio_tendsto_zero ξ hξ W hW C hC h e he hle)
     (shiftedPartitionRatio_tendsto_zero ξ hξ W hW C hC 0 e he hle)

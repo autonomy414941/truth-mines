@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.CoulombComplexIntegral
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.HarmonicBoxTranslation
-public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.HarmonicGaussianNormalization
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.DiagonalMaxwellChart
 
 /-!
 # Harmonic-period invariance of the original complex Maxwell average
@@ -34,49 +34,11 @@ theorem originalMaxwellMeasure_harmonicChart_of_modes (e₀ ξ : ℝ)
       Measure.map (maxwellModeChart b).symm (originalMaxwellMeasure (L := L) e₀ ξ) =
         k • ((volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)).prod
           (Measure.pi fun i ↦ normalModeMeasure (a i)) := by
-  obtain ⟨c,hc,hmap⟩ := maxwellModeChart_volume b
-  refine ⟨(c:ℝ≥0∞)*ENNReal.ofReal (∏ i, normalModeMass (a i)),?_ ,?_,?_⟩
-  · exact pos_iff_ne_zero.mpr (mul_ne_zero (ENNReal.coe_ne_zero.mpr hc.ne')
-      (ENNReal.ofReal_pos.mpr (Finset.prod_pos fun i _ ↦ normalModeMass_pos _)).ne')
-  · exact ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top
-  let T := (maxwellModeChart b).symm.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
-  let E : Set (MaxwellChartSpace L) := harmonicBox L e₀ ×ˢ Set.univ
-  let f (y : MeanZeroModeIndex L→ℝ) := ENNReal.ofReal (Real.exp (-∑ i, a i*y i^2))
-  have hE : MeasurableSet E := (harmonicBox_measurable L e₀).prod MeasurableSet.univ
-  have hD : zeroModeDomain L e₀=T ⁻¹' E := by
-    ext A
-    obtain ⟨z,rfl⟩ := T.symm.surjective A
-    rw [Set.mem_preimage,MeasurableEquiv.apply_symm_apply]
-    change maxwellModeChart b z∈zeroModeDomain L e₀ ↔ z∈E
-    exact Set.ext_iff.mp (maxwellModeChart_preimage e₀ b) z
-  have hf : Measurable f := by
-    unfold f
-    fun_prop
-  have hW (A : NoncompactGaugeConfig L) : ENNReal.ofReal (freeMaxwellBoltzmannWeight L ξ A)=f (T A).2 := by
-    have h := maxwellModeChart_action ξ a b hQ ((maxwellModeChart b).symm A)
-    rw [LinearEquiv.apply_symm_apply] at h
-    rw [freeMaxwellBoltzmannWeight,h]
-    rfl
-  unfold originalMaxwellMeasure
-  simp_rw [hW]
-  rw [hD]
-  change Measure.map T ((volume.restrict (T ⁻¹' E)).withDensity _) = _
-  change Measure.map T ((volume.restrict (T ⁻¹' E)).withDensity
-    ((fun z : MaxwellChartSpace L ↦ f z.2)∘T))=_
-  rw [map_restrict_withDensity_equiv T volume E hE (fun z ↦ f z.2)]
-  change ((Measure.map (maxwellModeChart b).symm volume).restrict E).withDensity _ = _
-  rw [hmap,Measure.restrict_smul]
-  change (((c:ℝ≥0∞) • (volume : Measure (MaxwellChartSpace L)).restrict E).withDensity (fun z ↦ f z.2))=_
-  rw [withDensity_smul_measure]
-  have heq : (volume : Measure (MaxwellChartSpace L)).restrict E =
-      ((volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)).prod
-        (volume : Measure (MeanZeroModeIndex L→ℝ)) := by
-    change ((volume : Measure (Fin 4→ℝ)).prod
-      (volume : Measure (MeanZeroModeIndex L→ℝ))).restrict (harmonicBox L e₀×ˢ Set.univ)=_
-    rw [← Measure.prod_restrict,Measure.restrict_univ]
-  rw [heq,← prod_withDensity_right hf]
-  unfold f
-  rw [diagonalModeDensity a ha,Measure.prod_smul_right,smul_smul]
+  apply maxwellDiagonalChart_measure e₀ ξ (maxwellModeChart b) a ha
+  · intro z
+    have h := Set.ext_iff.mp (maxwellModeChart_preimage e₀ b) z
+    simpa using h
+  · exact maxwellModeChart_action ξ a b hQ
 
 theorem originalMaxwellMeasure_harmonicChart (e₀ ξ : ℝ) (_he : 0<e₀) (hξ : 0<ξ) :
     ∃ (a : MeanZeroModeIndex L→ℝ)
