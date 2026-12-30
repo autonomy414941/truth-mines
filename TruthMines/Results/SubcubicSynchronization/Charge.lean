@@ -59,11 +59,9 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton 
 
 omit [Nonempty Q] in
 lemma push_preimage (A : Automaton Q α) (p : Q → ℝ) (v w : List α) (j : Q) :
-    push A p (v++w) j = ∑ x ∈ A.preimage (A.preimage {j} w) v, p x := by
-  have he : A.preimage (A.preimage {j} w) v =
-      univ.filter (fun x => A.eval x (v++w) = j) := by ext; simp
-  rw [he,sum_filter]
-  rfl
+    A.pushMap (v++w) p j = ∑ x ∈ A.preimage (A.preimage {j} w) v, p x := by
+  rw [← A.preimage_append]
+  simpa using A.sum_pushMap_eq_sum_preimage p (v ++ w) {j}
 
 theorem no_charge (h : Transitive A) (hs : A.IsSynchronizing)
     (hk : 0 < k) (hn : onset k ≤ Fintype.card Q)
@@ -80,11 +78,11 @@ theorem no_charge (h : Transitive A) (hs : A.IsSynchronizing)
     rw [not_nonempty_iff_eq_empty.mp he,card_empty,mul_zero] at hh
     exact hn'.not_ge hh
   obtain ⟨j,hj⟩ := he
-  have hb : Stable A (A.preimage {j} w) p (push A p w j) (width k) (period k) := by
+  have hb : Stable A (A.preimage {j} w) p (A.pushMap w p j) (width k) (period k) := by
     intro v hv
     have ha := accuracy hn' hv ht (T.variation _ hj v hv)
     rwa [push_preimage] at ha
-  have hz : push A p w j + 1 ≤ (height k:ℝ) := by
+  have hz : A.pushMap w p j + 1 ≤ (height k:ℝ) := by
     unfold height
     push_cast
     linarith only [(T.load j hj).2]

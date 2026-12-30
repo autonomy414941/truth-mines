@@ -97,11 +97,11 @@ theorem Quiet.variation (H : Quiet P k t w j) (hp : ∀ x, 0 ≤ p x) (ht : 0 < 
     (hρ : ρ * Fintype.card Q = t)
     (hl : 400 * (1 + 1000 * (k:ℝ))^3 * (Fintype.card Q * ((L:ℝ)+1)) * t ≤ 1)
     (v : List α) (hv : v.length ≤ L) :
-    (push A p (v ++ w) j - push A p w j)^2 ≤
+    (A.pushMap (v ++ w) p j - A.pushMap w p j)^2 ≤
       100 * (1 + 1000 * (k:ℝ))^3 * Fintype.card Q * t * ((v.length:ℝ)+1) := by
-  let x (i : Samples Q) := push A p (P.word i ++ w) j
-  have hx (i) : 0 ≤ x i := push_nonneg hp _ _ _
-  have he : x none = push A p w j := by simp [x, P.nil]
+  let x (i : Samples Q) := A.pushMap (P.word i ++ w) p j
+  have hx (i) : 0 ≤ x i := A.pushMap_nonneg hp _ _
+  have he : x none = A.pushMap w p j := by simp [x, P.nil]
   have hs : t + 2 * ∑ i, P.weight i * (x i - x none)^2 ≤
       50 * (1 + 1000 * (k:ℝ))^3 * t := by
     refine moment hx P.nonneg P.unit none P.heavy (by simp) (by positivity)
@@ -127,9 +127,9 @@ bounded away from zero. -/
 theorem Quiet.load (H : Quiet P k t w j) (hp : ∀ x, 0 ≤ p x) (ht : 0 < t)
     (hρ : ρ * Fintype.card Q = t)
     (hl : 400 * (1 + 1000 * (k:ℝ))^3 * (Fintype.card Q * ((L:ℝ)+1)) * t ≤ 1) :
-    1/2 < push A p w j ∧ push A p w j ≤ 1000 * k + 1/2 := by
-  let x (i : Samples Q) := push A p (P.word i ++ w) j
-  have h (i) : (x i - push A p w j)^2 ≤ 1/4 := by
+    1/2 < A.pushMap w p j ∧ A.pushMap w p j ≤ 1000 * k + 1/2 := by
+  let x (i : Samples Q) := A.pushMap (P.word i ++ w) p j
+  have h (i) : (x i - A.pushMap w p j)^2 ≤ 1/4 := by
     refine (H.variation hp ht hρ hl _ (P.short i)).trans ?_
     apply le_of_mul_le_mul_left _ (by norm_num : (0 : ℝ) < 4)
     rw [show (4 : ℝ) * (1/4) = 1 by norm_num]
@@ -139,17 +139,17 @@ theorem Quiet.load (H : Quiet P k t w j) (hp : ∀ x, 0 ≤ p x) (ht : 0 < t)
       _ = 400 * (1+1000*(k:ℝ))^3 * (Fintype.card Q * (((P.word i).length:ℝ)+1)) * t :=
         by ring
       _ ≤ _ := by gcongr
-  have hl' : push A P.mix w j ≤ push A p w j + 1/2 := by
+  have hl' : A.pushMap w P.mix j ≤ A.pushMap w p j + 1/2 := by
     rw [P.push_mix_eq]
-    have hb (i) : x i ≤ push A p w j + 1/2 := by
-      nlinarith only [h i, sq_nonneg (x i - push A p w j - 1/2)]
+    have hb (i) : x i ≤ A.pushMap w p j + 1/2 := by
+      nlinarith only [h i, sq_nonneg (x i - A.pushMap w p j - 1/2)]
     refine (sum_le_sum (s := univ) (fun i _ =>
       mul_le_mul_of_nonneg_left (hb i) (P.nonneg i))).trans ?_
     rw [← Finset.sum_mul, P.unit, one_mul]
-  have hr' : push A p w j - 1/2 ≤ push A P.mix w j := by
+  have hr' : A.pushMap w p j - 1/2 ≤ A.pushMap w P.mix j := by
     rw [P.push_mix_eq]
-    have hb (i) : push A p w j - 1/2 ≤ x i := by
-      nlinarith only [h i, sq_nonneg (x i - push A p w j + 1/2)]
+    have hb (i) : A.pushMap w p j - 1/2 ≤ x i := by
+      nlinarith only [h i, sq_nonneg (x i - A.pushMap w p j + 1/2)]
     refine le_trans ?_ (sum_le_sum (s := univ) (fun i _ =>
       mul_le_mul_of_nonneg_left (hb i) (P.nonneg i)))
     rw [← Finset.sum_mul, P.unit, one_mul]

@@ -69,8 +69,8 @@ private lemma Slow.keep (H : Slow A k S) (hk : 0 < k) (hs : Fintype.card Q ≤ k
 /-- A useful output is reached from `S`. Its load under the mixture stays
 away from zero, its fiber is small and its expected tangent gap is tiny. -/
 structure Quiet (P : Probe A p L ρ) (k : ℕ) (t : ℝ) (w : List α) (j : Q) : Prop where
-  lower : 1 < push A P.mix w j
-  upper : push A P.mix w j ≤ 1000 * k
+  lower : 1 < A.pushMap w P.mix j
+  upper : A.pushMap w P.mix j ≤ 1000 * k
   small : #(A.preimage {j} w) ≤ 10 * k
   low : P.dispersion w j ≤ t
 
@@ -78,14 +78,14 @@ private lemma trim_bulk (P : Probe A p L ρ) (hp : ∀ x, 0 ≤ p x) (hk : 0 < k
     (hs : Fintype.card Q ≤ k * #S) (hm : total p ≤ 101 * Fintype.card Q)
     (w : List α) (X : Finset Q) :
     ∃ J ⊆ X, 4 * #X ≤ 4 * #J + #S ∧ ∀ j ∈ J,
-      push A P.mix w j ≤ 1000 * k ∧ #(A.preimage {j} w) ≤ 10 * k := by
-  let f (j : Q) := push A P.mix w j + 100 * (↑(#(A.preimage {j} w)) : ℝ)
-  have hy := push_nonneg (P.mix_nonneg hp) A w
+      A.pushMap w P.mix j ≤ 1000 * k ∧ #(A.preimage {j} w) ≤ 10 * k := by
+  let f (j : Q) := A.pushMap w P.mix j + 100 * (↑(#(A.preimage {j} w)) : ℝ)
+  have hy := A.pushMap_nonneg (P.mix_nonneg hp) w
   have hf (j : Q) : 0 ≤ f j := add_nonneg (hy j) (by positivity)
   have he : ∑ j, f j = total p + 100 * Fintype.card Q := by
     unfold f
     rw [sum_add_distrib, ← Finset.mul_sum, sum_fiber_card]
-    change total (push A P.mix w) + _ = _
+    change total (A.pushMap w P.mix) + _ = _
     rw [total_push, P.total_mix]
   have hs' : (Fintype.card Q : ℝ) ≤ k * (#S : ℝ) := by exact_mod_cast hs
   have hl : 4 * (∑ j, f j) ≤ 1000 * k * (#S : ℝ) := by
@@ -116,10 +116,10 @@ theorem Slow.quiet_fibers (H : Slow A k S) (hk : 0 < k) (hs : Fintype.card Q ≤
     linarith only [he]
   obtain ⟨w, hw, hbudget⟩ := M.response hc P b hb htotal
   have hkeep := H.keep hk hs hprice hc hc' w hw
-  let y := push A P.mix w
-  have hy : ∀ j, 0 ≤ y j := push_nonneg (P.mix_nonneg M.nonneg) A w
-  let f (j : Q) := utility (y j + push A b w j) - utility (y j) + P.dispersion w j
-  have hi (j : Q) := utility_increase (hy j) (push_nonneg hb A w j)
+  let y := A.pushMap w P.mix
+  have hy : ∀ j, 0 ≤ y j := A.pushMap_nonneg (P.mix_nonneg M.nonneg) w
+  let f (j : Q) := utility (y j + A.pushMap w b j) - utility (y j) + P.dispersion w j
+  have hi (j : Q) := utility_increase (hy j) (A.pushMap_nonneg hb w j)
   have hd := P.dispersion_nonneg M.nonneg w
   have hf (j : Q) : 0 ≤ f j := add_nonneg (sub_nonneg.mpr (hi j)) (hd j)
   have hcost : 4 * (∑ j, f j) ≤ t * #S := by
@@ -136,7 +136,7 @@ theorem Slow.quiet_fibers (H : Slow A k S) (hk : 0 < k) (hs : Fintype.card Q ≤
   refine ⟨?_, (hu j hj).1, (hu j hj).2, ?_⟩
   · by_contra! h
     obtain ⟨x, hxs, rfl⟩ := A.mem_image.mp himg
-    have hl := le_push hb A w x
+    have hl := A.le_pushMap hb w x
     rw [show b x = 6*t by simp [b, hxs]] at hl
     have hgain := utility_low (hy _) h (by positivity) ht' hl
     linarith only [hsmall, hgain, hd (A.eval x w)]

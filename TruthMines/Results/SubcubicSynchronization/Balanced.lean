@@ -31,9 +31,9 @@ structure Balanced (A : Automaton Q α) (k L : ℕ) (p : Q → ℝ)
   size : total p ≤ 101 * Fintype.card Q
   many : Fintype.card Q ≤ 4 * k * #J
   small : ∀ j ∈ J, #(A.preimage {j} w) ≤ 10*k
-  load : ∀ j ∈ J, 1/2 < push A p w j ∧ push A p w j ≤ 1000 * k + 1/2
+  load : ∀ j ∈ J, 1/2 < A.pushMap w p j ∧ A.pushMap w p j ≤ 1000 * k + 1/2
   variation : ∀ j ∈ J, ∀ v : List α, v.length ≤ L →
-    (Fintype.card Q : ℝ)^2 * (push A p (v ++ w) j - push A p w j)^2 ≤
+    (Fintype.card Q : ℝ)^2 * (A.pushMap (v ++ w) p j - A.pushMap w p j)^2 ≤
       variationBound k * ((v.length : ℝ) + 1)
 
 private lemma prices {n s : ℕ} (hk : 0 < k) (hn : 50*k ≤ n) (hs : n ≤ k*s) :

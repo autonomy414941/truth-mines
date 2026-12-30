@@ -70,7 +70,7 @@ private lemma slow_tests (hc : A.IsStronglyConnected) (ho : FewOrbits A r)
     exact hn'.not_ge hh
   obtain ⟨j,hj⟩ := he
   let F := A.preimage {j} w
-  let z := push A p w j
+  let z := A.pushMap w p j
   have hD : 0 < D := by unfold D factor; positivity
   have hD' : (0:ℝ) < D := by positivity
   have ha : Nearly A F (fun x => D*p x) (D*z) (n+r*(n+1)+n^2/q) := by
