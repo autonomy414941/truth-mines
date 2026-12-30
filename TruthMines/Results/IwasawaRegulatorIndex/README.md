@@ -88,6 +88,12 @@ These pure rank-four motives have infinite image and nonmonomial projective acti
 
 [Proof of the exterior and \(K\)-group assertions](norms.md) · [Integral kernel checks](checks/norms.py)
 
+## Detection at finite layers
+
+**Theorem E.** In a two-term cyclotomic complex with torsion \(H^2\) and finite \(H^2\) at every layer, the quotient of the top exterior bidual by the image of the inverse limit is dual to the quotient by \(\operatorname{Fitt}(H^2_{\rm fin})\) and the layer equation. The norm reaches its limiting image exactly when the relative group norm belongs to that Fitting ideal. [Effective control theorem](bidual-control.md)
+
+**Theorem F.** For any \(h\ge1\), twist the second quintic augmentation by the cyclotomic character of order \(3^h\). Every earlier exterior norm transition is surjective. The first failure, from layer \(h\) to \(h-1\), has index \(3^{3^{h-1}}\) at every odd \(n\ge3\). The rank stays four over the varying coefficient ring \(\mathbf Z_3[\zeta_{3^h}]\). [Arithmetic construction](delayed.md) · [Two independent projection checks](checks/delayed.py)
+
 ## Interpretation
 
 The obstruction applies to reconstructing saturated restriction from rational ranks and height-one Iwasawa data alone. It also quantifies what goes wrong with a primitive regulator descent that uses torsion-free invariants without the connecting term. The formulas concern integral \(H^1\). They do not give the normalized leading coefficient, a noncommutative zeta element, or a counterexample to the Tamagawa number conjecture. The full determinant complex retains more information.

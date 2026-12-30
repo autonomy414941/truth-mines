@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.ClassGroup.Basic
 public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 public import TruthMines.Results.QuinticRegulatorDescent.Statement
@@ -202,6 +203,83 @@ def Claim.normIdeal : Prop :=
         ∃ (u : Cyclic j) (a : ℤ_[3]), y = 3 * u + a • groupNorm j) ∧
     (∀ t : ℤ_[3], (∃ x y : Cyclic j, 3 * x + (gen j - 1) * y = 0 ∧
         (∑ i : ZMod (3 ^ j), y.coeff i) = t) ↔ (3 : ℤ_[3]) ∣ t)
+
+/-! ### Arbitrary first failure of integral norm descent -/
+
+def ram (h : ℕ) : ℕ := 2 * 3 ^ (h - 1)
+
+abbrev Residue (h : ℕ) := AdjoinRoot ((Polynomial.X : Polynomial (ZMod 3)) ^ ram h)
+
+def phase (h : ℕ) : Residue h :=
+  1 + AdjoinRoot.root ((Polynomial.X : Polynomial (ZMod 3)) ^ ram h)
+
+abbrev Slots (h j : ℕ) := ZMod (3 ^ j) → Residue h
+
+def Allowed (h j : ℕ) (v : Slots h j) : Prop :=
+  ∀ k, v (k - 1) = phase h * v k
+
+def project (h j i : ℕ) (v : Slots h j) : Slots h i :=
+  fun k => ∑ a : ZMod (3 ^ j), if a.val % (3 ^ i) = k.val then v a else 0
+
+def Claim.projectedKernel : Prop :=
+  ∀ h : ℕ, 0 < h → ∀ i j : ℕ, i < j →
+    Nat.card {v : Slots h i // Allowed h i v} = 3 ^ min (3 ^ i) (ram h) ∧
+    (j < h → ∀ y : Slots h i, Allowed h i y →
+      ∃ v : Slots h j, Allowed h j v ∧ project h j i v = y) ∧
+    (h ≤ j → ∀ v : Slots h j, Allowed h j v → project h j i v = 0)
+
+/-- Arithmetic definition of the real cyclotomic layers and the
+translation exponent of the finite character in the integral model. -/
+def InLayer (i : ℕ) (g : G) : Prop :=
+  (3 : ℤ_[3]) ^ (i + 1) ∣ chi g - 1 ∨ (3 : ℤ_[3]) ^ (i + 1) ∣ chi g + 1
+
+def HasExponent (h : ℕ) (g : G) (k : ZMod (3 ^ h)) : Prop :=
+  (3 : ℤ_[3]) ^ (h + 1) ∣ chi g - 4 ^ k.val ∨
+  (3 : ℤ_[3]) ^ (h + 1) ∣ chi g + 4 ^ k.val
+
+open Classical in
+def rotation (h : ℕ) (g : G) : ZMod (3 ^ h) :=
+  if u : ∃ k, HasExponent h g k then Classical.choose u else 0
+
+/-- The relative augmentation kernel from the cyclic group of order
+3^h to the quotient of order 3^(h-1) is the integral cyclotomic
+lattice. We use its coefficient arrays, keeping the five-letter trace. -/
+abbrev Cells (h : ℕ) := ZMod (3 ^ h) → Vec
+
+def Relative (h : ℕ) (v : Cells h) : Prop :=
+  (∀ k, TraceZero (v k)) ∧
+  ∀ k, v k + v (k + (3 : ZMod (3 ^ h)) ^ (h - 1)) +
+    v (k + 2 * (3 : ZMod (3 ^ h)) ^ (h - 1)) = 0
+
+def twisted (r : Roots) (n h : ℕ) (g : G) (v : Cells h) : Cells h :=
+  fun k => act r n g (v (k - rotation h g))
+
+def TowerCocycle (r : Roots) (n h i : ℕ) (c : G → Cells h) : Prop :=
+  Continuous (fun g : {g : G // InLayer i g} => c g.val) ∧
+  (∀ g, InLayer i g → Relative h (c g)) ∧
+    ∀ g k, InLayer i g → InLayer i k →
+      c (g * k) = c g + twisted r n h g (c k)
+
+def FromLayer (r : Roots) (n h i j : ℕ) (c : G → Cells h) : Prop :=
+  ∃ (σ : G) (b : G → Cells h) (t : Cells h),
+    chi σ = 4 ^ (3 ^ i) ∧ TowerCocycle r n h j b ∧ Relative h t ∧
+    ∀ k, InLayer j k →
+      c k - (∑ a ∈ Finset.range (3 ^ (j - i)),
+        twisted r n h (σ ^ a) (b ((σ ^ a)⁻¹ * k * σ ^ a))) =
+          twisted r n h k t - t
+
+abbrev Classes (r : Roots) (n h i : ℕ) := {c : G → Cells h // TowerCocycle r n h i c}
+
+def normCoset (r : Roots) (n h i j : ℕ) (c : Classes r n h i) :
+    Set (Classes r n h i) :=
+  {b | FromLayer r n h i j (fun g => c.val g - b.val g)}
+
+/-- Index of the norm image in integral H¹ of the actual finite-character
+twist of the second quintic. The first failure layer h is arbitrary. -/
+def Claim.delayedNorm : Prop :=
+  ∀ r : Roots, SecondRoots r → ∀ n h i j : ℕ, 3 ≤ n → Odd n → 0 < h → i < j →
+    Nat.card (Set.range (normCoset r n h i j)) =
+      if j < h then 1 else 3 ^ min (3 ^ i) (ram h)
 
 end
 
