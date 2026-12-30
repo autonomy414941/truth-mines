@@ -1,0 +1,998 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Outer trapping for rough sets and a null ray alternative},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Outer trapping for rough sets\\[3pt] and a null ray alternative\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A signed optical cost in four-dimensional vacuum gravity\par}
+\bigskip
+
+\newcommand{\Riem}{\mathrm{Rm}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calV}{\mathcal V}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\ol}{\overline}
+\newcommand{\ch}{\chi}
+\newcommand{\ang}{\mathbb S^1}
+\noindent
+Consider even a highly singular closed set in a spacelike
+slice. We give an expansion test forcing a nearby smooth
+strictly outer trapped boundary. In four-dimensional vacuum
+gravity the improvement along a null segment includes an
+explicit quadratic expression in the primitive of its
+optical curvature. The cost is strictly positive on every
+segment for generic smooth asymptotically flat data.
+The argument uses no smooth open sector of the given boundary.
+Conversely, in the absence of smooth strictly outer trapped
+boundaries, from every smooth compact region one can send
+out a future null ray with nonnegative expansion throughout
+its entire lifetime.
+
+\section{Statement and conventions}
+Let $t$ be a smooth Cauchy temporal function with range
+$\R$ on a connected smooth globally hyperbolic four-dimensional
+vacuum spacetime. We use signature $(-+++)$ and take
+$\Sigma_t$ to be the levels with future unit normal $T$.
+Write $k(X,Y)=g(\nabla_X T,Y)$ on these levels.
+Let $K\subset\Sigma_0$ be nonempty closed with compact
+frontier and complement with noncompact closure. A compact
+nonempty set in a noncompact Cauchy surface suffices.
+Write
+\[
+        K_t=J^+(K)\cap\Sigma_t,\qquad t>0.
+\]
+An exterior test at $p\in\partial K$ is a smooth real
+function $\phi$ near $p$ in the slice such that $\phi(p)=0$,
+$d\phi(p)\ne0$ and $\phi|_K\le0$ locally. Its expansion is
+\begin{equation}\label{exp}
+ \theta[\phi]=
+    \tr_{\ker d\phi}\left(\frac{\nabla^2\phi}{|d\phi|}+k\right).
+\end{equation}
+Here derivatives are intrinsic to the slice. Equivalently
+use the null normal $T+\nu$, $\nu=\nabla\phi/|d\phi|$.
+Write $e(K)$ for the supremum of the expansions over all
+such points and tests. The same notation applies in any
+slice. For a smooth closed domain the supremum equals
+the maximum outward null expansion. Local defining
+functions attain the expansion at each point and the
+outer test has at most this expansion by tangential
+second derivative comparison.
+
+A smooth strictly outer trapped boundary here means the
+smooth compact nonempty boundary of a closed domain
+with noncompact exterior closure, with $\theta_+<0$
+everywhere for this exterior. Disconnected boundaries
+are allowed. No sign on the other expansion is included.
+
+\begin{thm}[Local strict improvement]\label{trap}
+Assume every null geodesic segment of positive length has
+somewhere nonzero optical Weyl matrix. If $e(K)\le0$,
+then for almost every sufficiently small $t>0$ there is
+a smooth strictly outer trapped boundary on $\Sigma_t$
+arbitrarily uniformly close to $\partial K_t$.
+The smooth domains may be chosen to contain $K_t$.
+The conclusion also holds without the optical hypothesis
+if $e(K)<0$.
+\end{thm}
+
+\begin{thm}[Surviving ray]\label{ray}
+Suppose there is no smooth strictly outer trapped
+boundary in any level to the future of $\Sigma_0$.
+No optical hypothesis is needed in the following conclusions.
+\begin{enumerate}
+\item From some point $p\in\partial K$ there issues a
+future-inextendible null geodesic contained in
+$\partial J^+(K)$. The light cone from $p$ along that
+ray has no conjugate point and has nonnegative expansion
+for its entire future lifetime. For a smooth closed
+domain $K$ the ray is an outward normal and the optical
+matrix from $\partial K$ itself has no focal point and
+has nonnegative expansion throughout.
+\item If $e(K)$ is finite, along the same ray, normalized
+to have initial normal energy one, the parallel optical
+curvature matrix $W$ satisfies
+\begin{equation}\label{prim}
+ \int_0^\ell |H-\av H_\ell|^2\dd s\le e(K),\qquad
+ H(s)=\int_0^s W(v)\dd v
+\end{equation}
+for every affine length $\ell$ in the lifetime.
+Here $\av H_\ell$ is its mean on $[0,\ell]$.
+In fact for \emph{any} $K$ as above and any smooth
+real weight $w$,
+\begin{equation}\label{primw}
+ \calV_\ell(wW)\ \le\ e(K) w(0)^2+
+                       2\int_0^\ell |w'|^2\dd s ,
+\end{equation}
+where $\calV_\ell(F)$ denotes the left side
+of \eqref{prim} with primitive of $F$. For $e(K)=+\infty$
+this is used only with $w(0)=0$, with first term zero.
+\item If the ray has finite affine length, all transverse
+Jacobi fields have limits with square integrable first
+derivatives near the end. The area density from the point
+has a finite strictly positive terminal value in every
+fixed nonsingular initial angular normalization.
+\end{enumerate}
+Conversely the conclusion in part 1 for smooth domains
+on every level precludes a smooth strictly outer trapped
+boundary on those levels.
+\end{thm}
+
+\begin{thm}[Generic uniform gap on compact regions]\label{gap}
+For the smooth asymptotically flat data space in
+\cite{Claim}, with all the weighted derivatives there,
+there is a dense $G_\delta$ on which the optical
+hypothesis of Theorem~\ref{trap} holds in the entire
+maximal development. On these data, for any fixed compact
+subset $C\subset\Sigma_0$, there are $c>0,t_*>0$
+such that
+\begin{equation}\label{low}
+ e(K)\ \ge\ c t^9
+\end{equation}
+for every $K$ as above with $\partial K\subset C$ and
+every $0<t<t_*$ for which there is no smooth strictly
+outer trapped boundary on any level in $(0,t]$.
+The constants can be taken uniform under sufficiently
+small smooth perturbations on the compact comparison
+region. The same optical assertion holds on spacetime
+covers.
+\end{thm}
+
+The constants in \eqref{low} are local. They need not
+stay positive for regions moving towards a singularity.
+Theorems~\ref{trap}--\ref{gap} apply in particular to
+cuts with inward corners, without requiring estimates
+on a mollification of a prescribed corner profile.
+
+For context see Chru\'sciel--Galloway \cite{CG} on
+perturbing a vacuum initial data set at a smooth marginally
+outer trapped surface, and Galloway--Ling \cite{GL} on
+rigidity under null completeness. For arbitrary closed
+sets a related support convention and a smooth enclosure
+result with an outer barrier and a strictly relaxed
+threshold appear in \cite[Lemmas 4.5--4.6]{Pen}.
+We evolve in the actual spacetime and quantify a strict
+gain. The construction below uses neither a prescribed outer
+barrier nor a change of the initial data to obtain strict
+inequality in Theorem~\ref{trap}.
+
+\section{A support comparison including the tidal cost}
+
+For any $t>0$, $K_t$ is closed. Indeed all the initial
+points causally below a compact neighbourhood of a
+candidate limit lie in a compact part of $\Sigma_0$.
+The boundary is compact and nonempty. Every boundary
+point is reached by a null segment from $\partial K$
+and is not timelike related to $K$. Otherwise the point
+would be interior by openness or by moving the initial
+point within $K$. The segments in each fixed finite slab
+stay in the compact causal influence of $\partial K$
+on that slab. This compactness follows for example by
+the limit curve argument at first exit from an exhaustion,
+since a limiting inextendible future causal curve from a compact
+set must cross a later Cauchy level. To see that the
+exterior is nonempty, identify levels by a temporal
+flow. A causal path landing above an exterior label must,
+if starting on $K$, cross the flow tube over
+$\partial K$ in the given slab. Its possible endpoints
+on the later slice are bounded by a compact set.
+The future of $\partial K$ itself meets every level,
+so connectedness gives a nonempty boundary.
+There is an exterior test somewhere on any such slice,
+by using a sufficiently small geodesic ball in the
+complement tangent at a nearest point. This only
+requires a precompact normal neighbourhood of a boundary
+point with an exterior centre sufficiently close by.
+
+Let $\gamma:[0,l]\to M$ be an affinely parametrized
+null segment from $p\in\partial K$ to $q\in\partial K_t$.
+Write $L=\dot\gamma$, $E=-g(L,T)$, $L=E(T+\nu)$.
+Along $\gamma$ take parallel orthonormal frames of the
+positive screen $L^\perp/\R L$ and write
+\[
+        W_{ij}=g(\Riem(e_i,L)L,e_j),\qquad
+ \Riem(X,Y)=[\nabla_X,\nabla_Y]-\nabla_{[X,Y]}.
+\]
+It is symmetric trace-free by vacuum. Its norm and matrix
+norms below are Frobenius norms.
+
+\begin{lem}\label{comp}
+For any exterior test $\phi$ at $q$ and every smooth real
+$w$ on $[0,l]$,
+\begin{equation}\label{comparison}
+ E(l)\theta[\phi]\,w(l)^2\le E(0)e(K) w(0)^2+
+              2\int_0^l |w'|^2\dd s-\calV_l(wW).
+\end{equation}
+The convention at $w(0)=0$ is as in \eqref{primw}.
+In particular the curvature cost for $w=1$ is strictly
+positive unless $W$ vanishes on the segment.
+\end{lem}
+
+\subsection{Varying the path}
+
+The normalized spatial gradient of $\phi$ at $q$ is
+$\nu(l)$. Indeed a small light cone from a point just
+before $q$ on the segment lies on the permitted side of
+the test. Its regular cut in $\Sigma_t$ is tangent with
+that outward normal. For a smooth screen field $X$
+write
+\[
+       I(X)=\int_0^l(|X'|^2-\ip{W X}{X})\dd s .
+\]
+A variation through future null curves between the two
+slices with variation field perpendicular to $L$, of
+screen class $X$, gives
+\begin{equation}\label{path}
+                 g(L,Z)|_0^l=-I(X)
+\end{equation}
+where $Z$ is the covariant acceleration in the variation
+parameter. Indeed differentiate the squared null tangent
+twice and commute the two derivatives. The result is
+$\partial_s g(L,Z)=-|\nabla_L X|^2+
+g(\Riem(X,L)L,X)$, using any perpendicular representative.
+Multiples of $L$ in the variation field have no effect.
+
+Here is the freedom used in \eqref{path}. Prescribe two
+screen fields whose initial classes form a basis, with
+their initial representatives tangent to $\Sigma_0$.
+One can vary the paths smoothly with the starting point
+in the entire initial slice near $p$, obtaining a smooth
+map $F$ of starting points into the terminal slice with
+these variation fields in the two indicated directions.
+In temporal coordinates transported along the unit
+normal, prescribe the spatial paths on the reference
+time interval, extended slightly through the end.
+Prescribe their differentials in the two initial directions
+by the representatives tangent to the intermediate time
+slices. They can be chosen freely by a smooth auxiliary
+spatial exponential map with a varying linear differential,
+equal to the identity initially and extended in the third
+initial direction arbitrarily. Solve the scalar null
+equation for the actual time along these spatial paths,
+starting at zero. It is a smooth ordinary differential
+equation since the spatial velocity is nonzero and the
+shift vanishes. The solutions hit the terminal slice
+transversely. In the two given directions the time
+variation is zero throughout. Indeed the pairing $g(L,X)$
+is constant along a null variation and the prescribed
+spatial part is already perpendicular. In particular the
+hitting time introduces no change of screen class.
+Reparametrize the curves to fixed endpoints of the
+parameter interval, with affine parameter on the reference
+curve. This proves the assertion. Similarly any single
+field with zero initial value can be realized with the
+starting point fixed. If the initial point moves in a
+smooth surface tangent to $X(0)$, one can prescribe its
+curve there and the same spatial first variation.
+
+In the third initial direction the same first variation
+of the null condition gives
+\begin{equation}\label{pair}
+           E(l)\nu(l)^\flat\circ dF=E(0)\nu(0)^\flat
+\end{equation}
+on the whole initial slice at $p$. Thus $\psi=\phi\circ F$
+is an exterior test at $p$, since each path from a point
+of $K$ lands in $K_t$. In particular its gradient is
+nonzero even if $dF$ has a kernel.
+
+At the endpoints the accelerations satisfy
+\[
+      g(L,Z)=E\big(\ip{\nu}{Z^{\rm slice}}-k(X,X)\big),
+\]
+where $Z^{\rm slice}$ is the intrinsic acceleration of
+the endpoint curve. The chain rule, \eqref{pair} and
+\eqref{path} therefore give
+\begin{equation}\label{index}
+ E(l)\chi_\phi(X(l),X(l))=
+ E(0)\chi_\psi(X(0),X(0))+I(X),
+\end{equation}
+where $\chi$ denotes the bilinear form traced in
+\eqref{exp}. One may for instance take the starting
+point to move geodesically in $\Sigma_0$ when computing
+the Hessian. At either end screen classes are represented
+by spatial vectors perpendicular to $\nu$.
+With starting point fixed and $X(0)=0$, one has instead
+$E(l)\chi_\phi(X(l),X(l))\le I(X)$ by the maximum
+of the endpoint test. For a smooth starting domain
+and a starting path on its boundary the corresponding
+inequality uses the actual initial null second form,
+whenever $L$ is initially the outgoing normal.
+
+\subsection{The two polarizations}
+
+For $w(0)\ne0$ take the two columns of
+\[
+                 X=w\Id+A,\qquad
+     A=A^t,\quad\tr A=0,\quad A(0)=A(l)=0
+\]
+in \eqref{index} with a single common $F$. Their initial
+representatives are a scaled orthonormal basis. The
+same computation at $w(0)=0$ uses the fixed starting
+point inequality. Summing the two index forms gives
+\begin{equation}\label{two}
+   2\int_0^l |w'|^2\dd s+
+   \int_0^l\left(|A'|^2-2 w\ip W A\right)\dd s .
+\end{equation}
+Indeed $\tr W=0$ and $A^2=(|A|^2/2)\Id$ in two
+screen dimensions. Take the Dirichlet solution
+$-A''=w W$. Its derivative is the negative primitive
+plus the mean, and the second integral in \eqref{two}
+is $-\calV_l(wW)$. This proves Lemma~\ref{comp}.
+The ability to use arbitrary path variations instead of
+varying smooth wave fronts through a caustic is useful here.
+
+\subsection{A matrix comparison}
+We record a further consequence at a point admitting
+an exterior test. From the point $p$ itself use the
+Jacobi matrix $U(0)=0$, $U'(0)=\Id$, $U''+WU=0$.
+If $K$ is a smooth domain, $\nu(0)$ is its outward
+normal by the initial variation or the local past cone
+from a slightly later point of the segment. We can
+also use $U(0)=\Id$, $U'(0)=E(0)\chi_{\partial K}$.
+In both cases $U$ is nonsingular on $(0,l]$ and
+\begin{equation}\label{matrix}
+              U'(l)U(l)^{-1}\ \ge\ E(l)\chi_\phi .
+\end{equation}
+
+Indeed for all fields $X$ of the relevant initial type,
+we have proved
+\[
+ I(X)+B_0(X(0),X(0))-
+            E(l)\chi_\phi(X(l),X(l))\ge0 ,
+\]
+using $X(0)=0$ in the point case and
+$B_0=E(0)\chi_{\partial K}$ in the other. This extends
+by density to $H^1$ fields. A nontrivial Jacobi column
+combination vanishing at $s_1\in(0,l]$, extended by
+zero afterwards, would have zero quadratic value by
+integration by parts. Its pairing with every field
+would then vanish, impossible since the pairing gives
+its nonzero derivative paired with the test value at
+$s_1$. This includes $s_1=l$. Applying the inequality to
+$U(s)U(l)^{-1}Y$ proves \eqref{matrix}. No assumption on
+regularity of the arrival set near the segment has
+entered these comparisons.
+
+\section{From negative exterior tests to smooth boundaries}
+
+We give the smoothing argument since imposing a regular
+initial boundary here would exclude cuts of interest.
+
+\begin{lem}\label{smooth}
+For almost every $t>0$, if $e(K_t)\le-\alpha<0$, there
+are smooth closed domains containing $K_t$ with smooth
+compact boundary arbitrarily close to $\partial K_t$
+and with outward expansion at most $-\alpha/2$.
+It suffices that the expansion inequality hold at
+almost every point of the Lipschitz graph in the
+Alexandrov sense described below.
+\end{lem}
+
+\subsection{Regular levels of arrival time}
+
+Identify slices by the normal flow. Near any boundary
+point at a positive time the frontier of $J^+(K)$ is
+a graph $t=\tau(x)$ on an open spatial set and its future
+side is $t\ge\tau(x)$. This follows from the past and
+future timelike cones along the flow and closedness.
+Equivalently take the first time along each flowline,
+restricting to the open set of finite strictly positive
+arrivals. At a finite positive first time, strict
+interiority above and exteriority below on the flowline
+follow by timelike continuation and closedness, giving
+this openness. Any boundary point in the time slice
+has that slice time as first time. The graph is locally
+Lipschitz. It is locally semiconcave, since each point
+has a past null segment in the frontier and a short
+smooth cone from an earlier point gives an upper
+support. The lengths in local time for the short cones
+can be chosen uniformly on small compact subpatches
+away from time zero. Their second derivative bounds
+are uniform there by smooth normal neighbourhoods.
+At differentiability points the tangent plane is null,
+so the spatial differential is never zero there.
+
+Apply Rataj--Zaj\'i\v cek \cite[Proposition 3.3 and
+Theorem 3.4]{RZ} on countably many spatial charts.
+A locally semiconcave function in three variables with
+no stationary point in the differentiable sense has
+a null set of Clarke critical values. At each
+nonexceptional $t$ every point of the level has a
+direction strictly increasing $\tau$ in a neighbourhood,
+with derivative bounded away from zero. This follows by
+separating zero from the compact convex Clarke differential.
+In particular all level points are boundary points of
+$K_t$. The full level is compact by the earlier causal
+bound. There is a smooth vector field $V$ on a neighbourhood
+of it uniformly transverse towards increasing $\tau$,
+by taking a finite smooth partition of unity of local
+choices, shrinking the neighbourhood. Along $V$ the
+function increases at a uniform positive rate, by
+the local Lipschitz chain inequality or convolution
+in flow coordinates.
+
+For detail on global coordinates, take a smooth
+approximation of $\tau$ on a smaller compact neighbourhood
+preserving this derivative bound up to a factor of two.
+One can mollify in finitely many flow charts and patch,
+since the derivatives of the partition acting on the
+errors tend uniformly to zero. Take a compact neighbourhood
+with boundary disjoint from the level. For a sufficiently
+close approximation the new level in it stays in the
+interior and is smooth compact. Its flow for a short
+uniform time contains the original level as a single
+graph. Indeed the new level lies as close as desired
+to the old by compactness and separation, and a fixed
+short flow tube stays in the region of positive derivatives
+of both functions. Each point of either level reaches
+the other uniquely along such a flowline by the uniform
+error bound and monotonicity. These coordinates give
+a fixed smooth compact base $B$ and coordinate $z$
+increasing outwards with
+\[
+ K_t=\{z\le u(x)\}\quad\text{in the tube}.
+\]
+The graphing function $u$ is Lipschitz and locally
+semiconvex with uniform constants in finitely many
+coordinate patches. For the latter assertion take an
+upper supporting paraboloid to $\tau$ at the level in
+the smooth flow coordinates. Its $z$ derivative is
+bounded below by a positive constant by transversality.
+Its level graph gives a uniform lower quadratic support
+to $u$.
+
+\subsection{Preserving the inequality}
+
+At almost every $x\in B$ the graph has a second-order
+Alexandrov expansion. An upper graph test there is given
+locally by the Taylor polynomial plus any positive
+multiple of the squared displacement. Taking the multiple
+to zero gives the asserted inequality for the approximate
+second derivatives. In coordinates on the smooth base
+the expansion is
+\begin{equation}\label{graph}
+         b_1(x,u,Du)-a^{ij}(x,u,Du)u_{ij},
+\end{equation}
+where $a$ is uniformly positive definite on the bounded
+arguments considered. This follows by tracing the Hessian
+of $z-u(x)$ in \eqref{exp}. The coefficient of $-u_{ij}$
+is the inverse graph metric divided by $|d(z-u)|$.
+We prove directly that the a.e.\ bound by $-\alpha$
+gives a smooth approximation with the desired sign.
+
+Choose a finite partition of unity $\lambda_i$ compactly
+supported in coordinate charts of $B$. In each chart
+convolve $u$ with a smooth nonnegative mollifier of scale
+$\ep$, supported in the unit ball before rescaling and
+positive throughout its interior. Call the result $u_{i,\ep}$
+on a neighbourhood of the corresponding support. Use
+\[
+      u_\ep=\sum_i\lambda_i u_{i,\ep}+C_0\ep,
+\]
+where $C_0$ is fixed sufficiently large to have
+$u_\ep>u$. Values converge uniformly and gradients and
+lower Hessian bounds are uniform. In each chart the
+distributional Hessian of $u$ is the approximate Hessian
+times Lebesgue measure plus a positive semidefinite
+singular measure by semiconvexity.
+
+Suppose the bound by $-\alpha/2$ fails along
+$x_j\to x_*$, $\ep_j\to0$. In a fixed base chart near
+$x_*$ the Hessian of $u_{\ep_j}$ at $x_j$ is bounded
+on both sides, by ellipticity in \eqref{graph} and
+the lower bound. The Hessian of each active
+$u_{i,\ep_j}$ with $\lambda_i(x_*)>0$ is then bounded
+there in its own chart, since each has a uniform lower
+bound and partition derivative terms are bounded.
+Consequently on each ball of radius $\beta\ep_j$
+about $x_j$ in that chart, for fixed $0<\beta<1$,
+\[
+          |D^2 u|(B_{\beta\ep_j})\le C_\beta\ep_j^2 .
+\]
+Indeed the positive Hessian measure after adding a fixed
+quadratic has bounded convolution at the centre and the
+kernel is bounded below by $c_\beta\ep_j^{-2}$ there.
+The BV Poincar\'e inequality gives mean oscillation
+$O_\beta(\ep_j)$ of the gradient on that ball. In
+the common chart the same estimate holds on a common
+smaller ball. After subselection all active gradient
+means there have a common limit $p$ when transformed
+as covectors at $x_*$. This follows from the bounded
+coordinate changes, the lower bound on the common volume
+fraction and the gradient oscillation estimate. The
+same limit holds in weighted mean for each of the
+convolutions, first on the fixed fractions and then by
+$\beta\uparrow1$ using the uniform Lipschitz bound.
+In particular $Du_{\ep_j}(x_j)\to p$.
+
+Freeze \eqref{graph} at $x_*,u(x_*),p$ and evaluate
+it on the convolved Hessian in each active chart, with
+the appropriate chart representative of $p$.
+The singular part can only lower the expression. For
+the absolutely continuous part with sufficiently large
+Hessian norm the frozen expression is already at most
+$-\alpha$ by the uniform lower bound and ellipticity.
+On the bounded part the mean error in freezing tends to zero
+by the gradient convergence just proved. Hence the
+limsup is at most $-\alpha$ in every active chart.
+Transforming to the common chart gives the same conclusion
+since the individual active Hessians are bounded,
+the gradients converge and the expansion is geometric.
+Partition derivative contributions vanish in the sum.
+For values use uniform convergence and $\sum\lambda_i=1$.
+For gradients use the common limiting covector and
+$d\lambda_i(x_*)=0$ for indices with $\lambda_i(x_*)=0$.
+The Hessian terms of these inactive indices can increase
+the frozen expression by at most $o(1)$ from their uniform
+lower bounds and vanishing weights. Finally the total
+Hessian is bounded at the test points, so we may unfreeze
+the coefficients for the sum. This contradicts the
+assumed failure. Using the new graph in the tube and
+keeping the original sides elsewhere proves
+Lemma~\ref{smooth}.
+
+\section{Proofs of the two geometric theorems}
+
+Normalize $E(0)=1$ on the compact set of null directions
+over $\partial K$. For every fixed $t>0$ the energy
+$E(l)$ at the crossing of $\Sigma_t$ is bounded above
+and below by positive constants, by compactness and
+smooth geodesic dependence. Every inextendible geodesic
+crosses the level, and the affine time of crossing is
+positive and continuous in the initial direction.
+Under the optical hypothesis, $\calV_l(W)$ with $l$
+that crossing time has strictly positive minimum by
+the same compactness. The condition $\calV_l(W)=0$
+would say the primitive is constant, hence $W=0$.
+Apply \eqref{comparison} with $w=1$ to all terminal
+exterior tests. This gives $e(K_t)<0$ under either
+assumption in Theorem~\ref{trap}. Lemma~\ref{smooth}
+proves the result. In fact it works for almost every
+finite later time.
+
+\subsection{One ray, for the whole lifetime}
+Under the hypothesis of Theorem~\ref{ray},
+$e(K_t)\ge0$ for \emph{every} $t>0$, since a strictly
+negative bound would give a smooth strictly outer
+trapped boundary slightly farther on by the preceding
+argument. Take times $t_j\to\infty$. Choose exterior
+tests at $q_j\in\partial K_{t_j}$ with expansions close
+enough to nonnegative that on the corresponding
+segments from $p_j\in\partial K$,
+\[
+                     E(l_j)\theta[\phi_j]\ge-1/j .
+\]
+The finite bound on the energy at each fixed time
+allows this choice. Normalize at $p_j$ as above.
+Take a convergent subsequence of initial points and
+directions. The limit geodesic is on the boundary of
+$J^+(K)$ for its whole lifetime by compact-subarc
+convergence and the absence of a timelike relation from
+$K$ to any point of the segments.
+
+For either Jacobi matrix in \eqref{matrix}, when
+applicable, the expansion
+$\theta=\tr(U'U^{-1})$ is nonincreasing by Raychaudhuri.
+Thus it stays at least $-1/j$ throughout the $j$-th
+segment. In particular there can be no focal loss
+at any positive interior affine time in the limit.
+On a fixed compact subinterval starting at a sufficiently
+small positive parameter the determinant starts uniformly
+positive and is bounded below by that initial value
+times $\exp(-s/j)$. This proves part 1, including
+nonnegative expansion on the limiting ray.
+
+If $e(K)$ is finite, \eqref{comparison} directly gives
+$\calV_{l_j}(W_j)\le e(K)+1/j$. The squared norm after
+subtracting the mean is the minimum squared distance
+to a constant matrix. It is nondecreasing with interval
+inclusion when the primitive is fixed. Thus it bounds
+the corresponding expression on any fixed shorter
+interval, proving \eqref{prim} in the limit.
+For \eqref{primw} fix the shorter end $\ell$ in
+the lifetime of the limit ray. For all sufficiently
+large $j$ we have $l_j>\ell$. Extend $w$ constantly
+past $\ell$ to $l_j$. The comparison applies also to
+these continuous piecewise smooth weights by approximation
+in $H^1$. Discarding the longer interval from the
+variance and passing to the limit proves \eqref{primw},
+also when the initial value is zero.
+
+For part 3 let $B=U'U^{-1}$ on the limiting point cone
+and take $s_0>0$. The matrix $B$ is symmetric by the
+Wronskian identity and
+\[
+ \int_{s_0}^s |B|^2\dd v
+   =\theta(s_0)-\theta(s)\le\theta(s_0)\le 2/s_0 .
+\]
+The last inequality is the standard point cone comparison
+by concavity of $\sqrt{\det U}$. If the remaining
+lifetime is finite, $B$ is integrable so $U$ and its
+inverse have finite limits, invertible, and $U'$ is
+square integrable. By $B'+B^2=-W$ the primitive $H$ is
+in $L^2$. Any Jacobi field $Y$ satisfies
+\[
+    Y'=Z-HY,\qquad Z'=H Z-H^2 Y,\qquad Z=Y'+HY .
+\]
+This system has integrable coefficients, giving terminal
+limits for $Y,Z$ and a square integrable $Y'$. The
+converse in the theorem follows already at the initial
+surface. This proves Theorem~\ref{ray}.
+
+\section{Generic optical curvature and a uniform gap}
+
+The genericity input is finite-dimensional transversality
+with the \emph{vacuum constraints imposed}. For clarity we
+specify how we use the earlier constructions. We use
+the manifold and fixed ends of \cite{Claim}, smooth
+complete vacuum data with $h-\delta=O(r^{-1})$,
+$K=O(r^{-2})$ and one additional inverse power per
+derivative in every order. Take the weighted sup
+seminorms with all smooth compact seminorms. The space
+is Baire as in \cite[Section 3]{Sel}. We claim that
+on a dense $G_\delta$, at every event of the entire
+smooth maximal development, for every nonzero null $L$,
+\begin{equation}\label{jet}
+                  (W,W',W'',W''')\ne0
+\end{equation}
+in parallel screens along the affinely parametrized ray.
+This is an assertion on the original side only.
+
+\subsection{Realization in the initial data}
+
+We use the following two inputs of the companion papers.
+In \cite[Section 4]{Compact} absence of a nonzero global
+Killing initial datum (KID) is open dense in this topology.
+The density proof there perturbs in a distant end, by
+rescaling the constraints, applying a supported correction
+with all-order decay, and varying a finite constraint jet
+by transverse trace-free potentials on the rescaled ball.
+It applies also with an arbitrary fixed compact region
+protected. In particular no change of the specified weights
+or assumption of constant mean curvature is required.
+
+At any such datum compactly supported variations on the
+original slice can be used in the finite control construction
+of \cite[Sections 5--6]{Jets}. Here the initial slice itself
+plays the role of the varying slice $Y$ in that construction.
+There are no protected later observations, and every null
+line meets this slice in one direction or the other.
+In particular none of the conditions for retaining a
+special Kerr end in that paper are needed. We give the
+rank argument to clarify the application.
+The unknowns of the evaluation are the data and an event
+with projective null direction. At a zero of \eqref{jet}
+(with all four forms vanishing) the desired differential
+has rank eight. For $j=0,1,2,3$ take a transverse trace-free
+plane wave with wave covector $\xi$ in the opposite spatial
+direction from the test ray in an orthonormal frame.
+Its curvature symbol evaluated twice on $L$ in the test
+screen is, up to sign, $\xi(L)^2 E/2$ for the two
+arbitrary trace-free polarization components $E$.
+The $j$ additional derivatives introduce $\xi(L)^j$,
+nonzero. One can achieve these variations at order $j$
+in a limit with lower derivatives tending to zero.
+
+Here are details on the last use of the constructions.
+Use a finite null tube from the event to the marked slice.
+The vacuum linear wave gauge packets of
+\cite[Section 5]{Jets}, with the trace reversal undone,
+have leading oscillatory metric jet
+$(i\lambda)^a\xi^{\otimes a}\otimes E+O(\lambda^{a-1})$
+at the event through any fixed order $a$. Their gauge
+and reduced equation errors can be made $O(\lambda^{-N})$
+in any fixed finite norms with any fixed $N$ by increasing
+the construction orders. This is the complex Gaussian
+beam construction with positive imaginary transverse
+Hessian, so a conjugate point on the segment does not
+prevent the calculation. Multiply by
+$\lambda^{-j-2}i^{-j-2}$ and take real parts. Use the
+induced metric and second form variations on the initial
+slice. Their linearized constraint error is arbitrarily
+small to the required orders by the two wave gauge
+errors. Choose a connected relatively compact correction
+domain with zero KID space containing the supports with
+a margin. Such a domain exists by exhaustion and the
+finite dimensional Killing transport equation. The
+supported constraint inverse of \cite{CD} in the form
+of \cite[Section 4]{Compact} corrects the variations to
+exact families. Its differential on the seeds is bounded
+in the required finite orders by higher fixed norms of
+the linearized constraint errors. Smooth finite-time
+linear wave estimates on the compact influence of the
+observation therefore preserve the indicated limiting
+jets. Here one can use the packet lapse and shift variations
+as gauge data, imposing the initial wave gauge equations
+for the remaining time derivatives. The changes of these
+derivatives are small by the gauge error. Changing the
+identification of events and directions contributes
+derivatives already in the six finite variables. Screen
+and normalization changes at a zero act trivially on
+the zero values. These are exactly the local correction
+and realization estimates of \cite[Section 5]{Jets}.
+They require no control uniform in the location of an
+event escaping to a singularity.
+
+Use successively the top component pair and then the
+lower orders, or project a putative linear annihilator
+first to the highest nonzero order. The limiting two
+polarizations with all lower variations tending to zero
+force that projection to vanish. This gives full rank
+with finitely many actual seeds. On compact sets of
+observations one can first choose one large correction
+domain containing the compact collection of initial
+ray intersections in its interior. Full rank holds
+on a neighbourhood of each zero for a suitable finite
+list. A finite subcover and a single use of the implicit
+constraint correction on the combined list give one
+family. Parameter regularity into any required finite
+orders is available by taking the base regularity high.
+All changes are on a compact set for this step.
+
+\subsection{The countable tests}
+
+For completeness one can parametrize events by rational
+broken geodesic words from a marked frame on the initial
+slice, carrying the frame along each step. Append a
+variable last step on a closed rational four-ball.
+Its definedness and invertible endpoint derivative on
+the entire ball are open conditions on the data, by
+finite Cauchy stability and smooth geodesic dependence
+\cite[Section 3]{Sel}. These balls cover the development
+on their respective open domains. Indeed a broken
+geodesic to any event followed by a zero step has
+invertible last derivative. Approximate the prefix by
+a rational one and apply the inverse function theorem.
+Add compact direction patches in the transported frame.
+Thus there are just six finite variables. The preceding
+rank calculation gives avoidance on each compact test
+by arbitrarily small data changes, since the codimension
+eight is larger than six. More explicitly, near the
+original zeros the joint zero set is smooth of dimension
+two less than the number of parameters. Its projection
+has measure zero by Sard's theorem. Outside these
+neighbourhoods nonvanishing persists by compactness.
+First use density of absence of a global KID inside
+the domain of definition. Nonvanishing on a compact
+test is relatively open there. The union of this success
+set with the exterior of the closure of the domain is
+open dense in the full data space. Intersect countably
+many such sets to obtain \eqref{jet}. The same conclusion
+at lifted events follows by local isometry.
+
+\subsection{Power and uniformity}
+Over a compact set of initial directions with $E(0)=1$,
+\eqref{jet} gives a uniform positive lower bound on
+$\sum_{j=0}^3 |W^{(j)}(0)|^2$. On a short common interval
+the next derivative is uniformly bounded. For $0<l\le1$
+Taylor expansion of $H$ and positivity of the covariance
+matrix of $(s,s^2,s^3,s^4)$ on $[0,1]$ give
+\[
+ \calV_l(W)^{1/2}\ \ge\
+ c_0\left(\sum_{j=0}^3 l^{2j+3}|W^{(j)}(0)|^2\right)^{1/2}
+                  -C_0 l^{11/2}.
+\]
+The covariance is positive definite since no nonzero
+linear combination is constant. It follows that
+$\calV_l(W)\ge c_1 l^9$ for all sufficiently small $l$,
+uniformly over these directions. This assertion and its
+constants persist under small smooth perturbations in
+a fixed compact comparison, reducing $c_1$ if needed.
+The affine time to a short fixed time level is comparable
+to the time span, by the same compactness. If
+$e(K)< c t^9$ with $c$ sufficiently small then
+\eqref{comparison} at all interior levels in $(t/2,t)$
+and Lemma~\ref{smooth} give a smooth strictly outer
+trapped boundary at almost every such time. This proves
+Theorem~\ref{gap}.
+
+\section{Creases and the first-escape problem}
+
+\subsection{Shear on the surviving generators}
+Here is a consequence not requiring any smooth open
+bundle of generators. Let $U$ be any nonsingular
+twist-free Jacobi matrix on a null segment $0<s<l$
+in the smooth spacetime. Write $\theta,\sigma$ for
+the trace and trace-free part of $U'U^{-1}$. Then
+\begin{equation}\label{sheargap}
+               \int_0^l |\sigma|^2\dd s
+                         \ \ge\ \tfrac19\calV_l(W).
+\end{equation}
+In fact $\sigma'+\theta\sigma=-W$ by the two-dimensional
+trace-free algebra. Concavity of the area radius gives
+$-2/(l-s)\le\theta(s)\le2/s$. For a compactly supported
+smooth matrix field $A$, integration by parts and vacuum
+Raychaudhuri give
+\begin{align*}
+ \int_0^l \ip{W}{A}\dd s
+    &=\int_0^l \ip{\sigma}{A'-\theta A}\dd s,\\
+ \int_0^l |A'-\theta A|^2\dd s
+    &=\int_0^l \left(|A'|^2+
+                          (\theta'+\theta^2)|A|^2\right)\dd s\\
+    &\le \int_0^l\left(|A'|^2+
+                    \frac{2|A|^2}{\min(s,l-s)^2}\right)\dd s
+     \le 9\int_0^l |A'|^2\dd s.
+\end{align*}
+The last step is Hardy on each half with zero value at
+its outer endpoint. The squared dual norm for the
+derivative norm on $H^1_0$ is $\calV_l(W)$ by the
+Dirichlet calculation. This proves \eqref{sheargap},
+including when the left side is infinite.
+
+In particular at the strict tips of \cite{Esc}, for
+almost every starting generator in almost every late
+section, \emph{every} nontrivial interior interval has
+positive shear energy on the residual data of
+Theorem~\ref{gap}. On a fixed smooth compact comparison
+with initial energy one, the lower bound for short
+intervals is $c l^9$. The Jacobi matrices needed here
+are those on the pieces of the nonsmooth horizon in
+\cite[Section 6]{Esc}. This gives a quantitative statement
+on the actual generators, not a claim that those pieces
+contain an open set of the horizon.
+
+\subsection{A test on an earlier section}
+A compact portion of the past of a strict tip cut off on
+a sufficiently late horizontal section gives a compact
+set to which the outer test applies. To be precise, take
+the closed section of its local past within a small box.
+It stays away from the lateral boundary by the speed
+bound, and from the upper graph by strictness. It and a
+small spatial neighbourhood of it are acausal in $M$
+by the compact interception argument in
+\cite[Section 4]{Esc}. Include a slightly larger compact
+smooth patch in a Cauchy surface as there. This set has
+nonempty exterior with noncompact closure. At almost
+every sufficiently late horizontal time its boundary
+is locally a Lipschitz semiconvex graph with interior
+on the lower side in suitable outward coordinates.
+Indeed the height of the past horizon is locally
+semiconvex away from the tip, has no stationary point
+where differentiable, and defines the section as a
+superlevel. Apply \cite{RZ} to the negative height as
+in Lemma~\ref{smooth}. If the outward expansion on
+the regular part in the Alexandrov sense is nonpositive
+almost everywhere, then $e(K)\le0$. To justify this
+last implication one can use the mollification proof of
+Lemma~\ref{smooth} with threshold zero and a positive
+error tending to zero. For any exterior test make the
+contact strict by adding a small positive squared spatial
+distance to the upper graph function of the test, in
+coordinates in which the interior is below. The test
+graph is representable in these coordinates because
+a nonzero supporting covector to a Lipschitz subgraph
+is strictly positive on the upward transverse direction.
+The uniformly convergent smooth graphs attain interior
+contacts after small vertical translations of the test.
+The smooth upper comparison then gives the test bound
+and taking the small squared coefficient to zero proves
+it. Equivalently, for a level-set test $\phi\le0$ on
+the chosen set, subtract a small squared distance from
+$\phi$ to isolate the maximum.
+
+Thus on the generic data this a.e.\ sign forces a
+smooth strictly outer trapped boundary, regardless of
+the crease set. More generally, if no such boundary
+exists then the essential supremum of the expansion on
+these regular parts is bounded below by the positive
+compact gap \eqref{low} for each fixed section. The
+same mollification argument works with any finite
+upper threshold.
+
+\paragraph{What this does not prove.}
+The shear tested by \eqref{sheargap} is along the
+generators of the past horizon. The sign needed in
+the preceding paragraph is for the other null normal
+to the section. No implication from one to the other
+is assumed. In particular the estimates do not turn
+shear activation in one sector into a global outer
+barrier, give a negative sign for both expansions, or
+rule out an exit in a different part of the development.
+For the issue of a signed perturbation reaching the
+inner end see \cite{Term}. These distinctions are
+needed in using the proposal of \cite[Section 101]{Sec}
+towards the full problem.
+
+\begin{thebibliography}{12}\small\raggedright
+\bibitem{Claim} Proposed all-order asymptotically flat
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{vacuum strong cosmic censorship statement}.
+\bibitem{CG} P.~T.~Chru\'sciel and G.~J.~Galloway,
+\emph{Outer trapped surfaces are dense near MOTSs},
+\href{https://arxiv.org/abs/1308.6057}{arXiv:1308.6057}.
+\bibitem{GL} G.~J.~Galloway and E.~Ling,
+\emph{Rigidity aspects of Penrose's singularity theorem},
+\href{https://arxiv.org/abs/2402.11315}{arXiv:2402.11315}.
+\bibitem{Pen} OpenAI, \emph{Spacetime Penrose inequalities:
+enclosing area, charge, and rigidity},
+\href{https://github.com/openai/math/blob/main/preprints/Spacetime-Penrose-inequalities-enclosing-area-charge-and-rigidity-October-5-2026/paper.pdf}{preprint, October 2026}.
+\bibitem{RZ} J.~Rataj and L.~Zaj\'i\v cek,
+\emph{Critical values and level sets of distance functions
+in Riemannian, Alexandrov and Minkowski spaces},
+\href{https://arxiv.org/abs/0911.4020}{arXiv:0911.4020}.
+\bibitem{Compact} Companion paper on compact pasts and
+generic initial jets,
+\href{https://github.com/autonomy414941/truth-mines/blob/cfbe5a7fbc301465ccb6a0c90e9499217619646e/Research/CompactPast/analysis.tex}{Sections 3--5}.
+\bibitem{Jets} Companion paper \emph{Spacetime jets at
+a smooth black-hole exit},
+\href{https://github.com/autonomy414941/truth-mines/blob/6964d020ce9c71f97a48cf6fc2afec1db923a63f/Research/SpacetimeJets/jets.tex}{Sections 5--7}.
+\bibitem{CD} P.~T.~Chru\'sciel and E.~Delay,
+\emph{On mapping properties of the general relativistic
+constraints operator in weighted function spaces, with
+applications}, \href{https://arxiv.org/abs/gr-qc/0301073}{arXiv:gr-qc/0301073}.
+\bibitem{Sel} Companion paper \emph{Continuous selection of
+exit charts in smooth vacuum gravity},
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Section 3}.
+\bibitem{Esc} Companion paper \emph{First escape, selection
+of a strict tip and null area loss}, \texttt{firstescape.tex}.
+\bibitem{Term} Companion paper on transverse packets and
+signed variations at a singular end, \texttt{terminal.tex}.
+\bibitem{Sec} w-9a2d, general asymptotically flat Cauchy
+horizon instability sectors, Section 101, December 2026.
+\end{thebibliography}
+\end{document}
