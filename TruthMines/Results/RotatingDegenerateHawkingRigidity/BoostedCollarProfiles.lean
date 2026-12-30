@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
-import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLowerTensorPullback
 
 /-!
 # Step 4E — Boosted-frame wave and transport profiles
@@ -82,49 +82,17 @@ theorem covDerivSym2_pullbackSym2_4_eq
       ∑ α : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
         J z α c * J z μ a * J z ν b * covDerivSym2_4 g P (Ξ z) α μ ν := by
   intro J
-  have hxU : Ξ z ∈ U := hMaps hz
-  have hgam := christoffel4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
-  have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
-  have hJd (μ p : Fin 4) := differentiableComponent4 hOpenV hz (hJ_sm μ p)
-  have hPd_U (μ ν : Fin 4) := differentiableComponent4 hOpenU hxU (hP μ ν)
-  have hPd_V : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun w => P (Ξ w) μ ν) z := fun μ ν =>
-    (((hP μ ν).comp hΞ hMaps).contDiffAt (hOpenV.mem_nhds hz)).differentiableAt (by simp)
-  have hPpb_eq : ∀ w p q, pullbackSym2_4 Ξ P w p q =
-      ∑ μ : Fin 4, ∑ ν : Fin 4, J w μ p * P (Ξ w) μ ν * J w ν q := by
-    intro w p q
-    unfold pullbackSym2_4
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-    rw [Finset.sum_comm]
-  have hpd_Ppb : pderiv4 c (fun w => pullbackSym2_4 Ξ P w a b) z =
-      ∑ μ : Fin 4, ∑ ν : Fin 4,
-        (pderiv4 c (fun w => J w μ a) z * P (Ξ z) μ ν * J z ν b +
-         J z μ a * (∑ α : Fin 4, J z α c * pderiv4 α (fun x => P x μ ν) (Ξ z)) * J z ν b +
-         J z μ a * P (Ξ z) μ ν * pderiv4 c (fun w => J w ν b) z) := by
-    have hfn : (fun w => pullbackSym2_4 Ξ P w a b) =
-        fun w => ∑ μ : Fin 4, ∑ ν : Fin 4, J w μ a * P (Ξ w) μ ν * J w ν b := by
-      ext w; exact hPpb_eq w a b
-    rw [hfn, pderiv4_sum_cl univ (fun μ _ => DifferentiableAt.fun_sum fun ν _ =>
-      ((hJd μ a).fun_mul (hPd_V μ ν)).fun_mul (hJd ν b)) c]
-    refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [pderiv4_sum_cl univ (fun ν _ => ((hJd μ a).fun_mul (hPd_V μ ν)).fun_mul (hJd ν b)) c]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [pderiv4_mul_cl ((hJd μ a).fun_mul (hPd_V μ ν)) (hJd ν b) c,
-        pderiv4_mul_cl (hJd μ a) (hPd_V μ ν) c]
-    have hcomp_p := pderiv4_comp_vec4 hOpenV hΞ hz (hPd_U μ ν) c
-    dsimp only [J]; rw [hcomp_p]
-    ring
-  unfold covDerivSym2_4
-  rw [hpd_Ppb]
-  have hgam1 : ∀ μ : Fin 4, pderiv4 c (fun w => J w μ a) z =
-      (∑ d : Fin 4, J z μ d * christoffel4 (pullbackSym2_4 Ξ g) z d c a) -
-      (∑ α : Fin 4, ∑ lam : Fin 4, christoffel4 g (Ξ z) μ α lam * J z α c * J z lam a) :=
-    fun μ => hgam.2.1 μ c a
-  have hgam2 : ∀ ν : Fin 4, pderiv4 c (fun w => J w ν b) z =
-      (∑ d : Fin 4, J z ν d * christoffel4 (pullbackSym2_4 Ξ g) z d c b) -
-      (∑ α : Fin 4, ∑ lam : Fin 4, christoffel4 g (Ξ z) ν α lam * J z α c * J z lam b) :=
-    fun ν => hgam.2.1 ν c b
-  simp only [hPpb_eq z, hgam1, hgam2, Fin.sum_univ_four]
-  ring
+  have h := CoordinateTensor.coordinateCovariantTwo_pullback_c2 basisVec4
+    (EuclideanSpace.proj (𝕜 := ℝ)) vec4_eq_sum_basis hOpenV hOpenU
+    (hΞ.of_le (by simp)) hMaps (G := g) (P := P)
+    (fun μ ν => (hg μ ν).differentiableOn (by simp)) hSymm
+    hz (hdet_g _ (hMaps hz)) hdet_J
+    (fun μ ν => differentiableComponent4 hOpenU (hMaps hz) (hP μ ν)) c a b
+  change covDerivSym2_4 (pullbackSym2_4 Ξ g) (pullbackSym2_4 Ξ P) z c a b =
+    ∑ α, ∑ μ, ∑ ν, covDerivSym2_4 g P (Ξ z) α μ ν * J z α c * J z μ a * J z ν b at h
+  rw [h]
+  exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun μ _ =>
+    Finset.sum_congr rfl fun ν _ => by ring
 
 /-! ### Part 2: Pullback Naturality of the Ionescu–Klainerman System -/
 

@@ -7,6 +7,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 public import TruthMines.Results.VacuumTrappedSurfaces.Defs
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLowerTensorPullback
 
 /-!
 # Scale invariance, diffeomorphism pullback invariance, and trapped Kasner spheres
@@ -608,28 +609,6 @@ lemma inv_pullbackSym2_3_apply {Φ : Vec3 → Vec3} {g : Sym2Field3} {x : Vec3}
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
 
-/-- Tensorial + second-derivative transformation law for `christoffel3` under `pullbackSym2_3`. -/
-lemma christoffel3_pullback {Φ : Vec3 → Vec3} {g : Sym2Field3} {x : Vec3}
-    (hΦ : ContDiff ℝ 2 Φ)
-    (hg_diff : ∀ p q : Fin 3, Differentiable ℝ (fun y => g y p q))
-    (hg_symm : ∀ y : Vec3, (g y).IsSymm)
-    (hJ : IsUnit (jacobianMat3 Φ x).det)
-    (hG : IsUnit (g (Φ x)).det) (c a b : Fin 3) :
-    christoffel3 (pullbackSym2_3 Φ g) x c a b =
-      ∑ k : Fin 3, (jacobianMat3 Φ x)⁻¹ c k *
-        ((∑ p : Fin 3, ∑ q : Fin 3,
-            christoffel3 g (Φ x) k p q * jacobianMat3 Φ x p a * jacobianMat3 Φ x q b) +
-         pderiv3 a (pderiv3 b (fun y => Φ y k)) x) := by
-  have hJ' : (jacobianMat3 Φ x).det ≠ 0 := isUnit_iff_ne_zero.mp hJ
-  have hG' : (g (Φ x)).det ≠ 0 := isUnit_iff_ne_zero.mp hG
-  have hdet : (pullbackSym2_3 Φ g x).det ≠ 0 := by
-    simp only [pullbackSym2_3,Matrix.det_mul,Matrix.det_transpose]
-    exact mul_ne_zero (mul_ne_zero hJ' hG') hJ'
-  exact Coordinate.christoffel_pullback_inverse_c2 basisVec3 coordCLM3 vec3_eq_sum_basisVec3
-    isOpen_univ isOpen_univ hΦ.contDiffOn (Set.mapsTo_univ _ _)
-    (fun i j => (hg_diff i j).differentiableOn) (fun y _ => hg_symm y)
-    (g := pullbackSym2_3 Φ g) (fun _ _ => rfl) (Set.mem_univ x) hdet hG' hJ' c a b
-
 lemma covTrace3_eq_trace_mul_transpose (g k : Sym2Field3) (x : Vec3) :
     covTrace3 g k x = Matrix.trace ((g x)⁻¹ * (k x).transpose) := by
   simp only [covTrace3, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
@@ -739,104 +718,12 @@ lemma covDerivSym2_3_pullback {Φ : Vec3 → Vec3} {g k : Sym2Field3} {x : Vec3}
       ∑ s : Fin 3, ∑ p : Fin 3, ∑ q : Fin 3,
         covDerivSym2_3 g k (Φ x) s p q *
           jacobianMat3 Φ x s a * jacobianMat3 Φ x p b * jacobianMat3 Φ x q i := by
-  have hΦ_diff : ∀ y : Vec3, DifferentiableAt ℝ Φ y :=
-    fun y => (hΦ.of_le one_le_two).differentiable one_ne_zero y
-  have hJ_diff : ∀ m d : Fin 3, DifferentiableAt ℝ (fun y => jacobianMat3 Φ y m d) x := by
-    intro m d
-    have hcm : ContDiff ℝ 2 (fun y => Φ y m) := contDiff_coord_comp3 hΦ m
-    have h12 : ((1 : ℕ∞ω) + 1) ≤ 2 := by norm_num
-    have hfd : DifferentiableAt ℝ (fderiv ℝ (fun y => Φ y m)) x :=
-      (hcm.contDiffAt.fderiv_right (m := 1) h12).differentiableAt one_ne_zero
-    let ev : (Vec3 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec3 d)
-    exact ev.differentiableAt.comp x hfd
-  have hk_comp_diff : ∀ p q : Fin 3, DifferentiableAt ℝ (fun y => k (Φ y) p q) x :=
-    fun p q => (hk_diff p q (Φ x)).comp x (hΦ_diff x)
-  have hdk :
-      pderiv3 a (fun y => pullbackSym2_3 Φ k y b i) x =
-        ∑ p : Fin 3, ∑ q : Fin 3,
-          (pderiv3 a (pderiv3 b (fun y => Φ y p)) x * k (Φ x) p q * jacobianMat3 Φ x q i +
-           jacobianMat3 Φ x p b *
-             (∑ s : Fin 3, pderiv3 s (fun z => k z p q) (Φ x) * jacobianMat3 Φ x s a) *
-             jacobianMat3 Φ x q i +
-           jacobianMat3 Φ x p b * k (Φ x) p q * pderiv3 a (pderiv3 i (fun y => Φ y q)) x) := by
-    have hfn : (fun y => pullbackSym2_3 Φ k y b i) =
-        fun y => ∑ p : Fin 3, ∑ q : Fin 3,
-          jacobianMat3 Φ y p b * k (Φ y) p q * jacobianMat3 Φ y q i := by
-      ext y; exact pullbackSym2_3_apply Φ k y b i
-    rw [hfn]
-    rw [pderiv3_sum univ (fun p _ => DifferentiableAt.fun_sum fun q _ =>
-      ((hJ_diff p b).fun_mul (hk_comp_diff p q)).fun_mul (hJ_diff q i)) a]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [pderiv3_sum univ (fun q _ =>
-      ((hJ_diff p b).fun_mul (hk_comp_diff p q)).fun_mul (hJ_diff q i)) a]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    rw [pderiv3_mul ((hJ_diff p b).fun_mul (hk_comp_diff p q)) (hJ_diff q i) a,
-        pderiv3_mul (hJ_diff p b) (hk_comp_diff p q) a,
-        pderiv3_comp_vec3 (hk_diff p q (Φ x)) (hΦ_diff x) a]
-    unfold jacobianMat3
-    ring
-  have hJK_entry : ∀ m l : Fin 3,
-      (∑ c : Fin 3, jacobianMat3 Φ x m c * (jacobianMat3 Φ x)⁻¹ c l) =
-        if m = l then 1 else 0 := fun m l => by
-    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (jacobianMat3 Φ x) hJ) m) l
-    simpa [Matrix.mul_apply, Matrix.one_apply] using this
-  have hterm1 :
-      (∑ c : Fin 3, christoffel3 (pullbackSym2_3 Φ g) x c a b * pullbackSym2_3 Φ k x c i) =
-        ∑ l : Fin 3, ∑ q : Fin 3,
-          ((∑ s : Fin 3, ∑ p : Fin 3,
-              christoffel3 g (Φ x) l s p * jacobianMat3 Φ x s a * jacobianMat3 Φ x p b) +
-           pderiv3 a (pderiv3 b (fun y => Φ y l)) x) * k (Φ x) l q * jacobianMat3 Φ x q i := by
-    simp_rw [christoffel3_pullback hΦ hg_diff hg_symm hJ hG, pullbackSym2_3_apply]
-    let A : Fin 3 → ℝ := fun l =>
-      (∑ s : Fin 3, ∑ p : Fin 3,
-          christoffel3 g (Φ x) l s p * jacobianMat3 Φ x s a * jacobianMat3 Φ x p b) +
-       pderiv3 a (pderiv3 b (fun y => Φ y l)) x
-    change (∑ c : Fin 3, (∑ l : Fin 3, (jacobianMat3 Φ x)⁻¹ c l * A l) *
-        (∑ m : Fin 3, ∑ q : Fin 3, jacobianMat3 Φ x m c * k (Φ x) m q * jacobianMat3 Φ x q i)) =
-      ∑ l : Fin 3, ∑ q : Fin 3, A l * k (Φ x) l q * jacobianMat3 Φ x q i
-    calc
-      (∑ c : Fin 3, (∑ l : Fin 3, (jacobianMat3 Φ x)⁻¹ c l * A l) *
-          (∑ m : Fin 3, ∑ q : Fin 3, jacobianMat3 Φ x m c * k (Φ x) m q * jacobianMat3 Φ x q i))
-        = ∑ l : Fin 3, ∑ q : Fin 3, ∑ m : Fin 3,
-            A l * k (Φ x) m q * jacobianMat3 Φ x q i *
-              (∑ c : Fin 3, jacobianMat3 Φ x m c * (jacobianMat3 Φ x)⁻¹ c l) := by
-          simp only [Fin.sum_univ_three]
-          ring
-      _ = ∑ l : Fin 3, ∑ q : Fin 3, A l * k (Φ x) l q * jacobianMat3 Φ x q i := by
-          simp_rw [hJK_entry]
-          refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun q _ => ?_
-          simp
-  have hterm2 :
-      (∑ c : Fin 3, christoffel3 (pullbackSym2_3 Φ g) x c a i * pullbackSym2_3 Φ k x b c) =
-        ∑ p : Fin 3, ∑ l : Fin 3,
-          jacobianMat3 Φ x p b * k (Φ x) p l *
-          ((∑ s : Fin 3, ∑ q : Fin 3,
-              christoffel3 g (Φ x) l s q * jacobianMat3 Φ x s a * jacobianMat3 Φ x q i) +
-           pderiv3 a (pderiv3 i (fun y => Φ y l)) x) := by
-    simp_rw [christoffel3_pullback hΦ hg_diff hg_symm hJ hG, pullbackSym2_3_apply]
-    let A : Fin 3 → ℝ := fun l =>
-      (∑ s : Fin 3, ∑ q : Fin 3,
-          christoffel3 g (Φ x) l s q * jacobianMat3 Φ x s a * jacobianMat3 Φ x q i) +
-       pderiv3 a (pderiv3 i (fun y => Φ y l)) x
-    change (∑ c : Fin 3, (∑ l : Fin 3, (jacobianMat3 Φ x)⁻¹ c l * A l) *
-        (∑ p : Fin 3, ∑ n : Fin 3, jacobianMat3 Φ x p b * k (Φ x) p n * jacobianMat3 Φ x n c)) =
-      ∑ p : Fin 3, ∑ l : Fin 3, jacobianMat3 Φ x p b * k (Φ x) p l * A l
-    calc
-      (∑ c : Fin 3, (∑ l : Fin 3, (jacobianMat3 Φ x)⁻¹ c l * A l) *
-          (∑ p : Fin 3, ∑ n : Fin 3, jacobianMat3 Φ x p b * k (Φ x) p n * jacobianMat3 Φ x n c))
-        = ∑ p : Fin 3, ∑ l : Fin 3, ∑ n : Fin 3,
-            jacobianMat3 Φ x p b * k (Φ x) p n * A l *
-              (∑ c : Fin 3, jacobianMat3 Φ x n c * (jacobianMat3 Φ x)⁻¹ c l) := by
-          simp only [Fin.sum_univ_three]
-          ring
-      _ = ∑ p : Fin 3, ∑ l : Fin 3, jacobianMat3 Φ x p b * k (Φ x) p l * A l := by
-          simp_rw [hJK_entry]
-          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun l _ => ?_
-          simp
-  unfold covDerivSym2_3
-  rw [hdk, hterm1, hterm2]
-  simp only [Fin.sum_univ_three]
-  ring
+  exact CoordinateTensor.coordinateCovariantTwo_pullback_c2 basisVec3 coordCLM3
+    vec3_eq_sum_basisVec3 isOpen_univ isOpen_univ hΦ.contDiffOn
+    (Set.mapsTo_univ _ _) (G := g) (P := k)
+    (fun p q => (hg_diff p q).differentiableOn) (fun y _ => hg_symm y)
+    (Set.mem_univ x) (isUnit_iff_ne_zero.mp hG) (isUnit_iff_ne_zero.mp hJ)
+    (fun p q => hk_diff p q _) a b i
 
 lemma covDiv3_pullback {Φ : Vec3 → Vec3} {g k : Sym2Field3} {x : Vec3}
     (hΦ : ContDiff ℝ 2 Φ)
