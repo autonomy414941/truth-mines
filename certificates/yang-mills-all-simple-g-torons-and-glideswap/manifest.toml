@@ -1,0 +1,74 @@
+schema_version = 1
+family = "yang-mills-all-simple-g-torons-and-glideswap"
+description = "All-simple-G weak-coupling toron asymptotics, two-seam box-excess unification, Levi-Higgs & A_5 obstructions, Bieberbach glide-swap two-ratio physical gap bound, and cutoff-free mesoscopic ingredients across 18 classical and exceptional simple Lie groups."
+
+[[claims]]
+id = "all-simple-g-torons-glideswap-and-levi-higgs"
+summary = "Certifies Levi-stratum & BFM toron exponents across 18 simple Lie groups, 4*pi^6*ln(2) Wishart slope, 18/18 Fraction strong-coupling box-excess certificates C_{q0,q0}^G(1/80) < 3.7e-4, Levi-Higgs PSD & centerless A_5 <= G_2 obstructions, Bieberbach glide-swap M_U(L) two-ratio bounds, and S^{dim G - 1} mesoscopic covariance floors."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "39e2799165a2c66726568bf04d75d9c5003350c8d217f975de3c4a91f271e61e"
+
+[[claims.checks]]
+name = "verify-all-simple-g-suite"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "[PASS 1] 18 Dynkin families (598 proper Levi strata), T^4/M_U exponents, SO(3) 35 V4 classes & G_2 Fano Z_2^3 (z=0) verified.",
+  "[PASS 3] Exact two-seam C_{q,q}^G unification, E_{2q}^G <= 16 u_q^G, and 18/18 zero-float Fraction strong-coupling certificates",
+  "[PASS 4] Levi-Higgs PSD Gram kernel",
+  "[PASS 5] Bieberbach glide-swap M_U(4) invariance on complex SU(3) & exceptional G_2",
+  "[PASS 6] Positive-octant Haar Schwinger-Dyson divergence-freeness",
+  "ALL 6 VERIFICATION SUITES PASSED (0 errors).",
+]
+
+[[claims.checks]]
+name = "reject-tampered-levi-gap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-levi-gap"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Dynkin connectivity gap failed"]
+
+[[claims.checks]]
+name = "reject-tampered-wishart-slope"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-wishart-slope"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["su(2) m=4 Wishart octave slope mismatch"]
+
+[[claims.checks]]
+name = "reject-tampered-box-threshold"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-box-threshold"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Strong-coupling rational box-excess certificate violated"]
+
+[[claims.checks]]
+name = "reject-tampered-levi-higgs-sign"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-levi-higgs-sign"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Levi-Higgs Gram matrix not PSD"]
+
+[[claims.checks]]
+name = "reject-tampered-glideswap-dir"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-glideswap-dir"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["transfer kernel not Uhat-invariant"]
+
+[[claims.checks]]
+name = "reject-tampered-path-order"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-path-order"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Outgoing link"]
