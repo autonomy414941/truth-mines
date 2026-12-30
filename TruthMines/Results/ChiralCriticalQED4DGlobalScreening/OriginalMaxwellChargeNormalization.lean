@@ -29,6 +29,54 @@ theorem physicalHarmonicPeriods_pos (e₀ : ℝ) (he : 0<e₀) (i : Fin 4) :
     0<physicalHarmonicPeriods L e₀ i :=
   div_pos (mul_pos two_pos Real.pi_pos) (mul_pos he (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne _))))
 
+theorem maxwellDiagonalChart_average {ι : Type*} [Fintype ι] (e₀ ξ : ℝ) (he : 0<e₀)
+    (E : ((Fin 4→ℝ) × (ι→ℝ)) ≃ₗ[ℝ] NoncompactGaugeConfig L)
+    (a : ι→ℝ) (ha : ∀ i, 0<a i)
+    (hD : ∀ z, E z∈zeroModeDomain L e₀ ↔ z.1∈harmonicBox L e₀)
+    (hQ : ∀ z, maxwellAction (E z)+gaugeFixingAction ξ (E z)=∑ i,a i*(z.2 i)^2)
+    (F : NoncompactGaugeConfig L→ℝ) :
+    (∫ A,F A ∂originalMaxwellMeasure e₀ ξ)/freeMaxwellPartitionFunction L e₀ ξ =
+      ∫ z,F (E z)
+        ∂(Measure.pi (fun i ↦ normalizedInterval (physicalHarmonicPeriods L e₀ i))).prod
+          (Measure.pi fun i ↦ normalModeMeasure (a i)) := by
+  obtain ⟨k,hk,hkf,hmap⟩ := maxwellDiagonalChart_measure e₀ ξ E a ha hD hQ
+  let T := E.symm.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+  let μ := originalMaxwellMeasure (L := L) e₀ ξ
+  let ν := Measure.pi (fun i ↦ normalizedInterval (physicalHarmonicPeriods L e₀ i))
+  let ρ := Measure.pi fun i ↦ normalModeMeasure (a i)
+  have (i : Fin 4) : IsProbabilityMeasure (normalizedInterval (physicalHarmonicPeriods L e₀ i)) :=
+    normalizedInterval_probability _ (physicalHarmonicPeriods_pos e₀ he i)
+  have (i : ι) : IsProbabilityMeasure (normalModeMeasure (a i)) :=
+    positiveMode_isProbability _ (ha i)
+  have : IsProbabilityMeasure ν := by unfold ν; infer_instance
+  have : IsProbabilityMeasure ρ := by unfold ρ; infer_instance
+  have : IsProbabilityMeasure (ν.prod ρ) := inferInstance
+  let v := volume (harmonicBox L e₀)
+  have hV := harmonicBox_volume_pos_finite (L := L) e₀ he
+  have hnorm : (volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)=v•ν :=
+    normalizedBox_mass _ (physicalHarmonicPeriods_pos e₀ he)
+  have hmap' : Measure.map T μ=(k*v)•(ν.prod ρ) := by
+    change Measure.map E.symm μ=_
+    rw [hmap,hnorm,Measure.prod_smul_left,smul_smul]
+  have hmass : freeMaxwellPartitionFunction L e₀ ξ=(k*v).toReal := by
+    have h := congrArg (fun μ : Measure (((Fin 4→ℝ) × (ι→ℝ))) ↦ μ Set.univ) hmap'
+    rw [Measure.map_apply T.measurable MeasurableSet.univ,Set.preimage_univ,
+      Measure.smul_apply,measure_univ (μ := ν.prod ρ),smul_eq_mul,mul_one] at h
+    rw [← originalMaxwellMeasure_real_mass (L := L) e₀ ξ,Measure.real]
+    exact congrArg ENNReal.toReal h
+  have hpos : 0<(k*v).toReal := ENNReal.toReal_pos
+    (mul_ne_zero hk.ne' hV.1.ne') (ENNReal.mul_lt_top hkf hV.2).ne
+  let G (z : ((Fin 4→ℝ) × (ι→ℝ))) := F (E z)
+  have hG (A : NoncompactGaugeConfig L) : G (T A)=F A := by
+    change F (E (E.symm A))=F A
+    rw [LinearEquiv.apply_symm_apply]
+  have hI : (∫ A, F A ∂μ) = ∫ z, G z ∂Measure.map T μ := by
+    rw [integral_map_equiv T G]
+    exact integral_congr_ae (Filter.Eventually.of_forall (fun A ↦ (hG A).symm))
+  change (∫ A, F A ∂μ) / freeMaxwellPartitionFunction L e₀ ξ = ∫ z, G z ∂ν.prod ρ
+  rw [hI,hmap',integral_smul_measure,hmass,smul_eq_mul]
+  exact mul_div_cancel_left₀ _ hpos.ne'
+
 theorem originalMaxwell_average_of_modes (e₀ ξ : ℝ) (he : 0<e₀)
     (a : MeanZeroModeIndex L→ℝ) (ha : ∀ i, 0<a i)
     (b : OrthonormalBasis (MeanZeroModeIndex L) ℝ (meanZeroLinkEuclidean L))
@@ -40,43 +88,10 @@ theorem originalMaxwell_average_of_modes (e₀ ξ : ℝ) (he : 0<e₀)
       ∫ z,F (maxwellModeChart b z)
         ∂(Measure.pi (fun i ↦ normalizedInterval (physicalHarmonicPeriods L e₀ i))).prod
           (Measure.pi fun i ↦ normalModeMeasure (a i)) := by
-  obtain ⟨k,hk,hkf,hmap⟩ := originalMaxwellMeasure_harmonicChart_of_modes e₀ ξ a ha b hQ
-  let T := (maxwellModeChart b).symm.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
-  let μ := originalMaxwellMeasure (L := L) e₀ ξ
-  let ν := Measure.pi (fun i ↦ normalizedInterval (physicalHarmonicPeriods L e₀ i))
-  let ρ := Measure.pi fun i ↦ normalModeMeasure (a i)
-  have (i : Fin 4) : IsProbabilityMeasure (normalizedInterval (physicalHarmonicPeriods L e₀ i)) :=
-    normalizedInterval_probability _ (physicalHarmonicPeriods_pos e₀ he i)
-  have (i : MeanZeroModeIndex L) : IsProbabilityMeasure (normalModeMeasure (a i)) :=
-    positiveMode_isProbability _ (ha i)
-  have : IsProbabilityMeasure ν := by unfold ν; infer_instance
-  have : IsProbabilityMeasure ρ := by unfold ρ; infer_instance
-  have : IsProbabilityMeasure (ν.prod ρ) := inferInstance
-  let v := volume (harmonicBox L e₀)
-  have hV := harmonicBox_volume_pos_finite (L := L) e₀ he
-  have hnorm : (volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)=v•ν :=
-    normalizedBox_mass _ (physicalHarmonicPeriods_pos e₀ he)
-  have hmap' : Measure.map T μ=(k*v)•(ν.prod ρ) := by
-    change Measure.map (maxwellModeChart b).symm μ=_
-    rw [hmap,hnorm,Measure.prod_smul_left,smul_smul]
-  have hmass : freeMaxwellPartitionFunction L e₀ ξ=(k*v).toReal := by
-    have h := congrArg (fun μ : Measure (MaxwellChartSpace L) ↦ μ Set.univ) hmap'
-    rw [Measure.map_apply T.measurable MeasurableSet.univ,Set.preimage_univ,
-      Measure.smul_apply,measure_univ (μ := ν.prod ρ),smul_eq_mul,mul_one] at h
-    rw [← originalMaxwellMeasure_real_mass (L := L) e₀ ξ,Measure.real]
-    exact congrArg ENNReal.toReal h
-  have hpos : 0<(k*v).toReal := ENNReal.toReal_pos
-    (mul_ne_zero hk.ne' hV.1.ne') (ENNReal.mul_lt_top hkf hV.2).ne
-  let G (z : MaxwellChartSpace L) := F (maxwellModeChart b z)
-  have hG (A : NoncompactGaugeConfig L) : G (T A)=F A := by
-    change F (maxwellModeChart b ((maxwellModeChart b).symm A))=F A
-    rw [LinearEquiv.apply_symm_apply]
-  have hI : (∫ A, F A ∂μ) = ∫ z, G z ∂Measure.map T μ := by
-    rw [integral_map_equiv T G]
-    exact integral_congr_ae (Filter.Eventually.of_forall (fun A ↦ (hG A).symm))
-  change (∫ A, F A ∂μ) / freeMaxwellPartitionFunction L e₀ ξ = ∫ z, G z ∂ν.prod ρ
-  rw [hI,hmap',integral_smul_measure,hmass,smul_eq_mul]
-  exact mul_div_cancel_left₀ _ hpos.ne'
+  apply maxwellDiagonalChart_average e₀ ξ he (maxwellModeChart b) a ha
+  · intro z
+    simpa using (Set.ext_iff.mp (maxwellModeChart_preimage e₀ b) z)
+  · exact maxwellModeChart_action ξ a b hQ
 
 theorem normalizedMaxwellCharge_integral (e₀ ξ : ℝ) (he : 0<e₀)
     (a : MeanZeroModeIndex L→ℝ) (ha : ∀ i, 0<a i)

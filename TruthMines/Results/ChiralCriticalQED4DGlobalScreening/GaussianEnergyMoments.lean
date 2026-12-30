@@ -48,11 +48,13 @@ theorem normalMode_energy_laplace (a t : ℝ) (ha : 0<a) (ht : 0≤t) :
       apply integral_congr_ae
       exact Filter.Eventually.of_forall fun x ↦ by
         dsimp only
-        rw [gaussianPDFReal_def,hvc,sub_zero,h2,div_eq_mul_inv,inv_inv,smul_eq_mul,mul_assoc,← Real.exp_add]
+        rw [gaussianPDFReal_def,hvc]
+        dsimp only
+        rw [sub_zero,h2,div_inv_eq_mul,smul_eq_mul,mul_assoc,← Real.exp_add]
         congr 2
         ring
     _ = _ := by
-      rw [integral_gaussian,show Real.pi/(a*(1+t))=(Real.pi/a)/(1+t) by ring,
+      rw [integral_gaussian,show Real.pi/(a*(1+t))=(Real.pi/a)/(1+t) by field_simp,
         Real.sqrt_div (div_nonneg Real.pi_pos.le ha.le)]
       have hs : Real.sqrt (Real.pi/a)≠0 := (Real.sqrt_pos.mpr (div_pos Real.pi_pos ha)).ne'
       have hs' : Real.sqrt (1+t)≠0 := (Real.sqrt_pos.mpr (by linarith)).ne'
@@ -62,22 +64,27 @@ section SelectedModes
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 theorem selectedModes_energy_integrable (a : ι→ℝ) (ha : ∀ i, 0<a i) (s : Finset ι) :
     Integrable (fun y : ι→ℝ ↦ ∑ i∈s,a i*(y i)^2) (Measure.pi fun i ↦ normalModeMeasure (a i)) := by
   have (i : ι) : IsProbabilityMeasure (normalModeMeasure (a i)) := positiveMode_isProbability _ (ha i)
-  exact integrable_finset_sum _ (fun i _ ↦ (normalMode_energy_integrable (a i) (ha i)).comp_measurePreserving
-    (measurePreserving_eval (μ := fun j ↦ normalModeMeasure (a j)) i))
+  exact integrable_finsetSum _ (fun i _ ↦ (measurePreserving_eval (μ := fun j ↦ normalModeMeasure (a j)) i).integrable_comp_of_integrable
+    (normalMode_energy_integrable (a i) (ha i)))
 
+omit [DecidableEq ι] in
 theorem selectedModes_energy_mean (a : ι→ℝ) (ha : ∀ i, 0<a i) (s : Finset ι) :
     (∫ y : ι→ℝ,∑ i∈s,a i*(y i)^2 ∂Measure.pi (fun i ↦ normalModeMeasure (a i)))=(s.card:ℝ)/2 := by
   have (i : ι) : IsProbabilityMeasure (normalModeMeasure (a i)) := positiveMode_isProbability _ (ha i)
-  have hi (i : ι) := (normalMode_energy_integrable (a i) (ha i)).comp_measurePreserving
-    (measurePreserving_eval (μ := fun j ↦ normalModeMeasure (a j)) i)
-  rw [integral_finset_sum _ (fun i _ ↦ hi i)]
+  have hi (i : ι) : Integrable (fun y : ι→ℝ ↦ a i*(y i)^2)
+      (Measure.pi fun j ↦ normalModeMeasure (a j)) := (measurePreserving_eval (μ := fun j ↦ normalModeMeasure (a j)) i).integrable_comp_of_integrable
+    (normalMode_energy_integrable (a i) (ha i))
+  rw [integral_finsetSum _ (fun i _ ↦ hi i)]
   have he (i : ι) : (∫ y : ι→ℝ,a i*(y i)^2 ∂Measure.pi (fun j ↦ normalModeMeasure (a j)))=1/2 := by
     rw [← normalMode_energy_mean (a i) (ha i)]
-    exact (measurePreserving_eval (μ := fun j ↦ normalModeMeasure (a j)) i).integral_comp'
-      (fun x ↦ a i*x^2)
+    have hm := measurePreserving_eval (μ := fun j ↦ normalModeMeasure (a j)) i
+    have hI := (normalMode_energy_integrable (a i) (ha i)).aestronglyMeasurable
+    rw [← hm.map_eq] at hI
+    rw [← hm.map_eq,integral_map hm.measurable.aemeasurable hI]
   simp_rw [he,Finset.sum_const,nsmul_eq_mul]
   ring
 
@@ -89,17 +96,18 @@ theorem selectedModes_energy_laplace (a : ι→ℝ) (ha : ∀ i, 0<a i) (s : Fin
   have he : (fun y : ι→ℝ ↦ Real.exp (-t*(∑ i∈s,a i*(y i)^2))) =
       (fun y ↦ ∏ i, if i∈s then Real.exp (-t*(a i*(y i)^2)) else 1) := by
     funext y
-    rw [Finset.mul_sum,Real.exp_sum,Finset.prod_filter]
-    simp
+    rw [Finset.mul_sum,Real.exp_sum,Fintype.prod_ite_mem]
   rw [he]
   rw [integral_fintype_prod_eq_prod (f := fun i (x : ℝ) ↦ if i∈s then Real.exp (-t*(a i*x^2)) else 1)]
   have hh (i : ι) :
       (∫ x : ℝ,(if i∈s then Real.exp (-t*(a i*x^2)) else 1) ∂normalModeMeasure (a i))=
         if i∈s then (Real.sqrt (1+t))⁻¹ else 1 := by
-    split <;> simp [*,normalMode_energy_laplace (a i) t (ha i) ht]
+    by_cases h : i∈s
+    · simp only [ite_eq_left h]
+      exact normalMode_energy_laplace (a i) t (ha i) ht
+    · simp [h]
   simp_rw [hh]
-  rw [← Finset.prod_filter,Finset.prod_const]
-  simp
+  rw [Fintype.prod_ite_mem,Finset.prod_const]
 
 end SelectedModes
 
