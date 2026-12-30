@@ -1,6 +1,7 @@
 module
 
 import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
@@ -14,28 +15,16 @@ public import Mathlib.Tactic.Positivity
 A finite-dimensional version of the argument underlying the
 Kiefer–Wolfowitz equivalence theorem in optimal design. We allow a small
 regularization and lose a factor two by using a single finite change of
-weights instead of differentiating. The costs will be word lengths plus
-one. The choice of weights precedes the choice of any test vector.
+weights instead of differentiating. The choice of weights precedes the choice of any test vector.
 -/
 
 @[expose] public section
 
 open Matrix Finset
 
-namespace TruthMines.Results.SubcubicSynchronization
+namespace TruthMines.Core.LinearAlgebra.OptimalDesign
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
-
-lemma isCompact_weights :
-    IsCompact {p : I → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1} := by
-  refine (isCompact_Icc (a := (0 : I → ℝ)) (b := 1)).of_isClosed_subset ?_ ?_
-  · change IsClosed ({p : I → ℝ | ∀ j, 0 ≤ p j} ∩ {p | ∑ j, p j = 1})
-    refine IsClosed.inter ?_ (isClosed_eq (by fun_prop) continuous_const)
-    simp only [Set.ofPred_forall]
-    exact isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)
-  · rintro p ⟨hp, he⟩
-    exact ⟨hp, fun j => (single_le_sum (f := p) (fun l _ => hp l)
-      (mem_univ j)).trans he.le⟩
 
 private lemma maximize (T : I → Matrix Q Q ℝ) (i : I) (hi : 0 < (T i).det) :
     ∃ p : I → ℝ, (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 ∧
@@ -44,7 +33,13 @@ private lemma maximize (T : I → Matrix Q Q ℝ) (i : I) (hi : 0 < (T i).det) :
         (a • (∑ l, p l • T l) + b • T j).det ≤ (∑ l, p l • T l).det := by
   classical
   let S := {p : I → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1}
-  have hc : IsCompact S := isCompact_weights
+  have hc : IsCompact S := by
+    have hS : S = Set.range (fun t ↦ t.weights : Convexity.StdSimplex ℝ I → (I → ℝ)) := by
+      rw [Convexity.StdSimplex.range_toFun_comp_weights]
+      ext p
+      simp [S]
+    rw [hS]
+    exact isCompact_range (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ I).continuous
   have ha : Continuous (fun p : I → ℝ => (∑ j, p j • T j).det) := by
     apply Continuous.matrix_det
     fun_prop
@@ -146,11 +141,7 @@ private lemma leverage [Nonempty Q] {M : Matrix Q Q ℝ} (hd : 0 < M.det)
 omit [DecidableEq Q] in
 private lemma sq_pairing (x h : Q → ℝ) :
     h ⬝ᵥ vecMulVec x x *ᵥ h = (x ⬝ᵥ h)^2 := by
-  have he : vecMulVec x x *ᵥ h = (x ⬝ᵥ h) • x := by
-    ext j
-    rw [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, mul_comm, dotProduct, Finset.mul_sum]
-    exact sum_congr rfl fun i _ => by rw [vecMulVec_apply, mul_assoc]
-  rw [he, dotProduct_smul, smul_eq_mul, dotProduct_comm h x, sq]
+  rw [vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, smul_eq_mul, dotProduct_comm h x, sq]
 
 /-- Spending a unit budget on rows with prices `c` controls every test
 direction. The error parameter `ρ` can be chosen arbitrarily small. -/
@@ -205,4 +196,4 @@ theorem exists_design [Nonempty Q] (x : I → Q → ℝ) (c : I → ℝ) (hc : �
     rw [hform]
     exact add_le_add_left (mul_le_of_le_one_left (mul_nonneg hρ.le (hself _)) hl) _
 
-end TruthMines.Results.SubcubicSynchronization
+end TruthMines.Core.LinearAlgebra.OptimalDesign

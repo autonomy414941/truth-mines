@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Mass
+public import TruthMines.Core.Automata.MassBalance.Mass
 
 /-!
 # A variational comparison on the state space
@@ -20,7 +20,7 @@ prefixes into a bound on the dispersion of each output.
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.SubcubicSynchronization
+namespace TruthMines.Core.Automata.MassBalance
 
 variable {Q α I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
 
@@ -209,4 +209,4 @@ theorem Anchor.response (H : Anchor A c p) (hc : 0 < c) (P : Probe A p L ρ)
   simp_rw [push_add] at he
   linarith only [he]
 
-end TruthMines.Results.SubcubicSynchronization
+end TruthMines.Core.Automata.MassBalance
