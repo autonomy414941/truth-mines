@@ -1,0 +1,958 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Support on a typical Dwork summand and the cost of finite monodromy},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Support on a typical Dwork summand}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbf E}
+\newcommand{\Prb}{\mathbf P}
+\newcommand{\Fp}{\mathbf F_p}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\Po}{\operatorname{Pois}}
+\newcommand{\OO}{O}
+\newcommand{\dd}{\delta}
+\newcommand{\AG}{\mathfrak A}
+\newcommand{\SG}{\mathfrak S}
+\newcommand{\muf}{\mu_\infty}
+\newcommand{\Gal}{\operatorname{Gal}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Support on a typical Dwork summand\\[4pt]and the cost of finite monodromy}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+On every smooth member of the degree-$n$ Dwork pencil, a
+proportion tending to one of the primitive middle cohomology
+admits algebraic support in codimension at least
+$(\tfrac12-\tfrac1{2\ee}-o(1))n$. Almost all the cohomology has
+Hodge coniveau at least $n/2-O(\sqrt{n\log n})$. We prove
+that on prime degrees the first constant is asymptotically best
+possible for the finite coefficient criterion, even with
+unrestricted rank and ramification orders. The obstruction uses
+a trace estimate for pairs of finite group elements and a count
+of possible projective spectra. It gives no upper bound on
+geometric coniveau itself.
+\end{abstract}
+
+\section{Two asymptotic support questions}
+
+For $n\ge3$, $\psi\in\C$ with $\psi^n\ne 1$, write
+\[
+ X_\psi=\left\{\sum_{i=1}^n x_i^n=n\psi\prod_{i=1}^n x_i\right\}
+ \subset\PP^{n-1},\qquad P=H^{n-2}_{\prim}(X_\psi,\Q).
+\]
+Let $N^c$ denote support on a closed algebraic subset of
+codimension at least $c$. Let $M^c$ denote the largest rational
+Hodge substructure with both indices at least $c$. Grothendieck's
+form of the generalized Hodge conjecture \cite{Gro} asks for
+equality in $N^c\subset M^c$.
+
+\begin{thm}\label{th:asymp}
+There is a constant $C$ such that for every fixed $\eta>0$,
+as $n\to\infty$, uniformly in the smooth parameter,
+\[
+ \frac{\dim N^{\lfloor ((1-\ee^{-1})/2-\eta)n\rfloor}P}{\dim P}
+       \longrightarrow1,\qquad
+ \frac{\dim M^{\lfloor n/2-C\sqrt{n\log n}\rfloor}P}{\dim P}
+       \longrightarrow1 .
+\]
+Here $\ee$ is the base of the natural logarithm and nonpositive
+steps give the entire group.
+\end{thm}
+
+We describe precisely where the gap in these estimates comes from.
+Use tuples $b=(b_1,\ldots,b_n)$ in $\Z/n$ with sum zero modulo $n$,
+up to simultaneous translation, to label the characters of the
+product-one diagonal group modulo scalars. Write
+\[
+ A_j=\#\{i:b_i=j\},\quad D_j=A_j-1,\quad
+ D_b=\sum_{j=0}^{n-1}D_j[j/n]\in\Z[\QZ],\quad s=\#\{j:A_j=0\}.
+\]
+The primitive eigenspace $P_b$ has complex dimension $s$.
+For a finite monodromy complex local system $W$ on a punctured
+multiplicative line, use the exponent multiset at zero minus
+that of \emph{inverse} inertia at infinity as its end difference.
+Interior inertia is taken positively, as is inertia at zero.
+The defect $d(W)$ counts the nonzero exponents of all interior
+inertias with multiplicity. Define
+\[
+ \delta(b)=\min\{d(W):\ \text{end difference } D_b,\
+    \text{interior nonzero exponents stable under negation}\}.
+\]
+A common translation is immaterial since one may tensor by a
+finite Kummer system. For $D_b=0$ put $\delta(b)=0$. Below we
+give constructions for every $D_b$.
+
+Here are the geometric inputs from \cite{FS}, following Katz
+\cite{Katz} and the finite coefficient argument of Zheng
+\cite[Corollary 13.3, Sections 21--23 and Appendix I]{Z}.
+\begin{enumerate}
+\item For a unit $u$ modulo $n$, take the partial sums of the
+jumps in the order $D_0,D_u,\ldots,D_{(n-1)u}$ and subtract their
+mean. Let $H(b)$ be twice the largest absolute value over all
+positions and units. For $s>0$ the rational orbit of $P_b$
+lies in $M^{(n-1-H(b))/2}P$, and at a very general parameter has
+zero intersection with the next step.
+\item If $s>0$ and $d(W)\le n-1$ for one of the indicated
+systems, its rational orbit is supported in codimension at least
+$(n-1-d(W))/2$ for every smooth parameter.
+\end{enumerate}
+For the first assertion take the sum over the Galois conjugates
+of the character. These sums are cut out by rational algebraic
+projectors. For the second one applies \cite[Theorem 1.2]{FS}
+and conjugates. See also the centered height calculation in
+\cite[Section 6]{FS}. Thus $\delta(b)\ge H(b)$ for $s>0$.
+
+Sample the tuples uniformly with the sum condition, still
+distinguishing all positions. The sample can equivalently be
+taken uniformly on characters, since translations act freely.
+\begin{thm}\label{th:typical}
+As $n\to\infty$,
+\[
+         s/n\xrightarrow{\Prb} 1/\ee,\qquad
+         \Prb\big(H(b)\le C'\sqrt{n\log n}\big)\to1,\qquad
+         \Prb\big(\delta(b)\le s+\eta n\big)\to1
+\]
+for some absolute $C'$ and each $\eta>0$. Along the primes,
+$\delta(b)/n\to 1/\ee$ in probability. The lower bound along
+the primes holds even without requiring inverse pairing of
+the interior eigenvalues.
+\end{thm}
+The last assertion includes arbitrary finite groups, auxiliary
+letters outside the $n$-grid and arbitrarily many punctures.
+In particular, for prime degrees a proportion tending to one
+of the primitive space cannot be certified at its predicted
+step by this criterion on individual characters. Other
+correspondences remain possible.
+
+\begin{proof}[Deduction of Theorem~\ref{th:asymp}]
+A property holding off $o(1)$ of the tuples holds off $o(1)$ of
+the primitive dimension since the dimension weight is $s\le n$
+with mean $(1/\ee+o(1))n$. All the quantities used are invariant
+under translations and multiplication by units. For $\delta$
+use extension to cyclotomic automorphisms, or automorphisms of
+$\overline{\Q}$ on the finite group representations. Apply the
+geometric inputs on the good set and take sums, reducing
+$\eta$ and increasing $C$ to absorb rounding.
+\end{proof}
+
+\section{Constructing the supports}
+\subsection{Occupancies and their Fourier transforms}
+Use the two multiplicity functions
+\[
+                   S_j=\mathbf 1_{A_j=0},\qquad R_j=D_j+S_j.
+\]
+Thus $R,S$ are nonnegative with disjoint support, and both
+have total $s$. Throughout, copies of a letter in a multiset
+are distinguished. Normalize Fourier transforms by
+$\widehat T(u)=\sum_j T_j\exp(2\pi i uj/n)$.
+
+\begin{lem}\label{lem:occ}
+With probability tending to one,
+\begin{align*}
+ s &= n/\ee+O(\sqrt{n\log n}),\qquad
+ \max_j A_j=O(\log n),\qquad \sum_j D_j^2=O(n),\\
+ H(b)&=O(\sqrt{n\log n}),\qquad
+ \max_{u\ne0}(|\widehat S(u)|+|\widehat R(u)|)
+          =O(\sqrt{n\log n}).
+\end{align*}
+All implied constants may be fixed in advance.
+\end{lem}
+\begin{proof}
+Start with independent $A_j$ of Poisson mean one. Condition
+first on $\sum A_j=n$ and then on $\sum j A_j=0\bmod n$.
+The first conditioning gives the occupancy counts of $n$
+independent uniform letters by the multinomial formula. The
+second event then has probability $1/n$ by the last letter.
+By Stirling's formula the joint event has probability
+$\asymp n^{-3/2}$. It suffices to prove failure bounds
+$o(n^{-3/2})$ in the independent model.
+
+For real weights $|a_j|\le1$ the exponential moment of
+$\lambda\sum a_jD_j$ is at most $\exp(C n\lambda^2)$ when
+$|\lambda|\le1$, by expanding $\exp(\lambda a_j)-1-\lambda a_j$.
+The same estimate holds for $S_j-1/\ee$ by boundedness.
+Take both tails at a sufficiently large constant times
+$\sqrt{n\log n}$. A union bound covers the $O(n^2)$ partial
+sums in all orders, the total of $S$, and real and imaginary
+parts of every nonzero Fourier coefficient of $D,S$. Subtracting
+the mean of the partial sums at most doubles their absolute bound.
+The maximum occupancy estimate follows by the exponential
+moment at one. Finally the fourth centered moment of
+$\sum D_j^2$ is $O(n^2)$ by independence and the finite eighth
+moment. Its mean is $n$, so failure of the bound $2n$ has
+probability $O(n^{-2})$ as required.
+\end{proof}
+
+\subsection{Matching four letters at a time}
+Use a $4$-uniform hypergraph on the $2s$ copies in $R$ and
+$S$. The edges have distinct vertices, two from each part,
+with sums agreeing in $\Z/n$.
+
+\begin{lem}\label{lem:match}
+Under the bounds of Lemma~\ref{lem:occ} there is a matching
+leaving $o(n)$ vertices uncovered.
+\end{lem}
+\begin{proof}
+Fix a vertex of $R$ labeled $x$. Ignoring the distinctness
+restriction, the number of ordered choices for its partners is
+\[
+   \sum_{x+y=z+w}R_y S_z S_w
+     =\frac{s^3}{n}+O(n\sqrt{n\log n}).
+\]
+Indeed the nonzero frequencies contribute in absolute value
+at most $\max_{u\ne0}|\widehat R(u)|\sum_j S_j^2$ by Parseval.
+The same argument with the parts exchanged uses
+$\sum R_j^2=O(n)$. If two vertices are already prescribed,
+the remaining labels satisfy one sum or difference equation,
+leaving $O(n\log n)$ choices of the two copies. This also
+bounds the cost of reusing the fixed vertex. When the final two
+vertices coincide, choosing the repeated one leaves at most
+$O(\log n)$ copies for its partner. Thus after removing
+coincidences and forgetting the order in the opposite part,
+degrees are uniformly $(1+o(1))s^3/(2n)$ and codegrees are
+$O(n\log n)$. The almost perfect matching theorem of Pippenger
+in the form \cite[Theorem 1.4]{DP} applies.
+\end{proof}
+
+A positive letter $a$ and negative letter $b$ can be realized
+by a rank-one system with inertia exponents $a/n,(b-a)/n,-b/n$
+at $0,1,\infty$. The product relation suffices and the image
+is finite. If $a=b$ omit the system. An edge of the matching
+costs two in defect, since pairing the letters across the parts
+in either way gives two opposite interior exponents.
+
+For the $r$ remaining letters on each side choose a pairing
+$(a_i,b_i)$ and form in $\Z/n$
+\[
+ y_0=0,\qquad y_i=y_{i-1}+b_i-a_i,\qquad
+       z_i=a_i-y_{i-1}=b_i-y_i .
+\]
+Use the pairs $(a_i,z_i)$ and $(z_i,b_i)$. Their interior
+numerators are $-y_{i-1},y_i$. Now $y_r=\sum j(S_j-R_j)$
+since matched edges had equal sums. The tuple condition makes
+this $n(n-1)/2\bmod n$, which is its own negative. Thus all
+nonzero interior exponents pair under negation. This also
+works without any matching. With the matching the total defect
+is bounded by
+\[
+                          s-r+2r=s+o(n).
+\]
+The direct sum has exactly the desired end difference. This
+proves the upper assertions of Theorem~\ref{th:typical} and
+hence the geometric estimates.
+
+\section{The cost of finite monodromy}
+It remains to prove optimality along the primes. We isolate
+two facts about finite linear groups. The first bounds the
+number of roots needed to express a difference of traces. The
+second says that for the possible exceptions to a sharp bound,
+the lists of eigenvalues up to translation have few possibilities.
+
+\subsection{A trace estimate for a pair}
+For finite-order matrices, \emph{projective order} means the
+least positive exponent giving a scalar. A spectrum is counted
+projectively if it is considered up to multiplying every entry
+by the same root of unity. All representations can be realized
+over $\overline{\Q}$ and made unitary over $\C$.
+
+\begin{prop}\label{prop:pair}
+Suppose $A,B\in\GL_a(\C)$ generate a finite group and
+$k=\rk(A-B)$. Then $\Tr A-\Tr B$ is a sum of at most $160k$
+roots of unity. More precisely, on each irreducible constituent
+with its own $a,k$, either the difference is a sum of at most
+$2k$ roots of unity, or the group acts primitively and
+$a\le80k$.
+\end{prop}
+
+The bound on the absolute value of every conjugate of this
+trace difference is always $2k$, by the rank and operator
+norm in an invariant positive form. The assertion here concerns
+the \emph{length} of a cyclotomic expression. We use the
+classification of finite simple groups through \cite{GT,Age}
+and the standard facts on alternating groups and their Schur
+covers.
+
+\begin{proof}
+It suffices to prove the precise statement for an irreducible
+pair, since ranks and traces add and each term of a spectrum
+is a root of unity (signs can be absorbed). The case $k=0$
+is immediate. Put $C=A^{-1}B$, so $k=\rk(I-C)$.
+
+\smallskip\noindent\textit{Imprimitive action.}
+On a system of $t>1$ blocks of dimension $e$, denote the
+permutations by $\alpha,\beta,\gamma=\alpha^{-1}\beta$.
+If $\gamma$ is trivial, the common permutation of $A,B$ is
+transitive and their traces vanish. Otherwise write
+$l=t-\#\mathrm{cycles}(\gamma)$, counting fixed points as
+cycles. Each cycle of length $u$ costs at least $e(u-1)$ in
+rank since a fixed vector is determined by one component.
+Thus $k\ge el$. We have
+\[
+        \#\mathrm{cycles}(\alpha)+\#\mathrm{cycles}(\beta)
+                 \le l+2 .
+\]
+Indeed write the product $\alpha\gamma\beta^{-1}=1$ in
+transpositions by splitting each cycle minimally. The graph
+of these transpositions is connected by transitivity. At
+least $t-1$ steps join two graph components, hence join two
+cycles in the running product. At least as many steps are
+needed to split cycles again. This gives the inequality.
+For $l\ge2$ at most $2l$ fixed blocks in total contribute,
+giving at most $2el$ roots. For $l=1$ one permutation is a
+full cycle and the other has at most two cycles. Again there
+are at most $2l$ fixed blocks in total.
+
+\smallskip\noindent\textit{Tensor decomposition.}
+Assume now the action primitive and $0<k<a/80$. Split the
+representation as far as possible under invariant tensor
+decompositions into factors of dimensions $a_i>1$. Thus the
+group acts projectively on each tensor factor. Lift each
+finite projective image to a finite group by taking all
+determinant-one lifts. Write $A_i,B_i,C_i=A_i^{-1}B_i$ on
+each factor, allowing an overall root of unity in the tensor
+formula for $A,B,C$. This procedure is also described in
+\cite[Lemma 2.24]{Age}. Each factor is irreducible and
+primitive since an invariant subspace or permuted blocks
+would give the same in the whole representation. No $C_i$ is
+scalar, since the corresponding projective group would be
+cyclic. With $k_i$ the codimension of a largest eigenspace
+of $C_i$, we have
+\begin{equation}\label{eq:factor}
+             0< k_i/a_i\le k/a<1/80 .
+\end{equation}
+Indeed after choosing eigenvectors on all other factors at
+most $a_i-k_i$ eigenvectors on this one can contribute to
+the fixed space.
+
+If some factor is tensor induced, it is a product of $m>1$
+spaces of dimension $u>1$ permuted transitively. A matrix with
+$c$ cycles on these spaces has trace equal, up to overall
+phase, to a product of $c$ traces of matrices of size $u$,
+one around each cycle. The identity follows by summing diagonal
+entries in a product basis. The cycle products can be chosen of
+finite order, using determinant-one lifts of the factor maps
+and raising to the order of the permutation. Compare
+\cite[Lemma 2.25]{Age}. If $C_i$ permuted nontrivially, its
+trace would have magnitude at most $a_i/u$, whereas
+\eqref{eq:factor} gives at least $a_i-2k_i$. Therefore $A_i,B_i$
+act by the same full cycle, and each of their traces is a sum
+of at most $u$ roots. Since $C_i$ has a nonscalar component
+on some $u$-space, $k_i\ge a_i/u\ge u$. The total difference
+then uses at most $2ua/a_i\le 2k$ roots as desired.
+
+\smallskip\noindent\textit{Remaining factors.}
+Each of the other factors satisfies hypothesis (S) in
+\cite[Section 2]{GT}. By Proposition 2.8 there and its proof,
+either it is in the extraspecial normalizer case or it has an
+irreducible normal quasisimple group $L$, with projective image
+between $L/Z(L)$ and its automorphism group. In the first case
+the trace of any nonscalar has magnitude at most $a_i/\sqrt 2$.
+Indeed if $a_i=q^r$ for $q$ prime, the projective normal
+elementary abelian group of order $q^{2r}$ gives an endomorphism
+basis by taking matrix lifts. Distinct lifts are orthogonal
+for the trace inner product since the commutator pairing is
+nondegenerate. A normalizing element permutes these basis lines.
+If the permutation is nontrivial at most a $1/q$ fraction are
+fixed, bounding the squared absolute trace on the original
+space by $a_i^2/q$. If trivial the phases are a character
+with sum zero unless the operator is scalar. This excludes
+the first case by \eqref{eq:factor}.
+
+For the quasisimple case choose $x\in L$ such that $[C_i,x]$
+is noncentral in $L$. Such a choice exists since the projective
+action by conjugation on the simple group is faithful. Then
+\[
+  \rk(I-[C_i,x])\le 2k_i,\qquad
+       |\Tr[C_i,x]|\ge a_i-4k_i>19a_i/20 .
+\]
+Here and below one can rescale $C_i$ to have a largest
+eigenspace at one before taking a commutator. By the
+Gluck--Magaard estimate and its spin supplement
+\cite[Proposition 2.22(i) and Lemma 2.23]{Age}, the only
+remaining case is $L=\AG_m$ for $m\ge10$ in an ordinary
+irreducible representation.
+
+\smallskip\noindent\textit{Alternating factors.}
+Suppose first this representation does not extend to $\SG_m$.
+Then it is one half of the restriction of a self-associate
+irreducible $\SG_m$-representation $T$, meaning $T$ is unchanged
+by twisting by sign. An odd automorphism exchanges the two
+halves, so our projective group is just $\AG_m$.
+Commuting $C_i$ with a suitable three-cycle gives a nonidentity
+permutation $g$ moving at most six points, with
+$\rk(I-g)\le2k_i$ in our representation. Take a moved point
+$x$ and three distinct fixed points $y,z,w$. Commuting $g$
+with $(x\,y)(z\,w)$ gives a three-cycle with rank cost at most
+$4k_i$. Every three-cycle has this bound by conjugacy and every
+double transposition has cost at most $8k_i$ as a product of
+two three-cycles. Both classes are nonsplit from $\SG_m$ to
+$\AG_m$ since there are two spare fixed points. Their traces
+in $T$ have positive real part by \eqref{eq:factor}, since
+the two halves have equal traces there.
+
+Let $J$ be the sum of all transpositions in the group algebra
+of $\SG_m$. It is central and its scalar on $T$ is zero by
+self-association. But $J^2$ has positive real trace, since
+every term is the identity, a three-cycle or a double
+transposition. This contradiction proves extendibility.
+
+As $\Aut(\AG_m)=\SG_m$, Schur's lemma now expresses $A_i,B_i$
+up to scalar in an extending representation. Hence when all
+factors are of this last kind, $A=\alpha A_0$ and $B=\beta B_0$
+for roots $\alpha,\beta$ with $A_0,B_0$ in a product of
+symmetric group representations. These have integral traces
+and conjugation-stable spectra, as does $A_0^{-1}B_0$. Its
+eigenvalue $\alpha/\beta$ has multiplicity greater than half
+the dimension, so is real, hence a sign. Therefore the trace
+difference is a root of unity times an integer of absolute
+value at most $2k$. This completes the proof.
+\end{proof}
+
+\begin{cor}\label{cor:quad}
+On a grid of prime length $p$, any finite system with end
+difference $\sum D_j[j/p]$ satisfies
+\[
+           160\,d(W)\ \ge\ \min_{x\in\R}\sum_j|D_j-x| .
+\]
+In particular for the quadratic-residue summand of \cite{QR}
+and every prime $p\ge10^7$ the criterion cannot attain the
+predicted Hodge step.
+\end{cor}
+\begin{proof}
+Let $A,B$ be zero and inverse infinity inertia for a product
+system of loops. Then $A^{-1}B$ is a product of interior
+inertias and $k=\rk(A-B)\le d(W)$ by subadditivity. Apply
+Proposition~\ref{prop:pair}. For $\zeta=\exp(2\pi i/p)$,
+project by normalized trace from a common cyclotomic field to
+$\Q(\zeta)$. A root of unity projects to zero if its $p$-part
+has order greater than $p$. Otherwise a root $\zeta^j\xi$ with
+$\xi$ of order $m$ prime to $p$ projects to
+$\zeta^j\mu(m)/\varphi(m)$, by averaging over primitive
+$m$-th roots. Here $\mu$ and $\varphi$ are the M\"obius and
+Euler functions. We obtain a rational vector of coefficients
+of $\zeta^j$ with sum of absolute values at most $160k$.
+Since the sole relation among the $p$ roots is their sum,
+that vector differs from $D$ by a constant. For quadratic
+residues the minimum on the right is $p-1$ at
+median zero. The height is at most $\sqrt p(1+\log p)$ by
+\cite[Section 3]{QR}, strictly smaller than $(p-1)/160$ in
+the indicated range by monotonicity after dividing by $p$.
+\end{proof}
+
+\subsection{Counting possible spectra}
+
+The crude constant in Corollary~\ref{cor:quad} will disappear
+on a typical word. To see this we need subexponential complexity
+in the dimension, uniformly over the choices of finite group.
+
+\begin{lem}\label{lem:count}
+Consider the multiset spectra, up to common scalar, of individual
+elements of all finite irreducible primitive complex linear
+groups of dimension $a\ge2$. Their number $L(a)$ satisfies
+$\log L(a)=o(a)$. Every prime divisor $p$ of a projective order
+in this collection satisfies
+\[
+                     \log p\le C\log^2(2a).
+\]
+\end{lem}
+
+\begin{proof}
+First treat groups satisfying hypothesis (S), as in the proof
+of Proposition~\ref{prop:pair}.
+
+\smallskip\noindent\textit{Extraspecial groups.}
+If $a=q^r$ with $q$ prime, the projective elementary abelian
+group of order $a^2$ is unique up to conjugacy. Indeed lift
+a symplectic basis, rescaling its lifts to have order $q$.
+One half consists of commuting operators and the other
+half translates the joint eigencharacters transitively by
+the commutator relations. Each joint space is a line. Applying
+the translating operators to one eigenvector gives a basis
+in which the action is determined. The projective normalizer
+maps to $\Sp_{2r}(q)$ with kernel the group of order $a^2$
+itself, since diagonal action by characters on the endomorphism
+basis comes from conjugation by the lifts. Its order is
+$\exp(O(\log^2(2a)))$.
+
+\smallskip\noindent\textit{Almost simple groups.}
+Write $S=L/Z(L)$ for the simple group. Once an irreducible
+projective representation of $S$ and an automorphism of $S$
+are specified, the projective operator realizing the
+automorphism is unique if it exists. Indeed projective
+centralization would give scalar factors forming a linear
+character of the perfect group $S$, and one applies Schur's
+lemma. Conjugating the automorphism by $S$ has no effect on
+the projective spectrum.
+
+For $S=\AG_m$, $m\ge10$, all projective representations lift
+to the double cover by Schur's theorem. Disjoint three-cycles
+give a subgroup of rank $\lfloor m/3\rfloor$ over $\mathbf F_3$
+which lifts across a central kernel of order at most two.
+Thus $m\le 3a+2$ by simultaneous diagonalization and faithfulness
+on that subgroup. There are at most four times the partition
+number of $m$ conjugacy classes in the double cover, by index
+two and then a kernel of order two. There are at most twice
+the partition number of $S$-conjugacy classes in
+$\Aut(S)=\SG_m$. In particular the logarithm of the number
+of spectra is $O(\sqrt a\log(2a))$ even after summing over $m$.
+For this bound, encode a partition by multiplicities up to
+$\sqrt m$ and the list of larger parts. Also $p\le m$.
+
+There are only finitely many sporadic groups and bounded
+exceptional cases. For groups of Lie type of rank $r$ over
+$\mathbf F_q$, use the Landazuri--Seitz bounds
+\cite{LS,NP}. We only need
+\[
+                  r\log q=O(\log(2a)).
+\]
+Indeed the ordinary representation of $S$ by conjugation on
+endomorphisms of dimension $a^2$ is nontrivial. Use the
+ordinary lower bound stated just before Proposition 2 of
+\cite{NP}, with its rank convention. The order formulas give
+$|S|\le q^{O(r^2)}$, so $\log|S|=O(\log^2(2a))$. There are at
+most polynomially many type and parameter choices in $a$.
+The automorphisms are determined by the images of at most
+$\log_2|S|$ generators and their prime order divisors are
+at most $|S|$ by their action on the set $S$.
+
+For clarity, a crude general bound on the number of projective
+representations suffices here. For a finite group of order $N$
+the number of irreducible projective representations up to
+equivalence is at most $N\exp(O(\log^2(2N)))$. For a fixed
+multiplier class there are at most $N$ by the twisted group
+algebra. Restriction on multiplier classes to the product of
+the Sylow subgroups is injective. Indeed a cocycle trivialized
+on a subgroup has a projective representation of dimension the
+index with that cocycle by induction of a one-dimensional
+twisted module. Taking determinants kills the class by this
+index, and the Sylow indices have gcd one. For a group of
+order $q^u$ with $q$ prime, choose a central subgroup of order
+$q$. Commutation with a lift of its generator in the central
+extension by $\C^\times$ gives a linear character of the
+quotient into $\mu_q$. This is multiplicative in the
+multiplier class. The kernel consists of inflated classes
+since one may give the central lift order $q$ and then divide
+by it. Thus there are at most $q^{u-1}$ times as many classes
+as for the quotient. Induction gives $q^{u(u-1)/2}$ as an
+upper bound, proving the claim. For our Lie type groups the
+resulting logarithmic cost, including automorphisms, is
+$O(\log^4(2a))$.
+
+\smallskip\noindent\textit{Reassembling spectra.}
+For an ordinary invariant tensor splitting, take the
+projective spectra on the factors and multiply them as
+multisets. For an induced tensor splitting into $m$ copies
+of a $u$-space, specify a permutation and one projective
+spectrum per cycle, that of the product of its transition
+maps around the cycle. These determine the projective spectrum
+on the tensor product. Indeed choose bases successively
+around each cycle to make all but the last transition the
+identity and then diagonalize the last. Prime divisors of the
+projective order come from the cycle lengths and the projective
+orders of the cycle products, by raising to the permutation
+order.
+
+These cycle products are elements of the projective image of
+a single factor stabilizer, a finite group acting irreducibly
+and primitively. Otherwise transport a proper invariant
+subspace, or an imprimitivity decomposition, to all factors
+using transitivity. Tensoring them gives a proper invariant
+subspace or a permuted direct sum on the original space.
+Thus the same procedure applies recursively, using finite
+determinant-one lifts at each stage.
+
+Expand this description into a tree, with at most one child
+per factor and with one child per cycle in the induced case.
+The total number of nodes is $O(\log(2a))$. In fact a node
+of dimension $v$ has at most $2\log_2 v-1$ nodes in its subtree
+by induction, since child dimensions have product at most $v$
+and a sole child has dimension at most $\sqrt v$. The tree
+shape, dimensions and permutations cost $O(\log^3(2a))$ bits
+as $m\le\log_2 a$. Even charging each leaf the full
+$O(\sqrt a\log(2a)+\log^4(2a))$ logarithmic bound gives $o(a)$.
+The prime bound is preserved throughout. This proves the lemma.
+\end{proof}
+
+\section{Sharpness on typical prime grids}
+
+Fix a prime $p=n$. Use the normalized trace to $\Q(\zeta)$ of
+Corollary~\ref{cor:quad}. We represent a projected value by a
+rational coefficient vector in the $p$ roots, modulo constant
+vectors. On an actual list of eigenvalues use the specific
+representative obtained by projecting one eigenvalue at a time
+by that formula, before taking sums or differences.
+
+\begin{lem}\label{lem:proj}
+For an irreducible pair of dimension $a$ with $k=\rk(A-B)$,
+the projected trace difference has a representative of
+$\ell^1$ norm at most $2k/\cos(\pi/p)$, unless the action is
+primitive, $a\le80k$, and $p$ divides at least one of the two
+projective orders.
+\end{lem}
+\begin{proof}
+The first alternative in Proposition~\ref{prop:pair} gives norm
+at most $2k$. In the other one, assume neither projective order
+is divisible by $p$. The $p$-primary part of the eigenvalues of
+each operator is then constant within its spectrum, so each
+projected trace is zero or supported at a single index. The
+difference has at most two indices. Every conjugate has absolute
+value at most $2k$ since normalized trace takes averages of
+conjugates. For two distinct indices $x,y$ one can choose
+$u\in(\Z/p)^*$ so that after replacing $\zeta$ by $\zeta^u$
+the two signed contributions have angle at most $2\pi/p$.
+Indeed $u(x-y)$ runs over all nonzero residues, allowing either
+$1$ or a residue nearest $p/2$. Taking the real projection on
+their bisector proves the claim.
+\end{proof}
+
+\begin{lem}\label{lem:net}
+For all possible sums of the exceptional projected vectors in
+Lemma~\ref{lem:proj} with $\sum k\le p$, using the eigenvalue
+representatives, there is a family $\cV_p$ of vectors of
+$\ell^1$ norm at most $160p$ with
+\[
+ \log|\cV_p|=o(p),\qquad
+ \text{each such sum is within }o(p)\text{ in }\ell^1
+ \text{ of a member of }\cV_p .
+\]
+The family is independent of the word $b$.
+\end{lem}
+\begin{proof}
+The sum of the exceptional dimensions is at most $80p$, and the
+minimum possible dimension $a_*$ tends to infinity faster than
+$\log p$ by Lemma~\ref{lem:count}. For each dimension $a$, count
+two projective spectra by the same lemma. We must allow
+arbitrary root scalars separately on each spectrum.
+
+Set $\epsilon=1/\log p$ for sufficiently large $p$. If no
+eigenvalue has projected coefficient of magnitude at least
+$\epsilon$, approximate the trace by zero at cost $\epsilon a$.
+Otherwise choose one such eigenvalue. Its actual value has
+the form $\zeta^j\xi$ with $\xi$ of order $m$ prime to $p$,
+$\varphi(m)\le1/\epsilon$. Since $\varphi(m)\ge\sqrt{m/2}$
+by the prime power formula, there are $O(p\epsilon^{-4})$
+choices. Specifying its position and value fixes the entire
+spectrum, even when the common scalar originally had
+unbounded order. This costs at most
+$\log(1+O(ap\epsilon^{-4}))=O(\log p)$ per spectrum.
+
+For a list of dimensions, the log count of choices is therefore
+bounded by
+\[
+      160p\sup_{a\ge a_*}\frac{\log L(a)}a
+                   +O((p/a_*)\log p)=o(p).
+\]
+Listing at most $80p/a_*$ dimensions in order, even from all
+integers up to $80p$, costs another $o(p)$. Take all
+corresponding signed sums of the two lists of eigenvalue
+representatives, using the zero option when indicated. The
+total error is at most $160\epsilon p$, and each vector has
+norm at most $160p$. Include zero for an empty list.
+\end{proof}
+
+\begin{lem}\label{lem:test}
+With probability tending to one the following holds. For each
+$v\in\cV_p$ one may choose a real vector $w$ (depending also
+on the word) such that
+\[
+ \|w\|_\infty\le1,\quad \sum_j w_j=0,\quad
+ \sum_j w_jD_j\ge 2s-o(p),\quad
+             \left|\sum_jw_j v_j\right|=o(p)
+\]
+with uniform error terms.
+\end{lem}
+\begin{proof}
+Use the independent Poisson model before conditioning and put
+\[
+          f_j=\begin{cases}
+          -1&A_j=0,\\
+          3-\ee&A_j=1,\\
+          1&A_j\ge2.
+          \end{cases}
+\]
+These are independent centered variables in $[-1,1]$, with
+$f_jD_j=|D_j|$. Let
+$L=\log(2|\cV_p|)+10\log p$ and $T=(p/L)^{1/3}\to\infty$.
+For each $v$ let $J_v=\{j:|v_j|\le T\}$. We have
+$|J_v^c|\le 160p/T$ and $\sum_{J_v}v_j^2\le160pT$.
+By Hoeffding's inequality, the probability that some $v$
+has $|\sum_{J_v} f_jv_j|>p/\sqrt{T}$ is at most
+\[
+        2|\cV_p|\exp(-c p/T^2)=o(p^{-3/2}),
+\]
+since $(p/T^2)/L=T$. Also $\sum f_j=O(\sqrt{p\log p})$ off a
+set of probability $o(p^{-3/2})$. Thus these bounds survive the
+conditioning. Use also $\sum D_j^2=O(p)$ from
+Lemma~\ref{lem:occ}. For a given $v$ put $g=f\mathbf 1_{J_v}$,
+$\bar g=p^{-1}\sum g_j$ and
+\[
+                        w=\frac{g-\bar g}{1+|\bar g|}.
+\]
+We have $\bar g=o(1)$ uniformly, so the pairing with $v$ is
+$o(p)$ by the norm bound. In the pairing with $D$ the removed
+indices cost $o(p)$ by Cauchy--Schwarz, subtracting the mean
+costs nothing, and $\sum|D_j|=2s$. The assertion follows.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:typical}]
+Take a word satisfying the conclusions of the probability
+estimates. For \emph{any} finite system realizing its end
+difference, take $A,B$ as in Corollary~\ref{cor:quad}.
+It suffices to treat $k=\rk(A-B)\le p$. Decompose under
+$\langle A,B\rangle$ into irreducibles and project the trace
+differences. Use Lemma~\ref{lem:proj} on the nonexceptional
+blocks and Lemma~\ref{lem:net} on the others. Modulo a constant
+vector we obtain
+\[
+           D=u+v+z,\qquad
+ \|u\|_1\le2k/\cos(\pi/p),\quad
+ v\in\cV_p,\quad\|z\|_1=o(p).
+\]
+Testing against the corresponding $w$ from
+Lemma~\ref{lem:test} gives
+\[
+              2s-o(p)\le 2k/\cos(\pi/p)+o(p)
+                          \le 2d(W)/\cos(\pi/p)+o(p).
+\]
+The tests are simultaneous over all decompositions, so the
+lower bound holds for the minimum as well. Together with the
+matching construction this proves the theorem.
+\end{proof}
+
+\section{Examples and scope}
+The accompanying \texttt{support\_certificate.py} takes a tuple
+and gives a certificate consisting only of pairs $(a,b)$ for the
+rank-one systems in Section 2. It processes each possible sum in
+turn, taking as many quadruples of that sum as possible, then
+uses the residual construction. The verifier recomputes all end
+multiplicities, inverse pairing of interior exponents, parity
+and the height in every unit order. The greedy rule is for
+finite examples. We use the matching theorem, with no assertion
+of asymptotic optimality for this particular rule.
+
+The test enumerates all $126123$ ordered sum-zero tuples in
+degrees three through seven. Here are also the individual
+examples produced with the fixed random seed of the script.
+The columns $r,d$ are the unmatched count per side and the
+actual defect. The last two columns are the certified support
+step on every smooth member and the very general Hodge step.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$&$s$&$H$&$r$&$d$&support&Hodge\\
+\midrule
+101&29&18&3&30&35&41\\
+200&60&21&8&67&66&89\\
+401&153&48&9&158&121&176\\
+600&222&63&10&231&184&268\\
+809&291&66&9&298&255&371\\
+1009&376&78&14&388&310&465\\
+1600&587&99&25&611&494&750\\
+2027&749&118&17&764&631&954\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The asymptotic results do not require the numerical examples.
+They leave open both the equality of the filtrations in
+general and the best possible defect distribution in composite
+degrees. At prime degrees the obstruction uses only an end
+trace. In composite degrees the rational relations among the
+roots are richer and the test against a centered vector alone
+would be insufficient.
+
+\begin{thebibliography}{99}
+\bibitem{DP} M. Delcourt and L. Postle,
+\emph{Finding an almost perfect matching in a hypergraph
+avoiding forbidden submatchings}, \arx{2204.08981}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{GT} R. M. Guralnick and P. H. Tiep,
+\emph{Symmetric powers and a problem of Koll\'ar and Larsen},
+\arx{0810.0853}.
+\bibitem{Age} R. M. Guralnick and P. H. Tiep,
+\emph{A problem of Koll\'ar and Larsen on finite linear groups
+and crepant resolutions}, \arx{1009.2535}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\href{https://web.math.princeton.edu/~nmk/dworkfamilyfinal.pdf}{Author's copy}.
+\bibitem{LS} V. Landazuri and G. M. Seitz,
+\emph{On the minimal degrees of projective representations of
+the finite Chevalley groups}, J. Algebra 32 (1974), 418--443.
+\bibitem{NP} N. Nikolov and L. Pyber, \emph{Product decompositions
+of quasirandom groups and a Jordan type theorem},
+\arx{math/0703343}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note, 30 December
+2026, \texttt{papers/ghc-dwork-support}.
+\bibitem{QR} \emph{Geometric coniveau for quadratic residues
+in Dwork pencils}, companion research note, 30 December 2026,
+\texttt{papers/ghc-quadratic-residue-support}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
