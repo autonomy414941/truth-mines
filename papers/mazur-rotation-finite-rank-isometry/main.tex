@@ -837,7 +837,7 @@ The principal mathematical results and supporting constructions in Sections~\ref
 \end{center}
 The package comprises 5 modules totaling 1,776 lines, independent of all other project modules (importing only Mathlib externally):
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
-  \item \code{InvariantForm.lean} (254 lines): Hausdorff-measure quantitative Auerbach theorem (\code{auerbachConst}), bounded-group invariant form, subspace restriction, and symmetric-operator eigenvectors;
+  \item \code{InvariantForm.lean} (254 lines): Hausdorff-measure quantitative Auerbach theorem (\code{auerbachConst}), bounded-group invariant form, subspace restriction, and symmetric-operator eigenvectors (historical pin; in the current Core the latter theorem resides in \code{PositiveFormSpectral.lean});
   \item \code{AdjointPairs.lean} (389 lines): adjoint-pair submodules \code{pairsOn} and \code{adjointPairs}, dimension-dependent spectral bound, positivity, cancellation, uniqueness of adjoints, and minimal self-adjoint idempotents;
   \item \code{CornerForm.lean} (409 lines): corner pairs, scalar identity, isometry-compression and corner-subspace bounds, uniform bound, and existence of the corner form \code{IsCornerForm};
   \item \code{ConvexTransitive.lean} (544 lines): graph submodule \code{formPairs}, positive-idempotent extension, Cauchy--Schwarz, orbit-hull comparability, dense extension \code{exists_invariant_form}, maximal-norm reflection theorem, and real convex-transitive theorem;

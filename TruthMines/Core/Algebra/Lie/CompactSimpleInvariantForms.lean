@@ -17,8 +17,7 @@ module with its dual, producing a symmetric operator commuting with
 the action; its nonzero eigenspace is a Lie submodule.
 
 For the native simple adjoint representation this gives uniqueness
-of the invariant symmetric form in compact type. Invariant real
-linear functionals on a simple real Lie algebra also vanish.
+of the invariant symmetric form in compact type.
 -/
 
 @[expose] public section
@@ -29,24 +28,6 @@ namespace TruthMines.Core.Algebra.Lie
 
 variable {L : Type*} [LieRing L] [LieAlgebra ℝ L]
     [LieAlgebra.IsSimple ℝ L]
-
-/-- Invariant linear functions on a simple real Lie algebra are zero. -/
-theorem invariant_linearMap_eq_zero (f : L →ₗ[ℝ] ℝ)
-    (hf : ∀ x y : L, f ⁅x, y⁆ = 0) : f = 0 := by
-  let I : LieIdeal ℝ L :=
-    { toSubmodule := f.ker
-      lie_mem := fun {x y} _ ↦ LinearMap.mem_ker.mpr (hf x y) }
-  rcases LieAlgebra.IsSimple.eq_bot_or_eq_top I with hI | hI
-  · exfalso
-    apply LieAlgebra.IsSimple.non_abelian ℝ (L := L)
-    constructor
-    intro x y
-    have hmem : ⁅x, y⁆ ∈ I := LinearMap.mem_ker.mpr (hf x y)
-    rw [hI] at hmem
-    simpa using hmem
-  · ext x
-    have hmem : x ∈ I := by rw [hI]; exact LieSubmodule.mem_top x
-    exact LinearMap.mem_ker.mp hmem
 
 section Irreducible
 
