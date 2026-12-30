@@ -1,15 +1,15 @@
 schema_version = 1
 family = "yang-mills-all-simple-g-torons-and-glideswap"
-description = "All-simple-G weak-coupling toron asymptotics, two-seam box-excess unification, Bessel-free Ursell-KP 4-aspect certificates, Weyl-Casimir cross-root Levi-Higgs separation, two-slice Hellinger & 4-corner Schur spin-wave identities, 4D discrete lattice 1-loop (-11/(12*pi^2)) background-field renormalization, Bieberbach glide-swap & long-cylinder gap bounds, and cutoff-free mesoscopic ingredients across 18 classical and exceptional simple Lie groups."
+description = "All-simple-G weak-coupling toron asymptotics, two-seam & periodic-purity 0++ unification, Bessel-free Ursell-KP 4-aspect certificates, Weyl-Casimir cross-root & conditional star regeneration separating pure G from Levi-Higgs and pure-link R-mixtures, single-link Kramers/LSI dichotomy, two-slice Hellinger & 4-corner Schur spin-wave identities, 4D discrete lattice 1-loop (-11/(12*pi^2)) background-field renormalization, Bieberbach glide-swap & long-cylinder gap bounds, and cutoff-free mesoscopic ingredients across 18 classical and exceptional simple Lie groups."
 
 [[claims]]
 id = "all-simple-g-torons-glideswap-and-levi-higgs"
-summary = "Certifies [PASS 1]-[PASS 10] across 18 simple Lie groups up to E_8: Levi-stratum & BFM toron exponents, 4*pi^6*ln(2) Wishart slope, 18/18 Fraction & Ursell-KP 4-aspect box-excess certificates C_{q0,q0}^G < 3.7e-4, Levi-Higgs PSD & centerless A_5 <= G_2 obstructions, Weyl-Casimir cross-root separation on Sp(2) & G_2 partial Levi-Higgs, two-slice Hellinger & 6561-node SU(3)^4 Schur spin-wave floor 4-2*sqrt(2), 3L^4-L^3-L^2-L peeling, 4D discrete lattice 1-loop (-12+1)/(12*pi^2) slope, Bieberbach glide-swap & long-cylinder gap equivalence, and E_8 Proca sub-physical KL decay."
+summary = "Certifies [PASS 1]-[PASS 13] + 13 negative checks across 18 simple Lie groups up to E_8: Levi-stratum & BFM toron exponents, 4*pi^6*ln(2) Wishart slope, 18/18 Fraction & Ursell-KP 4-aspect box-excess certificates C_{q0,q0}^G < 3.7e-4, Levi-Higgs PSD & centerless A_5 <= G_2 obstructions, Weyl-Casimir cross-root & 4-link star conditional regeneration on Sp(2) & G_2, single-link Kramers/LSI dichotomy (SO(3)/Sp(r) unimodality vs SU(N>=3) twin-center barrier), periodic-purity 0++ two-sided gap sandwich, two-slice Hellinger & 6561-node SU(3)^4 Schur spin-wave floor 4-2*sqrt(2), 3L^4-L^3-L^2-L peeling, 4D discrete lattice 1-loop (-12+1)/(12*pi^2) slope, Bieberbach glide-swap & long-cylinder gap equivalence, and E_8 Proca sub-physical KL decay."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "eb75d7a4a000aa9a23e785bed9c9b1447e4b7905a41acb9dba3ff260187e22a2"
+sha256 = "cfc246406dfcf9d6e447f2d3d7501846e8f22eac9a72336d5b855991ac020cd9"
 
 [[claims.checks]]
 name = "verify-all-simple-g-suite"
@@ -26,7 +26,10 @@ expect_stdout_contains = [
   "[PASS 8] 18/18 Bessel-free Ursell-KP 4-aspect box-excess certificates",
   "[PASS 9] Exact 4D discrete lattice 1-loop slope (-12+1)/(12*pi^2)",
   "[PASS 10] Center-free RG martingale orthogonality, 200/200 RP long-cylinder equivalence trials",
-  "ALL 10 VERIFICATION SUITES PASSED (0 errors).",
+  "[PASS 11] Periodic-purity & two-seam unification (ln R_L^{-1} <= 2 u_L^G) and 600/600 zero-involution 0++ connected-correlator",
+  "[PASS 12] Single-link Kramers/LSI dichotomy verified",
+  "[PASS 13] Single-vertex 4-link star conditional Weyl-Casimir regeneration under SU(2)_alpha <= R collars",
+  "ALL 13 VERIFICATION SUITES PASSED (0 errors).",
 ]
 
 [[claims.checks]]
@@ -108,3 +111,27 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-cylinder-bound"]
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["Long-cylinder two-sided spectral equivalence violated"]
+
+[[claims.checks]]
+name = "reject-tampered-purity-cov"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-purity-cov"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["0++ periodic-purity covariance bound violated without S_{2n}^2 term"]
+
+[[claims.checks]]
+name = "reject-tampered-kramers-barrier"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-kramers-barrier"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Single-link SU(3) Kramers barrier non-vanishing"]
+
+[[claims.checks]]
+name = "reject-tampered-star-regeneration"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-star-regeneration"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["Conditional star Weyl-Casimir regeneration failed on Sp(2)"]

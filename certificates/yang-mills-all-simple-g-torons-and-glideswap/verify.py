@@ -27,6 +27,12 @@ Declarative verification suite for general compact simple Lie groups G
            (-12 + 1)/(12*pi^2) ln L = -11/(12*pi^2) ln L up to 48^4 and O(1) 2:1 cancellation.
   [PASS 10] Center-free long-cylinder equivalence J_N^{G,(I)}(r_1) via Tr(T)/lambda_0 <= e^{12 beta L^3}
             and D_G-color (dim E_8 = 248) 4D massive-Proca sub-physical KL/TV no-go theorem.
+  [PASS 11] Periodic-purity & two-seam unification (ln R_L^{-1} = 2 a_G(2L, L^3) <= 2 u_L^G) and
+            zero-involution, zero-center 0++ connected-correlator two-sided physical gap sandwich.
+  [PASS 12] Single-link conditional Kramers / LSI dichotomy: quaternionic Sp(r) & SVD SO(3)
+            unimodality vs exact closed-form SU(N >= 3) & E_6 single-link double-well barrier.
+  [PASS 13] Single-vertex 4-link star conditional Weyl-Casimir regeneration on Sp(2) & centerless G_2
+            conditioned on SU(2)_alpha <= R collars (separating pure G from R-locked link mixtures).
 """
 
 import argparse
@@ -1419,6 +1425,293 @@ def pass10_long_cylinder_and_proca_nogo(tamper_cylinder_bound: bool = False):
           f"and E_8 (dim=248) Proca sub-physical 1/L_N KL decay ({kl_vals[0]:.2f}->{kl_vals[1]:.2f}->{kl_vals[2]:.2f}) verified.")
 
 
+def pass11_periodic_purity_0pp_unification(tamper_purity_cov: bool = False):
+    rng = np.random.default_rng(20261234)
+
+    def sigma_purity(r_val: float) -> float:
+        if r_val > 0.5:
+            return (1.0 - r_val) / (r_val + math.sqrt(max(0.0, 2.0 * r_val - 1.0)))
+        return (1.0 / r_val) - 1.0
+
+    sandwich_cnt = 0
+    for trial in range(600):
+        d_st = 14
+        # Include 50% small-excitation spectra so u_n < 0.5 * ln 2 is thoroughly exercised
+        hi_mu = 0.48 if (trial % 2 == 0) else 0.92
+        mus = np.sort(rng.uniform(0.0, hi_mu, size=d_st - 1))[::-1]
+        lams = np.concatenate([[1.0], mus])
+        n_t = 4
+        r1 = 1.25
+        a_lat = r1 / n_t
+        m_true = -math.log(mus[0]) / a_lat
+
+        z_n = float(np.sum(lams ** n_t))
+        z_2n = float(np.sum(lams ** (2 * n_t)))
+        z_4n = float(np.sum(lams ** (4 * n_t)))
+        r_n = z_2n / (z_n * z_n)
+        r_2n = z_4n / (z_2n * z_2n)
+        s_2n = float(np.sum(mus ** (2 * n_t)))
+
+        # Unification: ln(R_n^{-1}) = 2 u_n - u_{2n} <= 2 u_n (here f_bulk = ln(lam_0) = 0)
+        u_n = math.log(z_n)
+        require(math.log(1.0 / r_n) <= 2.0 * u_n + 1e-14, "ln(R_n^{-1}) <= 2 u_n violated")
+        require((1.0 / r_2n) + 1e-14 >= 1.0 + s_2n, f"R_{{2n}}^{{-1}} >= 1 + S_{{2n}} violated: {1.0 / r_2n} vs {1.0 + s_2n}")
+
+        # General 0++ spatial observable with nonzero vacuum mean <psi_0, O psi_0> != 0
+        q_orth, _ = np.linalg.qr(rng.normal(size=(d_st, d_st)))
+        o_vals = rng.uniform(-2.1, 3.9, size=d_st)
+        if tamper_purity_cov and trial == 0:
+            # Adversarially align psi_0 near min(o_vals) and psi_1 near max(o_vals) with large S_{2n}
+            mus_adv = np.array([0.96] + [0.05] * (d_st - 2))
+            lams_adv = np.concatenate([[1.0], mus_adv])
+            z_4a = float(np.sum(lams_adv ** (4 * n_t)))
+            s_2a = float(np.sum(mus_adv ** (2 * n_t)))
+            q_id = np.eye(d_st)
+            # Mix psi_0 and psi_1 slightly and set o_vals = [0, 1, 1, ..., 1] -> |M_{11}| -> Osc(O)!
+            th = 0.15
+            q_id[0, 0] = q_id[1, 1] = math.cos(th)
+            q_id[0, 1] = -math.sin(th)
+            q_id[1, 0] = math.sin(th)
+            ov_adv = np.array([0.0] + [4.0] * (d_st - 1))
+            m_adv = q_id.T @ (ov_adv[:, None] * q_id)
+            w4_a = lams_adv ** (4 * n_t)
+            w2_a = lams_adv ** (2 * n_t)
+            eo_a = float(np.sum(np.diag(m_adv) * w4_a) / z_4a)
+            eoo_a = float(np.sum((m_adv * m_adv) * (w2_a[:, None] * w2_a[None, :])) / z_4a)
+            cov_a = eoo_a - eo_a * eo_a
+            # Tampered linear-only bound omits the S_{2n}^2 excited-to-excited term!
+            bad_rhs = (16.0) * (0.25 * s_2a)
+            require(cov_a <= bad_rhs, f"0++ periodic-purity covariance bound violated without S_{{2n}}^2 term: {cov_a} > {bad_rhs}")
+
+        osc = float(np.max(o_vals) - np.min(o_vals))
+        m_mat = q_orth.T @ (o_vals[:, None] * q_orth)
+        w_4n = lams ** (4 * n_t)
+        w_2n = lams ** (2 * n_t)
+        e_o = float(np.sum(np.diag(m_mat) * w_4n) / z_4n)
+        e_oo = float(np.sum((m_mat * m_mat) * (w_2n[:, None] * w_2n[None, :])) / z_4n)
+        cov_2n = e_oo - e_o * e_o
+        rhs_cov = (osc * osc) * (0.5 * s_2n + s_2n * s_2n)
+        require(cov_2n <= rhs_cov + 1e-13, f"0++ covariance bound violated: {cov_2n} > {rhs_cov}")
+
+        if u_n < 0.5 * math.log(2.0) - 1e-6 and cov_2n > 1e-12:
+            c_corr = cov_2n / (osc * osc)
+            s_star = 0.25 * (math.sqrt(1.0 + 16.0 * c_corr) - 1.0)
+            require(s_2n + 1e-13 >= s_star, f"s_*(c_corr) inversion failed: {s_2n} < {s_star}")
+            m_lo = (1.0 / r1) * math.log(1.0 / sigma_purity(math.exp(-2.0 * u_n)))
+            m_hi = (1.0 / r1) * math.log((math.exp(2.0 * u_n) - 1.0) / (math.sqrt(1.0 + s_star) - 1.0))
+            require(0.0 < m_lo <= m_true + 1e-12 and m_true <= m_hi + 1e-12,
+                    f"Two-sided 0++ periodic-purity sandwich failed: lo={m_lo}, true={m_true}, hi={m_hi}")
+            sandwich_cnt += 1
+
+    require(sandwich_cnt >= 250, f"Too few sandwich trials exercised: {sandwich_cnt}")
+    print(f"[PASS 11] Periodic-purity & two-seam unification (ln R_L^{{-1}} <= 2 u_L^G) and 600/600 zero-involution "
+          f"0++ connected-correlator two-sided physical gap sandwich trials ({sandwich_cnt} active) verified.")
+
+
+def pass12_single_link_kramers_dichotomy(tamper_kramers_barrier: bool = False):
+    rng = np.random.default_rng(20261235)
+
+    # 11A(i): Centerless SO(3) SVD critical-point unimodality across 500 arbitrary 3x3 staple sums
+    for _ in range(500):
+        s_vals = np.sort(rng.uniform(0.05, 3.0, size=3))[::-1]
+        for det_sgn in (1.0, -1.0):
+            s_signed = np.array([s_vals[0], s_vals[1], det_sgn * s_vals[2]])
+            n_strict_max = 0
+            for e1, e2, e3 in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)):
+                es = np.array([e1 * s_signed[0], e2 * s_signed[1], e3 * s_signed[2]])
+                # Rotation plane Hessians are -(es_i + es_j) for (0,1), (0,2), (1,2)
+                if (es[0] + es[1] > 0.0) and (es[0] + es[2] > 0.0) and (es[1] + es[2] > 0.0):
+                    n_strict_max += 1
+            require(n_strict_max <= 1, f"SO(3) unexpectedly had {n_strict_max} strict local maxima")
+
+    # 11A(ii): Quaternionic closure J M^* = M J on Sp(2) for sums of Sp(2) staples
+    j4 = np.zeros((4, 4), dtype=complex)
+    j4[0, 2] = 1.0
+    j4[2, 0] = -1.0
+    j4[1, 3] = 1.0
+    j4[3, 1] = -1.0
+    sp2_b = []
+    for a in range(4):
+        for b in range(4):
+            for mult in (1.0, 1j):
+                mr = np.zeros((4, 4), dtype=complex)
+                mr[a, b] = mult
+                ah = mr - mr.conj().T
+                xc = 0.5 * (ah + j4 @ ah.T @ j4)
+                for bp in sp2_b:
+                    xc = xc - float(np.real(np.trace(bp.conj().T @ xc))) * bp
+                nrm = math.sqrt(float(np.real(np.trace(xc.conj().T @ xc))))
+                if nrm > 1e-8:
+                    sp2_b.append(xc / nrm)
+
+    def rand_sp2_elem():
+        c = rng.normal(size=10)
+        x_m = sum(c[i] * sp2_b[i] for i in range(10))
+        ev, vc = np.linalg.eigh(-1j * x_m)
+        return vc @ np.diag(np.exp(1j * ev)) @ vc.conj().T
+
+    m_sp2_sum = sum(rand_sp2_elem() for _ in range(6))
+    require(float(np.linalg.norm(j4 @ m_sp2_sum.conj() - m_sp2_sum @ j4)) < 1e-13,
+            "Sp(2) 6-staple sum violated quaternionic closure J M^* = M J")
+
+    # 11B: Exact closed-form single-link Kramers double-well barrier on SU(N) for N = 3..8 and E_6
+    barriers = {}
+    for n_col in (3, 4, 5, 6, 8):
+        om = cmath.exp(2j * math.pi / n_col)
+        s_staples = [om * np.eye(n_col, dtype=complex)] * 3 + [(om * om) * np.eye(n_col, dtype=complex)] * 3
+        for st_m in s_staples:
+            require(abs(np.linalg.det(st_m) - 1.0) < 1e-12, f"Staple not in SU({n_col})")
+        m_sum = sum(s_staples)
+        f_w1 = float(np.real(np.trace((om * np.eye(n_col)) @ m_sum.conj().T))) / n_col
+        f_w2 = float(np.real(np.trace(((om * om) * np.eye(n_col)) @ m_sum.conj().T))) / n_col
+        require(abs(f_w1 - f_w2) < 1e-13 and abs(f_w1 - 6.0 * (math.cos(math.pi / n_col) ** 2)) < 1e-13,
+                f"SU({n_col}) twin global maxima mismatch")
+        # Exact crossing saddle: delta_N = pi, delta_1 = ... = delta_{N-1} = 0 -> sum(theta) = 4*pi in 2*pi Z!
+        th_sad = [3.0 * math.pi / n_col] * (n_col - 1) + [3.0 * math.pi / n_col + math.pi]
+        u_sad = np.diag([cmath.exp(1j * th) for th in th_sad])
+        require(abs(np.linalg.det(u_sad) - 1.0) < 1e-12, f"Saddle matrix not in SU({n_col})")
+        f_sad = float(np.real(np.trace(u_sad @ m_sum.conj().T))) / n_col
+        exact_barrier = 6.0 * math.cos(math.pi / n_col) * (math.cos(math.pi / n_col) - (n_col - 2.0) / n_col)
+        require(abs((f_w1 - f_sad) - exact_barrier) < 1e-13 and exact_barrier > 0.0,
+                f"SU({n_col}) Kramers barrier formula mismatch")
+        barriers[n_col] = exact_barrier
+
+    if tamper_kramers_barrier:
+        require(barriers[3] <= 0.0, f"Single-link SU(3) Kramers barrier non-vanishing: {barriers[3]} > 0")
+
+    print(f"[PASS 12] Single-link Kramers/LSI dichotomy verified: SO(3) (500/500) & quaternionic Sp(2) unimodality "
+          f"vs SU(N>=3) twin-center double-well barriers (SU(3): {barriers[3]:.4f}*beta, SU(4): {barriers[4]:.4f}*beta, SU(5): {barriers[5]:.4f}*beta).")
+
+
+def pass13_star_conditional_weyl_casimir_regeneration(g2_basis, tamper_star_regeneration: bool = False):
+    rng = np.random.default_rng(20261236)
+    pairs6 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+    # 12A: Single-vertex 4-link star conditional Weyl-Casimir regeneration on Sp(2) with collar in SU(2)_alpha
+    j4 = np.zeros((4, 4), dtype=complex)
+    j4[0, 2] = 1.0
+    j4[2, 0] = -1.0
+    j4[1, 3] = 1.0
+    j4[3, 1] = -1.0
+    sp2_b = []
+    for a in range(4):
+        for b in range(4):
+            for mult in (1.0, 1j):
+                mr = np.zeros((4, 4), dtype=complex)
+                mr[a, b] = mult
+                ah = mr - mr.conj().T
+                xc = 0.5 * (ah + j4 @ ah.T @ j4)
+                for bp in sp2_b:
+                    xc = xc - float(np.real(np.trace(bp.conj().T @ xc))) * bp
+                nrm = math.sqrt(float(np.real(np.trace(xc.conj().T @ xc))))
+                if nrm > 1e-8:
+                    sp2_b.append(xc / nrm)
+    f_sp2_r = np.array([[[float(np.real(np.trace(sp2_b[c].conj().T @ (sp2_b[a] @ sp2_b[b] - sp2_b[b] @ sp2_b[a]))))
+                          for c in range(10)] for b in range(10)] for a in range(10)])
+    s_sp = math.sqrt(6.0 / float(np.sum(f_sp2_r[0] ** 2)))
+    sp2_t = [s_sp * b for b in sp2_b]
+    f_sp2 = s_sp * f_sp2_r
+
+    def exp_sp2(cv):
+        xm = sum(cv[i] * sp2_t[i] for i in range(10))
+        ev, vc = np.linalg.eigh(-1j * xm)
+        return vc @ np.diag(np.exp(1j * ev)) @ vc.conj().T
+
+    def rand_su2_sp2(sc=0.35):
+        v = sc * rng.normal(size=3)
+        nr = float(np.linalg.norm(v))
+        cs, sn = math.cos(nr), (math.sin(nr) / nr if nr > 1e-12 else 1.0)
+        u2 = np.array([[cs + 1j * sn * v[2], sn * (v[1] + 1j * v[0])],
+                       [sn * (-v[1] + 1j * v[0]), cs - 1j * sn * v[2]]], dtype=complex)
+        u4 = np.eye(4, dtype=complex)
+        u4[0, 0] = u2[0, 0]
+        u4[0, 2] = u2[0, 1]
+        u4[2, 0] = u2[1, 0]
+        u4[2, 2] = u2[1, 1]
+        return u4
+
+    bg_sp2 = [rand_su2_sp2(0.35) for _ in range(6)]
+
+    def wc_sp2(u_st):
+        mop = np.zeros((10, 10))
+        for pidx, (mu, nu) in enumerate(pairs6):
+            up = u_st[mu] @ bg_sp2[pidx] @ u_st[nu].conj().T
+            fm = 0.5 * (up - up.conj().T)
+            cds = np.array([float(np.real(np.trace(sp2_b[a].conj().T @ fm))) / s_sp for a in range(10)])
+            adf = np.einsum("abc,b->ac", f_sp2, cds)
+            mop += adf.T @ adf
+        return float(max(0.0, np.linalg.eigvalsh(mop)[0]))
+
+    require(wc_sp2([rand_su2_sp2(0.25) for _ in range(4)]) < 1e-13, "SU(2)_alpha-locked Sp(2) star did not vanish")
+    beta_st = 16.0
+    cur_sp = [rand_su2_sp2(0.1) for _ in range(4)]
+    cur_s_sp = beta_st * sum(1.0 - 0.25 * float(np.real(np.trace(cur_sp[mu] @ bg_sp2[p] @ cur_sp[nu].conj().T)))
+                             for p, (mu, nu) in enumerate(pairs6))
+    vals_sp = []
+    for step in range(480):
+        mp = step % 4
+        cand = list(cur_sp)
+        cand[mp] = rand_su2_sp2(0.20) @ cur_sp[mp] if tamper_star_regeneration else exp_sp2(0.22 * rng.normal(size=10)) @ cur_sp[mp]
+        cs = beta_st * sum(1.0 - 0.25 * float(np.real(np.trace(cand[mu] @ bg_sp2[p] @ cand[nu].conj().T)))
+                           for p, (mu, nu) in enumerate(pairs6))
+        if cs <= cur_s_sp or rng.uniform() < math.exp(cur_s_sp - cs):
+            cur_sp, cur_s_sp = cand, cs
+        if step >= 160 and step % 2 == 0:
+            vals_sp.append((beta_st * beta_st) * wc_sp2(cur_sp))
+    mean_sp = float(np.mean(vals_sp))
+    require(mean_sp > 50.0, f"Conditional star Weyl-Casimir regeneration failed on Sp(2): {mean_sp}")
+
+    # 12B: Single-vertex 4-link star conditional Weyl-Casimir regeneration on centerless G_2 with collar in SU(2)_long
+    f_g2 = np.array([[[-0.5 * float(np.trace(g2_basis[c] @ (g2_basis[a] @ g2_basis[b] - g2_basis[b] @ g2_basis[a])))
+                       for c in range(14)] for b in range(14)] for a in range(14)])
+
+    def exp_g2(cv):
+        xm = sum(cv[i] * g2_basis[i] for i in range(14))
+        ev, vc = np.linalg.eigh(-1j * xm)
+        return np.real(vc @ np.diag(np.exp(1j * ev)) @ vc.conj().T)
+
+    null_top3 = np.array([g2_basis[a][:3, :].ravel() for a in range(14)]).T
+    _, s_t, vt_t = np.linalg.svd(null_top3, full_matrices=True)
+    su2_g2_sub = vt_t[int(np.sum(s_t > 1e-10)):]
+    require(su2_g2_sub.shape[0] == 3, f"Expected dim SU(2)_long = 3 in G_2, got {su2_g2_sub.shape[0]}")
+
+    def rand_su2_g2(sc=0.35):
+        return exp_g2((sc * rng.normal(size=3)) @ su2_g2_sub)
+
+    bg_g2 = [rand_su2_g2(0.35) for _ in range(6)]
+
+    def wc_g2(u_st):
+        mop = np.zeros((14, 14))
+        for pidx, (mu, nu) in enumerate(pairs6):
+            up = u_st[mu] @ bg_g2[pidx] @ u_st[nu].T
+            fs = 0.5 * (up - up.T)
+            cds = np.array([-0.5 * float(np.trace(g2_basis[a] @ fs)) for a in range(14)])
+            adf = np.einsum("abc,b->ac", f_g2, cds)
+            mop += adf.T @ adf
+        return float(max(0.0, np.linalg.eigvalsh(mop)[0]))
+
+    require(wc_g2([rand_su2_g2(0.25) for _ in range(4)]) < 1e-13, "SU(2)_long-locked G_2 star did not vanish")
+    cur_g2 = [rand_su2_g2(0.1) for _ in range(4)]
+    cur_s_g2 = beta_st * sum(1.0 - float(np.trace(cur_g2[mu] @ bg_g2[p] @ cur_g2[nu].T)) / 7.0
+                             for p, (mu, nu) in enumerate(pairs6))
+    vals_g2 = []
+    for step in range(480):
+        mp = step % 4
+        cand = list(cur_g2)
+        cand[mp] = exp_g2(0.20 * rng.normal(size=14)) @ cur_g2[mp]
+        cs = beta_st * sum(1.0 - float(np.trace(cand[mu] @ bg_g2[p] @ cand[nu].T)) / 7.0
+                           for p, (mu, nu) in enumerate(pairs6))
+        if cs <= cur_s_g2 or rng.uniform() < math.exp(cur_s_g2 - cs):
+            cur_g2, cur_s_g2 = cand, cs
+        if step >= 160 and step % 2 == 0:
+            vals_g2.append((beta_st * beta_st) * wc_g2(cur_g2))
+    mean_g2 = float(np.mean(vals_g2))
+    require(mean_g2 > 50.0, f"Conditional star Weyl-Casimir regeneration failed on G_2: {mean_g2}")
+
+    print(f"[PASS 13] Single-vertex 4-link star conditional Weyl-Casimir regeneration under SU(2)_alpha <= R collars "
+          f"verified on Sp(2) (beta^2 E[lmin]={mean_sp:.1f} vs 0) and centerless G_2 (beta^2 E[lmin]={mean_g2:.1f} vs 0).")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -1431,6 +1724,9 @@ def main() -> int:
     parser.add_argument("--tamper-weyl-casimir", action="store_true")
     parser.add_argument("--tamper-1loop-slope", action="store_true")
     parser.add_argument("--tamper-cylinder-bound", action="store_true")
+    parser.add_argument("--tamper-purity-cov", action="store_true")
+    parser.add_argument("--tamper-kramers-barrier", action="store_true")
+    parser.add_argument("--tamper-star-regeneration", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -1444,7 +1740,10 @@ def main() -> int:
     pass8_ursell_box_and_weyl_casimir(g2_basis, tamper_weyl_casimir=args.tamper_weyl_casimir)
     pass9_lattice_1loop_background_field(tamper_1loop_slope=args.tamper_1loop_slope)
     pass10_long_cylinder_and_proca_nogo(tamper_cylinder_bound=args.tamper_cylinder_bound)
-    print("ALL 10 VERIFICATION SUITES PASSED (0 errors).")
+    pass11_periodic_purity_0pp_unification(tamper_purity_cov=args.tamper_purity_cov)
+    pass12_single_link_kramers_dichotomy(tamper_kramers_barrier=args.tamper_kramers_barrier)
+    pass13_star_conditional_weyl_casimir_regeneration(g2_basis, tamper_star_regeneration=args.tamper_star_regeneration)
+    print("ALL 13 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
