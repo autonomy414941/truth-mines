@@ -66,15 +66,15 @@ theorem fullHalfCoulombLinks_harmonicEmbedding (α : Fin 4) (M : ℕ)
   funext p
   unfold fullHalfCoulombLinks sliceLinkField
   by_cases h : p.2=α
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     simp [halvesToSliceData,halfPairHarmonicEmbedding,halfHarmonicEmbedding,
       harmonicEmbedding,transverseHarmonicExtend,h]
     have ht := (axialSliceTimeEquiv α M hL hM).symm (p.1 α)
     generalize (axialSliceTimeEquiv α M hL hM).symm (p.1 α) = t at *
     rcases t with (t|t)|t <;> rfl
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     unfold halvesToSliceData harmonicEmbedding transverseHarmonicExtend
-    rw [dif_neg h]
+    simp only [LinearMap.coe_mk,AddHom.coe_mk,dite_eq_right h]
     generalize (halfSliceTimeEquiv α M hL hM).symm (p.1 α) = t
     cases t <;> rfl
 

@@ -89,7 +89,7 @@ theorem actualRegulatedHalfPairing_fold (α : Fin 4) (M : ℕ) (hL : L α=2*M) (
   rw [reflectionFold_invariant α M hL hM side h]
   unfold actualRegulatedHalfPairing
   cases side
-  · simp_rw [Bool.false_eq_true,if_false,independentHalfBlock_fold_false α M hL hM e₀ A hA h]
-  · simp_rw [if_true,independentHalfBlock_fold_true α M hL hM e₀ A hA h]
+  · simp_rw [Bool.false_eq_true,ite_false,independentHalfBlock_fold_false α M hL hM e₀ A hA h]
+  · simp_rw [ite_true,independentHalfBlock_fold_true α M hL hM e₀ A hA h]
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

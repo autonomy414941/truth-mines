@@ -25,7 +25,7 @@ variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 def halfPairRawSquare (α : Fin 4) (M : ℕ) (d : CoulombHalfPair L α M) : ℝ :=
   halfRawSquare α M d.1 + halfRawSquare α M d.2
 
-private def halfAxialRawSquare (α : Fin 4) (M : ℕ) (d : CoulombHalfData L α M) : ℝ :=
+def halfAxialRawSquare (α : Fin 4) (M : ℕ) (d : CoulombHalfData L α M) : ℝ :=
   ∑ t, ∑ u : TransverseSite L α, (d.2 t).val u ^ 2
 
 private theorem halfRawSquare_parts (α : Fin 4) (M : ℕ) (d : CoulombHalfData L α M) :

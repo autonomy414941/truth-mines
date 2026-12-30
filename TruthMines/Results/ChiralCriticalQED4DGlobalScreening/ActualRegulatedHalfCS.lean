@@ -62,6 +62,7 @@ theorem actualRegulatedHalfPairing_CS (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM
     regulatedNeutralPairing_cauchySchwarz μ B hB w hw f g (fun t ↦ (hf t).1) (fun t ↦ (hg t).1)
       C' D' hC'0 hD'0 hC' hD'⟩
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- Each independent half block only sees strict-positive links, so
 changing its external field outside that half has no effect. -/
 theorem independentHalfBlock_congr (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
@@ -76,6 +77,7 @@ theorem independentHalfBlock_congr (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 
   unfold periodicLinks linkU1
   rw [Pi.add_apply,Pi.add_apply,hh p hp]
 
+omit [Fintype ι] [DecidableEq ι] in
 theorem independentHalfBlock_fold_true (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (e₀ : ℝ) (A : (Link4D L → ℂ) → Matrix ι ι ℂ)
     (hA : ∀ U V, (∀ p, AxisPosLink α M p → U p=V p) → A U=A V)
@@ -84,6 +86,7 @@ theorem independentHalfBlock_fold_true (α : Fin 4) (M : ℕ) (hL : L α=2*M) (h
       A (periodicLinks e₀ (positiveHalfExtension α M hL hM d+h)) :=
   independentHalfBlock_congr α M hL hM e₀ A hA _ _ (reflectionFold_of_pos α M h) d
 
+omit [Fintype ι] [DecidableEq ι] in
 theorem independentHalfBlock_fold_false (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (e₀ : ℝ) (A : (Link4D L → ℂ) → Matrix ι ι ℂ)
     (hA : ∀ U V, (∀ p, AxisPosLink α M p → U p=V p) → A U=A V)

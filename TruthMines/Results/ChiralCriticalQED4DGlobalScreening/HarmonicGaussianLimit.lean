@@ -32,6 +32,7 @@ variable {ι : Type*} [Fintype ι]
 def spreadingModeCoefficient (a : ι → ℝ) (n : ℕ) : ι → ℝ :=
   fun i ↦ a i / ((n+1 : ℕ) : ℝ)
 
+omit [Fintype ι] in
 theorem spreadingModeCoefficient_pos (a : ι → ℝ) (ha : ∀ i, 0<a i) (n : ℕ) :
     ∀ i, 0<spreadingModeCoefficient a n i := fun i ↦ div_pos (ha i) (by positivity)
 
@@ -50,7 +51,7 @@ theorem spreadingMode_fourier (a : ι → ℝ) (ha : ∀ i, 0<a i) (k : ι → �
       (Real.exp (-((n+1 : ℕ) : ℝ)*(modeSumVariance a ha k : ℝ)/2) : ℂ) := by
   unfold boundaryCharacter spreadingModeMeasure
   rw [modeSum_fourier _ (spreadingModeCoefficient_pos a ha n) k]
-  rw [← Complex.ofReal_exp]
+  rw [Complex.ofReal_exp]
   congr 1
   have hv :
       (modeSumVariance (spreadingModeCoefficient a n) (spreadingModeCoefficient_pos a ha n) k : ℝ) =
@@ -69,14 +70,14 @@ theorem modeSumVariance_pos_of_ne_zero (a : ι → ℝ) (ha : ∀ i, 0<a i) (k :
     (hk : k≠0) : 0<(modeSumVariance a ha k : ℝ) := by
   have hx : ∃ i, k i≠0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     apply hk
     funext i
     exact h i
   obtain ⟨i,hi⟩ := hx
   change 0<∑ j, k j^2*(2*a j)⁻¹
-  apply Finset.sum_pos' (fun j _ ↦ mul_nonneg (sq_nonneg _) (inv_nonneg.mpr (by positivity)))
-  exact ⟨i,Finset.mem_univ _,mul_pos (sq_pos_of_ne_zero hi) (inv_pos.mpr (by positivity))⟩
+  apply Finset.sum_pos' (fun j _ ↦ mul_nonneg (sq_nonneg _) (inv_nonneg.mpr (mul_nonneg (by norm_num) (ha j).le)))
+  exact ⟨i,Finset.mem_univ _,mul_pos (sq_pos_of_ne_zero hi) (inv_pos.mpr (mul_pos two_pos (ha i)))⟩
 
 theorem spreadingMode_character_tendsto (a : ι → ℝ) (ha : ∀ i, 0<a i) (k : ι → ℝ) :
     Tendsto (fun n ↦ ∫ x, boundaryCharacter k x ∂spreadingModeMeasure a n) atTop
@@ -85,15 +86,17 @@ theorem spreadingMode_character_tendsto (a : ι → ℝ) (ha : ∀ i, 0<a i) (k 
   by_cases h : k=0
   · subst k
     simp_rw [spreadingMode_fourier a ha]
-    have hz : (modeSumVariance a ha (0 : ι → ℝ) : ℝ)=0 := by simp [modeSumVariance]
+    have hz : (modeSumVariance a ha (0 : ι → ℝ) : ℝ)=0 := by
+      change (∑ i, (0 : ℝ)^2 * (positiveModeVariance (a i) (ha i) : ℝ))=0
+      simp
     simp [hz]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     simp_rw [spreadingMode_fourier a ha]
     have hv := modeSumVariance_pos_of_ne_zero a ha k h
     have ht : Tendsto (fun n : ℕ ↦ ((n+1:ℕ):ℝ)) atTop atTop :=
       tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
     have hm : Tendsto (fun n : ℕ ↦ -(modeSumVariance a ha k : ℝ)/2 * ((n+1:ℕ):ℝ)) atTop atBot :=
-      (tendsto_const_mul_atTop_of_neg (by linarith : -(modeSumVariance a ha k : ℝ)/2<0)).comp ht
+      (tendsto_const_mul_atBot_of_neg (by linarith : -(modeSumVariance a ha k : ℝ)/2<0)).2 ht
     have hlim := Complex.continuous_ofReal.continuousAt.tendsto.comp (Real.tendsto_exp_atBot.comp hm)
     simpa only [Function.comp_def, Complex.ofReal_zero, show ∀ n:ℕ,
       -(modeSumVariance a ha k : ℝ)/2*((n+1:ℕ):ℝ)=
@@ -121,8 +124,10 @@ theorem spreadingMode_finiteFourier_tendsto (a : ι → ℝ) (ha : ∀ i, 0<a i)
     constructor
     · intro he
       funext i
-      exact_mod_cast congrFun he i
+      have h0 : (m j i : ℝ)=0 := by simpa using congrFun he i
+      exact_mod_cast h0
     · intro he
+      funext i
       simp [he]
   simpa only [hz] using tendsto_const_nhds.mul
     (spreadingMode_character_tendsto a ha (fun i ↦ (m j i : ℝ)))

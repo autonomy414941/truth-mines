@@ -24,6 +24,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem torusSiteOfZ4_reflect (α : Fin 4) (x : SiteZ4) :
     torusSiteOfZ4 L (linkReflectSiteZ4 α x) = axisReflectSite α (torusSiteOfZ4 L x) := by
   funext μ
@@ -32,6 +33,7 @@ theorem torusSiteOfZ4_reflect (α : Fin 4) (x : SiteZ4) :
     simp [torusSiteOfZ4,linkReflectSiteZ4,axisReflectSite]
   · simp [torusSiteOfZ4,linkReflectSiteZ4,axisReflectSite,h]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem torusSiteOfZ4_unshift (α : Fin 4) (x : SiteZ4) :
     torusSiteOfZ4 L (unshiftSiteZ4 x α) = unshiftSite (torusSiteOfZ4 L x) α := by
   funext μ
@@ -40,6 +42,7 @@ theorem torusSiteOfZ4_unshift (α : Fin 4) (x : SiteZ4) :
     simp [torusSiteOfZ4,unshiftSiteZ4,unshiftSite]
   · simp [torusSiteOfZ4,unshiftSiteZ4,unshiftSite,h]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem torusPlaquetteConfigZ4_reflection (α : Fin 4) (A : NoncompactGaugeConfig L) :
     reflectPlaquetteConfigZ4 α (torusPlaquetteConfigZ4 A) =
       torusPlaquetteConfigZ4 (axisReflectReal α A) := by
@@ -50,11 +53,14 @@ theorem torusPlaquetteConfigZ4_reflection (α : Fin 4) (A : NoncompactGaugeConfi
   · simp [h,torusSiteOfZ4_unshift,torusSiteOfZ4_reflect]
   · simp [h,torusSiteOfZ4_reflect]
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem axisPosLink_at_interior (α : Fin 4) (M : ℕ) (x : Site4D L)
     (hx1 : 1≤(x α).val) (hxM : (x α).val<M) (μ : Fin 4) :
     AxisPosLink α M (x,μ) := by
-  unfold AxisPosLink
-  split_ifs <;> omega
+  change (if μ=α then 1≤(x α).val ∧ (x α).val<M else 1≤(x α).val ∧ (x α).val≤M)
+  split_ifs
+  · exact ⟨hx1,hxM⟩
+  · exact ⟨hx1,hxM.le⟩
 
 private theorem axisPosLink_shifted_interior (α : Fin 4) (M : ℕ)
     (hL : L α=2*M) (hM : 2≤M) (x : Site4D L)
@@ -63,8 +69,8 @@ private theorem axisPosLink_shifted_interior (α : Fin 4) (M : ℕ)
   by_cases h : μ=α
   · subst μ
     unfold AxisPosLink
-    simp only [if_neg (Ne.symm hne),shiftSite,Function.update_self]
-    letI : Fact (1<L α) := ⟨by omega⟩
+    simp only [ite_eq_right (Ne.symm hne),shiftSite,Function.update_self]
+    let : Fact (1<L α) := ⟨by omega⟩
     rw [ZMod.val_add,ZMod.val_one,Nat.mod_eq_of_lt (by omega)]
     omega
   · have he : (shiftSite x μ) α=x α := by simp [shiftSite,Ne.symm h]
@@ -80,9 +86,10 @@ theorem fieldStrength_congr_positive (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM 
   · subst ν
     simp [fieldStrength]
   · unfold fieldStrength fwdDiff
+    dsimp only
     rw [hAB _ (axisPosLink_shifted_interior α M hL hM x hx1 hxM μ ν h),
       hAB _ (axisPosLink_at_interior α M x hx1 hxM ν),
-      hAB _ (axisPosLink_shifted_interior α M hL hM x hx1 hxM ν μ h.symm),
+      hAB _ (axisPosLink_shifted_interior α M hL hM x hx1 hxM ν μ (Ne.symm h)),
       hAB _ (axisPosLink_at_interior α M x hx1 hxM μ)]
 
 /-- Every actual cylinder specified in the frozen public claim

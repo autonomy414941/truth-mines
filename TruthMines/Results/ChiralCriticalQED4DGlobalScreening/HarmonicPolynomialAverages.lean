@@ -31,7 +31,7 @@ def fullAngleMeasure : Measure ℝ :=
 instance fullAngleMeasure_isProbability : IsProbabilityMeasure fullAngleMeasure := by
   refine ⟨?_⟩
   rw [fullAngleMeasure,Measure.smul_apply,Measure.restrict_apply MeasurableSet.univ,
-    Set.univ_inter,Real.volume_Ico,sub_zero,← ENNReal.ofReal_mul (inv_nonneg.mpr (by positivity))]
+    Set.univ_inter,Real.volume_Ico,sub_zero,smul_eq_mul,← ENNReal.ofReal_mul (inv_nonneg.mpr (by positivity))]
   rw [inv_mul_cancel₀ (by positivity : 2*Real.pi≠0),ENNReal.ofReal_one]
 
 theorem fullAngleMeasure_integral_harmonic (n : ℤ) :
@@ -69,8 +69,8 @@ theorem fullAngleProduct_integral_character (m : ι → ℤ) :
       funext i
       exact hh i
     obtain ⟨i,hi⟩ := hi
-    rw [if_neg h]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+    rw [ite_eq_right h]
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 /-- Character homomorphism on the actual frequency lattice. -/
 def harmonicFrequencyHom : Multiplicative (ι → ℤ) →* ((ι → ℝ) → ℂ) where
@@ -79,10 +79,13 @@ def harmonicFrequencyHom : Multiplicative (ι → ℤ) →* ((ι → ℝ) → �
   map_mul' m n := by
     funext x
     unfold boundaryCharacter
+    simp only [Pi.mul_apply]
     rw [← Complex.exp_add]
     congr 1
-    simp only [Multiplicative.toAdd_mul,Pi.add_apply,Int.cast_add,add_mul,Finset.sum_add_distrib,
-      Complex.ofReal_add,add_mul]
+    change (((∑ i, ((m.toAdd+n.toAdd) i : ℝ)*x i : ℝ) : ℂ)*Complex.I) =
+      ((∑ i, (m.toAdd i : ℝ)*x i : ℝ) : ℂ)*Complex.I+
+        ((∑ i, (n.toAdd i : ℝ)*x i : ℝ) : ℂ)*Complex.I
+    simp only [Pi.add_apply,Int.cast_add,add_mul,Finset.sum_add_distrib,Complex.ofReal_add]
 
 /-- Evaluation of the ordinary additive monoid algebra. -/
 def harmonicPolynomialEval :
@@ -99,8 +102,10 @@ theorem harmonicPolynomial_constant (c : ℂ) :
 theorem harmonicPolynomial_character (m : ι → ℤ) :
     boundaryCharacter (fun i ↦ (m i : ℝ)) ∈ harmonicPolynomialSpace (ι := ι) := by
   refine ⟨AddMonoidAlgebra.single m 1,?_⟩
+  change harmonicPolynomialEval (AddMonoidAlgebra.single m 1) = _
   rw [harmonicPolynomialEval, AddMonoidAlgebra.lift_single]
-  simp [harmonicFrequencyHom]
+  rw [one_smul]
+  rfl
 
 theorem harmonicPolynomialEval_apply (p : AddMonoidAlgebra ℂ (ι → ℤ)) (x : ι → ℝ) :
     harmonicPolynomialEval p x =
@@ -119,6 +124,8 @@ theorem harmonicPolynomial_gaussian_tendsto (a : ι → ℝ) (ha : ∀ i, 0<a i)
       (𝓝 (∫ x, f x ∂fullAngleProduct ι)) := by
   classical
   obtain ⟨p,rfl⟩ := hf
+  change Tendsto (fun n ↦ ∫ x, harmonicPolynomialEval p x ∂spreadingModeMeasure a n) atTop
+    (𝓝 (∫ x, harmonicPolynomialEval p x ∂fullAngleProduct ι))
   have he : (∫ x, harmonicPolynomialEval p x ∂fullAngleProduct ι) =
       ∑ m ∈ p.coeff.support, p.coeff m * (if m=0 then 1 else 0) := by
     simp_rw [harmonicPolynomialEval_apply]

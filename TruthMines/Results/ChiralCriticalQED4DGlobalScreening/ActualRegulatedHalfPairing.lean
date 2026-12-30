@@ -63,10 +63,10 @@ theorem actualRegulatedHalfPairing_eq (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM
     ∃ w : (Fin N → CutMinorIndex ι) → ℝ, (∀ t, 0≤w t) ∧
       ∀ (μ : Measure (CoulombHalfData L α M)) [IsFiniteMeasure μ]
         (e₀ : ℝ) (h k : NoncompactGaugeConfig L)
-        (A : (Link4D L → ℂ) → Matrix ι ι ℂ) (hA : Continuous A)
-        (F G : CoulombHalfData L α M → ℂ) (hF : Continuous F) (hG : Continuous G)
-        (C D : ℝ) (hC0 : 0≤C) (hD0 : 0≤D)
-        (hC : ∀ x, ‖F x‖≤C) (hD : ∀ x, ‖G x‖≤D),
+        (A : (Link4D L → ℂ) → Matrix ι ι ℂ) (_hA : Continuous A)
+        (F G : CoulombHalfData L α M → ℂ) (_hF : Continuous F) (_hG : Continuous G)
+        (C D : ℝ) (_hC0 : 0≤C) (_hD0 : 0≤D)
+        (_hC : ∀ x, ‖F x‖≤C) (_hD : ∀ x, ‖G x‖≤D),
         actualRegulatedHalfPairing α M hL hM b μ e₀ h k A N r cut leftEnabled rightEnabled freq F G =
           regulatedNeutralPairing μ (halfBoundaryTrace α M hL hM) w
             (fun t ↦ halfTupleAmplitude α M hL hM e₀ h A N t F)
