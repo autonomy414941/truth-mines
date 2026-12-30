@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 
 open Complex
-open scoped Classical
+open scoped Classical ComplexConjugate
 
 noncomputable section
 

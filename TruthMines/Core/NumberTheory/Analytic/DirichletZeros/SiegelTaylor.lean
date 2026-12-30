@@ -251,7 +251,7 @@ private theorem residue_bound_via_geometric_cauchy {c : ℕ → ℝ} {R Q z ε :
 /-- The regular part of a zeta product, with the removable singularity filled
 by the native divided derivative of its normalized numerator. -/
 private noncomputable def removeZetaPole (P : ℂ → ℂ) : ℂ → ℂ :=
-  dslope (fun s => poleFreeLFunction (1 : DirichletCharacter ℂ 1) s * P s) 1
+  dslope (fun s => zetaMulSubOne s * P s) 1
 
 private theorem removeZetaPole_diff {P : ℂ → ℂ}
     (hP : DifferentiableOn ℂ P {s | 0 < s.re}) :
@@ -259,7 +259,7 @@ private theorem removeZetaPole_diff {P : ℂ → ℂ}
   unfold removeZetaPole
   apply (Complex.differentiableOn_dslope
     ((isOpen_lt continuous_const continuous_re).mem_nhds (show (0:ℝ) < (1:ℂ).re by norm_num))).mpr
-  exact (differentiable_poleFreeLFunction (1 : DirichletCharacter ℂ 1)).differentiableOn.mul hP
+  exact differentiable_zetaMulSubOne.differentiableOn.mul hP
 
 private theorem removeZetaPole_eq {P : ℂ → ℂ} {s : ℂ} (hs : s ≠ 1) :
     removeZetaPole P s = riemannZeta s * P s - P 1/(s-1) := by
@@ -290,14 +290,14 @@ private theorem removeZetaPole_sphere_bound {P : ℂ → ℂ} {B : ℝ}
   have hne : s ≠ 1 := by rintro rfl; norm_num at hsep
   have hZ := norm_poleFreeLFunction_le_of_re (1 : DirichletCharacter ℂ 1)
     (s := s) (A := 6) (by linarith) (by norm_num) (by push_cast; linarith)
-  have hzB : ‖poleFreeLFunction (1 : DirichletCharacter ℂ 1) s‖ ≤ 150 := by
+  have hzB : ‖zetaMulSubOne s‖ ≤ 150 := by
     calc _ ≤ 6*(‖s‖+1)^2 := hZ
       _ ≤ 6*(7/2+1)^2 := by gcongr
       _ ≤ _ := by norm_num
   have hP1 := hb 1 (by rw [mem_closedBall_iff_norm]; norm_num)
   unfold removeZetaPole
   rw [dslope_of_ne _ hne,slope_def_field,zetaMulSubOne_one,one_mul,norm_div]
-  have hnum : ‖poleFreeLFunction (1 : DirichletCharacter ℂ 1) s*P s-P 1‖ ≤ 150*B+B := by
+  have hnum : ‖zetaMulSubOne s*P s-P 1‖ ≤ 150*B+B := by
     refine (norm_sub_le _ _).trans ?_
     rw [norm_mul]
     gcongr
@@ -405,19 +405,18 @@ This is only the sign implied by its positive normalized residue at the simple p
 theorem exists_riemannZeta_re_negative_left_one :
     ∃ d : ℝ, 0 < d ∧ ∀ β : ℝ, 1-d < β → β < 1 → (riemannZeta β).re < 0 := by
   have hc : Continuous (fun x : ℝ =>
-      (poleFreeLFunction (1 : DirichletCharacter ℂ 1) (x:ℂ)).re) :=
-    continuous_re.comp ((differentiable_poleFreeLFunction
-      (1 : DirichletCharacter ℂ 1)).continuous.comp continuous_ofReal)
+      (zetaMulSubOne (x:ℂ)).re) :=
+    continuous_re.comp (continuous_zetaMulSubOne.comp continuous_ofReal)
   obtain ⟨d,hd,hclose⟩ := Metric.continuousAt_iff.mp (hc.continuousAt (x := 1))
     (1/2) (by norm_num)
   refine ⟨d,hd,?_⟩
   intro β hβ hβ1
   have hdist : dist β 1 < d := by rw [Real.dist_eq,abs_of_neg (by linarith : β-1 < 0)]; linarith
   have hv := hclose hdist
-  change dist (poleFreeLFunction (1 : DirichletCharacter ℂ 1) β).re
-    (poleFreeLFunction (1 : DirichletCharacter ℂ 1) (1:ℝ)).re < 1/2 at hv
+  change dist (zetaMulSubOne β).re
+    (zetaMulSubOne (1:ℝ)).re < 1/2 at hv
   rw [ofReal_one,zetaMulSubOne_one,one_re,Real.dist_eq] at hv
-  have hp : 0 < (poleFreeLFunction (1 : DirichletCharacter ℂ 1) β).re := by
+  have hp : 0 < (zetaMulSubOne β).re := by
     linarith [(abs_lt.mp hv).1]
   have hne : (β:ℂ) ≠ 1 := by intro h; have hh := congrArg Complex.re h; simp at hh; linarith
   rw [zetaMulSubOne_eq_of_ne hne,Complex.mul_re,Complex.sub_re,ofReal_re,one_re,
