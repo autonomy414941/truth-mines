@@ -1,0 +1,467 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Signed angular turning at a continuous vacuum null exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Signed angular turning\\[3pt] at a continuous vacuum null exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A lapse derivative cancels when the two clock entropies are added\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\sK}{\mathcal K}
+\newcommand{\tD}{\mathcal D}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\vZ}{\mathfrak Z}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\eei}{\mathsf e}
+\newcommand{\p}{\partial}
+\newcommand{\VV}{\mathcal V}
+
+\noindent
+Suppose a smooth vacuum spacetime approaches a continuous
+double-null face. Consider an exit in a second metric with
+continuous coefficients and square-integrable first derivatives.
+There is a potential obstruction to identifying the two
+boundaries. A fixed interval of the second time might fit in
+a shrinking interval on the original incoming rays.
+
+We prove a necessary condition for this collapse in terms of
+the angular turning of the pulled back time. A logarithmically
+large \emph{signed} integral of turning is required, although
+the angular exterior derivative of the form which measures it
+is integrable. There is no derivative hypothesis on the
+source coefficients at the face. We do not yet exclude this
+alternative. The distinction between turning on a moving
+clock strip and on full angular disks matters.
+
+\section{The setting}
+
+Use the hypotheses of \cite[Theorem 1]{V}. Briefly, in a
+product with planar angles $x$ and $v<0$ the metric
+\[
+     g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du)
+\]
+is smooth and vacuum. The coefficients extend continuously
+to $v=0$ with $a,\gamma>0$. A smooth open isometric embedding
+$Y$ into a Lorentzian metric $G$ of the same dimension and
+class $\W$ admits one smooth future timelike crossing, timelike
+also at its endpoint, lifting to an interior label on the
+face. No equation on the added side is used. Put
+\[
+  L=\p_v/a,\quad N=\p_u+b,\quad
+  H=\p_v\gamma/(2a),\quad K=(\p_u+\Lie_b)\gamma/2,\quad
+  \theta=\tr H,\quad\kappa=\tr K ,
+\]
+\[
+ \chi=aH,\qquad \xi=(d_x\log a-\gamma(\p_v b,\cdot)/a)/2,
+ \qquad \nu=d_x\log a-\xi.
+\]
+Choose target coordinates $(t,z)$ with the crossing on a time
+vertical and both time form and time vector uniformly timelike.
+Use the mixed chart of \cite[Section 2]{V} on the original side,
+with variables $t,v,y$, the last two angular coordinates
+transported along $N$ at each fixed $v$. Use the notation
+\[
+ h=Nt,\quad k=Lt,\quad q=k/h,\quad X=-\nabla t,\quad
+ \mu=-g^{-1}(dt,dt)\asymp1,\quad \HH=\nabla^2 t ,
+\]
+where the pulled back time is denoted by $t$ as well.
+Use a parallel screen frame $E_i$ as in \cite{F} with
+$\p_v E_i=-\chi^\sharp E_i$. Put
+\[
+ w_i=E_i t,\qquad P=w/h,\qquad Z=w/k,\qquad
+                      2hk=|w|^2+\mu .
+\]
+Identify vectors and one-forms by the angular metric.
+In an oriented frame $J$ denotes positive rotation by $\pi/2$.
+
+Fix a smooth real function $\rho$ on the positive half-line
+which vanishes below one and equals one above two. For
+$w\ne0$ let $\varphi$ be the angle of its two components in
+the chosen frame. Define
+\begin{equation}\label{angle}
+ \alpha=\rho(|w|)d_x\varphi
+     =\rho(|w|)\frac{w_1 d_x w_2-w_2 d_x w_1}{|w|^2}
+\end{equation}
+and set it to zero near $w=0$. This is a smooth angular
+one-form on the interior of the strip. It needs no lift
+of the phase to a single-valued angle. The derivatives
+$d_x$ are taken at fixed \emph{original} $u,v$.
+
+\begin{thm}\label{result}
+Unless the optical conclusion of \cite[Theorem 1]{V} holds
+on an open patch, one has on smaller mixed products
+\begin{align}
+ &\int\left(q(1+|K|^2)+|H|^2/k^2\right)\dvol<\infty,
+                                                   \label{integral}\\
+ &\int |d_x\alpha|\dvol<\infty,\qquad
+      \int_{-2d<v<-d}|\alpha|\dvol=o(1).             \label{curv}
+\end{align}
+For a nonnegative smooth target cutoff $\psi$ supported away
+from the lateral sides, equal to one on an inner product at
+all late levels, and a fixed sufficiently late $v_1$,
+\begin{equation}\label{lower}
+ \liminf_{d\downarrow0}\frac1{\log(1/d)}
+     \sup_{d\le s\le 4d}\int_{v_1<v<-s}\psi\,a\dd u\dd v\,
+                               d_x t\wedge\alpha>0 .
+\end{equation}
+The orientation in the integral is that of the angular frame.
+Equivalently the density against $\dvol$ is $\psi\,\alpha(Jw)$.
+\end{thm}
+
+The optical conclusion means there is an open patch of original
+labels whose late rays have endpoints in a compact temporal
+chart, with \eqref{integral} on their product, finite
+$\int^0|H|^2\dv$ on almost every ray, and bounded differential
+and inverse differential there with ray-dependent constants.
+The integral in \eqref{integral} on a moving strip alone is a
+different assertion.
+
+\section{The portion of a ray in the chart}
+
+We recall the input estimates with their measures. Use nested
+mixed products with compact margins except at $v=0$.
+At each fixed $v$, incoming transport has uniformly bounded
+angular distortion by incoming Raychaudhuri. With $dA$ the
+area of the $t,v$ cut, we have
+\begin{align}
+     h\dvol&=a\dd A\dd t\dv,\qquad \dd A\asymp\dd y ,\nonumber\\
+ \int(h+k+|\log(hk)|^2+g_*^2)\dvol &<\infty,\qquad
+                       g_*=1+|\partial G|\circ Y .
+                                                  \label{mass}
+\end{align}
+Use volume comparison and the clipped time $T$ of \cite{V}.
+It is nondecreasing along any fixed original ray with
+$\partial_v T=a k$ on the active portion, and constant
+elsewhere along that ray. All late portions under consideration
+have a common original-label domain with margins for clipping,
+by uniform convergence of the incoming transports.
+The incoming speed lemma of \cite[Section 6]{I} gives the
+$q(1+|K|^2)$ estimate, including for these mixed products.
+Its hypotheses follow from \eqref{mass}, the fixed time gap
+along each incoming segment, and $\xi\in L^2$ by \cite{Sq}.
+
+Suppose the optical conclusion fails. We use two lower bounds
+from \cite[Section 6]{V} and \cite[Lemma 3]{Two}. For every
+$\eps>0$ one has, in the indicated measure,
+\begin{align}
+ h&\ge d^{-1+\eps}\quad\text{at }v=-d
+                         \text{ off a set of vanishing }\dd t\dd y
+                         \text{ measure},                    \label{h}\\
+ k&\ge d^{-1+\eps}\quad\text{on }[-2d,-d]
+        \text{ off a set of vanishing }\dd t\dd y\dd v/d
+                          \text{ measure} .                  \label{k}
+\end{align}
+In the second line $d$ decreases by successive halvings.
+No regularity of a limiting cut in the original labels
+is required.
+
+\begin{lem}\label{pass}
+On a smaller product, for almost every original label, every
+sufficiently late active point is followed along the ray by
+passage through a fixed higher clock level inside a larger
+mixed product. Moreover
+\begin{equation}\label{rec}
+ \lim_{d\downarrow0}
+   \int_Q\sup_{\rm active,\ -d\le v<0}\frac1{|v|\,k^2}\du\dx=0
+\end{equation}
+on the original label box $Q$, taking zero for empty portions.
+\end{lem}
+\begin{proof}
+First the set of original labels with a terminal clipped time
+strictly inside the clipping interval, with interior angular
+margin, has measure zero. Otherwise work on a positive measure
+subset with a compact time margin and common late starting
+level. Each of these rays stays in an intermediate active
+product through every sufficiently late level. This follows
+from the definition of clipping and the uniform convergence
+of the angular projections. Along such a ray
+\[
+                    |\p_v(1/k)|\le Cg_*
+\]
+since $L$ is affine and $|dY(L)|\le C k$. Therefore $1/k$
+has finite limit almost everywhere on this set. If that limit
+is positive on positive measure, restrict to a positive measure
+subset where $k$ is uniformly bounded on a common tail.
+Then $h\ge c>0$ there. Its images have measure bounded below
+in $\dd t\dd y$ at every late level by \eqref{mass},
+contradicting \eqref{k}.
+
+If the limit is zero on a set $D$ of positive measure, use
+the velocity estimate of \cite[Section 2]{S}. Write
+$b_0=b|_{v=0}$ and $B=b-b_0$. With covariant norm in $\gamma$,
+\begin{equation}\label{vel}
+ \left|\p_v |Z-B^\flat|\right|
+              \le C\left(g_*+|\xi|+|\chi||B|\right)=:e .
+\end{equation}
+For instance the angular covector derivative of $Z$ is
+not needed here. In the parallel frame its component derivative
+is $\chi Z+a\nu+O(g_*)$ and that of $B^\flat$ is
+$\chi B^\flat+a(\nu-\xi)$. Subtract and take the norm.
+The right side is square integrable by \cite{Sq} and
+$\sup_Q\int |v||\chi|^2\dv<\infty$. Thus $|Z|$ has a limit
+almost everywhere on $D$, necessarily zero by $k\to\infty$,
+$2h=k|Z|^2+\mu/k$ and the uniform slice integral of $h$.
+The estimates of $1/k$ and \eqref{vel} then give
+\[
+        \int_D(h/k)(-s)\du\dx\le Cs
+\]
+by Cauchy--Schwarz from the face and the maximal shift bound
+$\int_Q\sup |B|^2/|v|\du\dx\le C$. This would force
+$\int_D q(-s)\du\dx\ge c_D/s$, contradicting integrability
+of $q$. This disposes of the second case.
+
+It follows that almost every ray through the smaller product
+passes through a prescribed higher interior time on the larger
+one. Use inner products with a fixed gap between the top time
+of the smaller product and the higher time. All late fixed-label
+projections of points of the smaller product stay within the
+larger angular margins. For each late point of the smaller
+product at $v=-s$, the increase in $t$ before passage is at
+least a fixed positive number. Thus somewhere before passage
+$k\ge c/s$. Integrating the reciprocal estimate back gives
+\[
+       1/k(-s)\le C s+C\int_{-s}^0
+                         {\bf1}_{\rm larger} g_* \dv .
+\]
+After squaring and dividing by $s$ the right side is bounded
+by $C d+C\int_{-d}^0{\bf1}_{\rm larger}g_*^2\dv$ for all
+$s\le d$. This proves \eqref{rec}.
+\end{proof}
+
+Since $\int |v||H|^2\dv$ is uniformly bounded on each ray by
+outgoing focusing and area continuity, \eqref{rec} proves
+the second assertion of \eqref{integral}. Another consequence
+is
+\begin{equation}\label{z}
+              \int_Q\sup_{\rm active}|Z|^2\du\dx<\infty
+\end{equation}
+on a smaller product. Choose a short positive-length interval
+of higher times in the preceding proof. Integrating the squared
+hit values of $Z$ over these times and labels costs at most
+$C\int k|Z|^2\dvol\le C\int h\dvol<\infty$ by the change
+of variable on each ray. Thus one fixed higher time has
+square-integrable hit values. Use \eqref{vel} back from
+that time, with $e$ integrable in $v$ in the $L^2$ norm
+of the labels. Discarded null sets of labels are harmless.
+
+\section{The turning identity}
+
+Use $\omega_i=\ip{\nabla_{E_i}E_1}{E_2}$ and
+$\vZ=J\omega-\xi$. By \cite{F,P} we have
+\begin{equation}\label{rot}
+       \int |\omega|^2\dvol<\infty,\qquad
+           d\int_Q \sup_{[-2d,-d]}|\vZ|^2\du\dx=o(1).
+\end{equation}
+These are fixed-label estimates which require no angular
+derivatives of the coefficients at the face.
+For $w\ne0$ let $p=w/|w|$ and $j=Jp$. In particular
+$\omega(j)=-(\xi+\vZ)(p)$. In the following formulas
+express angular vectors in the frame, using $j$ also for
+the corresponding actual angular vector.
+Its target norm is bounded since $dt(j)=0$. Thus
+\begin{equation}\label{level}
+    |w|(j\varphi+\omega(j))
+          = hH(j,j)+kK(j,j)+\HH(j,j).
+\end{equation}
+Indeed the angular Hessian of the restricted time function
+is $hH+kK+\HH$ in the angular slots. When applied twice
+to $j$ it is the left side.
+
+The identities of \cite[Section 7]{V} and \cite[Section 2]{Two}
+give, using the Levi-Civita connection $\tD$ on the
+$t,v$ cut,
+\begin{align}
+ X\log(hk)={}&
+      \frac h a\Div_{\tD}(aP^\sharp)
+       -h\theta-h(q-|P|^2)\kappa+2\xi\cdot w \nonumber\\
+      &\qquad -h K(P,P)-h H(P,P)/q+O(g_*).             \label{cancel}
+\end{align}
+The same angular slots are used on the cut by identifying
+an angular $e$ with $e-P(e)N$. In particular the two terms
+with $k N\log a$ have canceled exactly.
+Write $\lambda=|w|^2/(hk)=2-\mu/(hk)$. Then
+\begin{align*}
+ -h K(P,P)-h H(P,P)/q
+      =\lambda\left(k K(j,j)+h H(j,j)-k\kappa-h\theta\right).
+\end{align*}
+Substitute \eqref{level}. Since $|\kappa|\le C$ and
+$\mu|w|/(hk)\le C$, we find
+\begin{equation}\label{key}
+       X\log(hk)=\frac h a\Div_{\tD}(a P^\sharp)
+                     +2\alpha(Jw)+\mathcal E
+\end{equation}
+with
+\begin{equation}\label{error}
+ |\mathcal E|\le C\left(k+h|\theta|+g_*+|\xi|+|\omega|
+     +|w||\vZ|+\frac{|K|}h+\frac{|H|}k\right).
+\end{equation}
+Indeed $\lambda\ip{\vZ}{w}$ gives the only term in
+\eqref{error} with an extra factor $|w|$ on a connection
+remainder. Replacing $\lambda|w|j\varphi$ by
+$2\alpha(Jw)$ costs at most
+\[
+ C(1+|w|^2)^{-1}
+       \big(h|H|+k|K|+g_*+|w|\,|\omega|\big)
+\]
+by \eqref{level}. This justifies the cutoff near zero and the
+bound extends over $w=0$.
+
+The integral of the absolute error in a band is $o(1)$.
+For $h|\theta|$ use $\int_{[-2d,-d]}h\dvol=O(d)$ and
+$d\sup|\theta|=o(1)$. For the remainder use
+\[
+     \int_{[-2d,-d]} |w||\vZ|\dvol
+       \le C\left(d\int_Q\sup_{[-2d,-d]}|\vZ|^2\du\dx\right)^{1/2}
+                =o(1)
+\]
+by $|w|^2\le2hk$ and the integral bound for $k$ on each ray.
+For $|K|/h$ use $1/h^2\le C q$ and \eqref{integral},
+which also controls $|H|/k$. The rest follows by
+\eqref{rot} and \eqref{mass}.
+
+\section{Integrated growth and the curl}
+
+Integrate $\Div_g(\psi X\log(hk))$ between $v_1$ and $-s$.
+The terms with $X\psi$ and $\Div_g X$ have bounded integral
+by \eqref{mass}. The cut divergence in \eqref{key} is
+integrable after angular integration by parts. The measure
+formula in \eqref{mass} cancels its prefactor and $\tD\psi$
+is bounded, since the cut frame is bounded in the target.
+The cost is at most $C\int |w|\dvol$. There are no lateral
+boundary terms. Thus, using $Xv=h/a$,
+\[
+ \int_{v=-s}\psi\log(hk)\dd A\dd t
+     = 2\int_{v_1<v<-s} \psi\,a\dd u\dd v\,
+                           d_x t\wedge\alpha +o(\log(1/s)).
+\]
+Use Ces\`aro for the absolute errors over successive bands.
+In every sufficiently late dyadic band there is a level on
+which the left side is at least $c\log(1/s)$. In fact apply
+\eqref{h}--\eqref{k} on the inner product and use
+$\log(hk)\ge-C$ everywhere. The range $[d,4d]$ contains one
+full dyadic band, proving \eqref{lower}.
+
+It remains to verify the regularity claims about $\alpha$.
+Its angular exterior derivative is supported where
+$1\le |w|\le2$. There $E_i$ are bounded in target norm by
+their time components and Gram matrix. The scalar component
+derivatives of $w$ in the frame are bounded by
+\[
+        C\left(h|H|+k|K|+g_*+|\omega|\right)
+        \le C'\left(|H|/k+|K|/h+g_*+|\omega|\right)
+\]
+there. The square of this last expression is integrable
+by \eqref{integral}, \eqref{mass} and \eqref{rot}. This proves
+the first part of \eqref{curv}, since
+$d_x\alpha=d_x(\rho(|w|))\wedge d_x\varphi$ off the zero set.
+
+On $|w|\ge1$ we have everywhere
+\[
+  |\alpha|\le C\big(|H|\,|Z|+|K|\sqrt q+g_*+|\omega|\big).
+\]
+Indeed differentiate in any unit angular direction $e$,
+pairing the derivative of $w$ with $j$. Since $|dY(j)|\le C$
+and $|dY(e)|\le C(1+|w|)$, division by $|w|$ costs $O(g_*)$
+for $\HH(e,j)$. Also $h/|w|\le C |Z|$ and
+$k/|w|\le C\sqrt q$. For the first product use \eqref{z}
+and the uniform bound
+$\sup_Q\int_{-2d}^{-d}|H|\dv=o(1)$ by focusing.
+The other three terms are square integrable. This proves
+\eqref{curv} and completes the proof of Theorem~\ref{result}.
+
+The cutoff in \eqref{angle} can be changed on any bounded
+annulus without affecting the lower bound, by the same error
+estimate. The large integral therefore measures turning
+at high speeds. An integration by parts against a bounded
+primitive of the clock cutoff on a full angular disk would
+test the curl. On the moving strip such a primitive need
+not vanish at both time edges. Also the undifferentiated
+lapse in \eqref{lower} cannot be moved across an angular
+derivative without a new term. Neither difficulty is disposed
+of by \eqref{curv}.
+
+\begin{thebibliography}{9}
+\bibitem{I} \emph{Optical energy without a pointwise incoming
+shear bound}, \texttt{incoming.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{V} \emph{A necessary rate of time compression at a
+vacuum exit}, \texttt{verticalpair.tex}.
+\bibitem{Two} \emph{Two conserved currents at a continuous
+vacuum null face}, \texttt{twocurrents.tex}.
+\bibitem{F} \emph{A controlled connection remainder on every
+angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{P} \emph{Parallel frame equations for the incoming shear
+and the lapse}, \texttt{angularpair.tex}.
+\bibitem{S} \emph{An optical obstruction with continuous shift},
+\texttt{shiftfree.tex}.
+\end{thebibliography}
+\end{document}
