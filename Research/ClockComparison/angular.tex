@@ -1,0 +1,592 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Torsion in a thin double-null region},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Torsion in a thin\\[3pt] double-null region\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+An estimate from metric amplitudes in four-dimensional vacuum\par}
+\bigskip
+
+\noindent
+We give a local $L^2$ bound on one torsion using only bounds on
+the metric coefficients, including the \emph{amplitude} of the shift.
+In particular it needs no differentiation bound on the shift or
+lapse, no control of the angular derivatives of the metric, and no
+curvature input. Adding just an $L^2$ bound on the short derivative
+of the shift gives both torsions. This controls signed lapse sources
+on every fixed cap with the evolving area density, at arbitrary
+transverse scales.
+
+The mechanism is to give a weighted curvature integral a prescribed
+atom in the short coordinate. Angular differentiation of the weight
+is coupled to the momentum equation. After moving one short
+derivative, two large terms of opposite sign cancel. The remaining
+errors involving the short derivative of the shift have primitives
+controlled by the shift and optical focusing.
+
+\section{The estimate}
+
+Use a fixed smooth closed surface $S$ or a planar angular disk with
+a slightly smaller disk $S'$ (put $S'=S$ in the closed case).
+Consider a smooth vacuum region in double-null coordinates
+\[
+ g=-2A\du\dv+\gamma_{ij}(dx^i-b^i\du)(dx^j-b^j\du),
+       \quad N=\partial_u+b,\qquad V=\partial_v .
+\]
+The working intervals are $0\le u\le 1$ and $0\le v\le h$, with
+$0<h\le 1$. Assume the coordinates and coefficient bounds hold on
+$-1\le u\le2$ and $-h\le v\le 2h$. Fixed positive fractions of
+these margins suffice. Write $\mu$ for the angular area density,
+$\sigma$ for its ratio to a fixed smooth reference density, $d$
+for angular differentiation and $D$ for the angular connection.
+Use uniform bounds, with fixed $C_0$, on
+\begin{equation}\label{hyp}
+ \gamma,\ \gamma^{-1},\ A,\ A^{-1},\qquad
+ |b|\le B,\qquad |A-1|\le e,\qquad
+     \sup_{u,x}\mathop{\rm osc}_{v}\log\sigma\le d_0.
+\end{equation}
+In particular $A>0$ and $\gamma$ is positive definite.
+Constants below may depend on $C_0$ and the fixed domains.
+Assume $B$ and $d_0$ sufficiently small. We use
+\[
+ p=\tfrac12(d\log A-A^{-1}\gamma(Vb,\cdot)),\qquad
+ q=\tfrac12(d\log A+A^{-1}\gamma(Vb,\cdot)).
+\]
+All spacetime integrals without a density displayed below use
+$\mu\du\dv$. This convention also applies with one of the two
+intervals suppressed.
+
+\begin{thm}\label{torsion}
+Under \eqref{hyp}, on the working rectangle times $S'$,
+\begin{equation}\label{est}
+       \int |p|^2\le C\big(h+e+B^2/h+\sqrt{d_0}\big).
+\end{equation}
+On a closed surface one can replace $\sqrt{d_0}$ by $d_0$.
+In this closed case the bound still holds if $e$ is replaced by
+\[
+     \int_0^1\int_S\left|1-h^{-1}\int_0^h A\dv\right|
+                                          \dd\mu_{\rm ref}\du .
+\]
+The constant does not require $e$ to be small.
+\end{thm}
+
+For comparison, the equation for the other cross expansion,
+integrated with weight $A^{-1}$, would bring in $N\log A$.
+That method is useful with regular incoming coefficients as in
+the companion paper \emph{celestial}, Section 6. Here even strong
+oscillations in both optical variables are allowed.
+A shift independent of $v$ can first be removed by angular
+transport, locally and with the usual margins. The proof below
+works directly in the displayed coordinates.
+
+\begin{cor}\label{both}
+Put $E=h+e+B^2/h+\sqrt{d_0}+\int|Vb|^2$, with the same improvements
+as in Theorem~\ref{torsion}. Then on the smaller region
+\[
+               \int (|p|^2+|q|^2+|d\log A|^2)\le C E.
+\]
+For any smooth $\psi$ supported away from angular sides with
+$|\psi|+|d\psi|+|N\psi|\le 1$, each of the three signed integrals
+\begin{equation}\label{signed}
+     \int\psi A K,\qquad \int\psi N V\log A,\qquad
+                         \int\psi V N\log A
+\end{equation}
+has absolute value bounded by $C(E+\sqrt{d_0})$.
+Here $K$ is the intrinsic Gauss curvature. There is no bound
+required on $V\psi$. On a closed surface the $d_0$ improvement
+applies in $E$ even for tests supported only in a cap.
+\end{cor}
+
+\section{Vacuum identities and comparison}
+
+Use
+\[
+ H=\tfrac12(\partial_u+\mathcal L_b)\gamma,\quad
+ \chi=\tfrac12 V\gamma,\quad \kappa=\tr H,\quad \tau=\tr\chi .
+\]
+The two derivatives of area are $(\partial_u+\mathcal L_b)\mu
+=\kappa\mu$ and $V\mu=\tau\mu$. We need the equations
+\begin{align}
+ N(\kappa/A)&=-|H|^2/A,\qquad V(\tau/A)=-|\chi|^2/A,        \label{ray}\\
+ V(\kappa\mu)&=A\mu(\diver q+|q|^2-K),                       \label{trace}\\
+ (\partial_u+\mathcal L_b)(\tau\mu)&=A\mu(\diver p+|p|^2-K), \label{other}\\
+ Vp&=\diver\chi-d\tau+\tau q,                              \label{cod}\\
+ NV\log A&=A K-H\cdot\chi+\kappa\tau
+                                +A(2p\cdot q-|q|^2).       \label{lap}
+\end{align}
+These are the two traces, momentum equation and lapse equation in
+\cite[(5.3)--(5.6)]{Kerr}, taking the physical lapse $A$ and
+removing the prescribed exponential factors. See also the
+direct rational jet checks in \emph{check\_thin.py}.
+In particular, if $W=\frac12\log A$, then the angular quadratic
+term on the right of $NVW$ is
+\begin{equation}\label{sign}
+   +\frac A2\left(|dW|^2-A^{-1}dW(Vb)
+                        -\tfrac34 A^{-2}|Vb|^2\right).
+\end{equation}
+One can check its sign without null conventions. For
+$g=-2\exp(2W(x))\du\dv+\gamma(x)$, the off-shell combination
+$\Ric_{uv}+\tfrac A2\tr_\gamma\Ric_{\rm ang}$ equals
+$AK+A|dW|^2$ by warped product curvature. In general the combination
+using $\Ric(N,V)$ is the right side of \eqref{lap} minus its
+left side.
+
+The Gauss curvature variation in two dimensions gives
+\begin{equation}\label{var}
+       V(K\mu)=\mu\diver(\diver\chi-d\tau)
+              =\mu\diver(Vp-\tau q).
+\end{equation}
+For the first equality, contract the Ricci variation
+$2\delta K=-2\chi\cdot\Ric_\gamma+
+2\diver\diver\chi-2\Delta\tau$ and use $\Ric_\gamma=K\gamma$.
+This identity is sensitive to the moving density.
+
+On the working rectangle, at a fixed positive angular distance
+from the sides, comparison gives
+\begin{equation}\label{comp}
+ |\kappa|\le C,\quad
+ \sup_{\text{$N$ rays}}\int_0^1|H|^2\du\le C,\qquad
+ h|\tau|+ h\int_0^h|\chi|^2\dv\le C d_0 .
+\end{equation}
+Indeed, the Riccati inequality from $|H|^2\ge\kappa^2/2$
+and the margins on both sides bound $\kappa/A$.
+The angular velocity bound keeps these curves in the chart.
+Integrating the first part of \eqref{ray} bounds the integral
+along them. The monotone $\tau/A$ controls the change in
+$\log\sigma$ on the preceding margin if positive and the
+following margin if negative. The bound for $\chi$ follows
+from the second part of \eqref{ray}. This also bounds
+the variation of $\tau/A$ on the short interval.
+For spatial integration the Jacobian of the $N$ flow is bounded
+above and below, using the area equation or just \eqref{comp}
+and uniform comparability of the densities. In particular
+\begin{equation}\label{cross}
+ \int |H|^2\le Ch,\qquad
+ \int |\chi|^2\le C d_0/h,\qquad
+ \int |H||\chi|\le C\sqrt{d_0}.
+\end{equation}
+
+\begin{proof}[Proof of Corollary~\ref{both} given Theorem~\ref{torsion}]
+The $L^2$ statement follows from $q-p=A^{-1}\gamma(Vb,\cdot)$.
+By \eqref{other} the curvature integral equals
+\[
+ -\int A\left(d\psi\cdot p+\psi p\cdot q\right)
+       +\int \tau N\psi-\left[\int\psi\tau\mu\dv\right]_{u=0}^{1}.
+\]
+The costs are at most $C(\sqrt{h E}+E+d_0)$ by \eqref{comp}.
+Now use \eqref{lap}, \eqref{cross} and
+$[V,N]\log A=d\log A(Vb)$.
+\end{proof}
+
+\section{A weighted identity on the short interval}
+
+Fix $u$, and abbreviate $\int_0^h\int_S(\cdot)\mu\dv$ by
+$\int$ in this section. Put
+\[
+  f=\frac h{\int_0^h A\dv},\qquad m=-d\log f,\quad
+  F(v)=\int_0^v A f\dd v'-h\,\mathbf1_{\{v>t\}},\qquad 0<t<h .
+\]
+Thus $F$ vanishes at both ends, $|F|\le h$ and
+\begin{equation}\label{Fd}
+  V F=Af-h\delta_t,\qquad
+  VdF=Af(p+q-m), \qquad dF\text{ is continuous}.
+\end{equation}
+Choose any smooth angular test $\phi$ with compact support,
+independent of $v$. Its choice can depend on $u$ and $t$.
+Write $Z=d(F\phi)$, and use subscripts $t$ for restriction.
+\begin{lem}\label{atom}
+The exact identity is
+\begin{align}
+ \int Af\phi|p|^2
+   &=h\int_S(\phi K_t+d\phi\cdot p_t)\mu_t
+         +\left[\int_S f\phi\kappa\mu\right]_{v=0}^{h}
+         +\int d(f\phi)(Vb)+\mathcal R,                 \label{identity}\\
+ \mathcal R&=\int \left\{2\chi(Z^\sharp,p^\sharp)
+                              -\tau Z\cdot(p+q)\right\}. \label{resid}
+\end{align}
+In particular there are no derivatives of $\phi$ in $u$.
+\end{lem}
+
+\begin{proof}
+Equation \eqref{trace} tested with $f\phi$ gives
+\begin{equation}\label{wgt}
+ \int Af\phi K=-\int Af\{\phi(p-m)\cdot q+d\phi\cdot q\}
+                      -\left[\int_S f\phi\kappa\mu\right]_{0}^{h}.
+\end{equation}
+The same left side by \eqref{var} and \eqref{Fd} equals
+\[
+ h\int_S\phi K_t\mu_t+\int Z\cdot(Vp-\tau q)
+    =h\int_S\phi K_t\mu_t-\int (VZ)\cdot p+\mathcal R .
+\]
+Indeed $V\gamma^{-1}=-2\chi^{ij}$ in components, and
+$V\mu=\tau\mu$. Expand
+$VZ=Af\{\phi(p+q-m)+d\phi\}-h\delta_t d\phi$.
+The terms in $p\cdot q$ cancel in the comparison with
+\eqref{wgt}, and the remaining terms involving $q-p$ give
+$d(f\phi)(Vb)$. This proves the lemma.
+\end{proof}
+
+\section{Eliminating the short derivative of the shift}
+
+Work at fixed $u,x$. Component norms in estimates can use a
+fixed reference metric. Write
+\[
+ D_*=\sqrt{d_0},\qquad
+ P=\left(h\int_0^h |p|^2\dv\right)^{1/2}.
+\]
+The constants allow $D_*\le1$. From \eqref{comp},
+$\int_0^h|\chi|\dv\le C D_*$. In particular
+\[
+ h m=\int_0^h f(2Ap+\gamma(Vb,\cdot))\dv
+\]
+has size at most $C(P+B)$ after integrating by parts once in
+the second term. There is also the identity
+\begin{equation}\label{primitive}
+ V(dF-f b^\flat)=fA(2p-m)-2f\chi(b,\cdot).
+\end{equation}
+Consequently
+\[
+ \sup_v |dF|+
+ \mathop{\rm Var}\nolimits_v(dF-f b^\flat)\le C(P+B).
+\]
+For the test $\phi$, this implies
+\begin{equation}\label{z}
+ \sup_v |Z|+
+ \mathop{\rm Var}\nolimits_v(Z-\phi f b^\flat)
+       \le C J,\qquad J=|\phi|(P+B)+h|d\phi|.
+\end{equation}
+The jump of $F$ costs $h|d\phi|$.
+
+The third term on the right of \eqref{identity}, integrated
+in $v$ with the density ratio, costs at most
+\begin{equation}\label{third}
+       C B(|d\phi|+|\phi|(P+B)/h).
+\end{equation}
+Indeed $d(f\phi)$ is independent of $v$ and the density has
+bounded variation. For the last term use
+$p+q=2p+A^{-1}\gamma(Vb,\cdot)$. By Cauchy--Schwarz the
+part with $p$ in \eqref{resid} costs at most $C D_* JP/h$.
+The remaining term, up to sign, is
+\[
+           \int_0^h \frac{\tau}{A}\sigma Z(Vb)\dv .
+\]
+The coefficient $\sigma\tau/A$ has supremum and total variation
+at most $C d_0/h$ by \eqref{ray} and \eqref{comp}.
+Insert $Z-\phi f b^\flat+\phi f b^\flat$.
+Integration by parts and \eqref{z} handle the first difference.
+For the last term use
+$ b^\flat(Vb)=\tfrac12 V(|b|_\gamma^2)-\chi(b,b)$.
+Thus the entire cost in \eqref{resid} at fixed $u,x$, including
+the density ratio, is bounded by
+\begin{equation}\label{res}
+                  C D_* J(P+B)/h .
+\end{equation}
+These estimates contain no occurrence of $Vb$ on the right.
+
+In particular for $0\le\phi\le1$ and every $\eta>0$,
+\eqref{third} and \eqref{res} together cost at most
+\begin{equation}\label{error}
+  C D_* \phi P^2/h +\eta P^2/h
+       +C_\eta (1+|d\phi|^2)(B^2/h+h).
+\end{equation}
+Here $C$ is independent of $\eta$. On the left of
+\eqref{identity} the cost integrated in $v$ is bounded
+\emph{below} by $c\phi P^2/h$. We choose $d_0$ small first
+so the term with $D_*$ is absorbed. This smallness does not
+depend on the angular margin or on $\eta$.
+
+\subsection{Closed surfaces}
+
+Put $\phi=1$. The first term of \eqref{identity} is
+$2\pi h$ times the Euler characteristic of $S$.
+Removing $f-1$ from the second term costs at most
+$C\int|f-1|\dd\mu_{\rm ref}\du$ after integration in $u$,
+by the bound on $\kappa$. The rest is just
+\[
+        \left[\left[\int_S\mu\right]_{u=0}^1\right]_{v=0}^h
+                       =O(d_0)
+\]
+by the area equation. Use \eqref{error} with small fixed $\eta$.
+This proves the closed-surface statement.
+
+\section{Localization}
+
+We give the details because even a fixed smooth angular cutoff
+can interact with arbitrarily rough angular changes of coordinates.
+Two auxiliary facts suffice.
+
+\begin{lem}\label{iso}
+Let two concentric disks inside a fixed larger disk have gap
+$\delta\le1$ between their radii. Keep both a fixed distance from
+the outer boundary. For every smooth angular metric $\gamma_t$
+with the above ellipticity there is a smooth $0\le\phi\le 1$
+equal to one on the inner disk and supported in the second, with
+\begin{equation}\label{isoest}
+       \int|d\phi|^2\dd\mu_{\rm ref}
+                +\left|\int\phi K_t\mu_t\right|
+                    \le C\delta^{-M}
+\end{equation}
+for fixed $C,M$. The choice can be made measurably in $u,t$.
+\end{lem}
+
+\begin{proof}
+Extend the Beltrami coefficient of $\gamma_t$ with a smooth
+cutoff equal to one on a fixed neighborhood of the disks
+and zero off the original disk. Its modulus is at most
+$k<1$ fixed by ellipticity. Use its principal isothermal map
+$w=\Psi(x)$ of the plane. We recall the estimates used here
+from planar quasiconformal theory \cite{AIM}.
+$\Psi$ and its inverse have uniform local H\"older estimates
+with images of the disks in a uniformly bounded set, and
+$D\Psi$ is bounded in $L^l_{\rm loc}$ for some $l>2$ uniformly
+on bounded sets. For instance take $l$ just above two with
+$k\|\mathcal B\|_{l\to l}<1$ for the Beurling transform
+$\mathcal B$, and solve
+$\bar\partial\Psi=\nu(1+\mathcal B\bar\partial\Psi)$
+for the extended coefficient $\nu$.
+Morrey's estimate gives the first H\"older bound.
+The inverse is principal with dilatation supported in a
+uniformly bounded set and the same modulus bound, giving
+the second.
+
+Thus the two relevant image boundaries have separation
+at least $c\delta^m$. Choose $\phi(x)=\psi(\Psi(x))$, where
+$\psi$ is a smooth cutoff between them, with derivatives of
+orders up to two at most $C\delta^{-2m}$. One can mollify
+the indicator of a fixed fraction of this separation around
+the image of the inner disk. This also makes a measurable
+choice. In the new coordinates $\gamma_t=\exp(2\omega)|dw|^2$.
+Conformal invariance bounds the Dirichlet integral. Moreover
+\[
+ \int|\omega|\dd w\le C\int J_\Psi(1+|\log J_\Psi|)\dx\le C
+\]
+on the relevant image by the $L^l$ estimate and
+$\exp(2\omega(\Psi))J_\Psi=\sigma_t$ with Euclidean reference
+density. The curvature integral is
+$-\int\omega\Delta\psi\dd w$. This proves \eqref{isoest}.
+\end{proof}
+
+\begin{lem}\label{weak}
+Suppose $\phi(u,x)$ takes values in $[0,1]$, is smooth in
+$x$ with fixed interior support region and
+$\sup_u\int |d\phi|\dd\mu_{\rm ref}\le M_1$.
+There is no regularity requirement in $u$ beyond measurability.
+Then
+\[
+ \left|\int_0^1\left[\int f\phi\kappa\mu\right]_{v=0}^h\du\right|
+                 \le C(1+M_1)(e+B+\sqrt{d_0}).
+\]
+\end{lem}
+
+\begin{proof}
+Remove $f-1$ at cost $O(e)$ and write $k=\kappa/A$.
+On either endpoint face,
+\[
+ (\partial_u+\mathcal L_b)(k\mu)
+              =(\kappa^2-|H|^2)\mu/A .
+\]
+For fixed $u$, freeze the test $\phi(u,\cdot)$ and compare
+$\int\phi(u) k\mu$ at levels $u$ and $u+s$, $0\le s\le 1/2$.
+The absolute difference integrated in $u$ is at most
+$Cs(1+B M_1)$ by the equation, the bound on $\kappa$
+and \eqref{comp} on the enlarged $u$ interval at this
+fixed $v$, using the Jacobian bound. The same comparison for $\kappa$
+costs an additional $Ce$. Averaging over $0\le s\le r$
+and using the area equation gives
+\[
+ \int_0^1\int\phi(u)\kappa(u)\mu(u)\du
+ =\int_0^1\int\phi(u)\frac{\mu(u+r)-\mu(u)}r\du
+             +O\big((1+M_1)(r+B+e)\big).
+\]
+The difference of the leading terms between the two $v$
+endpoints is at most $C d_0/r$. Take $r=\sqrt{d_0}$,
+using a limit for $d_0=0$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{torsion}]
+For each $t,u$ choose the angular test in Lemma~\ref{iso}.
+Integrate \eqref{identity} in $u$ and average over $t$
+with measure $\dd t/h$. The curvature costs at most
+$C\delta^{-M}h$. By Young's inequality the term in $p_t$
+costs at most $\eta$ times the total $p$ energy on the
+second disk plus $C_\eta\delta^{-M}h$.
+The endpoint term is controlled by Lemma~\ref{weak}.
+Use \eqref{error}, and write $I(r)$ for the integral of
+$|p|^2$ on the working rectangle and disk of radius $r$.
+For every $\zeta>0$ we get, increasing $M$ independently
+of $\zeta$ if needed,
+\[
+ I(r)\le\zeta I(r+\delta)+C_\zeta\delta^{-M}
+                    (h+e+B^2/h+\sqrt{d_0}).
+\]
+Here $B\le(h+B^2/h)/2$. Increase the radii by successive
+halvings of a fixed available margin, choosing
+$\zeta<2^{-M-1}$. The tail tends to zero by smoothness
+for the individual metric. This proves the local bound.
+\end{proof}
+
+\section{Consequences and limitations}
+
+Consider a block at scale $s$ rescaled in all spacetime
+directions by $s^{-1}$ and with the metric rescaled by $s^{-2}$.
+The angles stay dimensionless on a screen of radius comparable
+to $s$. Suppose the rescaled bounds hold with
+\[
+ h=s^{Q-1},\qquad a=s^\beta,\qquad
+ 1+\beta\le Q<1+2\beta,\qquad
+              d_0+B+e\le C a .
+\]
+Corollary~\ref{both} applies if for example $|V b|\le C a/h$
+in rescaled coordinates. All three signed source integrals
+are then
+\[
+          O\big(s^{\beta/2}+s^{1+2\beta-Q}\big).
+\]
+The same conclusion holds with only the corresponding
+integral bound $\int|Vb|^2\le C a^2/h$.
+The estimates are summable over dyadic blocks at fixed
+exponents, uniformly on compact subranges. Neither a lower
+bound on packet size nor a sign for any average of $K$
+is assumed. One may take the tests to vary on arbitrarily
+short scales in $v$. In particular the curvature paired
+with a fixed angular weight and integrated in $u$ has
+the stated bound in $L^1_v$ by scalar duality.
+
+There are important distinctions in interpreting this result.
+\begin{itemize}
+\item The integrals use $\mu$, the actual area density.
+Changing to coordinate measure before integrating by parts
+would require control of the resulting weight. The result
+does not bound $\int|K|$.
+\item A mixed derivative controls a difference between
+increments. Already a lapse depending on a single optical
+coordinate can be changed by reparametrization. An estimate
+of the absolute affine scale needs normalization on the legs.
+\item In the amplitude-only bound, the short derivative of
+the shift is allowed to grow without any fixed bound. The
+second torsion can then be large. The next section gives an
+exact vacuum example.
+\item Smooth double-null charts with these margins, ellipticity
+and amplitudes have to be obtained independently. A continuous
+extension chart alone provides none of the optical coordinate
+comparisons used in the application. We impose no equation
+on the extension.
+\end{itemize}
+
+\section{Exact flat example for the other torsion}
+
+In Minkowski coordinates $(u,z,x)$ take $-2\du\dd z+|\dx|^2$
+with a two-dimensional flat angular patch (or flat torus).
+Set
+\[
+ F(v,y)=v+\varepsilon\lambda^2
+              \sin(v/\lambda^2)\sin(y_1/\lambda),\quad
+ x=y+u\nabla_y F,\quad
+ z=Z(u,v,x)=F(v,y)+\tfrac u2|\nabla_y F|^2 .
+\]
+One can use inverse integer $\lambda$ and period $2\pi$ on the
+torus. For $|u|\le2$ and small positive $\varepsilon$,
+$I+uD_y^2 F$ has eigenvalues in $[1/2,3/2]$, so all these
+changes are smooth and single valued.
+Differentiation at fixed $x$ gives
+\[
+ Z_u=-|\nabla_x Z|^2/2,\qquad Z_v=F_v,\qquad
+ \nabla_x Z=\nabla_y F .
+\]
+Consequently the metric has exactly our form with
+$\gamma=I$, $A=F_v$, $b=\nabla_x Z$. In particular
+$B\le\varepsilon\lambda$, $e\le\varepsilon$, $d_0=0$,
+and $Vb=\nabla_x A$. Thus
+\[
+        p=0,\qquad q=d\log A,\qquad
+            NV\log A=-A|q|^2,\qquad VN\log A=0 .
+\]
+Indeed $N$ differentiates at fixed $y,v$, so $N\log A=0$.
+The two mixed derivatives behave differently even after
+integration over the entire torus. For $\lambda^2\ll h$,
+\[
+ \int |q|^2\asymp h\varepsilon^2/\lambda^2 .
+\]
+This follows by changing $x$ to $y$, using uniform distortion
+and integrating both cosine squares. The integral can be
+arbitrarily large with the same upper bounds on coefficient
+amplitudes. This example has no physical curvature or focal
+point. It proves that the distinction in Theorem~\ref{torsion}
+is necessary, and that even the sign-definite blow-up of one
+ordered mixed derivative need not measure geometric focusing.
+
+\begin{thebibliography}{9}
+\bibitem{AIM}
+K. Astala, T. Iwaniec and G. Martin.
+\emph{Elliptic Partial Differential Equations and
+Quasiconformal Mappings in the Plane}. Princeton, 2009.
+\bibitem{Kerr}
+\emph{Generic future inextendibility with square-integrable
+connection near a fixed Kerr spacetime}.
+\href{https://doi.org/10.83295/42jj-ered}{Preprint, 2026}.
+\end{thebibliography}
+\end{document}
