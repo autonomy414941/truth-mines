@@ -50,9 +50,13 @@ def check():
     assert B+C == k*((nu+xi-K@P-H@Z)@Z)
     # Relative outgoing velocity. Angular time in the parallel frame.
     shift, target = vec(), vec()
-    zprime = a*H@Z+a*nu+target
+    # Commute coordinate derivatives and differentiate E_i as well.
+    dkdx = H@w - k*xi + k*target/a
+    dw_dv = -a*H@w + k*a*(nu+xi) + a*dkdx
+    zprime = dw_dv/k  # omit the common LL Hessian term here
+    assert (zprime == a*nu+target).all()
     shiftprime = a*H@shift+a*(nu-xi)
-    assert (zprime-shiftprime == a*H@(Z-shift)+a*xi+target).all()
+    assert (zprime-shiftprime == -a*H@shift+a*xi+target).all()
     return abs(B+C), j@phase
 
 
