@@ -1,0 +1,452 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An optical obstruction with continuous shift},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+An optical obstruction\\[3pt] with continuous shift\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Angular integration at unbounded relative velocity\par}
+\bigskip
+
+\noindent
+At a continuous vacuum null face, a single outgoing ray with a
+target endpoint forces finite optical energy on almost every ray
+in a nearby open subpatch, under incoming contraction and the
+two incoming bounds below. No bound is imposed on derivatives
+of the shift. The same optical conclusion holds without contraction
+on a continuously and injectively attached box. The second metric
+is only continuous with locally square-integrable weak first
+derivatives, with no vacuum or symmetry assumption.
+
+We use the angular Jacobian of \cite{R}. In the absence of a
+shift derivative bound, its boundary term would require a
+moment of the tilt which we do not have. The large part of
+the boundary form is instead the rotation of the gradient of
+the logarithmic speed ratio, up to the optical trace. We use
+conformal cutoffs for the logarithm and a scale-dependent split
+of the tilt for the trace.
+
+\section{Statement}
+
+On a product with longitudinal coordinate $u$, $-d<v<0$ and
+angular coordinates $x$ on an open disk in $\R^2$, take
+\[
+   g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),
+      \qquad N=\partial_u+b,\quad L=a^{-1}\partial_v .
+\]
+Assume smooth vacuum for $v<0$ and continuous coefficients with
+$a>0$ and $\gamma>0$ up to $v=0$. Let $L,N$ be future directed.
+The additional bounds, local up to the face, are
+\[
+      |K|+|N\log a|\le C,\qquad
+      K=\tfrac12(\partial_u+\mathcal L_b)\gamma .
+\]
+Put $H=\partial_v\gamma/(2a)$, $\theta=\tr_\gamma H$,
+$\kappa=\tr_\gamma K$, $\sigma=\sqrt{\det\gamma}$ and
+$\sigma_0\kappa_0=\partial_u\sigma_0+\partial_i(\sigma_0 b_0^i)$
+in distributions on the limiting face. A ray is a line with
+fixed $(u,x)$ and increasing $v$.
+
+\begin{thm}\label{main}
+Suppose a smooth open isometric embedding $Y$ into a
+four-dimensional spacetime with $\W$ metric $G$ satisfies
+either of the following hypotheses.
+\begin{enumerate}
+\item One ray at an interior label has a target endpoint,
+and $\kappa_0\le-c<0$ a.e.\ near this label.
+\item The embedding extends continuously and injectively to
+a compact half-box about a face label, including the top face.
+\end{enumerate}
+On an open label patch arbitrarily nearby with $v_0<0$
+sufficiently late one has
+\begin{equation}\label{result}
+ \int_{v_0}^0 |H|^2\dv<\infty\qquad
+                       \text{for almost every label}.
+\end{equation}
+More precisely, in a compact target temporal chart,
+\begin{equation}\label{weighted}
+        \int \frac{|H|^2}{(Lt)^2}\du\dv\dx<\infty ,
+\end{equation}
+where $t$ denotes coordinate time composed with $Y$, and on
+almost every ray $dY$ and its inverse are bounded along the ray.
+In the second case the patch can contain the specified label.
+\end{thm}
+
+Thus divergence on a positive measure set of rays in every
+open patch excludes both possibilities (on the strictly
+contracting part for the first case). Divergence of just the
+spacetime integral is a distinct criterion, treated with
+additional bounds in \cite{I}.
+
+\section{Inputs and weights}
+
+In the first case use Theorem 1 of \cite{A}, which uses the
+source estimates in \cite{O}. It supplies a compact target
+chart containing the image on a product and
+$\int (Lt)/(Nt)<\infty$ on a smaller product. In the second
+case the same integral follows from the last multiplier in
+\cite{A} using a squared target cutoff supported away from
+the images of the lateral and bottom boundaries of the
+compact half-box. Such a cutoff exists by compactness and
+injectivity. It is one on a smaller product about the label.
+For clarity the identity, with $X=-\nabla t$ pulled back,
+$W_x=(d_x t)^\sharp$, $F=1/(a Nt)$, is
+\[
+ XF=L(1/a)+F\left(-2(Lt)N\log a+K(W_x,W_x)/(Nt)
+              +2\xi(W_x)-\nabla^2t(X,N)/(Nt)\right),
+\]
+where $\xi=(d_x a-\gamma(\partial_v b,\cdot))/(2a)$.
+Integrate the divergence of $F X$ times the cutoff,
+$\exp(-C_1(u+v))$ and a decreasing $v$ cutoff vanishing near
+zero. The $L(1/a)$ term is integrable after parts as
+$\theta\in L^1$, $\int Lt<\infty$ and the $v$ cutoff has
+bounded variation. The derivative of the target cutoff along
+$X$ is bounded. The remaining terms are absorbed using
+$|W_x|^2\le 2(Lt)(Nt)$, large $C_1$, and Young's inequality
+as in \cite{A}.
+
+Take a target orthonormal frame defined algebraically from
+$G$ with future unit time vector $T=-\nabla t/|\nabla t|$,
+where the norm of the timelike gradient means its proper
+norm. Write brackets for target frame components and set
+\[
+ h=[N]^0,\quad k=[L]^0,\quad w_i=[e_i]^0,\quad
+ e_i=\partial_i,\quad W=w^\sharp,\quad Q^2=1+|w|^2=2hk,
+ \quad Z=w/k .
+\]
+Then $k\asymp Lt$, $h\asymp Nt$, and $Z=d_x t/(Lt)$.
+In the chart
+\begin{equation}\label{inputs}
+ \int (g_*^2+|\xi|^2+k/h+h^{-2}+k)<\infty,\qquad
+      \sup_v\int(h+|Z|^2)\du\dx<\infty,
+ \qquad g_*=1+|\partial G|\circ Y .
+\end{equation}
+Volume comparison gives the $g_*$ bound. The torsion
+estimate is in \cite{O}. The inverse bound uses $2hk\ge1$.
+The $h$ bound follows by integrating $Nt$ along the $N$
+flows with bounded angular Jacobians, or by a cutoff and the
+density equation. The $Z$ bound follows from the compensated
+ray estimate in \cite[Section 6]{A}. In detail, writing
+$B=b-b_0$, it gives
+\begin{equation}\label{rayvel}
+ |\partial_v(1/k)|\le Cg_*,\qquad
+ |\partial_v|Z-B^\flat|_\gamma|
+       \le C(g_*+|\xi|+|H||B|).
+\end{equation}
+For the first inequality use affinity and the target frame
+derivative. The last expression has $v$ integral in $L^2$
+of the labels by the fixed-box estimate in \cite[Section 2]{A}.
+This proves \eqref{inputs} after shrinking with margins.
+
+Here and below the components of the embedding differential
+are taken on the smooth side. In either case $k$ has finite
+positive limit along almost every ray. For the second case,
+$1/k$ and $|Z|$ have limits by \eqref{rayvel}. Where the
+first limit vanishes the second must vanish a.e. by the
+uniform $h$ integral and $2h/k=1/k^2+|Z|^2$.
+On this set $D$ the same estimates as in \cite{A}, including
+$\int|B(-s)|^2\du\dx\le Cs$, give
+\[
+                 \int_D (h/k)(-s)\du\dx\le Cs .
+\]
+Positive measure of $D$ would force a lower bound $c_D/s$
+on $\int_D k/h$ by Cauchy--Schwarz, contradicting \eqref{inputs}.
+Thus $h,k$ are bounded on almost every ray, giving the
+assertion on the differential and inverse. In the first case
+the argument also works once the patch is obtained.
+
+\section{A logarithmic boundary term}
+
+In a common frame the connection error obeys
+\begin{equation}\label{frame}
+       X[V]=[\nabla_X V]+\Omega_X[V],\qquad
+                          |\Omega_X|\le C g_* |[X]| .
+\end{equation}
+Use angular Levi-Civita derivative $D$ and area form $dA$.
+For the rest of the paper write $J$ for positive rotation
+through $\pi/2$ on the oriented screen, acting also on
+covectors by metric identification. Put
+\[
+       \omega_i=Q^{-2}\langle JW,D_i W\rangle,\quad
+       \ell=\log(k/h),\qquad
+       D_0=g_*+\sqrt{k/h}+|\xi| .
+\]
+Both $D_0$ and $\ell$ are in $L^2$. For the latter use
+$\ell_+^2\le C k/h$ and $h/k\le 2h^2$, whence
+$\ell_-^2\le C h$.
+
+\begin{lem}\label{log}
+With harmless constants depending on the fixed box,
+\begin{equation}\label{bd}
+             2\omega=-Jd_x\ell+\theta J Z+O(D_0).
+\end{equation}
+\end{lem}
+\begin{proof}
+We have
+\[
+ \nabla_i N=K_i{}^j e_j+\xi_i N,\qquad
+ \nabla_i L=H_i{}^j e_j-\xi_i L,\qquad
+ \nabla_i e_j=D_i e_j+H_{ij}N+K_{ij}L .
+\]
+The frame error in $d_x\ell$ is the time component of
+$\Omega_{e_i}([L]/k-[N]/h)$. The two normalized directions
+have identical time component and spatial distance $2/Q$,
+by $g(L,N)=-1$. Since $|[e_i]|\le C Q$, we get
+\[
+ d_x\ell=H Z-K(w/h)-2\xi+O(g_*)=H Z+O(D_0),
+\]
+writing angular tensors as endomorphisms on covectors.
+Also
+\begin{equation}\label{dw}
+ D_i w_j=h H_{ij}+kK_{ij}+(\Omega_{e_i}[e_j])^0 .
+\end{equation}
+In $\omega_i$ the matrix acts on the image of the angular
+vector $JW$, whose time component is zero and whose Euclidean
+norm is bounded by $C|W|$. This costs $O(g_*)$ after division
+by $Q^2$. The $K$ term costs at most $C|w|/h\le C D_0$.
+Thus $2\omega=H J Z+O(D_0)$. Use
+$H J+J H=\theta J$ in dimension two.
+\end{proof}
+
+\section{The two curvature terms}
+
+We recall the comparison of connections in \cite[Section 3]{R}.
+With $f=Q^{-4}$,
+\begin{align}
+ d\omega&=\left(2 f\det(DW)-(1-Q^{-2})\mathcal K\right)dA,
+                                                   \label{curl}\\
+ \left|2 f\det(DW)-\frac{\theta^2-|H|^2}{4k^2}\right|
+       &\le C\left((|H|/k)D_0+D_0^2\right),             \label{det}\\
+ \mathcal K\,dA&=d\beta+\rho\,dA,\qquad
+          |\beta|\le C Q D_0,\qquad |\rho|\le C Q^2 D_0^2 .
+                                                        \label{curv}
+\end{align}
+The first follows in an orthonormal screen frame with
+connection form $\tau$, $d\tau=-\mathcal K\,dA$, by writing
+$W$ in polar coordinates $r,\varphi$.
+Then $\omega=r^2(d\varphi+\tau)/(1+r^2)$ and
+$\det(DW)dA=r\,dr\wedge(d\varphi+\tau)$, with the identity
+extending across zeros. The second follows from \eqref{dw}
+since its error beyond $hH$ is $O(Q^2 D_0)$.
+
+For the third, use $[N]=h(T+m)$ with $m$ spatial unit.
+Write $[e_i]=P_i+w_i(T+m)$, which identifies the screen
+isometrically with the plane perpendicular to $m$ via $P_i$.
+Orthogonal projection to this plane will be denoted by $\Pi$.
+By \eqref{frame} and the angular formula for $\nabla N$,
+$|d_xm|\le C(1/h+Qg_*)$. Project the derivative of
+$P_j=[e_j]-(w_j/h)[N]$. The difference between the projected
+connection and $D$, in this plane, has components
+\[
+ K_{ij}\Pi[L]-(w_j/h)K_i{}^l P_l+\Pi\Omega_{e_i}P_j .
+\]
+Here $\Pi[L]=P(W)/h$ by pairing with $[e_i]$. Thus the
+difference has size $O(Q D_0)$. The projected curvature
+costs at most $C|d_xm|^2$ since the connection is pulled
+back from the unit sphere. The two metric connections on
+an oriented two-plane differ by a one-form times the rotation,
+so their curvature forms differ by an exact derivative. This
+proves \eqref{curv} with the signs absorbed in the auxiliary
+terms.
+
+\section{Uniform estimate up to zero}
+
+Fix a longitudinal interval inside the product. Use
+$\int_z$ for integration in $u$ on that interval, $v_0\le v\le z<0$,
+and angles, with $dA\du\dv$. For concentric angular disks
+$B_r\Subset B_s$ with a fixed further margin, set
+\[
+             E_s(z)=\int_z\mathbf1_{B_s}|H|^2/k^2,\qquad
+             \delta=s-r\in(0,1].
+\]
+We may take the whole angular domain small enough that
+$\gamma$ is uniformly close to the identity after a constant
+normalization. For each $u,v$ take a smooth angular test
+$0\le\phi\le1$ equal to one on $B_r$, supported in $B_s$,
+with
+\begin{equation}\label{test}
+ \|d_x\phi\|_{L^4(dA)}
+ +\|\Delta_\gamma\phi\|_{L^2(dA)}
+ +\left|\int\phi\mathcal K\,dA\right|\le C\delta^{-M}.
+\end{equation}
+Only measurability in $u,v$ is needed. In fact take a principal
+isothermal map $\Psi$ with the coefficient smoothly cut off on
+the further margin, as in \cite[Section 2]{O}. Uniform $L^4$
+bounds of its derivative and that of its inverse give separation
+at least $c\delta^2$ of the images of the two boundaries by
+Morrey's estimate. Mollify the indicator of a sufficiently
+small fixed fraction of this separation around the image of
+the inner disk to get $\phi=\psi\circ\Psi$. Its first two
+derivatives in the new coordinates have polynomial bounds.
+The angular gradient bound follows from $D\Psi\in L^4$, and
+$\Delta_\gamma\phi\,dA=(\Delta\psi)(\Psi)J_\Psi\dx$ gives
+the Laplacian bound by $J_\Psi\in L^2$. For
+$\gamma=e^{2\lambda}|d\Psi|^2$ the curvature integral is
+$-\int\lambda\Delta\psi$ in the new coordinates. The $L^1$
+norm of $\lambda$ there is bounded by integrating
+$J_\Psi(1+|\log J_\Psi|)$ on a fixed disk. This proves
+\eqref{test}, with a measurable choice from the indicated
+construction.
+
+Test \eqref{curl} by $\phi$. The determinant error by
+\eqref{det} costs $C(1+\sqrt{E_s(z)})$. The coefficient one
+of the curvature uses \eqref{test}. For the remaining
+coefficient use \eqref{curv} and integrate by parts against
+$\phi Q^{-2}$. By \eqref{dw},
+\[
+       |d_x Q^{-2}|\le C Q^{-1}(|H|/k+D_0).
+\]
+Thus the resulting terms cost at most
+$C\delta^{-M}(1+\sqrt{E_s(z)})$ by \eqref{inputs} and
+\eqref{test}. We can increase $M$ below.
+
+For $d\omega$ integrate once by parts and use \eqref{bd}.
+The error costs $C\delta^{-M}$. The rotated gradient term
+is, up to sign and a fixed factor, the integral of
+$\langle d_x\phi,d_x\ell\rangle$. It costs $C\delta^{-M}$
+by another integration by parts, $\ell\in L^2$ and
+\eqref{test}. This leaves
+\[
+                \int_z |d_x\phi|\,|\theta|\,|Z| .
+\]
+On $Q\le |v|^{-1/4}$ this is at most
+\[
+ C\sqrt{E_s(z)}
+          \left(\int_z |v|^{-1/2}|d_x\phi|^2\right)^{1/2}
+                    \le C\delta^{-M}\sqrt{E_s(z)}
+\]
+by $|\theta|\le\sqrt2 |H|$ and $k|Z|\le Q$.
+On the complement use $|Z|\le 2h/Q$. On each level the
+$L^1(\du\,dA)$ norm of $Z$ restricted there is at most
+$C|v|^{1/4}$ by \eqref{inputs}. Its $L^2$ norm is bounded
+on the full level. Interpolation gives a restricted
+$L^{4/3}$ bound $C|v|^{1/8}$. Since
+$|\theta|\le C/|v|$ by focusing and continuity of the area,
+this part costs at most
+\[
+         C\delta^{-M}\int_{v_0}^0 |v|^{-1+1/8}\dv<\infty .
+\]
+In particular no integrability of $\sup_{u,x}|\theta|$ in $v$
+was used. We have proved
+\begin{equation}\label{estimate}
+ E_r(z)\le \int_z\mathbf1_{B_s}\theta^2/k^2
+              +C\delta^{-M}(1+\sqrt{E_s(z)}).
+\end{equation}
+
+\subsection{Trace absorption with changing angular cutoffs}
+
+The test $\phi$ varies in $v$. We remove the trace on the
+fixed outer disk as in \eqref{estimate}. Along each ray put
+$R=1/k$ in the frame convention of this paper.
+The Raychaudhuri equation $\partial_v\theta=-a|H|^2$ and
+continuity of $\sigma$ imply
+$\epsilon(d)=\sup_{u,x}\int_{-d}^0|\theta|\dv\to0$.
+On a short tail through $z$ we have by \eqref{rayvel}
+\begin{align*}
+ \int_{-d}^z R^2\theta^2\dv
+ &\le \epsilon(d)\sup_{[-d,z]} R^2|\theta|\\
+ &\le\epsilon(d)\left(C_d+C\int_{-d}^z
+             \big(R^2|H|^2+R^2\theta^2+g_*^2\big)\dv\right).
+\end{align*}
+The initial term is bounded by smoothness on fixed compact
+subsets. Given any fixed $\zeta>0$, absorb, choose $d$ small
+and integrate on the outer disk. Adding the earlier portion
+and using area comparability gives a bound
+$\zeta E_s(z)+C_\zeta$ for the trace term. Then by Young's
+inequality in \eqref{estimate},
+\[
+              E_r(z)\le 2\zeta E_s(z)+C_\zeta\delta^{-2M}
+\]
+uniformly in $z$ and the radii in a fixed range.
+Choose $2\zeta<2^{-2M}$ and increase the radius by successive
+halvings of a fixed available margin. The remainder after
+iteration tends to zero by interior smoothness for each
+fixed $z$. This gives a bound independent of $z$.
+Monotone convergence proves \eqref{weighted}. Along almost
+every ray $k$ is bounded by Section 2. Fubini now proves
+\eqref{result}.
+
+\section{What remains}
+
+The pointwise bound for $k$ is along individual rays.
+Moving concentration could still lead to infinite total
+unweighted energy despite this estimate. For the first
+case, the existence of a single outgoing ray with a target
+endpoint is assumed. The theorem does not convert an arbitrary
+causal approach into such a ray, and it does not furnish
+a generic lower bound for radiation.
+
+\begin{thebibliography}{9}
+\bibitem{A} \emph{From one outgoing ray to a patch under incoming
+contraction}, \texttt{affinecontact.tex}.
+\bibitem{O} \emph{Causal opening at a continuous vacuum null face},
+\texttt{opening.tex}.
+\bibitem{R} \emph{An unweighted optical test on almost every ray},
+\texttt{rayenergy.tex}.
+\bibitem{I} \emph{Critical optical energy at a weak null exit},
+\texttt{critical.tex}.
+\end{thebibliography}
+\end{document}
