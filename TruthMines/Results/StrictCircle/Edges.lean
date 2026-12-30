@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.StrictCircle.Mean
+public import TruthMines.Core.Combinatorics.Pentagon
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -14,7 +15,7 @@ on the exposure the two remaining choices are independent. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
 abbrev Close (a b : Site) := a = b ∨ Near a b
@@ -37,7 +38,7 @@ def walk (h : Site → Site → ℝ) := av (outMean h)
 
 theorem outMean_sum (h : Site → Site → ℝ) (a : Site) :
     outMean h a = (∑ b, if Close a b then h a b else 0) / 3 := by
-  fin_cases a <;> norm_num [outMean,av,Fin.sum_univ_succ,move,Close,Near,Fin.reduceFinMk]
+  fin_cases a <;> norm_num [outMean,av,Fin.sum_univ_succ,move,Close,near_iff_add,Fin.reduceFinMk]
   · rfl
   all_goals ring
 

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Median
 public import TruthMines.Results.StrictCircle.Gap
 import Mathlib.Tactic.FieldSimp
@@ -15,7 +16,7 @@ the alternating cycle of ten shifts. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
 abbrev Far (a b : Site) := a+2 = b ∨ b+2 = a

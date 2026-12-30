@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Rectangle
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -13,7 +14,7 @@ a fixed fraction of the normalized ordinary pair count. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ} {r : ℝ} {s t : Finset (Vec (n+1))} {f g : Scores (n+1)} {i : Fin (n+1)}

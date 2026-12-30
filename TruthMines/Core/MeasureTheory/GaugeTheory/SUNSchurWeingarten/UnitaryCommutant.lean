@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.TensorPower
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -22,6 +23,7 @@ noncomputable section
 
 open scoped BigOperators Matrix Polynomial
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox

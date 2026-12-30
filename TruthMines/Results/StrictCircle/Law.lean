@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Edges
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -13,17 +14,17 @@ the entropy of the hidden letters. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
-abbrev Vec (n : ℕ) := Word Site n
+abbrev Vec (n : ℕ) := (Fin n → Site)
 
 variable {n : ℕ}
 
-def fstW (v : Word View n) (u : Word Hidden n) : Vec n := fun i => left (v i) (u i).1
-def sndW (v : Word View n) (u : Word Hidden n) : Vec n := fun i => right (v i) (u i).2
+def fstW (v : (Fin n → View)) (u : (Fin n → Hidden)) : Vec n := fun i => left (v i) (u i).1
+def sndW (v : (Fin n → View)) (u : (Fin n → Hidden)) : Vec n := fun i => right (v i) (u i).2
 
-def draw (f : Vec n → Vec n → ℝ) (v : Word View n) (u : Word Hidden n) :=
+def draw (f : Vec n → Vec n → ℝ) (v : (Fin n → View)) (u : (Fin n → Hidden)) :=
   f (fstW v u) (sndW v u)
 
 def law (f : Vec n → Vec n → ℝ) := av fun v => av (draw f v)
@@ -40,7 +41,7 @@ theorem mass_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) : av (mass ∘ slice
   simp_rw [bit_slice]
 
 theorem draw_ins (f : Vec (n+1) → Vec (n+1) → ℝ) (i : Fin (n+1))
-    (v : Word View n) (u : Word Hidden n) (w : View) (t : Hidden) :
+    (v : (Fin n → View)) (u : (Fin n → Hidden)) (w : View) (t : Hidden) :
     draw f (ins i w v) (ins i t u) =
       f (ins i (left w t.1) (fstW v u)) (ins i (right w t.2) (sndW v u)) := by
   unfold draw fstW sndW

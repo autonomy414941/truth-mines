@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.PentagonKernel
 public import TruthMines.Results.StrictCircle.Boxes
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -14,7 +15,7 @@ the size of the fiber after taking a fourth power. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel TruthMines.Results.FractionalSpectrum
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ} {I : Type}
@@ -41,7 +42,7 @@ private theorem common_two :
     ∀ a b : Site, a ≠ b → #(univ.filter fun c => Close a c ∧ Close b c) ≤ 2 := by decide
 
 private theorem price_local {s : Finset Site} {a : Site} (ha : a ∈ s) (h : #s ≤ 2) :
-    (#s : ℝ) * (∑ b, price s a b)^4 ≤ row beta ^ 4 := by
+    (#s : ℝ) * (∑ b, price s a b)^4 ≤ rowWeight beta ^ 4 := by
   have p := price_sum s a
   have nn := sum_nonneg (s := univ) (fun b _ => price_nonneg s a b)
   rcases le_or_gt #s 1 with q|q
@@ -50,7 +51,7 @@ private theorem price_local {s : Finset Site} {a : Site} (ha : a ∈ s) (h : #s 
     have e : (#(allowed s) : ℝ) ≤ 3 := by exact_mod_cast (card_le_card u).trans_eq (close_card a)
     refine (mul_le_of_le_one_left (by positivity) (show (#s : ℝ) ≤ 1 by exact_mod_cast q)).trans ?_
     apply pow_le_pow_left₀ nn
-    unfold row
+    unfold rowWeight
     linarith [mul_le_mul_of_nonneg_right e beta_pos.le]
   obtain ⟨x,hx,y,hy,ne⟩ := one_lt_card.mp q
   have u : allowed s ⊆ univ.filter (fun b => Close x b ∧ Close y b) := fun b hb =>
@@ -58,7 +59,7 @@ private theorem price_local {s : Finset Site} {a : Site} (ha : a ∈ s) (h : #s 
   have e : (#(allowed s) : ℝ) ≤ 2 := by exact_mod_cast (card_le_card u).trans (common_two x y ne)
   have f : (∑ b, price s a b) ≤ 13/8 := by
     linarith [mul_le_mul_of_nonneg_right e beta_pos.le,beta_ub]
-  have g : (11:ℝ)/5 ≤ row beta := by unfold row; linarith [beta_lb]
+  have g : (11:ℝ)/5 ≤ rowWeight beta := by unfold rowWeight; linarith [beta_lb]
   exact (mul_le_mul (show (#s : ℝ) ≤ 2 by exact_mod_cast h) (pow_le_pow_left₀ nn f 4)
     (by positivity) (by norm_num)).trans ((show (2:ℝ)*(13/8)^4 ≤ (11/5)^4 by norm_num).trans
       (pow_le_pow_left₀ (by norm_num) g 4))
@@ -104,13 +105,13 @@ private theorem Z_row (x : I) :
   exact fun _ _ _ => prod_nonneg fun _ _ => price_nonneg _ _ _
 
 theorem Z_row_fourth (x : I) :
-    (#(B.fiber x) : ℝ) * (∑ y, B.Z x y)^4 ≤ (row beta ^ n)^4 := by
+    (#(B.fiber x) : ℝ) * (∑ y, B.Z x y)^4 ≤ (rowWeight beta ^ n)^4 := by
   have h : (#(B.fiber x) : ℝ) ≤ ∏ i, (#(B.window x i) : ℝ) := by exact_mod_cast B.fiber_bound x
   have p := sum_nonneg (s := univ) (fun y _ => B.Z_nn x y)
   refine (mul_le_mul h (pow_le_pow_left₀ p (B.Z_row x) 4)
     (by positivity) (by positivity)).trans ?_
-  rw [← prod_pow,← prod_mul_distrib,pow_right_comm (row beta),
-    show (row beta ^ 4)^n = ∏ _i : Fin n, row beta ^ 4 by simp]
+  rw [← prod_pow,← prod_mul_distrib,pow_right_comm (rowWeight beta),
+    show (rowWeight beta ^ 4)^n = ∏ _i : Fin n, rowWeight beta ^ 4 by simp]
   exact prod_le_prod₀ (fun _ _ => mul_nonneg (Nat.cast_nonneg _)
       (pow_nonneg (sum_nonneg fun _ _ => price_nonneg _ _ _) _))
     (fun i _ => price_local (mem_image_of_mem _ (B.own x)) (B.projection_size (B.same x) i))
@@ -122,12 +123,12 @@ namespace Block
 variable [Fintype I] (B : Block I n)
 
 private theorem fiber_sum (d : Vec n) (hd : d ∈ B.outputs) :
-    ∑ x ∈ univ.filter (fun y => B.dst y = d), (∑ y, B.Z x y)^4 ≤ (row beta ^ n)^4 := by
+    ∑ x ∈ univ.filter (fun y => B.dst y = d), (∑ y, B.Z x y)^4 ≤ (rowWeight beta ^ n)^4 := by
   obtain ⟨x,rfl⟩ := (B.mem_outputs d).mp hd
   have p : (0:ℝ) < #(B.fiber x) := Nat.cast_pos.mpr (card_pos.mpr (show (B.fiber x).Nonempty from
     ⟨x,B.own x⟩))
   have e (y : I) (hy : y ∈ B.fiber x) :
-      (∑ z, B.Z y z)^4 ≤ (row beta ^ n)^4 / #(B.fiber x) := by
+      (∑ z, B.Z y z)^4 ≤ (rowWeight beta ^ n)^4 / #(B.fiber x) := by
     have q : B.fiber y = B.fiber x := by unfold fiber; rw [(mem_filter.mp hy).2]
     rw [le_div_iff₀ p,mul_comm,← q]
     exact B.Z_row_fourth y
@@ -135,9 +136,9 @@ private theorem fiber_sum (d : Vec n) (hd : d ∈ B.outputs) :
   rw [sum_const,nsmul_eq_mul,mul_div_cancel₀ _ p.ne']
 
 theorem Z_upper :
-    total B.Z ^ 4 ≤ (Fintype.card I : ℝ)^3 * (#B.outputs * (row beta ^ n)^4) := by
+    total B.Z ^ 4 ≤ (Fintype.card I : ℝ)^3 * (#B.outputs * (rowWeight beta ^ n)^4) := by
   let f (x : I) := ∑ y, B.Z x y
-  have e : (∑ x, f x ^ 4) ≤ #B.outputs * (row beta ^ n)^4 := by
+  have e : (∑ x, f x ^ 4) ≤ #B.outputs * (rowWeight beta ^ n)^4 := by
     have hd : ∀ i ∈ (univ : Finset I), B.dst i ∈ B.outputs := fun i hi => mem_image_of_mem _ hi
     rw [← sum_fiberwise_of_maps_to hd]
     simpa only [nsmul_eq_mul] using sum_le_card_nsmul B.outputs _ _ B.fiber_sum

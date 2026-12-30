@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Cycle
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -13,7 +14,7 @@ must contribute many new pairs. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 abbrev Scores (n : ℕ) := Vec n → Fin n → ℝ
@@ -22,13 +23,13 @@ variable {n : ℕ}
 
 def event (s t : Finset (Vec n)) (x y : Vec n) := bit s x * bit t y
 
-def table (s t : Finset (Vec (n+1))) (i : Fin (n+1)) (v : Word View n) (a b : Site) :=
+def table (s t : Finset (Vec (n+1))) (i : Fin (n+1)) (v : (Fin n → View)) (a b : Site) :=
   av (draw (event (slice s i a) (slice t i b)) v)
 
 def charge (s t : Finset (Vec (n+1))) (i : Fin (n+1)) :=
   av fun v => gap (table s t i v)
 
-theorem table_marginal (s t : Finset (Vec (n+1))) (i : Fin (n+1)) (v : Word View n) (w : View) :
+theorem table_marginal (s t : Finset (Vec (n+1))) (i : Fin (n+1)) (v : (Fin n → View)) (w : View) :
     expose (table s t i v) w = marginal (draw (event s t) (ins i w v)) i := by
   funext r
   apply av_congr
@@ -51,8 +52,8 @@ theorem charge_nonneg (s t : Finset (Vec (n+1))) (i : Fin (n+1)) : 0 ≤ charge 
 theorem charges (s t : Finset (Vec (n+1))) :
     (∑ i, charge s t i) ≤ -(joint s t * log (joint s t)) := by
   let f := draw (event s t)
-  have nn (v : Word View (n+1)) (u : Word Hidden (n+1)) : 0 ≤ f v u := event_nonneg _ _ _ _
-  have e (v : Word View (n+1)) (u : Word Hidden (n+1)) : f v u * log (f v u) = 0 := by
+  have nn (v : (Fin (n+1) → View)) (u : (Fin (n+1) → Hidden)) : 0 ≤ f v u := event_nonneg _ _ _ _
+  have e (v : (Fin (n+1) → View)) (u : (Fin (n+1) → Hidden)) : f v u * log (f v u) = 0 := by
     unfold f draw event bit
     split_ifs <;> simp
   simp_rw [charge_eq]
@@ -75,18 +76,18 @@ def hit (s t : Finset (Vec (n+1))) (f g : Scores (n+1)) (i : Fin (n+1))
 def extra (s t : Finset (Vec (n+1))) (f g : Scores (n+1)) (i : Fin (n+1)) :=
   ∑ a, ∑ b, law (hit s t f g i a b)
 
-private def reach (d : View → Step → Site) (v : Word View n) (x : Word Step n) : Vec n :=
+private def reach (d : View → Step → Site) (v : (Fin n → View)) (x : (Fin n → Step)) : Vec n :=
   fun i => d (v i) (x i)
 
-private def restrict (d : View → Step → Site) (v : Word View n) (s : Finset (Vec n)) :=
+private def restrict (d : View → Step → Site) (v : (Fin n → View)) (s : Finset (Vec n)) :=
   univ.filter fun x => reach d v x ∈ s
 
-private theorem bit_restrict (d : View → Step → Site) (v : Word View n)
-    (s : Finset (Vec n)) (x : Word Step n) :
+private theorem bit_restrict (d : View → Step → Site) (v : (Fin n → View))
+    (s : Finset (Vec n)) (x : (Fin n → Step)) :
     bit (restrict d v s) x = bit s (reach d v x) := by simp [bit,restrict]
 
 private theorem table_product (s t : Finset (Vec (n+1))) (i : Fin (n+1))
-    (v : Word View n) (a b : Site) :
+    (v : (Fin n → View)) (a b : Site) :
     table s t i v a b =
       mass (restrict left v (slice s i a)) * mass (restrict right v (slice t i b)) := by
   rw [table,av_word_pair,mass_av,mass_av,← av_mul]
@@ -99,7 +100,7 @@ private theorem table_product (s t : Finset (Vec (n+1))) (i : Fin (n+1))
   rfl
 
 private theorem fiber_bound (s t : Finset (Vec (n+1))) (f g : Scores (n+1)) (i : Fin (n+1))
-    (v : Word View n) : walk (table s t i v) ≤ 1000000 * gap (table s t i v) +
+    (v : (Fin n → View)) : walk (table s t i v) ≤ 1000000 * gap (table s t i v) +
       240 * ∑ a, ∑ b, av (draw (hit s t f g i a b) v) := by
   have p := cycle_bound (fun a => restrict left v (slice s i a))
     (fun b => restrict right v (slice t i b)) (fun a x => score f i a (reach left v x))

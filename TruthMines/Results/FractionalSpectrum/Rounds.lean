@@ -14,6 +14,7 @@ its sum, with {∞,x} receiving 2x, and an orientation bit. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d : ℕ}
@@ -75,7 +76,7 @@ def schedule (d : ℕ) : Mat (Pair d) := (width d : ℝ) • (IdK (Color d)).sub
 theorem schedule_apply {p q : Pair d} (h : Meet p q) :
     schedule d p q = width d * IdK (Pair d) p q := by
   have he : shade p = shade q ↔ p = q := ⟨shade_inj h, congrArg shade⟩
-  simp [schedule,IdK,he]
+  simp [schedule,IdK, Matrix.one_apply,he]
 
 theorem schedule_lower (hd : 0 < d) : (schedule d - flat _ 1).PosSemidef := by
   have hc : Fintype.card (Color d) = width d := by simp [Color,width]
@@ -84,8 +85,8 @@ theorem schedule_lower (hd : 0 < d) : (schedule d - flat _ 1).PosSemidef := by
   have : Nonempty (Color d) := Fintype.card_pos_iff.mp (hc.symm ▸ hw)
   convert ((variance (Color d)).submatrix shade).smul h.le using 1
   ext
-  simp only [schedule,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul,submatrix_apply,flat,
-    of_apply,hc, mul_sub]
+  simp only [schedule,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul,submatrix_apply,flat_apply,
+    hc, mul_sub]
   field_simp
 
 end TruthMines.Results.FractionalSpectrum

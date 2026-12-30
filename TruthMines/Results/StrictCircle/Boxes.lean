@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.PentagonKernel
 public import TruthMines.Results.StrictCircle.Pull
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -15,7 +16,7 @@ the whole interval from 1/2 to β. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Matrix
+open Finset TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel TruthMines.Results.FractionalSpectrum Matrix
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ} {I : Type}
@@ -36,7 +37,7 @@ private theorem seat_kernel (a b : Site) :
     kernel 1 (1/2) (a,0) (b,0) = av (fun t => flag (seat a b t)) := by
   rw [av,Fintype.sum_bool]
   fin_cases a <;> fin_cases b <;>
-    norm_num [kernel_eq,Near,flag,seat,Fin.reduceFinMk]
+    norm_num [kernel_eq,near_iff_add,flag,seat,Fin.reduceFinMk]
 
 namespace Block
 
@@ -51,10 +52,10 @@ theorem projection_size {s : Finset I} (h : ∀ x ∈ s, ∀ y ∈ s, linked (B.
   obtain ⟨y,hy,rfl⟩ := mem_image.mp hb
   exact (B.ordinary (h x hx y hy)).2 i
 
-private def box (x : I) (t : Word Bool n) : Finset I :=
+private def box (x : I) (t : (Fin n → Bool)) : Finset I :=
   univ.filter fun y => ∀ i, seat (B.dst x i) (B.dst y i) (t i)
 
-private theorem box_size (x : I) (t : Word Bool n) : #(B.box x t) ≤ 2^n := by
+private theorem box_size (x : I) (t : (Fin n → Bool)) : #(B.box x t) ≤ 2^n := by
   have h (y) (hy : y ∈ B.box x t) (z) (hz : z ∈ B.box x t) : linked (B.dst y) (B.dst z) :=
     fun i => seat_close _ _ _ _ ((mem_filter.mp hy).2 i) ((mem_filter.mp hz).2 i)
   have hx : x ∈ B.box x t := mem_filter.mpr ⟨mem_univ _,fun _ => Or.inl rfl⟩
@@ -81,15 +82,15 @@ theorem half_bound (x : I) : ∑ y, B.K (1/2) x y ≤ (2:ℝ)^n := by
   exact_mod_cast B.box_size x t
 
 theorem K_upper {z : ℝ} (hz : 1/2 ≤ z) (hz' : z ≤ beta) :
-    total (B.K z) ≤ Fintype.card I * row z ^ n := by
+    total (B.K z) ≤ Fintype.card I * rowWeight z ^ n := by
   have h := (tensor_order (d := 1) (by decide) hz hz' n).submatrix B.label
-  have p := total_le (A := (2 : ℝ)^n • B.K z) (B := row z ^ n • B.K (1/2)) h
+  have p := total_le (A := (2 : ℝ)^n • B.K z) (B := rowWeight z ^ n • B.K (1/2)) h
   simp only [total,Matrix.smul_apply,smul_eq_mul,← mul_sum] at p
   have q : total (B.K (1/2)) ≤ Fintype.card I * (2 : ℝ)^n := by
     simpa only [total,card_univ,nsmul_eq_mul] using
       sum_le_card_nsmul univ _ _ (fun x _ => B.half_bound x)
   apply (mul_le_mul_iff_right₀ (by positivity : 0 < (2 : ℝ)^n)).mp
-  have hr := row_pos (by linarith : 0 ≤ z)
+  have hr := rowWeight_pos (by linarith : 0 ≤ z)
   refine p.trans ((mul_le_mul_of_nonneg_left q (pow_nonneg hr.le _)).trans (le_of_eq ?_))
   ring
 

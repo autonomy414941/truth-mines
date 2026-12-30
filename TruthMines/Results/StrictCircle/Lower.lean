@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Law
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -13,7 +14,7 @@ endpoints with probability 2/3 and a repeated endpoint otherwise. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ}
@@ -29,7 +30,7 @@ private theorem mid_av (h : Site → ℝ) : av (fun a => mid (h a) (h (a+1))) = 
 
 private theorem binary_av (h : Site → Site → ℝ) : av (binary h) = walk h := by
   rw [walk_sum]
-  norm_num [av,binary,Fin.sum_univ_succ,Close,Near,Fin.reduceFinMk]
+  norm_num [av,binary,Fin.sum_univ_succ,Close,near_iff_add,Fin.reduceFinMk]
   ring
 
 private theorem reverse_bits (x y u v : ℝ) :

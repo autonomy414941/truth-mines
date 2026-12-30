@@ -1,6 +1,11 @@
 module
 
-public import TruthMines.Results.FractionalSpectrum.Pentagon
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fin.Tuple.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -12,27 +17,27 @@ chosen position in a word. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset
 namespace TruthMines.Results.StrictCircle
 
 variable {I J : Type} {n : ℕ}
 
-def ins (i : Fin (n+1)) (a : I) (x : Word I n) : Word I (n+1) :=
+def ins (i : Fin (n+1)) (a : I) (x : (Fin n → I)) : (Fin (n+1) → I) :=
   Fin.insertNth (α := fun _ => I) i a x
 
-@[simp] theorem ins_at (i : Fin (n+1)) (a : I) (x : Word I n) :
+@[simp] theorem ins_at (i : Fin (n+1)) (a : I) (x : (Fin n → I)) :
     ins i a x i = a := Fin.insertNth_apply_same (α := fun _ => I) i a x
 
-@[simp] theorem ins_off (i : Fin (n+1)) (a : I) (x : Word I n) (j : Fin n) :
+@[simp] theorem ins_off (i : Fin (n+1)) (a : I) (x : (Fin n → I)) (j : Fin n) :
     ins i a x (i.succAbove j) = x j := Fin.insertNth_apply_succAbove (α := fun _ => I) i a x j
 
-theorem ins_word (i : Fin (n+1)) (x : Word I (n+1)) :
+theorem ins_word (i : Fin (n+1)) (x : (Fin (n+1) → I)) :
     ins i (x i) (fun j => x (i.succAbove j)) = x := by
   funext j
   cases j using i.succAboveCases <;> simp
 
 theorem ins_map {K : Type} (f : I → J → K) (i : Fin (n+1))
-    (a : I) (b : J) (x : Word I n) (y : Word J n) :
+    (a : I) (b : J) (x : (Fin n → I)) (y : (Fin n → J)) :
     (fun j => f (ins i a x j) (ins i b y j)) =
       ins i (f a b) (fun j => f (x j) (y j)) := by
   funext j
@@ -84,8 +89,8 @@ theorem av_sum (f : J → I → ℝ) :
   unfold av
   rw [sum_comm,sum_div]
 
-theorem av_ins (i : Fin (n+1)) (f : Word I (n+1) → ℝ) :
-    av f = av (fun x : Word I n => av fun a => f (ins i a x)) := by
+theorem av_ins (i : Fin (n+1)) (f : (Fin (n+1) → I) → ℝ) :
+    av f = av (fun x : (Fin n → I) => av fun a => f (ins i a x)) := by
   let e := Fin.insertNthEquiv (fun _ => I) i
   have h : av f = av (fun z => f (e z)) := by
     unfold av
@@ -94,13 +99,13 @@ theorem av_ins (i : Fin (n+1)) (f : Word I (n+1) → ℝ) :
   rfl
 
 theorem av_word_prod (f : Fin n → I → ℝ) :
-    av (fun x : Word I n => ∏ i, f i (x i)) = ∏ i, av (f i) := by
+    av (fun x : (Fin n → I) => ∏ i, f i (x i)) = ∏ i, av (f i) := by
   unfold av
   rw [prod_div_distrib,Fintype.prod_sum,prod_const,card_univ,
     Fintype.card_fun,Fintype.card_fin,Nat.cast_pow]
 
-theorem av_zero_word (f : Word I 0 → ℝ) : av f = f Fin.elim0 := by
-  convert av_const (I := Word I 0) (f Fin.elim0) using 1
+theorem av_zero_word (f : (Fin 0 → I) → ℝ) : av f = f Fin.elim0 := by
+  convert av_const (I := (Fin 0 → I)) (f Fin.elim0) using 1
   exact av_congr fun x => congrArg f (Subsingleton.elim _ _)
 
 def mass {I : Type} [Fintype I] (s : Finset I) : ℝ := (#s : ℝ) / Fintype.card I
@@ -142,13 +147,13 @@ theorem av_pos {f : I → ℝ} (hf : ∀ i, 0 ≤ f i) {i : I} (hi : 0 < f i) : 
 theorem av_div (f : I → ℝ) (c : ℝ) : av (fun i => f i / c) = av f / c := by
   simp only [div_eq_mul_inv,av_mul]
 
-theorem av_ins' (i : Fin (n+1)) (f : Word I (n+1) → ℝ) :
-    av f = av (fun a => av fun x : Word I n => f (ins i a x)) := by
+theorem av_ins' (i : Fin (n+1)) (f : (Fin (n+1) → I) → ℝ) :
+    av f = av (fun a => av fun x : (Fin n → I) => f (ins i a x)) := by
   rw [av_ins i f, av_swap]
 
-theorem av_word_pair (f : Word (I × J) n → ℝ) :
-    av f = av (fun x : Word I n => av fun y : Word J n => f fun i => (x i,y i)) := by
-  let e : (Word I n × Word J n) ≃ Word (I × J) n :=
+theorem av_word_pair (f : (Fin n → (I × J)) → ℝ) :
+    av f = av (fun x : (Fin n → I) => av fun y : (Fin n → J) => f fun i => (x i,y i)) := by
+  let e : ((Fin n → I) × (Fin n → J)) ≃ (Fin n → (I × J)) :=
     { toFun := fun x i => (x.1 i,x.2 i)
       invFun := fun x => (fun i => (x i).1,fun i => (x i).2)
       left_inv := fun _ => rfl

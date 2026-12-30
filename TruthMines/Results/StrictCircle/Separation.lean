@@ -14,7 +14,7 @@ of every positive integer up to j. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum Filter Topology
+open Finset TruthMines.Results.GraphSpectrum Filter Topology
 namespace TruthMines.Results.StrictCircle
 
 open TruthMines.Results.LexicographicSpectrum TruthMines.Results.LexicographicSpectrum.FiniteGraphs

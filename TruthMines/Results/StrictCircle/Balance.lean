@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.PentagonKernel
 public import TruthMines.Results.StrictCircle.Fiber
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -12,7 +13,7 @@ form of Hölder's inequality. No prefactor is lost in taking sums. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real Matrix
+open Finset TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel TruthMines.Results.FractionalSpectrum Real Matrix
 namespace TruthMines.Results.StrictCircle
 
 variable {n m : ℕ} {u : ℝ} {I : Type} [Fintype I]

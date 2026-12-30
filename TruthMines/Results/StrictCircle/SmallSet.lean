@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Law
 public import TruthMines.Results.StrictCircle.Gap
 import Mathlib.Tactic.FieldSimp
@@ -14,7 +15,7 @@ Test the two marginal laws against the sizes of the slices. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ}

@@ -3,6 +3,7 @@
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.TensorInvariants
 import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.LeviInvariant
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -15,6 +16,7 @@ We prove `tensorPrinciple` using separation and the Levi invariant.
 
 noncomputable section
 
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory
 
 open TruthMines.Core.LinearAlgebra.GeneralLinear Module Matrix

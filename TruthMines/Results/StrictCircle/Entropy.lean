@@ -14,7 +14,7 @@ simultaneously. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset Real
 namespace TruthMines.Results.StrictCircle
 
 variable {I : Type} [Fintype I] [Nonempty I] {n : ℕ}
@@ -104,30 +104,30 @@ theorem test {f g : I → ℝ} (hf : ∀ i, 0 ≤ f i) (hg : ∀ i, 0 ≤ g i)
   rw [av_sub,av_mul] at p
   linarith
 
-def marginal (f : Word I (n+1) → ℝ) (i : Fin (n+1)) (a : I) := av fun x => f (ins i a x)
+def marginal (f : (Fin (n+1) → I) → ℝ) (i : Fin (n+1)) (a : I) := av fun x => f (ins i a x)
 
 omit [Nonempty I] in
-theorem av_marginal (f : Word I (n+1) → ℝ) (i : Fin (n+1)) :
+theorem av_marginal (f : (Fin (n+1) → I) → ℝ) (i : Fin (n+1)) :
     av (marginal f i) = av f := (av_ins' i f).symm
 
 omit [Nonempty I] in
-theorem marginal_nonneg {f : Word I (n+1) → ℝ} (hf : ∀ x, 0 ≤ f x)
+theorem marginal_nonneg {f : (Fin (n+1) → I) → ℝ} (hf : ∀ x, 0 ≤ f x)
     (i : Fin (n+1)) (a : I) : 0 ≤ marginal f i a := av_nonneg fun _ => hf _
 
 omit [Nonempty I] in
-theorem marginal_pos {f : Word I (n+1) → ℝ} (hf : ∀ x, 0 ≤ f x)
-    {x : Word I (n+1)} (hx : 0 < f x) (i : Fin (n+1)) : 0 < marginal f i (x i) := by
+theorem marginal_pos {f : (Fin (n+1) → I) → ℝ} (hf : ∀ x, 0 ≤ f x)
+    {x : (Fin (n+1) → I)} (hx : 0 < f x) (i : Fin (n+1)) : 0 < marginal f i (x i) := by
   apply av_pos (i := fun j => x (i.succAbove j)) (fun _ => hf _)
   rwa [ins_word]
 
-theorem ent_marginals {f : Word I (n+1) → ℝ} (hf : ∀ x, 0 ≤ f x) :
+theorem ent_marginals {f : (Fin (n+1) → I) → ℝ} (hf : ∀ x, 0 ≤ f x) :
     (∑ i, ent (marginal f i)) ≤ ent f := by
   rcases (av_nonneg hf).eq_or_lt with h|h
   · rw [av_zero_of_nonneg hf h.symm]
     simp [ent,av_marginal,marginal,av_const]
   let g (i : Fin (n+1)) (a : I) := marginal f i a / av f
   have gp (i : Fin (n+1)) (a : I) := div_nonneg (marginal_nonneg hf i a) h.le
-  have supp (x : Word I (n+1)) (hx : 0 < f x) (i : Fin (n+1)) : 0 < g i (x i) :=
+  have supp (x : (Fin (n+1) → I)) (hx : 0 < f x) (i : Fin (n+1)) : 0 < g i (x i) :=
     div_pos (marginal_pos hf hx i) h
   have one (i : Fin (n+1)) : av (g i) = 1 := by
     unfold g
@@ -135,7 +135,7 @@ theorem ent_marginals {f : Word I (n+1) → ℝ} (hf : ∀ x, 0 ≤ f x) :
   have p := test_one (g := fun x => ∏ i, g i (x i)) hf
     (fun x => prod_nonneg fun i _ => gp i (x i))
     (fun x hx => prod_pos fun i _ => supp x hx i) (by rw [av_word_prod]; simp [one])
-  have e (x : Word I (n+1)) :
+  have e (x : (Fin (n+1) → I)) :
       f x * log (∏ i, g i (x i)) = ∑ i, f x * log (g i (x i)) := by
     rcases (hf x).eq_or_lt with h0|hx
     · simp [← h0]

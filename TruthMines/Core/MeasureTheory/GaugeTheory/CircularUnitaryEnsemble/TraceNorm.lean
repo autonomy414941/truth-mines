@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble.TraceMoments
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Analysis.Matrix.Order
@@ -25,6 +26,7 @@ open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset MeasureTheory
 open TruthMines.Core
 open TruthMines.Core.NumberTheory.Transcendence.TPower
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble
 open SUNSchurWeingarten
 

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Real.Sqrt
 public import TruthMines.Results.StrictCircle.Entropy
 public import TruthMines.Results.StrictCircle.Edges
 import Mathlib.Tactic.FieldSimp
@@ -15,7 +16,7 @@ can be linked by three such steps. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 def gap (h : Site → Site → ℝ) := av fun v => ent (expose h v)

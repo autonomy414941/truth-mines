@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.TensorPower
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Data.Finset.BooleanAlgebra
@@ -18,6 +19,7 @@ noncomputable section
 
 open scoped BigOperators Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox

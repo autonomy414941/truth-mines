@@ -3,6 +3,7 @@
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.OptimalWeight
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.Separation
 import Mathlib.Algebra.Group.Pi.Units
@@ -19,6 +20,7 @@ polytope, as ensured by optimality.
 
 noncomputable section
 
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory
 
 open TruthMines.Core.LinearAlgebra.GeneralLinear Matrix

@@ -14,19 +14,20 @@ saving from the third rate intact. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d q m : ℕ} {u r : ℝ}
 
-def inRate (d : ℕ) (u : ℝ) := width d * row (beta*u)
-def outRate (d : ℕ) (u : ℝ) := width d * row (beta/u)
+def inRate (d : ℕ) (u : ℝ) := width d * rowWeight (beta*u)
+def outRate (d : ℕ) (u : ℝ) := width d * rowWeight (beta/u)
 def tokenRate (d : ℕ) := 99/100 * rate d
 
 theorem inRate_pos (hd : 0 < d) (hu : 0 < u) : 0 < inRate d u :=
-  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (row_pos (mul_pos beta_pos hu).le)
+  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (rowWeight_pos (mul_pos beta_pos hu).le)
 
 theorem outRate_pos (hd : 0 < d) (hu : 0 < u) : 0 < outRate d u :=
-  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (row_pos (div_pos beta_pos hu).le)
+  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (rowWeight_pos (div_pos beta_pos hu).le)
 
 theorem tokenRate_pos (hd : 0 < d) : 0 < tokenRate d :=
   mul_pos (by norm_num) (rate_pos hd)
@@ -50,15 +51,15 @@ theorem Choice.output_high (h : Choice d m u r) : beta/u ≤ beta :=
 private theorem product_rates (d : ℕ) (hu : 1 ≤ u) :
     inRate d u * outRate d u ≤ (rate d)^2 * (1+(u-1)^2) := by
   have h : 0 < u := by linarith
-  have he : row (beta*u)*row (beta/u) = (row beta)^2 + (2*beta/u)*(u-1)^2 := by
-    unfold row
+  have he : rowWeight (beta*u)*rowWeight (beta/u) = (rowWeight beta)^2 + (2*beta/u)*(u-1)^2 := by
+    unfold rowWeight
     field_simp
     ring
-  have h₁ : 2*beta/u ≤ (row beta)^2 := by
+  have h₁ : 2*beta/u ≤ (rowWeight beta)^2 := by
     refine le_trans (div_le_self (by linarith [beta_pos]) hu) ?_
-    unfold row
+    unfold rowWeight
     nlinarith [beta_pos]
-  have h₂ : row (beta*u)*row (beta/u) ≤ (row beta)^2 * (1+(u-1)^2) := by
+  have h₂ : rowWeight (beta*u)*rowWeight (beta/u) ≤ (rowWeight beta)^2 * (1+(u-1)^2) := by
     rw [he,mul_add,mul_one]
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_right h₁ (sq_nonneg _))
   unfold inRate outRate rate
