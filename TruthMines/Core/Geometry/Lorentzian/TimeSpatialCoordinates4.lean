@@ -17,6 +17,7 @@ coordinate evaluation behavior used by the existing chart arguments.
 -/
 
 @[expose] public noncomputable section
+set_option autoImplicit false
 
 open scoped ContDiff
 
@@ -116,6 +117,12 @@ lemma norm_sq_vec4_split (y : Vec4) :
     ‖y‖ ^ 2 = (y 0) ^ 2 + ‖spatialProj4 y‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ]
   simp [Real.norm_eq_abs, sq_abs]
+
+lemma norm_spatialProj4_le (y : Vec4) : ‖spatialProj4 y‖ ≤ ‖y‖ := by
+  rw [← Real.sqrt_sq (norm_nonneg y), ← Real.sqrt_sq (norm_nonneg (spatialProj4 y))]
+  apply Real.sqrt_le_sqrt
+  rw [norm_sq_vec4_split]
+  nlinarith [sq_nonneg (y 0)]
 
 lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
     ‖joinTimeSpatial4 y₀ y'‖ ≤ |y₀| + ‖y'‖ := by

@@ -46,6 +46,10 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  scalarRate4 screenField4 SmoothTangentFieldOn4 chiScreen4 trChi4 omegaSpin4 psiChi4
+  alphaTidal4 psiAlphaTf4 tidal_riccati_component4 hasDerivAt_psiChi4_along_scaled_null)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 open TruthMines.BlackHoleUniqueness
@@ -56,11 +60,6 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 /-! ## Section 1: Coordinate-Free 4D Unpolarized Null Tidal Shear Propagation -/
 
 section NullTidalPropagation
-
-export TruthMines.Core.Geometry.Lorentzian.NullOptics (
-  scalarRate4 screenField4_zero screenField4_one MDiffTangentFieldAt4
-  chiScreen4 trChi4 chiHat11_4 chiHat12_4 psiChi4
-  nullPerp_decomp4 nullPerp_form_eq4 chiScreen4_sub_comm)
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
 

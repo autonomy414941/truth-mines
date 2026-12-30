@@ -40,6 +40,10 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
@@ -1396,8 +1400,6 @@ lemma memLp_indicator_optical_pullback4
 
 
 /-! ## Section 3: Intrinsic Double-Null Tidal Structure and Auxiliary Windowed Test Tensor -/
-
-
 
 /-- Coordinate components of a smooth `1`-form `α` in any maximal-atlas chart `cp` are `C^∞` on
 `cp.target`. -/

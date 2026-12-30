@@ -1,9 +1,10 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.ScreenFields4
-public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Riccati
+import TruthMines.Core.Geometry.Lorentzian.NullOptics.Riccati
+import TruthMines.Core.Geometry.Lorentzian.NullOptics.Raychaudhuri
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
-public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
+import TruthMines.Core.Geometry.Lorentzian.MetricConnection
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
@@ -23,6 +24,7 @@ velocity proportional to the affine null generator.
 -/
 
 @[expose] public noncomputable section
+set_option autoImplicit false
 
 open Set Filter Topology Bundle FiberBundle
 open scoped Manifold ContDiff BigOperators
@@ -252,15 +254,8 @@ theorem tidal_riccati_component4 (g : LorentzianMetric I₄ M)
     rw [D.isCovariantDerivativeOnUniv.add halong_e₄_d he₄_d] at hcongr
     have hD0 : D (along D e₄ e₄) p = 0 := by simpa using congrArg (· - D e₄ p) hcongr
     simp [hD0]
-  have hnull_ev : g.toPseudoRiemannianMetric.pairField e₄ e₄ =ᶠ[𝓝 p] fun _ => (0 : ℝ) := by
-    filter_upwards [hU.mem_nhds hp] with q hq; exact hnull q hq
-  have horth_De₄ : g.form p (e₄ p) (along D EA e₄ p) = 0 := by
-    have h0 := mfderiv_eventually_const_zero _ 0 hnull_ev (EA p)
-    have hc_null : (0 : ℝ) = g.form p (D e₄ p (EA p)) (e₄ p) + g.form p (D e₄ p (EA p)) (e₄ p) := by
-      exact h0.symm.trans (hc p e₄ e₄ he₄_d he₄_d (EA p))
-    have hsym := g.symmetric p (e₄ p) (D e₄ p (EA p))
-    change g.form p (e₄ p) (D e₄ p (EA p)) = 0
-    linarith
+  have horth_De₄ : g.form p (e₄ p) (along D EA e₄ p) = 0 :=
+    optical_image_perpendicular g D hc e₄ hU hp he₄ hnull (EA p)
   have horthB_ev : g.toPseudoRiemannianMetric.pairField e₄ EB =ᶠ[𝓝 p] fun _ => (0 : ℝ) := by
     filter_upwards [hU.mem_nhds hp] with q hq; exact horthB q hq
   have horth_DeB : g.form p (e₄ p) (along D e₄ EB p) = 0 := by

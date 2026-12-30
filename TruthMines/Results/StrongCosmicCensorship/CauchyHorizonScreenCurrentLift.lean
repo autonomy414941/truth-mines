@@ -21,6 +21,9 @@ open TruthMines.BlackHoleUniqueness
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  joinTimeSpatial4 joinTimeSpatial4_succ continuous_joinTimeSpatial4)
+
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 section TerminalLabelDomination

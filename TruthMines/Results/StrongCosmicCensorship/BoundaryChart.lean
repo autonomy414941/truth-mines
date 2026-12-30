@@ -38,6 +38,11 @@ open scoped Manifold ContDiff NNReal Matrix
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 joinTimeSpatial4_zero_zero continuous_joinTimeSpatial4
+  norm_joinTimeSpatial4_le spatialProj4_linear joinTimeSpatialCLE4 norm_spatialProj4_le)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.BlackHoleUniqueness
@@ -1472,8 +1477,6 @@ lemma exists_mcshane_extension_vec3
       linarith
     exact le_antisymm hupper hlower
 
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (norm_joinTimeSpatial4_le)
-
 lemma abs_apply_le_norm4 (y : Vec4) (a : Fin 4) : |y a| ≤ ‖y‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg y)]
   apply Real.sqrt_le_sqrt
@@ -1483,17 +1486,6 @@ lemma abs_apply_le_norm4 (y : Vec4) (a : Fin 4) : |y a| ≤ ‖y‖ := by
       Finset.single_le_sum (fun i _ => sq_nonneg ‖y i‖) (Finset.mem_univ a)
     simpa [Real.norm_eq_abs, sq_abs] using h1
   exact hsingle
-
-lemma norm_spatialProj4_le (y : Vec4) : ‖spatialProj4 y‖ ≤ ‖y‖ := by
-  rw [← Real.sqrt_sq (norm_nonneg y), ← Real.sqrt_sq (norm_nonneg (spatialProj4 y))]
-  apply Real.sqrt_le_sqrt
-  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_three, Fin.sum_univ_four, spatialProj4_apply, Real.norm_eq_abs, sq_abs]
-  have h1 : y (Fin.succ 0) = y 1 := rfl
-  have h2 : y (Fin.succ 1) = y 2 := rfl
-  have h3 : y (Fin.succ 2) = y 3 := rfl
-  rw [h1, h2, h3]
-  nlinarith [sq_nonneg (y 0)]
 
 /-- Linear homotopy between two smooth slope-`3/4` curves `β₀, α₁ : ℝ → Vec4` in `ball 0 R₀` with
 matching endpoints `c (ι x₀)` and `c (ι x₁)`: if `β₀ ([0, 1]) ⊆ c.symm ⁻¹' range ι`, then

@@ -39,6 +39,10 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  screenField4 MDiffTangentFieldAt4 chiScreen4 trChi4 omegaSpin4 alphaTidal4 psiAlphaTf4
+  hasDerivAt_psiChi4_along_scaled_null)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
@@ -50,12 +54,6 @@ local notation "I₂" => 𝓘(ℝ, Vec2)
 /-! ## Section 1: Coordinate-Free 4D Unpolarized Null Tidal Shear Propagation -/
 
 -- Shared intrinsic screen vocabulary and the actual moving-screen Riccati/shear proofs.
-export TruthMines.Core.Geometry.Lorentzian.NullOptics (
-  scalarRate4 screenField4 screenField4_zero screenField4_one chiScreen4 trChi4
-  chiHat11_4 chiHat12_4 omegaSpin4 psiChi4 alphaTidal4 psiAlphaTf4
-  nullPerp_decomp4 nullPerp_form_eq4 chiScreen4_sub_comm tidal_riccati_component4
-  hasDerivAt_psiChi4_along_scaled_null)
-
 /-! ## Section 2: Pair-Exchange Symmetry of `loweredRiemann` and Collar Tidal Sign Bridge -/
 
 section LoweredRiemannBridge

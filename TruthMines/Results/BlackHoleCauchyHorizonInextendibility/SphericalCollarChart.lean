@@ -42,6 +42,9 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  SmoothTangentFieldOn4 MDiffTangentFieldAt4 chiScreen4 psiAlphaTf4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
@@ -64,8 +67,6 @@ def mkVec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 :=
 /-- Coordinate directional derivative `∂_μ f(x)` along `basisVec4 μ`. -/
 def pderiv4 (μ : Fin 4) (f : Vec4 → ℝ) (x : Vec4) : ℝ :=
   fderiv ℝ f x (basisVec4 μ)
-
-export TruthMines.Core.Geometry.Lorentzian.NullOptics (SmoothTangentFieldOn4 MDiffTangentFieldAt4)
 
 /-- Metric coefficients in an atlas chart `c : OpenPartialHomeomorph M Vec4`. -/
 def metricInChart4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]

@@ -35,6 +35,10 @@ open TruthMines.BlackHoleUniqueness
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 spatialProj4_joinTimeSpatial4 joinTimeSpatial4_spatialProj4
+  continuous_joinTimeSpatial4 norm_joinTimeSpatial4_le)
+
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 open scoped Classical in

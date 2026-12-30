@@ -16,6 +16,7 @@ field equation, nullity, or frame property is built into the definitions.
 -/
 
 @[expose] public noncomputable section
+set_option autoImplicit false
 
 open Set Bundle
 open scoped Manifold ContDiff

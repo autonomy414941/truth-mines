@@ -40,13 +40,16 @@ open scoped Manifold ContDiff Matrix BigOperators Classical RealInnerProductSpac
 
 namespace TruthMines.Results.AsymptoticallyKasnerInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 continuous_spatialProj4 continuous_joinTimeSpatial4
+  norm_joinTimeSpatial4_le spatialProj4_linear joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Chart Fields, Continuous Cone Transitivity, and Collar Metric Characterization -/
-
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (norm_joinTimeSpatial4_le)
 
 lemma abs_apply_le_norm3 (x : Vec3) (i : Fin 3) : |x i| ≤ ‖x‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg x)]
@@ -55,8 +58,6 @@ lemma abs_apply_le_norm3 (x : Vec3) (i : Fin 3) : |x i| ≤ ‖x‖ := by
   have h1 : ‖x i‖ ^ 2 ≤ ∑ j : Fin 3, ‖x j‖ ^ 2 :=
     Finset.single_le_sum (fun j _ => sq_nonneg ‖x j‖) (Finset.mem_univ i)
   simpa [Real.norm_eq_abs, sq_abs] using h1
-
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (spatialProj4_linear joinTimeSpatialCLE4)
 
 lemma atlasChart_field_eq_sum4
     {X : Type*} [TopologicalSpace X] [ChartedSpace Vec4 X] [IsManifold I₄ ∞ X]

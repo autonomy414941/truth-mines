@@ -45,6 +45,10 @@ open scoped Manifold ContDiff Topology NNReal ENNReal
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero_zero norm_sq_vec4_split
+  continuous_spatialProj4 continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.BlackHoleUniqueness
 
@@ -52,16 +56,9 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Time-Spatial Splitting, Graph Shear Equivalence, and Under-Graph Collars -/
 
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (spatialProj4)
-
 /-- Standard unit coordinate vector `e_i ∈ Vec3`. -/
 def basisVec3 (i : Fin 3) : Vec3 :=
   EuclideanSpace.single i (1 : ℝ)
-
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
-  spatialProj4_apply joinTimeSpatial4_zero joinTimeSpatial4_succ
-  spatialProj4_joinTimeSpatial4 joinTimeSpatial4_spatialProj4
-  continuous_spatialProj4 continuous_joinTimeSpatial4 spatialProj4_linear)
 
 lemma joinTimeSpatial4_add_time (y₀ t : ℝ) (y' : Vec3) :
     joinTimeSpatial4 (y₀ + t) y' = joinTimeSpatial4 y₀ y' + t • basisVec4 0 := by
@@ -72,9 +69,9 @@ lemma joinTimeSpatial4_add_spatial (y₀ t : ℝ) (y' : Vec3) (i : Fin 3) :
     joinTimeSpatial4 y₀ (y' + t • basisVec3 i) =
       joinTimeSpatial4 y₀ y' + t • basisVec4 i.succ := by
   ext a
-  refine Fin.cases ?_ (fun j => ?_) a <;> simp [basisVec3, basisVec4_apply, PiLp.single_apply]
-
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (joinTimeSpatialCLE4)
+  refine Fin.cases ?_ (fun j => ?_) a
+  · simp [basisVec4_apply, Ne.symm (Fin.succ_ne_zero i)]
+  · simp [basisVec3, basisVec4_apply, PiLp.single_apply]
 
 /-- Measurable equivalence `(y₀, y') ↦ joinTimeSpatial4 y₀ y'` between `ℝ × Vec3` and `Vec4`. -/
 def joinTimeSpatialEquiv4 : (ℝ × Vec3) ≃ᵐ Vec4 :=

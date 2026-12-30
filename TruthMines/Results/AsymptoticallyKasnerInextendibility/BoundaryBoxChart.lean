@@ -40,6 +40,11 @@ open scoped Manifold ContDiff Matrix BigOperators Classical
 
 namespace TruthMines.Results.AsymptoticallyKasnerInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_spatialProj4 norm_sq_vec4_split
+  contDiff_spatialProj4 continuous_spatialProj4 contDiff_joinTimeSpatial4
+  continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
@@ -57,12 +62,6 @@ def basisVec3 (i : Fin 3) : Vec3 :=
 @[simp] lemma basisVec3_apply (i j : Fin 3) :
     basisVec3 i j = if j = i then 1 else 0 := by
   simp [basisVec3, PiLp.single_apply]
-
-export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
-  spatialProj4_apply joinTimeSpatial4_zero joinTimeSpatial4_succ
-  spatialProj4_joinTimeSpatial4 joinTimeSpatial4_spatialProj4 spatialProj4_zero
-  joinTimeSpatial4_zero_zero norm_sq_vec4_split contDiff_spatialProj4 continuous_spatialProj4
-  contDiff_joinTimeSpatial4 continuous_joinTimeSpatial4)
 
 def coordCLM4 (ν : Fin 4) : Vec4 →L[ℝ] ℝ :=
   PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 4 => ℝ) ν
