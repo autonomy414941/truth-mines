@@ -22,11 +22,11 @@ namespace TruthMines.Results.UnitDistanceDensity5D
 noncomputable section
 
 open MeasureTheory Set
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalOmega sphericalOmega_zero sphericalOmega_neg abs_sphericalOmega_le_one
     continuous_sphericalOmega hasDerivAt_sphericalOmega_scale
     wallisIntegral wallisIntegral_one wallisIntegral_succ_succ)
-open TruthMines.Core.SphericalBesselProfiles
+open TruthMines.Core.Geometry.SphericalBesselProfiles
 
 /-- Seven-dimensional spherical Fourier profile
 `Ω₇(x) = 15 ((3 - x²) sin x - 3 x cos x) / x⁵` (`Ω₇(0) = 1`), governing `Ω₅'(x) = -(x / 5) Ω₇(x)`. -/
@@ -86,7 +86,7 @@ theorem abs_omega5_le_tail {x : ℝ} (hx : 0 < x) :
 
 theorem hasDerivAt_sinc_ne_zero {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt Real.sinc ((Real.cos x - Real.sinc x) / x) x :=
-  TruthMines.Core.SphericalBesselProfiles.hasDerivAt_sinc_ne_zero hx
+  TruthMines.Core.Geometry.SphericalBesselProfiles.hasDerivAt_sinc_ne_zero hx
 
 theorem hasDerivAt_sinc_omega5 {x : ℝ} (_hx : x ≠ 0) :
     HasDerivAt Real.sinc (-(x / 3) * omega5 x) x := by
@@ -112,7 +112,7 @@ theorem hasDerivAt_omega7_ne_zero {x : ℝ} (hx : x ≠ 0) :
 theorem hasDerivAt_sinc_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => Real.sinc (s * t))
       ((Real.cos (ρ * t) - Real.sinc (ρ * t)) / ρ) ρ :=
-  TruthMines.Core.SphericalBesselProfiles.hasDerivAt_sinc_scale t hρ
+  TruthMines.Core.Geometry.SphericalBesselProfiles.hasDerivAt_sinc_scale t hρ
 
 theorem hasDerivAt_omega5_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => omega5 (s * t))
@@ -158,49 +158,49 @@ theorem radialThirdScaleDeriv_unbounded (M : ℝ) :
 /-! ## Alternating Trigonometric Taylor Envelopes and Continuity of `Ω₅`, `Ω₇` -/
 
 theorem one_sub_sq_div_two_le_cos (z : ℝ) : 1 - z ^ 2 / 2 ≤ Real.cos z :=
-  TruthMines.Core.SphericalBesselProfiles.one_sub_sq_div_two_le_cos z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.one_sub_sq_div_two_le_cos z
 
 theorem sin_ge_deg3 {z : ℝ} (hz : 0 ≤ z) : z - z ^ 3 / 6 ≤ Real.sin z :=
-  TruthMines.Core.SphericalBesselProfiles.sin_ge_deg3 hz
+  TruthMines.Core.Geometry.SphericalBesselProfiles.sin_ge_deg3 hz
 
 theorem cos_le_one_sub_sq_add_pow_four (z : ℝ) :
     Real.cos z ≤ 1 - z ^ 2 / 2 + z ^ 4 / 24 :=
-  TruthMines.Core.SphericalBesselProfiles.cos_le_one_sub_sq_add_pow_four z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.cos_le_one_sub_sq_add_pow_four z
 
 theorem sin_le_deg5 {z : ℝ} (hz : 0 ≤ z) : Real.sin z ≤ z - z ^ 3 / 6 + z ^ 5 / 120 :=
-  TruthMines.Core.SphericalBesselProfiles.sin_le_deg5 hz
+  TruthMines.Core.Geometry.SphericalBesselProfiles.sin_le_deg5 hz
 
 theorem cos_ge_deg6 (z : ℝ) :
     1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720 ≤ Real.cos z :=
-  TruthMines.Core.SphericalBesselProfiles.cos_ge_deg6 z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.cos_ge_deg6 z
 
 theorem sin_ge_deg7 {z : ℝ} (hz : 0 ≤ z) :
     z - z ^ 3 / 6 + z ^ 5 / 120 - z ^ 7 / 5040 ≤ Real.sin z :=
-  TruthMines.Core.SphericalBesselProfiles.sin_ge_deg7 hz
+  TruthMines.Core.Geometry.SphericalBesselProfiles.sin_ge_deg7 hz
 
 theorem cos_le_deg8 (z : ℝ) :
     Real.cos z ≤ 1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720 + z ^ 8 / 40320 :=
-  TruthMines.Core.SphericalBesselProfiles.cos_le_deg8 z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.cos_le_deg8 z
 
 theorem sin_le_deg9 {z : ℝ} (hz : 0 ≤ z) :
     Real.sin z ≤ z - z ^ 3 / 6 + z ^ 5 / 120 - z ^ 7 / 5040 + z ^ 9 / 362880 :=
-  TruthMines.Core.SphericalBesselProfiles.sin_le_deg9 hz
+  TruthMines.Core.Geometry.SphericalBesselProfiles.sin_le_deg9 hz
 
 theorem cos_ge_deg10 (z : ℝ) :
     1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720 + z ^ 8 / 40320 - z ^ 10 / 3628800 ≤
       Real.cos z :=
-  TruthMines.Core.SphericalBesselProfiles.cos_ge_deg10 z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.cos_ge_deg10 z
 
 theorem sin_ge_deg11 {z : ℝ} (hz : 0 ≤ z) :
     z - z ^ 3 / 6 + z ^ 5 / 120 - z ^ 7 / 5040 + z ^ 9 / 362880 - z ^ 11 / 39916800 ≤
       Real.sin z :=
-  TruthMines.Core.SphericalBesselProfiles.sin_ge_deg11 hz
+  TruthMines.Core.Geometry.SphericalBesselProfiles.sin_ge_deg11 hz
 
 theorem cos_le_deg12 (z : ℝ) :
     Real.cos z ≤
       1 - z ^ 2 / 2 + z ^ 4 / 24 - z ^ 6 / 720 + z ^ 8 / 40320 - z ^ 10 / 3628800 +
         z ^ 12 / 479001600 :=
-  TruthMines.Core.SphericalBesselProfiles.cos_le_deg12 z
+  TruthMines.Core.Geometry.SphericalBesselProfiles.cos_le_deg12 z
 
 theorem omega5_quadratic_quartic_bounds (x : ℝ) :
     1 - x ^ 2 / 10 ≤ omega5 x ∧ omega5 x ≤ 1 - x ^ 2 / 10 + x ^ 4 / 280 := by

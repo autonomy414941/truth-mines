@@ -258,11 +258,11 @@ theorem su2GeodesicMidpoint_sq_su2OfUnitBall
 /-! ### Step 1A: `4`-Ball Orthogonal Equivariance and `sunHaar 2` Characterization -/
 
 private theorem quatMat_qmul_swap (p q : EuclideanSpace ℝ (Fin 4)) :
-    quatMat (TruthMines.QuaternionRotation.qmul q p).ofLp =
+    quatMat (TruthMines.Core.Geometry.QuaternionRotation.qmul q p).ofLp =
       quatMat p.ofLp * quatMat q.ofLp := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [quatMat, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.mk4,
+    simp [quatMat, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.mk4,
       Matrix.mul_apply, Fin.sum_univ_two] <;>
     apply Complex.ext <;> simp <;> ring
 
@@ -281,7 +281,7 @@ private theorem norm_quatVecOfSU2 (g : SUN 2) :
 
 private noncomputable def su2LeftIsometry (g : SUN 2) :
     EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4) :=
-  TruthMines.QuaternionRotation.rightMulIsometry (quatVecOfSU2 g) (norm_quatVecOfSU2 g)
+  TruthMines.Core.Geometry.QuaternionRotation.rightMulIsometry (quatVecOfSU2 g) (norm_quatVecOfSU2 g)
 
 private noncomputable def su2RadialProj (q : EuclideanSpace ℝ (Fin 4)) : SUN 2 :=
   if h : q = 0 then 1
@@ -342,7 +342,7 @@ private theorem su2RadialProj_su2LeftIsometry (g : SUN 2)
   change (su2RadialProj (su2LeftIsometry g q)).1 i j = (g.1 * (su2RadialProj q).1) i j
   simp only [su2RadialProj, hq, hne', ↓reduceDIte, hnorm]
   rw [← (su2LeftIsometry g).map_smul]
-  change (quatMat (TruthMines.QuaternionRotation.qmul (‖q‖⁻¹ • q) (quatVecOfSU2 g)).ofLp) i j =
+  change (quatMat (TruthMines.Core.Geometry.QuaternionRotation.qmul (‖q‖⁻¹ • q) (quatVecOfSU2 g)).ofLp) i j =
     (g.1 * quatMat ((‖q‖⁻¹ • q).ofLp)) i j
   rw [quatMat_qmul_swap, show quatMat (quatVecOfSU2 g).ofLp = g.1 from quatMat_quatOfMat_su2 g]
 
@@ -357,7 +357,7 @@ private theorem sunHaar_two_eq_map_ball4 :
     change ENNReal.ofReal (2 / Real.pi ^ 2) * (volume.restrict B4) Set.univ = 1
     rw [Measure.restrict_apply_univ,
       ← Measure.addHaar_closedBall_eq_addHaar_ball,
-      TruthMines.QuaternionRotation.volume_closedBall_four_one 0,
+      TruthMines.Core.Geometry.QuaternionRotation.volume_closedBall_four_one 0,
       ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 / Real.pi ^ 2)]
     have hpi : Real.pi ^ 2 ≠ 0 := pow_ne_zero 2 Real.pi_ne_zero
     have h1 : (2 / Real.pi ^ 2) * (Real.pi ^ 2 / 2) = 1 := by field_simp [hpi]
@@ -1410,7 +1410,7 @@ theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤
       _ = ENNReal.ofReal (4 / Real.pi ^ 2) * volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) r) :=
         setLIntegral_const _ _
       _ = ENNReal.ofReal ((16 / (3 * Real.pi)) * r ^ 3) := by
-        rw [TruthMines.QuaternionRotation.volume_closedBall_three 0 hr₀,
+        rw [TruthMines.Core.Geometry.QuaternionRotation.volume_closedBall_three 0 hr₀,
           ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 4 / Real.pi ^ 2)]
         congr 1
         field_simp [hpi_ne]

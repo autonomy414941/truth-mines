@@ -67,10 +67,10 @@ open TruthMines.UnitDistanceDensity24D
    sumAlpha sumAlphaMag evalUnitBessel24D evalHankelLarge24D evalSeriesUW
    om20EvenDens om20OddDens om22EvenDens om22OddDens
    evalUnitBessel24D_sound evalHankelLarge24D_sound small_om20_sound small_om22_sound)
-open TruthMines.Core.BesselIntervalSoundness (listNthNat_zero le_minNat_of_le)
+open TruthMines.Core.Verification.BesselIntervalSoundness (listNthNat_zero le_minNat_of_le)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -78,23 +78,23 @@ noncomputable section
 
 /-- Real value `rNum / rDen` of a rational radius record. -/
 abbrev radToReal (r : RationalRadius) : ℝ :=
-  TruthMines.Core.SphericalDualLP.radToReal r
+  TruthMines.Core.Verification.SphericalDualLP.radToReal r
 
 /-- Radius lookup at index `idx` (`0` for `idx = 0`, `rads[idx - 1]` for `idx ≥ 1`). -/
 def radValueAt22D (rads : List RationalRadius) (idx : Nat) : ℝ :=
-  TruthMines.Core.SphericalDualLP.radValueAt rads idx
+  TruthMines.Core.Verification.SphericalDualLP.radValueAt rads idx
 
 /-- Planar coordinate `i` of a `RawPlanarCut` in `ℝ × ℝ`. -/
 def ptAt22D (c : RawPlanarCut) (i : Nat) : ℝ × ℝ :=
-  TruthMines.Core.SphericalDualLP.ptAt c i
+  TruthMines.Core.Verification.SphericalDualLP.ptAt c i
 
 /-- Hypermetric weight `i` of a `RawPlanarCut` in `ℤ`. -/
 def bAt22D (c : RawPlanarCut) (i : Nat) : ℤ :=
-  TruthMines.Core.SphericalDualLP.bAt c i
+  TruthMines.Core.Verification.SphericalDualLP.bAt c i
 
 /-- Real-analytic 22D `PlanarHypermetricCut` corresponding to `c : RawPlanarCut`. -/
 abbrev toPlanarCut22D (c : RawPlanarCut) : PlanarHypermetricCut :=
-  TruthMines.Core.SphericalDualLP.toPlanarCut c
+  TruthMines.Core.Verification.SphericalDualLP.toPlanarCut c
 
 /-- Dual spectral profile `H(t)` associated to `cert : GlobalCert22D`. -/
 def GlobalCert22D.toDualProfile (cert : GlobalCert22D) (t : ℝ) : ℝ :=
@@ -148,14 +148,14 @@ def GlobalCert22D.scaledRadialSlope (cert : GlobalCert22D) (t₀ : ℝ) : ℝ :=
 theorem checkRationalRadius_unpack {r : RationalRadius} (h : checkRationalRadius r = true) :
     1 ≤ r.rNum ∧ 1 ≤ r.rDen ∧ 1 ≤ r.rHi ∧
     r.rHi * r.rDen ≤ B_HI * r.rNum ∧ B_HI * r.rNum ≤ (r.rHi + 1) * r.rDen :=
-  TruthMines.Core.SphericalDualLP.checkRationalRadius_unpack
+  TruthMines.Core.Verification.SphericalDualLP.checkRationalRadius_unpack
     h
 
 private theorem checkRationalRadius_bounds {r : RationalRadius} (h : checkRationalRadius r = true) :
     1 ≤ r.rDen ∧ 0 < radToReal r ∧
     (r.rHi : ℝ) ≤ (B_HI : ℝ) * radToReal r ∧
     (B_HI : ℝ) * radToReal r ≤ (r.rHi : ℝ) + 1 :=
-  TruthMines.Core.SphericalDualLP.checkRationalRadius_bounds
+  TruthMines.Core.Verification.SphericalDualLP.checkRationalRadius_bounds
     h
 
 private theorem evalUnitBessel22D_sound {t0Num : Nat} {ok_u : Bool}
@@ -341,14 +341,14 @@ theorem scaledRadial_eq_mul_toDualProfile {cert : GlobalCert22D}
     cert.scaledRadial t = (W2_DEN : ℝ) * cert.toDualProfile t := by
   rcases checkGlobalCert22D_unpack h with
     ⟨_, _, hrads, hunit1, hcuts, hz0_eq, hagg, _, _, _, _, _, _⟩
-  have hcore := TruthMines.Core.SphericalDualLP.aggregatedRadii_eq_unit_sub_planarCuts
+  have hcore := TruthMines.Core.Verification.SphericalDualLP.aggregatedRadii_eq_unit_sub_planarCuts
     omega22 omega22_zero (sMulNat cert.c22 2) hrads hunit1 hcuts hagg t
   simp only [sMulNat_toReal, Nat.cast_ofNat] at hcore
   unfold GlobalCert22D.scaledRadial GlobalCert22D.toDualProfile dualProfile
   rw [hcore]
   have hmap : (cert.cuts.map toPlanarCut22D).map (fun C => C.weight * C.response t) =
-      cert.cuts.map (fun c => (TruthMines.Core.SphericalDualLP.toPlanarCut c).weight *
-        (TruthMines.Core.SphericalDualLP.toPlanarCut c).responseOf omega22 t) := by
+      cert.cuts.map (fun c => (TruthMines.Core.Verification.SphericalDualLP.toPlanarCut c).weight *
+        (TruthMines.Core.Verification.SphericalDualLP.toPlanarCut c).responseOf omega22 t) := by
     rw [List.map_map]; rfl
   rw [hmap]
   unfold W2_DEN at hcore ⊢
@@ -358,7 +358,7 @@ theorem scaledRadial_eq_mul_toDualProfile {cert : GlobalCert22D}
 
 private theorem sumAlpha_toReal22D (rs : List RationalRadius) :
     (sumAlpha rs).toReal = (rs.map fun r => r.alpha.toReal).sum := by
-  exact TruthMines.Core.SphericalDualLP.sumAlpha_toReal rs
+  exact TruthMines.Core.Verification.SphericalDualLP.sumAlpha_toReal rs
 
 theorem toDualProfile_zero_ge_one {cert : GlobalCert22D} (h : checkGlobalCert22D cert = true) :
     1 ≤ cert.toDualProfile 0 := by
@@ -673,7 +673,7 @@ private theorem sumRadiiTailUb22D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
             mul_le_mul_of_nonneg_left hom22_tail (Nat.cast_nonneg _)
         _ = ((r.alpha.mag * (3715891200 * ((((q * q) * (q * q)) * ((q * q) * (q * q))) * (q * q))) : Nat) : ℝ) /
               (((((pt * pt) * (pt * pt)) * ((pt * pt) * (pt * pt))) * (pt * pt) : Nat) : ℝ) := by
-            unfold radToReal TruthMines.Core.SphericalDualLP.radToReal
+            unfold radToReal TruthMines.Core.Verification.SphericalDualLP.radToReal
             have hpt_cast : (r.rNum : ℝ) * (tTail : ℝ) = (pt : ℝ) := by
               dsimp only [pt]; push_cast; ring
             have hq_cast : (r.rDen : ℝ) = (q : ℝ) := rfl
@@ -2492,7 +2492,7 @@ theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (hFirst : ∀ {t : ℝ}, (a : ℝ) / 65536 ≤ t → t < (b : ℝ) / 65536 → P t)
     (hSecond : ∀ {t : ℝ}, (b : ℝ) / 65536 ≤ t → t < (c : ℝ) / 65536 → P t) :
     ∀ {t : ℝ}, (a : ℝ) / 65536 ≤ t → t < (c : ℝ) / 65536 → P t :=
-  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 65536 hFirst hSecond
+  TruthMines.Core.Verification.BesselIntervalSoundness.glue_band_nonneg 65536 hFirst hSecond
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ²²`**:
 Given `checkGlobalCert22D cert = true` and certified nonnegativity of `cert.toDualProfile` across

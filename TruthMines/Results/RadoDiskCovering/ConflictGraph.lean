@@ -14,6 +14,6 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.RadoDiskCovering
 
-export TruthMines.RadoCovering (exists_indep_card_add_edges_ge)
+export TruthMines.Core.Geometry.RadoCovering (exists_indep_card_add_edges_ge)
 
 end TruthMines.Results.RadoDiskCovering

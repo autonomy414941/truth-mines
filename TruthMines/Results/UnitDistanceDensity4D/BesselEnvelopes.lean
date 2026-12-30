@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-export TruthMines.Core.BesselEnvelopes (
+export TruthMines.Core.Analysis.BesselEnvelopes (
   taylorRem
   hasDerivAt_taylorRem
   taylorRem_zero

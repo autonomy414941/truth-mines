@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HeilbronnTriangle
 
-open TruthMines.IntervalBnB
+open TruthMines.Core.Verification.IntervalBnB
 
 private structure Quad where
   c : ℤ

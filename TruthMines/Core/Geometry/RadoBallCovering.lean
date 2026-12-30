@@ -31,7 +31,7 @@ shared across `TruthMines.RadoDiskCovering`, `TruthMines.RadoBallCovering`, and
 
 set_option autoImplicit false
 
-namespace TruthMines.RadoCovering
+namespace TruthMines.Core.Geometry.RadoCovering
 
 open MeasureTheory Set Finset Function
 open TruthMines.Core.Geometry (openUnitCube isOpen_openUnitCube)
@@ -993,4 +993,4 @@ theorem lintegral_lattice_count_eq_volume {d : ℕ}
     have hzB : z ∈ B := hB t ht z (hy ▸ hyS)
     exact ⟨z, hzB, hyS, t, ht, hy.symm⟩
 
-end TruthMines.RadoCovering
+end TruthMines.Core.Geometry.RadoCovering

@@ -21,19 +21,19 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity5D
 
-open MeasureTheory TruthMines.Core.EuclideanPeriodization
+open MeasureTheory TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-- Five-dimensional Euclidean space `ℝ⁵` equipped with the `L²` norm. -/
 abbrev Space5 : Type := Space 5
 
 /-- A subset `A ⊆ ℝ⁵` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space5) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- The supreme centered-cube upper density `m₁(ℝ⁵)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ⁵`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 5
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 5
 
 noncomputable section
 

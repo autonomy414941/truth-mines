@@ -22,7 +22,7 @@ noncomputable section
 
 open MeasureTheory Set Filter Topology
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-! ## Section 1: Definitions of `omega6`, `omega8`, and Their Derivatives -/
 

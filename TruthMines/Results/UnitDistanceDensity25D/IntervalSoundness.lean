@@ -16,7 +16,7 @@ Bridges the pure-`Nat` / `Bool` / `SInt` checks of `IntervalChecker.lean` to the
 
 1. `realG_eq_w2_mul_realDual25D`: when `checkGlobalCert25D cert = true`, the doubled-scale radial
    sum `realG cert t` equals `2 * 10¹³ * realDual25D cert t` via
-   `TruthMines.Core.SphericalDualLP.aggregatedRadii_eq_unit_sub_planarCuts`.
+   `TruthMines.Core.Verification.SphericalDualLP.aggregatedRadii_eq_unit_sub_planarCuts`.
 2. Zero-frequency normalization `1 ≤ realDual25D cert 0`, near-origin positivity on `(0, 1/2]`,
    monotone polynomial tail bounds `omUb25D_sound`, and `[tTail, ∞)` asymptotic tail positivity.
 3. Rung-specific fixed-point evaluation error `≤ ulpErrOf d` (`66, 13, 3, 2, …, 2, 3` ulps at
@@ -36,18 +36,18 @@ namespace TruthMines.UnitDistanceDensity25D
 noncomputable section
 
 open MeasureTheory
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.SphericalBesselChecker (rphUbNat errUbNat)
-open TruthMines.Core.SphericalDualLP
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.SphericalBesselChecker (rphUbNat errUbNat)
+open TruthMines.Core.Verification.SphericalDualLP
   (radToReal toPlanarCut checkRationalRadius_unpack checkRationalRadius_bounds
    aggregatedRadii_eq_unit_sub_planarCuts sumAlpha_toReal)
-open TruthMines.Core.SphericalBesselHorner
+open TruthMines.Core.Verification.SphericalBesselHorner
   (realPosHorner_le_rphUbNat errPosHorner_le_errUbNat evalSeriesUW_sound
    inv_powers_sound sphericalOmegaStep_sound
    abs_sphericalOmega_sub_one_le abs_sphericalOmegaDeriv2_le_sum)
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
   (allGeOne allGeOne_sound realPosHorner realPosHorner_nonneg realPosHorner_mono
    bilinear_err le_minNat_of_le glue_band_nonneg)
 open TruthMines.UnitDistanceDensity23D
@@ -1122,14 +1122,14 @@ private theorem evalSeriesEval25D_sound {d n dy : Nat}
   have hhorner_eval : |(evalSeriesEval25D d u w).toReal - (B_EVAL : ℝ) * H70| ≤ 7 / 4 := by
     unfold evalSeriesEval25D
     have hfrac_le :
-        (TruthMines.Core.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (evenDensOf d) + 1 +
+        (TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (evenDensOf d) + 1 +
           (realPosHorner (640000 : Nat) (oddDensOf d) +
-            800 * TruthMines.Core.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (oddDensOf d)) /
+            800 * TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (oddDensOf d)) /
             (d : ℝ)) / (SER_TO_EVAL : ℝ) ≤ 3 / 4 := by
       have hnum_le :
-          TruthMines.Core.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (evenDensOf d) + 1 +
+          TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (evenDensOf d) + 1 +
             (realPosHorner (640000 : Nat) (oddDensOf d) +
-              800 * TruthMines.Core.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (oddDensOf d)) /
+              800 * TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner (640000 : Nat) (1602 : Nat) (oddDensOf d)) /
               (d : ℝ) ≤
           (errUbNat 640000 1602 (evenDensOf d) : ℝ) + 1 +
             ((rphUbNat 640000 (oddDensOf d) : ℝ) +

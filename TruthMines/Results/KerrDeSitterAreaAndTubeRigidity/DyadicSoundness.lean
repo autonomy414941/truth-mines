@@ -72,15 +72,15 @@ theorem holds_divide {i : I} {x : ℝ} (hx : i.Holds x) {k : ℤ} (hk : 0 < k) :
     ((div_le_div_of_nonneg_right hx.2 hp.le).trans (le_ceil hk))
 
 /-- Interpret unscaled integer endpoints in the existing rational interval API. -/
-private def raw (i : I) : TruthMines.IntervalBnB.Interval := ⟨i.lo,i.hi⟩
+private def raw (i : I) : TruthMines.Core.Verification.IntervalBnB.Interval := ⟨i.lo,i.hi⟩
 
 private theorem raw_holds {i : I} {x : ℝ} (hx : i.Holds x) :
-    i.raw.Contains (S*x) := by simpa [raw, TruthMines.IntervalBnB.Interval.Contains,Holds] using hx
+    i.raw.Contains (S*x) := by simpa [raw, TruthMines.Core.Verification.IntervalBnB.Interval.Contains,Holds] using hx
 
 theorem holds_mul {i j : I} {x y : ℝ} (hx : i.Holds x) (hy : j.Holds y) :
     (i.mul j).Holds (x*y) := by
-  have h := TruthMines.IntervalBnB.Interval.contains_mul (raw_holds hx) (raw_holds hy)
-  simp only [TruthMines.IntervalBnB.Interval.Contains,TruthMines.IntervalBnB.Interval.mul,raw] at h
+  have h := TruthMines.Core.Verification.IntervalBnB.Interval.contains_mul (raw_holds hx) (raw_holds hy)
+  simp only [TruthMines.Core.Verification.IntervalBnB.Interval.Contains,TruthMines.Core.Verification.IntervalBnB.Interval.mul,raw] at h
   push_cast at h
   let t : I := ⟨min (min (i.lo*j.lo) (i.lo*j.hi)) (min (i.hi*j.lo) (i.hi*j.hi)),
     max (max (i.lo*j.lo) (i.lo*j.hi)) (max (i.hi*j.lo) (i.hi*j.hi))⟩
@@ -90,8 +90,8 @@ theorem holds_mul {i j : I} {x y : ℝ} (hx : i.Holds x) (hy : j.Holds y) :
   simpa [t,mul,castScale] using hh
 
 theorem holds_sq {i : I} {x : ℝ} (hx : i.Holds x) : i.sq.Holds (x^2) := by
-  have h := TruthMines.IntervalBnB.Interval.contains_sq (raw_holds hx)
-  simp only [TruthMines.IntervalBnB.Interval.Contains,TruthMines.IntervalBnB.Interval.sq,raw] at h
+  have h := TruthMines.Core.Verification.IntervalBnB.Interval.contains_sq (raw_holds hx)
+  simp only [TruthMines.Core.Verification.IntervalBnB.Interval.Contains,TruthMines.Core.Verification.IntervalBnB.Interval.sq,raw] at h
   push_cast at h
   let t : I := ⟨(max 0 (max i.lo (-i.hi)))^2, (max (-i.lo) i.hi)^2⟩
   have ht : t.Holds (S*x^2) := by

@@ -26,7 +26,7 @@ open TruthMines.UnitDistanceDensity18D
    small_om12_sound small_om14_sound small_om16_sound small_om18_sound)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

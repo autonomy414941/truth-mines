@@ -53,7 +53,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 noncomputable section
 
 open scoped ComplexConjugate ENNReal InnerProductSpace
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 
 
@@ -998,13 +998,13 @@ theorem periodic_gagliardo_nirenberg {N r : ℕ} (hr : 2 ≤ r)
       funext t; rw [hlift_eq_sum]
       congr 1; refine Finset.sum_congr rfl fun k _ => ?_
       congr 1
-      have hmf := TruthMines.Core.TorusSpectralDual.mFourier_torusProj_scaled (-1) k
+      have hmf := TruthMines.Core.Geometry.TorusSpectralDual.mFourier_torusProj_scaled (-1) k
         (WithLp.toLp 2 (Function.update x j t))
       norm_num at hmf
       change UnitAddTorus.mFourier k (torusProj (WithLp.toLp 2 (Function.update x j t))) = _
       rw [hmf]; congr 1
       rw [EuclideanSpace.inner_eq_star_dotProduct]
-      simp only [dotProduct, star_trivial, TruthMines.Core.TorusSpectralDual.freqVec]
+      simp only [dotProduct, star_trivial, TruthMines.Core.Geometry.TorusSpectralDual.freqVec]
       norm_num; rw [Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun p _ => ?_
       change _ = 2 * (Real.pi : ℂ) * Complex.I * ((Function.update x j t p : ℂ) * (k p : ℂ))

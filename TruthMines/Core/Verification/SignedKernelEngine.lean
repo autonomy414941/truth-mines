@@ -23,7 +23,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Verification.SignedKernel
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-- Evaluates both `neg : Bool` and `mag : Nat` of `a : SInt` to WHNF before invoking `k`. -/
 @[inline] def withStrictSInt {α : Type} (a : SInt) (k : SInt → α) : α :=

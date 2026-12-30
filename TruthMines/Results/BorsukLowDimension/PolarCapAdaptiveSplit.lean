@@ -37,7 +37,7 @@ open Set
 open DoubleTriangleSectors (contact)
 open ThreeContactAdaptiveFrames
 open ThreeContactCellBounds (InEquilateralHull admissible_subset_inEquilateralHull)
-open TruthMines.QuaternionRotation (norm_sq_eq_four)
+open TruthMines.Core.Geometry.QuaternionRotation (norm_sq_eq_four)
 open TruthMines.BorsukLowDimension.SimplePolytopeCert
 open TruthMines.BorsukLowDimension.ChebyshevJungStaircase
 open TruthMines.BorsukLowDimension.AcuteChebyshevCore

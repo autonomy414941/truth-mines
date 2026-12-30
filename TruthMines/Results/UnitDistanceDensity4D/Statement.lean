@@ -18,33 +18,33 @@ set_option autoImplicit false
 namespace TruthMines.UnitDistanceDensity4D
 
 /-- Four-dimensional Euclidean space `ℝ⁴` equipped with the `L²` norm. -/
-abbrev Space4 : Type := TruthMines.Core.EuclideanPeriodization.Space 4
+abbrev Space4 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 4
 
 /-- The closed centered hypercube `[-L / 2, L / 2]⁴` of side length `L` in `ℝ⁴`. -/
 abbrev centeredCube (L : ℝ) : Set Space4 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 4 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 4 L
 
 /-- A subset `A ⊆ ℝ⁴` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space4) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Normalized volume fraction of `A` inside the centered hypercube `[-L / 2, L / 2]⁴`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space4) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]⁴) / L⁴`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space4) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ⁴`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 4
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 4
 
 /-- The supreme centered-cube upper density `m₁(ℝ⁴)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ⁴`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 4
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 4
 
 /-- **Unconditional `447209 / 5000000 = 0.0894418` Upper Bound on `m₁(ℝ⁴)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all

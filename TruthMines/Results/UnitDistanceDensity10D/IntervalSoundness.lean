@@ -27,7 +27,7 @@ set_option autoImplicit false
 namespace TruthMines.UnitDistanceDensity10D
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -173,7 +173,7 @@ private theorem checkCutPairDist_sound10D {coordDen : Nat} (hcd : 1 ≤ coordDen
     unfold ptPairDist10D radValueAt10D
     rw [hsum_sq, show (sqd : ℝ) = 0 by exact_mod_cast h, zero_div, Real.sqrt_zero]; simp
   · have hbeq0 : Nat.beq rIdx 0 = false := by simp [nat_beq_def, hr0]
-    simp only [hbeq0, Bool.false_eq_true, ↓reduceIte, nat_sub_def, TruthMines.Core.BesselIntervalSoundness.listNthNat_zero,
+    simp only [hbeq0, Bool.false_eq_true, ↓reduceIte, nat_sub_def, TruthMines.Core.Verification.BesselIntervalSoundness.listNthNat_zero,
       nat_add_def, nat_mul_def] at h
     cases hget : rads[rIdx - 1]? with
     | none => rw [hget] at h; simp at h
@@ -340,7 +340,7 @@ private theorem singlePlanarCut_weighted_sum10D {rads : List RationalRadius}
         omega10 (radValueAt10D rads idx * t)) =
     -(W2_DEN : ℝ) * ((toPlanarCut10D c).weight * (toPlanarCut10D c).response t) := by
   unfold checkSinglePlanarCut at hc
-  simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, TruthMines.KernelFixedPoint.listLenNat_eq_length_add,
+  simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, TruthMines.Core.Verification.KernelFixedPoint.listLenNat_eq_length_add,
     Nat.add_zero] at hc
   rcases hc with ⟨⟨⟨⟨hcd, hpts_len⟩, hbs_len⟩, _⟩, hgeom⟩
   have hall : c.pts.length = c.bs.length := hpts_len.trans hbs_len.symm
@@ -716,7 +716,7 @@ private theorem sumRadiiTailUb10D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
     by_cases h4 : 4 * r.rDen ≤ r.rNum * tTail
     · have hble : Nat.ble (4 * r.rDen) (r.rNum * tTail) = true := Nat.ble_eq.mpr h4
       simp only [hble, ↓reduceIte]
-      refine TruthMines.Core.BesselIntervalSoundness.le_minNat_of_le htriv ?_
+      refine TruthMines.Core.Verification.BesselIntervalSoundness.le_minNat_of_le htriv ?_
       set pt : Nat := r.rNum * tTail
       set q : Nat := r.rDen
       have hrDen_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hrDen)
@@ -2029,7 +2029,7 @@ theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (hFirst : ∀ {t : ℝ}, (a : ℝ) / 16384 ≤ t → t < (b : ℝ) / 16384 → P t)
     (hSecond : ∀ {t : ℝ}, (b : ℝ) / 16384 ≤ t → t < (c : ℝ) / 16384 → P t) :
     ∀ {t : ℝ}, (a : ℝ) / 16384 ≤ t → t < (c : ℝ) / 16384 → P t :=
-  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 16384 hFirst hSecond
+  TruthMines.Core.Verification.BesselIntervalSoundness.glue_band_nonneg 16384 hFirst hSecond
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ¹⁰`**:
 Given `checkGlobalCert10D cert = true` and certified nonnegativity of `cert.toDualProfile` across
