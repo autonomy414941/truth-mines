@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Small angular energy on arbitrary short null intervals},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Small angular energy\\[3pt] on arbitrary short null intervals\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Comparison against moving isothermal cutoffs and a parallel null translation\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calK}{\mathcal K}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calC}{\mathcal C}
+
+\noindent
+We give a local angular estimate in a smooth vacuum double-null
+product with continuous nondegenerate coefficients at one null
+face. On an arbitrary short outgoing interval of length $s$,
+the integrated torsion that translates a parallel frame between
+the ends has small angular $L^2$ norm compared with $s$ on
+disks of radius small compared with $\sqrt s$. The estimate
+holds at each longitudinal parameter. It also controls a
+variance through the interval. There is no shear envelope,
+no bound on the angular derivatives of the lapse and no
+assumption about the existence of an extension.
+
+\section{Statement}
+
+Use a vacuum metric
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),
+ \qquad L=a^{-1}\p_v,\quad N=\p_u+b
+\]
+in four dimensions on a product with $v_b<v<0$ and two
+angular coordinates $x$. Assume smoothness inside and
+continuity through the top, including $a>0,\gamma>0$.
+All estimates allow fixed compact interior margins in
+$u,x$ and at the bottom. Let
+\[
+ \sigma=\sqrt{\det\gamma},\quad M=\sigma\gamma^{-1},\quad
+ H=\p_v\gamma/(2a),\quad
+ \theta=\tr_\gamma H,\quad
+ \kappa=\tr_\gamma(\p_u\gamma+\calL_b\gamma)/2 ,
+\]
+\[
+ \xi=(d_x\log a-\gamma(\p_v b,\cdot)/a)/2,\qquad
+ \nu=d_x\log a-\xi .
+\]
+Write $H$ also for its action on covectors. Consider an
+interval $[w-s,w]$ with $w<0$ and $s>0$ small. Define
+\[
+ S_s=\int_{w-s}^w a\dv,\qquad l_s=d_x\log S_s,\qquad
+ F(v)=-\int_v^w a\dv,\qquad P=d_x F,\qquad A=\Id-FH ,
+\]
+\[
+ X=\xi-H P,\qquad T_s=X-A l_s,\qquad
+ e_s=\frac1{S_s}\int_{w-s}^w \sigma a |T_s|_\gamma^2\dv .
+\]
+In particular $T_s(w-s)=\xi(w-s)-l_s$. The $l_s$ inside
+the integral is held fixed. Use coordinate disks.
+
+\begin{thm}\label{local}
+Uniformly in $u,w$ and centres $x_*$ with the above margins,
+\begin{align}
+ &\int_{B_{\sqrt{s}}(x_*)} e_s\dx\le C ,                  \label{bd}\\
+ &\lim_{\delta\downarrow0}\limsup_{s\downarrow0}
+    \sup_{u,w,x_*}\int_{B_{\delta\sqrt{s}}(x_*)}e_s\dx=0 .\label{small}
+\end{align}
+\end{thm}
+
+The integral of $\nu$ in a parallel screen has the same
+conclusion after normalization. In fact, let $E_i$ be any
+orthonormal angular frame with $\p_v E_i=-aH^\sharp E_i$
+in vector slots, and let
+\[
+ r_i(w)=0,\qquad Lr_i=\nu(E_i).
+\]
+Then $E_i-r_i L$ is spacetime parallel along $L$.
+We have the following pointwise formulas at $v=w-s$,
+with all contractions in the integrals at their own levels.
+\begin{cor}\label{translate}
+\begin{align}
+ r_i(w-s)&=\int_{w-s}^w a T_s(E_i)\dv ,                  \label{rr}\\
+ b(w-s)-b(w)&=\left(\int_{w-s}^w a\gamma^{-1}\dv\right)l_s
+                      +2\int_{w-s}^w a T_s^\sharp\dv .   \label{bb}
+\end{align}
+Thus Theorem~\ref{local} applies to $|r(w-s)|^2/s^2$
+and to the squared norm divided by $s^2$ of the last
+term of \eqref{bb}. It also applies to $|l_s-l_t|^2$
+for any $s/2\le t\le2s$ with the same top.
+\end{cor}
+These statements do not assert such a bound on $|l_s|^2$
+or the entire shift difference separately.
+
+\begin{proof}
+By the frame equation,
+\[
+ (P(E_i))'=a(\nu+X)(E_i),\qquad
+      (F l_s(E_i))'=a(A l_s)(E_i),
+\]
+where the prime is $\p_v$. Both primitives vanish at $w$
+and agree at $w-s$. Subtract and integrate. For the shift,
+$(b-P^\sharp)'=-2a X^\sharp$ by direct differentiation.
+Use $P(w-s)=-S_s l_s$ and
+\[
+       2a\gamma^{-1}A=(F\gamma^{-1})'+a\gamma^{-1}.
+\]
+This proves \eqref{rr} and \eqref{bb}. Apply Cauchy--Schwarz
+and use $S_s\asymp s$. The last assertion follows from the
+comparison in the next section.
+\end{proof}
+
+\section{The flux at a freely chosen level}
+
+We use the interior version of the normalized identity
+of \cite[Section 3]{F} with upper endpoint $w$ fixed.
+The focusing bounds needed in that calculation are
+\[
+    |\kappa|\le C,\qquad
+     \sup_{u,x,w}\left(s|\theta(w-s)|+
+        \int_{w-3s}^w(w-v)|H|^2\dv\right)=o(1).
+\]
+Indeed $N(\kappa/a)=-|(\p_u\gamma+\calL_b\gamma)/2|^2/a$
+and the longitudinal margins give the first comparison.
+For the second use $\theta'=-a|H|^2$,
+$(\log\sigma)'=a\theta$, uniform continuity of the latter
+primitive, and the uniform upper bound for $\theta$ from an
+earlier level. These arguments apply uniformly to the
+interior tops used here.
+
+Use $[t]$ for evaluation at $w-t$ and $\Div$ for coordinate
+divergence of a density. By the formulas of \cite{F},
+there is an angular vector density $\mathcal R(v)$ with
+\[
+ \Div\mathcal R=\sigma\calK-\Div(M\xi)+\Div(M\theta P),
+ \qquad \mathcal R'=2aM H X ,
+\]
+where $\calK$ is the Gauss curvature. The same choice
+is used for all lower endpoints. Define
+\[
+ D_t=(\sigma\kappa)(w)-(\sigma\kappa)_{[t]},\qquad
+ J_t=-\mathcal R_{[t]}-M_{[t]}(1+S_t\theta_{[t]})l_t
+             -\frac2{S_t}\int_{w-t}^w a M A T_t\dv .
+\]
+Then for comparable $s,t$, say with ratio between
+$1/3$ and $3$, we have
+\begin{align}
+ D_t/S_t &= \Div J_t+e_t,                              \label{norm}\\
+ |J_s-J_t|^2+|l_s-l_t|^2&\le C(e_s+e_t).              \label{comp}
+\end{align}
+For clarity the algebra uses
+\[
+    \int_{w-t}^w a A^t M A\dv=S_t M_{[t]}(1+S_t\theta_{[t]}/2)
+\]
+with the superscript on $A$ denoting transpose.
+This bounds the last term in $J_t$ by $C\sqrt{e_t}$
+and proves the comparison for the two $l$'s by subtracting
+the $T$'s on their common interval. In comparing the first
+two terms of $J$ one holds the $l$ of the longer interval
+fixed and uses
+$(\mathcal R+M(1-F\theta)l)'=2aM H(X-A l)$.
+The portion between the lower ends has $\int |H|^2\dv\le C/s$.
+These interior identities involve no passage to a face trace.
+
+In the divergence of $J_t$, the terms with $\theta_{[t]}l_t$
+cancel because $P_{[t]}=-S_t l_t$. Hence
+\begin{equation}\label{easy}
+ \Div J_t=-(\sigma\calK)_{[t]}
+             +\Div\big(M_{[t]}(\xi_{[t]}-l_t)+Y_t\big),
+       \qquad |Y_t|\le C\sqrt{e_t}.
+\end{equation}
+We exploit \eqref{easy} on a family of cuts, even though
+we estimate $e_s$ on a single prescribed cut.
+
+\section{A common majorant for the derivatives of the tests}
+
+Fix $R$ comparable with $\sqrt s$ and use angles on a disk
+of this radius, scaling by $R$ after a constant normalization
+of the central metric. The proportionality factor may be
+small but fixed. In these rescaled variables the metrics
+at $w-t$, $s\le t\le 2s$, with the overall factor $R^2$
+removed, tend uniformly to the identity. Use $t=s\tau$.
+Their Beltrami coefficients $\lambda_\tau$, smoothly cut
+off in a fixed enlargement and extended by zero in the
+plane, satisfy
+\[
+ \|\lambda\|_\infty=o(1),\qquad
+ \sup_x\int_1^2 |\p_\tau\lambda_\tau(x)|^2\dd\tau=o(1)
+\]
+by focusing. In this section $x$ denotes the scaled
+angular coordinates. Use the principal maps
+\[
+ \Psi_\tau=x+\calC f_\tau,\qquad
+ f_\tau=\lambda_\tau(1+\calB f_\tau),
+\]
+where $\calC$ and $\calB$ denote Cauchy and Beurling
+transforms. We use the classical plane Beltrami theorem and
+$L^p$ bounds for $\calB$ as in \cite{AIM}. In particular
+$\Psi_\tau$ tends uniformly to the identity on bounded disks,
+by Neumann inversion at $p=4$ and the support of $f_\tau$.
+
+We need the stronger simultaneous assertion
+\begin{equation}\label{sim}
+ \left\|\sup_{1\le\tau\le2}|d\Psi_\tau-\Id|\right\|_{L^2}
+                   =o(1).
+\end{equation}
+In fact put $D=\|\p_\tau f_\tau\|_{L^2_{\tau,x}}$.
+The data are smooth for each interval. Differentiation
+of the equation and inversion at $p=2$ give
+\[
+  D\le C\|(\p_\tau\lambda_\tau)(1+\calB f_\tau)\|_{L^2_{\tau,x}}
+     \le o(1)\left(1+\|\sup_\tau|\calB f_\tau|\|_{L^2_x}\right).
+\]
+The last norm is bounded by
+$\|\calB f_1\|_2+\|\calB\p_\tau f\|_{L^2_{\tau,x}}\le o(1)+C D$.
+Absorb, and use the same estimate on $f$ itself.
+The two complex derivatives give \eqref{sim}.
+
+Let $\psi$ be any fixed smooth compactly supported cutoff
+strictly inside the normalized disk, between zero and one.
+Write $\psi_t$ for $\psi\circ\Psi_{t/s}$ in the original
+coordinates. Use a margin so that all supports stay inside
+the disk where the coefficient is unchanged. Set
+$D_*(x)=\sup_{s\le t\le2s}|d_x\psi_t|$ there. We have
+\begin{align}
+ \|D_*\|_2 &\le C\|d\psi\|_2+o_\psi(1),\nonumber\\
+ \sup_{s\le t\le2s}\left|\int \psi_t^2(\sigma\calK)_{[t]}\dx\right|
+                    &=o_\psi(1).                          \label{tests}
+\end{align}
+The first estimate follows by \eqref{sim}, uniform
+continuity of $d\psi$ and invariance of the two-dimensional
+Dirichlet integral under scaling. For the second, in
+isothermal coordinates the curvature density is minus
+the Laplacian of the logarithmic conformal factor. This
+factor tends to zero in local $L^1$ there after removal
+of the constant scale. Indeed its integral in absolute
+value is bounded in the original scaled variables by a
+constant times the integral of
+$J_\Psi(|\log J_\Psi|+o(1))$, with $J_\Psi$ the positive
+Jacobian. Use $d\Psi-\Id\to0$ in $L^4$, uniform in
+$\tau$, and uniform integrability of this last integrand.
+Testing against $\Delta\psi^2$ proves \eqref{tests}.
+
+\section{Averaging in the comparison endpoint}
+
+For $B$ in the original angular disk put
+\[
+               E(B)=\sup_{s\le l\le2s}\int_B e_l\dx .
+\]
+This is finite for each interior problem. Take a disk $B$
+of radius $R\le\sqrt s$, using a fixed fraction of $R$
+for the normalization in the preceding section so that
+all the tests have support in $B$. The estimates there
+are uniform also for $R/\sqrt s$ arbitrarily small,
+since the coefficient bounds only improve on restricting
+the angular disk. For $s\le l\le2s$ test \eqref{norm} at
+$l$ against $\psi_t^2$ and use \eqref{comp} to replace
+$J_l$ by $J_t$. With \eqref{easy} and \eqref{tests} we get
+\[
+ \int \psi_t^2 e_l\dx
+ \le C R^2/s+o_\psi(1)+C\|D_*\|_2 \sqrt{E(B)}
+                +C\int_B D_*|\xi_{[t]}-l_t|\dx .
+\]
+Average in $s\le t\le 2s$. At the lower endpoint
+\[
+     \xi_{[t]}-l_t=T_{2s}(w-t)+A_{[t]}(l_{2s}-l_t).
+\]
+The first term has $L^2(\dx\dd t/s)$ norm at most
+$C\sqrt{E(B)}$. In the second, the difference of the
+two covectors has this same bound by \eqref{comp}.
+Use Cauchy--Schwarz with the other factor $D_*|A_{[t]}|$
+in the same space, whose norm is at most $C\|D_*\|_2$ by
+\[
+        \sup_x\int_s^{2s} |A_{[t]}|^2\frac{\dd t}s\le C .
+\]
+It is here that a bound with the supremum \emph{inside}
+the time integral would impose an extra hypothesis.
+We conclude that for a concentric disk $B'$ in the common
+plateau of the tests,
+\begin{equation}\label{bound}
+ E(B')\le C R^2/s+o_\psi(1)+
+               (C\|d\psi\|_2+o_\psi(1))\sqrt{E(B)} .
+\end{equation}
+The constants outside the little-oh terms are independent
+of $\psi$.
+
+Take a fixed test with a plateau of fixed relative size.
+For $1\le r<r'\le2$ let $B_r$ now denote the disk of
+radius $r\sqrt s$ about $x_*$. Cover $B_r$ by at most
+$C(r'-r)^{-2}$ common plateaux using disks of radius
+$(r'-r)\sqrt s$ inside $B_{r'}$. By \eqref{bound},
+\[
+       E(B_r)\le C(r'-r)^{-2}(1+\sqrt{E(B_{r'})})
+             \le C_\lambda(r'-r)^{-4}+\lambda E(B_{r'}) .
+\]
+Iterate at $r=2-2^{-i}$, $i\ge0$, with $\lambda<1/16$.
+The final remainder goes to zero by finiteness of
+$E(B_2)$ for fixed $s,w,u$. This proves \eqref{bd}.
+
+To prove \eqref{small} first fix a small factor $\eta$ and
+take $R=\eta\sqrt s$. The last square root in \eqref{bound}
+is now uniformly bounded by \eqref{bd} and its proof.
+Choose a smooth planar cutoff with arbitrarily small
+Dirichlet integral, supported on the normalized disk
+and one on a sufficiently small fixed disk at the centre.
+Such cutoffs follow by smoothing a logarithmic ramp on an
+annulus. Uniform convergence of the normalized maps gives
+a common plateau of radius $\delta\sqrt s$ with $\delta>0$
+depending on $\eta$ and the choice of cutoff. First make the
+area term small with $\eta$, then the Dirichlet term small
+with the cutoff, and finally the errors small with $s$.
+This proves Theorem~\ref{local}.
+
+\section{Passage to the face}
+
+Theorem~\ref{local} and the corollary also hold with top
+$w=0$, using the affine primitive and its angular derivative
+in the sense of \cite{Sq,F}. For each fixed $u$ the
+gradients $P$ at a fixed lower endpoint converge in angular
+$L^2$ as $w\uparrow0$, by the uniform bound of order
+$\sqrt{|w|}$ on the change of the primitive gradient.
+The gradients of $S_s$ therefore converge for fixed $s$
+also when the lower endpoint moves by $w$, using interior
+smoothness there. On every compact subinterval below the
+face $T_s$ converges in $L^2$ and we use lower
+semicontinuity on exhaustion. The integral in \eqref{rr}
+converges in angular $L^2$ by Cauchy--Schwarz on the
+omitted short tail and \eqref{bd}, using a finite cover for
+each fixed $s$. The angular frames on all these intervals
+can be based at one fixed earlier level. This defines the
+improper integral of $\nu(E_i)$, also given by integrating
+the two differentiated primitives in the proof of the
+corollary. The same argument applies to \eqref{bb}.
+No pointwise trace of $\kappa$ on a prescribed $u$ slice
+was used.
+
+The estimates concern angular disks and a parallel
+translation. They do not give a uniform bound on derivatives
+of the translation. Nor do they prove a bound for every
+Lorentz boost between the collar and an arbitrary extension.
+
+\begin{thebibliography}{9}
+\bibitem{F} \emph{A comparison between two cuts of a vacuum null
+hypersurface}, \texttt{twofaces.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{AIM} K. Astala, T. Iwaniec and G. Martin,
+\emph{Elliptic Partial Differential Equations and
+Quasiconformal Mappings in the Plane}, Princeton, 2009.
+\end{thebibliography}
+\end{document}
