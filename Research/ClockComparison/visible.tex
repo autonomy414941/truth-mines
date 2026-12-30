@@ -1,0 +1,622 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Outer trapping near a continuous first exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Outer trapping near a\\[3pt] continuous first exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+An obstruction from the exterior side of a shrinking cut\par}
+\bigskip
+
+\newcommand{\ep}{\varepsilon}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\K}{\mathcal K}
+\newcommand{\C}{\mathcal C}
+\newcommand{\RR}{\mathscr R}
+\noindent
+We give necessary conditions on the location of compact
+weakly outer trapped boundaries near an exit of a continuous
+Lorentzian extension. They also apply to nonsmooth sets
+using exterior tests. In a shrinking cone of any fixed
+finite aperture about the past time axis of a spacelike
+tangent, there are no such boundaries. At a null tangent
+there is a bound on penetration below the tangent plane,
+linear in the errors in the metric and in the boundary
+graph. For horizontal sections of the past of a strict
+point, weak outer trapping on a sequence requires the
+boundary graph itself to approach the entire past light
+cone on those scales. Strictness alone does not imply
+a uniform gap from that cone.
+
+A key point is to take the expansion on a new outgoing
+front in the original spacetime. Its signed area inequality
+passes to a uniform metric limit, even at cuts. Initial area,
+slope of the initial slice and derivatives of the ambient
+metric need no uniform estimates.
+
+\section{Geometric statements}
+
+Use a first-exit box of a smooth globally hyperbolic
+spacetime with a spacelike Cauchy surface $S$. The strip
+\[
+ \OO=\{(t,x):t<f(x)\}
+\]
+in the box is in $I^+(S)$, with escape from compact sets
+at the Lipschitz graph and a continuous nondegenerate metric
+up to it. The time vector is future timelike, $\dd t$ temporal,
+and the null convergence condition holds in the strip.
+These hypotheses hold in particular at a smooth future
+timelike exit of a vacuum development into a continuous
+Lorentzian extension \cite{Sel}. All comparisons below are
+in the strip. At the point under consideration use coordinates
+such that $g(0)=\eta$ and $f(0)=0$, with the point at
+the origin.
+
+Use any of the following nonempty compact sources $K$.
+\begin{enumerate}
+\item A smooth compact spacelike hypersurface with boundary
+in the box, with nonpositive outward future null expansion
+of the boundary. This includes the closure of a bounded
+smooth domain in a spacelike graph.
+\item A smooth closed spacelike two-surface with both
+future null expansions nonpositive.
+\item A compact subset of a smooth spacelike slice, with
+nonpositive expansion for all smooth exterior tests on the
+slice. A test at $p$ is a smooth $\phi$ nonpositive on
+$K$ locally, with $\phi(p)=0$ and nonzero differential
+there. Take the expansion of its zero level in the future
+null direction pointing towards positive $\phi$.
+\end{enumerate}
+In all cases the hypothesis uses only the sign, with
+expansion positive on outgoing round spheres in Minkowski
+time slices. We call these sources weakly outer trapped,
+with the second case requiring the sign on both sides.
+No assumption on visibility from infinity occurs here.
+
+\begin{thm}\label{geo}
+The following restrictions hold.
+\begin{enumerate}
+\item If $f(x)=o(|x|)$, for every fixed $A<\infty$
+and all sufficiently small $r$, no such $K$ lies in
+\[
+              -r\le t<0,\qquad |x|\le A(-t).
+\]
+It suffices here that $f(x)\ge-o(|x|)$.
+\item If $f(x)=n\cdot x+o(|x|)$ with $|n|=1$, any such
+$K$ in $|x|,|t|\le r$ satisfies
+\begin{equation}\label{tangent}
+ \max_{(t,x)\in K}(f(x)-t)
+    \le C\left( r\,\omega_g(200r)
+                 +\sup_{|y|\le 20r}|f(y)-n\cdot y|\right),
+\end{equation}
+where $\omega_g(b)=\sup\|g-\eta\|_{\rm op}$ in the strip
+with $|t|,|x|\le b$. In particular the depth is $o(r)$.
+\item Suppose $K_j$ are horizontal sources at $t=-r_j$,
+$r_j\downarrow0$, whose spatial projections rescaled by
+$r_j^{-1}$ converge in Hausdorff distance to the closed
+unit ball or its boundary sphere. Then
+\[
+       r_j^{-1} f(r_j x)\ \longrightarrow\ -|x|
+                            \quad\text{uniformly on }|x|\le1 .
+\]
+This applies to closed horizontal past sections of a
+strict point when the exterior tests are nonpositive.
+\end{enumerate}
+\end{thm}
+
+For a spacelike differentiability point use a linear
+normalization with horizontal tangent in part 1.
+Both parts 1 and 2 allow tilted sources. For a tilted
+spacelike domain the location hypothesis concerns the
+whole compact source. A one-sided sign on a surface in a
+remote slice need not come with such a domain in the box.
+The conclusions are uniform for families in normalized
+boxes with a common modulus of metric continuity and
+the corresponding uniform boundary estimates.
+
+\section{The outgoing current}
+
+We first prove the local sign that will be used throughout.
+At spatial labels in an open set let $t=F(x)$ be the
+earliest arrival from $K$, with $F<f$, assuming no
+graph point there belongs to $K$. We only use this
+definition where relevant past curves down to initial
+times stay away from all other faces of the box.
+In particular this holds on the fixed rescaled regions
+used below. Any compact interior set of endpoints has
+compact past down to $S$ in the original development.
+Consequently sequences of the relevant past curves
+cannot approach the roof. Bounded speed and the limit
+curve theorem give attainment of a finite first arrival
+below $f$. The same reasoning implies that near each
+strictly interior first arrival the frontier of the local
+future is this graph. It is locally Lipschitz by achronality
+and the cone bounds. If there is no arrival on a vertical,
+use $F=+\infty$ when taking a minimum with a strictly
+interior comparison graph.
+
+Set $W=\sqrt{|\det g|}$ and use the following spatial
+vector density on the graph:
+\[
+ J^i[F]=W(-g^{it}+g^{ij} F_j)\big|_{t=F(x)} .
+\]
+\begin{lem}\label{current}
+On the indicated open set one has
+\begin{equation}\label{sign}
+       \Div_x J[F]\le0 .
+\end{equation}
+If $\|g-\eta\|_{\rm op}\le\ep$ for small $\ep$ then
+\[
+      |J[F]-D F|\le C_0\ep,\qquad
+                 1-C_0\ep\le |D F|\le1+C_0\ep
+\]
+almost everywhere with a universal $C_0$.
+\end{lem}
+
+\begin{proof}
+A point of the front is reached by a null geodesic from
+$K$. Near it the graph has an upper smooth support given
+by the future cone of a slightly earlier point of this
+segment. Indeed the future of that point lies in the
+future of $K$. These supports have uniform second
+derivative bounds on sufficiently small interior
+neighbourhoods, by positive separation from $K$ and
+smooth normal neighbourhoods. The graph is locally
+semiconcave. At differentiability points its tangent
+plane contains the arriving null direction and is null
+by achronality. This gives the estimates by the eikonal
+equation.
+
+At an Alexandrov point of $F$, on the horizontal slice
+through the point, subtract the arrival time there
+from a lower quadratic support of $F$ whose Hessian is
+the Alexandrov Hessian minus $\epsilon I$. This gives
+an exterior test for the region already reached by $K$.
+Its outward future null expansion is nonpositive.
+For a compact set on a smooth slice use the path
+variation of \cite[Section 2]{Bound} with two parallel
+screen fields. More explicitly, take the affine tangent
+$L$ of the arriving generator, and $E=-g(L,T)$ for
+the unit normal $T$ at each slice. The terminal outward
+normal is the spatial direction of $L$ by first
+variation. Null path variations between the slices pull
+the terminal test back to an initial exterior test if
+the starting point is free on the slice. One then has
+\[
+      E_1\theta_1=E_0\theta_0-
+                        \int \Ric(L,L)\dd s\le0 .
+\]
+In this equality $\theta_0$ is for the pulled-back test.
+The proof only uses the segment, the two local spacelike
+slices and the exterior signs. To recall the construction,
+prescribe the two screen derivatives by parallel transport,
+adding multiples of $L$ to make endpoint derivatives
+spatial. These are derivatives of a common null path
+variation from the initial slice, obtained by varying
+the spatial path and solving the scalar null condition
+for time, with terminal intersection on the final slice.
+One may also prescribe the components of the variation
+transverse to $L$ in a moving frame and solve for one
+remaining component by the null condition. The missing
+starting direction is supplied by a transverse initial
+displacement. First variation transports the test
+differential with the ratio of the energies. Second
+variation of nullity gives the displayed index trace,
+with zero derivative of the screen fields. No bound
+on that energy ratio is required.
+
+For a smooth domain a minimizing segment must start
+on the boundary and must be normal there pointing
+outward, since otherwise moving its start within the
+domain yields a timelike connection. One can use its
+actual boundary for the initial variation, obtaining
+the same inequality with $\le$ instead of equality
+before the right hand expression. This also proves the
+claim for a closed two-surface when both signs hold.
+In any of these uses of the comparison, all varied
+paths remain in the smooth strip locally to the given
+compact segment.
+
+Pass to the Alexandrov expansion by letting $\epsilon$
+decrease to zero. At such a point set
+$P=-Wg^{-1}(\dd t-\dd F)$, $Z=P/P^t$. Then $P^t>0$,
+$P^i=J^i$ and $Z$ is the null generator per unit time.
+The absolutely continuous part of the divergence
+equals $P^t\theta_Z$, where $\theta_Z$ is the expansion
+with generator $Z$. For example in a smooth graph
+the density $P^t\dd x$ equals $\dd t\,\dd A_t$ in
+generator coordinates, by contracting the spacetime
+volume with the time vector. Differentiating along $Z$
+gives the identity. This is a two-jet formula. To see
+its applicability here, the null equation holds to
+first order at almost every Alexandrov point by
+approximate differentiation. The two-jet there is
+realized by the local smooth null sheet launched
+outward from the horizontal level with that spatial
+two-jet. Indeed the eikonal equation determines all
+Hessian entries with one generator index from the
+first derivatives and the screen entries. The smooth
+identity therefore applies almost everywhere.
+The singular Hessian of $F$ is negative semidefinite.
+It contributes its contraction with the positive matrix
+$Wg^{ij}$ since the coefficients restricted to the
+graph are locally Lipschitz. This proves \eqref{sign}.
+\end{proof}
+
+\section{What the exterior sees at a tangent scale}
+
+Here is a more general form of the support obstruction.
+Take sources tending to the origin and rescale space
+and time by $r_j^{-1}$ so that they remain bounded.
+Use the same scaling for the roof. Pass to a subsequence
+converging to a nonempty compact set $\K$ in Hausdorff
+distance and a roof $f_\infty$ in local uniform convergence.
+The domains of the rescaled boxes exhaust coordinate
+space, with the roof restriction retained. The limit
+satisfies $\K\subset\{t\le f_\infty(x)\}$, and $f_\infty$
+has Lipschitz constant at most one by the cone comparison
+for the original graph. In fact a backwards strictly
+inner-cone segment from an interior point cannot reach
+the roof by the compact past argument.
+
+Define the flat first arrival
+\[
+        U(x)=\min_{(s,y)\in\K}(s+|x-y|).
+\]
+\begin{thm}\label{support}
+In the open region $U<f_\infty$, away from points with
+$(U(x),x)\in\K$, one has
+\begin{equation}\label{super}
+                        \Delta U\le0 .
+\end{equation}
+Consequently fix any $o\in\R^3$, and let $(s,y)\in\K$
+attain $R=\max_{\K}(|y-o|-s)$. If $s<f_\infty(y)$, put
+$n=(y-o)/|y-o|$ when $y\ne o$, and take any unit $n$
+when $y=o$. The entire outward null segment
+\[
+                  (s+h,y+hn),\qquad h\ge0
+\]
+through its first contact with the roof belongs to $\K$.
+Contact must occur at finite $h$.
+\end{thm}
+
+\begin{proof}
+Metric coefficients in the rescaled strip converge locally
+uniformly to $\eta$ in the sense of uniform errors on
+bounded subsets. On a compact subset of the stated
+region the first arrivals $F_j$ are finite and converge
+uniformly to $U$. For the lower comparison every causal
+spatial speed is at most $1+o(1)$ on the relevant
+bounded regions. For the upper comparison use a straight
+path of speed $1-o(1)$ strictly timelike, starting at a
+source point approximating an optimizer. The proposed
+endpoint is below the roof by a uniform margin. Trace
+the segment backwards to see it stays below the roof,
+using compactness of the past of this interior point
+in that particular spacetime. Spatial and time bounds
+are fixed in rescaled coordinates, so the other faces
+are irrelevant. In particular there is no need for a
+uniform lower bound on how far the sources themselves
+are below the roof. The graph is disjoint from the source
+on slightly smaller compact sets. By Lemma~\ref{current}
+and uniform convergence we obtain \eqref{super} in
+distributions.
+
+We have $U(x)\ge |x-o|-R$ everywhere with equality at
+$x=y+hn$. If such a point with $h>0$ is strictly below
+the roof and not part of the source, this lower support
+has strictly positive Laplacian $2/|x-o|$, contradicting
+the mean inequality for $U$. Thus all these points before
+first contact are in $\K$. Closedness and boundedness
+give both remaining assertions.
+\end{proof}
+
+\subsection{Spacelike points and horizontal cuts}
+
+For part 1 of Theorem~\ref{geo}, if a sequence exists,
+rescale by the maximum of $-t$ on the source. Its limit
+lies in $|x|\le A(-t)$ and has a point at $t=-1$.
+The limiting roof is nonnegative. Take $o=0$ in
+Theorem~\ref{support}. There is a contact maximizing
+$|y|-s$ at a strictly negative time since the maximum
+is at least one. Following the outward ray towards time
+zero violates the aperture bound before any possible
+roof contact. This proves part 1.
+
+For part 3, $U(x)=-1+(|x|-1)$ on $|x|>1$ for either
+limiting source. In every open exterior region below
+the roof its Laplacian would be strictly positive.
+Equivalently, apply the support assertion at every
+point of $|x|=1$ with $o=0$. Thus $f_\infty(x)=-1$
+on that sphere. The Lipschitz bound and the value at
+the origin force $f_\infty=-|x|$ throughout the unit
+ball. All convergent subsequences have this limit.
+
+For the stated application, take the local chronological
+past of the vertical approaching the point. Strictness
+means its closure meets the graph only at the point
+in some neighbourhood. In a smaller neighbourhood the
+closed horizontal past sections thus lie entirely inside
+the strip. Inner and outer speed bounds sandwich their
+spatial projections between the balls with radii
+$(1-o(1))r$ and $(1+o(1))r$ \cite[Section 6]{Tip}.
+For the inner comparison take straight paths to late
+vertical points. For the outer comparison bound the
+speed along paths in that past. This proves the
+Hausdorff hypothesis without assuming a smooth cone.
+For almost all sections it suffices to verify the
+expansion bound at almost every graph point in the
+Alexandrov sense, by the exterior test criterion
+of \cite{Bound}. In particular a lower roof gap
+$f(r_j n)\ge(-1+c)r_j$ in even one direction at
+each scale, with fixed $c>0$, is incompatible with
+the sign on all these sections.
+
+\section{Two quantitative estimates}
+
+In normalized coordinates suppose $\|g-\eta\|_{\rm op}\le\ep$
+on the part of the strip in use. Write
+$c_\pm=\sqrt{(1\pm\ep)/(1\mp\ep)}$. All causal spatial
+speeds are at most $c_+$ and all speeds less than
+$c_-$ are timelike. We use the consequence
+of \eqref{sign} given by
+\begin{equation}\label{mean}
+  \frac1{4\pi}\int_{\Sph} F(x_*+a v)\dd v
+                 \le F(x_*)+C_0\ep a .
+\end{equation}
+It holds when the front is defined on a neighbourhood
+of the closed ball and stays off the source there.
+More generally it holds for a Lipschitz function $G$
+with $\Div J\le0$ and $|D G-J|\le C_0\ep$ in that ball.
+Mollify on a slightly smaller ball. The divergence
+theorem bounds the derivative of the spherical mean
+by $C_0\ep$ since the outward flux of the mollified
+$J$ is nonpositive. Integrate from the centre and
+pass to the limit.
+
+\subsection{Horizontal sources}
+
+For a source at time $s$ let $R=\max_K|x-o|$ with
+arbitrary spatial centre $o$, and let $y$ be a farthest
+point. Write $n=(y-o)/R$ for $R>0$, choosing any unit
+direction otherwise. Suppose there is room below
+the roof for a ball of radius $h/4$ around
+$x_*=y+h n$ at times through $s+2h$, with all needed
+paths away from the box sides. Then
+\begin{equation}\label{radius}
+                      h\le C\ep R
+\end{equation}
+for $\ep$ sufficiently small. Indeed
+\[
+ F(x)\ge s+(|x-o|-R)/c_+,\qquad
+ F(x_*)\le s+h/c_- .
+\]
+All arrivals on the ball exist, using paths from $y$,
+and the ball is outside the source. Insert the lower
+bound on the sphere into \eqref{mean}. The exact
+three-dimensional average
+\[
+   \frac1{4\pi}\int_{\Sph}|x_*+a v-o|\dd v
+        =R+h+\frac{a^2}{3(R+h)},\qquad 0<a<R+h
+\]
+follows by integrating in the cosine of the angle
+with $n$. Taking $a=h/4$ gives
+$h/(R+h)\le C\ep$, proving \eqref{radius}.
+For shrinking horizontal sources in interior subboxes
+one can take $h=(f(y)-s)/16$ by the Lipschitz bound on
+the roof. Thus every farthest point for every centre
+has a quantitative depth restriction. In fact the
+expansion sign need only be supplied at the starts
+feeding the indicated ball, which are within $4h$ of
+$y$ for small $\ep$ by the speed bounds.
+
+\subsection{A null comparison plane}
+
+Here we prove part 2 of Theorem~\ref{geo}. Rescale to
+$r=1$, with source in $|x|\le1$, $|t|\le1$. Suppose
+$\ep$ bounds the metric error on $|x|,|t|\le200$
+in the strip and $f(x)\ge n\cdot x-\delta$ for
+$|x|\le20$. Write
+\[
+     D=\max_{(s,y)\in K}(n\cdot y-s),\qquad |n|=1 .
+\]
+We claim
+\begin{equation}\label{plane}
+                         D\le\delta+C\ep .
+\end{equation}
+One may take $\ep$ strictly positive first. Only the case
+$0\le\delta<D\le2$ needs proof. Fix an optimizer $(s_0,y_0)$.
+Work on a neighbourhood of the ball of radius four
+about $x_*=y_0+8n$. Throughout the ball,
+$|x|\ge3$ and $|x|\le13$. Define
+\[
+   \ell(x)=(1-A\ep)n\cdot x-\delta-20A\ep,
+                    \qquad G=\min(F,\ell)
+\]
+where $A>4C_0+4$ is fixed. The plane stays strictly
+below the roof. Although the true arrival may leave
+the strip, $G$ is locally Lipschitz and satisfies the
+mean inequality \eqref{mean}. Here are the details.
+Where $F$ is at most the plane height it is attained
+and is an interior Lipschitz graph on a neighbourhood.
+This follows from compactness for interior endpoints,
+including those on the plane. The only time range
+needed for the causal past is back to time $-1$.
+At other points the minimum agrees locally with the
+plane. On the active part use $J=J[F]$ and elsewhere
+$J=D\ell$. On the interface the gap of the two
+gradient norms gives, almost everywhere where both
+functions are defined,
+\[
+ |D F-D\ell|\ge(A-C_0)\ep,\qquad
+           (J[F]-D\ell)\cdot(D F-D\ell)\ge0.
+\]
+Consequently $\Div J\le0$. To see this near the
+interface multiply the current difference by a smooth
+decreasing step in $F-\ell$ and add $D\ell$. Use
+\eqref{sign} and the product rule, valid for Lipschitz
+multipliers by approximation. The derivative of the
+step has the required sign. The equality set has
+volume zero by the gradient gap. Passing to the limit
+proves the claimed divergence. Since $|D G-J|\le C_0\ep$,
+\eqref{mean} follows.
+
+At the centre,
+\[
+               G(x_*)\le n\cdot x_*-D+C\ep .
+\]
+Indeed the upper comparison from $y_0$ costs $8/c_-$
+in coordinate time. If the proposed time lies above
+the plane, use the plane itself. If below, it is an
+interior height and one can take a straight path,
+or a limit of slightly slower timelike paths.
+Everywhere on the ball we have
+\[
+ G(x)\ge n\cdot x-D-C\ep .
+\]
+For $F$ this uses
+\[
+ s+|x-y|/c_+\ \ge\
+ n\cdot x-D+\big(|x-y|-n\cdot(x-y)\big)-C\ep
+\]
+for every source point. On the part of the radius-four
+sphere where the projection of $x-x_*$ perpendicular
+to $n$ has length at least three, the term in parentheses
+is at least $1/28$. Indeed $|x-y|\le14$ and the transverse
+length of $x-y$ is at least one. This part has at least
+half the area. Including the plane, on it we therefore
+have
+\[
+ G(x)\ge n\cdot x-D+\min(1/28,D-\delta)-C\ep .
+\]
+Average and apply \eqref{mean} at the centre. We obtain
+$\min(1/28,D-\delta)\le C\ep$, proving \eqref{plane}
+for small $\ep$. Undo rescaling and use the upper
+bound on the roof error on the source as well. This
+gives \eqref{tangent}.
+
+The argument works even with very large relative
+boosts of the original spacelike domain. Its proof
+requires the smooth spacetime only below the graph
+and uniform estimates only on the metric coefficients.
+
+\section{Consequences and limits of the obstruction}
+
+On a scale with $f_\infty$ strictly above the past
+cone in a direction, a proposed uniform sign of the
+outward expansion of the horizontal past cuts fails.
+This conclusion includes arbitrarily many creases.
+For example take a closed ball in the exterior
+$|x|>1$ strictly below the limiting roof in the sense
+$|x|-2<f_\infty(x)$. On this ball the outgoing fronts
+from the rescaled horizontal past regions have
+\[
+          \Div J_j\ \longrightarrow\ 2/|x|
+                           \quad\text{in distributions}.
+\]
+The same uniform arrival comparison proves this without
+a sign hypothesis. The negative singular part at
+creases can only increase the required positive
+absolutely continuous part. Thus for any nonnegative
+smooth test in that ball the lower limit of the
+integrated positive part is at least the integral
+against $2/|x|$. This concerns the expansion on the
+new front. Converting it to a lower bound for a
+specific normalization on the initial cut can require
+control of frequency change along generators.
+
+An earliest point for a causal cost need not be a
+minimum of the chart coordinate $t$. The strict
+point condition only supplies a positive gap away
+from the point on each fixed annulus. For example,
+in flat space the strip under
+$f(x)=-|x|+|x|^2$ for small $|x|$ has a strict
+central point and rescaled graphs tending to the
+entire past light cone. This is a local geometric
+example, without any claim of vacuum maximality.
+Part 3 does not exclude outer trapping in the
+limiting configuration it identifies.
+
+In a perturbation argument the estimates apply on the
+perturbed spacetime only if the indicated box and its
+bounds persist there. They give obstructions to producing
+a local outer trapped cut while retaining that control.
+A contradiction strategy could instead force a loss
+of the box or its bounds. Nothing here excludes an
+outer trapped boundary elsewhere in the development,
+nor proves generic inextendibility.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Section 2}.
+\bibitem{Bound} \emph{Outer trapping for rough sets and a null ray alternative},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/759b2334affe6ce8aa4b821f5307f2ecb775a50e/Research/ClockComparison/boundary.tex}{research draft},
+Sections 2, 3 and 6.
+\bibitem{Tip} \emph{First escape, selection of a strict tip and null
+area loss}, companion \href{https://github.com/autonomy414941/truth-mines/blob/118791d3b6744420758b7cf99c1b24f3aed7d4c6/Research/ClockComparison/firstescape.tex}{research draft}.
+\end{thebibliography}
+\end{document}
