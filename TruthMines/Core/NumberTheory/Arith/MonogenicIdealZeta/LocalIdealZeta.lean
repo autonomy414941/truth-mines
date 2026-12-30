@@ -2,9 +2,13 @@
 module
 
 public import Mathlib.Analysis.SpecificLimits.Normed
-public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonMarkovZeta
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.ColonMarkovZeta
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TruthMines.Core.Combinatorics.GaussianBinomial
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 
 /-!
 # Analytic Evaluation of the All-Rank Local Averaged Reduced Ideal-Zeta Series
@@ -12,33 +16,33 @@ public import TruthMines.Core.Combinatorics.GaussianBinomial
 Deduces from the formal power-series identity `prod_mul_averagedReducedIdealSeries_eq`:
 1. Exact formal inverse factorization
    `mk (averagedLocalReducedIdealCoeff R n c rep) =
-     polyToPowerSeries (localReducedIdealNumPoly q e (n - 1)) * ∏_{j = 2}^n geomStepSeries j`.
+     Polynomial.coeToPowerSeries.ringHom (localReducedIdealNumPoly q e (n - 1)) * ∏_{j = 2}^n geomStepSeries j`.
 2. Polynomial coefficient growth `‖A_k‖ ≤ C * (k + 1)^(n - 1)` for general `e`, and uniform
    `q`-independent unramified (`e = 0`) bounds `A_0 = 1`, `A_1 = -q⁻¹`, and
    `‖A_k‖ ≤ 2^(n - 1) * (k + 1)^(n - 1)` for global Euler-product convergence on `Re(z) > 1 / 2`.
-3. Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta` across all DVRs `R`, all ranks
+3. Proof of the local averaged ideal-zeta identity across all DVRs `R`, all ranks
    `n ≥ 2`, all `c ≠ 0`, all coset sections `rep`, and all `Re(z) > 0`.
 -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 
-open NumberField Polynomial
+open Polynomial
 open scoped BigOperators Classical Polynomial
 
 /-! ### 1. Formal Geometric Inverse Factors & Coefficient Growth Bounds -/
 
 /-- Formal geometric series `(1 - X^j)⁻¹ = ∑_{m ≥ 0} X^{j m} ∈ PowerSeries ℂ`. -/
-def geomStepSeries (j : ℕ) : PowerSeries ℂ :=
+private def geomStepSeries (j : ℕ) : PowerSeries ℂ :=
   PowerSeries.mk (fun k => if j ∣ k then (1 : ℂ) else 0)
 
-theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
+private theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
     (1 - (PowerSeries.X : PowerSeries ℂ) ^ j) * geomStepSeries j = 1 := by
   ext k
   rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
@@ -78,14 +82,14 @@ theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
       simp [hndvd]
 
 /-- Explicit formal factorization of `mk (averagedLocalReducedIdealCoeff R n c rep)` in `PowerSeries ℂ`. -/
-theorem averagedReducedIdealSeries_eq_mul_geomProd {R : Type*}
+private theorem averagedReducedIdealSeries_eq_mul_geomProd {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
     (hrep : ∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) :
     PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep) =
-      polyToPowerSeries
+      Polynomial.coeToPowerSeries.ringHom
         (localReducedIdealNumPoly (residueCard R)
           (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) *
       ∏ j ∈ Finset.Icc 2 n, geomStepSeries j := by
@@ -107,7 +111,7 @@ theorem averagedReducedIdealSeries_eq_mul_geomProd {R : Type*}
           ((∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) *
             PowerSeries.mk (averagedLocalReducedIdealCoeff R n c rep)) := by rw [mul_assoc]
     _ = (∏ j ∈ Finset.Icc 2 n, geomStepSeries j) *
-          polyToPowerSeries
+          Polynomial.coeToPowerSeries.ringHom
             (localReducedIdealNumPoly (residueCard R)
               (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) := by
           rw [prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep]
@@ -165,7 +169,7 @@ private lemma norm_coeff_mul_geomStepProd_le (S : Finset ℕ) (F : PowerSeries �
           ring
 
 /-- General polynomial growth bound on `averagedLocalReducedIdealCoeff R n c rep k` for any `c ≠ 0`. -/
-theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
+private theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
@@ -177,9 +181,9 @@ theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
     (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)
   let C₀ : ℝ := ∑ m ∈ P.support, ‖P.coeff m‖
   have hC₀_nonneg : 0 ≤ C₀ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  have hP_le : ∀ k : ℕ, ‖PowerSeries.coeff k (polyToPowerSeries P)‖ ≤ C₀ := by
+  have hP_le : ∀ k : ℕ, ‖PowerSeries.coeff k (Polynomial.coeToPowerSeries.ringHom P)‖ ≤ C₀ := by
     intro k
-    rw [coeff_polyToPowerSeries]
+    rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe]
     by_cases hk : k ∈ P.support
     · exact Finset.single_le_sum (fun _ _ => norm_nonneg _) hk
     · rw [Polynomial.notMem_support_iff.mp hk, norm_zero]
@@ -194,9 +198,9 @@ theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
     omega
   calc
     ‖PowerSeries.coeff k
-        (polyToPowerSeries P * ∏ j ∈ Finset.Icc 2 n, geomStepSeries j)‖
+        (Polynomial.coeToPowerSeries.ringHom P * ∏ j ∈ Finset.Icc 2 n, geomStepSeries j)‖
       ≤ C₀ * ((k + 1 : ℕ) : ℝ) ^ (Finset.Icc 2 n).card :=
-        norm_coeff_mul_geomStepProd_le (Finset.Icc 2 n) (polyToPowerSeries P) hC₀_nonneg hP_le k
+        norm_coeff_mul_geomStepProd_le (Finset.Icc 2 n) (Polynomial.coeToPowerSeries.ringHom P) hC₀_nonneg hP_le k
     _ = C₀ * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by rw [hcard_Icc]
 
 /-- Unramified (`e = 0`) uniform coefficient bound `‖A_k‖ ≤ 2 ^ (n - 1) * (k + 1) ^ (n - 1)`
@@ -217,7 +221,7 @@ theorem averagedLocalReducedIdealCoeff_zero {R : Type*}
     rw [Finset.mem_Icc] at hj
     rw [map_sub, map_one, map_pow, PowerSeries.constantCoeff_X, zero_pow (by omega), sub_zero]
   rw [hprod1, one_mul, PowerSeries.constantCoeff_mk, ← PowerSeries.coeff_zero_eq_constantCoeff,
-    coeff_polyToPowerSeries, Polynomial.coeff_zero_eq_eval_zero,
+    Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe, Polynomial.coeff_zero_eq_eval_zero,
     eval_localReducedIdealNumPoly] at hid
   rw [hid]
   have hr1 : (∏ r ∈ Finset.Icc 1 (n - 1), (1 - (residueCard R : ℂ)⁻¹ * (0 : ℂ) ^ r)) = 1 := by
@@ -276,7 +280,7 @@ theorem averagedLocalReducedIdealCoeff_unramified_props {R : Type*}
   · have hid := prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep
     rw [he0] at hid
     have hL_poly : (∏ j ∈ Finset.Icc 2 n, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) =
-        polyToPowerSeries
+        Polynomial.coeToPowerSeries.ringHom
           (∏ j ∈ Finset.Icc 2 n, (1 - Polynomial.C (1 : ℂ) * (Polynomial.X : ℂ[X]) ^ j)) := by
       rw [map_prod]
       refine Finset.prod_congr rfl fun j _ => ?_
@@ -285,7 +289,7 @@ theorem averagedLocalReducedIdealCoeff_unramified_props {R : Type*}
     have hcoeff1 := congrArg (PowerSeries.coeff 1) hid
     rw [hL_poly, PowerSeries.coeff_mul, hant1] at hcoeff1
     simp only [Finset.sum_insert, Finset.mem_singleton, Prod.mk.injEq, zero_ne_one, one_ne_zero,
-      and_self, not_false_eq_true, Finset.sum_singleton, coeff_polyToPowerSeries,
+      and_self, not_false_eq_true, Finset.sum_singleton, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe,
       PowerSeries.coeff_mk, hL_c.1, hL_c.2, one_mul, zero_mul, add_zero] at hcoeff1
     rw [hcoeff1]
     unfold localReducedIdealNumPoly
@@ -357,19 +361,19 @@ theorem averagedLocalReducedIdealCoeff_unramified_props {R : Type*}
     have hcard_Icc : (Finset.Icc 2 n).card = n - 1 := by rw [Nat.card_Icc]; omega
     calc
       ‖PowerSeries.coeff k
-          (polyToPowerSeries (localReducedIdealNumPoly (residueCard R) 0 (n - 1)) *
+          (Polynomial.coeToPowerSeries.ringHom (localReducedIdealNumPoly (residueCard R) 0 (n - 1)) *
             ∏ j ∈ Finset.Icc 2 n, geomStepSeries j)‖
         ≤ (2 : ℝ) ^ (n - 1) * ((k + 1 : ℕ) : ℝ) ^ (Finset.Icc 2 n).card := by
           refine norm_coeff_mul_geomStepProd_le (Finset.Icc 2 n)
-            (polyToPowerSeries (localReducedIdealNumPoly (residueCard R) 0 (n - 1)))
+            (Polynomial.coeToPowerSeries.ringHom (localReducedIdealNumPoly (residueCard R) 0 (n - 1)))
             (by positivity) (fun j => ?_) k
-          rw [coeff_polyToPowerSeries]
+          rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe]
           unfold localReducedIdealNumPoly
           rw [qBinomPoly_zero_left, mul_one]
           exact hnum_le (n - 1) j
       _ = (2 : ℝ) ^ (n - 1) * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by rw [hcard_Icc]
 
-/-! ### 2. Analytic Evaluation on `Re(z) > 0` (`Claim.all_rank_local_averaged_monogenic_ideal_zeta`) -/
+/-! ### 2. Analytic Evaluation on `Re(z) > 0` (the local averaged ideal-zeta identity) -/
 
 private lemma hasSum_one_sub_X_pow_mul (F : PowerSeries ℂ) {x S : ℂ} (j : ℕ)
     (hF : HasSum (fun k : ℕ => PowerSeries.coeff k F * x ^ k) S) :
@@ -452,14 +456,33 @@ private lemma summable_of_poly_growth {A : ℕ → ℂ} {C₀ : ℝ} {d : ℕ}
       mul_le_mul_of_nonneg_right (hA k) (pow_nonneg hr_nonneg k)
     _ = C₀ * (((k + 1 : ℕ) : ℝ) ^ d * r ^ k) := mul_assoc _ _ _
 
-/-- **Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta`**:
+/-- **Proof of the local averaged ideal-zeta identity**:
 Over every DVR `R` with finite residue field of size `q = residueCard R`, for every rank `n ≥ 2`,
 every `c ≠ 0`, every family of coset sections `rep`, and every `z ∈ ℂ` with `Re(z) > 0`, the
 averaged reduced monogenic ideal-zeta Dirichlet series converges absolutely to the exact
 Gaussian `q`-binomial rational formula. -/
-theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
-    Claim.all_rank_local_averaged_monogenic_ideal_zeta := by
-  intro R _ _ _ _ n hn c hc rep hrep q e z hz
+theorem localAveragedReducedIdealZeta_hasSum (R : Type*)
+    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    [Finite (IsLocalRing.ResidueField R)] :
+    ∀ {n : ℕ}, 2 ≤ n →
+    ∀ {c : R}, c ≠ 0 →
+      ∀ (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R),
+        (∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
+          Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) →
+        let q := residueCard R
+        let e := multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})
+        ∀ z : ℂ, 0 < z.re →
+          HasSum
+            (fun k : ℕ =>
+              (((q : ℂ) ^ ((n - 1) * k))⁻¹ *
+                ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
+                  (localReducedIdealCoeff R n (fun i => rep k (α i)) c k : ℂ)) *
+                (q : ℂ) ^ (-(k : ℂ) * z))
+            ((∏ j ∈ Finset.Icc 2 n,
+                (1 - (q : ℂ) ^ (-((((j - 1 : ℕ) : ℂ) * z) + 1))) /
+                  (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *
+              qBinom e (n - 1) ((q : ℂ) ^ (-z))) := by
+  intro n hn c hc rep hrep q e z hz
   have hq1 : 1 < q := by unfold q residueCard; exact Finite.one_lt_card
   have hq_pos_real : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
   have hq_gt1_real : (1 : ℝ) < (q : ℝ) := by exact_mod_cast hq1
@@ -501,9 +524,9 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
   rw [prod_mul_averagedReducedIdealSeries_eq hn hc rep hrep] at hhas_prod
   let P := localReducedIdealNumPoly (residueCard R)
     (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)
-  have hhas_poly : HasSum (fun k : ℕ => PowerSeries.coeff k (polyToPowerSeries P) * x ^ k)
+  have hhas_poly : HasSum (fun k : ℕ => PowerSeries.coeff k (Polynomial.coeToPowerSeries.ringHom P) * x ^ k)
       (P.eval x) := by
-    simp_rw [coeff_polyToPowerSeries]
+    simp_rw [Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe]
     rw [Polynomial.eval_eq_sum_range]
     refine hasSum_sum_of_ne_finset_zero fun k hk => ?_
     rw [Finset.mem_range] at hk
@@ -565,4 +588,4 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
   rw [hx_pow k]
   rfl
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

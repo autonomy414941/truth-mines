@@ -15,11 +15,11 @@ nonsplit dyadic rank-two Kloosterman Dirichlet series, and the quartic trace-iso
 * `PrimeCoefficients` specializes these averages at the actual prime localizations
   using the shared number-field ideal exponent coordinates and CRT in
   `Arith.Place.IdealExponents`.
-
 * `GlobalIndexDefinitions` and `GlobalDecomposition` give the actual number-field index ideal, its existence and uniqueness, primary product counts and the native Möbius-reduced coefficient definition.
+* `MonicShiftReduction` proves the constant-term valuation, exact characteristic-coefficient fiber count and weighted monic-shift reduction.
+* `ColonChildLifts` and `ColonChildFiber` establish the actual colon-child lift geometry and the two-state jump/flat finite-fiber counting theorem.
+* `ColonMarkovZeta` proves the resulting all-rank formal generating-series identity, using Mathlib's natural polynomial-to-power-series ring map.
+* `LocalIdealZeta` proves the evaluated all-rank local averaged reduced ideal-zeta series for every DVR with finite residue field, including the uniform unramified coefficient bounds.
+* `PrimeEulerProduct` specializes the series to actual finite places and evaluates the infinite product of the normalized prime factors; it also provides the corresponding ideal exponent weight formula.
 
-These are the same ideal-counting objects and proofs already used by all three archive
-results. The existing generic absolutely convergent Euler expansion is shared through
-`TruthMines.Core.Analysis.FinsuppEuler`. The constant-term filtration, characteristic-coefficient fiber calculation, all-rank generating-series identities and analytic evaluation, and the dyadic Hilbert-symbol restriction remain in
-their respective result packages. No new mathematical result or orbital-integral
-identification is claimed by the extraction.
+HigherRankBeyondEndoscopy and BeyondEndoscopyDyadicKloosterman use the complete local and prime-Euler proof chapter directly. GL4BeyondEndoscopy uses the global index arithmetic and reaches these local facts through the remaining HigherRank global-average theorem. The global-average product and tail convergence remain result-specific, as does the dyadic Hilbert-symbol restriction. The generic absolutely convergent Euler expansion lives in `TruthMines.Core.Analysis.FinsuppEuler`. No new external mathematical result or orbital-integral identification is claimed by the extraction.
