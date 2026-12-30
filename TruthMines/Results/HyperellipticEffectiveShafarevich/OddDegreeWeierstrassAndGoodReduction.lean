@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.Statement
 public import Mathlib.FieldTheory.SplittingField.Construction
-public import TruthMines.Results.SzpiroAndEffectiveShafarevich.WeierstrassMinimalDiscriminantAndModel
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
 
 /-!
 # Odd-Degree Weierstrass Hyperelliptic Curves, Lockhart Discriminants & Local Good Reduction
@@ -39,26 +39,15 @@ noncomputable section
 
 open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial
-open TruthMines.NumberFieldSubexponentialAbc
-open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
-open TruthMines.SzpiroAndEffectiveShafarevich
+open TruthMines.Core
 
 @[expose] public section
+
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
 /-! ## Section 1: Monic Affine Polynomial Scaling & Exact Discriminant Identity -/
-
-private lemma multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ x ∈ s.toFinset, f x := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    obtain ⟨ha_not, ht_nodup⟩ := Multiset.nodup_cons.mp hs
-    have ha_not_fin : a ∉ t.toFinset := by simpa using ha_not
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
-      Finset.prod_insert ha_not_fin, ih ht_nodup]
 
 private lemma splits_finset_prod_X_sub_C {L ι : Type*} [Field L]
     (s : Finset ι) (f : ι → L) :
@@ -802,7 +791,7 @@ lemma discr_X_pow_odd_add_C {F : Type*} [Field F] [CharZero F]
     rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hfL_prod : f.map φ = ∏ α ∈ R, (X - C α) := by
     have h1 := hsp.eq_prod_roots_of_monic (hmon.map φ)
-    rw [multiset_map_prod_of_nodup hnodup] at h1
+    rw [multiset_map_prod_eq_finset_prod hnodup] at h1
     exact h1
   have hprod_roots : ∏ α ∈ R, α = -φ c := by
     have hev0 := congrArg (Polynomial.eval 0) hfL_prod
@@ -837,7 +826,7 @@ lemma discr_X_pow_odd_add_C {F : Type*} [Field F] [CharZero F]
         ext x
         rw [Multiset.mem_toFinset, Finset.mem_erase, Multiset.mem_toFinset]
         exact hnodup.mem_erase_iff
-      rw [multiset_map_prod_of_nodup hmap_nodup, her_eq]
+      rw [multiset_map_prod_eq_finset_prod hmap_nodup, her_eq]
     have hf_deriv : f.derivative = C ((n : ℕ) : F) * X ^ (2 * g) := by
       dsimp only [f]
       rw [Polynomial.derivative_add, Polynomial.derivative_C, add_zero, Polynomial.derivative_X_pow]

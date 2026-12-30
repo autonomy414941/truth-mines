@@ -107,26 +107,6 @@ lemma dvr_maximalIdeal_valuation_eq_one_iff {K : Type*} [Field K] [NumberField K
     exact ⟨fun h => le_antisymm (hle.mp h.le) (hge.mp h.ge),
       fun h => le_antisymm (hle.mpr h.le) (hge.mpr h.ge)⟩
 
-lemma finitePlace_le_iff_ordPlace_ge {K : Type*} [Field K] [NumberField K]
-    (v : FinitePlace K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    v x ≤ v y ↔ ordPlace v y ≤ ordPlace v x := by
-  rw [finitePlace_eq_absNorm_zpow_neg_ordPlace v hx,
-    finitePlace_eq_absNorm_zpow_neg_ordPlace v hy,
-    zpow_le_zpow_iff_right₀ (by exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v.maximalIdeal)]
-  omega
-
-lemma finitePlace_eq_one_iff_ordPlace_eq_zero {K : Type*} [Field K] [NumberField K]
-    (v : FinitePlace K) {x : K} (hx : x ≠ 0) :
-    v x = 1 ↔ ordPlace v x = 0 := by
-  rw [le_antisymm_iff, finitePlace_le_one_iff_ordPlace_nonneg v hx]
-  have h1 : 1 ≤ v x ↔ ordPlace v x ≤ 0 := by
-    have h := finitePlace_le_iff_ordPlace_ge v one_ne_zero hx
-    have h0 : ordPlace v (1 : K) = 0 :=
-      ordPlace_eq_zero_of_notMem_sUnitSupport one_ne_zero (by simp [mem_sUnitSupport_iff])
-    simpa [h0] using h
-  rw [h1]
-  omega
-
 lemma minimal_isElliptic {K : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) (W : WeierstrassCurve K) [W.IsElliptic] :
     (W.minimal (localRingAtPlace v)).IsElliptic := by

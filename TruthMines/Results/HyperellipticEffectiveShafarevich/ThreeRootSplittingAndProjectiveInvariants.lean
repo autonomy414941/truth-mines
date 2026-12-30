@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.OddDegreeWeierstrassAndGoodReduction
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
 
 /-!
 # Three-Root Splitting Subextensions & Polynomial Bounds on Projective Root Invariants
@@ -42,22 +44,14 @@ open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial
 open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core
 open TruthMines.SzpiroAndEffectiveShafarevich
+
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 
 universe u
-
-private lemma multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ x ∈ s.toFinset, f x := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    obtain ⟨ha_not, ht_nodup⟩ := Multiset.nodup_cons.mp hs
-    have ha_not_fin : a ∉ t.toFinset := by simpa using ha_not
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
-      Finset.prod_insert ha_not_fin, ih ht_nodup]
 
 private lemma splits_finset_prod_X_sub_C {L ι : Type*} [Field L]
     (s : Finset ι) (f : ι → L) :
@@ -1539,7 +1533,7 @@ theorem three_root_ratio_height_le_of_local_models
           ext x
           rw [Multiset.mem_toFinset, hnodup_G.mem_erase_iff, ← Multiset.mem_toFinset, hPZ_roots,
             Finset.mem_erase]
-        rw [multiset_map_prod_of_nodup (hnodup_G.erase _), her_eq]
+        rw [multiset_map_prod_eq_finset_prod (hnodup_G.erase _), her_eq]
       have hderiv_dvd_D_in_OG :
           ∀ α ∈ R,
             ∃ w_α : G, IsIntegral ℤ w_α ∧
@@ -2154,7 +2148,7 @@ theorem depressed_projective_invariants_height_bound
   -- 3. Sum of roots `∑ β ∈ R, β = 0` from `f₁.coeff (n - 1) = 0`, hence `h_G(δ₁₂⁻¹ * β)` bounded
   have hf₁G_prod : f₁.map φ_KG = ∏ β ∈ R, (X - C β) := by
     have h1 := hsp.eq_prod_roots_of_monic (hmon.map φ_KG)
-    rw [multiset_map_prod_of_nodup hnodup] at h1
+    rw [multiset_map_prod_eq_finset_prod hnodup] at h1
     exact h1
   have hsum_roots_zero : ∑ β ∈ R, β = 0 := by
     obtain ⟨_, _, hsub_coeff⟩ := prod_X_sub_C_monic_deg_subleading R (fun β : G => β)

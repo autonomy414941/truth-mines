@@ -7,8 +7,8 @@ public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public import TruthMines.Core.NumberTheory.DedekindIdealAndDiscriminantBounds
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
-public import TruthMines.Results.SzpiroAndEffectiveShafarevich.WeierstrassMinimalDiscriminantAndModel
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.HyperellipticAndSuperellipticSiegelSubexponential
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
 
 /-!
 # Curve Radicals, Sub-Exponential Conductor Decoupling, and Pointwise Kummer Unramifiedness
@@ -55,7 +55,10 @@ open scoped Classical BigOperators NumberField Polynomial nonZeroDivisors
 open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core
 open TruthMines.SzpiroAndEffectiveShafarevich
+
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
 
 namespace TruthMines.SuperellipticAndMordellBounds
 
@@ -1070,13 +1073,6 @@ lemma splitting_roots_integral_and_unit_diffs_outside_curveBadPlaces
   have h12 := hdiff_le1 β₁ hβ₁ β₂ hβ₂
   have hnn12 : 0 ≤ 𝔔 (β₁ - β₂) := apply_nonneg 𝔔 _
   nlinarith [houter_β₁_eq1, h12, hrest2_le1, hnn12]
-
-lemma ordPlace_eq_zero_of_finitePlace_eq_one {L : Type*} [Field L] [NumberField L]
-    (w : FinitePlace L) {z : L} (hz1 : w z = 1) :
-    ordPlace w z = 0 := by
-  have hz : z ≠ 0 := by intro h0; rw [h0, map_zero] at hz1; norm_num at hz1
-  exact ordPlace_eq_zero_of_notMem_sUnitSupport hz
-    (fun hmem => ((mem_sUnitSupport_iff hz w).mp hmem) hz1)
 
 /-- **Pointwise Ratio Valuation `m`-Divisibility Outside `curveBadPlaces f b`**:
 For any tower `K ⊆ L ⊆ G` where `f : K[X]` (`2 ≤ f.natDegree`, `f.Separable`) splits over `G`, any
