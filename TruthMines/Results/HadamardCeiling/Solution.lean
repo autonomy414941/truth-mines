@@ -3,6 +3,8 @@ module
 public import TruthMines.Results.HadamardCeiling.Statement
 public import TruthMines.Results.HadamardCeiling.Expansion
 public import TruthMines.Results.HadamardCeiling.Growth
+public import TruthMines.Results.HadamardCeiling.Branches
+import Mathlib.Data.Nat.Log
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.GCongr
@@ -185,5 +187,53 @@ public theorem optimal : Claim.optimal := by
     have hi : 33 ≤ i := by unfold i; omega
     exact graph_bound (slots_one i) (slots_sq i (by omega)) hM (charge_nonneg i)
       (hstep i hi) hp Q hX F
+
+
+private theorem label_length {N : ℕ} (hN : 2 ≤ N) :
+    1 ≤ Nat.clog 2 N ∧ N ≤ 2^Nat.clog 2 N ∧ 2^Nat.clog 2 N ≤ 2*N ∧
+    Real.sqrt (Nat.clog 2 N) ≤ Real.sqrt (2 / Real.log 2) * Real.sqrt (Real.log N) := by
+  let k := Nat.clog 2 N
+  have hk : 0 < k := Nat.clog_pos (by decide) hN
+  have h0 : N ≤ 2^k := Nat.le_pow_clog (by decide) N
+  have h1 : 2^k ≤ 2*N := by
+    have he : 2^k = 2*2^k.pred := by rw [← pow_succ', show k.pred + 1 = k from Nat.succ_pred_eq_of_pos hk]
+    rw [he]
+    exact Nat.mul_le_mul_left _ (Nat.pow_pred_clog_lt_self (by decide) hN).le
+  refine ⟨hk,h0,h1,?_⟩
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hn : (2:ℝ) ≤ N := by exact_mod_cast hN
+  have hn' : (0:ℝ) < N := by linarith
+  have h := Real.log_le_log (by positivity : (0:ℝ) < 2^k)
+    (show (2:ℝ)^k ≤ 2*N by exact_mod_cast h1)
+  rw [Real.log_pow, Real.log_mul (by norm_num) hn'.ne'] at h
+  rw [← Real.sqrt_mul (by positivity)]
+  apply Real.sqrt_le_sqrt
+  rw [div_mul_eq_mul_div, le_div_iff₀ hl]
+  change (k:ℝ)*Real.log 2 ≤ _
+  linarith [Real.log_le_log (by norm_num : (0:ℝ) < 2) hn]
+
+public theorem wire : Claim.wire := by
+  obtain ⟨M,hM,h⟩ := Length.diagrams
+  have hM' : 0 < M := by linarith
+  have hl : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨3*M * Real.sqrt (2 / Real.log 2), by positivity, ?_⟩
+  intro N hN
+  let k := Nat.clog 2 N
+  obtain ⟨hk, h1, h2, h3⟩ := label_length hN
+  obtain ⟨s,C,_,hC,⟨p,hp⟩,hs⟩ := h k hk
+  let R := ⌈2*C⌉₊
+  have hR : 2*C ≤ R := Nat.le_ceil _
+  refine ⟨Word k, inferInstance, R*s, tile s p, by rw [word_card]; exact h1,
+    by rw [word_card]; exact h2, ?_, ?_⟩
+  · have hr : (R:ℝ) ≤ 3*C := by
+      have hh : (R:ℝ) < 2*C + 1 := Nat.ceil_lt_add_one (by linarith)
+      linarith
+    rw [Nat.cast_mul, mul_assoc (3*M)]
+    calc
+      _ ≤ 3*C*s := by gcongr
+      _ ≤ 3*M * Real.sqrt k := by linarith only [hs]
+      _ ≤ _ := mul_le_mul_of_nonneg_left h3 (by positivity)
+  · intro S X _ _ hX f r g
+    exact Length.trivalent hp hC hR S hX f r g
 
 end TruthMines.Results.HadamardCeiling

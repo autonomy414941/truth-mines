@@ -26,6 +26,10 @@ spaces.
 * [Independent quadrilateral proof](quadrilateral.md) gives the
   sharp bounded-degree squared-distance upper bound without any
   geodesic or averaging assumption on the target.
+* [Unit wire proof](first-power.md) gives a second first-power
+  construction from the midpoint inequality, with no external
+  geometric or spectral input. [Small obstructions](wire_check.py)
+  check this version.
 * [Finite checks](check.py) test the ingredients at small sizes.
 * [Formal scope](../../TruthMines/Results/HadamardCeiling/README.md)
   distinguishes the checked statements from the paper arguments.
@@ -48,6 +52,10 @@ $$
 The minimization on the left can use an actual vertex. The graph does
 not depend on the placement. The right side uses no multiplicative
 slack.
+
+There are two proofs. The [checked construction](first-power.md)
+uses a doubled time axis and a pair of branches. Here is the argument
+using the other construction.
 
 Take the [terminal graph](geometry.md#2-an-asymmetric-recursion) at
 $Q=2$ with $M$ the next power of two at least $N$. Select any $N$ of
