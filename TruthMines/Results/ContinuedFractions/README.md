@@ -201,7 +201,7 @@ rational relation along the sampling.
   are proportional, contradicting determinant $\pm1$.
 
 This excludes nonquadratic exceptions because $A\subset P$.
-Finally [Lagrange.lean](Lagrange.lean) identifies the quadratic
+Finally [Lagrange.lean](../../Core/NumberTheory/ContinuedFractions/Lagrange.lean) identifies the quadratic
 exception with ultimate periodicity. Transporting a nonzero integral
 binary quadratic form to the convergent bases gives bounded integral
 coefficients. The finitely many resulting forms have finitely many

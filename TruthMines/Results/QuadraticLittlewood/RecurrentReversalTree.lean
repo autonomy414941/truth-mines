@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import TruthMines.Results.QuadraticLittlewood.Foundations
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Lagrange
 public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 public import Mathlib.Analysis.Real.Cardinality
 
@@ -40,7 +41,7 @@ set_option autoImplicit false
 
 namespace TruthMines.QuadraticLittlewood
 
-open Cardinal Filter Matrix TruthMines.ContinuedFractions
+open Cardinal Filter Matrix TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.Geometry.UnitCircleDistance
 
 attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
@@ -427,7 +428,7 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
     cantorD_alphabet hd_rec hd_nper hdb ω
   rcases hdω.exists_expansion with ⟨y, hy⟩
   have hy0_eq : y 0 = cantorVal hd_rec hd_nper ω := (hy.value_eq hdω).symm
-  rcases (Filter.tendsto_atTop.mp (Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
+  rcases (Filter.tendsto_atTop.mp (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
   let L : ℕ := cantorLen hd_rec hd_nper ω K
   have hKL : K ≤ L := le_trans (Nat.le_succ K) (cantorLen_ge_succ hd_rec hd_nper ω K)
   set qz : ℤ := word d 0 L 0 0
@@ -436,9 +437,9 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
   have hq_cast_z : (q : ℤ) = qz := Int.toNat_of_nonneg (by omega)
   have hq_cast_r : (q : ℝ) = (qz : ℝ) := by exact_mod_cast hq_cast_z
   have hq_ge : max N 1 ≤ q := by
-    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (ContinuedFractions.q d 0 K : ℝ) := hK
-    have h2 : (ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
-      simp [ContinuedFractions.q, product]
+    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) := hK
+    have h2 : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
     have h3 : word d 0 K 0 0 ≤ qz := hdb.mono 0 hKL
     have h4 : ((max N 1 : ℕ) : ℝ) ≤ (q : ℝ) := by
       rw [hq_cast_r]
@@ -458,15 +459,15 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
         distInt_add_int]
     rw [hfl, hq_cast_r, mul_comm]
     have herr := (hx.errors hdb 0 L).1
-    have hqc : (ContinuedFractions.q d 0 L : ℝ) = (qz : ℝ) := by
-      simp [ContinuedFractions.q, product, qz]
+    have hqc : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 L : ℝ) = (qz : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product, qz]
     rw [hx0_eq, hqc] at herr
     exact (distInt_le_abs_sub_int _ (word d 0 L 1 0)).trans herr
   have hdist_β : distInt ((q : ℝ) * cantorVal hd_rec hd_nper ω) ≤ (qz : ℝ)⁻¹ := by
     rw [hq_cast_r, ← hy0_eq, mul_comm]
     have herr := (hy.errors hdω 0 L).1
-    have hqc : (ContinuedFractions.q (cantorD hd_rec hd_nper ω) 0 L : ℝ) = (qz : ℝ) := by
-      simp [ContinuedFractions.q, product, h00_ω]
+    have hqc : (TruthMines.Core.NumberTheory.ContinuedFractions.q (cantorD hd_rec hd_nper ω) 0 L : ℝ) = (qz : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product, h00_ω]
     rw [hqc, h00_ω] at herr
     exact (distInt_le_abs_sub_int _ (word (cantorD hd_rec hd_nper ω) 0 L 1 0)).trans herr
   have hqz_pos_r : (0 : ℝ) < (qz : ℝ) := by exact_mod_cast (by omega : 0 < qz)
@@ -510,7 +511,7 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hx0_eq : x 0 = x₀ := (hx.value_eq hdb).symm.trans hx₀_val.symm
   have hdω : Alphabet (cantorD hw_rec hw_nper ω) M :=
     cantorD_alphabet hw_rec hw_nper hw_alph ω
-  rcases (Filter.tendsto_atTop.mp (Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
+  rcases (Filter.tendsto_atTop.mp (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
   let L : ℕ := cantorLen hw_rec hw_nper ω K
   have hKL : K ≤ L := le_trans (Nat.le_succ K) (cantorLen_ge_succ hw_rec hw_nper ω K)
   let m : ℕ := c + L
@@ -524,9 +525,9 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hq_cast_z : (q : ℤ) = qm := Int.toNat_of_nonneg (by omega)
   have hq_cast_r : (q : ℝ) = (qm : ℝ) := by exact_mod_cast hq_cast_z
   have hq_ge : max N 1 ≤ q := by
-    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (ContinuedFractions.q d 0 K : ℝ) := hK
-    have h2 : (ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
-      simp [ContinuedFractions.q, product]
+    have h1 : ((max N 1 : ℕ) : ℝ) ≤ (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) := hK
+    have h2 : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
     have h3 : word d 0 K 0 0 ≤ qm := hdb.mono 0 hKm
     have h4 : ((max N 1 : ℕ) : ℝ) ≤ (q : ℝ) := by
       rw [hq_cast_r]
@@ -593,8 +594,8 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
         distInt_add_int]
     rw [hfl, mul_comm]
     have herr := (hx.errors hdb 0 m).1
-    have hqc_m : (ContinuedFractions.q d 0 m : ℝ) = (qm : ℝ) := by
-      simp [ContinuedFractions.q, product, qm]
+    have hqc_m : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 m : ℝ) = (qm : ℝ) := by
+      simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product, qm]
     rw [hx0_eq, hqc_m] at herr
     exact (distInt_le_abs_sub_int _ (word d 0 m 1 0)).trans herr
   refine ⟨q, hq_ge, ?_⟩

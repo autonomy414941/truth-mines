@@ -17,6 +17,7 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.ContinuedFractions.System
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open MahlerPeriods Filter
 

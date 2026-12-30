@@ -19,6 +19,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Matrix
   Core.NumberTheory.Transcendence.CurvePeriods
@@ -56,24 +57,24 @@ private theorem bound {v u z w α a r s t P R M : ℝ} (hp : 0 < P) (hr : P ≤ 
 variable {b H : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ} {i j : ℕ → ℕ}
 
 theorem Alphabet.Q_tends (hd : Alphabet d b) : Tendsto (Q d) atTop atTop := by
-  simpa only [funext (Q_eq d)] using Expansion.q_tends hd 0
+  simpa only [funext (Q_eq d)] using TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hd 0
 
 theorem Expansion.no_moving [Sampling] (hx : Expansion d x) (hd : Alphabet d b)
     (hp : x 0 ∈ PeriodReal) (hq : Nonquadratic (x 0)) (hi : Tendsto i along atTop)
     (hr : ∀ᶠ n in along, i n ≤ j n ∧ j n ≤ H * window n ∧
       block d (window n) (i n) = block d (window n) (j n))
     (hne : ∀ᶠ n in along, d (i n-1) ≠ d (j n-1)) : False := by
-  obtain ⟨a,r,s,t,hne',h⟩ := hx.return_relation hd hp hr
+  obtain ⟨a,r,s,t,hne',h⟩ := (TruthMines.ContinuedFractions.Expansion.return_relation hx) hd hp hr
   let C := (b+1 : ℝ)^3 * (|(r : ℝ) + t*x 0| + |(s : ℝ)| + |(t : ℝ)|) * 2
   let A := (a : ℝ) + ((s-r : ℚ) : ℝ)*x 0 + ((-t : ℚ) : ℝ)*x 0^2
   have he : ∀ᶠ n in along, |A| ≤ C * (Q d (i n))⁻¹^2 := by
     filter_upwards [hr, hne, h, hi.eventually (eventually_ge_atTop 2)] with n hrn hn hh hn'
     unfold A C
     push_cast
-    exact bound (hd.Q_pos _) (hd.Q_mono hrn.1) (by positivity)
-      (hd.separated hn' (hn'.trans hrn.1) hn) (hx.ret_upper hd _ _)
-      (hx.ret_lower hd _ _ 1) (hx.ret_lower hd _ _ 0) hh
-  have ht := (((hd.Q_tends.comp hi).inv_tendsto_atTop).pow 2).const_mul C
+    exact bound ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) _) ((TruthMines.ContinuedFractions.Alphabet.Q_mono hd) hrn.1) (by positivity)
+      ((TruthMines.ContinuedFractions.Alphabet.separated hd) hn' (hn'.trans hrn.1) hn) ((TruthMines.ContinuedFractions.Expansion.ret_upper hx) hd _ _)
+      ((TruthMines.ContinuedFractions.Expansion.ret_lower hx) hd _ _ 1) ((TruthMines.ContinuedFractions.Expansion.ret_lower hx) hd _ _ 0) hh
+  have ht := ((((TruthMines.ContinuedFractions.Alphabet.Q_tends hd).comp hi).inv_tendsto_atTop).pow 2).const_mul C
   rw [zero_pow (by decide : 2 ≠ 0), mul_zero] at ht
   have ha : A = 0 := abs_nonpos_iff.mp
     (le_of_tendsto_of_tendsto tendsto_const_nhds ht he)
@@ -87,7 +88,7 @@ theorem Expansion.no_moving [Sampling] (hx : Expansion d x) (hd : Alphabet d b)
     rw [trace_fin_two, Int.cast_add, mul_add]
     simpa using hn
   have hrr : r = 0 := by
-    exact_mod_cast (mul_eq_zero.mp hv).resolve_right (by exact_mod_cast hd.ret_trace hn'.1)
+    exact_mod_cast (mul_eq_zero.mp hv).resolve_right (by exact_mod_cast (TruthMines.ContinuedFractions.Alphabet.ret_trace hd) hn'.1)
   simp [hrr] at hne'
 
 end TruthMines.ContinuedFractions

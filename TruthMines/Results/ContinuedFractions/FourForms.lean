@@ -15,6 +15,7 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Matrix
   Core.NumberTheory.Transcendence.CurvePeriods
@@ -53,15 +54,15 @@ private theorem small_product (α : ℝ) (v u z w : ℤ) {P Q L : ℝ}
     ring
 
 private theorem height (hd : Alphabet d b) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ H*window n)
-    (hn : 1 ≤ n) (ha : 2 * scale (Alphabet.cost b H + Alphabet.cost b H) n ≤
-      scale (Alphabet.cost b H + Alphabet.cost b H + 1) n) :
-    ‖vec d i j‖ ≤ scale (Alphabet.cost b H + Alphabet.cost b H + 1) n := by
-  have he (r s : Fin 2) : ‖ret d i j r s‖ ≤ scale (Alphabet.cost b H + Alphabet.cost b H + 1) n := by
+    (hn : 1 ≤ n) (ha : 2 * scale (TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H) n ≤
+      scale (TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H + 1) n) :
+    ‖vec d i j‖ ≤ scale (TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H + 1) n := by
+  have he (r s : Fin 2) : ‖ret d i j r s‖ ≤ scale (TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H + 1) n := by
     rw [Int.norm_eq_abs]
-    refine (hd.ret_size ..).trans (le_trans ?_ ha)
+    refine (TruthMines.ContinuedFractions.Alphabet.ret_size hd ..).trans (le_trans ?_ ha)
     rw [scale_add, ← mul_assoc]
-    exact mul_le_mul (mul_le_mul_of_nonneg_left (hd.size _ _ _ hn hj) (by norm_num))
-      (hd.size _ _ _ hn (hij.trans hj)) (hd.Q_pos i).le
+    exact mul_le_mul (mul_le_mul_of_nonneg_left ((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn hj) (by norm_num))
+      ((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn (hij.trans hj)) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) i).le
         (mul_nonneg (by norm_num) (scale_pos ..).le)
   apply (pi_norm_le_iff_of_nonneg (scale_pos ..).le).mpr
   intro k
@@ -78,9 +79,9 @@ theorem Expansion.return_relation [Sampling] (hx : Expansion d x) (hd : Alphabet
     ∃ a s t u : ℚ, (a ≠ 0 ∨ s ≠ 0 ∨ t ≠ 0 ∨ u ≠ 0) ∧
       ∀ᶠ n in along, (a : ℝ)*ret d (i n) (j n) 0 1 + (s : ℝ)*ret d (i n) (j n) 0 0 +
         (t : ℝ)*ret d (i n) (j n) 1 1 + (u : ℝ)*ret d (i n) (j n) 1 0 = 0 := by
-  let B := Alphabet.cost b H + Alphabet.cost b H
+  let B := TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H
   have hB : 0 < B + 1 := add_pos_of_nonneg_of_pos
-    (add_nonneg (Alphabet.cost_nonneg ..) (Alphabet.cost_nonneg ..)) zero_lt_one
+    (add_nonneg (TruthMines.ContinuedFractions.Alphabet.cost_nonneg ..) (TruthMines.ContinuedFractions.Alphabet.cost_nonneg ..)) zero_lt_one
   have hh : ∀ᶠ n in along, ‖vec d (i n) (j n)‖ ≤ scale (B+1) n := by
     filter_upwards [hr, (eventually_ge_atTop 1).filter_mono along_le,
       (absorb (lt_add_one B) 2).filter_mono along_le] with n he hn ha
@@ -89,8 +90,8 @@ theorem Expansion.return_relation [Sampling] (hx : Expansion d x) (hd : Alphabet
       (∏ k, ‖(forms (x 0)).mulVec (fun l => (vec d (i n) (j n) l : ℝ)) k‖) ≤
         16 * scale (-1) n := by
     filter_upwards [hr] with n he
-    exact small_product _ _ _ _ _ (hd.Q_pos (i n)) (hd.Q_pos (j n))
-      (hd.ret_size _ _ 0 1) (hx.ret_upper hd _ _) (hx.ret_lower hd _ _ 1) (hx.ret_small hd he.2.2)
+    exact small_product _ _ _ _ _ ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) (i n)) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) (j n))
+      ((TruthMines.ContinuedFractions.Alphabet.ret_size hd) _ _ 0 1) ((TruthMines.ContinuedFractions.Expansion.ret_upper hx) hd _ _) ((TruthMines.ContinuedFractions.Expansion.ret_lower hx) hd _ _ 1) ((TruthMines.ContinuedFractions.Expansion.ret_small hx) hd he.2.2)
   obtain ⟨c,⟨k,hk⟩,hc⟩ := subspace_relation (by simp : 2 ≤ Fintype.card (Fin 4))
     (forms (x 0)) (forms_det _) (forms_mem hp) _ hB hh hs
   refine ⟨c 0, c 1, c 2, c 3, ?_, ?_⟩

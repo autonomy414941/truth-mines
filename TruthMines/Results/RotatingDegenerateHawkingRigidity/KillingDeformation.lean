@@ -16,6 +16,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.GaussianNullJets
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SingularRadialCarleman
 import TruthMines.Core.Geometry.Lorentzian.CoordinateLieVariation
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLieTransport
 
 /-!
 # Step 4: Circle-Average Curvature Cancellation and Scaled Ionescu–Klainerman Unique Continuation
@@ -1459,27 +1460,10 @@ theorem lieDerivChristoffel4_symm
     (hdet : ∀ z ∈ U, (g z).det ≠ 0)
     {x : Vec4} (hx : x ∈ U) (σ μ ν : Fin 4) :
     lieDerivChristoffel4 Z g x σ μ ν = lieDerivChristoffel4 Z g x σ ν μ := by
-  rw [lieDerivChristoffel4_eq_palatini hOpen hg hZ hSymm hdet hx σ μ ν,
-      lieDerivChristoffel4_eq_palatini hOpen hg hZ hSymm hdet hx σ ν μ]
-  congr 1
-  refine Finset.sum_congr rfl fun τ _ => ?_
-  have hsym_cov : covDerivSym2_4 g (lieDerivMetric4 Z g) x τ μ ν =
-      covDerivSym2_4 g (lieDerivMetric4 Z g) x τ ν μ := by
-    unfold covDerivSym2_4
-    have hev : (fun z => lieDerivMetric4 Z g z μ ν) =ᶠ[nhds x]
-        fun z => lieDerivMetric4 Z g z ν μ := by
-      filter_upwards [hOpen.mem_nhds hx] with z hz
-      exact lieDerivMetric4_symm hOpen hSymm hz μ ν
-    rw [pderiv4_congr_nhds hev τ]
-    have h1 : (∑ lam : Fin 4, christoffel4 g x lam τ μ * lieDerivMetric4 Z g x lam ν) =
-        ∑ lam : Fin 4, christoffel4 g x lam τ μ * lieDerivMetric4 Z g x ν lam := by
-      refine Finset.sum_congr rfl fun lam _ => by rw [lieDerivMetric4_symm hOpen hSymm hx lam ν]
-    have h2 : (∑ lam : Fin 4, christoffel4 g x lam τ ν * lieDerivMetric4 Z g x μ lam) =
-        ∑ lam : Fin 4, christoffel4 g x lam τ ν * lieDerivMetric4 Z g x lam μ := by
-      refine Finset.sum_congr rfl fun lam _ => by rw [lieDerivMetric4_symm hOpen hSymm hx μ lam]
-    linarith
-  rw [hsym_cov]
-  ring
+  let _ := And.intro hg hdet
+  exact Coordinate.lieConnection_symm basisVec4 (Z := fun z i => Z z i)
+    hOpen (smoothComponent4 hZ) hSymm hx σ μ ν
+
 
 /-- **Exact 4D Differential Second Bianchi Identity**:
 For any smooth symmetric nonsingular 4D metric `g` on an open set `U ⊆ ℝ⁴`,
@@ -1615,149 +1599,12 @@ theorem transverse_geodesic_transport_lieDerivMetric4
         2 * ∑ σ : Fin 4, g x τ σ * transverseChristoffelDef4 Z L₀ g x σ ν) ∧
     (∀ x ∈ U, ∀ σ : Fin 4,
       ∑ μ : Fin 4, L₀ x μ * transverseChristoffelDef4 Z L₀ g x σ μ = 0) := by
-  have hZ_coord := smoothComponent4 hZ
-  have hL₀_coord := smoothComponent4 hL₀
-  have hpi_sm : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivMetric4 Z g z a b) U := by
-    intro a b
-    unfold lieDerivMetric4
-    exact ((ContDiffOn.sum fun σ _ => (hZ_coord σ).mul (contDiffOn_pderiv4_of_isOpen hOpen (hg a b) σ)).add
-      (ContDiffOn.sum fun σ _ => (hg σ b).mul (contDiffOn_pderiv4_of_isOpen hOpen (hZ_coord σ) a))).add
-      (ContDiffOn.sum fun σ _ => (hg a σ).mul (contDiffOn_pderiv4_of_isOpen hOpen (hZ_coord σ) b))
-  have hgauge_cov : ∀ x ∈ U, ∀ α β : Fin 4,
-      ∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x α μ β =
-        - ∑ μ : Fin 4, covDerivVec10_4 g L₀ x α μ * lieDerivMetric4 Z g x μ β := by
-    intro x hx α β
-    have hL₀d (μ : Fin 4) := differentiableComponent4 hOpen hx (hL₀_coord μ)
-    have hpid (μ : Fin 4) := differentiableComponent4 hOpen hx (hpi_sm μ β)
-    have hev : (fun z => ∑ μ : Fin 4, L₀ z μ * lieDerivMetric4 Z g z μ β) =ᶠ[nhds x]
-        fun _ => (0 : ℝ) := by
-      filter_upwards [hOpen.mem_nhds hx] with z hz
-      exact hL₀_gauge z hz β
-    have hd0 : pderiv4 α (fun z => ∑ μ : Fin 4, L₀ z μ * lieDerivMetric4 Z g z μ β) x = 0 := by
-      rw [pderiv4_congr_nhds hev α]; unfold pderiv4; simp
-    rw [pderiv4_sum univ (f := fun μ z => L₀ z μ * lieDerivMetric4 Z g z μ β)
-      (fun μ _ => (hL₀d μ).fun_mul (hpid μ)) α] at hd0
-    have hprod : (∑ μ : Fin 4, pderiv4 α (fun z => L₀ z μ * lieDerivMetric4 Z g z μ β) x) =
-        (∑ μ : Fin 4, pderiv4 α (fun z => L₀ z μ) x * lieDerivMetric4 Z g x μ β) +
-        (∑ μ : Fin 4, L₀ x μ * pderiv4 α (fun z => lieDerivMetric4 Z g z μ β) x) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun μ _ => pderiv4_mul (hL₀d μ) (hpid μ) α
-    rw [hprod] at hd0
-    have hlast_zero :
-        ∑ μ : Fin 4, L₀ x μ *
-          (∑ lam : Fin 4, christoffel4 g x lam α β * lieDerivMetric4 Z g x μ lam) = 0 := by
-      have hswap :
-          ∑ μ : Fin 4, L₀ x μ *
-            (∑ lam : Fin 4, christoffel4 g x lam α β * lieDerivMetric4 Z g x μ lam) =
-          ∑ lam : Fin 4, christoffel4 g x lam α β *
-            (∑ μ : Fin 4, L₀ x μ * lieDerivMetric4 Z g x μ lam) := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hswap]
-      refine Finset.sum_eq_zero fun lam _ => by rw [hL₀_gauge x hx lam, mul_zero]
-    unfold covDerivSym2_4 covDerivVec10_4 Coordinate.covariant
-    have hreindex :
-        ∑ μ : Fin 4, (pderiv4 α (fun z => L₀ z μ) x +
-          ∑ lam : Fin 4, christoffel4 g x μ α lam * L₀ x lam) * lieDerivMetric4 Z g x μ β +
-        ∑ μ : Fin 4, L₀ x μ * (pderiv4 α (fun z => lieDerivMetric4 Z g z μ β) x -
-          (∑ lam : Fin 4, christoffel4 g x lam α μ * lieDerivMetric4 Z g x lam β) -
-          (∑ lam : Fin 4, christoffel4 g x lam α β * lieDerivMetric4 Z g x μ lam)) =
-        ((∑ μ : Fin 4, pderiv4 α (fun z => L₀ z μ) x * lieDerivMetric4 Z g x μ β) +
-         (∑ μ : Fin 4, L₀ x μ * pderiv4 α (fun z => lieDerivMetric4 Z g z μ β) x)) -
-        ∑ μ : Fin 4, L₀ x μ *
-          (∑ lam : Fin 4, christoffel4 g x lam α β * lieDerivMetric4 Z g x μ lam) := by
-      simp only [Fin.sum_univ_four]; ring
-    linarith [hd0, hlast_zero, hreindex]
-  have hode : ∀ x ∈ U, ∀ ν τ : Fin 4,
-      ∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ =
-        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * lieDerivMetric4 Z g x μ τ) -
-        (∑ μ : Fin 4, covDerivVec10_4 g L₀ x τ μ * lieDerivMetric4 Z g x μ ν) +
-        2 * ∑ σ : Fin 4, g x τ σ * transverseChristoffelDef4 Z L₀ g x σ ν := by
-    intro x hx ν τ
-    have hpal_low : ∀ μ : Fin 4,
-        2 * ∑ σ : Fin 4, g x τ σ * lieDerivChristoffel4 Z g x σ μ ν =
-          covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ +
-          covDerivSym2_4 g (lieDerivMetric4 Z g) x ν μ τ -
-          covDerivSym2_4 g (lieDerivMetric4 Z g) x τ μ ν := by
-      intro μ
-      simp_rw [lieDerivChristoffel4_eq_palatini hOpen hg hZ hSymm hdet hx _ μ ν]
-      rw [Coordinate.contract_half_inverse (g x) (hdet x hx) (fun ρ =>
-        covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν ρ +
-        covDerivSym2_4 g (lieDerivMetric4 Z g) x ν μ ρ -
-        covDerivSym2_4 g (lieDerivMetric4 Z g) x ρ μ ν) τ]
-      ring
-    have hsum_pal :
-        2 * ∑ σ : Fin 4, g x τ σ * transverseChristoffelDef4 Z L₀ g x σ ν =
-          (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ) +
-          (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x ν μ τ) -
-          (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x τ μ ν) := by
-      unfold transverseChristoffelDef4
-      have hsymB : ∀ σ μ : Fin 4,
-          lieDerivChristoffel4 Z g x σ ν μ = lieDerivChristoffel4 Z g x σ μ ν :=
-        fun σ μ => lieDerivChristoffel4_symm hOpen hg hZ hSymm hdet hx σ ν μ
-      simp_rw [hsymB]
-      have hexch :
-          2 * ∑ σ : Fin 4, g x τ σ * (∑ μ : Fin 4, L₀ x μ * lieDerivChristoffel4 Z g x σ μ ν) =
-          ∑ μ : Fin 4, L₀ x μ * (2 * ∑ σ : Fin 4, g x τ σ * lieDerivChristoffel4 Z g x σ μ ν) := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hexch]
-      simp_rw [hpal_low]
-      simp only [Fin.sum_univ_four]; ring
-    rw [hgauge_cov x hx ν τ, hgauge_cov x hx τ ν] at hsum_pal
-    linarith [hsum_pal]
-  refine ⟨hode, ?_⟩
-  intro x hx σ
-  have hlow_zero : ∀ τ : Fin 4,
-      ∑ ρ : Fin 4, g x τ ρ * (∑ μ : Fin 4, L₀ x μ * transverseChristoffelDef4 Z L₀ g x ρ μ) = 0 := by
-    intro τ
-    have hmul2 :
-        2 * ∑ ρ : Fin 4, g x τ ρ * (∑ μ : Fin 4, L₀ x μ * transverseChristoffelDef4 Z L₀ g x ρ μ) =
-        ∑ ν : Fin 4, L₀ x ν * (2 * ∑ ρ : Fin 4, g x τ ρ * transverseChristoffelDef4 Z L₀ g x ρ ν) := by
-      simp only [Fin.sum_univ_four]; ring
-    have hode' : ∀ ν : Fin 4,
-        2 * ∑ ρ : Fin 4, g x τ ρ * transverseChristoffelDef4 Z L₀ g x ρ ν =
-          (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ) -
-          (∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * lieDerivMetric4 Z g x μ τ) +
-          (∑ μ : Fin 4, covDerivVec10_4 g L₀ x τ μ * lieDerivMetric4 Z g x μ ν) :=
-      fun ν => by linarith [hode x hx ν τ]
-    have h2 : ∑ ν : Fin 4, L₀ x ν * (2 * ∑ ρ : Fin 4, g x τ ρ * transverseChristoffelDef4 Z L₀ g x ρ ν) =
-        (∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ)) -
-        (∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * lieDerivMetric4 Z g x μ τ)) +
-        (∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x τ μ * lieDerivMetric4 Z g x μ ν)) := by
-      simp_rw [hode']
-      simp only [Fin.sum_univ_four]; ring
-    have ht1 : ∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ) = 0 := by
-      have hex : ∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, L₀ x μ * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ) =
-          ∑ μ : Fin 4, L₀ x μ * (∑ ν : Fin 4, L₀ x ν * covDerivSym2_4 g (lieDerivMetric4 Z g) x μ ν τ) := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hex]
-      simp_rw [hgauge_cov x hx _ τ]
-      have hex2 : ∑ μ : Fin 4, L₀ x μ * (- ∑ ν : Fin 4, covDerivVec10_4 g L₀ x μ ν * lieDerivMetric4 Z g x ν τ) =
-          - ∑ ν : Fin 4, (∑ μ : Fin 4, L₀ x μ * covDerivVec10_4 g L₀ x μ ν) * lieDerivMetric4 Z g x ν τ := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hex2]
-      simp_rw [covDerivVec4_zero_iff_covDerivVec10_4 (hL₀_geod x hx)]
-      simp
-    have ht2 : ∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * lieDerivMetric4 Z g x μ τ) = 0 := by
-      have hex : ∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * lieDerivMetric4 Z g x μ τ) =
-          ∑ μ : Fin 4, (∑ ν : Fin 4, L₀ x ν * covDerivVec10_4 g L₀ x ν μ) * lieDerivMetric4 Z g x μ τ := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hex]
-      simp_rw [covDerivVec4_zero_iff_covDerivVec10_4 (hL₀_geod x hx)]
-      simp
-    have ht3 : ∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x τ μ * lieDerivMetric4 Z g x μ ν) = 0 := by
-      have hex : ∑ ν : Fin 4, L₀ x ν * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x τ μ * lieDerivMetric4 Z g x μ ν) =
-          ∑ μ : Fin 4, covDerivVec10_4 g L₀ x τ μ * (∑ ν : Fin 4, L₀ x ν * lieDerivMetric4 Z g x μ ν) := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hex]
-      refine Finset.sum_eq_zero fun μ _ => ?_
-      have hsym_pi : ∑ ν : Fin 4, L₀ x ν * lieDerivMetric4 Z g x μ ν =
-          ∑ ν : Fin 4, L₀ x ν * lieDerivMetric4 Z g x ν μ := by
-        refine Finset.sum_congr rfl fun ν _ => by rw [lieDerivMetric4_symm hOpen hSymm hx μ ν]
-      rw [hsym_pi, hL₀_gauge x hx μ, mul_zero]
-    linarith [hmul2, h2, ht1, ht2, ht3]
-  exact (raise_lower (hdet x hx)
-    (fun ρ => ∑ μ : Fin 4, L₀ x μ * transverseChristoffelDef4 Z L₀ g x ρ μ) σ).trans
-    (Finset.sum_eq_zero fun τ _ => by rw [hlow_zero τ, mul_zero])
+  exact Coordinate.transverseGeodesic_lieMetric_transport basisVec4
+    (Z := fun z i => Z z i) (L₀ := fun z i => L₀ z i)
+    hOpen hg (smoothComponent4 hZ) (smoothComponent4 hL₀) hSymm hdet
+    (fun z hz ρ => covDerivVec4_zero_iff_covDerivVec10_4 (hL₀_geod z hz) ρ)
+    hL₀_gauge
+
 
 /-- **Exact 4D Transverse Null-Geodesic Transport ODE for `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`**:
 Whenever `∇_{L₀} L₀ = 0` and `L₀^μ b^σ_μ = 0` on `U` (which holds automatically in null-geodesic
@@ -1778,147 +1625,14 @@ theorem transverse_geodesic_transport_lieDerivChristoffel4
       (∑ μ : Fin 4, L₀ x μ * covDeriv11_4 g (transverseChristoffelDef4 Z L₀ g) x μ σ ν) +
       2 * (∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * transverseChristoffelDef4 Z L₀ g x σ μ) =
       ∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ * lieDerivRiemann4 Z g x σ ρ μ ν := by
-  have hZ_coord := smoothComponent4 hZ
-  have hL₀_coord := smoothComponent4 hL₀
-  have hΓ_sm := contDiffOn_christoffel4 hOpen hg hdet
-  have hB_sm : ∀ s a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => lieDerivChristoffel4 Z g z s a b) U := by
-    intro s a b
-    unfold lieDerivChristoffel4
-    exact ((((ContDiffOn.sum fun α _ => (hZ_coord α).mul (contDiffOn_pderiv4_of_isOpen hOpen (hΓ_sm s a b) α)).sub
-      (ContDiffOn.sum fun α _ => (hΓ_sm α a b).mul (contDiffOn_pderiv4_of_isOpen hOpen (hZ_coord s) α))).add
-      (ContDiffOn.sum fun α _ => (hΓ_sm s α b).mul (contDiffOn_pderiv4_of_isOpen hOpen (hZ_coord α) a))).add
-      (ContDiffOn.sum fun α _ => (hΓ_sm s a α).mul (contDiffOn_pderiv4_of_isOpen hOpen (hZ_coord α) b))).add
-      (contDiffOn_pderiv4_of_isOpen hOpen (contDiffOn_pderiv4_of_isOpen hOpen (hZ_coord s) b) a)
-  have hb_sm : ∀ s a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => transverseChristoffelDef4 Z L₀ g z s a) U :=
-    fun s a => ContDiffOn.sum fun ρ _ => (hL₀_coord ρ).mul (hB_sm s a ρ)
-  intro x hx σ ν
-  have hL₀d (ρ : Fin 4) := differentiableComponent4 hOpen hx (hL₀_coord ρ)
-  have hBd (s a b : Fin 4) := differentiableComponent4 hOpen hx (hB_sm s a b)
-  have hbd (s a : Fin 4) := differentiableComponent4 hOpen hx (hb_sm s a)
-  have hleib : ∀ α β : Fin 4,
-      covDeriv11_4 g (transverseChristoffelDef4 Z L₀ g) x α σ β =
-        (∑ ρ : Fin 4, covDerivVec10_4 g L₀ x α ρ * lieDerivChristoffel4 Z g x σ β ρ) +
-        (∑ ρ : Fin 4, L₀ x ρ * covDeriv12_4 g (lieDerivChristoffel4 Z g) x α σ β ρ) := by
-    intro α β
-    unfold covDeriv11_4 covDerivVec10_4 Coordinate.covariant covDeriv12_4
-    have hp_b : pderiv4 α (fun z => transverseChristoffelDef4 Z L₀ g z σ β) x =
-        ∑ ρ : Fin 4, (pderiv4 α (fun z => L₀ z ρ) x * lieDerivChristoffel4 Z g x σ β ρ +
-          L₀ x ρ * pderiv4 α (fun z => lieDerivChristoffel4 Z g z σ β ρ) x) := by
-      unfold transverseChristoffelDef4
-      rw [pderiv4_sum univ (f := fun ρ z => L₀ z ρ * lieDerivChristoffel4 Z g z σ β ρ)
-        (fun ρ _ => (hL₀d ρ).fun_mul (hBd σ β ρ)) α]
-      refine Finset.sum_congr rfl fun ρ _ => pderiv4_mul (hL₀d ρ) (hBd σ β ρ) α
-    rw [hp_b]
-    unfold transverseChristoffelDef4
-    simp only [Fin.sum_univ_four]
-    ring
-  have hb_orth_cov :
-      ∑ μ : Fin 4, L₀ x μ * covDeriv11_4 g (transverseChristoffelDef4 Z L₀ g) x ν σ μ =
-        - ∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * transverseChristoffelDef4 Z L₀ g x σ μ := by
-    have hev : (fun z => ∑ μ : Fin 4, L₀ z μ * transverseChristoffelDef4 Z L₀ g z σ μ) =ᶠ[nhds x]
-        fun _ => (0 : ℝ) := by
-      filter_upwards [hOpen.mem_nhds hx] with z hz
-      exact hL₀_b_zero z hz σ
-    have hd0 : pderiv4 ν (fun z => ∑ μ : Fin 4, L₀ z μ * transverseChristoffelDef4 Z L₀ g z σ μ) x = 0 := by
-      rw [pderiv4_congr_nhds hev ν]; unfold pderiv4; simp
-    rw [pderiv4_sum univ (f := fun μ z => L₀ z μ * transverseChristoffelDef4 Z L₀ g z σ μ)
-      (fun μ _ => (hL₀d μ).fun_mul (hbd σ μ)) ν] at hd0
-    have hprod : (∑ μ : Fin 4, pderiv4 ν (fun z => L₀ z μ * transverseChristoffelDef4 Z L₀ g z σ μ) x) =
-        (∑ μ : Fin 4, pderiv4 ν (fun z => L₀ z μ) x * transverseChristoffelDef4 Z L₀ g x σ μ) +
-        (∑ μ : Fin 4, L₀ x μ * pderiv4 ν (fun z => transverseChristoffelDef4 Z L₀ g z σ μ) x) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun μ _ => pderiv4_mul (hL₀d μ) (hbd σ μ) ν
-    rw [hprod] at hd0
-    have hup_zero :
-        ∑ μ : Fin 4, L₀ x μ *
-          (∑ lam : Fin 4, christoffel4 g x σ ν lam * transverseChristoffelDef4 Z L₀ g x lam μ) = 0 := by
-      have hex : ∑ μ : Fin 4, L₀ x μ *
-            (∑ lam : Fin 4, christoffel4 g x σ ν lam * transverseChristoffelDef4 Z L₀ g x lam μ) =
-          ∑ lam : Fin 4, christoffel4 g x σ ν lam *
-            (∑ μ : Fin 4, L₀ x μ * transverseChristoffelDef4 Z L₀ g x lam μ) := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hex]
-      refine Finset.sum_eq_zero fun lam _ => by rw [hL₀_b_zero x hx lam, mul_zero]
-    unfold covDeriv11_4 covDerivVec10_4 Coordinate.covariant
-    have hreindex :
-        ∑ μ : Fin 4, (pderiv4 ν (fun z => L₀ z μ) x +
-          ∑ lam : Fin 4, christoffel4 g x μ ν lam * L₀ x lam) * transverseChristoffelDef4 Z L₀ g x σ μ +
-        ∑ μ : Fin 4, L₀ x μ * (pderiv4 ν (fun z => transverseChristoffelDef4 Z L₀ g z σ μ) x +
-          (∑ lam : Fin 4, christoffel4 g x σ ν lam * transverseChristoffelDef4 Z L₀ g x lam μ) -
-          (∑ lam : Fin 4, christoffel4 g x lam ν μ * transverseChristoffelDef4 Z L₀ g x σ lam)) =
-        ((∑ μ : Fin 4, pderiv4 ν (fun z => L₀ z μ) x * transverseChristoffelDef4 Z L₀ g x σ μ) +
-         (∑ μ : Fin 4, L₀ x μ * pderiv4 ν (fun z => transverseChristoffelDef4 Z L₀ g z σ μ) x)) +
-        ∑ μ : Fin 4, L₀ x μ *
-          (∑ lam : Fin 4, christoffel4 g x σ ν lam * transverseChristoffelDef4 Z L₀ g x lam μ) := by
-      simp only [Fin.sum_univ_four]; ring
-    linarith [hd0, hup_zero, hreindex]
-  have hL₀_db :
-      ∑ μ : Fin 4, L₀ x μ * covDeriv11_4 g (transverseChristoffelDef4 Z L₀ g) x μ σ ν =
-        ∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ * covDeriv12_4 g (lieDerivChristoffel4 Z g) x μ σ ν ρ := by
-    simp_rw [hleib _ ν]
-    have hgeod_term :
-        ∑ μ : Fin 4, L₀ x μ *
-          (∑ ρ : Fin 4, covDerivVec10_4 g L₀ x μ ρ * lieDerivChristoffel4 Z g x σ ν ρ) = 0 := by
-      have hex : ∑ μ : Fin 4, L₀ x μ *
-            (∑ ρ : Fin 4, covDerivVec10_4 g L₀ x μ ρ * lieDerivChristoffel4 Z g x σ ν ρ) =
-          ∑ ρ : Fin 4, (∑ μ : Fin 4, L₀ x μ * covDerivVec10_4 g L₀ x μ ρ) *
-            lieDerivChristoffel4 Z g x σ ν ρ := by
-        simp only [Fin.sum_univ_four]; ring
-      rw [hex]
-      simp_rw [covDerivVec4_zero_iff_covDerivVec10_4 (hL₀_geod x hx)]
-      simp
-    have hsplit :
-        ∑ μ : Fin 4, L₀ x μ *
-          ((∑ ρ : Fin 4, covDerivVec10_4 g L₀ x μ ρ * lieDerivChristoffel4 Z g x σ ν ρ) +
-           (∑ ρ : Fin 4, L₀ x ρ * covDeriv12_4 g (lieDerivChristoffel4 Z g) x μ σ ν ρ)) =
-        (∑ μ : Fin 4, L₀ x μ *
-          (∑ ρ : Fin 4, covDerivVec10_4 g L₀ x μ ρ * lieDerivChristoffel4 Z g x σ ν ρ)) +
-        (∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ *
-          covDeriv12_4 g (lieDerivChristoffel4 Z g) x μ σ ν ρ) := by
-      simp only [Fin.sum_univ_four]; ring
-    linarith [hsplit, hgeod_term]
-  have hν_dB :
-      ∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ *
-        covDeriv12_4 g (lieDerivChristoffel4 Z g) x ν σ μ ρ =
-        -2 * ∑ μ : Fin 4, covDerivVec10_4 g L₀ x ν μ * transverseChristoffelDef4 Z L₀ g x σ μ := by
-    have h1 := hb_orth_cov
-    simp_rw [hleib ν _] at h1
-    have hfirst :
-        ∑ μ : Fin 4, L₀ x μ *
-          (∑ ρ : Fin 4, covDerivVec10_4 g L₀ x ν ρ * lieDerivChristoffel4 Z g x σ μ ρ) =
-        ∑ ρ : Fin 4, covDerivVec10_4 g L₀ x ν ρ * transverseChristoffelDef4 Z L₀ g x σ ρ := by
-      have hsymB : ∀ μ ρ : Fin 4,
-          lieDerivChristoffel4 Z g x σ μ ρ = lieDerivChristoffel4 Z g x σ ρ μ :=
-        fun μ ρ => lieDerivChristoffel4_symm hOpen hg hZ hSymm hdet hx σ μ ρ
-      unfold transverseChristoffelDef4
-      simp only [Fin.sum_univ_four, hsymB]
-      ring
-    have hsplit :
-        ∑ μ : Fin 4, L₀ x μ *
-          ((∑ ρ : Fin 4, covDerivVec10_4 g L₀ x ν ρ * lieDerivChristoffel4 Z g x σ μ ρ) +
-           (∑ ρ : Fin 4, L₀ x ρ * covDeriv12_4 g (lieDerivChristoffel4 Z g) x ν σ μ ρ)) =
-        (∑ μ : Fin 4, L₀ x μ *
-          (∑ ρ : Fin 4, covDerivVec10_4 g L₀ x ν ρ * lieDerivChristoffel4 Z g x σ μ ρ)) +
-        (∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ *
-          covDeriv12_4 g (lieDerivChristoffel4 Z g) x ν σ μ ρ) := by
-      simp only [Fin.sum_univ_four]; ring
-    linarith [h1, hfirst, hsplit]
-  have hYano :
-      ∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ *
-        covDeriv12_4 g (lieDerivChristoffel4 Z g) x μ σ ν ρ =
-      (∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ *
-        covDeriv12_4 g (lieDerivChristoffel4 Z g) x ν σ μ ρ) +
-      (∑ μ : Fin 4, ∑ ρ : Fin 4, L₀ x μ * L₀ x ρ * lieDerivRiemann4 Z g x σ ρ μ ν) := by
-    have hpt : ∀ μ ρ : Fin 4,
-        covDeriv12_4 g (lieDerivChristoffel4 Z g) x μ σ ν ρ =
-          covDeriv12_4 g (lieDerivChristoffel4 Z g) x ν σ μ ρ +
-          lieDerivRiemann4 Z g x σ ρ μ ν := by
-      intro μ ρ
-      linarith [lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4
-        hOpen hg hZ hSymm hdet hx σ ρ μ ν]
-    simp_rw [hpt]
-    simp only [Fin.sum_univ_four]; ring
-  linarith [hL₀_db, hν_dB, hYano]
+  have h := Coordinate.transverseGeodesic_lieConnection_transport basisVec4
+    (Z := fun z i => Z z i) (L₀ := fun z i => L₀ z i)
+    hOpen hg (smoothComponent4 hZ) (smoothComponent4 hL₀) hSymm hdet
+    (fun z hz ρ => covDerivVec4_zero_iff_covDerivVec10_4 (hL₀_geod z hz) ρ)
+    hL₀_b_zero
+  simp_rw [Coordinate.coordinateCovariant11_components] at h
+  exact h
+
 
 /-! ### 9. All-Order Transverse-to-Full Jet Propagation from `ℒ_Z g` to `∇(ℒ_Z g)`, `ℒ_Z Γ`, `∇(ℒ_Z Γ)`, and `ℒ_Z Riem` -/
 

@@ -17,6 +17,7 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open MahlerPeriods Core.Combinatorics.Words
 
@@ -49,8 +50,8 @@ theorem ret_upper (i j : ℕ) :
     two_mul, add_mul]
   apply (abs_add_le ..).trans
   rw [abs_mul, abs_mul]
-  exact add_le_add (mul_le_mul (hd.Q_entry ..) (hx.gap_bound hd i) (abs_nonneg _) (hd.Q_pos j).le)
-    (mul_le_mul (hd.Q_entry ..) (hx.err_bound hd i 0) (abs_nonneg _) (hd.Q_pos j).le)
+  exact add_le_add (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) ((TruthMines.ContinuedFractions.Expansion.gap_bound hx) hd i) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le)
+    (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd i 0) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le)
 
 theorem ret_lower (i j : ℕ) (s : Fin 2) :
     |(ret d i j 1 s : ℝ) - x 0 * ret d i j 0 s| ≤ 2 * Q d i * (Q d j)⁻¹ := by
@@ -63,12 +64,12 @@ theorem ret_lower (i j : ℕ) (s : Fin 2) :
   rw [he, abs_neg, two_mul, add_mul]
   apply (abs_add_le ..).trans
   rw [abs_mul, abs_mul]
-  exact add_le_add (mul_le_mul (hd.adj_entry i 0 s) (hx.err_bound hd j 0) (abs_nonneg _) (hd.Q_pos i).le)
-    (mul_le_mul (hd.adj_entry i 1 s) (hx.err_bound hd j 1) (abs_nonneg _) (hd.Q_pos i).le)
+  exact add_le_add (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.adj_entry hd) i 0 s) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd j 0) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) i).le)
+    (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.adj_entry hd) i 1 s) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd j 1) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) i).le)
 
 theorem close_window (i n : ℕ) :
     |x i - center d i (window n)| ≤ scale (-1) n := by
-  have h := hd.zoom_sq i n
+  have h := (TruthMines.ContinuedFractions.Alphabet.zoom_sq hd) i n
   have hq : scale 1 n ≤ (q d i (window n) : ℝ) := by
     refine (two.step_ge n).trans ?_
     have h' := (le_self_pow₀ (zoom_ge n) (by decide : 2 ≠ 0)).trans h
@@ -86,13 +87,13 @@ theorem ret_small (he : block d (window n) i = block d (window n) j) :
   have ht : |x i - x j| ≤ 2 * scale (-1) n := by
     refine (abs_sub_le (x i) (center d i (window n) : ℝ) (x j)).trans ?_
     rw [two_mul]
-    exact add_le_add (hx.close_window hd i n) (by
+    exact add_le_add ((TruthMines.ContinuedFractions.Expansion.close_window hx) hd i n) (by
       rw [center_eq he, abs_sub_comm]
-      exact hx.close_window hd j n)
-  rw [hx.ret_error, abs_mul, abs_mul]
-  have hi := inv_nonneg.mpr (hd.Q_pos i).le
-  have hj := inv_nonneg.mpr (hd.Q_pos j).le
-  exact mul_le_mul (mul_le_mul (hx.gap_bound hd i) (hx.gap_bound hd j)
+      exact (TruthMines.ContinuedFractions.Expansion.close_window hx) hd j n)
+  rw [(TruthMines.ContinuedFractions.Expansion.ret_error hx), abs_mul, abs_mul]
+  have hi := inv_nonneg.mpr ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) i).le
+  have hj := inv_nonneg.mpr ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le
+  exact mul_le_mul (mul_le_mul ((TruthMines.ContinuedFractions.Expansion.gap_bound hx) hd i) ((TruthMines.ContinuedFractions.Expansion.gap_bound hx) hd j)
     (abs_nonneg _) hi) ht (abs_nonneg _) (mul_nonneg hi hj)
 
 end Expansion

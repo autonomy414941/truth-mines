@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 

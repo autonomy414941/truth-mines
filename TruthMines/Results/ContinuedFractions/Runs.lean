@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Continuants
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Continuants
+public import TruthMines.Results.ContinuedFractions.TracePeriod
 
 /-!
 # Periods at a cut
@@ -15,6 +16,7 @@ between p and 4p to obtain a common trace denominator.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.Combinatorics.Words
 

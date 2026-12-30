@@ -9,7 +9,7 @@ public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
 public import TruthMines.Results.MahlerPeriods.Statement
 public import TruthMines.Results.EFunctions.Statement
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.FractionField
 public import TruthMines.Results.LacunarySeries.Statement
 
 /-!
@@ -27,7 +27,7 @@ namespace TruthMines.SparseSeries
 
 open Filter
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.ContinuedFractions
+open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.LacunarySeries (Small)
 
 /-- The number of terms below degree X is O(log X). -/

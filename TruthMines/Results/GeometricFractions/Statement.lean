@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
 public import TruthMines.Results.MahlerPeriods.Statement
 public import TruthMines.Results.EFunctions.Statement
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Results.SparseFractions.Statement
 
 /-!
@@ -22,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.GeometricFractions
 
-open TruthMines.ContinuedFractions TruthMines.SparseFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions
 
 def gap (u : ℕ → ℕ) (n : ℕ) := u (n + 1) - u n
 
@@ -54,7 +54,7 @@ end TruthMines.GeometricFractions
 namespace TruthMines.Results.GeometricFractions
 
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.ContinuedFractions TruthMines.SparseFractions
+open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions
 open TruthMines.GeometricFractions
 
 def Claim.independent : Prop :=
