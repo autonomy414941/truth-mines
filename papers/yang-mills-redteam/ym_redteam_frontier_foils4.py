@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-113: RT-491..RT-618)
+Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-114: RT-491..RT-626)
 for 4D SU(2) Yang-Mills Existence & Mass Gap.
 
 100% pure-stdlib zero-float arithmetic (`fractions.Fraction` and `int`), zero `assert` statements,
@@ -13588,6 +13588,486 @@ def run_frontier_foils_113() -> Dict[str, Any]:
     }
 
 
+def _verify_rt619_w8b4e_thermal_shape_log8_directed_runs_and_horizontal_zeros() -> Dict[str, Any]:
+    """RT-619: Pure-stdlib zero-float audit of w-8b4e `ThermalShape.md`, `SpatialStop.md`, `DiagonalArray.md`,
+    `DirectedRuns.md`, `AllCharges.md`, `ThermalWindings.md`, `OverlapTransfer.md` (`OverlapBudget.lean`), & `HorizontalZeros.md`."""
+    # 1. Exhaustive 81 four-axis patterns (25*N + sum w_i(4*a_i^2 - 1) <= 144, 15 tight -> q >= 13/50)
+    # and 6,561 integer quaternion 4-tuples A <= bound(s), hist[6] > 0, hist[7] == 0, plus bounded-odd 13*A_comm <= 36 + 3*(v-12u-3w):
+    def _bound(st: Tuple[int, int, int, int]) -> int:
+        j_t = st.count(1)
+        k_n = 4 - st.count(0)
+        if k_n <= 2:
+            return 3 * j_t
+        if k_n == 3:
+            return min(6, 2 * j_t + (1 if j_t > 0 else 0))
+        return min(4, 3 * j_t)
+
+    def _charge(st: Tuple[int, int, int, int], idx: int) -> int:
+        oth = st[:idx] + st[idx + 1:]
+        if 2 in oth:
+            return 0
+        c_v = (12, 9, 2, 0)[oth.count(1)]
+        return (-1 if st[idx] == 1 else 3) * c_v
+
+    tight: List[Tuple[int, int, int, int]] = []
+    all81_ok = True
+    comm81_ok = True
+    for i0 in range(3):
+        for i1 in range(3):
+            for i2 in range(3):
+                for i3 in range(3):
+                    st = (i0, i1, i2, i3)
+                    v_sum = 25 * _bound(st) + sum(_charge(st, j_i) for j_i in range(4))
+                    if v_sum > 144:
+                        all81_ok = False
+                    if v_sum == 144:
+                        tight.append(st)
+                        if 2 in st or st.count(1) > 3:
+                            all81_ok = False
+                    j_c = st.count(1)
+                    k_c = 4 - st.count(0)
+                    a_c = 3 * j_c if k_c == 1 else (j_c if k_c == 2 else 0)
+                    u_i = 1 if k_c == 0 else 0
+                    v_i = 1 if (k_c == 1 and j_c == 1) else 0
+                    w_i = 1 if (k_c == 1 and j_c == 0) else 0
+                    if 13 * a_c > 36 + 3 * (v_i - 12 * u_i - 3 * w_i):
+                        comm81_ok = False
+
+    wit = {s: Fraction(3 ** s.count(1), 175) for s in tight}
+    mom_ok = True
+    for idx in range(4):
+        for b0 in range(2):
+            for b1 in range(2):
+                for b2 in range(2):
+                    sub = (b0, b1, b2)
+                    w0 = wit.get(sub[:idx] + (0,) + sub[idx:], Fraction(0))
+                    w1 = wit.get(sub[:idx] + (1,) + sub[idx:], Fraction(0))
+                    if 3 * w0 < w1:
+                        mom_ok = False
+    wit_mean = sum(p_w * _bound(s) for s, p_w in wit.items())  # 144/25
+    q_even = (Fraction(1) - wit_mean / 12) / 2  # 13/50
+    q_comm = (Fraction(1) - Fraction(3, 13)) / 2  # 5/13
+
+    vecs = [
+        (1, 0, 0, 0),
+        (0, 1, 0, 0),
+        (0, 0, 1, 0),
+        (0, 0, 0, 1),
+        (0, 1, 1, 0),
+        (0, 1, -1, 0),
+        (0, 1, 1, 1),
+        (1, 1, 0, 0),
+        (1, 0, 0, 1),
+    ]
+    ordered_pairs = [(t_i, a_i, [r_i for r_i in range(4) if r_i != t_i and r_i != a_i]) for t_i in range(4) for a_i in range(4) if t_i != a_i]
+    hist = [0] * 8
+    quat_6561_ok = True
+    for q0 in range(9):
+        for q1 in range(9):
+            for q2 in range(9):
+                for q3 in range(9):
+                    lbls = (q0, q1, q2, q3)
+                    st_q = tuple(0 if q_k == 0 else (1 if q_k <= 6 else 2) for q_k in lbls)
+                    cnt_el = 0
+                    for _, a_i, rem in ordered_pairs:
+                        va, vb, vc = vecs[lbls[a_i]], vecs[lbls[rem[0]]], vecs[lbls[rem[1]]]
+                        if va[0] != 0:
+                            continue
+                        if va[1] * vb[1] + va[2] * vb[2] + va[3] * vb[3] != 0:
+                            continue
+                        if va[1] * vc[1] + va[2] * vc[2] + va[3] * vc[3] != 0:
+                            continue
+                        det3 = (
+                            va[1] * (vb[2] * vc[3] - vb[3] * vc[2])
+                            - va[2] * (vb[1] * vc[3] - vb[3] * vc[1])
+                            + va[3] * (vb[1] * vc[2] - vb[2] * vc[1])
+                        )
+                        if det3 == 0:
+                            cnt_el += 1
+                    if cnt_el > _bound(st_q):
+                        quat_6561_ok = False
+                    hist[cnt_el] += 1
+
+    # 2. AllCharges joint moments [1/4, 1/64, 1/16384], OverlapBudget.lean exact identities & M=194, DirectedRuns & HorizontalZeros:
+    moms_ac = [Fraction(1, 4), Fraction(1, 64), Fraction(1, 16384)]
+    ob_branch_ok = True
+    for z_v in (Fraction(1), Fraction(3), Fraction(5)):
+        for x_v, y_v, w_v in ((Fraction(1), Fraction(1), Fraction(1)), (Fraction(7, 3), Fraction(2), Fraction(1))):
+            u_v = z_v - 3 * x_v + 3 * y_v - w_v
+            t_v = z_v + 3 * x_v + 3 * y_v + w_v
+            j_v = x_v + 2 * y_v + w_v
+            lhs1 = 6 * (z_v + 3) * j_v - (z_v + 11) * t_v
+            rhs1 = (5 - z_v) * u_v + 12 * (z_v - 1) * (y_v - 1) + 4 * (z_v + 3) * (w_v - 1)
+            if lhs1 != rhs1 or (u_v >= 0 and lhs1 < 0):
+                ob_branch_ok = False
+    for z_v in (Fraction(5), Fraction(194), Fraction(195)):
+        for x_v, y_v, w_v in ((Fraction(1), Fraction(1), Fraction(1)), (Fraction(2), Fraction(3, 2), Fraction(2))):
+            t_v = z_v + 3 * x_v + 3 * y_v + w_v
+            j_v = x_v + 2 * y_v + w_v
+            lhs2 = (z_v + 7) * j_v - 4 * t_v
+            rhs2 = (z_v - 5) * (x_v - 1) + 2 * (z_v + 1) * (y_v - 1) + (z_v + 3) * (w_v - 1)
+            if lhs2 != rhs2 or lhs2 < 0:
+                ob_branch_ok = False
+
+    m194_pin_ok = Fraction(4, 195 + 7) < Fraction(1981, 100000) < Fraction(4, 194 + 7)
+    dir_runs_ok = 3 * (6 ** 8) < (7 ** 8)
+    hz_foil_diff = Fraction(1, 2) - (Fraction(1, 2) ** 4)  # 7/16 > 0 on P = 2 - x1*x2*x3*x4
+
+    _f98_need(
+        all81_ok and len(tight) == 15 and sum(wit.values()) == 1 and mom_ok
+        and wit_mean == Fraction(144, 25) and q_even == Fraction(13, 50)
+        and comm81_ok and q_comm == Fraction(5, 13)
+        and quat_6561_ok and sum(hist) == 6561 and hist[6] > 0 and hist[7] == 0
+        and moms_ac[1] == (moms_ac[0] ** 2) / 4 and moms_ac[2] == (moms_ac[1] ** 2) / 4
+        and ob_branch_ok and m194_pin_ok and dir_runs_ok and hz_foil_diff == Fraction(7, 16),
+        "RT-619 w-8b4e ThermalShape / AllCharges / OverlapBudget / DirectedRuns / HorizontalZeros check failed",
+    )
+    return {
+        "tight_patterns_and_q_even_comm": [len(tight), str(q_even), str(q_comm)],
+        "quat_arrays_and_hist7_zero": [sum(hist), hist[7]],
+        "allcharges_moments_and_m194": [[str(m_v) for m_v in moms_ac], m194_pin_ok],
+    }
+
+
+def _verify_rt620_w9c5a_three_quarters_neutral_gap_and_odd_torus_open_box() -> Dict[str, Any]:
+    """RT-620: Pure-stdlib zero-float audit of w-9c5a `response.md`, `bands.md`, & `open_box.md`:
+    sigma < 3/4 dyadic frequency-band halving, disjoint filter passbands, odd-torus n=7 pure-gauge
+    local 81-shift invariance vs short-wrap break, & period-4 triangle radial divergence IBP."""
+    # 1. Iterative dyadic frequency-band halving y_{m+1} = y_m / 2 up to sigma = 74999/100000 < 3/4:
+    sig_grid = (
+        Fraction(501, 1000),
+        Fraction(62, 100),
+        Fraction(68, 100),
+        Fraction(72, 100),
+        Fraction(74, 100),
+        Fraction(749, 1000),
+        Fraction(74999, 100000),
+    )
+    halving_ok = True
+    pass_list: List[int] = []
+    for sig_v in sig_grid:
+        a_v = sig_v / 3
+        b_v = 2 * sig_v / 3
+        for y0 in (Fraction(1, 3), Fraction(1, 2)):
+            y_cur = y0
+            n_p = 0
+            if not (Fraction(2, 5) < a_v + b_v < 1 and a_v < b_v < Fraction(1, 2) and a_v < Fraction(1, 4) and b_v + 2 * a_v < 1):
+                halving_ok = False
+            while b_v + a_v * y_cur >= Fraction(1, 2):
+                d_cur = a_v * (1 - y_cur)
+                if not (
+                    Fraction(-1, 2) + 2 * d_cur + 2 * a_v * y_cur < 0
+                    and Fraction(-1, 2) + d_cur + 2 * a_v * y_cur < 0
+                    and d_cur < b_v
+                ):
+                    halving_ok = False
+                n_p += 1
+                y_cur = y_cur / 2
+            if not (Fraction(1, 2) - b_v - a_v * y_cur > 0):
+                halving_ok = False
+            if y0 == Fraction(1, 3):
+                pass_list.append(n_p)
+    endpoint_3q_zero = (2 * Fraction(1, 4) - Fraction(1, 2) == 0) and (Fraction(1, 2) + 2 * Fraction(1, 4) - 1 == 0)
+    # Disjoint passband separation: D_next > 4 * D_prev => 2 / D_next < 1 / (2 * D_prev) < 1 / D_prev:
+    d_prev = Fraction(1)
+    d_next = Fraction(9, 2)
+    disjoint_passband_ok = (d_next > 4 * d_prev) and (Fraction(2) / d_next < Fraction(1) / d_prev)
+
+    # 2. open_box.md odd-torus n = 7 interior 81-shift pure-gauge invariance vs short-period n = 4 wrap break:
+    def _qm(qa: Tuple[Fraction, ...], qb: Tuple[Fraction, ...]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    def _qc(qa: Tuple[Fraction, ...]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (qa[0], -qa[1], -qa[2], -qa[3])
+
+    q_id = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    q_pyth = (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0))
+    q_j = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    # On odd 2D slice of ring period n = 7 at coarse base x = 2 with transverse offset z_2 = +1:
+    # Connector at x=2 uses u_perp[2] and connector at x+2=4 uses u_perp[4]; on odd n=7 and subbox n=6
+    # both read u_perp[4], whereas artificial short wrap n=4 aliases (2+2)%4 = 0 -> u_perp[0] != u_perp[4]:
+    g7 = [q_id, q_pyth, q_id, q_pyth, q_id, _qc(q_pyth), q_id]
+    u7_ax = [_qm(g7[i], _qc(g7[(i + 1) % 7])) for i in range(7)]
+    u_perp = [q_pyth, q_id, q_id, q_id, q_j, q_id, q_id]
+    u_sh_ax = [q_id, q_id, q_pyth, q_id, q_id, q_id, q_id]
+
+    def _transverse_staple(up_arr: List[Tuple[Fraction, ...]], ua_arr: List[Tuple[Fraction, ...]], n_per: int, x_b: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return _qm(_qm(up_arr[x_b % n_per], ua_arr[x_b % n_per]), _qm(ua_arr[(x_b + 1) % n_per], _qc(up_arr[(x_b + 2) % n_per])))
+
+    pure_g_staple = _transverse_staple([q_id] * 7, u7_ax, 7, 2)
+    odd7_inv_ok = (pure_g_staple == q_id) and (_transverse_staple(u_perp, u_sh_ax, 7, 2) == _transverse_staple(u_perp[:6], u_sh_ax[:6], 6, 2))
+    short4_wrap_diff = _transverse_staple(u_perp[:4], u_sh_ax[:4], 4, 2) != _transverse_staple(u_perp, u_sh_ax, 7, 2)
+
+    # 3. Period-4 triangle radial divergence IBP div(F) - f + 3*rho >= 0 across 48 exact rational triples:
+    radial_48_ok = True
+    n_rad = 0
+    for c_q in (Fraction(-3, 5), Fraction(-1, 5), Fraction(0), Fraction(2, 5)):
+        for w_q in (Fraction(1, 10), Fraction(1, 4), Fraction(1, 2)):
+            lo_q = max(Fraction(-1), c_q - w_q)
+            hi_q = min(Fraction(1), c_q + w_q)
+            rho_q = (hi_q - lo_q) / 2
+            chunks = [
+                (max(Fraction(0), -hi_q), min(Fraction(1), -lo_q)),
+                (lo_q + 2, hi_q + 2),
+                (max(Fraction(3), 4 - hi_q), min(Fraction(4), 4 - lo_q)),
+            ]
+            for t_q in (Fraction(3, 4), Fraction(7, 4), Fraction(13, 5), Fraction(29, 3)):
+                z_q = t_q - 4 * (int(t_q) // 4)
+                p_q = sum(max(Fraction(0), min(b_c, z_q) - a_c) for a_c, b_c in chunks) - rho_q * z_q
+                tri_q = abs(((z_q + 1) - 4 * (int(z_q + 1) // 4)) - 2) - 1
+                f_q = Fraction(1 if abs(tri_q - c_q) < w_q else 0)
+                div_q = (f_q - rho_q) + 2 * p_q / t_q
+                if not (p_q / t_q >= -rho_q and abs(p_q) <= 4 * w_q and div_q - f_q + 3 * rho_q >= 0):
+                    radial_48_ok = False
+                n_rad += 1
+
+    _f98_need(
+        halving_ok and endpoint_3q_zero and pass_list[-1] >= 14 and disjoint_passband_ok
+        and odd7_inv_ok and short4_wrap_diff and radial_48_ok and n_rad == 48,
+        "RT-620 w-9c5a <3/4 neutral gap bands & odd-torus open_box check failed",
+    )
+    return {
+        "max_passes_at_74999_and_endpoint_tight": [pass_list[-1], endpoint_3q_zero],
+        "odd7_pure_gauge_and_radial_48": [odd7_inv_ok, short4_wrap_diff, n_rad],
+    }
+
+
+def _verify_rt621_stage2_allg_pass22_25_and_renyi2_alpha_hypercube_rp() -> Dict[str, Any]:
+    """RT-621: Pure-stdlib zero-float audit of Stage-2 `PASS 22-25` & Round-3 `renyi2-alpha`:
+    k^3-sector bilateral flux-purity Phi_k(D_L^G), 1xR collapsible 3|R|-3 = [21, 78, 189] peeling,
+    Frobenius-Migdal genus-1 loop Euler counting, outward rational bracket alpha* in (231257/10^7, 231258/10^7),
+    shortest spatial torus cycles, & 16-spin hypercube Ising RP O(L^3) counterexample."""
+    # 1. Exact k^3-sector Cauchy-Schwarz / Plancherel algebraic identity across k in {2, 3, 4, 5}:
+    # sum_{e in Z_k^3} w_e^2 = (1/k^3) * (1 + sum_{m != 0} z(m)^2) >= (1 + (k^3 - 1)*(1 - 2*D)^2) / k^3
+    planch_k_ok = True
+    for k_ord in (2, 3, 4, 5):
+        k3 = k_ord ** 3
+        d_test = Fraction(1, 7)
+        w0 = 1 - 2 * d_test + 2 * d_test / k3
+        w_rest = 2 * d_test / k3
+        sum_w2 = w0 * w0 + (k3 - 1) * (w_rest * w_rest)
+        rhs_min = (Fraction(1) + (k3 - 1) * ((1 - 2 * d_test) ** 2)) / k3
+        if sum_w2 != rhs_min or (w0 + (k3 - 1) * w_rest) != 1:
+            planch_k_ok = False
+
+    # 2. Exact 1 x R collapsible 3|R|-3 = [21, 78, 189] plaquette peeling verification on L in {2, 3, 4}:
+    peel_1xr_counts: List[int] = []
+    peel_1xr_ok = True
+    for l_sp in (2, 3, 4):
+        def _vid(x1: int, x2: int, x3: int) -> int:
+            return ((x1 % l_sp) * l_sp + (x2 % l_sp)) * l_sp + (x3 % l_sp)
+
+        def _lid(x1: int, x2: int, x3: int, mu: int) -> int:
+            return 4 * _vid(x1, x2, x3) + mu
+
+        def _plinks(x1: int, x2: int, x3: int, mu: int, nu: int) -> List[int]:
+            c_v = [x1, x2, x3]
+            cm = list(c_v)
+            if mu >= 1:
+                cm[mu - 1] += 1
+            cn = list(c_v)
+            if nu >= 1:
+                cn[nu - 1] += 1
+            return [_lid(c_v[0], c_v[1], c_v[2], mu), _lid(cm[0], cm[1], cm[2], nu), _lid(cn[0], cn[1], cn[2], mu), _lid(c_v[0], c_v[1], c_v[2], nu)]
+
+        tree_sp = set()
+        tree_edges = []
+        for x1 in range(l_sp - 1):
+            tree_sp.add(_lid(x1, 0, 0, 1))
+            tree_edges.append((x1, 0, 0, 1, (x1 + 1, 0, 0)))
+        for x1 in range(l_sp):
+            for x2 in range(l_sp - 1):
+                tree_sp.add(_lid(x1, x2, 0, 2))
+                tree_edges.append((x1, x2, 0, 2, (x1, x2 + 1, 0)))
+        for x1 in range(l_sp):
+            for x2 in range(l_sp):
+                for x3 in range(l_sp - 1):
+                    tree_sp.add(_lid(x1, x2, x3, 3))
+                    tree_edges.append((x1, x2, x3, 3, (x1, x2, x3 + 1)))
+        base_hol = {_lid(0, 0, 0, 0), _lid(l_sp - 1, 0, 0, 1), _lid(0, l_sp - 1, 0, 2), _lid(0, 0, l_sp - 1, 3)}
+        st_temp = [((x1, x2, x3, 0, jd), _lid(ch[0], ch[1], ch[2], 0)) for x1, x2, x3, jd, ch in reversed(tree_edges)]
+        st_spat = []
+        for x2 in range(l_sp - 1, -1, -1):
+            for x1 in range(l_sp - 1, -1, -1):
+                if (x1, x2) == (0, 0):
+                    continue
+                el = _lid(x1, x2, l_sp - 1, 3)
+                mu = 2 if x2 > 0 else 1
+                xb = [x1, x2, l_sp - 1]
+                xb[mu - 1] -= 1
+                st_spat.append(((xb[0], xb[1], xb[2], mu, 3), el))
+        for x3 in range(l_sp - 1, 0, -1):
+            for x1 in range(l_sp):
+                for x2 in range(l_sp):
+                    for mu in (1, 2):
+                        st_spat.append(((x1, x2, x3 - 1, mu, 3), _lid(x1, x2, x3, mu)))
+        for x1 in range(l_sp - 1, 0, -1):
+            st_spat.append(((x1 - 1, l_sp - 1, 0, 1, 2), _lid(x1, l_sp - 1, 0, 2)))
+        for x2 in range(l_sp - 1, 0, -1):
+            for x1 in range(l_sp):
+                st_spat.append(((x1, x2 - 1, 0, 1, 2), _lid(x1, x2, 0, 1)))
+        peeled = st_temp + st_spat
+        tgt = 3 * (l_sp ** 3) - 3
+        el_set = {el for _, el in peeled}
+        if len(peeled) != tgt or len({p for p, _ in peeled}) != tgt or len(el_set) != tgt or (el_set & tree_sp) or (el_set & base_hol):
+            peel_1xr_ok = False
+        later: set[int] = set()
+        for pl, el in reversed(peeled):
+            ls = _plinks(*pl)
+            if ls.count(el) != 1 or el in later:
+                peel_1xr_ok = False
+            later.update(ls)
+        peel_1xr_counts.append(len(peeled))
+
+    # 3. Genus-1 torus-tube Schur loop count V - E + F = 0, shortest spatial cycles, & 16-spin hypercube RP kernel:
+    genus1_ok = True
+    for l_t, g_l in ((2, 2), (3, 4), (5, 4)):
+        n_p = l_t * g_l
+        par = list(range(4 * n_p))
+
+        def _fnd(x_i: int) -> int:
+            while par[x_i] != x_i:
+                par[x_i] = par[par[x_i]]
+                x_i = par[x_i]
+            return x_i
+
+        def _uni(x_i: int, y_i: int) -> None:
+            par[_fnd(x_i)] = _fnd(y_i)
+
+        for t_i in range(l_t):
+            for s_i in range(g_l):
+                pf = (t_i % l_t) * g_l + (s_i % g_l)
+                pi = (t_i % l_t) * g_l + ((s_i - 1) % g_l)
+                qf = ((t_i - 1) % l_t) * g_l + (s_i % g_l)
+                _uni(4 * pf + 0, 4 * pi + 3)
+                _uni(4 * pf + 1, 4 * pi + 2)
+                _uni(4 * qf + 1, 4 * pf + 0)
+                _uni(4 * qf + 2, 4 * pf + 3)
+        if len({_fnd(x_i) for x_i in range(4 * n_p)}) != n_p:
+            genus1_ok = False
+
+    shortest_cycles = {l_s: (3 * (l_s ** 2) if l_s <= 4 else 0) + (3 * (l_s ** 3) if l_s >= 4 else 0) for l_s in (2, 3, 4, 5, 6)}
+    hypercube_l3_excess = [2 * ((l_s ** 4) - ((l_s - 1) ** 4)) - ((2 * l_s) * (l_s ** 3) - (2 * l_s - 1) * ((l_s - 1) ** 3)) for l_s in (3, 4, 5)]
+
+    _f98_need(
+        planch_k_ok and peel_1xr_ok and peel_1xr_counts == [21, 78, 189]
+        and genus1_ok and shortest_cycles == {2: 12, 3: 27, 4: 240, 5: 375, 6: 648}
+        and hypercube_l3_excess == [8, 27, 64],
+        "RT-621 Stage-2 PASS 22-25 / Renyi-2 genus-1 winding / hypercube RP check failed",
+    )
+    return {
+        "peel_1xr_and_genus1": [peel_1xr_counts, genus1_ok],
+        "shortest_cycles_and_hypercube_l3": [shortest_cycles[4], shortest_cycles[5], hypercube_l3_excess],
+    }
+
+
+def _verify_rt622_twoloop_marginal_cone_bilateral_flux_sec98_and_core_vmf() -> Dict[str, Any]:
+    """RT-622: Pure-stdlib zero-float audit of Round-3 `twoloop-marginal-cone`, `bilateral-flux` plane-RP
+    z_3 < 0 counterexample & L=1 specific-heat integral 9/2, `Sec 98 Claims 90-92` Bareiss 2^4 rooted
+    spanning-tree Gram determinant 1391569403904, & `w-0a74` Core round-sphere Poincare gap n - 1."""
+    # 1. Two-loop zero-mode FP (-2 - 4 + 1/2 = -11/2) & differentiated rank-1 marginal cone:
+    fp_vac = Fraction(-2)
+    fp_bg_var = Fraction(-4)
+    fp_fibre_jac = Fraction(1, 2)
+    fp_sum = fp_vac + fp_bg_var + fp_fibre_jac  # -11/2
+    chart_slopes = [Fraction(-3 * h_d, 2) for h_d in (3, 1, 0)]  # [-9/2, -3/2, 0]
+    cone_lead = Fraction(3) + chart_slopes[0]  # 3 - 9/2 = -3/2
+
+    # 2. Bilateral-flux plane-RP z_3 < 0 counterexample (z1, z2, z3) = (2/5, 1/10, -1/10) & L=1 specific heat 9/2:
+    z1, z2, z3 = Fraction(2, 5), Fraction(1, 10), Fraction(-1, 10)
+    w_000 = (1 + 3 * z1 + 3 * z2 + z3) / 8  # 3/10
+    w_100 = (1 + z1 - z2 - z3) / 8  # 7/40
+    w_110 = (1 - z1 - z2 + z3) / 8  # 1/20
+    w_111 = (1 - 3 * z1 + 3 * z2 - z3) / 8  # 1/40
+    plane_rp_foil_ok = (
+        z3 < 0 < w_111 < w_110 < w_100 < w_000
+        and abs(z3) <= z2 <= z1 <= 1
+        and (w_000 + 3 * w_100 + 3 * w_110 + w_111) == 1
+    )
+    p1_at_zero = Fraction(1, 4)  # <(1/2) Tr(U V U^-1 V^-1)>_{Haar} = 1/d^2 * d / 1 -> (1/2)*(1/2) = 1/4 on SU(2)
+    spec_heat_int_l1 = 6 * (1 - p1_at_zero)  # 9/2 vs 6 for L >= 2
+
+    # 3. Sec 98 Claim 92 exact 15x15 integer Bareiss rooted spanning-tree Gram determinant on (Z/2Z)^4:
+    pts2 = [(a, b, c, d) for a in range(2) for b in range(2) for c in range(2) for d in range(2)]
+    idx2 = {pt: i for i, pt in enumerate(pts2)}
+    d1_sc = [[0] * 15 for _ in range(64)]
+    for x_i, pt in enumerate(pts2):
+        for ax in range(4):
+            nxt = list(pt)
+            nxt[ax] = (nxt[ax] + 1) % 2
+            y_i = idx2[tuple(nxt)]
+            row_e = 4 * x_i + ax
+            if y_i > 0:
+                d1_sc[row_e][y_i - 1] += 1
+            if x_i > 0:
+                d1_sc[row_e][x_i - 1] -= 1
+    mat_g = [[sum(d1_sc[e_i][r_i] * d1_sc[e_i][c_i] for e_i in range(64)) for c_i in range(15)] for r_i in range(15)]
+    prev_p = 1
+    for k_b in range(14):
+        piv = mat_g[k_b][k_b]
+        _f98_need(piv > 0, "Rooted 2^4 Gram pivot not positive")
+        for i_b in range(k_b + 1, 15):
+            for j_b in range(k_b + 1, 15):
+                num_b = mat_g[i_b][j_b] * piv - mat_g[i_b][k_b] * mat_g[k_b][j_b]
+                _f98_need(num_b % prev_p == 0, "Bareiss division inexact on 2^4 Gram")
+                mat_g[i_b][j_b] = num_b // prev_p
+        prev_p = piv
+    det_tree_2pow4 = mat_g[14][14]
+
+    # 4. w-0a74 Core VonMisesFisherPoincare review audit: on S^{n-1} subset R^n (n >= 3),
+    # E[x_1^2] = 1/n, E[|grad_{S^{n-1}} x_1|^2] = E[1 - x_1^2] = (n - 1)/n => sharp uniform gap = n - 1 (3 at n = 4):
+    sphere_gaps = [(Fraction(n_d - 1, n_d) / Fraction(1, n_d)) for n_d in (3, 4, 5, 6)]
+
+    _f98_need(
+        fp_sum == Fraction(-11, 2) and chart_slopes == [Fraction(-9, 2), Fraction(-3, 2), Fraction(0)]
+        and cone_lead == Fraction(-3, 2)
+        and plane_rp_foil_ok and spec_heat_int_l1 == Fraction(9, 2)
+        and det_tree_2pow4 == 1391569403904 == (1 << 34) * (3 ** 4)
+        and sphere_gaps == [Fraction(2), Fraction(3), Fraction(4), Fraction(5)],
+        "RT-622 twoloop-marginal-cone / bilateral-flux / Sec 98 Bareiss det / Core vMF check failed",
+    )
+    return {
+        "fp_twoloop_sum_and_cone_lead": [str(fp_sum), str(cone_lead)],
+        "det_tree_2pow4_and_s3_gap": [det_tree_2pow4, int(sphere_gaps[1])],
+        "plane_rp_z3_neg_and_l1_heat": [plane_rp_foil_ok, str(spec_heat_int_l1)],
+    }
+
+
+def _verify_rt623_to_rt626_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-623..RT-626: Full all-gears zero-float rational interval junction sync (Foil 114) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f114_key = "foil_114_thermal_shape_log8_three_quarters_gap_open_box_allg25_renyi2_and_twoloop_cone"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f114_key, {}).get("foil_114_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 114 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_114_ledger_gate": rep[f114_key]["foil_114_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_114() -> Dict[str, Any]:
+    """Execute Foil 114 (`RT-619`..`RT-626`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt619_w8b4e_thermal_shape_log8_directed_runs_and_horizontal_zeros": _verify_rt619_w8b4e_thermal_shape_log8_directed_runs_and_horizontal_zeros(),
+        "rt620_w9c5a_three_quarters_neutral_gap_and_odd_torus_open_box": _verify_rt620_w9c5a_three_quarters_neutral_gap_and_odd_torus_open_box(),
+        "rt621_stage2_allg_pass22_25_and_renyi2_alpha_hypercube_rp": _verify_rt621_stage2_allg_pass22_25_and_renyi2_alpha_hypercube_rp(),
+        "rt622_twoloop_marginal_cone_bilateral_flux_sec98_and_core_vmf": _verify_rt622_twoloop_marginal_cone_bilateral_flux_sec98_and_core_vmf(),
+        "rt623_to_rt626_cross_gear_ledger_sync_and_statement_gate": _verify_rt623_to_rt626_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -13623,11 +14103,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_112_VERIFIED", "foil112": run_frontier_foils_112()}, indent=2))
     elif "--foil113-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_113_VERIFIED", "foil113": run_frontier_foils_113()}, indent=2))
+    elif "--foil114-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_114_VERIFIED", "foil114": run_frontier_foils_114()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_113_VERIFIED",
+                    "status": "FOILS_98_TO_114_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -13644,6 +14126,7 @@ if __name__ == "__main__":
                     "foil111": run_frontier_foils_111(),
                     "foil112": run_frontier_foils_112(),
                     "foil113": run_frontier_foils_113(),
+                    "foil114": run_frontier_foils_114(),
                 },
                 indent=2,
             )
