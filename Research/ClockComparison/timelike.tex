@@ -1,0 +1,802 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Final maximizing intervals at every weak vacuum exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Final maximizing intervals\\[3pt] at every weak vacuum exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A velocity estimate across changes of the longest path\par}
+\bigskip
+
+\newcommand{\HH}{\mathbb H}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\XX}{\mathcal X}
+\newcommand{\meas}{\mathrm{meas}}
+\newcommand{\Bplus}{\mathcal B}
+\newcommand{\ar}{\mathcal R}
+\noindent
+In a globally hyperbolic vacuum region with an exit through
+a continuous metric with locally square integrable first
+derivatives, almost every regularly arriving massive particle
+has an entire final interval of local maximization. The
+comparison includes pairs arbitrarily near the exit and
+allows paths throughout the local strip. The exit graph
+can be null, mixed or spacelike. There is no condition on
+initial access, the geometry of the graph generators or
+any equation beyond the graph.
+
+We first control the positive eigenvalues of timelike
+distance spheres at bounded final velocities. A flux
+inequality then detects the loss of a bounded velocity
+branch to another maximizer, including a branch with
+arbitrarily large boost. Normal coordinates from moving
+poles finish the proof. In particular the estimate does
+not require a positive lower bound on the incidence of
+all null directions with the graph.
+
+\section{The statement}
+
+Use signature $(-,+,+,+)$. Let $M$ be a smooth globally
+hyperbolic Ricci flat four-manifold with a smooth spacelike
+Cauchy surface $S$. In a coordinate box $Q$ consider
+a strip $\mathcal O=\{(t,y):t<f(y)\}$ embedded in $I^+(S)$,
+with $f$ Lipschitz. Assume
+\begin{enumerate}
+\item the metric $g$ is smooth inside, continuous and
+nondegenerate up to the graph, with $\partial_t$ future
+timelike and $\dd t$ temporal throughout,
+\item $\partial g$ is square integrable locally up to
+the graph and approach to the graph escapes every compact
+subset of $M$.
+\end{enumerate}
+Use smaller boxes with margins at the other faces. These
+hypotheses hold at a smooth timelike first exit into a
+$\W$ extension \cite{Sel,Kerr}. A unit future timelike
+geodesic is a regular arrival when it stays finally in
+the strip and has limiting position on the graph and finite
+limiting coordinate velocity in proper time. Give its
+initial phase on $S$ the canonical spatial cotangent volume.
+
+\begin{thm}\label{main}
+Almost every regular arrival has a final open interval
+on which every subarc realizes the Lorentzian distance
+between its endpoints in the strip.
+\end{thm}
+
+The assertions and proof are local in the strip. In particular
+the competitors can be taken in the original exit box for
+all sufficiently late pairs in a smaller box, by bounded
+coordinate speed. No assertion is made about competing
+paths through remote parts of the development. Regular
+arrivals have positive phase measure. Their terminal
+positions and spatial momenta carry the measure
+\[
+           (1-Df\cdot v)\dd y\dd p ,
+\]
+where $v$ denotes the velocity per coordinate time
+\cite[Section 7]{Sel}. We do not need an inverse for the
+terminal phase map.
+
+Earlier arguments \cite{Cuts,Access} work also on the
+null shell under access or conormal conditions. They do
+not directly handle general null portions of a graph.
+Our new argument here concerns the timelike shell. A
+finite primitive estimate for parallel tidal curvature
+rules out arbitrarily short pairs of conjugate points
+along almost every regular arrival \cite{Tidal}, but
+it does not rule out other cuts. In Theorem~\ref{main}
+one obtains maximization even between points whose two
+remaining lifetimes have unbounded ratio.
+
+\subsection{Conventions for the proof}
+
+The graph conormal $\dd t-\dd f$ is causal almost everywhere.
+Indeed a chord strictly timelike in fixed inner cones
+could be traversed backwards from just below its higher
+end to above its lower end. A first contact in this
+backward traversal is impossible since the past of an
+interior compact set down to $S$ is compact. Taking
+limits yields the assertion. The same compactness keeps
+short past cones of interior points in the strip, and
+uniformly in an interior compact set if the poles belong to
+one. For short time differences local causal diamonds
+in smaller boxes are compact within the strip. One may
+use the speed bound to exclude the lateral and bottom
+faces and the compact past property to exclude the roof.
+Here and below distances between nearby points are computed
+in the strip.
+
+Write
+\[
+ d(q)=f(y_q)-t_q,\qquad
+ \HH_q=\{V:g_q(V,V)=-1,\ V\text{ future}\}.
+\]
+Use $\dd\mu$ for metric volume and $\dd\sigma_q$ for
+the natural hyperbolic volume on $\HH_q$. We work on a
+fixed compact label patch and prescribed bounded ranges
+of velocity. We may shrink the box and make a fixed
+linear change preserving time sections to make $g$
+uniformly close to Minkowski and the graph Lipschitz
+constant at most $1+\ep$. The required smallness can
+depend on the compact velocity range. In particular
+for unit velocities in any required fixed bounded range,
+their spatial coordinate speeds lie below $1-c$ and
+depth increases backwards at a rate between two positive
+constants. This holds along curves by the chord condition,
+including at nonsmooth graph labels. The symbols $C,c$
+may change at each occurrence. They are independent of
+the scale $r\downarrow0$ and of the particular smooth
+spacelike levels used to approach the graph.
+
+\section{A one-sided estimate on distance spheres}
+
+For $z\ll q$ put $u_z(q)=d_{\mathcal O}(z,q)$. When there is
+a unique nonconjugate maximizing geodesic let
+\[
+   V=-\nabla u_z,\qquad
+   B_z(q)=\nabla V|_{V^\perp},\qquad
+   b_z(q)=\max(0,\lambda_{\max}(B_z(q))).
+\]
+The sign gives $B=I/u$ in flat space. Also $\nabla_V V=0$.
+At exceptional pairs use zero in integrals of $b_z$.
+We will need more than the trace bound $\tr B_z\le3/u_z$.
+
+\begin{lem}\label{pos}
+Fix positive $c_1<C_1$ and a finite $K$. Uniformly for
+$0<\delta<1$ and small $r$,
+\[
+ \int_{0<d(q)<\delta r}
+ \int_{\substack{c_1 r\le u_z(q)\le C_1 r\\
+           t_q-t_z\le C_1 r,\ |V(q)|\le K}}
+      b_z(q)\dd\mu(z)\dd\mu(q)
+        \le C r^4(\delta+\sqrt r).
+\]
+Here the outer integral uses the fixed smaller box and
+$|V|$ is coordinate size.
+\end{lem}
+
+We give the details, since controlling curvature in a
+directional average away from the boundary alone would
+not suffice for this conclusion.
+
+\subsection{An interior estimate we use}
+
+Let $\gamma$ be a unit timelike geodesic traversed backwards
+from a pole $p$ with final velocity $V_p$. Use the
+three-dimensional screen perpendicular to the velocity,
+parallel coordinates on that screen, and proper time
+$\lambda$ from the pole. Write
+\[
+   \TT_{ij}=g(R(E_i,\dot\gamma)\dot\gamma,E_j),\qquad
+   Y''+\TT Y=0,\qquad Y(0)=0,\quad Y'(0)=I .
+\]
+At coordinate time drop $8h$ put
+\[
+       D_h(p,V_p)=1-\det Y(\lambda)/\lambda^3 ,
+\]
+using $D_h=1$ at and after the first conjugate point.
+In vacuum $0\le D_h\le1$. We use the estimate
+\begin{equation}\label{inter}
+ \int_{\{d(p)\ge c_2h,\ |V_p|\le K_2\}}D_h(p,V_p)
+        \dd\mu(p)\dd\sigma_p(V_p)\le C h^2 ,
+\end{equation}
+on a slightly larger subbox, for fixed $c_2>0$ and
+$K_2<\infty$. Choose the metric variation small depending
+on $c_2$. The constant absorbs the local integral of
+$|\partial g|^2$.
+
+For clarity, \eqref{inter} follows from the local
+averaged area theorem of \cite[Sections 2--4]{Tidal}.
+Pass to the product with a flat circle, lifting with unit
+circle velocity. The null screen is exactly the timelike
+screen, by taking representatives with zero circle
+component. Orthogonal parallel transport and the Jacobi
+equation agree. The lifted directions on the normalized
+null sky of the product cover the compact timelike range
+with equivalent angular volume, since the circle component
+is bounded away from zero. Use a fixed positive length
+of circle positions. At scale $h$, cover the indicated
+poles by balls of radius $\epsilon h$ with centres
+separated by $\epsilon h$. In normalized coordinates the
+backward solid cones to drop $8h$ in the product, including
+a small fixed enlargement at this scale, stay below the
+graph. Indeed the loss of depth is at most
+$8h((1+\ep)^2-1)$ before enlargement. The same is true
+for the straight background cones. These enlarged sets
+have bounded overlap independent of the number of depth
+layers. Subtracting the mean constant metric on each
+enlargement and using Poincar\'e as in the cited estimate
+bounds the integrated deficit by $C h^2$ times the
+derivative energy there, in original units. Summation
+gives \eqref{inter}. This use of the area theorem
+requires no conclusion about cut points.
+
+In the following calculations a bounded phase flows at
+bounded distortion as long as its energy stays in a
+fixed compact range. Indeed at a fixed coordinate time
+increment the cotangent flow preserves spatial coordinate
+volume times spatial momentum volume, and the time
+coordinate is translated. On compact ranges this measure
+times $\dd t$ is equivalent to $\dd\mu\dd\sigma$. A
+failure of the bound
+\[
+           \int |\partial g|(\gamma(t))\dd t\le1
+\]
+within time $C_2 h$ in either direction, before leaving
+the enlarged box or reaching the graph, occurs on
+phase measure at most $C h^2$. Stop at equality.
+The geodesic equation bounds the logarithmic variation
+of $\dot t$ by $C\int|\partial g|\dd t$ until the stop.
+Cauchy--Schwarz in time gives a factor $C h$, and
+change of variables by the stopped portions and integration
+in elapsed time give another $C h$ times the derivative
+energy. Fixed enlarged velocity bounds suffice throughout.
+In applying the estimate below choose normalization so
+the strict depth rate holds even on these enlarged
+ranges. The enlargement can be fixed first using the
+cone and inverse-metric bounds for metrics in a fixed
+neighbourhood of Minkowski.
+
+\subsection{Short windows along a phase}
+
+With $D_h\le1/2$ and the above speed bounds up to time
+drop $8h$, put $Q=Y'Y^{-1}$, $\theta=\tr Q$ and
+$\varsigma=Q-\theta I/3$. On the window of coordinate
+time drops $[h/8,4h]$ from the pole,
+\begin{equation}\label{win}
+ |\theta|\le C/h,\qquad
+ \int|\varsigma|^2\dd\lambda\le C D_h/h,\qquad
+ \TT=-\varsigma'-(Q^2)^{\tf}.
+\end{equation}
+In fact $A=(\det Y)^{1/3}$ is concave with
+$3A''=-|\varsigma|^2 A$, initial derivative one
+and final value at least $2^{-1/3}$ times final
+length. On the indicated window both $A$ and the
+remaining length are bounded below by $c h$.
+Integrating the equation twice gives the shear bound
+and concavity gives the trace bound. Riccati and
+$\tr\TT=0$ give the last identity. In particular
+\[
+       \int |(Q^2)^{\tf}|\dd\lambda\le C\sqrt{D_h}/h .
+\]
+
+Use phase $(q,V)$ with $0<d(q)<\delta r$ and $|V|\le K$,
+and an extra parameter $\xi$ uniform on $[1/4,1/2]$.
+On this space with measure $\dd\mu\dd\sigma$ times
+the probability in $\xi$, we construct the following
+estimates at every scale $h$.
+In the descriptions $s$ denotes coordinate time drop
+from $q$. Derivatives in the curvature integrals use
+proper time increasing to the past. Whenever the speed
+bound is required we impose the stopped integral test
+throughout the required portion, not just up to $q$.
+
+\begin{enumerate}
+\item If $d(q)\ge a h$, with $a$ a sufficiently large
+fixed constant, use a pole at time $t_q+\xi h$ on the
+same geodesic. This portion exists by bounded speeds,
+the distance to the graph and interior continuation.
+The pole has depth at least $c_2 h$. Outside a bad set
+of measure $C h^2$ we have speed control on the full
+window from the pole through drop $8h$ and $D_h\le1/2$.
+For this assertion use the stopping estimate and
+\eqref{inter}, changing from $q$ to the pole for fixed
+$\xi$. On this good set the window covers $0\le s\le 2h$.
+For any smooth weight $\psi$ supported there, allowed
+to be nonzero at $q$, with $|\psi|\le C$ and
+$|\psi'|\le C/h$,
+\begin{equation}\label{end}
+       \left|\int\psi\TT\dd\lambda\right|
+                    \le C L_h^0,\qquad
+       L_h^0=|\varsigma(q)|+\sqrt{D_h}/h .
+\end{equation}
+The norm on the left is a matrix norm. This is integration
+by parts in \eqref{win}. The right side, taken zero
+off the good set, has bounded $L^2$ norm independently
+of $h$. For the endpoint term change to the pole and
+then integrate $\xi$. At a fixed pole, $q$ lies at
+time drop $\xi h$, so the $\xi$ integral of the squared
+shear over the retained portions is bounded by
+$C D_h/h^2$ by \eqref{win}. This is the reason to include
+an extra parameter.
+\item On $d(q)\le 2a h$, use instead the pole on the ray
+at time $t_q-h/4$. On the stopped portion its depth is
+at least $c_2 h$ by the strict timelike gap, with $c_2$
+chosen sufficiently small once and for all. The backwards
+portions cannot reach the graph. The same bad measure
+bound and \eqref{win} now give
+\begin{equation}\label{mid}
+      \left|\int\psi\TT\dd\lambda\right|\le C L_h^1,\qquad
+                 L_h^1=\sqrt{D_h}/h ,
+\end{equation}
+for weights supported in $h/2\le s\le 2h$ with
+the same bounds and vanishing at both ends. Again the
+$L^2$ norms are bounded by \eqref{inter}.
+\end{enumerate}
+For either window one may impose the stopped tests from
+$q$ separately to the past through $9h$ and to the future
+through the required distance. This only changes the
+fixed enlarged ranges and constants. All Jacobians in
+these arguments concern ordinary phase flow, without
+optical weights.
+
+\subsection{The index test and summation}
+
+Let $R=c_3 r$ with $c_3$ so small that the initial portion
+of coordinate duration $2R$ from $q$ uses less than
+$c_1 r$ of proper time. In fact
+proper speed per coordinate time is bounded for all
+timelike directions. Take dyadic $h=2^{-j}R$, $j\ge0$.
+For a fixed phase start at the largest such scale $h_0$
+with $a h_0\le d(q)$.
+If the first test \eqref{end} is bad, descend to the
+first good scale of that type and stop there. There is
+one almost everywhere by summability of bad measures.
+If the first test is good, increase from $h_0$ by
+doubling, applying \eqref{mid} at each new scale, stopping
+just before the first failure or at $R$. Write $h_e$ for
+the stopping scale. All uses of the second test satisfy
+its depth restriction.
+
+Let $\eta$ be a smooth cutoff equal to one up to one
+and zero from two on, and put $\eta_h(s)=\eta(s/h)$.
+For any unit vector $X$ in $V^\perp$ use the parallel
+translate of $X$ times $\eta_{h_e}$ on the extremal
+from $q$ back to $z$. At a regular pair the timelike
+index inequality gives
+\begin{equation}\label{index}
+ \ip{B_z X}X\le \int|\eta_{h_e}'|^2\dd\lambda
+            -\int\eta_{h_e}^2\ip{\TT X}X\dd\lambda .
+\end{equation}
+Indeed the endpoint Jacobi field with values $X,0$
+minimizes the normal index form, and integration by parts
+gives its value on the left. No choice of $z$ affects the
+bounds below as long as it is on the same past geodesic
+at allowed length. The first term is at most $C/h_e$.
+For the second use \eqref{end} at the selected initial
+good scale. In the increasing case add \eqref{mid} for
+the successive differences
+$\eta_h^2-\eta_{h/2}^2$. Their derivative bounds follow
+from the controlled speed. This bounds $b_z$ by a
+nonnegative measurable function of $(q,V,\xi)$ alone.
+
+Its integral is at most $C(\delta+\sqrt r)$. To see
+this, the term $1/R$ integrates to at most $C\delta$.
+Each charge $1/h_e$ for stopping below $R$ is due
+to a failure at $2h_e$, of measure at most $C h_e^2$,
+so the remaining sum costs at most $C r$. At scale $h$
+the terms $L_h^1$ are used on volume at most $C h$.
+The same applies to $L_h^0$ at $h=h_0<R$ by maximality
+of $h_0$, and at $R$ using the thickness bound.
+For a selected scale below $h_0$ there was a failure at
+twice that scale, with volume at most $C h^2$. Cauchy--Schwarz
+therefore gives a sum bounded by $C\sum_h\sqrt h$.
+All these estimates can be integrated in $\xi$ since
+the left side of \eqref{index} is independent of it.
+
+Finally use normal coordinates from $q$ backwards to
+$z$ at proper time $\ell$. The volume Jacobian relative
+to $\dd\ell\dd\sigma_q$ up to first cut is at most
+$\ell^3$ by Raychaudhuri. Integrating the common bound
+over the allowed lengths costs at most $C r^4$. Regular
+maximizers are covered by this change of variables.
+This proves Lemma~\ref{pos}.\hfill$\square$
+
+\section{Detecting a change of velocity}
+
+The following current permits estimates on arbitrarily
+tilted upper sections. Fix $0<\alpha<1/4$. Take a smooth
+nondecreasing $\chi$ between zero and one, zero up to
+$1+\alpha$ and one from $1+2\alpha$. Take a smooth
+nondecreasing $\lambda$ zero up to $1+\alpha/2$ and
+equal to a large constant $L$ from $1+\alpha$ on.
+Given a smooth future unit timelike field $T$, use
+\begin{equation}\label{current}
+       m=-g(V,T),\qquad X=\chi(m)T+\lambda(m)V ,
+                         \qquad V=-\nabla u_z .
+\end{equation}
+The field $T$ will have bounded coordinate size and
+$|\nabla T|\le C(r^{-1}+|\partial g|)$.
+We use the term current for this vector field under the
+metric divergence. It is future causal or zero.
+
+\begin{lem}\label{entropy}
+In the timelike region where $c_1r\le u_z\le C_1r$
+and $t_q-t_z\le C_1r$, the distributional divergence
+satisfies
+\begin{equation}\label{divup}
+       \Div_g X\le C_\alpha
+       \left(r^{-1}+|\partial g|
+        +{\bf1}_{\{|V|\le K\}} b_z\right) .
+\end{equation}
+Here $K$ depends on the bound on $T$ and the coordinate
+metric bounds but can be chosen independently of $\alpha$.
+\end{lem}
+
+\begin{proof}
+At regular points $\nabla_V V=0$ and $B=\nabla V$
+is symmetric on $V^\perp$. Set $T_\perp=T-m V$.
+The terms containing $B$ in the divergence equal
+\[
+        \lambda\tr B-\chi'\ip{B T_\perp}{T_\perp}.
+\]
+On the transition interval choose $L$ so that
+$\lambda\ge\chi'(m)(m^2-1)$. The contraction is then
+with a positive semidefinite matrix, giving an upper
+bound $C_\alpha b_z$. Here $V$ has bounded size.
+Away from that interval use $\tr B\le3/u_z$, including
+at arbitrarily high velocities. All remaining terms
+are bounded by $C_\alpha|\nabla T|$ since derivatives
+of the two scalar functions vanish at large $m$.
+In particular no product of an unbounded squared velocity
+and the connection is needed.
+
+For the singular part work first in an interior compact
+subset. The distance $u_z$ is locally semiconvex in this
+region. Short variations at the final end of its
+maximizing segments give smooth lower supports with
+uniform second derivative bounds locally. The velocities
+are locally bounded by compactness of the relevant
+diamonds and the geodesic speed estimate there, using
+the positive lower bound on distance. Differentiability
+gives uniqueness, and conjugate images have measure
+zero by the area formula. A unique nonconjugate
+maximizer gives smoothness locally by compactness of
+competitors and the inverse function theorem. Thus
+the computation covers the absolutely continuous
+part. The distributional Hessian has positive semidefinite
+singular part. The BV chain rule \cite{AFP} for the
+unit constraint shows that off jumps this part
+annihilates the precise $V$. In a frame with first
+axis $V$, the singular variation of $\nabla V$ is
+therefore a negative semidefinite spatial matrix.
+The same contraction as above gives nonpositive
+singular divergence off jumps.
+
+At a jump take the two future unit traces $V_1,V_2$,
+set $m_i=-g(V_i,T)$ and $D=-g(V_1,V_2)$. The Hessian
+jump of a semiconvex function is a nonnegative multiple
+of the tensor square of the gradient difference.
+Consequently the singular divergence has the required
+sign if
+\begin{align}
+ g(X_1-X_2,V_1-V_2)
+   &= (\lambda_1+\lambda_2)(D-1)
+           -(\chi_1-\chi_2)(m_1-m_2)\ \ge 0 .\label{jump}
+\end{align}
+When $\chi_1\ne\chi_2$ at least one $\lambda_i=L$
+and one $m_i\le1+2\alpha$. In the rest frame of
+that velocity,
+\[
+        |m_1-m_2|\le C\big(D-1+\sqrt{D^2-1}\big).
+\]
+For $D\le2$ use Lipschitz continuity of $\chi$ and
+the squared estimate, and for $D\ge2$ use boundedness
+and the linear estimate. Increasing $L$ gives \eqref{jump}.
+These signs prove \eqref{divup} in the interior.
+\end{proof}
+
+\section{Estimates on arbitrary late spacelike sections}
+
+Fix a compact set of normalized coordinate differences
+\[
+             H=(q-z)/r
+\]
+inside the open future timelike cone of the central
+constant metric, away from the origin. Use a slightly
+larger compact neighbourhood in that cone and take
+the box small enough that these vectors are uniformly
+future timelike. Put
+\[
+    a_q(H)=\sqrt{-g_q(H,H)},\qquad T(q,z)=H/a_q(H).
+\]
+In this region $c_1 r\le u_z(q)\le C_1r$ for suitable
+constants and
+\begin{equation}\label{dist}
+          u_z(q)=r(a_q(H)+o(1))
+\end{equation}
+uniformly. Indeed the straight segment lies in the strip
+by the compact past argument. The upper bound follows
+by comparison with a slightly wider constant metric at
+$q$ that increases lengths, since every competitor stays
+within $C r$ of $q$. Continuity gives \eqref{dist}. Also
+$T$ satisfies the bounds preceding Lemma~\ref{entropy}.
+
+Let $w=w(y_q,H)$ be a nonnegative smooth cutoff in this
+region, with fixed compact support in the labels. With
+$X$ from \eqref{current}, we first have
+\begin{equation}\label{L1}
+   \int_{\{0<d(q)<r,\ (y_q,H)\in\supp w\}}
+       |X|\dd\mu(q)\dd\mu(z)=o(r^5).
+\end{equation}
+On this support $|X|\le C_\alpha(m-1)$ since $X$ vanishes
+for small $m-1$ and $|V|\le C m$. To estimate $m-1\ge0$
+use $m= \dd u_z(T)$ and compare with a metric frozen at
+$z$. Let
+\[
+      u_z^0=r a_z(H),\qquad T_0=H/a_z(H).
+\]
+Then $\dd u_z^0(T_0)=1$, $|T-T_0|=o(1)$ and
+$|u_z-u_z^0|=o(r)$ uniformly. Apply a smooth majorant
+of the support in the slightly larger region, with
+derivatives in $q$ bounded by $C/r$.
+For fixed $z$, integration by parts on $0<d(q)<r$
+of $\dd(u_z-u_z^0)(T_0)$ with this weight in coordinate
+volume gives $o(r^4)$. Indeed the volume involved is
+$O(r^4)$, the boundary graphs have area $O(r^3)$,
+and $|\partial_q T_0|\le C/r$. One may use $d>\epsilon$
+first, with the same bounds. Also
+\[
+          \int |D_q u_z|\dd q\le C r^4
+\]
+in the integration region. The causal differential is
+bounded by a constant times its $t$ component, and
+vertical integration uses monotonicity and the bound
+$C r$ on length. For instance enlarge the timelike
+difference set to a truncated inner cone between two
+time sections, so vertical sections are intervals.
+The region still has spatial size $O(r)$. This justifies
+the limit and replacement of $T_0$ by $T$. The possible
+$z$ have depth at most $C r$, hence volume $O(r)$.
+This proves \eqref{L1}, using equivalence of densities
+for the nonnegative integrands.
+
+Take a sequence of smooth spacelike graphs
+$t=F_i(y)<f(y)$ tending uniformly to $f$ on the chosen
+label patch. Such graphs are provided by late values
+of a smooth global Cauchy temporal function. Every
+vertical is future inextendible, so each sufficiently
+late value is reached on each of them. Uniform convergence
+on compact patches follows from compactness away from
+the graph or monotone convergence of continuous functions.
+Write $q_i(y)=(F_i(y),y)$.
+
+\begin{thm}\label{finalvel}
+For each fixed $\alpha>0$ as above,
+\[
+ \lim_{r\downarrow0}\limsup_{i\to\infty}r^{-4}
+  \int w(y,H)\,{\bf1}_{\{-g_{q_i}(V,T)\ge1+2\alpha\}}
+                            \dd y\dd\mu(z)=0 ,
+              \qquad H=(q_i(y)-z)/r .
+\]
+Here $V$ is the final unit velocity of the maximizing
+geodesic from $z$ to $q_i(y)$. For every $i$ such a
+maximizer is unique and nonconjugate for almost every
+pair in the integral.
+\end{thm}
+
+\begin{proof}
+Use uniqueness and regularity for almost every $z$
+at each fixed $q$ by the same distance argument as
+above with the ends reversed. In particular the boundary
+traces from below on each fixed interior graph agree
+with the smooth values for almost every pair.
+
+Fix $0<\delta<1$. Multiply $X$ by $w$ and a Lipschitz
+cutoff in $d(q)/(\delta r)$, one for $d<\delta r/2$
+and zero for $d\ge\delta r$. For large $i$ integrate
+the divergence below $F_i$ and in $z$. For every $z$
+the current is locally BV in the timelike region and
+the truncated support lies inside the smooth strip.
+Use the divergence theorem for BV fields, or a smooth
+approximation to the upper cutoff from below. The
+upper flux, using the metric volume density $W$, is
+\[
+       \int w W(q_i)
+         (\dd t-\dd F_i)(X)\dd y\dd\mu(z).
+\]
+Because $F_i$ is spacelike and $X$ is the sum of the
+two future terms, this dominates a fixed positive
+multiple of $\int w\chi(m)\dd y\dd\mu(z)$. The constant
+is uniform since $T$ lies in a compact timelike range
+and $\dd t-\dd F_i$ is causal with fixed time component.
+There is no need for a lower incidence bound on $V$.
+
+The two cutoff derivatives cost $o_\delta(r^4)$ by
+\eqref{L1}. The integral of $r^{-1}$ in \eqref{divup}
+costs at most $C\delta r^4$. The term with $|\partial g|$
+costs $o(r^4)$ by the $O(r^4)$ bound on the $z$ volume
+at each $q$ and local integrability. Lemma~\ref{pos}
+controls the last term by $C r^4(\delta+\sqrt r)$.
+First take the upper limit in $i$, then take $r$ to
+zero, then $\delta$ to zero. This proves the theorem.
+\end{proof}
+
+\section{Counting missing velocities}
+
+At $q_i(y)$ follow the unit timelike direction $V$
+backwards. For fixed $r$ call it missing if some
+subarc before proper time $r$ in that traversal fails
+to maximize in the strip. We count only $V$ in a
+prescribed compact range. For almost all of them and
+$y$ the traversal stays in a slightly enlarged box
+until then, up to an error tending to zero uniformly
+in $i$. Here is a direct estimate. Stop when the
+integral of $|\partial g|$ in coordinate time first
+reaches one, looking back at most $C r$ in coordinate
+time. Until then proper and coordinate time are comparable
+on fixed enlarged ranges, and $C$ can be fixed so
+the traversal reaches proper time $r$ if there is
+no stop. Change from the graph flux in $y,p$ times
+coordinate time to coordinate spacetime and momentum
+volume by Hamiltonian flow. This change is injective
+because the graph belongs to a Cauchy level. Its flux
+factor $1-D F_i\cdot v$ is bounded below on the chosen
+compact timelike range. Cauchy--Schwarz in time bounds
+the measure of stops by $C r\int|\partial g|^2\dd q$.
+A compact exhaustion of initial ranges suffices.
+Equivalently, for the counting argument one may regard
+early departure from the local time range as absence
+of a maximizing segment in that range and count only
+actual arrivals on a final compact velocity range.
+
+For an explicit comparison let $\Phi(y,V,b)$ be smooth,
+nonnegative, with compact support in the label patch,
+in a bounded velocity range and in $2<b<3$. It can
+be taken equal to one on the ranges to be tested and
+on a fixed closed interval of positive length in $b$.
+Use an ambient smooth function of the coordinate components
+of $V$ restricted to the future unit shells. Shrink the
+patch if needed so the corresponding differences $bV$
+are covered by a single inner cone cutoff as in
+Theorem~\ref{finalvel}.
+
+Integrate in $y,z$ over a fixed compact difference
+region, containing these differences with a margin.
+Evaluate $\Phi$ on the maximizing final velocity and
+$b=u_z(q_i)/r$. With $q=q_i(y)$ write
+\[
+        I_{i,r} =r^{-4}\int\Phi(y,V,b)\dd\mu(z)\dd y .
+\]
+By Theorem~\ref{finalvel}, \eqref{dist} and uniform
+continuity of $\Phi$, replacing the two last arguments
+by $H/a_q(H)$ and $a_q(H)$ costs a quantity whose absolute
+value tends to zero in the successive limits $i\to\infty$,
+$r\downarrow0$. Indeed for $m$ close to one the two
+unit future velocities are close uniformly, and the
+other set has vanishing normalized volume for every
+fixed threshold. Replacing $W(z)$ by $W(q)$ in
+$\dd\mu(z)=r^4 W(z)\dd H$ costs $o(1)$. In the frozen
+metric $W(q)\dd H=b^3\dd b\dd\sigma_q(V)$. Thus
+\begin{equation}\label{full}
+ \lim_{r\downarrow0}\limsup_{i\to\infty}
+ \left|I_{i,r}-\int\Phi(y,V,b)b^3\dd b
+                          \dd\sigma_{q_i}(V)\dd y\right|=0 .
+\end{equation}
+
+On the other hand use backwards normal coordinates
+from $q_i(y)$, restricted to the unique pre-cut
+maximizers in the integral. The volume density is at
+most $(br)^3$ per proper time and hyperbolic volume.
+Every direction missing before $r$ contributes zero,
+since a strict improvement on a subarc gives a strict
+improvement of any longer segment containing it. This
+also follows by timelike concatenation. Integrating in
+proper time $r\dd b$ and comparing with \eqref{full}
+shows that the $\dd y\dd\sigma_{q_i}$ measure of missing
+directions on every tested compact range tends to zero
+in the same successive limits. No measurable selection
+of a branch at a cut is required. The missing test
+can use rational proper times for a strictly longer
+competitor by continuity of distance.
+
+To finish, pull back to initial phase by geodesic
+flow. On compact ranges the graph flux
+$(1-D F_i\cdot v)\dd y\dd p$ is bounded by a constant
+times $\dd y\dd\sigma_{q_i}$, with the same constant
+for all $i$. Every regular arrival meets all late levels
+in the patch, with hits tending to its endpoint. Indeed
+the geodesic reaches every Cauchy level, and its earlier
+compact portions are at bounded Cauchy time. If there
+is no maximizing final interval then for every small
+$r$ there is a strictly improvable subarc on the last
+$r/2$ of proper time. For all sufficiently large $i$
+the hit is later than that subarc and is therefore
+missing before $r$. Exhaust the regular arrivals by
+compact ranges for their terminal positions and velocities,
+with a little margin for the hits. Fatou's lemma and
+\eqref{full} give measure zero for such arrivals, as
+claimed in Theorem~\ref{main}.\hfill$\square$
+
+\section{Scope}
+
+The proof uses the equation only on the original side.
+It applies also to pasts with bounded initial footprint
+and bounded maximal proper time, even at a null portion
+of the graph. The comparison at changes of maximizing
+path uses the timelike unit constraint. For collinear
+null vectors at different energies the quantity analogous
+to $D-1$ in \eqref{jump} vanishes. The unit timelike
+estimate cannot simply be sent to the null limit.
+Nor does a last maximizing interval by itself exclude a
+weak extension for generic asymptotically flat data.
+The conclusion is an intrinsic restriction on the final
+segments of the positive phase measure of observers
+present at any such exit, with comparison restricted
+to the strip.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{AFP} L. Ambrosio, N. Fusco and D. Pallara,
+\emph{Functions of Bounded Variation and Free
+Discontinuity Problems}, Oxford University Press,
+2000, Theorems 3.87 and 3.96.
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Sections 2 and 7}.
+\bibitem{Tidal} \emph{Tidal forces at a continuous exit with square-integrable connection},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/tidal.tex}{research draft},
+Sections 2--4.
+\bibitem{Cuts} \emph{Terminal segments without cuts at a weak exit},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/35466d557b4666206faa6523cfd128f9b25b3c74/Research/ClockComparison/cuts.tex}{research draft}.
+\bibitem{Access} \emph{The terminal past and lifted escape at a weak exit},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/015e1414d9aaef06776ce093c5e5e70abf9f5563/Research/ClockComparison/access.tex}{research draft}.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
