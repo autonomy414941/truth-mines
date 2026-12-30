@@ -1,0 +1,613 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Unbounded curvature energy gain in vacuum near flat space},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Unbounded curvature energy gain\\[3pt] in vacuum near flat space\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Exact nonlinear waves and the frequency transfer of a null congruence\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\Rm}{\operatorname{Rm}}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\pa}{\partial}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\dmu}{\,\mathrm d\mu}
+\newcommand{\ex}{\mathrm{ex}}
+\newcommand{\G}{\Gamma}
+\newcommand{\sE}{\mathsf E}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\er}{\mathfrak e}
+\newcommand{\nS}[1]{\|#1\|_{l,N}}
+\newcommand{\far}{\rm far}
+\newcommand{\near}{\rm near}
+
+\noindent
+In a companion paper \cite{A} we constructed unbounded frequency
+gain along a light ray of a smooth vacuum metric arbitrarily close
+to Minkowski space in the critical first derivative norm and any
+fixed modulus above Lipschitz. A single exceptional ray need not
+carry any of the curvature of the solution producing it. We show
+that arbitrarily large energy gain occurs for the curvature of
+\emph{the vacuum solution itself}, even for a time slab with
+ample margin at the sides. This includes the undifferentiated
+curvature, with an additional wave whose metric amplitude is
+larger than the square of its wavelength.
+
+\section{The local obstruction}
+
+Use $(t,z,x)\in\R^{1+1+2}$ and $\eta=-\dd t^2+\dd z^2+|\dd x|^2$.
+Let $B_r$ denote the spatial coordinate ball of radius $r$ centered
+at the origin. Put $\Omega=[-1,1]\times\overline B_{20}$.
+For a metric close to $\eta$, let $n$ be the future unit slice
+normal and $q=g+2n^\flat\otimes n^\flat$ its associated positive
+metric. Set
+\[
+        \sE_k(g,t,r)=\int_{B_r}
+           |\nabla^k\Rm(g)|_q^2\dmu_{g,t} ,
+\]
+using full spacetime derivatives and the induced slice volume.
+For $k=0$ this is, up to normalization, the usual vacuum
+Bel--Robinson energy.
+
+\begin{thm}\label{main}
+Fix a positive nondecreasing modulus $\om$ on $(0,1]$ satisfying
+$\lim_{r\downarrow0}\om(r)/r=\infty$. There are smooth vacuum
+metrics on neighborhoods of $\Omega$ with
+\begin{equation}\label{close}
+       \|g_j-\eta\|_{C^\om(\Omega)}
+        +\sup_{|t|\le1}\|\partial g_j(t)\|_{L^4(B_{20})}\to0
+\end{equation}
+and, simultaneously for every fixed integer $k\ge0$,
+\begin{equation}\label{ratio}
+     \frac{\sE_k(g_j,1,2)}
+          {1+\sum_{i=0}^k\sE_i(g_j,-1,20)}
+                      \longrightarrow\infty .
+\end{equation}
+\end{thm}
+
+The modulus uses coordinate differences divided by $\om$.
+Every past causal curve from the top ball continued to the
+bottom stays well inside the cylinder. There is no incoming
+lateral energy explanation of \eqref{ratio}. The statement rules
+out a linear energy propagation estimate controlled only by
+these low norms. It also rules out such an estimate after
+uniformly equivalent changes of the norms on the fixed slices.
+It does not exclude estimates with nonlinear dependence on
+the initial energy. In particular it is compatible with
+continuation criteria that also use smooth data at the bottom.
+The examples do not give a weakly extendible singularity.
+
+\section{The background and two optical functions}
+
+Fix an arbitrarily large gain threshold $G$. We will first freeze
+a smooth vacuum metric $m$ on a cylinder larger than $\Omega$,
+with arbitrarily small norms in \eqref{close}. In this section
+write $n$ for its slice normal, $h$ for its induced metric and
+$y=(z,x)$. We need the following configuration.
+\begin{enumerate}
+\item On an open ball $U\Subset B_2$ about $(1,0)$, take initial phase $z$
+on $t=-1$. Let $S_\pm$ be the two optical functions issuing
+from $U$ with
+\[
+         n S_\pm=\pm\nu_0,\qquad \nu_0=|dz|_h .
+\]
+Each is smooth on its own tube reaching $t=1$, with no caustic
+and with $dS_\pm\ne0$. Write $P_\pm(t,y)$ for position on
+its ray from $y$ at time $t$ and $\nu_\pm=|n S_\pm|$.
+\item On the top the $+$ tube ends in $B_2$ and the $-$ tube
+outside $\overline B_2$, with positive margins. We require
+\begin{equation}\label{gain}
+          \nu_+(1,P_+(1,y))\ge G\nu_0(y)\quad (y\in U).
+\end{equation}
+\end{enumerate}
+
+To obtain this configuration, use the moving density in
+\cite[Section 2]{A}. In $u=(t-z)/\sqrt2$, $v=(t+z)/\sqrt2$ its
+limiting metric on an open tube about the preferred ray is
+\[
+    -2\du\dd V_*+|\dd X|^2,\qquad X=x-c(u),\qquad
+    V_*=v-c'(u)\cdot X-\tfrac12\int_{-\infty}^u |c'|^2 .
+\]
+The transverse acceleration is supported in $0<u<\delta A^{-2/3}$,
+$c=0$ initially, and $c'=\delta A^{1/3}e_1$ afterwards.
+The tube, though possibly very thin, contains a neighborhood of
+the entire compact segment. The two phases for the limiting
+metric are $\sqrt{2}V_*+1$ and $-\sqrt{2}u-1$ on their respective
+tubes. The second tube stays entirely in $u<0$. At $t=-1$ they
+equal $z$ near $(1,0)$. In the first flat coordinates the first
+congruence consists of the parallel lines with $V_*,X$ fixed.
+Each intersects every intermediate time slice transversely,
+so the spatial ray maps are diffeomorphisms onto their images.
+The central first ray ends at $z=1-o(1),\, x=o(1)$ as $A\to\infty$,
+and its final frequency is $1+\delta^2 A^{2/3}/2$. The second
+ends at $(3,0)$. Choose $A$ sufficiently large, and then the
+other parameters to realize the desired low norm smallness on
+a fixed larger cylinder. On compact subtubes the vacuum
+approximants converge in $C^2$ by \cite[Theorem 2]{A}, since
+the density vanishes locally. The optical configuration persists
+by the ordinary differential equations for Hamilton flow and
+its differential, shrinking $U$ if necessary. Indeed on a small
+closed ball the spatial flow derivative is uniformly close for
+each $t$ to its invertible value at the center in the limit,
+which gives injectivity as well. The Hamilton--Jacobi phase is
+then obtained by transporting the initial phase along those
+rays. The tubes may be continued slightly beyond the ends.
+
+\section{A second family of waves}
+
+All constants from now through the computation of the energy
+may depend on the fixed smooth background $m$ and the tubes.
+Let $A_0$ be a nonzero smooth compactly supported symmetric
+two-tensor in $U$, tangential, trace-free and annihilating
+$(dz)^{\sharp_h}$. Extend it by zero on $n$ slots.
+Write $\xi_\pm=dS_\pm$, $L_\pm=\xi_\pm^{\sharp_m}$, and solve
+\begin{equation}\label{tr}
+     2\nabla^m_{L_\pm} A_\pm+(\Div_m L_\pm) A_\pm=0,\qquad
+                        A_\pm|_{t=-1}=A_0.
+\end{equation}
+Use zero extension transversely off each tube. Then
+$A_\pm(L_\pm,\cdot)=0$ and $\tr_m A_\pm=0$ by transport.
+Fix
+\[
+       \frac{15}{8}<a<2,\qquad
+       w=N^{-a}\big(A_+\sin(NS_+)-A_-\sin(NS_-)\big).
+\]
+Here $N$ tends to infinity independently of all parameters of $m$.
+The two waves cancel initially in the metric and give an
+oscillation in its normal derivative. They solve the linearized
+wave equation in the following sense.
+
+Use the wave map reduction with background $m$. For a trial
+metric $g=m+H$ let
+\[
+ C^\alpha=g^{bc}(\G(g)^\alpha_{bc}-\G(m)^\alpha_{bc}),\qquad
+  2\Ric(g)_{\mu\nu}-\nabla^g_\mu C_\nu-\nabla^g_\nu C_\mu=0 .
+\]
+Indices on $C$ are lowered by $g$. Subtraction of the smooth
+vacuum background gives, after normalizing the coefficient of
+$\partial_t^2$,
+\begin{equation}\label{red}
+  P H=B(H)\partial\partial' H+
+               Q(H,\partial H).
+\end{equation}
+Here $P$ is the linearization with scalar principal part, $\partial'$
+is spatial, $B(0)=0$ and $Q$ is at least quadratic in its arguments,
+at most quadratic in first derivatives. The coefficients can also
+depend smoothly on position. Up to normalization $P$ is the
+covariant tensor wave operator of $m$ plus an algebraic curvature
+term. In fact the first variation of $C_\nu$ is
+$\nabla^\alpha H_{\alpha\nu}-\partial_\nu\tr_m H/2$, removing
+the divergence and trace derivatives in the variation of twice
+the Ricci tensor. Commutations give just curvature terms.
+Thus the eikonal equations and \eqref{tr} imply
+\begin{equation}\label{lin}
+       |\partial^r P w|\le C_r N^{r-a},\qquad
+       |\partial^r w|\le C_r N^{r-a} .
+\end{equation}
+The extension by zero is smooth since the transported supports
+are compactly contained transversely.
+
+\begin{lem}\label{comparison}
+For any fixed integer $k_*\ge0$ there are exact smooth vacuum
+metrics $g_N=m+w+e$ on a neighborhood of $\Omega$, for all
+sufficiently large $N$, such that
+\[
+ \|e\|_{C^1}=o(1),\qquad
+ \sup_{|t|\le1}\|\partial^r e(t)\|_{L^2(B_{20})}
+                  \le C_r N^{r-1} N^{4-3a}
+                  \quad (1\le r\le k_*+2).
+\]
+In particular the derivative errors are $o(N^{r-a})$.
+\end{lem}
+
+We give the details. An ordinary small perturbation argument
+in a Sobolev norm of order above two would be inappropriate here
+since even the curvature energy will diverge as $N$ increases.
+
+\section{Exact initial data}
+
+Work on $B_{32}$ at $t=-1$, with $m$ chosen on a sufficiently
+large cylinder in Section 2. Use
+$K=-\Lie_n h/2$ in the usual sense of the projected Lie derivative.
+Write $\tau=\tr_h K$, $\sigma=K-\tau h/3$. Prescribe the trace-free
+perturbation
+\[
+          D=-N^{1-a}\nu_0 A_0\cos(Nz).
+\]
+Use the conformal equations of \cite[Section 5]{A} with $\sigma$
+replaced by $\sigma+D$, leaving $h$ and $\tau$ unchanged. Thus
+with $U_0=(\phi-1,W)$, zero on the boundary, the new data are
+\[
+ h_*=\phi^4 h,\qquad
+ K_*=\phi^{-2}(\sigma+D+\Lie_h W)+\tau h_*/3 ,
+\]
+where $\Lie_h W$ denotes the trace-free symmetrized derivative
+with the normalization $\nabla_i W_j+\nabla_j W_i-
+(2/3)(\Div_h W)h_{ij}$.
+
+\subsection{Bounds for the elliptic correction}
+
+For the linearization at $D=0,U_0=0$ the diagonal operators are
+\[
+     -8\Delta_h+8|\sigma|^2+\tfrac83\tau^2,\qquad
+                         \Div_h\Lie_h .
+\]
+The full system is invertible $H^1_0\to H^{-1}$ by smallness of
+$\|h-I\|_\infty+\|\partial h\|_3+\|K\|_3$ on the fixed ball.
+Indeed the vector form is coercive up to sign by its flat symbol
+and $H^1_0\subset L^6$. The off-diagonal terms are small by
+H\"older's inequality with $L^3,L^2,L^6$ and, for the term with
+$d\tau$, integration by parts. The required smallness follows
+from the background construction. Since this background is now
+fixed and smooth, elliptic regularity also gives an inverse
+$L^4\to W^{2,4}\cap W^{1,4}_0$.
+
+The divergence of $D$ has no differentiated phase term since
+$A_0$ annihilates $(dz)^{\sharp_h}$. The residual at $U_0=0$ is
+a sum of smooth coefficients times $N^{1-a}\cos(Nz)$ and
+$N^{2-2a}\cos^2(Nz)$. Its $L^4$ size is $O(N^{1-a})$.
+The perturbation of the derivative in the last inverse estimate
+is $O(N^{1-a})$ and nonlinear estimates are uniform near zero
+since the vector equation has $\Div D$ as an additive source.
+Thus contraction gives a smooth solution of size $O(N^{1-a})$
+in $W^{2,4}$. It also satisfies
+\begin{equation}\label{ell}
+  \|U_0\|_{H^1}\le C R,\qquad
+  \|U_0\|_{H^{r+2}}\le C_r N^{r+1-a}\quad (r\ge0),
+  \qquad R=N^{2-2a}.
+\end{equation}
+Indeed the $H^{-1}$ residual is $O(N^{-a}+R)=O(R)$ by one
+integration by parts on the first harmonics. The remaining
+perturbation terms have small operator norm $H^1_0\to H^{-1}$
+after freezing one factor, since $W^{2,4}$ controls $C^1$.
+For higher orders the $H^r$ product estimate with one high norm
+and the remaining supremum norms gives \eqref{ell} by induction
+with the fixed smooth Dirichlet inverse. The only derivatives of
+$D$ outside its already simplified divergence enter through
+undifferentiated factors of $D$ in the scalar equation.
+
+\subsection{Matching the oscillatory wave}
+
+Choose lapse and shift as for $m$, enforcing $C=0$ on the initial
+slice as in \cite{A}. At the leading oscillatory order this gives
+precisely
+\[
+      w=0,\qquad
+      \nabla^m_n w=2N^{1-a}\nu_0 A_0\cos(Nz)+O(N^{-a}) .
+\]
+Indeed the spatial normal derivative is prescribed by $-2D$,
+and a pure normal derivative with tangential trace-free tensor
+satisfies the principal gauge equations with zero mixed and
+normal slots. This also follows by using an adapted orthonormal
+frame in the formula for the first variation of $C$. The derivative
+of the amplitudes in $w$ accounts for the displayed lower order
+term. For any fixed $l$ put
+\[
+        \nS{f}=\sum_{|\beta|\le l}N^{-|\beta|}
+                           \|\partial_y^\beta f\|_{L^2(\BB_t)} ,
+\]
+where $\BB_t$ denotes
+the ball of radius $32-3(t+1)$, $-1\le t\le1$.
+In these norms the initial error obeys
+\begin{equation}\label{init}
+                 \nS{(e,\partial e)}(-1)\le C R .
+\end{equation}
+In fact the scaled spatial norms of $U_0,\partial_y U_0$ are
+$O(R)$ by \eqref{ell}, with all their scaled derivatives of
+positive order $O(N^{-a})$ in $L^2$. The gauge prescription is
+smooth algebraic in the spatial first jet and $K_*$ with the
+fixed lapse and shift and their tangential derivatives. It is
+affine in the differentiated variables. Differences involving
+$D$ multiplied by $U_0$ obey the same bound since all scaled
+derivatives of $D$ are $O(N^{1-a})$ in supremum norm.
+This proves \eqref{init}.
+
+\section{Two estimates for the same error}
+
+Let $l\ge k_*+6$ and set
+\[
+ X(t)=\|e(t)\|_{L^2(\BB_t)},\qquad
+ Y(t)=\nS{(e,\partial e)},\qquad
+ T=N^{4-3a}=N^{2-a}R .
+\]
+Here $T$ is a size, independent of time. We bootstrap
+$X\le K_1R$, $Y\le K_1 T$ with a sufficiently large fixed $K_1$.
+Rescaling Sobolev on the uniformly regular balls gives
+\[
+       \|(e,\partial e)\|_\infty\le C N^{3/2}Y=o(1).
+\]
+The same estimate holds for their scaled spatial derivatives
+through order $l-2$. Thus the system is uniformly hyperbolic,
+the first derivatives of its principal coefficients are bounded,
+and the lateral flux on these shrinking balls is outgoing.
+
+\subsection{Undifferentiated error}
+
+Write the right side of \eqref{red} as
+$\partial_\mu F^\mu+F_0$, using the product rule on the second
+derivatives. Pointwise,
+\[
+        |F|+|F_0|\le C(|H|+|\partial H|)^2.
+\]
+Applying the fixed operator $P$ to $e$ adds $-P w$.
+By \eqref{lin} and the bootstrap we have on each slice
+\begin{align}
+ \|F\|_2+\|F_0\|_2+\|P w\|_2
+ &\le C\big(R+N^{1-a}Y+N^{3/2}Y^2+N^{-a}\big)
+   \le C R+o_{K_1}(R).\label{dualrhs}
+\end{align}
+The cross product uses the supremum norm on $w,\partial w$.
+In particular $N^{3/2}T^2/R=N^{15/2-4a}\to0$.
+
+Use duality for $P$ to conclude
+\begin{equation}\label{low}
+                 X\le C R+o_{K_1}(R).
+\end{equation}
+For detail, at time $t$ solve the backward adjoint with zero
+value and time derivative an arbitrary smooth compactly supported
+test of $L^2$ norm one in $\BB_t$. The principal time coefficient
+was normalized to one. Its solution is supported within the
+earlier balls by finite propagation and bounded in $H^1$ with
+time derivative bounded in $L^2$ by the smooth linear energy
+estimate, independently of the test. Integration by parts
+against $P e$ produces the desired pairing at $t$. The bottom
+terms use \eqref{init}, and the divergence term uses
+\eqref{dualrhs} in the integral and for its bottom trace.
+Its top boundary term vanishes. This proves \eqref{low}
+without differentiating a rough coefficient twice.
+
+\subsection{Scaled derivative estimate}
+
+Keep $B(H)\partial\partial'e$ on the principal side.
+The lower right side for $e$ has scaled $H^l$ norm bounded by
+\begin{equation}\label{highrhs}
+          C\left(R+Y+N^{2-a}X\right).
+\end{equation}
+Indeed
+$\nS{e}\le X+C N^{-1}Y$.
+Every scaled derivative through fixed order of $\partial^2 w$
+is $O(N^{2-a})$ in supremum norm. Thus
+$B(H)\partial\partial' w$ contributes at most
+$C N^{2-a}(N^{-a}+X+N^{-1}Y)$, using
+$\nS{B(H)}\le C(N^{-a}+\nS{e})$.
+The first derivative products in $Q$ obey
+$C(R+N^{1-a}Y+N^{3/2}Y^2)$, with the same estimates for lower
+terms. These product bounds follow by Leibniz and the scaled
+Sobolev inequality. For a smooth coefficient depending on $H$,
+one uses the ordinary composition estimate after rescaling, or
+the chain rule with all but the highest factors in scaled
+supremum norms.
+
+Commuting $N^{-|\beta|}\partial_y^\beta$ through the principal
+operator costs $CY$ in $L^2$. Here is a detailed count. A
+positive-order scaled derivative of a coefficient through order
+$l-2$ is bounded in supremum norm by
+\[
+          C N^{-1}(1+N^{1-a}+N^{3/2}Y).
+\]
+For order $l-1,l$ the same bound with $Y$ in place of $N^{3/2}Y$
+holds in $L^2$. In the latter case separate the part obtained at
+$e=0$, which is $O(N^{-1})$ in supremum norm at every fixed
+positive order. For the difference the bound is $C N^{-1}Y$
+in $L^2$, by differentiating once before using scaled norms
+on $\partial e$. Terms where that derivative hits a background
+factor also obey this bound. The other factor in the commutator
+is a spatial derivative of $\partial e$, with at most $l-1$
+scaled derivatives. It costs $NY$ in $L^2$ or, when at most one
+scaled derivative remains, $C N^{5/2}Y$ in supremum norm.
+The product is controlled since $N^{3/2}Y=o(1)$.
+There is no second time derivative to commute on the right.
+
+The wave energy identity with \eqref{init} and
+\eqref{highrhs} now gives
+\[
+       Y(t)\le C R+C\int_{-1}^t
+                              (Y(s)+N^{2-a}X(s))\dd s .
+\]
+Thus $Y\le C T+o_{K_1}(T)$ by \eqref{low}. Choose $K_1$
+large first and then $N$ large. Ordinary smooth continuation
+at each fixed $N$, with a margin in the regions, closes the
+bootstrap for the full slab. The constraints and initial gauge
+give vanishing normal derivative of $C$ by the normal Einstein
+equations. Contracted Bianchi gives the homogeneous wave equation
+for $C$, so these metrics solve the vacuum equations.
+
+The estimates on $\partial e$ include mixed derivatives with
+one time derivative. Higher time derivatives obey the same
+scaled bounds by the normalized equations. More explicitly,
+in a bound for $(N^{-1}\partial)^\beta\partial e$ with
+$|\beta|\le l$ replace a pair of time derivatives by the
+principal terms with a spatial derivative, and the lower
+right side with one extra factor $N^{-1}$. Induct on the
+number of time derivatives at each total order. The principal
+terms have fewer time derivatives on each factor, and
+differentiated coefficients are estimated by the preceding
+bounds and spatial Sobolev using two spare spatial derivatives
+on low factors. The lower terms with $\partial^2 w$ use
+\eqref{lin} for all spacetime derivatives. Equivalently one
+first obtains each additional time derivative at the cost of one
+spatial order in the scaled spatial estimates. This proves
+Lemma~\ref{comparison}.
+
+\section{Measuring vacuum curvature}
+
+For a characteristic covector $\xi$ and symmetric polarization
+$A$ satisfying $A(\xi^{\sharp_m},\cdot)=0$, $\tr_m A=0$, write
+\[
+  \mathcal R(\xi,A)_{abcd}=
+  \tfrac12(\xi_a\xi_c A_{bd}+\xi_b\xi_d A_{ac}
+              -\xi_a\xi_d A_{bc}-\xi_b\xi_c A_{ad}).
+\]
+With $q_m=m+2n^\flat\otimes n^\flat$, $\nu=|\xi(n)|$,
+$|A|_{\rm sc}^2=A_{ab}A^{ab}$ using $m$ to raise indices,
+\begin{equation}\label{symbol}
+     |\xi^{\otimes k}\otimes\mathcal R(\xi,A)|_{q_m}^2
+                         =2^{k+2}\nu^{2k+4}|A|_{\rm sc}^2 .
+\end{equation}
+Indeed one can add terms $\xi\otimes b+b\otimes\xi$ with
+$b(\xi^{\sharp_m})=0$ to arrange $A(n,\cdot)=0$. This leaves
+$\mathcal R$ and $|A|_{\rm sc}^2$ unchanged. To see existence,
+take $b(n)=-A(n,n)/(2\xi(n))$ and
+$b=(-A(n,\cdot)-b(n)\xi)/\xi(n)$.
+In an orthonormal frame $A$ then lies on the two transverse
+directions, while $\xi$ lies on the other two and has squared
+positive norm $2\nu^2$. The four terms in the symbol are
+orthogonal there, giving \eqref{symbol}.
+
+For $0\le k\le k_*$, Lemma~\ref{comparison} gives on each slice
+in $L^2(B_{20})$
+\begin{align}
+ N^{-(k+2-a)}\nabla_{g_N}^k\Rm(g_N)
+  ={}&\sum_{\epsilon=\pm1}\epsilon\,
+     \xi_\epsilon^{\otimes k}\otimes
+       \mathcal R(\xi_\epsilon,A_\epsilon)
+       \sin(NS_\epsilon+k\pi/2)+o(1).\label{lead}
+\end{align}
+We use the fully covariant curvature. Its second derivative part
+is the constant coefficient linear expression in the metric.
+The leading terms follow by differentiating the phases.
+To check the errors, the first jets of $g_N$ with up to $k_*$
+scaled derivatives are bounded in supremum norm by the proof
+of the lemma. This also holds for smooth functions of those jets.
+In components $\nabla^k\Rm$ beyond the leading ordinary $(k+2)$nd
+derivatives is a sum of products of derivatives of first jets
+and smooth coefficients with at most $k$ more differentiations
+in total. This costs $O(N^k)=o(N^{k+2-a})$. Fixed smooth
+background terms and the error in the ordinary $(k+2)$nd
+derivatives have the required size. Norm and volume coefficients
+converge uniformly to those of $m$.
+
+At the bottom the two leading symbols in \eqref{lead} are
+orthogonal, including when $k=0$. In the frame used for
+\eqref{symbol}, both polarizations are $A_0$ and
+$\xi_+,\xi_-$ are orthogonal in $q_m$. On the top ball only the
+first tube contributes. The squared sine factors tend weakly
+to $1/2$ on the two slices, by one integration by parts since
+the spatial phase differentials never vanish on the supports.
+It follows that
+\begin{align}
+ \lim_{N\to\infty} N^{-2(k+2-a)}\sE_k(g_N,-1,20)
+ &=2^{k+2}\int_U\nu_0^{2k+4}|A_0|_{\rm sc}^2\dmu_{m,-1},\nonumber\\
+ \lim_{N\to\infty} N^{-2(k+2-a)}\sE_k(g_N,1,2)
+ &=2^{k+1}\int_{B_2}\nu_+^{2k+4}|A_+|_{\rm sc}^2\dmu_{m,1}.
+ \label{limits}
+\end{align}
+The intensity obeys
+$\Div_m(|A_+|_{\rm sc}^2 L_+)=0$ by \eqref{tr}. Integrating
+over tubes from arbitrary subpatches of $U$ shows
+\[
+   P_+(1,\cdot)^*
+            \big(\nu_+|A_+|_{\rm sc}^2\dmu_{m,1}\big)
+                     =\nu_0|A_0|_{\rm sc}^2\dmu_{m,-1}.
+\]
+The orientation of $L_+$ is immaterial since the same absolute
+normal component is used on both slices. Hence the quotient
+of the top and bottom limits in \eqref{limits} is at least
+\begin{equation}\label{factor}
+                         \tfrac12 G^{2k+3}.
+\end{equation}
+The bottom limit is strictly positive, and $k+2-a>0$ even
+at $k=0$. The constant and all lower energies in the denominator
+of \eqref{ratio} therefore have zero scaled limit.
+
+Finally $g_N\to m$ in $C^1(\Omega)$, so also in the norms in
+\eqref{close}. Take $G\to\infty$ with the background errors
+tending to zero and $k_*\to\infty$, taking $N$ sufficiently
+large at every step for \eqref{factor} up to a fixed factor
+for all the finitely many orders considered. This proves
+Theorem~\ref{main}.
+
+\section{Implication for a continuation argument}
+
+The estimate fails even with a margin in the initial domain that
+dominates the entire domain of dependence of the top ball. The
+loss survives measuring the full curvature tensor and, separately,
+any prescribed finite order of its covariant derivatives. For
+example the first derivative energy used in \cite{O} can gain a
+factor of order at least $G^5$ on such backgrounds. Thus
+eliminating singular spacelike exits by a linear energy estimate
+based solely on metric oscillation and critical first derivative
+smallness would require a false estimate. The logarithmic
+dependence on the running energy in arguments such as \cite{O}
+is a different matter. Our examples have no prescribed bound on
+the incoming curvature energy, and give no conclusion about the
+global generic behavior of smooth asymptotically flat vacuum data.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{A} Companion paper,
+\emph{Unbounded null amplification in smooth vacuum near Minkowski
+space}, \texttt{amplifier.tex}.
+\bibitem{O} Companion paper, \emph{Metric oscillation at a
+spacelike vacuum exit}, \texttt{osgood.tex}.
+\end{thebibliography}
+\end{document}
