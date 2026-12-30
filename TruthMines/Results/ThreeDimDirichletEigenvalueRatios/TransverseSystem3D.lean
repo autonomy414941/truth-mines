@@ -31,49 +31,51 @@ set_option autoImplicit false
 
 open TruthMines.DirichletEigenvalueRatioBounds
 
+open TruthMines.Core.Verification
+
 namespace TruthMines.ThreeDimDirichletEigenvalueRatios
 
 /-- Three-dimensional transverse-averaged gradient inner-product form ($m_{\mathrm{tr}} = 2$):
 for `.yAxis, .yAxis`, `G_{ij}^{YY} = (1 / 2) * (traceFactor(β, i, j) * M_{ij} - G_{ij}^{XX})`. -/
 def derivForm3D {F : Type} [Field F] (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) :
-    SparseForm F :=
-  let xx : SparseForm F := SparseForm.ofVar (idxGxx i j)
+    SparseAffineForm 29 F :=
+  let xx : SparseAffineForm 29 F := SparseAffineForm.ofVar (idxGxx i j)
   if a ≠ b then
-    SparseForm.ofVar (idxGxy i j)
+    SparseAffineForm.ofVar (idxGxy i j)
   else
     match a with
     | .xAxis => xx
     | .yAxis =>
-      SparseForm.smul ((1 / 2 : ℚ) : F)
-        (SparseForm.sub (SparseForm.smul ((traceFactor beta i j : ℚ) : F) (massForm i j)) xx)
+      SparseAffineForm.smul ((1 / 2 : ℚ) : F)
+        (SparseAffineForm.sub (SparseAffineForm.smul ((traceFactor beta i j : ℚ) : F) (massForm i j)) xx)
 
 /-- 11-slot $\mathcal{H} = L^2(\Omega; \mathbb{R}^2)$ Gram entry form in 3D. -/
 def gramSlotForm3D {F : Type} [Field F] (beta : ℚ) (x : F) :
-    GramSlot → GramSlot → SparseForm F
+    GramSlot → GramSlot → SparseAffineForm 29 F
   | .F i, .F j => massForm i j
-  | .F i, .P j a | .P j a, .F i => SparseForm.ofVar (idxX1 i j a)
-  | .F _, .Q _ _ | .Q _ _, .F _ => SparseForm.zero
-  | .F i, .U | .U, .F i => if i.val = 0 then SparseForm.zero else SparseForm.ofVar idxC
-  | .P i a, .P j b => SparseForm.ofVar (idxX2 i j a b)
+  | .F i, .P j a | .P j a, .F i => SparseAffineForm.ofVar (idxX1 i j a)
+  | .F _, .Q _ _ | .Q _ _, .F _ => SparseAffineForm.zero
+  | .F i, .U | .U, .F i => if i.val = 0 then SparseAffineForm.zero else SparseAffineForm.ofVar idxC
+  | .P i a, .P j b => SparseAffineForm.ofVar (idxX2 i j a b)
   | .P i a, .Q j b | .Q j b, .P i a =>
       if a = b then
         let coeff : ℚ := -modeExp beta j / (modeExp beta i + modeExp beta j)
-        SparseForm.smul (coeff : F) (massForm i j)
+        SparseAffineForm.smul (coeff : F) (massForm i j)
       else
-        SparseForm.zero
-  | .P i a, .U | .U, .P i a => SparseForm.ofVar (idxR i a)
+        SparseAffineForm.zero
+  | .P i a, .U | .U, .P i a => SparseAffineForm.ofVar (idxR i a)
   | .Q i a, .Q j b => derivForm3D beta i j a b
   | .Q i a, .U | .U, .Q i a =>
       if i.val = 0 then
-        SparseForm.smul ((1 - x) / 2) (SparseForm.ofVar (idxR ⟨0, by decide⟩ a))
+        SparseAffineForm.smul ((1 - x) / 2) (SparseAffineForm.ofVar (idxR ⟨0, by decide⟩ a))
       else
-        SparseForm.smul (-1) (SparseForm.ofVar (idxH a))
-  | .U, .U => SparseForm.ofConst 1
+        SparseAffineForm.smul (-1) (SparseAffineForm.ofVar (idxH a))
+  | .U, .U => SparseAffineForm.ofConst 1
 
-def gram11Entry3D {F : Type} [Field F] (beta : ℚ) (x : F) (r s : Fin 11) : SparseForm F :=
+def gram11Entry3D {F : Type} [Field F] (beta : ℚ) (x : F) (r s : Fin 11) : SparseAffineForm 29 F :=
   gramSlotForm3D beta x (decodeGramSlot r) (decodeGramSlot s)
 
-def grad2Entry3D {F : Type} [Field F] (beta : ℚ) (r s : Fin 2) : SparseForm F :=
+def grad2Entry3D {F : Type} [Field F] (beta : ℚ) (r s : Fin 2) : SparseAffineForm 29 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
   let axR := if r.val = 0 then FrameAxis.xAxis else FrameAxis.yAxis
@@ -105,6 +107,6 @@ def SatisfiesTransverseSystem3D
   (∀ form ∈ sys.inequalities, 0 ≤ form.eval v)
 
 theorem derivForm3D_xAxis {F : Type} [Field F] (beta : ℚ) (i j : ModeIdx) :
-    derivForm3D (F := F) beta i j .xAxis .xAxis = SparseForm.ofVar (idxGxx i j) := rfl
+    derivForm3D (F := F) beta i j .xAxis .xAxis = SparseAffineForm.ofVar (idxGxx i j) := rfl
 
 end TruthMines.ThreeDimDirichletEigenvalueRatios

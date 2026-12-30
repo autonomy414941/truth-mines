@@ -35,11 +35,13 @@ open scoped BigOperators
 open MeasureTheory Set
 open TruthMines.DirichletEigenvalueRatioBounds
 
+open TruthMines.Core.Verification
+
 namespace TruthMines.ThreeDimDirichletEigenvalueRatios
 
 noncomputable section
 
-/-! ### Mode-index helper, affine averaging of `SparseForm`, and $\mathcal{H} = L^2(\Omega; \mathbb{R}^2)$ PSD Gram matrices -/
+/-! ### Mode-index helper, affine averaging of `SparseAffineForm 29`, and $\mathcal{H} = L^2(\Omega; \mathbb{R}^2)$ PSD Gram matrices -/
 
 private lemma modeIdx_cases {P : ModeIdx → Prop} (h0 : P 0) (h1 : P 1) (i : ModeIdx) : P i := by
   fin_cases i
@@ -67,9 +69,9 @@ private lemma foldr_avg_terms (l : List (Fin 29 × ℝ)) (v1 v2 : Fin 29 → ℝ
     simp only [List.foldr_cons, ih]
     ring
 
-lemma sparseForm_eval_avg (f : SparseForm ℝ) (v1 v2 : Fin 29 → ℝ) :
+lemma sparseForm_eval_avg (f : SparseAffineForm 29 ℝ) (v1 v2 : Fin 29 → ℝ) :
     f.eval (fun k => (1 / 2) * (v1 k + v2 k)) = (1 / 2) * (f.eval v1 + f.eval v2) := by
-  unfold SparseForm.eval
+  unfold SparseAffineForm.eval
   rw [foldr_avg_terms]
   ring
 
@@ -661,14 +663,14 @@ lemma massForm_eval_pairMoments {beta : ℚ} (hbeta : 1 < beta) (P : SinglePairF
       ∫ p, S.modeFun beta i p * S.modeFun beta j p := by
   unfold massForm
   induction i using modeIdx_cases <;> induction j using modeIdx_cases
-  · simp only [↓reduceIte, SparseForm.eval_ofConst]
+  · simp only [↓reduceIte, SparseAffineForm.eval_ofConst]
     rw [← S.modeFun_norm_sq hbeta 0]; congr 1; ext p; ring
   · have h01 : (0 : ModeIdx) ≠ 1 := by decide
-    simp only [h01, ↓reduceIte, SparseForm.eval_ofVar, pairMoments_idxM]
+    simp only [h01, ↓reduceIte, SparseAffineForm.eval_ofVar, pairMoments_idxM]
   · have h10 : (1 : ModeIdx) ≠ 0 := by decide
-    simp only [h10, ↓reduceIte, SparseForm.eval_ofVar, pairMoments_idxM]
+    simp only [h10, ↓reduceIte, SparseAffineForm.eval_ofVar, pairMoments_idxM]
     congr 1; ext p; ring
-  · simp only [↓reduceIte, SparseForm.eval_ofConst]
+  · simp only [↓reduceIte, SparseAffineForm.eval_ofConst]
     rw [← S.modeFun_norm_sq hbeta 1]; congr 1; ext p; ring
 
 lemma massForm_eval_trueMoments3D {beta : ℚ} (hbeta : 1 < beta) (F : TransverseFrame3D)
@@ -1062,15 +1064,15 @@ lemma derivForm3D_eval_trueMoments3D {beta : ℚ} (hbeta : 1 < beta) (F : Transv
   dsimp only
   split_ifs with hab
   · unfold trueMoments3D
-    rw [SparseForm.eval_ofVar, S.pairMoments_idxGxy beta F.pair1 i j hab,
+    rw [SparseAffineForm.eval_ofVar, S.pairMoments_idxGxy beta F.pair1 i j hab,
       S.pairMoments_idxGxy beta F.pair2 i j hab]
   · push Not at hab
     subst hab
     cases a
-    · rw [SparseForm.eval_ofVar, S.trueMoments3D_idxGxx]
+    · rw [SparseAffineForm.eval_ofVar, S.trueMoments3D_idxGxx]
       have hd : S.frameDirDeriv F.pair2 .xAxis = S.frameDirDeriv F.pair1 .xAxis := rfl
       rw [hd]; ring
-    · simp only [SparseForm.eval_smul, SparseForm.eval_sub, SparseForm.eval_ofVar,
+    · simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar,
         S.massForm_eval_trueMoments3D hbeta F i j, S.trueMoments3D_idxGxx]
       have htot := (S.mode_grad_integrals hbeta F.pair1 i j .xAxis .xAxis).1
       push_cast
@@ -1122,10 +1124,10 @@ theorem gramSlotForm3D_eval_trueMoments3D {beta : ℚ} (hbeta : 1 < beta) (F : T
       cases s2 with
       | F j => simpa [gramSlotForm3D, gramVecPair] using S.massForm_eval_pairMoments hbeta P i j
       | P j a =>
-        simp only [gramSlotForm3D, SparseForm.eval_ofVar, S.pairMoments_idxX1 beta P i j a, gramVecPair]
+        simp only [gramSlotForm3D, SparseAffineForm.eval_ofVar, S.pairMoments_idxX1 beta P i j a, gramVecPair]
         congr 1; ext p; ring
       | Q j a =>
-        simp only [gramSlotForm3D, SparseForm.eval_zero, gramVecPair]
+        simp only [gramSlotForm3D, SparseAffineForm.eval_zero, gramVecPair]
         exact (S.mode_product_ibp hbeta P i j a a).1.symm
       | U =>
         induction i using modeIdx_cases
@@ -1134,21 +1136,21 @@ theorem gramSlotForm3D_eval_trueMoments3D {beta : ℚ} (hbeta : 1 < beta) (F : T
     | P i a =>
       cases s2 with
       | F j =>
-        simp only [gramSlotForm3D, SparseForm.eval_ofVar, S.pairMoments_idxX1 beta P j i a, gramVecPair]
+        simp only [gramSlotForm3D, SparseAffineForm.eval_ofVar, S.pairMoments_idxX1 beta P j i a, gramVecPair]
         congr 1; ext p; ring
       | P j b => simpa [gramSlotForm3D, gramVecPair] using S.pairMoments_idxX2 beta P i j a b
       | Q j b =>
         simp only [gramSlotForm3D, gramVecPair]
         rw [(S.mode_product_ibp hbeta P i j a b).2]
         by_cases hab : a = b
-        · simp only [hab, ↓reduceIte, SparseForm.eval_smul, S.massForm_eval_pairMoments hbeta P i j]
+        · simp only [hab, ↓reduceIte, SparseAffineForm.eval_smul, S.massForm_eval_pairMoments hbeta P i j]
           push_cast; ring
         · simp [hab]
       | U => simpa [gramSlotForm3D, gramVecPair] using S.pairMoments_idxR beta P i a
     | Q i a =>
       cases s2 with
       | F j =>
-        simp only [gramSlotForm3D, SparseForm.eval_zero, gramVecPair]
+        simp only [gramSlotForm3D, SparseAffineForm.eval_zero, gramVecPair]
         have h0 := (S.mode_product_ibp hbeta P j i a a).1
         rw [← h0]; congr 1; ext p; ring
       | P j b =>
@@ -1163,7 +1165,7 @@ theorem gramSlotForm3D_eval_trueMoments3D {beta : ℚ} (hbeta : 1 < beta) (F : T
         rw [hcomm, hibp]
         by_cases hba : b = a
         · subst hba
-          simp only [↓reduceIte, SparseForm.eval_smul, S.massForm_eval_pairMoments hbeta P j i]
+          simp only [↓reduceIte, SparseAffineForm.eval_smul, S.massForm_eval_pairMoments hbeta P j i]
           push_cast; ring
         · simp [hba]
       | Q j b => exact False.elim (hnot ⟨i, j, a, b, rfl, rfl⟩)
@@ -1175,26 +1177,26 @@ theorem gramSlotForm3D_eval_trueMoments3D {beta : ℚ} (hbeta : 1 < beta) (F : T
       cases s2 with
       | F j =>
         induction j using modeIdx_cases
-        · simp only [gramSlotForm3D, Fin.val_zero, ↓reduceIte, SparseForm.eval_zero, gramVecPair, modeFun_zero]
+        · simp only [gramSlotForm3D, Fin.val_zero, ↓reduceIte, SparseAffineForm.eval_zero, gramVecPair, modeFun_zero]
           have heq : (fun p : Space3 => S.u2 p * S.u1 p) = fun p => S.u1 p * S.u2 p := by ext p; ring
           rw [heq, S.orth_u1_u2]
-        · simp only [gramSlotForm3D, Fin.val_one, one_ne_zero, ↓reduceIte, SparseForm.eval_ofVar,
+        · simp only [gramSlotForm3D, Fin.val_one, one_ne_zero, ↓reduceIte, SparseAffineForm.eval_ofVar,
             S.pairMoments_idxC, gramVecPair]
           congr 1; ext p; ring
       | P j a =>
-        simp only [gramSlotForm3D, SparseForm.eval_ofVar, S.pairMoments_idxR beta P j a, gramVecPair]
+        simp only [gramSlotForm3D, SparseAffineForm.eval_ofVar, S.pairMoments_idxR beta P j a, gramVecPair]
         congr 1; ext p; ring
       | Q j a =>
         induction j using modeIdx_cases
-        · simp only [gramSlotForm3D, Fin.val_zero, ↓reduceIte, SparseForm.eval_smul,
-            SparseForm.eval_ofVar, gramVecPair]
+        · simp only [gramSlotForm3D, Fin.val_zero, ↓reduceIte, SparseAffineForm.eval_smul,
+            SparseAffineForm.eval_ofVar, gramVecPair]
           rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl, S.gram_Q0_U_eq beta P a]
           congr 1; ext p; ring
-        · simp only [gramSlotForm3D, Fin.val_one, one_ne_zero, ↓reduceIte, SparseForm.eval_smul,
-            SparseForm.eval_ofVar, gramVecPair, S.gram_Q1_U_eq hbeta P a]
+        · simp only [gramSlotForm3D, Fin.val_one, one_ne_zero, ↓reduceIte, SparseAffineForm.eval_smul,
+            SparseAffineForm.eval_ofVar, gramVecPair, S.gram_Q1_U_eq hbeta P a]
           congr 1; ext p; ring
       | U =>
-        simp only [gramSlotForm3D, SparseForm.eval_ofConst, gramVecPair]
+        simp only [gramSlotForm3D, SparseAffineForm.eval_ofConst, gramVecPair]
         rw [← S.norm_sq_u2]; congr 1; ext p; ring
   by_cases hQQ : ∃ i j a b, s1 = .Q i a ∧ s2 = .Q j b
   · rcases hQQ with ⟨i, j, a, b, rfl, rfl⟩
@@ -1260,7 +1262,7 @@ private lemma pair_mixed3_psd {beta : ℚ} (hbeta : 1 < beta) (P : SinglePairFra
   rw [hrw_int]
   fin_cases r <;> fin_cases s <;>
     dsimp [mixed3Entry, cFac] <;>
-    simp only [SparseForm.eval_ofVar, S.pairMoments_idxM, S.pairMoments_idxX1,
+    simp only [SparseAffineForm.eval_ofVar, S.pairMoments_idxM, S.pairMoments_idxX1,
       S.pairMoments_idxX2, modeFun_zero, modeFun_one] <;>
     refine congrArg (integral volume) (funext fun p => by ring)
 
@@ -1517,7 +1519,7 @@ theorem shiftedEnergyForm_eval_pairMoments {beta : ℚ} (hbeta : 1 < beta) (P : 
   rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
       show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
   simp only [Fin.val_zero, ↓reduceIte, Fin.val_one, one_ne_zero,
-    SparseForm.eval_add, SparseForm.eval_smul, SparseForm.eval_ofVar]
+    SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
   push_cast
   ring
 
@@ -1945,7 +1947,7 @@ theorem exists_true_moments_satisfying_transverse_system3D
       rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
           show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
       simp only [Fin.val_zero, ↓reduceIte, Fin.val_one, one_ne_zero,
-        SparseForm.eval_add, SparseForm.eval_smul, SparseForm.eval_ofVar]
+        SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
       dsimp only [v1, v2]
       rw [S'.pairMoments_idxX2 beta F.pair1 0 0 .xAxis .xAxis,
           S'.pairMoments_idxX2 beta F.pair2 0 0 .xAxis .xAxis,
@@ -1962,21 +1964,21 @@ theorem exists_true_moments_satisfying_transverse_system3D
       rfl
     rw [havg, h12]; ring
   have hineqX_bdd : ∀ ph : ℚ, p ≤ (ph : ℝ) →
-      0 ≤ (SparseForm.add (shiftedEnergyForm (F := ℝ) beta gamma .xAxis t)
-        (SparseForm.smul (t - x)
+      0 ≤ (SparseAffineForm.add (shiftedEnergyForm (F := ℝ) beta gamma .xAxis t)
+        (SparseAffineForm.smul (t - x)
           (chordForm C.pLo ph
-            (SparseForm.add
-              (SparseForm.smul (gamma.1 : ℝ) (SparseForm.ofVar (idxR ⟨0, by decide⟩ .xAxis)))
-              (SparseForm.smul (gamma.2 : ℝ) (SparseForm.ofVar (idxR ⟨1, by decide⟩ .xAxis))))))).eval v := by
+            (SparseAffineForm.add
+              (SparseAffineForm.smul (gamma.1 : ℝ) (SparseAffineForm.ofVar (idxR ⟨0, by decide⟩ .xAxis)))
+              (SparseAffineForm.smul (gamma.2 : ℝ) (SparseAffineForm.ofVar (idxR ⟨1, by decide⟩ .xAxis))))))).eval v := by
     intro ph hph
     have he := S'.shiftedEnergyForm_eval_pairMoments hbeta F.pair1 gamma .xAxis t
     have hch := chord_ge_sq3 hpLo hph
     have hmul := mul_le_mul_of_nonneg_left hch htx_pos.le
-    rw [SparseForm.eval_add, hshiftX_eq t]
+    rw [SparseAffineForm.eval_add, hshiftX_eq t]
     rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
         show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
-    simp only [chordForm, SparseForm.eval_add, SparseForm.eval_sub, SparseForm.eval_smul,
-      SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+    simp only [chordForm, SparseAffineForm.eval_add, SparseAffineForm.eval_sub, SparseAffineForm.eval_smul,
+      SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
     dsimp only [ΦX, dΦX, φX0, φX1, dφX0, dφX1, x, p, v, v1] at hrrX he hmul ⊢
     linarith
   have hineqX_tail : 0 ≤ (shiftedEnergyForm (F := ℝ) beta gamma .xAxis x).eval v := by
@@ -1991,11 +1993,11 @@ theorem exists_true_moments_satisfying_transverse_system3D
     linarith
   -- (3) Trial function `f_1` giving `(W)`
   have hineqW :
-      0 ≤ (SparseForm.add
-        (SparseForm.add
-          (SparseForm.smul (t - 1) (chordForm C.mLo C.mHi (SparseForm.ofVar idxM)))
-          (SparseForm.smul (t - x) (chordForm C.cLo C.cHi (SparseForm.ofVar idxC))))
-        (SparseForm.ofConst (((traceFactor beta ⟨1, by decide⟩ ⟨1, by decide⟩ : ℚ) : ℝ) - t))).eval v := by
+      0 ≤ (SparseAffineForm.add
+        (SparseAffineForm.add
+          (SparseAffineForm.smul (t - 1) (chordForm C.mLo C.mHi (SparseAffineForm.ofVar idxM)))
+          (SparseAffineForm.smul (t - x) (chordForm C.cLo C.cHi (SparseAffineForm.ofVar idxC))))
+        (SparseAffineForm.ofConst (((traceFactor beta ⟨1, by decide⟩ ⟨1, by decide⟩ : ℚ) : ℝ) - t))).eval v := by
     have hrrW := S'.rayleigh_lam3_normalized hf1 ht3'
     have he11 := (S'.mode_grad_integrals hbeta F.pair1 1 1 .xAxis .xAxis).1
     have hnorm1 : ∫ q, S'.modeFun beta 1 q * S'.modeFun beta 1 q = 1 := by
@@ -2009,8 +2011,8 @@ theorem exists_true_moments_satisfying_transverse_system3D
     have hm_ch := mul_le_mul_of_nonneg_left (chord_ge_sq3 hmLo hmHi) ht1_pos.le
     have hc_ch := mul_le_mul_of_nonneg_left (chord_ge_sq3 hcLo hcHi) htx_pos.le
     rw [show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
-    simp only [chordForm, SparseForm.eval_add, SparseForm.eval_sub, SparseForm.eval_smul,
-      SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+    simp only [chordForm, SparseAffineForm.eval_add, SparseAffineForm.eval_sub, SparseAffineForm.eval_smul,
+      SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
     dsimp only [m, c, x] at hrrW hm_ch hc_ch ⊢
     linarith
   -- (4) Assemble `SatisfiesTransverseSystem3D`
@@ -2022,7 +2024,7 @@ theorem exists_true_moments_satisfying_transverse_system3D
       rw [hv_def, sparseForm_eval_avg] <;>
       rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
           show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl] <;>
-      simp only [SparseForm.eval_add, SparseForm.eval_smul, SparseForm.eval_ofVar]
+      simp only [SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
     · dsimp only [v1, v2] at he1_1 he1_2; linarith
     · dsimp only [v1, v2] at he2_1 he2_2; linarith
     · have h12_0 : v2 (idxX1 0 0 .xAxis) = v1 (idxX1 0 0 .xAxis) := by
@@ -2042,16 +2044,16 @@ theorem exists_true_moments_satisfying_transverse_system3D
       · exact hineqW
       · rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
             show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
-        simp only [SparseForm.eval_sub, SparseForm.eval_add, SparseForm.eval_smul,
-          SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+        simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_add, SparseAffineForm.eval_smul,
+          SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hpLo]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hmLo]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hmHi]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hcLo]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hcHi]
     | some ph =>
       rw [hphi] at hmem hpHi
@@ -2062,21 +2064,21 @@ theorem exists_true_moments_satisfying_transverse_system3D
       · exact hineqW
       · rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
             show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
-        simp only [SparseForm.eval_sub, SparseForm.eval_add, SparseForm.eval_smul,
-          SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+        simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_add, SparseAffineForm.eval_smul,
+          SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hpLo]
       · rw [show (⟨0, by decide⟩ : ModeIdx) = 0 from rfl,
             show (⟨1, by decide⟩ : ModeIdx) = 1 from rfl]
-        simp only [SparseForm.eval_sub, SparseForm.eval_add, SparseForm.eval_smul,
-          SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+        simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_add, SparseAffineForm.eval_smul,
+          SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hpHi]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hmLo]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hmHi]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hcLo]
-      · simp only [SparseForm.eval_sub, SparseForm.eval_ofVar, SparseForm.eval_ofConst]
+      · simp only [SparseAffineForm.eval_sub, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_ofConst]
         linarith [hcHi]
 
 /-- Master bridge theorem from `TransverseIntervalCertified` to a strict 3D third-to-first
