@@ -1,0 +1,6 @@
+p 13 parameters 6 matchings 26 phase counts {(1, 0): 26} adjoint and dualities checked
+p 19 parameters 12 matchings 26 phase counts {(1, 0): 13, (-1, 0): 13} adjoint and dualities checked
+p 31 parameters 24 matchings 26 phase counts {(1, 0): 13, (-1, 0): 13} adjoint and dualities checked
+p 37 parameters 30 matchings 26 phase counts {(1, 0): 26} adjoint and dualities checked
+p 43 parameters 36 matchings 26 phase counts {(1, 0): 13, (-1, 0): 13} adjoint and dualities checked
+Kummer model comparisons 2808
