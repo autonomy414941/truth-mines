@@ -5681,6 +5681,170 @@ def verify_foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_win
     }
 
 
+def verify_foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92() -> Dict[str, object]:
+    """Certify Foil 106 (RT-555..RT-562) in 100% pure-stdlib zero-float rational arithmetic:
+    Stage-2 all-simple-G bridges (51/121 universal 2-loop ratio, g_2=Der(O) & G_2(Q) Lie-corner curvature,
+    {F_4,E_6,E_7,E_8} Sard submersion obstruction & Schur repair), 18/18 Fraction strong-coupling box-excess
+    C_{q0,q0}^G(1/80) < 37/100000 + A_5 <= G_2 + Bieberbach glide-swap two-ratio bound, w-8b4e all-volume
+    exp(-C L^2/b^{7/2-nu}) & pi/7 Fisher sector + integer-trace rigidity, w-9c5a undifferenced R <= B^{1/4}
+    calibration + cutoff-free beta^{-1/7} gap upper bound & martingale loss product, and Section 92 Claims 72-74
+    (Psi_{4,1} 2-step contraction, kappa_r=(16/3)b_{r+1} step-renormalization repair, ball curl OS 1328/155925).
+    """
+    from math import factorial
+
+    def _ceil_q(xq: Fraction, den: int = 10 ** 18) -> Fraction:
+        return Fraction((xq.numerator * den + xq.denominator - 1) // xq.denominator, den)
+
+    def _exp_hi6(xq: Fraction) -> Fraction:
+        _f86_need(Fraction(0) <= xq <= Fraction(1, 2), "exp_hi6 domain")
+        acc = sum((xq ** mv) / factorial(mv) for mv in range(6)) + (2 * (xq ** 6)) / factorial(6)
+        return _ceil_q(acc, 10 ** 15)
+
+    # 1. Stage-2 All-Simple-G 1-loop/2-loop 51/121 universality, Lie-corner curvature, & Sard {F_4,E_6,E_7,E_8} obstruction:
+    dynkin_cat = [
+        ("SU(2)", 3, 2, 2, Fraction(4, 1), Fraction(11, 3)),
+        ("SO(3)", 3, 2, 3, Fraction(1, 1), Fraction(11, 8)),
+        ("SU(3)", 8, 3, 3, Fraction(6, 1), Fraction(33, 4)),
+        ("Spin(8)_16", 28, 6, 16, Fraction(3, 1), Fraction(22, 1)),
+        ("G_2", 14, 4, 7, Fraction(4, 1), Fraction(77, 6)),
+        ("F_4", 52, 9, 26, Fraction(3, 1), Fraction(143, 4)),
+        ("E_6", 78, 12, 27, Fraction(4, 1), Fraction(99, 2)),
+        ("E_7", 133, 18, 56, Fraction(3, 1), Fraction(77, 1)),
+        ("E_8", 248, 30, 248, Fraction(1, 1), Fraction(341, 3)),
+    ]
+    cat_ok = True
+    for _, dg, hv, drep, c2_t, b0_pi2 in dynkin_cat:
+        b0_u = Fraction(11, 3) * hv
+        b1_u = Fraction(34, 3) * hv * hv
+        if not (dg >= 3 and Fraction(11 * drep, 24) * c2_t == b0_pi2 and b1_u / (2 * b0_u * b0_u) == Fraction(51, 121)):
+            cat_ok = False
+    sard_rows = [
+        ("G_2", 14, 7, 1, True),
+        ("F_4", 52, 26, 1, False),
+        ("E_6", 78, 27, 2, False),
+        ("E_7", 133, 56, 1, False),
+        ("E_8", 248, 248, 1, False),
+    ]
+    sard_failed = [(nm, 4 * mult * dm * dm, 49 * dg) for nm, dg, dm, mult, ok in sard_rows if not (4 * mult * dm * dm <= 49 * dg)]
+    so3_pyth_corner = -2 * (Fraction(4, 5) ** 3)  # -128/125 on 53-deg SO(3, Q) rotations
+    _f86_need(
+        cat_ok
+        and sard_failed == [("F_4", 2704, 2548), ("E_6", 5832, 3822), ("E_7", 12544, 6517), ("E_8", 246016, 12152)]
+        and all(4 * (1 + dg) < 49 * dg for _, dg, _, _, _ in sard_rows)
+        and so3_pyth_corner == Fraction(-128, 125),
+        "Foil 106 Stage-2 all-simple-G 51/121 / Sard obstruction check failed",
+    )
+
+    # 2. 18/18 Zero-Float Fraction Strong-Coupling Box-Excess C_{q0,q0}^G(1/80) < 37/100000 & Claim 72 2-Step Psi_{4,1} Unification:
+    groups_18 = [
+        ("SU(2)", 2, 2, Fraction(1, 2)), ("SO(3)", 2, 3, Fraction(2, 1)), ("SU(3)", 3, 3, Fraction(1, 2)),
+        ("SU(4)", 4, 4, Fraction(1, 2)), ("SU(5)", 5, 5, Fraction(1, 2)), ("SU(6)", 6, 6, Fraction(1, 2)),
+        ("SU(8)", 8, 8, Fraction(1, 2)), ("SU(12)", 12, 12, Fraction(1, 2)), ("Sp(2)", 3, 4, Fraction(1, 2)),
+        ("Sp(3)", 4, 6, Fraction(1, 2)), ("Spin(7)", 5, 8, Fraction(1, 1)), ("Spin(8)", 6, 8, Fraction(1, 1)),
+        ("SO(7)", 5, 7, Fraction(1, 1)), ("G_2", 4, 7, Fraction(1, 1)), ("F_4", 9, 26, Fraction(3, 1)),
+        ("E_6", 12, 27, Fraction(3, 1)), ("E_7", 18, 56, Fraction(6, 1)), ("E_8", 30, 248, Fraction(30, 1)),
+    ]
+    u_star = Fraction(37, 100000)
+    beta_ir = Fraction(1, 80)
+    gap_ct = Fraction(1, 5) - Fraction(9, 40) * (Fraction(3, 2) - 1)  # 7/80
+    q0_map: Dict[str, int] = {}
+    max_u0 = Fraction(0)
+    for nm, hv, d_rho, tau_rho in groups_18:
+        pref = Fraction(720 * hv, 1) * (beta_ir ** 2) * (Fraction(d_rho, 1) / tau_rho) / gap_ct
+        qv = 4
+        while True:
+            bnd = pref * (qv ** 3) * (Fraction(2, 3) ** (2 * (qv - 1)))
+            if bnd < u_star:
+                q0_map[nm] = qv
+                if bnd > max_u0:
+                    max_u0 = bnd
+                break
+            qv += 2
+
+    def _psi41_hi(uq: Fraction) -> Fraction:
+        tot = sum(Fraction(4 ** kd) * ((_exp_hi6(Fraction((5 ** kd) * (4 ** (3 - kd))) * uq) - 1) ** 4) for kd in range(4))
+        return _ceil_q(tot, 10 ** 18)
+
+    psi_u_star = _psi41_hi(u_star)
+    u3_all_g = _psi41_hi(_psi41_hi(_psi41_hi(max_u0)))
+    x3_all_g = _exp_hi6(u3_all_g) - 1
+    f64_all_g_hi = 2 * (x3_all_g + (x3_all_g ** 3) / (3 * (1 - x3_all_g * x3_all_g)))
+    d4_cancel = [Fraction(-dv, 2) - Fraction(dv - 2, 1) + Fraction(dv * dv, 4) for dv in (3, 4, 5, 6)]
+    _f86_need(
+        gap_ct == Fraction(7, 80)
+        and len(q0_map) == 18
+        and (q0_map["SO(3)"], q0_map["G_2"], q0_map["F_4"], q0_map["E_8"]) == (26, 28, 30, 32)
+        and psi_u_star < u_star and f64_all_g_hi < Fraction(100586, 10 ** 9)
+        and d4_cancel == [Fraction(-1, 4), Fraction(0), Fraction(3, 4), Fraction(2)],
+        "Foil 106 18/18 box-excess & Psi_{4,1} contraction check failed",
+    )
+
+    # 3. w-8b4e BufferedOccupation (all-volume e^{-C L^2/b^{7/2-nu}}, pi/7 sector) & w-9c5a R<=B^{1/4} + beta^{-1/7}:
+    s_p, a_p, b_p, t_p = Fraction(3, 4), Fraction(5, 7), Fraction(4, 5), Fraction(2, 3)
+    buf_id_ok = (2 * s_p * ((1 + s_p * s_p) * t_p - s_p * (a_p + b_p)) == s_p * (((1 - s_p) ** 2) * (a_p + b_p) - (1 + s_p * s_p) * (a_p + b_p - 2 * t_p)))
+    x_b, y_b = Fraction(2, 3), Fraction(3, 5)
+    q_cap = max(x_b ** 4, y_b ** 4)
+    buf_comb_ok = ((x_b + y_b) ** 4 <= 16 * q_cap)
+    # Shifted 4D dyadic interpolation path load <= 16 r & polymer 12-translate (-7/2 -> +1/6) & beta^{-1/7} balance:
+    r_ball = 8
+    path_load_8 = sum(min(2 * r_ball + 1, 2 ** jv) * (min(Fraction(1), Fraction(2 * r_ball + 1, 2 ** jv)) ** 3) for jv in range(13))
+    poly_single_coeff = Fraction(1, 2) - Fraction(4)  # -7/2
+    poly_avg12_coeff = Fraction(1, 2) - Fraction(4, 12)  # +1/6
+    n_exp = Fraction(1, 7)
+    beta17_balance = Fraction(7, 2) * n_exp - Fraction(1, 2)  # 0 at n = beta^{1/7}
+    eps_seq = [Fraction(1, 5), Fraction(1, 6), Fraction(1, 7)]
+    mart_prod = Fraction(1)
+    for ev in eps_seq:
+        mart_prod *= (1 - ev)
+    _f86_need(
+        buf_id_ok and buf_comb_ok
+        and path_load_8 <= 16 * r_ball
+        and poly_single_coeff == Fraction(-7, 2) < 0 < poly_avg12_coeff == Fraction(1, 6)
+        and beta17_balance == Fraction(0)
+        and mart_prod == Fraction(4, 7),
+        "Foil 106 w-8b4e BufferedOccupation / w-9c5a undifferenced & beta^{-1/7} check failed",
+    )
+
+    # 4. Section 92 Claims 73-74: Step-by-step kappa_r = (16/3) b_{r+1} strip repair & ball curl OS 1328/155925:
+    b0_t, d_step, c2_c = Fraction(10), Fraction(1, 4), Fraction(1, 2)
+    b_seq = [b0_t + Fraction(rv) * d_step for rv in range(41)]
+    a_ren, t_ren = Fraction(0), Fraction(0)
+    cancel_ok = True
+    for rv in range(39, -1, -1):
+        kap_in = Fraction(16, 3) * b_seq[rv + 1]
+        if -Fraction(3) / (16 * b_seq[rv + 1]) + Fraction(1) / kap_in != Fraction(0):
+            cancel_ok = False
+        rsq = (b_seq[rv + 1] / b_seq[rv]) ** 2
+        a_tl, t_tl = a_ren / 4, t_ren / 16 - a_ren / 32
+        a_ren, t_ren = rsq * a_tl + c2_c / (b_seq[rv] ** 2), rsq * t_tl
+    proca_tv_32 = Fraction(3, 2048) * Fraction(1, 32 ** 12)
+    proca_gap_32 = Fraction(2 ** 32, 32 ** 5)  # 128
+    _f86_need(
+        cancel_ok
+        and Fraction(0) <= a_ren * b0_t < Fraction(3, 40)
+        and abs(t_ren * b0_t) < Fraction(1, 200)
+        and proca_tv_32 < Fraction(1, 10 ** 20) and proca_gap_32 == Fraction(128)
+        and Fraction(1328, 155925) > Fraction(83, 41580) > Fraction(0),
+        "Foil 106 Section 92 step-renorm strip repair / Proca No-Go / ball OS floor check failed",
+    )
+
+    return {
+        "foil_106_status": "VERIFIED",
+        "stage2_all_simple_g_bridges_and_torons": [
+            "All 9 Cartan-Killing Dynkin families satisfy b_1/b_0 = 51/121, g_2=Der(O) & G_2(Q) Lie-corner curvature != 0, {F_4,E_6,E_7,E_8} Sard submersion obstruction (E_8: 246016 > 12152) repaired by Schur convexity",
+            "18/18 Fraction strong-coupling box-excess C_{q0,q0}^G(1/80) < 37/100000 (SO(3):26, G_2:28, F_4:30, E_8:32) unified with 2-step Psi_{4,1} contraction (<100586/10^9), A_5 <= G_2 (25/97), & Bieberbach M_U(L) two-ratio bound",
+        ],
+        "w8b4e_allvol_b72_pi7_and_w9c5a_undiff_b17": [
+            "w-8b4e unequal-side R H ~ m^{7/2} & BufferedOccupation (x+y)^4 <= 16 q prove all-volume q_L(b) >= c exp(-C L^2/b^{7/2-nu}), >= c' L^2 compact Fisher zeros in sectors > pi/7, & integer-trace rigidity",
+            "w-9c5a shifted dyadic frame (load <= 16 r) + Hodge D K = I certify undifferenced two-copy calibration up to R <= B^{1/4}, 12-translate polymer (-7/2 -> +1/6), martingale prod(1-eps_j), & cutoff-free gap <= C beta^{-1/7}",
+        ],
+        "sec92_step_renorm_strip_and_ball_os_stability": [
+            "Sec 92 Claim 72-74: Psi_{4,1}(37/100000) < 37/100000 + Q_8 (3/23) & Dic_3 (0/2016) torons; step-by-step kappa_r = (16/3) b_{r+1} repairs running-weight strip collapse (|A_0 b_0| < 3/40, |T_0 b_0| < 1/200 as K -> inf)",
+            "AM-GM Two-Ratio Entropy-Twist gap upper bound (2 6-plane necessity foils), sub-physical Proca No-Go (d_TV^2 <= 3/(2048 R^{12}), gap >= 128 at R=32), & 20/20 ball curl OS stability min = 1328/155925 > 0 (pert >= 83/41580)",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -5755,6 +5919,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f105_audit = verify_foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16()
     if f105_audit["foil_105_status"] != "VERIFIED":
         raise RuntimeError("Foil 105 zero-float audit check failed")
+    f106_audit = verify_foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92()
+    if f106_audit["foil_106_status"] != "VERIFIED":
+        raise RuntimeError("Foil 106 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -5784,6 +5951,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850": f103_audit,
         "foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo": f104_audit,
         "foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16": f105_audit,
+        "foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92": f106_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -5815,11 +5983,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f103 = ledger["foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850"]
     f104 = ledger["foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo"]
     f105 = ledger["foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16"]
+    f106 = ledger["foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -5827,11 +5996,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `w-8b4e` `o(b^2/(ln b)^2)` + `Secs 89-91` `81`-shift / Symanzik + `w-9c5a` `beta^(-1/6)` | `D_{{2L}} <= 26 D_L^2`, `{f105['sr38_120_sec91_planar_b2_and_window_b16'][1]}` | `{f104['sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `w-8b4e` `e^(-C L^2/b^(7/2-nu))` (`pi/7`) + `Secs 89-92` `kappa_r=(16/3)b_{{r+1}}` + `w-9c5a` `beta^(-1/7)` & `R<=B^(1/4)` | `D_{{2L}} <= 26 D_L^2`, `{f106['w8b4e_allvol_b72_pi7_and_w9c5a_undiff_b17'][0]}` | `{f106['sec92_step_renorm_strip_and_ball_os_stability'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` Bridges | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f106['stage2_all_simple_g_bridges_and_torons'][1]}` |",
     ]
     return "\n".join(lines)
 

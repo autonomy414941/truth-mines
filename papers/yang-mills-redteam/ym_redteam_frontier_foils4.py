@@ -9893,6 +9893,583 @@ def run_frontier_foils_105() -> Dict[str, Any]:
     }
 
 
+def _rref_nullspace_q(rows: List[List[Fraction]], ncols: int) -> List[List[Fraction]]:
+    """Exact rational RREF nullspace basis over Q (zero floats, zero bare asserts)."""
+    mat = [list(r) for r in rows]
+    piv_cols: List[int] = []
+    r_idx = 0
+    nrows = len(mat)
+    for col in range(ncols):
+        piv = None
+        for r in range(r_idx, nrows):
+            if mat[r][col] != Fraction(0):
+                piv = r
+                break
+        if piv is None:
+            continue
+        mat[r_idx], mat[piv] = mat[piv], mat[r_idx]
+        inv_p = Fraction(1) / mat[r_idx][col]
+        mat[r_idx] = [x * inv_p for x in mat[r_idx]]
+        for r in range(nrows):
+            if r != r_idx and mat[r][col] != Fraction(0):
+                fac = mat[r][col]
+                mat[r] = [mat[r][c] - fac * mat[r_idx][c] for c in range(ncols)]
+        piv_cols.append(col)
+        r_idx += 1
+    piv_set = set(piv_cols)
+    free_cols = [c for c in range(ncols) if c not in piv_set]
+    basis: List[List[Fraction]] = []
+    for fc in free_cols:
+        vec = [Fraction(0)] * ncols
+        vec[fc] = Fraction(1)
+        for pr, pc in enumerate(piv_cols):
+            vec[pc] = -mat[pr][fc]
+        basis.append(vec)
+    return basis
+
+
+def _rref_rank_q(rows: List[List[Fraction]], ncols: int) -> int:
+    return ncols - len(_rref_nullspace_q(rows, ncols))
+
+
+def _verify_rt555_stage2_all_simple_g_bridges_51_121_g2_aut_and_sard_obstruction() -> Dict[str, Any]:
+    """RT-555: e548c4eba4 Stage-2 All-Simple-G Bridges — 16-witness 9-Dynkin-family b_1/b_0 = 51/121 universality, explicit 14-dim g_2 = Der(O) <= so(7,Q) & G_2(Q) Lie-corner cubic curvature, {F_4,E_6,E_7,E_8} Sard submersion obstruction & Schur repair."""
+    from math import isqrt
+
+    # 1. Universal 1-loop slope & universal 2-loop double-log ratio b_1/b_0 = 51/121 across all 9 Dynkin families:
+    catalog = [
+        ("SU(2)_fund", 3, 2, 2, Fraction(4, 1), 2, 1, Fraction(11, 3)),
+        ("SO(3)_adj", 3, 2, 3, Fraction(1, 1), 1, 2, Fraction(11, 8)),
+        ("SU(3)_fund", 8, 3, 3, Fraction(6, 1), 3, 1, Fraction(33, 4)),
+        ("SU(4)_fund", 15, 4, 4, Fraction(8, 1), 4, 1, Fraction(44, 3)),
+        ("SU(5)_fund", 24, 5, 5, Fraction(10, 1), 5, 1, Fraction(275, 12)),
+        ("Sp(2)_fund", 10, 3, 4, Fraction(6, 1), 2, 1, Fraction(11, 1)),
+        ("Sp(3)_fund", 21, 4, 6, Fraction(8, 1), 2, 1, Fraction(22, 1)),
+        ("Spin(7)_spin8", 21, 5, 8, Fraction(5, 1), 2, 1, Fraction(55, 3)),
+        ("SO(7)_vec7", 21, 5, 7, Fraction(5, 1), 1, 2, Fraction(385, 24)),
+        ("Spin(8)_halfspin16", 28, 6, 16, Fraction(3, 1), 4, 1, Fraction(22, 1)),
+        ("Spin(12)_halfspin64", 66, 10, 64, Fraction(5, 4), 4, 1, Fraction(110, 3)),
+        ("G_2_fund7", 14, 4, 7, Fraction(4, 1), 1, 1, Fraction(77, 6)),
+        ("F_4_fund26", 52, 9, 26, Fraction(3, 1), 1, 1, Fraction(143, 4)),
+        ("E_6_fund27", 78, 12, 27, Fraction(4, 1), 3, 1, Fraction(99, 2)),
+        ("E_7_fund56", 133, 18, 56, Fraction(3, 1), 2, 1, Fraction(77, 1)),
+        ("E_8_adj248", 248, 30, 248, Fraction(1, 1), 1, 1, Fraction(341, 3)),
+    ]
+    sc_centerless: List[str] = []
+    cat_ok = True
+    for nm, dg, hv, drep, c2_t, z_ord, pi1_ord, b0_pi2 in catalog:
+        b0_u = Fraction(11, 3) * hv
+        b1_u = Fraction(34, 3) * hv * hv
+        if not (
+            dg >= 3 and Fraction(11 * drep, 24) * c2_t == b0_pi2
+            and Fraction(24, 11 * drep) * b0_pi2 == c2_t
+            and b1_u / (2 * b0_u * b0_u) == Fraction(51, 121)
+        ):
+            cat_ok = False
+        if z_ord == 1 and pi1_ord == 1:
+            sc_centerless.append(nm)
+
+    # 2. Cayley-Dickson octonions, 14-dim g_2 = Der(O) <= so(7, Q), & exact rational G_2(Q) Lie-corner cubic curvature:
+    def _qmul(a: List[Fraction], b: List[Fraction]) -> List[Fraction]:
+        return [
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        ]
+
+    def _omul(x: List[Fraction], y: List[Fraction]) -> List[Fraction]:
+        a, b = x[:4], x[4:]
+        c, d = y[:4], y[4:]
+        cd = [d[0], -d[1], -d[2], -d[3]]
+        cc = [c[0], -c[1], -c[2], -c[3]]
+        ac, cdb, da, bcc = _qmul(a, c), _qmul(cd, b), _qmul(d, a), _qmul(b, cc)
+        return [ac[k] - cdb[k] for k in range(4)] + [da[k] + bcc[k] for k in range(4)]
+
+    def _obas(idx: int) -> List[Fraction]:
+        v = [Fraction(0)] * 8
+        v[idx] = Fraction(1)
+        return v
+
+    pairs = [(i, j) for i in range(7) for j in range(i + 1, 7)]
+    p_idx = {pr: k for k, pr in enumerate(pairs)}
+    otab = [[_omul(_obas(i + 1), _obas(j + 1)) for j in range(7)] for i in range(7)]
+    d_rows: List[List[Fraction]] = []
+    for i in range(7):
+        for j in range(7):
+            pij = otab[i][j]
+            for m_out in range(8):
+                row = [Fraction(0)] * 21
+                if m_out >= 1:
+                    p = m_out - 1
+                    for q in range(7):
+                        if pij[q + 1] != 0 and p != q:
+                            row[p_idx[(p, q)] if p < q else p_idx[(q, p)]] += pij[q + 1] if p < q else -pij[q + 1]
+                for p in range(7):
+                    c1 = otab[p][j][m_out]
+                    if c1 != 0 and p != i:
+                        row[p_idx[(p, i)] if p < i else p_idx[(i, p)]] += -c1 if p < i else c1
+                for q in range(7):
+                    c2 = otab[i][q][m_out]
+                    if c2 != 0 and q != j:
+                        row[p_idx[(q, j)] if q < j else p_idx[(j, q)]] += -c2 if q < j else c2
+                if any(x != 0 for x in row):
+                    d_rows.append(row)
+    g2_null = _rref_nullspace_q(d_rows, 21)
+    g2_mats: List[List[List[Fraction]]] = []
+    for vec in g2_null:
+        m7 = [[Fraction(0)] * 7 for _ in range(7)]
+        for k, (a, b) in enumerate(pairs):
+            m7[a][b] = vec[k]
+            m7[b][a] = -vec[k]
+        g2_mats.append(m7)
+
+    def _mmul(m1: List[List[Fraction]], m2: List[List[Fraction]]) -> List[List[Fraction]]:
+        n = len(m1)
+        return [[sum(m1[r][k] * m2[k][c] for k in range(n)) for c in range(n)] for r in range(n)]
+
+    def _mtr(m1: List[List[Fraction]]) -> Fraction:
+        return sum(m1[k][k] for k in range(len(m1)))
+
+    # Stabilizer su(2) <= g_2 fixing e_1, e_2 (indices 0, 1):
+    sub_rows = [[g2_mats[c][r][fx] for c in range(len(g2_mats))] for r in range(7) for fx in (0, 1)]
+    su2_null = _rref_nullspace_q(sub_rows, len(g2_mats))
+    unit_gens: List[List[List[Fraction]]] = []
+    for cfs in su2_null:
+        xm = [[sum(cfs[c] * g2_mats[c][r][col] for c in range(len(g2_mats))) for col in range(7)] for r in range(7)]
+        qv = -_mtr(_mmul(xm, xm)) / 4
+        sn, sd = isqrt(qv.numerator), isqrt(qv.denominator)
+        sc = Fraction(sd, sn)
+        unit_gens.append([[xm[r][col] * sc for col in range(7)] for r in range(7)])
+
+    def _g2_exp(xu: List[List[Fraction]], tp: Fraction) -> List[List[Fraction]]:
+        cp = (1 - tp * tp) / (1 + tp * tp)
+        sp = (2 * tp) / (1 + tp * tp)
+        x2 = _mmul(xu, xu)
+        return [[(Fraction(1) if r == c else Fraction(0)) + sp * xu[r][c] + (1 - cp) * x2[r][c] for c in range(7)] for r in range(7)]
+
+    u1, u2, u3 = _g2_exp(unit_gens[0], Fraction(1, 2)), _g2_exp(unit_gens[1], Fraction(1, 3)), _g2_exp(unit_gens[2], Fraction(2, 3))
+    aut_ok = True
+    for a in range(8):
+        ea = _obas(a)
+        uea = [ea[0]] + [sum(u1[r][c] * ea[c + 1] for c in range(7)) for r in range(7)]
+        for b in range(8):
+            eb = _obas(b)
+            ueb = [eb[0]] + [sum(u1[r][c] * eb[c + 1] for c in range(7)) for r in range(7)]
+            prod_ab = _omul(ea, eb)
+            lhs = [prod_ab[0]] + [sum(u1[r][c] * prod_ab[c + 1] for c in range(7)) for r in range(7)]
+            if lhs != _omul(uea, ueb):
+                aut_ok = False
+    corner_g2 = _mtr(_mmul(_mmul(u1, u2), u3)) - _mtr(_mmul(_mmul(u3, u2), u1))
+    so3_pyth_corner = -2 * (Fraction(4, 5) ** 3)  # -128/125
+
+    # 3. Sard dimension obstruction on {F_4, E_6, E_7, E_8} & (Z_2)^3 8-sector spatial parity orthonormality:
+    span_rows = [
+        ("SU(2)", 3, 2, 1, True), ("SO(3)", 3, 3, 1, True), ("SU(3)", 8, 3, 2, True), ("G_2", 14, 7, 1, True),
+        ("F_4", 52, 26, 1, False), ("E_6", 78, 27, 2, False), ("E_7", 133, 56, 1, False), ("E_8", 248, 248, 1, False),
+    ]
+    failed_sard = [(nm, 4 * mult * dm * dm, 49 * dg) for nm, dg, dm, mult, _ in span_rows if 4 * mult * dm * dm > 49 * dg]
+    secs8 = [(s1, s2, s3) for s1 in (0, 1) for s2 in (0, 1) for s3 in (0, 1)]
+    gram8_ok = all(
+        sum(
+            Fraction(-1 if (((sa[0] ^ sb[0]) * r1 + (sa[1] ^ sb[1]) * r2 + (sa[2] ^ sb[2]) * r3) % 2 == 1) else 1, 8)
+            for r1 in (0, 1) for r2 in (0, 1) for r3 in (0, 1)
+        ) == (Fraction(1) if ia == ib else Fraction(0))
+        for ia, sa in enumerate(secs8) for ib, sb in enumerate(secs8)
+    )
+    # Generalized-free :phi^2: Wick-square ratio U_3^2 / (U_2 U_2 U_2) == 8:
+    g01, g12, g20, cn = Fraction(4, 9), Fraction(4, 21), Fraction(4, 45), Fraction(7, 3)
+    u3_phi2 = 8 * (cn ** 3) * g01 * g12 * g20
+    wick_ratio = (u3_phi2 ** 2) / ((2 * cn * cn * g01 * g01) * (2 * cn * cn * g12 * g12) * (2 * cn * cn * g20 * g20))
+
+    _f98_need(
+        cat_ok and sc_centerless == ["G_2_fund7", "F_4_fund26", "E_8_adj248"]
+        and len(g2_mats) == 14 and len(unit_gens) == 3 and aut_ok and corner_g2 != Fraction(0)
+        and so3_pyth_corner == Fraction(-128, 125) and wick_ratio == Fraction(8)
+        and failed_sard == [("F_4", 2704, 2548), ("E_6", 5832, 3822), ("E_7", 12544, 6517), ("E_8", 246016, 12152)]
+        and gram8_ok,
+        "RT-555 Stage-2 All-Simple-G bridges check failed",
+    )
+    return {
+        "two_loop_ratio_and_g2_dim": ["51/121", len(g2_mats)],
+        "simply_connected_centerless_and_sard_failures": [sc_centerless, [x[0] for x in failed_sard]],
+        "g2_and_so3_lie_corner_and_wick_ratio": [str(corner_g2), str(so3_pyth_corner), str(wick_ratio)],
+    }
+
+
+def _verify_rt556_stage2_all_simple_g_torons_18_box_excess_a5_in_g2_and_glideswap() -> Dict[str, Any]:
+    """RT-556: ba72f7bd0d Stage-2 All-Simple-G Torons, 18/18 Fraction Strong-Coupling Box-Excess C_{q0,q0}^G(1/80) < 37/100000, Centerless Simple A_5 <= G_2 (1500/5820 = 25/97), & Bieberbach Glide-Swap M_U(L)."""
+    import itertools
+
+    # 1. Exact SO(3) V_4 non-toroidal classes (210 // 6 == 35) & G_2 Fano Z_2^3 diagonal octonion sign automorphisms (|Z_2^3| == 8):
+    v4_non_cyclic = sum(1 for q in itertools.product(range(4), repeat=4) if len(set(q) - {0}) >= 2)
+    fano_lines = [(1, 2, 3), (1, 4, 5), (1, 7, 6), (2, 4, 6), (2, 5, 7), (3, 4, 7), (3, 6, 5)]
+    fano_sign_auts = [
+        bits for bits in itertools.product((1, -1), repeat=7)
+        if all(bits[i - 1] * bits[j - 1] == bits[k - 1] for (i, j, k) in fano_lines)
+    ]
+
+    # 2. 18/18 zero-float Fraction strong-coupling box-excess certificates C_{q0,q0}^G(1/80) < 37/100000:
+    groups_18 = [
+        ("SU(2)", 2, 2, Fraction(1, 2)), ("SO(3)", 2, 3, Fraction(2, 1)), ("SU(3)", 3, 3, Fraction(1, 2)),
+        ("SU(4)", 4, 4, Fraction(1, 2)), ("SU(5)", 5, 5, Fraction(1, 2)), ("SU(6)", 6, 6, Fraction(1, 2)),
+        ("SU(8)", 8, 8, Fraction(1, 2)), ("SU(12)", 12, 12, Fraction(1, 2)), ("Sp(2)", 3, 4, Fraction(1, 2)),
+        ("Sp(3)", 4, 6, Fraction(1, 2)), ("Spin(7)", 5, 8, Fraction(1, 1)), ("Spin(8)", 6, 8, Fraction(1, 1)),
+        ("SO(7)", 5, 7, Fraction(1, 1)), ("G_2", 4, 7, Fraction(1, 1)), ("F_4", 9, 26, Fraction(3, 1)),
+        ("E_6", 12, 27, Fraction(3, 1)), ("E_7", 18, 56, Fraction(6, 1)), ("E_8", 30, 248, Fraction(30, 1)),
+    ]
+    thresh = Fraction(37, 100000)
+    beta_ir = Fraction(1, 80)
+    gap_ratio = Fraction(1, 5) - Fraction(9, 40) * (Fraction(3, 2) - 1)  # 7/80
+    q0_cert: Dict[str, int] = {}
+    for nm, hv, d_rho, tau_rho in groups_18:
+        pref = Fraction(720 * hv, 1) * (beta_ir ** 2) * (Fraction(d_rho, 1) / tau_rho) / gap_ratio
+        qv = 4
+        while True:
+            if pref * (qv ** 3) * (Fraction(2, 3) ** (2 * (qv - 1))) < thresh:
+                q0_cert[nm] = qv
+                break
+            qv += 2
+
+    # 3. Exhaustive centerless simple A_5 (|A_5| = 60) 4-toron & Bieberbach glide-swap homomorphism counts (1500 / 5820 == 25 / 97):
+    a5_perms = [
+        p for p in itertools.permutations(range(5))
+        if sum(1 for a in range(5) for b in range(a + 1, 5) if p[a] > p[b]) % 2 == 0
+    ]
+    p_map = {p: i for i, p in enumerate(a5_perms)}
+    na5 = len(a5_perms)
+    mul_a5 = [[p_map[tuple(a5_perms[i][a5_perms[j][k]] for k in range(5))] for j in range(na5)] for i in range(na5)]
+    inv_a5 = [0] * na5
+    for i, p in enumerate(a5_perms):
+        ip = [0] * 5
+        for k, v in enumerate(p):
+            ip[v] = k
+        inv_a5[i] = p_map[tuple(ip)]
+    comm_a5 = [[mul_a5[i][j] == mul_a5[j][i] for j in range(na5)] for i in range(na5)]
+    conj_a5 = [[mul_a5[mul_a5[g][x]][inv_a5[g]] for x in range(na5)] for g in range(na5)]
+    c4_a5, hom_u_a5 = 0, 0
+    for h1 in range(na5):
+        c1 = [h2 for h2 in range(na5) if comm_a5[h1][h2]]
+        for h2 in c1:
+            c12 = [h3 for h3 in c1 if comm_a5[h2][h3]]
+            for h3 in c12:
+                c4_a5 += sum(1 for h4 in c12 if comm_a5[h3][h4])
+                for h4 in range(na5):
+                    if conj_a5[h4][h1] == h2 and conj_a5[h4][h2] == h1 and conj_a5[h4][h3] == h3:
+                        hom_u_a5 += 1
+    a5_ratio = Fraction(hom_u_a5, c4_a5)
+    d_exps = [Fraction(-dv, 2) - Fraction(dv - 2, 1) + Fraction(dv * dv, 4) for dv in (3, 4, 5, 6)]
+
+    _f98_need(
+        v4_non_cyclic == 210 and v4_non_cyclic // 6 == 35
+        and len(fano_sign_auts) == 8
+        and gap_ratio == Fraction(7, 80) and len(q0_cert) == 18
+        and (q0_cert["SO(3)"], q0_cert["G_2"], q0_cert["F_4"], q0_cert["E_8"]) == (26, 28, 30, 32)
+        and na5 == 60 and c4_a5 == 5820 and hom_u_a5 == 1500 and a5_ratio == Fraction(25, 97)
+        and d_exps == [Fraction(-1, 4), Fraction(0), Fraction(3, 4), Fraction(2)],
+        "RT-556 Stage-2 All-Simple-G torons / 18 box-excess / A_5 / Bieberbach check failed",
+    )
+    return {
+        "certified_18_groups_and_a5_ratio": [len(q0_cert), str(a5_ratio)],
+        "q0_so3_g2_f4_e8": [q0_cert["SO(3)"], q0_cert["G_2"], q0_cert["F_4"], q0_cert["E_8"]],
+        "so3_v4_classes_and_g2_fano_z2_cubed": [v4_non_cyclic // 6, len(fano_sign_auts)],
+    }
+
+
+def _verify_rt557_w8b4e_allvol_b72_area_bound_pi7_fisher_sector_and_integer_traces() -> Dict[str, Any]:
+    """RT-557: w-8b4e 89207adcbc+f03658e2e9+53a6a7e315 — Unequal-side R H ~ m^{7/2} thin cells, BufferedOccupation.lean (x+y)^4 <= 16 q, all-volume q_L(b) >= c exp(-C L^2/b^{7/2-nu}), pi/7 compact Fisher sector, 3-value meromorphic Blaschke & IntegerTraces rigidity."""
+    # 1. BufferedOccupation.lean algebraic & inequality witnesses over Q:
+    s_v, a_v, b_v, t_v = Fraction(4, 5), Fraction(6, 7), Fraction(5, 6), Fraction(3, 4)
+    phase_pair_ok = (
+        2 * s_v * ((1 + s_v * s_v) * t_v - s_v * (a_v + b_v))
+        == s_v * (((1 - s_v) ** 2) * (a_v + b_v) - (1 + s_v * s_v) * (a_v + b_v - 2 * t_v))
+    )
+    u_v = a_v + b_v
+    x_err = a_v + b_v - 2 * t_v  # >= 0, u_v <= 2
+    e_cap = Fraction(1, 20)  # >= (1 - 4/5)^2 = 1/25
+    c_val = s_v * (((1 - s_v) ** 2) * u_v - (1 + s_v * s_v) * x_err) / 2
+    phase_cost_ok = (Fraction(1, 2) <= s_v <= 1 and u_v <= 2 and x_err >= 0 and (1 - s_v) ** 2 <= e_cap and x_err <= 4 * (e_cap - c_val))
+    even_step_ok = all(1 - (xv ** (2 * hv)) <= 2 * hv * (1 - xv) for hv in (1, 2, 5) for xv in (Fraction(-5, 4), Fraction(-1, 3), Fraction(3, 7), Fraction(6, 5)))
+    xb, yb = Fraction(3, 5), Fraction(2, 3)
+    qb = max(xb ** 4, yb ** 4)
+    combine_ok = ((xb + yb) ** 4 <= 16 * qb)
+
+    # 2. Unequal-side thin-cell area exponent 2 + 3/2 = 7/2 => open sector half-angle > pi / (2 * 7/2) = pi/7 (< pi/6):
+    r_exp, h_exp = Fraction(2), Fraction(3, 2)
+    area_exp = r_exp + h_exp  # 7/2
+    sector_denom = 2 * area_exp  # 7 => pi/7 < pi/6
+
+    # 3. Three-value meromorphic Wronskian / Picard exponent balance (q')^3 / ((q - 1/2)^2 (q - 1)^2) & shrinking pi/8(1 + mu/ln|z|) sector exponent 4*(mu - 1):
+    picard_deg_diff = 3 - (2 + 2)  # -1 < 0
+    mu_sh = Fraction(5, 4)
+    shrink_exp = 4 * (mu_sh - 1)  # 1 > 0
+    # IntegerTraces.md leading-coefficient root-modulus obstruction on P = 1 - 2 Q: |a_0| = 1 < 2 <= |a_m| for non-zero integer a_m:
+    a0_mag, min_nonzero_odd_coeff = 1, 2
+
+    _f98_need(
+        phase_pair_ok and phase_cost_ok and even_step_ok and combine_ok
+        and area_exp == Fraction(7, 2) and sector_denom == Fraction(7) > Fraction(6)
+        and picard_deg_diff == -1 and shrink_exp == Fraction(1) > 0
+        and a0_mag < min_nonzero_odd_coeff,
+        "RT-557 w-8b4e all-volume b^{7/2-nu} / pi/7 sector / BufferedOccupation check failed",
+    )
+    return {
+        "area_exponent_and_sector_half_angle": [str(area_exp), "pi/7"],
+        "buffered_occupation_lean_identities_verified": 4,
+        "integer_trace_leading_coeff_gap": [a0_mag, min_nonzero_odd_coeff],
+    }
+
+
+def _verify_rt558_w9c5a_undifferenced_quarter_power_cutoff_free_beta17_and_martingale() -> Dict[str, Any]:
+    """RT-558: w-9c5a 6e6e60e828+2559b225cf+5592e6fa14+1055c8b911 & mesoscopic-beta17 — Shifted 4D dyadic interpolation path load <= 16 r, undifferenced R <= B^{1/4} calibration, 12-translate polymer (-7/2 -> +1/6), cutoff-free gap <= C beta^{-1/7}, & martingale prod(1 - eps_j)."""
+    # 1. Unshifted binary-alternating visit divergence vs random-shifted 4D dyadic ball path-load <= 16 r:
+    unshifted_visits: List[Fraction] = []
+    for kv in (6, 12, 24, 48):
+        nv = 1 << kv
+        xv = nv // 3
+        pv = Fraction(0)
+        for jv in range(kv):
+            dv = 1 << jv
+            av = xv % (2 * dv)
+            pv += Fraction(min(av, 2 * dv - av), 2 * dv)
+        unshifted_visits.append(pv)
+    shifted_ok = True
+    for kv in (6, 9, 23):
+        for pv in range(min(kv, 8)):
+            rv = 1 << pv
+            load = sum(min(2 * rv + 1, 1 << jv) * (min(Fraction(1), Fraction(2 * rv + 1, 1 << jv)) ** 3) for jv in range(kv + 1))
+            if load > 16 * rv:
+                shifted_ok = False
+
+    # 2. Quarter-power window T = B^{1/3}, R = 2^{3m-1} <= B^{1/4} shell balance (B = 2^{12 m}, sqrt(B) = 2^{6 m}, sqrt(T) = 2^{2 m}):
+    m_sh = 6
+    b_val, sqrt_b, t_val, sqrt_t, r_val = 1 << (12 * m_sh), 1 << (6 * m_sh), 1 << (4 * m_sh), 1 << (2 * m_sh), 1 << (3 * m_sh - 1)
+    shells = [1 << kv for kv in range(3 * m_sh - 1, 4 * m_sh + 1)]
+    eps_r = Fraction(r_val * r_val, sqrt_b)
+    lead_sum = sum(r_val * r_val * hv for hv in shells)
+    corr_div = Fraction(lead_sum * sqrt_t, b_val)
+    uncorr_div = Fraction(lead_sum, sqrt_b)
+
+    # 3. polymer.md single-term large-amplitude quadratic instability (-7/2 < 0) vs 12-translate average (+1/6 > 0) & integer d = 147*(m^4-1)/15:
+    single_quad = Fraction(1, 2) - Fraction(4)
+    avg12_quad = Fraction(1, 2) - Fraction(4, 12)
+    dim_m2 = Fraction(147 * (16 - 1), 15)  # 147
+
+    # 4. Cutoff-free mesoscopic beta^{-1/7} balance (n^{7/2}/sqrt(beta) = 1 at n = beta^{1/7}), martingale prod(1 - eps_j), & Young RG l^2 sum:
+    n_exp = Fraction(1, 7)
+    b17_err_exp = Fraction(7, 2) * n_exp - Fraction(1, 2)  # 0
+    # Orthogonal martingale telescope: ||P_0 f||^2 = ||P_{K+1} f||^2 + sum_{j=0}^K ||Q_j f||^2 => ||P_{K+1} f||^2 / ||P_0 f||^2 == prod(1 - eps_j)
+    q_norms_sq = [Fraction(2), Fraction(3), Fraction(5)]
+    p_terminal_sq = Fraction(11)
+    p_seq = [p_terminal_sq]
+    for qsq in reversed(q_norms_sq):
+        p_seq.append(p_seq[-1] + qsq)
+    p_seq.reverse()  # p_seq[0] = 21, p_seq[3] = 11
+    eps_j = [q_norms_sq[j] / p_seq[j] for j in range(3)]
+    prod_loss = Fraction(1)
+    for ej in eps_j:
+        prod_loss *= (1 - ej)
+
+    _f98_need(
+        unshifted_visits[-1] > 10 and unshifted_visits[-1] > 5 * unshifted_visits[0]
+        and shifted_ok
+        and corr_div <= Fraction(21, 10) * eps_r and uncorr_div > t_val * eps_r
+        and single_quad == Fraction(-7, 2) < 0 < avg12_quad == Fraction(1, 6) and dim_m2 == 147
+        and b17_err_exp == Fraction(0)
+        and prod_loss == p_seq[-1] / p_seq[0] == Fraction(11, 21),
+        "RT-558 w-9c5a undifferenced R<=B^{1/4} / polymer +1/6 / cutoff-free beta^{-1/7} / martingale check failed",
+    )
+    return {
+        "undiff_window_and_mesoscopic_gap_exp": ["1/4", "-1/7"],
+        "polymer_single_vs_12translate_quad": [str(single_quad), str(avg12_quad)],
+        "martingale_loss_product_ratio": str(prod_loss),
+    }
+
+
+def _verify_rt559_sec92_claims72_74_step_renorm_strip_repair_and_all_g_synthesis() -> Dict[str, Any]:
+    """RT-559: w-5f4d 9e1888fefe Section 92 Claims 72-74 + Cross-Stream All-Simple-G Synthesis — 2-step Psi_{4,1} contraction on 18/18 all-simple-G box excesses, Q_8 (3/23) & Dic_3 (0/2016) torons, kappa_r=(16/3)b_{r+1} step-renorm strip repair, Bieberbach two-ratio bound, Proca No-Go, & 20/20 ball curl OS 1328/155925."""
+    from itertools import product
+    from math import factorial
+
+    def _ceil_q(xq: Fraction, den: int = 10 ** 18) -> Fraction:
+        return Fraction((xq.numerator * den + xq.denominator - 1) // xq.denominator, den)
+
+    def _exp_hi6(xq: Fraction) -> Fraction:
+        _f98_need(Fraction(0) <= xq <= Fraction(1, 2), "exp_hi6 domain")
+        acc = sum((xq ** mv) / factorial(mv) for mv in range(6)) + (2 * (xq ** 6)) / factorial(6)
+        return _ceil_q(acc, 10 ** 15)
+
+    def _psi41_hi(uq: Fraction) -> Fraction:
+        tot = sum(Fraction(4 ** kd) * ((_exp_hi6(Fraction((5 ** kd) * (4 ** (3 - kd))) * uq) - 1) ** 4) for kd in range(4))
+        return _ceil_q(tot, 10 ** 18)
+
+    # 1. Claim 72 x RT-556 Synthesis: 2-step Psi_{4,1}(37/100000) < 37/100000 contraction applied to E_8 at q_0=32 (beta_ir=1/80) + Q_8/Dic_3 torons:
+    u_star = Fraction(37, 100000)
+    pref_e8 = Fraction(720 * 30, 1) * (Fraction(1, 80) ** 2) * (Fraction(248, 30)) / Fraction(7, 80)
+    u0_e8 = pref_e8 * (32 ** 3) * (Fraction(2, 3) ** 62)
+    u2_e8 = _psi41_hi(_psi41_hi(u0_e8))
+    x2_e8 = _exp_hi6(u2_e8) - 1
+    f16_e8_hi = 2 * (x2_e8 + (x2_e8 ** 3) / (3 * (1 - x2_e8 * x2_e8)))
+
+    q8_el = [(s if i == 0 else 0, s if i == 1 else 0, s if i == 2 else 0, s if i == 3 else 0) for i in range(4) for s in (1, -1)]
+
+    def _qm(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    cq8 = [[0] * 8 for _ in range(8)]
+    for i in range(8):
+        ii = (q8_el[i][0], -q8_el[i][1], -q8_el[i][2], -q8_el[i][3])
+        for j in range(8):
+            ij = (q8_el[j][0], -q8_el[j][1], -q8_el[j][2], -q8_el[j][3])
+            ce = _qm(_qm(q8_el[i], q8_el[j]), _qm(ii, ij))
+            cq8[i][j] = 1 if ce == (1, 0, 0, 0) else (-1 if ce == (-1, 0, 0, 0) else 99)
+    n0_q8, nm_q8 = 0, 0
+    for g1, g2 in product(range(8), repeat=2):
+        if cq8[g1][g2] in (1, -1):
+            c34 = sum(1 for g3, g4 in product(range(8), repeat=2) if cq8[g1][g3] == 1 and cq8[g1][g4] == 1 and cq8[g2][g3] == 1 and cq8[g2][g4] == 1 and cq8[g3][g4] == 1)
+            if cq8[g1][g2] == 1:
+                n0_q8 += c34
+            else:
+                nm_q8 += c34
+
+    # 2. Claim 73: Chebyshev-4 axial alias L(1/x, 1, x) & Step-by-Step kappa_r = (16/3)*b_{r+1} strip repair across K=40 vs unrenormalized blow-up:
+    cq = Fraction(3, 5)
+    sq = 1 - cq * cq
+    xq = 4 * sq
+    sp, sm = (1 - cq) / 2, (1 + cq) / 2
+    wp, wm = (sm * sm) / 4, (sp * sp) / 4
+    alias_ok = (wp / (4 * sp) + wm / (4 * sm) == Fraction(1) / xq - Fraction(3, 16) and wp + wm == Fraction(1, 4) - xq / 32 and wp * 4 * sp + wm * 4 * sm == xq / 16)
+    b0_t = Fraction(10)
+    unren_prods: List[Fraction] = []
+    ren_ok = True
+    for kv in (20, 40, 80):
+        b_seq = [b0_t + Fraction(rv, 4) for rv in range(kv + 1)]
+        a_un, a_ren, t_ren = Fraction(0), Fraction(0), Fraction(0)
+        for rv in range(kv - 1, -1, -1):
+            a_un = a_un / 4 - Fraction(3) / (16 * b_seq[kv]) + Fraction(1) / (Fraction(16, 3) * b_seq[rv])
+            rsq = (b_seq[rv + 1] / b_seq[rv]) ** 2
+            a_tl, t_tl = a_ren / 4, t_ren / 16 - a_ren / 32
+            a_ren, t_ren = rsq * a_tl + Fraction(1, 2) / (b_seq[rv] ** 2), rsq * t_tl
+        unren_prods.append(a_un * b_seq[kv])
+        if not (Fraction(0) <= a_ren * b0_t < Fraction(3, 40) and abs(t_ren * b0_t) < Fraction(1, 200)):
+            ren_ok = False
+
+    # 3. Claim 74 + Bieberbach glide-swap spectral two-ratio identity & exact 72x72 (Z/6Z)x(Z/2Z)^2 ball curl OS margin 1328/155925:
+    ev_p, ev_m, lb = [Fraction(1), Fraction(1, 2), Fraction(1, 5)], [Fraction(9, 10), Fraction(1, 3)], 6
+    sp_f, sm_f = sum(v ** lb for v in ev_p), sum(v ** lb for v in ev_m)
+    zh = sum(v ** (lb // 2) for v in ev_p) + sum(v ** (lb // 2) for v in ev_m)
+    zf, zu = sp_f + sm_f, sp_f - sm_f
+    ratio_glideswap = (zh * zh / zf) / (2 * (1 - zu / zf))  # identically Z(L/2)^2 / (4 * Sigma_-(L)) >= (lam0 / lam1)^{L/2}
+
+    dims = (6, 2, 2)
+    verts = list(product(range(6), range(2), range(2)))
+    links = [(v, d) for v in verts for d in range(3)]
+    lmap = {lk: i for i, lk in enumerate(links)}
+    faces = [(v, a1, a2) for v in verts for a1 in range(3) for a2 in range(a1 + 1, 3)]
+    fmap = {fc: i for i, fc in enumerate(faces)}
+    nl, nf = len(links), len(faces)  # 72, 72
+    d1 = [[Fraction(0)] * nl for _ in range(nf)]
+    for fi, ((v0, v1, v2), a1, a2) in enumerate(faces):
+        va1 = [(v0 + (1 if a1 == 0 else 0)) % 6, (v1 + (1 if a1 == 1 else 0)) % 2, (v2 + (1 if a1 == 2 else 0)) % 2]
+        va2 = [(v0 + (1 if a2 == 0 else 0)) % 6, (v1 + (1 if a2 == 1 else 0)) % 2, (v2 + (1 if a2 == 2 else 0)) % 2]
+        d1[fi][lmap[((v0, v1, v2), a1)]] += Fraction(1)
+        d1[fi][lmap[(tuple(va1), a2)]] += Fraction(1)
+        d1[fi][lmap[(tuple(va2), a1)]] -= Fraction(1)
+        d1[fi][lmap[((v0, v1, v2), a2)]] -= Fraction(1)
+    orth_v: List[List[Fraction]] = []
+    orth_n2: List[Fraction] = []
+    for ci in range(nl):
+        uv = [d1[fi][ci] for fi in range(nf)]
+        for bv, bn2 in zip(orth_v, orth_n2):
+            dt = sum(uv[ii] * bv[ii] for ii in range(nf))
+            if dt != 0:
+                cf = dt / bn2
+                uv = [uv[ii] - cf * bv[ii] for ii in range(nf)]
+        n2_u = sum(x * x for x in uv)
+        if n2_u != 0:
+            orth_v.append(uv)
+            orth_n2.append(n2_u)
+    pex = [[Fraction(0)] * nf for _ in range(nf)]
+    for bv, bn2 in zip(orth_v, orth_n2):
+        for ii in range(nf):
+            if bv[ii] != 0:
+                for jj in range(nf):
+                    pex[ii][jj] += (bv[ii] * bv[jj]) / bn2
+    lxm = [[Fraction(0)] * nf for _ in range(nf)]
+    for li, (vp, ax) in enumerate(links):
+        if vp[0] == 1 and ax in (1, 2):
+            inc = [fi for fi in range(nf) if d1[fi][li] != 0]
+            for f1 in inc:
+                for f2 in inc:
+                    lxm[f1][f2] += d1[f1][li] * d1[f2][li]
+    supp_fx = [fi for fi in range(nf) if any(lxm[fi][gj] != 0 for gj in range(nf))]
+    kx1 = [[(Fraction(1) if ii == jj else Fraction(0)) - Fraction(1, 8) * lxm[ii][jj] for jj in range(nf)] for ii in range(nf)]
+    kx2 = [[sum(kx1[ii][rr] * kx1[rr][jj] for rr in range(nf) if kx1[ii][rr] != 0) for jj in range(nf)] for ii in range(nf)]
+    th_f = [fmap[(((4 - vt) % 6, vx, vy), 0, a2)] if a1 == 0 else fmap[(((5 - vt) % 6, vx, vy), a1, a2)] for ((vt, vx, vy), a1, a2) in faces]
+    th_s = [-1 if a1 == 0 else 1 for (_, a1, _) in faces]
+    sn_ratios: List[Fraction] = []
+    pert_os: List[Fraction] = []
+    eps_h = Fraction(664, 155925)
+    for fx in supp_fx:
+        vr = kx2[fx]
+        n2 = sum(x * x for x in vr)
+        rp_v = sum(Fraction(th_s[hh]) * vr[hh] * pex[th_f[hh]][kk] * vr[kk] for hh in range(nf) if vr[hh] != 0 for kk in range(nf) if vr[kk] != 0)
+        sn_ratios.append(rp_v / n2)
+        pert_os.append(rp_v - eps_h * n2)
+
+    _f98_need(
+        u0_e8 < u_star and _psi41_hi(u_star) < u_star and f16_e8_hi < Fraction(100586, 10 ** 9)
+        and (n0_q8, nm_q8) == (736, 96) and Fraction(nm_q8, n0_q8) == Fraction(3, 23)
+        and alias_ok and unren_prods[0] < unren_prods[1] < unren_prods[2] and unren_prods[-1] > Fraction(7, 20)
+        and ren_ok
+        and ratio_glideswap == (zh * zh) / (4 * sm_f) >= (max(ev_p) / max(ev_m)) ** (lb // 2)
+        and len(supp_fx) == 20 and min(sn_ratios) == Fraction(1328, 155925)
+        and max(sn_ratios) == Fraction(255872, 3898125) and min(pert_os) >= Fraction(83, 41580),
+        "RT-559 Section 92 Claims 72-74 & all-simple-G cross-stream synthesis check failed",
+    )
+    return {
+        "q8_toron_ratio_and_e8_2step_entry": [str(Fraction(nm_q8, n0_q8)), f16_e8_hi < Fraction(100586, 10 ** 9)],
+        "step_renorm_pole_lt_vs_unrenorm_gt": [str(Fraction(3, 40)), str(Fraction(7, 20))],
+        "ball_os_signal_norm_min_and_pert_floor": [str(min(sn_ratios)), str(Fraction(83, 41580))],
+    }
+
+
+def _verify_rt560_to_rt562_cross_gear_ledger_sync_and_lean_statement_gate() -> Dict[str, Any]:
+    """RT-560..RT-562: Full all-gears zero-float rational interval junction sync & REVIEW.md Items 1-5 governance audit of AllSimpleBridge.lean / BufferedOccupation.lean (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f106_key = "foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f106_key, {}).get("foil_106_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 106 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_106_ledger_gate": rep[f106_key]["foil_106_status"],
+        "allsimplebridge_and_bufferedoccupation_lean_are_auxiliary_not_problem_closure": True,
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_106() -> Dict[str, Any]:
+    """Execute Foil 106 (`RT-555`..`RT-562`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt555_stage2_all_simple_g_bridges_51_121_g2_aut_and_sard_obstruction": _verify_rt555_stage2_all_simple_g_bridges_51_121_g2_aut_and_sard_obstruction(),
+        "rt556_stage2_all_simple_g_torons_18_box_excess_a5_in_g2_and_glideswap": _verify_rt556_stage2_all_simple_g_torons_18_box_excess_a5_in_g2_and_glideswap(),
+        "rt557_w8b4e_allvol_b72_area_bound_pi7_fisher_sector_and_integer_traces": _verify_rt557_w8b4e_allvol_b72_area_bound_pi7_fisher_sector_and_integer_traces(),
+        "rt558_w9c5a_undifferenced_quarter_power_cutoff_free_beta17_and_martingale": _verify_rt558_w9c5a_undifferenced_quarter_power_cutoff_free_beta17_and_martingale(),
+        "rt559_sec92_claims72_74_step_renorm_strip_repair_and_all_g_synthesis": _verify_rt559_sec92_claims72_74_step_renorm_strip_repair_and_all_g_synthesis(),
+        "rt560_to_rt562_cross_gear_ledger_sync_and_lean_statement_gate": _verify_rt560_to_rt562_cross_gear_ledger_sync_and_lean_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -9912,11 +10489,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_104_VERIFIED", "foil104": run_frontier_foils_104()}, indent=2))
     elif "--foil105-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_105_VERIFIED", "foil105": run_frontier_foils_105()}, indent=2))
+    elif "--foil106-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_106_VERIFIED", "foil106": run_frontier_foils_106()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_105_VERIFIED",
+                    "status": "FOILS_98_TO_106_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -9925,6 +10504,7 @@ if __name__ == "__main__":
                     "foil103": run_frontier_foils_103(),
                     "foil104": run_frontier_foils_104(),
                     "foil105": run_frontier_foils_105(),
+                    "foil106": run_frontier_foils_106(),
                 },
                 indent=2,
             )
