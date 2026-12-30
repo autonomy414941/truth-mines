@@ -39,7 +39,8 @@ modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDelta
   GraphChanges NormalSelection ClockPacking
   PastRecords
   PastProducts EventTests
-  RayExhaustion PhaseClock RayOrder RayDeparture MarkedOrder FrontEndpoints IntegerTrials)
+  RayExhaustion PhaseClock RayOrder RayDeparture MarkedOrder FrontEndpoints IntegerTrials
+  TerminalTangent StrictEntry RimLabels LabelEvents ContactTimes RimBudgets SampledTrials)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -332,6 +333,41 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms Rays.integer_of_trial
 #print axioms Rays.complete_iff_integer
 #print axioms Rays.claim_iff_integer
+#print axioms Rays.synchronized
+#print axioms Rays.same_foot
+#print axioms Rays.source_of_closure
+#print axioms Rays.affine_piece
+#print axioms Rays.strict_entry
+#print axioms Rays.rim_compact
+#print axioms Rays.rim_inhabited
+#print axioms Rays.sample_dense
+#print axioms Rays.normal_continuous
+#print axioms Rays.outward_continuous
+#print axioms Rays.inward_continuous
+#print axioms Rays.observe_eq
+#print axioms Rays.observe_continuous
+#print axioms Rays.endSet_closed
+#print axioms Rays.crossingSet_closed
+#print axioms Rays.contact_after
+#print axioms Rays.contact_before
+#print axioms Rays.contact_unique
+#print axioms Rays.valid_observation
+#print axioms Rays.contact_right
+#print axioms Rays.contact_left
+#print axioms Rays.contact_open
+#print axioms Rays.contact_continuous
+#print axioms Rays.compact_budget
+#print axioms Rays.window_closed
+#print axioms Rays.window_iff
+#print axioms Rays.endSet_mono
+#print axioms Rays.window_mono
+#print axioms Rays.outgoing_budget
+#print axioms Rays.incoming_budget
+#print axioms Rays.all_samples
+#print axioms Rays.trial_of_sampled
+#print axioms Rays.sampled_of_trial
+#print axioms Rays.complete_iff_sampled
+#print axioms Rays.claim_iff_sampled
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
