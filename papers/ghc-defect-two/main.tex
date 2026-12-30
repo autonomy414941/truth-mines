@@ -1,0 +1,729 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Defect two in Dwork support criteria},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Defect two in Dwork support criteria}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\Fp}{\mathbf F_p}
+\newcommand{\AG}{\mathfrak A}
+\newcommand{\SG}{\mathfrak S}
+\newcommand{\muf}{\mu_\infty}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\PSU}{\mathrm{PSU}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Defect two in Dwork support criteria}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+For Dwork hypersurfaces of prime degree at least eleven we
+give a necessary and sufficient condition for support by the
+finite coefficient criterion in its curve case. The primitive
+character must have rank two. This holds with no bound on the
+rank of the auxiliary system, the ramification orders or the
+auxiliary letters. There are rank-three characters of Hodge
+level one in every such degree. For these characters the
+criterion uses threefolds at best. We also determine the
+minimum defect on the level-one part in degrees nine, eleven
+and thirteen. The obstruction leaves the generalized Hodge
+conjecture open even on the exceptional characters.
+\end{abstract}
+
+\section{The curve case}
+On a degree-$n$ hypersurface
+\[
+         \sum_{j=1}^n x_j^n=n\psi\prod_{j=1}^n x_j
+         \quad\text{in }\PP^{n-1},\qquad \psi^n\ne1 ,
+\]
+let $P_b$ be the primitive middle eigenspace of the diagonal
+product-one group modulo scalars, for a tuple $b$ of $n$ residues
+of sum zero in $\Z/n$, taken up to simultaneous translation.
+The end list and the rank are
+\[
+  D=\sum_j D_j[j/n],\qquad D_j=\#\{i:b_i=j\}-1,\qquad
+                   s=\#\{j:D_j=-1\}.
+\]
+We take $n$ odd and $s>0$. Then $\sum D_j=0$ and $\sum jD_j\equiv0\pmod n$, and $s\ge2$ by the second
+condition and disjointness of the two signs. Write $H$ for
+twice the largest absolute centered partial sum of $D_j$ in all
+unit orders. More precisely in each order $D_0,D_u,\ldots,
+D_{(n-1)u}$ subtract the mean of the $n$ partial sums from each.
+This mean is integral by the sum conditions.
+
+We use the following comparison from \cite[Theorem 1.2, Sections
+2 and 6]{FS}, following \cite{Katz,Z}. Let $W$ be a finite
+monodromy system on an open multiplicative line, with end
+exponent difference $D$ (zero inertia minus inverse infinity
+inertia), up to a common translation. Its defect $d$ is the
+sum of ranks of interior inertias minus identity, i.e.\ the
+number of nonzero interior exponents counted with multiplicity.
+Require this last multiset to be invariant under negation.
+Let $\delta(D)$ be the minimum defect. In our setting it is
+positive and even, by the end difference and the product of
+determinants. A finite system is equivalently a tuple of
+finite group matrices for the oriented loops with product
+one. Translation can be undone by a finite Kummer twist.
+
+For the rational summand including permutations and all unit
+conjugates of $b$, the last Hodge step at a very general
+parameter is $(n-1-H)/2$. This means it is contained in the
+largest rational Hodge substructure with both indices at least
+that step, and has zero intersection with the next. Its Hodge
+level is $H-1$. A defect $d\le n-1$ gives geometric support
+in codimension $(n-1-d)/2$ on every smooth member, by algebraic
+correspondences from varieties of dimension $d-1$ at general
+parameters. Thus $H\le\delta(D)$, and $H=d$ would prove all
+steps of the corrected generalized Hodge conjecture
+\cite{Gro} on this summand at very general parameters.
+
+\begin{thm}\label{th:prime}
+For every prime $n=p\ge11$,
+\[
+                  \delta(D)=2 \quad\Longleftrightarrow\quad s=2 .
+\]
+In rank three one always has $\delta(D)=4$. There are rank-three
+examples with $H=2$ for every such prime.
+\end{thm}
+
+\begin{thm}\label{th:nine}
+Consider all $H=2$ characters in the three degrees below, identifying
+permutations, translations and unit multiplications. The exact
+minimum defects, with dimensions counting all distinct characters,
+are as follows.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$&orbits&$\delta=2$&$\delta=4$&total dimension&dimension at $\delta=4$\\
+\midrule
+9  &12&9&3&$4\,841\,760$&$1\,814\,400$\\
+11 &7&5&2&$765\,072\,000$&$299\,376\,000$\\
+13 &10&6&4&$180\,583\,603\,200$&$74\,724\,249\,600$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{thm}
+
+These statements refer to one criterion for algebraic support.
+In particular a negative result at defect two does not rule
+out algebraic correspondences from curves by other means.
+
+\section{Examples and upper bounds}
+For $D$ written as a sum of $s$ differences
+$[a_i/n]-[b_i/n]$, a single difference uses inertia exponents
+$(a_i,b_i-a_i,-b_i)/n$ at $0,1,\infty$. For $s=2$ the two interior
+exponents are opposite. In general put
+\[
+ y_0=0,\qquad y_i=y_{i-1}+b_i-a_i,\qquad
+           z_i=a_i-y_{i-1}=b_i-y_i\quad\text{in }\Z/n.
+\]
+Split the pair through $z_i$, omitting equal pairs. This gives
+opposite interior numerators since $y_s=0$, at cost at most
+$2s-2$ in all. Thus $s=3$ requires at most defect four.
+
+For any odd $n\ge7$, take the positive indices to be $0,2,-4$
+and the negative ones $-1,1,-2$. This satisfies the sum
+conditions. Here is a direct check of $H=2$. By reversal it
+suffices to multiply the indices by $u$ with $x=u/n\in(0,1/2)$,
+$\gcd(u,n)=1$. The only possible interior breaks for their
+circular order come from differences of size at most six.
+None is attained. The following table gives the index order
+starting at zero and the mean to subtract. The latter is minus
+the sum of the fractional positions times their signed jumps.
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$x$&order&mean\\
+\midrule
+$(0,1/6)$&$0,1,2,-4,-2,-1$&1\\
+$(1/6,1/5)$&$0,1,-4,2,-2,-1$&1\\
+$(1/5,1/4)$&$0,-4,1,2,-2,-1$&1\\
+$(1/4,1/3)$&$0,1,-2,2,-1,-4$&0\\
+$(1/3,2/5)$&$0,-2,1,-4,-1,2$&0\\
+$(2/5,1/2)$&$0,-2,-4,1,-1,2$&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+All centered values are $0,\pm1$. Thus for primes at least
+eleven this family has geometric support at least at step
+$(p-5)/2$ and the criterion cannot reach step $(p-3)/2$.
+
+In degree nine we must exclude defect two for the following
+three lists. Display the indices with multiplicity.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+&positive&negative&pairs giving defect four\\
+\midrule
+I&$0,1,7$&$4,5,8$&$7\to3,\ 1\to5,\ 3\to8,\ 0\to4$\\
+II&$0,1,6$&$4,5,7$&$6\to2,\ 1\to5,\ 2\to7,\ 0\to4$\\
+III&$0,0,3,6$&$2,4,5,7$&$6\to2,\ 3\to7,\ 0\to5,\ 0\to4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The remaining height-two lists in Theorem~\ref{th:nine}
+are addressed by a finite calculation in the last section.
+
+\section{Trace tests on the two grids}
+
+From here on, our targets are either the three lists in degree
+nine, or $H=2$, $s\ge3$ on a prime grid $p\ge11$. It suffices
+to treat height two since a smaller positive height cannot
+occur in odd degree and $H\le\delta(D)$.
+
+\begin{lem}\label{lem:rank}
+On a prime grid a list of height two satisfies $s\le5$.
+\end{lem}
+\begin{proof}
+Let $F_u$ be the centered walk for unit $u$. Its discrete
+derivative is the ordered jump vector. By Parseval, averaging
+over units permuting the nonzero frequencies gives
+\[
+ \frac1{p-1}\sum_u\sum_j|F_u(j)|^2
+  =\frac{\sum_jD_j^2}{p-1}\sum_{k=1}^{p-1}
+          |1-\exp(2\pi i k/p)|^{-2}
+  =\frac{p+1}{12}\sum_j D_j^2 .
+\]
+For the last sum take the first two logarithmic derivatives
+of $1+X+\cdots+X^{p-1}$ at $1$, using
+$|1-z|^{-2}=1/(1-z)-1/(1-z)^2$ for $z$ on the circle.
+The left hand side is at most $p$ while $\sum_jD_j^2\ge2s$.
+\end{proof}
+
+Write $\zeta_n=\exp(2\pi i/n)$ and project traces from a common
+cyclotomic field by normalized trace to $\Q(\zeta_n)$. For a
+prime grid the rational coefficients of a value in the $p$
+roots are unique modulo a constant vector. Here a target has
+median zero since both signs occur at most five times. Its
+minimum coefficient $\ell^1$ norm is therefore $2s\ge6$.
+Also the target value cannot be represented with only two
+indices, regardless of the coefficients. Such a representation
+would give at least $p-2$ equal entries in $D$, impossible by
+the sign counts and $s\ge3$.
+
+For degree nine use the direct sum
+\[
+ \Q(\zeta_9)=K\oplus\zeta_9 K\oplus\zeta_9^2 K,\qquad
+                         K=\Q(\zeta_3).
+\]
+The three absolute values of the components of
+$\sum D_j\zeta_9^j$ are $(1,2,1),(1,2,1),(1,1,1)$ in cases
+I, II, III, respectively. Indeed component $i$ uses just
+$(D_i,D_{i+3},D_{i+6})$ evaluated at the three cubic roots.
+In particular every component is required.
+
+On either grid a root times an element of a cyclotomic field of
+conductor prime to $p$, or of conductor not divisible by nine
+in the second setting, projects onto at most one component
+(one rational coefficient for the prime case). This follows
+by separating the primary part of the root, averaging the
+other part independently, and observing that a primary part
+of order greater than the grid cancels. In degree nine an
+individual root outside $\mu_{18}$ projects to a component of
+absolute value at most $1/4$. Indeed for the prime-to-three
+part of order $m$ the average is $\mu(m)/\varphi(m)$, where
+$\mu,\varphi$ are the M\"obius and Euler functions. For
+$m>2$ prime to three this is zero or has magnitude at most
+$1/4$.
+
+\subsection{Two successive reflections}
+Let $A,B$ denote the end operators for an alleged finite
+system of defect two, with $B$ using inverse infinity.
+If there are two nontrivial interior inertias, the trace
+difference telescopes into two rank-one differences. The
+same situation occurs if a single rank-two change splits on
+two irreducible constituents of $\langle A,B\rangle$. In each
+difference the two operators generate a finite group. There is
+just one active irreducible block since ranks add. For prime
+grids Proposition 4.2 of \cite{QR} or its proof bounds the
+minimum coefficient norm by four, already a contradiction.
+
+In degree nine use the more detailed trace calculation of
+\cite[Lemma 4.1]{QR}, based on Beukers--Heckman
+\cite[Sections 5, 7 and 8]{BH}. In a rank-one change the
+active end spectra are disjoint, and the projection of the
+trace difference is supported on at most one component, except
+possibly in these two cases.
+\begin{enumerate}
+\item Dimension one, giving the difference of two roots.
+\item Dimension two with one spectrum a pair of opposite
+roots and the other a pair of singletons. This gives, up
+to sign, the sum of the two singleton roots. In this case
+the rank-one change has determinant $-1$ since it permutes
+two lines.
+\end{enumerate}
+Indeed in the other cases one gets at most one root or a root
+times an element of $\Q(\mu_{840})$, and $9\nmid840$.
+
+At least one of the exceptional changes must have both displayed
+roots in $\mu_{18}$. If there is only one change of exceptional
+type it has to supply two components, each of magnitude at least
+one. If both are of exceptional type and each has an outside
+root, the sum of the three magnitudes is at most
+$2(1+1/4)<3$. This proves the assertion. Hence one change can
+be taken on the $36$-grid. For the second exceptional type the
+singleton exponents $i,j$ on that grid are even, and the
+opposite pair is $c,c+18$ with $2c=i+j\bmod36$, by the
+determinant condition.
+
+For each active change the differences are lists of simple
+signed entries alternating in every unit order, by the finite
+hypergeometric criterion \cite[Theorem 4.8]{BH}. The full list
+difference also telescopes. Once one change is on the $36$-grid
+the other must be there too, since it has disjoint end spectra.
+Test all ordered even distinct $i,j$ modulo $36$, taking the
+difference of the two singleton entries, or either sign of the
+second type above. Retain the simple lists alternating in every
+unit order. There are $612$ distinct lists, and subtracting each
+from I, II or III leaves no alternating nonzero simple list in
+all three tests. This small calculation is reproduced in
+\texttt{check\_defect.py}. The reduction to that grid is
+essential here, since the original monodromy orders were
+unrestricted.
+
+\section{One interior inertia of rank cost two}
+
+It remains to consider a single irreducible active constituent.
+All other constituents of the pair have identical end
+operators and can be removed. Denote its dimension by $a$,
+and put $C=A^{-1}B$. The two nontrivial eigenvalues of $C$ are
+inverse to each other. Thus $\det A=\det B$. The dimension is
+at least $s\ge3$, and $C$ is nonscalar.
+
+\subsection{Imprimitive groups}
+Suppose there are $t>1$ permuted blocks of dimension $e$. Let
+$l$ be $t$ minus the number of cycles of $C$ on these blocks.
+The permutation argument in \cite[Proposition 3.1]{Typical}
+gives
+\[
+ el\le2,\qquad
+ \#\mathrm{cycles}(A)+\#\mathrm{cycles}(B)\le l+2
+\]
+on the blocks. Indeed a cycle has fixed space of dimension at
+most $e$. For the second inequality split the permutations
+in $ACB^{-1}=1$ into transpositions minimally. Transitivity
+requires at least $t-1$ joins and hence that many splits of
+cycles. If $l=0$, both end permutations are full cycles and
+both traces vanish, impossible on our targets.
+
+If $e=2$, then $l=1$ and one of the permutations is a full
+cycle, the other having two cycles. For $t>2$ at most one
+block is fixed, so the trace difference uses at most two
+roots, impossible. For $t=2$ the full cycle gives two
+antipodal pairs of eigenvalues. At most two of them counting
+multiplicity can be on an odd grid. Both end lists must have
+at least $s$ entries on the grid, excluding this case.
+
+If $e=1$, the total number of cycles on both ends is at most
+four. Each gives a coset of roots of unity, whose intersection
+with the grid is empty or a coset of a subgroup of the grid.
+In prime degree only singleton or full-grid intersections
+can occur, contradicting the minimum coefficient norm bound
+of six. In degree nine the nonsingleton intersections are
+constant on each residue class modulo three. Subtracting the
+median on each triple $(D_j,D_{j+3},D_{j+6})$ gives minimum
+singleton counts $4,4,3$, respectively. Four singletons alone
+cannot give any of the lists by their total absolute sums.
+Thus only case III with three singletons and one other cycle
+needs checking. Its unique medians are $(1,-1,-1)$, impossible
+from one signed coset. This finishes the imprimitive case.
+
+\subsection{Tensor actions}
+In the primitive case suppose first there is an invariant tensor
+decomposition with dimensions $u,v>1$. As in
+\cite[Section 3]{Typical} the projective actions on each
+factor are finite, irreducible and primitive. In each, $C$
+is nonscalar because otherwise the projective image generated
+by the two ends would be cyclic. A fixed space in the product
+has dimension at most $(u-1)(v-1)+1$. Indeed pair the
+multiplicities of eigenvalues with those of their inverses.
+The two decreasing multiplicity lists are majorized by
+$(u-1,1)$ and $(v-1,1)$, giving the bound by rearrangement.
+Hence $u+v-2\le2$ and $u=v=2$.
+
+In the tensor-indecomposable but tensor-induced case let $m>1$
+factors of dimension $u>1$ be permuted transitively. If $C$
+does not permute, a nonscalar component forces rank cost at
+least $u^{m-1}$, hence $u=m=2$. Otherwise the cycle trace
+formula \cite[Lemma 2.25]{Age} gives
+\[
+                    u^m-4\le|\Tr C|\le u^{m-1},
+\]
+so $u=2$ and $m\le3$. The projective factor stabilizers act
+irreducibly and primitively on their two-spaces, by transporting
+any putative invariant subspace or block decomposition to all
+factors and tensoring. The analogous assertion holds in the
+ordinary splitting.
+
+Every element of a primitive finite projective group in
+dimension two has order $1,2,3,4$ or $5$, by the classification
+in $\PGL_2(\C)$. In either tensor case each end trace is
+a root times an element of $\Q(\mu_{60})$. Indeed it is a
+product of traces of the two-dimensional cycle products, up
+to scalar, and one may take finite determinant-one lifts.
+Thus after projection each trace uses at most one component,
+contrary to the target.
+
+\subsection{Using the character on a normal subgroup}
+We give a convenient way of dealing with scalars and
+automorphisms in the remaining primitive groups.
+Let $q=3$ for $n=9$, and $q=p$ for $n=p$. Take a common
+power of $A,B$ which removes the prime-to-$q$ parts of their
+eigenvalues and fixes their $q$-parts, by the Chinese remainder
+theorem. Denote the resulting matrices by $A',B'$. Their
+spectrum difference remains exactly $D$ and
+$\det A'=\det B'$. We no longer need a rank bound on the new
+pair.
+
+\begin{lem}\label{lem:field}
+Suppose $T$ is an irreducible finite normal subgroup of the
+group under consideration, which one may enlarge by scalars.
+Let $\sigma$ act on $q$-power roots by exponent $u$ and fix
+all prime-to-$q$ roots. If the character on $T$ is fixed by
+$\sigma$, then the spectra of $A'$ and of $B'$ are separately
+$\sigma$-stable after division by suitable $q$-power roots,
+provided $u>1$ is an integer prime to $q$.
+\end{lem}
+\begin{proof}
+Work over $\overline\Q$ and extend $\sigma$ to this field.
+Conjugate the field-transformed representation to agree with
+the original on $T$, possible by equality of characters.
+For $g=A'$ or $B'$ the two matrices now induce the same
+automorphism of $T$ and hence differ by a scalar $\xi$ by
+Schur's lemma. The scalar has $q$-power order by taking the
+order of $g$. Choose a $q$-power root $\beta$ with
+$\beta^{u-1}=\xi$, taking a higher order if needed. Then the
+spectrum of $g/\beta$ is $\sigma$-stable.
+\end{proof}
+
+If $q=3$, use $u=4$, generating the subgroup acting trivially
+on $\mu_3$ in every $3$-power cyclotomic field. If $q=p$,
+use a primitive root modulo $p^2$, generating the full group
+at every level. Whenever the lemma applies, the resulting
+divided traces are in $\Q(\zeta_3)$ or $\Q$, respectively.
+Consequently the projected traces of $A'$ and $B'$ each use
+at most one component. We have shown that this is impossible.
+
+\subsection{Extraspecial and almost quasisimple groups}
+We are in hypothesis (S) of \cite[Section 2]{GT}. Proposition
+2.8 there, including the proof, leaves the two cases below,
+after allowing a finite scalar enlargement.
+
+In the extraspecial case the group normalizes projectively
+an elementary abelian group of size $a^2$, $a=\ell^r$ with
+$\ell$ prime, with nondegenerate commutator pairing. The lifts
+span the endomorphism algebra, and normalizers permute their
+lines. The trace bound
+\[
+                         a-4\le|\Tr C|\le a/\sqrt{\ell}
+\]
+follows by counting fixed lines, as in
+\cite[Proposition 3.1]{Typical} or the proof of Proposition
+3.1(ii) of \cite{Age}. This excludes $\ell\ge11$. Take $T$
+to be all lifts of these projective elements of order
+dividing $\ell$ for odd $\ell$, or dividing four for $\ell=2$.
+They form a group by the commutator relations and are stable
+under conjugation. The group acts irreducibly and its character
+values lie in $\Q(\mu_\ell)$ or $\Q(i)$, respectively. Thus
+Lemma~\ref{lem:field} excludes this case, also when $\ell=3$.
+
+In the almost quasisimple case in dimension three the finite
+primitive projective classification (see \cite[Remark 2.6]{Y})
+leaves $\AG_5,\AG_6,\PSL_2(7)$ since the Hessian cases are
+solvable. These have no element of order nine or of prime
+order at least eleven. Each end trace is therefore up to a
+root in a field of conductor not divisible by the grid order,
+which suffices as before.
+
+For $a\ge4$ apply Guralnick--Tiep \cite[Theorem 3.8 and
+Table I]{Age}. Indeed the age of $C$, the sum of the fractional
+eigenvalue arguments in turns, is one. Its minimum age under
+scalar multiplication is positive since it is nonscalar. The
+theorem requires only one such element. The perfect residual
+$T$ acts irreducibly as in the proof of \cite[Proposition 2.8]{GT}.
+For the deleted permutation series the character on the alternating
+group is rational. For completeness the table below records the
+conductors of the fields generated by the values of the relevant
+faithful irreducible characters on $T$ in the remaining rows.
+We use ordinary character tables \cite{Atlas,CT}, with
+\texttt{check\_fields.g} giving the complete query, including
+all choices of faithful character in the specified dimension.
+
+\begin{center}\small
+\begin{tabular}{clc}
+\toprule
+$a$&$T$ (character table identifiers)&conductors in the same order\\
+\midrule
+4 &\texttt{2.U4(2), 2.A6, 2.A7, 2.A5, 2.L2(7)} & $3,1,7,1,7$\\
+5 &\texttt{U4(2), A5, A6, L2(11)} & $3,1,1,11$\\
+6 &\texttt{U4(2), 6\_1.U4(3), L2(7), 3.A6} & $1,3,1,3$\\
+  &\texttt{3.A7, 6.L3(4), U3(3), 2.J2} & $3,3,1,5$\\
+7 &\texttt{S6(2), U3(3)} & $1,\{1,4\}$\\
+8 &\texttt{2.O8+(2)} & $1$\\
+10&\texttt{U5(2)} & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+No conductor is divisible by nine. For the prime test the
+only case left is $p=11$, $T=\PSL_2(11)$, $a=5$, where the
+field is quadratic of conductor eleven. In particular the row
+for $\SU_5(2)$ is already covered despite divisibility of its
+order by eleven.
+
+For the quadratic field use $u=4$ in Lemma~\ref{lem:field},
+generating the squares modulo all powers of eleven. Indeed
+$2$ is primitive modulo $121$. An orbit of primitive
+$11^j$-th roots under squares has size $5\cdot11^{j-1}$ for
+$j\ge1$. Both $A'$ and $B'$ are nonscalar since on the target
+there are at least three negative and at least two positive
+indices, the latter because no jump exceeds two. Their spectra,
+after division by the respective scalar roots, must therefore
+be the five quadratic residues or the five nonresidues in
+eleventh roots. The product on each such list is one.
+By determinant equality the two scalar roots, of eleven-power
+order, have equal fifth powers, hence agree. The list difference
+is thus zero or a translate up to sign of the quadratic
+character. Such a translate must be on the $11$-grid if the
+difference is nonzero. The quadratic list has height four
+(directly, the squares are $1,3,4,5,9$), contradicting the
+target height.
+
+This rules out every pair of defect two under consideration.
+Together with Section 2 it proves Theorem~\ref{th:prime} and
+the lower bounds on the three degree-nine lists.
+
+\section{Exact enumeration in the three degrees}
+To verify the remaining assertions of Theorem~\ref{th:nine},
+the accompanying integer program uses the following procedure.
+\begin{enumerate}
+\item Enumerate weakly increasing $n$-tuples of sum zero modulo
+$n$. Use the lexicographically largest jump list in each orbit
+under multiplication by units and translation. Its first
+entry is maximal and positive, so one can require two zero
+letters. Retain the lists of height two.
+\item Use each nonempty even subset of the $n$-grid with
+alternating signs in both orientations, requiring alternation
+under every unit. Such a block is realized by one reflection
+with finite monodromy by \cite[Theorems 3.5 and 4.8]{BH}.
+Group blocks by the exponent of this reflection, the negative
+weighted sum of the jumps modulo one. Test membership in
+sums of two blocks whose exponents are opposite. Every
+positive test gives defect two by direct sum.
+\item The failures in degree nine are exactly I, II and III.
+Those in degrees eleven and thirteen all have rank three.
+Their minimum defects are therefore four by the preceding
+arguments. For the dimension multiply the size of the affine
+orbit of jump lists by
+\[
+                   \frac{s\,n!}{n\prod_j(1+D_j)!}.
+\]
+This counts ordered tuples of each type with their cohomology
+weight $s$, dividing by the free simultaneous translation
+action on ordered tuples.
+\end{enumerate}
+The independent $36$-grid check in Section 3 tests necessity
+in the reflection case for the three exceptional lists. The
+native-grid search by itself only supplies upper bounds.
+Neither this search nor the character table queries address
+other ways of producing algebraic support.
+
+\begin{thebibliography}{99}
+\bibitem{BH} F. Beukers and G. Heckman,
+\emph{Monodromy for the hypergeometric function $\prescript{}{n}{F}_{n-1}$},
+Invent. Math. 95 (1989), 325--354. \doilink{10.1007/BF01393900}.
+\bibitem{CT} T. Breuer, \emph{The GAP Character Table Library},
+version 1.3.9 (2024), used with GAP 4.14.0.
+\href{https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/}{CTblLib}.
+\bibitem{Atlas} J. H. Conway, R. T. Curtis, S. P. Norton,
+R. A. Parker and R. A. Wilson, \emph{Atlas of finite groups},
+Oxford University Press (1985).
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{GT} R. M. Guralnick and P. H. Tiep,
+\emph{Symmetric powers and a problem of Koll\'ar and Larsen},
+\arx{0810.0853}.
+\bibitem{Age} R. M. Guralnick and P. H. Tiep,
+\emph{A problem of Koll\'ar and Larsen on finite linear groups
+and crepant resolutions}, \arx{1009.2535}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\bibitem{Y} Y. Yoshida, \emph{Projective plane curves whose
+automorphism groups are simple and primitive}, \arx{2008.13427}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{QR} \emph{Geometric coniveau for quadratic residues
+in Dwork pencils}, companion research note,
+\texttt{papers/ghc-quadratic-residue-support}.
+\bibitem{Typical} \emph{Support on a typical Dwork summand
+and the cost of finite monodromy}, companion research note,
+\texttt{papers/ghc-typical-dwork-support}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
