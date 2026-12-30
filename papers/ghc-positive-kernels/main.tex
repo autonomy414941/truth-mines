@@ -1,0 +1,1113 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=24mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Positive forms and the generalized Hodge conjecture},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Positive forms and coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\st}{\preceq}
+\newcommand{\Om}{\Omega}
+\newcommand{\Prim}{\operatorname{Prim}}
+\newcommand{\prr}{\operatorname{pr}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Positive forms and the generalized\\[4pt]Hodge conjecture}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+For any fixed $c\ge1$ we give a quantitative test
+for the generalized Hodge conjecture. On a smooth
+projective $D$-fold perturb a divided K\"ahler power
+by a closed form annihilated by the K\"ahler form.
+Require the resulting class to be rational and
+the perturbation to be bounded on both sides by
+$D^{1/2-c}$ times the original power in the cone
+of strongly positive forms. The complementary-degree
+kernel automatically has Hodge coniveau at least $c$.
+We prove that support in codimension
+at least $c$ for all these kernels is equivalent to
+the full conjecture. A variant allows the step
+to grow logarithmically with dimension. Restricting to kernel lines gives
+a test for the ordinary Hodge conjecture. With
+additional algebraicity and pairing conditions on the
+test it gives the Lefschetz standard conjecture.
+The proof realizes prescribed primitive Hodge
+substructures on self-products, then increases the
+support step by adjoining projective lines. A pointwise
+bound for a kernel in bidegree $(p,q)$ has optimal
+dimension exponent $\min(p,q)$ and is attained in
+bidegree $(1,1)$ in even dimensions.
+\end{abstract}
+
+\section{Three support tests}
+
+Use rational singular cohomology on smooth connected
+complex projective varieties. The subspace $N^a H^j$
+consists of classes vanishing on the complement of a
+closed algebraic subset of codimension at least $a$.
+Let $M^a H^j$ be the largest rational sub-Hodge
+structure with both indices at least $a$. Grothendieck's
+corrected generalized Hodge conjecture is
+\[
+                      M^a H^j=N^a H^j
+\]
+for all varieties, degrees and steps
+\cite{Gro,Voisin}. The inclusion from right to left
+follows by resolution of supports. We take $N^a,M^a$
+to be the full space for $a\le0$.
+
+Write $L^{[j]}=L^j/j!$ for a form or class. On a
+$D$-fold $Y$ use a K\"ahler form $L$ representing
+a very ample class. A strongly positive $(s,s)$-form
+at a point is a sum with nonnegative coefficients
+of products of $s$ forms $\sqrt{-1}\,\eta\wedge\bar\eta$
+with $\eta$ of type $(1,0)$ \cite[Definition 1.1]{DELV}. Write $A\st B$ for
+strong positivity of $B-A$ pointwise. A form is
+strictly strongly positive if it is bounded below
+by $\epsilon L^{[s]}$ for some $\epsilon>0$.
+For $2c\le j\le D$ put $s=D-j$ and take
+a real smooth closed $(s,s)$-form $\Om$ with
+rational cohomology class. Impose
+\begin{equation}\label{e:test}
+  \Om=L^{[s]}+\Delta,\qquad L\wedge\Delta=0,\qquad
+          -\delta_D L^{[s]}\st\Delta\st\delta_D L^{[s]},
+               \qquad \delta_D=D^{1/2-c}.
+\end{equation}
+The annihilation is an equality of forms. In particular
+multiplying by $L$ removes the perturbation, so all
+the maps $[\Om] L^{j-i}$ in degrees $i<j$ are
+nonzero scalar multiples of the hard Lefschetz maps.
+We study
+\[
+    K(\Om)=\ker\Big([\Om]\cup-: H^j(Y)
+                                  \longrightarrow H^{2D-j}(Y)\Big).
+\]
+
+\begin{thm}\label{t:tests}
+Fix any integer $c\ge1$. In \eqref{e:test} one always
+has $K(\Om)\subseteq M^c H^j(Y)$. Consider the
+universal assertion
+\begin{equation}\label{e:target}
+                      K(\Om)\subseteq N^c H^j(Y).
+\end{equation}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For all the tests \eqref{e:test}, assertion
+\eqref{e:target} is equivalent to the generalized
+Hodge conjecture in all degrees and steps.
+\item For the tests with $\dim K(\Om)=1$, assertion
+\eqref{e:target} is equivalent to the ordinary
+rational Hodge conjecture in all codimensions.
+\item For the tests in \textup{(ii)} satisfying the
+following two additional conditions, assertion
+\eqref{e:target} is equivalent to the Lefschetz
+standard conjecture $\Bsc$ over $\C$.
+\begin{itemize}
+\item $[\Om]$ is big in the sense of Fu, meaning
+that a positive integral multiple is an ample
+power plus an effective algebraic cycle class.
+\item The line pairs nontrivially by integration
+with an algebraic class of complementary degree.
+\end{itemize}
+\end{enumerate}
+In the third test one may equivalently use
+algebraicity of $[\Om]$ in place of bigness.
+All three equivalences remain valid on restricting
+the test varieties to
+\begin{equation}\label{e:powers}
+  Y=X^N\times(\PP^1)^{N(c-1)},\qquad
+      D=N(d+c-1),\qquad j=m+2(c-1),
+\end{equation}
+where $2\le m\le d=\dim X$, $N$ is even and
+arbitrarily large for each $X,m$, and $L$ is the
+sum of a fixed very ample K\"ahler form on the
+copies of $X$ and unit-mass forms on the lines.
+One may require $\Om$ to be harmonic.
+\end{thm}
+
+Here $\Bsc$ is the assertion for all varieties that
+the inverse hard Lefschetz maps are induced by
+algebraic correspondences. None of the three
+universal support assertions is settled by these
+equivalences.
+
+\begin{thm}[Realization]\label{t:realize}
+Let $U\subset H^m(X)$ be a rational sub-Hodge structure
+in the primitive part for the given polarization,
+with $U\subseteq M^1$, $2\le m\le d$. On
+\eqref{e:powers}, for every sufficiently large even
+$N$ there exists a harmonic $\Om$ as in \eqref{e:test}
+with the bound improved to $C N^{-c}$ for a constant
+independent of $N$. The kernel is precisely
+\[
+  K(\Om)=\left\{\,
+    \left(\sum_{i=1}^N \prr_i^*u\right)
+            \prod_{b=1}^{c-1} R_b
+                 \ \middle|\ u\in U\,\right\},
+ \qquad
+ R_b=\sum_{i=1}^{N/2} h_{bi}
+                 -\sum_{i=N/2+1}^N h_{bi}.
+\]
+Here $h_{bi}$ are the point classes on the $N$
+lines of group $b$. This identifies $U(-(c-1))$
+with the kernel. For every $a\ge0$ the element
+displayed belongs to $N^{a+c-1}$ exactly when
+$u\in N^a H^m(X)$.
+\end{thm}
+
+The numerical exponent $1/2-c$ in \eqref{e:test}
+allows one to use the same formula in every
+dimension. More generally the equivalences hold
+for positive bounds $\delta_D<1$ with
+\begin{equation}\label{e:family}
+   \delta_D\left(\binom{D}{c-1}-1\right)<1,\qquad
+                   D^c\delta_D\longrightarrow\infty .
+\end{equation}
+They hold as well for any choice of an unbounded
+sequence of even $N$ for each $X,m$ in \eqref{e:powers}.
+Corollary~\ref{c:vary} gives a version with varying $c$.
+
+\paragraph{Relation with prior questions.}
+Fu \cite[Lemma 3.3, Conjecture 3.4, Theorem 4.11]{Fu}
+proved the Hodge step one for kernels of big classes,
+asked for the geometric step and proved it under
+$\Bsc$. The construction of \cite{Big} tests $\Bsc$
+on big divisors with one-dimensional kernel. Here
+the first two tests use rational Hodge classes, whose
+algebraicity is an open issue, and the last test
+retains the pointwise bounds even with the cycle
+requirement. This distinction is essential to the
+proof. The mixed Lefschetz theorem of
+Dinh--Nguy\^en \cite{DN} concerns products of
+K\"ahler forms. See also the pointwise
+Hodge--Riemann hypothesis of \cite[Theorem 1.1]{DN2}.
+A form satisfying \eqref{e:test}
+need not be such a product. Degeneracy of the
+Lefschetz map for positive forms is classical, see
+\cite{BS,DN,Chen}, also \cite{RT} for a higher-degree
+phenomenon. Our arguments address the size of the
+perturbation and the support of the resulting kernel.
+
+\section{A pointwise bound for the Hodge types}
+
+We normalize Hermitian norms by taking $L=\sqrt{-1}
+\sum_i e_i\wedge\bar e_i$ in a unitary coframe.
+Then $L^{[D]}$ is the volume form and the exterior
+monomials $e_I\wedge\bar e_J$ are orthonormal.
+For a complex $j$-plane $P$ in the tangent space,
+let $B_P$ be the product of the unit $(1,1)$-forms
+of a unitary coframe of its orthogonal complement.
+Wedging a $(j,j)$-form against $B_P$ evaluates its
+restriction to $P$ in units of volume. Every strongly
+positive $(D-j,D-j)$-form is a sum of these $B_P$
+with nonnegative weights, by orthonormalization.
+
+\begin{prop}\label{p:bound}
+Suppose $L\wedge\Delta=0$ and
+$\Delta\st\delta L^{[s]}$, $\delta>0$, with
+$\Om=L^{[s]}+\Delta$ as above. If $K(\Om)_\C$
+has a nonzero component of type $(p,q)$,
+$1\le p\le q$, $p+q=j$, then
+\begin{equation}\label{e:bound}
+                 1\le\delta\left(\binom{D-q}{p}-1\right).
+\end{equation}
+Only the upper bound in the strong cone is needed.
+\end{prop}
+\begin{proof}
+A class in the kernel is primitive for $L$, since
+$L\wedge\Om=(s+1)L^{[s+1]}$. Its harmonic
+representative $\theta$ is pointwise primitive
+by the K\"ahler identities. For a real $(s,s)$-form $B$
+write
+\[
+  h_B(\theta)L^{[D]}=
+   \sqrt{-1}^{\,p-q}(-1)^{j(j-1)/2}
+                 \theta\wedge\overline{\theta}\wedge B.
+\]
+By the primitive star formula,
+$h_{L^{[s]}}(\theta)=|\theta|^2$.
+
+Put $B=L^{[s]}-\Delta/\delta$. At a point write
+$B=\sum_i b_i B_{P_i}$ as above. For every
+$(0,q)$-form $\eta$,
+\begin{equation}\label{e:trace}
+   \sum_i b_i|\eta|_{P_i}^2
+            =\binom{D-q}{p}|\eta|^2 .
+\end{equation}
+Here $|\cdot|_{P_i}$ is the norm after restriction.
+In fact on the $j$-plane the expression for the
+norm square of a $(0,q)$-form uses the factor
+$L^{[p]}$. Sum these expressions using
+$B\wedge L^{[p]}=\binom{s+p}{p}L^{[s+p]}$
+since $p>0$.
+
+The absolute value of the top wedge
+pairing on $P_i$ is at most the restricted norm
+squared, by Cauchy--Schwarz and the star operator
+on $P_i$. Expand $\theta=\sum_{|I|=p}e_I\wedge\eta_I$.
+Restriction in the holomorphic slot is a contraction,
+so
+\[
+  h_B(\theta)\le\sum_i b_i|\theta|_{P_i}^2
+           \le\sum_{i,I} b_i|\eta_I|_{P_i}^2
+           =\binom{D-q}{p}|\theta|^2.
+\]
+Now $\Om=(1+\delta)L^{[s]}-\delta B$. Integrate
+the resulting lower bound on $h_\Om(\theta)$.
+The integral vanishes for a kernel class, giving
+\eqref{e:bound} if $\theta\ne0$.
+\end{proof}
+
+\begin{cor}\label{c:hodge}
+Under \eqref{e:test} or \eqref{e:family}, $K(\Om)$ has
+Hodge coniveau at least $c$.
+\end{cor}
+\begin{proof}
+The map respects Hodge types with shift $(s,s)$,
+so its rational kernel is a Hodge structure.
+The outer types $(0,j),(j,0)$ vanish in the kernel
+by $\Om\succeq(1-\delta_D)L^{[s]}$ with
+$\delta_D<1$. Indeed the wedge of a holomorphic
+form with its conjugate, with the appropriate phase,
+pairs nonnegatively with every $B_P$ and strictly
+positively with $L^{[s]}$ where the form is nonzero.
+For $1\le p\le q$, $p<c$, we have
+$\binom{D-q}{p}\le\binom{D}{c-1}$ since $2c\le D$.
+Use Proposition~\ref{p:bound} and conjugation.
+For the stated power choice use also
+$\delta_D\binom{D}{c-1}\le D^{-1/2}$.
+\end{proof}
+
+\section{Positivity on a pair of factors}
+
+We need a fact about strong positivity with a
+restriction on the bidegrees in each factor.
+Use the standard identification of $(2d-m,2d-m)$-forms
+on $A\oplus B$, $\dim_\C A=\dim_\C B=d$, with
+Hermitian forms on $\wedge^m(A\oplus B)^*$ by
+wedging against $(m,0)$-forms and their conjugates
+with the positive phase. In this description
+$B_P$ is the rank-one form of a unit decomposable
+$m$-vector spanning $P$. Use a product metric and put
+\[
+    W=\bigoplus_{i=1}^{m-1}
+                    \wedge^i A\otimes\wedge^{m-i} B
+         \ \subset\ \wedge^m(A\oplus B),\qquad
+                               2\le m\le d .
+\]
+
+\begin{lem}\label{l:cone}
+The identity matrix on $W$, extended by zero on the
+two pure summands, has a neighborhood among Hermitian
+matrices on $W$ contained in the strongly positive
+cone. The size of this neighborhood in operator norm
+can be chosen in terms of $d,m$ alone.
+\end{lem}
+\begin{proof}
+Consider decomposable vectors
+\[
+             v=a\wedge b\wedge t_1\wedge\cdots\wedge t_{m-2},
+       \qquad a\in A,\quad b\in B,\quad t_i\in A\oplus B .
+\]
+They lie in $W$ and include its coordinate monomials.
+Their rank-one matrices span the real space of
+Hermitian matrices on $W$. Indeed if a Hermitian
+functional vanishes on all of them, the corresponding
+sesquilinear form satisfies $H(v,v)=0$ identically
+in the complex vector parameters. This is a polynomial
+identity in these variables and their conjugates.
+They can be treated as independent by the invertible
+linear change from real and imaginary parts. Thus
+$H(v,v')=0$ for any two parameter choices.
+Since the vectors span, $H=0$.
+
+The convex cone of positive sums therefore has
+interior, for example at the sum of a basis of
+these matrices. Average an interior element over
+coordinate sign changes and permutations within
+the two factors. This stays in the interior and
+is diagonal, scalar on each mixed summand.
+Subtract a sufficiently small positive multiple
+of the average from the identity on $W$.
+The remaining nonnegative diagonal matrix belongs
+to the cone by the coordinate monomials. This proves
+the claim in unitary coordinates.
+\end{proof}
+
+\section{A prescribed kernel on a self-product}\label{s:product}
+
+Let $\omega$ be the chosen form on $X$, $\nu=\omega^{[d]}$
+and $v=\int_X\nu$. On $H^m(X)$ use the pairing
+\[
+                 Q(x,y)=\int_X\omega^{[d-m]}xy.
+\]
+Let $\Prim^a(X)$ denote the primitive subspace in degree
+$a$ for $\omega$, taken to be zero outside $0\le a\le d$.
+By the primitive Hodge--Riemann relations,
+$Q|_U$ is nondegenerate. Let $P$ be the rational
+$Q$-orthogonal projector onto $U$. The projector is
+a Hodge morphism since the pairing is a Hodge
+pairing with a Tate twist.
+
+Let $\Theta$ be the class in
+$H^{2d-m}(X)\otimes H^{2d-m}(X)$ determined by
+\begin{equation}\label{e:theta}
+ \int_{X^2}\Theta\,\prr_1^*x\,\prr_2^*y
+                       = Q(Px,Py)\qquad (x,y\in H^m(X)).
+\end{equation}
+This fixes also the sign when $m$ is odd.
+By duality it belongs to
+$\big(\omega^{[d-m]}U\big)^{\otimes2}$, is rational
+of Hodge type $(2d-m,2d-m)$, and is invariant under
+exchange of the two factors. Indeed exchange of
+the inputs in \eqref{e:theta} and exchange in the
+exterior product have the same sign $(-1)^m$.
+Use the same notation for its harmonic representative
+in the product metric. It is a sum of products of
+harmonic representatives in the two indicated
+factors. In each factor both indices are at most
+$d-1$ since $U\subseteq M^1$. Moreover wedging by
+$\omega$ on either factor kills $\Theta$ as a form,
+by primitivity and commutation of Lefschetz with
+the Laplacian.
+
+On $X^N$ write $G=\sum\omega_i$ using subscripts
+for pullbacks, $s_0=Nd-m$, and set
+\begin{equation}\label{e:main}
+ \Psi_N=G^{[s_0]}+\Delta_N,\qquad
+ \Delta_N=-\frac{v}{N-1}
+          \sum_{1\le i<l\le N}\Theta_{il}
+                                 \prod_{b\ne i,l}\nu_b .
+\end{equation}
+This is harmonic and rational in cohomology.
+We have $G\wedge\Delta_N=0$.
+
+\begin{prop}\label{p:positive}
+There is a constant $C_0$ independent of $N\ge2$
+such that
+\[
+              -\frac{C_0}{N-1}G^{[s_0]}\st\Delta_N
+                           \st\frac{C_0}{N-1}G^{[s_0]} .
+\]
+\end{prop}
+\begin{proof}
+At a point decompose $\wedge^m T(X^N)$ according
+to the exterior degree in each factor. In the
+matrix description of Section 3, $G^{[s_0]}$
+is the identity. The term of $\Delta_N$ indexed
+by $i,l$ involves only the mixed summands on
+that exact pair. Indeed the other factors occur
+in top degree, and neither the holomorphic nor
+the antiholomorphic degree in either selected
+factor reaches $d$. Thus no matrix entry of this
+term touches a pure summand. Different pairs use
+disjoint sets of exterior monomials.
+
+By compactness of $X^2$, the matrices of $v\Theta$
+on the mixed part of a pair are uniformly bounded.
+Lemma~\ref{l:cone} gives a single $C_0>0$ such that
+the identity on that part plus or minus $v\Theta/C_0$
+is strongly positive in the indicated description.
+The extension to the whole product multiplies the
+forms by unit volumes on all other factors and
+preserves strong positivity. Add the contributions
+over pairs and the unaltered coordinate projections
+on the remaining summands. This proves the two bounds.
+Merely having disjoint entries of positive semidefinite
+matrices would not by itself prove strong positivity.
+\end{proof}
+
+\begin{lem}\label{l:orth}
+For a product with sum polarization, the tensor
+of primitive parts of specified degrees summing to
+$m$ is nondegenerate for the divided-power pairing
+in degree $m$. It is orthogonal to the other
+K\"unneth and Lefschetz summands.
+\end{lem}
+\begin{proof}
+On one factor of dimension $d'$ pair a primitive
+of degree $a$ against a power of the polarization
+times a primitive of degree $b$. A top-degree
+pairing with the additional polarization factors
+can be nonzero only for $a=b$. For unequal degrees,
+the larger primitive is killed by the power
+needed to reach top degree, or parity already
+gives zero. Thus all primitive degrees must match
+factor by factor. Equality of total degrees leaves
+no room for further powers in the second tensor.
+The surviving pairing is the tensor product of the
+one-factor pairings up to the exterior sign, since
+the divided power has coefficient one on products
+of divided powers. Nondegeneracy follows.
+\end{proof}
+
+\begin{prop}\label{p:kernel}
+For all sufficiently large $N$,
+\begin{equation}\label{e:kernel}
+        K(\Psi_N)=\left\{\sum_{i=1}^N \prr_i^* u
+                                     \ \middle|\ u\in U\right\}.
+\end{equation}
+\end{prop}
+\begin{proof}
+By Poincar\'e duality it suffices to find the radical
+of $(x,y)\mapsto\int_{X^N}\Psi_N xy$. The perturbation
+pairs to zero against any input containing a positive
+power of a polarization on an individual factor.
+It pairs only inputs supported on at most two
+factors. In a term for $i,l$ the two input degrees
+must sum to $m$ on each of those two factors
+separately. Consequently the only blocks affected are
+\begin{itemize}
+\item the sum of the pure copies of $\Prim^m(X)$, and
+\item for each unordered pair $i,l$, the sum
+$\bigoplus_{a=1}^{m-1}\Prim^a(X_i)\otimes\Prim^{m-a}(X_l)$.
+\end{itemize}
+There is no coupling between different blocks in
+this list. By Lemma~\ref{l:orth} the original pairing
+is nondegenerate on them and on the remaining
+orthogonal complement.
+
+On each mixed block divide by $v^{N-2}$. The
+result is a fixed invertible matrix plus $1/(N-1)$
+times a fixed matrix, independent of the pair and of
+$N$, using the same order of the two factors.
+Thus the mixed blocks are invertible simultaneously
+for all large $N$. In particular the growing number
+of blocks requires no uniform bound on an inverse
+in a growing vector space.
+
+On the pure copies divide by $v^{N-1}$.
+The diagonal entries are $Q$, and the off-diagonal
+entries are $-Q(P-,P-)/(N-1)$ by \eqref{e:theta}.
+For either order of two different factors this is
+the same formula, including for odd $m$.
+The copies of $U^\perp$ in the primitive part
+remain nondegenerate. On $U^N$ the scalar matrix
+multiplying $Q|_U$ is
+\[
+               \frac{N I-\mathbf 1\mathbf 1^{\mathsf t}}{N-1},
+               \qquad \mathbf 1=(1,\ldots,1)^{\mathsf t}.
+\]
+Its kernel consists of the constant vectors.
+This proves \eqref{e:kernel}.
+\end{proof}
+
+\begin{rem}\label{r:recover}
+The diagonal sum in \eqref{e:kernel} reflects every
+support step. Pull back along any one factor with
+all other coordinates fixed and use functoriality
+of coniveau \cite{AK}. Conversely a support on
+$X$ pulls up on each factor and one takes their
+union. For the simple summands here one can also
+restrict at general fixed coordinates so that the
+intersection with any given support has at least
+the required codimension.
+\end{rem}
+
+\section{Increasing the support step}\label{s:step}
+
+We give a construction which can be repeated for
+any fixed number of steps. It is important to keep
+the whole kernel under control, including classes
+in other K\"unneth degrees.
+
+Let $B=(\PP^1)^L$ with $L=2b\ge4$, and let $g$ be
+the sum of unit area forms $h_i$ from the factors.
+In this section $L$ denotes the number of lines.
+Use $h_I=\prod_{i\in I}h_i$. Define
+\[
+         \sigma_i=\begin{cases}
+                  1&i\le b,\\-1&i>b,
+                  \end{cases}\qquad
+         R=\sum_i\sigma_i h_i .
+\]
+A symmetric matrix $A$ of size $L$ with zero
+diagonal defines
+\[
+        \Xi_A=\sum_{i<l} A_{il} h_{\{1,\ldots,L\}\setminus\{i,l\}} .
+\]
+If its row sums vanish then $g\wedge\Xi_A=0$.
+Since $g^{[L-2]}$ has all the displayed
+coefficients equal to one, the bound on either
+side in the strong cone is at most
+$\max|A_{il}|$ times $g^{[L-2]}$. It holds also
+in the cone of effective rational cycle classes
+when all coefficients are rational.
+
+Consider the family
+\begin{equation}\label{e:matrix}
+  A(t)=
+   \begin{pmatrix}
+     -\frac{J-I}{L-2} & \frac{J}{L}+t P_b \\[3pt]
+      \frac{J}{L}+t P_b & -\frac{J-I}{L-2}
+   \end{pmatrix},
+     \qquad J=\mathbf1_b\mathbf1_b^{\mathsf t},\quad
+                         P_b=I-J/b .
+\end{equation}
+It has zero row sums and $A(t)\sigma=-\sigma$.
+Write $\Xi(t)=\Xi_{A(t)}$.
+
+\begin{lem}\label{l:pad}
+On a smooth projective $n$-fold $Z$ take a K\"ahler
+form $G$, $m\le n$, $m\ge2$, and a harmonic
+perturbation $\Delta$ of $G^{[n-m]}$ with
+$G\wedge\Delta=0$ and $[G]$ a very ample class and $[\Delta]$
+rational. For every $L$ as above, on $Z\times B$
+take
+\[
+  \Om(t)=(G+g)^{[n-m+L-2]}+\Delta\,\Xi(t).
+\]
+For all but finitely many rational $t$ its kernel
+in degree $m+2$ is exactly
+\[
+                  K(G^{[n-m]}+\Delta)\otimes\Q R .
+\]
+The new perturbation is again harmonic, rational
+in cohomology and killed by wedging with $G+g$.
+A relative bound $\delta>0$ on both sides in the
+strong cone becomes at most $\delta/(L-2)$
+for rational $|t|<2/(L(L-2))$. The same holds for
+rational bounds and the cone of effective rational
+cycles when the input bounds hold in that cone.
+\end{lem}
+\begin{proof}
+The assertions about forms follow by products.
+For the bounds use
+\[
+  -\delta G^{[n-m]}\st\Delta\st\delta G^{[n-m]},
+  \qquad
+  -\epsilon g^{[L-2]}\st\Xi(t)\st\epsilon g^{[L-2]},
+   \qquad \epsilon=1/(L-2).
+\]
+Indeed $1/L+|t|<1/(L-2)$ in the indicated interval.
+Taking half the sum of the products with equal
+signs or with opposite signs gives the two bounds
+for the product with constant $\delta\epsilon$.
+The relevant product of divided powers occurs
+with coefficient one in the divided power on the
+product, whose remaining terms are strongly positive.
+The same argument works for effective classes
+with ample polarizations.
+
+For the kernel, abbreviate by $Q_a$ the
+$G^{[n-a]}$ pairing on $\Prim^a(Z)$, and by
+$Q'_i$ the corresponding pairing on $\Prim^i(B)$,
+always in the degree indicated. By
+Lemma~\ref{l:orth} and separate annihilation by $G,g$,
+the only pieces to consider are
+\[
+   \Prim^{m+2-i}(Z)\otimes\Prim^i(B),
+                       \qquad i=0,2,4.
+\]
+Indeed the two degrees on $B$ paired by the
+perturbation must sum to four, and all degrees
+there are even. The $i=2$ piece pairs only with
+itself. The other two can pair with each other.
+
+On $H^2(B)$ the original pairing is the matrix
+of ones minus the identity. It acts by $-I$ on
+the zero-sum subspace $\Prim^2(B)$. Pairing by
+$\Xi(t)$ is $A(t)$. Thus on $\Q R$ it agrees with
+the original pairing. The other primitive directions
+are the two subspaces $(w,\pm w)$ with $\sum w_i=0$,
+where the eigenvalues of $A(t)$ are
+$1/(L-2)\pm t$. Each is nonconstant.
+On those summands we have, up to a nonsingular
+scalar pairing on the second factor, a pencil
+$Q_m+\lambda T$ with $T(x,y)=\int_Z\Delta xy$
+and $\lambda=-1/(L-2)\mp t$. Its determinant is
+nonzero for all but finitely many $t$ by
+nondegeneracy at $\lambda=0$. On the $R$ summand
+the kernel is the claimed one. Here the original
+kernel on $Z$ is primitive and the remaining
+Lefschetz summands are nondegenerate.
+
+On $i=0,4$ the diagonal pairings are
+$Q_{m+2}$ and $Q_{m-2}\otimes Q'_4$, respectively,
+since $\int_B g^{[L]}=1$. The cross pairing is
+\[
+                  (x,y\otimes v')\longmapsto
+        \left(\int_Z \Delta x y\right)
+        \left(\int_B\Xi(t)v'\right).
+\]
+If either piece is zero the other is nondegenerate.
+Otherwise, write $C$ for the matrix of the first
+factor of the cross pairing. Eliminating $i=4$
+leaves
+\begin{equation}\label{e:el}
+    Q_{m+2}-(-1)^m\lambda(t) C Q_{m-2}^{-1} C^{\mathsf t},
+ \qquad
+    \lambda(t)= (Q'_4)^{-1}(\ell_t,\ell_t),\quad
+    \ell_t(v')=\int_B\Xi(t)v' .
+\end{equation}
+The factor $(-1)^m$ comes from the transpose
+block of the full graded pairing.
+The determinant as a polynomial in $\lambda$ is
+nonzero at zero in either case.
+
+The form $Q'_4$ is positive definite on the
+primitive part by the Hodge--Riemann relations
+since $H^4(B)$ has type $(2,2)$. The linear
+part of $\ell_t$ is nonzero. Indeed the derivative
+of $\Xi(t)$ is nonzero in cohomology by the
+monomial basis and is killed by $g$, so it pairs
+to zero with $g H^2(B)$ and must pair nontrivially
+with $\Prim^4(B)$ by duality. Consequently
+$\lambda(t)$ is quadratic with positive leading
+coefficient. This excludes only finitely many
+additional parameters, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:realize}]
+Start with \eqref{e:main} and apply
+Lemma~\ref{l:pad} $c-1$ times with $L=N$, choosing
+a rational parameter in the specified interval off
+the finite exceptional set at each step. The relative
+bound is
+\[
+          \frac{C_0}{N-1}\left(\frac{1}{N-2}\right)^{c-1}
+                    =O_{X,U,c}(N^{-c}) .
+\]
+The kernel is as asserted. Products of the $R_b$
+raise support by at least $c-1$. Conversely, on
+each group of lines multiply by the product of
+the point classes except the first and integrate
+over that group. This sends $R_b$ to one and
+decreases the support step by at most one by
+functoriality with degree shifts. Now use
+Remark~\ref{r:recover}. This proves the precise
+support assertion as well as injectivity.
+\end{proof}
+
+\section{The three converses}\label{s:converses}
+
+For an ample polarization $H$ on a $d$-fold $X$
+write $\Phi=H^{[d-m]}$ when applying hard
+Lefschetz in degree $m$. We use $H$ also for its
+cohomology class, and omit the cup product.
+
+\begin{lem}\label{l:cycles}
+Suppose $m=2k$ and $U=\Q u$ with $u$ primitive of
+type $(k,k)$, $u\ne0$. If $\Phi u$ is algebraic then
+the forms in Theorem~\ref{t:realize} can be taken to
+satisfy both additional conditions of
+Theorem~\ref{t:tests}\textup{(iii)}.
+\end{lem}
+\begin{proof}
+In \eqref{e:theta} we have
+\[
+                [\Theta]=\frac{\alpha\ox\alpha}{Q(u,u)},
+                          \qquad \alpha=\Phi u .
+\]
+The denominator is nonzero by primitive positivity
+with its fixed sign. To obtain bigness use the
+following elementary fact. If $\alpha$ is algebraic
+of codimension $a>0$ then
+$H^{[a]}\pm\epsilon\alpha$ are effective rational
+cycle classes for some rational $\epsilon>0$.
+Indeed for one irreducible subvariety take $a$
+general high multiples of $H$ containing it.
+The ideal sheaf twisted by a sufficiently high
+power is generated, so the intersection is proper
+by successively avoiding the components outside
+the base locus. It contains the given subvariety
+with positive multiplicity. Scaling, and adding
+over finitely many positive and negative components
+of a representative for $\alpha$, proves the fact.
+
+Consequently the class of
+\[
+                H^{[d-k]}\ox H^{[d-k]}\ \pm\
+                                   \epsilon^2\alpha\ox\alpha
+\]
+is effective, by averaging products with equal or
+opposite signs. In the expansion of $G^{[s_0]}$
+the term using $H^{[d-k]}$ on the pair $i,l$
+and $\nu$ elsewhere is distinct for every pair.
+Using these terms and the remaining effective
+terms gives the bounds on $\Delta_N$ in
+Proposition~\ref{p:positive} also in the cone of
+effective rational cycle classes, with a possibly
+larger rational constant. Lemma~\ref{l:pad} preserves
+this estimate. Thus for large $N$, $[\Om]$ minus
+a positive rational multiple of the ample power
+is effective. This is bigness in Fu's sense. In
+fact if $[\Om]=a L^s+[E]$ with $a>0$ rational,
+choose an integer $b$ sufficiently divisible that
+$b^s/a$ is integral and clears the denominators
+of $E$. Then $(b^s/a)[\Om]=(b L)^s+(b^s/a)[E]$.
+Here $s>0$ in our construction.
+
+For the pairing condition, use $\alpha$ on the
+first copy, point classes on the other copies and
+all but the first point class in each group of
+lines. The integral with the kernel generator is
+$Q(u,u)\ne0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:tests}\textup{(i)}]
+Corollary~\ref{c:hodge} gives the forward implication
+from the generalized Hodge conjecture.
+Conversely, take any $X$ and $2\le m\le\dim X$.
+The substructure
+\[
+            U=\Prim^m(X)\cap M^1 H^m(X)
+\]
+satisfies the hypotheses of Theorem~\ref{t:realize}.
+Our assumption and its support comparison put all
+of $U$ in $N^1$. The other Lefschetz summands are
+hyperplane multiples, which lie in $N^1$.
+Thus $M^1=N^1$. This holds also below degree two
+for type reasons and above the middle by hard
+Lefschetz.
+
+For completeness, use the first-step induction
+of \cite[Lemma 3]{HenH}. If $a\ge1$, lift
+$M^a H^m$ through a finite sum of Gysin sources
+for $N^1$ from resolutions of supports of positive
+codimension $e$. Resolution of supports and
+purity give the surjection, and polarizability
+gives a Hodge splitting \cite{Del,Voisin}.
+Each untwisted projection belongs to
+$M^{a-e}H^{m-2e}$ on the source. Induction on
+degree gives support in codimension $a-e$ there
+when $a>e$. When $a\le e$ use the whole source.
+The images give support in codimension at least
+$a$. This proves the full assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:tests}\textup{(ii)}]
+A rational Hodge line is of type $(l,l)$ with
+$j=2l$. The ordinary Hodge conjecture makes it
+algebraic, so it has support in step $l\ge c$.
+Conversely apply Theorem~\ref{t:realize} to each
+nonzero primitive rational $(k,k)$-class in degree
+$2k\le d$. We get support in step one on $X$.
+Every rational Hodge class of positive codimension
+therefore has proper support, using Lefschetz
+decomposition and hard Lefschetz above the middle.
+Now the same Gysin lifting argument, applied to the
+line and inducting on $k$, lifts to rational Hodge
+classes of smaller codimension and proves
+algebraicity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:tests}\textup{(iii)}]
+First assume $\Bsc$ and take an algebraic $[\Om]$
+with the nonzero pairing condition. Let
+$\Phi_Y=L^{[D-j]}$ and let
+$T=\Phi_Y^{-1}[\Om]$ act on $H^j(Y)$. It is given
+by an algebraic correspondence and self-adjoint
+for the pairing with $\Phi_Y$. Write $w$ for a
+generator of the kernel line, and choose a complementary
+algebraic class $\beta$ pairing nontrivially with $w$.
+Then $\Phi_Y^{-1}\beta$ is algebraic and lies
+outside $\im T$. The adjugate of $T$ is a rational
+polynomial in $T$, kills exactly $\im T$ and maps
+onto the kernel since $T$ has corank one. Its value
+on $\Phi_Y^{-1}\beta$ is an algebraic generator.
+This proves \eqref{e:target}.
+
+Conversely assume just the test for big classes
+with the nonzero pairing. Lemma~\ref{l:cycles}
+gives, universally,
+\begin{equation}\label{e:divisor}
+ u\in\Prim^{2k}(X),\quad 1\le k,\quad
+                   \Phi u\in\Alg^{d-k}(X)
+          \quad\Longrightarrow\quad u\in N^1 H^{2k}(X).
+\end{equation}
+Use very ample polarizations, which suffice by
+scaling. Here and below $\Alg^l$ denotes the space
+of rational algebraic cycle classes of codimension $l$.
+
+We recall why \eqref{e:divisor} suffices. Induct
+on $k$ to show $\Phi^{-1}\Alg^{d-k}\subseteq\Alg^k$
+for all $d\ge2k$. Degree zero is automatic. If
+$H^{d-2k}x$ is algebraic, write $x=x_0+H x_1$ with
+$x_0$ primitive. Then $H^{d-2k+2}x_1=H^{d-2k+1}x$
+is algebraic. The induction hypothesis makes $x_1$
+algebraic. Thus $\Phi x_0$ is algebraic and
+\eqref{e:divisor} gives $x\in N^1$.
+
+The pairing $Q_X$ with $\Phi$ is nondegenerate
+on $\Alg^k$ by the same decomposition on algebraic
+classes, lower-degree induction and the primitive
+Hodge--Riemann relations. It is nondegenerate on
+$N^1$ since $N^1$ contains the hyperplane multiples
+and its primitive part is a Hodge substructure.
+Subtract an algebraic class to make $x\perp\Alg^k$.
+For a Gysin source $f:T'\to X$ from dimension $d-e$
+with $1\le e\le k$ the adjoint for the corresponding
+pairings is
+\[
+                 f^\dagger x=\Phi_{T'}^{-1} f^*\Phi x ,
+             \qquad \Phi_{T'}=H_{T'}^{[d-2k+e]} .
+\]
+It is algebraic by induction, and orthogonal to
+the algebraic classes by the projection formula.
+Thus it vanishes. These Gysin images span $N^1$,
+so $x$ after subtraction is zero. This proves the
+assertion on classes.
+
+Finally the classical square argument gives
+$\Bsc$, compare \cite{Ara,Big}. The lowering
+operator on a primitive string
+$u,Hu,\ldots,H^w u$ takes $H^i u$ to
+$i(w-i+1)H^{i-1}u$, killing $u$. It preserves
+algebraicity by the algebraic Lefschetz
+decomposition just proved, on every variety
+including the square. On the square it is the
+sum of the two lowering operators by the
+commutator relation and uniqueness. Indeed a
+difference of degree $-2$ commuting with raising
+vanishes on primitive vectors by hard Lefschetz.
+Self-adjointness for Poincar\'e duality follows
+by symmetry of the string coefficients. Applying
+half the lowering operator on the square to the
+diagonal therefore gives a correspondence for
+lowering. Its $r$-th power followed by $H^r$
+is invertible in degree $d+r$ with polynomial
+inverse. This realizes the hard Lefschetz inverses.
+
+In all three proofs the construction uses
+\eqref{e:powers} and works for every sufficiently
+large even $N$. The bound $O(N^{-c})$ fits
+\eqref{e:family} since $D/N$ is fixed, proving
+also the claims on the choice of bounds and
+unbounded sequences.
+\end{proof}
+
+
+\begin{cor}\label{c:vary}
+All three assertions still characterize the same
+conjectures if the support step is prescribed
+by dimension as follows. Take $D$ sufficiently
+large, let $c$ be the largest positive integer
+with $c\exp(c)\le D$, and impose \eqref{e:test}
+with
+\[
+                     \delta_D=\frac{1}{2\binom{D}{c-1}} .
+\]
+One may also impose \eqref{e:powers} and harmonicity.
+\end{cor}
+\begin{proof}
+The Hodge bound follows from Proposition~\ref{p:bound}
+as before. For the converses fix $X,m,U$, take $c$
+large and choose $N$ the least even integer at least
+$\exp(c)$. Then $D=N(d+c-1)$ gives precisely this
+value of $c$. The bound furnished by the construction,
+multiplied by $\binom{D}{c-1}$, is at most
+\[
+  \frac{C_0}{N-1}
+   \left(\frac{N}{N-2}\right)^{c-1}
+        \frac{(d+c-1)^{c-1}}{(c-1)!}
+       = O_{X,U}\big(c^{-1/2}\big)
+\]
+by Stirling's formula. The constant $C_0$ for the
+original self-product is independent of the number
+of added groups. This also applies to the cycle
+estimate in Lemma~\ref{l:cycles}. Each iteration
+requires avoiding only a finite set. Thus for
+each input the previous converses apply in
+arbitrarily large dimensions with the prescribed
+step and bound.
+\end{proof}
+
+\section{Optimal dimension exponent}\label{s:examples}
+
+We give algebraic examples to measure
+Proposition~\ref{p:bound}. The exponent concerns
+the Hodge restriction and makes no assertion of
+failure of the conjectural geometric supports.
+
+\begin{prop}\label{p:sharp}
+Fix $1\le p\le q$, set $e=q-p$, and let $L\ge4$
+be even. In dimension $D=p L+2e$, degree $p+q$,
+there are harmonic rational forms $\Om$ with
+the pointwise annihilation in \eqref{e:test},
+the two bounds with
+\[
+                         \delta=(L-2)^{-p}
+\]
+and a nonzero kernel component in bidegree $(p,q)$.
+The classes are big in Fu's sense. In particular,
+for fixed bidegree the order $D^{-p}$ in
+\eqref{e:bound} is optimal along a sequence of
+dimensions. For $p=q=1$ the constant in that
+inequality is attained in every even dimension
+at least four.
+\end{prop}
+\begin{proof}
+Take $p$ copies of $(\PP^1)^L$ with the forms
+$g,\Xi(0)$ of Section~\ref{s:step}. On each, the
+nonzero $(1,1)$-form $R$ is primitive and
+\[
+                \Xi(0) R=g^{[L-2]} R
+\]
+in cohomology because $A(0)\sigma=-\sigma$.
+On each of $e$ copies of a product of two elliptic
+curves use unit area invariant forms $h_1,h_2$,
+$g'=h_1+h_2$, and $T=h_2-h_1$. Take a nonzero
+antiholomorphic one-form $\eta$ from the first
+curve. Then $T\eta=g'\eta$, $g'T=0$, and
+$\eta$ is primitive. The polarization on the full
+product is the sum $G$ of the forms $g,g'$.
+If unit area on the elliptic curves is used its
+class is ample. Scaling $G$ by a common positive
+integer and the form below by the corresponding
+power gives the very ample normalization.
+
+For $s=D-p-q$ put
+\[
+             \Om=G^{[s]}-
+                  \prod_{a=1}^{p}\Xi_a(0)
+                  \prod_{b=1}^{e}T_b .
+\]
+Wedging the perturbation with $G$ gives zero.
+It has only coordinate monomials, with coefficients
+bounded in absolute value by $(L-2)^{-p}$. All
+such monomials occur with coefficient one in
+$G^{[s]}$, proving both bounds and bigness.
+The product $\prod R_a\prod\eta_b$ is nonzero by
+K\"unneth and belongs to the kernel. Indeed the
+only surviving term of $G^{[s]}$ on this product
+uses $g^{[L-2]}$ on each group of lines and $g'$
+on each pair of curves by primitivity. The term
+subtracted has identical action.
+\end{proof}
+
+For $L=4$ and $p=q=1$, our coefficients on
+complementary pairs are $3/2$ within either half
+and $3/4$ between the halves. After scaling, this
+is exactly the ratio $2:1$ in the example from
+the Berndtsson--Sibony family \cite[Section 9]{BS}
+displayed in \cite[Section 4.3]{Chen}. The known
+degeneracy is used here to attain a bound, with
+the same construction working for larger even $L$.
+
+\begin{cor}\label{c:odd}
+In degree two the bound $\delta=1/(D-2)$ cannot
+give a nonzero kernel in odd dimension $D\ge5$
+under the two pointwise bounds and annihilation
+in \eqref{e:test}.
+\end{cor}
+\begin{proof}
+It suffices to exclude a nonzero real primitive
+harmonic $(1,1)$-form $\theta$ in the kernel.
+At any point diagonalize it in a unitary frame
+with real eigenvalues $u_1,\ldots,u_D$ summing
+to zero. For $i\ne j$ let $t_{ij}$ be the coefficient
+of $\Delta/\delta$ on the coordinate monomial
+complementary to $i,j$. Set $t_{ii}=0$.
+The real symmetric matrix $T=(t_{ij})$ has zero
+row sums by annihilation and $|t_{ij}|\le1$ by
+the two bounds. In units of volume, the value of
+$\Om\,\theta^2$ is $-\|u\|^2+\delta u^{\mathsf t}Tu$.
+
+On the zero-sum space, $T$ equals $-I-W$, where
+$W=J-I-T$ and $J$ is the matrix of ones. The
+matrix $W$ is nonnegative with row sums $D-1$.
+Then $u^{\mathsf t}Tu\le(D-2)\|u\|^2$, with equality
+only if $u_i+u_j=0$ on every positive edge of $W$,
+by summing $W_{ij}(u_i+u_j)^2$. The graph is
+connected because every entry is at most two, so
+each component has at least $1+(D-1)/2$ vertices.
+For nonzero $u$ the equality condition would give
+a bipartition with the two parts of equal cardinality
+by the common weighted degree. This is impossible
+for odd $D$. The integral is therefore strictly
+negative for nonzero $\theta$.
+\end{proof}
+
+\paragraph{Finite checks.}
+The companion \texttt{check\_positive.py} tests
+the eigenvalues in \eqref{e:matrix} and the numerical
+bound in Proposition~\ref{p:sharp}. It also constructs
+the full cup pairing in the monomial basis for
+eight examples starting with $(\PP^1)^2$ and the
+difference of its rulings. In sizes
+$4,8,16,28,66,91,220,364$ it verifies the predicted
+nonzero kernel vector over $\Q$ and certifies corank
+one by reduction modulo $65537$. These computations
+are independent of the general proofs.
+
+\begingroup\small
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{1pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge cycles},
+Section 4. \arx{math/0501348}.
+\bibitem{BS} B. Berndtsson and N. Sibony,
+\emph{The $\bar\partial$-equation on a positive current},
+Invent. Math. 147 (2002), 371--428, Section 9.
+\doilink{10.1007/s002220100178}.
+\bibitem{Chen} Z. Chen,
+\emph{Nakano-positive determinants outside the Hodge--Riemann cone},
+Section 4.3, p.~12. \arx{2609.07964v2}.
+\bibitem{DELV} O. Debarre, L. Ein, R. Lazarsfeld and C. Voisin,
+\emph{Pseudoeffective and nef classes on abelian varieties},
+Definition 1.1. \arx{1003.3183}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{DN} T.-C. Dinh and V.-A. Nguy\^en,
+\emph{The mixed Hodge--Riemann bilinear relations for
+compact K\"ahler manifolds}, Theorem B. \arx{math/0501449}.
+\bibitem{DN2} T.-C. Dinh and V.-A. Nguy\^en,
+\emph{On the Lefschetz and Hodge--Riemann theorems},
+Theorem 1.1. \arx{1005.2679}.
+\bibitem{Fu} L. Fu, \emph{On the coniveau of certain sub-Hodge structures},
+Math. Res. Lett. 19 (2012), 1097--1116.
+\doilink{10.4310/MRL.2012.v19.n5.a11}, \arx{1204.2165}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{RT} J. Ross and M. Toma,
+\emph{Hodge--Riemann bilinear relations for Schur classes
+of ample vector bundles}, Ann. Sci. \'Ec. Norm. Sup\'er.
+56 (2023), 197--241. See Example 9.2 in \arx{1905.13636v3}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Big} \emph{Big divisors with one-dimensional
+Lefschetz kernel}, companion research note,
+\texttt{papers/ghc-big-kernels}.
+\end{thebibliography}
+\endgroup
+\end{document}
