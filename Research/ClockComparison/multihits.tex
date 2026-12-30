@@ -1,0 +1,714 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Counting passages near a contracting null face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Counting passages near\\[3pt] a contracting null face\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Rank weights, inverse moments and conservation through zero depth\par}
+\bigskip
+
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\dy}{\,\mathrm d y}
+\newcommand{\dz}{\,\mathrm d z}
+\newcommand{\eps}{\epsilon}
+\newcommand{\B}{\mathcal B}
+\newcommand{\supph}{\operatorname{supp}}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\wh}{\widehat}
+\newcommand{\p}{\partial}
+\noindent
+An accumulation point of the image of a double-null
+product need not be given as the endpoint of any one
+ray. A target clock can also take the same value many
+times on one original ray, with excursions outside the
+clock chart. We give a way of working with all passages
+simultaneously. We prove conservation of the sums of tests
+on the clock sections across the apparent holes at zero
+depth. The opening argument using this result is in
+\cite{Op}.
+
+\section{Local setting and estimates to be proved}
+
+Use the four-dimensional vacuum product of \cite{Lc},
+\[
+ g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),\qquad
+ L=\p_v/a,\quad N=\p_u+b,
+\]
+\[
+ H=\p_v\gamma/(2a),\quad K=(\p_u+\mathcal L_b)\gamma/2 .
+\]
+The metric is smooth for $v_b\le v<0$, continuous through
+$v=0$, with $a>0$ and $\gamma>0$ throughout. Both null
+fields are future directed. We work locally in the
+interior of the label box $(u,x)$, with $x$ in a planar disk.
+Write $\theta=\tr H$, $\kappa=\tr K$, $\sigma=\sqrt{\det\gamma}$,
+$[s]$ for evaluation at $v=-s$, subscript $0$ for face
+values. Assume
+\begin{align}
+ \p_u\sigma_0+\Div(\sigma_0 b_0)&=\sigma_0\kappa_0,\qquad
+                      \kappa_0\le -c<0,                   \label{sign}\\
+ \sum_{j\ge 0}(1+j)c_j&<\infty,\qquad
+ c_j=\left(d_j\int_{-2d_j}^{-d_j}
+                 \sup_{u,x} |H|^2\dv\right)^{1/2},
+                 \quad d_j=d_0 2^{-j}.                    \label{band}
+\end{align}
+The first equality is distributional, with bounded
+$\kappa_0$ given by incoming focusing. In \eqref{band}
+one can use just the trace-free part of $H$. Indeed, if
+$\hat c_i$ are the corresponding numbers, Raychaudhuri
+and the uniform integral of $|\theta|$ give
+\[
+ d_j\sup_{d_j\le s\le 2d_j}|\theta_{[s]}|
+   \le C\big(d_j+\sum_{i\le j}2^{i-j}\hat c_i^2\big)
+\]
+as in \cite{Sh}. This also proves summability with the
+factor $1+j$. The factor is an additional hypothesis
+compared to the single timelike crossing result there.
+
+Let $Y$ be a smooth open isometric embedding into a
+four-dimensional $\W$ Lorentzian target $(\widetilde M,G)$.
+Use a relatively compact coordinate box $(t,z)$ with
+timelike $\dd t$ and timelike time vector, with uniform
+margins, avoiding the image of the closed label box at
+$v_b$. Use the part where $\dd t$ is future increasing.
+A hit at $(u,x,\tau)$ is \emph{any} point of this part with
+$t=\tau$ on the indicated ray. The arguments also work in
+a strip below a continuous upper graph in the box, provided
+the graph is disjoint from the image, using only hits in
+the strip. All inner margins in the target refer to the
+coordinate box, with no margin required to that graph.
+
+Assume the following three conditions on this part.
+\begin{enumerate}
+\item There is no ray at a fixed label tending to a point
+in the box as $v\uparrow0$ with a final portion in the part.
+\item There is no lift of a future time vertical staying
+in the part and tending to an interior face label with
+$v\uparrow0$ at a target time inside the box.
+\item With $k=Lt$, assume the finite integral
+\begin{equation}\label{count}
+          \int k\du\dx\dv<\infty
+\end{equation}
+locally in the box and labels, including up to the face.
+\end{enumerate}
+The last condition holds for an upper graph strip if the
+$u$ levels are achronal in the original spacetime containing
+the strip, as explained in \cite{Op}.
+
+The set of hits is smooth with local parameters $(u,x,\tau)$
+by $k>0$. Define $\dm=\du\dx\dd\tau$ there, counting all
+hits. Put
+\[
+ s=-v,\quad h=Nt,\quad R=1/k,\quad Z=d_x t/k,\;
+ \mu=-g^{-1}(\dd t,\dd t),\quad W=h/k=(\mu R^2+|Z|^2)/2 .
+\]
+In $Z$ the derivative is at fixed $v$. All derivatives on
+the hit space below are in its local parameters unless
+specified. The basic formulas are
+\begin{align}
+ s_\tau=-R/a_{[s]},\qquad d_x s=Z/a_{[s]},\qquad
+           (\p_u+b_{[s]})s=W/a_{[s]},                     \label{imp}\\
+ |z_\tau|\le C,\quad |d_x z|\le C,\qquad
+            |(\p_u+b_{[s]})z|\le C(R+|Z|).                \label{speed}
+\end{align}
+For the second line use the target cone, the angular
+metric on a cut of $u$ and the squared norm $2W$ of
+$N-WL$ tangent to the time level. Use Euclidean norms in
+the target coordinates. For angular covectors use $\gamma$
+at the point of evaluation.
+
+\begin{thm}\label{regular}
+On inner portions of the hit space the following hold.
+\begin{enumerate}
+\item The number of hits per $(u,x,\tau)$ is at most a
+function $B(u,\tau)$ integrable in $u,\tau$, almost everywhere.
+The bound is uniform if the integral in \eqref{count}
+at fixed $u$ is uniformly bounded on a larger box.
+\item Let $S=\int_{-s}^0 a\dv$ and $p=d_x S$ on the hit.
+For every $0<\alpha<1$,
+\[
+       \int s^{-\alpha}(1+|p|^2/s)\dm<\infty,\qquad
+             \int (R^2+|Z|^2)/s\dm<\infty .
+\]
+\item If $f=f(u,x,\tau,z,s)$ is smooth with compact
+label and target support in the box, allowed to extend to
+$s=0$, then the sum of $f$ over hits has weak derivatives
+in $u,x$ given by summing the corresponding derivatives
+along the hits. All these derivatives are locally integrable.
+\end{enumerate}
+\end{thm}
+No statement about differentiating the sum in $\tau$ is
+needed.
+
+\section{Control without a rank weight}
+
+We may use nested boxes with arbitrarily small fixed losses
+of margin. On the relevant part of the original spacetime
+put $g_*=1+|\p G|\circ Y$. Then
+\begin{equation}\label{bound}
+ \int g_*^2\du\dx\dv<\infty,\qquad |\p_v R|\le Cg_*,
+                  \qquad \dm=a k\du\dx\dv .
+\end{equation}
+This uses volume comparison, injectivity, affinity of $L$
+and the cone bound on $dY(L)$, as in \cite{Lc}.
+The total hit measure is finite by \eqref{count}. We claim
+\begin{equation}\label{small}
+             \int_{s<r}(R^2+|Z|^2)\dm=o(r).
+\end{equation}
+
+Indeed $R^2+|Z|^2\le C h/k$. Integrate in the target by
+time verticals. On a lifted vertical,
+\[
+       \frac{\dd u}{\dd t}\asymp k,\qquad
+       \frac{\dd v}{\dd t}\asymp h .
+\]
+Use $-\nabla u=L$, $-\nabla v=N/a$ and uniform timelikeness.
+For each fixed spatial point, follow each connected lifted
+segment in a larger box and label range which visits the
+inner ranges at sufficiently shallow depth. That segment
+runs to a fixed larger upper $u$ before leaving the box
+or the label range in the future. In fact from a shallow
+visit with $s<r$ the available elapsed time is at most
+$C\sqrt{r\,\Delta u}$ up to that upper value by the causal
+inequality and the uniform lower proper speed. The angular
+displacement is at most $C(\Delta u+\sqrt{r\,\Delta u})$.
+Take the $u$ ranges short relative to the angular margins,
+using a finite cover. An earlier termination would have
+$v\uparrow0$ and a limiting interior label, excluded by
+assumption. Compact source subslabs cannot terminate the
+lift by openness and injectivity. In the strip version
+the upper graph is outside the image.
+
+Thus each such segment consumes a definite integral of
+$k$ in target time. The number for a given vertical is
+integrable in $z$ by \eqref{count}. On each segment the
+integral of $h$ where $s<r$ is at most $Cr$, and it is
+zero for all sufficiently small $r$ on the portion in the
+inner ranges since the segment reaches the larger upper
+$u$ with $v<0$. Dominated convergence proves \eqref{small}.
+Finiteness away from the face follows by compactness.
+
+Each visit of a ray to an inner target box continues
+both backwards and forwards in target time by a uniform
+positive amount inside a larger box. This follows from
+bounded spatial speed, avoidance of the bottom and the
+absence of a ray endpoint. The continuations can be
+taken on the same connected component of the visit to
+the larger box. Denote such components meeting the
+inner box by $I$ at fixed $(u,x)$. Then
+\begin{equation}\label{visits}
+     \int\#\{I\}\du\dx<\infty,\qquad
+     \int \#\{\text{inner hits at }\tau\}\dx
+         \le C\int k\dx\dv
+\end{equation}
+where the second bound uses the larger ranges at fixed
+$u$. For the first bound integrate the uniform time length
+of each component. A ray can have at most one hit of time
+$\tau$ on each component. By \eqref{bound} and a time gap
+still available in the future,
+\begin{equation}\label{R}
+ \int\sum_I\sup_{\substack{I\text{ in the inner box}\\s<r}}
+             R^2\du\dx=o(r).
+\end{equation}
+Indeed at some subsequent point $R\le Cr$ by averaging
+$k$. From there integrate back to the hit, paying at
+most $C\sqrt r(\int_{I,\ s<r}g_*^2\dv)^{1/2}$, using the
+entire component in the larger box on the right. Take
+the supremum and use \eqref{visits} and absolute continuity.
+
+\section{Weights for the different visits}
+
+Fix a smooth $0\le\phi(\tau,z)\le1$ with compact support
+in the target box and a squared smooth nonnegative label
+cutoff $\rho\le1$. At a hit $i$ let $\phi_i$ be its
+value of $\phi$. For $l\ge1$ let $a_{i,l}$ be the $l$-th
+largest of the values at all strictly earlier hits at the
+\emph{same} $\tau,u,x$, in order of increasing $v$,
+completed by zeros. There are only finitely many nonzero
+earlier entries since they occur on a compact ray segment.
+Define
+\begin{equation}\label{rank}
+         w_i=\rho\sum_{l\ge1}2^{-l}
+                         (\phi_i-a_{i,l})_+^2 .
+\end{equation}
+The following facts are useful.
+\begin{enumerate}
+\item $w_i>0$ when $\phi_i\rho>0$, and $\sum_i w_i\le 2$.
+Indeed for fixed $l$ each unsquared increment is the
+increase in the sum of the largest $l$ entries seen so
+far. Their total increase is at most $l$. Use finite
+prefixes and then pass to the limit.
+\item The derivatives in $x,\tau$ of $\sqrt{w_i}$ are
+bounded uniformly. The derivatives of each earlier
+$\phi_j$ are bounded by \eqref{speed}. On each compact
+hit patch with depth bounded from zero only finitely
+many earlier entries meeting the support can occur
+locally, by transversality and compactness. Those
+entering through the cutoff boundary have value zero
+there. Taking the $l$-th largest preserves the common
+Lipschitz constant in the maximum norm. Use the norm of
+the sequence in \eqref{rank} with weights $2^{-l}$.
+There is no estimate here for the $u$ derivative.
+\item If $\rho,\phi_i$ are bounded below by a positive
+constant and $\sum_{j<i}\phi_j$ is bounded above, then
+$w_i$ is bounded below by a positive constant. Use a rank
+above the number of earlier entries larger than
+$\phi_i/2$.
+\end{enumerate}
+
+We write $w$ on the hit space and put
+\[
+        m_w(r)=\int_{s<r}w\dm,\qquad
+        \D=R^2+R g_* .
+\]
+The following estimates apply also to any nonnegative
+bounded weight supported in the inner ranges with
+uniformly bounded $\tau$ derivative:
+\begin{align}
+  \int_{s<r} w^2 R\dm &\le Cr m_w(r),\nonumber\\
+  \int_{s<r} w R^2\dm/r+\int_{s<r}w\D\dm
+                             &=o\big(\sqrt{r m_w(r)}\big).
+                                                               \label{err}
+\end{align}
+Use the convention zero on the left for zero mass. On
+each $I$ the weight vanishes at the future end and the
+set $s<r$ is terminal. Hence $\sup_{I,s<r} w^2\le
+C\int_{I,s<r} w\dd\tau$. Also $\int_{I,s<r}R\dd\tau\le Cr$.
+This proves the first bound, and the first term of the
+second follows by Cauchy--Schwarz for the suprema of $w,R$
+and \eqref{R}. For the $g_*$ term use the first bound and
+$\int_{s<r} Rg_*^2\dm=o(1)$.
+
+\section{An inverse moment before controlling the count}
+
+For $0<\alpha<1$ we prove
+\begin{equation}\label{inv}
+       \int w s^{-\alpha}(1+|p|^2/s)\dm<\infty .
+\end{equation}
+Here and until this is proved we use the rank weights.
+We include the estimates for the curvature term, since
+the angular integrations at this stage cannot use a
+cutoff constant across a missing hit.
+
+Recall from \cite{F} the notation
+\[
+ F=-\int_v^0a\dv,\quad P=d_x F,\quad X=\xi-HP,\quad
+ \xi=\tfrac12(d_x\log a-a^{-1}\gamma(\p_v b,\cdot)),\qquad
+ M=\sigma\gamma^{-1} .
+\]
+Use the curvature primitive $\calR$ of that paper,
+$\p_v\calR=2a M H X$, with smooth initial vector density
+apart from the prescribed term $M_b\theta_b P_b$. Write
+$E_l=\int_{-l}^0\sigma a |X|^2\dv$. Angular derivatives of
+$S$ on the hit are $p=Z-P_{[s]}$. The bound we need is
+\begin{equation}\label{A}
+ \A=E_{|v_b|}+\sup_{0<l\le|v_b|}
+ \left(\frac{|P_{[l]}|^2+|b_{[l]}-b_0|^2}{l}
+                  +l|\calR_{[l]}|^2\right)
+ \quad\text{in }L^1(\dx)\text{ uniformly in }u .
+\end{equation}
+One may first choose the bottom sufficiently late for
+the estimates of \cite{F,Sq}. Earlier compact portions
+do not affect the bound. The rank bound implies
+$\int w\A\dm<\infty$ even before bounding the number
+of passages. For a compact label test $f$ with finite
+angular Dirichlet integral, the fixed-level estimate in
+\cite[Section 2]{Late}, with the band norm as in \cite{Sh},
+gives
+\begin{equation}\label{form}
+       \int f^2 E_l\du\dx\le C\int(f^2+l|d_x f|^2)\du\dx .
+\end{equation}
+In this estimate $\calR$ can also be chosen with a
+different smooth initial density having the same divergence,
+since $E_l$ is unchanged.
+
+Let $D_G$ denote the difference of the two expansion
+densities $\sigma_0\kappa_0-\sigma_{[s]}\kappa_G$, where
+$\kappa_G$ is the incoming expansion of the hit as in
+\cite{F}. By the clock formula in \cite[Section 2]{Lc}
+\begin{equation}\label{negative}
+              D_G\le -c'+C\D .
+\end{equation}
+Let $\lambda=\lambda(S)>0$, $\beta=-S\lambda'/\lambda$.
+The normalized identity of \cite[Section 3]{F} applies
+also for variable $\beta$. Explicitly with $A=\Id-FH$,
+$g_1=p/S$ and
+\[
+   J=\left(M_{[s]}p-\int_{-s}^0 2a M A X\dv\right)/S
+                                           -\calR_{[s]}
+\]
+one has
+\begin{align}
+ \lambda D_G={}&\Div(\lambda S J)
+       +\lambda\left[\int_{-s}^0\sigma a|X-\beta A g_1|^2\dv
+            +(1-\beta)\calR_{[s]}\cdot p \right. \nonumber\\
+   &\hspace{35mm}
+       \left.+(1-\beta)
+       (\beta+(1+\beta)S\theta_{[s]}/2)
+                               p^t M_{[s]}p/S\right].     \label{norm}
+\end{align}
+Only one derivative of $\lambda$ occurs. In particular
+there is no derivative of $\beta$. If
+\begin{equation}\label{beta}
+      C_0 S|\theta_{[s]}|\le\beta\le\alpha<1
+\end{equation}
+for sufficiently large $C_0$, the two squares, meaning
+the integral and the last term in the brackets, control
+$c_\alpha (E_s+\beta |p|^2/S)$. Use the Gram identity
+$\int_{-s}^0 a A^t M A\dv=S M_{[s]}(1+S\theta_{[s]}/2)$.
+We also have
+\begin{equation}\label{js}
+       |S J|\le C(|p|+\sqrt{s E_s}+s|\calR_{[s]}|).
+\end{equation}
+
+\subsection{A summable choice of the logarithmic derivative}
+
+Use bands $d_j\le S\le 2d_j$ at large $j$. The index for
+$s$ differs by at most a fixed integer $m_0$ because
+$S\asymp s$. Choose $\delta,\gamma_*>0$ so small that
+\[
+           1-\alpha-\delta-\gamma_*>0 .
+\]
+With a fixed sufficiently large integer $m_1$ put
+\[
+    \eta_j=\sum_{i\ge\lfloor\delta j\rfloor-m_1}c_i ,
+\]
+using zero for negative indices. This is summable
+in $j$ by \eqref{band}. Define $b_j^*$ as the maximum
+of $S|\theta_{[s]}|$ on the indicated band, using a
+supremum if needed. It too is summable by focusing.
+For a constant $D>1$ to be fixed, choose a positive smooth
+function $\beta_*(S)$ on small depths with
+\begin{equation}\label{floor}
+ \inf_{[d_j,2d_j]}\beta_*\ge
+       D(\eta_j+b_j^*+d_j^{\gamma_*}),\qquad
+ \sum_j\sup_{[d_j,2d_j]}\beta_*<\infty .
+\end{equation}
+The suprema and infima on neighbouring bands can be
+required comparable by a constant independent of $D$.
+For example convolve the displayed sequence with
+$2^{-|i|}$ on the integers and interpolate with a smooth
+partition of unity in $\log_2 S$, multiplying by a fixed
+constant. Work sufficiently late that $\beta_*<\alpha$.
+For a small parameter $d$ take $\beta=\alpha$ on $S\ge 2d$,
+$\beta=\beta_*$ below $d$ and use a smooth convex interpolation
+in between. Impose $\lambda=S^{-\alpha}$ above $2d$ and
+integrate the equation for $\lambda$ downwards. Then
+\begin{equation}\label{bounded}
+             \lambda\asymp \max(S,d)^{-\alpha}
+\end{equation}
+uniformly in $d$. The ratio of its values on any fixed
+number of neighbouring bands is bounded in terms of
+$\alpha$ and that number only. Write $\lambda_j$ for
+its value at $d_j$ and $\beta_j^-$ for the infimum of
+$\beta_*$ on that band.
+
+For any $\eps>0$, by first choosing $D$ sufficiently large
+and then the working depths sufficiently small we have
+\begin{equation}\label{curvest}
+ \int w\lambda \frac{s}{\beta}|\calR_{[s]}|^2\dm
+   \le C_\eps+
+       \eps\int w\lambda\left(1+\beta\frac{|p|^2}S\right)\dm
+\end{equation}
+on the small depths. Here and below finitely many outer
+transition bands contribute a uniform constant. To see
+this put $l_j$ comparable to $d_j^\delta$ on the dyadic
+grid. The part $\calR_{[l_j]}$ alone contributes on the
+$j$-th band at most
+\[
+ C\lambda_j d_j(\beta_j^-)^{-1} l_j^{-1}
+                  \le C d_j^{1-\alpha-\gamma_*-\delta}
+\]
+by \eqref{A} and the rank bound, hence is summable.
+For the rest take a smooth cutoff $\chi_j(S)$ equal to
+one on the band, supported in $[d_j/2,4d_j]$ with
+$|\chi_j'|\le C/d_j$. At each $\tau$ use
+\[
+              f^2=\sum_{\text{hits}}w\chi_j(S)^2 .
+\]
+The sum is locally finite on this support for each $j$.
+The gradient of a Euclidean norm is bounded by the norm
+of the array of derivatives, so
+\begin{equation}\label{fj}
+ \int |d_x f|^2\du\dx\dd\tau
+ \le C\int_{d_j/2<S<4d_j}
+                (1+w |p|^2/d_j^2)\dm .
+\end{equation}
+The test has compact label support and the required
+Sobolev regularity by \eqref{A}, \eqref{imp} and compactness
+at fixed positive depth.
+
+At any band $i$ in the remaining transport, Cauchy--Schwarz
+in $v$ gives a bound $C c_i\sqrt{E_{2d_i}/d_i}$ on the
+integral of $|\p_v\calR|$ there. By \eqref{form},
+the $L^2(\du\dx\dd\tau)$ norm after multiplication by $f$
+is bounded by
+\[
+       C c_i\left(d_j^{-1/2}\norm f_2+\norm{d_x f}_2\right)
+\]
+since $d_i\ge c' d_j$. The sum of these $c_i$ is at most
+$\eta_j$, increasing $m_1$ as needed. Using
+\eqref{fj}, we can therefore bound the remaining contribution
+on the $j$-th band by
+\[
+   C\lambda_j\,\frac{\eta_j^2}{\beta_j^-}
+       \int_{d_j/2<S<4d_j}
+             \left(w+d_j+w\frac{|p|^2}{S}\right)\dm .
+\]
+The middle term is summable by finite total hit measure.
+On adjacent bands $\eta_j^2/\beta_j^-\le C\beta_*/D^2$.
+This proves \eqref{curvest} by bounded overlap. In using
+it there is no requirement of comparability of the actual
+$\beta$ across the transition at $d$.
+
+\subsection{Testing at the missing depth}
+
+For fixed $d$ all the integrals needed for the following
+absorption are finite. Indeed \eqref{small}, \eqref{A}
+and the rank bound give
+\[
+    \int_{S<r}w|p|^2\dm=o(r).
+\]
+For the part containing $P$ use dominated convergence
+against $\A$ and $\sum_{s<Cr}w\to0$ at almost all fixed
+$(u,x,\tau)$ by summability of the weights over positive
+hits. Thus the integral with $\lambda w\beta |p|^2/S$ is
+finite by \eqref{floor} and boundedness of $\lambda$ at
+fixed $d$. The terms with $w E_s$ and $w\D$ are integrable
+by \eqref{A} and \eqref{err}.
+
+Test \eqref{norm} with $w$ and a smooth cutoff in $s$
+restricting to small depths. Use also a cutoff rising
+from zero at $s=e$ to one at $s=2e$, before passing
+$e\downarrow0$. Its derivative costs at most
+\[
+ \frac{C_d}{e}\int_{s<2e}
+           w|Z|\left(|p|+\sqrt{s E_s}+s|\calR_{[s]}|\right)\dm
+                        =o_d(1)
+\]
+by \eqref{small}, \eqref{A} and Cauchy--Schwarz. The
+angular identity is used on compact interior patches
+before the limit, with a partition of unity on the
+hit space. Derivatives of the partition sum to zero.
+The outer cutoff costs a uniform constant. For the
+derivative of $w$ use \eqref{js}, $|d_x w|\le C\sqrt w$
+and Young's inequality. Together with the bracket term
+containing $\calR\cdot p$, the costs after absorbing part
+of the squares are bounded by
+\[
+        C\int w\lambda \frac s\beta|\calR_{[s]}|^2\dm
+                  +C\int \lambda\frac s\beta\dm .
+\]
+The last term is uniformly bounded since
+$1-\alpha-\gamma_*>0$. The first permits absorption by
+\eqref{curvest}. By \eqref{err} and Young's inequality,
+for any $\eps>0$ we have
+\[
+        \int w\lambda\D\dm\le
+                      \eps\int w\lambda\dm+C_\eps .
+\]
+Indeed sum over dyadic $s$ from a fixed small depth
+down to $d$, grouping $s<d$ into one interval. Each
+cumulative error up to $r$ is at most
+$\eps' m_w(r)+C_{\eps'}r$. The weighted mass sum is bounded
+by a fixed multiple of $\int w\lambda\dm$ by geometric
+summation, and $1-\alpha>0$.
+
+Using \eqref{negative}, take the small constants in these
+estimates to absorb into the strict sign and the squares.
+This gives
+\[
+     \int w\lambda(1+E_s+\beta |p|^2/S)\dm\le C
+\]
+on an inner depth range, uniformly in $d$. Fatou's lemma
+now proves \eqref{inv}, since for each positive $S$ one
+eventually has $\beta=\alpha$.
+
+\section{Continuation in angle}
+
+Take $\alpha>1/2$. By \eqref{inv},
+\begin{equation}\label{log}
+        \int w\,|d_x\log S|\dm<\infty
+\end{equation}
+using Cauchy--Schwarz with $s^{-1+\alpha}\le C s^{-\alpha}$.
+Fix boxes on which the cutoffs are one, with margins to
+where they cease to be one. Take almost every $(u,\tau)$
+so that the angular integrals of the hit count on the
+cutoff support with a small enlargement, and of the
+integrand of \eqref{log} summed over hits, are finite.
+Consider a line in one coordinate direction in the angular
+disk on which both corresponding one-dimensional integrals
+are finite and the angular derivatives along smooth
+hit patches have the ordinary absolutely continuous
+representatives for $S$. Almost every line qualifies by
+Fubini and the Sobolev property on a countable cover of
+the positive hits. The function $S$ is continuous on such
+patches since $a$ is continuous.
+
+Start with any inner hit on the line. It continues along
+the line for a fixed short distance independent of its
+depth and rank, as long as the angular and target cutoff
+plateaux have sufficient margins. Indeed \eqref{speed}
+ensures those margins, with a fixed loss. The sum
+$\sum_{j<i}\phi_j$ over strictly earlier hits is bounded
+along the continuation. On a compact subinterval of
+continuation its derivative is bounded in absolute value
+by $C$ times the count in the enlarged support, since
+the earlier positive entries are on compact ray segments
+there and cannot pass the continued hit. Integrate the
+bound from the starting point. It remains finite right
+up to a possible endpoint of the continuation. The third
+property of \eqref{rank} now supplies a lower bound for
+$w_i$ along this continuation. It can depend on the line
+and the starting hit. By \eqref{log} the variation of
+$\log S$ is finite, excluding termination at $s=0$.
+No other termination is possible by the margins, compactness
+away from the face, transversality and avoidance of the
+bottom. One can also see uniqueness of the limiting hit
+by convergence of $z$ and injectivity of $Y$.
+
+At a point on a good first-coordinate line take any
+finite collection of inner hits. Continue them first
+along this line and then along almost every perpendicular
+line through the resulting short interval. Distinct hits
+stay distinct by local uniqueness backwards. Choose the
+two short lengths so the total losses in angle and position
+are covered by the margins. Thus an angular rectangle of
+fixed area contains at least this number of hits almost
+everywhere, in slightly enlarged ranges. The number at
+the starting point is bounded by a constant times the
+integral of the enlarged count at the same $u,\tau$.
+This proves part 1 of Theorem~\ref{regular} by
+\eqref{visits}. This argument does not require a global
+ordering through missing depths.
+
+\section{Removing the weight and differentiating sums}
+
+The count just proved and \eqref{A} imply, on smaller boxes,
+\begin{equation}\label{unwA}
+                   \int \A\dm<\infty
+\end{equation}
+since $\int\A\dx$ is uniformly bounded in $u$. We can
+therefore repeat the proof of \eqref{inv} with an ordinary
+product of squared smooth cutoffs in the labels and
+in $(\tau,z)$. The only uses of the rank sum bound in
+that proof were to integrate $\A$ and to pass to zero on
+shrinking sublevels against it. Both now follow from
+\eqref{unwA}. The proof of \eqref{fj} uses the integral
+of the count, already finite. Consequently
+\[
+      \int s^{-\alpha}(1+|p|^2/s)\dm<\infty,\qquad
+          \int |p|/S\dm<\infty
+\]
+on inner boxes. In particular $\int |Z|^2/s\dm<\infty$
+there since $Z=p+P_{[s]}$. For $R^2/s$ sum \eqref{err}
+with an ordinary cutoff equal to one there, using
+$m_w(r)\le Cr^\alpha$. This proves part 2.
+
+For a test as in part 3, its sum and the sums of absolute
+values of its derivatives along the hits are integrable
+by \eqref{imp}, \eqref{speed}. To differentiate in angle,
+insert a cutoff rising from zero to one for $e<S<2e$.
+This reduces to compact positive hits. Its derivative costs
+$C\int_{S<2e}|p|/S\dm=o(1)$, which gives the asserted weak
+derivative in angle. For a longitudinal derivative first
+use the flow of $b_0$. This flow and its inverse are locally
+bi-Lipschitz jointly in angle and longitudinal variables
+by incoming focusing, bounded speed and passage from
+the interior flows as in \cite[Section 3]{Lc}. Pull the
+sum back by this flow, keeping $\tau$ fixed. With
+$N_0=\p_u+b_0$ we have
+\[
+           |N_0 s|/s\le C((R^2+|Z|^2)/s+\A)
+\]
+by \eqref{imp} and \eqref{A}. This time use a rising cutoff
+in $s$, with derivative cost tending to zero by part 2,
+\eqref{unwA} and the bounded Jacobians. The pulled-back
+sum thus has integrable longitudinal weak derivative
+given by the sum of the $N_0$ derivatives pulled back.
+It has the angular weak derivatives from the preceding
+argument by the bi-Lipschitz change on each slice. Hence
+it belongs locally to $W^{1,1}$ in the label variables.
+Changing back by the inverse flow yields precisely the
+claimed ordinary $u$ derivative, since the $b_0$ angular
+terms cancel. This proves Theorem~\ref{regular}.
+
+\begin{thebibliography}{9}
+\bibitem{Op} \emph{Opening a family of passages from one
+accumulation point}, companion paper \texttt{passages.tex}.
+\bibitem{Lc} \emph{One ray at a contracting face},
+\texttt{layerclock.tex}.
+\bibitem{F} \emph{A comparison between two cuts of a vacuum
+null hypersurface}, \texttt{twofaces.tex}.
+\bibitem{Late} \emph{The angular derivative of a parallel frame based near the face},
+companion estimates in \texttt{lateframe.tex}.
+\bibitem{Sh} \emph{An optical criterion using just the
+outgoing deformation}, \texttt{shearonly.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\end{thebibliography}
+\end{document}

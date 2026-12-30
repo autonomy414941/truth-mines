@@ -1,0 +1,552 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Opening a family of passages from one accumulation point},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Opening a family of passages\\[3pt] from one accumulation point\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A local obstruction at an achronally foliated double-null end\par}
+\bigskip
+
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\dy}{\,\mathrm d y}
+\newcommand{\dz}{\,\mathrm d z}
+\newcommand{\eps}{\epsilon}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\wh}{\widehat}
+\newcommand{\p}{\partial}
+\noindent
+We give a version of the optical obstruction for
+\emph{accumulation} in a target chart. A fixed ray endpoint
+and an incoming timelike curve in that chart do not have
+to be supplied. The key extra geometric input is an
+integrability condition on the number of passages measured
+by a target clock. Achronality of one family of source
+hypersurfaces in a first-exit strip suffices for this input.
+There is no condition on the field equation in the
+continued metric.
+
+\section{Statement}
+
+Use the continuous double-null product of \cite{Mh},
+smooth vacuum in the interior, with $L=\p_v/a$, $N=\p_u+b$,
+$H=\p_v\gamma/(2a)$ and $K=(\p_u+\mathcal L_b)\gamma/2$.
+Assume the strictly negative weak incoming face expansion
+$\kappa_0\le-c<0$ and the bound
+\begin{equation}\label{band}
+ \sum_{j\ge0}(1+j)\left(d_j
+       \int_{-2d_j}^{-d_j}\sup_{u,x}|\wh H|^2\dv\right)^{1/2}
+               <\infty,\qquad d_j=2^{-j}d_0 ,
+\end{equation}
+where $\wh H$ is the trace-free part of $H$. All label
+hypotheses are on an open neighbourhood of the label of
+interest. The target is an arbitrary four-dimensional
+$\W$ Lorentzian metric with a smooth open isometric
+embedding $Y$ of the product.
+
+\begin{thm}\label{main}
+Suppose for some interior label $(u_*,x_*)$ there is a
+sequence
+\begin{equation}\label{seq}
+  (u_n,x_n,v_n)\to(u_*,x_*,0),\quad v_n<0,\qquad
+                  Y(u_n,x_n,v_n)\to q .
+\end{equation}
+In a temporal coordinate box $(t,z)$ about $q$ with time
+vector timelike use either the whole box or the strip
+below a continuous upper graph disjoint from the image.
+Assume the sequence is in the chosen region with
+$\dd t$ future increasing at its terms. Assume also
+\begin{equation}\label{int}
+               \int_{\text{visits}} k\du\dx\dv<\infty,
+                  \qquad k=Lt ,
+\end{equation}
+where visits use this same region and orientation near the
+label and face. Then arbitrarily near the given label
+and target point there is an open patch of rays at fixed
+labels staying eventually in a compact temporal chart and
+having endpoints. On a smaller product up to the face,
+using a temporal coordinate $t'$ there, one has
+\begin{equation}\label{opt}
+       \int\left((1+|K|^2)\frac{Lt'}{Nt'}+
+                        \frac{|H|^2}{(Lt')^2}\right)\du\dx\dv<\infty .
+\end{equation}
+The differential of $Y$ and its inverse are bounded along
+almost every ray of that patch with ray-dependent constants.
+In particular $\int^0 |H|^2\dv<\infty$ there for almost
+every label.
+\end{thm}
+
+\begin{cor}\label{ach}
+Assume the target strip belongs to the original spacetime
+and each $u$ level in the product is achronal in that
+spacetime. Then \eqref{int} holds automatically.
+Consequently square divergence on a positive measure
+set of labels in every open subbox excludes \eqref{seq}
+in the strip. This includes an upper profile on $\wh H$
+of order
+\[
+           |v|^{-1}\log(1/|v|)^{-p},\qquad p>2 ,
+\]
+and a comparable lower bound on $|H|$ on a positive
+fraction of every open subbox at every sufficiently
+late level. Fractions and thresholds may depend on the
+subbox.
+\end{cor}
+\begin{proof}
+At fixed $u$, projection to $z$ of all visits is injective.
+Two distinct points projecting to the same $z$ would be
+joined by a time vertical in the strip. Its Jacobian
+in $(v,x)$ is comparable to $k$. Indeed
+$\p_t u=-G(dY(L),\p_t)\asymp k$ and the full coordinate
+Jacobian is bounded above and below by volume comparison.
+Use the complementary minor formula. Thus the fixed-$u$
+integral is at most a constant times the spatial volume
+of the box. This argument needs no achronality of the
+$v$ levels. For the profile the series in \eqref{band}
+converges. If ray integrals were finite a.e.\ in one
+subbox, they would be uniformly bounded on a subset
+with complement smaller than half the specified fraction.
+Integrating in the opposite order gives a contradiction.
+\end{proof}
+
+We now prove Theorem~\ref{main}. The accumulation point
+cannot be in the open image of the product by continuity
+of the inverse. Thus after choosing a bottom $v_b<0$
+and smaller ranges we may keep the target box disjoint
+from the image of that bottom on a compact label box.
+If a fixed ray has an endpoint, use \cite[Theorem 1]{Lc}.
+If a time vertical has an exit at an interior label, use
+\cite[Theorem 1]{Sh}. Both results can be applied in
+arbitrarily small neighbourhoods. Thus we work to a
+contradiction under all three assumptions of \cite{Mh},
+including the absence of these two types of exits.
+All constants below may depend on fixed margins.
+
+\section{A comparison for sums of hits}
+
+Use the hit space, measure $\dm$, $s=-v$, $Z,R,W,\mu$
+and the other conventions of \cite{Mh}. Write
+\[
+      \mathscr V=\p_u+(b_{[l(u)]}+w)\cdot\p_x
+\]
+for a smooth field, with $l>0$ bounded away from zero
+for each comparison, $|w|\le1$. For any one hit
+\[
+ \mathscr V s=\frac{W+(b_{[l]}-b_{[s]}+w)\cdot Z}{a_{[s]}},
+ \qquad
+ \mathscr V s\ge c_1(R^2+|Z|^2)-C_1,\qquad
+             |\mathscr V z|\le C(1+R+|Z|).
+\]
+Consequently for any smooth $F(z)$ with $|dF|\le1$,
+\begin{equation}\label{move}
+        \mathscr V(s+F(z))\ge-C_2,\qquad
+        \mathscr V s\big|_{s=l}\ge-C_3 |w|^2 .
+\end{equation}
+All constants here are independent of $l$.
+Let $H_0$ be a smooth nondecreasing cutoff, zero on the
+negative half-line and one above a fixed small positive
+number. Choose $D'(u)=-C_2-1$. On ranges where the
+support in $z$ has a margin in the box, put
+\[
+  A(u,x,\tau)=\sum_{\text{hits}}
+       \mathbf1_{s<l(u)} H_0(D(u)-s-F(z)).
+\]
+Suppose $l'<-C_3 |w|^2$ with a uniform strict gap for
+the comparison under consideration. Then
+\begin{equation}\label{trans}
+                    \mathscr V A\le0
+\end{equation}
+in distributions, locally in the label and time margins.
+Indeed smooth the first factor by an increasing cutoff
+in $l-s$, supported where $l-s>0$ and reaching one at a
+sufficiently small positive argument. The term from
+this derivative is nonpositive. To see the uniformity
+when $Z$ is large, minimize the quadratic in $Z$ to
+obtain $\mathscr V s\ge -C_3 |b_{[l]}-b_{[s]}+w|^2$,
+enlarging $C_3$ initially if needed. Use uniform continuity
+near $s=l$. The sign from the second cutoff follows from
+\eqref{move}. Use part 3 of \cite[Theorem 1]{Mh} to sum
+the derivatives, with auxiliary label cutoffs equal to
+one locally. Pass to the limit by integrability of the
+count. This proves \eqref{trans} without assuming that
+one particular branch survives along a chosen flow.
+
+\section{A lower bound at every scale}
+
+Choose $F$ a smooth approximation from above to
+$|z-z(q)|$ with gradient bounded by one, equal to within
+a small fixed error. Choose $D(u_*)$ and the transition
+in $H_0$ so the second factor equals one near $z(q)$ at
+shallow depths, and its support has a spatial margin.
+Work on a sufficiently short interval about $u_*$ to
+preserve these margins. Fix a closed subinterval of
+positive length strictly before $u_*$ in this interval.
+Take smooth compactly supported squared cutoffs
+$\psi(\tau,z)$ and $\rho(u)$, valued in $[0,1]$. Arrange
+that $\psi=1$ on the indicated spatial support throughout
+the short interval for $\tau$ sufficiently near $t(q)$,
+and $\rho=1$ on the chosen earlier subinterval, rising
+and falling monotonically on either side. Use also
+a squared angular cutoff transported by the face flow,
+\[
+        \phi_0(u,x)=\phi(\Phi_0(u_*,u)x),\qquad
+         \omega=\rho\psi\phi_0,\qquad
+                  m(r)=\int_{s<r}\omega\dm ,
+\]
+where $\Phi_0(u_*,u)$ transports from $u$ to $u_*$.
+It is Lipschitz, $N_0\phi_0=0$ a.e., and we take it
+equal to one near the central transported angle.
+Use a short enough interval and small enough spatial
+and angular margins in this order, so that the paths
+used below all stay in the angular plateau when started
+near the central label. This only needs bounded speed.
+We claim
+\begin{equation}\label{lb}
+                  m(r)\ge c r
+                       \quad\text{for all sufficiently small }r .
+\end{equation}
+
+For each fixed $r$ use an index $n$ so large that
+$s_n=-v_n<r/8$ with the visits near the centre. Continue
+the $n$-th visit \emph{forward} on that ray by a fixed
+positive time, small enough to keep $\psi$ and the
+second factor of $A$ equal to one. This is possible by
+bounded speed and absence of a ray endpoint. Thus for
+a fixed open time interval $J$ to the future of $t(q)$
+there is an open label neighbourhood of $(u_n,x_n)$
+with a hit of depth $<r/4$ throughout $J$. Choose the
+closure of $J$ inside the available time interval and
+use compactness and transversality for this fixed $n$.
+
+Take a positive linear function $l(u)$ with
+$r/3<l<r$ over the short interval and $l'=-c_4 r$
+for a fixed $c_4>0$. By \eqref{trans}, $A\ge1$ a.e.\
+on the backward images of the indicated open neighbourhood
+using all controls $|w|\le c_5\sqrt r$ with
+$C_3 c_5^2<c_4$. More precisely, for fixed smooth
+control the inequality says that $A$ has a nonincreasing
+representative along almost every characteristic with
+$\tau$ fixed, by the smooth change of variables and
+Fubini. On an open spacetime set on which $A\ge1$
+the conclusion propagates to its open backward flow
+saturation up to a null set. One can first do this for
+countably many rational flow durations, using openness.
+A union over controls also has a countable subcover,
+so the same almost everywhere conclusion holds on the
+union. Piecewise smooth controls may equally be used by
+composition.
+
+The angular area of this open saturation at each $u$ in
+the earlier plateau is at least $c r$. For clarity use the
+area density $\sigma_{[l(u)]}$. Its logarithmic rate of
+change including the Jacobian under the zero control is
+$\kappa_{[l]}-l' a_{[l]}\theta_{[l]}$, bounded uniformly
+by focusing and $l\asymp r$. For a backward step of length
+$\Delta$, transport first with zero control. The full
+reachable set contains the resulting set plus a disk of
+radius $c_5\sqrt r\,\Delta/2$. Indeed add a linearly
+growing displacement to each trajectory and compensate
+the change of drift. For this fixed $r$ the drift is
+smooth and a sufficiently fine mesh suffices. The controls
+so obtained can be taken functions of the longitudinal
+variable alone, separately for each trajectory. By planar
+Brunn--Minkowski, using the uniform lower density on the
+added area and comparability to ordinary area, the square
+root of weighted area after the step is at least the
+previous square root times $\exp(-C\Delta)$ plus
+$c_6\sqrt r\,\Delta$. Iteration over a longitudinal length
+bounded below proves the stated area estimate. Integrate
+over $J$ and the plateau. Every positive summand in $A$
+there has $\omega=1$ and $s<r$, which gives \eqref{lb}.
+
+\section{Gradients on sublevels}
+
+We next verify
+\begin{equation}\label{grad}
+              \int_{s<r}\omega |Z|^2\dm\le C r\, m(2r).
+\end{equation}
+Write $\omega_0=\phi_0\psi$. Products of derivatives
+of squared cutoffs below are understood using
+$|d\phi_0|\le C\sqrt{\phi_0}$ and likewise for $\psi$.
+For $N_{[l]}=\p_u+b_{[l]}$ at fixed $l$,
+\begin{align}
+ |N_{[l]}\omega_0|
+   &\le C\sqrt{\omega_0}\left(
+      R+|Z|+|b_{[l]}-b_0|+|b_{[s]}-b_0|\right),             \label{dcut}\\
+ |(\p_u+b_{[s]}-Z^\sharp)\omega_0|
+   &\le C\sqrt{\omega_0}\left(R+|Z|+|b_{[s]}-b_0|\right).
+                                                               \nonumber
+\end{align}
+Use the bounded angular derivative of $z$ and the speed
+estimates of \cite{Mh}. On $s<2r$ in fixed inner ranges
+the integrals of the squared parentheses are $o(r)$
+uniformly for $0<l\le2r$. For $R,Z$ this is
+\cite[Section 2]{Mh}, and for the shift use
+$|b_{[l]}-b_0|^2\le l\A$ and the integrability of $\A$
+in the hit measure. Thus with the factor $\rho$ the
+integrated costs are $o(\sqrt{r m(2r)})=o(m(2r))$.
+By the estimate for ordinary weights in \cite[Section 3]{Mh},
+\begin{equation}\label{err}
+  \int_{s<r}\omega(R^2/r+\D)\dm=o(m(r)),\qquad
+     \D=R^2+Rg_*,\qquad g_*=1+|\p G|\circ Y .
+\end{equation}
+
+First bound the decreasing part of $\rho$. Set
+\[
+    B_l(u)=\int \sum_{s<l}\sigma_{[l]}\omega_0\dx\dd\tau .
+\]
+In distributions on the relevant longitudinal interval
+\begin{equation}\label{grow}
+       B_l'\le C B_l+
+                    \int\sum_{s<l}\sigma_{[l]}
+                             |N_{[l]}\omega_0|\dx\dd\tau .
+\end{equation}
+Indeed the derivative of $\mathbf1_{s<l}$ along $N_{[l]}$
+is nonpositive since $N_{[l]}s=W/a_{[s]}>0$ at $s=l$.
+This follows by smoothing at this fixed positive depth,
+where all active points on the cutoff support form a
+compact set and the strict inequality has a uniform margin.
+Use part 3 of \cite[Theorem 1]{Mh} for the sum as in
+\eqref{trans} and the fixed-level density equation with
+bounded $\kappa_{[l]}$. Lipschitz cutoffs in the labels
+are allowed by multiplication after projecting the sum.
+
+On the first half of the plateau choose a Lebesgue time
+at which $B_l\le C m(l)$ by averaging. From there through
+the decreasing portion, the last term of \eqref{grow}
+has integral at most $o(\sqrt{l\int B_l\du})$ by
+\eqref{dcut}, integrating $B_l$ on that same interval.
+The integrating factor bound therefore gives
+$\operatorname{ess\,sup} B_l\le C m(l)+o(\sqrt{l\,
+\operatorname{ess\,sup}B_l})$ there. It is legitimate to
+take this supremum first since the right side of
+\eqref{grow} is integrable. By \eqref{lb} we obtain
+\begin{equation}\label{neg}
+        \int_{s<l}(\rho')_-\omega_0\dm\le C m(l) .
+\end{equation}
+
+On a time section the density identity of
+\cite[Section 2]{Lc} gives
+\[
+ \p_u\sigma_{[s]}+
+       \Div\big(\sigma_{[s]}(b_{[s]}-Z^\sharp)\big)
+                   \ge -C\D,\qquad
+ (\p_u+b_{[s]}-Z^\sharp)s=\frac{\mu R^2-|Z|^2}{2a_{[s]}} .
+\]
+Use a test $\omega\lambda(s/r)$, with $\lambda$ decreasing,
+one below one and zero above two, smooth with bounded
+derivative. As in \cite{Lc}, first include a cutoff
+rising at depth $e$ and then let $e\downarrow0$. The
+derivative cost is $O(e^{-1}\int_{s<2e}(R^2+|Z|^2)\dm)
+=o(1)$ by \cite{Mh}. All remaining integrals in the
+inequality converge by integrability. After integrating
+by parts the term from $\lambda'$ has adverse part at most
+$C\omega R^2/r$ on $s<2r$. Thus \eqref{err} and
+\eqref{dcut} give
+\[
+        \int \sigma_{[s]}\lambda(s/r)\rho'\omega_0\dm
+                        \le o(m(2r)) .
+\]
+Together with \eqref{neg} this proves
+\[
+           \int_{s<r}|\rho'|\omega_0\dm\le C m(2r).
+\]
+
+Finally the fixed-level identity of \cite[Section 4]{Lc}
+becomes
+\begin{equation}\label{lev}
+ \int_{s<r}\omega\sigma_{[s]}\frac W{a_{[s]}}\dm
+       =\int_0^r\int_{s<l}\sigma_{[l]}
+              (N_{[l]}\omega+\kappa_{[l]}\omega)\dm\dd l .
+\end{equation}
+For this identity differentiate the cutoff for $s<l$
+at fixed $l$ before integrating in $l$. The term at $s=l$
+is precisely $W/a_{[s]}$. One can smooth the step,
+integrate over $e<l<r$ with $e>0$ using part 3 of
+\cite[Theorem 1]{Mh}, then pass first to the exact step
+and then to $e=0$. Positive level sets have zero hit
+measure since $s_\tau<0$. The derivative of the weight
+on the right is integrable by \eqref{dcut}. Apply the
+preceding bounds to \eqref{lev} to obtain \eqref{grad}.
+
+\section{The two cuts and the critical moment}
+
+Use the normalized identity in \cite[Theorem 1]{F},
+in the notation there, for the hit graph and the fixed
+graph at $v=-d$. We give details of the test on the second
+graph. For each graph at depth $l$ let $S_l$ be its
+positive affine depth and let $D_l$ be the difference of
+the face and graph expansion densities. Then
+\[
+       D_l/S_l=\Div J_l+e_l,\qquad e_l\ge0 .
+\]
+For the hit $l=s$ and the fixed graph $l=d$, respectively,
+\begin{align}
+ D_s&\le-c'+C\D,\qquad |D_d|\le C,\nonumber\\
+ s|J_s|^2+d|J_d|^2&\le C(\A+|Z|^2/s),\qquad
+ |J_s-J_d|^2\le C(e_s+e_d)\quad\text{if }d<s<2d .
+                                                               \label{two}
+\end{align}
+The first bound uses the strict face sign and the clock
+expansion. The second line is the raw estimate and
+two-cut comparison in \cite{F}.
+
+Take $q_d=\chi(s/d)$ increasing from zero to one between
+$d$ and $2d$, with $(\chi')^2\le C\chi(1-\chi)$. Test the
+hit identity against $\omega q_d$ and the fixed identity
+against
+\[
+             f_d=\sum_{\text{hits}}\omega(1-q_d)
+\]
+and integrate in time as well. The latter test includes
+hits arbitrarily near zero. Its weak angular derivative
+is the sum of the derivatives by \cite[Theorem 1]{Mh}.
+At almost every $u,\tau$ the count is essentially bounded
+in the angles by a finite number and $\int |Z|^2\dx$
+summed over inner hits is finite. Since the angular
+derivative of $\omega$ is bounded by $C\sqrt\omega$,
+$f_d$ belongs to $W^{1,2}$ in the angles and is bounded
+there at such $u,\tau$, with compact angular support.
+The fixed identity holds in angular distributions for
+almost every $u$ by slicing it against a countable dense
+family of smooth tests. It extends to these bounded
+$W^{1,2}$ tests by bounded approximation, since the
+flux is locally $L^2$ and the non-divergence terms are
+locally $L^1$. Integrate the resulting tested equality
+in $u,\tau$. Absolute integrability for fixed $d$ follows
+from \eqref{two}, the finite integral of $\A+|Z|^2/s$
+in the hit measure and the fixed-level bound
+$e_d\le C\A/d$ from the Gram identity of \cite{F}.
+
+Put
+\[
+       I(d)=\int \frac{\omega}{\max(s,d)}\dm
+                         =\int_d^\infty m(l)\frac{\dd l}{l^2}.
+\]
+By \eqref{lb} this tends to infinity. On adding the tests,
+the cost of differentiating $q_d$ is bounded by
+\begin{align*}
+ \left|\int\omega\,d_x q_d\cdot(J_s-J_d)\dm\right|
+  &\le \tfrac12\int\omega(q_d e_s+(1-q_d)e_d)\dm
+                     +C d^{-2}\int_{s<2d}\omega |Z|^2\dm\\
+  &\le \tfrac12\int\omega(q_d e_s+(1-q_d)e_d)\dm
+                     +C m(4d)/d
+\end{align*}
+by \eqref{two} and \eqref{grad}. The cost of differentiating
+$\omega$ is at most
+\[
+             C\sqrt{I(d)}
+                 \left(\int(\A+|Z|^2/s)\dm\right)^{1/2},
+\]
+where the last integral uses inner ranges containing the
+cutoff support. It is finite by \cite{Mh}. Thus these
+costs give a lower bound $-C m(4d)/d-C\sqrt{I(d)}$ for
+the sum of the integrals of the two normalized expansion
+differences.
+
+On the other hand the fixed-level difference costs at
+most $C m(2d)/d$, and the moving one gives an upper bound
+\[
+        -c''I(d)+C m(2d)/d+C\int_{s>d}\omega\,\D/s\dm .
+\]
+The last integral is at most $C_\eps+\eps I(d)$ for
+each $\eps>0$, by \eqref{err} and geometric summation on
+dyadic bands from $d$ upwards. Comparing and absorbing,
+\[
+                         I(d)\le C+C m(4d)/d .
+\]
+Monotonicity and divergence give $I(r)\le C' m(r)/r$
+for every sufficiently small $r=4d$. Since
+$-r I'(r)=m(r)/r$ a.e., integration gives
+$I(r)\ge c r^{-\delta}$ for some $\delta>0$, hence
+$m(r)\ge c' r^{1-\delta}$. This contradicts
+$\int\omega s^{-\alpha}\dm<\infty$ from \cite{Mh} for
+$\max(0,1-\delta)<\alpha<1$. This completes the proof.
+
+\section{Scope}
+
+The argument does not infer \eqref{int} solely from global
+hyperbolicity. For the corollary, achronality refers to
+the original spacetime in which the connecting time
+vertical lies, not just to a causal restriction inside
+the coordinate product. A chronology assumption on the
+added side plays no role. The conclusion concerns a
+regular double-null end with two-sided longitudinal margins.
+The formation of such ends, the lower bounds on instability,
+and localization of exits in a generic asymptotically
+flat development are separate issues.
+
+\begin{thebibliography}{9}
+\bibitem{Mh} \emph{Counting passages near a contracting null
+face}, \texttt{multihits.tex}.
+\bibitem{Lc} \emph{One ray at a contracting face},
+\texttt{layerclock.tex}.
+\bibitem{Sh} \emph{An optical criterion using just the
+outgoing deformation}, \texttt{shearonly.tex}.
+\bibitem{F} \emph{A comparison between two cuts of a vacuum
+null hypersurface}, \texttt{twofaces.tex}.
+\end{thebibliography}
+\end{document}
