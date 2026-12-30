@@ -17978,8 +17978,9 @@ def _load_frontier_foils3():
             run_frontier_foils_91 as _f91,
             run_frontier_foils_92 as _f92,
             run_frontier_foils_93 as _f93,
+            run_frontier_foils_94 as _f94,
         )
-        return _f87, _f88, _f89, _f90, _f91, _f92, _f93
+        return _f87, _f88, _f89, _f90, _f91, _f92, _f93, _f94
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
@@ -17987,10 +17988,10 @@ def _load_frontier_foils3():
             raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91, mod.run_frontier_foils_92, mod.run_frontier_foils_93
+        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91, mod.run_frontier_foils_92, mod.run_frontier_foils_93, mod.run_frontier_foils_94
 
 
-run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91, run_frontier_foils_92, run_frontier_foils_93 = _load_frontier_foils3()
+run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91, run_frontier_foils_92, run_frontier_foils_93, run_frontier_foils_94 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19617,8 +19618,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 93 suite assertion failed")
 
+    foil94 = run_frontier_foils_94()
+    if not (
+        foil94["rt459_lviii_flint_free_kwong_splines_3stencils_and_cap_ceiling"]["stencil_orbit_counts"] == [6006, 11375, 15120]
+        and foil94["rt460_sec79_parity_audit_and_signed_replica_xix_odd_cuts"]["all_parity_9_thresholds_verified"] == 9
+        and foil94["rt461_signed_replica_xx_matchstrip_and_xxi_outerloop_clearing"]["outerloop_sufficient_pole_bits"]["19"] == 3831
+        and foil94["rt462_gear2_pass10_localized_socp_and_harmonic_walsh_sos"]["walsh_wedge_16var_monomial_count"] == 364
+        and foil94["rt463_w8c2f_cy_pair_exchange_and_cz_onesided_rp2_lifts"]["cz_210face_rp2_moment_and_cumulant"] == ["128/3", "-160/3"]
+        and foil94["rt464_w8c2f_da_paired_branches_and_db_self_crossings"]["da_rows_rank_checks_and_max_log"] == [3425, [35, 9], -4]
+        and foil94["rt465_and_rt466_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 94 suite assertion failed")
+
     return {
-        "status": "ALL_93_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_94_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19713,12 +19726,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil91_xlviii_to_l_sitestar_spline_replica_xi_to_xiv_sec76_77_and_four_site_bridges_audit": foil91,
         "foil92_li_to_lv_pass9_replica_xv_sec78_and_intersurface_bridges_audit": foil92,
         "foil93_lvi_lvii_siteflow_dyadic_xvi_xviii_sec79_and_crossing_circles_audit": foil93,
+        "foil94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_cy_to_db_selfcrossing_audit": foil94,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil93-only" in sys.argv[1:]:
+    if "--foil94-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_94_VERIFIED", "foil94": run_frontier_foils_94()}, indent=2))
+    elif "--foil93-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_93_VERIFIED", "foil93": run_frontier_foils_93()}, indent=2))
     elif "--foil92-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_92_VERIFIED", "foil92": run_frontier_foils_92()}, indent=2))

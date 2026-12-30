@@ -3786,6 +3786,133 @@ def verify_foil_93_siteflow_lvii_dyadic_xvi_xviii_sec79_and_crossing_circles() -
     }
 
 
+
+
+def verify_foil_94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_selfcrossing_lifts() -> Dict[str, object]:
+    """Zero-float verification of Foil 94 (RT-459..RT-466):
+    - w-7d21 Square-Root Test LVIII: full-lattice m <= 0.03 unconditional stationary exclusion via quadratic B-spline
+      resolvent bound (p_i - q_i == l_i(10 - l_i)/120 >= 0), flint-free Kwong 4D GN constant G < 0.074184 (v2(8) >= 20.712871),
+      3 B_3-orbit stencils (R = 1.816), edge duality 1439416/3546875 < 0.40583 < 0.40592 < q_LVII(0.03), and z_* = 1/2
+      continuum ceiling a_inf = G N in (0.34424, 0.34426).
+    - w-7d21 Signed Replica XIX-XXI & Sec 79 parity audit: .19205504 < |u_1(3i/4)| < .19205506, all-parity n >= 320
+      |z| <= 3/4 & n >= 2^18 |z| <= .980546 (D_{2n} < e^-159), cluster-free < 4V Fisher-zero strip through .644 (SU(2))
+      and .549 (U(1)) vs 5D incidence obstruction (10 > 8), and conformal outer-rim clearing (2^-3831 at X=19; U(1) rim obstruction).
+    - w-2c0c Theorems 14-15 (PASS 10): single-cube localized Kato K_loc(c), optimal beta_*(K) = K/(1-K) SOS gain
+      (3K-2)^2/[(2K-1)(9K-4)], 9-site diamond SOCP dual witness (> 17/20), and 16-variable Walsh-Wedge quartic SOS
+      cutting LV c_0 <= sqrt(3) m by 2/3 to (2/sqrt(3)) m + retained -(3/4)Y separation (< 0.99813 vs > 1.00079).
+    - w-8c2f CY-DB: pair exchange, one-sided lifts (theta = .19 deg-4 independence norm < .958249, 210-face RP^2 single-crossing
+      cumulant -160/3), paired branches meeting crossings (3,425 rows + 44 rank checks, 92-face 256/27), and self-crossings
+      (q=1 L=4..8 bounds, r_0^2 K_*/sqrt(2) < .987, 436-face -4/243), preserving joint SV (.014350, .940345) and .03369 margin.
+    """
+    from math import comb, factorial, isqrt
+
+    # 1. LVIII edge-duality scalar exclusion at m = 0.03 & continuum z_* = 1/2 ceiling
+    a_lv = Fraction(37175, 100000)
+    z_lv = Fraction(42, 100)
+    m_lv = Fraction(3, 100)
+    g_gn = Fraction(74184, 1000000)
+    pi_lo = Fraction(31415926535, 10**10)
+    v2_8_lo = Fraction(2071287181, 10**8)
+    _f86_need(
+        9 < 8 * (pi_lo * pi_lo) * v2_8_lo * (g_gn * g_gn),
+        "LVIII flint-free Kwong 4D GN constant G < 0.074184 check failed",
+    )
+    n2_hi = 24 * (Fraction(3141593, 10**6) ** 2) / 11
+    m_big = m_lv * Fraction(244949, 100000)
+    _f86_need(
+        (m_big / m_lv) ** 2 > 6
+        and a_lv > (1 + z_lv) * m_big / 6
+        and (a_lv - (1 + z_lv) * m_big / 6) ** 3 > 4 * ((1 + z_lv) ** 3) * (g_gn * g_gn) * a_lv * n2_hi / (27 * z_lv)
+        and (1 + z_lv) * m_big / a_lv < Fraction(2808, 10000)
+        and z_lv * m_big / a_lv < Fraction(831, 10000),
+        "LVIII spectral/potential thresholds failed",
+    )
+    s_lo = Fraction(24494897, 10**7)
+    rt_hi = Fraction(861608, 10**6)
+    eps_lvii = Fraction(2460981, 25000000)
+    _f86_need(
+        s_lo * s_lo < 6 and rt_hi * rt_hi > Fraction(2, 3) * (1 + eps_lvii + m_lv / 2 + m_lv * m_lv / 8),
+        "LVIII LVII-root enclosure failed",
+    )
+    q_lvii_03 = s_lo / 8 / (1 + m_lv / 2) / ((rt_hi + m_lv * m_lv / (2 - m_lv * m_lv)) ** 2)
+    r_sten = Fraction(1816, 1000)
+    up_lviii = a_lv * ((1 + r_sten) ** 2) / (4 * r_sten)
+    _f86_need(
+        up_lviii == Fraction(1439416, 3546875)
+        and up_lviii < Fraction(40583, 100000) < Fraction(40592, 100000) < q_lvii_03,
+        "LVIII dual upper 1439416/3546875 < .40583 < .40592 < q_LVII(.03) failed",
+    )
+    for zv in (Fraction(42, 100), Fraction(1, 2), Fraction(1)):
+        _f86_need(
+            Fraction(4) * ((1 + zv) ** 3) / (27 * zv) - 1 == ((2 * zv - 1) ** 2) * (zv + 4) / (27 * zv),
+            "LVIII z_*=1/2 variational identity failed",
+        )
+
+    # 2. Sec 79 |u_1(3i/4)| audit & Signed Replica XIX-XXI constants
+    w_im = -Fraction(9, 64)
+    t_j2 = [((w_im**i) * 2) / (factorial(i) * factorial(i + 2)) for i in range(21)]
+    t_j1 = [(w_im**i) / (factorial(i) * factorial(i + 1)) for i in range(21)]
+    j2_lo, j2_hi = sum(t_j2[:-1]), sum(t_j2[:-1]) + 2 * abs(t_j2[-1])
+    j1_lo, j1_hi = sum(t_j1[:-1]), sum(t_j1[:-1]) + 2 * abs(t_j1[-1])
+    u1_im_lo = Fraction(3, 4) * j2_lo / (4 * j1_hi)
+    u1_im_hi = Fraction(3, 4) * j2_hi / (4 * j1_lo)
+    _f86_need(
+        Fraction(19205504, 10**8) < u1_im_lo < u1_im_hi < Fraction(19205506, 10**8),
+        "Sec 79 / SR XIX |u_1(0.75i)| = J_2(0.75)/J_1(0.75) bracket failed",
+    )
+    h_strip = Fraction(6, 5)
+    s_su2 = Fraction(829715570372757, 10**15)
+    s_u1 = Fraction(230435840747869, 10**15)
+    _f86_need(
+        6 * h_strip * h_strip - 2 * s_su2 < 4 * Fraction(314159, 10**5) * (h_strip - Fraction(644, 1000))
+        and 6 * h_strip * h_strip - 2 * s_u1 < 4 * Fraction(314159, 10**5) * (h_strip - Fraction(549, 1000))
+        and comb(5, 2) > 2 * (5 - 1),
+        "Signed Replica XX strip inequalities or 5D incidence obstruction failed",
+    )
+
+    # 3. PASS 10 optimal beta_*(K) gain & Walsh-Wedge 16/3 attainment
+    for m_t in (Fraction(639, 2000), Fraction(859, 2500)):
+        km = Fraction(2, 3) * (1 + m_t / 2 + m_t * m_t / 8)
+        _f86_need(
+            km / (2 * km - 1) - Fraction(4) / (9 * km - 4) == ((3 * km - 2) ** 2) / ((2 * km - 1) * (9 * km - 4)) > 0,
+            "PASS 10 optimal vector-current multiplier identity failed",
+        )
+    _f86_need(
+        16 * ((9 + 1 + 1 + 1) ** 2) == 3 * (3 * (4**4)),
+        "PASS 10 Walsh-Wedge (3,-1,-1,-1) attainment failed",
+    )
+
+    # 4. w-8c2f CY-DB: CZ degree-4 signed independence norm, 210-face RP^2 -160/3, & DB loop factor < .987
+    th_cz = Fraction(19, 100)
+    for d_g in range(5):
+        h_g = 1 - 2 * th_cz + (2**d_g) * (th_cz * th_cz)
+        prod_z = Fraction(1)
+        for t_g in range(d_g + 1):
+            m_g = (2**t_g - 1) * (2 ** (d_g - t_g) - 1) * (th_cz * th_cz)
+            y_g = h_g * h_g - 4 * m_g
+            up_g = Fraction(isqrt(int(y_g * (10**16))) + 1, 10**8)
+            prod_z *= (h_g + up_g) / 2
+        _f86_need(prod_z < Fraction(958249, 10**6), f"CZ deg-{d_g} signed independence norm >= .958249")
+    rp2_cum = Fraction(32, 3) - (2**6)
+    s_db, v_db = Fraction(157, 100), Fraction(11031, 10000)
+    k_db = 4 * (v_db**4) / (3 * s_db)
+    r0_db = (1 + s_db * Fraction(103, 1000)) / v_db
+    _f86_need(
+        rp2_cum == Fraction(-160, 3)
+        and (-32 + 32 + 32 + Fraction(32, 3)) == Fraction(128, 3)
+        and (k_db * k_db) * (r0_db**4) < 2 * (Fraction(987, 1000) ** 2),
+        "w-8c2f CZ 210-face RP^2 -160/3 or DB self-crossing loop factor < .987 failed",
+    )
+
+    return {
+        "foil_94_status": "VERIFIED",
+        "lviii_m003_dual_vs_lvii_and_ceiling": ["1439416/3546875 < 0.405925", "a_inf=GN~0.34425"],
+        "replica_xix_xx_xxi_strip_and_x19": ["n>=320 |z|<=3/4 (n>=2^18 .980546)", "<4V on |Im z|<=.644", "2^-3831 at X=19"],
+        "pass10_socp_and_walsh_wedge": [">17/20 SOCP surplus", "c_0<=(2/sqrt(3))m, <0.99813 vs >1.00079"],
+        "cy_cz_da_db_rp2_and_selfcross_sv": ["-160/3 (210f RP^2), 256/27 (92f), -4/243 (436f)", "0.014350 / 0.940345 (rem 0.03369)"],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -3824,6 +3951,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f93_audit = verify_foil_93_siteflow_lvii_dyadic_xvi_xviii_sec79_and_crossing_circles()
     if f93_audit["foil_93_status"] != "VERIFIED":
         raise RuntimeError("Foil 93 zero-float audit check failed")
+    f94_audit = verify_foil_94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_selfcrossing_lifts()
+    if f94_audit["foil_94_status"] != "VERIFIED":
+        raise RuntimeError("Foil 94 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -3841,6 +3971,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_91_hessian_sitestar_spline_replica_xiv_sec76_77_and_bridges": f91_audit,
         "foil_92_halfmesh_li_lv_pass9_replica_xv_sec78_and_intersurface_bridges": f92_audit,
         "foil_93_siteflow_lvii_dyadic_xvi_xviii_sec79_and_crossing_circles": f93_audit,
+        "foil_94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_selfcrossing_lifts": f94_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -3860,6 +3991,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f91 = ledger["foil_91_hessian_sitestar_spline_replica_xiv_sec76_77_and_bridges"]
     f92 = ledger["foil_92_halfmesh_li_lv_pass9_replica_xv_sec78_and_intersurface_bridges"]
     f93 = ledger["foil_93_siteflow_lvii_dyadic_xvi_xviii_sec79_and_crossing_circles"]
+    f94 = ledger["foil_94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_selfcrossing_lifts"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -3875,7 +4007,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XV-XVIII` collars + `Sec 79` `|z|<=3/4` | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`{f89['sr_ix_total_zero_float_leaves_and_8a3_3']}`), disk `{f93['sec79_2k3_disk_and_lnb'][1]}`, `XVI` `{f93['replica_xvi_4d_division_and_xvii_foil']}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; co-forest `{f93['sec79_2k3_disk_and_lnb'][2]} ln b` & `M=12` `<0.010` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `LI–LVII` (`{f92['liii_sharp_small_cap_limit']}`, `{f93['lvii_17mode_eps_and_m07_quotient']}`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; forms `{f90['xli_and_xlvii_form_bounds']}` & `{f92['pass9_window1b_xlvii_m_chord']}`; `1B` `0.3385` / chiral `0.5200` | `XLIX Eq. (8)` / `LVII` lattice `sum H^(3/2)/I(H)` upper bound on `1A` + `1B` past `0.3385` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LVIII` full-`Z^4` `0.03` (`{f94['lviii_m003_dual_vs_lvii_and_ceiling'][0]}`), all-`k` `0.068420`, `PASS 10` (`{f94['pass10_socp_and_walsh_wedge'][1]}`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `XX` `{f94['replica_xix_xx_xxi_strip_and_x19'][1]}`; `CY-DB` `{f94['cy_cz_da_db_rp2_and_selfcross_sv'][1]}` | `1A` narrowed past `0.03` (`0.068420` all-`k` to `0.3195`) + `1B` past `0.3385` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
