@@ -1,0 +1,10 @@
+p=5, t=2: a=-9/25, b=-158/125, D=3241/625, P=108864/15625, signs=(-1, -1)
+p=5, t=3: a=-9/25, b=-158/125, D=3241/625, P=108864/15625, signs=(-1, -1)
+p=11, t=7: a=-216/121, b=4/1331, D=46480/14641, P=5806080/1771561, signs=(-1, 1)
+p=11, t=8: a=126/121, b=-1877/1331, D=98464/14641, P=4197825/1771561, signs=(1, 1)
+moving quartic at 5 has no root in the field with 529 elements
+p=7, contact vector=[0, 1], residue sign=-1
+p=19, contact vector=[1, 1], residue sign=-1
+p=43, contact vector=[1, 0], residue sign=-1
+pair modulus 1798882855
+674 single parameters among 2..10000, first 12: [7, 8, 27, 37, 58, 83, 92, 93, 102, 103, 107, 113]
