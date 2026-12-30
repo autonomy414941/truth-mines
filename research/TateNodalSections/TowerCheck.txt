@@ -1,0 +1,25 @@
+scroll Chern numbers [3, -5, 4]
+ k,b,D,B,P1,Plast 3 1 16 4 18 14
+ k,b,D,B,P1,Plast 7 1 116 16 156 76
+Segre Chern numbers [4, -14, 20, -16, 8]
+ k,b,D,B,P1,Plast 7 1 5678 810 13381 9331
+plane pair Chern numbers [6, -18, 24, -18, 9]
+ k,b,D,B,P1,Plast 7 1 9291 1326 21897 15267
+triple Chern numbers [122, -60, 191, 111, 264]
+ k,b,D,B,P1,Plast 7 1 282742 40354 666369 464599
+quintic Chern numbers [5, -5, 50, 150, 825]
+ k,b,D,B,P1,Plast 7 1 14615 1970 34155 24305
+CI 2,3 Chern numbers [6, -18, 42, -18, 78, 162]
+ k,b,D,B,P1,Plast 7 1 71856 10242 205245 154035
+asymmetric Chern numbers [1480, -1624, 1163, -392, 117, -18]
+ k,b,D,B,P1,Plast 7 1 21355638 3050808 61016115 45762075
+tower 7 1 D,B,P1,Plast 5678 810 13381 9331
+tower 11 2 D,B,P1,Plast 7797524 352884 18771004 12419092
+tower 13 1 D,B,P1,Plast 539870716 35527800 1275144332 884338532
+tower 17 1 D,B,P1,Plast 34368906572 1636026392 81008011084 56467615204
+checked nonzero labels 352
+p=11 k,h,retained 5 1 2
+p=11 k,h,retained 7 3 1
+p=11 k,h,retained 19 3 3
+joint rank including constant 7
+controls: even orbit centered rank 0, repeated 2 of 4, plane k=3 B=0
