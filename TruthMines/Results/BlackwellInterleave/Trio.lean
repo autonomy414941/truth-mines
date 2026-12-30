@@ -79,7 +79,7 @@ def paired (w : Trio) := inside (strip w)
 
 theorem tag_rate : portion paired = 2/5 := by
   have hc : avg (fun z : Tag ↦ ind (z.isRight = true)) = 2/5 := by
-    norm_num [avg,Fintype.sum_sum_type,Tag]
+    norm_num [Fintype.expect_eq_sum_div_card,Fintype.sum_sum_type,Tag]
   rw [portion,avg_prod]
   change avg (fun z : Tag ↦ avg (fun _ : Data ↦ ind (z.isRight = true))) = _
   simpa only [avg_const] using hc

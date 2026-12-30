@@ -19,7 +19,7 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
-def gap (h : Site → Site → ℝ) := av fun v => ent (expose h v)
+def gap (h : Site → Site → ℝ) := Finset.expect univ fun v => ent (expose h v)
 def information (h : Site → Site → ℝ) := walk (fun a b => h a b * log (h a b)) - walk h * log (walk h)
 
 variable {h : Site → Site → ℝ}
@@ -27,22 +27,22 @@ variable {h : Site → Site → ℝ}
 theorem gap_identity (h : Site → Site → ℝ) :
     gap h = information h - (ent (outMean h) + ent (outMean (fun x y => h y x))) / 2 := by
   unfold gap ent
-  rw [av_sub]
-  have e : av (fun v => av fun u => expose h v u * log (expose h v u)) =
+  rw [Finset.expect_sub_distrib]
+  have e : Finset.expect univ (fun v => Finset.expect univ fun u => expose h v u * log (expose h v u)) =
       walk fun a b => h a b * log (h a b) := walk_expose (fun a b => h a b * log (h a b))
-  rw [e,av_view (fun v => av (expose h v) * log (av (expose h v)))]
+  rw [e,av_view (fun v => Finset.expect univ (expose h v) * log (Finset.expect univ (expose h v)))]
   simp_rw [expose_false,expose_true]
-  have t : av (outMean (fun x y => h y x)) = av (outMean h) := (walk_swap h).symm
+  have t : Finset.expect univ (outMean (fun x y => h y x)) = Finset.expect univ (outMean h) := (walk_swap h).symm
   rw [t]
   unfold information walk
   ring
 
 theorem gap_nonneg (hh : ∀ a b, 0 ≤ h a b) : 0 ≤ gap h :=
-  av_nonneg fun _ => ent_nonneg fun _ => hh _ _
+  Finset.expect_nonneg (s := univ) fun _ _ => ent_nonneg fun _ => hh _ _
 
 private theorem within (hh : ∀ a b, 0 ≤ h a b) (v : View) (u : Hidden) :
-    (√(expose h v u) - √(av (expose h v)))^2 ≤ 90 * gap h := by
-  have p := av_single (f := fun t => (√(expose h v t) - √(av (expose h v)))^2)
+    (√(expose h v u) - √(Finset.expect univ (expose h v)))^2 ≤ 90 * gap h := by
+  have p := av_single (f := fun t => (√(expose h v t) - √(Finset.expect univ (expose h v)))^2)
     (fun _ => sq_nonneg _) u
   have q := ent_hellinger (f := expose h v) fun _ => hh _ _
   have s := av_single (f := fun w => ent (expose h w))
@@ -54,7 +54,7 @@ private theorem within (hh : ∀ a b, 0 ≤ h a b) (v : View) (u : Hidden) :
 private theorem same_view (hh : ∀ a b, 0 ≤ h a b) (v : View) (u t : Hidden) :
     (√(expose h v u) - √(expose h v t))^2 ≤ 360 * gap h := by
   nlinarith only [within hh v u, within hh v t,
-    sq_nonneg (√(expose h v u) + √(expose h v t) - 2*√(av (expose h v)))]
+    sq_nonneg (√(expose h v u) + √(expose h v t) - 2*√(Finset.expect univ (expose h v)))]
 
 private theorem same_row (hh : ∀ a b, 0 ≤ h a b) {a b c : Site} (e : Close a b) (g : Close a c) :
     (√(h a b) - √(h a c))^2 ≤ 360 * gap h := by

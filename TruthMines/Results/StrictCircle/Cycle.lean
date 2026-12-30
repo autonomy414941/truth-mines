@@ -56,11 +56,11 @@ theorem mass_cross {f g : Site → ℝ} (hf : ∀ i, 0 ≤ f i) (hg : ∀ i, 0 �
 variable {I : Type} [Fintype I] [Nonempty I] [DecidableEq I]
 
 def hits (s t : Site → Finset I) (f g : Site → I → ℝ) (a b : Site) :=
-  av fun i => av fun j => bit (s a) i * bit (t b) j * flag (Miss a b (f a i) (g b j))
+  Finset.expect univ fun i => Finset.expect univ fun j => bit (s a) i * bit (t b) j * flag (Miss a b (f a i) (g b j))
 
 omit [Nonempty I] in
 theorem hits_nonneg (s t : Site → Finset I) (f g : Site → I → ℝ) (a b : Site) :
-    0 ≤ hits s t f g a b := av_nonneg fun _ => av_nonneg fun _ =>
+    0 ≤ hits s t f g a b := Finset.expect_nonneg (s := univ) fun _ _ => Finset.expect_nonneg (s := univ) fun _ _ =>
   mul_nonneg (mul_nonneg (bit_nonneg _ _) (bit_nonneg _ _)) (flag_nonneg _)
 
 omit [Nonempty I] in
@@ -68,12 +68,12 @@ private theorem hits_rectangle {s t : Site → Finset I} {f g : Site → I → �
     {u v : Finset I} (su : u ⊆ s a) (tv : v ⊆ t b)
     (comp : ∀ i ∈ u, ∀ j ∈ v, Miss a b (f a i) (g b j)) :
     mass u * mass v ≤ hits s t f g a b := by
-  rw [mass_av,mass_av,← av_mul]
-  apply av_le
-  intro i
-  rw [← mul_av]
-  apply av_le
-  intro j
+  rw [mass_av,mass_av,Finset.expect_mul]
+  apply Finset.expect_le_expect
+  intro i _
+  rw [Finset.mul_expect]
+  apply Finset.expect_le_expect
+  intro j _
   by_cases hu : i ∈ u
   · by_cases hv : j ∈ v
     · simp [flag,bit,hu,hv,su hu,tv hv,comp i hu j hv]

@@ -34,8 +34,8 @@ private theorem seat_close : ∀ a b c t, seat a b t → seat a c t → Close b 
   decide
 
 private theorem seat_kernel (a b : Site) :
-    kernel 1 (1/2) (a,0) (b,0) = av (fun t => flag (seat a b t)) := by
-  rw [av,Fintype.sum_bool]
+    kernel 1 (1/2) (a,0) (b,0) = Finset.expect univ (fun t => flag (seat a b t)) := by
+  rw [Fintype.expect_eq_sum_div_card,Fintype.sum_bool]
   fin_cases a <;> fin_cases b <;>
     norm_num [kernel_eq,near_iff_add,flag,seat,Fin.reduceFinMk]
 
@@ -64,20 +64,20 @@ private theorem box_size (x : I) (t : (Fin n → Bool)) : #(B.box x t) ≤ 2^n :
   rw [show (2:ℕ)^n = ∏ _i : Fin n, (2:ℕ) by simp]
   exact prod_le_prod fun i _ => B.projection_size h i
 
-private theorem half_entry (x y : I) : B.K (1/2) x y = av (fun t => bit (B.box x t) y) := by
+private theorem half_entry (x y : I) : B.K (1/2) x y = Finset.expect univ (fun t => bit (B.box x t) y) := by
   rw [K_entry]
   simp_rw [seat_kernel]
   rw [← av_word_prod]
-  apply av_congr
-  intro t
+  apply Finset.expect_congr rfl
+  intro t _
   rw [prod_flag]
   simp [bit,box,flag]
 
 theorem half_bound (x : I) : ∑ y, B.K (1/2) x y ≤ (2:ℝ)^n := by
   simp_rw [B.half_entry]
-  rw [← av_sum (fun y t => bit (B.box x t) y)]
-  apply av_bound
-  intro t
+  rw [← Finset.expect_sum_comm _ _ (fun t y => bit (B.box x t) y)]
+  apply Finset.expect_le Finset.univ_nonempty
+  intro t _
   simp only [bit, ← sum_filter,filter_mem_eq_inter,univ_inter,sum_const,nsmul_eq_mul,mul_one]
   exact_mod_cast B.box_size x t
 

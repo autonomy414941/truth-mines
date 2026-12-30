@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.MetricVoting.TwoLevel.Limit
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -124,35 +125,6 @@ private theorem largest (hk : 0 < k) (hc : Fintype.card C = k+3)
     unfold v at *
     linarith
 
-private def mean (f : V → ℝ) : ℝ := (∑ v, f v) / Fintype.card V
-
-private theorem mean_mono {f g : V → ℝ} (h : ∀ v, f v ≤ g v) : mean f ≤ mean g :=
-  div_le_div_of_nonneg_right (sum_le_sum fun v _ => h v) (Nat.cast_nonneg _)
-
-private theorem add_mean (f g : V → ℝ) :
-    mean (fun v => f v + g v) = mean f + mean g := by
-  simp only [mean,sum_add_distrib,add_div]
-
-private theorem sub_mean (f g : V → ℝ) :
-    mean (fun v => f v - g v) = mean f - mean g := by
-  simp only [mean,sum_sub_distrib,sub_div]
-
-private theorem mul_mean (x : ℝ) (f : V → ℝ) :
-    mean (fun v => x * f v) = x * mean f := by
-  simp only [mean,← mul_sum,mul_div_assoc]
-
-private theorem mean_const [Nonempty V] (x : ℝ) :
-    mean (fun _ : V => x) = x := by
-  have hn : (Fintype.card V : ℝ) ≠ 0 := by positivity
-  simp [mean,mul_div_cancel_left₀ x hn]
-
-omit [DecidableEq C] in
-private theorem mean_sum (f : V → C → ℝ) :
-    mean (fun v => ∑ j, f v j) = ∑ j, mean (fun v => f v j) := by
-  unfold mean
-  rw [sum_comm, div_eq_mul_inv,sum_mul]
-  simp only [div_eq_mul_inv]
-
 /-- Every dual weighting has a column below the target, even allowing zero
 weights and ties on names appended after a subelection. -/
 theorem column [Nonempty V] {D : ℝ} (hk : 0 < k) (hc : Fintype.card C = k+3)
@@ -160,17 +132,17 @@ theorem column [Nonempty V] {D : ℝ} (hk : 0 < k) (hc : Fintype.card C = k+3)
     (P : V → C → ℕ) (f : V → C) (hf : ∀ v l, P v (f v) ≤ P v l) :
     ∃ j, ∑ v, (time w (P v) j - ((D-1)/2)*(1-w (f v))) ≤ 0 := by
   obtain ⟨i,j,z,v,hij,hv,hz,hu,hzy,hyx,htot,hz',hsq⟩ := largest hk hc w hw ht
-  let T (l : C) := mean (fun n => time w (P n) l)
+  let T (l : C) := Finset.expect Finset.univ (fun n => time w (P n) l)
   let A (n : V) : ℝ := if f n = i then 1 else 0
   let U (n : V) := topPair w (f n) i j
   let G (n : V) := w (f n)
   obtain ⟨a,_,ha⟩ := univ.exists_min_image T ⟨i,mem_univ i⟩
   have hm (l : C) := ha l (mem_univ l)
-  have hg : mean G ≤ 1 := by
-    have H := mean_mono (f := G) (g := fun _ => 1) (fun n =>
+  have hg : Finset.expect Finset.univ G ≤ 1 := by
+    have H := Finset.expect_le_expect (s := Finset.univ) (f := G) (g := fun _ => 1) (fun n _ =>
       (single_le_sum (s := univ) (f := w) (fun l _ => hw l) (mem_univ (f n))).trans ht.le)
-    rwa [mean_const] at H
-  have h₁ : mean G ≤ w j+(w i-w j)*mean A := by
+    rwa [Fintype.expect_const] at H
+  have h₁ : Finset.expect Finset.univ G ≤ w j+(w i-w j)*Finset.expect Finset.univ A := by
     have h (n : V) : G n ≤ w j+(w i-w j)*A n := by
       unfold G A
       split_ifs with h
@@ -178,16 +150,16 @@ theorem column [Nonempty V] {D : ℝ} (hk : 0 < k) (hc : Fintype.card C = k+3)
       · by_cases h' : f n = j
         · simp [h']
         simpa using (hz' _ h h').trans hzy
-    simpa only [add_mean,mul_mean,mean_const] using mean_mono h
-  have h₂ : w j*(mean G-z) ≤ z*(w i-w j)*mean A+(w j-z)*mean U := by
+    simpa only [Finset.expect_add_distrib,← Finset.mul_expect,Fintype.expect_const] using Finset.expect_le_expect (s := Finset.univ) (fun n _ => h n)
+  have h₂ : w j*(Finset.expect Finset.univ G-z) ≤ z*(w i-w j)*Finset.expect Finset.univ A+(w j-z)*Finset.expect Finset.univ U := by
     have h (n : V) : w j*(G n-z) ≤ z*(w i-w j)*A n+(w j-z)*U n := by
       unfold G A U topPair
       split_ifs with hi hj
       · rw [hi]; exact le_of_eq (by ring)
       · rw [hj]; exact le_of_eq (by ring)
       · linarith [mul_le_mul_of_nonneg_left (hz' _ hi hj) (hw j)]
-    simpa only [add_mean,sub_mean,mul_mean,mean_const] using mean_mono h
-  have hcol : T a ≤ (1-w i)*(1-mean A) := by
+    simpa only [Finset.expect_add_distrib,Finset.expect_sub_distrib,← Finset.mul_expect,Fintype.expect_const] using Finset.expect_le_expect (s := Finset.univ) (fun n _ => h n)
+  have hcol : T a ≤ (1-w i)*(1-Finset.expect Finset.univ A) := by
     have h (n : V) : time w (P n) i ≤ (1-w i)*(1-A n) := by
       have hh := column_bound w hw ht (P n) i j hij
       unfold A
@@ -196,21 +168,21 @@ theorem column [Nonempty V] {D : ℝ} (hk : 0 < k) (hc : Fintype.card C = k+3)
         simp [time,not_lt.mpr (hf n _)]
       split at hh <;> linarith [hw j]
     apply (hm i).trans
-    simpa only [mul_mean,sub_mean,mean_const] using mean_mono h
-  have hp : (z+v)*mean U ≤ w i*w j+(w i+w j)*(z+v-T a) := by
+    simpa only [← Finset.mul_expect,Finset.expect_sub_distrib,Fintype.expect_const] using Finset.expect_le_expect (s := Finset.univ) (fun n _ => h n)
+  have hp : (z+v)*Finset.expect Finset.univ U ≤ w i*w j+(w i+w j)*(z+v-T a) := by
     have h (n : V) := pair_time w hw ht (P n) (f n) (hf n) i j hij
     have he (n : V) : w i*time w (P n) i+w j*time w (P n) j ≤
         w i*w j+(z+v)*(w i+w j-U n) := by
       rw [mul_comm (z+v),show z+v = 1-w i-w j by linarith]
       exact h n
-    have hh := mean_mono he
-    simp only [add_mean,mul_mean,sub_mean,mean_const] at hh
-    change w i*T i+w j*T j ≤ w i*w j+(z+v)*(w i+w j-mean U) at hh
+    have hh := Finset.expect_le_expect (s := Finset.univ) (fun n _ => he n)
+    simp only [Finset.expect_add_distrib,← Finset.mul_expect,Finset.expect_sub_distrib,Fintype.expect_const] at hh
+    change w i*T i+w j*T j ≤ w i*w j+(z+v)*(w i+w j-Finset.expect Finset.univ U) at hh
     linarith only [hh,mul_le_mul_of_nonneg_left (hm i) (hw i),
       mul_le_mul_of_nonneg_left (hm j) (hw j)]
   have hM : 2*T a ≤ 1-w i^2-w j^2-z^2-1/(k:ℝ)*v^2 := by
-    have h := mean_mono fun n : V => weighted_time w hw ht (P n)
-    simp only [mul_mean,mean_sum,mean_const] at h
+    have h := Finset.expect_le_expect (s := Finset.univ) fun (n : V) _ => weighted_time w hw ht (P n)
+    simp only [← Finset.mul_expect,Finset.expect_sum_comm,Fintype.expect_const] at h
     have H := sum_le_sum (s := univ) (fun l _ => mul_le_mul_of_nonneg_left (hm l) (hw l))
     rw [← sum_mul,ht,one_mul] at H
     unfold T at H ⊢
@@ -219,11 +191,12 @@ theorem column [Nonempty V] {D : ℝ} (hk : 0 < k) (hc : Fintype.card C = k+3)
   have hd : 2 ≤ D := by linarith [lower_small hr.le hr' hD]
   have res := no_separation hd (family_envelope hD hr.le hr' hr'') hr hv hz hu hzy hyx
     htot hg h₁ h₂ hcol hp hM
-  have bound : mean (fun n => time w (P n) a - ((D-1)/2)*(1-G n)) ≤ 0 := by
-    rw [sub_mean,mul_mean,sub_mean,mean_const]
+  have bound : Finset.expect Finset.univ (fun n => time w (P n) a - ((D-1)/2)*(1-G n)) ≤ 0 := by
+    rw [Finset.expect_sub_distrib,← Finset.mul_expect,Finset.expect_sub_distrib,Fintype.expect_const]
     unfold T at res
     linarith only [res]
   refine ⟨a,?_⟩
+  rw [Fintype.expect_eq_sum_div_card] at bound
   simpa only [zero_mul] using (div_le_iff₀ (by positivity : 0 < (Fintype.card V : ℝ))).mp bound
 
 end

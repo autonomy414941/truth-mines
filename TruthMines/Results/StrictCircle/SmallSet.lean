@@ -22,22 +22,22 @@ variable {n : ℕ}
 
 private theorem log_first {h : Site → Site → ℝ} {a : Site → ℝ}
     (hh : ∀ i j, 0 ≤ h i j) (ha : ∀ i, 0 ≤ a i) (hp : ∀ i j, h i j ≤ a i)
-    (pa : 0 < av a) :
-    walk (fun i j => h i j * log (a i)) ≤ ent (outMean h) + walk h * log (av a) := by
-  have t := test (f := outMean h) (fun _ => av_nonneg fun _ => hh _ _) ha
-    (fun i hi => hi.trans_le (av_bound fun _ => hp _ _)) pa
+    (pa : 0 < Finset.expect univ a) :
+    walk (fun i j => h i j * log (a i)) ≤ ent (outMean h) + walk h * log (Finset.expect univ a) := by
+  have t := test (f := outMean h) (fun _ => Finset.expect_nonneg (s := univ) fun _ _ => hh _ _) ha
+    (fun i hi => hi.trans_le (Finset.expect_le Finset.univ_nonempty fun _ _ => hp _ _)) pa
   unfold walk outMean at *
-  simp_rw [av_mul]
+  simp_rw [← Finset.expect_mul]
   exact t
 
 private theorem one_letter {h : Site → Site → ℝ} {a b : Site → ℝ}
     (hh : ∀ i j, 0 ≤ h i j) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i)
     (hp : ∀ i j, h i j ≤ a i) (hq : ∀ i j, h i j ≤ b j)
-    (pa : 0 < av a) (pb : 0 < av b) (p : 0 < walk h)
+    (pa : 0 < Finset.expect univ a) (pb : 0 < Finset.expect univ b) (p : 0 < walk h)
     (ih : ∀ i j, 199999 * (h i j * log (h i j)) ≤
       100000 * (h i j * log (a i) + h i j * log (b j))) :
     199999 * (walk h * log (walk h)) ≤
-      100000 * (walk h * log (av a) + walk h * log (av b)) := by
+      100000 * (walk h * log (Finset.expect univ a) + walk h * log (Finset.expect univ b)) := by
   have x := log_first hh ha hp pa
   have y := log_first (h := fun i j => h j i) (fun _ _ => hh _ _) hb (fun _ _ => hq _ _) pb
   rw [← walk_swap h, ← walk_swap (fun i j => h i j * log (b j))] at y

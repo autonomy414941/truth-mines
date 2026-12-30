@@ -104,7 +104,7 @@ theorem does_exact {f : A → B → X} {g : A → B → Y} (h : Talk k f g)
     (hx : ∀ w, f (a w) (b w) = x w) (hy : ∀ w, g (a w) (b w) = y w) :
     Does a b x y k 0 := by
   refine ⟨k, f, g, le_rfl, h, ?_⟩
-  simp [loss, hx, hy, ind, avg]
+  simp [loss, hx, hy, ind]
 
 /-- Asymptotic cost of a sequence of tasks. -/
 def Within {W : ℕ → Type} [∀ n, Fintype (W n)] {A B X Y : ℕ → Type}

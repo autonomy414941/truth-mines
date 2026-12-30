@@ -67,7 +67,7 @@ private theorem decode_err [Nonempty X] (x : X) (s : Finset X) :
         (fun _ _ ↦ ind_nonneg _) (mem_erase.mpr ⟨hg, hgood.1⟩))
       exact (ind_le_one _).trans_eq (ind_true hgood.2.symm).symm
     apply (avg_mono h).trans
-    rw [avg_sum _ (fun y (g : X → A) ↦ ind (g x = g y))]
+    rw [Finset.expect_sum_comm _ _ (fun (g : X → A) y ↦ ind (g x = g y))]
     calc
       _ = ∑ _y ∈ s.erase x, 1 / (Fintype.card A : ℝ) :=
         sum_congr rfl fun _ hy ↦ collision (mem_erase.mp hy).1.symm

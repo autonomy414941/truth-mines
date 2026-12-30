@@ -36,7 +36,8 @@ def Forced (s t : Finset (Vec (n+1))) (f g : Scores (n+1)) (i : Fin (n+1))
 private theorem slice_weight (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) :
     mass (slice s i a) ≤ 5 * mass s := by
   have h := av_single (f := mass ∘ slice s i) (fun _ => mass_nonneg _) a
-  simpa only [mass_slice, Fintype.card_fin,Nat.cast_ofNat, Function.comp_apply] using h
+  rw [mass_slice s i] at h
+  simpa only [Fintype.card_fin,Nat.cast_ofNat, Function.comp_apply] using h
 
 private theorem pool_slice (s t : Finset (Vec (n+1))) (i : Fin (n+1)) (a b : Site) :
     pool (slice s i a) (slice t i b) ≤ 5 * pool s t := by
@@ -62,7 +63,7 @@ theorem witness (f g : Scores (n+1)) (hr : 1 < r) (p : 0 < joint s t)
     by_contra ne
     have z : law (hit s t f g i a b) = 0 := by
       unfold law draw hit
-      simp [flag,Miss,ne,av_const]
+      simp [flag,Miss,ne]
     linarith
   let F := orient a b ∘ score f i a
   let G := orient a b ∘ score g i b
