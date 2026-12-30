@@ -7,6 +7,10 @@ public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.RingTheory.Coprime.Basic
 public import TruthMines.Results.LittlewoodConjecture.OddFibonacciMinimaxAndGoldenRatioBound
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Exact Finite-Scale Fibonacci Torus Product Law, Rotated Square Fibonacci Lattice, and Coprime Shift
 
@@ -319,8 +323,8 @@ theorem fib_symm_mul_ge {n k : ℕ} (hn : 2 ≤ n) (hk1 : 1 ≤ k)
 
 /-- Exact nearest-integer distance of a reduced fraction `k / F` (`0 ≤ k ≤ F`, `1 ≤ F`):
 `‖k / F‖ = min(k, F - k) / F`. -/
-theorem nearestIntDist_nat_div_eq_min {k F : ℕ} (hF : 1 ≤ F) (hk : k ≤ F) :
-    nearestIntDist ((k : ℝ) / (F : ℝ)) = (min k (F - k) : ℕ) / (F : ℝ) := by
+theorem distInt_nat_div_eq_min {k F : ℕ} (hF : 1 ≤ F) (hk : k ≤ F) :
+    distInt ((k : ℝ) / (F : ℝ)) = (min k (F - k) : ℕ) / (F : ℝ) := by
   have hF_pos : (0 : ℝ) < (F : ℝ) := by positivity
   by_cases h2 : 2 * k ≤ F
   · have hmin : min k (F - k) = k := Nat.min_eq_left (by omega)
@@ -330,7 +334,7 @@ theorem nearestIntDist_nat_div_eq_min {k F : ℕ} (hF : 1 ≤ F) (hk : k ≤ F) 
         div_le_div_iff₀ hF_pos (by norm_num)]
       have h2r : (2 : ℝ) * (k : ℝ) ≤ (F : ℝ) := by exact_mod_cast h2
       linarith
-    rw [nearestIntDist_eq_abs_sub_int_of_le_half hle_half, Int.cast_zero, sub_zero,
+    rw [distInt_eq_abs_sub_int_of_le_half hle_half, Int.cast_zero, sub_zero,
       abs_of_nonneg (by positivity)]
   · have hmin : min k (F - k) = F - k := Nat.min_eq_right (by omega)
     rw [hmin]
@@ -350,13 +354,13 @@ theorem nearestIntDist_nat_div_eq_min {k F : ℕ} (hF : 1 ≤ F) (hk : k ≤ F) 
         have : F < 2 * k := by omega
         exact_mod_cast this
       linarith
-    rw [nearestIntDist_eq_abs_sub_int_of_le_half hle_half, hdiff, abs_neg, abs_of_nonneg hnonneg]
+    rw [distInt_eq_abs_sub_int_of_le_half hle_half, hdiff, abs_neg, abs_of_nonneg hnonneg]
 
-/-- `nearestIntDist` respects integer congruences modulo `F`: if `u ≡ v [ZMOD F]` (`1 ≤ F`),
+/-- `distInt` respects integer congruences modulo `F`: if `u ≡ v [ZMOD F]` (`1 ≤ F`),
 then `‖u / F‖ = ‖v / F‖`. -/
-theorem nearestIntDist_int_div_congr {u v : ℤ} {F : ℕ} (hF : 1 ≤ F)
+theorem distInt_int_div_congr {u v : ℤ} {F : ℕ} (hF : 1 ≤ F)
     (hmod : u ≡ v [ZMOD (F : ℤ)]) :
-    nearestIntDist ((u : ℝ) / (F : ℝ)) = nearestIntDist ((v : ℝ) / (F : ℝ)) := by
+    distInt ((u : ℝ) / (F : ℝ)) = distInt ((v : ℝ) / (F : ℝ)) := by
   have hF_ne : (F : ℝ) ≠ 0 := by positivity
   rw [Int.modEq_iff_dvd] at hmod
   rcases hmod with ⟨t, ht⟩
@@ -364,7 +368,7 @@ theorem nearestIntDist_int_div_congr {u v : ℤ} {F : ℕ} (hF : 1 ≤ F)
     have htz : (v : ℝ) - (u : ℝ) = (F : ℝ) * (t : ℝ) := by exact_mod_cast ht
     field_simp
     linarith
-  rw [hu, nearestIntDist_sub_int]
+  rw [hu, distInt_sub_int]
 
 /-- **Exact Rational Fibonacci Torus Product Lower Bound**:
 For every `r ≥ 1`, every integer pair `(a, b) ∈ ℤ²` satisfying `IsCoprime a (F_{2r + 1} : ℤ)` and
@@ -375,8 +379,8 @@ theorem fib_rational_torus_product_ge {r : ℕ} (hr : 1 ≤ r) {a b : ℤ}
     (hcong : (Nat.fib (2 * r) : ℤ) * a ≡ b [ZMOD (Nat.fib (2 * r + 1) : ℤ)])
     {q : ℕ} (hq1 : 1 ≤ q) (hqF : q < Nat.fib (2 * r + 1)) :
     (Nat.fib (2 * r - 1) : ℝ) / ((Nat.fib (2 * r + 1) : ℝ) ^ 2) ≤
-      nearestIntDist ((q : ℝ) * ((a : ℝ) / (Nat.fib (2 * r + 1) : ℝ))) *
-        nearestIntDist ((q : ℝ) * ((b : ℝ) / (Nat.fib (2 * r + 1) : ℝ))) := by
+      distInt ((q : ℝ) * ((a : ℝ) / (Nat.fib (2 * r + 1) : ℝ))) *
+        distInt ((q : ℝ) * ((b : ℝ) / (Nat.fib (2 * r + 1) : ℝ))) := by
   set F : ℕ := Nat.fib (2 * r + 1)
   have hF2 : 2 ≤ F := by
     dsimp [F]
@@ -412,25 +416,25 @@ theorem fib_rational_torus_product_ge {r : ℕ} (hr : 1 ≤ r) {a b : ℤ}
       _ = ((q : ℤ) * a) * (Nat.fib (2 * r) : ℤ) := by ring
       _ ≡ (k : ℤ) * (Nat.fib (2 * r) : ℤ) [ZMOD (F : ℤ)] :=
         hqa_mod.mul_right (Nat.fib (2 * r) : ℤ)
-  have hdist_a : nearestIntDist ((q : ℝ) * ((a : ℝ) / (F : ℝ))) =
+  have hdist_a : distInt ((q : ℝ) * ((a : ℝ) / (F : ℝ))) =
       (min k (F - k) : ℕ) / (F : ℝ) := by
     rw [← mul_div_assoc]
-    have h1 := nearestIntDist_int_div_congr (u := (q : ℤ) * a) (v := (k : ℤ))
+    have h1 := distInt_int_div_congr (u := (q : ℤ) * a) (v := (k : ℤ))
       (F := F) (by omega) hqa_mod
     push_cast at h1
     rw [h1]
-    exact nearestIntDist_nat_div_eq_min (by omega) (le_of_lt hk_lt_F)
-  have hdist_b : nearestIntDist ((q : ℝ) * ((b : ℝ) / (F : ℝ))) =
-      nearestIntDist ((((k : ℤ) * (Nat.fib (2 * r) : ℤ) : ℤ) : ℝ) / (F : ℝ)) := by
+    exact distInt_nat_div_eq_min (by omega) (le_of_lt hk_lt_F)
+  have hdist_b : distInt ((q : ℝ) * ((b : ℝ) / (F : ℝ))) =
+      distInt ((((k : ℤ) * (Nat.fib (2 * r) : ℤ) : ℤ) : ℝ) / (F : ℝ)) := by
     rw [← mul_div_assoc]
-    have h2 := nearestIntDist_int_div_congr (u := (q : ℤ) * b)
+    have h2 := distInt_int_div_congr (u := (q : ℤ) * b)
       (v := (k : ℤ) * (Nat.fib (2 * r) : ℤ)) (F := F) (by omega) hqb_mod
     simpa [Int.cast_mul, Int.cast_natCast] using h2
   set y : ℝ := (((k : ℤ) * (Nat.fib (2 * r) : ℤ) : ℤ) : ℝ) / (F : ℝ)
   set m : ℤ := round y
-  have hy_dist : nearestIntDist y =
+  have hy_dist : distInt y =
       |((k : ℤ) * (Nat.fib (2 * r) : ℤ) - m * (F : ℤ) : ℤ)| / (F : ℝ) := by
-    unfold nearestIntDist
+    rw [distInt_eq_round]
     change |y - (m : ℝ)| = _
     have hid : y - (m : ℝ) =
         (((k : ℤ) * (Nat.fib (2 * r) : ℤ) - m * (F : ℤ) : ℤ) : ℝ) / (F : ℝ) := by
@@ -442,7 +446,7 @@ theorem fib_rational_torus_product_ge {r : ℕ} (hr : 1 ≤ r) {a b : ℤ}
     rfl
   rw [hdist_a, hdist_b]
   change (Nat.fib (2 * r - 1) : ℝ) / ((F : ℝ) ^ 2) ≤
-    ((min k (F - k) : ℕ) / (F : ℝ)) * nearestIntDist y
+    ((min k (F - k) : ℕ) / (F : ℝ)) * distInt y
   rw [hy_dist, div_mul_div_comm, ← sq, div_le_div_iff_of_pos_right (sq_pos_of_pos hF_pos)]
   have hmain := fib_symm_mul_ge (n := 2 * r) (k := k) (by omega) hk_pos
     (by simpa [F] using hk_lt_F) m
@@ -510,18 +514,18 @@ theorem uniformLittlewoodMinNat_fib_rational_eq {r : ℕ} (hr : 1 ≤ r) {a b : 
         _ ≡ 1 * (Nat.fib (2 * r) : ℤ) [ZMOD (F : ℤ)] :=
           hqa_mod.mul_right (Nat.fib (2 * r) : ℤ)
         _ = (Nat.fib (2 * r) : ℤ) := one_mul _
-    have hda : nearestIntDist ((q : ℝ) * ((a : ℝ) / (F : ℝ))) = 1 / (F : ℝ) := by
+    have hda : distInt ((q : ℝ) * ((a : ℝ) / (F : ℝ))) = 1 / (F : ℝ) := by
       rw [← mul_div_assoc]
-      have h1 := nearestIntDist_int_div_congr (u := (q : ℤ) * a) (v := 1)
+      have h1 := distInt_int_div_congr (u := (q : ℤ) * a) (v := 1)
         (F := F) (by omega) hqa_mod
       push_cast at h1
       rw [h1]
       have hmin1 : min 1 (F - 1) = 1 := Nat.min_eq_left (by omega)
-      simpa [hmin1] using nearestIntDist_nat_div_eq_min (k := 1) (F := F) (by omega) (by omega)
-    have hdb : nearestIntDist ((q : ℝ) * ((b : ℝ) / (F : ℝ))) =
+      simpa [hmin1] using distInt_nat_div_eq_min (k := 1) (F := F) (by omega) (by omega)
+    have hdb : distInt ((q : ℝ) * ((b : ℝ) / (F : ℝ))) =
         (Nat.fib (2 * r - 1) : ℝ) / (F : ℝ) := by
       rw [← mul_div_assoc]
-      have h2 := nearestIntDist_int_div_congr (u := (q : ℤ) * b)
+      have h2 := distInt_int_div_congr (u := (q : ℤ) * b)
         (v := (Nat.fib (2 * r) : ℤ)) (F := F) (by omega) hqb_mod
       push_cast at h2
       rw [h2]
@@ -534,7 +538,7 @@ theorem uniformLittlewoodMinNat_fib_rational_eq {r : ℕ} (hr : 1 ≤ r) {a b : 
       have hmin_fib : min (Nat.fib (2 * r)) (F - Nat.fib (2 * r)) = Nat.fib (2 * r - 1) := by
         rw [show F - Nat.fib (2 * r) = Nat.fib (2 * r - 1) by omega]
         exact Nat.min_eq_right hle_fib
-      simpa [hmin_fib] using nearestIntDist_nat_div_eq_min
+      simpa [hmin_fib] using distInt_nat_div_eq_min
         (k := Nat.fib (2 * r)) (F := F) (by omega) (by omega)
     refine hle.trans_eq ?_
     rw [hda, hdb, div_mul_div_comm, one_mul, ← sq]

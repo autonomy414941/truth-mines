@@ -7,6 +7,10 @@ module
 
 public import TruthMines.Results.MixedInhomogeneousLittlewood.ParityContinuedFractions
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Negative Resolution and Sharp `1/4` Supremum for the Mixed Inhomogeneous Littlewood Conjecture
 

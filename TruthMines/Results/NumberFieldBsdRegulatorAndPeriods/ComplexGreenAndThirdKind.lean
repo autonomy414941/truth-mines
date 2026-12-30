@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.UltrametricFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 
@@ -40,6 +41,8 @@ open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods (realPeriod)
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 
@@ -1503,7 +1506,7 @@ theorem inFinitePlaceFormalDisk_add {L : Type*} [Field L] [NumberField L] [Decid
           exact inv_anti₀ (by norm_num) hx_ge2
         nlinarith [norm_nonneg (-emb x / emb y), hr₀_0]
       refine Or.inr ⟨emb x, emb y, hns_v, rfl, hx_gt, ?_⟩
-      simpa [shortPointZ] using hz_le
+      simpa only [nativeZ_some] using hz_le
   have hsum := (ultrametricFormalDisk_add hA hB hr₀_0 hr₀_1 (hto_disk h₁) (hto_disk h₂)).1
   rw [← map_add (mapShortPointRingHom A B emb) P₁ P₂] at hsum
   rcases hPP : P₁ + P₂ with _ | ⟨x₃, y₃, hns₃⟩

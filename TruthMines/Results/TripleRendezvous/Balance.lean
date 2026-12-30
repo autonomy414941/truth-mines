@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
-public import TruthMines.Results.TripleRendezvous.Plateau
+public import TruthMines.Core.Automata.ReachablePairs.NoTripleBound
+public import TruthMines.Core.Automata.SubsetReset.HallPlateau
 public import TruthMines.Core.Automata.ReachablePairs.Scales
 
 /-!
@@ -18,7 +18,7 @@ changes very little even after the time available is tripled.
 open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 open Finset
 
-open TruthMines.Core.Automata.SubsetReset
+open TruthMines.Core.Automata.SubsetReset TruthMines.Core.Automata.SubsetReset.Hall
 
 namespace TruthMines.Results.TripleRendezvous
 

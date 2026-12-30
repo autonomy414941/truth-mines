@@ -17,7 +17,7 @@ the point to any prescribed state.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous TruthMines.Core.Automata.SubsetReset
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 

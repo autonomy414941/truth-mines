@@ -121,7 +121,7 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
 
 ## Module Layout
 
-* `Definitions.lean` — torus triple sum inequality and basic lemmas for `nearestIntDist`,
+* `Definitions.lean` — torus triple sum inequality and arithmetic using the shared Core unit-circle norm `distInt`,
   `uniformLittlewoodScale`, and `uniformLittlewoodConstant` (whose definitions live in
   [Statement.lean](Statement.lean)).
 * `SternBrocotAndExactTwoFifthsSupremum.lean` — scale-`N` Stern–Brocot bracket, determinantal
@@ -143,5 +143,5 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
   supremum across `Q ≥ 5`, verification of steps `1 ≤ r ≤ 3` of the odd-Fibonacci staircase,
   universal `L(x, y) ≤ 5 / 13` bound, `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]`, `2 / 5 ∉ 𝕊_UL`,
   and Mathlib-primitive parity theorem.
-* [Statement.lean](Statement.lean) — public definitions (`nearestIntDist`, `LittlewoodPair`, `LittlewoodStatement`, `uniformLittlewoodScale`, `uniformLittlewoodConstant`, `goldenLittlewoodConstant`, `HasDivergentConvergentRatios`, `multiplicativeDirichletSpectrum`), the four settled `Claim.*` statements, and the four open-conjecture vocabulary definitions.
+* [Statement.lean](Statement.lean) — public definitions (using shared Core `distInt`; `LittlewoodPair`, `LittlewoodStatement`, `uniformLittlewoodScale`, `uniformLittlewoodConstant`, `goldenLittlewoodConstant`, `HasDivergentConvergentRatios`, `multiplicativeDirichletSpectrum`), the four settled `Claim.*` statements, and the four open-conjecture vocabulary definitions.
 * [Solution.lean](Solution.lean) — public theorem proofs discharging `TruthMines.Results.LittlewoodConjecture.Claim`.

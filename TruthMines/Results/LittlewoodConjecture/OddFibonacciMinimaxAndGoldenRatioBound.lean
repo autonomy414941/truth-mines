@@ -4,6 +4,10 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Fib.Basic
 public import TruthMines.Results.LittlewoodConjecture.SternBrocotAndExactTwoFifthsSupremum
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Conditional `2 / (3 + √5)` Uniform Littlewood Upper Bound Under Divergent Convergent Ratios
 
@@ -73,33 +77,33 @@ theorem goldenLittlewoodConstant_bounds :
 noncomputable def oddFibMinimax (r : ℕ) (u : ℝ) : ℝ :=
   if hr : 1 ≤ r then
     (Finset.Icc 1 r).inf' (Finset.nonempty_Icc.mpr hr)
-      (fun j => (Nat.fib (2 * j - 1) : ℝ) * nearestIntDist ((Nat.fib (2 * j - 1) : ℝ) * u))
+      (fun j => (Nat.fib (2 * j - 1) : ℝ) * distInt ((Nat.fib (2 * j - 1) : ℝ) * u))
   else 0
 
 theorem oddFibMinimax_le_of_mem {r j : ℕ} (hj1 : 1 ≤ j) (hjr : j ≤ r) (u : ℝ) :
     oddFibMinimax r u ≤
-      (Nat.fib (2 * j - 1) : ℝ) * nearestIntDist ((Nat.fib (2 * j - 1) : ℝ) * u) := by
+      (Nat.fib (2 * j - 1) : ℝ) * distInt ((Nat.fib (2 * j - 1) : ℝ) * u) := by
   have hr : 1 ≤ r := hj1.trans hjr
   simp only [oddFibMinimax, hr, ↓reduceDIte]
   exact Finset.inf'_le _ (Finset.mem_Icc.mpr ⟨hj1, hjr⟩)
 
 theorem oddFibMinimax_nearestIntDist (r : ℕ) (u : ℝ) :
-    oddFibMinimax r (nearestIntDist u) = oddFibMinimax r u := by
-  have hmul : ∀ m : ℕ, nearestIntDist ((m : ℝ) * nearestIntDist u) =
-      nearestIntDist ((m : ℝ) * u) := by
+    oddFibMinimax r (distInt u) = oddFibMinimax r u := by
+  have hmul : ∀ m : ℕ, distInt ((m : ℝ) * distInt u) =
+      distInt ((m : ℝ) * u) := by
     intro m
-    unfold nearestIntDist
+    rw [distInt_eq_round u]
     by_cases h : 0 ≤ u - (round u : ℝ)
     · rw [abs_of_nonneg h]
       have hid : (m : ℝ) * (u - (round u : ℝ)) = (m : ℝ) * u - ((m * round u : ℤ) : ℝ) := by
         push_cast; ring
-      change nearestIntDist ((m : ℝ) * (u - (round u : ℝ))) = nearestIntDist ((m : ℝ) * u)
-      rw [hid, nearestIntDist_sub_int]
+      change distInt ((m : ℝ) * (u - (round u : ℝ))) = distInt ((m : ℝ) * u)
+      rw [hid, distInt_sub_int]
     · rw [abs_of_neg (not_le.mp h)]
       have hid : (m : ℝ) * -(u - (round u : ℝ)) = -((m : ℝ) * u - ((m * round u : ℤ) : ℝ)) := by
         push_cast; ring
-      change nearestIntDist ((m : ℝ) * -(u - (round u : ℝ))) = nearestIntDist ((m : ℝ) * u)
-      rw [hid, nearestIntDist_neg, nearestIntDist_sub_int]
+      change distInt ((m : ℝ) * -(u - (round u : ℝ))) = distInt ((m : ℝ) * u)
+      rw [hid, distInt_neg, distInt_sub_int]
   unfold oddFibMinimax
   split_ifs with hr
   · refine Finset.inf'_congr (Finset.nonempty_Icc.mpr hr) rfl ?_
@@ -186,7 +190,7 @@ private theorem oddFib_telescoping_cover {c u : ℝ} (hc : 3 / 8 < c) (hu_half :
       (Nat.fib (2 * k - 3) : ℝ) / (Nat.fib (2 * k - 1) : ℝ) -
           c / ((Nat.fib (2 * k - 1) : ℝ) ^ 2) ≤ u →
       ∃ j : ℕ, 2 ≤ j ∧ j ≤ k ∧
-        (Nat.fib (2 * j - 1) : ℝ) * nearestIntDist ((Nat.fib (2 * j - 1) : ℝ) * u) ≤ c := by
+        (Nat.fib (2 * j - 1) : ℝ) * distInt ((Nat.fib (2 * j - 1) : ℝ) * u) ≤ c := by
   intro k hk
   have ⟨t, ht⟩ : ∃ t : ℕ, k = t + 2 := ⟨k - 2, by omega⟩
   subst ht
@@ -200,7 +204,7 @@ private theorem oddFib_telescoping_cover {c u : ℝ} (hc : 3 / 8 < c) (hu_half :
       have hf3' : Nat.fib (2 * 2 - 1) = 2 := by decide
       rw [hf3']
       push_cast at hlo ⊢
-      have hd := nearestIntDist_le_abs_sub_int (2 * u) 1
+      have hd := distInt_le_abs_sub_int (2 * u) 1
       rw [Int.cast_one] at hd
       have habs : |2 * u - 1| ≤ c / 2 := abs_le.mpr ⟨by linarith, by linarith⟩
       linarith
@@ -258,7 +262,7 @@ private theorem oddFib_telescoping_cover {c u : ℝ} (hc : 3 / 8 < c) (hu_half :
                     mul_le_mul_of_nonneg_right (le_of_lt hcbd) (by positivity)
           linarith
         have hhi : u ≤ b / d + c / d ^ 2 := le_of_lt (hlt_prev.trans_le hoverlap)
-        have hdist := nearestIntDist_le_abs_sub_int (d * u) (Nat.fib (2 * m + 3))
+        have hdist := distInt_le_abs_sub_int (d * u) (Nat.fib (2 * m + 3))
         have hcast_b : ((Nat.fib (2 * m + 3) : ℤ) : ℝ) = b := by
           dsimp [b]; exact Int.cast_natCast _
         rw [hcast_b] at hdist
@@ -286,9 +290,9 @@ For every `r ≥ 1` and every `u ∈ ℝ`,
 theorem oddFibMinimax_le {r : ℕ} (hr : 1 ≤ r) (u : ℝ) :
     oddFibMinimax r u ≤ (Nat.fib (2 * r - 1) : ℝ) / (Nat.fib (2 * r + 1) : ℝ) := by
   rw [← oddFibMinimax_nearestIntDist r u]
-  set u0 : ℝ := nearestIntDist u
-  have hu0_nonneg : 0 ≤ u0 := nearestIntDist_nonneg u
-  have hu0_half : u0 ≤ 1 / 2 := nearestIntDist_le_half u
+  set u0 : ℝ := distInt u
+  have hu0_nonneg : 0 ≤ u0 := distInt_nonneg u
+  have hu0_half : u0 ≤ 1 / 2 := distInt_le_half u
   set c : ℝ := (Nat.fib (2 * r - 1) : ℝ) / (Nat.fib (2 * r + 1) : ℝ)
   rcases eq_or_lt_of_le hr with rfl | hr2
   · have h1 := oddFibMinimax_le_of_mem (r := 1) (j := 1) le_rfl le_rfl u0
@@ -299,7 +303,7 @@ theorem oddFibMinimax_le {r : ℕ} (hr : 1 ≤ r) (u : ℝ) :
     rw [hf3]
     push_cast at h1 ⊢
     rw [one_mul, one_mul] at h1
-    have hd : nearestIntDist u0 ≤ 1 / 2 := nearestIntDist_le_half _
+    have hd : distInt u0 ≤ 1 / 2 := distInt_le_half _
     linarith
   · by_cases huc : u0 ≤ c
     · have h1 := oddFibMinimax_le_of_mem (r := r) (j := 1) le_rfl hr u0
@@ -307,7 +311,7 @@ theorem oddFibMinimax_le {r : ℕ} (hr : 1 ≤ r) (u : ℝ) :
       rw [hf1] at h1
       push_cast at h1
       rw [one_mul, one_mul] at h1
-      have hd := nearestIntDist_le_abs_sub_int u0 0
+      have hd := distInt_le_abs_sub_int u0 0
       rw [Int.cast_zero, sub_zero, abs_of_nonneg hu0_nonneg] at hd
       linarith
     · have hc_gt : 3 / 8 < c := by
@@ -492,7 +496,7 @@ theorem oddFibMinimax_attained {r : ℕ} (hr : 1 ≤ r) :
       have hfib_r : (2 : ℝ) * (Nat.fib (2 * s + 1) : ℝ) ≤ (Nat.fib (2 * s + 3) : ℝ) := by
         exact_mod_cast hfib
       linarith
-    have heq := nearestIntDist_eq_abs_sub_int_of_le_half (x := u) (m := 0)
+    have heq := distInt_eq_abs_sub_int_of_le_half (x := u) (m := 0)
       (by rw [Int.cast_zero, sub_zero, abs_of_nonneg hu_nonneg]; exact hu_half)
     rw [heq, Int.cast_zero, sub_zero, abs_of_nonneg hu_nonneg]
   · -- 2 ≤ j ≤ s + 1: write `j = i + 2`, `s = i + d + 1`
@@ -522,7 +526,7 @@ theorem oddFibMinimax_attained {r : ℕ} (hr : 1 ≤ r) :
           (Nat.fib (2 * (i + d + 1) + 3) : ℝ) := by
         exact_mod_cast fib_even_two_mul_le i d
       linarith
-    have heq := nearestIntDist_eq_abs_sub_int_of_le_half habs_le_half
+    have heq := distInt_eq_abs_sub_int_of_le_half habs_le_half
     rw [heq, hdiff, abs_neg, abs_of_nonneg (by positivity)]
     change u ≤ (Nat.fib (2 * i + 3) : ℝ) *
       ((Nat.fib (2 * d + 2) : ℝ) / (Nat.fib (2 * (i + d + 1) + 3) : ℝ))
@@ -650,17 +654,17 @@ theorem OrderedSternBrocotBracket.small_bracket_oddFib_bound {N : ℕ} {x : ℝ}
     rw [zero_mul, zero_add, zero_mul, zero_add] at hlat
     have hq2_nonneg : (0 : ℝ) ≤ B.q2 := Nat.cast_nonneg B.q2
     have hmul := mul_le_mul_of_nonneg_left hlat hq2_nonneg
-    have hYm0 : 0 ≤ nearestIntDist ((m : ℝ) * (-(B.q1 : ℝ) * y)) := nearestIntDist_nonneg _
+    have hYm0 : 0 ≤ distInt ((m : ℝ) * (-(B.q1 : ℝ) * y)) := distInt_nonneg _
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
     calc
       (B.q2 : ℝ) * uniformLittlewoodMinNat N x y
           ≤ (B.q2 : ℝ) * (((m : ℝ) * B.α1) *
-              nearestIntDist ((m : ℝ) * (-(B.q1 : ℝ) * y))) := hmul
+              distInt ((m : ℝ) * (-(B.q1 : ℝ) * y))) := hmul
       _ = (m : ℝ) * ((B.q2 : ℝ) * B.α1) *
-            nearestIntDist ((m : ℝ) * (-(B.q1 : ℝ) * y)) := by ring
-      _ ≤ (m : ℝ) * 1 * nearestIntDist ((m : ℝ) * (-(B.q1 : ℝ) * y)) :=
+            distInt ((m : ℝ) * (-(B.q1 : ℝ) * y)) := by ring
+      _ ≤ (m : ℝ) * 1 * distInt ((m : ℝ) * (-(B.q1 : ℝ) * y)) :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hq2α1 hm0) hYm0
-      _ = (m : ℝ) * nearestIntDist ((m : ℝ) * (-(B.q1 : ℝ) * y)) := by ring
+      _ = (m : ℝ) * distInt ((m : ℝ) * (-(B.q1 : ℝ) * y)) := by ring
   have h1 := hle_min.trans (oddFibMinimax_le hr (-(B.q1 : ℝ) * y))
   refine ⟨h1, ?_⟩
   have hsum : (N : ℝ) + 1 ≤ (B.q1 : ℝ) + (B.q2 : ℝ) := by
@@ -849,7 +853,7 @@ theorem uniformLittlewoodConstant_le_golden_of_divergent_left {x : ℝ}
     push_cast at h2
     rw [one_mul, one_mul] at h2
     change oddFibMinimax r c_r = c_r at h1
-    linarith [h1, h2, nearestIntDist_le_half c_r]
+    linarith [h1, h2, distInt_le_half c_r]
   -- Choose `K ≥ max (F_{2r - 1} + 2) (2 / ε + 2)`
   let K : ℝ := max ((Nat.fib (2 * r - 1) : ℝ) + 2) (2 / ε + 2)
   have hK_ge_fib : (Nat.fib (2 * r - 1) : ℝ) + 2 ≤ K := le_max_left _ _
@@ -878,11 +882,11 @@ theorem uniformLittlewoodConstant_le_golden_of_divergent_left {x : ℝ}
   by_cases hregime : (N : ℝ) + 1 ≤ K * (q n : ℝ)
   · -- Regime A (`N + 1 ≤ K q_n`): direct evaluation at `q = q_n` gives `< 1 / (2 K) < ε / 2`
     have hmem := uniformLittlewoodMinNat_le_of_mem hqn_pos hqn_le x y
-    have hx_le : nearestIntDist ((q n : ℝ) * x) ≤ 1 / (q (n + 1) : ℝ) :=
-      (nearestIntDist_le_abs_sub_int ((q n : ℝ) * x) (p n)).trans (le_of_lt (happrox n))
-    have hy_le : nearestIntDist ((q n : ℝ) * y) ≤ 1 / 2 := nearestIntDist_le_half _
+    have hx_le : distInt ((q n : ℝ) * x) ≤ 1 / (q (n + 1) : ℝ) :=
+      (distInt_le_abs_sub_int ((q n : ℝ) * x) (p n)).trans (le_of_lt (happrox n))
+    have hy_le : distInt ((q n : ℝ) * y) ≤ 1 / 2 := distInt_le_half _
     have hprod : uniformLittlewoodMinNat N x y ≤ (1 / (q (n + 1) : ℝ)) * (1 / 2) :=
-      hmem.trans (mul_le_mul hx_le hy_le (nearestIntDist_nonneg _) (by positivity))
+      hmem.trans (mul_le_mul hx_le hy_le (distInt_nonneg _) (by positivity))
     have hscale : uniformLittlewoodScale Q x y ≤
         (K * (q n : ℝ)) * ((1 / (q (n + 1) : ℝ)) * (1 / 2)) := by
       unfold uniformLittlewoodScale
