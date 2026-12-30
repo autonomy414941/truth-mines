@@ -13,7 +13,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive IKTransportExpr5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 def nativePreparedW5 {S : CompactT2HorizonShell3} {G : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (P : StationaryIKPreparation5 S G Ω₁ Ω₂) : Vec5→IKTensor5 3 :=

@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 /-- The first B equation has only its actual weighted radial derivative
 and the frame connection action; no curvature unknown is present. -/

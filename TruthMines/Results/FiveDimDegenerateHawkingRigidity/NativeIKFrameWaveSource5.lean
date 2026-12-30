@@ -11,7 +11,7 @@ open scoped BigOperators ContDiff
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 /-- Regard the literal coordinate curvature field as a mixed tensor with
 three covariant slots, in the existing connection's slot order. -/

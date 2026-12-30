@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 private lemma fixed_native_dilation_jet5 {S : CompactT2HorizonShell3}
     {U : Set DilationParam5} {f : Vec5→ℝ} (n : ℕ)

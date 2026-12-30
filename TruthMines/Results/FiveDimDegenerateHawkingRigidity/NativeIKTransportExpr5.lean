@@ -11,7 +11,7 @@ open scoped BigOperators ContDiff
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 /-- The authentic background and deformation tensors in the six IK
 transport equations, with ordered lower derivative slots. -/

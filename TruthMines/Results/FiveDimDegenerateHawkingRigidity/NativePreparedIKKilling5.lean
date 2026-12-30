@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing IKFive TensorPull5 IKTransportExpr5
+open UnadaptedReslicing IKFive TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKTransportExpr5
 
 variable {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
 
@@ -20,12 +20,12 @@ private lemma nativeFrameTensor_zero_of_zero5 {n : ℕ}
   have he := congrArg (frameTensor F⁻¹) h
   rw [←frameTensor_mul5,Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hF)] at he
   have h1 : frameTensor (1:Matrix (Fin 5) (Fin 5) ℝ) T=T := by
-    unfold frameTensor
+    unfold frameTensor mixedPull
     have hi : (1:Matrix (Fin 5) (Fin 5) ℝ)⁻¹=1 := by
       simpa only [Matrix.one_mul] using Matrix.mul_nonsing_inv (1:Matrix (Fin 5) (Fin 5) ℝ) (by simp)
     rw [hi,lowerPull_one,vectorPush_one]
   rw [h1] at he
-  exact he.trans (by funext k i; simp [frameTensor,vectorPush,lowerPull])
+  exact he.trans (by funext k i; simp [frameTensor,mixedPull,vectorPush,lowerPull])
 
 /-- Vanishing of the prepared Hilbert field energy entails literal
 vanishing of the mixed deformation tensor in the stationary chart,

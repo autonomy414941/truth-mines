@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 def frameDirectional5 (B : Sym2Field5) (f : Vec5→ℝ) (x : Vec5) (j : Fin 5) : ℝ :=
   ∑ a : Fin 5,B x a j*pderiv5 a f x
@@ -35,9 +35,9 @@ lemma frameTensor_derivative_slot5 {n : ℕ} (g : Sym2Field5)
     (x : Vec5) (j k : Fin 5) (i : Fin n→Fin 5) :
     frameTensor B (nativeTensorDerivative5 g T x) k (Fin.cons j i)=
       ∑ a : Fin 5,B a j*frameTensor B (coordinateCovariant basisVec5 g T x a) k i := by
-  unfold frameTensor vectorPush lowerPull
-  simp_rw [sum_fin_cons5 (f:=fun z : Fin (n+1)→Fin 5=>lowerWeight (fun a b=>B a b) (Fin.cons j i) z* nativeTensorDerivative5 g T x _ z),
-    lowerWeight_cons5,Fin.cons_zero,Fin.tail_cons,nativeTensorDerivative5,Fin.cons_zero,Fin.tail_cons]
+  unfold frameTensor mixedPull vectorPush lowerPull
+  simp_rw [sum_fin_cons (f:=fun z : Fin (n+1)→Fin 5=>lowerWeight (fun a b=>B a b) (Fin.cons j i) z* nativeTensorDerivative5 g T x _ z),
+    lowerWeight_cons,Fin.cons_zero,Fin.tail_cons,nativeTensorDerivative5,Fin.cons_zero,Fin.tail_cons]
   simp_rw [Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _=>?_

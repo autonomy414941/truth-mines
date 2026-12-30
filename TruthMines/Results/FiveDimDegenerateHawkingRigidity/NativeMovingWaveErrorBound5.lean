@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 /-- A uniform first-order estimate for the true connection
 correction in the mixed tensor wave, with the explicit finite

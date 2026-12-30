@@ -18,6 +18,8 @@
 * [CoordinateCalculus.lean](CoordinateCalculus.lean), [CoordinateCurvature.lean](CoordinateCurvature.lean), and [CoordinatePullback.lean](CoordinatePullback.lean) provide the finite-coordinate metric connection, curvature, and connection transformation law.
 * [CoordinateCurvaturePullback.lean](CoordinateCurvaturePullback.lean) extends the shared [coordinate Levi-Civita pullback law](CoordinatePullback.lean) with the finite-coordinate Riemann intertwining identity, Ricci pullback and smoothness, and dense-chart transfer of Ricci-flatness for arbitrary finite coordinate frames and nondegenerate metrics. Both five-dimensional Hawking-rigidity results call this same MIT proof directly; the result-specific coordinate definitions and witnesses stay in their packages.
 
+* [CoordinateMixedTensorPullback.lean](CoordinateMixedTensorPullback.lean) shares the genuine coordinate Jacobian intertwining of a mixed tensor with one upper index and arbitrarily many finite lower slots, and its full covariant derivative. The inverse form is derived using the nonsingular Jacobian implied by the metric pullback. The 5D degenerate Hawking rigidity and the 4D rotating degenerate Hawking rigidity packages use the same proof, with the latter's original native covariant derivatives at ranks (1,0) through (1,4).
+
 ## Intrinsic curvature and the vacuum Ricci tensor
 
 

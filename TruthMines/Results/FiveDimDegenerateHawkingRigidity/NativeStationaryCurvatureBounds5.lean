@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 lemma nativeFrameTensor_chain5 {n : ℕ} {J F B : Matrix (Fin 5) (Fin 5) ℝ}
     {T U : Fin 5→(Fin n→Fin 5)→ℝ}

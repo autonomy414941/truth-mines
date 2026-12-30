@@ -12,7 +12,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 /-- Components of the actual vector rL in the moving frame. -/
 def nativeIKMovingDirection5 (F : Sym2Field5) (L : VecField5) (r : Vec5→ℝ) (x : Vec5) : Fin 5→ℝ :=
@@ -47,7 +47,7 @@ theorem nativeIKMovingDirection_eq_data5 (F : Sym2Field5) (g : Sym2Field5)
       scaleIKTransportData5 (r x) (transformIKTransportData5 (F x)
         (nativeIKTransportData5 g Z L A x)) .L a ![] := by
   unfold nativeIKMovingDirection5 scaleIKTransportData5 transformIKTransportData5
-    nativeIKTransportData5 ikTransportFieldWeight5 frameTensor vectorPush lowerPull lowerWeight
+    nativeIKTransportData5 ikTransportFieldWeight5 frameTensor mixedPull vectorPush lowerPull lowerWeight
   simp only [Fin.prod_univ_zero,one_mul,Finset.sum_const,Finset.card_univ,
     Fintype.card_fun,Fintype.card_fin,pow_zero,one_nsmul,pow_one,Matrix.mulVec,dotProduct,Finset.mul_sum]
   exact Finset.sum_congr rfl fun b _=>by ring

@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 /-- The true IK radial derivative of the actual affine defining
 function is exactly one; hence the radial weight term is bounded. -/
@@ -83,7 +83,7 @@ theorem nativeStationaryBoost_uniform_radial5
       frameTensor M U=frameTensor N T := by
     rw [frameTensor_transfer M N⁻¹ J T U hdM' hdNi hJ
       (funext fun k=>funext (he k)),Matrix.nonsing_inv_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdN)]
-    unfold frameTensor
+    unfold frameTensor mixedPull
     exact (vectorPush_lowerPull_comm N⁻¹ N T).symm
   have he₀ := htransfer (nativeRadialTensor5 S x) (nativeRadialTensor5 S x) hI₀
   have he₁ := htransfer (nativeRadialDerivTensor5 S G x) (nativeRadialDerivTensor5 S g x) hI₁

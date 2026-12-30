@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 lemma frameTensor_smooth5 {κ : Type*} [Fintype κ] [DecidableEq κ]
     {U : Set Vec5} {B : Vec5→Matrix (Fin 5) (Fin 5) ℝ} {T : Vec5→Fin 5→(κ→Fin 5)→ℝ}
@@ -23,15 +23,15 @@ lemma frameTensor_smooth5 {κ : Type*} [Fintype κ] [DecidableEq κ]
   have hw (j : κ→Fin 5) : ContDiffOn ℝ ∞ (fun z=>lowerWeight (fun a b=>B z a b) i j) U := by
     unfold lowerWeight
     exact contDiffOn_prod (fun t _=>hB (j t) (i t))
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   exact ContDiffOn.sum fun a _=>(Coordinate.smooth_inv hB hdB k a).mul
     (ContDiffOn.sum fun j _=>(hw j).mul (hT a j))
 
 lemma frameTensor_intertwines5 {κ : Type*} [Fintype κ] [DecidableEq κ]
     (B : Matrix (Fin 5) (Fin 5) ℝ) (T : Fin 5→(κ→Fin 5)→ℝ) (hB : B.det≠0) :
     vectorPush (fun a b=>B a b) (frameTensor B T)=lowerPull (fun a b=>B a b) T := by
-  unfold frameTensor
-  rw [←vectorPush_matrix_mul,Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hB),vectorPush_one]
+  funext k i
+  exact vectorPush_mixedPull B hB T k i
 
 def movingCoordinateConnection5 (g : Sym2Field5) (B : Vec5→Matrix (Fin 5) (Fin 5) ℝ)
     (x : Vec5) (a : Fin 5) : Matrix (Fin 5) (Fin 5) ℝ :=

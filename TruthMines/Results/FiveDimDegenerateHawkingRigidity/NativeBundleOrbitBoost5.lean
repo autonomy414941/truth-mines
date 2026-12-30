@@ -13,7 +13,7 @@ open scoped ContDiff BigOperators Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive UnadaptedReslicing
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive UnadaptedReslicing
 
 /-- The genuine components of a type (1,3) tensor in an arbitrary frame. -/
 def nativeFrame13At5 (B : Matrix (Fin 5) (Fin 5) ℝ) (F : Tensor13Field5)
@@ -31,7 +31,7 @@ lemma nativeFrame13At_apply5 (B : Matrix (Fin 5) (Fin 5) ℝ) (F : Tensor13Field
     nativeFrame13At5 B F x i j k l =
       ∑ p : Fin 5, ∑ q : Fin 5, ∑ r : Fin 5, ∑ s : Fin 5,
         B⁻¹ i p * B q j * B r k * B s l * F x p q r s := by
-  unfold nativeFrame13At5 frameTensor vectorPush lowerPull lowerWeight
+  unfold nativeFrame13At5 frameTensor mixedPull vectorPush lowerPull lowerWeight
   simp only [Fin.prod_univ_three,ikTensorField13_5,Matrix.cons_val_zero,
     Matrix.cons_val_one,Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _ => ?_

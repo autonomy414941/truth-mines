@@ -11,7 +11,7 @@ open scoped BigOperators ContDiff
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 /-- Genuine derivative of a scalar multiple of a mixed tensor, with
 one additional lower derivative slot. -/

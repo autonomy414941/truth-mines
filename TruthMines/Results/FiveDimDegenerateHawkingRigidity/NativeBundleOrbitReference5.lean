@@ -12,7 +12,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive UnadaptedReslicing
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive UnadaptedReslicing
 
 /-- Actual reference first jets of the time-zero boosted section. -/
 def nativeOrbitReferenceJet5 (S : CompactT2HorizonShell3) (g : Sym2Field5)

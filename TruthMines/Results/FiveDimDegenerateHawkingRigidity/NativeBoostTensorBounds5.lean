@@ -10,7 +10,7 @@ open scoped BigOperators ContDiff InnerProductSpace Real
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 def nativeBoostFrameCLM5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (x : Vec5) : Vec5→L[ℝ] Vec5 :=
   let X:=proj4 x
