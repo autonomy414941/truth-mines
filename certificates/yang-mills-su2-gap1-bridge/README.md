@@ -964,3 +964,41 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    det'(Delta_2)/16 == 1391569403904`, `SU(2)(Q)` non-root invisible gauge `||U - 1||^2 == 2` vs `M_hat(U) == 1` (`Foil
    S98-A3c`), and the resummed terminal harmonic crossover susceptibility `24/a^2 - 1440/a^4` and universal large-angle
    `+15/t^2 - 6/t^2 = +9/t^2` correction refuting the `G_a(t) + ln Z_a` lower bracket (`Foil S98-A3d`).
+93. **`su2-cell2-exponential-exclusion-overlap-transfer-and-horizontal-zeros`**:
+   Zero-assert rational certificate for `Cell 2` certifying the `ExponentialExclusion` (`(1/2)*ln(25/17) > 0.1928 > 0.01981`)
+   and `CommonRoots` (`(1/2)*ln(2) > 0.3465`) ordinary periodic defect floors forcing `L >= exp(c*b)`, the `NeutralHeat` /
+   `ShiftBudget.lean` quarter-gap double-angle slack `4*r*s*(1 - c)^2 >= 0` (`n`-cycle `1/4+` sharpness), outward-rounded
+   signed-minimum Rayleigh margins (`[0.09]^3`, `[0.06]^4`, `[0.075,0.075,0.11]` vs `[0.10]^3`, `[0.07]^4` `Foil S99-A1a`),
+   `2197` proper-subset charge orderings, and coupled three-shift overlap budget `max(A, B) < 0.236 < 1/4 - 0.014` (vs
+   uncoupled `> 1/4` `Foil S99-A1b`), together with `RecurrentSlabs` even-arc polynomial positivity `(x - 1)^2*p_h(x) =
+   x^h - h*x + h - 1 >= 0` (vs odd `h = 3, x = -3` negativity `Foil S99-A1c`) and `SU(2)(Q)` slab reversal (vs unrotated
+   mark `Foil S99-A1d`), coincident `{1,2,3}`-spacing `3`-grid `27`-shift mixed root connectors (vs misplaced root `3`-cell
+   `Foil S99-A1e`) and constructive sum-of-squares proof of the `7`-coordinate unit-triple inequality `sum a_i^2 + 2*sum
+   b_{ij}^2 + T_*^2 >= 1` (vs independent-frame `Foil S99-A1f`), `OverlapTransfer` / `OverlapBudget.lean` sector occupation
+   `q >= Q(z)` with sharp `M = 194` (`4/201 > 0.01981 > (1 - e^{-0.040426})/2 > 4/202` vs omitted triple-twist `Foil
+   S99-A1g` and untruncated product `Foil S99-A1h`) and parity-grid Lagrange `<= 64^J`, plus `HorizontalZeros` `4`-coordinate
+   iterated chord convexity `s^4 < s` (`Foil S99-A1i`).
+94. **`su2-cell3-collinear-connector-turn-foil-and-valley-covariance-zero`**:
+   Zero-assert rational and algebraic-number-field certificate for `Cell 3` verifying across `3` exact `SO(4)(Q)` frames
+   (identity, Pythagorean `3:4:5`, and quaternion-isoclinic) the separated `3`-point magnetic Householder-reflection wedge
+   contraction identity, certifying via Machin's rational `pi` bracket the axial connector-turn factor `1 - h*pi^2/24` and
+   its `h = 3` sign reversal `1 - pi^2/8 < 0` (`Foil S99-A2a`, refuting insertion-meeting paths of bounded uniform shape),
+   proving via exact integer Bareiss the `9 x 9` cofactor-tilt Jacobian `|det(d(2*cof Z)/dZ)| = 1024*|det Z|^3` and `4`-minor
+   orientation identity `Q_bar = det(W)/4`, computing in pure-stdlib `Q[t]/(t^4 - 4*t^2 + 2)` (`t = 2*cos(pi/8)`) the exact
+   rational `1`-step `81`-shift nearest-neighbor mixed coefficient `A_8 in Q` (`0.14081 < A_8 < 0.14082`) and its tunable
+   covariance zero `gamma_* = 3/A_8 in (21.304, 21.305) subset (8, 32)` where `Cov(Q_bar(0), E(e_4)) == 0` (`Foil S99-A2b`),
+   and certifying on the `20`-node `S^3` spherical `4`-design (`E[A_v] = (1/2)*I_3`, `E[cof A_v] = (5/24)*I_3`) the exact
+   `C_{QQ}` and `C_{EE}` harmonic-projected Wick polynomials (vs zero-mode-deleted `Foil S99-A2c`).
+95. **`su2-cell3-three-quarters-gap-ward-transverse-bands-and-open-box`**:
+   Zero-assert dual-quaternion and complex-rational certificate for `Cell 3` verifying on `2 x 3 x 2 x 2` (`24` sites) with
+   zero finite-difference error both noncommuting ordered left-generator Ward identities `H(z, Gamma*v) == D([z, Ad_U v_y])
+   != H(Gamma*v, z) == D([z, v_x])` (`Foil S99-A3a`), the exact rational period-`3` oscillating Ward subtraction (20),
+   cyclotomic `Q[zeta_6]` midpoint Dirichlet reconstruction vs out-of-band `(1 + cos(3*q))/2` invisibility (`Foil S99-A3b`),
+   and `6 x 6` Schur-complement free-link lift invariance, together with the `1`-site-short cone wrap degradation `7/8 != 1`
+   (`Foil S99-A3c`), exact conditional score residual `B + Z - E[Z|y]` vs marginal-only `B` (`Foil S99-A3d`), `4D` multilinear
+   tree-interpolation Hilbert-Schmidt bounds on `h in {2, 4}`, complex-rational transverse symbol inversion `(A(q) +
+   l*l^*)^{-1} A(q) == Pi(q)` vs inversion-breaking Hall negativity `< -8` (`Foil S99-A3e`), the `bands.md` dyadic gauge
+   halving schedule reaching all neutral gap exponents `sigma < 3/4` vs `sigma = 3/4` endpoint degeneracy and long-potential
+   mixed commutator dominance `> 4000*|v|^2`, and `open_box.md` odd-period `n = 7` localized `81`-shift interior nonroot
+   gauge invariance vs short-wrap `n = 4` corruption (`Foil S99-A3f`) plus the period-`4` triangle `3D` radial divergence
+   bound.

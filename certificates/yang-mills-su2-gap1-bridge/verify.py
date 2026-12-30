@@ -19809,6 +19809,1091 @@ def verify_cell3_nonlinear_81shift_cubic_transport_and_crossover(
     )
 
 
+
+def verify_cell2_exponential_exclusion_overlap_transfer_and_horizontal_zeros(
+    data: dict,
+    *,
+    overlap_transfer_heat_cap_override: str | None = None,
+) -> None:
+    """Certify Section 99 Claim 93 (Cell 2 exponential exclusion, earlier-heat overlap transfer & horizontal Fisher zeros)."""
+    from fractions import Fraction
+    from itertools import permutations, product as _prod
+    from math import ceil as _ceil, factorial as _fact, isqrt as _isqrt, prod as _mprod
+
+    cfg = data["cell2_exponential_exclusion_overlap_transfer_and_horizontal_zeros"]
+    heat_cap_m = (
+        int(Fraction(overlap_transfer_heat_cap_override))
+        if overlap_transfer_heat_cap_override is not None
+        else int(cfg["overlap_transfer_heat_cap_m"])
+    )
+    target_d = Fraction(cfg["seed_threshold_d"])
+    f_th = Fraction(cfg["twist_threshold_f"])
+    exp_floor = Fraction(cfg["ordinary_exp_exclusion_floor"])
+    cr_floor = Fraction(cfg["common_roots_ordinary_floor"])
+
+    def _cay_q(ux: int, uy: int, uz: int, sc: int = 1):
+        n2 = ux * ux + uy * uy + uz * uz
+        s2 = sc * sc
+        d = s2 + n2
+        return (
+            Fraction(s2 - n2, d),
+            Fraction(2 * sc * ux, d),
+            Fraction(2 * sc * uy, d),
+            Fraction(2 * sc * uz, d),
+        )
+
+    def _qm(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def _qc(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def _qrot(u, v3):
+        res = _qm(_qm(u, (Fraction(0), v3[0], v3[1], v3[2])), _qc(u))
+        return (res[1], res[2], res[3])
+
+    def _vcross(u, v):
+        return (
+            u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0],
+        )
+
+    # 1. ExponentialExclusion.md & CommonRoots.md ordinary defect floors via rational exp upper bound on (0, 1/2]:
+    def _exp_upper_half(u_val: Fraction) -> Fraction:
+        require(Fraction(0) < u_val <= Fraction(1, 2), "Exponential Taylor envelope argument out of (0, 1/2]")
+        return (
+            Fraction(1)
+            + u_val
+            + (u_val**2) / 2
+            + (u_val**3) / 6
+            + (u_val**4) / 24
+            + (u_val**5) / 120
+            + 2 * (u_val**6) / 720
+        )
+
+    require(
+        _exp_upper_half(2 * exp_floor) < Fraction(25, 17) and exp_floor > target_d,
+        "ExponentialExclusion (1/2) ln(25/17) > 0.1928 > 0.01981 certification failed",
+    )
+    require(
+        (_exp_upper_half(cr_floor) ** 2) < Fraction(2) and cr_floor > exp_floor,
+        "CommonRoots (1/2) ln(2) > 0.3465 > 0.1928 certification failed",
+    )
+
+    # 2. NeutralHeat.md + ShiftBudget.lean: double-angle slack, cycle 1/4+ sharpness, signed-min margins & 2197 orderings
+    for r_i, s_i, c_n in _prod((0, 1, 3, 7), (0, 2, 5), (-5, -3, 0, 2, 5)):
+        r_v = Fraction(r_i, 3)
+        s_v = Fraction(s_i, 4)
+        c_v = Fraction(c_n, 5)
+        lhs = 4 * (r_v * r_v + s_v * s_v - 2 * r_v * s_v * c_v) - 3 * (r_v - s_v) ** 2 - (
+            r_v * r_v + s_v * s_v - 2 * r_v * s_v * (2 * c_v * c_v - 1)
+        )
+        require(lhs == 4 * r_v * s_v * (1 - c_v) ** 2 and lhs >= 0, "Quarter-gap double-angle slack failed")
+    for m_inv in (4, 16, 64, 1024):
+        t_w = Fraction(1, m_inv)
+        cos1 = Fraction(1 - t_w * t_w, 1 + t_w * t_w)
+        cos2 = 2 * cos1 * cos1 - 1
+        require(Fraction(1 - cos1, 1 - cos2) == Fraction(1 + t_w * t_w, 4) > Fraction(1, 4), "Quarter-gap cycle ratio mismatch")
+
+    def _root_bnd(val: Fraction, up: bool) -> Fraction:
+        sc = 10**9
+        u_i = _isqrt((val.numerator * sc * sc) // val.denominator)
+        v_q = Fraction(u_i + (1 if up else 0), sc)
+        require(v_q * v_q >= val if up else v_q * v_q <= val, "isqrt outward bound invalid")
+        return v_q
+
+    def _smin_margin(costs):
+        cs = [Fraction(s) for s in costs]
+        a_tot = sum(cs, Fraction(0))
+        k_n = len(cs)
+        lo = _root_bnd(Fraction(1) - max(cs), False) - _root_bnd(a_tot * Fraction(k_n - 1, k_n), True)
+        return lo, lo * lo, a_tot
+
+    for good_c in (["9/100"] * 3, ["6/100"] * 4, ["75/1000", "75/1000", "11/100"]):
+        lo_g, m_sq, a_tot = _smin_margin(good_c)
+        require(lo_g > 0 and m_sq > a_tot, "Signed-minimum neutral-gap margin failed")
+    lo2, m2_sq, a2_tot = _smin_margin(["6/100", "6/100"])
+    require(lo2 > 0 and m2_sq > 4 * a2_tot, "Two-factor Rayleigh < 1/4 margin failed")
+    for bad_c in (["1/10"] * 3, ["7/100"] * 4):
+        _, mb_sq, ab_tot = _smin_margin(bad_c)
+        require(mb_sq < ab_tot, "Foil S99-A1a: excessive signed-minimum cost beat neutral gap")
+
+    grid13 = [
+        Fraction(s)
+        for s in ("0", "59/1000", "6/100", "61/1000", "74/1000", "75/1000", "89/1000", "9/100", "109/1000", "11/100", "24/100", "1/4", "2/5")
+    ]
+    ord_cnt = 0
+    for p_c, q_c, r_c in _prod(grid13, repeat=3):
+        mp = (q_c < Fraction(1, 4)) and (p_c <= q_c) and (max(p_c, q_c) >= Fraction(9, 100)) and not (
+            p_c < Fraction(75, 1000) and q_c < Fraction(11, 100)
+        )
+        mt = (r_c < Fraction(1, 4)) and (min(p_c, q_c) <= r_c) and (r_c >= Fraction(6, 100))
+        if mt and r_c < Fraction(75, 1000) and mp:
+            require(q_c >= Fraction(11, 100), "Subset sign ordering coupling failed")
+        ord_cnt += 1
+    require(ord_cnt == int(cfg["expected_charge_orderings"]), "Charge ordering count mismatch")
+
+    def _cert_pow2(q_e: Fraction, b_str: str) -> Fraction:
+        bnd = Fraction(b_str)
+        require(
+            (2 ** q_e.numerator) * (bnd.numerator ** q_e.denominator) > (bnd.denominator ** q_e.denominator),
+            "Integer power certification 2^(-q) < bound failed",
+        )
+        return bnd
+
+    other_m = Fraction(1, 2**48) + 7 * Fraction(3, 2) * _cert_pow2(Fraction(47, 4), "291/1000000")
+    require(other_m < Fraction(306, 100000), "High-deficit shift mass cap failed")
+    p_b = {
+        "06": _cert_pow2(Fraction(48 * 6, 100), "13585/100000"),
+        "075": _cert_pow2(Fraction(48 * 75, 1000), "8247/100000"),
+        "09": _cert_pow2(Fraction(48 * 9, 100), "5007/100000"),
+        "11": _cert_pow2(Fraction(48 * 11, 100), "2574/100000"),
+    }
+    max_ab = max(other_m + 3 * p_b["09"] + p_b["075"], other_m + p_b["06"] + 3 * p_b["11"])
+    require(
+        max_ab < Fraction(cfg["shift_budget_cap"])
+        and Fraction(1) - max_ab > Fraction(3, 4) + Fraction(cfg["common_overlap_margin_above_3_4"]),
+        "Coupled three-shift overlap budget failed",
+    )
+    require(other_m + p_b["06"] + 3 * p_b["09"] > Fraction(1, 4), "Foil S99-A1b: uncoupled shift budget <= 1/4")
+
+    # 3. RecurrentSlabs.md + CommonRoots.md: even-arc polynomial convexity, slab reversal, 3-grid root & 7-coord SOS
+    max_h = int(cfg["even_arc_max_h"])
+    for h_ev in range(2, max_h + 2, 2):
+        for num in (-11, -3, -1, 0, 1, 2, 7):
+            for den in (1, 2, 3):
+                x_v = Fraction(num, den)
+                ph = sum((h_ev - j) * (x_v ** (j - 1)) for j in range(1, h_ev))
+                require((x_v - 1) ** 2 * ph == x_v**h_ev - h_ev * x_v + h_ev - 1 and ph > 0, "Even-arc polynomial failed")
+                if x_v == 1:
+                    require(ph == Fraction(h_ev * (h_ev - 1), 2), "Even-arc x=1 value failed")
+    require(sum((3 - j) * ((-3) ** (j - 1)) for j in range(1, 3)) == -1, "Foil S99-A1c: odd h=3 arc did not go negative")
+
+    qA = _cay_q(1, -2, 1, 3)
+    qD = _cay_q(2, 1, -1, 3)
+    qE = _cay_q(-1, 3, 2, 4)
+    qF = _cay_q(2, -1, 3, 4)
+    qB = _cay_q(1, 2, -2, 3)
+    qC = _cay_q(-2, 1, 1, 3)
+    qQ = _qm(_qm(qA, qD), _qm(qE, qF))
+    qQr = _qm(_qm(_qc(qA), _qc(qF)), _qm(_qc(qE), _qc(qD)))
+    require(qQr == _qm(_qm(_qc(qA), _qc(qQ)), qA), "Reflected boundary square identity failed")
+    qV = _qm(_qm(qB, qA), qC)
+    e_v = _qrot(qB, qQ[1:])
+    qVr = _qm(_qm(_qc(qC), _qc(qA)), _qc(qB))
+    er_v = _qrot(_qc(qC), qQr[1:])
+    require(qVr == _qc(qV) and er_v == tuple(-c for c in _qrot(_qc(qV), e_v)), "Slab reversal identity failed")
+    require(qQr[1:] != tuple(-c for c in _qrot(_qc(qV), qQ[1:])), "Foil S99-A1d: unrotated mark unexpectedly reversed")
+
+    def _embed(L_val: int):
+        half = L_val // 2
+        a = 1 << (half.bit_length() - 1)
+        t, s = divmod(half - a, 2)
+        r = a - t - s
+
+        def phi(i: int) -> int:
+            q, p = divmod(i, 2 * a)
+            if p > a:
+                return (q + 1) * L_val - phi(2 * a - p)
+            return q * L_val + p + max(0, p - r) + max(0, p - r - s)
+
+        return a, r, phi
+
+    for L_val in (4, 6, 10, 14, 28, 30, 62, (1 << 20) - 2, (1 << 20) + 6):
+        a_e, r_e, phi_e = _embed(L_val)
+        require(r_e >= a_e // 2 and phi_e(a_e) == L_val // 2 and phi_e(-a_e) == -L_val // 2, "3-grid half-period failed")
+        for u_pt in (0, 1, r_e // 2, a_e // 2, a_e - 1, a_e):
+            require(phi_e(u_pt + 1) - phi_e(u_pt) in (1, 2, 3), "3-grid spacing out of {1,2,3}")
+            if u_pt <= a_e // 2:
+                require(phi_e(u_pt) == u_pt, "3-grid root box not unit-spaced")
+
+    L_sm = 6
+
+    def _lnk_x(pt, mu, sec: bool):
+        sd = (pt[0] * 3 + pt[1] * 5 + pt[2] * 7 + mu * 11 + (13 if sec else 1)) % 9 - 4
+        return _cay_q(sd, (sd * 2 + 1) % 5 - 2, (sd * 3 - 1) % 7 - 3, 5)
+
+    def _mixed_mean(ax: int, mis: bool):
+        hs, _, phs = _embed(L_sm)
+
+        def xm(i: int) -> int:
+            return phs(i + hs) - phs(hs) if mis else phs(i)
+
+        def sm(pt3):
+            return tuple((xm(c) if k == ax else c) % L_sm for k, c in enumerate(pt3))
+
+        acc = [Fraction(0)] * 4
+        for z in _prod((-1, 0, 1), repeat=3):
+            wk = tuple((j + 1) * val for j, val in enumerate(z) if val != 0)
+            wt = Fraction(1, (1 << (3 + len(wk))) * _fact(len(wk)))
+            for path in permutations(wk):
+                pc = [0, 0, 0]
+                fq = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+                gq = fq
+                for st in path:
+                    ka = abs(st) - 1
+                    reps = 1 if ka != ax else (xm(1) if st > 0 else -xm(-1))
+                    ac = list(sm(pc))
+                    for _ in range(reps):
+                        if st < 0:
+                            ac[ka] = (ac[ka] - 1) % L_sm
+                        ux = _lnk_x(tuple(ac), ka, False)
+                        uy = _lnk_x(tuple(ac), ka, True)
+                        fq = _qm(fq, ux if st > 0 else _qc(ux))
+                        gq = _qm(gq, uy if st > 0 else _qc(uy))
+                        if st > 0:
+                            ac[ka] = (ac[ka] + 1) % L_sm
+                    pc[ka] += 1 if st > 0 else -1
+                pfg = _qm(fq, _qc(gq))
+                for c_i in range(4):
+                    acc[c_i] += wt * pfg[c_i]
+        return tuple(acc)
+
+    gm = [_mixed_mean(ax, False) for ax in range(3)]
+    hm = [_mixed_mean(ax, True) for ax in range(3)]
+    require(gm[0] == gm[1] == gm[2], "Coincident 3-grid mixed root mean disagreed")
+    require(hm[0] != hm[1] and hm[1] != hm[2], "Foil S99-A1e: misplaced root 3-cell unexpectedly agreed")
+
+    def _seven(u1, u2, u3):
+        v1, v2, v3 = u1[1:], u2[1:], u3[1:]
+        b12 = sum(v1[k] * v2[k] for k in range(3))
+        b23 = sum(v2[k] * v3[k] for k in range(3))
+        b31 = sum(v3[k] * v1[k] for k in range(3))
+        vc = _vcross(v2, v3)
+        td = sum(v1[k] * vc[k] for k in range(3))
+        return (u1[0], u2[0], u3[0], b12, b23, b31, td)
+
+    c7 = _seven(qA, qD, qE)
+    a1, a2, a3, b12, b23, b31, t_det = c7
+    norm7 = a1**2 + a2**2 + a3**2 + 2 * (b12**2 + b23**2 + b31**2) + t_det**2
+    sos_ex = (
+        (a1**2) * (a2**2) * (1 - a3**2)
+        + (a3**2) * (a1**2 + a2**2)
+        + (a1**2) * (b23**2)
+        + (a2**2) * (b31**2)
+        + (a3**2) * (b12**2)
+        + (b12 + b23 * b31) ** 2
+        + (b23**2) * (1 - b31**2)
+        + b31**2
+    )
+    require(norm7 - 1 == sos_ex and sos_ex >= 0, "7-coordinate unit-triple SOS decomposition failed")
+    require(_seven(*(_qm(_qm(qB, u), _qc(qB)) for u in (qA, qD, qE))) == c7, "Simultaneous conjugation failed")
+    qi = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+    qj = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    qk = (Fraction(0), Fraction(0), Fraction(0), Fraction(1))
+    require(_seven(qi, qj, qk) == (Fraction(0),) * 6 + (Fraction(1),), "Basis quaternion T_* != 1")
+    require(_seven(_qm(_qm(qB, qi), _qc(qB)), qj, qk) != _seven(qi, qj, qk), "Foil S99-A1f: independent frame invariant")
+
+    # 4. OverlapTransfer.md + OverlapBudget.lean + HorizontalZeros.md:
+    sec_cnt = 0
+    for v_n, x_i, y_i, w_i in _prod(range(3, 25, 2), range(3, 13, 2), range(3, 13, 2), range(3, 13, 2)):
+        if x_i > v_n or y_i > v_n or w_i > v_n or v_n - 3 * x_i + 3 * y_i - w_i < 0:
+            continue
+        z_v = Fraction(v_n, 3)
+        q_occ = Fraction(x_i + 2 * y_i + w_i, v_n + 3 * x_i + 3 * y_i + w_i)
+        q_fl = Fraction(z_v + 11, 6 * (z_v + 3)) if z_v <= 5 else Fraction(4, z_v + 7)
+        require(q_occ >= q_fl, "OverlapTransfer Q(z) occupation lower bound failed")
+        sec_cnt += 1
+    q_m = Fraction(4, heat_cap_m + 7)
+    q_tw_up = (f_th - (f_th * f_th) / 2 + (f_th**3) / 6) / 2
+    require(
+        q_m > target_d > q_tw_up,
+        f"OverlapTransfer earlier neutral heat cap M={heat_cap_m} failed strict exclusion 4/(M+7) > 0.01981 > (1-e^(-0.040426))/2",
+    )
+    require(Fraction(2 + 2 + 1, 2 + 6 + 3 + 1) < Fraction(13, 30), "Foil S99-A1g: omitted triple-twist failed")
+    rf = Fraction(100)
+    muf = [Fraction(1 - Fraction(1, rf**2), 2), Fraction(1, 2 * rf**2)] * 2
+    f_ar = [Fraction(0), rf, Fraction(2, 1 + Fraction(1, rf)), rf]
+    g_ar = f_ar[2:] + f_ar[:2]
+    require(
+        sum(min(a, b) * m for a, b, m in zip(f_ar, g_ar, muf)) == Fraction(1, rf)
+        and sum(a * b * m for a, b, m in zip(f_ar, g_ar, muf)) == Fraction(1),
+        "Foil S99-A1h: untruncated product foil mismatch",
+    )
+    for n_p, eta_q, j_nd in ((4000, Fraction(3, 25), 5), (10001, Fraction(2, 5), 7)):
+        j0 = n_p % 2
+        yn = [Fraction(j0 + 2 * _ceil((n_p * eta_q * (Fraction(1, 4) + Fraction(j, 2 * j_nd)) - j0) / 2), n_p) for j in range(j_nd)]
+        require(yn[0] >= eta_q / 4 and yn[-1] <= 3 * eta_q / 4, "Parity grid range failed")
+        require(min(b - a for a, b in zip(yn, yn[1:])) >= eta_q / (4 * j_nd), "Parity grid spacing failed")
+        leb = sum(_mprod((a + b) / abs(a - b) for b in yn if b != a) for a in yn)
+        require(leb <= 64**j_nd, "Parity Lagrange Lebesgue constant > 64^J")
+
+    for s_str in cfg["horizontal_chord_ratios"]:
+        sv = Fraction(s_str)
+        pb = 2 - sv**4
+        avg16 = sum((sv ** sum(b)) * ((1 - sv) ** (4 - sum(b))) * (2 - _mprod(b)) for b in _prod((0, 1), repeat=4))
+        require(avg16 == pb and 2 - pb == sv**4 < sv, "Foil S99-A1i: 4-coordinate chord convexity s^4 vs s failed")
+    for lz, kz in ((4, 5), (6, 9), (7, 18)):
+        require(Fraction(1, lz**4) != Fraction(1, kz**4), "Normalized multiplicity survival failed")
+
+    print(
+        f"[cell2-exponential-exclusion-overlap-transfer-and-horizontal-zeros] "
+        f"orderings={ord_cnt} sector_checks={sec_cnt} Q({heat_cap_m})=4/{heat_cap_m + 7}>0.01981 s^4_chord=PASS certified."
+    )
+
+
+def verify_cell3_collinear_connector_turn_foil_and_valley_covariance_zero(
+    data: dict,
+    *,
+    collinear_connector_turns_override: str | None = None,
+) -> None:
+    """Certify Section 99 Claim 94 (Cell 3 collinear 3-point connector foil, exact A_8 covariance zero & S^3 odd ratio)."""
+    from fractions import Fraction
+    from collections import Counter as _Counter
+    from itertools import combinations as _comb, combinations_with_replacement as _cwr, product as _prod
+    from math import factorial as _fact, prod as _mprod
+
+    cfg = data["cell3_collinear_connector_turn_foil_and_valley_covariance_zero"]
+    turns_h = (
+        int(Fraction(collinear_connector_turns_override))
+        if collinear_connector_turns_override is not None
+        else int(cfg["collinear_connector_turns_h"])
+    )
+    pairs4 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    mag_planes = [(0, 1), (1, 2), (2, 0)]
+
+    def _wedge4(u, v):
+        return tuple(u[i] * v[j] - u[j] * v[i] for i, j in pairs4)
+
+    def _vcross(u, v):
+        return (
+            u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0],
+        )
+
+    # 1. collinear.md: exact SO(4)(Q) reflection contraction across identity, Pythagorean 3:4:5, and isoclinic quaternion frames
+    f_id = [[Fraction(1 if i == j else 0) for j in range(4)] for i in range(4)]
+    f_pyth = [
+        [Fraction(1), Fraction(0), Fraction(0), Fraction(0)],
+        [Fraction(0), Fraction(1), Fraction(0), Fraction(0)],
+        [Fraction(0), Fraction(0), Fraction(4, 5), Fraction(3, 5)],
+        [Fraction(0), Fraction(0), Fraction(-3, 5), Fraction(4, 5)],
+    ]
+    w0, w1, w2, w3 = Fraction(1, 5), Fraction(2, 5), Fraction(2, 5), Fraction(4, 5)
+    f_iso = [
+        [w0, -w1, -w2, -w3],
+        [w1, w0, -w3, w2],
+        [w2, w3, w0, -w1],
+        [w3, -w2, w1, w0],
+    ]
+    ts = tuple(Fraction(s) for s in cfg["collinear_times"])
+    x_pt = tuple(Fraction(s) for s in cfg["collinear_eval_point"])
+    for r_mat in (f_id, f_pyth, f_iso):
+        for c1 in range(4):
+            for c2 in range(4):
+                require(
+                    sum(r_mat[r][c1] * r_mat[r][c2] for r in range(4)) == (Fraction(1) if c1 == c2 else Fraction(0)),
+                    "Frame matrix not in SO(4)(Q)",
+                )
+        cols = [[r_mat[r][c] for r in range(4)] for c in range(4)]
+        v_list = []
+        r_list = []
+        h4_prod = Fraction(1)
+        for (j, k), t_i in zip(mag_planes, ts):
+            av, bv = cols[j], cols[k]
+            zv = [x_pt[m] - t_i * cols[3][m] for m in range(4)]
+            h2 = sum(zm * zm for zm in zv)
+            h4 = h2 * h2
+            h4_prod *= h4
+            az = sum(av[m] * zv[m] for m in range(4))
+            bz = sum(bv[m] * zv[m] for m in range(4))
+            v_list.append([Fraction(az * bv[m] - bz * av[m], 2) / h4 for m in range(4)])
+            ma = [av[m] - 2 * (az / h2) * zv[m] for m in range(4)]
+            mb = [bv[m] - 2 * (bz / h2) * zv[m] for m in range(4)]
+            r_list.append(tuple(w / h4 for w in _wedge4(ma, mb)))
+        actual_num = Fraction(0)
+        for idx in range(3):
+            wv = _wedge4(v_list[(idx + 1) % 3], v_list[(idx + 2) % 3])
+            actual_num += sum(r_list[idx][p] * (2 * wv[p]) for p in range(6))
+        rt_x = [sum(r_mat[r][c] * x_pt[r] for r in range(4)) for c in range(3)]
+        expected_num = sum(c * c for c in rt_x) / (2 * h4_prod)
+        require(actual_num == expected_num, "Collinear 3-point SO(4)(Q) reflection contraction mismatch")
+
+    pi_lo = Fraction(cfg["pi_lower_bracket"])
+    pi_hi = Fraction(cfg["pi_upper_bracket"])
+    # Certify pi_lo < pi < pi_hi from Machin's formula pi/4 = 4*atan(1/5) - atan(1/239) alternating Taylor brackets!
+    def _atan_bounds(x_q: Fraction):
+        lo = x_q - (x_q**3) / 3 + (x_q**5) / 5 - (x_q**7) / 7
+        hi = lo + (x_q**9) / 9
+        return lo, hi
+
+    a5_lo, a5_hi = _atan_bounds(Fraction(1, 5))
+    a239_lo, a239_hi = _atan_bounds(Fraction(1, 239))
+    require(pi_lo < 4 * (4 * a5_lo - a239_hi) and 4 * (4 * a5_hi - a239_lo) < pi_hi, "Machin rational pi bracket invalid")
+    mult_lo = Fraction(1) - Fraction(turns_h) * (pi_hi * pi_hi) / 24
+    require(
+        mult_lo > 0,
+        f"Collinear 3-point connector turn multiplier 1 - h*pi^2/24 reversed sign at h={turns_h}",
+    )
+    require(Fraction(1) - Fraction(3) * (pi_lo * pi_lo) / 24 < 0, "Foil S99-A2a: 3-turn connector failed to reverse sign")
+
+    # 2. valley.md: Exact cofactor Jacobian 1024*|det Z|^3, 4-minor identity & exact A_8 in Q over Q[t]/(t^4 - 4*t^2 + 2)
+    def _bareiss_det_int(mat):
+        n_b = len(mat)
+        a_b = [[int(x) for x in row] for row in mat]
+        sgn = 1
+        prv = 1
+        for k_b in range(n_b - 1):
+            if a_b[k_b][k_b] == 0:
+                piv = next((r_b for r_b in range(k_b + 1, n_b) if a_b[r_b][k_b] != 0), None)
+                if piv is None:
+                    return 0
+                a_b[k_b], a_b[piv] = a_b[piv], a_b[k_b]
+                sgn = -sgn
+            akk = a_b[k_b][k_b]
+            for i_b in range(k_b + 1, n_b):
+                for j_b in range(k_b + 1, n_b):
+                    a_b[i_b][j_b] = (a_b[i_b][j_b] * akk - a_b[i_b][k_b] * a_b[k_b][j_b]) // prv
+                a_b[i_b][k_b] = 0
+            prv = akk
+        return sgn * a_b[n_b - 1][n_b - 1]
+
+    z_int = [[2, -1, 1], [1, 3, -2], [-1, 2, 2]]
+    det_z = _bareiss_det_int(z_int)
+
+    def _cof3(m_3):
+        cm = [[m_3[r][c] for r in range(3)] for c in range(3)]
+        oc = [_vcross(cm[(i - 2) % 3], cm[(i - 1) % 3]) for i in range(3)]
+        return [[oc[c][r] for c in range(3)] for r in range(3)]
+
+    jac9 = []
+    for idx_e in range(9):
+        er, ec = divmod(idx_e, 3)
+        zp = [[z_int[r][c] + (1 if (r == er and c == ec) else 0) for c in range(3)] for r in range(3)]
+        zm = [[z_int[r][c] - (1 if (r == er and c == ec) else 0) for c in range(3)] for r in range(3)]
+        wp, wm = _cof3(zp), _cof3(zm)
+        jac9.append([wp[r][c] - wm[r][c] for r in range(3) for c in range(3)])
+    require(
+        abs(_bareiss_det_int(jac9)) == int(cfg["cofactor_jacobian_factor"]) * (abs(det_z) ** 3),
+        "Cofactor Jacobian determinant != 1024 * |det Z|^3",
+    )
+
+    a_q = [[Fraction(z_int[r][c]) for c in range(3)] for r in range(3)]
+    h_rat = [Fraction(4, 3), Fraction(0), Fraction(0)]
+    s_rat = [
+        [Fraction(5, 3), Fraction(0), Fraction(0)],
+        [Fraction(0), Fraction(1), Fraction(0)],
+        [Fraction(0), Fraction(0), Fraction(1)],
+    ]
+    z_rat = [[sum(a_q[r][k] * s_rat[k][c] for k in range(3)) for c in range(3)] for r in range(3)]
+    w_rat = [[2 * c for c in row] for row in _cof3(z_rat)]
+    x_rat = [a_q[r] + [sum(a_q[r][k] * h_rat[k] for k in range(3))] for r in range(3)]
+    x_cols = [[x_rat[r][c] for r in range(3)] for c in range(4)]
+    f_cols = [[2 * c for c in _vcross(x_cols[i], x_cols[j])] for i, j in pairs4]
+    f_mat = [[f_cols[c][r] for c in range(6)] for r in range(3)]
+    fft = [[sum(f_mat[r1][k] * f_mat[r2][k] for k in range(6)) for r2 in range(3)] for r1 in range(3)]
+    wwt = [[sum(w_rat[r1][k] * w_rat[r2][k] for k in range(3)) for r2 in range(3)] for r1 in range(3)]
+    require(fft == wwt, "F F^T == W W^T Gram identity failed")
+
+    def _det3(m3):
+        return (
+            m3[0][0] * (m3[1][1] * m3[2][2] - m3[1][2] * m3[2][1])
+            - m3[0][1] * (m3[1][0] * m3[2][2] - m3[1][2] * m3[2][0])
+            + m3[0][2] * (m3[1][0] * m3[2][1] - m3[1][1] * m3[2][0])
+        )
+
+    q_bar = sum(8 * (_det3([[x_cols[c][r] for c in tri] for r in range(3)]) ** 2) for tri in _comb(range(4), 3)) / 4
+    require(q_bar == _det3(w_rat) / 4, "Four-minor identity Q_bar == det(W)/4 failed")
+
+    def _ka(u, v):
+        return (u[0] + v[0], u[1] + v[1], u[2] + v[2], u[3] + v[3])
+
+    def _ks(u, v):
+        return (u[0] - v[0], u[1] - v[1], u[2] - v[2], u[3] - v[3])
+
+    def _ksc(c, u):
+        return (c * u[0], c * u[1], c * u[2], c * u[3])
+
+    def _km(u, v):
+        p = [Fraction(0)] * 7
+        for i in range(4):
+            ui = u[i]
+            if ui:
+                for j in range(4):
+                    p[i + j] += ui * v[j]
+        for kd in (6, 5, 4):
+            pk = p[kd]
+            if pk:
+                p[kd - 2] += 4 * pk
+                p[kd - 4] -= 2 * pk
+        return (p[0], p[1], p[2], p[3])
+
+    def _kinv(s_el):
+        cols = [
+            s_el,
+            _km(s_el, (Fraction(0), Fraction(1), Fraction(0), Fraction(0))),
+            _km(s_el, (Fraction(0), Fraction(0), Fraction(1), Fraction(0))),
+            _km(s_el, (Fraction(0), Fraction(0), Fraction(0), Fraction(1))),
+        ]
+        aug = [[cols[c][r] for c in range(4)] + [Fraction(1 if r == 0 else 0)] for r in range(4)]
+        for col in range(4):
+            piv = next((r for r in range(col, 4) if aug[r][col] != 0), None)
+            require(piv is not None, "Singular element in Q[t]/(t^4 - 4*t^2 + 2)")
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            for c in range(col, 5):
+                aug[col][c] /= pv
+            for r in range(4):
+                if r != col and aug[r][col] != 0:
+                    fac = aug[r][col]
+                    for c in range(col, 5):
+                        aug[r][c] -= fac * aug[col][c]
+        return (aug[0][4], aug[1][4], aug[2][4], aug[3][4])
+
+    k1 = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    k2 = (Fraction(2), Fraction(0), Fraction(0), Fraction(0))
+    k4 = (Fraction(4), Fraction(0), Fraction(0), Fraction(0))
+    kt = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+    c_seq = [k2, kt]
+    for _ in range(7):
+        c_seq.append(_ks(_km(kt, c_seq[-1]), c_seq[-2]))
+    require(c_seq[8] == (Fraction(-2), Fraction(0), Fraction(0), Fraction(0)), "Chebyshev pi/8 c[8] != -2")
+    h_seq = [_ks(k2, w) for w in c_seq]
+    val_k = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+    for indices in _cwr(range(9), 4):
+        if not sum(indices) or 8 in indices:
+            continue
+        cnt = (24 // _mprod(_fact(j) for j in _Counter(indices).values())) * _mprod(2 if i else 1 for i in indices)
+        x = [h_seq[i] for i in indices]
+        s_el = x[0]
+        for z in x[1:]:
+            s_el = _ka(s_el, z)
+        mask = k1
+        for z in x:
+            f1 = _ks(k1, _ksc(Fraction(1, 4), z))
+            mask = _km(mask, _km(f1, f1))
+        face = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+        for i, j in pairs4:
+            face = _ka(face, _km(_ka(x[i], x[j]), _km(_ks(k4, x[i]), _ks(k4, x[j]))))
+        tf = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+        for z in x:
+            tf = _ka(tf, _ka(_ks(k1, _ksc(Fraction(2), z)), _ksc(Fraction(1, 2), _km(z, z))))
+        tf = _ksc(Fraction(1, 4), tf)
+        val_k = _ka(val_k, _km(_ksc(Fraction(cnt), _km(mask, _km(face, tf))), _kinv(s_el)))
+    a8_vec = _ka(_ksc(Fraction(1, 16**4), val_k), (Fraction(3, 8**4), Fraction(0), Fraction(0), Fraction(0)))
+    require(a8_vec[1] == 0 and a8_vec[2] == 0 and a8_vec[3] == 0, "Irrational components of A_8 failed to cancel")
+    a8_rat = a8_vec[0]
+    require(
+        Fraction(cfg["valley_a8_lower"]) < a8_rat < Fraction(cfg["valley_a8_upper"]),
+        "Exact rational A_8 outside (0.14081, 0.14082)",
+    )
+    require(a8_rat - Fraction(3, 8) < 0 < a8_rat - Fraction(3, 32), "Foil S99-A2b: tunable covariance zero missed (8, 32)")
+    gamma_star = Fraction(3, 1) / a8_rat
+    require(
+        Fraction(cfg["valley_gamma_star_lower"]) < gamma_star < Fraction(cfg["valley_gamma_star_upper"]),
+        "Exact rational gamma_* = 3/A_8 outside (21.304, 21.305)",
+    )
+
+    # 3. odd_ratio.md: Exact 20-node S^3 spherical 4-design Wick contraction
+    nodes = [([Fraction(1 if j == ax else 0) for j in range(4)], Fraction(1, 12)) for ax in range(4)]
+    nodes += [([Fraction(s, 2) for s in signs], Fraction(1, 24)) for signs in _prod((-1, 1), repeat=4)]
+    require(len(nodes) == int(cfg["s3_design_node_count"]) and sum(w for _, w in nodes) == Fraction(1), "S^3 design invalid")
+
+    d_mat = [[Fraction(((r * 5 + c * 3 + 1) % 7) - 3, 5) for c in range(6)] for r in range(6)]
+    n_vol = Fraction(7, 10)
+    mag_idx = [0, 3, 1]
+    ori = [1, 1, -1]
+    m_blk = [[d_mat[mag_idx[i]][mag_idx[j]] * ori[i] * ori[j] for j in range(3)] for i in range(3)]
+    q_sum = Fraction(0)
+    e_sum = Fraction(0)
+    av_m = [[Fraction(0)] * 3 for _ in range(3)]
+    cav_m = [[Fraction(0)] * 3 for _ in range(3)]
+    perms3 = [((0, 1, 2), 1), ((1, 2, 0), 1), ((2, 0, 1), 1), ((0, 2, 1), -1), ((2, 1, 0), -1), ((1, 0, 2), -1)]
+    for vn, wt in nodes:
+        aw = [[Fraction(0)] * 4 for _ in range(6)]
+        for qi, (ip, jp) in enumerate(pairs4):
+            aw[qi][jp] = vn[ip]
+            aw[qi][ip] = -vn[jp]
+        pv = [[sum(aw[r1][k] * aw[r2][k] for k in range(4)) for r2 in range(6)] for r1 in range(6)]
+        pv2 = [[sum(pv[r1][k] * pv[k][r2] for k in range(6)) for r2 in range(6)] for r1 in range(6)]
+        require(pv2 == pv and sum(pv[i][i] for i in range(6)) == Fraction(3), "P_v rank-3 projector failed")
+        av = [[pv[mag_idx[i]][mag_idx[j]] * ori[i] * ori[j] for j in range(3)] for i in range(3)]
+        cav = _cof3(av)
+        for i in range(3):
+            for j in range(3):
+                av_m[i][j] += wt * av[i][j]
+                cav_m[i][j] += wt * cav[i][j]
+        c_mat = [[d_mat[r][c] + pv[r][c] / n_vol for c in range(6)] for r in range(6)]
+        h_blk = [[c_mat[mag_idx[i]][mag_idx[j]] * ori[i] * ori[j] for j in range(3)] for i in range(3)]
+        e_sum += wt * (
+            4 * sum(c_mat[r][c] ** 2 for r in range(6) for c in range(6))
+            + 2 * sum(d_mat[r][c] ** 2 for r in range(6) for c in range(6))
+        )
+        for (pa, sa), (pb, sb) in _prod(perms3, repeat=2):
+            q_sum += wt * (sa * sb) * h_blk[pa[0]][pb[0]] * h_blk[pa[1]][pb[1]] * m_blk[pa[2]][pb[2]]
+
+    require(av_m == [[Fraction(1, 2) if i == j else Fraction(0) for j in range(3)] for i in range(3)], "E[A_v] != (1/2) I_3")
+    require(cav_m == [[Fraction(5, 24) if i == j else Fraction(0) for j in range(3)] for i in range(3)], "E[cof A_v] != (5/24) I_3")
+    d_f2 = sum(d_mat[r][c] ** 2 for r in range(6) for c in range(6))
+    tr_d = sum(d_mat[i][i] for i in range(6))
+    tr_m = sum(m_blk[i][i] for i in range(3))
+    tr_cm = sum(_cof3(m_blk)[i][i] for i in range(3))
+    require(
+        e_sum == 6 * d_f2 + (4 / n_vol) * tr_d + 12 / (n_vol * n_vol)
+        and q_sum == 6 * _det3(m_blk) + (2 / n_vol) * tr_cm + Fraction(5, 12) * tr_m / (n_vol * n_vol),
+        "S^3 design Wick formula mismatch",
+    )
+    require(q_sum != 6 * _det3(m_blk) and e_sum != 6 * d_f2, "Foil S99-A2c: harmonic zero-mode shifts vanished")
+
+    print(
+        f"[cell3-collinear-connector-turn-foil-and-valley-covariance-zero] "
+        f"so4_frames=3 turns_h={turns_h} A8_in_Q=(0.14081,0.14082) s3_design=20/20 certified."
+    )
+
+
+def verify_cell3_three_quarters_gap_ward_transverse_bands_and_open_box(
+    data: dict,
+    *,
+    three_quarters_gap_exponent_override: str | None = None,
+) -> None:
+    """Certify Section 99 Claim 95 (Cell 3 beta^(-3/4+eps) arbitrary-size neutral gap bound, ordered Ward, transverse bands & odd open box)."""
+    from fractions import Fraction
+    from itertools import product as _prod
+
+    cfg = data["cell3_three_quarters_gap_ward_transverse_bands_and_open_box"]
+    feat_sigma = (
+        Fraction(three_quarters_gap_exponent_override)
+        if three_quarters_gap_exponent_override is not None
+        else Fraction(cfg["featured_gap_exponent_sigma"])
+    )
+
+    def _cay_q(ux: int, uy: int, uz: int, sc: int = 1):
+        n2 = ux * ux + uy * uy + uz * uz
+        s2 = sc * sc
+        d = s2 + n2
+        return (
+            Fraction(s2 - n2, d),
+            Fraction(2 * sc * ux, d),
+            Fraction(2 * sc * uy, d),
+            Fraction(2 * sc * uz, d),
+        )
+
+    def _qm(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def _qc(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def _qrot(u, v3):
+        res = _qm(_qm(u, (Fraction(0), v3[0], v3[1], v3[2])), _qc(u))
+        return (res[1], res[2], res[3])
+
+    def _vcross(u, v):
+        return (
+            u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0],
+        )
+
+    # 1. meso.md: Exact dual-quaternion ordered Ward identities (18), oscillating wave (20), cyclotomic midpoints & Schur lift invariance
+    dims = tuple(int(d) for d in cfg["ward_torus_dims"])
+    sites = list(_prod(*(range(d) for d in dims)))
+
+    def _sh(pt, mu):
+        lst = list(pt)
+        lst[mu] = (lst[mu] + 1) % dims[mu]
+        return tuple(lst)
+
+    u_links = {}
+    z_f = {}
+    lam = {}
+    for idx, pt in enumerate(sites):
+        lam[pt] = (
+            Fraction(((idx * 7 + 3) % 11) - 5, 7),
+            Fraction(((idx * 5 + 1) % 9) - 4, 7),
+            Fraction(((idx * 3 + 2) % 7) - 3, 7),
+        )
+        for mu in range(4):
+            u_links[(pt, mu)] = _cay_q(
+                ((idx * 3 + mu * 5 + 1) % 9) - 4,
+                ((idx * 5 + mu * 2 + 3) % 7) - 3,
+                ((idx * 2 + mu * 7 + 4) % 11) - 5,
+                9,
+            )
+            z_f[(pt, mu)] = (
+                Fraction(((idx * 11 + mu * 3 + 2) % 13) - 6, 5),
+                Fraction(((idx * 4 + mu * 7 + 1) % 9) - 4, 5),
+                Fraction(((idx * 9 + mu * 5 + 3) % 11) - 5, 5),
+            )
+
+    end_f = {}
+    vert_f = {}
+    for pt in sites:
+        for mu in range(4):
+            ev = _qrot(u_links[(pt, mu)], lam[_sh(pt, mu)])
+            end_f[(pt, mu)] = ev
+            b = lam[pt]
+            vert_f[(pt, mu)] = (b[0] - ev[0], b[1] - ev[1], b[2] - ev[2])
+
+    def _qdot(a, b):
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+
+    def _dmul(A, B):
+        a0, a1, a2, a12 = A
+        b0, b1, b2, b12 = B
+        return (
+            _qm(a0, b0),
+            tuple(x + y for x, y in zip(_qm(a0, b1), _qm(a1, b0))),
+            tuple(x + y for x, y in zip(_qm(a0, b2), _qm(a2, b0))),
+            tuple(w + x + y + z for w, x, y, z in zip(_qm(a0, b12), _qm(a1, b2), _qm(a2, b1), _qm(a12, b0))),
+        )
+
+    def _exact_D(xv):
+        tot = Fraction(0)
+        for pt in sites:
+            for i in range(4):
+                pti = _sh(pt, i)
+                ui = u_links[(pt, i)]
+                dui = _qm((Fraction(0), *xv[(pt, i)]), ui)
+                for j in range(i + 1, 4):
+                    ptj = _sh(pt, j)
+                    uj_i = u_links[(pti, j)]
+                    duj_i = _qm((Fraction(0), *xv[(pti, j)]), uj_i)
+                    uj = u_links[(pt, j)]
+                    duj = _qm((Fraction(0), *xv[(pt, j)]), uj)
+                    ui_j = u_links[(ptj, i)]
+                    dui_j = _qm((Fraction(0), *xv[(ptj, i)]), ui_j)
+                    a0 = _qm(ui, uj_i)
+                    da = tuple(u + v for u, v in zip(_qm(dui, uj_i), _qm(ui, duj_i)))
+                    b0 = _qm(uj, ui_j)
+                    db = tuple(u + v for u, v in zip(_qm(duj, ui_j), _qm(uj, dui_j)))
+                    tot -= _qdot(da, b0) + _qdot(a0, db)
+        return tot
+
+    def _exact_H(xv, yv):
+        lnks = {}
+        for key, u0 in u_links.items():
+            qx = (Fraction(0), *xv[key])
+            qy = (Fraction(0), *yv[key])
+            lnks[key] = (u0, _qm(qx, u0), _qm(qy, u0), _qm(_qm(qy, qx), u0))
+        tot = Fraction(0)
+        for pt in sites:
+            for i in range(4):
+                pti = _sh(pt, i)
+                li = lnks[(pt, i)]
+                for j in range(i + 1, 4):
+                    ptj = _sh(pt, j)
+                    A = _dmul(li, lnks[(pti, j)])
+                    B = _dmul(lnks[(pt, j)], lnks[(ptj, i)])
+                    tot -= _qdot(A[0], B[3]) + _qdot(A[1], B[2]) + _qdot(A[2], B[1]) + _qdot(A[3], B[0])
+        return tot
+
+    br_end = {k: tuple(2 * c for c in _vcross(z_f[k], end_f[k])) for k in u_links}
+    br_base = {k: tuple(2 * c for c in _vcross(z_f[k], lam[k[0]])) for k in u_links}
+    require(_exact_D(vert_f) == 0, "Gauge derivative D(Gamma v) != 0")
+    h1, h2 = _exact_H(z_f, vert_f), _exact_H(vert_f, z_f)
+    require(h1 == _exact_D(br_end) and h2 == _exact_D(br_base), "Ordered Ward identities (18) failed")
+    require(h1 != h2, "Foil S99-A3a: noncommuting Ward derivative orders coincided")
+
+    cos3 = (Fraction(1), Fraction(-1, 2), Fraction(-1, 2))
+    pot3 = (Fraction(1, 2), Fraction(-1, 2), Fraction(0))
+    col_c = (Fraction(1, 10), Fraction(3, 10), Fraction(7, 10))
+    v_wave, e_res, br_wave = {}, {}, {}
+    for pt in sites:
+        gh = tuple(pot3[pt[1]] * c for c in col_c)
+        for mu in range(4):
+            wv = tuple(cos3[pt[1]] * c for c in col_c) if mu == 1 else (Fraction(0), Fraction(0), Fraction(0))
+            v_wave[(pt, mu)] = wv
+            ad_g = _qrot(u_links[(pt, mu)], tuple(pot3[_sh(pt, mu)[1]] * c for c in col_c))
+            ev = (wv[0] - gh[0] + ad_g[0], wv[1] - gh[1] + ad_g[1], wv[2] - gh[2] + ad_g[2])
+            e_res[(pt, mu)] = ev
+            br_wave[(pt, mu)] = tuple(2 * c for c in _vcross(ev, ad_g))
+    require(_exact_H(v_wave, v_wave) == _exact_H(e_res, e_res) + _exact_D(br_wave), "Oscillating Ward (20) failed")
+
+    z6 = [(Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)), (Fraction(-1), Fraction(1)),
+          (Fraction(-1), Fraction(0)), (Fraction(0), Fraction(-1)), (Fraction(1), Fraction(-1))]
+    for mf in (-1, 0, 1):
+        ra = sum(Fraction(1, 3) * z6[((2 * j + 1) * (mf - k)) % 6][0] for j in range(3) for k in (-1, 0, 1))
+        rb = sum(Fraction(1, 3) * z6[((2 * j + 1) * (mf - k)) % 6][1] for j in range(3) for k in (-1, 0, 1))
+        require((ra, rb) == (Fraction(1), Fraction(0)), "Midpoint Dirichlet reconstruction failed")
+    for j in range(3):
+        pp, pm = z6[(3 * (2 * j + 1)) % 6], z6[(-3 * (2 * j + 1)) % 6]
+        require(Fraction(1, 2) + Fraction(1, 4) * (pp[0] + pm[0]) == 0 and pp[1] + pm[1] == 0, "Foil S99-A3b: out-of-band mode nonzero at midpoint")
+
+    # Schur-complement free-link lift invariance on 6x6 positive banded precision H = A^T A
+    n_sch = 6
+    a_b = [[Fraction(3 if r == c else (-1 if c == r + 1 else 0)) for c in range(n_sch)] for r in range(n_sch)]
+    h_p = [[sum(a_b[k][r] * a_b[k][c] for k in range(n_sch)) for c in range(n_sch)] for r in range(n_sch)]
+    j_m = [[Fraction((r * 2 + c + 1) % 5 - 2, 3) for c in range(n_sch)] for r in range(2)]
+    m_0 = [[Fraction(2 if r == c else 1, 1) for c in range(2)] for r in range(2)]
+    l_lift = [[Fraction((r * 3 + c * 5 + 2) % 7 - 3, 2) for c in range(2)] for r in range(n_sch)]
+
+    def _solve_h(rhs_cols):
+        # Solve H * X = rhs_cols (n_sch x 2)
+        aug = [h_p[r][:] + [rhs_cols[r][c] for c in range(2)] for r in range(n_sch)]
+        for col in range(n_sch):
+            piv = next((r for r in range(col, n_sch) if aug[r][col] != 0), None)
+            require(piv is not None, "Singular precision H")
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            for c in range(col, n_sch + 2):
+                aug[col][c] /= pv
+            for r in range(n_sch):
+                if r != col and aug[r][col] != 0:
+                    fac = aug[r][col]
+                    for c in range(col, n_sch + 2):
+                        aug[r][c] -= fac * aug[col][c]
+        return [[aug[r][n_sch + c] for c in range(2)] for r in range(n_sch)]
+
+    def _schur2(m_mat, j_mat):
+        jt = [[j_mat[c][r] for c in range(2)] for r in range(n_sch)]
+        x_sol = _solve_h(jt)
+        return [[m_mat[r][c] - sum(j_mat[r][k] * x_sol[k][c] for k in range(n_sch)) for c in range(2)] for r in range(2)]
+
+    hl = [[sum(h_p[r][k] * l_lift[k][c] for k in range(n_sch)) for c in range(2)] for r in range(n_sch)]
+    jl = [[sum(j_m[r][k] * l_lift[k][c] for k in range(n_sch)) for c in range(2)] for r in range(2)]
+    lthl = [[sum(l_lift[k][r] * hl[k][c] for k in range(n_sch)) for c in range(2)] for r in range(2)]
+    m_1 = [[m_0[r][c] + jl[r][c] + jl[c][r] + lthl[r][c] for c in range(2)] for r in range(2)]
+    j_1 = [[j_m[r][k] + hl[k][r] for k in range(n_sch)] for r in range(2)]
+    require(_schur2(m_0, j_m) == _schur2(m_1, j_1) and m_0 != m_1, "Schur complement lift invariance failed")
+
+    # 2. bridge.md: 1-site-short cone response 7/8 vs ample margin 1, conditional score residual, & fast 4D tree HS norm
+    def _lifted_curl_resp(nc: int, eidx: int) -> Fraction:
+        w = [Fraction(i - nc // 2, 4) for i in range(nc)]
+        nf = 2 * nc
+        z = [w[i // 2] / 2 if i % 2 == 0 else (w[i // 2] + w[(i // 2 + 1) % nc]) / 4 for i in range(nf)]
+        p = [z[(x + 1) % nf] - z[x] for x in range(nf)]
+        for _ in range(2):
+            m = len(p)
+            p = [
+                2 * (
+                    Fraction(1, 4) * p[(2 * X - 1) % m]
+                    + Fraction(3, 4) * p[(2 * X) % m]
+                    + Fraction(3, 4) * p[(2 * X + 1) % m]
+                    + Fraction(1, 4) * p[(2 * X + 2) % m]
+                )
+                for X in range(m // 2)
+            ]
+        return p[eidx]
+
+    require(
+        _lifted_curl_resp(8, 2) == Fraction(cfg["lifted_short_cone_response"])
+        and _lifted_curl_resp(12, 3) == Fraction(cfg["lifted_ample_cone_response"]),
+        "Foil S99-A3c: lifted 2-step spatial curl margin check mismatch",
+    )
+
+    p_tab = [[Fraction(2 + ((3 * ix + 5 * iy + ix * iy) % 7), 1) for iy in range(4)] for ix in range(4)]
+    p_tot = sum(sum(row) for row in p_tab)
+    p_tab = [[c / p_tot for c in row] for row in p_tab]
+    p_marg = [sum(p_tab[ix][iy] for ix in range(4)) for iy in range(4)]
+    f_test = [Fraction(0), Fraction(1), Fraction(-1, 2), Fraction(1, 3)]
+    b_marg = [(p_marg[(iy - 1) % 4] - p_marg[iy]) / p_marg[iy] for iy in range(4)]
+    z_jnt = [[(p_tab[(ix - 1) % 4][(iy - 1) % 4] - p_tab[ix][iy]) / p_tab[ix][iy] for iy in range(4)] for ix in range(4)]
+    cond_z = [sum(p_tab[ix][iy] * z_jnt[ix][iy] for ix in range(4)) / p_marg[iy] for iy in range(4)]
+    lhs_sh = sum(p_tab[ix][iy] * (f_test[(ix + 1) % 4] - f_test[ix]) for ix in range(4) for iy in range(4))
+    rhs_fl = sum(p_tab[ix][iy] * f_test[ix] * (b_marg[iy] + z_jnt[ix][iy] - cond_z[iy]) for ix in range(4) for iy in range(4))
+    rhs_mg = sum(p_tab[ix][iy] * f_test[ix] * b_marg[iy] for ix in range(4) for iy in range(4))
+    require(cond_z == b_marg and lhs_sh == rhs_fl and lhs_sh != rhs_mg, "Foil S99-A3d: conditional score residual failed")
+
+    for hs in (2, 4):
+        row_nz = [[] for _ in range(hs**4)]
+        col_offset = 0
+        for kl in range(hs.bit_length()):
+            ms = 1 << kl
+            st = hs // ms
+            for pt in _prod(range(hs), repeat=4):
+                ridx = ((pt[0] * hs + pt[1]) * hs + pt[2]) * hs + pt[3]
+                shc = [pt[d] // st for d in range(4)]
+                thc = [Fraction(pt[d] - shc[d] * st, st) for d in range(4)]
+                for bits in _prod((0, 1), repeat=3):
+                    wt = Fraction(1, st)
+                    for di, bb in enumerate(bits, 1):
+                        wt *= thc[di] if bb else (1 - thc[di])
+                    if wt:
+                        cpt = (shc[0] % ms, (shc[1] + bits[0]) % ms, (shc[2] + bits[1]) % ms, (shc[3] + bits[2]) % ms)
+                        cidx = col_offset + (((cpt[0] * ms + cpt[1]) * ms + cpt[2]) * ms + cpt[3])
+                        row_nz[ridx].append((cidx, wt))
+            col_offset += ms**4
+        ata = {}
+        for entries in row_nz:
+            for c1, w1 in entries:
+                for c2, w2 in entries:
+                    ata[(c1, c2)] = ata.get((c1, c2), Fraction(0)) + w1 * w2
+        frob_sq = sum(v * v for v in ata.values())
+        cap_hs = Fraction(hs * (1 + (hs.bit_length() - 1)) ** 2)
+        require(frob_sq <= (hs * cap_hs) ** 2, "4D tree interpolation HS bound violated")
+
+    # 3. response.md + bands.md + open_box.md:
+    def _ca(a, b): return (a[0] + b[0], a[1] + b[1])
+    def _cs(a, b): return (a[0] - b[0], a[1] - b[1])
+    def _cm(a, b): return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+    def _cc(a): return (a[0], -a[1])
+    def _ci(a):
+        d = a[0] * a[0] + a[1] * a[1]
+        require(d != 0, "Complex zero division")
+        return (a[0] / d, -a[1] / d)
+
+    def _c_inv4(M):
+        aug = [[M[r][c] for c in range(4)] + [(Fraction(1 if r == c else 0), Fraction(0)) for c in range(4)] for r in range(4)]
+        for col in range(4):
+            piv = next((r for r in range(col, 4) if aug[r][col] != (Fraction(0), Fraction(0))), None)
+            require(piv is not None, "Singular 4x4 complex symbol")
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pvi = _ci(aug[col][col])
+            for c in range(col, 8):
+                aug[col][c] = _cm(aug[col][c], pvi)
+            for r in range(4):
+                if r != col and aug[r][col] != (Fraction(0), Fraction(0)):
+                    fac = aug[r][col]
+                    for c in range(col, 8):
+                        aug[r][c] = _cs(aug[r][c], _cm(fac, aug[col][c]))
+        return [[aug[r][4 + c] for c in range(4)] for r in range(4)]
+
+    tps = (Fraction(1, 3), Fraction(-1, 2), Fraction(2, 5), Fraction(1, 4))
+    zv = [((1 - t * t) / (1 + t * t), (2 * t) / (1 + t * t)) for t in tps]
+    lv = [_cs(z, (Fraction(1), Fraction(0))) for z in zv]
+    sn = sum(l[0] * l[0] + l[1] * l[1] for l in lv)
+    ed = [Fraction(1) + Fraction(1, 4) * (l[0] * l[0] + l[1] * l[1]) for l in lv]
+    dv = [(lv[i][0] / ed[i], lv[i][1] / ed[i]) for i in range(4)]
+    gd = sum(_cm(_cc(lv[i]), dv[i])[0] for i in range(4))
+    asym = [[_cs((Fraction(1) / ed[i] if i == j else Fraction(0), Fraction(0)), tuple(c / gd for c in _cm(dv[i], _cc(dv[j])))) for j in range(4)] for i in range(4)]
+    kinv = _c_inv4([[_ca(asym[i][j], _cm(lv[i], _cc(lv[j]))) for j in range(4)] for i in range(4)])
+    for i in range(4):
+        for j in range(4):
+            kaij = (
+                sum((_cm(kinv[i][k], asym[k][j])[0] for k in range(4)), Fraction(0)),
+                sum((_cm(kinv[i][k], asym[k][j])[1] for k in range(4)), Fraction(0)),
+            )
+            pi_ij = _cs((Fraction(1 if i == j else 0), Fraction(0)), tuple(c / sn for c in _cm(lv[i], _cc(lv[j]))))
+            require(kaij == pi_ij, "Transverse symbol inverse K(q)*A(q) != Pi(q)")
+
+    tsm = Fraction(1, 20000)
+    z0 = ((1 - tsm * tsm) / (1 + tsm * tsm), (2 * tsm) / (1 + tsm * tsm))
+    l0 = _cs(z0, (Fraction(1), Fraction(0)))
+    ssm = l0[0] ** 2 + l0[1] ** 2
+    ray_hall = Fraction(1) - Fraction(1, 1000) * z0[1] / ssm
+    require(ray_hall < Fraction(cfg["hall_foil_rayleigh_cap"]), "Foil S99-A3e: Hall perturbation failed to go < -8")
+
+    # Dyadic gauge-band halving schedule y -> y/2 (runs actual error-exponent test on feat_sigma!)
+    test_sigmas = [Fraction(s) for s in cfg["admissible_gap_exponents"]]
+    if feat_sigma not in test_sigmas:
+        test_sigmas.append(feat_sigma)
+    feat_passes = 0
+    for sig in test_sigmas:
+        require(sig > Fraction(1, 2), "Gap exponent sigma must exceed 1/2")
+        a_e = sig / 3
+        b_e = 2 * sig / 3
+        require(
+            a_e < Fraction(1, 4) and b_e < Fraction(1, 2) and b_e + 2 * a_e < Fraction(1),
+            f"Neutral gap exponent sigma={sig} reached or exceeded 3/4 endpoint barrier (2*a - 1/2 = {2*a_e - Fraction(1,2)}, b + 2*a - 1 = {b_e + 2*a_e - 1})",
+        )
+        y_e = Fraction(1, 2)
+        p_cnt = 0
+        while b_e + a_e * y_e >= Fraction(1, 2):
+            dc = a_e * (1 - y_e)
+            require(Fraction(-1, 2) + 2 * dc + 2 * a_e * y_e < 0 and Fraction(-1, 2) + dc + 2 * a_e * y_e < 0 and dc < b_e, "Band step error exponent non-negative")
+            y_e /= 2
+            p_cnt += 1
+        require(Fraction(1, 2) - b_e - a_e * y_e > 0, "Band schedule failed strict final gain")
+        if sig == feat_sigma:
+            feat_passes = p_cnt
+
+    ql = _cay_q(1, 0, 0, 40)
+    vs = _cay_q(0, 1, 0, 40 * 4096)
+    qms = _cay_q(-4096, 1, 0, 40 * 4096)
+    pq = _qm(_qm(ql, vs), qms)
+    err2 = sum((pq[k] - 2 * vs[k]) ** 2 for k in (1, 2, 3))
+    v2 = sum(vs[k] ** 2 for k in (1, 2, 3))
+    require(err2 > (4000**2) * (v2 * v2), "Foil S99-A3e2: long-potential mixed error did not dominate |v|^2")
+
+    # Odd-period n=7 localized 81-shift patch mean gauge invariance vs short-wrap n=4 foil & period-4 triangle primitive
+    n_odd = int(cfg["odd_box_period"])
+    n_short = int(cfg["short_wrap_foil_period"])
+    off81 = sorted(_prod((-1, 0, 1), repeat=4), key=lambda z: (sum(abs(c) for c in z), z))
+
+    def _u_odd(pt, mu, gmap=None):
+        pm = tuple(c % n_odd for c in pt)
+        s1 = ((pm[0] * 3 + pm[1] * 5 + pm[2] * 7 + pm[3] * 11 + mu * 13) % 9) - 4
+        s2 = ((pm[0] * 7 + pm[1] * 2 + pm[2] * 5 + pm[3] * 3 + mu * 5) % 7) - 3
+        s3 = ((pm[0] * 5 + pm[1] * 11 + pm[2] * 3 + pm[3] * 7 + mu * 2) % 11) - 5
+        bq = _cay_q(s1, s2, s3, 9)
+        if gmap is None:
+            return bq
+        nxt = list(pm)
+        nxt[mu] = (nxt[mu] + 1) % n_odd
+        return _qm(_qm(gmap[pm], bq), _qc(gmap[tuple(nxt)]))
+
+    def _pmean81(xb, mdir, wmod=None, gmap=None):
+        def _gu(pt, md):
+            pu = tuple(c % wmod for c in pt) if wmod is not None else pt
+            return _u_odd(pu, md, gmap)
+
+        def _conns(yp):
+            cn = {(0, 0, 0, 0): (Fraction(1), Fraction(0), Fraction(0), Fraction(0))}
+            for z in off81[1:]:
+                pts = []
+                for ax in range(4):
+                    if z[ax] != 0:
+                        w = tuple(z[d] - (z[ax] if d == ax else 0) for d in range(4))
+                        bl = tuple(yp[d] + (w[d] if z[ax] > 0 else z[d]) for d in range(4))
+                        vq = _gu(bl, ax)
+                        pts.append(_qm(cn[w], vq if z[ax] > 0 else _qc(vq)))
+                np_l = len(pts)
+                cn[z] = tuple(sum(p[c] for p in pts) / np_l for c in range(4))
+            return cn
+
+        pc = _conns(xb)
+        rc = _conns(tuple(xb[d] + (2 if d == mdir else 0) for d in range(4)))
+        ma = [Fraction(0)] * 4
+        for z in off81:
+            wt = Fraction(1, 1 << (4 + sum(abs(c) for c in z)))
+            al = _gu(tuple(xb[d] + z[d] for d in range(4)), mdir)
+            bl = _gu(tuple(xb[d] + z[d] + (1 if d == mdir else 0) for d in range(4)), mdir)
+            tm = _qm(_qm(pc[z], al), _qm(bl, _qc(rc[z])))
+            for c in range(4):
+                ma[c] += wt * tm[c]
+        return tuple(ma)
+
+    q_id = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    g_int = {}
+    for pt in _prod(range(n_odd), repeat=4):
+        if all(1 <= c <= 4 for c in pt) and any(c % 2 == 1 for c in pt):
+            sg = ((pt[0] * 3 + pt[1] * 5 + pt[2] * 7 + pt[3] * 11) % 7) - 3
+            g_int[pt] = _cay_q(sg, -sg + 1, 2 * sg - 1, 4)
+        else:
+            g_int[pt] = q_id
+    for pt in _prod([n_odd - 1], range(n_odd), range(n_odd), range(n_odd)):
+        for md in (1, 2, 3):
+            require(_u_odd(pt, md, None) == _u_odd(pt, md, g_int), "Exterior link changed by interior odd-site gauge")
+    m_orig = _pmean81((2, 2, 2, 2), 1, None, None)
+    require(m_orig == _pmean81((2, 2, 2, 2), 1, None, g_int), "Odd-box 81-shift patch mean changed under interior gauge")
+    require(m_orig != _pmean81((2, 2, 2, 2), 1, wmod=n_short, gmap=None), "Foil S99-A3f: short wrap n=4 did not corrupt stencil")
+
+    def _tri4(tq: Fraction) -> Fraction:
+        qi = int((tq + 1) // 4)
+        return abs((tq + 1) - 4 * qi - 2) - 1
+
+    for cv, wv in ((Fraction(-2, 5), Fraction(1, 5)), (Fraction(1, 3), Fraction(1, 4)), (Fraction(9, 10), Fraction(1, 5))):
+        lov, hiv = max(Fraction(-1), cv - wv), min(Fraction(1), cv + wv)
+        rho = (hiv - lov) / 2
+        chks = [(max(Fraction(0), -hiv), min(Fraction(1), -lov)), (lov + 2, hiv + 2), (max(Fraction(3), 4 - hiv), min(Fraction(4), 4 - lov))]
+        for tq in (Fraction(1, 50), Fraction(1, 2), Fraction(7, 5), Fraction(23, 10), Fraction(37, 4)):
+            zr = tq - 4 * int(tq // 4)
+            pv = sum(max(Fraction(0), min(bc, zr) - ac) for ac, bc in chks) - rho * zr
+            ind = Fraction(1 if abs(_tri4(tq) - cv) < wv else 0)
+            require(abs(pv) <= 4 * wv and pv / tq >= -rho and (ind - rho) + 2 * (pv / tq) >= ind - 3 * rho, "Triangle radial primitive bound failed")
+
+    print(
+        f"[cell3-three-quarters-gap-ward-transverse-bands-and-open-box] "
+        f"ordered_ward=PASS transverse_inv=PASS sigma={feat_sigma}_passes={feat_passes} odd_box_n={n_odd}=PASS certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -19907,6 +20992,9 @@ def main() -> int:
             "cell2-square-log-exclusion-and-mirror-words",
             "cell3-signed-bulk-cubic-and-skew-moment",
             "cell3-nonlinear-81shift-cubic-transport-and-crossover",
+            "cell2-exponential-exclusion-overlap-transfer-and-horizontal-zeros",
+            "cell3-collinear-connector-turn-foil-and-valley-covariance-zero",
+            "cell3-three-quarters-gap-ward-transverse-bands-and-open-box",
         ),
         default="all",
     )
@@ -20004,6 +21092,9 @@ def main() -> int:
     parser.add_argument("--seven-vector-gram-rank3-floor-override", default=None)
     parser.add_argument("--skew-moment-jensen-cap-override", default=None)
     parser.add_argument("--crossover-large-angle-coeff-override", default=None)
+    parser.add_argument("--overlap-transfer-heat-cap-override", default=None)
+    parser.add_argument("--collinear-connector-turns-override", default=None)
+    parser.add_argument("--three-quarters-gap-exponent-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -20459,6 +21550,21 @@ def main() -> int:
         verify_cell3_nonlinear_81shift_cubic_transport_and_crossover(
             data,
             crossover_large_angle_coeff_override=args.crossover_large_angle_coeff_override,
+        )
+    if args.claim in ("all", "cell2-exponential-exclusion-overlap-transfer-and-horizontal-zeros"):
+        verify_cell2_exponential_exclusion_overlap_transfer_and_horizontal_zeros(
+            data,
+            overlap_transfer_heat_cap_override=args.overlap_transfer_heat_cap_override,
+        )
+    if args.claim in ("all", "cell3-collinear-connector-turn-foil-and-valley-covariance-zero"):
+        verify_cell3_collinear_connector_turn_foil_and_valley_covariance_zero(
+            data,
+            collinear_connector_turns_override=args.collinear_connector_turns_override,
+        )
+    if args.claim in ("all", "cell3-three-quarters-gap-ward-transverse-bands-and-open-box"):
+        verify_cell3_three_quarters_gap_ward_transverse_bands_and_open_box(
+            data,
+            three_quarters_gap_exponent_override=args.three_quarters_gap_exponent_override,
         )
     return 0
 

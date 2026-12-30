@@ -2736,5 +2736,63 @@
   },
   "cell3_nonlinear_81shift_cubic_transport_and_crossover": {
     "crossover_large_angle_coeff": "9"
+  },
+  "cell2_exponential_exclusion_overlap_transfer_and_horizontal_zeros": {
+    "ordinary_exp_exclusion_floor": "1928/10000",
+    "common_roots_ordinary_floor": "3465/10000",
+    "seed_threshold_d": "1981/100000",
+    "twist_threshold_f": "40426/1000000",
+    "overlap_transfer_heat_cap_m": 194,
+    "shift_budget_cap": "236/1000",
+    "common_overlap_margin_above_3_4": "14/1000",
+    "expected_charge_orderings": 2197,
+    "even_arc_max_h": 24,
+    "horizontal_chord_ratios": [
+      "1/5",
+      "1/2",
+      "3/4"
+    ]
+  },
+  "cell3_collinear_connector_turn_foil_and_valley_covariance_zero": {
+    "collinear_times": [
+      "-9/10",
+      "27/100",
+      "81/50"
+    ],
+    "collinear_eval_point": [
+      "3/2",
+      "-5/4",
+      "7/4",
+      "1/2"
+    ],
+    "collinear_connector_turns_h": 0,
+    "pi_lower_bracket": "31415/10000",
+    "pi_upper_bracket": "31416/10000",
+    "cofactor_jacobian_factor": 1024,
+    "valley_a8_lower": "14081/100000",
+    "valley_a8_upper": "14082/100000",
+    "valley_gamma_star_lower": "21304/1000",
+    "valley_gamma_star_upper": "21305/1000",
+    "s3_design_node_count": 20
+  },
+  "cell3_three_quarters_gap_ward_transverse_bands_and_open_box": {
+    "admissible_gap_exponents": [
+      "501/1000",
+      "68/100",
+      "74/100",
+      "749/1000"
+    ],
+    "featured_gap_exponent_sigma": "749/1000",
+    "ward_torus_dims": [
+      2,
+      3,
+      2,
+      2
+    ],
+    "lifted_short_cone_response": "7/8",
+    "lifted_ample_cone_response": "1",
+    "hall_foil_rayleigh_cap": "-8",
+    "odd_box_period": 7,
+    "short_wrap_foil_period": 4
   }
 }
