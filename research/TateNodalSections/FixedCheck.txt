@@ -1,0 +1,27 @@
+Fermat 17 primitive traces 30039 13730679 rank at root 1 after twist 141 other root up to conjugation (-255, 136)
+Fermat 41 primitive traces 252519 291187863 rank at root 1 after twist 141 other root up to conjugation (369, 1640)
+Fermat 73 primitive traces 582759 - rank at root 1 after twist 141 other root up to conjugation (-4015, 3504)
+Fermat 89 primitive traces 971079 - rank at root 1 after twist 141 other root up to conjugation (-3471, 7120)
+Fermat 97 primitive traces 1591479 - rank at root 1 after twist 141 other root up to conjugation (6305, 6984)
+Fermat inert 3 primitive traces -9 14823 all 183 reach 1 after squaring and twisting
+Fermat inert 7 primitive traces -49 439383 all 183 reach 1 after squaring and twisting
+Fermat inert 11 primitive traces -121 2679303 all 183 reach 1 after squaring and twisting
+Fermat inert 19 primitive traces -361 23848743 all 183 reach 1 after squaring and twisting
+Fermat inert 23 primitive traces -529 51210903 all 183 reach 1 after squaring and twisting
+planes 17 count 960 primitive support 141 intersection histogram [(-2, 33), (0, 627), (1, 299), (7, 1)]
+planes 41 count 960 primitive support 141 intersection histogram [(-2, 33), (0, 627), (1, 299), (7, 1)]
+planes 73 count 960 primitive support 141 intersection histogram [(-2, 33), (0, 627), (1, 299), (7, 1)]
+tori 101 dim 4 parameter 2 Lie rank 6 aligned rank 1 common fixed 0 aligned fixed 2
+tori 101 dim 6 parameter 2 Lie rank 15 aligned rank 2 common fixed 0 aligned fixed 2
+tori 101 dim 8 parameter 2 Lie rank 28 aligned rank 3 common fixed 0 aligned fixed 2
+tori 101 dim 10 parameter 2 Lie rank 45 aligned rank 4 common fixed 0 aligned fixed 2
+tori 101 dim 12 parameter 2 Lie rank 66 aligned rank 5 common fixed 0 aligned fixed 2
+tori 257 dim 4 parameter 2 Lie rank 6 aligned rank 1 common fixed 0 aligned fixed 2
+tori 257 dim 6 parameter 2 Lie rank 15 aligned rank 2 common fixed 0 aligned fixed 2
+tori 257 dim 8 parameter 2 Lie rank 28 aligned rank 3 common fixed 0 aligned fixed 2
+tori 257 dim 10 parameter 2 Lie rank 45 aligned rank 4 common fixed 0 aligned fixed 2
+tori 257 dim 12 parameter 2 Lie rank 66 aligned rank 5 common fixed 0 aligned fixed 2
+unit-line model 5 m 10 divisibility at least 20 primitive norm 355212427471256256103515625
+unit-line model 13 m 10 divisibility at least 20 primitive norm 13459313958508346403364644727883104724950225
+unit-line model 17 m 10 divisibility at least 20 primitive norm 10255625811060522883407494033524288053689175625
+unit-line model 29 m 10 divisibility at least 20 primitive norm 3870195619228717996861621426150109136518953107067572072121
