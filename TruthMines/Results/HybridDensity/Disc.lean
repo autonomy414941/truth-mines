@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.PolynomialBound
 public import TruthMines.Results.HybridDensity.Sample
 import TruthMines.Results.HybridDensity.Detector
@@ -9,6 +11,9 @@ import TruthMines.Results.HybridDensity.Detector
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im)
 
 open HybridDensity Complex Finset
 

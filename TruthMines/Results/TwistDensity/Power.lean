@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistDensity.Second
 import Mathlib.Algebra.Order.Chebyshev
 
@@ -12,6 +13,8 @@ V is allowed to be arbitrarily large to accommodate the common shift.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open HybridDensity Finset
 

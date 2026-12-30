@@ -1,7 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.Statement
-public import TruthMines.Results.HybridDensity.Vertical
 
 /-! # Two right-hand integrals from a weighted functional equation -/
 
@@ -9,10 +9,11 @@ public import TruthMines.Results.HybridDensity.Vertical
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

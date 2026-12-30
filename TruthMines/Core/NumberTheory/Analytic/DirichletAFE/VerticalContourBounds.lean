@@ -1,17 +1,41 @@
 module
 
-public import TruthMines.Results.HybridDensity.Polynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContours
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
-/-! # Vertical shifts with a moving pole and bounds for vertical integrals -/
+/-!
+# Vertical-contour translation, moving poles and integrable majorants
+
+The normalized vertical integral is translated by shifting its real line and
+ordinate together. The existing single-pole contour theorem gives the
+translated-pole form. Integrable quadratic-decay bounds for one integral and
+for finite sums allow independent real shifts in each sample.
+-/
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.HybridDensity
+namespace TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour
 
-open Complex MeasureTheory Filter Set
-open TruthMines.Core.NumberTheory.Analytic
+open Complex Finset MeasureTheory Filter Set
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
+
+def line (x t : ℝ) : ℂ := (x : ℂ) + (t : ℂ) * I
+
+@[simp] theorem line_re (x t : ℝ) : (line x t).re = x := by simp [line]
+@[simp] theorem line_im (x t : ℝ) : (line x t).im = t := by simp [line]
+
+theorem line_parts (z : ℂ) : line z.re z.im = z := Complex.re_add_im z
+
+theorem line_translate (x t : ℝ) (z : ℂ) :
+    line (x - z.re) t + z = line x (t + z.im) := by
+  apply Complex.ext <;> simp
+
+theorem integral_translate (G : ℂ → ℂ) (x : ℝ) (z : ℂ) :
+    verticalIntegral (fun w => G (w + z)) (x - z.re) = verticalIntegral G x := by
+  change (2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, G (line (x - z.re) t + z)) =
+    (2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, G (line x t))
+  simp_rw [line_translate]
+  rw [integral_add_right_eq_self (fun t => G (line x t))]
 
 theorem height_add (v w : ℝ) : 1 + |v + w| ≤ (1 + |v|) * (1 + |w|) := by
   nlinarith [abs_add_le v w, mul_nonneg (abs_nonneg v) (abs_nonneg w)]
@@ -25,6 +49,9 @@ theorem height_shift {x y z : ℝ} (h : x ≤ y * z) (hx : 0 < x) (hy : 0 < y)
   rw [div_le_div_iff₀ (by positivity) (by positivity), mul_assoc, mul_comm (z ^ 2), ← mul_pow]
   gcongr
 
+/-- Shift a vertical contour across one arbitrary simple pole p.
+The condition -2 < a - p.re is inherited from the existing zero-pole contour
+formula, whose auxiliary comparison kernel has its additional pole at -2. -/
 theorem vertical_pole {a b : ℝ} {p : ℂ} (ha' : -2 < a - p.re)
     (ha : a < p.re) (hb : p.re < b)
     {F : ℂ → ℂ} (hf : DifferentiableOn ℂ F {z : ℂ | a ≤ z.re ∧ z.re ≤ b})
@@ -92,13 +119,4 @@ theorem sum_norm_vertical_le {ι : Type*} {J : Finset ι} {H : ι → ℂ → �
   intro t
   simpa only [intWeight, mul_comm _ C, ← div_eq_mul_inv] using hb t
 
-theorem norm_kernel_product {k m : ℕ} (hk : m + 2 ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re)
-    {f : ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
-    ‖f * rieszNumerator k z‖ ≤ B * rieszBound k / (1 + |z.im|) ^ 2 := by
-  rw [norm_mul]
-  refine (mul_le_mul hf (riesz_decay hk hz) (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
-  rw [pow_add]
-  have ht : 0 < 1 + |z.im| := by positivity
-  field_simp
-
-end TruthMines.Results.HybridDensity
+end TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour

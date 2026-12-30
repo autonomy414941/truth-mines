@@ -40,6 +40,9 @@ forms. Those identifications are on paper. A separate
 hypotheses for actual Dirichlet functions and their squares, testing the
 conventions independently of the proof.
 
+The generic Riesz weights and finite Dirichlet-polynomial inversion now use
+[Core RieszPolynomials](../../Core/NumberTheory/Analytic/DirichletZeros/Ingham/RieszPolynomials.lean); the shifted-pole and L¹ contour bounds use
+[Core VerticalContourBounds](../../Core/NumberTheory/Analytic/DirichletAFE/VerticalContourBounds.lean).
 The fixed-margin input in [Density](Density.lean) uses a reflected first
 moment. The proof near one matches the Fourier frequencies to a
 multiplicative weight and averages a common scale before bounding the

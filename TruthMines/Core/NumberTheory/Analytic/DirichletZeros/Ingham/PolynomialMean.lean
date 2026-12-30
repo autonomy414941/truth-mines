@@ -54,7 +54,7 @@ theorem continuous_inghamPolynomial {q:ℕ} (χ:DirichletCharacter ℂ q)
 /-- Coefficients of the Riesz tails: their support starts strictly
 after the mollifier length. -/
 noncomputable def inghamTailCoeff (X:ℕ) (Y:ℝ) (k n:ℕ) : ℂ :=
-  if X<n then mollifiedCoefficient X n*((max (1-(n:ℝ)/Y) 0)^k:ℝ) else 0
+  if X<n then mollifiedCoefficient X n*RieszPolynomial.cutoff k Y n else 0
 
 theorem mollifiedRieszTail_eq_polynomial {q:ℕ} (χ:DirichletCharacter ℂ q)
     {X:ℕ} (hX:1≤X) (Y:ℝ) (k:ℕ) (s:ℂ) :
@@ -72,10 +72,9 @@ theorem mollifiedRieszTail_eq_polynomial {q:ℕ} (χ:DirichletCharacter ℂ q)
 theorem norm_inghamTailCoeff_le (X:ℕ) {Y:ℝ} (hY:0<Y) (k n:ℕ) :
     ‖inghamTailCoeff X Y k n‖≤n.divisors.card := by
   by_cases h:X<n
-  · have hw : 0≤max (1-(n:ℝ)/Y) 0 := le_max_right _ _
-    have hw1 : max (1-(n:ℝ)/Y) 0≤1 := max_le (sub_le_self _ (by positivity)) zero_le_one
-    rw [inghamTailCoeff,ite_eq_left h,norm_mul,Complex.norm_real,Real.norm_of_nonneg (by positivity)]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ hw hw1)).trans
+  · rw [inghamTailCoeff,ite_eq_left h,norm_mul,Complex.norm_real,
+      Real.norm_of_nonneg (RieszPolynomial.cutoff_nonneg k Y n)]
+    exact (mul_le_of_le_one_right (norm_nonneg _) (RieszPolynomial.cutoff_le_one k hY.le n)).trans
       (norm_mollifiedCoefficient_le X n)
   · simp [inghamTailCoeff,h]
 

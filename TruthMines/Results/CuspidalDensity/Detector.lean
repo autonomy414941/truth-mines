@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.Series
 public import TruthMines.Results.CuspidalDensity.Kernel
 
@@ -9,10 +11,12 @@ public import TruthMines.Results.CuspidalDensity.Kernel
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band smoothIntegrand)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im line_translate)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

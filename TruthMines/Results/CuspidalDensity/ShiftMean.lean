@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.TargetMean
 
 /-! # Average the shifted product on the line of symmetry -/
@@ -8,10 +10,12 @@ public import TruthMines.Results.CuspidalDensity.TargetMean
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff cutoff_nonneg)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line intBound sum_norm_vertical_le)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

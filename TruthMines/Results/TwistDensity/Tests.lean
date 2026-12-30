@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistDensity.Parameters
 public import TruthMines.Results.TwistDensity.Power
 public import TruthMines.Results.TwistDensity.Bands
@@ -9,6 +10,8 @@ public import TruthMines.Results.TwistDensity.Bands
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line_re)
 
 open HybridDensity Finset
 

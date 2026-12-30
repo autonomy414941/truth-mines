@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Average
 public import TruthMines.Results.HybridDensity.Reflection
 import all TruthMines.Results.HybridDensity.Smoothing
@@ -7,6 +9,9 @@ import all TruthMines.Results.HybridDensity.Smoothing
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly smoothIntegrand smooth_right)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open HybridDensity Complex Finset MeasureTheory
 open scoped Classical

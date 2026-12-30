@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.TwistDensity.Block
 
 /-! # The two coefficient sequences in the detector -/
@@ -7,6 +8,8 @@ public import TruthMines.Results.TwistDensity.Block
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band cutoff_vanish band_nonneg band_le_one poly)
 
 open HybridDensity Finset Complex
 

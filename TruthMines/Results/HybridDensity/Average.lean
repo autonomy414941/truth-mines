@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.HybridDensity.Polynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-! # A simultaneous dilation of the two endpoints of the band -/
@@ -8,6 +8,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band band_nonneg band_le_one poly)
 
 open HybridDensity Complex MeasureTheory
 
