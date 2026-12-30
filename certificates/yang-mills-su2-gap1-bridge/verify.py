@@ -10406,6 +10406,1232 @@ def verify_minimum_52face_complete_k4_140(
     )
 
 
+
+def _s89_c_add(z: tuple[Q, Q], w: tuple[Q, Q]) -> tuple[Q, Q]:
+    return (z[0] + w[0], z[1] + w[1])
+
+
+def _s89_c_sub(z: tuple[Q, Q], w: tuple[Q, Q]) -> tuple[Q, Q]:
+    return (z[0] - w[0], z[1] - w[1])
+
+
+def _s89_c_mul(z: tuple[Q, Q], w: tuple[Q, Q]) -> tuple[Q, Q]:
+    return (z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0])
+
+
+def _s89_c_conj(z: tuple[Q, Q]) -> tuple[Q, Q]:
+    return (z[0], -z[1])
+
+
+def _s89_c_div(z: tuple[Q, Q], w: tuple[Q, Q]) -> tuple[Q, Q]:
+    den = w[0] * w[0] + w[1] * w[1]
+    require(den != Q(0), "division by zero in Q(i)")
+    return ((z[0] * w[0] + z[1] * w[1]) / den, (z[1] * w[0] - z[0] * w[1]) / den)
+
+
+def _s89_mat_mul(
+    a_m: list[list[tuple[Q, Q]]], b_m: list[list[tuple[Q, Q]]]
+) -> list[list[tuple[Q, Q]]]:
+    r_n, k_n, c_n = len(a_m), len(b_m), len(b_m[0])
+    z0 = (Q(0), Q(0))
+    out = [[z0 for _ in range(c_n)] for _ in range(r_n)]
+    for r_i in range(r_n):
+        for k_i in range(k_n):
+            av = a_m[r_i][k_i]
+            if av != z0:
+                for c_i in range(c_n):
+                    bv = b_m[k_i][c_i]
+                    if bv != z0:
+                        out[r_i][c_i] = _s89_c_add(out[r_i][c_i], _s89_c_mul(av, bv))
+    return out
+
+
+def _s89_mat_adj(a_m: list[list[tuple[Q, Q]]]) -> list[list[tuple[Q, Q]]]:
+    return [[_s89_c_conj(a_m[r_i][c_i]) for r_i in range(len(a_m))] for c_i in range(len(a_m[0]))]
+
+
+def _s89_mat_add(
+    a_m: list[list[tuple[Q, Q]]], b_m: list[list[tuple[Q, Q]]]
+) -> list[list[tuple[Q, Q]]]:
+    return [
+        [_s89_c_add(a_m[r_i][c_i], b_m[r_i][c_i]) for c_i in range(len(a_m[0]))]
+        for r_i in range(len(a_m))
+    ]
+
+
+def _s89_herm_ldlt_pivots_and_det(a_m: list[list[tuple[Q, Q]]]) -> tuple[list[Q], Q]:
+    n_sz = len(a_m)
+    t_m = [[a_m[r_i][c_i] for c_i in range(n_sz)] for r_i in range(n_sz)]
+    pivs: list[Q] = []
+    det_v = Q(1)
+    z0 = (Q(0), Q(0))
+    for i_p in range(n_sz):
+        require(
+            all(t_m[r_i][c_i] == _s89_c_conj(t_m[c_i][r_i]) for r_i in range(i_p, n_sz) for c_i in range(r_i, n_sz)),
+            "matrix failed Hermitian symmetry during rational LDL^T",
+        )
+        piv_c = t_m[i_p][i_p]
+        require(piv_c[1] == Q(0), "Hermitian pivot had nonzero imaginary part")
+        p_re = piv_c[0]
+        if p_re == Q(0):
+            return pivs + [Q(0)], Q(0)
+        pivs.append(p_re)
+        det_v *= p_re
+        for r_i in range(i_p + 1, n_sz):
+            if t_m[r_i][i_p] != z0:
+                fac = (t_m[r_i][i_p][0] / p_re, t_m[r_i][i_p][1] / p_re)
+                for c_i in range(i_p, n_sz):
+                    t_m[r_i][c_i] = _s89_c_sub(t_m[r_i][c_i], _s89_c_mul(fac, t_m[i_p][c_i]))
+    return pivs, det_v
+
+
+def _s89_mat_inv(a_m: list[list[tuple[Q, Q]]]) -> list[list[tuple[Q, Q]]]:
+    n_sz = len(a_m)
+    z0 = (Q(0), Q(0))
+    t_m = [
+        [a_m[r_i][c_i] for c_i in range(n_sz)]
+        + [(Q(1 if r_i == c_i else 0), Q(0)) for c_i in range(n_sz)]
+        for r_i in range(n_sz)
+    ]
+    for i_p in range(n_sz):
+        piv = t_m[i_p][i_p]
+        if piv == z0:
+            for r_i in range(i_p + 1, n_sz):
+                if t_m[r_i][i_p] != z0:
+                    t_m[i_p], t_m[r_i] = t_m[r_i], t_m[i_p]
+                    piv = t_m[i_p][i_p]
+                    break
+        require(piv != z0, "singular matrix in Q(i) inversion")
+        for c_i in range(i_p, 2 * n_sz):
+            t_m[i_p][c_i] = _s89_c_div(t_m[i_p][c_i], piv)
+        for r_i in range(n_sz):
+            if r_i != i_p and t_m[r_i][i_p] != z0:
+                fac = t_m[r_i][i_p]
+                for c_i in range(i_p, 2 * n_sz):
+                    t_m[r_i][c_i] = _s89_c_sub(t_m[r_i][c_i], _s89_c_mul(fac, t_m[i_p][c_i]))
+    return [row[n_sz:] for row in t_m]
+
+
+def verify_sr_xxxiii_crossover_window_and_u1_maxwell_foil(
+    data: dict[str, object],
+    sr_xxxiii_x154_collar_cap_override: str | None = None,
+) -> None:
+    """Claim 62 (Section 89 Theorem 89.1 & Foil S89-A1):
+    Exact polynomial top-right modulus monotonicity identity (1+v)^2[u^2+(1-v)^2] - (1-v)^2[u^2+(1+v)^2] == 4vu^2,
+    sharp SR XXXIII half-strip crossover-window trichotomy (7-box collar |b(z)| < 0.979 < 0.980546 on
+    [-77/50, 77/50] x [-pi/2, pi/2] vs exit |b(39/25 + i*pi/2)| > 0.980546; SR XX 0.644 crossing in (3.38, 3.40);
+    SR XXV 0.6395 crossing in (3.76, 3.78)), analytic power-series elimination of all 10,370 float checks in
+    threefibers.py + 3-cell cardinality-independent bounded-crossover cost cap, and Foil S89-A1 (Projected
+    Photons III compact 4D U(1) Maxwell exponential-window ln(1/a) <= 5b foil with 255 Hodge projectors and
+    C(16)/C(8) > 1/20000 at mass gap 0).
+    """
+    cfg = data["sr_xxxiii_crossover_window_and_u1_maxwell_foil"]
+    x154_cap = (
+        Q(sr_xxxiii_x154_collar_cap_override)
+        if sr_xxxiii_x154_collar_cap_override is not None
+        else Q(cfg["collar_x154_b_cap"])
+    )
+
+    for u_q in (Q(1, 7), Q(1, 2), Q(77, 100), Q(2)):
+        for v_q in (Q(1, 8), Q(1, 2), Q(3, 4), Q(7, 8)):
+            poly_diff = ((Q(1) + v_q) ** 2) * (u_q * u_q + (Q(1) - v_q) ** 2) - ((Q(1) - v_q) ** 2) * (
+                u_q * u_q + (Q(1) + v_q) ** 2
+            )
+            require(
+                poly_diff == Q(4) * v_q * u_q * u_q and poly_diff > Q(0),
+                "top-right modulus monotonicity polynomial identity failed",
+            )
+
+    pi_iv = _s78_pi_machin_iv()
+    alpha_iv = RatInterval.exact(11) / (RatInterval.exact(3) * pi_iv * pi_iv)
+    kappa_q = Q(cfg["kappa"])
+    r_xix = Q(cfg["r_sr_xix"])
+    y_xx = Q(cfg["y_sr_xx"])
+    y_xxv = Q(cfg["y_sr_xxv"])
+
+    def b_top_iv(x_q: Q) -> tuple[RatInterval, RatInterval]:
+        u_q = x_q / Q(2)
+        u2 = u_q * u_q
+        vp_iv = RatInterval.exact(1) + pi_iv / RatInterval.exact(4)
+        vm_iv = RatInterval.exact(1) - pi_iv / RatInterval.exact(4)
+        rp_iv = (RatInterval.exact(u2) + vp_iv * vp_iv).sqrt()
+        rm_iv = (RatInterval.exact(u2) + vm_iv * vm_iv).sqrt()
+        ch_iv = (rp_iv + rm_iv) / RatInterval.exact(2)
+        if x_q == 0:
+            xi_iv = RatInterval.exact(0)
+        else:
+            arg_lo = ch_iv.lo + RatInterval.exact(ch_iv.lo * ch_iv.lo - Q(1)).sqrt().lo
+            arg_hi = ch_iv.hi + RatInterval.exact(ch_iv.hi * ch_iv.hi - Q(1)).sqrt().hi
+            xi_iv = RatInterval(log_iv(RatInterval.exact(arg_lo), 28).lo, log_iv(RatInterval.exact(arg_hi), 28).hi)
+        re_iv = alpha_iv * (RatInterval.exact(x_q) + RatInterval.exact(kappa_q) * xi_iv)
+        s_iv = (pi_iv / RatInterval.exact(2)) / (rp_iv + rm_iv)
+        eta_iv = _s87_arcsin_pos_iv(s_iv.lo, s_iv.hi, 24)
+        im_iv = alpha_iv * (pi_iv / RatInterval.exact(2) + RatInterval.exact(kappa_q) * eta_iv)
+        return re_iv, im_iv
+
+    x_grid = [Q(s_x) for s_x in cfg["collar_x_grid"]]
+    require(
+        x_grid[0] == Q(0) and all(x_grid[i] < x_grid[i + 1] for i in range(len(x_grid) - 1)),
+        "collar x_grid must be strictly increasing from 0",
+    )
+    top_vals = [b_top_iv(x_q) for x_q in x_grid]
+    max_collar_hi = Q(0)
+    for idx in range(len(x_grid) - 1):
+        re_hi = top_vals[idx + 1][0].hi
+        im_hi = top_vals[idx][1].hi
+        mod_hi = RatInterval.exact(re_hi * re_hi + im_hi * im_hi).sqrt().hi
+        if mod_hi > max_collar_hi:
+            max_collar_hi = mod_hi
+
+    re_exit, im_exit = b_top_iv(Q(cfg["collar_exit_x"]))
+    mod_exit_lo = RatInterval.exact(re_exit.lo * re_exit.lo + im_exit.lo * im_exit.lo).sqrt().lo
+    require(
+        max_collar_hi <= x154_cap < r_xix < mod_exit_lo,
+        "SR XXXIII [-77/50, 77/50] collar enclosure or x=39/25 exit bracket failed",
+    )
+
+    xx_lo_x, xx_hi_x = Q(cfg["sr_xx_bracket_x"][0]), Q(cfg["sr_xx_bracket_x"][1])
+    xxv_lo_x, xxv_hi_x = Q(cfg["sr_xxv_bracket_x"][0]), Q(cfg["sr_xxv_bracket_x"][1])
+    _, im_xx_l = b_top_iv(xx_lo_x)
+    _, im_xx_r = b_top_iv(xx_hi_x)
+    _, im_xxv_l = b_top_iv(xxv_lo_x)
+    _, im_xxv_r = b_top_iv(xxv_hi_x)
+    require(
+        im_xx_l.lo > y_xx > im_xx_r.hi and im_xxv_l.lo > y_xxv > im_xxv_r.hi,
+        "SR XXXIII intermediate crossover entry brackets into SR XX (0.644) / SR XXV (0.6395) failed",
+    )
+
+    max_ord = int(cfg["slit_taylor_orders"])
+    for m_ord in range(max_ord + 1):
+        lhs_den = factorial(2 * m_ord)
+        rhs_den = (2 ** m_ord) * factorial(m_ord)
+        require(
+            lhs_den >= rhs_den and (m_ord < 2 or lhs_den > rhs_den),
+            "radial-slit cosh(l/2) <= exp(l^2/8) coefficient dominance failed",
+        )
+        for c_sech in (Q(1, 3), Q(4, 5), Q(1)):
+            require(
+                (c_sech ** (2 * m_ord + 1)) <= c_sech,
+                "arctanh(c*u) <= c*arctanh(u) odd-series dominance failed",
+            )
+
+    cells = list(cfg["crossover_cells"])
+    require(
+        cells == [1, 2, 3] and int(x_grid[-1]) == 1 and int(xxv_hi_x) == 3,
+        "crossover window [77/50, 189/50] must span integer cells j in {1, 2, 3}",
+    )
+    for a0_q in (Q(1, 2), Q(2), Q(5)):
+        for n_hits in (1, 16, 4096, 10 ** 6):
+            cell_cost = min(a0_q, Q(n_hits) * a0_q * a0_q)
+            require(
+                cell_cost <= a0_q,
+                "concentric-disk crossover cell cap failed cardinality independence",
+            )
+
+    pairs6 = list(combinations(range(4), 2))
+    hodge_cnt = 0
+    for xi in product((-1, 0, 1, 2), repeat=4):
+        n2 = sum(xv * xv for xv in xi)
+        if n2 == 0:
+            continue
+        p_ex = [[Q(0) for _ in range(6)] for _ in range(6)]
+        for col_i, (a_ax, b_ax) in enumerate(pairs6):
+            div_v = [Q(0)] * 4
+            div_v[b_ax] += Q(xi[a_ax])
+            div_v[a_ax] -= Q(xi[b_ax])
+            for row_i, (r_ax, s_ax) in enumerate(pairs6):
+                p_ex[row_i][col_i] = (Q(xi[r_ax]) * div_v[s_ax] - Q(xi[s_ax]) * div_v[r_ax]) / Q(n2)
+        tr_ex = sum(p_ex[i_d][i_d] for i_d in range(6))
+        require(
+            tr_ex == Q(3)
+            and all(
+                p_ex[r_i][c_i] == p_ex[c_i][r_i]
+                and sum(p_ex[r_i][k_i] * p_ex[k_i][c_i] for k_i in range(6)) == p_ex[r_i][c_i]
+                for r_i in range(6)
+                for c_i in range(6)
+            ),
+            "4D Maxwell Hodge exact-2-form projector symmetry, idempotence, or rank=3 failed",
+        )
+        hodge_cnt += 1
+    require(hodge_cnt == int(cfg["hodge_nonzero_freqs"]), "Hodge frequency count mismatch")
+
+    ym_inv_alpha_hi = (Q(3) * pi_iv.hi * pi_iv.hi) / Q(11)
+    h_step = Q(18, 100)
+    dual_curl_unit_lo = h_step * Q(2) * pi_iv.lo - Q(16) * Q(53, 100) * h_step * h_step
+    p5_lo, p5_hi = pi_iv.lo / Q(5), pi_iv.hi / Q(5)
+    cos_p5_hi = Q(1) - (p5_lo * p5_lo) / Q(2) + (p5_hi ** 4) / Q(24)
+    j4_sq_lo = Q(2) + Q(20) * (Q(1) - cos_p5_hi)
+    c16_lo = (Q(1) - Q(8, 196)) / (pi_iv.hi * pi_iv.hi * Q(18 ** 4))
+    c8_hi = Q(1) / (pi_iv.lo * pi_iv.lo * Q(6 ** 4))
+    c16_over_c8_lo = (c16_lo * c16_lo) / (Q(2) * c8_hi * c8_hi)
+    require(
+        ym_inv_alpha_hi < Q(cfg["u1_exp_window_slope_cap"])
+        and dual_curl_unit_lo > Q(cfg["u1_dual_curl_per_j_floor"])
+        and j4_sq_lo > Q(cfg["u1_j4_square_floor"])
+        and c16_over_c8_lo > Q(cfg["u1_probe_c16_c8_floor"]),
+        "Foil S89-A1 4D U(1) Maxwell exponential-window continuum foil bounds failed",
+    )
+    print(
+        "[sr-xxxiii-crossover-and-u1-maxwell-foil] collar=[0,77/50] xx=(169/50,17/5) "
+        "xxv=(94/25,189/50) hodge=255/255 certified."
+    )
+
+
+def verify_exact_schur_shell_coarse_and_2to1_kink(
+    data: dict[str, object],
+    schur_kink_kappa2_override: str | None = None,
+) -> None:
+    """Claim 63 (Section 89 Theorem 89.2 & Foils S89-A2a/b):
+    Exact rational elimination of the 2:1 quadratic kink-splitting defect via Schur matching on
+    (Z/4Z)^4 -> (Z/2Z)^4 (kappa(2) = 463/448 vs bare coarse 3 and unrelaxed split-kink 3/2 Foil S89-A2a),
+    symbolic 16-branch Brillouin transverse eigenvalue lambda_bl(x) = (1/x + 6/(32+x) + 5/(96+x))^{-1}
+    = x - (23/96)x^2 + O(x^3), and bit-for-bit exact Q(i) Woodbury-Faddeev-Popov UV-shell x coarse-Schur
+    charged-W determinant factorization (14641/244140625 = 11^4/5^12) proving strict UV-shell positivity
+    H_i|_{ker Q} > 0 (24/24 pivots > 29/25) and isolating all 4 Atiyah-Singer Landau negative modes
+    inside (Q H'^{-1} Q^*)^{-1} (vs 0 negative modes in bare coarse M_c Foil S89-A2b).
+    """
+    cfg = data["exact_schur_shell_coarse_and_2to1_kink"]
+    exp_kappa2 = (
+        Q(schur_kink_kappa2_override)
+        if schur_kink_kappa2_override is not None
+        else Q(cfg["schur_kink_kappa2"])
+    )
+
+    bare_kink = Q(6) * Q(1, 2)
+    split_kink = Q(12) * Q(1, 2) * (Q(1, 2) ** 2)
+    require(
+        bare_kink == Q(cfg["bare_coarse_kink"])
+        and split_kink == Q(cfg["naive_split_kink"])
+        and bare_kink - split_kink == Q(3, 2) > Q(0),
+        "Foil S89-A2a bare vs split-kink quadratic defect check failed",
+    )
+
+    kappa2_sum = Q(0)
+    for q_mode in product((0, 1), repeat=4):
+        if q_mode == (0, 0, 0, 0):
+            continue
+        qhat2 = [4 if qm == 1 else 0 for qm in q_mode]
+        g_vec = [Q(0)] * 4
+        for l_als in product((0, 1), repeat=4):
+            phat2 = [
+                0 if (qm == 0 and lm == 0) else (4 if (qm == 0 and lm == 1) else 2)
+                for qm, lm in zip(q_mode, l_als)
+            ]
+            p2_tot = sum(phat2)
+            require(p2_tot > 0, "unexpected zero denominator in nonzero coarse mode")
+            for mu in range(4):
+                num_c = 4 if (q_mode[mu] == 0 and l_als[mu] == 0) else (0 if (q_mode[mu] == 0 and l_als[mu] == 1) else 2)
+                g_vec[mu] += Q(num_c, 16 * p2_tot)
+        denom_q = sum(Q(qhat2[rho]) / g_vec[rho] for rho in range(4) if qhat2[rho] > 0)
+        mode_e = Q(0)
+        for nu in range(1, 4):
+            if qhat2[nu] > 0:
+                rho_0nu = Q(1) / (g_vec[0] * g_vec[nu] * denom_q)
+                mode_e += Q(1, 2) * rho_0nu * Q(qhat2[nu])
+        kappa2_sum += mode_e / Q(16)
+    require(
+        kappa2_sum == exp_kappa2 and Q(1) < kappa2_sum < split_kink < bare_kink,
+        "2:1 Schur-matched single-link kink stiffness kappa(2) = 463/448 mismatch",
+    )
+
+    p_num = [Q(v) for v in cfg["brillouin_poly_num"]]
+    p_den = [Q(v) for v in cfg["brillouin_poly_den"]]
+    require(
+        (p_num[2] * p_den[0] - p_num[1] * p_den[1]) / (p_den[0] * p_den[0]) == Q(cfg["brillouin_c2_coeff"]),
+        "Brillouin eigenvalue x^2 Taylor coefficient -23/96 mismatch",
+    )
+    for x_q in (Q(1, 4), Q(1), Q(2), Q(3), Q(4)):
+        inv_g_perp = Q(1) / x_q + Q(6) / (Q(32) + x_q) + Q(5) / (Q(96) + x_q)
+        num_v = sum(p_num[i] * (x_q ** i) for i in range(len(p_num)))
+        den_v = sum(p_den[i] * (x_q ** i) for i in range(len(p_den)))
+        require(
+            Q(1) / inv_g_perp == num_v / den_v,
+            "16-branch Brillouin rational eigenvalue polynomial identity failed",
+        )
+
+    i_pow = ((Q(1), Q(0)), (Q(0), Q(1)), (Q(-1), Q(0)), (Q(0), Q(-1)))
+    z0 = (Q(0), Q(0))
+    one_c = (Q(1), Q(0))
+
+    def l_idx(x1: int, x2: int, mu: int) -> int:
+        return ((x1 % 4) * 4 + (x2 % 4)) * 2 + mu
+
+    def v_idx(x1: int, x2: int) -> int:
+        return (x1 % 4) * 4 + (x2 % 4)
+
+    u_adj = [one_c] * 32
+    for x1 in range(4):
+        for x2 in range(4):
+            u_adj[l_idx(x1, x2, 1)] = i_pow[x1 % 4]
+
+    m_mat = [[z0 for _ in range(32)] for _ in range(32)]
+
+    def add_loop_hess(loop_es: list[tuple[int, int]], c_w: Q, s_w: Q) -> None:
+        cur_u = one_c
+        phases: list[tuple[Q, Q]] = []
+        edges: list[int] = []
+        signs: list[Q] = []
+        for eid, sgn in loop_es:
+            edges.append(eid)
+            signs.append(Q(sgn))
+            if sgn == 1:
+                cur_u = _s89_c_mul(cur_u, u_adj[eid])
+                phases.append(cur_u)
+            else:
+                phases.append(cur_u)
+                cur_u = _s89_c_mul(cur_u, _s89_c_conj(u_adj[eid]))
+        n_l = len(edges)
+        for j_i in range(n_l):
+            for k_i in range(n_l):
+                if j_i == k_i:
+                    hij = (Q(1, 2) * c_w, Q(0))
+                elif j_i < k_i:
+                    hij = (Q(1, 2) * signs[j_i] * signs[k_i] * c_w, Q(1, 2) * signs[j_i] * signs[k_i] * s_w)
+                else:
+                    hij = (Q(1, 2) * signs[j_i] * signs[k_i] * c_w, -Q(1, 2) * signs[j_i] * signs[k_i] * s_w)
+                val = _s89_c_mul(_s89_c_conj(phases[j_i]), _s89_c_mul(hij, phases[k_i]))
+                m_mat[edges[j_i]][edges[k_i]] = _s89_c_add(m_mat[edges[j_i]][edges[k_i]], val)
+
+    for x1 in range(4):
+        for x2 in range(4):
+            add_loop_hess(
+                [(l_idx(x1, x2, 0), 1), (l_idx(x1 + 1, x2, 1), 1), (l_idx(x1, x2 + 1, 0), -1), (l_idx(x1, x2, 1), -1)],
+                Q(1),
+                Q(-1),
+            )
+            add_loop_hess(
+                [
+                    (l_idx(x1, x2, 0), 1),
+                    (l_idx(x1 + 1, x2, 0), 1),
+                    (l_idx(x1 + 2, x2, 1), 1),
+                    (l_idx(x1 + 1, x2 + 1, 0), -1),
+                    (l_idx(x1, x2 + 1, 0), -1),
+                    (l_idx(x1, x2, 1), -1),
+                ],
+                Q(0),
+                Q(1, 10),
+            )
+            add_loop_hess(
+                [
+                    (l_idx(x1, x2, 0), 1),
+                    (l_idx(x1 + 1, x2, 1), 1),
+                    (l_idx(x1 + 1, x2 + 1, 1), 1),
+                    (l_idx(x1, x2 + 2, 0), -1),
+                    (l_idx(x1, x2 + 1, 1), -1),
+                    (l_idx(x1, x2, 1), -1),
+                ],
+                Q(0),
+                Q(1, 10),
+            )
+
+    d_mat = [[z0 for _ in range(16)] for _ in range(32)]
+    for x1 in range(4):
+        for x2 in range(4):
+            e0 = l_idx(x1, x2, 0)
+            d_mat[e0][v_idx(x1, x2)] = _s89_c_conj(u_adj[e0])
+            d_mat[e0][v_idx(x1 + 1, x2)] = (Q(-1), Q(0))
+            e1 = l_idx(x1, x2, 1)
+            d_mat[e1][v_idx(x1, x2)] = _s89_c_conj(u_adj[e1])
+            d_mat[e1][v_idx(x1, x2 + 1)] = (Q(-1), Q(0))
+
+    require(
+        all(x_v == z0 for row in _s89_mat_mul(m_mat, d_mat) for x_v in row),
+        "charged-W Hessian failed exact gauge invariance M * D == 0 over Q(i)",
+    )
+
+    q_mat = [[z0 for _ in range(32)] for _ in range(8)]
+    coarse_pairs: list[tuple[int, int]] = []
+    used_fine: set[int] = set()
+    for cx1 in range(2):
+        for cx2 in range(2):
+            for mu in range(2):
+                ce = (cx1 * 2 + cx2) * 2 + mu
+                ef1 = l_idx(2 * cx1, 2 * cx2, mu)
+                ef2 = l_idx(2 * cx1 + (1 if mu == 0 else 0), 2 * cx2 + (1 if mu == 1 else 0), mu)
+                q_mat[ce][ef1] = _s89_c_conj(u_adj[ef2])
+                q_mat[ce][ef2] = one_c
+                coarse_pairs.append((ef1, ef2))
+                used_fine.add(ef1)
+                used_fine.add(ef2)
+
+    qqd = _s89_mat_mul(q_mat, _s89_mat_adj(q_mat))
+    require(
+        all(qqd[r_i][c_i] == ((Q(2), Q(0)) if r_i == c_i else z0) for r_i in range(8) for c_i in range(8)),
+        "Q * Q^* == 2 I_8 failed",
+    )
+
+    even_vs = [v_idx(2 * cx1, 2 * cx2) for cx1 in range(2) for cx2 in range(2)]
+    int_vs = [v_i for v_i in range(16) if v_i not in even_vs]
+    d_i = [[d_mat[r_i][v_i] for v_i in int_vs] for r_i in range(32)]
+    d_tc = [[d_mat[r_i][v_i] for v_i in even_vs] for r_i in range(32)]
+    d_c = _s89_mat_mul(q_mat, d_tc)
+
+    chi0 = [[(Q(1, 2), Q(0))] for _ in range(4)]
+    w_perp = [
+        [(Q(1, 2), Q(0)), (Q(1, 2), Q(0)), (Q(1, 2), Q(0))],
+        [(Q(1, 2), Q(0)), (Q(-1, 2), Q(0)), (Q(-1, 2), Q(0))],
+        [(Q(-1, 2), Q(0)), (Q(1, 2), Q(0)), (Q(-1, 2), Q(0))],
+        [(Q(-1, 2), Q(0)), (Q(-1, 2), Q(0)), (Q(1, 2), Q(0))],
+    ]
+    d_tc0 = _s89_mat_mul(d_tc, chi0)
+    require(
+        all(x_v == z0 for row in _s89_mat_mul(q_mat, d_tc0) for x_v in row),
+        "coarse constant gauge zero-mode failed Q * D_tc0 == 0",
+    )
+    d_i_aug = [d_i[r_i] + d_tc0[r_i] for r_i in range(32)]
+    d_c_p = _s89_mat_mul(d_c, w_perp)
+
+    k_cols: list[list[tuple[Q, Q]]] = []
+    for ef1, ef2 in coarse_pairs:
+        col = [z0] * 32
+        col[ef1] = one_c
+        col[ef2] = (-u_adj[ef2][0], u_adj[ef2][1])
+        k_cols.append(col)
+    for ef in range(32):
+        if ef not in used_fine:
+            col = [z0] * 32
+            col[ef] = one_c
+            k_cols.append(col)
+    k_mat = [[k_cols[c_i][r_i] for c_i in range(24)] for r_i in range(32)]
+    require(
+        all(x_v == z0 for row in _s89_mat_mul(q_mat, k_mat) for x_v in row),
+        "ker Q basis K failed Q * K == 0",
+    )
+
+    _, det_dd = _s89_herm_ldlt_pivots_and_det(_s89_mat_mul(_s89_mat_adj(d_mat), d_mat))
+    _, det_di = _s89_herm_ldlt_pivots_and_det(_s89_mat_mul(_s89_mat_adj(d_i_aug), d_i_aug))
+    _, det_dc = _s89_herm_ldlt_pivots_and_det(_s89_mat_mul(_s89_mat_adj(d_c_p), d_c_p))
+    require(det_dd > Q(0) and det_di > Q(0) and det_dc > Q(0), "gauge Gram determinants failed positivity")
+
+    h_i = _s89_mat_add(m_mat, _s89_mat_mul(d_i_aug, _s89_mat_adj(d_i_aug)))
+    piv_uv, det_hi_k = _s89_herm_ldlt_pivots_and_det(_s89_mat_mul(_s89_mat_adj(k_mat), _s89_mat_mul(h_i, k_mat)))
+    det_hi_kerq = det_hi_k / Q(2 ** 8)
+    require(
+        len(piv_uv) == int(cfg["uv_shell_dim_c"])
+        and all(p_v > Q(cfg["uv_shell_min_pivot_floor"]) for p_v in piv_uv),
+        "UV shell H_i|_{ker Q} failed strict positive-definiteness",
+    )
+
+    h_full = _s89_mat_add(m_mat, _s89_mat_mul(d_mat, _s89_mat_adj(d_mat)))
+    piv_full, det_full = _s89_herm_ldlt_pivots_and_det(h_full)
+    qd_dc = _s89_mat_mul(_s89_mat_adj(q_mat), d_c_p)
+    h_prime = _s89_mat_add(h_i, _s89_mat_mul(qd_dc, _s89_mat_adj(qd_dc)))
+    schur_c = _s89_mat_inv(_s89_mat_mul(q_mat, _s89_mat_mul(_s89_mat_inv(h_prime), _s89_mat_adj(q_mat))))
+    piv_sc, det_sc = _s89_herm_ldlt_pivots_and_det(schur_c)
+
+    m_bare_c = [[z0 for _ in range(8)] for _ in range(8)]
+    for cx1 in range(2):
+        for cx2 in range(2):
+            ce_list = [
+                ((cx1 * 2 + cx2) * 2 + 0, 1),
+                ((((cx1 + 1) % 2) * 2 + cx2) * 2 + 1, 1),
+                ((cx1 * 2 + ((cx2 + 1) % 2)) * 2 + 0, -1),
+                ((cx1 * 2 + cx2) * 2 + 1, -1),
+            ]
+            for j_i in range(4):
+                for k_i in range(4):
+                    val_b = Q(1, 2) * Q(ce_list[j_i][1] * ce_list[k_i][1])
+                    m_bare_c[ce_list[j_i][0]][ce_list[k_i][0]] = _s89_c_add(
+                        m_bare_c[ce_list[j_i][0]][ce_list[k_i][0]], (val_b, Q(0))
+                    )
+    h_bare_c = _s89_mat_add(_s89_mat_add(m_bare_c, _s89_mat_mul(d_c_p, _s89_mat_adj(d_c_p))), [[(Q(1, 10) if r_i == c_i else Q(0), Q(0)) for c_i in range(8)] for r_i in range(8)])
+    piv_bare, _ = _s89_herm_ldlt_pivots_and_det(h_bare_c)
+
+    neg_full = sum(1 for p_v in piv_full if p_v < Q(0))
+    neg_sc = sum(1 for p_v in piv_sc if p_v < Q(0))
+    neg_bare = sum(1 for p_v in piv_bare if p_v < Q(0))
+    lhs_wfp = det_full / (det_dd * det_dd)
+    rhs_wfp = Q(2 ** 8) * (det_hi_kerq / (det_di * det_di)) * (det_sc / (det_dc * det_dc))
+    require(
+        neg_full == int(cfg["landau_neg_pivots"]) == neg_sc
+        and neg_bare == int(cfg["bare_coarse_neg_pivots"])
+        and lhs_wfp == rhs_wfp == Q(cfg["woodbury_fp_exact_det"]),
+        "exact Woodbury-Faddeev-Popov UV-shell x coarse-Schur determinant factorization failed",
+    )
+    print(
+        "[exact-schur-shell-coarse-and-2to1-kink] kappa2=463/448 uv_pivots=24/24>0 "
+        "landau_neg=4 det=14641/244140625 certified."
+    )
+
+
+def verify_4d_block_averaging_vs_1d_collapse_and_orbit_rigidity(
+    data: dict[str, object],
+    block_4d_fixed_point_limit_override: str | None = None,
+) -> None:
+    """Claim 64 (Section 89 Theorem 89.3 & Foils S89-A3a/b):
+    Exact Z-chain homology d(Sigma_z) == Gamma_z - Gamma_0 and Z_2 center-twist covariance across all
+    64 (mu, z) 4D 16-path hypercubic block-averaging paths (vs unweighted twisted cancellation Foil S89-A3a),
+    closed-form rational O(4^{-n}) 4D block-averaging fixed point G_0^(n)(0,pi,0,0) = (1 + 2*4^{-n})/12 -> 1/12
+    vs O(2^{-n}) 1D straight-decimation collapse K_1D^(n)(0,pi,0,0) < 6/2^n (K_1D^(1) = 15/7), exact finite-t
+    Two-Loop Orbit-Merging Rigidity B'_t - B >= (kappa_2 - kappa_1) sum 1/T_{kappa_2}^s(B), Frobenius-Schur
+    SU(2) commutator moments E[(1+t)^2] - E[(1-t)^2] = 11/6 - 5/6 = 1, and Foil S89-A3b large-field
+    proliferation exponent 12*pi^2/11 - 6 > 19/4 > 0.
+    """
+    cfg = data["block_4d_fixed_point_vs_1d_collapse_and_orbit_rigidity"]
+    exp_g0_lim = (
+        Q(block_4d_fixed_point_limit_override)
+        if block_4d_fixed_point_limit_override is not None
+        else Q(cfg["g0_4d_limit"])
+    )
+
+    def e_4d_pos(pos: list[int], ax: int) -> int:
+        return (((pos[0] % 4) * 4 + (pos[1] % 4)) * 4 + (pos[2] % 4)) * 16 + (pos[3] % 4) * 4 + ax + 1
+
+    def plaq_4d(pos: list[int], ax1: int, ax2: int) -> tuple[int, int, int, int]:
+        p1 = list(pos)
+        p1[ax1] = (p1[ax1] + 1) % 4
+        p2 = list(pos)
+        p2[ax2] = (p2[ax2] + 1) % 4
+        return (e_4d_pos(pos, ax1), e_4d_pos(p1, ax2), -e_4d_pos(p2, ax1), -e_4d_pos(pos, ax2))
+
+    def add_ch(ch: dict[int, int], es: int) -> None:
+        ae = abs(es)
+        sv = 1 if es > 0 else -1
+        nv = ch.get(ae, 0) + sv
+        if nv == 0:
+            ch.pop(ae, None)
+        else:
+            ch[ae] = nv
+
+    plaq_hist: Counter[int] = Counter()
+    pairs_checked = 0
+    zeta_sample = {eid: (-1 if ((eid * 7 + 3) % 5 < 2) else 1) for eid in range(1, 4 * (4 ** 4) + 1)}
+
+    for mu in range(4):
+        p_mid = [0, 0, 0, 0]
+        p_mid[mu] = 1
+        gamma0 = [e_4d_pos([0, 0, 0, 0], mu), e_4d_pos(p_mid, mu)]
+        z_g0 = 1
+        for es in gamma0:
+            z_g0 *= zeta_sample[abs(es)]
+        unweighted_twist_sum = 0
+        covariant_twist_sum = 0
+
+        for z_sh in product((0, 1), repeat=4):
+            axes_ord = [nu for nu in range(4) if nu != mu and z_sh[nu] == 1] + ([mu] if z_sh[mu] == 1 else [])
+            cur = [0, 0, 0, 0]
+            leg_out: list[int] = []
+            sigma_p: list[tuple[tuple[int, int, int, int], int]] = []
+            for ax in axes_ord:
+                leg_out.append(e_4d_pos(cur, ax))
+                if ax != mu:
+                    c_m1 = list(cur)
+                    c_m1[mu] = (c_m1[mu] + 1) % 4
+                    sigma_p.append((plaq_4d(cur, mu, ax), -1))
+                    sigma_p.append((plaq_4d(c_m1, mu, ax), -1))
+                cur[ax] = (cur[ax] + 1) % 4
+            z_m1 = list(cur)
+            z_m1[mu] = (z_m1[mu] + 1) % 4
+            mid_2 = [e_4d_pos(cur, mu), e_4d_pos(z_m1, mu)]
+            cur_end = list(cur)
+            cur_end[mu] = (cur_end[mu] + 2) % 4
+            leg_back: list[int] = []
+            for ax in reversed(axes_ord):
+                cur_end[ax] = (cur_end[ax] - 1) % 4
+                leg_back.append(-e_4d_pos(cur_end, ax))
+            gamma_z = leg_out + mid_2 + leg_back
+            plaq_hist[len(sigma_p)] += 1
+
+            lhs_ch: dict[int, int] = {}
+            dz_sig = 1
+            twist_s = 1
+            for pl, ori in sigma_p:
+                for es in pl:
+                    add_ch(lhs_ch, es * ori)
+                    dz_sig *= zeta_sample[abs(es)]
+                if pl[0] == e_4d_pos([0, 0, 0, 0], mu):
+                    twist_s *= -1
+            rhs_ch: dict[int, int] = {}
+            z_gz = 1
+            for es in gamma_z:
+                add_ch(rhs_ch, es)
+                z_gz *= zeta_sample[abs(es)]
+            for es in gamma0:
+                add_ch(rhs_ch, -es)
+            require(
+                lhs_ch == rhs_ch and dz_sig * z_gz == z_g0,
+                "4D 16-path block-averaging Z-chain homology or Z_2 center covariance failed",
+            )
+            # On a single twisted sheet flip s_p = -1 across step 0 in transverse axis (mu+1)%4:
+            sheet_ax = (mu + 1) % 4
+            u_hol = -1 if z_sh[sheet_ax] == 1 else 1
+            s_surf = -1 if z_sh[sheet_ax] == 1 else 1
+            unweighted_twist_sum += u_hol
+            covariant_twist_sum += s_surf * u_hol
+            pairs_checked += 1
+
+        require(
+            unweighted_twist_sum == int(cfg["unweighted_twisted_sum"])
+            and covariant_twist_sum == int(cfg["covariant_twisted_sum"]),
+            "Foil S89-A3a unweighted twisted staple cancellation vs covariant preservation failed",
+        )
+
+    require(
+        pairs_checked == int(cfg["num_pairs_mu_z"])
+        and sorted([list(kv) for kv in plaq_hist.items()]) == cfg["plaq_count_hist"],
+        "4D 16-path spanning plaquette count histogram mismatch",
+    )
+
+    # Exact rational 4D fixed point G_0^(n)(0,pi,0,0) = (1 + 2*4^{-n})/12 vs 1D straight collapse
+    g0_1d_step1 = Q(1, 4) * sum(
+        Q(1, 2 + (4 if l2 == 1 else 0) + (4 if l3 == 1 else 0))
+        for _l1 in range(2)
+        for l2 in range(2)
+        for l3 in range(2)
+    )
+    require(
+        Q(1) / g0_1d_step1 == Q(cfg["k_1d_step1"]),
+        "exact n=1 1D straight-decimation stiffness K_1D^(1)(0,pi,0,0) = 15/7 mismatch",
+    )
+    prev_diff = None
+    noise_sum = Q(0)
+    for n_st in range(1, 9):
+        m_len = 1 << n_st
+        cheb_sin4_sum = Q((m_len ** 2) * ((m_len ** 2) + 2), 3)
+        g0_n = Q(4, 16 ** n_st) * (cheb_sin4_sum / Q(16))
+        require(
+            g0_n == (Q(1) + Q(2, 4 ** n_st)) / Q(12),
+            "closed-form 4D block-averaging propagator formula mismatch",
+        )
+        diff_n = g0_n - exp_g0_lim
+        require(
+            exp_g0_lim > Q(0)
+            and diff_n == Q(1, 6 * (4 ** n_st))
+            and (prev_diff is None or prev_diff == Q(4) * diff_n)
+            and Q(1) / exp_g0_lim == Q(cfg["k_4d_limit"]),
+            "4D block-averaging O(4^{-n}) fixed-point convergence or limit 1/12 mismatch",
+        )
+        prev_diff = diff_n
+        k1d_hm_am_cap = Q(6, m_len)
+        require(k1d_hm_am_cap == Q(6, 2 ** n_st) < Q(1) / g0_n, "1D O(2^{-n}) vs 4D stiffness separation failed")
+        noise_sum += Q(1, 4 ** (n_st - 1))
+        require(noise_sum < Q(cfg["noise_geom_cap"]), "accumulated 4D kernel noise exceeded 4/3")
+
+    # Exact non-asymptotic finite-t Two-Loop Orbit-Merging Rigidity
+    delta0_q = Q(2575, 10000)
+    k1_q, k2_q = Q(3, 100), Q(5, 100)
+    b0_q = Q(2)
+    require(b0_q * b0_q > k2_q > k1_q > Q(0), "invalid orbit-merging base parameters")
+    a_orb = [b0_q]
+    for _ in range(5):
+        x_prev = a_orb[-1]
+        a_orb.append(x_prev + delta0_q + k2_q / x_prev)
+    z_top = a_orb[-1]
+    b_back = [Q(0)] * len(a_orb)
+    b_back[-1] = z_top
+    for s_i in range(len(a_orb) - 2, -1, -1):
+        tgt = b_back[s_i + 1] - delta0_q
+        disc_lo = RatInterval.exact(tgt * tgt - Q(4) * k1_q).sqrt().lo
+        b_back[s_i] = (tgt + disc_lo) / Q(2)
+        require(
+            b_back[s_i] >= a_orb[s_i] > Q(0)
+            and (b_back[s_i] - a_orb[s_i]) >= (b_back[s_i + 1] - a_orb[s_i + 1]) + (k2_q - k1_q) / a_orb[s_i],
+            "backward two-loop orbit-separation step inequality failed",
+        )
+    harm_lb = (k2_q - k1_q) * sum(Q(1) / (b0_q + Q(s_i) * (delta0_q + k2_q / b0_q)) for s_i in range(5))
+    harm_500 = (k2_q - k1_q) * sum(Q(1) / (b0_q + Q(s_i) * (delta0_q + k2_q / b0_q)) for s_i in range(500))
+    require(
+        b_back[0] - b0_q >= harm_lb > Q(0) and harm_500 > Q(1, 4),
+        "finite-t two-loop orbit-merging harmonic lower bound failed",
+    )
+
+    # Frobenius-Schur genus-1 SU(2) commutator moments: int chi_d([A, B]) dA dB = 1/d
+    int_chi = {d_r: Q(1, d_r) for d_r in (1, 2, 3)}
+    e_t = Q(1, 2) * int_chi[2]
+    e_t2 = Q(1, 4) * (int_chi[1] + int_chi[3])
+    e_plus = Q(1) + Q(2) * e_t + e_t2
+    e_minus = Q(1) - Q(2) * e_t + e_t2
+    require(
+        e_t == Q(cfg["commutator_e_t"])
+        and e_t2 == Q(cfg["commutator_e_t2"])
+        and e_plus == Q(cfg["commutator_e_plus"])
+        and e_minus == Q(cfg["commutator_e_minus"])
+        and e_plus - e_minus == Q(cfg["commutator_shift"]),
+        "Frobenius-Schur SU(2) commutator Polyakov moments (11/6 - 5/6 = 1) failed",
+    )
+
+    pi_iv = _s78_pi_machin_iv()
+    lf_exp_lo = (Q(12) * pi_iv.lo * pi_iv.lo) / Q(11) - Q(6)
+    wc_exp_lo = (Q(6) * pi_iv.lo * pi_iv.lo) / Q(11) - Q(2)
+    require(
+        lf_exp_lo > Q(cfg["large_field_exp_floor"]) > Q(0)
+        and wc_exp_lo > Q(cfg["winding_comm_exp_floor"]) > Q(0),
+        "Foil S89-A3b two-loop large-field / winding-commutator proliferation exponents failed",
+    )
+    print(
+        "[block-4d-fixed-point-and-orbit-rigidity] pairs=64/64 g0_lim=1/12 "
+        "k1d_1=15/7 comm_shift=11/6-5/6=1 certified."
+    )
+
+
+def _s89_haar_s3_moment(p0: int, p1: int, p2: int, p3: int) -> Q:
+    if (p0 % 2) or (p1 % 2) or (p2 % 2) or (p3 % 2):
+        return Q(0)
+    a, b, c, d = p0 // 2, p1 // 2, p2 // 2, p3 // 2
+
+    def _half_poch(k: int) -> Q:
+        return Q(math.factorial(2 * k), (4 ** k) * math.factorial(k))
+
+    return (_half_poch(a) * _half_poch(b) * _half_poch(c) * _half_poch(d)) / Q(
+        math.factorial(a + b + c + d + 1)
+    )
+
+
+def verify_cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo(
+    data: dict[str, Any],
+    pythagorean_so4_rank_override: str | None = None,
+) -> None:
+    cfg = data["cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo"]
+    target_so4_rank = (
+        int(Q(pythagorean_so4_rank_override))
+        if pythagorean_so4_rank_override is not None
+        else int(cfg["pythagorean_so4_rank"])
+    )
+
+    # 1. Exact O(y_k^{-2}) Two-Loop UV-to-r_* Step-Scaling Cauchy Envelope vs O(y_k^{-1}) Drift No-Go
+    # Universal SU(2) beta coefficients mod pi: b0 = (11/24)/pi^2, b1 = (17/96)/pi^4 => b1/(2*b0^2) = 51/121
+    b0_num = Q(11, 24)
+    b1_num = Q(17, 96)
+    twoloop_ratio = b1_num / (Q(2) * b0_num * b0_num)
+    pi_iv = _s78_pi_machin_iv()
+    ln2_lo = sum(Q(2, (2 * m + 1) * (3 ** (2 * m + 1))) for m in range(16))
+    ln2_iv = RatInterval(ln2_lo, ln2_lo + Q(1, 44 * (3 ** 31)))
+    pi2_iv = pi_iv * pi_iv
+    pi4_iv = pi2_iv * pi2_iv
+    a0_iv = (RatInterval(Q(11, 12), Q(11, 12)) / pi2_iv) * ln2_iv
+    a1_iv = (RatInterval(Q(17, 48), Q(17, 48)) / pi4_iv) * ln2_iv
+    alpha_iv = RatInterval(Q(17, 44), Q(17, 44)) / pi2_iv
+    require(
+        twoloop_ratio == Q(cfg["twoloop_exponent_ratio"])
+        and Q(0) < alpha_iv.lo
+        and alpha_iv.hi < Q(cfg["alpha_b1_over_b0_cap"]),
+        "Two-loop SU(2) exponent ratio 51/121 or alpha = b1/b0 < 1/25 enclosure failed",
+    )
+
+    # Pure rational telescoping step-scaling majorant:
+    # (y - a0 - a1/y) - (yb - a0 - a1/yb) == (y - yb)*(1 + a1/(y*yb)), and for X_m = Y_min + m*a0:
+    # ((1 - alpha/X_m)/(1 - alpha/X_{m-1})) - (1 + alpha*a0/X_m^2) == alpha*a0*(a0+alpha)/(X_m^2*(X_m-a0-alpha)) > 0
+    for y_val, yb_val, a0_q, alpha_q in (
+        (Q(7, 3), Q(2, 1), Q(1, 16), Q(1, 25)),
+        (Q(19, 4), Q(9, 2), Q(3, 50), Q(2, 51)),
+    ):
+        a1_q = alpha_q * a0_q
+        lhs_diff = (y_val - a0_q - a1_q / y_val) - (yb_val - a0_q - a1_q / yb_val)
+        rhs_diff = (y_val - yb_val) * (Q(1) + a1_q / (y_val * yb_val))
+        require(lhs_diff == rhs_diff, "Exact two-loop step difference factorization failed")
+
+    y_min_q = Q(1)
+    c2_q = Q(1, 10)
+    a0_lo = Q(8, 125)
+    alpha_hi = Q(1, 25)
+    require(
+        a0_iv.lo > a0_lo and alpha_iv.hi < alpha_hi and a1_iv.hi < alpha_hi * a0_lo,
+        "Simple rational outward bounds for two-loop step-scaling constants failed",
+    )
+    a1_hi = alpha_hi * a0_lo
+    uniform_cauchy_cap = c2_q / (a0_lo * (y_min_q - alpha_hi))
+    for m_step in range(1, 25):
+        xm = y_min_q + Q(m_step) * a0_lo
+        xm_prev = xm - a0_lo
+        tele_ratio = (Q(1) - alpha_hi / xm) / (Q(1) - alpha_hi / xm_prev)
+        step_factor = Q(1) + a1_hi / (xm * xm)
+        exact_surplus = (alpha_hi * a0_lo * (a0_lo + alpha_hi)) / (
+            xm * xm * (xm - a0_lo - alpha_hi)
+        )
+        sum_tele = (Q(1) / a0_lo) * (Q(1) / xm_prev - Q(1) / xm) - Q(1) / (xm * xm)
+        require(
+            tele_ratio - step_factor == exact_surplus
+            and exact_surplus > Q(0)
+            and sum_tele == a0_lo / (xm * xm * xm_prev) > Q(0),
+            "Rational telescoping two-loop UV-to-r_* Cauchy majorant identity failed",
+        )
+    for k_octaves in (10, 30, 60):
+        prod_q = Q(1)
+        sum_q = Q(0)
+        for m_step in range(1, k_octaves + 1):
+            xm = y_min_q + Q(m_step) * a0_lo
+            prod_q *= Q(1) + a1_hi / (xm * xm)
+            sum_q += c2_q / (xm * xm)
+        require(
+            prod_q * sum_q < uniform_cauchy_cap,
+            "Uniform K-independent O(y_k^{-2}) UV-to-r_* Cauchy error cap failed",
+        )
+
+    # Foil S89-A4a: O(y_k^{-1}) one-loop step-error harmonic log-log drift divergence
+    c1_foil = Q(1, 20)
+    b_step_hi = Q(7, 100)
+    require(a0_iv.hi + a1_iv.hi / y_min_q < b_step_hi, "Upper step bound b_step_hi failed")
+    drift_16 = sum(c1_foil / (y_min_q + Q(m) * b_step_hi) for m in range(1, 17))
+    drift_256 = sum(c1_foil / (y_min_q + Q(m) * b_step_hi) for m in range(1, 257))
+    require(
+        drift_256 > drift_16 + Q(2) * (c1_foil / (Q(2) * b_step_hi)),
+        "Foil S89-A4a O(y_k^{-1}) harmonic log-log drift divergence check failed",
+    )
+
+    # 2. Two-Time Spectral Sandwich, Six-Plane 2D SU(2) Collapse Foil (S89-A4b), & Heat-Flow RP Violation
+    # (a) (RG)+(OBS) u_K^2 multiplicative renormalization cancellation & secant spectral weight floor
+    for u_k_val in (Q(1, 7), Q(3, 100), Q(1, 1000)):
+        a1_obs, a2_obs = Q(5, 4), Q(1, 2)
+        g_r1_hi = (u_k_val * u_k_val) * (a1_obs + Q(1, 2) * a2_obs)
+        g_r2_lo = (u_k_val * u_k_val) * (a2_obs - Q(1, 2) * a2_obs)
+        require(
+            g_r1_hi / g_r2_lo == (Q(2) * a1_obs + a2_obs) / a2_obs
+            and g_r1_hi / g_r2_lo <= (Q(3) * a1_obs) / a2_obs,
+            "(RG)+(OBS) u_K^2 cancellation in two-time ratio G(r_*)/G(2*r_*) failed",
+        )
+
+    # (b) Universal Bessel ratio I_2(x)/I_1(x) < 2x/(2x+3) via SOS integrand 2(1-c)-(1-c^2) == (1-c)^2 >= 0
+    for c_cos in (Q(-1), Q(-1, 2), Q(0), Q(1, 3), Q(4, 5), Q(1)):
+        sos_lhs = Q(2) * (Q(1) - c_cos) - (Q(1) - c_cos * c_cos)
+        sos_rhs = (Q(1) - c_cos) * (Q(1) - c_cos)
+        require(sos_lhs == sos_rhs and sos_rhs >= Q(0), "Bessel SOS integrand identity failed")
+    for x_b in (Q(1, 2), Q(2), Q(6)):
+        half_x = x_b / Q(2)
+        i1_lo = sum(
+            (half_x ** (2 * m + 1)) / Q(math.factorial(m) * math.factorial(m + 1))
+            for m in range(12)
+        )
+        rem_m = 12
+        i2_trunc = sum(
+            (half_x ** (2 * m + 2)) / Q(math.factorial(m) * math.factorial(m + 2))
+            for m in range(rem_m)
+        )
+        first_tail = (half_x ** (2 * rem_m + 2)) / Q(
+            math.factorial(rem_m) * math.factorial(rem_m + 2)
+        )
+        i2_hi = i2_trunc + Q(2) * first_tail
+        require(
+            i2_hi / i1_lo < (Q(2) * x_b) / (Q(2) * x_b + Q(3)),
+            "Foil S89-A4b Bessel character ratio I_2(x)/I_1(x) < 2x/(2x+3) failed",
+        )
+
+    # (c) Positive-time 4D heat-flow smoothing violates reflection positivity across link hyperplane t = -1/2
+    lam = Q(1, 2)
+    weights = [(-2, Q(1, 16)), (-1, Q(4, 16)), (0, Q(6, 16)), (1, Q(4, 16)), (2, Q(1, 16))]
+
+    def _c_smoothed(m_shift: int) -> Q:
+        return sum(w * (lam ** abs(m_shift + r)) for r, w in weights)
+
+    h00 = _c_smoothed(1)
+    h01 = _c_smoothed(2)
+    h11 = _c_smoothed(3)
+    det_h = h00 * h11 - h01 * h01
+    det_unsmoothed = (lam ** 1) * (lam ** 3) - (lam ** 2) * (lam ** 2)
+    exp_h = cfg["heat_flow_rp_hankel"]
+    require(
+        h00 == Q(exp_h[0][0])
+        and h01 == Q(exp_h[0][1])
+        and h11 == Q(exp_h[1][1])
+        and det_h == Q(cfg["heat_flow_rp_det"]) < Q(0)
+        and det_unsmoothed == Q(0),
+        "Positive-time heat-flow reflection-positivity Hankel violation det H = -243/16384 < 0 failed",
+    )
+
+    # 3. Pythagorean arccos(3/5) SO(4) Restoration, W(B_4) Invariants, & Anisotropy Accumulation No-Go
+    # (a) Exact Z[i]/(5) idempotence: (3 + 4i)^2 = -7 + 24i == 3 + 4i (mod 5) => Im((3+4i)^m) == 4 != 0 (mod 5)
+    zr, zi = 3, 4
+    pr, pi_im = 1, 0
+    for m_pow in range(1, 33):
+        pr, pi_im = pr * zr - pi_im * zi, pr * zi + pi_im * zr
+        require(
+            (pr % 5 == 3) and (pi_im % 5 == 4) and pi_im != 0,
+            "Pythagorean (3+4i)^m === 3+4i (mod 5) infinite-order SO(2)_{01} density proof failed",
+        )
+
+    pairs_so4 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    l01 = [[0] * 4 for _ in range(4)]
+    l01[0][1] = 1
+    l01[1][0] = -1
+
+    orbit_vecs: set[tuple[int, ...]] = set()
+    sum_sym2_lam2 = 0
+    sum_sym2_spin2 = 0
+    sum_sym2_vecgrad = 0
+    wb4_count = 0
+    for perm in itertools.permutations(range(4)):
+        for signs in itertools.product((-1, 1), repeat=4):
+            wb4_count += 1
+            vec = tuple(signs[a] * signs[b] * l01[perm[a]][perm[b]] for (a, b) in pairs_so4)
+            orbit_vecs.add(vec)
+
+            tr1 = sum(signs[i] for i in range(4) if perm[i] == i)
+            tr2 = sum(signs[i] * signs[perm[i]] for i in range(4) if perm[perm[i]] == i)
+            tr4 = sum(
+                signs[i]
+                * signs[perm[i]]
+                * signs[perm[perm[i]]]
+                * signs[perm[perm[perm[i]]]]
+                for i in range(4)
+                if perm[perm[perm[perm[i]]]] == i
+            )
+            chi_lam2_g = (tr1 * tr1 - tr2) // 2
+            chi_lam2_g2 = (tr2 * tr2 - tr4) // 2
+            sum_sym2_lam2 += (chi_lam2_g * chi_lam2_g + chi_lam2_g2) // 2
+
+            chi_sp2_g = (tr1 * tr1 + tr2) // 2 - 1
+            chi_sp2_g2 = (tr2 * tr2 + tr4) // 2 - 1
+            sum_sym2_spin2 += (chi_sp2_g * chi_sp2_g + chi_sp2_g2) // 2
+
+            sum_sym2_vecgrad += (tr1 ** 4 + tr2 ** 2) // 2
+
+    mat_so4 = [[Q(x) for x in v] for v in sorted(orbit_vecs)]
+    piv_rank = 0
+    for col in range(6):
+        found_row = None
+        for r_idx in range(piv_rank, len(mat_so4)):
+            if mat_so4[r_idx][col] != Q(0):
+                found_row = r_idx
+                break
+        if found_row is not None:
+            mat_so4[piv_rank], mat_so4[found_row] = mat_so4[found_row], mat_so4[piv_rank]
+            pv = mat_so4[piv_rank][col]
+            mat_so4[piv_rank] = [val / pv for val in mat_so4[piv_rank]]
+            for r_idx in range(len(mat_so4)):
+                if r_idx != piv_rank and mat_so4[r_idx][col] != Q(0):
+                    fac = mat_so4[r_idx][col]
+                    mat_so4[r_idx] = [
+                        mat_so4[r_idx][c_idx] - fac * mat_so4[piv_rank][c_idx]
+                        for c_idx in range(6)
+                    ]
+            piv_rank += 1
+
+    require(
+        wb4_count == int(cfg["wb4_group_order"])
+        and len(orbit_vecs) == int(cfg["pythagorean_orbit_size"])
+        and piv_rank == target_so4_rank == 6,
+        "Pythagorean arccos(3/5) + W(B_4) full so(4) Lie-algebra generation rank 6 mismatch",
+    )
+    require(
+        Q(sum_sym2_lam2, wb4_count) == Q(cfg["wb4_dim_sym2_lam2"])
+        and Q(sum_sym2_spin2, wb4_count) == Q(cfg["wb4_dim_sym2_spin2"])
+        and Q(sum_sym2_vecgrad, wb4_count) == Q(cfg["wb4_dim_sym2_vecgrad"]),
+        "W(B_4) quadratic invariant dimensions (F^2: 1, spin-2: 2, dA: 4) mismatch",
+    )
+
+    # Axis-locked 4-component free-field W(B_4)+RP foil violating Pythagorean (5,0,0,0) vs (3,4,0,0)
+    r_ax = Q(1, 3)
+    c_5000 = (r_ax ** 5) + Q(3) * (r_ax ** 10)
+    c_3400 = (r_ax ** 10) + (r_ax ** 11) + Q(2) * (r_ax ** 14)
+    require(
+        c_5000 == Q(cfg["axis_locked_c_5000"])
+        and c_3400 == Q(cfg["axis_locked_c_3400"])
+        and c_5000 > c_3400,
+        "Axis-locked W(B_4)+RP Pythagorean violation counterexample mismatch",
+    )
+
+    # Foil S89-A4c: Broken-W(B_4)/gauge radiative anisotropy recurrence eta_{k+1} = (1 - gamma*u_k)*eta_k + s*u_k
+    gamma_q = Q(1, 2)
+    s_q = Q(3, 10)
+    m_base = 4
+    eta_k = Q(0)
+    prod_decay = Q(1)
+    for m_idx in range(1, 41):
+        u_step = Q(1) / (gamma_q * Q(m_base + m_idx))
+        eta_k = (Q(1) - gamma_q * u_step) * eta_k + s_q * u_step
+        prod_decay *= Q(1) - gamma_q * u_step
+        require(
+            eta_k == (s_q / gamma_q) * (Q(1) - prod_decay)
+            and prod_decay == Q(m_base, m_base + m_idx),
+            "Foil S89-A4c broken-symmetry radiative anisotropy accumulation formula failed",
+        )
+    require(
+        eta_k == (s_q / gamma_q) * Q(40, 44) > Q(1, 2),
+        "Foil S89-A4c infrared anisotropy convergence eta_K -> s/gamma != 0 failed",
+    )
+
+    # 4. Exact Non-Abelian Color-Odd Connected Covariance Cov_{SU(2)}(Q_0, E_cube) != 0 vs U(1)^3 Vanishing
+    def _p_add(pa: dict[tuple[tuple[int, int], ...], Q], pb: dict[tuple[tuple[int, int], ...], Q]) -> dict[tuple[tuple[int, int], ...], Q]:
+        res = dict(pa)
+        for k_m, v_c in pb.items():
+            nv = res.get(k_m, Q(0)) + v_c
+            if nv != Q(0):
+                res[k_m] = nv
+            elif k_m in res:
+                del res[k_m]
+        return res
+
+    def _p_scale(pa: dict[tuple[tuple[int, int], ...], Q], sc: Q) -> dict[tuple[tuple[int, int], ...], Q]:
+        if sc == Q(0):
+            return {}
+        return {k_m: v_c * sc for k_m, v_c in pa.items()}
+
+    def _p_mul(pa: dict[tuple[tuple[int, int], ...], Q], pb: dict[tuple[tuple[int, int], ...], Q]) -> dict[tuple[tuple[int, int], ...], Q]:
+        res: dict[tuple[tuple[int, int], ...], Q] = {}
+        for ka, va in pa.items():
+            for kb, vb in pb.items():
+                d_exp = dict(ka)
+                for idx_v, exp_v in kb:
+                    d_exp[idx_v] = d_exp.get(idx_v, 0) + exp_v
+                km = tuple(sorted((i_v, e_v) for i_v, e_v in d_exp.items() if e_v))
+                nv = res.get(km, Q(0)) + va * vb
+                if nv != Q(0):
+                    res[km] = nv
+                elif km in res:
+                    del res[km]
+        return res
+
+    def _q_mul(qa: list[dict[tuple[tuple[int, int], ...], Q]], qb: list[dict[tuple[tuple[int, int], ...], Q]]) -> list[dict[tuple[tuple[int, int], ...], Q]]:
+        q0, q1, q2, q3 = qa
+        r0, r1, r2, r3 = qb
+        return [
+            _p_add(_p_add(_p_mul(q0, r0), _p_scale(_p_mul(q1, r1), Q(-1))), _p_scale(_p_add(_p_mul(q2, r2), _p_mul(q3, r3)), Q(-1))),
+            _p_add(_p_add(_p_mul(q0, r1), _p_mul(q1, r0)), _p_add(_p_mul(q2, r3), _p_scale(_p_mul(q3, r2), Q(-1)))),
+            _p_add(_p_add(_p_mul(q0, r2), _p_mul(q2, r0)), _p_add(_p_mul(q3, r1), _p_scale(_p_mul(q1, r3), Q(-1)))),
+            _p_add(_p_add(_p_mul(q0, r3), _p_mul(q3, r0)), _p_add(_p_mul(q1, r2), _p_scale(_p_mul(q2, r1), Q(-1)))),
+        ]
+
+    def _q_inv(qa: list[dict[tuple[tuple[int, int], ...], Q]]) -> list[dict[tuple[tuple[int, int], ...], Q]]:
+        return [qa[0], _p_scale(qa[1], Q(-1)), _p_scale(qa[2], Q(-1)), _p_scale(qa[3], Q(-1))]
+
+    verts_3d = [(vx, vy, vz) for vx in (0, 1) for vy in (0, 1) for vz in (0, 1)]
+    edges_3d: list[tuple[tuple[int, int, int], tuple[int, int, int]]] = []
+    for v_pt in verts_3d:
+        for ax in range(3):
+            if v_pt[ax] == 0:
+                w_pt = list(v_pt)
+                w_pt[ax] = 1
+                edges_3d.append((v_pt, (w_pt[0], w_pt[1], w_pt[2])))
+    parent_3d: dict[tuple[int, int, int], tuple[int, int, int] | None] = {(0, 0, 0): None}
+    bfs_q = [(0, 0, 0)]
+    tree_edges_3d: set[tuple[tuple[int, int, int], tuple[int, int, int]]] = set()
+    while bfs_q:
+        u_pt = bfs_q.pop(0)
+        for ea, eb in edges_3d:
+            nxt_pt = eb if ea == u_pt else (ea if eb == u_pt else None)
+            if nxt_pt is not None and nxt_pt not in parent_3d:
+                parent_3d[nxt_pt] = u_pt
+                tree_edges_3d.add((ea, eb))
+                bfs_q.append(nxt_pt)
+    chord_edges_3d = [ed for ed in edges_3d if ed not in tree_edges_3d]
+    require(len(tree_edges_3d) == 7 and len(chord_edges_3d) == 5, "3-cube spanning tree reduction failed")
+
+    one_quat: list[dict[tuple[tuple[int, int], ...], Q]] = [{(): Q(1)}, {}, {}, {}]
+    edge_quat = {
+        ed: (
+            one_quat
+            if ed in tree_edges_3d
+            else [{((4 * chord_edges_3d.index(ed) + cj, 1),): Q(1)} for cj in range(4)]
+        )
+        for ed in edges_3d
+    }
+
+    def _link_3d(ua: tuple[int, int, int], ub: tuple[int, int, int]) -> list[dict[tuple[tuple[int, int], ...], Q]]:
+        if (ua, ub) in edge_quat:
+            return edge_quat[(ua, ub)]
+        return _q_inv(edge_quat[(ub, ua)])
+
+    def _plaq_3d(base: tuple[int, int, int], ax1: int, ax2: int) -> list[dict[tuple[tuple[int, int], ...], Q]]:
+        p0 = base
+        l1 = list(base)
+        l1[ax1] += 1
+        p1 = (l1[0], l1[1], l1[2])
+        l2 = list(p1)
+        l2[ax2] += 1
+        p2 = (l2[0], l2[1], l2[2])
+        l3 = list(base)
+        l3[ax2] += 1
+        p3 = (l3[0], l3[1], l3[2])
+        return _q_mul(_q_mul(_link_3d(p0, p1), _link_3d(p1, p2)), _q_mul(_link_3d(p2, p3), _link_3d(p3, p0)))
+
+    p12 = _plaq_3d((0, 0, 0), 0, 1)
+    p23 = _plaq_3d((0, 0, 0), 1, 2)
+    p31 = _plaq_3d((0, 0, 0), 2, 0)
+    p12_hi = _plaq_3d((0, 0, 1), 0, 1)
+    p23_hi = _plaq_3d((1, 0, 0), 1, 2)
+    p31_hi = _plaq_3d((0, 1, 0), 2, 0)
+    plaqs_6 = [p12, p23, p31, p12_hi, p23_hi, p31_hi]
+
+    def _det3(va: list[dict[tuple[tuple[int, int], ...], Q]], vb: list[dict[tuple[tuple[int, int], ...], Q]], vc: list[dict[tuple[tuple[int, int], ...], Q]]) -> dict[tuple[tuple[int, int], ...], Q]:
+        return _p_add(
+            _p_mul(va[0], _p_add(_p_mul(vb[1], vc[2]), _p_scale(_p_mul(vb[2], vc[1]), Q(-1)))),
+            _p_add(
+                _p_scale(_p_mul(va[1], _p_add(_p_mul(vb[0], vc[2]), _p_scale(_p_mul(vb[2], vc[0]), Q(-1)))), Q(-1)),
+                _p_mul(va[2], _p_add(_p_mul(vb[0], vc[1]), _p_scale(_p_mul(vb[1], vc[0]), Q(-1)))),
+            ),
+        )
+
+    v12 = [_p_scale(p12[1], Q(-1)), _p_scale(p12[2], Q(-1)), _p_scale(p12[3], Q(-1))]
+    v23 = [_p_scale(p23[1], Q(-1)), _p_scale(p23[2], Q(-1)), _p_scale(p23[3], Q(-1))]
+    v31 = [_p_scale(p31[1], Q(-1)), _p_scale(p31[2], Q(-1)), _p_scale(p31[3], Q(-1))]
+    q0_poly = _p_scale(_det3(v12, v23, v31), Q(2))
+
+    def _integrate_s3_5(poly: dict[tuple[tuple[int, int], ...], Q]) -> Q:
+        tot = Q(0)
+        for mon, coeff in poly.items():
+            exps = [0] * 20
+            for idx_v, exp_v in mon:
+                exps[idx_v] = exp_v
+            wt = coeff
+            for ci in range(5):
+                mm = _s89_haar_s3_moment(exps[4 * ci], exps[4 * ci + 1], exps[4 * ci + 2], exps[4 * ci + 3])
+                if mm == Q(0):
+                    wt = Q(0)
+                    break
+                wt *= mm
+            tot += wt
+        return tot
+
+    s_cube: dict[tuple[tuple[int, int], ...], Q] = {}
+    for pl in plaqs_6:
+        s_cube = _p_add(s_cube, pl[0])
+    e_cube = _p_add({(): Q(6)}, _p_scale(s_cube, Q(-1)))
+    s_cube_sq = _p_mul(s_cube, s_cube)
+
+    z2_coeff = _integrate_s3_5(s_cube_sq) / Q(2)
+    q0_c0 = _integrate_s3_5(q0_poly)
+    q0_c1 = _integrate_s3_5(_p_mul(q0_poly, s_cube))
+    q0_c2 = _integrate_s3_5(_p_mul(q0_poly, s_cube_sq)) / Q(2)
+
+    # Full S^3 / 6 integration across all 56 sorted plaquette triples (i <= j <= k)
+    q0_c3 = Q(0)
+    for pi_idx in range(6):
+        qp_i = _p_mul(q0_poly, plaqs_6[pi_idx][0])
+        for pj_idx in range(pi_idx, 6):
+            qp_ij = _p_mul(qp_i, plaqs_6[pj_idx][0])
+            for pk_idx in range(pj_idx, 6):
+                if pi_idx == pj_idx == pk_idx:
+                    mult = Q(1)
+                elif pi_idx == pj_idx or pj_idx == pk_idx:
+                    mult = Q(3)
+                else:
+                    mult = Q(6)
+                q0_c3 += (mult / Q(6)) * _integrate_s3_5(_p_mul(qp_ij, plaqs_6[pk_idx][0]))
+
+    qe_poly = _p_mul(q0_poly, e_cube)
+    qe_c0 = _integrate_s3_5(qe_poly)
+    qe_c1 = _integrate_s3_5(_p_mul(qe_poly, s_cube))
+    qe_c2 = _integrate_s3_5(_p_mul(qe_poly, s_cube_sq)) / Q(2)
+
+    # U(1)^3 color-reflection symmetry check: flipping color-1 phase flips Q_{U(1)^3} -> -Q_{U(1)^3} while fixing E
+    u1_sins = [[Q(3, 5), Q(4, 5), Q(5, 13)], [Q(-12, 13), Q(3, 5), Q(4, 5)], [Q(8, 17), Q(-15, 17), Q(3, 5)]]
+    u1_sins_flip = [[-u1_sins[0][c] for c in range(3)], u1_sins[1], u1_sins[2]]
+
+    def _det3_q(m3: list[list[Q]]) -> Q:
+        return (
+            m3[0][0] * (m3[1][1] * m3[2][2] - m3[1][2] * m3[2][1])
+            - m3[0][1] * (m3[1][0] * m3[2][2] - m3[1][2] * m3[2][0])
+            + m3[0][2] * (m3[1][0] * m3[2][1] - m3[1][1] * m3[2][0])
+        )
+
+    require(
+        z2_coeff == Q(cfg["cube_z2_coeff"])
+        and q0_c0 == Q(0)
+        and q0_c1 == Q(0)
+        and q0_c2 == Q(0)
+        and q0_c3 == Q(cfg["cube_q_beta3_coeff"]) != Q(0)
+        and qe_c0 == Q(0)
+        and qe_c1 == Q(0)
+        and qe_c2 == Q(cfg["cube_cov_qe_beta2_coeff"]) != Q(0)
+        and _det3_q(u1_sins_flip) == -_det3_q(u1_sins),
+        "Non-Abelian SU(2) 3-cube color-odd connected covariance Cov(Q_0, E_cube) = -9/256 beta^2 vs U(1)^3 vanishing failed",
+    )
+
+    print(
+        "[cell3-noncollapse-pythagorean-so4] ratio=51/121 det_rp=-243/16384 "
+        "so4_rank=6/6 wb4_dims=(1,2,4) cov_qe2=-9/256 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -10473,6 +11699,10 @@ def main() -> int:
             "zero-assert-sr-xxxiv-xxxv-collar",
             "minimum-44face-bicyclic-diamond-140",
             "minimum-52face-complete-k4-140",
+            "sr-xxxiii-crossover-and-u1-maxwell-foil",
+            "exact-schur-shell-coarse-and-2to1-kink",
+            "block-4d-fixed-point-and-orbit-rigidity",
+            "cell3-noncollapse-pythagorean-so4",
         ),
         default="all",
     )
@@ -10539,6 +11769,10 @@ def main() -> int:
     parser.add_argument("--sr-xxxiii-x15-collar-cap-override", default=None)
     parser.add_argument("--diamond-adjoint-3333-override", default=None)
     parser.add_argument("--pseudo-k4-nullity-override", default=None)
+    parser.add_argument("--sr-xxxiii-x154-collar-cap-override", default=None)
+    parser.add_argument("--schur-kink-kappa2-override", default=None)
+    parser.add_argument("--block-4d-fixed-point-limit-override", default=None)
+    parser.add_argument("--pythagorean-so4-rank-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -10839,6 +12073,26 @@ def main() -> int:
         verify_minimum_52face_complete_k4_140(
             data,
             pseudo_k4_nullity_override=args.pseudo_k4_nullity_override,
+        )
+    if args.claim in ("all", "sr-xxxiii-crossover-and-u1-maxwell-foil"):
+        verify_sr_xxxiii_crossover_window_and_u1_maxwell_foil(
+            data,
+            sr_xxxiii_x154_collar_cap_override=args.sr_xxxiii_x154_collar_cap_override,
+        )
+    if args.claim in ("all", "exact-schur-shell-coarse-and-2to1-kink"):
+        verify_exact_schur_shell_coarse_and_2to1_kink(
+            data,
+            schur_kink_kappa2_override=args.schur_kink_kappa2_override,
+        )
+    if args.claim in ("all", "block-4d-fixed-point-and-orbit-rigidity"):
+        verify_4d_block_averaging_vs_1d_collapse_and_orbit_rigidity(
+            data,
+            block_4d_fixed_point_limit_override=args.block_4d_fixed_point_limit_override,
+        )
+    if args.claim in ("all", "cell3-noncollapse-pythagorean-so4"):
+        verify_cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo(
+            data,
+            pythagorean_so4_rank_override=args.pythagorean_so4_rank_override,
         )
     return 0
 

@@ -2004,5 +2004,124 @@
     "gamma_diamond_14": 3994,
     "gamma_k4_16": 11554,
     "sv_higher_cycle_4comp_cap": "1/1000000000"
+  },
+  "sr_xxxiii_crossover_window_and_u1_maxwell_foil": {
+    "kappa": "51/121",
+    "r_sr_xix": "980546/1000000",
+    "y_sr_xx": "644/1000",
+    "y_sr_xxv": "6395/10000",
+    "collar_x_grid": [
+      "0",
+      "1/2",
+      "9/10",
+      "6/5",
+      "7/5",
+      "73/50",
+      "151/100",
+      "77/50"
+    ],
+    "collar_x154_b_cap": "979/1000",
+    "collar_exit_x": "39/25",
+    "sr_xx_bracket_x": [
+      "169/50",
+      "17/5"
+    ],
+    "sr_xxv_bracket_x": [
+      "94/25",
+      "189/50"
+    ],
+    "slit_taylor_orders": 24,
+    "crossover_cells": [
+      1,
+      2,
+      3
+    ],
+    "hodge_nonzero_freqs": 255,
+    "u1_exp_window_slope_cap": "5",
+    "u1_dual_curl_per_j_floor": "856/1000",
+    "u1_j4_square_floor": "581/100",
+    "u1_probe_c16_c8_floor": "1/20000"
+  },
+  "exact_schur_shell_coarse_and_2to1_kink": {
+    "bare_coarse_kink": "3",
+    "naive_split_kink": "3/2",
+    "schur_kink_kappa2": "463/448",
+    "brillouin_poly_num": [
+      0,
+      3072,
+      128,
+      1
+    ],
+    "brillouin_poly_den": [
+      3072,
+      864,
+      12
+    ],
+    "brillouin_c2_coeff": "-23/96",
+    "uv_shell_dim_c": 24,
+    "uv_shell_min_pivot_floor": "29/25",
+    "landau_neg_pivots": 4,
+    "bare_coarse_neg_pivots": 0,
+    "woodbury_fp_exact_det": "14641/244140625"
+  },
+  "block_4d_fixed_point_vs_1d_collapse_and_orbit_rigidity": {
+    "num_pairs_mu_z": 64,
+    "plaq_count_hist": [
+      [
+        0,
+        8
+      ],
+      [
+        2,
+        24
+      ],
+      [
+        4,
+        24
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "unweighted_twisted_sum": 0,
+    "covariant_twisted_sum": 16,
+    "g0_4d_limit": "1/12",
+    "k_4d_limit": "12",
+    "k_1d_step1": "15/7",
+    "noise_geom_cap": "4/3",
+    "commutator_e_t": "1/4",
+    "commutator_e_t2": "1/3",
+    "commutator_e_plus": "11/6",
+    "commutator_e_minus": "5/6",
+    "commutator_shift": "1",
+    "large_field_exp_floor": "19/4",
+    "winding_comm_exp_floor": "13/4"
+  },
+  "cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo": {
+    "twoloop_exponent_ratio": "51/121",
+    "alpha_b1_over_b0_cap": "1/25",
+    "heat_flow_rp_hankel": [
+      [
+        "69/128",
+        "81/256"
+      ],
+      [
+        "81/256",
+        "81/512"
+      ]
+    ],
+    "heat_flow_rp_det": "-243/16384",
+    "wb4_group_order": 384,
+    "pythagorean_orbit_size": 12,
+    "pythagorean_so4_rank": 6,
+    "axis_locked_c_5000": "246/59049",
+    "axis_locked_c_3400": "110/4782969",
+    "wb4_dim_sym2_lam2": 1,
+    "wb4_dim_sym2_spin2": 2,
+    "wb4_dim_sym2_vecgrad": 4,
+    "cube_z2_coeff": "3/4",
+    "cube_q_beta3_coeff": "3/256",
+    "cube_cov_qe_beta2_coeff": "-9/256"
   }
 }

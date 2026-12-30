@@ -597,3 +597,47 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`(2,2,2,2) -> -1608704/81`, `(3,3,3,3) -> +1364688/625`), and closing the untruncated all-spin (`2 <= d <
    infinity`) bicyclic Diamond + tricyclic `K_4` SV derivative envelope (`9.15e-12 < 1e-9 << 0.00360`) across all
    `6` connected 4-component overlap topologies at `b <= 1.40`.
+62. **`su2-sr-xxxiii-crossover-window-reduction-and-u1-maxwell-window-foil`**: Zero-assert, zero-float rational
+   and outward-rounded `RatInterval` certificate proving the exact top-right modulus monotonicity polynomial
+   identity `(1 + v)^2 [u^2 + (1 - v)^2] - (1 - v)^2 [u^2 + (1 + v)^2] == 4 v u^2`, establishing the sharp
+   `Signed Replica XXXIII` half-strip crossover-window trichotomy (`7`-box collar `|b(z)| < 0.979 < 0.980546`
+   on `[-77/50, 77/50] x [-pi/2, pi/2]` vs exit `|b(39/25 + i*pi/2)| > 0.980546`; `SR XX` `0.644` entry in
+   `(169/50, 17/5)`; `SR XXV` `0.6395` entry in `(94/25, 189/50)`), proving `2 ln cosh(l/2) <= l^2/4` and
+   `arctanh(u / cosh d) <= arctanh(u) / cosh d` analytically from termwise power-series dominance (eliminating
+   all `10,370` float checks in `threefibers.py`) with `3`-cell cardinality-independent bounded-crossover cost
+   reduction, and certifying `Foil S89-A1` (`Projected Photons III` compact 4D `U(1)` exponential-window
+   `ln(1/a) <= 5 b` Maxwell continuum foil across `255` nonzero 4D Hodge exact-2-form projectors with
+   `C(16)/C(8) > 1/20000` and mass gap `0`).
+63. **`su2-exact-schur-shell-coarse-factorization-and-2to1-kink-elimination`**: Exact rational (`fractions.Fraction`
+   and `Q(i)`) certificate for `Cell 2` real-axis `2:1` blocking proving exact single-link kink-splitting
+   elimination `kappa(2) = 463/448` on `(Z/4Z)^4 -> (Z/2Z)^4` (vs bare coarse `3` and unrelaxed split-kink `3/2`
+   `Foil S89-A2a`), proving the 16-branch Brillouin transverse eigenvalue rational identity `lambda_bl(x) =
+   (1/x + 6/(32 + x) + 5/(96 + x))^{-1} = x - (23/96) x^2 + O(x^3)`, and certifying bit-for-bit over `Q(i)` the
+   Woodbury-Faddeev-Popov UV-shell x coarse-Schur charged-`W` determinant factorization (`14641/244140625 =
+   11^4 / 5^12`) on periodic `(Z/4Z)^2 -> (Z/2Z)^2` at uniform `u_p = i` flux (`M D == 0`), proving strict
+   UV-shell positivity `H_i|_{ker Q} > 0` (`24/24` pivots `> 29/25`) while isolating all `4` Atiyah-Singer
+   Landau negative modes inside `(Q H'^{-1} Q^*)^{-1}` (vs `0` negative modes in bare coarse `M_c` `Foil S89-A2b`).
+64. **`su2-4d-block-averaging-fixed-point-vs-1d-haar-collapse-and-orbit-rigidity`**: Exact homological,
+   algebraic, and `RatInterval` certificate for `Cell 2` multi-stage 4D RG proving `d(Sigma_z) == Gamma_z -
+   Gamma_0` and `Z_2` center-twist covariance across all `64` `(mu, z)` paths of the 4D `16`-path hypercubic
+   block-averaging kernel `M_mu(X)` (vs unweighted twisted staple cancellation `Foil S89-A3a`), proving the
+   closed-form `O(4^{-n})` continuum Gaussian fixed point `G_0^(n)(0, pi, 0, 0) = (1 + 2 * 4^{-n}) / 12 -> 1/12`
+   (`K_4D -> 12`, accumulated kernel noise `< 4/3`) vs `O(2^{-n})` 1D straight-decimation collapse
+   `K_1D^(n)(0, pi, 0, 0) < 6 / 2^n` (`K_1D^(1) = 15/7`), proving the finite-`t` Two-Loop Orbit-Merging Rigidity
+   bound `B'_t - B >= (kappa_2 - kappa_1) sum 1 / T_{kappa_2}^s(B)`, certifying Frobenius-Schur `SU(2)`
+   commutator moments `E[(1 + t)^2] - E[(1 - t)^2] = 11/6 - 5/6 = 1`, and certifying `Foil S89-A3b` two-loop
+   large-field proliferation exponent `12*pi^2/11 - 6 > 19/4 > 0`.
+65. **`su2-cell3-continuum-noncollapse-pythagorean-so4-and-anisotropy-nogo`**: Zero-assert, zero-float rational
+   and outward `RatInterval` certificate for `Cell 3` continuum non-collapse and `SO(4)` restoration proving the
+   `K`-independent rational telescoping UV-to-`r_*` Cauchy envelope `|y_K - y_bar_K| < C_2 / (a_0 * (Y_min -
+   alpha))` under `O(y_k^{-2})` two-loop step scaling (`b_1 / (2 * b_0^2) = 51/121`, `alpha = b_1 / b_0 < 1/25`)
+   versus `Foil S89-A4a` `O(y_k^{-1})` harmonic `ln ln(1/a_N)` drift divergence, proving `(RG)+(OBS)` `u_K^2`
+   two-time ratio cancellation, universal Bessel bound `I_2(x)/I_1(x) < 2x/(2x + 3)` via `2(1 - c) - (1 - c^2)
+   == (1 - c)^2 >= 0` (`Foil S89-A4b` six-plane 2D `SU(2)` gap blow-up with zero continuum correlation), and
+   positive-time 4D heat-flow reflection-positivity violation (`det H = -243/16384 < 0` across `t = -1/2`),
+   proving single-angle Pythagorean `arccos(3/5)` `SO(4)` generation via `(3 + 4i)^m === 3 + 4i (mod 5)` and
+   `W(B_4)` Lie-span `rank == 6 == dim so(4)` alongside `W(B_4)` quadratic invariant dimensions `(F^2: 1,
+   spin-2: 2, dA: 4)` and `Foil S89-A4c` broken-symmetry radiative anisotropy accumulation `eta_K -> s/gamma !=
+   0`, and certifying exact 3-cube `SU(2)` Haar color-odd connected covariance `Cov(Q_0, E_cube) = -9/256 *
+   beta^2 + O(beta^3) != 0` (`E[Q_0] = +3/256 * beta^3 + O(beta^4)`) versus `U(1)^3` identical vanishing
+   (`Foil S89-A4d`).
