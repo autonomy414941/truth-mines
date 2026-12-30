@@ -26,6 +26,11 @@ can now be imported together without the former declaration collision.
   families and freeness over sampling germs, using the native algebra adjoin.
 * [LocalRates](LocalRates.lean): local exponential precision, sampled
   logarithmic rates and their strict submodule filtration.
+* [Approximants](Approximants.lean) and [RationalValue](SampledResidue/RationalValue.lean):
+  all-order moderate approximants and their images in the shared
+  [sampled real residue field](SampledResidue/Basic.lean),
+  compared to the strict local-rate filtration. The moderate rational image is an
+  intermediate field, with its existing exact residue arithmetic.
 * [Tables](Tables.lean): actual multiplication tables with bounded rank
   ratio and finite shifts.
 * [Adelic](Adelic.lean) and [Restrictions](Restrictions.lean): the

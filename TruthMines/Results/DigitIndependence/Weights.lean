@@ -14,6 +14,7 @@ namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open Core.Combinatorics.Words BetaExpansions
@@ -78,7 +79,7 @@ theorem add (hu : Read w c z u) (hv : Read w c z v) : Read w c z (u+v) :=
   ⟨hu.1.add hv.1,by rw [value_add hu.1 hv.1]; exact hu.2.add hv.2⟩
 
 theorem sub (hu : Read w c z u) (hv : Read w c z v) : Read w c z (u-v) :=
-  ⟨moderate_sub hu.1 hv.1,by rw [value_sub hu.1 hv.1]; exact hu.2.sub hv.2⟩
+  ⟨Moderate.sub hu.1 hv.1,by rw [value_sub hu.1 hv.1]; exact hu.2.sub hv.2⟩
 
 theorem shifted (ha : 1 < a) (hz : ∀ k, Moderate (z k)) (k : T)
     (hj : ∀ᶠ n in along, j n ≤ M*n) :

@@ -72,7 +72,7 @@ theorem common_limit (h : transverse p q)
   have he' : negligible v (form z (fun j i => a j i - b j i)) := by
     refine (he.mul (coeff_moderate hd)).congr (fun j => ?_) (fun j => ?_)
     · simp only [form,mul_sub,Finset.sum_sub_distrib]
-      exact moderate_sub (moderate_form hz ha j) (moderate_form hz hb j)
+      exact Moderate.sub (moderate_form hz ha j) (moderate_form hz hb j)
     · rw [sub_mul,map_sub,ha',hb']
       simp only [form,mul_sub,Finset.sum_sub_distrib,map_sub]
   have hi := extract_small hz hf (fun j i => (coeff K).sub_mem

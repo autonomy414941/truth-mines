@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Results.DigitIndependence.Blocks
-public import TruthMines.Results.DigitIndependence.Diagonal
-public import TruthMines.Results.PadicDynamics.Extraction
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.Basic
+public import TruthMines.Results.IndependentBases.Reduction
 
 /-!
 # Uniform continuity of block coordinates
@@ -19,8 +19,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {I : Type} [Fintype I] {x : I → Limit}
@@ -41,7 +42,7 @@ theorem coordinates (hS : Generated R S) (hx : ∀ i, x i ∈ blocks)
     exact Finset.sum_congr rfl fun i _ => by rw [value_mul (ha i) (hS.moderate (hb i)),he]
   have hf : FreeOn S a := by
     intro b hb h i
-    rw [← value_eq_zero (moderate_sum fun j => (ha j).mul (hS.moderate (hb j))), he' hb] at h
+    rw [← value_eq_zero (Moderate.sum fun j => (ha j).mul (hS.moderate (hb j))), he' hb] at h
     exact (value_eq_zero (hS.moderate (hb i))).mp
       (hi _ (fun j => hS.mem.mpr ⟨_,hb j,rfl⟩) h i)
   obtain ⟨s,hs⟩ := extract_on hS.le realPlace ha hf r
@@ -49,7 +50,7 @@ theorem coordinates (hS : Generated R S) (hx : ∀ i, x i ∈ blocks)
   choose b hb hb' using fun j => hS.mem.mp (hu j)
   have hv := he' hb
   simp only [hb'] at hv
-  rw [← hv,value_small (moderate_sum fun j => (ha j).mul (hS.moderate (hb j)))] at h
+  rw [← hv,value_small (Moderate.sum fun j => (ha j).mul (hS.moderate (hb j)))] at h
   rw [← hb',value_small (hS.moderate (hb i))]
   exact hs b hb h i
 

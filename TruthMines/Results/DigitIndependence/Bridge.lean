@@ -17,6 +17,8 @@ noncomputable section
 
 namespace TruthMines.DigitIndependence
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
+
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 

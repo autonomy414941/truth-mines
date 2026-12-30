@@ -19,11 +19,11 @@ variable {ℓ K j m d : ℕ} {β : Type} {P : Packet ℓ K j β m}
 
 lemma inf_ord (v : InfinitePlace ℚ) (y : ℕ) :
     ord (.inf v) y = -log y := by
-  rw [ord,TruthMines.Core.NumberTheory.AdelicPlaceCharges.at_infinity,Rat.cast_natCast,abs_of_nonneg (Nat.cast_nonneg _)]
+  rw [ord,TruthMines.Core.NumberTheory.Arith.at_infinity,Rat.cast_natCast,abs_of_nonneg (Nat.cast_nonneg _)]
 
 lemma inf_log (v : InfinitePlace ℚ) (y : ℤ) :
     log ((Place.inf v).abv y) = log y.natAbs := by
-  rw [TruthMines.Core.NumberTheory.AdelicPlaceCharges.at_infinity,Rat.cast_intCast,← Int.cast_abs,← Int.natCast_natAbs,Int.cast_natCast]
+  rw [TruthMines.Core.NumberTheory.Arith.at_infinity,Rat.cast_intCast,← Int.cast_abs,← Int.natCast_natAbs,Int.cast_natCast]
 
 lemma Cluster.log_nonneg (c : Cluster ℓ K j) : 0 ≤ log c.X :=
   Real.log_nonneg (by exact_mod_cast (show 1 ≤ c.X from le_trans (by decide) c.pos))
