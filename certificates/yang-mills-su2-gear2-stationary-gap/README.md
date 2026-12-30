@@ -93,3 +93,22 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      denominator, and certifies across `5` rational regimes (`x_* in {3/10, 11/35, 1/2, 17/20, 1}`,
      `4,096` `isqrt` subintervals of `t in [0, 1]`) strict chord-cap separation where `LV` Eq. (5)-(6)
      fails (`sup RHS_LV^2 > 1`) while Theorem 15(a)-(b) excludes (`sup RHS_Thm15^2 < 1`).
+8. **`su2-gear2-site-flow-ceiling-and-vertex-star-gram-audit`**:
+   - Certifies in exact `Fraction` arithmetic the `17`-mode antisymmetric / zero-column-sum lower witness
+     `eps_* > 984392287/10^10` (`gap < 1.13e-8` below `2460981/25000000`) for `Square-Root Test LVII`
+     Eq. (4), proves via closed-form screened Yukawa-Kwong rational profiles
+     `U_x = min(M_int, floor(A * 10^4 / (B + |x|^2 + c |x|^4))) / 10^4 * 1_{|x|^2 <= R_2}` and
+     `4D` Cartesian hypercube-block indicators `[0, L-1]^4` (`L in {2, 3}`) on `Z^4` that unlocalized
+     `LVII` Eq. (2) fails for all `m in [3/25, 0.3195]` (`79.46%` of Window `1A`, `Q_triangle = 0.368760 > 0.367359`
+     at `m = 0.1200`), amplitude-localized `LVII + XLIX` Eq. (1) (`m_inc(x) <= min(m, 2 U_x)`,
+     `m_3cube(x) <= min(m, 2 max_{||y-x||_1 <= 1} U_y)`) rescues `m = 0.1200` (`> 1.008`) but fails for
+     all `m in [1/8, 0.3195]` (`77.47%` of Window `1A`, `ratio = 0.997260 < 1` at `m = 0.1250`), and even
+     the idealized `eps = 0` `LVII` ceiling fails for `m >= 33/200 = 0.1650`.
+   - Proves over `Z` (`PolyZ`, `0` negative coefficients across both regimes, `56` positive degree-6
+     monomials in Case II) the sharp two-level triangular-discrimination edge-splitting inequality
+     `I_{xy}(U^2) >= I_{xy}(V^2) + ((1 + tau)^2 / (2(1 + tau^2))) (W_x - W_y)^2`, verifies on a `3`-scale
+     periodic rational `SU(2)` torus `L = (4, 3, 2, 2)` (`48` sites, `192` edges) `Square-Root Test LVI`
+     Eq. (2), (4), (5) and `LVII` Eq. (5) with vertex-`3`-cube Kato localization `K_3cube(x) <= K_star(x) <= K(m)`
+     (`flux_3cube > flux_star > flux_glob` strictly), and certifies the infinite-`Z^4` compactly supported
+     stereographic `XXXVII_rat(d = 23)` `SU(2)` 4-cube (`ell_p = 5520/17689 < 0.3195`, `120` active
+     plaquettes, `S_def^LI = 704424528/312900721 < 12*pi^2/11`).

@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, and single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, and LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "d2c20c9742d4cbefb19485c5781e6cbc7c918342f7b2883d5b5e8300e47a1185"
+sha256 = "cf02ca965f596e0078f1bd1816600b6e0c6c6600b4cbbede8bc2db441422845b"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -194,3 +194,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Shared-edge 9-site diamond SOCP dual surplus check failed"]
+
+[[claims]]
+id = "su2-gear2-site-flow-ceiling-and-vertex-star-gram-audit"
+summary = "Certify 17-mode rational lower pin eps_* > 984392287/10^10 for Square-Root Test LVII Eq. (4), infinite-Z^4 screened Yukawa-Kwong & 4D Cartesian hypercube-block refutations of LVII Eq. (2) (m = 3/25 = 0.1200), amplitude-localized LVII + XLIX Eq. (1) (m = 1/8 = 0.1250), and idealized eps = 0 LVII (m = 33/200 = 0.1650), Polya-positive PolyZ two-level triangular-discrimination edge-splitting SOS (56 terms), and Square-Root Test LVI vertex-3-cube Kato localization K_3cube(x) <= K_star(x) <= K(m) + infinite-Z^4 stereographic XXXVII_rat(d=23) exact rational chord 5520/17689 audit."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+
+[[claims.checks]]
+name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass11-site-flow-ceiling-and-vertex-star-gram"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 11] 17-mode lower pin eps_*>=0.0984392287>984392287/10^10", "Polya-positive PolyZ 2-level edge-splitting SOS (56 terms)", "ell_p=5520/17689"]
+
+[[claims.checks]]
+name = "reject-inflated-lvii-witness-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass11-site-flow-ceiling-and-vertex-star-gram", "--lvii-witness-margin-override", "0.0050"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: SiteFlow LVII m=3/25 Yukawa-Kwong refutation margin check failed"]
