@@ -105,23 +105,22 @@ def CutMinorIndex.charge (t : CutMinorIndex ι) (n : ι → ℤ) : ℤ :=
 /-- The common coefficient and the two half minors before inserting
 the angle. -/
 def CutMinorIndex.amplitude (t : CutMinorIndex ι) (A B : Matrix ι ι ℂ)
-    (c d : ι → ℝ) : ℂ :=
-  ((∏ i ∈ t.leftRows, c i) : ℂ) * ((∏ j ∈ t.rightRows, d j) : ℂ) *
+    (c d : ι → ℂ) : ℂ :=
+  (∏ i ∈ t.leftRows, c i) * star (∏ j ∈ t.rightRows, d j) *
     t.halfMinor A * star (t.halfMinor B)
 
 /-- Determinant as an actual finite Fourier polynomial in the crossing
 holonomy, with the same complete minor pair on the two halves. -/
-theorem twoCutDeterminant_phase (A B : Matrix ι ι ℂ) (c d : ι → ℝ)
+theorem twoCutDeterminant_phase (A B : Matrix ι ι ℂ) (c d : ι → ℂ)
     (n : ι → ℤ) (θ : ℝ) :
     (Matrix.fromBlocks A
-      (-Matrix.diagonal (fun i ↦ (c i : ℂ) * harmonicCharacter θ (n i)))
-      (Matrix.diagonal (fun i ↦ star ((d i : ℂ) * harmonicCharacter θ (n i)))) Bᴴ).det =
+      (-Matrix.diagonal (fun i ↦ c i * harmonicCharacter θ (n i)))
+      (Matrix.diagonal (fun i ↦ star (d i * harmonicCharacter θ (n i)))) Bᴴ).det =
       ∑ t : CutMinorIndex ι, t.amplitude A B c d * harmonicCharacter θ (t.charge n) := by
   rw [twoCutDeterminant_reflected]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   unfold CutMinorIndex.amplitude CutMinorIndex.charge
-  simp only [Finset.prod_mul_distrib, ← Complex.ofReal_prod, harmonicCharacter_prod, star_mul,
-    show ∀ r : ℝ, star (r : ℂ) = r from Complex.conj_ofReal,
+  simp only [Finset.prod_mul_distrib, harmonicCharacter_prod, star_mul,
     harmonicCharacter_star, sub_eq_add_neg, harmonicCharacter_add]
   ring
 
@@ -130,11 +129,11 @@ other flavor indices. -/
 def aggregateCharge (M : ℕ) (n : ι → ℤ) (t : Fin M → CutMinorIndex ι) : ℤ :=
   ∑ a, (t a).charge n
 
-theorem twoCutDeterminant_phase_pow (A B : Matrix ι ι ℂ) (c d : ι → ℝ)
+theorem twoCutDeterminant_phase_pow (A B : Matrix ι ι ℂ) (c d : ι → ℂ)
     (n : ι → ℤ) (θ : ℝ) (M : ℕ) :
     (Matrix.fromBlocks A
-      (-Matrix.diagonal (fun i ↦ (c i : ℂ) * harmonicCharacter θ (n i)))
-      (Matrix.diagonal (fun i ↦ star ((d i : ℂ) * harmonicCharacter θ (n i)))) Bᴴ).det ^ M =
+      (-Matrix.diagonal (fun i ↦ c i * harmonicCharacter θ (n i)))
+      (Matrix.diagonal (fun i ↦ star (d i * harmonicCharacter θ (n i)))) Bᴴ).det ^ M =
       ∑ t : Fin M → CutMinorIndex ι,
         (∏ a, (t a).amplitude A B c d) * harmonicCharacter θ (aggregateCharge M n t) := by
   rw [twoCutDeterminant_phase]
@@ -168,13 +167,13 @@ theorem normalized_harmonic_integral (n : ℤ) :
 
 /-- Only the aggregate-neutral minor tuples survive the normalized
 harmonic angle integral. No new products of different pairs occur. -/
-theorem twoCutDeterminant_neutral_integral (A B : Matrix ι ι ℂ) (c d : ι → ℝ)
+theorem twoCutDeterminant_neutral_integral (A B : Matrix ι ι ℂ) (c d : ι → ℂ)
     (n : ι → ℤ) (M : ℕ) :
     ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
       (∫ θ in (0 : ℝ)..(2 * Real.pi),
         (Matrix.fromBlocks A
-          (-Matrix.diagonal (fun i ↦ (c i : ℂ) * harmonicCharacter θ (n i)))
-          (Matrix.diagonal (fun i ↦ star ((d i : ℂ) * harmonicCharacter θ (n i)))) Bᴴ).det ^ M) =
+          (-Matrix.diagonal (fun i ↦ c i * harmonicCharacter θ (n i)))
+          (Matrix.diagonal (fun i ↦ star (d i * harmonicCharacter θ (n i)))) Bᴴ).det ^ M) =
       ∑ t : Fin M → CutMinorIndex ι,
         if aggregateCharge M n t = 0 then ∏ a, (t a).amplitude A B c d else 0 := by
   simp_rw [twoCutDeterminant_phase_pow]
