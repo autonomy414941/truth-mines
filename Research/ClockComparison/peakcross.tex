@@ -1,0 +1,535 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A timelike obstruction with irregular angular connection peaks},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Timelike exits and irregular peaks\\[3pt] in a single angular connection\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Using a small set of original labels to absorb the loss in a parallel frame\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\dvol}{\,\mathrm{dvol}_g}
+\newcommand{\HH}{\mathbb T}
+
+\noindent
+This paper addresses the local obstruction at a timelike
+crossing under a one-direction profile. No monotonicity,
+dyadic maximum bound or derivative bound on that profile
+is imposed. For a comparable optical lower bound on positive
+fractions of the labels, the only upper profile assumption
+is integrability. The argument bypasses an estimate on any
+fixed spacetime moment of the full boost.
+
+\section{Result}
+
+Work in a smooth four-dimensional vacuum product
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),\qquad
+     N=\p_u+b,\quad L=a^{-1}\p_v ,
+\]
+with $u$ in an open interval, $x$ in a planar disk,
+$v_b<v<0$ and both null fields future. Assume continuous
+coefficients up to $v=0$, $a,\gamma$ positive through the
+face. Put
+\[
+ H=\p_v\gamma/(2a),\quad K=(\p_u\gamma+\calL_b\gamma)/2 ,
+    \qquad \theta=\tr H,\quad\kappa=\tr K,\quad s=-v.
+\]
+In a normalized null frame parallel along the rays of $L$
+from smooth interior initial data, with $L$ one null
+vector, let $\Omega_1$ be the connection matrix in the
+direction $\p_{x^1}$. Use label margins in the estimates.
+
+\begin{thm}\label{main}
+Suppose locally near an interior face label that
+\begin{equation}\label{prof}
+        |\Omega_1|\le f(v),\qquad
+                 \int^0 (f+s f^2)\dv<\infty .
+\end{equation}
+Take a smooth open isometric embedding into a
+four-dimensional Lorentzian metric $G$ of class $\W$.
+Suppose a smooth target timelike curve crosses out,
+timelike through its endpoint, with lift tending to
+that label at $v=0$. Arbitrarily nearby there is an open
+label patch of rays of $L$ with endpoints in a compact
+target temporal chart. Write $t$ for its time coordinate
+pulled back to the product, $k=Lt$, $h=Nt$. On a smaller
+product through the late tail,
+\[
+       \int\left((1+|K|^2)\frac{k}{h}
+                    +\frac{|H|^2}{k^2}\right)\du\dx\dv<\infty .
+\]
+The coordinate differential and inverse differential are
+bounded with ray-dependent constants along almost every
+ray there. In particular $\int^0 |H|^2\dv<\infty$ on
+almost every ray of the patch.
+\end{thm}
+
+\begin{cor}\label{opus}
+Suppose $|\Omega_1|\le C f$, $0\le f\in L^1(\dv)$,
+$\int^0 f^2\dv=\infty$ on every tail, and for every
+open label subbox there are $c,\delta>0$ so that
+$|H|\ge c f$ on a fraction at least $\delta$ of it
+at almost every sufficiently late level. There is no
+such crossing. In particular the conclusion applies if
+the lower bound holds for an angular component of $H$
+in uniformly bounded slots.
+\end{cor}
+\begin{proof}
+By $\theta'=-a|H|^2$ and $(\log\sqrt{\det\gamma})'=a\theta$,
+where prime denotes $\p_v$, area continuity gives
+a uniform bound for $\int s|H|^2\dv$ on inner rays.
+Integrate over one subbox to get $\int s f^2\dv<\infty$.
+Apply Theorem~\ref{main}. On an open box in its resulting
+patch, almost everywhere finiteness gives a uniform bound
+for the ray integrals outside a set of fraction less
+than $\delta/2$. Integrating over the remaining labels
+and applying the lower hypothesis at each level gives
+a contradiction by Tonelli's theorem.
+\end{proof}
+
+The fractions may move between levels. They are required
+on the stated open subboxes because the patch given by the
+theorem may be smaller than the starting neighbourhood.
+The result uses neither an incoming expansion sign nor a
+field equation on the added side. A mere sequence
+accumulating in an extension is a different hypothesis.
+
+\section{Setup of the contradiction}
+
+Suppose the optical conclusion fails locally. Take
+the mixed products and clipped time of \cite[Sections 2--3]{V},
+using time and spatial target coordinates $t,\mathsf z$,
+source level $v$ and angles transported by $N$ at fixed
+$v$. All applications use a finite number of nested
+inner ranges with margins. Write
+\begin{align*}
+ \sigma&=\sqrt{\det\gamma},\qquad \dm=k\dvol=\sigma\du\dx\dd t,
+ &X&=-\nabla t,\quad \mu=-g^{-1}(dt,dt),\\
+ Z&=d_x t/k,\quad D_2=\xi-H Z ,
+ &\xi&=(d_x\log a-\gamma(\p_v b,\cdot)/a)/2 .
+\end{align*}
+In $Z$ the angular derivative is at fixed $u,v$.
+Use $g_*=1+|\partial G|$ pulled back, and $\HH=\nabla^2 t$.
+The bounds needed, recorded with their derivations
+in \cite[Sections 2--3]{Log} and \cite{Paths,Top}, are
+\begin{align}
+ &\int (k+h+|\log k|^2+g_*^2+|D_2|^2+|H|^2/k^2)\dvol
+                  +\int |Z|^4\dm<\infty ,\nonumber\\
+ &\int_{v=-s} h\du\dx\le C,\qquad
+     |Z|^2+\mu/k^2=2h/k,\qquad \mu\asymp1 .             \label{in}
+\end{align}
+Here and below, integrals involving target quantities
+are on the active portions of the mixed products.
+Fixed label quantities can be estimated on larger
+original boxes. On each ray the active integral
+of $k\dv$ is bounded by clipped time increase times
+a constant. In particular an integrable label majorant
+is integrable in $\dm$. Write $I_j=[-2d_j,-d_j]$,
+$d_j=2^{-j}d_0$. By the two-speed result of \cite{Two},
+on every inner mixed product in the measure
+$h\du\dx\dv/d_j$ on $I_j$,
+\begin{equation}\label{lower}
+              k\ge d_j^{-1/2}
+             \quad\text{outside sets of measure tending to zero}.
+\end{equation}
+
+Use the cutoff $\chi$ of \cite{Loc}. At each late level
+it equals one over a fixed set of positive spatial measure,
+and vanishes outside a tube of original labels as in
+that paper. On a band $d=d_j$ any fixed enlargement of the
+tube to
+\[
+   |u-F(y_0(u,x))|\le C_1 d^\alpha,\qquad \alpha=3/16 ,
+\]
+inside the working labels, has label volume and $\dm$
+measure $O(d^\alpha)$. Here $y_0$ is the angle transported
+to a fixed section at $v=0$. The bounds hold with fixed
+enlargements of the depth band as well. We will prove
+an absolute estimate for $X\log k$ on these tubes, then a
+signed estimate with $\chi$ itself.
+
+\section{Absolute estimate with a larger denominator}
+
+We claim that on any of the above tubes on an inner band
+\begin{equation}\label{abs}
+                \int |X\log k|\dvol\le C(1+j) .
+\end{equation}
+Put $d=d_j$ and allow, for instance, $d/2\le s\le 4d$
+in the proof. By \cite[Corollary 2]{G}, take the frame
+based with translation $r=0$ at a level $v_c$ of depth
+between $d/8$ and $d/4$. We are free to change it from
+one band to another. We use the notation of that paper,
+in particular the connection remainder $z$, the trace-free
+symmetric part $S$ of the translated matrix and $G_0$.
+In this notation $z$ is an angular covector, distinct
+from the spatial position $\mathsf z$. For every $\eps>0$,
+on the enlarged band,
+\begin{align}
+ \int |S|^2\dm &\le C_\eps d^{-2\eps},\qquad
+        \int_{\rm tube}|G_0|\dm=o(1),                      \label{sg}\\
+ d\int |z|^2\dm&=o(1),\qquad
+             \int_{\rm tube}|r|^2\dm=o(d),\qquad
+             \int |Z|^2\dm\le C d .                        \label{cost}
+\end{align}
+For $G_0$ use the majorant of \cite[Theorem 1]{G}.
+The fixed label $L^1$ term uses absolute continuity on
+the small tube, the $L^p$ term uses H\"older and a
+growth exponent smaller than $\alpha(1-1/p)$.
+For $z$ use \cite[Theorem 1]{Frame} and the bounded
+integral of $k$ on rays. For $r$ use the fixed integrable
+majorant of $|r|^2/s$ in \cite{G}. The last bound follows
+from \eqref{in}. Also that paper gives
+\[
+   B(v)=\sup |H|,\quad
+      \int (B+s B^2)\dv<\infty,\quad
+             b_j=d_j\sup_{I_j,u,x}|\theta|\in\ell^1 ,
+       \qquad \int\sup_{u,x}|N\log a|\dv<\infty .
+\]
+
+On each hit at fixed $t,u$, let $d^t$ be exterior
+differentiation in its angular variables. Use the
+orthonormal slots $E'_i=E_i-Z_iL$ with $E_i$ the
+projected parallel frame of \cite{G}. Write $p=Z-r$
+in its two scalar components, $D_{ij}=E_i' p_j$ and
+$y=|p|^2$. By \cite[Theorem 2]{P},
+\begin{align}
+ |\wh{\sym D}|&\le C\left(|S|+|K^t|+
+                 (|z|+|\theta|(|r|+|p|))|p|\right),\nonumber\\
+ \frac{X\log k}{k}
+       &=\tr D-G_0-(z+\theta r)\cdot p
+            -\theta |p|^2/2+\tr K^t+\HH(X,L)/k^2,        \label{tr}\\
+ |K^t|&\le C(g_*/k+|H|/k^2),\qquad
+        |d^t\log k|\le C(|D_2|+g_*).                     \label{kt}
+\end{align}
+The last estimate follows by differentiating $Lt$ in
+the indicated slots, as in \cite{Log}.
+
+Let $\lambda$ be a smooth or Lipschitz cutoff equal to one
+on the desired tube and band, supported in a fixed
+enlargement with a target cutoff, a label cutoff as in
+\cite[Section 4]{Loc} and a band cutoff. Then
+\[
+              |d^t\lambda|\le C(1+d^{-1/4}+|Z|/d).
+\]
+The three costs use bounded target components of $E'_i$,
+the original angular derivative at fixed $u$ and
+$d^t s=Z/a$, respectively. Put
+\[
+            D_*=d^{1-\alpha},\qquad
+ w(k,y)=\frac{d}{D_*+y}\eta(k(1+y/D_*)),\qquad
+ P(k,y)=d\int_k^{k(1+y/D_*)}\eta(l)\frac{\dd l}l
+\]
+where $\eta$ is smooth increasing between zero and one,
+zero through $1/2$, one from $1$, and $|\eta'|\le C\sqrt\eta$.
+Compared to \cite{Sh} the important change is $D_*>d$.
+Direct differentiation gives
+\begin{align}
+ P_y&=w,\qquad w\le \min(d^\alpha,2k),\qquad wy\le d,
+                                                        \nonumber\\
+ P^2&\le C d y w (1+\log^2(1+y/D_*)),\qquad
+            |P_{\log k}|^2\le C d y w\,\mathbf1_{k\le1}.
+                                                         \label{rad}
+\end{align}
+For $y\ge D_*$ use monotonicity and
+$yw\ge d\,\eta(k(1+y/D_*))/2$. Below this threshold use
+$\log(1+y/D_*)\le y/D_*$ and the derivative bound in the
+difference of the two cutoff values for $P_{\log k}$.
+
+We give the details of the determinant test. Put
+$\mathcal Y=\int\lambda^2 w |D|^2\dm$.
+The trace-free symmetric part contributes at most a
+constant by \eqref{sg}--\eqref{kt} and \eqref{rad}.
+Use $2\eps<\alpha$ on the $S$ term and $w\le2k$
+on $K^t$. The remaining products use $wy\le d$,
+$|\theta|\le C/d$ and $\int y\dm\le Cd$.
+Next
+\begin{align*}
+     |D|^2&=2|\wh{\sym D}|^2+2\det D,\\
+   d^t(P\,d^t\varphi)&=2w\,d^t p_1\wedge d^t p_2+
+          P_{\log k}\, d^t\log k\wedge d^t\varphi,\qquad
+   d^t\varphi=\frac{p_1 d^t p_2-p_2 d^t p_1}{y}.
+\end{align*}
+The products extend across the zero set of $p$. The angular
+measure in $\dm$ is exactly the area on the cut. Integrate
+by parts on the compactly supported interior band, using
+$|d^t\varphi|\le |D|/\sqrt y$ where defined. This gives
+\begin{align*}
+ \mathcal Y\le C+C\sqrt{\mathcal Y}
+   \left[\left(d\int(1+\log^2(1+y/D_*))|d^t\lambda|^2\dm\right)^{1/2}
+       +\left(d\int_{k\le1}|d^t\log k|^2\dm\right)^{1/2}\right].
+\end{align*}
+The last term uses \eqref{in}. In the other term use
+$y\le d^{-4}$ first, with logarithm bounded by $C(1+j)$
+and $d\int|d^t\lambda|^2\dm\le C$. On $y>d^{-4}$ use
+$\log^4(1+y/D_*)\le C\sqrt y$ for small $d$, so the
+integral of this fourth power there is at most
+$C d^2\int y\dm\le Cd^3$. Apply Cauchy--Schwarz with
+$\int|Z|^4\dm<\infty$. Therefore
+$\mathcal Y\le C(1+j)^2$. On $k\ge1$ we have
+\[
+         \int_{\rm tube,\ band,\ k\ge1} w^{-1}\dm
+           \le C d^{-\alpha}d^\alpha + d^{-1}\int y\dm\le C .
+\]
+This is precisely the use of the power volume bound.
+Cauchy--Schwarz now gives $\int |D|\dm\le C(1+j)$ on
+this part of the inner tube and band.
+
+Use \eqref{tr} and \eqref{cost} here. The last two terms
+of \eqref{tr} cost at most $C\int (g_*+|H|/k)\dvol$
+in absolute integral. When $k<1$, instead use
+\[
+       |X\log k|\le C(|N\log a|+k|\xi||Z|+h|H|+g_*)
+\]
+by the original time identity of \cite{Log}. The
+$\xi$ term uses $\xi\in L^2(\dvol)$ and
+$\int k|Z|^2\dvol<\infty$. The others use \eqref{in}
+and the integrable envelopes above. This proves \eqref{abs}.
+
+\section{Square flux on the selected tubes}
+
+Let $E_j=d_j\int k|D_2|^2\dvol$ on the tube and band
+with fixed inner margins. We claim
+\begin{equation}\label{square}
+                   \sum_{j=1}^n E_j=o(n).
+\end{equation}
+Use the divergence-free original vector density of
+\cite[Section 2]{Two}, in $N,\p_v$ and angular slots,
+\[
+ \mathcal J=\left(a\sigma(|H|^2-\theta^2),\
+       \sigma(|\xi|^2-(N\log a)\theta),\
+            -2a\sigma\gamma^{-1}(H-\theta\Id)\xi\right).
+\]
+Test it by $\rho_d(u,x)\beta_d(v)\Psi(T)$, with the label
+cutoff of \cite[Section 4]{Loc}, a nonnegative band
+cutoff with derivative bounded by $C/d$, and clipped
+time $T$ as in \cite{Log}. Take $\Psi$ nonnegative
+nondecreasing, its derivative supported in the open
+clipping interval and equal to one on the desired range.
+All three factors have fixed upper bounds. The two
+cutoffs are one on the desired tube and band,
+supported on enlargements as before.
+
+Multiply the test identity by $d$. The term with $N\rho_d$
+costs at most $C d\int B^2\dv=o(1)$ over the enlarged
+band by the uniform label $L^1$ bound for $N\rho_d$.
+The angular term costs at most
+$C d^{3/4}\int |H||\xi|\dvol=o(1)$ there by
+Cauchy--Schwarz. For the depth cutoff use
+\[
+   \mathcal J^v=\p_u(\sigma\theta)+\Div_x(\sigma b\theta)
+                                   +\Div_x(\sigma\gamma^{-1}z)
+\]
+from \cite[Section 5]{Log} and integrate first in
+the labels. Differentiating $\rho_d$ here costs at most
+\[
+  C\int_{\rm enlarged\ band}\sup_{u,x}|\theta|\dv
+                +C d^{-1/4}\int_{\rm enlarged\ band}|z|\dvol=o(1).
+\]
+Indeed $d\int\sup_{I_j}|z|^2\du\dx=o(1)$ by
+\cite{Frame}, and the same applies to the neighbours.
+Differentiating $\Psi(T)$ costs at most
+$C\int (h|\theta|+k|Z||z|)\dvol=o(1)$ on these bands
+by \eqref{in}, \eqref{cost} and $b_j\to0$.
+
+On the active portion the time flux is exactly
+\[
+ \frac{\mathcal J(dt)}{a\sigma}
+     =k|D_2|^2+\frac{\mu}{2k}(|H|^2-\theta^2)
+                   +\theta\left(X\log k-\frac{\HH(X,L)}k\right).
+\]
+The negative square costs $O(\sum_{|i-j|\le1} b_i^2)$
+after multiplication by $d$, using $\mu/k\le 2h$.
+Use \eqref{abs} on the larger tube for the last term.
+We obtain
+\[
+           E_j\le o(1)+C(1+j)\sum_{|i-j|\le1} b_i .
+\]
+Summability of the $b_i$ gives \eqref{square}, by
+separating an arbitrarily small tail.
+
+\section{A signed estimate allowing changes of frame}
+
+Let $f_+$ be smooth, zero for nonpositive arguments,
+$0\le f_+'\le1$ and $f_+'=1$ from one onwards.
+Use a smooth nonnegative depth cutoff $A_n(s)$ rising
+from zero to one on $[d_n,2d_n]$, with derivative
+bounded by $C/d_n$, then falling to zero on a fixed
+interior band with bounded derivative. We show that
+\begin{equation}\label{signed}
+ \int A_n\chi Xf_+(\log k)\dvol=o(n) .
+\end{equation}
+Use a smooth partition of unity in $s$ with bounded
+overlap and summands $\lambda_j$ supported at
+$d_j/2\le s\le 4d_j$, $|\lambda_j'|\le C/d_j$.
+On each such band use \eqref{tr} with its \emph{own}
+translation $r=r^{(j)}$, choosing the frame top strictly
+beyond the support as above. All the preceding estimates
+apply with the corresponding fixed enlargements.
+
+The $G_0$ term costs $o(1)$ per band by \eqref{sg}.
+The products involving $z$ or $\theta$ cost $o(1)$
+per band by \eqref{cost} and $b_j\to0$. The last
+two terms are absolutely integrable by \eqref{in}.
+For the term $\tr D$ integrate by parts on each hit.
+The divergence of $E_i'$ on that cut has magnitude
+bounded by
+\[
+               C(|D_2|+|z|+|\theta||Z|)
+\]
+by \cite{P,Frame}. This costs at most $C\sqrt{\sum E_i}$
+for the $D_2$ part on a band, with the sum over a fixed
+number of neighbouring indices and with enlarged tubes,
+using $\int |p|^2\dm\le C d$. Its sum through $n$ is
+$o(n)$ by \eqref{square}. The other two terms give
+$o(1)$ per band. A derivative of $f_+'(\log k)$
+only costs $C|p|(|D_2|+g_*)$ on $1\le k\le\exp(1)$,
+with finite total integral by \eqref{in}, \eqref{cost}
+and Cauchy--Schwarz.
+
+For a derivative of $\chi$ use \cite[Theorem 1]{Loc}.
+The $s^{-3/8}$ term costs $O(d^{1/8})$. For the other
+term the integral of $|Z|^2$ in $\dm$ on the transition
+is $o(d)$, since $k|Z|^2\le2h$ and the corresponding
+spatial measures on the fronts tend to zero. Thus
+$d^{-1}\int_{\mathcal T}|p||Z|\dm=o(1)$.
+
+When the angular derivative hits $\lambda_j(s)$,
+use $d^t s=Z/a$. The contribution of $p=Z-r^{(j)}$
+from $Z$ itself cancels upon summation since the
+$\lambda_j'$ sum to zero. The remaining integral on
+each band is bounded by
+\[
+                C d^{-1}\int_{\rm tube}|Z||r^{(j)}|\dm=o(1)
+\]
+by \eqref{cost}. This permits the changes of frame.
+For the derivative of $A_n$ use the same estimates without
+the cancellation. Its $Z$ contribution costs $O(1)$ on
+each of just two end bands and the terms with $r^{(j)}$
+are bounded as above. This proves \eqref{signed}.
+
+Finally integrate the divergence of
+$A_n\chi X f_+(\log k)$ in the strip. Since $Xs=-h/a$,
+\[
+  \int A_n'(s)\chi f_+(\log k) h\sigma\du\dx\dv
+    =\int A_n\left(\chi X f_+(\log k)
+        +f_+(\log k)(X\chi+\chi\diver_g X)\right)\dvol .
+\]
+The second term on the right is bounded \emph{above}
+independently of $n$. Indeed $\diver_g X=O(g_*)$ and
+$X\chi\le Cs^{-3/8}$ by \cite{Loc}, with $s^{-3/8}$
+square integrable and $\log k$ square integrable in this
+measure. Thus the right side is bounded above by $o(n)$.
+On the left the fixed interior cost is finite. In the
+last band the cutoff is one on a fixed set of positive
+spatial measure on every front, and the measure
+$h\sigma\du\dx$ there is uniformly comparable to spatial
+measure. Since $A_n'$ has integral one and is bounded
+by $C/d_n$ on this band, \eqref{lower} gives a lower
+bound $c n-C$ on the left. The contradiction proves
+Theorem~\ref{main}.
+
+\section{What the result covers}
+
+On a fraction $1/j^2$ of $I_j$ an upper profile can
+have height $1/d_j$. It can be smoothly cut off on that
+fraction and added to a background such as $1/\sqrt s$.
+The profile has finite $\int(f+s f^2)\dv$, but the
+square roots of the corresponding band energies need
+not be summable. This tests the profile hypotheses,
+without asserting that every scalar profile arises
+from vacuum geometry. No generic formation of the
+product or of the lower bound, and no classification
+of all possible exits of a maximal development, is
+proved here.
+
+\begin{thebibliography}{99}
+\bibitem{G} \emph{Late parallel frames under a depth-weighted
+square bound}, \texttt{gaugeintervals.tex}.
+\bibitem{Loc} \emph{A one-sided cutoff in a compressed time
+strip}, \texttt{compactloc.tex}.
+\bibitem{V} \emph{A necessary rate of time compression at
+a continuous null face}, \texttt{verticalpair.tex}.
+\bibitem{Two} \emph{Two conserved currents and simultaneous
+growth at a collapsed null face}, \texttt{twocurrents.tex}.
+\bibitem{P} \emph{Two transported connection coefficients at a
+compressed exit}, \texttt{parallelclock.tex}.
+\bibitem{Log} \emph{One controlled angular direction at a smooth
+timelike exit}, \texttt{logarithmic.tex}.
+\bibitem{Sh} \emph{An optical obstruction with only outgoing
+shear control}, \texttt{shearonly.tex}.
+\bibitem{Frame} \emph{A controlled connection remainder on
+every angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{Paths} \emph{Higher integrability on clock sections
+of a null exit}, \texttt{clockpaths.tex}.
+\bibitem{Top} \emph{An optical square on a moving time
+section}, \texttt{movingtop.tex}.
+\end{thebibliography}
+\end{document}

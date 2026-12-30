@@ -1,0 +1,587 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Late parallel frames under a depth-weighted square bound},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Late parallel frames under\\[3pt] a depth-weighted square bound\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+The angular divergence of the connection and a local complex integrating factor\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\sS}{\mathscr S}
+\newcommand{\GdD}{\mathscr D}
+\newcommand{\op}{\operatorname}
+\newcommand{\calK}{\mathcal K}
+\newcommand{\dvol}{\,\mathrm{dvol}_g}
+
+\noindent
+We estimate a parallel null frame based at a moving late
+level. In a previous bound the square roots of the band
+energies had to be summable. Here it suffices that the
+energies themselves are summable. We first get bounds in
+every fixed label exponent below two, growing slower than
+any inverse power of the terminal depth. Control of a single
+angular connection in an interior-based parallel frame
+then gives the endpoint exponent. Neither the general
+estimate nor the endpoint uses angular derivatives of the
+connection.
+
+\section{The transported coefficients}
+
+Use the vacuum product and margins of \cite{C},
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),
+ \qquad L=a^{-1}\p_v,\quad N=\p_u+b,\qquad v<0 ,
+\]
+smooth inside with continuous nondegenerate coefficients
+through $v=0$ and $a,\gamma$ positive there. The screen
+variables $x$ are two dimensional. Use angular norms and
+\begin{align*}
+ K&=(\p_u\gamma+\calL_b\gamma)/2,\quad H=\p_v\gamma/(2a),
+ &\kappa&=\tr K,\quad\theta=\tr H,\quad A=N\log a,\\
+ \xi&=(d_x\log a-\gamma(\p_v b,\cdot)/a)/2,\quad
+ \nu=d_x\log a-\xi,
+ &\sigma&=\sqrt{\det\gamma},\quad M_1=\sigma\gamma^{-1}.
+\end{align*}
+Take $s=-v$, $d_j=d_0 2^{-j}$, $I_j=[-2d_j,-d_j]$,
+$B(v)=\sup_{u,x}|H(u,v,x)|$ on the working box. Assume
+\begin{equation}\label{hyp}
+       \int B\dv<\infty,\qquad \int s B^2\dv<\infty .
+\end{equation}
+In particular
+\[
+   c_j=(d_j\int_{I_j}B^2\dv)^{1/2}\in\ell^2,\qquad
+              b_j=d_j\sup_{I_j,u,x}|\theta|\in\ell^1
+\]
+by $\p_v\theta=-a|H|^2$ and geometric convolution.
+The hypotheses can be imposed on $\wh H$ alone, as in
+\cite{Sh}, using Gronwall with the uniformly bounded
+integral of $|\theta|$ on each ray.
+
+Use a fixed orthonormal angular frame $E_i$, $i=1,2$,
+with $\p_v E_i=-aH^\sharp E_i$, starting smoothly in the
+interior. Write $\omega_i=\ip{\nabla_{E_i}E_1}{E_2}$,
+$z=J\omega-\xi$, where $J$ rotates through $\pi/2$
+in that oriented frame. For a late level $v_c<0$ put
+\[
+ Lr_i=\nu_i,\quad r_i(v_c)=0,\qquad
+   e_i=E_i-r_i L,\qquad T=N-r_i E_i+\tfrac12 |r|^2L .
+\]
+In this parallel frame use $M_{ij}=g(\nabla_{e_i}T,e_j)$,
+$S=\wh{\sym M}$, $\alpha=\xi-Hr$ and
+$G_0=g(\nabla_T L,T)+\tr M$.
+For a pair of scalar components write
+$(\GdD r)_{ij}=E_i r_j$ and $\sS r=\wh{\sym\GdD r}$.
+The key identities of \cite{P}, with $D$ the covariant
+angular derivative, are
+\begin{align}
+ M&=K-D r+(\xi-Hr)\otimes r+\tfrac12 |r|^2H ,
+       &D r&=\GdD r+\omega\otimes Jr,                    \label{M}\\
+ S&=\wh K-\sS r-\wh{(z+\tfrac12\theta r)\odot r},
+       &G_0&=A-2\xi\cdot r+H(r,r)+\tr M ,               \label{S}\\
+ LS&=-\wh{\sym(HM)},& LG_0&=-|\alpha|^2-H:M .            \label{evol}
+\end{align}
+The symbol $\odot$ denotes symmetric product.
+
+\begin{thm}\label{main}
+Fix a sufficiently late interior bottom $v_b$. On any
+inner label box $Q$ and for $1<p<2$, $\eps>0$, we have
+\begin{equation}\label{goal}
+ \left\|\sup_{v_b\le v\le v_c}|S|\right\|_{L^p(Q)}
+ +\left\|\int_{v_b}^{v_c}|H||M|\dv\right\|_{L^p(Q)}
+                 \le C_{p,\eps}|v_c|^{-\eps} .
+\end{equation}
+Moreover $\sup_{v_b\le v\le v_c}|G_0|\le U+U_c$
+where $U$ is a fixed nonnegative label $L^1$ function
+and $\|U_c\|_{L^p(Q)}\le C_{p,\eps}|v_c|^{-\eps}$.
+The constants and the fixed function may depend on $Q$.
+\end{thm}
+
+For the endpoint let $\Omega_1$ denote the matrix of
+spacetime connection coefficients in the direction
+$\p_{x^1}$ in a frame parallel along $L$ with smooth
+interior initial data and with $L$ as one of its vectors.
+
+\begin{cor}\label{one}
+If $|\Omega_1|\le f(v)$ with $f\in L^1$ and
+$\int s f^2\dv<\infty$, then \eqref{hyp} holds. On
+each sufficiently late band one can choose $v_c$ in that
+band so that
+\begin{equation}\label{endpoint}
+       \left\|\sup_{v_b\le v\le v_c}|S|\right\|_{L^2(Q)}
+                  \le C_\eps |v_c|^{-\eps}
+\end{equation}
+for every $\eps>0$.
+\end{cor}
+
+\section{Two estimates on small angular disks}
+
+From \cite{L,Sq,F} we use the bounds
+\begin{align}
+ &\sup_v\|K(v)\|_2\le C,\qquad
+   \int\|\xi(v)\|_2^2\dv<\infty,\nonumber\\
+ &\sup_{v_b\le v\le v_c}|r(v)|^2/s
+        +\sup_{v_b\le v<0} s|z(v)|^2\le V,\qquad V\in L^1 ,
+                                                              \label{mx}
+\end{align}
+in the labels $u,x$ on a fixed larger box, with $V$
+independent of $v_c$. The first uses the uniform integral
+of $|K|^2$ on incoming lines. For the maxima, only the
+primitive estimates of \cite{Sq,F} are needed in the
+first part of \cite[Section 2]{L}, before the quadratic
+form estimate there. Explicitly for
+$P=d_x(-\int_v^0 a\dv)$, $X=\xi-HP$,
+\[
+ r_i(v)=P_i(v)-P_i(v_c)+\int_v^{v_c} a X_i\dv ,
+      \qquad (M_1(z+\theta P))'=2aM_1 H X .
+\]
+Use $\sup |P|^2/s+\int|X|^2\dv\in L^1$ and focusing.
+
+For one band put $d=d_j$ and choose the comparison top
+$w=-d/2$, independent of the frame top $v_c$.
+Use $t=w-v$ for $v\in I_j$, so $d/2\le t\le3d/2$.
+For this paragraph lowercase $l_t$ and $e_t^*$ denote
+the slope and nonnegative density called $l_t,e_t$
+in \cite{C}, always with top $w$. In particular
+$l_t=d_x\log\int_v^w a\dv$. We use two consequences.
+First, at each $u,v$, in angular coordinates
+\begin{equation}\label{zdiv}
+  \Div(M_1(z+l_t))=e_t^*+f_t+\Div W_t,\qquad
+       |f_t|\le C/d,\quad |W_t|\le C\sqrt{e_t^*} .
+\end{equation}
+Indeed $\Div(M_1(z+\xi))=\sigma\calK$ by the frame
+curvature formula. Substitute into the two formulas for
+$\Div J_t$ in \cite[Section 2]{C}.
+For every $\delta>0$, on every disk $D$ of radius
+$\lambda\sqrt d$ with $\lambda$ sufficiently small and
+all sufficiently late bands,
+\begin{equation}\label{tiny}
+       \int_D(e_t^*+|\theta r|^2)\dx\le\delta^2
+                      \quad(v\le v_c).
+\end{equation}
+For the first term use Theorem 1 of \cite{C}. For the
+second use $\int_D |r(v)|^2\dx\le C d^2$ by Corollary 2
+there, covering by disks of radius $\sqrt{v_c-v}$ if
+needed, and $d\sup|\theta|\to0$. In fact a disk of
+radius $\sqrt d$ costs at most
+$C(1+d/(v_c-v))(v_c-v)^2$ for the $r$ integral.
+
+The second consequence on any disk of radius at most
+$\sqrt d$ is
+\begin{equation}\label{var}
+       \int_D\int_{I_j}|\xi(v)-l_{w-v}|^2\dv\dx\le C d .
+\end{equation}
+Use the decomposition at the end of \cite[Section 4]{C}
+with reference length $2d$ in place of $2s$. The comparison
+of slopes permits this fixed factor by the same proof.
+The term $T_{2d}$ there costs $Cd$ directly. For the slope
+difference use the bound at each level on the disk and
+\[
+ \int_{I_j}\sup_x|\Id-FH|^2\dv
+   \le C\int_{I_j}(1+d^2 B^2)\dv\le C d ,
+         \qquad F=-\int_v^w a\dv.
+\]
+This is where the spatial supremum in \eqref{hyp} enters.
+
+\section{An integrating factor in each disk}
+
+Fix $1<p<2$. The following estimates will be used on
+disks $D$ as in \eqref{tiny}, with $\delta,\lambda$
+chosen in terms of $p$ and the ellipticity constants.
+Use $p^*=2p/(2-p)$ and the usual Lorentz spaces
+$L^{p^*,p}$ and $L^{2,\infty}$ (weak $L^2$). All norms
+in this section are angular at fixed $u,v$.
+
+\begin{lem}\label{gauge}
+Write $b_*=z+\theta r/2$. In $D$ one can write
+\[
+ b_*=d_x\psi+Jd_x\beta,\qquad
+      \|d_x\psi+l_t\|_{L^{2,\infty}(D)}\le C .
+\]
+For any real smooth cutoff $\zeta$ compactly supported in
+$D$ put $P_*=\exp(\psi+\mathrm i\beta)$, identifying pairs
+of scalar components with complex functions. Then
+\begin{align}
+ &\|P_*^{-1}d_x(P_*\zeta r)\|_p+
+                   \|\zeta r\|_{L^{p^*,p}}\nonumber\\
+ &\hspace{15mm}\le C_p\left(\|\zeta K\|_p+\|\zeta S\|_p+
+                               \||d_x\zeta|r\|_p\right).      \label{g}
+\end{align}
+\end{lem}
+
+\begin{proof}
+Use bounded linear coordinates normalizing the central
+metric. Extend $M_1$ to the plane as a smooth matrix
+arbitrarily close to the identity in supremum norm.
+This is possible by uniform continuity on the angular
+disks, independently at each $u,v$. In these coordinates
+disks may become ellipses with fixed bounds on eccentricity.
+
+Solve for $\varphi$ with
+\begin{equation}\label{pde}
+    \Div(M_1 d\varphi)
+       =e_t^*+f_t+\Div(W_t+M_1\theta r/2)
+\end{equation}
+on the disk, extending the quantities on the right by zero
+before taking the divergence. Here $d$ on functions denotes
+angular differentiation. On the plane there is a solution with
+\[
+            \|d\varphi\|_{L^{2,\infty}}\le
+                         C(\delta+\delta^2+\lambda^2).
+\]
+Indeed $d\Delta^{-1}$ takes $L^1$ to weak $L^2$ by the
+weak convolution inequality for the kernel $C/|x|$.
+The operators $d\Delta^{-1}\Div$ are bounded on weak
+$L^2$ by interpolation between exponents on either side
+of two. Iteration with $(\Id-M_1)d\varphi$ in the
+divergence therefore converges in the equivalent Banach
+norm of weak $L^2$. The resulting field is curl free,
+and a local potential is smooth in the interior by elliptic
+regularity. The estimates on the right of \eqref{pde}
+are precisely \eqref{zdiv}--\eqref{tiny}. Set
+\[
+        \psi=\varphi-\log\left(t^{-1}\int_v^w a\dv\right).
+\]
+Then $\Div(M_1(b_*-d\psi))=0$ in $D$. The angular Hodge
+star $J$ and simple connectivity give $b_*-d\psi=Jd\beta$.
+
+We spell out the weighted estimates used below. The plane
+function $\varphi$ has BMO seminorm at most
+$C\|d\varphi\|_{L^{2,\infty}}$ by the disk Poincar\'e
+inequality and $\|f\|_{L^1(B)}\le 2|B|^{1/2}\|f\|_{2,\infty}$.
+The second term of $\psi$ is uniformly bounded and can
+be extended as a bounded function. Consequently, for
+$w_*=\exp(-\psi)$ and $q$ equal to $p$ and to two fixed
+exponents $1<q_-<p<q_+<2$, the weights satisfy
+\begin{align}
+ \sup_B\left(\av{w_*^{q^*}}_B\right)^{1/q^*}
+            \left(\av{w_*^{-q'}}_B\right)^{1/q'}\le C_p,
+      \quad q^*=\frac{2q}{2-q},\quad q'=\frac{q}{q-1}.
+                                                               \label{Ap}
+\end{align}
+Here the brackets are disk averages. This follows from
+John--Nirenberg applied after subtracting the disk mean
+of $\varphi$, choosing $\delta,\lambda$ small enough.
+In particular $w_*^p\in A_p$ with controlled constant.
+
+For any compactly supported smooth complex $W$ in $D$,
+write $\bar D=\p_1+\mathrm i\p_2$ in the normalized plane
+and $\mathcal L=E_1+\mathrm i E_2$. The weighted singular
+integral theorem and the weighted fractional integral
+theorem \cite{H,MW} give
+\[
+ \|w_*d W\|_p\le C_p\|w_*\bar D W\|_p,\qquad
+ \|w_* W\|_{L^{p^*,p}}\le C_p\|w_*\bar D W\|_p .
+\]
+For the second bound use the Cauchy formula and interpolate
+the operator $f\mapsto w_* I_1(w_*^{-1} f)$ between
+$L^{q_\pm}\to L^{q_\pm^*}$, where $I_1$ has kernel
+$1/|x|$. Real interpolation gives the indicated second
+index $p$ by $1/q^*=1/q-1/2$. Both bounds allow
+$\mathcal L$ on the right by absorption in the first
+one, since the metric is close to the identity. In fact
+at each point the oriented orthonormal basis differs
+from a rotation by $o(1)$, and a rotation changes $\bar D$
+only by a factor of unit modulus. No derivative of the
+chosen angular frame enters.
+
+Take $W=P_*\zeta r$. Since multiplication by $\mathrm i$
+is $J$ on components, $\mathcal L\log P_*=(b_*)_1+
+\mathrm i(b_*)_2$ using the chosen logarithm.
+The real and imaginary parts of $\mathcal L r$ are
+twice the $11$ and $12$ entries of $\sS r$ respectively.
+Thus \eqref{S} gives
+\[
+     |P_*^{-1}\mathcal L W|
+        \le C\big(|\zeta K|+|\zeta S|+|d\zeta||r|\big).
+\]
+This proves \eqref{g}.
+\end{proof}
+
+The significance for the \emph{full} matrix $M$ is that
+the uncontrolled rotation in the integrating factor cancels.
+In fact $\omega=-J(z+\xi)=d\beta-J(d\psi+\xi-\theta r/2)$.
+Use \eqref{M} and write $\tau_*=\xi-l_t$. On using the
+lemma and the Lorentz H\"older inequality
+$L^{2,\infty} L^{p^*,p}\subset L^p$ we obtain
+\begin{equation}\label{matrix}
+ |\zeta M|\le E_\zeta+
+       C\big(|\tau_*|+|H||r|\big)|\zeta r|,\qquad
+ \|E_\zeta\|_p\le C_p
+       \big(\|\zeta K\|_p+\|\zeta S\|_p+\||d\zeta|r\|_p\big).
+\end{equation}
+Indeed the terms linear in $r$ in the remaining connection
+are controlled by $|d\psi+\xi||\zeta r|$. Split
+$d\psi+\xi=(d\psi+l_t)+\tau_*$. The $\theta r$ correction
+is covered by the quadratic error. One can take $E_\zeta$
+to be the positive part of the difference in \eqref{matrix},
+so no choice of measurable potentials in the parameters
+is necessary.
+
+\section{Integration over one band}
+
+Fix a compactly supported label cutoff $\eta$ equal to
+one on $Q$ and use disks of radius $\lambda\sqrt d$ as
+above to cover its angular support with bounded overlap,
+including after a fixed enlargement. Cut off on the larger
+disks, multiplying $\eta$ by these cutoffs to form the
+$\zeta$ of the preceding lemma. In this section let $I$
+be any portion of $I_j$ in the frame range, and put
+\[
+       Y_I=\left\|\sup_{v\in I}|\eta S(v)|\right\|_{L^p_{u,x}} .
+\]
+For each small disk $D$ of the cover use its enlargement
+$D^+$, and at fixed $u$ define
+\[
+  B_D(u,v)=\big\||\eta K|+|\eta S|+d^{-1/2}|r|
+                                  \big\|_{L^p_x(D^+)} .
+\]
+Constants may depend on $\eta,\lambda$. On $D$,
+$\|\eta r\|_{p^*}$ and the norm of $E_\zeta$ in
+\eqref{matrix} are bounded by $C B_D$, since
+$L^{p^*,p}\subset L^{p^*}$. We claim
+\begin{equation}\label{band}
+   \left\|\int_I |H||\eta M|\dv\right\|_{L^p_{u,x}}
+                    \le C_p(c_j+c_j^2)(1+Y_I) .
+\end{equation}
+
+For the residual $\tau_*$ in \eqref{matrix}, first at
+fixed $u$ use \eqref{var} to get
+\begin{align*}
+ \left\|\int_I B|\tau_*||\eta r|\dv\right\|_{L^p_x(D)}
+  &\le C\sqrt d\left\|\left(\int_I B^2|\eta r|^2\dv\right)^{1/2}
+                                             \right\|_{L^{p^*}_x(D)}\\
+  &\le C\sqrt d\left(\int_I B^2 B_D(u,v)^2\dv\right)^{1/2}.
+\end{align*}
+The second inequality uses $p^*>2$. The quadratic term
+and the $E_\zeta$ term cost respectively
+\[
+   C d\int_I B^2 B_D\dv,\qquad C\int_I B B_D\dv ,
+\]
+using $\|r(v)\|_{L^2_x(D)}\le C d$ from \eqref{tiny}
+and its proof.
+
+For any nonnegative measure $\pi$ on $I$ of mass at
+most one we have
+\[
+ \left(\int\sum_D\left(\int_I B_D(u,v)^2\dd\pi(v)\right)^{p/2}
+                    \du\right)^{1/p}\le C_p(1+Y_I).
+\]
+For $S$ and $r$ this follows by taking the pointwise
+supremum first, then using bounded overlap and \eqref{mx}.
+For $K$ use
+$\|K\|_{L^p_x(D^+)}\le C d^{1/p-1/2}\|K\|_{L^2_x(D^+)}$.
+H\"older in $u,D$ costs at most $C d^{1/2-1/p}$ by
+the number of disks, and $\int_I\|K(v)\|_2^2\dd\pi\le C$.
+Thus this step does not require interchanging the mixed
+norms in an inadmissible order. Use $\pi$ proportional
+to $B^2\dv$ or $B\dv$ and
+$\int_I B\dv\le c_j$ to prove \eqref{band}.
+
+\section{Backward transport and the endpoint exponent}
+
+Start at $v_c$, where $S=\wh K$. Taking the supremum in
+\eqref{evol} on a band going backwards, use \eqref{band}.
+Choose the bottom late enough at first that
+$C_p(c_j+c_j^2)<1/2$. The term with $Y_I$ can be absorbed,
+so the norm of the maximum on the entire range traversed,
+plus one, grows by a factor at most $1+C'_p c_j$ per band.
+Indeed the old maximum dominates the values at the
+interface. After $n$ bands the product is at most
+\[
+ \exp\left(C_p'\sum_{j\le n+j_0}c_j\right)
+                      \le C_p\exp(C_p\sqrt n).
+\]
+The sum of the right sides of \eqref{band} has the same
+type of bound, by enlarging constants. This yields
+\eqref{goal} on the late range.
+
+For any fixed earlier compact interval we give details
+to avoid changing the bottom when changing $p$. There
+$z,\theta$ are smooth and bounded. Also $r$ is uniformly
+bounded in label $L^2$. We treat the quadratic terms by
+\[
+    \|\,|r||\zeta r|\,\|_{L^p_x}
+                \le \|r\|_{L^2_x}\|\zeta r\|_{L^{p^*}_x}
+\]
+on sufficiently small disks. We give the uniformity
+argument below. On the compact interval use the ordinary
+angular Cauchy--Riemann estimates, as in Lemma~\ref{gauge}
+with $P_*=1$, on $\zeta r$ and apply \eqref{S}. The displayed
+quadratic term is absorbed if $\|r\|_{L^2_x}$ on the
+disks is small enough in terms of the fixed coefficients.
+For this purpose choose an auxiliary fixed level $v_a$
+closer to zero than the compact interval. The value
+$r(v_a)$ has angular $L^2$ norm $O(\sqrt{|v_a|})$
+uniformly in $u,v_c$ for $v_c\ge v_a$, by Corollary 2
+of \cite{C} and covering. The difference from $r(v)$
+on the compact interval is bounded by smoothness between
+that interval and $v_a$. Take first $v_a$ and then the
+disk radii small. Values with $v_c<v_a$ involve only
+a compact problem. This proves the desired absorption.
+Summing on these disks gives, on the fixed interval,
+\[
+    \|\eta M(v)\|_p+\|\eta\GdD r(v)\|_p
+                  \le C(1+\|\eta S(v)\|_p).
+\]
+Use ordinary Gronwall in \eqref{evol}. This extends
+\eqref{goal} to the stated fixed bottom.
+
+At that bottom \eqref{S} bounds $G_0$ by terms controlled
+in $L^p$ with the stated growth, plus a multiple of
+$1+V$ from $|r|^2$. For transport use
+\[
+   \int_{v_b}^{v_c}|\alpha|^2\dv\le
+          2\int_{v_b}^0|\xi|^2\dv+2 V\int_{v_b}^0 sB^2\dv .
+\]
+This gives the asserted decomposition by \eqref{evol}.
+Theorem~\ref{main} is proved.
+
+\section{One direction in a fixed parallel frame}
+
+We prove Corollary~\ref{one}. After a fixed enlargement
+of $f$ by a constant factor and adding one, use the
+frame of \cite[Theorem 3]{P} with $\bar r(v_b)=0$.
+A change of initial frame only uses smooth coefficients
+and their first derivatives at that level. Write
+\[
+    G(v)=1+\int_{v_b}^v f^2\dv .
+\]
+Both $\int G\dv$ and $\int s G^2\dv$ are finite, since
+$\int s f^2\dv<\infty$ and $sG(v)$ is uniformly bounded.
+Also $sG(v)\to0$. The argument of that theorem works with
+this majorant. To be explicit, one row of $H$ is bounded
+by $Cf$. By focusing and the uniform ray integral of
+$|\theta|$, Gronwall gives $|\theta|\le C G$, so
+$B\le C(f+G)$ and \eqref{hyp} holds. The estimates
+for the original parallel frame, denoted by bars, give
+\[
+     |\bar r|\le C,\quad |z|+|\bar S|+|\bar G_0|\le C G,
+   \qquad |\xi|+|\omega|+|\bar M|+|A|\le C(f+G) .
+\]
+Indeed $\bar Z_0=z+\theta\bar r$ has derivative bounded
+by $C B(|\bar Z_0|+f)$, as the known angular row
+bounds $|\bar\alpha|$ by $C(f+|\bar Z_0|)$.
+The identity
+\[
+ (\bar r-b^*)'=a\bar\alpha+aH(\bar r-b^*),
+                 \qquad b_i^*=\gamma(b,E_i)
+\]
+then gives boundedness of $\bar r$. One row of $\bar M$
+and its trace-free symmetric part bound the full matrix
+by $C(f+|\bar S|)$. Apply \eqref{evol}, using
+$\int_{v_b}^v(f+G)^2\dv\le C G(v)$ by monotonicity and
+integrability of $G$. Formula \eqref{S} gives the $A$
+estimate.
+
+Choose $v_c$ on a band of depth $d$ with
+$f(v_c)\le C/d$ by averaging. We have
+$r(v)=\bar r(v)-\bar r(v_c)$ in scalar components.
+On $v_b\le v\le v_c$, \eqref{S} for the two frames gives
+\[
+      |S|\le C/d+C|\p_x\bar r(v_c)|
+               \le C/d+C |K(v_c)|
+\]
+by \eqref{M} at $v_c$ and the preceding bounds. The
+second summand is bounded in label $L^2$. Thus, with
+$Y=\sup_v |S|$, $Y_1=(Y-C|K(v_c)|)_+$,
+\[
+             \int_Q Y_1^2\le (C/d)^{2-p}\int_Q Y^p .
+\]
+First take $p$ sufficiently close to two, then use
+\eqref{goal} with sufficiently small growth exponent.
+This proves \eqref{endpoint}. The choice of $v_c$ is
+independent of these exponents.
+
+All estimates here pertain to the original vacuum region.
+They do not by themselves rule out a time interval being
+compressed at the face. The power loss in \eqref{endpoint}
+matters when using this estimate on a sequence of levels.
+
+\begin{thebibliography}{9}
+\bibitem{C} \emph{Small angular energy on arbitrary short
+null intervals}, \texttt{shortcuts.tex}.
+\bibitem{P} \emph{Two transported connection coefficients
+at a compressed exit}, \texttt{parallelclock.tex}.
+\bibitem{F} \emph{A controlled connection remainder on every
+angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{L} \emph{The angular derivative of a parallel
+frame based near the face}, \texttt{lateframe.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate
+from continuity}, \texttt{squareflow.tex}.
+\bibitem{Sh} \emph{An optical obstruction with only outgoing
+shear control}, \texttt{shearonly.tex}.
+\bibitem{H} R. Coifman and C. Fefferman, Weighted norm inequalities
+for maximal functions and singular integrals, Studia Math. 51
+(1974), 241--250.
+\bibitem{MW} B. Muckenhoupt and R. Wheeden, Weighted norm inequalities
+for fractional integrals, Trans. Amer. Math. Soc. 192
+(1974), 261--274.
+\end{thebibliography}
+\end{document}

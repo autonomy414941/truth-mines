@@ -1,0 +1,391 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A one-sided cutoff in a compressed time strip},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A one-sided cutoff\\[3pt] in a compressed time strip\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Power decay in the original labels on a set of positive limiting spatial measure\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\dvol}{\,\mathrm{dvol}_g}
+
+\noindent
+In the hypothetical compressed region of \cite{V},
+a comparison on individual target verticals gives a
+nearly linear rate for their remaining longitudinal length
+in terms of depth. The starting depth for that rate can
+depend on the vertical. We construct a cutoff selecting a
+positive spatial measure of good verticals. On its entire
+support the volume of the original labels is small by
+a fixed power of depth. A one-sided derivative estimate
+permits the use of the cutoff in an upper estimate for
+a positive velocity entropy.
+
+\section{Statement}
+
+Work in the second alternative of \cite{V} under failure
+of its optical conclusion. In particular no time gap
+in Section 3 there is possible. The smooth original vacuum
+metric and null fields are
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),\quad
+          L=a^{-1}\p_v,\quad N=\p_u+b ,
+\]
+with continuous coefficients through $v=0$,
+$a,\gamma$ positive, and two angular variables $x$.
+The smooth isometric embedding into a Lorentzian target
+metric $G$ of class $\W$ has a smooth target timelike
+crossing with lift tending to an interior face label.
+Use the temporal chart $(t,z)$ of the mixed product
+construction, $z\in\R^3$. Write
+\[
+ s=-v,\quad h=Nt,\quad k=Lt,\quad X=-\nabla t,\quad
+  \mu=-g^{-1}(dt,dt)\asymp1,\quad Z=d_x t/k ,
+\]
+where $d_x$ in $Z$ is at fixed $u,v$. Time and null
+fields are identified across the embedding. On the
+cut $t,u$ fixed let $d^t$ denote angular differentiation,
+in slots $\p_i-Z_i L$ with $i$ an angular index.
+The measure $\dm=k\dvol=\sigma\du\dx\dd t$ on hits uses
+$\sigma=\sqrt{\det\gamma}$. We always work with the
+margins of \cite{V}. In the target spatial variables
+the late levels are graphs $t=f_s(z)$ over a ball,
+and on these fronts the measure $h\sigma\du\dx$
+is uniformly comparable to $\dd z$.
+
+\begin{thm}\label{loc}
+There is a compact set $K_*$ of positive spatial Lebesgue
+measure inside the ball and a smooth function
+$0\le\chi\le1$ on a late part of the strip with
+the following properties, without an additional decay
+hypothesis on either deformation.
+\begin{enumerate}
+\item The cutoff is supported in a compact inner spatial
+range, with the corresponding mixed time and angular
+variables in fixed inner ranges. At every late level
+it is one over $K_*$. It and its derivatives vanish
+off the $C s^{1/3}$ neighbourhood of $K_*$.
+\item We have
+\begin{align}
+     X\chi&\le C s^{-3/8},\nonumber\\
+     |d^t\chi|&\le C s^{-3/8}+
+         C\mathbf1_{\mathcal T}\,|Z|/s ,
+       \qquad
+       \left|\{z:(f_s(z),z)\in\mathcal T\}\right|\to0 .
+                                                        \label{der}
+\end{align}
+\item Write $y_0(u,x)=\Phi_0(u_a,u)x$ for the angle
+transported to $u_a$ along the limiting shift,
+and put $\alpha=3/16$. There is a bounded
+$3/4$-H\"older function $F$ on the angular plane such
+that on the support
+\begin{equation}\label{tube}
+                 |u-F(y_0(u,x))|\le C s^\alpha .
+\end{equation}
+In particular on a band $d\le s\le2d$ the original
+labels lie in a set of volume $O(d^\alpha)$.
+\end{enumerate}
+\end{thm}
+
+Here and below a support on the strip need not have a
+margin at $s=0$. The last estimate bounds also the
+hit measure on such a label set in bounded mixed time
+ranges. The clipped time in \cite{V} increases along
+the outgoing rays, so its total variation on the active
+intervals on each ray is bounded.
+
+\section{Good verticals and their angular projections}
+
+Write $U_s(z)$, $x_s(z)$ for the original labels of
+$(f_s(z),z)$, and $U_e(z),x_e(z)$ for their limits on
+its vertical. Use $y_e(z)=y_0(U_e(z),x_e(z))$ and
+$y_{-s}(z)=\Phi_{-s}(u_a,U_s(z))x_s(z)$.
+Here $\Phi_v$ is angular transport by $N$ at level $v$.
+All angular transports and their inverses are
+uniformly Lipschitz on the margins by incoming focusing.
+These variables and the limiting labels exist by
+\cite[Lemma 3]{V}. In particular the $y_{-s}$ are uniformly
+Lipschitz on smaller spatial balls by the differential
+estimate for the inverse spatial projection in that lemma.
+The shift estimate of \cite[Section 4]{Lc} gives
+\begin{equation}\label{flow}
+        \|\Phi_{-s}-\Phi_0\|_\infty\le C s^{1/4}.
+\end{equation}
+It follows by integrating the squared shift difference of
+order $s$ in the labels, using the two Lipschitz transport
+bounds and interpolating in the two starting angles.
+
+On almost every vertical the comparisons of
+\cite[Sections 4--6]{V} give
+\[
+      0<l(s,z)=U_e(z)-U_s(z)\le s^{3/4}
+\]
+for sufficiently late levels. Use Egorov's theorem and
+inner regularity to fix a compact set $K_*$ of positive
+measure in the interior of a small spatial ball on which
+this estimate holds uniformly, up to a constant.
+Dyadic levels and monotonicity suffice.
+In addition require uniform convergence to zero in
+the two good-angle tests and the integral along the
+vertical of Section 4 there. We recall their content
+for clarity. Set
+\[
+ W_d=d^{-1}\sup_{-d\le v<0}|b(v)-b_0|^2,\qquad
+ W=\sup_{-d_0\le v<0}|b(v)-b_0|^2/|v| ,
+       \qquad b_0=b|_{v=0}.
+\]
+For $r=-d,0$ let $M_{d,r}$ be the centred planar
+maximal function of $\int W_d(u,\Phi_r(u,u_a)y)\du$
+on the working range, extended by zero. For dyadic $d$
+we select $K_*$ so that uniformly there
+\[
+        M_{d,-d}(y_{-d}(z))+M_{d,0}(y_e(z))
+             +\int_{\text{vertical},\,s<d} W\du\to0 .
+\]
+All are measurable. We keep the earlier clipped time
+$\tau$ of \cite[Section 3]{V} strictly below the target
+times of all these points also on late levels.
+At the original terminal label of \emph{any} of these
+verticals the clipped time is at most $\tau$ on every
+late level. This is the prohibition from the absence of
+a gap in that section.
+
+\begin{lem}\label{he}
+For $z,z'\in K_*$,
+\[
+        |U_e(z)-U_e(z')|\le C|y_e(z)-y_e(z')|^{3/4}.
+\]
+\end{lem}
+\begin{proof}
+Suppose $U_e(z')\ge U_e(z)$. Put
+$p=U_d(z)$, $q=U_e(z')$, $l=q-p$, $m=(p+q)/2$,
+and $r=|y_e(z)-y_e(z')|$. Compare the two angular points
+\[
+       c_1=\Phi_{-d}(m,p)x_d(z),\qquad
+       c_2=\Phi_0(m,q)x_e(z').
+\]
+Replacing the first flow by the limiting flow costs
+$o(\sqrt{dl})$ uniformly by the maximal function at
+$y_{-d}(z)$, as in \cite[Section 6]{V}. Indeed integrate
+the shift difference on that flow using Cauchy--Schwarz.
+Using the limiting flow on the original vertical tail
+gives a further cost at most $C\sqrt{d\,l(d,z)}$ by
+causality and the vertical integral of $W$. The final
+difference of angular labels costs $Cr$. Consequently
+\[
+  |c_1-c_2|\le o(\sqrt{dl})+C\sqrt{d\,l(d,z)}+Cr .
+\]
+The coarse comparison of \cite[Section 5]{V} gives a
+fixed lower bound $c\sqrt{dl}$ for the left side at
+late dyadic levels. Otherwise a sequence would have a
+timelike path from the first point at depth $d$ to the
+terminal label of the second vertical at a strictly
+positive smaller depth, violating the clipped time
+prohibition. This uses the two good-angle tests on
+possibly different verticals, which is why uniformity
+on $K_*$ is useful. It follows that
+\[
+     U_e(z')-U_e(z)\le C(d^{3/4}+r^2/d).
+\]
+If $r=0$ let $d\to0$. For small $r>0$ take $d$ dyadically
+comparable to $r$, and use boundedness for larger $r$.
+\end{proof}
+
+Extend $U_e$ as a function of $y_e$ on this compact set
+to a function $F$ as asserted in the theorem. One may
+take the infimum of its values plus $C$ times the
+$3/4$ power of distance, then truncate to the original
+bounded range.
+
+\section{A lower barrier from the spatial graphs}
+
+On the whole spatial ball, in the variables $v,z$,
+\[
+   du=d_z U_s+q_*\,dv,\qquad q_*=-\p_s U_s>0 .
+\]
+Indeed $u$ and $v$ both increase on a time vertical.
+As $du,dv$ are null and $g^{-1}(du,dv)=-1/a$,
+\[
+  \p_s U_s=-\tfrac12 a G^{ij}(\p_i U_s)(\p_j U_s)
+                                      \le-c|d_z U_s|^2 .
+\]
+Indices $i,j$ here are spatial target indices at the
+front. The spatial inverse block is uniformly positive
+since the target time vector is timelike. Complete the
+square along a straight path from $z$ to $z'$ while the
+depth increases from $s$ to $s+l$. This gives
+\[
+                   U_s(z)\ge U_{s+l}(z')-C|z-z'|^2/l .
+\]
+For $z'\in K_*$ take $l=|z-z'|$ when the distance is
+positive and small. At zero use the rate on $K_*$, and
+increase the constant for large distances. Thus
+\begin{equation}\label{bar}
+ U_s(z)\ge U_e(z')-C_0 |z-z'|^{3/4}-C_0 s^{3/4}.
+\end{equation}
+
+On the spatial plane $\R^3$ define
+\[
+       A(z)=\max_{z'\in K_*}
+              \big(U_e(z')-2C_0 |z-z'|^{3/4}\big).
+\]
+In fact $U_e$ is continuous on $K_*$ by uniform
+convergence there. By \eqref{bar} this $3/4$-H\"older
+function equals $U_e$ on $K_*$, and for any maximizing
+$z'$ we have
+\begin{equation}\label{dist}
+ U_s(z)-A(z)\ge C_0|z-z'|^{3/4}-C_0 s^{3/4}.
+\end{equation}
+Mollify $A$ at radius $s^{1/2}$ and call the result $A_s$.
+Differentiation of the kernels gives
+\[
+ |A_s-A|+s|\p_s A_s|\le C s^{3/8},\qquad
+                 |d_z A_s|\le C s^{-1/8}.
+\]
+Take a smooth decreasing function $\eta$ equal to one
+below one and to zero above two, between zero and one, and set
+\[
+                   \chi=\eta\left(\frac{u-A_s(z)}{s^{1/4}}\right).
+\]
+It is identically one on an open neighbourhood of
+$K_*$ at each late level. On its support \eqref{dist}
+gives $|z-z'|\le C s^{1/3}$ and
+$|U_s(z)-U_e(z')|\le C s^{1/4}$ for a maximizer.
+This also justifies continuation by zero at the spatial
+sides.
+
+By \eqref{flow} and the Lipschitz property of $y_{-s}$,
+\[
+ |y_0(U_s(z),x_s(z))-y_e(z')|
+           \le C s^{1/4}+C|z-z'|+C s^{3/4}.
+\]
+Indeed the two comparisons to $y_{-s}$ cost $C s^{1/4}$
+each. The terminal change on the good vertical at $z'$
+costs at most $C(l(s,z')+\sqrt{s\,l(s,z')})$ even
+by boundedness of both shifts. The extension $F$ of
+Lemma~\ref{he} now gives \eqref{tube}. The change of
+variables $(u,x)\mapsto(u,y_0)$ is bi-Lipschitz on the
+working margins. This proves the volume claim.
+
+Finally write $P=(u-A_s(z))/s^{1/4}$. We have
+$Xu=k$, $Xs=-h/a$, and $|Xz|\le C$ in target coordinates.
+Thus
+\[
+ XP=s^{-1/4}\big(k-d_z A_s(Xz)\big)
+                 +\frac{h}{as}\big(P/4+s^{3/4}\p_s A_s\big).
+\]
+On the transition $1\le P\le2$, the last bracket is
+positive for late levels. This proves the first inequality
+of \eqref{der}. On a hit $d^t u=0$, $|d^t z|\le C$ by
+uniform spacelikeness and $d^t s=Z/a$. This proves the
+second inequality. The transition is contained in a
+shrinking spatial neighbourhood of $K_*$ minus $K_*$
+itself, of measure tending to zero by compactness.
+This finishes the proof.
+
+\section{Cutoffs on a single band}
+
+We record an auxiliary construction. On $d\le s\le2d$
+the support obtained above can be covered by a label
+cutoff $\rho_d(u,x)$, equal to one there. After any
+fixed number of enlargements to adjacent bands and
+wider tubes, one still has
+\begin{align}
+ &\vol(\supp\rho_d)\le C d^\alpha,\qquad
+ |d_x\rho_d|\le C d^{-1/4},\nonumber\\
+ &|N\rho_d|\le C d^{-\alpha}+C d^{-1/4}|b-b_0|,
+       \qquad \int |N\rho_d|\du\dx\le C.                 \label{rho}
+\end{align}
+Use the same inner label margins as in the construction,
+with fixed outer cutoffs. Mollify $F$ at scale $d^{1/4}$
+in the plane. Its error is $O(d^{3/16})$ and its derivative
+is $O(d^{-1/16})$. Use a smooth cutoff of
+$(u-F_{\rm moll}(y_0))/d^\alpha$. Along $N_0=\p_u+b_0$
+we have $N_0 y_0=0$ almost everywhere. This proves the
+first derivative estimates since $\alpha+1/16=1/4$.
+The integral estimate follows from the support size and
+$\int|b-b_0|^2\du\dx\le C d$ on comparable bands by
+\cite{Sq}. Lipschitz cutoffs here suffice for testing
+the smooth equations on each interior band by approximation.
+The estimates also hold for squares of these cutoffs.
+
+This is a localization under the failure of the optical
+conclusion. A further estimate of the clock derivative
+on the resulting tubes is needed to rule out the failure.
+
+\begin{thebibliography}{9}
+\bibitem{V} \emph{A necessary rate of time compression at a
+continuous null face}, \texttt{verticalpair.tex}.
+\bibitem{Lc} \emph{One outgoing ray at a contracting face},
+\texttt{layerclock.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\end{thebibliography}
+\end{document}
