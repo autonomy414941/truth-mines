@@ -19,6 +19,8 @@ normalization.
 noncomputable section
 namespace TruthMines.Results.ChiralCriticalQED4DGlobalScreening
 
+set_option backward.isDefEq.respectTransparency false
+
 open Finset MeasureTheory
 open scoped ENNReal ComplexConjugate
 open TruthMines.Core.MeasureTheory.GaugeTheory
@@ -31,11 +33,42 @@ def halfDensity (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
 
 theorem continuous_halfDensity (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) (ε : ℝ) :
     Continuous (halfDensity (L := L) α M hL hM ε) := by
-  unfold halfDensity strictHalfMaxwellAction transverseMagneticEnergy transverseDifferenceEnergy
-    axialGradientEnergy transverseCurvature transverseGradient halfRawSquare
-  have hR : Continuous (halfRawLinks (L := L) α M) :=
-    (halfRawLinks α M).continuous_of_finiteDimensional
-  fun_prop
+  have h₁ (t : PosSliceTime (L α) M) (p : TransverseLink L α) :
+      Continuous (fun d : CoulombHalfData L α M ↦ (d.1 t).val p) :=
+    (continuous_apply p).comp
+      (continuous_subtype_val.comp ((continuous_apply t).comp continuous_fst))
+  have h₂ (t : PosInternalTime (L α) M) (u : TransverseSite L α) :
+      Continuous (fun d : CoulombHalfData L α M ↦ (d.2 t).val u) :=
+    (continuous_apply u).comp
+      (continuous_subtype_val.comp ((continuous_apply t).comp continuous_snd))
+  have hmag (t : PosSliceTime (L α) M) :
+      Continuous (fun d : CoulombHalfData L α M ↦ transverseMagneticEnergy α (d.1 t).val) := by
+    unfold transverseMagneticEnergy transverseCurvature
+    exact continuous_const.mul (continuous_finsetSum _ fun u _ ↦
+      continuous_finsetSum _ fun μ _ ↦ continuous_finsetSum _ fun ν _ ↦
+        (((h₁ t (transverseShift α u μ,ν)).sub (h₁ t (u,ν))).sub
+          ((h₁ t (transverseShift α u ν,μ)).sub (h₁ t (u,μ)))).pow 2)
+  have hdiff (t : PosInternalTime (L α) M) :
+      Continuous (fun d : CoulombHalfData L α M ↦ transverseDifferenceEnergy α
+        (d.1 (internalEdgeStart α M t)).val (d.1 (internalEdgeEnd α M hL hM t)).val) := by
+    unfold transverseDifferenceEnergy
+    exact continuous_const.mul (continuous_finsetSum _ fun u _ ↦ continuous_finsetSum _ fun μ _ ↦
+      ((h₁ (internalEdgeEnd α M hL hM t) (u,μ)).sub
+        (h₁ (internalEdgeStart α M t) (u,μ))).pow 2)
+  have hax (t : PosInternalTime (L α) M) :
+      Continuous (fun d : CoulombHalfData L α M ↦ axialGradientEnergy α (d.2 t).val) := by
+    unfold axialGradientEnergy transverseGradient
+    exact continuous_const.mul (continuous_finsetSum _ fun u _ ↦ continuous_finsetSum _ fun μ _ ↦
+      ((h₂ t (transverseShift α u μ)).sub (h₂ t u)).pow 2)
+  have hstrict : Continuous (strictHalfMaxwellAction (L := L) α M hL hM) := by
+    unfold strictHalfMaxwellAction
+    exact (continuous_finsetSum _ fun t _ ↦ hmag t).add
+      (continuous_finsetSum _ fun t _ ↦ (hdiff t).add (hax t))
+  have hraw : Continuous (halfRawSquare (L := L) α M) := by
+    unfold halfRawSquare
+    exact continuous_finsetSum _ fun p _ ↦
+      ((continuous_apply p).comp (halfRawLinks (L := L) α M).continuous_of_finiteDimensional).pow 2
+  exact Real.continuous_exp.comp (hstrict.neg.sub (continuous_const.mul hraw))
 
 def axialScalarDomain (α : Fin 4) (M : ℕ) (e₀ : ℝ) : Set (CoulombHalfProduct L α M) :=
   {d | d.2.2∈Set.Ico 0 (Real.pi/e₀)}
@@ -59,15 +92,24 @@ theorem physicalRegulatedMeasure_density (α : Fin 4) (M : ℕ) (hL : L α=2*M) 
   change (((halfModeHaar α M b).withDensity f).prod ((halfModeHaar α M b).withDensity f)).prod
     (((crossingPairHaar α c).withDensity g).prod
       (ENNReal.ofReal (Real.pi/e₀)⁻¹ • volume.restrict (Set.Ico 0 (Real.pi/e₀)))) = _
-  rw [Measure.prod_smul_right,Measure.prod_smul_right,Measure.prod_withDensity hf hf,
-    Measure.prod_withDensity_left hg]
-  rw [Measure.prod_withDensity (hf.comp measurable_fst |>.mul (hf.comp measurable_snd))
-    (hg.comp measurable_fst)]
+  rw [Measure.prod_smul_right,Measure.prod_smul_right,prod_withDensity hf hf,
+    prod_withDensity_left hg]
+  have hf' : Measurable (fun z : CoulombHalfData L α M × CoulombHalfData L α M ↦ f z.1*f z.2) :=
+    (hf.comp measurable_fst).mul (hf.comp measurable_snd)
+  have hg' : Measurable (fun z : (Bool → TransverseZeroMean L α)×ℝ ↦ g z.1) :=
+    hg.comp measurable_fst
+  rw [prod_withDensity hf' hg']
   unfold fullHalfProductHaar halfPairHaar
   have he : axialScalarDomain (L := L) α M e₀ =
       Set.univ ×ˢ (Set.univ ×ˢ Set.Ico 0 (Real.pi/e₀)) := by
     ext d
     simp [axialScalarDomain]
+  have : Measure.IsAddHaarMeasure (halfModeHaar α M b) := halfModeHaar_isHaar α M b
+  have : SigmaFinite (halfModeHaar α M b) := by infer_instance
+  have : SigmaFinite ((halfModeHaar α M b).prod (halfModeHaar α M b)) :=
+    Measure.prod.instSigmaFinite
+  have : Measure.IsAddHaarMeasure (crossingPairHaar α c) := crossingPairHaar_isAddHaar α c
+  have : SigmaFinite (crossingPairHaar α c) := by infer_instance
   rw [he,← Measure.prod_restrict,← Measure.prod_restrict,Measure.restrict_univ,Measure.restrict_univ]
   congr 2
   funext d
@@ -112,9 +154,14 @@ theorem physicalRegulatedMeasure_integral_density (α : Fin 4) (M : ℕ) (hL : L
   rw [integral_withDensity_eq_integral_toReal_smul hD.measurable.ennreal_ofReal]
   · apply integral_congr_ae
     exact Filter.Eventually.of_forall fun d ↦ by
+      change (ENNReal.ofReal (physicalRegulatedDensity α M hL hM ε d)).toReal •
+        (F d * boundaryDifferenceGaussian (halfBoundaryTrace α M hL hM d.1.1)
+          (halfBoundaryTrace α M hL hM d.1.2)) =
+        (Real.exp (-maxwellAction (fullHalfCoulombLinks α M hL hM d)-
+          ε*halfPairRawSquare α M d.1):ℂ)*F d
       rw [ENNReal.toReal_ofReal (by unfold physicalRegulatedDensity halfDensity crossingPairWeight; positivity),
         Complex.real_smul]
-      rw [mul_left_comm,← mul_assoc,physicalRegulatedDensity_boundary α M hL hM ε d]
+      rw [mul_left_comm,physicalRegulatedDensity_boundary α M hL hM ε d]
       ring
   · exact Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top
 

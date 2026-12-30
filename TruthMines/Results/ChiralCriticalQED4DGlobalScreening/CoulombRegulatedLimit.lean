@@ -71,7 +71,7 @@ theorem fullRawRegulatedMaxwell_tendsto (α : Fin 4) (M : ℕ) (hL : L α=2*M) (
   have ha' (i : TransverseDirection α) : 0<a' i := div_pos (ha i) (sq_pos_of_pos he)
   let μ := residualMaxwellMeasure α M hL hM c e₀
   have : IsFiniteMeasure μ := residualMaxwellMeasure_finite α M hL hM b c e₀ he
-  let S := (halfProductSplit α M hL hM).toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+  let S := (halfProductSplitContinuousEquiv α M hL hM).toHomeomorph.toMeasurableEquiv
   have heq (n : ℕ) :
       (((k : ℝ)*commonHarmonicMass (L := L) α n : ℝ):ℂ)⁻¹ *
         (∫ d, f ((halfProductSplit α M hL hM d).2)

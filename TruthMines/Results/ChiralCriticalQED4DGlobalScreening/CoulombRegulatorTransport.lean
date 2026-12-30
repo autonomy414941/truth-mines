@@ -38,7 +38,12 @@ theorem map_restrict_withDensity_equiv {X Y : Type*} [MeasurableSpace X] [Measur
     lintegral_map_equiv]
   apply lintegral_congr
   intro x
-  by_cases h : T x∈s∩D <;> simp [h,Set.indicator_of_mem,Set.indicator_of_notMem]
+  by_cases h : T x∈s∩D
+  · have hx : x∈T ⁻¹' (s∩D) := h
+    rw [Set.indicator_of_mem hx,Set.indicator_of_mem h]
+    rfl
+  · have hx : x∉T ⁻¹' (s∩D) := h
+    rw [Set.indicator_of_notMem hx,Set.indicator_of_notMem h]
 
 def fullRawRegulatedMaxwellMeasure (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M)))
@@ -78,8 +83,9 @@ theorem fullRawRegulatedMaxwell_split_density (α : Fin 4) (M : ℕ) (hL : L α=
         Real.exp (-rawResidualSquare α M hL hM z.2/((n+1:ℕ):ℝ))) := by
   rw [splitField_maxwellAction α M hL hM z.1 z.2,← Real.exp_add,← Real.exp_add]
   congr 1
-  change _ - _ * halfPairRawSquare α M (halfPairHarmonicEmbedding α M z.1+z.2.1.val) = _
-  rw [add_comm (halfPairHarmonicEmbedding α M z.1),halfPairRawSquare_add_harmonic]
+  have hz : ((halfProductSplit α M hL hM).symm z).1 =
+      halfPairHarmonicEmbedding α M z.1+z.2.1.val := rfl
+  rw [hz,add_comm (halfPairHarmonicEmbedding α M z.1),halfPairRawSquare_add_harmonic]
   unfold rawResidualSquare spreadingModeCoefficient commonHarmonicQuadraticCoefficient
   rw [Finset.mul_sum]
   have hsum : (∑ μ : TransverseDirection α, (Fintype.card (Site4D L):ℝ)/((n+1:ℕ):ℝ)*z.1 μ^2) =
@@ -101,6 +107,11 @@ def commonHarmonicMass (α : Fin 4) (n : ℕ) : ℝ :=
 theorem commonHarmonicMass_pos (α : Fin 4) (n : ℕ) :
     0<commonHarmonicMass (L := L) α n := Finset.prod_pos (fun _ _ ↦ normalModeMass_pos _)
 
+def halfProductSplitContinuousEquiv (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) :
+    CoulombHalfProduct L α M ≃L[ℝ] CoulombSplitSpace α M hL hM :=
+  LinearEquiv.toContinuousLinearEquiv (𝕜 := ℝ) (E := CoulombHalfProduct L α M)
+    (F := CoulombSplitSpace α M hL hM) (halfProductSplit α M hL hM)
+
 /-- The same unrestricted Haar scalar is used at every regulator
 strength. The physical harmonic Gaussian mass is the only varying
 normalization, and is explicitly finite and positive. -/
@@ -110,13 +121,13 @@ theorem fullRawRegulatedMaxwellMeasure_transport (α : Fin 4) (M : ℕ) (hL : L 
     ∃ k : NNReal, 0<k ∧ ∀ (e₀ : ℝ) (n : ℕ),
       Measure.map (halfProductSplit α M hL hM)
         (fullRawRegulatedMaxwellMeasure α M hL hM b c (((n+1:ℕ):ℝ)⁻¹) e₀) =
-          ((k : ℝ≥0∞)*ENNReal.ofReal (commonHarmonicMass α n)) •
+          ((k : ℝ≥0∞)*ENNReal.ofReal (commonHarmonicMass (L := L) α n)) •
             (spreadingModeMeasure (commonHarmonicQuadraticCoefficient (L := L) α) n).prod
               (residualRegulatedMeasure α M hL hM c e₀ n) := by
   obtain ⟨k,hk,hmap⟩ := halfProductHaar_split α M hL hM b c
   refine ⟨k,hk,?_⟩
   intro e₀ n
-  let T := (halfProductSplit α M hL hM).toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+  let T := (halfProductSplitContinuousEquiv α M hL hM).toHomeomorph.toMeasurableEquiv
   let E : Set (CoulombSplitSpace α M hL hM) :=
     Set.univ ×ˢ residualDomain α M hL hM e₀
   let μ := fullHalfProductHaar α M b c
@@ -131,7 +142,8 @@ theorem fullRawRegulatedMaxwellMeasure_transport (α : Fin 4) (M : ℕ) (hL : L 
   have hE : MeasurableSet E := MeasurableSet.univ.prod (residualDomain_measurable α M hL hM e₀)
   have hD : axialScalarDomain (L := L) α M e₀=T ⁻¹' E := by
     ext d
-    change d.2.2 ∈ _ ↔ (T d).1∈Set.univ ∧ (T d).2.2.2 ∈ _
+    change d.2.2 ∈ Set.Ico 0 (Real.pi/e₀) ↔
+      (T d).1∈Set.univ ∧ (T d).2.2.2 ∈ Set.Ico 0 (Real.pi/e₀)
     exact ⟨fun hd ↦ ⟨Set.mem_univ _,hd⟩,fun hd ↦ hd.2⟩
   have hden (d : CoulombHalfProduct L α M) :
       ENNReal.ofReal (Real.exp (-maxwellAction (fullHalfCoulombLinks α M hL hM d)-
@@ -147,9 +159,16 @@ theorem fullRawRegulatedMaxwellMeasure_transport (α : Fin 4) (M : ℕ) (hL : L 
   unfold fullRawRegulatedMaxwellMeasure
   change Measure.map T ((μ.restrict (axialScalarDomain α M e₀)).withDensity _) = _
   simp_rw [hden]
-  rw [hD,map_restrict_withDensity_equiv T μ E hE (fun z ↦ q z.1*(f z.2*g z.2))]
+  rw [hD]
+  change Measure.map T ((μ.restrict (T ⁻¹' E)).withDensity
+    ((fun z : CoulombSplitSpace α M hL hM ↦ q z.1*(f z.2*g z.2)) ∘ T)) = _
+  rw [map_restrict_withDensity_equiv T μ E hE (fun z ↦ q z.1*(f z.2*g z.2))]
   change ((Measure.map (halfProductSplit α M hL hM) (fullHalfProductHaar α M b c)).restrict E).withDensity _ = _
-  rw [hmap,Measure.restrict_smul,withDensity_smul_measure]
+  rw [hmap,Measure.restrict_smul]
+  change (((k : ℝ≥0∞) • ((volume : Measure (TransverseDirection α→ℝ)).prod
+      (residualBaseHaar α M hL hM c)).restrict E).withDensity
+        (fun z ↦ q z.1*(f z.2*g z.2))) = _
+  rw [withDensity_smul_measure,← smul_smul]
   congr 1
   have hprod : ((volume : Measure (TransverseDirection α→ℝ)).prod
       (residualBaseHaar α M hL hM c)).restrict E = (volume : Measure (TransverseDirection α→ℝ)).prod ν := by
@@ -163,10 +182,20 @@ theorem fullRawRegulatedMaxwellMeasure_transport (α : Fin 4) (M : ℕ) (hL : L 
     (continuous_residualField α M hL hM)).neg).measurable.ennreal_ofReal
   have hg : Measurable g := (Real.continuous_exp.comp
     ((continuous_rawResidualSquare α M hL hM).neg.div_const _)).measurable.ennreal_ofReal
-  rw [← Measure.prod_withDensity hq (hf.mul hg),diagonalModeDensity _
-    (spreadingModeCoefficient_pos a (commonHarmonicQuadraticCoefficient_pos α) n)]
-  rw [Measure.prod_smul_left,← withDensity_mul _ hf hg]
-  unfold spreadingModeMeasure commonHarmonicMass residualRegulatedMeasure residualMaxwellMeasure
-  rfl
+  have hfg : Measurable (fun z : CoulombResidualSpace α M hL hM ↦ f z*g z) := hf.mul hg
+  rw [← prod_withDensity hq hfg]
+  have hdiag : (volume : Measure (TransverseDirection α→ℝ)).withDensity q =
+      ENNReal.ofReal (commonHarmonicMass (L := L) α n) • spreadingModeMeasure a n :=
+    diagonalModeDensity _ (spreadingModeCoefficient_pos a (commonHarmonicQuadraticCoefficient_pos (L := L) α) n)
+  have : Measure.IsAddHaarMeasure (residualBaseHaar α M hL hM c) := residualBaseHaar_isAddHaar α M hL hM c
+  have : SigmaFinite (residualBaseHaar α M hL hM c) := by infer_instance
+  have : SFinite ν := by unfold ν; infer_instance
+  have : SFinite (ν.withDensity (fun z ↦ f z*g z)) := Measure.withDensity.instSFinite
+  rw [hdiag,Measure.prod_smul_left]
+  have hν : ν.withDensity (fun z ↦ f z*g z) = residualRegulatedMeasure α M hL hM c e₀ n := by
+    change ν.withDensity (f*g)=_
+    rw [withDensity_mul ν hf hg]
+    rfl
+  rw [hν]
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening
