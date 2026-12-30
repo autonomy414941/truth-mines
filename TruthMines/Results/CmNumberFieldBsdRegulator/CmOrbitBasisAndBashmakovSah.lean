@@ -620,12 +620,7 @@ theorem bashmakov_sah_cm_target_exists_nf
       ∀ T ∈ torsionAddSubgroup (Affine.baseChange E.toAffine qbar) (ellLvl ℓ n),
         Point.map (W' := E.toAffine) (h : GQ).toAlgHom T = T := by
     intro n h hh T hT
-    obtain ⟨v, hv⟩ := (Ψ_an n).surjective ⟨T, hT⟩
-    have hv1 : (Ψ_an n v).1 = T := congrArg Subtype.val hv
-    rw [← hv1]
-    apply (galoisTorsionRep_mulVec_iff (Ψ_an n) (h : GQ) v v).mp
-    have hrep1 : galoisTorsionRep (Ψ_an n) (h : GQ) = 1 := hh
-    rw [hrep1]; simp
+    exact galoisTorsionRep_fix_torsion (Ψ_an n) (h : GQ) dvd_rfl hh T hT
   have hH_desc : ∀ {k m : ℕ}, k ≤ m → ∀ {g : GK L}, g ∈ H_sub m → g ∈ H_sub k := by
     intro k m hkm
     induction m, hkm using Nat.le_induction with
@@ -961,31 +956,6 @@ theorem bashmakov_sah_cm_target_exists_nf
       rw [hdiff, hcd_orth (kumVec 0 h) ⟨h, hh, rfl⟩, map_zero, AddSubgroup.coe_zero, add_zero]
     set σ_n : GK L := σ₁ ^ (ℓ ^ n)
     have hσ_n_negI_n : (galoisTorsionRep (Ψ_an n) (σ_n : GQ)).val = -1 := hσ₁_pow_negI n
-    have hσ_n_negI_0 : (galoisTorsionRep (Ψ_an 0) (σ_n : GQ)).val = -1 := by
-      have hdesc : ∀ k : ℕ,
-          (galoisTorsionRep (Ψ_an k) (σ_n : GQ)).val = -1 →
-          (galoisTorsionRep (Ψ_an 0) (σ_n : GQ)).val = -1 := by
-        intro k
-        induction k with
-        | zero => exact id
-        | succ k ih =>
-          intro hk1
-          apply ih
-          rw [← hrep_compat (σ_n : GQ) k, hk1]
-          ext a' b'
-          let φ := ZMod.castHom (ellLvl_dvd_succ ℓ k) (ZMod (ellLvl ℓ k))
-          change φ ((-1 : Matrix (Fin 2) (Fin 2) _) a' b') = (-1 : Matrix (Fin 2) (Fin 2) _) a' b'
-          by_cases hab : a' = b' <;> simp [hab]
-      exact hdesc n hσ_n_negI_n
-    have hσ_n_act_tors0 : ∀ T ∈ torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ,
-        Point.map (W' := E.toAffine) (σ_n : GQ).toAlgHom T = -T := by
-      intro T hT
-      obtain ⟨v, hv⟩ := (Ψ_an 0).surjective ⟨T, hT⟩
-      have hv1 : (Ψ_an 0 v).1 = T := congrArg Subtype.val hv
-      have hneg1 : (Ψ_an 0 (-v)).1 = -(Ψ_an 0 v).1 := by rw [map_neg, AddSubgroup.coe_neg]
-      rw [← hv1, ← hneg1]
-      apply (galoisTorsionRep_mulVec_iff (Ψ_an 0) (σ_n : GQ) v (-v)).mp
-      rw [hσ_n_negI_0]; ext b; fin_cases b <;> simp
     have hPcd_shift_tors : ∀ g : GK L,
         Point.map (W' := E.toAffine) (g : GQ).toAlgHom P_cd - P_cd ∈
           torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ := by
@@ -993,11 +963,7 @@ theorem bashmakov_sah_cm_target_exists_nf
       change ℓ • (Point.map (g : GQ).toAlgHom P_cd - P_cd) = 0
       have h1 : ℓ • Point.map (g : GQ).toAlgHom P_cd = ℓ • P_cd := by
         rw [← map_nsmul, hℓ_Pcd, point_map_toQbarPointNF L A B g _]
-      have hsub_add : Point.map (g : GQ).toAlgHom P_cd =
-          (Point.map (g : GQ).toAlgHom P_cd - P_cd) + P_cd := by abel
-      have h2 := congrArg (fun X ↦ ℓ • X) hsub_add
-      rw [nsmul_add, h1] at h2
-      exact add_right_cancel (h2.symm.trans (zero_add _).symm)
+      rw [nsmul_sub, h1, sub_self]
     set m_half : ℕ := (ℓ + 1) / 2
     have hm_half_eq : 2 * m_half = ℓ + 1 := by
       have hodd : Odd ℓ := hℓ.odd_of_ne_two (by omega)
@@ -1016,10 +982,8 @@ theorem bashmakov_sah_cm_target_exists_nf
       rw [nsmul_add, ← mul_nsmul', mul_comm, mul_nsmul', hℓ_T₁, smul_zero, add_zero, hℓ_Pcd]
     have hR₀_GK_fixed : ∀ g : GK L,
         Point.map (W' := E.toAffine) (g : GQ).toAlgHom R₀ = R₀ := by
-      exact correctedPoint_fixed (Ψ_an n) σ_n P_cd hσ_n_negI_n
-        hPcd_shift_tors hPcd_H_fixed
-        (fun hh T hT ↦ hH_fix_tors 0 (hH_le_0 n hh) T hT)
-        hσ_n_act_tors0 hm_half_eq
+      exact correctedPoint_fixed_of_dvd (Ψ_an n) σ_n P_cd (ellLvl_dvd_zero ℓ n)
+        hσ_n_negI_n hPcd_shift_tors hPcd_H_fixed hm_half_eq
     obtain ⟨R_L, hR_L⟩ : ∃ R_L : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point,
         toQbarPointNF L A B R_L = R₀ := by
       exact exists_toQbarPointNF_of_GK_fixed L A B R₀ hR₀_GK_fixed

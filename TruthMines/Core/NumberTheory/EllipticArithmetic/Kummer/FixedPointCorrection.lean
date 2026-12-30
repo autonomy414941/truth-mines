@@ -25,6 +25,45 @@ open WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.Transcendence
 open scoped WeierstrassCurve.Affine
 
+private theorem mem_torsion_of_dvd
+    {W : WeierstrassCurve ℚ} {d N : ℕ} (hd : d ∣ N)
+    {P : (W.toAffine⁄qbar).Point} (hP : P ∈ torsionAddSubgroup (W.toAffine⁄qbar) d) :
+    P ∈ torsionAddSubgroup (W.toAffine⁄qbar) N := by
+  change N • P = 0
+  obtain ⟨k, hk⟩ := hd
+  change d • P = 0 at hP
+  rw [hk, mul_comm d k, mul_nsmul', hP, smul_zero]
+
+/-- The identity matrix in a genuine torsion basis fixes every point
+of torsion order dividing the basis modulus. -/
+theorem galoisTorsionRep_fix_torsion
+    {W : WeierstrassCurve ℚ} {d N : ℕ} [NeZero N]
+    (Ψ : (Fin 2 → ZMod N) ≃+ torsionAddSubgroup (W.toAffine⁄qbar) N)
+    (σ : GQ) (hd : d ∣ N) (hσ : galoisTorsionRep Ψ σ = 1)
+    (P : (W.toAffine⁄qbar).Point) (hP : P ∈ torsionAddSubgroup (W.toAffine⁄qbar) d) :
+    Point.map (W' := W.toAffine) σ.toAlgHom P = P := by
+  obtain ⟨v, hv⟩ := Ψ.surjective ⟨P, mem_torsion_of_dvd hd hP⟩
+  have hv1 : (Ψ v).1 = P := congrArg Subtype.val hv
+  rw [← hv1]
+  apply (galoisTorsionRep_mulVec_iff Ψ σ v v).mp
+  rw [hσ]
+  simp
+
+/-- Negative identity in a genuine torsion basis acts by point negation,
+also on each lower-order torsion subgroup. -/
+theorem galoisTorsionRep_neg_torsion
+    {W : WeierstrassCurve ℚ} {d N : ℕ} [NeZero N]
+    (Ψ : (Fin 2 → ZMod N) ≃+ torsionAddSubgroup (W.toAffine⁄qbar) N)
+    (σ : GQ) (hd : d ∣ N) (hσ : (galoisTorsionRep Ψ σ).val = -1)
+    (P : (W.toAffine⁄qbar).Point) (hP : P ∈ torsionAddSubgroup (W.toAffine⁄qbar) d) :
+    Point.map (W' := W.toAffine) σ.toAlgHom P = -P := by
+  obtain ⟨v, hv⟩ := Ψ.surjective ⟨P, mem_torsion_of_dvd hd hP⟩
+  have hv1 : (Ψ v).1 = P := congrArg Subtype.val hv
+  have hneg1 : (Ψ (-v)).1 = -(Ψ v).1 := by rw [map_neg, AddSubgroup.coe_neg]
+  rw [← hv1, ← hneg1]
+  apply (galoisTorsionRep_mulVec_iff Ψ σ v (-v)).mp
+  rw [hσ, Matrix.neg_mulVec, Matrix.one_mulVec]
+
 /-- The existing Sah correction is Galois-fixed when the finite-level
 scalar is negative identity, the kernel fixes the point and the prime
 torsion, and each orbit difference is killed by the prime. -/
@@ -105,5 +144,29 @@ theorem correctedPoint_fixed
   dsimp [R₀]
   rw [map_add, map_nsmul, hg_Pc, hg_T₁, hm_T₁]
   abel
+
+/-- In the finite-level correction the two torsion-action hypotheses follow
+from the chosen basis itself whenever the small torsion modulus divides the
+basis modulus. In particular no separate matrix descent along a compatible
+tower is necessary for this step. -/
+theorem correctedPoint_fixed_of_dvd
+    {K : IntermediateField ℚ ℂ} [NumberField K] {W : WeierstrassCurve ℚ}
+    {ℓ m N : ℕ} [NeZero N]
+    (Ψ : (Fin 2 → ZMod N) ≃+ torsionAddSubgroup (W.toAffine⁄qbar) N)
+    (σ : GK K) (P : (W.toAffine⁄qbar).Point) (hd : ℓ ∣ N)
+    (hσ : (galoisTorsionRep Ψ (σ : GQ)).val = -1)
+    (hshift : ∀ g : GK K,
+      Point.map (W' := W.toAffine) (g : GQ).toAlgHom P - P ∈
+        torsionAddSubgroup (W.toAffine⁄qbar) ℓ)
+    (hP : ∀ {h : GK K}, galoisTorsionRep Ψ (h : GQ) = 1 →
+      Point.map (W' := W.toAffine) (h : GQ).toAlgHom P = P)
+    (hm : 2 * m = ℓ + 1) :
+    ∀ g : GK K,
+      Point.map (W' := W.toAffine) (g : GQ).toAlgHom
+        (P + m • (Point.map (W' := W.toAffine) (σ : GQ).toAlgHom P - P)) =
+        P + m • (Point.map (W' := W.toAffine) (σ : GQ).toAlgHom P - P) := by
+  exact correctedPoint_fixed Ψ σ P hσ hshift hP
+    (fun {h} hh T hT ↦ galoisTorsionRep_fix_torsion Ψ (h : GQ) hd hh T hT)
+    (galoisTorsionRep_neg_torsion Ψ (σ : GQ) hd hσ) hm
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic
