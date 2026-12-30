@@ -1,0 +1,1237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Cubic fourfold slices and cylinders of bounded span},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Cubic fourfold slices and cylinders}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Cubic fourfold slices and cylinders\\[4pt]of bounded linear span}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+For a very general cubic in $\PP^N$, set $c=\lfloor N/3\rfloor$.
+We determine when the primitive middle cohomology has a
+nonzero cylinder from families of $c$-folds of projective
+span at most $c+3$. The threshold is exactly the one for
+$c$-planes. No smoothness, arithmetic Cohen--Macaulay
+property or degree bound on the cycles is imposed.
+At $N=18$ the negative result includes all sixfolds in
+nine-spaces. The proof uses a rank bound for periods on
+cubic fourfolds obtained by simultaneous linear sections,
+a reconstruction of a fixed linear span, and a count for
+large singular loci. The result limits a proposed source
+of supports. The existence of unrestricted supports at the
+predicted step remains open in the negative range.
+\end{abstract}
+
+\section{The threshold}
+
+Work over $\C$ with rational cohomology, using complex
+coefficients for periods. For a smooth cubic hypersurface
+$X\subset\PP^N$ set
+\[
+             m=N-1,\quad c=\lfloor N/3\rfloor,\quad
+             w=m-2c,\qquad V=H^m(X,\Q)_{\prim}.
+\]
+Assume $c\ge1$ and $w>0$. For a family of $c$-cycles
+$\Gamma$ on $X$ over a smooth quasi-projective base $T$
+the cylinder in cohomology is
+\[
+      u_{\Gamma}: V\longrightarrow H^w(T,\Q),\qquad
+      \alpha\longmapsto(\pr_T)_*
+             \big([\Gamma]\cup\pr_X^*\alpha\big).
+\]
+One can equivalently use cycles of dimension $\dim T+c$
+on $T\times X$ with the condition below on their
+components dominating the base.
+
+\begin{thm}\label{t:main}
+For very general $X$ such a cylinder is nonzero for some
+family whose general members have every component of
+projective span at most $c+3$ if and only if
+\begin{equation}\label{e:plane}
+        (c+1)(N-c)-\binom{c+3}{3}\ \ge\ w,
+         \qquad\text{equivalently}\qquad
+                    6N\ge c^2+12c+5 .
+\end{equation}
+In the positive case one can use planes.
+\end{thm}
+
+The positive assertion is Shimada's theorem
+\cite[Theorem 7.2]{Shimada}. In the negative case the
+cycles may be singular or nonreduced and their degrees
+are arbitrary. At the first failure $N=18$ the expected
+dimension of the $6$-planes is zero and the required
+cohomological degree is five. The remaining failures are
+$N=21,22$ and every $N\ge24$. The assertion for $N=18$
+excludes, in particular, all families of codimension-two
+cycles on the sections by nine-spaces, allowing the
+nine-spaces to vary inside any subfamily, including the
+singular sections.
+
+The least Hodge index of $V$ is $c$, by the residue
+description \cite{Griffiths}. The corrected generalized
+Hodge conjecture asks in particular for geometric
+coniveau $c$ of $V$ \cite{Gro}. Shimada's surjective homological cylinder at
+this step on a general cubic gives such a route by
+taking a suitable transpose on a base cut to dimension
+$w$, using weak Lefschetz. We recall the details
+below. A general geometric support is not known to require
+a cylinder of this kind. Thus failure in
+Theorem~\ref{t:main} does not disprove the conjecture.
+
+In the rest of the proof suppose \eqref{e:plane} fails.
+In particular $c\ge6$. Put
+\begin{equation}\label{e:cost}
+ s=c-2,\qquad D=(c+4)(N-c-3),\qquad R=D-w .
+\end{equation}
+Here $D$ is the dimension of the Grassmannian of
+$(c+3)$-spaces in $\PP^N$. We will also use the following
+statement on cubic hypersurfaces in these smaller spaces,
+independent of $X$.
+
+\begin{thm}[Large families of cubic sections]\label{t:local}
+Let $\BN$ be an irreducible locally closed family of
+cubic equations in $\PP^{c+3}$ of codimension at most
+$R$ in the full space. Assume the general hypersurface
+$Y$ is integral with $\dim\Sing Y<s$. Then for very
+general $Y$ in $\BN$, the subspace in $H_{2c}(Y)$
+spanned by algebraic cycles is generated by
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item a linear section of codimension two,
+\item linear $c$-planes in $Y$,
+\item integral $c$-folds in $Y$ of degree three and
+      projective span of dimension $c+2$.
+\end{enumerate}
+The list in (iii) means rational normal scrolls, including
+cones.
+\end{thm}
+
+For clarity, the linear span in (iii) need not be contained
+in $Y$. The proof will use (iii) only when the span cuts
+an integral cubic. For the very general $X$ of the main
+theorem no such scrolls occur. We use \emph{very general}
+to exclude countably many proper closed algebraic subsets.
+All codimensions of equations can be taken in the affine
+vector space, taking the cone for a projective family.
+
+\section{Two elementary reductions}\label{s:basic}
+
+\subsection{Divisors on a cubic}
+We use $\CH_j$ for the group of dimension-$j$ cycles
+modulo rational equivalence, with rational coefficients.
+
+\begin{lem}\label{l:cub}
+Let $C\subset\PP^b$ be an integral cubic of dimension
+$b-1\ge2$. Then $\CH_{b-2}(C)$ is generated by a
+hyperplane section, linear $(b-2)$-planes, and integral
+nondegenerate degree-three subvarieties of codimension
+two in $\PP^b$.
+\end{lem}
+\begin{proof}
+For a smooth cubic use Lefschetz in dimension at least
+three and the lines on a smooth cubic surface in dimension
+two. A cone over an integral cubic reduces to its base by
+removing the vertex and using homotopy invariance. One
+can remove a single vertex point at a time, and on a
+cubic curve one need only use points.
+
+In the remaining case project from a singular point of
+multiplicity two. Write the equation as $x_0 q(y)+g(y)$
+with $\deg q=2$, $\deg g=3$ and $q,g$ relatively prime.
+Off $q=0$ projection is an isomorphism onto an open of
+$\PP^{b-1}$. By localization \cite{Fulton}, the hyperplane
+and the components of $q=0$ on $C$ generate. The latter
+divisor is a sum, with multiplicities, of cones on the
+components of $q=g=0$ in $\PP^{b-1}$. The degrees with
+multiplicity sum to six. There is at most one component
+of degree greater than three, and its class is recovered
+from the others and the total class $2H$. A component of
+degree at most three either is linear, lies as a quadric
+or cubic hypersurface in a hyperplane, or is the last
+type in the lemma, by the minimal degree bound. In the
+hyperplane case the residual divisor there has degree at
+most one, or the component is the whole section. This
+proves the assertion.
+\end{proof}
+
+For isolated singularities in dimension three compare
+Marquand--Viktorova \cite[Theorem 1.5 and Remark 1.6]{MV}.
+We use the elementary cycle statement also in higher
+dimensions. By the classification of varieties of minimal
+degree \cite[Theorems 0.1--0.2]{EGHP}, an integral
+nondegenerate codimension-two variety of degree three
+is a rational normal scroll, possibly a cone. In dimension
+$j$ its cubic Hilbert function is
+$\binom{j+3}{3}+2\binom{j+2}{2}$, for instance by the
+resolution by the minors of its two-by-three linear matrix.
+
+\subsection{Slicing down to dimension four}
+For $Y$ as in Theorem~\ref{t:local} take $s$ general
+hyperplanes with common space $K=\PP^5$. Their intersection
+$U$ with $Y$ is a smooth cubic fourfold in the smooth locus
+of $Y$. There are injections
+\begin{equation}\label{e:weak}
+            H_j(Y,\Q)\longrightarrow H_{j-2s}(U,\Q)
+                            \quad (j\ge 2c).
+\end{equation}
+Indeed $Y\setminus U$ is covered by $s$ affine opens of
+dimension $c+2$ with all intersections affine. Affine
+vanishing and the cover spectral sequence give cohomological
+dimension at most $c+2+s-1=2c-1$ for rational cohomology
+there \cite[Theorem 5.1.1]{DCM}. For singular affines one
+may apply Artin vanishing to the perverse cohomology of
+the constant sheaf, which is zero in indices larger than
+the dimension by the support condition. The cohomology
+sequence with support in $U$ and purity give the surjection
+dual to \eqref{e:weak}. In particular for $j>2c$ the groups
+on $Y$ are ambient, zero in odd degrees, by the corresponding
+assertion on $U$ and the nonzero powers of the hyperplane.
+At $j=2c$ the map takes algebraic classes to the classes of
+the sliced cycles by transverse intersection.
+
+\section{Periods with several moving cuts}\label{s:period}
+
+Write $E$ for a vector space of dimension $c+4$ and
+$S=\Sym E^\vee$. At a smooth general point $F\in\BN$
+let $Y=V(F)$ and $T=T_F\BN\subset S_3$. We may work
+with one algebraic $c$-cycle varying over a dominant
+family over $\BN$. Indeed use the relative Hilbert schemes,
+stratify for constancy of the classes on the smooth
+fourfold slices, and discard the closures of images of
+nondominating strata. More explicitly one may include
+the ordered cuts in the parameters, require smooth
+intersection and proper intersection with the cycle, and
+work where the sliced cycles form a flat family. Around
+a general point a smooth dominant map in characteristic
+zero has local analytic sections. Thus the original cycle
+can be varied locally with $F$, before taking the general
+cuts. It suffices to prove the assertion for general
+points on each dominating parameter space. We give the
+passage to very general equations and arbitrary cycles
+in Section~\ref{s:finish}.
+
+Write $\bL=(x_1,\ldots,x_s)$ for the ordered linear
+equations of $K$. Use the primitive part of the class of
+the sliced cycle in $H^4(U)$. If it is zero the result
+follows from \eqref{e:weak}. Otherwise denote its period
+on $S_3$ by $\phi_{\bL}$. With a fixed projective volume
+numerator $\Omega$ this is obtained by integrating on a
+tube of the primitive middle cycle the form
+\begin{equation}\label{e:tube}
+             \frac{P\Omega}{F^3 x_1\cdots x_s},
+                          \qquad P\in S_3.
+\end{equation}
+The iterated residues in the linear forms give, up to
+a nonzero scalar, the usual pole-three period in $K$.
+The degrees agree since $9+s=c+7$ and $\deg\Omega=c+4$.
+The functional is nonzero by the primitive residue pairing
+\cite{Griffiths}. The other pole order used below is two,
+with constant numerator, giving the $(3,1)$ line.
+
+Write $I(\bL)$ for the homogeneous annihilator ideal,
+with $I(\bL)_j=\{P:\phi_{\bL}(PS_{3-j})=0\}$ up to
+degree three and all higher degrees included. Let
+$J=\bigcap_{\bL}I(\bL)$ over general ordered cuts for the
+fixed $F$ and cycle. We have
+\begin{equation}\label{e:tangent}
+       x_i\in I(\bL)_1,\qquad
+       T\subseteq J_3,\qquad \partial_vF\in J_2\quad(v\in E).
+\end{equation}
+The first assertion is restriction. For the second
+differentiate the vanishing pole-two period with respect
+to $F$ keeping the cuts fixed. For the third use the same
+calculation for linear coordinate changes of $F$ and
+the cycle. These give all $l\,\partial_vF$ for $l\in S_1$
+whether or not the original family is invariant.
+In particular the quadrics in $I(\bL)$ have no base
+points on $K$ by smoothness of $U$.
+
+In any one slot, with all other cuts fixed, the derivative
+of the symmetric trilinear form in a linear direction
+is symmetric in all four inputs. This follows from
+\eqref{e:tube} by differentiating on a fixed compact tube
+for nearby cuts. The cycle is locally constant in homology
+under the smooth deformation, and the transverse divisors
+along $U$ give the transported tube. The dependence on
+each $x_i$ is homogeneous of degree $-1$.
+The periods are single valued on the general open of
+ordered cuts for fixed $F$, since the algebraic cycle is
+fixed there.
+
+\begin{lem}\label{l:sum}
+Let $r$ be the dimension of $S_1/I(\bL)_1$ for a general
+tuple. Then $3\le r\le6$, and
+\begin{equation}\label{e:H}
+ \codim\BN\ \ge\ \dim S_3/J_3\ \ge\
+ H_r=\binom{c+3}{3}-3(c+1)+(r-3)\frac{(c-2)(c+1)}2 .
+\end{equation}
+For every $a\notin J_1$ the rank of $P\mapsto aP$ from
+$S_2$ to $S_3/J_3$ is at least
+\begin{equation}\label{e:colon}
+                    C_s=\binom{s+1}{2}+2s+1 .
+\end{equation}
+\end{lem}
+\begin{proof}
+The quotient by $I(\bL)$ has Hilbert vector $(1,r,r,1)$
+by perfect contraction. On the variables left after the
+linear quotient the annihilating quadrics still have no
+base point. A regular sequence of $r$ such quadrics has
+socle degree $r$, so $r\ge3$ and $r\le6$ follows from $K$.
+
+Here is the summation argument in several slots. Fix some
+initial entries generally and intersect the annihilators
+over the remaining entries. In this intersection quotient,
+multiplication by a general linear form $l$ is injective
+up to the map from degree two to three if at least one
+slot remains free. Indeed suppose $lP$ annihilates all
+these periods, and let $x$ vary in one of the free slots
+near $l$, with all other entries general. For a product
+$yQ$ of complementary degree $3-\deg P\ge1$ the function
+$g(x)=\phi_{\bL}(PyQ)$ has zero derivative in direction
+$l$, by exchanging that direction with $y$ and using
+$lP$. For small $t,u$ and any direction $v$ we have
+\[
+         g(l+tv)=g(l+tv+ul)
+             =(1+u)^{-1}g\big(l+tv/(1+u)\big).
+\]
+Every Taylor coefficient in $t$ vanishes. This gives
+the injection by continuation, for general remaining
+entries, and hence in the intersection quotient.
+The same argument works for the contracted periods
+$a\phi_{\bL}$ through their final degree two.
+
+On fixing the next cut equal to $l$, the next quotient
+is a quotient of the present one modulo $l$. Thus in
+passing back to a free slot the Hilbert vector is bounded
+below by the successive partial sums of the next vector.
+Starting at $(1,r,r,1)$ and taking $s$ partial sums
+gives in degree three
+\[
+           \binom{s+2}{3}+r\binom{s+1}{2}+rs+1=H_r .
+\]
+For $a\notin J_1$ the contracted quadric is nonzero for
+general cuts and has rank at least two. A square would
+give a common zero of the annihilating quadrics on $K$.
+Start instead at $(1,2,1)$ to obtain \eqref{e:colon}.
+\end{proof}
+
+Some useful bounds are collected below, with $N$ taken
+maximal for each $c$ subject to failure of \eqref{e:plane}.
+The $R$ column decreases if $N$ decreases.
+\[
+\begin{array}{c|rrrrrrr}
+ c & N & D & R & H_3 & H_4 & H_5 & C_s\\\hline
+ 6&18&90&85&63&77&91&19\\
+ 7&22&132&125&96&116&136&26\\
+ 8&26&180&171&138&165&192&34\\
+ 9&29&221&211&190&225&260&43\\
+ 10&32&266&255&253&297&341&53
+\end{array}
+\]
+For $c\ge11$ and $N=3c+2$, $H_3-R$ has coefficients
+$(25,36,10,1)$ in the basis $\binom{c-11}{i}$ for
+$0\le i\le3$. Hence the only ranks to consider are
+three and four. Rank four occurs only as a possibility
+for $c=6,7,8$.
+
+\section{The linear space determined by the periods}\label{s:space}
+
+A symmetric trilinear form on a vector space $V_0$ is
+called concise if its first contraction on $V_0$ has
+zero kernel.
+
+\begin{lem}\label{l:end}
+Let $\phi$ be a concise symmetric trilinear form in
+three or four variables, with no square among its nonzero
+first contractions. If $D_0\in\End V_0$ satisfies
+\[
+          \phi(D_0x,y,z)=\phi(x,D_0y,z),
+\]
+then $D_0$ is scalar.
+\end{lem}
+\begin{proof}
+Every polynomial in $D_0$ satisfies the identity. For a
+nonscalar endomorphism there is such a polynomial of
+rank one or two, taking either a projector to a smallest
+generalized eigenspace or the highest nonzero power of
+a nontrivial nilpotent part with a single eigenvalue.
+Call it $B_0$, of rank $b$. Contractions by its image
+form a $b$-dimensional space of quadrics on
+$V_0/\ker B_0$. For $b=1$ this gives a square and for
+$b=2$ a projective line meets the conic of squares, both
+impossible.
+\end{proof}
+
+\begin{lem}\label{l:fixed}
+There is a subspace $A\subset E$ of dimension $s+r$,
+depending on $F$ and the cycle, such that
+\[
+      I(\bL)_1=A^\perp+\sum_{j=1}^s\C x_j,\qquad
+                         J_1=A^\perp
+\]
+for general cuts. It varies holomorphically on a suitable
+open in the local family.
+\end{lem}
+\begin{proof}
+Put $K_{\bL}=I(\bL)_1$ on a constant rank open. Let
+$u$ be a local section of this kernel, and write
+$\partial_{j,v}$ for differentiating in slot $j$ in
+direction $v\in S_1$. Then
+\[
+         u\,\partial_{j,v}\phi_{\bL}
+                         =-(\partial_{j,v}u)\phi_{\bL}.
+\]
+The left side is symmetric in $v$ and the two free
+inputs. Thus the right side is zero for $v\in K_{\bL}$
+by moving $v$ to a free input. On $S_1/K_{\bL}$ the
+induced endomorphism satisfies Lemma~\ref{l:end}, with
+the square condition supplied by \eqref{e:tangent}.
+Consequently
+\[
+           \partial_{j,v}u\equiv\lambda_j(u)v
+                                    \pmod {K_{\bL}}
+\]
+where $\lambda_j$ is linear on the kernel fiber.
+It depends only on the value of the section there.
+The equations $x_i$ give the standard columns
+$\lambda_j(x_i)=\delta_{ij}$.
+
+Let $K'$ be the joint kernel of these $s$ functionals.
+For a section $u$ of $K'$ all its derivatives are in
+$K_{\bL}$. Commuting derivatives gives
+\[
+ \lambda_i(\partial_{j,v}u)w_0
+      =\lambda_j(\partial_{i,w_0}u)v\pmod {K_{\bL}} .
+\]
+Taking independent directions in the quotient, and then
+using linearity, gives $\partial_{j,v}u\in K'$.
+Hence the subbundle $K'$ is constant. Write it as
+$A^\perp$. The displayed formulas give the first identity
+and intersection over the general tuples gives the second.
+Holomorphic variation follows from the construction on
+constant rank opens, or by computing the intersection
+with finitely many general tuples.
+\end{proof}
+
+\section{Rank four}\label{s:four}
+
+Suppose $r=4$. Now $\dim A=c+2$ and $\dim J_1=2$. Put
+$e=R-H_4$. For the three possible $c$ the respective
+upper bounds for $e$ are $8,9,6$. In particular
+\begin{equation}\label{e:bounds4}
+       e+c+2<C_s,\qquad e\le2s,\qquad
+                          e<\binom{s+1}{2}.
+\end{equation}
+
+\begin{lem}\label{l:leaf}
+For general $h\in J_1$ and general $K=\PP^5$, in the
+local family of equations the restricted cubics which
+keep $h$ and $F|_{\{h=0\}}$ fixed contain an analytic
+open in the affine space
+\[
+                    F|_K+h|_K\cdot H^0(K,\cO_K(2))
+\]
+about the given restriction.
+\end{lem}
+\begin{proof}
+Keep track of the choice $h$ in the total space of the
+rank-two bundle $J_1$. For a local section $h(F)$ through
+a general such choice put
+\[
+                    W=\{P\in S_2:hP\in T\}.
+\]
+By \eqref{e:H} and $h S_2\subseteq J_3$ its codimension
+is at most $e$. Work where the ranks are locally constant.
+Extending $P,Q\in W$ as local sections, the Lie bracket
+of the fields $hP,hQ$ belongs to $T$, so
+\[
+            (dh(hP))Q-(dh(hQ))P\in J_3 .
+\]
+If $a=dh(hP)$ is nonzero modulo $J_1$, multiplication by
+$a$ modulo $J_3$ vanishes on the kernel in $W$ of
+$Q\mapsto dh(hQ)\bmod J_1$. The latter has codimension
+at most $e+c+2$ in $S_2$, contradicting
+\eqref{e:colon}. Thus $dh(hP)\in J_1$ always.
+
+It follows that the variation $(hP,0)$ is tangent to the
+bundle of pairs $(F,h)$, since the change in $h$ can be
+cancelled by a vertical variation in the two-dimensional
+fiber. It is tangent to the fiber of
+$(F,h)\mapsto(h,F|_{\{h=0\}})$, taken in the appropriate
+vector bundle. Apply the analytic constant rank theorem
+at a general point. It remains to show that $W$ maps
+onto the quadrics on $K$.
+
+Otherwise some quadric in the projectivized annihilator
+of $W$ in $\PP(S_2^\vee)$ is supported on the six
+variables of the vector subspace defining $K$. For a
+quadric of rank $b$ this imposes $sb$ conditions on that
+subspace, when possible. Ranks $b\ge2$ are excluded by
+$e\le2s$. For rank one the possible points whose squares
+belong to the annihilator have dimension less than $s$.
+Indeed a projective variety of dimension at least $s$
+has at least $\binom{s+2}{2}$ independent quadrics on it,
+by linear projection, contradicting \eqref{e:bounds4}.
+Thus rank one is excluded too. This proves the surjectivity
+and the lemma.
+\end{proof}
+
+Set $H=\{h=0\}$, $Y_H=Y\cap H$ and $W_3=U\cap H$.
+The cubic threefold $W_3$ has at worst isolated
+singularities. Indeed a smooth cubic fourfold has finite
+Gauss map since the pullback of the hyperplane class is
+ample. In particular $W_3$ is integral. Since $K\cap H$
+is general in $H$ after fixing $h$, $Y_H$ and the
+intermediate general linear sections down to $W_3$ are
+integral and regular in codimension one. To see the latter,
+their singular sets cut down to finite or empty sets,
+so have codimension at least three. They are normal
+by the hypersurface condition.
+
+Use the monodromy theorem of Di Gennaro and Franco
+\cite[Theorem 1.1]{DGF} on cubic fourfolds containing
+$W_3$. This is the complete intersection of the smooth
+cubic $U$ and a hyperplane. Modulo the ambient class and
+the image of $H_4(W_3)$ the moving middle part is
+irreducible and contains the nonzero $(3,1)$ line.
+Here the image of $H_4(W_3)$ is algebraic. Only the
+lowest weight contributes by strictness. That part comes
+from a resolution and the singular points by proper
+descent. A singular such threefold is rational by projection
+from a double point or is a cone over a smooth cubic
+surface. A smooth projective resolution in these cases
+has $H^2$ of type $(1,1)$, so the claim follows by
+duality and Lefschetz $(1,1)$. For smooth $W_3$ use
+weak Lefschetz.
+
+By Lemma~\ref{l:leaf} the transported class stays Hodge on
+an analytic open in the system through $W_3$. Indeed every
+cubic through $W_3$ has equation a scalar times $F|_K$
+plus $h|_K$ times a quadric. The flat class continues to
+be Hodge on the connected universal cover by analyticity
+of the filtration condition. The span of its translates
+in the moving part would be entirely of type $(2,2)$,
+so is zero by irreducibility. Consequently the class
+belongs to the span of the ambient class and the images
+of divisors on $W_3$.
+
+By Ravindra and Srinivas \cite[Theorem 1]{RS} every
+divisor class on $W_3$ restricts from one on $Y_H$, by
+successive general cuts to dimension three. Apply
+Lemma~\ref{l:cub} there. The resulting classes on $U$ are
+the slices of the classes in Theorem~\ref{t:local}.
+For the fixed $Y_H$ choose a finite generating list before
+the general cuts, using the indicated generators and
+finite-dimensionality of the images, or finite generation
+of the rational class group of the general threefold
+by resolution and rationality in the singular case.
+The hyperplane section on $Y_H$ gives the codimension-two
+linear section on $Y$. The injection \eqref{e:weak}
+therefore proves the required assertion in rank four.
+
+\section{Rank three}\label{s:three}
+
+Now $\PP(A)=\PP^c$ and $J_1$ has dimension three. For
+a general $K$ write $\Pi=\PP(A)\cap K$, a plane. Put
+\[
+         M=\Span\{\partial_vF|_{\PP(A)}:v\in E\}
+                        \subset\Sym^2 A^\vee .
+\]
+The restrictions of $M$ to $\Pi$ have no base points by
+smoothness of $U$. They lie in the annihilating quadrics
+on the three variables of $\phi_{\bL}$. These have
+dimension three by the Hilbert vector, so the restrictions
+are exactly this three-dimensional space.
+
+\begin{lem}\label{l:net}
+One has $\dim M=3$.
+\end{lem}
+\begin{proof}
+Otherwise take four independent quadrics including one
+of rank at least three. Such a quadric exists by Bertini
+on a general plane with the base point free net above.
+For their restrictions to be dependent on a general
+plane, a member of this projective three-space of quadrics
+has to contain the plane. A quadric of rank one or two
+imposes three conditions on a plane, and this locus in
+the family has dimension at most two. A quadric of rank
+at least three imposes at least five conditions. For
+example, on projecting a vector three-space to the
+nondegenerate quotient of rank $b$, let the image have
+dimension $j$. The codimension for an isotropic image,
+when possible, is
+\[
+                     (3-j)(b-j)+j(j+1)/2.
+\]
+The first term is the rank condition and the second is
+the isotropic condition on that image. For $b\ge3$ this
+is at least five, since $2j\le b$. Thus the incidence
+cannot dominate the space of planes.
+\end{proof}
+
+If $F|_A=0$, the plane $\Pi$ lies on $U$. Its primitive
+class is nonzero. For example its self-intersection is
+three by the normal bundle sequence, whereas its ambient
+projection has square $1/3$. The corresponding cubic
+functional is killed by the linear equations of $\Pi$
+by differentiating the pole-two period with respect to
+all cubics containing the plane. It is also killed by
+the restrictions of $M$ by varying the ordered cuts on
+$Y$ with its fixed $c$-plane, as in \eqref{e:tangent}.
+The three quadrics on the plane form a complete
+intersection with socle of dimension one in degree three.
+It follows that the two period functionals are proportional.
+The pole-three residue pairing detects the primitive
+$(2,2)$ part of $U$, so the two classes are proportional,
+necessarily over $\Q$. Use \eqref{e:weak} again.
+
+\subsection{Cost of a nonzero restriction}
+
+Suppose $G=F|_A\ne0$ and let $e$ be the dimension of its
+derivative space. This is its number of essential variables,
+so $1\le e\le3$. Put $a=c+1$, $q=\binom{c+2}{2}$ in this
+subsection. For fixed $A$ the choices of $G$ use at most
+$e(a-e)+\binom{e+2}{3}$ parameters. The net $M$ extending
+its derivative space uses at most $(3-e)(q-3)$, and the
+three normal derivatives in $M$ use at most nine more.
+There are $3a$ parameters for $A$. Thus the codimension
+imposed on the equations is at least
+\begin{equation}\label{e:jet}
+    B_e=\binom{c+3}{3}+3q-3a-e(a-e)
+                        -\binom{e+2}{3}-(3-e)(q-3)-9 .
+\end{equation}
+This count is for the first jet along $\PP(A)$, leaving
+all terms in the square of the linear ideal unrestricted.
+Here are the values to compare with the maximum $R$.
+\[
+\begin{array}{c|rrrr}
+ c&R&B_1&B_2&B_3\\\hline
+ 6&85&81&99&116\\
+ 7&125&121&146&170\\
+ 8&171&171&204&236\\
+ 9&211&232&274&315\\
+ 10&255&305&357&408
+\end{array}
+\]
+Only $e=1$ remains, with $R-B_1\le s$. In particular
+$G$ is the cube of a linear form after scaling.
+
+\begin{lem}\label{l:jet}
+In this remaining case, fixing $A$ and the first jet
+of $F$ along $\PP(A)$, the resulting cubics on a general
+$K$ contain an analytic open in
+\begin{equation}\label{e:aff}
+                 F|_K+H^0(K,\cI_\Pi^2(3))
+\end{equation}
+about the given restriction.
+\end{lem}
+\begin{proof}
+Let $I_A$ denote the homogeneous ideal of $\PP(A)$. Put
+$P=(I_A^2)_3$. The map on the local family sending $F$
+to $A$ and its first jet there has image of dimension at
+most $\dim S_3-\dim P-B_1$ by the count
+\eqref{e:jet}. At a general point take the smooth local
+fiber. Its tangent is a subspace $P'$ of $P$ of
+codimension at most $R-B_1\le s$.
+
+The restriction of $P$ to $K$ is the whole vector space
+in \eqref{e:aff}. If $P'$ fails to have this property,
+a nonzero functional in its annihilator in $P^\vee$
+vanishes on $(I_A^2)_2\cdot K^\perp$, with $K^\perp$
+the $s$ linear equations of the cut. Each such functional
+defines a nonzero map $S_1\to ((I_A^2)_2)^\vee$ since
+$(I_A^2)_2 S_1=P$. Containment of $K^\perp$ in its kernel
+imposes at least $s$ conditions. The projectivized
+annihilator has dimension at most $s-1$, so a general $K$
+gives surjectivity. Apply the submersion theorem.
+\end{proof}
+
+\begin{lem}\label{l:jetmono}
+For a smooth cubic fourfold $U$ meeting a plane $\Pi$
+in a triple line, the primitive monodromy of the smooth
+members of \eqref{e:aff} is irreducible.
+\end{lem}
+\begin{proof}
+All first jets along $\Pi$ are fixed, so a singular point
+can only occur off $\Pi$. On this complement the system
+contains $h^2 S_1|_K$ for every linear equation $h$ of
+$\Pi$. It separates first jets there and the projective
+system including the given equation embeds the complement
+as a locally closed smooth variety. Indeed the ratios of
+these sections recover the ordinary coordinates where
+$h\ne0$.
+
+The incidence of singular members with a point off $\Pi$
+is an affine bundle over the complement, hence irreducible.
+If its image is divisorial, a general point of the
+discriminant gives one ordinary node. This is the usual
+conormal argument: the projective dual of the closure of
+the embedded complement is then a hypersurface, its
+general smooth point has a unique contact point by
+biduality, and the projection of the conormal is
+generically unramified in characteristic zero. Its
+vertical tangent kernel at contact is the kernel of the
+quadratic term, giving nondegeneracy. The open affine
+chart suffices since contacts off $\Pi$ there give the
+divisorial image.
+
+There is no fixed primitive part. In fact take a smooth
+projective compactification of the incidence over the
+smooth parameter open, resolving the full incidence
+without changing its smooth part. By global invariant
+cycles \cite{DelII}, invariants lift to the compactification.
+Off $\Pi$ the full affine-parameter incidence is an affine
+bundle over $K\setminus\Pi$ and is smooth, so the lift
+restricts there from $H^4(K\setminus\Pi)$, generated by
+the hyperplane square. On any smooth member the difference
+is therefore supported on the line, which has codimension
+three. Its supported image in degree four is zero.
+
+Meridians around the smooth divisorial discriminant
+generate the monodromy up to conjugation because the
+whole parameter space is affine space. The discriminant
+must be divisorial since otherwise all primitive classes
+would be invariant. Its irreducibility puts the vanishing
+cycles in a single orbit up to sign. They span the
+primitive space, because their joint orthogonal consists
+of invariants by Picard--Lefschetz. A nonzero invariant
+subspace pairs with one vanishing cycle and so contains
+it by subtracting the identity from the corresponding
+reflection. This proves the lemma.
+\end{proof}
+
+Lemmas~\ref{l:jet} and \ref{l:jetmono} are incompatible
+with the nonzero primitive class remaining of type
+$(2,2)$ on the analytic open, by continuation and the
+nonzero $(3,1)$ part. This eliminates $G\ne0$ and finishes
+the rank calculation.
+
+\section{From periods to fiber homology}\label{s:finish}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{t:local}]
+We explain the countability and specialization used above.
+Work in the open of integral cubics with singular locus
+of dimension $<s$. For a fixed degree, parameterize
+effective $c$-cycles in the fibers by a relative Chow
+variety, or use Hilbert schemes with fixed Hilbert polynomial
+and take fundamental cycles. Failure of membership of
+their homology class in the stated span is constructible.
+Here is a way to see this without using a specialization
+statement for the class groups. Introduce general ordered
+cuts with smooth $U$ and proper intersections with
+each cycle in a proposed linear relation. The target
+$H_4(U)$ has bounded dimension, so it suffices to allow at
+most that many generators from the list. These generators
+have bounded degree and form constructible families by the
+Chow varieties (integrality and dimension of span may be
+imposed on strata). Stratify to get flat intersection
+families, and hence locally constant cycle classes in the
+smooth family of fourfolds. Linear dependence with the
+specified class in the span is constant on each connected
+stratum. Equivalently use cycles on the smooth locus of
+$Y$ and take transverse sections stratified with respect
+to the finitely many components. We may impose these open
+transversality conditions as well. Existence of such cuts
+and generators is constructible by projection, and is
+equivalent to membership by \eqref{e:weak}, as general
+cuts suffice for any specified finite list.
+
+If the image of any family of failures had closure of
+codimension at most $R$, take an irreducible component
+of the closure and a smooth locally closed family of
+failures dominating it. On a smooth open of the component
+we may choose local analytic sections by generic
+smoothness. This gives precisely the families in
+Section~\ref{s:period}. Shrink in the analytic topology
+to the general ranks and points used in the proofs. The
+primitive part is nonzero by \eqref{e:weak}, and each
+rank led to membership in the stated span or to a
+contradiction. This excludes every such component.
+The remaining images are contained in a countable union
+of proper closed subsets of codimension greater than $R$.
+This proves the theorem.
+\end{proof}
+
+We will use the stronger form just proved, with the
+exceptional subsets in the full space of equations.
+In restricting the equation of a cubic in $\PP^N$ to
+a moving $(c+3)$-space, any fixed exceptional subset of
+codimension $b$ in the smaller space of equations gives
+a locus of dimension at most $D-b$ for very general
+ambient cubic. Indeed over each of finitely many frame
+charts the restriction map is a surjective vector bundle
+map. Apply the fiber dimension theorem to the inverse
+image. One can take all countably many bounds together.
+Thus among the sections with $\dim\Sing Y<s$ only
+families of spaces of dimension $<w$ can evade the
+conclusion on classes.
+
+\section{Large singular loci and small scrolls}\label{s:sing}
+
+We record the necessary parameter counts. All apply to
+very general ambient $X$. Define
+\[
+       \Delta=(c+1)(N-c)-\binom{c+3}{3}.
+\]
+This is nonpositive in the range under consideration.
+Indeed at maximal $N$ it is $0,0,-3$ for $c=6,7,8$,
+and $-\Delta$ for $N=3c+2$, $c\ge8$ has coefficients
+$(3,17,7,1)$ in $\binom{c-8}{i}$. Thus there are at most
+finitely many $c$-planes and no larger planes on $X$, by
+the usual incidence of a cubic and a plane. All the
+$(c+3)$-space sections are therefore integral cubics,
+since a nonintegral cubic has a linear factor.
+
+\begin{lem}\label{l:scroll}
+There is no integral degree-three $c$-fold of span
+dimension $c+2$ in $X$.
+\end{lem}
+\begin{proof}
+In a fixed span the dimension of the scroll family is at
+most $6(c+3)-12$. One can use the two-by-three matrices of
+linear forms defining the scroll, with independent row and
+column changes modulo their common one-dimensional kernel.
+For an explicit count, a degree-three scroll is a cone on
+one of the three smooth types corresponding to partitions
+of three. If the partition has $a=1,2,3$ parts, the smooth
+base has dimension $a$ in $\PP^{a+2}$. Choose the vertex
+vector subspace of dimension $c-a$, at a cost of
+$(c-a)(a+3)$. The respective costs in the quotient are at
+most $12,18,24$. These are the orbit dimensions for a
+twisted cubic, a cubic surface scroll and
+$\PP^1\times\PP^2$ in its Segre embedding. The stabilizers
+have dimensions at least $3,6,11$ respectively, using for
+the surface the automorphisms of $\PP^2$ fixing a point
+on its blowup with the conic system through that point.
+This gives the claimed upper bound in all cases.
+
+Including the span and subtracting the cubic Hilbert
+function gives
+\[
+ (c+3)(N-c-2)+6(c+3)-12
+                -\binom{c+3}{3}-2\binom{c+2}{2}<0 .
+\]
+At the first endpoint this is $90+42-140=-8$. At $c=7$,
+$N=22$ it is $130+48-192=-14$. For $c\ge8$ the negative
+of the expression at $N=3c+2$ has coefficients
+$(25,29,9,1)$ in $\binom{c-8}{i}$.
+\end{proof}
+
+\begin{lem}\label{l:largesing}
+If $Y$ is any $(c+3)$-space section of $X$ with
+$\dim\Sing Y\ge s$, then $c=6$ or $7$ and
+$\CH_c(Y)$ is generated by the codimension-two linear
+section.
+\end{lem}
+\begin{proof}
+Let an integral component of the singular locus of
+dimension at least $s$ span $\PP^b$ with $b=s+i$,
+$0\le i\le5$. In coordinates normal to this span write
+the cubic up to terms of second order as
+\[
+                    G+\sum_{\nu=1}^{5-i} y_\nu Q_\nu .
+\]
+The component lies in $\Sing V(G)$ inside the span and
+in all the $Q_\nu=0$, using all of $\PP^b$ for
+$\Sing V(0)$. Choose an irreducible component of this
+first singular locus containing it, of dimension
+$u=s+j$, $0\le j\le i$. For the Hilbert function of an
+integral nondegenerate $z$-fold in $\PP^b$ use the lower
+bound
+\[
+             L(z,b,k)=\binom{z+k}{k}
+                      +(b-z)\binom{z+k-1}{k-1}.
+\]
+This follows by successive general hyperplane sections:
+they remain nondegenerate, by the hyperplane sequence
+and connectedness of the preceding integral variety.
+For the finite section the bound in every positive
+degree is its linear span dimension plus one. Summing the
+successive inequalities gives the formula.
+
+The cost for $G$ is at least $L(u,b,3)$. Indeed in any
+family with such a singular component, at a general point
+the first variations of $G$ vanish on that component.
+Vary its general point together with the equation, using
+generic smoothness, and differentiate the zero value at
+a singular point. Components can be chosen after a
+generically finite cover on a stratum. For $G=0$ the
+same bound holds directly. Now impose the normal quadrics
+in order, following a chain of components containing the
+original singular subvariety. The dimension can drop at
+most $j$ times. At each other step the next quadric must
+vanish identically on a previously chosen nondegenerate
+component of dimension at least $s$. This costs at least
+$L(s,b,2)$, since for fixed preceding equations only
+finitely many components are available. Including the
+choice of span, the codimension in the space of cubics
+on $\PP^{c+3}$ is at least
+\begin{equation}\label{e:sing}
+  A_{ij}=L(s+j,s+i,3)
+      +\max(0,5-i-j)L(s,s+i,2)-(s+i+1)(5-i).
+\end{equation}
+
+Here is the comparison with $D$ at maximal $N$.
+\[
+\begin{array}{c|r|rr|r}
+ c&D&A_{00}&A_{22}&
+       \min_{(i,j)\ne(0,0),(2,2)} A_{ij}\\\hline
+ 6&90&85&88&92\\
+ 7&132&131&129&137\\
+ 8&180&189&180&190
+\end{array}
+\]
+For $c\ge9$, write each difference $A_{ij}-D$ at
+$N=3c+2$ in the basis $\binom{c-9}{k}$, $0\le k\le3$.
+Substitution in \eqref{e:sing} gives respective coefficient
+minima $21,29,9,1$ over the $21$ pairs. Thus only
+$(0,0)$ and $(2,2)$ need consideration by the frame chart
+count.
+
+For $(2,2)$, $G=0$ on a $c$-plane in $X$. Such planes
+are possible only at the endpoints $c=6,7$ with
+$\Delta=0$. For a general cubic containing a fixed such
+plane its $N-c$ normal quadrics are independent, since
+they are arbitrary and $N-c\le\binom{c+2}{2}$. This
+holds simultaneously on every such plane for very
+general $X$, by the zero expected dimension incidence.
+In the $(c+3)$-space the three normal quadrics are
+therefore independent. They contain a nondegenerate
+$(c-2)$-fold in $\PP^c$. Its degree is at least three
+and at most four, since two independent quadrics
+containing it must be irreducible and relatively prime.
+Degree four forces their complete intersection by
+unmixedness and equality of degrees, excluding a third
+independent quadric. Thus the component is a degree-three
+scroll. Choosing the three extra directions costs
+$3(N-c-3)$ parameters and the scroll at most $6(c+1)-12$.
+Vanishing of the three normal quadrics on it costs
+$3L(c-2,c,2)$ independent conditions on the ambient
+normal data. For $c=6,7$ respectively these costs are
+$75,99$, greater than the available $57,72$.
+This excludes $(2,2)$.
+
+For $(0,0)$ the cubic is singular along $\PP^{c-2}$
+and only $c=6,7$ are possible. In coordinates $x$ on
+that space and five other coordinates $y$ it has equation
+\[
+                    \sum_{\nu=1}^{c-1} x_\nu Q_\nu(y)+g(y)=0 .
+\]
+Let $Z\subset\PP^4$ be the common zero set of all
+$Q_\nu$ and $g$. It has at most two distinct points
+for very general $X$. Indeed three distinct points
+impose independent conditions on quadrics and cubics.
+Choosing them costs twelve dimensions, so their
+existence costs at least $3c-12\ge6$ in addition to
+$A_{00}$. This exceeds the remaining $D-A_{00}$.
+Off the singular plane project to $\PP^4$ via the $y$
+coordinates. Where the $Q_\nu$ do not all vanish this
+is an affine-space bundle of rank $c-2$, locally given
+by solving one affine-linear equation. The remaining
+nonempty fibers lie over $Z$ and have dimension $c-1$.
+Their union and the removed plane have dimension less
+than $c$. By Chow localization and homotopy invariance
+for affine bundles, $\CH_c(Y)$ is generated by the lift
+of a plane in the open of $\PP^4$, hence by the
+codimension-two linear section. This proves the lemma.
+\end{proof}
+
+\section{The cylinder on a moving section}\label{s:cyl}
+
+Fiberwise homology by itself is insufficient to conclude
+vanishing for a moving family. We supply the Leray argument.
+
+\begin{lem}\label{l:leray}
+Suppose the spaces vary over a smooth irreducible base $B$
+with family $\pi:\cY\to B$ of the integral cubic sections
+and $p:\cY\to X$. Suppose their singular loci have dimension
+$<s$. After shrinking $B$ the classes $p^*\alpha$ for
+$\alpha\in V$ lie in Leray degree at least $w$.
+Consequently they are zero after shrinking if $\dim B<w$.
+If a family of $c$-cycles on the sections has zero
+homology class in degree $2c$ on every general section
+of the family, its cylinder on $V$ is zero on an open
+of its parameter space.
+\end{lem}
+\begin{proof}
+Shrink so the cohomology sheaves are local systems and a
+projective resolution of the total space gives smooth
+proper resolutions of the fibers. In fiber degrees
+$j>2c$ the only nonzero local systems are the ambient
+lines for $j=2c+2,2c+4$ by \eqref{e:weak}. They are
+detected by multiplying with the power
+$h^{c+2-j/2}$ of the hyperplane class on $\cY$ and
+integrating over the fibers using the resolution. This
+gives a map $R\pi_*\Q\to\Q_B[-j]$ inducing an isomorphism
+on $R^j$, since the top hyperplane integral is three.
+For each such map the pullback $p^*\alpha$ is sent to
+zero. Indeed the section family is a divisor in the
+projective bundle of moving $(c+3)$-spaces. The push
+of its pulled class into that bundle is the pullback of
+$i_*\alpha=0$ for $i:X\to\PP^N$. One can see this by the
+Thom class of the smooth divisor $X$, pulled back to
+the bundle. The equation cuts an integral divisor with
+multiplicity one, and capping by this pulled Thom class
+gives its fundamental cycle. Equivalently use the
+incidence in $X\times B$ and intersect with the linear
+equations of the moving spaces, with their parameter
+classes. The resolution pushes to the same fundamental
+cycle.
+
+The map to the single row $\Q_B[-j]$ is injective on that
+row of the Leray spectral sequence at $E_2$ and hence
+on the row of surviving classes, as the target has no
+differentials. Successively from lowest base degree this
+proves the Leray bound $m-2c=w$. On an affine open of
+dimension less than $w$, all the higher base degrees
+vanish by affine vanishing with local coefficients.
+
+For the last assertion take the parameter space itself
+as base, or pull the family back to it. Resolve the
+components of the $c$-cycles and shrink to make the
+sources smooth proper over the base. Pullback followed
+by integration on these sources defines a map
+$R\pi_*\Q\to\Q_B[-2c]$. On $R^{2c}$ it is the fiberwise
+pairing with the cycle, hence zero under the stated
+hypothesis. The only possible contribution to $H^w(B)$
+from Leray degree at least $w$ is therefore zero. The
+map on total cohomology applied to $p^*\alpha$ is exactly
+the cylinder by the projection formula.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+We explain first the standard reductions on the base.
+On a very general smooth cubic, the largest rational
+sub-Hodge structure of $V$ of step $c+1$ is zero.
+Indeed a polarization projector onto such a structure
+is a Hodge tensor. By the Hodge locus theorem \cite{CDK}
+at a very general point it stays Hodge on the universal
+cover, and the Hodge ranks of its image are constant.
+Consequently the largest step is monodromy stable.
+Picard--Lefschetz irreducibility and the nonzero Hodge
+piece with smaller index $c$ prove the assertion.
+For the positive direction
+Shimada's result gives the entire vanishing homology in
+the image of the plane cylinder. The parameter space of
+planes on a general cubic, when nonempty, is smooth of
+the expected dimension by the generated bundle description
+and Bertini. Its cohomological cylinder is therefore
+injective on $V$. It stays injective on a general cut of
+the parameter space to dimension $w$ by weak Lefschetz.
+Dualizing on the cut gives a surjection on the primitive
+projection. The ambient correction, if present, is
+supported in step $c$ as well, and the family over the
+cut has image of dimension at most $w+c=m-c$.
+
+If a cylinder is zero on a dense open, its image on the
+original smooth base has Hodge step at least one by
+purity for supports and strictness, using a smooth
+compactification if necessary \cite[Section 8]{DelIII}. The correspondence shifts
+indices by $-c$. Splitting its kernel on $V$ now gives
+zero on the whole base by the preceding vanishing of step
+$c+1$. In particular vertical components over the parameter
+space may be discarded. We can also make a generically
+finite cover, since pullback on a finite \'etale open is
+injective by trace.
+
+Split the geometric generic cycle into components and
+choose a containing $(c+3)$-space for each over a finite
+extension. Spread and shrink, so we treat a family with
+one moving space. If its general section has singular
+locus of dimension at least $s$, use Lemma~\ref{l:largesing}.
+That proof works over the algebraic closure of the function
+field as well, since the parameter exclusions are
+algebraic. The cycle is a multiple of a linear section
+in the Chow group of the geometric generic fiber.
+Spread the rational equivalence after finite extension.
+The linear section has zero cylinder on $V$, by the
+same integration as in Lemma~\ref{l:leray}. This handles
+these sections.
+
+Otherwise take the closure of the image of the moving
+spaces in the Grassmannian. If its dimension is less
+than $w$, apply Lemma~\ref{l:leray} on a smooth affine
+open of that image and pull back the resulting zero
+class. If its dimension is at least $w$, the exceptional
+sets in Section~\ref{s:finish} cannot contain its very
+general point. By Theorem~\ref{t:local} and
+Lemma~\ref{l:scroll} the cycle class on the section is
+a combination of a linear section and $c$-planes.
+There are only finitely many such planes in $X$.
+After shrinking, each plane which occurs at a very
+general point is contained throughout the family under
+consideration. The homology relation then continues with
+constant coefficients on a smooth open by topological
+local triviality of the proper families with the specified
+subsets, or by stratifying as in Section~\ref{s:finish}.
+The linear section has zero cylinder and a constant plane
+has zero cylinder since $m>2c$. Subtract these classes
+and apply the last assertion of Lemma~\ref{l:leray}.
+All cases give the claimed vanishing. Together with
+Shimada's positive result this proves the theorem.
+\end{proof}
+
+\paragraph{Limits and checks.}
+There is no bound here on the possible degree of a cycle
+outside the indicated spans. Even proving vanishing of
+more cylinders would not by itself exclude geometric
+coniveau $c$. The accompanying \texttt{check\_slices.py}
+checks the dimension costs, the successive sums and the
+polynomial differences for all the infinite parameter
+ranges. It does not certify the Hodge theory.
+
+\footnotesize
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{DelIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{DGF} V. Di Gennaro and D. Franco,
+\emph{Monodromy of a family of hypersurfaces},
+Theorem 1.1. \arx{0803.1627}.
+See also \emph{Noether--Lefschetz theory with base locus},
+Section 2 and Theorem 3.3. \arx{1205.4528}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection theory},
+second edition, Springer, 1998, Chapter 1.
+\bibitem{Griffiths} P. Griffiths,
+\emph{On the periods of certain rational integrals, I, II},
+Ann. of Math. 90 (1969), 460--495 and 496--541.
+\bibitem{RS} G. V. Ravindra and V. Srinivas,
+\emph{The Grothendieck--Lefschetz theorem for normal projective
+varieties}, Theorem 1. \arx{math/0511134}.
+\bibitem{Shimada} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture and
+Gr\"obner bases}, Theorem 7.2 and Tables 8.1--8.2.
+\arx{math/0311180}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{DCM} M. A. de Cataldo and L. Migliorini,
+\emph{The perverse filtration and the Lefschetz hyperplane theorem},
+Theorem 5.1.1. \arx{0805.4634}.
+\bibitem{EGHP} D. Eisenbud, M. Green, K. Hulek and S. Popescu,
+\emph{Small schemes and varieties of minimal degree},
+Theorems 0.1--0.2. \arx{math/0404517}.
+\bibitem{MV} L. Marquand and S. Viktorova,
+\emph{The defect of a cubic threefold and applications to
+intermediate Jacobian fibrations}, Theorem 1.5 and
+Remark 1.6. \arx{2312.05118}.
+\end{thebibliography}
+\end{document}
