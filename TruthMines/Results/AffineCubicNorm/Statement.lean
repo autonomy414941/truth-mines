@@ -6,7 +6,7 @@ public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
-Scalar reduction for one cubic orbit in the affine group. Group-ring
+Scalar reduction for one full orbit in the affine group. Group-ring
 elements are coefficient arrays indexed by a translation and a dilation.
 The nonlinear representation is evaluated in the deleted permutation
 basis. The claims do not assume an integral block decomposition.
@@ -111,6 +111,42 @@ def DyadicExample (K : Type) [Field K] [Fintype K] [DecidableEq K] : Prop :=
 dyadic failure, including the full truncated determinant. -/
 def Claim.dyadic : Prop :=
   ∃ (K : Type) (f : Field K) (t : Fintype K) (e : DecidableEq K), @DyadicExample K f t e
+
+/-! ### A full orbit of arbitrary degree -/
+
+def orbitIndex (p f i : ℕ) (j : Fin f) : ℕ := p ^ j.val * i % (p ^ f - 1)
+
+def FullOrbit (ω : Character p F) (f L i : ℕ) (A : Input p F m) : Prop :=
+  i < p ^ f - 1 ∧ Function.Injective (orbitIndex p f i) ∧
+    (∃ c u : PowerSeries (Coeff ω), IsUnit u ∧ linearDet ω i A =
+      (p : PowerSeries (Coeff ω)) ^ f * c + PowerSeries.X ^ L * u) ∧
+    ∀ h : ℕ, h < p ^ f - 1 → (∀ j, h ≠ orbitIndex p f i j) → IsUnit (linearDet ω h A)
+
+def FullScalarLift (ω : Character p F) (f L : ℕ) (A : Input p F m) : Prop :=
+  ∃ x : ArrayEntry p F,
+    (∀ h : ℕ, h < p ^ f - 1 → linear ω h x = linearDet ω h A) ∧
+    ∃ b c : Series p, deletedDet A - scalarDet x =
+      (p : Series p) ^ (2 * f) * b + PowerSeries.X ^ L * c
+
+def AllLengths (p f : ℕ) [Fact p.Prime] : Prop :=
+  ∀ (F : Type) [Field F] [Fintype F] [DecidableEq F], Fintype.card F = p ^ f →
+    ∀ ω : Character p F, Function.Injective ω → ∀ L m i : ℕ, 0 < L → 0 < m →
+      ∀ A : Input p F m, FullOrbit ω f L i A → FullScalarLift ω f L A
+
+/-- Every prescription of the first f-1 coefficients occurs at a degree-f
+element of the residue field extension. -/
+def IrreducibleTranslates (p f : ℕ) [Fact p.Prime] : Prop :=
+  ∀ P : Polynomial (ZMod p), P.Monic → P.natDegree = f →
+    ∃ a : ZMod p, Irreducible (P + Polynomial.C a)
+
+/-- A criterion independent of the power series length and matrix size. -/
+def Claim.allDegrees : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], ∀ f : ℕ, 3 ≤ f → IrreducibleTranslates p f → AllLengths p f
+
+/-- The quartic assertion is unconditional, including the residue
+characteristics where the translate criterion fails. -/
+def Claim.quartic : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], AllLengths p 4
 
 end
 

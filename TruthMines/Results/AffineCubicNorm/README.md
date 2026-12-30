@@ -1,5 +1,7 @@
 # The exact cutoff for scalar reduction on a cubic affine orbit
 
+The [higher-degree criterion](higher-degree.md) gives scalar reduction for infinitely many primes in each degree at every length. The [quartic theorem](quartic.md) proves it unconditionally at degree four for every prime and length. These results use the same affine determinant problem in the corresponding two-layer quotient.
+
 ## Main result
 
 Let $p$ be prime, $q=p^3$, $G=\mathrm{Aff}_1(\mathbb F_q)=\mathbb F_q\rtimes\mathbb F_q^\times$, $R=\mathbb Z_p[[T]]$, $S=W(\mathbb F_q)[[T]]$. Let $F$ be the unramified Frobenius of $S/R$ fixing $T$. Use all the linear characters of the complement, indexed by $i\bmod q-1$, with $\chi_i(b)=\omega(b)^{-i}$ for the Teichmüller lift $\omega$. Let $\rho$ be the deleted permutation representation on the affine line, of degree $q-1$. It is the nonlinear irreducible representation, by double transitivity and the sum of squares of degrees.
