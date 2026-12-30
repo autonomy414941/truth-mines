@@ -83,7 +83,7 @@ private theorem open_puncturedBall_ae (n : ℕ) :
   have h : ∀ᵐ y : E (Fin (n + 2)) ∂volume,
       y ∉ Metric.sphere (0 : E (Fin (n + 2))) 1 := by
     rw [ae_iff]
-    simpa only [not_not, Set.setOf_mem_eq] using hnull
+    simpa only [not_not, Set.ofPred_mem_eq] using hnull
   filter_upwards [h] with y hy
   simp only [puncturedUnitBall,Set.mem_sdiff,Metric.mem_ball,Metric.mem_closedBall] at *
   rw [Metric.mem_sphere] at hy

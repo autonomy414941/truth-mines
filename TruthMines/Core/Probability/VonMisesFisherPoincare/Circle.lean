@@ -96,7 +96,8 @@ theorem circle_wirtinger {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     exact h.ofReal_comp
   have hper : g (2 * Real.pi) = g 0 := by simp [g,hperiod]
   have hz : (∫ x in 0..2 * Real.pi, g x) = 0 := by
-    simp [g, ← intervalIntegral.integral_ofReal, hzero]
+    change (∫ x in 0..2 * Real.pi, (f x : ℂ)) = 0
+    rw [intervalIntegral.integral_ofReal, hzero, Complex.ofReal_zero]
   simpa only [g,g',Complex.norm_real,Real.norm_eq_abs,sq_abs] using
     circle_wirtinger_complex hg hg' hd hper hz
 

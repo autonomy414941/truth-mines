@@ -53,8 +53,11 @@ theorem hasDerivAt_polarPoissonField (d : ℕ) (κ : ℝ) (hd : 0 < d)
         polarWeight d κ θ ^ 2 := by
     unfold polarPoissonDerivative polarPoissonField
     field_simp [hw] <;> ring
-  rw [heq]
-  simpa only [polarPoissonField] using h
+  have hfun : polarPoissonField d κ f = polarPrimitive d κ f / polarWeight d κ := by
+    funext t
+    rfl
+  rw [heq, hfun]
+  exact h
 
 private theorem polarWeight_nonneg_on (d : ℕ) (κ : ℝ) {θ : ℝ}
     (hθ : θ ∈ Icc (0 : ℝ) Real.pi) :
@@ -108,7 +111,9 @@ private theorem polarPrimitive_bound_interval (d : ℕ) (κ : ℝ) {f : ℝ → 
         _ ≤ (Real.exp (2 * |κ|) * polarWeight d κ θ) * M :=
           mul_le_mul_of_nonneg_right (polarWeight_le_of_sin_le d κ hxx (hs x hx)) hM
         _ = _ := by ring
-    _ = _ := by simp [intervalIntegral.integral_const] <;> ring
+    _ = _ := by
+      simp [intervalIntegral.integral_const]
+      ring
 
 /-- The radial field vanishes at the poles, with an explicit linear
 bound in sine. The right-hand bound uses the zero weighted mean. -/
@@ -156,7 +161,7 @@ theorem polarPoissonField_abs_le_sin (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
         rw [← Real.sin_pi_sub x, ← Real.sin_pi_sub θ]
         exact Real.sin_le_sin_of_le_of_le_pi_div_two
           (by linarith [hx.2, Real.pi_pos]) (by linarith [not_le.mp hhalf]) (by linarith [hx.1]))
-    have hadd := intervalIntegral.integral_add_adjacent_intervals
+    have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
       (hcont.intervalIntegrable 0 θ) (hcont.intervalIntegrable θ Real.pi)
     have hneg : polarPrimitive d κ f θ =
         -(∫ t in θ..Real.pi, polarWeight d κ t * f t) := by

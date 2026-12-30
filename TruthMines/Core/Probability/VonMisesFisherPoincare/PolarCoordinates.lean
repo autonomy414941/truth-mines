@@ -4,6 +4,8 @@ module
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # The actual round-sphere polar map and its Dirichlet energy
@@ -70,7 +72,7 @@ theorem inner_joinCoord (n : ℕ) (a b : ℝ) (y z : E (Fin n)) :
     inner ℝ (joinCoord n a y) (joinCoord n b z) = a * b + inner ℝ y z := by
   simp only [PiLp.inner_apply,Fin.sum_univ_succ,joinCoord_zero,joinCoord_succ,
     RCLike.inner_apply,conj_trivial]
-  rfl
+  rw [mul_comm b a]
 
 theorem norm_sq_joinCoord (n : ℕ) (a : ℝ) (y : E (Fin n)) :
     ‖joinCoord n a y‖ ^ 2 = a ^ 2 + ‖y‖ ^ 2 := by
@@ -116,8 +118,9 @@ theorem continuous_polarSphere (n : ℕ) :
 
 theorem hasDerivAt_polarPoint (n : ℕ) (θ : ℝ) (y : E (Fin n)) :
     HasDerivAt (fun t => polarPoint n t y) (polarRadialVector n θ y) θ := by
-  have h := (Real.hasDerivAt_cos θ).prod ((Real.hasDerivAt_sin θ).smul_const y)
-  exact (joinCoordCLM n).hasFDerivAt.comp_hasDerivAt θ h
+  have h := (Real.hasDerivAt_cos θ).prodMk ((Real.hasDerivAt_sin θ).smul_const y)
+  have h' := (joinCoordCLM n).hasFDerivAt.comp_hasDerivAt θ h
+  simpa only [Function.comp_def, polarPoint, polarRadialVector, joinCoord] using h'
 
 /-- The lower-dimensional test obtained by fixing the latitude. -/
 def polarAngularTest (n : ℕ) (f : E (Fin (n + 1)) → ℝ) (θ : ℝ) (y : E (Fin n)) : ℝ :=
@@ -143,7 +146,7 @@ theorem hasFDerivAt_polarPoint_angular (n : ℕ) (θ : ℝ) (y : E (Fin n)) :
     refine Fin.cases ?_ (fun j => ?_) i <;> simp
   rw [he]
   simpa only [zero_add] using
-    (hasFDerivAt_const y (joinCoord n (Real.cos θ) 0)).add (polarAngularCLM n θ).hasFDerivAt
+    (hasFDerivAt_const (joinCoord n (Real.cos θ) 0) y).add (polarAngularCLM n θ).hasFDerivAt
 
 /-- Squared norm of the tangential gradient on the unit sphere: the
 ambient gradient minus its radial orthogonal projection. -/
@@ -189,7 +192,8 @@ theorem gradient_polarAngularTest (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
     (hasFDerivAt_polarPoint_angular n θ y)
   have hgrad : HasGradientAt (polarAngularTest n f θ)
       (Real.sin θ • polarTransverseGradient n f θ y) y := by
-    rw [hasGradientAt_iff_hasFDerivAt]
+    have he : polarAngularTest n f θ = f ∘ polarPoint n θ := rfl
+    rw [he, hasGradientAt_iff_hasFDerivAt]
     convert hF using 1
     ext v
     rw [ContinuousLinearMap.comp_apply, polarAngularCLM_apply,
@@ -215,7 +219,10 @@ theorem deriv_polarRadialTest (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
       inner ℝ (gradient f (polarPoint n θ y)) (polarRadialVector n θ y) := by
   have h := (hf.differentiable (by norm_num) (polarPoint n θ y)).hasFDerivAt.comp_hasDerivAt θ
     (hasDerivAt_polarPoint n θ y)
-  rw [h.deriv, inner_gradient_left]
+  have hd : deriv (fun t => f (polarPoint n t y)) θ =
+      fderiv ℝ f (polarPoint n θ y) (polarRadialVector n θ y) := by
+    simpa only [Function.comp_def] using h.deriv
+  rw [hd, inner_gradient_left]
 
 /-- Exact Dirichlet-energy identity in round polar coordinates. -/
 theorem roundGradientSq_polarPoint (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
@@ -230,7 +237,7 @@ theorem roundGradientSq_polarPoint (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
   rw [norm_sq_splitCoord n g, ← joinCoord_splitCoord n g]
   simp only [inner_joinCoord,splitCoord_joinCoord,joinCoord_zero,real_inner_smul_right]
   have htrig := Real.sin_sq_add_cos_sq θ
-  linear_combination -((g 0) ^ 2 + inner ℝ (splitCoord n g).2 y ^ 2) * htrig
+  linear_combination -(((splitCoord n g).1) ^ 2 + inner ℝ (splitCoord n g).2 y ^ 2) * htrig
 
 end
 end TruthMines.Core.Probability.VonMisesFisher
