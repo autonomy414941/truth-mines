@@ -13,7 +13,7 @@ Both cube conventions use a padded torus so no local interaction wraps. The
 site-block density omits faces that are constant under resampling. The homogeneous
 fixed-boundary density retains every positive face contained in the closed cube.
 
-The first five claims concern variable plaquette strengths. The last one
+The first six claims concern variable plaquette strengths. The last one
 concerns homogeneous cubes and tori with prescribed links, including the
 gauge-invariant covariance of two actual elementary Wilson plaquettes. None of the claims
 asserts a lower bound on the unmodified periodic replica excess.
@@ -322,6 +322,45 @@ def Claim.lineDefect : Prop :=
         (∀ m : ℕ, ∀ [NeZero m], 32 ∣ m → 2*m ≤ T → Tube.ratios A b h (2^j) m) ∧
         ∀ n : ℕ, 1 ≤ n → 2*n ≤ 2^j →
           1 - (n : ℝ)^4 * Real.exp (-32*b) ≤ Tube.Q A b h n
+
+namespace Tube
+
+def complexJ (A : Mask) (b : ℝ) (z : ℂ) (x : Fin 4 → ℤ) (i j : Fin 4) : ℂ :=
+  if onTube A x i j then z else b
+
+def complexIntegral (A : Mask) (b : ℝ) (L m : ℕ) [NeZero L] [NeZero m] (g : Twist) (z : ℂ) : ℂ :=
+  ∫ U : GaugeConfig 2 (shape L m), Complex.exp (-(∑ p : Plaquette4D (shape L m),
+    complexJ A b z (fun i => ((p.1.1 i).val : ℤ)) p.1.2.1 p.1.2.2 * (defect g U p : ℂ)))
+      ∂(configHaar 2 (shape L m))
+
+def analyticZ (A : Mask) (b : ℝ) (L m : ℕ) [NeZero L] [NeZero m]
+    (projected : Bool) (z : ℂ) : ℂ :=
+  if projected then (∑ g ∈ twists, complexIntegral A b L m g z) / 8
+  else complexIntegral A b L m (fun _ => false) z
+
+/-- Every softened face has the same complex parameter in both integrals. -/
+def simpleZero (A : Mask) (b d ε : ℝ) (k : ℕ) [NeZero k] (projected : Bool) : Prop :=
+  let L := 2*k
+  let F := analyticZ A b (2*k) (4*(2*k)) projected
+  ∃ (h : ℝ) (z : ℂ), Real.log b / 2^32 ≤ h ∧ h ≤ 2^26 * Real.log b ∧
+    |h / Real.log b - 1/d| < ε ∧
+    ‖2^42 * (L : ℂ) * (z - (h : ℂ)) - Complex.I * (Real.pi : ℂ) / (d : ℂ)‖ < ε ∧
+    F z = 0 ∧ deriv F z ≠ 0 ∧ analyticZ A b (2*k) (2*(2*k)) projected z ≠ 0 ∧
+    (projected = true →
+      let c := 2 - 48 * Real.exp (-b / 2^37)
+      c * full A b h (2*k) (2*k) ≤ (full A b h (2*k) k)^2 ∧
+      c * neutral A b h (2*k) (4*(2*k)) ≤ (neutral A b h (2*k) (2*(2*k)))^2)
+
+end Tube
+
+/-- The filled rectangular tube has an uncancelled simple zero on the
+common scalar interpolation. Its calibration and scaled location have limits. -/
+def Claim.commonParameterZeros : Prop :=
+  ∃ (A : Tube.Mask) (d : ℝ), 2 ≤ d ∧ d ≤ 2^21 ∧
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 50 ≤ N ∧
+    ∀ b : ℝ, 2^32768 ≤ b → (N : ℝ) ≤ b →
+      ∀ j : ℕ, N ≤ j → (2 : ℝ)^j ≤ Real.exp (4*b) →
+        ∀ projected : Bool, Tube.simpleZero A b d ε (2^(j-1)) projected
 
 namespace Cube
 
