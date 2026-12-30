@@ -18,7 +18,8 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 
 variable {r m : ℕ} {H : ℕ → Fin m → Op α} {cost : ℕ → Fin m → ℝ}
 
-private theorem across_players (hs : ∀ j < r, meterStep (H j) (H (j+1)) (cost j)) :
+public theorem accumulate (hs : ∀ j < r, ∃ U : Op α, U.IsHermitian ∧ U * U = 1 ∧
+    ∀ i v, |energy (H (j+1) i) (U *ᵥ v) - energy (H j i) v| ≤ cost j i * vectorNormSq v) :
     ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧ ∀ i v,
       |energy (H r i) (U *ᵥ v) - energy (H 0 i) v| ≤
         (∑ j ∈ range r, cost j i) * vectorNormSq v := by
@@ -29,8 +30,7 @@ private theorem across_players (hs : ∀ j < r, meterStep (H j) (H (j+1)) (cost 
     simp
   | succ r ih =>
     obtain ⟨V,hV,hV',he⟩ := ih (fun j hj => hs j (Nat.lt_succ_of_lt hj))
-    obtain ⟨β,fb,db,R,hR,hh⟩ := hs r (Nat.lt_succ_self _)
-    obtain ⟨U,_,hu,hsq,_,_,_,_,ht⟩ := meter_verified α β R hR
+    obtain ⟨U,hu,hsq,ht⟩ := hs r (Nat.lt_succ_self _)
     refine ⟨U * V,?_,?_,?_⟩
     · rw [Matrix.conjTranspose_mul, hu.eq, ← Matrix.mul_assoc,
         Matrix.mul_assoc _ U U, hsq, mul_one, hV]
@@ -42,10 +42,20 @@ private theorem across_players (hs : ∀ j < r, meterStep (H j) (H (j+1)) (cost 
       unfold overlap
       rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
         hV, Matrix.one_mulVec]
-    have step := ht _ _ _ (hh i) (V *ᵥ v)
+    have step := ht i (V *ᵥ v)
     rw [en] at step
     rw [← Matrix.mulVec_mulVec, sum_range_succ, add_mul, add_comm (_ * vectorNormSq v)]
     exact (abs_sub_le _ (energy (H r i) (V *ᵥ v)) _).trans (add_le_add step (he i v))
+
+private theorem across_players (hs : ∀ j < r, meterStep (H j) (H (j+1)) (cost j)) :
+    ∃ U : Op α, Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧ ∀ i v,
+      |energy (H r i) (U *ᵥ v) - energy (H 0 i) v| ≤
+        (∑ j ∈ range r, cost j i) * vectorNormSq v := by
+  apply accumulate
+  intro j hj
+  obtain ⟨β,fb,db,R,hR,hh⟩ := hs j hj
+  obtain ⟨U,_,hu,hsq,_,_,_,_,ht⟩ := meter_verified α β R hR
+  exact ⟨U,hu,hsq,fun i => ht _ _ _ (hh i)⟩
 
 public theorem meter_spectrum_verified : Claim.meter_spectrum := by
   intro α _ _ r m H cost ε hs heps

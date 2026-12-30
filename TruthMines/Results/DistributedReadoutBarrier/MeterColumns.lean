@@ -1,5 +1,5 @@
 module
-public import TruthMines.Results.DistributedReadoutBarrier.Statement.Meter
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Source
 public import TruthMines.Results.DistributedReadoutBarrier.SharpAngle
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -16,12 +16,15 @@ namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
 variable {α β : Type} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-  {M : Meter α β} {f g : β → ℂ}
+  {M : Frame α β} {f g : Op β}
 
 
-namespace Meter
+namespace Frame
 
 variable {z : Fin M.symbols → ℂ}
+
+@[expose] public def align (M : Frame α β) (U : Op β) : Prop :=
+  Uᴴ * U = 1 ∧ ∀ y, M.P * (M.B true y * U) = M.P * M.B false y
 
 omit [Fintype β] [DecidableEq α] in
 public theorem raw_gram (h : M.valid) (hz : (∑ y, star (z y) * z y) = 1) (b c : Bool) :
@@ -36,6 +39,41 @@ public theorem raw_gram (h : M.valid) (hz : (∑ y, star (z y) * z y) = 1) (b c 
     rw [hw, one_smul]
   · simp [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_sum, Matrix.mul_smul,
       h.gram, hbc]
+
+omit [DecidableEq α] in
+public theorem contracted (hf : M.align f) (z : Fin M.symbols → ℂ) :
+    M.P * (M.raw z true * f) = M.P * M.raw z false := by
+  simp only [raw, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
+    hf.2]
+
+omit [DecidableEq α] in
+public theorem raw_isometry (h : M.valid) (hz : (∑ y, star (z y) * z y) = 1)
+    (b : Bool) (v : β → ℂ) :
+    vectorNormSq (M.raw z b *ᵥ v) = vectorNormSq v := by
+  rw [← norm_self, ← norm_self]
+  unfold overlap
+  rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, raw_gram h hz,
+    ite_eq_left rfl, Matrix.one_mulVec]
+
+omit [DecidableEq α] in
+public theorem phase_isometry (hf : M.align f) (v : β → ℂ) :
+    vectorNormSq (f *ᵥ v) = vectorNormSq v := by
+  rw [← norm_self, ← norm_self]
+  unfold overlap
+  rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hf.1,
+    Matrix.one_mulVec]
+
+end Frame
+
+namespace Meter
+
+@[expose] public def frame (M : Meter α β) : Frame α β :=
+  ⟨M.symbols,M.B,M.P⟩
+
+variable {M : Meter α β} {f : β → ℂ}
+
+omit [Fintype β] [DecidableEq α] in
+public theorem raw_valid (h : M.valid) : M.frame.valid := ⟨h.project,h.idem,h.gram⟩
 
 omit [Fintype α] [DecidableEq α] in
 public theorem phase_inverse (hf : M.ports.fits f) :
@@ -64,27 +102,9 @@ public theorem columns (h : M.valid) (hf : M.ports.fits f) (y : Fin M.symbols) :
   · rw [h1,h2,zero_mul]
 
 omit [DecidableEq α] in
-public theorem contracted (h : M.valid) (hf : M.ports.fits f) (z : Fin M.symbols → ℂ) :
-    M.P * (M.raw z true * Matrix.diagonal f) = M.P * M.raw z false := by
-  simp only [raw, Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
-    columns h hf]
-
-omit [DecidableEq α] in
-public theorem raw_isometry (h : M.valid) (hz : (∑ y, star (z y) * z y) = 1)
-    (b : Bool) (v : β → ℂ) :
-    vectorNormSq (M.raw z b *ᵥ v) = vectorNormSq v := by
-  rw [← norm_self, ← norm_self]
-  unfold overlap
-  rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, raw_gram h hz,
-    ite_eq_left rfl, Matrix.one_mulVec]
-
-omit [Fintype α] [DecidableEq α] in
-public theorem phase_isometry (hf : M.ports.fits f) (v : β → ℂ) :
-    vectorNormSq (Matrix.diagonal f *ᵥ v) = vectorNormSq v := by
-  rw [← norm_self, ← norm_self]
-  unfold overlap
-  rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, phase_inverse hf,
-    Matrix.one_mulVec]
+public theorem diagonal_align (h : M.valid) (hf : M.ports.fits f) :
+    M.frame.align (Matrix.diagonal f) :=
+  ⟨phase_inverse hf,columns h hf⟩
 
 end Meter
 

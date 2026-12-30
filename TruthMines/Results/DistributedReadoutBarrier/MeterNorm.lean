@@ -15,10 +15,10 @@ namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
 variable {α β : Type} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-  {M : Meter α β} {f g : β → ℂ}
+  {M : Frame α β} {f g : Op β}
 
 
-namespace Meter
+namespace Frame
 
 variable {z : Fin M.symbols → ℂ}
 
@@ -31,17 +31,17 @@ private theorem crossed (h : M.valid) (hz : (∑ y, star (z y) * z y) = 1)
   rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, raw_gram h hz,
     ite_eq_right he, Matrix.zero_mulVec, dotProduct_zero]
 
-public theorem same_clean (h : M.valid) (hf : M.ports.fits f) (z : Fin M.symbols → ℂ)
+public theorem same_clean (hf : M.align f) (z : Fin M.symbols → ℂ)
     (x : β → ℂ) :
-    M.P *ᵥ M.raw z true *ᵥ Matrix.diagonal f *ᵥ x = M.P *ᵥ M.raw z false *ᵥ x := by
-  rw [Matrix.mulVec_mulVec (M := M.raw _ _) (N := Matrix.diagonal f),
-    Matrix.mulVec_mulVec, contracted h hf, ← Matrix.mulVec_mulVec]
+    M.P *ᵥ M.raw z true *ᵥ f *ᵥ x = M.P *ᵥ M.raw z false *ᵥ x := by
+  rw [Matrix.mulVec_mulVec (M := M.raw _ _) (N := f),
+    Matrix.mulVec_mulVec, contracted hf, ← Matrix.mulVec_mulVec]
 
-private theorem clean_half (h : M.valid) (hf : M.ports.fits f)
+private theorem clean_half (h : M.valid) (hf : M.align f)
     (hz : (∑ y, star (z y) * z y) = 1) (x : β → ℂ) :
     2 * energy M.P (M.raw z false *ᵥ x) ≤ vectorNormSq x := by
   let u := M.raw z false *ᵥ x
-  let w := M.raw z true *ᵥ (Matrix.diagonal f *ᵥ x)
+  let w := M.raw z true *ᵥ (f *ᵥ x)
   have h0 : overlap u w = 0 := crossed h hz (by decide) _ _
   have h1 : overlap w u = 0 := crossed h hz (by decide) _ _
   have he : vectorNormSq (u+w) = vectorNormSq x + vectorNormSq x := by
@@ -52,7 +52,7 @@ private theorem clean_half (h : M.valid) (hf : M.ports.fits f)
     exact congrArg₂ (· + ·) ((norm_self _).trans (raw_isometry h hz _ _))
       ((norm_self _).trans ((raw_isometry h hz _ _).trans (phase_isometry hf _)))
   have hp : M.P *ᵥ (u+w) = (2:ℂ) • (M.P *ᵥ u) := by
-    rw [Matrix.mulVec_add, show M.P *ᵥ w = M.P *ᵥ u from same_clean h hf z x,
+    rw [Matrix.mulVec_add, show M.P *ᵥ w = M.P *ᵥ u from same_clean hf z x,
       two_smul ℂ]
   have hb := (projection_effect h.project h.idem).2 (u+w) |>.2
   rw [(energy_proj h.project h.idem _).1, hp, norm_scalar, he] at hb
@@ -81,22 +81,22 @@ private theorem dress_energy (h : M.valid) (ρ : ℂ) (z : Fin M.symbols → ℂ
     hp] at hv
   exact (eq_sub_iff_add_eq.mp hv).symm
 
-public theorem filter_lower (h : M.valid) (hf : M.ports.fits f) (ρ : ℂ)
+public theorem filter_lower (h : M.valid) (hf : M.align f) (ρ : ℂ)
     (hz : (∑ y, star (z y) * z y) = 1) (x : β → ℂ) :
     ‖ρ‖^2 * vectorNormSq x ≤ 2 * vectorNormSq (M.dress ρ z false *ᵥ x) := by
   rw [dress_energy h, raw_isometry h hz]
   linarith [mul_le_mul_of_nonneg_left (clean_half h hf hz x) (sq_nonneg ‖ρ‖),
     vnorm_nonneg (M.P *ᵥ (M.raw z false *ᵥ x))]
 
-public theorem match_size (h : M.valid) (hf : M.ports.fits f) (ρ : ℂ)
+public theorem match_size (h : M.valid) (hf : M.align f) (ρ : ℂ)
     (hz : (∑ y, star (z y) * z y) = 1) (x : β → ℂ) :
-    vectorNormSq (M.dress ρ z true *ᵥ Matrix.diagonal f *ᵥ x) =
+    vectorNormSq (M.dress ρ z true *ᵥ f *ᵥ x) =
       vectorNormSq (M.dress ρ z false *ᵥ x) := by
   rw [dress_energy h, dress_energy h, raw_isometry h hz, raw_isometry h hz,
     (energy_proj h.project h.idem _).1, (energy_proj h.project h.idem _).1,
-    phase_isometry hf, same_clean h hf]
+    phase_isometry hf, same_clean hf]
 
-end Meter
+end Frame
 
 end
 end TruthMines.Results.DistributedReadoutBarrier
