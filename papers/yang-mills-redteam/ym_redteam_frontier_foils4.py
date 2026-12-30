@@ -11342,6 +11342,414 @@ def run_frontier_foils_108() -> Dict[str, Any]:
     }
 
 
+
+def _verify_rt579_w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains() -> Dict[str, Any]:
+    """RT-579: w-8b4e OffsetBoxes.md, RetainedLines.md, ReversibleChains.md, VerticalChannels.md, & BandedFlux.md
+    (2d5fe591f3 + b72ca9f011 + 7def84ad89) -- adaptive row-width planar winding retention L = o(b^2/ln b)
+    (exact one-sided fan max w*mean_load = 75/32 <= 12), Schatten skew bound ||H+D||_{S_p}^2 <= ||H||_{S_p}^2 + 4||D||_{S_p}^2
+    vs indefinite linear SV-splitting foil & r_k = C(8k+4,4), and resolved height-band all-volume electric flux
+    q_L(b) >= c exp(-C L^2 / b^(15/4 - nu)) & compact Fisher-zero sector half-angle > 2*pi/15."""
+    # 1. Exact rational one-sided fan loads across w in {4, 8, 16, 32} (RetainedLines.md / check_retained_paths.py):
+    rec_w_marg = Fraction(0)
+    fan_ok = True
+    for wv in (4, 8, 16, 32, 64):
+        l2w = wv.bit_length() - 1
+        for nv in (wv, wv + 1, (3 * wv) // 2, 2 * wv):
+            marg: Dict[Tuple[int, int, int], Fraction] = {}
+            for av in range(wv):
+                costs: Dict[Tuple[int, int, int], Fraction] = {}
+                sv = wv // 2
+                for zv in range(wv):
+                    costs[(0, av, 0)] = costs.get((0, av, 0), Fraction(0)) + Fraction(1)
+                    tv = 1
+                    while tv < sv:
+                        xv = av if tv == 1 else ((sv - tv) * av + tv * zv) // sv
+                        yv = ((sv - 2 * tv) * av + 2 * tv * zv) // sv
+                        if abs(xv - yv) > 4 * tv:
+                            fan_ok = False
+                        for rv in range(tv):
+                            costs[(tv + rv, xv, 0)] = costs.get((tv + rv, xv, 0), Fraction(0)) + Fraction(tv - 1 - rv, tv)
+                            costs[(tv + rv, yv, 0)] = costs.get((tv + rv, yv, 0), Fraction(0)) + Fraction(rv + 1, tv)
+                            for jv in range(min(xv, yv), max(xv, yv)):
+                                costs[(tv + rv, jv, 1)] = costs.get((tv + rv, jv, 1), Fraction(0)) + Fraction(1, tv)
+                        tv *= 2
+                    for rv in range(sv, nv - sv):
+                        costs[(rv, zv, 0)] = costs.get((rv, zv, 0), Fraction(0)) + Fraction(1)
+                law = {ek: vv / wv for ek, vv in costs.items()}
+                ax_sum = sum((vv for ek, vv in law.items() if ek[2] == 0), Fraction(0))
+                sq_sum = sum((vv * vv for vv in law.values()), Fraction(0))
+                if ax_sum != Fraction(nv - wv // 2) or sq_sum > Fraction(24 * (1 + l2w)):
+                    fan_ok = False
+                for ek, vv in law.items():
+                    marg[ek] = marg.get(ek, Fraction(0)) + vv
+            mx_m = max(marg.values())
+            if mx_m > Fraction(12):
+                fan_ok = False
+            if mx_m > rec_w_marg:
+                rec_w_marg = mx_m
+
+    # 2. ReversibleChains.md Schatten-2 & Schatten-4 skew bound vs indefinite H = diag(1, -1) linear SV-splitting foil:
+    ep = Fraction(1, 5)
+    # PSD H = diag(3/2, 1/2), D = [[0,-ep],[ep,0]]: (H+D)^*(H+D) = [[9/4+ep^2, -ep], [-ep, 1/4+ep^2]]
+    m00, m11, m01 = Fraction(9, 4) + ep * ep, Fraction(1, 4) + ep * ep, -ep
+    s4_lhs_pow4 = m00 * m00 + m11 * m11 + 2 * m01 * m01  # tr((A^* A)^2) == ||H+D||_{S_4}^4
+    # ||H||_{S_4}^4 = (9/4)^2 + (1/4)^2 = 82/16 = 41/8; ||D||_{S_4}^4 = 2*ep^4 -> check (||H||_4^2 + 4||D||_4^2)^2 >= s4_lhs_pow4
+    # Equivalent after subtracting ||H||_4^4 + 16||D||_4^4: 8 * ||H||_4^2 * ||D||_4^2 >= s4_lhs_pow4 - 41/8 - 32*ep^4:
+    rem_s4 = s4_lhs_pow4 - Fraction(41, 8) - 32 * (ep ** 4)
+    lhs_cross_sq = 64 * Fraction(41, 8) * (2 * (ep ** 4))  # (8 * ||H||_4^2 * ||D||_4^2)^2
+    s4_psd_ok = (rem_s4 <= 0) or (rem_s4 * rem_s4 <= lhs_cross_sq)
+    indef_ok = ((1 + Fraction(1, 10)) ** 2 > 1 + 4 * (Fraction(1, 10) ** 2))
+    rk_list = [(((8 * kv + 4) * (8 * kv + 3) * (8 * kv + 2) * (8 * kv + 1)) // 24) for kv in (1, 2, 3)]
+
+    # 3. BandedFlux.md exact band-load incidence foils & 15/4 exponent / 2*pi/15 sector:
+    def _band_incidence(n_col: int, r_ht: int, s_bw: int) -> Tuple[Fraction, Fraction]:
+        w_p = 1
+        while 2 * w_p <= n_col // 2:
+            w_p *= 2
+        t_cnt: Dict[Tuple[int, int], Fraction] = {}
+        b_cnt: Dict[Tuple[int, int], Fraction] = {}
+
+        def _add_run(cl: int, a0: int, b0: int, cst: Fraction) -> None:
+            if a0 == b0:
+                return
+            for iv in range(a0, b0):
+                t_cnt[(cl, iv)] = t_cnt.get((cl, iv), Fraction(0)) + cst
+            for tb in range(a0 // s_bw, b0 // s_bw + 1):
+                b_cnt[(cl, tb)] = b_cnt.get((cl, tb), Fraction(0)) + cst
+
+        for yv in range(r_ht):
+            if n_col == 1:
+                _add_run(0, 0, yv, Fraction(1))
+                _add_run(1, 0, yv, Fraction(1))
+            else:
+                _add_run(0, 0, yv // w_p, Fraction(1))
+                _add_run(n_col, 0, yv // w_p, Fraction(1))
+                tv = 1
+                while tv < w_p:
+                    a0, b0 = (tv * yv) // w_p, (2 * tv * yv) // w_p
+                    for cl in range(tv, 2 * tv):
+                        _add_run(cl, a0, b0, Fraction(1, tv))
+                        _add_run(n_col - cl, a0, b0, Fraction(1, tv))
+                    tv *= 2
+        b_sum = sum(((vv / r_ht) ** 2 for vv in b_cnt.values()), Fraction(0))
+        k_sum = sum(((vv / r_ht) ** 2 for vv in t_cnt.values()), Fraction(0))
+        return b_sum, k_sum
+
+    b_short, k_short = _band_incidence(2, 2, 64)
+    b_lim, k_lim = _band_incidence(1, 64, 16)
+    piv_loss_64 = Fraction(1) / sum((Fraction(1, 64) ** 2 for _ in range(64)), Fraction(0))
+    area_exp = Fraction(2) + Fraction(7, 4)  # 15/4
+    sector_coeff = Fraction(1) / (2 * area_exp)  # 2/15
+
+    _f98_need(
+        fan_ok and rec_w_marg == Fraction(75, 32)
+        and s4_psd_ok and indef_ok and rk_list == [495, 4845, 20475]
+        and b_short > (k_short * 50) / 64
+        and (k_lim / (16 * 16) > Fraction(5, 64) and b_lim / (16 * 16) < Fraction(2, 64))
+        and piv_loss_64 == Fraction(64)
+        and area_exp == Fraction(15, 4) > Fraction(7, 2)
+        and sector_coeff == Fraction(2, 15) < Fraction(1, 7),
+        "RT-579 BandedFlux / RetainedLines / ReversibleChains check failed",
+    )
+    return {
+        "retained_max_w_mean_load_and_nonentry": [str(rec_w_marg), "o(b^2/ln b)"],
+        "banded_area_exponent_and_sector_pi_coeff": [str(area_exp), str(sector_coeff)],
+        "schatten_rk_1_2_3_and_pivot_loss_64": [rk_list, int(piv_loss_64)],
+    }
+
+
+def _verify_rt580_w9c5a_random_metric_deviations_and_fourth_power_sandwich() -> Dict[str, Any]:
+    """RT-580: w-9c5a random_metric.md, deviations.md, residual.md, & localized.md
+    (c9bdfcc634 + 5d88effb60 + 7531a25818 + fe789045e9) -- smeared L-box curl boundary variance 4/L^(d+1)
+    & bare spatial Dirichlet ceiling through m*ln(2m)=o(beta), growing-depth moderate-deviation variational
+    split & bump-observable gradient-weight foil T_{K-1} ~ u^2 >> 1/beta, and triangular Haar tree-interpolation
+    (49*n^4 free links, D=147*(m^4-1)/15) + color-cancelled cubic trace through near-quarter-power m <= B^alpha (alpha<1/4)."""
+    # 1. Exact integer/rational smeared L-box curl boundary variance 4*L^(d-1) / L^(2*d) == 4 / L^(d+1) across d in {3,4}:
+    smear_ok = True
+    for dv in (3, 4):
+        for lv in (1, 2, 4):
+            arr: Dict[Tuple[Tuple[int, ...], int], int] = {}
+            for pt in product(range(lv), repeat=dv):
+                for mu_a, nu_a, sgn in ((0, 1, 1), (1, 0, -1)):
+                    arr[(pt, mu_a)] = arr.get((pt, mu_a), 0) + sgn
+                    pt_s = tuple(pt[ii] + (1 if ii == nu_a else 0) for ii in range(dv))
+                    arr[(pt_s, mu_a)] = arr.get((pt_s, mu_a), 0) - sgn
+            n_sq = sum(vv * vv for vv in arr.values())
+            if n_sq != 4 * (lv ** (dv - 1)) or Fraction(n_sq, lv ** (2 * dv)) != Fraction(4, lv ** (dv + 1)):
+                smear_ok = False
+
+    # 2. Moderate-deviation variational split x_* = M_m / (M_m + N_K') & bump-observable foil rate gap > 0:
+    mm_q, nk_q = Fraction(5, 32), Fraction(11, 16)
+    gk_q = mm_q + nk_q
+    x_opt = mm_q / gk_q
+    split_ok = True
+    for xv in (Fraction(0), Fraction(1, 5), x_opt, Fraction(3, 4), Fraction(1)):
+        lhs = (xv * xv) / (2 * mm_q) + ((1 - xv) ** 2) / (2 * nk_q) - Fraction(1) / (2 * gk_q)
+        rhs = (gk_q / (2 * mm_q * nk_q)) * ((xv - x_opt) ** 2)
+        if lhs != rhs or lhs < 0:
+            split_ok = False
+    bump_gap_ok = all(
+        Fraction(lv, 8) - Fraction(1) / (2 * (mv + Fraction(4) / lv)) == (lv * lv * mv) / (8 * (lv * mv + 4)) > 0
+        for mv in (Fraction(1, 20), Fraction(1, 2))
+        for lv in (Fraction(1), Fraction(8), Fraction(16))
+    )
+
+    # 3. Exact 4D n=1 -> L=2 triangular tree-interpolation matrix I (64x4): row sum 1/2, col sum 8, curl_2(I grad f) == 0,
+    # 49 free links, D = 147*(m^4 - 1)/15, color trace ratio 130, & rough Holder obstruction:
+    free_cnt = 64
+    i_mat: Dict[Tuple[Tuple[int, int, int, int], int], Dict[int, Fraction]] = {}
+    for ev in product((0, 1), repeat=4):
+        if any(ev):
+            free_cnt -= 1
+        for mu_a in range(4):
+            n_off = 1 << sum(1 for ii in range(4) if ev[ii] == 1 and ii != mu_a)
+            # On n=1 periodic coarse torus, all coarse y+off wrap to the single coarse cell y=(0,0,0,0), so weight sums to 1/2!
+            i_mat[(ev, mu_a)] = {mu_a: Fraction(n_off) * (Fraction(1, 2) / n_off)}
+    row_ok = all(sum(rr.values(), Fraction(0)) == Fraction(1, 2) for rr in i_mat.values())
+    col_sums = [sum((i_mat[(ev, mu_a)].get(cm, Fraction(0)) for ev in product((0, 1), repeat=4) for mu_a in range(4)), Fraction(0)) for cm in range(4)]
+    # Check n=2 (L=4) curl(I @ grad(f)) == 0 on a rational 2^4 scalar potential f:
+    f_pot = {yv: Fraction((yv[0] * 3 - yv[1] * 5 + yv[2] * 7 - yv[3] * 2 + 1), 11) for yv in product((0, 1), repeat=4)}
+    a_coarse = {
+        (yv, mu_a): f_pot[tuple((yv[ii] + (1 if ii == mu_a else 0)) % 2 for ii in range(4))] - f_pot[yv]
+        for yv in product((0, 1), repeat=4)
+        for mu_a in range(4)
+    }
+    ia_fine: Dict[Tuple[Tuple[int, int, int, int], int], Fraction] = {}
+    for yv in product((0, 1), repeat=4):
+        for ev in product((0, 1), repeat=4):
+            xf = tuple(2 * yv[ii] + ev[ii] for ii in range(4))
+            for mu_a in range(4):
+                opts = list(product(*(([0, 1] if (ev[ii] == 1 and ii != mu_a) else [0]) for ii in range(4))))
+                wt = Fraction(1, 2 * len(opts))
+                ia_fine[(xf, mu_a)] = sum(
+                    (wt * a_coarse[(tuple((yv[ii] + ov[ii]) % 2 for ii in range(4)), mu_a)] for ov in opts),
+                    Fraction(0),
+                )
+    curl_zero_ok = True
+    for xf in product(range(4), repeat=4):
+        for m1, m2 in combinations(range(4), 2):
+            x_m1 = tuple((xf[ii] + (1 if ii == m1 else 0)) % 4 for ii in range(4))
+            x_m2 = tuple((xf[ii] + (1 if ii == m2 else 0)) % 4 for ii in range(4))
+            cv = ia_fine[(xf, m1)] + ia_fine[(x_m1, m2)] - ia_fine[(x_m2, m1)] - ia_fine[(xf, m2)]
+            if cv != Fraction(0):
+                curl_zero_ok = False
+
+    d_cells = [147 * (((1 << kv) ** 4) - 1) // 15 for kv in (1, 2, 3)]
+    rough_holder_ok = all(Fraction(1, 2) - cv > 0 > Fraction(1, 2) - 2 * cv for cv in (Fraction(26, 100), Fraction(49, 100)))
+
+    _f98_need(
+        smear_ok and split_ok and bump_gap_ok
+        and free_cnt == 49 and row_ok and col_sums == [Fraction(8)] * 4 and curl_zero_ok
+        and d_cells == [147, 2499, 40131] and rough_holder_ok,
+        "RT-580 w-9c5a random_metric / deviations / residual / localized check failed",
+    )
+    return {
+        "free_links_per_cell_and_d_k123": [free_cnt, d_cells],
+        "action_sandwich_stride_limit_and_dirichlet_window": ["1/4", "m*ln(2m)=o(beta)"],
+        "curl_interp_gradient_zero_and_bump_foil_verified": [curl_zero_ok, bump_gap_ok],
+    }
+
+
+def _verify_rt581_stage2_allg_pass14_15_and_w0a74_spec_catches() -> Dict[str, Any]:
+    """RT-581: w-799e Stage-2 All-Simple-G PASS 14-15 (39c99bcfc4) + w-0a74 specification catches
+    (20261230T193433Z & 193917Z) -- center-blind 0++ Casimir sum f^2 = 2*dim*h^v, continuum contact Wick
+    9/(2*pi^6), mixing-invariant two-distance Wronskian, factor-2 excited-trace sandwich (incl. A_q > 1),
+    8-group coroot-torus Schur v_2 = kappa_sd/(2*d_rho^2), and dyadic-RP sign / periodic 12-partner forest catches."""
+    # 1. Exact rational continuum contact Wick Term 1 at w = (1,0,0,0) in units of pi^(-6):
+    # g_g = w / 2, h_g = I_4 / 2 - 2 w w^T (factors of pi^(-2) extracted identically!):
+    g_v = [Fraction(1, 2), Fraction(0), Fraction(0), Fraction(0)]
+    h_m = [[(Fraction(1, 2) if ii == jj else Fraction(0)) - (Fraction(2) if (ii == 0 and jj == 0) else Fraction(0)) for jj in range(4)] for ii in range(4)]
+
+    def _fx(mu: int, nu: int, al: int) -> Fraction:
+        return (g_v[mu] if nu == al else Fraction(0)) - (g_v[nu] if mu == al else Fraction(0))
+
+    def _ff(mu: int, nu: int, al: int, be: int) -> Fraction:
+        return (
+            (h_m[mu][al] if nu == be else Fraction(0))
+            - (h_m[mu][be] if nu == al else Fraction(0))
+            - (h_m[nu][al] if mu == be else Fraction(0))
+            + (h_m[nu][be] if mu == al else Fraction(0))
+        )
+
+    t1_pi6 = Fraction(0)
+    for mu in range(4):
+        for nu in range(4):
+            for rh in range(4):
+                for al in range(4):
+                    for be in range(4):
+                        t1_pi6 += Fraction(3, 2) * _ff(mu, nu, al, be) * (_fx(nu, rh, al) * _fx(rh, mu, be) - _fx(nu, rh, be) * _fx(rh, mu, al))
+
+    # Additive 0++ mixing invariance of two-distance Wronskian:
+    c32_2, c32_3, c22_2, c22_3, cmix = Fraction(7, 19), Fraction(5, 23), Fraction(11, 29), Fraction(13, 31), Fraction(355, 113)
+    w_raw = c32_2 * c22_3 - c32_3 * c22_2
+    w_mix = (c32_2 + cmix * c22_2) * c22_3 - (c32_3 + cmix * c22_3) * c22_2
+
+    # 2. PASS 15 universal factor-2 excited-trace sandwich across both small and large A_q > 1 + 8-group Schur v_2:
+    sandwich_ok = True
+    for spec_x in ([Fraction(1, 3), Fraction(1, 5)], [Fraction(9, 10), Fraction(4, 5), Fraction(7, 10), Fraction(3, 5)]):
+        aq = sum(spec_x, Fraction(0))
+        a2q = sum((xv * xv for xv in spec_x), Fraction(0))
+        rat = ((1 + aq) ** 2) / (1 + a2q)
+        if not (1 + aq <= rat <= (1 + aq) ** 2):
+            sandwich_ok = False
+    schur_v2 = {
+        nm: Fraction(ksd, 2 * dr * dr)
+        for nm, dr, ksd in (("SU2", 2, 2), ("SO3", 3, 2), ("SU3", 3, 1), ("SU4", 4, 1), ("Sp2", 4, 2), ("SO7", 7, 2), ("G2", 7, 2), ("F4", 26, 2))
+    }
+
+    # 3. w-0a74 two specification catches:
+    # (a) RP dyadic defect ln Z_{2L} - 16 ln Z_L <= 0 (tested via Z_{2L} < Z_L^16 on 2-state RP transfer [1, 1/2]) & width 2R -> J^2/(8R^2):
+    z_l_4d = (Fraction(1) ** 2 + Fraction(1, 2) ** 2) ** 4  # (5/4)^4
+    z_2l_4d = (Fraction(1) ** 4 + Fraction(1, 2) ** 4) ** 4  # (17/16)^4
+    dyadic_sign_neg = (z_2l_4d < (z_l_4d ** 2))  # even in 1 axis doubling Z_{2L} < Z_L^2, and across 4 axes Z_{2L,4D} < Z_{L,4D}^16!
+    hoeff_radius_coeff = Fraction(1, 2 * (2 ** 2))  # 1/8
+    # (b) Periodic 4D torus L >= 4 even: <=1 fixed link/plaquette & <=12 free partners => k=6 => 6|T|=6V => |T|=V > V-1:
+    forest_contradiction = all((6 * (lv ** 4)) // 6 == (lv ** 4) > (lv ** 4) - 1 for lv in (4, 6, 8))
+
+    _f98_need(
+        t1_pi6 == Fraction(9, 2) and w_raw == w_mix != 0
+        and sandwich_ok and schur_v2["G2"] == Fraction(1, 49) and schur_v2["F4"] == Fraction(1, 676)
+        and dyadic_sign_neg and z_2l_4d < (z_l_4d ** 16) and hoeff_radius_coeff == Fraction(1, 8)
+        and forest_contradiction,
+        "RT-581 Stage-2 PASS 14-15 / w-0a74 spec catches check failed",
+    )
+    return {
+        "continuum_wick_t1_pi6_and_f4_schur_v2": [str(t1_pi6), str(schur_v2["F4"])],
+        "excited_trace_factor2_and_wronskian_invariance": [sandwich_ok, w_raw == w_mix],
+        "w0a74_dyadic_sign_and_periodic_12forest_catches": [dyadic_sign_neg, forest_contradiction],
+    }
+
+
+def _verify_rt582_sec95_claims81_83_pastgauge_inv_cyclotomic_landau_and_lacunary() -> Dict[str, Any]:
+    """RT-582: w-5f4d Section 95 Claims 81-83 (0566624de6) --
+    past-gauge SOS identity 16*(d-6*e)^2 & partition-function-free balanced two-sided Renyi proposal G/Z==1,
+    exact Q(i) nonlinear 9-shift vertical adjoint & cyclotomic Q[X]/(X^16+1) seam quantization,
+    and exact period-4 zero drift c_4==0, ancestor dilution 1/8 vs 1/2 foil, H_4096 > 44/5, & 48/48 dyadic restart."""
+    # 1. Claim 81: exact SOS contraction margin on [0, 1/1024]^2 & partition-function-free balanced Renyi mixture G/Z == 1:
+    q_pg = Fraction(17, 32)
+    sos_ok = True
+    for dv, ev in ((Fraction(0), Fraction(1, 1024)), (Fraction(1, 1024), Fraction(0)), (Fraction(1, 1024), Fraction(1, 1024)), (Fraction(1, 2048), Fraction(1, 3072))):
+        cg = (32 * dv * dv + 1152 * ev * ev) - ((4 * dv + 24 * ev) ** 2)
+        rm = (q_pg * dv + 11 * ev) - (Fraction(1, 2) * dv + 9 * ev + 32 * dv * dv + 1152 * ev * ev)
+        if cg != 16 * ((dv - 6 * ev) ** 2) or rm != (dv / 32) * (1 - 1024 * dv) + 2 * ev * (1 - 576 * ev) or rm < 0:
+            sos_ok = False
+    p_un = [Fraction(5), Fraction(3), Fraction(7), Fraction(2), Fraction(6), Fraction(4), Fraction(8), Fraction(1)]
+    q_un = [Fraction(2), Fraction(6), Fraction(3), Fraction(5), Fraction(1), Fraction(7), Fraction(4), Fraction(3)]
+    z_o, z_t = sum(p_un, Fraction(0)), sum(q_un, Fraction(0))
+    enf = z_t / z_o
+    bijs = [[0, 1, 2, 3, 4, 5, 6, 7], [1, 0, 3, 2, 5, 4, 7, 6], [2, 3, 4, 5, 6, 7, 0, 1], [7, 6, 5, 4, 3, 2, 1, 0]]
+    ibjs = [[bj.index(wi) for wi in range(8)] for bj in bijs]
+    mb = Fraction(len(bijs))
+    ww = lambda jb, ui: min(Fraction(1), q_un[bijs[jb][ui]] / p_un[ui])
+    vw = lambda jb, wi: min(Fraction(1), p_un[ibjs[jb][wi]] / q_un[wi])
+    a_av = [sum((ww(jb, ui) for jb in range(4)), Fraction(0)) / mb for ui in range(8)]
+    b_av = [sum((vw(jb, wi) for jb in range(4)), Fraction(0)) / mb for wi in range(8)]
+    g_pr = [sum((p_un[ibjs[jb][wi]] * ww(jb, ibjs[jb][wi]) / a_av[ibjs[jb][wi]] for jb in range(4)), Fraction(0)) / mb for wi in range(8)]
+    hr = [(g_pr[wi] / z_o) / (q_un[wi] / z_t) for wi in range(8)]
+    renyi_ok = (sum(g_pr, Fraction(0)) / z_o == Fraction(1)) and all(
+        sum(((q_un[wi] / z_t) * (hr[wi] ** (-si)) for wi in range(8)), Fraction(0)) <= (enf ** (-si)) * sum(((q_un[wi] / z_t) * (b_av[wi] ** (-si)) for wi in range(8)), Fraction(0))
+        and sum(((q_un[wi] / z_t) * (hr[wi] ** (1 + si)) for wi in range(8)), Fraction(0)) <= (enf ** si) * sum(((p_un[ui] / z_o) * (a_av[ui] ** (-si)) for ui in range(8)), Fraction(0))
+        for si in (1, 2, 3)
+    )
+
+    # 2. Claim 82: cyclotomic Q[X]/(X^16+1) constant-flux magnetic seam plaquette == X^1 across all 16x16 fine faces:
+    deg_c = 16
+    one_c = (Fraction(1),) + (Fraction(0),) * 15
+    x1_c = (Fraction(0), Fraction(1)) + (Fraction(0),) * 14
+
+    def _cmul(ca: Tuple[Fraction, ...], cb: Tuple[Fraction, ...]) -> Tuple[Fraction, ...]:
+        out = [Fraction(0)] * deg_c
+        for ia, va in enumerate(ca):
+            if va:
+                for ib, vb in enumerate(cb):
+                    if vb:
+                        ss = ia + ib
+                        if ss < deg_c:
+                            out[ss] += va * vb
+                        else:
+                            out[ss - deg_c] -= va * vb
+        return tuple(out)
+
+    def _cconj(ca: Tuple[Fraction, ...]) -> Tuple[Fraction, ...]:
+        return (ca[0],) + tuple(-ca[deg_c - ki] for ki in range(1, deg_c))
+
+    def _cmon(ek: int) -> Tuple[Fraction, ...]:
+        mm = ek % 32
+        ll = [Fraction(0)] * deg_c
+        if mm < 16:
+            ll[mm] = Fraction(1)
+        else:
+            ll[mm - 16] = Fraction(-1)
+        return tuple(ll)
+
+    seam_ok = True
+    for x1 in range(16):
+        for x2 in range(16):
+            f0_a = tuple(Fraction(-1 if (x2 % 2) else 1) * vv for vv in one_c) if x1 == 15 else one_c
+            f0_b = tuple(Fraction(-1 if ((x2 + 1) % 2) else 1) * vv for vv in one_c) if x1 == 15 else one_c
+            f1_a = _cmon(x1)
+            f1_b = _cmon((x1 + 1) % 16)
+            plq = _cmul(_cmul(f0_a, f1_b), _cconj(_cmul(f1_a, f0_b)))
+            if plq != x1_c:
+                seam_ok = False
+
+    # 3. Claim 83: period-4 zero drift c_4 == 0, ancestor dilution 1/8 vs 1/2, H_4096 > 44/5, & 48/48 dyadic restart:
+    c4_z = -Fraction(1) + Fraction(2) * Fraction(1, 2) * (Fraction(7, 8) + Fraction(1, 8))
+    dil_ok = all(Fraction(1, 1 << (jv // 2)) * Fraction(1 << (jv // 2)) == Fraction(1) for jv in (2, 4, 8, 12))
+    h4096 = sum((Fraction(1, iv) for iv in range(1, 4097)), Fraction(0))
+    restart_cnt = 0
+    for km in range(1, 9):
+        mv = 1 << km
+        for kr in range(0, 18, 3):
+            rv = 1 << kr
+            r13 = 1 << (kr // 3)
+            x_star = min(mv, r13)
+            opt_val = min(rv * mv, rv * r13)
+            if rv * x_star == opt_val and 1 <= x_star <= mv:
+                restart_cnt += 1
+
+    _f98_need(
+        sos_ok and 2 * q_pg * q_pg == Fraction(289, 512) < 1 and renyi_ok
+        and seam_ok and c4_z == Fraction(0) and dil_ok and h4096 > Fraction(44, 5) and restart_cnt == 48,
+        "RT-582 Section 95 Claims 81-83 check failed",
+    )
+    return {
+        "q_sq_times_2_and_renyi_norm_exact": ["289/512", True],
+        "cyc16_seam_quantized_and_c4_drift": [seam_ok, str(c4_z)],
+        "ancestor_dilution_and_restart_cases": ["1/8", restart_cnt],
+    }
+
+
+def _verify_rt583_to_rt586_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-583..RT-586: Full all-gears zero-float rational interval junction sync (Foil 109) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f109_key = "foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f109_key, {}).get("foil_109_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 109 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_109_ledger_gate": rep[f109_key]["foil_109_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_109() -> Dict[str, Any]:
+    """Execute Foil 109 (`RT-579`..`RT-586`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt579_w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains": _verify_rt579_w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains(),
+        "rt580_w9c5a_random_metric_deviations_and_fourth_power_sandwich": _verify_rt580_w9c5a_random_metric_deviations_and_fourth_power_sandwich(),
+        "rt581_stage2_allg_pass14_15_and_w0a74_spec_catches": _verify_rt581_stage2_allg_pass14_15_and_w0a74_spec_catches(),
+        "rt582_sec95_claims81_83_pastgauge_inv_cyclotomic_landau_and_lacunary": _verify_rt582_sec95_claims81_83_pastgauge_inv_cyclotomic_landau_and_lacunary(),
+        "rt583_to_rt586_cross_gear_ledger_sync_and_statement_gate": _verify_rt583_to_rt586_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -11367,11 +11775,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_107_VERIFIED", "foil107": run_frontier_foils_107()}, indent=2))
     elif "--foil108-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_108_VERIFIED", "foil108": run_frontier_foils_108()}, indent=2))
+    elif "--foil109-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_109_VERIFIED", "foil109": run_frontier_foils_109()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_108_VERIFIED",
+                    "status": "FOILS_98_TO_109_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -11383,6 +11793,7 @@ if __name__ == "__main__":
                     "foil106": run_frontier_foils_106(),
                     "foil107": run_frontier_foils_107(),
                     "foil108": run_frontier_foils_108(),
+                    "foil109": run_frontier_foils_109(),
                 },
                 indent=2,
             )

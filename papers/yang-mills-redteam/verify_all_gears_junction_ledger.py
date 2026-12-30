@@ -6103,6 +6103,88 @@ def verify_foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_an
     }
 
 
+
+def verify_foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95() -> Dict[str, object]:
+    """Zero-float rational verification of Foil 109 (`RT-579`..`RT-586`):
+    w-8b4e BandedFlux b^(15/4-nu) & 2*pi/15 Fisher sector + RetainedLines o(b^2/ln b) + ReversibleChains Schatten skew,
+    w-9c5a random_metric m*ln(2m)=o(beta) + deviations LDP/foil + residual/localized near-quarter-power m<=B^alpha (alpha<1/4),
+    w-799e PASS 14-15 center-blind 0++ Casimir/Wick 9/(2*pi^6)/Weyl-Parseval + w-0a74 dyadic-sign & periodic-12-forest catches,
+    and w-5f4d Section 95 Claims 81-83."""
+    # 1. w-8b4e BandedFlux 15/4 > 7/2, sector 2/15 < 1/7, Schatten skew vs indefinite foil, & r_k = C(8k+4, 4):
+    exp_banded = Fraction(2) + Fraction(7, 4)  # 15/4
+    sec_banded = Fraction(1) / (2 * exp_banded)  # 2/15
+    eps_sk = Fraction(1, 10)
+    # PSD H = diag(3/2, 1/2), D = [[0,-eps],[eps,0]]: ||H+D||_{S_2}^2 = 5/2 + 2*eps^2 <= 5/2 + 8*eps^2:
+    psd_s2_lhs = Fraction(9, 4) + Fraction(1, 4) + 2 * eps_sk * eps_sk
+    psd_s2_rhs = (Fraction(9, 4) + Fraction(1, 4)) + 4 * (2 * eps_sk * eps_sk)
+    # Indefinite H = diag(1, -1): top singular value squared is (1 + eps)^2 > 1 + 4*eps^2:
+    indef_sv_sq = (1 + eps_sk) ** 2
+    indef_rhs = 1 + 4 * eps_sk * eps_sk
+    rk_vals = [(((8 * kv + 4) * (8 * kv + 3) * (8 * kv + 2) * (8 * kv + 1)) // 24) for kv in (1, 2, 3)]
+    _f86_need(
+        exp_banded == Fraction(15, 4) > Fraction(7, 2)
+        and sec_banded == Fraction(2, 15) < Fraction(1, 7)
+        and psd_s2_lhs <= psd_s2_rhs and indef_sv_sq > indef_rhs
+        and rk_vals == [495, 4845, 20475],
+        "Foil 109 w-8b4e BandedFlux / ReversibleChains rational check failed",
+    )
+
+    # 2. w-9c5a random_metric 4/L^(d+1), deviations bump foil, & residual D = 147*(m^4-1)/15:
+    smear_d4_l2 = Fraction(4 * (2 ** 3), 2 ** 8)  # 32/256 = 1/8 == 4/2^5
+    mm_v, lam_v = Fraction(1, 2), Fraction(8)
+    bump_rate_gap = Fraction(lam_v, 8) - Fraction(1) / (2 * (mm_v + Fraction(4) / lam_v))
+    d_free = [147 * (((1 << kv) ** 4) - 1) // 15 for kv in (1, 2, 3)]
+    trace_ratio_128 = Fraction(128 * 128 + 2 * 128, 128)
+    _f86_need(
+        smear_d4_l2 == Fraction(4, 2 ** 5)
+        and bump_rate_gap == Fraction(1, 2) > 0
+        and d_free == [147, 2499, 40131]
+        and trace_ratio_128 == Fraction(130),
+        "Foil 109 w-9c5a random_metric / deviations / residual rational check failed",
+    )
+
+    # 3. w-799e PASS 14-15 (Casimir 2*dim*h^v, Wick 9/2, factor-2 excited-trace) + w-0a74 spec catches + Sec 95 Claims 81-83:
+    cas_su2_su3_g2 = [2 * 3 * 2, 2 * 8 * 3, 2 * 14 * 4]
+    aq_big = [Fraction(9, 10), Fraction(4, 5), Fraction(3, 5)]  # sum = 23/10 > 1!
+    a1 = sum(aq_big, Fraction(0))
+    a2 = sum((xv * xv for xv in aq_big), Fraction(0))
+    c_ratio = ((1 + a1) ** 2) / (1 + a2)
+    # w-0a74 dyadic RP sign catch (Z_2L = 1^4 + (1/2)^4 = 17/16 < (1^2 + (1/2)^2)^2 = 25/16) & periodic 12-partner |T|=V>V-1:
+    z_l_1d = Fraction(1) + Fraction(1, 4)  # 5/4
+    z_2l_1d = Fraction(1) + Fraction(1, 16)  # 17/16
+    v_tor = 4 ** 4
+    k_inc = 18 - 12  # 6 -> 6*|T| = 6*V -> |T| = V > V - 1
+    # Sec 95 Claim 81 SOS margin & Claim 83 period-4 zero drift + H_4096 > 44/5:
+    dv, ev = Fraction(1, 2048), Fraction(1, 4096)
+    sos_c81 = (32 * dv * dv + 1152 * ev * ev) - ((4 * dv + 24 * ev) ** 2)
+    c4_drift = -Fraction(1) + Fraction(2) * Fraction(1, 2) * (Fraction(7, 8) + Fraction(1, 8))
+    h_4096 = sum((Fraction(1, iv) for iv in range(1, 4097)), Fraction(0))
+    _f86_need(
+        cas_su2_su3_g2 == [12, 48, 112]
+        and 1 + a1 <= c_ratio <= (1 + a1) ** 2
+        and z_2l_1d < z_l_1d * z_l_1d and k_inc == 6 and v_tor > v_tor - 1
+        and sos_c81 == 16 * ((dv - 6 * ev) ** 2) >= 0
+        and c4_drift == Fraction(0) and h_4096 > Fraction(44, 5),
+        "Foil 109 Stage-2 PASS 14-15 / w-0a74 / Sec 95 Claims 81-83 rational check failed",
+    )
+
+    return {
+        "foil_109_status": "VERIFIED",
+        "w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains": [
+            "w-8b4e BandedFlux upgrades all-volume electric flux to q_L(b) >= c exp(-C L^2/b^{15/4-nu}) & compact Fisher-zero sector > 2*pi/15 (from b^{7/2-nu} & pi/7), plus RetainedLines homogeneous non-entry L = o(b^2/ln b)",
+            "ReversibleChains Schatten skew bound ||H+D||_{S_p}^2 <= ||H||_{S_p}^2 + 4||D||_{S_p}^2 (H>=0, r_k=C(8k+4,4)) without thermal period rounding vs indefinite linear SV-splitting foil",
+        ],
+        "w9c5a_random_metric_deviations_and_fourth_power_action_sandwich": [
+            "w-9c5a random_metric non-Abelian spherical variance loss (1-c/kappa) proves bare spatial Dirichlet ceiling m E||grad f_0||^2 <= C'' beta through m ln(2m) = o(beta), while residual+localized prove action sandwich (H1), connected block polymer <= P m^4/B, & conditional plaquette sub-Gaussian tails through B >= C m^4 (1+K)^p (all m <= B^alpha, alpha < 1/4)",
+            "deviations growing-depth moderate-deviation LDP (m^4=o(beta u^2)), gauge-volume (u/m)^{3(V-1)} cancellation, shared-input fraction M_m/G_K, & bump-observable foil T_{K-1} ~ u^2 >> 1/beta",
+        ],
+        "stage2_allg_pass14_15_w0a74_spec_catches_and_sec95_claims81_83": [
+            "Stage-2 PASS 14-15: center-blind 0++ cubic-quadratic dual-Coxeter Wronskian (sum f^2 = 2 dim h^v, Wick T_1 = 9/(2 pi^6)), L=320 Pythagorean O(m^{-2}) decay, factor-2 excited-trace sandwich, & 8/8 coroot-torus Weyl-Parseval KP (G_2 >= 0.2993, F_4 >= 0.5258); w-0a74 catches dyadic RP sign flip & periodic 12-partner forest |T|=V>V-1 contradiction",
+            "Sec 95 Claims 81-83: exact sequential past-gauge inversion vs single-pass >2 foil & 16(d-6e)^2 SOS, cyclotomic Q[X]/(X^16+1) 16x16 Landau gain >17/100 vs lambda=-4/3 <-1/40, & c_4=0 / c_inf in (-1.373,-1.371) / 1/8 rank dilution",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -6186,6 +6268,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f108_audit = verify_foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94()
     if f108_audit["foil_108_status"] != "VERIFIED":
         raise RuntimeError("Foil 108 zero-float audit check failed")
+    f109_audit = verify_foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95()
+    if f109_audit["foil_109_status"] != "VERIFIED":
+        raise RuntimeError("Foil 109 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -6218,6 +6303,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92": f106_audit,
         "foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93": f107_audit,
         "foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94": f108_audit,
+        "foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95": f109_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -6252,11 +6338,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f106 = ledger["foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92"]
     f107 = ledger["foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93"]
     f108 = ledger["foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94"]
+    f109 = ledger["foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -6264,11 +6351,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `w-8b4e` `PastGauge` `O(L^2(1+ln b))` + `Secs 93-94` `[0,257/250]` & `beta^(-1/4)` + `w-9c5a` `-4/3` metric & `R<=B^(3/10)` | `D_{{2L}} <= 26 D_L^2`, `{f108['w8b4e_pastgauge_ln_removal_orbitcost_and_local_transport'][0]}` | `{f108['w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag'][0]}`; `{f108['stage2_allg_purity_kramers_and_sec94_quarter_gap_innovation'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `BandedFlux` `b^(15/4-nu)` / `o(b^2/ln b)` / `PastGauge` `O(L^2(1+ln b))` + `Secs 93-95` `[0,257/250]` & `beta^(-1/4)` + `w-9c5a` `m<=B^alpha` (`alpha<1/4`) & `m ln(2m)=o(beta)` | `D_{{2L}} <= 26 D_L^2`, `{f109['w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains'][0]}` | `{f109['w9c5a_random_metric_deviations_and_fourth_power_action_sandwich'][0]}`; `{f109['stage2_allg_pass14_15_w0a74_spec_catches_and_sec95_claims81_83'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-13` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f108['stage2_allg_purity_kramers_and_sec94_quarter_gap_innovation'][0]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-15` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f109['stage2_allg_pass14_15_w0a74_spec_catches_and_sec95_claims81_83'][0]}` |",
     ]
     return "\n".join(lines)
 

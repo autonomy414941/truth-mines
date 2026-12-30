@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-108 (`RT-1`..`RT-578`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-109 (`RT-1`..`RT-586`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17891,8 +17891,9 @@ def _load_frontier_foils4():
             run_frontier_foils_106 as _f106,
             run_frontier_foils_107 as _f107,
             run_frontier_foils_108 as _f108,
+            run_frontier_foils_109 as _f109,
         )
-        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108
+        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108, _f109
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17900,10 +17901,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108, mod.run_frontier_foils_109
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108, run_frontier_foils_109 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -18875,10 +18876,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f45_152["agmon_R5_R16_R20_eps_and_hNK"][0][0] > 1.0 and f45_152["agmon_R5_R16_R20_eps_and_hNK"][1][1] < 1.0
     assert f45_152["agmon_R5_R16_R20_eps_and_hNK"][2][1] < 0.86
 
-    # Foil 46: Zero-flint audit of split-link intertwiners & adaptive cotrees + +4-charge 6-cycle 1/4 sharpening (RT-153),
-    # nullity-4 two-link OR wire direct SVD & Z^4 cycle-rank + 24-knot ceiling + anisotropic pressure (RT-154),
-    # Gear 1 signed spherical elimination + exact frame reach sqrt(24) attainment + RT-151 equipartition bridge (RT-155),
-    # and Sec 31 Pivot-Once U_4(b) + full-ray [1.04, inf) uncut star Hessian + local-seam half-edge injection (RT-156):
+    # Foil 46 (RT-153..RT-156):
     f46_153 = foil46["rt153_split_intertwiners_and_adaptive_cotrees_audit"]
     f46_154 = foil46["rt154_nullity4_two_link_or_wire_and_anisotropic_pressure_audit"]
     f46_155 = foil46["rt155_gear1_signed_elim_exact_reach_and_rt151_bridge_audit"]
@@ -18906,10 +18904,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f46_156["fullray_star_a_104_114_140_185_and_lam96"][0] > 0.00054 and f46_156["fullray_star_a_104_114_140_185_and_lam96"][5] > 7.95e-5
     assert f46_156["halfedge_inj_valid_vcross_and_ratio_v25"][1] == 11 and f46_156["halfedge_inj_valid_vcross_and_ratio_v25"][2] > 1.59e8
 
-    # Foil 47: Zero-flint Gear 1 exact radial length integration + polar triality + Eq.(6) +R_0 vs +3R_0 catch (RT-157),
-    # Gear 3 unbounded-nullity singular circles/annuli + regular cuts + 50,000-slice level-set pressure (RT-158),
-    # Gear 2 24-plaq vertex-star stationarity + q_010 4th-order Stokes + Phillips-Stone M = 689/5000 = 0.1378 upgrade (RT-159),
-    # and Sec 32 split-resolved Crapo-beta + H_1(.;F_2) genus-0 vs Clifford Type 3a + 3x3 Gram coercivity (RT-160):
+    # Foil 47 (RT-157..RT-160):
     f47_157 = foil47["rt157_gear1_exact_radial_lengths_and_polar_triality_audit"]
     f47_158 = foil47["rt158_gear3_unbounded_annuli_regular_cuts_and_level_set_pressure"]
     f47_159 = foil47["rt159_gear2_d430_audit_and_ps_m01378_dirichlet_upgrade"]
@@ -18930,12 +18925,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f47_160["sphere_genus0_nullity_jump_vs_clifford_3a"] == [3, 3, 3]
     assert f47_160["gram_coercivity_gains"]["18.5"][1] > 1.6e10
 
-    # Foil 48: Gear 1 Wilson rematching two-character obstruction (9/7 vs 144/77) & all-depth inherited incidence
-    # uniform sign > .00090 vs < -.00097 (RT-161), shared-edge projection radial analyticity b >= 4.70 & log-depth
-    # buffered Schur Eq. (10) + P_dim determinant audit (RT-162), Gear 3 matched port chains through beta = 1.1452
-    # + exact Wigner-9j 1/144 (24x) sharpening (RT-163), 36-face 12-shared-link counterexample (e=a=6 => e-a=0<4,
-    # cumulant 1361/347892350976) refuting Sec 33.1(3) MP inference + shellprice + 559 = 155+16+388 audit (RT-164),
-    # and Gear 2 d_O(p) augmented 8x8/26x26 moment blocks + Stokes 34-tet + Foil C QR-rank-3 catch & exact k_* (RT-165):
+    # Foil 48 (RT-161..RT-165):
     f48_161 = foil48["rt161_gear1_wilson_rematching_obstruction_and_alldepth_sign_audit"]
     f48_162 = foil48["rt162_gear1_shared_edge_b47_and_logdepth_column_audit"]
     f48_163 = foil48["rt163_gear3_matched_port_chains_11452_and_wigner9j_sharpening"]
@@ -19714,8 +19704,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 108 suite assertion failed")
 
+    foil109 = run_frontier_foils_109()
+    if not (
+        foil109["rt579_w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains"]["banded_area_exponent_and_sector_pi_coeff"] == ["15/4", "2/15"]
+        and foil109["rt580_w9c5a_random_metric_deviations_and_fourth_power_sandwich"]["free_links_per_cell_and_d_k123"] == [49, [147, 2499, 40131]]
+        and foil109["rt581_stage2_allg_pass14_15_and_w0a74_spec_catches"]["continuum_wick_t1_pi6_and_f4_schur_v2"] == ["9/2", "1/676"]
+        and foil109["rt582_sec95_claims81_83_pastgauge_inv_cyclotomic_landau_and_lacunary"]["ancestor_dilution_and_restart_cases"] == ["1/8", 48]
+        and foil109["rt583_to_rt586_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 109 suite assertion failed")
+
     return {
-        "status": "ALL_108_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_109_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19825,12 +19825,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92_audit": foil106,
         "foil107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93_audit": foil107,
         "foil108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94_audit": foil108,
+        "foil109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95_audit": foil109,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil108-only" in sys.argv[1:]:
+    if "--foil109-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_109_VERIFIED", "foil109": run_frontier_foils_109()}, indent=2))
+    elif "--foil108-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_108_VERIFIED", "foil108": run_frontier_foils_108()}, indent=2))
     elif "--foil107-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_107_VERIFIED", "foil107": run_frontier_foils_107()}, indent=2))
