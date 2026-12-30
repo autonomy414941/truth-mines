@@ -480,3 +480,31 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `(2,2,2) -> -48` and `(2,2,d_3>=3) -> -32`; `C = 0` ONLY at `(3,3,2) -> 0` and `(3,3,3) -> 0`;
    `C > 0` everywhere else with `(3,3,4) -> +243` and `(3,3,d_3>=5) -> +324`), and bounding the
    convergent all-spin infinite series SV load below `2e-16` (`7.11e-17 << 0.00360`).
+50. **`su2-zero-flint-sr-xxvi-first-crossing-and-sr-xxix-sublinear-barrier`**: Pure stdlib `Fraction` and
+   outward-rounded `RatInterval` certificate eliminating `python-flint` (`arb`, `arb_series`) from `Signed
+   Replica XXVI` while certifying `Signed Replica XXIX`'s sub-linear non-entry geometry: proving `SR XXVI`
+   Eq. (7) `2 A_2 >= (d - J^4(d, 2^(1/4)))/delta - (26 d)^8 / (26(1 - 3 delta)) > 0.039745 > 0.03974` at
+   `d = 0.0172 < 0.01981` (`J^4 in (0.0068955, 0.0068956)`), sharp factorial rate `6*pi/11 in (1.713595,
+   1.713597)`, positive backward-difference coarsening across `2 <= p <= 12, 1 <= m <= 6`, exact rational
+   power-series + `|x| = pi/2` Cauchy-enclosure verification of the 4D `N = 8` (`4,096`-mode `Z[sqrt(2)]`)
+   Gaussian sharpness tower at `p in {12, 24, 48}` (`1.31665 < r_12 < 1.31666 < 1.33865 < r_24 < 1.33866 <
+   1.49077 < r_48 < 1.49078 < 6*pi/11`), and `SR XXIX` exact rational dyadic fan squared-loads (`1973/512`
+   at `w = 31`, `15873/4096` at `w = 63`, both `< 32`), `(3/2) ln 2 > 1.0397 > 0.01981` non-entry floor,
+   and two-loop physical scale separation `R(12) > 8.8e12 >> 12 > B(12)`.
+51. **`su2-higher-nullity-star-hub-factorization-and-multibranch-sv-140`**: Exact rational `F_2`-closed
+   matroid certificate closing arbitrary-branch (`r >= 1`, nullity `k = 2r + 1 >= 3`) star-hub non-circuits
+   inside the `0.05020` turning-vacancy budget at `b <= 1.40`: certifying `C == 0` on the `42`-face (`24 +
+   6 + 6 + 6`) 4-component open good-tree star (`E_4` forest of `6` edges, `nul = 4`), verifying on `(Z/6Z)^4`
+   the `40`-face (`22 + 6 + 6 + 6`, `E_4 = 10`, `E_6 = 2`, `nul = 7`) 3-branch isolated-vertex star cluster
+   against the universal `r`-branch star factorization law `C(d_0; d_1..d_r) = d_0^(2-2r) prod_a C_4(d_0, d_a)`
+   (`(1,1,1,1) -> -256`, `(1,1,1,2) -> +576`, `(2,1,1,1) -> +576`, `(1,1,2,2) -> -1296`, `(2,2,2,2) -> 0`),
+   and bounding the all-order multi-branch SV derivative generating function below `3e-7` (`1.64e-7 << 0.05020`).
+52. **`su2-minimum-26face-mixed-fourfold-sixfold-noncircuit-law-140`**: Exact rational geometric and
+   `F_2`-matroid certificate establishing `26` faces (`6 + 10 + 10`, `E_6 = 1`, `E_4 = 6`, `nul = 5`) as
+   the sharp global minimum area of any face-disjoint multi-component cluster with `E_6 >= 1` and `C != 0`
+   on `(Z/6Z)^4` (`22` faces smaller than the `48`-face pure-sixfold 4-cycle `A_48^(6)`): proving the
+   single-edge intersection lemma on `6`-face 3-cubes, exhaustive `C == 0` vanishing across all `18`-face
+   (`6+6+6`) and `22`-face (`10+6+6`) `E_6 >= 1` clusters plus `46`-face open/contractible 7-cube partial
+   rings (`Foil S85-A3`), `54/54` exact spin evaluations on symmetric (`c_A`-hub) and asymmetric (`S_B`-hub)
+   `26`-face clusters matching `C = C_4(d_h, d_l1) C_4(d_h, d_l2) / d_h^2` (`(1,2,3) -> +576` vs `+1152`),
+   and bounding the full `26`-face mixed `(E_4, E_6)` SV derivative load below `2e-6` (`1.10e-6 << 0.00360`).
