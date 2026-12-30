@@ -90,6 +90,7 @@ private theorem staggeredEta_adjacent (hIso : ∀ i j,L i=L j)
     Fin.sum_univ_four,isotropicSiteEquiv_val,Equiv.symm_swap,Equiv.swap_apply_def,
     pow_add,negOnePower_sq,mul_assoc,mul_left_comm,mul_comm]
   all_goals first | ring | rw [mul_left_comm,negOnePower_sq,mul_one]
+  rw [show (-1 : ℝ)^((x 1).val*2)=1 by rw [Nat.mul_comm,pow_mul]; norm_num,mul_one]
 
 private theorem adjacentPhase_permLinks (hEven : ∀ i,2 ∣ L i)
     (hIso : ∀ i j,L i=L j) (a b : Fin 4) (hab : a≠b)
@@ -208,24 +209,25 @@ private theorem permOfAdjacent (P : Equiv.Perm (Fin 4)→Prop)
     rw [show Equiv.swap (0:Fin 4) 3 =
       Equiv.swap 0 2*Equiv.swap 2 3*Equiv.swap 0 2 by decide]
     exact hmul _ _ (hmul _ _ h02 h23) h02
+  have hrefl : Equiv.refl (Fin 4) = (1 : Equiv.Perm (Fin 4)) := by ext z; simp
   have hswap (i j : Fin 4) : P (Equiv.swap i j) := by
     fin_cases i <;> fin_cases j
-    · change P (Equiv.swap 0 0); simpa only [Equiv.swap_self] using h1
+    · change P (Equiv.swap 0 0); simpa only [Equiv.swap_self,hrefl] using h1
     · exact h01
     · exact h02
     · exact h03
     · change P (Equiv.swap 1 0); rw [Equiv.swap_comm]; exact h01
-    · change P (Equiv.swap 1 1); simpa only [Equiv.swap_self] using h1
+    · change P (Equiv.swap 1 1); simpa only [Equiv.swap_self,hrefl] using h1
     · exact h12
     · exact h13
     · change P (Equiv.swap 2 0); rw [Equiv.swap_comm]; exact h02
     · change P (Equiv.swap 2 1); rw [Equiv.swap_comm]; exact h12
-    · change P (Equiv.swap 2 2); simpa only [Equiv.swap_self] using h1
+    · change P (Equiv.swap 2 2); simpa only [Equiv.swap_self,hrefl] using h1
     · exact h23
     · change P (Equiv.swap 3 0); rw [Equiv.swap_comm]; exact h03
     · change P (Equiv.swap 3 1); rw [Equiv.swap_comm]; exact h13
     · change P (Equiv.swap 3 2); rw [Equiv.swap_comm]; exact h23
-    · change P (Equiv.swap 3 3); simpa only [Equiv.swap_self] using h1
+    · change P (Equiv.swap 3 3); simpa only [Equiv.swap_self,hrefl] using h1
   exact Equiv.Perm.swap_induction_on σ h1
     (fun τ i j _ hτ ↦ hmul _ _ (hswap i j) hτ)
 
