@@ -1,0 +1,478 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=22mm,bottom=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An optical square on a moving time section},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{1.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+An optical square\\[3pt] on a moving time section\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A one-sided boundary term and square-integrable turning\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\p}{\partial}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\HHH}{\mathfrak H}
+
+\noindent
+On a continuous vacuum double-null product, time in a second
+chart with square-integrable connection could in principle run
+through a fixed interval on a shrinking segment of an incoming
+generator. In this regime we prove a square estimate for the
+outgoing deformation on the entire moving strip. The outgoing
+expansion also has finite absolute integral in mixed measure,
+and the direction of the angular clock gradient has square-integrable
+angular derivative away from its low speeds. We use an affine
+primitive whose upper limit depends on both angular variables.
+The interface at a constant upper cap has a favourable sign.
+
+\section{Setting and statement}
+
+Use the setup of \cite[Theorem 1]{T}. In coordinates $u,v,x$
+with $x$ in an angular disk, let
+\[
+      g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du)
+\]
+be smooth and vacuum on the side $v<0$, with coefficients
+continuous and $a,\gamma>0$ up to and including $v=0$.
+Suppose one smooth timelike crossing out of the open image
+in a second metric of class $\W$ lifts to an interior face label.
+Use a smooth open isometric embedding, with the crossing
+timelike also at the endpoint. No equation on the added side
+is assumed. The future fields and optical quantities are
+\begin{align*}
+ N&=\p_u+b,\qquad L=\p_v/a,\qquad
+ K=(\p_u+\Lie_b)\gamma/2,\qquad H=\chi/a=\p_v\gamma/(2a),\\
+ \kappa&=\tr K,\qquad \theta=\tr H,\qquad
+ \sigma=\sqrt{\det\gamma},\qquad M=\sigma\gamma^{-1},\\
+ \xi&=(d_x\log a-\gamma(\p_v b,\cdot)/a)/2,\qquad
+                        \nu=d_x\log a-\xi .
+\end{align*}
+Angular norms and slots use $\gamma$ unless indicated otherwise.
+
+Let $t$ be the target temporal coordinate pulled back by the
+embedding, $\HH=\nabla^2 t$ and $g_*=1+|\p G|$ pulled back from
+the temporal chart with metric $G$. Write
+\[
+  h=Nt,\enspace k=Lt,\enspace \mu=-g^{-1}(dt,dt)\asymp1,\enspace
+  w=d_x t,\enspace Z=w/k,\enspace q=k/h,\quad 2hk=|w|^2+\mu .
+\]
+On mixed products of $t,v$ and angles $y$ carried by $N$ at
+fixed $v$, use the separation alternative of \cite{V}.
+If separation occurs, we already have an open patch of
+original labels with ray endpoints in a compact temporal
+chart and finite outgoing square integral on almost every
+ray, as in \cite[Theorem 1]{V}. In the following result
+assume that this optical conclusion fails.
+
+\begin{thm}\label{result}
+On smaller mixed products reaching the face one has
+\begin{align}
+  \int h|\theta|\dvol &<\infty,\qquad
+     \int\frac h k |H|^2\dvol<\infty .                 \label{two}
+\end{align}
+In particular on this moving strip both
+$\sqrt{q}\,K$ and $H/\sqrt q$ are square integrable.
+Use components of $w$ in the oriented orthonormal angular
+frame $E_i$ with $\p_v E_i=-\chi^\sharp E_i$, starting at a
+fixed interior level. Then
+\begin{equation}\label{reg}
+   \int_{\{|w|\ge1\}} |d_x\arg(w_1+i w_2)|^2\dvol<\infty .
+\end{equation}
+Here angular derivatives are at fixed $u,v$.
+\end{thm}
+
+We first establish an integral over all depths preceding the
+hit of a chosen time, with the angular velocity evaluated only
+at the hit. This intermediate assertion also avoids a trace
+of $H$ on the moving graph.
+
+\section{A graph identity on one outgoing hypersurface}
+
+Hold $u$ fixed and let $v_b<0$ be a fixed lower level.
+For now take any Lipschitz function $v=z(x)$ with values
+in $[v_b,v_c]$ for $v_b<v_c<0$. Define
+\[
+ F(v,x)=-\int_v^{z(x)} a(s,x)\dd s,\qquad
+ P=d_x F,\qquad X=\xi-H P,\qquad \ZZ=-a(z,x)d_x z .
+\]
+Thus $P(z)=\ZZ$, using the derivative of $F$ at fixed $v$
+before evaluating. In this section $X$ is an angular covector.
+Subscripts $b,z$ mean evaluation at $v_b,z(x)$ respectively.
+All vector divergences of densities in the graph formulas
+are ordinary coordinate divergences on the disk. Define
+\[
+ D=\sigma\KK-\diver(M\xi),\qquad
+ \CC=2M(F\chi-a\Id)X,\qquad
+             \EE(x)=\int_{v_b}^{z(x)}\sigma a |X|^2\dv ,
+\]
+where $\KK$ is Gauss curvature. Then in distributions on the disk
+\begin{align}
+ \EE
+ &=\sigma_z\left(\kappa_z-\tfrac12\theta_z|\ZZ|^2+
+                    (\xi_z-\nu_z)\cdot\ZZ\right)-\GG_b
+                         +\diver \BB,                   \label{graph}\\
+ \GG_b
+ &=\sigma_b\kappa_b-\tfrac12\sigma_b\theta_b |P_b|^2+F_b D_b ,
+                                                           \nonumber\\
+ \BB
+ &=-M_z\ZZ+(1-F_b\theta_b)M_bP_b-\int_{v_b}^{z(x)}\CC\dv .
+                                                           \nonumber
+\end{align}
+
+For smooth $z$, the completed square of \cite[Lemma 2]{Sq}
+is
+\[
+ \p_v B=\diver\CC+\sigma a |X|^2,\qquad
+ B=\sigma\kappa-\diver(MP)+\tfrac12\sigma\theta |P|^2
+                   +F\left(D+\diver(M\theta P)\right).
+\]
+The proof uses only $F_v=a$ and $P_v=d_x a$, so it holds
+also for this choice of the upper limit. At the bottom
+$B_b=\GG_b-\diver((1-F_b\theta_b)M_bP_b)$. At the graph
+the correction for the variable upper limit is
+\[
+ B_z+\CC_z\cdot d_x z .
+\]
+In particular in $B_z$ the term $-\diver(MP)$ evaluated
+at $z$ becomes
+\[
+       -\diver(M_z\ZZ)+
+           \big(\p_v M\,\ZZ+M d_x a\big)_z\cdot d_x z .
+\]
+Use $\p_v M=a M(\theta\Id-2H)$ and
+$\CC_z=-2a_z M_z(\xi_z-H_z\ZZ)$ to get \eqref{graph}.
+All angular divergences now act on expressions of order at
+most one in $z$. Approximate a Lipschitz graph by convolution
+locally with values in $[v_b,v_c]$. Uniform convergence and
+strong convergence of gradients in $L^2$ pass \eqref{graph}
+to the limit since this slab is strictly interior.
+
+\section{The hit and its two interfaces}
+
+We recall the estimates from \cite{Sq,T} with the measures
+needed here. Use a compact original label box $Q$ with
+angular and longitudinal margins and a time interval $J$
+strictly inside the working mixed chart. Use the clipped
+time $T_v$ in the original labels, with clipping levels
+strictly on either side of $J$. It is nondecreasing as $v$
+increases and $\p_v T_v=ak$ when active. Such domains
+are available near any compact inner set by uniform convergence
+of incoming transport to the limiting flow with uniform angular
+bi-Lipschitz bounds. One may use finitely many boxes and
+smaller angular disks, carrying along $u$ as a parameter.
+With fixed enlargements for the margins, the input estimates are
+\begin{align}
+ &|\kappa|\le C,\quad
+ \sup_Q\int_{v_b}^0 (|\theta|+|v||H|^2)\dv<\infty,\quad
+                     \p_v\theta=-a|H|^2,                 \label{foc}\\
+ &\int_Q\left(\int_{v_b}^0 |\xi|^2\dv+
+          \sup_{v_b<v<0}\frac{|b(v)-b_0|^2}{|v|}
+                                      \right)\du\dx<\infty ,
+                                                          \label{shift}\\
+ &\int_{\rm active}\left(g_*^2+k+h+q(1+|K|^2)+
+                                   \frac{|H|^2}{k^2}\right)\dvol<\infty .
+                                                          \label{input}
+\end{align}
+Here $b_0$ is the continuous shift at the face. The first line
+uses both margins on each $N$ segment and continuity of
+$\log\sigma$. In the last line use the inner active strip
+containing the whole working time range with margins. As
+usual the volume density $a\sigma$ is bounded above and
+below.
+
+Fix $\tau\in J$ and cap the first hit $z=z(\tau,u,x)$
+of time $\tau$ between $v_b$ and $v_c$. Use the bottom value
+where $T_{v_b}\ge\tau$, the top value where $T_{v_c}\le\tau$,
+and otherwise the unique hit. The two constant regions
+are disjoint by strict increase at the active times.
+The capped function is Lipschitz on this interior slab by
+the implicit function theorem. On the open hit set
+\[
+          \mathcal O=\{T_{v_b}<\tau<T_{v_c}\}
+\]
+one has $\ZZ=Z$ at the hit, and elsewhere $\ZZ=0$
+almost everywhere. Put $F_i'=\p_i-Z_i L$ at a hit
+and take traces of these slots with the inverse angular metric.
+Then
+\begin{equation}\label{hit}
+ \begin{split}
+  \Div_{\gamma_z} Z
+       =\kappa+\left(\frac hk-|Z|^2\right)\theta+
+           (\xi-\nu)\cdot Z+\frac1k\tr\HH(F',F').
+ \end{split}
+\end{equation}
+Here the divergence uses the cut metric $\gamma(z(x),x)$.
+For example $d_x z=-Z/a$ and differentiation at fixed time
+uses $F_i'$. In angular coordinates the fixed-level formulas are
+\begin{align*}
+ D_i Z_j
+  &= K_{ij}+(h/k)H_{ij}-Z_j((HZ)_i-\xi_i)
+                          +\HH(\p_i,F_j')/k,\\
+ L Z_j&=(HZ)_j+\nu_j+\HH(L,F_j')/k ,
+\end{align*}
+where the second line differentiates coordinate components.
+Passing from $D_i Z_j$ to the graph derivative subtracts
+$Z_i L Z_j$ and adds
+$Z_i(HZ)_j+Z_j(HZ)_i-|Z|^2 H_{ij}$ by the Christoffel
+formula. This gives \eqref{hit}. In particular the first
+term of \eqref{graph} on $\mathcal O$ equals
+\begin{equation}\label{term}
+    \diver(M_z Z)-\sigma_z
+              \left(\frac{\mu}{2k^2}\theta+
+                                 \frac1k\tr\HH(F',F')\right) .
+\end{equation}
+The vectors $F_i'$ have bounded target norm since they are
+tangent to the time slice and their Gram matrix is $\gamma_z$.
+Thus the absolute value of the second term of \eqref{term}
+is bounded by $C(|\theta|/k^2+g_*/k)$.
+
+Test \eqref{graph} by a nonnegative smooth cutoff $\eta(x)$
+compactly supported on the disk. Integrate \eqref{term}
+by parts on $\mathcal O$, using almost every $\tau$ for each
+$u$. Sard's theorem applies to both active boundary levels.
+At the upper cap the outward normal points against
+$d_x T_{v_c}$, and $Z=d_x T_{v_c}/k$ there. Consequently
+the boundary integral of $\eta M_z Z$ at this cap is
+\emph{nonpositive}. At the lower cap the sign is reversed
+but its absolute cost integrated in $\tau,u$ is finite
+independently of $v_c$. By coarea it is bounded by
+\[
+       C\int_{Q,\ T_{v_b}\in J}|Z(v_b)|\,|d_x T_{v_b}|\du\dx .
+\]
+This uses only a compact interior level and a time margin.
+In particular no trace estimate of the shear at the upper
+cap is required. The term $\diver\BB$ in \eqref{graph}
+was a distribution on the whole disk, so only the derivative
+of $\eta$ occurs there.
+
+We obtain a bound independent of $v_c$,
+\begin{equation}\label{energy}
+         \int_{J\times Q}\eta\,\EE\dd\tau\du\dx\le C .
+\end{equation}
+To check all costs, first change variables on hits from
+$\tau$ to $v$, with $\dd\tau=ak\dv$. Then
+\begin{align*}
+ \int_{J\times Q}|\ZZ|^2\dd\tau\du\dx&\le C\int_{\rm active} h\dvol,\\
+ \int_{\mathcal O}\left(\frac{|\theta|}{k^2}
+                        +\frac{g_*}{k}\right)\dd\tau\du\dx
+      &\le C\int_{\rm active}(|H|/k+g_*)\dvol .
+\end{align*}
+Both bounds are finite by \eqref{input}. Off $\mathcal O$
+the first term of \eqref{graph} is simply $\sigma_z\kappa_z$.
+Next, uniformly for $v_b\le v\le z$ one has
+\begin{equation}\label{change}
+  |P(v)-\ZZ|_{\rm coord}
+        \le C\sqrt{|v|}\,\mathfrak b(u,x),\qquad
+                      \int_Q \mathfrak b^2\du\dx<\infty .
+\end{equation}
+Indeed integrate
+$d_x a=2a\xi+\gamma(\p_v b,\cdot)$ from $v$ to $z$,
+integrating by parts with $b-b_0$. Use \eqref{shift}
+and \eqref{foc} for
+$\int_v^z |H|\,|b-b_0|\dv$ by Cauchy--Schwarz.
+In particular $\GG_b$ has bounded absolute integral since
+$D_b,\theta_b$ are smooth and bounded at this fixed level.
+Finally the integral of $|\CC|$ in $v$ is at most
+$C\sqrt{z-v_b}\,\EE^{1/2}$ by $|F|\le C(z-v)$
+and \eqref{foc}. Take $\eta$ a square so that
+$|d\eta|\le C\sqrt\eta$ and absorb the resulting error.
+All other terms paired with the cutoff derivative use
+only $|\ZZ|+|P_b|$. This proves \eqref{energy}.
+
+\section{From graphs to the strip}
+
+On a smaller label box the bound \eqref{energy} and
+\eqref{shift} control the integral in $\tau,u,x$ of
+$\int_{v_b}^z|H P|^2\dv$. By \eqref{change} and
+\eqref{foc} this remains true with the coordinate components
+of $\ZZ$ in place of $P$. We claim the stronger bound
+\begin{equation}\label{history}
+   \int_{J\times Q'}|\ZZ|_{\rm coord}^2\int_{v_b}^z |H|^2\dv
+                                      \dd\tau\du\dx\le C .
+\end{equation}
+For a symmetric endomorphism of a two-plane,
+\[
+    |H|^2 |\ZZ|^2\le C\left(|H\ZZ|^2+\theta^2|\ZZ|^2\right).
+\]
+For $v_b$ sufficiently late,
+$\sup_Q\int_{v_b}^0|\theta|\dv\le\eps$ with $\eps$ as small
+as desired by monotonicity and area continuity. Also
+\[
+   \int_{v_b}^{z}\theta^2\dv
+          \le\eps\left(\sup_Q|\theta(v_b)|+
+                              C\int_{v_b}^z|H|^2\dv\right).
+\]
+Use fixed coordinate norms for $\ZZ$ outside the integrals,
+with uniform metric comparisons. Absorb the term with
+$C\eps$ and use the integral of $|\ZZ|^2$ just proved.
+This gives \eqref{history} including its uniformity as the
+upper cap tends to zero.
+
+By focusing, \eqref{history} controls
+$\int_{\mathcal O}|\theta(z)|\,|Z(z)|^2\dd\tau\du\dx$
+on these smaller boxes. Change variables back from the hits
+and send $v_c$ to zero. This gives
+\[
+     \int k |Z|^2|\theta|\dvol <\infty .
+\]
+Since $2h=k|Z|^2+\mu/k$ and $|\theta|/k$ is integrable,
+this proves the first part of \eqref{two} on the working strip.
+
+For the second part take $J$ above the time interval of a
+smaller strip with a positive gap. By the passage lemma
+\cite[Lemma 2]{T}, for almost every original label through
+this smaller strip every sufficiently late active point
+is followed on the same ray by a hit of each $\tau\in J$.
+Use the same compact margins with a higher passage time
+strictly above $J$. Thus in \eqref{history} one may use
+the actual uncapped hit $z$ wherever it occurs, by increasing
+$v_c$ to zero and using the estimate on the interior hits.
+
+For $v$ in the smaller strip before such a hit on the ray,
+the compensated velocity estimate of \cite[Section 2]{T}
+gives
+\begin{equation}\label{compare}
+    |Z(v)|\le C|Z(z)|+\sqrt{|v|}\,\mathfrak e(u,x),\qquad
+                        \int_{Q'}\mathfrak e^2\du\dx<\infty .
+\end{equation}
+Indeed for $B=b-b_0$ the norm of $Z-B^\flat$ has derivative
+bounded in absolute value by $C(g_*+|\xi|+|\chi||B|)$,
+square integrable by \eqref{input}--\eqref{shift} and
+\eqref{foc}. Add the two endpoint shift errors. Use a
+larger active strip for this comparison, which is possible
+by uniform convergence of incoming transports and
+monotonicity of the clock on the ray.
+Multiply the square of \eqref{compare} by $|H(v)|^2$ and
+integrate in $v$ over the smaller strip, averaging also
+in $\tau\in J$. By \eqref{history} and \eqref{foc},
+\[
+                         \int |Z|^2 |H|^2\dvol<\infty .
+\]
+Use $2h/k=|Z|^2+\mu/k^2$ and \eqref{input} for
+\eqref{two}.
+
+Finally, with the connection form
+$\omega_i=\gamma(D_{E_i}E_1,E_2)$ on the original angular
+cuts, the calculation of \cite[Section 4]{T} gives on
+$|w|\ge1$
+\[
+ |d_x\arg(w_1+i w_2)|\le C\left(|H||Z|+
+                  |K|\sqrt q+g_*+|\omega|\right).
+\]
+Here $\omega$ is square integrable by the parallel-frame
+estimates in \cite{F,P}. This proves \eqref{reg}.
+
+\section{Consequences and limitation}
+
+The intrinsic angular derivative of the normalized pair
+$(k^{-1},Z)$ also has useful bounds. In particular, writing
+$R=1/k$ and $m=(R^2+|Z|^2)^{1/2}$, one has
+\begin{equation}\label{full}
+  \int\frac{|d_x R|^2+|D Z|^2}{m^2}\dvol
+    +\int|\xi-HZ|^2\dvol<\infty .
+\end{equation}
+In fact the fixed-level formulas in Section 3 above give
+\[
+ |d_x R|+|D Z|
+     \le C\big(|K|+m^2|H|+m(|\xi|+g_*)\big)
+\]
+using $\p_i=F_i'+Z_i L$ and the target bounds for
+$F_i',L/k$. Also $m^2\asymp 1/q$. This proves
+\eqref{full}. It bounds in particular the angular derivative
+of $\log m$ and those of the three scalar components
+$(R,Z_1,Z_2)/m$ in the parallel frame in $L^2$ on the strip.
+
+The estimate concerns the unweighted spacetime integral in
+\eqref{full}. In the turning argument of \cite{T,I} the
+remaining weight on angular levels is $a$ and the coarea
+factor is $|w|$. We have not proved square integrability
+of this factor, or bounded the resulting signed pairing for
+an arbitrary continuous lapse. The present result gives
+no general asymptotically flat instability statement.
+
+\begin{thebibliography}{9}
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{V} \emph{A necessary rate of time compression at a
+vacuum exit}, \texttt{verticalpair.tex}.
+\bibitem{T} \emph{Signed angular turning at a continuous
+vacuum null exit}, \texttt{turning.tex}, corrected frame formula.
+\bibitem{F} \emph{A controlled connection remainder on every
+angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{P} \emph{Parallel frame equations for the incoming
+shear and the lapse}, \texttt{angularpair.tex}.
+\bibitem{I} \emph{An obstruction from the topology of the
+angular time levels}, \texttt{islands.tex}.
+\end{thebibliography}
+\end{document}
