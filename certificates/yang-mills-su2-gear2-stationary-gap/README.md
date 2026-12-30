@@ -50,7 +50,8 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      `m = 0.3195` (`> 1.150`) and `0.605` (`> 1`), and breaks `XXXII`'s `m = 0.3201` linearization
      wall via exact quadratic-in-`tau` secant convexity to extend all-`k` leading-triangle + full
      `8/3 |H|^2` absorption into Window `1B` through `m_sin = 0.3385` (`M_chord > 0.3436`, and
-     through `m_sin = 0.8216` / `M_chord > 0.9272` for 2-color `det = 0` curvature).
+     single-counted `k_2col = 1762/843` 2-color `det = 0` curvature through `m_sin = 1/2` / `M_chord > 0.5176`,
+     extended via directional sitewise-`z_x` pricing in item 12 through `M_chord > 0.5696`).
    - Certifies on the exact Pythagorean rational out-of-plane affine Maxwell family `k in {20, 100}`
      (`eps_k = 6k/(k^2 - 1)`, `KG_0 = WG_0 = 0`, all 9 star amplitudes in `Q_{>0}`) that `Square-Root
      Test XXXIV`'s moving-midpoint site density satisfies `(-p_4 - s + corr - tr)(0) / eps_k^4 > +5/108 > 0`,
@@ -148,14 +149,16 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       three exact zero-sum cancellations: `LXV` odd-cubic `sum_x Z_x^cub == 0`, homogeneous degree-2
       signed-quadratic `sum_x Z_x^quad == 0`, and `LXVIII` `U`-weighted linear shared-edge credit.
     - Certifies via exact `B_4`-orbit `Fraction` arithmetic on `1,365` sorted orbits (`4,368` orbit-pair
-      edges) of `[-11, 11]^4 subset Z^4` that screened Yukawa-Kwong profiles refute `LXV` (`eps = 0.093, q = 3/4`)
+      edges) of `[-11, 11]^4 subset Z^4` that screened Yukawa-Kwong profiles satisfying the shared-face
+      Lipschitz cap `max_{x~y} |H_x - H_y| / M^2 <= 3/4` refute `LXV` (`eps = 0.093, q = 3/4`)
       at `m = 4/25 = 0.1600` (`+0.001310 >= 13/10^4`), refute the combined `LXV + LXVII + LXVIII` two-gradient
       scalar system simultaneously across all `c in [0, 33/20]` at `m = 17/100 = 0.1700` (`+0.008565 >= 17/2000`),
       refute even the idealized `eps_edge = 0, q = q_*` joint opposite-triangle ceiling at `m = 1/5 = 0.2000`
-      (`+0.003971 >= 39/10000`), and refute the idealized `eps_edge = 0 + LXVII + LXVIII` all-`c` ceiling at
-      `m = 23/100 = 0.2300` (`+0.014072 >= 7/500`), alongside `PolyZ` + `Fraction` verification of `LXVI`'s
-      paired-Jensen constant `gamma = 71/10`, `T_0''(D)` Polya-positive convexity, and 9-row rational cascade
-      `c_final < 26242453/10^8 < 0.263`.
+      (`+0.003802 >= 19/5000`, `max |dH|/M^2 = 0.7497 <= 3/4`), and refute the idealized `eps_edge = 0 + LXVII + LXVIII`
+      all-`c` ceiling both without and with `LXIX`'s fifth-moment `R` credit at `m = 9/40 = 0.2250`
+      (`+0.009381` and `+0.001526 >= 3/2000`, `max |dH|/M^2 = 0.7370 <= 3/4`), alongside `PolyZ` + `Fraction`
+      verification of `LXVI`'s paired-Jensen constant `gamma = 71/10`, `T_0''(D)` Polya-positive convexity,
+      and 9-row rational cascade `c_final < 26242453/10^8 < 0.263`.
     - Proves over `Z` (`PolyZ`, `72` unconstrained variables, `192` cubic terms) the exact 16-sign
       clover-fluctuation cubic decoupling identity `E_sigma sum_{i<j<k} det(V_{jk}, V_{ki}, V_{ij}) == 4(det w^+ - det w^-) - sum det(A, u, u) - sum det(f, u, u) + sum det(f, f, f)`
       (zero `|A|^2 Delta`, `A*u*f`, `A*f^2`, and `u^3` terms, directly connecting `LXI` §1 and `LXVII` §2's
@@ -184,9 +187,38 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       `K_cap(0.263) > 8572/10^5` (`0.077%` below `0.085790`) and `K_cap(0.332) > 8897/10^5`
       (`0.034%` below `0.089010`).
     - Certifies via exact `B_4`-orbit `Fraction` arithmetic on `1,365` sorted orbits (`4,368`
-      orbit-pair edges) of `[-11, 11]^4 subset Z^4` that a screened Yukawa-Kwong profile satisfying
-      `max_{x~y} |H_x - H_y| / M^2 = 0.7106 <= 3/4` refutes `LXIX` Eq. (2) (including `I`, `I_U`,
+      orbit-pair edges) of `[-11, 11]^4 subset Z^4` that screened Yukawa-Kwong profiles satisfying
+      `max_{x~y} |H_x - H_y| / M^2 <= 3/4` refute `LXIX` Eq. (2) (including `I`, `I_U`,
       and the fifth-moment `-(3.3 - 2 c) R / 24` credit) simultaneously across all `c in [0, 33/20]`
-      at `m = 7/40 = 0.1750` (`+0.018970 >= 18/1000`), and certifies the all-`k` Color-Triple
-      junction `rho(U) <= 6131/10000 = 0.6131 => M_chord(U) <= 0.08605` excluded (`rhs = 0.999916 < 1`),
-      narrowing Window `1A` to `(0.0860, 0.3195]` with `rho(U) > 0.6131`.
+      at `m = 167/1000 = 0.1670` (`+0.000655 >= 13/20000`, `max |dH|/M^2 = 0.6806 <= 3/4`) and
+      `m = 7/40 = 0.1750` (`+0.018970 >= 18/1000`, `max |dH|/M^2 = 0.7106 <= 3/4`), and certifies
+      the all-`k` Color-Triple junction `rho(U) <= 6131/10000 = 0.6131 => M_chord(U) <= 0.08605` excluded
+      (`rhs = 0.999916 < 1`), narrowing Window `1A` to `(0.0860, 0.3195]` with `rho(U) > 0.6131`.
+12. **`su2-gear2-all-amplitude-reducible-closure-and-lxx-lxxii-audit`**:
+    - Unconditionally closes **all reducible (`U(1)`-embedded) non-flat stationary `SU(2)` gauge fields**
+      on infinite `Z^4` across **all amplitudes `M_chord(U) in (0, 2]`**: combines `Square-Root Test LXXII`'s
+      universal link-defect bound `D_e(U) < 3` and northern-hemisphere plaquette bound `cos Phi_p > 1/20`
+      (`|Phi_p| < arccos(1/20) in (152077/10^5, 1901/1250) subset (0, pi/2)`, secant convexity
+      `1 - cos Phi_p >= (1484375/3613801) Phi_p^2 > (4107/10000) Phi_p^2`) with exact `l^2(Z^4)` Hodge
+      elimination of the monopole-free sector `n = (1/(2*pi)) d Phi == 0`, universal Clifford-Hodge +
+      `Z^4` Coulomb Green exclusion across all `29` even-axis partitions of divergence-free monopole
+      3-cochains with `||n||_1 in {6, 8, 10, 12, 14}` (`E_G(n) >= 3/4 => S_def^LI(U) > 12.1618 > 12*pi^2/11`),
+      and a `6`-integer compactly supported infinite-`Z^4` Legendre-Fenchel dual multiplier certificate
+      (`80` active 3-cubes, `309` touched plaquettes, `<mu, d delta_{p_0}> = 1993/500`, `PolyZ` Polya-positive
+      convexity `90000 + 162000 u + 75600 u^2 + 1872 u^3 > 0` on `[0, 12/5]`, and `32` midpoint-tangent
+      intervals) excluding the unique minimal closed monopole loop `||n||_1 = 4` (`n = +- d delta_{p_0}`) with
+      `S_def^LI(U) > 11.133247 > 12*pi^2/11` (margin `+0.366406 >= 9/25 = 0.3600`).
+    - Proves over `Z` (`PolyZ`) `Square-Root Test LXX`'s `30`-path diagonal parallel-transport identities
+      `Z_e = D_e W` and `s_p D_e D_f == D_e D_f - <Z_e, Z_f>` (30 ambient quaternion variables), verifies
+      in integer-scaled `Fraction` arithmetic `Square-Root Test LXXI`'s non-Abelian tetrahedral stationary
+      fixture `T_mu = (0, i, j, k)/sqrt(3)` (`Re P_p = -7/9, s_p = 16/9, D_e = 32/3, 6-edge detour Re = -5/27,
+      d_012 = 32/27`), proves over `Z` (`PolyZ`, 32 ambient quaternion variables) `Square-Root Test LXXII`
+      Eq. (2)'s two-stage telescoping and unit-chord identity, and classifies the co-plaquette link adjacency
+      spectral radius `rho(A(I))` (`K_4` single plaquette & infinite 2-leg rung ladder `rho = 3 <= 3`,
+      infinite 3D checkerboard rung slab `rho = 0 <= 3`, vs 12-link 3-cube & 8-link site-star foils `rho = 6 > 3`).
+    - Discharges `Re P_p > 1/20 > 0` unconditionally across all remaining Window `1B`, shrinks Window `1B`'s
+      global chord ceiling from `sqrt(3.14) = 1.7720` to `sqrt(19/10) = 1.378405`, and certifies 100%
+      single-counted (`k_2col = 1762/843`) directional sitewise-`z_x` 2-color (`det(a, b, c) = 0`) Window-`1B`
+      positivity through `m_sin = 273/500 = 0.5460` (`M_chord > 0.5696`, margin `+0.000396 >= 3/10000`) and
+      half-budget 2-color positivity through `m_sin = 63/100 = 0.6300` (`M_chord > 0.6684`, margin
+      `+0.000997 >= 9/10000`).

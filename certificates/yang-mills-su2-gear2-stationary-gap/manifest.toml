@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + single-counted Window-1B directional XXXII+XXXIX 0.3700 & XLVII radial dual audit, LXV-LXVIII shared-edge cubic pins/ceilings + clover cubic decoupling + hybrid Color-Triple curve, and Window-1B chiral-variation XXX+XXXII+XXXIX 0.3873 extension + LXIX 0.0860 two-energy audit & 0.6131 Color-Triple junction)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + single-counted Window-1B directional XXXII+XXXIX 0.3700 & XLVII radial dual audit, LXV-LXVIII shared-edge cubic pins/ceilings + clover cubic decoupling + hybrid Color-Triple curve, Window-1B chiral-variation XXX+XXXII+XXXIX 0.3873 extension + LXIX 0.0860 two-energy audit & 0.6131 Color-Triple junction, and unconditional all-amplitude reducible U(1) stationary closure across M_chord in (0, 2] + LXX-LXXII northern-hemisphere Re P > 1/20 & single-counted 2-color 0.5696/0.6684 audits)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "3948f43c4d68e121be34ebe9645c58915dfe521411e84325faa04a73ccc534cf"
+sha256 = "1fa017c7f62d4712828c26fbd4aeb0311f4d9222d4adc8d6ca5825c28e032f64"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -125,12 +125,12 @@ expect_stderr_contains = ["ArithmeticError: Schur witness polar ratio cap check 
 
 [[claims]]
 id = "su2-gear2-window1b-xxxii-and-xxxiv-audit"
-summary = "Certify Shell-7 northern-hemisphere discharge (Re P >= +57/100), pure-Fraction XXIX degree-8 Bernstein bounds (0.3195 & 0.605), quadratic-tau Window-1B extension of XXXII through m_sin = 0.3385 (M_chord > 0.3436; 2-color det=0 through M_chord > 0.9272), and Pythagorean rational +5/108 fourth-order pointwise obstruction for XXXIV."
+summary = "Certify Shell-7 northern-hemisphere discharge (Re P >= +57/100), pure-Fraction XXIX degree-8 Bernstein bounds (0.3195 & 0.605), quadratic-tau Window-1B extension of XXXII through m_sin = 0.3385 (M_chord > 0.3436; single-counted 2-color det=0 through M_chord > 0.5176), and Pythagorean rational +5/108 fourth-order pointwise obstruction for XXXIV."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -226,7 +226,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass12-joint-color-site-laplacian-and-window1b"
@@ -245,12 +245,12 @@ expect_stderr_contains = ["ArithmeticError: JointColorSite LXIII universal m=31/
 
 [[claims]]
 id = "su2-gear2-shared-edge-cubic-audit-and-clover-cubic-decoupling"
-summary = "Certify PolyZ optimal shared-edge scaling q_* = a + delta*sqrt(a), exact Fraction monochromatic lower pins for Square-Root Test LXV (a0=0 > 90133/10^6, 17-mode > 73755/10^6) & non-Abelian rational SU(2) torus cubic / homogeneous degree-2 signed-quadratic / LXVIII U-weighted linear shared-edge cancellations, infinite-Z^4 B_4-orbit Yukawa-Kwong scalar ceiling refutations of LXV (m = 4/25 = 0.1600), combined LXV+LXVII+LXVIII all-c two-gradient bounds (m = 17/100 = 0.1700), idealized eps_edge = 0 joint bounds (m = 1/5 = 0.2000), and idealized eps_edge = 0 + LXVII+LXVIII all-c bounds (m = 23/100 = 0.2300) + LXVI 9-row cascade (< 0.26242453), 72-variable PolyZ 16-sign clover-fluctuation cubic decoupling identity (192 terms) + 256-site chiral clover audit, and 8-point Hybrid Directional/Isotropic Color-Triple curve M_CT^hyb(rho) (0 -> 0.27730 .. 0.6257 -> 0.08205 .. 0.6685 -> 0.06850)."
+summary = "Certify PolyZ optimal shared-edge scaling q_* = a + delta*sqrt(a), exact Fraction monochromatic lower pins for Square-Root Test LXV (a0=0 > 90133/10^6, 17-mode > 73755/10^6) & non-Abelian rational SU(2) torus cubic / homogeneous degree-2 signed-quadratic / LXVIII U-weighted linear shared-edge cancellations, infinite-Z^4 B_4-orbit Yukawa-Kwong scalar ceiling refutations satisfying max |H_x - H_y|/M^2 <= 3/4 of LXV (m = 4/25 = 0.1600), combined LXV+LXVII+LXVIII all-c two-gradient bounds (m = 17/100 = 0.1700), idealized eps_edge = 0 joint bounds (m = 1/5 = 0.2000), and idealized eps_edge = 0 + LXVII+LXVIII (+ R fifth moment) all-c bounds (m = 9/40 = 0.2250) + LXVI 9-row cascade (< 0.26242453), 72-variable PolyZ 16-sign clover-fluctuation cubic decoupling identity (192 terms) + 256-site chiral clover audit, and 8-point Hybrid Directional/Isotropic Color-Triple curve M_CT^hyb(rho) (0 -> 0.27730 .. 0.6257 -> 0.08205 .. 0.6685 -> 0.06850)."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass13-shared-edge-cubic-and-clover-decoupling"
@@ -274,7 +274,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
 
 [[claims.checks]]
 name = "verify-pass14-window1b-chiral-split-and-lxix-086-audit"
@@ -290,3 +290,31 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed"]
+
+[[claims]]
+id = "su2-gear2-all-amplitude-reducible-closure-and-lxx-lxxii-audit"
+summary = "Certify unconditional all-amplitude closure of all reducible (U(1)-embedded) stationary SU(2) gauge fields on infinite Z^4 across M_chord(U) in (0, 2] (LXXII cos Phi_p > 1/20 & PolyZ secant-convexity SOS on [0, 12/5], l^2 Hodge elimination of n == 0, Clifford-Hodge + Coulomb Green exclusion E_G(n) >= 3/4 across all 29 even-axis partitions of ||n||_1 >= 6 giving S_def > 12.1618 > 12*pi^2/11, and 6-integer compactly supported infinite-Z^4 Legendre-Fenchel dual multiplier certificate excluding ||n||_1 = 4 with S_def > 11.133247 > 12*pi^2/11, margin +0.366406 >= 9/25), PolyZ & integer-scaled audits of Square-Root Tests LXX-LXXII (30-path Z_e = D_e W & mixed-cubic identities, tetrahedral stationary fixture Re = -7/9 & d_012 = 32/27, 32-variable telescoping & co-plaquette link-graph spectral classification), and unconditional Window-1B Re P_p > 1/20 (M_chord < sqrt(19/10)) + single-counted 2-color det=0 extensions through M_chord > 0.5696 (full budget) and M_chord > 0.6684 (half budget)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "README.md"
+sha256 = "1fa017c7f62d4712828c26fbd4aeb0311f4d9222d4adc8d6ca5825c28e032f64"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "527b71f39a477eac6234bf5b543d34a6eaf712d1d9f125fba57c2b57bc22dc99"
+
+[[claims.checks]]
+name = "verify-pass15-reducible-closure-and-lxx-lxxii-audit"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass15-reducible-closure-and-lxx-lxxii-audit"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 15] All-amplitude reducible U(1) stationary closure on Z^4 across M_chord in (0, 2]", "||n||_1=4 6-int compact Fenchel dual S>11.133247", "LXXI tetrahedral fixture (Re=-7/9, D_e=32/3, d_012=32/27)", "full M_chord>0.5696"]
+
+[[claims.checks]]
+name = "reject-inflated-reducible-monopole-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass15-reducible-closure-and-lxx-lxxii-audit", "--reducible-monopole-margin-override", "0.4000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Reducible len-4 monopole Fenchel dual margin check failed"]

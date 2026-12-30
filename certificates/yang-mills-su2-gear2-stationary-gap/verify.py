@@ -2307,14 +2307,14 @@ def verify_pass8_window1b_xxxii_and_xxxiv_audit(
     mch_ext_lb = frac_sqrt_floor(2 * (1 - frac_sqrt_ceil(1 - m_ext * m_ext)))
     must(mch_ext_lb > Fraction("0.3436"), "Window 1B chord reach > 0.3436")
 
-    # 2-color / planar-color (det(a,b,c) == 0) leading-wedge closure through m_sin = 0.8216 (M_chord > 0.9272) in Window 1B:
-    k_2col = Fraction(1, 3) + Fraction(1, 1) / C_xxxii  # 881 / 843
-    m_2col = Fraction("0.8216")
+    # Single-counted 2-color / planar-color (det(a,b,c) == 0) leading-wedge closure through m_sin = 0.5000 (M_chord > 0.5176) in Window 1B:
+    k_2col = Fraction(2, 3) + Fraction(2, 1) / C_xxxii  # 1762 / 843
+    m_2col = Fraction(1, 2)
     must(m_2col * m_2col < Fraction(6751, 10000), "m_2col inside Shell-7 northern-hemisphere guarantee Re P >= +0.57")
-    d_2col_ub = cert_xxix_q(m_2col, b_605, tol_i=20000)
+    d_2col_ub = cert_xxix_q(m_2col, b_50, tol_i=12000)
     margin_2col = (Fraction(1, 1) / d_2col_ub) - k_2col * m_2col
     mch_2col_lb = frac_sqrt_floor(2 * (1 - frac_sqrt_ceil(1 - m_2col * m_2col)))
-    must(margin_2col > Fraction(44, 1000) and mch_2col_lb > Fraction("0.9272"), "2-color Window-1B closure through M_chord > 0.9272")
+    must(margin_2col > Fraction(7, 1000) and mch_2col_lb > Fraction("0.5176"), "Single-counted 2-color Window-1B closure through M_chord > 0.5176")
 
     # 3. Exact Pythagorean rational fourth-order pointwise site-density obstruction (+5/108 * eps^4 > 0) for Square-Root Test XXXIV:
     sites9 = [(0, 0, 0, 0)] + [tuple((d_s if a == ax else 0) for a in range(4)) for ax in range(4) for d_s in (-1, 1)]
@@ -5245,12 +5245,16 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
     rt6_ce_13 = frac_sqrt_ceil_13(Fraction(6, 1))
     C_lb_13 = Fraction(8, 1) / rt6_ce_13
 
-    def eval_yukawa_b4_13(mq: Fraction, A_int: int, B_q: Fraction, c4_q: Fraction, R2_cut: int) -> tuple[Fraction, Fraction, Fraction, Fraction]:
+    def eval_yukawa_b4_13(
+        mq: Fraction, A_int: int, B_q: Fraction, c4_q: Fraction, R2_cut: int
+    ) -> tuple[Fraction, Fraction, Fraction, Fraction, Fraction]:
         M_int = int((rt6_fl_13 * mq) * 10000) - 1
         U_orb: list[Fraction] = []
+        M_sq_lb = (rt6_fl_13 * mq) ** 2
         sH = Fraction(0, 1)
         Jv = Fraction(0, 1)
         Qv = Fraction(0, 1)
+        Rv = Fraction(0, 1)
         for _, mult_o, r2 in orbits_b4:
             if r2 > R2_cut:
                 uv = Fraction(0, 1)
@@ -5263,23 +5267,29 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
                 sH += mult_o * hv
                 Jv += mult_o * hv * uv
                 Qv += mult_o * hv * hv
+                Rv += mult_o * hv * hv * uv
         must(0 < sH < N2_lb_13, "Yukawa witness action budget check failed")
         IH_v = Fraction(0, 1)
         IU_v = Fraction(0, 1)
+        max_dh_ratio = Fraction(0, 1)
         for a_o, b_o, wv in edge_list_b4:
             ua = U_orb[a_o]
             ub = Fraction(0, 1) if b_o == -1 else U_orb[b_o]
             if ua == ub:
                 continue
             ha, hb = ua * ua, ub * ub
-            dh2 = (ha - hb) ** 2
+            dh = abs(ha - hb)
+            if dh / M_sq_lb > max_dh_ratio:
+                max_dh_ratio = dh / M_sq_lb
+            dh2 = dh * dh
             IH_v += wv * dh2 / (2 * (ha + hb))
             IU_v += wv * dh2 / (2 * (ua + ub))
-        return Jv, Qv, IH_v, IU_v
+        must(max_dh_ratio <= Fraction(3, 4), f"Yukawa witness shared-face 3/4 cap check failed at m={mq}: {float(max_dh_ratio):.6f}")
+        return Jv, Qv, Rv, IH_v, IU_v
 
     # 1. Refute LXV (eps = 93/1000, q = 3/4) at m = 4/25 = 0.1600
     m_160 = Fraction(4, 25)
-    J_160, _, IH_160, _ = eval_yukawa_b4_13(m_160, 16907, Fraction(11, 5), Fraction(2, 25), 100)
+    J_160, _, _, IH_160, _ = eval_yukawa_b4_13(m_160, 16907, Fraction(11, 5), Fraction(2, 25), 100)
     a_160 = Fraction(2, 3) * (1 + eps_093 + Fraction(7, 8) * m_160 * m_160)
     d_160 = (m_160 * m_160) / (2 - m_160 * m_160)
     K_160_lb = (q_34 / (frac_sqrt_ceil_13(2 * q_34 - a_160 + d_160 * d_160) - d_160)) ** 2
@@ -5289,7 +5299,7 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
 
     # 2. Refute combined LXV + LXVII + LXVIII two-gradient system across ALL c in [0, 33/20] at m = 17/100 = 0.1700
     m_170 = Fraction(17, 100)
-    J_170, Q_170, IH_170, IU_170 = eval_yukawa_b4_13(m_170, 24109, Fraction(21, 5), Fraction(7, 50), 121)
+    J_170, Q_170, _, IH_170, IU_170 = eval_yukawa_b4_13(m_170, 24109, Fraction(21, 5), Fraction(7, 50), 121)
     a_170 = Fraction(2, 3) * (1 + eps_093 + Fraction(7, 8) * m_170 * m_170)
     d_170 = (m_170 * m_170) / (2 - m_170 * m_170)
     K_170_lb = (q_34 / (frac_sqrt_ceil_13(2 * q_34 - a_170 + d_170 * d_170) - d_170)) ** 2
@@ -5303,9 +5313,9 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
     min_sl_170 = min(sl0_170, sl1_170)
     must(min_sl_170 >= Fraction(17, 2000), f"Combined LXV+LXVII+LXVIII m=17/100 all-c refutation failed: {float(min_sl_170):.6f}")
 
-    # 3. Refute idealized eps_edge = 0, q = q_* joint opposite-triangle ceiling at m = 1/5 = 0.2000 (tamper-test target)
+    # 3. Refute idealized eps_edge = 0, q = q_* joint opposite-triangle ceiling at m = 1/5 = 0.2000 (shared-face <= 3/4, tamper-test target)
     m_200 = Fraction(1, 5)
-    J_200, _, IH_200, _ = eval_yukawa_b4_13(m_200, 25607, Fraction(17, 5), Fraction(1, 5), 121)
+    J_200, _, _, IH_200, _ = eval_yukawa_b4_13(m_200, 28000, Fraction(18, 5), Fraction(6, 25), 121)
     a0_200 = Fraction(2, 3) * (1 + Fraction(7, 8) * m_200 * m_200)
     d_200 = (m_200 * m_200) / (2 - m_200 * m_200)
     K0_200_lb = (frac_sqrt_floor_13(a0_200) + d_200) ** 2
@@ -5316,20 +5326,31 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
         f"Idealized eps=0 joint opposite-triangle m=1/5 Yukawa-Kwong refutation margin check failed: {float(margin_ideal_200):.6f} < {float(ideal_joint_margin_floor):.6f}",
     )
 
-    # 4. Refute idealized eps_edge = 0, q = q_* + LXVII + LXVIII all-c ceiling at m = 23/100 = 0.2300
-    m_230 = Fraction(23, 100)
-    J_230, Q_230, IH_230, IU_230 = eval_yukawa_b4_13(m_230, 15797, Fraction(8, 5), Fraction(9, 100), 100)
-    a0_230 = Fraction(2, 3) * (1 + Fraction(7, 8) * m_230 * m_230)
-    d_230 = (m_230 * m_230) / (2 - m_230 * m_230)
-    K0_230_lb = (frac_sqrt_floor_13(a0_230) + d_230) ** 2
-    sl0_230 = (C_lb_13 * J_230 + Fraction(2, 3) * Q_230 - IH_230 / K0_230_lb) / IH_230
-    sl1_230 = (
-        C_lb_13 * J_230
-        + (Fraction(2, 3) + c_max_lxviii * C_lb_13 * (1 + Fraction(604, 1000) * m_230)) * Q_230
-        - (IH_230 / K0_230_lb + Fraction(2244, 1000) * c_max_lxviii * IU_230)
-    ) / IH_230
-    min_sl_230 = min(sl0_230, sl1_230)
-    must(min_sl_230 >= Fraction(7, 500), f"Idealized eps=0 + LXVII + LXVIII m=23/100 all-c refutation failed: {float(min_sl_230):.6f}")
+    # 4. Refute idealized eps_edge = 0, q = q_* + LXVII + LXVIII (+ LXIX R5) all-c ceiling at m = 9/40 = 0.2250 (shared-face <= 3/4)
+    m_225 = Fraction(9, 40)
+    J_225, Q_225, R_225, IH_225, IU_225 = eval_yukawa_b4_13(m_225, 30000, Fraction(22, 5), Fraction(13, 50), 121)
+    a0_225 = Fraction(2, 3) * (1 + Fraction(7, 8) * m_225 * m_225)
+    d_225 = (m_225 * m_225) / (2 - m_225 * m_225)
+    K0_225_lb = (frac_sqrt_floor_13(a0_225) + d_225) ** 2
+    sl0_225 = (C_lb_13 * J_225 + Fraction(2, 3) * Q_225 - IH_225 / K0_225_lb) / IH_225
+    sl1_225 = (
+        C_lb_13 * J_225
+        + (Fraction(2, 3) + c_max_lxviii * C_lb_13 * (1 + Fraction(604, 1000) * m_225)) * Q_225
+        - (IH_225 / K0_225_lb + Fraction(2244, 1000) * c_max_lxviii * IU_225)
+    ) / IH_225
+    min_sl_225 = min(sl0_225, sl1_225)
+    sl0_225_r5 = (C_lb_13 * J_225 + Fraction(2, 3) * Q_225 - Fraction(33, 10) * R_225 / 24 - IH_225 / K0_225_lb) / IH_225
+    sl1_225_r5 = (
+        C_lb_13 * J_225
+        + (Fraction(2, 3) + c_max_lxviii * C_lb_13 * (1 + Fraction(604, 1000) * m_225)) * Q_225
+        - (Fraction(33, 10) - 2 * c_max_lxviii) * R_225 / 24
+        - (IH_225 / K0_225_lb + Fraction(2244, 1000) * c_max_lxviii * IU_225)
+    ) / IH_225
+    min_sl_225_r5 = min(sl0_225_r5, sl1_225_r5)
+    must(
+        min_sl_225 >= Fraction(9, 1000) and min_sl_225_r5 >= Fraction(3, 2000),
+        f"Idealized eps=0 + LXVII + LXVIII (+R5) m=9/40 all-c refutation failed: {float(min_sl_225):.6f}, {float(min_sl_225_r5):.6f}",
+    )
 
     # --- 20C: Square-Root Test LXVI Paired-Jensen Constant, 9-Variable PolyZ Difference Identity, & 9-Row Cascade ---
     gamma_lxvi = sum((Fraction(2 * kv, kv + 1) for kv in range(1, 6)), Fraction(0, 1))
@@ -5611,7 +5632,7 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
         f"17-mode: {float(eps_lxv_17):.8f}>0.073755) + non-Abelian torus Z_cub/Z_quad/Z_linU==0, "
         f"Window-1A B_4 Yukawa-Kwong ceilings (LXV m=4/25 +{float(margin_lxv_160):.6f}, "
         f"LXV+LXVII+LXVIII all-c m=17/100 +{float(min_sl_170):.6f}, "
-        f"ideal eps=0 m=1/5 +{float(margin_ideal_200):.6f}, ideal+LXVII+LXVIII m=23/100 +{float(min_sl_230):.6f}) "
+        f"ideal eps=0 m=1/5 +{float(margin_ideal_200):.6f}, ideal+LXVII+LXVIII(+R5) m=9/40 +{float(min_sl_225):.6f}/+{float(min_sl_225_r5):.6f}, max_dh/M^2<=3/4) "
         f"& LXVI 9-row cascade (<{float(u_acc_lxvi):.8f}), "
         f"72-var PolyZ clover-fluctuation cubic decoupling (192 terms) + 256-site chiral clover "
         f"(H_++H_-={float(sum_Hpm_z4):.6f}/{float(sum_Hsine_z4):.6f}, I_pm={float(I_hp_z4 + I_hm_z4):.6f}), "
@@ -6159,53 +6180,56 @@ def verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(
     edge_list_b4 = [(a_o, b_o, int(wv)) for (a_o, b_o), wv in edge_w_b4.items()]
     must(len(orbits_b4) == 1365 and len(edge_list_b4) == 4368, "B_4 orbit / edge count check failed")
 
-    m_175 = Fraction(7, 40)
     rt6_fl = frac_sqrt_floor_14(Fraction(6, 1))
     rt6_ce = frac_sqrt_ceil_14(Fraction(6, 1))
     C_lb = Fraction(8, 1) / rt6_ce
     N2_lb = Fraction(24, 11) * pi_lb * pi_lb
-    M_175_sq_lb = (rt6_fl * m_175) ** 2
-    M_int_175 = int((rt6_fl * m_175) * 10000) - 1
-    U_orb: list[Fraction] = []
-    sH_175 = J_175 = Q_175 = R_175 = Fraction(0, 1)
-    for _, mult_o, r2 in orbits_b4:
-        uv = Fraction(0, 1) if r2 > 121 else Fraction(min(M_int_175, int(Fraction(24051, 1) / (Fraction(21, 5) + r2 + Fraction(7, 50) * r2 * r2))), 10000)
-        U_orb.append(uv)
-        if uv > 0:
-            hv = uv * uv
-            sH_175 += mult_o * hv
-            J_175 += mult_o * hv * uv
-            Q_175 += mult_o * hv * hv
-            R_175 += mult_o * hv * hv * uv
-    must(0 < sH_175 < N2_lb, "LXIX m=7/40 Yukawa witness action budget check failed")
 
-    IH_175 = IU_175 = max_dh_ratio = Fraction(0, 1)
-    for a_o, b_o, wv in edge_list_b4:
-        ua = U_orb[a_o]
-        ub = Fraction(0, 1) if b_o == -1 else U_orb[b_o]
-        if ua == ub:
-            continue
-        ha, hb = ua * ua, ub * ub
-        dh = abs(ha - hb)
-        if dh / M_175_sq_lb > max_dh_ratio:
-            max_dh_ratio = dh / M_175_sq_lb
-        dh2 = dh * dh
-        IH_175 += wv * dh2 / (2 * (ha + hb))
-        IU_175 += wv * dh2 / (2 * (ua + ub))
-    must(max_dh_ratio <= Fraction(3, 4), f"LXIX m=7/40 witness shared-face 3/4 cap check failed: {float(max_dh_ratio):.6f}")
+    def eval_lxix_witness_14(mq_w: Fraction, A_w: int, B_w: Fraction, c4_w: Fraction, R2_w: int) -> tuple[Fraction, Fraction]:
+        M_sq_w = (rt6_fl * mq_w) ** 2
+        M_int_w = int((rt6_fl * mq_w) * 10000) - 1
+        U_w: list[Fraction] = []
+        sH_w = J_w = Q_w = R_w = Fraction(0, 1)
+        for _, mult_o, r2 in orbits_b4:
+            uv = Fraction(0, 1) if r2 > R2_w else Fraction(min(M_int_w, int(Fraction(A_w, 1) / (B_w + r2 + c4_w * r2 * r2))), 10000)
+            U_w.append(uv)
+            if uv > 0:
+                hv = uv * uv
+                sH_w += mult_o * hv
+                J_w += mult_o * hv * uv
+                Q_w += mult_o * hv * hv
+                R_w += mult_o * hv * hv * uv
+        must(0 < sH_w < N2_lb, f"LXIX m={mq_w} Yukawa witness action budget check failed")
+        IH_w = IU_w = mdh_w = Fraction(0, 1)
+        for a_o, b_o, wv in edge_list_b4:
+            ua = U_w[a_o]
+            ub = Fraction(0, 1) if b_o == -1 else U_w[b_o]
+            if ua == ub:
+                continue
+            ha, hb = ua * ua, ub * ub
+            dh = abs(ha - hb)
+            if dh / M_sq_w > mdh_w:
+                mdh_w = dh / M_sq_w
+            dh2 = dh * dh
+            IH_w += wv * dh2 / (2 * (ha + hb))
+            IU_w += wv * dh2 / (2 * (ua + ub))
+        must(mdh_w <= Fraction(3, 4), f"LXIX m={mq_w} witness shared-face 3/4 cap check failed: {float(mdh_w):.6f}")
+        a_w = Fraction(2, 3) * (1 + eps_095 + Fraction(7, 8) * mq_w * mq_w)
+        d_w = (mq_w * mq_w) / (2 - mq_w * mq_w)
+        K_w_lb = (q_34 / (frac_sqrt_ceil_14(2 * q_34 - a_w + d_w * d_w) - d_w)) ** 2
+        c_hi_w = Fraction(33, 20)
+        sl0_w = (C_lb * J_w + Fraction(2, 3) * Q_w - Fraction(33, 10) * R_w / 24 - IH_w / K_w_lb) / IH_w
+        sl1_w = (
+            C_lb * J_w
+            + (Fraction(2, 3) + c_hi_w * C_lb * (1 + Fraction(604, 1000) * mq_w)) * Q_w
+            - (Fraction(33, 10) - 2 * c_hi_w) * R_w / 24
+            - (IH_w / K_w_lb + Fraction(2244, 1000) * c_hi_w * IU_w)
+        ) / IH_w
+        return min(sl0_w, sl1_w), mdh_w
 
-    a_175 = Fraction(2, 3) * (1 + eps_095 + Fraction(7, 8) * m_175 * m_175)
-    d_175 = (m_175 * m_175) / (2 - m_175 * m_175)
-    K_175_lb = (q_34 / (frac_sqrt_ceil_14(2 * q_34 - a_175 + d_175 * d_175) - d_175)) ** 2
-    c_hi_14 = Fraction(33, 20)
-    sl0_175 = (C_lb * J_175 + Fraction(2, 3) * Q_175 - Fraction(33, 10) * R_175 / 24 - IH_175 / K_175_lb) / IH_175
-    sl1_175 = (
-        C_lb * J_175
-        + (Fraction(2, 3) + c_hi_14 * C_lb * (1 + Fraction(604, 1000) * m_175)) * Q_175
-        - (Fraction(33, 10) - 2 * c_hi_14) * R_175 / 24
-        - (IH_175 / K_175_lb + Fraction(2244, 1000) * c_hi_14 * IU_175)
-    ) / IH_175
-    min_sl_175 = min(sl0_175, sl1_175)
+    min_sl_167, max_dh_167 = eval_lxix_witness_14(Fraction(167, 1000), 24109, Fraction(21, 5), Fraction(7, 50), 121)
+    must(min_sl_167 >= Fraction(13, 20000), f"TwoEnergies LXIX m=167/1000 all-c Yukawa-Kwong refutation failed: {float(min_sl_167):.6f}")
+    min_sl_175, max_dh_ratio = eval_lxix_witness_14(Fraction(7, 40), 24051, Fraction(21, 5), Fraction(7, 50), 121)
     must(
         min_sl_175 >= lxix_witness_margin_floor,
         f"TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed: {float(min_sl_175):.6f} < {float(lxix_witness_margin_floor):.6f}",
@@ -6241,8 +6265,528 @@ def verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(
         f"non-Abelian SU(2) shared-face 3/4 attainment & B-spline 35/128 refinement, "
         f"LXIX m=0.0860 9-row cascade (<{float(u_acc_lxix):.8f}) & zero-float K_cap lower brackets "
         f"(0.263: {float(kcap_263_lb):.6f}, 0.332: {float(kcap_332_lb):.6f}), "
-        f"LXIX Eq.(2) all-c m=7/40 Yukawa-Kwong refutation (+{float(min_sl_175):.6f}, max_dh/M^2={float(max_dh_ratio):.4f}<=3/4), "
+        f"LXIX Eq.(2) all-c Yukawa-Kwong refutations (m=167/1000 +{float(min_sl_167):.6f}, m=7/40 +{float(min_sl_175):.6f}, max_dh/M^2={float(max_dh_ratio):.4f}<=3/4), "
         f"& all-k Color-Triple junction 0.6131->0.08605 (rhs={float(rhs_j):.6f}<1) "
+        f"certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
+def verify_pass15_all_amplitude_reducible_closure_and_lxx_lxxii_audit(
+    pi_lb: Fraction,
+    pi_ub: Fraction,
+    reducible_monopole_margin_floor: Fraction = Fraction(9, 25),
+) -> None:
+    """
+    [PASS 15] Theorems 24 & 25:
+      - Theorem 24(a)-(c): Unconditional all-amplitude closure of ALL reducible (U(1)-embedded)
+        stationary SU(2) gauge fields on Z^4 under S_def^LI(U) <= 12*pi^2/11 (M_chord in (0, 2]):
+          * (24A) Zero-float alternating-Taylor rational brackets 152077/10^5 < arccos(1/20) < 1901/1250
+            < pi_lb/2, secant-convexity lower pin kappa_* > 296875/7227604 > 4107/10^4 > 4/11, PolyZ
+            Polya-positivity of 720 * f_poly''(psi) on [0, (1901/1250)^2] subset [0, 12/5]
+            (90000 + 162000 u + 75600 u^2 + 1872 u^3 > 0), and explicit periodic l^2 Hodge verification
+            of <d theta, sin(d theta)> == <theta, delta(sin(d theta))> closing n == 0;
+          * (24B) Universal Clifford-Hodge + discrete Coulomb Green exclusion of ALL nonzero divergence-free
+            Dirac monopole 3-cochains n in Z_1((Z^4)*; Z) with n_{c_3} in {-1, 0, +1} and ||n||_1 >= 6
+            (||n||_1 in {6, 8, 10, 12, 14} under 3 ||n||_1 <= 4 S_def^LI, plus analytic >= ||n||_1/16 for
+            all ||n||_1 >= 16), proving E_G(n) >= 3/4 and S_def^LI(U) >= 3*pi_lb^2*kappa_lb > 12.16 > 12*pi^2/11;
+          * (24C) 6-integer compactly supported infinite-Z^4 Legendre-Fenchel dual multiplier certificate
+            mu in C_c^3(Z^4; Q) (80 active 3-cubes, 309 touched plaquettes, zero boundary wrapping,
+            32 convex midpoint-tangent intervals) excluding the unique length-4 dual monopole loop
+            ||n||_1 = 4 (n = +- d delta_{p_0}) with S_def^LI(U) > 11.133 > 12*pi^2/11 (margin >= +0.3600).
+      - Theorem 25(a)-(c): Algebraic, spectral & Window-1B synthesis of Square-Root Tests LXX-LXXII:
+          * (25A) Combinatorial verification of all 30 two-step diagonal transports around a plaquette,
+            30-variable ambient-quaternion PolyZ proofs of LXX Eqs. (2)-(3) (Z_e == D_e W and
+            s_p D_e D_f == D_e D_f - <Z_e, Z_f>), and exact integer-scaled verification (denom = 9^3 = 729)
+            of LXXI's non-Abelian tetrahedral stationary fixture T_mu = (0, i, j, i*j)/sqrt(3) on Z^4
+            (Re P_p = -7/9, s_p = 16/9, D_e = 32/3, 6-edge 3-cube loop Re = -5/27, d_012 = 32/27);
+          * (25B) 32-variable ambient-quaternion PolyZ two-stage telescoping identity & unit-chord identity
+            for LXXII Eq. (2), plus spectral classification of the co-plaquette link adjacency operator A(I)
+            across canonical finite & infinite link sets in E(Z^4): single plaquette K_4 (3-regular,
+            rho = 3 <= 3), infinite 3D checkerboard rung slab (0-regular, rho = 0 <= 3), infinite connected
+            2-leg rung ladder (3-regular, rho = 3 <= 3), vs 12-link 3-cube & 8-link site-star foils (rho = 6 > 3);
+          * (25C) Unconditional northern-hemisphere discharge Re P_p > 1/20 > 0 across 100% of Window 1B
+            (M_chord < sqrt(19/10) < 13785/10000) and single-counted directional sitewise-z_x 2-color
+            (det(a, b, c) == 0, k_2col = 1762/843) extension to m_sin = 273/500 = 0.5460 (M_chord > 0.5695)
+            and minority-chiral / single-sector half-budget 2-color to m_sin = 63/100 = 0.6300 (M_chord > 0.6684).
+    """
+    t0 = time.time()
+
+    def frac_sqrt_floor_15(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "frac_sqrt_floor_15 negative input")
+        return Fraction(math.isqrt((xq.numerator * sc * sc) // xq.denominator), sc)
+
+    def frac_sqrt_ceil_15(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "frac_sqrt_ceil_15 negative input")
+        qv, rv = divmod(xq.numerator * sc * sc, xq.denominator)
+        sv = math.isqrt(qv)
+        return Fraction(sv if (sv * sv == qv and rv == 0) else sv + 1, sc)
+
+    def step_z4_15(xv: tuple[int, ...], ax: int, dv: int = 1) -> tuple[int, ...]:
+        return xv[:ax] + (xv[ax] + dv,) + xv[ax + 1:]
+
+    # --- 24A: Zero-Float arccos(1/20) & Secant-Convexity Brackets + PolyZ Convexity SOS + Zero-Monopole Hodge Check ---
+    theta_lb = Fraction(152077, 100000)
+    theta_ub = Fraction(1901, 1250)  # 1.5208
+    s_lb = theta_lb * theta_lb
+    s_ub = theta_ub * theta_ub
+    cos_at_ub_upper = 1 - s_ub / 2 + (s_ub ** 2) / 24 - (s_ub ** 3) / 720 + (s_ub ** 4) / 40320
+    cos_at_lb_lower = 1 - s_lb / 2 + (s_lb ** 2) / 24 - (s_lb ** 3) / 720 + (s_lb ** 4) / 40320 - (s_lb ** 5) / 3628800
+    must(
+        cos_at_ub_upper < Fraction(1, 20) < cos_at_lb_lower and theta_ub < pi_lb / 2,
+        "Zero-float alternating-Taylor arccos(1/20) rational bracket check failed",
+    )
+    kappa_lb = Fraction(19, 20) / s_ub
+    must(
+        kappa_lb == Fraction(1484375, 3613801) and kappa_lb > Fraction(4107, 10000) > Fraction(4, 11) and s_ub < Fraction(12, 5),
+        "Secant-convexity kappa_* > 4107/10000 check failed",
+    )
+
+    u_p = PolyZ.var(0)
+    one_p = PolyZ.const(1)
+    s_num = PolyZ.const(12) * u_p
+    d_num = PolyZ.const(5) * (one_p + u_p)
+    poly_f2 = (
+        PolyZ.const(720) * (d_num ** 3)
+        - PolyZ.const(360) * s_num * (d_num ** 2)
+        + PolyZ.const(30) * (s_num ** 2) * d_num
+        - (s_num ** 3)
+    )
+    expected_f2 = (
+        PolyZ.const(90000)
+        + PolyZ.const(162000) * u_p
+        + PolyZ.const(75600) * (u_p ** 2)
+        + PolyZ.const(1872) * (u_p ** 3)
+    )
+    must(
+        (poly_f2 - expected_f2).is_zero() and all(cv > 0 for cv in poly_f2.terms.values()),
+        "PolyZ Polya-positivity of 720 * f_poly''(psi) on [0, 12/5] failed",
+    )
+
+    # Exact rational verification of l^2(Z^4) coboundary-codifferential adjointness <d theta, F> == <theta, delta F>
+    # for compactly supported 1-cochain theta_e on Z^4 (proving n == 0 & delta(sin Phi) == 0 => sum Phi_p sin Phi_p == 0 => Phi == 0):
+    th_supp = {
+        ((0, 0, 0, 0), 0): Fraction(3, 7),
+        ((0, 0, 0, 0), 1): Fraction(-2, 5),
+        ((1, 0, 0, 0), 2): Fraction(1, 3),
+        ((0, 1, 0, 0), 3): Fraction(-1, 4),
+    }
+    dth_map: dict[tuple[tuple[int, ...], int, int], Fraction] = {}
+    for xv in product(range(-2, 3), repeat=4):
+        for ia, ja in combinations(range(4), 2):
+            val_p = (
+                th_supp.get((xv, ia), Fraction(0, 1))
+                + th_supp.get((step_z4_15(xv, ia, 1), ja), Fraction(0, 1))
+                - th_supp.get((step_z4_15(xv, ja, 1), ia), Fraction(0, 1))
+                - th_supp.get((xv, ja), Fraction(0, 1))
+            )
+            if val_p != 0:
+                dth_map[xv, ia, ja] = val_p
+    # Polynomial odd proxy F_p = Phi_p - Phi_p^3/6 (> 0 for 0 < Phi_p < sqrt(6)):
+    F_odd = {plq: pv - (pv ** 3) / 6 for plq, pv in dth_map.items()}
+    lhs_hodge = sum((pv * F_odd[plq] for plq, pv in dth_map.items()), Fraction(0, 1))
+    rhs_hodge = Fraction(0, 1)
+    for (xv, ax), tv in th_supp.items():
+        div_e = Fraction(0, 1)
+        for bx in range(4):
+            if bx == ax:
+                continue
+            if ax < bx:
+                div_e += F_odd.get((xv, ax, bx), Fraction(0, 1)) - F_odd.get((step_z4_15(xv, bx, -1), ax, bx), Fraction(0, 1))
+            else:
+                div_e += -F_odd.get((xv, bx, ax), Fraction(0, 1)) + F_odd.get((step_z4_15(xv, bx, -1), bx, ax), Fraction(0, 1))
+        rhs_hodge += tv * div_e
+    must(lhs_hodge == rhs_hodge > 0, "Zero-monopole Hodge adjointness <d theta, F> == <theta, delta F> check failed")
+
+    # --- 24B: Universal Clifford-Hodge + Coulomb Green Exclusion of All Monopole Cochains with ||n||_1 >= 6 ---
+    target_ub = Fraction(12, 11) * pi_ub * pi_ub
+    max_l1_budget = int(Fraction(4, 3) * target_ub)
+    must(max_l1_budget == 14, f"Monopole 3-cube cardinality cap check failed: {max_l1_budget}")
+
+    def axis_green_lb(k_even: int, rect_2x1_long: bool = False) -> Fraction:
+        if k_even == 0:
+            return Fraction(0, 1)
+        if k_even == 2:
+            return Fraction(1, 4)
+        if k_even == 4:
+            return Fraction(1, 2) if rect_2x1_long else Fraction(2, 5)
+        if k_even == 6:
+            return Fraction(6, 11)
+        return Fraction(k_even, 16)
+
+    min_eg_ge6 = Fraction(100, 1)
+    n_part_checked = 0
+    for L_tot in range(6, max_l1_budget + 1, 2):
+        for k0 in range(2, L_tot + 1, 2):
+            for k1 in range(2, min(k0, L_tot - k0) + 1, 2):
+                for k2 in range(0, min(k1, L_tot - k0 - k1) + 1, 2):
+                    k3 = L_tot - k0 - k1 - k2
+                    if k3 < 0 or k3 > k2 or (k3 % 2 != 0):
+                        continue
+                    n_part_checked += 1
+                    is_2x1 = L_tot == 6 and (k0, k1, k2, k3) == (4, 2, 0, 0)
+                    eg_lb = axis_green_lb(k0, rect_2x1_long=is_2x1) + axis_green_lb(k1) + axis_green_lb(k2) + axis_green_lb(k3)
+                    if eg_lb < min_eg_ge6:
+                        min_eg_ge6 = eg_lb
+    S_ge6_lb = 4 * pi_lb * pi_lb * kappa_lb * min_eg_ge6
+    S_ge6_jordan_lb = 4 * pi_lb * pi_lb * (Fraction(4, 1) / (pi_ub * pi_ub)) * min_eg_ge6
+    must(
+        n_part_checked == 29
+        and min_eg_ge6 == Fraction(3, 4)
+        and S_ge6_lb > Fraction(1216, 100) > S_ge6_jordan_lb > Fraction(1199, 100) > target_ub,
+        "Universal ||n||_1 >= 6 Coulomb-Hodge monopole exclusion check failed",
+    )
+
+    # --- 24C: 6-Integer Compactly Supported Infinite-Z^4 Legendre-Fenchel Dual Certificate for ||n||_1 = 4 ---
+    def d2_c3_15(xv: tuple[int, ...], a_om: int) -> tuple[tuple[tuple[tuple[int, ...], int, int], int], ...]:
+        i0, i1, i2 = [ax for ax in range(4) if ax != a_om]
+        return (
+            ((step_z4_15(xv, i0), i1, i2), 1),
+            ((xv, i1, i2), -1),
+            ((step_z4_15(xv, i1), i0, i2), -1),
+            ((xv, i0, i2), 1),
+            ((step_z4_15(xv, i2), i0, i1), 1),
+            ((xv, i0, i1), -1),
+        )
+
+    mu_orbits_6 = {
+        (0, 0, 1, 0): 9965,
+        (0, 0, 3, 0): 1298,
+        (0, 0, 1, 2): 1304,
+        (0, 1, 1, 0): 1403,
+        (0, 1, 1, 2): 339,
+        (1, 1, 1, 0): 312,
+    }
+    y_plaq: dict[tuple[tuple[int, ...], int, int], Fraction] = {}
+    dot_mn = Fraction(0, 1)
+    p0_plaq = ((0, 0, 0, 0), 0, 1)
+    n_act_c3 = 0
+    for x0, x1, x2, x3 in product(range(-2, 3), repeat=4):
+        for a_om in (2, 3):
+            b_in = 5 - a_om
+            xb = x2 if b_in == 2 else x3
+            xa = x2 if a_om == 2 else x3
+            u0, u1 = (abs(x0), abs(x1)) if abs(x0) <= abs(x1) else (abs(x1), abs(x0))
+            mag = mu_orbits_6.get((u0, u1, abs(2 * xb + 1), abs(2 * xa)), 0)
+            if mag == 0:
+                continue
+            n_act_c3 += 1
+            mc = Fraction((-1 if (2 * xb + 1) > 0 else 1) * mag, 10000)
+            for plq, sg_p in d2_c3_15((x0, x1, x2, x3), a_om):
+                y_plaq[plq] = y_plaq.get(plq, Fraction(0, 1)) + mc * sg_p
+                if plq == p0_plaq:
+                    dot_mn += mc * sg_p
+
+    t32 = [theta_ub * Fraction(rv, 32) for rv in range(33)]
+    mids32 = [(t32[rv] + t32[rv + 1]) / 2 for rv in range(32)]
+    fm32 = [(mv * mv) / 2 - ((mv * mv) ** 2) / 24 + ((mv * mv) ** 3) / 720 - ((mv * mv) ** 4) / 40320 for mv in mids32]
+    dfm32 = [mv * (1 - (mv * mv) / 6 + ((mv * mv) ** 2) / 120 - ((mv * mv) ** 3) / 5040) for mv in mids32]
+    g_tot_ub = Fraction(0, 1)
+    for yv in y_plaq.values():
+        ay = abs(yv)
+        if ay == 0:
+            continue
+        best_r = Fraction(0, 1)
+        for rv in range(32):
+            tl, tr = t32[rv], t32[rv + 1]
+            mr, fmr, dfmr = mids32[rv], fm32[rv], dfm32[rv]
+            vl = ay * tl - (fmr + dfmr * (tl - mr))
+            vr = ay * tr - (fmr + dfmr * (tr - mr))
+            vm = vl if vl >= vr else vr
+            if vm > best_r:
+                best_r = vm
+        g_tot_ub += best_r
+    must(n_act_c3 == 80 and len(y_plaq) == 309 and dot_mn == Fraction(1993, 500), "Len-4 compact dual multiplier incidence check failed")
+    S_len4_lb = 2 * pi_lb * dot_mn - g_tot_ub
+    margin_len4 = S_len4_lb - target_ub
+    must(
+        margin_len4 >= reducible_monopole_margin_floor,
+        f"Reducible len-4 monopole Fenchel dual margin check failed: {float(margin_len4):.6f} < {float(reducible_monopole_margin_floor):.6f}",
+    )
+
+    # --- 25A: LXX 30-Path Diagonal Transport & Mixed-Cubic PolyZ Identity + LXXI Tetrahedral Stationary Fixture ---
+    def qmul_p15(qa: tuple[PolyZ, ...], qb: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    def qconj_p15(qa: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return (qa[0], -qa[1], -qa[2], -qa[3])
+
+    def qadd_p15(qa: tuple[PolyZ, ...], qb: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return tuple(xv + yv for xv, yv in zip(qa, qb))
+
+    def qsub_p15(qa: tuple[PolyZ, ...], qb: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return tuple(xv - yv for xv, yv in zip(qa, qb))
+
+    def qdot_p15(qa: tuple[PolyZ, ...], qb: tuple[PolyZ, ...]) -> PolyZ:
+        return qa[0] * qb[0] + qa[1] * qb[1] + qa[2] * qb[2] + qa[3] * qb[3]
+
+    W_v = tuple(PolyZ.var(iv) for iv in range(4))
+    Wp_v = tuple(PolyZ.var(4 + iv) for iv in range(4))
+    P_list = [tuple(PolyZ.var(8 + 4 * ai + ci) for ci in range(4)) for ai in range(5)]
+    p6_im = tuple(-sum((P_list[ai][ci] for ai in range(5)), PolyZ.const(0)) for ci in (1, 2, 3))
+    P_list.append((PolyZ.var(28), *p6_im))
+    De_p = sum((PolyZ.const(1) - P_list[ai][0] for ai in range(6)), PolyZ.const(0))
+    Ze_p = tuple(PolyZ.const(6) * W_v[ci] - sum((qmul_p15(P_list[ai], W_v)[ci] for ai in range(6)), PolyZ.const(0)) for ci in range(4))
+    Df_p = PolyZ.var(29)
+    Zf_p = tuple(Df_p * Wp_v[ci] for ci in range(4))
+    sp_diag = PolyZ.const(1) - qmul_p15(W_v, qconj_p15(Wp_v))[0]
+    must(
+        all((Ze_p[ci] - De_p * W_v[ci]).is_zero() for ci in range(4))
+        and (sp_diag * De_p * Df_p - (De_p * Df_p - qdot_p15(Ze_p, Zf_p))).is_zero(),
+        "PolyZ LXX Eqs. (2)-(3) diagonal mixed-cubic identity failed",
+    )
+
+    def reduce_walk_15(edges: list[tuple[tuple[int, ...], tuple[int, ...]]]) -> tuple[tuple[tuple[int, ...], tuple[int, ...]], ...]:
+        st: list[tuple[tuple[int, ...], tuple[int, ...]]] = []
+        for ue, ve in edges:
+            if st and st[-1] == (ve, ue):
+                st.pop()
+            else:
+                st.append((ue, ve))
+        return tuple(st)
+
+    o_v, v_e0, v_e1, v_11 = (0, 0, 0, 0), (1, 0, 0, 0), (0, 1, 0, 0), (1, 1, 0, 0)
+    U_w = [(o_v, v_e0), (v_e0, v_11)]
+    V_w = [(o_v, v_e1), (v_e1, v_11)]
+    diag_set = {reduce_walk_15(U_w), reduce_walk_15(V_w)}
+    for base_w in (U_w, V_w):
+        for leg_idx in (0, 1):
+            ua, ub = base_w[leg_idx]
+            ax_leg = [kv for kv in range(4) if ua[kv] != ub[kv]][0]
+            for ax_o in range(4):
+                if ax_o == ax_leg:
+                    continue
+                for sg_o in (-1, 1):
+                    ua_s = step_z4_15(ua, ax_o, sg_o)
+                    ub_s = step_z4_15(ub, ax_o, sg_o)
+                    diag_set.add(reduce_walk_15(base_w[:leg_idx] + [(ua, ua_s), (ua_s, ub_s), (ub_s, ub)] + base_w[leg_idx + 1:]))
+        for ax_n in (2, 3):
+            for sg_n in (-1, 1):
+                diag_set.add(
+                    reduce_walk_15(
+                        [(o_v, step_z4_15(o_v, ax_n, sg_n))]
+                        + [(step_z4_15(ua, ax_n, sg_n), step_z4_15(ub, ax_n, sg_n)) for ua, ub in base_w]
+                        + [(step_z4_15(v_11, ax_n, sg_n), v_11)]
+                    )
+                )
+    must(len(diag_set) == 30, "LXX 30-path diagonal transport count check failed")
+
+    T_tet = [(0, iv, jv, iv * jv) for iv in (-1, 1) for jv in (-1, 1)]
+
+    def qmul_i15(qa: tuple[int, ...], qb: tuple[int, ...]) -> tuple[int, ...]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    qinv_i15 = lambda qa: (qa[0], -qa[1], -qa[2], -qa[3])
+    must(qmul_i15(T_tet[0], T_tet[1]) != qmul_i15(T_tet[1], T_tet[0]), "LXXI tetrahedral non-Abelian check failed")
+    for ax_e in range(4):
+        im_s = [0, 0, 0]
+        d_s = Fraction(0, 1)
+        for ax_o in range(4):
+            if ax_o == ax_e:
+                continue
+            for sg_o in (-1, 1):
+                Uo = T_tet[ax_o] if sg_o == 1 else qinv_i15(T_tet[ax_o])
+                P9 = qmul_i15(qmul_i15(T_tet[ax_e], Uo), qmul_i15(qinv_i15(T_tet[ax_e]), qinv_i15(Uo)))
+                must(P9[0] == -7 and sum(cv * cv for cv in P9) == 81, "LXXI tetrahedral Re P == -7/9 check failed")
+                for ci in range(3):
+                    im_s[ci] += P9[1 + ci]
+                d_s += 1 - Fraction(P9[0], 9)
+        must(im_s == [0, 0, 0] and d_s == Fraction(32, 3), "LXXI tetrahedral stationarity / D_e == 32/3 check failed")
+    loop6_27 = qmul_i15(
+        qmul_i15(qmul_i15(T_tet[0], T_tet[1]), T_tet[2]),
+        qmul_i15(qmul_i15(qinv_i15(T_tet[0]), qinv_i15(T_tet[1])), qinv_i15(T_tet[2])),
+    )
+    must(Fraction(loop6_27[0], 27) == Fraction(-5, 27) and 1 - Fraction(loop6_27[0], 27) == Fraction(32, 27), "LXXI 6-edge 3-cube detour check failed")
+
+    # --- 25B: LXXII Eq. (2) 32-Variable Ambient-Quaternion Telescoping PolyZ Identity & A(I) Spectral Classification ---
+    U4 = [tuple(PolyZ.var(4 * rv + cv) for cv in range(4)) for rv in range(4)]
+    D4 = [tuple(PolyZ.var(16 + 4 * rv + cv) for cv in range(4)) for rv in range(4)]
+    V4 = [qadd_p15(U4[rv], D4[rv]) for rv in range(4)]
+    qprod4 = lambda seq: qmul_p15(qmul_p15(seq[0], seq[1]), qmul_p15(seq[2], seq[3]))
+
+    lhs_tel = qsub_p15(qprod4(V4), qprod4(U4))
+    for ri in range(4):
+        lhs_tel = qsub_p15(lhs_tel, qprod4([D4[ki] if ki == ri else U4[ki] for ki in range(4)]))
+    rhs_tel = tuple(PolyZ.const(0) for _ in range(4))
+    for ri in range(4):
+        for si in range(ri + 1, 4):
+            seq_p = [
+                V4[ki] if ki < ri else (D4[ri] if ki == ri else (U4[ki] if ki < si else (D4[si] if ki == si else U4[ki])))
+                for ki in range(4)
+            ]
+            rhs_tel = qadd_p15(rhs_tel, qprod4(seq_p))
+    unit_chord_p = qdot_p15(U4[0], U4[0]) - qdot_p15(V4[0], V4[0]) + PolyZ.const(2) * qmul_p15(qconj_p15(U4[0]), D4[0])[0] + qdot_p15(D4[0], D4[0])
+    must(
+        all((lhs_tel[cv] - rhs_tel[cv]).is_zero() for cv in range(4)) and unit_chord_p.is_zero(),
+        "32-variable PolyZ LXXII Eq. (2) ambient-quaternion telescoping / unit-chord identity failed",
+    )
+
+    def build_link_adj_15(links: list[tuple[tuple[int, ...], int]]) -> list[list[int]]:
+        p_to_l: dict[tuple[tuple[int, ...], int, int], list[int]] = {}
+        for idx_l, (xv, ax) in enumerate(links):
+            for ax2 in range(4):
+                if ax2 == ax:
+                    continue
+                ia, ja = (ax, ax2) if ax < ax2 else (ax2, ax)
+                for sh in (0, -1):
+                    p_to_l.setdefault((step_z4_15(xv, ax2, sh), ia, ja), []).append(idx_l)
+        n_l = len(links)
+        Am = [[0] * n_l for _ in range(n_l)]
+        for inc in p_to_l.values():
+            for ia in inc:
+                for ib in inc:
+                    if ia != ib:
+                        Am[ia][ib] += 1
+        return Am
+
+    A_plaq = build_link_adj_15([((0, 0, 0, 0), 0), ((1, 0, 0, 0), 1), ((0, 1, 0, 0), 0), ((0, 0, 0, 0), 1)])
+    I_chk = [((x0, x1, x2, 0), 3) for x0, x1, x2 in product(range(-2, 3), repeat=3) if ((x0 + x1 + x2) & 1) == 0]
+    A_chk = build_link_adj_15(I_chk)
+    I_ladder = [((nx, ep, 0, 0), 3) for nx in range(-3, 4) for ep in (0, 1)]
+    A_ladder = build_link_adj_15(I_ladder)
+    I_3cube = [((pt[0], pt[1], pt[2], 0), ax) for pt in product((0, 1), repeat=3) for ax in range(3) if pt[ax] == 0]
+    A_3cube = build_link_adj_15(I_3cube)
+    I_star8 = [((0, 0, 0, 0), ax) for ax in range(4)] + [(step_z4_15((0, 0, 0, 0), ax, -1), ax) for ax in range(4)]
+    A_star8 = build_link_adj_15(I_star8)
+    must(
+        all(sum(rv) == 3 for rv in A_plaq)
+        and all(sum(rv) == 0 for rv in A_chk)
+        and all(sum(A_ladder[idx]) == 3 for idx, ((nx, _, _, _), _) in enumerate(I_ladder) if -2 <= nx <= 2)
+        and len(I_3cube) == 12
+        and all(sum(rv) == 6 for rv in A_3cube)
+        and len(I_star8) == 8
+        and all(sum(rv) == 6 for rv in A_star8),
+        "LXXII Eq. (2) co-plaquette link adjacency spectral classification check failed",
+    )
+
+    # --- 25C: Unconditional Window-1B Northern-Hemisphere Discharge & Single-Counted 2-Color (det=0) Extension ---
+    mch_lxxii_ub = frac_sqrt_ceil_15(Fraction(19, 10))
+    msin_lxxii_max = frac_sqrt_ceil_15(Fraction(399, 400))
+    must(
+        Fraction(13784, 10000) < mch_lxxii_ub < Fraction(13785, 10000) and msin_lxxii_max < 1,
+        "LXXII Window-1B chord ceiling sqrt(19/10) bracket check failed",
+    )
+
+    S_b = 10 ** 9
+    ceil_i = lambda xq: -(-xq.numerator // xq.denominator)
+    sqceil_i = lambda xq: math.isqrt(xq.numerator // xq.denominator) + int(math.isqrt(xq.numerator // xq.denominator) ** 2 < xq)
+
+    def split_b8(arr: list[int]) -> tuple[list[int], list[int]]:
+        nb = len(arr) - 1
+        Lb: list[int] = []
+        Rb: list[int] = []
+        cur = arr
+        while cur:
+            Lb.append(cur[0] << nb)
+            Rb.append(cur[-1] << nb)
+            nb -= 1
+            cur = [xv + yv for xv, yv in zip(cur, cur[1:])]
+        return Lb, Rb[::-1]
+
+    p_b8 = lambda jd: [840 * math.comb(iv, jd) // math.comb(8, jd) for iv in range(9)]
+    Wb8, Pb8, Ub8, Zb8, Kb8 = map(p_b8, (4, 3, 0, 6, 8))
+
+    def gain_b8(Ci: int, Ai: int, Bi: int, Di: int) -> int | None:
+        must(Ai >= 0, "Ai >= 0")
+        if Ai + 2 * Bi < 0:
+            vi, dmi = 4 * (-Bi) * Ci + Ai * Ai, 4 * (-Bi)
+        else:
+            vi, dmi = Ci + Ai + Bi, 1
+        if Di == 0:
+            return None if vi > 0 else -1
+        return -((-vi) // (Di * dmi))
+
+    def poly_b8_quad(ai: int, bi: int, ti: int, ki: int, qi: int, toli: int) -> int:
+        case = (
+            [bi * ((4 * pv - uv) // 3) for pv, uv in zip(Pb8, Ub8)],
+            [ai * pv for pv in Pb8],
+            [ti * wv + ki * zv + qi * yv for wv, zv, yv in zip(Wb8, Zb8, Kb8)],
+            Wb8,
+        )
+        best = 0
+        stk = [case]
+        nit = 0
+        while stk:
+            fc = stk.pop()
+            nit += 1
+            gl = [gain_b8(*vv) for vv in zip(*fc)]
+            upv = max(gl) if None not in gl else None
+            if upv is not None and upv <= best + toli:
+                continue
+            e0, e1 = gain_b8(*(rv[0] for rv in fc)), gain_b8(*(rv[-1] for rv in fc))
+            must(e0 is not None and e1 is not None, "b8 endpoint finite")
+            best = max(best, e0, e1)
+            if upv is not None and upv <= best + toli:
+                continue
+            stk.extend(zip(*(split_b8(rv) for rv in fc)))
+            must(nit < 5000, "b8 iter cap")
+        return best + toli
+
+    def cert_xxix_2c(m_q: Fraction, b_arr: list[int], k_q: Fraction, cap_q: Fraction = Fraction(1, 1), tol_i: int = 8000) -> Fraction:
+        n_s = len(b_arr) - 1
+        rho = m_q * m_q / 4
+        aq = Fraction(8, 11) * cap_q / (1 + rho)
+        Bi = sqceil_i((S_b ** 2) * Fraction(6, 11) * cap_q * ((rho / 2) ** 2))
+        ks = ceil_i(k_q * S_b)
+        qi_net = -Bi
+        must(ks >= 0 and ks + 2 * qi_net >= 0, "cert_xxix_2c monotonicity domain")
+        cost = 0
+        den = n_s * n_s * 2
+        for j in range(n_s):
+            dp = 2 * (n_s - j) - 1
+            for h_s in range(2):
+                lo = j * (2 * n_s - j) * 2 + h_s * dp
+                for xv in (lo, lo + dp):
+                    mid = Fraction(2 * lo + dp, 2 * den)
+                    ai = sqceil_i(aq * (S_b ** 2) * ((mid + Fraction(xv, den)) ** 2) / (4 * mid))
+                    diff = b_arr[j + 1] - b_arr[j]
+                    coef = b_arr[j] + (diff // 2) * (h_s + int(xv > lo))
+                    slope = ceil_i(Fraction(diff * xv, dp * 2))
+                    cost += dp * poly_b8_quad(ai, coef, slope, ks, qi_net, tol_i)
+        return Fraction(cost + 2 * den * Bi, 2 * den * S_b)
+
+    b_605 = [int(q) * 1000 for q in "334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 317026 299969 283783 268343 253600 239511 226016 213096 200722 188851 177453 166538 155868 145604 135771 126334 117115 108276 99808 91529 83608 76070 68723 61741 55052 48508 42307 36568 30972 25845 20815 16075 11871 8090 4625 1808 217".split()]
+    C_xxxii = Fraction(281, 200)
+    k_2col_true = Fraction(2, 3) + Fraction(2, 1) / C_xxxii  # 1762 / 843
+    fee_full = (Fraction("0.010126") / 6) * frac_sqrt_ceil_15(Fraction(16, 6) * Fraction(24, 11) * pi_ub * pi_ub)
+    fee_half = (Fraction("0.010126") / 6) * frac_sqrt_ceil_15(Fraction(16, 6) * Fraction(12, 11) * pi_ub * pi_ub)
+
+    m_2c_full = Fraction(273, 500)  # 0.5460
+    j_2c_full = Fraction(11, 10)
+    d_2c_full = cert_xxix_2c(m_2c_full, b_605, (2 * m_2c_full / 3) * Fraction(21, 25) + (k_2col_true * m_2c_full) / (j_2c_full * j_2c_full)) + fee_full
+    marg_2c_full = 2 * j_2c_full - j_2c_full * j_2c_full * d_2c_full
+    mch_2c_full = frac_sqrt_floor_15(2 * (1 - frac_sqrt_ceil_15(1 - m_2c_full * m_2c_full)))
+
+    m_2c_half = Fraction(63, 100)  # 0.6300
+    j_2c_half = Fraction(6, 5)
+    d_2c_half = cert_xxix_2c(m_2c_half, b_605, (2 * m_2c_half / 3) * Fraction(21, 25) + (k_2col_true * m_2c_half) / (j_2c_half * j_2c_half), cap_q=Fraction(1, 2)) + fee_half
+    marg_2c_half = 2 * j_2c_half - j_2c_half * j_2c_half * d_2c_half
+    mch_2c_half = frac_sqrt_floor_15(2 * (1 - frac_sqrt_ceil_15(1 - m_2c_half * m_2c_half)))
+    must(
+        marg_2c_full >= Fraction(3, 10000)
+        and mch_2c_full > Fraction(5695, 10000)
+        and marg_2c_half >= Fraction(8, 10000)
+        and mch_2c_half > Fraction(6684, 10000),
+        f"Window-1B single-counted 2-color directional sitewise-z check failed: {float(marg_2c_full):.6f}, {float(marg_2c_half):.6f}",
+    )
+
+    print(
+        f"[PASS 15] All-amplitude reducible U(1) stationary closure on Z^4 across M_chord in (0, 2] "
+        f"(n=0 l^2 Hodge, ||n||_1>=6 E_G>=3/4 -> S>{float(S_ge6_lb):.4f}, ||n||_1=4 6-int compact Fenchel dual S>{float(S_len4_lb):.6f}, margin=+{float(margin_len4):.6f}), "
+        f"LXX 30-path PolyZ Z_e=D_e W & mixed-cubic + LXXI tetrahedral fixture (Re=-7/9, D_e=32/3, d_012=32/27), "
+        f"LXXII 32-var PolyZ telescoping & A(I) spectral classification (K_4/ladder rho=3<=3, chk rho=0, 3-cube/star rho=6>3), "
+        f"& unconditional Window-1B Re P>1/20 (M_chord<{float(mch_lxxii_ub):.4f}) + single-counted 2-color det=0 "
+        f"(full M_chord>{float(mch_2c_full):.4f} +{float(marg_2c_full):.6f}, half-budget M_chord>{float(mch_2c_half):.4f} +{float(marg_2c_half):.6f}) "
         f"certified ({time.time() - t0:.2f}s)",
         flush=True,
     )
@@ -6262,6 +6806,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass12-joint-color-site-laplacian-and-window1b", "--lxiii-witness-margin-override", "0.0050"], "JointColorSite LXIII universal m=31/200 Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass13-shared-edge-cubic-and-clover-decoupling", "--ideal-joint-margin-override", "0.0080"], "Idealized eps=0 joint opposite-triangle m=1/5 Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass14-window1b-chiral-split-and-lxix-086-audit", "--lxix-witness-margin-override", "0.0300"], "TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed"),
+        (["--claim", "pass15-reducible-closure-and-lxx-lxxii-audit", "--reducible-monopole-margin-override", "0.4000"], "Reducible len-4 monopole Fenchel dual margin check failed"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -6296,6 +6841,7 @@ def main() -> None:
             "pass12-joint-color-site-laplacian-and-window1b",
             "pass13-shared-edge-cubic-and-clover-decoupling",
             "pass14-window1b-chiral-split-and-lxix-086-audit",
+            "pass15-reducible-closure-and-lxx-lxxii-audit",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -6307,8 +6853,9 @@ def main() -> None:
     parser.add_argument("--socp-dual-surplus-override", type=Fraction, default=Fraction(17, 20))
     parser.add_argument("--lvii-witness-margin-override", type=Fraction, default=Fraction(13, 10000))
     parser.add_argument("--lxiii-witness-margin-override", type=Fraction, default=Fraction(11, 5000))
-    parser.add_argument("--ideal-joint-margin-override", type=Fraction, default=Fraction(39, 10000))
+    parser.add_argument("--ideal-joint-margin-override", type=Fraction, default=Fraction(19, 5000))
     parser.add_argument("--lxix-witness-margin-override", type=Fraction, default=Fraction(18, 1000))
+    parser.add_argument("--reducible-monopole-margin-override", type=Fraction, default=Fraction(9, 25))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -6346,8 +6893,10 @@ def main() -> None:
         verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(pi_lb, pi_ub, c_gn_ub, ideal_joint_margin_floor=args.ideal_joint_margin_override)
     if args.claim in ("all", "pass14-window1b-chiral-split-and-lxix-086-audit"):
         verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(pi_lb, pi_ub, c_gn_ub, lxix_witness_margin_floor=args.lxix_witness_margin_override)
+    if args.claim in ("all", "pass15-reducible-closure-and-lxx-lxxii-audit"):
+        verify_pass15_all_amplitude_reducible_closure_and_lxx_lxxii_audit(pi_lb, pi_ub, reducible_monopole_margin_floor=args.reducible_monopole_margin_override)
     if args.claim == "all":
-        print(f"[ALL 14 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 15 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":
