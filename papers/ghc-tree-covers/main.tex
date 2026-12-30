@@ -1,0 +1,948 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau for arrangements indexed by rooted forests},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Kummer systems on rooted forests}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\FT}{\mathcal R}
+\newcommand{\On}{\mathcal O}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau for arrangements\\[4pt]indexed by rooted forests}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We compute the Hodge polynomial of a nonresonant
+character of a family of affine hyperplane complements.
+The variables in a form are those along one path in a
+rooted forest. The first Hodge index is the maximum of a
+sum over incomparable vertices. To support the cohomology
+geometrically, we project away the corresponding subtrees
+together and construct a single correspondence for the
+joint rational orbit. We prove the corrected generalized
+Hodge conjecture for every projective crepant resolution
+of the cyclic cover with ramification exponents one on
+the resulting compactification, for very general constants
+in the forms. The projections also give bounds for
+arbitrary characters nontrivial on the boundary.
+\end{abstract}
+
+\section{Hyperplanes with tree constraints}
+All varieties are over $\C$. We write $M^a$ for the
+largest rational Hodge substructure with both indices
+at least $a$ and $N^a$ for geometric coniveau, the
+subspace supported on closed algebraic subsets of
+codimension at least $a$. On smooth projective varieties
+one has $N^a\subset M^a$. The corrected generalized
+Hodge conjecture (GHC) asks for equality in all degrees
+and steps \cite{Gro}.
+
+Let $I$ be a nonempty finite rooted forest. Write $w\le v$
+if $w$ is an ancestor of $v$, allowing equality. Let
+$p(v)$ be the parent of $v$ and $c_v$ its number of
+children. All roots have the same dummy parent $*$,
+outside $I$. Put $I_v=\{w:w\ge v\}$. Fix integers
+\[
+ d_v\ge1,\qquad m_v\ge d_v+ [c_v=0],\qquad
+ D_v=\sum_{w\in I_v}d_w,\qquad M_v=\sum_{w\in I_v}m_w.
+\]
+Square brackets denote an indicator. Put $d=\sum d_v$,
+$m=\sum m_v$. On $\A^d$ with variables $x_v\in V_v=\C^{d_v}$
+take $m_v$ affine forms in block $v$, each of shape
+\begin{equation}\label{eq:forms}
+              g_{v,i}(x)=z_{v,i}+\sum_{w\le v} A_{v,i,w}(x_w).
+\end{equation}
+Fix a general matrix $A$ of the indicated linear parts and
+vary the constants $z\in\C^m$. Precise open conditions are
+given below.
+
+The compactification $T$ of $\A^d$ used here is a tower
+of projective bundles of lines. Start with $L_*=\On$
+and add each vertex after its parent by forming
+$\PP(L_{p(v)}\oplus V_v)$, with tautological line $L_v$.
+Let $D$ be the union of the closures $H_{v,i}$ of the
+hyperplanes and the divisors $E_v$ where
+$L_v\to L_{p(v)}$ vanishes. In particular, even each root
+has its own divisor at infinity.
+
+\begin{thm}\label{th:main}
+Let $N\ge2$. Suppose
+\begin{equation}\label{eq:ones}
+                m_v\equiv c_v-1\pmod N\qquad(v\in I).
+\end{equation}
+Let $Y$ be the normalization of $T$ in the extension
+obtained by adjoining an $N$-th root of the product of
+all the forms \eqref{eq:forms}. For very general $z$,
+$Y$ admits a projective crepant resolution and every
+such resolution satisfies GHC. For each order $e>1$
+dividing $N$, the corresponding orbit of nontrivial
+characters on the cover contributes in degree $d$ with
+last common support step
+\begin{equation}\label{eq:order}
+         \max_{B}\ \sum_{v\in B}
+               \big(D_v+1-(1-1/e)(M_v+1)\big),
+\end{equation}
+where $B$ runs over antichains of $I$, including the
+empty set. All remaining terms of the splitting are
+algebraic.
+\end{thm}
+
+An antichain is a set of pairwise incomparable vertices.
+For example take one root with two leaves and
+\[
+              N=3,\qquad d_v=(1,6,6),\qquad m_v=(10,8,8).
+\]
+For each nonzero character the contribution has dimension
+$553$. The root alone gives $-4$ in \eqref{eq:order},
+each leaf separately gives $1$, and the pair of leaves
+gives the sharp answer $2$.
+
+For one path the hyperplane at infinity can be included
+as one more form in the first block, giving the flag
+construction of \cite{Flag}. Two issues in passing to a
+forest are the absence of a variable form involving all
+coordinates, and the need to use simultaneous Galois
+conjugates for several different subtrees. We use the
+incidence transform on the space of all constants, and
+a single CM source for a product of Fermat lines.
+For $N=2$ the latter step uses only quadrics.
+
+\section{Root covers and the two bounds}
+The line $L_v$ is naturally in
+$\C\oplus\bigoplus_{w\le v} V_w$ after trivializing the
+constant bundles. Thus $H_{v,i}$ is the divisor given
+by that linear functional on $L_v$, of class $L_v^\vee$.
+Indeed generically it contains no $E_w$. The class of
+$E_v$ is $L_v^\vee L_{p(v)}$. The $E_v$ have simple
+normal crossings and the systems of the individual
+$H_{v,i}$ are base point free. Bertini on all intersections
+gives simple normal crossings of $D$ for general choices.
+The following open conditions suffice throughout:
+\begin{enumerate}[nosep]
+\item For every subtree, restrict the rows belonging
+to that subtree to its variable blocks. In each such
+matrix, and in the whole matrix, the rank of every row
+subset is the maximum possible for the zero pattern.
+\item The indicated divisors are smooth and meet with
+simple normal crossings, with the expected codimension
+on all intersections, allowing empty intersections.
+\end{enumerate}
+The first condition holds for general $A$ by finiteness.
+In particular each diagonal block has full column rank.
+For general $A$ the second holds for general $z$ by
+the joint Bertini assertion. We can also require the
+same genericity for each smaller forest used on the
+base or on a general fiber of a projection. All the
+parameter opens used below can be shrunk.
+
+Write $U=T\setminus D$, the affine complement. Let $X$
+be the normalization in the simultaneous root cover
+obtained by taking $N$-th roots of all $g_{v,i}$. Its
+phase group is $G=\mu_N^m$, since the distinct hyperplanes
+give independent meridians. Besides these standard unit
+vectors the inertia elements, in additive notation, are
+\[
+                  E_v:\quad -\sum_{w\ge v,i}\epsilon_{w,i}.
+\]
+Indeed as a rational function on the tower $g_{w,i}$
+is the ratio of its linear form on $L_w$ and the
+projection to $L_*$. The latter vanishes along all
+$E_v$ for $v\le w$, each with multiplicity one.
+
+At any boundary point these inertia elements for passing
+components extend to an integral basis. For each passing
+$E_v$, the line $L_v$ there lies in $V_v$, hence some
+$H_{v,i}$ does not pass through the point by the diagonal
+rank. Reserve one such coordinate at each passing $E_v$.
+On these coordinates the displayed vectors form a
+triangular matrix with diagonal $-1$. Complete them
+by all unit vectors except the reserved ones. It follows
+that $X$ is smooth and locally the cover is a disjoint
+union of roots of the boundary coordinates, after
+taking roots of units. In particular the construction
+works in smooth projective families on the indicated
+open.
+
+Let $b=(b_{v,i})\in(\Z/N)^m$ satisfy
+\begin{equation}\label{eq:clean}
+        b_{v,i}\ne0,\qquad
+        \sum_{w\ge v,i} b_{w,i}\ne0\pmod N
+                                  \quad\text{for all }v.
+\end{equation}
+We use pullback characters. For $u\in(\Z/N)^\times$ set
+\[
+ A_v'=\sum_i \frac{\ft{ub_{v,i}}_N}{N},\qquad
+ f_v=\left\{-\sum_{w\ge v} A_w'\right\},\qquad
+ e_v=A_v'+f_v-\sum_{p(w)=v} f_w.
+\]
+The brackets $\ft{\ }_N$ mean least residues, and
+braces mean fractional parts. Thus $0<f_v<1$, $e_v$
+is an integer, and for
+\[
+      n_v=m_v+c_v-1,\qquad
+      k_v=e_v+c_v-1,\qquad
+      s_v(u)=D_v+1-\sum_{w\ge v}e_w
+\]
+one has $0\le k_v\le n_v$, since $-c_v<e_v<m_v+1$.
+Also
+\begin{equation}\label{eq:ceil}
+           \sum_{w\ge v} e_w
+              = \left\lceil\sum_{w\ge v}A_w'\right\rceil.
+\end{equation}
+Write $W_{ub}=H^d(X,\C)_{ub}$, and $W_{[b]}$ for the
+rational space given by the whole orbit, without
+repetitions.
+
+\begin{thm}\label{th:orbit}
+For \eqref{eq:clean} the character cohomology occurs only
+in degree $d$, with
+\begin{equation}\label{eq:bin}
+ \sum_p h^{p,d-p}(W_{ub})\,y^p =
+ \sum_{a}
+  \prod_{v\in I}
+    [x^{a_v}](1+xy)^{n_v-k_v}(1+x)^{k_v}.
+\end{equation}
+Here $a_v$ are nonnegative integers with $\sum a_v=d$
+and $\sum_{w\ge v}a_w\ge D_v$ for all $v$. For an
+antichain $B$ set $s_B(u)=\sum_{v\in B}s_v(u)$.
+The last Hodge step of the orbit and a geometric lower
+bound are respectively
+\begin{equation}\label{eq:minmax}
+      c_H=\min_u\max_B s_B(u),\qquad
+      c_G=\max_B\min_u s_B(u).
+\end{equation}
+In fact the cohomological phase projector for $[b]$
+is represented by a rational correspondence with target
+projection of dimension at most $d-c_G$. At very general
+$z$ the intersection of $M^a$ with $W_{[b]}$ is the full
+space for $a\le c_H$ and zero otherwise. Hence if the
+two numbers agree then so do the two filtrations on
+this orbit for very general $z$.
+\end{thm}
+
+The maximization on the right of \eqref{eq:minmax}
+is performed after adding the signed contributions of
+the vertices in $B$ for the \emph{same} unit. Replacing
+each by its individual minimum can lose steps.
+
+\section{Hodge calculation}
+Let $\pi:X\to T$ and $j:U\hookrightarrow T$ be the maps
+above. For $ub$ as in \eqref{eq:clean}, let $\cL$ denote
+the corresponding system on $U$. Then
+\[
+          (\pi_*\C_X)_{ub}=j_!\cL\simeq Rj_*\cL .
+\]
+Indeed inertia kills the boundary stalks and the punctured
+normal discs have zero cohomology with these nontrivial
+monodromies. We call this equality of extensions cleanness.
+The ordinary and compact support affine bounds yield
+concentration in degree $d$. For the logarithmic description
+compare \cite[Theorem 3.5]{Bud}. We give the calculation
+for this tower.
+
+The eigenline of functions is $L=\prod_v L_v^{e_v}$.
+Its $N$-th power maps to the ideal with orders
+$\ft{ub_{v,i}}_N$ on $H_{v,i}$ and $N f_v$ on $E_v$ by
+local root coordinates. The classes given above and the
+torsion-free Picard group give the line as stated.
+In the same coordinates the eigensheaf of $p$-forms is
+$L\otimes\Omega^p_T(\log D)$, since a positive exponent
+$a<N$ on a root $z$ gives generators $z^a$ and
+$z^a\,dz/z$ in that direction. Write $h_v=m_v-d_v$.
+In the Grothendieck group
+\[
+       [\Omega^1_T(\log D)]=m[\On]-\sum_v h_v [L_v].
+\]
+In fact the relative Euler sequence contributes
+$d_v[L_v]+[L_v L_{p(v)}^{-1}]-[\On]$, the last two
+terms canceled by the residue on $E_v$. Exterior powers
+and concentration give the polynomial
+\begin{equation}\label{eq:ec}
+      (-1)^d(1-y)^m\,
+        \chi\left(T,\prod_v L_v^{e_v}(1-yL_v)^{-h_v}\right).
+\end{equation}
+The coherent Euler characteristic is taken coefficientwise.
+
+\subsection{Transfers to the parent}
+Choose the term adding $b_v'\ge0$ powers of $L_v$ at
+each vertex. It is allowed if $b_v'=0$ or $h_v>0$.
+Upon integration along the bundles, from leaves to roots,
+the exponent met at a vertex is
+\[
+                 w_v=e_v+b_v'+\sum_{p(i)=v}t_i,
+\]
+where $t_i$ are the powers passed from the children. It is
+positive since $e_v\ge 1-c_v$ and all transfers in terms
+that survive are positive. There is no contribution for
+$w_v\le d_v$. Otherwise relative Serre duality gives
+only the direct image in degree $d_v$,
+\[
+  \Sym^{w_v-d_v-1}(L_{p(v)}\oplus V_v)
+       \otimes L_{p(v)}\otimes\det V_v
+   \simeq
+   \bigoplus_{t_v=1}^{w_v-d_v}
+       \left(L_{p(v)}^{t_v}\right)^{\oplus
+                         \binom{w_v-t_v-1}{d_v-1}}
+\]
+up to constant identifications. This also applies at
+the roots with $L_*=\On$.
+
+Passing the maximum $w_v-d_v$ at each step works whenever
+any choice works. Thus a choice of extra powers contributes
+if and only if
+\[
+                  \sum_{w\ge v} b_w'\ge s_v(u)
+                          \quad\text{for all }v.
+\]
+All coefficients before the outer factor $(1-y)^m$ are
+nonnegative including the global sign. The lowest power
+of $y$ is therefore the minimum of $\sum b_v'$ under
+these conditions. Each leaf allows arbitrarily many
+extra powers. If $q_v$ is the minimum within $I_v$, then
+\begin{equation}\label{eq:dp}
+              q_v=\max\left(s_v(u),\sum_{p(i)=v}q_i\right).
+\end{equation}
+The right side is necessary and is attained by solving
+each child problem and adding any deficiency to one leaf
+below $v$, possibly $v$ itself. The maximum of the sums
+over antichains in $I_v$ satisfies exactly this recursion,
+by including or omitting $v$. Sum over the roots and use
+the constant term one of the outer factor. Conjugation
+$u\mapsto-u$ exchanges the two Hodge indices, proving
+the first formula of \eqref{eq:minmax}.
+
+\subsection{Positive coefficients}
+The whole expression \eqref{eq:ec} is the constant term
+in $x_v$, $v\in I$, of
+\[
+ (1-y)^m\prod_v
+     \left(\frac{x_v}{1-x_v}\right)^{d_v}
+       x_v^{-e_v}(1-y/x_v)^{-h_v}
+       \frac{x_v}{x_{p(v)}-x_v},\qquad x_*=1.
+\]
+Expanding the last factors in $x_v/x_{p(v)}$ gives
+precisely the preceding transfers. Integrate with
+$\prod_v dx_v/(2\pi\sqrt{-1}\,x_v)$ on small circles,
+each child radius much smaller than its parent's and
+all much larger than $|y|$. On setting $x_v=(z'_v+y)/(1+z'_v)$
+and omitting the constant contour normalizations, the
+integrand is
+\[
+  \prod_v
+    \frac{(z'_v+y)^{n_v-k_v}(1+z'_v)^{k_v}}{(z'_v)^{h_v}}
+       \ \prod_{p(v)\ne *}\frac1{z'_{p(v)}-z'_v}
+       \ \prod_v dz'_v .
+\]
+Indeed each transfer factor gives
+$(z'_v+y)(1+z'_{p(v)})/((1-y)(z'_{p(v)}-z'_v))$
+with the limiting value for a dummy parent at infinity.
+The logarithmic Jacobian gives
+$(1-y)/((1+z'_v)(z'_v+y))$ and $\sum(d_v+h_v)=m$.
+The contours can be deformed to nested circles about zero,
+since their separations persist for sufficiently small
+radii and $|y|$.
+
+For a nonroot expand the difference denominator using
+terms $(z'_v)^{r_v}(z'_{p(v)})^{-1-r_v}$, $r_v\ge0$,
+and put $r_v=0$ on roots. The degree required in the
+numerator at $v$ is
+\[
+          h_v-1+c_v-r_v+\sum_{p(i)=v}r_i
+              = n_v-d_v-r_v+\sum_{p(i)=v}r_i.
+\]
+Reverse the numerator of formal degree $n_v$. This gives
+the factor in \eqref{eq:bin} with
+$a_v=d_v+r_v-\sum_{p(i)=v}r_i$. Since
+$r_v=\sum_{w\ge v}a_w-D_v$, these indices give exactly
+the stated constraints. In particular the total and
+subtree inequalities force equality on each root subtree.
+The formula proves that the rank is positive by taking
+$a_v=d_v$.
+
+\section{Direct images under projection}
+We need an intermediate extension statement even when
+no form depends on all variables. First consider a
+single rooted tree and denote its matrix and sizes by
+$A,d,m$. Let $K$ denote the exterior product on $\C^m$
+of the coordinate Kummer systems with letters $ub_{v,i}$,
+extended by zero and shifted by $m$. The transport
+convention is the one induced from our pullback
+characters. Define
+\[
+         Q=\C^m/\im A,\quad q:\C^m\to Q,\quad
+         Q^\vee=\ker A^t,\quad
+         \iota:Q^\vee\hookrightarrow(\C^m)^\vee.
+\]
+The diagonal ranks imply $\rk A=d$, and $\dim Q=m-d\ge1$.
+
+\begin{lem}\label{lem:dual}
+The coordinate complement of $Q^\vee$ is nonempty.
+The rank-one tensor product of the inverse coordinate
+systems restricted to this complement has clean extension
+on $Q^\vee$.
+\end{lem}
+\begin{proof}
+No coordinate vanishes identically on $Q^\vee$. To see
+this, even after removing any one row in block $v$,
+the matrix has rank $d$. Choose a path from $v$ to a
+leaf. If necessary, use one row in the next block to
+replace a missing pivot in the preceding block, continuing
+to the leaf which has a spare row. Pair the other columns
+with distinct rows in their own blocks, using at least
+one new column in each block on the path. This gives a
+nonzero maximal minor for a general matrix since entries
+in allowed positions are independent. Thus the removed
+row occurs in a dependence.
+
+At a point $\eta\in Q^\vee$ let $J$ be its set of
+nonzero coordinates and $F$ its zero coordinates. The
+rows in $J$ span exactly the coordinate dual space
+corresponding to the ancestral closure $I'$ of their
+blocks. In fact each is in the span of the others in
+$J$ by the relation $\eta$. By the maximal rank condition,
+its entire allowed row space must be in that span:
+otherwise one could increase the rank by changing that
+row alone. The allowed spaces together are exactly the
+indicated coordinate space.
+
+Projecting $\ker A^t$ onto $\C^F$ therefore gives the
+full coordinate space on the positions of $F$ in $I'$,
+times a product of kernels $ \ker A_w^t$ for the maximal
+remaining subtrees $I_w$. Here $A_w$ is restricted to
+the rows and columns in $I_w$. Indeed the parts of a
+relation on $I'$ can be canceled using $J$, and the other
+equations are precisely the independent subtree equations.
+The same description works for $J$ empty. Near $\eta$ the
+local complement is, up to smooth factors, the complement
+of the coordinate hyperplanes in this projected space
+near zero. The nonvanishing coordinates give locally
+trivial factors in the coefficients. On each free
+coordinate the character is nontrivial. On each subtree
+factor the total radial character is nontrivial by
+\eqref{eq:clean}. For a nonempty zero set $F$ the local
+cohomology of the complement thus vanishes, by integrating
+on punctured lines and the product formula. This proves
+cleanness.
+\end{proof}
+
+\begin{prop}\label{prop:clean}
+For a single tree, $Rq_!K$ is perverse intermediate
+extension of an irreducible shifted local system from
+a dense open of $Q$. In particular the monodromy on
+$W_{ub}$ as the constants vary is irreducible. The same
+conclusions hold for forests.
+\end{prop}
+\begin{proof}
+Recall the incidence transform on an $n$-dimensional
+space $E$,
+\[
+  \FT_E P= Rb_!a^*P[n-1],\qquad
+       E\xleftarrow{a}\{(x,\alpha):\alpha(x)=1\}
+                    \xrightarrow{b} E^\vee .
+\]
+On complexes homogeneous with nontrivial radial Kummer
+character this is an equivalence reversing that character,
+exact on perverse sheaves, by \cite[Section 4]{Diag}.
+The proof uses the affine bounds and vanishing along
+punctured radial lines in the boundary of the incidence
+and in the double transform. For the present coordinate
+system the radial character is nontrivial by the root
+condition. Substitution in the incidence gives
+\[
+       \FT_Q(Rq_! K)=\iota^*\FT_{\C^m}(K)[-d].
+\]
+Indeed the equation is $\alpha(qx)=1$ and the dimensions
+of the two spaces differ by $d$. The coordinate transform
+is the extension by zero of the inverse coordinate system
+shifted by $m$ \cite[Section 5]{Flag}. On the torus this
+follows by scaling the variables in the incidence, with
+a one-dimensional integral on $\sum x_i=1$. Simplicity
+and the nonzero coordinate characters give the extension.
+Thus Lemma~\ref{lem:dual} makes the displayed right hand
+side simple perverse, since the net shift is $\dim Q$.
+
+By inversion, $Rq_! K$ is simple perverse in the twisted
+equivariant category. There is a nonzero general stalk by
+compactly supported base change: a translate of $\im A$
+gives exactly the stated affine complement, with positive
+rank by \eqref{eq:bin}. We recall why ordinary irreducibility
+on a dense open follows. On a scalar-stable dense open of
+local constancy any subsystem inherits the twisted
+equivariance, since the two transported subsystems on
+the product with $\C^\times$ agree along the identity.
+Its intermediate extension would give a subobject, as
+the canonical maximal boundary subobject and quotient
+themselves inherit equivariance and are zero. Equivalently
+one can use extension by zero from a scalar-stable
+principal open and take the perverse image. Thus the
+local system is irreducible.
+
+The family on the constants is pulled back by $q$,
+with a shift, by identifying the fiber with
+$x\mapsto Ax+z$. The quotient projection has a linear
+section and connected affine fibers. Restricting further
+to a dense Zariski open preserves irreducibility since
+it induces a surjection of fundamental groups of smooth
+connected varieties. For a forest the direct image is the
+exterior product of those for its trees. The exterior
+product is the intermediate extension from the product
+open, by the perverse stalk and costalk conditions. The
+tensor representation of the product of the fundamental
+groups is irreducible by the matrix algebra theorem for
+irreducible complex representations. This also handles
+forests with trivial \emph{total} radial character.
+\end{proof}
+
+\begin{prop}\label{prop:relative}
+Fix a nonempty antichain $B$. Project $X$ to the tower
+$S$ on the vertices outside $\bigcup_{v\in B} I_v$.
+Allow $S$ to be a point. For general constants the direct
+image of $\C_X[d]$ in character $ub$ is a perverse
+intermediate extension from a dense open of $S$.
+\end{prop}
+\begin{proof}
+Write $S^o$ for the affine complement of the earlier
+hyperplanes on the retained variables $x'$. The omitted
+variables $x''$ have dimension $l=\sum_{v\in B} D_v$.
+On this open the omitted blocks of forms are
+\[
+                   A' x'' + Cx'+z',
+\]
+where $A'$ is the matrix of the omitted forest and $z'$
+consists of the omitted constants. Use $q',Q',K'$ for
+the quotient, space and coordinate system of that forest.
+Compact support base change expresses the desired complex
+on $S^o$ as the pullback of $Rq'_!K'$ along
+$x'\mapsto q'(Cx'+z')$, tensored by the earlier Kummer
+system and shifted by $\dim S-\dim Q'$. This uses the
+description by extension by zero on $T$.
+
+For general $z'$ this map is transverse to an adapted
+finite algebraic Whitney stratification. Indeed variation
+of $z'$ is surjective on the target at every point,
+so generic smoothness on the inverse images of the strata
+gives the assertion. The same argument applies on the
+relative complement with retained constants varying.
+The shifted pullback of the intermediate extension of
+Proposition~\ref{prop:clean} is an intermediate extension
+by transverse restriction to the graph after smooth
+pullback \cite[Proposition 2.27 and Example 2.28]{MS}.
+Tensoring by a local system preserves the assertion.
+There is a dense open mapping to the open of local
+constancy, again by the free constants.
+
+Finally $U$ maps to $S^o$ and the tower map to $S$ is
+proper. Composing either the $!$ or the $*$ description
+of the character complex on the tower shows the extension
+from $S^o$ to be clean. The two one-sided perverse bounds
+and absence of boundary subobjects and quotients follow.
+\end{proof}
+
+\section{Simultaneous support}
+We give the product version of the support argument.
+A joint orbit can be strictly smaller than the Cartesian
+product of the individual rational orbits.
+
+\begin{lem}\label{lem:product}
+For $i$ in a finite nonempty list, take $t_i\ge l_i+2$
+spanning forms on $\C^{l_i+1}$ and the simultaneous
+projective root cover of the hyperplane complement. Let
+$P_i$ be a smooth projective equivariant compactification
+of the open cover. Let $b_i$ be a full-support character
+of total sum zero modulo $N$ on the $t_i$ forms. Assume
+the cohomology in its orbit on $P_i$ is concentrated in
+degree $l_i$ and is obtained from compact supports on
+the open. Put $l=\sum l_i$ and
+\[
+  a=\max\left(0,\min_u\sum_i
+       \left(l_i+1-\sum_j\frac{\ft{u b_{i,j}}_N}{N}\right)\right).
+\]
+Then the phase projector in cohomology on $\prod P_i$
+for the orbit of the tuple $(b_i)_i$ is represented by
+an algebraic endomorphism with target projection of
+dimension at most $l-a$, with rational coefficients.
+\end{lem}
+\begin{proof}
+For $a=0$ use the phase graphs. Otherwise begin with
+general-position tuples in each factor. Use the smooth
+projective root covers in this case. Put
+$r_i=t_i-2,\ h_i=r_i-l_i,\ r=\sum r_i,\ h=\sum h_i$.
+Let $F_i$ be the Fermat hypersurface of dimension $r_i$
+and degree $N$, and $Q_i$ the root cover for the Gale
+dual plane, of dimension $h_i$. In dimension zero use
+the finite cover of a point. By the perfect Gale pairing
+\cite[Theorem 6.1]{Gale}, as in \cite[Sections 2--3]{Diag},
+the correspondence from $F_i\times Q_i$ to $P_i$ of
+shift $-h_i$ identifies
+\[
+        H^{r_i}(F_i)_{u b_i}\otimes H^{h_i}(Q_i)_{-u b_i}
+                           \ \simeq\ H^{l_i}(P_i)_{u b_i}.
+\]
+The first factor on the left is a line of type
+$(r_i-k_i',k_i')$ for $k_i'=\sum_j\ft{u b_{i,j}}_N/N-1$.
+
+Take the rational orbit $L$ of the \emph{tensor product}
+of these lines on $F=\prod F_i$. Its last Hodge step is
+$f=\min_u\sum_i k_i'=a+h$ by negating $u$. The projector
+onto $L$ in cohomology can be written as $S R\,{}^tS$
+with $S$ of shift $f$ from a CM abelian variety or
+finite sum of them. Here are the inputs to this assertion.
+Fermat cohomology in these characters is supplied by CM
+abelian varieties, and hence so is the tensor product.
+Effective realization of $L(f)$ uses
+\cite[Theorem 3]{Abd}. The rational Hodge theorem for CM
+abelian varieties \cite[Theorem 1.1]{CM} makes the maps
+algebraic, by composing through the CM sources of the
+Fermat factors. Use the joint phase projector to make $S$
+surjective onto $L$ and zero into the complement.
+The transpose is injective there by the nondegenerate
+pairing with the opposite characters. Split both maps
+with the required twists in polarizable rational Hodge
+structures and realize the intervening map $R$ between
+the CM sources by the same theorem. This is exactly the
+splitting argument of \cite[Section 4]{Flag} with a CM
+tensor in place of one orbit of lines. For $N=2$ each
+line is the primitive difference of rulings of a quadric
+and the tensor splitting uses points.
+
+Let $C$ be the product of the Gale correspondences,
+$Q_0=\prod Q_i$ and $P$ the target phase projector.
+Then
+\[
+         P\, C\big((S R\,{}^t S)\otimes\id_{Q_0}\big)
+                             {}^t C\,P
+\]
+acts invertibly on the joint orbit and as zero elsewhere.
+Indeed on the projected source the only terms contributing
+are the displayed tensor factors with the matching
+characters and degrees. They are paired nondegenerately
+as a sum, and $C$ is an isomorphism on that sum, so its
+transpose there is also invertible. The outer portion
+$P\,C(S\otimes\id_{Q_0})$ has shift $f-h=a$. Its cycles
+have dimension $l-a$ by the correspondence convention.
+The target bound persists in a composite by refined
+intersection with support and proper pushforward.
+A rational polynomial with zero constant term, obtained
+from the characteristic polynomial on the orbit, now
+gives the required identity on the orbit.
+
+For arbitrary spanning tuples deform them simultaneously
+over one smooth pointed curve. Use the specialization
+argument of \cite[Section 4]{Flag}. To spell out why
+it applies, the open covers still form a smooth family
+and the target projector is constant on the smooth
+projective family over a punctured open. The cycles
+there spread after a finite base change if necessary.
+Close the cycles on the open relative square, take the
+special fiber cycle, and close this on $(\prod P_i)^2$.
+The target support closes over the curve in dimension
+at most $l-a+1$ without vertical components. Thus its
+special part has dimension at most $l-a$, also after
+closing from the open. Sandwich by the phase projector.
+
+The comparison with the diagonal is detected by pairing
+two compactly supported classes on the special open.
+Extend closed representatives on a relatively compact
+neighborhood of their supports by local smooth transport
+over a small disc. The pairings with the relative cycle
+and the diagonal are constant by compatibility of cycle
+classes with fiber Gysin restriction and integration with
+proper supports. They agree on the general fiber in the
+orbit, hence on the special open. The required surjection
+from compact supports holds for the joint orbit by
+K\"unneth. Poincar\'e duality then gives the assertion
+on the compactification.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:orbit}, geometric assertion]
+Take a nonempty antichain $B$ with $\min_u s_B(u)>0$.
+For the projection to $S$ in Proposition~\ref{prop:relative},
+a general fiber is a disjoint union of copies of a product
+of root covers for the subtrees $I_v$, $v\in B$. Indeed
+fixing the earlier roots gives the sheets. On the open,
+the remaining variables and forms split by subtree, with
+the constants translated by the earlier variables. The
+projective bundles over a fixed base point use the given
+parent line as a trivial line at the beginning of each
+subtree. For a general point the boundary is transverse,
+so the local root descriptions persist and give the
+stated whole fiber by normalization.
+
+For the $v$-th factor take the homogeneous forms obtained
+by adjoining infinity to the $M_v$ affine forms in
+dimension $D_v$. They span and have at least $D_v+2$
+members. Augment the subtree character by the negative
+of its sum. This gives a nonzero letter at infinity.
+The compactification in this factor satisfies the
+cohomological assumptions of Lemma~\ref{lem:product}
+by cleanness and concentration, and the total fractional
+sum including infinity is $\sum_{w\ge v}e_w$ by
+\eqref{eq:ceil}. The lemma, on each sheet, gives the
+joint orbit projector with target codimension at least
+$\min_u s_B(u)$. Sandwich with the projector for the
+full character orbit, including the earlier phases.
+The resulting action is the full orbit projector on
+the fiber since the restrictions of its characters
+to the omitted blocks all belong to the joint orbit.
+
+Apply the relative correspondence argument of
+\cite[Section 5]{Flag}. In detail, spread these cycles
+over a smooth dense open by the countable union of
+relative Hilbert schemes, stratifying by the target
+dimension bound. Equality of classes with the phase
+projector is locally constant on smooth strata by the
+cycle class on the relative square. A stratum dominates,
+so take a generically finite multisection and average
+over the sheets. Closing in $X\times_S X$ gives
+$d$-dimensional cycles with target dimension at most
+$d-\min_u s_B(u)$. Sandwich again with the full projector.
+These cycles act on the derived direct image by the
+Borel--Moore realization \cite[Section 2.2.2]{MSY}.
+On the projected summand the action is the identity
+on a dense open, hence everywhere by
+Proposition~\ref{prop:relative}, checked after complexifying.
+This proves the desired bound on global cohomology.
+The empty antichain needs only the phase graphs.
+
+One can specialize to every constant tuple in the
+connected open of smooth covers. Indeed the preceding
+argument holds for general constants, so spread again
+over the constants by the same countability argument.
+Through the desired point take a curve meeting the
+spread open. The support bound persists by closure
+over the curve and the class in this smooth projective
+family specializes to the same flat projector. Taking
+the best antichain gives $c_G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:orbit}, very general assertion]
+At a very general parameter the orthogonal rational
+projector to $M^a$, using a flat polarization, stays
+Hodge on the universal cover by the Hodge locus theorem
+\cite{CDK} for endomorphisms. The transported image
+has the same Hodge numbers. Around a loop it is still
+contained in $M^a$ and has the same dimension. Thus
+$M^a$ is invariant under full monodromy. It is also
+phase invariant. By Proposition~\ref{prop:clean} it
+contains either the entire space or zero in each
+character under consideration. Rationality forces the
+same decision on the orbit. This and \eqref{eq:bin}
+prove the assertion.
+\end{proof}
+
+\section{Cyclic covers}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Summing \eqref{eq:ones} on a subtree gives
+$M_v\equiv -1\pmod N$, because the sum of the numbers
+of children in it is one less than its number of
+vertices. The product of the affine forms has divisor
+$\sum H_{v,i}-\sum M_v E_v$. Thus the normalization
+is the cyclic cover associated with
+\[
+                 \On_T\left(\sum_v\frac{M_v+1}{N} E_v\right)
+\]
+and the section of its $N$-th power with reduced divisor
+$D$. Locally its equation is the $N$-th root of a product
+of distinct crossing parameters times a unit, normal by
+the hypersurface criterion. The projective crepant
+resolution construction of \cite[Section 6]{Flag}
+applies: in the height-one simplex in the orthant
+lattice $\{\lambda\in N^{-1}\Z^{m+|I|}:\sum\lambda_i\in\Z\}$
+use the coherent unimodular subdivision given by the
+integral levels of $N$ times the interval sums. It agrees
+on faces, and transition by torus units glues the
+relative projective toric models.
+
+The cover is $X/H$ for $H=\ker(\prod:G\to\mu_N)$.
+Every inertia generator maps to one in additive notation
+on the quotient, so $H$ acts freely in codimension one.
+The additive rational correspondence splitting of
+\cite[Theorem 1.1]{McK} applies to every projective
+crepant resolution. Apart from $H^*(X)^H$ the summands
+are the shifted invariant cohomologies of the fixed
+components of nonidentity elements, with shift given
+by age. These extra summands are algebraic, as follows.
+
+For an element of $H$ fixing a point, write it in
+the passing inertia generators. The support of this
+expression is unique even over $\Z/N$. For each
+nonempty such support $J$, the corresponding fixed locus
+is the reduced inverse image of the closed intersection
+$D_J$ of those boundary components, with the age
+constant for a fixed expression. This description
+continues across deeper strata by independence of
+the generators there. Its quotient by $H$ is $D_J$
+since inertia maps onto $G/H$ there, so $H$ is transitive
+on every point fiber, and $D_J$ is smooth. Equivalently
+use finiteness, generic degree one after quotient, and
+normality on each component.
+
+Stratify $D_J$ by the precise set of passing $E_v$,
+without removing additional hyperplanes. Cut the
+incoming edges at those vertices, using the dummy
+parent. In the component containing the dummy parent,
+all successive lines can be represented with constant
+coordinate one. The imposed hyperplane conditions are
+affine linear in its variables. In each component
+starting at a cut $v$, the initial vector lies in
+$V_v\setminus0$. Represent every descendant line of
+this component by requiring its projection onto its
+parent to be the given vector. Even at a branching
+vertex no new scaling choice is needed. Thus its
+parameters are vectors in the sum of the component's
+blocks with nonzero first block, up to one common
+scalar. The required hyperplane equations are homogeneous
+linear in these variables. Earlier variables drop out
+because the incoming projection is zero at the cut.
+Consequently the strata are products of affine spaces
+and projective linear spaces minus projective linear
+subspaces, allowing empty strata. These admit affine
+pavings by adapted coordinates. Ordering the strata
+by deeper closed intersections first and using
+Borel--Moore localization gives generation by algebraic
+cycles. Finite quotient pullback therefore supplies
+the entire invariant cohomology in question.
+
+The part invariant under all of $G$ is supplied by $T$
+and is algebraic by the bundle formula. The remaining
+$H$-invariants are the constant nonzero letters of exact
+orders $e\mid N$. For a conjugate written as $a/e$,
+$1\le a<e$, $(a,e)=1$, condition \eqref{eq:clean} holds
+and
+\[
+              s_v=D_v+1-(M_v+1)a/e .
+\]
+The unit giving $a=e-1$ minimizes all these expressions
+simultaneously. Theorem~\ref{th:orbit} gives equality
+of the two bounds and exactly \eqref{eq:order}.
+Algebraic summands in degree $2j$ have both filtrations
+full through $j$ and zero thereafter. The splittings
+are by correspondences, so both filtrations shift by
+the indicated ages and the equality follows on all
+cohomology.
+\end{proof}
+
+\section{Checks and limitations}
+For the threefold with a root and two leaves take
+\[
+       N=6,\quad d_v=(1,1,1),\quad m_v=(1,2,2),
+            \quad b_{v,i}=(1,1,4)
+\]
+with the letter constant in each block. In unit order
+$1,5$ the two leaves give $(1,0)$ and $(0,1)$,
+and the root gives $(2,0)$. Every separate minimum is
+zero but the pair gives $(1,1)$. The two polynomials
+are $2y^2,2y$. The joint support is sharp. In the
+thirteen-dimensional cyclic example in Section 1 the
+polynomial for the letter $2$ has coefficients
+$28,160,265,100$ at degrees $2$ through $5$ and zero
+elsewhere. The opposite polynomial follows by reflection.
+
+The accompanying \texttt{check\_forests.py} compares the
+truncated product \eqref{eq:bin} with the direct Euler
+calculation \eqref{eq:ec} through degree $d+1$. It
+also checks \eqref{eq:dp} against exhaustive antichains
+and the total dimension by independent inclusion--exclusion
+on $U$. Indeed selected affine hyperplanes meet for
+general constants exactly when their rows are independent,
+in which case the intersection has Euler characteristic
+one. A matching of rows to allowed columns is equivalent
+to independence by genericity. Starting at the leaves,
+match as many as possible within the current vertex
+and pass the excess to the parent. This is optimal
+since only rows of this subtree can use those columns,
+and all rows passed up have the same remaining choices.
+
+The script tests $59076$ constant-letter evaluations
+of \eqref{eq:ones} on forests up to four vertices.
+In $851$ inputs the best antichain beats every single
+vertex and zero. For $15428$ evaluations of blockwise
+letters in the other tests, $858$ inputs have $c_G$
+above even the sum of all positive separate minima,
+and $722$ have $c_H>c_G$. The counts of evaluations
+include the different units. A gap only concerns these
+particular supports. It gives no counterexample to GHC.
+The checks do not establish the geometric ingredients.
+These are research arguments without a priority claim,
+and the conjecture for arbitrary smooth projective
+varieties remains open.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Abd} S. Abdulali, \emph{Hodge structures of CM-type},
+Theorems 3 and 4. \arx{math/0601052}.
+\bibitem{Bud} N. Budur, \emph{Hodge spectrum of hyperplane
+arrangements}, Theorems 3.5 and 5.9. \arx{0809.3443v2}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{MSY} D. Maulik, J. Shen and Q. Yin, \emph{Perverse
+filtrations and Fourier transforms}, Section 2.2.
+\arx{2308.13160v3}.
+\bibitem{MS} L. Maxim and J. Sch\"urmann, \emph{Constructible sheaf
+complexes in complex geometry and applications}, Handbook of Geometry
+and Topology of Singularities III, Springer (2022), 679--791.
+\arx{2105.13069}.
+\bibitem{Gale} OpenAI, \emph{Abelian covers, Gale
+correspondences, and the Hodge conjecture for powers},
+6 October 2026, Proposition 3.3, Sections 5 and 6.
+\href{https://github.com/openai/math/blob/main/preprints/Abelian-covers-Gale-correspondences-and-the-Hodge-conjecture-for-powers-October-6-2026/paper.pdf}{Preprint}.
+\bibitem{CM} OpenAI, \emph{The rational Hodge conjecture for
+CM abelian varieties}, 6 October 2026, Theorem 1.1.
+\href{https://github.com/openai/math/blob/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026/paper.pdf}{Preprint}.
+\href{https://github.com/openai/math/blob/main/lean/docs/032.md}{Scope of the formalization}.
+\bibitem{Diag} \emph{The generalized Hodge conjecture for
+diagonal complete intersections}, companion research note,
+30 December 2026, Sections 2--5.
+\href{https://github.com/autonomy414941/truth-mines/blob/db6676bf9dbc7c7f6b043676d59cbae925ae2586/papers/ghc-diagonal-covers/main.tex}{Source}.
+\bibitem{McK} \emph{Coniveau on projective crepant resolutions
+of abelian quotients}, companion research note, 30 December
+2026, Theorem 1.1 and Section 7.
+\href{https://github.com/autonomy414941/truth-mines/blob/ba36bb463dc6cd04a2da227ee658580218add74b/papers/ghc-abelian-resolutions/main.tex}{Source}.
+\bibitem{Flag} \emph{Hodge coniveau of flag arrangements
+and cyclic covers}, companion research note, 30 December 2026,
+Sections 4--6.
+\href{https://github.com/autonomy414941/truth-mines/blob/865e573a97e6e872dca106a5749a7e7967b70212/papers/ghc-flag-covers/main.tex}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
