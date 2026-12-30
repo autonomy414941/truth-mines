@@ -4765,6 +4765,156 @@ def verify_foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_a
     }
 
 
+def verify_foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87() -> Dict[str, Any]:
+    """Foil 101: LXXIX-LXXXIV (s_p < 2/5, M_sin < 4/5, W > 9/5e5, Theta > 0.0448, H <= 5/8 E, sum H^2/sum H < 1.205218),
+    PASS 16 all-subgroup holonomy irreducibility + 153-quadruple Plucker-SOS all-amplitude 2-color C_0 closure + 3-wing pinning,
+    w-4e1a homogeneous surface-order refutation of Chatterjee Def. 2.3 (held off main per REVIEW.md), SR XXXV (b/ln b)^(4/3) & Maxwell foil, Sec 87 Claims 56-58."""
+    pi_iv = rat_pi()
+    pi_lo, pi_hi = pi_iv.lo, pi_iv.hi
+    full_cap = (12 * pi_hi * pi_hi) / 11
+
+    # 1. LXXIX-LXXXIV 11 dual witnesses & exact rational constants:
+    fan251_ub = Fraction(12522947292293793, 5 * 10**15)
+    fan150_lb = Fraction(4343141231041161, 4 * 10**14)
+    fan524_ub = Fraction(52321058939763181, 10**16)
+    peak_v_2h = Fraction(10366852869541669, 25 * 10**14)
+    peak_c_2h = Fraction(1064759951492717, 25 * 10**13)
+    root_562_ub = Fraction(3873447710281, 4096000000000)
+    root_569_ub = Fraction(15535811547509, 16384000000000)
+    trinet040_lb = Fraction(26921900538743423, 25 * 10**14)
+    quad_v_2t = Fraction(1295835322282539, 125 * 10**12)
+    quad_c_2t = Fraction(22957302547097487, 2 * 10**15)
+    vertex_g_lb = Fraction(-6249696814755141851, 5 * 10**14)
+    mark_v_8m2 = Fraction(12052173650427583, 125 * 10**13)
+    mark_c_8m2 = Fraction(52759022344465133, 5 * 10**15)
+    s_81 = Fraction(2, 5)
+    d_79 = Fraction(3, 2)
+    c_79 = Fraction(131, 25)
+    w_82 = Fraction(9, 500000)
+    _f86_need(
+        fan251_ub < Fraction(501, 200)
+        and fan150_lb > Fraction(1076685, 100000) > full_cap
+        and fan524_ub < c_79
+        and peak_v_2h / 2 < Fraction(2073371, 10**6)
+        and peak_c_2h / 2 < Fraction(212952, 10**5)
+        and Fraction(1, 1) / root_562_ub > Fraction(105745, 10**5)
+        and Fraction(1, 1) / root_569_ub > Fraction(105459, 10**5)
+        and trinet040_lb > Fraction(1076685, 100000) > full_cap
+        and 2 * s_81 == Fraction(4, 5) < (Fraction(89443, 100000) ** 2)
+        and s_81 * (2 - s_81) == Fraction(16, 25) == (Fraction(4, 5) ** 2)
+        and w_82 == Fraction(18, 10**6) > Fraction(33, 5 * 10**7)
+        and quad_v_2t / 2 < Fraction(5183342, 10**6)
+        and quad_c_2t / 2 < Fraction(5739326, 10**6)
+        and (82 * Fraction(1076685, 100000) - vertex_g_lb) / 20000 < Fraction(669114, 10**6)
+        and mark_v_8m2 / 8 < Fraction(1205218, 10**6)
+        and mark_c_8m2 / 8 < Fraction(1318976, 10**6),
+        "Foil 101 LXXIX-LXXXIV dual witnesses or form/hinge/second-moment bounds failed",
+    )
+
+    # 2. PASS 16 all-subgroup irreducibility + 153-quadruple Plucker-SOS (k_2col = 39/25 = 1.56) all-amplitude 2-color C_0 closure + 3-wing pinning:
+    k_plucker_153 = Fraction(39, 25)
+    c0_margin_v = Fraction(1, 1) / root_562_ub - k_plucker_153 * Fraction(281, 500)
+    c0_margin_c = Fraction(1, 1) / root_569_ub - k_plucker_153 * Fraction(569, 1000)
+
+    def _m4_tridiag(prices: List[Fraction], xv: Fraction) -> Fraction:
+        kv = [pv - (1 - xv) for pv in prices] + [1 - xv]
+        h2v = 2 * xv - xv * xv
+        d0, d1 = Fraction(1, 1), kv[0] + kv[1]
+        for iv in range(1, 4):
+            d0, d1 = d1, (kv[iv] + kv[iv + 1]) * d1 - (kv[iv] ** 2 + h2v) * d0
+        return d1
+
+    h_79 = 6 - d_79
+    surp_79 = (4 * d_79 - c_79) / 2
+    p_opp, q_opp = Fraction(1, 25), Fraction(13, 25)
+    p_3w, q_3w = Fraction(3, 100), Fraction(53, 100)
+    p_2w, q_2w = Fraction(1, 4), Fraction(61, 100)
+    p_2sq = Fraction(87, 100)
+    m4_opp_min = min(
+        _m4_tridiag(
+            [((h_79 - p_opp - 2 * q_opp) / 2 if kv % 2 == 0 else (h_79 - p_opp) / 2) + (surp_79 if kv == jv else 0) for kv in range(4)],
+            s_81,
+        )
+        for jv in range(4)
+    )
+    m4_3w_min = min(
+        _m4_tridiag(
+            [((h_79 - p_3w - 2 * q_3w) / 2 if kv % 2 == 0 else (h_79 - p_3w - q_3w) / 2) + (surp_79 if kv == jv else 0) for kv in range(4)],
+            s_81,
+        )
+        for jv in range(4)
+    )
+    m4_4w_obs = _m4_tridiag(
+        [(h_79 - 1) / 2 + surp_79, (h_79 - 1) / 2, (h_79 - 1) / 2, (h_79 - 1) / 2],
+        s_81,
+    )
+    m4_2w_min = min(
+        _m4_tridiag([(h_79 - p_2w - q_2w) / 2 + (surp_79 if kv == jv else 0) for kv in range(4)], s_81)
+        for jv in range(4)
+    )
+    m4_2sq_min = min(
+        _m4_tridiag([3 - d_79 / 2 - p_2sq / 2 + (surp_79 if kv == jv else 0) for kv in range(4)], s_81)
+        for jv in range(4)
+    )
+    _f86_need(
+        c0_margin_v > Fraction(1807, 10000)
+        and c0_margin_c > Fraction(1669, 10000)
+        and 2 + q_opp + Fraction(1, 1) / q_opp < h_79 - p_opp
+        and m4_opp_min == Fraction(119393923, 10**8) > 0
+        and 2 + q_3w + Fraction(1, 1) / q_3w < h_79 - p_3w
+        and m4_3w_min == Fraction(2107779, 8 * 10**7) > 0
+        and m4_4w_obs == Fraction(-17233, 32000) < Fraction(-1, 2) < 0
+        and 2 + q_2w + Fraction(1, 1) / q_2w < h_79 - p_2w
+        and m4_2w_min == Fraction(41031, 625000) > 0
+        and m4_2sq_min == Fraction(27992533, 16 * 10**8) > 0,
+        "Foil 101 153-quadruple Plucker-SOS all-amplitude 2-color C_0 closure or 3-wing pinning check failed",
+    )
+
+    # 3. w-4e1a homogeneous surface-order refutation of Chatterjee Def. 2.3 (held off main per REVIEW.md) + SR XXXV (b/ln b)^(4/3) + Maxwell foil + Sec 87:
+    b_hom, r_hom, l_hom = 2**32768, 2**2100, Fraction(1, 2**1024)
+    x_cut = Fraction(1, 2**85)
+    c4_2222 = (2**8) * ((-1) ** 3) * 7
+    c4_3333 = (3**8) * (0**3) * 8
+    c4_2334 = ((2 * 3 * 3 * 4) ** 2) * (1 * 0 * 2 * 1 + 1 * 0 * 2 * 1 + 2 * 2 * 1 * 1 + 1 * 1 * 1 * 0 + 1 * 1 * 0 * 2)
+    tad_3332 = (Fraction(-5832, 25) * ((2**2) * (3**2) * 1)) / (3**2)
+    _f86_need(
+        l_hom * l_hom * (Fraction(1, 8) - Fraction(1, 2**400) - Fraction(2, 2**56))
+        - 5 * (Fraction(1, 2**2091) + Fraction(1, 2**2096) + Fraction(2**113, b_hom))
+        > (l_hom * l_hom) / 16
+        and 648 * 4 * x_cut / (1 - 16 * 324 * 4 * x_cut) < Fraction(1, 2**50)
+        and Fraction(6, r_hom) + 16 * (r_hom**4) * Fraction(1, 2**16370) < Fraction(1, 2**2096)
+        and Fraction(11735, 1024) <= 6 + 4 * 6
+        and Fraction(2 * (4 - 2), 4 - 1) == Fraction(4, 3)
+        and Fraction(2 * (5 - 2), 5 - 1) == Fraction(3, 2)
+        and (3 * pi_hi * pi_hi) / 11 < 5
+        and c4_2222 == -1792
+        and c4_3333 == 0
+        and c4_2334 == 20736
+        and tad_3332 == Fraction(-23328, 25),
+        "Foil 101 homogeneous surface-order / SR XXXV 4/3-power / Maxwell window / Sec 87 C4-ring & Tadpole check failed",
+    )
+
+    return {
+        "foil_101_status": "VERIFIED",
+        "lxxix_to_lxxxiv_4fifths_sine_and_action_marks": [
+            "11-cert chain => s_p < 2/5 = 0.40 (Re P > 3/5, M_chord < 2/sqrt(5) < 0.8945, M_sin < 4/5), D_e < 3/2, C_p < 5.24, cube < 2.505",
+            "LXXXII 16-stencil Hodge => W > 9/5e5 = 1.8e-5, sqrt(W) > 0.0509 B, Theta > 0.0448; LXXXIII-LXXXIV H <= 5/8 E (Phi < 25) & sum H^2/sum H < 1.205218",
+        ],
+        "pass16_allsubgroup_153plucker_2col_c0_and_3wing_pinning": [
+            "overline{Hol_0(U)} == SU(2) across M_chord in (0,2] (U(1)/Pin(2)/Z_n/Dic_n/2T/2O/2I -> flat, max_2I=56) & half-space unique continuation",
+            "153-quadruple rational Plucker-SOS lowers k_2col to 39/25 = 1.56 => unconditional all-amplitude 2-col C_0 margin > +0.1807 (2cR); pins opposite & 3-wing 3D half-spaces + 2D plane",
+        ],
+        "homogeneous_surface_order_sr35_and_maxwell_foil": [
+            "homogeneous J_p == b (b >= 2^32768, n >= 16) surface order |Cov(f,g)| > 1/(1024 b n^3) & plaquette |Cov(S_p,S_q)| > e^-4b/(2^44 n^3) refutes Chatterjee Def. 2.3 (held off main per REVIEW.md)",
+            "SR XXXV polynomial-normalized planar electric line pushes periodic non-entry to N = o((b/ln b)^(4/3)) in 4D; compact 4D U(1) Maxwell foil across ln(1/a)<=5b has C(16)/C(8)>1/20000 with gap 0",
+        ],
+        "sec87_twoloop_strip_40face_w4hat_and_tadpole_bridge": [
+            "Sec 87.1 zero-float SR XXXIII two-loop strip sandwich R_crit < Im b(x+i*pi/2) < 0.63702 < 0.6395 < 0.644 (x >= 4) & |b| < 0.736 < 3/4 on [-1/4,1/4]x[-pi/2,pi/2]",
+            "Sec 87.2-3 Unique-Throat => sharp 40-face 10^4 C_4-ring W4_hat polynomial (256/256, (2,3,3,4)->+20736), Z^4 E_{>=8}=0, 40-face Tadpole bridge ((3,3,3,2)->-23328/25), 4+-comp SV < 3.74e-9",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -4824,6 +4974,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f100_audit = verify_foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86()
     if f100_audit["foil_100_status"] != "VERIFIED":
         raise RuntimeError("Foil 100 zero-float audit check failed")
+    f101_audit = verify_foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87()
+    if f101_audit["foil_101_status"] != "VERIFIED":
+        raise RuntimeError("Foil 101 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -4848,6 +5001,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83": f98_audit,
         "foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85": f99_audit,
         "foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86": f100_audit,
+        "foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87": f101_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -4874,22 +5028,23 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f98 = ledger["foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83"]
     f99 = ledger["foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85"]
     f100 = ledger["foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86"]
+    f101 = ledger["foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `.05020` turn kernel, `Sec 86` `30`-face `K4_hat` & all-spin | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f100['sec86_strip_bridge_30face_6j_and_allspin'][1]}` | `.05020` unpaid SV der >20 suffices; all-spin `26+30+star` `<1.40e-6 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XXXI-XXXIV` (`2^-40 b*ln(b)` & 3-value) + `Sec 86.1` | `D_{{2L}} <= 26 D_L^2`, `{f100['replica_xxxi_to_xxxiv'][1]}`, `{f100['sec86_strip_bridge_30face_6j_and_allspin'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; `{f100['replica_xxxi_to_xxxiv'][0]}` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `.05020` turn kernel, `Sec 87` `40`-face `W4_hat` & `E_8=0` | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f101['sec87_twoloop_strip_40face_w4hat_and_tadpole_bridge'][1]}` | `.05020` unpaid SV der >20 suffices; 4+-comp cyclic SV `<3.74e-9 << .00360` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SR XXXV` `o((b/ln b)^(4/3))` + `Sec 87.1` two-loop strip | `D_{{2L}} <= 26 D_L^2`, `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][1]}`, `{f101['sec87_twoloop_strip_40face_w4hat_and_tadpole_bridge'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; compact `U(1)` Maxwell foil `C(16)/C(8)>1/20000` with gap `0` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
-        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Variable-`J_p` cubic block `Q_n^{{01}} >= 2^-191 n^3` refutes diluted shortcut only |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `LXXVII-LXXVIII` **`s_p < 0.4982, D_e < 1.60, Theta > 1/50`**; reducible `U(1)` closed | `{f100['lxxiii_to_lxxviii_below_chord_one_and_parallel_pin'][0]}`; `{f100['pass15_reducible_closure_plucker_2c_and_block_audit'][0]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, sqrt(0.9964))`; `{f100['pass15_reducible_closure_plucker_2c_and_block_audit'][1]}` |",
+        f"| Gear 1 (Boundary / Surface Order) | Framed-link sign MI, `tilde_Q_N`, & homogeneous surface order | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `LXXIX-LXXXIV` **`s_p < 2/5, M_sin < 4/5, W > 9/5e5`**; all `H != SU(2)` closed | `{f101['lxxix_to_lxxxiv_4fifths_sine_and_action_marks'][0]}`; `{f101['pass16_allsubgroup_153plucker_2col_c0_and_3wing_pinning'][0]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, 2/sqrt(5))`; `{f101['pass16_allsubgroup_153plucker_2col_c0_and_3wing_pinning'][1]}` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)

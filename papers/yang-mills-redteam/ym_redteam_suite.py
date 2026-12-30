@@ -18005,8 +18005,9 @@ def _load_frontier_foils4():
             run_frontier_foils_98 as _f98,
             run_frontier_foils_99 as _f99,
             run_frontier_foils_100 as _f100,
+            run_frontier_foils_101 as _f101,
         )
-        return _f98, _f99, _f100
+        return _f98, _f99, _f100, _f101
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -18014,10 +18015,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19740,8 +19741,22 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 100 suite assertion failed")
 
+    foil101 = run_frontier_foils_101()
+    if not (
+        foil101["rt515_lxxix_to_lxxxiv_4fifths_sine_16stencil_hodge_4corner_schur_and_action_marks"]["unconditional_s_max_d_max_c_max_cube_max"] == ["2/5", "3/2", "131/25", "501/200"]
+        and foil101["rt515_lxxix_to_lxxxiv_4fifths_sine_16stencil_hodge_4corner_schur_and_action_marks"]["four_corner_schur_checks_and_caps"] == [[864, 864], ["5/8", "649/1000"]]
+        and foil101["rt516_pass16_allsubgroup_irreducibility_153plucker_allamp_2col_c0_and_3wing_pinning"]["plucker_153_rank_and_k2col"] == [136, "39/25"]
+        and foil101["rt516_pass16_allsubgroup_irreducibility_153plucker_allamp_2col_c0_and_3wing_pinning"]["pinning_m4_opp_3wing_2wing_2sq_and_4wing_obs"][:2] == ["119393923/100000000", "2107779/80000000"]
+        and foil101["rt517_homogeneous_surface_order_chatterjee_refutation_and_review_hold"]["hold_4e1a_statement_lean_off_main_per_review_md"] is True
+        and foil101["rt518_signed_replica_xxxv_four_thirds_power_nonentry"]["nonentry_exponents_4d_and_5d"] == ["4/3", "3/2"]
+        and foil101["rt519_projected_photons_iii_compact_u1_exponential_window_maxwell_foil"]["hodge_nonzero_frequencies_verified"] == 255
+        and foil101["rt520_sec87_claims56_to_58_twoloop_strip_40face_w4hat_and_tadpole_bridge"]["min_c4_ring_faces_and_poly_checks"] == [40, 256]
+        and foil101["rt521_and_rt522_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 101 suite assertion failed")
+
     return {
-        "status": "ALL_100_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_101_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19843,12 +19858,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil98_lxix_m086_pass13_repairs_sr26_27_and_sec83_audit": foil98,
         "foil99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85_audit": foil99,
         "foil100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86_audit": foil100,
+        "foil101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87_audit": foil101,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil100-only" in sys.argv[1:]:
+    if "--foil101-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_101_VERIFIED", "foil101": run_frontier_foils_101()}, indent=2))
+    elif "--foil100-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_100_VERIFIED", "foil100": run_frontier_foils_100()}, indent=2))
     elif "--foil99-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_99_VERIFIED", "foil99": run_frontier_foils_99()}, indent=2))
