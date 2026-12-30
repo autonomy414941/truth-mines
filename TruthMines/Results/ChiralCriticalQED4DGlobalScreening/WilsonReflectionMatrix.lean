@@ -148,9 +148,9 @@ private theorem wilson_reflectHop (α μ : Fin 4) (U : Link4D L → ℂ)
           _ = _ := by rw [negativeSpin_minus_entry, ite_eq_right hμ]
       · simp [h]
 
+omit [∀ μ, NeZero (L μ)] in
 /-- Entrywise exact reflection on the actual Wilson matrix in the
 chosen spin basis. -/
-omit [∀ μ, NeZero (L μ)] in
 theorem wilsonSpinMatrix_reflect_entry (α : Fin 4) (κ : ℝ) (U : Link4D L → ℂ)
     (x y : Site4D L) (i j : Fin 4) :
     negativeSpinPhase i * wilsonSpinMatrix (axisGamma α) κ U
