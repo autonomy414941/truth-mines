@@ -11,13 +11,14 @@ public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 
 Formal specification on `ℝ⁵` (`E := Fin 5 → ℝ`) of smooth (`C^∞`, non-analytic) five-dimensional
 pure-vacuum (`Ric(g) = 0`) local Killing-collar Hawking rigidity across the entire positive-spin
-extremal `S³` Myers–Perry horizon branch (`a > 0, b > 0`, including equal spins, subcritical spins,
-critical `(a + b)² = 36 a b`, and arbitrarily supercritical `(a + b)² > 36 a b` where radial-only
-Carleman pseudoconvexity fails and the physical rational `1 : 1` Hopf resonance `Ω₁ = Ω₂` lies
-outside `#1868`). The unknown metric `g : E → Matrix I I ℝ` may depend arbitrarily on all five
-coordinates `(v, x₁, x₂, x₃, x₄)` subject to `stationary_isometry` (`T = ∂_v + Ω Z` Killing, with
-no `∂_v g = 0` assumption, no real analyticity, no off-horizon biaxiality, and no vanishing of
-higher transverse `r`-jets assumed at entry).
+extremal `S³` Myers–Perry horizon branch (`a > 0, b > 0`, including the rational `1 : 1` Hopf
+resonance `Ω₁ = Ω₂ = 1 / (a + b)` of every regular asymptotically flat extremal 5D Myers–Perry
+black hole, excluded by the irrationality hypothesis of `#1868`, as well as arbitrarily high spin
+ratios `(a + b)² ≥ 36 a b` where `d_MP² ≥ 8 / 9` defeats fixed-rate radial polynomial Carleman
+weights). The unknown metric `g : E → Matrix I I ℝ` may depend arbitrarily on all five coordinates
+`(v, x₁, x₂, x₃, x₄)` subject to `stationary_isometry` (`T = ∂_v + Ω Z` Killing, with no `∂_v g = 0`
+assumption, no real analyticity, no off-horizon biaxiality, and only `v = 0` leading section/twist
+matching on `horizon`).
 -/
 
 @[expose] public section
@@ -102,16 +103,15 @@ def reference (a b : ℝ) : MetricField := fun x i j =>
     (l0 / u) * awbw i * awbw j
 
 /-- Smooth 5D pure-vacuum (`Ric(g) = 0`) stationary degenerate Gaussian-null collar on `collar r₀`
-whose leading intrinsic horizon cross-section metric and radial twist 1-form on `horizon` match the
-extremal Myers–Perry horizon data `(a, b)`, allowing full `(v, X)`-dependence off `horizon` subject
-to `stationary_isometry`, with no assumption on `∂_r² g_{00}|_H` or on any higher transverse
-`r`-jets and no off-horizon rotational symmetry hypothesis. -/
+whose leading intrinsic horizon cross-section metric and radial twist 1-form on the initial slice
+`{x ∈ horizon | x 0 = 0}` match the extremal Myers–Perry horizon data `(a, b)`, allowing full
+`(v, X)`-dependence off `horizon` subject to `stationary_isometry`, with no assumption on
+`∂_v q|_H`, `∂_r² g_{00}|_H`, or higher transverse `r`-jets and no off-horizon rotational symmetry. -/
 structure ExtremalMPHorizonCollarVacuum (a b Ω r₀ : ℝ) (g : MetricField) : Prop where
   rad_pos : 0 < r₀
   rad_lt_one : r₀ < 1
   smooth : ∀ i j, ContDiffOn ℝ ∞ (fun x => g x i j) (collar r₀)
   symmetric : ∀ x ∈ collar r₀, (g x).IsSymm
-  determinant : ∀ x ∈ collar r₀, (g x).det < 0
   section_spacelike : ∀ x ∈ collar r₀, ∀ w : E, w 0 = 0 →
     (∑ k : Fin 4, radialDir x k.succ * w k.succ = 0) → w ≠ 0 → 0 < form (g x) w w
   stationary_isometry : ∀ s, ∀ x ∈ collar r₀, ∀ u v,
@@ -123,26 +123,22 @@ structure ExtremalMPHorizonCollarVacuum (a b Ω r₀ : ℝ) (g : MetricField) : 
   horizon_null : ∀ x ∈ horizon, g x 0 0 = 0
   horizon_orthog : ∀ x ∈ horizon, ∀ w : E, w 0 = 0 →
     (∑ k : Fin 4, radialDir x k.succ * w k.succ = 0) → form (g x) (e 0) w = 0
-  non_expanding : ∀ x ∈ horizon, ∀ u w : E, u 0 = 0 → w 0 = 0 →
-    (∑ k : Fin 4, radialDir x k.succ * u k.succ = 0) →
-    (∑ k : Fin 4, radialDir x k.succ * w k.succ = 0) →
-      D 0 (fun y => form (g y) u w) x = 0
   zero_surface_gravity : ∀ x ∈ horizon, radialDeriv (fun y => g y 0 0) x = 0
-  section_metric_match : ∀ x ∈ horizon, ∀ u w : E, u 0 = 0 → w 0 = 0 →
+  section_metric_match : ∀ x ∈ horizon, x 0 = 0 → ∀ u w : E, u 0 = 0 → w 0 = 0 →
     (∑ k : Fin 4, radialDir x k.succ * u k.succ = 0) →
     (∑ k : Fin 4, radialDir x k.succ * w k.succ = 0) →
       form (g x) u w = form (reference a b x) u w
-  twist_match : ∀ x ∈ horizon, ∀ w : E, w 0 = 0 →
+  twist_match : ∀ x ∈ horizon, x 0 = 0 → ∀ w : E, w 0 = 0 →
     (∑ k : Fin 4, radialDir x k.succ * w k.succ = 0) →
       radialDeriv (fun y => form (g y) (e 0) w) x =
         radialDeriv (fun y => form (reference a b y) (e 0) w) x
 
-/-- **Main Theorem**: For every positive spin pair `a > 0, b > 0` (including the entire
-supercritical regime `(a + b)² ≥ 36 a b`) and every nonzero horizon angular velocity `Ω ≠ 0`
-(in particular the physical extremal Myers–Perry value `Ω = -1 / (a + b)`), every smooth 5D
-pure-vacuum metric satisfying `ExtremalMPHorizonCollarVacuum a b Ω r₀ g` is invariant under the
-effective `2π`-periodic `U(1)` Hopf isometry flow `hopfFlow` on a two-sided open subcollar
-`collar ε` (`0 < ε ≤ r₀`), making `e 0 = ∂_v` a Killing generator of the degenerate Killing horizon. -/
+/-- **Main Theorem**: For every positive spin pair `a > 0, b > 0` (including the rational `1 : 1`
+Hopf resonance and high spin ratios `(a + b)² ≥ 36 a b`) and every nonzero horizon angular velocity
+`Ω ≠ 0` (in particular `Ω = -1 / (a + b)`), every smooth 5D pure-vacuum metric satisfying
+`ExtremalMPHorizonCollarVacuum a b Ω r₀ g` is invariant under the `2π`-periodic `U(1)` Hopf
+isometry flow `hopfFlow` on a two-sided open subcollar `collar ε` (`0 < ε ≤ r₀`), making `e 0 = ∂_v`
+a Killing generator of the degenerate Killing horizon. -/
 def Claim.smoothCollarRigidity : Prop :=
   ∀ (a b Ω r₀ : ℝ) (g : MetricField),
     0 < a → 0 < b → Ω ≠ 0 →

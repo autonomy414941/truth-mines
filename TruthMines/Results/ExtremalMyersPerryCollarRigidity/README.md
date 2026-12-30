@@ -2,57 +2,65 @@
 
 Formal specification (`Statement.lean`) of smooth (`C^∞`, non-analytic) five-dimensional
 pure-vacuum (`Ric(g) = 0`) local Killing-collar Hawking rigidity across the entire positive-spin
-(`a > 0, b > 0`) extremal `S³` Myers–Perry horizon branch, including the rational `1 : 1` Hopf
-resonance `Ω₁ = Ω₂ = 1 / (a + b)` of every regular asymptotically flat extremal 5D Myers–Perry
-black hole and the arbitrarily supercritical spin regime `(a + b)² ≥ 36 a b`.
+(`a > 0, b > 0`) extremal `S³` Myers–Perry horizon branch, covering the physical rational `1 : 1`
+Hopf resonance `Ω₁ = Ω₂ = 1 / (a + b)` of every regular asymptotically flat extremal 5D Myers–Perry
+black hole as well as arbitrarily high spin ratios `(a + b)² ≥ 36 a b`.
 
 ## Scope and Claim
 
 `Claim.smoothCollarRigidity` asserts that for every `a > 0`, `b > 0`, and `Ω ≠ 0`, every smooth 5D
 pure-vacuum Lorentzian metric `g : E → Matrix I I ℝ` on `collar r₀ = {x | 1 - r₀ < rho4 x < 1 + r₀}`
-satisfying `ExtremalMPHorizonCollarVacuum a b Ω r₀ g`—allowing full `(v, x₁, x₂, x₃, x₄)`
-traveling-wave dependence off `horizon` subject to `stationaryFlow Ω s` isometry (`T = ∂_v + Ω Z`
-Killing, with no `∂_v g = 0` shortcut, no real analyticity, no off-horizon biaxiality, and no
-higher-order radial jet hypothesis on `horizon`)—is invariant under the `2π`-periodic `U(1)` Hopf
-isometry flow `hopfFlow` on a two-sided open subcollar `collar ε` (`0 < ε ≤ r₀`).
+satisfying `ExtremalMPHorizonCollarVacuum a b Ω r₀ g`—matching only the 0-th order section metric
+`γ_MP(a, b)` and 1-st order radial twist `h_MP(a, b)` on the single initial slice
+`{x ∈ horizon | x 0 = 0}` while allowing full `(v, x₁, x₂, x₃, x₄)` traveling-wave dependence off
+`horizon` subject to `stationaryFlow Ω s` isometry (`T = ∂_v + Ω Z` Killing, with no `∂_v g = 0`
+shortcut, no `∂_v q|_H = 0` or `∂_r² g_{00}|_H` hypothesis, no real analyticity, and no off-horizon
+biaxiality)—is invariant under the `2π`-periodic `U(1)` Hopf isometry flow `hopfFlow` on a
+two-sided open subcollar `collar ε` (`0 < ε ≤ r₀`), making `e 0 = ∂_v` a degenerate Killing horizon
+generator (without asserting full off-horizon `T²` symmetry or unadapted `⟨κ⟩ = 0` entry).
 
 ## Key Mathematical Ingredients
 
-1. **Perpendicular twist Mach-ratio gap across all positive spins (`a, b > 0`):** On the calibrated
-   near-horizon cylinder `r = Γ_{a,b} ρ` (`Γ_{a,b} = (a + b) u_{a,b} / 4`), the perpendicular twist
-   invariant `d_MP² = |k_⊥|_γ² / Γ_{a,b}` satisfies `1 - d_MP²(y) ≥ 4 a b / (a + b)² > 0` for all
-   `a > 0, b > 0` (even when `(a + b)² ≥ 36 a b`, e.g. `(a, b) = (49, 1)` where `d_MP² = 576 / 625 > 8 / 9`
-   defeats fixed-rate `α = 2 / 9` radial-only Carleman weights, whereas off-family spherical Case-B
-   near-horizon geometries reach `max_{S³} d² = 3 > 1` and extremal `S¹ × S²` black rings reach
-   `d_ring² = 4 / 3 > 1`).
-2. **Global pole-free Cartesian near-horizon calibration and quaternionic frame:** Normalized
-   Cartesian coordinates `n = X / rho4` cancel the `1 / (y (1 - y))` Hopf-chart singularity
-   identically in `reference a b`, and right-invariant quaternionic vector fields on `S³ ⊂ ℝ⁴`
-   commute identically with left complex `hopfFlow` multiplication.
-3. **All-order periodic Hopf jet vanishing, `|m|^{3/4}` frequency-Carleman estimate, and modulo-Hopf
-   `H²` bootstrap:** Vacuum Gaussian-null radial transport determines `∂_r² g_{00}|_H = 2 F_{0,MP}`
-   and forces `∂_r^j (1 - Π₀) g|_H = 0` for all `j ≥ 0` with zero small divisors (`s = Ω Z` is
-   periodic). Exact Gaussian-null inverse cancellation `(A_*)^{0ν} = (A_*)^{μ0} = 0`, sublinear
-   frequency-dependent Carleman weights `Φ_m(x)` (`Φ_{|∑ m_α|} ≤ Φ_n + (3 / 4) ∑_{ν ≠ i} Φ_{|m_ν|}`
-   for all `j ≥ 2`), elliptic `H²` derivative recovery for `P^♯ = P_{Ā,no-W} + C_s s²`, and 4D
-   Gagliardo–Nirenberg flatness interpolation close the nonlinear curvature–frame bootstrap on both
-   sides of `horizon`.
+1. **Scale-invariant perpendicular twist gap across all positive spins (`a, b > 0`):** On the
+   calibrated near-horizon cylinder `r = Γ_{a,b} ρ` (`Γ_{a,b} = (a + b) u_{a,b} / 4`, normalized to
+   Kunduri–Lucietti `https://arxiv.org/abs/0806.2051` eqs. (207)–(211)), the scale-invariant
+   perpendicular twist ratio `d_MP² = |k_⊥|_γ² / Γ_{a,b}` satisfies
+   `1 - d_MP² = a b / (u (a + b - u)) ≥ 4 a b / (a + b)² > 0` for all `a, b > 0` (equivalently
+   `β(Z)² - F₀ γ(Z, Z) = 4 (a + b) a b / u³ > 0` along the Hopf generator `Z`), even when
+   `(a + b)² ≥ 36 a b` (`d_MP² ≥ 8 / 9`, where fixed-rate polynomial radial weights `ρ^{-τ}` fail),
+   whereas off-family spherical Case-B near-horizon geometries reach `max_{S³} d² = 3 > 1` and
+   extremal `S¹ × S²` black rings reach `d_ring² = 4 / 3 > 1`.
+2. **Global pole-free Cartesian calibration and left-invariant quaternionic frame:** Normalized
+   Cartesian coordinates `n = X / rho4` cancel the `1 / (y (1 - y))` Hopf-chart pole identically in
+   `reference a b`, and left-invariant quaternionic fields `q ↦ q i, q j, q k` on `S³ ⊂ ℝ⁴`
+   (generated by right multiplication) commute identically with left complex `hopfFlow` action.
+3. **All-order periodic Hopf jet recursion and physical-space log-shifted exponential Carleman
+   closure:** Periodic Raychaudhuri integration (`Ric_{vv}|_H = 0`) and `Ric_{vA}|_H = 0` yield
+   `∂_v q|_H = 0`, `∂_v h|_H = 0`, `∂_r² g_{00}|_H = 2 F_{0,MP}`, and `∂_r^j (ℒ_Z g)|_H = 0`
+   (`∀ j ≥ 0`) with zero small divisors (`P = 2π / |Ω|`). Differentiating the parallel-frame
+   Bianchi–Cartan system once in `v` (`U = ∂_v ℛ`, `𝒲 = (∂_v L, ∂_v A, E_i ∂_v L, E_i ∂_v A)`)
+   yields a linear homogeneous wave–transport system on `[X, ∞)_t × (ℝ / P ℤ)_v × S³` (`x = ρ⁻¹ = e^t`)
+   closed directly in physical space by the log-shifted exponential weight
+   `f_{α,ε}(x) = α x + (β / ε) log(1 + ε x)` (`0 ≤ a - a' = β ε x² / (1 + ε x)² ≤ β x`, absorbed via
+   `v`-Poincaré `∫₀^P x² |u|² dv ≤ |Ω|⁻² ∫₀^P |V u|² dv`), requiring zero Fourier mode convolutions
+   or nonlinear Sobolev interpolation (and alternately permitting direct adaptation of the capped
+   radial `NativeHorizonRellichCoercivity5` + `NativeBundleOrbitZeroMode5` machinery of `#1868` via
+   the `|Ω| > 0` Hopf-circle spectral gap).
 
 ## Closest Prior Art and Delta
 
-- `TruthMines.Results.FiveDimDegenerateHawkingRigidity` (`#1868`): requires an irrational velocity
-  ratio `Ω₂ / Ω₁ ∉ ℚ` and the uncalibrated subcritical lapse–twist bound `(a + b)² < 36 a b`. Every
-  regular asymptotically flat extremal 5D Myers–Perry black hole with `a, b > 0` has `r_+² = a b`
-  and `Ω₁ = Ω₂ = 1 / (a + b)` (`Ω₂ / Ω₁ = 1 ∈ ℚ`), and `(a + b)² ≥ 36 a b` holds across all high
-  spin-ratio pairs.
-- S. Hollands and A. Ishibashi (`https://arxiv.org/abs/0809.2659`, §2): prove all-order transverse
-  Taylor jet vanishing in the periodic (`N = 1`) degenerate case, then assume real analyticity
-  (`C^ω`) to extend `Z` off the horizon.
-- O. L. Petersen (`https://arxiv.org/abs/1802.10057`, `https://arxiv.org/abs/1903.09135`): assumes
+- `TruthMines.Results.FiveDimDegenerateHawkingRigidity` (`#1868`): proves smooth `T²` local collar
+  rigidity under `Irrational (Ω₂ / Ω₁)` and `IsSubcriticalTwistHorizon5`. Its irrationality
+  hypothesis excludes every regular asymptotically flat extremal 5D Myers–Perry black hole
+  (`r_+² = a b`, `Ω₁ = Ω₂ = 1 / (a + b)`, `Ω₂ / Ω₁ = 1 ∈ ℚ`).
+- S. Hollands and A. Ishibashi (`https://arxiv.org/abs/0809.2659`, §2) and P. T. Chruściel,
+  *Degenerates are Killing* (`https://arxiv.org/abs/2612.43415`, Dec 2026, Theorem 1.3): establish
+  all-order smooth transverse Killing jets at degenerate horizons without Diophantine conditions,
+  but require real analyticity (`C^ω`) to obtain off-horizon Killing fields.
+- O. L. Petersen (`https://arxiv.org/abs/1802.10057`, `https://arxiv.org/abs/1903.09135`): requires
   non-zero surface gravity `κ ≠ 0`.
-- Y. Zhou (`https://arxiv.org/abs/2611.11495`, Theorem 1.1): assumes at entry an already-Killing
-  degenerate horizon generator and a spacelike-graph condition requiring `Λ > 0`.
+- Y. Zhou (`https://arxiv.org/abs/2611.11495`, Theorem 1.1): assumes an already-Killing degenerate
+  horizon generator and a spacelike-graph condition forcing `Λ > 0`.
 - `TruthMines.Results.RotatingDegenerateHawkingRigidity` and T. Tanaka
   (`https://hexagonmath.org/2612.07325v1`): treat 4D `S²` horizons where `d_4D = 0` identically
-  perpendicular to `s`, so no perpendicular-twist Mach threshold `d² < 1`, sublinear frequency
-  Carleman weight, or Hopf-quotient `H²` derivative recovery arises.
+  perpendicular to `s`.
