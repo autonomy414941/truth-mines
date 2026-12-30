@@ -338,6 +338,32 @@ def analyticZ (A : Mask) (b : ℝ) (L m : ℕ) [NeZero L] [NeZero m]
   if projected then (∑ g ∈ twists, complexIntegral A b L m g z) / 8
   else complexIntegral A b L m (fun _ => false) z
 
+variable {L m : ℕ} [NeZero L] [NeZero m]
+
+def testIntegral (A : Mask) (b h : ℝ) (g : Twist) (f : GaugeConfig 2 (shape L m) → ℝ) : ℝ :=
+  ∫ U : GaugeConfig 2 (shape L m), Real.exp (-(∑ p : Plaquette4D (shape L m),
+    fieldStrength A b h (fun i => ((p.1.1 i).val : ℤ)) p.1.2.1 p.1.2.2 * defect g U p)) * f U
+      ∂(configHaar 2 (shape L m))
+
+def mean (A : Mask) (b h : ℝ) (projected : Bool) (f : GaugeConfig 2 (shape L m) → ℝ) : ℝ :=
+  if projected then (∑ g ∈ twists, testIntegral A b h g f) / (8 * neutral A b h L m)
+  else testIntegral A b h (fun _ => false) f / full A b h L m
+
+def softFace (A : Mask) (p : Plaquette4D (shape L m)) : Prop :=
+  onTube A (fun i => ((p.1.1 i).val : ℤ)) p.1.2.1 p.1.2.2
+
+def traceAt (p : Plaquette4D (shape L m)) (U : GaugeConfig 2 (shape L m)) : ℝ :=
+  1 - WilsonPolymer.plaquetteActionDefect U p
+
+/-- Individual plaquettes at almost antipodal times retain a fixed
+positive covariance for the calibrated periodic profile. -/
+def pair (A : Mask) (b h : ℝ) (L : ℕ) [NeZero L] (projected : Bool) : Prop :=
+  ∃ p q : Plaquette4D (shape L (4*L)), softFace A p ∧ softFace A q ∧
+    (p.1.1 3).val + 2*L ≤ (q.1.1 3).val + 16 ∧
+    (q.1.1 3).val ≤ (p.1.1 3).val + 2*L + 16 ∧
+    1 / 2^42 < mean A b h projected (fun U => traceAt p U * traceAt q U) -
+      mean A b h projected (traceAt p) * mean A b h projected (traceAt q)
+
 /-- Every softened face has the same complex parameter in both integrals. -/
 def simpleZero (A : Mask) (b d ε : ℝ) (k : ℕ) [NeZero k] (projected : Bool) : Prop :=
   let L := 2*k
@@ -346,6 +372,7 @@ def simpleZero (A : Mask) (b d ε : ℝ) (k : ℕ) [NeZero k] (projected : Bool)
     |h / Real.log b - 1/d| < ε ∧
     ‖2^42 * (L : ℂ) * (z - (h : ℂ)) - Complex.I * (Real.pi : ℂ) / (d : ℂ)‖ < ε ∧
     F z = 0 ∧ deriv F z ≠ 0 ∧ analyticZ A b (2*k) (2*(2*k)) projected z ≠ 0 ∧
+    pair A b h (2*k) projected ∧
     (projected = true →
       let c := 2 - 48 * Real.exp (-b / 2^37)
       c * full A b h (2*k) (2*k) ≤ (full A b h (2*k) k)^2 ∧

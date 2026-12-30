@@ -135,4 +135,10 @@ The argument works with the uncentered $g$, since the uniform limit of the itera
 
 In particular a uniform contraction criterion with threshold $1/2$ fails throughout this range. Even a positive rate inferred from $\log(1/Q_n)$ in this range would satisfy $\log(1/Q_n)\le 2e^{-16b}$, too small to certify a physical rate by division by any block side in lattice units and conversion by $1/a$. The obstruction concerns robustness to the specified line of weakened faces. It leaves the normalized block question at strictly homogeneous strength open.
 
+## 7. Intensive free energy and the spatial location of the defect
+
+For a time length $m$ divisible by 32 let $N_m$ count modified faces. Then $N_m\le 6\cdot 16^2\cdot32W m$. The common weakening from $b$ to $h$ changes the logarithm of the Boltzmann weight by a number between zero and $2b N_m$, also in each twisted integral. Thus the log partition functions of either type change by at most $2b N_m$. The relative entropy in either direction between the corresponding normalized laws is bounded by $2b N_m$ as well, since the log likelihood ratio is bounded in absolute value by that number. For the projected law include the twist as a discrete coordinate. Dividing by $L^3m$ makes all these bounds $O(b/L^3)$, tending to zero on the physical sequence. Summing the action over all sites and controlling only the intensive error at that scale does not yield the required uniform order-one bound on the replica difference.
+
+With a fixed time period, any profile that changes even one face of each period changes at least $m/32$ faces over time $m$. The linear order here is therefore minimal within this class of repeated interventions. This is a counting observation, with no optimality claim about the width or about profiles without a fixed period.
+
 **Checks.** The [finite-width checker](verify_line.py) constructs the truncated ends on reduced arrays, tests the time reflection and the failure of spatial continuation, exhausts small row words in the dissemination step and verifies the scale and spectral constants. The full width and time ranges are handled by the estimates above.

@@ -170,7 +170,18 @@ def margins():
     for i in range(257):
         p = F(i, 256)
         check(2*(p*p+(1-p)**2)-1 == (2*p-1)**2)
-    print("coordinate counts, soft budget, likelihood and shorter-trace margins passed")
+    # A row and its opposite are separated to within one row at all faces.
+    for t in (2048, 4096):
+        for j in range(t//32):
+            a, b = 16*j, 16*j+t//2
+            for s, r in product(range(17), repeat=2):
+                check(t//2-16 <= b+r-(a+s) <= t//2+16)
+    check(F(1, 2)/(2**20*2**20) > F(1, 2**42))
+    # Derivative of the two-phase mean at equal weights is -d^2/4.
+    for d in (2, 5, 2**12, 2**21):
+        mean, second = F(d, 2), F(d*d, 2)
+        check(second-mean*mean == F(d*d, 4) >= 1)
+    print("counts, energy, likelihood, shorter trace and antipodal pair margins passed")
 
 
 if __name__ == "__main__":

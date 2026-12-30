@@ -184,4 +184,30 @@ The shorter torus has $M/2$ tiles. At the same displacement $z/M$, the correspon
 \]
 where $p$ is its positive sign probability and need not converge. At $z=i\pi/d_*$ the modulus of the main term is $\sqrt{p^2+(1-p)^2}\ge1/\sqrt2$. This excludes cancellation. Conversely, a positive measure on $0\le H\le2^{21}M$ has a nonzero transform for $|\operatorname{Im} h|<\pi/(2^{21} M)$ by rotating the phase interval to be centered at zero. Thus the order $1/M$ is sharp.
 
+## 7. Real response and the scope of the zero
+
+At the longer period and its real calibration, (66) and boundedness give
+\[
+ \frac{\operatorname{Var}_\chi H}{M^2}\ \longrightarrow\ \frac{d_*^2}{4},
+ \qquad
+ \mathbb E_{\chi,h_\chi+s/M}(H/M)\ \longrightarrow\
+                  \frac{d_*}{1+\exp(sd_*)} \quad (s\in\mathbb R). \tag{67}
+\]
+For the second limit reweight the real distribution by $\exp(-sH/M)$, using the same bounded convergence estimate for its first moment. Thus a common change of order $1/L$ in the weaker strength can change a normalized local energy sum by order one.
+
+In fact there are two **individual** softened plaquettes $p,q$ with circular time separation of their bases at least $2L-16$ such that
+\[
+              \operatorname{Cov}_\chi(S_p,S_q)>2^{-42},\qquad
+              S_p=\tfrac12\operatorname{ReTr}(U_p). \tag{68}
+\]
+To see this put $Y_j=H_{{\rm row},j}/W$ and $Y=d_{f_0}$. The row proof of the lower tail in §5 gives
+$K^{-1}\sum_j\mathbb E_\chi(Y-Y_j)_+\to0$, since the rows are uniformly bounded and only a vanishing expected fraction can fall short by a fixed tolerance. For the other side use $\sum_j Y_j/K=H/M$ and (66). Hence $K^{-1}\sum_j\mathbb E_\chi|Y_j-Y|\to0$. The same bound applies after shifting by $K/2$. Boundedness gives
+\[
+ \frac{1}{K}\sum_j\operatorname{Cov}_\chi(Y_j,Y_{j+K/2})
+     =\operatorname{Var}_\chi Y+o(1)=d_*^2/4+o(1).
+\]
+Some row pair has covariance greater than $1/2$ for all sufficiently large parameters. The sum of the plaquette weights in each $Y_j$ is less than $2^{20}$, using the half weights at the ends. Expanding the covariance gives (68) since defect covariance equals trace covariance. In the projected case the expectations use the positive joint measure of twists and fields. None of these plaquettes meets the twist seam.
+
+Finally, (60)–(61) give an upper bound $b-(1/d_*+o(1))\log b$ on the radius of a zero-free **polydisc** about the homogeneous strength vector in the maximum norm. Indeed keep the strong coordinates at $b$ and change all the soft coordinates to the single zero in (61). Their displacement is asymptotic to $b$, so this argument does not obstruct a small relative complex neighborhood of the homogeneous point.
+
 **Checks.** The [scalar checker](verify_scalar.py) verifies the cell and cylinder coordinate counts, the sign-dependent powers, the separation of the perimeter, the reflected trial geometry and constants. The minimizer and the compactness arguments are mathematical, and the proof does not use a numerical value for $d_*$.
