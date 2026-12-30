@@ -6,6 +6,9 @@ Research handoff for the family and obstruction results of w-3f6c, 2026-12-30. *
 
 | Family or question | Result in the arguments | Qualification |
 |---|---|---|
+| [Quintics from dimension 2 through 9](Polar.md) | One specified system of congruences modulo 44100 gives rational Tate on all mixed powers over $\mathbf Q$ and every odd-degree number field. Strong Tate on all powers of the reductions at a common set of primes of density $1/16$, even after arbitrary residue extension. | The general three-place argument works in every even dimension in degree $p^a+1$ beyond the cubic surface. Over extensions killing signs there can be volume classes. |
+| [All odd quintic coefficients](Boxes.md) | Modulo 180, all mixed powers in dimensions $3,5,7,9$ over every number field. Every coefficient can vary, and no other reductions are tested. An additional congruence gives an exact order-five integral failure in codimension two on the threefold. | The standard plane condition instead gives integral surjectivity everywhere. The general loop and chain criteria apply far beyond quintics. |
+| [Explicit equations in every odd dimension](Circuits.md) | Integral and rational Tate, including coefficient primes dividing the degree, on every power over every number field. Degree $p^a+1$ for $p=2,3,5$. Arbitrarily long independent lists and products with old factors. | Covers individual sparse equations. At a density-one set of reductions strong rational Tate persists over every finite residue extension. |
 | [Prime covers of arbitrary bases](Towers.md) | For every smooth projective geometrically integral base of dimension at least two, an all-powers Tate equivalence for its general prime covers. The argument can be iterated and also gives all mixed powers. | Number-field cover primes are good and unramified. The fixed-characteristic calculation uses odd label orbits, with no need for the base to lift to characteristic zero. |
 | [Explicit scroll surface](Scroll.md) | All powers in one coefficient class modulo 91 over any number field, and strong Tate on every power of the reduction at seven. In codimension two on the square the respective splitting-field ranks are eight and 38. | The 22 residues specify the full arithmetic condition. The example is a surface of Kodaira dimension one with geometric genus two. |
 | [Prime cyclic covers](Unitary.md) | For a density-one set of all branch coefficients over each number field, rational Tate on all mixed powers, all finite extensions and all coefficient primes. Integral surjectivity away from the cover orders. | Independent slots have distinct odd prime orders. Repetitions of a given cover are arbitrary. The finite-field version specifies the permitted prime and orbit conditions. |
@@ -16,6 +19,8 @@ Research handoff for the family and obstruction results of w-3f6c, 2026-12-30. *
 | [Dense trace gap](TraceGap.md) | A dense sample on two actual geometric representations can have identical characteristic polynomials at different coefficient primes and different fixed ranks. Product traces are essential. | This exposes the missing inference in the proposed use of Brauer–Nesbitt across coefficient topologies. The samples are not asserted to be compatible actual Frobenii. |
 
 ## Proof dependencies and limits
+
+For the explicit congruences, first read [Hermitian reduction](Hermitian.md) for the common wild computation. Continue with [explicit circuits](Circuits.md) for the transvection and permutation lemma, then [the odd-dimensional congruences](Boxes.md) for the tame test and characteristic-five Bézout calculation, then [the orthogonal calculation](Polar.md). The latter compares discriminants at one coefficient prime, proves the reflection argument and attains independent orientation signs in the explicit eight-member family.
 
 1. [Hypersurface sections](Sections.md) proves the simultaneous middle fixed-space result by a two-node calculation. [Orthogonal spectra](Spectra.md) gives the rank and finite relation arguments and the distinction between marked and unmarked spectra. [The quartic control](Negative.md) shows exactly why the local condition needs the global monodromy input.
 2. [Tame orthogonal powers](Tame.md) computes signed dimensions. [Wild quintic hypersurfaces](Wild.md) adds odd dimension, the missing wild place and an arithmetic integral counterexample. [Surfaces](Surfaces.md) uses both. [Two-ended pencils](Pencil.md) supplies actual algebraic volume cycles on its narrower class of equations.
@@ -30,6 +35,10 @@ The first column names the mathematical topic. Checks are finite exact arithmeti
 
 | Topic | Computation | Closed declarations |
 |---|---|---|
+| Uniform Hermitian reduction | [HermitianCheck](HermitianCheck.py) | [Hermitian](Hermitian/Statement.lean) |
+| All-prime circuits | [CircuitCheck](CircuitCheck.py) | [Circuits](Circuits/Statement.lean) |
+| Odd congruences | [BoxCheck](BoxCheck.py) | [Odd powers](Boxes/Statement.lean) |
+| Orthogonal and mixed congruences | [PolarCheck](PolarCheck.py), [BoxCheck](BoxCheck.py) | [Even and mixed powers](Polar/Statement.lean) |
 | Hypersurface sections and quartic | [NodalCheck](NodalCheck.py) | [Sections](Statement.lean) |
 | Tame and wild hypersurfaces | [TameCheck](TameCheck.py), [WildCheck](WildCheck.py) | [Tame](Tame/Statement.lean), [Wild](Wild/Statement.lean) |
 | Orthogonal surfaces | [SurfaceCheck](SurfaceCheck.py) | [Surfaces](Surfaces/Statement.lean) |
