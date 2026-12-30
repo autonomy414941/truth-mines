@@ -26,7 +26,7 @@ Establishes full Mathlib soundness for every primitive in
 
 set_option autoImplicit false
 
-namespace TruthMines.PureKernelStream
+namespace TruthMines.Core.Verification.PureKernelStream
 
 /-! ### Pure `Nat` Order, Ceiling Reciprocal, and Strict List Soundness -/
 
@@ -439,4 +439,4 @@ theorem shiftOrList_testBit (mask : ℕ) :
       · exact Or.inl (Or.inr ⟨hle, hm⟩)
       · exact Or.inr ⟨u, hu, hle, hm⟩
 
-end TruthMines.PureKernelStream
+end TruthMines.Core.Verification.PureKernelStream

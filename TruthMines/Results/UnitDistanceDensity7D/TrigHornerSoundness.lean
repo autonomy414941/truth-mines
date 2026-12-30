@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity7D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   nat_add_def nat_sub_def nat_mul_def nat_div_def nat_mod_def bool_beq_def nat_beq_def
   cast_sInt_toInt
   sZero_toReal sOfNat_toReal sSigned_toReal sNeg_toReal abs_sInt_toReal
@@ -38,7 +38,7 @@ export TruthMines.KernelFixedPoint (
 )
 
 namespace SInt
-export TruthMines.KernelFixedPoint.SInt (toReal toInt)
+export TruthMines.Core.Verification.KernelFixedPoint.SInt (toReal toInt)
 end SInt
 
 noncomputable section
@@ -63,7 +63,7 @@ theorem evalSinCosNat_sound {rHi t0Num : Nat} {r : ℝ}
     unfold T_TAIL_MAX_NUM at ht0
     unfold T_GRID
     omega
-  have h := TruthMines.KernelFixedPoint.evalSinCosNat_sound hgrid hr_lo hr_hi ht0' hok
+  have h := TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat_sound hgrid hr_lo hr_hi ht0' hok
   have hT : (T_GRID : ℝ) = 1024 := by unfold T_GRID; norm_num
   dsimp only at h ⊢
   rw [hT] at h

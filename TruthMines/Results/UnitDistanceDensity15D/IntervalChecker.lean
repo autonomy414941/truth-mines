@@ -6,8 +6,8 @@ public import TruthMines.Core.Verification.BesselFixedPoint
 /-!
 # Pure-Kernel Fixed-Point Interval Checker for `ℝ¹⁵`
 
-Zero-Mathlib Lean 4 verifier (using only `Nat`, `Bool`, `List`, `TruthMines.KernelFixedPoint`,
-and `TruthMines.Core.BesselFixedPoint`) for the 15D unit-distance-avoiding dual certificate:
+Zero-Mathlib Lean 4 verifier (using only `Nat`, `Bool`, `List`, `TruthMines.Core.Verification.KernelFixedPoint`,
+and `TruthMines.Core.Verification.BesselFixedPoint`) for the 15D unit-distance-avoiding dual certificate:
 
 1. Collinear three-point hypermetric cuts `(0, i / coordDen, (i + j) / coordDen)` with integer
    weights `b = (1, -1, 1)` and rational radii `rNum / rDen` checked by cross-multiplied integer
@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity15D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sNegNat sSigned sNeg sDiffNat sAdd sSub sMul sMulNat sTdivNat sEq sGeNat
@@ -34,7 +34,7 @@ export TruthMines.KernelFixedPoint (
   SinCosVal evalFromU evalFromQ evalSinCosNat
 )
 
-export TruthMines.Core.BesselFixedPoint (B_SER evalPosHorner)
+export TruthMines.Core.Verification.BesselFixedPoint (B_SER evalPosHorner)
 
 /-- Common denominator `10^12` for rational dual multipliers. -/
 def W_DEN : Nat := 1000000000000

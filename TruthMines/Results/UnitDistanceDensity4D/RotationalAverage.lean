@@ -26,16 +26,16 @@ namespace TruthMines.UnitDistanceDensity4D
 noncomputable section
 
 open MeasureTheory Set Filter Topology
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalCapTheta sphericalCapFrac integral_sin_pow_add_two wallisIntegral)
 
 /-- Construct a vector in `EuclideanSpace ℝ (Fin 3)` from its three coordinates. -/
 abbrev mk3 (x y z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
-  TruthMines.QuaternionRotation.mk3 x y z
+  TruthMines.Core.Geometry.QuaternionRotation.mk3 x y z
 
 /-- Construct a vector in `Space4` (`ℝ⁴`) from its four coordinates. -/
 abbrev mk4 (a b c d : ℝ) : Space4 :=
-  TruthMines.QuaternionRotation.mk4 a b c d
+  TruthMines.Core.Geometry.QuaternionRotation.mk4 a b c d
 
 @[simp] theorem mk3_0 (x y z : ℝ) : mk3 x y z 0 = x := rfl
 @[simp] theorem mk3_1 (x y z : ℝ) : mk3 x y z 1 = y := rfl
@@ -48,64 +48,64 @@ abbrev mk4 (a b c d : ℝ) : Space4 :=
 
 theorem eq_of_coords4 {u v : Space4}
     (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) (h3 : u 3 = v 3) : u = v :=
-  TruthMines.QuaternionRotation.eq_of_coords4 h0 h1 h2 h3
+  TruthMines.Core.Geometry.QuaternionRotation.eq_of_coords4 h0 h1 h2 h3
 
 theorem norm_sq_eq_three (v : EuclideanSpace ℝ (Fin 3)) :
     ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 :=
-  TruthMines.QuaternionRotation.norm_sq_eq_three v
+  TruthMines.Core.Geometry.QuaternionRotation.norm_sq_eq_three v
 
 theorem norm_sq_eq_four (q : Space4) :
     ‖q‖ ^ 2 = q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2 + q 3 ^ 2 :=
-  TruthMines.QuaternionRotation.norm_sq_eq_four q
+  TruthMines.Core.Geometry.QuaternionRotation.norm_sq_eq_four q
 
 theorem inner_eq_four (a b : Space4) :
     inner ℝ a b = a 0 * b 0 + a 1 * b 1 + a 2 * b 2 + a 3 * b 3 :=
-  TruthMines.QuaternionRotation.inner_eq_four a b
+  TruthMines.Core.Geometry.QuaternionRotation.inner_eq_four a b
 
 /-! ### Quaternion Algebra and Linear Isometries on `ℝ⁴` -/
 
 /-- Hamilton quaternion product on `ℝ⁴`. -/
 abbrev qmul (p q : Space4) : Space4 :=
-  TruthMines.QuaternionRotation.qmul p q
+  TruthMines.Core.Geometry.QuaternionRotation.qmul p q
 
 /-- Quaternion conjugation `(q₀, q₁, q₂, q₃) ↦ (q₀, -q₁, -q₂, -q₃)`. -/
 abbrev qconj (q : Space4) : Space4 :=
-  TruthMines.QuaternionRotation.qconj q
+  TruthMines.Core.Geometry.QuaternionRotation.qconj q
 
 theorem qmul_norm_sq (p q : Space4) : ‖qmul p q‖ ^ 2 = ‖p‖ ^ 2 * ‖q‖ ^ 2 :=
-  TruthMines.QuaternionRotation.qmul_norm_sq p q
+  TruthMines.Core.Geometry.QuaternionRotation.qmul_norm_sq p q
 
 theorem qmul_norm (p q : Space4) : ‖qmul p q‖ = ‖p‖ * ‖q‖ :=
-  TruthMines.QuaternionRotation.qmul_norm p q
+  TruthMines.Core.Geometry.QuaternionRotation.qmul_norm p q
 
 theorem qconj_norm_sq (q : Space4) : ‖qconj q‖ ^ 2 = ‖q‖ ^ 2 :=
-  TruthMines.QuaternionRotation.qconj_norm_sq q
+  TruthMines.Core.Geometry.QuaternionRotation.qconj_norm_sq q
 
 theorem qconj_norm (q : Space4) : ‖qconj q‖ = ‖q‖ :=
-  TruthMines.QuaternionRotation.qconj_norm q
+  TruthMines.Core.Geometry.QuaternionRotation.qconj_norm q
 
 theorem qmul_qconj_left_zero (a u : Space4) : (qmul (qconj a) u) 0 = inner ℝ a u := by
   rw [inner_eq_four]
-  simp only [qmul, qconj, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.qconj,
-    TruthMines.QuaternionRotation.mk4_0, TruthMines.QuaternionRotation.mk4_1,
-    TruthMines.QuaternionRotation.mk4_2, TruthMines.QuaternionRotation.mk4_3]
+  simp only [qmul, qconj, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.qconj,
+    TruthMines.Core.Geometry.QuaternionRotation.mk4_0, TruthMines.Core.Geometry.QuaternionRotation.mk4_1,
+    TruthMines.Core.Geometry.QuaternionRotation.mk4_2, TruthMines.Core.Geometry.QuaternionRotation.mk4_3]
   ring
 
 theorem qmul_qconj_cancel_left {p : Space4} (hp : ‖p‖ = 1) (q : Space4) :
     qmul (qconj p) (qmul p q) = q :=
-  TruthMines.QuaternionRotation.qmul_qconj_cancel_left hp q
+  TruthMines.Core.Geometry.QuaternionRotation.qmul_qconj_cancel_left hp q
 
 theorem qmul_qconj_cancel_right {p : Space4} (hp : ‖p‖ = 1) (q : Space4) :
     qmul (qmul q p) (qconj p) = q :=
-  TruthMines.QuaternionRotation.qmul_qconj_cancel_right hp q
+  TruthMines.Core.Geometry.QuaternionRotation.qmul_qconj_cancel_right hp q
 
 /-- Left multiplication by a unit quaternion is a linear isometry equivalence of `ℝ⁴`. -/
 abbrev leftMulIsometry (p : Space4) (hp : ‖p‖ = 1) : Space4 ≃ₗᵢ[ℝ] Space4 :=
-  TruthMines.QuaternionRotation.leftMulIsometry p hp
+  TruthMines.Core.Geometry.QuaternionRotation.leftMulIsometry p hp
 
 /-- Right multiplication by a unit quaternion is a linear isometry equivalence of `ℝ⁴`. -/
 abbrev rightMulIsometry (p : Space4) (hp : ‖p‖ = 1) : Space4 ≃ₗᵢ[ℝ] Space4 :=
-  TruthMines.QuaternionRotation.rightMulIsometry p hp
+  TruthMines.Core.Geometry.QuaternionRotation.rightMulIsometry p hp
 
 /-- Coordinate negation `u ↦ -u` as a linear isometry equivalence of `ℝ⁴`. -/
 def negIsometry4 : Space4 ≃ₗᵢ[ℝ] Space4 :=
@@ -122,7 +122,7 @@ theorem quatLeftRotMap_zero_right (q : Space4) : quatLeftRotMap q 0 = 0 := by
   unfold quatLeftRotMap
   have hz : qmul q 0 = 0 := by
     refine eq_of_coords4 ?_ ?_ ?_ ?_ <;>
-      simp [qmul, TruthMines.QuaternionRotation.qmul]
+      simp [qmul, TruthMines.Core.Geometry.QuaternionRotation.qmul]
   rw [hz, smul_zero]
 
 theorem quatLeftRotMap_add (q x y : Space4) :
@@ -130,9 +130,9 @@ theorem quatLeftRotMap_add (q x y : Space4) :
   unfold quatLeftRotMap
   have hadd : qmul q (x + y) = qmul q x + qmul q y := by
     refine eq_of_coords4 ?_ ?_ ?_ ?_ <;>
-      simp only [qmul, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.mk4_0,
-        TruthMines.QuaternionRotation.mk4_1, TruthMines.QuaternionRotation.mk4_2,
-        TruthMines.QuaternionRotation.mk4_3, PiLp.add_apply] <;> ring
+      simp only [qmul, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.mk4_0,
+        TruthMines.Core.Geometry.QuaternionRotation.mk4_1, TruthMines.Core.Geometry.QuaternionRotation.mk4_2,
+        TruthMines.Core.Geometry.QuaternionRotation.mk4_3, PiLp.add_apply] <;> ring
   rw [hadd, smul_add]
 
 theorem quatLeftRotMap_sub (q x y : Space4) :
@@ -140,9 +140,9 @@ theorem quatLeftRotMap_sub (q x y : Space4) :
   unfold quatLeftRotMap
   have hsub : qmul q (x - y) = qmul q x - qmul q y := by
     refine eq_of_coords4 ?_ ?_ ?_ ?_ <;>
-      simp only [qmul, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.mk4_0,
-        TruthMines.QuaternionRotation.mk4_1, TruthMines.QuaternionRotation.mk4_2,
-        TruthMines.QuaternionRotation.mk4_3, PiLp.sub_apply] <;> ring
+      simp only [qmul, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.mk4_0,
+        TruthMines.Core.Geometry.QuaternionRotation.mk4_1, TruthMines.Core.Geometry.QuaternionRotation.mk4_2,
+        TruthMines.Core.Geometry.QuaternionRotation.mk4_3, PiLp.sub_apply] <;> ring
   rw [hsub, smul_sub]
 
 theorem quatLeftRotMap_smul (q : Space4) (c : ℝ) (x : Space4) :
@@ -150,9 +150,9 @@ theorem quatLeftRotMap_smul (q : Space4) (c : ℝ) (x : Space4) :
   unfold quatLeftRotMap
   have hsmul : qmul q (c • x) = c • qmul q x := by
     refine eq_of_coords4 ?_ ?_ ?_ ?_ <;>
-      simp only [qmul, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.mk4_0,
-        TruthMines.QuaternionRotation.mk4_1, TruthMines.QuaternionRotation.mk4_2,
-        TruthMines.QuaternionRotation.mk4_3, PiLp.smul_apply, smul_eq_mul] <;> ring
+      simp only [qmul, TruthMines.Core.Geometry.QuaternionRotation.qmul, TruthMines.Core.Geometry.QuaternionRotation.mk4_0,
+        TruthMines.Core.Geometry.QuaternionRotation.mk4_1, TruthMines.Core.Geometry.QuaternionRotation.mk4_2,
+        TruthMines.Core.Geometry.QuaternionRotation.mk4_3, PiLp.smul_apply, smul_eq_mul] <;> ring
   rw [hsmul, smul_comm]
 
 theorem quatLeftRotMap_norm {q : Space4} (hq : q ≠ 0) (v : Space4) :
@@ -189,7 +189,7 @@ theorem measurable_quatLeftRotMap_const (w : Space4) :
 
 theorem volume_closedBall_three (c : EuclideanSpace ℝ (Fin 3)) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.closedBall c r) = ENNReal.ofReal (4 / 3 * r ^ 3 * Real.pi) :=
-  TruthMines.QuaternionRotation.volume_closedBall_three c hr
+  TruthMines.Core.Geometry.QuaternionRotation.volume_closedBall_three c hr
 
 theorem volume_ball_three (c : EuclideanSpace ℝ (Fin 3)) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.ball c r) = ENNReal.ofReal (4 / 3 * r ^ 3 * Real.pi) := by
@@ -209,21 +209,21 @@ theorem volume_sphere_three (c : EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
 
 theorem volume_closedBall_four_one (c : Space4) :
     volume (Metric.closedBall c 1) = ENNReal.ofReal (Real.pi ^ 2 / 2) :=
-  TruthMines.QuaternionRotation.volume_closedBall_four_one c
+  TruthMines.Core.Geometry.QuaternionRotation.volume_closedBall_four_one c
 
 /-- The punctured closed unit ball `B⁴ \ {0}` in `ℝ⁴`. -/
 abbrev quatBall : Set Space4 :=
-  TruthMines.Core.SphericalRotationalAverage.puncturedUnitBall 4
+  TruthMines.Core.Geometry.SphericalRotationalAverage.puncturedUnitBall 4
 
 theorem measurableSet_quatBall : MeasurableSet quatBall :=
-  TruthMines.Core.SphericalRotationalAverage.measurableSet_puncturedUnitBall 4
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_puncturedUnitBall 4
 
 theorem volume_quatBall_eq :
     volume quatBall = volume (Metric.closedBall (0 : Space4) 1) :=
-  TruthMines.Core.SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 4)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 4)
 
 theorem volume_quatBall_lt_top : volume quatBall < ⊤ :=
-  TruthMines.Core.SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 4
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 4
 
 theorem volume_quatBall_toReal :
     (volume quatBall).toReal = Real.pi ^ 2 / 2 := by
@@ -231,7 +231,7 @@ theorem volume_quatBall_toReal :
     ENNReal.toReal_ofReal (by positivity)]
 
 theorem volume_quatBall_toReal_pos : 0 < (volume quatBall).toReal :=
-  TruthMines.Core.SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 4)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 4)
 
 /-- Measurable equivalence `ℝ⁴ ≃ᵐ ℝ × ℝ³` splitting `q ↦ (q₀, (q₁, q₂, q₃))`. -/
 def split1x3 : Space4 ≃ᵐ (ℝ × EuclideanSpace ℝ (Fin 3)) where
@@ -246,12 +246,12 @@ def split1x3 : Space4 ≃ᵐ (ℝ × EuclideanSpace ℝ (Fin 3)) where
   measurable_toFun := by
     change Measurable (fun q : Space4 => (q 0, mk3 (q 1) (q 2) (q 3)))
     have hfun : (fun q : Space4 => (q 0, mk3 (q 1) (q 2) (q 3))) =
-        TruthMines.Core.SphericalRotationalAverage.splitCoord 3 := by
+        TruthMines.Core.Geometry.SphericalRotationalAverage.splitCoord 3 := by
       funext q
       refine Prod.ext rfl ?_
       ext k; fin_cases k <;> rfl
     rw [hfun]
-    exact (TruthMines.Core.SphericalRotationalAverage.continuous_splitCoord 3).measurable
+    exact (TruthMines.Core.Geometry.SphericalRotationalAverage.continuous_splitCoord 3).measurable
   measurable_invFun := by
     refine (PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ)).measurable.comp ?_
     rw [measurable_pi_iff]
@@ -275,26 +275,26 @@ theorem volume_preserving_split1x3 :
     MeasurePreserving split1x3 (volume : Measure Space4)
       ((volume : Measure ℝ).prod (volume : Measure (EuclideanSpace ℝ (Fin 3)))) := by
   have hfun : (split1x3 : Space4 → ℝ × EuclideanSpace ℝ (Fin 3)) =
-      TruthMines.Core.SphericalRotationalAverage.splitCoord 3 := by
+      TruthMines.Core.Geometry.SphericalRotationalAverage.splitCoord 3 := by
     funext q
     refine Prod.ext rfl ?_
     ext k; fin_cases k <;> rfl
   rw [hfun]
-  exact TruthMines.Core.SphericalRotationalAverage.volume_preserving_splitCoord 3
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_preserving_splitCoord 3
 
 /-! ### Exact 4D Cap Volume on `quatBall` -/
 
 private theorem wallisIntegral_2 : wallisIntegral 2 = Real.pi / 2 := by
-  rw [TruthMines.Core.SphericalRotationalAverage.wallisIntegral_succ_succ 0,
-    TruthMines.Core.SphericalRotationalAverage.wallisIntegral_zero]
+  rw [TruthMines.Core.Geometry.SphericalRotationalAverage.wallisIntegral_succ_succ 0,
+    TruthMines.Core.Geometry.SphericalRotationalAverage.wallisIntegral_zero]
   ring
 
 private theorem omega4_eq_sphericalOmega :
-    omega4 = TruthMines.Core.SphericalRotationalAverage.sphericalOmega 4 := by
+    omega4 = TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega 4 := by
   funext x
   change (2 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.cos θ) * Real.sin θ ^ 2 =
-    TruthMines.Core.SphericalRotationalAverage.sphericalOmega 4 x
-  unfold TruthMines.Core.SphericalRotationalAverage.sphericalOmega
+    TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega 4 x
+  unfold TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega
   rw [wallisIntegral_2]
   field_simp [Real.pi_ne_zero]
 
@@ -316,14 +316,14 @@ private theorem capVol4_eq_sphericalCapFrac_mul {c : ℝ} (hc1 : -1 ≤ c) (hc2 
 
 theorem capVol4_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capVol4 c := by
   rw [capVol4_eq_sphericalCapFrac_mul hc1 hc2]
-  exact mul_nonneg (TruthMines.Core.SphericalRotationalAverage.sphericalCapFrac_nonneg 4)
+  exact mul_nonneg (TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalCapFrac_nonneg 4)
     (by positivity)
 
 theorem volume_quatBall_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {u : Space4 | u ∈ quatBall ∧ c ≤ u 0 / ‖u‖} = ENNReal.ofReal (capVol4 c) := by
-  rw [TruthMines.Core.SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 2 hc1 hc2,
+  rw [TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 2 hc1 hc2,
     volume_quatBall_eq, volume_closedBall_four_one 0,
-    ← ENNReal.ofReal_mul (TruthMines.Core.SphericalRotationalAverage.sphericalCapFrac_nonneg 4),
+    ← ENNReal.ofReal_mul (TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalCapFrac_nonneg 4),
     capVol4_eq_sphericalCapFrac_mul hc1.le hc2]
 
 /-- **General 4D Unit-Quaternion Cap Volume Theorem**:
@@ -344,7 +344,7 @@ theorem volume_quatBall_rot_cap_eq (a w : Space4) (ha : ‖a‖ = 1) (hw : ‖w�
     exact measurableSet_quatBall.inter (measurableSet_le measurable_const hdiv)
   have hpre : Φ ⁻¹' S₀ = {q : Space4 | q ∈ quatBall ∧ c ≤ inner ℝ a (quatLeftRotMap q w)} := by
     ext q
-    simp only [S₀, quatBall, TruthMines.Core.SphericalRotationalAverage.puncturedUnitBall,
+    simp only [S₀, quatBall, TruthMines.Core.Geometry.SphericalRotationalAverage.puncturedUnitBall,
       Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_sdiff,
       Set.mem_singleton_iff, Metric.mem_closedBall, dist_zero_right, hΦ_norm]
     have hne_iff : ¬Φ q = 0 ↔ ¬q = 0 := by
@@ -378,7 +378,7 @@ theorem setIntegral_cos_inner_quatLeftRotMap (ξ v : Space4) :
   have hpre : U ⁻¹' quatBall = quatBall := by
     ext q
     simp only [Set.mem_preimage, quatBall,
-      TruthMines.Core.SphericalRotationalAverage.puncturedUnitBall,
+      TruthMines.Core.Geometry.SphericalRotationalAverage.puncturedUnitBall,
       Set.mem_sdiff, Set.mem_singleton_iff, Metric.mem_closedBall, dist_zero_right, U.norm_map]
     rw [← norm_eq_zero (a := U q), ← norm_eq_zero (a := q), U.norm_map]
   have hmp_rest : MeasurePreserving U (volume.restrict quatBall) (volume.restrict quatBall) := by
@@ -401,7 +401,7 @@ theorem setIntegral_cos_inner_quatLeftRotMap (ξ v : Space4) :
   simp_rw [hpt]
   rw [hmp_rest.integral_comp U.toHomeomorph.measurableEmbedding
     (fun u : Space4 => Real.cos (inner ℝ (‖v‖ • ξ) (‖u‖⁻¹ • u)))]
-  rw [TruthMines.Core.SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit
+  rw [TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit
     (by decide : 2 ≤ 4) (‖v‖ • ξ), ← omega4_eq_sphericalOmega,
     norm_smul, Real.norm_eq_abs, abs_of_pos hv_pos, mul_comm ‖v‖ ‖ξ‖]
 

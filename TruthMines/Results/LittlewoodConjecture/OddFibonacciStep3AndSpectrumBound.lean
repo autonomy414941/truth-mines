@@ -34,23 +34,23 @@ set_option autoImplicit false
 
 namespace TruthMines.LittlewoodConjecture
 
-open TruthMines.PureKernelStream (maxNat)
-open TruthMines.KernelFixedPoint (minNat natAbsDiff)
-open TruthMines.IntervalChain (WordStream initStream)
+open TruthMines.Core.Verification.PureKernelStream (maxNat)
+open TruthMines.Core.Verification.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.Core.Verification.IntervalChain (WordStream initStream)
 
 section PureKernelSoundnessHelpers
 
 private lemma natAbsDiff_cast (a b : ℕ) :
     ((natAbsDiff a b : ℕ) : ℝ) = |(a : ℝ) - (b : ℝ)| :=
-  TruthMines.IntervalChain.natAbsDiff_cast a b
+  TruthMines.Core.Verification.IntervalChain.natAbsDiff_cast a b
 
 private lemma maxNat_eq_max (a b : ℕ) :
     ((maxNat a b : ℕ) : ℝ) = max (a : ℝ) (b : ℝ) := by
-  rw [TruthMines.PureKernelStream.maxNat_eq_max, Nat.cast_max]
+  rw [TruthMines.Core.Verification.PureKernelStream.maxNat_eq_max, Nat.cast_max]
 
 private lemma minNat_eq_min (a b : ℕ) :
     ((minNat a b : ℕ) : ℝ) = min (a : ℝ) (b : ℝ) := by
-  rw [TruthMines.IntervalChain.minNat_eq_min, Nat.cast_min]
+  rw [TruthMines.Core.Verification.IntervalChain.minNat_eq_min, Nat.cast_min]
 
 private lemma ble_true_le {a b : ℕ} (h : Nat.ble a b = true) : a ≤ b :=
   Nat.ble_eq.mp h
@@ -796,7 +796,7 @@ private lemma verifyQ1List_sound {N : ℕ} {x : ℝ} (B : OrderedSternBrocotBrac
     rcases hq1_mem with rfl | hmem
     · have hq2_ge : q2Start ≤ B.q2 := by
         dsimp [q2Start]
-        rw [TruthMines.PureKernelStream.maxNat_eq_max]
+        rw [TruthMines.Core.Verification.PureKernelStream.maxNat_eq_max]
         exact max_le B.hq1_lt_q2 (by have := B.hsum_gt; omega)
       have hq2_le : q2Start ≤ N := le_trans hq2_ge B.hq2_le
       have hq2_mem : B.q2 ∈ q2List := by

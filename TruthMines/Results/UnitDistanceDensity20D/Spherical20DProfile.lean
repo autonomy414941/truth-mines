@@ -37,7 +37,7 @@ noncomputable section
 
 open MeasureTheory Set Filter Topology
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- Twenty-dimensional spherical radial Fourier profile
 `Ω₂₀(x) = J₀(x) + (9/5) J₂(x) + (72/55) J₄(x) + (42/55) J₆(x) + (252/715) J₈(x) + (18/143) J₁₀(x) + (24/715) J₁₂(x) + (9/1430) J₁₄(x) + (9/12155) J₁₆(x) + (1/24310) J₁₈(x)`. -/

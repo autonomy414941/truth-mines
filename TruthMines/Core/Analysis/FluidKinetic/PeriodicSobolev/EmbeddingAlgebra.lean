@@ -51,9 +51,9 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.Geometry.EuclideanPeriodization
 open Filter Topology MeasureTheory Set
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization
 
 variable {d : ℕ} {s r : ℝ}
 
@@ -232,7 +232,7 @@ private theorem norm_freqLinear_le (k : Fin d → ℤ) :
 
 private theorem mFourier_torusProj_eq_exp (k : Fin d → ℤ) (x : Space d) :
     UnitAddTorus.mFourier k (torusProj x) = Complex.exp (freqLinear k x) := by
-  have h := TruthMines.Core.TorusSpectralDual.mFourier_torusProj_scaled (-1) k x
+  have h := TruthMines.Core.Geometry.TorusSpectralDual.mFourier_torusProj_scaled (-1) k x
   norm_num at h
   simpa only [torusFreq, freqLinear_apply] using h
 

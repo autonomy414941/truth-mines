@@ -16,12 +16,12 @@ The profile-specific estimates enter as hypotheses.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.BesselIntervalSoundness
+namespace TruthMines.Core.Verification.BesselIntervalSoundness
 
-open TruthMines.Core.BesselKernels
-open TruthMines.Core.BesselEnvelopes
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.BesselFixedPoint
+open TruthMines.Core.Analysis.BesselKernels
+open TruthMines.Core.Analysis.BesselEnvelopes
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Verification.BesselFixedPoint
 
 noncomputable section
 
@@ -1583,6 +1583,6 @@ theorem evalHankelHPair_sound {p1 q1 p2 q2 sVal cVal : SInt} {y : ℝ}
 
 end
 
-end TruthMines.Core.BesselIntervalSoundness
+end TruthMines.Core.Verification.BesselIntervalSoundness
 
 end

@@ -20,11 +20,11 @@ open TruthMines.UnitDistanceDensity10D (omega6 omega8 omega10)
 open TruthMines.UnitDistanceDensity12D (omega12)
 open TruthMines.UnitDistanceDensity10D (small_om6_sound small_om8_sound small_om10_sound)
 open TruthMines.UnitDistanceDensity12D (small_om12_sound)
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
   (small_j0_sound small_om4_sound small_j1_of_om4 small_j2_of_om4_j0)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

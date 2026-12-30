@@ -8,7 +8,7 @@ public import TruthMines.Core.Analysis.HarmonicTensors
 # Kissing Configurations, Projective Codes, and Near-Antipodal Bisector Reduction
 
 Core Euclidean definitions and geometric reductions for kissing configurations on `S^(d-1) ⊂ ℝ^d`
-(represented as `Finset (Fin d → ℝ)` with standard inner product `TruthMines.Core.euclidDot`):
+(represented as `Finset (Fin d → ℝ)` with standard inner product `TruthMines.Core.Analysis.euclidDot`):
 
 * `IsKissingConfiguration d X`: unit vectors in `ℝ^d` with pairwise inner product at most `1 / 2`.
 * `IsAntipodal X` and `antipodalPart X = {x ∈ X | -x ∈ X}`: exact two-to-one reduction from
@@ -31,7 +31,7 @@ noncomputable section
 
 namespace TruthMines.Results.KissingNumberObstructions
 
-open TruthMines.Core
+open TruthMines.Core.Analysis
 open scoped BigOperators Classical
 
 theorem euclidDot_comm {d : ℕ} (x y : Fin d → ℝ) : euclidDot x y = euclidDot y x := by

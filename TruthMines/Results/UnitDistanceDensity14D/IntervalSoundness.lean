@@ -39,10 +39,10 @@ open TruthMines.UnitDistanceDensity12D
   (omega12 omega12Deriv omega12_zero mul_omega12Deriv_eq abs_omega12_sub_one_le
    abs_omega12_le_div_pow_5 abs_omega12_taylor_first_sub_le
    abs_omega12_taylor_first_sub_le_decay_large)
-open TruthMines.Core.BesselIntervalSoundness (listNthNat_zero le_minNat_of_le)
+open TruthMines.Core.Verification.BesselIntervalSoundness (listNthNat_zero le_minNat_of_le)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -2360,7 +2360,7 @@ theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (hFirst : ∀ {t : ℝ}, (a : ℝ) / 16384 ≤ t → t < (b : ℝ) / 16384 → P t)
     (hSecond : ∀ {t : ℝ}, (b : ℝ) / 16384 ≤ t → t < (c : ℝ) / 16384 → P t) :
     ∀ {t : ℝ}, (a : ℝ) / 16384 ≤ t → t < (c : ℝ) / 16384 → P t :=
-  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 16384 hFirst hSecond
+  TruthMines.Core.Verification.BesselIntervalSoundness.glue_band_nonneg 16384 hFirst hSecond
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ¹⁴`**:
 Given `checkGlobalCert14D cert = true` and certified nonnegativity of `cert.toDualProfile` across

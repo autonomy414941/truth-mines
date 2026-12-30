@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.SidonDistinctDistanceConstant
 
-export TruthMines.PureKernelStream (
+export TruthMines.Core.Verification.PureKernelStream (
   maxNat withNat withVal bitIsSet allBitsSet addNewDiffs shiftOrList skipOnes
 )
 
@@ -43,7 +43,7 @@ def midBlockCutoff : Nat := 32000
 
 /-- Ceiling fixed-point reciprocal `⌈certScale / x⌉`. -/
 abbrev recipUpper (x : Nat) : Nat :=
-  TruthMines.PureKernelStream.recipUpperScale certScale x
+  TruthMines.Core.Verification.PureKernelStream.recipUpperScale certScale x
 
 /-- Deterministic greedy lower-bound extension loop at a leaf for steps `m ≥ 2`. -/
 def leafLoop (conflictMask usedMask lastChosen target aFirst g : Nat)

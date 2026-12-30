@@ -23,10 +23,10 @@ open TruthMines.UnitDistanceDensity14D (omega14)
 open TruthMines.UnitDistanceDensity16D (omega16)
 open TruthMines.UnitDistanceDensity18D (omega18)
 open TruthMines.UnitDistanceDensity20D (omega20)
-open TruthMines.Core.BesselIntervalSoundness (small_j0_sound small_om4_sound)
+open TruthMines.Core.Verification.BesselIntervalSoundness (small_j0_sound small_om4_sound)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

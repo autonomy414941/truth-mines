@@ -36,7 +36,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.Analysis
 
 open scoped BigOperators Classical
 
@@ -829,6 +829,6 @@ theorem weighted_sum_P5_nonneg {d : ℕ} {ι : Type*} (S : Finset ι)
   rw [heq]
   exact weighted_sum_feature_nonneg S w (fun i => phi5 d (u i))
 
-end TruthMines.Core
+end TruthMines.Core.Analysis
 
 end

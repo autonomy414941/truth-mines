@@ -11,7 +11,7 @@ public import TruthMines.Core.Verification.KernelFixedPoint
 
 Real-analytic soundness infrastructure bridging the zero-Mathlib `RationalRadius` and
 `RawPlanarCut` verifiers in `TruthMines.Core.Verification.SphericalBesselChecker` to
-`TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut` for any radial Fourier kernel
+`TruthMines.Core.Geometry.TorusSpectralDual.PlanarHypermetricCut` for any radial Fourier kernel
 `ω : ℝ → ℝ`:
 
 1. **Rational radius table soundness**: `radToReal`, `radValueAt`, `checkRationalRadius_unpack`,
@@ -24,12 +24,12 @@ Real-analytic soundness infrastructure bridging the zero-Mathlib `RationalRadius
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.SphericalDualLP
+namespace TruthMines.Core.Verification.SphericalDualLP
 
-open TruthMines.Core.SphericalBesselChecker
-open TruthMines.Core.TorusSpectralDual (PlanarHypermetricCut)
-open TruthMines.Core.BesselIntervalSoundness (listNthNat_zero)
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.SphericalBesselChecker
+open TruthMines.Core.Geometry.TorusSpectralDual (PlanarHypermetricCut)
+open TruthMines.Core.Verification.BesselIntervalSoundness (listNthNat_zero)
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -492,6 +492,6 @@ theorem sumAlpha_toReal (rs : List RationalRadius) :
 
 end
 
-end TruthMines.Core.SphericalDualLP
+end TruthMines.Core.Verification.SphericalDualLP
 
 end

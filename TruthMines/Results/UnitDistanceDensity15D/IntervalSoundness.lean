@@ -32,10 +32,10 @@ namespace TruthMines.Results.UnitDistanceDensity15D
 noncomputable section
 
 open MeasureTheory
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 /-! ## Section 1: Real Semantics and `checkGlobalCert15D` Aggregation Bridge -/
 

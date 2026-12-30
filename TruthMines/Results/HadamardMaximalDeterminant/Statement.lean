@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Results.HadamardMaximalDeterminant
 
-open Matrix TruthMines.KernelFixedPoint
+open Matrix TruthMines.Core.Verification.KernelFixedPoint
 
 /-- A square integer matrix is a sign matrix if every entry is `1` or `-1`. -/
 def IsSignMatrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) : Prop :=

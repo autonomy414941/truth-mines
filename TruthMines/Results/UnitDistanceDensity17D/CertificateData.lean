@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity17D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-- Certified 17D 9-rung Bessel dual parameters over `W_DEN = 10¹⁶`. -/
 def cert17D : CertParams17D where

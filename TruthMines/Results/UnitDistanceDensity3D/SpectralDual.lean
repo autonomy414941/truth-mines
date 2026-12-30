@@ -20,44 +20,44 @@ namespace TruthMines.Results.UnitDistanceDensity3D
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
-open TruthMines.QuaternionRotation
+open TruthMines.Core.Geometry.QuaternionRotation
 
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * (n₀, n₁, n₂) ∈ ℝ³` associated to the
 torus Fourier mode `n : Fin 3 → ℤ` at period `L + 2`. -/
 abbrev freqVec (L : ℝ) (n : Fin 3 → ℤ) : Space3 :=
-  TruthMines.Core.TorusSpectralDual.freqVec L n
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec L n
 
 theorem freqVec_zero (L : ℝ) : freqVec L 0 = 0 :=
-  TruthMines.Core.TorusSpectralDual.freqVec_zero L
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec_zero L
 
 theorem freqVec_ne_zero {L : ℝ} (hL : 0 < L) {n : Fin 3 → ℤ} (hn : n ≠ 0) :
     freqVec L n ≠ 0 :=
-  TruthMines.Core.TorusSpectralDual.freqVec_ne_zero hL hn
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec_ne_zero hL hn
 
 theorem norm_freqVec_pos {L : ℝ} (hL : 0 < L) {n : Fin 3 → ℤ} (hn : n ≠ 0) :
     0 < ‖freqVec L n‖ :=
-  TruthMines.Core.TorusSpectralDual.norm_freqVec_pos hL hn
+  TruthMines.Core.Geometry.TorusSpectralDual.norm_freqVec_pos hL hn
 
 /-- Real part of the torus character `mFourier n` at `torusProj ((L + 2)⁻¹ • h)` equals
 `cos ⟨freqVec L n, h⟩`. -/
 theorem re_mFourier_torusProj_scaled (L : ℝ) (n : Fin 3 → ℤ) (h : Space3) :
     (UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h))).re =
       Real.cos (inner ℝ (freqVec L n) h) :=
-  TruthMines.Core.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
+  TruthMines.Core.Geometry.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
 
 /-- Measure-preserving right translation on `UnitAddTorus (Fin 3)`. -/
 theorem measurePreserving_torus_add_right (w : UnitAddTorus (Fin 3)) :
     MeasurePreserving (fun u : UnitAddTorus (Fin 3) => u + w) volume volume :=
-  TruthMines.Core.TorusSpectralDual.measurePreserving_torus_add_right w
+  TruthMines.Core.Geometry.TorusSpectralDual.measurePreserving_torus_add_right w
 
 /-- Fourier coefficient of a translated `L²` function on `UnitAddTorus (Fin 3)`. -/
 theorem mFourierCoeff_translate (f : UnitAddTorus (Fin 3) → ℂ)
     (w : UnitAddTorus (Fin 3)) (n : Fin 3 → ℤ) :
     UnitAddTorus.mFourierCoeff (fun u => f (u + w)) n =
       UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff f n :=
-  TruthMines.Core.TorusSpectralDual.mFourierCoeff_translate f w n
+  TruthMines.Core.Geometry.TorusSpectralDual.mFourierCoeff_translate f w n
 
 /-- **Torus Parseval Autocorrelation Formula**:
 For any measurable set `S ⊆ UnitAddTorus (Fin 3)` and any vector `h ∈ ℝ³`, let
@@ -73,23 +73,23 @@ theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 3))}
       (∫ u : UnitAddTorus (Fin 3),
         S.indicator (fun _ => (1 : ℝ)) u *
           S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
-  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
+  TruthMines.Core.Geometry.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
 
 /-- Zero-mode and norm-square identities for `S.indicator (1 : ℂ)` on `UnitAddTorus (Fin 3)`. -/
 theorem mFourierCoeff_indicator_zero {S : Set (UnitAddTorus (Fin 3))} :
     UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) 0 =
       ((∫ u : UnitAddTorus (Fin 3), S.indicator (fun _ => (1 : ℝ)) u : ℝ) : ℂ) :=
-  TruthMines.Core.TorusSpectralDual.mFourierCoeff_indicator_zero
+  TruthMines.Core.Geometry.TorusSpectralDual.mFourierCoeff_indicator_zero
 
 theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 3))} (hS : MeasurableSet S) :
     HasSum
       (fun n : Fin 3 → ℤ =>
         ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
       (∫ u : UnitAddTorus (Fin 3), S.indicator (fun _ => (1 : ℝ)) u) :=
-  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
+  TruthMines.Core.Geometry.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
 
 private abbrev rotFrame3D :
-    TruthMines.Core.TorusSpectralDual.IsotropicRotationFrame 3 (EuclideanSpace ℝ (Fin 4)) where
+    TruthMines.Core.Geometry.TorusSpectralDual.IsotropicRotationFrame 3 (EuclideanSpace ℝ (Fin 4)) where
   domain := quatBall
   rotMap := quatRotMap
   kernel := Real.sinc
@@ -230,7 +230,7 @@ theorem compact_volume_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (a b : ℝ)
     {L : ℝ} (hL : 0 < L) {K : Set Space3}
     (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ B * (L + 2) ^ 3 := by
-  refine TruthMines.Core.TorusSpectralDual.compact_volume_le_of_spectralDual hB
+  refine TruthMines.Core.Geometry.TorusSpectralDual.compact_volume_le_of_spectralDual hB
     ⟨|B| + |a| + |b| +
         (cuts.map fun C => C.weight * ∑ i : Fin C.arity, ∑ j : Fin C.arity, |C.coeff i j|).sum,
       abs_dualProfile_le B a b cuts⟩
@@ -252,7 +252,7 @@ theorem compact_volume_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (a b : ℝ)
   have h_unit_zero : (∑' n : Fin 3 → ℤ, w_n n * Real.sinc ‖freqVec L n‖) = 0 := by
     simpa using h_radial_zero 1 h1
   have h_cos_zero : (∑' n : Fin 3 → ℤ, w_n n * Real.cos ‖freqVec L n‖) = 0 := by
-    have h := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer
+    have h := TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer
       hw_nn hw_sum (fun n => ‖freqVec L n‖) (k := 1) one_ne_zero
       Real.abs_sinc_le_one Real.abs_cos_le_one Real.continuous_sinc Real.continuous_cos
       (fun t {ρ} hρ => by simpa [one_mul] using hasDerivAt_sinc_scale t hρ)

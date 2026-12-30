@@ -50,9 +50,9 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open Filter Topology MeasureTheory
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
+open TruthMines.Core.Geometry.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.Core.Geometry.RadoCovering
 
 /-! ## Dyadic Block `L^p` Norms and Weighted Besov Sequences -/
 

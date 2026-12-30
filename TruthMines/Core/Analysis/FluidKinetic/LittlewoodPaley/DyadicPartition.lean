@@ -43,8 +43,8 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
-open Filter Topology MeasureTheory TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.Geometry.EuclideanPeriodization
+open Filter Topology MeasureTheory TruthMines.Core.Geometry.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.Core.Geometry.RadoCovering
 
 /-! ## Integer Frequency Vectors and Relation to `torusFreq` -/
 

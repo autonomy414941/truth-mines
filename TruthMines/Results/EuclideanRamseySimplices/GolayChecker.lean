@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.EuclideanRamseySimplices
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 def golayColRows : Nat → List Nat
   | 0 => [0]

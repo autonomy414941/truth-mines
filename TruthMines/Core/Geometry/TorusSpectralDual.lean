@@ -48,12 +48,12 @@ compact unit-distance-avoiding sets in `ℝ^d`:
 
 @[expose] public section
 
-namespace TruthMines.Core.TorusSpectralDual
+namespace TruthMines.Core.Geometry.TorusSpectralDual
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
-open MeasureTheory Set Filter Topology TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
+open MeasureTheory Set Filter Topology TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Multidimensional Torus Fourier Modes and Parseval Autocorrelation -/
 
@@ -1569,4 +1569,4 @@ theorem unitDistanceSupremeDensity_le_of_radialDual {d : ℕ} {Ω : Type*} [Meas
 
 end
 
-end TruthMines.Core.TorusSpectralDual
+end TruthMines.Core.Geometry.TorusSpectralDual

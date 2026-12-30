@@ -23,12 +23,12 @@ open TruthMines.UnitDistanceDensity10D
   (hankelOut_om6_sound)
 open TruthMines.UnitDistanceDensity12D (hankelOut_om8_sound hankelOut_om10_sound hankelOut_om12_sound)
 open TruthMines.UnitDistanceDensity14D (hankelOut_om14_sound)
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
   (inv_powers_sound hankelOut_j1_sound hankelOut_j2_sound hankelOut_om4_sound evalHankelPQ
    evalHankelHPair evalHankelPQ_sound evalHankelHPair_sound)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

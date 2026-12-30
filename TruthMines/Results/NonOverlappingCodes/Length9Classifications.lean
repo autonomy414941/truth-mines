@@ -105,8 +105,8 @@ private lemma exactMaxCard9_le_maxNonOverlappingCard {q : ℕ} (_hq : 2 ≤ q) :
 
 namespace VerifierPrimitives
 
-export TruthMines.PureKernelStream (maxNat)
-export TruthMines.KernelFixedPoint (minNat)
+export TruthMines.Core.Verification.PureKernelStream (maxNat)
+export TruthMines.Core.Verification.KernelFixedPoint (minNat)
 
 /-- Strict CPS `ℕ`-binder forcing `x` to a single GMP `NatVal` literal in WHNF
 (retaining universe polymorphism `{α : Type*}` over `PureKernelStream.forceNatK`). -/
@@ -119,10 +119,10 @@ def strictNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   rw [Nat.one_add]
 
 @[simp] lemma maxNat_eq (x y : ℕ) : maxNat x y = max x y :=
-  TruthMines.PureKernelStream.maxNat_eq_max x y
+  TruthMines.Core.Verification.PureKernelStream.maxNat_eq_max x y
 
 @[simp] lemma minNat_eq (x y : ℕ) : minNat x y = min x y :=
-  TruthMines.IntervalChain.minNat_eq_min x y
+  TruthMines.Core.Verification.IntervalChain.minNat_eq_min x y
 
 /-- Pure-`ℕ` truncated evaluation `max(0, -K x^2 + (A1p - A1n) x + (A0p - A0n))`. -/
 def evalQuadSNat (K A1p A1n A0p A0n x : ℕ) : ℕ :=

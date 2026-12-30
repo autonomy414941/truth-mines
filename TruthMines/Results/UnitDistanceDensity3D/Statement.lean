@@ -19,33 +19,33 @@ namespace TruthMines.Results.UnitDistanceDensity3D
 open MeasureTheory
 
 /-- Three-dimensional Euclidean space `ℝ³` equipped with the `L²` norm. -/
-abbrev Space3 : Type := TruthMines.Core.EuclideanPeriodization.Space 3
+abbrev Space3 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 3
 
 /-- The closed centered cube `[-L / 2, L / 2]³` of side length `L` in `ℝ³`. -/
 abbrev centeredCube (L : ℝ) : Set Space3 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 3 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 3 L
 
 /-- A subset `A ⊆ ℝ³` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space3) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Normalized volume fraction of `A` inside the centered cube `[-L / 2, L / 2]³`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space3) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]³) / L³`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space3) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ³`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 3
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 3
 
 /-- The supreme centered-cube upper density `m₁(ℝ³)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ³`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 3
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 3
 
 /-- **Unconditional `185537 / 1250000 = 0.1484296` Upper Bound on `m₁(ℝ³)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all

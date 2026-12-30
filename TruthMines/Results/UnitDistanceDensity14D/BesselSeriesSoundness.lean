@@ -11,10 +11,10 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity14D
 
-open TruthMines.Core.BesselIntervalSoundness (small_series_sound)
+open TruthMines.Core.Verification.BesselIntervalSoundness (small_series_sound)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
