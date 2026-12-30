@@ -1,5 +1,7 @@
 module
-public import TruthMines.Results.DistributedReadoutBarrier.Trajectory
+public import TruthMines.Results.DistributedReadoutBarrier.RunOdds
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-! The full logical space with zero visible reports has small scalar compression. -/
 
@@ -15,20 +17,14 @@ variable {ι : Type} [Fintype ι] {b d c q : ℕ} {R : Run ι b d c q}
 
 
 public theorem run_scalar (hR : R.valid) {ε : ℝ} (ht : R.test H ε) :
-    ∃ e : ℝ, 0 ≤ e ∧ e ≤ ε ∧ ∀ u, energy H (R.embed u) = e * vectorNormSq u := by
+    ∃ e : ℝ, 0 ≤ e ∧ e ≤ ε / (1 + ε) ∧ ∀ u, energy H (R.embed u) = e * vectorNormSq u := by
   rcases ht with ⟨he,hε,⟨V,a,hs,hc,ha,hk,hp⟩|ho⟩
-  · have hne : Nonempty ι := by
-      by_contra! hf
-      have h := hR.2.2.2.1
-      simp [vectorNormSq] at h
-    obtain ⟨i⟩ := hne
-    let j : ι × Data c := (i,0)
-    refine ⟨energy H (pin b d (0 : Data c) (R.code j)),(he.2 _).1,?_,embed_energy hs hc j⟩
-    apply le_trans _ hp
-    apply (le_div_iff₀ (pow_pos (lt_min hR.1 (sub_pos.mpr hR.2.1)) V.reads.card)).mpr
-    rw [mul_comm]
-    exact (run_lower hR he hs hc a j).trans (run_upper hR he hs ha hk)
-  · refine ⟨0,le_rfl,hε,?_⟩
+  · obtain ⟨_,_,e,hn,hbound,hid⟩ := odds_verified ι b d c q R hR V a H he hs hc ha hk
+    refine ⟨e,hn,hbound.trans ?_,hid⟩
+    have hp' : 0 ≤ R.price V a :=
+      div_nonneg (R.budget_nonneg V a) (pow_nonneg (le_min hR.1.le (sub_nonneg.mpr hR.2.1.le)) _)
+    exact (div_le_div_iff₀ (by positivity) (by positivity)).mpr (by linarith)
+  · refine ⟨0,le_rfl,by positivity,?_⟩
     intro u
     have hz := ho (R.embed u) (fun p h => ite_eq_right (fun e => h e.2))
     rw [energy, overlap, hz, dotProduct_zero, Complex.zero_re, zero_mul]

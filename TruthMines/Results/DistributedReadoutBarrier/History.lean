@@ -28,7 +28,7 @@ variable {W : Network n b d c q} {A : Instance n}
     (V : View b c q) (a : Bias c) (x : Input n) : Space b d c q → ℂ :=
   fun p => if p.1 = 0 then tilt a V.reads p.2.1 * W.branch x 0 p.2 else 0
 
-private def rest (W : Network n b d c q)
+@[expose] public def rest (W : Network n b d c q)
     (V : View b c q) (a : Bias c) (x : Input n) : Space b d c q → ℂ := by
   classical
   exact fun p => if sameOff V.groups p.1 0 ∧ p.1 ≠ 0 then
@@ -80,7 +80,7 @@ private theorem remove_unseen (ha : ∀ i, a i ≠ 0) (y : Data c) :
     prod_mul_prod_compl _ _
   rw [← hs, mul_comm (tilt a V.reads y), inv_mul_cancel_left₀ h]
 
-private theorem conditioned (h0c : W.coeff 0 = 1) (hV : V.supports H)
+public theorem conditioned (h0c : W.coeff 0 = 1) (hV : V.supports H)
     (ha : ∀ i, a i ≠ 0) (x : Input n) (hx : H *ᵥ W.history a x = 0) :
     H *ᵥ (W.clean V a x + rest W V a x) = 0 := by
   have h : W.clean V a x + rest W V a x =
@@ -116,7 +116,7 @@ private theorem tilt_bound (a : Bias c) (S : Finset (Fin c)) (y : Data c) :
   classical
   exact ∑ f, if sameOff J f 0 ∧ f ≠ 0 then ‖W.coeff f‖^2 * vectorNormSq (W.branch x f) else 0
 
-private theorem rest_bound (W : Network n b d c q) (V : View b c q) (a : Bias c) (x : Input n) :
+public theorem rest_bound (W : Network n b d c q) (V : View b c q) (a : Bias c) (x : Input n) :
     vectorNormSq (rest W V a x) ≤
       (∏ i ∈ V.reads, max 1 (‖a i‖^2)) * W.faultMass V.groups x := by
   classical

@@ -78,7 +78,7 @@ def Claim.noisy_subspace : Prop :=
     (∀ u, vectorNormSq (R.embed u) = vectorNormSq u) ∧
     ∀ (m : ℕ) (H : Fin m → Op (Space b d c q)) (w ε : Fin m → ℝ),
       (∀ i, 0 ≤ w i) → (∑ i, w i) = 1 → (∀ i, R.test (H i) (ε i)) →
-      ∃ e : ℝ, 0 ≤ e ∧ e ≤ ∑ i, w i * ε i ∧
+      ∃ e : ℝ, 0 ≤ e ∧ e ≤ ∑ i, w i * (ε i / (1 + ε i)) ∧
         ∀ u, energy (∑ i, (w i : ℂ) • H i) (R.embed u) = e * vectorNormSq u
 
 end

@@ -15,7 +15,7 @@ variable {ι : Type} [Fintype ι] {b d c q : ℕ} {R : Run ι b d c q}
   {V : View b c q} {H : Op (Space b d c q)}
 
 
-private theorem id_norm {α : Type} [Fintype α] [DecidableEq α] (v : α → ℂ) :
+public theorem id_norm {α : Type} [Fintype α] [DecidableEq α] (v : α → ℂ) :
     energy 1 v = vectorNormSq v := by
   unfold energy overlap vectorNormSq dotProduct
   rw [Matrix.one_mulVec, Complex.re_sum]
@@ -23,8 +23,8 @@ private theorem id_norm {α : Type} [Fintype α] [DecidableEq α] (v : α → �
   intro i _
   rw [Pi.star_apply, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
 
-private theorem pin_norm (v : Data q → ℂ) :
-    vectorNormSq (pin b d (0 : Data c) v) = vectorNormSq v := by
+public theorem pin_norm (v : Data q → ℂ) (y : Data c) :
+    vectorNormSq (pin b d y v) = vectorNormSq v := by
   simp [pin, vectorNormSq, Fintype.sum_prod_type, ite_and, apply_ite, sum_ite_irrel]
 
 private theorem embed_sum (R : Run ι b d c q) (u : ι × Data c → ℂ) :

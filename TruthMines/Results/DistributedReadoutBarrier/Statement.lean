@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
-public import TruthMines.Results.DistributedReadoutBarrier.Statement.Noisy
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
 
 /-!
 # Distributed readout barriers
