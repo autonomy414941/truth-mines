@@ -7,6 +7,9 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Topology.KrullDimension
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 
 /-!
 # Arithmetic monodromy of products of even Dwork quotients
@@ -145,5 +148,38 @@ def SexticFrobenius (l : ℕ) [Fact l.Prime] [NeZero (l : AlgebraicClosure F5)] 
 Tate-twisted cohomology of one finite-field quotient. -/
 def Claim.finiteFieldPowers : Prop :=
   ∀ l : ℕ, ∀ [Fact l.Prime], ∀ [NeZero (l : AlgebraicClosure F5)], SexticFrobenius l
+
+/-- Projective models, with their actual morphisms to the base. -/
+abbrev Model (K : Type) [Field K] :=
+  Σ X : Scheme.{0}, X ⟶ Spec (CommRingCat.of K)
+
+def fiberProduct {K : Type} [Field K] : List (Model K) → Model K
+  | [] => ⟨_, 𝟙 (Spec (CommRingCat.of K))⟩
+  | f :: a =>
+    let g := fiberProduct a
+    ⟨_, Limits.pullback.fst f.2 g.2 ≫ f.2⟩
+
+/-- Pairing against irreducible geometric subvarieties detects the entire
+fixed space. A finite trace gives the same test with cycles over the base. -/
+def DetectsAll {K : Type} [Field K] [PerfectField K] (X : Model K) : Prop :=
+  ∀ l : ℕ, ∀ [Fact l.Prime], ∀ [NeZero (l : AlgebraicClosure K)],
+    ∀ (H : Subgroup (Gal K)), H.FiniteIndex → ∀ c : ℕ,
+    ∀ x ∈ Representation.invariants
+      ((twistedGeometricCohomology K (AlgebraicClosure K) X.2 l (2*c) (c : ℤ)).comp
+        H.subtype), x ≠ 0 →
+      ∃ (S : Scheme.{0}) (i : S ⟶ geometricScheme K (AlgebraicClosure K) X.2),
+        IsClosedImmersion i ∧ IrreducibleSpace S ∧ topologicalKrullDim S = c ∧
+        cohomPullback ℚ_[l] i (2*c) x ≠ 0
+
+/-- Arbitrary lists of factors, including repetitions, over all finite
+extensions of the rationals. The models are the finite projective quotients. -/
+def Claim.productTate : Prop :=
+  ∀ (n : ℕ) (R : Fin n → ℕ) (T : Fin n → ℚ), Witnesses R T →
+    ∀ w : List (Fin n),
+      DetectsAll (fiberProduct (K := ℚ) (w.map fun j => ⟨_, mirror (R j) (T j)⟩))
+
+/-- All powers and all residue extensions of the example over five. -/
+def Claim.finiteFieldProductTate : Prop :=
+  ∀ m : ℕ, DetectsAll (fiberProduct (K := F5) (List.replicate m ⟨_, mirror 2 (2 : F5)⟩))
 
 end TruthMines.Results.TateDworkMirrors
