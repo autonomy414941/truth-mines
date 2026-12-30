@@ -1,0 +1,21 @@
+Pell valuations 15120 including q=3, 3|b 42
+weight tests 168 power traces 350612
+q,n,R,coefficient prime 3 2 7 13
+q,n,R,coefficient prime 3 4 61 37
+q,n,R,coefficient prime 5 4 521 41
+q,n,R,coefficient prime 9 6 478297 37
+q,n,R,coefficient prime 49 4 5649505 29
+q,n,R,coefficient prime 27 12 144734112607820581 61
+q,n,R,coefficient prime 1331 8 9842337981606554329625721 353
+F7 tail, degrees, gcd degree 1 1 1 0
+F7 tail, degrees, gcd degree 2 4 5 0
+F7 tail, degrees, gcd degree 3 16 18 0
+F7 tail, degrees, gcd degree 4 64 80 0
+F7 tail, degrees, gcd degree 5 256 300 0
+F7 tail, degrees, gcd degree 6 1024 1280 0
+F7 tail, degrees, gcd degree 7 4096 4920 0
+m,rank,three sign,seven sign 4 52 -1 ?
+m,rank,three sign,seven sign 6 820 -1 ?
+m,rank,three sign,seven sign 8 13108 -1 1
+m,rank,three sign,seven sign 10 209716 -1 -1
+sign rank 4 for all four choices at seven
