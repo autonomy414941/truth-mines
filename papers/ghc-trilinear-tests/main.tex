@@ -1,0 +1,948 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Generalized Hodge tests on smooth affine trilinear cubics},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Coniveau on trilinear cubics}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\Vb}{\mathbb V}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\ps}{\mathrm{rel}}
+\newcommand{\PPp}{\mathbb P}
+\newcommand{\cod}{\operatorname{codim}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Generalized Hodge tests\\[4pt]on smooth affine trilinear cubics}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+We encode the full geometric coniveau filtration on the
+cohomology of any smooth projective variety in the
+cohomology of one smooth rational affine cubic $T(x,y,z)=1$
+with $T$ trilinear. We give two equivalent tests for
+Grothendieck's generalized Hodge conjecture in a single
+pure group of such a cubic. Its two symmetry eigenspaces
+are isomorphic as Hodge structures, with possibly different
+coniveau filtrations. At the first relevant step both
+record the ordinary support condition. At deeper steps one
+requires a hyperplane relation already on the support.
+On entire spaces of Tate classes of any prescribed rank
+the difference in steps can be arbitrarily large. We
+compute all cohomology groups with their support filtrations
+for the cubics in the construction.
+\end{abstract}
+
+\section{The tests}
+
+We work over $\C$, with rational Betti cohomology.
+On a smooth variety $B$ the geometric coniveau
+$N^a H^j(B)$ consists of classes vanishing off a closed
+algebraic subset of codimension at least $a$. It is a
+mixed Hodge substructure by finite dimensionality and
+the restriction description. For a polarizable pure
+Hodge structure $V$ let $M^a V$ denote the largest
+rational Hodge substructure with both Hodge indices at
+least $a$. Nonpositive support steps are full, as are
+nonpositive Hodge steps on effective structures.
+Grothendieck's corrected conjecture $\GHC$
+\cite{Gro,Voisin} says
+\[
+             M^a H^j(B)=N^a H^j(B)
+\]
+for every smooth \emph{projective} $B$ and all $j,a\ge0$.
+We use no extension of the conjecture to open varieties
+as an assumption.
+
+Let $X\subset\PP^N$ be smooth connected, of dimension
+$n\ge1$, with $N\ge n+2$. Assume it is cut out by
+quadrics $q_1,\ldots,q_b$ and let $q_i(x,y)$ denote
+their symmetric polarizations. Set
+\[
+ l=N+1,\qquad s=2N-n,\qquad r=\binom l2+b.
+\]
+Take $x,y\in\A^l$, $z=(z_{ij},z'_v)\in\A^r$.
+Use the cubic
+\begin{equation}\label{e:F}
+ F=\left\{\sum_{i<j}z_{ij}(x_i y_j-x_j y_i)
+              +\sum_{v=1}^b z'_v q_v(x,y)=1\right\}
+                  \subset\A^{2l+r}.
+\end{equation}
+Write $\tau$ for the involution swapping $x,y$ and
+negating just the $z_{ij}$. All smooth connected
+projective $n$-folds can be so embedded, with $b=N+1$
+if desired. The variety $F$ is smooth, affine and
+rational. Let $h$ be the hyperplane class of $X$ and
+\[
+       P=\ker(h:H^n(X)\to H^{n+2}(X)),\qquad J=n+2s.
+\]
+On $P$ consider the two filtrations
+\begin{align}
+  P_{\lo}^c&=\{u\in P:u\bmod hH^{n-2}(X)
+       \text{ is represented in }N^cH^n(X)\},\label{e:lo}\\
+  P_{\hi}^c&=\{u\in P:\text{on some }D\subset X,\
+       \dim D\le n-c,\text{ there exists }v\in H_n(D)
+                     \text{ as below}\}.\label{e:hi}
+\end{align}
+We require $D$ closed algebraic, $v$ mapping to the
+Poincar\'e dual of $u$ on $X$, and $h\cap v=0$ in
+$H_{n-2}(D)$, with restriction of $h$ understood. The
+subscripts refer to the degrees $n,n+1$ on a punctured
+line bundle in the proof.
+
+\begin{thm}\label{t:test}
+The group $H^J(F)$ is pure of weight $J+2$.
+There are Hodge isomorphisms
+\[
+ H^J(F)^-\simeq P(-s-1),\qquad
+ H^J(F)^+\simeq P(-s-1)
+\]
+on the two $\tau$-eigenspaces. Under these identifications
+the step $N^{s-1+c}$ on the two sides is, respectively,
+\[
+                P_{\lo}^c(-s-1),\qquad P_{\hi}^c(-s-1).
+\]
+For $c=1$ both filtrations on $P$ give $P\cap N^1H^n(X)$.
+Consequently each of the following tests, imposed on all
+cubics \eqref{e:F}, is equivalent to $\GHC$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $M^{s+2}H^J(F)^-\subseteq N^s H^J(F)$.
+\item $M^{s+2}H^J(F)^+\subseteq N^s H^J(F)$.
+\end{enumerate}
+One may also test the equality $M^{s+2}=N^s$ on
+$H^J(F)$, without the involution. It suffices to use
+$n\ge3$ and $b=N+1$.
+\end{thm}
+
+\begin{thm}\label{t:gap}
+For any $t\ge2$ and $a\ge1$ there are examples with
+$n=2t$ in which the maximal Tate substructure in each
+of these eigenspaces is $\Q(-s-t-1)^{\oplus a}$.
+Every nonzero vector of this substructure has exact
+geometric coniveau
+\[
+           s+t-1\quad\text{on the minus side},\qquad
+           s\quad\text{on the plus side}.
+\]
+In particular the equalities at the first relevant step
+in Theorem~\ref{t:test} need not extend to deeper steps
+with the same difference of two between Hodge and
+support indices. In these examples $X$ can satisfy
+$\GHC$ on its first $b_0$ powers for any prescribed
+finite $b_0$.
+\end{thm}
+
+The gap comes from the support condition in
+\eqref{e:hi}, using the sharp primitive lifts in
+\cite{Sharp}. These are examples on a smooth open variety.
+They do not disprove $\GHC$.
+
+\begin{thm}\label{t:all}
+For any smooth connected projective $d$-fold $B$, $d\ge1$,
+there is one cubic \eqref{e:F} with $n=2d$ such that for
+every $0\le k\le2d$ and $j=2s-1+k$ we have
+\begin{align}
+ H^j(F)&\simeq H^k(B)(-s)\oplus H^{k-1}(B)(-s-1),
+                                                    \label{e:all}\\
+ N^{s-1+c}H^j(F)&\simeq N^cH^k(B)(-s)
+                   \oplus N^c H^{k-1}(B)(-s-1)
+                       \qquad(c\ge0).\label{e:allN}
+\end{align}
+These two summands have weights $j+1$ and $j+2$,
+respectively. In particular $\GHC$ is equivalent to
+the family of equalities
+\[
+ M^{a+1}\GW_{j+1}H^j(F)=\GW_{j+1}N^aH^j(F)
+                     \qquad (j\ge1,\ a\ge0)
+\]
+for all \eqref{e:F}, allowing arbitrary $X$.
+\end{thm}
+
+Both tests concern pure Hodge structures. For the
+first weight above degree, a more general criterion
+on opens of projective space is given in \cite{Fields}.
+Here we use the trilinear form, compute the full support
+filtration, and obtain in particular the single-degree
+test \emph{two} weights above degree. The cubic
+\eqref{e:F} is also a global Milnor fiber. Scalar
+monodromy acts trivially on cohomology since multiplication
+by a cube root of unity on each block belongs to the
+connected torus scaling the three blocks with product one.
+
+\section{Support calculations on open varieties}\label{s:tools}
+
+We record details since resolution of a support alone can
+lose coniveau information on open varieties. For example
+\cite[Theorem 6.5]{Ottem} gives smooth rational examples
+where strong and ordinary coniveau differ over $\Q$.
+All support estimates below refer to ordinary coniveau.
+
+\subsection{Affine bundles}
+
+We will use pullback by arbitrary morphisms of smooth
+quasi-projective varieties and strictness for torsors.
+The former also follows by extension of coefficients to
+$\C$ and the identification with Leray for the map from
+the classical to the Zariski topology in
+\cite[Proposition 6.4]{BO}. We give a geometric argument.
+
+\begin{lem}\label{l:tor}
+Let $B$ be smooth quasi-projective and $\pi:E\to B$ a
+torsor under a vector bundle. Then the cohomology
+isomorphism $\pi^*$ is strict for all steps of $N$.
+Moreover arbitrary pullback between smooth quasi-projective
+varieties preserves these steps.
+\end{lem}
+
+\begin{proof}
+Flat pullback of constant relative dimension preserves
+steps by inverse image of supports. A proper pushforward
+between smooth varieties changes the step by at least the
+target dimension minus the source dimension, by pushforward
+of supports. Multiplication by a divisor class raises the
+step by at least one. In fact write the class as a difference
+of very ample classes and take divisors meeting the finitely
+many support components properly, using the cup product
+with supports. This also proves the following fact about a
+smooth projective bundle or flag bundle of relative dimension
+$f$. Its pullback is strict, since multiplication by the
+$f$-th power of a very ample class followed by pushforward
+recovers the input up to a nonzero scalar.
+
+We use this specialization observation. Let $C\to\A^1$
+be smooth of constant relative dimension $m$, with
+$\alpha\in H^j(C)$. Suppose off zero the restrictions of
+$\alpha$ to the fibers are supported on a closed family
+of dimension at most $m-a+1$. Then $\alpha$ on the special
+fiber is supported on the intersection with the closure
+of that family, of dimension at most $m-a$. Indeed no
+component of the closure is vertical over zero. For the
+support assertion take any singular rational cycle in the
+complement on the special fiber. Its compact image moves
+to nearby fibers through the complement of the closure,
+using a local flow lifting the real parameter direction
+near this compact set. Such a vector field exists by
+submersion and a partition of unity. Pairing with $\alpha$
+therefore gives zero. The cohomology assertion follows
+over the field $\Q$. This requires no properness of $C$.
+
+First take the vector bundle of a line $L$. Write $b=\dim B$
+and suppose $\pi^*\beta$ is supported on $S$ of dimension
+at most $b+1-a$. Scale $S$ by the nonzero parameter and
+specialize as above. The limit support is invariant under
+scalar multiplication, by the simultaneous scaling action
+on parameter and fiber. Thus it is contained in the union
+of the full lines over a closed $B_1$ of codimension at
+least $a$ and the zero section over a closed $B_2$ of
+codimension at least $a-1$. Indeed for a nonzero vector
+it contains the full line, and the set of such lines
+is closed on the base, as is seen in a trivialization.
+Remove $B_1$. By the Thom isomorphism with supports,
+restricting to the zero section expresses $\beta$ on this
+open as $c_1(L)$ times a class of degree $j-2$ supported
+on $B_2$. The divisor argument supplies a support of
+codimension at least $a$ on the open. Take its closure
+and adjoin $B_1$.
+
+For arbitrary rank use a flag bundle of the vector bundle.
+The pulled-back bundle is obtained by a tower of line
+bundle projections. More precisely, with $L$ the first
+line subbundle of $V$, the projection of total spaces
+$V\to V/L$ is a torsor under the pullback of $L$.
+We thus need the line torsor case before applying induction.
+For a torsor of any rank with vector bundle $V$, multiply
+the translation parts of its affine transition maps by
+a parameter $t$. This gives a smooth family over $\A^1$,
+trivialized as the given torsor times $\Gm$ off zero by
+fiberwise scaling, with special fiber $V$. Apply the
+specialization observation to the pullback from $B$
+and the constant family of supports in this trivialization.
+Strictness for $V$ implies strictness for the torsor.
+This proves the line case, then the flagged case by
+successive quotients, and finally the general case by
+strictness for flag pullback. The cohomology isomorphism
+itself follows from local triviality with contractible
+fibers, and is an isomorphism of mixed Hodge structures.
+
+To verify the last assertion it suffices by the graph
+factorization to treat a closed immersion of smooth
+varieties $B\to Y$. Use deformation to the normal bundle,
+the blowup of $Y\times\A^1$ in $B\times\{0\}$ minus the
+strict transform of $Y\times\{0\}$. This family is smooth
+over the line, as is seen in local coordinates by writing
+the normal coordinates as $t$ times new coordinates.
+Pull back the given cohomology class from $Y$ and
+specialize the constant support from the nonzero fibers.
+It follows that the pullback to the normal bundle has
+at least the input step. Strictness for vector bundles
+gives the result on $B$.
+\end{proof}
+
+\begin{cor}\label{c:flags}
+For a projective bundle of lines with class
+$\xi=c_1(\cO(1))$, an expansion $\sum_{i=0}^f\xi^i\pi^* u_i$
+is in $N^a$ precisely if each $u_i\in N^{a-i}$.
+\end{cor}
+\begin{proof}
+Integration gives this for $u_f$. Subtract its term and
+multiply by $\xi$ to repeat. The converse follows by the
+divisor and flat pullback rules.
+\end{proof}
+
+\subsection{Boundaries and cylinders}
+
+Write $\BM{i}$ for Borel--Moore homology, dual to
+compactly supported cohomology. For smooth $B$ of
+dimension $b$ duality gives $H^j(B)=\BM{2b-j}(B)(-b)$.
+A class has coniveau at least $a$ precisely when its
+dual comes from a closed subset of dimension at most
+$b-a$ by proper pushforward. For arbitrary $Z$ write
+$R_d\BM{i}(Z)$ for the union of these images from
+closed subsets of dimension at most $d$.
+
+\begin{lem}\label{l:aff}
+Let $Z\subsetneq\A^m$ be closed and $U=\A^m\setminus Z$.
+For $j\ge1$, $i=2m-j-1$, localization gives
+\begin{equation}\label{e:bdy}
+ H^j(U)\simeq\BM{i}(Z)(-m),\qquad
+ N^a H^j(U)\simeq R_{m-a-1}\BM{i}(Z)(-m)
+                       \quad(a\ge0).
+\end{equation}
+\end{lem}
+\begin{proof}
+The Borel--Moore homology of $\A^m$ vanishes below
+$2m$, giving the isomorphism of mixed Hodge structures.
+A support of dimension at most $m-a$ has closure meeting
+$Z$ in dimension at most $m-a-1$. Naturality of the boundary
+gives one inclusion.
+
+We use a filling in affine space. If $S\subsetneq\A^m$
+is closed, there is a closed $T\supset S$ of dimension
+at most $\dim S+1$ such that pushforward from $S$ to $T$
+on Borel--Moore homology is zero in all degrees.
+Indeed project parallel to a direction $v$ at infinity
+avoiding the projective closure of $S$. The projection
+is finite on $S$. Take the cylinder $T$ on its image.
+The map $S\times\A^1\to T$ sending $(x,t)$ to $x+tv$
+is finite by base change of the projection, using the
+line coordinate on $T$. Inclusion of $S$ factors through
+the zero section, whose pushforward is zero by K\"unneth
+and $\BM{0}(\A^1)=0$.
+
+Apply this to $S\subset Z$ of dimension at most $m-a-1$.
+The class coming from $S$ maps to zero on $T$, so its
+image on $Z\cap T$ lifts to $\BM{i+1}(T\setminus Z)$.
+By localization and the first isomorphism this gives
+the required support in $U$.
+\end{proof}
+
+\begin{rem}\label{r:all}
+In particular for a smooth closed $Z$ of codimension $e$
+in $\A^m$, $e\ge1$, cut out by polynomials $g_i$, one
+obtains for $j=k+2e-1$ the formulas
+\[
+ H^j(\{\textstyle\sum y_i g_i=1\})=
+ H^k(Z)(-e),\qquad
+ N^{e-1+c} H^j=N^c H^k(Z)(-e)\quad(c\ge0).
+\]
+Indeed projection is an affine torsor over $U$. Every
+smooth affine variety admits such an embedding with
+quadratic or lower degree $g_i$. Add coordinates for
+the intermediate products in expressions for finitely
+many defining equations, with their graph equations.
+One may add a redundant coordinate if necessary.
+The trilinear requirement introduces two additional
+components which must be treated in the calculation.
+\end{rem}
+
+\section{Two axes and a pair of nonzero vectors}
+
+To obtain the prescribed embedding of $X$, take the
+restriction of a high Veronese embedding of its original
+ambient projective space. The ideal sheaf of the Veronese
+image is generated by quadrics, by exchanging individual
+variables between pairs of monomials of the embedding
+degree. Indeed this connects all factorizations of each
+monomial in the target ring. For embedding degree at
+least the largest degree of some homogeneous ideal
+generators of $X$, the remaining equations are generated
+as a sheaf by linear equations in the new embedding.
+Multiplying by all coordinates gives quadratic generation.
+Even $N+1$ general quadrics in the ideal suffice
+\cite[Section 2]{Cubic}. At a point off $X$ their
+simultaneous vanishing has codimension $N+1$ in choices.
+At a point of $X$ failure to span the conormal fiber
+has codimension $(N+1)-(N-n)+1=n+2$. Both incidences
+are avoided by dimension. This preserves the given
+polarization up to positive multiple.
+
+Let $m=2l$ and $Z\subset\A^m$ be the common zero set
+of the bilinear coefficients in \eqref{e:F}. Projection
+$F\to U=\A^m\setminus Z$ is a torsor under the kernel
+bundle of a surjection $\cO_U^r\to\cO_U$. In particular
+$F$ is smooth and rational. Write $A$ for the union of
+the two axes $A_x,A_y$ of dimension $l$ in $Z$, each
+defined by setting one block equal to zero.
+Write $L=\cO_X(-1)$ and $E=L^\times$ for its total
+space with the zero section removed. Off the axes we have
+an isomorphism
+\begin{equation}\label{e:star}
+ Z^\circ=Z\setminus A= E\times\Gm,\qquad
+                (v,t)\longmapsto(v,tv).
+\end{equation}
+The minors force proportionality and the polarization
+equations then say that the common line belongs to $X$.
+Here $\dim Z^\circ=n+2=m-s$. The axes need not have
+this dimension.
+
+\begin{lem}\label{l:axis}
+Restriction from $Z$ to $Z^\circ$ is an isomorphism on
+$\BM{i}$ for $3\le i\le 2n+4$, strict for $R_d$ for
+every $d$. Outside this interval the only nonzero group
+of $Z$ is $\BM{2l}(Z)=\Q(l)^{\oplus2}$, given by the
+two axes. Its first nonzero $R_d$ occurs at $d=l$.
+\end{lem}
+
+\begin{proof}
+The closed union sequence for the two axes gives
+$\BM{2l}(A)=\Q(l)^{\oplus2}$ and $\BM1(A)=\Q(0)$,
+with all other groups zero. We use $2l>2n+4$.
+The open $Z^\circ$ has $\BM{i}=0$ for $i<2$, and
+$\BM2(Z^\circ)=\Q(0)$, by duality and the circle
+bundle description of $E$. In detail $E$ retracts to a
+circle bundle over a compact connected oriented real
+$2n$-manifold, with $H^{2n+1}(E)=H^{2n}(X)(-1)$
+by the Gysin sequence. The boundary from $\BM2(Z^\circ)$
+to $\BM1(A)$ is an isomorphism. Restrict the construction
+to the plane $\ell_0\times\ell_0$ for any line
+$[\ell_0]\in X$. Its analogous boundary is an isomorphism
+by localization in $\A^2$, and its axes map isomorphically
+on $\BM1$ to those of $Z$, by the calculation using
+the common origin. This proves surjectivity, hence the
+claim. The group assertions follow by localization, and
+the top classes have the stated bound by dimension.
+
+In the indicated interval restriction preserves $R_d$.
+For the converse take a closed support $S^\circ$ in
+$Z^\circ$ of dimension at most $d$. Its closure $S$ in
+$Z$ meets $A$ in dimension at most $d-1$. Any obstruction
+to lifting a class on $S^\circ$ lies in
+$\BM{i-1}(S\cap A)$. Since $i-1\ge2$, the closed union
+sequence shows that this group is generated by the two
+groups on $S\cap A_x$ and $S\cap A_y$. If an intersection
+is a proper subset of the corresponding axis, use the
+affine filling of Lemma~\ref{l:aff} inside the axis to
+kill its image on a set of dimension at most $d$. If it
+is the full axis, the group in degree $i-1$ is already
+zero, and the axis has dimension at most $d$.
+Adjoin both sets to $S$. The obstruction now vanishes
+by naturality. The resulting lift has dimension bound
+$d$, and its image is the required class by injectivity.
+\end{proof}
+
+\begin{prop}\label{p:groups}
+Apart from $H^0(F)=\Q$ and
+\[
+        H^{2l-1}(F)=\Q(-l)^{\oplus2}
+              \quad\text{of exact coniveau }l-1,
+\]
+the only possible cohomology is in degrees
+$j=2s-1+k$ for $0\le k\le2n+1$. In this range
+\begin{align}
+ H^j(F)&\simeq
+ H^k(E)(-s)\ \oplus\ H^{k-1}(E)(-s-1),\label{e:Ek}\\
+ N^{s-1+c}H^j(F)&\simeq
+ N^c H^k(E)(-s)\ \oplus\ N^c H^{k-1}(E)(-s-1)
+                                  \qquad(c\ge0).\label{e:EN}
+\end{align}
+One can make the first summand invariant and the second
+anti-invariant in \eqref{e:Ek}, preserving \eqref{e:EN}.
+\end{prop}
+
+\begin{proof}
+By Lemmas~\ref{l:tor} and \ref{l:aff} the group is
+computed on $Z$ in homological degree $i=2m-j-1$ with
+twist $-m$. Substitute $i=2(n+2)-k$ in the interval
+of Lemma~\ref{l:axis}. The dimension bound at step
+$a=s-1+c$ is $m-a-1=n+2-c$. Thus on $Z^\circ$
+duality gives step $c$ on $H^k(Z^\circ)$ with twist
+$-s$. K\"unneth gives the two terms. This argument
+also gives the remaining groups and the exact step
+on the two axis classes.
+
+On $E\times\Gm$ the first coefficient is restriction
+to $t=1$. The second is residue at $t=0$ on $E\times\A^1$.
+Both operations preserve coniveau, the former by
+Lemma~\ref{l:tor}, the latter because closure of the
+support meets the added divisor in at least the original
+codimension within the divisor. Use naturality of the
+localization sequence on the complement of that intersection.
+Conversely pullback and exterior multiplication by the
+degree-one generator of $\Gm$ preserve the support bound
+by taking product supports. This proves \eqref{e:EN}.
+
+The axis swap on \eqref{e:star} takes $(v,t)$ to
+$(tv,t^{-1})$. It acts trivially on the first coefficient,
+since it fixes the section $t=1$ pointwise. On the kernel
+of this coefficient it acts by $-1$. Indeed there a class
+is pulled back from $E$ times the generator on $\Gm$.
+The pulled-back factor after the swap differs from the
+original by a multiple of that generator, whose square
+is zero. These statements transfer to $F$ by naturality
+of all identifications for isomorphisms. Average the
+splitting of the first coefficient with its transform
+by $\tau$ to obtain the invariant splitting. Both the
+average and its complementary projection preserve the
+support bounds.
+\end{proof}
+
+\section{Supports on the punctured line bundle}
+
+Write $\pi:E\to X$ for projection, and extend the notation
+$H^i=0$ outside the usual range. The Gysin sequence for
+the zero section and hard Lefschetz give
+\begin{align}
+ H^k(E)&=H^k(X)/hH^{k-2}(X) && (k\le n),\label{e:low}\\
+ H^k(E)&=\ker(h:H^{k-1}(X)\to H^{k+1}(X))(-1)
+                                  && (k>n).\label{e:high}
+\end{align}
+In \eqref{e:low} the group has weight $k$. In
+\eqref{e:high} it has weight $k+1$. The sign of the Euler
+class $-h$ makes no difference to these statements.
+
+\begin{lem}\label{l:E}
+In \eqref{e:low} the step $N^c$ is the image of
+$N^c H^k(X)$. In \eqref{e:high} a class $u$ in the
+kernel, with twist understood, belongs to $N^c$ on $E$
+if and only if it admits a lift
+\[
+  \widetilde u\in H^{k-1}_D(X),\qquad
+  h\widetilde u=0\ \text{in }H^{k+1}_D(X)
+\]
+for some closed $D\subset X$ of codimension at least $c$.
+\end{lem}
+
+\begin{proof}
+First every class supported in codimension $c$ on $E$
+is supported on $\pi^{-1}D$ for such a $D$. Given a support
+$T$ in $E$, take for $D$ the intersection of its closure
+in $L$ with the zero section. It has dimension at most
+$n-c$. Any compact singular cycle above $X\setminus D$
+can be moved off $T$ by multiplication by a sufficiently
+small positive scalar, by compactness and disjointness from
+the closure at zero. This homotopy stays in $E$. Pairing
+proves the assertion.
+
+For $k\le n$ the restriction from $\overline E=
+\PP_X(\cO\oplus L)$ supplies all of $H^k(E)$. If the
+class is supported over $D$, we may choose such an
+extension supported over $D$. In fact by duality with
+supports take a Borel--Moore homology lift on $\pi^{-1}D$
+in degree $i=2(n+1)-k$. By strictness we can use weight
+$-i$ since the image after twisting has weight $k$.
+The lift then comes from the inverse image of $D$ on
+$\overline E$ by localization, since homology in degree
+$i-1$ of the boundary has weights at least $1-i$
+\cite{DelII,Del}. By Corollary~\ref{c:flags} the constant
+coefficient of its class in the projective bundle
+expansion belongs to $N^cH^k(X)$. The positive relative
+power restricts to zero on $E$, since the tautological
+line is trivial in the affine chart. This proves necessity.
+Pullback proves sufficiency.
+
+For $k>n$ use the localization sequence for the zero
+section in $L$ with supports over $D$. Its relevant terms
+in Thom coordinates are
+\[
+ H^k_{\pi^{-1}D}(E)\longrightarrow H^{k-1}_D(X)(-1)
+                   \xrightarrow{-h} H^{k+1}_D(X).
+\]
+The first space uses the punctured bundle. Here the
+supported cohomology of the full line bundle over $D$
+identifies with that of $(X,X\setminus D)$ by contraction.
+The first arrow maps to the usual residue after forgetting
+supports. It follows from exactness that a supported class
+gives the required lift, and that any such lift supplies
+a supported class, unique after forgetting supports by
+\eqref{e:high}.
+\end{proof}
+
+\subsection{The first step and the tests}
+
+For $k=n$ hard Lefschetz identifies the quotient in
+\eqref{e:low} with $P$. For $k=n+1$ the kernel in
+\eqref{e:high} is $P$. Thus at $k=n+1$ in
+Proposition~\ref{p:groups} both terms are $P(-s-1)$.
+Lemma~\ref{l:E} and duality with supports give exactly
+\eqref{e:lo} on the minus part and \eqref{e:hi} on
+the plus part.
+
+We have $P_{\hi}^c\subseteq P\cap N^c\subseteq P_{\lo}^c$.
+At $c=1$ the second inclusion is equality since $hH^{n-2}$
+has step one. For the first, take a lift on a proper
+closed support of a primitive class $u$ of coniveau one.
+Adjoin a smooth hyperplane section $D_0$. Cap product by
+$h$ on the lift is represented on $D_0$, by the action
+of the supported hyperplane class. Its image in $H_{n-2}(X)$
+is zero by primitivity. But $H_{n-2}(D_0)\to H_{n-2}(X)$
+is injective by weak Lefschetz, so it is zero already
+on the enlarged support. This includes $n=1$ with zero
+target. We have proved the filtration formulas in
+Theorem~\ref{t:test}.
+
+For precision, the standard reduction to the first step
+in primitive middle degree works as follows. By Deligne's
+weight argument \cite[Corollaire 8.2.8]{Del},
+$N^c\subseteq M^c$ for smooth projective varieties and the
+supported space is spanned by Gysin images from resolutions
+of supports. Assume that $M^1 P\subseteq N^1$ on every
+middle primitive group. Then $M^1\subseteq N^1$ in the
+whole middle degree, since the other Lefschetz terms have
+step at least one. Use hard Lefschetz above the middle,
+and below the middle use strictness of restriction to a
+very general section of middle dimension
+\cite{Strict,Fields}. We recall the argument for the last
+point.
+
+Cut a smooth projective variety $B$ to dimension $p$
+by ordered hyperplanes in a fixed embedding. Its total
+incidence is an iterated projective bundle over $B$.
+If a class of $H^p(B)$ becomes supported on a proper
+subset of a very general section, express its restriction
+as a sum of Gysin images from smooth projective sources
+of dimensions at most $p-1$. Spread the sources and maps
+over a smooth base dominating the parameter space, using a
+countable field of definition and genericity of the point
+over that field. The fixed class lies in the image of the
+maps of local systems on the connected smooth open,
+since this holds in one fiber. Take a multisection finite
+\'etale over a dense parameter open. Polarization splits
+the image and supplies an invariant lift. Global invariant
+cycles \cite{DelII} lift it to smooth projective
+compactifications of the sources, resolving their maps
+to the incidence. Push these lifts to the incidence and
+divide by the degree of the multisection. This gives a
+class of step at least one by dimension, restricting to
+the required class on smooth fibers by trace and flatness.
+Its constant coefficient over $B$ has step at least one
+by Corollary~\ref{c:flags}. Only this term restricts to a
+fiber, since the relative hyperplane classes come from
+the parameters. Weak Lefschetz identifies the coefficient
+with the original class.
+
+Finally if $M^1=N^1$ universally, cover $N^1 H^p(B)$ by a
+finite direct sum of resolution Gysin maps. A Hodge splitting
+exists by polarizability. It lifts $M^c$ for $c>1$ to
+$M^{c-e}$ on sources of codimension $e\ge1$ in degrees
+$p-2e$ before twisting. By induction on degree these lifts
+are supported in the required codimension, and pushforward
+gives $N^c$. For the first step in degrees at most two
+use degree reasons and Lefschetz $(1,1)$. Together with
+the supply of embeddings, this proves all assertions in
+Theorem~\ref{t:test}.
+
+\subsection{Simultaneous realization in all degrees}
+
+\begin{proof}[Proof of Theorem~\ref{t:all}]
+Use $X=B\times\PP^d$ with polarization a positive multiple
+of $H+u$, for $H$ a very ample class on $B$ and $u$ the
+hyperplane class on projective space. Take the
+embedding described in Section~3. For $k\le2d$ we have
+\[
+ H^k(X)/hH^{k-2}(X)\simeq H^k(B),\qquad
+         \sum_{i=0}^d u^i\alpha_i\longmapsto
+                        \sum_{i=0}^d(-H)^i\alpha_i .
+\]
+Indeed the only additional relation after substitution is
+$H^{d+1}=0$, already true by dimension. The map preserves
+$N^c$ by Corollary~\ref{c:flags} and the divisor rule,
+and the constant classes supply a filtered section.
+Equations~\eqref{e:all} and \eqref{e:allN} follow from
+Lemma~\ref{l:E} and Proposition~\ref{p:groups}.
+
+These formulas show necessity of $\GHC$ for the stated
+family of equalities, taking $a=s-1+c$. Conversely assume
+$\GHC$. The axis classes satisfy the equalities by
+Proposition~\ref{p:groups}. At $j=2s-1+k$ only the first
+summand in \eqref{e:Ek}, with $k\le n$, can contribute to
+weight $j+1$. Its coniveau is given by the quotient of
+the filtration on $X$ according to Lemma~\ref{l:E}. Its
+Hodge steps are also the images of those on $X$ with
+the twist, by semisimplicity. Thus the two sides agree,
+including when $a<s-1$ and both are full.
+\end{proof}
+
+\section{Different support filtrations on isomorphic groups}
+
+\begin{proof}[Proof of Theorem~\ref{t:gap}]
+Use the sharp examples of \cite[Theorems 1.3 and 1.4]{Sharp}
+for $X$ with very ample class $h$. We describe the inputs
+explicitly. Take the blowup $A$ of $\PP^{2t+1}$ in $a$
+disjoint $(t-1)$-planes, and $X$ a very general member of
+a sufficiently high multiple of a very ample system on $A$.
+Use its restricted polarization. The cited result gives
+$\GHC$ on the first $b_0$ powers, and all Hodge classes
+of degree $2t$ on $X$ come from $A$. The primitive Hodge
+rank is $b_{2t}(A)-b_{2t-2}(A)=a$ by weak and hard
+Lefschetz. Explicitly the Betti polynomial in
+codimension is
+\[
+ \sum_{v=0}^{2t+1} z^v+
+ a(z+\cdots+z^{t+1})(1+\cdots+z^{t-1}).
+\]
+Every nonzero primitive Hodge class has ordinary least
+support dimension $t$, whereas the least dimension with
+the cap relation of \eqref{e:hi} is $2t-1$. Replacing
+$h$ by a positive multiple preserves these properties.
+
+Recall why the last lower bound is stronger. The ambient
+recovery theorem \cite[Theorem 1.1]{Sharp}, based on
+Nori's connectivity theorem \cite{Nori}, recovers classes
+on $A$ from lowest-weight homology on supports of
+dimension at most the homology index and less than
+$\dim X$. It is compatible with cap by the ambient
+polarization when the target index is still in this range.
+A relation on a support of dimension at most $2t-2$
+could be taken in lowest weight by strictness on the
+cap kernel. Recovery at indices $2t$ and $2t-2$
+would then give a nonzero class in $H^{2t}(A)$ killed
+by the polarization, contradicting hard Lefschetz on
+the $(2t+1)$-fold. The upper bound follows already
+from adjoining the hyperplane in the first-step argument.
+
+Consequently the plus part of the Tate subspace in
+Theorem~\ref{t:test} has exact step $s$. The minus
+part has step at least $s-1+t$ because the classes
+are algebraic on $X$. It has no larger step since
+$N^{t+1}H^{2t}(X)=0$. Both spaces consist precisely
+of the stated Tate types by the Hodge isomorphisms.
+\end{proof}
+
+\begin{cor}
+In the examples of Theorem~\ref{t:gap} the image of
+degree-preserving algebraic correspondences on $F$
+proper over the target misses a space of dimension at
+least $a^2$ in the Hodge endomorphisms of $H^J(F)$.
+\end{cor}
+\begin{proof}
+Such correspondences act by resolving each component,
+pulling back and properly pushing forward. Components
+of dimension $\dim F$ preserve coniveau by
+Lemma~\ref{l:tor} and the dimension bound for pushforward.
+Projection onto the plus part also preserves coniveau
+since it averages with an automorphism. Thus the entire
+block from the minus Tate part to the plus Tate part
+is zero. Every $\Q$-linear map between these Tate spaces
+extends by zero on Hodge complements to a Hodge
+endomorphism, by purity and polarizability.
+\end{proof}
+
+\paragraph{Checks and limits.}
+The companion computation verifies the index ranges,
+models the two axis contributions, compares the
+projective product quotient with explicit polynomial
+division and checks the primitive ranks in the examples.
+The arguments for strict support and for the reduction
+of $\GHC$ are mathematical proofs. The computation does
+not certify them. In particular the tests do not prove
+that the Hodge subspaces in Theorem~\ref{t:test} have
+the required supports in general.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Ottem} O. Benoist and J. C. Ottem,
+\emph{Two coniveau filtrations}, Duke Math. J. 170
+(2021), 2719--2753. \arx{2003.02199}.
+\bibitem{BO} S. Bloch and A. Ogus,
+\emph{Gersten's conjecture and the homology of schemes},
+Ann. Sci. \'Ecole Norm. Sup. 7 (1974), 181--201.
+\href{https://www.numdam.org/item/ASENS_1974_4_7_2_181_0/}
+{Proposition 6.4}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Nori} M. V. Nori, \emph{Algebraic cycles and Hodge
+theoretic connectivity}, Invent. Math. 111 (1993), 349--373.
+\doilink{10.1007/BF01231292}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau and a Picard number two test}, companion research note,
+\texttt{papers/ghc-rational-tests}.
+\bibitem{Sharp} \emph{Recovering coniveau from homology on a high complete intersection}, companion research note,
+\texttt{papers/ghc-sharp-support}.
+\bibitem{Cubic} \emph{Testing geometric coniveau on terminal
+cubic hypersurfaces}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/blob/e9674850939c0e54c4017bcd4acd411cfe19e090/papers/ghc-cubic-test/main.tex}
+{29 December 2026}, Sections 1--7.
+\bibitem{Fields} \emph{Weights on rational function fields
+and the first coniveau step}, companion research note,
+\texttt{papers/ghc-function-fields}.
+\end{thebibliography}
+\endgroup
+\end{document}
