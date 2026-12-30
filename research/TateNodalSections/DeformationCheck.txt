@@ -1,0 +1,19 @@
+mod 11 classes 1 constraint and image ranks 21 140
+mod 11 classes 2 constraint and image ranks 42 139
+mod 11 classes 3 constraint and image ranks 63 138
+mod 17 classes 1 constraint and image ranks 21 140
+mod 17 classes 2 constraint and image ranks 42 139
+mod 17 classes 3 constraint and image ranks 60 136 (control)
+mod 101 classes 1 constraint and image ranks 21 140
+mod 101 classes 2 constraint and image ranks 42 139
+mod 101 classes 3 constraint and image ranks 63 138
+squarefree directions 001111 011101 011110 100111 101011 110011 110101 110110 111001 111010 111100
+initial directed units 50 connected vertices 11 000011 000101 000110 001001 001010 001100 010100 011000 100001 100010 110000
+additional vertices 000002 000020 000200 002000 010001 010010 020000 100100 101000 200000
+propagation [10] total 21
+nonzero word among 8 [('utds', -1, '220222')]
+b 1 fourth rank 184 signature 100 new rank 0
+b 3 fourth rank 1472 signature 524 new rank 1288
+b 4 fourth rank 4012 signature 1184 new rank 3828
+b 5 fourth rank 10376 signature 2644 new rank 10192
+b 7 fourth rank 52048 signature 11004 new rank 51864
