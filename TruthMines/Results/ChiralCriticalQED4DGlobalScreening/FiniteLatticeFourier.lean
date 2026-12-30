@@ -1,9 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.Statement
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.ZeroModeShiftCoulombAndLowerBound
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
 /-!
 # Fourier analysis on the actual finite rectangular torus
@@ -53,6 +53,7 @@ theorem latticeCharacter_conj (q x : Site4D L) :
   have h₁ : latticeCharacter q x*latticeCharacter (-q) x=1 := by
     rw [← latticeCharacter_add_freq,add_neg_cancel,latticeCharacter_symm,latticeCharacter_zero]
   have h₂ : latticeCharacter q x*star (latticeCharacter q x)=1 := by
+    change latticeCharacter q x*(starRingEnd ℂ) (latticeCharacter q x)=1
     rw [Complex.mul_conj,Complex.normSq_eq_norm_sq,latticeCharacter_norm]
     norm_num
   exact mul_left_cancel₀ (by
@@ -79,7 +80,7 @@ theorem latticeCharacter_sum (q : Site4D L) :
         by_contra! hz
         exact h (funext hz)
       obtain ⟨μ,hμ⟩ := hq
-      let x : Site4D L := Function.update 0 μ 1
+      let x : Site4D L := Function.update (0 : Site4D L) μ (1 : ZMod (L μ))
       have hval : latticeCharacter q x=ZMod.stdAddChar (q μ) := by
         unfold latticeCharacter
         rw [Finset.prod_eq_single μ]
@@ -108,7 +109,7 @@ theorem finiteLatticeFourier_zero (f : Site4D L→ℂ) : finiteLatticeFourier f 
 
 theorem latticeCharacter_shift (q x : Site4D L) (μ : Fin 4) :
     latticeCharacter q (shiftSite x μ)=latticeCharacter q x*ZMod.stdAddChar (q μ) := by
-  have hx : shiftSite x μ=x+Function.update 0 μ 1 := by
+  have hx : shiftSite x μ=x+Function.update (0 : Site4D L) μ (1 : ZMod (L μ)) := by
     funext i
     by_cases hi : i=μ
     · subst i; simp [shiftSite]
@@ -132,6 +133,7 @@ theorem finiteLatticeFourier_shift (f : Site4D L→ℂ) (q : Site4D L) (μ : Fin
     rw [latticeCharacter_shift,star_mul]
     have hnorm : ‖ZMod.stdAddChar (q μ)‖=1 := by simp [ZMod.stdAddChar_apply]
     have hh : ZMod.stdAddChar (q μ)*star (ZMod.stdAddChar (q μ))=1 := by
+      change ZMod.stdAddChar (q μ)*(starRingEnd ℂ) (ZMod.stdAddChar (q μ))=1
       rw [Complex.mul_conj,Complex.normSq_eq_norm_sq,hnorm]
       norm_num
     calc
@@ -153,23 +155,34 @@ theorem finiteLatticeFourier_inverse (f : Site4D L→ℂ) (y : Site4D L) :
   simp_rw [mul_assoc,← Finset.mul_sum, mul_comm (star _) (latticeCharacter _ _), latticeCharacter_orth]
   simp [mul_comm]
 
+theorem finiteLatticeFourier_cross_parseval (f g : Site4D L→ℂ) :
+    ∑ q : Site4D L,finiteLatticeFourier f q*star (finiteLatticeFourier g q)=
+      (Fintype.card (Site4D L):ℂ)*∑ x : Site4D L,f x*star (g x) := by
+  have he (q : Site4D L) : star (finiteLatticeFourier g q)=
+      ∑ y : Site4D L,star (g y)*latticeCharacter q y := by
+    unfold finiteLatticeFourier
+    simp [star_mul,mul_comm]
+  simp_rw [he,Finset.mul_sum]
+  rw [Finset.sum_comm]
+  have h (y : Site4D L) :
+      (∑ q : Site4D L,finiteLatticeFourier f q*(star (g y)*latticeCharacter q y)) =
+        star (g y)*(∑ q : Site4D L,finiteLatticeFourier f q*latticeCharacter q y) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro q _
+    ring
+  simp_rw [h,finiteLatticeFourier_inverse]
+  apply Finset.sum_congr rfl
+  intro x _
+  ring
+
+
 theorem finiteLatticeFourier_parseval (f : Site4D L→ℂ) :
     ∑ q : Site4D L,Complex.normSq (finiteLatticeFourier f q)=
       (Fintype.card (Site4D L):ℝ)*∑ x : Site4D L,Complex.normSq (f x) := by
   apply Complex.ofReal_injective
   push_cast
-  simp_rw [← Complex.mul_conj]
-  have he (q : Site4D L) : star (finiteLatticeFourier f q)=
-      ∑ y : Site4D L,star (f y)*latticeCharacter q y := by
-    unfold finiteLatticeFourier
-    simp [map_sum,star_mul,mul_comm]
-  simp_rw [he,Finset.mul_sum]
-  rw [Finset.sum_comm]
-  simp_rw [← mul_assoc,mul_comm (finiteLatticeFourier _ _) (star _),← mul_assoc,← Finset.mul_sum]
-  simp_rw [finiteLatticeFourier_inverse]
-  rw [← Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  ring
+  simp_rw [← Complex.mul_conj,starRingEnd_apply]
+  exact finiteLatticeFourier_cross_parseval f f
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening
