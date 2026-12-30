@@ -2626,5 +2626,75 @@
       19,
       55
     ]
+  },
+  "cell2_reversible_schatten_and_banded_flux": {
+    "banded_flux_exponent": "15/4",
+    "fisher_sector_half_angle_over_pi": "2/15",
+    "schatten_even_half_orders": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "indefinite_foil_eps": "1/10",
+    "periodic_chain_length": 8,
+    "ballistic_drift_steps": 8,
+    "ballistic_drift_factor_floor": 40,
+    "aspect_sqrt_scales": [
+      2,
+      4,
+      8
+    ],
+    "support_pivot_layers": 6,
+    "discarded_pivot_band_width": 64,
+    "polar_order_reversal_norm2": "1024/337",
+    "periodic_torus_side": 4,
+    "periodic_line_cycle_count": 64,
+    "deleted_edge_over12_count": 18
+  },
+  "cell3_interpolated_residual_action_sandwich": {
+    "interpolation_row_sum": "1/2",
+    "interpolation_col_sum": "8",
+    "unsplit_crossing_l2_sq_ratio": "8",
+    "free_links_per_cell": 49,
+    "depth2_total_variables": 833,
+    "residual_hessian_eig_floor": "39/512",
+    "tree_hessian_eig_cap": "9/512",
+    "scalar_trace_test_dims": [
+      4,
+      16,
+      64,
+      147
+    ]
+  },
+  "cell3_connected_polymer_and_moderate_deviations": {
+    "full_turn_norm2_floor": "39",
+    "partial_selection_ring_size": 24,
+    "partial_selection_block_window": 8,
+    "partial_selection_cap_s": "1/4",
+    "cube_stability_coeff_floor": "1/16",
+    "normal_ordering_depths": [
+      1,
+      2,
+      3
+    ],
+    "smw_mark_rank": 2,
+    "maxwell_l8_m1_norm": "4095/8192",
+    "maxwell_l8_m2_norm": "6372993947/66726395904",
+    "maxwell_l8_m2_whole": "225/1024",
+    "innovation_v_poly_coeffs": [
+      "22/45",
+      "6/5",
+      "37/30",
+      "34/45",
+      "5/18",
+      "2/45"
+    ],
+    "shared_input_copy_counts": [
+      1,
+      2,
+      4,
+      16
+    ]
   }
 }

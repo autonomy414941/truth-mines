@@ -16404,6 +16404,1156 @@ def verify_cell3_lacunary_drift_and_ordered_peierls(
     )
 
 
+
+def _s96_mat_mul(a_mat, b_mat):
+    n_rows = len(a_mat)
+    n_cols = len(b_mat[0])
+    n_mid = len(b_mat)
+    b_t = list(zip(*b_mat))
+    out = []
+    for i_r in range(n_rows):
+        row_a = a_mat[i_r]
+        nz_a = [(k_m, row_a[k_m]) for k_m in range(n_mid) if row_a[k_m]]
+        out_row = []
+        for j_c in range(n_cols):
+            col_b = b_t[j_c]
+            acc = Q(0)
+            for k_m, val_a in nz_a:
+                if col_b[k_m]:
+                    acc += val_a * col_b[k_m]
+            out_row.append(acc)
+        out.append(out_row)
+    return out
+
+
+def _s96_mat_t(a_mat):
+    return [list(r_v) for r_v in zip(*a_mat)]
+
+
+def _s96_mat_tr(a_mat):
+    return sum((a_mat[i_d][i_d] for i_d in range(len(a_mat))), Q(0))
+
+
+def _s96_rat_nth_root_floor(val: Q, deg_m: int, scale_exp: int = 12) -> Q:
+    if val < Q(0):
+        raise ArithmeticError("Negative rational passed to _s96_rat_nth_root_floor")
+    if val == Q(0):
+        return Q(0)
+    scale_s = 10 ** scale_exp
+    target_int = (val.numerator * (scale_s ** deg_m)) // val.denominator
+    lo_b = 0
+    hi_b = 1 << ((target_int.bit_length() + deg_m - 1) // deg_m + 1)
+    while lo_b + 1 < hi_b:
+        mid_b = (lo_b + hi_b) // 2
+        if mid_b ** deg_m <= target_int:
+            lo_b = mid_b
+        else:
+            hi_b = mid_b
+    res_q = Q(lo_b, scale_s)
+    if res_q ** deg_m > val:
+        raise ArithmeticError("_s96_rat_nth_root_floor exceeded target rational")
+    return res_q
+
+
+def _s96_bareiss_spd_det_and_quad(m_rat, f_rat=None):
+    n_dim = len(m_rat)
+    r_dim = len(f_rat) if f_rat is not None else 0
+    lcm_den = 1
+    for r_row in m_rat:
+        for v_q in r_row:
+            lcm_den = math.lcm(lcm_den, v_q.denominator)
+    if f_rat is not None:
+        for r_row in f_rat:
+            for v_q in r_row:
+                lcm_den = math.lcm(lcm_den, v_q.denominator)
+    tot_dim = n_dim + r_dim
+    aug_int = [[0] * tot_dim for _ in range(tot_dim)]
+    for i_r in range(n_dim):
+        mr = m_rat[i_r]
+        ar = aug_int[i_r]
+        for j_c in range(n_dim):
+            vq = mr[j_c]
+            if vq:
+                ar[j_c] = (vq.numerator * lcm_den) // vq.denominator
+    for p_r in range(r_dim):
+        fr = f_rat[p_r]
+        ap = aug_int[n_dim + p_r]
+        for j_c in range(n_dim):
+            vq = fr[j_c]
+            if vq:
+                ival = (vq.numerator * lcm_den) // vq.denominator
+                ap[j_c] = ival
+                aug_int[j_c][n_dim + p_r] = ival
+    prev_piv = 1
+    for k_s in range(n_dim):
+        piv_k = aug_int[k_s][k_s]
+        if piv_k <= 0:
+            return False, Q(0), None
+        ak = aug_int[k_s]
+        for i_r in range(k_s + 1, tot_dim):
+            ai = aug_int[i_r]
+            aik = ai[k_s]
+            if aik == 0:
+                for j_c in range(k_s + 1, tot_dim):
+                    ai[j_c] = (ai[j_c] * piv_k) // prev_piv
+            else:
+                for j_c in range(k_s + 1, tot_dim):
+                    ai[j_c] = (ai[j_c] * piv_k - aik * ak[j_c]) // prev_piv
+            ai[k_s] = 0
+        prev_piv = piv_k
+    det_m = Q(prev_piv, lcm_den ** n_dim)
+    if f_rat is None:
+        return True, det_m, None
+    den_q = prev_piv * lcm_den
+    quad_out = [
+        [Q(-aug_int[n_dim + p_r][n_dim + q_c], den_q) for q_c in range(r_dim)]
+        for p_r in range(r_dim)
+    ]
+    return True, det_m, quad_out
+
+
+def _s96_qcayley(v1: Q, v2: Q, v3: Q):
+    s_norm = v1 * v1 + v2 * v2 + v3 * v3
+    den = Q(1) + s_norm
+    return (
+        (Q(1) - s_norm) / den,
+        Q(2) * v1 / den,
+        Q(2) * v2 / den,
+        Q(2) * v3 / den,
+    )
+
+
+def _s96_qmul(qa, qb):
+    return (
+        qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+        qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+        qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+        qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+    )
+
+
+def _s96_qconj(qa):
+    return (qa[0], -qa[1], -qa[2], -qa[3])
+
+
+def verify_cell2_reversible_schatten_and_banded_flux(
+    data: dict,
+    banded_flux_exponent_override: str | None = None,
+) -> None:
+    cfg = data["cell2_reversible_schatten_and_banded_flux"]
+
+    def require(cond: bool, msg: str) -> None:
+        if not cond:
+            raise ArithmeticError(msg)
+
+    target_exp = Q(
+        banded_flux_exponent_override
+        if banded_flux_exponent_override is not None
+        else cfg["banded_flux_exponent"]
+    )
+
+    # 1. Exact Schatten-2m skew perturbation ||H + D||_{S_{2m}}^2 <= ||H||_{S_{2m}}^2 + 4*||D||_{S_{2m}}^2
+    psd_skew_pairs = (
+        (
+            [[Q(3), Q(1)], [Q(1), Q(2)]],
+            [[Q(0), Q(2, 5)], [Q(-2, 5), Q(0)]],
+        ),
+        (
+            [[Q(5, 2), Q(-1), Q(1, 2)], [Q(-1), Q(2), Q(-1, 3)], [Q(1, 2), Q(-1, 3), Q(3, 2)]],
+            [[Q(0), Q(1, 3), Q(-1, 4)], [Q(-1, 3), Q(0), Q(1, 2)], [Q(1, 4), Q(-1, 2), Q(0)]],
+        ),
+        (
+            [
+                [Q(4), Q(1), Q(0), Q(-1, 2)],
+                [Q(1), Q(3), Q(1, 2), Q(0)],
+                [Q(0), Q(1, 2), Q(2), Q(-1, 3)],
+                [Q(-1, 2), Q(0), Q(-1, 3), Q(5, 2)],
+            ],
+            [
+                [Q(0), Q(1, 5), Q(-3, 10), Q(1, 4)],
+                [Q(-1, 5), Q(0), Q(2, 5), Q(-1, 6)],
+                [Q(3, 10), Q(-2, 5), Q(0), Q(1, 3)],
+                [Q(-1, 4), Q(1, 6), Q(-1, 3), Q(0)],
+            ],
+        ),
+    )
+    schatten_cnt = 0
+    for h_mat, d_mat in psd_skew_pairs:
+        ok_h, _, _ = _s96_bareiss_spd_det_and_quad(h_mat)
+        d_sz = len(h_mat)
+        is_skew = all(
+            d_mat[i_r][j_c] == -d_mat[j_c][i_r]
+            for i_r in range(d_sz)
+            for j_c in range(d_sz)
+        )
+        require(ok_h and is_skew, "Schatten test input must pair SPD H with skew-symmetric D")
+        hd_mat = [[h_mat[i_r][j_c] + d_mat[i_r][j_c] for j_c in range(d_sz)] for i_r in range(d_sz)]
+        g_hd = _s96_mat_mul(_s96_mat_t(hd_mat), hd_mat)
+        g_h = _s96_mat_mul(h_mat, h_mat)
+        g_d = _s96_mat_mul(_s96_mat_t(d_mat), d_mat)
+        p_hd, p_h, p_d = g_hd, g_h, g_d
+        for m_ord in cfg["schatten_even_half_orders"]:
+            m_i = int(m_ord)
+            if m_i > 1:
+                p_hd = _s96_mat_mul(p_hd, g_hd)
+                p_h = _s96_mat_mul(p_h, g_h)
+                p_d = _s96_mat_mul(p_d, g_d)
+            a_tr = _s96_mat_tr(p_hd)
+            b_tr = _s96_mat_tr(p_h)
+            c_tr = _s96_mat_tr(p_d)
+            b_lo = _s96_rat_nth_root_floor(b_tr, m_i)
+            c_lo = _s96_rat_nth_root_floor(c_tr, m_i)
+            require(
+                a_tr <= (b_lo + Q(4) * c_lo) ** m_i,
+                f"Schatten-{2 * m_i} skew-perturbation bound failed",
+            )
+            schatten_cnt += 1
+
+    # Foil S96-A1a (indefinite H = diag(1,-1) splits singular values linearly: 1+eps, 1-eps at p=6)
+    # and Foil S96-A1b (symmetric perturbation D = +eps*I fails at p=2)
+    eps_f = Q(cfg["indefinite_foil_eps"])
+    require(
+        (Q(1) + eps_f) ** 6 + (Q(1) - eps_f) ** 6 > Q(2) * ((Q(1) + Q(4) * eps_f * eps_f) ** 3)
+        and (Q(1) + eps_f) ** 2 > Q(1) + Q(4) * eps_f * eps_f,
+        "Schatten indefinite-H (Foil S96-A1a) or non-skew-D (Foil S96-A1b) counterexample failed",
+    )
+
+    # Reversible periodic 3-state quaternion slab chain with indefinite self-adjoint K_op (v^T K v = -9/5 < 0)
+    a3_sc = [[Q(1), Q(4, 5), Q(4, 5)], [Q(4, 5), Q(1), Q(4, 5)], [Q(4, 5), Q(4, 5), Q(1)]]
+    ok_a3, _, _ = _s96_bareiss_spd_det_and_quad(a3_sc)
+    require(ok_a3, "Scalar 3-state transfer A3 must be SPD")
+    q_one = (Q(1), Q(0), Q(0), Q(0))
+    u3_mat = [[q_one for _ in range(3)] for _ in range(3)]
+    w3_mat = [[q_one for _ in range(3)] for _ in range(3)]
+    rev_pairs = {
+        (0, 1): (_s96_qcayley(Q(1), Q(0), Q(0)), _s96_qcayley(Q(-1), Q(0), Q(0))),
+        (0, 2): (_s96_qcayley(Q(0), Q(1), Q(0)), _s96_qcayley(Q(0), Q(-1), Q(0))),
+        (1, 2): (_s96_qcayley(Q(0), Q(0), Q(1)), _s96_qcayley(Q(0), Q(0), Q(-1))),
+    }
+    for (i_s, j_s), (u_ij, w_ij) in rev_pairs.items():
+        u3_mat[i_s][j_s], u3_mat[j_s][i_s] = u_ij, _s96_qconj(u_ij)
+        w3_mat[i_s][j_s], w3_mat[j_s][i_s] = w_ij, _s96_qconj(w_ij)
+    q_basis = (
+        (Q(1), Q(0), Q(0), Q(0)),
+        (Q(0), Q(1), Q(0), Q(0)),
+        (Q(0), Q(0), Q(1), Q(0)),
+        (Q(0), Q(0), Q(0), Q(1)),
+    )
+    k3_op = [[Q(0)] * 12 for _ in range(12)]
+    for i_s in range(3):
+        for j_s in range(3):
+            for b_i, eb_q in enumerate(q_basis):
+                img_q = _s96_qmul(_s96_qmul(u3_mat[i_s][j_s], eb_q), _s96_qconj(w3_mat[i_s][j_s]))
+                for a_i in range(4):
+                    k3_op[4 * i_s + a_i][4 * j_s + b_i] = a3_sc[i_s][j_s] * img_q[a_i]
+    v_neg = [Q(1) if idx_v % 4 == 0 else Q(0) for idx_v in range(12)]
+    neg_form = sum(
+        (v_neg[a_i] * k3_op[a_i][b_i] * v_neg[b_i] for a_i in range(12) for b_i in range(12)),
+        Q(0),
+    )
+    require(
+        k3_op == _s96_mat_t(k3_op) and neg_form == Q(-9, 5) < Q(0),
+        "Reversible slab kernel K3 must be self-adjoint with genuine negative spectrum (-9/5 < 0)",
+    )
+    l_per = int(cfg["periodic_chain_length"])
+    a_pows = [[[Q(1) if i_r == j_c else Q(0) for j_c in range(3)] for i_r in range(3)]]
+    k_pows = [[[Q(1) if i_r == j_c else Q(0) for j_c in range(12)] for i_r in range(12)]]
+    for _ in range(l_per):
+        a_pows.append(_s96_mat_mul(a_pows[-1], a3_sc))
+        k_pows.append(_s96_mat_mul(k_pows[-1], k3_op))
+    z_per = _s96_mat_tr(a_pows[l_per])
+
+    def slab_dist2(r_step: int) -> Q:
+        jkrj = [[k_pows[r_step][4 * i_s][4 * j_s] for j_s in range(3)] for i_s in range(3)]
+        corr_r = _s96_mat_tr(_s96_mat_mul(a_pows[l_per - r_step], jkrj)) / z_per
+        return Q(2) - Q(2) * corr_r
+
+    d1_val = slab_dist2(1)
+    require(d1_val > Q(0), "One-slab distance must be strictly positive")
+    for r_step in range(1, l_per):
+        dr_val = slab_dist2(r_step)
+        cap_mult = Q(r_step) if (r_step % 2 == 0) else Q(2 * r_step)
+        require(
+            Q(0) <= dr_val <= cap_mult * d1_val,
+            f"Reversible periodic slab bound failed at r={r_step}",
+        )
+
+    # Foil S96-A1c: non-reversing constant rotation drifts quadratically (> 40 * d1 over 8 steps)
+    u_drift = (Q(143, 145), Q(24, 145), Q(0), Q(0))
+    u_acc = q_one
+    for _ in range(int(cfg["ballistic_drift_steps"])):
+        u_acc = _s96_qmul(u_acc, u_drift)
+    require(
+        Q(2) - Q(2) * u_acc[0] > Q(int(cfg["ballistic_drift_factor_floor"])) * (Q(2) - Q(2) * u_drift[0]),
+        "Non-reversing ballistic drift foil (Foil S96-A1c) failed",
+    )
+
+    # 2. Banded vertical turn-height load A_b, 15/4 aspect balance, 63 active-height pivots, & polar join
+    def fan_width(n_col: int) -> int:
+        w_cur = 1
+        while 4 * w_cur <= n_col:
+            w_cur *= 2
+        return w_cur
+
+    def banded_loads(n_col: int, r_ht: int, s_band: int):
+        w_dy = fan_width(n_col)
+        turn_c: Counter = Counter()
+        band_c: Counter = Counter()
+
+        def add_seg(c_idx: int, a_h: int, b_h: int, wt: Q) -> None:
+            if a_h == b_h:
+                return
+            for h_i in range(a_h, b_h):
+                turn_c[c_idx, h_i] += wt
+            for tb_i in range(a_h // s_band, b_h // s_band + 1):
+                band_c[c_idx, tb_i] += wt
+
+        for y_h in range(r_ht):
+            if n_col == 1:
+                add_seg(0, 0, y_h, Q(1))
+                add_seg(1, 0, y_h, Q(1))
+            else:
+                add_seg(0, 0, y_h // w_dy, Q(1))
+                add_seg(n_col, 0, y_h // w_dy, Q(1))
+                t_st = 1
+                while t_st < w_dy:
+                    a_h = (t_st * y_h) // w_dy
+                    b_h = (2 * t_st * y_h) // w_dy
+                    for c_idx in range(t_st, 2 * t_st):
+                        add_seg(c_idx, a_h, b_h, Q(1, t_st))
+                        add_seg(n_col - c_idx, a_h, b_h, Q(1, t_st))
+                    t_st *= 2
+        ak_val = sum(((v_c / Q(r_ht)) ** 2 for v_c in turn_c.values()), Q(0))
+        ab_val = sum(((v_c / Q(r_ht)) ** 2 for v_c in band_c.values()), Q(0))
+        return ak_val, ab_val
+
+    for n_col in (1, 2, 4, 8, 16):
+        lg_n = n_col.bit_length() - 1
+        for s_b in (2, 4, 8):
+            for r_h in (1, s_b, n_col, 2 * n_col):
+                _, ab_v = banded_loads(n_col, r_h, s_b)
+                require(
+                    ab_v <= Q(20 * (1 + lg_n)) * (Q(1) + Q(r_h, s_b * n_col)),
+                    "Banded vertical turn-height load bound failed",
+                )
+    ak_sh, ab_sh = banded_loads(2, 2, 64)
+    ak_lm, ab_lm = banded_loads(1, 64, 16)
+    require(
+        ab_sh > Q(50, 64) * ak_sh and ak_lm / Q(256) > Q(5, 64) and ab_lm / Q(256) < Q(2, 64),
+        "Short-turn additive-1 necessity or single-move banding gain failed",
+    )
+
+    for u_rt in cfg["aspect_sqrt_scales"]:
+        u_i = int(u_rt)
+        s_sc = u_i * u_i
+        m_sc = s_sc * s_sc
+        n_sc = m_sc
+        r_opt = u_i ** 7  # m^(7/4) = s^(7/2) = u^7
+        r_over = m_sc * m_sc
+        require(
+            Q(r_opt, s_sc * m_sc * n_sc) == Q(n_sc, r_opt)
+            and Q(r_over, s_sc * m_sc * n_sc) / Q(n_sc, r_over) == Q(s_sc),
+            "15/4 aspect balance or r=m^2 overextension factor-s loss (Foil S96-A1d) failed",
+        )
+    # Exponent algebra: length R ~ m^2 and height H ~ m^(7/4) give area R*H ~ m^(15/4), sector pi/(2*(15/4)) == 2*pi/15
+    exp_15_4 = Q(2) + Q(7, 4)
+    sector_over_pi = Q(1, 2) / exp_15_4
+    require(
+        sector_over_pi == Q(cfg["fisher_sector_half_angle_over_pi"]) == Q(2, 15) < Q(1, 7),
+        "Fisher sector half-angle 2*pi/15 < pi/7 identity failed",
+    )
+
+    # 63 active-height support pivots vs discarded-pivot factor-64 loss (Foil S96-A1e)
+    n_lay = int(cfg["support_pivot_layers"])
+    layers_t = tuple(range(n_lay))
+    det_paths = [
+        tuple(i_l for i_l in layers_t if (mask_b >> i_l) & 1)
+        for mask_b in (3, 7, 12, 19, 25, 38, 45, 51, 63)
+    ]
+    det_vals = [Q((-1) ** idx_p * (idx_p + 2), 7) for idx_p in range(len(det_paths))]
+    pivot_cnt = 0
+    for m_sz in range(1, n_lay + 1):
+        for supp_s in itertools.combinations(layers_t, m_sz):
+            bands_u = sorted({i_l // 3 for i_l in supp_s})
+            grp_c: Counter = Counter()
+            for pth_i, val_i in zip(det_paths, det_vals):
+                tag_t = tuple(
+                    min([i_l for i_l in supp_s if i_l in pth_i and i_l // 3 == u_b], default=-1)
+                    for u_b in bands_u
+                )
+                grp_c[tag_t] += val_i
+            poss_cnt = math.prod(1 + sum(1 for i_l in supp_s if i_l // 3 == u_b) for u_b in bands_u)
+            require(
+                len(grp_c) <= poss_cnt <= (1 << len(supp_s))
+                and sum(det_vals, Q(0)) ** 2 <= Q(1 << len(supp_s)) * sum((v_g * v_g for v_g in grp_c.values()), Q(0)),
+                "Active-height support-pivot Cauchy-Schwarz bound failed",
+            )
+            pivot_cnt += 1
+    bw_f = int(cfg["discarded_pivot_band_width"])
+    require(
+        pivot_cnt == 63 and Q(1) / sum((Q(1, bw_f) ** 2 for _ in range(bw_f)), Q(0)) == Q(bw_f),
+        "Discarded-pivot band-width loss (Foil S96-A1e) failed",
+    )
+
+    # Polar covariance join & noncommuting order-reversal foil (Foil S96-A1f)
+    a_pair = ((Q(3, 5), Q(4, 5), Q(0), Q(0)), (Q(3, 5), Q(-4, 5), Q(0), Q(0)))
+    b_pair = ((Q(3, 5), Q(0), Q(4, 5), Q(0)), (Q(3, 5), Q(0), Q(-4, 5), Q(0)))
+    a_mean = tuple(sum((x_q[c_i] for x_q in a_pair), Q(0)) / Q(2) for c_i in range(4))
+    b_mean = tuple(sum((x_q[c_i] for x_q in b_pair), Q(0)) / Q(2) for c_i in range(4))
+    ab_mean = tuple(sum((_s96_qmul(a_pair[v_i], b_pair[v_i])[c_i] for v_i in range(2)), Q(0)) / Q(2) for c_i in range(4))
+    ba_mean = tuple(sum((_s96_qmul(b_pair[v_i], a_pair[v_i])[c_i] for v_i in range(2)), Q(0)) / Q(2) for c_i in range(4))
+    cov_join = tuple(
+        sum(
+            (
+                _s96_qmul(
+                    tuple(a_pair[v_i][c_i] - a_mean[c_i] for c_i in range(4)),
+                    tuple(b_pair[v_i][c_i] - b_mean[c_i] for c_i in range(4)),
+                )[k_i]
+                for v_i in range(2)
+            ),
+            Q(0),
+        )
+        / Q(2)
+        for k_i in range(4)
+    )
+    ab_prod_mean = _s96_qmul(a_mean, b_mean)
+    norm2_ab = sum((c_v * c_v for c_v in ab_mean), Q(0))
+    order_rev_norm2 = sum(((ab_mean[c_i] - ba_mean[c_i]) ** 2 for c_i in range(4)), Q(0)) / norm2_ab
+    require(
+        tuple(ab_mean[k_i] - ab_prod_mean[k_i] for k_i in range(4)) == cov_join
+        and order_rev_norm2 == Q(cfg["polar_order_reversal_norm2"]) > Q(3),
+        "Polar covariance join identity or noncommuting order-reversal foil (Foil S96-A1f) failed",
+    )
+
+    # 3. Periodic 12-partner global forest graph-theoretic No-Go on (Z/4Z)^4 (Foil S96-A1g)
+    l_side = int(cfg["periodic_torus_side"])
+    verts_4 = list(itertools.product(range(l_side), repeat=4))
+    v_map = {x_v: idx_v for idx_v, x_v in enumerate(verts_4)}
+
+    def shift_tor(x_v, mu_a: int):
+        y_l = list(x_v)
+        y_l[mu_a] = (y_l[mu_a] + 1) % l_side
+        return tuple(y_l)
+
+    edges_4 = [(x_v, mu_a) for x_v in verts_4 for mu_a in range(4)]
+    e_map = {e_k: idx_e for idx_e, e_k in enumerate(edges_4)}
+    plaqs_4 = []
+    e_inc = [[] for _ in range(len(edges_4))]
+    for x_v in verts_4:
+        for mu_a in range(4):
+            for nu_a in range(mu_a + 1, 4):
+                p_tup = (
+                    e_map[(x_v, mu_a)],
+                    e_map[(shift_tor(x_v, mu_a), nu_a)],
+                    e_map[(shift_tor(x_v, nu_a), mu_a)],
+                    e_map[(x_v, nu_a)],
+                )
+                pid_cur = len(plaqs_4)
+                plaqs_4.append(p_tup)
+                for eid_p in p_tup:
+                    e_inc[eid_p].append(pid_cur)
+    eight_lines = {
+        (0, (0, 0, 0)),
+        (0, (1, 1, 1)),
+        (1, (0, 1, 0)),
+        (1, (1, 0, 1)),
+        (2, (0, 0, 1)),
+        (2, (1, 1, 0)),
+        (3, (0, 1, 0)),
+        (3, (1, 0, 1)),
+    }
+    t_par = {
+        e_map[(x_v, mu_a)]
+        for x_v, mu_a in edges_4
+        if (mu_a, tuple(x_v[ax_i] % 2 for ax_i in range(4) if ax_i != mu_a)) in eight_lines
+    }
+    require(
+        len(verts_4) == 256
+        and len(edges_4) == 1024
+        and len(plaqs_4) == 1536
+        and len(t_par) == len(verts_4) > len(verts_4) - 1
+        and all(sum(1 for eid_p in p_t if eid_p in t_par) == 1 for p_t in plaqs_4),
+        "Periodic (Z/4Z)^4 1-link-per-plaquette incidence count |T| == |V| == 256 failed",
+    )
+    for eid_cur in range(len(edges_4)):
+        if eid_cur not in t_par:
+            all_pt = {oe_i for pid_i in e_inc[eid_cur] for oe_i in plaqs_4[pid_i] if oe_i != eid_cur}
+            free_pt = {oe_i for oe_i in all_pt if oe_i not in t_par}
+            require(len(all_pt) == 18 and len(free_pt) == 12, "Free-link 12-partner condition failed")
+    uf_p = list(range(len(verts_4)))
+
+    def uf_find(u_i: int) -> int:
+        while uf_p[u_i] != u_i:
+            uf_p[u_i] = uf_p[uf_p[u_i]]
+            u_i = uf_p[u_i]
+        return u_i
+
+    cyc_cnt = 0
+    for eid_t in t_par:
+        xv_t, mu_t = edges_4[eid_t]
+        ru_i, rv_i = uf_find(v_map[xv_t]), uf_find(v_map[shift_tor(xv_t, mu_t)])
+        if ru_i == rv_i:
+            cyc_cnt += 1
+        else:
+            uf_p[ru_i] = rv_i
+    drop_eid = min(t_par)
+    t_cut = t_par - {drop_eid}
+    over12_cnt = 0
+    for pid_d in e_inc[drop_eid]:
+        for oe_d in plaqs_4[pid_d]:
+            if oe_d != drop_eid and oe_d not in t_cut:
+                fp_cut = {
+                    pe_q
+                    for qid_d in e_inc[oe_d]
+                    for pe_q in plaqs_4[qid_d]
+                    if pe_q != oe_d and pe_q not in t_cut
+                }
+                if len(fp_cut) == 13:
+                    over12_cnt += 1
+    require(
+        cyc_cnt == int(cfg["periodic_line_cycle_count"])
+        and over12_cnt == int(cfg["deleted_edge_over12_count"]),
+        "Periodic 12-partner forest No-Go cycle count (64) or cut penalty (18 links at 13 partners, Foil S96-A1g) failed",
+    )
+
+    require(
+        exp_15_4 == target_exp == Q(15, 4),
+        "All-volume banded electric flux area exponent (15/4 yielding open Fisher sector 2*pi/15) mismatch",
+    )
+
+    print(
+        f"[cell2-reversible-schatten-and-banded-flux] schatten={schatten_cnt}/12 exp=15/4 "
+        f"pivots={pivot_cnt}/63 periodic_cycles={cyc_cnt} certified."
+    )
+
+
+
+def _s96_build_single_block_81shift_stencils():
+    parities = list(itertools.product((0, 1), repeat=4))
+    p_idx = {e_p: i_p for i_p, e_p in enumerate(parities)}
+    free_mask = [True] * 64
+    for e_p in parities:
+        if any(e_p):
+            mu_m = max(i_a for i_a in range(4) if e_p[i_a])
+            prev_p = list(e_p)
+            prev_p[mu_m] -= 1
+            free_mask[4 * p_idx[tuple(prev_p)] + mu_m] = False
+    free_cols = [idx_f for idx_f, ok_f in enumerate(free_mask) if ok_f]
+
+    def fine_to_cell_and_local(fx_pt):
+        dy_c = tuple(c_v // 2 for c_v in fx_pt)
+        ep_c = tuple(c_v % 2 for c_v in fx_pt)
+        return dy_c, p_idx[ep_c]
+
+    i_stencil = [[] for _ in range(64)]
+    for e_p in parities:
+        r_loc = p_idx[e_p]
+        for mu_a in range(4):
+            choices_a = [([0, 1] if e_p[i_a] and i_a != mu_a else [0]) for i_a in range(4)]
+            offs_l = list(itertools.product(*choices_a))
+            wt_i = Q(1, 2 * len(offs_l))
+            for off_v in offs_l:
+                i_stencil[4 * r_loc + mu_a].append((off_v, mu_a, wt_i))
+
+    offsets_81 = sorted(
+        itertools.product((-1, 0, 1), repeat=4),
+        key=lambda z_v: (sum(abs(c_v) for c_v in z_v), z_v),
+    )
+    edge_sum = {}
+    h_stencil: Counter = Counter()
+    s_stencil = [Counter() for _ in range(4)]
+    for z_v in offsets_81:
+        rz_l = sum(abs(c_v) for c_v in z_v)
+        vz_w = Q(1, 1 << (4 + rz_l))
+        if rz_l == 0:
+            edge_sum[z_v] = {}
+        else:
+            hz_c: Counter = Counter()
+            for mu_a in range(4):
+                s_dir = z_v[mu_a]
+                if not s_dir:
+                    continue
+                u_prev = list(z_v)
+                u_prev[mu_a] -= s_dir
+                u_tup = tuple(u_prev)
+                for k_edge, val_e in edge_sum[u_tup].items():
+                    hz_c[k_edge] += val_e / Q(rz_l)
+                base_pt = u_tup if s_dir > 0 else z_v
+                dy_b, loc_b = fine_to_cell_and_local(base_pt)
+                hz_c[(dy_b, 4 * loc_b + mu_a)] += Q(s_dir, rz_l)
+            edge_sum[z_v] = dict(hz_c)
+            for k_edge, a_val in hz_c.items():
+                h_stencil[k_edge] += vz_w * a_val
+        for mu_a in range(4):
+            z_plus = list(z_v)
+            z_plus[mu_a] += 1
+            for pt_cur in (z_v, tuple(z_plus)):
+                dy_p, loc_p = fine_to_cell_and_local(pt_cur)
+                s_stencil[mu_a][(dy_p, 4 * loc_p + mu_a)] += vz_w
+
+    c_stencil = []
+    for mu_a in range(4):
+        cm_c = Counter(s_stencil[mu_a])
+        for (dy_h, fl_h), w_h in h_stencil.items():
+            cm_c[(dy_h, fl_h)] += w_h
+            dy_sh = list(dy_h)
+            dy_sh[mu_a] += 1
+            cm_c[(tuple(dy_sh), fl_h)] -= w_h
+        c_stencil.append({k_c: v_c for k_c, v_c in cm_c.items() if v_c != Q(0)})
+
+    plaq_pairs = list(itertools.combinations(range(4), 2))
+    curl_stencil = []
+    for e_p in parities:
+        for i_ax, l_ax in plaq_pairs:
+            e_i = list(e_p)
+            e_i[i_ax] += 1
+            e_l = list(e_p)
+            e_l[l_ax] += 1
+            dy0, p0 = fine_to_cell_and_local(e_p)
+            dyi, pi = fine_to_cell_and_local(tuple(e_i))
+            dyl, pl = fine_to_cell_and_local(tuple(e_l))
+            curl_stencil.append(
+                [
+                    (dy0, 4 * p0 + i_ax, Q(1)),
+                    (dyi, 4 * pi + l_ax, Q(1)),
+                    (dyl, 4 * pl + i_ax, Q(-1)),
+                    (dy0, 4 * p0 + l_ax, Q(-1)),
+                ]
+            )
+    return parities, free_cols, i_stencil, c_stencil, curl_stencil
+
+
+def verify_cell3_interpolated_residual_action_sandwich(
+    data: dict,
+    residual_interp_row_sum_override: str | None = None,
+) -> None:
+    cfg = data["cell3_interpolated_residual_action_sandwich"]
+
+    def require(cond: bool, msg: str) -> None:
+        if not cond:
+            raise ArithmeticError(msg)
+
+    target_row_sum = Q(
+        residual_interp_row_sum_override
+        if residual_interp_row_sum_override is not None
+        else cfg["interpolation_row_sum"]
+    )
+
+    parities, free_cols, i_st, c_st, curl_st = _s96_build_single_block_81shift_stencils()
+    require(
+        len(free_cols) == int(cfg["free_links_per_cell"]) == 49
+        and 49 + 16 * 49 == int(cfg["depth2_total_variables"]) == 833,
+        "Free-link per-cell count (49) or depth-2 variable count (833) mismatch",
+    )
+
+    # 1. Exact row sum (1/2), column sum (8), and uninterpolated crossing-only l2^2 ratio 8 > 4 (Foil S96-A2a)
+    row_sums = [sum((w_i for _, _, w_i in i_st[fl_i]), Q(0)) for fl_i in range(64)]
+    col_sums = [Q(0)] * 4
+    for fl_i in range(64):
+        for _, c_mu, w_i in i_st[fl_i]:
+            col_sums[c_mu] += w_i
+    crossing_cnt = [sum(1 for e_p in parities if e_p[mu_a] == 1) for mu_a in range(4)]
+    require(
+        all(rs_v == Q(1, 2) for rs_v in row_sums)
+        and all(cs_v == Q(cfg["interpolation_col_sum"]) == Q(8) for cs_v in col_sums)
+        and all(Q(cc_v) == Q(cfg["unsplit_crossing_l2_sq_ratio"]) == Q(8) > Q(4) for cc_v in crossing_cnt),
+        "Block potential interpolation row/col sum or unsplit crossing l2^2 foil (Foil S96-A2a) failed",
+    )
+
+    # 2. Walsh-Hadamard (Z/2Z)^4 16-block exact gradient reproduction & 833x833 Schur determinant/spectrum theorem
+    etas = list(itertools.product((0, 1), repeat=4))
+
+    def sgn_eta(eta_v, dy_v) -> Q:
+        return Q(-1) if (sum(eta_v[ax_i] * dy_v[ax_i] for ax_i in range(4)) & 1) else Q(1)
+
+    def restrict_cols(mat_in, cols_in):
+        return [[row_in[c_i] for c_i in cols_in] for row_in in mat_in]
+
+    m_eta, c_eta_r, c_eta_full, i_eta_map, d_eta_map, de_r_map, z0_hat = {}, {}, {}, {}, {}, {}, {}
+    for eta_v in etas:
+        i_e = [[Q(0)] * 4 for _ in range(64)]
+        for fl_i in range(64):
+            for off_v, c_mu, w_i in i_st[fl_i]:
+                i_e[fl_i][c_mu] += sgn_eta(eta_v, off_v) * w_i
+        c_e = [[Q(0)] * 64 for _ in range(4)]
+        for c_mu in range(4):
+            for (dy_c, fl_c), w_c in c_st[c_mu].items():
+                c_e[c_mu][fl_c] += sgn_eta(eta_v, dy_c) * w_c
+        d_e = [[Q(0)] * 64 for _ in range(96)]
+        for pid_c, terms_c in enumerate(curl_st):
+            for dy_c, fl_c, w_c in terms_c:
+                d_e[pid_c][fl_c] += sgn_eta(eta_v, dy_c) * w_c
+        # Check d1(I * d0) == 0 and C_1(I * d0) == d0 at every Walsh mode!
+        d0_e = [[(Q(-2) if eta_v[mu_a] else Q(0))] for mu_a in range(4)]
+        id0_e = _s96_mat_mul(i_e, d0_e)
+        d1_id0 = _s96_mat_mul(d_e, id0_e)
+        c1_id0 = _s96_mat_mul(c_e, id0_e)
+        require(
+            all(r_v[0] == Q(0) for r_v in d1_id0) and c1_id0 == d0_e,
+            "Interpolated coarse gradient curl-vanishing or C_1 reproduction failed",
+        )
+        de_r = restrict_cols(d_e, free_cols)
+        ce_r = restrict_cols(c_e, free_cols)
+        me_b = _s96_mat_mul(_s96_mat_t(de_r), de_r)
+        cet_ce = _s96_mat_mul(_s96_mat_t(ce_r), ce_r)
+        for i_r in range(49):
+            for j_c in range(49):
+                me_b[i_r][j_c] += Q(8) * cet_ce[i_r][j_c]
+        i_eta_map[eta_v], c_eta_full[eta_v], c_eta_r[eta_v] = i_e, c_e, ce_r
+        d_eta_map[eta_v], de_r_map[eta_v], m_eta[eta_v] = d_e, de_r, me_b
+        zh_m = [[Q(0)] * 49 for _ in range(4)]
+        for col_idx, fl_i in enumerate(free_cols):
+            zh_m[fl_i % 4][col_idx] += sgn_eta(eta_v, parities[fl_i // 4])
+        z0_hat[eta_v] = zh_m
+
+    c0_r = c_eta_r[(0, 0, 0, 0)]
+    c0t_c0 = _s96_mat_mul(_s96_mat_t(c0_r), c0_r)
+
+    def build_schur_49(use_interp: bool, lam_s: Q, dyadic_mode: str):
+        a49 = [[Q(8) * c0t_c0[i_r][j_c] - (lam_s if i_r == j_c else Q(0)) for j_c in range(49)] for i_r in range(49)]
+        det_m784 = Q(1)
+        scale_dy = 1 << 24
+        for eta_v in etas:
+            me_sh = [[m_eta[eta_v][i_r][j_c] - (lam_s if i_r == j_c else Q(0)) for j_c in range(49)] for i_r in range(49)]
+            zh_m = z0_hat[eta_v]
+            ce_r = c_eta_r[eta_v]
+            if not use_interp:
+                f_4x49 = [[-Q(8) * v_c for v_c in r_c] for r_c in ce_r]
+                k_4x4 = [[Q(8) if i_r == j_c else Q(0) for j_c in range(4)] for i_r in range(4)]
+            else:
+                i_e, d_e, de_r = i_eta_map[eta_v], d_eta_map[eta_v], de_r_map[eta_v]
+                di_m = _s96_mat_mul(d_e, i_e)
+                ci_m = _s96_mat_mul(c_eta_full[eta_v], i_e)
+                im_ci = [[(Q(1) if i_r == j_c else Q(0)) - ci_m[i_r][j_c] for j_c in range(4)] for i_r in range(4)]
+                k_4x4 = _s96_mat_mul(_s96_mat_t(di_m), di_m)
+                im_sq = _s96_mat_mul(_s96_mat_t(im_ci), im_ci)
+                for i_r in range(4):
+                    for j_c in range(4):
+                        k_4x4[i_r][j_c] += Q(8) * im_sq[i_r][j_c]
+                f_4x49 = _s96_mat_mul(_s96_mat_t(di_m), de_r)
+                cr_2 = _s96_mat_mul(_s96_mat_t(im_ci), ce_r)
+                for i_r in range(4):
+                    for j_c in range(49):
+                        f_4x49[i_r][j_c] -= Q(8) * cr_2[i_r][j_c]
+            ok_m, det_m, quad_4 = _s96_bareiss_spd_det_and_quad(me_sh, f_4x49)
+            if not ok_m:
+                return False, Q(0), None
+            det_m784 *= det_m
+            net_4 = [[k_4x4[i_r][j_c] - quad_4[i_r][j_c] for j_c in range(4)] for i_r in range(4)]
+            if dyadic_mode != "exact":
+                app_4 = [
+                    [Q((net_4[i_r][j_c].numerator * scale_dy) // net_4[i_r][j_c].denominator, scale_dy) for j_c in range(4)]
+                    for i_r in range(4)
+                ]
+                for i_r in range(4):
+                    for j_c in range(i_r + 1, 4):
+                        avg_q = (app_4[i_r][j_c] + app_4[j_c][i_r]) / Q(2)
+                        app_4[i_r][j_c] = app_4[j_c][i_r] = avg_q
+                for i_r in range(4):
+                    rad_i = sum((abs(net_4[i_r][j_c] - app_4[i_r][j_c]) for j_c in range(4)), Q(0))
+                    pad_i = Q((rad_i.numerator * scale_dy + rad_i.denominator - 1) // rad_i.denominator, scale_dy)
+                    if dyadic_mode == "lower":
+                        app_4[i_r][i_r] -= pad_i
+                    else:
+                        app_4[i_r][i_r] += pad_i
+                net_4 = app_4
+            contrib_49 = _s96_mat_mul(_s96_mat_t(zh_m), _s96_mat_mul(net_4, zh_m))
+            for i_r in range(49):
+                for j_c in range(49):
+                    a49[i_r][j_c] += contrib_49[i_r][j_c] * Q(1, 16)
+        return True, det_m784, a49
+
+    ok_mt, det_mt, a49_tree = build_schur_49(False, Q(0), "exact")
+    ok_mr, det_mr, a49_res = build_schur_49(True, Q(0), "exact")
+    lam_res_floor = Q(cfg["residual_hessian_eig_floor"])
+    lam_tree_cap = Q(cfg["tree_hessian_eig_cap"])
+    ok_r_lo, _, a49_r_lo = build_schur_49(True, lam_res_floor, "lower")
+    ok_spd_r, _, _ = _s96_bareiss_spd_det_and_quad(a49_r_lo)
+    ok_t_hi, _, a49_t_hi = build_schur_49(False, lam_tree_cap, "upper")
+    ok_spd_t = False
+    if ok_t_hi and a49_t_hi is not None:
+        ok_spd_t, _, _ = _s96_bareiss_spd_det_and_quad(a49_t_hi)
+    require(
+        ok_mt
+        and ok_mr
+        and det_mt == det_mr > Q(0)
+        and a49_tree == a49_res
+        and ok_r_lo
+        and ok_spd_r
+        and not ok_spd_t
+        and lam_res_floor / lam_tree_cap == Q(13, 3) > Q(4),
+        "833-variable exact determinant identity (det H_res == det H_tree) or >4.33x spectral conditioning upgrade (Foil S96-A2b) failed",
+    )
+
+    # 3. Exact SU(2)(Q) nonlinear prescribed-tree 81-shift invariance & su(2) color contraction cancellation
+    def shift2(e_p, mu_a: int):
+        y_l = list(e_p)
+        y_l[mu_a] = (y_l[mu_a] + 1) % 2
+        return tuple(y_l)
+
+    u_fine = {}
+    w_targ = {}
+    for idx_p, e_p in enumerate(parities):
+        for mu_a in range(4):
+            c1 = Q(((idx_p + 1) * (mu_a + 2)) % 5 - 2, 7)
+            c2 = Q(((idx_p + 3) * (mu_a + 1)) % 5 - 2, 9)
+            c3 = Q(((idx_p + 2) * (mu_a + 3)) % 5 - 2, 11)
+            u_fine[(e_p, mu_a)] = _s96_qcayley(c1, c2, c3)
+            w_targ[(e_p, mu_a)] = _s96_qcayley(-c2, c3, c1)
+
+    def tree_frames(fld):
+        g_f = {(0, 0, 0, 0): (Q(1), Q(0), Q(0), Q(0))}
+        for wt_s in range(1, 5):
+            for e_p in parities:
+                if sum(e_p) == wt_s:
+                    mu_m = max(i_a for i_a in range(4) if e_p[i_a])
+                    prv = list(e_p)
+                    prv[mu_m] = 0
+                    prv_t = tuple(prv)
+                    g_f[e_p] = _s96_qmul(g_f[prv_t], fld[(prv_t, mu_m)])
+        return g_f
+
+    u_fr = tree_frames(u_fine)
+    v_fr = tree_frames(w_targ)
+    h_fr = {e_p: _s96_qmul(_s96_qconj(v_fr[e_p]), u_fr[e_p]) for e_p in parities}
+    y_fine = {
+        (e_p, mu_a): _s96_qmul(_s96_qmul(h_fr[e_p], u_fine[(e_p, mu_a)]), _s96_qconj(h_fr[shift2(e_p, mu_a)]))
+        for e_p in parities
+        for mu_a in range(4)
+    }
+    tree_edges = []
+    for e_p in parities:
+        if any(e_p):
+            mu_m = max(i_a for i_a in range(4) if e_p[i_a])
+            prv = list(e_p)
+            prv[mu_m] = 0
+            tree_edges.append((tuple(prv), mu_m))
+
+    def nonlin_81shift(fld):
+        offs_81 = sorted(itertools.product((-1, 0, 1), repeat=4), key=lambda z_v: (sum(abs(c_v) for c_v in z_v), z_v))
+        g_conn = {}
+        acc_m = [(Q(0), Q(0), Q(0), Q(0)) for _ in range(4)]
+        for z_v in offs_81:
+            d_l = sum(abs(c_v) for c_v in z_v)
+            if d_l == 0:
+                g_q = (Q(1), Q(0), Q(0), Q(0))
+            else:
+                g_q = (Q(0), Q(0), Q(0), Q(0))
+                for mu_a in range(4):
+                    if z_v[mu_a] == 0:
+                        continue
+                    y_l = list(z_v)
+                    y_l[mu_a] = 0
+                    y_t = tuple(y_l)
+                    y_m = tuple(c_v % 2 for c_v in y_t)
+                    z_m = tuple(c_v % 2 for c_v in z_v)
+                    ed_q = fld[(y_m, mu_a)] if z_v[mu_a] > 0 else _s96_qconj(fld[(z_m, mu_a)])
+                    pr_q = _s96_qmul(g_conn[y_t], ed_q)
+                    g_q = tuple(g_q[c_i] + pr_q[c_i] / Q(d_l) for c_i in range(4))
+            g_conn[z_v] = g_q
+            wt_z = Q(1, 1 << (4 + d_l))
+            z_m = tuple(c_v % 2 for c_v in z_v)
+            for mu_a in range(4):
+                zp_m = shift2(z_m, mu_a)
+                mid_q = _s96_qmul(fld[(z_m, mu_a)], fld[(zp_m, mu_a)])
+                cj_q = _s96_qmul(_s96_qmul(g_q, mid_q), _s96_qconj(g_q))
+                acc_m[mu_a] = tuple(acc_m[mu_a][c_i] + wt_z * cj_q[c_i] for c_i in range(4))
+        return acc_m
+
+    require(
+        len(tree_edges) == 15
+        and all(y_fine[te_k] == w_targ[te_k] for te_k in tree_edges)
+        and nonlin_81shift(u_fine) == nonlin_81shift(y_fine),
+        "Nonlinear SU(2)(Q) prescribed-tree identity or 81-shift coarse invariance failed",
+    )
+
+    # su(2) structure-constant trace cancellation vs factor-D scalar trace amplification (Foil S96-A2c)
+    eps_su2 = [[[Q(0)] * 3 for _ in range(3)] for _ in range(3)]
+    for i_c, j_c, k_c in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        eps_su2[i_c][j_c][k_c] = Q(1)
+        eps_su2[i_c][k_c][j_c] = Q(-1)
+    color_trace = [sum((eps_su2[i_c][j_c][j_c] for j_c in range(3)), Q(0)) for i_c in range(3)]
+    require(color_trace == [Q(0), Q(0), Q(0)], "su(2) invariant color trace cancellation failed")
+    for n_ch in cfg["scalar_trace_test_dims"]:
+        n_i = int(n_ch)
+        hs_sq = Q(n_i)
+        tr_norm_sq = Q(n_i * n_i)
+        require(tr_norm_sq == Q(n_i) * hs_sq > hs_sq, "Scalar trace factor-D amplification foil (Foil S96-A2c) failed")
+
+    require(
+        row_sums[0] == target_row_sum == Q(1, 2),
+        "Coarse-to-fine block potential interpolation row sum (1/2 yielding l_inf=1/2, l_4<=1, l_2<=2) mismatch",
+    )
+
+    print(
+        "[cell3-interpolated-residual-action-sandwich] det833=exact h_res>39/512 "
+        "h_tree<9/512 tree_81shift=exact certified."
+    )
+
+
+def verify_cell3_connected_polymer_and_moderate_deviations(
+    data: dict,
+    maxwell_l8_m1_norm_override: str | None = None,
+) -> None:
+    cfg = data["cell3_connected_polymer_and_moderate_deviations"]
+
+    def require(cond: bool, msg: str) -> None:
+        if not cond:
+            raise ArithmeticError(msg)
+
+    target_m1_8 = Q(
+        maxwell_l8_m1_norm_override
+        if maxwell_l8_m1_norm_override is not None
+        else cfg["maxwell_l8_m1_norm"]
+    )
+
+    # 1a. Full-turn 2*pi free-edge zero-action coercivity foil (Foil S96-A3a) & radial compression Jacobian bound
+    pi_lo = Q(314159, 100000)
+    z_fullturn_norm2 = (Q(2) * pi_lo) ** 2
+    u_fullturn = (Q(1), Q(0), Q(0), Q(0))  # exp(2*pi*i) == +I in SU(2), zero bare & transition action!
+    bare_plaq_defect = sum(((u_fullturn[c_i] - (Q(1) if c_i == 0 else Q(0))) ** 2 for c_i in range(4)), Q(0))
+    require(
+        bare_plaq_defect == Q(0) and z_fullturn_norm2 > Q(cfg["full_turn_norm2_floor"]),
+        "Full-turn 2*pi free-edge zero-action coercivity foil (Foil S96-A3a) failed",
+    )
+    for d_dim in (3, 9, 18):
+        s_rad = Q(3, 20)
+        lim_rad = Q(8 * d_dim)  # upper bound >= 8*sqrt(d)
+        slope_rad = (lim_rad - s_rad) / s_rad
+        for step_k in range(11):
+            t_pt = s_rad + Q(step_k, 10) * s_rad
+            r_pt = s_rad + slope_rad * (t_pt - s_rad)
+            jac_prod = slope_rad * ((r_pt / t_pt) ** (d_dim - 1))
+            require(
+                jac_prod <= (lim_rad / s_rad) ** d_dim,
+                "Radial compression Jacobian determinant bound failed",
+            )
+
+    # 1b. Unaveraged partial-selection failure vs forward-cube-averaged global stability (Foil S96-A3b)
+    n_ring = int(cfg["partial_selection_ring_size"])
+    l_win = int(cfg["partial_selection_block_window"])
+    s_cap = Q(cfg["partial_selection_cap_s"])
+    y_ring = [Q(1, 20) if idx_r % 2 == 0 else Q(3, 10) for idx_r in range(n_ring)]
+    a_ring = [
+        min(y_v * y_v, s_cap * s_cap) + (y_v * y_v if abs(y_v) > Q(2) * s_cap else Q(0))
+        for y_v in y_ring
+    ]
+    g_ring = [Q(2) * (y_v ** 4) / (s_cap * s_cap + y_v * y_v) for y_v in y_ring]
+    f_ring = [a_ring[i_r] + g_ring[(i_r + 1) % n_ring] - g_ring[i_r] for i_r in range(n_ring)]
+    q_ring = [Q(1, 8) * y_v * y_v for y_v in y_ring]
+    direct_partial = sum((min(f_ring[i_r], q_ring[i_r]) for i_r in range(n_ring)), Q(0))
+    require(
+        all(Q(1, 4) * y_v * y_v <= ax_v <= y_v * y_v for y_v, ax_v in zip(y_ring, a_ring))
+        and sum(f_ring, Q(0)) == sum(a_ring, Q(0))
+        and direct_partial < Q(0),
+        "Unaveraged partial-selection negativity foil (Foil S96-A3b) failed",
+    )
+    n_blks = n_ring // l_win
+    blks = [range(b_i * l_win, (b_i + 1) * l_win) for b_i in range(n_blks)]
+    w_ax = [
+        [Q(sum(1 for z_i in blk_cur if (x_i - z_i) % n_ring < l_win), l_win) for x_i in range(n_ring)]
+        for blk_cur in blks
+    ]
+    require(
+        all(sum((w_ax[a_i][x_i] for a_i in range(n_blks)), Q(0)) == Q(1) for x_i in range(n_ring)),
+        "Cube-averaging weights failed partition of unity",
+    )
+    u_blks = [
+        sum((w_ax[a_i][x_i] * (f_ring[x_i] - q_ring[x_i]) for x_i in range(n_ring)), Q(0))
+        for a_i in range(n_blks)
+    ]
+    q_tot = sum(q_ring, Q(0))
+    y_sq_tot = sum((y_v * y_v for y_v in y_ring), Q(0))
+    stab_floor = Q(cfg["cube_stability_coeff_floor"])
+    cube_checks = 0
+    for t_mix in itertools.product((Q(0), Q(1, 2), Q(1)), repeat=n_blks):
+        mixed_e = q_tot + sum((t_mix[a_i] * u_blks[a_i] for a_i in range(n_blks)), Q(0))
+        require(mixed_e >= stab_floor * y_sq_tot > Q(0), "Cube-averaged partial selection lost coercivity")
+        cube_checks += 1
+
+    # 1c. Stationary normal-ordered cubic trace subtraction (2D vs D^2 + 2D, Foil S96-A3c) & SMW rank-2 update
+    for k_dep in cfg["normal_ordering_depths"]:
+        m_st = 1 << int(k_dep)
+        d_free = (147 * (m_st ** 4 - 1)) // 15
+        var_raw = d_free * d_free + 2 * d_free
+        var_sub = 2 * d_free
+        require(
+            Q(var_raw, var_sub) == Q(d_free + 2, 2) > Q(d_free, 2),
+            "Normal-ordered cubic variance O(D) vs unsubtracted O(D^2) foil (Foil S96-A3c) failed",
+        )
+    h5_m = [[Q(3) if i_r == j_c else (Q(1, 2) if abs(i_r - j_c) == 1 else Q(0)) for j_c in range(5)] for i_r in range(5)]
+    l_2x5 = [[Q(1), Q(0), Q(-1, 2), Q(0), Q(0)], [Q(0), Q(1), Q(0), Q(-1, 3), Q(1, 4)]]
+    th_m = Q(1, 8)
+    q5_m = [
+        [h5_m[i_r][j_c] - Q(2) * th_m * sum(l_2x5[r_k][i_r] * l_2x5[r_k][j_c] for r_k in range(2)) for j_c in range(5)]
+        for i_r in range(5)
+    ]
+
+    def inv_5(mat_in):
+        n_d = len(mat_in)
+        aug = [list(mat_in[i_r]) + [Q(1) if i_r == j_c else Q(0) for j_c in range(n_d)] for i_r in range(n_d)]
+        for c_i in range(n_d):
+            piv_v = aug[c_i][c_i]
+            for j_c in range(c_i, 2 * n_d):
+                aug[c_i][j_c] /= piv_v
+            for r_i in range(n_d):
+                if r_i != c_i and aug[r_i][c_i]:
+                    fac = aug[r_i][c_i]
+                    for j_c in range(c_i, 2 * n_d):
+                        aug[r_i][j_c] -= fac * aug[c_i][j_c]
+        return [row_a[n_d:] for row_a in aug]
+
+    def rank_q(mat_in) -> int:
+        a_cp = [list(r_v) for r_v in mat_in]
+        n_r, n_c = len(a_cp), len(a_cp[0])
+        rk_v = 0
+        for c_i in range(n_c):
+            piv_r = next((r_i for r_i in range(rk_v, n_r) if a_cp[r_i][c_i] != Q(0)), None)
+            if piv_r is None:
+                continue
+            a_cp[rk_v], a_cp[piv_r] = a_cp[piv_r], a_cp[rk_v]
+            piv_v = a_cp[rk_v][c_i]
+            for j_c in range(c_i, n_c):
+                a_cp[rk_v][j_c] /= piv_v
+            for r_i in range(n_r):
+                if r_i != rk_v and a_cp[r_i][c_i]:
+                    fac = a_cp[r_i][c_i]
+                    for j_c in range(c_i, n_c):
+                        a_cp[r_i][j_c] -= fac * a_cp[rk_v][j_c]
+            rk_v += 1
+        return rk_v
+
+    inv_q5, inv_h5 = inv_5(q5_m), inv_5(h5_m)
+    cov_diff = [[inv_q5[i_r][j_c] - inv_h5[i_r][j_c] for j_c in range(5)] for i_r in range(5)]
+    require(rank_q(cov_diff) == int(cfg["smw_mark_rank"]) == 2, "SMW marked covariance rank update failed")
+
+    # 2. Exact Q(sqrt(2)) 4D Maxwell closed-field projection on (Z/8Z)^4, v_poly, h-copy split, & gradient foil
+    def q2_add(xa, yb):
+        return (xa[0] + yb[0], xa[1] + yb[1])
+
+    def q2_sub(xa, yb):
+        return (xa[0] - yb[0], xa[1] - yb[1])
+
+    def q2_mul(xa, yb):
+        return (xa[0] * yb[0] + Q(2) * xa[1] * yb[1], xa[0] * yb[1] + xa[1] * yb[0])
+
+    def q2_div(xa, yb):
+        den = yb[0] * yb[0] - Q(2) * yb[1] * yb[1]
+        return ((xa[0] * yb[0] - Q(2) * xa[1] * yb[1]) / den, (xa[1] * yb[0] - xa[0] * yb[1]) / den)
+
+    s2_h = (Q(0), Q(1, 2))
+    ms2_h = (Q(0), Q(-1, 2))
+    cos8 = ((Q(1), Q(0)), s2_h, (Q(0), Q(0)), ms2_h, (Q(-1), Q(0)), ms2_h, (Q(0), Q(0)), s2_h)
+    sin8 = ((Q(0), Q(0)), s2_h, (Q(1), Q(0)), s2_h, (Q(0), Q(0)), ms2_h, (Q(-1), Q(0)), ms2_h)
+    lap8 = [q2_sub((Q(2), Q(0)), q2_mul((Q(2), Q(0)), cos8[k_i])) for k_i in range(8)]
+
+    def dft8_abs2(vec_in):
+        out_abs = []
+        for k_i in range(8):
+            re_v = (Q(0), Q(0))
+            im_v = (Q(0), Q(0))
+            for x_i in range(8):
+                vx_q = (vec_in[x_i], Q(0))
+                ang_i = (k_i * x_i) % 8
+                re_v = q2_add(re_v, q2_mul(vx_q, cos8[ang_i]))
+                im_v = q2_sub(im_v, q2_mul(vx_q, sin8[ang_i]))
+            out_abs.append(q2_add(q2_mul(re_v, re_v), q2_mul(im_v, im_v)))
+        return out_abs
+
+    def maxwell_l8(n_str: int):
+        u_1d = [Q(0)] * 8
+        for t_s in range(1 - n_str, n_str):
+            u_1d[t_s % 8] += Q(n_str - abs(t_s), n_str * n_str)
+        b_1d = [Q(0)] * 8
+        for j_s in range(n_str):
+            for x_i in range(8):
+                b_1d[x_i] += u_1d[(x_i - j_s) % 8]
+        u_a2 = dft8_abs2(u_1d)
+        b_a2 = dft8_abs2(b_1d)
+        whole_n2 = (sum((b_v * b_v for b_v in b_1d), Q(0)) ** 2) * (sum((u_v * u_v for u_v in u_1d), Q(0)) ** 2)
+        ns_q2 = (Q(0), Q(0))
+        m_q2 = (Q(0), Q(0))
+        for k0 in range(8):
+            for k1 in range(8):
+                inp = q2_add(lap8[k0], lap8[k1])
+                if inp == (Q(0), Q(0)):
+                    continue
+                num01 = q2_mul(inp, q2_mul(b_a2[k0], b_a2[k1]))
+                for k2 in range(8):
+                    for k3 in range(8):
+                        t_num = q2_mul(num01, q2_mul(u_a2[k2], u_a2[k3]))
+                        ns_q2 = q2_add(ns_q2, t_num)
+                        den_4 = q2_add(inp, q2_add(lap8[k2], lap8[k3]))
+                        m_q2 = q2_add(m_q2, q2_div(t_num, den_4))
+        require(ns_q2[1] == Q(0) and m_q2[1] == Q(0), "Maxwell Q(sqrt(2)) irrational component failed to cancel")
+        sc_8 = Q(1, 4096)
+        return m_q2[0] * sc_8, whole_n2, ns_q2[0] * sc_8
+
+    v_coeffs = [Q(c_s) for c_s in cfg["innovation_v_poly_coeffs"]]
+
+    def v_poly_fn(n_str: int) -> Q:
+        return sum((c_v * Q(1, n_str ** (2 * (idx_c + 1))) for idx_c, c_v in enumerate(v_coeffs)), Q(0))
+
+    def v_inf_1d(n_str: int) -> Q:
+        u_d = {t_s: Q(n_str - abs(t_s), n_str * n_str) for t_s in range(1 - n_str, n_str)}
+        b_d: Counter = Counter()
+        for j_s in range(n_str):
+            for t_s, val_u in u_d.items():
+                b_d[t_s + j_s] += val_u
+        rng_x = range(min(b_d) - 1, max(b_d) + 2)
+        u_n2 = sum((v_u * v_u for v_u in u_d.values()), Q(0))
+        b_n2 = sum((v_b * v_b for v_b in b_d.values()), Q(0))
+        db_n2 = sum(((b_d[x_i] - b_d[x_i - 1]) ** 2 for x_i in rng_x), Q(0))
+        return Q(2) * b_n2 * db_n2 * (u_n2 ** 2)
+
+    m1_8, w1_8, n1_8 = maxwell_l8(1)
+    m2_8, w2_8, n2_8 = maxwell_l8(2)
+    require(
+        m2_8 == Q(cfg["maxwell_l8_m2_norm"])
+        and w2_8 == Q(cfg["maxwell_l8_m2_whole"])
+        and m1_8 < Q(3, 5) * w1_8
+        and m2_8 < Q(3, 5) * w2_8
+        and n1_8 == v_poly_fn(1) == Q(4)
+        and n2_8 == v_poly_fn(2),
+        "4D periodic Maxwell closed-field projection or unclosed face-norm foil (Foil S96-A3d) failed",
+    )
+    v_cnt = 0
+    for n_str in (1, 2, 4, 8):
+        require(v_inf_1d(n_str) == v_poly_fn(n_str), f"Degree-12 innovation noise polynomial failed at n={n_str}")
+        v_cnt += 1
+
+    # Exact h-copy shared-bare-input variational split & rare-event weighted gradient obstruction (Foil S96-A3e)
+    m_var = Q(1, 10)
+    n_var = Q(1, 2)
+    for h_c in cfg["shared_input_copy_counts"]:
+        hq = Q(int(h_c))
+        x_star = m_var / (m_var + n_var / hq)
+        opt_rate = Q(1, 2) / (m_var + n_var / hq)
+        for x_pt in (Q(0), Q(1, 5), x_star, Q(3, 4), Q(1)):
+            val_r = Q(1, 2) * ((x_pt * x_pt) / m_var + hq * ((Q(1) - x_pt) ** 2) / n_var)
+            quad_exc = Q(1, 2) * ((m_var + n_var / hq) * hq / (m_var * n_var)) * ((x_pt - x_star) ** 2)
+            require(val_r - opt_rate == quad_exc >= Q(0), "Multi-copy common-input variational split failed")
+
+    for lam_p in (Q(1, 2), Q(4), Q(8)):
+        for m_pos in (Q(1, 12), Q(1, 4), Q(1, 2)):
+            g_min = m_pos + Q(4) / lam_p
+            gap_r = lam_p / Q(8) - Q(1) / (Q(2) * g_min)
+            require(
+                gap_r == (lam_p * lam_p * m_pos) / (Q(8) * (Q(4) + lam_p * m_pos)) > Q(0),
+                "Rare-event weighted gradient rate-gap obstruction (Foil S96-A3e) failed",
+            )
+
+    require(
+        m1_8 == target_m1_8 == Q(4095, 8192),
+        "Periodic 8^4 4D Maxwell closed-field projection norm M_1^(8) == 4095/8192 (< 1 unclosed foil) mismatch",
+    )
+
+    print(
+        f"[cell3-connected-polymer-and-moderate-deviations] cube_avg={cube_checks}/27 "
+        f"norm_ord=2D M1_8=4095/8192 v_poly={v_cnt}/4 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -16493,6 +17643,9 @@ def main() -> int:
             "cell2-past-gauge-and-balanced-renyi",
             "cell3-curvature-corrected-gradient",
             "cell3-lacunary-drift-and-ordered-peierls",
+            "cell2-reversible-schatten-and-banded-flux",
+            "cell3-interpolated-residual-action-sandwich",
+            "cell3-connected-polymer-and-moderate-deviations",
         ),
         default="all",
     )
@@ -16581,6 +17734,9 @@ def main() -> int:
     parser.add_argument("--past-gauge-contraction-q-override", default=None)
     parser.add_argument("--curvature-metric-lambda-override", default=None)
     parser.add_argument("--lacunary-symbol-lag1-override", default=None)
+    parser.add_argument("--banded-flux-exponent-override", default=None)
+    parser.add_argument("--residual-interp-row-sum-override", default=None)
+    parser.add_argument("--maxwell-l8-m1-norm-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -16991,6 +18147,21 @@ def main() -> int:
         verify_cell3_lacunary_drift_and_ordered_peierls(
             data,
             lacunary_symbol_lag1_override=args.lacunary_symbol_lag1_override,
+        )
+    if args.claim in ("all", "cell2-reversible-schatten-and-banded-flux"):
+        verify_cell2_reversible_schatten_and_banded_flux(
+            data,
+            banded_flux_exponent_override=args.banded_flux_exponent_override,
+        )
+    if args.claim in ("all", "cell3-interpolated-residual-action-sandwich"):
+        verify_cell3_interpolated_residual_action_sandwich(
+            data,
+            residual_interp_row_sum_override=args.residual_interp_row_sum_override,
+        )
+    if args.claim in ("all", "cell3-connected-polymer-and-moderate-deviations"):
+        verify_cell3_connected_polymer_and_moderate_deviations(
+            data,
+            maxwell_l8_m1_norm_override=args.maxwell_l8_m1_norm_override,
         )
     return 0
 

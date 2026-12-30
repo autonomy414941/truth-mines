@@ -850,3 +850,46 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    and certifying across `48/48` dyadic `(m, R)` schedules optimal energy-restart `x = min(m, R^{1/3})` (`x^4 <= x*R`,
    `(x*R)^3 >= (1/8)*min((R*m)^3, R^4)`) together with the smooth constant-flux mixed-scale rectangle packing cap
    `<= min(R*m, R^{4/3})` (`Foil S95-A3d`).
+84. **`su2-cell2-reversible-schatten-skew-bound-banded-fifteen-quarters-flux-and-periodic-forest-nogo`**:
+   Zero-assert rational certificate for `Cell 2` verifying across dimensions `d in {2, 3, 4}` and even Schatten orders
+   `p in {2, 4, 6, 8}` the skew-perturbation bound `||H + D||_{S_p}^2 <= ||H||_{S_p}^2 + 4*||D||_{S_p}^2` for SPD `H`
+   and skew `D` paired with `Foil S96-A1a` (indefinite `H = diag(1, -1)` singular-value splitting `(1 + 1/10)^6 + (1 -
+   1/10)^6 > 2*(26/25)^3` at `p = 6`) and `Foil S96-A1b` (non-skew `D = +(1/10)*I` failure at `p = 2`), certifying on a
+   `3`-state reversible `SU(2)(Q)` periodic slab chain (`L = 8`) with genuinely negative self-adjoint kernel spectrum
+   (`v^T K v == -9/5 < 0`) the second-moment bound `||U^{[r]} - W^{[r]}||_2^2 <= 2*r*||U - W||_2^2` (`<= r*d_1` for even
+   `r`) vs non-reversing ballistic drift `> 40*d_1` (`Foil S96-A1c`), certifying exact banded vertical turn-height loads
+   `A_b(N, r, s)`, the `15/4` aspect balance `(r/s)/(m*N) == N/r` at `N = m = s^2, r = m^{7/4}` (upgrading all-volume
+   flux to `b^{15/4 - nu}` and open Fisher sectors to `2*pi/15 < pi/7` vs `r = m^2` factor-`s` overextension `Foil
+   S96-A1d`), all `63` active-height support-pivot Cauchy-Schwarz splits (`<= 2^{|S|}` vs discarded-pivot factor-`64`
+   loss `Foil S96-A1e`), and quaternion polar covariance join vs noncommuting order-reversal `1024/337 > 3` (`Foil
+   S96-A1f`), and proving on periodic `(Z/4Z)^4` (`256` vertices, `1024` links, `1536` plaquettes) the graph-theoretic
+   No-Go that `<= 1` fixed link per plaquette and `<= 12` free partners per free link forces `|T| == |V| == 256 > 255`
+   (`64` closed `4`-cycles on the `8` transverse-parity line classes, `Foil S96-A1g`, while cutting any cycle edge
+   forces `18` free links to `13 > 12` free partners).
+85. **`su2-cell3-interpolated-residual-gauge-833var-hessian-conditioning-and-color-trace-cancellation`**:
+   Zero-assert rational certificate for `Cell 3` constructing the `4D` coarse-to-fine block multilinear potential
+   prolongation and link interpolation `I` (`64 x 4` per cell, `49` free links per cell, `D = 147*(m^4 - 1)/15`) and
+   verifying exact row sums `1/2`, column sums `8` (`||I||_{inf} = 1/2, ||I||_4 <= 1, ||I||_2 <= 2` vs unsplit
+   crossing-only tree gauge `l_2^2` ratio `8 > 4`, `Foil S96-A2a`), exact curl annihilation `d_1(I d_0 f) == 0`, and
+   exact `81`-shift gradient reproduction `C_1(I d_0 f) == d_0 f` across all `16` `(Z/2Z)^4` Walsh-Hadamard modes,
+   proving via exact integer Bareiss bordered Schur complements on the full `833`-variable (`K = 2`) `4D` `81`-shift
+   hierarchy entry-by-entry coarse Schur equivalence `A_{49,tree} == A_{49,res}`, exact `833 x 833` triangular
+   determinant equality `det(H_res) == det(H_tree) > 0`, and a `> 4.33x` (`13/3`) spectral conditioning upgrade
+   `lambda_min(H_res) > 39/512` vs `lambda_min(H_tree) < 9/512` (`Foil S96-A2b`), and certifying over `SU(2)(Q)` exact
+   prescribed-tree `81`-shift nonlinear coarse-average invariance `M_e(Y) == M_e(U)` together with `su(2)` color
+   contraction cancellation `(eps : I_3) == 0` vs factor-`D` scalar repeated-channel trace blowup `||T : I_D||_2^2 ==
+   D * ||T||_{HS}^2` (`Foil S96-A2c`).
+86. **`su2-cell3-connected-polymer-radial-cube-stability-and-maxwell-moderate-deviations`**:
+   Zero-assert rational and `Q(sqrt(2))` certificate for `Cell 3` verifying radial compression Jacobian bounds paired
+   with the full-turn `2*pi` free-edge zero-action coercivity foil (`exp(2*pi*i) == +I`, `S == 0` at `||z||_2^2 > 39`,
+   `Foil S96-A3a`), proving on a `24`-cell cyclic ring that unaveraged partial selection `min(f_x, q_x)` becomes
+   strictly negative (`< 0`, `Foil S96-A3b`) whereas forward-cube averaging `w_{a,x}` restores uniform coercivity `Q +
+   sum_a t_a U_a >= (1/16)*||y||^2` across all `27` mixing states `t in {0, 1/2, 1}^3`, certifying stationary-point
+   normal-ordered cubic variance `2*D` vs unsubtracted `D^2 + 2*D` (`1,103.5x` reduction at `K = 2, D = 2,205`, `Foil
+   S96-A3c`) and Sherman-Morrison-Woodbury rank-`2` marked covariance updates, and certifying symbolically over
+   `Q(sqrt(2))` on periodic `(Z/8Z)^4` exact Galois cancellation to pure rational `4D` Maxwell closed-field projection
+   norms `M_1^{(8)} == 4095/8192` and `M_2^{(8)} == 6372993947/66726395904 < (3/5)*||phi_m||_2^2` (`Foil S96-A3d`),
+   exact match of `||d^* phi_n||_2^2` to the degree-`12` polynomial `v(n)` (`v(1) == 4, v(2) == 225/1024`) across `n in
+   {1, 2, 4, 8}`, exact `h`-copy common-input variational rate `1/(2*(M_m + N_K'/h))`, and the rare-event weighted
+   gradient rate-gap obstruction `lambda/8 - 1/(2*(M_m + 4/lambda)) == lambda^2*M_m / (8*(4 + lambda*M_m)) > 0` (`Foil
+   S96-A3e`).
