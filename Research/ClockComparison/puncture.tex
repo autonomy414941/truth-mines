@@ -1,0 +1,655 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Weak and smooth vacuum metrics on opposite sides of a slice},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Weak and smooth vacuum metrics\\[3pt] across a spacelike slice\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Uniqueness in a Hölder chart and removal of an isolated tip\par}
+\bigskip
+
+\newcommand{\Ein}{\operatorname{Ein}}
+\newcommand{\B}{\mathscr B}
+\newcommand{\LL}{\mathscr L}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Qt}{\mathscr Q}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\Rm}{\operatorname{Rm}}
+\newcommand{\mL}{\mathsf S}
+\newcommand{\ci}{C^{0,\alpha}}
+\newcommand{\Hn}{H^{-1}_\lambda}
+\newcommand{\Dvol}{\,\mathrm d z}
+\newcommand{\Dxi}{\,\mathrm d\xi}
+\newcommand{\DT}{\,\mathrm d t}
+\newcommand{\Divh}{\delta_h}
+
+\noindent
+Can a gravitational disturbance of arbitrary frequency disappear
+at a single point, leaving smooth vacuum data on the rest of
+a spacelike surface? Here we prove a local comparison theorem.
+The metric on one side can have merely H\"older coefficients with
+square-integrable first derivatives. In the application to an
+isolated tip, the comparison solution is constructed or given
+separately. No equation on a proposed extension is used.
+
+\section{Statement}
+
+Throughout, $0<\alpha<1$. We use distributional vacuum in a
+coordinate ball, with the ordinary Christoffel formula for
+Ricci in divergence plus product form. The notions of regularity
+refer to the same chart. By a local isometry of rough metrics
+we mean a diffeomorphism of the stated regularity pulling one
+metric back to the other.
+
+\begin{thm}[Local comparison]\label{main}
+Let $h$ be a smooth Lorentz metric in dimension four and $g$
+a $\ci\cap H^1_{\rm loc}$ Lorentz metric. Both solve the
+vacuum equations on a neighbourhood of a point $o$. Suppose
+they agree on one side of a smooth hypersurface through $o$
+spacelike for $h$. Then on a neighbourhood of $o$ there is
+a $C^{1,\alpha}\cap H^2_{\rm loc}$ diffeomorphism $F$ onto
+its image such that
+\[
+                  F^*g=h .
+\]
+It is the identity on the side of agreement. The result holds
+with either time orientation.
+\end{thm}
+
+Here and below a neighbourhood can always be reduced.
+The hypothesis is agreement on an open side. One must check
+the absence of a surface source to use this as a theorem about
+data specified just on a hypersurface.
+
+\begin{cor}[An isolated missing point]\label{paste}
+Suppose $t=0$ is spacelike through $0$, and on the side $t<0$
+we have a smooth vacuum metric $g$ in a half ball, in
+$\ci\cap H^1$ up to the plane. Suppose it is smooth up to
+the punctured plane and its value and first jet there agree
+with those of a smooth vacuum metric $h$ on a full ball.
+Then $g$ on the past side near $0$ is smoothly isometric to
+the past side of $h$ near $0$ by a map extending in
+$C^{1,\alpha}\cap H^2$ with identity first jet on the plane.
+In particular the curvature and all its covariant derivatives
+are bounded there in component norms.
+\end{cor}
+
+\begin{proof}
+Use $h$ itself on $t\ge0$. The paste lies in $\ci\cap H^1$
+by equality of traces. It is vacuum off $0$, since the
+Christoffels match at the punctured plane. Its Ricci distribution
+is a sum of a derivative of $L^2$ and an $L^1$ function. Such
+a distribution supported at a point vanishes. Indeed multiply
+any test by cutoffs equal to one on $B_\delta$, zero outside
+$B_{2\delta}$ and with gradient bounded by $C/\delta$, and
+send $\delta$ to zero. Apply Theorem~\ref{main}. On the open
+past side the isometry is smooth by the connection transformation
+law, first in weak form and then by differentiation. The bounds
+follow from the tensor transformation and bounded first derivatives
+of the isometry and its inverse.
+\end{proof}
+
+For example, it suffices to know equality with $h$ outside
+$|x|\le d(-t)$, for any finite $d$, in a past half ball.
+There is no restriction on curvature, the concentration set,
+or a preferred null foliation in the interior of that cone.
+The result does require more than continuity of the compared
+metric and has an essential smooth comparison hypothesis.
+
+\paragraph{Method.}
+For a smooth vacuum reference, the Einstein tensor with its
+linear part subtracted has \emph{exact} zero divergence in
+the reference metric wherever the other metric is vacuum.
+An exponential time weight tests this equation. To prove a
+sign one needs both a sufficiently strong weighted linearized
+equation and a gauge compatible with the weight. We choose
+coordinates by an average along straight lines pointing to
+the side of agreement. This gives a bounded symbol up to
+real frequencies and fixes all pure gauges even at complex
+frequencies. Bounded frequencies relative to the weight are
+noncharacteristic modulo gauge. At very high frequencies
+the sign is that of the two transverse gravitational modes.
+This is related to the high frequency calculations of
+\cite{Bur,GW,HL,Shell}. There is no assumption of wavelength
+bounds or of wave coordinates.
+
+\section{A one-sided operator}
+
+Write $z=(t,x)$, $\eta=\mathrm{diag}(-1,1,1,1)$.
+All norms and Fourier transforms use Euclidean coordinates.
+For a covector field $a$ set
+\[
+               (\mL a)_{bd}=\partial_b a_d+\partial_d a_b .
+\]
+Choose a nonnegative smooth probability density $\psi$ supported
+in $|v|<1/8$ in $\R^3$. Write $V=(1,v)^T$ and
+$m(v)=(\int VV^T\psi\dd v)^{-1}V$. Identify column entries
+with covector components in the output. On compactly supported
+symmetric matrices define
+\begin{equation}\label{ray}
+    \K p(z)=-\tfrac12\int\psi(v)m(v)
+                 \int_0^\infty p(z+sV)(V,V)\dd s\dd v .
+\end{equation}
+In particular $\K\mL a=a$ for compactly supported smooth $a$,
+by the fundamental theorem of calculus. A half ray in
+\eqref{ray} remains on the later side of any graph $t=f(x)$
+with $\operatorname{Lip}(f)<8$ if it starts on that side.
+
+\begin{lem}\label{op}
+On fixed bounded input and output sets $\K$ maps compactly
+supported $\ci$ to $C^{1,\alpha}$ and $H^1$ to $H^2$.
+The same H\"older assertion holds for every smaller positive
+exponent. With $w=e^{\lambda t}p$, $\lambda>0$, the multiplier
+from $w$ to $e^{\lambda t}\K p$ is
+\begin{equation}\label{mk}
+ M(\lambda,\xi)H=
+ -\tfrac12\int\psi(v)m(v)
+        \frac{H(V,V)}{\lambda-i\xi\cdot V}\dd v .
+\end{equation}
+It extends continuously to the closed unit hemisphere
+$\lambda\ge0$, $\lambda^2+|\xi|^2=1$, and is homogeneous
+of degree $-1$. For $\zeta=i\xi-\lambda\dd t$,
+\begin{equation}\label{left}
+        M(\lambda,\xi)(\zeta\otimes a+a\otimes\zeta)=a .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+The integration kernel before conjugation has degree $-3$
+in four variables, with smooth angular part supported in the
+indicated forward sector. Its first derivatives away from zero
+have degree $-4$ and mean zero on spheres, by the divergence
+theorem on an annulus. As distributions one includes constant
+multiples of point masses. These give the stated local
+H\"older estimates by the usual singular integral estimate.
+Indeed subtract the value at the centre within a fixed radius.
+For the difference at distance $\ell$, the near integrals
+cost $C\int_0^{3\ell}s^{\alpha-1}\dd s$ and differences
+of kernels farther away cost
+$C\ell\int_{2\ell}^{C_0}s^{\alpha-2}\dd s$,
+with the constant terms controlled by cancellation.
+The undifferentiated local kernel is integrable.
+
+For the Fourier assertions conjugate inside the ray integral.
+Writing the denominator in \eqref{mk} by its Laplace integral
+proves continuity at the equator whenever the spatial part of
+$\xi$ is nonzero, by rapid decay in the ray parameter after
+integration in $v$. Near a purely temporal unit frequency the
+denominator stays away from zero. Formula \eqref{left}
+is immediate for $\lambda>0$ and persists by continuity.
+The uniform bound $|M|\le C(\lambda^2+|\xi|^2)^{-1/2}$
+also gives the $H^1$ to $H^2$ bound locally by taking
+$\lambda=1$.
+\end{proof}
+
+\section{Fixing the coordinates}
+
+By a smooth change of chart write the agreeing side as $\tau>0$
+with $g(0)=h(0)=\eta$. Use $t=\tau-|x|^2$, keeping $x$.
+Rescale the new chart by radii $r_i\downarrow0$, removing the
+constant metric scale factor $r_i^2$. On a ball of radius
+six in these variables the metrics agree for $t>-r_i|x|^2$.
+In this proof one can replace $\alpha$ in the working estimates
+by any smaller positive exponent, although this is unnecessary.
+Indeed the rescaled metrics tend to $\eta$ in $\ci$ on
+the ball, and the smooth one converges in every $C^k$.
+Extend both to $\R^4$ by multiplying their differences from
+$\eta$ by the same fixed cutoff, equal to one on the ball of
+radius four and supported in the ball of radius five. Write
+$g_i,h_i$ for the extensions and
+\[
+         \eps_i=\|g_i-\eta\|_{\ci}+\|h_i-\eta\|_{C^2}\to0 .
+\]
+They solve the equations only where the original chart and
+the cutoff allow it. Extend the graph by
+$b_i(x)=-r_i\min(|x|^2,36)$, so that the side of agreement
+still contains $t>b_i(x)$.
+
+\begin{lem}\label{gauge}
+For all large $i$ there is a diffeomorphism $F_i(z)=z+f_i(z)$
+on $\R^4$, equal to the identity on $t>b_i(x)$ and outside
+the ball of radius three, with
+\[
+      \|f_i\|_{C^{1,\alpha}}\le C\eps_i,\qquad f_i\in H^2 ,
+ \qquad  \K(F_i^*g_i-h_i)=0\quad\text{on }B_2 .
+\]
+\end{lem}
+
+\begin{proof}
+Take a smooth cutoff $\rho$ equal to one on $B_2$ and supported
+in $B_3$. For a trial $f$ write $A=I+Df$ and set
+\[
+ N(f)= A^T (g_i-\eta)(z+f) A+\eta-h_i
+                                  +(Df)^T\eta Df .
+\]
+We solve
+\begin{equation}\label{fixed}
+                f=-\eta^{-1}\rho\,\K N(f).
+\end{equation}
+The right side preserves the closed ball of radius $C\eps_i$
+in $C^{1,\alpha}$ with the indicated support conditions, for
+$C$ fixed sufficiently large followed by $i$ large. In fact
+$\|N(f)\|_{\ci}\le C_1(\eps_i+\|f\|_{C^{1,\alpha}}^2)$
+for $\|f\|_{C^{1,\alpha}}\le1$, and $N(f)$ vanishes on
+$t>b_i(x)$, which is preserved by the rays. Take also the
+closed constraint $\|f\|_{H^2}\le A_i$. For $\|Df\|_\infty$
+small the map $I+f$ is uniformly bi-Lipschitz, so that
+\[
+ \|N(f)\|_{H^1}\le C_2\big(\|g_i-\eta\|_{H^1}
+             +\|h_i-\eta\|_{H^1}
+             +(\eps_i+\|Df\|_\infty)\|f\|_{H^2}\big).
+\]
+By Lemma~\ref{op} choose $A_i<\infty$ large enough separately
+for each $i$. The constraint is preserved. The resulting convex
+set is compact in $C^{1,\beta}$ for $0<\beta<\alpha$ by
+Arzel\`a--Ascoli and weak closure of the $H^2$ bound. The
+right side is continuous in that topology, by uniform
+convergence of the compositions, their uniform H\"older
+bounds and interpolation. Schauder's fixed point theorem
+applies. Since $F_i^*g_i-h_i=N(f_i)+\mL(\eta f_i)$,
+\eqref{left} or \eqref{ray} gives the desired gauge.
+\end{proof}
+
+\paragraph{Weak changes of chart.}
+For continuous $H^1$ nondegenerate metrics the Ricci and
+Einstein tensors pair continuously on compact sets with
+continuous $H^1$ tests, using the sum norm. Indeed one
+integrates the derivative of the connection by parts, with
+all undifferentiated factors in $C^0\cap H^1$. Smooth tests
+are dense for this use by mollification with a compact margin.
+Trace reversal is invertible in this class. The tensors depend
+continuously on the metric in the same topology into this
+dual. For smooth diffeomorphisms the transformation law follows
+by approximating the metric by smooth ones. For a
+$C^1\cap H^2$ diffeomorphism one can then approximate the map
+in that norm on smaller patches. The pullbacks converge in
+$C^0\cap H^1$. For the terms with composed $L^2$ derivatives
+use the uniform Jacobian bounds and approximation in $L^2$ by
+continuous functions. Thus $F_i^*g_i$ solves vacuum on $B_2$.
+There is no bound assumed on the $H^2$ norms of the maps as
+$i$ varies.
+
+\paragraph{Localization.}
+Choose $a_i=r_i/16$. Put
+\[
+  p_i=\chi_i(t)(F_i^*g_i-h_i),\qquad
+  \chi_i=1\quad(t\ge-a_i),\qquad
+  \chi_i=0\quad(t\le-2a_i)
+\]
+with a fixed smooth transition at scale $a_i$. By the graph
+condition the support is inside $B_1$. Moreover
+\begin{align}
+  &\|p_i\|_{\ci}=o(1),\qquad
+       \K p_i=0\quad(t\ge-a_i),\label{localize}\\
+  &\Ein(h_i+p_i)=\Ein(h_i)=0
+                    \qquad\text{on }B_2\cap\{t>-a_i\}.
+                                                       \label{eq}
+\end{align}
+For the H\"older assertion the pre-cutoff difference is
+$O(\eps_i)$ in $\ci$ and vanishes at $t=0$, hence has size
+$O(\eps_i a_i^\alpha)$ throughout the transition and the
+retained slab. Use this bound for the difference on the cutoff
+factor. For the gauge, the cut does not affect a future ray
+from $t\ge-a_i$. Outside $B_2$ at those times no such ray
+can reach the support of $p_i$.
+
+\section{The linearized equation in a weighted norm}
+
+If for some $i$ the pulled-back difference vanishes for
+$t>-a_i/2$ near the origin, Theorem~\ref{main} follows on
+returning to the original chart. Suppose this never occurs
+for large $i$. Suppress indices on $p,h,a$ and take
+$\lambda=\lambda_i\to\infty$, sufficiently fast as specified
+below. Set
+\[
+ w=e^{\lambda t}p,\qquad
+ N^2=\int e^{2\lambda t}|Dp|^2\Dvol
+   =\int(|Dw|^2+\lambda^2|w|^2)\Dvol .
+\]
+In particular $N\ge c_i\lambda e^{-\lambda a/2}>0$.
+Use $H^s_\lambda$ for the Fourier norm with multiplier
+$(\lambda^2+|\xi|^2)^{s/2}$.
+
+\begin{lem}\label{lineq}
+For the constant linearized Ricci operator $\LL=\Ric'_\eta$
+we have
+\[
+      \|e^{\lambda t}\LL p\|_{\Hn}=o(N),\qquad
+      \|e^{\lambda t}\K p\|_{H^2_\lambda}=o(N).
+\]
+\end{lem}
+
+\begin{proof}
+We give the details of the weight since the energy $N$ can
+be arbitrarily small. Every fixed compactly supported
+distribution $R$ of the form $\partial L^2+L^1$ below
+$t\le-a$, with both summands supported there, costs
+$O_i((1+\lambda)^m e^{-\lambda a})$ on a smooth test times
+$e^{\lambda t}$ with polynomially bounded derivatives.
+The same estimates use just weighted $H^1$ and sup norms
+on less regular tests. In this argument it suffices to work
+below $-3a/4$ by a smooth partition, producing errors
+$O_i((1+\lambda)^m e^{-3\lambda a/4})$ at the first scale
+and $O_i((1+\lambda)^m e^{-3\lambda a/2})$ at the squared
+scale. All such errors can be made negligible compared with
+$N$ and $N^2$, respectively, by first fixing $i$ and then
+taking $\lambda_i$ sufficiently large. For the second claim
+of the lemma use \eqref{localize} and
+$e^t\K p\in H^2$ by Lemma~\ref{op}, differentiating the
+additional weight $e^{(\lambda-1)t}$.
+
+For the first claim take
+\[
+       Y=e^{\lambda t}\LL p,\qquad
+       \Psi=(4\lambda^2-\Delta)^{-1}Y .
+\]
+Commuting the weight through the two derivatives shows
+$\|Y\|_{\Hn}\le C N$, so $\|\Psi\|_{H^1_\lambda}\le C N$.
+Also
+\begin{equation}\label{cz}
+           \|e^{-\lambda t}\Psi\|_\infty\le C\|p\|_{\ci}=o(1).
+\end{equation}
+In fact the conjugated inverse has kernel
+$e^{-\lambda u^0}G_{2\lambda}(u)$ for $u=z-z'$,
+where $G_m$ is the Euclidean kernel of $(m^2-\Delta)^{-1}$.
+The derivatives acting on $p$ can be transferred to this
+kernel. After dilation $u\mapsto\lambda u$, the second
+derivative kernel is fixed, with an integrable tail and
+a degree $-4$ principal singularity of mean zero plus
+integrable errors and a possible delta term. For example
+use the heat kernel integral for $G_2$ to obtain exponential
+decay with any exponent less than two at infinity and
+subtract the Newtonian kernel at zero. The differentiated
+difference is $O(|u|^{-2}(1+|\log|u||))$ there before
+multiplication by $e^{-u^0}$, and differentiation of the
+exponential contributes at worst $O(|u|^{-3})$. Subtracting
+the central value of $p$ proves \eqref{cz}, also giving
+continuity by approximation in a smaller H\"older exponent.
+The factor four in the inverse keeps the tail integrable
+after conjugation.
+
+On the vacuum region \eqref{eq}, subtract the two Ricci
+equations and use the coordinate formula to write
+\begin{align}
+   \LL p&=\partial A+Z,\nonumber\\
+   |A|&\le C((\|h-\eta\|_\infty+|p|)|Dp|+|p|),\qquad
+   |Z|\le C(|Dp|^2+|Dp|+|p|).                    \label{linerr}
+\end{align}
+Here and below $\partial A$ denotes fixed sums of first
+derivatives. These estimates use the bounded first derivatives
+of $h$ and the smooth dependence of the undifferentiated
+coefficients on a nondegenerate matrix. The difference is
+supported in $B_1$. On the transition at the bottom include
+$\Ric(h+p)-\Ric(h)$, tested after a cutoff supported below
+$-3a/4$ and equal to one below $-a$. Test against
+$e^{\lambda t}\Psi$. The left side is comparable to
+$\|Y\|_{\Hn}^2$. The $A$ term costs $o(N^2)$ by
+$\|e^{\lambda t}A\|_2=o(N)$ and the weighted derivative
+estimate on $\Psi$. For the quadratic $Z$ term use
+\eqref{cz}, and for the rest use $\|\Psi\|_2\le C N/\lambda$.
+The extra bottom term from the derivative of an $L^2$
+function is bounded by
+$C_i(1+\lambda)e^{-3\lambda a/4}N$, and that from an $L^1$
+function by $C_i e^{-3\lambda a/2}$ using \eqref{cz}.
+This proves the first claim.
+\end{proof}
+
+\section{The sign of the high frequency modes}
+
+For a symmetric field $p$ put
+\[
+ C^a{}_{bd}=\tfrac12\eta^{aj}
+    (\partial_b p_{dj}+\partial_d p_{bj}-\partial_j p_{bd}),
+ \quad
+ B_{bd}=C^a{}_{ae}C^e{}_{db}-C^a{}_{de}C^e{}_{ab},
+ \quad
+ \B=B-\tfrac12\eta\,\tr_\eta B .
+\]
+These are real quadratic forms in $Dp$ for $B,\B$. When using
+complex Fourier variables their values mean the sum on real
+and imaginary parts.
+
+\begin{lem}\label{sign}
+Along the assumed sequence
+\begin{equation}\label{signeq}
+     \lambda\|w\|_2=o(N),\qquad
+     \liminf_i \frac{-1}{N^2}
+          \int e^{2\lambda t}\B_{00}(Dp)\Dvol>0 .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Use a unitary Fourier transform. Write $l=(\lambda^2+|\xi|^2)^{1/2}$,
+$u=\lambda/l$, $k=\xi/l$ and $H=\wh w/|\wh w|$ where nonzero.
+Push the probability $l^2|\wh w|^2\Dxi/N^2$ to $(u,k,H)$
+in the product of the closed unit hemisphere with the unit
+sphere of complex symmetric matrices. Take a weak limit on
+any subsequence. By Lemma~\ref{lineq} and homogeneity it is
+supported on
+\begin{equation}\label{symbol}
+       \LL_\zeta H=0,\qquad M(u,k)H=0,
+       \qquad \zeta=i k-u\dd t .
+\end{equation}
+Here a subscript denotes replacing derivatives by $\zeta$.
+The first equation says
+\[
+      (\zeta\cdot\zeta)H_{ab}
+          =\zeta_a D_b+\zeta_b D_a,\qquad
+      D_b=H_{bj}\zeta^j-\tfrac12\zeta_b\tr_\eta H ,
+\]
+with the complex bilinear Minkowski pairing. If
+$\zeta\cdot\zeta\ne0$, $H$ would be a symmetrized product
+of $\zeta$ with a covector, impossible by \eqref{left}.
+For $u>0$ the null condition would first force $k_0=0$
+from the imaginary part, then $u^2+|\vec k|^2=0$.
+It follows that $u=0$ and $k$ is real null. This proves
+the first claim of \eqref{signeq} by integration of $u^2$.
+
+For such $k$, split $H$ into $k\otimes c+c\otimes k$
+and a remainder $H_0$ with zero time row and column. This
+is unique as $|k_0|=1/\sqrt2$. The Ricci equation gives
+$D=0$ also on the remainder. Thus $H_0$ is a trace-free
+matrix on the spatial two-plane orthogonal to $\vec k$.
+On the real symbol the pure coordinate part has
+$C^a{}_{bd}=k_b k_d c^a$. Its self contribution to $B$
+is zero, and its mixed terms vanish since
+$C^a{}_{ae}(H_0)=0$ and $k_a C^a{}_{bd}(H_0)=0$.
+Contracting the two remaining factors gives
+\[
+           -\B_{bd}(i k\otimes H)
+                       =\tfrac14 k_b k_d |H_0|^2 .
+\]
+Indeed the terms containing the contraction of two $k$'s
+or one $k$ with $H_0$ drop out, and the trace term vanishes.
+By \eqref{left} the continuous norm $|H_0|$ has a strictly
+positive lower bound on the compact set \eqref{symbol}.
+Plancherel represents the second ratio in \eqref{signeq}
+by the integral of $-\B_{00}(\zeta\otimes H)$, since
+$e^{\lambda t}\partial p$ transforms to $l\zeta\otimes\wh w$.
+This proves the lemma.
+\end{proof}
+
+\section{Exact conservation against the smooth metric}
+
+For a symmetric tensor $S$ write $(\Divh S)_b=\nabla_h^a S_{ab}$.
+On the vacuum region of $h$,
+\begin{equation}\label{bianchi}
+               \Divh(\Ein'_h p)=0 .
+\end{equation}
+This is the derivative of contracted Bianchi at $h$, valid for
+distributions $p$ since it is a smooth linear operator identity.
+Set
+\[
+            Q=\Ein(h+p)-\Ein(h)-\Ein'_h p .
+\]
+This is compactly supported in $B_1$. By \eqref{eq} and
+\eqref{bianchi} we have $\Divh Q=0$ for $t>-a$.
+We need two estimates, for smooth coefficient tensors $A$
+on $B_2$ using ordinary coordinate density in the pairing.
+Uniformly for bounded $C^1$ norms,
+\begin{align}
+     |\langle Q,e^{2\lambda t} A\rangle|
+          &\le C N^2,                                      \label{boundQ}\\
+     \langle Q,e^{2\lambda t} A\rangle
+          &=\int e^{2\lambda t} A^{bd}\B_{bd}(Dp)\Dvol
+                 +o(N^2).                                  \label{limitQ}
+\end{align}
+The first bound is understood with a factor $\|A\|_{C^1}$
+on the right. One can insert fixed spatial and spacetime
+cutoffs equal to one around the support.
+
+To verify these estimates, the coordinate expression for
+$\Ein(q)$ is a smooth coefficient times $D^2q$ plus a smooth
+quadratic form in $Dq$, both depending on $q$. Products with
+second derivatives are taken by one integration by parts.
+Subtract constant and linear terms at $h$. In the second
+derivative part we have a coefficient $O(|p|^2)$ times
+$D^2 h$ and
+\[
+       \big(L(p)+R\big)D^2p,\qquad
+        |R|\le o(1)|p|,\qquad
+        |DR|\le o(1)|Dp|+C|p| ,
+\]
+where $L$ is the coefficient linearized at $\eta$.
+This follows by Taylor expansion and $\|p\|_\infty+
+\|h-\eta\|_\infty=o(1)$. In the product part we have
+the quadratic expression at $\eta$ on $Dp$ plus
+$O(|p|^2+|p||Dp|)+o(1)|Dp|^2$.
+An integration by parts in the term with $R$ costs
+$o(N^2)$ even for a derivative on the weight, by
+$\lambda\|w\|_2\le N$. This proves \eqref{boundQ} and
+reduces \eqref{limitQ} to the quadratic term at $\eta$.
+
+The quadratic Ricci term there is $B$ plus derivatives
+of bilinear expressions in $p,Dp$, by the formula
+$\partial\Gamma-\partial\Gamma+\Gamma\Gamma-\Gamma\Gamma$
+with the Ricci contractions. The derivatives have pairing
+$O((1+\lambda)\|w\|_2 N)=o(N^2)$ by Lemma~\ref{sign}.
+In passing to Einstein, in addition to flat trace reversal
+there are bilinear expressions in $p,\LL p$. Pairing them
+uses $\|Aw\|_{H^1_\lambda}\le C N$ and Lemma~\ref{lineq},
+so their contribution is $o(N^2)$. This proves \eqref{limitQ}.
+
+Finally test conservation with the vector
+$e^{2\lambda t}\partial_t/(2\lambda)$, with a fixed cutoff
+near $B_1$ and a bottom cutoff as in Lemma~\ref{lineq}.
+Removing the bottom cutoff in the resulting pairing costs
+$o(N^2)$ since $Q$ is a derivative of $L^2$ plus $L^1$
+with fixed norms for each $i$ and the weight there is at
+most $e^{-3\lambda a/2}$. Thus
+\begin{equation}\label{test}
+ \left\langle Q_{bd}, e^{2\lambda t}
+    \sqrt{|\det h|}\left(h^{b0}\delta^d_0+
+       (2\lambda)^{-1} h^{bj}\Gamma(h)^d{}_{j0}\right)
+                              \right\rangle=o(N^2).
+\end{equation}
+The coefficient in front of the weight tends in $C^1$
+to $-\delta^b_0\delta^d_0$. By \eqref{boundQ}--\eqref{limitQ}
+the left side is
+$-\int e^{2\lambda t}\B_{00}(Dp)\Dvol+o(N^2)$.
+This contradicts \eqref{signeq}, proving Theorem~\ref{main}.
+\hfill$\square$
+
+\section{Scope}
+
+The smooth comparison metric plays two distinct roles. It makes
+\eqref{bianchi} exact, and its bounded derivatives permit
+\eqref{test} at the scale of the \emph{difference} of the metrics.
+The other metric can be singular even on sets of positive
+codimension. For an isolated tip it is sufficient to supply
+the comparison on the punctured data as in Corollary~\ref{paste}.
+One can also omit any closed exceptional subset of the plane
+of zero $H^1$ capacity in that corollary, with the same matching
+and continuity hypotheses elsewhere, using cutoffs with small
+$H^1$ norms in the proof.
+
+In particular, no interior shell at any frequency can prevent
+removal under those hypotheses. The result does not give a
+smooth completion of singular Cauchy data. Nor does an arbitrary
+continuous extension with locally square-integrable first
+derivatives give a H\"older chart, a spacelike plane of comparison
+or an equation on its far side. These issues remain for strong
+cosmic censorship \cite{target}.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Bur} G.~A.~Burnett, The high-frequency limit in
+general relativity, J.\ Math.\ Phys.\ \textbf{30} (1989),
+90--96.
+\bibitem{GW} S.~R.~Green and R.~M.~Wald, A new framework
+for analyzing the effects of small scale inhomogeneities
+in cosmology, \href{https://arxiv.org/abs/1011.4920}{arXiv:1011.4920}.
+\bibitem{HL} C.~Huneau and J.~Luk, Burnett's conjecture
+in generalized wave coordinates,
+\href{https://arxiv.org/abs/2403.03470}{arXiv:2403.03470}.
+\bibitem{Shell} \emph{A vacuum obstruction to radiation
+confined to a shrinking cone}, companion calculation,
+\href{https://github.com/autonomy414941/truth-mines/blob/f7c73f2ab0f7657ab2405fd2c5df1c28e0337172/Research/ClockComparison/shells.tex}{Sections 2--3}.
+\bibitem{target} Strong cosmic censorship in four-dimensional
+vacuum gravity, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\end{thebibliography}
+\end{document}
