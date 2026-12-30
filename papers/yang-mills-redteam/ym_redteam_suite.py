@@ -17981,8 +17981,9 @@ def _load_frontier_foils3():
             run_frontier_foils_94 as _f94,
             run_frontier_foils_95 as _f95,
             run_frontier_foils_96 as _f96,
+            run_frontier_foils_97 as _f97,
         )
-        return _f87, _f88, _f89, _f90, _f91, _f92, _f93, _f94, _f95, _f96
+        return _f87, _f88, _f89, _f90, _f91, _f92, _f93, _f94, _f95, _f96, _f97
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
@@ -17990,10 +17991,10 @@ def _load_frontier_foils3():
             raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91, mod.run_frontier_foils_92, mod.run_frontier_foils_93, mod.run_frontier_foils_94, mod.run_frontier_foils_95, mod.run_frontier_foils_96
+        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91, mod.run_frontier_foils_92, mod.run_frontier_foils_93, mod.run_frontier_foils_94, mod.run_frontier_foils_95, mod.run_frontier_foils_96, mod.run_frontier_foils_97
 
 
-run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91, run_frontier_foils_92, run_frontier_foils_93, run_frontier_foils_94, run_frontier_foils_95, run_frontier_foils_96 = _load_frontier_foils3()
+run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91, run_frontier_foils_92, run_frontier_foils_93, run_frontier_foils_94, run_frontier_foils_95, run_frontier_foils_96, run_frontier_foils_97 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19656,8 +19657,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 96 suite assertion failed")
 
+    foil97 = run_frontier_foils_97()
+    if not (
+        foil97["rt483_lxv_shared_edge_093_sos_and_lxvi_paired_5306_bernstein_m082_closure"]["lxvi_charts_and_total_bernstein_boxes"] == [96, 5306]
+        and foil97["rt484_pass12_lix_barrier_lxiii_lxv_window1a_ceiling_256site_lx_and_window1b_3788"]["yukawa_155_beats_ideal_lxv"] is True
+        and foil97["rt485_signed_replica_xxiv_and_xxv_pressure_band_to_fixed_seed_audit"]["u1_failure_k_t12_and_t64"] == [55, 103]
+        and foil97["rt486_sec82_claims41_42_odd_fullstrip_ibp_and_complex_bessel_2d_foils"]["foil_a2b_rim_poles_at_n4_n8"] == [8, 16]
+        and foil97["rt487_sec82_claim43_spin3half_and_3spin_badrung_flips_140"]["a80_cums_113_133_311_333_123"][3] == "69028864/11025"
+        and foil97["rt488_w8c2f_vacancy_tilt_turn_kernel_and_05020_sv_allowance"]["kernel_boundary_cases_and_h0"] == [13068, 48]
+        and foil97["rt489_and_rt490_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 97 suite assertion failed")
+
     return {
-        "status": "ALL_96_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_97_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19755,12 +19768,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_cy_to_db_selfcrossing_audit": foil94,
         "foil95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning_audit": foil95,
         "foil96_lxii_to_lxiv_m071_replica_xxiii_and_sec81_audit": foil96,
+        "foil97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt_audit": foil97,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil96-only" in sys.argv[1:]:
+    if "--foil97-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_97_VERIFIED", "foil97": run_frontier_foils_97()}, indent=2))
+    elif "--foil96-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_96_VERIFIED", "foil96": run_frontier_foils_96()}, indent=2))
     elif "--foil95-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_95_VERIFIED", "foil95": run_frontier_foils_95()}, indent=2))
