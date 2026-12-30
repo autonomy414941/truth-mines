@@ -1,0 +1,19 @@
+SL2 standard,adjoint copies, threshold, two ranks 0 0 2 1 3
+SL2 standard,adjoint copies, threshold, two ranks 1 0 2 1 5
+SL2 standard,adjoint copies, threshold, two ranks 2 0 2 1 7
+SL2 standard,adjoint copies, threshold, two ranks 3 0 3 7 9
+SL2 standard,adjoint copies, threshold, two ranks 9 0 6 19 21
+SL2 standard,adjoint copies, threshold, two ranks 0 1 2 1 6
+SL2 standard,adjoint copies, threshold, two ranks 0 2 3 6 9
+SL2 standard,adjoint copies, threshold, two ranks 0 3 3 6 12
+SL2 standard,adjoint copies, threshold, two ranks 0 6 5 18 21
+SL2 standard,adjoint copies, threshold, two ranks 3 2 3 10 15
+SL2 standard,adjoint copies, threshold, two ranks 4 5 4 20 26
+SL2 standard,adjoint copies, threshold, two ranks 7 4 5 27 29
+Kummer sizes 1 through 18 with all omissions
+symmetric group degree, classes, omissions 2 2 2
+symmetric group degree, classes, omissions 3 3 4
+symmetric group degree, classes, omissions 4 5 8
+symmetric group degree, classes, omissions 5 7 12
+symmetric group degree, classes, omissions 6 11 20
+additive control fixed rank 1 generalized rank 2
