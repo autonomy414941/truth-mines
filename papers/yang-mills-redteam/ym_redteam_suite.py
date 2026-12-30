@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-103 (`RT-1`..`RT-538`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-104 (`RT-1`..`RT-546`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -6627,45 +6627,7 @@ def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability
 
 
 def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -> Dict[str, object]:
-    """
-    Foil 18 (RT-50 .. RT-53):
-      RT-50: Symmetric Dyadic Block-Spin Support (`gear1-symmetric-dyadic-support.md` & `DyadicSupport.lean`):
-             - Exact audit of Eq. (8) coarse output chord ceiling eps <= min(delta/32, k*(1-rho)^3*delta/1e11)
-               with rho = (sqrt(Lambda) - sqrt(k)) / (sqrt(Lambda) + sqrt(k)) and Lambda = 50,000:
-               eps_{D=2} <= 6.707754e-38 (b_RMS >= 10^74.82) and eps_{D=4} <= 3.199999e-54 (b_RMS >= 10^107.47).
-             - Exact 4D (Z/2Z)^4 49-link cell Hessian on the 45-dim conditioned fiber ker(C) + 4D Brillouin
-               symbol [1 - u*(k_hat_mu^2 + k_hat_nu^2)]: true cell coercivity k_true = 0.085553 at u = +3/160
-               (3,422x larger than Minkowski-peeled 2.5e-5), k_true = 0.133652 at Luscher-Weisz u_LW = -1/12
-               (+41.0% stiffer than Wilson yet 4.444x outside |u| <= 3/160), and 17 interior checkerboard zero
-               modes at u_crit = +1/8 = 0.125.
-      RT-51: Uncut Symmetric Block Saddle-Point Expansion (`gear1-uncut-block-expansion.md`):
-             - Exact 2D Gauss-Legendre (110x110 on S^3) uncut integral & exact bivariate orthographic polynomial
-               expansion of -ln[I(t,V)/C(t)] = b*Phi + D + T/b + E: confirms b^2*E(t) -> +0.002834 across
-               b in [25, 400] (O(b^{-2}) remainder), whereas omitting the orthographic Haar curvature term B_0
-               or flipping its sign causes linear O(b) divergence in b^2*E(t).
-             - Quantifies 2-step Symanzik rectangle feedback d'(0) = (3/2)*Tr_{ker C}(H_W^{-1} H_R) = -372.0 != 0
-               on the 45-link (Z/2Z)^4 conditioned SU(2) cell fiber, shifting step-2 1-loop D(V) at O(1/b) when u_1 != 0.
-      RT-52: 3x4^3 Eight-Strand Combinatorics & Orthogonal-Plane Variance Fix (`spatial-pairs-and-eight-strands.md`):
-             - Exact 384x384 3D nonbacktracking trace Tr(B_3D^8) = 762,240 == 16*(39840 + 2*2880 + 1920) + 8*240
-               and exact enumeration of C(240,2) = 28,680 length-4 cycle pairs (23,880 disjoint, 2,880 1-vertex,
-               1,920 1-edge with 1,920 distinct reduced 6-loops).
-             - Pinpoints three exact sources of pair-moment inflation exhausting H = 1.10 (.214 > .196):
-               (a) hardcoded b=1.04 floor 0.498 inside low = 192*0.498^2 loses 2.61e6 of mean^4 subtraction at H=1.10;
-               (b) uncentered F = 81*F_orient inflates ||Delta||_4^4 by ~9.9x inside one = (F*W)^(1/4);
-               (c) colinear 3-orientation triangle inequality charges 9*Var_orient instead of orthogonal-plane
-                   (3 + O(x^4))*Var_orient across xy, yz, zx, inflating ||P(S^2)||_2 by 1.84x..2.00x and ||Delta||_4^4 by > 95x.
-      RT-53: All-Orders Support-Sampling Tail & Finite-Middle 10..52 Bottleneck
-             (`spatial-support-sampling-and-unbounded-spin-tail.md`):
-             - Independently verifies the 48-star spatial partition, 26-star private-link peeling, 6-symmetry
-               transitivity, exact 4-quaternion Catalan radial moments [1, 4, 22, 148, 1144, 9784, 90346],
-               degree-512 Bernstein star moments (d_0, d_1), weighted NB polynomial nb_table[4] = [288,1536,0,0,96],
-               and Schatten-3 bounds ||P C_{>=54} P||_3 < 0.007153 (Wilson, H=1.04) and ||P C_{>=58} P||_3 < 0.007496
-               (kappa <= 0.02, H=1.04).
-             - Pinpoints why Eq. (2) explodes to 8.73e6 at L=10 on the open middle interval 10..52: global 48-star
-               ALT extracts m^48/.96 ~= 9.72e8 (charging d_0^48 = 2,933.8 even on 0 occupied links), whereas
-               without global m^48 the weighted NB series at L=10 is ALREADY 0.007303 (Wilson, vs product-Haar HS
-               0.003634) and stays below .0678 / .0375 under support-localized per-edge penalty c_loc <= 1.22 / 1.10.
-    """
+    """Foil 18 (RT-50..RT-53): Symmetric dyadic support, uncut saddle B_0, 3x4^3 8-strand variance, & support-sampling tail."""
     from collections import Counter, deque
     from fractions import Fraction as Frac
     from itertools import permutations, product
@@ -7252,45 +7214,7 @@ def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -
 
 
 def run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits() -> Dict[str, object]:
-    """
-    Foil 19 (RT-54 .. RT-57):
-      RT-54: Two-Rate Dyadic Pressure, Several-Step Derivative Control & RayAnchor
-             (`gear1-dyadic-pressure-and-two-rates.md`, `gear1-several-step-derivative-control.md`,
-             `gear1-fixed-terminal-and-bare-ray.md`, `WindowPullback.lean`, `WindowRenewal.lean`, `RayAnchor.lean`):
-             - Verifies the three D=2 spatial-rate recovery inequalities (1.26*alpha > 1.20*alpha,
-               0.90*alpha > 0.75*alpha = gamma, 1.23*alpha > 0.75*alpha; vs unsubtracted 0.63*alpha < 0.75*alpha).
-             - Quantifies the p=48 constant tower in Eq. (3) & Eq. (10): 1/kappa = 20*p = 960 forces
-               B_max >= (4*A_5)^960 (>= 10^288.99 even at 4*A_5 = 2, >= 10^960 at 4*A_5 = 10) and nu < alpha/96,000.
-             - Verifies RayAnchor.criterion (Q <= 1/(1 - 392e-6) = 1.00039215 <= 2501/2500) and shows that
-               5D SU(2) also passes RayAnchor along x >= B (Q_5D <= 1.0001403 < 1.0004), so RayAnchor requires
-               entire-ray uniformity x in [beta, inf) and relies on negative drift x_{j+1} < x_j to exclude 5D.
-      RT-55: Bad-Plaquette Primal/Dual Chebyshev Certificates, 138,560-State Vertex Paths & Collar Explosion
-             (`gear1-plaquette-price-and-contact-counts.md`, `BadFacePaths.lean` `a85e098bde`):
-             - Independently verifies both 26-term primal Chebyshev U_n upper certificate (a_0 = 0.01145715)
-               and 17-atom dual measure lower certificate (> 0.01144283) at b=21, r=0.83 (vs true 1-face Haar
-               0.00212917, ruling out 1/(120*e) = 0.00306566 below b ~= 25.43).
-             - Reproduces the 2-branch link-contact animal fixed point (0.056898, 0.064226) -> root 0.089087 <= 0.091,
-               and exact 4D chordless vertex-contact counts (72, 3168, 138560), while showing that adding even a
-               1-cell [0,1]^4 halo touches 216 faces (216 * 2*p(21) = 4.9499 >> 1, percolating below b ~= 31).
-      RT-56: All-Amplitude Cartan Torus Stationary Action Gap (`CartanTorusStationaryGapZ4.lean` `ca4283de28`):
-             - Independently verifies the sharp pointwise Virial bound (2/pi)*|x - sin x| + (1/3)*x*sin x <= 1 - cos x
-               on [-pi, pi] (exact equality at x = 0 and x = +/-pi) and 54/5 - 12*pi^2/11 = +0.033159 > 0.
-             - Evaluates 4D Hodge-Coulomb Dirac-face cochains theta = 2*pi*(I - P)v on 12^4 for k = 1..4 faces:
-               shows k = 1 has S_def = 6.7848 < 10.8 inside the sublevel set {S_def <= 54/5} and is excluded ONLY
-               by its large non-stationarity residual ||(I - P) sin(theta)||_2 = 2.0880 >> 1/20 = 0.05, whereas
-               the 1-link center-flip stationary witness (6 faces at pi) has residual 0 and S_def = 12.0 > 10.8.
-      RT-57: Two-Color Spatial Marginal / 2048-Sign Prism Determinant & WilsonExitReserve Scale Thresholds
-             (`spatial-two-color-marginal-and-prism.md`, `WilsonExitReserve.lean` / `WilsonExitFamily.lean` `f22026e3e5`):
-             - Reproduces the 4-color 96+96 spatial link split, 4-regular 96-vertex bipartite plaquette graph,
-               and all 2048 spectator-sign determinants on 4^3: sup D_B <= 2.30453, chi^2(D_B) <= 0.032766 at H=1.04
-               (2.49071, 0.052124 at 1.06; 2.96604, 0.098351 at 1.10), plus 2x4^3 half-refreshed log(Z_2^2/Z_4) < 0.04363.
-             - Proves an exact Z-cancelling KL / chi^2 obstruction against bridging isotropic 4^3 Wilson D(A,B) to
-               half-refreshed D_B * Haar_A via density domination D <= (D_B * Haar_A)/eta: at h=1.04,
-               KL(D || D_B * Haar_A) >= 23.2573 nats => chi^2 >= 1.260e10 (vs 1/0.90 - 1 = 0.1111) and
-               eta <= 7.933e-11 (pointwise eta_sup <= 1.530e-74).
-             - Verifies WilsonExitReserve's cutoff-free quartic profile inequality x^4 e^{-x} + profile(y) <= profile(x)
-               for all y >= 2x >= 0 and quantifies the minimum entry scale x = c*n*s >= 17.5 needed for reserve <= 0.0445.
-    """
+    """Foil 19 (RT-54..RT-57): Two-rate dyadic pressure/RayAnchor, 138,560-state bad-face collar, Cartan torus gap, & 2048-sign prism."""
     from itertools import product
     from random import Random
     from scipy.special import iv, ive
@@ -17962,8 +17886,9 @@ def _load_frontier_foils4():
             run_frontier_foils_101 as _f101,
             run_frontier_foils_102 as _f102,
             run_frontier_foils_103 as _f103,
+            run_frontier_foils_104 as _f104,
         )
-        return _f98, _f99, _f100, _f101, _f102, _f103
+        return _f98, _f99, _f100, _f101, _f102, _f103, _f104
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17971,10 +17896,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19739,8 +19664,22 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 103 suite assertion failed")
 
+    foil104 = run_frontier_foils_104()
+    if not (
+        foil104["rt539_xciv_m090_rho6007_xcv_star318_reciprocal_and_aspect2"]["xciv_full_z4_exclusion_m_chord_le"] == "9/100"
+        and foil104["rt539_xciv_m090_rho6007_xcv_star318_reciprocal_and_aspect2"]["updated_subcell_1a_rho_gt"] == "6007/10000"
+        and foil104["rt540_pass19_and_xcv_star318_11fan_ade_and_4240_2color"]["xcv_11fan_m4_and_12fan_obs"][0] == "92621981/2000000000"
+        and foil104["rt540_pass19_and_xcv_star318_11fan_ade_and_4240_2color"]["allamp_2col_margins_v_and_c"] == ["42402961/100000000", "3144277/12500000"]
+        and foil104["rt541_sec89_90_claims62_68_and_256mode_81shift_schur_synthesis"]["off_long_1d_16_81"] == ["0", "29/384", "0"]
+        and foil104["rt541_sec89_90_claims62_68_and_256mode_81shift_schur_synthesis"]["kappa_schur_1d_16gam_81gam"][2] == "2293028307/1355361800"
+        and foil104["rt542_w8b4e_fulltime_twist_forbidden_interval_and_halftime_repair"]["replica_required_f100_lt"] == "1005840031528/10000000000000000"
+        and foil104["rt543_w9c5a_81shift_mask_kink499_and_running_weight_strip_nogo"]["single_interface_centered_kink"] == ["525/1024", "499/1024"]
+        and foil104["rt544_to_rt546_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 104 suite assertion failed")
+
     return {
-        "status": "ALL_103_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_104_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19845,12 +19784,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87_audit": foil101,
         "foil102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88_audit": foil102,
         "foil103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850_audit": foil103,
+        "foil104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo_audit": foil104,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil103-only" in sys.argv[1:]:
+    if "--foil104-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_104_VERIFIED", "foil104": run_frontier_foils_104()}, indent=2))
+    elif "--foil103-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_103_VERIFIED", "foil103": run_frontier_foils_103()}, indent=2))
     elif "--foil102-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_102_VERIFIED", "foil102": run_frontier_foils_102()}, indent=2))

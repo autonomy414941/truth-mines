@@ -5273,6 +5273,255 @@ def verify_foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_408
         ],
     }
 
+
+def verify_foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo() -> Dict[str, object]:
+    """Foil 104 (RT-539..RT-546): Square-Root Tests XCIV (m <= 0.090 + rho > 0.6007) & XCV (C_p < 3.18, H_C < 1.960343 < 2,
+    1.13682 / 1.10550 radial & 7 reciprocal Green forms), [PASS 19] + XCV 11-fan pinning & +0.4240(2cR) 2-color synthesis,
+    Sections 89-90 Claims 62-68 + 256-momentum Q(i) 1D/16-shift/81-shift Schur & Quarter-XCIII charged-W synthesis,
+    w-8b4e vs Claim 67 full-time twist forbidden interval [0.0001005841, 0.040426] & half-time neutral repair,
+    and w-9c5a vs Claim 66 running-weight holomorphic-strip locality obstruction."""
+    from math import isqrt
+
+    # 1. Square-Root Test XCIV (m <= 9/100 = 0.090) & updated Color-Triple rho_090 = 6007/10000 -> 0.09001 > 0.090:
+    q_94 = Fraction(3, 4)
+    a0_94 = Fraction(108634199, 10**10)
+    a1_94 = Fraction(-2127292119, 10**10)
+    al_e94 = Fraction(655746137, 10**10)
+    nu_94 = Fraction(16777731189, 10**10)
+    e_94 = Fraction(765, 10000)
+    blocks_94 = [103, 74, 74, 45, 74, 45, 45, 21, 74, 45, 45, 21, 45, 21, 21, 6]
+    rows_94 = [
+        Fraction(13520138, 10**8),
+        Fraction(17137042, 10**8),
+        Fraction(21347915, 10**8),
+        Fraction(26337806, 10**8),
+        Fraction(27928996, 10**8),
+        Fraction(29587044, 10**8),
+        Fraction(31315904, 10**8),
+        Fraction(33120878, 10**8),
+        Fraction(35607419, 10**8),
+    ]
+    pi_lo = Fraction(3141592653589793, 10**15)
+    pi_hi = Fraction(3141592653589794, 10**15)
+    m_090 = Fraction(9, 100)
+    a_k94 = Fraction(2, 3) * (Fraction(1) + e_94 + Fraction(7, 8) * m_090 * m_090)
+    del_94 = (m_090 * m_090) / (Fraction(2) - m_090 * m_090)
+    k_cap_94 = Fraction(73008, 10**5)
+    c_94 = Fraction(2575, 10000)
+    t_94 = Fraction(172, 10**5)
+    z_94 = Fraction(34, 100)
+    a_amp_94 = Fraction(1) + t_94 * z_94 * z_94
+    v_090 = Fraction(3, 8) / Fraction(19718, 10**5)
+    cap_090 = Fraction(90330, 10**6)
+    m2_big = 6 * m_090 * m_090
+    rad_k94 = 2 * q_94 - a_k94 + del_94 * del_94
+    rt_rad_lo = Fraction(isqrt((rad_k94.numerator * (10**24)) // rad_k94.denominator), 10**12)
+    k_ub_94 = (q_94 / (rt_rad_lo - del_94)) ** 2
+    a_lin_94 = Fraction(10370, 10**5) * a_amp_94 + 2 * z_94 * t_94 - m_090 / 2
+    _f86_need(
+        len(blocks_94) == 16
+        and sum(blocks_94) == 45 * 17 - 6 == 759
+        and Fraction(0) <= al_e94 <= 3 * e_94
+        and e_94 - al_e94 / (4 * q_94) > Fraction(0)
+        and a0_94 + a1_94 < Fraction(0) < nu_94
+        and k_ub_94 < k_cap_94
+        and ((Fraction(33, 10) - 2 * c_94) ** 2) * (m2_big ** 2) * 6 >= (8 * 24 * t_94) ** 2
+        and k_cap_94 * 8 * a_amp_94 * m_090 * v_090 < Fraction(1)
+        and 6 * ((Fraction(2244, 1000) * c_94) ** 2) >= (8 * a_amp_94 * v_090 * Fraction(93, 1000)) ** 2
+        and a_lin_94 > Fraction(0)
+        and a_lin_94 * a_lin_94 > 6 * ((c_94 * m_090 * (1 + Fraction(604, 1000) * m_090)) ** 2)
+        and all(r1 < r2 <= Fraction(358, 1000) for r1, r2 in zip(rows_94, rows_94[1:]))
+        and (cap_090 ** 2) * Fraction(24, 11) * (pi_hi ** 2) < m2_big * (v_090 ** 2),
+        "XCIV zero-total edge-mass / cascade090 / capode 0.090 threshold check failed",
+    )
+
+    def _sqrt_iv12(xq: Fraction) -> Tuple[Fraction, Fraction]:
+        sc = 10**12
+        n_lo = (xq.numerator * sc * sc) // xq.denominator
+        r_lo = isqrt(n_lo)
+        n_hi = (xq.numerator * sc * sc + xq.denominator - 1) // xq.denominator
+        r_hi = isqrt(n_hi)
+        if r_hi * r_hi < n_hi:
+            r_hi += 1
+        return Fraction(r_lo, sc), Fraction(r_hi, sc)
+
+    sc_cb = 10**12
+
+    def _cbrt_fl12(xq: Fraction) -> Fraction:
+        qv = (xq.numerator * (sc_cb**3)) // xq.denominator
+        rv = 1 << ((qv.bit_length() + 2) // 3)
+        while True:
+            nxt = (2 * rv + qv // (rv * rv)) // 3
+            if nxt >= rv:
+                break
+            rv = nxt
+        while (rv + 1) ** 3 <= qv:
+            rv += 1
+        while rv**3 > qv:
+            rv -= 1
+        return Fraction(rv, sc_cb)
+
+    def _cbrt_ce12(xq: Fraction) -> Fraction:
+        qv = (xq.numerator * (sc_cb**3) + xq.denominator - 1) // xq.denominator
+        rv = 1 << ((qv.bit_length() + 2) // 3)
+        while True:
+            nxt = (2 * rv + qv // (rv * rv)) // 3
+            if nxt >= rv:
+                break
+            rv = nxt
+        while rv > 1 and (rv - 1) ** 3 >= qv:
+            rv -= 1
+        while rv**3 < qv:
+            rv += 1
+        return Fraction(rv, sc_cb)
+
+    _, n_ub_104 = _sqrt_iv12(Fraction(24, 11) * pi_hi * pi_hi)
+    _, inv_rt6_104 = _sqrt_iv12(Fraction(1, 6))
+    kw_lo_104, _ = _sqrt_iv12(2 * pi_lo * pi_lo * Fraction(20712871, 10**6))
+    c_gn_104 = Fraction(3, 2) / kw_lo_104
+    rho_6007 = Fraction(6007, 10000)
+    m_09001 = Fraction(9001, 100000)
+    al_104 = Fraction(41, 100)
+    lo_c, hi_c = 0, 10**8
+    while hi_c - lo_c > 1:
+        md_c = (lo_c + hi_c) // 2
+        cm_q = Fraction(md_c, 10**8)
+        if ((1 - cm_q) ** 2) * (1 + 2 * cm_q) >= rho_6007 * rho_6007:
+            lo_c = md_c
+        else:
+            hi_c = md_c
+    c_lb_104, c_ub_104 = Fraction(lo_c, 10**8), Fraction(hi_c, 10**8)
+    t2_104 = 1 - Fraction(1, 4) * m_09001 * m_09001
+    t_lb_104, t_ub_104 = _sqrt_iv12(t2_104)
+    mt_ub_104 = m_09001 / t_lb_104
+    pref_104 = 8 * rho_6007 + 12 * c_ub_104 * mt_ub_104 + 4 * m_09001 / (t2_104 * t_lb_104)
+    rhs_6007 = ((1 + al_104) / (3 * _cbrt_fl12(al_104))) * _cbrt_ce12(
+        (2 * pref_104 * inv_rt6_104 * c_gn_104 * n_ub_104) ** 2
+    ) + (1 + al_104) * (pref_104 * m_09001 * t_ub_104 / 6)
+    _f86_need(
+        4 * c_lb_104 * c_lb_104 >= mt_ub_104 * mt_ub_104 * (1 + 2 * c_lb_104) and rhs_6007 < Fraction(1),
+        "Foil 104 Color-Triple rho_090 = 0.6007 -> 0.09001 > 0.0900 junction failed",
+    )
+
+    # 2. Square-Root Test XCV (star318 C_p < 3.18, H_V < 1.327665, H_C < 1.960343 < 2, 1.13682 / 1.10550, 7 Riccati prices > 12/11)
+    #    + [PASS 19] 1559/1000 Plucker-SOS & XCV 11-fan pinning / ADE {A_1..A_5, D_4} +155.6% coercivity upgrade:
+    cp_95 = Fraction(159, 50)  # 3.18
+    de_95 = Fraction(9, 10)    # 0.90
+    sp_95 = Fraction(1, 4)     # 0.25
+    hv_95 = Fraction(1327665, 10**6)
+    hc_95 = Fraction(1960343, 10**6)
+    uv_95 = Fraction(45721, 10**5)
+    uc_95 = Fraction(54776, 10**5)
+    ev_95 = Fraction(113682, 10**5)
+    ec_95 = Fraction(110550, 10**5)
+    riccati_7 = [
+        Fraction(17502345325717503, 16 * 10**15),
+        Fraction(4288109645749, 390625 * 10**7),
+        Fraction(702354390451893, 64 * 10**13),
+        Fraction(66903768841, 61035156250),
+        Fraction(1402092028107171, 128 * 10**13),
+        Fraction(280733314756347, 256 * 10**12),
+        Fraction(700891190811581, 64 * 10**13),
+    ]
+    _f86_need(
+        Fraction(31712260071920451, 10**16) < cp_95
+        and Fraction(26553284206874574, 2 * 10**16) < hv_95
+        and Fraction(39206850173781749, 2 * 10**16) < hc_95 < Fraction(2)
+        and hv_95 - hv_95 * hv_95 / 24 < 6 * uv_95 * uv_95 < 6
+        and hc_95 - hc_95 * hc_95 / 24 < 6 * uc_95 * uc_95 < 6
+        and (Fraction(853740758, 10**9) + Fraction(259, 10000)) * ev_95 < Fraction(1)
+        and (Fraction(878665377, 10**9) + Fraction(259, 10000)) * ec_95 < Fraction(1)
+        and len(riccati_7) == 7
+        and all(rv > Fraction(12, 11) for rv in riccati_7),
+        "XCV star318 / rms7V / rms7C / radial Bernstein / 7 Riccati crossing prices check failed",
+    )
+
+    def _m4_td(prices: List[Fraction], xv: Fraction) -> Fraction:
+        kv = [pv - (1 - xv) for pv in prices] + [1 - xv]
+        h2v = 2 * xv - xv * xv
+        d0, d1 = Fraction(1, 1), kv[0] + kv[1]
+        for iv in range(1, 4):
+            d0, d1 = d1, (kv[iv] + kv[iv + 1]) * d1 - (kv[iv] ** 2 + h2v) * d0
+        return d1
+
+    h_95 = 6 - de_95  # 51/10
+    surp_95 = (4 * de_95 - cp_95) / 2  # 21/100 = 0.21 (+50% over 7/50)
+    q_95 = Fraction(183, 500)
+    m4_11fan_95 = min(
+        _m4_td([((h_95 - 4 * q_95) / 2 if kv == 3 else (h_95 - 5 * q_95) / 2) + (surp_95 if kv == jv else 0) for kv in range(4)], sp_95)
+        for jv in range(4)
+    )
+    m4_12fan_obs = min(
+        _m4_td([(h_95 - 5 * q_95) / 2 + (surp_95 if kv == jv else 0) for kv in range(4)], sp_95)
+        for jv in range(4)
+    )
+    y_lo_95 = Fraction(166008, 100000)  # 20751/12500
+    y_hi_95 = Fraction(166009, 100000)
+    lam_lo_95 = h_95 - 2 * y_hi_95  # 88991/50000 = 1.77982
+    lam_hi_95 = h_95 - 2 * y_lo_95  # 5562/3125 = 1.77984
+    eps_ade_95 = (lam_lo_95 - Fraction(97, 56)) / 2  # > 23/1000 (+155.6% over 9/1000)
+    k2_1559 = Fraction(1559, 1000)
+    c0_2col_v_95 = ev_95 - k2_1559 * uv_95  # 42402961/100000000 > +0.424029
+    c0_2col_c_95 = ec_95 - k2_1559 * uc_95  # 25154216/100000000 > +0.251542 > 1/4!
+    recip_2col_form = k2_1559 * uv_95 * (Fraction(9999, 10000) - Fraction(1316, 10000))
+    _f86_need(
+        surp_95 == Fraction(21, 100)
+        and m4_11fan_95 == Fraction(92621981, 2000000000) > Fraction(0) > m4_12fan_obs
+        and m4_12fan_obs == Fraction(-208666073, 1600000000)
+        and _m4_td([y_lo_95 + surp_95, y_lo_95, y_lo_95, y_lo_95], sp_95) < Fraction(0)
+        and _m4_td([y_hi_95 + surp_95, y_hi_95, y_hi_95, y_hi_95], sp_95) > Fraction(0)
+        and lam_lo_95 == Fraction(88991, 50000)
+        and lam_hi_95 == Fraction(5562, 3125) < Fraction(263, 146) < Fraction(107, 58)
+        and eps_ade_95 > Fraction(23, 1000)
+        and c0_2col_v_95 == Fraction(42402961, 10**8) > Fraction(424, 1000)
+        and c0_2col_c_95 == Fraction(25154216, 10**8) > Fraction(1, 4)
+        and recip_2col_form == Fraction(618915895637, 10**12) < Fraction(619, 1000),
+        "Foil 104 XCV 11-fan pinning / ADE +155.6% coercivity / +0.4240(2cR) 2-color synthesis failed",
+    )
+
+    # 3. Sections 89-90 Claims 62-68 + 1D / 16-shift / 81-shift Schur & w-8b4e / w-9c5a cross-fleet syntheses:
+    kap_1d = Fraction(463, 448)
+    kap_16_gam = Fraction(3289, 1680)
+    kap_81_gam = Fraction(2293028307, 1355361800)
+    det_wfp_63 = Fraction(14641, 244140625)
+    hankel_det_65 = Fraction(69, 128) * Fraction(81, 512) - Fraction(81, 256) ** 2
+    lift_81_kink = Fraction(3, 4) ** 4 + Fraction(1, 4) * sum(
+        math.comb(3, kv) * (Fraction(3, 4) ** (3 - kv)) * (Fraction(1, 4) ** kv) * Fraction(1, kv + 1)
+        for kv in range(4)
+    )
+    # w-8b4e forbidden interval [0.0001005841, 0.040426] vs Claim 67 full-time twist anchor 0.040425 & half-time repair:
+    q_hi_8b4e = Fraction(5028947237573, 10**17)
+    x_hi_8b4e = 2 * q_hi_8b4e
+    f_crit_hi = sum((x_hi_8b4e ** iv) / iv for iv in range(1, 20)) + (x_hi_8b4e ** 20) / (20 * (1 - x_hi_8b4e))
+    x_rep = Fraction(975, 100000)  # 3 * (2 * 0.00325) / 2 -> 2 * (3 * 0.00325 / 2)? No: p_0(L/2) >= 1 - 3*0.00325 = 1 - 0.00975!
+    ln_rep_hi = sum((x_rep ** iv) / iv for iv in range(1, 20)) + (x_rep ** 20) / (20 * (1 - x_rep))
+    _f86_need(
+        Fraction(1) < kap_1d < Fraction(3, 2) < kap_81_gam < kap_16_gam < Fraction(3)
+        and det_wfp_63 == Fraction(11**4, 5**12)
+        and hankel_det_65 == Fraction(-243, 16384) < Fraction(0)
+        and lift_81_kink == Fraction(499, 1024)
+        and f_crit_hi < Fraction(1005840031528, 10**16) < Fraction(40425, 10**6)
+        and Fraction(1, 100) + ln_rep_hi < Fraction(1981, 100000),
+        "Foil 104 Sections 89-90 / 81-shift Schur / w-8b4e forbidden interval / w-9c5a lift check failed",
+    )
+
+    return {
+        "foil_104_status": "VERIFIED",
+        "xciv_m090_and_rho6007": [
+            "XCIV zero-total cubic+linear edge-mass (16 blocks, K < 0.73008, 9-row cascade < 0.358, capode 358 90330) pushes full-Z^4 exclusion to M_chord <= 9/100 = 0.090",
+            "Updated Color-Triple synthesis at m = 0.09001 lowers Sub-Cell 1A threshold from rho > 0.6133 down to rho > 6007/10000 = 0.6007",
+        ],
+        "xcv_star318_11fan_and_4240_2color": [
+            "XCV star318 C_p < 3.18 (+50% corner surplus 21/100) shatters Foil 103's 11-fan barrier ([5q,5q,5q,4q] M_4 = +92621981/2e9 > 0 vs 12-fan < 0) & boosts A_5/D_4 coercivity +155.6% (>23/1000)",
+            "XCV (H_V < 1.327665, H_C < 1.960343 < 2, E/(cR) > 1.13682 & > 1.10550, 7 Riccati forms) + PASS 19 1559/1000 Plucker raises 2-col margin to > +0.4240(2cR) (V) & > +0.2515(2cR) (C)",
+        ],
+        "sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses": [
+            "Secs 89-90 Claims 62-68 + 256-mode Q(i) synthesis: 16-shift ||P_perp G_c P_long||_F^2 = 29/384 != 0 vs 81-shift 0 (gamma=16/3 => L_eff(0,pi,0,0)=4, kappa_gam=2293028307/1355361800)",
+            "w-8b4e refutes full-time F_100(L) <= 0.040425 => D_L <= 0.01981 (forbidden [0.0001005841, 0.040426], D_L > 0.24121; half-time D_0 <= 0.01 & q(L/2) <= 0.00325 repair); w-9c5a running-weight strip (A_inf b_K)^(-1/2) -> 0",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -5341,6 +5590,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f103_audit = verify_foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850()
     if f103_audit["foil_103_status"] != "VERIFIED":
         raise RuntimeError("Foil 103 zero-float audit check failed")
+    f104_audit = verify_foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo()
+    if f104_audit["foil_104_status"] != "VERIFIED":
+        raise RuntimeError("Foil 104 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -5368,6 +5620,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87": f101_audit,
         "foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88": f102_audit,
         "foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850": f103_audit,
+        "foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo": f104_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -5397,6 +5650,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f101 = ledger["foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87"]
     f102 = ledger["foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88"]
     f103 = ledger["foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850"]
+    f104 = ledger["foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -5409,10 +5663,10 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.19850]` & `1.40`) | `SR XXXVII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr37_wilson_endpoint_b']}` (`{f103['sr37_zero_flint_119850_periodic_wilson_anchor'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 0.20150` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SR XXXV` `o((b/ln b)^(4/3))` + `Sec 88.1` `[-3/2,3/2]` collar | `D_{{2L}} <= 26 D_L^2`, `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][1]}`, `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; compact `U(1)` Maxwell foil has gap `0` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SR XXXV` `o((b/ln b)^(4/3))` + `Secs 89-90` `81`-shift / ball-curl + `w-8b4e` / `w-9c5a` | `D_{{2L}} <= 26 D_L^2`, `{f104['sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses'][0]}` | `{f104['sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `XCII-XCIII` **`s_p < 1/4, D_e < 9/10, Theta > .0632, D_eta > .10364`**; 10 fans & 5-slabs pinned | `{f103['xcii_10pct_remainder_and_xciii_quarter_sine'][1]}`; `{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, 1/sqrt(2))` (3-col `C_0 > 0` through `>0.4086`); `{f103['pass18_plus_xciii_mu10_9_hinge_10fan_and_5slab_pinning'][1]}` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCIII+XCV` **`s_p < 1/4, D_e < 9/10, C_p < 3.18, H_C < 1.960343 < 2, D_eta > .10550`**; 11 fans & ADE `{{A_1..A_5, D_4}}` pinned | `{f104['xciv_m090_and_rho6007'][0]}`; `{f104['xcv_star318_11fan_and_4240_2color'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, 1/sqrt(2))` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f104['xcv_star318_11fan_and_4240_2color'][0]}` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
