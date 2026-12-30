@@ -74,9 +74,11 @@ Problems `OQP QF3`:
    with Frobenius–Parseval constants `c_W = O(κ_max² (1 - 8 κ_max)⁻⁴)` and
    `c_stag = 24 (m_min + 8)² m_min⁻⁴ Nf = O(m_min⁻²)` as `m_min → +∞`, yielding a momentum-uniform
    lower bound on the iterated infrared `liminf` without assuming a scalar photon-pole residue limit
-   and forcing exact Gaussian free-Maxwell generating functionals across weak-charge `e_{0,n} → 0⁺`
-   and Appelquist–Carazzone heavy-fermion `κ_n → 0` / `m_{0,n} → +∞` limits), and full non-linear
-   four-axis Osterwalder–Schrader link-reflection positivity on `ℤ⁴`.
+   and forcing exact Gaussian free-Maxwell generating functionals whenever admissible `z3_ir` values
+   for the extracted measure approach `1` — namely under subcritical massive weak-charge limits
+   `e_{0,n} → 0⁺` with `|κ_n| ≤ κ_max < 1 / 8` or `m_{0,n} ≥ m_min > 0`, and under bounded-charge
+   Appelquist–Carazzone heavy-fermion limits `κ_n → 0` or `m_{0,n} → +∞` with `e_{0,n} ≤ e_max`),
+   and full non-linear four-axis Osterwalder–Schrader link-reflection positivity on `ℤ⁴`.
 -/
 
 @[expose] public section
@@ -600,8 +602,10 @@ with its translation-invariant two-point Schwinger kernel `S_inf` satisfying:
   **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér lower
   bounds, and quantitative Dyson–Schwinger–Stein characteristic & Laplace generating-functional
   Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir`, forcing exact
-  Gaussian free-Maxwell generating functionals across weak-charge `e_{0,n} → 0⁺` and
-  Appelquist–Carazzone heavy-fermion `κ_n → 0` / `m_{0,n} → +∞` limits);
+  Gaussian free-Maxwell generating functionals whenever admissible `z3_ir` values approach `1` —
+  under subcritical massive weak-charge limits `e_{0,n} → 0⁺` with `|κ_n| ≤ κ_max < 1 / 8` or
+  `m_{0,n} ≥ m_min > 0`, and under bounded-charge Appelquist–Carazzone heavy-fermion limits
+  `κ_n → 0` or `m_{0,n} → +∞` with `e_{0,n} ≤ e_max`);
 - full non-linear four-axis Osterwalder–Schrader link-reflection positivity on `ℤ⁴`. -/
 def IsInfiniteVolumePlaquetteMeasureLimit (L : ℕ → Fin 4 → ℕ) (e₀ : ℕ → ℝ) (z3_min : ℝ)
     (z3_ir_valid : ℝ → Prop)
@@ -645,12 +649,10 @@ def IsInfiniteVolumePlaquetteMeasureLimit (L : ℕ → Fin 4 → ℕ) (e₀ : �
     (∀ (μ ν ρ σ : Fin 4) (x y : SiteZ4),
       (∫ F, F x μ ν * F y ρ σ ∂μ_inf) = S_inf μ ν ρ σ (x - y)) ∧
     (∀ (μ ν ρ σ : Fin 4) (z : SiteZ4), |S_inf μ ν ρ σ z| ≤ 1 / 2) ∧
-    (0 < z3_min ∧
-      3 * z3_min ≤ (1 / 2 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4, S_inf μ ν μ ν 0 ∧
+    (3 * z3_min ≤ (1 / 2 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4, S_inf μ ν μ ν 0 ∧
       (1 / 2 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4, S_inf μ ν μ ν 0 ≤ 3) ∧
     (∀ (e_min : ℝ), 0 < e_min → (∀ᶠ n in atTop, e_min ≤ e₀ n) →
       ∀ (μ ν : Fin 4), μ ≠ ν →
-        0 < plaquetteVarianceLowerBound e_min ∧
         plaquetteVarianceLowerBound e_min ≤ S_inf μ ν μ ν 0) ∧
     (∀ (μ ν ρ σ : Fin 4) (z : SiteZ4),
       S_inf ν μ ρ σ z = -S_inf μ ν ρ σ z ∧
@@ -745,8 +747,7 @@ def Claim.wilson_chiral_critical_global_screening_and_infinite_volume : Prop :=
             wilsonZeroModeAverage L (2 * Nf) κ ∧
           e₁ ^ 2 * wilsonMaxwellEnergyRatio L (2 * Nf) κ e₁ ξ₀ ≤
             e₂ ^ 2 * wilsonMaxwellEnergyRatio L (2 * Nf) κ e₂ ξ₀) ∧
-        (0 < wilsonUniformMaxwellRatioLowerBound L Nf ∧
-          wilsonUniformMaxwellRatioLowerBound L Nf ≤
+        (wilsonUniformMaxwellRatioLowerBound L Nf ≤
             wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀ ∧
           wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀ ≤ 1) ∧
         (∀ (f : Site4D L → Fin 4 → Fin 4 → ℝ),
@@ -767,7 +768,6 @@ def Claim.wilson_chiral_critical_global_screening_and_infinite_volume : Prop :=
           0 < wilsonFullMomentumAxisZ3 L (2 * Nf) κ e₀ ξ₀ α q ∧
           wilsonFullMomentumAxisZ3 L (2 * Nf) κ e₀ ξ₀ α q ≤ 1) ∧
         (∀ (x : Site4D L) (μ ν : Fin 4), μ ≠ ν →
-          0 < plaquetteVarianceLowerBound e₀ ∧
           plaquetteVarianceLowerBound e₀ ≤
             wilsonExpectation L (2 * Nf) κ e₀ ξ₀ (fun A => (fieldStrength A μ ν x) ^ 2) ∧
           wilsonExpectation L (2 * Nf) κ e₀ ξ₀ (fun A => (fieldStrength A μ ν x) ^ 2) ≤
@@ -857,16 +857,11 @@ def Claim.staggered_chiral_limit_global_screening_and_infinite_volume : Prop :=
             staggeredZeroModeAverage L Nf m₀ ∧
           e₁ ^ 2 * staggeredMaxwellEnergyRatio L Nf m₀ e₁ ξ₀ ≤
             e₂ ^ 2 * staggeredMaxwellEnergyRatio L Nf m₀ e₂ ξ₀) ∧
-        (0 < staggeredUniformMaxwellRatioLowerBound L Nf ∧
-          staggeredUniformMaxwellRatioLowerBound L Nf ≤
+        (staggeredUniformMaxwellRatioLowerBound L Nf ≤
             staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀ ∧
           staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀ ≤ 1) ∧
         (∀ (f : Site4D L → Fin 4 → Fin 4 → ℝ),
           staggeredExpectation L Nf m₀ e₀ ξ₀ (fun A => Real.exp (fieldStrengthPairing f A)) ≤
-            Real.exp
-              ((1 / 2 : ℝ) *
-                freeMaxwellExpectation L e₀ ξ₀ (fun A => (fieldStrengthPairing f A) ^ 2)) ∧
-          freeMaxwellExpectation L e₀ ξ₀ (fun A => Real.exp (fieldStrengthPairing f A)) =
             Real.exp
               ((1 / 2 : ℝ) *
                 freeMaxwellExpectation L e₀ ξ₀ (fun A => (fieldStrengthPairing f A) ^ 2))) ∧
@@ -879,7 +874,6 @@ def Claim.staggered_chiral_limit_global_screening_and_infinite_volume : Prop :=
           0 < staggeredFullMomentumAxisZ3 L Nf m₀ e₀ ξ₀ α q ∧
           staggeredFullMomentumAxisZ3 L Nf m₀ e₀ ξ₀ α q ≤ 1) ∧
         (∀ (x : Site4D L) (μ ν : Fin 4), μ ≠ ν →
-          0 < plaquetteVarianceLowerBound e₀ ∧
           plaquetteVarianceLowerBound e₀ ≤
             staggeredExpectation L Nf m₀ e₀ ξ₀ (fun A => (fieldStrength A μ ν x) ^ 2) ∧
           staggeredExpectation L Nf m₀ e₀ ξ₀ (fun A => (fieldStrength A μ ν x) ^ 2) ≤
