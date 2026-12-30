@@ -1,0 +1,750 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A chart at one smooth timelike exit without shift control},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A chart at one smooth timelike exit\\[3pt] without shift derivative bounds\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Continuous families of timelike paths and a mixed coordinate disk\par}
+\bigskip
+
+\noindent
+Let a smooth vacuum product approach a null face with continuous
+double-null coefficients, a positive limiting screen and two
+bounded incoming coefficients as below. If an isometric embedding
+into a continuous spacetime has one smooth timelike exit there,
+we construct a full product in the mixed coordinates consisting of
+the short optical coordinate, transported angles and target
+time. The two missing maps have continuous limits. We leave strict
+separation of different times in the source to a separate argument.
+
+This extends the geometric method of \cite{A} to a chart where
+the shift after transport may be unbounded. The main step is
+to keep the lift away from a longitudinal side. A pointwise
+causal comparison between two angles is insufficient for this
+purpose. We construct a family of timelike comparison paths
+with a bound on the length needed to move between its members
+at each fixed parameter. The construction uses the summable
+error in the comparison of flows in \cite{O}.
+
+\section{Statement}
+
+On an open product $(u,v,x)$ with $-d<v<0$ and $x$ in a planar
+disk assume the smooth vacuum metric
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),
+ \qquad N=\partial_u+b,\quad L=a^{-1}\partial_v
+\]
+has continuous coefficients with $a>0,\gamma>0$ through the
+face $v=0$. Use the future orientations of $N,L$. We assume
+\[
+          |K|+|N\log a|\le C,\qquad
+          K=\tfrac12(\partial_u+\mathcal L_b)\gamma .
+\]
+All bounds are local up to the face. Let $Y$ be a smooth open
+isometric embedding into a four-dimensional spacetime with a
+continuous nondegenerate metric $G$. Assume a smooth curve in
+the target is future timelike also at its endpoint, lies in
+the image up to that point and has interior lift approaching
+$(u_*,0,x_*)$ at an interior label.
+
+Straighten the curve in target coordinates $(t,z)$ to the
+time axis ending at $(0,0)$, taking both the time form and
+time vector uniformly timelike. As in \cite{O} write
+$\Phi_v(q,p)$ for angular transport from $u=p$ to $u=q$
+along $N$ at level $v$, and use
+\[
+             y=\Phi_v(u_*,u)x .
+\]
+Each transport is uniformly bi-Lipschitz in the angles,
+continuous also at zero, with no assumption on its derivative
+in $v$.
+
+\begin{thm}\label{main}
+Arbitrarily close to the given endpoint and label there
+exist a negative time $t_0$, an open interval $I$ containing
+times immediately below $t_0$, a disk $D$ about $x_*$ and
+$v_0<0$ with the following properties. There is a smooth branch
+of the inverse mixed coordinates on $I\times(v_0,0)\times D$:
+\begin{align}
+    u&=U(t,v,y),\qquad x=\Phi_v(u,u_*)y,
+        &Y(u,v,x)&=(t,Z(t,v,y)).                         \label{map}
+\end{align}
+Its source labels and target values lie in compact interior
+parts of the chosen label domain and chart. The branch extends
+continuously in these variables locally up to $v=0$.
+Here continuous extension means extension of $U,Z$ as functions.
+The map $(t,y)\mapsto(t,Z(t,0,y))$ is injective. Finally
+$\partial_t U>0$ inside and
+\[
+                   |\partial_t Z|+|\partial_y Z|\le C .
+\]
+\end{thm}
+
+\section{Moving a family through an eccentric rectangle}
+
+We give the path construction in detail. Consider a band
+$[-2h,-h]$, a starting level $r$ in it and a length $d>0$
+with $r+d\le-h$. On $0\le s\le1$ set
+\[
+        V(s)=r+ds,\qquad Q(s)=q+ls,\quad l>0,\qquad
+        R=\sqrt{ld},\qquad \epsilon=l+\sqrt{\alpha(h)d/h}.
+\]
+Here $\alpha(h)\to0$ is as in \cite[Section 2]{O}.
+We shall use $l,h$ small and fixed interior margins in
+the source. The only estimates about the flows used here
+are the following. On a subinterval of parameter length $b'$
+transport at any one level changes angular lengths between
+the metrics at the corresponding ends by a factor
+$1+O(\epsilon\sqrt{b'})$, including changes of level within
+that subinterval. This follows from bounded $K$ and the short
+variation of $\gamma$ by focusing. By the flow estimate in
+\cite[Section 4]{O}, replacing one level by another on this
+subinterval changes an endpoint by at most
+\begin{equation}\label{flow}
+              C R b' (\epsilon\sqrt{b'})^{1/8}.
+\end{equation}
+Reversing a transport is allowed.
+
+Use a closed unit parameter disk $p\in\overline B_1$ and
+an additional parameter $0\le\lambda\le1$. Start with a
+smooth family $z^0(p,s)$ of angular paths in the starting cut
+such that
+\begin{equation}\label{init}
+  |\partial_s z^0|\le c_* R,\qquad
+                        |\partial_p z^0|\le A .
+\end{equation}
+Here $c_*>0$ is a sufficiently small constant depending on
+fixed geometric bounds. All these paths lie well within
+the angular region. The uncorrected positions are
+\[
+          X^0(p,s)=\Phi_r(Q(s),q)z^0(p,s).
+\]
+The following assertion concerns piecewise smooth paths with
+finitely many break points on a given rectangle.
+
+\begin{lem}\label{family}
+There are continuous families $X(p,\lambda,s)$ agreeing with
+$X^0$ at both ends, for which $s\mapsto (Q(s),V(s),X(p,\lambda,s))$
+is future timelike. They satisfy
+\begin{equation}\label{close}
+        |X(p,\lambda,s)-X^0(p,s)|\le C\epsilon^{1/16}sR .
+\end{equation}
+At each fixed $s$, any two members can be joined in the
+parameter set by a path along which the length of the
+angular positions is at most $C(A+R)$. This constant is
+independent of the number of subdivisions.
+\end{lem}
+
+\subsection{Refinement on a binary tree}
+
+On an interval $J=[a_1,a_2]$ of length $b'=2^{-n}$ a reference
+path $z_J$ is given in the metric
+$m_J=\gamma(Q(a_1),V(a_1),\cdot)$ of its starting cut.
+It represents the physical positions
+$\Phi_{V(a_1)}(Q(s),Q(a_1))z_J(s)$. Initially it is $z^0$,
+independent of $\lambda$. On the left child keep the reference
+path. On the right child, starting at the midpoint $a_m$,
+define two maps from the old starting angles to the new ones:
+\begin{align*}
+ A_0&=\Phi_{V(a_1)}(Q(a_m),Q(a_1)),\\
+ A_1&=\Phi_{V(a_m)}(Q(a_m),Q(a_2))\circ
+                         \Phi_{V(a_1)}(Q(a_2),Q(a_1)).
+\end{align*}
+Using $A_0$ gives agreement at the left end of the right child,
+and $A_1$ at its right end. Both maps change metric norms
+by factors at most $1+C\epsilon 2^{-n/2}$ in either direction,
+and
+\begin{equation}\label{pair}
+             \|A_0-A_1\|_\infty\le C R b'\epsilon^{1/8}2^{-n/16}.
+\end{equation}
+For the latter use \eqref{flow} on the second half.
+
+To switch between these maps use a short subinterval on
+which the parent path is held fixed. Its relative length is
+controlled by
+\[
+    \omega_n=c_1\epsilon^{1/16}2^{-n/32},\qquad
+       m_\lambda=a_1+b'(5+\lambda)/8 ,
+\]
+where $c_1$ is fixed and small. On $[a_m,a_2]$ use a smooth
+nondecreasing reparametrization $j(s,\lambda)$ fixing both
+ends and constant on $|s-m_\lambda|\le b'\omega_n$, with
+\begin{equation}\label{retime}
+  |j-s|\le C b'\omega_n,\qquad
+  0\le\partial_s j\le1+C\omega_n,\qquad
+  |\partial_\lambda j|\le C b'.
+\end{equation}
+For example integrate from the left endpoint one minus a
+smooth bump centred at $m_\lambda$ equal to one on this
+interval, zero outside twice the interval, and normalize the
+integral to the prescribed length. Let $\rho$ increase smoothly
+from zero to one inside the constant interval, as a function of
+$(s-m_\lambda)/(b'\omega_n)$. Put
+\[
+       z_{\rm right}(s)
+       =\big((1-\rho)A_0+\rho A_1\big)\big(z_J(j(s,\lambda))\big),
+\]
+with affine interpolation in the angular chart.
+
+Every refinement preserves the actual endpoints. At a fixed
+$s$ the change in represented position is bounded by
+$C R b'(\omega_n+\epsilon^{1/8}2^{-n/16})$, provided the
+reference speeds are $O(R)$. This uses \eqref{pair},
+\eqref{retime} and \eqref{flow} up to the intermediate level.
+Changes occur only on right children, where $b'\le 2s$.
+Summing proves \eqref{close} and keeps all positions and
+intermediate angular maps inside the margins.
+
+To justify the speed bound, outside a switch the old speed
+in the starting metric is multiplied by at most
+$(1+C\omega_n)(1+C\epsilon 2^{-n/2})$. Inside the switch the
+parent parameter is fixed, so the new speed is at most
+\[
+    C R\epsilon^{1/8}2^{-n/16}/\omega_n
+                       \le C_{c_1} R\epsilon^{1/16}2^{-n/32}.
+\]
+The products are uniformly bounded and tend to one as
+$\epsilon\to0$. Thus by \eqref{init} and smallness, the
+reference speeds are bounded by an arbitrarily small fixed
+multiple of $R$ after choosing $c_*$ small. These speed
+estimates and the position estimates apply together by
+induction on the finite tree.
+
+Choose the tree depth large enough on the given rectangle.
+On each last subinterval the actual angular velocity is
+the transported reference velocity plus $l b$ evaluated at
+the starting $v$ and the current $u,x$. The difference from
+evaluation at the current $v$ tends uniformly to zero times
+$l$ with the mesh on this fixed interior rectangle. Hence
+$|\partial_s X-l b|_\gamma<\sqrt{2a}\,R$, with strict margin,
+and the paths are timelike.
+
+\subsection{Length in the family parameter}
+
+The norms of derivatives with respect to parameters need
+not be uniformly bounded at every member. We give the
+estimate that permits continuation. Join parameters by paths
+$p=p(\lambda)$ with $|p'|\le2$, traversing the entire
+$\lambda$ interval or part of it. At a fixed $s$ differentiate
+the references in this direction at fixed time parameter,
+measuring the result in each starting metric. In one
+refinement the old derivative at $j(s,\lambda)$ is multiplied
+by at most
+\[
+  1+C\epsilon 2^{-n/2}
+       \quad\text{off the switch},\qquad
+  1+\delta_0 \quad\text{on the switch}.
+\]
+Here $\delta_0$ can be made arbitrarily small, independently
+of depth. In fact each individual map has the first bound.
+For a convex combination, compare the two endpoint metrics
+to the metric at the interpolated point. The separation is
+bounded by \eqref{pair}, so uniform continuity and ellipticity
+suffice. The additive error in the derivative bound is at
+most $C R 2^{-n}$, by \eqref{retime}, the reference speed
+estimate and $|\partial_\lambda\rho|\le C/\omega_n$
+together with \eqref{pair}. For a left child these estimates
+hold without any change to the argument or derivative.
+
+Fix $s$ at the final depth. The dyadic intervals used in
+recovering its ancestors are the unique nested intervals
+containing $s$, choosing either expression at a joint endpoint.
+Indeed reparametrization stays in the corresponding child.
+When evaluating the update at depth $n$, subsequent
+reparametrizations have moved $s$ by at most
+\[
+       C\sum_{j>n} 2^{-j}\omega_j\le C 2^{-n}\omega_n .
+\]
+Consequently the set of $\lambda$ for which this update can
+involve a switch has measure at most $C\omega_n$, by the
+nonzero slope $b'/8$ of $m_\lambda$. Off all these sets
+the final derivative is at most $C(A+R)$. Where the last
+switch has depth $n$, it is at most
+$C(A+R)(1+\delta_0)^{n+1}$. Choose $1+\delta_0<2^{1/32}$.
+The integral in $\lambda$ is bounded by $C(A+R)$ since
+$\sum (1+\delta_0)^n\omega_n<\infty$. The last transport
+to the actual position has uniformly bounded derivative
+in the angular argument, which is its only dependence on
+the parameters.
+
+To join any two parameter values one may first go with fixed
+$p$ to $\lambda=0$, then interpolate $p$ linearly as $\lambda$
+runs to one, and finally go back at fixed $p$ to the other
+value of $\lambda$. This proves the length assertion, and
+concludes Lemma~\ref{family}. The extra parameter is essential
+to this estimate. A uniform modulus of continuity of the metric
+was used, with no summability requirement on that modulus.
+
+
+\section{Lifting at a fixed target time}
+
+Write the given vertical in the source as
+$(u_c(v),v,x_c(v))$, with time $t_c(v)$. The two optical
+coordinates increase strictly on the curve. All choices can
+be made arbitrarily late. Fix an earlier negative time
+$t_b$ on the vertical, denoting the lifted longitudinal
+coordinate by $u_b<u_*$. Take a small closed spatial disk
+in the slice $t_b$ about the vertical, contained in the image
+of the product, with compact inverse and $u$ values close
+to $u_b$. Use a longitudinal interval $(u_-,u_+)$ with
+\[
+                    u_-<u_b<u_*<u_+ .
+\]
+Choose the disk and the spacetime margins so that any vertical
+starting on the disk, as long as its lift has $u\le u_+$ and
+$v<0$, stays a fixed positive distance from the angular sides
+and the bottom. This follows from the elementary angular
+displacement bound $C(\Delta u+\sqrt{\Delta u\Delta v})$
+for causal paths by boundedness of $b$ and ellipticity, choosing
+the interval, the starting levels and the disk small inside
+a fixed label neighbourhood. The inverse disk has a strict
+margin above $u_-$.
+
+Call an interior point with time between $t_b$ and zero and
+spatial position in the open disk accessible if the past
+coordinate vertical down to $t_b$ lifts inside the chosen
+product and margins. In connected families of such points
+accessibility persists, provided the endpoints have $u<u_+$
+and are on interior levels. Indeed this property is open by
+compactness of the lifted segment and the local inverse.
+For closedness along a converging sequence of endpoints inside,
+the preceding lifted segments remain in a compact interior
+subproduct. Their $u$ coordinates are bounded below by the
+minimum on the inverse disk, and $v$ is bounded above by the
+endpoint levels, which stay strictly negative for this
+closedness argument. The remaining bounds follow from the
+choice of margins. Compactness and injectivity give the
+vertical lift also at the limit by taking limits at intermediate
+times. In particular all accessible points have a common
+strict lower bound above $u_-$. This is the lower barrier
+argument of \cite{A}.
+
+Along $N$ at a fixed $v$, target time increases strictly while
+in the chart. At fixed $v,t$ local continuation in $y$ is
+therefore possible. In these mixed variables,
+\begin{equation}\label{lip}
+                   |d Z|\le C(|dt|+|dy|)\qquad(dv=0).
+\end{equation}
+Indeed for $dy=0$ the motion is null in the target.
+For $dt=0$ the squared length on the source side is
+$\gamma(D_y\Phi_v\,dy,D_y\Phi_v\,dy)$ since $N$ is null
+orthogonal to the angular directions. The target time slice
+is uniformly spacelike. No $v$ derivative occurs.
+
+Fix a time $t_0=t_c(r)$ at a late starting level $r$.
+For $v\ge r$ the point at $y_c(v)=\Phi_v(u_*,u_c(v))x_c(v)$
+has a distinguished local solution at time $t_0$.
+Follow the given vertical at level $v$ backwards along $N$
+to time $t_0$, decreasing $u$. Its spatial displacement is
+at most $C|t_0|$ by \eqref{lip}, so it stays in the inner part
+of the disk after choosing $r$ late. It starts accessible,
+cannot approach $u_-$ by the lower barrier, and hence continues
+to $t_0$ by interior compactness at fixed $v$. These points
+are smooth in $v$ and will be called central solutions.
+
+\subsection{A continuation principle for comparison paths}
+
+Consider one of the families of Lemma~\ref{family}, on a
+band with $V(s)\ge r$. It gives the projected angles
+\[
+             y(p,\lambda,s)=\Phi_{V(s)}(u_*,Q(s))X(p,\lambda,s).
+\]
+Lift these angles at time $t_0$ and level $V(s)$, by solving for
+the longitudinal coordinate $u_m$ on the branch in question.
+Assume at the starting level that we have accessible lifts
+depending continuously on the parameters with $u_m\le Q(0)$.
+Suppose $Q(s)$ stays bounded away from $u_+$, and the angles
+stay well inside the margins.
+
+There is a one-sided upper barrier along every lifted path:
+\begin{equation}\label{cap}
+                         u_m(s)<Q(s),\qquad s>0 .
+\end{equation}
+At equality the physical comparison path and the mixed lift
+are at the same point. The difference of tangents in the
+source is $(Q'-u_m')N$ because $v,y$ agree identically.
+The time derivative on the comparison path is strictly
+positive, while on the lift it is zero. Hence $Q'-u_m'>0$
+at equality. This applies also to one-sided derivatives at
+the finite breaks. It proves \eqref{cap}, including for
+initial equality, by first contact. All differentiations
+here are in the smooth interior.
+
+We specify a sufficient condition that will keep the target
+positions inside the earlier spatial disk. At each $s>0$,
+for $\lambda=0$, require that the map from $p$ to projected
+angular position has nonzero Brouwer degree at the central
+angle $y_c(V(s))$, with the boundary avoiding that angle.
+This may be computed in any smoothly moving angular chart
+at that level. At an initial interval of $s>0$ suppose the
+degree is nonzero for the lifts agreeing with the central
+solution, as made precise below.
+
+In fact, while the family of lifts continues, the central
+solution is then among them at every $s$. To see this, in
+the zero set of the projected map minus the central angle
+in $(p,s)$ distinguish the zeros where the lifted $u_m$ is
+the central value. These form a relatively closed and open
+part of the zero set by continuity and local uniqueness of
+the mixed inverse. The degree localized to this part stays
+constant. Explicitly at each fixed $s>0$ isolate that compact
+part by a parameter neighbourhood separated from the other
+zeros and the parameter boundary. The same separation for
+nearby $s$ follows by compactness and relative openness and
+closedness. Homotopy invariance and excision of Brouwer
+degree prove the assertion.
+
+Now join any parameter to a central one by the paths from
+Lemma~\ref{family}. At fixed $s$ the projected angular length
+is bounded by $C(A+R)$ by the flow bounds. The target spatial
+distance is therefore bounded by $C(A+R)$ by \eqref{lip}.
+The continuation is locally smooth in the parameters by
+the mixed inverse, including along the parameter paths
+piecewise at the joins. This distance estimate does not
+require single-valuedness in the projected angles.
+If $|t_0|,A,R$ are sufficiently small, we remain in the
+inner part of the earlier spatial disk. All lifts stay
+accessible by the lower barrier. Together with \eqref{cap}
+and the angular margins, this proves continuation for the
+whole parameter family to the last level. More explicitly,
+on a given closed band the state variables stay in a compact
+interior set with $Nt$ bounded below there. Implicit
+differentiation along each path gives a uniform bound on
+the lift derivative for that fixed band and finite tree.
+Thus the lifts have continuous limits at any proposed stopping
+parameter, and continue by compactness.
+
+We also need a single branch on a disk of projected angles.
+If the disk contains the central angle and is avoided by
+the projected parameter boundary at $\lambda=0$, follow the
+central solution along straight radii in the disk at fixed
+level. It remains among the lifts by exactly the local degree
+argument above, now with the angle varying along a radius
+and the parameter map fixed. In particular it has the same
+compact bounds, so continues to the entire disk. Radial
+continuation gives a smooth branch by smooth dependence in
+the interior. If disks or angular coordinates vary smoothly
+with the level, the branch varies smoothly as well.
+The same construction works on any convex set within a
+coordinate system on the angles, starting at any interior
+central angle. This is why a path length estimate in the
+\emph{parameter family} was used. Length in the projected
+set alone would not control the separation of different
+lifts.
+
+\section{Producing the first disk}
+
+Choose $l>0$ small compared with the longitudinal margins,
+to be decreased further below. For arbitrarily small $h>0$
+choose $r\in[-2h,-7h/4]$ so that, with $d=-h-r$,
+\begin{equation}\label{max}
+       0\le u_c(r+ds)-u_c(r)\le \zeta_h l s,\quad
+             0\le s\le1,\qquad \zeta_h\to0.
+\end{equation}
+Indeed the total variation of $u_c$ on the band tends to zero.
+The one-sided maximal function of its derivative is at most
+a fixed large multiple of that variation divided by $h$
+somewhere on the first quarter by the weak $(1,1)$ bound.
+Here $l$ is held fixed as $h\to0$. Take $q=u_c(r)$,
+$t_0=t_c(r)$, $x_a=x_c(r)$, $R=\sqrt{ld}$ and
+\[
+               z^0(p,s)=x_a+c_* R s\,p .
+\]
+We use Lemma~\ref{family} with $A=c_* R$.
+At each parameter $s$ identify the projected angles by
+\[
+                 z=\Phi_r(q,Q(s))\Phi_{V(s)}(Q(s),u_*)y.
+\]
+The projected family in $z$ differs from the disk
+parameterization $x_a+c_* R s\,p$ by at most
+$C\epsilon^{1/16}R s$ by \eqref{close}. The central angle
+in these coordinates is within
+\[
+            C\big(\sqrt{\zeta_h}+\epsilon^{1/8}\big)R s
+\]
+of $x_a$. For this, apply the exterior aperture bound of
+\cite{O} to the vertical from $r$ to $V(s)$ using
+\eqref{max}, and then compare transport at $V(s)$ to that
+at $r$ on the remaining longitudinal segment to $Q(s)$,
+using \eqref{flow} with lengths at most $ls,ds$.
+All comparisons have uniform Lipschitz constants.
+
+Take $l$ small and then $h$ sufficiently small. For all
+$s>0$ the projected boundary avoids the disk of radius
+$c_*Rs/2$ about $x_a$, containing the central angle.
+The degree there is one. At $s=0$ every lift starts at the
+same vertical point at time $t_0$, with $u_m=Q(0)$.
+Therefore at all sufficiently small $s>0$ all preimages
+of the central angle have the central lift by local
+uniqueness. The continuation principle applies. At $v=-h$
+it supplies a branch at $t_0$ over a disk of radius
+$c_2\sqrt{lh}$ about $x_*$ in the $y$ coordinates, for
+some fixed $c_2>0$. Indeed the coordinate changes are
+uniformly bi-Lipschitz and $y_c(-h)=x_*+o(\sqrt h)$ by
+Corollary 2 of \cite{O}. Restrict to a closed disk inside
+this region, decreasing $c_2$ if necessary. The branch is
+accessible, agrees with the central solution and has
+$u_m\le q+l$.
+
+
+\section{A disk of fixed size up to the face}
+
+For $j=0,1,\ldots$ put $h_j=2^{-j}h$ and cover the
+remaining levels by $[-h_j,-h_j/2]$. On this band use
+\[
+ q_j=q+l+\sum_{i<j} l_i,\qquad l_i=2^{-i-1}l,
+ \quad Q(s)=q_j+l_j s,\quad V(s)=-h_j+h_j s/2 .
+\]
+These upper barriers stay within $O(l)$ of $u_*$ by taking
+$h$ small. Start with a disk of radius $D_j$ in $y$ from the
+previous band, with $D_0=c_2\sqrt{lh}$. Take as initial
+reference, constant in $s$,
+\[
+       z^0(p,s)=\Phi_{-h_j}(q_j,u_*) (x_*+D_j p).
+\]
+Thus $A\le C D_j$ and the entire disk of starting lifts
+is available. At every $s$ the projected positions differ
+from $x_*+D_j p$ by at most
+\begin{equation}\label{loss}
+      E_j=C\sqrt{l h_j}
+          \left(l+\sup_{0<s'\le h}\sqrt{\alpha(s')}\right)^{1/16}.
+\end{equation}
+Indeed for the correction use \eqref{close} on this band.
+For the projection of the uncorrected position, the only
+difference is changing the level in transport from $Q(s)$
+back to $u_*$, with longitudinal length at most $Cl$.
+Use the flow estimate of \cite{O} on this rectangle.
+By adjusting first $l$ and then $h$ we can ensure
+$\sum_j 2 E_j<D_0/2$. Set $D_{j+1}=D_j-2E_j$.
+All central angles lie within $D_0/4$ of $x_*$ by the tail
+estimate. The degree condition holds on the new disk
+throughout the band, and at the start the central solution
+belongs to the given branch with degree one.
+The continuation principle gives a branch on the new disk
+at each level. It agrees with the old one at the joint
+by local uniqueness and agreement at the centre. Its
+$u$ bound is $q_j+l_j$ at the end, as required.
+
+This proves the fixed disk assertion at time $t_0$ by
+induction. The spatial distances to the axis in \eqref{lip}
+are bounded by $C(D_0+|t_0|)$, independently of the band,
+by comparison to the central solution at each level.
+We can decrease $t$ by a common small amount at fixed $v,y$,
+moving backwards along $N$. The same lower barrier and
+\eqref{lip} prevent escape. We obtain \eqref{map} over
+the interior of a fixed smaller disk and an interval
+$I=(t_0-\delta,t_0)$, with a margin at the earlier time
+$t_b$. The choices of small constants are consistent. Fix
+the earlier disk and the local geometric bounds, take $l$
+small for the length fractions and the series in
+\eqref{loss}, then $h$ sufficiently small for \eqref{max},
+the target distances and the tail estimates. The number of
+subdivisions on each band can be arbitrarily large, finite
+on each band. The image is open by the local mixed inverse,
+and no constants in the conclusion depend on the subdivision
+counts.
+
+\section{Limits in the mixed coordinates}
+
+First we show uniform convergence of $Z$ on compact interior
+sets of $(t,y)$. At any initial $v=-d$ close to zero lift a
+path at constant target time, with $v$ increasing and
+\[
+               x'=b\,u',
+\]
+primes denoting $v$ derivatives. This is a smooth ordinary
+differential equation inside, since the time constraint
+determines $u'$ using $Nt>0$. The angular part vanishes, so
+by the time constraint and the spacelike target slice
+\[
+            u'\le0,\qquad c|Z'|^2\le -2a u'.
+\]
+Here $Z'$ is along the path. As long as it remains in the
+mixed domain it has bounded total variation in $u$. The
+distance in the face-transported angular coordinates from
+its initial position is at most $C\sqrt d$. Indeed use
+the arbitrary-sign comparison \cite[Section 5]{O} on
+successive halving bands, with zero angular cost.
+On each piece change transport to the face by the flow
+estimate there, and sum by Cauchy--Schwarz as in the proof
+of Corollary 2 of \cite{O}. The total $u$ range is chosen
+small enough for the estimate. Alternatively subdivide it
+into a fixed finite number of small intervals.
+The actual $y$ differs from the face-transported coordinate
+by $O(\sqrt d)$ by the flow comparison. Thus the path stays
+in the angular margins from a compact interior set for
+$d$ small, so continues on every compact subinterval up to
+zero. On this path the target spatial displacement is also
+at most $C\sqrt d$ by Cauchy--Schwarz. Returning at each
+level to the original $y$ by \eqref{lip} proves the desired
+uniform Cauchy estimate. Write $Z_0(t,y)$ for the continuous
+limit.
+
+Fix a limiting target point $P=(t,Z_0(t,y))$.
+It is outside the open image of the product by continuity
+of the inverse there. Its past vertical lifts from the
+earlier disk up to this point. To justify the latter claim,
+consider mixed points tending to $P$ with $v$ tending to
+zero. They are accessible. At each target time with a
+fixed positive gap from $t$ the lifted vertical points have
+a uniform negative upper bound on $v$ by the proper time
+inequality
+\[
+      c(\Delta t)^2\le 2\sup a\,\Delta u\,\Delta v
+\]
+applied to the rest of the segment. All other margins have
+already been obtained. Compactness and injectivity give
+the lift including every strictly earlier time back to
+$t_b$. Its own terminal $v$ must be zero, by the same
+compact bounds and $P$ being outside the image. There is
+a limiting label $(u_P,x_P)$ by monotonicity and the causal
+bound. The angle $\Phi_0(u_*,u_P)x_P$ is precisely $y$.
+Indeed compare the approximating verticals after any
+fixed late intermediate time. Their remaining variation
+in face-transported angle is at most $C\sqrt{|v_{\rm int}|}$
+by \cite{O}, uniformly as their intermediate points
+converge to the one on the limiting vertical. Send that
+intermediate level to zero. This proves the assertion
+and injectivity of $(t,y)\mapsto(t,Z_0(t,y))$.
+
+We finish the continuity assertion for $U$.
+For any sequence with $v\to0$, $(t',y')\to(t,y)$, the
+previous argument and monotonicity of $u$ give
+$\liminf U(t',v,y')\ge u_P$.
+If the limsup were greater, take a sufficiently small
+fixed $\eta>0$ and a subsequence with values above
+$u_P+2\eta$. On the limiting vertical take the point
+at level $-d$, time $t_d$. Its limiting-flow angle is
+$y+o(\sqrt d)$ by the causal estimate and its time satisfies
+\[
+                        t-t_d=o(\sqrt d)
+\]
+by the proper time inequality and convergence of $u$.
+For sufficiently small fixed $d$, join that point by a
+future timelike path to $u=u_P+\eta$ at $v=-d/2$ with
+angle chosen so that a subsequent fixed-label $L$ segment
+goes exactly to the $N_v$ generator of the sequence point
+at its level $v$. This angle is
+$\Phi_v(u_P+\eta,u_*)y'$ and tends for fixed $d$ to the
+corresponding limiting angle. The joining path is available
+with length at least $c\sqrt{\eta d}$ by Theorem 1 of
+\cite{O}. Indeed its terminal offset from face transport
+is $o(\sqrt d)$ at fixed $\eta$, taking the sequence
+sufficiently late after choosing $d$. Use the assertion with
+a fixed small fraction of the aperture, choosing $\eta$
+sufficiently small. End by $N_v$ motion to the stated point.
+
+All these comparisons are in the mixed angular margins. For
+the joining path use the exterior bound on initial pieces
+and the flow comparison, and for the fixed-label piece use
+uniform convergence of the flows. The limiting vertical
+near $P$ itself is on the mixed branch. To verify this,
+continue the approximating past verticals down from the
+sequence points for a short fixed time. Their time and
+angle stay inside the mixed domain for late intermediate
+times by the angular estimate above and convergence at
+the intermediate level. Their $v$ remains above the bottom
+by that convergence. Local uniqueness, followed by the
+limit at an interior level, proves the claim.
+
+A future causal path between points on the mixed branch,
+staying within its projected $(v,y)$ range, cannot cross
+an upper time level of that branch and return. In fact
+at each $(v,y)$ clip the time assigned to $u$ by the
+increasing map $U$ at two fixed interior time levels.
+Below and above its range continue it by the corresponding
+constant. This gives a continuous function of the source
+variables, locally a truncation of a smooth temporal
+function or constant, nondecreasing along every causal
+path. Between endpoint times strictly inside the clipping
+interval the path therefore stays on the branch and its
+proper length is at most $C\Delta t$. Applied to the paths
+just constructed this yields
+$c\sqrt{\eta d}\le C(t'-t_d)$, a contradiction by sending
+the sequence to the limit and then $d$ to zero.
+This proves continuity of $U$ up to the face, including
+continuity of the limiting values by diagonal approximation.
+This completes Theorem~\ref{main}.
+
+\section{Scope}
+
+The conclusion supplies a mixed product, without a condition
+on the limiting incoming expansion and without derivatives
+of the target metric. It permits the limiting longitudinal
+coordinate at fixed angular label to be constant on a time
+interval. Excluding this on open sets is an additional step.
+The construction starts at a smooth timelike exit and uses
+the earlier disk there. An arbitrary converging causal path
+need not supply this disk.
+
+\begin{thebibliography}{9}
+\bibitem{O} \emph{Causal opening at a continuous vacuum null face},
+\texttt{opening.tex}.
+\bibitem{A} \href{https://github.com/tomato414941/truth-mines/pull/1762}
+{Truth Mines \#1762}, mixed coordinates and vertical continuation.
+\end{thebibliography}
+\end{document}
