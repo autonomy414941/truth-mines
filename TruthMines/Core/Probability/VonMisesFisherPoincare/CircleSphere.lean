@@ -96,6 +96,7 @@ private theorem integral_sphere_zero {g : S[1] → ℝ} (hg : Continuous g) :
       simp [s0North_ne_s0South,s0North_ne_s0South.symm]
     · change sphereMap R s0South = s0North ↔ s0South = s0South
       rw [hSN]
+      exact iff_of_true rfl rfl
   have hmass : μ {s0North} = μ {s0South} := by
     have h := congrArg (fun ν : Measure (S[1]) => ν {s0North}) (map_uniformSphere R)
     rw [Measure.map_apply hm (measurableSet_singleton _),hpre] at h
@@ -118,7 +119,7 @@ private theorem integral_sphere_zero {g : S[1] → ℝ} (hg : Continuous g) :
     _ = ∫ x in ({s0North} : Set (S[1])) ∪ {s0South}, g x ∂μ := by rw [huniv,setIntegral_univ]
     _ = _ := by
       rw [setIntegral_union hdisj (measurableSet_singleton _) hi.integrableOn hi.integrableOn,
-        integral_singleton,integral_singleton,←hmass,Measure.real,hhalf,smul_eq_mul,smul_eq_mul]
+        integral_singleton,integral_singleton,Measure.real,←hmass,hhalf,smul_eq_mul,smul_eq_mul]
       ring
 
 /-- The genuine circle in the first two Euclidean coordinates. -/
@@ -159,8 +160,9 @@ theorem integral_uniformCircle {g : S[2] → ℝ} (hg : Continuous g) :
     (hg.comp continuous_unitCirclePoint).intervalIntegrable _ _
   have hJ : IntervalIntegrable (fun θ => g (unitCirclePoint (2 * Real.pi - θ))) volume 0 Real.pi :=
     (hg.comp (continuous_unitCirclePoint.comp (continuous_const.sub continuous_id))).intervalIntegrable _ _
-  rw [intervalIntegral.integral_div,intervalIntegral.integral_add hI hJ,
-    intervalIntegral.integral_comp_sub_left]
+  have hswap := intervalIntegral.integral_comp_sub_left
+    (f := fun θ => g (unitCirclePoint θ)) (a := 0) (b := Real.pi) (2*Real.pi)
+  rw [intervalIntegral.integral_div,intervalIntegral.integral_add hI hJ, hswap]
   have hπ : 2 * Real.pi - Real.pi = Real.pi := by ring
   have hI' : IntervalIntegrable (fun θ => g (unitCirclePoint θ)) volume Real.pi (2*Real.pi) :=
     (hg.comp continuous_unitCirclePoint).intervalIntegrable _ _
