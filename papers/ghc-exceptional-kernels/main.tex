@@ -1,0 +1,1072 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=24mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Coniveau of positive kernels on rational blowups},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Positive kernels on rational blowups}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\prr}{\operatorname{pr}}
+\newcommand{\rN}{\mathcal N}
+\newcommand{\For}{\mathrm F}
+\newcommand{\radic}{\operatorname{rad}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Coniveau of positive kernels\\[4pt]on rational blowups}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+For every fixed $c\ge2$ we give a support test
+for the generalized Hodge conjecture on smooth
+rational varieties of Picard number two. The test
+concerns the kernel of multiplication by a rational
+class represented by a strictly strongly positive
+form. It uses a flag of $c-1$ divisors. On each
+divisor one restricts the class and multiplies by
+the negative normal class. Positivity at the last
+stage forces Hodge coniveau at least $c$ for the
+original kernel. Geometric coniveau at least $c$
+in all these tests is equivalent to the full
+conjecture. For kernel lines it characterizes the
+ordinary Hodge conjecture. For big cycle classes at
+every stage it characterizes the Lefschetz standard
+conjecture, even for lines. We prove a lifting
+theorem by prescribing projective bundle integrals
+on a blowup, and give examples where weakening
+strict positivity at the last stage loses a full
+step of coniveau.
+\end{abstract}
+
+\section{Support along a flag}
+
+All varieties are smooth, connected, projective
+and complex. Use rational singular cohomology.
+Write $N^a H^j$ for the classes supported on an
+algebraic subset of codimension at least $a$, and
+$M^a H^j$ for the largest rational Hodge substructure
+with both indices at least $a$. Grothendieck's
+generalized Hodge conjecture is equality of these
+two spaces in all cases \cite{Gro,Voisin}. We use
+$N^a\subseteq M^a$, functoriality, and compatibility
+with Gysin maps with the codimension shift
+\cite{AK,Del}. Put $\Alg^m=0$ in odd cohomological
+degree $m$ and let $\Alg^m\subset H^m$ be the space
+of algebraic classes in even degree. Thus the
+superscript on $\Alg$ is the cohomological degree
+here.
+
+A strongly positive form of type $(s,s)$ at a point
+is a nonnegative sum of products of $s$ forms
+$\sqrt{-1}\,\eta\wedge\bar\eta$ for $(1,0)$-forms
+$\eta$ \cite[Definition 1.1]{DELV}. We call a
+rational class \emph{strictly strongly positive}
+if it has a smooth closed representative in the
+pointwise interior of this cone. Equivalently one
+may subtract a small positive multiple of a fixed
+K\"ahler power from that representative and retain
+strong positivity. We call the class \emph{big}
+if a positive integral multiple is an ample power
+plus an effective algebraic cycle class
+\cite[Definition 3.1]{Fu}. Bigness includes
+algebraicity. We will impose these two conditions
+separately.
+
+Fix $c\ge2$. Consider a flag of smooth divisors
+\[
+ Y_0\supset Y_1\supset\cdots\supset Y_{c-1},
+ \qquad i_a:Y_{a+1}\hookrightarrow Y_a,\qquad
+ D=\dim Y_0,\qquad 2c\le j<D.
+\]
+Put $j_a=j-2a$, $s_a=D-j+a$. Require
+\begin{equation}\label{e:gen}
+   H^{j_a}(Y_a)=\Alg^{j_a}(Y_a)+
+           i_{a*}H^{j_{a+1}}(Y_{a+1})\qquad (a<c-1).
+\end{equation}
+Given a rational $(s_0,s_0)$-class $\gamma_0$,
+set
+\begin{equation}\label{e:link}
+ \gamma_{a+1}=-c_1(N_{Y_{a+1}/Y_a})\,i_a^*\gamma_a,\qquad
+ K_a=\ker\big(\gamma_a\cup-:H^{j_a}(Y_a)
+                   \longrightarrow H^{2\dim Y_a-j_a}(Y_a)\big).
+\end{equation}
+Thus the class at the next stage is determined,
+including its sign. In the basic case $c=2$ take
+the blowup of projective space along a smooth
+subvariety, with exceptional divisor $E$. In this
+case \eqref{e:gen} is automatic and the second
+class is $-E|_E\cdot\gamma_0|_E$.
+
+\begin{thm}\label{t:flag}
+Suppose $\gamma_{c-1}$ is strictly strongly
+positive. Then $K_0\subseteq M^c H^j(Y_0)$.
+Consider the assertion
+\begin{equation}\label{e:target}
+                  K_0\subseteq N^c H^j(Y_0).
+\end{equation}
+For each fixed $c\ge2$ the following equivalences
+hold, with the flags and classes varying.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Assertion \eqref{e:target} for all tests is
+equivalent to the generalized Hodge conjecture.
+\item For $\dim K_0=1$ it is equivalent to the
+ordinary rational Hodge conjecture.
+\item If all $\gamma_a$ are big it is equivalent
+to the Lefschetz standard conjecture $\Bsc$ over
+$\C$. The same equivalence holds if one also
+requires $\dim K_0=1$.
+\end{enumerate}
+In all three statements one can impose all of
+the following additional restrictions simultaneously.
+\begin{itemize}
+\item $Y_0$ is the blowup of $\PP^{2d+1}$ along
+a smooth $d$-fold, $Y_1$ is its exceptional divisor,
+and $\rho(Y_0)=2$.
+Every $Y_a$ with $a<c-1$ is rational.
+Condition \eqref{e:gen} holds in every degree
+with the same shift by two.
+\item Every $\gamma_a$ is strictly strongly positive.
+There is a single very ample class $L$ on $Y_0$
+whose restriction $L_a$ makes
+\[
+ \gamma_a L_a^{j_a-h}:H^h(Y_a)
+                  \longrightarrow H^{2\dim Y_a-h}(Y_a)
+\]
+invertible for all $0\le h<j_a$.
+\item Each $i_{a*}$ maps $K_{a+1}$ isomorphically
+onto $K_a$ with the Tate shift.
+\end{itemize}
+\end{thm}
+
+The first two statements use rational Hodge
+classes without a cycle hypothesis. The third
+concerns algebraic correspondences for inverse
+hard Lefschetz maps. Fu \cite[Lemma 3.3, Conjecture
+3.4, Theorem 4.11]{Fu} established the first Hodge
+step for big kernels, asked for the corresponding
+geometric step and proved it under $\Bsc$. We use
+that implication. See \cite{Big} for a converse
+using big divisors. The results here lift the
+positive kernels of \cite{Positive} to higher
+steps on rational varieties. The absolute support
+assertions in Theorem~\ref{t:flag} remain open.
+
+\section{What follows from the flag}
+
+\begin{lem}\label{l:descend}
+Let $I_a=i_{a*}H^{j_{a+1}}(Y_{a+1})$. Then
+\[
+               K_a\cap I_a\subseteq i_{a*}K_{a+1}.
+\]
+The quotient of $K_a$ by this intersection has
+only middle Hodge type and vanishes for $j_a$ odd.
+If all classes are big and $\Bsc$ holds, this
+quotient has representatives in $K_a$ which are
+algebraic.
+\end{lem}
+\begin{proof}
+For $i=i_a$ and $i_*v\in K_a$ one has
+\[
+         0=i^*(\gamma_a i_*v)
+               =i^*\gamma_a\,c_1(N_{Y_{a+1}/Y_a})v
+               =-\gamma_{a+1}v .
+\]
+The quotient injects into $H^{j_a}(Y_a)/I_a$.
+Use \eqref{e:gen} for the type assertion.
+
+Under $\Bsc$ use Lefschetz polarizations on both
+varieties. The orthogonal projectors onto $K_a$
+and $I_a$ are algebraic. For the kernel this is
+\cite[Proposition 4.12]{Fu}. For the image use
+the same argument with the Gysin map $g=i_*$.
+Its adjoint is algebraic by $\Bsc$ and the
+Lefschetz expressions for the polarizations.
+The endomorphism $gg^\dagger$ is self-adjoint
+and positive semidefinite for the associated
+positive Hermitian metric, with image $\im g$.
+The projector is a rational polynomial in it
+by separating zero from the other roots of its
+minimal polynomial. The Tate twist on the source
+in this calculation matches weights.
+
+Now $I_a^\perp$ is algebraic by applying the
+complementary projector to \eqref{e:gen}.
+Its projection to $K_a$ is algebraic and the
+orthogonal complement of this projection in $K_a$
+is $K_a\cap I_a$. The polarizations are
+nondegenerate on sub-Hodge structures. This
+proves the last assertion.
+\end{proof}
+
+\begin{proof}[Forward implications of Theorem~\ref{t:flag}]
+Strict strong positivity at the last stage excludes
+the two outer Hodge types in $K_{c-1}$. Indeed a
+nonzero holomorphic form paired with its conjugate
+and the positive representative, using the positive
+phase, has strictly positive integral. Each
+application of Lemma~\ref{l:descend} increases
+the Hodge step by one. The middle type that can
+be added has both indices $j_a/2\ge c-a$. This
+proves the automatic Hodge bound and the implication
+from the generalized Hodge conjecture. A rational
+kernel line necessarily has type $(j/2,j/2)$,
+so the ordinary Hodge conjecture gives support
+in step $j/2\ge c$ in this case.
+
+Under $\Bsc$ and bigness, $K_{c-1}$ has
+divisorial support by \cite[Theorem 4.11]{Fu}.
+Now use the last assertion of
+Lemma~\ref{l:descend}. The Gysin images increase
+the support step by one, and the algebraic
+representatives are supported in step $j_a/2$.
+This gives \eqref{e:target} by induction. This
+implication uses no positivity of forms.
+\end{proof}
+
+We now prove a converse construction. The key
+point is that the kernel in the next higher
+dimension range can be made \emph{exactly} the
+Gysin image. One must also arrange positivity
+for the prescribed product with the negative
+normal class on each divisor, and keep the
+lower-degree forms nondegenerate for iteration.
+
+\section{Positive forms near the exceptional divisor}
+
+Let $Z$ have dimension $d$ and a very ample
+class $H$. Embed by this class in $\PP^D$,
+$D=2d+1$. We may project an embedding from a
+general center disjoint from the secant variety,
+whose dimension is at most $2d+1$. A smaller
+ambient space may simply be included linearly.
+Use the notation
+\[
+ \pi:Y=\Bl_Z\PP^D\longrightarrow\PP^D,\quad
+ i:E=\PP(\rN)\hookrightarrow Y,\quad
+ p:E\longrightarrow Z,\quad A=\pi^*c_1(\cO(1)),
+\]
+where $\rN=N_{Z/\PP^D}$ has rank $r=d+1$.
+We use lines, so $\xi=c_1(\cO_E(1))=-i^*E$.
+Choose $\ell$ sufficiently large that
+\begin{equation}\label{e:T}
+               L=\ell A-E,\qquad T=i^* L=\ell p^*H+\xi
+\end{equation}
+are very ample. Write
+$\cQ=p^*\rN/\cO_E(-1)$ for the rank $r-1$ quotient.
+We use the usual projective bundle, self-intersection
+and blowup formulas \cite{Fulton,Manin}.
+
+Here are two elementary facts about the cone of
+strongly positive forms. A positive definite
+Hermitian form raised to any power up to the
+dimension is an interior point in the real space
+of forms of that bidegree. Indeed the rank-one
+matrices on decomposable exterior vectors span
+the Hermitian matrices. A Hermitian form vanishing
+on those vectors vanishes on every pair of them
+by treating the vector parameters and their
+conjugates as independent variables in a polynomial
+identity. They span the exterior power. Now average
+an interior element over unitary coordinate sign
+changes and permutations to obtain a positive
+multiple of the identity. The cone is closed, for
+it is generated by a compact set of trace-one
+matrices.
+
+We will also use the following observation.
+For a splitting into horizontal and vertical
+complex spaces of dimensions $d',f$, let $\omega$
+be a positive form of degree $(1,1)$ on the
+horizontal space, extended by zero, and fix a
+positive $(1,1)$-form $v$ on the vertical space.
+Suppose
+\[
+           \sum_{l} B_{u-l}\,\theta_l
+\]
+uses all $0\le l\le f$, $0\le u-l\le d'$,
+where $B_{u-l}$ are strictly strongly positive
+on the horizontal space, pulled back, and
+$\theta_l$ are strongly positive on the full
+space, restricting to $v^l$ on the vertical space.
+Then the sum is strictly strongly positive. We can
+reduce to $B_{u-l}=\omega^{u-l}$ by subtracting
+small multiples, and may change all coefficients
+to any positive values for this interior test.
+In fact an interior positive combination implies
+interiority of the given sum by subtracting a
+sufficiently small multiple of that combination.
+Scale vertical vectors by $1/\tau$ and multiply
+the $l$-th term by $\binom{u}{l}\tau^{2l}$.
+As $\tau$ tends to zero the result tends to
+$(\omega+v)^u$, which is interior. The scaling
+of vectors is invertible for every $\tau>0$.
+
+\begin{lem}\label{l:quot}
+If $B$ is strictly strongly positive of codimension
+$e$ on $Z$, then $p^*B\,c_{r-1}(\cQ)$ is strictly
+strongly positive on $E$. Moreover
+\begin{equation}\label{e:top}
+        p_* c_{r-1}(\cQ)=1,\qquad
+                        \xi c_{r-1}(\cQ)=0 .
+\end{equation}
+\end{lem}
+\begin{proof}
+The identities follow by expanding
+$c(\cQ)=p^*c(\rN)/(1-\xi)$ and using $c_r(\rN)=0$
+since $r>d$. For positivity use
+$\For=\cQ\otimes p^*\cO_Z(-H)$.
+This bundle is a quotient of the trivial bundle
+of rank $D+1$ by the Euler sequence and the
+normal sequence. If $G$ is the kernel of the
+quotient and $q:\PP(G)\to E$ is the projection,
+then
+\[
+ c_l(\For)=q_*h^{\rk G-1+l},\qquad
+ h=c_1(\cO_{\PP(G)}(1)).
+\]
+This follows from $c(\For)=c(G)^{-1}$. Represent
+$h$ by pulling back the Fubini--Study form from
+$\PP^D$ using the trivial bundle. Integration over
+the fibers gives smooth closed strongly positive
+representatives $\theta_l$ for $c_l(\For)$.
+For the positivity of this operation see also
+\cite[discussion preceding Proposition 4.6]{DF}.
+It follows directly by contracting decomposable
+forms with a top vertical vector and integrating.
+
+On a fiber $E_z$ the quotient construction is
+the universal quotient of the vector space
+$\rN_z(-H)$, composed with a fixed surjection
+from $\C^{D+1}$. Give that vector space its
+quotient metric. Its unitary group lifts to the
+unitary group of $\C^{D+1}$ by extending on the
+orthogonal complement of the kernel and acting
+trivially on the kernel. Thus $\theta_l|_{E_z}$ is
+unitary invariant and represents $\xi^l|_{E_z}$,
+so it equals the $l$-th power of the normalized
+fiber Fubini--Study form. Finally,
+\[
+               c_{r-1}(\cQ)
+                 =\sum_{l=0}^{r-1}(p^*H)^{r-1-l} c_l(\For).
+\]
+Use a K\"ahler representative of $H$. The preceding
+observation applies with horizontal terms
+$B H^{r-1-l}$ whenever their degree is at most $d$.
+They are strictly strongly positive by the
+K\"ahler lower bounds. This proves the lemma.
+\end{proof}
+
+\begin{lem}\label{l:extend}
+Let $d<u<D$. If $C$ is a strictly strongly
+positive rational class of codimension $u$ on
+$E$, there is a rational Hodge class $V$ on
+$Y$ with $i^*V=C$ such that
+\[
+                         V+b A^u
+\]
+is strictly strongly positive for all sufficiently
+large rational $b$. If $C$ is algebraic the class
+$V$ is algebraic and $V+b A^u$ is also big.
+\end{lem}
+\begin{proof}
+In the projective bundle basis in $\xi$, all
+coefficients of $C$ are Hodge classes, algebraic
+when $C$ is. Its constant term vanishes since
+$u>d$. Write $C=\xi C'$ by dividing that basis
+expansion and put $V=-i_*C'$. Then $i^*V=C$,
+and $i^*A^u=0$.
+
+Choose a smooth closed real $(u,u)$-form for $V$.
+Its restriction to $E$ differs from a chosen
+strictly strongly positive representative of $C$
+by $dd^c$ of a smooth real form on $E$, by the
+$\partial\bar\partial$-lemma. Extend this last
+form smoothly, preserving bidegree, and correct
+the representative of $V$. Fix a K\"ahler form
+$\kappa$ on $Y$ and a smooth metric on $\cO_Y(E)$
+with defining section $\sigma$. Add a large positive
+multiple of
+\[
+                  dd^c(|\sigma|^2\kappa^{u-1})
+\]
+with $dd^c=\sqrt{-1}\,\partial\bar\partial$.
+At points of $E$ this adds a positive normal
+$(1,1)$-form times $\kappa^{u-1}$. It makes the
+form strictly strongly positive in the full
+tangent space. Indeed split off the normal and
+scale its vectors by the inverse square root of
+the multiplier. The limit is the given strictly
+strongly positive tangential form plus a positive
+normal form times the tangential K\"ahler power.
+It dominates a positive multiple of a full
+K\"ahler power. Compactness gives a common
+multiplier, and the corrected representative works
+in a neighborhood of $E$. Away from this
+neighborhood $A$ is represented by a positive
+definite form pulled back from projective space.
+Adding $b A^u$ finishes the construction.
+
+For bigness, $A$ is free and a small positive
+multiple of $L$ can be subtracted from it leaving
+an effective rational divisor class. Thus $A^u$
+is a positive multiple of $L^u$ plus an effective
+rational cycle class, by factoring the difference
+of powers and using freeness of $A,L$. An ample
+power absorbs small algebraic perturbations in
+the cone of effective rational cycles. For a
+single subvariety of codimension $u$ take $u$
+general high multiples of the ample class through
+it. The twisted ideal sheaf is generated and the
+intersection is proper by successively avoiding
+components outside the subvariety. This produces
+the subvariety with positive multiplicity plus
+a residual effective cycle. Sum over a representative
+of the perturbation, keeping some ample power in
+reserve. This proves bigness for large $b$.
+Here and below an expression as a positive rational
+multiple of an ample power plus an effective
+rational class gives bigness by clearing denominators
+and scaling the polarization.
+\end{proof}
+
+\section{Prescribing projective bundle integrals}\label{s:moments}
+
+For $0\le u\le d$ let $C$ have codimension $r-1+u$
+on $E$. Its moments will mean the classes
+\begin{equation}\label{e:mom}
+                     M_b(C)=p_*(T^b C),\qquad 0\le b\le d-u.
+\end{equation}
+
+\begin{lem}\label{l:mom}
+Prescribe rational Hodge classes $C_b$ of
+codimension $u+b$ on $Z$. For $n>0$ rational
+there is a unique rational Hodge class $C(n)$ with
+$M_b(C(n))=n^b C_b$. Algebraic data give an
+algebraic class. If each $C_b$ is strictly
+strongly positive then so is $C(n)$ for large $n$.
+If each $C_b$ is big and $u>0$ then $C(n)$ is
+big for large $n$.
+\end{lem}
+\begin{proof}
+Since $r-1=d$, expand
+\[
+      C(n)=\sum_{l=0}^{d-u} T^{r-1-l}p^*F_l(n),\qquad
+      n^b C_b=\sum_{l=0}^b p_* T^{r-1+b-l}\, F_l(n).
+\]
+The matrix is triangular with diagonal one.
+Thus $F_l(n)$ is a polynomial with term $n^l C_l$
+and all others of lower degree. The formulas
+respect Hodge type and algebraicity.
+
+For strict strong positivity, use fixed smooth
+closed forms for all the coefficients of these
+polynomials, taking strictly strongly positive
+ones for the leading terms. Then the $F_l(n)$
+are strictly strongly positive for large $n$.
+The horizontal and vertical observation in
+Section 3 applies to the sum, using a K\"ahler
+form representing $T$ and its restriction on
+vertical spaces. For bigness, the absorption
+argument in Lemma~\ref{l:extend} makes all $F_l(n)$
+big. The coefficients in the bundle expansion of
+$T^{r-1+u}$ are algebraic. Subtract a sufficiently
+small rational multiple of them from the
+corresponding $F_l(n)$, leaving effective rational
+classes. Pullback by $p$ and multiplication by
+very ample powers preserve effectivity.
+\end{proof}
+
+This construction is compatible with restriction
+to any smooth subvariety $Z'$ of $Z$ and
+multiplication there by a fixed Hodge class.
+Indeed on $E'=p^{-1}Z'$ the moments are just
+the restrictions of the moments multiplied by
+that class, by smooth base change and the
+projection formula. One uses the same rank $r$.
+The lemma on $E'$ works unchanged with $r-1\ge
+\dim Z'$ since only this inequality is needed
+in the expansion. In particular one may arrange
+the positivity conclusions simultaneously for a
+finite list of such operations whenever the
+resulting moment data have the required positivity.
+
+\section{The kernel in a projective bundle}\label{s:hilbert}
+
+Let $\gamma$ have codimension $s=d-m$ on $Z$,
+$2\le m\le d-3$. Suppose the pairings
+\begin{equation}\label{e:lower}
+       Q_h(x,y)=\int_Z \gamma H^{m-h}x y
+              \quad\text{on }H^h(Z)
+\end{equation}
+are nondegenerate for $0\le h<m$, and let
+$K=\radic Q_m$. For a rational $n>0$ use the class
+$\beta$ of codimension $r-1+s$ with moments
+\begin{equation}\label{e:power}
+             p_*(T^b\beta)=\frac{n^b}{b+1}H^b\gamma,
+                            \qquad 0\le b\le m .
+\end{equation}
+
+\begin{lem}\label{l:hilbert}
+On $H^h(E)$ the pairing with $\beta T^{m-h}$
+is nondegenerate for $h<m$. For $h=m$ its radical
+is exactly $p^*K$. The same holds for any
+projective bundle of rank $r$ with $r-1\ge d$
+and $T$ a very ample class restricting to the
+fiber hyperplane class.
+\end{lem}
+\begin{proof}
+For $a\le m$ write $P_a$ for the orthogonal
+complement of $H H^{a-2}(Z)$ under $Q_a$, taking
+negative degrees to be zero. The restriction to
+this image is $Q_{a-2}$, nondegenerate. We obtain
+a direct sum with $P_a$ even in degree $m$.
+The induced form on $P_a$ is nondegenerate
+for $a<m$ and has radical $K$ for $a=m$.
+Iterating gives the orthogonal decomposition into
+the $H$-multiples of the $P_a$ in every degree
+through $m$.
+
+By the projective bundle formula a basis of
+summands for $H^h(E)$ consists of
+\[
+            T^l p^*(H^{(h-a)/2-l}P_a),\qquad
+       a=h,h-2,\ldots\ge0,\qquad 0\le l\le (h-a)/2 .
+\]
+Distinct $a$ are orthogonal. Indeed the pair with
+indices $l,l'$ uses moment $b=m-h+l+l'$, and
+after collecting powers of $H$ the pairing is
+a scalar multiple of the pairing on the two
+corresponding summands in $H^h(Z)$. At fixed $a$
+the matrix on the multiplicities is
+\[
+          \left(\frac{n^{m-h+l+l'}}{m-h+l+l'+1}\right)_{l,l'}.
+\]
+It is positive definite. It is the Gram matrix
+of the monomials $(nx)^l$ on $[0,1]$ for the
+weight $(nx)^{m-h}\,dx$. Thus every block is
+nondegenerate except possibly $a=h=m$, where
+only $l=0$ occurs and the radical is $p^*K$.
+This works for both alternating and symmetric
+pairings on the first factor.
+\end{proof}
+
+\section{Lifting one more stage}\label{s:lift}
+
+We will iterate the construction, using the
+following auxiliary condition for even $m=2k$.
+There exists a strictly strongly positive class
+$B$ of codimension $s-1$ on $Z$ such that
+\begin{equation}\label{e:aux}
+           \int_Z B H^{k+1}u=0\qquad(u\in K).
+\end{equation}
+If $\gamma$ is big we will specify when we use an
+algebraic $B$. For odd $m$ take $B=H^{s-1}$
+without imposing an equation.
+
+\begin{prop}\label{p:lift}
+Assume \eqref{e:lower} is nondegenerate below
+$m$, assume \eqref{e:aux} in even degree, and
+suppose $\gamma$ is strictly strongly positive.
+On $Y=\Bl_Z\PP^{2d+1}$ there is a strictly
+strongly positive rational class $\gamma^+$ of
+codimension $t=D-m-2=r-2+s$ such that
+\begin{align}
+      \xi i^*\gamma^+ &=\beta, \label{e:lbeta}\\
+      \ker\big(\gamma^+\cup-\mid H^{m+2}(Y)\big)
+                      &=i_*p^*K .                 \label{e:kyp}
+\end{align}
+Here $\beta$ is given by \eqref{e:power} for any
+sufficiently large $n$. It too is strictly strongly
+positive. The lower nondegeneracy and auxiliary
+condition hold on $Y$ with $L$ in degree $m+2$.
+If $\gamma$ is big and $B$ algebraic one can
+take both new classes big and the new auxiliary
+class algebraic. Every support step is reflected,
+in the sense that for $u\in K$ and $a\ge0$,
+\begin{equation}\label{e:supp}
+             i_*p^* u\in N^{a+1}\quad\Longleftrightarrow\quad
+                                      u\in N^a .
+\end{equation}
+\end{prop}
+\begin{proof}
+By Lemma~\ref{l:mom}, the moments
+\eqref{e:power} give the positivity assertions
+for $\beta$. Indeed multiplying a strictly
+strongly positive class by an ample power preserves
+the condition. The same holds for big classes by
+taking effective intersections and retaining an
+ample power. For the latter observation, for two
+different ample divisors one may subtract a small
+multiple of a common very ample divisor from
+each with the differences still rational ample.
+
+\paragraph{Restriction to $E$.}
+Since $t+1>d$, divide the bundle expansion of
+$\beta$ in $\xi$ by $\xi$ as in Lemma~\ref{l:extend},
+obtaining a class $C_0$ of codimension $t$ with
+$\xi C_0=\beta$ and $p_*C_0=0$. Put
+\[
+           C=C_0+\lambda p^*B\,c_{r-1}(\cQ).
+\]
+By Lemma~\ref{l:quot}, for all large rational
+$\lambda$ it is strictly strongly positive and
+satisfies
+\begin{equation}\label{e:xi}
+                        \xi C=\beta,\qquad p_*C=\lambda B .
+\end{equation}
+As $t>d$, apply Lemma~\ref{l:extend} to $C$ and
+take $\gamma^+=V+b A^t$ with $b$ large. This
+establishes \eqref{e:lbeta} and the cycle assertion
+for $\gamma^+$ when the data are algebraic.
+
+\paragraph{All cohomology in the relevant degrees.}
+For $0\le h\le m+2$ the blowup formula gives
+\begin{equation}\label{e:bl}
+         H^h(Y)= \big(\Q A^{h/2}\big)\ \oplus\
+                                 i_*H^{h-2}(E),
+\end{equation}
+where the first summand is omitted for odd $h$.
+Indeed the range $h\le m+2<r$ keeps every bundle
+coordinate of $H^{h-2}(E)$ in the exceptional
+summands. The Gysin map here is injective.
+On that summand the pairing with
+$\gamma^+L^{m+2-h}$ is
+\[
+             (x,y)\longmapsto-\int_E\beta T^{m+2-h} xy.
+\]
+By Lemma~\ref{l:hilbert} it is nondegenerate below
+$m+2$ and its radical in degree $m+2$ is $p^*K$
+in the indicated coordinates. This radical pairs
+to zero also with the first summand. The only case
+requiring a check is $m=2k$, where the cross term is
+\[
+        \int_Y \gamma^+ A^{k+1} i_*p^*u
+              =\int_Z H^{k+1}(p_*C) u
+              =\lambda\int_Z B H^{k+1}u=0.
+\]
+This is the reason for \eqref{e:aux}.
+
+In each even degree the parameter $b$ affects
+only the first diagonal entry, since $i^*A^t=0$.
+Its coefficient is
+\[
+         \int_Y A^{t+h} L^{m+2-h}=\ell^{m+2-h}>0,
+\]
+all terms with $E$ vanish as $t>d$.
+After taking the quotient by the indicated
+radical, the minor obtained by deleting the
+first row and column is invertible. Avoiding
+at most one extra value of $b$ in each degree
+now proves \eqref{e:kyp} and all the lower
+nondegeneracy assertions.
+
+\paragraph{A new auxiliary class.}
+Suppose $m=2k$. On $E$ prescribe a class $C'$
+of codimension $t-1=(r-1)+(s-2)$ by taking
+the moments
+\[
+       p_*(T^a C')=M^a
+        \begin{cases}
+            H^k\gamma & a=k+2,\\
+            H^{s-2+a} & a\ne k+2
+        \end{cases}
+                  \qquad(0\le a\le m+2),
+\]
+where $M$ is a sufficiently large positive
+integer. These are the correct codimensions, and
+Lemma~\ref{l:mom} applies. Since $s\ge3$ we have
+$t-1>d$. Extend $C'$ by Lemma~\ref{l:extend}
+to a strictly strongly positive $B^+$, algebraic
+if the data are. Then
+\[
+    \int_Y B^+ L^{k+2} i_*p^*u
+            = M^{k+2}\int_Z H^k\gamma u=0
+                  \qquad(u\in K).
+\]
+This is exactly the next auxiliary condition.
+
+\paragraph{Support.}
+The map $i_*p^*$ increases the support step by
+one. Its left inverse $-p_*(\xi^{r-2}i^*(-))$
+decreases the step by at most one, proving
+\eqref{e:supp}. Similarly $p^*$ preserves and
+reflects every support step by the left inverse
+$p_*(\xi^{r-1}\,\cdot\,)$.
+\end{proof}
+
+\section{Iteration and the three converses}
+
+\begin{lem}\label{l:chain}
+Start with $\gamma$ on $Z$ as in
+Proposition~\ref{p:lift}. For any $c\ge2$ there
+is a flag as in Theorem~\ref{t:flag}, with all
+the additional restrictions, such that
+$j=m+2(c-1)$ and
+\[
+                           K_0\simeq K(-(c-1)).
+\]
+Under this isomorphism membership in $N^{a+c-1}$
+on $Y_0$ is equivalent to membership in $N^a$
+on $Z$ for every $a\ge0$. If $\gamma$ is big
+and $B$ algebraic one can require every class
+on the flag to be big.
+\end{lem}
+\begin{proof}
+We keep track of a flag at each step, beginning
+with $Z$ alone. Suppose the current top variety
+is $Z$ with divisors in a flag $Z=Z_0\supset
+Z_1\supset\cdots$ and classes $\gamma_a$ given by
+\eqref{e:link}, $\gamma_0=\gamma$. Use $H_a=H|_{Z_a}$.
+The lower pairings on each level are assumed
+nondegenerate. Construct $Y$ as above and take
+the new flag
+\[
+          Y\supset E=E_0\supset E_1\supset\cdots,
+                        \qquad E_a=p^{-1}Z_a .
+\]
+The normal bundles for successive $E_{a+1}$
+in $E_a$ are the corresponding pullbacks.
+The class at $E_0$ is $\beta$ and the class
+$\beta_a$ at $E_a$ satisfies
+\begin{equation}\label{e:each}
+        p_{a*}(T_a^b\beta_a)=\frac{n^b}{b+1}H_a^b\gamma_a
+                     \qquad (0\le b\le m-2a),
+\end{equation}
+where $T_a=L|_{E_a}$ and $p_a:E_a\to Z_a$.
+This follows by base change as in
+Section~\ref{s:moments}. Consequently one large
+$n$ gives strict strong positivity at every
+$E_a$, and bigness in the cycle case.
+Lemma~\ref{l:hilbert} proves all the lower
+assertions and identifies each new kernel on
+$E_a$ with the pullback of the old one on $Z_a$.
+Here $m$ in that lemma is replaced by $m-2a$.
+Smooth base change for Gysin maps preserves the
+claimed isomorphisms along this flag. The first
+inclusion $E_0\subset Y$ has the required kernel
+isomorphism by Proposition~\ref{p:lift}.
+
+The generation property holds in every degree
+for $E\subset Y$ by the full blowup formula.
+It passes to the inclusions inside $E$ by the
+projective bundle formula, using the class $T$
+on every level and base change. The top is
+rational, of Picard number two since the center
+is connected, and projective bundles over the
+previous rational levels are rational. At the
+next step use the polarization $L$ on the new
+top. Its new dimension minus degree is $s+r-2$,
+still at least three. The auxiliary condition and
+support comparison follow at each step from the
+proposition. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Converse implications of Theorem~\ref{t:flag}]
+We recall the input from \cite[Theorem 1.2,
+Lemma 6.1]{Positive}, using only its case of
+support step one. On a polarized $d_0$-fold $X$
+let $U$ be any rational sub-Hodge structure of
+the primitive part of $H^m(X)$ contained in
+$M^1$, where $2\le m\le d_0$. For arbitrarily
+large $N$ there is a strictly strongly positive
+rational class $\gamma$ on $Z=X^N$ such that for
+the sum polarization $H$ and $s=N d_0-m$,
+\begin{equation}\label{e:start}
+ H\gamma=H^{s+1},\qquad
+ K=\ker(\gamma\cup-\mid H^m(Z))=
+             \left\{\sum_{i=1}^N\prr_i^*u\ \middle|\ u\in U\right\}.
+\end{equation}
+Multiplication by $s!$ has converted the divided
+power normalization of that result. If $U=\Q u$
+has type $(k,k)$ and the product of $u$ with
+the $(d_0-2k)$-th power of the polarization on
+$X$ is algebraic, $\gamma$ may be taken big.
+
+Briefly, the perturbation of the divided power
+in \cite{Positive} is the sum over pairs of
+the dual tensor of the primitive polarization
+restricted by the orthogonal projector to $U$,
+times the K\"ahler volumes on the other factors,
+with coefficient $-v/(N-1)$ for volume $v$ on
+$X$. The matrix on the pure copies of $U$ is
+$(NI-J)/(N-1)$ times the pairing and a common
+volume factor, with $J$ the matrix of ones.
+Each mixed block uses a fixed nonsingular matrix
+plus a perturbation tending to zero. In the
+pointwise strong cone the tensors occupy disjoint
+mixed exterior summands since both Hodge indices
+of $U$ are positive. This gives the uniform
+relative bound $O(1/N)$ proved there. In the line
+case the dual tensor is the external self-product of the complementary class divided by
+the norm pairing, so ample powers absorb it
+also in the cone of effective cycles.
+
+Take $s\ge3$. Equation \eqref{e:start} gives
+nondegeneracy below $m$ by hard Lefschetz. All
+elements of $K$ are primitive for $H$. Thus
+$B=H^{s-1}$ meets \eqref{e:aux}. The diagonal
+sum in \eqref{e:start} preserves and reflects
+support by pullback from the factors and
+restriction to one factor with the others fixed.
+By Lemma~\ref{l:chain}, even the most restricted
+version of \eqref{e:target} gives $U\subseteq N^1$
+for every input in the corresponding case.
+
+For \textup{(i)} take the entire primitive part
+of $M^1$. The other Lefschetz summands are
+hyperplane multiples, and above the middle all
+classes are such multiples. Hence $M^1=N^1$
+universally. To recall the first-step induction
+\cite[Lemma 3]{HenH}, lift any $M^a$, $a>0$,
+through the sum of Gysin maps from resolutions
+of supports of codimensions $e\ge1$ generating
+$N^1$. This uses purity, resolution and a
+polarization splitting \cite{Del,Voisin}.
+The components in the untwisted sources have
+Hodge coniveau at least $a-e$. Induct on degree,
+using all classes for a nonpositive step, and
+push forward. This gives $N^a=M^a$ universally.
+
+For \textup{(ii)} take every primitive rational
+Hodge line of positive codimension. This gives
+divisorial support for all rational Hodge
+classes of positive codimension by the same
+Lefschetz decomposition. The preceding Gysin
+induction lifts them to rational Hodge classes
+of smaller codimension. Induction starting in
+degree zero proves algebraicity.
+
+For \textup{(iii)} take the indicated primitive
+lines with algebraic complementary product.
+The resulting implication
+\[
+ x\in H^{2k}(X)\ \text{primitive},\quad
+    H_X^{d_0-2k}x\ \text{algebraic}
+                 \quad\Longrightarrow\quad x\in N^1
+                 \qquad(1\le k,\ 2k\le d_0)
+\]
+is the criterion proved in \cite[Section 6,
+equation (12) and following]{Positive}. Here $H_X$
+is the polarization on $X$. We recall the argument
+to make explicit the required universality. Induct
+on $k$. For arbitrary $x$ with the indicated
+algebraic product, the component $H_X x_1$ in
+the Lefschetz decomposition $x=x_0+H_X x_1$
+is algebraic by the lower-degree induction
+applied to $H_X^{d_0-2k+2} x_1$. Thus $x\in N^1$.
+The pairing with $H_X^{d_0-2k}$ is nondegenerate
+on algebraic classes by the same decomposition
+and primitive positivity, and on $N^1$ since it
+contains the hyperplane multiples and is a Hodge
+substructure. Subtract an algebraic class to make
+$x$ orthogonal to the algebraic classes. For
+every contributing Gysin source $f:W\to X$ of
+codimension $e\ge1$, the adjoint applied to $x$
+is
+\[
+       (H_W^{d_0-2k+e})^{-1} f^*(H_X^{d_0-2k}x).
+\]
+It is algebraic by induction and orthogonal to
+algebraic classes, hence zero. The Gysin images
+span $N^1$, so the adjusted $x$ is zero. This
+proves stability of algebraic classes under
+inverse hard Lefschetz, starting in degree zero.
+Applying this result also on squares gives $\Bsc$
+by the diagonal argument \cite{Ara,Powers,Positive}.
+In detail the Lefschetz lowering operator on the
+square preserves algebraicity by decomposition.
+It is the sum of the two lowering operators by the
+$\mathfrak{sl}_2$ relations. Applied to the diagonal
+it gives twice the correspondence for lowering,
+by self-adjointness for Poincar\'e duality.
+Powers of lowering followed by the corresponding
+powers of raising are invertible on the relevant
+upper degrees and have polynomial inverses there.
+This gives the required inverse correspondences.
+\end{proof}
+
+\section{Weakening the condition on the last divisor}
+
+\begin{prop}\label{p:example}
+For every $c\ge2$ there are examples with all
+the flag restrictions in Theorem~\ref{t:flag},
+except that the last class is only strongly
+positive. The classes are big through the
+penultimate stage, and the last class is effective
+with a smooth strongly positive representative.
+The kernel on $Y_0$ has a nonzero component
+of type $(c-1,c+2)$ in degree $2c+1$.
+In particular it fails support in step $c$.
+\end{prop}
+\begin{proof}
+Begin with $Z=(F\times\PP^1)^3$ for an elliptic
+curve $F$. Use unit area classes $a_i,b_i$ from
+the two factors of each pair, $g_i=a_i+b_i$,
+$G=\sum g_i$, and the very ample class $H=3G$.
+Put $m=s=3$ and
+\[
+           \gamma=G^3/3!-\prod_{i=1}^3(b_i-a_i).
+\]
+Every square-free coordinate monomial has
+nonnegative coefficient, giving both effectivity
+and a smooth strongly positive representative by
+using positive area forms. As $G\gamma=G^4/3!$,
+all lower pairings are nondegenerate and
+$\gamma H^b$ is big and strictly strongly positive
+for $1\le b\le m$. For nonzero antiholomorphic
+one-forms $\eta_i$ from the elliptic curves,
+$\eta_1\eta_2\eta_3$ lies in the kernel. Indeed
+multiplication by $g_i$ or by $b_i-a_i$ gives
+the same result on $\eta_i$, and only the term
+$g_1g_2g_3$ of $G^3/3!$ survives. Thus the
+kernel has type $(0,3)$ among its types.
+
+Here is the precise modification for iteration.
+In Lemma~\ref{l:mom} allow $C_0$ to be effective
+with a smooth strongly positive representative
+and assume the other $C_b$ are big and strictly
+strongly positive, all algebraic. Then $F_0=C_0$
+in the bundle expansion, and $F_l(n)$ for $l>0$
+are big and strictly strongly positive for large
+$n$. Thus the class constructed is effective
+and strongly positive. In our application $m=3$
+on the last variety, and multiplying this new
+class by $T$ makes it big and strictly strongly
+positive. Indeed the terms with $l\ge1$ alone
+then give
+\[
+            \sum_{l=1}^3 T^{r-l}p^*F_l(n).
+\]
+They provide every bundle power from $r-1$ down
+to $r-3$ needed in this new codimension, with
+big and strictly strongly positive coefficients.
+Apply the positivity and absorption arguments
+of Lemma~\ref{l:mom} to these terms. Higher
+products by $T$ up to the top degree have the
+same properties.
+
+In the first lift the proof of
+Proposition~\ref{p:lift} still makes the top class
+big and strictly strongly positive, by
+\eqref{e:xi} with $B=H^{s-1}$. The auxiliary
+calculation is unnecessary in odd degree. Only
+the class on the last variety uses the modified
+moment argument. In all subsequent steps this
+same modification applies to \eqref{e:each} on
+the last variety. All kernel and lower-degree
+calculations are unchanged. After $c-1$ lifts,
+the original type $(0,3)$ gives the claimed
+type by the Tate shift. The failure of the
+support bound follows from $N^c\subseteq M^c$.
+It is consistent with both the generalized Hodge
+conjecture and Fu's first-step conjecture.
+\end{proof}
+
+For $c=2$ the top example is the blowup of
+$\PP^{13}$ along the displayed sixfold, and
+the kernel is in degree five. The example also
+shows why positivity on the blowup itself cannot
+replace strict positivity of the class on the
+exceptional divisor in this test.
+
+\paragraph{Finite checks.}
+The companion \texttt{check\_exceptional.py}
+computes the graded rings using exterior generators
+for $H^1$ of elliptic curves and square-zero
+generators for point classes on lines. It uses
+$s(\rN)=c(TZ)/(1+H)^{D+1}$ for pushforward,
+constructs the classes from their moments and
+checks the pairings in all degrees through $m+2$.
+For the sixfold example the last matrix has size
+$44$ and rank $36$. For a fivefold example take four
+lines with the half-difference form of
+\cite[Section 7]{Positive} and add a fifth line,
+multiplying the perturbation by its point class.
+On the elevenfold blowup the last matrix has size
+$7$ and rank $6$, with the auxiliary condition
+verified. All lower matrices in both calculations
+have full rank. The sample parameters test the
+cohomological identities only. Positivity and
+very ampleness for sufficiently large parameters
+use the arguments above.
+
+\begingroup\small
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{1pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge cycles},
+Section 4. \arx{math/0501348}.
+\bibitem{DELV} O. Debarre, L. Ein, R. Lazarsfeld and C. Voisin,
+\emph{Pseudoeffective and nef classes on abelian varieties},
+Definition 1.1. \arx{1003.3183}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{DF} S. Diverio and F. Fagioli,
+\emph{Pointwise universal Gysin formul\ae\ and applications
+towards Griffiths' conjecture}, Section 4.
+\doilink{10.2422/2036-2145.202011_021}, \arx{2009.14587}.
+\bibitem{Fu} L. Fu, \emph{On the coniveau of certain sub-Hodge structures},
+Math. Res. Lett. 19 (2012), 1097--1116.
+\doilink{10.4310/MRL.2012.v19.n5.a11}, \arx{1204.2165}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory},
+2nd ed., Springer, 1998, Chapters 6, 14, 15 and 18.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Manin} Y. I. Manin,
+\emph{Correspondences, motifs and monoidal transformations},
+Math. USSR-Sb. 6 (1968), 439--470.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Big} \emph{Big divisors with one-dimensional
+Lefschetz kernel}, companion research note,
+\texttt{papers/ghc-big-kernels}.
+\bibitem{Powers} \emph{Divisor powers and the Lefschetz
+standard conjecture}, companion research note,
+\texttt{papers/ghc-divisor-powers}.
+\bibitem{Positive} \emph{Positive forms and the
+generalized Hodge conjecture}, companion research
+note, \texttt{papers/ghc-positive-kernels}.
+\end{thebibliography}
+\endgroup
+\end{document}
