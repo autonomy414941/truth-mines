@@ -2,7 +2,7 @@ module
 
 public import Mathlib.NumberTheory.LSeries.Positivity
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Growth
+import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -248,15 +248,6 @@ private theorem residue_bound_via_geometric_cauchy {c : ℕ → ℝ} {R Q z ε :
   apply (div_le_iff₀ (by positivity : 0 < 2*z)).2
   nlinarith only [hbalance']
 
-private theorem normalized_zeta_one :
-    poleFreeLFunction (1 : DirichletCharacter ℂ 1) 1 = 1 := by
-  simp [poleFreeLFunction,LFunctionTrivChar₁]
-
-private theorem normalized_zeta_eq {s : ℂ} (hs : s ≠ 1) :
-    poleFreeLFunction (1 : DirichletCharacter ℂ 1) s = (s-1)*riemannZeta s := by
-  rw [poleFreeLFunction,ite_eq_left rfl,LFunctionTrivChar₁,
-    Function.update_of_ne hs,LFunctionTrivChar,LFunction_modOne_eq]
-
 /-- The regular part of a zeta product, with the removable singularity filled
 by the native divided derivative of its normalized numerator. -/
 private noncomputable def removeZetaPole (P : ℂ → ℂ) : ℂ → ℂ :=
@@ -273,7 +264,7 @@ private theorem removeZetaPole_diff {P : ℂ → ℂ}
 private theorem removeZetaPole_eq {P : ℂ → ℂ} {s : ℂ} (hs : s ≠ 1) :
     removeZetaPole P s = riemannZeta s * P s - P 1/(s-1) := by
   unfold removeZetaPole
-  rw [dslope_of_ne _ hs,slope_def_field,normalized_zeta_one,one_mul,normalized_zeta_eq hs]
+  rw [dslope_of_ne _ hs,slope_def_field,zetaMulSubOne_one,one_mul,zetaMulSubOne_eq_of_ne hs]
   field_simp [sub_ne_zero.mpr hs]
 
 private theorem closedBall_two_re_pos {s : ℂ} (hs : s ∈ closedBall (2:ℂ) (3/2:ℝ)) :
@@ -305,7 +296,7 @@ private theorem removeZetaPole_sphere_bound {P : ℂ → ℂ} {B : ℝ}
       _ ≤ _ := by norm_num
   have hP1 := hb 1 (by rw [mem_closedBall_iff_norm]; norm_num)
   unfold removeZetaPole
-  rw [dslope_of_ne _ hne,slope_def_field,normalized_zeta_one,one_mul,norm_div]
+  rw [dslope_of_ne _ hne,slope_def_field,zetaMulSubOne_one,one_mul,norm_div]
   have hnum : ‖poleFreeLFunction (1 : DirichletCharacter ℂ 1) s*P s-P 1‖ ≤ 150*B+B := by
     refine (norm_sub_le _ _).trans ?_
     rw [norm_mul]
@@ -425,11 +416,11 @@ theorem exists_riemannZeta_re_negative_left_one :
   have hv := hclose hdist
   change dist (poleFreeLFunction (1 : DirichletCharacter ℂ 1) β).re
     (poleFreeLFunction (1 : DirichletCharacter ℂ 1) (1:ℝ)).re < 1/2 at hv
-  rw [ofReal_one,normalized_zeta_one,one_re,Real.dist_eq] at hv
+  rw [ofReal_one,zetaMulSubOne_one,one_re,Real.dist_eq] at hv
   have hp : 0 < (poleFreeLFunction (1 : DirichletCharacter ℂ 1) β).re := by
     linarith [(abs_lt.mp hv).1]
   have hne : (β:ℂ) ≠ 1 := by intro h; have hh := congrArg Complex.re h; simp at hh; linarith
-  rw [normalized_zeta_eq hne,Complex.mul_re,Complex.sub_re,ofReal_re,one_re,
+  rw [zetaMulSubOne_eq_of_ne hne,Complex.mul_re,Complex.sub_re,ofReal_re,one_re,
     Complex.sub_im,ofReal_im,one_im,sub_zero,zero_mul,sub_zero] at hp
   exact (mul_pos_iff.mp hp).resolve_left (fun h => by linarith [h.1]) |>.2
 

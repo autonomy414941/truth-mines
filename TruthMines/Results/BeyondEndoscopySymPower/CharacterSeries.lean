@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopySymPower.BasicFunction
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.LSeries.Convolution
@@ -37,6 +37,8 @@ $\mathrm{GL}_2$ symmetric-power Beyond Endoscopy trace formula:
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (differentiable_zetaMulSubOne riemannZeta_eq_zetaMulSubOne_div
+  zetaMulSubOne zetaMulSubOne_one)
 
 open Filter MeasureTheory
 open scoped BigOperators Topology NumberTheorySymbols LSeries.notation Classical

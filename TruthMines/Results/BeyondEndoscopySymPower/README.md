@@ -71,7 +71,7 @@ profiles, nor the complete trace with nonzero Poisson frequencies.
 * `CharacterSeries.lean` and `GlobalCollapse.lean` prove the full-modulus
   character and Dirichlet series identities and the unipotent/identity
   continuation, including the dyadic component.
-* `ZetaVerticalBounds.lean`, `ContourContinuation.lean`,
+* The Core [Riemann zeta estimates](../../Core/NumberTheory/Analytic/DirichletZeros/RiemannZetaVerticalBounds.lean) and [gamma strip bounds](../../Core/NumberTheory/Analytic/DirichletAFE/GammaStripBounds.lean), `ContourContinuation.lean`,
   `MellinVerticalDecay.lean`, and `MellinSplitKernel.lean` establish
   the genuine Mellin contour representations, continuation, shell
   summability and bounds, not an assumed representation of the series.

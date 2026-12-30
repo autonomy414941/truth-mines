@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticAveragedZeroMode4
 public import TruthMines.Results.GL4BeyondEndoscopy.MellinKernelDecay4
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # The exact analytic arithmetic and Gamma factors at the dual central pole
@@ -19,9 +19,10 @@ set_option autoImplicit false
 
 open Filter Set
 open scoped Classical BigOperators Topology
-open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+open TruthMines.Core.NumberTheory.Analytic (differentiable_zetaMulSubOne riemannZeta_eq_zetaMulSubOne_div
+  zetaMulSubOne zetaMulSubOne_one)
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 

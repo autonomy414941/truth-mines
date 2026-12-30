@@ -6,6 +6,7 @@ public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-! # Tail control for the symmetric-square residue
 
@@ -19,6 +20,7 @@ lower bound for its modulus.
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (norm_riemannZeta_one_add_le_log)
 
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology ComplexConjugate

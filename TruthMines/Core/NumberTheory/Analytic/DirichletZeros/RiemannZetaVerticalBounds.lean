@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.NumberTheory.Harmonic.Bounds
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Growth
 
 /-!
 # Complex Second-Order Euler–Maclaurin Representation and Vertical Bounds for $\zeta(s)$
@@ -29,42 +30,45 @@ Establishes:
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.BeyondEndoscopySymPower
+namespace TruthMines.Core.NumberTheory.Analytic
 
-open Filter MeasureTheory Set Complex
+open Filter MeasureTheory Set Complex DirichletCharacter
 open scoped BigOperators Topology Real
 
 noncomputable section
 
 /-! ## 1. Entire Pole-Cleared Riemann Zeta Function `(s - 1) ζ(s)` -/
 
-/-- The entire function `s ↦ (s - 1) ζ(s)` extended by its residue `1` at `s = 1`. -/
-def zetaMulSubOne : ℂ → ℂ :=
-  Function.update (fun s : ℂ => (s - 1) * riemannZeta s) 1 1
+/-- Pole-cleared Riemann zeta, the conductor-one trivial instance of the native
+pole-free Dirichlet L-function. -/
+abbrev zetaMulSubOne : ℂ → ℂ :=
+  poleFreeLFunction (1 : DirichletCharacter ℂ 1)
+
+/-- The native conductor-one regularization agrees with the point-updated
+residue formula for Riemann zeta at every complex argument. -/
+theorem zetaMulSubOne_eq_update :
+    zetaMulSubOne = Function.update (fun s : ℂ => (s - 1) * riemannZeta s) 1 1 := by
+  funext s
+  rcases eq_or_ne s 1 with rfl | hs
+  · simp [zetaMulSubOne, poleFreeLFunction, LFunctionTrivChar₁]
+  · rw [Function.update_of_ne hs]
+    rw [zetaMulSubOne, poleFreeLFunction, ite_eq_left rfl, LFunctionTrivChar₁,
+      Function.update_of_ne hs, LFunctionTrivChar, LFunction_modOne_eq]
 
 @[simp]
 lemma zetaMulSubOne_one : zetaMulSubOne 1 = 1 := by
-  simp [zetaMulSubOne]
+  rw [zetaMulSubOne_eq_update, Function.update_self]
 
 lemma zetaMulSubOne_eq_of_ne {s : ℂ} (hs : s ≠ 1) :
-    zetaMulSubOne s = (s - 1) * riemannZeta s :=
-  Function.update_of_ne hs 1 _
+    zetaMulSubOne s = (s - 1) * riemannZeta s := by
+  rw [zetaMulSubOne_eq_update, Function.update_of_ne hs]
 
 lemma riemannZeta_eq_zetaMulSubOne_div {s : ℂ} (hs : s ≠ 1) :
     riemannZeta s = zetaMulSubOne s / (s - 1) := by
   rw [zetaMulSubOne_eq_of_ne hs, mul_div_cancel_left₀ _ (sub_ne_zero.mpr hs)]
 
-theorem differentiable_zetaMulSubOne : Differentiable ℂ zetaMulSubOne := by
-  rw [← differentiableOn_univ,
-    ← differentiableOn_compl_singleton_and_continuousAt_iff (c := (1 : ℂ)) Filter.univ_mem]
-  refine ⟨DifferentiableOn.congr (f := fun s : ℂ => (s - 1) * riemannZeta s)
-    (fun s hs => ((differentiableAt_id.sub (differentiableAt_const 1)).mul
-      (differentiableAt_riemannZeta (mem_sdiff_singleton.mp hs).2)).differentiableWithinAt)
-    (fun s hs => Function.update_of_ne (mem_sdiff_singleton.mp hs).2 ..), ?_⟩
-  rw [continuousAt_iff_punctured_nhds, zetaMulSubOne_one]
-  refine riemannZeta_residue_one.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with s hs
-  exact (zetaMulSubOne_eq_of_ne hs).symm
+theorem differentiable_zetaMulSubOne : Differentiable ℂ zetaMulSubOne :=
+  differentiable_poleFreeLFunction (1 : DirichletCharacter ℂ 1)
 
 theorem continuous_zetaMulSubOne : Continuous zetaMulSubOne :=
   differentiable_zetaMulSubOne.continuous
@@ -1045,4 +1049,4 @@ theorem norm_riemannZeta_strip_le_rpow {σ y : ℝ}
 
 end
 
-end TruthMines.Results.BeyondEndoscopySymPower
+end TruthMines.Core.NumberTheory.Analytic

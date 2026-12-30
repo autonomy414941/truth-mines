@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import TruthMines.Core.Analysis.ContourShift
 public import TruthMines.Results.BeyondEndoscopySymPower.Statement
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 public import TruthMines.Results.BeyondEndoscopySymPower.LaurentDichotomy
 public import TruthMines.Results.BeyondEndoscopySymPower.CharacterSeries
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinVerticalDecay
@@ -30,6 +30,9 @@ This module establishes:
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (differentiable_zetaMulSubOne norm_trapezoid_tail_le
+  riemannZeta_eq_trapezoid_cutoff riemannZeta_eq_zetaMulSubOne_div trapezoidTerm zetaMulSubOne
+  zetaMulSubOne_one)
 
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology

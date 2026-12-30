@@ -7,7 +7,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-!
 # Meromorphic Laurent-Order Extraction and Mellin–Barnes Pole-Cancellation Engine
@@ -36,6 +36,8 @@ Statement-independent complex-analytic and Mellin–Barnes rescaling lemmas esta
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (continuous_zetaMulSubOne exists_zetaMulSubOne_ball_bounds
+  norm_riemannZeta_one_add_le_log riemannZeta_eq_zetaMulSubOne_div zetaMulSubOne zetaMulSubOne_one)
 
 open Filter MeasureTheory Set Complex
 open scoped BigOperators Topology ComplexConjugate Real

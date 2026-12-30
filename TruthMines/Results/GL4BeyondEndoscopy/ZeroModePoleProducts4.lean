@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.ZeroModeVerticalGrowth4
 public import TruthMines.Results.GL4BeyondEndoscopy.ZeroFrequencyCentralCoefficients4
 public import TruthMines.Core.Combinatorics.GaussianBinomial
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-! # Canonical analytic pole products for the exact arithmetic mean -/
 
@@ -12,9 +13,10 @@ set_option autoImplicit false
 
 open Set Complex Filter MeasureTheory Polynomial
 open scoped Classical BigOperators Topology
-open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+open TruthMines.Core.NumberTheory.Analytic (differentiable_zetaMulSubOne zetaMulSubOne zetaMulSubOne_eq_of_ne
+  zetaMulSubOne_one)
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 
