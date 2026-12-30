@@ -1,0 +1,578 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Two conserved currents and simultaneous growth at a collapsed null face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Two conserved currents\\[3pt] at a continuous vacuum null face\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A test using the other optical speed and no incoming shear rate\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\pa}{\partial}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\dmu}{\,\mathrm d\mu}
+\newcommand{\G}{\Gamma}
+\newcommand{\sE}{\mathsf E}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\er}{\mathfrak e}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\sJ}{\mathsf J}
+\newcommand{\sI}{\mathsf I}
+\newcommand{\sK}{\mathcal K}
+\newcommand{\tD}{\mathcal D}
+\newcommand{\ve}{\varepsilon}
+
+\noindent
+At a possible exit through a continuous double-null metric one
+must distinguish a fixed-label ray from a timelike crossing whose
+lifts keep changing labels right up to the face. In the latter
+case there is an alternative in which the width in one source
+coordinate corresponding to a fixed target time interval vanishes.
+We show that this requires simultaneous large speeds in the two
+null directions, and use a vacuum conservation law to obtain a
+different necessary concentration. In particular no pointwise
+growth condition on the incoming shear is needed for the new
+test. The test still has hypotheses. We do not show that
+continuity and vacuum alone suffice for separation.
+
+\section{A simultaneous obstruction}
+
+Consider a smooth vacuum product
+\[
+  g=-2a\du\dv+\gamma_{ij}(\dd x^i-b^i\du)(\dd x^j-b^j\du)
+\]
+with $x$ in a planar disk, $v<0$, with continuous coefficients
+and $a>0,\gamma>0$ up to $v=0$. Define the future directions
+$N=\partial_u+b$, $L=a^{-1}\partial_v$ and use
+$\cN=\partial_u+\Lie_b$ on angular tensors and densities.
+Set
+\begin{align*}
+ K&=\tfrac12\cN\gamma,\quad \kappa=\tr K,\quad
+ \chi=\tfrac12\partial_v\gamma=aH,\quad
+                  \theta=\tr H,\quad \Theta=a\theta,\\
+ \xi&=\tfrac12(d_x\log a-\gamma(\partial_v b,\cdot)/a),\quad
+ \nu=d_x\log a-\xi,\qquad A=N\log a .
+\end{align*}
+Use $\gamma$ for all angular operations except where indicated.
+Let an open smooth isometric embedding $Y$ into any four-dimensional
+continuous Lorentz metric $G$ of class $W^{1,2}_{\rm loc}$ admit a
+smooth timelike crossing, timelike also at the exit, lifting to an
+interior label at $v=0$. No field equation on the added side is used.
+
+\begin{thm}\label{main}
+Suppose on a label box about this point one has
+\begin{equation}\label{max}
+  \sup_{0<d<d_0}\int
+       \sup_{-2d\le v\le-d}
+                   \left(|A|+d|\xi|^2\right)\du\dx<\infty .
+\end{equation}
+Arbitrarily nearby there is an open label patch whose late rays have
+endpoints in a compact temporal chart. Writing $t$ for the pulled
+back time coordinate, $h=Nt$, $k=Lt$, one has there
+\begin{equation}\label{output}
+        \int\left((1+|K|^2)k/h+|H|^2/k^2\right)\du\dx\dv<\infty .
+\end{equation}
+On almost every ray of the patch $\int^0 |H|^2\dv<\infty$ and the
+differential of the embedding and its inverse are bounded up to
+the face, with constants allowed to depend on that ray.
+\end{thm}
+
+One may take for instance bounded $A$ and $|\xi|\le C/\sqrt{|v|}$,
+with no rate on $K$. In general $\xi$ is square integrable on
+smaller products by \cite{Sq}, but even a finite integral does
+not directly bound a band supremum. The theorem involves neither
+$\nu$ nor derivatives of the shift separately.
+
+More generally, without \eqref{max}, failure of the optical conclusion
+forces both the signed incoming cost of \cite[Theorem 1]{V}
+and failure of the averaged bound in Section~\ref{sec:test} below.
+The two tests measure different quantities.
+
+\section{Conservation laws in the smooth product}
+
+Write $\sigma=\sqrt{\det\gamma}$, $\sK$ for the Gauss curvature
+and $M=\sigma\gamma^{-1}$. Currents below are vector densities,
+with components in $N,\partial_v$ and the angular slots in that
+order. Their divergence is
+\[
+     \cN J^N +\partial_v J^v+\partial_i J^i.
+\]
+In particular the shift multiplying $J^N$ is already included
+in this convention. Matrices such as $H$ act on covectors by
+raising the second index. Put $\phi=\partial_v\log a$.
+
+\begin{lem}\label{curr}
+The following two currents have zero divergence:
+\begin{align}
+ \sJ&=\left(\sigma a(|H|^2-\theta^2),\
+    \sigma(|\xi|^2-A\theta),\
+                  -2aM(H-\theta\Id)\xi\right),\label{out}\\
+ \sI&=\left(\sigma(|\nu|^2-\kappa\phi/a),\
+    \sigma(|K|^2-\kappa^2)/a,\
+                  -2M(K-\kappa\Id)\nu\right).\label{in}
+\end{align}
+\end{lem}
+\begin{proof}
+Use the two-dimensional curvature variation, outgoing momentum,
+trace and focusing identities in \cite[Sections 1--2]{Sq},
+writing $\diver$ for the divergence of an angular vector density:
+\begin{align*}
+ D&=\sigma\sK-\diver(M\xi),&
+ \partial_v D&=\diver(2aM H\xi-M\theta\,d_x a),\\
+ \partial_v(\sigma\theta)&=\sigma a(\theta^2-|H|^2),&
+ \cN(\sigma\theta)&=\sigma(|\xi|^2-A\theta)-D.
+\end{align*}
+Thus $\sJ^N=-\partial_v(\sigma\theta)$,
+$\sJ^v=\cN(\sigma\theta)+D$. The commutator
+$[\partial_v,\cN](\sigma\theta)=
+\diver(\sigma\theta\,\partial_v b)$ cancels the remaining
+angular divergence since
+$\gamma(\partial_v b,\cdot)=d_x a-2a\xi$.
+Swap the two optical coordinates after using angles constant
+along $N$ on the interior. The unnormalized directions exchange,
+$\chi$ and $K$ exchange and $\xi$ and $\nu$ exchange. In fact
+$\nabla_{\partial_v}N=a\nu^\sharp$ and
+$\nabla_N\partial_v=a\xi^\sharp$, which also verifies the
+torsion convention under the swap. The vector density formulas
+then give \eqref{in}.
+\end{proof}
+
+\subsection{The two squares on a clock section}
+
+Take any smooth temporal function $t$ on an open subset,
+$X=-\nabla t$, $\mu=-g^{-1}(dt,dt)>0$ and $\HH=\nabla^2t$.
+With $h,k$ as above set
+\[
+     r=1/h,\quad q=k/h,\quad P=d_x t/h,\quad Z=P/q,\quad
+               2q=|P|^2+\mu r^2.
+\]
+Define the two one-forms
+\[
+                      D_1=\nu-KP,\qquad D_2=\xi-HZ .
+\]
+We record identities including signs of terms which prevent
+pointwise flux positivity. Set
+\[
+  B=\frac{X\log h}h-\frac{\HH(X,N)}{h^2},\quad
+  C=\frac{X\log k}h-\frac{\HH(X,L)}{hk},\quad
+  D_a=\frac{X\log a}h.
+\]
+Then
+\begin{align}
+ B&=q A+(\nu-\xi)\cdot P-K(P,P),\nonumber\\
+ C&=-q A+2\xi\cdot P-H(P,P)/q=-q A+(\xi+D_2)\cdot P,\label{BC}\\
+ B+C&=(D_1+D_2)\cdot P, \qquad
+ D_a=\phi/a+q A-(\xi+\nu)\cdot P .\nonumber
+\end{align}
+Indeed $\nabla_i N=K_i{}^j\partial_j+\xi_i N$,
+$\nabla_i L=H_i{}^j\partial_j-\xi_i L$,
+$\nabla_N L=\xi^\sharp-A L$, $\nabla_L N=\nu^\sharp$ and
+$X=h L+k N-h P^\sharp$. Also $\nabla_L L=0$ and
+$\nabla_N N=A N$.
+
+The exact fluxes are
+\begin{align}
+ \frac{\sJ(dt)}{a\sigma h}
+       &=q|D_2|^2+\frac{\mu r^2}{2q}(|H|^2-\theta^2)
+                                       +\theta C,\label{fj}\\
+ \frac{\sI(dt)}{\sigma h}
+       &=|D_1|^2+\frac{\mu r^2}{2}(|K|^2-\kappa^2)
+                                       +\kappa (B-D_a).\label{fi}
+\end{align}
+Expand the squares and use
+$|H P|^2=\theta H(P,P)+(|H|^2-\theta^2)|P|^2/2$
+and the analogous identity for $K$. In particular one cannot
+just discard the expansion terms. For example in \eqref{out}
+a variation of $A$ can change the sign of the flux.
+
+\section{Mixed levels and a lower bound for both speeds}
+
+We use the construction and the separation proof in
+\cite[Sections 2--6]{V}. We recall the exact inputs. At each
+fixed negative $v$ carry the two angular coordinates $y$ by the
+$N$ flow $\Phi_v$ from an interior reference value $u_a$.
+The lifted segment of the crossing supplies a family
+\[
+      (t,v,y)\longmapsto
+         (U(t,v,y),v,\Phi_v(U(t,v,y),u_a)y)
+                \longmapsto (t,\mathcal Z(t,v,y))
+\]
+in a compact temporal chart with timelike time coordinate vector.
+Use an open product of a time interval, a final range of $v$
+and an angular disk, with all later work on smaller products.
+Here $U_t=1/h$, and $\mathcal Z$ at every fixed $v$ is injective
+with uniformly bounded differential and inverse differential.
+There is a continuous injective spatial limit $\mathcal Z_0$,
+and on compact inner spatial subsets there are inverse coordinates
+for every late level, converging uniformly. At fixed spatial
+position $z$ the inverse points lie on the same target time
+vertical. In addition
+\begin{equation}\label{basic}
+    h\dvol=a\dd A_{\rm cut}\dd t\dv,\qquad
+    \int(h+k+|\log k|^2+g_*^2)\dvol<\infty,\quad
+                       g_*=1+|\partial G|\circ Y .
+\end{equation}
+The cut measure is uniformly comparable with $\dd y$.
+Indeed incoming focusing and the interior margins give
+$|\kappa|\le C$ and $\int |K|^2\du\le C$ along each incoming
+segment, controlling transport distortion. For $h$ use the
+measure formula, for $k$ use the increase of the clipped time on
+each fixed original label, and for $g_*$ use the target volume
+comparison. The logarithm estimate follows from $hk\ge c>0$.
+Write $T$ for the clipped time, equal to fixed constants before
+and after the chosen mixed time range along incoming lines.
+On an interior common domain in the original labels it is
+nondecreasing in $v$, with $T_v=a k$ in the active region.
+Here $T_v$ denotes the derivative, in contrast to the level
+notation of \cite{V}.
+
+Unless \eqref{output} and its ray consequences already hold by
+the separation test there, the following assertions apply.
+At $v=-s$ one has
+\begin{equation}\label{h}
+  h\ge s^{-1+\epsilon}\quad\text{outside a set of vanishing
+                measure in $(t,y)$ for every $\epsilon>0$}.
+\end{equation}
+On almost every vertical $z$ the remaining longitudinal change
+$l(d,z)=u_e(z)-u(-d,z)$ satisfies on successive halvings of $d$
+\begin{equation}\label{ld}
+       l(d/2,z)/l(d,z)\to\tfrac12,\qquad
+                      l(d,z)=d^{1+o(1)} .
+\end{equation}
+We also need the equality case of the comparison that gives
+\eqref{ld}.
+
+\begin{lem}\label{klow}
+For $d=d_0 2^{-j}$ and $v\in[-2d,-d]$ one has
+\[
+         k\ge d^{-1+\epsilon}
+\]
+outside a set of measure tending to zero in
+$\dd t\dd y\dv/d$ on the mixed region with margins, for every
+$\epsilon>0$.
+\end{lem}
+\begin{proof}
+On a fixed good vertical use $v$ as parameter and put
+$p(v)=du/dv>0$. Then $p\asymp q$, by evaluating
+$-g^{-1}du=L$ and $-g^{-1}dv=N/a$ against the uniformly timelike
+target vertical. The proof of \cite[Section 6]{V} in fact gives
+\begin{equation}\label{eq}
+     \int_{-2d}^0\sqrt{p(v)}\dv
+                           \ge(1-o(1))\sqrt{2d\,l(2d,z)} .
+\end{equation}
+To spell this out, the comparison is in the angular plane
+transported from the longitudinal midpoint, normalized by the
+angular metric at the starting point. The inner aperture and
+the prohibition of reaching the terminal label imply displacement
+at least $(1-o(1))\sqrt{2a_*\,2d\,l(2d,z)}$ there, with $a_*$
+the starting lapse. Replacing the initial level transport by the
+face transport costs $o(\sqrt{d l(2d,z)})$ by the good-angle
+condition of that proof. The upper bound from the actual vertical
+before applying Cauchy--Schwarz is
+\[
+ (1+o(1))\sqrt{2a_*}\int_{-2d}^0\sqrt p\dv
+                  +C\int |b-b_0|\du .
+\]
+This uses the pointwise causal inequality on the vertical and
+the $1+o(1)$ distortion on the shrinking longitudinal interval.
+The last term is $o(\sqrt{d l(2d,z)})$ by the second good-vertical
+condition there. Thus \eqref{eq} follows.
+
+With $m=l(2d,z)/(2d)$ one has
+$(2d)^{-1}\int_{-2d}^0(\sqrt{p/m}-1)^2\dv=o(1)$.
+By \eqref{ld}, $m=d^{o(1)}$, so $q\ge d^{\epsilon/3}$ off
+a set of vanishing normalized length for this spatial label.
+Use dominated convergence of indicators in $z$ and the uniform
+spatial Jacobian bounds on every level. Combining with
+\eqref{h} with exponent $\epsilon/3$ proves the claim.
+\end{proof}
+
+\section{The integrated test}\label{sec:test}
+
+Keep a smaller mixed region, with a margin where the clipped
+time is defined. Put $d_j=2^{-j}d_0$ and $I_j=[-2d_j,-d_j]$.
+In bounds involving $h,k$ integrate over an intermediate mixed
+region, with a fixed enlargement when needed. In bounds involving
+only source coefficients use a compact original label box with
+margins. Write
+\begin{equation}\label{cost}
+  M_j=1+\frac1{d_j}\int_{I_j}|A|\dvol+
+                   \int_{I_j} k\big(|A|+d_j|\xi|^2\big)\dvol .
+\end{equation}
+The volume element is uniformly comparable with coordinate
+volume. We will obtain a contradiction under just
+\begin{equation}\label{cesaro}
+                  \liminf_{n\to\infty}
+                       \frac1n\sum_{j=1}^n M_j<\infty .
+\end{equation}
+In particular \eqref{max} gives bounded $M_j$, since the
+integral in $v$ of $k$ on the active portions of any fixed-label
+ray is bounded by the increase of the clipped time divided by
+the positive lower bound of $a$. A finite lower limit of the
+averages of the label integrals in \eqref{max} along these
+dyadic bands suffices as well.
+
+For a scalar sequence $E_j=o(M_j)$ we mean
+$|E_j|\le\epsilon_j M_j$ for $\epsilon_j\to0$. We allow fixed
+finite neighbouring bands on the right, using the notation
+$M_j^*=M_{j-1}+M_j+M_{j+1}$ for large $j$. Under
+\eqref{cesaro} one may always end the sum over the enlarged
+bands at $n-1$ on a subsequence where the averages are bounded.
+
+\subsection{Flux through the clock sections}
+
+Outgoing focusing and continuity of the angular area give
+\begin{equation}\label{fo}
+ d_j\sup_{I_j}|\theta|=o(1),\qquad
+    d_j\sup_{u,x}\int_{I_j}|H|^2\dv=o(1).
+\end{equation}
+Use $\partial_v\theta=-a|H|^2$ and
+$\partial_v\log\sigma=a\theta$, as in \cite{Sq}. We also use
+$\int |\xi|^2\dvol<\infty$ there. We claim
+\begin{equation}\label{energy}
+          d_j\int_{I_j} k |D_2|^2\dvol=o(M_j^*)
+\end{equation}
+on an inner mixed region.
+
+Choose $\Psi$ smooth nondecreasing, constant before and after an
+interior time range and with derivative one on the smaller time
+interval. Use an original-label cutoff $\eta(u,x)$ nonnegative
+and equal to one on all late labels of the inner region, supported
+with the required projected margins. Such cutoffs exist since the
+incoming transports converge uniformly to a continuous flow with
+continuous inverse. Take a smooth nonnegative cutoff $\rho(v)$
+equal to one on $I_j$ and supported in the three-band enlargement,
+with $|\partial_v\rho|\le C/d_j$. All cutoffs are bounded with
+the spatial and time derivatives fixed independently of $j$.
+Test the divergence of $\sJ$ by $\rho\eta\Psi(T)$.
+The term where the derivative hits $T$ is
+\begin{equation}\label{testflux}
+      \int \rho\eta\Psi'(t)h
+       \left[q|D_2|^2+
+        \frac{\mu r^2}{2q}(|H|^2-\theta^2)+\theta C\right]\dvol .
+\end{equation}
+The absolute value of this whole integral multiplied by $d_j$
+is $o(M_j^*)$. Indeed the original-label cutoff terms cost
+at most
+\[
+ C d_j\int_{I_{j-1}\cup I_j\cup I_{j+1}}
+                 (|H|^2+|H||\xi|)\dvol=o(1)
+\]
+after multiplication. This includes the shift in $N\eta$.
+The $v$ cutoff costs at most
+\[
+       C\int_{I_{j-1}\cup I_j\cup I_{j+1}}
+                   (|\xi|^2+|A||\theta|)\dvol=o(M_j^*)
+\]
+by \eqref{fo} and \eqref{cost}. Derivatives of $T$ occur only
+on the original smooth active part.
+
+The negative part of the middle term in \eqref{testflux}
+costs $o(1)$ after multiplication because $\mu r^2\le 2q$ and
+$\int_{I_j} h\dvol\le C d_j$. To bound the last term use
+\eqref{BC}, and on each band use
+\begin{align}
+   \int_{I_j} h |P|\,|\xi|\dvol
+     &\le C\left(d_j\int_{I_j}k|\xi|^2\dvol\right)^{1/2}
+              \le C\sqrt{M_j} ,\label{xi}\\
+   d_j\int_{I_j}\rho\eta\Psi' h|\theta| |P|\,|D_2|\dvol
+     &\le \tfrac12 d_j\int_{I_j}\rho\eta\Psi' k|D_2|^2\dvol
+                    +C d_j\int_{I_j} h\theta^2\dvol .\nonumber
+\end{align}
+In the second line change $d_j$ to the common band scale in the
+three applications of Young's inequality. The $A$ contribution
+costs at most $d_j\sup|\theta|\int k|A|\dvol$ on the given
+band. Absorb and use \eqref{fo}. This proves \eqref{energy}.
+In particular
+\begin{equation}\label{D2}
+        \int_{I_j} h |P|\,|D_2|\dvol=o(M_j^*)
+\end{equation}
+by the first inequality in \eqref{xi} with $D_2$ and the fact
+that $M_j^*\ge1$.
+
+\subsection{Recovering a signed derivative}
+
+We need a \emph{small} error on each band relative to $M_j^*$.
+The absolute estimate \eqref{xi} alone need not provide this.
+Use the target cutoff $\psi$ of \cite[Section 7]{V}, nonnegative,
+one on a smaller time and angular product at all late levels and
+vanishing near the time and angular sides of the region where
+\eqref{energy} holds. The cutoff uses the continuous injective limit
+of the spatial charts. Use the angular frame $e_i$ transported by
+$N$ at fixed $v$, and $F_i=e_i-P_i N$ on the $t,v$ cuts, with
+cut connection $\tD$. The target norms of $F_i$ are bounded
+since they are tangent to the time level with uniformly bounded
+Gram matrix. From the angular time equation in
+\cite[Section 3]{E},
+\begin{equation}\label{trace}
+ \Div_{\tD} P^\sharp
+    =\theta+(q-|P|^2)\kappa-2\xi\cdot P+|P|^2 A
+                                 +\tr_\gamma\HH(F,F)/h .
+\end{equation}
+For example project $\nabla_{F_i}F_j$ back onto the cut to
+compute its connection. The projection of $L$ onto the cut has
+components $P^\sharp$, giving the term $-|P|^2\kappa$.
+It follows that
+\begin{align}
+ 2h(\xi\cdot P-qA)
+  = h\theta+h(q-|P|^2)\kappa
+        -h\Div_{\tD}P^\sharp+\tr_\gamma\HH(F,F)-\mu r A .
+                                                        \label{repl}
+\end{align}
+
+We claim that also on any subinterval $I\subset I_j$
+\begin{equation}\label{signed}
+            \int_I \psi h(\xi\cdot P-q A)\dvol=o(M_j^*)
+\end{equation}
+uniformly. First replace $a$ in the volume element
+$a\sigma\du\dx\dv$ on the left side by a fixed smooth positive
+$a_\delta$ differing by at most $\delta$ in supremum norm on the
+compact product, using continuity. This costs $C\delta M_j$ by
+\eqref{xi} and \eqref{cost}. We make this replacement only in
+the weight of the integral. Use \eqref{repl} with this weight.
+The first two terms cost $o(1)$ by \eqref{fo},
+$\int_{I_j} h\dvol\le C d_j$, bounded $\kappa$ and the integrability
+of $k$. The Hessian costs $O(\int_{I_j} g_*\dvol)=o(1)$ by
+\eqref{basic}. For the angular divergence the measure including
+$h$ is $a_\delta\dd A_{\rm cut}\dd t\dv$. After integration
+by parts the bound is
+\[
+    C_\delta\int_{I_j} h (|P|+|P|^2)\dvol=o_\delta(1)
+\]
+with $\delta$ fixed, since $|F_i a_\delta|\le
+C_\delta(1+|P|)$, $|F_i\psi|\le C$ and $h|P|^2\le2k$.
+The final term in \eqref{repl} uses
+\begin{equation}\label{rar}
+               \mu r A=-N(\mu r)+O(g_*).
+\end{equation}
+In fact $Nr=-r A-r^2\HH(N,N)$,
+$|N\mu|\le C h g_*$ and $|dY(N)|\le C h$.
+Integrate by parts in $N$ with density $\sigma$, so the expansion
+is just $\kappa$. Since $|N\psi|\le C h$, $r\le C k$ and
+$hr=1$, the cost on the band tends to zero for fixed $\delta$.
+Divide by $M_j^*$, send $j$ to infinity and then $\delta$ to
+zero. This proves \eqref{signed}. This order of limits avoids
+an angular derivative bound for the actual lapse.
+
+\subsection{At the end of the bands}
+
+By \eqref{BC}, \eqref{D2} and \eqref{signed},
+\[
+                    \int_I\psi X\log k\dvol=o(M_j^*)
+\]
+uniformly for subintervals of $I_j$. The target Hessian
+$\HH(X,L)/k$ costs $O(g_*)$, since $|dY(L)|\le C k$.
+To avoid a negative boundary term use $\log^+ k=\max(0,\log k)$
+in this conclusion. Indeed on $k\le 1$ the omitted integral of
+$k|A|$ is at most $d_j M_j$. The integral of $h|P|\,|\xi|$
+there is bounded by $C\sqrt{d_j}\norm{\xi}_{L^2}$ by
+$h^2|P|^2\le 2hk$. Use \eqref{D2} on the entire band for the
+remaining term. The chain rule holds almost everywhere.
+
+Integrate $\Div_g(\psi X\log^+ k)$ from a fixed interior level
+to $v=-s$ in band $I_{n-1}$. The terms with $\Div_g X$ and
+$X\psi$ have finite total integral in absolute value, by
+\eqref{basic} and the target bounds $|\Div_g X|\le C g_*$
+and $|X\psi|\le C$. There are no side terms. Since $Xv=h/a$,
+\begin{equation}\label{end}
+       \int_{v=-s}\psi\log^+ k\dd A_{\rm cut}\dd t=o(n)
+\end{equation}
+uniformly on that band along any subsequence in \eqref{cesaro}
+with bounded averages. Indeed for every $\delta>0$ the sum of
+the errors after a fixed large index is bounded by
+$3\delta\sum_{j\le n} M_j$ up to fixed initial terms.
+But by Lemma~\ref{klow} some level of every sufficiently late
+band has the integral in \eqref{end} bounded below by $c n$
+with a fixed $c>0$, since $\psi=1$ on a smaller mixed product of
+positive measure. This contradiction proves Theorem~\ref{main}
+and the averaged version.
+
+The two currents are exact identities in four spacetime
+dimensions. The proof of separation above uses only the first.
+The main obstacle to a conclusion under continuity alone in
+this argument is the factor $\theta C$ tested against the speed.
+The unweighted integrability of $\xi$ squared and the bound
+on the integral of $k$ on each ray do not by themselves give
+the required estimate of their product. Neither optical
+divergence nor the existence of a double-null product at every
+possible exit for generic asymptotically flat data follows
+from these local arguments.
+
+\begin{thebibliography}{9}
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{V} \emph{A necessary rate of time compression at a
+vacuum exit}, \texttt{verticalpair.tex}.
+\bibitem{E} \emph{Separation of time at a continuous vacuum face},
+\texttt{entropy.tex}.
+\end{thebibliography}
+\end{document}
