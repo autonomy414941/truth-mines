@@ -38,13 +38,51 @@ theorem euclideanGamma_square (μ : Fin 4) :
   fin_cases μ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply]
 
+private theorem gamma_anticommute_01 :
+    euclideanGamma 0 * euclideanGamma 1 + euclideanGamma 1 * euclideanGamma 0 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+
+private theorem gamma_anticommute_02 :
+    euclideanGamma 0 * euclideanGamma 2 + euclideanGamma 2 * euclideanGamma 0 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+
+private theorem gamma_anticommute_03 :
+    euclideanGamma 0 * euclideanGamma 3 + euclideanGamma 3 * euclideanGamma 0 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+
+private theorem gamma_anticommute_12 :
+    euclideanGamma 1 * euclideanGamma 2 + euclideanGamma 2 * euclideanGamma 1 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+
+private theorem gamma_anticommute_13 :
+    euclideanGamma 1 * euclideanGamma 3 + euclideanGamma 3 * euclideanGamma 1 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+
+private theorem gamma_anticommute_23 :
+    euclideanGamma 2 * euclideanGamma 3 + euclideanGamma 3 * euclideanGamma 2 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+
 theorem euclideanGamma_anticommute (μ ν : Fin 4) (h : μ ≠ ν) :
     euclideanGamma μ * euclideanGamma ν + euclideanGamma ν * euclideanGamma μ = 0 := by
   fin_cases μ <;> fin_cases ν <;> try contradiction
-  all_goals
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [euclideanGamma, Matrix.mul_apply, Fin.sum_univ_four]
+  all_goals first | exact gamma_anticommute_01 | exact gamma_anticommute_02 |
+    exact gamma_anticommute_03 | exact gamma_anticommute_12 | exact gamma_anticommute_13 |
+    exact gamma_anticommute_23 |
+    rw [add_comm]; first | exact gamma_anticommute_01 | exact gamma_anticommute_02 |
+      exact gamma_anticommute_03 | exact gamma_anticommute_12 | exact gamma_anticommute_13 |
+      exact gamma_anticommute_23
 
 /-- Chiral involution in the actual spin representation of the
 specification. It is the product of the four Euclidean gamma matrices. -/
@@ -91,6 +129,7 @@ theorem linkU1_norm (e₀ : ℝ) (A : NoncompactGaugeConfig L) (x : Site4D L) (�
 
 theorem linkU1_star_mul (e₀ : ℝ) (A : NoncompactGaugeConfig L) (x : Site4D L) (μ : Fin 4) :
     star (linkU1 e₀ A x μ) * linkU1 e₀ A x μ = 1 := by
+  change (starRingEnd ℂ) (linkU1 e₀ A x μ) * linkU1 e₀ A x μ = 1
   rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, linkU1_norm, one_pow]
   norm_num
 
@@ -114,6 +153,7 @@ def siteGaugePhase (e₀ : ℝ) (χ : Site4D L → ℝ) (x : Site4D L) : ℂ :=
 theorem siteGaugePhase_star_mul (e₀ : ℝ) (χ : Site4D L → ℝ) (x : Site4D L) :
     star (siteGaugePhase e₀ χ x) * siteGaugePhase e₀ χ x = 1 := by
   have hn : ‖siteGaugePhase e₀ χ x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+  change (starRingEnd ℂ) (siteGaugePhase e₀ χ x) * siteGaugePhase e₀ χ x = 1
   rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hn, one_pow]
   norm_num
 
@@ -124,6 +164,7 @@ theorem linkU1_add_gradient (e₀ : ℝ) (A : NoncompactGaugeConfig L) (χ : Sit
     linkU1 e₀ (fun p ↦ A p + fwdDiff p.2 χ p.1) x μ =
       star (siteGaugePhase e₀ χ x) * linkU1 e₀ A x μ * siteGaugePhase e₀ χ (shiftSite x μ) := by
   unfold linkU1 siteGaugePhase fwdDiff
+  change _ = (starRingEnd ℂ) (Complex.exp (((e₀ * χ x : ℝ) : ℂ) * Complex.I)) * _ * _
   rw [← Complex.exp_conj, ← Complex.exp_add, ← Complex.exp_add]
   congr 1
   simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_mul,
@@ -146,7 +187,7 @@ private theorem forwardGaugeTerm (e₀ : ℝ) (A : NoncompactGaugeConfig L)
           siteGaugePhase e₀ χ y := by
   by_cases h : y = shiftSite x μ
   · subst y
-    simp only [if_true, linkU1_add_gradient]
+    simp only [ite_true, linkU1_add_gradient]
     ring
   · simp [h]
 
@@ -159,7 +200,7 @@ private theorem backwardGaugeTerm (e₀ : ℝ) (A : NoncompactGaugeConfig L)
           siteGaugePhase e₀ χ y := by
   by_cases h : x = shiftSite y μ
   · subst x
-    simp only [if_true, linkU1_add_gradient_star]
+    simp only [ite_true, linkU1_add_gradient_star]
     ring
   · simp [h]
 
@@ -194,10 +235,31 @@ theorem wilsonDiracMatrix_gauge_entry [∀ μ, NeZero (L μ)]
       star (siteGaugePhase e₀ χ p.1) * (if p = q then (1 : ℂ) else 0) *
         siteGaugePhase e₀ χ q.1 := by
     by_cases h : p = q
-    · subst q; simp [siteGaugePhase_star_mul]
+    · subst q
+      simp only [ite_true, mul_one]
+      exact (siteGaugePhase_star_mul e₀ χ p.1).symm
     · simp [h]
-  simp_rw [forwardGaugeTerm, backwardGaugeTerm, ← add_mul, ← mul_add]
-  rw [← Finset.sum_mul, ← Finset.mul_sum, hdiag]
+  have hsum :
+      (∑ μ : Fin 4,
+        ((if q.1 = shiftSite p.1 μ then
+          antiperiodicSign p.1 μ * linkU1 e₀ (fun e ↦ A e + fwdDiff e.2 χ e.1) p.1 μ *
+            ((1 : Matrix (Fin 4) (Fin 4) ℂ) + euclideanGamma μ) p.2 q.2 else 0) +
+         (if p.1 = shiftSite q.1 μ then antiperiodicSign q.1 μ *
+          star (linkU1 e₀ (fun e ↦ A e + fwdDiff e.2 χ e.1) q.1 μ) *
+            ((1 : Matrix (Fin 4) (Fin 4) ℂ) - euclideanGamma μ) p.2 q.2 else 0))) =
+      star (siteGaugePhase e₀ χ p.1) * (∑ μ : Fin 4,
+        ((if q.1 = shiftSite p.1 μ then
+          antiperiodicSign p.1 μ * linkU1 e₀ A p.1 μ *
+            ((1 : Matrix (Fin 4) (Fin 4) ℂ) + euclideanGamma μ) p.2 q.2 else 0) +
+         (if p.1 = shiftSite q.1 μ then antiperiodicSign q.1 μ *
+          star (linkU1 e₀ A q.1 μ) *
+            ((1 : Matrix (Fin 4) (Fin 4) ℂ) - euclideanGamma μ) p.2 q.2 else 0))) *
+      siteGaugePhase e₀ χ q.1 := by
+    rw [Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun μ _ ↦ ?_
+    rw [forwardGaugeTerm, backwardGaugeTerm]
+    ring
+  conv_lhs => rw [hsum, hdiag]
   ring
 
 /-- Actual staggered matrix covariance under periodic real gauge gradients. -/
@@ -213,22 +275,27 @@ theorem staggeredDiracMatrix_gauge_entry [∀ μ, NeZero (L μ)]
         siteGaugePhase e₀ χ y := by
     by_cases h : x = y
     · subst y
-      rw [if_true]
+      simp only [ite_true]
       rw [show star (siteGaugePhase e₀ χ x) * (m₀ : ℂ) * siteGaugePhase e₀ χ x =
           (m₀ : ℂ) * (star (siteGaugePhase e₀ χ x) * siteGaugePhase e₀ χ x) by ring,
         siteGaugePhase_star_mul, mul_one]
     · simp [h]
-  simp_rw [forwardGaugeTerm_plain, backwardGaugeTerm_plain]
-  have hsum (f g : Fin 4 → ℂ) :
+  have hsum :
       (∑ μ : Fin 4, (↑(staggeredEta x μ) : ℂ) *
-        (star (siteGaugePhase e₀ χ x) * f μ * siteGaugePhase e₀ χ y -
-          star (siteGaugePhase e₀ χ x) * g μ * siteGaugePhase e₀ χ y)) =
-        star (siteGaugePhase e₀ χ x) *
-          (∑ μ : Fin 4, (↑(staggeredEta x μ) : ℂ) * (f μ - g μ)) *
-          siteGaugePhase e₀ χ y := by
+        ((if y = shiftSite x μ then antiperiodicSign x μ *
+          linkU1 e₀ (fun e ↦ A e + fwdDiff e.2 χ e.1) x μ else 0) -
+         (if x = shiftSite y μ then antiperiodicSign y μ *
+          star (linkU1 e₀ (fun e ↦ A e + fwdDiff e.2 χ e.1) y μ) else 0))) =
+      star (siteGaugePhase e₀ χ x) *
+        (∑ μ : Fin 4, (↑(staggeredEta x μ) : ℂ) *
+          ((if y = shiftSite x μ then antiperiodicSign x μ * linkU1 e₀ A x μ else 0) -
+           (if x = shiftSite y μ then antiperiodicSign y μ *
+             star (linkU1 e₀ A y μ) else 0))) * siteGaugePhase e₀ χ y := by
     rw [Finset.mul_sum, Finset.sum_mul]
-    exact Finset.sum_congr rfl (fun _ _ ↦ by ring)
-  rw [hsum, hdiag]
+    refine Finset.sum_congr rfl fun μ _ ↦ ?_
+    rw [forwardGaugeTerm_plain, backwardGaugeTerm_plain]
+    ring
+  conv_lhs => rw [hsum, hdiag]
   ring
 
 /-- Determinants are unchanged by the diagonal gauge conjugation. -/
@@ -242,7 +309,13 @@ private theorem det_phase_conjugate {ι : Type*} [Fintype ι] [DecidableEq ι]
   calc
     (∏ i, star (u i)) * A.det * (∏ i, u i) =
         A.det * ((∏ i, star (u i)) * (∏ i, u i)) := by ring
-    _ = A.det := by rw [← Finset.prod_mul_distrib]; simp [hu]
+    _ = A.det := by
+      rw [← Finset.prod_mul_distrib]
+      have hp : (∏ i, star (u i) * u i) = 1 := by
+        calc
+          _ = ∏ _ : ι, (1 : ℂ) := Finset.prod_congr rfl (fun i _ ↦ hu i)
+          _ = 1 := by simp
+      rw [hp, mul_one]
 
 theorem wilsonDiracMatrix_det_gauge [∀ μ, NeZero (L μ)]
     (κ e₀ : ℝ) (A : NoncompactGaugeConfig L) (χ : Site4D L → ℝ) :
