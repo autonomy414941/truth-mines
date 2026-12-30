@@ -33,10 +33,10 @@ private def crossingSingleLinear (α : Fin 4) (b : Bool) :
   toFun v := Pi.single b v
   map_add' v w := by
     funext j
-    by_cases h : j=b <;> simp [Pi.single_apply,h]
+    by_cases h : j=b <;> simp [h]
   map_smul' r v := by
     funext j
-    by_cases h : j=b <;> simp [Pi.single_apply,h]
+    by_cases h : j=b <;> simp [h]
 
 /-- Fourier transform of the true independent pair of mean-zero
 crossing gradient Gaussians. -/
@@ -55,7 +55,7 @@ theorem crossingPairHaar_linear_fourier (α : Fin 4)
       ℓ v = ∑ j : Bool, ℓ₁ j (v j) := by
     have hv : v=∑ j : Bool, crossingSingleLinear α j (v j) := by
       funext j
-      simp [crossingSingleLinear,Pi.single_apply,Finset.sum_ite_eq']
+      simp [crossingSingleLinear,Pi.single_apply]
     nth_rw 1 [hv]
     rw [map_sum]
     rfl
@@ -132,7 +132,7 @@ theorem crossingPair_integral_neutralHalfKernel
       unfold g
       split_ifs
       · exact (hfi t).mul_const _
-      · exact integrable_zero
+      · exact integrable_zero _ _ _
     have he (v : Bool → TransverseZeroMean L α) :
         W v*neutralHalfKernel N r cut leftEnabled rightEnabled (fun i ↦ freq i v) A B =
           ∑ t, g t v := by
@@ -146,7 +146,7 @@ theorem crossingPair_integral_neutralHalfKernel
       · simp [ht]
     change (∫ v, W v*neutralHalfKernel N r cut leftEnabled rightEnabled (fun i ↦ freq i v) A B ∂ν) = _
     simp_rw [he]
-    rw [integral_finset_sum _ (fun t _ ↦ hg t)]
+    rw [integral_finsetSum _ (fun t _ ↦ hg t)]
     refine Finset.sum_congr rfl fun t _ ↦ ?_
     unfold g w
     by_cases ht : aggregateCharge N (firstCutFrequency cut) t=0

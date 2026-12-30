@@ -29,6 +29,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
+omit [∀ μ, NeZero (L μ)] in
 /-- Genuine backward axial shift in the existing slice chart. -/
 theorem sliceSite_unshift_axis (α : Fin 4) (t : ZMod (L α)) (u : TransverseSite L α) :
     unshiftSite ((axisSliceEquiv α).symm (t,u)) α =
@@ -52,7 +53,7 @@ theorem zeroScalarHalfLinks_crossing (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM 
       ((axisSliceEquiv α).symm ((if b then (M : ZMod (L α)) else 0),u),α) =
       (d.2.1 b).val u := by
   rw [zeroScalarHalfLinks,fullHalfCoulombLinks,sliceLinkField_axial,halvesToSliceData_axial_cross]
-  simp
+  simp [halvesToSliceData]
 
 /-- The actual supported staggered crossing rows. -/
 def staggeredCrossEnabled (α : Fin 4) (M : ℕ) (x : PosAxisSite (L := L) α M) : Bool :=
@@ -69,7 +70,7 @@ def staggeredCrossLinear (α : Fin 4) (M : ℕ) (e₀ : ℝ)
   map_add' a b := by
     by_cases h : (x.val α).val=1 <;> simp [h,Pi.add_apply,Submodule.coe_add] <;> ring
   map_smul' r a := by
-    by_cases h : (x.val α).val=1 <;> simp [h,Pi.smul_apply,Submodule.coe_smul,smul_eq_mul] <;> ring
+    by_cases h : (x.val α).val=1 <;> simp [h,Pi.smul_apply,smul_eq_mul] <;> ring
 
 theorem staggeredCrossCoefficient_actual_phase (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (e₀ : ℝ) (d : CoulombHalfProduct L α M) (h : NoncompactGaugeConfig L)
@@ -85,7 +86,7 @@ theorem staggeredCrossCoefficient_actual_phase (α : Fin 4) (M : ℕ) (hL : L α
   · have ht : x.val α=1 := by
       have he := ZMod.natCast_zmod_val (x.val α)
       rw [hfirst] at he
-      exact he.symm
+      simpa using he.symm
     have hbase : unshiftSite x.val α=(axisSliceEquiv α).symm (0,u) := by
       conv_lhs => rw [hx,ht,sliceSite_unshift_axis,sub_self]
     have hc : AxisCrossingLink α M (unshiftSite x.val α,α) := by
@@ -116,11 +117,12 @@ theorem staggeredCrossCoefficient_actual_phase (α : Fin 4) (M : ℕ) (hL : L α
         exact zeroScalarHalfLinks_crossing α M hL hM d true u
       rw [staggeredCrossCoefficient,ite_eq_right hfirst,ite_eq_left hlast]
       unfold phasedCutCoefficient signedCrossingCoefficient staggeredFirstCut staggeredCrossEnabled
-      simp only [hfirst,hlast,decide_true,decide_false,false_or,ite_true,ite_false,Complex.ofReal_neg]
+      simp only [hlast]
+      have hne : M ≠ 1 := by omega
       change -((1/2 : ℝ) : ℂ)*Complex.exp
         (((e₀*((zeroScalarHalfLinks α M hL hM d+h) (x.val,α)) : ℝ) : ℂ)*Complex.I) = _
       rw [Pi.add_apply,hB,hh _ hc,add_zero]
-      rfl
+      simp [hne,staggeredCrossLinear,hfirst,crossingCharacter,u]
     · simp [staggeredCrossCoefficient,phasedCutCoefficient,signedCrossingCoefficient,
         staggeredCrossEnabled,hfirst,hlast]
 
@@ -136,7 +138,10 @@ theorem wilsonCrossC_actual_phase (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2
   unfold phasedCutCoefficient signedCrossingCoefficient wilsonLeftEnabled
     staggeredCrossEnabled staggeredFirstCut wilsonFirstCut
   by_cases hfirst : (p.1.1 α).val=1 <;> by_cases hlast : (p.1.1 α).val=M <;>
-    by_cases hs : p.2.val<2 <;> simp [hfirst,hlast,hs,show 2≤p.2.val ∨ p.2.val<2 by omega] <;> ring
+    by_cases h2 : 2≤p.2.val <;> by_cases hs : p.2.val<2
+  all_goals try omega
+  all_goals simp [hfirst,hlast,h2,hs,staggeredFirstCut,show M≠1 by omega,show 1≠M by omega]
+  all_goals ring
 
 theorem wilsonCrossD_actual_phase (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (κ e₀ : ℝ) (d : CoulombHalfProduct L α M) (h : NoncompactGaugeConfig L)
@@ -148,6 +153,9 @@ theorem wilsonCrossD_actual_phase (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2
   unfold phasedCutCoefficient signedCrossingCoefficient wilsonRightEnabled
     staggeredCrossEnabled staggeredFirstCut wilsonFirstCut
   by_cases hfirst : (p.1.1 α).val=1 <;> by_cases hlast : (p.1.1 α).val=M <;>
-    by_cases hs : p.2.val<2 <;> simp [hfirst,hlast,hs,show 2≤p.2.val ∨ p.2.val<2 by omega] <;> ring
+    by_cases h2 : 2≤p.2.val <;> by_cases hs : p.2.val<2
+  all_goals try omega
+  all_goals simp [hfirst,hlast,h2,hs,staggeredFirstCut,show M≠1 by omega,show 1≠M by omega]
+  all_goals ring
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

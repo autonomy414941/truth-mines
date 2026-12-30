@@ -95,6 +95,7 @@ private theorem reflectSite_slice (α : Fin 4) (t : ZMod (L α)) (u : Transverse
       (axisSliceEquiv α).symm (1-t,u) j.val
     simp [axisReflectSite,j.property,axisSliceEquiv_transverse]
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem reflectPartner_slice_axial (α : Fin 4) (t : ZMod (L α)) (u : TransverseSite L α) :
     axisReflectPartner α ((axisSliceEquiv α).symm (t,u),α) =
       ((axisSliceEquiv α).symm (-t,u),α) := by
@@ -152,11 +153,16 @@ theorem fullHalfCoulombLinks_reflected_pos (α : Fin 4) (M : ℕ) (hL : L α=2*M
     simp only [axisReflectReal,axisReflectPartner,j.property,ite_false,reflectSite_slice]
     rw [halfCoulombLinks_spatial_neg,halfCoulombLinks_spatial_pos]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem axisReflectReal_add (α : Fin 4) (A B : NoncompactGaugeConfig L) :
     axisReflectReal α (A+B) = axisReflectReal α A + axisReflectReal α B := by
   funext p
-  by_cases h : p.2=α <;> simp [axisReflectReal,h] <;> abel
+  by_cases h : p.2=α
+  · simp [axisReflectReal,h]
+    abel
+  · simp [axisReflectReal,h]
 
+omit [∀ μ, NeZero (L μ)] in
 /-- The complex reflected links are exactly the exponentials of
 the reflected real potential. -/
 theorem axisReflectLinks_periodicLinks (α : Fin 4) (e₀ : ℝ) (A : NoncompactGaugeConfig L) :
