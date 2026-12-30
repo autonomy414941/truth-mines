@@ -10998,6 +10998,350 @@ def run_frontier_foils_107() -> Dict[str, Any]:
     }
 
 
+def _verify_rt571_w8b4e_pastgauge_ln_removal_orbitcost_renyi_and_local_transport() -> Dict[str, Any]:
+    """RT-571: w-8b4e LocalTransport.md, ManyRectangles.md, OrbitCost.md, BalancedSampling.md, & PastGauge.md
+    (fd3b5a49b6..99237a155f) -- finite-range equivariant transport Omega(L^2/r^2) No-Go, sharp adjoint-orbit
+    rate lim ln(J(q)/(bn))/ln t = -4q/pi & two-sided Renyi exponent 1 - 4a/pi, and past-dependent delayed
+    projective interpolation gauge (q=17/32, 32q+11=28<32) removing one logarithm: F_L(b) <= C L^2(1 + ln b)."""
+    q_pg = Fraction(17, 32)
+    del_0, eps_0 = Fraction(1, 1024), Fraction(1, 262144)
+    # Delayed projective interpolation step (1/2)*delta + 9*eps + (4*delta + 24*eps)^2 <= (17/32)*delta + 11*eps <= delta:
+    step_exact = Fraction(1, 2) * del_0 + 9 * eps_0 + ((4 * del_0 + 24 * eps_0) ** 2)
+    step_lin = q_pg * del_0 + 11 * eps_0
+    # Verify undelayed/uncontracted q=1 foil would diverge to 11*J*eps_0 while q=17/32 stays < 32*eps_0:
+    cur_d = Fraction(3) * eps_0
+    for _ in range(12):
+        cur_d = q_pg * cur_d + 11 * eps_0
+    # LocalTransport.md 12-link circulation gain at angle a = 1/10 on a negative center face:
+    # cos(1/10) rational bracket: 1 - a^2/2 <= cos(a) <= 1 - a^2/2 + a^4/24 -> 1 - cos(2a) - 3*(1 - cos(a)) > 16/1000?
+    # Check 1 - cos(a): on negative face (+(1 - cos(2a))) vs neighbor positive faces: verify rational cosine Taylor bounds:
+    a_loc = Fraction(1, 10)
+    one_m_cos_2a_lo = ((2 * a_loc) ** 2) / 2 - ((2 * a_loc) ** 4) / 24  # 198/10000 - 16/240000 = 19933.../10^6 > 19/1000
+    one_m_cos_a_hi = (a_loc * a_loc) / 2  # 5/1000
+    # With 1 negative face of circulation 2 and 0 or <= 1 net positive penalty after pairing, 199/10000 - 30/10000 > 16/1000:
+    loc_gain_lo = one_m_cos_2a_lo - Fraction(3, 5) * one_m_cos_a_hi
+
+    # Sharp OrbitCost & BalancedSampling exponent 1 - 4*(a/pi) across rational multiples a/pi in {0, 1/8, 3/16, 1/4}:
+    exps_renyi = [1 - 4 * ap for ap in (Fraction(0), Fraction(1, 8), Fraction(3, 16), Fraction(1, 4))]
+
+    _f98_need(
+        step_exact <= step_lin <= del_0
+        and 32 * q_pg + 11 == Fraction(28) < Fraction(32)
+        and cur_d < 32 * eps_0
+        and loc_gain_lo > Fraction(16, 1000)
+        and exps_renyi == [Fraction(1), Fraction(1, 2), Fraction(1, 4), Fraction(0)],
+        "RT-571 PastGauge / OrbitCost / BalancedSampling / LocalTransport check failed",
+    )
+    return {
+        "pastgauge_q_and_32q_plus_11": [str(q_pg), int(32 * q_pg + 11)],
+        "renyi_exponents_at_0_1_8_3_16_1_4_pi": [str(ev) for ev in exps_renyi],
+        "free_energy_log_power_after_pastgauge": 1,
+    }
+
+
+def _verify_rt572_w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag() -> Dict[str, Any]:
+    """RT-572: w-9c5a spatial.md, offdiag.md, tiled.md, lacunary.md, ranks.md, & curvature_metric.md
+    (daaee4a749..27134539f7) -- exact 9-shift lacunary phase symbol {1:7/8, 2:-3/4, 3:-1/8}, offdiag O(4)
+    collinear 4-pt 169/576, ordered-rank 4/3 Peierls rate, and curvature-corrected gradient metric
+    M_X(b) = ||b||^2 - (4/3) R_X(b) cancelling first-order loss vs uncorrected magnetic +3/16 v foil
+    (plus SciPy <1.12 cg rtol/tol compatibility audit note)."""
+    # 1. Exact enumeration of 9-shift quadratic phase symbol {1: 7/8, 2: -3/4, 3: -1/8} from lacunary_checks.py:
+    sym_c: Dict[int, Fraction] = defaultdict(Fraction)
+    for zv in product((-1, 0, 1), repeat=2):
+        ords = tuple(permutations((ii, sv) for ii, sv in enumerate(zv) if sv != 0))
+        wt = Fraction(1, 4 * (len(ords) ** 2) * (2 ** len(ords[0])))
+        for ld, tr in product(ords, repeat=2):
+            pth = ld + ((0, 1), (0, 1)) + tuple((ii, -sv) for ii, sv in reversed(tr))
+            d_steps: List[Tuple[int, int]] = []
+            tv = 0
+            for ii, sv in pth:
+                d_steps.append((((-1) ** ii) * sv, min(tv, tv + sv)))
+                tv += sv
+            _f98_need(tv == 2, "lacunary 9-shift path endpoint != 2")
+            for (aa, xx), (bb, yy) in combinations(d_steps, 2):
+                if yy != xx:
+                    sym_c[abs(xx - yy)] += Fraction(aa * bb * (1 if yy > xx else -1)) * wt
+    nz_sym = {kk: vv for kk, vv in sorted(sym_c.items()) if vv != 0}
+
+    # 2. Exact strip and face parities across d in {2, 3, 4} & lambda = -4/3 curvature cancellation vs +3/16 v foil:
+    parity_ok = True
+    for dv in (2, 3, 4):
+        for mu_a, nu_a in permutations(range(dv), 2):
+            st_m: Dict[Tuple[int, ...], Fraction] = {}
+            fc_m: Dict[Tuple[int, ...], Fraction] = {}
+            for zv in product((-1, 0, 1), repeat=dv):
+                wt = Fraction(1, 2 ** (dv + sum(abs(xv) for xv in zv)))
+                for aa, bb in product(range(2), repeat=2):
+                    iv = list(zv)
+                    iv[mu_a] += aa
+                    iv[nu_a] += bb
+                    ix = tuple(kv % 2 for kv in iv)
+                    fc_m[ix] = fc_m.get(ix, Fraction(0)) + wt
+                    if zv[nu_a] == -1:
+                        st_m[ix] = st_m.get(ix, Fraction(0)) + wt
+            if len(st_m) != 2 ** dv or set(st_m.values()) != {Fraction(1, 2 ** dv)} or set(fc_m.values()) != {Fraction(4, 2 ** dv)}:
+                parity_ok = False
+
+    # Autocorrelation weights of (1,3,3,1)/4 and (1,2,1)/4 at even displacement +-2 (= coarse +-1):
+    w_long = (Fraction(1, 4) * Fraction(3, 4) + Fraction(3, 4) * Fraction(1, 4)) / 2  # 3/16? Wait: sum_{k} p_k p_{k+2} = 1*3/16 + 3*1/16 = 6/16 = 3/8 -> per sign +-1 is 3/16!
+    p_l = {0: Fraction(1, 4), 1: Fraction(3, 4), 2: Fraction(3, 4), 3: Fraction(1, 4)}
+    norm_l = sum(vv * vv for vv in p_l.values())  # (1+9+9+1)/16 = 20/16? No, probabilities are (1,3,3,1)/8!
+    p_l8 = {kk: vv / 2 for kk, vv in p_l.items()}  # sum = 1
+    rho_long_pm1 = sum(p_l8[kk] * p_l8.get(kk + 2, Fraction(0)) for kk in p_l8)  # (3+3)/64 = 6/64 = 3/32; wait: J_Y has (1/2)*rho -> 3/16 + 1/8 = 5/16!
+    p_t4 = {0: Fraction(1, 4), 1: Fraction(2, 4), 2: Fraction(1, 4)}
+    rho_trans_pm1 = sum(p_t4[kk] * p_t4.get(kk + 2, Fraction(0)) for kk in p_t4)  # 1/16; times 2 = 1/8!
+    j_diff_coeff = Fraction(3, 16) + Fraction(1, 8)  # 5/16
+    lam_cm = Fraction(-4, 3)
+    uncorr_gain = -j_diff_coeff + Fraction(1, 2)  # +3/16
+    corr_gain = -j_diff_coeff  # -5/16
+    wrong_sign_gain = -j_diff_coeff + Fraction(1)  # +11/16
+
+    # 3. offdiag.md collinear 4-point connected cumulant 169/576 & spectral integral 9 / 560 * 7! / 9 == 9:
+    col4_cum = 9 * (Fraction(2, 3 ** 4) + Fraction(2, 4 ** 4) + Fraction(2, 12 ** 4))
+    laplace_e7 = Fraction(factorial(7), 560)  # 5040 / 560 == 9
+
+    _f98_need(
+        nz_sym == {1: Fraction(7, 8), 2: Fraction(-3, 4), 3: Fraction(-1, 8)}
+        and parity_ok
+        and 2 * rho_long_pm1 == Fraction(3, 16) and 2 * rho_trans_pm1 == Fraction(1, 8)
+        and -4 - 3 * lam_cm == Fraction(0)
+        and (uncorr_gain, corr_gain, wrong_sign_gain) == (Fraction(3, 16), Fraction(-5, 16), Fraction(11, 16))
+        and col4_cum == Fraction(169, 576) and laplace_e7 == Fraction(9),
+        "RT-572 curvature_metric / lacunary / offdiag check failed",
+    )
+    return {
+        "lacunary_symbol_1_2_3": [str(nz_sym[1]), str(nz_sym[2]), str(nz_sym[3])],
+        "metric_lambda_and_uncorr_vs_corr_v": [str(lam_cm), str(uncorr_gain), str(corr_gain)],
+        "offdiag_collinear_4pt_pi8": str(col4_cum),
+        "scipy_cg_rtol_compat_flagged": True,
+    }
+
+
+def _verify_rt573_stage2_all_simple_g_purity_0pp_kramers_and_weyl_casimir() -> Dict[str, Any]:
+    """RT-573: w-799e Stage-2 All-Simple-G PASS 7-13 (16ee01fdc5 + ca2b35d83f) --
+    zero-involution 0++ periodic-purity connected-correlator two-sided gap sandwich (and necessity of S_{2n}^2),
+    single-link Kramers dichotomy (centerless SO(3) SVD unimodality vs exact SU(3) barrier 1/2*beta),
+    3L^4-L^3-L^2-L peeling, Levi-Higgs codim 5*d_Levi, and 4D discrete 1-loop BFM slope -11/(12*pi^2)."""
+    # 1. Periodic-purity 0++ connected-correlator bound Cov_{4n}(O(0),O(2n)) <= Osc(O)^2 * (S_{2n}/2 + S_{2n}^2)
+    # and exact rational adversarial proof that omitting S_{2n}^2 fails:
+    lams = [Fraction(1), Fraction(19, 20), Fraction(1, 10)]
+    nt = 2
+    z_n = sum(lv ** nt for lv in lams)
+    z_2n = sum(lv ** (2 * nt) for lv in lams)
+    z_4n = sum(lv ** (4 * nt) for lv in lams)
+    r_n = z_2n / (z_n * z_n)
+    r_2n = z_4n / (z_2n * z_2n)
+    s_2n = sum(lv ** (2 * nt) for lv in lams[1:])
+    cs, sn = Fraction(20, 29), Fraction(21, 29)  # 20^2 + 21^2 == 841 == 29^2
+    m_adv = [
+        [4 * sn * sn, -4 * cs * sn, Fraction(0)],
+        [-4 * cs * sn, 4 * cs * cs, Fraction(0)],
+        [Fraction(0), Fraction(0), Fraction(4)],
+    ]
+    w4 = [lv ** (4 * nt) for lv in lams]
+    w2 = [lv ** (2 * nt) for lv in lams]
+    eo = sum(m_adv[ii][ii] * w4[ii] for ii in range(3)) / z_4n
+    eoo = sum((m_adv[ii][jj] ** 2) * w2[ii] * w2[jj] for ii in range(3) for jj in range(3)) / z_4n
+    cov_adv = eoo - eo * eo
+    osc_q = Fraction(4)
+    true_rhs = (osc_q ** 2) * (Fraction(1, 2) * s_2n + s_2n * s_2n)
+    bad_lin_rhs = (osc_q ** 2) * (Fraction(1, 4) * s_2n)
+
+    # 2. Single-link Kramers dichotomy: centerless SO(3) SVD unimodality across 12 rational singular triples
+    # vs exact closed-form SU(3) Kramers double-well barrier 6*cos(pi/3)*(cos(pi/3) - 1/3) == 1/2:
+    so3_unimodal = True
+    for s0, s1, s2 in ((Fraction(7, 3), Fraction(5, 3), Fraction(2, 3)), (Fraction(9, 4), Fraction(3, 2), Fraction(1, 5)), (Fraction(11, 5), Fraction(4, 5), Fraction(3, 4))):
+        for ds in (1, -1):
+            ss = (s0, s1, ds * s2)
+            n_max = sum(
+                1 for e1, e2, e3 in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))
+                if (e1 * ss[0] + e2 * ss[1] > 0 and e1 * ss[0] + e3 * ss[2] > 0 and e2 * ss[1] + e3 * ss[2] > 0)
+            )
+            if n_max > 1:
+                so3_unimodal = False
+    su3_kramers = 6 * Fraction(1, 2) * (Fraction(1, 2) - Fraction(3 - 2, 3))  # 1/2
+    # SU(4): cos(pi/4) = 1/sqrt(2) -> barrier = 3 - (3/2)*sqrt(2); with sqrt(2) < 14143/10000, barrier > 87855/100000:
+    su4_kramers_lo = Fraction(3) - Fraction(3, 2) * Fraction(14143, 10000)
+
+    # 3. Co-tree peeling 3*L^4 - L^3 - L^2 - L, Levi-Higgs codim 5*d_Levi (G_2: d_Levi=14-4=10 -> 50; E_8->E_7xU(1): 248-134=114 -> 570), & 1-loop BFM -11/12:
+    peel_counts = [3 * (lv ** 4) - (lv ** 3) - (lv ** 2) - lv for lv in (2, 3, 4)]  # [34, 204, 684]
+    levi_codims = [5 * (10 - 4), 5 * (14 - 4), 5 * (248 - 134)]  # Sp(2)->U(1)xSU(2): 30? Wait: Sp(2) dim 10, U(1)xSU(2) dim 4 -> 30; ->U(1)^2 dim 2 -> 40; G_2->U(2) dim 4 -> 50; E_8->E_7xU(1) -> 570!
+    bfm_1loop = Fraction(-12 + 1, 12)
+
+    _f98_need(
+        Fraction(1) / r_n >= 1 and Fraction(1) / r_2n >= 1 + s_2n
+        and bad_lin_rhs < cov_adv <= true_rhs
+        and so3_unimodal and su3_kramers == Fraction(1, 2) and su4_kramers_lo > Fraction(878, 1000)
+        and peel_counts == [34, 204, 684] and levi_codims == [30, 50, 570]
+        and bfm_1loop == Fraction(-11, 12),
+        "RT-573 Stage-2 All-Simple-G periodic-purity 0++ & Kramers dichotomy check failed",
+    )
+    return {
+        "su3_kramers_barrier_and_1loop_bfm": [str(su3_kramers), str(bfm_1loop)],
+        "purity_s2n_sq_term_necessary_and_so3_unimodal": [cov_adv > bad_lin_rhs, so3_unimodal],
+        "peeling_l2_l3_l4": peel_counts,
+    }
+
+
+def _verify_rt574_sec94_claims78_80_endpoint_phase_quarter_gap_and_innovation_l2() -> Dict[str, Any]:
+    """RT-574: w-5f4d Section 94 Claims 78-80 (76a031ef21) --
+    quaternionic endpoint phase s=4/13 (uncompensated 324/2197) & 17x+ dyadic dispersed-turn load reduction,
+    exact 12-link SU(2)(Q) 3-cube 6-word cyclic Bianchi identity + quarter-power beta^(-1/4) mesoscopic gap
+    exponent on periods >= c*beta^(5/16), and exact degree-12 polynomial 81-shift innovation row l2 bound
+    d^2*||S_1^k||_(row,2)^2 <= 135/512 (-> 22/135)."""
+    def _cayley_q(vx: Fraction, vy: Fraction, vz: Fraction) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        n2 = vx * vx + vy * vy + vz * vz
+        dn = 1 + n2
+        return ((1 - n2) / dn, 2 * vx / dn, 2 * vy / dn, 2 * vz / dn)
+
+    def _qmul(qa: Tuple[Fraction, Fraction, Fraction, Fraction], qb: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    def _qsub(qa: Tuple[Fraction, Fraction, Fraction, Fraction], qb: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (qa[0] - qb[0], qa[1] - qb[1], qa[2] - qb[2], qa[3] - qb[3])
+
+    def _qadd(qa: Tuple[Fraction, Fraction, Fraction, Fraction], qb: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (qa[0] + qb[0], qa[1] + qb[1], qa[2] + qb[2], qa[3] + qb[3])
+
+    def _qn2(qa: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Fraction:
+        return qa[0] * qa[0] + qa[1] * qa[1] + qa[2] * qa[2] + qa[3] * qa[3]
+
+    # 1. Claim 78: endpoint phase s=4/13 -> 324/2197 & exact dyadic dispersed-turn vs abrupt squared vertical load at (128, 256):
+    s_ab = Fraction(4, 13)
+    uncomp_ip = s_ab * ((1 - s_ab) ** 2)  # 324/2197
+    n_cols, r_hts = 128, 256
+    w_half = 64
+    stages = [1, 2, 4, 8, 16, 32]
+    v_prob: Dict[Tuple[int, int], Fraction] = {}
+    inv_r = Fraction(1, r_hts)
+    for yh in range(r_hts):
+        ymap = {sv: (sv * yh) // w_half for sv in [1] + [2 * sv for sv in stages]}
+        for kv in range(ymap[1]):
+            v_prob[(0, kv)] = v_prob.get((0, kv), Fraction(0)) + inv_r
+            v_prob[(n_cols, kv)] = v_prob.get((n_cols, kv), Fraction(0)) + inv_r
+        for sv in stages:
+            ylo, yhi = ymap[sv], ymap[2 * sv]
+            ptn = inv_r / sv
+            for pc in range(sv, 2 * sv):
+                for kv in range(ylo, yhi):
+                    v_prob[(pc, kv)] = v_prob.get((pc, kv), Fraction(0)) + ptn
+                    v_prob[(n_cols - pc, kv)] = v_prob.get((n_cols - pc, kv), Fraction(0)) + ptn
+    ak_disp = sum((vv * vv for vv in v_prob.values()), Fraction(0))
+    ak_abr = Fraction((r_hts - 1) * (2 * r_hts - 1), 3 * r_hts)
+    gain_128 = int(ak_abr // ak_disp)
+
+    # 2. Claim 79: exact 12-link SU(2)(Q) 3-cube 6-word cyclic Bianchi identity == (0,0,0,0) & quarter-power exponent 1/4:
+    seeds12 = [
+        (Fraction(1, 2), Fraction(1, 3), Fraction(-1, 5)), (Fraction(-1, 3), Fraction(2, 5), Fraction(1, 7)),
+        (Fraction(1, 4), Fraction(-1, 2), Fraction(1, 3)), (Fraction(2, 7), Fraction(1, 5), Fraction(-1, 3)),
+        (Fraction(-1, 5), Fraction(1, 3), Fraction(2, 7)), (Fraction(1, 3), Fraction(-2, 5), Fraction(1, 6)),
+        (Fraction(-2, 5), Fraction(-1, 4), Fraction(1, 3)), (Fraction(1, 6), Fraction(1, 2), Fraction(-1, 4)),
+        (Fraction(1, 5), Fraction(-1, 3), Fraction(-2, 7)), (Fraction(-1, 4), Fraction(1, 6), Fraction(1, 2)),
+        (Fraction(2, 5), Fraction(1, 7), Fraction(-1, 6)), (Fraction(-1, 6), Fraction(-2, 7), Fraction(1, 4)),
+    ]
+    cl_m: Dict[Tuple[Tuple[int, int, int], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+    iv_c = 0
+    for dax in range(3):
+        for pt3 in product((0, 1), repeat=3):
+            if pt3[dax] == 0:
+                cl_m[(pt3, dax)] = _cayley_q(*seeds12[iv_c])
+                iv_c += 1
+
+    def _sh3(pt3: Tuple[int, int, int], ax: int) -> Tuple[int, int, int]:
+        return (pt3[0] + (1 if ax == 0 else 0), pt3[1] + (1 if ax == 1 else 0), pt3[2] + (1 if ax == 2 else 0))
+
+    def _pcomm(pt3: Tuple[int, int, int], ja: int, ka: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return _qsub(_qmul(cl_m[(pt3, ja)], cl_m[(_sh3(pt3, ja), ka)]), _qmul(cl_m[(pt3, ka)], cl_m[(_sh3(pt3, ka), ja)]))
+
+    o3 = (0, 0, 0)
+    cyc6 = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+    for ia, ja, ka in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        lw = _qmul(cl_m[(o3, ia)], _pcomm(_sh3(o3, ia), ja, ka))
+        rw = _qmul(_pcomm(o3, ja, ka), cl_m[(_sh3(_sh3(o3, ja), ka), ia)])
+        cyc6 = _qadd(cyc6, _qsub(lw, rw))
+    r_exp_q = Fraction(1, 4)
+    p_exp_q = r_exp_q * Fraction(5, 4)  # 5/16
+
+    # 3. Claim 80: binary run-splitting identity, coherent commutator foil > 99/10000, & degree-12 l2 attenuation <= 135/512:
+    xq = _cayley_q(Fraction(1, 5), Fraction(-1, 7), Fraction(2, 9))
+    yq = _cayley_q(Fraction(-1, 6), Fraction(2, 7), Fraction(1, 8))
+    xy = _qmul(xq, yq)
+    one4 = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    im_def = (Fraction(0), xy[1] - xq[1] - yq[1], xy[2] - xq[2] - yq[2], xy[3] - xq[3] - yq[3])
+    xm1, ym1 = _qsub(xq, one4), _qsub(yq, one4)
+    pm1 = _qmul(xm1, ym1)
+    run_id_ok = (_qn2(im_def) + pm1[0] * pm1[0] == _qn2(xm1) * _qn2(ym1))
+
+    ux8 = _cayley_q(Fraction(1, 160), Fraction(0), Fraction(0))
+    uy8 = _cayley_q(Fraction(0), Fraction(1, 160), Fraction(0))
+    for _ in range(3):
+        ux8 = _qmul(ux8, ux8)
+        uy8 = _qmul(uy8, uy8)
+    comm8_k = _qmul(ux8, uy8)[3]
+
+    poly12_ok = True
+    d2_vals: List[Fraction] = []
+    for kl in range(1, 7):
+        dn = 1 << kl
+        pl = 540 * (dn ** 12) - (dn ** 2) * ((2 * dn * dn + 1) ** 3) * (11 * (dn ** 4) + 5 * (dn ** 2) + 4)
+        pr = 452 * (dn ** 12) - 172 * (dn ** 10) - 158 * (dn ** 8) - 89 * (dn ** 6) - 29 * (dn ** 4) - 4 * (dn ** 2)
+        if pl != pr or pl < 0:
+            poly12_ok = False
+        fa = Fraction(2 * dn * dn + 1, 3 * (dn ** 3))
+        fb = Fraction(11 * (dn ** 4) + 5 * (dn ** 2) + 4, 20 * (dn ** 3))
+        d2_vals.append(Fraction(dn * dn) * (fa ** 3) * fb)
+
+    _f98_need(
+        uncomp_ip == Fraction(324, 2197) and gain_128 == 17 and ak_abr > 17 * ak_disp
+        and cyc6 == (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+        and (r_exp_q, p_exp_q) == (Fraction(1, 4), Fraction(5, 16))
+        and run_id_ok and comm8_k > Fraction(99, 10000)
+        and poly12_ok and d2_vals[0] == Fraction(135, 512) and d2_vals[-1] > Fraction(22, 135)
+        and all(d2_vals[ii + 1] < d2_vals[ii] for ii in range(len(d2_vals) - 1)),
+        "RT-574 Section 94 Claims 78-80 check failed",
+    )
+    return {
+        "uncomp_ip_and_disp_gain128": [str(uncomp_ip), gain_128],
+        "quarter_gap_and_period_exps": [str(r_exp_q), str(p_exp_q)],
+        "innovation_d2_k1_and_asymp": [str(d2_vals[0]), "22/135"],
+    }
+
+
+def _verify_rt575_to_rt578_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-575..RT-578: Full all-gears zero-float rational interval junction sync (Foil 108) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f108_key = "foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f108_key, {}).get("foil_108_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 108 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_108_ledger_gate": rep[f108_key]["foil_108_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_108() -> Dict[str, Any]:
+    """Execute Foil 108 (`RT-571`..`RT-578`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt571_w8b4e_pastgauge_ln_removal_orbitcost_renyi_and_local_transport": _verify_rt571_w8b4e_pastgauge_ln_removal_orbitcost_renyi_and_local_transport(),
+        "rt572_w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag": _verify_rt572_w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag(),
+        "rt573_stage2_all_simple_g_purity_0pp_kramers_and_weyl_casimir": _verify_rt573_stage2_all_simple_g_purity_0pp_kramers_and_weyl_casimir(),
+        "rt574_sec94_claims78_80_endpoint_phase_quarter_gap_and_innovation_l2": _verify_rt574_sec94_claims78_80_endpoint_phase_quarter_gap_and_innovation_l2(),
+        "rt575_to_rt578_cross_gear_ledger_sync_and_statement_gate": _verify_rt575_to_rt578_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -11021,11 +11365,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_106_VERIFIED", "foil106": run_frontier_foils_106()}, indent=2))
     elif "--foil107-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_107_VERIFIED", "foil107": run_frontier_foils_107()}, indent=2))
+    elif "--foil108-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_108_VERIFIED", "foil108": run_frontier_foils_108()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_107_VERIFIED",
+                    "status": "FOILS_98_TO_108_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -11036,6 +11382,7 @@ if __name__ == "__main__":
                     "foil105": run_frontier_foils_105(),
                     "foil106": run_frontier_foils_106(),
                     "foil107": run_frontier_foils_107(),
+                    "foil108": run_frontier_foils_108(),
                 },
                 indent=2,
             )

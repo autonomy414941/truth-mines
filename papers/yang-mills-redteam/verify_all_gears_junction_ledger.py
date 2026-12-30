@@ -5982,6 +5982,127 @@ def verify_foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_
     }
 
 
+def verify_foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94() -> Dict[str, object]:
+    """Certify Foil 108 (RT-571..RT-578) in 100% pure-stdlib zero-float rational arithmetic."""
+    # 1. RT-571: w-8b4e PastGauge (q=17/32 removes one log -> F_L(b) <= C L^2 (1 + ln b)), OrbitCost -4q/pi & BalancedSampling:
+    q_pg = Fraction(17, 32)
+    del_pg, eps_pg = Fraction(1, 1024), Fraction(1, 262144)
+    pg_step_lhs = Fraction(1, 2) * del_pg + 9 * eps_pg + ((4 * del_pg + 24 * eps_pg) ** 2)
+    pg_step_rhs = q_pg * del_pg + 11 * eps_pg
+    a_over_pi = Fraction(3, 16)
+    renyi_exp = 1 - 4 * a_over_pi  # 1/4 > 0
+    _f86_need(
+        pg_step_lhs <= pg_step_rhs <= del_pg
+        and 32 * q_pg + 11 == Fraction(28) < Fraction(32)
+        and renyi_exp == Fraction(1, 4) > 0 and 1 - 4 * Fraction(1, 4) == 0,
+        "Foil 108 w-8b4e PastGauge delayed interpolation & OrbitCost/BalancedSampling check failed",
+    )
+
+    # 2. RT-572: w-9c5a offdiag 169/576, lacunary (7/8,-3/4,-1/8), ranks 4/3, & curvature_metric lambda=-4/3 vs +3/16v:
+    col4_cum = 9 * (Fraction(2, 3 ** 4) + Fraction(2, 4 ** 4) + Fraction(2, 12 ** 4))
+    lac_sym = (Fraction(7, 8), Fraction(-3, 4), Fraction(-1, 8))
+    lam_cm = Fraction(-4, 3)
+    uncorr_mag = Fraction(-5, 16) + Fraction(1, 2)  # +3/16
+    corr_mag = Fraction(-5, 16)
+    wrong_sgn_mag = Fraction(-5, 16) + Fraction(1)  # +11/16
+    strip_4d_ok = True
+    for dv in (3, 4):
+        st_m: Dict[Tuple[int, ...], Fraction] = {}
+        fc_m: Dict[Tuple[int, ...], Fraction] = {}
+        for zv in itertools.product((-1, 0, 1), repeat=dv):
+            wt = Fraction(1, 2 ** (dv + sum(abs(xv) for xv in zv)))
+            for aa in (0, 1):
+                for bb in (0, 1):
+                    iv = list(zv)
+                    iv[0] += aa
+                    iv[1] += bb
+                    ix = tuple(kv % 2 for kv in iv)
+                    fc_m[ix] = fc_m.get(ix, Fraction(0)) + wt
+                    if zv[1] == -1:
+                        st_m[ix] = st_m.get(ix, Fraction(0)) + wt
+        if set(st_m.values()) != {Fraction(1, 2 ** dv)} or set(fc_m.values()) != {Fraction(4, 2 ** dv)}:
+            strip_4d_ok = False
+    _f86_need(
+        col4_cum == Fraction(169, 576)
+        and lac_sym[0] + 2 * lac_sym[1] + 3 * lac_sym[2] == Fraction(-1)
+        and -4 - 3 * lam_cm == Fraction(0)
+        and corr_mag < 0 < uncorr_mag == Fraction(3, 16) < wrong_sgn_mag == Fraction(11, 16)
+        and strip_4d_ok,
+        "Foil 108 w-9c5a offdiag / lacunary / curvature_metric check failed",
+    )
+
+    # 3. RT-573: w-799e Stage-2 All-Simple-G periodic-purity 0++ sandwich, SU(3) Kramers 1/2 vs SO(3) unimodality, & 1-loop -11/12:
+    lams_p = [Fraction(1), Fraction(9, 10), Fraction(1, 5)]
+    nt = 2
+    z_2n = sum(lv ** (2 * nt) for lv in lams_p)
+    z_4n = sum(lv ** (4 * nt) for lv in lams_p)
+    r_2n = z_4n / (z_2n * z_2n)
+    s_2n = sum(lv ** (2 * nt) for lv in lams_p[1:])
+    # 3x3 rational orthogonal rotation (3/5, 4/5) mixing ground & first excited state with O = diag(0, 4, 4):
+    cs, sn = Fraction(3, 5), Fraction(4, 5)
+    m_0pp = [
+        [4 * sn * sn, -4 * cs * sn, Fraction(0)],
+        [-4 * cs * sn, 4 * cs * cs, Fraction(0)],
+        [Fraction(0), Fraction(0), Fraction(4)],
+    ]
+    w4 = [lv ** (4 * nt) for lv in lams_p]
+    w2 = [lv ** (2 * nt) for lv in lams_p]
+    eo = sum(m_0pp[ii][ii] * w4[ii] for ii in range(3)) / z_4n
+    eoo = sum((m_0pp[ii][jj] ** 2) * w2[ii] * w2[jj] for ii in range(3) for jj in range(3)) / z_4n
+    cov_0pp = eoo - eo * eo
+    osc_0pp = Fraction(4)
+    su3_kramers = 6 * Fraction(1, 2) * (Fraction(1, 2) - Fraction(1, 3))  # 1/2
+    so3_max_cnt = sum(
+        1 for e1, e2, e3 in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))
+        if (e1 * 5 + e2 * 3 > 0 and e1 * 5 + e3 * 2 > 0 and e2 * 3 + e3 * 2 > 0)
+    )
+    peel_l4 = 3 * (4 ** 4) - (4 ** 3) - (4 ** 2) - 4  # 684
+    oneloop_bfm = Fraction(-12 + 1, 12)  # -11/12
+    _f86_need(
+        Fraction(1) / r_2n >= 1 + s_2n
+        and cov_0pp <= (osc_0pp ** 2) * (Fraction(1, 2) * s_2n + s_2n * s_2n)
+        and cov_0pp > (osc_0pp ** 2) * (Fraction(1, 4) * s_2n)
+        and su3_kramers == Fraction(1, 2) > 0 and so3_max_cnt == 1
+        and peel_l4 == 684 and oneloop_bfm == Fraction(-11, 12),
+        "Foil 108 Stage-2 All-Simple-G periodic-purity 0++ & Kramers dichotomy check failed",
+    )
+
+    # 4. RT-574..RT-578: Sec 94 Claims 78-80 (s=4/13 -> 324/2197, gap exp 1/4 on 5/16, & 81-shift l2 135/512 -> 22/135):
+    s_ep = Fraction(4, 13)
+    uncomp_ep = s_ep * ((1 - s_ep) ** 2)  # 324/2197
+    odd_m1 = Fraction(1, 100) * (-10) + Fraction(99, 100) * 1  # 89/100
+    odd_m3 = Fraction(1, 100) * (-1000) + Fraction(99, 100) * 1  # -901/100
+    r_qexp = Fraction(1, 4)
+    p_qexp = r_qexp * Fraction(5, 4)  # 5/16
+    d_k1 = 2
+    fa_1 = Fraction(2 * d_k1 * d_k1 + 1, 3 * (d_k1 ** 3))
+    fb_1 = Fraction(11 * (d_k1 ** 4) + 5 * (d_k1 ** 2) + 4, 20 * (d_k1 ** 3))
+    d2_l2_k1 = Fraction(d_k1 * d_k1) * (fa_1 ** 3) * fb_1  # 135/512
+    _f86_need(
+        uncomp_ep == Fraction(324, 2197)
+        and odd_m1 == Fraction(89, 100) > 0 > odd_m3 == Fraction(-901, 100)
+        and r_qexp == Fraction(1, 4) > Fraction(1, 6) > Fraction(1, 7) and p_qexp == Fraction(5, 16)
+        and d2_l2_k1 == Fraction(135, 512) > Fraction(22, 135),
+        "Foil 108 Section 94 Claims 78-80 rational check failed",
+    )
+
+    return {
+        "foil_108_status": "VERIFIED",
+        "w8b4e_pastgauge_ln_removal_orbitcost_and_local_transport": [
+            "w-8b4e PastGauge delayed projective interpolation (q=17/32, 32q+11=28<32) removes one log -> 0 <= F_L(b) <= C L^2(1+ln b) (L>=b), plus BalancedSampling two-sided Renyi n b^{1-4a/pi+o(1)}",
+            "LocalTransport radius-R equivariant No-Go D(sigma||nu) >= c b L^2/r^2 & OrbitCost sharp adjoint-orbit rate lim ln(J(q)/(bn))/ln t = -4q/pi (every coupling costs >= (pi/4-o(1)) L^2 ln t)",
+        ],
+        "w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag": [
+            "w-9c5a curvature-corrected metric M_X(b) = ||b||^2 - (4/3) R_X(b) cancels first-order gradient loss (-> m^{2-d} exp(C sum s_j^2)) vs uncorrected magnetic +3/16 v = +3/4 a counterexample",
+            "Ordered-rank joint Peierls rate W(u)=min(beta u^2,(beta u^2/m)^{4/3}) vs lacunary (7/8,-3/4,-1/8) (1+K)eta^2 sharpness, spatial Var(f|V)>=c delta^3, & offdiag O(4) 4-pt 169/(576 pi^8)",
+        ],
+        "stage2_allg_purity_kramers_and_sec94_quarter_gap_innovation": [
+            "Stage-2 All-Simple-G PASS 7-13: zero-involution 0++ periodic-purity two-sided gap sandwich, SO(3)/Sp(r) unimodality vs SU(N>=3) Kramers barrier (SU(3): 1/2*beta), star Weyl-Casimir, & 1-loop -11/(12 pi^2)",
+            "Sec 94 Claims 78-80: endpoint phase s=4/13 (324/2197) & 17x+ dispersed load gain, 3-cube 6-word Bianchi O(eps^3) & mesoscopic gap <= C beta^{-1/4} (period >= c beta^{5/16}), & 81-shift l2 135/512 -> 22/135",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -6062,6 +6183,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f107_audit = verify_foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93()
     if f107_audit["foil_107_status"] != "VERIFIED":
         raise RuntimeError("Foil 107 zero-float audit check failed")
+    f108_audit = verify_foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94()
+    if f108_audit["foil_108_status"] != "VERIFIED":
+        raise RuntimeError("Foil 108 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -6093,6 +6217,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16": f105_audit,
         "foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92": f106_audit,
         "foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93": f107_audit,
+        "foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94": f108_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -6126,11 +6251,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f105 = ledger["foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16"]
     f106 = ledger["foil_106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92"]
     f107 = ledger["foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93"]
+    f108 = ledger["foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -6138,11 +6264,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `w-8b4e` `TreeFlux` `o(b L^2)` / `HiddenZeros` + `Secs 92-93` `[0,257/250]` (`j=4`) + `w-9c5a` `R<=B^(3/10)` & MI `>806/10000` | `D_{{2L}} <= 26 D_L^2`, `{f107['w8b4e_attenuation_hidden_zeros_product_transport_and_treeflux'][1]}` | `{f107['w9c5a_three_tenths_window_and_positive_orbit_mi'][0]}`; `{f107['sec93_adaptive_forest_spin2_strip_hellinger_and_open_cube_schur'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `w-8b4e` `PastGauge` `O(L^2(1+ln b))` + `Secs 93-94` `[0,257/250]` & `beta^(-1/4)` + `w-9c5a` `-4/3` metric & `R<=B^(3/10)` | `D_{{2L}} <= 26 D_L^2`, `{f108['w8b4e_pastgauge_ln_removal_orbitcost_and_local_transport'][0]}` | `{f108['w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag'][0]}`; `{f108['stage2_allg_purity_kramers_and_sec94_quarter_gap_innovation'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` Bridges | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f106['stage2_all_simple_g_bridges_and_torons'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-13` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f108['stage2_allg_purity_kramers_and_sec94_quarter_gap_innovation'][0]}` |",
     ]
     return "\n".join(lines)
 

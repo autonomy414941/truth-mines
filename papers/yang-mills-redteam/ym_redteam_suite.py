@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-107 (`RT-1`..`RT-570`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-108 (`RT-1`..`RT-578`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17890,8 +17890,9 @@ def _load_frontier_foils4():
             run_frontier_foils_105 as _f105,
             run_frontier_foils_106 as _f106,
             run_frontier_foils_107 as _f107,
+            run_frontier_foils_108 as _f108,
         )
-        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107
+        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17899,10 +17900,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -18806,11 +18807,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f42_140["all_xi_plaq_hessian_exact_err"] < 1e-14
     assert f42_140["c4_over_L_old_vs_codim1_improved"][1] < 0.50 * f42_140["c4_over_L_old_vs_codim1_improved"][0]
 
-    # Foil 43: Pre-Lean Claim 2 compact-psi0 C_c(B_5) L_{Z^4}-orthogonal repair h_NK_rig = 0.3895 < 1 (RT-141),
-    # species-equalized 4-link-word K_proj inscription + (47,93) Step A/B inherited closure (RT-142),
-    # Thm 26.2(2) b<=1.41 true-q_141 R>1 divergence & budget-overflow catch + r<=2 repair + Block-Cut Tree
-    # Character-Bridge Cumulant Factorization (RT-143), and sharp sqrt(3) 3-quat / 18 3-cube SU(2) Bianchi
-    # + continuous non-Abelian cone extremizer + pure-analytic Thm B S>1/30 + Radial-Tree-Gauge Gram (RT-144):
+    # Foil 43 (RT-141..RT-144):
     f43_141 = foil43["rt141_claim2_compact_psi0_repair"]
     f43_142 = foil43["rt142_equalized_kproj_and_47x93_stepA_closure"]
     f43_143 = foil43["rt143_thm26_2_divergence_catch_and_blockcut_cumulant"]
@@ -18830,13 +18827,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert max(f43_144["cone_prod_err_and_18_err"]) < 1e-11
     assert f43_144["thmB_action_floor_old_vs_sharp72"][1] > 0.034 > (1.0 / 30.0) > f43_144["thmB_action_floor_old_vs_sharp72"][0]
     assert f43_144["radial_tree_gram_gauge_err_and_rank"][0] < 1e-13 and f43_144["radial_tree_gram_gauge_err_and_rank"][1] == 4
-    # Foil 44: Wilson convolution square-root triad audit + non-flat volume-loss foil + D_4 8-spin star non-Wilson
-    # quartic remainder no-go (RT-145), Gear 3 synthesis combining all-E completion (.00822 / .00030 remaining budget)
-    # with ordered-letter Eq.(1) + 48-face interlaced-word disk chain 5/48 & sharp 3-copy L^2 + Nonempty-Odd MP/ODD
-    # residual closure at b <= 1.40 & 1.41 (RT-146), Thm 28.2 unseparated all-S reset-divisor catch (>= 2.502) +
-    # 24/24 direct sorted-interval integration checks + Undeleted-P Fractional-u Step B (c=2) closure beating k_u=0
-    # across all radii (RT-147), and 8x24 Bianchi-Stationarity 2/3 Refined Kato + exact -sin(t1|X|)sin(t3|Y|)
-    # bilinear-cap determinant + 34-tet 192-cost permutohedron c_2 tightening to M <= 27/200 = 0.1350 (RT-148):
+    # Foil 44 (RT-145..RT-148):
     f44_145 = foil44["rt145_wilson_root_triad_and_d4_quartic_nogo"]
     f44_146 = foil44["rt146_gear3_allE_ordered_letter_and_nonempty_odd_ledger"]
     f44_147 = foil44["rt147_thm28_2_divisor_catch_and_fractional_stepB_closure"]
@@ -18859,10 +18850,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f44_148["parseval_var_7_and_cap_det_err"][0] == "7/12" and f44_148["parseval_var_7_and_cap_det_err"][1] < 1e-14
     assert f44_148["permutohedron_tris_tets_and_cost"] == [44, 34, 192]
     assert f44_148["cw_one_plus_eps_m0100_m0135_m0136"][0] < 1.58 and f44_148["cw_one_plus_eps_m0100_m0135_m0136"][1] < (11.0 / 6.0) < f44_148["cw_one_plus_eps_m0100_m0135_m0136"][2]
-    # Foil 45: Gear 1 5-note triality audit + uncapped 96-link symbol & 1.62e10x 4x4 Gram global coercivity (RT-149),
-    # Gear 3 Whitehead 2-cuts + diluted pressure x=1.13 + 559 K_{2,2,2,2} Spinor==Wick orbits + 1.1421 two-copy (RT-150),
-    # 4D SU(2) 3/4-nat equipartition & coarse-collar entrance audit of retained-cut curved-V bounds (RT-151), and
-    # Pre-Lean Claim 2 audit + 2-zone finite-shell & 3-line discrete Agmon-Hardy R_cut=16/20 closure (RT-152):
+    # Foil 45 (RT-149..RT-152):
     f45_149 = foil45["rt149_gear1_triality_96link_8tri_and_sharp_coercivity"]
     f45_150 = foil45["rt150_gear3_whitehead_diluted_559orbits_and_11421"]
     f45_151 = foil45["rt151_equipartition_and_coarse_collar_entrance_audit"]
@@ -19716,8 +19704,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 107 suite assertion failed")
 
+    foil108 = run_frontier_foils_108()
+    if not (
+        foil108["rt571_w8b4e_pastgauge_ln_removal_orbitcost_renyi_and_local_transport"]["pastgauge_q_and_32q_plus_11"] == ["17/32", 28]
+        and foil108["rt572_w9c5a_curvature_metric_ranks_peierls_lacunary_and_offdiag"]["metric_lambda_and_uncorr_vs_corr_v"] == ["-4/3", "3/16", "-5/16"]
+        and foil108["rt573_stage2_all_simple_g_purity_0pp_kramers_and_weyl_casimir"]["su3_kramers_barrier_and_1loop_bfm"] == ["1/2", "-11/12"]
+        and foil108["rt574_sec94_claims78_80_endpoint_phase_quarter_gap_and_innovation_l2"]["quarter_gap_and_period_exps"] == ["1/4", "5/16"]
+        and foil108["rt575_to_rt578_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 108 suite assertion failed")
+
     return {
-        "status": "ALL_107_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_108_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19826,12 +19824,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16_audit": foil105,
         "foil106_all_simple_g_bridges_torons_allvol_b72_undiff_b17_and_sec92_audit": foil106,
         "foil107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93_audit": foil107,
+        "foil108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94_audit": foil108,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil107-only" in sys.argv[1:]:
+    if "--foil108-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_108_VERIFIED", "foil108": run_frontier_foils_108()}, indent=2))
+    elif "--foil107-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_107_VERIFIED", "foil107": run_frontier_foils_107()}, indent=2))
     elif "--foil106-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_106_VERIFIED", "foil106": run_frontier_foils_106()}, indent=2))
