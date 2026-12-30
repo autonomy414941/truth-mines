@@ -1,0 +1,212 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.Probability.VonMisesFisherPoincare.CircleSphere
+public import TruthMines.Core.Probability.VonMisesFisherBessel
+
+/-!
+# Uniform Poincare inequality for the von Mises–Fisher law on S³
+
+The exact normalized sphere tilt is disintegrated using the genuine
+polar chart. The lower-dimensional unit-circle Poincare estimate and
+the polar ground-state comparison yield the S² uniform inequality
+and then the S³ tilted inequality. The native vMF law is retained
+throughout and the tangential norm is the actual projected gradient.
+
+Theorem `vmf_four_poincare` is the uniform estimate of Lemma A1 of
+*The Yang–Mills Mass Gap from One Bound at One Scale* (Appendices C, D).
+-/
+
+@[expose] public section
+set_option autoImplicit false
+
+namespace TruthMines.Core.Probability.VonMisesFisher
+
+open Real Set Filter MeasureTheory intervalIntegral ProbabilityTheory
+open TruthMines.Core.MeasureTheory.SphereMeasure
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
+open TruthMines.Core.SphericalRotationalAverage
+open scoped RealInnerProductSpace Topology ProbabilityTheory
+
+noncomputable section
+
+local notation "E" => EuclideanSpace ℝ
+local notation "S" n => Metric.sphere (0 : E (Fin n)) 1
+
+theorem polarWeight_integral_pos (n : ℕ) (κ : ℝ) :
+    0 < ∫ θ in 0..Real.pi, polarWeight n κ θ := by
+  apply intervalIntegral.integral_pos Real.pi_pos (polarWeight_contDiff n κ).continuous.continuousOn
+  · intro θ hθ
+    exact mul_nonneg (pow_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hθ.1.le hθ.2) _) (Real.exp_pos _).le
+  · exact ⟨Real.pi / 2,⟨by positivity,by linarith [Real.pi_pos]⟩,
+      polarWeight_pos n κ ⟨by positivity,by linarith [Real.pi_pos]⟩⟩
+
+private theorem projection_axis_polar (n : ℕ) (κ θ : ℝ) (y : S (n+1)) :
+    projection (n+2) (κ • e0 (n+2)) (polarSphere (n+1) θ y) = κ * Real.cos θ := by
+  unfold projection
+  rw [real_inner_smul_left, real_inner_comm (e0 (n+2)), inner_e0]
+  rfl
+
+/-- Integral of a continuous observable under the native axial vMF tilt
+in the actual polar chart. The denominator is the integral of the
+unnormalized positive polar density. -/
+theorem integral_vmf_axis_polar (n : ℕ) (κ : ℝ) {G : S (n+2) → ℝ} (hG : Continuous G) :
+    (∫ x, G x ∂vmf (n+2) (κ • e0 (n+2))) =
+      (∫ θ in 0..Real.pi, polarWeight n κ θ *
+        (∫ y, G (polarSphere (n+1) θ y) ∂uniformSphere (E (Fin (n+1))))) /
+        (∫ θ in 0..Real.pi, polarWeight n κ θ) := by
+  let h := projection (n+2) (κ • e0 (n+2))
+  let μ := uniformSphere (E (Fin (n+2)))
+  let H : ℝ × S (n+1) → ℝ := fun p => G (polarSphere (n+1) p.1 p.2)
+  let A := polarAverage (uniformSphere (E (Fin (n+1)))) H
+  have hA : Continuous A := continuous_polarAverage _ (hG.comp (continuous_polarSphere _))
+  have hh : Continuous h := continuous_projection _ _
+  have hnorm : (∫ x, Real.exp (h x) ∂μ) =
+      (∫ θ in 0..Real.pi, polarWeight n κ θ) / wallisIntegral n := by
+    rw [integral_uniformSphere_polar n (Real.continuous_exp.comp hh)]
+    simp_rw [show ∀ θ y, h (polarSphere (n+1) θ y) = κ * Real.cos θ from
+      fun θ y => projection_axis_polar n κ θ y, integral_const]
+    simp only [measure_univ,ENNReal.toReal_one,one_smul]
+    rw [integral_uniformLatitude n (by fun_prop)]
+    rfl
+  have hnum : (∫ x, Real.exp (h x) * G x ∂μ) =
+      (∫ θ in 0..Real.pi, polarWeight n κ θ * A θ) / wallisIntegral n := by
+    rw [integral_uniformSphere_polar n ((Real.continuous_exp.comp hh).mul hG)]
+    simp_rw [show ∀ θ y, h (polarSphere (n+1) θ y) = κ * Real.cos θ from
+      fun θ y => projection_axis_polar n κ θ y,integral_const_mul]
+    rw [integral_uniformLatitude n ((Real.continuous_exp.comp
+      (continuous_const.mul Real.continuous_cos)).mul hA)]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro θ _
+    unfold polarWeight A polarAverage H
+    ring
+  change (∫ x, G x ∂μ.tilted h) = _
+  rw [MeasureTheory.integral_tilted]
+  simp only [smul_eq_mul]
+  have he :
+      (fun x => Real.exp (h x) / (∫ y, Real.exp (h y) ∂μ) * G x) =
+        fun x => (Real.exp (h x) * G x) / (∫ y, Real.exp (h y) ∂μ) := by
+    funext x; ring
+  rw [he,integral_div,hnorm,hnum]
+  field_simp [wallisIntegral_ne_zero n,(polarWeight_integral_pos n κ).ne']
+
+/-- One polar induction step: the unweighted Poincare estimate on the
+angular sphere implies the axial vMF estimate on the next sphere.
+The last two instances used below are the dimensions two and three. -/
+private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
+    (hprev : ∀ {g : E (Fin (n+2)) → ℝ}, ContDiff ℝ 1 g →
+      ((n : ℝ) + 1) *
+        (∫ y : S (n+2), (g y.1 - ∫ z : S (n+2), g z.1 ∂uniformSphere (E (Fin (n+2)))) ^ 2
+          ∂uniformSphere (E (Fin (n+2)))) ≤
+        ∫ y : S (n+2), roundGradientSq g y.1 ∂uniformSphere (E (Fin (n+2))))
+    {f : E (Fin (n+3)) → ℝ} (hf : ContDiff ℝ 1 f) :
+    ((n : ℝ) + 2) *
+      (∫ x : S (n+3),
+        (f x.1 - ∫ z : S (n+3), f z.1 ∂vmf (n+3) (κ • e0 (n+3))) ^ 2
+        ∂vmf (n+3) (κ • e0 (n+3))) ≤
+      ∫ x : S (n+3), roundGradientSq f x.1 ∂vmf (n+3) (κ • e0 (n+3)) := by
+  let μ := uniformSphere (E (Fin (n+2)))
+  let ν := vmf (n+3) (κ • e0 (n+3))
+  let m : ℝ := ∫ x : S (n+3), f x.1 ∂ν
+  let F : ℝ × S (n+2) → ℝ := fun p => f (polarPoint (n+2) p.1 p.2.1)
+  let F' : ℝ × S (n+2) → ℝ := fun p =>
+    inner ℝ (gradient f (polarPoint (n+2) p.1 p.2.1)) (polarRadialVector (n+2) p.1 p.2.1)
+  let G : ℝ × S (n+2) → ℝ := fun p => polarTransverseSq (n+2) f p.1 p.2.1
+  have hgc : Continuous (gradient f) := by
+    unfold gradient
+    exact (InnerProductSpace.toDual ℝ (E (Fin (n+3)))).symm.continuous.comp
+      (hf.continuous_fderiv (by norm_num))
+  have hp : Continuous (fun p : ℝ × S (n+2) => polarPoint (n+2) p.1 p.2.1) :=
+    (continuous_polarPoint _).comp (continuous_fst.prodMk
+      (continuous_subtype_val.comp continuous_snd))
+  have hpr : Continuous (fun p : ℝ × S (n+2) => polarRadialVector (n+2) p.1 p.2.1) :=
+    (continuous_polarRadialVector _).comp (continuous_fst.prodMk
+      (continuous_subtype_val.comp continuous_snd))
+  have hF : Continuous F := hf.continuous.comp hp
+  have hF' : Continuous F' := (hgc.comp hp).inner hpr
+  have hgt : Continuous (fun p : ℝ × S (n+2) => polarTransverseGradient (n+2) f p.1 p.2.1) :=
+    continuous_snd.comp ((continuous_splitCoord _).comp (hgc.comp hp))
+  have hG : Continuous G := (hgt.norm.pow 2).sub
+    ((hgt.inner (continuous_subtype_val.comp continuous_snd)).pow 2)
+  have hderiv : ∀ θ y, HasDerivAt (fun t => F (t,y)) (F' (θ,y)) θ := by
+    intro θ y
+    have h := (hf.differentiable (by norm_num) (polarPoint (n+2) θ y.1)).hasFDerivAt
+      .comp_hasDerivAt θ (hasDerivAt_polarPoint (n+2) θ y.1)
+    simpa only [F,F',inner_gradient_left] using h
+  have hleft : ∀ y z : S (n+2), F (0,y) = F (0,z) := by
+    intro y z; simp [F,polarPoint]
+  have hright : ∀ y z : S (n+2), F (Real.pi,y) = F (Real.pi,z) := by
+    intro y z; simp [F,polarPoint]
+  have hang : ∀ θ ∈ Ioo (0 : ℝ) Real.pi, ((n+1 : ℕ) : ℝ) *
+      polarAverage μ (fun p => (F p - polarAverage μ F p.1) ^ 2) θ ≤
+        Real.sin θ ^ 2 * polarAverage μ G θ := by
+    intro θ _
+    have htest : ContDiff ℝ 1 (polarAngularTest (n+2) f θ) := by
+      unfold polarAngularTest polarPoint joinCoord
+      exact hf.comp ((joinCoordCLM _).contDiff.comp
+        (contDiff_const.prodMk (contDiff_const.smul contDiff_id)))
+    have h := hprev htest
+    simp_rw [roundGradientSq_polarAngularTest (n+2) hf,integral_const_mul] at h
+    simpa only [polarAverage,F,G,μ,polarAngularTest,Nat.cast_succ] using h
+  have hmean0 : (∫ x : S (n+3), f x.1 - m ∂ν) = 0 := by
+    rw [integral_sub ((hf.continuous.comp continuous_subtype_val).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)) (integrable_const _),integral_const]
+    simp [m]
+  have hm' := integral_vmf_axis_polar (n+1) κ
+    ((hf.continuous.comp continuous_subtype_val).sub continuous_const : Continuous (fun x : S (n+3) => f x.1 - m))
+  rw [hmean0, eq_comm,div_eq_zero_iff] at hm'
+  have hmean : (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ *
+      (polarAverage μ F θ - m)) = 0 := by
+    rcases hm' with hm' | hbad
+    · simp only [polarSphere,F,polarAverage,μ] at *
+      convert hm' using 1
+      apply intervalIntegral.integral_congr
+      intro θ _
+      congr 1
+      rw [integral_sub ((hf.continuous.comp
+        ((continuous_polarPoint _).comp (continuous_const.prodMk continuous_subtype_val)))
+          .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)) (integrable_const _)]
+      simp
+    · exact ((polarWeight_integral_pos (n+1) κ).ne' hbad).elim
+  have hpoin := polar_product_poincare μ (n+1) κ (by omega) hF hF' hG hderiv
+    hleft hright hang hmean
+  have hV := integral_vmf_axis_polar (n+1) κ
+    (((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2 :
+      Continuous (fun x : S (n+3) => (f x.1-m)^2))
+  have hE := integral_vmf_axis_polar (n+1) κ
+    ((continuous_roundGradientSq hf).comp continuous_subtype_val)
+  have hEp : ∀ θ,
+      (∫ y : S (n+2), roundGradientSq f (polarSphere (n+2) θ y).1 ∂μ) =
+        polarAverage μ (fun p => F' p ^ 2) θ + polarAverage μ G θ := by
+    intro θ
+    simp_rw [polarSphere,roundGradientSq_polarPoint (n+2) hf,deriv_polarRadialTest (n+2) hf]
+    exact integral_add ((hF'.pow 2).comp (continuous_const.prodMk continuous_id)
+      |>.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      ((hG.comp (continuous_const.prodMk continuous_id))
+        .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  simp_rw [hEp] at hE
+  change ((n : ℝ) + 2) * (∫ x : S (n+3), (f x.1-m)^2 ∂ν) ≤
+    ∫ x : S (n+3), roundGradientSq f x.1 ∂ν
+  rw [hV,hE,← mul_div_assoc]
+  apply div_le_div_of_nonneg_right _ (polarWeight_integral_pos (n+1) κ).le
+  simpa only [polarAverage, F, μ,Nat.cast_succ, add_assoc, one_add_one_eq_two] using hpoin
+
+theorem uniformSphere_two_poincare {f : E (Fin 3) → ℝ} (hf : ContDiff ℝ 1 f) :
+    2 * (∫ x : S 3, (f x.1 - ∫ z : S 3, f z.1 ∂uniformSphere (E (Fin 3))) ^ 2
+      ∂uniformSphere (E (Fin 3))) ≤
+      ∫ x : S 3, roundGradientSq f x.1 ∂uniformSphere (E (Fin 3)) := by
+  have h := vmf_axis_poincare_step 0 0 (fun {g} hg => by
+    simpa using uniformCircle_poincare hg) hf
+  simpa [vmf_zero] using h
+
+theorem vmf_four_axis_poincare (κ : ℝ) {f : E (Fin 4) → ℝ} (hf : ContDiff ℝ 1 f) :
+    3 * (∫ x : S 4,
+      (f x.1 - ∫ z : S 4, f z.1 ∂vmf 4 (κ • e0 4)) ^ 2 ∂vmf 4 (κ • e0 4)) ≤
+      ∫ x : S 4, roundGradientSq f x.1 ∂vmf 4 (κ • e0 4) := by
+  have h := vmf_axis_poincare_step 1 κ (fun {g} hg => by
+    simpa using uniformSphere_two_poincare hg) hf
+  simpa using h
+
+end
+end TruthMines.Core.Probability.VonMisesFisher
