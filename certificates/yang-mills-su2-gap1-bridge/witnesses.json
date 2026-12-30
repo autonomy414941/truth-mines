@@ -1148,7 +1148,11 @@
       "m_P1B": 0,
       "m_OP1B": 9,
       "m_OP1B_lon": -1,
-      "cg_channels": [-3, 2, 0]
+      "cg_channels": [
+        -3,
+        2,
+        0
+      ]
     },
     "minimal_10face_double_crossing": {
       "m_O10": 4,
@@ -1210,10 +1214,26 @@
     "su3_det_sum_expected": 0,
     "orth5_bias_140_lo": "779/1000",
     "mgf_grid": [
-      ["1/2", "6", "1/3"],
-      ["7/5", "6", "1/2"],
-      ["5/2", "4", "1"],
-      ["10", "6", "2"]
+      [
+        "1/2",
+        "6",
+        "1/3"
+      ],
+      [
+        "7/5",
+        "6",
+        "1/2"
+      ],
+      [
+        "5/2",
+        "4",
+        "1"
+      ],
+      [
+        "10",
+        "6",
+        "2"
+      ]
     ]
   },
   "precrossover_broad_iv_green_parseval": {
@@ -1306,5 +1326,107 @@
     "steps_saved_2p18": 272,
     "b_sc": "119652/100000",
     "rp_foil_real_gap_lo": "76/100"
+  },
+  "all_parity_infinite_halfstrip_zero_decay": {
+    "r_strip": "161/250",
+    "v_min_L4": 256,
+    "odd_unshifted_foil_lo": "491/100",
+    "c_sec_hi": "184/10",
+    "c_rem_hi": "13/10",
+    "x40_per_site_hi": "31/10",
+    "x56_per_site_hi": "17/10",
+    "x100_per_site_hi": "66/100",
+    "x2500_per_site_hi": "13/1000",
+    "x6000_per_site_hi": "53/10000",
+    "r_cap": "816/1000",
+    "lam_disk": "11/4",
+    "cap_X57_5_per_site_hi": "3/2",
+    "cap_X100_per_site_hi": "85/100",
+    "cap_X2500_per_site_hi": "34/1000"
+  },
+  "bad_rung_trichotomy_mixed_flip_140": {
+    "lattice_L": 6,
+    "b_max": "7/5",
+    "a80_111": [
+      "1792/9",
+      "-512/9"
+    ],
+    "a80_112": [
+      "448",
+      "16"
+    ],
+    "a80_122": [
+      "1008",
+      "36"
+    ],
+    "a80_211": [
+      "468",
+      "36"
+    ],
+    "a80_zero_rung": [
+      "128",
+      "0"
+    ],
+    "a38_single_rung_bridge": [
+      "256",
+      "64"
+    ],
+    "s22_leaf_dims": {
+      "2": "4",
+      "3": "9",
+      "4": "16"
+    },
+    "mixed_badrung_sv_der_hi": "3/10000000000",
+    "w8c2f_onesided_residual": "3369/100000"
+  },
+  "conformal_twoloop_rim_5d_u1_obstructions": {
+    "k_twoloop": "51/121",
+    "ak_hi": "157/1000",
+    "pi_alpha_half_hi": "58357/100000",
+    "h_neg481_hi": "652/1000",
+    "h_zero_hi": "634/1000",
+    "h_073_hi": "620/1000",
+    "rho_xix": "980546/1000000",
+    "sr_xx_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        9,
+        13
+      ],
+      [
+        14,
+        15
+      ]
+    ],
+    "u1_strip_integral_lo": "230/1000",
+    "h_tent": "6/5",
+    "r_u1": "549/1000",
+    "d2n_u1_b8_lo": "105/1000",
+    "d_trigger": "1981/100000",
+    "nbits_X19_max": 3831,
+    "nbits_X57_5_max": 11763
   }
 }

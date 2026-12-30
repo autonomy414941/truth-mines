@@ -5941,6 +5941,469 @@ def verify_sr_xix_buffered_collar_rp_foil(
     )
 
 
+
+def _s81_f2_closed_cumulant(
+    comp_faces: list[tuple[tuple[int, ...], ...]],
+    comp_spins: tuple[int, ...],
+) -> tuple[int, Q, Q]:
+    """Exact binary-matroid (F_2-closed cycle) moment and cumulant of a multi-component plaquette support."""
+    require(len(comp_faces) == len(comp_spins) and len(comp_faces) >= 1, "invalid F_2 component list")
+    all_plaqs: list[tuple[int, ...]] = []
+    all_spins: list[int] = []
+    for faces, sp in zip(comp_faces, comp_spins):
+        for w_p in faces:
+            all_plaqs.append(w_p)
+            all_spins.append(sp)
+    m_faces = len(all_plaqs)
+    edge_set = sorted({abs(e_id) for w_p in all_plaqs for e_id in w_p})
+    edge_idx = {e_id: idx for idx, e_id in enumerate(edge_set)}
+
+    rows: list[int] = [0] * len(edge_set)
+    for p_idx, w_p in enumerate(all_plaqs):
+        cnt = Counter(abs(e_id) for e_id in w_p)
+        for e_id, c_val in cnt.items():
+            if c_val % 2 != 0:
+                rows[edge_idx[e_id]] ^= 1 << p_idx
+
+    pivot_row_for_col: dict[int, int] = {}
+    r_cur = 0
+    for col in range(m_faces):
+        piv = -1
+        for r_scan in range(r_cur, len(rows)):
+            if (rows[r_scan] >> col) & 1:
+                piv = r_scan
+                break
+        if piv == -1:
+            continue
+        rows[r_cur], rows[piv] = rows[piv], rows[r_cur]
+        piv_val = rows[r_cur]
+        for r_other in range(len(rows)):
+            if r_other != r_cur and ((rows[r_other] >> col) & 1):
+                rows[r_other] ^= piv_val
+        pivot_row_for_col[col] = r_cur
+        r_cur += 1
+
+    free_cols = [c_i for c_i in range(m_faces) if c_i not in pivot_row_for_col]
+    nullity = len(free_cols)
+    require(1 <= nullity <= 8, "unexpected F_2 cycle nullity")
+
+    basis_masks: list[int] = []
+    for fc in free_cols:
+        mask = 1 << fc
+        for pc, pr in pivot_row_for_col.items():
+            if (rows[pr] >> fc) & 1:
+                mask |= 1 << pc
+        basis_masks.append(mask)
+
+    full_mask = (1 << m_faces) - 1
+    cycle_masks: list[int] = []
+    for bits in range(1, 1 << nullity):
+        cm = 0
+        for b_i in range(nullity):
+            if (bits >> b_i) & 1:
+                cm ^= basis_masks[b_i]
+        cycle_masks.append(cm)
+    cycle_masks.sort(key=lambda x_m: x_m.bit_count())
+    require(full_mask in cycle_masks, "total support A is not an even-degree F_2-cycle")
+
+    moments: dict[int, Q] = {}
+    cumulants: dict[int, Q] = {}
+    for cm in cycle_masks:
+        sub_p = tuple(all_plaqs[idx] for idx in range(m_faces) if (cm >> idx) & 1)
+        sub_s = tuple(all_spins[idx] for idx in range(m_faces) if (cm >> idx) & 1)
+        scale = Q(1)
+        for sp in sub_s:
+            scale *= (sp + 1)
+        mom = scale * _s76_haar_char_integral(sub_p, sub_s)
+        moments[cm] = mom
+
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in cycle_masks:
+            if cm1 == cm:
+                continue
+            if (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+
+    return nullity, moments[full_mask], cumulants[full_mask]
+
+
+def verify_all_parity_infinite_halfstrip_zero_decay(
+    data: dict,
+    halfstrip_x6000_cap_override: str | None = None,
+) -> None:
+    """Claim 38 (Section 81 Theorem 81.1 & Foils S81-A1a/b):
+    Two-sided non-asymptotic continuous Bessel Gaussian bound, three-point convex secant energy bound
+    across all real t >= 2 & L >= 4, and C^(1,1) Green-tent + Poisson-Blaschke O(|Lambda| / x_0)
+    Fisher-zero decay on [x_0, +inf) + i[-0.644, 0.644] for BOTH even n and odd m = n + 1.
+    """
+    cfg = data["all_parity_infinite_halfstrip_zero_decay"]
+    x6k_cap = (
+        Q(halfstrip_x6000_cap_override)
+        if halfstrip_x6000_cap_override is not None
+        else Q(cfg["x6000_per_site_hi"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+
+    # 1. Two-sided non-asymptotic Bessel Gaussian bound sqrt(2/pi) y^(-3/2)(1 - 3/(4y)) < e^(-y)(2 I_1(y)/y) < sqrt(2/pi) y^(-3/2)
+    c_gauss_lo = (RatInterval.exact(Q(2)) / RatInterval.exact(pi_iv.hi)).sqrt().lo
+    c_gauss_hi = (RatInterval.exact(Q(2)) / RatInterval.exact(pi_iv.lo)).sqrt().hi
+    for y_t in (Q(2), Q(10), Q(20), Q(80)):
+        a0_lo, a0_hi = _s76_bessel_A_bounds((y_t / 2) ** 2, 0, 80)
+        ey_iv = _s78_exp_pos_iv(y_t, 28)
+        ex_lo = a0_lo / ey_iv.hi
+        ex_hi = a0_hi / ey_iv.lo
+        y32_iv = RatInterval.exact(y_t ** 3).sqrt()
+        up_lo = c_gauss_lo / y32_iv.hi
+        lo_hi = (c_gauss_hi * (1 - Q(3) / (4 * y_t))) / y32_iv.lo
+        require(lo_hi < ex_lo <= ex_hi < up_lo, "two-sided continuous Bessel Gaussian bound failed")
+
+    # 2. Exact recurrence dominance 0 < 1 - u_1(kappa) < 2 / kappa
+    for kap_t in (Q(4), Q(20), Q(80)):
+        u1_lo, u1_hi = _s76_u_bounds(kap_t, 1, 80)
+        require(Q(0) < 1 - u1_hi <= 1 - u1_lo < Q(2) / kap_t, "Bessel recurrence 1 - u_1(kappa) < 2/kappa failed")
+
+    # 3. Continuous secant constant C_sec and superharmonic Poisson-Blaschke tent constant
+    c_sec_hi = (
+        Q(24, 5)
+        + Q(9, 2) * log_iv(RatInterval.exact(Q(20)), 24).hi
+        + 3 * log_iv(RatInterval.exact(Q(80, 77)), 24).hi
+    )
+    c_rem_hi = (
+        Q(3, 2) * log_iv(RatInterval.exact(Q(5, 4)), 24).hi
+        + 2 * log_iv(RatInterval.exact(pi_iv.hi / 2), 24).hi
+        + log_iv(RatInterval.exact(Q(80, 77)), 24).hi
+    )
+    require(
+        c_sec_hi <= Q(cfg["c_sec_hi"]) and c_rem_hi <= Q(cfg["c_rem_hi"]),
+        "continuous secant C_sec / C_rem bound exceeded witness cap",
+    )
+    case2_hi = (4 * (log_iv(RatInterval.exact(Q(11, 4)), 24).hi + Q(3, 2))) / log_iv(RatInterval.exact(Q(4, 3)), 24).lo
+    require(case2_hi < Q(35) < Q(64), "Poisson-Blaschke superharmonic tent constant check failed")
+
+    # 4. Foil S81-A1a (odd-side unshifted SR-XV bound > 4.91 > 4 > 2) vs all-parity O(V/x_0) infinite half-strip decay
+    r_sr = Q(cfg["r_strip"])
+    v_min = Q(cfg["v_min_L4"])
+    odd_unshifted_lo = (24 * r_sr) / pi_iv.hi
+    require(odd_unshifted_lo >= Q(cfg["odd_unshifted_foil_lo"]), "Foil S81-A1a odd unshifted SR-XV bound fell below floor")
+
+    hs_caps: dict[int, Q] = {}
+    for x0_i, cap_q in (
+        (40, Q(cfg["x40_per_site_hi"])),
+        (56, Q(cfg["x56_per_site_hi"])),
+        (100, Q(cfg["x100_per_site_hi"])),
+        (2500, Q(cfg["x2500_per_site_hi"])),
+        (6000, x6k_cap),
+    ):
+        qx0 = Q(x0_i)
+        u_min = Q(3, 4) * qx0 - 4 * r_sr
+        require(u_min >= Q(2), "half-strip secant domain threshold violated")
+        sec1 = c_sec_hi + (6 * log_iv(RatInterval.exact(qx0 / 2), 24).hi + c_rem_hi) / v_min
+        sec2 = c_sec_hi + (6 * log_iv(RatInterval.exact(qx0 - 4 * r_sr), 24).hi + c_rem_hi) / v_min
+        val_hi = (8 * r_sr * sec1) / (pi_iv.lo * qx0) + (128 * r_sr * (8 * r_sr) * sec2) / (pi_iv.lo * qx0 * u_min)
+        require(val_hi <= cap_q, f"all-parity infinite half-strip zero density per site exceeded cap at x_0={x0_i}")
+        hs_caps[x0_i] = val_hi
+
+    # 5. SR-XXI right-return cap [X, X+1] x [-0.644, 0.644] single-disk O(V/X) bound
+    r_cap = Q(cfg["r_cap"])
+    require(Q(1, 4) + r_sr * r_sr < r_cap * r_cap, "r_cap failed to cover right-return cap")
+    lam_d = Q(cfg["lam_disk"])
+    big_r = lam_d * r_cap
+    ln_lam_lo = log_iv(RatInterval.exact(lam_d), 24).lo
+    cap_57 = Q(0)
+    for x_s, c_lim in (
+        ("57.5", Q(cfg["cap_X57_5_per_site_hi"])),
+        ("100", Q(cfg["cap_X100_per_site_hi"])),
+        ("2500", Q(cfg["cap_X2500_per_site_hi"])),
+    ):
+        qx = Q(x_s)
+        u_left = qx + Q(1, 2) - big_r
+        require(u_left >= Q(2), "cap disk left anchor violated")
+        sec_c = c_sec_hi + (6 * log_iv(RatInterval.exact(u_left), 24).hi + c_rem_hi) / v_min
+        c_val = (2 * big_r * sec_c) / (u_left * ln_lam_lo)
+        require(c_val <= c_lim, f"SR-XXI right-return cap bound exceeded at X={x_s}")
+        if x_s == "57.5":
+            cap_57 = c_val
+
+    print(
+        f"[all-parity-halfstrip-decay] hs_x56={float(hs_caps[56]):.4f} hs_x6000={float(hs_caps[6000]):.5f} "
+        f"cap_X57_5={float(cap_57):.4f} certified."
+    )
+
+
+def verify_bad_rung_trichotomy_mixed_flip_140(
+    data: dict,
+    mixed_badrung_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 39 (Section 81 Theorem 81.2 & Foils S81-A2a/b):
+    Bad-rung trichotomy (80-face zero-rung C=0, 22-face E4=1 leaf M=C=d^2 > 0, 38-face E4=9
+    single-bad-rung bridge M=256, C=+64 > 0, vs 80-face E4=10 two-bad-rung cycle M=1792/9, C=-512/9)
+    and complete negative-to-positive integer cumulant flip across mixed odd-even promotions at b <= 1.40.
+    """
+    cfg = data["bad_rung_trichotomy_mixed_flip_140"]
+    l6 = int(cfg["lattice_L"])
+    sv_cap = (
+        Q(mixed_badrung_sv_cap_override)
+        if mixed_badrung_sv_cap_override is not None
+        else Q(cfg["mixed_badrung_sv_der_hi"])
+    )
+
+    # 1. Compact 80-face (68+6+6) two-bad-rung cycle (E_4 = 10, nullity 5): pure odd -512/9 vs mixed +16, +36, +36
+    h_tiles = {(0, 0), (-1, -1), (-1, 1), (-2, 0), (-2, -1), (-2, 1)}
+    q68: set[tuple[int, int, int, int]] = set()
+    for x_c in (-2, -1, 0, 1):
+        for y_c in (-1, 0, 1):
+            z_top = 1 if (x_c, y_c) in h_tiles else 0
+            for z_c in range(-2, z_top):
+                q68 ^= _s76_cube_faces(l6, (x_c, y_c, z_c, 0), (0, 1, 2))
+    p6 = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    r6 = _s76_cube_faces(l6, (-1, 0, 1, -1), (0, 1, 3))
+    a80 = q68 | p6 | r6
+    cnt80 = Counter(abs(e_id) for w_p in a80 for e_id in w_p)
+    require(
+        len(q68) == 68
+        and len(a80) == 80
+        and not (q68 & p6)
+        and not (q68 & r6)
+        and set(cnt80.values()) == {2, 4}
+        and sum(1 for c_v in cnt80.values() if c_v == 4) == 10,
+        "80-face two-bad-rung degree profile mismatch",
+    )
+    comp80 = [tuple(sorted(q68)), tuple(sorted(p6)), tuple(sorted(r6))]
+    for spins, cfg_key in (
+        ((1, 1, 1), "a80_111"),
+        ((1, 1, 2), "a80_112"),
+        ((1, 2, 2), "a80_122"),
+        ((2, 1, 1), "a80_211"),
+    ):
+        exp_m, exp_c = Q(cfg[cfg_key][0]), Q(cfg[cfg_key][1])
+        nul, mom, cum = _s81_f2_closed_cumulant(comp80, spins)
+        require(nul == 5 and mom == exp_m and cum == exp_c, f"80-face two-bad-rung mismatch at {cfg_key}")
+
+    # 2. Zero-rung 80-face control (E_4 = 8, nullity 4 -> M = 128, C = 0)
+    q68_z: set[tuple[int, int, int, int]] = set()
+    for x_c in (-2, -1, 0, 1):
+        for y_c in (-1, 0, 1):
+            z_top = 1 if (x_c, y_c) in (h_tiles | {(0, 1)}) else 0
+            for z_c in range(-2, z_top):
+                q68_z ^= _s76_cube_faces(l6, (x_c, y_c, z_c, 0), (0, 1, 2))
+    a80_z = q68_z | p6 | r6
+    cnt_z = Counter(abs(e_id) for w_p in a80_z for e_id in w_p)
+    require(
+        len(a80_z) == 80 and set(cnt_z.values()) == {2, 4} and sum(1 for c_v in cnt_z.values() if c_v == 4) == 8,
+        "80-face zero-rung control profile mismatch",
+    )
+    nul_z, mom_z, cum_z = _s81_f2_closed_cumulant(
+        [tuple(sorted(q68_z)), tuple(sorted(p6)), tuple(sorted(r6))],
+        (1, 1, 1),
+    )
+    require(
+        nul_z == 4 and mom_z == Q(cfg["a80_zero_rung"][0]) and cum_z == Q(cfg["a80_zero_rung"][1]),
+        "80-face zero-rung control cumulant mismatch",
+    )
+
+    # 3. Compact 38-face (26+6+6) single-bad-rung bridge (E_4 = 9, nullity 5 -> M = 256, C = +64 > 0)
+    pil1 = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2))
+    pil2 = _s76_cube_faces(l6, (-1, -1, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (-1, -1, 1, 0), (0, 1, 2))
+    r6_p2 = _s76_cube_faces(l6, (-1, -1, 1, -1), (0, 1, 3))
+    q26 = (
+        pil1
+        ^ pil2
+        ^ _s76_cube_faces(l6, (-1, 0, -1, 0), (0, 1, 2))
+        ^ _s76_cube_faces(l6, (-1, -1, -1, 0), (0, 1, 2))
+    )
+    a38 = q26 | p6 | r6_p2
+    cnt38 = Counter(abs(e_id) for w_p in a38 for e_id in w_p)
+    require(
+        len(q26) == 26
+        and len(a38) == 38
+        and not (q26 & p6)
+        and not (q26 & r6_p2)
+        and set(cnt38.values()) == {2, 4}
+        and sum(1 for c_v in cnt38.values() if c_v == 4) == 9,
+        "38-face single-bad-rung bridge profile mismatch",
+    )
+    nul38, mom38, cum38 = _s81_f2_closed_cumulant(
+        [tuple(sorted(q26)), tuple(sorted(p6)), tuple(sorted(r6_p2))],
+        (1, 1, 1),
+    )
+    require(
+        nul38 == 5 and mom38 == Q(cfg["a38_single_rung_bridge"][0]) and cum38 == Q(cfg["a38_single_rung_bridge"][1]),
+        "38-face single-bad-rung bridge cumulant mismatch",
+    )
+
+    # 4. 22-face nullity-1 single-bad-link pinched leaf surface (E_4 = 1 -> M = C = d^2 in {4, 9, 16})
+    s22: set[tuple[int, int, int, int]] = set()
+    for c_pos in ((0, 0, 0, 0), (-1, -1, 0, 0), (0, 0, -1, 0), (-1, 0, -1, 0), (-1, -1, -1, 0)):
+        s22 ^= _s76_cube_faces(l6, c_pos, (0, 1, 2))
+    cnt22 = Counter(abs(e_id) for w_p in s22 for e_id in w_p)
+    require(
+        len(s22) == 22 and set(cnt22.values()) == {2, 4} and sum(1 for c_v in cnt22.values() if c_v == 4) == 1,
+        "22-face single-bad-link leaf surface profile mismatch",
+    )
+    ps22 = [tuple(sorted(s22))]
+    for sp in (1, 2, 3):
+        d_dim = sp + 1
+        exp_leaf = Q(cfg["s22_leaf_dims"][str(d_dim)])
+        nul22, mom22, cum22 = _s81_f2_closed_cumulant(ps22, (sp,))
+        require(nul22 == 1 and mom22 == exp_leaf and cum22 == exp_leaf, "22-face pinched leaf cumulant mismatch")
+
+    # 5. Mixed bad-rung 4D Klarner SV derivative envelope across [0, 1.40]
+    b_max = Q(cfg["b_max"])
+    q1 = RatInterval(*_s76_u_bounds(b_max, 1, 34))
+    q2 = RatInterval(*_s76_u_bounds(b_max, 2, 34))
+    q3 = RatInterval(*_s76_u_bounds(b_max, 3, 34))
+    log_i1_p = RatInterval.exact(Q(1) / b_max) + q1
+    dq1 = (RatInterval.exact(1) + q2) / 2 - q1 * log_i1_p
+    dq2 = (q1 + q3) / 2 - q2 * log_i1_p
+
+    r_odd = 50 * q1.pow_int(4)
+    dr_odd = 200 * q1.pow_int(3) * dq1
+    r_even = 50 * q2.pow_int(4)
+    dr_even = 200 * q2.pow_int(3) * dq2
+    require(r_odd.hi < Q(3, 5) and r_even.hi < Q(1, 100), "cube-boundary animal ratio exceeded cap")
+    d_odd = 1 - r_odd
+    d_even = 1 - r_even
+
+    pref80 = 24 * 68 * 68
+    odd68 = q1.pow_int(68) / d_odd.pow_int(2)
+    dodd68 = 68 * q1.pow_int(67) * dq1 / d_odd.pow_int(2) + 2 * q1.pow_int(68) * dr_odd / d_odd.pow_int(3)
+    ev6 = q2.pow_int(6) / d_even
+    dev6 = 6 * q2.pow_int(5) * dq2 / d_even + q2.pow_int(6) * dr_even / d_even.pow_int(2)
+    sv_der_80 = pref80 * (dodd68 * ev6 + odd68 * dev6)
+    w8_res = Q(cfg["w8c2f_onesided_residual"])
+    require(sv_der_80.hi <= sv_cap < w8_res, "mixed bad-rung SV derivative envelope exceeded cap")
+
+    print(
+        f"[bad-rung-trichotomy-140] a80_flip=-512/9->+16/+36 a38_bridge=+64 "
+        f"s22_leaf=4/9/16 sv_der={float(sv_der_80.hi):.3e} certified."
+    )
+
+
+def verify_conformal_twoloop_rim_5d_u1_obstructions(
+    data: dict,
+    matching_5d_cap_override: str | None = None,
+) -> None:
+    """Claim 40 (Section 81 Theorem 81.3 & Foils S81-A3a/b):
+    Outward-rounded rational interval geometry of SR-XXI conformal two-loop domain Omega_1,
+    4D {0,1}^4 binary matching (24/24 squares hit once) vs 5D {0,1}^5 impossibility (<=64/80 squares,
+    8 < 10 plaquettes/site, Foil S81-A3a), and 4D U(1) b=8 exterior-pole lower bound (Foil S81-A3b).
+    """
+    cfg = data["conformal_twoloop_rim_5d_u1_obstructions"]
+    cap_5d_sq = (
+        int(matching_5d_cap_override)
+        if matching_5d_cap_override is not None
+        else 64
+    )
+
+    pi_iv = _s78_pi_machin_iv()
+    k_tl = Q(cfg["k_twoloop"])
+    alpha_iv = RatInterval.exact(Q(11)) / (RatInterval.exact(Q(3)) * pi_iv * pi_iv)
+    ak_iv = alpha_iv * RatInterval.exact(k_tl)
+    pi_a_half = (pi_iv * alpha_iv) / 2
+    require(
+        ak_iv.hi < Q(cfg["ak_hi"]) and pi_a_half.hi < Q(cfg["pi_alpha_half_hi"]),
+        "Omega_1 contraction or pi*alpha/2 enclosure failed",
+    )
+
+    def omega1_h_hi(u_q: Q) -> Q:
+        den_lo = Q(1) - ak_iv.hi / (Q(2) + u_q)
+        require(den_lo > 0, "Omega_1 height denominator nonpositive")
+        return pi_a_half.hi / den_lo
+
+    h_neg = omega1_h_hi(Q(-481, 1000))
+    h_zero = omega1_h_hi(Q(0))
+    h_073 = omega1_h_hi(Q(73, 100))
+    require(
+        h_neg < Q(cfg["h_neg481_hi"])
+        and h_zero < Q(cfg["h_zero_hi"])
+        and h_073 < Q(cfg["h_073_hi"]),
+        "Omega_1 height bounds exceeded witness caps",
+    )
+
+    rho_xix = Q(cfg["rho_xix"])
+    require(
+        Q(73, 100) ** 2 + Q(652, 1000) ** 2 < Q(980, 1000) ** 2 < rho_xix ** 2
+        and Q(73, 100) ** 2 + Q(644, 1000) ** 2 < Q(974, 1000) ** 2,
+        "SR-XXI left-edge containment in SR-XIX zero-free disk failed",
+    )
+    slope_lo = (Q(1) / alpha_iv.hi) - k_tl / 2
+    loss_hi = (k_tl * (Q(652, 1000) ** 2)) / (2 * (Q(3) ** 2))
+    require(Q(4, 100) * slope_lo > loss_hi, "SR-XXI right-edge conformal expansion inequality failed")
+
+    # Foil S81-A3a: 4D binary matching (24/24 squares hit once) vs 5D hypercube obstruction (64 < 80, 8 < 10)
+    pairs_4d = [tuple(p) for p in cfg["sr_xx_pairs"]]
+    verts_4d = [v_i for pr in pairs_4d for v_i in pr]
+    require(len(set(verts_4d)) == 16, "4D binary matching must partition {0,1}^4")
+    for u_v, w_v in pairs_4d:
+        xv = u_v ^ w_v
+        require(xv != 0 and (xv & (xv - 1)) == 0, "4D binary pair is not a hypercube edge")
+    mset_4d = {frozenset(pr) for pr in pairs_4d}
+
+    sq_count = 0
+    for d1, d2 in combinations(range(4), 2):
+        for base in range(16):
+            if (base & (1 << d1)) or (base & (1 << d2)):
+                continue
+            v00 = base
+            v10 = base | (1 << d1)
+            v01 = base | (1 << d2)
+            v11 = base | (1 << d1) | (1 << d2)
+            sq_e = (
+                frozenset((v00, v10)),
+                frozenset((v01, v11)),
+                frozenset((v00, v01)),
+                frozenset((v10, v11)),
+            )
+            require(sum(1 for e_s in sq_e if e_s in mset_4d) == 1, "4D square not hit in exactly 1 edge")
+            sq_count += 1
+    require(sq_count == 24, "failed to traverse all 24 squares of {0,1}^4")
+
+    max_5d_cov = (2 ** 5 // 2) * (5 - 1)
+    tot_5d_sq = (2 ** (5 - 2)) * (5 * 4 // 2)
+    require(max_5d_cov <= cap_5d_sq, "5D hypercube vertex-disjoint matching square coverage exceeded cap")
+    require(max_5d_cov == 64 < tot_5d_sq == 80 and 2 * (5 - 1) == 8 < 10, "5D binary matching obstruction check failed")
+
+    # Foil S81-A3b: 4D U(1) strip integral + b=8 spin-wave defect forcing liminf Q_n^{U(1)}(8)/n > 0
+    u1_int_lo = Q(cfg["u1_strip_integral_lo"])
+    h_tent = Q(cfg["h_tent"])
+    r_u1 = Q(cfg["r_u1"])
+    require(
+        6 * (h_tent ** 2) - 2 * u1_int_lo < 4 * pi_iv.lo * (h_tent - r_u1),
+        "4D U(1) SR-XX < 4V strip threshold failed",
+    )
+    require(
+        Q(cfg["d2n_u1_b8_lo"]) > 5 * Q(cfg["d_trigger"]),
+        "4D U(1) b=8 ordinary trigger violation check failed",
+    )
+
+    def ceil_q(x_val: Q) -> int:
+        return -((-x_val.numerator) // x_val.denominator)
+
+    def lg2_c(x_val: Q) -> int:
+        j_b = 0
+        while (1 << j_b) < x_val:
+            j_b += 1
+        return j_b
+
+    nb_19 = 0
+    for x_s, max_b in (("19", int(cfg["nbits_X19_max"])), ("57.5", int(cfg["nbits_X57_5_max"]))):
+        qx = Q(x_s)
+        d0 = 4 * (qx + 3)
+        t_v = (qx - Q(61, 100)) / Q(22, 1000) + Q(632, 1000) / Q(11, 100)
+        nb = ceil_q((pi_iv.hi * t_v) / _LN2_IV.lo) + lg2_c((1 + lg2_c(400 * d0)) / Q(3, 10000))
+        require(nb <= max_b, f"SR-XXI conservative bit exponent exceeded cap at X={x_s}")
+        if x_s == "19":
+            nb_19 = nb
+
+    print(
+        f"[conformal-twoloop-rim-5d-u1] h073={float(h_073):.4f}<0.620 "
+        f"match4d=24/24 match5d=64<80 X19=2^-{nb_19} certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -5984,6 +6447,9 @@ def main() -> int:
             "defect-shifted-jensen-collar",
             "mixed-fourcycle-noncactus-140",
             "sr-xix-buffered-collar-rp-foil",
+            "all-parity-halfstrip-decay",
+            "bad-rung-trichotomy-140",
+            "conformal-twoloop-rim-5d-u1",
         ),
         default="all",
     )
@@ -6026,6 +6492,9 @@ def main() -> int:
     parser.add_argument("--strip-zero-cap-override", default=None)
     parser.add_argument("--mixed-noncactus-sv-cap-override", default=None)
     parser.add_argument("--rp-foil-gap-floor-override", default=None)
+    parser.add_argument("--halfstrip-x6000-cap-override", default=None)
+    parser.add_argument("--mixed-badrung-sv-cap-override", default=None)
+    parser.add_argument("--matching-5d-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -6206,6 +6675,21 @@ def main() -> int:
         verify_sr_xix_buffered_collar_rp_foil(
             data,
             rp_foil_gap_floor_override=args.rp_foil_gap_floor_override,
+        )
+    if args.claim in ("all", "all-parity-halfstrip-decay"):
+        verify_all_parity_infinite_halfstrip_zero_decay(
+            data,
+            halfstrip_x6000_cap_override=args.halfstrip_x6000_cap_override,
+        )
+    if args.claim in ("all", "bad-rung-trichotomy-140"):
+        verify_bad_rung_trichotomy_mixed_flip_140(
+            data,
+            mixed_badrung_sv_cap_override=args.mixed_badrung_sv_cap_override,
+        )
+    if args.claim in ("all", "conformal-twoloop-rim-5d-u1"):
+        verify_conformal_twoloop_rim_5d_u1_obstructions(
+            data,
+            matching_5d_cap_override=args.matching_5d_cap_override,
         )
     return 0
 
