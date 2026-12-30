@@ -1,16 +1,16 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.KernelLengths
-public import TruthMines.Results.AvramovComplexityCodepth.TopTerm
-public import TruthMines.Results.AvramovComplexityCodepth.KoszulGrade
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.KernelLengths
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.TopTerm
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.KoszulGrade
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -194,16 +194,7 @@ theorem cut_product_inequality (G : MaximalGenerators R) (X : FiniteMod R) (c : 
   have hz := homologyIter_zero G.complex.obj (fun j => (stateAt X D j).obj) (stateMap X D)
     (-(ns.sum:ℤ)) G.e c hc G.complex.zero
     (fun j hj => G.complex_zero_lower j (by omega)) hh
-    (fun j => by
-      rw [← G.generates, Ideal.span_le]
-      rintro _ ⟨k,rfl⟩
-      let v := Pi.basisFun R (Fin G.e) k
-      have h := (G.complexHomotopy v).homologyMap_eq j
-      rw [homologyMap_scalar, homologyMap_zero, G.covector_basis k] at h
-      apply Module.mem_annihilator.mpr
-      intro z
-      have he := congrArg (fun f : G.complex.obj.homology j ⟶ _ => f.hom z) h
-      simpa [ModuleCat.hom_smul] using he)
+    G.complex_homology_annihilated
     (fun j k => by
       letI := tailProduct_free X (stateAfter X D j).1 (stateAfter_free X D unit_free j)
         (stateAfter X D j).2 k
@@ -213,4 +204,4 @@ theorem cut_product_inequality (G : MaximalGenerators R) (X : FiniteMod R) (c : 
       exact maximalImage_comp (stepMap_maximal X _ (stateAfter_minimal X D unit_minimal j) k) _)
   exact (initial_length_lower G X ns).trans (ghost_length_bound G X D (c+1) hn.symm _ hz)
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

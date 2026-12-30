@@ -1,16 +1,16 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.GhostFiltration
-public import TruthMines.Results.AvramovComplexityCodepth.MaximalImage
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.GhostFiltration
+public import TruthMines.Core.RingTheory.LocalHomological.MaximalImage
 public import Mathlib.Data.Int.Interval
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -119,4 +119,4 @@ theorem homologyIter_zero (K : Cpx R) (L : ℕ → Cpx R) (f : ∀ j, L j ⟶ L 
       exact hi.elim (hlower i) (hupper i))
     (fun i hi => by simp only [Finset.mem_Icc] at hi; omega) z hlast
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

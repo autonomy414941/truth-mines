@@ -10,7 +10,7 @@ namespace TruthMines.Results.CanonicalBettiPrefix
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing AugAlg
+open CategoryTheory CategoryTheory.MonoidalCategory ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing AugAlg
 open scoped TensorProduct
 
 variable (A B : AugAlg)
@@ -156,25 +156,11 @@ theorem extMap_right_radical {M M' : ModuleCat A} {N N' : ModuleCat B}
 theorem radical_map_residue_zero (R : AugAlg) {M N : ModuleCat R} (f : M ⟶ N)
     (hf : ∀ x, f x ∈ maximalIdeal R • (⊤ : Submodule R N)) :
     (FiniteMod.residueTensor (R:=R)).map f = 0 := by
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  induction z using TensorProduct.induction_on with
-  | zero => exact map_zero _
-  | tmul a x =>
-    change a ⊗ₜ[R] f x = 0
-    have h := hf x
-    rw [← LinearMap.ker_tensorProductMk] at h
-    change (1:ResidueField R) ⊗ₜ[R] f x = 0 at h
-    obtain ⟨r,hr⟩ := residue_surjective a
-    rw [← hr]
-    rw [← IsLocalRing.ResidueField.algebraMap_eq, ← mul_one (algebraMap R (ResidueField R) r), ← Algebra.smul_def]
-    rw [← TensorProduct.smul_tmul',h,smul_zero]
-  | add z w hz hw =>
-    change ((FiniteMod.residueTensor (R:=R)).map f).hom (z+w) = 0
-    rw [map_add]
-    change ((FiniteMod.residueTensor (R:=R)).map f).hom z = 0 at hz
-    change ((FiniteMod.residueTensor (R:=R)).map f).hom w = 0 at hw
-    rw [hz,hw,add_zero]
+  change ModuleCat.of R (ResidueField R) ◁ f = 0
+  apply whiskerLeft_zero_of_annihilated _ _ hf
+  intro r hr y
+  rw [Algebra.smul_def]
+  change residue R r * y = 0
+  rw [(IsLocalRing.residue_eq_zero_iff _).mpr hr, zero_mul]
 
 end TruthMines.Results.CanonicalBettiPrefix

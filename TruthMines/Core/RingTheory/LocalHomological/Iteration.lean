@@ -204,8 +204,7 @@ theorem iter_vanishes
     exact G.baseSingle_vanish _ _ hi
   · intro n
     change G.baseTheory.value ((G.e:ℤ)+1) _ = 0
-    rw [G.baseTheory.quasiIso _ _ (X.syzygy n).pointCpx (X.syzygy n).augmentation]
-    exact G.baseSingle_vanish _ _ (by omega)
+    exact G.base_resolution_vanish (X.syzygy n) _ (by omega)
   · intro a hV hP
     exact preserve_vanishing X hb hr hu A (F a) G.e G.polynomialDegree killer hV hP
   · intro a hV hV' n

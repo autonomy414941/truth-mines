@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.GhostInequality
-public import TruthMines.Results.AvramovComplexityCodepth.MomentBounds
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.GhostInequality
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MomentBounds
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -161,4 +161,4 @@ theorem remove_last (G : MaximalGenerators R) (s d k : ℕ) (hs : s-1≤d)
   rw [kill_lastLoss X hb hu A G s d hs kill ns, add_zero] at hh
   exact hh
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

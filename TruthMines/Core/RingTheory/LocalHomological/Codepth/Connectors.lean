@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.MinimalComplex
-public import TruthMines.Results.AvramovComplexityCodepth.GhostNilpotence
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MinimalComplex
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.GhostNilpotence
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 
@@ -9,9 +9,9 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing CochainComplex HomComplex
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -152,4 +152,4 @@ theorem connector_homology (S : ShortComplex (Cpx R))
   rw [hx', Category.id_comp] at hδ
   exact hδ.symm
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

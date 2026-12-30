@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.ResolutionCuts
-public import TruthMines.Results.AvramovComplexityCodepth.Connectors
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.ResolutionCuts
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.Connectors
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -149,7 +149,7 @@ def cutTailIso (X : FiniteMod R) (A : FiniteComplex R) (n : ℕ) (ns : List ℕ)
 
 def cutTargetIso (X : FiniteMod R) (A : FiniteComplex R) (n : ℕ) (ns : List ℕ) :
     (cutSequence X A n ns).X₁⟦(1:ℤ)⟧ ≅ (tailProduct X (advance X A n) ns).obj :=
-  (CategoryTheory.shiftFunctor _ (1:ℤ)).mapIso (cutHeadIso X A n ns) ≪≫
+  (_root_.CategoryTheory.shiftFunctor _ (1:ℤ)).mapIso (cutHeadIso X A n ns) ≪≫
     (tailProductShiftIso X ns (finiteTensor (resolutionHead X n) A) 1).symm
 
 /-- A genuine connector in the product, with all shift transports. -/
@@ -176,4 +176,4 @@ theorem cutConnector_maximal (X : FiniteMod R) (A : FiniteComplex R)
   rw [he]
   exact maximalImage_precomp _ (maximalImage_comp (h i j) _)
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

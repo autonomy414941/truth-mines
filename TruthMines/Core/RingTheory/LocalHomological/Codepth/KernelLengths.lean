@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.ProductCuts
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.ProductCuts
 public import TruthMines.Core.RingTheory.LocalHomological.BaseLength
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -160,4 +160,4 @@ theorem cutConnector_kernel_bound (G : MaximalGenerators R) (X : FiniteMod R)
     rw [← eₘ.toLinearEquiv.length_eq]
     exact h
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

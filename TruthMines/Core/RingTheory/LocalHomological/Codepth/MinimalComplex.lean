@@ -1,16 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.MaximalTensorMaps
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MaximalTensorMaps
 public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
-public import Mathlib.LinearAlgebra.DirectSum.Basis
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -115,39 +114,10 @@ variable [IsNoetherianRing R]
 
 theorem minimalComplex_resolution (X : FiniteMod R) : MinimalComplex X.freeCpx.obj := by
   intro i j
-  apply maximalImage_of_residueZero
-  change ModuleCat.of R (ResidueField R) ◁ X.freeCpx.obj.d i j = 0
-  apply (cancel_mono (β_ (ModuleCat.of R (ResidueField R)) _).hom).1
-  rw [BraidedCategory.braiding_naturality_right, zero_comp]
-  have h : X.freeCpx.obj.d i j ▷ ModuleCat.of R (ResidueField R) = 0 := by
-    apply extend_whiskerRight_zero
-    intro a b
-    apply whiskerRight_zero_of_left
-    exact X.residueComplex_d_zero a b
-  rw [h, comp_zero]
+  apply maximalImage_of_whiskerRight_residueZero
+  apply extend_whiskerRight_zero
+  intro a b
+  apply whiskerRight_zero_of_left
+  exact X.residueComplex_d_zero a b
 
-theorem free_of_zero (M : ModuleCat.{u} R) (h : IsZero M) : Module.Free R M := by
-  letI := ModuleCat.subsingleton_of_isZero h
-  infer_instance
-
-theorem freeComplex_term (K : FiniteFreeComplex R) (i : ℤ) : Module.Free R (K.obj.X i) := by
-  by_cases h : 0 < i
-  · exact free_of_zero _ (K.zero i h)
-  · have he : -(((-i).toNat:ℕ):ℤ)=i := by omega
-    rw [← he]
-    exact Module.Free.of_equiv (K.termIso (-i).toNat).toLinearEquiv.symm
-
-theorem free_tensor (K L : Cpx R) (hK : ∀ i, Module.Free R (K.X i))
-    (hL : ∀ i, Module.Free R (L.X i)) (n : ℤ) :
-    Module.Free R ((tensor K L).X n) := by
-  let I := {p : ℤ × ℤ // p.1+p.2=n}
-  let Z : I → ModuleCat.{u} R := fun p => K.X p.1.1 ⊗ L.X p.1.2
-  letI (p : I) : Module.Free R (Z p) := by
-    letI := hK p.1.1
-    letI := hL p.1.2
-    change Module.Free R ((K.X p.1.1) ⊗[R] (L.X p.1.2))
-    infer_instance
-  change Module.Free R (∐ Z : ModuleCat R)
-  exact Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum Z).toLinearEquiv.symm
-
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

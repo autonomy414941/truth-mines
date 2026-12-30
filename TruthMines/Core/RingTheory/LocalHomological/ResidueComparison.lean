@@ -199,6 +199,12 @@ theorem baseSingle_vanish (M : ModuleCat.{u} R) [Module.Finite R M] (i : ℤ) (h
   change ((Module.length R (T.homology (-i))).toNat:ℝ)=0
   simp [Module.length_eq_zero]
 
+/-- The identical base-length bound transported through the actual free resolution. -/
+theorem base_resolution_vanish (X : FiniteMod R) (i : ℤ) (hi : (G.e:ℤ)< i) :
+    G.baseTheory.value i X.freeCpx.toFiniteComplex = 0 := by
+  rw [G.baseTheory.quasiIso i X.freeCpx.toFiniteComplex X.pointCpx X.augmentation]
+  exact G.baseSingle_vanish X.obj i hi
+
 end MaximalGenerators
 
 end TruthMines.Core.RingTheory.LocalHomological

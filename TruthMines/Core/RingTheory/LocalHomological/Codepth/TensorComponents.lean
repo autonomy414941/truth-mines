@@ -6,9 +6,9 @@ public import TruthMines.Core.RingTheory.LocalHomological.ComplexExact
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -131,4 +131,4 @@ theorem componentProjection_d (K L : Cpx R) (i₀ i j₀ j n : ℤ)
     · simp [inclusion_componentProjection_other, inclusion_componentProjection_other_assoc,
         ha, ha', show a ≠ i₀ by omega]
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth
