@@ -1,0 +1,756 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The generalized Hodge conjecture for diagonal complete intersections},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Diagonal complete intersections}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\GrasM}{\operatorname{Gr}}
+\newcommand{\FT}{\mathcal R}
+\newcommand{\Ga}{G_{m,N}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}The generalized Hodge conjecture\\[4pt]for diagonal complete intersections}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We give an argument for the corrected generalized Hodge
+conjecture on a very general smooth complete intersection
+of diagonal equations of one degree, in arbitrary dimension
+and codimension. On every smooth member we give the predicted
+supports for the very general character summands. The perfect
+Gale tensor of \cite{Gale} transfers supports from Fermat
+hypersurfaces. Its loss in codimension agrees with the loss
+in the smallest Hodge index, up to truncation at zero.
+To identify the maximal rational substructures it suffices to
+move one hyperplane at a time. We prove the required
+irreducibility by an affine incidence transform with nontrivial
+radial monodromy. We use the rational Hodge theorem for CM
+abelian varieties.
+\end{abstract}
+
+\section{Statement}
+Fix integers $N\ge2$, $d\ge1$, $m\ge d+2$. In
+$\GrasM(d+1,\C^m)$ let $U_{d,m}$ be the open on which all
+maximal coordinate minors are nonzero. For $P\in U_{d,m}$ set
+\[
+   X_P=\{[x_1:\dots:x_m]\in\PP^{m-1}_\C:
+                              (x_1^N,\ldots,x_m^N)\in P\}.
+\]
+This is a smooth complete intersection of $m-d-1$ diagonal
+equations of degree $N$. Its map to $\PP(P)$ is the finite
+coordinate power map, branched over the $m$ coordinate
+hyperplanes in general position. Conversely a smooth diagonal
+complete intersection of this form has this condition on
+minors \cite[Proposition 5.2]{Gale}.
+
+On a smooth complex projective variety write $M^c H^j$
+for the largest rational sub-Hodge structure with both
+indices at least $c$, and $N^c H^j$ for the classes vanishing
+on the complement of a closed algebraic subset of codimension
+at least $c$. Unless otherwise indicated, cohomology has
+rational coefficients. One always has $N^c\subset M^c$
+by the support theorem \cite[Corollary 8.2.8]{Del}.
+Grothendieck's corrected conjecture \cite{Gro} asks for
+the reverse inclusion.
+
+\begin{thm}\label{th:main}
+For very general $P\in U_{d,m}$ one has
+\[
+      M^c H^j(X_P)=N^c H^j(X_P)
+                          \qquad\text{for all }j,c\ge0.
+\]
+\end{thm}
+
+Here very general means outside a countable union of proper
+closed algebraic subsets in the labelled parameter space.
+The proof will also give geometric supports at every smooth
+parameter for the summands stated next. There is no bound on
+the number of defining equations. This result concerns
+diagonal equations, and makes no assertion of the full
+conjecture for all special members or all self-products.
+
+\subsection{An explicit formula}
+The group $\Ga=\mu_N^m/\mu_N^{\rm diag}$ acts by coordinate
+scalings. For pullback by this action use characters
+$b=(b_i)\in(\Z/N)^m$ with $\sum_i b_i=0$. For $b\ne0$ set
+\[
+ S=S(b)=\{i:b_i\ne0\},\qquad s=|S|,\qquad
+                    W_{P,b}=H^d(X_P,\C)_b.
+\]
+We use $s\ge d+2$ and put $r=s-2$, $h=s-d-2=r-d$. Define
+\begin{equation}\label{eq:age}
+ \begin{split}
+   k_b(u)&=\frac1N\sum_{i\in S}\ft{u b_i}_N-1,\qquad
+                     u\in(\Z/N)^\times,\\
+   f_b&=\min_u k_b(u),\qquad
+   c_b=\max(0,f_b-h).
+ \end{split}
+\end{equation}
+Angles denote least nonnegative residues. The indices $k_b(u)$
+are integers and $k_b(-u)=r-k_b(u)$.
+
+\begin{thm}\label{th:character}
+For every $P\in U_{d,m}$, the rational orbit sum $W_{P,[b]}$
+whose complexification is the sum of the distinct $W_{P,ub}$
+has last Hodge step $c_b$ as a whole, and satisfies
+\[
+                      W_{P,[b]}\subset N^{c_b} H^d(X_P).
+\]
+For very general $P$, $M^c H^d(X_P)$ is the direct sum of
+the orbit spaces with $c_b\ge c$ and the ambient middle
+part when $d$ is even and $2c\le d$. Each individual
+$W_{P,b}$ has complex dimension $\binom{s-2}{d}$, with
+dimension zero when $s<d+2$.
+\end{thm}
+
+In particular, at every smooth parameter a nonzero orbit has
+geometric support through exactly the last step allowed by
+the Hodge indices of the \emph{whole} orbit. Extra substructures
+inside orbits at special parameters are a separate issue.
+
+\subsection{Relation to previous work}
+The main geometric input is the perfect Gale correspondence
+of \cite[Theorem 6.1 and Proposition 6.2]{Gale}. That paper
+uses the correspondence to prove ordinary Hodge results for
+powers, in particular for at most two diagonal equations.
+We use its full range of complementary dimensions for a
+different support calculation. The key point is that no
+Hodge conjecture is needed on the complementary variety.
+Only a Fermat character needs support, obtained from
+\cite{Abd,CM}. We include the evaluation and correspondence
+arguments to make the shifts explicit.
+
+For the cyclic quotient setting see Arapura
+\cite[Theorem 3.2]{Ara} on the prime-degree cover with the
+same number of hyperplanes as the degree. For the
+hypergeometric background compare the nonresonance theorem
+of Gel'fand--Kapranov--Zelevinsky in \cite[Theorem 1.2]{Beu}
+and the Zariski density calculation of \cite[Theorem 1.3]{SXZ}
+in the double-cover Calabi--Yau setting. We prove directly
+the irreducibility needed here on a slice obtained by
+varying just one supported coordinate. We do not need
+a computation of the connected monodromy group.
+
+\section{Support from a Fermat character}
+A correspondence from a smooth projective $A$ to a smooth
+projective $B$ of shift $a$ will mean a rational algebraic
+cycle of codimension $\dim A+a$ on $A\times B$. It acts by
+a map from $H^{j-2a}(A)(-a)$ to $H^j(B)$. For $a\ge0$ its
+image has coniveau at least $a$ since its target projection
+has dimension at most $\dim B-a$. Shifts add under composition
+and exterior products. This convention counts codimension,
+so the cohomological degree shift is $2a$.
+
+\begin{lem}\label{lem:transfer}
+Suppose $H^j(Z)$ is spanned by images of correspondences
+from CM abelian varieties with possibly different shifts.
+For any $l\ge0$ the entire $M^l H^j(Z)$ is spanned inside
+$H^j(Z)$ by images of correspondences of shift $l$ from
+CM abelian varieties, allowing a point.
+\end{lem}
+\begin{proof}
+Choose a finite surjection
+\[
+       \bigoplus_i H^{j-2a_i}(B_i)(-a_i)
+                         \longrightarrow H^j(Z)
+\]
+as in the hypothesis. Polarizable rational Hodge structures
+are semisimple, so choose a Hodge section. The Hodge structure
+$V=(M^l H^j(Z))(l)$ is effective of weight $j-2l$ and of CM
+type, since the source after twisting is of CM type. We can
+assume $V\ne0$. By Abdulali \cite[Theorem 3]{Abd} and
+semisimplicity there is a surjection $H^{j-2l}(A)\to V$
+for a CM abelian variety $A$, using the degree-zero
+version for weight zero. For example one applies the theorem
+to simple factors and takes a product of their sources.
+Compose with the twisted section to obtain Hodge maps
+\[
+       H^{j-2l}(A)\longrightarrow H^{j-2a_i}(B_i)(l-a_i).
+\]
+By Poincar\'e duality and K\"unneth each is a rational
+Hodge class on $A\times B_i$, of codimension
+$\dim A+l-a_i$. The rational Hodge theorem for CM abelian
+varieties \cite[Theorem 1.1]{CM} makes it algebraic.
+Compose with the given correspondences and add. One obtains
+a correspondence of shift $l$ with image $M^l H^j(Z)$.
+\end{proof}
+
+\begin{lem}\label{lem:fermat}
+Let $F_N^r\subset\PP^{r+1}$ have equation $\sum x_i^N=0$.
+Every $M^l H^j(F_N^r)$ has the supply of
+Lemma~\ref{lem:transfer}. In particular, for a character of
+full support, the orbit of its middle line has this supply
+inside $M^{f_b}$ with $s=r+2$ in \eqref{eq:age}.
+\end{lem}
+\begin{proof}
+Here and below, supply inside a space means that the images
+span a space containing the indicated classes. We recall
+\cite[Proposition 3.3]{Gale}. A finite set is supplied by
+points. A Fermat curve is supplied by points and its Jacobian,
+using an Abel map. The Jacobian is CM since the nonzero
+character spaces of $H^1$ are lines, as also follows from
+the residue calculation below. Indeed the rational image of
+the finite abelian group algebra is a commutative semisimple
+algebra of dimension $\dim H^1$ acting by endomorphisms.
+
+For $r\ge2$ take $F_N^{r-1}\times F_N^1$ and use
+\[
+           (x,y)\longmapsto
+       [x_0 y_2:\dots:x_{r-1} y_2:\xi x_r y_0:\xi x_r y_1],
+                         \qquad \xi^N=-1.
+\]
+The sums of powers cancel. Away from the vanishing of the
+two partial sums a preimage is obtained by normalizing
+$x_r=y_2=1$ and taking the corresponding common scale.
+Thus the map is dominant and generically finite. The
+base ideal is locally $(x_r,y_2)$ at its zeros, so one
+blowup of $F_N^{r-2}\times F_N^0$ resolves it. By induction,
+K\"unneth and the blowup formula, all cohomology of this
+source is supplied by CM abelian varieties with shifts since
+the maps for the extra summands are algebraic. Pushforward
+surjects by the degree formula. Lemma~\ref{lem:transfer}
+applies.
+
+For the last assertion use the Fermat residue basis
+\cite{Griff}. The nonzero residues of $ub_i$ determine
+one monomial with exponents $\ft{u b_i}_N-1$ and pole
+order $k_b(u)+1$. Its type is $(r-k_b(u),k_b(u))$.
+The group projector for the orbit is rational and negation
+interchanges the indices, giving the asserted membership.
+\end{proof}
+
+\section{Ranks, Hodge indices and the Gale tensor}
+We give the details of \cite[Lemma 5.5, Proposition 5.6
+and Theorem 6.1]{Gale} used for the support calculation.
+Each phase projector cuts out a local system over the
+connected smooth parameter space $U_{d,m}$. Its Hodge
+numbers are constant, since the group acts on the whole
+variation. The invariant cohomology is the pullback from
+$\PP(P)$ by the finite quotient. For $d>0$ weak and
+hard Lefschetz leave only middle cohomology for nontrivial
+characters.
+
+\subsection{Evaluation}
+Choose $m$ distinct complex numbers $a_i$. Write $P_j$
+for the space of values $(f(a_i))$ of polynomials of degree
+at most $j$, $1\le j\le m-2$, and $C=X_{P_1}$.
+The Vandermonde minors give $P_j\in U_{j,m}$. Coordinate
+multiplication gives a map
+\[
+       \mu_j:C^j\longrightarrow X_{P_j},\qquad
+       (x^{(1)},\ldots,x^{(j)})\longmapsto
+                          [\textstyle\prod_\nu x_i^{(\nu)}]_i.
+\]
+At most $j$ entries vanish. The pullback of the hyperplane
+bundle is the exterior product of the curve hyperplane
+bundles, hence ample, so the map is finite. It is surjective
+by factorization of binary forms and choice of roots.
+It realizes the quotient by the kernel of multiplication
+$\Ga^j\to\Ga$ together with permutations. Indeed over
+distinct linear factors avoiding the $a_i$ these are
+exactly the identifications, and a finite birational map
+to the smooth target is an isomorphism.
+
+For $b\ne0$ put $V_b=H^1(C,\C)_b$. The curve is connected,
+for example by connectedness of positive-dimensional complete
+intersections. The $b$ part of the finite direct image to
+$\PP^1$ is rank one off the $s$ supported points and extends
+by zero there, by nontrivial local monodromy. Its Euler
+characteristic is $2-s$, so $\dim V_b=s-2$. Invariance under
+the multiplication kernel selects $b$ on every factor.
+A geometric interchange in degree one gives a negative
+tensor interchange. Rational cohomology of a finite
+quotient is invariant cohomology by finite direct image
+and averaging. It follows that
+\begin{equation}\label{eq:wedge}
+           \mu_j^* W_{P_j,b}=\bigwedge^j V_b .
+\end{equation}
+In particular the rank in Theorem~\ref{th:character} follows
+everywhere. These statements include characters of order
+strictly less than $N$.
+
+For any $P$, if $s\ge d+2$, projection to the coordinates
+of $S$ identifies $P$ with a plane $P_S\in U_{d,s}$.
+The induced map $p_S:X_P\to X_{P_S}$ is everywhere defined,
+since $d+1$ coordinates detect a vector of $P$. It is the
+finite quotient by the kernel of $\Ga\to G_{s,N}$, since
+the omitted coordinates of the base point are determined,
+and each missing root may be chosen independently.
+Consequently the pullback identifies the $b|_S$ space on
+$X_{P_S}$ with $W_{P,b}$. It suffices to work with full
+support in $s$ coordinates.
+
+With these $s$ coordinates, the evaluation plane $P_r$ is a
+hyperplane with all defining coefficients nonzero, so its
+root cover is a Fermat hypersurface up to diagonal scaling.
+By \eqref{eq:wedge} its $ub$ line is $\det V_{ub}$.
+Therefore the dimension of type $(0,1)$ in $V_{ub}$ is
+$k_b(u)$ by Lemma~\ref{lem:fermat}. In $\bigwedge^d V_{ub}$
+the least second index is
+\[
+       \max(0,d-(r-k_b(u)))=\max(0,k_b(u)-h).
+\]
+Taking the minimum over units also takes care of the first
+index. This proves the formula $c_b$ for the whole orbit on
+every smooth member.
+
+\subsection{The full pairing}
+Now put $Q=P_S^\perp$ for the ordinary bilinear dot product
+in $\C^s$. The complementary minors give $Q\in U_{h,s}$.
+For $h=0$ use the finite root cover of a point with no zero
+coordinates. There is a morphism
+\[
+     f:X_{P_S}\times X_Q\longrightarrow F_N^r,\qquad
+                   ([x_i],[y_i])\longmapsto[x_i y_i].
+\]
+Indeed the product has at most $d+h=s-2$ zero entries,
+and the Fermat equation follows by orthogonality. For the
+Fermat character line $L_b$ the tensor
+\[
+            f^* L_b\ \subset\ W_{P_S,b}\otimes W_{Q,b}
+\]
+is a perfect pairing in the sense that any generator
+induces an isomorphism $W_{Q,b}^\vee\to W_{P_S,b}$. The
+displayed containment follows by phase equivariance and
+the degree restrictions. For $h=0$ the assertion follows
+by fixing one point of the second factor, giving a diagonal
+isomorphism.
+
+For $h>0$ it suffices to check the evaluation plane since
+the tensor is a map of local systems and $U_{d,s}$ is
+connected. Take $P_S=P_d$ in $s$ coordinates. Put
+\[
+             \lambda_i=\prod_{j\ne i}(a_i-a_j)^{-1}.
+\]
+Lagrange interpolation gives $\sum\lambda_i a_i^k=0$ for
+$0\le k\le s-2$. Thus $Q=\operatorname{diag}(\lambda_i)P_h$,
+and the Fermat hyperplane is
+$\operatorname{diag}(\lambda_i)P_r$. Choose $N$-th roots
+of the $\lambda_i$ for the corresponding scalings upstairs.
+After these identifications, composition of $\mu_d\times\mu_h$
+with $f$ is $\mu_r$ on $C^r$. On $V_b^{\otimes r}$ the
+alternating tensors are therefore included by the ordinary
+exterior coproduct
+\[
+              \det V_b\longrightarrow
+                    \bigwedge^d V_b\otimes\bigwedge^h V_b
+\]
+up to nonzero normalization. It pairs complementary basis
+wedges perfectly.
+
+This gives a rational algebraic correspondence from
+$F_N^r\times X_Q$ to $X_P$ of shift $-h$. On products it is
+\begin{equation}\label{eq:gale}
+  \alpha\otimes\gamma\longmapsto
+  p_S^*(\pr_1)_*(f^*\alpha\smile\pr_2^*\gamma).
+\end{equation}
+By Poincar\'e duality and the pairing, it maps
+$L_b\otimes H^h(X_Q,\C)_{-b}$ onto $W_{P,b}$.
+The same holds for every unit conjugate.
+
+\begin{proof}[Proof of the support assertion in Theorem~\ref{th:character}]
+When $c_b=0$ there is nothing to show. Otherwise
+$f_b=c_b+h$. Take the correspondences in
+Lemma~\ref{lem:fermat} with shift $f_b$, tensor with the
+identity on $X_Q$, then compose with \eqref{eq:gale}.
+Their shifts are $f_b-h=c_b$. Their images in degree $d$
+contain the whole orbit, as seen after extension of scalars,
+using degree $r-2f_b$ on the CM source and degree $h$ on
+$X_Q$. Those degrees sum to $d-2c_b$. Projecting the
+cycles to $X_P$ gives the required geometric supports.
+The maps are rational, and a finite union of the supports
+works for the entire orbit.
+\end{proof}
+
+\section{Moving a single supported hyperplane}
+We give a proof of the monodromy statement. It uses complex
+constructible sheaves with middle perversity. The inputs
+on perverse sheaves are smooth pullback with shift, the
+simplicity of intermediate extension of a simple local
+system, and the two one-sided exactness properties for an
+affine map \cite[Example 2.39, Proposition 2.44 and
+Theorems 2.45 and 3.69]{MS}.
+
+\subsection{An incidence transform}
+Let $V$ be a complex vector space of dimension $d+1$.
+For a nontrivial finite-order Kummer local system $\cL$
+of rank one on $\Gm$, say a complex $K$ on $V$ is
+$\cL$-homogeneous if under scalar multiplication $a$ there is
+a twisted equivariance
+\[
+                a^*K\simeq\cL\ox K
+\]
+normalized at $1$ and compatible with multiplication.
+Use the usual multiplicative structure on $\cL$. The stalk
+at zero of such a complex is zero by nontriviality.
+Let $p,q$ be the projections to $V,V^\vee$ of
+\[
+        I=\{(x,\alpha):\alpha(x)=1\}\subset V\times V^\vee .
+\]
+Define
+\[
+                \FT_V K=Rq_! p^*K[d].
+\]
+
+\begin{lem}\label{lem:inc}
+The transform takes $\cL$-homogeneous perverse sheaves
+exactly to $\cL^{-1}$-homogeneous perverse sheaves, with
+inverse $\FT_{V^\vee}$ under $V^{\vee\vee}=V$. In
+particular it preserves simplicity in the categories with
+twisted equivariance.
+\end{lem}
+\begin{proof}
+Scaling $\alpha$ by $s$ identifies the corresponding incidence
+fibers by scaling $x$ by $s^{-1}$, giving the stated
+equivariance. To see exactness we claim that
+\[
+                     Rq_!p^*K\simeq Rq_*p^*K .
+\]
+Embed $I$ by $([x],\alpha)$ in $\PP(V)\times V^\vee$.
+Its image is the complement of the incidence divisor
+$\alpha(x)=0$. On a chart choose a nonvanishing lift $v$
+of the projective line. A defining function for the divisor
+is $z=\alpha(v)$, a linear coordinate in $\alpha$ varying
+regularly with the line. Complete it locally to a
+coordinate system on the dual vector bundle. Then
+$p=v/z$, so $p^*K$ is the exterior product in these
+coordinates of the pullback by $v$, a copy of $\cL^{-1}$
+in the $z$ coordinate, and the constant sheaf in the
+remaining coordinates. The punctured-disc cohomology of
+$\cL^{-1}$ vanishes since its monodromy minus one is
+invertible. Thus extension by zero agrees with derived
+direct image across this divisor. Proper projection proves
+the claim. Now $p$ is smooth of relative dimension $d$
+and $q$ is affine. The two affine vanishing inequalities
+applied to the isomorphic direct images give perversity.
+
+For inversion use base change with compact supports to
+compute the double transform by integrating over
+\[
+                  \alpha(x)=\alpha(y)=1
+\]
+with $x$ the source variable and $y$ the output. On the
+open of independent pairs $(x,y)$ the choices of $\alpha$
+form an affine bundle of dimension $d-1$. Its top compactly
+supported class is canonically oriented over $\C$. For
+fixed $y\ne0$, integration of $K$ over
+$V\setminus\C y$ gives zero, since one may first integrate
+on each punctured line and $R\Gamma_c(\Gm,\cL)=0$.
+For $y=0$ the incidence fiber is empty. Thus the entire
+open contribution vanishes. On the closed locus of
+dependent pairs with incidence, $x=y\ne0$ and the choices
+of $\alpha$ form an affine bundle of dimension $d$.
+Their compactly supported integral has shift $-2d$,
+canceling the two shifts $d$. The open-closed triangle
+therefore gives $K$ extended by zero from $V-\{0\}$,
+which is $K$ itself. These identifications are natural
+and equivariant, by simultaneous scaling of $x,y$ and
+inverse scaling of $\alpha$. The calculation in the other
+direction is the same. Kernels and images of equivariant
+perverse morphisms inherit equivariance by exactness of
+shifted smooth pullback. This proves the assertion.
+\end{proof}
+
+\begin{lem}\label{lem:open}
+Let $K$ be simple and $\cL$-homogeneous as above. On a
+connected scalar-stable open $B\subset V^\vee$ with affine
+inclusion where $\FT_V K$ is a nonzero shifted local system,
+that local system is irreducible.
+\end{lem}
+\begin{proof}
+Any sublocal system $L'$ inherits twisted equivariance.
+Indeed the equivariance isomorphism restricts to the
+required one at $\{1\}\times B$, and the two sublocal
+systems on $\Gm\times B$ are determined by one fiber.
+For $j:B\hookrightarrow V^\vee$, $j_!L'[d+1]$ is perverse
+by affineness and the open inclusion exactness bounds.
+It maps equivariantly to $\FT_V K$ by adjunction. The
+perverse image restricts to $L'[d+1]$. A proper nonzero
+sublocal system would give a proper nonzero equivariant
+subobject, contradicting Lemma~\ref{lem:inc}.
+\end{proof}
+
+\subsection{Identification with the character system}
+\begin{prop}\label{prop:irr}
+For $s\ge d+2$ the complex local system with fibers
+$W_{P,b}$ on $U_{d,m}$ is irreducible. In fact one may fix
+all coordinate forms on a vector space $V$ of dimension
+$d+1$ except a single form in $S$ and vary that form over
+the open of allowed choices.
+\end{prop}
+\begin{proof}
+By the projection $p_S$ it suffices first to use exactly
+$s$ coordinates and full support. Fix $s-1$ forms
+$\ell_i\in V^\vee$ in general position and vary the last
+form $\alpha$ on the complement $B$ of the hyperplanes
+spanned by any $d$ of the fixed forms. This is a connected
+scalar-stable principal open. The image of
+$x\mapsto(\ell_1(x),\ldots,\ell_{s-1}(x),\alpha(x))$
+defines the corresponding map to the Grassmannian.
+
+On the complement of $\prod_{i<s}\ell_i=0$ in $V$ take
+the rank-one system coming from $N$-th roots of the
+$\ell_i$ with character $(b_i)_{i<s}$. Under scaling the
+radial monodromy is given, up to simultaneous inversion of
+the transport convention, by $\sum_{i<s}b_i=-b_s$.
+Thus its radial Kummer system $\cL$ is nontrivial. Let $K$
+be extension by zero to $V$, shifted by $d+1$. This is
+the simple intermediate extension. Indeed off the origin
+the arrangement has normal crossings and each local
+monodromy is nontrivial, so the ordinary derived direct
+image across the boundary has zero stalks there. At the
+origin the punctured local complement fibers over its
+projectivization with punctured-disc fibers and nontrivial
+radial monodromy, again giving zero. Thus the two extensions
+agree, and the result is simple and $\cL$-homogeneous.
+
+On $\alpha(x)=1$ we are in the chart of the root cover with
+last coordinate normalized to one. The first $s-1$ roots
+give exactly the remaining deck group. In the finite direct
+image the character part vanishes at each boundary point
+by the stabilizer of a zero coordinate, using $b_i\ne0$
+also for the omitted chart at infinity. Hence the character
+cohomology is the compactly supported cohomology of this
+affine chart off the other hyperplanes, with the indicated
+coefficients. These identifications are relative over $B$
+by finite direct image and base change with compact supports.
+Only degree $d$ contributes. With the shifts in the definition
+of $\FT_V$, its restriction to $B$ is precisely the character
+local system shifted by $d+1$. It is nonzero by the rank
+calculation. Lemma~\ref{lem:open} gives irreducibility.
+
+If there are additional coordinates, fix them too in general
+position. Their conditions only shrink $B$ to a smaller
+nonempty open. The inclusion induces a surjection on
+fundamental groups, since loops can avoid a proper complex
+algebraic subset of a smooth variety. This proves the slice
+assertion. An invariant subspace for the full family would
+be invariant on this slice, proving the proposition.
+\end{proof}
+
+\section{Maximal rational substructures}
+\begin{proof}[Conclusion of Theorems~\ref{th:character} and \ref{th:main}]
+At a very general parameter $M^c H^d$ is invariant under
+the full monodromy. We give the argument since passing to
+a finite-index subgroup before using Proposition~\ref{prop:irr}
+could lose irreducibility. Polarize the rational variation,
+using the primitive and ambient splitting. At a very general
+point any rational Hodge projector stays a Hodge projector
+on the universal cover. Indeed apply the Hodge locus theorem
+\cite{CDK} to the endomorphism variation. After clearing
+denominators these tensors are integral. Outside a countable
+union of proper closed algebraic subsets, a local Hodge
+tensor has a full-dimensional Hodge locus germ and its
+flat continuations are Hodge by analytic continuation.
+One can use a countable collection of local trivializations
+and the individual branches of the Hodge loci of the
+tensors for this argument.
+
+Take the orthogonal projector onto $M^c H^d$. Its flat
+image remains of the same Hodge numbers since it is now
+a subvariation on the universal cover. Every continuation
+around a loop therefore lies again in $M^c$ at the original
+point and has the same dimension. This proves invariance.
+The maximal space is also stable under the phase group as
+that group acts by Hodge automorphisms. After complexification
+it splits into character pieces. By Proposition~\ref{prop:irr}
+each nontrivial piece is zero or the full character space.
+Rationality forces inclusion of the whole orbit at once.
+By the Hodge calculation in Section~3 those with $c_b\ge c$
+are exactly the admissible nontrivial orbits. The invariant
+part is ambient and accounted for by the hyperplane class.
+This proves the remaining assertion of
+Theorem~\ref{th:character}. The geometric supports there
+give the reverse inclusion in middle degree. Weak and
+hard Lefschetz prove the assertion in all other degrees.
+\end{proof}
+
+\begin{cor}\label{cor:relative}
+Fix any $d+2$ of the labelled forms in general position.
+The conclusion holds with the others very general subject
+to the minors condition. More generally if more forms are
+fixed, every character whose support meets the moving set
+has the same description for very general choices of the
+moving forms. For the remaining characters the problem
+is precisely the corresponding one on the fixed root cover.
+\end{cor}
+\begin{proof}
+Use Proposition~\ref{prop:irr} for each character meeting
+the moving set and the same Hodge locus argument on this
+parameter space. For a fixed set of size at least $d+2$
+the remaining character spaces are precisely the image by
+finite quotient pullback from the fixed root cover. This
+is an algebraic direct summand, with left inverse the
+normalized trace. Its Hodge and support questions agree
+with those downstairs. For supports, finite pullback
+preserves codimension and the finite pushforward of a
+closed support has the same dimension. With exactly $d+2$
+fixed forms this cover is Fermat, covered by
+Lemma~\ref{lem:fermat}.
+\end{proof}
+
+\begin{cor}\label{cor:partial}
+For each $d,N,m$ as above the common step on all nontrivial
+cohomology at any smooth parameter is at least
+\[
+             \max\big(0,\lceil m/N\rceil-1-(m-d-2)\big).
+\]
+More precisely each character is supported through the
+possibly larger step in \eqref{eq:age}.
+\end{cor}
+\begin{proof}
+Each supported entry has least residue at least one, so
+$f_b\ge\lceil s/N\rceil-1$. Subtracting $s-d-2$ gives a
+nonincreasing function of $s$. Use $s\le m$ and
+Theorem~\ref{th:character}.
+\end{proof}
+
+\subsection*{An example with three equations}
+Let $m=10$, $d=6$, $N=5$. For the character with five
+ones and five fours, $r=8$ and $h=2$. All four unit orders
+give $k_b=4$. Thus the $28$-dimensional space of this
+character has types $(4,2),(3,3),(2,4)$ of multiplicities
+$6,16,6$, respectively, by taking the sixth exterior
+power of a space with four indices of each kind. The
+rational orbit has dimension $112$, supported in codimension
+two on every smooth member. The common lower bound of
+Corollary~\ref{cor:partial} is zero here. The actual
+construction uses the Fermat orbit of type $(4,4)$ and
+the full second cohomology of a Gale dual surface as the
+other factor. It does not require the surface cohomology
+to be algebraic.
+
+The argument is a research proof relying on the cited
+theorems. It includes no formal verification of their
+geometric inputs and makes no claim of priority.
+
+\section{Independent numerical checks}
+Here are two checks that isolate the character count and
+the direction of the Tate shift. Write $C=m-d-1$, and
+let $t$ denote the class of $\mathcal O(-1)$ in $K$-theory.
+The conormal and Euler sequences and the Koszul resolution
+give
+\[
+  \sum_{p=0}^d\chi(X_P,\Omega^p_{X_P})y^p
+  =\chi\left(\PP^{m-1},
+      (1-t^N)^C\frac{(1+yt)^m}{(1+y)(1+yt^N)^C}\right)
+                      \pmod {y^{d+1}}.
+\]
+Use $\chi(t^a)=(-1)^{m-1}\binom{a-1}{m-1}$ for $a>0$
+and $\chi(1)=1$. Removing $(-1)^p$ from the coefficient of
+$y^p$ and multiplying by $(-1)^{d-p}$ gives the primitive
+Hodge number of type $(p,d-p)$. Independently, the
+topological Euler characteristic is
+$N^C[z^d](1+z)^m(1+Nz)^{-C}$ by the normal sequence.
+
+For each character write $k=k_b(1)$. The second index $q$
+on $X_P$ comes from index $h+q-k$ on the $-b$ part of the
+dual by \eqref{eq:gale}. The comparison, including zero
+coefficients, reads
+\[
+       \binom{k}{q}\binom{r-k}{d-q}
+       =\binom{r-k}{h+q-k}\binom{k}{k-q}.
+\]
+The accompanying \texttt{check\_characters.py} counts
+ordered nonzero letters by the joint vector of residue
+sums, then inserts zero positions in $\binom ms$ ways.
+It checks this identity, the extremal indices, all
+primitive Hodge numbers, and the topological Euler
+characteristic for all $972$ triples with $2\le N\le13$
+and $1\le d,C\le9$. The entries below are the resulting
+very general dimensions of $N^c$ on the primitive middle
+cohomology, excluding the ambient class.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$N$ & $d$ & $C$ & $c=0$ & $1$ & $2$ & $3$ & $4$\\
+\midrule
+2&6&5&2553&2553&2343&495&0\\
+3&7&4&676520&676280&613976&170016&0\\
+4&8&3&11735991&11735901&11623635&8576283&590898\\
+5&6&3&10131868&9916212&5325012&220500&0\\
+8&8&2&2612896055&2612787947&2574687753&1776464657&95815907\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These finite checks do not verify geometric support.
+
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Abd} S. Abdulali, \emph{Hodge structures of CM-type},
+Theorems 3 and 4. \arx{math/0601052}.
+\bibitem{Ara} D. Arapura, \emph{Hodge theory of cyclic covers
+branched over a union of hyperplanes}, Theorem 3.2.
+\arx{1201.6403}.
+\bibitem{Beu} F. Beukers, \emph{Irreducibility of
+$A$-hypergeometric systems}, Theorem 1.2.
+\arx{1007.4644v2}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Griff} P. Griffiths, \emph{On the periods of certain
+rational integrals I, II}, Ann. of Math. 90 (1969), 460--495,
+496--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{MS} L. Maxim and J. Sch\"urmann, \emph{Constructible sheaf
+complexes in complex geometry and applications}, Handbook of Geometry
+and Topology of Singularities III, Springer (2022), 679--791.
+\arx{2105.13069}.
+\bibitem{Gale} OpenAI, \emph{Abelian covers, Gale
+correspondences, and the Hodge conjecture for powers},
+6 October 2026, Proposition 3.3, Sections 5 and 6.
+\href{https://github.com/openai/math/blob/main/preprints/Abelian-covers-Gale-correspondences-and-the-Hodge-conjecture-for-powers-October-6-2026/paper.pdf}{Preprint}.
+\bibitem{CM} OpenAI, \emph{The rational Hodge conjecture for
+CM abelian varieties}, 6 October 2026, Theorem 1.1.
+\href{https://github.com/openai/math/blob/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026/paper.pdf}{Preprint}.
+\href{https://github.com/openai/math/blob/main/lean/docs/032.md}{Scope of the formalization}.
+\bibitem{SXZ} M. Sheng, J. Xu and K. Zuo,
+\emph{The monodromy groups of Dolgachev's CY moduli spaces
+are Zariski dense}, Theorem 1.3. \arx{1407.0833}.
+\end{thebibliography}
+\endgroup
+\end{document}
