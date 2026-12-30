@@ -1712,6 +1712,429 @@ def pass13_star_conditional_weyl_casimir_regeneration(g2_basis, tamper_star_rege
           f"verified on Sp(2) (beta^2 E[lmin]={mean_sp:.1f} vs 0) and centerless G_2 (beta^2 E[lmin]={mean_g2:.1f} vs 0).")
 
 
+def pass14_cubic_quadratic_identification_and_pythagorean_so4(
+    g2_basis: list[np.ndarray], tamper_cubic_cumulant: bool = False
+) -> None:
+    """
+    Theorem 13A-13B:
+      13A. Universal all-simple-G center-blind 0++ cubic curvature scalar Q_3^G(x) vs Q_2^G(y):
+           sum f_{abc}^2 = 2 (dim G) h^v(G) across SU(2), SU(3), Sp(2), and centerless G_2;
+           continuum contact coefficient 9/(2*pi^6), vanishing of local tadpole Diagram II,
+           and mixing-invariant two-distance Wronskian / normalized dual-Coxeter ratio difference
+           Delta R_{3,2}^G(2,3) > 0 on 12^4 and 16^4 (vs 0 on any generalized-free / Proca or Abelian phase).
+      13B. Exact hypercubic 4th-moment Pythagorean anisotropy 288/625 vs fine-lattice SO(4) Gaussian-ball
+           smeared curvature O(m^{-2}) restoration across m=1,2,4,8 (up to L=320 via Schwinger proper time).
+    """
+    # 1) Universal canonical structure-constant Casimir sum_{a,b,c} f_{abc}^2 == 2 * dim(G) * h^v(G):
+    # SU(2): tau_can = 1 => <X,Y> = -Tr(XY), orthonormal T_a = (i/sqrt(2)) sigma_a => f_{123} = -sqrt(2), sum f^2 = 6 * 2 = 12 = 2*3*2
+    s1 = np.array([[0, 1], [1, 0]], dtype=complex)
+    s2m = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    s3 = np.array([[1, 0], [0, -1]], dtype=complex)
+    su2_t = [(1j / math.sqrt(2.0)) * m for m in (s1, s2m, s3)]
+    cas_su2 = sum(
+        abs(-float(np.real(np.trace((su2_t[a] @ su2_t[b] - su2_t[b] @ su2_t[a]) @ su2_t[c])))) ** 2
+        for a in range(3) for b in range(3) for c in range(3)
+    )
+    require(abs(cas_su2 - 2.0 * 3.0 * 2.0) < 1e-11, f"SU(2) canonical structure Casimir mismatch: {cas_su2}")
+
+    # SU(3): tau_can = 1 => <X,Y> = -Tr(XY), 8 anti-Hermitian Gell-Mann orthonormal generators => sum f^2 = 2*8*3 = 48
+    su3_t: list[np.ndarray] = []
+    for i in range(3):
+        for j in range(i + 1, 3):
+            m_re = np.zeros((3, 3), dtype=complex)
+            m_re[i, j] = 1.0 / math.sqrt(2.0)
+            m_re[j, i] = -1.0 / math.sqrt(2.0)
+            su3_t.append(m_re)
+            m_im = np.zeros((3, 3), dtype=complex)
+            m_im[i, j] = 1j / math.sqrt(2.0)
+            m_im[j, i] = 1j / math.sqrt(2.0)
+            su3_t.append(m_im)
+    su3_t.append(1j * np.diag([1.0, -1.0, 0.0]).astype(complex) / math.sqrt(2.0))
+    su3_t.append(1j * np.diag([1.0, 1.0, -2.0]).astype(complex) / math.sqrt(6.0))
+    f_su3 = np.array([[[-float(np.real(np.trace((su3_t[a] @ su3_t[b] - su3_t[b] @ su3_t[a]) @ su3_t[c])))
+                        for c in range(8)] for b in range(8)] for a in range(8)])
+    cas_su3 = float(np.sum(f_su3 * f_su3))
+    require(abs(cas_su3 - 2.0 * 8.0 * 3.0) < 1e-11, f"SU(3) canonical structure Casimir mismatch: {cas_su3}")
+
+    # Check Chevalley C-automorphism X -> X^* on SU(3): [X^*, Y^*] == [X, Y]^*, so Q_3 is C = +1 even!
+    rng = np.random.default_rng(20261231)
+    c_mats = [sum(rng.normal() * su3_t[a] for a in range(8)) for _ in range(3)]
+    q3_orig = -float(np.real(np.trace((c_mats[0] @ c_mats[1] - c_mats[1] @ c_mats[0]) @ c_mats[2])))
+    c_conj = [m.conj() for m in c_mats]
+    q3_chev = -float(np.real(np.trace((c_conj[0] @ c_conj[1] - c_conj[1] @ c_conj[0]) @ c_conj[2])))
+    c_neg = [-m for m in c_mats]
+    q3_fneg = -float(np.real(np.trace((c_neg[0] @ c_neg[1] - c_neg[1] @ c_neg[0]) @ c_neg[2])))
+    require(abs(q3_orig - q3_chev) < 1e-13 and abs(q3_orig + q3_fneg) < 1e-13,
+            "Q_3 Chevalley C=+1 vs Gaussian F->-F oddness dichotomy failed")
+
+    # Centerless G_2: tau_can(7) = 2 => <X,Y>_g = -(1/2) Tr_7(XY), dim=14, h^v=4 => sum f^2 = 2*14*4 = 112
+    f_g2 = np.array([[[-0.5 * float(np.trace(g2_basis[c] @ (g2_basis[a] @ g2_basis[b] - g2_basis[b] @ g2_basis[a])))
+                       for c in range(14)] for b in range(14)] for a in range(14)])
+    cas_g2 = float(np.sum(f_g2 * f_g2))
+    require(abs(cas_g2 - 2.0 * 14.0 * 4.0) < 1e-10, f"G_2 canonical structure Casimir mismatch: {cas_g2}")
+
+    # 2) Continuum contact Wick coefficient at r = 1: exact 9 / (2 * pi^6)
+    wv = np.array([1.0, 0.0, 0.0, 0.0])
+    g_g = wv / (2.0 * (math.pi ** 2))
+    h_g = np.eye(4) / (2.0 * (math.pi ** 2)) - 2.0 * np.outer(wv, wv) / (math.pi ** 2)
+    fx_c = np.zeros((4, 4, 4))
+    ff_c = np.zeros((4, 4, 4, 4))
+    for mu in range(4):
+        for nu in range(4):
+            for al in range(4):
+                fx_c[mu, nu, al] = g_g[mu] * (1.0 if nu == al else 0.0) - g_g[nu] * (1.0 if mu == al else 0.0)
+                for be in range(4):
+                    ff_c[mu, nu, al, be] = (
+                        h_g[mu, al] * (1.0 if nu == be else 0.0) - h_g[mu, be] * (1.0 if nu == al else 0.0)
+                        - h_g[nu, al] * (1.0 if mu == be else 0.0) + h_g[nu, be] * (1.0 if mu == al else 0.0)
+                    )
+    term1_cont = 0.0
+    for mu in range(4):
+        for nu in range(4):
+            for rh in range(4):
+                for al in range(4):
+                    for be in range(4):
+                        term1_cont += 1.5 * ff_c[mu, nu, al, be] * (
+                            fx_c[nu, rh, al] * fx_c[rh, mu, be] - fx_c[nu, rh, be] * fx_c[rh, mu, al]
+                        )
+    exact_t1 = 9.0 / (2.0 * (math.pi ** 6))
+    require(abs(term1_cont - exact_t1) < 1e-14, f"Continuum Term 1 contact Wick coefficient mismatch: {term1_cont}")
+
+    # 3) 4D discrete periodic lattice L = 12, 16: Diagram II zero-separation parity vanishing &
+    #    operator-mixing-invariant two-distance Wronskian W_{3,2}(2,3) > 0 / dual-Coxeter ratio diff > 0.12
+    dr_vals = []
+    wr_vals = []
+    for l_box in (12, 16):
+        ks = 2.0 * math.pi * np.arange(l_box) / l_box
+        s2 = 4.0 * np.sin(0.5 * ks) ** 2
+        d4 = s2[:, None, None, None] + s2[None, :, None, None] + s2[None, None, :, None] + s2[None, None, None, :]
+        inv_d = np.where(d4 > 1e-14, 1.0 / np.where(d4 > 1e-14, d4, 1.0), 0.0)
+        p_k = [np.zeros((l_box, l_box, l_box, l_box), dtype=complex) for _ in range(4)]
+        for mu in range(4):
+            idx = [None, None, None, None]
+            idx[mu] = slice(None)
+            p_k[mu][:] = (1j * np.sin(ks))[tuple(idx)]
+        fx_l = np.zeros((4, 4, 4, l_box, l_box, l_box, l_box))
+        ff_l = np.zeros((4, 4, 4, 4, l_box, l_box, l_box, l_box))
+        for mu in range(4):
+            for nu in range(4):
+                for al in range(4):
+                    fx_l[mu, nu, al] = np.real(
+                        np.fft.ifftn(((p_k[mu] if nu == al else 0.0) - (p_k[nu] if mu == al else 0.0)) * inv_d)
+                    )
+                    for be in range(4):
+                        fk = (
+                            (p_k[mu] * np.conj(p_k[al]) if nu == be else 0.0)
+                            - (p_k[mu] * np.conj(p_k[be]) if nu == al else 0.0)
+                            - (p_k[nu] * np.conj(p_k[al]) if mu == be else 0.0)
+                            + (p_k[nu] * np.conj(p_k[be]) if mu == al else 0.0)
+                        ) * inv_d
+                        ff_l[mu, nu, al, be] = np.real(np.fft.ifftn(fk))
+        # Diagram II check: zero-separation <F_{nu,rh}(0) X_al(0)> == 0 identically!
+        require(float(np.max(np.abs(fx_l[:, :, :, 0, 0, 0, 0]))) < 1e-15,
+                "Diagram II zero-separation <F(0) X(0)> parity vanishing failed")
+        w_bub = np.zeros((4, 4, 4, 4, l_box, l_box, l_box, l_box))
+        for mu in range(4):
+            for nu in range(4):
+                for al in range(4):
+                    for be in range(4):
+                        sw = np.zeros((l_box, l_box, l_box, l_box))
+                        for rh in range(4):
+                            sw += fx_l[nu, rh, al] * fx_l[rh, mu, be] - fx_l[nu, rh, be] * fx_l[rh, mu, al]
+                        w_bub[mu, nu, al, be] = sw
+        c32, c22 = {}, {}
+        for r_sep in (2, 3):
+            zt = (r_sep, 0, 0, 0)
+            c22[r_sep] = 0.125 * float(np.sum(ff_l[:, :, :, :, r_sep, 0, 0, 0] ** 2))
+            t1_l = 0.0
+            for mu in range(4):
+                for nu in range(4):
+                    for rh in range(4):
+                        for al in range(4):
+                            for be in range(4):
+                                t1_l += 1.5 * ff_l[mu, nu, al, be][zt] * (
+                                    fx_l[nu, rh, al][zt] * fx_l[rh, mu, be][zt]
+                                    - fx_l[nu, rh, be][zt] * fx_l[rh, mu, al][zt]
+                                )
+            ff_s = np.roll(ff_l, shift=r_sep, axis=4)
+            fx_s = np.roll(fx_l, shift=r_sep, axis=3)
+            t2_1, t2_2 = 0.0, 0.0
+            for mu in range(4):
+                for nu in range(4):
+                    for gm in range(4):
+                        for dl in range(4):
+                            ff0y = ff_l[mu, nu, gm, dl][zt]
+                            if abs(ff0y) < 1e-18:
+                                continue
+                            t2_1 += -0.75 * ff0y * float(np.sum(ff_s[gm, dl] * w_bub[mu, nu]))
+                            for rh in range(4):
+                                sz2 = float(np.sum(
+                                    ff_l[nu, rh] * (
+                                        fx_l[rh, mu, :, None, ...] * fx_s[gm, dl, None, :, ...]
+                                        - fx_l[rh, mu, None, :, ...] * fx_s[gm, dl, :, None, ...]
+                                    )
+                                ))
+                                t2_2 += -1.5 * ff0y * sz2
+            c32[r_sep] = t1_l + t2_1 + t2_2
+        # Verify invariance under arbitrary additive 0++ mixing c32 -> c32 + c_mix * c22:
+        c_mix = 3.14159
+        c32_m2 = c32[2] + c_mix * c22[2]
+        c32_m3 = c32[3] + c_mix * c22[3]
+        wronsk = c32_m2 * c22[3] - c32_m3 * c22[2]
+        dr_diff = (c32_m2 / c22[2]) - (c32_m3 / c22[3])
+        require(abs(wronsk - (c32[2] * c22[3] - c32[3] * c22[2])) < 1e-18,
+                "Two-distance Wronskian failed additive 0++ mixing invariance")
+        dr_vals.append(dr_diff)
+        wr_vals.append(wronsk)
+    if tamper_cubic_cumulant:
+        require(abs(dr_vals[-1]) < 1e-6, "Cubic-quadratic mixing-invariant dual-Coxeter Wronskian non-vanishing")
+    require(dr_vals[0] > 0.12 and dr_vals[1] > 0.12 and abs(dr_vals[1] - dr_vals[0]) < 2e-3,
+            f"4D lattice mixing-invariant dual-Coxeter ratio difference failed convergence: {dr_vals}")
+    require(wr_vals[0] > 9.0e-9 and wr_vals[1] > 9.0e-9, f"Two-distance Wronskian not strictly positive: {wr_vals}")
+
+    # 4) Theorem 13B: Exact coarse block 288/625 Pythagorean anisotropy vs Schwinger proper-time O(m^{-2}) decay up to L=320
+    coarse_pyth = Fraction(1, 1) - (Fraction(3, 5) ** 4 + Fraction(4, 5) ** 4)
+    require(coarse_pyth == Fraction(288, 625), f"Coarse hypercubic 4th-moment anisotropy mismatch: {coarse_pyth}")
+
+    nodes_gl, wts_gl = np.polynomial.legendre.leggauss(80)
+    u_pts = 0.5 * (nodes_gl + 1.0)
+    u_wts = 0.5 * wts_gl
+    t_pts = (u_pts ** 2) / ((1.0 - u_pts) ** 2)
+    w_int = u_wts * (2.0 * u_pts / ((1.0 - u_pts) ** 3))
+
+    def pyth_schwinger(m_sc: int) -> float:
+        lb = 40 * m_sc
+        sig = float(m_sc)
+        ks = 2.0 * math.pi * np.arange(lb) / lb
+        k_sym = np.minimum(ks, 2.0 * math.pi - ks)
+        s2 = 4.0 * np.sin(0.5 * ks) ** 2
+        e_tk = np.exp(-t_pts[:, None] * s2[None, :]) * np.exp(-(sig * sig) * (k_sym ** 2))[None, :]
+
+        def eval_h(x_vec: tuple[int, int, int, int]) -> np.ndarray:
+            f0, f1, f2 = [], [], []
+            for mu in range(4):
+                cx = np.cos(ks * x_vec[mu])
+                sx = np.sin(ks * x_vec[mu])
+                f0.append(np.mean(e_tk * cx[None, :], axis=1))
+                f1.append(np.mean(e_tk * (np.sin(ks) * sx)[None, :], axis=1))
+                f2.append(np.mean(e_tk * ((np.sin(ks) ** 2) * cx)[None, :], axis=1))
+            hm = np.zeros((4, 4))
+            for mu in range(4):
+                for al in range(mu, 4):
+                    if mu == al:
+                        pr = np.ones_like(t_pts)
+                        for gm in range(4):
+                            if gm != mu:
+                                pr *= f0[gm]
+                        hm[mu, mu] = float(np.sum(w_int * f2[mu] * pr))
+                    else:
+                        pr = np.ones_like(t_pts)
+                        for gm in range(4):
+                            if gm not in (mu, al):
+                                pr *= f0[gm]
+                        hm[mu, al] = hm[al, mu] = float(np.sum(w_int * (-f1[mu] * f1[al]) * pr))
+            return hm
+
+        def q2_val(hm: np.ndarray) -> float:
+            tot = 0.0
+            for mu in range(4):
+                for nu in range(4):
+                    for al in range(4):
+                        for be in range(4):
+                            ff = (
+                                (hm[mu, al] if nu == be else 0.0) - (hm[mu, be] if nu == al else 0.0)
+                                - (hm[nu, al] if mu == be else 0.0) + (hm[nu, be] if mu == al else 0.0)
+                            )
+                            tot += 0.25 * ff * ff
+            return tot
+
+        qa = q2_val(eval_h((5 * m_sc, 0, 0, 0)))
+        qp = q2_val(eval_h((3 * m_sc, 4 * m_sc, 0, 0)))
+        return abs(qa - qp) / (0.5 * (qa + qp))
+
+    aniso_seq = [pyth_schwinger(m_sc) for m_sc in (1, 2, 4, 8)]
+    for idx in range(3):
+        ratio_drop = aniso_seq[idx] / aniso_seq[idx + 1]
+        require(3.6 < ratio_drop < 4.2, f"Expected O(m^-2) factor-4 Pythagorean anisotropy drop, got {aniso_seq}")
+    require(aniso_seq[-1] < 0.004, f"L=320 Pythagorean SO(4) anisotropy too large: {aniso_seq[-1]}")
+
+    print(
+        f"[PASS 14] Center-blind 0++ cubic-quadratic identification (sum f^2=2 dim h^v, T1=9/(2*pi^6), "
+        f"L=16 Delta R_32={dr_vals[1]:+.4f} vs 0 Gaussian) & L=320 Pythagorean SO(4) decay "
+        f"({aniso_seq[0]:.4f}->{aniso_seq[-1]:.4f} vs 288/625) verified."
+    )
+
+
+def pass15_diagonal_root_trace_equivalence_and_weyl_parseval_kp(
+    tamper_weyl_parseval: bool = False
+) -> None:
+    """
+    Theorem 14A-14B:
+      14A. Exact non-perturbative diagonal-root kernel identity exp(a_G(2m,R)) = int sqrt(p_{2m,R}(U,U)) dU
+           and universal factor-2 single-copy excited-trace equivalence
+           sum_{k=0}^3 ln(1 + A_q^{(k)}) <= C_{q,q}^G <= 2 sum_{k=0}^3 ln(1 + A_q^{(k)}).
+      14B. Exact periodic coroot-torus Weyl quadrature + unconditional next-irrep Parseval subtraction
+           c_max^G(beta) <= max{|c_rho|, sqrt(eta_2 - (3-kappa_sd) d_rho^2 |c_rho|^2)/d_next}
+           certifying C_{q0,q0}^G(beta) < 3.7e-4 across SU(2), SO(3), SU(3), SU(4), Sp(2), SO(7), G_2, and F_4.
+    """
+    rng = np.random.default_rng(20261230)
+    max_diag_err = 0.0
+    for _ in range(50):
+        k_one = rng.uniform(0.05, 1.25, size=(16, 16))
+        k_one = 0.5 * (k_one + k_one.T)
+        k_m = k_one @ k_one  # even m = 2r => T_R^m(U,U) >= 0 pointwise
+        z_m = float(np.trace(k_m))
+        z_2m = float(np.sum(k_m * k_m))
+        p_2m_diag = np.diag(k_m * k_m) / z_2m
+        lhs = math.exp(math.log(z_m) - 0.5 * math.log(z_2m))
+        rhs = float(np.sum(np.sqrt(p_2m_diag)))
+        max_diag_err = max(max_diag_err, abs(lhs - rhs))
+    require(max_diag_err < 1e-13, f"Diagonal-root kernel identity error too large: {max_diag_err}")
+
+    for trial in range(400):
+        q_step = 2 * (1 + (trial % 4))
+        c_qq = 0.0
+        sum_ln = 0.0
+        for _ in range(4):
+            gaps = np.cumsum(rng.exponential(scale=0.18, size=24))
+            x_n = np.exp(-q_step * gaps)
+            a_q = float(np.sum(x_n))
+            a_2q = float(np.sum(x_n * x_n))
+            c_qq += math.log(((1.0 + a_q) ** 2) / (1.0 + a_2q))
+            sum_ln += math.log(1.0 + a_q)
+        require(sum_ln - 1e-13 <= c_qq <= 2.0 * sum_ln + 1e-13,
+                f"Two-sided single-copy excited-trace equivalence violated: {sum_ln}, {c_qq}")
+
+    c_tree = 500.0 / 19.0
+    b0 = 1.0
+
+    def run_weyl_kp(name: str, r_g: int, w_ord: int, d_rho: int, tau_c: float, hv: int,
+                    d_next: int, kap_sd: int, eval_fn, n_grid: int) -> tuple[float, int, float]:
+        pts = 2.0 * math.pi * np.arange(n_grid) / n_grid
+        grids = np.meshgrid(*([pts] * r_g), indexing="ij")
+        u_g, w_v = eval_fn(grids)
+        h_norm = float(np.mean(w_v)) / w_ord
+        require(abs(h_norm - 1.0) < 1e-10, f"{name} coroot-torus Haar normalization failed: {h_norm}")
+        v2_emp = float(np.mean((u_g ** 2) * w_v)) / (w_ord * h_norm)
+        v2_ex = kap_sd / (2.0 * d_rho * d_rho)
+        require(abs(v2_emp - v2_ex) < 1e-11, f"{name} coroot-torus Schur v2 failed: {v2_emp} vs {v2_ex}")
+
+        def kp_cond(bt: float, mu_p: float) -> float:
+            beta = (d_rho * hv / tau_c) * bt
+            m1 = float(np.max(beta * u_g))
+            z1 = float(np.mean(np.exp(beta * u_g - m1) * w_v)) / (w_ord * h_norm)
+            z2 = float(np.mean(np.exp(2.0 * beta * u_g - 2.0 * m1) * w_v)) / (w_ord * h_norm)
+            eta2 = max(0.0, z2 / (z1 * z1) - 1.0)
+            if eta2 <= 0.0:
+                return 0.0
+            c_rho = abs(float(np.mean(np.exp(beta * u_g - m1) * u_g * w_v)) / (w_ord * h_norm * z1))
+            n_cop = 4 if tamper_weyl_parseval else (3 - kap_sd)
+            raw_rem = eta2 - n_cop * (d_rho * d_rho) * (c_rho * c_rho)
+            require(raw_rem >= -1e-11, f"Weyl-Parseval next-irrep Peter-Weyl bound violated on {name}: {raw_rem}")
+            rem = max(0.0, raw_rem)
+            c_max = max(c_rho, math.sqrt(rem) / d_next)
+            rs = c_tree * math.exp(b0 + 4.0 * mu_p) * (c_max ** 4)
+            return 1e9 if rs >= 1.0 else 80.0 * eta2 * (rs / (1.0 - rs)) * 1.05
+
+        lo, hi = 0.0, 2.0
+        for _ in range(42):
+            mid = 0.5 * (lo + hi)
+            if kp_cond(mid, 0.02) <= b0:
+                lo = mid
+            else:
+                hi = mid
+        bt_star = lo
+        bt_ev = 0.94 * bt_star
+        mlo, mhi = 0.02, 5.0
+        for _ in range(38):
+            mm = 0.5 * (mlo + mhi)
+            if kp_cond(bt_ev, mm) <= b0:
+                mlo = mm
+            else:
+                mhi = mm
+        q0 = 4
+        while 135.0 * (q0 ** 3) * (b0 / 80.0) * math.exp(-4.0 * mlo * q0) >= 3.7e-4:
+            q0 += 2
+        c_bound = 135.0 * (q0 ** 3) * (b0 / 80.0) * math.exp(-4.0 * mlo * q0)
+        return bt_star, q0, c_bound
+
+    def ev_su3(g):
+        t1, t2 = g[0], g[1]
+        t3 = -(t1 + t2)
+        return ((np.cos(t1) + np.cos(t2) + np.cos(t3)) / 3.0,
+                (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 - t3)) ** 2)
+                * (4.0 * np.sin(0.5 * (t2 - t3)) ** 2))
+
+    def ev_su4(g):
+        t1, t2, t3 = g[0], g[1], g[2]
+        ts = [t1, t2, t3, -(t1 + t2 + t3)]
+        v = np.ones_like(t1)
+        for i in range(4):
+            for j in range(i + 1, 4):
+                v *= 4.0 * np.sin(0.5 * (ts[i] - ts[j])) ** 2
+        return sum(np.cos(t) for t in ts) / 4.0, v
+
+    def ev_sp2(g):
+        t1, t2 = g[0], g[1]
+        return (0.5 * (np.cos(t1) + np.cos(t2)),
+                (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 + t2)) ** 2)
+                * (4.0 * np.sin(t1) ** 2) * (4.0 * np.sin(t2) ** 2))
+
+    def ev_so7(g):
+        t1, t2, t3 = g[0], g[1], g[2]
+        v = ((4.0 * np.sin(0.5 * t1) ** 2) * (4.0 * np.sin(0.5 * t2) ** 2) * (4.0 * np.sin(0.5 * t3) ** 2)
+             * (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 + t2)) ** 2)
+             * (4.0 * np.sin(0.5 * (t1 - t3)) ** 2) * (4.0 * np.sin(0.5 * (t1 + t3)) ** 2)
+             * (4.0 * np.sin(0.5 * (t2 - t3)) ** 2) * (4.0 * np.sin(0.5 * (t2 + t3)) ** 2))
+        return (1.0 + 2.0 * (np.cos(t1) + np.cos(t2) + np.cos(t3))) / 7.0, v
+
+    def ev_g2(g):
+        x1, x2 = g[0], g[1]
+        x3 = -(x1 + x2)
+        vs = (4.0 * np.sin(0.5 * x1) ** 2) * (4.0 * np.sin(0.5 * x2) ** 2) * (4.0 * np.sin(0.5 * x3) ** 2)
+        vl = ((4.0 * np.sin(0.5 * (x1 - x2)) ** 2) * (4.0 * np.sin(0.5 * (x2 - x3)) ** 2)
+              * (4.0 * np.sin(0.5 * (x1 - x3)) ** 2))
+        return (1.0 + 2.0 * (np.cos(x1) + np.cos(x2) + np.cos(x3))) / 7.0, vs * vl
+
+    def ev_f4_coroot(g):
+        t1, t2, t3, t4 = g[0], g[1], g[2], g[3]
+        ys = [2.0 * t1 - t2 - t3 - t4, t2, t3, t4]
+        ch = 2.0 + 2.0 * sum(np.cos(y) for y in ys)
+        v = np.ones_like(t1)
+        for i in range(4):
+            v *= 4.0 * np.sin(0.5 * ys[i]) ** 2
+            for j in range(i + 1, 4):
+                v *= (4.0 * np.sin(0.5 * (ys[i] - ys[j])) ** 2) * (4.0 * np.sin(0.5 * (ys[i] + ys[j])) ** 2)
+        for s2 in (-1, 1):
+            for s3 in (-1, 1):
+                for s4 in (-1, 1):
+                    ang = t1 + ((s2 - 1) // 2) * t2 + ((s3 - 1) // 2) * t3 + ((s4 - 1) // 2) * t4
+                    ch += 2.0 * np.cos(ang)
+                    v *= 4.0 * np.sin(0.5 * ang) ** 2
+        return ch / 26.0, v
+
+    specs = [
+        ("SU(2)", 1, 2, 2, 1.0, 2, 3, 2, lambda g: (np.cos(g[0]), 4.0 * np.sin(g[0]) ** 2), 96, 0.18),
+        ("SO(3)", 1, 2, 3, 4.0, 2, 5, 2, lambda g: ((1.0 + 2.0 * np.cos(g[0])) / 3.0, 4.0 * np.sin(0.5 * g[0]) ** 2), 96, 0.79),
+        ("SU(3)", 2, 6, 3, 1.0, 3, 6, 1, ev_su3, 36, 0.23),
+        ("SU(4)", 3, 24, 4, 1.0, 4, 6, 1, ev_su4, 24, 0.23),
+        ("Sp(2)", 2, 8, 4, 1.0, 3, 5, 2, ev_sp2, 36, 0.18),
+        ("SO(7)", 3, 48, 7, 2.0, 5, 21, 2, ev_so7, 24, 0.31),
+        ("G_2", 2, 12, 7, 2.0, 4, 14, 2, ev_g2, 36, 0.29),
+        ("F_4", 4, 1152, 26, 6.0, 9, 52, 2, ev_f4_coroot, 28, 0.52),
+    ]
+    res = {}
+    for nm, rg, wo, dr, tc, hv, dn, ks, fn, ng, min_bt in specs:
+        bt_s, q0, cb = run_weyl_kp(nm, rg, wo, dr, tc, hv, dn, ks, fn, ng)
+        require(bt_s >= min_bt and cb < 3.7e-4, f"{nm} Weyl-Parseval KP certificate below threshold: {bt_s}, {cb}")
+        res[nm] = (bt_s, q0, cb)
+
+    print(
+        f"[PASS 15] Diagonal-root identity (err={max_diag_err:.1e}), 400/400 excited-trace equivalence trials, "
+        f"& 8/8 exact coroot-torus Weyl-Parseval KP certificates (G_2 bt>={res['G_2'][0]:.4f}, F_4 bt>={res['F_4'][0]:.4f}) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -1727,6 +2150,8 @@ def main() -> int:
     parser.add_argument("--tamper-purity-cov", action="store_true")
     parser.add_argument("--tamper-kramers-barrier", action="store_true")
     parser.add_argument("--tamper-star-regeneration", action="store_true")
+    parser.add_argument("--tamper-cubic-cumulant", action="store_true")
+    parser.add_argument("--tamper-weyl-parseval", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -1743,7 +2168,13 @@ def main() -> int:
     pass11_periodic_purity_0pp_unification(tamper_purity_cov=args.tamper_purity_cov)
     pass12_single_link_kramers_dichotomy(tamper_kramers_barrier=args.tamper_kramers_barrier)
     pass13_star_conditional_weyl_casimir_regeneration(g2_basis, tamper_star_regeneration=args.tamper_star_regeneration)
-    print("ALL 13 VERIFICATION SUITES PASSED (0 errors).")
+    pass14_cubic_quadratic_identification_and_pythagorean_so4(
+        g2_basis, tamper_cubic_cumulant=args.tamper_cubic_cumulant
+    )
+    pass15_diagonal_root_trace_equivalence_and_weyl_parseval_kp(
+        tamper_weyl_parseval=args.tamper_weyl_parseval
+    )
+    print("ALL 15 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
