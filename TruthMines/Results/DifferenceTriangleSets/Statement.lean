@@ -21,7 +21,7 @@ headline claims:
 set_option autoImplicit false
 
 open scoped BigOperators
-open TruthMines.DifferencePacking
+open TruthMines.Core.Combinatorics.DifferencePacking
 
 namespace TruthMines.Results.DifferenceTriangleSets
 

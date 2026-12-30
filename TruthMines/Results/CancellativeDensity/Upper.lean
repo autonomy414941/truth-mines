@@ -59,10 +59,10 @@ theorem mode (hk : 2*k ≤ n) :
   · have hh : k=0 := by omega
     simp [hn,hh]
   have hu : k ≤ n := by omega
-  have ht := Core.BinomialMode.peak (u := k) (v := n-k) (m := k) (n := n)
+  have ht := Core.Combinatorics.BinomialMode.peak (u := k) (v := n-k) (m := k) (n := n)
     (by omega) hu (by rw [Nat.add_sub_of_le hu]; nlinarith)
     (by rw [Nat.add_sub_of_le hu]; nlinarith)
-  rw [Nat.add_sub_of_le hu,Core.BinomialMode.term] at ht
+  rw [Nat.add_sub_of_le hu,Core.Combinatorics.BinomialMode.term] at ht
   have hp : (0:ℝ) < n := by positivity
   refine ⟨by positivity,?_,?_⟩
   · rw [← mul_div_assoc,div_le_iff₀ hp,one_mul]

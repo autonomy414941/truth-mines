@@ -12,7 +12,7 @@ public import Mathlib.Data.Fintype.Card
 
 set_option autoImplicit false
 
-namespace TruthMines.Core
+namespace TruthMines.Core.LinearAlgebra
 
 /-- Regular Birkhoff–König decomposition: any `D`-regular nonnegative integer matrix between
 equinumerous finite types decomposes into `D` bijections. -/
@@ -108,4 +108,4 @@ lemma koenig_regular_decomp :
       rfl
     rw [hcard_split, he' u v, add_comm, hR'_add u v]
 
-end TruthMines.Core
+end TruthMines.Core.LinearAlgebra

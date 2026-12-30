@@ -14,7 +14,7 @@ open scoped ContDiff
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 /-- On any observation space one score controls every offered level, including menus
 with unattained endpoints. -/

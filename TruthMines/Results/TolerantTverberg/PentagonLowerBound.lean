@@ -25,6 +25,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-- Central angle `2π * vert / 5` of vertex `vert ∈ ZMod 5` on the regular pentagon. -/
 noncomputable def pentagonAngle (vert : ZMod 5) : ℝ :=
   2 * Real.pi * (vert.val : ℝ) / 5

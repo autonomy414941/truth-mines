@@ -350,7 +350,7 @@ theorem monicTuplePoly_triadicSharpnessRoots :
   have hd : P3.natDegree = 11 := by
     rw [triadicSharpnessPoly11.toPoly_monic.natDegree_map (algebraMap ℤ ℤ_[3]),
       triadicSharpnessPoly11.toPoly_natDegree]
-  refine Core.IdealPte.monicTuplePoly_eq_of_roots hm hd hinj fun i => ?_
+  refine Core.Algebra.IdealPte.monicTuplePoly_eq_of_roots hm hd hinj fun i => ?_
   dsimp only [P3]
   rw [Polynomial.eval_map_algebraMap]
   exact triadicSharpnessRoots_aeval_zero i

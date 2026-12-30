@@ -9,7 +9,7 @@ public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
 
-namespace TruthMines.TolerantTverberg
+namespace TruthMines.Core.Geometry.TolerantTverberg
 
 /-- A finite point configuration `pts` in `ℝ^dim` admits a `tol`-tolerant `parts`-part Tverberg
 partition if there is a `parts`-coloring of `pts` such that after deleting any subset of at most
@@ -38,4 +38,4 @@ theorem tolerantTverbergThreshold_le_of_forall {dim parts tol n : ℕ}
     tolerantTverbergThreshold dim parts tol ≤ (n : ENat) :=
   sInf_le ⟨n, rfl, h⟩
 
-end TruthMines.TolerantTverberg
+end TruthMines.Core.Geometry.TolerantTverberg

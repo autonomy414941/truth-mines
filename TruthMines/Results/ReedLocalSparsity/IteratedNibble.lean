@@ -67,7 +67,7 @@ namespace TruthMines.Results.ReedLocalSparsity
 
 open Finset
 open scoped Classical
-open TruthMines.Core.ProbabilisticCombinatorics
+open TruthMines.Core.Combinatorics.ProbabilisticCombinatorics
 
 /-! ## Elementary Arithmetic and Exponential Bounds -/
 

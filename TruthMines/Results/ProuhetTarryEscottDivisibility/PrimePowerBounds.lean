@@ -16,13 +16,13 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ProuhetTarryEscottDivisibility
 
-open Finset Polynomial Core.IdealPte
+open Finset Polynomial Core.Algebra.IdealPte
 
 variable {p t k : ℕ}
 
 namespace Padic
 
-open Core.MixedDifferences
+open Core.Algebra.MixedDifferences
 
 private lemma balanced_mod_two {x y : Fin (k+1) → ℤ_[2]} {c : ℤ_[2]}
     (he : monicTuplePoly x - monicTuplePoly y = C c) (hk : 2 ≤ k) :

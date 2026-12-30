@@ -27,7 +27,7 @@ namespace TruthMines.Results.CalibratedTuranSystems
 
 open scoped BigOperators
 open Filter Topology
-open TruthMines.Core.OrderStatisticTuran
+open TruthMines.Core.Combinatorics.OrderStatisticTuran
 
 noncomputable section
 

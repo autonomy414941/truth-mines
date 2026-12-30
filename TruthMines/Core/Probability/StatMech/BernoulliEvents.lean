@@ -16,7 +16,7 @@ coordinates.
 
 * `coordEvent A`: the event `A` as a predicate on the coordinates. Whether `ω ∈ A` is determined by
   `ω ∩ F` is expressed by Mathlib's `DependsOn (coordEvent A) F`. For finite `F` this is Core's
-  `ProbabilisticCombinatorics.DependsOnCoords` (`dependsOnCoords_iff_dependsOn`);
+  `Combinatorics.ProbabilisticCombinatorics.DependsOnCoords` (`dependsOnCoords_iff_dependsOn`);
 * `measure_inter_of_dependsOn`: events depending on disjoint finite sets are independent;
 * `setBernoulli_preimage_of_injective`: the trace of `setBer(u, p)` along an injective map is again a
   Bernoulli random set, and `setBernoulli_univ_compl`: its complement has parameter `1 - p`;
@@ -40,7 +40,7 @@ variable {ι : Type*} {A B : Set (Set ι)} {u : Set ι}
 
 /-- Core's finite-support predicate `DependsOnCoords` agrees with Mathlib's `DependsOn`. -/
 theorem dependsOnCoords_iff_dependsOn {Ω : ι → Type*} {S : Finset ι} {E : (Π i, Ω i) → Prop} :
-    ProbabilisticCombinatorics.DependsOnCoords S E ↔ DependsOn E S :=
+    Combinatorics.ProbabilisticCombinatorics.DependsOnCoords S E ↔ DependsOn E S :=
   ⟨fun h _ _ H ↦ propext (h _ _ H), fun h _ _ H ↦ iff_of_eq (h H)⟩
 
 /-- An event of a random set, as a predicate on the coordinates. The event `A` is determined by the

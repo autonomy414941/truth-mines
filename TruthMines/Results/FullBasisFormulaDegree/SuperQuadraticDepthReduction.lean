@@ -53,7 +53,7 @@ set_option linter.unusedSimpArgs false
 namespace TruthMines.Results.FullBasisFormulaDegree
 
 open MvPolynomial Finset Classical
-open TruthMines.Core.ProbabilisticPolynomials
+open TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-! ### Exact Boolean Walsh–Fourier expansion and `ℓ₁` spectral norm bound on `{0, 1}^K` -/
 

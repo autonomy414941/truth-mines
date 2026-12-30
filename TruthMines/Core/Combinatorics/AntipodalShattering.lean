@@ -13,7 +13,7 @@ This accounts for both the factor two and the dimension shift in Cover's bound.
 
 @[expose] public section
 
-namespace TruthMines
+namespace TruthMines.Core.Combinatorics
 
 open Finset
 open scoped symmDiff
@@ -112,4 +112,4 @@ theorem exists_far_signs (A : Finset (Finset ι)) (t : ℕ)
   exact hz (mem_image.mpr ⟨(u, u ∆ z), mem_product.mpr
     ⟨hu, mem_smallSubsets.mpr ⟨subset_univ _, hle⟩⟩, symmDiff_symmDiff_cancel_left ..⟩)
 
-end TruthMines
+end TruthMines.Core.Combinatorics

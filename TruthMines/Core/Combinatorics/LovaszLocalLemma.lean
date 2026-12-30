@@ -35,7 +35,7 @@ Self-contained finite-product probability engine and Variable-Model Symmetric Lo
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ProbabilisticCombinatorics
+namespace TruthMines.Core.Combinatorics.ProbabilisticCombinatorics
 
 open Finset
 open scoped Classical
@@ -643,4 +643,4 @@ theorem exists_avoiding_of_symmetric_lll {B : Type*} [Fintype B] [DecidableEq B]
 
 end LovaszLocalLemma
 
-end TruthMines.Core.ProbabilisticCombinatorics
+end TruthMines.Core.Combinatorics.ProbabilisticCombinatorics

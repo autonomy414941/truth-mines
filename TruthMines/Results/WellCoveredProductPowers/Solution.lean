@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.WellCoveredProductPowers
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 public theorem hartnellRallWellCoveredBoxProdFactor_proved :
     Claim.hartnellRallWellCoveredBoxProdFactor_proved :=

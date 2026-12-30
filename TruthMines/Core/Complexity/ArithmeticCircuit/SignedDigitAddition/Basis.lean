@@ -18,7 +18,7 @@ rule on the two supplied operands.
 set_option autoImplicit false
 open scoped BigOperators
 namespace TruthMines.Core.Complexity.DivisionFree.SignedDigitAddition
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 variable {n : ℕ} {a b : ℤ}
 

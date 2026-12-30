@@ -45,16 +45,16 @@ Mathlib's `Maximal` and `SimpleGraph.IsIndepSet`, which the final statements use
 
 namespace TruthMines.Results.WellCoveredCartesianSquares
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
-export TruthMines.WellCoveredGraphs (
+export TruthMines.Core.Combinatorics.WellCoveredGraphs (
   MaxIndepIn WellCoveredIn exists_maxIndepIn not_wellCoveredIn_of_swap maxIndepIn_univ_iff
   IsWellCovered wellCoveredIn_univ_iff
   distancePower distancePower_adj distancePower_one HasWellCoveredPowers isWellCovered_top
 )
 
 namespace WellCoveredIn
-export TruthMines.WellCoveredGraphs.WellCoveredIn (congr of_removal)
+export TruthMines.Core.Combinatorics.WellCoveredGraphs.WellCoveredIn (congr of_removal)
 end WellCoveredIn
 
 

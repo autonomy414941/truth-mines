@@ -28,7 +28,7 @@ inequality with exceptional outcomes (Bruhn–Joos 2018, Theorem 9; Hurley–de 
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ProbabilisticCombinatorics
+namespace TruthMines.Core.Combinatorics.ProbabilisticCombinatorics
 
 open Finset
 open scoped Classical
@@ -1157,4 +1157,4 @@ theorem unifProb_abs_sub_expect_ge_le_of_upwardCertificates
 
 end UpwardCertificates
 
-end TruthMines.Core.ProbabilisticCombinatorics
+end TruthMines.Core.Combinatorics.ProbabilisticCombinatorics

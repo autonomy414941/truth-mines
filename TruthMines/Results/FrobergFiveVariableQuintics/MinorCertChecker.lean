@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-- Five-variable exponent tuple `(a_0, a_1, a_2, a_3, a_4)`. -/
 abbrev Mon5 := Nat × Nat × Nat × Nat × Nat

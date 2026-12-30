@@ -57,8 +57,8 @@ namespace TruthMines.Results.ReedLocalSparsity
 
 open Finset
 open scoped Classical
-open TruthMines.Core.ProbabilisticCombinatorics
-open TruthMines.Core.ExtremalGraphTheory
+open TruthMines.Core.Combinatorics.ProbabilisticCombinatorics
+open TruthMines.Core.Combinatorics.ExtremalGraphTheory
 
 private lemma mul_le_one_of_le_one {a b : ℝ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
     a * b ≤ 1 := by

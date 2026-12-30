@@ -55,7 +55,7 @@ Reusable pure-kernel machinery for probabilistic polynomials over arbitrary comm
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ProbabilisticPolynomials
+namespace TruthMines.Core.Probability.ProbabilisticPolynomials
 
 open MvPolynomial Finset Classical MeasureTheory ProbabilityTheory
 
@@ -770,4 +770,4 @@ lemma sum_rpow_le {J : Type} [Fintype J] [Nonempty J] (x : J → ℝ) (hx : ∀ 
   rw [← mul_assoc, mul_one_div_cancel hN0.ne', one_mul] at hmul
   linarith
 
-end TruthMines.Core.ProbabilisticPolynomials
+end TruthMines.Core.Probability.ProbabilisticPolynomials
