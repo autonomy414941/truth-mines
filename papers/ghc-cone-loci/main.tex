@@ -1,0 +1,1024 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Hodge loci of cone sections and arrangements},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hodge loci of cone sections}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Hodge loci of cone sections\\[4pt]and arrangements}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+For a smooth hypersurface with a linear section
+which is a cone over a smooth positive-dimensional
+hypersurface, consider the orthogonal projector
+onto the primitive middle cohomology carried by
+the section. We prove that its Hodge locus germ
+is smooth and consists exactly of deformations of
+the cone section, at every such pair. In particular
+the twisted summand and its support deform together.
+We compute the codimension and obtain components
+of loci of higher Hodge coniveau, including in odd
+weight. For a zero-dimensional base the correct
+deformations are arrangements, for which we also
+treat any subcollection of at least two planes.
+The main calculation identifies the twisted
+summand in the Jacobian ring without a splitting
+hypothesis on the equation.
+\end{abstract}
+
+\section{Geometric loci and Hodge loci}\label{s:intro}
+
+Work over $\C$ with rational cohomology. Let $U$
+be the open of smooth hypersurfaces $X$ of
+degree $d\ge3$ in $\PP^n$, $n\ge4$, inside the
+projective space of equations. Put
+\[
+       v=n+1,\quad m=n-1,\quad c=\lfloor n/d\rfloor,
+       \quad h_a(k)=\binom{a+k}{k}.
+\]
+Write $P_X=H^m(X)_{\prim}$. Denote by $M^b$ the
+largest rational Hodge substructure with both
+indices at least $b$, and by $N^b$ the subspace
+of classes supported in codimension at least $b$,
+using intersection on substructures. The generalized
+Hodge conjecture asks for $M^b=N^b$ \cite{Gro}.
+
+For a rational Hodge substructure $K\subset P_X$
+write $\Hloc_K$ for the Hodge locus germ of the
+flat extension of its orthogonal projector, using
+the primitive polarization. It is the analytic
+scheme cut out by preservation of all terms of
+the Hodge filtration. Its points are exactly where
+the flat translate of $K$ is a Hodge substructure.
+We distinguish this germ with a specified projector
+from the unmarked countable unions
+\[
+   \mathcal M_{b,t}=\{X\in U:\dim M^b P_X\ge t\},
+   \qquad \mathcal D=\{X\in U:P_X\text{ is not simple}\}.
+\]
+A component of such a union means a maximal
+irreducible closed algebraic subvariety contained
+in it, with closures taken inside $U$.
+
+\subsection*{Cones over a positive-dimensional base}
+Take $1\le r<m/2$, set $\mu=m-2r$ and
+$q=\mu+2=v-2r$. A flag $V\subset L$ of dimensions
+$r-1,n-r$ gives a cone section if $X|_L$ is a cone
+with vertex $V$. In coordinates $x,y,z$ of sizes
+$r,r,q$, the equation and flag have the form
+\begin{equation}\label{e:cone}
+   F=G(z)+\sum_{i=1}^r y_i A_i(x,y,z),\qquad
+   L=\{y=0\},\quad V=\{y=z=0\}.
+\end{equation}
+The equation $G$ is nonzero and the base
+$Z=\{G=0\}\subset\PP^{q-1}$ is smooth. Indeed a
+singular point on the base would make the
+singular locus of the section have dimension at
+least $r$, meeting the common zero set of the $r$
+normal derivatives. The identically zero case
+is excluded by the same argument. The incidence
+of flags over $U$ is thus closed. Denote its image
+by $\cLocus_r$.
+
+The projective $r$-planes joining $V$ to the
+points of $Z$ give a correspondence $\Psi$.
+We use the calculation \cite[Proposition 2.1]{Cone}
+\begin{equation}\label{e:psi}
+ \Psi:P_Z(-r)\xrightarrow{\;\sim\;}K\subset P_X,\qquad
+ \Psi^{\tr}\Psi|_{P_Z}=(1-d)^r\id .
+\end{equation}
+In fact $K$ is the full primitive part supported
+on $X\cap L$, by \cite[Theorem 5.1]{Pres}.
+Its first Hodge index is $b=r+c_Z$ where
+$c_Z=\lfloor(n-2r)/d\rfloor$. Set
+\[
+    w=\mu-2c_Z,\qquad
+    p=\dim K=\frac{(d-1)^{\mu+2}+(-1)^\mu(d-1)}d .
+\]
+
+\begin{thm}\label{t:cone}
+At every cone flag \eqref{e:cone}, $\Hloc_K$ is
+smooth and is the image germ of deforming the
+hypersurface with that flag allowed to move.
+Its codimension is
+\begin{equation}\label{e:codim}
+         h_{n-r}(d)-h_{n-2r}(d)-r(2v-3r).
+\end{equation}
+The flag incidence is smooth and irreducible,
+finite and unramified over $U$. A flag is recovered
+from its subspace $K$.
+
+If $w>0$, $\cLocus_r$ is a component of $\mathcal D$.
+If also $b>c$, it is a component of
+$\mathcal M_{b,t}$ for every $1\le t\le p$.
+For $w=0$ it is a component of $\mathcal M_{b,p}$.
+In all these cases the incidence is the normalization
+of its image. When $b>c$ a very general member has
+$M^bP_X=K$.
+\end{thm}
+
+\begin{cor}\label{c:transport}
+Along any path in $U$ starting with such a flag
+on which its transported projector remains Hodge,
+the flag continues uniquely. At each point on
+this path the projector is induced by an algebraic
+correspondence and, for every step $a$,
+\[
+              N^a K=\Psi\big(N^{a-r} P_Z\big),
+        \qquad M^a K=\Psi\big(M^{a-r} P_Z\big).
+\]
+Here the right sides use the moving base and
+nonpositive steps denote the whole space. In
+particular $K\subset N^r$ throughout. When the
+initial $K$ is all of $M^bP_X$ and the moving
+bases have $P_Z\subset N^{c_Z}$, the entire
+initial step stays supported in codimension $b$
+under this Hodge deformation. The two filtration
+equalities also hold after tensoring both sides
+with any fixed $H^j(T)$ for a smooth projective
+$T$, taking the steps inside product cohomology.
+\end{cor}
+
+This is a statement about the specified subspace.
+Other substructures may appear at special points.
+It supplies no general support theorem for the
+complement at index $c$.
+
+\subsection*{Arrangements in the middle dimension}
+
+Now $m=2r$, $n=2r+1$, $r\ge2$. Fix $2\le t\le d-1$.
+Let $L=\PP^{r+1}$ and require that
+\begin{equation}\label{e:arr}
+       F|_L=G=Q\,l_1\cdots l_t,\qquad
+       \deg Q=d-t,\qquad\deg l_j=1.
+\end{equation}
+The section is reduced by the same normal derivative
+argument. Let $\cA_t$ be the image of this incidence.
+Let $K$ be spanned by the primitive parts of the
+classes of the $r$-planes $\Pi_j=V(l_j)$ in $L$.
+For $t=d-1$ there is a last plane from $Q$ and
+the sum of all $d$ primitive classes is zero.
+
+\begin{thm}\label{t:arr}
+At every configuration \eqref{e:arr}, $\Hloc_K$
+is smooth and equal to the germ of moving the
+configuration. Equivalently this is the simultaneous
+Hodge locus of the indicated plane classes.
+The incidence with ordered linear factors is smooth
+irreducible and finite unramified over $U$.
+The locus $\cA_t$ is a component of $\mathcal M_{r,t}$
+of codimension
+\begin{equation}\label{e:arra}
+ h_{r+1}(d)-h_{r+1}(d-t)-t(r+1)-r(r+2).
+\end{equation}
+At a very general point of $\cA_t$,
+$M^rP_X=N^rP_X=K$ has rank $t$.
+Throughout a deformation preserving the Hodge
+projector the whole transported $K$ remains
+generated by algebraic classes.
+\end{thm}
+
+In particular for a cone over $d$ points the
+projector locus is the arrangement germ with
+$t=d-1$, larger by $r(d-2)$ dimensions than
+the moving cone germ. A single linear combination
+of classes can have a different locus. We impose
+the whole subspace condition.
+
+\section{Jacobian rings and a rigidity lemma}
+
+For $F$ and $G$ as in \eqref{e:cone} write
+\[
+   R=\C[x,y,z]/(\partial F),\qquad
+   D=\C[z]/(\partial G),\qquad
+   B=R/(y)=D[x]/(a_1,\ldots,a_r),
+\]
+where $a_i=A_i(x,0,z)$. Subscripts on graded rings indicate degrees.
+All three are Artin complete intersections.
+Indeed smoothness gives this for the Jacobian
+rings. The $a_i(x,0)$ have no common projective
+zero by smoothness at $V$, giving the remaining
+claim since the $z$-derivatives already cut out
+the origin in $z$. Write
+\[
+   s=q(d-2),\qquad u=r(d-2),\qquad
+   e=(c_Z+1)d-q,\qquad E=e+u.
+\]
+Thus $0\le e\le d-1$, $s=2e+wd$, and $D,B,R$
+are Gorenstein with socle degrees $s,s+u,s+2u$
+respectively. The Griffiths residue identification
+\cite{Griff,CGGH} gives the Hodge pieces
+\begin{equation}\label{e:res}
+     P_Z^{\mu-c_Z-j,c_Z+j}\simeq D_{e+jd},\qquad
+     P_X^{m-b-j,b+j}\simeq R_{E+jd}.
+\end{equation}
+The infinitesimal period map in the direction of
+a degree $d$ change of equation is multiplication
+by its class, up to a nonzero scalar depending
+only on the pole order. These formulas follow by
+differentiating the rational forms in the residue
+description. In particular the tangent space of
+$\Hloc_K$ requires multiplication to carry each
+graded piece of $K$ into its next graded piece.
+Indeed the obstruction to preservation of the
+filtration by a flat projector on consecutive
+graded pieces is the commutator of this map with
+the projector, by Griffiths transversality.
+
+\begin{lem}\label{l:module}
+There is a free homogeneous $D$-basis
+$1,b_1,\ldots,b_l$ of $B$, with all $\deg b_i>0$.
+There is a homogeneous $R$-linear identification
+$J:B\to\Ann_R(y)$ of degree $u$.
+\end{lem}
+\begin{proof}
+Lift a homogeneous basis of
+$\C[x]/(a_i(x,0))$ including $1$. The result
+generates by graded Nakayama. The Hilbert series
+of $B$ is the product of those of this last
+algebra and $D$ by the regular sequences, giving
+freeness. Under the perfect multiplication pairing
+of $R$, the annihilator is the graded dual of $B$
+shifted by the socle degree of $R$. Using the
+perfect pairing of $B$ gives the second assertion.
+\end{proof}
+
+The following lemma controls possible mixing
+between the basis components, even when the
+$a_i$ depend on $z$.
+
+\begin{lem}\label{l:rigid}
+Suppose $s\ge 2e+d$ and $0\le a\le e$.
+Let $U:D_e\to D_{e-a}$ and
+$W:D_{e+d}\to D_{e+d-a}$ be linear with
+\[
+          W(hP)=hU(P)\quad(P\in D_e,\ h\in D_d).
+\]
+Then $U$ is zero if $a>0$ and scalar if $a=0$.
+\end{lem}
+\begin{proof}
+For $e>0$, $P'\in D_{e-1}$ and any indices $i,j$,
+comparison of the two factorizations after
+multiplying by an arbitrary element of $D_{d-1}$
+gives
+\[
+           z_i U(z_jP')=z_j U(z_iP').
+\]
+Indeed the difference is killed by $D_{d-1}$
+and has degree $e-a+1\le s-(d-1)$, so vanishes
+by the perfect pairing and generation in degree one.
+
+We explain the descent by one degree. If
+$u_i\in D_k$ obey $z_i u_j=z_j u_i$ and
+$k+d-2<s$, then $u_i=z_i u'$ for a unique
+$u'\in D_{k-1}$, taking negative degrees zero.
+The relations on the $z_i$ over $D$ are generated
+by the Koszul ones and expressions of the generators
+of $(\partial G)$ as $\sum z_i b_i$ with
+$\deg b_i=d-2$. This follows by lifting a relation
+to the polynomial ring, subtracting multiples
+of these expressions and using exactness of the
+polynomial Koszul complex. For each such expression
+$\sum b_i u_i$ is killed by all $z_j$, so is
+zero below the socle. Thus $z_i\mapsto u_i$
+defines a homogeneous module map
+$D_{>0}\to D$ of degree $k-1$. Composing with
+a socle functional and extending the functional
+to $D$ gives multiplication by $u'$ by the
+perfect pairing. More explicitly, evaluating this
+functional on each $z_i$ times an arbitrary element
+tests all pairings of $u_i$ and $z_i u'$. Uniqueness
+follows since $k-1<s$.
+
+Apply the descent to $u_i=U(z_iP')$.
+We obtain a linear $U'$ in degree $e-1$ with
+$U(z_iP')=z_iU'(P')$. The same cross relations
+hold for $U'$ since both sides evaluate to
+$U(z_i z_j P'')$. At every stage $k+d-2<s$.
+Descent to degree zero gives a scalar when $a=0$,
+or zero when $a>0$, and generation in degree one
+gives the result. The initial case $e=0$ is immediate.
+\end{proof}
+
+\section{The cone subspace in every smooth extension}
+
+We first give the calculation needed for linear
+cycles, including the small cases of equality in
+the degree estimates. We use it also in the proof
+for arrangements.
+
+\begin{lem}\label{l:plane}
+For a smooth degree $d$ hypersurface in
+$\PP^{2k+1}$ with $k\ge2$ and a $k$-plane $\Pi$
+on it, let $R$ denote its Jacobian ring and
+$I_\Pi$ the image there of the linear ideal of
+$\Pi$. Under residues the primitive plane class
+is a nonzero element $\gamma\in R_\tau$,
+$\tau=(k+1)(d-2)$, satisfying $\Ann_R\gamma=I_\Pi$.
+\end{lem}
+\begin{proof}
+The self-intersection of the plane is the
+coefficient of $h^k$ in $(1+h)^{k+1}/(1+dh)$,
+namely $(1-(1-d)^{k+1})/d$. Subtracting the
+ambient contribution $1/d$ gives a nonzero number.
+All variations of the equation in the degree $d$
+plane ideal preserve the plane and its Hodge class.
+By the period derivative they annihilate $\gamma$.
+Each linear equation of the plane therefore
+annihilates $\gamma$, since a product of degree
+$\tau+1$ killed by all forms of degree $d-1$
+vanishes by perfect pairing in socle degree $2\tau$.
+Here $\tau\ge d$, including $k=2,d=3$.
+
+On the plane, the $k+1$ normal derivatives are
+forms of degree $d-1$ without common zero.
+They give the complete intersection $R/I_\Pi$
+of socle degree $\tau$. As in Lemma~\ref{l:module}
+the annihilator of $I_\Pi$ is free of rank one
+over this quotient, generated in degree $\tau$.
+Thus $\gamma$ generates and its annihilator is
+exactly $I_\Pi$.
+\end{proof}
+
+\begin{prop}\label{p:sub}
+In \eqref{e:res} the pieces of $K$ are precisely
+\begin{equation}\label{e:sub}
+             K_j=J(D_{e+jd})\quad(0\le j\le w).
+\end{equation}
+In particular the linear forms annihilating $K_0$
+are exactly the span of the $y_i$.
+\end{prop}
+\begin{proof}
+With $G$ fixed, varying the equation by an
+arbitrary form divisible by a $y_i$ preserves
+the correspondence and the source Hodge structure.
+In this family the map from the constant $P_Z(-r)$
+is flat, since it is given by the relative cone
+correspondence. Thus every such degree $d$ form
+annihilates $K_0$ under the period derivative.
+We have $s+2u-E=E+wd\ge d$ for $w>0$. For $w=0$
+the only possibility with $\mu\ge1$ is the cubic
+surface, and then $E=2+r\ge d$. As in
+Lemma~\ref{l:plane}, it follows that $y_i K_0=0$.
+Identify $K_0$ with a subspace of $B_e$ via $J$.
+
+Suppose first $w>0$. Vary the equation in the
+$z$ variables alone. The relative correspondence
+is now a morphism of variations from the moving
+$P_Z(-r)$. In particular its graded maps
+$I_j:D_{e+jd}\to R_{E+jd}$ satisfy
+\begin{equation}\label{e:der}
+        I_{j+1}(hP)=h I_j(P)\qquad(h\in D_d)
+\end{equation}
+after rescaling each $I_j$ by a nonzero scalar
+to absorb the different pole orders. To see the
+formula, take any polynomial representative of $h$
+in the $z$ variables and apply the period derivative
+on both sides of the flat map. Initially the
+right hand side for $j=0$ is independent of the
+representative because it acts on $J(B)$. Products
+$hP$ span the next piece, hence that piece too
+lies in $J(B)$, and the argument continues.
+
+Expand $J^{-1}I_0$ and $J^{-1}I_1$ in the same
+free basis of $B$ from Lemma~\ref{l:module}.
+In a basis position of degree $a\le e$, the
+coefficient maps satisfy Lemma~\ref{l:rigid}
+by \eqref{e:der}. Thus the first map has only a
+scalar coefficient on the unit basis vector, and
+this coefficient is nonzero by injectivity.
+Positions of degree above $e$ have zero first
+coefficient by grading. This proves the assertion
+for $j=0$ and \eqref{e:der} gives all the rest.
+
+For a cubic surface $Z$, its middle cohomology
+is spanned by the lines, for example by the
+plane blow-up description. Under $\Psi$ their
+primitive parts go to the primitive parts of the
+$(r+1)$-planes joining them to $V$, by the defining
+family of the correspondence and its ambient
+calculation. Take a line in $Z$ with linear ideal
+$I$ in $z$. By Lemma~\ref{l:plane} its image class
+is annihilated by $I$, so every coefficient in
+$B_2$ is killed by $I$. Now $D/ID$ is a complete
+intersection of two quadrics on the two line
+coordinates, by smoothness along the line.
+It has socle degree two, whereas $D$ has socle
+degree four. Hence $\Ann_D I$ starts in degree
+two by the duality argument in Lemma~\ref{l:module}.
+All positive basis positions vanish. Thus
+$K_0\subset J(D_2)$ and equality follows from
+the dimensions.
+
+Finally a linear form on $L$ acts on $D_e$
+inside $B$ by its $D_1$ part and scalar coefficients
+in the degree one basis positions. These cannot
+annihilate $D_e$ unless the whole form vanishes,
+since $s\ge e+1$ and the pairing on $D$ is perfect.
+There are no relations in degree one. This proves
+the last assertion.
+\end{proof}
+
+\section{Tangent space and continuation for cones}
+
+Consider a deformation of $F$ in direction $f$
+of degree $d$. By Proposition~\ref{p:sub}, a
+necessary condition for the projector to remain
+Hodge to first order is
+\begin{equation}\label{e:cond}
+        \bar f\,D_e\subset D_{e+d}\quad\text{in }B,
+\end{equation}
+where the bar denotes reduction to $B$ and the
+target is zero for $w=0$. In each positive basis
+position of degree $a\le d$ a coefficient in
+$D_{d-a}$ must kill $D_e$. But
+\[
+          d-a+e\le d-1+e\le s,
+\]
+including the cubic surface where $s=4$ and $e=2$.
+Hence all such coefficients vanish. The condition
+is exactly $\bar f\in D_d$. Its codimension in the
+space of directions is
+\begin{align*}
+ \dim B_d-\dim D_d
+    &=h_{n-r}(d)-(q+r)(v-r)
+       -h_{n-2r}(d)+q^2  \\
+    &=h_{n-r}(d)-h_{n-2r}(d)-r(2v-3r).
+\end{align*}
+Here $q+r=v-r$, and the complete intersection
+relations have no linear syzygies since $d<2(d-1)$.
+The quotient by the scalar direction $F$ does not
+change the answer by Euler's identity.
+
+On the other hand, the incidence of
+\eqref{e:cone} is open in a projective bundle
+over the flag variety of dimension $r(2v-3r)$.
+For fixed flag the number of linear conditions
+on $F$ is $h_{n-r}(d)-h_{n-2r}(d)$. The incidence
+is nonempty, for example using a smooth $G$ and
+$A_i=x_i^{d-1}+y_i^{d-1}$. It is smooth irreducible
+of precisely the dimension predicted by the tangent
+bound.
+
+To check injectivity of the differential to $U$,
+fix $F$ and move $L$ as a graph of linear forms
+$\ell_i(x,z)$ in the $y$ coordinates. Moving the
+vertex in $L$ corresponds to a linear map from
+$x$ to $z$. To first order the condition, up to
+signs in the moving coordinates, is
+\begin{equation}\label{e:flag}
+      \sum_i\ell_i a_i+
+         \sum_{k,j} b_{kj}x_j G_{z_k}
+                          \in\C[z]_d .
+\end{equation}
+The terms of $x$-degree $d$ force the $x$-parts
+of $\ell_i$ to vanish by regularity of $a_i(x,0)$
+and absence of linear syzygies. Those of $x$-degree
+$d-1$ force the $z$-parts to vanish as well by
+linear independence, since $d-1>1$. The partial
+derivatives of $G$ are linearly independent by
+smoothness, so all $b_{kj}$ vanish. This proves
+unramifiedness. Properness gives finiteness.
+The space $K$ recovers $L$ by Proposition~\ref{p:sub},
+and the singular set of the section recovers $V$.
+
+The image germ from a specified flag is therefore
+a smooth submanifold. It is contained in $\Hloc_K$
+by the relative correspondence. Since the tangent
+codimension bound is the actual codimension of
+this submanifold, $\Hloc_K$ is smooth and equal
+to it even as an analytic scheme. Indeed the local
+dimension is at least that of the submanifold
+and the embedding dimension at most that number.
+This proves the local assertions of
+Theorem~\ref{t:cone}.
+
+\begin{proof}[Proof of Corollary~\ref{c:transport}]
+The path lifts locally by the equality of germs,
+using the flat extension of the projector in a
+small trivializing ball. A lift extends across
+a limiting time by properness and continuity
+of the subspaces, which are flat on the incidence.
+Any limiting flag gives the transported subspace
+and is unique by recovery of the flag, so the
+lift is continuous. Continuing proves the assertion
+on the whole path. The projector is given by
+$(1-d)^{-r}\Psi\pi^Z_{\prim}\Psi^\tr$ on the
+primitive part by \eqref{e:psi}, with the
+hypersurface primitive projector algebraic.
+Both the correspondence and its scaled transpose
+shift geometric support by the corresponding
+codimensions by moving cycles and projecting.
+This gives both inclusions in the asserted
+equality for $N$. The one for $M$ is the Hodge
+isomorphism with twist. Taking exterior products
+of the correspondences with the diagonal of $T$
+gives the assertions for products, without using
+projectors on $T$.
+\end{proof}
+
+\section{Simultaneous plane loci}\label{s:planes}
+
+We prove the local parts of Theorem~\ref{t:arr}.
+Use coordinates with $L=\{y=0\}$ and write
+$F=G+\sum y_i A_i$ as before, now with $G$ as
+in \eqref{e:arr}. Let $S$ be the polynomial ring
+of $L$, and put
+\[
+     a_i=A_i|_L,\qquad P=\prod_{j=1}^t l_j,\qquad
+     G_j=G/l_j,\qquad T=S/(a_1,\ldots,a_r).
+\]
+The space of choices of $L$, of ordered
+$[l_j]$, and of $[Q]$ is an iterated projective
+bundle, and requiring $F|_L$ proportional to $G$
+gives another projective bundle. On the smooth
+open $U$ the restriction is necessarily nonzero
+and $G$ reduced since a repeated factor would
+give singular locus of dimension $r$. Every
+reduced section occurs in a smooth hypersurface
+by \cite[Section 1]{Pres}. This proves smoothness,
+irreducibility and properness over $U$, and gives
+the dimension in \eqref{e:arra} before projecting.
+
+The Gram matrix of the primitive planes is
+\[
+                  (1-d)^r\big(I_t-\tfrac1d\mathbf1\mathbf1^\tr\big)
+\]
+where $\mathbf1$ is the column of ones.
+The diagonal was computed in Lemma~\ref{l:plane}.
+For two different planes the intersection is a
+linear $(r-1)$-plane and the excess bundle there
+has total Chern class $(1+h)^r/(1+dh)$, by
+quotienting the plane normal bundle by the
+normal line of that intersection in the other
+plane. Its top coefficient is $(1-(1-d)^r)/d$.
+Subtract $1/d$ for the primitive pairing. Since
+$t<d$, the matrix is nonsingular and $\dim K=t$.
+
+Every vector of $K$ has type $(r,r)$. The tangent
+condition for $\Hloc_K$ thus requires the period
+derivative to kill every primitive plane class.
+By Lemma~\ref{l:plane}, reduction of a deformation
+$f$ to $L$ must satisfy
+\begin{equation}\label{e:inter}
+           f|_L\in\bigcap_{j=1}^t (l_j,a_1,\ldots,a_r,G_j)_d
+                   \quad\text{in } S.
+\end{equation}
+Indeed the restricted Jacobian ideal modulo
+$l_j$ is generated by the displayed normal
+derivatives.
+
+\begin{lem}\label{l:int}
+The right hand side of \eqref{e:inter} is
+\[
+                  (a_1,\ldots,a_r,P,G_1,\ldots,G_t)_d .
+\]
+\end{lem}
+\begin{proof}
+On every $V(l_j,l_k)$ with $j\ne k$ the $a_i$
+have no common zero since the section is singular
+there and $X$ is smooth. The $r+2$ forms
+$a_1,\ldots,a_r,l_j,l_k$ thus give a regular
+sequence in $S$. In $T$ each pair $l_j,l_k$
+is regular in either order. In that ring,
+$\bigcap_j(l_j)=(P)$ by induction, since the
+product of earlier factors is a nonzerodivisor
+modulo the next one. Now for $f|_L$ satisfying
+\eqref{e:inter} write its reduction modulo $l_j$
+in $T$ as $u_j G_j$ with $u_j$ linear.
+Subtract $\sum u_jG_j$ at once, using that
+$G_j$ vanishes modulo each $l_k$ for $k\ne j$.
+The remainder is a multiple of $P$ in $T$.
+Lifting gives the stated inclusion, and the
+reverse follows directly.
+\end{proof}
+
+The space in the lemma is exactly the condition
+on the differential of the incidence image.
+The $a_i$ times linear forms come from moving
+$L$, $P$ times any degree $d-t$ form from moving
+$Q$, and $G_j$ times linear forms from moving
+$l_j$. Conversely these moves realize all such
+restrictions, and arbitrary changes vanishing
+on $L$ are available.
+
+The differential is injective on the incidence.
+Indeed, in a relation
+\[
+        \sum \ell_i a_i+P\,\dot Q+\sum u_jG_j=0
+\]
+restrict first to $\Pi_j$. There $a_1,\ldots,a_r,G_j$
+form a regular sequence of degree $d-1$ with no
+linear syzygies, by smoothness along $\Pi_j$.
+Thus $u_j$ vanishes on $\Pi_j$, and each $\ell_i$
+vanishes on every $\Pi_j$, hence is zero as
+$t\ge2$. Then $\dot Q$ is proportional to $Q$.
+Scalar directions are removed in the factors.
+This proves the assertion and hence finiteness
+and unramifiedness. As with the cones, the smooth
+incidence germ lies in both the simultaneous
+Hodge locus and $\Hloc_K$, and \eqref{e:inter}
+bounds both tangent spaces by the same dimension. This proves equality and
+smoothness as germs.
+
+For path continuation, the common annihilator
+in degree one of the marked classes is precisely
+the space of equations of $L$, by Lemma~\ref{l:plane}
+and the fact that two different planes span $L$.
+Each individual primitive class recovers its own
+plane in the same way. Along a path with Hodge
+projector all the transported classes are Hodge,
+since the Hodge numbers of the summand are
+locally constant on this locus. This also follows
+from \eqref{e:inter} and the equality of germs at
+each lifted configuration. Properness and recovery
+from the ordered transported classes extend the
+lift as in Corollary~\ref{c:transport}. In particular
+the classes stay algebraic.
+
+If $G$ is a cone over $d$ points, $t=d-1$ gives
+the projector of the full primitive part supported
+on the section. The moving cone incidence still
+has the dimension computed by \eqref{e:flag},
+which used only smoothness of the base and
+independence of the normal forms. Subtracting
+\eqref{e:arra} with $t=d-1$ from \eqref{e:codim}
+with $n=2r+1$ gives $r(d-2)$.
+
+\section{Maximality as components}
+
+We give the argument for the unmarked loci, where
+a larger algebraic set could a priori use different
+rational subspaces. The projector description and
+the theorem on Hodge loci \cite{CDK} express these
+sets as countable unions of closed algebraic
+subvarieties. Indeed one may clear denominators
+of rational orthogonal projectors and on each
+component of the space of Hodge tensors keep
+track of the rank, idempotence, symmetry and
+Hodge numbers of the image. These are locally
+constant there, the last by the ranks of the
+idempotents on the Hodge bundles.
+
+\begin{lem}\label{l:max}
+Let $W\subset U$ be irreducible closed and
+contained in one of the two unmarked loci.
+At every $X\in W$, each local irreducible analytic
+branch of $W$ is contained, as a germ of sets,
+in $\Hloc_{K'}$ for some subspace at $X$ witnessing
+the corresponding membership. For $\mathcal D$
+this means a proper nonzero Hodge summand, and
+for $\mathcal M_{b,t}$ it means a substructure
+of dimension at least $t$ with both indices
+at least $b$.
+\end{lem}
+\begin{proof}
+Trivialize the rational local system on a ball
+about $X$. There are countably many rational
+orthogonal projectors of the relevant ranks.
+For each, impose preservation of the Hodge
+filtration and, in the second case, containment
+of the complexified image in $F^b$. These are
+closed analytic conditions. By the Baire theorem
+on the branch and the identity principle, one
+choice works on the entire branch after shrinking.
+It works also at $X$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{t:cone}]
+Take a very general point of the flag incidence.
+By \cite[Theorem 1.2]{Pres} with fixed cone,
+$P_X=K\oplus R'$ with the complement $R'$ simple
+of first Hodge index $c$. This very general
+assertion holds also in the full incidence:
+failure of simplicity is a countable union of
+closed loci there by \cite{CDK}, and none can
+contain the incidence since it already holds
+for very general extensions with fixed cone.
+The Hodge numbers are constant.
+If $w>0$, the base $Z$ is also very general
+as its equation is unrestricted up to smoothness.
+Then $P_Z$ is simple by classical hypersurface
+monodromy and \cite{CDK}. Specifically the
+vanishing cycles span the primitive part, the
+discriminant is irreducible and generically
+one node, and Picard--Lefschetz gives full
+symplectic or orthogonal monodromy, excluding
+the finite alternative in even dimension by
+indefiniteness for $w>0$. The identity component
+acts irreducibly. A Hodge projector at a very
+general point commutes with this component
+by \cite{CDK}, as in \cite[Section 4]{Pres}.
+
+Now $\dim R'>p$, since $\dim P_X>2p$ by the
+hypersurface Betti number formula with $r\ge1$
+and $d\ge3$. Therefore for $w>0$ the only
+proper nonzero Hodge summands are $K,R'$ by
+semisimplicity and nonisomorphism. Their
+projectors have the same Hodge locus. Any
+irreducible closed set through the image and
+contained in $\mathcal D$ consequently has
+dimension at most that of the image by
+Lemma~\ref{l:max} and the local theorem.
+This proves the component assertion there.
+If $b>c$, $M^b P_X=K$ at this point, so any
+witness for $\mathcal M_{b,t}$ is $K$ for
+$1\le t\le p$. Again apply the lemma.
+All points of the incidence have the stated
+witness by \eqref{e:psi}.
+
+For $w=0$, $d=3,\mu=2$, we have $b=r+1>c$,
+and $M^bP_X=K$ by the same simple complement.
+Now we use only $\mathcal M_{b,p}$ so the
+dimension requirement forces $K$. This proves
+the remaining component assertion.
+In either case $K$ is the unique summand of
+its specified rank and Hodge type at a very
+general image point. Thus the flag is unique
+there by recovery, since a finite dominant
+map preserves very generality. The incidence
+is smooth finite birational over the image
+and gives its normalization.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{t:arr}]
+For a general configuration $Q$ is irreducible
+and different from the marked factors. The
+section has exactly $t+1$ components. Its top
+homology therefore has rank $t+1$, and the
+primitive part supported there has rank $t$
+by \cite[Theorem 5.1]{Pres}. It contains $K$,
+so equals $K$. As above the complement is
+simple at a very general incidence point by
+the fixed-section theorem and \cite{CDK},
+using here the algebraic subvariation spanned
+by the planes. Since $c<r$, $M^r P_X=K$ there.
+All points have $K\subset N^rP_X$. The rank
+requirement at the very general point forces
+the witness to equal $K$, so the dimension
+argument of Lemma~\ref{l:max} proves the
+component assertion for $\mathcal M_{r,t}$.
+\end{proof}
+
+\section{Growth and examples}
+
+The first index of the cone summand is
+$b=\lfloor(n+(d-2)r)/d\rfloor$. Fix $d$ and
+let $s_0>0$ be a requested increase over $c$.
+The smallest vertex parameter realizing this is
+\[
+               r=\left\lceil\frac{d s_0-(n\bmod d)}{d-2}
+                    \right\rceil
+\]
+provided $2r<m$. If $n$ tends to infinity with
+$s_0/n\to\lambda$ strictly between zero and
+$(d-2)/(2d)$, then $w>0$ eventually. Writing
+$\delta=d\lambda/(d-2)$, we obtain a component
+of $\mathcal M_{c+s_0,1}$ of codimension
+\[
+          \big((1-\delta)^d-(1-2\delta)^d+o(1)\big)
+                       \frac{n^d}{d!}.
+\]
+Thus in this range the order $s_0^d$ of the
+lower bound in \cite[Theorem 1.1]{Flat} is
+attained. The optimal leading constant and a uniform
+upper bound of that order for $s_0=o(n)$
+remain open here.
+
+Here are some values of \eqref{e:codim} and
+the corresponding primitive ranks.
+\[
+\begin{array}{rrrrrrrc}
+ \toprule
+ n&d&r&\mu&c&b&p&\text{codimension}\\
+ \midrule
+ 4&3&1&1&1&1&2&3\\
+ 5&3&1&2&1&2&6&6\\
+ 7&4&2&2&1&2&21&71\\
+ 10&5&4&1&2&4&12&401\\
+ 11&5&4&2&2&4&52&688\\
+ 12&5&5&1&2&5&12&716\\
+ 18&3&7&3&6&8&10&210\\
+ \bottomrule
+\end{array}
+\]
+For instance the quintics in $\PP^{12}$ here
+have a step-five summand coming from a curve.
+It stays supported in step five on every Hodge
+deformation of its projector. By
+\cite[Theorem 1.2 and Corollary 6.1]{Cone},
+a very general such quintic satisfies the full
+generalized Hodge conjecture. For the cubic
+example in $\PP^{18}$ the step-eight summand
+is supported, since the base is a cubic threefold
+whose middle group has coniveau one. The
+step-six support of the complement is not
+established by this argument.
+
+\paragraph{Relation to previous cases.}
+For $r=1$, finiteness of the star points is
+known \cite{CC}. The related rank conditions
+on second fundamental forms were studied in
+\cite{CPS}. The first two rows are the familiar
+Eckardt cubic threefold and fourfold situations.
+See \cite{CZ} for a period map and
+\cite[Theorem 4.2]{Laza} for the rank-six
+primitive lattice generated by plane differences.
+For the period methods for joins of algebraic
+cycles on split equations see \cite{DV}.
+For single-class loci and their tangent spaces
+at Fermat hypersurfaces see \cite{VL}.
+For combinations of two planes meeting along a
+hyperplane see \cite[Theorem 1.1]{Kl}. Theorem~\ref{t:arr}
+deals with the simultaneous condition, whereas
+Theorem~\ref{t:cone} also treats projectors onto
+summands of positive Hodge level, with arbitrary
+normal derivatives compatible with smoothness.
+
+\paragraph{Checks.}
+The script \texttt{check\_loci.py} recomputes the
+table, compares the codimensions with dimensions
+in complete intersections, and solves the
+coefficient compatibility equations of
+Lemma~\ref{l:rigid} in truncated monomial rings.
+It also checks degree $d$ intersections in
+Lemma~\ref{l:int} by independent finite field
+matrix ranks, including configurations with a
+common vertex. These calculations test algebraic
+identities and examples only.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Cone} \emph{Cone sections, monodromy and geometric coniveau},
+companion research note, \href{https://github.com/autonomy414941/truth-mines/tree/a8bf2c9c0a5ac7a947c7645c893655d4e25dce74/papers/ghc-cone-sections}{30 December 2026}.
+\bibitem{Pres}
+\emph{Prescribed linear sections and the specialization of supports},
+companion research note, \href{https://github.com/autonomy414941/truth-mines/tree/e6ffc038f830f8fe2dd3ec58740e172f921f0556/papers/ghc-prescribed-sections}{30 December 2026}.
+\bibitem{Flat} \emph{Lifting flat periods and the cost of Hodge coniveau},
+companion research note, \href{https://github.com/autonomy414941/truth-mines/tree/f46721b7b028a1876aac4110feba14966fef88d7/papers/ghc-flat-coefficients}{30 December 2026}.
+\bibitem{CGGH} J. Carlson, M. Green, P. Griffiths and J. Harris,
+\emph{Infinitesimal variations of Hodge structure. I},
+Compositio Math. 50 (1983), 109--205.
+\bibitem{CZ} S. Casalaina-Martin and Z. Zhang,
+\emph{The moduli space of cubic surface pairs via the
+intermediate Jacobians of Eckardt cubic threefolds}. \arx{2002.09861}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{CC} F. Cools and M. Coppens,
+\emph{Star points on smooth hypersurfaces}. \arx{0903.2005}.
+\bibitem{CPS} I. Coskun and A. Prendergast-Smith,
+\emph{Eckardt loci on hypersurfaces},
+Comm. Algebra 43 (2015), 3083--3101.
+\bibitem{DV} J. Duque Franco and R. Villaflor Loyola,
+\emph{Periods of join algebraic cycles}. \arx{2312.17222}.
+\bibitem{Griff} P. Griffiths,
+\emph{On the periods of certain rational integrals I, II},
+Ann. of Math. 90 (1969), 460--495, 496--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Kl} R. Kloosterman, \emph{Hodge loci associated with
+linear subspaces intersecting in codimension one}. \arx{2401.10775}.
+\bibitem{Laza} R. Laza, \emph{Maximally algebraic potentially
+irrational cubic fourfolds}. \arx{1805.04063}.
+\bibitem{VL} R. Villaflor Loyola,
+\emph{Small codimension components of the Hodge locus
+containing the Fermat variety}. \arx{2001.01019}.
+\end{thebibliography}
+\end{document}
