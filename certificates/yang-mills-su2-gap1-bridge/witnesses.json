@@ -1902,5 +1902,54 @@
     "sv_30_cyc_allspin_hi": "4/10000000",
     "sv_star_allspin_hi": "2/10000000",
     "sv_combined_allspin_hi": "18/10000000"
+  },
+  "zero_float_sr_xxxiii_xxx_xxxii": {
+    "kappa": "51/121",
+    "seed_threshold": "1981/100000",
+    "inner_collar_b_cap": "736/1000",
+    "im_b_x4_cap": "6375/10000",
+    "y_sr_xxv": "1279/2000",
+    "y_sr_xx": "161/250",
+    "im_b_x0_cap": "726/1000",
+    "foil_qf_floor": "45/100",
+    "sr_xxx_k": 32,
+    "sr_xxx_pole_loggain_floor": "19000",
+    "sr_xxxii_4d_floor": "693/1000"
+  },
+  "minimum_40face_c4_ring_140": {
+    "lattice_L8": 8,
+    "near10_c1_count": 18,
+    "c4_2222": [
+      "4096",
+      "-1792"
+    ],
+    "c4_2233": [
+      "31104",
+      "-2592"
+    ],
+    "c4_2323": [
+      "20736",
+      "6480"
+    ],
+    "c4_3333": [
+      "531441",
+      "0"
+    ],
+    "c4_2334": [
+      "186624",
+      "20736"
+    ]
+  },
+  "eightfold_exclusion_and_40face_tadpole_140": {
+    "lattice_L8": 8,
+    "b_max": "7/5",
+    "alpha_fc": "1001/1000",
+    "gamma_fc": "1028/1000",
+    "fc_room_available": "36/10000",
+    "tad40_2222_cum": "-11264/9",
+    "tad40_2223_cum": "2816",
+    "tad40_3332_cum": "-23328/25",
+    "tad40_3333_cum": "0",
+    "sv_4comp_cyclic_cap": "1/100000000"
   }
 }
