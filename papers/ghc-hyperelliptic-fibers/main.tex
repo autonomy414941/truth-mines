@@ -1,0 +1,948 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The generalized Hodge conjecture for fibers of hyperelliptic product maps},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hyperelliptic product maps}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}The generalized Hodge conjecture for fibers\\[4pt]of hyperelliptic product maps}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+For each even $n$ from $2$ to $14$, let $C_n$ be the smooth
+projective curve with equation $w^2=1-u^n$. We prove the generalized
+Hodge conjecture for the very general fiber of the product of the
+$u$-coordinates on any number of copies of $C_n$, with a specified
+smooth compactification. The assertion includes the associated double
+cover with one square root of the product of the branch functions.
+There is no bound on dimension. We compute the moving part from two
+end degenerations and realize it at its Hodge level by algebraic
+correspondences. In the arithmetic step, an integral decomposition in
+seven variables or fewer supplies finite systems for arbitrary
+multiplicities. The fixed part comes from powers of the curves.
+\end{abstract}
+
+\section{The varieties and the result}
+Let $n=2r\ge 2$, and let $C_n$ be the smooth projective completion
+of $w^2=1-u^n$. Use $k\ge 1$ copies of this curve, with coordinates
+$u_i,w_i$. Resolve
+\[
+                s=\prod_{i=1}^k u_i:C_n^k\dashrightarrow\PP^1
+\]
+as follows. Blow up the intersection of the zero divisor of one
+coordinate with the pole divisor of another, using strict transforms,
+once for every ordered pair of distinct indices, in any fixed order.
+Empty centers are skipped. Let $M$ be the result, and $Y_s$ its
+fiber over $s\in\C^\times$ with $s^n\ne 1$. We also use the variety
+$B_s$ given by the same construction on $(\PP^1)^k$ with coordinates
+$u_i$. On $B_s$ take the double cover
+\begin{equation}\label{eq:double}
+             W^2=\prod_{i=1}^k (1-u_i^n).
+\end{equation}
+For the smooth model $D_s$, first blow up pairwise intersections
+of the branch divisors $u_i^n=1$ on the base using strict transforms,
+then normalize the double cover. The geometry of these choices is
+checked below.
+
+For any smooth projective variety and rational cohomology write
+$M^c H^j$ for the largest rational sub-Hodge structure whose two
+indices are at least $c$, and $N^c H^j$ for the sum of the kernels
+of restriction off closed algebraic subsets of codimension at least
+$c$. The latter is contained in the former by purity and strictness
+of weights. We use Grothendieck's corrected formulation \cite{Gro}.
+
+\begin{thm}\label{th:main}
+Suppose $n\in\{2,4,6,8,10,12,14\}$. For every $k$ and very general
+$s$ one has
+\[
+                       M^cH^j=N^cH^j
+              \quad\text{for all } c,j
+\]
+on $Y_s$ and on $D_s$. One may take the same very general $s$ for
+all these choices.
+\end{thm}
+
+For $k\ge2$ the varieties have dimension $k-1$. On the open torus
+$\prod u_i=s$ the square classes of $1-u_i^n$ are independent,
+since each simple zero divisor is absent from all the others. Here
+we use $s^n\ne1$ when $k=2$. Thus the covers are connected. For
+$k=1$ we allow a disjoint union of points.
+
+\subsection*{An exact formula for the moving part}
+We use the full parameter $t=s^n$ and take the disjoint union of
+the fibers over its $n$ roots. Put
+\[
+ G=(\mu_n\times\mu_2)^k,\qquad
+ t=\prod_{i=1}^k u_i^n,\qquad
+ U=\C^\times-\{1\}.
+\]
+The group scales $u_i$ and $w_i$ independently. Split cohomology
+over $\Q(\zeta_n)$ by the characters of $G$. Call the part fixed by
+monodromy after pullback to the $s$-line the fixed part. Take its
+orthogonal complement for a $G$-invariant flat Hodge polarization
+as moving part. The moving part is in degree $k-1$ and in characters
+odd on every $w_i$.
+
+For such a character let $a_i\in\Z/n$ be its exponents on the
+$u_i$. Define the circular list of jumps
+\[
+     D=\sum_i([a_i]-[a_i+r])=(x,-x)\in\Z^n,\qquad
+     H(D)=\max_{\substack{g\in(\Z/n)^\times\\ b\in\Z/n}}
+                        \sum_{j=0}^{r-1}D_{gj+b}.
+\]
+Write $V_a$ for the corresponding moving space on the union.
+
+\begin{thm}\label{th:exact}
+For every even $n$, $V_a$ has rank $\sum_{0\le j<r}|x_j|$. If nonzero
+it is irreducible on $U$, and for very general $t$ the whole space
+belongs to the complexification of $M^c$ exactly when
+\[
+                         2c\le k-H(D).
+\]
+Otherwise its intersection with that complexification is zero.
+For $n$ as in Theorem~\ref{th:main}, $V_a$ belongs to the
+complexification of $N^{(k-H(D))/2}$ for every $t\in U$.
+\end{thm}
+
+In particular for the full support statement there are two separate
+issues. We must attain the length $H(D)$ using finite coefficients,
+and we must account for cohomology outside the irreducible systems.
+We use Fedorov's Hodge formula \cite{Fed} for the first bound,
+the determinant method of Zheng \cite{Z} in the form proved in the
+companion paper \cite{FS} for the geometric comparison, and an
+explicit analysis of the fixed part. The finite checks in this paper
+prove a statement for unbounded $k$ by covering rational polyhedral
+cones. They are independent of the finite Dwork calculation of
+\cite{FS}. No general Hodge theorem for CM abelian varieties is used.
+
+\section{The pencil and its two ends}\label{s:ends}
+Each of $u=0,\infty$ on $C_n$ consists of two points, with $u$
+a local coordinate or inverse coordinate there. All operations on
+the ends therefore have the same local description as on a product
+of projective lines.
+
+Use coordinates for the exact set of ends through a stratum.
+The local fan starts with a positive orthant whose rays have
+orders $1,-1$ for the function $s$. Blowing up a prescribed
+intersection adds the sum of its two rays, a ray of order zero,
+and subdivides every cone through the pair. Locally this is just
+the two charts of a coordinate blowup. The strict transforms meet
+normally and all centers are smooth. After the indicated blowups
+no cone contains rays of both signs. The function $s$ is now a
+morphism. Its zero and pole fibers are reduced normal crossing
+divisors with original positive and negative rays, respectively.
+
+For any stratum in the boundary over $\C^\times$, the defining cone
+has only rays of order zero. On the torus of the orbit the order
+vector induces a nonzero character, since it is nonzero on the
+original coordinate space and kills the cone. Thus the product
+is a submersion along the stratum. On the interior, critical points
+of $t$ occur precisely when every $u_i^n=1$. In coordinates $w_i$
+there the map is $\prod(1-w_i^2)$ with nondegenerate critical
+point. This proves smoothness over $U$. The critical points
+over one are a single $G$-orbit, with stabilizer the sign group.
+The local vanishing line has the product of the signs as its
+character, by the quadratic form. Thus the local vanishing space
+has one dimension per character odd on all $w_i$, zero for all
+others. Its degree is $k-1$, also for $k=1$ with reduced
+zero-dimensional cohomology.
+
+Use pullback by the endpoint of transport, with $T_0,T_L$ for a
+small and a large counterclockwise loop around zero, based so
+that they differ by the local loop at one. Equivalently $T_L$ is
+inverse inertia at infinity. We record eigenvalues as exponents
+in $\Z/n$ for $\zeta_n=\exp(2\pi i/n)$. Simultaneous dualization
+of conventions has no effect on the results.
+
+\begin{lem}\label{lem:ends}
+All eigenvalues at the two ends are $n$-th roots of unity.
+On the character with exponents $a_i$ and odd on every $w_i$
+one has an equality of formal eigenvalue lists with multiplicities
+\[
+  \sum_j(-1)^j\big(\operatorname{Spec}(T_0|H^j)-
+                       \operatorname{Spec}(T_L|H^j)\big)
+                =(-1)^{k-1}D .
+\]
+For any other character the difference is zero.
+\end{lem}
+
+\begin{proof}
+We spell out the end calculation, in particular the cancellation of
+mixed corners. Use nearby cycles for the proper family and stratify
+by the original end stratum and by the torus orbits over it. The
+alternating spectrum is the sum of those of compactly supported
+cohomology of these strata with the nearby cohomology sheaves,
+by additivity on the spectral sequences. Work with whole $G$-orbits
+of strata, or induce from the stabilizer of a component.
+
+At a point with $b$ nonzero-order boundary coordinates, the map to
+the $t$-line or its inverse is locally the $n$-th power of a product
+of $b$ coordinates times a unit. For each nearby value of $s$ there
+is the cohomology of a $(b-1)$-torus, by the elementary normal
+crossing calculation. The sheets are globally labeled by $s$.
+The torus cohomology is constant, generated by logarithmic circles
+modulo their sum. The group preserves the coordinate labels and
+acts trivially on these generators, since the local changes are
+multiplication by units. Thus all eigenvalues have the stated
+orders, and $b>1$ contributes zero to the alternating lists. This
+uses only the associated graded for computing spectra.
+
+Suppose $b=1$ and there were $e$ prescribed original ends.
+The torus orbit over them has dimension $e-\dim\sigma$ for the
+cone $\sigma$. When positive this dimension again gives zero
+alternating contribution. Indeed on this orbit the sheet sheaf
+labeled by $s$ is constant and the action on the torus is by
+translations, trivial on its compactly supported cohomology.
+The same calculation applies fiberwise over the remaining open
+curve coordinates.
+
+Consider a full cone with one nonzero-order ray and $e>1$. Its
+other $e-1$ rays form a neutral facet. This facet lies across
+the interior of the original orthant. In fact the neutral rays
+join a zero and a pole coordinate, and their span is the whole
+hyperplane of order zero, which is not a coordinate hyperplane.
+Their sum has every coordinate positive. There are exactly two
+adjacent full cones, with one positive and one negative ray,
+respectively. They give copies of the same original stratum with
+identical $G$-action, by the projection of the blowup. On the
+nearby sheets the action is given in both cases by the product
+of the coordinate scalings on $s$, and both $T_0$ and $T_L$
+advance $s$ by $\zeta_n$. The contributions therefore cancel
+equivariantly.
+
+It remains to take a single original end, say the $i$-th. At zero
+transport acts on the sheets like scaling $u_i$ by $\zeta_n$.
+At infinity the limiting value of $w_i/u_i^r$ has two choices,
+each fixed by local transport, so transport acts like scaling
+$u_i$ by $\zeta_n$ and changing the sign of $w_i$. The two
+exponents thus differ by $r$ for an odd sign, and agree for an
+even sign. Each prescribed character on this factor occurs once
+on the two limiting points and the $n$ sheets, which carry the
+regular action. The scalings of the remaining factors may twist
+their characters by powers of $u_j$-scaling through the sheet
+label, but leave their signs unchanged.
+
+For any such remaining factor the character Euler characteristic
+with compact supports on $C_n-\{u=0,\infty\}$ is $-1$ for an odd
+sign and zero for an even sign. Indeed under $u^n$ it gives a
+rank-one system on $\C^\times-\{1\}$, and the stalk over one has
+dimension zero or one respectively. This proves the formula.
+\end{proof}
+
+\subsection{From the virtual spectrum to a single system}
+By Deligne's semisimplicity theorem \cite[Corollaries 4.2.8--4.2.9]{Del}
+the local systems are semisimple. All degrees other than $k-1$
+have trivial inertia at one, by the local vanishing calculation.
+A simple summand with trivial inertia there factors through the
+cyclic fundamental group of $\C^\times$. It is a Kummer line with
+the same two end eigenvalues, killed by the $n$-th power cover.
+Conversely an irreducible summand nontrivial at one has no fixed
+vector after that cover. Its fixed space would be invariant under
+the full group by normality, and the subgroup contains the local
+loop at one.
+
+On a given character there is at most one such nontrivial summand,
+with multiplicity one, since $T_L-T_0$ has rank at most one.
+On a nontrivial summand the two end spectra are disjoint. To see
+this write $T_L=T_0+uv^t$. The iterates $T_0^j u$ span by
+irreducibility, and so do the covectors $v^t T_0^j$ in the dual.
+In particular $T_0$ has just one Jordan block per eigenvalue.
+For an eigenvalue $\lambda$, the nonzero rank-one adjugate of
+$\lambda-T_0$ has image the right eigenline and row space the
+left eigenline. Cyclicity gives
+$v^t\operatorname{adj}(\lambda-T_0)u\ne 0$, proving disjointness
+by the determinant lemma. The same reasoning gives cyclicity
+for $T_L$. Lemma~\ref{lem:ends} now identifies the two spectra
+with the positive and negative parts of $D$, respectively.
+This proves the assertion on ranks and irreducibility. In
+particular zero difference means no moving part.
+
+The fixed part is a subvariation. After pulling back, its values
+are the images of cohomology of a smooth compactification of the
+total family, by global invariant cycles \cite[Corollary 4.1.2]{Del}.
+For clarity, over the $s$-line the union splits into $n$ copies
+with parameters $\zeta_n^j s$, each with compactification $M$.
+It follows that its polarized orthogonal complement and the
+character pieces of that complement are Hodge variations. This
+also follows directly by descent from the cover. A polarization
+may be chosen on the full cohomology using a relative ample class
+and Lefschetz decomposition, then averaged over $G$.
+
+\section{Hodge width and geometric comparison}
+Fix $D\ne0$. Order the two reduced spectra on the circle, writing
+an upward unit step for each positive occurrence and a downward
+one for each negative occurrence, expanding repeated entries.
+At an embedding, let $h$ be the difference between the maximum
+and minimum of the resulting walk. The width of the Hodge indices
+on this system is
+\begin{equation}\label{eq:width}
+                                 h-1 .
+\end{equation}
+Indeed the two cyclic matrices and their rank-one difference
+identify it with the hypergeometric system of the reduced lists.
+See \cite[Propositions 2.1--2.4]{Fed} for the local monodromy and
+rigidity. Alternatively the matrix in a cyclic basis on the
+image of the difference is determined by the two characteristic
+polynomials, by the determinant lemma. Up to a shift the indices
+are the heights at the ends of the downward steps, by
+\cite[Proposition 2.6 and Theorem 1]{Fed}. The drop from the top
+starts at a maximum, and a downward step reaches a minimum,
+proving \eqref{eq:width}. Reversals from the choice of transport
+do not change the width.
+
+For the jumps in a given order, any cumulative sum $F$ satisfies
+$F_{i+r}+F_i=\text{constant}$, since opposite jumps have opposite
+signs. Hence a half-circle starting just after a minimum ends at
+a maximum. The same holds under multiplication by units. It
+follows that the maximum of $h$ over the embeddings is exactly
+$H(D)$. In particular
+\[
+             1\le H(D)\le k,\qquad H(D)\equiv k\bmod 2 ,
+\]
+since each contributing pair gives $1$ or $-1$ to a half-circle.
+
+To apply this variation calculation to $M^c$ at very general
+parameters, work on a universal cover with a flat rational
+trivialization. For a fixed rational subspace the condition of
+being a sub-Hodge structure contained in $F^c$ is analytic. Use
+the constant orthogonal projector for a polarization, discarding
+degenerate spaces as they cannot be sub-Hodge structures. Its
+preservation of the Hodge filtration and the condition on its
+image are holomorphic incidence conditions. By countability,
+away from a countable set the largest such subspace is a
+monodromy-invariant system. It is invariant under $G$ too. If
+it meets $V_a$ nontrivially it contains all of $V_a$, and then
+all its Galois conjugates. The width at each must be at most
+$k-1-2c$. Thus $2c\le k-H(D)$ is necessary.
+
+For sufficiency \emph{for every even $n$} we also need control of
+the shift. Invert all coordinates by
+\[
+                   u_i\longmapsto 1/u_i,\qquad
+                   w_i\longmapsto \sqrt{-1}\,w_i/u_i^r .
+\]
+On the product of the curves this exchanges the two kinds of
+ends and sends $t$ to $1/t$. It induces an isomorphism of the
+moving pieces as follows. Use the corresponding transformed
+order of the blowups on the target. The moving pieces are
+independent of the order, since the closed graph of the identity
+between two choices is an isomorphism on the interior and hence
+on the local vanishing spaces at one. By compatibility with
+variation, its image contains the nontrivial simple system,
+and on this system the graph is an isomorphism. Indeed $T-1=\mathrm{var}\circ\mathrm{can}$ has rank one for
+these nontrivial systems, so that variation from the local line
+is nonzero with image in the moving part.
+Both ordered models have the rank computed above.
+
+The inverted character is $-a_i+r$ on each $u_i$, with odd signs.
+Adding a common exponent changes no Hodge numbers, since one
+can multiply by the corresponding character function on the
+$n$ components, with values roots of unity. This operation
+is flat up to a finite Kummer twist and preserves the decomposition
+into fixed and moving systems. Thus inversion identifies the
+Hodge numbers with those of the conjugate at $1/t$. Constancy
+of the Hodge numbers and conjugation give symmetry about
+$(k-1)/2$. By \eqref{eq:width} every conjugate belongs to the
+required range if $2c\le k-H(D)$. The orbit sum is rational
+and is a subvariation, proving the Hodge assertion of
+Theorem~\ref{th:exact}.
+
+\subsection{The input from finite systems}
+We state precisely the geometric input from \cite[Sections 3--5]{FS},
+based on \cite[Corollary 13.3 and Appendix I]{Z}. A finite
+monodromy system $A$ on a punctured multiplicative line is
+realized by a projector on copies of finite covering curves.
+Write $\EndL(A)$ for its zero minus inverse infinity list in
+$\Z[\QZ]$, $\I(A)$ for all nonzero interior inertia exponents,
+$d_A=|\I(A)|$ and $C_A=\prod_z z^{d_{A,z}}$, using the local
+counts. In the product of $d_A$ curve maps with the same
+coefficient, take geometric permutation invariants. The local
+vanishing space is the top exterior power of the sum of the
+individual vanishing spaces, a line at $C_A$. The sign comes
+from the interchange in Thom--Sebastiani. With a direct sum of
+coefficients one may equivalently take the separate products
+for the summands, by projection onto one ordering and summation
+over shuffles on these lines.
+
+For $\EndL(A)=\EndL(B)$, with both interior lists preserved by
+negation and $d_A,d_B>0$, there is an algebraic correspondence
+of degree shift $d_A-d_B$ from the product for $B$ at $C_Bt$ to
+that for $A$ at $C_At$, nonzero on these local lines. To recall
+the construction, write $B^\star$ for the inverse pullback of
+the dual of $B$. Beside the product for $B$ insert the determinant
+for $A\oplus B^\star$ by the paired-mark proposition of
+\cite[Section 4]{FS}, then contract $B^\star$ with $B$ by
+diagonals. Both steps have a nonempty remaining product and are
+tested on the local vanishing spaces. The comparison uses only
+the finite systems, with no assumption that the final pencil is
+a Dwork pencil. Any two proper smooth total models agreeing in
+the interior and with no boundary vanishing cycles give the
+same comparison there, by closing graphs. These correspondences
+act on nearby cohomology compatibly with variation, as in
+\cite[Section 3]{FS}.
+
+For the character $a$ take as $A$ the sum of the $k$ rank-one
+systems under $u_i^n$ for the indicated characters of $C_n$.
+Each has one interior exponent $1/2$, at one. Hence $d_A=k$,
+$C_A=1$ and $\EndL(A)$ is precisely $D$ placed at multiples of
+$1/n$. Taking the separate products identifies the local line
+with that for $a$ in the family of Section~\ref{s:ends}.
+
+A signed list $R-S$ of two nonempty sets of equal cardinality,
+disjoint and strictly alternating under every unit multiplication
+on a common grid, gives a finite system with this end difference
+and one interior exponent
+\[
+                    \theta=\sum_{s\in S}s-\sum_{r\in R}r .
+\]
+Use companion matrices of the two lists of roots of unity and
+the finite interlacing criterion \cite[Theorem 4.8]{BH}, or
+\cite[Section 6]{FS}. It therefore suffices to decompose $D$ into
+$H(D)$ such blocks with nonzero $\theta$'s stable by negation.
+The grid is allowed to enlarge.
+
+Indeed their direct sum $B$ gives a map into our union from
+cohomology in degree $H(D)-1$ of smooth projective varieties of
+dimension $H(D)-1$, with shift $2p=k-H(D)$. Its image contains
+the variation of the local line, nonzero since inertia at one
+is nontrivial on $V_a$. Projecting on the given character uses
+algebraic averages. The variation image is exactly the image of
+$T-1$ here by the rank-one assertion, so lies in $V_a$. The
+correspondence image is a subsystem on a common regular open,
+hence contains all of $V_a$ by irreducibility. Deleting finitely
+many points does not reduce the monodromy image. The projections
+of the representing cycles to the target have dimension at most
+$k-1-p$, giving $N^p$ on this open. For a relative representative
+take the composition of the cycles over the open, shrinking to
+remove vertical components.
+
+Closing the supports in the smooth family preserves this
+dimension bound over the missing points of $U$, since the
+base is a curve. Any homology cycle in the special complement
+stays in the complement nearby in a differentiable local
+trivialization by compactness. It therefore pairs to zero with
+every class in the flat space under consideration. This gives
+the inclusion over all of $U$. Coefficient projections introduce
+no difficulty, since one can take the union of the supports of
+all terms and then use exactness of scalar extension.
+
+\section{Integral decompositions for arbitrary multiplicity}
+\begin{prop}\label{prop:arithmetic}
+For $n=2,4,6,8,10,12,14$ each nonzero integral $D=(x,-x)$
+admits the decomposition into $H(D)$ blocks required above.
+\end{prop}
+\begin{proof}
+Normalize by a unit and translation so that $H(D)=\sum_j x_j$.
+Affine operations preserve the form $(x,-x)$ and the interlacing
+test. They preserve the requirement on interior exponents as
+translation does not change $\theta$ and multiplication scales
+all exponents by the same unit. Units lift to any multiple
+of the grid by the Chinese remainder theorem.
+
+Each test half-circle meets every opposite pair once. If $I$
+is the set of indices for which it uses the second half, the
+test is $\sum_j x_j-2\sum_{j\in I}x_j$. Thus we need to cover
+the integral vectors in the cone
+\begin{equation}\label{eq:cone}
+                   \sum_{j\in I}x_j\ge 0
+        \quad\text{for all such nonempty } I .
+\end{equation}
+The desired length is additive in this cone. Here are the
+counts verified by \texttt{check\_cones.py}, with the algorithm
+justified below.
+\[
+\begin{array}{c|rrrrrrr}
+ n&2&4&6&8&10&12&14\\ \hline
+ \# I &1&3&5&15&19&23&41\\
+ \text{rays of length one}&1&2&4&4&6&8&8\\
+ \text{rays of length two}&0&0&0&0&0&4&8\\
+ \text{unimodular cones}&1&1&2&1&3&14&28 .
+\end{array}
+\]
+Lengths refer to the primitive integral ray generators.
+
+First enumerate the subsets by $g,b$ in the definition of $H$,
+in order of size then lexicographic order. All nonempty prefixes
+occur by taking $g=1$. Start with the inequalities for the
+prefixes alone. This is a pointed simplicial cone whose rays
+are $e_j-e_{j+1}$, with $e_r=0$ and indices starting at zero.
+Impose the other inequalities successively. For the new form $L$
+keep every ray where it is nonnegative. For each old pair $v,w$
+with $L(v)>0>L(w)$ and with no third ray satisfying all the
+equalities common to them, also keep the primitive generator of
+\[
+                          L(v)w-L(w)v.
+\]
+Indeed a new extreme ray comes from cutting a two-dimensional
+face in its relative interior. The minimal face containing two
+rays is given by their common active inequalities, and a pointed
+two-face has exactly two rays. This proves the update rule.
+All cones here have nonempty interior since the strictly positive
+orthant satisfies every test strictly.
+
+Order the final rays by length and then lexicographically.
+For each face take its first ray $v$. Cover the face by the
+cones from $v$ to its facets not containing $v$, recursively,
+using the zero face as base. To see the covering, subtract the
+largest nonnegative multiple of $v$ remaining in the face. This
+meets an inequality where $v$ is positive. The facets used are
+obtained by taking inclusion-maximal ray subsets cut out by
+equality in the tests positive on $v$. The verifier checks that
+each resulting matrix has $r$ columns and determinant of absolute
+value one. Thus every integral point in \eqref{eq:cone} is a
+nonnegative \emph{integer} combination of the checked generators.
+This is why no multiplicity cutoff is needed.
+
+On each length-one generator the doubled list $(x,-x)$ itself
+alternates at all units and has $\theta=1/2$. For length two,
+up to a common affine action the blocks are as follows, writing
+numerators in braces with the given denominator.
+\[
+\begin{array}{c|c|cc|cc}
+ n&\text{denominator}& R_1&S_1&R_2&S_2\\ \hline
+12&12&\{1,4\}&\{3,6\}&\{0,9\}&\{7,10\}\\
+14&28&\{0,4,12\}&\{3,10,17\}&\{3,17,24\}&\{14,18,26\}
+\end{array}
+\]
+The verifier checks alternation in all unit orders, cancellation
+off the given grid, equality of the sum of the two signed lists
+with the required one up to the action, and opposite nonzero
+values of $\theta$. In the second row $3/28$ and $17/28$ enter
+and cancel. This completes the integral verification.
+\end{proof}
+
+Applying the comparison of the preceding section proves the last
+assertion of Theorem~\ref{th:exact}. For example in degree fourteen
+take four exponents $0,2,6,12$. Then $H(D)=2$, by the second row
+or directly by half-circles. The moving system has rank four
+and is supported on a divisor of the three-dimensional fibers.
+Repeated copies of this list give rank $4l$ and optimal coniveau
+$l$ in dimension $4l-1$ for every $l\ge1$.
+
+\section{The fixed part and a tensor of three septics}
+We recall two elementary rules. A correspondence of degree shift
+$2p$ between smooth projective varieties takes $N^c$ into
+$N^{c+p}$, with nonpositive steps interpreted as everything.
+For $c\ge0$ each supported class is a sum of Gysin images from
+resolutions of supports of codimension $b\ge c$, by duality
+and the lowest-weight part of proper descent. More explicitly,
+resolve and use the resolution square with the smaller closed
+locus where it is not an isomorphism, inducting on dimension.
+In degree $i$ of homology the next term in the descent sequence
+has weights at least $1-i$, so contributes nothing to weight
+$-i$. Compose these Gysin maps with the correspondence and
+project the resulting cycle to the target, getting codimension
+at least $b+p$. For negative $c$ the same argument starts with
+the identity map. The Hodge filtration $M^c$ has the same
+functoriality. Surjective maps of polarizable pure Hodge structures
+are surjective on these steps with the corresponding shifts, by
+semisimplicity. Thus a sum of correspondence images from sources
+satisfying the conjecture also satisfies it for the induced Hodge
+structure, with supports taken in the target. The same applies to
+blowups with smooth centers by the blowup formula.
+
+\begin{lem}\label{lem:curve}
+For the seven values of $n$ in Theorem~\ref{th:main}, the corrected
+generalized Hodge conjecture holds on every power of $C_n$.
+\end{lem}
+
+\begin{proof}
+Degree zero and two contribute only Tate factors with evident
+supports. In degree one, decompose by the $u$-scaling. Each
+$a\in\Z/n-\{0,r\}$ gives one line $L_a$. This follows from the
+holomorphic basis $u^{a-1}du/w$ for $1\le a<r$ and conjugation.
+For a unit $g$, put $\epsilon_a(g)=1$ if $ga$ has representative
+in $(0,r)$, and $-1$ otherwise. On a word of length $l$ the
+least Hodge index over its rational orbit is
+\[
+                  \frac{l-\max_g|\sum \epsilon_a(g)|}{2}.
+\]
+Rational orbit sums of the lines suffice since the separate
+scalings act on each tensor factor and one may first use the
+K\"unneth projectors on curves. Two letters whose sign functions
+are opposite have a product of type $(1,1)$ in every embedding.
+Their rational orbit is algebraic by Lefschetz $(1,1)$, even
+when the labels are not inverse. We can remove each such pair
+at the cost of a single divisor support, taking exterior products.
+
+For $n=2$ there are no letters. For $4,6$ there is just one
+sign function up to sign. For $8,10,12$, restrict to the two
+representatives of units modulo sign given respectively by
+$(1,3),(1,3),(1,5)$. The only possible functions up to sign
+are $(+,+)$ and $(+,-)$. Any prescribed signs for the two
+functions occur simultaneously at a unit. Thus after removing
+all opposite pairs the residual maximum is the residual length.
+This proves the assertion in these cases.
+
+For $14$ pass to $C_7$ (defined by the same equation in odd degree)
+by $u\mapsto u^2$ on $C_{14}$ with the same $w$. Even letters come from $C_7$ and the inversion used
+above sends odd letters to even ones. These identifications are
+algebraic in both directions, using trace. The curve $C_7$ is
+covered by the Fermat curve of degree seven, since $u^7=1-w^2$
+is a constant multiple of $z(1-z)$ for $z=(1-w)/2$. On the
+Fermat curve its six lines are
+\[
+                        (a,a,-2a),\qquad 1\le a\le6 ,
+\]
+in coordinate exponent notation. This also follows by writing
+$z$ and $1-z$ as seventh powers. For the units $1,2,3$ modulo
+sign the positive representatives have sign functions
+\[
+                   e_1=(+,+,+),\quad e_2=(+,-,-),
+                       \quad e_3=(+,-,+).
+\]
+The attainable triples of signs on these three functions omit
+just $(+,+,-)$ and its negative. Thus after removal of opposite
+pairs there is no loss unless all three types occur in these
+relative orientations. In the missing orientation the loss of
+the maximum from the length is exactly twice the smallest
+multiplicity, since any single sign can be reversed to get an
+attainable triple.
+
+We show that a triple with these signs requires only one
+divisor. The three Fermat lines have triples of exponents
+\[
+                 (1,1,5),\quad(2,2,3),\quad(4,4,6).
+\]
+Append the fourth line $(6,5,3)$ on a Fermat curve. The twelve
+entries can be paired into inverse pairs. Their tensor is
+algebraic in degree four by the calculation below. Acting with
+this cycle as a correspondence from the fourth curve gives
+the full line of the first three, using the dual line on the
+fourth curve and perfect pairing. The cycle in a product of
+four curves has dimension two, so its projection to the first
+three has codimension at least one. This argument works also
+for the negative orientation by conjugation. Removing disjoint
+triples up to the smallest multiplicity gives exactly the required
+support. Trace and pullback along the curve maps and exterior
+products preserve the assertion. This proves the lemma subject
+to the following calculation.
+\end{proof}
+
+\subsection{The four Fermat lines}
+For completeness we give the join argument, in the spirit of
+Shioda--Katsura \cite{SK}. On a smooth projective Fermat
+hypersurface with $a$ coordinates, a tuple of nonzero exponents
+of sum zero modulo the degree gives just one line in middle
+degree $a-2$, by the primitive residue basis. All groups in
+this calculation may be split over the cyclotomic field.
+For two such tuples of lengths $a,b$ the concatenated line is
+the image of the tensor of the two lines by the projective
+join correspondence with degree shift two.
+
+Indeed in the larger hypersurface let $J$ be the locus where
+each block sum of powers vanishes separately. Off $J$ one may
+normalize the block sums to $1,-1$ by a finite common scaling
+cover. This gives a product of affine Fermat hypersurfaces.
+For the first block compactify with one extra coordinate.
+The extended character has zero on the extra coordinate, and
+the given nonzero entries on the others. It has no cohomology
+on the compactification by the same residue basis and the
+ambient description outside the middle. Localization then
+gives only the boundary primitive line, twisted by $(-1)$,
+in degree $a-1$ and weight $a$ on the affine piece. The same
+holds for $b$. Hence in degree $a+b-2$ the affine product has
+only weight $a+b$ in this character. Restriction of the
+concatenated projective line is zero by weights and injectivity
+of finite pullback on the complement. It is therefore supported
+on $J$. The endpoints of the join contribute nothing since a
+whole block acts trivially there. A resolution by the projective
+line bundle of the two tautological lines on the product of
+the smaller hypersurfaces gives the claimed surjection by the
+support description. In the required degree on this bundle the
+only possible source is the tensor of the two lines. The same
+proof applies to their negatives, so transpose correspondences
+are nonzero on the indicated lines as well.
+
+Iterate to join the four triples. The resulting line on the
+ten-dimensional Fermat variety is algebraic. Pair the coordinates
+as above and take the linear $5$-plane equating the second
+coordinate in each pair to a fixed seventh root of $-1$ times
+the first. Its translates given by independent seventh-root
+rotations of those six coordinates have intersection numbers
+with it equal to
+\[
+                         \frac{1-(1-7)^j}{7}
+\]
+when exactly $j$ rotations are trivial. For $j=0$ they are
+disjoint. Otherwise they meet cleanly in $\PP^{j-1}$ and the
+excess bundle has total Chern class $(1+h)^j/(1+7h)$, by
+subtracting the two tangent bundles of the planes and adding
+the tangent bundle of the intersection to the tangent bundle
+of the hypersurface. Its top coefficient is the displayed
+number. The Fourier coefficient of this function at any
+six nontrivial characters is nonzero. Indeed the second term
+factors using $1-7\mathbf 1_{\{\text{trivial rotation}\}}$ on
+each factor. Simultaneous scaling in each pair fixes the plane,
+so this coefficient selects exactly the given inverse characters
+within the pairs. Its nonvanishing proves that the projected
+plane class spans the line. Applying the transpose joins gives
+the algebraic four-curve tensor required above. All projections
+are finite linear combinations of algebraic maps, so membership
+in the space of cycle classes after scalar extension suffices.
+
+\section{Passage to the full fibers and the double covers}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+First, the total space $M$ satisfies the conjecture. Indeed
+$C_n^k$ and every intersection of its original boundary divisors
+do by Lemma~\ref{lem:curve}. At a blowup the other intersections
+of strict transforms are blowups of the former intersections
+along their intersections with the center, or they are empty
+if contained in the center. This follows directly on the two
+coordinate charts. Thus every center and every successive
+ambient space satisfies the conjecture by the blowup formula.
+
+In each degree the fixed part of the cohomology of the union
+of fibers is supplied by $n$ copies of $M$, by the invariant
+cycle statement in Section~\ref{s:ends}. The correspondence
+rules give the desired inclusion for its $M^c$. The moving
+part is in degree $k-1$, split by the characters, and its
+$M^c$ has the asserted supports by Theorem~\ref{th:exact}.
+Here $M^c$ commutes with direct sums of Hodge structures by
+projection onto each summand. This proves the result on the
+union and hence on each $Y_s$ at very general $s$.
+
+We detail the descent to \eqref{eq:double}, since rational
+domination by itself would not control an arbitrary smooth
+model. The square-root map $Y_s\to B_s$ is finite, with local
+coordinates given by separate squarings normal to the divisors
+$D_i=\{u_i^n=1\}$. In fact before restriction to the fiber
+the product map of curves to $(\PP^1)^k$ is finite flat, and
+is unramified in each end coordinate. Thus the end blowups
+on the product are the pullbacks of the base blowups, by flat
+base change for the corresponding coordinate ideals. The claim
+on the fiber follows by base change. The $D_i$ form a simple
+normal crossing divisor, also at the boundary. On the interior,
+at least one remaining coordinate is free for imposing the
+product condition since $s^n\ne1$. At the boundary the orbit
+direction supplies it as in Section~\ref{s:ends}. The poles of
+the branch function in \eqref{eq:double} have even orders, and
+there are no further branch components.
+
+Write $R_i$ for the reduced preimages of $D_i$. Before the
+branch blowups each intersection of $j$ distinct $R_i$ is empty
+or a disjoint union of fibers of the same kind with $k-j$
+coordinates. Indeed set the specified $u_i$ to roots of unity
+and $w_i=0$. The end blowups involving any of these coordinates
+are disjoint, so the remaining construction is unchanged except
+for multiplying $s$ by a root of unity. If no coordinates remain
+the intersection is empty. We can and do exclude the countable
+exceptional sets for all smaller numbers of coordinates, all
+orders and these parameter translates.
+
+Over each blowup of the pair $D_i,D_j$ blow up the corresponding
+intersection of the strict transforms of $R_i,R_j$ upstairs.
+The map lifts and stays finite. In the two relevant local
+coordinates it is the lift of $(x,y)\mapsto(x^2,y^2)$, given
+on a chart by $(x,y/x)\mapsto(x^2,(y/x)^2)$, and similarly on
+the other chart. Extra coordinate squarings, including those
+along earlier exceptional divisors, do not affect the argument.
+All upstairs centers satisfy the conjecture, by the same
+intersection and blowup induction used for the ends. Thus the
+final upstairs variety satisfies it too.
+
+In the base the strict transforms of the original branch
+divisors are now disjoint. At the generic point of a new
+exceptional divisor the branch multiplicity is even since it
+comes from the intersection of two simple branch components.
+The normalized double cover is smooth by the local description
+with disjoint branch components. The final upstairs variety
+maps onto it by normality and the function $\prod w_i$, whose
+square is the right hand side of \eqref{eq:double}. This is
+a finite surjection. Pullback followed by trace multiplies by
+the degree, so the correspondence rules give the assertion
+on $D_s$ as well. The set of all choices considered is countable.
+\end{proof}
+
+\subsection*{Scope}
+The width and rank calculation did not require $n\le14$.
+The finite-system decomposition and the fixed-part proof are
+restricted to the indicated values. A failure of the chosen
+decomposition would not disprove support. The argument concerns
+the specified smooth models of a single fiber. It does not
+identify the Hodge substructures of arbitrary powers of a fiber,
+or the extra substructures that can occur at exceptional parameters.
+
+\begin{thebibliography}{99}
+\bibitem{BH} F. Beukers and G. Heckman,
+\emph{Monodromy for the hypergeometric function $\prescript{}{n}{F}_{n-1}$},
+Invent. Math. 95 (1989), 325--354.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\doilink{10.1007/BF02684692}.
+\bibitem{Fed} R. Fedorov, \emph{Variations of Hodge structures
+for hypergeometric differential operators and parabolic Higgs
+bundles}, Int. Math. Res. Not. 2018 (2018), 5583--5608.
+\arx{1505.01704}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note, 30 December
+2026, \texttt{papers/ghc-dwork-support}.
+\bibitem{SK} T. Shioda and T. Katsura,
+\emph{On Fermat varieties}, Tohoku Math. J. (2) 31 (1979),
+97--115.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
