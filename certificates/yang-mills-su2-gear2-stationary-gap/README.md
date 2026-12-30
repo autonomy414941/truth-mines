@@ -277,7 +277,43 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       orientation sign triples (collapsing Window `1B` to `M_chord in (0.3195, 2/sqrt(5) < 0.89443)`),
       upgrades 2-active-square link coercivity to **`109/250 = 0.4360` (`87.2x` over `LXXV`)** and two-wing
       3D-half-space + 2D-plane `I_wings` coercivity to **`129/1000 = 0.1290` (`8.6x` over `[PASS 16]`, exact
-      rung root `q_* = 1/2`)** while proving two opposite co-directional 3D half-spaces still fail at `s_p = 2/5`
-      (`M_4 = -17233/32000 < 0`, exact critical cap `s_crit^opp in (0.3447, 0.3448)`), and certifies the
+      rung root `q_* = 1/2`)** while proving the 4-wing link set `I_4wings` (`(m_i, m_j) = (2, 2)`: two opposite
+      `+-k` `i`-wings plus two opposite `+-l` `j`-wings) still fails at `s_p = 2/5` (`M_4 = -17233/32000 < 0`,
+      exact critical cap `s_crit^(2,2) in (0.3447, 0.3448)`, whereas `(2, 0)` passes), and certifies the
       fixed-lattice `SharpHardy LXXXVI` (`x_* >= 11/35`) + `Theorem 15` harmonic-section envelope (`m = 0.0095 < 1 < raw LV 0.0060`,
       plus the Window-`1A` `m = 0.0860` worst-case `c_0` ceiling `1.1217 > 1`).
+15. **`su2-gear2-acute-products-5plane-hinge-squarecontrast-and-3layer-slab`**:
+    - Proves over `Z` (`PolyZ`) the 7-variable accretive adjoint SOS identity
+      `<v, P v bar{P}> - (2 p_0^2 - |P|^2)|v|^2 == 2(p_1 v_1 + p_2 v_2 + p_3 v_3)^2 >= 0` (`(P v bar{P})_0 == 0`,
+      `Tr_{R^3}(Ad^raw(P)) == 4 p_0^2 - |P|^2`) and the 8-variable two-face Cauchy-Schwarz SOS identity
+      `(|P|^2 - p_0^2)(|Q|^2 - q_0^2) - (p . q)^2 == |p x q|^2 >= 0`, certifying under `AcuteProducts XCI`
+      (`s_p < 7/25 = 0.28, D_e < 51/50 = 1.02, C_p < 197/50 = 3.94`) strict adjoint accretivity
+      `(Ad P_p + (Ad P_p)^T)/2 >= (23/625) I_3 > 0`, `(1/2) Tr_{R^3}(I_3 - Ad P_p) < 602/625`,
+      any-two-oriented-face product positivity `Re(P Q^{+-1}) > 23/625 > 0`, Window-`1B` collapse
+      `M_chord(U) < sqrt(14)/5 < 0.74834 < 3/4` (`M_sin(U) < sqrt(301)/25 < 0.69398`), and zero-active-plaquette
+      elimination of **both** `2T` (`s_min = 1/2 > 0.28`) and `2O` (`s_min = 1 - 1/sqrt(2) > 0.2928 > 0.28`,
+      with `2I` restricted to a single dodecahedral conjugacy class of `<= 56` active faces).
+    - Optimizes the `XCI` link-divergence multiplier `mu = 200/177` across `{0 <= t_j <= 7/25, sum t_j <= 51/100}`
+      to cut `||delta F||_2^2 <= (2147/31329) E` (`-58.3%` below `SignHinge LXXXII`'s `179/1089`), audits
+      100% single-counting across all `24` gradient components of `E` for the 5-plane anisotropic split
+      `beta = 4/5` (`(7/5, 7/5, 1, 1)` on plane `(1, 2)` and `(1, 1, 1/5, 1)` on the `4` perpendicular planes),
+      certifies via pure-integer 1D-convolved 4D weighted walk Green upper bounds (`M = 350, 440`) that
+      `E >= (236/25) v_0^2 = 9.44 v_0^2` (`+21.93%` over `LXXXII`'s `7.7419 v_0^2`), and upgrades all three
+      global non-Abelian hinge floors on `Z^4`:
+      **`W(U) > 67/2500000 = 2.68e-5` (`+48.89%`)**, **`sqrt(W(U)) > (1/15) B(U)` (`+30.98%`)**, and
+      **`Theta(U) > 1/17 = 0.05882...` (`+31.30%`, `2.94x` `LXXVII`)**.
+    - Certifies self-contained `1,536`-step `16`-shift integer walk `4`-corner contrast `[39774, 230454]` and
+      `SquareContrast LXXXIX` `165`/`171`-comparison rearrangement Schur & `5/3`-Khasminskii replay
+      (`H <= (4/7) L, Phi < 33` on vertices; `H <= (119/200) L, Phi < 188` on 4-cubes), compresses sitewise
+      amplitudes to `u_x/sqrt(6) < 0.5354` (vertices) and `< 0.5654` (4-cubes) with self-contained directional
+      `XXIX + XXXIX` Bernstein bound `E(sqrt(u))/(c_* R) > 1.0678` (vertices) and `> 1.0560` (4-cubes) to
+      upgrade all-amplitude (`M_chord in (0, 2]`) sitewise 2-color leading-wedge positivity to `> (229/1000)(2 c_* R)`
+      (`+29.2%`), drop the arbitrary-test-function quadratic form bound strictly below `3/5` to
+      `<= (313/525)(2 E(f)) < (3/5)(2 E(f))` (vertices) and `<= (37247/60000)(2 E(f)) < (5/8)(2 E(f))` (4-cubes),
+      and raise the `5/3`-Feynman-Kac remainder to `(187/150) sum H_x |f_x|^2`; and under `XCI` certifies
+      **`151.2x` 2-square link coercivity (`189/250 = 0.7560`)**, strict global minimization across **all `4`-ray
+      3D-wing partitions `(m_i, m_j) in {(2, 2), (3, 1), (4, 0)}`** (shattering the `s_p = 2/5` `I_4wings` `(2, 2)`
+      obstruction with coercivity `3/20` per leg at `q = 9/20`), and strict minimization on the **2D Bilayer
+      `I_{2-slab}` (`63/250`)** and **3-Layer Thick 2D-Plane Slab `I_{3-slab}` + 4D Bent L-Triad `I_{L-triad}`
+      (`q_1 = 7/5, 1/25` per leg)** against sharp `N = 4` Tetralayer (`759/500 < 8/5 < 195/112`) and
+      free-vertical-bridge (`249/200` leg budget) obstructions.

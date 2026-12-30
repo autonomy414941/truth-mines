@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
+sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -226,7 +226,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass12-joint-color-site-laplacian-and-window1b"
@@ -250,7 +250,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass13-shared-edge-cubic-and-clover-decoupling"
@@ -274,7 +274,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass14-window1b-chiral-split-and-lxix-086-audit"
@@ -298,11 +298,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
+sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass15-reducible-closure-and-lxx-lxxii-audit"
@@ -326,11 +326,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
+sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass16-holonomy-irreducibility-anglelaw-and-pinning"
@@ -349,16 +349,16 @@ expect_stderr_contains = ["ArithmeticError: Sharpened AngleLaw Theta <="]
 
 [[claims]]
 id = "su2-gear2-all-amplitude-2color-plucker-ideal-and-lxxix-lxxxvi-synthesis"
-summary = "Certify 153-syzygy Walsh-even Plucker-ideal Grassmannian 16-block rational LDL^T SOS 2 Z(c_1, c_2)/u_x^4 <= 313/200 = 1.5650 (with Gr(2,17) lower witness > 7453/5000 = 1.4906 and separated 3-layer sitewise-rank-2 SU(2)-holonomy witness), unconditional all-amplitude M_chord(U) in (0, 2] sitewise 2-color leading-wedge positivity (> 44/250 * 2 c_* R at vertices, > 41/250 at 4-cubes), arbitrary-test-function form bounds (<= 313/480 * 2 E(f) at vertices, < 68/100 at 4-cubes, vs off-shell 4-corner G 1_A counterexample >= 1.0168 * 2 E(f)), and uniformly bounded Feynman-Kac positive weights Phi_x in [1, 25]/[1, 60] backed by self-contained 1,536-step 16-shift Green walk (38 entries) & 864-vertex FourCorners LXXXIII Schur replay, plus 12-var PolyZ TripleStar LXXXI Eq. (3) (Window-1B M_chord < 2/sqrt(5) < 0.89443), 87.2x 2-square (109/250) & 8.6x I_wings (129/1000) pinning (opposite-wing s_crit in (0.3447, 0.3448)), and SharpHardy LXXXVI + Theorem 15 fixed-lattice harmonic-section envelope."
+summary = "Certify 153-syzygy Walsh-even Plucker-ideal Grassmannian 16-block rational LDL^T SOS 2 Z(c_1, c_2)/u_x^4 <= 313/200 = 1.5650 (with Gr(2,17) lower witness > 7453/5000 = 1.4906 and separated 3-layer sitewise-rank-2 SU(2)-holonomy witness), unconditional all-amplitude M_chord(U) in (0, 2] sitewise 2-color leading-wedge positivity (> 44/250 * 2 c_* R at vertices, > 41/250 at 4-cubes), arbitrary-test-function form bounds (<= 313/480 * 2 E(f) at vertices, < 68/100 at 4-cubes, vs off-shell 4-corner G 1_A counterexample >= 1.0168 * 2 E(f)), and uniformly bounded Feynman-Kac positive weights Phi_x in [1, 25]/[1, 60] backed by self-contained 1,536-step 16-shift Green walk (38 entries) & 864-vertex FourCorners LXXXIII Schur replay, plus 12-var PolyZ TripleStar LXXXI Eq. (3) (Window-1B M_chord < 2/sqrt(5) < 0.89443), 87.2x 2-square (109/250) & 8.6x I_wings (129/1000) pinning (4-wing I_4wings (2,2) s_crit in (0.3447, 0.3448)), and SharpHardy LXXXVI + Theorem 15 fixed-lattice harmonic-section envelope."
 tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
+sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
 
 [[claims.checks]]
 name = "verify-pass17-all-amplitude-2color-and-lxxix-lxxxvi"
@@ -374,3 +374,31 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Plucker-ideal Grassmannian 16-block LDL^T failed"]
+
+[[claims]]
+id = "su2-gear2-acute-products-5plane-hinge-squarecontrast-and-3layer-slab"
+summary = "Certify 7/8-variable PolyZ accretive adjoint & two-face Cauchy-Schwarz SOS identities under AcuteProducts XCI (s_p < 7/25, D_e < 51/50, C_p < 197/50: (Ad P + (Ad P)^T)/2 >= (23/625) I_3 > 0, Re(P Q^{+-1}) > 23/625 > 0, Window-1B M_chord < sqrt(14)/5 < 0.74834 < 3/4, and zero-active-face elimination of both 2T and 2O), optimal mu = 200/177 divergence ||delta F||_2^2 <= (2147/31329) E & 100% single-counted 24-component 5-plane weighted Green walk point-cost E >= (236/25) v_0^2 = 9.44 v_0^2 upgrading global Z^4 non-Abelian hinge floors to W(U) > 67/2500000 = 2.68e-5 (+48.89%), sqrt(W(U)) > (1/15) B(U) (+30.98%), and Theta(U) > 1/17 (+31.30%), self-contained 1,536-step Green walk 4-corner contrast [39774, 230454] & SquareContrast LXXXIX Schur/5/3-Khasminskii replay (H <= (4/7) L, Phi < 33 on vertices; H <= (119/200) L, Phi < 188 on 4-cubes) with directional XXIX+XXXIX Bernstein PeakForm > 1.0678 upgrading all-amplitude sitewise 2-color wedge margin to > (229/1000)(2 c_* R) and dropping the quadratic form bound below 3/5 (<= 313/525 * 2 E(f)), and 151.2x 2-square coercivity (189/250), all 4-ray wing partitions I_4wings (2,2)/(3,1)/(4,0) (3/20 at q = 9/20), and 2D bilayer (63/250) & 3-layer thick 2D-plane slab / 4D bent L-triad (1/25 at q_1 = 7/5) vs sharp N = 4 tetralayer and free-vertical-bridge obstructions."
+tier = "standard"
+
+[[claims.inputs]]
+path = "README.md"
+sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+
+[[claims.checks]]
+name = "verify-pass18-acute-products-5plane-hinge-and-3layer-slab"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass18-acute-products-5plane-hinge-and-3layer-slab"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 18] AcuteProducts XCI accretive adjoint PolyZ SOS ((Ad+Ad^T)/2>23/625, Re(PQ)>23/625", "W>67/2500000=2.68e-5, sqrt(W)>(1/15)B, Theta>1/17", "SquareContrast LXXXIX replay (contrast [39774, 230454], H<=4/7 L & 119/200 L", "form<=313/525*2E(f)<3/5", "all 4-ray wings I_4wings (3/20, M4=32914681/25000000), & 3-layer slab/L-triad (1/25, M4=1597819/60025000)"]
+
+[[claims.checks]]
+name = "reject-overreached-acute-theta-floor"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass18-acute-products-5plane-hinge-and-3layer-slab", "--acute-theta-override", "0.0600"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Sharpened AcuteProducts 5-plane hinge Theta >"]

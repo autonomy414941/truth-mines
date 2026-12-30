@@ -7901,14 +7901,19 @@ def verify_pass17_all_amplitude_2color_plucker_ideal_and_lxxix_lxxxvi_synthesis(
         min_m4_wing = min(min_m4_wing, check_psd_p17(t_wing, s_81))
     must(min_m4_2sq > 0 and min_m4_wing > 0, "87.2x 2-square or 8.6x I_wings coercivity upgrade failed")
 
-    # Sharp two-opposite-half-space obstruction at s_p = 2/5 & exact critical cap bracket 3447/10000 < s_crit^opp < 3448/10000:
-    t_opp_0 = [Fraction(7, 4) + surp_79, Fraction(7, 4), Fraction(7, 4), Fraction(7, 4)]
-    m4_opp_81 = minors_4_p17(t_opp_0, s_81)[-1]
-    min_m4_opp_lo = min(check_psd_p17([Fraction(7, 4) + (surp_79 if i == j else 0) for i in range(4)], Fraction(3447, 10000)) for j in range(4))
-    min_m4_opp_hi = min(minors_4_p17([Fraction(7, 4) + (surp_79 if i == j else 0) for i in range(4)], Fraction(3448, 10000))[-1] for j in range(4))
+    # Sharp 4-wing I_4wings ((m_i, m_j) = (2, 2): two opposite +-k i-wings + two opposite +-l j-wings) obstruction at s_p = 2/5
+    # & exact critical cap bracket 3447/10000 < s_crit^(2,2) < 3448/10000 (whereas (2, 0) alone has [7/4, 9/4, 7/4, 9/4] with M_4(2/5) > 0):
+    t_4w_0 = [Fraction(7, 4) + surp_79, Fraction(7, 4), Fraction(7, 4), Fraction(7, 4)]
+    m4_4w_81 = minors_4_p17(t_4w_0, s_81)[-1]
+    min_m4_4w_lo = min(check_psd_p17([Fraction(7, 4) + (surp_79 if i == j else 0) for i in range(4)], Fraction(3447, 10000)) for j in range(4))
+    min_m4_4w_hi = min(minors_4_p17([Fraction(7, 4) + (surp_79 if i == j else 0) for i in range(4)], Fraction(3448, 10000))[-1] for j in range(4))
+    min_m4_20_81 = min(
+        min(check_psd_p17([[Fraction(7, 4), Fraction(9, 4), Fraction(7, 4), Fraction(9, 4)][(i + rot) % 4] + (surp_79 if i == j else 0) for i in range(4)], s_81) for j in range(4))
+        for rot in (0, 1)
+    )
     must(
-        m4_opp_81 == Fraction(-17233, 32000) < 0 and min_m4_opp_lo > 0 and min_m4_opp_hi < 0,
-        "Two-opposite-half-space obstruction or critical cap bracket failed",
+        m4_4w_81 == Fraction(-17233, 32000) < 0 and min_m4_4w_lo > 0 and min_m4_4w_hi < 0 and min_m4_20_81 > 0,
+        "4-wing I_4wings (2,2) obstruction or critical cap bracket failed",
     )
 
     # --- 29C: Fixed-Lattice SharpHardy LXXXVI (x_* >= 11/35) + LV / Theorem 15 Harmonic-Section Envelope & Window-1A Gap Audit ---
@@ -7970,6 +7975,730 @@ def verify_pass17_all_amplitude_2color_plucker_ideal_and_lxxix_lxxxvi_synthesis(
     )
 
 
+
+def verify_pass18_acute_products_5plane_hinge_squarecontrast_and_3layer_slab(
+    pi_lb: Fraction,
+    pi_ub: Fraction,
+    acute_theta_cap: Fraction = Fraction(1, 17),
+) -> None:
+    """[PASS 18] Theorems 30 & 31:
+    1) Theorem 30 (AcuteProducts XCI Accretive Adjoint PolyZ SOS, Any-Two-Face Positivity, 2O Zero-Face Elimination,
+       Optimal mu=200/177 Divergence, Single-Counted 5-Plane Anisotropic Green Walk Point-Cost, & +48.9%/+31.3% Hinge Upgrade):
+       - 7-variable PolyZ accretive adjoint identity <v, P v bar{P}> - (2 p_0^2 - |P|^2)|v|^2 == 2 (p . v)^2 >= 0,
+         (P v bar{P})_0 == 0, and Tr_{R^3}(Ad^raw(P)) == 4 p_0^2 - |P|^2;
+       - 8-variable PolyZ two-face Cauchy-Schwarz SOS identity (|P|^2 - p_0^2)(|Q|^2 - q_0^2) - (p . q)^2 == |p x q|^2 >= 0;
+       - AcuteProducts XCI rational thresholds (s_p < 7/25 = 0.28, D_e < 51/50 = 1.02, C_p < 197/50 = 3.94),
+         strictly accretive adjoint symmetric part (Ad P_p + (Ad P_p)^T)/2 >= (23/625) I_3 > 0,
+         (1/2) Tr_{R^3}(I_3 - Ad P_p) < 602/625, any-two-oriented-face product positivity Re(P Q^{+-1}) > 23/625 > 0,
+         Window-1B collapse M_chord < sqrt(14)/5 < 0.74834 < 3/4 (M_sin < sqrt(301)/25 < 0.69398),
+         and zero-active-plaquette elimination of BOTH 2T (s_min = 1/2 > 0.28) and 2O (s_min = 1 - 1/sqrt(2) > 0.2928 > 0.28)
+         plus single-conjugacy-class restriction on 2I (1 - cos(2*pi/5) > 0.69 > 0.28, <= 56 active faces);
+       - Optimal link-divergence multiplier mu = 200/177 on {0 <= t_j <= 7/25, sum t_j <= 51/100} cutting
+         ||delta F||_2^2 <= (2147/31329) E (-58.3% vs SignHinge LXXXII's 179/1089), 100% single-counted 24-component
+         5-plane anisotropic energy split (beta = 4/5 -> (7/5, 7/5, 1, 1) on plane (1, 2) and (1, 1, 1/5, 1) on the
+         4 perpendicular planes) with pure-integer 1D-convolved 4D weighted walk Green upper bounds (M = 350, 440)
+         certifying E >= (236/25) v_0^2 = 9.44 v_0^2 (+21.93% vs LXXXII's 7.7419 v_0^2), and 5-bin rational partition
+         upgrading all three global non-Abelian hinge floors on Z^4:
+           W(U) > 67/2500000 = 2.68e-5 (+48.89%),  sqrt(W(U)) > (1/15) B(U) (+30.98%),  Theta(U) > 1/17 (+31.30%).
+    2) Theorem 31 (Self-Contained SquareContrast LXXXIX Replay, Vertex Amplitude Compression & Directional PeakForm
+       Upgrade > 1.0678, Sub-3/5 All-Amplitude Sitewise 2-Color Form Bound, & 3-Layer Thick 2D-Plane Slab / 4-Ray Wing Pinning):
+       - Self-contained 1,536-step 16-shift integer walk verification of all 38 4D Green entries, 409-square 4-corner
+         contrast [39774, 230454], and SquareContrast LXXXIX 165/171-comparison rearrangement Schur & 5/3-Khasminskii
+         replay (H <= (4/7) L, Phi < 33 on vertices; H <= (119/200) L, Phi < 188 on 4-cubes);
+       - Vertex & 4-cube amplitude compression u_x/sqrt(6) < 2677/5000 = 0.5354 (V) and u_C/sqrt(6) < 2827/5000 = 0.5654 (C)
+         + self-contained pure-Fraction directional XXIX + XXXIX Bernstein verification certifying E(sqrt(u))/(c_* R) > 1.0678 (V)
+         and > 1.0560 (C), upgrading all-amplitude (M_chord in (0, 2]) sitewise 2-color leading-wedge margin to > (229/1000)(2 c_* R)
+         (+29.2%), dropping the arbitrary-test-function quadratic form bound strictly below 3/5 to <= (313/525)(2 E(f)) < (3/5)(2 E(f))
+         (V) and <= (37247/60000)(2 E(f)) < (5/8)(2 E(f)) (C), and raising the 5/3-Feynman-Kac remainder to (187/150) sum H_x |f_x|^2;
+       - Under XCI (s_p < 7/25, D_e < 51/50, C_p < 197/50, surp = 7/100): 151.2x 2-active-square link coercivity (189/250 = 0.7560),
+         strict global minimization across ALL 4-ray 3D-wing partitions (m_i, m_j) in {(2, 2), (3, 1), (4, 0)} (shattering the
+         s_p = 2/5 I_4wings (2, 2) obstruction with coercivity 3/20 per leg at q = 9/20), strict minimization on the 2D Bilayer
+         I_{2-slab} (63/250 per leg) and the 3-Layer Thick 2D-Plane Slab I_{3-slab} + 4D Bent L-Triad I_{L-triad} (q_1 = 7/5,
+         1/25 per leg), and sharp two-sided obstructions for N = 4 Tetralayer I_{4-slab} / 2x2 Hyper-Prism I_{2x2} (continued-fraction
+         load > 8/5 > 759/500) and for freeing transverse bridge links (leg budget 249/200 fails PSD for all q_vert).
+    """
+    from itertools import combinations, combinations_with_replacement, product
+
+    t0 = time.time()
+
+    def fsq_fl(q_val: Fraction, scale: int = 10 ** 12) -> Fraction:
+        must(q_val >= 0, "Negative argument to fsq_fl")
+        n_int = (q_val.numerator * scale * scale) // q_val.denominator
+        return Fraction(math.isqrt(n_int), scale)
+
+    def fsq_cl(q_val: Fraction, scale: int = 10 ** 12) -> Fraction:
+        must(q_val >= 0, "Negative argument to fsq_cl")
+        n_int = -((-q_val.numerator * scale * scale) // q_val.denominator)
+        r_int = math.isqrt(n_int)
+        if r_int * r_int < n_int:
+            r_int += 1
+        return Fraction(r_int, scale)
+
+    def qmul_p18(
+        a: tuple[PolyZ, PolyZ, PolyZ, PolyZ],
+        b: tuple[PolyZ, PolyZ, PolyZ, PolyZ],
+    ) -> tuple[PolyZ, PolyZ, PolyZ, PolyZ]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj_p18(a: tuple[PolyZ, PolyZ, PolyZ, PolyZ]) -> tuple[PolyZ, PolyZ, PolyZ, PolyZ]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    # --- 30A: PolyZ Accretive Adjoint SOS, Any-Two-Face Cauchy-Schwarz SOS, XCI Caps, & 2O Zero-Face Elimination ---
+    P_q = tuple(PolyZ.var(f"p_{i}") for i in range(4))
+    Q_q = tuple(PolyZ.var(f"q_{i}") for i in range(4))
+    v_q = (PolyZ.const(0), PolyZ.var("v_1"), PolyZ.var("v_2"), PolyZ.var("v_3"))
+    ad_Pv = qmul_p18(qmul_p18(P_q, v_q), qconj_p18(P_q))
+    norm2_P = P_q[0] * P_q[0] + P_q[1] * P_q[1] + P_q[2] * P_q[2] + P_q[3] * P_q[3]
+    norm2_Q = Q_q[0] * Q_q[0] + Q_q[1] * Q_q[1] + Q_q[2] * Q_q[2] + Q_q[3] * Q_q[3]
+    norm2_v = v_q[1] * v_q[1] + v_q[2] * v_q[2] + v_q[3] * v_q[3]
+    v_dot_ad = v_q[1] * ad_Pv[1] + v_q[2] * ad_Pv[2] + v_q[3] * ad_Pv[3]
+    p_dot_v = P_q[1] * v_q[1] + P_q[2] * v_q[2] + P_q[3] * v_q[3]
+    accretive_diff = v_dot_ad - (PolyZ.const(2) * P_q[0] * P_q[0] - norm2_P) * norm2_v - PolyZ.const(2) * p_dot_v * p_dot_v
+
+    # Trace of raw adjoint P e_a bar{P} over e_1, e_2, e_3:
+    e_basis = [
+        (PolyZ.const(0), PolyZ.const(1), PolyZ.const(0), PolyZ.const(0)),
+        (PolyZ.const(0), PolyZ.const(0), PolyZ.const(1), PolyZ.const(0)),
+        (PolyZ.const(0), PolyZ.const(0), PolyZ.const(0), PolyZ.const(1)),
+    ]
+    tr_ad_raw = sum((qmul_p18(qmul_p18(P_q, e_basis[a_i]), qconj_p18(P_q))[a_i + 1] for a_i in range(3)), PolyZ.const(0))
+    p_dot_q = P_q[1] * Q_q[1] + P_q[2] * Q_q[2] + P_q[3] * Q_q[3]
+    pxq_norm2 = (
+        (P_q[1] * Q_q[2] - P_q[2] * Q_q[1]) * (P_q[1] * Q_q[2] - P_q[2] * Q_q[1])
+        + (P_q[2] * Q_q[3] - P_q[3] * Q_q[2]) * (P_q[2] * Q_q[3] - P_q[3] * Q_q[2])
+        + (P_q[3] * Q_q[1] - P_q[1] * Q_q[3]) * (P_q[3] * Q_q[1] - P_q[1] * Q_q[3])
+    )
+    cs_diff = (norm2_P - P_q[0] * P_q[0]) * (norm2_Q - Q_q[0] * Q_q[0]) - p_dot_q * p_dot_q - pxq_norm2
+    re_PQ_pos = qmul_p18(P_q, Q_q)[0] - (P_q[0] * Q_q[0] - p_dot_q)
+    re_PQ_neg = qmul_p18(P_q, qconj_p18(Q_q))[0] - (P_q[0] * Q_q[0] + p_dot_q)
+    must(
+        ad_Pv[0].is_zero()
+        and accretive_diff.is_zero()
+        and (tr_ad_raw - (PolyZ.const(4) * P_q[0] * P_q[0] - norm2_P)).is_zero()
+        and cs_diff.is_zero()
+        and re_PQ_pos.is_zero()
+        and re_PQ_neg.is_zero(),
+        "7/8-variable PolyZ accretive adjoint or two-face Cauchy-Schwarz SOS failed",
+    )
+
+    s_cap_ub = Fraction(12, 11) * pi_ub * pi_ub
+    star394_ub = Fraction(39318825331517181, 10 ** 16)
+    star112_lb = Fraction(107875415472705429, 10 ** 16)
+    star102_lb = Fraction(107837427126223316, 10 ** 16)
+    chord28_lb = Fraction(108181717995207092, 10 ** 16)
+    s_91 = Fraction(7, 25)       # 0.28
+    p0_91 = 1 - s_91             # 18/25 = 0.72
+    De_91 = Fraction(51, 50)     # 1.02
+    Cp_91 = Fraction(197, 50)    # 3.94
+    ad_sym_floor = 2 * p0_91 * p0_91 - 1          # 23/625
+    tr_defect_cap = 2 * (1 - p0_91 * p0_91)       # 602/625
+    mch_91_ub = fsq_cl(2 * s_91)                  # sqrt(14)/5 < 0.74834 < 3/4
+    msin_91_ub = fsq_cl(s_91 * (2 - s_91))        # sqrt(301)/25 < 0.69398
+    s_min_2T = Fraction(1, 2)
+    s_min_2O_lb = 1 - fsq_cl(Fraction(1, 2))      # 1 - 1/sqrt(2) > 0.2928 > 0.28
+    s_min_2I_ub = Fraction(3, 4) - fsq_fl(Fraction(5, 16))      # (3 - sqrt(5))/4
+    s_2nd_2I_lb = Fraction(5, 4) - fsq_cl(Fraction(5, 16))      # 1 - cos(2*pi/5) = (5 - sqrt(5))/4 > 0.69 > 0.28
+    max_faces_2I = int(s_cap_ub // s_min_2I_ub)
+    must(
+        star394_ub < Cp_91
+        and min(star112_lb, star102_lb, chord28_lb) > Fraction(1076685, 100000) > s_cap_ub
+        and ad_sym_floor == Fraction(23, 625) > 0
+        and tr_defect_cap == Fraction(602, 625)
+        and p0_91 * p0_91 - (1 - p0_91 * p0_91) == Fraction(23, 625)
+        and mch_91_ub < Fraction(74834, 100000) < Fraction(3, 4)
+        and msin_91_ub < Fraction(69398, 100000)
+        and s_min_2T > s_91
+        and s_min_2O_lb > Fraction(2928, 10000) > s_91
+        and s_2nd_2I_lb > Fraction(69, 100) > s_91
+        and max_faces_2I == 56,
+        "AcuteProducts XCI thresholds, two-face positivity, or 2T/2O/2I subgroup audit failed",
+    )
+
+    # --- 30B: Optimal mu = 200/177 Divergence, Single-Counted 5-Plane Weighted Walk Green Point-Cost, & Hinge Floors ---
+    mu_div = Fraction(200, 177)
+    D_half_91 = De_91 / 2  # 51/100
+    ext_pts_div = []
+    for t_a in (Fraction(0, 1), s_91):
+        for t_b in (Fraction(0, 1), s_91):
+            t_c = D_half_91 - t_a - t_b
+            if 0 <= t_c <= s_91:
+                ext_pts_div.append((t_a, t_b, t_c))
+    div_cap_91 = max(
+        sum((max((mu_div - 1) ** 2, (mu_div * tv - (mu_div - 1)) ** 2) for tv in pt_t), Fraction(0, 1))
+        for pt_t in ext_pts_div
+    )
+    r_div_91 = 1 - div_cap_91
+    must(
+        len(ext_pts_div) == 2
+        and div_cap_91 == Fraction(2147, 31329)
+        and r_div_91 == Fraction(29182, 31329),
+        f"Optimal XCI link-divergence bound failed: {div_cap_91}",
+    )
+
+    # Explicit 24-component single-counting audit across all 6 unordered coordinate planes (i < j) and 4 directions l:
+    # Splitting {V_{13,3}, V_{14,4}, V_{23,3}, V_{24,4}} with beta = 4/5 gives:
+    #   - plane (1, 2): weights (1 + beta/2, 1 + beta/2, 1, 1) = (7/5, 7/5, 1, 1)
+    #     (via ||d_1^* V_{12}||^2 >= (1/2)(||d_3^* V_{13}||^2?) -> exact: d_2^* V_{21} + d_3^* V_{31} + d_4^* V_{41} = 0
+    #      => ||d_2^* V_{12}||^2 <= 2(||d_3^* V_{13}||^2 + ||d_4^* V_{14}||^2), so (beta/2)||d_2^* V_{12}||^2 <= beta(||d_3^* V_{13}||^2 + ||d_4^* V_{14}||^2),
+    #      and similarly (beta/2)||d_1^* V_{12}||^2 <= beta(||d_3^* V_{23}||^2 + ||d_4^* V_{24}||^2));
+    #   - planes (1, 3), (2, 3): weights (1, 1, 1 - beta, 1) on axes (1, 2, 3, 4) -> (1, 1, 1/5, 1);
+    #   - planes (1, 4), (2, 4): weights (1, 1, 1, 1 - beta) on axes (1, 2, 3, 4) -> (1, 1, 1, 1/5) (isomorphic to (1, 1, 1/5, 1));
+    #   - plane (3, 4): unused (0 on all 4 axes).
+    beta_sp = Fraction(4, 5)
+    comp_used: dict[tuple[int, int, int], Fraction] = {
+        (i_p, j_p, l_d): Fraction(0, 1)
+        for i_p in range(1, 5)
+        for j_p in range(i_p + 1, 5)
+        for l_d in range(1, 5)
+    }
+    # Plane (1, 2) direct + borrowed via beta_sp:
+    for l_d in range(1, 5):
+        comp_used[(1, 2, l_d)] += Fraction(1, 1)
+    for p_b, l_b in (((1, 3), 3), ((1, 4), 4), ((2, 3), 3), ((2, 4), 4)):
+        comp_used[(p_b[0], p_b[1], l_b)] += beta_sp
+    # 4 perpendicular planes (1,3), (1,4), (2,3), (2,4):
+    for (i_p, j_p), borrowed_axis in (((1, 3), 3), ((1, 4), 4), ((2, 3), 3), ((2, 4), 4)):
+        for l_d in range(1, 5):
+            comp_used[(i_p, j_p, l_d)] += (1 - beta_sp) if l_d == borrowed_axis else Fraction(1, 1)
+    must(
+        len(comp_used) == 24
+        and all(0 <= w_u <= 1 for w_u in comp_used.values())
+        and sum(1 for w_u in comp_used.values() if w_u == 1) == 20
+        and sum(1 for w_u in comp_used.values() if w_u == 0) == 4,
+        "24-component 5-plane single-counting audit failed",
+    )
+
+    def fast_weighted_4d_green_ub(
+        a_int: tuple[int, int, int, int],
+        scale_denom: int,
+        pts: list[tuple[int, int, int, int]],
+        M_steps: int,
+    ) -> dict[tuple[int, int, int, int], Fraction]:
+        A_sum = sum(a_int)
+        D_step = 2 * A_sum
+        W_sum = Fraction(A_sum, scale_denom)
+        p_vec = [Fraction(a_v, A_sum) for a_v in a_int]
+        comb_tbl = [[math.comb(n_c, k_c) if 0 <= k_c <= n_c else 0 for k_c in range(n_c + 1)] for n_c in range(M_steps)]
+
+        def pair_int_counts(a0: int, a1: int, d0: int, d1: int) -> list[int]:
+            out_c = [0] * M_steps
+            p0_pw = [1]
+            p1_pw = [1]
+            for _ in range(M_steps):
+                p0_pw.append(p0_pw[-1] * a0)
+                p1_pw.append(p1_pw[-1] * a1)
+            for i_s in range(d0, M_steps, 2):
+                ci = comb_tbl[i_s][(i_s - d0) >> 1] * p0_pw[i_s]
+                for j_s in range(d1, M_steps - i_s, 2):
+                    n_s = i_s + j_s
+                    out_c[n_s] += comb_tbl[n_s][i_s] * ci * comb_tbl[j_s][(j_s - d1) >> 1] * p1_pw[j_s]
+            return out_c
+
+        p_prod_sq = fsq_fl(p_vec[0] * p_vec[1] * p_vec[2] * p_vec[3])
+        C_tail = (pi_ub * pi_ub) / (16 * p_prod_sq)
+        D_pow = [1]
+        for _ in range(M_steps):
+            D_pow.append(D_pow[-1] * D_step)
+        c01: dict[tuple[int, int], list[int]] = {}
+        c23: dict[tuple[int, int], list[int]] = {}
+        res_g: dict[tuple[int, int, int, int], Fraction] = {}
+        for k_pt in pts:
+            k01 = (k_pt[0], k_pt[1])
+            k23 = (k_pt[2], k_pt[3])
+            if k01 not in c01:
+                c01[k01] = pair_int_counts(a_int[0], a_int[1], k_pt[0], k_pt[1])
+            if k23 not in c23:
+                c23[k23] = pair_int_counts(a_int[2], a_int[3], k_pt[2], k_pt[3])
+            u01 = c01[k01]
+            u23 = c23[k23]
+            par = sum(k_pt) & 1
+            last_n = (M_steps - 1) if (((M_steps - 1) & 1) == par) else (M_steps - 2)
+            num_acc = 0
+            for n_s in range(par, last_n + 1, 2):
+                tot_n = 0
+                for i_s in range(k_pt[0] + k_pt[1], n_s - (k_pt[2] + k_pt[3]) + 1, 2):
+                    tot_n += comb_tbl[n_s][i_s] * u01[i_s] * u23[n_s - i_s]
+                num_acc += tot_n * D_pow[last_n - n_s]
+            s_walk = Fraction(num_acc, D_pow[last_n])
+            m_first = M_steps if ((M_steps & 1) == par) else (M_steps + 1)
+            tail_prob = C_tail / (2 * (m_first - 1))
+            res_g[k_pt] = (s_walk + tail_prob) / (2 * W_sum)
+        return res_g
+
+    pts_12 = [(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0), (1, 1, 0, 0)]
+    pts_perp = [(0, 0, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (1, 0, 1, 0)]
+    g12_ub = fast_weighted_4d_green_ub((7, 7, 5, 5), 5, pts_12, 350)
+    gp_ub = fast_weighted_4d_green_ub((5, 5, 1, 5), 5, pts_perp, 440)
+    A0_g = g12_ub[(0, 0, 0, 0)]
+    A1_g = 8 * g12_ub[(1, 0, 0, 0)]
+    A2_g = 4 * (g12_ub[(0, 0, 0, 0)] + g12_ub[(2, 0, 0, 0)] + 2 * g12_ub[(1, 1, 0, 0)])
+    K_sq_perp = 4 * (gp_ub[(0, 0, 0, 0)] + gp_ub[(1, 0, 0, 0)] + gp_ub[(0, 0, 1, 0)] + gp_ub[(1, 0, 1, 0)])
+    c_star_5p = Fraction(2, 25)
+    e_point_coeff = ((1 + 4 * c_star_5p) ** 2) / (A0_g + A1_g * c_star_5p + (A2_g + 4 * K_sq_perp) * c_star_5p * c_star_5p)
+    e_point_floor = Fraction(236, 25)  # 9.44 (+21.93% over SignHinge LXXXII's 6 / (5 * 0.155) = 7.741935...)
+    must(
+        e_point_coeff > e_point_floor,
+        f"5-plane single-counted anisotropic Green point-cost failed: {float(e_point_coeff):.6f} <= 9.44",
+    )
+
+    B2S_ub = 2 * s_cap_ub
+
+    def angle_constants_p18(a_cap: Fraction, s_hi: Fraction) -> tuple[Fraction, Fraction, Fraction]:
+        must(0 < a_cap < Fraction(3, 2), "a_cap out of alternating Taylor range")
+        cos_ub = 1 - (a_cap ** 2) / 2 + (a_cap ** 4) / 24 - (a_cap ** 6) / 720 + (a_cap ** 8) / 40320
+        must(cos_ub < 1 - s_hi, f"Angle enclosure cos({a_cap}) < 1 - {s_hi} failed")
+        sin_lb = a_cap - (a_cap ** 3) / 6 + (a_cap ** 5) / 120 - (a_cap ** 7) / 5040
+        R_hi = a_cap / sin_lb
+        u_sin_hi = fsq_cl(s_hi * (2 - s_hi))
+        A_sq_hi = B2S_ub / ((1 - (a_cap ** 2) / 24) ** 2)
+        return R_hi, u_sin_hi, A_sq_hi
+
+    w_abs_floor = Fraction(67, 2500000)  # 2.68e-5 (+48.89% over SignHinge LXXXII's 1.8e-5)
+    hinge_bins = (
+        (Fraction(1849, 500000), Fraction(39, 10000), Fraction(884, 10000)),
+        (Fraction(39, 10000), Fraction(46, 10000), Fraction(960, 10000)),
+        (Fraction(46, 10000), Fraction(6, 1000), Fraction(1096, 10000)),
+        (Fraction(6, 1000), Fraction(13, 1000), Fraction(1615, 10000)),
+        (Fraction(13, 1000), Fraction(7, 25), Fraction(7671, 10000)),
+    )
+    must(
+        hinge_bins[0][0] == (Fraction(43, 500) ** 2) / 2
+        and hinge_bins[-1][1] == s_91
+        and all(hinge_bins[k][1] == hinge_bins[k + 1][0] for k in range(len(hinge_bins) - 1)),
+        "Hinge s_max partition failed to tile [(43/500)^2 / 2, 7/25]",
+    )
+    for s_lo, s_hi, a_hi in hinge_bins:
+        R_hi, u_hi, A_sq_hi = angle_constants_p18(a_hi, s_hi)
+        hopf_fac = Fraction(1, 1) / (1 - ((6 * a_hi) ** 2) / 24) if 6 * a_hi <= Fraction(7, 10) else Fraction(1021, 1000)
+        r_bin = max(r_div_91, 1 - 3 * s_hi * s_hi) if 3 * s_hi <= 1 else r_div_91
+        K_sq_b = 6 * ((2 * hopf_fac * R_hi * R_hi) ** 2) * (1 + (1 + u_hi) ** 2)
+        C_sq_b = 8 * (R_hi * R_hi) * A_sq_hi
+        E_lo = e_point_floor * s_lo * (2 - s_lo)
+        slack_b = r_bin * E_lo - K_sq_b * w_abs_floor
+        must(
+            slack_b > 0 and slack_b * slack_b > C_sq_b * w_abs_floor,
+            f"Absolute hinge floor W > 67/2500000 failed on bin [{s_lo}, {s_hi}]",
+        )
+
+    # --- 31A (Part 1): Self-Contained 1,536-Step Green Walk Table (for U_pt = 0.154935 & SquareContrast LXXXIX) ---
+    G_ref = {
+        (0, 0, 0, 0): 154935, (0, 0, 0, 1): 29935, (0, 0, 0, 2): 8247, (0, 0, 0, 3): 3288,
+        (0, 0, 0, 4): 1723, (0, 0, 0, 5): 1066, (0, 0, 0, 6): 728, (0, 0, 0, 7): 531,
+        (0, 0, 1, 1): 12716, (0, 0, 1, 2): 5459, (0, 0, 1, 3): 2723, (0, 0, 1, 4): 1572,
+        (0, 0, 1, 5): 1013, (0, 0, 1, 6): 705, (0, 0, 2, 2): 3250, (0, 0, 2, 3): 1993,
+        (0, 0, 2, 4): 1295, (0, 0, 2, 5): 893, (0, 0, 3, 3): 1420, (0, 0, 3, 4): 1022,
+        (0, 1, 1, 1): 7736, (0, 1, 1, 2): 4184, (0, 1, 1, 3): 2368, (0, 1, 1, 4): 1455,
+        (0, 1, 1, 5): 966, (0, 1, 2, 2): 2775, (0, 1, 2, 3): 1813, (0, 1, 2, 4): 1221,
+        (0, 1, 3, 3): 1332, (0, 2, 2, 2): 2065, (0, 2, 2, 3): 1475, (1, 1, 1, 1): 5592,
+        (1, 1, 1, 2): 3449, (1, 1, 1, 3): 2116, (1, 1, 1, 4): 1360, (1, 1, 2, 2): 2445,
+        (1, 1, 2, 3): 1671, (1, 2, 2, 2): 1886,
+    }
+    M_walk = 1536
+    must(
+        (6 * (8 ** 3)) ** 2 * 2 < M_walk ** 3
+        and 8 * (1 + Fraction(2, M_walk)) ** 4 / (pi_lb * pi_lb) < Fraction(82, 100)
+        and Fraction(82, 100) / 16 < Fraction(52, 1000)
+        and Fraction(52, 1000 * (M_walk - 1)) * 1000000 + 1 < 35,
+        "LXXXII Sec. 4 Green walk tail enclosure failed in PASS 18",
+    )
+
+    def green_ub_1536_p18(kv: tuple[int, int, int, int]) -> Fraction:
+        a_sh = [sum(-(v + 1) if ((m >> j) & 1) else v for j, v in enumerate(kv)) for m in range(16)]
+        d_s = sum(kv)
+        z_m = math.factorial(d_s)
+        for iv in kv:
+            z_m //= math.factorial(iv)
+        w_v = [z_m] + [0] * 15
+        c_acc = z_m
+        for t_s in range(d_s + 1, M_walk):
+            numer = [2 * t_s * (w_v[m ^ 1] + w_v[m ^ 2] + w_v[m ^ 4] + w_v[m ^ 8]) for m in range(16)]
+            must(all(u % (t_s - h) == 0 for u, h in zip(numer, a_sh)), "16-shift walk divisibility failed")
+            w_v = [u // (t_s - h) for u, h in zip(numer, a_sh)]
+            c_acc = 8 * c_acc + w_v[0]
+        return Fraction(c_acc, 8 ** M_walk) + Fraction(52, 1000 * (M_walk - 1))
+
+    checked_g = 0
+    for kv in combinations_with_replacement(range(8), 4):
+        if sum(kv) <= 7:
+            v_mil = green_ub_1536_p18(kv) * 1000000
+            must(G_ref[kv] - 1 < v_mil <= G_ref[kv], f"Green table mismatch at {kv}")
+            checked_g += 1
+    must(checked_g == 38 == len(G_ref), "38-entry Green walk verification count mismatch")
+
+    # Relative hinge floors sqrt(W) > (1/15) B and Theta > acute_theta_cap (= 1/17) under XCI:
+    R_xci, u_xci, A_sq_xci = angle_constants_p18(Fraction(7671, 10000), s_91)
+    K_sq_xci = 6 * ((2 * Fraction(1021, 1000) * R_xci * R_xci) ** 2) * (1 + (1 + u_xci) ** 2)
+    C_sq_xci = 8 * (R_xci * R_xci) * A_sq_xci
+    g_ang = Fraction(993, 10000)
+    must(
+        (g_ang - Fraction(10126, 6000000)) ** 2 > Fraction(9, 96) / (pi_lb * pi_lb)
+        and K_sq_xci < Fraction(1202, 100) ** 2
+        and C_sq_xci < Fraction(1488, 100) ** 2,
+        "XCI angular Sobolev, Bianchi, or mixed constant check failed",
+    )
+    v_sup2_91 = s_91 * (2 - s_91)  # 301/625 = 0.4816
+    B_cap_91 = fsq_cl(6 * s_91 * ((2 - s_91) ** 2) * s_cap_ub)
+    B2_over_E_91 = g_ang * B_cap_91 + Fraction(84, 100) * v_sup2_91
+    U_pt = Fraction(G_ref[(0, 0, 0, 0)], 1000000)  # 154935/10^6
+    U_link = U_pt - Fraction(1, 16)                # 92435/10^6
+    rel_b_floor = Fraction(1, 15)
+    T_pt = Fraction(2051, 10000)
+    T_link = Fraction(1739, 10000)
+    must(
+        B2_over_E_91 < Fraction(1131, 1000)
+        and T_pt * (T_pt - g_ang) > Fraction(14, 100) * U_pt
+        and T_link * (T_link - g_ang) > Fraction(14, 100) * U_link,
+        "XCI B^2/E_bar or point/link Green quadratic inequality failed",
+    )
+    slack_rel_b = r_div_91 - K_sq_xci * B2_over_E_91 * (rel_b_floor ** 2)
+    must(
+        slack_rel_b > 0 and slack_rel_b * slack_rel_b > (C_sq_xci * T_pt * T_pt) * (rel_b_floor ** 2),
+        "Sharpened AcuteProducts relative hinge floor sqrt(W)/B > 1/15 failed",
+    )
+    S2_theta = Fraction(4, 3) * (acute_theta_cap ** 2)
+    slack_rel_th = r_div_91 - K_sq_xci * B2_over_E_91 * S2_theta
+    must(
+        slack_rel_th > 0 and slack_rel_th * slack_rel_th > (C_sq_xci * T_link * T_link) * S2_theta,
+        f"Sharpened AcuteProducts 5-plane hinge Theta > {float(acute_theta_cap):.6f} check failed",
+    )
+
+    # --- 31A (Part 2): Self-Contained SquareContrast LXXXIX Replay, Directional PeakForm > 1.0678, & Sub-3/5 2-Color Form Bound ---
+    A_sq = [p_xy + (0, 0) for p_xy in product(range(2), repeat=2)]
+    D_nb = set(A_sq) | {x_v[:i_a] + (x_v[i_a] + s_d,) + x_v[i_a + 1:] for x_v in A_sq for i_a in range(4) for s_d in (-1, 1)}
+    touch_set = {
+        frozenset(
+            tuple(x_v + int(k_a == i_a) * u_s * s_1 + int(k_a == j_a) * v_s * t_1 for k_a, x_v in enumerate(a_pt))
+            for u_s, v_s in product(range(2), repeat=2)
+        )
+        for i_a, j_a in combinations(range(4), 2)
+        for a_pt in D_nb
+        for s_1, t_1 in product((-1, 1), repeat=2)
+    }
+    hi_contrast = [0, 0]
+    for C_face in touch_set:
+        v_pot = [sum(G_ref[tuple(sorted(abs(a_c - b_c) for a_c, b_c in zip(x_c, y_c)))] for y_c in C_face) for x_c in A_sq]
+        hi_contrast[int(A_sq[-1] in C_face)] = max(hi_contrast[int(A_sq[-1] in C_face)], sum(v_pot) - 6 * (v_pot[0] - 140))
+    must(
+        len(touch_set) == 409 and hi_contrast == [39774, 230454],
+        f"SquareContrast LXXXIX 4-corner contrast mismatch: n={len(touch_set)}, hi={hi_contrast}",
+    )
+
+    FULL_act = Fraction(1076685, 100000)
+    P_V_89 = Fraction(186456, 100000)
+    P_C_89 = Fraction(210152, 100000)
+    lam_V_89 = Fraction(4, 7)
+    lam_C_89 = Fraction(119, 200)
+    for j_lat, P_c, B_c, R_c, a_c, lam_c, M_c, exp_n in (
+        (0, P_V_89, Fraction(464741, 1000000), Fraction(485773, 1000000), Fraction(66, 1000), lam_V_89, 33, 165),
+        (1, P_C_89, Fraction(479902, 1000000), Fraction(493717, 1000000), Fraction(63, 1000), lam_C_89, 188, 171),
+    ):
+        C_con = Fraction(4, 100) * FULL_act / 2 + Fraction(191, 1000) * P_c
+        fl_z = (4 * R_c - C_con) / 6
+        E_sl = Fraction(84, 1000)
+        K_z = B_c + E_sl * P_c
+        D_sl = Fraction(164418, 1000000)
+        F0_z = Fraction(339711, 1000000)
+        sw_z = F0_z + D_sl * (B_c - F0_z) / (D_sl - E_sl)
+        must(
+            Fraction(63103, 1000000) * FULL_act / 2 < F0_z
+            and D_sl == Fraction(227521 - 63103, 1000000)
+            and 0 < fl_z < F0_z < lam_c < sw_z < K_z
+            and 0 < a_c < E_sl < D_sl
+            and lam_c > a_c * P_c
+            and a_c < Fraction(124, 1000)
+            and fl_z < R_c < lam_c,
+            f"SquareContrast LXXXIX domain check failed (j={j_lat})",
+        )
+
+        def d_score(y_z: Fraction) -> Fraction:
+            low = max(Fraction(0, 1), (y_z - F0_z) / D_sl, (y_z - B_c) / E_sl)
+            must(0 <= low <= P_c, "SquareContrast h(z) range check failed")
+            return (y_z - lam_c) / (lam_c - a_c * (P_c if y_z >= lam_c else low))
+
+        cfgs_89 = (
+            sorted((154935 - int(1000000 * a_c), 29935, 29935, 12716), reverse=True),
+            sorted((29935, 8247, 12716, 5459), reverse=True),
+            sorted((29935, 12716, 12716, 7736), reverse=True),
+        )
+        costs_89 = []
+        for v_t in product((fl_z, F0_z, sw_z, lam_c, K_z), repeat=3):
+            x_rem = 4 * R_c - sum(v_t, Fraction(0, 1))
+            if fl_z <= x_rem <= K_z:
+                scs = sorted((d_score(yv) for yv in (*v_t, x_rem)), reverse=True)
+                for w_r in cfgs_89:
+                    costs_89.append(sum(((yv if zv >= 0 else yv - 35) * zv for yv, zv in zip(w_r, scs)), Fraction(0, 1)))
+        r_inc = Fraction(227, 1000)
+        t_53 = Fraction(5, 3)
+        z_cap = (K_z - a_c * P_c) / (lam_c - a_c * P_c)
+        fk_53 = 1 + t_53 * lam_c * r_inc * z_cap / ((r_inc - a_c) * (1 - t_53 * lam_c))
+        must(
+            len(costs_89) == exp_n
+            and max(costs_89) < -40
+            and t_53 * lam_c < 1
+            and t_53 * P_c < 8
+            and fk_53 < M_c,
+            f"SquareContrast LXXXIX Schur/Khasminskii replay failed (j={j_lat})",
+        )
+
+    # Vertex & 4-cube u/sqrt(6) compression from LXXXIX + self-contained pure-Fraction directional XXIX + XXXIX Bernstein check:
+    u_cap_V_89 = Fraction(2677, 5000)  # 0.5354 (compressed from 0.562)
+    u_cap_C_89 = Fraction(2827, 5000)  # 0.5654 (compressed from 0.569)
+    must(
+        P_V_89 < 12 and P_V_89 - (P_V_89 * P_V_89) / 24 < 6 * (u_cap_V_89 ** 2)
+        and P_C_89 < 12 and P_C_89 - (P_C_89 * P_C_89) / 24 < 6 * (u_cap_C_89 ** 2),
+        "Compressed u/sqrt(6) bound from P - P^2/24 failed",
+    )
+
+    b45_tbl = [
+        601192, 601192, 601192, 601192, 601192, 601192, 601192, 601192, 601192, 601192, 601192, 601192, 601192,
+        601192, 601192, 601192, 570572, 541890, 514922, 489578, 465633, 442926, 421403, 400946, 381448, 362847,
+        345076, 328070, 311773, 296137, 281129, 266738, 252920, 239636, 226850, 214309, 202242, 190608, 179371,
+        168558, 158170, 147964, 138133, 128679, 119583, 110649, 102088, 93888, 85854, 78193, 70689, 63572,
+        56741, 50150, 43712, 37902, 32043, 26652, 21390, 16606, 12362, 8244, 4713, 1842, 221,
+    ]
+    b50_tbl = [
+        553803, 553803, 553803, 553803, 553803, 553803, 553803, 553803, 553803, 553803, 553803, 553803, 553803,
+        553803, 553803, 553803, 553803, 553803, 525035, 498152, 472901, 449080, 426528, 405178, 384926, 365673,
+        347331, 329825, 313092, 297076, 281729, 267010, 252885, 239318, 226286, 213764, 201732, 189931, 178595,
+        167710, 157195, 147104, 137211, 127682, 118561, 109785, 101206, 92988, 84924, 77231, 69891, 62766,
+        56097, 49504, 43193, 37383, 31533, 26151, 21085, 16283, 12023, 8198, 4687, 1832, 220,
+    ]
+    b605_tbl = [
+        334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978,
+        334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978, 334978,
+        334978, 334978, 317026, 299969, 283783, 268343, 253600, 239511, 226016, 213096, 200722, 188851, 177453,
+        166538, 155868, 145604, 135771, 126334, 117115, 108276, 99808, 91529, 83608, 76070, 68723, 61741,
+        55052, 48508, 42307, 36568, 30972, 25845, 20815, 16075, 11871, 8090, 4625, 1808, 217,
+    ]
+
+    def directional_radial_green_ub(m_q: Fraction, b_vec: list[int]) -> Fraction:
+        S_sc = 10 ** 9
+
+        def qceil(xv: Fraction) -> int:
+            return -(-xv.numerator // xv.denominator)
+
+        def sqceil(xv: Fraction) -> int:
+            av = math.isqrt(xv.numerator // xv.denominator)
+            return av + int(av * av < xv)
+
+        def bsplit(av: list[int]) -> tuple[list[int], list[int]]:
+            nv = len(av) - 1
+            Lv, Rv = [], []
+            while av:
+                Lv.append(av[0] << nv)
+                Rv.append(av[-1] << nv)
+                nv -= 1
+                av = [x1 + y1 for x1, y1 in zip(av, av[1:])]
+            return Lv, Rv[::-1]
+
+        def pwr(jv: int) -> list[int]:
+            return [840 * math.comb(iv, jv) // math.comb(8, jv) for iv in range(9)]
+
+        W_b, P_b, U_b, Z_b, K_b = map(pwr, (4, 3, 0, 6, 8))
+        must(all((4 * p_v - u_v) % 3 == 0 for p_v, u_v in zip(P_b, U_b)), "Bernstein basis divisibility failed")
+
+        def gain_b(Cv: int, Av: int, Bv: int, Dv: int) -> int | None:
+            must(Av >= 0, "Negative A in Bernstein gain")
+            if Av + 2 * Bv < 0:
+                val, dem = 4 * (-Bv) * Cv + Av * Av, 4 * (-Bv)
+            else:
+                val, dem = Cv + Av + Bv, 1
+            if Dv == 0:
+                return None if val > 0 else -1
+            return -((-val) // (Dv * dem))
+
+        def poly_ub(a_c: int, b_c: int, t_c: int, k_c: int, l_c: int, tol: int = 50000) -> int:
+            case = (
+                [b_c * ((4 * pv - uv) // 3) for pv, uv in zip(P_b, U_b)],
+                [a_c * pv for pv in P_b],
+                [t_c * wv + k_c * zv - l_c * yv for wv, zv, yv in zip(W_b, Z_b, K_b)],
+                W_b,
+            )
+            best = 0
+            stack = [case]
+            cnt = 0
+            while stack:
+                fv = stack.pop()
+                cnt += 1
+                gv = [gain_b(*vv) for vv in zip(*fv)]
+                upper = max(gv) if None not in gv else None
+                if upper is not None and upper <= best + tol:
+                    continue
+                e0 = gain_b(*(rv[0] for rv in fv))
+                e1 = gain_b(*(rv[-1] for rv in fv))
+                must(e0 is not None and e1 is not None, "Bernstein endpoint division by zero")
+                best = max(best, e0, e1)
+                if upper is not None and upper <= best + tol:
+                    continue
+                stack.extend(zip(*(bsplit(rv) for rv in fv)))
+                must(cnt < 5000, "Bernstein subdivision stack exceeded 5000")
+            return best + tol
+
+        must(len(b_vec) == 65 and min(b_vec) >= 1, "Invalid radial Green spline vector")
+        n_b = 64
+        rho_m = m_q * m_q / 4
+        aq = Fraction(8, 11) / (1 + rho_m)
+        B_fee = sqceil(S_sc * S_sc * Fraction(6, 11) * ((rho_m / 2) ** 2))
+        k_ang = 2 * m_q * Fraction(84, 100) / 3
+        must(k_ang >= 3 * Fraction(B_fee, S_sc), "Radial Green k_ang < 3*B_fee")
+        ks = qceil(k_ang * S_sc)
+        sub = 2
+        cost = 0
+        den = n_b * n_b * sub
+        for j_s in range(n_b):
+            dp = 2 * (n_b - j_s) - 1
+            for h_s in range(sub):
+                lo = j_s * (2 * n_b - j_s) * sub + h_s * dp
+                for x_s in (lo, lo + dp):
+                    mid = Fraction(2 * lo + dp, 2 * den)
+                    a_c = sqceil(aq * S_sc * S_sc * ((mid + Fraction(x_s, den)) ** 2) / (4 * mid))
+                    diff = b_vec[j_s + 1] - b_vec[j_s]
+                    must(diff % sub == 0, "Spline diff not divisible by sub")
+                    coef = b_vec[j_s] + (diff // sub) * (h_s + int(x_s > lo))
+                    slope = qceil(Fraction(diff * x_s, dp * sub))
+                    cost += dp * poly_ub(a_c, coef, slope, ks, B_fee)
+        ang_fee = Fraction(128, 10000)
+        must((Fraction(10126, 1000000) ** 2) * Fraction(16, 6) * B2S_ub / 36 < ang_fee * ang_fee, "Angular fee 0.0128 check failed")
+        return Fraction(cost + 2 * den * B_fee, 2 * den * S_sc) + ang_fee
+
+    e_ratio_V_89 = Fraction(1, 1) / directional_radial_green_ub(u_cap_V_89, [600 * x1 + 400 * y1 for x1, y1 in zip(b50_tbl, b605_tbl)])
+    e_ratio_C_89 = Fraction(1, 1) / directional_radial_green_ub(u_cap_C_89, [1000 * x1 for x1 in b45_tbl])
+    plucker_2col = Fraction(313, 200)
+    margin_2col_V_89 = e_ratio_V_89 - plucker_2col * u_cap_V_89
+    margin_2col_C_89 = e_ratio_C_89 - plucker_2col * u_cap_C_89
+    v2col_H = Fraction(4, 3) * plucker_2col  # 313/150
+    form_V_89 = (v2col_H * lam_V_89) / 2     # 313/525 = 0.59619... < 3/5!
+    form_C_89 = (v2col_H * lam_C_89) / 2     # 37247/60000 = 0.620783... < 5/8!
+    fk_rem_53 = 2 * (Fraction(5, 3) - v2col_H / 2)  # 187/150
+    must(
+        e_ratio_V_89 > Fraction(10678, 10000)
+        and e_ratio_C_89 > Fraction(10560, 10000)
+        and margin_2col_V_89 > Fraction(229, 1000)
+        and margin_2col_C_89 > Fraction(171, 1000)
+        and form_V_89 == Fraction(313, 525) < Fraction(3, 5)
+        and form_C_89 == Fraction(37247, 60000) < Fraction(5, 8)
+        and fk_rem_53 == Fraction(187, 150),
+        "Upgraded all-amplitude sitewise 2-color PeakForm/SquareContrast bounds failed",
+    )
+
+    # --- 31B: 151.2x 2-Square, All 4-Ray Wing Partitions (I_4wings (2,2), (3,1), (4,0)), 3-Layer Slab / Bent L-Triad, & Sharp N=4 Obstructions ---
+    def minors_4_p18(prices: list[Fraction], x_val: Fraction) -> list[Fraction]:
+        kv = [p - (1 - x_val) for p in prices] + [1 - x_val]
+        h2v = 2 * x_val - x_val * x_val
+        Dv = [Fraction(1, 1), kv[0] + kv[1]]
+        for i_m in range(1, 4):
+            Dv.append((kv[i_m] + kv[i_m + 1]) * Dv[-1] - (kv[i_m] ** 2 + h2v) * Dv[-2])
+        return Dv[1:]
+
+    def fit_deg4_p18(vals: list[Fraction]) -> list[Fraction]:
+        cv = [Fraction(0, 1)] * 5
+        for i_f, zv in enumerate(vals):
+            rv = [zv]
+            for uv in range(5):
+                if uv != i_f:
+                    rv = [(sv - uv * wv) / (i_f - uv) for sv, wv in zip([Fraction(0, 1)] + rv, rv + [Fraction(0, 1)])]
+            cv = [uv + vv for uv, vv in zip(cv, rv)]
+        return cv
+
+    def check_psd_p18(prices: list[Fraction], x_cap_q: Fraction) -> Fraction:
+        rows = [fit_deg4_p18(list(V)) for V in zip(*(minors_4_p18(prices, Fraction(i_v, 1)) for i_v in range(5)))]
+        must(all(rv[0] > 0 and min(rv) >= 0 for rv in rows[:3]) and max(rows[-1][1:]) <= 0, "Tridiagonal minor monotonicity failed in PASS 18")
+        return minors_4_p18(prices, x_cap_q)[-1]
+
+    surp_91 = (4 * De_91 - Cp_91) / 2  # 7/100 = 0.07
+    eps_2sq_91 = Fraction(189, 250)    # 0.7560 = 151.2x over LXXV's 1/200!
+    m4_2sq_91 = min(check_psd_p18([3 - De_91 / 2 - eps_2sq_91 + (surp_91 if i == j else 0) for i in range(4)], s_91) for j in range(4))
+    must(m4_2sq_91 == Fraction(497052713, 31250000000) > 0, "151.2x 2-active-square coercivity check under XCI failed")
+
+    # All 4-ray 3D-wing partitions (m_i, m_j) with m_i + m_j = 4 (up to i <-> j symmetry: (2, 2) = I_4wings, (3, 1), (4, 0)):
+    wing_results: dict[tuple[int, int], Fraction] = {}
+    for mi, mj, q_w, eps_leg in (
+        (2, 2, Fraction(9, 20), Fraction(3, 20)),
+        (3, 1, Fraction(9, 20), Fraction(3, 20)),
+        (4, 0, Fraction(2, 5), Fraction(7, 200)),
+    ):
+        rung_slack = (6 - De_91) - (2 + q_w + Fraction(1, 1) / q_w)
+        must(rung_slack >= 2 * eps_leg, f"4-ray wing rung slack failed at {(mi, mj)}")
+        p_i = (6 - De_91 - mi * q_w) / 2 - eps_leg
+        p_j = (6 - De_91 - mj * q_w) / 2 - eps_leg
+        base_4 = [p_i, p_j, p_i, p_j]
+        wing_results[(mi, mj)] = min(
+            min(check_psd_p18([base_4[(i + rot) % 4] + (surp_91 if i == j else 0) for i in range(4)], s_91) for j in range(4))
+            for rot in (0, 1)
+        )
+    must(
+        wing_results[(2, 2)] == Fraction(32914681, 25000000) > 0
+        and wing_results[(3, 1)] == Fraction(1619702539, 1600000000) > 0
+        and wing_results[(4, 0)] == Fraction(774775551, 320000000) > 0,
+        "4-ray 3D-wing global minimization check under XCI failed",
+    )
+
+    # 2D Bilayer I_{2-slab} ({0, 1} x Z^2 x {0}, vertical bridge links pinned) &
+    # 3-Layer Thick 2D-Plane Slab I_{3-slab} ({0, 1, 2} x Z^2 x {0}) + 4D Bent L-Triad I_{L-triad} ({(0,0),(1,0),(0,1)} x Z^2):
+    eps_2slab = Fraction(63, 250)  # 0.252 per leg
+    p_2slab = (6 - De_91 - 1) / 2 - eps_2slab
+    m4_2slab = min(check_psd_p18([p_2slab + (surp_91 if i == j else 0) for i in range(4)], s_91) for j in range(4))
+
+    q1_3slab = Fraction(7, 5)
+    eps_3slab = Fraction(1, 25)  # 0.04 per leg (uniform 2/25 per link across all 3 planes!)
+    p_3outer = (6 - De_91 - q1_3slab) / 2 - eps_3slab
+    p_3mid = (6 - De_91 - Fraction(2, 1) / q1_3slab) / 2 - eps_3slab
+    m4_3outer = min(check_psd_p18([p_3outer + (surp_91 if i == j else 0) for i in range(4)], s_91) for j in range(4))
+    m4_3mid = min(check_psd_p18([p_3mid + (surp_91 if i == j else 0) for i in range(4)], s_91) for j in range(4))
+    must(
+        m4_2slab == Fraction(320450967, 7812500000) > 0
+        and p_3outer == Fraction(7, 4)
+        and p_3mid == Fraction(243, 140)
+        and m4_3outer == Fraction(9501, 80000) > 0
+        and m4_3mid == Fraction(1597819, 60025000) > 0,
+        "2D bilayer or 3-layer thick 2D-plane slab / 4D bent L-triad pinning check failed",
+    )
+
+    # Sharp Two-Sided Boundary Obstructions under XCI:
+    # (i) N = 4 Tetralayer I_{4-slab} & 2x2 Hyper-Prism I_{2x2}: y <= 1731/1000 fails PSD => vertical load < 759/500 = 1.518 < 8/5 < 195/112:
+    y_crit_91 = Fraction(1731, 1000)
+    m4_crit_91 = minors_4_p18([y_crit_91 + surp_91, y_crit_91, y_crit_91, y_crit_91], s_91)[-1]
+    max_vert_load_91 = 6 - De_91 - 2 * y_crit_91  # 759/500 = 1.518
+    q1_cf = Fraction(8, 5)
+    q2_cf = Fraction(8, 5) - Fraction(1, 1) / q1_cf  # 39/40
+    q3_cf = Fraction(8, 5) - Fraction(1, 1) / q2_cf  # 112/195
+    q4_cf = Fraction(1, 1) / q3_cf                   # 195/112 > 8/5
+    # (ii) Freeing vertical bridge links in {0, 1} x Z^2 x {0}: each vertical bridge link touches 4 vertical 4-free-link squares,
+    #      so symmetric vertical leg price is t_v = (6 - De_91)/4 = 249/200 = 1.245; even as q_vert -> +infinity,
+    #      Notice the leading 2x2 / 4x4 minor or exact quadratic in q_vert of M_4([q_vert + surp_91, t_v, q_vert, t_v], 7/25):
+    #      Let's evaluate exact quadratic coefficients in q_vert over Q!
+    t_v_bridge = (6 - De_91) / 4  # 249/200
+    qv_vals = [minors_4_p18([Fraction(qv_i, 1) + surp_91, t_v_bridge, Fraction(qv_i, 1), t_v_bridge], s_91)[-1] for qv_i in (1, 2, 3)]
+    c2_qv = (qv_vals[2] - 2 * qv_vals[1] + qv_vals[0]) / 2
+    c1_qv = qv_vals[1] - qv_vals[0] - 3 * c2_qv
+    c0_qv = qv_vals[0] - c1_qv - c2_qv
+    # Check degree is 2 by testing qv = 4, and check c2_qv < 0 and discriminant c1^2 - 4 c2 c0 < 0 (or max < 0 on all q_vert >= 0!):
+    qv_at_4 = minors_4_p18([Fraction(4, 1) + surp_91, t_v_bridge, Fraction(4, 1), t_v_bridge], s_91)[-1]
+    must(
+        m4_crit_91 == Fraction(-2667695309, 10 ** 12) < 0
+        and max_vert_load_91 == Fraction(759, 500) < Fraction(8, 5) < q4_cf
+        and c0_qv + 4 * c1_qv + 16 * c2_qv == qv_at_4
+        and (c2_qv < 0 and c1_qv * c1_qv - 4 * c2_qv * c0_qv < 0 or (c2_qv > 0 and max(qv_vals) < 0 and c0_qv + (6 - De_91) * c1_qv / 2 + ((6 - De_91) ** 2) * c2_qv / 4 < 0)),
+        "Sharp N=4 tetralayer or free-vertical-bridge obstruction check failed",
+    )
+
+    print(
+        f"[PASS 18] AcuteProducts XCI accretive adjoint PolyZ SOS ((Ad+Ad^T)/2>23/625, Re(PQ)>23/625, M_chord<{float(mch_91_ub):.5f}<3/4, "
+        f"2T & 2O zero active faces), mu=200/177 divergence (2147/31329) & single-counted 5-plane weighted Green walk "
+        f"(E>={float(e_point_coeff):.4f}*v0^2>236/25 -> W>67/2500000=2.68e-5, sqrt(W)>(1/15)B, Theta>1/17={float(acute_theta_cap):.5f}), "
+        f"self-contained SquareContrast LXXXIX replay (contrast [39774, 230454], H<=4/7 L & 119/200 L, PeakForm>{float(e_ratio_V_89):.5f} -> "
+        f"all-amp 2-col wedge>+{float(margin_2col_V_89):.5f}>229/1000, form<=313/525*2E(f)<3/5), & 151.2x 2-square (189/250), "
+        f"all 4-ray wings I_4wings (3/20, M4={wing_results[(2, 2)]}), & 3-layer slab/L-triad (1/25, M4={m4_3mid}) vs sharp N=4 obstruction "
+        f"certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -7987,6 +8716,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass15-reducible-closure-and-lxx-lxxii-audit", "--reducible-monopole-margin-override", "0.4000"], "Reducible len-4 monopole Fenchel dual margin check failed"),
         (["--claim", "pass16-holonomy-irreducibility-anglelaw-and-pinning", "--anglelaw-theta-override", "0.0310"], "Sharpened AngleLaw Theta <="),
         (["--claim", "pass17-all-amplitude-2color-and-lxxix-lxxxvi", "--plucker-2col-cap-override", "1.4500"], "Plucker-ideal Grassmannian 16-block LDL^T failed"),
+        (["--claim", "pass18-acute-products-5plane-hinge-and-3layer-slab", "--acute-theta-override", "0.0600"], "Sharpened AcuteProducts 5-plane hinge Theta >"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -8024,6 +8754,7 @@ def main() -> None:
             "pass15-reducible-closure-and-lxx-lxxii-audit",
             "pass16-holonomy-irreducibility-anglelaw-and-pinning",
             "pass17-all-amplitude-2color-and-lxxix-lxxxvi",
+            "pass18-acute-products-5plane-hinge-and-3layer-slab",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -8040,6 +8771,7 @@ def main() -> None:
     parser.add_argument("--reducible-monopole-margin-override", type=Fraction, default=Fraction(9, 25))
     parser.add_argument("--anglelaw-theta-override", type=Fraction, default=Fraction(29, 1000))
     parser.add_argument("--plucker-2col-cap-override", type=Fraction, default=Fraction(313, 200))
+    parser.add_argument("--acute-theta-override", type=Fraction, default=Fraction(1, 17))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -8083,8 +8815,10 @@ def main() -> None:
         verify_pass16_holonomy_irreducibility_anglelaw_and_lxxiii_lxxvii_pinning(pi_lb, pi_ub, anglelaw_theta_cap=args.anglelaw_theta_override)
     if args.claim in ("all", "pass17-all-amplitude-2color-and-lxxix-lxxxvi"):
         verify_pass17_all_amplitude_2color_plucker_ideal_and_lxxix_lxxxvi_synthesis(pi_lb, pi_ub, plucker_2col_cap=args.plucker_2col_cap_override)
+    if args.claim in ("all", "pass18-acute-products-5plane-hinge-and-3layer-slab"):
+        verify_pass18_acute_products_5plane_hinge_squarecontrast_and_3layer_slab(pi_lb, pi_ub, acute_theta_cap=args.acute_theta_override)
     if args.claim == "all":
-        print(f"[ALL 17 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 18 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":
