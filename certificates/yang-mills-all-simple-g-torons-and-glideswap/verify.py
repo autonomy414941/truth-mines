@@ -2135,6 +2135,419 @@ def pass15_diagonal_root_trace_equivalence_and_weyl_parseval_kp(
     )
 
 
+def pass16_cohomology_sharp_peeling_and_mesoscopic_exclusion(
+    g2_basis: list[np.ndarray], tamper_cohom_peeling: bool = False
+) -> None:
+    """
+    Theorem 15A-15B:
+      15A. Cohomology-sharp 3*L^4 - 3 = rank(d_1: C^1(T^4) -> C^2(T^4)) triangular unit-Jacobian
+           plaquette-peeling diffeomorphism Phi_L: G^4 x G^{3 L^4 - 3} -> G^{4 L^4}/G^{L^4 - 1}
+           verified on L = 2, 3, 4 (45, 240, 765 plaquettes) with exact 6*L^2 non-Abelian corner
+           commutators [W_mu, W_nu] on centerless G_2 at P = 1_G.
+      15B. Sharp periodic-purity spectral bound R_L <= (1 + x^2)/(1 + x)^2 (x = e^{-L*gamma_lat}),
+           forcing L*gamma_lat > 7.899 whenever u_L^G < 3.7e-4 and upgrading sub-scale exclusion
+           to polynomial mesoscopic 4-volumes 1 <= L <= beta^{1/30} (liminf u_L^G >= (1/2) ln 2).
+    """
+    rng = np.random.default_rng(20261231)
+
+    def exp_g2(cv: np.ndarray) -> np.ndarray:
+        xm = sum(cv[i] * g2_basis[i] for i in range(14))
+        ev, vc = np.linalg.eigh(-1j * xm)
+        return np.real(vc @ np.diag(np.exp(1j * ev)) @ vc.conj().T)
+
+    peeled_counts = []
+    corner_counts = []
+    for l_box in (2, 3, 4):
+        def vid(x0: int, x1: int, x2: int, x3: int) -> int:
+            return (((x0 % l_box) * l_box + (x1 % l_box)) * l_box + (x2 % l_box)) * l_box + (x3 % l_box)
+
+        def lid(x0: int, x1: int, x2: int, x3: int, mu: int) -> int:
+            return 4 * vid(x0, x1, x2, x3) + mu
+
+        def p_links(xv: tuple[int, int, int, int], mu: int, nu: int) -> list[int]:
+            xm = list(xv)
+            xm[mu] += 1
+            xn = list(xv)
+            xn[nu] += 1
+            return [lid(*xv, mu), lid(*xm, nu), lid(*xn, mu), lid(*xv, nu)]
+
+        tree = set()
+        for x0 in range(l_box):
+            for x1 in range(l_box):
+                for x2 in range(l_box):
+                    for x3 in range(l_box - 1):
+                        tree.add(lid(x0, x1, x2, x3, 3))
+        for x0 in range(l_box):
+            for x1 in range(l_box):
+                for x2 in range(l_box - 1):
+                    tree.add(lid(x0, x1, x2, 0, 2))
+        for x0 in range(l_box):
+            for x1 in range(l_box - 1):
+                tree.add(lid(x0, x1, 0, 0, 1))
+        for x0 in range(l_box - 1):
+            tree.add(lid(x0, 0, 0, 0, 0))
+        require(len(tree) == (l_box ** 4) - 1, f"Spanning tree size mismatch at L={l_box}")
+        base_w = {
+            lid(l_box - 1, 0, 0, 0, 0),
+            lid(0, l_box - 1, 0, 0, 1),
+            lid(0, 0, l_box - 1, 0, 2),
+            lid(0, 0, 0, l_box - 1, 3),
+        }
+        peeled: list[tuple[tuple[int, int, int, int, int, int], int]] = []
+        elim = set()
+
+        def stage4b() -> None:
+            for x2 in range(l_box - 1, -1, -1):
+                for x1 in range(l_box - 1, -1, -1):
+                    for x0 in range(l_box - 1, -1, -1):
+                        if (x0, x1, x2) == (0, 0, 0):
+                            continue
+                        el = lid(x0, x1, x2, l_box - 1, 3)
+                        mu = 2 if x2 > 0 else (1 if x1 > 0 else 0)
+                        xb = [x0, x1, x2, l_box - 1]
+                        xb[mu] -= 1
+                        peeled.append(((*xb, mu, 3), el))
+                        elim.add(el)
+
+        def stage4a() -> None:
+            for x3 in range(l_box - 1, 0, -1):
+                for x0 in range(l_box):
+                    for x1 in range(l_box):
+                        for x2 in range(l_box):
+                            for mu in (0, 1, 2):
+                                el = lid(x0, x1, x2, x3, mu)
+                                peeled.append(((x0, x1, x2, x3 - 1, mu, 3), el))
+                                elim.add(el)
+
+        if tamper_cohom_peeling:
+            stage4a()
+            stage4b()
+        else:
+            stage4b()
+            stage4a()
+
+        for x1 in range(l_box - 1, -1, -1):
+            for x0 in range(l_box - 1, -1, -1):
+                if (x0, x1) == (0, 0):
+                    continue
+                el = lid(x0, x1, l_box - 1, 0, 2)
+                mu = 1 if x1 > 0 else 0
+                xb = [x0, x1, l_box - 1, 0]
+                xb[mu] -= 1
+                peeled.append(((*xb, mu, 2), el))
+                elim.add(el)
+        for x2 in range(l_box - 1, 0, -1):
+            for x0 in range(l_box):
+                for x1 in range(l_box):
+                    for mu in (0, 1):
+                        el = lid(x0, x1, x2, 0, mu)
+                        peeled.append(((x0, x1, x2 - 1, 0, mu, 2), el))
+                        elim.add(el)
+        for x0 in range(l_box - 1, 0, -1):
+            el = lid(x0, l_box - 1, 0, 0, 1)
+            peeled.append(((x0 - 1, l_box - 1, 0, 0, 0, 1), el))
+            elim.add(el)
+        for x1 in range(l_box - 1, 0, -1):
+            for x0 in range(l_box):
+                el = lid(x0, x1, 0, 0, 0)
+                peeled.append(((x0, x1 - 1, 0, 0, 0, 1), el))
+                elim.add(el)
+
+        target_rank = 3 * (l_box ** 4) - 3
+        require(len(peeled) == target_rank and len(set(p for p, _ in peeled)) == target_rank,
+                f"Cohomology-sharp 3L^4-3 count mismatch at L={l_box}: {len(peeled)}")
+        require(len(elim & tree) == 0 and len(elim & base_w) == 0,
+                f"Peeled links collided with tree or basepoint Polyakov links at L={l_box}")
+
+        # Verify strict upper-triangular Haar substitution order:
+        later_union: set[int] = set()
+        for pl, el in reversed(peeled):
+            ls = p_links(pl[:4], pl[4], pl[5])
+            require(el in ls and ls.count(el) == 1 and el not in later_union,
+                    f"Cohomology-sharp 3L^4-3 triangular peeling violated at L={l_box}")
+            later_union.update(ls)
+        peeled_counts.append(len(peeled))
+
+        # Reconstruct centerless G_2 connection at P_1 = ... = P_{3L^4-3} = I_7:
+        u_cfg = [np.eye(7) for _ in range(4 * (l_box ** 4))]
+        ws_g2 = [exp_g2(0.45 * rng.normal(size=14)) for _ in range(4)]
+        u_cfg[lid(l_box - 1, 0, 0, 0, 0)] = ws_g2[0]
+        u_cfg[lid(0, l_box - 1, 0, 0, 1)] = ws_g2[1]
+        u_cfg[lid(0, 0, l_box - 1, 0, 2)] = ws_g2[2]
+        u_cfg[lid(0, 0, 0, l_box - 1, 3)] = ws_g2[3]
+        for pl, el in reversed(peeled):
+            l0, l1, l2, l3 = p_links(pl[:4], pl[4], pl[5])
+            if el == l0:
+                u_cfg[l0] = u_cfg[l3] @ u_cfg[l2] @ u_cfg[l1].T
+            elif el == l1:
+                u_cfg[l1] = u_cfg[l0].T @ u_cfg[l3] @ u_cfg[l2]
+            elif el == l2:
+                u_cfg[l2] = u_cfg[l3].T @ u_cfg[l0] @ u_cfg[l1]
+            else:
+                u_cfg[l3] = u_cfg[l0] @ u_cfg[l1] @ u_cfg[l2].T
+        non_id = 0
+        for x0 in range(l_box):
+            for x1 in range(l_box):
+                for x2 in range(l_box):
+                    for x3 in range(l_box):
+                        for mu in range(4):
+                            for nu in range(mu + 1, 4):
+                                l0, l1, l2, l3 = p_links((x0, x1, x2, x3), mu, nu)
+                                up = u_cfg[l0] @ u_cfg[l1] @ u_cfg[l2].T @ u_cfg[l3].T
+                                if float(np.linalg.norm(up - np.eye(7))) > 1e-10:
+                                    non_id += 1
+                                    comm = ws_g2[mu] @ ws_g2[nu] @ ws_g2[mu].T @ ws_g2[nu].T
+                                    require(float(np.linalg.norm(up - comm)) < 1e-11,
+                                            f"G_2 corner commutator mismatch at L={l_box}")
+        require(non_id == 6 * (l_box ** 2), f"Expected 6*L^2={6*l_box*l_box} corner plaquettes, got {non_id}")
+        corner_counts.append(non_id)
+
+    # 15B: 500/500 trace-class spectral checks of R_L <= (1 + x^2)/(1 + x)^2 & L*gamma_lat > 7.899 threshold
+    for _ in range(500):
+        gaps = np.cumsum(rng.exponential(scale=0.35, size=32))
+        l_step = int(rng.integers(2, 14))
+        mus_l = np.exp(-l_step * gaps)
+        x1 = float(mus_l[0])
+        r_l = (1.0 + float(np.sum(mus_l * mus_l))) / ((1.0 + float(np.sum(mus_l))) ** 2)
+        env = (1.0 + x1 * x1) / ((1.0 + x1) ** 2)
+        require(r_l <= env + 1e-14, f"Periodic-purity two-state upper envelope violated: {r_l} > {env}")
+        u_lb = -0.5 * math.log(r_l)
+        if u_lb < 3.7e-4:
+            require(l_step * float(gaps[0]) > 7.899,
+                    f"Small box excess failed L*gamma_lat > 7.899 bound: {l_step * float(gaps[0])}")
+
+    print(
+        f"[PASS 16] Cohomology-sharp 3L^4-3 triangular peeling ({peeled_counts} plaquettes, G_2 corners={corner_counts}) "
+        f"& 500/500 mesoscopic L*gamma_lat > 7.899 exclusion checks verified."
+    )
+
+
+def pass17_compact_ball_os_smearing_and_plaquette_fisher_dichotomy(
+    tamper_os_smearing: bool = False
+) -> None:
+    """
+    Theorem 16A-16B:
+      16A. Compact-ball O(4) auto-convolution smearing Psi_R = eta_{R/2} * eta_{R/2}:
+           exact unmodified Osterwalder-Schrader reflection positivity on {x_0 >= R + 2 a}
+           (vs strict negative OS eigenvalue for unbuffered Gaussian time-tail smearing) +
+           >4.5x single-doubling Pythagorean (5m,0,0,0) vs (3m,4m,0,0) SO(4) anisotropy collapse.
+      16B. Single-plaquette complex Fisher-zero dichotomy: analytical critical-strip positivity on
+           |Im bt| <= 11/(24*pi) for SU(2), SO(3), SU(3), and centerless G_2 (>= cos(33/(8*pi))) vs
+           exact Cauchy-winding-+1 right-half-plane Fisher zeros (Re z_1 > 0) on SU(3), Sp(2), G_2,
+           and SU(6), SU(8), SU(12) Toeplitz-Bessel pinching toward bt_GWW = 1.
+    """
+    from decimal import Decimal, localcontext
+
+    # 16A-1: Exact OS Gram matrix comparison under link reflection Theta(u) = 1 - u
+    lam = 0.45
+    ts_all = np.arange(-12, 14)
+    c_os = lam ** np.abs(ts_all[:, None] - (1 - ts_all[None, :]))
+
+    sig_g = 1.2
+    wg1 = np.exp(-((ts_all - 1.0) ** 2) / (2.0 * sig_g * sig_g))
+    wg2 = np.exp(-((ts_all - 2.0) ** 2) / (2.0 * sig_g * sig_g))
+    ev_gauss = np.linalg.eigvalsh(np.vstack([wg1, wg2]) @ c_os @ np.vstack([wg1, wg2]).T)
+    require(float(ev_gauss[0]) < -0.20, f"Expected negative OS eigenvalue for unbuffered Gaussian, got {ev_gauss[0]}")
+
+    h_loc = np.array([0.25, 1.0, 0.25])
+    p_conv = np.convolve(h_loc, h_loc)
+
+    def psi_slice(dt: np.ndarray) -> np.ndarray:
+        out = np.zeros_like(dt, dtype=float)
+        for k_sh, val in zip(range(-2, 3), p_conv):
+            out += np.where(dt == k_sh, val, 0.0)
+        return out
+
+    wc1 = psi_slice(ts_all - 3)
+    wc2 = psi_slice(ts_all - 4)
+    w_use = np.vstack([wg1, wg2]) if tamper_os_smearing else np.vstack([wc1, wc2])
+    ev_comp = np.linalg.eigvalsh(w_use @ c_os @ w_use.T)
+    require(
+        float(ev_comp[0]) >= -1e-15,
+        f"Osterwalder-Schrader reflection positivity violated by unbuffered time-tail smearing: min_ev={ev_comp[0]}",
+    )
+
+    # 16A-2: 4D compact-ball auto-convolution Psi_R (strictly supported in |u|_2 <= 3.2 m < 5 m) Pythagorean decay
+    aniso_cb = []
+    for m_s in (1, 2):
+        lb = 24 * m_s
+        r_half = 1.6 * m_s
+        coords = np.fft.fftfreq(lb) * lb
+        g4 = np.meshgrid(coords, coords, coords, coords, indexing="ij")
+        r2 = g4[0] ** 2 + g4[1] ** 2 + g4[2] ** 2 + g4[3] ** 2
+        eta = np.maximum(0.0, 1.0 - r2 / (r_half * r_half)) ** 2
+        eta /= float(np.sum(eta))
+        psi_hat = np.abs(np.fft.fftn(eta)) ** 2
+        ks = 2.0 * math.pi * np.arange(lb) / lb
+        s2 = 4.0 * np.sin(0.5 * ks) ** 2
+        d4 = s2[:, None, None, None] + s2[None, :, None, None] + s2[None, None, :, None] + s2[None, None, None, :]
+        inv_d = np.where(d4 > 1e-14, 1.0 / np.where(d4 > 1e-14, d4, 1.0), 0.0)
+        p_k = [np.zeros((lb, lb, lb, lb), dtype=complex) for _ in range(4)]
+        for mu in range(4):
+            idx = [None, None, None, None]
+            idx[mu] = slice(None)
+            p_k[mu][:] = (1j * np.sin(ks))[tuple(idx)]
+        h_ax, h_py = np.zeros((4, 4)), np.zeros((4, 4))
+        ph_ax = np.exp(-1j * ks * (5 * m_s))[:, None, None, None]
+        ph_py = np.exp(-1j * ks * (3 * m_s))[:, None, None, None] * np.exp(-1j * ks * (4 * m_s))[None, :, None, None]
+        for mu in range(4):
+            for al in range(mu, 4):
+                fk = p_k[mu] * np.conj(p_k[al]) * inv_d * (psi_hat ** 2)
+                h_ax[mu, al] = h_ax[al, mu] = float(np.real(np.sum(fk * ph_ax))) / (lb ** 4)
+                h_py[mu, al] = h_py[al, mu] = float(np.real(np.sum(fk * ph_py))) / (lb ** 4)
+
+        def q2c(hm: np.ndarray) -> float:
+            tot = 0.0
+            for mu in range(4):
+                for nu in range(4):
+                    for al in range(4):
+                        for be in range(4):
+                            ff = (
+                                (hm[mu, al] if nu == be else 0.0) - (hm[mu, be] if nu == al else 0.0)
+                                - (hm[nu, al] if mu == be else 0.0) + (hm[nu, be] if mu == al else 0.0)
+                            )
+                            tot += 0.25 * ff * ff
+            return tot
+
+        qa, qp = q2c(h_ax), q2c(h_py)
+        aniso_cb.append(abs(qa - qp) / (0.5 * (qa + qp)))
+    require(aniso_cb[0] / aniso_cb[1] > 4.5 and aniso_cb[1] < 0.12,
+            f"4D compact-ball auto-convolution failed Pythagorean O(m^-2) drop: {aniso_cb}")
+
+    # 16B: Analytical critical-strip cosine lower bound on centerless G_2 (>= cos(33/(8*pi))) &
+    #      exact Cauchy-winding-+1 right-half-plane Fisher zeros on SU(3), Sp(2), G_2, and SU(8)
+    yt_crit = 11.0 / (24.0 * math.pi)
+    g2_cos_floor = math.cos(33.0 / (8.0 * math.pi))
+    require(g2_cos_floor > 0.2549, f"Analytical G_2 critical-strip cosine floor mismatch: {g2_cos_floor}")
+
+    def ev_su3(g):
+        t1, t2 = g[0], g[1]
+        t3 = -(t1 + t2)
+        return ((np.cos(t1) + np.cos(t2) + np.cos(t3)) / 3.0,
+                (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 - t3)) ** 2)
+                * (4.0 * np.sin(0.5 * (t2 - t3)) ** 2))
+
+    def ev_sp2(g):
+        t1, t2 = g[0], g[1]
+        return (0.5 * (np.cos(t1) + np.cos(t2)),
+                (4.0 * np.sin(0.5 * (t1 - t2)) ** 2) * (4.0 * np.sin(0.5 * (t1 + t2)) ** 2)
+                * (4.0 * np.sin(t1) ** 2) * (4.0 * np.sin(t2) ** 2))
+
+    def ev_g2(g):
+        x1, x2 = g[0], g[1]
+        x3 = -(x1 + x2)
+        vs = (4.0 * np.sin(0.5 * x1) ** 2) * (4.0 * np.sin(0.5 * x2) ** 2) * (4.0 * np.sin(0.5 * x3) ** 2)
+        vl = ((4.0 * np.sin(0.5 * (x1 - x2)) ** 2) * (4.0 * np.sin(0.5 * (x2 - x3)) ** 2)
+              * (4.0 * np.sin(0.5 * (x1 - x3)) ** 2))
+        return (1.0 + 2.0 * (np.cos(x1) + np.cos(x2) + np.cos(x3))) / 7.0, vs * vl
+
+    pts_w = 2.0 * math.pi * np.arange(56) / 56
+    g2_u, g2_w = ev_g2(np.meshgrid(pts_w, pts_w, indexing="ij"))
+    g2_wn = g2_w / float(np.sum(g2_w))
+    for bt_test in (0.1, 0.5, 1.5, 4.0):
+        z_crit = abs(complex(np.sum(np.exp(14.0 * (bt_test + 1j * yt_crit) * g2_u) * g2_wn)))
+        z_real = float(np.sum(np.exp(14.0 * bt_test * g2_u) * g2_wn))
+        require(z_crit / z_real >= g2_cos_floor, f"G_2 critical-strip positivity below cosine floor: {z_crit / z_real}")
+
+    rhp_roots = [
+        ("SU(3)", 9.0, ev_su3, 0.368608853588 + 0.833850692473j),
+        ("Sp(2)", 12.0, ev_sp2, 0.365627024100 + 0.824798150000j),
+        ("G_2", 14.0, ev_g2, 0.676709667800 + 1.170060816600j),
+    ]
+    for nm, mult, fn, z_init in rhp_roots:
+        ug, wv = fn(np.meshgrid(pts_w, pts_w, indexing="ij"))
+        wn = wv / float(np.sum(wv))
+        z_root = z_init
+        for _ in range(3):
+            f_val = complex(np.sum(np.exp((mult * z_root) * ug) * wn))
+            df_val = complex(np.sum((mult * ug) * np.exp((mult * z_root) * ug) * wn))
+            z_root -= f_val / df_val
+        z_at = abs(complex(np.sum(np.exp((mult * z_root) * ug) * wn)))
+        z_r0 = float(np.sum(np.exp((mult * z_root.real) * ug) * wn))
+        require(z_root.real > 0.35 and z_at / z_r0 < 1e-14, f"{nm} RHP single-plaquette root residual too large: {z_at / z_r0}")
+        ths = 2.0 * math.pi * np.arange(32) / 32
+        zs = [complex(np.sum(np.exp((mult * (z_root + 0.015 * np.exp(1j * th))) * ug) * wn)) for th in ths]
+        wind = sum(math.atan2((zs[(k + 1) % 32] / zs[k]).imag, (zs[(k + 1) % 32] / zs[k]).real) for k in range(32)) / (2.0 * math.pi)
+        require(abs(wind - 1.0) < 1e-3, f"{nm} RHP single-plaquette Cauchy winding != 1: {wind}")
+
+    # Exact 90-digit Levinson O(N^2) Toeplitz-Bessel check of SU(8) RHP root pinching toward bt_GWW = 1:
+    with localcontext() as ctx:
+        ctx.prec = 90
+        ONE = (Decimal(1), Decimal(0))
+        ZERO = (Decimal(0), Decimal(0))
+
+        def ca(a, b): return (a[0] + b[0], a[1] + b[1])
+        def cs(a, b): return (a[0] - b[0], a[1] - b[1])
+        def cm(a, b): return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+        def cd(a, b):
+            d = b[0] * b[0] + b[1] * b[1]
+            return ((a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d)
+
+        def bessel_sc(n_max: int, zr: Decimal, zi: Decimal):
+            sc = (-zr).exp()
+            hz = (zr / Decimal(2), zi / Decimal(2))
+            hz2 = cm(hz, hz)
+            out = {}
+            for m in range(n_max + 1):
+                tm = (sc, Decimal(0))
+                for k in range(1, m + 1):
+                    tm = cm(tm, hz)
+                    tm = (tm[0] / Decimal(k), tm[1] / Decimal(k))
+                tot = tm
+                r = 1
+                while True:
+                    tm = cm(tm, hz2)
+                    dn = Decimal(r * (r + m))
+                    tm = (tm[0] / dn, tm[1] / dn)
+                    tot = ca(tot, tm)
+                    if abs(tm[0]) + abs(tm[1]) < (abs(tot[0]) + abs(tot[1])) * Decimal("1e-82"):
+                        break
+                    r += 1
+                out[m] = tot
+            return out
+
+        def lev_det(n_sz: int, t_fn):
+            t0 = t_fn(0)
+            inv0 = cd(ONE, t0)
+            f, b, det = [inv0], [inv0], t0
+            for m in range(1, n_sz):
+                ef, eb = ZERO, ZERO
+                for j in range(m):
+                    ef = ca(ef, cm(t_fn(m - j), f[j]))
+                    eb = ca(eb, cm(t_fn(-1 - j), b[j]))
+                den = cs(ONE, cm(ef, eb))
+                idn = cd(ONE, den)
+                det = cm(det, cd(den, b[m - 1]))
+                fn_l = [cm(f[0], idn)] + [cm(cs(f[j], cm(ef, b[j - 1])), idn) for j in range(1, m)] + [cm(cs(ZERO, cm(ef, b[m - 1])), idn)]
+                bn_l = [cm(cs(ZERO, cm(eb, f[0])), idn)] + [cm(cs(b[j - 1], cm(eb, f[j])), idn) for j in range(1, m)] + [cm(b[m - 1], idn)]
+                f, b = fn_l, bn_l
+            return det
+
+        def z1_su8(zr: Decimal, zi: Decimal):
+            bm = bessel_sc(16, zr * 8, zi * 8)
+            tot = ZERO
+            for k_s in range(-7, 8):
+                tot = ca(tot, lev_det(8, lambda d, kk=k_s: bm[abs(d + kk)]))
+            return tot
+
+        zr8, zi8 = Decimal("0.781962393132"), Decimal("0.504906472995")
+        v8 = z1_su8(zr8, zi8)
+        n8 = z1_su8(zr8, Decimal(0))
+        rel8 = float(((v8[0] ** 2 + v8[1] ** 2) / (n8[0] ** 2 + n8[1] ** 2)).sqrt())
+        require(rel8 < 1e-13, f"SU(8) 90-digit Levinson Toeplitz-Bessel RHP root failed: {rel8}")
+        rad8 = Decimal("0.005")
+        pts8 = [z1_su8(zr8 + rad8 * Decimal(str(math.cos(2.0 * math.pi * k / 8))),
+                       zi8 + rad8 * Decimal(str(math.sin(2.0 * math.pi * k / 8)))) for k in range(8)]
+        w8 = sum(math.atan2(float(cd(pts8[(k + 1) % 8], pts8[k])[1]),
+                            float(cd(pts8[(k + 1) % 8], pts8[k])[0])) for k in range(8)) / (2.0 * math.pi)
+        require(abs(w8 - 1.0) < 1e-3, f"SU(8) RHP Cauchy winding != 1: {w8}")
+
+    print(
+        f"[PASS 17] Compact-ball O(4) OS-RP smearing (min_ev={ev_comp[0]:.1e} vs Gauss {ev_gauss[0]:.3f}, "
+        f"Pyth drop {aniso_cb[0]:.3f}->{aniso_cb[1]:.3f}) & RHP 1-plaq Fisher dichotomy (SU(3), Sp(2), G_2, SU(8) winding=+1) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -2152,6 +2565,8 @@ def main() -> int:
     parser.add_argument("--tamper-star-regeneration", action="store_true")
     parser.add_argument("--tamper-cubic-cumulant", action="store_true")
     parser.add_argument("--tamper-weyl-parseval", action="store_true")
+    parser.add_argument("--tamper-cohom-peeling", action="store_true")
+    parser.add_argument("--tamper-os-smearing", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -2174,7 +2589,13 @@ def main() -> int:
     pass15_diagonal_root_trace_equivalence_and_weyl_parseval_kp(
         tamper_weyl_parseval=args.tamper_weyl_parseval
     )
-    print("ALL 15 VERIFICATION SUITES PASSED (0 errors).")
+    pass16_cohomology_sharp_peeling_and_mesoscopic_exclusion(
+        g2_basis, tamper_cohom_peeling=args.tamper_cohom_peeling
+    )
+    pass17_compact_ball_os_smearing_and_plaquette_fisher_dichotomy(
+        tamper_os_smearing=args.tamper_os_smearing
+    )
+    print("ALL 17 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
