@@ -51,7 +51,7 @@ private theorem at_filter (ha : ∀ j, 1 < a j) (hi : ∀ j, j ≠ i → Indepen
 
 private theorem sum_val [Sampling] (y : I → MildSeq) (n : ℕ) :
     (∑ j, y j).val n = ∑ j, (y j).val n := by
-  let v := (samplingScale.mildRing ℝ).val
+  let v := (samplingScale.mildAlgebra ℝ).val
   change v (∑ j, y j) n = _
   rw [map_sum,Finset.sum_apply]
   rfl

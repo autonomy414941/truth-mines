@@ -72,23 +72,6 @@ private lemma mildAIC : IsAIC s.mildRing :=
   aic_of_spec (fun i ↦ (s.mildSpec i).toRingHom) (fun _ _ h ↦ s.mildSpec_ext h)
     (fun _ hp x hx ↦ ⟨⟨x, s.mild_root hp hx⟩, fun _ ↦ rfl⟩)
 
-private def tinyIdeal : Ideal s.mildRing where
-  carrier := {x | s.Tiny x.val}
-  zero_mem' := s.tiny_zero
-  add_mem' := Tiny.add
-  smul_mem' x _ hy := (s.mildSpec_mild x).mul_tiny hy
-
-private lemma tinyIdeal_maximal : s.tinyIdeal.IsMaximal := by
-  refine Ideal.isMaximal_iff.mpr ⟨mt (s.tiny_const (1 : ℂ)).mp one_ne_zero, ?_⟩
-  intro J x h hx hx'
-  obtain ⟨hne, hmi⟩ := s.not_tiny_iff_inv.mp (show ¬s.Tiny x.val from hx)
-  let y : s.mildRing := ⟨_, hmi⟩
-  have hxy : 1 - y * x ∈ s.tinyIdeal :=
-    s.tiny_zero.congr' (hne.mono fun i hi ↦ by
-      change 0 = 1 - (x.val i)⁻¹ * x.val i
-      simp [hi])
-  exact (J.sub_mem_iff_left (J.mul_mem_left _ hx')).mp (h hxy)
-
 open Cardinal
 
 private lemma trdeg {K : Type} [Field K] [IsAlgClosed K] [Algebra qbar K]
@@ -103,10 +86,11 @@ private lemma trdeg {K : Type} [Field K] [IsAlgClosed K] [Algebra qbar K]
 private lemma exists_residue (s : ExpScale ℕ) :
     ∃ f : s.mildRing →ₐ[qbar] ℂ, Function.Surjective f ∧
       ∀ x, f x = 0 ↔ s.Tiny x.val := by
-  have := s.tinyIdeal_maximal
-  let K := ↥s.mildRing ⧸ s.tinyIdeal
-  let : Field K := Ideal.Quotient.field _
-  let q : s.mildRing →ₐ[qbar] K := Ideal.Quotient.mkₐ _ _
+  let I : Ideal s.mildRing := s.tinyIdeal ℂ
+  let : I.IsMaximal := s.tinyIdeal_maximal ℂ
+  let K := ↥s.mildRing ⧸ I
+  let : Field K := Ideal.Quotient.field I
+  let q : s.mildRing →ₐ[qbar] K := Ideal.Quotient.mkₐ _ I
   have hq : Function.Surjective q := Ideal.Quotient.mkₐ_surjective _ _
   have : IsAlgClosed K :=
     (IsAIC.iff_isAlgClosed _).mp (s.mildAIC.of_surjective q.toRingHom hq)

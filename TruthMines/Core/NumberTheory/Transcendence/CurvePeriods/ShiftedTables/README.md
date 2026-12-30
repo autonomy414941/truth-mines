@@ -12,12 +12,10 @@ specialized to that scale; `moderate_iff` gives exactly the original
 positive eventual linear-height bound. The existing native height-growth
 operations supply addition, multiplication, constants, negation and
 inversion, without separate estimates in the Result packages.
-The existing natural-sequence constructor `Arith.natScale` belongs to
-the older complex-algebra scale model in `Arith/Scale/Basic`. Importing
-that model together with the generic residue scale causes a pre-existing
-`ExpScale.mildRing` declaration collision. The sampling specialization
-therefore retains its original lightweight `ExpScale` constructor
-instead of importing the unrelated older model.
+The sampling specialization uses the existing lightweight natural-sequence
+constructor [`Arith.natScale`](../../../Arith/Scale/Natural.lean). The generic
+moderate sequence algebra and the algebraic-number scalar restriction
+can now be imported together without the former declaration collision.
 
 * [Sequences](Sequences.lean): sampling germs, S-unit shifts, common marks
   and finite total height bounds.

@@ -565,7 +565,9 @@ and
 [Arith/Scale/Quotient](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Quotient.lean)
 under the [Apache License 2.0](LICENSE-APACHE). The extraction
 retains the quotient as a field and allows any normed field of
-coefficients.
+coefficients. [Natural](NumberTheory/Arith/Scale/Natural.lean) moves
+the original natural-sequence scale constructor from the same
+`Arith/Scale/Basic.lean` source, retaining the Apache-2.0 license.
 
 ## Weighted bases of finite families (Apache-2.0)
 

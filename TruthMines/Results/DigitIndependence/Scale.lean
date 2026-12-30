@@ -29,7 +29,7 @@ variable [Sampling]
 open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 
 abbrev Limit := samplingScale.Residue ℝ
-abbrev MildSeq := samplingScale.mildRing ℝ
+abbrev MildSeq := samplingScale.mildAlgebra ℝ
 abbrev takeSeq := samplingScale.residue ℝ
 
 def real : ℝ →+* Limit := takeSeq.comp (algebraMap ℝ MildSeq)
