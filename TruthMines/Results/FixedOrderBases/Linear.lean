@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.FixedOrderBases.LinearConstraint
 public import TruthMines.Results.CyclicTripleBasis.Accuracy
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import TruthMines.Results.CyclicTripleBasis.Residues
+import Mathlib.Data.ZMod.QuotientRing
 
 /-! # A private linear block for every critical family with slack -/
 
@@ -43,8 +43,8 @@ theorem feasible_linear {P : I → Finset T} {b : Finset I} (hp : Critical h P)
   have hq : 0 < q := lt_of_lt_of_le (by positivity) hsmall
   have : NeZero q := ⟨hq.ne'⟩
   have : ∀ j, NeZero (p j) := fun j => ⟨(hm j).1.ne_zero⟩
-  obtain ⟨E⟩ := rows_cyclic p (fun i => (hm i).1.pos)
-    (fun i j h => (hm i).coprime (hm j) (p.injective.ne h))
+  let E := (ZMod.prodEquivPi p
+    (fun i j h => (hm i).coprime (hm j) (p.injective.ne h))).symm.toAddEquiv
   let A := point (N := s.N) p d
   let B : Layer T h := ⟨q, Fin s.N, inferInstance, hq, ⟨⟨0, hn⟩⟩,
     by simpa using hsmall, fun l u => E (A l u)⟩

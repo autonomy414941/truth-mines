@@ -1,24 +1,34 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.CyclicTripleBasis.Images
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
-/-! # Mixed-radix encoding of the exponent rows
+/-!
+# Signed mixed-radix encoding into one cyclic group
 
-Primes minus one have common factors. We keep the linear combinations of
-their exponents as integers and record them in a single cyclic coordinate.
-The next residue is known once the earlier combinations are known exactly.
+The integer place weights are successive products of the preceding radices.
+The additive encoding records arbitrary signed integer coordinates modulo
+the product of the radices, without requiring coprimality or digit bounds.
+For positive radices, if all earlier coordinates vanish and the encoding
+is zero, the next coordinate is divisible by its radix. Extracted from the existing
+cyclic-basis constructions.
 -/
 
 @[expose] public section
 
 open Finset
 
-namespace TruthMines.Results.CyclicTripleBasis
+namespace TruthMines.Core.NumberTheory.MixedRadix
 
 variable {ι : Type} [Fintype ι] [LinearOrder ι] (r : ι → ℕ)
 
+/-- Product of the radices strictly preceding the coordinate. -/
 def place (j : ι) : ℤ := ∏ i ∈ univ.filter (· < j), (r i : ℤ)
 
+/-- Additive encoding with these integer place weights, reduced modulo their radix product. -/
 def pack : (ι → ℤ) →+ ZMod (∏ i, r i) where
   toFun x := ((∑ j, place r j * x j : ℤ) : ZMod (∏ i, r i))
   map_zero' := by simp
@@ -37,6 +47,7 @@ private lemma place_dvd (j : ι) (s : Finset ι) (hs : ∀ i, i ≤ j → i ∈ 
   rw [prod_insert ht, mul_comm] at H
   exact H
 
+/-- At positive radices, a zero encoding with vanishing preceding coordinates forces divisibility. -/
 theorem read_pack (hr : ∀ i, 0 < r i) (x : ι → ℤ) (hx : pack r x = 0)
     (j : ι) (hl : ∀ i, i < j → x i = 0) : (r j : ℤ) ∣ x j := by
   let d := place r j * (r j : ℤ)
@@ -57,4 +68,4 @@ theorem read_pack (hr : ∀ i, 0 < r i) (x : ι → ℤ) (hx : pack r x = 0)
   have hp : 0 < place r j := prod_pos fun i _ => by exact_mod_cast hr i
   exact (mul_dvd_mul_iff_left hp.ne').mp h
 
-end TruthMines.Results.CyclicTripleBasis
+end TruthMines.Core.NumberTheory.MixedRadix
