@@ -21,7 +21,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 
@@ -49,7 +49,7 @@ theorem one_iff (hu : Grid u) (hd : ∀ i, Sparse u 1 (d i)) :
   independent_iff le_rfl hu hd (positive_column hd)
 
 theorem over_of_linear {K : IntermediateField qbar ℂ} (hK : ProductField K)
-    (hd : ∀ i, ∃ b, Alphabet (d i) b) (hc : ∀ i, ContinuedFractions.LinearComplexity (d i)) :
+    (hd : ∀ i, ∃ b, Alphabet (d i) b) (hc : ∀ i, TruthMines.Core.NumberTheory.ContinuedFractions.LinearComplexity (d i)) :
     AlgebraicIndependent K.acl (fun i => (value (d i) : ℂ)) ↔
       AlgebraicIndependent ℚ (fun i => value (d i)) := by
   let f := Complex.ofRealHom.toRatAlgHom

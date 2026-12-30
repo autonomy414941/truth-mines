@@ -20,13 +20,14 @@ E-values. The statement allows algebraic extensions on both sides.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Core.NumberTheory.Transcendence MahlerPeriods Filter
 
 theorem fractionField_le [Sampling] : fractionField ≤ actionField := by
   apply IntermediateField.adjoin_le_iff.mpr
   rintro _ ⟨d,b,hd,hc,rfl⟩
-  exact (hc.action hd).mem
+  exact ((TruthMines.ContinuedFractions.LinearComplexity.action hc) hd).mem
 
 theorem curve_product : ProductField Curves.periodField :=
   ⟨Curves.periodField.restrictScalars ℚ, fun [_] => productBound_of_integer

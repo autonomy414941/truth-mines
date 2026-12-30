@@ -1,11 +1,6 @@
 module
 
-public import TruthMines.Core.LinearAlgebra.Matrix.TraceTwo
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.Topology.Algebra.Order.Field
-public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
-public import TruthMines.Core.NumberTheory.Transcendence.Basic
+public import TruthMines.Core.NumberTheory.ContinuedFractions.FractionField
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
 public import TruthMines.Results.MahlerPeriods.Statement
@@ -23,56 +18,10 @@ linear disjointness of `fractionField ⊔ combinedField`.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
-
-open Matrix Filter Core.Combinatorics.Words Core.NumberTheory.Transcendence
-
-abbrev Mat (A : Type) := Matrix (Fin 2) (Fin 2) A
-
-def letter (a : ℤ) : Mat ℤ := !![a, 1; 1, 0]
-
-def word (d : ℕ → ℤ) (i : ℕ) : ℕ → Mat ℤ
-  | 0 => 1
-  | k + 1 => word d i k * letter (d (i + k))
-
-def Alphabet (d : ℕ → ℤ) (b : ℕ) : Prop := ∀ i, 1 ≤ d i ∧ d i ≤ (b : ℤ)
-
-def liftMat : Mat ℤ →+* Mat ℚ := (Int.castRingHom ℚ).mapMatrix
-
-def product (d : ℕ → ℤ) (i k : ℕ) := liftMat (word d i k)
-
-def q (d : ℕ → ℤ) (i k : ℕ) := product d i k 0 0
-
-def normalized (d : ℕ → ℤ) (i k : ℕ) := (q d i k)⁻¹ • product d i k
-
-def center (d : ℕ → ℤ) (i k : ℕ) := normalized d i k 1 0
-
-def value (d : ℕ → ℤ) := limUnder atTop fun k => (center d 0 k : ℝ)
-
-/-- Two different positions have the same infinite suffix. -/
-def UltimatelyPeriodic (d : ℕ → ℤ) : Prop :=
-  ∃ i j : ℕ, i < j ∧ ∀ k, d (i + k) = d (j + k)
-
-/-- No nonzero rational polynomial of degree at most two vanishes at x. -/
-def Nonquadratic (x : ℝ) : Prop :=
-  ∀ a b c : ℚ, (a : ℝ) + b * x + c * x ^ 2 = 0 → a = 0 ∧ b = 0 ∧ c = 0
-
-/-- Linear factor complexity of the sequence of partial quotients. -/
-def LinearComplexity (d : ℕ → ℤ) : Prop :=
-  (Set.range d).Finite ∧ ∃ K : ℕ, ∀ n : ℕ, 0 < n → words d n ≤ K * n
-
-/-- Adjoin all regular continued fractions with bounded partial quotients
-and linear factor complexity, with no restriction on the alphabet size
-or the linear constant shared between different generators. -/
-def fractionField : IntermediateField qbar ℂ :=
-  IntermediateField.adjoin qbar {z | ∃ d b, Alphabet d b ∧ LinearComplexity d ∧ z = value d}
-
-end TruthMines.ContinuedFractions
-
 namespace TruthMines.Results.ContinuedFractions
 
 open Filter Core.Combinatorics.Words Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.ContinuedFractions
+open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions
 
 def Claim.complexity_growth : Prop :=
   ∀ {b : ℕ} {d : ℕ → ℤ} {K : IntermediateField qbar ℂ},

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Expansion
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Expansion
 public import TruthMines.Results.ContinuedFractions.Coefficients
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -16,6 +16,7 @@ is bilinear. The scale L is the same at both ends.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix
 

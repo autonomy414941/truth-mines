@@ -7,7 +7,7 @@ module
 public import TruthMines.Results.QuadraticLittlewood.Statement
 public import TruthMines.Results.LittlewoodConjecture.Statement
 public import TruthMines.Core.Geometry.UnitCircleDistance
-public import TruthMines.Results.ContinuedFractions.Lagrange
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Expansion
 public import Mathlib.NumberTheory.Real.Irrational
 
 /-!
@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 namespace TruthMines.QuadraticLittlewood
 
-open Filter Matrix TruthMines.LittlewoodConjecture TruthMines.ContinuedFractions
+open Filter Matrix TruthMines.LittlewoodConjecture TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.Geometry.UnitCircleDistance
 
 attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
@@ -277,13 +277,13 @@ theorem isBadlyApproximable_of_alphabet {d : ℕ → ℤ} {b : ℕ} {α : ℝ}
   rw [hdist_eq]
   -- Find smallest m with q < word d 0 (m + 1) 0 0
   have hex : ∃ m : ℕ, (q : ℤ) < word d 0 (m + 1) 0 0 := by
-    have ht := Expansion.q_tends hd 0
+    have ht := TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hd 0
     rcases (Filter.tendsto_atTop.mp ht ((q : ℝ) + 1)).exists with ⟨K, hK⟩
     refine ⟨K, ?_⟩
-    have hle : (ContinuedFractions.q d 0 K : ℝ) ≤ (word d 0 (K + 1) 0 0 : ℝ) := by
+    have hle : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) ≤ (word d 0 (K + 1) 0 0 : ℝ) := by
       have hm : word d 0 K 0 0 ≤ word d 0 (K + 1) 0 0 := hd.col_mono 0 K 0
-      have hqeq : (ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
-        simp [ContinuedFractions.q, product]
+      have hqeq : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) = (word d 0 K 0 0 : ℝ) := by
+        simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
       rw [hqeq]
       exact_mod_cast hm
     have hlt : (q : ℝ) < (word d 0 (K + 1) 0 0 : ℝ) := by linarith
@@ -580,7 +580,7 @@ theorem center_rev_eq_ratio {d d' : ℕ → ℤ} {m : ℕ}
   have h10 : word d' 0 m 1 0 = word d 0 m 0 1 := by
     have := congrFun (congrFun htr 1) 0
     simpa using this
-  simp [center, norm_entry, ContinuedFractions.q, product, h00, h10]
+  simp [center, norm_entry, TruthMines.Core.NumberTheory.ContinuedFractions.q, product, h00, h10]
 
 /-- Upper continuant submultiplicativity (`K_{k+l} ≤ 2 · K_k · K_l`, Adamczewski–Bugeaud Lemma 3). -/
 theorem word_00_add_le_two_mul {d : ℕ → ℤ} {b : ℕ} (hd : Alphabet d b) (i k l : ℕ) :
@@ -607,10 +607,10 @@ theorem abs_value_sub_center_le_of_prefix_eq {d d' : ℕ → ℤ} {b b' n m : �
   have hw_eq : word d 0 n = word d' 0 n :=
     word_congr (fun t ht => by simpa using heq t ht)
   have hc_eq : center d 0 n = center d' 0 n := by
-    unfold center normalized ContinuedFractions.q product
+    unfold center normalized TruthMines.Core.NumberTheory.ContinuedFractions.q product
     rw [hw_eq]
   have hq_eq : (q d 0 n : ℝ) = (word d 0 n 0 0 : ℝ) := by
-    simp [ContinuedFractions.q, product]
+    simp [TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
   have hclose1 : |x 0 - (center d 0 n : ℝ)| ≤ ((word d 0 n 0 0 : ℝ)⁻¹) ^ 2 := by
     simpa [hq_eq] using hx.close hd 0 n
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnm
@@ -655,10 +655,10 @@ theorem abs_value_sub_center_le_of_prefix_eq {d d' : ℕ → ℤ} {b b' n m : �
         rw [halg, hdet, abs_mul, abs_neg, abs_pow, abs_neg, abs_one, one_pow, one_mul]
         exact abs_of_nonneg (by exact_mod_cast hd'.nonneg n k 1 0)
       have hc1 : (center d' 0 n : ℝ) = (word d' 0 n 1 0 : ℝ) / (word d' 0 n 0 0 : ℝ) := by
-        simp [center, norm_entry, ContinuedFractions.q, product]
+        simp [center, norm_entry, TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
       have hc2 : (center d' 0 (n + k) : ℝ) =
           (word d' 0 (n + k) 1 0 : ℝ) / (word d' 0 (n + k) 0 0 : ℝ) := by
-        simp [center, norm_entry, ContinuedFractions.q, product]
+        simp [center, norm_entry, TruthMines.Core.NumberTheory.ContinuedFractions.q, product]
       have hQn'_eq : (word d' 0 n 0 0 : ℝ) = (word d 0 n 0 0 : ℝ) := by
         rw [← hw_eq]
       rw [hc1, hc2, div_sub_div _ _ (by rw [hQn'_eq]; exact hQn_pos.ne') hQnk_pos.ne',

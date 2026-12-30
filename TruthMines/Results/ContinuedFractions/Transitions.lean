@@ -18,6 +18,7 @@ over the minimum into an initial power of a fixed matrix.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Core.Combinatorics.Words
 

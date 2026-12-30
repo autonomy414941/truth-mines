@@ -4,7 +4,7 @@ public import Mathlib.Analysis.Real.Cardinality
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 
 /-!
 # Statement: Reversed-Prefix Cantor Trees and Adamczewski–Bugeaud Question 2
@@ -19,7 +19,7 @@ non-quadratic eventually-recurrent badly approximable numbers.
 
 namespace TruthMines.QuadraticLittlewood
 
-open TruthMines.Core.Geometry.UnitCircleDistance TruthMines.ContinuedFractions
+open TruthMines.Core.Geometry.UnitCircleDistance TruthMines.Core.NumberTheory.ContinuedFractions
 
 /-- A real number `α` is badly approximable (`α ∈ Bad`) if `inf_{q ≥ 1} q · ‖q α‖ > 0`. -/
 def IsBadlyApproximable (α : ℝ) : Prop :=
@@ -59,7 +59,7 @@ end TruthMines.QuadraticLittlewood
 namespace TruthMines.Results.QuadraticLittlewood
 
 open Cardinal
-open TruthMines.Core.Geometry.UnitCircleDistance TruthMines.ContinuedFractions
+open TruthMines.Core.Geometry.UnitCircleDistance TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.QuadraticLittlewood
 
 def Claim.question2_eventuallyRecurrent_continuum : Prop :=
