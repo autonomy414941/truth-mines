@@ -23,9 +23,12 @@ spaces.
 * [Degree and moment dependence](degree.md) gives simple graphs of every
   admissible size and degree, with a matching lower order for every
   moment $p\ge1$.
+* [Independent quadrilateral proof](quadrilateral.md) gives the
+  sharp bounded-degree squared-distance upper bound without any
+  geodesic or averaging assumption on the target.
 * [Finite checks](check.py) test the ingredients at small sizes.
-* The claims here are paper arguments. The finite checks do not certify
-  the asymptotic theorems.
+* [Formal scope](../../TruthMines/Results/HadamardCeiling/README.md)
+  distinguishes the checked statements from the paper arguments.
 
 ## 1. One topology
 
