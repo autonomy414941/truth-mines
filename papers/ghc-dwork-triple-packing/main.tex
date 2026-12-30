@@ -1,0 +1,834 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Packing triples for geometric coniveau on Dwork hypersurfaces},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Triple packing on the Dwork pencil}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\TS}{\mathrm{TS}}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\can}{\operatorname{can}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Var}{\operatorname{var}}
+\newcommand{\half}{\tfrac12}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Packing triples for geometric coniveau\\[4pt]on Dwork hypersurfaces}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We give an estimate uniform over all smooth members of the
+degree-$n$ Dwork pencil. For every fixed $\eta>0$, the fraction
+of the primitive middle dimension outside geometric coniveau
+$(1/2-1/(3\mathrm e)-\eta)n$ is exponentially small in $n$.
+For a positive target fraction this exponential scale is sharp.
+We also give a bound when the loss from $1/2-1/(3\mathrm e)$
+tends to zero. The ingredients are addition of supports in
+multiplicative families, a four-curve construction including
+even denominators, and a matching in a six-uniform hypergraph.
+\end{abstract}
+
+\section{Results}
+For $n\ge3$ and $\psi\in\C$ with $\psi^n\ne1$, write
+\[
+ X_\psi=\left\{\sum_{i=1}^n x_i^n=n\psi\prod_{i=1}^n x_i\right\}
+                   \subset\PP^{n-1},\qquad
+ P=H^{n-2}_{\prim}(X_\psi,\Q).
+\]
+Let $N^cP$ be the subspace of classes supported on closed
+algebraic subsets of codimension at least $c$. The corrected
+generalized Hodge conjecture \cite{Gro} predicts that $N^cP$
+equals the largest rational sub-Hodge structure with both
+indices at least $c$. Put
+\[
+    Q_n(c)=1-\frac{\dim N^cP}{\dim P},\qquad
+    \lambda=\frac12-\frac1{3\ee}=0.37737\ldots
+\]
+with $\ee$ the base of the natural logarithm.
+
+\begin{thm}\label{th:asymp}
+For every $0<\rho<\lambda$ there are constants $C>a>0$,
+depending only on $\rho$, such that for all large $n$,
+uniformly in the smooth parameter,
+\[
+        \exp(-Cn)\ \le\ Q_n(\lfloor\rho n\rfloor)\
+                    \le\ \exp(-an).
+\]
+More precisely, for every $0<\epsilon<2/5$, for large enough
+$n$ and $n^{3/5+\epsilon}\le T\le\lambda n$,
+\[
+      Q_n(\lfloor\lambda n-T\rfloor)
+                         \le\exp(-c_0 T^2/n)
+\]
+with an absolute $c_0>0$.
+\end{thm}
+
+The earlier construction by equal-sum pairs \cite{Typical}
+gives the limiting fraction $(1-1/\ee)/2=0.31606\ldots$
+for the support step divided by $n$. That value is optimal
+on prime grids for the finite-system criterion of \cite{FS}.
+Here we use \emph{additional supports on intermediate varieties},
+so that limitation does not apply. We do not assert optimality of
+$\lambda$. For example the corresponding Hodge step is at least
+$n/2-O(\sqrt{n\log n})$ on a fraction tending to one
+\cite[Theorem 1.1]{Typical}. Our argument proves a lower bound
+on geometric coniveau and leaves a gap to this prediction.
+
+\subsection{A deterministic certificate}
+The eigenspaces $P_b$ of the product-one diagonal group
+modulo scalars are indexed by tuples $b\in(\Z/n)^n$ of sum
+zero modulo $n$, up to simultaneous translation. Write
+\[
+ A_i=\#\{j:b_j=i\},\quad D_i=A_i-1,\quad
+ R_i=\max(D_i,0),\quad S_i=\max(-D_i,0).
+\]
+The multisets $R,S$ have the same size $s=\dim_\C P_b$
+\cite{Katz,FS}. Distinguish copies. For $a,b',c\in R$ set
+$t=a+b'+c$. A permitted group consists of these three
+positive copies and three negative copies with labels
+\[
+                         t-2a,\quad t-2b',\quad t-2c
+\]
+in $S$, requiring all six labels to be distinct.
+Let $\nu$ be the largest number of pairwise disjoint such
+groups, where disjointness refers to copies.
+
+\begin{thm}\label{th:certificate}
+If there are $M$ disjoint groups, put $r=s-3M$.
+For $s>0$ one has, at every smooth parameter,
+\[
+           P_b\subset (N^{c}P)_\C,\qquad
+           c=\max\{0,\lfloor(n-1)/2-M-r\rfloor\}.
+\]
+The same assertion holds on the whole rational orbit.
+In particular one may take $M=\nu$.
+\end{thm}
+
+We prove the geometric assertion first. In the course of
+the proof we establish a product rule that also applies to
+larger intermediate varieties.
+
+\section{A product rule for geometric support}
+\subsection{Curve factors and inertia}
+
+A pair $(a,b)$ of different elements of $\Q/\Z$ stands for
+a rank-one system on the multiplicative line punctured at one,
+with exponents $a,b-a,-b$ at zero, one and infinity. One
+realization uses the Fermat curve
+\[
+       U^N+V^N=1,\qquad x=U^N
+\]
+for a common denominator $N$, with coefficient character
+$(Na,N(b-a))$ for the two scalings by $\mu_N$. We take
+pullback by transport with compatible character conventions.
+Simultaneous inversion of conventions does not change the
+rational statements. For a nonempty list $L$ of $\ell$ pairs
+put
+\[
+                 D(L)=\sum_{(a,b)\in L}([a]-[b])
+                     \quad\text{in }\Z[\Q/\Z].
+\]
+Use a smooth proper model over $\Gm$ of the product function
+$\prod x_i$ in the sense of a proper morphism with smooth
+total space. Its fiber $Y_{L,t}$ is smooth projective over
+$t\ne1$. Denote the coefficient projector by $\pi_L$.
+A regular projective toroidal resolution \cite{KKMS}
+of the product function has no boundary vanishing cycles
+over $\Gm$ by the monomial calculation of
+\cite[Section 3]{FS}. We can use the resolution of the
+product $\prod U_i$ before taking the $N$-th power.
+
+\begin{lem}\label{lem:end}
+The projected vanishing cohomology over $\Gm$ is a single
+line at one in degree $\ell-1$. If $D(L)\ne0$ the canonical
+map from nearby cohomology onto this line is surjective.
+\end{lem}
+\begin{proof}
+On each curve the local contribution at $x=1$ in the
+specified character is one-dimensional, since $N(b-a)$
+is nonzero modulo $N$. Taking logarithms and applying
+Thom--Sebastiani gives the first assertion. This uses local
+vanishing cohomology, before taking any image of global
+nearby cohomology.
+
+For the second assertion we detail the end calculation,
+as the intermediate lists need not themselves be Dwork
+characters. Denote small and large counterclockwise
+transport by $T_0,T_L$. In formal exponent lists,
+\begin{equation}\label{eq:ends}
+  \sum_j(-1)^j\big(\Spec(T_0|\pi_L H^j)
+                 -\Spec(T_L|\pi_L H^j)\big)
+                          =(-1)^{\ell-1} D(L).
+\end{equation}
+The argument is the one of \cite[Section 2]{Hyp}.
+Resolve the product $s=\prod U_i$ by blowing up all
+zero-pole pairs of boundary divisors using strict transforms.
+The zeros and poles of $U_i$ are simple. In each orthant
+of end coordinates these blowups add the rays joining a
+zero to a pole, all neutral for the order of $s$. No
+remaining cone contains both signs. Over an end of $t=s^N$
+use the nearby sheaves on the torus orbits of this
+subdivision. Additivity of alternating spectra permits
+calculation on strata with compact supports. Work with
+entire orbits of strata under the deck group.
+
+With $b$ nonneutral coordinates the local map is the
+$N$-th power of their product times a unit, or its
+inverse. The $N$ sheets are labeled globally by $s$,
+and each has the cohomology of a $(b-1)$-torus.
+The circle generators modulo their sum are invariant under
+local changes by units and the group action on a fixed
+stratum. Thus $b>1$ gives zero alternating contribution.
+For $b=1$ the same is true on any positive-dimensional
+torus orbit over a prescribed set of ends. The sheets are
+labeled by $s$ there and translations act trivially on the
+compactly supported torus cohomology.
+
+For a full cone over at least two ends with one nonneutral
+ray, the neutral facet lies across the interior of the
+orthant. Indeed it spans the order-zero hyperplane, which
+is not a coordinate hyperplane. The two adjacent full
+cones have opposite signs. Their strata project
+isomorphically to the same original stratum, the action
+on sheet labels is the same product of $U_i$-scalings, and
+both transports advance $s$ by $\exp(2\pi i/N)$. Hence
+they cancel in the difference in \eqref{eq:ends}.
+
+At a single end of the $i$-th factor, transport at zero
+scales $U_i$ and transport at infinity scales $U_i,V_i$
+together, keeping $V_i/U_i$ fixed in the limit. The sheets
+and the $N$ limiting points give the regular representation
+of $\mu_N^2$ on this factor. Projection therefore gives
+the exponents $a_i,b_i$ respectively, once each. The
+other factors can have their $U$-characters shifted by the
+sheet label but their $V$-characters stay nontrivial.
+Each of them contributes Euler characteristic $-1$,
+being rank one over $\Gm-\{1\}$ and zero at one. This
+proves \eqref{eq:ends}.
+
+If inertia at one were trivial on the nearby cohomology
+in degree $\ell-1$, it would be trivial in all degrees
+on the projection, by the first assertion. Then $T_0$ and
+$T_L$ would have identical spectra. Thus $D(L)\ne0$ forces
+nontrivial inertia, and $T-I=\Var\circ\can$ implies the
+second assertion.
+\end{proof}
+
+\subsection{Adding supports in arbitrary dimension}
+\begin{prop}\label{prop:block}
+Partition a list of $d$ pairs into nonempty lists $L_i$ of
+lengths $\ell_i$. Assume that their total end difference is
+$\sum D_j[j/n]$ for the Dwork character in question, with
+$s>0$, and that the multiset of all differences $b-a$ is
+stable by negation. For each $i$ choose $c_i\ge0$.
+For every positive $c_i$ suppose $D(L_i)\ne0$ and
+\[
+ \pi_{L_i} H^{\ell_i-1}(Y_{L_i,t},\C)
+                  \subset (N^{c_i}H^{\ell_i-1}(Y_{L_i,t},\Q))_\C
+\]
+at very general $t$. At every smooth Dwork parameter we have
+\[
+            P_b\subset (N^c P)_\C,\qquad
+     c=(n-1-d)/2+\sum_i c_i ,
+\]
+when $c\ge0$. The first term alone need not be nonnegative.
+\end{prop}
+
+\begin{proof}
+We first construct proper maps supplying the supported
+nearby groups. For brevity write $Y_i$ for the total space
+of the $i$-th partial product over $\Gm$ and $m_i=\ell_i-1$.
+For $c_i>0$, on a very general regular fiber the support
+description of Deligne \cite[Corollary 8.2.8]{Del} gives
+finitely many maps from smooth projective varieties of
+dimension $m_i-c_i$ whose pushforwards from degree $m_i-2c_i$
+span a space containing the indicated projection.
+A support in codimension $l>c_i$ can be replaced for this
+purpose by its resolution times $\PP^{l-c_i}$ mapping by
+the first factor, using the top class on that projective
+space. For $c_i=0$ take the identity.
+
+Spread these maps to a nonempty open of the parameter,
+allowing a finite \'etale cover and using all sheets over the
+original open. Indeed smooth projective sources and graphs
+of morphisms are parametrized by countably many schemes of
+finite type via Hilbert schemes. Stratify by smooth connected
+strata where the families are smooth and proper. For data
+chosen at a very general point the stratum dominates the
+base. The inclusion of the projected subspace persists on
+this stratum by flatness of the maps on cohomology. Take a
+multisection, normalize and shrink. Resolving projective
+closures of the graphs over $Y_i$, leaving the regular
+families unchanged, gives proper maps
+\[
+                    g_i:Z_i\longrightarrow Y_i,\qquad
+                     \dim Z_i=\ell_i-c_i
+\]
+from smooth total spaces, possibly disconnected. Both sides
+are proper over $\Gm$. By construction $\pi_{L_i} g_{i*}$
+surjects onto the indicated nearby cohomology. Proper trace
+has degree shift $2c_i$, and commutes with the canonical
+map to vanishing cohomology. Lemma~\ref{lem:end} therefore
+gives a surjection onto the projected vanishing line over
+one. For identity maps with $c_i=0$ the vanishing assertion
+is immediate after projection, even without nonzero end
+difference.
+
+Now take the products of these maps over the independent
+partial parameters $t_i$, using $\prod t_i$ as the full
+parameter. On the target choose the proper model $Y$ over
+$\Gm$ by first doing the partial toroidal resolutions and
+then resolving the product on their end boundaries. This
+contains $\prod Y_i$ as an open. It has no vanishing cycles
+on the added boundary. In fact in the end variables the
+order vector of the full product is nonzero, and a cone over
+a finite nonzero value is annihilated by that vector.
+The induced torus character on the stratum is nonconstant,
+giving a submersion after locally absorbing units. The same
+argument handles partial boundary orbits already present in
+the open. If a different toroidal model is used in a
+comparison, the graph of the identity at all interior tuples
+identifies their vanishing spaces. Take a graph closure and
+resolution $g:Z\to Y$ of the product of the $g_i$. We may
+keep the whole open $\prod Z_i$ unchanged over $\prod Y_i$,
+since the product map there is proper. For instance embed
+each source projectively over its target and close in the
+same product of projective spaces over $Y$.
+
+We detail why the induced map on vanishing cohomology
+surjects onto the projected product line. Near
+$(t_i)=(1,\ldots,1)$ take logarithms. Over these open
+products the function is the sum of the partial functions.
+Thom--Sebastiani identifies the contribution on the product
+of partial critical sets over one with the tensor product
+of their vanishing complexes, with the usual shift by one
+per addition for unshifted vanishing cycles. Proper direct
+image, duality and naturality for these products identify
+the trace with the product of traces
+\cite[Theorems 4.21 and 4.30]{MS}. Equivalently apply
+Thom--Sebastiani to the external products of the partial
+derived direct images on the parameter lines and their
+proper trace morphisms. The respective cohomology groups
+of the vanishing complexes on these sets are tensor products
+in the K\"unneth sense, using properness. Each partial map
+has only finitely many critical values. The critical sets
+over the specified partial values are proper, and the
+corresponding product is open and closed in the support
+of vanishing cycles over one after compactification. Indeed
+inside the open product a critical point requires each
+partial point to be critical, and this product of proper
+sets is already closed in the compactified fiber. Thus the
+summand can be used in global vanishing cohomology even if
+there are other source contributions on the boundary.
+There is no additional target contribution. The projected
+product map is nonzero by the individual surjections. The
+degree shifts sum to $2\sum c_i$.
+
+Finally use the determinant comparison of \cite[Sections 3--5]{FS},
+following \cite[Corollary 13.3, Sections 21--23 and Appendix I]{Z}.
+We recall the exact input. On $d$ ordered factors, with the
+specified end difference and negation condition, one has a
+relative algebraic correspondence into the Dwork union over
+$t=\psi^{-n}$ of shift $n-1-d$ nonzero on the projected
+vanishing line. This is the comparison of the two determinant
+products followed by the interpolation map at the nodes.
+The ordered factors select the determinant of their direct
+sum by summing over shuffles, since each has just one
+vanishing line. Labeled copies distinguish repeated factors.
+The shift is even by the determinant at the ends, and the
+local comparison works with either sign of the shift.
+The restriction $d\le n-1$ of the unaugmented support
+criterion is used only in extracting a nonnegative support
+from that shift alone.
+
+The composite from $Z$ is nonzero on vanishing cohomology.
+Variation is nonzero on the Dwork line since inertia minus
+identity has rank one on this character of the union.
+Thus the map on nearby cohomology is nonzero. Its image is
+the whole character on the union by irreducibility over
+the full multiplicative parameter \cite[Section 2]{FS}.
+Over a regular open of the full parameter this is an
+algebraic correspondence of shift $2c$. Its target
+projection on a fiber has dimension at most $n-2-c$.
+Indeed a correspondence of shift $2c$ on a source of
+dimension $z$ has codimension $z+c$ in the product. These
+projections therefore supply the support. Restrict to a
+chosen Dwork component and specialize over the smooth
+$\psi$-line as in \cite[Section 5]{FS}. Explicitly, close
+the horizontal supports. No fiber exceeds the dimension
+bound over a smooth curve. A compact homology cycle off
+the special support stays off nearby supports in a local
+differentiable trivialization, so all continued classes
+pair trivially with it. Taking unions for the coefficient
+terms and their Galois conjugates gives the rational
+assertion.
+\end{proof}
+
+\section{Six signed letters from four curves}
+
+\begin{proof}[Proof of Theorem~\ref{th:certificate}]
+For a permitted group translate the positive triple so that
+one entry is zero. As fractions in $\Q/\Z$ the triple is
+then $(0,u/N,-v/N)$, where $N$ divides $n$ and
+$\gcd(u,v)=1$. Indeed first reduce the common denominator,
+then lift the second numerator and choose the other lift
+avoiding its prime factors not dividing $N$. The four
+pairs before restoring the common translation have initial
+numerators and increments
+\[
+             a=(0,u,u,-v),\qquad h=(u,v,-v,-u)
+\]
+with denominator $N$. The end difference after cancellation
+is exactly the prescribed triple minus its three images.
+The increments occur in opposite pairs. Use the Fermat
+covers of the preceding section, with a larger common
+denominator if needed.
+
+The projection on the four-curve fiber at general $t$ has
+support in codimension one. To see this, on the finite
+\'etale open pass to the cyclic quotient with coordinates
+$x_i$ and
+\[
+     w^N=\prod x_i^{a_i}(1-x_i)^{h_i},\qquad\prod x_i=t.
+\]
+This quotient corresponds to the kernel of the tensor deck
+character. Translation only tensors with a system from the
+product parameter. On the general surface at fixed $w$ the
+geometric genus is zero by \cite[Lemma 2.1]{Triple}. Its proof
+uses just coprimality of the lifts. In particular it holds
+for even $N$ as well. Briefly, use four projected triangles
+for the four trinomials $x_i+y_i=1$ after imposing the
+monomial equations. In the Koszul calculation the two-triangle
+terms have no relative interior lattice point, and for all
+four the strict inequalities would require positive fractional
+parts $r,\alpha,\beta$ with $r+\alpha+\beta<1$,
+$r+\alpha<\beta$ and $1+r-\beta<\alpha$.
+The divisor theorem on the surface fibers and Leray give
+the support on $H^3$ of the cyclic quotient
+\cite[Lemma 2.1]{Surf}. Pulling back on the finite \'etale
+open after pushing along the graph acts by the kernel order
+on the projection. Thus the support holds on the required
+group upstairs.
+
+For the remaining $r$ letters on each side use any pairing
+$(a_i,b_i)$ of numerators in $\Z/n$. As in \cite{Typical},
+put
+\[
+     y_0=0,\qquad y_i=y_{i-1}+b_i-a_i,\qquad
+       z_i=a_i-y_{i-1}=b_i-y_i.
+\]
+Use the pairs $(a_i,z_i),(z_i,b_i)$ of numerators with
+denominator $n$, omitting equal ends. The increments are
+$-y_{i-1},y_i$. Since every matched group has equal sums on
+both sides, $y_r=n(n-1)/2$ modulo $n$ by the tuple sum.
+It is its own negative. The total list is therefore stable
+under negation at the interior. The end difference is the
+desired one with at most $4M+2r$ pairs. Apply
+Proposition~\ref{prop:block} with one extra step for each
+group. This gives at least $(n-1)/2-M-r$ whenever positive.
+Taking conjugates preserves every condition.
+\end{proof}
+
+\section{A matching with small remainder}
+Use the uniform distribution on tuples of sum zero, with
+positions distinguished. Let $G$ be the six-uniform hypergraph
+on the $2s$ copies whose edges are the permitted groups.
+
+\begin{lem}\label{lem:matching}
+For each fixed $\delta>0$, except with probability $O(n^{-3})$,
+\[
+                    s-3\nu=O_\delta(n^{3/5+\delta}).
+\]
+\end{lem}
+\begin{proof}
+We give the needed estimates on the numbers of edges through
+sets of vertices. The six labels as functions of the ordered
+positive labels have rows
+\[
+                 e_1,e_2,e_3,\qquad
+                      \mathbf 1-2e_i\quad(1\le i\le3)
+\]
+in three variables, where $\mathbf 1=(1,1,1)$. Each row
+has a unit coefficient. Any two rows are independent over
+$\Q$, and any four have rank three. For the latter, with
+two rows of each kind, the two coordinate rows are completed
+by any one of the second kind. The three rows of the second
+kind have determinant four. This reasoning over $\Q$ suffices
+also at even moduli. A fixed nonzero minor of size $j$ gives
+at most $O(n^{3-j})$ choices after prescribing the corresponding
+labels modulo $n$, by the adjugate matrix. With one label
+prescribed the number of choices before excluding coincidences
+is $n^2$. Coincidence of two labels costs $O(n)$ choices:
+the difference of those rows has coordinate sum zero and is
+independent of the prescribed row, whose coordinate sum is one.
+
+Begin with independent Poisson variables $A_i$ of mean one.
+Then $\Exp R_i=\Exp S_i=\ee^{-1}$. Conditioning on
+$\sum A_i=n$ and $\sum i A_i=0\bmod n$ gives the required
+distribution. The event has probability $\asymp n^{-3/2}$ by
+Stirling and uniformity of the sum after the first conditioning.
+For the independent calculation cap $R_i$ at $L=\lceil
+20\log n\rceil$. This changes no count except with probability
+$O(n^{-10})$, and changes each mean by $O(n^{-10})$, by
+the exponential moment of a Poisson variable.
+
+For each label and each sign count the degree of a prospective
+fixed copy, regardless of whether that copy exists. Require
+the other five labels to be distinct and different from it.
+That count does not depend on the occupancy at the fixed
+label. Its expectation is
+\[
+                    D+O(n),\qquad D=\frac{n^2}{2\ee^5}.
+\]
+Indeed there are three positions of the specified sign and
+$n^2+O(n)$ choices per position. The expected number of ways
+of choosing the other copies is $\ee^{-5}+O(n^{-10})$, by
+independence. Every edge is counted by exactly six orderings
+of its positive labels.
+
+Changing any one occupancy changes a prospective degree by
+at most $O(nL^5)$. This follows by prescribing that label
+along with the original one and using the two-row estimate.
+The bounded differences inequality gives simultaneous errors
+$O(n^{3/2}\log^6 n)$ with failure probability $O(n^{-10})$,
+including the union bound over $2n$ counts. Here and below
+one can apply the usual exponential martingale argument:
+for independent coordinates with change bounds $c_i$, reveal
+them successively. Each conditional martingale difference
+has mean zero and range length at most $c_i$. Hoeffding's
+lemma and optimization give a two-sided tail at $z$ of
+$2\exp(-2z^2/\sum c_i^2)$. Similarly $s=\sum S_i$ is
+$n/\ee+O(\sqrt n\log n)$ with the same failure bound.
+
+We may therefore condition and work on a graph with all
+degrees $(1\pm\varepsilon)D$, where
+$\varepsilon=O(n^{-1/2}\log^6 n)$. Write $C_j$ for the
+maximum number of edges through $j$ specified copies. The
+minor estimates give absolute implied constants in
+\[
+              C_2,C_3=O(n L^4),\qquad
+              C_4,C_5,C_6=O(L^2).
+\]
+Indeed any four fixed labels leave only boundedly many
+choices of the three starting labels. There are at most
+two unassigned copies to choose then. These bounds include
+zero codegrees when the fixed copies reuse labels.
+
+Apply Gould--Kelly \cite[Theorem 1.4]{GK} with $k=5$.
+For completeness, their choice of parameter $B$ may be
+any number at least one bounded by
+\[
+  \sqrt{D/D_2},\qquad (D/D_j)^{1/(j-1)}\ (4\le j\le6),
+                     \qquad 1/\varepsilon ,
+\]
+where $D_j$ are nonincreasing upper bounds on $C_j$.
+Thus we may take $B=n^{2/5}/\log^2 n$ for large $n$.
+With any sufficiently small fixed $\gamma>0$ and sufficiently
+large fixed $A$ depending on $\gamma$, the uncovered count
+is at most
+\[
+                    2s B^{-1+\gamma}\log^A D .
+\]
+Choose $\gamma$ small enough in terms of $\delta$, then take
+$n$ sufficiently large. This proves the lemma.
+\end{proof}
+
+\begin{rem}
+For just the first statement of Theorem~\ref{th:asymp} one
+can replace the quantitative theorem by Pippenger's matching
+theorem as stated in \cite[Theorem 1.4]{DP}. The degree and
+two-vertex estimates above give its hypotheses. It yields
+$\Exp(s-3\nu)=o(n)$, sufficient for the fixed positive gap
+in the concentration argument below.
+\end{rem}
+
+\begin{proof}[Proof of Theorem~\ref{th:asymp}]
+On the conditioned tuple space set $F=s-2\nu$. Lemma
+\ref{lem:matching} and the estimate for $s$ imply
+\[
+        \Exp F=\frac{n}{3\ee}+O_\delta(n^{3/5+\delta})
+\]
+since $F=(s+2(s-3\nu))/3$ and the quantities are bounded
+by $n$. More directly, the first $n-1$ tuple entries are
+independent uniform letters and the last is forced. Changing
+one independent letter changes at most two entries of the
+word. In the multisets a single replacement removes or adds
+at most two vertices altogether, since raising an occupancy
+by one either removes a missing letter or adds a positive
+copy. On the retained copies the hypergraph does not change.
+Thus $|\Delta\nu|\le4$ and $|\Delta s|\le4$, so $F$ has
+change bounds 12. Use $\delta=\epsilon/2$. For sufficiently
+large $n$ in the indicated range of $T$ we obtain
+\[
+ \Prob\left\{ F>n/(3\ee)+T-\half\right\}
+                      \le 2\exp\big(-T^2/(288 n)\big).
+\]
+Outside this event Theorem~\ref{th:certificate} with $M=\nu$
+gives support at least through $\lfloor\lambda n-T\rfloor$.
+The zero-rank characters do not affect the conclusion.
+
+Translation acts freely on ordered tuples. Passing from
+uniform tuples to dimensions of summands therefore weights
+the distribution by $s/\Exp s$, bounded by an absolute constant.
+The exceptional fraction has the asserted bound after reducing
+$c_0$. Taking $T=(\lambda-\rho)n$ gives the fixed-gap upper
+bound.
+
+For the opposite inequality, take $0<\alpha<\rho$.
+At the Fermat member the primitive Hodge numbers count ordered
+lists $a_1,\ldots,a_n$ of integers between $1$ and $n-1$
+with sum divisible by $n$. Each list contributes one dimension
+with a Hodge index $\sum a_i/n-1$, by the residue description
+\cite{Griff}. The Hodge numbers are constant in the smooth
+family. Take the first $n-2$ entries in
+$[1,\lfloor\alpha n\rfloor]$ arbitrarily. Choose the last
+two nonzero residues to make the sum zero modulo $n$,
+which is always possible. For large $n$ this index is strictly
+below $\lfloor\rho n\rfloor$. These dimensions lie outside
+the allowed Hodge types for the support step. There are at
+least $\lfloor\alpha n\rfloor^{n-2}$ of them, and
+$\dim P\le n^n$. This proves the exponential lower bound.
+\end{proof}
+
+\section{Examples}
+The exact checker \texttt{check\_packing.py} uses a greedy
+rule for separate finite examples. For each possible common
+sum it searches positive triples whose three images are
+available. It then uses equal-sum pairs on the leftovers
+and finally the path through the $y_i$. In the table $M$
+is the number of triples, $d'$ the actual number of remaining
+curves, and $2M+d'$ the effective cost after the extra supports.
+The last two entries are the support obtained and the generic
+Hodge step. The tuples use the same fixed seed and degree
+sequence as \cite{Typical}.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $s$ & $M$ & $d'$ & $2M+d'$ & Support & Hodge\\
+\midrule
+101&29&4&22&30&35&41\\
+200&60&12&27&51&74&89\\
+401&153&36&48&120&140&176\\
+600&222&56&61&173&213&268\\
+809&291&78&68&224&292&371\\
+1009&376&103&74&280&364&465\\
+1600&587&166&101&433&583&750\\
+2027&749&217&108&542&742&954\\
+\bottomrule
+\end{tabular}
+\end{center}
+The checker also runs on all $126\,123$ ordered tuples of sum
+zero for $3\le n\le7$. It verifies the integer certificates,
+including the height inequality. The geometric and asymptotic
+proofs are independent of these examples. They are research
+arguments without machine verification or any claim of priority.
+
+\begingroup\small
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Corollaire 8.2.8}.
+\bibitem{DP} M. Delcourt and L. Postle,
+\emph{Finding an almost perfect matching in a hypergraph
+avoiding forbidden submatchings}, \arx{2204.08981}.
+\bibitem{GK} S. Gould and T. Kelly, \emph{Advancing the
+R\"odl nibble: new bounds on matchings and the list chromatic
+index of hypergraphs}, \arx{2511.11375v1}.
+\bibitem{Griff} P. Griffiths, \emph{On the periods of certain
+rational integrals I, II}, Ann. of Math. 90 (1969), 460--495,
+496--541.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\href{https://web.math.princeton.edu/~nmk/dworkfamilyfinal.pdf}{Author's copy}.
+\bibitem{KKMS} G. Kempf, F. Knudsen, D. Mumford and B. Saint-Donat,
+\emph{Toroidal embeddings I}, Lecture Notes in Mathematics 339,
+Springer (1973).
+\bibitem{MS} L. Maxim and J. Sch\"urmann, \emph{Constructible sheaf
+complexes in complex geometry and applications}, Handbook of Geometry
+and Topology of Singularities III, Springer (2022), 679--791.
+\arx{2105.13069}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{Hyp} \emph{The generalized Hodge conjecture for
+fibers of hyperelliptic product maps}, companion research note,
+\texttt{papers/ghc-hyperelliptic-fibers}.
+\bibitem{Typical} \emph{Support on a typical Dwork summand
+and the cost of finite monodromy}, companion research note,
+\texttt{papers/ghc-typical-dwork-support}.
+\bibitem{Surf} \emph{The generalized Hodge conjecture on
+Dwork hypersurfaces of degrees nine and eleven}, companion
+research note, \texttt{papers/ghc-dwork-surface-fibers}.
+\bibitem{Triple} \emph{Rank-three Dwork summands and empty
+four-simplices}, companion research note,
+\texttt{papers/ghc-dwork-rank-three}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
