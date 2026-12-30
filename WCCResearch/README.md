@@ -26,11 +26,13 @@ The specification is the unchanged [draft at 3dd0deae0](https://github.com/auton
 
 17. [LocalTests.lean](LocalTests.lean), [MovingChoices.lean](MovingChoices.lean) and [ContinuousReports.lean](ContinuousReports.lean) prove the continuous selection theorem through every specified Borel witness on a common residual set. [ContinuousCertificates.lean](ContinuousCertificates.lean) applies this to continuous choices of certificates or smooth references under the respective geometric representation hypotheses. The paper [terminal reports](terminal-reports.md) gives an application to compact-trace minimal terminal pasts, including convergence of the Hessians, terminal ranks and entire finite negative Sobolev tidal profiles in measure at residual data.
 
+18. [TraceBudget.lean](TraceBudget.lean) proves the optimal scalar weight and the critical moment threshold. [ProperTimeExcess.lean](ProperTimeExcess.lean) derives a bound on the height from the finite comparison inequality, allowing arbitrary jumps in superlevel volumes. [DurationLimits.lean](DurationLimits.lean) proves generic convergence in measure for integrable nonnegative lower semicontinuous duration profiles, with a subsequence converging almost everywhere in the labels for every sequence converging to a generic center. The geometric inputs are in the proper-time and excess limits notes below.
+
 ## Reproduction
 
 The worktree is based on upstream `559a5c3964c23aee5019894080ae7b1d8bd1148b`. The Git object for the draft above must be present locally. In a fresh clone, fetch branch `wcc-deformation-741e` from the research fork to get it. No source file in the result tree needs to be installed or edited.
 
-Run `bash WCCResearch/check_lean.sh` from the repository root. It checks the SHA-256 of the Git blob, loads the draft under the generated build directory, compiles the research modules with warnings as errors and checks the axiom output of the listed declarations. It uses the project toolchain and dependencies. The separate algebra and example checks are the Python files matching `check_*.py` in this folder. Run each with Python 3 and SymPy installed.
+Run `bash WCCResearch/check_lean.sh` from the repository root. It checks the SHA-256 of the Git blob, loads the draft under the generated build directory, compiles the research modules with warnings as errors and checks the axiom output of the listed declarations. It uses the project toolchain and dependencies. The separate algebra and example checks are the Python files matching `check_*.py` in this folder. Run each with Python 3, SymPy and mpmath installed.
 
 ## Paper arguments and checks
 
