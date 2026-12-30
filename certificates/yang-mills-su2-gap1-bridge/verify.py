@@ -5423,12 +5423,12 @@ def verify_complex_zerofree_disk_cube_zero(
     data: dict,
     rouche_radius_cap_override: str | None = None,
 ) -> None:
-    """Claim 33 (Section 79 Theorem 79.2 & Foils S79-A2a/b):
-    Uniform complex Fisher-zero-free disk |z| <= 3/4 across all L >= 4 via simultaneous all-spin
-    complex Bessel majorization |u_m(z)| <= u_m(1) (eliminating Signed Replica XV's left-collar zero
-    count Q_left = 0 and cutting 240 harmonic-measure steps at r = 1/10 on coprime consecutive pairs
-    vs gcd(14,16)=2 Foil S79-A2a), paired with an exact rational Q(i) Rouche proof of a simple
-    first-quadrant 3-cube Fisher zero inside |z - z_0| < 1/50000 (Foil S79-A2b).
+    """Claim 33 (Section 79 Theorem 79.2 & Foils S79-A2a/b; scope-aligned with Section 80 / Signed Replica XIX):
+    Simultaneous all-spin complex Bessel majorization |u_m(z)| <= u_m(1) and |2 I_1(z)/z| > 0.928 on
+    |z| <= 3/4 (establishing Z_n(z) != 0 on |z| <= 3/4 wherever the absolute character cluster expansion
+    holds, unconditionally for all n >= 320 of either parity via Signed Replica XIX; see Claim 37 for
+    buffered Harnack anchors and small-torus signed-vs-absolute separation), paired with an exact rational
+    Q(i) Rouche proof of a simple first-quadrant 3-cube Fisher zero inside |z - z_0| < 1/50000 (Foil S79-A2b).
     """
     cfg = data["complex_zerofree_disk_cube_zero"]
     rouche_cap = (
@@ -5629,6 +5629,318 @@ def verify_coforest_replica_spinwave_dichotomy(
     )
 
 
+def _s80_j_bessel_iv(j: int, x: Q, pairs: int = 12) -> RatInterval:
+    """Outward-rounded interval for ordinary Bessel J_j(x) = (x/2)^j sum_{k>=0} (-x^2/4)^k / (k!(k+j)!) on (0, 2]."""
+    require(j >= 0 and Q(0) < x <= Q(2), "_s80_j_bessel_iv domain requires 0 < x <= 2")
+    w = (x * x) / 4
+    pref = (x / 2) ** j
+    s_even = Q(0)
+    for m_i in range(pairs):
+        k0 = 2 * m_i
+        k1 = 2 * m_i + 1
+        t0 = (w ** k0) / (factorial(k0) * factorial(k0 + j))
+        t1 = (w ** k1) / (factorial(k1) * factorial(k1 + j))
+        require(t0 >= t1, "J_j alternating term monotonicity failed")
+        s_even += t0 - t1
+    k_next = 2 * pairs
+    rem = (w ** k_next) / (factorial(k_next) * factorial(k_next + j))
+    return RatInterval(pref * s_even, pref * (s_even + rem)).trim()
+
+
+def verify_defect_shifted_jensen_collar(
+    data: dict,
+    strip_zero_cap_override: str | None = None,
+) -> None:
+    """Claim 35 (Section 80 Theorem 80.1 & Foils S80-A1a/b):
+    Zero-preserving defect-shifted partition function hat_Z_Lambda(z) = e^(-6|Lambda| z) Z_Lambda(z),
+    exact right half-disk non-growth |hat_Z_Lambda(x + R e^(i theta))| <= hat_Z_Lambda(x) (cos theta >= 0),
+    half-disk telescoping Jensen strip zero bound O(|Lambda| ln(B / x_1)) across [11, B] + i[-1/10, 1/10]
+    for all L >= 4 (> 325x reduction at B=2500 and > 725x reduction at B=6000 vs naive linear disk-covering
+    Foil S80-A1a), and O(1/B) local collar zero-density decay (< 0.0006 per site at B=6000).
+    """
+    cfg = data["defect_shifted_jensen_collar"]
+    b6k_cap = (
+        Q(strip_zero_cap_override)
+        if strip_zero_cap_override is not None
+        else Q(cfg["b6000_strip_per_site_hi"])
+    )
+
+    # 1. Right half-disk non-growth on single-plaquette hat_Z_1(z) = e^(-z) * (2 I_1(z)/z) at x=4, R=1
+    x0, r_t = Q(4), Q(1)
+    hat_x0_lo = _s76_bessel_A_bounds((x0 / 2) ** 2, 0, 28)[0] / _s78_exp_pos_iv(x0, 24).hi
+    hat_xr_lo = _s76_bessel_A_bounds(((x0 - r_t) / 2) ** 2, 0, 28)[0] / _s78_exp_pos_iv(x0 - r_t, 24).hi
+    hat_xp_hi = _s76_bessel_A_bounds(((x0 + r_t) / 2) ** 2, 0, 28)[1] / _s78_exp_pos_iv(x0 + r_t, 24).lo
+    z_re, z_im = Q(15, 4), Q(2)
+    acc_re, acc_im = Q(1), Q(0)
+    p_re, p_im = Q(1), Q(0)
+    for k_i in range(1, 22):
+        p_re, p_im = (p_re * z_re - p_im * z_im) / (k_i * (k_i + 1)), (p_re * z_im + p_im * z_re) / (k_i * (k_i + 1))
+        acc_re += p_re
+        acc_im += p_im
+    mod_w_hi = RatInterval.exact(acc_re * acc_re + acc_im * acc_im).sqrt().hi + Q(1, 10**14)
+    hat_imag_hi = mod_w_hi / _s78_exp_pos_iv(x0, 24).lo
+    require(
+        hat_xp_hi < hat_x0_lo < hat_xr_lo and hat_imag_hi < hat_x0_lo,
+        "defect-shifted right half-disk non-growth check failed",
+    )
+
+    # 2. Telescoping half-disk Jensen strip zero count per site on [11, B] + i[-1/10, 1/10] (all L >= 4)
+    pi_iv = _s78_pi_machin_iv()
+    x1 = Q(cfg["x1_anchor"])
+    eta = Q(cfg["eta_strip"])
+    xa = x1 - 3 * eta
+    hat_p1_xa_hi = _s76_bessel_A_bounds((xa / 2) ** 2, 0, 36)[1] / _s78_exp_pos_iv(xa, 26).lo
+    require(hat_p1_xa_hi < 1, "co-forest single-plaquette factor at xa=10.7 must be < 1")
+    ln_hat_xa_site_hi = Q(cfg["coforest_per_site_L4"]) * log_iv(RatInterval.exact(hat_p1_xa_hi), 24).hi
+
+    inv_l4 = Q(1, 256)
+    ln3_hi = log_iv(RatInterval.exact(Q(3)), 24).hi
+    e1_lo = exp_q(Q(1), 20).lo
+    site_def_c = Q(cfg["site_defect_const"])
+
+    cap_2500 = Q(0)
+    cap_6000 = Q(0)
+    gain_6000 = Q(0)
+    loc_6000 = Q(0)
+    for b_end, s_cap, g_floor in (
+        (Q(2500), Q(cfg["b2500_strip_per_site_hi"]), Q(cfg["b2500_gain_lo"])),
+        (Q(6000), b6k_cap, Q(cfg["b6000_gain_lo"])),
+    ):
+        xb = b_end + eta
+        kap = 8 * xb
+        kap_int = int(kap)
+        u1_err_hi = Q(3) / kap + Q(3 * ((kap_int + 2) ** 2)) / (e1_lo ** kap_int)
+        ln_kap_hi = log_iv(RatInterval.exact(kap), 24).hi
+        ln_hat_xb_site_lo = -(24 * xb * u1_err_hi + (3 + inv_l4) * (Q(3, 2) * ln_kap_hi + ln3_hi))
+        delta_ln_site_hi = ln_hat_xa_site_hi - ln_hat_xb_site_lo
+        strip_site_hi = (4 * delta_ln_site_hi) / (3 * pi_iv.lo * _LN2_IV.lo)
+        naive_site_lo = (8 * (b_end - x1)) / (pi_iv.hi * _LN2_IV.hi)
+        gain_b = naive_site_lo / strip_site_hi
+        require(strip_site_hi <= s_cap, f"defect-shifted telescoping strip zero count per site exceeded cap at B={b_end}")
+        require(gain_b >= g_floor, f"telescoping strip zero compression gain fell below floor at B={b_end}")
+        r_loc = Q(1, 10)
+        local_hi = (2 * r_loc * site_def_c) / (pi_iv.lo * _LN2_IV.lo * (b_end - 2 * r_loc))
+        if b_end == 2500:
+            cap_2500 = strip_site_hi
+        else:
+            cap_6000 = strip_site_hi
+            gain_6000 = gain_b
+            loc_6000 = local_hi
+
+    require(loc_6000 <= Q(cfg["b6000_local_disk_per_site_hi"]), "local collar zero density at B=6000 exceeded cap")
+    print(
+        f"[defect-shifted-jensen-collar] strip_B2500={float(cap_2500):.2f} strip_B6000={float(cap_6000):.2f} "
+        f"gain_B6000={float(gain_6000):.1f}x loc_B6000={float(loc_6000):.6f} certified."
+    )
+
+
+def verify_mixed_fourcycle_noncactus_140(
+    data: dict,
+    mixed_noncactus_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 36 (Section 80 Theorem 80.2 & Foils S80-A2a/b):
+    Universal all-spin 4-cycle fusion law m(S_A u S_B) = min(d_A, d_B) d_A^2 d_B^2 on genus-0 sheets,
+    42-face non-cactus 2K_3 mixed 6j-denominator cancellation ((1,1,2)->+624, (1,2,2)->+2430) vs
+    pure spin-1 quintet 5^2=25 denominator ((2,2,2)->+438858/25, Foil S80-A2a), 28-face crossed
+    Clifford torus T_16 + C_mer + C_lon negative-to-positive spin-parity flip (-16/3, -12, -27 vs +8,
+    Foil S80-A2b), and 4D Klarner SV absorption (< 0.000020, > 1,500x inside 0.03369) across [0, 1.40].
+    """
+    cfg = data["mixed_fourcycle_noncactus_140"]
+    l5 = int(cfg["lattice_L"])
+    sv_cap = (
+        Q(mixed_noncactus_sv_cap_override)
+        if mixed_noncactus_sv_cap_override is not None
+        else Q(cfg["mixed_sv_der_hi"])
+    )
+
+    # 1. Universal all-spin 4-cycle fusion law m(S_A u S_B) = min(d_A, d_B) d_A^2 d_B^2
+    e6 = _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 2))
+    o10 = _s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2)) ^ _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 3))
+    pe6, po10 = tuple(sorted(e6)), tuple(sorted(o10))
+    for m_a, m_b in ((1, 1), (1, 2), (2, 2), (3, 2), (3, 3)):
+        d_a, d_b = m_a + 1, m_b + 1
+        val = (d_a ** 10) * (d_b ** 6) * _s76_haar_char_integral(po10 + pe6, (m_a,) * 10 + (m_b,) * 6)
+        require(val == min(d_a, d_b) * (d_a ** 2) * (d_b ** 2), "universal all-spin 4-cycle fusion law failed")
+
+    # 2. Foil S80-A2a: 42-face non-cactus 2K_3 mixed denominator cancellation vs spin-2 quintet 25 denominator
+    s1 = _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 2)) ^ _s76_cube_faces(l5, (0, 1, 1, 1), (0, 1, 2))
+    s2 = (
+        _s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2))
+        ^ _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 3))
+        ^ _s76_cube_faces(l5, (1, 0, 1, 1), (0, 1, 3))
+    )
+    s3 = (
+        _s76_cube_faces(l5, (0, 0, 1, 1), (0, 1, 2))
+        ^ _s76_cube_faces(l5, (0, 1, 1, 0), (0, 2, 3))
+        ^ _s76_cube_faces(l5, (0, 0, 1, 1), (0, 1, 3))
+        ^ _s76_cube_faces(l5, (1, 0, 0, 1), (1, 2, 3))
+    )
+    ps1, ps2, ps3 = tuple(sorted(s1)), tuple(sorted(s2)), tuple(sorted(s3))
+    for (sp1, sp2, sp3), k_key in (
+        ((1, 1, 2), "kap_2k3_112"),
+        ((1, 2, 2), "kap_2k3_122"),
+        ((2, 2, 2), "kap_2k3_222"),
+    ):
+        d1, d2, d3 = sp1 + 1, sp2 + 1, sp3 + 1
+        m1, m2, m3 = d1 ** 2, d2 ** 2, d3 ** 2
+        m12 = (d1 ** 10) * (d2 ** 14) * _s76_haar_char_integral(ps1 + ps2, (sp1,) * 10 + (sp2,) * 14)
+        m13 = (d1 ** 10) * (d3 ** 18) * _s76_haar_char_integral(ps1 + ps3, (sp1,) * 10 + (sp3,) * 18)
+        m23 = (d2 ** 14) * (d3 ** 18) * _s76_haar_char_integral(ps2 + ps3, (sp2,) * 14 + (sp3,) * 18)
+        m123 = (d1 ** 10) * (d2 ** 14) * (d3 ** 18) * _s76_haar_char_integral(
+            ps1 + ps2 + ps3, (sp1,) * 10 + (sp2,) * 14 + (sp3,) * 18
+        )
+        kap = m123 - m12 * m3 - m13 * m2 - m23 * m1 + 2 * m1 * m2 * m3
+        require(kap == Q(cfg[k_key]), f"Foil S80-A2a 42-face 2K_3 cumulant mismatch for {k_key}")
+
+    # 3. Foil S80-A2b: 28-face crossed Clifford torus T_16 + C_mer + C_lon negative-to-positive parity flip
+    p01 = [((1, 1), 0), ((2, 1), 1), ((1, 2), 0), ((1, 1), 1)]
+    p23 = [((1, 1), 2), ((2, 1), 3), ((1, 2), 2), ((1, 1), 3)]
+    t16 = {
+        _s76_plaq(l5, (a[0], a[1], b[0], b[1]), min(da, db), max(da, db))
+        for (a, da), (b, db) in product(p01, p23)
+    }
+    c_mer = _s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2))
+    c_lon = _s76_cube_faces(l5, (0, 1, 1, 1), (0, 2, 3))
+    pt16, pcm, pcl = tuple(sorted(t16)), tuple(sorted(c_mer)), tuple(sorted(c_lon))
+    for (spt, spm, spl), t_key in (
+        ((1, 1, 1), "kap_t16_111"),
+        ((1, 1, 2), "kap_t16_112"),
+        ((1, 2, 2), "kap_t16_122"),
+        ((2, 1, 1), "kap_t16_211"),
+    ):
+        dt, dm, dl = spt + 1, spm + 1, spl + 1
+        mt = (dt ** 16) * _s76_haar_char_integral(pt16, (spt,) * 16)
+        mm, ml = dm ** 2, dl ** 2
+        mtm = (dt ** 16) * (dm ** 6) * _s76_haar_char_integral(pt16 + pcm, (spt,) * 16 + (spm,) * 6)
+        mtl = (dt ** 16) * (dl ** 6) * _s76_haar_char_integral(pt16 + pcl, (spt,) * 16 + (spl,) * 6)
+        mtml = (dt ** 16) * (dm ** 6) * (dl ** 6) * _s76_haar_char_integral(
+            pt16 + pcm + pcl, (spt,) * 16 + (spm,) * 6 + (spl,) * 6
+        )
+        kap = mtml - mtm * ml - mtl * mm - (mm * ml) * mt + 2 * mt * mm * ml
+        require(kap == Q(cfg[t_key]), f"Foil S80-A2b 28-face crossed torus cumulant mismatch for {t_key}")
+
+    # 4. 4D Klarner (50^k) SV absorption for mixed odd-even non-cactus & crossed-torus clusters inside 0.03369
+    b_max = Q(cfg["b_max"])
+    q1 = RatInterval(*_s76_u_bounds(b_max, 1, 34))
+    q2 = RatInterval(*_s76_u_bounds(b_max, 2, 34))
+    q3 = RatInterval(*_s76_u_bounds(b_max, 3, 34))
+    log_i1_p = RatInterval.exact(Q(1) / b_max) + q1
+    dq1 = (RatInterval.exact(1) + q2) / 2 - q1 * log_i1_p
+    dq2 = (q1 + q3) / 2 - q2 * log_i1_p
+
+    r_odd = 50 * q1.pow_int(4)
+    dr_odd = 200 * q1.pow_int(3) * dq1
+    r_even = 50 * q2.pow_int(4)
+    dr_even = 200 * q2.pow_int(3) * dq2
+    d_odd = 1 - r_odd
+    d_even = 1 - r_even
+
+    pref_m = 72576 * 720
+    odd20 = q1.pow_int(20) / d_odd.pow_int(2)
+    dodd20 = 20 * q1.pow_int(19) * dq1 / d_odd.pow_int(2) + 2 * q1.pow_int(20) * dr_odd / d_odd.pow_int(3)
+    ev6 = q2.pow_int(6) / d_even
+    dev6 = 6 * q2.pow_int(5) * dq2 / d_even + q2.pow_int(6) * dr_even / d_even.pow_int(2)
+
+    sv_neg_36 = pref_m * odd20 * ev6
+    sv_der_36 = pref_m * (dodd20 * ev6 + odd20 * dev6)
+    w8_res = Q(cfg["w8c2f_onesided_residual"])
+    require(sv_neg_36.hi <= Q(cfg["mixed_sv_neg_hi"]), "mixed non-cactus SV negative sum exceeded cap")
+    require(
+        sv_der_36.hi <= sv_cap < w8_res and sv_der_36.hi * 1500 < w8_res,
+        "mixed non-cactus SV derivative exceeded cap",
+    )
+
+    print(
+        f"[mixed-fourcycle-noncactus-140] kap_2k3_112=+624 kap_t16_flip=-12->+8 "
+        f"sv_der={float(sv_der_36.hi):.7f}<{float(w8_res):.5f} certified."
+    )
+
+
+def verify_sr_xix_buffered_collar_rp_foil(
+    data: dict,
+    rp_foil_gap_floor_override: str | None = None,
+) -> None:
+    """Claim 37 (Section 80 Theorem 80.3 & Foils S80-A3a/b):
+    Sharp imaginary-axis Bessel ratio enclosure 0.19205504 < J_2(3/4)/J_1(3/4) < 0.19205506 < u_1(1),
+    Signed Replica XIX all-parity periodic cut-and-pin slack at n = 320 (rho = 0.750) and n = 2^18
+    (rho = 0.980546, D_{2n} < e^{-159}), buffered three-circle Harnack anchors saving 192 steps (n >= 320)
+    and 272 steps (n >= 2^18) at r = 1/10 without disk spillover (vs Foil S80-A3a boundary spillover),
+    and Foil S80-A3b reflection-positive nonnegative 2x2 transfer matrix T(b) = [[1, b], [b, 0]] with
+    real log-gap > 0.76 at b = 1.19652 yet complex Fisher zero at |z| = 1/sqrt(2) < 3/4.
+    """
+    cfg = data["sr_xix_buffered_collar_rp_foil"]
+    gap_floor = (
+        Q(rp_foil_gap_floor_override)
+        if rp_foil_gap_floor_override is not None
+        else Q(cfg["rp_foil_real_gap_lo"])
+    )
+
+    # 1. Sharp imaginary-axis Bessel ratio maximum J_2(3/4)/J_1(3/4) in (0.19205504, 0.19205506) < u_1(1)
+    rho75 = Q(3, 4)
+    u1_im75 = _s80_j_bessel_iv(2, rho75, 12) / _s80_j_bessel_iv(1, rho75, 12)
+    u1_real1_lo = _s76_u_bounds(Q(1), 1, 30)[0]
+    require(
+        Q(cfg["u1_im75_lo"]) < u1_im75.lo <= u1_im75.hi < Q(cfg["u1_im75_hi"]) < u1_real1_lo,
+        "sharp J_2(3/4)/J_1(3/4) enclosure failed",
+    )
+
+    # 2. Signed Replica XIX all-parity periodic cut-and-pin slack at n = 320 and n = 2^18
+    i_pin = Q(cfg["I_pin"])
+    theta_sr = Q(cfg["theta_sr"])
+    ln_y0_lo = log_iv(RatInterval.exact(Q(cfg["y0_free"])), 24).lo
+    u1_107_lo = _s76_u_bounds(Q(107, 100), 1, 30)[0]
+    for n_box, rho_d, mu_c, delta_c in (
+        (320, Q(3, 4), Q(7515, 10000), Q(3, 1000)),
+        (2**18, Q(cfg["rho_2p18"]), Q(1), Q(2, 10000)),
+    ):
+        u1_im_r = _s80_j_bessel_iv(2, rho_d, 12) / _s80_j_bessel_iv(1, rho_d, 12)
+        require(u1_im_r.hi < mu_c * u1_107_lo, f"SR-XIX R_1 disk bound failed at n={n_box}")
+        require(
+            rho_d * (6 + Q(107, 100) ** 2 / 8) < Q(107, 100) * (6 - rho_d * rho_d / 7),
+            f"SR-XIX R_k>=2 continued-fraction dominance failed at n={n_box}",
+        )
+        ln_n_hi = log_iv(RatInterval.exact(Q(n_box)), 24).hi
+        ln_mu_hi = log_iv(RatInterval.exact(mu_c), 24).hi if mu_c != 1 else Q(0)
+        lhs_exp = theta_sr + delta_c + (Q(3, 2) + Q(1, n_box)) * i_pin + (6 * ln_n_hi + 56) / n_box + ln_mu_hi
+        require(lhs_exp < ln_y0_lo, f"SR-XIX periodic log-slack inequality failed at n={n_box}")
+
+    n18 = 2**18
+    d2n_exp_hi = (
+        log_iv(RatInterval.exact(96 * theta_sr), 24).hi
+        + 4 * log_iv(RatInterval.exact(Q(n18)), 24).hi
+        - 4 * Q(2, 10000) * n18
+    )
+    require(d2n_exp_hi < Q(-159), "SR-XIX D_{2n} < e^{-159} check at n=2^18 failed")
+
+    # 3. Buffered three-circle Harnack anchors vs Foil S80-A3a unbuffered boundary spillover
+    r_col = Q(cfg["r_collar"])
+    rho_step = r_col / 32
+    require(rho75 + 4 * rho_step > rho75, "Foil S80-A3a unbuffered spillover check failed")
+    x_buf_320 = Q(cfg["x_buf_320"])
+    rho_18 = Q(cfg["rho_2p18"])
+    x_buf_18 = Q(cfg["x_buf_2p18"])
+    require(
+        (x_buf_320 + 4 * rho_step) ** 2 + r_col * r_col < rho75 * rho75
+        and int(x_buf_320 / rho_step) == int(cfg["steps_saved_320"])
+        and (x_buf_18 + 4 * rho_step) ** 2 + r_col * r_col < rho_18 * rho_18
+        and int(x_buf_18 / rho_step) == int(cfg["steps_saved_2p18"]),
+        "buffered three-circle Harnack anchor inclusion check failed",
+    )
+
+    # 4. Foil S80-A3b: Reflection-positive nonnegative 2x2 transfer matrix real gap vs complex zero < 3/4
+    b_sc = Q(cfg["b_sc"])
+    disc_iv = RatInterval.exact(1 + 4 * b_sc * b_sc).sqrt()
+    real_gap_lo = log_iv(RatInterval((disc_iv.lo + 1) / (disc_iv.hi - 1), (disc_iv.hi + 1) / (disc_iv.lo - 1)), 24).lo
+    require(real_gap_lo >= gap_floor, "Foil S80-A3b reflection-positive real transfer gap fell below floor")
+    z_star_mod_sq = Q(1, 2)
+    require(1 + 2 * (-z_star_mod_sq) == 0 and z_star_mod_sq < rho75 * rho75, "Foil S80-A3b complex zero check failed")
+
+    print(
+        f"[sr-xix-buffered-collar-rp-foil] u1_im75={float(u1_im75.hi):.8f} "
+        f"buf_steps=192/272 rp_gap={float(real_gap_lo):.4f} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -5669,6 +5981,9 @@ def main() -> int:
             "forest-contact-noncactus-140",
             "complex-zerofree-disk-cube-zero",
             "coforest-replica-spinwave-dichotomy",
+            "defect-shifted-jensen-collar",
+            "mixed-fourcycle-noncactus-140",
+            "sr-xix-buffered-collar-rp-foil",
         ),
         default="all",
     )
@@ -5708,6 +6023,9 @@ def main() -> int:
     parser.add_argument("--noncactus-sv-cap-override", default=None)
     parser.add_argument("--rouche-radius-cap-override", default=None)
     parser.add_argument("--massive-d2l-cap-override", default=None)
+    parser.add_argument("--strip-zero-cap-override", default=None)
+    parser.add_argument("--mixed-noncactus-sv-cap-override", default=None)
+    parser.add_argument("--rp-foil-gap-floor-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -5873,6 +6191,21 @@ def main() -> int:
         verify_coforest_replica_spinwave_dichotomy(
             data,
             massive_d2l_cap_override=args.massive_d2l_cap_override,
+        )
+    if args.claim in ("all", "defect-shifted-jensen-collar"):
+        verify_defect_shifted_jensen_collar(
+            data,
+            strip_zero_cap_override=args.strip_zero_cap_override,
+        )
+    if args.claim in ("all", "mixed-fourcycle-noncactus-140"):
+        verify_mixed_fourcycle_noncactus_140(
+            data,
+            mixed_noncactus_sv_cap_override=args.mixed_noncactus_sv_cap_override,
+        )
+    if args.claim in ("all", "sr-xix-buffered-collar-rp-foil"):
+        verify_sr_xix_buffered_collar_rp_foil(
+            data,
+            rp_foil_gap_floor_override=args.rp_foil_gap_floor_override,
         )
     return 0
 

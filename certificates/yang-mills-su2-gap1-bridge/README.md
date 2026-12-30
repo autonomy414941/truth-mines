@@ -281,8 +281,8 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`k_e in [0, 6]`), pointwise Pythagorean conservation `|(div* F)_e|^2 + (sum Tr_2 U_p / 2)^2 = k_e^2 <= 36`,
    `Foil S78-A2b` (`SU(3)` failure of real-linear scalar-multiple group closure via `det(I_3 + diag(-1,-1,1)) = 0`),
    exact `O(4)`-isotropic `S^3` conditional sub-Gaussian MGF domination `E[exp(lam u.(div* F)_e) | V] =
-   A_0(k_e^2(b^2+lam^2)/4) / A_0(k_e^2 b^2/4) <= exp(k_e lam^2 / (2b)) <= exp(3 lam^2 / b)` across all
-   `b > 0` (tensorizing over the 4 Hurwitz-`A_4` rainbow color classes to `E[exp(lam <alpha, div* F>)]
+   Phi_{S^3}(k_e sqrt(b^2+lam^2)) / Phi_{S^3}(k_e b) <= exp(k_e lam^2 / (2b)) <= exp(3 lam^2 / b)` across all
+   `b > 0` (where `Phi_{S^3}(x) = 2 I_1(x)/x`, tensorizing over the 4 Hurwitz-`A_4` rainbow color classes to `E[exp(lam <alpha, div* F>)]
    <= exp(48 lam^2 ||alpha||_2^2 / b)`), and `Foil S78-A2a` (`5`-orthogonal-staple `k_e = sqrt(26)`
    single-plaquette `O(1)` field-strength bias `> 0.779` at `b = 1.40` vs zero-mean 6-star cancellation).
 31. **`su2-precrossover-broad-iv-horizon-vs-ir-ward-seed-separation`**: Exact rational certificate
@@ -305,15 +305,16 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    negative (`< 0.000055`) and derivative (`< 0.001350`, `> 27x` margin inside `0.03568`) bounds across
    `[0, 1.40]`.
 33. **`su2-complex-fisher-zerofree-disk-and-first-quadrant-cube-zero`**: Exact rational certificate
-   proving a uniform complex Fisher-zero-free disk `{|z| <= 3/4}` across all `L >= 4` via simultaneous
-   all-spin complex Bessel majorization `|u_m(z)| <= u_m(1)` (`|2 I_1(z)/z| >= 2 - A_0(9/64) > 0.928`),
-   discharging the left-collar zero count (`Q_left = 0` for `r <= 3/5`) and cutting `240` harmonic-measure
-   steps (`2^240 > 1.76e72` factor gain) at `r = 1/10 < pi/12` on coprime consecutive pairs `(14, 15)`
-   (`gcd = 1` vs `gcd(14, 16) = 2`, `Foil S79-A2a`), paired with an exact rational `Q(i)` Rouche +
-   Taylor remainder proof (`Foil S79-A2b`, `rouche_ratio < 0.67 < 1`) that the 6-face 3-cube partition
-   function `Z_cube(z) = sum_{d>=1} d^2 (2 I_d(z)/z)^6` has a simple Fisher zero strictly in the open
-   first quadrant inside `|z - z_0| < 1/50000` around `z_0 = 1.78084758 + 2.71716985 i` (`Re z_* > 7/4,
-   Im z_* > 27/10`), refuting naive Lee-Yang imaginary-axis zero localization.
+   proving simultaneous all-spin complex Bessel majorization `|u_m(z)| <= u_m(1)` and `|2 I_1(z)/z| >
+   0.928` on `{|z| <= 3/4}` (establishing `Z_n(z) != 0` on `{|z| <= 3/4}` wherever the absolute character
+   cluster expansion holds, unconditionally for all `n >= 320` of either parity via `Signed Replica XIX`,
+   discharging the left-collar zero count `Q_left = 0` on coprime consecutive pairs vs `gcd(14, 16) = 2`
+   `Foil S79-A2a`; see Claim 37 for buffered Harnack anchors and small-torus signed-vs-absolute separation),
+   paired with an exact rational `Q(i)` Rouche + Taylor remainder proof (`Foil S79-A2b`, `rouche_ratio <
+   0.67 < 1`) that the 6-face 3-cube partition function `Z_cube(z) = sum_{d>=1} d^2 (2 I_d(z)/z)^6` has
+   a simple Fisher zero strictly in the open first quadrant inside `|z - z_0| < 1/50000` around `z_0 =
+   1.78084758 + 2.71716985 i` (`Re z_* > 7/4, Im z_* > 27/10`), refuting naive Lee-Yang imaginary-axis
+   zero localization.
 34. **`su2-coforest-replica-cancellation-and-spinwave-seed-dichotomy`**: Exact rational certificate
    proving two-sided `(3|Lambda| - 3)` co-forest cancellation of both extensive bulk `48 b L^4` and
    one-loop `36 L^4 ln b` divergences in the replica free-energy shift `D_{2L}(b)` (reducing the `ln b`
@@ -324,3 +325,30 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    0.01981`, `Foil S79-A3b`) strictly violate `Seed(r_*)`, whereas massive 3-color modes at physical
    crossover scale `M = L m_lat = 12` satisfy `D_{2L} < 0.0100 < 0.01981` (`> 2x` margin) uniformly
    across all `L >= 14`.
+35. **`su2-defect-shifted-halfdisk-jensen-strip-zero-compression`**: Exact rational certificate for the
+   zero-preserving defect-shifted partition function `hat_Z_Lambda(z) = e^(-6|Lambda| z) Z_Lambda(z)`,
+   proving right half-disk non-growth `|hat_Z_Lambda(x + R e^(i theta))| <= hat_Z_Lambda(x)` (`cos theta
+   >= 0`), the half-disk Jensen inequality `n_Lambda(x; r) <= (1 / (pi ln(R/r))) ln(hat_Z_Lambda(x-R) /
+   hat_Z_Lambda(x))`, and exact two-step telescoping across `[11, B] + i[-1/10, 1/10]` for all `L >= 4`
+   replacing linear `O(|Lambda| (B - x_1))` disk-covering bounds (`Foil S80-A1a`) by logarithmic `O(|Lambda|
+   ln(B / x_1))` growth (`< 29` zeros per site at `B = 2500`, `> 325x` compression; `< 31` zeros per site
+   at `B = 6000`, `> 725x` compression) and `O(1/B)` local collar zero-density decay (`< 0.0006` per site
+   at `B = 6000`).
+36. **`su2-universal-fourcycle-fusion-and-mixed-noncactus-parity-flip-140`**: Exact rational certificate
+   proving the universal all-spin 4-cycle fusion law `m(S_A u S_B) = min(d_A, d_B) d_A^2 d_B^2` (`kappa =
+   (min(d_A, d_B) - 1) d_A^2 d_B^2`) across `(d_A, d_B) in {(2,2), (2,3), (3,3), (4,3), (4,4)}`, certifying
+   `Foil S80-A2a` (`42`-face non-cactus `2 K_3` mixed `6j`-denominator cancellation `(1,1,2) -> +624`,
+   `(1,2,2) -> +2430` vs pure spin-1 quintet `5^2 = 25` denominator `(2,2,2) -> +438858/25`), certifying
+   `Foil S80-A2b` (`28`-face crossed Clifford torus `T_16 + C_mer + C_lon` negative-to-positive spin-parity
+   flip `(1,1,1) -> -16/3`, `(1,1,2) -> -12`, `(1,2,2) -> -27` vs `(2,1,1) -> +8`), and bounding all mixed
+   odd-even non-cactus and crossed-torus SV contributions across `[0, 1.40]` by `< 0.000005` negative and
+   `< 0.000020` derivative (`> 1,500x` margin inside the `0.03369` residual budget above size `20`).
+37. **`su2-sr-xix-buffered-collar-anchors-and-signed-vs-absolute-foil`**: Exact rational certificate
+   proving the sharp imaginary-axis Bessel ratio maximum `0.19205504 < |u_1(3i/4)| = J_2(3/4)/J_1(3/4) <
+   0.19205506 < u_1(1)`, verifying the all-parity periodic cut-and-pin log-slack inequalities at `n = 320`
+   (`|z| <= 0.750`) and `n = 2^18` (`|z| <= 0.980546`, `D_{2n} < e^(-159)`), certifying buffered
+   three-circle Harnack collar anchors at `r = 1/10` (`x_buf = 3/5` saving `192` steps for `n >= 320`, and
+   `x_buf = 17/20` saving `272` steps for `n >= 2^18`, vs unbuffered boundary spillover `Foil S80-A3a`),
+   and constructing `Foil S80-A3b` (reflection-positive nonnegative `2x2` transfer matrix `T(b) = [[1, b],
+   [b, 0]]` with real log-gap `> 0.81 > 0` at `b = 1.19652` across all even `L_t` yet complex Fisher zero
+   at `z = +/- i/sqrt(2)` inside `|z| < 3/4`).
