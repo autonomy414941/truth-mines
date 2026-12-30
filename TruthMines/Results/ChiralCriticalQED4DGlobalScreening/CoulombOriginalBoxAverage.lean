@@ -24,24 +24,17 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
-def coulombMaxwellMeasure (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
-    (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M)))
-    (c : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α)) (e₀ : ℝ) :
-    Measure (twoCutCoulomb (L := L) α M) :=
-  ((fullHalfCoulombHaar α M hL hM b c).restrict (coulombDomain α M e₀)).withDensity
-    (fun B ↦ ENNReal.ofReal (Real.exp (-maxwellAction B.val)))
-
 theorem coulombMaxwellMeasure_split (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M)))
     (c : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α)) :
     ∃ k : NNReal, 0<k ∧ ∀ (e₀ : ℝ), 0<e₀ →
       Measure.map (coulombSplitEquiv α M hL hM) (coulombMaxwellMeasure α M hL hM b c e₀) =
-        k • ((volume : Measure (TransverseDirection α→ℝ)).restrict (transverseHarmonicBox α e₀)).prod
+        k • ((volume : Measure (TransverseDirection α→ℝ)).restrict (transverseHarmonicBox (L := L) α e₀)).prod
           (residualMaxwellMeasure α M hL hM c e₀) := by
   obtain ⟨k,hk,hmap⟩ := coulombSplit_map_restricted α M hL hM b c
   refine ⟨k,hk,?_⟩
   intro e₀ he
-  let T := (coulombSplitEquiv α M hL hM).toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+  let T := (coulombSplitContinuousEquiv α M hL hM).toHomeomorph.toMeasurableEquiv
   let μ := (fullHalfCoulombHaar α M hL hM b c).restrict (coulombDomain α M e₀)
   let f (z : CoulombResidualSpace α M hL hM) :=
     ENNReal.ofReal (Real.exp (-maxwellAction (residualField α M hL hM z)))
@@ -59,10 +52,14 @@ theorem coulombMaxwellMeasure_split (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM :
   have ht := map_restrict_withDensity_equiv T μ (Set.univ : Set (CoulombSplitSpace α M hL hM))
     MeasurableSet.univ (fun z ↦ f z.2)
   simp only [Set.preimage_univ,Measure.restrict_univ] at ht
-  change Measure.map T (μ.withDensity _) = _
+  change Measure.map T (μ.withDensity ((fun z : CoulombSplitSpace α M hL hM ↦ f z.2)∘T)) = _
   rw [ht]
   change ((Measure.map (coulombSplitEquiv α M hL hM) μ).withDensity (fun z ↦ f z.2)) = _
-  rw [hmap e₀ he,Measure.withDensity_smul_measure,← Measure.prod_withDensity_right hf]
+  rw [hmap e₀ he]
+  change (((k : ℝ≥0∞) • ((volume : Measure (TransverseDirection α→ℝ)).restrict
+    (transverseHarmonicBox (L := L) α e₀)).prod ((residualBaseHaar α M hL hM c).restrict
+      (residualDomain α M hL hM e₀))).withDensity (fun z : CoulombSplitSpace α M hL hM ↦ f z.2))=_
+  rw [withDensity_smul_measure,← prod_withDensity_right hf]
   rfl
 
 theorem transversePhysicalNormalizedAngleAverage (α : Fin 4) (e₀ : ℝ) (he : 0<e₀)
@@ -84,9 +81,13 @@ theorem transversePhysicalNormalizedAngleAverage (α : Fin 4) (e₀ : ℝ) (he :
   have h := normalizedBox_dilate T hT e₀ he
   simp_rw [heq] at h
   change (∫ x, f (fun i ↦ e₀*x i) ∂Measure.pi (fun i ↦ normalizedInterval (T i))) = _
-  rw [← integral_map (continuous_pi fun i ↦ continuous_const.mul (continuous_apply i)).measurable.aemeasurable
-    hf.aestronglyMeasurable,h]
-  letI : Nonempty (TransverseDirection α) := ⟨⟨if α=0 then 1 else 0,by split_ifs <;> simp_all⟩⟩
+  have hm : Measurable (fun x : TransverseDirection α→ℝ ↦ fun i ↦ e₀*x i) :=
+    (continuous_pi fun i ↦ continuous_const.mul (continuous_apply i)).measurable
+  rw [← integral_map hm.aemeasurable hf.aestronglyMeasurable,h]
+  have : Nonempty (TransverseDirection α) := ⟨⟨if α=0 then 1 else 0,by
+    split_ifs with h
+    · simp [h]
+    · exact Ne.symm h⟩⟩
   have hm (i : TransverseDirection α) : 0<L i.val := Nat.pos_of_ne_zero (NeZero.ne _)
   have hperiod (i : TransverseDirection α) (x : TransverseDirection α→ℝ) :
       f (x+(fun j ↦ if j=i then P i else 0))=f x := hp i x
@@ -95,7 +96,6 @@ theorem transversePhysicalNormalizedAngleAverage (α : Fin 4) (e₀ : ℝ) (he :
     unfold P
     have hn : (L i.val:ℝ)≠0 := by exact_mod_cast NeZero.ne (L i.val)
     field_simp
-    ring
   simp_rw [hn,normalizedInterval_eq_fullAngleMeasure] at H
   exact H.symm
 
@@ -107,8 +107,8 @@ theorem coulombOriginalBoxAverage (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2
     (c : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α)) (e₀ : ℝ) (he : 0<e₀) :
     ∃ k : ℝ, 0<k ∧ ∀
       (f : CoulombResidualSpace α M hL hM → (TransverseDirection α→ℝ)→ℂ)
-      (hf : Continuous (Function.uncurry f)) (C : ℝ) (hC : ∀ z θ, ‖f z θ‖≤C)
-      (hp : ∀ z i x, f z (x+transverseAngleShift i (2*Real.pi/(L i.val:ℝ)))=f z x),
+      (_hf : Continuous (Function.uncurry f)) (C : ℝ) (_hC : ∀ z θ, ‖f z θ‖≤C)
+      (_hp : ∀ z i x, f z (x+transverseAngleShift i (2*Real.pi/(L i.val:ℝ)))=f z x),
       (∫ B, f ((coulombSplitEquiv α M hL hM B).2)
         (fun i ↦ e₀*(coulombSplitEquiv α M hL hM B).1 i) ∂coulombMaxwellMeasure α M hL hM b c e₀) =
         (k : ℂ)*(∫ z, ∫ θ, f z θ ∂fullAngleProduct (TransverseDirection α)
@@ -127,7 +127,7 @@ theorem coulombOriginalBoxAverage (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2
     normalizedInterval_probability _ (hT i)
   have : IsProbabilityMeasure ν := by unfold ν; infer_instance
   have : IsFiniteMeasure μ := residualMaxwellMeasure_finite α M hL hM b c e₀ he
-  let S := (coulombSplitEquiv α M hL hM).toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+  let S := (coulombSplitContinuousEquiv α M hL hM).toHomeomorph.toMeasurableEquiv
   let G (z : CoulombSplitSpace α M hL hM) := f z.2 (fun i ↦ e₀*z.1 i)
   have hG : Continuous G := hf.comp (continuous_snd.prodMk (continuous_pi fun i ↦
     continuous_const.mul ((continuous_apply i).comp continuous_fst)))
@@ -137,9 +137,11 @@ theorem coulombOriginalBoxAverage (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2
   rw [← integral_map_equiv S G]
   change (∫ w, G w ∂Measure.map (coulombSplitEquiv α M hL hM) (coulombMaxwellMeasure α M hL hM b c e₀))=_
   rw [hmap e₀ he]
-  have hbox : (volume : Measure (TransverseDirection α→ℝ)).restrict (transverseHarmonicBox α e₀) =
+  have hbox : (volume : Measure (TransverseDirection α→ℝ)).restrict (transverseHarmonicBox (L := L) α e₀) =
       V • ν := normalizedBox_mass T hT
-  rw [hbox,Measure.prod_smul_left,smul_smul,integral_smul_measure,ENNReal.toReal_mul,Complex.real_smul]
+  rw [hbox,Measure.prod_smul_left]
+  change (∫ w,G w ∂((k : ℝ≥0∞) • V • (ν.prod μ)))=_
+  rw [smul_smul,integral_smul_measure,ENNReal.toReal_mul,ENNReal.coe_toReal,Complex.real_smul]
   congr 1
   rw [integral_prod_symm G hGi]
   apply integral_congr_ae

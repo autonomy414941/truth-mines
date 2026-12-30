@@ -22,6 +22,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem torusPlaquetteConfigZ4_add_gradient (A : NoncompactGaugeConfig L) (χ : Site4D L→ℝ) :
     torusPlaquetteConfigZ4 (A+gaugeGradient χ)=torusPlaquetteConfigZ4 A := by
   funext x μ ν
@@ -32,6 +33,7 @@ def osPlaquetteObservable (α : Fin 4) (Φ : PlaquetteConfigZ4→ℂ)
     (A : NoncompactGaugeConfig L) : ℂ :=
   Φ (torusPlaquetteConfigZ4 A)*star (Φ (reflectPlaquetteConfigZ4 α (torusPlaquetteConfigZ4 A)))
 
+omit [∀ μ, NeZero (L μ)] in
 theorem continuous_osPlaquetteObservable (α : Fin 4) (Φ : PlaquetteConfigZ4→ℂ)
     (hΦ : Continuous Φ) : Continuous (osPlaquetteObservable (L := L) α Φ) := by
   have hR : Continuous (reflectPlaquetteConfigZ4 α) := by
@@ -46,6 +48,7 @@ theorem continuous_osPlaquetteObservable (α : Fin 4) (Φ : PlaquetteConfigZ4→
   exact (hΦ.comp continuous_torusPlaquetteConfigZ4).mul
     (continuous_star.comp (hΦ.comp (hR.comp continuous_torusPlaquetteConfigZ4)))
 
+omit [∀ μ, NeZero (L μ)] in
 theorem osPlaquetteObservable_bound (α : Fin 4) (Φ : PlaquetteConfigZ4→ℂ)
     (C : ℝ) (hC : ∀ F, ‖Φ F‖≤C) (A : NoncompactGaugeConfig L) :
     ‖osPlaquetteObservable α Φ A‖≤C*C := by
@@ -78,7 +81,9 @@ theorem originalFermionOS (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
   rw [heq]
   have h := hRP.2 supp Φ hΦ hupper
   change 0≤(∫ B, osPlaquetteObservable α Φ B.val * W (periodicLinks e₀ B.val)
-    ∂coulombMaxwellMeasure α M hL hM b c e₀).re ∧ _ at h
+    ∂coulombMaxwellMeasure α M hL hM b c e₀).re ∧
+    (∫ B, osPlaquetteObservable α Φ B.val * W (periodicLinks e₀ B.val)
+      ∂coulombMaxwellMeasure α M hL hM b c e₀).im=0 at h
   simp only [Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,add_zero]
   exact ⟨mul_nonneg hk.le h.1,by rw [h.2,mul_zero]⟩
 
@@ -86,13 +91,15 @@ theorem originalMaxwell_integral_im (e₀ ξ : ℝ) (F : NoncompactGaugeConfig L
     (hI : Integrable F (originalMaxwellMeasure e₀ ξ)) :
     (∫ A, F A ∂originalMaxwellMeasure e₀ ξ).im =
       ∫ A in zeroModeDomain L e₀, freeMaxwellBoltzmannWeight L ξ A*(F A).im := by
-  rw [← MeasureTheory.integral_im hI]
+  change RCLike.im (∫ A, F A ∂originalMaxwellMeasure e₀ ξ) = _
+  rw [← integral_im hI]
   unfold originalMaxwellMeasure
   rw [integral_withDensity_eq_integral_toReal_smul
     (continuous_freeMaxwellBoltzmannWeight ξ).measurable.ennreal_ofReal
     (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun A ↦ by
+    dsimp only
     rw [ENNReal.toReal_ofReal (by unfold freeMaxwellBoltzmannWeight; positivity)]
     rfl
 

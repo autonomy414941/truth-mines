@@ -24,17 +24,20 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
-theorem originalMaxwellMeasure_harmonicChart (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0<ξ) :
-    ∃ (a : MeanZeroModeIndex L→ℝ)
-      (b : OrthonormalBasis (MeanZeroModeIndex L) ℝ (meanZeroLinkEuclidean L))
-      (k : ℝ≥0∞), (∀ i, 0<a i) ∧ 0<k ∧ k<∞ ∧
+theorem originalMaxwellMeasure_harmonicChart_of_modes (e₀ ξ : ℝ)
+    (a : MeanZeroModeIndex L→ℝ) (ha : ∀ i, 0<a i)
+    (b : OrthonormalBasis (MeanZeroModeIndex L) ℝ (meanZeroLinkEuclidean L))
+    (hQ : ∀ y, maxwellAction (WithLp.ofLp (b.repr.symm (WithLp.toLp 2 y) : LinkEuclidean L)) +
+        gaugeFixingAction ξ (WithLp.ofLp (b.repr.symm (WithLp.toLp 2 y) : LinkEuclidean L)) =
+          ∑ i, a i*y i^2) :
+    ∃ k : ℝ≥0∞, 0<k ∧ k<∞ ∧
       Measure.map (maxwellModeChart b).symm (originalMaxwellMeasure (L := L) e₀ ξ) =
         k • ((volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)).prod
           (Measure.pi fun i ↦ normalModeMeasure (a i)) := by
-  obtain ⟨a,b,ha,hQ⟩ := meanZeroMaxwell_positive_modes (L := L) ξ hξ
   obtain ⟨c,hc,hmap⟩ := maxwellModeChart_volume b
-  refine ⟨a,b,(c:ℝ≥0∞)*ENNReal.ofReal (∏ i, normalModeMass (a i)),ha,?_ ,?_,?_⟩
-  · exact mul_pos (ENNReal.coe_pos.mpr hc) (ENNReal.ofReal_pos.mpr (Finset.prod_pos fun i _ ↦ normalModeMass_pos _))
+  refine ⟨(c:ℝ≥0∞)*ENNReal.ofReal (∏ i, normalModeMass (a i)),?_ ,?_,?_⟩
+  · exact pos_iff_ne_zero.mpr (mul_ne_zero (ENNReal.coe_ne_zero.mpr hc.ne')
+      (ENNReal.ofReal_pos.mpr (Finset.prod_pos fun i _ ↦ normalModeMass_pos _)).ne')
   · exact ENNReal.mul_lt_top ENNReal.coe_lt_top ENNReal.ofReal_lt_top
   let T := (maxwellModeChart b).symm.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
   let E : Set (MaxwellChartSpace L) := harmonicBox L e₀ ×ˢ Set.univ
@@ -58,18 +61,33 @@ theorem originalMaxwellMeasure_harmonicChart (e₀ ξ : ℝ) (he : 0<e₀) (hξ 
   simp_rw [hW]
   rw [hD]
   change Measure.map T ((volume.restrict (T ⁻¹' E)).withDensity _) = _
+  change Measure.map T ((volume.restrict (T ⁻¹' E)).withDensity
+    ((fun z : MaxwellChartSpace L ↦ f z.2)∘T))=_
   rw [map_restrict_withDensity_equiv T volume E hE (fun z ↦ f z.2)]
   change ((Measure.map (maxwellModeChart b).symm volume).restrict E).withDensity _ = _
-  rw [hmap,Measure.restrict_smul,Measure.withDensity_smul_measure]
+  rw [hmap,Measure.restrict_smul]
+  change (((c:ℝ≥0∞) • (volume : Measure (MaxwellChartSpace L)).restrict E).withDensity (fun z ↦ f z.2))=_
+  rw [withDensity_smul_measure]
   have heq : (volume : Measure (MaxwellChartSpace L)).restrict E =
       ((volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)).prod
         (volume : Measure (MeanZeroModeIndex L→ℝ)) := by
     change ((volume : Measure (Fin 4→ℝ)).prod
       (volume : Measure (MeanZeroModeIndex L→ℝ))).restrict (harmonicBox L e₀×ˢ Set.univ)=_
     rw [← Measure.prod_restrict,Measure.restrict_univ]
-  rw [heq,← Measure.prod_withDensity_right hf]
+  rw [heq,← prod_withDensity_right hf]
   unfold f
   rw [diagonalModeDensity a ha,Measure.prod_smul_right,smul_smul]
+
+theorem originalMaxwellMeasure_harmonicChart (e₀ ξ : ℝ) (_he : 0<e₀) (hξ : 0<ξ) :
+    ∃ (a : MeanZeroModeIndex L→ℝ)
+      (b : OrthonormalBasis (MeanZeroModeIndex L) ℝ (meanZeroLinkEuclidean L))
+      (k : ℝ≥0∞), (∀ i, 0<a i) ∧ 0<k ∧ k<∞ ∧
+      Measure.map (maxwellModeChart b).symm (originalMaxwellMeasure (L := L) e₀ ξ) =
+        k • ((volume : Measure (Fin 4→ℝ)).restrict (harmonicBox L e₀)).prod
+          (Measure.pi fun i ↦ normalModeMeasure (a i)) := by
+  obtain ⟨a,b,ha,hQ⟩ := meanZeroMaxwell_positive_modes (L := L) ξ hξ
+  obtain ⟨k,hk,hkf,hmap⟩ := originalMaxwellMeasure_harmonicChart_of_modes e₀ ξ a ha b hQ
+  exact ⟨a,b,k,ha,hk,hkf,hmap⟩
 
 theorem originalMaxwell_harmonicShift_integral (e₀ ξ : ℝ) (he : 0<e₀) (hξ : 0<ξ)
     (F : NoncompactGaugeConfig L→ℂ) (hF : Continuous F) (C : ℝ) (hC : ∀ A, ‖F A‖≤C)
@@ -116,9 +134,10 @@ theorem originalMaxwell_harmonicShift_integral (e₀ ξ : ℝ) (he : 0<e₀) (h�
       unfold p
       simp only [maxwellModeChart_apply,map_add]
       rw [show harmonicEmbedding L x+harmonicEmbedding L
-        (harmonicCoordShift i (2*Real.pi/(e₀*(L i:ℝ)))) + _ =
-        (harmonicEmbedding L x+_) + harmonicEmbedding L
-        (harmonicCoordShift i (2*Real.pi/(e₀*(L i:ℝ)))) by abel,hper]
+        (harmonicCoordShift i (2*Real.pi/(e₀*(L i:ℝ)))) +
+          WithLp.ofLp (b.repr.symm (WithLp.toLp 2 y) : LinkEuclidean L) =
+        (harmonicEmbedding L x+WithLp.ofLp (b.repr.symm (WithLp.toLp 2 y) : LinkEuclidean L)) +
+          harmonicEmbedding L (harmonicCoordShift i (2*Real.pi/(e₀*(L i:ℝ)))) by abel,hper]
     have hpos (i : Fin 4) : 0<2*Real.pi/(e₀*(L i:ℝ)) :=
       div_pos (mul_pos two_pos Real.pi_pos) (mul_pos he (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne _))))
     have hshift (x : Fin 4→ℝ) : Q (x,y)=p (x+c) := by

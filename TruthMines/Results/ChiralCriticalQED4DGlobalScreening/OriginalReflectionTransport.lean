@@ -24,6 +24,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem harmonicAngleShift_eq_embedding (i : Fin 4) (e₀ θ : ℝ) :
     harmonicAngleShift (L := L) i e₀ θ =
       harmonicEmbedding L (harmonicCoordShift i (θ/(e₀*(L i:ℝ)))) := by

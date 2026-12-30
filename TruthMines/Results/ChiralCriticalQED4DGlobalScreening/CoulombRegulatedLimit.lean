@@ -96,6 +96,7 @@ theorem fullRawRegulatedMaxwell_tendsto (α : Fin 4) (M : ℕ) (hL : L α=2*M) (
       (commonHarmonicMass_pos (L := L) α n).le,Complex.real_smul]
     have hz : (((k:ℝ)*commonHarmonicMass (L := L) α n : ℝ):ℂ)≠0 :=
       Complex.ofReal_ne_zero.mpr (mul_ne_zero (NNReal.coe_ne_zero.mpr hk.ne') (commonHarmonicMass_pos α n).ne')
+    simp only [ENNReal.coe_toReal]
     rw [← mul_assoc,inv_mul_cancel₀ hz,one_mul]
     change (∫ w, G w ∂ρ.prod R)=_
     rw [integral_prod_symm G hGi]
@@ -109,12 +110,16 @@ theorem fullRawRegulatedMaxwell_tendsto (α : Fin 4) (M : ℕ) (hL : L α=2*M) (
       · exact (hf.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
     simp_rw [hin]
     unfold R residualRegulatedMeasure
-    rw [integral_withDensity_eq_integral_toReal_smul
-      (Real.continuous_exp.comp ((continuous_rawResidualSquare α M hL hM).neg.div_const _)).measurable.ennreal_ofReal]
-    · apply integral_congr_ae
-      exact Filter.Eventually.of_forall fun z ↦ by
-        rw [ENNReal.toReal_ofReal (Real.exp_nonneg _),Complex.real_smul]
-    · exact Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top
+    have hg : Measurable (fun z : CoulombResidualSpace α M hL hM ↦
+          ENNReal.ofReal (Real.exp (-rawResidualSquare α M hL hM z/((n+1:ℕ):ℝ)))) :=
+      (Real.continuous_exp.comp ((continuous_rawResidualSquare α M hL hM).neg.div_const _)).measurable.ennreal_ofReal
+    rw [integral_withDensity_eq_integral_toReal_smul hg
+      (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun z ↦ by
+      change (ENNReal.ofReal (Real.exp (-rawResidualSquare α M hL hM z/((n+1:ℕ):ℝ)))).toReal •
+        (∫ θ,f z θ ∂spreadingModeMeasure a' n) = _
+      rw [ENNReal.toReal_ofReal (Real.exp_nonneg _),Complex.real_smul]
   simp_rw [heq]
   exact harmonicRegulator_dominated_limit μ a' ha' (rawResidualSquare α M hL hM)
     (continuous_rawResidualSquare α M hL hM) (rawResidualSquare_nonneg α M hL hM)

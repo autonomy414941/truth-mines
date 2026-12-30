@@ -32,13 +32,15 @@ theorem originalMaxwell_integral_re (e₀ ξ : ℝ) (F : NoncompactGaugeConfig L
     (hI : Integrable F (originalMaxwellMeasure e₀ ξ)) :
     (∫ A, F A ∂originalMaxwellMeasure e₀ ξ).re =
       ∫ A in zeroModeDomain L e₀, freeMaxwellBoltzmannWeight L ξ A*(F A).re := by
-  rw [← MeasureTheory.integral_re hI]
+  change RCLike.re (∫ A, F A ∂originalMaxwellMeasure e₀ ξ) = _
+  rw [← integral_re hI]
   unfold originalMaxwellMeasure
   rw [integral_withDensity_eq_integral_toReal_smul
     (continuous_freeMaxwellBoltzmannWeight ξ).measurable.ennreal_ofReal
     (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun A ↦ by
+    dsimp only
     rw [ENNReal.toReal_ofReal (by unfold freeMaxwellBoltzmannWeight; positivity)]
     rfl
 

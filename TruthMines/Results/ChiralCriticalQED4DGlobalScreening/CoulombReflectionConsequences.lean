@@ -25,6 +25,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem torusPlaquetteConfigZ4_add_harmonic (A : NoncompactGaugeConfig L) (c : Fin 4→ℝ) :
     torusPlaquetteConfigZ4 (A+harmonicEmbedding L c)=torusPlaquetteConfigZ4 A := by
   funext x μ ν
@@ -105,15 +106,15 @@ theorem coulombReflectionEstimates (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 
       exact (actualRegulatedHalfPairing_CS α M hL hM ac hac c hQc N r cut leftEnabled rightEnabled freq
         (μ n) e₀ h (axisReflectReal α h) A hA _ _ continuous_const continuous_const 1 1 zero_le_one zero_le_one
         (fun _ ↦ by simp) (fun _ ↦ by simp)).2
-    have h := normalized_reflection_CS_tendsto s hs P X Y hCS _ _ _
+    have hCSlim := normalized_reflection_CS_tendsto s hs P X Y hCS _ _ _
       (hconst h) (hconst (reflectionFold α M true h)) (hconst (reflectionFold α M false h))
     simp only [← Complex.ofReal_inv,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr hl.le),
-      Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero] at h
+      Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero] at hCSlim
     have heq : 0<l⁻¹^2 := sq_pos_of_pos (inv_pos.mpr hl)
     have heq' : l⁻¹^2 * ‖coulombShiftedFermionIntegral α M hL hM b c e₀ W h‖^2 ≤
       l⁻¹^2*((coulombShiftedFermionIntegral α M hL hM b c e₀ W (reflectionFold α M true h)).re*
         (coulombShiftedFermionIntegral α M hL hM b c e₀ W (reflectionFold α M false h)).re) := by
-      convert h using 1 <;> ring
+      convert hCSlim using 1 <;> ring
     exact le_of_mul_le_mul_left heq' heq
   · intro supp Φ hΦ hupper
     let F := positiveHalfCylinderAmplitude α M hL hM Φ

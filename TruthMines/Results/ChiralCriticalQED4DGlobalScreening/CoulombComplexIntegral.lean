@@ -67,7 +67,10 @@ theorem originalMaxwellMeasure_coulombMap (α : Fin 4) (M : ℕ) (hL : L α=2*M)
     continuous_subtype_val).neg).measurable.ennreal_ofReal
   have hg : Measurable g := by
     unfold g divergenceWeight
-    fun_prop
+    apply Measurable.ennreal_ofReal
+    apply Continuous.measurable
+    exact Real.continuous_exp.comp ((continuous_const.mul
+      (continuous_finsetSum _ fun x _ ↦ ((continuous_apply x).comp continuous_subtype_val).pow 2)).neg)
   have hW (A : NoncompactGaugeConfig L) : ENNReal.ofReal (freeMaxwellBoltzmannWeight L ξ A) =
       f (T A).1*g (T A).2 := by
     have he := coulombDivergenceWeight_split α M ξ ((coulombDivergenceChart α M).symm A)
@@ -79,10 +82,13 @@ theorem originalMaxwellMeasure_coulombMap (α : Fin 4) (M : ℕ) (hL : L α=2*M)
   have ht := map_restrict_withDensity_equiv T μ (Set.univ : Set (CoulombDivergenceSpace L α M))
     MeasurableSet.univ (fun z ↦ f z.1*g z.2)
   simp only [Set.preimage_univ,Measure.restrict_univ] at ht
-  change Measure.map T (μ.withDensity _) = _
+  change Measure.map T (μ.withDensity ((fun z : CoulombDivergenceSpace L α M ↦ f z.1*g z.2)∘T)) = _
   rw [ht]
   change ((Measure.map (coulombDivergenceChart α M).symm μ).withDensity _)=_
-  rw [hmap,Measure.withDensity_smul_measure,← Measure.prod_withDensity hf hg]
+  rw [hmap]
+  change (((k : ℝ≥0∞) • (μB.restrict (coulombDomain α M e₀)).prod μD).withDensity
+    (fun z ↦ f z.1*g z.2))=_
+  rw [withDensity_smul_measure,← prod_withDensity hf hg]
   rfl
 
 theorem originalMaxwellMeasure_coulombIntegral (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
@@ -111,17 +117,24 @@ theorem originalMaxwellMeasure_coulombIntegral (α : Fin 4) (M : ℕ) (hL : L α
   have heq (A : NoncompactGaugeConfig L) : F A=H (T A) := by
     have h := coulombDivergenceChart_apply α M ((coulombDivergenceChart α M).symm A)
     rw [LinearEquiv.apply_symm_apply] at h
-    rw [h,hG]
-    rfl
-  simp_rw [heq]
-  rw [← integral_map_equiv T H]
+    change F A=F ((coulombDivergenceChart α M).symm A).1.val
+    calc
+      _ = F (_+gaugeGradient _) := congrArg F h
+      _ = _ := hG _ _
+  have hFeq : (∫ A,F A ∂originalMaxwellMeasure e₀ ξ)=∫ z,H z ∂Measure.map T (originalMaxwellMeasure e₀ ξ) := by
+    rw [integral_map_equiv T H]
+    exact integral_congr_ae (Filter.Eventually.of_forall heq)
+  rw [hFeq]
   change (∫ z, H z ∂Measure.map (coulombDivergenceChart α M).symm (originalMaxwellMeasure e₀ ξ))=_
-  rw [hmap ξ,integral_smul_measure,Complex.real_smul,integral_prod H hH]
+  rw [hmap ξ]
+  change (∫ z,H z ∂((k:ℝ≥0∞) • (μ.prod ν)))=_
+  rw [integral_smul_measure,ENNReal.coe_toReal,Complex.real_smul,integral_prod H hH]
   simp only [H,integral_const,Complex.real_smul,Measure.real]
   rw [integral_const_mul]
   simp
   ring
 
+omit [∀ μ, NeZero (L μ)] in
 theorem periodicLinks_gradient (e₀ : ℝ) (A : NoncompactGaugeConfig L) (χ : Site4D L→ℝ) :
     periodicLinks e₀ (A+gaugeGradient χ) = sitePhaseLinks (siteGaugePhase e₀ χ) (periodicLinks e₀ A) := by
   funext p

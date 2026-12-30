@@ -45,6 +45,7 @@ theorem fullRawRegulatedMaxwell_integral (α : Fin 4) (M : ℕ) (hL : L α=2*M) 
   rw [integral_withDensity_eq_integral_toReal_smul hf]
   · apply integral_congr_ae
     exact Filter.Eventually.of_forall fun d ↦ by
+      dsimp only
       rw [ENNReal.toReal_ofReal (Real.exp_nonneg _),Complex.real_smul]
   · exact Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top
 
@@ -60,7 +61,6 @@ theorem splitField_periodicLinks (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2�
   have heq : (fun i : TransverseDirection α ↦ e₀*z.1 i/e₀)=z.1 := by
     funext i
     field_simp
-    ring
   rw [heq]
   abel
 
@@ -76,18 +76,18 @@ theorem physicalRegulatedReflection_tendsto_original (α : Fin 4) (M : ℕ) (hL 
     (hQc : ∀ y, axialGradientEnergy α (crossingModeChart α c y).val=∑ i, ac i*y i^2)
     (e₀ : ℝ) (he : 0<e₀) :
     ∃ (k l : ℝ), 0<k ∧ 0<l ∧ ∀ (h : NoncompactGaugeConfig L)
-      (W : (Link4D L→ℂ)→ℂ) (hW : Continuous W) (CW : ℝ) (hCW : 0≤CW)
-      (hWb : ∀ U∈unitLinkSpace L, ‖W U‖≤CW)
-      (hpoly : ∀ A, (fun θ ↦ W (transverseAngleLinks α e₀ A θ)) ∈ harmonicPolynomialSpace)
-      (hper : ∀ A i θ, W (transverseAngleLinks α e₀ A (θ+transverseAngleShift i (2*Real.pi/(L i.val:ℝ)))) =
+      (W : (Link4D L→ℂ)→ℂ) (_hW : Continuous W) (CW : ℝ) (_hCW : 0≤CW)
+      (_hWb : ∀ U∈unitLinkSpace L, ‖W U‖≤CW)
+      (_hpoly : ∀ A, (fun θ ↦ W (transverseAngleLinks α e₀ A θ)) ∈ harmonicPolynomialSpace)
+      (_hper : ∀ A i θ, W (transverseAngleLinks α e₀ A (θ+transverseAngleShift i (2*Real.pi/(L i.val:ℝ)))) =
         W (transverseAngleLinks α e₀ A θ))
-      (O : NoncompactGaugeConfig L→ℂ) (hO : Continuous O)
-      (CO : ℝ) (hCO : 0≤CO) (hOb : ∀ A, ‖O A‖≤CO)
-      (hOh : ∀ A c, O (A+harmonicEmbedding L c)=O A)
-      (F G : CoulombHalfData L α M→ℂ) (hF : Continuous F) (hG : Continuous G)
-      (CF CG : ℝ) (hCF : 0≤CF) (hCG : 0≤CG)
-      (hFb : ∀ x, ‖F x‖≤CF) (hGb : ∀ x, ‖G x‖≤CG)
-      (hFO : ∀ d : CoulombHalfProduct L α M, O (fullHalfCoulombLinks α M hL hM d)=F d.1.1*star (G d.1.2)),
+      (O : NoncompactGaugeConfig L→ℂ) (_hO : Continuous O)
+      (CO : ℝ) (_hCO : 0≤CO) (_hOb : ∀ A, ‖O A‖≤CO)
+      (_hOh : ∀ A c, O (A+harmonicEmbedding L c)=O A)
+      (F G : CoulombHalfData L α M→ℂ) (_hF : Continuous F) (_hG : Continuous G)
+      (CF CG : ℝ) (_hCF : 0≤CF) (_hCG : 0≤CG)
+      (_hFb : ∀ x, ‖F x‖≤CF) (_hGb : ∀ x, ‖G x‖≤CG)
+      (_hFO : ∀ d : CoulombHalfProduct L α M, O (fullHalfCoulombLinks α M hL hM d)=F d.1.1*star (G d.1.2)),
       Tendsto (fun n : ℕ ↦
         ((k*commonHarmonicMass (L := L) α n : ℝ):ℂ)⁻¹ *
           physicalRegulatedReflection α M hL hM c
@@ -110,14 +110,17 @@ theorem physicalRegulatedReflection_tendsto_original (α : Fin 4) (M : ℕ) (hL 
       intro μ
       by_cases h : μ=α
       · simp [h]
+        exact continuous_const
       · simp only [dite_eq_right h]
         exact ((continuous_apply _).comp continuous_snd).div_const _
     exact (hO.comp (hres.comp continuous_fst)).mul (hW.comp ((continuous_periodicLinks e₀).comp
       (((hres.comp continuous_fst).add continuous_const).add (hh.comp hangle))))
   have hfpoly z : f z ∈ harmonicPolynomialSpace :=
     harmonicPolynomialSpace.mul_mem (harmonicPolynomial_constant _) (hpoly _)
-  have hfb z θ : ‖f z θ‖≤CO*CW :=
-    norm_mul _ _ ▸ mul_le_mul (hOb _) (hWb _ (periodicLinks_mem_unitLinkSpace _ _)) (norm_nonneg _) hCO
+  have hfb z θ : ‖f z θ‖≤CO*CW := by
+    unfold f transverseAngleLinks
+    rw [norm_mul]
+    exact mul_le_mul (hOb _) (hWb _ (periodicLinks_mem_unitLinkSpace _ _)) (norm_nonneg _) hCO
   have hfp z i θ : f z (θ+transverseAngleShift i (2*Real.pi/(L i.val:ℝ)))=f z θ := by
     unfold f
     rw [hper]
@@ -143,7 +146,7 @@ theorem physicalRegulatedReflection_tendsto_original (α : Fin 4) (M : ℕ) (hL 
   simp_rw [heorig] at ho
   have hlC : (l:ℂ)≠0 := Complex.ofReal_ne_zero.mpr hl.ne'
   rw [← inv_mul_eq_iff_eq_mul₀ hlC] at ho
-  rw [← ho]
+  rw [ho]
   simp_rw [hfphysical] at hlimit
   have hEq (n : ℕ) :
     physicalRegulatedReflection α M hL hM c
@@ -154,7 +157,7 @@ theorem physicalRegulatedReflection_tendsto_original (α : Fin 4) (M : ℕ) (hL 
     rw [physicalRegulatedReflection_integral α M hL hM a ha b hQ ac hac c hQc _
       e₀ (by positivity) he h W hW CW hCW hWb F G hF hG CF CG hCF hCG hFb hGb]
     simp_rw [← hFO]
-    rw [physicalRegulatedMeasure_integral_density,fullRawRegulatedMaxwell_integral]
+    rw [physicalRegulatedMeasure_integral_density α M hL hM b c _ e₀ he,fullRawRegulatedMaxwell_integral]
   simp_rw [hEq]
   convert hlimit using 1
   funext n
@@ -165,6 +168,5 @@ theorem physicalRegulatedReflection_tendsto_original (α : Fin 4) (M : ℕ) (hL 
   have hmass : (commonHarmonicMass (L := L) α n:ℂ)≠0 :=
     Complex.ofReal_ne_zero.mpr (commonHarmonicMass_pos α n).ne'
   field_simp
-  ring
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

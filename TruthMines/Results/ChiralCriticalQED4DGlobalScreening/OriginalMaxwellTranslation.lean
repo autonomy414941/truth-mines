@@ -37,11 +37,19 @@ def realLinkTranslationEquiv (a : Site4D L) : NoncompactGaugeConfig L≃ᵐNonco
 
 theorem realLinkTranslationEquiv_apply (a : Site4D L) (A : NoncompactGaugeConfig L) :
     realLinkTranslationEquiv a A=translateRealLinks a A := by
-  rfl
+  funext p
+  unfold realLinkTranslationEquiv
+  rw [MeasurableEquiv.coe_piCongrLeft]
+  have h := Equiv.piCongrLeft_apply_apply (P := fun _ : Link4D L ↦ ℝ)
+    (linkTranslationEquiv a).symm A (linkTranslationEquiv a p)
+  rw [Equiv.symm_apply_apply] at h
+  exact h
 
+omit [∀ μ, NeZero (L μ)] in
 theorem translateRealLinks_add (a : Site4D L) (A B : NoncompactGaugeConfig L) :
     translateRealLinks a (A+B)=translateRealLinks a A+translateRealLinks a B := rfl
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem unshiftSite_translate (x a : Site4D L) (μ : Fin 4) :
     unshiftSite x μ + a = unshiftSite (x+a) μ := by
   funext ν
@@ -50,6 +58,7 @@ private theorem unshiftSite_translate (x a : Site4D L) (μ : Fin 4) :
     simp [unshiftSite,sub_eq_add_neg,add_assoc,add_comm (-(1:ZMod (L μ)))]
   · simp [unshiftSite,h]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem gaugeDivergence_translateRealLinks (a : Site4D L) (A : NoncompactGaugeConfig L) (x : Site4D L) :
     gaugeDivergence (translateRealLinks a A) x=gaugeDivergence A (x+a) := by
   simp [gaugeDivergence,bwdDiff,translateRealLinks,unshiftSite_translate]
@@ -59,21 +68,21 @@ theorem maxwellAction_translateRealLinks (a : Site4D L) (A : NoncompactGaugeConf
   unfold maxwellAction
   simp_rw [fieldStrength_translateRealLinks]
   congr 1
-  exact (siteTranslationEquiv a).sum_comp _
+  exact (siteTranslationEquiv a).sum_comp (fun x ↦ ∑ μ : Fin 4, ∑ ν : Fin 4, (fieldStrength A μ ν x)^2)
 
 theorem gaugeFixingAction_translateRealLinks (a : Site4D L) (A : NoncompactGaugeConfig L) (ξ : ℝ) :
     gaugeFixingAction ξ (translateRealLinks a A)=gaugeFixingAction ξ A := by
   unfold gaugeFixingAction
   simp_rw [gaugeDivergence_translateRealLinks]
   congr 1
-  exact (siteTranslationEquiv a).sum_comp _
+  exact (siteTranslationEquiv a).sum_comp (fun x ↦ (gaugeDivergence A x)^2)
 
 theorem zeroModeDomain_translateRealLinks (a : Site4D L) (A : NoncompactGaugeConfig L) (e₀ : ℝ) :
     translateRealLinks a A∈zeroModeDomain L e₀ ↔ A∈zeroModeDomain L e₀ := by
   change (∀ μ, (∑ x, A (x+a,μ))/(Fintype.card (Site4D L):ℝ) ∈ _) ↔ _
   have h (μ : Fin 4) : ∑ x : Site4D L, A (x+a,μ) = ∑ x : Site4D L, A (x,μ) :=
-    (siteTranslationEquiv a).sum_comp _
-  simp only [h,zeroModeDomain,Set.mem_setOf_eq]
+    (siteTranslationEquiv a).sum_comp (fun x ↦ A (x,μ))
+  simp only [h,zeroModeDomain,Set.mem_ofPred_eq]
 
 theorem originalMaxwellMeasure_translate (a : Site4D L) (e₀ ξ : ℝ) :
     MeasurePreserving (realLinkTranslationEquiv a)
@@ -83,22 +92,27 @@ theorem originalMaxwellMeasure_translate (a : Site4D L) (e₀ ξ : ℝ) :
     volume_measurePreserving_piCongrLeft (fun _ : Link4D L ↦ ℝ) (linkTranslationEquiv a).symm
   have hD : T ⁻¹' zeroModeDomain L e₀=zeroModeDomain L e₀ := by
     ext A
+    change T A ∈ zeroModeDomain L e₀ ↔ _
+    rw [show T A = translateRealLinks a A from realLinkTranslationEquiv_apply a A]
     exact zeroModeDomain_translateRealLinks a A e₀
   let w (A : NoncompactGaugeConfig L) := ENNReal.ofReal (freeMaxwellBoltzmannWeight L ξ A)
   have hw : w∘T=w := by
     funext A
-    unfold w Function.comp_def freeMaxwellBoltzmannWeight
+    change ENNReal.ofReal (freeMaxwellBoltzmannWeight L ξ (realLinkTranslationEquiv a A)) = _
+    unfold w freeMaxwellBoltzmannWeight
     rw [realLinkTranslationEquiv_apply,maxwellAction_translateRealLinks,gaugeFixingAction_translateRealLinks]
   refine ⟨T.measurable,?_⟩
   change Measure.map T ((volume.restrict (zeroModeDomain L e₀)).withDensity w) =
     (volume.restrict (zeroModeDomain L e₀)).withDensity w
-  rw [← hD,← hw,map_restrict_withDensity_equiv T volume _ (zeroModeDomain_measurable e₀) w,
-    hT.map_eq]
+  calc
+    _ = Measure.map T ((volume.restrict (T ⁻¹' zeroModeDomain L e₀)).withDensity (w∘T)) := by rw [hD,hw]
+    _ = _ := by
+      rw [map_restrict_withDensity_equiv T volume _ (zeroModeDomain_measurable e₀) w,hT.map_eq]
 
 theorem originalMaxwell_integral_translate (a : Site4D L) (e₀ ξ : ℝ)
     (F : NoncompactGaugeConfig L→ℝ) :
     (∫ A, F (translateRealLinks a A) ∂originalMaxwellMeasure e₀ ξ) =
       ∫ A, F A ∂originalMaxwellMeasure e₀ ξ := by
-  exact (originalMaxwellMeasure_translate a e₀ ξ).integral_comp' F
+  simpa only [realLinkTranslationEquiv_apply] using (originalMaxwellMeasure_translate a e₀ ξ).integral_comp' F
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

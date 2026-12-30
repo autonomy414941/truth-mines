@@ -45,6 +45,13 @@ theorem map_restrict_withDensity_equiv {X Y : Type*} [MeasurableSpace X] [Measur
   · have hx : x∉T ⁻¹' (s∩D) := h
     rw [Set.indicator_of_notMem hx,Set.indicator_of_notMem h]
 
+def coulombMaxwellMeasure (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
+    (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M)))
+    (c : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α)) (e₀ : ℝ) :
+    Measure (twoCutCoulomb (L := L) α M) :=
+  ((fullHalfCoulombHaar α M hL hM b c).restrict (coulombDomain α M e₀)).withDensity
+    (fun B ↦ ENNReal.ofReal (Real.exp (-maxwellAction B.val)))
+
 def fullRawRegulatedMaxwellMeasure (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
     (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M)))
     (c : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α))
