@@ -25,7 +25,7 @@ namespace TruthMines.Core.Probability.VonMisesFisher
 open Real Set Filter _root_.MeasureTheory intervalIntegral ProbabilityTheory
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.MeasureTheory.OrthogonalHaar
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 open scoped RealInnerProductSpace Topology ProbabilityTheory
 
 noncomputable section

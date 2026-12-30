@@ -24,7 +24,7 @@ open Real Set Filter _root_.MeasureTheory
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 open scoped Topology RealInnerProductSpace ENNReal
 
 noncomputable section

@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.Probability.VonMisesFisher
 
 open Real Set Filter
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 open scoped RealInnerProductSpace Topology
 
 noncomputable section

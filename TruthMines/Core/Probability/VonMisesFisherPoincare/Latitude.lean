@@ -20,7 +20,7 @@ namespace TruthMines.Core.Probability.VonMisesFisher
 
 open Real Set Filter _root_.MeasureTheory
 open TruthMines.Core.MeasureTheory.SphereMeasure
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 open scoped ENNReal Topology Pointwise
 
 noncomputable section
