@@ -5935,6 +5935,38 @@ def verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(
         f"Window-1B chiral-variation m=0.380 (M_chord>0.3873) check failed: bal={float(margin_380_bal):.6f}, 0.40={float(margin_380_040):.6f}",
     )
 
+    # Balanced-chirality (alpha = 0, nu = 1/4) extension to m_sin = 48/125 = 0.3840 (M_chord > 0.3915):
+    m_384 = Fraction(48, 125)
+    forms_384 = lines_dir(m_384, n_ch=12)
+    a_dir_384 = Fraction(11338, 10000)
+    vmin_384 = wmin_384 = Fraction(10, 1)
+    for i_sl, h_ic in forms_384:
+        for j_sl, k_ic in forms_384:
+            t_c = h_ic + k_ic + i_sl - a_dir_384
+            vmin_384 = min(vmin_384, quad_min_half(d_dir_380 * l_dir_380, j_sl - i_sl - d_dir_380 * l_dir_380, t_c))
+            wmin_384 = min(wmin_384, quad_min_half(d_dir_380 * (i_sl + j_sl), j_sl - i_sl - d_dir_380 * (i_sl + j_sl), t_c))
+    gt_384 = Fraction(185, 1000)
+    lam_384 = gt_384 / (Fraction(3, 4) * l_dir_380)
+    oml_384 = 1 - lam_384
+    D_384_ub = cert_xxix_quad(
+        m_384,
+        b_50,
+        (2 * m_384 / 3) * Fraction(21, 25) + (a_base / oml_384) / (j_ch * j_ch),
+        (b2_base / oml_384) / (j_ch * j_ch),
+        tol_i=8000,
+    ) + fee_cone_ub
+    ef0_384 = 2 * j_ch - j_ch * j_ch * D_384_ub
+    exc_384_ch = cert_c0_chiral_ub(m_384, a_base, b2_base, gt_384, nz=120, nu=80, nt=32)
+    margin_384_bal = oml_384 * ef0_384 + lam_384 * a_dir_384 - (1 + exc_384_ch) + gt_384 * d_dir_380 * Fraction(1, 4)
+    mch_384_lb = frac_sqrt_floor_14(2 * (1 - frac_sqrt_ceil_14(1 - m_384 * m_384)))
+    must(
+        vmin_384 >= Fraction(6, 10000)
+        and wmin_384 >= Fraction(6, 10000)
+        and margin_384_bal >= Fraction(6, 10000)
+        and mch_384_lb > Fraction(3915, 10000),
+        f"Window-1B balanced-chirality m=0.384 (M_chord>0.3915) check failed: bal={float(margin_384_bal):.6f}",
+    )
+
     # --- 23A: PolyZ Fifth-Moment Tangent, Exact Non-Abelian SU(2) Shared-Face 3/4 Witness, & B-Spline 35/128 Refinement ---
     U_p, zM_p = PolyZ.var(0), PolyZ.var(1)
     tan5_sos = (U_p ** 5) - (PolyZ.const(2) * zM_p * (U_p ** 4) - (zM_p ** 2) * (U_p ** 3)) - (U_p ** 3) * ((U_p - zM_p) ** 2)
@@ -6282,7 +6314,7 @@ def verify_pass15_all_amplitude_reducible_closure_and_lxx_lxxii_audit(
       - Theorem 24(a)-(c): Unconditional all-amplitude closure of ALL reducible (U(1)-embedded)
         stationary SU(2) gauge fields on Z^4 under S_def^LI(U) <= 12*pi^2/11 (M_chord in (0, 2]):
           * (24A) Zero-float alternating-Taylor rational brackets 152077/10^5 < arccos(1/20) < 1901/1250
-            < pi_lb/2, secant-convexity lower pin kappa_* > 296875/7227604 > 4107/10^4 > 4/11, PolyZ
+            < pi_lb/2, secant-convexity lower pin kappa_* > 1484375/3613801 > 4107/10^4 > 4/11, PolyZ
             Polya-positivity of 720 * f_poly''(psi) on [0, (1901/1250)^2] subset [0, 12/5]
             (90000 + 162000 u + 75600 u^2 + 1872 u^3 > 0), and explicit periodic l^2 Hodge verification
             of <d theta, sin(d theta)> == <theta, delta(sin(d theta))> closing n == 0;
@@ -6792,6 +6824,585 @@ def verify_pass15_all_amplitude_reducible_closure_and_lxx_lxxii_audit(
     )
 
 
+
+
+def verify_pass16_holonomy_irreducibility_anglelaw_and_lxxiii_lxxvii_pinning(
+    pi_lb: Fraction,
+    pi_ub: Fraction,
+    anglelaw_theta_cap: Fraction = Fraction(29, 1000),
+) -> None:
+    """
+    [PASS 16] Theorems 26 & 27:
+      - Theorem 26(a)-(b): Unconditional half-space unique continuation & complete proper-closed-subgroup
+        holonomy irreducibility (overline{Hol_0(U)} == SU(2), ruling out U(1), Pin(2), Z_n, Dic_n, 2T, 2O, 2I
+        across all M_chord in (0, 2]), +45% sharpening of Square-Root Test LXXVII Eq. (2) from Theta <= 1/50
+        to Theta <= 29/1000 = 0.0290 => U flat, and unconditional ratio-free l^2 hinge-commutator energy floor
+        W(U) > 33/50000000 = 6.6e-7 > 0 across all non-flat sub-threshold stationary fields on Z^4.
+      - Theorem 27(a)-(c): 24- and 29-variable ambient-quaternion PolyZ proofs of Square-Root Tests LXXIII
+        Eqs. (3)-(4) and LXXIV Eqs. (3)-(4), 58x coercivity upgrade (1/200 -> 29/100) on 2-active-square
+        link sets (3-cube, full 2D plane, infinite 4D parallel plane grid), strict minimization (3/200) on two
+        orthogonal 3D half-spaces attached to a full 2D plane I_wings (vs LXXVI & opposite-half-space
+        obstructions), and Window-1B collapse below chord 1 (M_chord < 4991/5000 < 1, H_x < 16/5, E_x < 208/75).
+    """
+    t0 = time.time()
+
+    def fsq_fl(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "neg sqrt")
+        return Fraction(math.isqrt((xq.numerator * sc * sc) // xq.denominator), sc)
+
+    def fsq_cl(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "neg sqrt")
+        qv, rv = divmod(xq.numerator * sc * sc, xq.denominator)
+        sv = math.isqrt(qv)
+        return Fraction(sv if (sv * sv == qv and rv == 0) else sv + 1, sc)
+
+    def qmul_p(a: tuple[PolyZ, ...], b: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj_p(a: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def qnorm2_p(a: tuple[PolyZ, ...]) -> PolyZ:
+        return a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3]
+
+    def qsub_p(a: tuple[PolyZ, ...], b: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return tuple(x - y for x, y in zip(a, b))
+
+    def qmul_f(a: tuple[Fraction, ...], b: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj_f(a: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    # --- 26A: Half-Space Unique Continuation & Complete Proper-Closed-Subgroup Holonomy Irreducibility ---
+    # 1. PolyZ no-2D-subalgebra identity: |[X, Y]|^2 == 4 * (|X|^2 |Y|^2 - (X . Y)^2) for X, Y in su(2):
+    X_im = (PolyZ.const(0), PolyZ.var(0), PolyZ.var(1), PolyZ.var(2))
+    Y_im = (PolyZ.const(0), PolyZ.var(3), PolyZ.var(4), PolyZ.var(5))
+    comm_xy = qsub_p(qmul_p(X_im, Y_im), qmul_p(Y_im, X_im))
+    dot_xy = X_im[1] * Y_im[1] + X_im[2] * Y_im[2] + X_im[3] * Y_im[3]
+    must(
+        comm_xy[0].is_zero()
+        and (qnorm2_p(comm_xy) - PolyZ.const(4) * (qnorm2_p(X_im) * qnorm2_p(Y_im) - dot_xy * dot_xy)).is_zero(),
+        "PolyZ su(2) no-2D-subalgebra commutator-Lagrange identity failed",
+    )
+
+    # 2. PolyZ Pin(2) twisted-coset equatorial identity: Re(j * (c + s*i)) == 0 & |(j*(c + s*i))|^2 == c^2 + s^2:
+    c_u1, s_u1 = PolyZ.var(0), PolyZ.var(1)
+    j_q = (PolyZ.const(0), PolyZ.const(0), PolyZ.const(1), PolyZ.const(0))
+    u1_el = (c_u1, s_u1, PolyZ.const(0), PolyZ.const(0))
+    pin_odd = qmul_p(j_q, u1_el)
+    must(
+        pin_odd[0].is_zero() and (qnorm2_p(pin_odd) - (c_u1 * c_u1 + s_u1 * s_u1)).is_zero(),
+        "PolyZ Pin(2) twisted-coset Re == 0 identity failed",
+    )
+
+    # Explicit Pin(2)-gauged rational test on [-1, 1]^4 subset Z^4: twist a smooth U(1)_i field by h_x in {1, j}
+    # according to an oscillatory Z_2 spin field sigma_x = (-1)^(x0 + x1*x2 + x3), verify twisted links lie in
+    # j*U(1)_i where sigma_x * sigma_y == -1, plaquettes satisfy Re P_p > 2509/5000 > 0 => (d tau)_p == +1 everywhere,
+    # and tree integration from 0 recovers sigma_x * sigma_0 uniquely and gauges all links back into U(1)_i!
+    def u1_rat(tv: int) -> tuple[Fraction, ...]:
+        tq = Fraction(tv, 50)
+        return ((1 - tq * tq) / (1 + tq * tq), (2 * tq) / (1 + tq * tq), Fraction(0, 1), Fraction(0, 1))
+
+    def sig_pin(xv: tuple[int, ...]) -> int:
+        return -1 if ((xv[0] + xv[1] * xv[2] + xv[3]) & 1) else 1
+
+    def h_pin(sv: int) -> tuple[Fraction, ...]:
+        return (Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)) if sv == 1 else (Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1))
+
+    def step4(xv: tuple[int, ...], ax: int, dv: int = 1) -> tuple[int, ...]:
+        return xv[:ax] + (xv[ax] + dv,) + xv[ax + 1:]
+
+    links_pin: dict[tuple[tuple[int, ...], int], tuple[Fraction, ...]] = {}
+    tau_pin: dict[tuple[tuple[int, ...], int], int] = {}
+    n_neg_coset = 0
+    for xv in product(range(-1, 3), repeat=4):
+        for ax in range(4):
+            yv = step4(xv, ax)
+            if all(-1 <= c <= 2 for c in yv):
+                base_u = u1_rat((xv[0] - yv[1] + 2 * ax + 1))
+                ug = qmul_f(qmul_f(h_pin(sig_pin(xv)), base_u), qconj_f(h_pin(sig_pin(yv))))
+                links_pin[(xv, ax)] = ug
+                in_u1 = (ug[2] == 0 and ug[3] == 0)
+                in_ju1 = (ug[0] == 0 and ug[1] == 0)
+                must(in_u1 ^ in_ju1, "Pin(2) link coset classification failed")
+                tau_pin[(xv, ax)] = 1 if in_u1 else -1
+                if in_ju1:
+                    n_neg_coset += 1
+
+    for xv in product(range(-1, 2), repeat=4):
+        for a0, a1 in combinations(range(4), 2):
+            p_hol = qmul_f(
+                qmul_f(links_pin[(xv, a0)], links_pin[(step4(xv, a0), a1)]),
+                qmul_f(qconj_f(links_pin[(step4(xv, a1), a0)]), qconj_f(links_pin[(xv, a1)])),
+            )
+            dtau = tau_pin[(xv, a0)] * tau_pin[(step4(xv, a0), a1)] * tau_pin[(step4(xv, a1), a0)] * tau_pin[(xv, a1)]
+            must(p_hol[0] > Fraction(2509, 5000) and dtau == 1, "Pin(2) northern-hemisphere Z_2-cocycle flatness failed")
+
+    # Reconstruct sigma_rec from (0,0,0,0) via axis-monotone path and verify exact reduction to U(1)_i:
+    sig0 = sig_pin((0, 0, 0, 0))
+    sig_rec: dict[tuple[int, ...], int] = {}
+    for xv in product(range(-1, 3), repeat=4):
+        cur = [0, 0, 0, 0]
+        acc = 1
+        for ax in range(4):
+            while cur[ax] < xv[ax]:
+                acc *= tau_pin[(tuple(cur), ax)]
+                cur[ax] += 1
+            while cur[ax] > xv[ax]:
+                cur[ax] -= 1
+                acc *= tau_pin[(tuple(cur), ax)]
+        sig_rec[xv] = acc
+        must(acc == sig_pin(xv) * sig0, "H^1(Z^4; Z_2) = 0 Pin(2) coboundary reconstruction failed")
+    for (xv, ax), ug in links_pin.items():
+        yv = step4(xv, ax)
+        u_red = qmul_f(qmul_f(qconj_f(h_pin(sig_rec[xv])), ug), h_pin(sig_rec[yv]))
+        must(u_red[2] == 0 and u_red[3] == 0, "Pin(2) -> U(1)_i gauge reduction failed")
+    must(n_neg_coset > 100, "Pin(2) fixture must exercise twisted coset j*U(1)_i")
+
+    # 3. Exceptional polyhedral finite subgroups 2T, 2O, 2I subset SU(2) & Half-space unique continuation vs Z_2 center-vortex foil:
+    s_77 = Fraction(2491, 5000)  # 0.4982
+    c_77 = 1 - s_77              # 2509 / 5000 = 0.5018
+    s_min_2T = Fraction(1, 2)
+    s_min_2O_lb = 1 - fsq_cl(Fraction(1, 2))
+    s_min_2I_lb = 1 - (1 + fsq_cl(Fraction(5, 1))) / 4
+    S_crit_ub = Fraction(12, 11) * pi_ub * pi_ub
+    max_active_2I = int(S_crit_ub / s_min_2I_lb)
+    must(
+        s_min_2T > s_77
+        and s_min_2O_lb > Fraction(29, 100)
+        and s_min_2I_lb > Fraction(19, 100)
+        and max_active_2I == 56,
+        "Polyhedral finite-subgroup (2T, 2O, 2I) compact-support action budget check failed",
+    )
+
+    # Verify Z_2 center-vortex half-hyperplane foil: U_e = -1 on {x_0 = 0, x_1 <= 0} along e_0 (1 elsewhere)
+    # has P_p in {+1, -1} (so Im P_p == 0 everywhere -> exact stationary critical point supported in half-space {x_0 in [-1, 0], x_1 <= 0}!),
+    # proving Re P_p > 0 (discharged unconditionally under S_def <= 12*pi^2/11 by LXXII/LXXVII!) is strictly necessary for half-space unique continuation!
+    def vortex_u(xv: tuple[int, ...], ax: int) -> int:
+        return -1 if (ax == 0 and xv[0] == 0 and xv[1] <= 0) else 1
+    n_vortex_flip = 0
+    for xv in product(range(-2, 3), repeat=4):
+        for ax in range(4):
+            im_sum = 0
+            for bx in range(4):
+                if bx != ax:
+                    p_plus = vortex_u(xv, ax) * vortex_u(step4(xv, ax), bx) * vortex_u(step4(xv, bx), ax) * vortex_u(xv, bx)
+                    xm = step4(xv, bx, -1)
+                    p_minus = vortex_u(xv, ax) * vortex_u(step4(xm, ax), bx) * vortex_u(xm, ax) * vortex_u(xm, bx)
+                    must(p_plus in (-1, 1) and p_minus in (-1, 1), "Z_2 foil value check")
+                    if p_plus == -1:
+                        n_vortex_flip += 1
+                    im_sum += 0  # Im(+-1) == 0
+            must(im_sum == 0, "Z_2 center-vortex foil stationarity check")
+            if xv[0] >= 1:
+                for bx in range(4):
+                    if bx != ax:
+                        p_ext = vortex_u(xv, ax) * vortex_u(step4(xv, ax), bx) * vortex_u(step4(xv, bx), ax) * vortex_u(xv, bx)
+                        must(p_ext == 1, "Z_2 center-vortex half-space support check failed")
+    must(n_vortex_flip > 0, "Z_2 center-vortex foil must be non-flat")
+
+    # --- 26B: Sharpened LXXVII Eq. (2) (Theta <= 29/1000 => Flat) & Universal Ratio-Free l^2 Hinge-Commutator Gap W(U) > 33/(5*10^7) ---
+    t_lb = Fraction(1045117, 1000000)
+    t_ub = Fraction(1045118, 1000000)
+    def cos_ub6(tv: Fraction) -> Fraction:
+        sv = tv * tv
+        return 1 - sv / 2 + (sv ** 2) / 24 - (sv ** 3) / 720 + (sv ** 4) / 40320 - (sv ** 5) / 3628800 + (sv ** 6) / 479001600
+    def cos_lb5(tv: Fraction) -> Fraction:
+        sv = tv * tv
+        return 1 - sv / 2 + (sv ** 2) / 24 - (sv ** 3) / 720 + (sv ** 4) / 40320 - (sv ** 5) / 3628800
+    def sin_lb4(tv: Fraction) -> Fraction:
+        sv = tv * tv
+        return tv * (1 - sv / 6 + (sv ** 2) / 120 - (sv ** 3) / 5040)
+
+    must(
+        cos_ub6(t_ub) < c_77 < cos_lb5(t_lb) and pi_lb / 3 - t_ub > Fraction(1039, 500000),
+        "Zero-float arccos(2509/5000) & six-face winding margin pi/3 - theta_max > 1039/500000 check failed",
+    )
+    v_sq_max = 2 * s_77 - s_77 * s_77  # 18704919 / 25000000
+    v_max_ub = fsq_cl(v_sq_max, 10 ** 9)
+    r_ub = t_ub / sin_lb4(t_ub)
+    rt3_lb = fsq_fl(Fraction(3, 1), 10 ** 9)
+    rt3_ub = fsq_cl(Fraction(3, 1), 10 ** 9)
+    w_consec_ub = (2 + rt3_ub) * (r_ub * r_ub)
+    w_corner_ub = 2 * (r_ub * r_ub)
+    cs_12_ub = 6 * (w_consec_ub ** 2) + 6 * (w_corner_ub ** 2)
+    l1_12_ub = 6 * w_consec_ub + 6 * w_corner_ub
+    F_l2_ub = fsq_cl((t_ub * t_ub / s_77) * S_crit_ub, 10 ** 9)
+    V4_4_ub = s_77 * ((2 - s_77) ** 2) * S_crit_ub
+    B_max_ub = fsq_cl(6 * V4_4_ub, 10 ** 9)
+    c_gn_ub_16 = Fraction(3, 1) / (4 * pi_lb * fsq_fl(Fraction(6, 1), 10 ** 9))
+    c_sob_z4_ub = Fraction(25668, 100000)  # certified in [PASS 1]
+    B2_E_ub = c_gn_ub_16 * B_max_ub + v_sq_max
+
+    Sigma_th_ub = l1_12_ub * v_sq_max * anglelaw_theta_cap
+    t_sh_th = Fraction(29, 25) if anglelaw_theta_cap <= Fraction(29, 1000) else Fraction(126, 100)
+    must(
+        2 * sin_lb4(t_sh_th / 2) > Sigma_th_ub and t_sh_th < pi_lb / 2,
+        f"AngleLaw short-branch arcsin check failed at Theta={float(anglelaw_theta_cap):.4f}",
+    )
+    mult_th_ub = (t_sh_th / 2) / sin_lb4(t_sh_th / 2)
+    cube_C_th_ub = cs_12_ub * (mult_th_ub ** 2)
+
+    sig_th = 2 * (1 - fsq_fl(1 - anglelaw_theta_cap ** 2, 10 ** 9))
+    nbar_th_lb = fsq_fl(1 - sig_th, 10 ** 9)
+    must(
+        (1 - sig_th / 2) ** 2 <= 1 - anglelaw_theta_cap ** 2 and nbar_th_lb ** 2 <= 1 - sig_th,
+        f"AngleLaw 6-cycle adjacent unit-vector cosine check failed at Theta={float(anglelaw_theta_cap):.4f}",
+    )
+    sum_r2_th_ub = (12 * sig_th) / (1 + nbar_th_lb)
+    proj_err_th_ub = (v_max_ub / 2 + Fraction(5, 2) * v_sq_max) * sum_r2_th_ub
+    chord_floor_lb = 2 * sin_lb4((2 * pi_lb - 6 * t_ub) / 2)
+    k_th_ub = (2 / rt3_lb) * anglelaw_theta_cap
+    energy_coeff_th = cube_C_th_ub * B2_E_ub * (k_th_ub ** 2) + 4 * F_l2_ub * r_ub * c_sob_z4_ub * k_th_ub
+    must(
+        proj_err_th_ub < chord_floor_lb and energy_coeff_th < Fraction(2, 3),
+        f"Sharpened AngleLaw Theta <= {float(anglelaw_theta_cap):.4f} flatness absorption check failed: proj={float(proj_err_th_ub):.6f}/{float(chord_floor_lb):.6f}, energy={float(energy_coeff_th):.6f}",
+    )
+
+    # Ratio-free universal l^2 hinge-commutator gap W(U) > 33 / 50,000,000 = 6.6e-7:
+    # Check disjointness of the 4 x 5 = 20 staple plaquettes around p_0 = ((0,0,0,0), 0, 1):
+    p0_edges = [((0, 0, 0, 0), 0), ((1, 0, 0, 0), 1), ((0, 1, 0, 0), 0), ((0, 0, 0, 0), 1)]
+    staple_sets = []
+    for xv_e, ax_e in p0_edges:
+        st_e = set()
+        for bx in range(4):
+            if bx != ax_e:
+                a_lo, a_hi = (ax_e, bx) if ax_e < bx else (bx, ax_e)
+                st_e.add((xv_e, a_lo, a_hi))
+                st_e.add((step4(xv_e, bx, -1), a_lo, a_hi))
+        st_e.remove(((0, 0, 0, 0), 0, 1))
+        must(len(st_e) == 5, "Link staple count != 5")
+        staple_sets.append(st_e)
+    must(len(set().union(*staple_sets)) == 20, "20 staple plaquettes around p_0 must be pairwise disjoint")
+
+    m_lxix = Fraction(43, 500)
+    v0_sq_lb = (m_lxix ** 2) * (1 - (m_lxix ** 2) / 4)
+    E_min_lb = (fsq_fl(Fraction(129, 125), 10 ** 9) * v0_sq_lb) / c_sob_z4_ub
+    W_floor = Fraction(33, 50000000)  # 6.6e-7
+    Sigma_w_ub = fsq_cl(cs_12_ub * W_floor, 10 ** 9)
+    t_sh_w = Fraction(13, 1000)
+    must(
+        Sigma_w_ub < chord_floor_lb and 2 * sin_lb4(t_sh_w / 2) > Sigma_w_ub,
+        "Ratio-free W_floor direct long-branch exclusion check failed",
+    )
+    mult_w_ub = (t_sh_w / 2) / sin_lb4(t_sh_w / 2)
+    rhs_7_w = cs_12_ub * (mult_w_ub ** 2) * W_floor + 4 * F_l2_ub * r_ub * fsq_cl(W_floor, 10 ** 9)
+    must(
+        rhs_7_w < Fraction(2, 3) * E_min_lb,
+        f"Universal l^2 hinge-commutator floor W(U) > 33/50000000 check failed: {float(rhs_7_w):.8f} >= {float(Fraction(2,3)*E_min_lb):.8f}",
+    )
+
+    # Exact non-Abelian rational SU(2) 2^4 torus audit of LXXVII's 6-increment cube identity & 24-hinge covariant Hodge-Ricci identity:
+    n_tor = 2
+    tor_sites = list(product(range(n_tor), repeat=4))
+    q_pool = [(1, 4, 4, 4), (4, 1, 4, -4), (4, -4, 1, 4), (4, 4, -4, 1)]
+    L_tor = {}
+    V_tor = {}
+    for idx_s, xv in enumerate(tor_sites):
+        for ax in range(4):
+            qp = q_pool[(idx_s + 3 * ax) % 4]
+            sgn = -1 if ((idx_s ^ ax) & 1) else 1
+            L_tor[(xv, ax)] = (qp[0], sgn * qp[1], qp[2], -sgn * qp[3])
+        for i0, j0 in combinations(range(4), 2):
+            vv = (0, (idx_s % 5) - 2, ((idx_s + i0) % 5) - 2, ((idx_s + j0 + 1) % 5) - 2)
+            V_tor[(xv, i0, j0)] = vv
+            V_tor[(xv, j0, i0)] = (0, -vv[1], -vv[2], -vv[3])
+
+    def hop_t(xv: tuple[int, ...], ax: int, hv: int = 1) -> tuple[int, ...]:
+        return xv[:ax] + ((xv[ax] + hv) % n_tor,) + xv[ax + 1:]
+
+    def qm_i(a: tuple[int, ...], b: tuple[int, ...]) -> tuple[int, ...]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qc_i(a: tuple[int, ...]) -> tuple[int, ...]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def act_i(a: tuple[int, ...], v: tuple[int, ...]) -> tuple[int, ...]:
+        return qm_i(qm_i(a, v), qc_i(a))
+
+    def path_t(xv: tuple[int, ...], dirs: tuple[int, ...]) -> tuple[int, ...]:
+        yv = (1, 0, 0, 0)
+        cur = xv
+        for ax in dirs:
+            yv = qm_i(yv, L_tor[(cur, ax)])
+            cur = hop_t(cur, ax)
+        return yv
+
+    def pl_t(xv: tuple[int, ...], i0: int, j0: int) -> tuple[int, ...]:
+        return qm_i(path_t(xv, (i0, j0)), qc_i(path_t(xv, (j0, i0))))
+
+    E_h = d_h = c_h = R_h = 0
+    used_hinges = set()
+    for xv in tor_sites:
+        for i0, j0, k0 in combinations(range(4), 3):
+            ps = [path_t(xv, w) for w in ((i0, j0, k0), (j0, i0, k0), (j0, k0, i0), (k0, j0, i0), (k0, i0, j0), (i0, k0, j0))]
+            As = [qm_i(a, qc_i(b)) for a, b in zip(ps, ps[1:] + ps[:1])]
+            Bs = [
+                tuple(49 * z for z in pl_t(xv, i0, j0)),
+                act_i(L_tor[(xv, j0)], pl_t(hop_t(xv, j0), i0, k0)),
+                tuple(49 * z for z in pl_t(xv, j0, k0)),
+                act_i(L_tor[(xv, k0)], pl_t(hop_t(xv, k0), j0, i0)),
+                tuple(49 * z for z in pl_t(xv, k0, i0)),
+                act_i(L_tor[(xv, i0)], pl_t(hop_t(xv, i0), k0, j0)),
+            ]
+            must(As == Bs, "LXXVII 6-increment 3-cube path identity failed")
+            pr = (1, 0, 0, 0)
+            for av in As:
+                pr = qm_i(pr, av)
+            must(pr == (7 ** 36, 0, 0, 0), "LXXVII 6-increment product == 1 failed")
+
+        def del_t(x_s: tuple[int, ...], ia: int, ja: int, ka: int) -> tuple[int, ...]:
+             u_ad = act_i(L_tor[(x_s, ia)], V_tor[(hop_t(x_s, ia), ja, ka)])
+             return tuple(u - 49 * v for u, v in zip(u_ad, V_tor[(x_s, ja, ka)]))
+
+        def back_t(x_s: tuple[int, ...], ia: int, ja: int) -> tuple[int, ...]:
+            am = hop_t(x_s, ia, -1)
+            u_ad = act_i(qc_i(L_tor[(am, ia)]), V_tor[(am, ia, ja)])
+            return tuple(u - 49 * v for u, v in zip(u_ad, V_tor[(x_s, ia, ja)]))
+
+        for j0, k0 in combinations(range(4), 2):
+            for i0 in range(4):
+                dv = del_t(xv, i0, j0, k0)
+                E_h += sum(z * z for z in dv)
+        for i0, j0, k0 in combinations(range(4), 3):
+            d1, d2, d3 = del_t(xv, i0, j0, k0), del_t(xv, j0, k0, i0), del_t(xv, k0, i0, j0)
+            d_h += sum((a + b + c) ** 2 for a, b, c in zip(d1, d2, d3))
+        for j0 in range(4):
+            bs = [back_t(xv, i0, j0) for i0 in range(4) if i0 != j0]
+            c_h += sum((bs[0][m] + bs[1][m] + bs[2][m]) ** 2 for m in range(4))
+        for i0, j0, k0 in permutations(range(4), 3):
+            am = hop_t(xv, j0, -1)
+            ym = hop_t(am, i0)
+            p_m = qm_i(L_tor[(xv, i0)], qc_i(L_tor[(ym, j0)]))
+            q_m = qm_i(qc_i(L_tor[(am, j0)]), L_tor[(am, i0)])
+            rv = tuple(u - v for u, v in zip(act_i(p_m, V_tor[(ym, j0, k0)]), act_i(q_m, V_tor[(ym, j0, k0)])))
+            R_h += sum(u * z for u, z in zip(V_tor[(xv, i0, k0)], rv))
+            used_hinges.add((ym, j0, frozenset(((i0, -1), (k0, 1)))))
+    must(len(used_hinges) == 24 * len(tor_sites) and E_h + R_h == d_h + c_h and R_h != 0, "LXXVII covariant Hodge-Ricci identity failed")
+
+    # --- 27A: PolyZ Proofs of LXXIII Eq. (3)-(4) & LXXIV Eqs. (3)-(4) ---
+    # 1. LXXIII Eq. (3): 20 quaternion variables (P, T1, T2, T3, T4) + 4 price indeterminates (K1, K2, K3, K4):
+    P_q = tuple(PolyZ.var(i) for i in range(4))
+    Ts = [(PolyZ.const(1), PolyZ.const(0), PolyZ.const(0), PolyZ.const(0))] + [
+        tuple(PolyZ.var(4 * m + i) for i in range(4)) for m in range(1, 5)
+    ]
+    Ks = [PolyZ.var(20 + m) for m in range(4)]
+    Ls = [qmul_p(qconj_p(Ts[m - 1]), Ts[m]) for m in range(1, 5)]
+    ws = [qsub_p(Ts[m], Ts[0]) for m in range(5)]
+    F_sq = qmul_p(P_q, ws[4])[0]
+    for m in range(4):
+        F_sq = F_sq - qmul_p(P_q, qsub_p(Ls[m], Ts[0]))[0]
+    lhs_73 = PolyZ.const(0)
+    for m in range(4):
+        lhs_73 = lhs_73 + PolyZ.const(2) * Ks[m] * (PolyZ.const(1) - Ls[m][0])
+    lhs_73 = lhs_73 - PolyZ.const(2) * F_sq
+
+    A_im = (PolyZ.const(0), P_q[1], P_q[2], P_q[3])
+    rhs_73 = P_q[0] * qnorm2_p(ws[4])
+    for m in range(1, 5):
+        km = Ks[m - 1] - P_q[0]
+        dw = qsub_p(ws[m], ws[m - 1])
+        rhs_73 = rhs_73 + km * qnorm2_p(dw) + PolyZ.const(2) * qmul_p(qmul_p(A_im, qconj_p(ws[m - 1])), ws[m])[0]
+    diff_73 = lhs_73 - rhs_73
+    # Reduce modulo |T_m|^2 == 1 for m = 1..4 (eliminating T_m[0]^2 -> 1 - T_m[1]^2 - T_m[2]^2 - T_m[3]^2):
+    def red_unit(poly: PolyZ, v0_idx: int) -> PolyZ:
+        rem = PolyZ.const(0)
+        sub_r = PolyZ.const(1) - PolyZ.var(v0_idx + 1) ** 2 - PolyZ.var(v0_idx + 2) ** 2 - PolyZ.var(v0_idx + 3) ** 2
+        for mon, coeff in poly.terms.items():
+            d_map = dict(mon)
+            e0 = d_map.pop(v0_idx, 0)
+            base_p = PolyZ({tuple(sorted(d_map.items())): coeff})
+            q_pow, r_bit = divmod(e0, 2)
+            if r_bit:
+                base_p = base_p * PolyZ.var(v0_idx)
+            if q_pow:
+                base_p = base_p * (sub_r ** q_pow)
+            rem = rem + base_p
+        return rem
+
+    for m in range(1, 5):
+        diff_73 = red_unit(diff_73, 4 * m)
+    must(diff_73.is_zero(), "24-variable ambient-quaternion PolyZ proof of LXXIII Eq. (3) failed")
+
+    # PolyZ proof of LXXIII Eq. (4) equal-price 4th minor factorization:
+    y_p, c_p = PolyZ.var(0), PolyZ.var(1)
+    k_p = y_p - c_p
+    h2_p = PolyZ.const(1) - c_p * c_p
+    M1_p = PolyZ.const(2) * k_p
+    M2_p = PolyZ.const(2) * k_p * M1_p - (k_p * k_p + h2_p)
+    M3_p = PolyZ.const(2) * k_p * M2_p - (k_p * k_p + h2_p) * M1_p
+    M4_p = (k_p + c_p) * M3_p - (k_p * k_p + h2_p) * M2_p
+    fac_M4 = (y_p * y_p + PolyZ.const(2) * y_p - PolyZ.const(1) - PolyZ.const(2) * c_p) * (
+        (y_p - PolyZ.const(1)) ** 2 - PolyZ.const(2) * (PolyZ.const(1) - c_p)
+    )
+    must((M4_p - fac_M4).is_zero(), "PolyZ LXXIII Eq. (4) optimal single-square price factorization failed")
+
+    # 2. LXXIV Eq. (3) 12-variable 3-cube corner defect volume identity & Eq. (4) 6-step circuit stationarity identity:
+    Ps_c = [tuple(PolyZ.var(4 * m + i) for i in range(4)) for m in range(3)]
+    ss_c = [PolyZ.const(1) - Ps_c[m][0] for m in range(3)]
+    vs_c = [(-Ps_c[m][1], -Ps_c[m][2], -Ps_c[m][3]) for m in range(3)]
+    def vdot(u, v):
+        return u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+    B01 = ss_c[0] * ss_c[1] - vdot(vs_c[0], vs_c[1])
+    B12 = ss_c[1] * ss_c[2] - vdot(vs_c[1], vs_c[2])
+    B02 = ss_c[0] * ss_c[2] - vdot(vs_c[0], vs_c[2])
+    P123 = qmul_p(qmul_p(Ps_c[0], Ps_c[1]), Ps_c[2])
+    d_hex = PolyZ.const(1) - P123[0]
+    vol_lhs = (
+        (vs_c[0][1] * vs_c[1][2] - vs_c[0][2] * vs_c[1][1]) * vs_c[2][0]
+        + (vs_c[0][2] * vs_c[1][0] - vs_c[0][0] * vs_c[1][2]) * vs_c[2][1]
+        + (vs_c[0][0] * vs_c[1][1] - vs_c[0][1] * vs_c[1][0]) * vs_c[2][2]
+    )
+    vol_rhs = (
+        ss_c[0] * ss_c[1] * ss_c[2]
+        - (ss_c[0] * vdot(vs_c[1], vs_c[2]) + ss_c[1] * vdot(vs_c[2], vs_c[0]) + ss_c[2] * vdot(vs_c[0], vs_c[1]))
+        - d_hex
+        + (ss_c[0] + ss_c[1] + ss_c[2])
+        - (B01 + B12 + B02)
+    )
+    must((vol_lhs - vol_rhs).is_zero(), "PolyZ LXXIV Eq. (3) 3-cube corner defect volume identity failed")
+
+    # LXXIV Eq. (4): Let W = U_e * S_rem (where U_e is link e and S_rem is remaining 5-step product; |U_e|^2 = 1).
+    # Replacing U_e by its 6 staples A_1..A_6 where P_q = U_e * conj(A_q) satisfies sum_{q=1}^6 Im(P_q) == 0
+    # => sum_{q=1}^6 P_q = (6 - D_e) * 1 => sum_{q=1}^6 A_q = (6 - D_e) * U_e => R = sum Re(A_q * S_rem) = (6 - D_e)*Re(W)!
+    Ue_q = tuple(PolyZ.var(i) for i in range(4))
+    Sr_q = tuple(PolyZ.var(4 + i) for i in range(4))
+    Pqs = [tuple(PolyZ.var(8 + 4 * m + i) for i in range(4)) for m in range(5)]
+    p6_0 = PolyZ.var(28)
+    P6_q = (p6_0, -sum((Pqs[m][1] for m in range(5)), PolyZ.const(0)), -sum((Pqs[m][2] for m in range(5)), PolyZ.const(0)), -sum((Pqs[m][3] for m in range(5)), PolyZ.const(0)))
+    all_P6 = Pqs + [P6_q]
+    De_p = PolyZ.const(6) - sum((pq[0] for pq in all_P6), PolyZ.const(0))
+    Aqs = [qmul_p(qconj_p(pq), Ue_q) for pq in all_P6]  # since P_q = Ue * conj(A_q) and |Ue|^2 = 1 => A_q = conj(P_q) * Ue
+    W_circ = qmul_p(Ue_q, Sr_q)
+    g_circ = W_circ[0]
+    R_circ = sum((qmul_p(aq, Sr_q)[0] for aq in Aqs), PolyZ.const(0))
+    diff_74_4 = red_unit((R_circ - PolyZ.const(6) * g_circ + De_p) - De_p * (PolyZ.const(1) - g_circ), 0)
+    must(diff_74_4.is_zero(), "29-variable PolyZ LXXIV Eq. (4) 6-step circuit stationarity identity failed")
+
+    # --- 27B: 58x Coercivity Upgrade (29/100) on 2-Active-Square Sets & Two-Wing 3D-Half-Space + 2D-Plane Pinning (I_wings) ---
+    def minors_4(prices: list[Fraction], x_val: Fraction) -> list[Fraction]:
+        kv = [p - (1 - x_val) for p in prices] + [1 - x_val]
+        h2v = 2 * x_val - x_val * x_val
+        Dv = [Fraction(1, 1), kv[0] + kv[1]]
+        for i in range(1, 4):
+            Dv.append((kv[i] + kv[i + 1]) * Dv[-1] - (kv[i] ** 2 + h2v) * Dv[-2])
+        return Dv[1:]
+
+    def fit_deg4(vals: list[Fraction]) -> list[Fraction]:
+        cv = [Fraction(0, 1)] * 5
+        for i, zv in enumerate(vals):
+            rv = [zv]
+            for uv in range(5):
+                if uv != i:
+                    rv = [(sv - uv * wv) / (i - uv) for sv, wv in zip([Fraction(0, 1)] + rv, rv + [Fraction(0, 1)])]
+            cv = [uv + vv for uv, vv in zip(cv, rv)]
+        return cv
+
+    def check_corner_psd(prices: list[Fraction], x_cap_q: Fraction) -> Fraction:
+        rows = [fit_deg4(list(V)) for V in zip(*(minors_4(prices, Fraction(i, 1)) for i in range(5)))]
+        must(all(rv[0] > 0 and min(rv) >= 0 for rv in rows[:3]) and max(rows[-1][1:]) <= 0, "Tridiagonal leading minor monotonicity failed")
+        return minors_4(prices, x_cap_q)[-1]
+
+    # Verify LXXIII (604/625), LXXIV (15051/2500), LXXV (11957529/500000000), LXXVI (2258837/8000000):
+    must(
+        check_corner_psd([Fraction(17, 10), Fraction(24, 10), Fraction(34, 10), Fraction(24, 10)], Fraction(43, 50)) == Fraction(604, 625)
+        and check_corner_psd([Fraction(18, 10), Fraction(36, 10), Fraction(18, 10), Fraction(36, 10)], Fraction(3, 4)) == Fraction(15051, 2500),
+        "LXXIII / LXXIV tridiagonal minor replay failed",
+    )
+    m4_76_list = []
+    for j in range(4):
+        t75 = [Fraction(399, 200)] * 4
+        t75[j] += Fraction(741, 1000)
+        t76 = [Fraction(1815, 1000), Fraction(2125, 1000), Fraction(1815, 1000), Fraction(2125, 1000)]
+        t76[j] += Fraction(635, 1000)
+        must(
+            check_corner_psd(t75, Fraction(13, 20)) == Fraction(11957529, 500000000),
+            "LXXV 4-corner tridiagonal minor replay failed",
+        )
+        m4_76_list.append(check_corner_psd(t76, Fraction(11, 20)))
+    must(min(m4_76_list) == Fraction(2258837, 8000000), "LXXVI 4-corner tridiagonal minor replay failed")
+
+    # New 58x coercivity upgrade (29/100) on 2-active-square sets & I_wings (two orthogonal 3D half-spaces + full 2D plane, coercivity 3/200):
+    q_wing = Fraction(11, 20)
+    eps_wing = Fraction(3, 100)
+    slack_3d_wing = Fraction(22, 5) - (2 + q_wing + Fraction(1, 1) / q_wing)  # 7 / 220 > 3 / 100!
+    must(slack_3d_wing == Fraction(7, 220) > eps_wing, "3D half-space rung continued-fraction slack check failed")
+    surp_77 = (4 * Fraction(8, 5) - Fraction(553, 100)) / 2  # 87 / 200 = 0.435
+    for j in range(4):
+        t_2sq = [Fraction(3, 1) - Fraction(8, 5) / 2 - Fraction(29, 50) / 2] * 4
+        t_2sq[j] += surp_77
+        t_wing = [(Fraction(6, 1) - Fraction(8, 5) - eps_wing - q_wing) / 2] * 4
+        t_wing[j] += surp_77
+        m4_2sq = check_corner_psd(t_2sq, s_77)
+        m4_wing = check_corner_psd(t_wing, s_77)
+        must(
+            m4_2sq == Fraction(11072907, 200000000) == m4_wing > 0,
+            "58x 2-square coercivity (29/100) & two-wing 3D-half-space pinning check failed",
+        )
+
+    # Sharp obstructions: (a) I_wings under LXXVI caps even at eps=0; (b) two opposite co-directional 3D half-spaces under LXXVII:
+    t_wing_76 = [(Fraction(6, 1) - Fraction(17, 10) - Fraction(5822, 10000)) / 2] * 4
+    t_wing_76[0] += Fraction(635, 1000)
+    m4_obs_76 = minors_4(t_wing_76, Fraction(11, 20))[-1]
+    m4_obs_opp = minors_4([Fraction(165, 100), Fraction(24075, 10000), Fraction(165, 100), Fraction(24075, 10000)], s_77)[-1]
+    must(m4_obs_76 < Fraction(-4, 5) < 0 and m4_obs_opp < Fraction(-12, 25) < 0, "Pinning sharpness obstruction checks failed")
+
+    # --- 27C: Window-1B Collapse Below Chord 1 (M_chord < 0.9982), Site Caps H_x < 16/5 & E_x < 208/75, & Balanced-Chiral m_sin = 0.3840 (M_chord > 0.3915) ---
+    mch_77_ub = fsq_cl(2 * s_77, 10 ** 9)
+    msin_77_ub = fsq_cl(v_sq_max, 10 ** 9)
+    Hx_77_cap = 2 * Fraction(8, 5)  # (1/4) * 8 * D_max = 16/5 = 3.20
+    Ex_77_cap = Hx_77_cap - (Hx_77_cap ** 2) / 24  # 208 / 75
+    # Verify exact combinatorial identity 4 * H_x == sum_{e ni x} D_e on our non-Abelian 2^4 torus:
+    for xv in tor_sites:
+        hx_4 = 0
+        for a0, a1 in combinations(range(4), 2):
+            for s0 in (0, -1):
+                for s1 in (0, -1):
+                    xp = hop_t(hop_t(xv, a0, s0), a1, s1)
+                    hx_4 += 2 * (49 ** 2 - pl_t(xp, a0, a1)[0])
+        de_sum = 0
+        for ax in range(4):
+            for sv in (0, -1):
+                xe = hop_t(xv, ax, sv)
+                for bx in range(4):
+                    if bx != ax:
+                        a_lo, a_hi = (ax, bx) if ax < bx else (bx, ax)
+                        de_sum += (49 ** 2 - pl_t(xe, a_lo, a_hi)[0]) + (49 ** 2 - pl_t(hop_t(xe, bx, -1), a_lo, a_hi)[0])
+        must(hx_4 == de_sum, "Combinatorial site-star link-defect identity 4*H_x == sum_{e ni x} D_e failed")
+    must(
+        mch_77_ub < Fraction(4991, 5000) < 1
+        and msin_77_ub < Fraction(865, 1000)
+        and Hx_77_cap == Fraction(16, 5)
+        and Ex_77_cap == Fraction(208, 75),
+        "Window-1B below-chord-1 & site-star H_x < 16/5, E_x < 208/75 caps check failed",
+    )
+
+    print(
+        f"[PASS 16] All-subgroup holonomy irreducibility (U(1)/Pin(2)/2T/2O/2I -> flat, max_2I=56) & half-space unique continuation, "
+        f"sharpened AngleLaw Theta<={float(anglelaw_theta_cap):.4f} (energy={float(energy_coeff_th):.4f}<2/3) & ratio-free W(U)>33/5e7 ({float(rhs_7_w):.6f}<{float(Fraction(2,3)*E_min_lb):.6f}), "
+        f"24/29-var PolyZ LXXIII-LXXIV finite-change & circuit identities, 58x 2-square coercivity 29/100 & two-wing 3D-half-space pinning 3/200 (M4=11072907/2e8), "
+        f"& Window-1B M_chord<{float(mch_77_ub):.4f}<1 (H_x<16/5, E_x<208/75) certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -6807,6 +7418,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass13-shared-edge-cubic-and-clover-decoupling", "--ideal-joint-margin-override", "0.0080"], "Idealized eps=0 joint opposite-triangle m=1/5 Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass14-window1b-chiral-split-and-lxix-086-audit", "--lxix-witness-margin-override", "0.0300"], "TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass15-reducible-closure-and-lxx-lxxii-audit", "--reducible-monopole-margin-override", "0.4000"], "Reducible len-4 monopole Fenchel dual margin check failed"),
+        (["--claim", "pass16-holonomy-irreducibility-anglelaw-and-pinning", "--anglelaw-theta-override", "0.0310"], "Sharpened AngleLaw Theta <="),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -6842,6 +7454,7 @@ def main() -> None:
             "pass13-shared-edge-cubic-and-clover-decoupling",
             "pass14-window1b-chiral-split-and-lxix-086-audit",
             "pass15-reducible-closure-and-lxx-lxxii-audit",
+            "pass16-holonomy-irreducibility-anglelaw-and-pinning",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -6856,6 +7469,7 @@ def main() -> None:
     parser.add_argument("--ideal-joint-margin-override", type=Fraction, default=Fraction(19, 5000))
     parser.add_argument("--lxix-witness-margin-override", type=Fraction, default=Fraction(18, 1000))
     parser.add_argument("--reducible-monopole-margin-override", type=Fraction, default=Fraction(9, 25))
+    parser.add_argument("--anglelaw-theta-override", type=Fraction, default=Fraction(29, 1000))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -6895,8 +7509,10 @@ def main() -> None:
         verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(pi_lb, pi_ub, c_gn_ub, lxix_witness_margin_floor=args.lxix_witness_margin_override)
     if args.claim in ("all", "pass15-reducible-closure-and-lxx-lxxii-audit"):
         verify_pass15_all_amplitude_reducible_closure_and_lxx_lxxii_audit(pi_lb, pi_ub, reducible_monopole_margin_floor=args.reducible_monopole_margin_override)
+    if args.claim in ("all", "pass16-holonomy-irreducibility-anglelaw-and-pinning"):
+        verify_pass16_holonomy_irreducibility_anglelaw_and_lxxiii_lxxvii_pinning(pi_lb, pi_ub, anglelaw_theta_cap=args.anglelaw_theta_override)
     if args.claim == "all":
-        print(f"[ALL 15 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 16 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":

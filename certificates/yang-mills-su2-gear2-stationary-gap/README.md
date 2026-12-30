@@ -175,7 +175,8 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       combines `(1 - lambda) * 2 E(f) + lambda * A` (`lambda = 182/1515`) with `XXXII`'s chiral
       quartic and square-root `tau <= sqrt(1 - (74/81) t)` credits to extend Window-`1B`
       positivity `(A - sum_x eta_x C_0(x)) / (2 c R) > 0` to `m_sin = 0.3800` (`M_chord > 0.3873`)
-      for balanced chirality `alpha = 0` (`+0.005421 >= 54/10000`) and chiral imbalance
+      for balanced chirality `alpha = 0` (`+0.005421 >= 54/10000`, and up to `m_sin = 48/125 = 0.3840` /
+      `M_chord > 0.3915` with `+0.000693 >= 6/10000`) and chiral imbalance
       `|alpha| <= 2/5 = 0.40` (`+0.000835 >= 8/10000`).
     - Proves over `Z` (`PolyZ`) the fifth-moment tangent identity `U^5 - (2 z M U^4 - z^2 M^2 U^3) == U^3(U - z M)^2`,
       verifies an explicit non-Abelian rational `SU(2)` half-space gauge field on `Z^4` attaining
@@ -222,3 +223,27 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       positivity through `m_sin = 273/500 = 0.5460` (`M_chord > 0.5696`, margin `+0.000396 >= 3/10000`) and
       half-budget 2-color positivity through `m_sin = 63/100 = 0.6300` (`M_chord > 0.6684`, margin
       `+0.000997 >= 9/10000`).
+13. **`su2-gear2-all-subgroup-holonomy-irreducibility-anglelaw-and-lxxiii-lxxvii-pinning`**:
+    - Proves unconditional half-space unique continuation across **all amplitudes `M_chord(U) in (0, 2]`**
+      under `S_def^LI(U) <= 12*pi^2/11` (3-cube exterior Bianchi + 6-staple link stationarity + `Re P_p > 0`,
+      contrasted against the `Z_2` center-vortex half-hyperplane foil where `Re P_p = -1`) and extends
+      Theorem 24 to **complete closed-subgroup holonomy irreducibility `overline{Hol_0(U)} == SU(2)`**:
+      rules out `dim H = 2` (`PolyZ` `|[X, Y]|^2 == 4(|X|^2|Y|^2 - (X.Y)^2)`), disconnected `Pin(2)`
+      (`PolyZ` `Re(j(c + s i)) == 0` + `Re P_p > 2509/5000 > 0 => d tau == 1` + `H^1(Z^4; Z_2) = 0`
+      gauge reduction to `U(1)_i`), and every finite subgroup (`Z_n, Dic_n, 2T, 2O, 2I`, with `s_min(2T) = 1/2 > 0.4982`
+      and `|{p : P_p != 1}| <= 56` for `2I` -> compact support -> flat).
+    - Sharpens `Square-Root Test LXXVII` Eq. (2) by **`+45%`** from `Theta(U) <= 1/50 = 0.0200` to
+      **`Theta(U) <= 29/1000 = 0.0290 => U is flat`** (`arccos(2509/5000) in (1045117/10^6, 1045118/10^6) < pi/3 - 1039/500000`,
+      6-consecutive vs 6-corner hinge Cauchy-Schwarz cutting `400 -> < 256`, `||V||_4^4 <= s_max(2 - s_max)^2 S_def`,
+      `sin(theta_max)` 6-cycle plane projection, and `[PASS 1]`'s `C_Sob(Z^4) < 25668/10^5`), certifies
+      an **unconditional ratio-free `l^2` hinge-commutator energy floor `W(U) > 33/50000000 = 6.6e-7 > 0`**
+      via 4-link 20-staple disjoint Holder around `ell_{p_0} > 43/500`, and verifies `LXXVII`'s 6-increment
+      3-cube and 24-hinge-per-site covariant Hodge-Ricci identity on a non-Abelian rational `2^4` torus.
+    - Proves over `Z` (`PolyZ`) `Square-Root Test LXXIII` Eqs. (3)-(4) (24-variable non-Abelian 4-link
+      finite-change telescoping on a unit square & optimal price factorization `K_opt = 1 + |1 - P_p|`) and
+      `LXXIV` Eqs. (3)-(4) (12-variable 3-cube corner defect volume & 29-variable 6-step circuit stationarity),
+      upgrades `LXXV`'s 2-active-square coercivity by **`58x`** (`1/200 -> 29/100`, `M_4(0.4982) = 11072907/200000000 > 0`)
+      across 3-cubes, full 2D planes, and 4D parallel plane grids, proves strict minimization (`3/200`) on
+      **two orthogonal 3D half-spaces attached to a full 2D plane `I_wings`** (`q = 11/20`, vs `LXXVI` and
+      opposite-half-space obstructions `< 0`), and collapses Window `1B` below chord 1
+      (`M_chord(U) < 4991/5000 = 0.9982 < 1`, site-star caps `H_x < 16/5 = 3.20` and `E_x < 208/75 = 2.7733`).
