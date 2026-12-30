@@ -1,0 +1,818 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Low-degree supports and hypersurface pencils with trivial monodromy},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Supports and pencils}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Low-degree supports and hypersurface pencils\\[4pt]with trivial monodromy}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+We classify pencils of hypersurfaces in complex
+projective space of dimension at least four and
+degree at least three with smooth general member
+and trivial rational middle monodromy. They are
+precisely the cubic pencils given by the two mixed
+bidegrees for equal sets of variables. This gives
+a sharp obstruction to geometric coniveau being
+realized on a set cut out in low degree. No proper
+equation of degree below that of a smooth
+hypersurface supports its whole primitive middle
+group. Equality of the degrees is possible exactly
+for cubics containing two disjoint middle planes.
+For simple primitive cohomology even a single
+nonzero primitive class cannot be supported on
+a finite union of such low-degree sections. The
+proof uses the fixed part of the pencil, the
+period differential and a local calculation on
+degenerating projective transformations.
+\end{abstract}
+
+\section{Statement and scope}
+
+All varieties are over $\C$ and cohomology is
+rational Betti cohomology. Let $X=\{F=0\}\subset
+\PP^n$ be smooth of degree $d$ with $n\ge4$ and
+$d\ge3$. Set $v=n+1$, $m=n-1$ and
+$P_X=H^m(X)_{\prim}$. A closed subset $D\subset X$
+supports a subspace if the restriction of that
+subspace to $X\setminus D$ vanishes. No regularity,
+irreducibility or dimension assumption on the
+support is made.
+
+\begin{thm}\label{t:degree}
+Suppose $D\subset X$ supports $P_X$. If a
+homogeneous polynomial of positive degree $e\le d$
+vanishes on $D$ and does not vanish identically
+on $X$, then $e=d=3$, $v=2p$ is even and
+$X$ contains two disjoint $\PP^{p-1}$'s.
+Conversely, for each such cubic there is a proper
+cubic section supporting $P_X$.
+
+More precisely, let $I_D$ be the homogeneous ideal
+of the reduced support in $\PP^n$. Then
+\[
+        (I_D)_{d-1}=0,\qquad 1\le\dim (I_D)_d\le2 .
+\]
+In case of dimension two the whole space of
+equations is, up to coordinates,
+\begin{equation}\label{e:balanced}
+ \Span\{A(x,y),B(x,y)\},\qquad
+ \deg_{x,y} A=(2,1),\quad \deg_{x,y} B=(1,2),\quad
+ \#x=\#y=p .
+\end{equation}
+Here the degrees are bidegrees, and the coordinates
+can be chosen with $F=A+B$.
+\end{thm}
+
+\begin{cor}\label{c:simple}
+If $P_X$ is simple as a Hodge structure then no
+nonzero primitive class is supported on a finite
+union of closed sets each contained in a proper
+section of degree at most $d$. This applies to
+very general $X$ in the full smooth family.
+\end{cor}
+
+Recall that $M^c$ is the largest rational Hodge
+substructure with both indices at least $c$, and
+$N^c$ is the subspace supported in codimension at
+least $c$. At $c=\lfloor n/d\rfloor$ one has
+$M^cP_X=P_X$ by residues. For $c>0$, the generalized
+Hodge conjecture \cite{Gro} predicts a support in
+step $c$ for this whole group. A finite basis
+allows one closed support to be used. The result
+puts restrictions on the equations of any such
+support, including when $c=1$. It is compatible
+with the conjecture since there is no bound on
+the degrees of its proposed supports.
+
+\begin{thm}\label{t:pencil}
+Let $\Lambda$ be a projective line of degree $d$
+equations in $\PP^n$ under the same hypotheses on
+$n,d$, with nonempty smooth open $U\subset\Lambda$.
+Let $D$ be the base locus. The following are
+equivalent.
+\begin{enumerate}[label=\emph{(\roman*)}]
+\item $D$ supports the primitive middle group of
+one smooth member.
+\item Monodromy on the middle group over $U$ is trivial.
+\item Fixing a smooth equation $F$ in the pencil,
+the general member has equation $F(M(t)z)$ up to
+a scalar, for a single rational projective
+transformation $M(t)\in\PGL_v(\C(t))$.
+\item The pencil is as in \eqref{e:balanced}, in
+degree three.
+\end{enumerate}
+In that case there are exactly two singular members.
+Both are irreducible.
+\end{thm}
+
+The single-valued requirement in (iii) is important.
+For example $G(x)+tH(y)$ with $G,H$ smooth forms
+in separate sets of variables can be trivialized
+by choosing a $d$-th root of $t$ locally. This
+does not give (iii). Wang \cite[Proposition 6.9]{Wang}
+excludes isotrivial positive-dimensional linear
+systems through a general hypersurface in degree
+at least four in our ambient range. Our pencils
+have a condition on monodromy and may pass through
+arbitrarily special smooth members. We give the
+calculation in degree three as well.
+
+\section{The fixed part is exactly the supported part}
+
+\begin{prop}\label{p:fixed}
+For any such pencil and any $t\in U$ one has
+\begin{equation}\label{e:fixed}
+       H^m(X_t)^{\pi_1(U,t)}
+       =\ker\big(H^m(X_t)\longrightarrow H^m(X_t\setminus D)\big).
+\end{equation}
+\end{prop}
+\begin{proof}
+By localization in Borel--Moore homology and
+duality on $X_t$, the right hand side is the
+image of $H_m(D)$ in $H_m(X_t)$ under Poincar\'e
+duality. Each such image is flat in the smooth
+family, since the maps from the constant product
+$D\times U$ are continuous over the base. One
+can trivialize the smooth family along any path
+and use homotopy invariance. This proves one
+inclusion.
+
+For the other, take a projective resolution $Y$
+of the incidence
+\[
+        \{(z,t)\in\PP^n\times\Lambda:F_t(z)=0\},
+\]
+isomorphic above its smooth locus. This incidence
+is the closure of the graph of the rational map
+to the pencil from $\PP^n\setminus D$ assigning
+the unique member through $z$. Indeed the pencil
+contains a smooth, hence integral, hypersurface,
+so $D$ has codimension two in $\PP^n$ and
+$D\times\Lambda$ cannot contain a component.
+The incidence is smooth over $U$ and on the
+graph off $D$. Thus the projection
+$q:Y\to\PP^n$ is an isomorphism off $D$.
+
+By global invariant cycles \cite{Del} an invariant
+class on $X_t$ is the restriction of
+$\alpha\in H^m(Y)$. On $q^{-1}(\PP^n\setminus D)$
+this $\alpha$ agrees with $q^*q_*\alpha$ because
+proper pushforward there is by an isomorphism.
+It follows that its restriction to $X_t\setminus D$
+comes from $\PP^n$. For odd $m$ this ambient group
+is zero. For even $m>0$ it is spanned by a positive
+power of the hyperplane class. The latter class
+is zero rationally on $X_t\setminus D$ since
+a second equation trivializes $\cO(d)$ there.
+This proves \eqref{e:fixed}.
+\end{proof}
+
+The ambient part, if present, is always fixed.
+Thus (i) and (ii) of Theorem~\ref{t:pencil} are
+equivalent. Also the Hodge structure on the fixed
+part is constant. Indeed the images of
+$H^m(Y)$ are flat and the Hodge filtration on
+each image is the image filtration by strictness
+of Hodge maps. In particular (ii) implies that
+the local period maps are constant.
+
+\section{From the period calculation to a rational matrix}
+
+For clarity we prove the two rigidity facts used
+here. Write $S=\C[z_1,\ldots,z_v]$ and
+$R=S/(\partial F)$ with graded pieces $R_j$.
+Smoothness makes the partials a regular sequence
+of degree $d-1$, so $R$ has perfect multiplication
+pairings in socle degree $\sigma=v(d-2)$.
+By the residue formula and infinitesimal variation
+of Hodge structure \cite{Griff,CGGH} the pieces
+of $P_X$ of second index $j$ identify over $\C$
+with $R_{(j+1)d-v}$. In a tangent direction $f$
+of degree $d$, the corresponding maps to the next
+pieces are multiplication by its class up to
+nonzero factors.
+
+\begin{lem}\label{l:torelli}
+The kernel of the period differential is precisely
+the tangent space to the projective linear orbit.
+The projective stabilizer is finite and acts
+faithfully on $P_X$.
+\end{lem}
+\begin{proof}
+Put $c=\lfloor n/d\rfloor$ and $a=(c+1)d-v$.
+Then $0\le a<d$ and
+\[
+                     \sigma=2a+(m-2c)d,\qquad m-2c\ge1 .
+\]
+A direction killing $R_a$ by multiplication
+is zero in $R_d$: multiply further to the
+socle and use generation in degree one and the
+perfect pairing. This is the period derivative
+on the first nonzero piece. The degree $d$
+Jacobian ideal is precisely the space of linear
+changes of coordinates applied infinitesimally
+to $F$, including the scalar direction by
+Euler's identity. The partials have no linear
+syzygies since $2(d-1)>d$, so the infinitesimal
+projective stabilizer is zero and the stabilizer
+is finite.
+
+Take an element of the stabilizer acting trivially
+on $P_X$. Lift it to a matrix preserving $F$ exactly.
+The matrix has finite order since a power is scalar
+preserving $F$. By equivariance and the injectivity
+just proved, the action on $R_d$ is trivial.
+This uses the tangent to the projective space of
+equations modulo the orbit, identified with $R_d$
+using the fixed $F$.
+
+Diagonalize the action on $S_1$ and suppose
+$z_i,z_j$ have distinct eigenvalues. For every
+degree $d-1$ monomial $h$, at least one of
+$z_i h,z_j h$ is zero in $R$, as their eigenvalues
+differ. Thus $z_i z_j$ kills $R_{d-1}$, whence
+$z_i z_j=0$ in $R$ by $\sigma\ge d+1$.
+In degree $d\ge4$ there are no quadratic relations.
+For $d=3$, if one eigenspace has dimension $l$
+strictly between $0$ and $v$, the $l(v-l)$
+cross monomials lie in the $v$-dimensional space
+of Jacobian quadrics. They restrict to zero both
+on that coordinate subspace and on its coordinate
+complement. The restrictions of all quadrics
+must have no common projective zero on each.
+Consequently
+\[
+                 v-l(v-l)\ge\max(l,v-l),
+\]
+which is impossible since the left side is at
+most one and $v\ge5$. The lift is scalar in all
+cases, proving faithfulness.
+\end{proof}
+
+\begin{prop}\label{p:rat}
+Condition (ii) implies (iii) in Theorem~\ref{t:pencil}.
+\end{prop}
+\begin{proof}
+By the constant periods and Lemma~\ref{l:torelli}
+the derivative of the pencil everywhere on $U$
+is tangent to the projective orbit. Locally
+choose a holomorphic lift $F_t$ of the equation.
+The derivative has the form
+\[
+        \frac{d}{dt}F_t(z)=dF_t(z)(B(t)z)
+\]
+for a holomorphic matrix $B(t)$. Indeed the map
+from matrices to the degree $d$ Jacobian ideal
+is injective with constant rank, so local
+holomorphic solutions exist. Solving the linear
+equation $z'=-B(t)z$ shows all nearby smooth
+fibers lie in the same orbit. Connectedness
+gives one orbit on $U$.
+
+The map from $\PGL_v$ to this orbit is a finite
+\'etale cover with fiber a coset of the finite
+stabilizer. Pull it back to $U$. Starting with
+an identification of a member with $X$, lift any
+loop. The two endpoint identifications differ
+by a projective automorphism of $X$ whose action
+on cohomology is trivial, since along the lifted
+loop the family is identified with the product
+and the original monodromy is trivial. By
+Lemma~\ref{l:torelli} the endpoints agree. The
+corresponding connected component of the pulled
+back cover thus has degree one, giving an algebraic
+section. It provides the required single rational
+matrix up to scalars.
+\end{proof}
+
+This step excludes pencils trivialized only
+after a ramified change of the parameter at
+some boundary point. Integrality of orders in
+the original local parameter is used next.
+
+\section{Orders at a degenerating transformation}\label{s:local}
+
+The next calculation is independent of Hodge theory.
+Suppose $F,G$ are smooth homogeneous equations
+of degree $d\ge3$ in $v$ variables, $F_0\ne0$
+homogeneous of the same degree, and
+\begin{equation}\label{e:ord}
+     F(M(t)z)=t^k u(t)\big(F_0(z)+tG(z)\big)
+\end{equation}
+near zero, with $u(0)\ne0$. Here $M(t)$ is a
+holomorphic matrix, generically invertible,
+and $M(0)$ has rank strictly between zero and
+$v$. Thus $k\ge0$ is the order of the common
+factor in the coefficients.
+
+\begin{lem}\label{l:orders}
+In \eqref{e:ord} one necessarily has $d=3$,
+$k=1$, $v=2p$, and the elementary divisor
+orders of $M$ are $p$ zeros and $p$ ones.
+Moreover $F$ vanishes on the image of $M(0)$.
+\end{lem}
+\begin{proof}
+Use elementary divisors over the local ring of
+convergent power series to write
+\[
+       M(t)=U(t)\Delta(t)V(t),\qquad
+       \Delta(t)=\operatorname{diag}(t^{a_1},\ldots,t^{a_v}),
+       \qquad 0=a_1\le\cdots\le a_v=A,\quad A>0 .
+\]
+After constant changes of coordinates in source
+and target we may take $U(0)=V(0)=1$. Let $E$
+and $W$ be the coordinate subspaces of orders
+zero and $A$, of dimensions $p$ and $q$.
+Both are nonzero. In the equation
+\begin{equation}\label{e:smith}
+       (F_0+tG)(V(t)^{-1}z)=t^{-k}H_t(\Delta(t)z),
+       \qquad H_t(z)=u(t)^{-1}F(U(t)z),
+\end{equation}
+$H_0$ is smooth. Every monomial in $H_0$ has
+weight at least $k$ for these orders since the
+right side is holomorphic coefficient by coefficient.
+If $k>A$, the gradient of $H_0$ is zero on $E$,
+impossible. Hence $0\le k\le A$.
+
+For any nonzero $w\in W$, every monomial with
+$d-j$ factors in $W$ has weight at least
+$(d-j)A$. For the polynomial on the left of
+\eqref{e:smith}, its value, gradient and Hessian
+at $w$ therefore have orders at least
+\[
+           dA-k,\qquad (d-1)A-k,\qquad (d-2)A-k,
+\]
+respectively. In particular $dF_0(w)=0$.
+If $d\ge4$, or if $d=3$ and $k<A$, the Hessian
+of $F_0$ at $w$ vanishes and the gradient in
+\eqref{e:smith} has order at least two. Taking
+its derivative in $t$ at zero gives $dG(w)=0$:
+the extra terms involve only the gradient
+and Hessian of $F_0$ there. This contradicts
+smoothness of $G$, using Euler's identity.
+We are left with $d=3$ and $k=A$.
+
+\paragraph{The extreme coordinate spaces.}
+The gradients of $H_0$ at $x\in E$ have entries
+only in the $W$ coordinates by the weight bound.
+Write their evaluations on $w\in W$ as
+\[
+                  Q(w,x)=dH_0(x)(w)
+                     =\sum_{i=1}^{q} w_i Q_i(x).
+\]
+The quadrics $Q_i$ have no common projective
+zero on $E$ by smoothness, so $q\ge p$.
+The part of $F_0$ involving variables in $W$
+is exactly $Q(w,x)$: a monomial containing a
+$W$ coordinate already has weight at least $A$,
+with equality precisely when its other factors
+are in $E$. Thus the Hessian of $F_0$ at $w$
+is supported on $E\times E$, with
+\begin{equation}\label{e:hess}
+          \tfrac12 d^2F_0(w)(x,x)=Q(w,x)
+                    \qquad (x\in E).
+\end{equation}
+
+\paragraph{Excluding higher orders.}
+Suppose $A\ge2$. Write
+$V(t)^{-1}w=w+tLw+O(t^2)$ and let
+$T:W\to E$ be the $E$ component of $L|_W$.
+The gradient estimate has order at least
+$A\ge2$. Its first derivative using $dF_0(w)=0$
+gives
+\begin{equation}\label{e:tg}
+            dG(w)=-d^2F_0(w)(Lw,-)
+                 =-d^2F_0(w)(Tw,-).
+\end{equation}
+Since $G$ is smooth, this forces $T$ injective.
+Thus $q=p$ and $T$ is an isomorphism. The value
+in \eqref{e:smith} has order at least $2A\ge4$.
+Its second-order coefficient gives
+\[
+      0=\tfrac12 d^2F_0(w)(Lw,Lw)+dG(w)(Lw)
+        =-Q(w,Tw)
+\]
+by \eqref{e:hess}--\eqref{e:tg}. This would be
+a linear syzygy $\sum_i w_i Q_i(Tw)=0$ among
+$p$ quadrics without common projective zero in
+$p$ variables. They form a regular sequence
+whose first syzygies are generated by Koszul
+relations with quadratic coefficients. Such a
+linear relation is impossible.
+
+\paragraph{Order one.}
+Consequently $A=k=1$, so there are only the
+two extreme spaces. The value in \eqref{e:smith}
+has order at least two, giving $G(w)=0$ by
+$dF_0(w)=0$. Smoothness along $\PP(W)$ forces
+$q\le p$, since the $p$ normal derivatives
+on $W$ have no common projective zero.
+Therefore $p=q$. Since $k=1$, evaluating
+\eqref{e:ord} at zero gives the assertion on
+the image of $M(0)$.
+\end{proof}
+
+\section{The global count and the cubic form}
+
+\begin{proof}[Completion of Theorem~\ref{t:pencil}]
+Assume (iii). View the rational matrix as a
+map $\PP^1\to\PP(\operatorname{Mat}_v)$.
+Remove all common factors, so its entries are
+forms of a common degree $h$ in the parameters
+$s,t$, without a simultaneous zero. The degree
+is positive since the pencil is nonconstant.
+The identity of projective equations becomes
+\begin{equation}\label{e:count}
+     F(M(s,t)z)=C(s,t)\big(s F_1(z)+t F_2(z)\big),
+            \qquad \deg C=dh-1 .
+\end{equation}
+Indeed $F_1,F_2$ are independent, so the
+coefficients of the pencil have no common
+factor and $C$ is polynomial.
+
+The determinant has degree $vh>0$ and is not
+identically zero. At any zero of the determinant,
+choose a local pencil coordinate as in
+\eqref{e:ord}, taking any other smooth member
+for $G$. This is just a constant change of
+homogeneous parameters followed by trivializing
+the line bundles locally. Lemma~\ref{l:orders}
+shows $d=3$ and $v=2p$. Each zero has determinant
+order $p$ and is a simple zero of $C$. Conversely
+$C$ cannot vanish at an invertible matrix.
+Thus the number of distinct determinant zeros
+is both $2h$ and $3h-1$, forcing $h=1$ and
+exactly two such points.
+
+Move them to the coordinate points of $\PP^1$.
+Now $M=sM_1+tM_2$, with both matrices of rank
+$p$ and $M_1+M_2$ invertible. Their images
+are complementary and so are their kernels.
+Using the decompositions and constant bases,
+$M$ becomes $\operatorname{diag}(sI_p,tI_p)$.
+By the last assertion of Lemma~\ref{l:orders},
+$F$ in the target coordinates vanishes on both
+coordinate planes, so has only the bidegrees
+$(2,1)$ and $(1,2)$. The common factor in
+\eqref{e:count} is a multiple of $st$. Removing
+it gives precisely \eqref{e:balanced}.
+
+Conversely for a pencil $sA+tB$ as in
+\eqref{e:balanced} with a smooth member, both
+endpoint forms are singular along a coordinate
+plane. By scaling assume $A+B$ smooth. Then
+\[
+                (A+B)(sx,ty)=st(sA(x,y)+tB(x,y)).
+\]
+Hence over $st\ne0$ the actual family is
+projectively trivial and has trivial monodromy.
+This proves (iv) implies (ii) and verifies the
+singular member count. To check irreducibility
+write $A=\sum y_i Q_i(x)$. Smoothness of $A+B$
+along $y=0$ forces the $p$ quadrics $Q_i$ in
+$p$ variables to have no common projective zero.
+Thus they have no common factor, and linearity
+in the $y$ variables gives irreducibility of $A$.
+The same argument applies to $B$.
+\end{proof}
+
+\begin{rem}\label{r:explicit}
+One can see the support directly in this case.
+Write $D=\{A=B=0\}$ and $X=\{A+B=0\}$. The map
+\[
+        X\setminus D\longrightarrow \PP^{p-1}\times\PP^{p-1},
+                   \qquad [x:y]\longmapsto([x],[y])
+\]
+is an isomorphism onto the open $AB\ne0$, with
+inverse $([u],[w])\mapsto[B(u,w)u:-A(u,w)w]$.
+Use the graph closure of the inverse as a
+correspondence pulling classes of $X$ back to the
+product. Over the indicated open this pullback
+is ordinary pullback, so restrictions of middle
+classes there come from the product. Its classes
+are polynomials in the two hyperplanes. Both
+hyperplanes pull back under the displayed map
+to the same hyperplane on $X\setminus D$, zero
+rationally since $A$ trivializes $\cO(3)$.
+Thus every positive-degree class of $X$ vanishes
+on the complement. This also exhibits rationality
+via the usual secant construction for complementary
+planes.
+\end{rem}
+
+\section{Consequences for supports}
+
+\begin{proof}[Proof of Theorem~\ref{t:degree}]
+Let $H$ be an equation as in the statement.
+If $e<d$, multiply it by any nonzero form of
+degree $d-e$ to get $H'$ of degree $d$. Since
+$F$ is irreducible, $H'$ and $F$ are independent.
+The base locus of their pencil contains $D$, so
+supports $P_X$ by functoriality of restriction.
+By Theorem~\ref{t:pencil} every member of this
+pencil is irreducible, contrary to the construction
+of $H'$. For $e=d$ use the pencil with $H$ itself.
+Then the theorem on pencils gives exactly the
+cubic form and the two disjoint planes. Conversely,
+if $X$ contains such planes, put them in coordinate
+position. The equation splits as in
+\eqref{e:balanced}, and Remark~\ref{r:explicit}
+gives the required support.
+
+Suppose next that $\dim (I_D)_d\ge3$. Take a
+projective plane of equations containing $[F]$
+inside this linear system. Every line in the
+plane containing a smooth member has base locus
+containing $D$. We explain why the support
+condition holds at that smooth member as well.
+Over the connected smooth open in the plane the
+maps from $H_m(D)$ are flat, and the primitive
+part is a sub-local system. Containment at $X$
+therefore gives containment everywhere in this
+open. Hence each such line has exactly two
+distinct singular points in parameter space by
+Theorem~\ref{t:pencil}.
+
+The reduced discriminant in the plane is a curve,
+since the full discriminant is a hypersurface
+and the plane contains a smooth member. Its
+degree is two by taking a general line.
+If it is a smooth conic a tangent line meets
+it at only one point. If it is a pair of lines
+a third line through their intersection has
+the same property. Each chosen line contains
+smooth members, giving a contradiction.
+This proves the dimension bound.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{c:simple}]
+In the cubic case of \eqref{e:balanced} the
+primitive part of either middle plane class is
+nonzero. Indeed its self-intersection after
+subtracting the ambient part is $-(-2)^p/3$,
+by the top Chern class of its normal bundle
+with total Chern class $(1+h)^p/(1+3h)$.
+The primitive group has dimension greater than
+one by the residue formula. Thus this cubic
+case is incompatible with simplicity.
+
+For a closed subset $D$ the image of $H_m(D)$
+in the middle group of $X$, with the duality
+twist understood, is a Hodge substructure.
+If it contains a nonzero primitive class it
+contains all of $P_X$ by simplicity. Theorem~\ref{t:degree}
+then excludes support in any single proper
+section of degree at most $d$.
+
+For a finite union, Deligne's support theorem
+\cite[Corollary 8.2.8]{Del} expresses the image
+as the sum of the images from resolutions of the
+irreducible components. Each of these lies in
+the ambient part: if its projection to the
+primitive part were nonzero, it would map onto
+$P_X$. By semisimplicity the image would contain
+a copy of $P_X$, necessarily $P_X$ itself since
+it has no nonzero maps to the ambient part.
+Here the first and last Hodge indices of $P_X$
+are distinct by $m-2c\ge1$. A component is
+contained in one of the original closed sets,
+so the single-section case applies. Taking
+the sum proves the assertion. Very general
+simplicity is the usual consequence of
+Picard--Lefschetz monodromy and the Hodge locus
+theorem \cite{CDK}, as recalled in \cite[Section 6]{Abs}.
+\end{proof}
+
+\begin{cor}\label{c:degree}
+Suppose $P_X$ is simple, $c=\lfloor n/d\rfloor>0$,
+and $P_X\subset N^cH^m(X)$. In any closed support
+of codimension at least $c$ for the group there
+is an integral component $Z$ of codimension $c$
+with
+\[
+          (I_Z)_{d-1}=0,\qquad (I_Z)_d=\C F .
+\]
+In particular, for $c=1$ this component is a
+divisor cut by an equation of degree at least
+$d+1$, of projective degree at least $d(d+1)$.
+\end{cor}
+\begin{proof}
+One component has nonzero projection to $P_X$
+by the support theorem and hence supports it all
+as in the preceding proof. A component of
+codimension above $c$ could only give Hodge
+indices strictly above $c$ by the resolution
+description, which excludes it. Apply
+Theorem~\ref{t:degree} and simplicity. For $c=1$
+use $\operatorname{Pic} X=\Z h$ by weak Lefschetz
+and the exponential sequence. Every section of
+$\cO_X(e)$ lifts to one on $\PP^n$ by the
+hypersurface sequence and the cohomology of line
+bundles. The degree bound follows.
+\end{proof}
+
+\section{Examples and verification}
+
+\paragraph{Sharp exception.}
+For every $p\ge3$ the cubic in $2p$ variables
+\[
+           \sum_{i=1}^p (x_i^2 y_i+x_i y_i^2)=0
+\]
+is smooth: the two derivatives of each binary
+summand vanish together only at the origin.
+Its two bidegrees give a support in degree three
+by Theorem~\ref{t:pencil}. This verifies the
+boundary case in every allowed even dimension.
+
+\paragraph{A numerical consequence.}
+On a very general quintic fourfold $X\subset\PP^5$,
+$c=1$. Every divisor supporting a nonzero
+primitive middle class must have degree at least
+$30$ in $\PP^5$, whatever its singularities.
+On a very general cubic threefold the corresponding
+lower bound is $12$. These conclusions concern
+the support as a whole, even when it is swept out
+by curves of low degree.
+
+\paragraph{Checks.}
+The companion script \texttt{check\_pencils.py}
+checks the residue degrees, the eigenvalue count,
+the local order inequalities and the determinant
+count. It tests the two mixed bidegrees, the
+secant inverse and the absence of a linear syzygy
+among diagonal quadrics over finite fields.
+The checks concern formulas and examples. The
+proof neither assumes finiteness of a search
+space of supports nor infers the generalized
+Hodge conjecture from an obstruction.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Abs}
+\emph{Absolute forms, Hodge loci and the span of cycles},
+companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/2dae8ef7e16442e154281593a33b2ef1e08eb555/papers/ghc-absolute-cylinders}{30 December 2026}.
+\bibitem{CGGH} J. Carlson, M. Green, P. Griffiths and J. Harris,
+\emph{Infinitesimal variations of Hodge structure. I},
+Compositio Math. 50 (1983), 109--205.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Griff} P. Griffiths,
+\emph{On the periods of certain rational integrals I, II},
+Ann. of Math. 90 (1969), 460--495, 496--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Wang} Z. Wang, \emph{On tangential deformations of
+homogeneous polynomials}, Section 6.8 and Proposition 6.9.
+\arx{1505.00615}.
+\end{thebibliography}
+\end{document}
