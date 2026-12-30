@@ -14,7 +14,7 @@ triangle-free graphs, proving Hartnell–Rall–Wash Conjecture 4.1 without the 
 
 @[expose] public section
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 namespace TruthMines.Results.WellCoveredPrisms
 

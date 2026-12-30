@@ -11,6 +11,8 @@ import TruthMines.Results.TripleRendezvous.OneTwelfth
 
 open TruthMines.Core.Automata Finset
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -58,10 +60,10 @@ private lemma finite_bound (hs : A.IsSynchronizing) (hn : 3 ≤ Fintype.card Q)
         A.sinkAutomaton_isStronglyConnected hsize' h.sink ha hm (hle.trans hlog) (hle.trans hsize)
       exact hbound.not_ge (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _
         (Nat.mul_le_mul_left _ hle)))
-    · have hlt := h.small_sink hs hn (by omega)
+    · have hlt := noTriple_small_sink h hs hn (by omega)
       exact hlt.not_ge ((show 4 * Fintype.card Q ≤ 37 * Fintype.card Q by omega).trans
         ((Nat.le_mul_of_pos_right _ ha).trans (Nat.le_mul_of_pos_right _ hm)))
-  unfold NoTriple at ht
+  unfold NoTriple FiberBound at ht
   push Not at ht
   obtain ⟨w, hw, y, hy⟩ := ht
   exact ⟨w, y, hy, hw⟩
@@ -129,12 +131,12 @@ public theorem triple_rendezvous_finite.{u, v} :
         Fintype.card_le_of_injective Subtype.val Subtype.val_injective
       exact hu.trans (Nat.add_le_add (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hle 2))
         (Nat.mul_le_mul (Nat.le_add_right _ _) hle))
-    · have hlt : T < 4*n := h.small_sink hsync hn (by omega)
+    · have hlt : T < 4*n := noTriple_small_sink h hsync hn (by omega)
       have := Nat.mul_le_mul_left (12*k) hlt.le
       rw [show 12*k*(4*n) = 48*k*n by ring] at this
       exact this.trans ((Nat.mul_le_mul_right n (Nat.le_add_left _ C)).trans
         (Nat.le_add_left _ _))
-  unfold NoTriple at htrip
+  unfold NoTriple FiberBound at htrip
   push Not at htrip
   obtain ⟨w, hw, y, hy⟩ := htrip
   refine ⟨w, y, hy, ?_⟩

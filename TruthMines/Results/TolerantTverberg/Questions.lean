@@ -19,6 +19,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-! ## Settled questions -/
 
 /-- **Universal Tolerant Tverberg Lower Bound**: for all `dim ≥ 2`, `parts ≥ 3`, and `tol ≥ 1`,

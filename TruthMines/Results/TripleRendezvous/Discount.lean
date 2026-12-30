@@ -17,6 +17,8 @@ impossible to erase even one cell in the first `2n` steps.
 
 open TruthMines.Core.Automata Finset
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous.Pricing
 
 variable {α : Type*} {n : ℕ}

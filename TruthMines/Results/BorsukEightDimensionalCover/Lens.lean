@@ -30,9 +30,9 @@ theorem exists_lens_isometry {A : Set (EuclideanSpace ℝ (Fin 8))}
     exact (lt_irrefl (0 : ℝ)) hpos
   let e : E := EuclideanSpace.single (Fin.last 7) (1 : ℝ)
   have he : ‖e‖ = 1 := by simp [e]
-  obtain ⟨c, hc⟩ := Jung.jungs_theorem 8 (closure A) hn.closure hb.closure
-  have hJ : Jung.jungsConstant 8 = 2 / 3 := by
-    rw [Jung.jungsConstant, Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
+  obtain ⟨c, hc⟩ := Core.Geometry.Jung.jungs_theorem 8 (closure A) hn.closure hb.closure
+  have hJ : Core.Geometry.Jung.jungsConstant 8 = 2 / 3 := by
+    rw [Core.Geometry.Jung.jungsConstant, Real.sqrt_eq_iff_mul_self_eq_of_pos (by norm_num)]
     norm_num
   obtain ⟨q, hq, hmax⟩ := hb.isCompact_closure.exists_isMaxOn hn.closure
     (f := fun x => ‖x - c‖) (by fun_prop)

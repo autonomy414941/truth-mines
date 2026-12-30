@@ -10,7 +10,7 @@ public import TruthMines.Core.Probability.ProbabilisticPolynomials
 
 For a prime `p`, every circuit over `NOT`, unbounded fan-in `AND`/`OR` and `MOD_p^A` gates is
 approximated by a probabilistic polynomial over `ZMod p` in the sense of
-`TruthMines.Core.ProbabilisticPolynomials.ProbPoly`.
+`TruthMines.Core.Probability.ProbabilisticPolynomials.ProbPoly`.
 
 A seed consists of `ℓ` subsets of the wire positions of a gate, shared by all gates.  An `OR`
 gate with input polynomials `y_j` becomes `1 - ∏_t (1 - (∑_{j ∈ S_t} y_j) ^ (p - 1))`, an `AND`
@@ -42,7 +42,7 @@ namespace TruthMines.Core.Complexity.ACC
 
 open Finset MvPolynomial
 open scoped Classical
-open TruthMines.Core.ProbabilisticPolynomials (bit ProbPoly)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit ProbPoly)
 
 variable {p n ℓ K : ℕ}
 

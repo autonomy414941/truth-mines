@@ -19,7 +19,7 @@ different logical gate basis is charged or asserted here.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.BinaryAddition
 open Brent
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 abbrev B := ZMod 2
 abbrev Inputs (n : ℕ) := Bool × Fin n

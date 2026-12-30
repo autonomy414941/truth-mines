@@ -19,7 +19,7 @@ conversion, or operations in a different gate basis.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.SignedDigitAddition
 open Brent
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 abbrev Inputs (n : ℕ) (a b : ℤ) := Fin n × (Bool × Digit a b)
 

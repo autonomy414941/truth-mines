@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 public import TruthMines.Results.MixedAbelianGroupDeterminants.FrobeniusGroupRingLinearization
 public import TruthMines.Results.MixedAbelianGroupDeterminants.PrimeThreeAndZMod25Telescoping
-public import TruthMines.Results.ThreeGroupDeterminants.Cyclotomic9Fourier
+public import TruthMines.Core.GroupTheory.AugmentationTransfer
 
 /-!
 # Sub-Mossinghoff–Pinner Full-Tail Group Determinant Bounds for Mixed Abelian `p`-Groups
@@ -13,7 +13,7 @@ Combining single-generator level-1 Frobenius group-ring linearization on `ℤ_{p
 Frobenius linearization (`LevelTwoCyclotomicTelescoping.lean`,
 `PrimeThreeAndZMod25Telescoping.lean`), index-`p` cyclic-power extension transfer
 (`CyclicPowerExtensionTransfer.lean`), and general-base elementary abelian transfer
-(`TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier`), this module proves improved full-tail
+(`Core.GroupTheory.AugmentationTransfer`), this module proves improved full-tail
 integer group determinant bounds advancing Theorems 3.2(i) and 3.3 (Equations (14) and (22)) of
 Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants for `ℤ_p^n`*
 (`arXiv:2609.21224v1`, September 2026):
@@ -65,7 +65,8 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
-open Finset TruthMines.VandiverBernoulliGroupDeterminants TruthMines.ThreeGroupDeterminants
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv full_tail_prod_elemAbelian_of_witness)
+open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Rank-2 Mixed Abelian Groups `ℤ_{p^t} × ℤ_p` (`t ≥ 2, p ≥ 5`) — Improving Theorem 3.2(i) -/
 
@@ -151,7 +152,7 @@ theorem twoFactorExponent_ge7_lt_mossinghoffPinner {p t s : ℕ}
     higherRankTransferExponent p (2 * t * p - p + 5) (s - 1) + p ^ (s - 1) < 2 * t * p ^ s ∧
       higherRankTransferExponent p (2 * t * p - p + 5) (s - 1) < 2 * t * p ^ s + 2 * s := by
   have ht : 2 ≤ t := le_trans hs hst
-  unfold higherRankTransferExponent
+  unfold higherRankTransferExponent TruthMines.Core.GroupTheory.augmentationTransferExponent
   have hpow_pos : 1 ≤ p ^ (s - 1) := Nat.one_le_pow (s - 1) p (by omega)
   set q := (p ^ (s - 1) - 1) / (p - 1)
   have h2q_lt : 2 * q < p ^ (s - 1) := by
@@ -193,9 +194,9 @@ theorem zmod_pow_prod_zmod25_full_tail_five {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
   obtain ⟨w, hw⟩ := zmod_pow_prod_zmod_pow_full_tail_five ht (s := 2) le_rfl k
   let e := prodZModCongrAddEquiv (ZMod (5 ^ t)) (show 25 = 5 ^ 2 by decide)
   refine ⟨w ∘ e, ?_⟩
-  rw [groupDet_comp_addEquiv e w, hw]
+  rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), hw]
   have hexp : higherRankTransferExponent 5 (10 * t) (2 - 1) = 50 * t + 2 := by
-    unfold higherRankTransferExponent
+    unfold higherRankTransferExponent TruthMines.Core.GroupTheory.augmentationTransferExponent
     omega
   rw [hexp]
 
@@ -236,9 +237,10 @@ theorem zmod_pow_prod_elemAbelian_full_tail_ge_7 {p : ℕ} [NeZero p]
   obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_ge_7 hp hp7 ht
   obtain ⟨w, hw⟩ :=
     full_tail_prod_elemAbelian_of_witness hp (by omega) v₁ hsum₁ hdet₁ hm_pos k
+  change groupDet w = (p : ℤ) ^ higherRankTransferExponent p (2 * t * p - p + 5) m * k at hw
   rw [hm_n2, hm_eq]
   let e := zmodPowProdElemAbelianSplitAddEquiv p t m
-  exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w, hw]⟩
+  exact ⟨w ∘ e, by rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), hw]⟩
 
 /-- For all `p ≥ 7, t ≥ 2, n ≥ 3`, our higher-rank mixed full-tail exponent on
 `ℤ_{p^t} × ℤ_p^{n - 1}` is smaller than `2 t p^{n - 1}` by more than `p^{n - 2}`, and therefore
@@ -248,7 +250,7 @@ theorem mixedElemAbelianGe7Exponent_lt_eq22 {p t n : ℕ}
     (hp7 : 7 ≤ p) (ht : 2 ≤ t) (hn : 3 ≤ n) (e_sub : ℕ) :
     higherRankTransferExponent p (2 * t * p - p + 5) (n - 2) + p ^ (n - 2) <
       2 * t * p ^ (n - 1) + e_sub := by
-  unfold higherRankTransferExponent
+  unfold higherRankTransferExponent TruthMines.Core.GroupTheory.augmentationTransferExponent
   have hpow_pos : 1 ≤ p ^ (n - 2) := Nat.one_le_pow (n - 2) p (by omega)
   set q := (p ^ (n - 2) - 1) / (p - 1)
   have h2q_lt : 2 * q < p ^ (n - 2) := by
@@ -284,9 +286,10 @@ theorem zmod_pow_prod_elemAbelian_full_tail_five {t n : ℕ}
   obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_five ht
   obtain ⟨w, hw⟩ :=
     full_tail_prod_elemAbelian_of_witness hp5 (by decide) v₁ hsum₁ hdet₁ hm_pos k
+  change groupDet w = (5 : ℤ) ^ higherRankTransferExponent 5 (10 * t) m * k at hw
   rw [hm_n2, hm_eq]
   let e := zmodPowProdElemAbelianSplitAddEquiv 5 t m
-  exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w]; simpa using hw⟩
+  exact ⟨w ∘ e, by rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w)]; simpa using hw⟩
 
 /-- Known divisibility lower bound on `e(ℤ_5^{n - 1})` from Mossinghoff–Pinner Theorem 2.1:
 * For `n = 3` (`ℤ_5^2`, rank `2`), Theorem 2.1(i) gives the exact full-tail exponent `5 + 3 = 8`.
@@ -312,7 +315,7 @@ saving of `6` for every `t ≥ 2` (e.g., `102 < 108` at `t = 2`). -/
 theorem mixedElemAbelian5Exponent_n3_lt_eq22 {t : ℕ} (_ht : 2 ≤ t) :
     higherRankTransferExponent 5 (10 * t) (3 - 2) + 6 =
       2 * t * 5 ^ (3 - 1) + elemAbelian5FullTailFloor 3 := by
-  simp only [higherRankTransferExponent, elemAbelian5FullTailFloor, ↓reduceIte]
+  simp only [higherRankTransferExponent, TruthMines.Core.GroupTheory.augmentationTransferExponent, elemAbelian5FullTailFloor, ↓reduceIte]
   omega
 
 /-- For `n ≥ 4` (`ℤ_{5^t} × ℤ_5^{n - 1}` of rank `≥ 4`), Equation (22) paired with Theorem 2.1(ii)'s
@@ -323,7 +326,7 @@ theorem mixedElemAbelian5Exponent_ge4_lt_eq22 {t n : ℕ} (_ht : 2 ≤ t) (hn : 
         ((5 ^ (n - 2) + 1) / 2 + 2 * 5 ^ (n - 3) + 3) =
       2 * t * 5 ^ (n - 1) + elemAbelian5FullTailFloor n ∧
     26 ≤ (5 ^ (n - 2) + 1) / 2 + 2 * 5 ^ (n - 3) + 3 := by
-  unfold higherRankTransferExponent elemAbelian5FullTailFloor
+  unfold higherRankTransferExponent TruthMines.Core.GroupTheory.augmentationTransferExponent elemAbelian5FullTailFloor
   have hn3 : n ≠ 3 := by omega
   simp only [hn3, ↓reduceIte]
   have h5_split : 5 ^ (n - 1) = 5 ^ (n - 2) * 5 := by
@@ -381,7 +384,7 @@ theorem zmod27_prod_zmod3_full_tail (k : ℤ) :
     ((3 : ℤ) ^ 17 * k) ∈ groupDetSet (ZMod 27 × ZMod 3) := by
   obtain ⟨w, hw⟩ := zmod_pow_prod_zmod_full_tail_three (t := 3) le_rfl k
   let e := zmodFirstCongrAddEquiv (show 27 = 3 ^ 3 by decide) (ZMod 3)
-  exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w, hw]⟩
+  exact ⟨w ∘ e, by rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), hw]⟩
 
 /-- Two-level cyclotomic telescoping full-tail bound on `ℤ_{25} × ℤ_5`:
 `5^{16} ℤ ⊆ S(ℤ_{25} × ℤ_5)`, improving `zmod_pow_prod_zmod_full_tail_five` at `t = 2` (`5^{19} ℤ`)

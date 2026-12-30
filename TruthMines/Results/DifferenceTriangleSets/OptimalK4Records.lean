@@ -45,7 +45,7 @@ Pure-kernel certificates and extremal theorems for `k = 4` (`M = 4` in HOSC nota
 
 set_option autoImplicit false
 
-open TruthMines.DifferencePacking
+open TruthMines.Core.Combinatorics.DifferencePacking
 
 namespace TruthMines.Results.DifferenceTriangleSets
 

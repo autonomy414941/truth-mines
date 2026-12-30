@@ -20,7 +20,7 @@ open scoped ContDiff
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 /-- An e-value has null expectation at most one. -/
 def IsScore {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (E : Ω → ℝ) : Prop :=

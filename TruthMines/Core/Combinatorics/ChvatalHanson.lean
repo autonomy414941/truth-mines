@@ -33,7 +33,7 @@ join `G ∨ K_{n - 2(q + 1)}` and a component-wise cut/clique inequality.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ChvatalHanson
+namespace TruthMines.Core.Combinatorics.ChvatalHanson
 
 open scoped BigOperators
 
@@ -656,4 +656,4 @@ theorem chvatal_hanson_pair_family {α : Type*} [DecidableEq α]
     have h2 : φ x ∈ mapEdge e₂ := (hMapMem (hSubS e₂ he₂E) x).mpr ha2
     exact Finset.disjoint_left.mp hDisj' h1 h2
 
-end TruthMines.Core.ChvatalHanson
+end TruthMines.Core.Combinatorics.ChvatalHanson

@@ -36,7 +36,7 @@ originally rooted in Wild (*Bull. London Math. Soc.* **18**:127–131, 1986) and
 set_option autoImplicit false
 
 open scoped BigOperators
-open TruthMines.DifferencePacking
+open TruthMines.Core.Combinatorics.DifferencePacking
 
 namespace TruthMines.Results.DifferenceTriangleSets
 

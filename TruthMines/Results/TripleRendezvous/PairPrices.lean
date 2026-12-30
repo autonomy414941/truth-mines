@@ -2,7 +2,11 @@ module
 
 public import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.Tactic.FieldSimp
-public import TruthMines.Results.TripleRendezvous.Cells
+public import TruthMines.Core.Automata.SubsetReset.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Prices for pairs
@@ -18,6 +22,8 @@ singletons.
 @[expose] public section
 
 open TruthMines.Core.Automata Finset
+
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.TripleRendezvous.Pricing
 

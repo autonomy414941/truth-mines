@@ -3,7 +3,7 @@ module
 public import Mathlib.Combinatorics.Hall.Finite
 public import Mathlib.Tactic.NormNum
 public import TruthMines.Core.Automata.Krylov
-public import TruthMines.Core.Automata.MergeGraph
+public import TruthMines.Core.Automata.SubsetReset.NoTriple
 
 /-!
 # Triple rendezvous and the deficiency of the merge graph
@@ -24,17 +24,11 @@ set of tight equations for every optimal mass distribution.
 open TruthMines.Core.Automata
 open Finset
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α)
-
-/-- No word of length at most `T` maps three distinct starting states to one state. -/
-def NoTriple (T : ℕ) : Prop :=
-  ∀ w : List α, w.length ≤ T → ∀ y : Q, #{x | A.eval x w = y} ≤ 2
-
-lemma NoTriple.mono {A : Automaton Q α} {s t : ℕ} (h : NoTriple A t) (hst : s ≤ t) :
-    NoTriple A s :=
-  fun w hw => h w (hw.trans hst)
 
 /-- A mass distribution satisfying the constraints of the time-`t` merge graph. -/
 structure Feasible (t : ℕ) (p : Q → ℚ) : Prop where

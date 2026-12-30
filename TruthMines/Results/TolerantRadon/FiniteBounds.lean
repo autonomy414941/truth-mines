@@ -9,7 +9,8 @@ public import TruthMines.Results.TolerantRadon.Reorientation
 
 namespace TruthMines.Results.TolerantRadon
 
-open TolerantTverberg
+open TruthMines.Core.Geometry.TolerantTverberg
+open TruthMines.Core.Combinatorics (binomialVolume)
 
 /-- Advance through a row of Pascal's triangle, keeping its current entry and partial sum. -/
 private def sumRow (n : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ

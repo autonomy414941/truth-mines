@@ -15,7 +15,7 @@ its deadline is much later.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
@@ -57,7 +57,7 @@ lemma witness (hs : A.IsSynchronizing) (hn : 4 ≤ Fintype.card Q)
 lemma due_pull (hs : A.IsSynchronizing) (hn : 4 ≤ Fintype.card Q) (M : ℕ)
     (F : Finset Q) (v : List α) : due A M F ≤ due A M (A.preimage F v) + v.length := by
   obtain ⟨w,hw,hb⟩ := witness hs hn M (A.preimage F v)
-  rw [← pull_append] at hb
+  rw [← Automaton.preimage_append] at hb
   exact (due_le hb).trans (by rw [List.length_append,hw])
 
 lemma empty_of_omitted (hm : ∀ x ∈ F, x ∉ A.image univ w) : A.preimage F w = ∅ := by
@@ -71,11 +71,11 @@ lemma Mandatory.deadline (hm : Mandatory A H F) (hu : Omits A (4*Fintype.card Q)
     B ≤ due A M (A.preimage F w) := by
   by_contra! he
   obtain ⟨r,hr,hb⟩ := witness hs hn M (A.preimage F w)
-  rw [← pull_append] at hb
+  rw [← Automaton.preimage_append] at hb
   rcases hb with h|⟨_,x,hx⟩
   · exact h.not_ge (hm _ (by rw [List.length_append]; omega)).2
   have hh := empty_of_omitted (fun y hy => ((hu.mono hM) x).2 y (hx y hy))
-  rw [← pull_append] at hh
+  rw [← Automaton.preimage_append] at hh
   exact (hm _ (by simp only [List.length_append]; have := (hu x).1; omega)).1.ne_empty hh
 
 /-- Steer the common output into the mandatory set. An extra point

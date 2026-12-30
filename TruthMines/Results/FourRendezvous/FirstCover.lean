@@ -15,7 +15,7 @@ all these words. This also supplies linear-length omission words.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 namespace TruthMines.Results.FourRendezvous.Cover
 
 namespace Scale

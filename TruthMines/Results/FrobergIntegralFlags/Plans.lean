@@ -13,7 +13,7 @@ dimension). Lean verifies the coverage and all coefficient arithmetic.
 
 namespace TruthMines.Results.FrobergIntegralFlags
 
-open TruthMines.Core.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine
 
 private def coveredB (n d : ℕ) (T : List Test) (j p : ℕ) : Bool :=
   ((List.range (j + 1)).all fun i => decide (0 ≤ frobergUntruncatedCoeff n d p i)) &&

@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-- Sparse degree-`5` Artinian witness forms for `quintics15To21Forms`. -/
 def quintics15To21Forms : BTree (List Mon5) :=

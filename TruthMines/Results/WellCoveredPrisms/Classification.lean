@@ -35,14 +35,14 @@ statements and the lemma numbers below are the ones used there.
 
 namespace TruthMines.Results.WellCoveredPrisms
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
-export TruthMines.WellCoveredGraphs (
+export TruthMines.Core.Combinatorics.WellCoveredGraphs (
   IsIsolatable Isolates isIsolatable_iff not_isWellCovered_of_leaves
 )
 
 namespace Isolates
-export TruthMines.WellCoveredGraphs.Isolates (not_mem not_adj ne dom)
+export TruthMines.Core.Combinatorics.WellCoveredGraphs.Isolates (not_mem not_adj ne dom)
 end Isolates
 
 variable {V : Type*}

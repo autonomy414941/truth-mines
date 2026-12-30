@@ -18,6 +18,7 @@ to such a dichotomy on the entire labeled configuration.
 namespace TruthMines.Results.TolerantRadon
 
 open Finset
+open TruthMines.Core.Combinatorics (binomialVolume card_antipodal_le exists_far_signs)
 open scoped symmDiff
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
@@ -116,7 +117,7 @@ theorem exists_tolerant_radon_partition (P : ι → Fin d → ℝ) (t : ℕ)
       (Set.disjoint_iff_inter_eq_empty.mpr (Set.not_nonempty_iff_eq_empty.mp hfail))
     exact (hz u hu).not_ge ((card_le_card hsub).trans hD)
 
-open TolerantTverberg
+open TruthMines.Core.Geometry.TolerantTverberg
 
 /-- The finite counting bound in the library's exact tolerant Tverberg number. -/
 theorem tolerantRadonThreshold_le {n d t : ℕ}

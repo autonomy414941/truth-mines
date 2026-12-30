@@ -37,7 +37,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace TruthMines.Core.OrderStatisticTuran
+namespace TruthMines.Core.Combinatorics.OrderStatisticTuran
 
 /-! ## Section 1: Hypergraph Turán `(n, s, r)`-Systems and Turán Density -/
 
@@ -993,4 +993,4 @@ theorem turanRatio_le_calibrated_discrete {n r k₁ k₂ ρ Q₁ Q₂ : ℕ}
 
 end CalibratedEngine
 
-end TruthMines.Core.OrderStatisticTuran
+end TruthMines.Core.Combinatorics.OrderStatisticTuran

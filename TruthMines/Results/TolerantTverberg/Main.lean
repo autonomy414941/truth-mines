@@ -26,6 +26,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-- Complete planar lower-bound witness: for all `parts ≥ 3` and `tol ≥ 1`, there exists a finite
 set of `parts * (tol + 3) - 1` distinct points in `ℝ^2` with no `tol`-tolerant `parts`-part
 Tverberg partition. -/

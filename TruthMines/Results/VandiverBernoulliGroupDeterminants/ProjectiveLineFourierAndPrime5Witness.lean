@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
+public import TruthMines.Core.GroupTheory.AbelianCharacterFourier
+public import TruthMines.Results.VandiverBernoulliGroupDeterminants.Statement
 
 /-!
 # Rank-2 Projective-Line Fourier Factorization, Integral Reconstruction, and the `p = 5` Witness
@@ -19,6 +20,7 @@ set_option autoImplicit false
 namespace TruthMines.VandiverBernoulliGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv sum_zmod_pow_isPrimitiveRoot exists_charZero_primitiveRoot_pos)
 open Finset Matrix
 
 /-! ## Projective-line projections and exact integral reconstruction on `ZMod p × ZMod p` -/
@@ -165,8 +167,6 @@ theorem groupDet_zmod_prod_eq_line_norms {K : Type*} [Field K] [CharZero K]
     conv_rhs => rw [← Nat.div_add_mod n p, pow_add, pow_mul, hζ.pow_eq_one, one_pow, one_mul]
   have hζ_add : ∀ a b : ZMod p, ζ ^ (a + b).val = ζ ^ a.val * ζ ^ b.val := by
     intro a b; rw [ZMod.val_add, hζ_pow_mod, pow_add]
-  have hζ_mul : ∀ a b : ZMod p, ζ ^ (a * b).val = (ζ ^ a.val) ^ b.val := by
-    intro a b; rw [ZMod.val_mul, hζ_pow_mod, pow_mul]
   let M_K : Matrix (ZMod p × ZMod p) (ZMod p × ZMod p) K :=
     (groupMatrix v).map (Int.castRingHom K)
   have hM_det : M_K.det = ((groupDet v : ℤ) : K) := by
@@ -176,21 +176,8 @@ theorem groupDet_zmod_prod_eq_line_norms {K : Type*} [Field K] [CharZero K]
   let F₂_pos : Matrix (ZMod p × ZMod p) (ZMod p × ZMod p) K :=
     Matrix.of fun ω u => ζ ^ (ω.1 * u.1 + ω.2 * u.2).val
   have h1d_orth : ∀ δ : ZMod p,
-      (∑ x : ZMod p, ζ ^ (δ * x).val) = if δ = 0 then (p : K) else 0 := by
-    intro δ
-    by_cases hδ : δ = 0
-    · subst hδ; simp [ZMod.card]
-    · simp only [hδ, ↓reduceIte]
-      have hcop : Nat.Coprime δ.val p := by
-        refine (hp.coprime_iff_not_dvd.mpr fun hdvd => ?_).symm
-        have hpos : 0 < δ.val := Nat.pos_of_ne_zero fun hz => hδ ((ZMod.val_eq_zero _).mp hz)
-        have := Nat.le_of_dvd hpos hdvd
-        have := δ.val_lt
-        omega
-      have hη : IsPrimitiveRoot (ζ ^ δ.val) p := hζ.pow_of_coprime _ hcop
-      have hterm : ∀ x : ZMod p, ζ ^ (δ * x).val = (ζ ^ δ.val) ^ x.val := hζ_mul δ
-      simp_rw [hterm]
-      exact sum_zmod_pow_primitiveRoot_eq_zero hp hη
+      (∑ x : ZMod p, ζ ^ (δ * x).val) = if δ = 0 then (p : K) else 0 :=
+    sum_zmod_pow_isPrimitiveRoot hζ
   have hF_prod : F₂_pos * F₂ =
       ((p : K) ^ 2) • (1 : Matrix (ZMod p × ZMod p) (ZMod p × ZMod p) K) := by
     ext ω₁ ω₂
@@ -228,7 +215,7 @@ theorem groupDet_zmod_prod_eq_line_norms {K : Type*} [Field K] [CharZero K]
   have hintertwine : M_K * F₂ = F₂ * Matrix.diagonal χ_val := by
     ext u ω
     rw [Matrix.mul_apply, Matrix.mul_diagonal]
-    dsimp only [M_K, groupMatrix, Matrix.map_apply, F₂, Matrix.of_apply, χ_val]
+    dsimp only [M_K, groupMatrix, Matrix.circulant, Matrix.map_apply, F₂, Matrix.of_apply, χ_val]
     rw [Finset.mul_sum]
     refine Fintype.sum_equiv (Equiv.subLeft u)
       (fun w => ((Int.castRingHom K) (v (u - w))) * ζ ^ (-(ω.1 * w.1 + ω.2 * w.2)).val)
@@ -424,7 +411,7 @@ private theorem expand_zmod5_norm {K : Type*} [CommRing K] (f : ZMod 5 → ℤ) 
 theorem groupDet_mossinghoffPinnerPrime5ProdVec :
     groupDet mossinghoffPinnerPrime5ProdVec = (5 : ℤ) ^ 9 := by
   have hp5 : Nat.Prime 5 := by decide
-  obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot 5 hp5
+  obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot_pos 5 hp5.pos
   let K := (Polynomial.cyclotomic 5 ℚ).SplittingField
   have hPhi5 : (1 : K) + ζ + ζ ^ 2 + ζ ^ 3 + ζ ^ 4 = 0 := by
     have hsum := hζ.geom_sum_eq_zero (by decide)
@@ -576,6 +563,9 @@ theorem exists_rank2_augmentation_matched_witness_five :
     rw [hsum, sum_mossinghoffPinnerPrime5ProdVec, Fintype.card_congr e.toEquiv,
       Fintype.card_prod, ZMod.card]
     norm_num
-  · rw [groupDet_comp_addEquiv e, groupDet_mossinghoffPinnerPrime5ProdVec]
+  · rw [(show groupDet (mossinghoffPinnerPrime5ProdVec ∘ e) =
+      groupDet mossinghoffPinnerPrime5ProdVec from
+      det_circulant_comp_addEquiv e mossinghoffPinnerPrime5ProdVec),
+      groupDet_mossinghoffPinnerPrime5ProdVec]
 
 end TruthMines.VandiverBernoulliGroupDeterminants

@@ -32,6 +32,7 @@ set_option autoImplicit false
 namespace TruthMines.ThreeGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (circulant_row_sum mul_det_add_const_of_row_sum)
 open Finset Matrix TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Fast unrolled `Cyc9` Fourier evaluation over `ZMod 3` and `ZMod 9` -/
@@ -271,7 +272,9 @@ theorem groupDet_witnessZ9Sq (k : ℤ) :
     rw [hc]; rfl
   have hrow : ∀ g : ZMod 9 × ZMod 9, ∑ h : ZMod 9 × ZMod 9, groupMatrix (witnessZ9Sq 1) g h = 81 := by
     intro g
-    rw [groupMatrix_row_sum, sum_witnessZ9Sq_one]
+    rw [(show (∑ h : ZMod 9 × ZMod 9, groupMatrix (witnessZ9Sq 1) g h) =
+        ∑ h : ZMod 9 × ZMod 9, witnessZ9Sq 1 h from circulant_row_sum (witnessZ9Sq 1) g),
+      sum_witnessZ9Sq_one]
   have hmat : groupMatrix (witnessZ9Sq k) =
       Matrix.of (fun g h : ZMod 9 × ZMod 9 => groupMatrix (witnessZ9Sq 1) g h + (k - 1)) := by
     ext g h

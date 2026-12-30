@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.OrbitReset.Profiles
 public import TruthMines.Results.OrbitReset.Quantization
-public import TruthMines.Results.SubcubicSynchronization.Transitive
+public import TruthMines.Core.Automata.MassBalance.Balanced
+public import TruthMines.Core.Automata.MassBalance.NoSlowBound
 
 /-!
 # Excluding quadratic cost per loss on dense sets
@@ -15,7 +16,7 @@ permutations, then the state count needed for placement.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
-open TruthMines.Results.SubcubicSynchronization
+open TruthMines.Core.Automata.MassBalance
 
 namespace TruthMines.Results.OrbitReset
 
@@ -63,12 +64,7 @@ private lemma slow_tests (hc : A.IsStronglyConnected) (ho : FewOrbits A r)
   change 50*k + q + cut b (D*height k) q ≤ n at hn
   obtain ⟨hq,hl,ht⟩ := time (n := n) (r := r) (D := D) hk (by change q ≤ n; omega)
   obtain ⟨p,w,J,T,_⟩ := H.balanced hk (by unfold n at *; omega) hs hl
-  have he : J.Nonempty := by
-    have hh := T.many
-    by_contra he
-    rw [not_nonempty_iff_eq_empty.mp he,card_empty,mul_zero] at hh
-    exact hn'.not_ge hh
-  obtain ⟨j,hj⟩ := he
+  obtain ⟨j,hj⟩ := T.nonempty
   let F := A.preimage {j} w
   let z := A.pushMap w p j
   have hD : 0 < D := by unfold D factor; positivity

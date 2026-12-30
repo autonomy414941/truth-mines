@@ -24,6 +24,8 @@ open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 open scoped Classical
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {R : Finset Q} {t : ℕ}

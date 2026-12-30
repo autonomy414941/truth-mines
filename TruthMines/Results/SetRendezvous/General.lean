@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Automata.Compression
+public import TruthMines.Core.Automata.SubsetReset.Sink
 public import TruthMines.Results.SetRendezvous.Capacity
 
 /-!
@@ -135,25 +136,14 @@ lemma small_sink (hsync : A.IsSynchronizing) {k : ℕ} (hkn : k ≤ Fintype.card
   have hs := A.sinkAutomaton_isSynchronizing hsync
   obtain ⟨x, hx⟩ := A.sinkFinset_nonempty_of_isSynchronizing hsync
   have : Nonempty A.SinkState := ⟨⟨x, hx⟩⟩
-  obtain ⟨S, _, hS⟩ := exists_subset_card_eq (show k ≤ #(univ : Finset Q) by simpa)
-  obtain ⟨u, hu, habs⟩ := A.exists_word_absorb_into_sinkFinset hsync S
-  have hu' : u.length ≤ k * n := hu.trans (Nat.mul_le_mul
-    ((card_le_card sdiff_subset).trans hS.le) (Nat.sub_le _ _))
-  obtain ⟨v, hv, y, he⟩ := A.sinkAutomaton.exists_resetWord_of_isSynchronizing hs
-  have hv' : 6*v.length ≤ k*n*k := by
-    rw [hv]
+  obtain ⟨w, y, hw, hc⟩ := TruthMines.Core.Automata.SubsetReset.exists_sink_fiber A hsync hkn
+  have hv' : 6*A.sinkAutomaton.resetThreshold ≤ k*n*k := by
     refine (A.sinkAutomaton.six_mul_resetThreshold_le_cube_sub hs).trans ((Nat.sub_le _ _).trans ?_)
     rw [pow_succ, sq]
     exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) hmn) (by omega)
-  refine ⟨u ++ v, y.val, ?_, ?_⟩
-  · change 6*(u ++ v).length ≤ k*n*(k+6)
-    rw [List.length_append]
-    linarith only [hu', hv']
-  · rw [← hS]
-    apply card_le_card
-    intro q hq
-    have hq' := habs (A.mem_image.mpr ⟨q, hq, rfl⟩)
-    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-    simpa [A.eval_append] using congrArg Subtype.val (he ⟨A.eval q u, hq'⟩)
+  refine ⟨w, y, ?_, hc⟩
+  change w.length ≤ k*n + A.sinkAutomaton.resetThreshold at hw
+  change 6*w.length ≤ k*n*(k+6)
+  linarith only [hw, hv']
 
 end TruthMines.Results.SetRendezvous

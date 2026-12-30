@@ -12,7 +12,7 @@ public import TruthMines.Core.Combinatorics.OrderStatisticTuran
 
 Starting from the discrete calibrated bipartite order-statistic double-counting
 theorem `turanRatio_le_calibrated_discrete` in
-`TruthMines.Core.OrderStatisticTuran`, this module establishes:
+`TruthMines.Core.Combinatorics.OrderStatisticTuran`, this module establishes:
 
 1. the exact discrete layer-cake identity `layer_cake_monotone_pow_sum` and its
    continuous-profile upper bound `turanRatio_le_continuous_profile`;
@@ -41,7 +41,7 @@ theorem `turanRatio_le_calibrated_discrete` in
 set_option autoImplicit false
 
 open scoped BigOperators
-open TruthMines.Core.OrderStatisticTuran
+open TruthMines.Core.Combinatorics.OrderStatisticTuran
 
 @[expose] public section
 

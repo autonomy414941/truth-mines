@@ -19,7 +19,7 @@ with a nonvanishing polynomial over ℤ taking value 1 at the supplied point.
 
 namespace TruthMines.Results.FrobergIntegralFlags
 
-open TruthMines.Core.ArtinianMinorEngine MvPolynomial
+open TruthMines.Core.Algebra.ArtinianMinorEngine MvPolynomial
 
 universe u
 

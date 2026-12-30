@@ -36,7 +36,7 @@ $B+2n\le T$. For a cell $F\subseteq Q$, let $t(F)$ be the shortest time
 to map $F$ to a single state. Write $F_v$ for the preimage of $F$ under
 $v$, so $(F_v)_u=F_{uv}$ and $t(F_v)\le t(F)+|v|$.
 
-**Short avoidance.** [Cells.lean](Cells.lean) shows that each cell of
+**Short avoidance.** [Avoidance.lean](../../Core/Automata/SubsetReset/Avoidance.lean) shows that each cell of
 time at most $B$ can be avoided in at most $2n$ letters. In fact, a word
 of length at most $n$ can place two inputs at any prescribed state $x$.
 Use a noninjective letter, then steer its doubled output. Every neighbor

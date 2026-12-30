@@ -13,7 +13,7 @@ the short-variation principle applied to a weighted row.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.Results.BoundedCycleReset
 
@@ -94,7 +94,7 @@ lemma improve (C : Chain (trans A c X u) p B) (hs : A.IsSynchronizing)
     rw [C.stationary] at hu
     exact fun i => (sum_eq_sum_iff_of_le he).mp
       (by rwa [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]) i (mem_univ _)
-  apply weighted_variation (F := A.preimage F (List.replicate (Fintype.card Q) c))
+  apply A.weighted_variation (F := A.preimage F (List.replicate (Fintype.card Q) c))
     hs (weights X p) hp (H.less C.prob hx)
   intro w hw
   obtain ⟨t,ht,ht'⟩ := G.zero

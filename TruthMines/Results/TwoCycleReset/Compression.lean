@@ -16,49 +16,12 @@ of the points enter it.
 
 open Finset TruthMines.Core.Automata
 
+open TruthMines.Core.Automata.LetterCycles
+
 namespace TruthMines.Results.TwoCycleReset
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {c : α} {S X Y : Finset Q} {m n K D E L : ℕ}
-
-lemma rotate (H : Cycle A c X) {w : List α} {y : Q}
-    (h : #X < #(S ∩ X) * #(X ∩ A.preimage {y} w)) :
-    ∃ z, z.length ≤ Fintype.card Q + w.length ∧ #(A.image S z) < #S := by
-  let T := S ∩ X
-  let F := A.preimage {y} w
-  let R (i : ℕ) := T.filter (fun x => turn A c x i ∈ F)
-  have he : ∑ i ∈ range #X, #(R i) = #T * #(X ∩ F) := by
-    have hc (i : ℕ) : #(R i) = ∑ x ∈ T, if turn A c x i ∈ F then (1:ℕ) else 0 := by
-      rw [← sum_filter]; simp [R]
-    simp_rw [hc]
-    rw [sum_comm]
-    have hb (x) (hx : x ∈ T) :
-        (∑ i ∈ range #X, if turn A c x i ∈ F then (1:ℕ) else 0) = #(X ∩ F) := by
-      have hh := H.sum_turn (mem_inter.mp hx).2 (fun z => if z ∈ F then (1:ℕ) else 0)
-      rw [hh,← sum_filter,filter_mem_eq_inter]
-      simp
-    rw [sum_congr rfl hb,sum_const,nsmul_eq_mul,Nat.cast_id]
-  have hw : ∃ i ∈ range #X, 1 < #(R i) := by
-    by_contra! hle
-    have hh := sum_le_sum hle
-    rw [he,sum_const,card_range,nsmul_eq_mul,mul_one] at hh
-    exact h.not_ge hh
-  obtain ⟨i,hi,hu⟩ := hw
-  refine ⟨List.replicate i c ++ w,?_,?_⟩
-  · rw [List.length_append,List.length_replicate]
-    exact Nat.add_le_add_right ((mem_range.mp hi).le.trans (card_le_univ _)) _
-  by_contra! hle
-  have hinj := card_image_iff.mp (le_antisymm (A.card_image_le S _) hle)
-  apply hu.not_ge
-  apply card_le_one.mpr
-  intro x hx z hz
-  obtain ⟨hx',hx''⟩ := mem_filter.mp hx
-  obtain ⟨hz',hz''⟩ := mem_filter.mp hz
-  have he₁ := mem_singleton.mp (A.mem_preimage.mp hx'')
-  have he₂ := mem_singleton.mp (A.mem_preimage.mp hz'')
-  apply hinj (mem_inter.mp hx').1 (mem_inter.mp hz').1
-  simp only [Automaton.eval_append]
-  exact he₁.trans he₂.symm
 
 private lemma target {a b t : ℕ} (ht : m ≤ 2*t) (hm : 3 ≤ m) (ha : t ≤ a)
     (han : a ≤ n) (hbn : b ≤ n) (hk : 2*n ≤ K*m) :
@@ -74,7 +37,7 @@ private lemma target {a b t : ℕ} (ht : m ≤ 2*t) (hm : 3 ≤ m) (ha : t ≤ a
   · apply Nat.le_of_mul_le_mul_right _ (by omega : 0 < m)
     linarith only [Nat.mul_le_mul_right b hs',Nat.mul_le_mul_left a hk,Nat.mul_le_mul_left a hbn]
 
-private lemma Cycle.compress (H : Cycle A c X)
+private lemma cycle_compress (H : Cycle A c X)
     (hp : (∀ x, turn A c x (Fintype.card Q) ∈ X) ∨ ∃ Y, Pair A c X Y)
     (hc : A.IsStronglyConnected) (hs : A.IsSynchronizing)
     (hd : Scale (Fintype.card Q) D E L) (ht : #S ≤ 2 * #(S ∩ X))
@@ -86,7 +49,7 @@ private lemma Cycle.compress (H : Cycle A c X)
   have hr : ∃ (w : List α) (y : Q), w.length ≤ 4 * Fintype.card Q * blocks K D ∧
       s < #(X ∩ A.preimage {y} w) := by
     rcases hp with h|⟨Y,h⟩
-    · obtain ⟨w,y,hw,he⟩ := H.rendezvous h hs h₃
+    · obtain ⟨w,y,hw,he⟩ := cycle_rendezvous H h hs h₃
       have hb : s ≤ blocks K D := by
         unfold blocks
         have := Nat.le_mul_of_pos_right (8 * (K+1)^2) hd.dpos
@@ -119,7 +82,7 @@ private lemma on_cycles [Nonempty Q] (H : AtMostTwoCycles A c)
       #(A.image T z) < #T := by
     rcases H.split with ⟨X,hx,h⟩ | ⟨X,Y,hx,hy,hxy,h⟩
     · have hT := hin X h
-      exact hx.compress (Or.inl h) hc hs hd (by rw [inter_eq_left.mpr hT]; omega) hm hk hD
+      exact cycle_compress hx (Or.inl h) hc hs hd (by rw [inter_eq_left.mpr hT]; omega) hm hk hD
     have hP : Pair A c X Y := ⟨hx,hy,hxy,h⟩
     have he' : #T ≤ #(T ∩ X) + #(T ∩ Y) := by
       have : T ⊆ (T ∩ X) ∪ (T ∩ Y) := by
@@ -127,8 +90,8 @@ private lemma on_cycles [Nonempty Q] (H : AtMostTwoCycles A c)
         exact subset_inter (Subset.refl _) (hin _ h)
       exact (card_le_card this).trans (card_union_le _ _)
     rcases le_total #(T ∩ Y) #(T ∩ X) with hle|hle
-    · exact hx.compress (.inr ⟨Y,hP⟩) hc hs hd (by omega) hm hk hD
-    exact hy.compress (.inr ⟨X,hP.flip⟩) hc hs hd (by omega) hm hk hD
+    · exact cycle_compress hx (.inr ⟨Y,hP⟩) hc hs hd (by omega) hm hk hD
+    exact cycle_compress hy (.inr ⟨X,hP.flip⟩) hc hs hd (by omega) hm hk hD
   obtain ⟨z,hz,hz'⟩ := h
   exact ⟨w++z,by rw [List.length_append]; omega,by rw [Automaton.image_append,← he]; exact hz'⟩
 

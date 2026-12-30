@@ -20,6 +20,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-- Embed a point of `ℝ^dim` into the zero-height hyperplane of `ℝ^(dim + 1)`. -/
 def liftBasePoint {dim : ℕ} (pt : Fin dim → ℝ) : Fin (dim + 1) → ℝ :=
   Fin.snoc pt 0

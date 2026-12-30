@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Design
+public import TruthMines.Core.LinearAlgebra.OptimalDesign
 public import TruthMines.Core.Automata.Pushforward
 
 /-!
@@ -13,9 +13,9 @@ detects discrepancies on the fibers of *every* subsequent word.
 
 @[expose] public section
 
-open Matrix Finset TruthMines.Core.Automata
+open Matrix Finset TruthMines.Core.Automata TruthMines.Core.LinearAlgebra.OptimalDesign
 
-namespace TruthMines.Results.SubcubicSynchronization
+namespace TruthMines.Core.Automata.MassBalance
 
 variable {Q α I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
   {A : Automaton Q α}
@@ -168,4 +168,4 @@ lemma exists_probe [Nonempty Q] (A : Automaton Q α) (p : Q → ℝ) (L : ℕ)
     have hf : a ⬝ᵥ a ≤ Fintype.card Q := fiber_norm A w j
     gcongr
 
-end TruthMines.Results.SubcubicSynchronization
+end TruthMines.Core.Automata.MassBalance

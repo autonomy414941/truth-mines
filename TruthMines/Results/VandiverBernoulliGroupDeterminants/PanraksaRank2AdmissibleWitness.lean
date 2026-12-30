@@ -23,6 +23,7 @@ set_option autoImplicit false
 namespace TruthMines.VandiverBernoulliGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv prod_zmod_one_sub_pow_isPrimitiveRoot sum_zmod_pow_primitiveRoot_eq_zero exists_charZero_primitiveRoot_pos)
 open Finset Polynomial PowerSeries
 
 /-! ## Power Sums over `ZMod p` -/
@@ -996,7 +997,7 @@ theorem rank2_witness_and_full_tail_of_admissible {p : ℕ} [NeZero p]
     reconstructRank2Vec_spec s π_inf π_slope hsum_inf hsum_slope hmod_π
   have hdet_prod : groupDet v_prod = (p : ℤ) ^ (p + 3 + 2 * r) * m := by
     let K := (Polynomial.cyclotomic p ℚ).SplittingField
-    obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot p hp
+    obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot_pos p hp.pos
     have hcast_det := groupDet_zmod_prod_eq_line_norms (K := K) hp hζ v_prod
     have hshift_eval : ∀ (u : ZMod p → ℤ) (c : ZMod p), c ≠ 0 →
         (∑ t : ZMod p, ((u t + (p : ℤ) * m : ℤ) : K) * ζ ^ (c * t).val) = cycEval ζ c u := by
@@ -1010,7 +1011,7 @@ theorem rank2_witness_and_full_tail_of_admissible {p : ℕ} [NeZero p]
         have hbij := Fintype.sum_equiv ec
           (fun t => ζ ^ (c * t).val) (fun z => ζ ^ z.val) (fun _ => rfl)
         rw [hbij]
-        exact sum_zmod_pow_primitiveRoot_eq_zero hp hζ
+        exact sum_zmod_pow_primitiveRoot_eq_zero hp.one_lt hζ
       simp_rw [Int.cast_add, add_mul]
       rw [Finset.sum_add_distrib, ← Finset.mul_sum, hzero_sum, mul_zero, add_zero]
       rfl
@@ -1026,7 +1027,7 @@ theorem rank2_witness_and_full_tail_of_admissible {p : ℕ} [NeZero p]
         dsimp only [u_inf]
         rw [cycEval_mul hζ.pow_eq_one, cycEval_pow hζ.pow_eq_one, cycEval_oneSubX]
       rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib, Finset.prod_pow,
-        prod_one_sub_pow_primitiveRoot hp hζ, hg_inf_norm hζ, mul_one]
+        prod_zmod_one_sub_pow_isPrimitiveRoot hζ, hg_inf_norm hζ, mul_one]
     have hprod_slope : (∏ b : ZMod p, ∏ c ∈ Finset.univ.erase (0 : ZMod p),
         ∑ t : ZMod p, (lineProjSlope v_prod b t : K) * ζ ^ (c * t).val) = (p : K) ^ p := by
       have hper_b : ∀ b : ZMod p,
@@ -1043,7 +1044,7 @@ theorem rank2_witness_and_full_tail_of_admissible {p : ℕ} [NeZero p]
           dsimp only [u_slope]
           rw [cycEval_mul hζ.pow_eq_one, cycEval_oneSubX]
         rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib,
-          prod_one_sub_pow_primitiveRoot hp hζ, hg_slope_norm b hζ, mul_one]
+          prod_zmod_one_sub_pow_isPrimitiveRoot hζ, hg_slope_norm b hζ, mul_one]
       simp_rw [hper_b]
       rw [Finset.prod_const, Finset.card_univ, ZMod.card]
     dsimp only [v_prod] at hcast_det
@@ -1070,7 +1071,8 @@ theorem rank2_witness_and_full_tail_of_admissible {p : ℕ} [NeZero p]
         ∑ u : ZMod p × ZMod p, v_prod u :=
       Fintype.sum_equiv e.toEquiv _ _ (fun _ => rfl)
     rw [hsum_e, hsum_v]
-  · rw [groupDet_comp_addEquiv e, hdet_prod]
+  · rw [(show groupDet (v_prod ∘ e) = groupDet v_prod from
+      det_circulant_comp_addEquiv e v_prod), hdet_prod]
 
 /-! ## Unconditional Bound `2 * r_p + 1 ≤ p - 2` and Rank-2 Witnesses for All Primes `p ≥ 7` -/
 

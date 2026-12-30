@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.BoundedCycleReset.Cycles
-public import TruthMines.Results.TwoCycleReset.Variation
+public import TruthMines.Core.Automata.LetterCycles.Flow
+public import TruthMines.Core.Automata.Krylov
 
 /-!
 # A spanning family of short words
@@ -14,7 +15,7 @@ of at most r² words for r cycles, even with an infinite alphabet.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.BoundedCycleReset
 

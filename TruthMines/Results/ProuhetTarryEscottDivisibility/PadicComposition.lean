@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ProuhetTarryEscottDivisibility.Padic
 
-open Polynomial Core.IdealPte
+open Polynomial Core.Algebra.IdealPte
 
 variable {p n : ℕ} [Fact p.Prime]
 

@@ -11,6 +11,8 @@ import TruthMines.Results.FourRendezvous.TwoNinths
 
 open Finset TruthMines.Core.Automata
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.FourRendezvous
 
 public theorem four_rendezvous_at_scale.{u, v} :
@@ -25,7 +27,7 @@ public theorem four_rendezvous_at_scale.{u, v} :
     · have hlt := hf.small_sink hs hn (N := 3) (by omega)
       have := hm.trans (Nat.pow_le_pow_right (by omega) (by decide : 32 ≤ 63))
       omega
-  unfold NoFour at ht
+  unfold NoFour FiberBound at ht
   push Not at ht
   obtain ⟨w,hw,y,hy⟩ := ht
   exact ⟨w,y,hy,hw⟩
@@ -89,7 +91,7 @@ public theorem four_rendezvous_finite.{u, v} :
       have := Nat.mul_le_mul_left (18*k) hlt.le
       unfold B D
       linarith only [this,Nat.zero_le (C*n),Nat.zero_le ((4*k+5)*n^2)]
-  unfold NoFour at hfour
+  unfold NoFour FiberBound at hfour
   push Not at hfour
   obtain ⟨w, hw, y, hy⟩ := hfour
   refine ⟨w,y,hy,?_⟩

@@ -64,8 +64,8 @@ namespace TruthMines.Core.Complexity.ACC
 
 open Finset MvPolynomial
 open scoped Classical
-open TruthMines.Core.ProbabilisticPolynomials
-open TruthMines.Core.CentralBinomialBound (choose_half_sq_mul_le)
+open TruthMines.Core.Probability.ProbabilisticPolynomials
+open TruthMines.Core.Combinatorics.CentralBinomialBound (choose_half_sq_mul_le)
 
 variable {p n : ℕ}
 
@@ -267,7 +267,7 @@ lemma exists_agreeing_set {R : Type} [CommRing R] (P : ProbPoly R n)
 /-- **Smolensky's degree bound for majority.**  A probabilistic polynomial over `ZMod p` that
 computes majority on `n` inputs with worst-case error `ε` satisfies
 `(1 / 2 - ε) * 2 ^ n ≤ (degree + 1) * C(n, ⌊n / 2⌋)`.  Combined with
-`CentralBinomialBound.choose_half_sq_mul_le` this gives `degree + 1 ≥ (1 / 2 - ε) * √(n + 1)`,
+`Combinatorics.CentralBinomialBound.choose_half_sq_mul_le` this gives `degree + 1 ≥ (1 / 2 - ε) * √(n + 1)`,
 so the degree is `Ω(√n)` for every fixed `ε < 1 / 2`; that consequence is used below in squared
 form and is not stated separately. -/
 theorem probPoly_majority_bound [Fact p.Prime] (P : ProbPoly (ZMod p) n) (ε : ℝ)

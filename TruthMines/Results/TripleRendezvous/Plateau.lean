@@ -17,6 +17,8 @@ estimate of Gonze and Jungers with an arbitrary starting time.
 open TruthMines.Core.Automata
 open Finset Module
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]

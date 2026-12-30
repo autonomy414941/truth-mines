@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Fibers
+public import TruthMines.Core.Automata.MassBalance.Fibers
 
 /-!
 # From mean dispersion to a simultaneous estimate
@@ -16,7 +16,7 @@ short quadratic time interval.
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.SubcubicSynchronization
+namespace TruthMines.Core.Automata.MassBalance
 
 variable {I : Type*} [Fintype I]
 
@@ -155,4 +155,4 @@ theorem Quiet.load (H : Quiet P k t w j) (hp : ∀ x, 0 ≤ p x) (ht : 0 < t)
     rw [← Finset.sum_mul, P.unit, one_mul]
   constructor <;> linarith only [hl', hr', H.lower, H.upper]
 
-end TruthMines.Results.SubcubicSynchronization
+end TruthMines.Core.Automata.MassBalance

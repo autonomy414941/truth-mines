@@ -15,7 +15,7 @@ index lies between the two changes of monotonicity.
 
 open Finset
 
-namespace TruthMines.Core.BinomialMode
+namespace TruthMines.Core.Combinatorics.BinomialMode
 
 def term (u v n k : ℕ) := u^k * v^(n-k) * n.choose k
 
@@ -62,4 +62,4 @@ theorem peak {u v n m : ℕ} (hv : 0 < v) (hm : m ≤ n)
           exact (down i h hi'').trans (ih (mem_range.mpr (by omega)) (by omega))
     _ = _ := by simp
 
-end TruthMines.Core.BinomialMode
+end TruthMines.Core.Combinatorics.BinomialMode

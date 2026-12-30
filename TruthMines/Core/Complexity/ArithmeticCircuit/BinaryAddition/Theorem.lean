@@ -15,7 +15,7 @@ and its additional output is the numerical carry out of the top digit.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.BinaryAddition
 open Brent Prefix
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 /-- Compiling an actual ordered prefix array saves at least one physical
 operation at each marked source gate. The graph bound accounts for every

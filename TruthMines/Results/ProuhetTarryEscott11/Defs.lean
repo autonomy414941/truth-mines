@@ -29,7 +29,7 @@ namespace TruthMines.Results.ProuhetTarryEscott11
 open scoped BigOperators
 open Polynomial Finset
 
-export TruthMines.Core.IdealPte (eval_monicTuplePoly isIdealPtePolyPair_to_pointwise
+export TruthMines.Core.Algebra.IdealPte (eval_monicTuplePoly isIdealPtePolyPair_to_pointwise
   monicTuplePoly_coeff_sub)
 
 /-- Evaluating `∏ (z - x_i) - ∏ (z - y_i) = c` at `z = 0` for `n = 11` gives
@@ -100,21 +100,21 @@ theorem esymm_eq_of_isIdealPtePolyPair {R : Type*} [CommRing R] {n : ℕ}
     {x y : Fin n → R} {c : R} (h : IsIdealPtePolyPair x y c) {j : ℕ} (hj : j < n) :
     MvPolynomial.eval x (MvPolynomial.esymm (Fin n) R j) =
       MvPolynomial.eval y (MvPolynomial.esymm (Fin n) R j) := by
-  exact Core.IdealPte.esymm_eq_of_const_diff h.2 hj
+  exact Core.Algebra.IdealPte.esymm_eq_of_const_diff h.2 hj
 
 /-- Division-free Vieta–Newton consequence: `IsIdealPtePolyPair x y c` implies matching `k`-th
 power sums `HasEqualPowerSumsUpTo (n - 1) x y` over **any** commutative ring `R`. -/
 theorem isIdealPtePolyPair_hasEqualPowerSumsUpTo {R : Type*} [CommRing R] {n : ℕ}
     {x y : Fin n → R} {c : R} (h : IsIdealPtePolyPair x y c) :
     HasEqualPowerSumsUpTo (n - 1) x y := by
-  exact Core.IdealPte.moments_of_const_diff h.2
+  exact Core.Algebra.IdealPte.moments_of_const_diff h.2
 
 /-- Division-free Newton identity at degree `n = 11`: for any `IsIdealPtePolyPair x y c` of size
 `11` over any commutative ring `R`, `tuplePowerSum 11 x - tuplePowerSum 11 y = -(11 : R) * c`. -/
 theorem isIdealPtePolyPair11_next_powerSum {R : Type*} [CommRing R]
     {x y : Fin 11 → R} {c : R} (h : IsIdealPtePolyPair x y c) :
     tuplePowerSum 11 x - tuplePowerSum 11 y = -(11 : R) * c := by
-  simpa using Core.IdealPte.next_moment_of_const_diff h.2 (by decide)
+  simpa using Core.Algebra.IdealPte.next_moment_of_const_diff h.2 (by decide)
 
 /-- Over any characteristic-zero integral domain (e.g. `ℤ_[3]`), a symmetric size-11 ideal pair
 `IsIdealPtePolyPair a (-a) c` has vanishing odd moments `1, 3, 5, 7, 9`. -/

@@ -13,7 +13,7 @@ by adding coordinates that are ignored by the weights.
 
 @[expose] public section
 
-open Filter Module Finset TruthMines.Core.ProbabilisticPolynomials
+open Filter Module Finset TruthMines.Core.Probability.ProbabilisticPolynomials
 open scoped Classical
 noncomputable section
 namespace TruthMines.Results.LinearUniformity

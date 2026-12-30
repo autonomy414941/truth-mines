@@ -22,6 +22,8 @@ In both cases `18(j+t) ≤ 4n²`, up to the stated errors.
 
 open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.FourRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}
@@ -40,7 +42,7 @@ private lemma first_triple (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintype.card 
     omega
   let k := Nat.find hex
   have hs : ¬ NoTriple A k := Nat.find_spec hex
-  unfold NoTriple at hs
+  unfold NoTriple FiberBound at hs
   push Not at hs
   obtain ⟨w,hw,x,hx⟩ := hs
   exact ⟨w,x,hx,fun i hi => not_not.mp (Nat.find_min hex (hi.trans_le hw))⟩

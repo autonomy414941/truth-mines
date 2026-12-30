@@ -14,7 +14,7 @@ Declares `Claim.*` matching the headline theorems of `Main.lean` verbatim, reusi
 
 namespace TruthMines.Results.TolerantTverberg
 
-open TruthMines.TolerantTverberg
+open TruthMines.Core.Geometry.TolerantTverberg
 
 /-- Universal counterexample existence: for all `dim ≥ 2`, `parts ≥ 3`, and `tol ≥ 1`, there exists
 a finite set of `parts * (tol + dim + 1) - (dim - 1)` distinct points in `ℝ^dim` with no
