@@ -150,7 +150,6 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
     apply hasDerivAt_polarAverage μ hH2 hCross
     intro θ y
     convert (hdH θ y).pow 2 using 1
-    simp only [Pi.pow_apply]
     ring
   have hVzero : V 0 = 0 := by
     unfold V polarAverage H
@@ -160,7 +159,7 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       rw [show (fun z => F (0,z)) = fun _ : Y => F (0,y) by
         funext z; exact hleft z y, integral_const]
       simp
-    simp [hfun]
+    simp [← hfun]
   have hVpi : V Real.pi = 0 := by
     unfold V polarAverage H
     have hfun : ∀ y, a Real.pi = F (Real.pi,y) := by
@@ -169,7 +168,7 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       rw [show (fun z => F (Real.pi,z)) = fun _ : Y => F (Real.pi,y) by
         funext z; exact hright z y, integral_const]
       simp
-    simp [hfun]
+    simp [← hfun]
   have hc₀ : 0 ≤ c := by dsimp [c]; positivity
   have hc₁ : c ≤ 1 := by
     dsimp [c]
@@ -197,19 +196,28 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       have iH2 := integrable_slice μ hH2 θ
       have iHD2 := integrable_slice μ hHD2 θ
       have iCross := integrable_slice μ hCross θ
-      have hi₁ := (iH2.const_mul (gap * w θ)).add
-        ((iH2.const_mul (deriv Q θ)).add (iCross.const_mul (Q θ)))
-      have hi₂ := (iHD2.add (iH2.const_mul ((d : ℝ) / Real.sin θ ^ 2))).const_mul (w θ)
+      have iA : Integrable (fun y => gap * w θ * H (θ,y)^2) μ := iH2.const_mul _
+      have iB : Integrable (fun y => deriv Q θ * H (θ,y)^2) μ := iH2.const_mul _
+      have iC : Integrable (fun y => Q θ * (2 * H (θ,y) * H' (θ,y))) μ := iCross.const_mul _
+      have iBC : Integrable (fun y => deriv Q θ * H (θ,y)^2 +
+          Q θ * (2 * H (θ,y) * H' (θ,y))) μ := iB.add iC
+      have iD : Integrable (fun y => (d : ℝ) / Real.sin θ^2 * H (θ,y)^2) μ := iH2.const_mul _
+      have iKD : Integrable (fun y => H' (θ,y)^2 +
+          (d : ℝ) / Real.sin θ^2 * H (θ,y)^2) μ := iHD2.add iD
+      have hi₁ : Integrable (fun y => gap * w θ * H (θ,y)^2 +
+          (deriv Q θ * H (θ,y)^2 + Q θ * (2 * H (θ,y) * H' (θ,y)))) μ := iA.add iBC
+      have hi₂ : Integrable (fun y => w θ *
+          (H' (θ,y)^2 + (d : ℝ) / Real.sin θ^2 * H (θ,y)^2)) μ := iKD.const_mul _
       have hi := integral_mono hi₁ hi₂ heq
-      rwa [integral_add (iH2.const_mul _) ((iH2.const_mul _).add (iCross.const_mul _)),
-        integral_add (iH2.const_mul _) (iCross.const_mul _),
+      rw [integral_add iA iBC, integral_add iB iC,
         integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
-        integral_add iHD2 (iH2.const_mul _),integral_const_mul] at hi
+        integral_add iHD2 iD, integral_const_mul] at hi
+      exact hi
     have hv : (d : ℝ) / Real.sin θ ^ 2 * V θ ≤ J θ := by
       rw [div_mul_eq_mul_div]
       exact (div_le_iff₀ (sq_pos_of_ne_zero hs.ne')).2 (by
         simpa only [V,H,a,J,mul_comm] using hang θ hθ)
-    exact halg.trans (mul_le_mul_of_nonneg_left (add_le_add_left hv _) (polarWeight_pos d κ hθ).le)
+    exact halg.trans (mul_le_mul_of_nonneg_left (add_le_add (le_refl (K θ)) hv) (polarWeight_pos d κ hθ).le)
   have hflux : (∫ θ in 0..Real.pi, deriv Q θ * V θ + Q θ * V' θ) = 0 := by
     have hder : ∀ θ ∈ uIcc (0 : ℝ) Real.pi,
         HasDerivAt (fun t => Q t * V t) (deriv Q θ * V θ + Q θ * V' θ) θ := by
@@ -253,11 +261,14 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
         (∫ θ in 0..Real.pi,w θ*K θ) + (∫ θ in 0..Real.pi,w θ*b θ^2) +
           (∫ θ in 0..Real.pi,w θ*J θ) := by
     simp_rw [hsplit₂,mul_add]
-    rw [intervalIntegral.integral_add
-      (((hw.mul hK).add (hw.mul (hb.pow 2))).intervalIntegrable _ _)
-      ((hw.mul hJ).intervalIntegrable _ _),
-      intervalIntegral.integral_add ((hw.mul hK).intervalIntegrable _ _)
-        ((hw.mul (hb.pow 2)).intervalIntegrable _ _)]
+    have iK : IntervalIntegrable (fun θ => w θ * K θ) volume 0 Real.pi :=
+      (hw.mul hK).intervalIntegrable _ _
+    have iB : IntervalIntegrable (fun θ => w θ * b θ^2) volume 0 Real.pi :=
+      (hw.mul (hb.pow 2)).intervalIntegrable _ _
+    have iJ : IntervalIntegrable (fun θ => w θ * J θ) volume 0 Real.pi :=
+      (hw.mul hJ).intervalIntegrable _ _
+    have iKB : IntervalIntegrable (fun θ => w θ * K θ + w θ * b θ^2) volume 0 Real.pi := iK.add iB
+    rw [intervalIntegral.integral_add iKB iJ, intervalIntegral.integral_add iK iB]
   change gap * (∫ θ in 0..Real.pi, w θ * polarAverage μ (fun p => (F p - m) ^ 2) θ) ≤
     ∫ θ in 0..Real.pi, w θ * (polarAverage μ (fun p => F' p ^ 2) θ + J θ)
   rw [hlhs,hrhs,mul_add]
