@@ -183,8 +183,9 @@ Newton polytope. For prime degrees a doubling identity bounds the
 rank of every nonzero summand of generic Hodge level one by
 three. Using the classification of empty lattice four-simplices
 we classify the rank-three cases. Except at degree $23$, every
-one is obtained from the transformation. We give the exact
-remaining lists at $23$ and leave their deepest support open.
+one is obtained from the transformation. We also explain how
+the Fine interior argument of Zheng gives the missing support
+at $23$. His general prime-degree result precedes this note.
 \end{abstract}
 
 \section{Statements}
@@ -253,22 +254,32 @@ Otherwise the generic level is three and there is support
 in codimension $(p-5)/2$ on every smooth member.
 Consequently the corrected generalized Hodge conjecture holds
 on the sum of the rank-three spaces for a very general member
-in every prime degree $p\ne23$. At $23$ we obtain the same
-conclusion outside case (2).
+in every prime degree $p\ge7$, using \cite[Section 15]{ZDet}
+for case (2).
 \end{thm}
 
 \begin{cor}\label{cor:deepest}
-For every prime $p\ge7$ other than $23$ and a very general
+For every prime $p\ge7$ and a very general
 member of the Dwork pencil of degree $p$, one has
 \[
     M^{(p-3)/2}H^{p-2}(X_\psi,\Q)
                    =N^{(p-3)/2}H^{p-2}(X_\psi,\Q).
 \]
-At $23$ this holds after removing the rational summands of
-the single exceptional type of Theorem~\ref{th:class}.
 In each case the predicted supports for the indicated
 very general summands exist on every smooth member.
 \end{cor}
+
+\paragraph{Prior work and correction.}
+Zheng \cite[Theorem D(2), Section 15]{ZDet} already states the
+deepest-step result for products in arbitrary prime degrees.
+His Lemma 15.2 and Theorem 15.3 contain the doubling estimate
+at level one and the classification of triples. The version
+of this note that left the deepest support open at $23$
+overlooked his Theorem 15.4, which includes precisely
+this configuration. Below we give the separate surface
+construction and arithmetic checks, and apply his criterion
+in the remaining case. No priority is asserted for the
+classification or the prime-degree support statement.
 
 The first theorem applies also in composite degree. For example,
 $\dbl(\{0,1,10\})=\{11,9,4\}$ modulo $13$. The affine
@@ -703,6 +714,68 @@ to both signs of $(0,1,3\,;\,2,7,18)$. Thus the exception
 really has level one. The level-one assertion for the
 $\dbl$ relation was proved geometrically above.
 
+\subsection{The exceptional prime, following Zheng}
+Here we spell out the application of \cite[Theorem 15.4 and
+Lemma 15.5]{ZDet}. Work first at $\psi\ne0$ and put
+$t=\psi^{-23}$. For $R=(0,1,3)$ and $S=(2,7,18)$ use the
+three matched pairs of endpoints with denominator $23$.
+The ordered comparison of \cite[Sections 21 and 23]{Z},
+in the form of \cite[Section 15.4]{ZDet}, realizes the
+character as
+\[
+               (E_{R,S}(t)\otimes J_0)(-9).
+\]
+Here $E_{R,S}$ is the compact degree-two part on
+$\prod u_i=t$, $u_i\ne0,1$, with exponents $r_i,s_i-r_i$
+at $0,1$ of $u_i$. The factor $J_0$ is the degree-one
+character on the Fermat curve with exponents $r_i-s_i$.
+These exponents are divided by $23$. In the comparison
+the $22$ half-characters give eleven inverse pairs,
+the three remaining letters give $J_0(-1)$ in the
+join convention there, and the comparison twist is
+$3$, giving $3-11-1=-9$.
+
+The threefold of \cite[Section 15.3]{ZDet} uses
+$\sum v_i=0$ in projective coordinates and sets
+$x_i=u_i v_i/(u_i-1)$, $y_i=v_i/(u_i-1)$.
+Thus $\prod x_i=t\prod y_i$ and $\sum(x_i-y_i)=0$.
+On the torus cover killing the character $(R,-S)/23$,
+the six exponents of the latter equation admit integral
+affine functions whose vertex values $(a,b)$ satisfy
+\[
+            \sum a_i=\sum b_i,\qquad
+              a\cdot R-b\cdot S\equiv0\pmod {23}.
+\]
+In Zheng's row order the differences divided by $23$ are
+$-1,0,-1,-3,-1$. The multiplicities $1,3,2,1,1$ give
+eight nonconstant functions with nonnegative vertex
+values and sum identically seven. The verifier
+\texttt{check\_fine.py} also checks the row constraints
+and column sums after changing normalization and sign.
+Every point in the Fine interior would give at least
+one on every row. Thus the Fine interior is empty.
+
+All proper faces have independent exponents by the
+single circuit relation, and singularity of the full
+hypersurface on the torus would force $t=1$. By
+\cite[Corollary 5.6]{Bat} and \cite[p.~203]{Miy} the
+smooth projective threefold model is uniruled.
+The open change of coordinates, clean character
+summands and trace comparison in the proof of
+\cite[Theorem 15.4]{ZDet} split $E_{R,S}(t)\otimes J_0$
+off its third cohomology by correspondences.
+Uniruledness supplies the latter from curves with
+twist $(-1)$, by resolving a dominant generically
+finite map from a ruled threefold and using Lefschetz
+in degree one on a surface. This gives total twist
+$(-10)$ and hence the predicted support. Pass to the
+rational orbit by coefficient trace. The same bound
+at $\psi=0$ follows by specialization of the supported
+projector in the smooth pencil, as in the proof of
+\cite[Proposition 12.7]{ZDet}. This use of the external
+comparison and the threefold argument is separate from
+the proof of the four-curve construction above.
+
 \begin{proof}[Conclusion of the proof of Theorem~\ref{th:class}]
 For every rank-three list there is a four-factor certificate.
 To recall the construction, write $R=(a,b,c)$,
@@ -736,13 +809,12 @@ the full generic description of $M^c$ recalled above.
 \end{proof}
 
 \subsection*{Scope}
-At $23$ the exceptional lists have support in codimension
-nine by the four-factor certificate. The prediction is ten.
-Their arithmetic exception is not a counterexample to
-geometric support. No support claim for extra Hodge
+At $23$ the four-factor certificate by itself supplies
+codimension nine for the exceptional lists. The preceding
+argument using \cite{ZDet} supplies ten. No support claim for extra Hodge
 substructures at special parameters follows from the
 generic decomposition. Neither the geometric arguments nor
-the external classification are verified by the two
+the external classification are verified by the
 arithmetic programs, and we make no priority claim.
 
 \begin{thebibliography}{99}
@@ -764,5 +836,15 @@ research note, \texttt{papers/ghc-dwork-surface-fibers}.
 \bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
 Voisin conjectures for Dwork hypersurfaces}, preprint.
 \href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\bibitem{ZDet} D. Zheng, \emph{Determinant cycles and the Hodge
+conjecture for certain Calabi--Yau families and sparse complete
+intersections}, 21 December 2026, Theorem D and Sections 12--15.
+\href{https://hexagonmath.org/abs/2612.05395v1}{Hexagon 2612.05395v1}.
+\bibitem{Bat} V. V. Batyrev, \emph{Projecting lattice
+polytopes according to the Minimal Model Program},
+Corollary 5.6. \arx{2307.16306}.
+\bibitem{Miy} Y. Miyaoka, \emph{Abundance conjecture for
+3-folds: case $\nu=1$}, Compositio Math. 68 (1988), 203--220.
+\href{https://www.numdam.org/item/CM_1988__68_2_203_0/}{Article}.
 \end{thebibliography}
 \end{document}
