@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.BlackwellInterleave.Statement
 import TruthMines.Results.BlackwellInterleave.Rates
 import TruthMines.Results.BlackwellConverse.Capacity
+import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Exact
 
 /-!
 # Symmetric capacity at least 0.6331358 bits per use
@@ -22,13 +23,7 @@ open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 section Helpers
 
-variable {A B : Type} {k n : ℕ} {f : A → B → B} {g : A → B → A}
-
-private theorem lengthen (h : Talk k f g) (hk : k ≤ n) : Talk n f g := by
-  induction hk with
-  | refl => exact h
-  | step _ ih =>
-    exact Talk.send (fun _ ↦ false) (fun _ ↦ false) (fun _ ↦ f) (fun _ ↦ g) (fun _ ↦ ih)
+variable {A B : Type} {n : ℕ} {f : A → B → B} {g : A → B → A}
 
 private theorem enumerate [Fintype A] [Fintype B] {ε : ℝ} (h : Talk n f g)
     (he : error f g ≤ ε) :
@@ -64,7 +59,7 @@ public theorem interleaving_codes : Claim.interleaving_codes := by
   rw [mul_one] at hk
   rw [mul_comm (0.6331358-ε),mul_assoc]
   exact ⟨_,_,Fintype.card_pos (α := L.type),Fintype.card_pos (α := R.type),
-    hL,hR,enumerate (lengthen ht (Nat.cast_le.mp hk)) he⟩
+    hL,hR,enumerate (Talk.extend ht (Nat.cast_le.mp hk)) he⟩
 
 /-- Symmetric capacity of Blackwell's binary multiplying channel, in bits per use. -/
 public theorem le_symmetricCapacity : Claim.le_symmetricCapacity := by

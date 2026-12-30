@@ -19,7 +19,7 @@ namespace TruthMines.BMC.Payload
 open Finset Filter Real
 open scoped Classical
 
-open Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {K t n l a m j k : ℕ} {r R : ℝ}
 

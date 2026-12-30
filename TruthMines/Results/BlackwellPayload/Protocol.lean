@@ -40,11 +40,11 @@ theorem announce (E : A → A → Prop) (Z : SetOf n) (p : A → SetOf n)
     have hb : i ∉ p b := fun h ↦ hi (hs _ h)
     simp [ha,hb,hi,read]
   choose f g ht hd using fun w ↦ h (read w)
-  exact ⟨_,_,cascade send send f g ht,fun a b hab ↦ hd _ a b ⟨hab,he a b⟩⟩
+  exact ⟨_,_,Talk.cascade send send f g ht,fun a b hab ↦ hd _ a b ⟨hab,he a b⟩⟩
 
 private theorem easy {E : A → A → Prop} (ht : ∀ a b, ¬ E a b) (t : ℕ) :
     On E t :=
-  ⟨_,_,Feedback.extend (Talk.done (id : A → _) id) (Nat.zero_le _),
+  ⟨_,_,Talk.extend (Talk.done (id : A → _) id) (Nat.zero_le _),
     fun a b ha ↦ (ht a b ha).elim⟩
 
 /-- A worst-case list resolution budget for the given alphabet. -/

@@ -62,7 +62,7 @@ theorem construct [Nonempty (Msg n m)]
     obtain ⟨q⟩ := slots_exist n hk
     obtain ⟨f,g,ht,he⟩ := (branch q U hs hj hk hr).mono hl
     exact ⟨f,g,ht,fun a b hh ↦ he a b hh.2⟩
-  refine ⟨_,_,Feedback.extend (Talk.done (id : Msg n m → _) id) (Nat.zero_le _),
+  refine ⟨_,_,Talk.extend (Talk.done (id : Msg n m → _) id) (Nat.zero_le _),
     fun a b hh ↦ (hu ?_).elim⟩
   rw [← hh.2]
   constructor

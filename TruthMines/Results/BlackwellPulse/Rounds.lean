@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellPulse.Signals
+import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Exact
 
 /-!
 # Retries with one stop signal
@@ -86,7 +87,7 @@ theorem play [NeZero L] [NeZero r] (t : ℕ) :
       Talk (duration L r t) (fun _ w ↦ w) g ∧ ∀ i w, sees i w → g i w = i := by
   induction t with
   | zero =>
-    have hh := extend (Talk.done (fun _ : Fin L ↦ (Fin.elim0 : Stream L r 0))
+    have hh := Talk.extend (Talk.done (fun _ : Fin L ↦ (Fin.elim0 : Stream L r 0))
       (fun _ : Stream L r 0 ↦ (0 : Fin L))) (Nat.zero_le (duration L r 0))
     have he : (fun (_ : Fin L) (_ : Stream L r 0) ↦ (Fin.elim0 : Stream L r 0)) =
         fun _ w ↦ w := funext fun _ ↦ funext fun _ ↦ Subsingleton.elim ..
