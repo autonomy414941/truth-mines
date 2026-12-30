@@ -1,0 +1,838 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The generalized Hodge conjecture for the degree-thirteen Dwork pencil},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Geometric coniveau in degree thirteen}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\satspan}{\operatorname{sat}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}The generalized Hodge conjecture\\[4pt]for the degree-thirteen Dwork pencil}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We give a proof of the corrected generalized Hodge conjecture
+for a very general degree-thirteen Dwork hypersurface. Each of
+the predicted character spaces has the indicated algebraic
+support at every smooth parameter. We reduce the last eight
+types to six products of curves. Five require an intermediate
+character of order $26$ which restricts to order two on the
+torus of a surface fibration. The last requires cancellation
+of auxiliary letters between a six-curve list and two
+quadratic maps. A single integer verifier treats all $2657$
+nonzero character types. We also give a separate check of the
+lattice inequalities in the original coordinates.
+\end{abstract}
+
+\section{Statement and scope}
+Write
+\[
+ X_\psi=\left\{\sum_{i=1}^{13}x_i^{13}
+             =13\psi\prod_{i=1}^{13}x_i\right\}
+                 \subset\PP^{12}_\C,\qquad \psi^{13}\ne1.
+\]
+Use singular cohomology with rational coefficients.
+Write $M^c$ for the largest rational sub-Hodge structure
+whose types $(p,q)$ satisfy $p,q\ge c$. The geometric
+coniveau $N^c$ consists of the classes vanishing off a
+closed algebraic subset of codimension at least $c$.
+By the support description \cite[Corollary 8.2.8]{Del}
+one always has $N^c\subset M^c$ on smooth projective
+varieties. The reverse inclusion is the corrected conjecture
+\cite{Gro}.
+
+\begin{thm}\label{th:main}
+For very general $\psi$ one has
+\[
+        M^c H^m(X_\psi,\Q)=N^c H^m(X_\psi,\Q)
+                         \qquad (m,c\ge0).
+\]
+In middle degree $m=11$ the dimensions are as follows.
+The corresponding sums of character spaces have these
+dimensions and lie in $N^c$ at every smooth parameter.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$c$ & Number of types & Dimension\\
+\midrule
+$0$&$2657$&$8\,230\,246\,567\,620$\\
+$1$&$2656$&$8\,230\,246\,567\,608$\\
+$2$&$2598$&$8\,229\,741\,669\,864$\\
+$3$&$1942$&$8\,053\,521\,109\,920$\\
+$4$&$472$&$4\,699\,238\,544\,000$\\
+$5$&$10$&$180\,583\,603\,200$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{thm}
+
+The result concerns one member of this pencil at a time.
+The support assertion at special parameters leaves open
+the possibility of additional Hodge substructures there.
+The theorem does not settle powers, arbitrary degree, or the
+conjecture for general smooth projective varieties.
+
+Our proof uses the determinant comparison of \cite{FS},
+following Zheng \cite{Z}, and the addition of supports in
+multiplicative families \cite{Pack,Lifts}. Katz \cite{Katz}
+computes the character systems. Chatzistamatiou \cite{Ch}
+establishes the first coniveau step off the invariants.
+The approach to degree thirteen in \cite{Thirteen} leaves
+forty types, reduced to eight in \cite{Lifts}. We give
+the six additional matrices explicitly below, and include
+a full enumeration so that the result can be checked without
+using a list of exceptions as input.
+
+\section{Characters and support from curves}
+The group
+\[
+    G_0=\ker(\textstyle\prod:\mu_{13}^{13}\to\mu_{13})
+                         /\mu_{13}^{\rm diag}
+\]
+has characters represented by $b\in(\Z/13)^{13}$ of sum
+zero, modulo common translation. Write $A_i$ for the number
+of entries equal to $i$ and
+\[
+     D_i=A_i-1,\qquad D=\sum_{i=0}^{12}D_i[i/13]\in\Z[\QZ].
+\]
+A type is obtained by also allowing permutations and
+multiplication by units. Its word is the sequence of
+multiplicities $A_0,\ldots,A_{12}$, written in this order.
+Let $P_b$ be the eigenspace in $H^{11}(X_\psi,\C)$. Set
+$s=\#\{i:A_i=0\}$. We have $\dim P_b=s$ and omit $s=0$.
+
+\begin{prop}\label{prop:hodge}
+Let $o(D)$ denote the number of affine transforms of the word,
+without repetitions. A type has total dimension $r(D)$ and
+last very general Hodge step $c(D)$ given by
+\begin{equation}\label{eq:hodge}
+ \begin{split}
+ r(D)&=\frac{13!\,o(D)}{13\prod_i A_i!}\,s,\\
+ c(D)&=\min_{\substack{u\in\mathbf F_{13}^*\\ A_j=0}}
+       \left(\frac1{13}\sum_i A_i\ft{u(i-j)}_{13}-1\right),
+ \end{split}
+\end{equation}
+where angles mean least nonnegative residues.
+\end{prop}
+\begin{proof}
+Common translation acts freely on ordered tuples, giving
+the dimension formula. We recall the Hodge argument of
+\cite[Section 2]{FS}. The Fermat residue basis on the
+character has exponents the nonzero residues of $b_i-j$,
+one basis vector for each missing letter $j$. The second
+Hodge index is the sum of these residues divided by thirteen,
+minus one. The Hodge numbers are locally constant in the
+smooth family.
+
+To see why these indices suffice for the largest rational
+substructure, take the disjoint union of the thirteen fibers
+at $t=\psi^{-13}$ for $t\in\Gm-\{1\}$. On this union each
+character for $\mu_{13}^{13}/\mu_{13}^{\rm diag}$, now taken
+before quotienting the indices by translation, restricts
+isomorphically to its eigenspace on one component. The
+nonzero character systems are irreducible over the $t$-base
+by \cite[Lemma 2.1]{FS}. In fact the two end spectra are
+disjoint and the difference of the corresponding operators
+has rank one, by the vanishing line at one. Trivialize on
+the universal cover. For any rational subspace the condition
+of being a sub-Hodge structure in $F^c$ is analytic, by the
+orthogonal projector for the polarization. One can discard
+degenerate subspaces. Outside countably many points each
+successful subspace works everywhere, by countability and
+the identity theorem. Their sum is invariant under the full
+monodromy and the diagonal group. Thus it contains either all
+or none of each character and must contain all unit conjugates
+together. Negation interchanges the two Hodge indices.
+Conversely these orbit sums of the specified types are
+rational sub-Hodge structures. Restrict to one component,
+using that $M^c$ commutes with direct sums.
+\end{proof}
+
+\subsection{The geometric input}
+For a positive denominator $N$ take Fermat curves
+$U_i^N+V_i^N=1$ with rational coordinates $X_i=U_i^N$,
+$Y_i=V_i^N$. The two scalings on each curve have character
+$(a_i,b_i)\bmod N$. A list of $d$ maps uses
+\[
+           p_i=X_i \quad\text{or}\quad
+           p_i=(4X_iY_i)^{\epsilon_i},\qquad \epsilon_i=\pm1 .
+\]
+Write $T$ for the row of exponents $(1,0)$ or
+$(\epsilon_i,\epsilon_i)$ and $w$ for the row of the
+$(a_i,b_i)$. The coefficient system is obtained by projecting
+the finite direct image for the character. Each factor has
+a one-dimensional vanishing space at one, assuming
+$b_i\ne0\bmod N$ in the linear case. Its zero minus inverse
+infinity exponents $\delta_i$ and nonzero interior exponent
+$\theta_i$ are as follows, dropping the index $i$.
+\[
+\begin{array}{c|l|c}
+ p & \delta &\theta\\ \hline
+ X &[a/N]-[(a+b)/N]&b/N\\[2pt]
+ (4XY)^\epsilon&
+  \epsilon\bigl([\epsilon a/N]+[\epsilon b/N]
+   -[\epsilon(a+b)/(2N)]-[\epsilon(a+b)/(2N)+1/2]\bigr)
+    &1/2
+\end{array}
+\]
+For the second row, the simple branch contributes the sign
+line. The two roots at the double pole account for the last
+two terms, with inversion exchanging the ends and negating
+their exponents.
+
+Use a smooth projective model of a general fiber of
+$\prod_i p_i=t$, with the character projector $\pi$.
+Say a list gives an extra step if its end difference
+$\sum_i\delta_i$ is nonzero and
+\[
+              \pi H^{d-1}\subset (N^1 H^{d-1})_\C
+\]
+at very general $t$. Give it cost $d/2-1$ in that case.
+We may always use cost $d/2$ without this condition.
+
+\begin{prop}[Product rule]\label{prop:product}
+If the end differences of lists add to $D$ and the joint
+multiset of $\theta_i$ is invariant under negation, then
+$P_b$ lies in $(N^{6-k})_\C$ at every smooth parameter,
+where $k$ is the sum of costs, for $k\le6$.
+\end{prop}
+\begin{proof}
+This is \cite[Proposition 3.1]{Lifts}, extending
+\cite[Proposition 2.2]{Pack}. We explain the role of the
+geometric hypotheses. The end calculation for compactly
+supported convolution in \cite[Section 2]{Lifts} gives a
+nonzero difference of end spectra whenever the list has
+nonzero end difference. Thus the canonical map to its one
+projected vanishing line at one is onto. For a list giving
+an extra step, spread maps from resolutions of its supports
+over the parameter using all sheets of a multisection.
+Their projected traces are onto nearby cohomology in the
+indicated character, hence also onto the vanishing line.
+Take these maps and the identity maps for the other lists
+over independent parameters, then use their product as the
+parameter. By Thom--Sebastiani the projected maps are nonzero
+on the product line, with degree shift two per extra step.
+The determinant comparison \cite[Sections 3--5]{FS}, based
+on \cite[Corollary 13.3, Sections 21--23 and Appendix I]{Z},
+has degree shift twelve minus the total number of factors.
+The requirements on ends and interior exponents give
+nonvanishing on the local line into the Dwork character.
+
+The total shift is $2(6-k)$. Nonzero variation on the Dwork
+side and irreducibility on the full union give surjectivity
+on nearby cohomology. The projection of a correspondence
+with this shift to the eleven-dimensional target has
+codimension at least $6-k$. Closing the horizontal supports
+over the smooth parameter curve gives the result also at
+the exceptional smooth parameters as in \cite[Section 5]{FS}.
+\end{proof}
+
+\section{Characters of smaller order on the surfaces}
+Suppose $d\ge4$ and $w$ has order $N$ modulo $N$. Choose
+an integral $(d-2)\times 2d$ matrix $H$ of full row rank
+with first row $T$. Let
+\[
+  M=\Z^{2d}/\satspan(\text{rows of }H),\qquad
+       \lambda=\bar w/N\in M_\Q,\qquad
+       e=\operatorname{ord}(\lambda\bmod M).
+\]
+Saturation is intersection of the rational span with
+$\Z^{2d}$, and a bar denotes projection. For
+$K\subset\{1,\ldots,d\}$ let $r_K$ be the rank over $\Q$
+of the restriction of $H$ to pairs in $K$. Put
+\[
+  \Delta_i=\operatorname{conv}\{0,\bar e_{2i-1},\bar e_{2i}\}
+   \subset M_\R,\qquad
+  \Delta_J=\sum_{i\in J}\Delta_i .
+\]
+Here $e_i$ are the standard coordinate vectors. For the
+lattice check take the set of multipliers
+\[
+   S_e=
+   \begin{cases}
+      \{0\},&e=1,\\
+      \{1,\ldots,e-1\},&e>1 .
+   \end{cases}
+\]
+
+\begin{thm}\label{th:surface}
+Suppose $r_K\ge |K|-2$ for all $K$. Whenever $r_K=|K|$
+and $J$ is the complementary set, require
+\begin{equation}\label{eq:poly}
+       \relint\Delta_J\ \cap\ (M+m\lambda)=\varnothing
+                         \qquad (m\in S_e).
+\end{equation}
+Then $\pi H^{d-1}\subset (N^1 H^{d-1})_\C$ at very general
+$t$.
+\end{thm}
+
+\begin{proof}
+Use the monomials $\mathbf X^{H_j}$ in the coordinates
+$\mathbf X=(X_1,Y_1,\ldots,X_d,Y_d)$, with first value
+a nonzero constant times $t$. On the torus open, the
+quotient of the Fermat product by the kernel of $w$ is
+\[
+   X_i+Y_i=1,\qquad z^N=\mathbf X^w ,
+                \qquad z=\prod U_i^{a_i}V_i^{b_i}.
+\]
+Indeed $w$ defines a surjection of the deck group onto
+$\mu_N$. We use any smooth projective equivariant model of
+the quotient at general $t$.
+
+First fix all monomial values, including the first, at a
+general point. Each connected translate of the monomial
+kernel has character lattice $M$. On it the last equation
+in $z$ gives $N/e$ translates of a torus with character
+lattice
+\[
+                       M'=M+\Z\lambda .
+\]
+This follows by adjoining the character with $N$-fold
+multiple $\bar w$, or by taking a basis in which $\bar w$
+is a multiple of one primitive vector. The subgroup
+$\mu_e\subset\mu_N$ preserves each translate and acts as
+the deck group there. In particular, if $e=2$ and $N=26$
+there are thirteen double covers. The involution fixes
+each cover as a set.
+
+The trinomials on these tori have projected triangles
+$\Delta_i$. Their partial sums have dimensions
+\[
+       \dim\Delta_J=2|J|-d+2+r_K\ge |J|.
+\]
+Indeed the relations supported on $J$ have dimension
+$d-2-r_K$. We recall why these inequalities suffice to
+use smooth toric compactifications of general surface
+fibers \cite[Section 3]{Thirteen}. There is an independent
+representative from each span, by induction. First solve
+any proper nonempty subfamily whose summed dimension equals
+its size and then quotient by its span. If all proper
+inequalities are strict, choose one nonzero representative
+and quotient by its line. At the identity the coefficients
+of trinomials vanishing there can realize these independent
+differentials, proving dominance of the incidence over
+the coefficient space. The vertex sections of the associated
+line bundles generate them on a smooth projective refinement
+of the normal fan of the full sum. Bertini on all torus
+orbits gives smooth complete intersections of dimension two
+with no components in the boundary. General coefficients
+are equivalent to general translates for the fixed trinomials
+since both variable coefficients in each pair are independently
+normalized by ambient translation after rescaling the constant.
+The parameter map from connected translates to monomial
+values is finite, so over general monomial values all the
+translates work simultaneously.
+
+Take such a smooth projective toric refinement $B$ for
+$M$, and a smooth projective refinement $B'$ for $M'$
+over $B$, with map $g:B'\to B$. The equations upstairs
+are pulled back, and $g$ is generically finite of degree
+$e$. Write $E_J$ for the nef divisor on $B$ corresponding
+to $\Delta_J$. In the Koszul resolution the terms that can
+contribute to $H^2(\cO)$ upstairs are
+\[
+        H^{|J|+2}(B',g^*\cO_B(-E_J)).
+\]
+By the negative nef formula \cite[Theorem 2.5]{BB} they
+vanish unless $\dim\Delta_J=|J|+2$, that is, $r_K=|K|$.
+Then their dimensions are the counts of $M'$-points in
+$\relint\Delta_J$. When $e=1$ the hypothesis kills these
+terms. When $e>1$ it says their dimensions agree with
+the corresponding dimensions downstairs. Pullback is
+injective here by Serre duality and the degree formula,
+using $g^*K_B\to K_{B'}$ on dual classes. Thus every such
+term upstairs is fixed by $\mu_e$. The Koszul spectral
+sequence is equivariant, with the pulled back linearizations.
+It follows that on each compactified surface the projector
+\[
+        E=\begin{cases}
+             1,&e=1,\\
+             1-e^{-1}\sum_{\xi\in\mu_e}\xi^*,&e>1
+           \end{cases}
+\]
+annihilates $H^2(\cO)$ and hence $H^{2,0}$. This assertion
+is equivariantly birationally invariant, also for a
+disconnected surface.
+
+For fixed general $t$ the remaining monomials map to a base
+of dimension $d-3$, dominantly on every component. Indeed
+maximal differential rank holds on a dense open of the
+full rational product and on each component after finite
+\'etale pullback. The complement contains no component of
+a general fiber over $t$ by dimension. Likewise no boundary
+of a graph resolution contains a component of a general
+surface fiber. Apply \cite[Lemma 2.1]{Thirteen} to the
+rational projector $E$. Over a smooth affine open of the
+base, Leray in middle degree has only fiber degrees two,
+three and four. On the projected part, divisors after finite
+base change and trace lift degree two by Lefschetz $(1,1)$.
+Relative hyperplane products lift degrees three and four
+using hard Lefschetz and degeneration. Closing supports
+gives coniveau one for the $E$-part on the quotient.
+
+The chosen coefficient descends to a faithful character of
+$\mu_N$, so $E$ acts on it by identity even when $1<e<N$.
+Push a projected class to this quotient model by the closed
+graph and pull back over the finite \'etale open. The
+composite is the sum over the kernel of $w$, a nonzero
+multiple of the class. One may shrink the open to avoid the
+image of the graph boundary. Hence vanishing on a dense
+open of the quotient gives vanishing on a dense open upstairs.
+\end{proof}
+
+\section{Checking the lattice inequalities}
+We give both an integer test and its direct formulation in
+real inequalities. Put $r=d-2$ and define
+\[
+ \beta((u_i,v_i)_i)=(u_i,v_i,-u_i-v_i)_i,\qquad
+ W=\beta(w)^\tr,\qquad C=(\beta(H_j)^\tr)_{1\le j\le r}
+\]
+with one column per row of $H$. Write $\{\,\cdot\,\}$ for
+coordinatewise fractional part. A point forbidden by
+\eqref{eq:poly} exists precisely when some $q\in\R^r$
+satisfies the following conditions on
+$\{mW/N+Cq\}$.
+\begin{enumerate}[label=(\roman*)]
+\item On each triple in $K$ the entries are all zero.
+\item Every other triple consists of positive entries with
+sum one.
+\end{enumerate}
+Indeed the projection of a product of selected triangles
+with zeros in the omitted pairs commutes with relative
+interior. A representative differs from $mw/N$ by an
+integral vector and a real combination of the monomial
+rows. On a selected pair the two entries must be positive
+with sum less than one, exactly condition (ii).
+
+Fix $K$ with $r_K=|K|$. Choose rows $S$ forming a basis
+of the rows of $C$ in the omitted triples. Complete to
+a row basis by choosing an increasing list $I$ of
+$r-|K|$ rows outside those triples. Set
+\[
+    B_0=C_{S,I},\qquad A=|\det B_0|,\qquad
+    U=ACB_0^{-1},\qquad F=AW-UW_{S,I}.
+\]
+The subscripts denote concatenated lists. For every $h$ in
+the subgroup generated by the columns of $U$ modulo $A$,
+take least residues
+\[
+                  l=(mF+Nh)\bmod(NA).
+\]
+Require zero in all omitted triples. At a zero in another
+triple, inspect the corresponding row of $U$ in the columns
+for $I$ only. Discard if they are all zero. If the first
+nonzero entry there is negative use $NA$ instead of zero.
+Otherwise keep zero. The choice succeeds when every selected
+triple has revised sum $NA$.
+
+\begin{lem}\label{lem:lin}
+There is a forbidden point precisely when some choice succeeds.
+\end{lem}
+\begin{proof}
+Given a solution, fix the vector of floors $z$ of $mW/N+Cq$.
+On omitted triples keep the equalities to $z$. On the others
+impose $(mW/N+Cq-z)_j\ge\eta^j$ for sufficiently small
+positive $\eta$ and indices starting at one. This is nonempty
+and compact since each selected triple sums to one after
+subtraction and $C$ is injective. At a vertex choose
+independent active constraints extending $S$. Along a
+sequence tending to zero fix that choice $I$. Then
+\[
+       NA(mW/N+Cq)=mF+NUz_{S,I}
+                  +NU(0,(\eta^i)_{i\in I})^\tr.
+\]
+The perturbation is zero on omitted triples and sums to
+zero on each selected triple. The leading sign of each
+entry at residue zero gives the stated rule. Thus the
+choice succeeds. Conversely write $h=Un\bmod A$ with
+$n$ integral and put
+\[
+     q=B_0^{-1}\big(n-mW_{S,I}/N+(0,(\eta^i)_{i\in I})^\tr\big).
+\]
+For sufficiently small positive $\eta$ the sign rule gives
+a strict solution on the selected triples, and the omitted
+triples are integral. This also proves the test with no
+omissions or with $I$ empty.
+\end{proof}
+
+The independent formulation in \texttt{verify\_triangles.py}
+does not use triples or bases of active constraints. It
+tests the original pairs of coordinates of
+\[
+                mw+H^\tr y-Nz,\qquad
+                0\le y_i<N,\quad z\in\Z^{2d},
+\]
+using column notation. Require zeros on omitted pairs and
+$x,x'>0$, $x+x'<N$ on every selected pair $(x,x')$.
+The box on $y$ suffices by integrality of $H$. For each
+coordinate $j$, $z_j$ is between $\lfloor mw_j/N\rfloor$
+plus the sum of negative entries in column $j$ of $H$ and
+the same floor plus the sum of positive entries. Thus finite
+disjunctions of rational linear equalities and strict or
+weak inequalities suffice.
+
+\section{Six additional certificates}
+The indices in Table~\ref{tab:mat} continue the nineteen
+certificates in \cite{Thirteen} and the twenty-six in
+\cite{Lifts}, converted to the ordinary $(X,Y)$ coordinates
+above. Each certificate uses $d=6$. We give the character $w$ and
+then the four rows of $H$, starting with the product $T$.
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\arraycolsep}{5pt}
+\(\begin{array}{rl*{12}r}
+\toprule
+\text{No.}&\text{Row}&\multicolumn{2}{c}{1}&
+   \multicolumn{2}{c}{2}&\multicolumn{2}{c}{3}&
+   \multicolumn{2}{c}{4}&\multicolumn{2}{c}{5}&
+   \multicolumn{2}{c}{6}\\
+\midrule
+46 & w & 2&20&8&16&0&2&0&2&1&3&12&20\\
+ & T & -1&-1&-1&-1&1&1&1&1&1&1&1&1\\
+ & H_2 & 0&-1&-1&-1&1&1&2&0&1&0&0&0\\
+ & H_3 & 0&-1&1&0&-2&1&0&0&0&1&2&0\\
+ & H_4 & 0&0&-1&-1&1&1&1&-1&0&0&-1&1\\
+\midrule
+47 & w & 2&18&8&14&12&20&0&3&0&23&2&2\\
+ & T & -1&-1&-1&-1&-1&-1&1&0&1&0&1&1\\
+ & H_2 & 0&-2&0&0&-2&0&1&0&1&0&0&0\\
+ & H_3 & 0&-4&-2&2&-2&0&3&-1&0&1&0&0\\
+ & H_4 & 0&2&0&-2&2&-2&-1&0&0&0&1&1\\
+\midrule
+48 & w & 2&9&6&12&0&8&0&18&2&22&16&25\\
+ & T & -1&-1&-1&-1&1&0&1&0&1&1&1&1\\
+ & H_2 & 0&0&-1&1&-1&0&-2&2&-1&1&0&0\\
+ & H_3 & 0&-1&-2&0&0&-1&-3&2&0&0&1&0\\
+ & H_4 & 0&-1&-1&-1&0&0&0&-1&2&0&0&1\\
+\midrule
+49 & w & 2&14&6&12&9&20&0&10&0&16&2&21\\
+ & T & -1&-1&-1&-1&-1&-1&1&1&1&1&1&1\\
+ & H_2 & 0&-4&2&-2&0&0&3&1&-1&1&0&0\\
+ & H_3 & 0&-2&2&0&1&-2&1&1&0&0&1&0\\
+ & H_4 & 0&4&-4&2&-1&0&-3&-1&2&0&0&1\\
+\midrule
+50 & w & 2&16&6&10&14&21&0&8&0&17&2&6\\
+ & T & -1&-1&-1&-1&-1&-1&1&1&1&1&1&1\\
+ & H_2 & 0&0&0&-2&-2&-1&2&2&1&2&0&0\\
+ & H_3 & 0&-1&-1&1&0&0&1&-1&0&0&1&0\\
+ & H_4 & 0&-1&1&1&2&1&-4&-2&0&-3&0&1\\
+\midrule
+51 & w & 1&8&3&9&4&11&0&8&1&5&0&1\\
+ & T & -1&-1&-1&-1&-1&-1&1&0&1&0&1&1\\
+ & H_2 & 0&2&-1&1&-1&1&-4&1&4&-2&0&0\\
+ & H_3 & 0&0&-1&0&0&0&0&0&1&-1&1&0\\
+ & H_4 & 0&2&-1&0&-1&1&-3&0&4&-2&0&1\\
+\bottomrule
+\end{array}\)
+\caption{The six matrices, grouped by curve. The denominator
+is $26$ for Nos.\ 46--50 and $13$ for No.\ 51.}
+\label{tab:mat}
+\end{table}
+
+\subsection*{Five restrictions of order two}
+For Nos.\ 46--50 the rank of $H$ is four both modulo two
+and modulo thirteen. On adjoining $w$ it stays four modulo
+thirteen and becomes five modulo two. Hence $e=2$ in
+Theorem~\ref{th:surface}. In detail the rank tests show
+that the row lattice is saturated at these primes, so
+$\bar w$ is divisible by thirteen in $M$ and is nonzero
+modulo two. Only the one coset $M+\bar w/26$ needs testing.
+The following are the end differences, as words, and the
+numbers of choices in Lemma~\ref{lem:lin}.
+\begin{center}
+\begin{tabular}{rlrr}
+\toprule
+No. & Word & Proper sums tested & Choices\\
+\midrule
+46 &\texttt{3310102000210}&16&5378\\
+47 &\texttt{3310020020110}&17&5634\\
+48 &\texttt{3221010020020}&15&6422\\
+49 &\texttt{3220020021010}&16&8414\\
+50 &\texttt{3202200102010}&15&5564\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every row has paired interior exponents. The lattice checks
+below show that each list gives an extra step, hence cost
+two and support at step four. Add
+$2[0]-[2/13]-[11/13]$ to Nos.\ 46 and 47 respectively,
+using two linear maps of opposite increments. The resulting
+words are $\mathtt{5300102000200}$ and
+$\mathtt{5300020020100}$. They have support at step three.
+
+\subsection*{Cancellation on the doubled grid}
+For No.\ 51 the rank remains four modulo thirteen on
+adjoining $w$, so $e=1$. The surface test now uses $M$
+itself. The end difference on the grid of denominator
+$26$, with letters here denoting numerators, is
+\[
+  2[0]+2[2]+[11]+[17]-[8]-[10]-[12]-[16]-[18]-[20].
+\]
+The four quadratic maps give four sign exponents and the
+linear maps have opposite increments $8/13$ and $5/13$.
+There are $18$ proper sums to test and $4986$ choices
+including the full sum. This list has cost two.
+Take two more maps $4XY$, each with denominator thirteen,
+and use coefficient pairs $(1,3)$ and $(0,11)$.
+Their end differences on the same doubled grid are
+\[
+       [2]+[6]-[4]-[17],\qquad
+       [0]+[22]-[11]-[24].
+\]
+Thus both odd letters cancel. The word on the original
+grid is $\mathtt{4402000100020}$. The two added maps
+have total cost one with sign exponents. This gives support
+at step three also for the eighth type.
+
+\section{Complete verification and conclusion}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Here are the details of the accompanying
+\texttt{verify\_thirteen.py}, including the earlier
+certificates. The program uses integer operations and no
+external packages. Take as basic differences of cost one
+the following elements of $\Z[\QZ]$ on the thirteen-grid.
+\begin{enumerate}[label=(\roman*)]
+\item The $546$ differences of distinct unordered pairs of
+equal sum, allowing repeated entries. The pairs must be
+disjoint, so any matching gives two linear maps with
+opposite nonzero increments.
+\item The $416$ differences, including either sign, of a
+three-element set $R$ and $\{\sum R-2x:x\in R\}$ disjoint
+from it. Here use the four-curve list with an extra step
+of \cite[Theorem 1.1]{Triple}.
+\end{enumerate}
+
+Next apply Theorem~\ref{th:surface} to the $51$ lists,
+checking the order of the character, the ranks at the
+primes dividing $N$, and $r_K\ge |K|-2$ for every omitted
+set. At $r_K=|K|$ the program takes an independent set
+$S$ by row reduction, loops over all completions $I$
+and generates the subgroup modulo the determinant by adding
+one column at a time. It checks that no choice succeeds
+for any multiplier in $S_e$. The following table counts
+choices over all sums. The last column counts distinct
+linear feasibility tests, one for each critical sum and
+multiplier.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Nos. & $N$ & $e$ & Full sums & Proper sums & Choices & Systems\\
+\midrule
+1--19  &13&13&19&511&194904&6360\\
+20--45 &13&1 &26&529&101052&555\\
+46--50 &26&2 &5 &79 &31412 &84\\
+51     &13&1 &1 &18 &4986  &19\\
+\midrule
+Total  &&&51&1137&332354&7018\\
+\bottomrule
+\end{tabular}
+\end{center}
+As a cross-check, \texttt{verify\_triangles.py} uses Smith
+normal form and the direct linear formulation of Section~4.
+All $51$ row lattices are saturated and all $7018$ systems
+are infeasible. This second calculation uses SymPy 1.14.0
+and Z3 5.5.0. It is unnecessary for the integer proof.
+
+For the end test compute all $\delta_i,\theta_i$ in
+denominator $2N$. Check the interior symmetry and that the
+end difference after the two extra maps for No.\ 51, or
+directly otherwise, lies on the thirteen-grid. Use all
+signed affine images. Unit multiplication acts by conjugation
+using a unit lift to $2N$, translation by a Kummer twist
+of the product parameter, and change of sign by inverting
+all maps and conjugating. These preserve coniveau one on
+the coefficient part, as in \cite[Section 3]{Lifts}.
+In particular the twist is trivial on a fixed product fiber
+over the torus open, and the complement is supported in
+positive codimension. The first three families have cost
+two and the fourth has cost three.
+
+For the enumeration, translate a letter of largest
+multiplicity to zero. It occurs at least twice since $s>0$.
+Starting with two zeros, loop over nondecreasing choices of
+the remaining eleven letters of sum zero modulo thirteen.
+Keep the lexicographic maximum word of each affine orbit.
+Compute \eqref{eq:hodge}. Look first for a sum of $6-c(D)$
+basic differences. If needed, use a member of one of the
+four families above, alone or with one basic difference.
+To speed up the first search the program indexes a difference
+by its centered partial sums in unit orders, testing
+coordinates with extremal value first. The proof only
+uses the resulting certificates. It subtracts each actual
+jump vector from $D$, checks zero remainder, and checks
+the cost $6-c(D)$ in every case. The counts by \emph{last}
+step are
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$c(D)$ & Basic only & 1--19 & 20--45 & 46--50 & 51 & Total\\
+\midrule
+$0$ & 1   &0 &0 &0&0&1\\
+$1$ & 58  &0 &0 &0&0&58\\
+$2$ & 656 &0 &0 &0&0&656\\
+$3$ & 1455&6 &6 &2&1&1470\\
+$4$ & 412 &19&26&5&0&462\\
+$5$ & 10  &0 &0 &0&0&10\\
+\midrule
+Total &2592&25&32&7&1&2657\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rank sum at step zero is checked independently against
+$(12^{13}-12)/13$. Summing $r(D)$ for $c(D)\ge c$ gives the
+table of Theorem~\ref{th:main}. Proposition~\ref{prop:product}
+supplies the support of every such summand. Extension of
+scalars detects the rational inclusion since there are
+only finitely many cycles and one takes the union of their
+supports. Together with Proposition~\ref{prop:hodge} this
+proves the equality in middle degree. Outside middle degree
+the conclusion follows from weak and hard Lefschetz, since
+only powers of the hyperplane class occur.
+\end{proof}
+
+\begin{cor}
+For every odd multiple $n$ of thirteen and every nonzero
+jump vector $D$ in Theorem~\ref{th:main}, keep the same
+jumps on the grid of order $n$, with zeros elsewhere.
+On the degree-$n$ Dwork pencil the corresponding rational
+orbit has very general last Hodge step $(n-13)/2+c(D)$
+and has this support at every smooth parameter.
+\end{cor}
+\begin{proof}
+The multiplicities $1+D_i$ are nonnegative, of total $n$
+and first moment zero modulo $n$ since $n$ is odd. In the
+centered partial sum formula for the last Hodge step
+\cite[Sections 2 and 6]{FS}, the height is unchanged.
+Indeed the new zero jumps repeat each value equally often
+and units lift. The step increases by $(n-13)/2$, as does
+the geometric bound in \cite[Proposition 3.1]{Lifts}
+with exactly the same lists.
+\end{proof}
+
+This is a research proof. Its finite calculations do not
+formally verify the geometric comparison, the use of
+vanishing cycles, or the Hodge theory.
+
+\clearpage
+\subsection*{How to find further matrices}
+We describe two reductions used to discover the examples.
+The enumeration proof does not require exhaustiveness
+of this search.
+
+In $\Z[\QZ]$ impose the additive relations
+$[x+1/2]=-[x]$. Each quadratic map now contributes just
+its two signed simple-end terms. Each linear map also
+contributes two signed letters. For the five words of
+Nos.\ 46--50 the sum of absolute coefficients after this
+reduction is twelve. Thus in a six-map presentation there
+is no cancellation of these twelve terms. Lift each
+signed letter either unchanged or by a half-turn and a
+sign change, and pair the terms. Opposite signs determine
+a possible linear map. Equal signs determine a possible
+quadratic map, including its other two exponents. Check
+the unreduced difference and the interior exponents.
+This produces a small supply of doubled-grid models.
+For No.\ 51 first remove the two final quadratic maps,
+then do the same search.
+
+For each model use the full sum as an early obstruction.
+If a row space works, the fractional-part test of Section~4
+must fail to produce an interior point for
+\[
+          mw/N + aT + v/2^j,\qquad a\in\R,\quad
+          v\in\satspan(\text{rows of }H).
+\]
+Here the expression is in pair coordinates before $\beta$,
+and $m=1$ works also as a test for split restrictions since
+$w/N$ then projects to $M$. For fixed $v$ one need only
+inspect intervals in $a$ separated by an integral coordinate
+of a moving triple. A constant integral coordinate already
+prevents a strict point. Reduce first modulo two, quotient
+by $T$ using a unit coordinate and look for three-dimensional
+subspaces all of whose elements pass this necessary test.
+Lift a basis by successive binary digits, checking all
+linear combinations modulo each new power of two. Short
+integral lifts provide candidates for the exact test,
+including the proper sums omitted by this search. Both
+failed lifts and search cutoffs have no bearing on the
+validity of a successful matrix.
+
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{BB} V. Batyrev and L. Borisov, \emph{On Calabi--Yau
+complete intersections in toric varieties}, Theorem 2.5.
+\arx{alg-geom/9412017}.
+\bibitem{Ch} A. Chatzistamatiou, \emph{First coniveau notch of
+the Dwork family and its mirror}, Math. Res. Lett. 16 (2009),
+563--575. \arx{0804.2472}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\href{https://web.math.princeton.edu/~nmk/dworkfamilyfinal.pdf}{Author's copy}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{Triple} \emph{Rank-three Dwork summands and empty
+four-simplices}, companion research note,
+\texttt{papers/ghc-dwork-rank-three}.
+\bibitem{Pack} \emph{Packing triples for geometric coniveau
+on Dwork hypersurfaces}, companion research note,
+\texttt{papers/ghc-dwork-triple-packing}.
+\bibitem{Thirteen} \emph{Surface supports on the degree-thirteen
+Dwork pencil}, companion research note,
+\texttt{papers/ghc-dwork-thirteen}.
+\bibitem{Lifts} \emph{Quadratic maps and projected triangles on
+the Dwork pencil}, companion research note,
+\texttt{papers/ghc-dwork-thirteen-lifts}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
