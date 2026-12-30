@@ -1,0 +1,711 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Motivic Gale duality and coniveau for arbitrary hyperplane arrangements},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Motivic Gale duality and coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\LLef}{\mathbb L}
+\newcommand{\On}{\mathcal O}
+\newcommand{\Mc}{M^{\mathrm c}}
+\newcommand{\tP}{\widetilde X}
+\newcommand{\tQ}{\widetilde Y}
+\newcommand{\TT}{\mathbb T}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Motivic Gale duality and coniveau\\[4pt]for arbitrary hyperplane arrangements}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+For two orthogonal subspaces, the compactly supported
+motives of the associated coordinate-root covers of their
+arrangement complements are related by a Fermat factor
+and a Lefschetz twist, in every full-support character.
+We prove this by a two-sided incidence calculation. It
+allows zero minors, resonance and families. In general
+position the coordinate-product correspondence is a Chow
+isomorphism on the indicated summands, with inverse a
+signed multiple of its transpose. We compute the scalar
+by excess intersection. For arbitrary arrangements we
+obtain a geometric coniveau bound on the image of compact
+supports in smooth projective models, including products
+with coupled character orbits.
+\end{abstract}
+
+\section{The comparison}
+Work over $\C$. Let $N\ge 2$, $m=d+h+2$ with $d,h\ge0$,
+let $P\subset\C^m$ be a $(d+1)$-plane and $Q=P^\perp$
+its $(h+1)$-dimensional orthogonal for the standard
+bilinear form. Put
+\[
+ \begin{aligned}
+ X_P&=\{[x]\in\PP^{m-1}:x^N\in P\},&
+ U_P&=X_P\cap\TT,\\
+ F&=\{[z]\in\PP^{m-1}:\sum z_i^N=0\},&
+ F^o&=F\cap\TT,
+ \end{aligned}
+\]
+where $x^N$ denotes coordinate powers and $\TT$ is the
+projective torus. Define $X_Q,U_Q$ in the same way. We
+use reduced varieties. The spaces $U_P,U_Q$ are smooth
+finite \'etale covers of the coordinate complements in
+$\PP(P),\PP(Q)$, possibly disconnected or empty. The
+group $G=\mu_N^m/\mu_N^{\rm diag}$ acts by phases.
+A character $b\in(\Z/N)^m$ with $\sum b_i=0$ will
+always satisfy
+\begin{equation}\label{eq:full}
+                           b_i\ne0\qquad\text{for every }i.
+\end{equation}
+Use coefficients $E=\Q(\zeta_N)$ and the idempotent
+$e_b=|G|^{-1}\sum_{g\in G}\chi_b(g)^{-1}[g]$. Here
+$[g]$ denotes the covariant graph, inducing pullback
+by $g$ on contravariant cohomology. Write subscripts
+for these images. The corresponding sum over distinct
+conjugates is defined over $\Q$.
+
+Use the geometric motive with compact support $\Mc$
+and the Lefschetz motive $\LLef=\Q(1)[2]$, in homological
+convention. For proper varieties write $M$ in place
+of $\Mc$. When these objects are smooth projective
+we will also use the covariant Chow convention:
+$\HHom(M(X),M(Y))=\CH_{\dim X}(X\times Y)$ with the
+indicated coefficients.
+
+\begin{thm}\label{th:mot}
+There is an isomorphism
+\begin{equation}\label{eq:mot}
+     \Mc(U_P)_b\otimes\LLef^h
+           \ \simeq\ M(F)_b\otimes\Mc(U_Q)_{-b}.
+\end{equation}
+One may replace $U_P,U_Q$ by the possibly singular
+$X_P,X_Q$. More generally, for subbundles $P,Q=P^\perp$
+of the trivial bundle over a complex variety $S$, the
+same assertion holds for the compactly supported motives
+of the total spaces, keeping the Fermat factor constant.
+It is equivariant for a finite group acting on $S$ and
+preserving the given subspaces in the fixed $\C^m$.
+For mixed Hodge structures the comparison has the form
+\begin{equation}\label{eq:mhs}
+ H^{d+h}(F)_b\otimes H_c^j(U_Q)_{-b}
+            \ \simeq\ H_c^{j+d-h}(U_P)_b(-h).
+\end{equation}
+Here and below a statement with $E$ coefficients can
+equivalently be read on the rational sum over the
+joint orbit. No nonresonance condition on sums over
+subsets is used.
+\end{thm}
+
+\begin{thm}\label{th:chow}
+Suppose every maximal minor of $P$ is nonzero.
+Put $X=X_P$, $Y=X_Q$, $r=d+h$. The cycle
+\[
+    C=\{(x,[x_i y_i],y):x\in X,\ y\in Y\}
+                            \in\CH_r(X\times F\times Y)
+\]
+induces the isomorphism \eqref{eq:mot} on projective
+models in the category of Chow motives. On the indicated
+summands the inverse is
+\begin{equation}\label{eq:inverse}
+                      (-1)^h N^{1-m}\,{}^t C .
+\end{equation}
+\end{thm}
+
+The perfect cohomological pairing under the minor
+hypothesis is \cite[Theorem 6.1]{Gale}. Its proof there
+transports an exterior tensor from evaluation planes.
+For arrangements with dependencies compare
+Mukherjee--Varchenko \cite[Sections 3--4]{MV} on
+dual arrangements and products of determinants of
+hypergeometric period matrices. Here we work with
+compact supports and an incidence inside the product
+of a torus with a projective bundle. The application
+to the corrected generalized Hodge conjecture is
+Theorem~\ref{th:support} below.
+
+\section{Incidence and compact support}
+We recall the inputs on motives so the comparison can
+also be followed directly in cohomology. We work in
+the idempotent-complete category of effective geometric
+motives over $\C$ with the indicated coefficients.
+With rational coefficients the character operations
+are direct summands. Use the localization triangle for
+a closed subvariety $Z$ of $T$ and complement $O$,
+\[
+           \Mc(Z)\longrightarrow\Mc(T)\longrightarrow
+                   \Mc(O)\longrightarrow\Mc(Z)[1],
+\]
+the tensor product formula, proper pushforward, \'etale
+pullback and flat pullback for projective bundles with
+the Lefschetz shift. See \cite[Sections 15--16, especially
+16.13--16.17 and 16.23]{MVW}. The maps of localization
+triangles for proper pushforward and flat inverse image
+in the Cartesian diagrams used below are the usual ones
+on relative cycles. In particular they commute with
+restriction to opens. A finite \'etale $G$-torsor identifies
+the motive of the base with the invariant summand by
+pullback. The two composites with pushforward are the
+degree and the sum of the graphs, by finite flat base
+change. On smooth projective varieties use the fully
+faithful embedding for the covariant convention
+\cite[Proposition 20.1 and Remark 20.2]{MVW}.
+
+We will project a localization argument by finite group
+idempotents. This is legitimate either by splitting the
+triangles or by taking the character parts of the exact
+sequences obtained by applying $\HHom(R,-)$ for every
+test object $R$. We use two vanishings:
+\begin{enumerate}[nosep]
+\item The motive of a torus with compact support has zero
+part for a nontrivial character of a finite group acting
+by translations. For $\Gm$ compactify to $\PP^1$ with the
+two fixed points. The action on the Chow motive of
+$\PP^1$ is trivial by the projective space formula,
+and localization proves the assertion. Products give
+the general statement, using torus coordinates.
+\item For a coordinate boundary, stratify by the exact
+set of zero coordinates. Scaling one of these coordinates
+acts as the identity. Thus the boundary part in a
+character satisfying \eqref{eq:full} is zero. Apply
+localization from the deeper strata. This applies to
+$X_P,X_Q,F$ and to their versions over the base.
+\end{enumerate}
+
+\subsection{Projection to the torus}
+Allow the base $S$ from the theorem, and let $\TT_S=S\times\TT$.
+Consider the spaces
+\[
+    R=\TT_S\times_S\PP(Q),\qquad
+    I=\{(x,[y])\in R:\textstyle\sum x_i^N y_i=0\},
+        \qquad J=U_P\times_S\PP(Q)\subset I.
+\]
+In $R$ the group acts on $x$ only, and the coordinate
+$y$ has no roots yet. We claim that the composite
+\begin{equation}\label{eq:topt}
+      \Mc(U_P)_b\otimes\LLef^h
+         \xrightarrow{\ \pr^*\ } \Mc(J)_b
+         \xrightarrow{\ \mathrm{incl}_*\ } \Mc(I)_b
+\end{equation}
+is an isomorphism. This claim uses that $b$ is nontrivial.
+
+First trivialize $Q$ on the base. The motive $\Mc(R)_b$
+is zero by torus translation. Put $O=\TT_S\setminus U_P$.
+In the localization triangle for $J\subset R$ the connecting
+map
+\[
+                \Mc(O\times\PP^h)_b[-1]\to\Mc(J)_b
+\]
+is an isomorphism. It respects the projective factors in
+the product decomposition. On $O$, $I_O=I\setminus J$
+is a hyperplane bundle in $O\times\PP^h$. The proper map
+\[
+          \Mc(I_O)\longrightarrow\Mc(O\times\PP^h)
+           \longrightarrow\bigoplus_{k=0}^{h-1}
+                           \Mc(O)\otimes\LLef^k
+\]
+is an isomorphism. The second arrow means projection
+to the lower homological powers. To check the assertion,
+work on open sets where one defining coefficient of
+the hyperplane is invertible. On each piece a linear
+automorphism over the base carries the hyperplane to
+a coordinate hyperplane. It acts trivially on the
+projective decomposition since it preserves the relative
+hyperplane line bundle and the projection. Equivalently,
+one may further stratify into smooth pieces and use a
+shear given by the ratios of the other coefficients to
+the chosen one. Scaling that shear to zero gives an
+affine-line homotopy for ordinary motives. Duality for
+smooth varieties \cite[20.3 and 20.11]{MVW} gives
+triviality for the compactly supported action as well.
+The resulting assertion
+is the pushforward of $\PP^{h-1}\hookrightarrow\PP^h$
+on each of the indicated homological powers.
+The decompositions by the fixed projective factors
+commute with localization, giving the global assertion.
+For $h=0$ the hyperplane bundle on $O$ is empty.
+
+In the rotated localization triangle for $J\subset I$
+the first arrow
+\[
+                  \Mc(I_O)_b[-1]\longrightarrow\Mc(J)_b
+\]
+therefore projects isomorphically onto the lower powers,
+by the map of triangles to the one for $R$. Its cone
+is identified by the inclusion of the remaining top
+power. Indeed subtract the graph of the map to the top
+power from the lower ones, leaving that inclusion fixed.
+The inclusion is flat pullback under $J\to U_P$.
+This proves \eqref{eq:topt}. The natural map in
+\eqref{eq:topt} is global even without a trivialization.
+A finite stratification trivializing $Q$ on the pieces
+and localization over $S$ prove the claim in general.
+
+\subsection{Projection to the dual plane}
+Write $I^o$ for the locus with all $y_i\ne0$ in $I$.
+Restriction $\Mc(I)_b\to\Mc(I^o)_b$ is an isomorphism.
+Indeed if $y_i=0$, choose a nonzero $y_j$ and normalize
+$x_j=1$. The variable $x_i$ is free in $\Gm$ and does
+not occur in the equation. The $i$-th coordinate
+group scales just this torus factor, with nontrivial
+character by \eqref{eq:full}. The vanishing follows by
+stratifying by the zero sets of $y$. This time one
+uses torus translation, not a trivially acting coordinate.
+
+There is a finite \'etale $G$-torsor
+\begin{equation}\label{eq:torsor}
+      F^o\times U_Q\longrightarrow I^o,\qquad
+              ([z],[v])\longmapsto ([z_i/v_i],[v_i^N]).
+\end{equation}
+Indeed it is obtained by taking roots of the $y$-point,
+then $z_i=x_i v_i$. The deck action is simultaneous
+multiplication on $z,v$. The action on $x$ lifts to
+multiplication on $z$ alone. Consequently pullback
+identifies the $b$-part of $\Mc(I^o)$ with
+\[
+                        \Mc(F^o)_b\otimes\Mc(U_Q)_{-b}.
+\]
+The second vanishing at the start of the section restores
+$F$ and, if desired, $X_P,X_Q$. This proves the motivic
+assertion. All maps are equivariant for the additional
+action on $S$ in the theorem. For rational coefficients
+sum over the joint orbit. Indeed the operations before
+projection are defined over $\Q$ and the joint idempotent
+is rational.
+
+\subsection{The explicit cohomological map}
+For clarity one can repeat the calculation entirely
+in mixed Hodge structures using the localization exact
+sequences, the projective space formula and the trace
+for a finite \'etale cover. In this convention the
+arrows just used are reversed. For example on the
+first projection the map is restriction to $J$ followed
+by integration on the projective fibers of $J\to U_P$.
+For the torsor, the motivic pullback induces trace
+on cohomology with compact support. On invariants this
+is $|G|$ times the inverse of cohomological pullback. The
+$F^o$-factor contributes exactly one line in degree
+$r=d+h$. Indeed the relevant local system on the
+hyperplane complement has no boundary cohomology by
+the coordinate monodromies and normal crossings.
+The complement is affine and its signed Euler
+characteristic is one by inclusion--exclusion for
+$r+2$ hyperplanes in general position in $\PP^r$.
+This includes $r=0$. These comparisons give
+\eqref{eq:mhs}; a homological Lefschetz factor contributes
+$\Q(-1)$ in cohomological degree two.
+
+More explicitly, the map from the left to the right in
+\eqref{eq:mhs} using unnormalized trace is
+\begin{equation}\label{eq:int}
+       \alpha\otimes\beta\longmapsto
+           (\pr_{U_P})_!\big(\mu^*\alpha\smile
+                              \pr_{U_Q}^*\beta\big),
+       \qquad \mu(x,v)=[x_i v_i].
+\end{equation}
+Use $\alpha$ on $F^o$ with compact support. The combined
+pullback along $(\mu,\pr_{U_Q})$ is proper on the
+indicated supports. Indeed above $U_Q$ this map identifies
+the source with a closed incidence inside $F^o\times U_Q$
+by division of coordinates and the closed condition
+$x^N\in P$. To see the formula, above $J$ and the
+dual torus the torsor \eqref{eq:torsor} pulls back to
+$U_P\times U_Q$ over a point base, or their fiber product
+in a family. Trace commutes with restriction, then
+integration on the projective bundle composes with
+trace to give \eqref{eq:int}. All assertions on mixed
+Hodge structures apply to the rational sum of the
+indicated character spaces, without picking a rational
+generator of a complex line.
+
+\section{Chow correspondences and the inverse}
+Assume now that $P$ has all maximal minors nonzero.
+The complementary minors for $Q$ are then nonzero too.
+The projective root covers $X,Y$ are smooth of dimensions
+$d,h$ by transversality to the coordinate strata.
+Every $x$ has at most $d$ zeros and every $y$ at most
+$h$, so $\mu$ extends over $X\times Y$. It takes values
+in $F$ by orthogonality.
+
+In homological motives the action of $C$ is pullback
+under $X\times Y\to X$ followed by proper pushforward
+under $(\mu,\pr_Y)$. It respects the idempotents, since
+the phase action on $x$ becomes multiplication on $F$
+and the cycle is invariant for simultaneous translation
+on the two output factors. This action agrees exactly
+with \eqref{eq:topt}, restriction and \emph{pullback}
+in \eqref{eq:torsor} on the selected parts. Indeed the
+preimage of $F^o\times U_Q$ is $U_P\times U_Q$.
+Over the dual coordinate complement the inverse image
+of $J$ by the torsor is precisely that product. Proper
+pushforward and finite flat base change identify the
+pullback of the inclusion of $J$ with the inclusion of
+this product, followed by the map $(\mu,\pr_{U_Q})$ in
+the coordinates of the torsor. The pullback to the
+projective bundle in \eqref{eq:topt} followed by restriction
+and this flat pullback is the flat pullback to
+$U_P\times U_Q$. The restrictions on $X,Y,F$ are
+isomorphisms on the specified character parts. Thus the
+motivic isomorphism just proved and full faithfulness give
+a Chow isomorphism. This reasoning avoids inferring a
+Chow identity from Betti realization.
+
+\subsection{Computing the scalar in Chow}
+The composite $\,{}^tC\,C$ is the pushforward to $X\times X$
+of the refined coincidence cycle of
+\[
+             \mu(x,y)=\mu(x',y)
+                    \qquad\text{on }X\times X\times Y
+\]
+in dimension $d$. This follows by intersecting the two
+graphs, first identifying the $Y$ factors, then using
+the diagonal of $F$.
+
+The coincidence locus projects into the union of the
+graphs of elements of $G$. Indeed on the support of
+$y$ the two vectors $x,x'$ agree up to a common scalar.
+The projection of $P$ to those coordinates is injective,
+since there are at least $d+2$ of them. Thus $x^N$ and
+$(x')^N$ agree projectively, proving the assertion also
+when $x$ has zeros. In particular a component supported
+over $X\setminus U_P$ contributes zero to the pushforward
+in dimension $d$. More precisely, work with the refined
+cycle on the coincidence locus and push it to the union
+of graphs before pushing into $X\times X$. In dimension
+$d$ the Chow group of that union is free on its top
+components and the coefficients can be read at generic
+points. This justifies computing over the torus even if
+there are additional excess loci on the boundary.
+
+Fix the first variable in $U_P$. Normalize the phase
+difference $g$ so $x'=gx$ and $g_i=1$ on the support
+of $y$. Thus here $g$ is an actual tuple of roots of
+unity. The index set $J_g=\{i:g_i\ne1\}$ has size
+$s\le h$. For each such tuple the corresponding piece is
+the graph over $U_P$ times
+\[
+                         Y_{J_g}=Y\cap\{y_i=0:i\in J_g\}.
+\]
+These pieces are disjoint, including the pieces of
+different normalizations of the same projective phase.
+Indeed $y$ has a nonzero coordinate which fixes the
+normalization uniquely at each point of the coincidence
+locus.
+
+This description holds scheme-theoretically there.
+Use one nonzero coordinate to normalize $x$ and $x'$
+and the equality of the products. On a neighborhood
+where all the coordinates of $y$ nonzero at the chosen
+point stay nonzero we obtain equality of the corresponding
+$x_i,x'_i$. Injectivity of the linear projection gives
+the equality of the powers on all remaining coordinates.
+Since $x$ is in the torus, the phase choices split
+\'etale locally. For a fixed choice the remaining equations
+are exactly $y_i=0$ for $i\in J_g$. The intersection
+$Y_{J_g}$ is smooth of dimension $h-s$ by the same minor
+condition, of degree $N^{d+1}$. Thus the piece is regularly
+embedded and the excess rank is $h-s$.
+
+To compute the coefficient along this graph use the
+excess formula \cite[Theorem 6.3]{Ful} and integrate on
+$Y_{J_g}$ with $x$ fixed. The normal of the graph in
+the two $X$ factors is constant on this fiber and the
+coordinate normal in $Y$ is $\On(1)^{\oplus s}$. The
+pulled-back diagonal normal is the pullback of $TF$,
+and $\mu(x,-)$ is linear in projective coordinates.
+Consequently for $H=c_1(\On_Y(1))$ the total Chern
+class of the excess bundle on the fiber is
+\[
+                           \frac{(1+H)^{m-s}}{1+N H}.
+\]
+The coefficient of this graph in the pushforward,
+for this normalization, is
+\[
+                   N^{d+1}[t^{h-s}]\frac{(1+t)^{m-s}}{1+Nt}.
+\]
+If $X$ is disconnected the calculation has the same
+coefficient over each of its components.
+
+In character $b$ the sum of $\chi_b(g)$ over tuples
+with a fixed $J_g$ is $(-1)^s$ by \eqref{eq:full}. Thus
+on this summand the composite is the scalar
+\[
+ \begin{aligned}
+   N^{d+1}[t^h]\,
+      \frac{\sum_{s=0}^{m}\binom ms(-t)^s(1+t)^{m-s}}{1+Nt}
+               &=N^{d+1}(-N)^h\\
+               &=(-1)^h |G|.
+ \end{aligned}
+\]
+Here the terms with $s>h$ do not contribute. This proves
+the left inverse formula \eqref{eq:inverse}. It is also
+a right inverse by the Chow isomorphism already proved.
+All calculations are preserved on taking the rational
+orbit sum, proving Theorem~\ref{th:chow}.
+
+\section{Geometric support without a minor condition}
+For any of the arrangements choose a smooth projective
+equivariant compactification $\tP$ of $U_P$ mapping to
+$X_P$ and isomorphic on the displayed open, for instance
+a resolution of its closure. Write
+\[
+       B^i(P)_b=\im\left(H_c^i(U_P)_b\longrightarrow
+                                      H^i(\tP)_b\right).
+\]
+The kernel in this definition has weights at most
+$i-1$ by localization, since the boundary is proper.
+Thus $B^i(P)_b$ is canonically $\Gr_i^W H_c^i(U_P)_b$.
+We will use this image in the compactification, without
+identifying it with the image in ordinary cohomology
+of the open. Define $\tQ$ similarly for $Q$.
+
+\begin{prop}\label{prop:B}
+On these substructures \eqref{eq:mhs} induces
+\[
+        H^{d+h}(F)_b\otimes B^j(Q)_{-b}
+            \ \simeq\ B^{j+d-h}(P)_b(-h)
+\]
+by an algebraic correspondence of shift $-h$, up to a
+nonzero rational scalar.
+\end{prop}
+\begin{proof}
+The statement on weights follows by strictness, since
+both sides before passing to these graded pieces have
+weights at most $j+d+h$. For the action take the closure
+of the graph of $(\mu,\pr_{U_Q})$ in
+$\tP\times F\times\tQ$ and read it from $F\times\tQ$
+to $\tP$. Over $\tP\times U_Q$ it is still a graph,
+since $v$ has only nonzero coordinates and $\tP$ maps
+to $X_P$. The preimage there of $F^o\times U_Q$ is
+exactly $U_P\times U_Q$. Take the first input from
+$H_c^{d+h}(F^o)_b$, which maps isomorphically onto the
+Fermat line. Take the second from $H_c^j(U_Q)_{-b}$.
+By the projection formula for extension by zero, the
+action on the compactifications is the extension to
+$\tP$ of \eqref{eq:int}. Equivalently, representatives
+compactly supported in $F^o\times U_Q$ meet the graph
+only over the product of the two opens and have compact
+inverse image there. Thus the claimed action is exact
+in $H^*(\tP)$, even when boundary classes in this
+character are present.
+\end{proof}
+
+Recall that $N^c H^i$ on a smooth projective variety is
+the subspace of rational classes vanishing away from
+some closed algebraic subset of codimension at least $c$.
+The corrected conjecture \cite{Gro} asks if this equals
+the largest rational Hodge substructure with both indices
+at least $c$.
+
+\begin{thm}\label{th:support}
+Take a finite product of arrangements as above, with
+a common $N$, allowing different dimensions, and
+characters $b_a$ all satisfying \eqref{eq:full}. Put
+\[
+   c=\max\left(0,\min_{u\in(\Z/N)^\times}
+       \sum_a\left(d_a+1-\sum_{i=1}^{m_a}
+                              \frac{\ft{u b_{a,i}}_N}{N}\right)\right),
+\]
+using least nonnegative residues. In the product of
+the smooth models, the rational sum of
+$\bigotimes_a B^{i_a}(P_a)_{u b_a}$ over the joint
+orbit is contained in $N^c$ for all $i_a$. One may
+also tensor with any nonzero cohomology of further
+smooth projective varieties without decreasing this
+support step.
+\end{thm}
+\begin{proof}
+Put $R=\sum_a(d_a+h_a)$ and $H=\sum_a h_a$ and assume
+$c>0$. The joint orbit $L$ of the tensor of the Fermat
+lines has last Hodge step $f=c+H$. Indeed the first
+index on a single such line is
+$m_a-1-\sum_i\ft{u b_{a,i}}_N/N$ by the Fermat formula,
+and negation of $u$ exchanges the two indices. The same
+unit must be used in all factors.
+
+The CM supply argument of \cite[Sections 2--3]{Diag}
+applies to $L$. To recall the inputs, Fermat cohomology
+in these characters is supplied algebraically from CM
+abelian varieties \cite[Section 3.1]{Gale}. Tensor the
+correspondences and project by the joint rational
+idempotent. Effective realization of $L(f)$ by
+\cite[Theorem 3]{Abd}, a splitting in polarizable Hodge
+structures and the rational Hodge theorem on products
+of CM abelian varieties \cite[Theorem 1.1]{CM} give an
+algebraic surjection from degree $R-2f$ of CM sources
+onto $L$, of shift $f$. One can use finite sums and
+points. For $N=2$ all the Fermat lines here are primitive
+classes of even quadrics and their products suffice.
+
+Tensor that surjection with identities on the dual
+compactifications and then apply the product of the
+correspondences of Proposition~\ref{prop:B}, projecting
+on the required phases. The resulting image contains
+the indicated substructure by the isomorphism there.
+The total shift is $f-H=c$. A cycle of shift $c$ to
+a target of dimension $D$ has dimension $D-c$ and
+therefore has target projection of dimension at most
+$D-c$. This proves the coniveau inclusion. Taking a
+product with an identity preserves the same bound.
+\end{proof}
+
+This includes the whole compactly supplied middle
+character when the boundary monodromies give clean
+extension. There is no assertion of algebraic
+projectors onto all $B^i$ in the resonant case,
+nor of equality of filtrations on all special members.
+
+\subsection{A resonant example}
+Take $m=8$, $N=2$, $d=4$, all letters one. Start
+with six hyperplanes in general position in $\PP^4$,
+and append a seventh general form twice. This gives
+a spanning tuple of eight forms. Its character system
+on the open is the restriction of the six-letter system
+since the repeated pair has trivial total character.
+Let $V$ be the original complement, $H$ its intersection
+with the seventh hyperplane and $\cL$ the six-letter
+system. Localization gives
+\[
+       0\longrightarrow H_c^3(H,\cL)
+          \longrightarrow H_c^4(U_P)_b
+          \longrightarrow H_c^4(V,\cL)
+          \longrightarrow0 .
+\]
+Here $U_P$ is the open root cover whereas $V,H$ in
+this sequence are on the base. Both outside terms
+are concentrated in their stated degrees by cleanness
+and affineness. They have respective weights $3,4$
+and ranks $4,1$ by inclusion--exclusion. Thus the
+five-dimensional compactly supported group has only
+one dimension surviving on the smooth projective
+model. The common bound gives step one. The surviving
+line is in fact supplied by the ruling difference on
+the original quadric, hence has step two. To see this,
+the six-root cover of the original arrangement is the
+smooth four-dimensional quadric itself. Forgetting the
+last two roots gives a morphism from $X_P$ to this
+quadric since the first six forms span. The inverse image
+on the resolution of the open over $V\setminus H$ is
+$U_P$. Lift the primitive ruling class from that open
+with compact support, using the sequence above and the
+six-letter character identification. Its pullback with
+compact support along the proper map of the resolution
+to the quadric is a lift of the pulled-back class, of
+the required character by equivariance. This class is
+nonzero by generic finiteness on each component.
+Thus it spans the surviving line.
+
+\section{Finite checks}
+The companion \texttt{check\_gale.py} computes the
+excess coefficient without the binomial simplification
+for $2\le N\le20$, $2\le m\le35$ and $0\le h\le m-2$,
+a total of $11305$ checks. It also verifies a finite
+field version of the incidence count. For $N\mid p-1$
+fix a multiplicative character $\chi$ of order $N$
+on $\mathbf F_p^\times$ and put
+\[
+       T(P,b)=\sum_{[x]\in\PP(P)(\mathbf F_p),\ \prod x_i\ne0}
+                            \prod_i\chi(x_i)^{b_i}.
+\]
+If $A$ denotes the hyperplane $\sum x_i=0$, then
+\[
+                   p^h T(P,b)=T(A,b)\,T(Q,-b).
+\]
+Indeed sum the character of $x$ on pairs
+$([x],[y])$ in the projective torus times $\PP(Q)$
+with $\sum x_i y_i=0$. Over $x$ the generic projective
+fiber count contributes zero after summation, and
+the extra count over $\PP(P)$ is $p^h$. Over $y$ a
+zero coordinate gives zero by orthogonality. Otherwise
+rescale each variable by $y_i$.
+
+All proper nonzero subspaces and all full-support
+characters of sum zero are tested in the following
+ranges by exact cyclotomic polynomial reduction.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$m$&$p$&$N$&subspaces&identities&nonzero left sides\\
+\midrule
+2&3&2&4&4&2\\
+4&3&2&210&210&76\\
+6&3&2&56630&56630&23864\\
+4&5&4&1118&23478&13680\\
+4&7&3&3650&21900&17280\\
+3&7&6&114&2280&1440\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $104502$ identities include vanishing minors,
+empty complements and resonances. The checks concern
+the coefficients and finite sums only. These research
+arguments make no claim of priority or of a solution
+of the corrected conjecture in general.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Abd} S. Abdulali, \emph{Hodge structures of CM-type},
+Theorems 3 and 4. \arx{math/0601052}.
+\bibitem{Ful} W. Fulton, \emph{Intersection theory},
+second edition, Springer (1998), Chapters 1, 6, 16 and 19.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{MVW} C. Mazza, V. Voevodsky and C. Weibel,
+\emph{Lecture Notes on Motivic Cohomology}, Clay Mathematics
+Monographs 2, AMS, 2006, Lectures 15, 16 and 20.
+\href{https://sites.math.rutgers.edu/~weibel/MVWnotes/prova-hyperlink.pdf}{Text}.
+\bibitem{MV} D. Mukherjee and A. Varchenko,
+\emph{Determinants of the hypergeometric period matrices
+of an arrangement and its dual}, Theorems 3.7 and 4.3.
+\arx{math/0603005v1}.
+\bibitem{Gale} OpenAI, \emph{Abelian covers, Gale
+correspondences, and the Hodge conjecture for powers},
+6 October 2026, Proposition 3.3, Sections 5 and 6.
+\href{https://github.com/openai/math/blob/main/preprints/Abelian-covers-Gale-correspondences-and-the-Hodge-conjecture-for-powers-October-6-2026/paper.pdf}{Preprint}.
+\bibitem{CM} OpenAI, \emph{The rational Hodge conjecture for
+CM abelian varieties}, 6 October 2026, Theorem 1.1.
+\href{https://github.com/openai/math/blob/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026/paper.pdf}{Preprint}.
+\href{https://github.com/openai/math/blob/main/lean/docs/032.md}{Scope of the formalization}.
+\bibitem{Diag} \emph{The generalized Hodge conjecture for
+diagonal complete intersections}, companion research note,
+30 December 2026, Sections 2--5.
+\href{https://github.com/autonomy414941/truth-mines/blob/db6676bf9dbc7c7f6b043676d59cbae925ae2586/papers/ghc-diagonal-covers/main.tex}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
