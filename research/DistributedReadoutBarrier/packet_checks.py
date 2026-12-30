@@ -157,16 +157,14 @@ def ratios(k, odds):
     # a normalized annihilated vector. Three vertex, edge and output tests.
     no_upper = (1 - 1 / (1 + v) + 1 - 1 / (1 + u)**2) / 3
     assert no_upper <= min(1, 2 * odds / t)
-    cap = 4 * t
-    if rho2 <= 1:
-        # Lower bound on an output measurement restricted to an edge kernel.
-        p = F(1, 2) * (rho2 / (rho2 + (1 - rho2) * F(cap, d)))**2
-    else:
-        p = F(1, 2) - 2 * F(cap, d)
-    # Single edge plus its terminal output, each weighted by 1/9.
-    yes_lower = p / 18
+    mu = F(4 * t, d)
+    tau = F(1, t)
+    assert d * tau * mu == 4 and 0 < mu <= F(1, 8)
+    assert no_upper <= 3 * d * tau * rho2
+    # The regular edge/endpoint average in the all-scale theorem.
+    yes_lower = (rho2 / (rho2 + mu))**2 / 36
     assert 0 < yes_lower <= F(1, 36)
-    assert no_upper * no_upper <= 3600 * yes_lower
+    assert no_upper**2 <= 36 * (1 + 3 * d * tau * mu)**2 * yes_lower
     return no_upper, yes_lower
 
 
