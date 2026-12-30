@@ -1,0 +1,1116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Weights on rational function fields and the first coniveau step},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Rational function fields and coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\HBM}{H^{\mathrm{BM}}}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\Hol}{\mathrm{Hol}}
+\newcommand{\gal}{\mathfrak c}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\sN}{\mathcal N}
+\newcommand{\fK}{\mathcal K}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\wt}{\mathrm{wt}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Weights on rational function fields\\[4pt]and the first coniveau step}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We compute the first weight above degree in the Betti
+cohomology of a complex rational function field in terms
+of the birational quotients of smooth projective cohomology.
+The absence of Hodge substructures of step two in this weight
+is equivalent to the full Grothendieck-corrected generalized
+Hodge conjecture. One can test just the top cohomology of
+smooth affine hypersurfaces $z f(x)=1$ for irreducible $f$
+monic in one variable. We also determine the simple constituents
+and multiplicities at all higher weights unconditionally.
+Two or more weights above degree, every simple constituent of
+smooth projective cohomology in degree $2j-w$ for weight $w$ occurs
+with the indicated twist and with continuum multiplicity.
+We determine the kernel of all iterated divisorial residues
+of length $w-j$ as well. Equality of this kernel with
+Hodge step $w-j+1$ in a fixed positive excess weight,
+in all degrees, is again equivalent to the conjecture.
+The main input for this last assertion is Nori's connectivity
+theorem applied to supports inside a very general high section.
+\end{abstract}
+
+\section{Results}
+
+All varieties are over $\C$, and all cohomology is rational
+Betti cohomology with its Hodge structure. For an irreducible
+variety with function field $K$ set
+\[
+       H^j(K)=\varinjlim_U H^j(U),\qquad
+       B^j_r(K)=\GW_{j+r} H^j(K),
+\]
+using nonempty smooth open subsets and taking the weight
+graded piece in the direct limit. The latter is a union of
+finite-dimensional polarizable pure Hodge structures. All
+occurrence statements refer to such finite-dimensional
+substructures. Write $M^a$ for the largest rational Hodge
+substructure with both indices at least $a$ and $N^a H^j(U)$
+for the kernel of restriction off some closed subset of
+codimension at least $a$, taking the union over all such
+subsets. In the projective smooth case the assertion
+$N^a=M^a$ for all $a,j$ is the corrected generalized Hodge
+conjecture $\GHC$ \cite{Gro,Voisin}.
+
+Write $K_d=\C(t_1,\ldots,t_d)$, and use the conventions
+\[
+   \bar H^m(X)=H^m(X)/N^1H^m(X),\qquad
+   \mathcal D^m(X)=M^1H^m(X)/N^1H^m(X)
+\]
+for smooth projective $X$. These are canonically the
+images of $H^m(X)$ and $M^1H^m(X)$ at the generic point,
+for connected $X$. Write $\mathcal G_m$ for the set of
+isomorphism classes of simple rational Hodge structures
+occurring in $H^m(X)$ for some such $X$. In particular
+$\mathcal G_0$ consists of $\Q(0)$ alone.
+
+\begin{thm}\label{t:weights}
+Let $1\le j\le d$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For the first weight there are isomorphisms
+\begin{align}
+ B^j_1(K_d)&\simeq\bigoplus_{D\subset\A^d}
+                     \bar H^{j-1}(X_D)(-1),\label{e:field}\\
+ M^2 B^j_1(K_d)&\simeq\bigoplus_{D\subset\A^d}
+                     \mathcal D^{j-1}(X_D)(-1),\label{e:defect}
+\end{align}
+where $D$ runs through the irreducible hypersurfaces and
+$X_D$ is a smooth projective model of $D$.
+\item For every $2\le r\le j$, with $\gal=|\C|$,
+there is an isomorphism, without a preferred splitting,
+\begin{equation}\label{e:higher}
+    B^j_r(K_d)\simeq
+       \bigoplus_{V\in\mathcal G_{j-r}}
+                           V(-r)^{\oplus\gal}.
+\end{equation}
+All $B^j_r(K_d)$ for $r\le0$ or $r>j$ vanish.
+\end{enumerate}
+\end{thm}
+
+For example, $B^4_2(K_4)$ contains $\gal$ copies of
+$\Q(-3)$ and also of $V(-2)$ for each simple transcendental
+surface summand $V\subset H^2(S)$. More generally the maximal
+Tate substructure of $B^{2t+2}_2(K_{2t+2})$ has dimension
+$\gal$ for every $t\ge0$. At the first weight the
+multiplicity of any simple type is again zero or $\gal$,
+but determining which types occur is a different problem.
+
+\begin{thm}\label{t:test}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\GHC$ for all smooth projective varieties.
+\item $M^2 B^j_1(K_j)=0$ for every $j\ge 1$.
+\item For every $j\ge1$, $B^j_1(K_j)$ has as simple types
+precisely $V(-1)$ for $V\in\mathcal G_{j-1}$ with
+$V^{j-1,0}\ne0$.
+\item On each smooth rational affine hypersurface
+\[
+                 U_f=\{(x,z)\in\A^{j+1}: z f(x)=1\},
+\]
+where $f\in\C[x_1,\ldots,x_j]$ is irreducible and monic of
+positive degree in $x_j$, one has
+\[
+                 M^2 W_{j+1}H^j(U_f)\ \subseteq\ N^1H^j(U_f).
+\]
+Here $W_{j+1}$ is pure of weight $j+1$.
+\item For every smooth irreducible rational variety $U$
+and every $j\ge1$ one has
+\[
+         M^2\GW_{j+1}H^j(U)\ \subseteq\
+                          \GW_{j+1}N^1H^j(U).
+\]
+\end{enumerate}
+It suffices in \textup{(b)}, \textup{(c)} and \textup{(d)}
+to use $j\ge4$.
+\end{thm}
+
+In \textup{(e)} one could include all unirational varieties
+by finite extension and restriction to the generic point.
+Our test in \textup{(d)} concerns an actual Hodge substructure
+in the cohomology of the variety. The hypersurface $f=0$
+may be singular. The additional variable $z$ only presents
+its complement as a closed smooth hypersurface.
+
+\paragraph{Scope.}
+The vanishing in Theorem~\ref{t:test}\textup{(b)} remains
+open. Theorem~\ref{t:flags} gives the iterated residue test. We will also give a test
+at every step on projective space complements, and show why
+replacing first by higher weight in the function field test
+would give false statements. Section~\ref{s:nori} gives the
+part of the high section argument needed here, independently
+of the remaining results in the companion paper \cite{Sharp}.
+
+\section{The first weight as a sum over hypersurfaces}
+
+We recall the conventions behind these calculations.
+The dual of cohomology with compact supports is
+Borel--Moore homology $\BM{i}$. Its weights are at least
+$-i$. For smooth varieties of dimension $b$ it identifies
+with $H^{2b-i}(b)$. For a compactification of any variety
+the lowest weight part of its Borel--Moore homology is
+supplied by the homology of the compactification. Indeed use
+localization and the weight bound in degree $i-1$ on the
+boundary. For projective varieties the part of weight $-i$
+in $H_i$ comes from resolutions of the components, including
+maps from sources of smaller dimension if necessary. This
+follows by the same weight argument and the exact sequence
+for proper excision. We use strictness throughout
+\cite{DelII,Del}.
+
+For an irreducible $d$-fold $V$ the direct limit of
+$W_j H^j(U)$ over smooth nonempty opens is $\bar H^j(X)$
+on any smooth projective model $X$, by the lowest weight
+property and the definition of $N^1$. Similarly, if $U$
+is smooth irreducible, in every weight the kernel of
+\[
+          \GW_l H^j(U)\longrightarrow\GW_l H^j(\C(U))
+\]
+is $\GW_l N^1H^j(U)$ by strictness and exactness of filtered
+direct limits. The union defining the support step on $U$
+is a mixed Hodge substructure, already achieved on a single
+closed set by finite dimensionality.
+
+\begin{lem}\label{l:affine}
+Let $D\subsetneq\A^d$ be closed and $U=\A^d\setminus D$.
+For $j\ge1$, $W_jH^j(U)=0$ and there is a natural isomorphism
+\begin{equation}\label{e:local}
+ \frac{W_{j+1}H^j(U)}{W_{j+1}H^j(U)\cap N^1 H^j(U)}
+       \ \simeq\ \bigoplus_i\bar H^{j-1}(X_{D_i})(-1)
+\end{equation}
+over its codimension-one components. Under enlargement of
+$D$ the right side maps by retaining the old components
+and inserting zeros at new ones.
+\end{lem}
+
+\begin{proof}
+Localization gives the residue isomorphism
+\[
+                H^j(U)\simeq\BM{2d-j-1}(D)(-d).
+\]
+Put $i_0=2d-j-1$. We can restrict to $j\le 2d-1$ since
+the larger degrees vanish. The weight bound gives the
+vanishing assertion. Project the lowest weight part further
+to the direct limit over dense smooth opens in the
+codimension-one components, removing intersections and
+smaller components. The result is the sum on the right of
+\eqref{e:local} by duality. It is surjected onto by the
+lowest weight part on $D$, by localization and strictness
+or by pushing from resolutions of the components projective
+over $D$. Its kernel is exactly the part coming from closed
+subsets $S\subset D$ of dimension at most $d-2$.
+
+If a class vanishes off a proper closed subset of $U$, its
+residue vanishes off the intersection of the closure of that
+subset with $D$. This has dimension at most $d-2$.
+Conversely suppose a residue comes from $\BM{i_0}(S)$.
+Choose a direction at infinity disjoint from the projective
+closure of $S$ and project along the associated line. The
+projection on $S$ is finite. The cylinder $T$ over the
+projected image has dimension at most $d-1$. The map
+\[
+                 S\times\A^1\longrightarrow T,\qquad
+                     (s,t)\longmapsto s+t v
+\]
+for the chosen direction $v$ is finite, by base change of
+the finite projection after a change in the line coordinate.
+The map on Borel--Moore homology from $S$ to $T$ factors
+through the zero section of this trivial line. The latter
+pushforward is zero by K\"unneth since the point class
+vanishes in $\BM{0}(\A^1)$. Thus the residue lifts from
+$\BM{i_0+1}(T\setminus D)$ by the exact sequence for
+$(T,T\cap D)$. The corresponding class on $U$ is the
+given one by injectivity of the residue. This proves
+\eqref{e:local}. The naturality assertion follows by using
+proper pushforward for inclusions of boundaries.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:weights}\textup{(i)}]
+Take the limit of \eqref{e:local}. Every $N^1$ class on a
+smooth open vanishes after further shrinking. This gives
+\eqref{e:field}. For smooth projective $X$ one has
+$N^1\subseteq M^1$ by resolution and Gysin. By
+semisimplicity $M^1\bar H^m(X)=\mathcal D^m(X)$.
+This proves \eqref{e:defect}.
+
+Every irreducible $(d-1)$-fold occurs birationally as one
+of these $D$. Indeed take a finite extension of $K_{d-1}$
+describing its field, take a primitive element and multiply
+it by a common denominator so its minimal polynomial is
+monic over the polynomial ring. This also works with the
+trivial extension. Translating the last coordinate gives
+$\gal$ distinct divisors with the same field, by the
+strictly positive degree in that coordinate in characteristic
+zero. There are at most $\gal$ polynomials, proving the
+multiplicity assertion.
+\end{proof}
+
+\subsection{The reduction to a first step in middle degree}
+
+We include the reduction to make clear the use of the
+generic point. The first-step induction also occurs in
+\cite{Hen}. For a smooth projective $X$ of dimension
+larger than $m\ge1$, take a very general smooth linear
+section $i:S\to X$ of dimension $m$ in a projective
+embedding. Then
+\begin{equation}\label{e:restriction}
+       H^m(X)\xrightarrow{i^*} H^m(S)
+             \quad\text{is injective and strict for } N^1 .
+\end{equation}
+Here is the lifting argument of \cite{Strict}. Use ordered
+hyperplanes with parameter space a product of dual projective
+spaces. Their full incidence $I$ is an iterated projective
+bundle over $X$. Take $u\in H^m(X)$ with $i^*u$ supported
+on a proper subset of $S$. By resolution it is a sum of
+Gysin images from smooth projective sources mapping to $S$
+with dimensions at most $m-1$. Spread these data over a
+smooth base dominating the parameter space, using a
+countable field of definition and genericity of the chosen
+point over it. The image of the Gysin maps is a subvariation
+on a connected smooth open, by polarizability. It contains
+the flat section given by $u$, since the latter is in its
+fiber at one point. Take a smooth multisection finite
+\'etale over a dense open in the parameter space. A
+polarization splitting gives an invariant lift to the source
+variations there. Global invariant cycles give a total
+lift on smooth projective compactifications of the sources,
+resolving also the maps to $I$. Push these down and divide
+by the degree of the multisection. This gives a class in
+$N^1 H^m(I)$ restricting to the given flat section on the
+smooth open, hence on the original smooth fiber as well.
+
+Its constant coefficient in the projective bundle expansion
+over $X$ has coniveau at least one. For one projection
+of relative dimension $l$ the highest coefficient in a
+class of step $a$ is in step $a-l$ by integration.
+Subtract its term, multiply by the relative hyperplane
+class and continue. This uses coniveau functoriality for
+smooth projective varieties \cite{AK}. The hyperplane
+classes used on $I$ come from the parameters, so only the
+constant coefficient restricts to the fiber. By weak
+Lefschetz $i^*$ is injective, hence the coefficient is $u$.
+This proves \eqref{e:restriction}.
+
+It follows that $\mathcal D^m(X)=0$ on all smooth projective
+$m$-folds, for all $m$, is equivalent to equality at step
+one in all degrees. For $m>\dim X$ the whole group has step
+one by hard Lefschetz. For $m\le2$ use degree reasons and
+Lefschetz $(1,1)$. To pass from step one to all steps,
+take a finite set of resolution Gysin maps with images
+spanning $N^1 H^m(X)$. The map from the direct sum splits
+as a morphism of polarizable Hodge structures. Hence $M^a$,
+for $a>1$, lifts to a sum of $M^{a-e}$ in degrees $m-2e$
+before twisting, with $e\ge1$ the codimensions of the
+supports. Induction on degree and proper pushforward prove
+the equality.
+
+\begin{proof}[Proof of Theorem~\ref{t:test}]
+The reduction and \eqref{e:defect} with $d=j$ give
+\textup{(a)}$\Leftrightarrow$\textup{(b)}. Every type
+$V\in\mathcal G_{j-1}$ with $V^{j-1,0}\ne0$ occurs on a
+smooth projective $(j-1)$-fold by weak Lefschetz.
+If necessary one can first pad a smaller variety by
+projective space. Its image survives in $\bar H^{j-1}$
+since $N^1$ has no such Hodge component. Every other simple
+type has both indices at least one, so
+\eqref{e:field} gives the equivalence with \textup{(c)}.
+Lemma~\ref{l:affine} applied to one monic irreducible
+equation gives the equivalence with \textup{(d)}, by
+semisimplicity. Under \textup{(a)} the vanishing in
+\eqref{e:defect} for arbitrary $d$ gives \textup{(e)}
+by passage to the generic point, and \textup{(e)} implies
+\textup{(d)}. For unirational varieties use a dominant
+generically finite rational parametrization and the split
+injection on field cohomology by finite \'etale trace.
+\end{proof}
+
+\section{A source of the next weight}\label{s:nori}
+
+For a smooth projective $k$-fold $A$ with very ample
+class $H$, set $P^k(A)=\ker(H:H^k(A)\to H^{k+2}(A))$.
+The next statement will be used over an auxiliary field
+of transcendence degree $k-1$ which need not be rational.
+
+\begin{prop}\label{p:source}
+Let $k\ge3$. For a very general $Y\in|lH|$, $l$ sufficiently
+large, there is a surjection of unions of pure Hodge structures
+\begin{equation}\label{e:source}
+       B^{k-1}_1(\C(Y))
+                  \longrightarrow P^k(A)\cap N^1 H^k(A).
+\end{equation}
+The target is thus a summand of a finite-dimensional
+substructure of the source.
+\end{prop}
+
+\begin{proof}
+Write $n=k-1$, $i=n-1$ and $j:Y\to A$ in this proof.
+Localization, duality and strictness give the identification
+\begin{equation}\label{e:generic}
+ B^{n}_1(\C(Y))\simeq\ker\left(
+     \varinjlim_{Z\subsetneq Y} W_{-i}H_i(Z)(-n)
+                       \longrightarrow H^{n+1}(Y)\right).
+\end{equation}
+Here $Z$ is any proper closed algebraic subset. Indeed the
+previous term $H^n(Y)$ contributes nothing at weight $n+1$.
+We give the construction of the map in this case of
+\cite[Theorem 1.1]{Sharp}.
+
+Let $S$ be the full parameter space and $S^0$ the open
+parametrizing smooth hypersurfaces. On any connected smooth base
+$T$ smooth over $S^0$ write
+$Y_T\xrightarrow{g}T$ for the family and $A_T=A\times T$.
+For $l$ sufficiently large Nori's connectivity theorem
+\cite[Theorem 4 and Proposition 4.2]{Nori} gives
+\[
+ H^b(A_T,Y_T)=0\ (b\le2n),\qquad
+ H^b(A_T,Y_T;\mathbb V_v^\vee)=0\ (b+v\le 2n),
+\]
+where $\mathbb V_v=R^v f_*\Q$ for any smooth projective
+$f:V\to T$. Use duality by a polarization. Equivalently
+apply the first vanishing on $V$ and relative Lefschetz
+splitting over $T$. We always use smooth quasi-projective
+bases. Since $n\ge2$, $k=n+1<2n$. Inverse restriction in
+degree $k$ and evaluation at any point give a map
+\[
+        E_T:H^k(Y_T)\xrightarrow{\sim}H^k(A_T)
+                        \longrightarrow H^k(A)
+\]
+compatible with change of base.
+
+\smallskip
+\noindent\emph{Independence of lifts.}
+Suppose $V$ is as above with relative dimension $a\le i$
+and a map $p:V\to Y_T$ over $T$. Set $c=n-a$ and
+$u=2a-i=k-2c$. If $z\in H^u(V)$ restricts to zero on one
+fiber, then
+\[
+                           E_T(p_*z)=0 .
+\]
+For $u<0$ this is empty. Otherwise split
+$Rf_*\Q\simeq\bigoplus_v\mathbb V_v[-v]$ by relative hard
+Lefschetz \cite{Deg}. The degree $u$ term of Leray degree
+zero is the restriction to the fibers. Hence $z$ has only
+components $z_v\in H^{u-v}(T,\mathbb V_v)$ with $v<u$.
+In the derived category of sheaves on $T$ the component
+of the Gysin map from $\mathbb V_v[-v]$ to $Rg_*\Q[2c]$
+is given by a class in
+\[
+                H^{2c+v}(Y_T,g^*\mathbb V_v^\vee)
+\]
+by adjunction and local system duality. We suppress twists
+for this calculation of rational maps. Since $v<u\le a$,
+one has $2c+2v+1\le2n-1$, so the class extends to $A_T$.
+Cup this extension with the pullback of $z_v$ and contract
+the coefficients. This gives an extension of the corresponding
+Gysin term which restricts to zero at a point of $T$ by
+positive base degree. The sum is the unique extension
+defining $E_T$.
+
+\smallskip
+\noindent\emph{Definition on supports.}
+Take a countable algebraically closed field of definition
+of the data, including smooth projective sources and maps
+giving a spanning set of $N^1H^k(A)$ by Gysin. Such sources
+can be taken to be resolutions of supports by
+\cite[Corollaire 8.2.8]{Del}. Take the point of $S$ generic
+over this countable field. Every smooth projective source
+$V_t$ of dimension $a\le i$ mapping to $Y$, and any finite
+diagram of such sources, spreads over some $T$ as above with
+the given point $t$ generic over the field. Use the finitely
+many coefficients of the equations and maps, take a model
+and shrink by generic smoothness. Two models have a common
+dominant refinement by spreading also their identifications.
+
+On $H_i(V_t)(-n)=H^u(V_t)(a-n)$ project to the invariants
+of the connected algebraic monodromy group. This projection
+is canonical for equivariant maps. Indeed after a finite
+\'etale cover the invariants are global invariants, a Hodge
+substructure by invariant cycles \cite{DelII}. Their
+orthogonal complement for a flat polarization has neither
+trivial subobjects nor trivial quotients, by self-duality.
+These projections persist on dominant refinements, since
+the fundamental group image has finite index by a generically
+finite multisection and restriction to a dense open.
+The finite covers here may be taken over $\C$.
+
+Lift the projected class to $H^u(V)$ after this cover
+by global invariant cycles. Apply $E_T p_*$ to the lift.
+The value is independent of the lift by the previous
+calculation, and of the model by base change on a common
+refinement. It defines a Hodge map by strictness. Its
+restriction to $Y$ is the original Gysin image, since the
+target $H^k(Y)$ is constant by weak Lefschetz and duality.
+For any map between smooth sources the pushforward of a
+total lift is a permitted lift for the pushed class, by
+compatibility of the projections and smooth base change.
+Thus the maps are compatible with proper pushforward.
+
+For clarity, descent to singular $Z$ uses a resolution
+$\widetilde Z$ of the components, the smaller exceptional
+base $B\subset Z$ and $F$ its inverse image. The sequence
+\[
+ W_{-i}H_i(F)\longrightarrow
+ W_{-i}H_i(\widetilde Z)\oplus W_{-i}H_i(B)
+ \longrightarrow W_{-i}H_i(Z)\longrightarrow0
+\]
+is exact by proper excision and weights. Both $F,B$ have
+smaller dimension. Inductively the two answers agree on
+$F$, as can be tested on smooth sources resolving it.
+Compatibility for smooth sources mapping to $Z$ follows
+by lifting to $\widetilde Z$ after modification when their
+image is not in $B$, using surjectivity of degree-one
+pushforward on smooth projective homology. This proves
+descent and compatibility with enlarging supports.
+
+\smallskip
+\noindent\emph{Image.}
+We have defined a map to $H^k(A)$ on the direct limit in
+\eqref{e:generic}, restricting by $j^*$ to the displayed
+map out of that limit. Its image lies in $N^1$. In fact
+restrict a spread to a multisection finite \'etale over
+a dense open of $S^0$. The restricted total lift can be
+replaced by one on a smooth projective compactification
+of the source extending the map to the full incidence
+$I$ over $S$, by invariant cycles and resolution. Push
+to $I$ and divide by the degree of the multisection. This
+class has step at least one by dimension. Its constant
+projective bundle coefficient over $A$ has step at least
+one as in \eqref{e:restriction}. The coefficient gives
+exactly the specified $E_T$ value, since on shrinking the
+parameter open all positive parameter powers vanish and
+the normalized trace of the extension is the unique
+extension of the normalized trace.
+
+Conversely, take each of the selected smooth sources
+$b:B'\to A$ of dimension $k-e$ with $e\ge1$ contributing
+to $N^1H^k(A)$. Its transverse pullback to $Y$ is smooth
+of dimension $n-e\le i$ if nonempty. On the family the
+input class on $B'$ supplies a total lift whose Gysin
+image is the restriction of the Gysin class from $A$
+by transverse base change. Thus the map to $H^k(A)$
+recovers this class, also if the restriction to the
+individual $Y$ has zero pushforward. The same identity
+forces the class to be zero for an empty general pullback.
+This proves surjectivity onto $N^1$. Finally
+$\ker j^*=P^k(A)$ since $j_*j^*=lH$ and $j_*$ is injective
+in degree $k$ by weak Lefschetz and duality.
+Restriction to \eqref{e:generic} proves \eqref{e:source}.
+Take finitely many preimages and split by polarizability.
+\end{proof}
+
+\begin{rem}
+At $k=2$ the analogous source for a curve is obtained
+from residues at points with sum zero. We will only need
+the elementary occurrence of $\Q(-1)$ there, for which
+one can use $\Gm$.
+\end{rem}
+
+\section{All the higher weights}
+
+\begin{lem}\label{l:fiber}
+For any function field $F/\C$ and variable $z$ there is
+a split sequence
+\[
+  0\longrightarrow H^j(F)\longrightarrow H^j(F(z))
+       \xrightarrow{\oplus\Res_p}
+      \bigoplus_{p} H^{j-1}(F[z]/p)(-1)\longrightarrow0
+\]
+for $j\ge1$. Here $p$ runs over monic irreducible polynomials
+of positive degree in $F[z]$. In particular the sequence is
+exact on each weight graded piece.
+\end{lem}
+\begin{proof}
+On the product of a smooth model of $F$ and the affine
+line delete the zeros of any finite set of the polynomials,
+shrinking the model to make them disjoint and finite
+\'etale over it. The localization sequence has the indicated
+residues. In the limit every other proper closed subset
+can also be avoided by such deletions and shrinking, by
+looking at its generic fiber. All the Gysin arrows to
+the unpunctured affine line bundle vanish in the limit.
+Indeed choose a constant section avoiding these finitely
+many zeros after further shrinking. It induces the inverse
+to pullback from the base. This proves the exact sequence.
+
+One can split each residue by cupping the desired class
+over $F'=F[z]/p$ with the class of $z-\alpha$ on
+$F'(z)$, where $\alpha$ denotes the specified root, and
+taking the trace to $F(z)$. Use the order of factors
+giving positive residue. This has the sole affine residue
+at $p$, with residue field map the identity. This follows
+by finite \'etale base change and trace in localization,
+or by summing the separate simple poles after passage
+to a splitting field. These operations respect the twists
+and the mixed Hodge structures.
+\end{proof}
+
+\begin{lem}\label{l:primitive}
+If $V\in\mathcal G_m$, there are a smooth projective
+$b$-fold $X$, $0\le b\le m$, and $h\ge0$ with $b+2h=m$,
+such that $V$ occurs in $P^b(X)(-h)$.
+\end{lem}
+\begin{proof}
+Embed the type in degree $m$ on an $m$-fold using weak
+Lefschetz and padding as before. If the projection to
+the primitive part is nonzero it is injective on this
+simple type. Otherwise the type occurs in
+$H^{m-2}(-1)$ on the same variety by hard Lefschetz.
+Repeat with degree $m-2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:weights}\textup{(ii)}]
+The weight spectral sequence of a smooth compactification
+with normal crossing boundary \cite{DelII} exhibits each
+$\GW_{j+r}H^j(U)$ as a subquotient of the sum of the
+groups in degree $j-r$ of the $r$-fold boundary intersections
+twisted by $-r$, for $r\ge1$. This proves the upper bound
+on the set of types. It also gives the weight range.
+For the rational field the lowest weight is zero in positive
+degree by the projective space model and support of every
+positive degree class on a hyperplane. There are at most
+$\gal$ algebraic opens to take in the limit, each with
+finite Betti numbers. Thus all multiplicities are bounded
+by $\gal$. For these statements ordinary semisimplicity
+suffices. A union of finite-dimensional semisimple pure
+objects is the sum of its simple subobjects and is a
+direct sum of a maximal independent family of them.
+
+First take $d=j=k\ge3$ and $r=2$. Let
+$V\in\mathcal G_{k-2}$ and choose $X,b,h$ by
+Lemma~\ref{l:primitive}. Take the $k$-fold
+\[
+         A=X\times(\PP^1\times\PP^1)^{h+1}
+\]
+with product polarization. On the last factors use
+$\delta=\prod_{a=1}^{h+1}(x_a-y_a)$, with $x_a,y_a$ the
+two point classes on pair $a$. This nonzero class is killed
+by the sum of the ruling classes, so
+\[
+       V(-1)\ \subset\
+       P^b(X)\otimes\Q\delta\
+            \subset\ P^k(A)\cap N^1H^k(A).
+\]
+The first inclusion uses $b+2h=k-2$. The second uses
+also $h+1\ge1$ for geometric support.
+By Proposition~\ref{p:source}, $V(-1)$ occurs in
+$B^{k-1}_1(F')$ for a field $F'$ finite over $K_{k-1}$.
+By Lemma~\ref{l:fiber} it follows that $V(-2)$ occurs
+in $B^k_2(K_k)$ in $\gal$ independent copies, translating
+a primitive element. For $k=2$ one simply uses the residue
+of $z-t$ for distinct constants $t$, with the class of
+the coordinate on the first line.
+
+If $3\le r\le j$, use the result just proved in degree
+$m+2$ with $m=j-r$, then adjoin $r-2$ variables using
+the linear residue summands of Lemma~\ref{l:fiber}. This
+increases degree by one and weight by two each time, with
+one further Tate twist. Finally any extra $d-j$ variables
+give injections by the same lemma. This proves
+\eqref{e:higher}.
+\end{proof}
+
+\begin{cor}\label{c:jump}
+One cannot replace the vanishing in Theorem~\ref{t:test}
+by $M^{r+1}B^j_r(K_j)=0$ at any $r\ge2$ with $j\ge r+2$.
+Even $M^{r+1}$ has dimension $\gal$ there.
+\end{cor}
+\begin{proof}
+For $m=j-r\ge2$ take a nonzero simple constituent of
+$H^{m-2}(X)(-1)$, realized by multiplying by a point
+class on $\PP^1$. For instance use a projective space
+in even degree and an elliptic curve times a projective
+space in odd degree. Apply \eqref{e:higher}.
+\end{proof}
+
+\begin{rem}
+For $j=k\ge3$ the proof uses a summand at a residue field
+of transcendence degree $k-1$. Its model $Y$ is chosen
+after the desired type $V$ has been specified. The elements
+of positive Hodge step above the automatic twist need
+not have further residues detecting them. For example
+when $V$ itself has positive step, the summand $V(-1)$
+in $B^{k-1}_1(\C(Y))$ maps to the lowest weight quotient
+in degree $k-2$ on each boundary divisor, with one twist.
+We next explain a case in which all those residues vanish
+unconditionally.
+\end{rem}
+
+\section{The kernel of iterated residues}\label{s:flags}
+
+Let $1\le r\le j$. For any function field $K$ a divisorial
+valuation means the order along a prime divisor of a smooth
+model, with residue field $L$. Residue maps $B^j_r(K)$ to
+$B^{j-1}_{r-1}(L)(-1)$. Iterate using divisorial valuations
+of the successive fields, allowing all models. Call the
+intersection of the kernels of all length-$r$ residues
+$Z^j_r(K)$. The targets are lowest weights of degree
+$j-r$ with twist $-r$. Use $\mathcal G_m=\varnothing$
+for $m<0$.
+
+\begin{thm}\label{t:flags}
+For $2\le r\le j\le d$ one has
+\[
+         Z^j_r(K_d)\simeq
+                \bigoplus_{V\in\mathcal G_{j-r-2}}
+                           V(-r-1)^{\oplus\gal}.
+\]
+For any fixed $r\ge1$, $\GHC$ on all smooth projective
+varieties is equivalent to the identities
+\[
+                Z^j_r(K_j)=M^{r+1}B^j_r(K_j)
+                             \qquad\text{for all }j\ge r .
+\]
+The inclusion from left to right is unconditional.
+\end{thm}
+
+Thus at $j=4$, $r=2$, the entire double-residue kernel
+is a direct sum of $\gal$ copies of $\Q(-3)$.
+The step-three equality here follows from Lefschetz
+$(1,1)$ on surfaces by the target description.
+
+\subsection{The bound for any function field}
+
+Let $X$ be a smooth projective model of a field $K$ of
+transcendence degree $d\ge j$. On $B^j_r(K)$ the common
+kernel of the first residues along all prime divisors
+of $X$ is supplied by opens $X\setminus S$ with
+$\codim S\ge2$. To see this, the residue map on field
+cohomology into the direct sum over prime divisors has
+finite support on each element. Its kernel before taking
+weights is the image from those opens. Indeed shrink away
+codimension at least two to make the missing divisors
+smooth and disjoint, then shrink them to kill any residues
+zero at their generic points. Localization extends the
+class. Strictness gives the assertion on graded pieces
+as well. Equivalently take the direct limit of the exact
+sequences over all these shrinkings.
+
+For $r\ge1$ localization therefore places all simple types
+of that kernel among those of
+\begin{equation}\label{e:bound}
+           (\GW_{-i+r-1}H_i(S))(-d),
+                 \qquad i=2d-j-1 .
+\end{equation}
+For a projective $S$ of dimension at most $a$ and $b\ge0$,
+$\GW_{-i+b}H_i(S)$ is a subquotient of a sum of
+$H_{i-b}(T)$ on smooth projective $T$ of dimensions
+at most $a-b$. Use induction on dimension and proper
+excision as in Section~\ref{s:nori}. For $b>0$ the
+resolution itself contributes nothing and the boundary
+on its exceptional locus has homological index $i-1$
+and excess weight $b-1$. The singular base term is handled
+by induction with the same $b$. For $b=0$ use lowest
+weight surjectivity.
+
+Apply this with $a=d-2$, $b=r-1$. At maximal possible
+dimension $d-r-1$ duality in \eqref{e:bound} gives
+cohomological degree $j-r-2$ with twist $-r-1$.
+If $\dim T$ drops by $l$, degree drops by $2l$ and
+the twist becomes $-r-1-l$. Pad by a projective $l$-space
+using its point class. Thus all types in the first-residue
+kernel belong to
+\[
+                      \mathcal G_{j-r-2}(-r-1).
+\]
+This argument only needs divisors on one smooth projective
+model. For the full length-$r$ kernel, if a simple summand
+maps nontrivially by a first residue and $r>1$, it embeds
+in $Z^{j-1}_{r-1}(L)(-1)$ for the new field $L$.
+Induction on $r$ gives the same bound. In particular the
+kernel lies in step $r+1$. For $K_d$ and $r=1$ the kernel
+is zero by \eqref{e:field}.
+
+\subsection{Realizing the whole bound}
+
+First construct unramified classes over auxiliary fields.
+Suppose $k\ge4$ and $V\in\mathcal G_{k-4}$. Use
+Lemma~\ref{l:primitive} and the product in the proof
+of Theorem~\ref{t:weights}, this time with $h+2$ pairs
+of projective lines. We obtain
+\[
+       V(-2)\ \subseteq\ P^k(A)\cap N^2 H^k(A).
+\]
+In Proposition~\ref{p:source} we may lift this type to
+$B^{k-1}_1(\C(Y))$ by a class from the complement of
+a set of codimension at least two on $Y$. Indeed include
+a spanning list of sources for $N^2$ at the start of
+the proof. In the reverse image calculation for those
+sources $e\ge2$, so their supports on $Y$ have codimension
+at least two. For a primitive class their total homology
+image on $Y$ is zero. Use \eqref{e:generic} already on
+that finite union of supports, then project and split on
+pure Hodge structures. This produces the desired copy
+$V(-2)$ in the weight graded piece. Representatives in
+the corresponding weight filtration can be taken on such
+an open by strictness.
+
+A class on this open has zero ordinary residue along every
+prime divisor on $Y$. By the Gersten theorem of Bloch and
+Ogus \cite[Sections 2, 4, Theorem 4.2]{BO} it therefore
+has a representative on a Zariski neighborhood of
+\emph{each} point of $Y$, including nonclosed points.
+We only use the beginning of their resolution for rational
+Betti cohomology. This local extension supplies the following
+observation.
+
+\begin{lem}\label{l:symbol}
+Let $\eta$ be a field cohomology class with the above local
+extension property on a smooth proper model $Y$.
+Pull it to an extension of function fields and cup it with
+$s$ classes of nonzero functions, pulled back from the
+generator on $\Gm$. Every iterated residue of length $s+1$
+vanishes. This property persists under a finite trace.
+\end{lem}
+\begin{proof}
+For a given chain of valuations, the generic map to $Y$
+has successive specializations by properness. Choose the
+representative near the last center. Its open neighborhood
+also contains the preceding centers by specialization.
+It gives the field class on the initial field and is
+regular at the first valuation. At any stage write each
+remaining function as a power of a uniformizer times a
+unit. Products with two uniformizer factors vanish by
+graded commutativity. The residue is therefore a sum
+with one fewer function class and with the original local
+class restricted to the new field. This follows from
+localization and the residue of a uniformizer.
+After $s$ steps only regular classes remain at the next
+valuation.
+
+For a finite trace, pass to a finite Galois closure of
+the extension. Pullback of the trace is the sum over
+embeddings. Lift the chain of valuations one step at a
+time to this field and the successive finite extensions
+of residue fields. Valuations above divisorial valuations
+are divisorial by normalization. Residue of pullback
+equals the ramification index times pullback of the residue,
+by the local degree on a normal circle. Thus the final
+pullback is multiplied by a product of positive indices.
+Finite pullback is injective over $\Q$ by trace. The
+vanishing upstairs for each conjugate proves the assertion.
+\end{proof}
+
+Take $k=j-r+2$, so $k\ge4$ when $\mathcal G_{j-r-2}$
+is nonempty. Use the splitting in Lemma~\ref{l:fiber}
+for the field just constructed, finite over $K_{k-1}$.
+It cups with one function class and takes a trace.
+Cup with $r-2$ more coordinate classes and adjoin unused
+variables for $d>j$. By the projection formula these are
+traces of products as in Lemma~\ref{l:symbol} with $s=r-1$.
+Consequently the resulting $V(-r-1)$ lies in $Z^j_r(K_d)$.
+The $\gal$ translated primitive elements give independent
+copies by the separate affine residues, followed if needed
+by the coordinate residues in reverse order. Together
+with the bound already proved this gives the asserted
+multiplicities.
+
+\subsection{The converse using one nonzero flag}
+
+Under $\GHC$ every target $\bar H^{j-r}(X)(-r)$ of a
+length-$r$ residue has zero step $r+1$. This proves
+$M^{r+1}\subseteq Z^j_r$. Conversely an element of
+$M^2 B^l_1(K_l)$ with nonzero first residue gives one
+in $M^{r+1} B^{l+r-1}_r(K_{l+r-1})$ with a nonzero
+length-$r$ residue. Simply cup with $r-1$ new coordinate
+classes and take their residues before the given one.
+Theorem~\ref{t:test} and \eqref{e:field} now complete
+the proof of Theorem~\ref{t:flags}.\hfill$\square$
+
+\section{Every step on a projective space complement}
+
+We finish with a version retaining more information than
+passage to a field. For $D\subsetneq\PP^d$ closed,
+$U=\PP^d\setminus D$ and $j\ge1$, put $i=2d-j-1$.
+Localization identifies
+\begin{equation}\label{e:K}
+        \GW_{j+1} H^j(U)=
+        K(D):=\ker\left(W_{-i} H_i(D)(-d)
+                           \longrightarrow H_i(\PP^d)(-d)\right).
+\end{equation}
+For an integer $l$, let $R_l(D)$ be the union of the
+images of $W_{-i}H_i(S)(-d)$ in the group on $D$ for
+closed $S\subset D$ of dimension at most $l$. The groups
+are zero when $i<0$.
+
+\begin{prop}\label{p:proj}
+For $a\ge0$,
+\[
+       \GW_{j+1} N^a H^j(U)=
+                      K(D)\cap R_{d-a-1}(D).
+\]
+For all such complements and degrees, the equalities
+\[
+       M^{a+1}\GW_{j+1}H^j(U)=\GW_{j+1}N^aH^j(U)
+\]
+are equivalent, as a family, to $\GHC$. Under $\GHC$ the
+same equalities hold for all opens of affine space.
+\end{prop}
+
+\begin{proof}
+The boundary of a supported class is supported on
+the intersection of the closure of its support with $D$,
+of dimension at most $d-a-1$. For a precise formulation,
+use Borel--Moore homology on the support and the map of
+localization sequences from its closure. Take the weight
+graded piece using strictness. This gives one inclusion.
+
+Conversely suppose $x\in W_{-i}H_i(S)(-d)$ maps to the
+kernel in \eqref{e:K}, with $l=\dim S\le d-a-1$.
+A linear projection to $\PP^l$ with center disjoint
+from $S$ takes $x$ to zero since
+$H_i(\PP^l)\to H_i(\PP^d)$ is injective. The inclusion
+of $S$ is homotopic to this projection followed by linear
+inclusion, by scaling the complementary coordinates to
+zero. The closure of the algebraic sweep in $\PP^d$ has
+dimension at most $l+1$, and the homotopy takes place
+there. Thus $x$ is already zero in the homology of that
+closure. Its image on the intersection with $D$ lifts by
+localization to Borel--Moore homology off $D$ on the sweep.
+By strictness lift in weight $-i$ on the graded pieces.
+This gives precisely the desired lift to a class of step
+$a$ in \eqref{e:K}. The construction works on singular $S$.
+
+For a projective source of dimension $e\le d-a-1$ the
+lowest weight image, after duality on a resolution, has
+twist $e-d\le-a-1$. Thus the right side has Hodge step
+at least $a+1$. Conversely under $\GHC$ on smooth
+projective varieties lift the Hodge step of the kernel
+to resolutions of components of $D$ by semisimplicity.
+On a resolution of dimension $e$ the required step before
+twisting is $a+1+e-d$. If positive it has a support of
+dimension at most $d-a-1$ there by $\GHC$. Otherwise
+the source itself has this dimension bound. Push down
+to obtain membership in $R_{d-a-1}(D)$.
+Opens of affine space are also opens of projective space,
+so Theorem~\ref{t:test}\textup{(d)} gives the converse.
+\end{proof}
+
+For a general smooth projective compactification the
+residue formula includes an additional condition. A
+supported boundary lift on $S$ must become zero on some
+closed subset of the compactification of dimension at
+most $d-a$ containing $S$. The same two localization
+arguments prove necessity and sufficiency. The scaling
+homotopy supplies it in projective space. For instance,
+in the construction of \eqref{e:source} a nonzero lifted
+class coming from $N^2$ has a representative on a closed
+subset of codimension at least two in $Y$. It cannot
+be killed on any proper closed subset of $Y$ containing
+that support, by \eqref{e:generic}. This distinction limits
+the conclusion one can draw from an estimate on Hodge types
+of boundary classes alone.
+
+\paragraph{Checks.}
+The accompanying integer calculation checks the degree and
+twist changes for the boundary resolution, the two product
+constructions, the field extension steps and the open
+support dimensions over finite ranges. It also expands the
+weights on products of punctured projective lines. These
+are consistency checks. They do not verify the geometric
+proofs or decide the universal vanishing problem.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{BO} S. Bloch and A. Ogus,
+\emph{Gersten's conjecture and the homology of schemes},
+Ann. Sci. \'Ecole Norm. Sup. 7 (1974), 181--201.
+\href{https://www.numdam.org/item/ASENS_1974_4_7_2_181_0/}
+{Theorem 4.2}.
+\bibitem{Deg} P. Deligne, \emph{Th\'eor\`eme de Lefschetz et
+crit\`eres de d\'eg\'en\'erescence de suites spectrales},
+Publ. Math. IH\'ES 35 (1968), 107--126.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Hen} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Nori} M. V. Nori, \emph{Algebraic cycles and Hodge
+theoretic connectivity}, Invent. Math. 111 (1993), 349--373.
+\doilink{10.1007/BF01231292}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau and a Picard number two test}, companion research note,
+\texttt{papers/ghc-rational-tests}.
+\bibitem{Sharp} \emph{Recovering coniveau from homology on a high complete intersection}, companion research note,
+\texttt{papers/ghc-sharp-support}.
+\end{thebibliography}
+\endgroup
+\end{document}
