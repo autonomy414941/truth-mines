@@ -521,6 +521,39 @@ def Claim.rationalRigidity : Prop :=
       s + J + 2 < p ^ (J + 1) →
       ¬ IntegralQuotient P Q (s + J + 2)
 
+/-! ### Two degree-three Euler polynomials at the same eight critical integers -/
+
+/-- Clear powers of q in the symmetric-square factor, twisted by a fourteenth
+power Hecke character. The arguments a and H are the modular coefficient and
+the value of the Hecke character. -/
+def squareEuler {R : Type} [CommRing R] (q a : ℕ) (n : ℤ) (H t : R) : R :=
+  let A := (q : R) ^ n.toNat
+  let Y := (q : R) ^ (-n).toNat * H * t
+  let c := (a : R) ^ 2 - (q : R) ^ 3
+  A ^ 3 - c * A ^ 2 * Y + (q : R) ^ 3 * c * A * Y ^ 2 - (q : R) ^ 9 * Y ^ 3
+
+def rankThreePair {R : Type} [CommRing R] (n : ℤ) (e₁ e₂ : ℕ) (δ z t : R) :
+    R × R :=
+  let P := squareEuler 1171 8712 n ((17 + 21 * δ) ^ 14)
+  let Q := squareEuler 1801 80502 n ((1 + 30 * δ) ^ 14)
+  (P (z * t ^ e₁) * Q (t ^ e₂), P (t ^ e₁) * Q (z ^ 2 * t ^ e₂))
+
+/-- The same coefficients and exponent choices work at every integer twist.
+Both the centre and the cyclic root remain independent in the root test. -/
+def Claim.rankThreeTower : Prop :=
+  letI : Fact (Nat.Prime 3) := ⟨by decide⟩
+  ∃ δ : ℤ_[3], δ ^ 2 + 2 = 0 ∧ (∃ b : ℤ_[3], δ = 1 + 3 * b) ∧
+    ∀ j : ℕ, ∃ e₁ e₂ : ℕ, e₁ < 3 ^ j ∧ e₂ < 3 ^ j ∧
+      Nat.ModEq (3 ^ (j + 1)) (4 ^ e₁) 1171 ∧
+      Nat.ModEq (3 ^ (j + 1)) (4 ^ e₂) 1801 ∧
+      ∀ n : ℤ,
+        (let c := AdjoinRoot.of (cyclotomic 3 (Coeff 3 j))
+          ((algebraMap ℤ_[3] (Coeff 3 j)) δ)
+         PairOrder 3 j 4 (rankThreePair n e₁ e₂ c (centralRoot 3 j) (cyclicGenerator 3 j))) ∧
+        (let c := AdjoinRoot.of (cyclotomic 3 (RootRing 3 j))
+          (AdjoinRoot.of (cyclotomic (3 ^ j) ℤ_[3]) δ)
+         PairRootTest 3 j (rankThreePair n e₁ e₂ c (formalRoot 3 j) (scalarRoot 3 j)))
+
 end
 
 end TruthMines.Results.HeisenbergEulerDescent
