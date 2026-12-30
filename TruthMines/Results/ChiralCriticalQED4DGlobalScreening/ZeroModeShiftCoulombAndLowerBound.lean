@@ -263,7 +263,7 @@ theorem site_function_constant_of_fwdDiff_zero [∀ μ, NeZero (L μ)]
   have hupdate (z : Site4D L) (μ : Fin 4) (t : ZMod (L μ)) :
       f (Function.update z μ t) = f z := by
     have hu := hupdate_nat z μ (t - z μ).val
-    rw [ZMod.natCast_zmod_val, add_sub_cancel_left] at hu
+    rw [ZMod.natCast_zmod_val, show z μ + (t - z μ) = t by abel] at hu
     exact hu
   let z (s : Finset (Fin 4)) : Site4D L := fun μ ↦ if μ ∈ s then y μ else x μ
   have hz : ∀ s : Finset (Fin 4), f (z s) = f x := by
@@ -287,8 +287,7 @@ theorem harmonic_of_fieldStrength_divergence_zero [∀ μ, NeZero (L μ)]
     (hD : ∀ x, gaugeDivergence A x = 0) :
     ∀ μ x y, A (x, μ) = A (y, μ) := by
   have hh := maxwellAction_hodge A
-  simp only [maxwellAction, gaugeFixingAction, hF, hD, zero_pow,
-    OfNat.ofNat_ne_zero, not_false_eq_true, Finset.sum_const_zero, mul_zero, add_zero] at hh
+  norm_num [maxwellAction, gaugeFixingAction, hF, hD] at hh
   have hsum : (∑ x : Site4D L, ∑ μ : Fin 4, ∑ ν : Fin 4,
       (fwdDiff μ (fun y ↦ A (y, ν)) x) ^ 2) = 0 := by linarith
   have hgrad (ν μ : Fin 4) (x : Site4D L) :
@@ -320,8 +319,8 @@ def harmonicMean (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
 def harmonicEmbedding (L : Fin 4 → ℕ) :
     (Fin 4 → ℝ) →ₗ[ℝ] NoncompactGaugeConfig L where
   toFun a p := a p.2
-  map_add' a b := rfl
-  map_smul' r a := rfl
+  map_add' _a _b := rfl
+  map_smul' _r _a := rfl
 
 theorem harmonicMean_embedding [∀ μ, NeZero (L μ)] (a : Fin 4 → ℝ) :
     harmonicMean L (harmonicEmbedding L a) = a := by
