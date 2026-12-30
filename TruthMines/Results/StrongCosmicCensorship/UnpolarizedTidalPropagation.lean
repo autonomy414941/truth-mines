@@ -124,7 +124,7 @@ theorem unpolarized_tidal_shear_propagation4 (g : LorentzianMetric I₄ M)
     psiAlphaTf4 g D hs ht e₄ E₁ E₂ p := by
   intro hs p
   have hv : curveVelocity (I := I₄) γ s = (1 : ℝ) • e₄ (γ s) := by
-    simpa only [one_smul] using hvel
+    simpa only [curveVelocity, curveVelocity4, one_smul] using hvel
   have h := TruthMines.Core.Geometry.Lorentzian.NullOptics.hasDerivAt_psiChi4_along_scaled_null g D
       hs hc ht hU hγ hp hv he₄ hE₁ hE₂ he₄_ne hnull horth₁ horth₂ hnorm₁ hnorm₂
       horth₁₂ hgeod hinteg

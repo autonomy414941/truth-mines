@@ -41,7 +41,7 @@ abbrev MDiffTangentFieldAt4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 
     (fun q => TotalSpace.mk' Vec4 (E := TangentSpace I₄) q (X q)) p
 
 /-- Directional derivative of a real-valued scalar field `f : M → ℝ` along `v ∈ T_p M`. -/
-abbrev scalarRate4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
+def scalarRate4 {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
     (f : M → ℝ) (p : M) (v : TangentSpace I₄ p) : ℝ :=
   mfderiv I₄ 𝓘(ℝ, ℝ) f p v
 

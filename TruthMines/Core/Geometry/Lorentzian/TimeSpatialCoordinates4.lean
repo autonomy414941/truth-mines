@@ -27,10 +27,10 @@ local notation "Vec4" => EuclideanSpace ℝ (Fin 4)
 local notation "Vec3" => EuclideanSpace ℝ (Fin 3)
 
 /-- Spatial projection onto the last three coordinates. -/
-abbrev spatialProj4 (y : Vec4) : Vec3 := WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
+def spatialProj4 (y : Vec4) : Vec3 := WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
 
 /-- Insert the time coordinate before the three spatial coordinates. -/
-abbrev joinTimeSpatial4 (t : ℝ) (x : Vec3) : Vec4 :=
+def joinTimeSpatial4 (t : ℝ) (x : Vec3) : Vec4 :=
   WithLp.toLp 2 (Fin.cases t (fun i : Fin 3 => x i))
 
 @[simp] lemma spatialProj4_apply (y : Vec4) (i : Fin 3) :

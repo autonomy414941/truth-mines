@@ -61,7 +61,8 @@ theorem minkowskiSq_time_space (x : Euclidean4) :
   rw [Fin.sum_univ_succ] at h
   unfold minkowskiSq
   rw [EuclideanSpace.norm_sq_eq]
-  simp only [spatialPart,WithLp.ofLp_toLp,Real.norm_eq_abs,sq_abs]
+  simp only [spatialPart,
+    TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_apply,Real.norm_eq_abs,sq_abs]
   linarith
 
 private abbrev spatialFunctional (u : S3) : S3→ₗ[ℝ]ℝ := (innerSL ℝ u).toLinearMap
@@ -169,7 +170,8 @@ private theorem null_minkowski (u : S3) (hu : inner ℝ u u=1) (x : Euclidean4) 
 theorem spatial_inner_split (x y : Euclidean4) :
     inner ℝ x y=x 0*y 0+inner ℝ (spatialPart x) (spatialPart y) := by
   rw [PiLp.inner_apply,Fin.sum_univ_succ,PiLp.inner_apply]
-  simp only [RCLike.inner_apply,starRingEnd_apply,star_trivial,spatialPart,WithLp.ofLp_toLp]
+  simp only [RCLike.inner_apply,starRingEnd_apply,star_trivial,spatialPart,
+    TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_apply]
   ring
 
 private theorem null_euclidean (u : S3) (hu : inner ℝ u u=1) (x y : Euclidean4) :
