@@ -1137,5 +1137,54 @@
         "p_eq_hi": "0.0610"
       }
     ]
+  },
+  "nonunit_double_crossing_140": {
+    "lattice_L": 5,
+    "b_max": "7/5",
+    "open_overlap_moments": {
+      "m_O": 1,
+      "m_OP1": 3,
+      "m_OB": 3,
+      "m_P1B": 0,
+      "m_OP1B": 9,
+      "m_OP1B_lon": -1,
+      "cg_channels": [-3, 2, 0]
+    },
+    "minimal_10face_double_crossing": {
+      "m_O10": 4,
+      "m_O10_U1_D2": 4
+    },
+    "sphere_24face_double_crossing": {
+      "m_O24": 4,
+      "m_O24_D1": 12,
+      "m_O24_D2": 12,
+      "m_O24_D1_D2": 4
+    },
+    "nonunit_crossing_sv_neg_hi": "0.000058",
+    "nonunit_crossing_sv_der_hi": "0.000780",
+    "iu_residual_der": "0.05448",
+    "sw_residual_der": "0.02787"
+  },
+  "rainbow_conditional_kl_ward": {
+    "L0_min": 28,
+    "total_links_L28": 2458624,
+    "twist_links_L28": 3136,
+    "twist_fraction_L28": "1/784",
+    "naive_union_L28_b250": "27659520",
+    "shearer_M_links": 81,
+    "shearer_eps_mix": "1/16",
+    "shearer_violation_floor": "74"
+  },
+  "so3_adjoint_antipodal_chernoff": {
+    "coforest_fund_bound": "6089/1000",
+    "so3_adjoint_exact": "6089/125",
+    "so3_adjoint_cap": "488/10",
+    "t4_z2_twists": 64,
+    "b_star_sample": "7/5",
+    "single_plaq_5anti_hi": "-71/50",
+    "star6_5anti_lo": "287/50",
+    "chernoff_alpha": "3",
+    "star_tail_140_hi": "226/1000000",
+    "star_tail_250_hi": "31/100000000"
   }
 }

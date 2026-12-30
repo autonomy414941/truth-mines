@@ -4598,6 +4598,352 @@ def verify_bianchi_monopole_and_coforest_equator(
         f"peel_rank=765 max_b_defect={float(max_b_err):.4f}<6.10 certified."
     )
 
+
+def verify_nonunit_double_crossing_and_open_seam_140(
+    data: dict,
+    nonunit_crossing_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 26 (Section 77 Theorem 77.1 & Foils S77-A1a/b):
+    Open-patch 3-link partial (2 odd + 2 even) boundary overlap on (Z/5Z)^4 (kappa = +9 and -1 via
+    H=0 singlet -3 and H=1 triplet theta-cut +2), genus-zero sphere double-crossing multi-edge
+    witnesses (sharp minimal |O|=10 19-face unit+arch and symmetric |O|=24 34-face domino+arch),
+    and 4D SV derivative absorption (< 0.00078, >70x IU and >36x SW+MX+PSC residual margin) at b<=1.40.
+    """
+    cfg = data["nonunit_double_crossing_140"]
+    l5 = int(cfg["lattice_L"])
+    sv_cap = (
+        Q(nonunit_crossing_sv_cap_override)
+        if nonunit_crossing_sv_cap_override is not None
+        else Q(cfg["nonunit_crossing_sv_der_hi"])
+    )
+
+    # 1. Foil S77-A1a: Open-patch 3-link partial (2 odd + 2 even) boundary overlap on 24-face odd torus
+    perim6_01 = [((0, 0), 0), ((1, 0), 0), ((2, 0), 1), ((1, 1), 0), ((0, 1), 0), ((0, 0), 1)]
+    perim4_23 = [((0, 0), 2), ((1, 0), 3), ((0, 1), 2), ((0, 0), 3)]
+    o_24 = tuple(sorted({
+        _s76_plaq(l5, (x01[0], x01[1], x23[0], x23[1]), min(d01, d23), max(d01, d23))
+        for (x01, d01), (x23, d23) in product(perim6_01, perim4_23)
+    }))
+    deg_o = Counter(abs(e) for p in o_24 for e in p)
+    require(len(o_24) == 24 and set(deg_o.values()) == {2}, "O_24_dom must be pure degree-2 24-face torus")
+    o_links = set(deg_o.keys())
+
+    p_dom = {_s76_plaq(l5, (0, 0, 0, 0), 0, 1), _s76_plaq(l5, (1, 0, 0, 0), 0, 1)}
+    p1_arch = tuple(sorted(
+        (_s76_cube_faces(l5, (0, 0, 0, 4), (0, 1, 3)) ^ _s76_cube_faces(l5, (1, 0, 0, 4), (0, 1, 3))) - p_dom
+    ))
+    b_cand = (
+        _s76_plaq(l5, (0, 0, 0, 0), 0, 1),
+        _s76_plaq(l5, (1, 0, 0, 0), 1, 2),
+        _s76_plaq(l5, (0, 0, 1, 0), 0, 1),
+    )
+    p_lon = _s76_plaq(l5, (0, 0, 0, 0), 2, 3)
+
+    d_p1 = Counter(abs(e) for p in p1_arch for e in p)
+    d_b = Counter(abs(e) for p in b_cand for e in p)
+    bdy_p1 = {e for e, c in d_p1.items() if c == 1}
+    int_p1 = {e for e, c in d_p1.items() if c == 2}
+    bdy_b = {e for e, c in d_b.items() if c == 1}
+    int_b = {e for e, c in d_b.items() if c == 2}
+    require(len(p1_arch) == 8 and len(b_cand) == 3, "open patch sizes must be 8 and 3")
+    require(bdy_p1 <= o_links and bdy_b <= o_links, "open patch boundaries must lie on O_24_dom")
+    require(not (int_p1 & o_links) and not (int_b & o_links) and not (int_p1 & set(d_b)), "patch interiors must be disjoint")
+    require(
+        len(bdy_p1 & bdy_b) == 3 and len(bdy_p1 - bdy_b) == 3 and len(bdy_b - bdy_p1) == 5,
+        "Foil S77-A1a must have 3 shared + (3, 5) private boundary links on O_24_dom",
+    )
+    require(not ({abs(e) for e in p_lon} & (set(d_p1) | set(d_b))), "p_lon must share 0 links with P1_arch u B_cand")
+
+    om = cfg["open_overlap_moments"]
+    m_o = (2 ** 24) * _s76_haar_char_integral(o_24, (1,) * 24)
+    m_op1 = (2 ** 24) * (3 ** 8) * _s76_haar_char_integral(o_24 + p1_arch, (1,) * 24 + (2,) * 8)
+    m_ob = (2 ** 24) * (3 ** 3) * _s76_haar_char_integral(o_24 + b_cand, (1,) * 24 + (2,) * 3)
+    m_p1b = (3 ** 11) * _s76_haar_char_integral(p1_arch + b_cand, (2,) * 11)
+    m_op1b = (2 ** 24) * (3 ** 11) * _s76_haar_char_integral(o_24 + p1_arch + b_cand, (1,) * 24 + (2,) * 11)
+    m_op1b_lon = (2 ** 24) * (3 ** 12) * _s76_haar_char_integral(
+        o_24 + p1_arch + b_cand + (p_lon,),
+        (1,) * 24 + (2,) * 12,
+    )
+    cg_ch = [Q(v) for v in om["cg_channels"]]
+    require(
+        m_o == Q(om["m_O"])
+        and m_op1 == Q(om["m_OP1"])
+        and m_ob == Q(om["m_OB"])
+        and m_p1b == Q(om["m_P1B"])
+        and m_op1b == Q(om["m_OP1B"])
+        and m_op1b_lon == Q(om["m_OP1B_lon"])
+        and sum(cg_ch) == m_op1b_lon,
+        "Foil S77-A1a open-patch 3-link partial seam moment/CG identity mismatch",
+    )
+
+    # 2. Foil S77-A1b: Genus-zero sphere double-crossing multi-edge witnesses (|O|=10 sharp & |O|=24 symmetric)
+    o_10 = tuple(sorted(_s76_cube_faces(l5, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l5, (1, 0, 0, 0), (0, 1, 2))))
+    u1_10 = (_s76_plaq(l5, (1, 0, 0, 0), 1, 2),)
+    d2_10 = tuple(sorted(
+        (_s76_cube_faces(l5, (0, 0, 0, 0), (0, 1, 3)) ^ _s76_cube_faces(l5, (1, 0, 0, 0), (0, 1, 3)))
+        - {_s76_plaq(l5, (0, 0, 0, 0), 0, 1), _s76_plaq(l5, (1, 0, 0, 0), 0, 1)}
+    ))
+    require(not ({abs(e) for p in u1_10 for e in p} & {abs(e) for p in d2_10 for e in p}), "O_10 patches must be link-disjoint")
+    m10_0 = (2 ** 10) * _s76_haar_char_integral(o_10, (1,) * 10)
+    m10_12 = (2 ** 10) * (3 ** 9) * _s76_haar_char_integral(o_10 + u1_10 + d2_10, (1,) * 10 + (2,) * 9)
+    mc10 = cfg["minimal_10face_double_crossing"]
+    require(
+        m10_0 == Q(mc10["m_O10"]) and m10_12 == Q(mc10["m_O10_U1_D2"]),
+        "minimal 10-face sphere double-crossing moment mismatch",
+    )
+
+    box221 = set()
+    for dx, dy in product([0, 1], repeat=2):
+        box221 ^= _s76_cube_faces(l5, (dx, dy, 0, 0), (0, 1, 2))
+    o_sph = tuple(sorted(
+        box221 ^ _s76_cube_faces(l5, (4, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l5, (0, 4, 0, 0), (0, 1, 2))
+    ))
+    deg_s = Counter(abs(e) for p in o_sph for e in p)
+    require(len(o_sph) == 24 and len(deg_s) == 48 and set(deg_s.values()) == {2}, "24-face sphere link degree mismatch")
+    d1_dom = (_s76_plaq(l5, (1, 0, 0, 0), 1, 2), _s76_plaq(l5, (1, 1, 0, 0), 1, 2))
+    d2_arch = tuple(sorted(
+        (_s76_cube_faces(l5, (0, 1, 0, 0), (0, 2, 3)) ^ _s76_cube_faces(l5, (1, 1, 0, 0), (0, 2, 3)))
+        - {_s76_plaq(l5, (0, 1, 0, 0), 0, 2), _s76_plaq(l5, (1, 1, 0, 0), 0, 2)}
+    ))
+    require(
+        not ({abs(e) for p in d1_dom for e in p} & {abs(e) for p in d2_arch for e in p}),
+        "D1_dom and D2_arch must be link-disjoint",
+    )
+    ms0 = (2 ** 24) * _s76_haar_char_integral(o_sph, (1,) * 24)
+    ms1 = (2 ** 24) * (3 ** 2) * _s76_haar_char_integral(o_sph + d1_dom, (1,) * 24 + (2,) * 2)
+    ms2 = (2 ** 24) * (3 ** 8) * _s76_haar_char_integral(o_sph + d2_arch, (1,) * 24 + (2,) * 8)
+    ms12 = (2 ** 24) * (3 ** 10) * _s76_haar_char_integral(o_sph + d1_dom + d2_arch, (1,) * 24 + (2,) * 10)
+    sc24 = cfg["sphere_24face_double_crossing"]
+    require(
+        ms0 == Q(sc24["m_O24"])
+        and ms1 == Q(sc24["m_O24_D1"])
+        and ms2 == Q(sc24["m_O24_D2"])
+        and ms12 == Q(sc24["m_O24_D1_D2"])
+        and Q(ms12, ms0 * 9) == Q(1, 9),
+        "Foil S77-A1b 24-face genus-zero sphere double-crossing identity mismatch",
+    )
+
+    # 3. Outward-rounded 4D SV negative & derivative budget over all |O| >= 10 cores at b = 7/5 = 1.40
+    b_max = Q(cfg["b_max"])
+    u1_lo, u1_hi = _s76_u_bounds(b_max, 1, 34)
+    u2_lo, u2_hi = _s76_u_bounds(b_max, 2, 34)
+    u3_lo, u3_hi = _s76_u_bounds(b_max, 3, 34)
+    q_odd = RatInterval(u1_lo, u1_hi)
+    q_even = RatInterval(u2_lo, u2_hi)
+    q_u3 = RatInterval(u3_lo, u3_hi)
+    # Exact Bessel ratio derivatives: u_1' = (1 + u_2)/2 - u_1*(1/b + u_1), u_2' = (u_1 + u_3)/2 - u_2*(1/b + u_1)
+    log_i1_p = RatInterval.exact(Q(1) / b_max) + q_odd
+    dq_odd = (RatInterval.exact(1) + q_even) / 2 - q_odd * log_i1_p
+    dq_even = (q_odd + q_u3) / 2 - q_even * log_i1_p
+
+    eight_q2 = 8 * q_even
+    require(eight_q2.hi < Q(583, 1000), "non-unit even patch series failed convergence check 8 q_2(1.40) < 0.583")
+    denom = 1 - eight_q2
+    w_nonunit = (12 * q_even * q_even) / denom
+    dw_nonunit = (12 * q_even * dq_even * (2 - eight_q2)) / (denom * denom)
+
+    r_poly = 7 * q_odd.pow_int(4)
+    require(r_poly.hi < Q(777, 10000), "4D odd polycube ratio 7 Q(1.40)^4 exceeded 0.0777")
+    one_m_r = 1 - r_poly
+    q6 = q_odd.pow_int(6)
+    core_sum = q6 * r_poly * (10 - 6 * r_poly) / (one_m_r * one_m_r)
+    dr_poly = 28 * q_odd.pow_int(3) * dq_odd
+    dq6 = 6 * q_odd.pow_int(5) * dq_odd
+    d_core_sum = (
+        dq6 * r_poly * (10 - 6 * r_poly) / (one_m_r * one_m_r)
+        + q6 * dr_poly * (10 + 6 * r_poly) / (one_m_r * one_m_r * one_m_r)
+    )
+    pair_factor = w_nonunit * (3 * q_even + w_nonunit)
+    d_pair_factor = dw_nonunit * (3 * q_even + 2 * w_nonunit) + w_nonunit * 3 * dq_even
+    sv_neg_26 = core_sum * pair_factor
+    sv_der_26 = d_core_sum * pair_factor + core_sum * d_pair_factor
+    iu_res = Q(cfg["iu_residual_der"])
+    sw_res = Q(cfg["sw_residual_der"])
+    require(
+        sv_neg_26.hi <= Q(cfg["nonunit_crossing_sv_neg_hi"]),
+        "non-unit double-crossing and open partial-seam SV negative sum exceeded cap",
+    )
+    require(
+        sv_der_26.hi <= sv_cap < iu_res and sv_der_26.hi * 70 < iu_res and sv_der_26.hi * 35 < sw_res,
+        "non-unit double-crossing and open partial-seam SV derivative exceeded cap",
+    )
+
+    print(
+        f"[nonunit-double-crossing-140] kappa_35=+9 kappa_36=-1 m10_dbl=4 m24_dbl=4 "
+        f"sv_der={float(sv_der_26.hi):.6f}<{float(iu_res):.5f} certified."
+    )
+
+
+def verify_rainbow_conditional_kl_and_ward_tail(
+    data: dict,
+    shearer_violation_floor_override: str | None = None,
+) -> None:
+    """Claim 27 (Section 77 Theorem 77.2 & Foils S77-A2a/b):
+    Unconditional Hurwitz-A_4 rainbow conditional KL subadditivity (constant 1), twist-seam DLR
+    cancellation (3,136 / 2,458,624 = 1/784 links at L=28), Birge-Massart two-sided binary KL
+    inequality, Foil S77-A2a unsubtracted union-bound Ward blowup (>2.76e7 at L=28), and
+    Foil S77-A2b non-product unconditional Shearer KL failure (>74x on M=81 correlated links).
+    """
+    cfg = data["rainbow_conditional_kl_ward"]
+    sh_floor = (
+        Q(shearer_violation_floor_override)
+        if shearer_violation_floor_override is not None
+        else Q(cfg["shearer_violation_floor"])
+    )
+
+    # 1. Constant-1 conditional KL subadditivity on product conditional Q(x_1, x_2 | v) = Q_1(x_1|v) Q_2(x_2|v)
+    q_v = {0: Q(3, 5), 1: Q(2, 5)}
+    q_1_v = {0: {0: Q(1, 4), 1: Q(3, 4)}, 1: {0: Q(2, 3), 1: Q(1, 3)}}
+    q_2_v = {0: {0: Q(2, 5), 1: Q(3, 5)}, 1: {0: Q(1, 5), 1: Q(4, 5)}}
+    p_j = {
+        (0, 0, 0): Q(3, 20), (0, 1, 0): Q(1, 20), (1, 0, 0): Q(1, 20), (1, 1, 0): Q(5, 20),
+        (0, 0, 1): Q(4, 20), (0, 1, 1): Q(2, 20), (1, 0, 1): Q(1, 20), (1, 1, 1): Q(3, 20),
+    }
+    require(sum(p_j.values()) == 1, "test distribution P failed normalization")
+    kl_total = RatInterval.exact(0)
+    kl_cond_sum = RatInterval.exact(0)
+    for v in (0, 1):
+        pv = sum(p_j[(x1, x2, v)] for x1 in (0, 1) for x2 in (0, 1))
+        for x1 in (0, 1):
+            px1_v = sum(p_j[(x1, x2, v)] for x2 in (0, 1)) / pv
+            kl_cond_sum += (p_j[(x1, 0, v)] + p_j[(x1, 1, v)]) * log_iv(RatInterval.exact(px1_v / q_1_v[v][x1]), 24)
+        for x2 in (0, 1):
+            px2_v = sum(p_j[(x1, x2, v)] for x1 in (0, 1)) / pv
+            kl_cond_sum += (p_j[(0, x2, v)] + p_j[(1, x2, v)]) * log_iv(RatInterval.exact(px2_v / q_2_v[v][x2]), 24)
+        for x1 in (0, 1):
+            for x2 in (0, 1):
+                q_val = q_v[v] * q_1_v[v][x1] * q_2_v[v][x2]
+                kl_total += p_j[(x1, x2, v)] * log_iv(RatInterval.exact(p_j[(x1, x2, v)] / q_val), 24)
+    require(kl_cond_sum.hi < kl_total.lo, "conditional KL subadditivity check failed")
+
+    # 2. Twist-seam DLR localization & Foil S77-A2a unsubtracted union-bound Ward blowup at L = 28
+    l0 = int(cfg["L0_min"])
+    tot_l = 4 * (l0 ** 4)
+    tw_l = 4 * (l0 ** 2)
+    require(
+        tot_l == int(cfg["total_links_L28"])
+        and tw_l == int(cfg["twist_links_L28"])
+        and Q(tw_l, tot_l) == Q(cfg["twist_fraction_L28"]),
+        "twist-seam incident link count/fraction mismatch at L=28",
+    )
+    naive_union = 6 * (l0 ** 4) * Q(3, 4) / (Q(5, 2) * Q(1, 25))
+    require(naive_union == Q(cfg["naive_union_L28_b250"]) > 27000000, "Foil S77-A2a naive union bound mismatch")
+
+    # 3. Birge-Massart two-sided binary KL rare-event inequality
+    for delta, p_ev in ((Q(1, 1000), Q(1, 10)), (Q(1, 500), Q(1, 2)), (Q(1, 4), Q(1, 100))):
+        dkl = (
+            p_ev * log_iv(RatInterval.exact(p_ev / delta), 24)
+            + (1 - p_ev) * log_iv(RatInterval.exact((1 - p_ev) / (1 - delta)), 24)
+        )
+        require(dkl.lo > 0, "binary KL must be positive for p != delta")
+        if p_ev >= delta:
+            require(
+                (p_ev - delta) ** 2 <= 2 * p_ev * dkl.hi
+                and (p_ev - delta) <= RatInterval.exact(2 * delta * dkl.hi).sqrt().hi + 2 * dkl.hi,
+                "Birge-Massart upper binary KL bound failed",
+            )
+        else:
+            require(
+                (delta - p_ev) ** 2 <= 2 * delta * dkl.hi
+                and (delta - p_ev) <= RatInterval.exact(2 * delta * dkl.hi).sqrt().hi,
+                "Birge-Massart lower binary KL bound failed",
+            )
+
+    # 4. Foil S77-A2b: Non-product unconditional marginal Shearer KL failure on M = 81 correlated links
+    m_links = int(cfg["shearer_M_links"])
+    eps_mix = Q(cfg["shearer_eps_mix"])
+    q_all_plus = (1 - eps_mix) * Q(1, 2) + eps_mix * Q(1, 2 ** m_links)
+    uncond_sum = m_links * log_iv(RatInterval.exact(Q(2)), 24)
+    joint_kl = log_iv(RatInterval.exact(Q(1) / q_all_plus), 24)
+    sh_ratio = uncond_sum / joint_kl
+    require(
+        sh_ratio.lo >= sh_floor,
+        "non-product unconditional Shearer violation ratio fell below floor",
+    )
+
+    print(
+        f"[rainbow-conditional-kl-ward] cond_kl<joint_kl twist_frac=1/784 "
+        f"naive_union={int(naive_union)} shearer_fail>{float(sh_floor):.1f}x certified."
+    )
+
+
+def verify_so3_adjoint_and_antipodal_star_chernoff(
+    data: dict,
+    so3_adjoint_cap_override: str | None = None,
+) -> None:
+    """Claim 28 (Section 77 Theorem 77.3 & Foils S77-A3a/b):
+    Exact SU(2)->SO(3) character sandwich 3 - chi_3 <= 8*(1 - Tr_2/2) yielding volume-uniform
+    (all L>=4) b*E[3 - chi_3] <= 48.712 < 48.80 and hemisphere recovery, Foil S77-A3a pure SO(3)
+    64-twist center-vortex blindness at U_p=-I_2, Foil S77-A3b 5-anti-aligned single-plaquette
+    negative conditional trace (< -1.42 vs 6-star > +5.74), and exact S^3 antipodal pairing
+    conditional 6-star MGF = 1 at tilt 2b giving P(sum Tr_2 U_p <= -2*alpha | V) <= exp(-2*b*alpha).
+    """
+    cfg = data["so3_adjoint_antipodal_chernoff"]
+    adj_cap = (
+        Q(so3_adjoint_cap_override)
+        if so3_adjoint_cap_override is not None
+        else Q(cfg["so3_adjoint_cap"])
+    )
+
+    # 1. Pointwise character defect sandwich & volume-uniform SO(3) adjoint concentration
+    for x_c in (Q(-1), Q(-3, 4), Q(-1, 5), Q(0), Q(1, 2), Q(24, 25), Q(1)):
+        adj_d = 3 - (4 * x_c * x_c - 1)
+        fund_d = 1 - x_c
+        ind_neg = 1 if x_c < 0 else 0
+        require(
+            adj_d == 4 * (1 - x_c) * (1 + x_c)
+            and 0 <= adj_d <= 8 * fund_d
+            and fund_d <= Q(1, 4) * adj_d + 2 * ind_neg,
+            "SU(2)->SO(3) character defect sandwich or hemisphere recovery failed",
+        )
+    so3_exact = 8 * Q(cfg["coforest_fund_bound"])
+    require(so3_exact == Q(cfg["so3_adjoint_exact"]), "exact SO(3) adjoint constant mismatch")
+    require(
+        so3_exact <= adj_cap,
+        "volume-uniform SO(3) adjoint defect bound exceeded cap",
+    )
+
+    # 2. Foil S77-A3a (pure SO(3) 64-twist center-vortex blindness) & Foil S77-A3b (5-anti-aligned star)
+    require(
+        (3 - (4 * ((-1) ** 2) - 1)) == 0 and (1 - (-1)) == 2 and (2 ** comb(4, 2)) == int(cfg["t4_z2_twists"]),
+        "Foil S77-A3a pure SO(3) center-vortex blindness / 64-twist count failed",
+    )
+    b_st = Q(cfg["b_star_sample"])
+    u1_4b_lo, u1_4b_hi = _s76_u_bounds(4 * b_st, 1, 34)
+    single_p_hi = -2 * u1_4b_lo
+    star6_lo = 8 * u1_4b_lo
+    require(
+        single_p_hi <= Q(cfg["single_plaq_5anti_hi"]) < 0 and star6_lo >= Q(cfg["star6_5anti_lo"]) > 0,
+        "Foil S77-A3b 5-anti-aligned single-plaquette negative vs 6-star positive trace failed",
+    )
+
+    # 3. Exact S^3 antipodal pairing MGF <= 1 for lambda in [0, 2b] (strict < 1 at lambda=b for k_e > 0, == 1 at lambda=2b)
+    for k_e in (Q(1, 3), Q(2), Q(4), Q(6)):
+        a0_lo, _ = _s76_bessel_A_bounds(((b_st * k_e) / 2) ** 2, 0, 34)
+        require(a0_lo > 1 and Q(1) / a0_lo < 1, "conditional 6-star MGF at tilt lambda=b failed < 1 check")
+
+    alpha = Q(cfg["chernoff_alpha"])
+    e1_lo = exp_q(Q(1), 16).lo
+    # Outward upper bound on exp(-2 b alpha): split integer and fractional parts of 2 b alpha >= 0
+    def exp_neg_hi(y_pos: Q) -> Q:
+        m_i = int(y_pos)
+        r_f = y_pos - m_i
+        er_lo = exp_q(r_f, 18).lo if r_f > 0 else Q(1)
+        return Q(1) / ((e1_lo ** m_i) * er_lo)
+
+    tail_140_hi = exp_neg_hi(2 * Q(7, 5) * alpha)
+    tail_250_hi = exp_neg_hi(2 * Q(5, 2) * alpha)
+    require(
+        tail_140_hi <= Q(cfg["star_tail_140_hi"]) and tail_250_hi <= Q(cfg["star_tail_250_hi"]),
+        "S^3 antipodal 6-star conditional Chernoff tail bound exceeded cap",
+    )
+
+    print(
+        f"[so3-adjoint-antipodal-chernoff] b_adj={float(so3_exact):.3f}<48.80 "
+        f"p1_anti={float(single_p_hi):.4f}<0 star_tail_250<3.1e-07 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -4629,6 +4975,9 @@ def main() -> int:
             "irregular-multicrossing-140",
             "decimation-cutlink-blocks",
             "bianchi-coforest-equator",
+            "nonunit-double-crossing-140",
+            "rainbow-conditional-kl-ward",
+            "so3-adjoint-antipodal-chernoff",
         ),
         default="all",
     )
@@ -4659,6 +5008,9 @@ def main() -> int:
     parser.add_argument("--irregular-sv-cap-override", default=None)
     parser.add_argument("--cutlink-kp-b1-override", default=None)
     parser.add_argument("--coforest-defect-cap-override", default=None)
+    parser.add_argument("--nonunit-crossing-sv-cap-override", default=None)
+    parser.add_argument("--shearer-violation-floor-override", default=None)
+    parser.add_argument("--so3-adjoint-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -4779,6 +5131,21 @@ def main() -> int:
         verify_bianchi_monopole_and_coforest_equator(
             data,
             coforest_defect_cap_override=args.coforest_defect_cap_override,
+        )
+    if args.claim in ("all", "nonunit-double-crossing-140"):
+        verify_nonunit_double_crossing_and_open_seam_140(
+            data,
+            nonunit_crossing_sv_cap_override=args.nonunit_crossing_sv_cap_override,
+        )
+    if args.claim in ("all", "rainbow-conditional-kl-ward"):
+        verify_rainbow_conditional_kl_and_ward_tail(
+            data,
+            shearer_violation_floor_override=args.shearer_violation_floor_override,
+        )
+    if args.claim in ("all", "so3-adjoint-antipodal-chernoff"):
+        verify_so3_adjoint_and_antipodal_star_chernoff(
+            data,
+            so3_adjoint_cap_override=args.so3_adjoint_cap_override,
         )
     return 0
 

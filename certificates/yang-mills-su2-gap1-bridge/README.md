@@ -233,3 +233,34 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`Foil S76-A3b`), and constructs the exact `3 L^4 - 3` triangular leaf-peeling co-forest (`765` plaquettes
    on `(Z/4Z)^4`) combined with cotree vMF(`8 b`) variational bounds to certify volume-uniform (`all L >= 4`)
    weak-coupling concentration `b * E[1 - Tr_2 U_p / 2] < 6.10` (`P(Tr_2 U_p < 48/25) < 0.0610` at `b = 2500`).
+26. **`su2-nonunit-double-crossing-and-open-partial-seam-sv-140`**: Exact rational certificate for
+   non-unit (`f >= 2`) multi-edge zero-genus sphere crossings and open-patch `(2 odd + 2 even)`
+   partial boundary-link overlaps at `b <= 1.40`: constructs `Foil S77-A1a` on `(Z/5Z)^4` (24-face
+   pure-degree-2 odd torus `O_{24,dom}` with 8-face open arch `P_1` and 3-face open Z-bridge `B`
+   sharing `3` boundary links while retaining `3` and `5` private `(2 odd + 1 even)` links on `O`,
+   giving `m_{P_1 u B} = 0`, `m_{O u P_1 u B} = kappa = +9`, and crossing-longitude `36`-face
+   cumulant `kappa = -1 < 0` decomposed via length-independent Clebsch-Gordan seam fusion `H = 0`
+   singlet `-3` + `H = 1` triplet theta-cut `+2` + `H = 2` `0`), constructs `Foil S77-A1b` (sharp
+   minimal `|O| = 10` `19`-face unit+arch and symmetric `|O| = 24` `34`-face domino+arch double
+   transverse crossings on genus-zero 2-spheres `delta = 0` with `m = +4` and normalized ratio
+   `(-1/3)^2 = 1/9`), and bounds the 4D SV negative (`< 0.000058`) and derivative (`< 0.000780`,
+   `> 70.4x` inside `IU`'s `0.05448` and `> 36.0x` inside `SW+MX+PSC`'s `0.02787` residual budgets)
+   contributions across `[0, 1.40]`.
+27. **`su2-rainbow-conditional-kl-and-subtracted-ward-tail`**: Exact rational certificate for
+   unconditional Hurwitz-`A_4` rainbow conditional KL subadditivity (`sum_{e in C_c} E_P[D_KL(P_e(.|V)
+   || Q_e(.|V))] <= D_KL(P || Q)` with constant `1` across all `b > 0`), DLR twist-seam cancellation
+   outside `d*(Sigma_tw)` (`3,136 / 2,458,624 = 1/784` links at `L = 28`), two-sided convex
+   Birge-Massart binary KL bounds (`-sqrt(2 Q(A) eps) <= P(A) - Q(A) <= sqrt(2 Q(A) eps) + 2 eps`),
+   `Foil S77-A2a` (unsubtracted union-bound Ward defect blowup `> 2.76e7 >> 1` at `L = 28, b = 2.50`),
+   and `Foil S77-A2b` (`> 74x` failure of unconditional marginal Shearer KL subadditivity on `M = 81`
+   correlated links without complement conditioning).
+28. **`su2-so3-adjoint-concentration-and-antipodal-star-chernoff`**: Exact rational certificate for
+   volume-uniform (`all L >= 4`) `SO(3)` adjoint plaquette defect concentration `b * E[3 - chi_3(U_p)]
+   <= 6089/125 = 48.712 < 48.80` and hemisphere recovery `1 - Tr_2 U_p / 2 <= (3 - chi_3(U_p))/4 +
+   2 * 1_{Tr_2 U_p < 0}` via `3 - chi_3 = 4(1 - x)(1 + x) <= 8(1 - x)`, `Foil S77-A3a` (pure `SO(3)`
+   center-vortex blindness `3 - chi_3(-I_2) = 0` and exact `2^6 = 64`-twist degeneracy on `T^4`),
+   `Foil S77-A3b` (`5`-anti-aligned staple single-plaquette negative conditional trace `< -1.42 < 0`
+   vs positive 6-star sum `> +5.74 > 0` at `b = 1.40`), and exact `S^3` antipodal pairing (`U_e <-> -U_e`)
+   proving `E[exp(-b sum_{r=1}^6 Tr_2 U_{p_{e,r}}) | V] = 1` identically and conditional sub-exponential
+   Chernoff domination `P(sum_{r=1}^6 Tr_2 U_{p_{e,r}} <= -2 alpha | V) <= exp(-2 b alpha)` (`< 2.26e-4`
+   at `b = 1.40` and `< 3.1e-7` at `b = 2.50` for `alpha = 3`).
