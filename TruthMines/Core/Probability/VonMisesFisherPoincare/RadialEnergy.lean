@@ -130,11 +130,13 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
   have hgap : 0 < gap := by dsimp [gap]; positivity
   have hc₀ : 0 ≤ c := by dsimp [c]; positivity
   have hc₁ : c ≤ 1 := by
-    dsimp [c]; apply (div_le_iff₀ (by positivity)).2; norm_num; positivity
+    dsimp [c]
+    apply (div_le_iff₀ (by positivity)).2
+    nlinarith [show (0 : ℝ) ≤ (d : ℝ) by positivity]
   have hc : ((d : ℝ) + 3) * c = (1 : ℝ) + 1 := by
     dsimp [c]; field_simp; norm_num
   have huDeriv : ∀ θ ∈ Ioo (0 : ℝ) Real.pi, HasDerivAt u (u' θ) θ :=
-    hasDerivAt_polarPoissonField d κ hd hf.continuous
+    fun θ hθ => hasDerivAt_polarPoissonField d κ hd hf.continuous hθ
   have hucont : ContinuousOn u (Ioo (0 : ℝ) Real.pi) :=
     fun θ hθ => (huDeriv θ hθ).continuousAt.continuousWithinAt
   obtain ⟨C,hC,hfield⟩ := polarPoissonField_abs_le_sin d κ hf.continuous hmean
@@ -167,6 +169,7 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
     apply (hwreg.mul ((huDreg.pow 2).add (h1.add h2))).congr
     intro θ hθ
     unfold polarEnergy w
+    simp only [Pi.mul_apply]
     ring
   have hΦreg : PolarRegular (polarBartaFlux d c κ) :=
     PolarRegular.of_continuous (polarBartaFlux_contDiff d c κ).continuous
@@ -178,14 +181,16 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
   have hu₀ := polarPoissonField_tendsto_left d κ hf.continuous hmean
   have huπ := polarPoissonField_tendsto_right d κ hf.continuous hmean
   have hLφ : Tendsto (fun θ => polarBartaFlux d c κ θ * u θ ^ 2) (𝓝[>] 0) (𝓝 0) := by
-    have h := ((polarBartaFlux_contDiff d c κ).continuous.continuousWithinAt
-      (s := Ioi 0) (x := 0)).mul (hu₀.pow 2)
-    simpa [u] using h
+    have h : Tendsto (polarBartaFlux d c κ) (𝓝[>] 0)
+        (𝓝 (polarBartaFlux d c κ 0)) :=
+      (polarBartaFlux_contDiff d c κ).continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa [u] using h.mul (hu₀.pow 2)
   have hRφ : Tendsto (fun θ => polarBartaFlux d c κ θ * u θ ^ 2)
       (𝓝[<] Real.pi) (𝓝 0) := by
-    have h := ((polarBartaFlux_contDiff d c κ).continuous.continuousWithinAt
-      (s := Iio Real.pi) (x := Real.pi)).mul (huπ.pow 2)
-    simpa [u] using h
+    have h : Tendsto (polarBartaFlux d c κ) (𝓝[<] Real.pi)
+        (𝓝 (polarBartaFlux d c κ Real.pi)) :=
+      (polarBartaFlux_contDiff d c κ).continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa [u] using h.mul (huπ.pow 2)
   have hBarta := polarBarta_energy_integral d 1 c κ hd hc₀ hc₁ hc huDeriv
     (hwreg.mul (hureg.pow 2)).integrable hEreg.integrable hfluxreg.integrable hLφ hRφ
   let Ψ := polarDriftFlux d κ
@@ -202,15 +207,16 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
     have h₂ := (huDeriv θ hθ).pow 2
     convert h₁.hasDerivAt.mul h₂ using 1
     unfold Ψ' Ψ
+    simp only [Pi.pow_apply]
     ring
   have hLΨ : Tendsto (fun θ => Ψ θ * u θ ^ 2) (𝓝[>] 0) (𝓝 0) := by
-    have h := ((polarDriftFlux_contDiff d κ).continuous.continuousWithinAt
-      (s := Ioi 0) (x := 0)).mul (hu₀.pow 2)
-    simpa [u,Ψ] using h
+    have h : Tendsto Ψ (𝓝[>] 0) (𝓝 (Ψ 0)) :=
+      (polarDriftFlux_contDiff d κ).continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa [u] using h.mul (hu₀.pow 2)
   have hRΨ : Tendsto (fun θ => Ψ θ * u θ ^ 2) (𝓝[<] Real.pi) (𝓝 0) := by
-    have h := ((polarDriftFlux_contDiff d κ).continuous.continuousWithinAt
-      (s := Iio Real.pi) (x := Real.pi)).mul (huπ.pow 2)
-    simpa [u,Ψ] using h
+    have h : Tendsto Ψ (𝓝[<] Real.pi) (𝓝 (Ψ Real.pi)) :=
+      (polarDriftFlux_contDiff d κ).continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa [u] using h.mul (huπ.pow 2)
   have hΨzero : (∫ θ in 0..Real.pi, Ψ' θ) = 0 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto Real.pi_pos
       hΨderiv hΨ'int hLΨ hRΨ, sub_self]
@@ -221,7 +227,9 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
         apply intervalIntegral.integral_congr_Ioo_of_le Real.pi_pos.le
         intro θ hθ
         have hs := (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2).ne'
-        unfold Ψ' Ψ
+        change w θ * f θ ^ 2 = polarEnergy d 1 κ u u' θ +
+          (deriv (polarDriftFlux d κ) θ * u θ ^ 2 +
+            polarDriftFlux d κ θ * (2 * u θ * u' θ))
         rw [(hasDerivAt_polarDriftFlux d κ θ hd hs).deriv,
           polarDriftFlux_eq d κ θ hd hs]
         unfold polarEnergy u' polarPoissonDerivative w u
@@ -229,7 +237,8 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       _ = _ := by rw [intervalIntegral.integral_add hEreg.integrable hΨ'int, hΨzero, add_zero]
   rw [← henergy] at hBarta
   have hprimcont : Continuous (polarPrimitive d κ f) := by
-    exact fun θ => (hasDerivAt_polarPrimitive d κ hf.continuous θ).continuousAt
+    exact continuous_iff_continuousAt.mpr fun θ =>
+      (hasDerivAt_polarPrimitive d κ hf.continuous θ).continuousAt
   have hprimderiv : ∀ θ ∈ uIcc (0 : ℝ) Real.pi,
       HasDerivAt (fun t => polarPrimitive d κ f t * f t)
         (w θ * f θ ^ 2 + polarPrimitive d κ f θ * deriv f θ) θ := by
