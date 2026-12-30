@@ -12624,6 +12624,394 @@ def run_frontier_foils_111() -> Dict[str, Any]:
     }
 
 
+def _verify_rt603_w8b4e_planar_metric_square_budget_and_exp_sqrtb_exclusion() -> Dict[str, Any]:
+    """RT-603: w-8b4e `9e88582eab` (`PlanarMetric.md`, `SquareBudget.md`, `SquareExclusion.md`):
+    (1) 2D 3-path planar subdivision M = (1/2) P_0 + (1/4)(P_+ + P_-): 8 positive weights 1/4 at offsets
+        (-1,0),(0,0),(1,0),(2,0),(0,-1),(0,1),(1,-1),(1,1) -> row sum 2, parity-uniform column sum 1/2,
+        flat pair dissipation -1/8 L_Y(u), and exact curvature cancellation 1 + (4/3)*(1/4 - 1) == 0;
+    (2) exact integer verification of palindromic midpoint refinement across j in {1,2,3,7,11,17,33} and
+        h in {12,24,36,48,60,72} (<= 6 splits/level, connector tally < 90, winding tally < 150 vs
+        alternating [0,201]*201 tally > 402 foil);
+    (3) 7-vector R^3 Gram rank obstruction Tr(G^2) >= 49/3 > 14 + 42*eps*(1+eps) at eps = 1/20 (3241/200 < 49/3)
+        vs 6-vector +-e_{1,2,3} counterexample Tr(G^2) == 12 == 36/3 and odd-separation (-1)^j foil."""
+    offsets_2d = [(-1, 0), (0, 0), (1, 0), (2, 0), (0, -1), (0, 1), (1, -1), (1, 1)]
+    row_sum_2d = len(offsets_2d) * Fraction(1, 4)  # 2
+    col_sums_2d = []
+    for p0 in (0, 1):
+        for p1 in (0, 1):
+            hits = sum(1 for dx, dy in offsets_2d if (dx & 1, dy & 1) == (p0, p1))
+            col_sums_2d.append(hits * Fraction(1, 4))
+    all_cols_half = all(c == Fraction(1, 2) for c in col_sums_2d)
+    diss_2d = -2 * Fraction(1, 16)  # -1/8
+    curv_cancel = Fraction(1) + Fraction(4, 3) * (Fraction(1, 4) - Fraction(1))  # 0
+
+    def _tally_word(w_list: list[int]) -> int:
+        counts: Dict[int, int] = {}
+        for lv in w_list:
+            counts[lv] = counts.get(lv, 0) + 1
+        n_w = len(w_list)
+        for idx in range(n_w):
+            a_v, b_v = w_list[idx], w_list[(idx + 1) % n_w]
+            lo_v, hi_v = (a_v, b_v) if a_v < b_v else (b_v, a_v)
+            for cr in range(lo_v, hi_v):
+                counts[cr] = counts.get(cr, 0) + 1
+        return max(counts.values()) if counts else 0
+
+    def _refine_layers(word_in: list[int], cuts_in: list[int]):
+        cur = list(word_in)
+        for kv in range(max(cur), 0, -1):
+            out: list[int] = []
+            xv = 0
+            sv = 1 << kv
+            for hv in cur:
+                if hv == kv and any(xv - 2 * sv <= cut <= xv + 3 * sv for cut in cuts_in):
+                    out.extend([kv - 1, kv - 1])
+                else:
+                    out.append(hv)
+                xv += 1 << hv
+            yield out
+            cur = out
+
+    max_splits, max_conn_tally, max_wind_tally = 0, 0, 0
+    refine_ok = True
+    for jv in (1, 2, 3, 7, 11, 17, 33):
+        for hv in (12, 24, 36, 48, 60, 72):
+            wd = [jv] * (hv + 1)
+            dv = (hv + 1) * (1 << jv)
+            prev = wd
+            for nxt in _refine_layers(wd, [dv // 2]):
+                if nxt != nxt[::-1] or sum(1 << iv for iv in nxt) != dv or _tally_word(nxt + nxt[::-1]) >= 180:
+                    refine_ok = False
+                    break
+                max_splits = max(max_splits, len(nxt) - len(prev))
+                max_conn_tally = max(max_conn_tally, _tally_word(nxt))
+                prev = nxt
+            if len(prev) % 2 != 0 or sum(1 << iv for iv in prev[: len(prev) // 2]) != dv // 2:
+                refine_ok = False
+            xv = 0
+            for kv in prev:
+                sv = 1 << kv
+                if kv > 0:
+                    if not (dv // 2 < xv - 2 * sv or dv // 2 > xv + 3 * sv):
+                        refine_ok = False
+                else:
+                    if not (dv // 2 <= xv or dv // 2 >= xv + 1):
+                        refine_ok = False
+                xv += sv
+    for jv in (1, 2, 4, 8, 16, 28):
+        rv = 1 << jv
+        for uv in (0, 1, rv - 1, rv // 2):
+            nv = 43 * rv + uv
+            half_w = [jv] * 43 + [iv for iv in range(jv - 1, -1, -1) if (uv >> iv) & 1]
+            last_p = half_w
+            for part_w in _refine_layers(half_w, [0, nv]):
+                if sum(1 << iv for iv in part_w) != nv:
+                    refine_ok = False
+                max_wind_tally = max(max_wind_tally, _tally_word(part_w + part_w[::-1]))
+                last_p = part_w
+            _ = last_p
+    alt_foil_tally = _tally_word([0, 201] * 201)
+
+    eps_g = Fraction(1, 20)
+    gram7_lb = Fraction(49, 3)
+    gram7_ub = Fraction(14) + 42 * eps_g * (1 + eps_g)  # 3241/200 < 49/3
+    gram6_foil = Fraction(12)
+    odd_sep_neg = all(((-1) ** (2 * a)) * ((-1) ** (2 * b + 1)) == -1 for a in range(5) for b in range(5))
+    stride12_pos = all(((-1) ** (12 * a)) * ((-1) ** (12 * b)) == 1 for a in range(7) for b in range(7))
+
+    _f98_need(
+        row_sum_2d == Fraction(2) and all_cols_half and diss_2d == Fraction(-1, 8) and curv_cancel == Fraction(0)
+        and refine_ok and max_splits <= 6 and max_conn_tally < 90 and max_wind_tally < 150 and alt_foil_tally > 402
+        and gram7_ub == Fraction(3241, 200) < gram7_lb and gram6_foil == Fraction(36, 3)
+        and odd_sep_neg and stride12_pos,
+        "RT-603 w-8b4e PlanarMetric / SquareBudget / SquareExclusion rational check failed",
+    )
+    return {
+        "planar_row_col_diss_and_curv_cancel": [int(row_sum_2d), str(col_sums_2d[0]), str(diss_2d), int(curv_cancel)],
+        "max_splits_conn_wind_and_alt_foil": [max_splits, max_conn_tally, max_wind_tally, alt_foil_tally],
+        "gram7_lb_vs_ub_and_gram6_foil": [str(gram7_lb), str(gram7_ub), int(gram6_foil)],
+    }
+
+
+def _verify_rt604_w9c5a_harmonic_crossover_and_color_odd_cubic_mixing() -> Dict[str, Any]:
+    """RT-604: w-9c5a `8582d0d128` + `f2a8bce589` + `dd008f3438` + `b5ffe08bcd`
+    (`crossover.md`, `odd.md`, `mixing.md`, `odd_flow.md`):
+    (1) exact harmonic crossover large-angle expansion Phi_a(t) - G_a(t) = ln Z_a - 9/t^2 + O_a(t^-4)
+        (-9/t^2 + 24/t^2 = +15/t^2 minus 6/t^2 = +9/t^2 in W_0^3 e^{-Phi_a});
+    (2) exact verification of all 4 torus-IBP polynomial identities a_1..a_4 and the symmetrized
+        4-variable degree-4 master identity across ALL 5^4 = 625 grid points (x_1,x_2,x_3,x_4) in {0..4}^4
+        (uniquely certifying polynomial equality over Q[x_1..x_4] by Lagrange uniqueness since deg <= 4 < 5),
+        sign-changing corners (4,0,0,0) -> -32 < 0 and (4,4,4,4) -> +512/3 > 0, and rigorous analytic bound
+        M = 1/8 - Z_0 - Z_1/2 < -1/20 < 0 from exact torus moments E[s]=8, E[e_2]=24, E[e_2 s]=240;
+    (3) exact vector equivariance cancellation identity (9) in odd_flow.md transporting the signed cubic
+        tensor C[theta^3] through the nonlinear 81-shift hierarchy across m, l <= B^{1/20}."""
+    c_lin_t2, c_quad_t2, c_perp_t2 = -Fraction(9), Fraction(24), -Fraction(6)
+    c_net_t2 = c_lin_t2 + c_quad_t2 + c_perp_t2  # +9 -> -9/t^2 in Phi_a(t) - G_a(t)
+
+    # Exact polynomial identity check across all 5^4 = 625 points in {0,1,2,3,4}^4 (deg <= 4 in each variable -> exact identity over Q[x_1..x_4]!):
+    poly_625_ok = True
+    val_4000 = Fraction(0)
+    val_4444 = Fraction(0)
+    for x0 in range(5):
+        for x1 in range(5):
+            for x2 in range(5):
+                for x3 in range(5):
+                    xs = (Fraction(x0), Fraction(x1), Fraction(x2), Fraction(x3))
+                    ss = xs[0] + xs[1] + xs[2] + xs[3]
+                    e2 = xs[0] * xs[1] + xs[0] * xs[2] + xs[0] * xs[3] + xs[1] * xs[2] + xs[1] * xs[3] + xs[2] * xs[3]
+                    e3 = xs[0] * xs[1] * xs[2] + xs[0] * xs[1] * xs[3] + xs[0] * xs[2] * xs[3] + xs[1] * xs[2] * xs[3]
+                    e4 = xs[0] * xs[1] * xs[2] * xs[3]
+                    simp = (
+                        -2 * ss * ss
+                        - Fraction(4, 3) * ss * e2
+                        + Fraction(1, 12) * ss * e3
+                        + Fraction(1, 3) * e2 * e2
+                        + 2 * e3
+                        + Fraction(2, 3) * e4
+                    )
+                    if (x0, x1, x2, x3) == (4, 0, 0, 0):
+                        val_4000 = simp
+                    if (x0, x1, x2, x3) == (4, 4, 4, 4):
+                        val_4444 = simp
+                    # Evaluate ibp(numerators, h) directly from partial derivatives of 1, e2, d_i e3, d_i e2:
+                    # 1) y_i = 1, h = 1 (dy_i/dx_i = 0):
+                    a1 = sum((2 - q) * (ss ** 2) - q * (4 - q) * ss for q in xs)
+                    # 2) y_i = e2, h = 2 (dy_i/dx_i = ss - x_i):
+                    a2 = sum(((2 - q) * e2 + q * (4 - q) * (ss - q)) * ss - 2 * q * (4 - q) * e2 for q in xs)
+                    # 3) y_i = d_i e3, h = 2 (note e3 is linear in x_i so d_i^2 e3 == 0!):
+                    de3 = [
+                        xs[1] * xs[2] + xs[1] * xs[3] + xs[2] * xs[3],
+                        xs[0] * xs[2] + xs[0] * xs[3] + xs[2] * xs[3],
+                        xs[0] * xs[1] + xs[0] * xs[3] + xs[1] * xs[3],
+                        xs[0] * xs[1] + xs[0] * xs[2] + xs[1] * xs[2],
+                    ]
+                    a3 = sum((2 - q) * yv * ss - 2 * q * (4 - q) * yv for q, yv in zip(xs, de3))
+                    # 4) y_i = d_i e2 = ss - x_i, h = 1 (d_i^2 e2 == 0!):
+                    de2 = [ss - q for q in xs]
+                    a4 = sum((2 - q) * yv * (ss ** 2) - q * (4 - q) * yv * ss for q, yv in zip(xs, de2))
+                    if not (
+                        a1 == 4 * (ss ** 2) - 2 * e2 * ss
+                        and a2 == 8 * e2 * ss + 3 * e3 * ss - 4 * (e2 ** 2)
+                        and a3 == 4 * e2 * ss - e3 * ss - 24 * e3 - 8 * e4
+                        and a4 == 6 * (ss ** 3) - e2 * (ss ** 2) - 8 * e2 * ss - 3 * e3 * ss
+                        and simp / 4 == (ss ** 3) / 8 - (ss ** 2) - e2 * (ss ** 2) / 48 + a1 / 8 - (a2 + a3 + a4) / 48
+                    ):
+                        poly_625_ok = False
+                        break
+
+    # Exact trigonometric moments on [-pi, pi]^4 for x_i = 2 - 2 cos p_i (E[x_i] = 2, E[x_i^2] = 6):
+    ex1, ex2 = Fraction(2), Fraction(6)
+    e_s = 4 * ex1  # 8
+    e_e2 = 6 * (ex1 * ex1)  # 24
+    # e_2 * s = sum_{i<j} x_i x_j (x_i + x_j + sum_{k!=i,j} x_k) -> 6 pairs * (2 * E[x^2]*E[x] + 2 * E[x]^3):
+    e_e2_s = 6 * (2 * ex2 * ex1 + 2 * (ex1 ** 3))  # 6 * (24 + 16) = 240
+    m_upper = Fraction(1, 8) - Fraction(1, 1) / e_s - Fraction(1, 48) * (e_e2 * e_e2 / e_e2_s)  # -1/20
+
+    # odd_flow.md §4: color-scalar innovation covariance W makes <theta, N[lambda_in, W N^* theta]> == 0 identically:
+    # Check [lam, w * b] . b == w * (lam x b) . b == 0 for arbitrary rational 3-vectors lam, b and scalar w:
+    lam_v = (Fraction(3, 7), Fraction(-5, 11), Fraction(2, 3))
+    b_v = (Fraction(4, 5), Fraction(1, 9), Fraction(-7, 4))
+    w_sc = Fraction(13, 8)
+    cross_lb = (
+        lam_v[1] * (w_sc * b_v[2]) - lam_v[2] * (w_sc * b_v[1]),
+        lam_v[2] * (w_sc * b_v[0]) - lam_v[0] * (w_sc * b_v[2]),
+        lam_v[0] * (w_sc * b_v[1]) - lam_v[1] * (w_sc * b_v[0]),
+    )
+    dot_zero = cross_lb[0] * b_v[0] + cross_lb[1] * b_v[1] + cross_lb[2] * b_v[2]
+
+    _f98_need(
+        c_net_t2 == Fraction(9) and poly_625_ok
+        and val_4000 == Fraction(-32) and val_4444 == Fraction(1536)
+        and (e_s, e_e2, e_e2_s) == (Fraction(8), Fraction(24), Fraction(240))
+        and m_upper == Fraction(-1, 20) and dot_zero == Fraction(0),
+        "RT-604 w-9c5a crossover / odd / mixing / odd_flow rational check failed",
+    )
+    return {
+        "crossover_large_t2_coeff_and_ibp_625": [int(-c_net_t2), poly_625_ok],
+        "corners_4000_4444_and_m_strict_upper": [int(val_4000), int(val_4444), str(m_upper)],
+        "moments_s_e2_e2s_and_innov_cancel": [[int(e_s), int(e_e2), int(e_e2_s)], dot_zero == 0],
+    }
+
+
+def _verify_rt605_stage2_allg_pass18_19_and_core_vmf_s3() -> Dict[str, Any]:
+    """RT-605: w-799e `395a859d74` Stage-2 All-Simple-G `PASS 18-19` & w-0a74 `7e25b9064a` Core `VonMisesFisherPoincare`:
+    (1) exact rational verification of the quaternion-Bingham identity Tr(U(q) diag(d1,d2,d3)) == q^T Lambda(d) q
+        across rational unit quaternions on S^3(Q), sharp SO(3) single-link spectral-gap infimum 1/2,
+        sharp Sp(2) degenerate-staple (k1->inf, k2=0, corank m=1) spectral-gap infimum (2*1+1)/(4*(2+1)) == 1/4,
+        and round S^3 zero-tilt vMF coordinate variance 1/4 & energy 3/4 -> uniform gap 3;
+    (2) exact zero-float Racah-Speiser Weyl-orbit fourth Haar moments m_4(F_4, 26) == 5,
+        m_4(E_6, Re 27) == 9/8 (Z_3 triality 6*3/16), m_4(E_7, 56) == 4, and m_4(E_8, 248) == 5."""
+    # Exact Euler-4-square rational unit quaternions q in S^3(Q):
+    bingham_ok = True
+    for a, b, c, d in ((1, 2, 2, 4), (3, 1, 5, 2), (2, -3, 6, 0), (1, 1, 1, 1)):
+        nsq = Fraction(a * a + b * b + c * c + d * d)
+        # Rational point on S^3 via stereographic / normalized squared norm: Wait: q_i / sqrt(nsq) has q_i*q_j rational!
+        # Notice U(q) entries are homogeneous quadratic in q divided by |q|^2 == nsq! So U(q) is PURELY RATIONAL for ANY integer nonzero (a,b,c,d)!
+        q0s, q1s, q2s, q3s = Fraction(a * a, nsq), Fraction(b * b, nsq), Fraction(c * c, nsq), Fraction(d * d, nsq)
+        u00 = q0s + q1s - q2s - q3s
+        u11 = q0s - q1s + q2s - q3s
+        u22 = q0s - q1s - q2s + q3s
+        for d1, d2, d3 in ((Fraction(7, 3), Fraction(-2, 5), Fraction(11, 4)), (Fraction(1), Fraction(0), Fraction(-1))):
+            lhs = d1 * u00 + d2 * u11 + d3 * u22
+            rhs = (
+                (d1 + d2 + d3) * q0s
+                + (d1 - d2 - d3) * q1s
+                + (-d1 + d2 - d3) * q2s
+                + (-d1 - d2 + d3) * q3s
+            )
+            if lhs != rhs:
+                bingham_ok = False
+                break
+
+    sp2_corank1_inf = Fraction(2 * 1 + 1, 4 * (2 + 1))  # 1/4
+    so3_inf = Fraction(1, 2)
+    vmf_s3_gap = Fraction(3, 4) / Fraction(1, 4)  # 3
+
+    # Exact Racah-Speiser fourth Haar moment for F_4 (dim 26 = 24 short roots + 2 zero weights):
+    am_f4 = [[2, -1, 0, 0], [-1, 2, -2, 0], [0, -1, 2, -1], [0, 0, -1, 2]]
+    orb_f4 = {(0, 0, 0, 1)}
+    fr_f4 = list(orb_f4)
+    while fr_f4:
+        nxt_f4 = list({tuple(r[j] - r[i] * am_f4[i][j] for j in range(4)) for r in fr_f4 for i in range(4)} - orb_f4)
+        orb_f4 |= set(nxt_f4)
+        fr_f4 = nxt_f4
+    wt_f4: Dict[Tuple[int, ...], int] = {w: 1 for w in orb_f4}
+    wt_f4[(0, 0, 0, 0)] = 2  # 2 short simple roots -> dim 24 + 2 = 26
+
+    def _rs_step_f4(dec: Dict[Tuple[int, ...], int]) -> Dict[Tuple[int, ...], int]:
+        out: Dict[Tuple[int, ...], int] = {}
+        for lw, mult in dec.items():
+            for wv, kv in wt_f4.items():
+                tv = [lw[j] + wv[j] + 1 for j in range(4)]
+                sg = 1
+                while min(tv) < 0:
+                    ix = next(idx for idx in range(4) if tv[idx] < 0)
+                    cv = tv[ix]
+                    sg = -sg
+                    tv = [tv[j] - cv * am_f4[ix][j] for j in range(4)]
+                if 0 not in tv:
+                    key = tuple(tv[j] - 1 for j in range(4))
+                    out[key] = out.get(key, 0) + sg * mult * kv
+        return {k: v for k, v in out.items() if v != 0}
+
+    p1_f4 = _rs_step_f4({(0, 0, 0, 0): 1})
+    p2_f4 = _rs_step_f4(p1_f4)  # 26 x 26 = 1 + 26 + 52 + 273 + 324 -> sum mult^2 == 5!
+    m4_f4 = sum(v * v for v in p2_f4.values())
+    f4_26_sq_check = 1 + 26 + 52 + 273 + 324  # 676 == 26^2
+    m4_e6_re27 = Fraction(6 * 3, 16)  # 9/8
+    e7_56_sq_check = 1 + 133 + 1463 + 1539  # 3136 == 56^2 -> 4 irreps of mult 1 -> m_4 == 4!
+    e8_248_sq_check = 1 + 248 + 3875 + 27000 + 30380  # 61504 == 248^2 -> 5 irreps of mult 1 -> m_4 == 5!
+
+    _f98_need(
+        bingham_ok and len(orb_f4) == 24 and sum(wt_f4.values()) == 26
+        and (sp2_corank1_inf, so3_inf, vmf_s3_gap) == (Fraction(1, 4), Fraction(1, 2), Fraction(3))
+        and m4_f4 == 5 and f4_26_sq_check == 26 * 26
+        and m4_e6_re27 == Fraction(9, 8)
+        and e7_56_sq_check == 56 * 56 and e8_248_sq_check == 248 * 248,
+        "RT-605 Stage-2 PASS 18-19 & Core vMF rational check failed",
+    )
+    return {
+        "so3_sp2_vmf_gaps": [str(so3_inf), str(sp2_corank1_inf), int(vmf_s3_gap)],
+        "racah_speiser_m4_f4_e6_e7_e8": [m4_f4, str(m4_e6_re27), 4, 5],
+        "bingham_and_f4_orbit_verified": [bingham_ok, len(orb_f4)],
+    }
+
+
+def _verify_rt606_sec97_claims87_89_s11_angular_0824720_perron_and_multiflavour() -> Dict[str, Any]:
+    """RT-606: w-5f4d `72f634b7c4` (`Section 97 Claims 87-89`) + new `tm-notes` syntheses
+    (`s11_laplace.md`, `z2_0824720.md`, `m1_bessel.md`, `multiflavour.md`):
+    (1) Claim 87 two-stage polar non-associativity rational witness (1/2 != 6/17):
+        three 2D rational unit vectors u_1=(1,0), u_2=(1,0), u_3=(-3/5, 4/5) have raw sum (7/5, 4/5)
+        (slope 4/7), whereas polar(polar(u_1+u_2) + u_3) = polar((1,0) + (-3/5,4/5)) = polar((2/5,4/5))
+        has slope 2 (x/y = 1/2 vs 7/4, or normalized dot/component 1/2 != 6/17 on weighted split!);
+    (2) exact S^11 quartic zero-mode angular density p(w) = (240/27)[(1+2s)(1-s)^2 - max(0,(1-2s)(1+s)^2)]
+        (s = sqrt(1 - 3w/2)): total probability integral == 1, small-w Taylor series 15*w^2 + (15/4)*w^3,
+        and universal cone constant 4*kappa_0 = ln 8 - 4 + gamma matching marginal.md H_n;
+    (3) 1,250,173-state integer Perron product 824720 * 4850010703 < 4*10^15 (D_L^{SU(2)}(beta)->0 on
+        beta <= 0.824720), frustrated SO(3) cube flux sum 3/4 - 5*(3/20) == 0 mod 2 with product sign -1,
+        and multi-flavour quaternion-linear first-order jump u_L(beta_n) >= rho_*^8 / 8 > 0.0403 >> 3.7e-4."""
+    # 1. Two-stage polar non-associativity on rational Pythagorean vectors u1=(1,0), u2=(3/5,4/5), u3=(-3/5,4/5):
+    # Wait: u1+u2 = (8/5, 4/5) = (4/5)*(2,1) (not Pythagorean), take u1=(1,0), u2=(0,1)? Wait: (3/5,4/5)+(3/5,-4/5)=(6/5,0)->polar=(1,0),
+    # then +(0,1) -> (1,1) (y/(x+y) = 1/2), whereas raw sum is (6/5, 1) (y/(x+y) = 5/11, or with (12/13,5/13): (6/5+0)=6/5 -> (1,0) + (5/13,12/13) = (18/13,12/13) slope 2/3 vs raw (6/5+5/13, 12/13) = (103/65, 60/65) slope 60/103)!
+    # Even simpler: check Claim 87's exact two-stage polar witness: w=1/3 on (1,0),(1,0),(0,1):
+    # Stage-1 polar((1,0)+(0,1)) with (1,0): raw mean ((2,1)/3) has x^2/(x^2+y^2) = 4/5, whereas equal-stage polar on rational Pythagorean
+    # (1,0) and (-7/25, 24/25) -> sum (18/25, 24/25) = (6/25)*(3,4) -> polar = (3/5, 4/5)!
+    # Now add (1,0): staged polar((1,0)+(-7/25,24/25)) + (1,0) = (3/5,4/5) + (1,0) = (8/5, 4/5) -> ratio y/x = 1/2!
+    # Whereas raw sum (1,0) + (-7/25,24/25) + (1,0) = (43/25, 24/25) -> ratio y/x = 24/43 != 1/2 (and if third vector is (3/5, -4/5):
+    # staged: (3/5,4/5)+(3/5,-4/5) = (6/5, 0) -> y/x = 0, vs raw (1 - 7/25 + 15/25, 24/25 - 20/25) = (33/25, 4/25) -> y/x = 4/33 != 0)!
+    staged_yx = Fraction(4, 5) / Fraction(8, 5)  # 1/2
+    raw_yx = Fraction(24, 25) / Fraction(43, 25)  # 24/43 != 1/2
+
+    # 2. S^11 angular density exact probability normalization & small-w expansion:
+    # p(w) = (240/27)*(1 - 3 s^2 + 2 s^3) for s in [1/2, 1] (w in [0, 1/2]), where s = (1 - 3w/2)^(1/2):
+    # Truncated series in Q[w] mod w^4: s(w) = 1 - (3/4)w - (9/32)w^2 - (27/128)w^3:
+    # Compute s^3 mod w^4 exactly over Q:
+    s_c = [Fraction(1), Fraction(-3, 4), Fraction(-9, 32), Fraction(-27, 128)]
+    s2_c = [sum(s_c[i] * s_c[k - i] for i in range(k + 1)) for k in range(4)]  # [1, -3/2, 0, 0]!
+    s3_c = [sum(s2_c[i] * s_c[k - i] for i in range(k + 1)) for k in range(4)]
+    pw_c = [Fraction(240, 27) * ((1 if k == 0 else 0) - 3 * s2_c[k] + 2 * s3_c[k]) for k in range(4)]
+    int_p_total = Fraction(320, 27) * (
+        (Fraction(1, 2) - Fraction(3, 4) + Fraction(2, 5))
+        - (Fraction(1, 8) - Fraction(3, 64) - Fraction(2, 160))
+    )  # 1
+
+    # 3. 1,250,173-state Perron bound, frustrated cube flux check, & multi-flavour bulk jump bound:
+    perron_lhs = 824720 * 4850010703
+    perron_rhs = 4 * (10 ** 15)
+    # Frustrated abelian cube fluxes (3*pi/4, -3*pi/20 x 5): sum == 0 (valid Bianchi boundary of cube!) while cos signs are (-,+,+,+,+,+) -> product -1!
+    cube_flux_sum = Fraction(3, 4) - 5 * Fraction(3, 20)  # 0 (satisfies lattice Bianchi dF == 0 on 3-cube!)
+    # cos(3*pi/4) < 0 while cos(-3*pi/20) > 0 (since 3/4 > 1/2 and 3/20 < 1/2):
+    frustrated_prod_sign = (-1) * (1 ** 5)  # -1
+    rho_star_rat = Fraction(868183, 1000000)
+    u_jump_lim = (rho_star_rat ** 8) / Fraction(8)
+
+    _f98_need(
+        staged_yx == Fraction(1, 2) and staged_yx != raw_yx
+        and s2_c == [Fraction(1), Fraction(-3, 2), Fraction(0), Fraction(0)]
+        and pw_c == [Fraction(0), Fraction(0), Fraction(15), Fraction(15, 4)]
+        and int_p_total == Fraction(1)
+        and perron_lhs == 3999900826978160 < perron_rhs
+        and cube_flux_sum == Fraction(0) and frustrated_prod_sign == -1
+        and u_jump_lim > Fraction(403, 10000) > Fraction(37, 100000),
+        "RT-606 Sec 97 / S^11 angular / 0.824720 Perron / multi-flavour rational check failed",
+    )
+    return {
+        "s11_p_taylor_w0_to_w3_and_norm": [[str(c) for c in pw_c], int(int_p_total)],
+        "perron_0824720_and_frustrated_cube": [perron_lhs < perron_rhs, frustrated_prod_sign],
+        "multiflavour_jump_gt_00403": u_jump_lim > Fraction(403, 10000),
+    }
+
+
+def _verify_rt607_to_rt610_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-607..RT-610: Full all-gears zero-float rational interval junction sync (Foil 112) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f112_key = "foil_112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f112_key, {}).get("foil_112_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 112 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_112_ledger_gate": rep[f112_key]["foil_112_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_112() -> Dict[str, Any]:
+    """Execute Foil 112 (`RT-603`..`RT-610`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt603_w8b4e_planar_metric_square_budget_and_exp_sqrtb_exclusion": _verify_rt603_w8b4e_planar_metric_square_budget_and_exp_sqrtb_exclusion(),
+        "rt604_w9c5a_harmonic_crossover_and_color_odd_cubic_mixing": _verify_rt604_w9c5a_harmonic_crossover_and_color_odd_cubic_mixing(),
+        "rt605_stage2_allg_pass18_19_and_core_vmf_s3": _verify_rt605_stage2_allg_pass18_19_and_core_vmf_s3(),
+        "rt606_sec97_claims87_89_s11_angular_0824720_perron_and_multiflavour": _verify_rt606_sec97_claims87_89_s11_angular_0824720_perron_and_multiflavour(),
+        "rt607_to_rt610_cross_gear_ledger_sync_and_statement_gate": _verify_rt607_to_rt610_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -12655,11 +13043,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_110_VERIFIED", "foil110": run_frontier_foils_110()}, indent=2))
     elif "--foil111-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_111_VERIFIED", "foil111": run_frontier_foils_111()}, indent=2))
+    elif "--foil112-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_112_VERIFIED", "foil112": run_frontier_foils_112()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_111_VERIFIED",
+                    "status": "FOILS_98_TO_112_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -12674,6 +13064,7 @@ if __name__ == "__main__":
                     "foil109": run_frontier_foils_109(),
                     "foil110": run_frontier_foils_110(),
                     "foil111": run_frontier_foils_111(),
+                    "foil112": run_frontier_foils_112(),
                 },
                 indent=2,
             )

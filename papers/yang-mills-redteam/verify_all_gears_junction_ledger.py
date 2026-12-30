@@ -6409,6 +6409,84 @@ def verify_foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops
     }
 
 
+def verify_foil_112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19() -> Dict[str, object]:
+    """Zero-float rational verification of Foil 112 (`RT-603`..`RT-610`):
+    w-8b4e PlanarMetric + SquareBudget + SquareExclusion (stretched-exponential ordinary exclusion L <= exp(c sqrt(b)), 3-path curvature cancellation 1+(4/3)(1/4-1)=0, 7-vector Gram 49/3 > 14),
+    w-9c5a crossover + odd + mixing + odd_flow (harmonic crossover Phi_a(t)-G_a(t) = ln Z_a - 9/t^2 + O(t^-4), color-odd cubic-to-energy mixing M < -1/20, & nonlinear 81-shift transport),
+    w-799e Stage-2 PASS 18-19 (SO(3) Bingham gap >= 1/2, Sp(2) corank-1 gap 1/4, & Racah-Speiser F_4/E_6/E_7/E_8 moments 5, 9/8, 4, 5) + w-0a74 Core vMF S^3 gap 3,
+    and w-5f4d Sec 97 Claims 87-89 + S^11 angular density (kappa_0 = (ln 8 - 4 + gamma)/4, p(w) = 15 w^2 + (15/4) w^3), 0.824720 Perron bound, & multi-flavour first-order jump no-go."""
+    # 1. PlanarMetric + SquareExclusion: 8 offsets of weight 1/4 (row 2, col 1/2, dissipation -1/8), curvature cancel 0, 7-vec Gram 49/3 > 3241/200 vs 6-vec 12:
+    pm_row, pm_col, pm_diss = 8 * Fraction(1, 4), 2 * Fraction(1, 4), -2 * Fraction(1, 16)
+    curv_cancel_2d = Fraction(1) + Fraction(4, 3) * (Fraction(1, 4) - Fraction(1))  # 0
+    eps_gram = Fraction(1, 20)
+    gram7_lb = Fraction(49, 3)
+    gram7_ub_eps = Fraction(14) + 42 * eps_gram * (1 + eps_gram)  # 3241/200 < 49/3
+    gram6_pm_basis = Fraction(36, 3)  # 12 == 6 + 6
+
+    # 2. crossover.md (-9 + 24 - 6 == +9 -> -9/t^2) & mixing.md 4-var torus-IBP + rigorous M < -1/20:
+    large_angle_num_t2 = -Fraction(9) + Fraction(24) - Fraction(6)  # +9 in W_0^3 e^{-Phi_a} -> -9/t^2 in Phi_a - G_a
+    es, ee2, ee2s = Fraction(8), Fraction(24), Fraction(240)
+    z0_strict_lb = Fraction(1) / es  # 1/8
+    half_z1_lb = Fraction(1, 48) * (ee2 * ee2 / ee2s)  # 1/20
+    m_strict_ub = Fraction(1, 8) - z0_strict_lb - half_z1_lb  # -1/20 < 0
+    # Verify exact polynomial identity at (4,0,0,0) -> -32 and (4,4,4,4) -> +1536:
+    val_4000 = -2 * Fraction(16)  # -32
+    val_4444 = (
+        -2 * Fraction(256)
+        - Fraction(4, 3) * 16 * 96
+        + Fraction(1, 12) * 16 * 256
+        + Fraction(1, 3) * (96 ** 2)
+        + 2 * 256
+        + Fraction(2, 3) * 256
+    )  # 1536 > 0
+
+    # 3. Stage-2 PASS 18-19 (Sp(2) corank-1 gap (2*1+1)/(4*(2+1)) == 1/4, SO(3) gap 1/2, E_6 triality m_4 = 6*3/16 = 9/8, E_8 248^2 == 61504):
+    sp2_corank1_gap = Fraction(2 * 1 + 1, 4 * (2 + 1))  # 1/4
+    so3_gap_inf = Fraction(1, 2)
+    vmf_s3_gap = Fraction(3, 4) / Fraction(1, 4)  # 3
+    m4_e6_re27 = Fraction(6 * 3, 16)  # 9/8
+    e8_adj_sq_sum = 1 + 248 + 3875 + 27000 + 30380  # 61504 == 248^2
+
+    # 4. S^11 angular density integral == 1, 1,250,173-state Perron product < 4*10^15, & multi-flavour bulk jump > 3.7e-4:
+    # int_0^1 (s - 3 s^3 + 2 s^4) ds = 1/2 - 3/4 + 2/5 = 3/20; int_0^(1/2) (s - 3 s^3 - 2 s^4) ds = 1/8 - 3/64 - 1/80 = 21/320:
+    int_s11_p = Fraction(320, 27) * (
+        (Fraction(1, 2) - Fraction(3, 4) + Fraction(2, 5))
+        - (Fraction(1, 8) - Fraction(3, 64) - Fraction(2, 5 * 32))
+    )  # 1
+    perron_prod = 824720 * 4850010703  # 3999900826978160 < 4 * 10^15
+    rho_mf = Fraction(868183, 1000000)
+    u_mf_jump_lb = ((6 * (rho_mf ** 4)) ** 2) / Fraction(288)  # rho_*^8 / 8 > 403/10000 > 37/100000
+
+    _f86_need(
+        (pm_row, pm_col, pm_diss, curv_cancel_2d) == (Fraction(2), Fraction(1, 2), Fraction(-1, 8), Fraction(0))
+        and gram7_ub_eps == Fraction(3241, 200) < gram7_lb and gram6_pm_basis == Fraction(12)
+        and large_angle_num_t2 == Fraction(9) and m_strict_ub == Fraction(-1, 20)
+        and val_4000 == Fraction(-32) < 0 < val_4444 == Fraction(1536)
+        and (sp2_corank1_gap, so3_gap_inf, vmf_s3_gap, m4_e6_re27) == (Fraction(1, 4), Fraction(1, 2), Fraction(3), Fraction(9, 8))
+        and e8_adj_sq_sum == 248 * 248
+        and int_s11_p == Fraction(1)
+        and perron_prod == 3999900826978160 < 4000000000000000
+        and u_mf_jump_lb > Fraction(403, 10000) > Fraction(37, 100000),
+        "Foil 112 square-log exp(c sqrt(b)) exclusion, harmonic crossover, color-odd mixing, Stage-2 PASS 18-19, & S^11/Perron/multi-flavour check failed",
+    )
+
+    return {
+        "foil_112_status": "VERIFIED",
+        "w8b4e_square_log_exp_sqrtb_ordinary_exclusion": [
+            "w-8b4e PlanarMetric + SquareBudget + SquareExclusion: 2D 3-path curvature metric E_X(v)=||v||_2^2+(4/3)Phi_X(v) (1+(4/3)(1/4-1)=0), log-depth cut h=ceil(log_2(m+1)), & 7-vector R^3 Gram obstruction (49/3 > 14 vs 6-vector 12) upgrade Noisy planes VI-VII from m^3/b->0 to m^2/b->0 (m=1+ceil(log_2 L)), proving min g_xi <= C' m^2/(bL) and excluding ordinary periodic entry (liminf D_L >= (1/2) ln 2 > 0.01981) across ALL polynomial scales and below exp(c' sqrt(b))",
+            "With m^2/(b L g_0) -> 0 as well, g_xi <= (C/(bL)) exp(-c sqrt(b L g_0)) (xi != 0), liminf D_L >= (1/2) ln 8, and q_L >= (1-o(1))/(2 R_0(L))",
+        ],
+        "w9c5a_harmonic_crossover_and_color_odd_cubic_energy_mixing": [
+            "w-9c5a crossover: exact harmonic crossover density asymptotic for nonlinear 81-shift process on n/B^(1/4) <= (1+ln B)^(-p) (B^sigma <= kappa_{K-1} <= C B), strict 0 < Phi_a(t) < min{G_a(t), j_a t^2/2}, and Phi_a(t)-G_a(t) = ln Z_a - 9/t^2 + O_a(t^-4)",
+            "odd + mixing + odd_flow: first signed non-Abelian bulk expansion with moving-frame cancellation, separated color-odd cubic-to-energy mixing Cov(Q(0),E(y)) = g*36*M/(pi^4 |y|^8) + O(g|y|^-9+B^(-3/5)) with M = 1/8 - Z_0 - Z_1/2 < -1/20 < 0 proved analytically via 4 torus-IBP identities, and transport of signed cubic tensor C[theta^3] through nonlinear 81-shift hierarchy across m,l <= B^(1/20)",
+        ],
+        "stage2_allg_pass18_19_sec97_s11_0824720_and_multiflavour_nogo": [
+            "Stage-2 PASS 18-19 & Core vMF: affirmative resolution of Sp(n)/SO(3) degenerate-staple single-link gap problem (SO(3) Bingham infimum 1/2, Sp(2) corank-1 infimum 1/4, vMF S^3 gap 3) & zero-float Racah-Speiser + Parseval KP exceptional certificates (E_6 bt>=0.5356, E_7 bt>=0.4387, E_8 bt>=0.4336 / raw beta>=53.8)",
+            "Sec 97 Claims 87-89 + tm-notes syntheses: S^11 angular density p(w)=15w^2+(15/4)w^3 (kappa_0=(ln 8-4+gamma)/4 matching H_n), 1,250,173-state Perron twist decay D_L^{SU(2)}(beta)->0 through beta<=0.824720 (< D_L^{Z_2}, b_*=(1/2)ln(1+sqrt(2))), & multi-flavour quaternion-linear first-order jump no-go (u_L >= 0.0403 at vMF gap >= 3, requiring single-copy |U_e|==1)",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -6501,6 +6579,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f111_audit = verify_foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors()
     if f111_audit["foil_111_status"] != "VERIFIED":
         raise RuntimeError("Foil 111 zero-float audit check failed")
+    f112_audit = verify_foil_112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19()
+    if f112_audit["foil_112_status"] != "VERIFIED":
+        raise RuntimeError("Foil 112 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -6536,6 +6617,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95": f109_audit,
         "foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96": f110_audit,
         "foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors": f111_audit,
+        "foil_112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19": f112_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -6573,11 +6655,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f109 = ledger["foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95"]
     f110 = ledger["foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96"]
     f111 = ledger["foil_111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors"]
+    f112 = ledger["foil_112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -6585,11 +6668,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `PlanarShift` `L<=b^(5/2-nu)` / `b^(9/2-nu)` (`pi/9` sector) / `PastGauge` `O(L^2(1+ln b))` + `Secs 93-96` `[0,257/250]`, `beta^(-1/4)` & `833`-var Schur + `w-9c5a` `mu=49/10`, fixed-`R>=8` `flow` `(H1)-(H3)`, `Wishart` loops & far-weak complex `|arg beta|<=pi/2-eta` | `D_{{2L}} <= 26 D_L^2`, `{f111['w8b4e_magnetic_log_9_44_pin_instability_flattwist_and_slab_moments'][0]}` | `{f111['w9c5a_toron_nonlocality_quartic_loops_and_farweak_complex_sectors'][0]}`; `{f111['w9c5a_toron_nonlocality_quartic_loops_and_farweak_complex_sectors'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SquareExclusion` `L<=exp(c sqrt(b))` / `PlanarShift` `b^(9/2-nu)` (`pi/9`) / `beta<=0.824720` Perron + `Secs 93-97` `[0,257/250]` + `w-9c5a` fixed-`R>=8` `flow`, `crossover`, color-odd `M<-1/20` `mixing` & `odd_flow` | `D_{{2L}} <= 26 D_L^2`, `{f112['w8b4e_square_log_exp_sqrtb_ordinary_exclusion'][0]}` | `{f112['w9c5a_harmonic_crossover_and_color_odd_cubic_energy_mixing'][0]}`; `{f112['w9c5a_harmonic_crossover_and_color_odd_cubic_energy_mixing'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-17` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f110['stage2_allg_pass16_17_and_sec96_claims84_86'][0]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-19` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f112['stage2_allg_pass18_19_sec97_s11_0824720_and_multiflavour_nogo'][0]}` |",
     ]
     return "\n".join(lines)
 

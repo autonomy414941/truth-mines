@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-111 (`RT-1`..`RT-602`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-112 (`RT-1`..`RT-610`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17879,34 +17879,34 @@ def _load_frontier_foils4():
     import importlib.util
     import pathlib
     try:
-        from ym_redteam_frontier_foils4 import (
-            run_frontier_foils_98 as _f98,
-            run_frontier_foils_99 as _f99,
-            run_frontier_foils_100 as _f100,
-            run_frontier_foils_101 as _f101,
-            run_frontier_foils_102 as _f102,
-            run_frontier_foils_103 as _f103,
-            run_frontier_foils_104 as _f104,
-            run_frontier_foils_105 as _f105,
-            run_frontier_foils_106 as _f106,
-            run_frontier_foils_107 as _f107,
-            run_frontier_foils_108 as _f108,
-            run_frontier_foils_109 as _f109,
-            run_frontier_foils_110 as _f110,
-            run_frontier_foils_111 as _f111,
-        )
-        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108, _f109, _f110, _f111
+        import ym_redteam_frontier_foils4 as _mod4
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
         if spec is None or spec.loader is None:
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108, mod.run_frontier_foils_109, mod.run_frontier_foils_110, mod.run_frontier_foils_111
+        _mod4 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_mod4)
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 113))
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108, run_frontier_foils_109, run_frontier_foils_110, run_frontier_foils_111 = _load_frontier_foils4()
+(
+    run_frontier_foils_98,
+    run_frontier_foils_99,
+    run_frontier_foils_100,
+    run_frontier_foils_101,
+    run_frontier_foils_102,
+    run_frontier_foils_103,
+    run_frontier_foils_104,
+    run_frontier_foils_105,
+    run_frontier_foils_106,
+    run_frontier_foils_107,
+    run_frontier_foils_108,
+    run_frontier_foils_109,
+    run_frontier_foils_110,
+    run_frontier_foils_111,
+    run_frontier_foils_112,
+) = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19715,12 +19715,23 @@ def run_full_redteam_suite() -> Dict[str, object]:
         and foil111["rt596_w8b4e_flattwist_heat_convexity_twist_profile_and_slab_moments"]["doubled_and_convexity_slopes"] == ["-3/4", "9/4", "-3"]
         and foil111["rt597_w9c5a_toron_nonlocality_soft_flux_and_allorder_quartic_loops"]["wishart_m123_and_c123"] == [[72, 9504, 2004480], [72, 4320, 698112]]
         and foil111["rt598_w9c5a_torus_chart_law_and_marginal_farweak_sectors"]["cutoff_rat_const_and_m4_tail"] == [-4, "9/2"]
-        and foil111["rt599_to_rt602_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+        and foil111["rt599_w8b4e_planar_shift_five_halves_and_w9c5a_fixed_side_flow"]["planar_shift_300_schedules_and_sector_pi_9"] == [True, "5/2", "9/2", "pi/9"]
+        and foil111["rt600_to_rt602_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
     ):
         raise RuntimeError("Foil 111 suite assertion failed")
 
+    foil112 = run_frontier_foils_112()
+    if not (
+        foil112["rt603_w8b4e_planar_metric_square_budget_and_exp_sqrtb_exclusion"]["gram7_lb_vs_ub_and_gram6_foil"] == ["49/3", "3241/200", 12]
+        and foil112["rt604_w9c5a_harmonic_crossover_and_color_odd_cubic_mixing"]["corners_4000_4444_and_m_strict_upper"] == [-32, 1536, "-1/20"]
+        and foil112["rt605_stage2_allg_pass18_19_and_core_vmf_s3"]["racah_speiser_m4_f4_e6_e7_e8"] == [5, "9/8", 4, 5]
+        and foil112["rt606_sec97_claims87_89_s11_angular_0824720_perron_and_multiflavour"]["s11_p_taylor_w0_to_w3_and_norm"] == [["0", "0", "15", "15/4"], 1]
+        and foil112["rt607_to_rt610_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 112 suite assertion failed")
+
     return {
-        "status": "ALL_111_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_112_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19833,12 +19844,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95_audit": foil109,
         "foil110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96_audit": foil110,
         "foil111_magnetic_log_9_44_flattwist_slab_moments_toron_quartic_loops_and_farweak_sectors_audit": foil111,
+        "foil112_square_log_exp_sqrtb_exclusion_harmonic_crossover_color_odd_mixing_and_allg_19_audit": foil112,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil111-only" in sys.argv[1:]:
+    if "--foil112-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_112_VERIFIED", "foil112": run_frontier_foils_112()}, indent=2))
+    elif "--foil111-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_111_VERIFIED", "foil111": run_frontier_foils_111()}, indent=2))
     elif "--foil110-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_110_VERIFIED", "foil110": run_frontier_foils_110()}, indent=2))
