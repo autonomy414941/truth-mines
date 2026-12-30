@@ -3,10 +3,9 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.DualPositiveZeroModeShift4
 public import TruthMines.Results.GL4BeyondEndoscopy.FiniteRectangleResidue4
-public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.Topology.MetricSpace.Thickening
 public import TruthMines.Core.Combinatorics.GaussianBinomial
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 
 /-! # Analytic regularization of the genuine dual integrand near its central pole -/
 
@@ -18,7 +17,7 @@ open scoped Classical BigOperators Topology
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 open TruthMines.Core.NumberTheory.Analytic (continuous_zetaMulSubOne differentiable_zetaMulSubOne
-  poleFreeLFunction_ne_zero_of_one_le_re zetaMulSubOne zetaMulSubOne_eq_of_ne zetaMulSubOne_one)
+  poleFreeLFunction_ne_zero_of_one_le_re zetaMulSubOne)
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 

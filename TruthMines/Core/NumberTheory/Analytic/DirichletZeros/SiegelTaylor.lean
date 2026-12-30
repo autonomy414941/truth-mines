@@ -2,7 +2,7 @@ module
 
 public import Mathlib.NumberTheory.LSeries.Positivity
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.RemovableSingularity

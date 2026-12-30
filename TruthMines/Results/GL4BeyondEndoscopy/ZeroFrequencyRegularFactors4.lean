@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticAveragedZeroMode4
 public import TruthMines.Results.GL4BeyondEndoscopy.MellinKernelDecay4
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # The exact analytic arithmetic and Gamma factors at the dual central pole

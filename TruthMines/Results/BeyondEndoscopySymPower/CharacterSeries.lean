@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopySymPower.BasicFunction
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.LSeries.Convolution

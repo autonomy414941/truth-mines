@@ -4,7 +4,7 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.ZeroModeVerticalGrowth4
 public import TruthMines.Results.GL4BeyondEndoscopy.ZeroFrequencyCentralCoefficients4
 public import TruthMines.Core.Combinatorics.GaussianBinomial
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 
 /-! # Canonical analytic pole products for the exact arithmetic mean -/
 
