@@ -14,9 +14,11 @@ of the zero germ is ignored in inequalities.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] [Sampling]
@@ -37,7 +39,7 @@ theorem rate_limit (v : Place K) (hx : Moderate x) :
       div_le_iff₀ hn', show C = _ from rfl, div_mul_eq_mul_div, le_div_iff₀' v.weight_pos,
       ← abs_of_pos v.weight_pos, ← abs_mul, abs_le]
     exact ⟨(neg_le_neg hn).trans h₁, h₂.trans hn⟩
-  obtain ⟨a,_,ha⟩ := isCompact_Icc.ultrafilter_le_nhds (Sampling.filter.map f)
+  obtain ⟨a,_,ha⟩ := isCompact_Icc.ultrafilter_le_nhds (TruthMines.Core.Combinatorics.Words.Sampling.filter.map f)
     (s := Set.Icc (-C) C) (by rw [Ultrafilter.coe_map,le_principal_iff]; exact hh)
   have ht : Tendsto f along (𝓝 a) := by
     rw [Ultrafilter.coe_map] at ha

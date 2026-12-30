@@ -15,6 +15,8 @@ along the sampling, provided that multiple is a real period.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods Matrix Core.NumberTheory.Transcendence.CurvePeriods

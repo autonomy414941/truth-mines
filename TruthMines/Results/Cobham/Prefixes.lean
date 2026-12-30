@@ -16,7 +16,8 @@ noncomputable section
 
 namespace TruthMines.Cobham.Morphism
 
-open MahlerPeriods Filter Finset
+open Filter Finset
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
 variable {A B K : Type} [Fintype A] {σ : A → List A} {a : A} {code : A → B} {d : ℕ → B}

@@ -13,6 +13,10 @@ the finite tables. The positions themselves are free to vary.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods.Digits
 
 open Filter
@@ -65,7 +69,7 @@ private theorem read_steps (hb : 1 < b)
 of coordinates. Complexity is only required at one length per word. -/
 theorem read_tail (F : IntermediateField ℚ ℂ) (hb : 1 < b) (h : ∀ᶠ n in along, complexity b (y n) (4 * n) ≤ K * n)
     (start : ℕ → ℕ) :
-    ∃ z : Channels b K → ℕ → ℚ, (∀ c, Controlled (z c)) ∧ ∀ w : ℝ,
+    ∃ z : Channels b K → ℕ → ℚ, (∀ c, LinearHeight (z c)) ∧ ∀ w : ℝ,
       ∃ u ∈ level F z 1 * shifts F {⟨b, hb⟩}, (fun n => (rest b (y n) (start n) : ℂ)) - u ∈
         growth (-w) := by
   have h₀ (n : ℕ) : ∃ (z : Channels b K → ℚ) (P : ℕ → Prop),

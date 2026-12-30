@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 open Core.Combinatorics.Words BetaExpansions

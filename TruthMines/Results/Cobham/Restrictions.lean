@@ -15,9 +15,12 @@ even though the threshold varies continuously.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.Cobham
 
-open Core.NumberTheory Arith MahlerPeriods Filter Real
+open Core.NumberTheory Arith Filter Real
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
 variable {K I J : Type} [Field K] [NumberField K] [Algebra K ℂ]

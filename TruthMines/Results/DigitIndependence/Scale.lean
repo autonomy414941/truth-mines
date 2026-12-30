@@ -14,15 +14,19 @@ multiplicative constants.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 variable [Sampling]
 
 def samplingScale : ExpScale ℕ :=
-  ⟨Sampling.filter, fun n => n, scale_tendsto⟩
+  ⟨TruthMines.Core.Combinatorics.Words.Sampling.filter, fun n => n, scale_tendsto⟩
 
 abbrev Limit := samplingScale.Residue ℝ
 abbrev MildSeq := samplingScale.mildRing ℝ

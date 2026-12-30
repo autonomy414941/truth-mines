@@ -16,9 +16,11 @@ There is no bound on factor complexity in this argument.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Morphism BetaExpansions Filter
+open Core.NumberTheory Arith Cobham Morphism BetaExpansions Filter
 
 variable {K A : Type} [Field K] [NumberField K] [Fintype A]
   {v w : Place K} {y : ℕ → K} {r t : ℤ → K} {d : ℕ → ℤ}

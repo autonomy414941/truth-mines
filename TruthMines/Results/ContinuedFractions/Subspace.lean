@@ -17,6 +17,8 @@ over all integer vectors of exponential height along the sampling.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods Matrix Core.NumberTheory.Transcendence CurvePeriods

@@ -16,9 +16,13 @@ exponentially large conjugate, even if the original orbit is bounded.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}

@@ -18,6 +18,8 @@ of the tails multiplied by two convergent errors.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Matrix MahlerPeriods Core.Combinatorics.Words

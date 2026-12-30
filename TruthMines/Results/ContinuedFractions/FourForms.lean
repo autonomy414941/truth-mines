@@ -12,6 +12,8 @@ import Mathlib.Tactic.Linarith
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Matrix

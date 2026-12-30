@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Subspace
-public import TruthMines.Results.MahlerPeriods.Growth
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+public import Mathlib.Order.Filter.Germ.Basic
 
 /-!
 # Sequences over a number field
@@ -18,7 +19,8 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods LacunarySeries Filter
+open LacunarySeries Filter
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
 variable {K I : Type} [Field K] [Sampling]
@@ -34,7 +36,7 @@ theorem atScale_eq {x y : ℕ → K} : atScale x = atScale y ↔ x =ᶠ[along] y
 theorem escapes [Fintype I] {x : I → ℕ → K} (hx : LinearIndependent K (atScale ∘ x)) :
     Escapes K (fun n i => x i n) along := by
   intro W hW
-  apply (Ultrafilter.eventually_not (f := Sampling.filter)).mpr
+  apply (Ultrafilter.eventually_not (f := TruthMines.Core.Combinatorics.Words.Sampling.filter)).mpr
   intro h
   obtain ⟨f, hf, hker⟩ := W.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hW)
   let e := Pi.basisFun K I

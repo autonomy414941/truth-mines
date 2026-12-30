@@ -13,6 +13,8 @@ lists of coordinates and take the largest of the bounds.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence
@@ -24,7 +26,7 @@ rational coordinates of at most exponential height, allowing arbitrary
 shifts in a fixed finite set of bases. All precisions use the same
 coefficient field F, by default the algebraic numbers. -/
 def Representable (a : ℂ) (F : IntermediateField ℚ ℂ := qbar) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
+  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, LinearHeight (x i)) ∧
     ∃ B k, ShiftApprox F B x k a
 
 variable {F : IntermediateField ℚ ℂ} {a b : ℂ} {I : Type} [Fintype I] {y : I → ℂ}
@@ -33,7 +35,7 @@ theorem Representable.of_field (a : F) : Representable a F :=
   ⟨Empty, inferInstance, Empty.elim, fun i => i.elim, ∅, 0, ShiftApprox.algebraic _ a⟩
 
 private theorem combine (ha : Representable a F) (hb : Representable b F) :
-    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
+    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, LinearHeight (x i)) ∧
       ∃ B k l, ShiftApprox F B x k a ∧ ShiftApprox F B x l b := by
   obtain ⟨ι, _, x, hx, B, k, hk⟩ := ha
   obtain ⟨κ, _, z, hz, C, l, hl⟩ := hb
@@ -67,7 +69,7 @@ def represented : Subalgebra qbar ℂ where
   one_mem' := Representable.of_field (F := qbar) 1
 
 private theorem common_data (h : ∀ i, Representable (y i) F) :
-    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
+    ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, LinearHeight (x i)) ∧
       ∃ B d, ∀ i, ShiftApprox F B x d (y i) := by
   unfold Representable at h
   choose ι fi x hx B k ha using h

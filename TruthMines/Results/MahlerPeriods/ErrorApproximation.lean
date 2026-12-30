@@ -14,6 +14,10 @@ of n, the discrepancies cost a bounded number of variable shifts.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods.Digits
 
 open Filter Finset Core.NumberTheory.Transcendence
@@ -40,7 +44,7 @@ private theorem correct_tail (F : IntermediateField ℚ ℂ) (hb : 1 < b)
 
 omit [Sampling] in
 private theorem tail_code (hb : 1 < b) (x : ℝ) :
-    Controlled (fun n => (code b x n 0 : ℚ)) := by
+    LinearHeight (fun n => (code b x n 0 : ℚ)) := by
   apply controlled_of_sized (C := 1) hb
   intro n
   exact Sized.code hb x 0 (by simp)
@@ -52,7 +56,7 @@ private theorem read_with_errors (F : IntermediateField ℚ ℂ) (hb : 1 < b)
   obtain ⟨z, hz, hr⟩ := read_tail F hb hc id
   let a : Option (Channels b K) → ℕ → ℚ := fun c =>
     c.elim (fun n => (code b x n 0 : ℚ)) z
-  have ha : ∀ c, Controlled (a c) := by
+  have ha : ∀ c, LinearHeight (a c) := by
     rintro (_ | c)
     · exact tail_code hb x
     · exact hz c

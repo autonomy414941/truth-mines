@@ -15,7 +15,8 @@ noncomputable section
 
 namespace TruthMines.Cobham.Affine
 
-open Core.NumberTheory Arith MahlerPeriods Filter Finset
+open Core.NumberTheory Arith Filter Finset
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 variable {A X K : Type} [Field K] [NumberField K] [Sampling]
 

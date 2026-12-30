@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.Cobham.Transfer
-import TruthMines.Results.MahlerPeriods.Taylor
 
 /-!
 # Approximation by a fixed finite collection of blocks
@@ -14,9 +13,12 @@ are stable under addition, multiplication and forming finite tuples.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.Cobham
 
-open MahlerPeriods Filter
+open Filter
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Topology Classical
 
 variable (K : Type) [Field K] [NumberField K] [Algebra K ℂ] [Sampling]

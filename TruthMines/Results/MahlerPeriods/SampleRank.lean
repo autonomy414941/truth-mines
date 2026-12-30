@@ -16,6 +16,8 @@ elimination more than pays for a coordinate left unchanged.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Filter Module Core.NumberTheory.Transcendence

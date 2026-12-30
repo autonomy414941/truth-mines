@@ -15,6 +15,8 @@ number of selected exponents is large.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions.TraceScale
 
 open Filter MahlerPeriods Finset

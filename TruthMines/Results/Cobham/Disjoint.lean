@@ -16,7 +16,8 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory.Transcendence CurvePeriods
-open MahlerPeriods Module IntermediateField
+open Module IntermediateField
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 variable (K : IntermediateField ℚ ℂ) [NumberField K] [Sampling]
 

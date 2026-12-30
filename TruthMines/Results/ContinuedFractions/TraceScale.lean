@@ -14,6 +14,10 @@ share a denominator. Its inverse is a parameter of filtered degree zero.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.ContinuedFractions
 
 open MahlerPeriods Filter
@@ -36,7 +40,8 @@ def length (n : ℕ) := (P.period n).m
 
 def entry (s : ℕ → ℕ) (n : ℕ) := (P.period n).ratio (s n)
 
-theorem controlled : Controlled P.clock := by
+theorem controlled : LinearHeight P.clock := by
+  apply linearHeight_iff_representatives.mpr
   refine ⟨P.cost, P.nonneg, fun _ => 1, fun n => (P.period n).den, ?_⟩
   filter_upwards [P.upper] with n hn
   have hd := (P.period n).den_pos

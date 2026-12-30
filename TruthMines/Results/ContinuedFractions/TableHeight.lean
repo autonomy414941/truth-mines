@@ -10,12 +10,16 @@ import Mathlib.Tactic.FinCases
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.ContinuedFractions
 
 open MahlerPeriods Filter Matrix
 
 private def BoundedHeight (M : ℕ → Mat ℚ) : Prop :=
-  ∀ r s, Controlled fun n => M n r s
+  ∀ r s, LinearHeight fun n => M n r s
 
 namespace BoundedHeight
 
@@ -24,7 +28,7 @@ variable {M N : ℕ → Mat ℚ} {u : ℕ → ℚ}
 private theorem sub (h : BoundedHeight M) (g : BoundedHeight N) :
     BoundedHeight fun n => M n - N n := fun i j => (h i j).sub (g i j)
 
-private theorem smul (hu : Controlled u) (h : BoundedHeight M) :
+private theorem smul (hu : LinearHeight u) (h : BoundedHeight M) :
     BoundedHeight fun n => u n • M n := fun i j => hu.mul (h i j)
 
 private theorem mul (h : BoundedHeight M) (g : BoundedHeight N) :
@@ -33,7 +37,7 @@ private theorem mul (h : BoundedHeight M) (g : BoundedHeight N) :
   simp only [Matrix.mul_apply, Fin.sum_univ_two]
   exact ((h i 0).mul (g 0 j)).add ((h i 1).mul (g 1 j))
 
-private theorem det (h : BoundedHeight M) : Controlled fun n => (M n).det := by
+private theorem det (h : BoundedHeight M) : LinearHeight fun n => (M n).det := by
   simp only [det_fin_two]
   exact ((h 0 0).mul (h 1 1)).sub ((h 0 1).mul (h 1 0))
 
@@ -61,31 +65,31 @@ private theorem piece_height (t : Part) : BoundedHeight fun n => (J n).piece t :
   have hm : BoundedHeight fun n => (J n).run.period.full := by
     simp only [Jump.full]
     exact hd.product_controlled _ _ (fun n => (J n).run.upper)
-  have ht : Controlled fun n => (J n).run.period.invDen := (traces hd J).controlled
+  have ht : LinearHeight fun n => (J n).run.period.invDen := (traces hd J).controlled
   have hn := norm_height hd J
   have he := (hm.adj.mul hn).smul ht
   cases t with
   | fixed =>
-    exact (hn.sub he).smul ((Controlled.const 1).sub
-      (((Controlled.const 4).mul hm.det).mul ht.square))
+    exact (hn.sub he).smul ((LinearHeight.const 1).sub
+      (((LinearHeight.const 4).mul hm.det).mul ht.square))
   | first =>
-    exact he.sub (hn.smul (((Controlled.const 2).mul hm.det).mul ht.square))
-  | second => exact (hn.sub (he.smul (Controlled.const 2))).smul ht
+    exact he.sub (hn.smul (((LinearHeight.const 2).mul hm.det).mul ht.square))
+  | second => exact (hn.sub (he.smul (LinearHeight.const 2))).smul ht
 
 def term (t : Part) (s : Slot) (n : ℕ) := (J n).entry (zoom n) t s
 
-theorem term_controlled (t : Part) (s : Slot) : Controlled (term J t s) := by
-  have hc : Controlled fun n => (J n).c := hd.center_controlled _
-  have hc' : Controlled fun n => (J n).c' := hd.center_controlled _
-  have hD : Controlled fun n => (J n).divisor :=
-    (Controlled.const 1).add (((norm_height hd J) 0 1).mul hc')
+theorem term_controlled (t : Part) (s : Slot) : LinearHeight (term J t s) := by
+  have hc : LinearHeight fun n => (J n).c := hd.center_controlled _
+  have hc' : LinearHeight fun n => (J n).c' := hd.center_controlled _
+  have hD : LinearHeight fun n => (J n).divisor :=
+    (LinearHeight.const 1).add (((norm_height hd J) 0 1).mul hc')
   have hp := piece_height hd J t
   have hr (k : Fin 2) := (hp 1 k).sub (hc.mul (hp 0 k))
   cases s with
   | constant => exact (zoom_controlled.mul ((hr 0).add ((hr 1).mul hc'))).div hD
   | next => exact (hr 1).div hD
   | self =>
-    exact (((Controlled.const t.weight).mul hD).sub ((hp 0 0).add ((hp 0 1).mul hc'))).div hD
+    exact (((LinearHeight.const t.weight).mul hD).sub ((hp 0 0).add ((hp 0 1).mul hc'))).div hD
   | both => exact ((hp 0 1).neg.div zoom_controlled).div hD
 
 theorem term_small [Sampling] (t : Part) (s : Slot) :
