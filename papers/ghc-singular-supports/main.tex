@@ -1,0 +1,820 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Parity and necessary singularities of supports in geometric coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Singularities of supports}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Parity and necessary singularities of supports\\[4pt]in geometric coniveau}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\newcommand{\IH}{\mathrm{IH}}
+\newcommand{\HQ}{\overline H}
+\newcommand{\om}{\omega}
+\newcommand{\sz}{\mathcal S}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\hyperH}{\mathbb H}
+\newcommand{\hc}{\mathcal H}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\DE}{\mathcal D}
+\newcommand{\EE}{\mathcal E}
+
+\begin{abstract}
+We study the singularities required of a support for
+primitive middle cohomology. Let $X$ be a smooth complex
+projective complete intersection of dimension $m$, and $Z$
+an integral subvariety of odd codimension $c$ with
+$w=m-2c>0$. We prove that the pure quotient of $H^w(Z)$
+is ambient. Consequently any primitive contribution from
+a resolution in this degree is detected by the exceptional
+cohomology modulo the singular locus. If a Cohen--Macaulay
+support contributes to the extreme type $(m-c,c)$,
+its nonrational locus has dimension at least $c-1$.
+At equality we detect a simple primitive substructure
+with that extreme type on a single component of an
+exceptional fiber over a general point. Cone sections
+give equality, and smooth Segre varieties in quadrics
+show why parity matters.
+\end{abstract}
+
+\section{Results}
+
+All varieties are over $\C$ and cohomology without a
+coefficient sheaf is rational Betti cohomology. For a
+projective variety write
+\[
+          \HQ^j(Z)=\Gr^W_j H^j(Z)=H^j(Z)/W_{j-1}.
+\]
+On an integral projective variety this is the common
+image in intersection cohomology or in the cohomology
+of a resolution \cite{Web}. By \emph{ambient} we mean
+spanned by the appropriate hyperplane power in even
+degree and zero in odd degree.
+
+Let $X$ be a smooth complete intersection of dimension $m$
+in projective space, $h$ its hyperplane class and $P_X$
+its primitive middle cohomology. Write $\pr_P$ for the
+primitive projection. Fix an integral closed subvariety
+$i:Z\hookrightarrow X$ of codimension $c\ge1$, a projective
+resolution $\pi:Y\to Z$ isomorphic over the smooth locus,
+and $f=i\pi$. Set
+\[
+     k=\dim Z=m-c,\qquad w=m-2c=k-c>0,\qquad
+     e=\deg Z/\deg X.
+\]
+Use $G:H^j(Z)\to H^{j+2c}(X)$ for the pushforward
+by cap product with $[Z]$ followed by duality on $X$,
+so $G=f_*\pi^*$. We suppress Tate twists on maps when
+the degree shift is displayed.
+
+\begin{thm}[Parity]\label{t:par}
+For $0\le j\le w$, $G$ induces an injection on
+$\HQ^j(Z)$. This space is ambient when $j<w$, and
+also when $j=w$ and $c$ is odd. At $j=w$ its orthogonal
+complement to the ambient part, for the intersection form
+with $h^c$, embeds after twist $(-c)$ in $P_X$. With
+the Hodge--Riemann signs the form changes by
+$(-1)^c e$. For every even $c\ge2$ a smooth example
+has a nonzero complement.
+\end{thm}
+
+Put $S=Z_{\mathrm{sing}}$ and $B=(\pi^{-1}S)_{\mathrm{red}}$.
+Use the rational Hodge structure
+\[
+          T_Z=\HQ^w(B)/\im\bigl(\HQ^w(S)\to\HQ^w(B)\bigr).
+\]
+The coherent invariant needed below is
+\[
+       \QQ_Z=\om_Z/\pi_*\om_Y ,
+\]
+where $\om_Z$ is the canonical sheaf, also when $Z$ is
+not Cohen--Macaulay. The quotient uses the trace.
+For a Cohen--Macaulay variety its support is precisely the
+locus of nonrational singularities, counting nonnormal
+points as nonrational.
+
+\begin{thm}[Necessary singularities]\label{t:nec}
+Suppose $c$ is odd. Put $U_Z=\pr_P f_*H^w(Y)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $U_Z(c)$ is isomorphic to a sub-Hodge structure
+of $T_Z$. In fact $\pr_P f_*$ factors through the image
+of restriction to $T_Z$.
+\item With $g_Z=h^{m-c,c}(U_Z)$ one has
+\begin{equation}\label{e:q}
+         g_Z\le h^{w,0}(Y)
+                  \le h^{c-1}(Z,\QQ_Z)
+\end{equation}
+if $Z$ satisfies Serre's condition $S_{w+2}$. For general
+$Z$ there is a version with additional deficiency sheaves
+in Theorem~\ref{t:duality}.
+In particular if $Z$ is Cohen--Macaulay and $g_Z>0$,
+the nonrational locus has dimension at least $c-1$.
+\item Assume $S_{w+2}$ and $\dim\supp\QQ_Z=c-1$,
+for instance the Cohen--Macaulay equality case. Let $P\subset U_Z$ be any simple rational
+Hodge substructure with $h^{m-c,c}(P)>0$. There is an
+irreducible component of $\supp\QQ_Z$ of dimension
+$c-1$ such that over a general point $z$ some component
+of $(\pi^{-1}z)_{\mathrm{red}}$ has dimension $w$ and
+a smooth projective resolution $D$ with
+\begin{equation}\label{e:fib}
+                      P(c)\lhook\joinrel\longrightarrow
+                                            H^w(D)
+\end{equation}
+as rational Hodge structures. The injection is induced
+on a Hodge lift to $Y$ by restriction.
+\end{enumerate}
+\end{thm}
+
+The statement concerns actual supports in Grothendieck's
+corrected generalized Hodge conjecture \cite{Gro}. For
+a smooth projective variety $N^c H^m$ consists of classes
+vanishing off a closed subset of codimension at least $c$.
+The conjecture identifies it with $M^c H^m$, the largest
+rational Hodge substructure with both indices at least $c$.
+For simple $P_X$ with $h^{m-c,c}(P_X)>0$ and
+$P_X\subset M^c$, a proposed support of codimension at least $c$ for even one nonzero
+primitive rational class must contain a dimension-$k$
+component $Z$ to which the theorem applies with $U_Z=P_X$.
+Indeed the Gysin description of coniveau by resolutions
+\cite[Corollary 8.2.8]{Del} and simplicity give a component
+surjecting after projection. Higher codimension is impossible
+by the indicated extreme type. In codimension $c$ this
+argument uses a resolution with the usual lower-dimensional
+correction terms, which also cannot give the extreme type.
+
+For smooth $Z$ in this setup Theorem~\ref{t:par}
+includes the classical Barth cohomology range through
+$2k-N$ in $\PP^N$ \cite[Section 2.1]{Bar}.
+For a hypersurface $X$ we have $2k-N=w-1$. The odd
+codimension statement reaches one further degree and
+uses the ambient hypersurface. In codimension one
+the ambient result also follows by ordinary weak
+Lefschetz for an ample divisor. The point here is
+the parity argument on the singular support, its
+effect on the resolution and the minimal-dimensional
+nonrational locus. For the general comparison of canonical
+and Grauert--Riemenschneider sheaves see
+\cite[Section 6]{dFD}. We make no priority claim.
+
+\section{A sign on the pure quotient}
+
+\begin{lem}\label{l:cap}
+Write $l=i^*h$. In ordinary cohomology of $Z$, for $x$
+of any degree,
+\[
+                    i^*Gx=e\,l^c x.
+\]
+For $x,y$ of degree $w$ we have
+\begin{equation}\label{e:int}
+                  \int_X Gx\,Gy=e\int_Z l^c x y .
+\end{equation}
+\end{lem}
+\begin{proof}
+As $2c<m$, weak Lefschetz and degree give
+$[Z]_X=e h^c$ in $H^{2c}(X)$. For the first identity
+one need not assume a smooth or regular embedding.
+Use a neighborhood $V$ retracting onto $Z$, obtained
+for example by triangulation of the projective pair.
+Extend $x$ there to $\tilde x$. Under Alexander duality
+on $V$ the product of $\tilde x$ with the fundamental
+class of $Z$ in $H_Z^{2c}(V)$ corresponds to capping
+$[Z]$ with $x$. Excision and forgetting supports therefore
+give $Gx$ on $X$. On $V$ the result is $\tilde x$ times
+the restriction of $[Z]_X$, proving the formula by
+restriction to $Z$. The second identity follows by the
+cap product projection formula.
+\end{proof}
+
+We use the following standard facts with the usual
+intersection pairing, normalized on the smooth part.
+The map $\rho_j:H^j(Z)\to\IH^j(Z)$ is a morphism of
+Hodge structures on the pure quotient and its kernel is
+$W_{j-1}$. It commutes with cup product by $l$.
+On the image the intersection pairing is computed by
+ordinary cup product against $[Z]$. Indeed the map from
+the constant sheaf to the intersection complex and
+its dual compose to the fundamental class morphism
+since in top Borel--Moore homology the class is determined
+by the smooth dense open. This also gives the formula with
+insertions of $l$. For the weight and polarization facts
+see \cite[Theorems 1.7--1.8 and Corollary 1.9]{Web},
+\cite[Theorems 2.1.7, 2.2.3 and Section 4.5]{dCM}
+and \cite{Sai}. In particular on primitive intersection
+cohomology in degree $j$ the positive Hermitian convention
+on type $(p,q)$ is
+\begin{equation}\label{e:hr}
+       (-1)^{j(j-1)/2}\,\mathrm i^{\,p-q}
+                  \langle l^{k-j}v,\overline v\rangle .
+\end{equation}
+This is the same convention as on smooth projective
+varieties, with the indicated fundamental class.
+
+\begin{proof}[Proof of Theorem~\ref{t:par}]
+The kernel $W_{j-1}$ of pullback to $Y$ is killed by $G$.
+If $Gx=0$, Lemma~\ref{l:cap} gives $l^c\rho_j x=0$.
+Since $j+c\le k$, intersection hard Lefschetz gives
+$\rho_j x=0$. For $j<w$ the target $H^{j+2c}(X)$ is
+ambient, and all its powers in the indicated range come
+from $Z$ up to nonzero scalars. This proves the assertion
+in lower degrees.
+
+At $j=w$ the ambient part in $\HQ^w(Z)$ is nondegenerate
+when present, since $\int_Z l^k>0$. Its orthogonal
+complement maps by $G$ to $P_X$, by the projection
+formula and weak Lefschetz on $X$. For a class $x$ in
+this complement, $hGx=0$. Lemma~\ref{l:cap} now gives
+$l^{c+1}\rho_w x=0$, exactly primitivity on $Z$.
+Take a nonzero Hodge component of type $(p,q)$.
+Its image has type $(p+c,q+c)$, so the power of
+$\mathrm i$ in \eqref{e:hr} is unchanged. By
+\eqref{e:int} the ratio of the signed forms is
+\[
+       e(-1)^{\{m(m-1)-w(w-1)\}/2}
+            =e(-1)^{c(2w+2c-1)}=e(-1)^c .
+\]
+Positivity on both sides forces $c$ even.
+
+For sharpness when $c\ge2$ is even, take coordinates
+$(x,y)$ in two blocks of length $c+2$ and a nonsingular
+skew matrix $J$ of that size. In $\PP^{2c+3}$ the quadric
+$x^tJy=0$ is smooth and contains
+\[
+        \PP^1\times\PP^{c+1}
+                 \longrightarrow \PP^{2c+3},\qquad
+                 ([s:t],[u])\longmapsto[su:tu].
+\]
+The Segre image has codimension $c$ in the quadric and
+$w=2$. Its second Betti number is two. This proves
+sharpness of the ambient assertion. The extra class
+in this example is algebraic.
+\end{proof}
+
+\begin{rem}
+For just the extreme type one can avoid intersection
+cohomology. A descending $(w,0)$ class is pulled to a
+holomorphic $w$-form on $Y$. Its signed norm with
+$(f^*h)^c$ is strictly positive when the form is nonzero,
+by integration on the open set of immersion with the
+pullback Fubini--Study form. Its pushforward is primitive
+by type and weak Lefschetz. Formula \eqref{e:int} gives
+the same obstruction for odd $c$. The pure-quotient
+argument handles all the other types as well.
+\end{rem}
+
+\section{Exceptional contributions}
+
+For a resolution square, cohomological descent gives
+\[
+ H^w(Z)\longrightarrow H^w(Y)\oplus H^w(S)
+     \longrightarrow H^w(B)\longrightarrow H^{w+1}(Z),
+\]
+exact as mixed Hodge structures \cite[Sections 7--8]{Del}.
+The middle map is the difference of pullbacks. By
+strictness, the same holds at its middle term after
+taking $\Gr^W_w$. Hence the kernel of
+\[
+                  H^w(Y)\longrightarrow T_Z
+\]
+is $\pi^*\HQ^w(Z)$. When $c$ is odd, this kernel is
+ambient by Theorem~\ref{t:par}. Its pushforward has zero
+primitive projection. Thus the map to $U_Z$ factors
+through the indicated image, and polarizable
+semisimplicity gives Theorem~\ref{t:nec}(a).
+
+There is a useful strengthening before taking dimensions.
+For $1\le j<w$ and for $j=w$ if $c$ is odd,
+\begin{equation}\label{e:O}
+             H^j(Z,\OO_Z)\longrightarrow H^j(Y,\OO_Y)
+                              \quad\text{is zero}.
+\end{equation}
+Indeed for proper varieties the natural map
+$\OO_Z\to\underline\Omega_Z^0$ to the degree-zero
+Du Bois complex is functorial, is a quasi-isomorphism
+on a smooth variety and gives a factorization through
+\[
+    \hyperH^j(Z,\underline\Omega_Z^0)=\Gr_F^0 H^j(Z,\C)
+\]
+for the map to the smooth resolution
+\cite[Theorem 4.2]{KS}. The image in the pure target
+is computed by $\HQ^j(Z)$ by strictness for both
+filtrations. That image has no $(0,j)$ part by
+Theorem~\ref{t:par}. In particular \eqref{e:O} needs
+no Du Bois assumption on the singularities.
+
+\section{Bounds from the dualizing complex}
+
+Normalize the dualizing complex $\om_Z^\bullet$ in
+degrees $[-k,0]$ and put
+\[
+     \om_Z=\hc^{-k}(\om_Z^\bullet),\qquad
+     \DE_r=\hc^{-k+r}(\om_Z^\bullet)\quad(r>0).
+\]
+We use coherent cohomology for these sheaves.
+
+\begin{thm}\label{t:duality}
+Let $1\le j<w$, or $j=w$ with $c$ odd. Write $a=k-j$.
+Then
+\begin{equation}\label{e:coh}
+ h^{j,0}(Y)\ \le\
+ h^{a-1}(Z,\QQ_Z)
+       +\sum_{r=1}^{a-1} h^{a-1-r}(Z,\DE_r).
+\end{equation}
+If $Z$ satisfies $S_{j+2}$, every term in the sum is zero.
+\end{thm}
+\begin{proof}
+By Grauert--Riemenschneider vanishing and duality,
+the trace has the form
+\[
+       \pi_*\om_Y[k]\longrightarrow\om_Z^\bullet.
+\]
+On the bottom sheaf it is injective, since it is an
+isomorphism generically and the source is torsion free.
+Its cone $\EE$ has bottom sheaf $\QQ_Z$ in degree $-k$
+and the $\DE_r$ above it. By proper duality the map
+\[
+       H^{a}(Y,\om_Y)
+                    \longrightarrow \hyperH^{-j}(Z,\om_Z^\bullet)
+\]
+is dual to \eqref{e:O}, hence zero. Consequently
+$\hyperH^{-j-1}(Z,\EE)$ surjects onto the first space.
+The cohomology-sheaf spectral sequence and Serre duality
+give \eqref{e:coh}.
+
+At a point of codimension $b$ the stalk of $\DE_r$
+is governed by local cohomology in degree $b-r$
+by local duality, accounting for the dimension shift
+in the normalized complex. If it is nonzero with $r>0$
+and $S_{j+2}$ holds, then
+\[
+                   b-r\ \ge\ \min(b,j+2).
+\]
+Thus $b\ge j+2+r$, so $\dim\supp\DE_r\le a-2-r$.
+Cohomological dimension gives the vanishing asserted.
+\end{proof}
+
+For the canonical sheaf, trace and duality used here see
+\cite{Dual,dFD,GR}. At a Cohen--Macaulay point the
+trace is a quasi-isomorphism exactly when
+$\pi_*\om_Y=\om_Z$ locally. By biduality this is
+equivalent to $\OO_Z\to R\pi_*\OO_Y$ being a
+quasi-isomorphism there, which also forces normality.
+This proves the description of $\supp\QQ_Z$ in that
+case.
+
+For $j=w$, $a=c$ and $c$ odd, the map to the extreme
+Hodge component of $U_Z$ is a quotient of $H^{w,0}(Y)$.
+Theorem~\ref{t:duality} therefore proves
+Theorem~\ref{t:nec}(b) including the dimension assertion.
+In particular a support with only rational singularities
+cannot supply any part of the extreme component. This
+last conclusion already follows directly from
+\eqref{e:O}.
+
+\section{Detection on an exceptional fiber}
+
+Assume in this section that $Z$ satisfies $S_{w+2}$ and
+\[
+             \dim\supp\QQ_Z=c-1,\qquad r=k-(c-1)=w+1 .
+\]
+Use duality normalized by
+\[
+         \mathbb D M=R\mathcal Hom_Z(M,\om_Z^\bullet[-k]).
+\]
+For a coherent sheaf of support codimension at least $b$,
+$\hc^q(\mathbb D M)=0$ if $q<b$ by local duality.
+At a point of codimension $l$ the normalized target
+localizes to the local dualizing complex shifted by $[-l]$.
+
+\begin{lem}\label{l:pure}
+The natural map $\OO_Z\to\pi_*\OO_Y$ is an isomorphism
+and
+\[
+ R^j\pi_*\OO_Y=0\quad(0<j<w),\qquad
+ R^w\pi_*\OO_Y\lhook\joinrel\longrightarrow
+                    \hc^{r}(\mathbb D\QQ_Z).
+\]
+The sheaf on the right has no nonzero subsheaf supported
+in dimension less than $c-1$. In the Cohen--Macaulay case
+the injection is an isomorphism onto
+$\mathcal Ext^r_Z(\QQ_Z,\om_Z)$.
+\end{lem}
+\begin{proof}
+With $\EE$ the cone in the proof of
+Theorem~\ref{t:duality}, put $F=\EE[-k]$. Its cohomology
+sheaves are $\QQ_Z$ in degree zero and $\DE_b$ in
+degree $b>0$. The latter are supported in codimension
+at least $w+2+b$ by $S_{w+2}$. Thus
+$\mathbb D(\tau_{\ge1}F)$ has no cohomology below
+$w+2$, by filtering by the cohomology sheaves and
+dualizing $\DE_b[-b]$. It follows that
+$\mathbb DF$ has no cohomology below $r$ and its
+degree-$r$ sheaf injects into $\hc^r(\mathbb D\QQ_Z)$.
+By biduality and proper duality the triangle gives
+\[
+        \mathbb DF\longrightarrow\OO_Z
+              \longrightarrow R\pi_*\OO_Y
+              \longrightarrow(\mathbb DF)[1].
+\]
+Since $r=w+1\ge2$, this proves the assertions on
+the direct images. For Cohen--Macaulay $Z$ there
+are no higher $\DE_b$.
+
+To prove purity localize at any point of codimension
+$l>r$, with local ring $A$, residue field $\kappa$,
+localized target $D_A$ of the normalized duality and
+local module $M$ of $\QQ_Z$. Use the spectral sequence
+\[
+ \Ext^p_A(\kappa,\Ext^q_A(M,D_A))
+       \ \Longrightarrow\
+ \Ext^{p+q}_A(\kappa\otimes_A^{\mathbf L} M,D_A).
+\]
+The term at $(0,r)$ survives since the rows below $r$
+vanish. The abutment is zero in total degree $r$.
+Indeed the homology modules of the derived tensor are
+vector spaces over $\kappa$ in nonpositive cohomological
+degrees, and $R\operatorname{Hom}_A(\kappa,D_A)$ is
+concentrated in degree $l$. Thus the local $\Ext^r$
+has zero socle at this point. This excludes all
+associated points of larger codimension.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:nec}(c)]
+In coherent Leray, all intermediate rows through degree
+$w-1$ vanish by Lemma~\ref{l:pure}, and the row-zero
+edge image in $H^w(Y,\OO_Y)$ is zero by
+\eqref{e:O}. We get an injection
+\begin{equation}\label{e:edge}
+        H^w(Y,\OO_Y)\lhook\joinrel\longrightarrow
+                    H^0(Z,R^w\pi_*\OO_Y).
+\end{equation}
+A nonzero section has support containing a component
+of dimension $c-1$ by the purity just proved. We use
+nonvanishing of the \emph{germ}, not of its value modulo
+the maximal ideal.
+
+Take a Hodge lift $P(c)\subset H^w(Y)$ by polarizable
+semisimplicity. Some nonzero $(0,w)$ class $\alpha$ in
+this lift exists by the extreme type and conjugation.
+View it both in singular cohomology and in
+$H^w(Y,\OO_Y)$. Choose a top-dimensional component on
+which the section in \eqref{e:edge} has nonzero germ
+at general points. For every such $z$ the restriction
+of the singular class to the reduced fiber is nonzero.
+Indeed the natural map $\C_Y\to\OO_{Y^{\rm an}}$ gives a
+commutative square of edge maps. The stalk of
+$R^w\pi^{\rm an}_*\C_Y$ is the cohomology of that fiber
+by proper base change, and analytic coherent direct images
+are the analytifications of the algebraic ones by proper
+comparison. Thus a zero singular restriction would give
+a zero analytic coherent germ, hence a zero algebraic
+germ by faithful flatness. This argument does not require
+coherent base change for the fiber.
+
+The Hodge image from $Y$ in that fiber is pure of weight
+$w$. Pullback to resolutions of its irreducible components
+is injective on the pure quotient \cite{Web}. At least
+one component therefore detects $\alpha$. Such a component
+has dimension at least $w$ by type. On the other hand
+$\pi^{-1}(\supp\QQ_Z)$ is proper closed in $Y$, and
+over a general point of the chosen component all fibers
+there have dimension at most
+\[
+                         k-1-(c-1)=w .
+\]
+Consequently a detecting component has dimension $w$.
+The restriction from the lifted $P(c)$ to its resolution
+is a nonzero rational Hodge map and hence injective by
+simplicity, as asserted.
+\end{proof}
+
+No algebraic correspondence splitting the lift to $Y$
+or reversing \eqref{e:fib} is asserted. The local
+restriction is a necessary condition on the support.
+
+\section{Sharpness and an application}
+
+\subsection{Cone sections}
+
+Fix any $w\ge1$ and odd $c\ge1$, and set $d=w+2$.
+Take $T=(G(z)=0)$ smooth of degree $d$ in $\PP^{w+1}$.
+Use coordinates $x,y,z$ of lengths $c,c,w+2$. In
+$\PP^{w+2c+1}$ take a general hypersurface
+\[
+            X:\quad G(z)+\sum_{i=1}^c y_i A_i(x,y,z)=0
+\]
+with $A_i$ of degree $d-1$. It is smooth outside the
+base locus by Bertini and on the section $Z=(y=0)$
+away from the vertex by smoothness of $T$. At the vertex
+the general $A_i(x,0,0)$ have no common projective zero,
+which gives smoothness there as well. Equivalently one
+can apply Bertini to the system also allowing the
+coefficient of $G$ to vary.
+
+The section $Z$ is the projective cone over $T$ with
+vertex $\PP^{c-1}$. It is an integral Cohen--Macaulay
+hypersurface in its linear span, of dimension $k=w+c$.
+The resolution $Y$ obtained by blowing up the vertex is
+a $\PP^c$-bundle over $T$, and over each point of the
+vertex the exceptional fiber is $T$. If $b:Y\to T$
+is the projection, the cone calculation
+\cite[Proposition 2.1]{Cone} gives
+\[
+                b_* f^* f_* b^*=(1-d)^c
+                     \quad\text{on }P_T .
+\]
+In particular the Gysin image from $Y$ contains a
+primitive copy of $P_T(-c)$ and $g_Z=h^{w,0}(Y)=1$.
+Thus the nonrational locus is the entire vertex by the
+dimension bound. The second inequality of \eqref{e:q}
+is also equality. Indeed the exact sequence of the
+canonical sheaf quotient gives
+\[
+          H^{c-1}(Z,\QQ_Z)\ \simeq\ H^c(Y,\om_Y)
+\]
+because $H^{c-1}(Z,\om_Z)$ and $H^c(Z,\om_Z)$ vanish.
+Dually these are the vanishings in degrees $w+1$ and
+$w$ for $\OO_Z$, from the hypersurface sequence,
+including the top degree if $c=1$ since
+$\om_Z=\OO_Z(-c)$. This example reaches the bound in
+each pair of dimensions under consideration. It does
+not require simplicity of the full $P_X$.
+
+\subsection{Why the other sheaves can matter}
+
+For the coherent argument by itself, a normal variety
+with the vanishing \eqref{e:O} need not satisfy
+\eqref{e:q} if the depth hypothesis is weakened to
+$S_{w+1}$. Here is an abstract example, without an
+embedding assertion for the complete intersection
+problem. For $c\ge3$ take the projective cone with
+point vertex over
+\[
+       T\times\PP^{c-1}\quad\text{embedded by}\quad
+                               \OO(1,1),
+\]
+with $T$ as above. Denote it by $Z'$ and its vertex
+blowup by $Y'$. The section ring is normal and generated
+in degree one, by the corresponding facts for the two
+factors and the section-ring description of the Segre
+embedding. On the base, cohomology of $\OO(a,a)$
+vanishes in degrees $0<i<w$ for all $a\in\Z$ by
+K\"unneth and the hypersurface sequence. Degree $w$
+at $a=0$ is nonzero. The graded local cohomology
+description of a section ring thus gives depth $w+1$
+at the vertex. Elsewhere the cone is smooth.
+The blowup is a projective-line bundle and restricting
+to the exceptional section is an isomorphism on
+$H^w(\OO)$, of dimension one. The restriction of
+the pullback from the cone is zero there since the
+section is contracted. Thus \eqref{e:O} holds at $w$,
+whereas $H^{c-1}(Z',\QQ_{Z'})=0$ by point support.
+The additional terms of \eqref{e:coh} cannot in general
+be discarded on the basis of \eqref{e:O} alone.
+
+\subsection{Numerical tests on a transverse exceptional component}
+
+Let $X$ be a degree-$d$ hypersurface in $\PP^n$ with
+simple primitive cohomology, $n\ge4$, $d\ge3$,
+$c=\lfloor n/d\rfloor$ positive and odd and $w=n-1-2c>0$.
+The primitive Hodge numbers are \cite{Griff}
+\[
+       b_j(n,d)=[t^{(j+1)d-n-1}](1+t+\cdots+t^{d-2})^{n+1}
+                         \quad (0\le j\le n-1).
+\]
+Here $P_X\subset M^c$ and $g=b_c(n,d)>0$. For very
+general $X$ these positive-level primitive groups are
+simple by Picard--Lefschetz monodromy and the very
+general Hodge group, as recalled in \cite{Degree}.
+
+Take a component supporting this primitive group with
+the hypotheses of Theorem~\ref{t:nec}(c). Suppose the
+detecting exceptional component there is itself a smooth
+degree-$a$ hypersurface in $\PP^{w+1}$. This holds, for
+example, if along the chosen general stratum the resolution
+is given by blowing up an ordinary hypersurface singularity
+transverse to that stratum, with smooth projectivized
+tangent cone of degree $a$. In local hypersurface
+coordinates normal to the stratum, the equation of the
+exceptional fiber is exactly the initial form. Its
+smoothness gives smoothness of the strict transform
+along that fiber.
+Since $P_X(c)$ is simple with a $(w,0)$ class it has no
+map to the ambient Tate part. Therefore
+\begin{equation}\label{e:num}
+                   b_{j+c}(n,d)\le b_j(w+1,a)
+                             \qquad (0\le j\le w).
+\end{equation}
+In particular $\binom{a-1}{w+1}\ge g$. The last column
+below is the least $a$ passing all the inequalities.
+\[
+\begin{array}{rrrrrrr}
+\toprule
+ n&d&c&w&g&\dim P_X& a_{\min}\\ \midrule
+ 9&3&3&2&45&342&9\\
+ 10&3&3&3&11&682&7\\
+ 11&3&3&4&1&1366&6\\
+ 15&3&5&4&120&21846&10\\
+ 12&4&3&5&442&398580&12\\
+ 15&5&3&8&3860&858993460&16\\
+ 19&5&3&12&1&219902325556&14\\
+ 18&6&3&11&33630&3178914388020&20\\
+\bottomrule
+\end{array}
+\]
+These are bounds on the exceptional fiber under the
+extra hypotheses, separate from the degree bounds on
+the supporting component in \cite{Degree}. For example
+on the cubic in $\PP^{15}$ a transverse exceptional
+quartic fourfold cannot suffice. Even degree nine
+fails the extreme test since $\binom85=56<120$.
+Passing the tests does not produce an embedding of
+Hodge structures or a support. The accompanying
+\texttt{check\_fibers.py} computes the table, checks
+the rank formula and tests the parity identities.
+The geometric assertions are written proofs without
+machine verification.
+
+\small
+\begin{thebibliography}{99}
+\raggedright\setlength{\itemsep}{2pt}
+\bibitem{Bar} T. Bauer, K. Hulek, S. Rams, A. Sarti and
+T. Szemberg, \emph{Wolf Barth (1942--2016)}, Section 2.1.
+\arx{1704.07446}.
+\bibitem{dCM} M. A. A. de Cataldo and L. Migliorini,
+\emph{The Hodge theory of algebraic maps}, \arx{math/0306030}.
+\bibitem{dFD} T. de Fernex and R. Docampo,
+\emph{Jacobian discrepancies and rational singularities},
+\arx{1106.2172}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Numdam}.
+\bibitem{GR} H. Grauert and O. Riemenschneider,
+\emph{Verschwindungss\"atze f\"ur analytische
+Kohomologiegruppen auf komplexen R\"aumen},
+Invent. Math. 11 (1970), 263--292.
+\bibitem{Griff} P. Griffiths,
+\emph{On the periods of certain rational integrals I, II},
+Ann. of Math. 90 (1969), 460--495, 496--541.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Dual} R. Hartshorne, \emph{Residues and duality},
+Lecture Notes in Mathematics 20, Springer (1966).
+See also the \href{https://stacks.math.columbia.edu/tag/0A7A}
+{Stacks Project, Tag 0A7A} on dualizing complexes.
+\bibitem{KS} S. J. Kov\'acs and K. Schwede, \emph{Hodge theory
+meets the minimal model program: a survey of log canonical and
+Du Bois singularities}, \arx{0909.0993}.
+\bibitem{Sai} M. Saito, \emph{Modules de Hodge polarisables},
+Publ. RIMS 24 (1988), 849--995.
+\bibitem{Web} A. Weber, \emph{Pure homology of algebraic
+varieties}, \arx{math/0302340}.
+\bibitem{Cone} \emph{Cone sections, monodromy and geometric
+coniveau}, companion research note,
+\texttt{papers/ghc-cone-sections}.
+\bibitem{Degree} \emph{Sectional Hilbert functions and degree
+bounds for geometric coniveau}, companion research note,
+\texttt{papers/ghc-support-degrees}.
+\end{thebibliography}
+\end{document}
