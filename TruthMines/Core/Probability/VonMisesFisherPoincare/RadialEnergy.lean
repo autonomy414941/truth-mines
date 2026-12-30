@@ -32,8 +32,9 @@ private def PolarRegular (f : ℝ → ℝ) : Prop :=
 private theorem PolarRegular.of_continuous {f : ℝ → ℝ} (hf : Continuous f) :
     PolarRegular f := by
   obtain ⟨C, hC⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) Real.pi)).exists_bound_of_continuousOn hf.continuousOn
-  exact ⟨hf.continuousOn, max C 0, le_max_right _ _, fun θ hθ =>
-    (by simpa only [Real.norm_eq_abs] using hC θ ⟨hθ.1.le, hθ.2.le⟩).trans (le_max_left _ _)⟩
+  refine ⟨hf.continuousOn, max C 0, le_max_right _ _, fun θ hθ => ?_⟩
+  have hh : |f θ| ≤ C := by simpa only [Real.norm_eq_abs] using hC θ ⟨hθ.1.le, hθ.2.le⟩
+  exact hh.trans (le_max_left _ _)
 
 private theorem PolarRegular.add {f g : ℝ → ℝ} (hf : PolarRegular f) (hg : PolarRegular g) :
     PolarRegular (fun θ => f θ + g θ) := by

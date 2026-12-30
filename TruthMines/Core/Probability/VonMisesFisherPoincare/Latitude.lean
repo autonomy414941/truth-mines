@@ -83,11 +83,11 @@ private theorem open_puncturedBall_ae (n : ℕ) :
   have h : ∀ᵐ y : E (Fin (n + 2)) ∂volume,
       y ∉ Metric.sphere (0 : E (Fin (n + 2))) 1 := by
     rw [ae_iff]
-    simpa using hnull
+    simpa only [not_not, Set.setOf_mem_eq] using hnull
   filter_upwards [h] with y hy
   simp only [puncturedUnitBall,Set.mem_sdiff,Metric.mem_ball,Metric.mem_closedBall] at *
   rw [Metric.mem_sphere] at hy
-  exact and_congr_left fun _ => lt_iff_le_and_ne.trans (and_iff_left hy)
+  exact propext (and_congr_left fun _ => lt_iff_le_and_ne.trans (and_iff_left hy))
 
 theorem uniformSphere_cap (n : ℕ) {c : ℝ} (hc₀ : -1 < c) (hc₁ : c ≤ 1) :
     (uniformSphere (E (Fin (n + 2))))
@@ -104,7 +104,7 @@ theorem uniformSphere_cap (n : ℕ) {c : ℝ} (hc₀ : -1 < c) (hc₁ : c ≤ 1)
         y ∈ Metric.ball 0 1 \ {0} ∧ c ≤ y 0 / ‖y‖} =ᵐ[volume] {y : E (Fin (n + 2)) |
           y ∈ puncturedUnitBall (n + 2) ∧ c ≤ y 0 / ‖y‖} := by
       filter_upwards [open_puncturedBall_ae n] with y hy
-      exact and_congr hy Iff.rfl
+      exact propext (and_congr (Iff.of_eq hy) Iff.rfl)
     rw [measure_congr heq]
     exact volume_puncturedUnitBall_north_cap_eq n hc₀ hc₁
   have hμ : μ A = ENNReal.ofReal (sphericalCapFrac (n + 2) c) * μ univ := by
@@ -121,7 +121,7 @@ theorem uniformSphere_cap (n : ℕ) {c : ℝ} (hc₀ : -1 < c) (hc₁ : c ≤ 1)
 
 private theorem uniformLatitude_Iic (n : ℕ) {a : ℝ} (ha : 0 ≤ a) (hb : a ≤ Real.pi) :
     uniformLatitude n (Iic a) = ENNReal.ofReal (sphericalCapTheta n a) := by
-  rw [uniformLatitude, Measure.withDensity_apply _ measurableSet_Iic,
+  rw [uniformLatitude, withDensity_apply _ measurableSet_Iic,
     Measure.restrict_restrict measurableSet_Iic]
   rw [show Iic a ∩ Icc (0 : ℝ) Real.pi = Icc 0 a by
     ext θ; constructor
@@ -173,8 +173,8 @@ theorem map_sphereLatitude_uniformSphere (n : ℕ) :
       rw [hpre, measure_univ]
       have heq : uniformLatitude n (Iic a) = uniformLatitude n (Iic Real.pi) := by
         unfold uniformLatitude
-        rw [Measure.withDensity_apply _ measurableSet_Iic,
-          Measure.withDensity_apply _ measurableSet_Iic,
+        rw [withDensity_apply _ measurableSet_Iic,
+          withDensity_apply _ measurableSet_Iic,
           Measure.restrict_restrict measurableSet_Iic,
           Measure.restrict_restrict measurableSet_Iic]
         have h₁ : Iic a ∩ Icc (0 : ℝ) Real.pi = Icc 0 Real.pi :=
@@ -187,7 +187,7 @@ theorem map_sphereLatitude_uniformSphere (n : ℕ) :
       ext x
       simp only [Set.mem_preimage,mem_Iic,mem_empty_iff_false,iff_false,sphereLatitude]
       linarith [Real.arccos_nonneg (x.1 0), not_le.mp ha]
-    rw [hpre,measure_empty,uniformLatitude, Measure.withDensity_apply _ measurableSet_Iic,
+    rw [hpre,measure_empty,uniformLatitude, withDensity_apply _ measurableSet_Iic,
       Measure.restrict_restrict measurableSet_Iic]
     have heq : Iic a ∩ Icc (0 : ℝ) Real.pi = ∅ := by
       ext t; simp only [mem_inter_iff,mem_Iic,mem_Icc,mem_empty_iff_false,iff_false]

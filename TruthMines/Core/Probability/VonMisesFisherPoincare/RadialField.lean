@@ -47,9 +47,14 @@ theorem hasDerivAt_polarPoissonField (d : ℕ) (κ : ℝ) (hd : 0 < d)
   have hw := (polarWeight_pos d κ hθ).ne'
   have hs := (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2).ne'
   have h := (hasDerivAt_polarPrimitive d κ hf θ).div (hasDerivAt_polarWeight d κ θ hd hs) hw
-  convert h using 1
-  unfold polarPoissonDerivative polarPoissonField
-  field_simp [hw] <;> ring
+  have heq : polarPoissonDerivative d κ f θ =
+      (polarWeight d κ θ * f θ * polarWeight d κ θ -
+        polarPrimitive d κ f θ * (polarWeight d κ θ * polarDrift d κ θ)) /
+        polarWeight d κ θ ^ 2 := by
+    unfold polarPoissonDerivative polarPoissonField
+    field_simp [hw] <;> ring
+  rw [heq]
+  simpa only [polarPoissonField] using h
 
 private theorem polarWeight_nonneg_on (d : ℕ) (κ : ℝ) {θ : ℝ}
     (hθ : θ ∈ Icc (0 : ℝ) Real.pi) :
@@ -103,7 +108,7 @@ private theorem polarPrimitive_bound_interval (d : ℕ) (κ : ℝ) {f : ℝ → 
         _ ≤ (Real.exp (2 * |κ|) * polarWeight d κ θ) * M :=
           mul_le_mul_of_nonneg_right (polarWeight_le_of_sin_le d κ hxx (hs x hx)) hM
         _ = _ := by ring
-    _ = _ := by simp [intervalIntegral.integral_const]
+    _ = _ := by simp [intervalIntegral.integral_const] <;> ring
 
 /-- The radial field vanishes at the poles, with an explicit linear
 bound in sine. The right-hand bound uses the zero weighted mean. -/
@@ -116,7 +121,8 @@ theorem polarPoissonField_abs_le_sin (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
   have hM : 0 ≤ M := le_max_right _ _
   have hMf : ∀ θ ∈ Icc (0 : ℝ) Real.pi, |f θ| ≤ M := by
     intro θ hθ
-    exact (by simpa only [Real.norm_eq_abs] using hM₀ θ hθ).trans (le_max_left _ _)
+    have hh : |f θ| ≤ M₀ := by simpa only [Real.norm_eq_abs] using hM₀ θ hθ
+    exact hh.trans (le_max_left _ _)
   let A : ℝ := M * Real.exp (2 * |κ|)
   have hA : 0 ≤ A := mul_nonneg hM (Real.exp_pos _).le
   refine ⟨A * (Real.pi / 2), mul_nonneg hA (by positivity), ?_⟩
@@ -182,7 +188,8 @@ theorem polarPoissonDerivative_bounded (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     (mul_le_of_le_one_right hC (Real.sin_le_one θ))
   have huDiv : |u| / Real.sin θ ≤ C := (div_le_iff₀ hs).2 (hfield θ hθ)
   have h₁ : |(d : ℝ) * (Real.cos θ / Real.sin θ) * u| ≤ (d : ℝ) * C := by
-    rw [abs_mul, abs_mul, abs_natCast, abs_div, abs_of_pos hs]
+    rw [abs_mul, abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ (d : ℝ) by positivity),
+      abs_div, abs_of_pos hs]
     calc
       _ = ((d : ℝ) * |Real.cos θ|) * (|u| / Real.sin θ) := by ring
       _ ≤ ((d : ℝ) * 1) * C := mul_le_mul
@@ -209,8 +216,10 @@ theorem polarPoissonField_tendsto_left (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     Tendsto (polarPoissonField d κ f) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C, _, hC⟩ := polarPoissonField_abs_le_sin d κ hf hmean
   have hzero : Tendsto (fun θ => C * Real.sin θ) (𝓝[>] 0) (𝓝 0) := by
-    have h := (continuous_const.mul Real.continuous_sin : Continuous (fun θ => C * Real.sin θ)).continuousWithinAt (s := Ioi (0 : ℝ)) (x := 0)
-    simpa using h
+    have h : ContinuousWithinAt (fun θ : ℝ => C * Real.sin θ) (Ioi 0) 0 :=
+      (continuous_const.mul Real.continuous_sin).continuousWithinAt
+    change Tendsto (fun θ : ℝ => C * Real.sin θ) (𝓝[>] 0) (𝓝 (C * Real.sin 0)) at h
+    simpa only [Real.sin_zero, mul_zero] using h
   refine squeeze_zero_norm' ?_ hzero
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
     (Iio_mem_nhds Real.pi_pos)] with θ h₀ hπ
@@ -221,8 +230,10 @@ theorem polarPoissonField_tendsto_right (d : ℕ) (κ : ℝ) {f : ℝ → ℝ}
     Tendsto (polarPoissonField d κ f) (𝓝[<] Real.pi) (𝓝 0) := by
   obtain ⟨C, _, hC⟩ := polarPoissonField_abs_le_sin d κ hf hmean
   have hzero : Tendsto (fun θ => C * Real.sin θ) (𝓝[<] Real.pi) (𝓝 0) := by
-    have h := (continuous_const.mul Real.continuous_sin : Continuous (fun θ => C * Real.sin θ)).continuousWithinAt (s := Iio Real.pi) (x := Real.pi)
-    simpa using h
+    have h : ContinuousWithinAt (fun θ : ℝ => C * Real.sin θ) (Iio Real.pi) Real.pi :=
+      (continuous_const.mul Real.continuous_sin).continuousWithinAt
+    change Tendsto (fun θ : ℝ => C * Real.sin θ) (𝓝[<] Real.pi) (𝓝 (C * Real.sin Real.pi)) at h
+    simpa only [Real.sin_pi, mul_zero] using h
   refine squeeze_zero_norm' ?_ hzero
   filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
     (Ioi_mem_nhds Real.pi_pos)] with θ hπ h₀

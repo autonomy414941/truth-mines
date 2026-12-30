@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 public import Mathlib.Analysis.Calculus.Gradient.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.FDeriv
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
 /-!
 # The actual round-sphere polar map and its Dirichlet energy

@@ -68,7 +68,10 @@ theorem circle_wirtinger_complex {f f' : ℝ → ℂ}
     · rw [hcoef n hn, norm_mul, norm_mul, Complex.norm_I, one_mul]
       have hnabs : (1 : ℝ) ≤ ‖(n : ℂ)‖ := by
         rw [Complex.norm_intCast, ← Int.cast_abs]
-        exact_mod_cast (show (1 : ℤ) ≤ |n| by omega)
+        exact_mod_cast (show (1 : ℤ) ≤ |n| by
+          by_cases hp : 0 ≤ n
+          · rw [abs_of_nonneg hp]; omega
+          · rw [abs_of_neg (lt_of_not_ge hp)]; omega)
       exact pow_le_pow_left₀ (norm_nonneg _) (by
         simpa only [one_mul] using
           mul_le_mul_of_nonneg_right hnabs (norm_nonneg (fourierCoeffOn hab f n))) 2
@@ -84,7 +87,7 @@ theorem circle_wirtinger {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (∫ x in 0..2 * Real.pi, f x ^ 2) ≤
       ∫ x in 0..2 * Real.pi, deriv f x ^ 2 := by
   let g : ℝ → ℂ := fun x => (f x : ℂ)
-  let g' : ℝ → ℂ := fun x => (deriv f x : ℂ)
+  let g' : ℝ → ℂ := fun x => ((deriv f x : ℝ) : ℂ)
   have hg : Continuous g := Complex.continuous_ofReal.comp hf.continuous
   have hg' : Continuous g' := Complex.continuous_ofReal.comp hf.continuous_deriv_one
   have hd : ∀ x, HasDerivAt g (g' x) x := by
