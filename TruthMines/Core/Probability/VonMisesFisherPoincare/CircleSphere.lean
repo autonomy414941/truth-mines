@@ -28,7 +28,7 @@ noncomputable section
 local notation "E" => EuclideanSpace ℝ
 local notation "S[" n "]" => Metric.sphere (0 : E (Fin n)) 1
 
-theorem integral_uniformLatitude (n : ℕ) {g : ℝ → ℝ} (hg : Continuous g) :
+theorem integral_uniformLatitude (n : ℕ) {g : ℝ → ℝ} :
     (∫ θ, g θ ∂uniformLatitude n) =
       (∫ θ in 0..Real.pi, Real.sin θ ^ n * g θ) / wallisIntegral n := by
   have hm : Measurable (fun θ => ENNReal.ofReal (Real.sin θ ^ n / wallisIntegral n)) := by fun_prop
@@ -79,15 +79,23 @@ private theorem s0North_ne_s0South : s0North ≠ s0South := by
 private theorem integral_sphere_zero {g : S[1] → ℝ} (hg : Continuous g) :
     (∫ x, g x ∂uniformSphere (E (Fin 1))) = (g s0North + g s0South) / 2 := by
   let μ := uniformSphere (E (Fin 1))
-  let R := LinearIsometryEquiv.neg ℝ (E (Fin 1))
+  let R : E (Fin 1) ≃ₗᵢ[ℝ] E (Fin 1) := LinearIsometryEquiv.neg ℝ
   have hm := (continuous_sphereMap R).measurable
+  have hNS : sphereMap R s0North = s0South := by
+    apply Subtype.ext
+    rfl
+  have hSN : sphereMap R s0South = s0North := by
+    apply Subtype.ext
+    change -(-e0 1) = e0 1
+    exact neg_neg _
   have hpre : sphereMap R ⁻¹' {s0North} = {s0South} := by
     ext x
     rcases s0_cases x with rfl | rfl
-    · simp [sphereMap,R,s0North,s0South,s0North_ne_s0South,neg_neg]
-      intro h
-      exact s0North_ne_s0South.symm h
-    · simp [sphereMap,R,s0North,s0South]
+    · change sphereMap R s0North = s0North ↔ s0North = s0South
+      rw [hNS]
+      simp [s0North_ne_s0South,s0North_ne_s0South.symm]
+    · change sphereMap R s0South = s0North ↔ s0South = s0South
+      rw [hSN]
   have hmass : μ {s0North} = μ {s0South} := by
     have h := congrArg (fun ν : Measure (S[1]) => ν {s0North}) (map_uniformSphere R)
     rw [Measure.map_apply hm (measurableSet_singleton _),hpre] at h
@@ -140,23 +148,23 @@ theorem integral_uniformCircle {g : S[2] → ℝ} (hg : Continuous g) :
   have he : ∀ θ, (∫ y, g (polarSphere 1 θ y) ∂uniformSphere (E (Fin 1))) =
       (g (unitCirclePoint θ) + g (unitCirclePoint (2 * Real.pi - θ))) / 2 := by
     intro θ
-    rw [integral_sphere_zero (hg.comp
-      ((continuous_polarSphere 1).comp (continuous_const.prodMk continuous_id))),
-      unitCirclePoint_reflect]
+    have hθ : Continuous (fun y : S[1] => g (polarSphere 1 θ y)) :=
+      hg.comp ((continuous_polarSphere 1).comp (continuous_const.prodMk continuous_id))
+    rw [integral_sphere_zero hθ, unitCirclePoint_reflect]
     rfl
   simp_rw [he]
-  rw [integral_uniformLatitude 0 (by fun_prop),
-    wallisIntegral_zero]
+  rw [integral_uniformLatitude 0, wallisIntegral_zero]
   simp only [pow_zero,one_mul]
-  rw [intervalIntegral.integral_div,intervalIntegral.integral_add
-    ((hg.comp continuous_unitCirclePoint).intervalIntegrable _ _)
-    ((hg.comp (continuous_unitCirclePoint.comp (continuous_const.sub continuous_id))).intervalIntegrable _ _),
+  have hI : IntervalIntegrable (fun θ => g (unitCirclePoint θ)) volume 0 Real.pi :=
+    (hg.comp continuous_unitCirclePoint).intervalIntegrable _ _
+  have hJ : IntervalIntegrable (fun θ => g (unitCirclePoint (2 * Real.pi - θ))) volume 0 Real.pi :=
+    (hg.comp (continuous_unitCirclePoint.comp (continuous_const.sub continuous_id))).intervalIntegrable _ _
+  rw [intervalIntegral.integral_div,intervalIntegral.integral_add hI hJ,
     intervalIntegral.integral_comp_sub_left]
   have hπ : 2 * Real.pi - Real.pi = Real.pi := by ring
-  rw [hπ,sub_zero,
-    intervalIntegral.integral_add_adjacent_intervals
-      ((hg.comp continuous_unitCirclePoint).intervalIntegrable _ _)
-      ((hg.comp continuous_unitCirclePoint).intervalIntegrable _ _)]
+  have hI' : IntervalIntegrable (fun θ => g (unitCirclePoint θ)) volume Real.pi (2*Real.pi) :=
+    (hg.comp continuous_unitCirclePoint).intervalIntegrable _ _
+  rw [hπ,sub_zero,intervalIntegral.integral_add_adjacent_intervals hI hI']
   ring
 
 /-- Sharp Poincare estimate for smooth restrictions to the actual
@@ -177,9 +185,11 @@ theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
     have ha := integral_uniformCircle (g := fun x => f x.1) (hf.continuous.comp continuous_subtype_val)
     have ha' := (eq_div_iff (by positivity : (2 * Real.pi) ≠ 0)).mp ha
     unfold g a
-    rw [intervalIntegral.integral_sub
-      ((hf.continuous.comp hp.continuous).intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _),intervalIntegral.integral_const]
+    have hI : IntervalIntegrable (fun θ => f (unitCirclePoint θ).1) volume 0 (2*Real.pi) :=
+      (hf.continuous.comp hp.continuous).intervalIntegrable _ _
+    have hJ : IntervalIntegrable (fun _ : ℝ => a) volume 0 (2*Real.pi) :=
+      continuous_const.intervalIntegrable _ _
+    rw [intervalIntegral.integral_sub hI hJ,intervalIntegral.integral_const]
     simp only [sub_zero,smul_eq_mul]
     linarith
   have hperiod : g (2 * Real.pi) = g 0 := by simp [g,unitCirclePoint_period]
@@ -196,11 +206,16 @@ theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
     rw [he]
     have hz : polarTransverseSq 1 f θ (e0 1) = 0 := by
       unfold polarTransverseSq
-      simp [EuclideanSpace.norm_sq_eq,PiLp.inner_apply,Fin.sum_univ_one,e0,Real.norm_eq_abs,sq_abs]
+      simp [EuclideanSpace.norm_sq_eq,PiLp.inner_apply,e0,Real.norm_eq_abs,sq_abs]
     rw [hz,add_zero]
-  rw [integral_uniformCircle (by fun_prop),
-    integral_uniformCircle ((continuous_roundGradientSq hf).comp continuous_subtype_val)]
-  simp only [← g,hE]
+  have hcontV : Continuous (fun x : S[2] => (f x.1-a)^2) :=
+    ((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2
+  have hcontE : Continuous (fun x : S[2] => roundGradientSq f x.1) :=
+    (continuous_roundGradientSq hf).comp continuous_subtype_val
+  change (∫ x : S[2], (f x.1-a)^2 ∂uniformSphere (E (Fin 2))) ≤ _
+  rw [integral_uniformCircle hcontV, integral_uniformCircle hcontE]
+  change (∫ θ in 0..2*Real.pi, g θ ^ 2) / (2*Real.pi) ≤ _
+  simp only [hE]
   exact div_le_div_of_nonneg_right hW (by positivity)
 
 end
