@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Flat energy conservation across thin regions of strong deformation},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Flat energy conservation across thin\\[3pt] regions of strong deformation\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+The critical shell in four-dimensional vacuum without a frequency cutoff\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Riem}{\operatorname{Rm}}
+\newcommand{\RM}{\operatorname{Rm}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\wh}{\widehat}
+\newcommand{\rd}{\mathrm d}
+\newcommand{\avg}{\operatorname{avg}}
+\newcommand{\dens}{\mathfrak g}
+\newcommand{\dvol}{\mathrm{d}z}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Op}{\mathcal O}
+\newcommand{\Flux}{\mathscr F}
+
+\noindent
+In a continuous vacuum metric near a missing point,
+consider a layer of relative thickness $h$ with metric
+deformation of size one in the rescaled coordinates and
+curvature of size $1/h$. At this threshold the unsigned
+Bel--Robinson inequality permits a power-law divergence of
+energy into the future. We show that the signed balance
+for the time current converges to the flat conservation
+law, even if the curvature oscillates at frequencies much
+higher than $1/h$. In particular the scaling of a shell
+occupying its full volume cannot persist at a tip.
+
+One ingredient is a timelike multiplier obtained by parallel
+averaging. The only curvature term in its deformation is
+a time average over a short interval. At a null layer the
+energy can travel only in the tangent null direction, and
+the dangerous contraction vanishes. At a non-null layer
+time averages of the rescaled curvature converge strongly
+to zero by the Bianchi equations. This argument treats
+changes of causal type and intersections of finitely many
+layers. We use no coordinates or field equations on the
+far side of an extension.
+
+\section{Interior statement}
+
+Let $U$ be an open set in spacetime coordinates
+$z=(t,x)\in\R\times\R^3$, with Minkowski metric $\eta$
+of signature $(-,+,+,+)$. Write $T=\partial_t$.
+Consider smooth vacuum metrics $g_i$ defined eventually on
+each compact subset, with $g_i\to\eta$ uniformly there.
+Suppose $h_i>0$ tends to zero. All the bounds below
+are local, with constants allowed to depend on the compact
+subset. They use positive component norms in the given
+coordinates. Use $R_i=\Riem(g_i)$ with all indices lowered.
+Assume
+\begin{equation}\label{bounds}
+      |\partial g_i|\le C,\qquad h_i|R_i|\le C,\qquad
+                    h_i\int |R_i|^2\dvol\le C .
+\end{equation}
+
+For the concentration assumption one can work locally in
+product boxes. In such a box let
+\[
+      L_i=\bigcup_{j=1}^m\{|t-f_i^j(x)|\le C_0h_i\}
+\]
+with $m,C_0$ fixed. Use uniformly bounded Lipschitz
+functions with uniformly bounded Lipschitz constants.
+Assume their gradients are precompact in local $L^1$.
+This includes fixed Lipschitz functions. Outside the
+layers suppose
+\begin{equation}\label{out}
+          |\partial g_i|\le b_i+u_i,\qquad
+                b_i\to0,\quad\|u_i\|_2=o(\sqrt{h_i}),
+\end{equation}
+with $b_i$ constants. In particular uniform decay there
+is enough, irrespective of its rate. The concentration
+condition is on the metric derivatives. There is no
+support requirement on $R_i$.
+
+Let $Q_i$ be the Bel--Robinson tensor and set
+\[
+       J_i^\alpha=-h_i\dens_i Q_i{}^\alpha{}_{000},
+            \qquad \dens_i=\sqrt{|\det g_i|}.
+\]
+Thus $J_i^0$ is comparable to $h_i|R_i|^2$.
+
+\begin{thm}\label{main}
+Under \eqref{bounds} and \eqref{out} every weak limit of
+$J_i$ as a vector of Radon measures satisfies
+\[
+                 \partial_\alpha J^\alpha=0,\qquad
+                               |J^{\rm sp}|\le J^0.
+\]
+In particular the divergence converges to zero in
+distributions on $U$.
+\end{thm}
+
+This is a conservation assertion for the time current.
+In the proof the whole Bel--Robinson tensor is bounded
+as a measure after multiplication by $h_i$. No general
+assertion of convergence in $L^1$ or conservation of
+every component is needed.
+
+\subsection{Consequence at a continuous tip}
+
+Use $\K_b=\{t<0,\ |x|<b(-t)\}$, $b>1$. Let $g$ be
+smooth vacuum in $\K_b\cap\{t>-r_0\}$, with $g\to\eta$
+at zero. Put $r_i=2^{-i}$, $g_i(z)=g(r_i z)$.
+We allow any sequence $h_i\to0$ eventually nonincreasing,
+including $h_i=r_i^\gamma$ for $\gamma>0$.
+
+\begin{cor}\label{tip}
+If \eqref{bounds} and \eqref{out} hold in compact subsets
+of $\K_b$ for this sequence, then
+\begin{equation}\label{decay}
+            h_i\int_K |R_i|^2\dvol\longrightarrow0
+                     \qquad(K\Subset\K_b).
+\end{equation}
+\end{cor}
+
+For $h_i=r_i^\gamma$ this excludes a shell of physical
+thickness $r_i^{1+\gamma}$ with curvature of order
+$r_i^{-2-\gamma}$ on a fixed positive fraction of the
+rescaled layer, subject to the stated upper bounds.
+The derivative bound in the original coordinates is of
+order $1/r_i$. The result does not require that a
+positive fraction of the curvature be resolved at this
+thickness. Compare the first derivative result \cite{shells},
+which treats other powers as well.
+
+\begin{proof}[Proof of Corollary~\ref{tip} from Theorem~\ref{main}]
+Let $J$ be a limit along any subsequence. Fix
+$1<d<b$. For $s=2^k\ge1$, $k$ fixed, the mass of
+$J^0$ over $-2s\le t\le-s$, $|x|\le d(-t)$, is
+bounded by a constant independent of $s$. In fact use
+a slightly larger compact slab, dilated by $s$.
+The integral of $|R_i|^2$ there equals the integral
+of $|R_{i-k}|^2$ on the fixed enlarged slab, by
+four-dimensional scaling. The ratio $h_i/h_{i-k}$
+is at most one eventually. Use the third bound
+in \eqref{bounds} and weak convergence with margins.
+
+The conservation law and the cone bound imply nonincrease
+of spatially localized energy in a narrowing cone.
+Here is a measure proof. For a fixed negative time
+interval of interest take a smooth spatial weight
+$\varphi(t,x)$ equal to one well inside $|x|<d(-t)$
+and decreasing smoothly to zero before its boundary,
+depending only on $|x|+dt$, with the transition at
+negative values. In this expression $d$ is the speed
+constant. Choose the transition close to zero so the
+weight is constant near the spatial origin throughout
+the interval and at all earlier times.
+Then $J^\alpha\partial_\alpha\varphi\le0$.
+The time marginal of $\varphi J^0$ therefore has
+nonpositive distributional derivative and is a
+nonnegative nonincreasing function times Lebesgue
+measure. The preceding bound on intervals of arbitrarily
+large length in the past forces it to vanish. Moving the
+transition towards zero and exhausting by $d<b$ gives
+$J^0=0$ on $\K_b$. All subsequences have this property,
+which proves \eqref{decay}.
+\end{proof}
+
+\section{Two properties of a concentrating layer}
+
+In local proofs we may repeatedly extract subsequences.
+Arrange that $f_i^j\to f^j$ locally uniformly and in
+$W^{1,1}_{\rm loc}$. Fix a layer and suppress $j$, and
+write $h=h_i$. Work over compact spatial sets where
+the graph of $f$ lies in the open box, with margins.
+For bounded $\sigma\in\R$ write
+\[
+   z_i(\sigma,x)=(f_i(x)+h\sigma,x),\qquad
+   Z_i(\sigma,x)=hR_i(z_i(\sigma,x)),\qquad
+   P_i(\sigma,x)=h^2 Q_i(z_i(\sigma,x)).
+\]
+These are uniformly bounded by \eqref{bounds}. In
+these formulas the tensor components always refer to
+the original chart. Put
+\[
+ \mathcal N=\{x: |D f(x)|=1\},\qquad
+                  k(x)=(1,D f(x))
+\]
+at differentiability points. On $\mathcal N$, $k$ is
+the future Minkowski null generator. Other points where
+a derivative below is undefined are negligible.
+
+\subsection{Null tangency}
+
+Use the standard vacuum identities for the totally
+symmetric Bel--Robinson tensor \cite{CK,KRS}
+\[
+ Q_{abcd}=R_{a e c f}R_b{}^{e}{}_d{}^f
+               +({}^*R)_{a e c f}({}^*R)_b{}^e{}_d{}^f,\qquad
+       \nabla^a Q_{abcd}=0 ,
+\]
+and its dominant property. Here $*$ acts on the first
+pair. In orthonormal components the time energy is the
+sum of the squared electric and magnetic components.
+In particular all entries of $Q_i$ are bounded by
+$C Q_i(T,T,T,T)$ and
+$|\partial_\alpha J_i^\alpha|\le C h |R_i|^2$.
+
+\begin{lem}\label{tangent}
+On $\mathcal N$ times any bounded $\sigma$ interval,
+locally in $x$, one has
+\begin{align}
+ &P_i-(P_i)_{0000}\,k^\flat\otimes k^\flat
+                 \otimes k^\flat\otimes k^\flat\to0
+                         &&\text{in }L^1,\label{pure}\\
+ &Z_i(k,T,k,T)\to0     &&\text{in }L^2,\label{pureR}
+\end{align}
+where $\flat$ uses $\eta$.
+\end{lem}
+
+\begin{proof}
+Set $\mathcal J_i=h J_i(z_i)$.
+Changing variables in the divergence equation gives
+\[
+  \partial_\sigma(\mathcal J_i^0-Df_i\cdot
+                               \mathcal J_i^{\rm sp})
+    +h\Div_x\mathcal J_i^{\rm sp}
+              = h^2 (\partial_\alpha J_i^\alpha)(z_i)=O(h)
+\]
+in distributions, since the profiles are bounded.
+The change follows also by testing with Lipschitz
+functions. In any weak star limit the expression in
+parentheses with $Df$ in place of $Df_i$ is independent
+of $\sigma$. Its integral in absolute value over all
+$\sigma$, locally in $x$, is finite. Indeed the bound
+on every fixed interval is independent of its size by
+$\int h|R_i|^2\dvol\le C$ on a fixed larger compact box,
+using $\rd t=h\rd\sigma$ and first taking $i\to\infty$.
+Thus this expression vanishes in the limit. On $\mathcal N$
+it agrees with $P_i(k,T,T,T)$ up to an error tending
+to zero in $L^1$ and this last contraction is bounded
+below by $-o(1)$ by convergence of the metrics. Weak
+star tests allow the indicator of $\mathcal N$. We get
+strong $L^1$ convergence of the contraction to zero there.
+
+For flat algebra, a dominant symmetric tensor $P$ with
+$P(k,T,T,T)=0$ annihilates $k$ in any slot. Indeed one
+may dominate any fixed future causal vector by a
+multiple of $T$ in cone order, then use multilinearity.
+With three future timelike arguments the remaining
+covector is therefore proportional to $k^\flat$, by
+duality of the future cone. Symmetry gives the first
+algebraic conclusion. For a Weyl tensor $Z$ with
+this Bel--Robinson tensor,
+$Z(k,T,k,T)=0$ as well. For example, in the contraction
+$P(k,T,T,T)$, sum the ordinary null energy fluxes
+of the two-forms $Z_{abTj}$ over spatial $j$ in a flat
+orthonormal frame. For any two-form with electric
+and magnetic three-vectors $E,B$, the corresponding
+sum with its dual is
+$|E|^2+|B|^2\pm2(k^{\rm sp})\cdot(E\times B)$,
+which dominates $|E\cdot k^{\rm sp}|^2$.
+Both implications pass to \eqref{pure}--\eqref{pureR}
+by compactness of bounded component sets and null
+directions, since $g_i\to\eta$ and $Z_i$ is bounded.
+\end{proof}
+
+\newcommand{\hneg}{H^{-1}}
+\subsection{Averaging at a non-null point}
+
+For $D<\infty$ fixed and a bounded weight $\psi$
+supported on $[0,D]$ let
+\[
+             \mathcal Z_i(t,x)=
+                   \int_0^D\psi(s)\,h R_i(t+hs,x)\dd s .
+\]
+
+\begin{lem}\label{other}
+For each fixed $L<\infty$ one has
+\[
+     \int_{\mathcal N^c}\int_{-L}^L
+             |\mathcal Z_i(z_i(\sigma,x))|^2\dd\sigma\dx
+                           \longrightarrow0
+\]
+on the indicated compact spatial sets.
+\end{lem}
+
+\begin{proof}
+First blow up in \emph{all} four directions about
+$(f_i(x),x)$ with scale $h$. In variables $(s,y)$ let
+\[
+    \widetilde Z_i(s,y)=hR_i(f_i(x)+hs,x+hy).
+\]
+For almost every fixed centre $x$, after a preliminary
+subsequence, the following assertions hold on every
+bounded set of these variables.
+
+\begin{enumerate}
+\item For each sheet $j$,
+\[
+ \frac{f_i^j(x+h y)-f_i^j(x)}h
+                      \longrightarrow D f^j(x)\cdot y
+\]
+uniformly on bounded $y$ sets. Indeed averages on
+balls of radius $M h$ of $|D f_i^j-D f^j|$ tend to
+zero in $L^1$ of the centres for each integer $M$.
+Use a subsequence, differentiation of $Df^j$, Poincar\'e
+and the uniform Lipschitz constants with value zero
+at $y=0$.
+\item The rescaled error $u_i(f_i(x)+hs,x+hy)$
+tends to zero in $L^2_{\rm loc}$.
+To see this, integrate its squared norm on a bounded
+box also over the centres. At fixed $y$ change
+variables by translation in $x$ and by $\rd t=h\rd s$,
+obtaining an upper bound $C h^{-1}\|u_i\|_2^2=o(1)$.
+Use the preliminary subsequence also for this property.
+\end{enumerate}
+
+Fix such a centre in $\mathcal N^c$. We may also assume
+$Df^j(x)=Df(x)$ whenever $f^j(x)=f(x)$, since the
+gradient of a Lipschitz function vanishes almost
+everywhere on its zero set. Extract further for this
+centre so all the numbers $(f_i^j(x)-f_i(x))/h$ have
+limits in the extended real line. Sheets with infinite
+limits leave every compact. The remaining sheets have
+$f^j(x)=f(x)$ and hence lie in the limit within a
+finite-width strip
+\[
+                       |s-D f(x)\cdot y|\le C_x .
+\]
+The width need not be uniform in the centres.
+
+Any weak star limit $Z$ of the bounded $\widetilde Z_i$
+is supported on this strip. Indeed away from it the
+first derivatives in the original coordinates tend to
+zero in the rescaled local $L^2$ by \eqref{out}. The
+rescaled curvature is a first derivative of those
+quantities in the new variables plus $O(h)$, by the
+covariant curvature formula. Furthermore $Z$ solves
+the flat vacuum Bianchi system
+\[
+          \partial_{[a}Z_{bc]de}=0,\qquad
+          \partial^a Z_{abde}=0 .
+\]
+In fact the errors for the closedness of $\widetilde Z_i$
+are $O(h)$, since the original connection is bounded.
+For the divergence one has such errors plus derivatives
+in the scaled variables of $o(1)$ in local $L^2$,
+moving the difference of the inverse metrics from
+$\eta^{-1}$ inside a divergence. These facts follow
+from the ordinary vacuum Bianchi equations and
+$h|\partial g_i|\le C h$.
+
+In particular $\Box_\eta Z=0$ in the full space.
+A bounded distributional wave supported in this strip
+with non-null normal vanishes. Indeed use
+$u=s-Df(x)\cdot y$ and take the Fourier transform in
+all four variables. The transform is entire in the
+frequency dual to $u$ with values in distributions
+in the other frequencies, by compact support in $u$.
+For any compact set of tangential frequencies the wave
+symbol does not vanish there for all sufficiently large
+real normal frequencies, since its quadratic coefficient
+is nonzero. Pair with any test supported there and use
+analyticity to conclude. Hence $Z=0$.
+
+We need strong convergence after averaging in $s$.
+Here are the details of this compactness step.
+Convolve in $s$ with a fixed smooth compactly supported
+kernel. The equations for each first pair, together with
+the $s$ derivative, are elliptic in all variables.
+Indeed for a real covector with zero time component
+and nonzero spatial component, the simultaneous kernel
+of exterior and interior multiplication on two-forms
+is zero by the anticommutator formula. For nonzero time
+component the time derivative already has trivial kernel.
+The resulting Fourier estimate for compactly supported
+two-forms $F$ is
+\[
+    \|F\|_2\le C\big(\|d F\|_{\hneg}+
+                \|\delta_\eta F\|_{\hneg}+
+                \|\partial_s F\|_{\hneg}+\|F\|_{\hneg}\big),
+                  \qquad \hneg=H^{-1}(\R^4).
+\]
+Apply it after convolution and a fixed cutoff.
+The Bianchi errors tend to zero in local $\hneg$.
+The time derivative of the convolution and all cutoff
+terms are bounded in local $L^2$ and converge weakly
+to zero, hence strongly in the localized negative norm.
+This proves strong $L^2_{\rm loc}$ convergence to zero
+after convolution. Approximation in $L^1$ of the kernel
+allows the indicated $\psi$, using the uniform component
+bound. This conclusion holds without further extraction
+at every centre having the two preliminary properties,
+because the argument applies to every further subsequence.
+
+Thus the integral of $|\mathcal Z_i(f_i(x)+hs,x+hy)|^2$
+on any fixed bounded box of $(s,y)$ tends to zero
+at almost every centre in $\mathcal N^c$.
+Integrate over those centres by dominated convergence.
+For $|y|\le1$ the range of $s$ may be enlarged by the
+uniform Lipschitz constant to cover the interval
+$t=f_i(x+hy)+h\sigma$, $|\sigma|\le L$.
+Changing spatial variable to $x+hy$ gives the desired
+integral with the centre indicator averaged over
+translations by $hy$. This average converges in $L^1$
+to the indicator. The uniform bound allows the
+replacement, proving the lemma.
+\end{proof}
+
+\section{A timelike multiplier}
+
+Fix $D>1$. On compact subsets average the vector
+$T=\partial_t$ along its own coordinate lines over
+duration $D h$, parallel transporting it back before
+averaging. Write $\Pi_{v\to u}$ for transport along
+the line with fixed spatial label, using offsets
+from $t$. Put
+\[
+       V_i(z)=\frac{1}{D h}\int_0^{D h}
+                         \Pi_{v\to0}T(t+v,x)\dd v .
+\]
+Uniformly on compact sets
+\[
+       |V_i-T|\le C D h,\qquad
+                      |\nabla V_i|\le C(1+D)
+\]
+for all sufficiently large $i$ at fixed $D$. We need
+the formula for $\pi(V)=\mathcal L_V g_i$:
+\begin{align}
+ \pi(V_i)_{ab}(t,x)
+    ={}&\frac{g_{i,ab}(t+D h,x)-g_{i,ab}(t,x)}{D h}
+                                                        \label{formula}\\
+       &+2\int_0^D (1-s/D)h(R_i)_{a0b0}(t+hs,x)\dd s
+                  +o_D(1).\notag
+\end{align}
+Here $o_D(1)$ is uniform and tends to zero in $i$
+for each fixed $D$. To check the expression, vary the
+coordinate line in a constant direction $X$.
+For $0\le u\le v$ consider the parallel field
+$\Pi_{v\to u}T(t+v,x)$. Commuting its derivatives in
+$u$ and the variation gives, at $u=0$,
+\[
+ \nabla_X\big(\Pi_{v\to0}T(t+v,x)\big)
+   =\Pi_{v\to0}(\nabla_XT)(t+v,x)
+      +\int_0^v \Pi_{u\to0} R_i(X,T)
+                            \Pi_{v\to u}T(t+v,x)\du ,
+\]
+using the curvature endomorphism
+$R(X,T)=[\nabla_X,\nabla_T]-\nabla_{[X,T]}$,
+evaluated at the integration point.
+All transports differ from identity by $O(Dh)$ by
+\eqref{bounds}. The same bound holds for differences
+of the metric along the interval. Thus in the symmetric
+derivative we may use ordinary component comparison
+and $\pi(T)=\partial_t g_i$ at the translated point.
+The total curvature integral is $O(D)$ before this
+replacement and its error is $O(D^2 h)$.
+The curvature terms have matching signs by pair
+symmetry. Integrate first in $v$ to get \eqref{formula}.
+
+The first term on the right of \eqref{formula} is
+bounded in norm by
+\begin{equation}\label{temporal}
+     C/D+b_i+U_i(t,x),\qquad
+       U_i=\frac1{Dh}\int_0^{Dh}|u_i|(t+v,x)\dd v .
+\end{equation}
+Each layer occupies at most $2C_0h$ of this interval.
+Use \eqref{out} elsewhere. On fixed compact subsets
+$\|U_i\|_2=o(\sqrt h)$ by a slight enlargement and
+the triangle inequality. Since
+\[
+  \int h |R_i|^2\le C,\qquad
+        \|h |R_i|^2\|_2\le C/\sqrt h ,
+\]
+the cost in the deformation integral against $h Q_i$
+of the first term of \eqref{formula} is at most
+$C/D+o_D(1)$.
+
+\subsection{The averaged curvature in the layers}
+
+On the set $|t-f_i^j(x)|\le Lh$ for any fixed $L$,
+we claim that the contraction of the second term in
+\eqref{formula} with
+\[
+                       h Q_i{}^{ab}{}_{00}
+\]
+converges to zero in $L^1_{\rm loc}$.
+Use $t=f_i^j(x)+h\sigma$, $|\sigma|\le L$.
+The measure change converts the curvature factor
+$hQ_i$ to $P_i$, up to bounded index raises tending
+to their flat values. On $\mathcal N^c$ this follows
+from Lemma~\ref{other} with $\psi(s)=1-s/D$ on
+$[0,D]$. On $\mathcal N$ use \eqref{pure} to
+replace the relevant component by
+$(P_i)_{0000} k^a k^b$, up to an $L^1$ error
+against a bounded factor. The remaining term vanishes
+in the limit by \eqref{pureR} on the enlarged
+$\sigma$ interval. This proves the claim, which
+also applies on the union of all the enlarged layers.
+
+\subsection{Localization of the change of multiplier}
+
+We do not require the curvature integral in
+\eqref{formula} to be small outside the layers. For
+$L>2C_0$ take a Lipschitz function $0\le\chi_i\le1$
+equal to one on $L_i$, supported in the union of
+$|t-f_i^j(x)|\le Lh$, with
+$|\partial\chi_i|\le C/(Lh)$. One can take the maximum
+of finitely many scalar cutoffs. Use
+\[
+                       X_i=T+\chi_i(V_i-T).
+\]
+It tends uniformly to $T$. The term with a derivative
+of the multiplier cutoff in $\pi(X_i)$ costs at most
+$C D/L$ against $h Q_i$. The part of $\pi(T)$
+retained is outside $L_i$ and costs $o(1)$ by
+\eqref{out} and the estimates after \eqref{temporal}.
+In particular, on any compact subset $K$ of this box
+\begin{equation}\label{finish}
+    \limsup_i\int_K h
+       |Q_i{}^{ab}{}_{00}\,\pi(X_i)_{ab}|\dvol
+                  \le C_K(1/D+D/L) .
+\end{equation}
+The contraction here precedes the absolute value.
+The constants on the right are independent of both
+parameters. The other terms were sent to zero at
+fixed parameters.
+
+For the current with just one of the three $T$ slots
+replaced by $X_i$, differentiations of the other two
+slots would still have to be estimated. Instead replace
+all three. In the differentiated current every term
+is then given by the same contraction, up to the
+factor $1/2$ by symmetry. The two undifferentiated
+slots can be returned to $T$ with error tending to zero
+in the integral, since $\nabla X_i$ is bounded at
+fixed $D,L$. Integration by parts with a Lipschitz
+multiplier is legitimate by the product rule in the
+smooth interior. The current itself changes by $o(1)$
+in $L^1_{\rm loc}$. Consequently \eqref{finish}
+bounds the limiting divergence on each fixed test by
+$C_{\rm test}(1/D+D/L)$. Send $L\to\infty$ and then
+$D\to\infty$. The cone assertion follows from dominance
+and uniform metric convergence. This proves
+Theorem~\ref{main}.\hfill$\square$
+
+\section{Scope}
+
+For a shell of physical thickness $r^q$ and metric
+amplitude $r^\gamma$, the equality $q=1+\gamma$ gives
+the bounds in \eqref{bounds} at the expected size if
+the curvature occupies the corresponding volume and
+the exterior contributes at most the same total
+energy. The proof treats the possibility that essentially
+all the curvature is at finer frequencies within
+that thickness. It also allows curvature away from
+the region of large deformation.
+
+For $q>1+\gamma$ the natural metric derivative scale
+in the rescaled coordinates can diverge. The uniform
+deformation hypothesis then requires a separate
+argument. The present result also does not cover
+unboundedly many layers with no compactness of their
+orientations, or a general continuous extension
+with square-integrable metric derivatives. There is
+no implication here from generic asymptotically flat
+initial data to the shape assumptions.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{CK} D.~Christodoulou and S.~Klainerman,
+\emph{The Global Nonlinear Stability of the Minkowski Space},
+Princeton University Press, 1993.
+\bibitem{KRS} S.~Klainerman, I.~Rodnianski and J.~Szeftel,
+The bounded $L^2$ curvature conjecture,
+\href{https://arxiv.org/abs/1204.1767}{arXiv:1204.1767}.
+\bibitem{shells} \emph{A vacuum obstruction to radiation
+confined to a shrinking cone}, companion
+\href{https://github.com/autonomy414941/truth-mines/blob/f7c73f2ab0f7657ab2405fd2c5df1c28e0337172/Research/ClockComparison/shells.tex}{research draft}.
+\end{thebibliography}
+\end{document}
