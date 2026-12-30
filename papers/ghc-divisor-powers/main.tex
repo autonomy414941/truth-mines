@@ -1,0 +1,865 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Divisor powers and the Lefschetz standard conjecture},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Support tests for the Lefschetz standard conjecture}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\GN}{\operatorname{Gr}_N}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\sG}{\mathcal G}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sLh}{\mathcal L}
+\newcommand{\sP}{\mathcal P}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\sQ}{\mathcal Q}
+\newcommand{\sX}{\mathcal X}
+\newcommand{\sS}{\mathcal S}
+\newcommand{\ga}{\mathfrak c}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\La}{\mathcal L}
+\newcommand{\bh}{\bar H}
+\newcommand{\chh}{\check H}
+\newcommand{\dd}{\partial}
+\newcommand{\sJ}{\mathcal J}
+\newcommand{\sq}{\mathcal Q}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\cDelt}{\mathcal{D}}
+\newcommand{\sA}{\mathcal A}
+\newcommand{\bbP}{\mathbf P}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Divisor powers and the\\[4pt]Lefschetz standard conjecture}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+The Lefschetz standard conjecture over $\C$ is equivalent
+to the following support test. On every smooth projective
+$(2k+1)$-fold, $k\ge2$, for any two very ample classes
+$h,v$, the unique cohomology class $x$ satisfying
+$hx=v^{k+1}$ vanishes on a nonempty open. It suffices
+to use pairs for which $h-v$ is a smooth prime divisor
+fibred in linearly embedded $k$-planes. One can instead
+test $hx=[\PP^k]$ for a single plane with prescribed
+normal bundle. We also give a degree-by-degree reduction
+of hard Lefschetz for geometric coniveau to its adjacent
+case, and a first-step induction using intersection
+pairings. The support question for these classes, and
+hence the general conjecture, remains open.
+\end{abstract}
+
+\section{Statements}
+
+Varieties are over $\C$, cohomology has rational
+coefficients, and the varieties being tested are smooth,
+connected and projective. Let $N^c H^m(X)$ be geometric
+coniveau, the subspace of classes supported on closed
+algebraic subsets of codimension at least $c$. Use
+$N^c=H^m$ for $c\le0$. Write $M^c$ for the largest
+rational sub-Hodge structure with both indices at
+least $c$. The corrected generalized Hodge conjecture
+$\GHC$ asks whether $M^c=N^c$ for all $X,m,c$
+\cite{Gro,Voisin}. Resolution of supports gives the
+inclusion $N^c\subseteq M^c$.
+
+Write $\Bsc$ for the Lefschetz standard conjecture
+on all smooth projective varieties, requiring algebraic
+correspondences for the inverses of hard Lefschetz
+\cite{Charles,Ara}. We give a first-step support test
+within $\GHC$ which is exactly $\Bsc$.
+All occurrences of polarizations in the tests can
+be taken to be integral very ample classes.
+
+\begin{thm}\label{t:B}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Bsc$.
+\item For every $(2k+1)$-fold $Y$, $k\ge2$, and
+very ample $h,v$ on $Y$, the unique solution
+\begin{equation}\label{e:power}
+                  x\in H^{2k}(Y),\qquad hx=v^{k+1}
+\end{equation}
+belongs to $N^1H^{2k}(Y)$.
+\item The same test restricted to $h-v=[J]$, where
+$J$ is a smooth prime divisor which is a $\PP^k$-bundle
+over a smooth $k$-fold, and $h$ has degree one on
+lines in its fibers. One may further require
+$\cO_J(J)|_{\PP^k}=\cO_{\PP^k}(-1)$ on every fiber.
+\item On every $(2k+1)$-fold $Y$ with very ample $h$, $k\ge2$,
+for every linearly embedded
+$\PP^k=P\subset Y$ with normal bundle
+$\cO_P^{\oplus k}\oplus\cO_P(-1)$, the solution to
+$hx=[P]$ belongs to $N^1H^{2k}(Y)$. It suffices to
+take a fiber $P$ as in \textup{(iii)}.
+\end{enumerate}
+\end{thm}
+
+The class in \eqref{e:power} is automatically a rational
+Hodge class by hard Lefschetz. Only its vanishing at
+the generic point is asked for. Even the restriction
+in \textup{(iii)} does not permit replacement of the
+support by a union of smooth ample divisors, as
+shown in Section~\ref{s:example} using \cite{HW}.
+
+For a $d$-fold $X$ with polarization $H$ and $m\le d$
+put
+\[
+ \Phi_X=H^{d-m}\cup-:H^m(X)\longrightarrow H^{2d-m}(X),
+ \qquad Q_X(x,y)=\int_X x\,y\,H^{d-m}.
+\]
+We suppress Tate twists in the formulas. Write
+\begin{equation}\label{e:ker}
+ U^c_m(X,H)=\Phi_X^{-1}N^{d-m+c}H^{2d-m}(X),
+ \qquad \La^c_m(X,H)=U^c_m(X,H)/N^cH^m(X).
+\end{equation}
+The containment making this quotient meaningful
+follows by intersecting supports with general divisors.
+Since $\Phi_X$ identifies Hodge steps with the indicated
+shift, $\La^c_m\subseteq M^c/N^c$. For $c=0$ and
+$c>m/2$ it is zero, using hard Lefschetz and the
+Hodge bound respectively.
+
+\begin{thm}\label{t:degree}
+Fix $1\le c\le m/2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Vanishing of $\La^c_m$ universally is equivalent
+to its vanishing on $(m+1)$-folds. More precisely,
+for every $(X,H)$ with $\dim X\ge m$ there is a
+polarized $(m+1)$-fold $(Y,h)$ with a surjection
+\begin{equation}\label{e:sur}
+          \La^c_m(Y,h)\twoheadrightarrow\La^c_m(X,H).
+\end{equation}
+For $c=1$ this is an isomorphism.
+\item For fixed $m$, if $\La^1_a=0$ on all
+$(a+1)$-folds for $3\le a\le m$ with $a\equiv m\bmod2$,
+then $\La^c_m=0$ for all dimensions and all steps $c$.
+\end{enumerate}
+\end{thm}
+
+\begin{cor}\label{c:res}
+Each of the following conditions is equivalent to
+$\Bsc$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every even $m\ge4$ and polarized $(m+1)$-fold,
+the inverse Lefschetz images of the rational Hodge
+classes in $N^2 H^{m+2}$ belong to $N^1 H^m$.
+\item Fix any one $r\ge2$. For all even $m\ge4$
+the two maps $\rho,\sigma$ of \cite[Theorem 1.1]{Rows}
+have equal kernels on the maximal Tate part for all
+the compactifications there.
+\end{enumerate}
+\end{cor}
+
+We prove these assertions below. Their point is to
+localize a necessary subproblem of $\GHC$. Even a
+positive answer to \eqref{e:power} would leave the
+general Hodge classes and the rest of $\GHC$ to be
+treated.
+
+\section{The first step and all higher steps}\label{s:pairing}
+
+Recall that $N^c$ is a sum of Gysin images
+$f_*H^{m-2e}(Z)$, where $f:Z\to X$ resolves a
+subvariety of codimension $e\ge c$. Indeed strictness
+for mixed Hodge structures lifts a supported homology
+class to the pure part on the support, and that part
+comes from resolutions \cite[Corollary 8.2.8]{Del}.
+Finite sums suffice. We use pullback functoriality of
+geometric coniveau for smooth projective varieties
+\cite{AK}; proper pushforward has the dimension shift
+given by the image of a support.
+
+\begin{prop}\label{p:ind}
+Suppose $\La^1_a=0$ for all varieties of dimension
+at least $a$ in degrees $a\le m$ of the same parity
+as $m$. Then for every $d\ge m$ all $\La^c_m$ vanish
+and the restriction of $Q_X$ to $N^cH^m(X)$ is
+nondegenerate.
+\end{prop}
+
+\begin{proof}
+Induct on $m$ in steps of two. Degrees zero and one
+are immediate. First prove nondegeneracy in degree
+$m$. For $v\in N^cH^m(X)$ write
+\[
+ v=v_0+Hv_1,\qquad H^{d-m+1}v_0=0,\qquad
+ H^{d-m+2}v_1=H^{d-m+1}v.
+\]
+The right side of the last equation has step at least
+$d-m+1+c=(d-(m-2))+(c-1)$.
+By induction $v_1\in N^{c-1}H^{m-2}(X)$, using
+the full group for $c\le1$. Thus
+\[
+ N^cH^m(X)=(N^cH^m(X)\cap H^m_{\prim}(X))
+                       \ \oplus\ HN^{c-1}H^{m-2}(X).
+\]
+The sum is orthogonal. The first summand is a Hodge
+substructure of the primitive part, so its pairing
+is nondegenerate by the Hodge--Riemann relations.
+On the second the pairing is the lower-degree one.
+
+Suppose $c\ge1$. For $v\in U^c_m$ subtract an element
+of $N^c$ to achieve $v\perp N^c$ using the just-proved
+nondegeneracy. For every Gysin source $f:Z\to X$
+of $N^1$, with $e\ge1$, $2e\le m$, choose a polarization
+on $Z$. The adjoint for the indicated pairings is
+\begin{equation}\label{e:dagger}
+          f^\dagger v=\Phi_Z^{-1} f^*\Phi_X v
+                               \quad\text{in }H^{m-2e}(Z).
+\end{equation}
+Here the exponent in $\Phi_Z$ is
+$(d-e)-(m-2e)=d-m+e$. The formula follows from
+the projection formula, with the even shifts preserving
+the order of products. Pullback preserves the step
+$d-m+c$. Induction in degree $m-2e$ now gives
+$f^\dagger v\in N^{c-e}$. Since $f_* N^{c-e}\subseteq N^c$
+also for $c-e\le0$, this adjoint value is orthogonal
+to that same subspace. Its nondegeneracy in the
+lower degree forces $f^\dagger v=0$.
+
+Hence $v\perp N^1$. But $v\in U^1_m=N^1$ by the
+first-step hypothesis, so $v=0$. This proves the
+proposition.
+\end{proof}
+
+\paragraph{The Hodge class version.}
+We will need a weaker first-step hypothesis still.
+Let $\Alg^k(X)$ be the space of cohomology classes
+of rational algebraic cycles of codimension $k$.
+For all $d\ge 2k$ consider the condition
+\begin{equation}\label{e:alg}
+  \Phi_X^{-1}\Alg^{d-k}(X)\ \subseteq\ N^1 H^{2k}(X)
+                     \qquad(k\ge1).
+\end{equation}
+
+\begin{prop}\label{p:A}
+If \eqref{e:alg} holds universally, every inverse
+hard Lefschetz map carries algebraic classes to
+algebraic classes, and $\Bsc$ holds.
+\end{prop}
+
+\begin{proof}
+Induct on $k$, starting with the trivial $k=0$ case.
+The restriction of $Q_X$ to $\Alg^k$ is nondegenerate.
+Indeed the calculation of $v_1$ above, now for
+$v\in\Alg^k$, gives an algebraic $v_1$ by induction.
+The same orthogonal decomposition and the primitive
+Hodge--Riemann relations apply. For $v$ in the left
+side of \eqref{e:alg} subtract an algebraic class to
+make $v\perp\Alg^k$. For all the Gysin sources of
+$N^1$, \eqref{e:dagger} lies in $\Alg^{k-e}(Z)$ by
+algebraic pullback and the induction hypothesis.
+It is orthogonal to that space and hence zero.
+As above $v\perp N^1$. In degree $2k$, $N^1$
+contains $H H^{2k-2}$ and splits orthogonally as
+that subspace and its primitive part. Its pairing
+is nondegenerate without any induction hypothesis.
+Thus \eqref{e:alg} gives $v=0$.
+
+We recall the final step from classes to correspondences
+for completeness, compare \cite{Ara,Ample}. For a
+$d$-fold write $L=H\cup-$ and define the lowering
+operator on primitive strings by
+\[
+   \Lambda(L^a u)=a(w-a+1)L^{a-1}u,\qquad
+   u\in H^{d-w}_{\prim}(X),\quad 0\le a\le w,
+\]
+with value zero at $a=0$. The result on algebraic
+classes just proved gives algebraic primitive
+decomposition in all degrees: below the middle use
+the formula for $v_1$ successively, and above it first
+apply inverse hard Lefschetz. Thus $\Lambda$ preserves
+algebraic classes, including on the square with product
+polarization. The operator on the square is
+$\Lambda\otimes1+1\otimes\Lambda$, as its commutator
+with raising has the required scalar $2d-j$ in degree
+$j$. Uniqueness follows because a degree $-2$ map
+commuting with raising is zero. Indeed its value on a
+primitive in degree $j$ on an $s$-fold is killed by
+$L^{s-j+1}$, injective in degree $j-2$, and the
+strings span.
+
+The lowering operator is self-adjoint for Poincar\'e
+duality by primitive orthogonality and equality of
+the coefficients at $a$ and $w-a+1$. Consequently
+the algebraic class
+\[
+          \tfrac12(\Lambda\otimes1+1\otimes\Lambda)
+                                  [\Delta_X]
+\]
+acts by $\Lambda$. For $t\ge0$, the operator
+$L^t\Lambda^t$ is invertible on $H^{d+t}(X)$, as
+one sees on each string. Its inverse in that degree
+is a rational polynomial in it. Composing with
+$\Lambda^t$ gives an algebraic inverse to $L^t$
+as required.
+\end{proof}
+
+
+\section{A comparison on a blowup}\label{s:blow}
+
+Let $T$ be a smooth projective $D$-fold polarized by
+$G$, $D\ge2m$, and let $f:Z\hookrightarrow T$ be
+a disjoint union of smooth centers $Z_j$ of dimensions
+$z_j\le m-1$. Take
+\[
+ \pi:\widetilde T=\Bl_Z T\longrightarrow T,\quad
+ i:E\hookrightarrow\widetilde T,\quad p:E\to Z,\qquad
+ A=a\pi^*G-E
+\]
+with $a$ sufficiently large for very ampleness. Use
+lines in the normal bundles, let $\xi=c_1(\cO_E(1))$
+and put $A_E=A|_E=a p^* f^*G+\xi$. Let $s=D-m$.
+The orthogonal complement below uses $Q_T$ in degree
+$m$. Use $\Phi_{\widetilde T}=A^s\cup-$.
+
+\begin{lem}\label{l:orth}
+There is an equality of subspaces of $H^m(T)$
+\begin{equation}\label{e:orth}
+ \pi_* \Phi_{\widetilde T}^{-1}
+       i_*\big(A_E^{s-1}p^*H^m(Z)\big)
+       =(\ker f^*|_{H^m(T)})^{\perp_{Q_T}}.
+\end{equation}
+Equivalently the right side is $\Phi_T^{-1}$ of
+the Poincar\'e duals of $f_*H_m(Z)$.
+\end{lem}
+
+\begin{proof}
+For $x\in H^m(T)$ set
+\[
+ y=\Phi_{\widetilde T}^{-1}\pi^*\Phi_T x .
+\]
+By adjunction and self-adjointness of even cup
+products, $x$ is orthogonal to the left side of
+\eqref{e:orth} precisely when
+\begin{equation}\label{e:ann}
+        \int_E i^*y\, A_E^{s-1} p^*u=0
+                      \qquad(u\in H^m(Z)).
+\end{equation}
+But $A_E^s i^*y=p^* f^*\Phi_T x=0$ by dimension.
+Thus $i^*y$ is primitive on $E$ and its pairing in
+\eqref{e:ann} also vanishes against $A_E H^{m-2}(E)$.
+The projective bundle formula gives
+\[
+            H^m(E)=p^*H^m(Z)+A_E H^{m-2}(E),
+\]
+since $\xi=A_E-a p^* f^*G$. By hard Lefschetz,
+\eqref{e:ann} is equivalent to $i^*y=0$.
+
+We claim $i^*y=0$ exactly when $f^*x=0$. In fact,
+write the blowup decomposition as
+\[
+ y=\pi^*w+i_*u',\qquad
+ u'|_{E_j}=\sum_{b=0}^{D-z_j-2}\xi^b p^*u'_{jb}.
+\]
+Then $i^*y=p^* f^*w-\xi u'$. Independence of powers
+through $D-z_j-1$ proves that vanishing implies $u'=0$
+and $f^*w=0$. On such a class
+$A^s\pi^*w=a^s\pi^*(G^s w)$. Therefore $x=a^s w$.
+Conversely if $f^*x=0$, the same identity gives
+$y=a^{-s}\pi^*x$. This proves the claim. Taking the
+orthogonal complement once more gives \eqref{e:orth}.
+The equivalent formulation is Poincar\'e duality for
+the pairing between restriction and homological
+pushforward.
+\end{proof}
+
+\paragraph{Passage to adjacent degrees.}
+Take $Y\subset\widetilde T$ a very general complete
+intersection of $s-1$ members of $|A|$, so
+$\dim Y=m+1$. Use $j:Y\hookrightarrow\widetilde T$,
+$h=j^*A$, $J=Y\cap E$, $i_Y:J\to Y$. Both $Y$ and
+$J$ are smooth and the intersections are transverse.
+We use
+\begin{equation}\label{e:strict}
+ j^*:H^m(\widetilde T)\xrightarrow{\sim}H^m(Y),
+ \qquad
+ j^*N^cH^m(\widetilde T)=N^cH^m(Y).
+\end{equation}
+The first assertion is weak Lefschetz. The second
+is strictness for very general restriction \cite{Strict}.
+It suffices to cut successively by hyperplanes in a
+very ample embedding. Here the defining system on
+each preceding section is the one cut out by that
+embedding. One can choose the successive equations
+generic over a countable field containing all data
+and the preceding equations.
+
+For convenience, in the single-cut argument one
+spreads the Gysin sources of a supported ambient class
+over a smooth dominant parameter base, then takes
+a multisection finite \'etale over a parameter open.
+The image of the Gysin maps of local systems contains
+the ambient flat class since it does on one fiber.
+Polarizability supplies an invariant lift, and invariant
+cycles then supply total lifts on smooth projective
+compactifications mapping to the full incidence.
+Push these to the incidence and divide by the
+multisection degree. The resulting supported class
+has the required fiber restriction. On the incidence,
+a projective bundle over the original variety, the
+constant coefficient in the parameter hyperplane
+class retains the support step. To extract it integrate
+against the top fiber power, correcting the higher
+coefficients by the projective bundle formula.
+The coefficient of power $b$ has step at least $c-b$
+by successive integrations, and each correction to
+the constant term multiplies it by algebraic classes
+of total codimension $b$. All positive powers vanish
+on a fiber over the parameter space. Injectivity of
+weak Lefschetz identifies the original class, proving
+the assertion. This proof allows supports varying
+with the chosen cut.
+
+For $u\in H^m(Z)$ put
+\[
+             y_u=\Phi_{\widetilde T}^{-1}
+                              i_* (A_E^{s-1}p^*u).
+\]
+We have
+\begin{equation}\label{e:adj}
+                   h\, j^* y_u=(i_Y)_*(p^*u|_J).
+\end{equation}
+Indeed push both sides to $\widetilde T$ by $j_*$
+and use the projection formula and transversality.
+The map $j_*$ in degree $m+2$ is injective, being
+dual to the isomorphism in \eqref{e:strict}. If every
+$z_j\le m-c$, hard Lefschetz on $Z_j$ gives
+$H^m(Z_j)=N^cH^m(Z_j)$, as $m-z_j\ge c$.
+It follows that
+\[
+                      j^*y_u\in U^c_m(Y,h).
+\]
+The argument never requires $\Phi_{\widetilde T}^{-1}$
+to preserve coniveau.
+
+\section{Recovering supports on arbitrary varieties}\label{s:recover}
+
+For $X$ a $d$-fold with $d\ge m$ put
+\[
+ T=X\times\PP^N,\quad G=H+t,\quad D=d+N,\quad
+ s=D-m,\qquad l:T\to X .
+\]
+Use $N$ large, $H$ very ample and $t$ the hyperplane
+class of $\PP^N$, omitting pullbacks. Let $b$ be
+adjoint to $l^*$ for $Q_X,Q_T$. For a K\"unneth
+expansion in degree $m$ it has the explicit formula
+\begin{equation}\label{e:trace}
+ b\Big(\sum_i w_i t^i\Big)
+       =\sum_i \binom{s}{N-i} H^i w_i .
+\end{equation}
+Indeed $l_*G^s w=H^{d-m} b(w)$ by taking the
+coefficient of $t^N$. Hence $b$ is compatible with
+$N^c$: if $w\in N^c$ then $w_i=l_*(w t^{N-i})$
+belongs to $N^{c-i}$. For any morphism $g:Z\to X$
+from a smooth projective variety we may lift it
+to a closed embedding $f=(g,\iota):Z\hookrightarrow T$
+by a projective embedding in the second factor.
+A finite collection of these lifts can be made
+disjoint in separate skew linear subspaces.
+For one or a union of these graphs, we have
+\begin{equation}\label{e:pull}
+ b\big((\ker f^*)^{\perp_{Q_T}}\big)
+               =(\ker g^*)^{\perp_{Q_X}}.
+\end{equation}
+This follows by taking annihilators and using
+$f^*l^*=g^*$, or by pushing $H_m$ along the composite.
+
+\begin{proof}[Proof of Theorem~\ref{t:degree}]
+Represent $N^{d-m+c}H^{2d-m}(X)$ in homology as
+the sum of $g_* H_m(Z)$ for a finite collection of
+smooth projective sources of dimensions at most
+$m-c$. Form their disjoint graphs as above, and
+take the blowup and $Y$ of Section~\ref{s:blow}.
+If there are no nonzero sources, one can include a
+point. Consider the map
+\begin{equation}\label{e:liftmap}
+    B=b\,\pi_* (j^*)^{-1}:H^m(Y)\longrightarrow H^m(X).
+\end{equation}
+It preserves $N^c$ by \eqref{e:strict}, proper
+pushforward and \eqref{e:trace}. By
+\eqref{e:orth}, \eqref{e:adj} and \eqref{e:pull},
+the image of $U^c_m(Y,h)$ contains all of $U^c_m(X,H)$.
+In fact the classes $j^* y_u$ suffice.
+
+To see the reverse inclusion take $j^*y\in U^c_m(Y,h)$.
+Then
+\[
+           A^s y=j_*(h j^*y)\in N^{s+c}H^{2D-m}(\widetilde T).
+\]
+Pushing to $T$ preserves this step. The difference
+\[
+         \pi_* (A^s y)-a^s G^s\pi_* y
+\]
+is supported on $f(Z)$, by restriction to the
+complement of the centers. These centers have
+codimension at least $D-m+c=s+c$. Therefore
+$G^s\pi_* y\in N^{s+c}$. Pushing further to $X$
+and using \eqref{e:trace} gives
+$H^{d-m}B(j^*y)\in N^{d-m+c}$, proving the reverse
+inclusion and \eqref{e:sur}.
+When $c=1$ the positive projective powers and all
+new blowup terms lie in $N^1$. On the remaining
+quotient $\pi_*$ is an isomorphism and $b$ is the
+nonzero multiple $\binom{s}{N}$ under pullback from
+$X$. Thus $B$ induces an isomorphism modulo $N^1$,
+which proves the last assertion of \textup{(a)}.
+
+For \textup{(b)} apply \textup{(a)} in step one and
+then Proposition~\ref{p:ind}. At $a=2$ the inverse
+Lefschetz images of classes of step $d-1$ in degree
+$2d-2$ are of type $(1,1)$, hence algebraic. The
+smaller degrees are automatic.
+\end{proof}
+
+\begin{rem}
+For step one, the same map $B$ also identifies the
+first-step Hodge defects $M^1/N^1$ in degree $m$
+on $Y$ and $X$. It is a Hodge map and an isomorphism
+on the ambient quotients. This is compatible with
+the distinction in \cite{Rows} between an obstruction
+to Lefschetz on supports and the remaining Hodge
+defects.
+\end{rem}
+
+
+\section{A single plane and two very ample classes}
+
+\begin{proof}[Proof of Theorem~\ref{t:B}]
+The conjecture $\Bsc$ implies all the tests, since the
+inverse in question then carries algebraic classes to
+algebraic classes in positive codimension. Clearly
+\textup{(ii)} implies \textup{(iii)}. To prove the
+converses we show that \textup{(iii)}, or just the
+fiber condition in \textup{(iv)}, suffices for
+\eqref{e:alg}.
+
+Fix $m=2k$, $k\ge2$, and an algebraic cycle of
+dimension $k$ on a $d$-fold $X$, $d\ge 2k$.
+By linearity we can use one integral subvariety and
+a smooth connected projective resolution
+$g:Z\to X$. Embed its graph as in Section~\ref{s:recover}.
+Now $Z$ has dimension $k$, $H^m(Z)=\Q[\mathrm{pt}]$
+and $H_m(Z)=\Q[Z]$. Thus for $u=[\mathrm{pt}]$ the
+single class $B(j^* y_u)$ spans the inverse Lefschetz
+image of the given cycle class, by \eqref{e:orth}
+and \eqref{e:pull}. This image is nonzero by the
+positive degree of the cycle.
+
+Choose $a$ so that both $A=a\pi^*G-E$ and
+$a\pi^*G-2E$ are very ample. This is possible by
+relative very ampleness of the negative exceptional
+divisor. Set
+\[
+              h=A|_Y,\qquad v=(a\pi^*G-2E)|_Y,
+                    \qquad h-v=[J].
+\]
+In this case $J$ is a $\PP^k$-bundle over $Z$. Indeed
+$E$ has fibers $\PP^{D-k-1}$, and sections of $A$ restrict
+to all linear forms on each such fiber, by very ampleness.
+Failure of independence of the $s-1=D-2k-1$ forms at
+a point of $Z$ has codimension
+\[
+                 (D-k)-(D-2k-1)+1=k+2>k
+\]
+in the parameter space, so it occurs nowhere for
+general equations. The kernel bundle gives $J$, whose
+fibers are linear for $h$. On such a fiber $P$ the
+normal sequence in $Y$ is
+\[
+       0\to\cO_P^{\oplus k}\to N_{P/Y}\to\cO_P(-1)\to0 ,
+\]
+and splits as $H^1(P,\cO_P(1))=0$. Thus the weaker
+fiber condition in \textup{(iv)} gives the required
+support for $j^* y_u$ by \eqref{e:adj}.
+
+To get the same conclusion from \textup{(iii)}, set
+$w=\pi^*G|_Y$. Then $[J]=aw-h$, $v=2h-aw$ and
+\[
+  [J]w^k=\left(\int_Z(f^*G)^k\right)[P],
+\]
+where the scalar is positive. In cohomological degree $2k+2$
+we have
+\begin{equation}\label{e:modh}
+        v^{k+1}\equiv(-1)^{k+1}a^k [J]w^k
+                       \pmod{h\,\Q[h,w]^{k}} .
+\end{equation}
+Here the superscript on the divisor ring counts products
+of $k$ factors. This follows by putting $h=0$ in the
+polynomials before evaluation. After applying the
+unique inverse of $h$, the difference is a sum of
+products of divisors of positive length, in particular
+in $N^1$. This proves support of $h^{-1}[P]=j^*y_u$
+as asserted.
+
+The map $B$ of \eqref{e:liftmap} preserves $N^1$,
+so \eqref{e:alg} holds. For $k=1$ it follows from
+Lefschetz $(1,1)$. Now Proposition~\ref{p:A} applies
+and proves all equivalences.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{c:res}]
+An algebraic inverse gives \textup{(a)} by functoriality
+of coniveau with the correspondence degree shift
+\cite{AK}, or by moving the correspondence against a
+support. Conversely \textup{(a)} applies to $v^{k+1}$
+in \eqref{e:power}. For \textup{(b)} use the two
+kernel comparison of \cite[Theorem 1.1]{Rows}: the
+quotient of the deeper kernel by the ordinary kernel
+embeds into a direct sum of $\La^1_m$ on $(m+1)$-folds,
+and each single $\La^1_m$ is realized as such a
+quotient. All maps are Hodge maps after normalization.
+Taking the maximal Tate part is exact, including in
+the definition \eqref{e:ker} of $\La^1_m$. Thus equality
+of kernels on the Tate part is exactly \textup{(a)}.
+\end{proof}
+
+
+\section{Why smooth ample supports are insufficient}\label{s:example}
+
+\begin{prop}
+There are $(Y,h,v)$ as in Theorem~\ref{t:B}\textup{(iii)}
+for $k=2$ such that the solution of \eqref{e:power}
+is algebraic but is not supported on any finite union
+of smooth ample divisors. The same holds for $h^{-1}[P]$
+for a fiber.
+\end{prop}
+
+\begin{proof}
+Take the fivefold of Huh--Wang \cite[Section 3.1,
+Proposition 8]{HW}. Blow up $\PP^5$ in the Segre image
+of $Z=C\times\PP^1$, where $C$ is a smooth plane cubic.
+Let $w$ denote the pulled back hyperplane and $e$
+the exceptional divisor. The classes
+$h=aw-e$, $v=aw-2e$ are very ample for $a$ large.
+The divisor $J$ of Theorem~\ref{t:B} is the exceptional
+$\PP^2$-bundle. In the subalgebra $R$ generated by
+divisors the dimensions in codimensions two and three
+are respectively three and four. In fact the blowup
+formula gives $H^2(Y)=\Q w+\Q e$ and
+\[
+ H^4(Y)=\Q w^2\oplus H^2(Z)e\oplus\Q e^2,\qquad
+ H^6(Y)=\Q w^3\oplus H^4(Z)e\oplus H^2(Z)e^2 .
+\]
+In these expressions the labels $e,e^2$ stand for
+exceptional pushforwards of the respective fiber
+powers $1,-\xi$. On $Z$ write $\alpha,\beta$ for
+$C\times\{\mathrm{pt}\}$ and
+$\{\mathrm{pt}\}\times\PP^1$. Then
+$w|_Z=\alpha+3\beta$ and
+$c_1(N_{Z/\PP^5})=6w|_Z-2\alpha$. The latter is not
+proportional to $w|_Z$. Up to sign it is the
+$e^2$ coefficient in $e^3$ by the projective bundle
+relation, proving independence of
+$w^3,w^2e,we^2,e^3$. All of $H^4(Y)$ is algebraic.
+
+As $h,v$ are independent, $v^3$ does not lie in
+$h R^2$, so $h^{-1}v^3\notin R^2$. By \eqref{e:modh}
+the same holds for $h^{-1}[P]$. But classes of
+degree four supported on a union of smooth ample
+divisors come from degree two on those divisors by
+the pure homology argument. Weak Lefschetz identifies
+these degree-two groups with $H^2(Y)$, all divisorial.
+Their Gysin images therefore lie in $R^2$. This proves
+the claim.
+\end{proof}
+
+\paragraph{Scope of the checks.}
+The accompanying finite computations test the
+orthogonal complement and quotient calculations, the
+trace coefficients, the degree shifts and the
+independence argument in the example. They do not
+establish any universal support inclusion.
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge cycles},
+Section 4. \arx{math/0501348}.
+\bibitem{Charles} F. Charles, \emph{Remarks on the Lefschetz
+standard conjecture and hyperk\"ahler varieties}, Section 2.
+\arx{1002.5011}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HW} J. Huh and B. Wang, \emph{Lefschetz classes on
+projective varieties}, Section 3.1 and Proposition 8. \arx{1609.08808}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau and a Picard number two test}, companion research note,
+\texttt{papers/ghc-rational-tests}.
+\bibitem{Ample} \emph{High degree ample divisors and the ambient
+Lefschetz obstruction}, companion research note,
+\texttt{papers/ghc-ample-periods}.
+\bibitem{Rows} \emph{Two residue kernels and the Lefschetz map
+on supports}, companion research note,
+\texttt{papers/ghc-residue-kernels}.
+\end{thebibliography}
+\endgroup
+\end{document}
