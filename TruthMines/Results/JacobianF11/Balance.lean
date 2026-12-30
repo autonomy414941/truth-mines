@@ -36,7 +36,7 @@ structure Balance (p t : K[X]) (g : ℤ → K[X]) (a b d e l u : K) : Prop where
     6 * derivative p * g 6 = 2 * C a * C l * X
   r7 : 2 * X * derivative (g 6) - 6 * g 6 = C a * X ^ 2
 
-theorem Reduced.balance {m : ℕ} {P Q : JacobianConjecture.LaurentPolyY K}
+theorem Reduced.balance {m : ℕ} {P Q : TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY K}
     {a b d e l u : K} (h : Reduced m P Q a b d e l u) (hf : row P 2 = X) :
     Balance (row P 1) (row P 0) (row Q) a b d e l u := by
   have hrow (k : ℤ) := quadratic_row h.hp h.bp Q k

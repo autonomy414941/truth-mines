@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.JacobianConjecture
 
-open TruthMines.JacobianConjecture
+open TruthMines.JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian
 
 public theorem laurentJosephAndCentralTheoremUnconditional :
     Claim.laurentJosephAndCentralTheoremUnconditional :=

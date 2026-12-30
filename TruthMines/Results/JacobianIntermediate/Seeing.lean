@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianIntermediate
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive JacobianDoubleGap
+open JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive JacobianDoubleGap
 
 noncomputable section
 

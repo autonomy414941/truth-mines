@@ -114,7 +114,7 @@ theorem Balance.impossible {p : K[X]} {g : ℤ → K[X]}
     mul_ne_zero (pow_ne_zero _ (mul_ne_zero (by norm_num) X_ne_zero)) (C_ne_zero.mpr he)
   exact hn (by simpa [even0] using h₀.symm)
 
-theorem Reduced.impossible {P Q : JacobianConjecture.LaurentPolyY K}
+theorem Reduced.impossible {P Q : TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY K}
     (h : Reduced m P Q a b d e l u) (hm : 2 ≤ m) (he : Even m) : False := by
   obtain ⟨_, _, _, _, _, h', hx⟩ := h.normalize
   exact (h'.balance hx).impossible hm (h'.p_degree he) h'.t_degree h'.ha h'.he

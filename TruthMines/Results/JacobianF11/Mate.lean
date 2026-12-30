@@ -19,7 +19,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianF11
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY
+open JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 noncomputable section
 

@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianElliptic
 
-open JacobianConjecture JacobianIntermediate
+open JacobianConjecture JacobianIntermediate TruthMines.Core.Algebra.PlanarJacobian
 
 noncomputable section
 

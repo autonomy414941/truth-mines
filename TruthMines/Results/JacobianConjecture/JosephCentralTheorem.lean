@@ -5,7 +5,8 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
-public import TruthMines.Results.JacobianConjecture.LaurentWeightedAlgebra
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentWeightedAlgebra
+public import TruthMines.Results.JacobianConjecture.Statement
 
 
 /-!
@@ -50,7 +51,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 namespace TruthMines.JacobianConjecture
 
 open scoped Classical
-open UniqueFactorizationMonoid LaurentPolyY
+open UniqueFactorizationMonoid TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 /-! ### 1. Univariate Wronskian Proportionality and Euler-UFD Divisibility Kernel -/
 
@@ -2160,7 +2161,7 @@ theorem laurent_central_theorem {ρ σ : ℤ} (hgcd : Int.gcd ρ σ = 1) (hsum :
       rw [coeff_leadForm] at hc
       exact hPp p (Finsupp.mem_support_iff.mpr fun h0 => hc (by simp [h0]))
     exact hF_poly hLG₀p hLPp
-  -- Items (2) and (3): endpoint alignment dichotomy from `[GGV1]` Proposition 2.5.
+  -- Items (2) and (3): endpoint alignment dichotomy from `[GGV1]` Proposition 2.4.
   have hitems23 : ∀ stP enP stF enF : ℤ × ℤ,
       IsFaceEndpoints ρ σ P stP enP → IsFaceEndpoints ρ σ F stF enF →
       (CollinearOrigin stP stF ∨ stF = (1, 1)) ∧
@@ -2562,5 +2563,184 @@ theorem esquina3_direction_unconditional {P Q : LaurentPolyY K} {c : K} (hc : c 
       omega
 
 end CentralTheoremAndEsquina3
+
+
+/-! ### Retained companion bracket and endpoint facts
+
+These previously formalized statements retain their original result namespace.
+Their present callers do not require them through the generic Core algebra.
+-/
+
+namespace LaurentPolyY
+
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
+
+section BracketCompanion
+
+variable {K : Type*} [CommRing K]
+
+@[simp]
+theorem laurentBracket_one_left (Q : LaurentPolyY K) : laurentBracket 1 Q = 0 :=
+  laurentBracket_C_left 1 Q
+
+end BracketCompanion
+
+section FaceEndpoints
+
+variable {K : Type*} [Field K]
+
+/-- Uniqueness of `st_{ρ,σ}(P)` and `en_{ρ,σ}(P)` for **all** `(ρ, σ) ≠ (0, 0)` (including
+`(0, 1)` and `(1, 0)`). -/
+theorem isFaceEndpoints_unique {ρ σ : ℤ} (hρσ : ρ ≠ 0 ∨ σ ≠ 0)
+    {P : LaurentPolyY K} {st₁ en₁ st₂ en₂ : ℤ × ℤ}
+    (h₁ : IsFaceEndpoints ρ σ P st₁ en₁) (h₂ : IsFaceEndpoints ρ σ P st₂ en₂) :
+    st₁ = st₂ ∧ en₁ = en₂ := by
+  rcases h₁ with ⟨a₁, ha₁, rfl, b₁, hb₁, rfl, hbound₁⟩
+  rcases h₂ with ⟨a₂, ha₂, rfl, b₂, hb₂, rfl, hbound₂⟩
+  have hhom := leadForm_isWeightedHomog ρ σ P
+  have hca : cross ρ σ a₁ = cross ρ σ a₂ :=
+    le_antisymm (hbound₁ a₂ ha₂).1 (hbound₂ a₁ ha₁).1
+  have hcb : cross ρ σ b₁ = cross ρ σ b₂ :=
+    le_antisymm (hbound₂ b₁ hb₁).2 (hbound₁ b₂ hb₂).2
+  have ha_eq : a₁ = a₂ :=
+    eq_of_weight_eq_of_cross_eq hρσ ((hhom a₁ ha₁).trans (hhom a₂ ha₂).symm) hca
+  have hb_eq : b₁ = b₂ :=
+    eq_of_weight_eq_of_cross_eq hρσ ((hhom b₁ hb₁).trans (hhom b₂ hb₂).symm) hcb
+  rw [ha_eq, hb_eq]
+  exact ⟨rfl, rfl⟩
+
+/-- When `ρ > 0`, `[GGV1]`'s cross-product ordering on any `(ρ, σ)`-face coincides identically
+with `y`-exponent (`p.2`) ordering. -/
+theorem isFaceEndpoints_iff_yExtremal_of_rho_pos {ρ σ : ℤ} (hρ : 0 < ρ)
+    (P : LaurentPolyY K) (st en : ℤ × ℤ) :
+    IsFaceEndpoints ρ σ P st en ↔
+      ∃ p_st ∈ (leadForm ρ σ P).coeff.support,
+        (p_st.1, (p_st.2 : ℤ)) = st ∧
+        ∃ p_en ∈ (leadForm ρ σ P).coeff.support,
+          (p_en.1, (p_en.2 : ℤ)) = en ∧
+          ∀ p ∈ (leadForm ρ σ P).coeff.support,
+            p_st.2 ≤ p.2 ∧ p.2 ≤ p_en.2 := by
+  have hhom := leadForm_isWeightedHomog ρ σ P
+  have hcmp : ∀ {p q : ℤ × ℕ}, p ∈ (leadForm ρ σ P).coeff.support →
+      q ∈ (leadForm ρ σ P).coeff.support → (cross ρ σ p ≤ cross ρ σ q ↔ p.2 ≤ q.2) := by
+    intro p q hp hq
+    have hwp := hhom p hp
+    have hwq := hhom q hq
+    unfold weight at hwp hwq
+    unfold cross
+    have hid : ρ * ((ρ * (q.2 : ℤ) - σ * q.1) - (ρ * (p.2 : ℤ) - σ * p.1)) =
+        (ρ ^ 2 + σ ^ 2) * ((q.2 : ℤ) - (p.2 : ℤ)) := by
+      linear_combination -σ * (hwq.trans hwp.symm)
+    have hpos : 0 < ρ ^ 2 + σ ^ 2 := by
+      have : 0 < ρ ^ 2 := sq_pos_of_pos hρ
+      have : 0 ≤ σ ^ 2 := sq_nonneg σ
+      linarith
+    constructor
+    · intro hle
+      have hnonneg : 0 ≤ (ρ ^ 2 + σ ^ 2) * ((q.2 : ℤ) - (p.2 : ℤ)) := by
+        rw [← hid]; exact mul_nonneg (le_of_lt hρ) (by linarith)
+      have hq2 : (p.2 : ℤ) ≤ (q.2 : ℤ) := by nlinarith
+      exact_mod_cast hq2
+    · intro hle
+      have hq2 : (p.2 : ℤ) ≤ (q.2 : ℤ) := by exact_mod_cast hle
+      have hnonneg : 0 ≤ ρ * ((ρ * (q.2 : ℤ) - σ * q.1) - (ρ * (p.2 : ℤ) - σ * p.1)) := by
+        rw [hid]; exact mul_nonneg (le_of_lt hpos) (by linarith)
+      nlinarith
+  constructor
+  · rintro ⟨a, ha, rfl, b, hb, rfl, hbnd⟩
+    exact ⟨a, ha, rfl, b, hb, rfl, fun p hp =>
+      ⟨(hcmp ha hp).mp (hbnd p hp).1, (hcmp hp hb).mp (hbnd p hp).2⟩⟩
+  · rintro ⟨a, ha, rfl, b, hb, rfl, hbnd⟩
+    exact ⟨a, ha, rfl, b, hb, rfl, fun p hp =>
+      ⟨(hcmp ha hp).mpr (hbnd p hp).1, (hcmp hp hb).mpr (hbnd p hp).2⟩⟩
+
+
+variable [CharZero K]
+
+/-- **`[GGV1]` Proposition 2.3 (`extremosalineados`)**: if `(ρ, σ) ≠ (0, 0)` and
+`[ℓ_{ρ,σ}(P), ℓ_{ρ,σ}(Q)] = 0` in characteristic zero, then `st_{ρ,σ}(P) ∼ st_{ρ,σ}(Q)` and
+`en_{ρ,σ}(P) ∼ en_{ρ,σ}(Q)`. -/
+theorem faceEndpoints_collinear_of_bracket_eq_zero {ρ σ : ℤ} (hρσ : ρ ≠ 0 ∨ σ ≠ 0)
+    {P Q : LaurentPolyY K} {stP enP stQ enQ : ℤ × ℤ}
+    (hP : IsFaceEndpoints ρ σ P stP enP) (hQ : IsFaceEndpoints ρ σ Q stQ enQ)
+    (hbr0 : laurentBracket (leadForm ρ σ P) (leadForm ρ σ Q) = 0) :
+    CollinearOrigin stP stQ ∧ CollinearOrigin enP enQ := by
+  rcases hP with ⟨aP, haP, rfl, bP, hbP, rfl, hbndP⟩
+  rcases hQ with ⟨aQ, haQ, rfl, bQ, hbQ, rfl, hbndQ⟩
+  have hhomP := leadForm_isWeightedHomog ρ σ P
+  have hhomQ := leadForm_isWeightedHomog ρ σ Q
+  let LP := leadForm ρ σ P
+  let LQ := leadForm ρ σ Q
+  have hbr_sum : laurentBracket LP LQ = ∑ p ∈ LP.coeff.support, ∑ q ∈ LQ.coeff.support,
+      laurentBracket (monom p.1 p.2 (LP.coeff p)) (monom q.1 q.2 (LQ.coeff q)) := by
+    conv_lhs => rw [eq_sum_support LP, eq_sum_support LQ]
+    rw [laurentBracket_sum_left]
+    refine Finset.sum_congr rfl fun p _ => laurentBracket_sum_right _ _ _
+  have eval_extremal : ∀ (p₀ q₀ : ℤ × ℕ),
+      p₀ ∈ LP.coeff.support → q₀ ∈ LQ.coeff.support →
+      (∀ p ∈ LP.coeff.support, ∀ q ∈ LQ.coeff.support,
+        cross ρ σ p + cross ρ σ q = cross ρ σ p₀ + cross ρ σ q₀ → p = p₀ ∧ q = q₀) →
+      p₀.1 * (q₀.2 : ℤ) = (p₀.2 : ℤ) * q₀.1 := by
+    intro p₀ q₀ hp₀ hq₀ huniq
+    by_contra hne
+    have hjnot0 : ¬ (p₀.2 = 0 ∧ q₀.2 = 0) := by
+      rintro ⟨hp2, hq2⟩; apply hne; simp [hp2, hq2]
+    have hcoeff0 : (laurentBracket LP LQ).coeff (p₀.1 + q₀.1 - 1, p₀.2 + q₀.2 - 1) = 0 := by
+      rw [hbr0]; rfl
+    rw [hbr_sum, coeff_sum, Finset.sum_eq_single p₀] at hcoeff0
+    · rw [coeff_sum, Finset.sum_eq_single q₀] at hcoeff0
+      · simp only [laurentBracket_monom, hjnot0, ↓reduceIte, coeff_monom_same] at hcoeff0
+        have hdet_ne : ((p₀.1 * (q₀.2 : ℤ) - (p₀.2 : ℤ) * q₀.1 : ℤ) : K) ≠ 0 := by
+          exact_mod_cast sub_ne_zero.mpr hne
+        have hcP : LP.coeff p₀ ≠ 0 := Finsupp.mem_support_iff.mp hp₀
+        have hcQ : LQ.coeff q₀ ≠ 0 := Finsupp.mem_support_iff.mp hq₀
+        exact mul_ne_zero hdet_ne (mul_ne_zero hcP hcQ) hcoeff0
+      · intro q hq hqq₀
+        rw [laurentBracket_monom]
+        split_ifs with hj0
+        · simp
+        · have hne_pt : (p₀.1 + q.1 - 1, p₀.2 + q.2 - 1) ≠
+              (p₀.1 + q₀.1 - 1, p₀.2 + q₀.2 - 1) := by
+            intro heq
+            have h1 : p₀.1 + q.1 - 1 = p₀.1 + q₀.1 - 1 := (Prod.mk.inj heq).1
+            have h2 : p₀.2 + q.2 - 1 = p₀.2 + q₀.2 - 1 := (Prod.mk.inj heq).2
+            have hj12 : 1 ≤ p₀.2 + q.2 := by omega
+            have hj12' : 1 ≤ p₀.2 + q₀.2 := by omega
+            exact hqq₀ (Prod.ext (by omega) (by omega))
+          simp [coeff_monom, hne_pt]
+      · intro hn; exact absurd hq₀ hn
+    · intro p hp hpp₀
+      rw [coeff_sum]
+      refine Finset.sum_eq_zero fun q hq => ?_
+      rw [laurentBracket_monom]
+      split_ifs with hj0
+      · simp
+      · have hne_pt : (p.1 + q.1 - 1, p.2 + q.2 - 1) ≠
+            (p₀.1 + q₀.1 - 1, p₀.2 + q₀.2 - 1) := by
+          intro heq
+          have h1 : p.1 + q.1 - 1 = p₀.1 + q₀.1 - 1 := (Prod.mk.inj heq).1
+          have h2 : p.2 + q.2 - 1 = p₀.2 + q₀.2 - 1 := (Prod.mk.inj heq).2
+          have hj12 : 1 ≤ p.2 + q.2 := by omega
+          have hj12' : 1 ≤ p₀.2 + q₀.2 := by omega
+          have hsum_eq : p + q = p₀ + q₀ :=
+            Prod.ext (show p.1 + q.1 = p₀.1 + q₀.1 by omega)
+              (show p.2 + q.2 = p₀.2 + q₀.2 by omega)
+          have hcr : cross ρ σ p + cross ρ σ q = cross ρ σ p₀ + cross ρ σ q₀ := by
+            rw [← cross_add, ← cross_add, hsum_eq]
+          exact hpp₀ (huniq p hp q hq hcr).1
+        simp [coeff_monom, hne_pt]
+    · intro hn; exact absurd hp₀ hn
+  refine ⟨eval_extremal aP aQ haP haQ fun p hp q hq hsum => ?_,
+    eval_extremal bP bQ hbP hbQ fun p hp q hq hsum => ?_⟩
+  · have h1 := (hbndP p hp).1; have h2 := (hbndQ q hq).1
+    exact ⟨eq_of_weight_eq_of_cross_eq hρσ ((hhomP p hp).trans (hhomP aP haP).symm) (by linarith),
+      eq_of_weight_eq_of_cross_eq hρσ ((hhomQ q hq).trans (hhomQ aQ haQ).symm) (by linarith)⟩
+  · have h1 := (hbndP p hp).2; have h2 := (hbndQ q hq).2
+    exact ⟨eq_of_weight_eq_of_cross_eq hρσ ((hhomP p hp).trans (hhomP bP hbP).symm) (by linarith),
+      eq_of_weight_eq_of_cross_eq hρσ ((hhomQ q hq).trans (hhomQ bQ hbQ).symm) (by linarith)⟩
+
+end FaceEndpoints
+
+end LaurentPolyY
 
 end TruthMines.JacobianConjecture
