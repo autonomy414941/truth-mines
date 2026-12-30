@@ -47,11 +47,11 @@ $$
 $$
 and integrality of $W$ imply
 $$
-  \bar s_i'\,\bar r_j'\in T^{a_*} k[[T]]
+  \bar s_\alpha\,\bar r_\beta\in T^{a_*} k[[T]]
   \quad\text{for every entry pair of }s,r,\qquad
   a_*=\min(a,\lambda-2a). \tag{5}
 $$
-Here the primes on the entry symbols only indicate arbitrary indices. Indeed the negative powers below $\min(0,\lambda-3a)$ at digit 2 must vanish. The same divisibility holds after conjugating either factor separately, since $\sigma$ preserves orders.
+Indeed the negative powers below $\min(0,\lambda-3a)$ at digit 2 must vanish. The same divisibility holds after conjugating either factor separately, since $\sigma$ preserves orders.
 
 Put $w=v\sigma u$. If $\bar w=0$ then $V\sigma U/A$ is a multiple of $p$ in the Laurent ring, so $Q$ is zero modulo $(p^2,T^\lambda)$ and divisible by $T^{\lambda-a}$ modulo $(p^3,T^\lambda)$. Otherwise put $l=\operatorname{ord}_T\bar w$ and $d=a+l$. When $l>0$ we can choose the lifts so that $w=T^l C$ with $C$ a unit. Indeed some component of $u$ outside position $j$ is a unit, since otherwise $\bar w$ would be a unit. Alter the corresponding entry of $v$ by a multiple of $p$ and adjust $r$ to keep $V$ fixed. For $l=0$ take $C=w$.
 
