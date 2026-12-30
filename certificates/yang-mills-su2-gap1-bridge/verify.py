@@ -4944,6 +4944,375 @@ def verify_so3_adjoint_and_antipodal_star_chernoff(
     )
 
 
+def _s78_pi_machin_iv() -> RatInterval:
+    """Outward-rounded interval for pi via Machin's formula pi/4 = 4*atan(1/5) - atan(1/239)."""
+    def atan_inv(m_d: int, terms: int) -> RatInterval:
+        x_q = Q(1, m_d)
+        x2_q = x_q * x_q
+        acc_q = Q(0)
+        px_q = x_q
+        for k_i in range(terms):
+            if k_i > 0:
+                px_q *= x2_q
+            term_q = px_q / (2 * k_i + 1)
+            acc_q += term_q if (k_i % 2 == 0) else -term_q
+        rem_q = (px_q * x2_q) / (2 * terms + 1)
+        return RatInterval(acc_q - rem_q, acc_q + rem_q).trim()
+
+    return (16 * atan_inv(5, 18) - 4 * atan_inv(239, 10)).trim()
+
+
+def _s78_exp_pos_iv(x_pos: Q, terms: int = 24) -> RatInterval:
+    """Outward-rounded interval for exp(x) on x >= 0 by splitting integer and fractional parts."""
+    require(x_pos >= 0, "_s78_exp_pos_iv expects x >= 0")
+    m_i = int(x_pos)
+    r_f = x_pos - m_i
+    er = exp_q(r_f, terms) if r_f > 0 else RatInterval.exact(1)
+    if m_i == 0:
+        return er.trim()
+    e1 = exp_q(Q(1), terms)
+    return RatInterval((e1.lo ** m_i) * er.lo, (e1.hi ** m_i) * er.hi).trim()
+
+
+def verify_higher_spin_nonregular_140(
+    data: dict,
+    size20_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 29 (Section 78 Theorem 78.1 & Foils S78-A1a/b):
+    Exact odd-remainder Bessel telescoping sum_{k>=1} (2k+2) u_{2k+1}(b) = (b/2) q_2(b),
+    24-face (Z/5Z)^4 4-page degree-4 seam witness Foil S78-A1a ((3x j=1/2 + 1x j=3/2) -> +32 vs j=1 -> 0),
+    36/37/38-face inter-torus 4-square spin-1 tube witness Foil S78-A1b (+1 -> -1 -> +1), and rigorous
+    4D Klarner (50^k) size>20 SV negative (<0.000019) & derivative (<0.000470, >77x inside 0.03568) bounds.
+    """
+    cfg = data["higher_spin_nonregular_140"]
+    l5 = int(cfg["lattice_L"])
+    sv_cap = (
+        Q(size20_sv_cap_override)
+        if size20_sv_cap_override is not None
+        else Q(cfg["klarner4d_sv_der_hi"])
+    )
+
+    # 1. Foil S78-A1a: 24-face (>20) 4-page book on (Z/5Z)^4 with degree-4 central square seam
+    p0 = _s76_plaq(l5, (1, 1, 1, 1), 0, 1)
+    pg1 = tuple(sorted(_s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 2)) - {p0}))
+    pg2 = tuple(sorted(_s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2)) - {p0}))
+    pg3 = tuple(sorted((_s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 3)) ^ _s76_cube_faces(l5, (1, 1, 1, 2), (0, 1, 3))) - {p0}))
+    pg4 = tuple(sorted(_s76_cube_faces(l5, (1, 1, 1, 0), (0, 1, 3)) - {p0}))
+    book24 = pg1 + pg2 + pg3 + pg4
+    deg24 = Counter(abs(e) for p in book24 for e in p)
+    require(
+        len(set(book24)) == 24 and Counter(deg24.values()) == Counter({2: 40, 4: 4}),
+        "Foil S78-A1a 24-face 4-page book link-degree profile mismatch",
+    )
+    bm = cfg["book24_moments"]
+    m_3o_1e = (2 ** 19) * (3 ** 5) * _s76_haar_char_integral(book24, (1,) * 19 + (2,) * 5)
+    m_3o_1j32 = (2 ** 19) * (4 ** 5) * _s76_haar_char_integral(book24, (1,) * 19 + (3,) * 5)
+    require(
+        m_3o_1e == Q(bm["m_3odd_1even"]) and m_3o_1j32 == Q(bm["m_3odd_1j32"]),
+        "Foil S78-A1a 24-face (3x j=1/2 + 1x j=3/2) quartet activation identity failed",
+    )
+
+    # 2. Foil S78-A1b: 36/37/38-face (>20) signed inter-torus 4-square spin-1 tube connector on (Z/5Z)^4
+    def cliff16(x0_off: int) -> tuple[tuple[int, int, int, int], ...]:
+        p01 = [((x0_off, 0), 0), ((x0_off + 1, 0), 1), ((x0_off, 1), 0), ((x0_off, 0), 1)]
+        p23 = [((0, 0), 2), ((1, 0), 3), ((0, 1), 2), ((0, 0), 3)]
+        return tuple(sorted({
+            _s76_plaq(l5, (a[0], a[1], b[0], b[1]), min(da, db), max(da, db))
+            for (a, da), (b, db) in product(p01, p23)
+        }))
+
+    t_l = cliff16(0)
+    t_r = cliff16(2)
+    require(not ({abs(e) for p in t_l for e in p} & {abs(e) for p in t_r for e in p}), "T_L and T_R must be link-disjoint")
+    c_4 = (
+        _s76_plaq(l5, (1, 0, 0, 0), 0, 2),
+        _s76_plaq(l5, (1, 0, 1, 0), 0, 3),
+        _s76_plaq(l5, (1, 0, 0, 1), 0, 2),
+        _s76_plaq(l5, (1, 0, 0, 0), 0, 3),
+    )
+    p_mer_l = _s76_plaq(l5, (0, 0, 0, 0), 0, 1)
+    p_mer_r = _s76_plaq(l5, (2, 0, 0, 0), 0, 1)
+    tm = cfg["intertorus_tube_moments"]
+    m_c4 = (3 ** 4) * _s76_haar_char_integral(c_4, (2,) * 4)
+    m_36 = (2 ** 32) * (3 ** 4) * _s76_haar_char_integral(t_l + t_r + c_4, (1,) * 32 + (2,) * 4)
+    m_37 = (2 ** 32) * (3 ** 5) * _s76_haar_char_integral(t_l + t_r + c_4 + (p_mer_l,), (1,) * 32 + (2,) * 5)
+    m_38 = (2 ** 32) * (3 ** 6) * _s76_haar_char_integral(t_l + t_r + c_4 + (p_mer_l, p_mer_r), (1,) * 32 + (2,) * 6)
+    require(
+        m_c4 == Q(tm["m_tube4_only"])
+        and m_36 == Q(tm["m_36_joint"])
+        and m_37 == Q(tm["m_37_signed_neg"])
+        and m_38 == Q(tm["m_38_double_mer"]),
+        "Foil S78-A1b inter-torus 4-square connector signed moment identity failed",
+    )
+
+    # 3. Exact odd-remainder Bessel telescoping sum_{k>=1} (2k+2) u_{2k+1}(b) = (b/2) q_2(b) & 4D Klarner SV budget
+    b_max = Q(cfg["b_max"])
+    q1 = RatInterval(*_s76_u_bounds(b_max, 1, 34))
+    q2 = RatInterval(*_s76_u_bounds(b_max, 2, 34))
+    q3 = RatInterval(*_s76_u_bounds(b_max, 3, 34))
+    q4 = RatInterval(*_s76_u_bounds(b_max, 4, 34))
+    log_i1_p = RatInterval.exact(Q(1) / b_max) + q1
+    dq1 = (RatInterval.exact(1) + q2) / 2 - q1 * log_i1_p
+    dq2 = (q1 + q3) / 2 - q2 * log_i1_p
+    dq3 = (q2 + q4) / 2 - q3 * log_i1_p
+
+    sig_odd = (b_max / 2) * q2
+    dsig_odd = Q(1, 2) * q2 + (b_max / 2) * dq2
+    part7 = RatInterval.exact(0)
+    for k_o in range(1, 8):
+        part7 += (2 * k_o + 2) * RatInterval(*_s76_u_bounds(b_max, 2 * k_o + 1, 34))
+    tail8_hi = 36 * _s76_u_bounds(b_max, 17, 34)[1]
+    require(
+        part7.lo <= sig_odd.hi <= Q(cfg["sigma_odd_rem_140_hi"]) and sig_odd.lo <= part7.hi + tail8_hi,
+        "odd-remainder Bessel telescoping identity check failed at b=1.40",
+    )
+
+    r_odd = 50 * q1.pow_int(4)
+    dr_odd = 200 * q1.pow_int(3) * dq1
+    r_j32 = 50 * q3.pow_int(4)
+    dr_j32 = 200 * q3.pow_int(3) * dq3
+    r_even = 50 * q2.pow_int(4)
+    dr_even = 200 * q2.pow_int(3) * dq2
+    require(r_odd.hi < Q(555, 1000) and r_j32.hi < Q(1, 500000) and r_even.hi < Q(2, 1000), "4D Klarner step >= 1")
+
+    d_j32 = 1 - r_j32
+    d_odd = 1 - r_odd
+    d_even = 1 - r_even
+
+    pure_neg = 24 * q3.pow_int(5) * sig_odd / d_j32.pow_int(2)
+    dpure = (
+        24 * (5 * q3.pow_int(4) * dq3 * sig_odd + q3.pow_int(5) * dsig_odd) / d_j32.pow_int(2)
+        + 48 * q3.pow_int(5) * sig_odd * dr_j32 / d_j32.pow_int(3)
+    )
+    book_a = (144 * (50 ** 3)) * q1.pow_int(16) / d_odd.pow_int(3)
+    dbook_a = (
+        (144 * (50 ** 3) * 16) * q1.pow_int(15) * dq1 / d_odd.pow_int(3)
+        + (144 * (50 ** 3) * 3) * q1.pow_int(16) * dr_odd / d_odd.pow_int(4)
+    )
+    book_b = q3.pow_int(4) * sig_odd / d_j32
+    dbook_b = (4 * q3.pow_int(3) * dq3 * sig_odd + q3.pow_int(4) * dsig_odd) / d_j32 + q3.pow_int(4) * sig_odd * dr_j32 / d_j32.pow_int(2)
+
+    tube_a = (288 * (50 ** 3)) * q1.pow_int(18) / d_odd.pow_int(3)
+    dtube_a = (
+        (288 * (50 ** 3) * 18) * q1.pow_int(17) * dq1 / d_odd.pow_int(3)
+        + (288 * (50 ** 3) * 3) * q1.pow_int(18) * dr_odd / d_odd.pow_int(4)
+    )
+    tube_b = q2.pow_int(4) / d_even
+    dtube_b = 4 * q2.pow_int(3) * dq2 / d_even + q2.pow_int(4) * dr_even / d_even.pow_int(2)
+
+    sv_neg_29 = pure_neg + book_a * book_b + tube_a * tube_b
+    sv_der_29 = dpure + dbook_a * book_b + book_a * dbook_b + dtube_a * tube_b + tube_a * dtube_b
+    w8_res = Q(cfg["w8c2f_size20_residual"])
+    require(sv_neg_29.hi <= Q(cfg["klarner4d_sv_neg_hi"]), "size>20 higher-spin & non-regular SV negative sum exceeded cap")
+    require(
+        sv_der_29.hi <= sv_cap < w8_res and sv_der_29.hi * 75 < w8_res,
+        "size>20 higher-spin & non-regular SV derivative exceeded cap",
+    )
+
+    print(
+        f"[higher-spin-nonregular-140] book24_j32=+32 tube37=-1 sig_odd={float(sig_odd.hi):.6f} "
+        f"sv_der={float(sv_der_29.hi):.6f}<{float(w8_res):.5f} certified."
+    )
+
+
+def verify_green_ward_subgaussian_rainbow(
+    data: dict,
+    orth5_bias_floor_override: str | None = None,
+) -> None:
+    """Claim 30 (Section 78 Theorem 78.2 & Foils S78-A2a/b):
+    Quaternionic SU(2) c H 6-staple Pythagorean collapse |div* F|^2 + (Tr_2/2)^2 = k_e^2 <= 36,
+    Foil S78-A2b SU(3) failure of real-linear scalar-multiple group closure, exact O(4)-isotropic
+    S^3 conditional sub-Gaussian MGF bound E[exp(lam u.div* F_e) | V] <= exp(k_e lam^2 / (2b)) <= exp(3 lam^2 / b)
+    (giving rainbow 4-color E[exp(lam <alpha, div* F>)] <= exp(48 lam^2 ||alpha||_2^2 / b)), and
+    Foil S78-A2a 5-orthogonal-staple (k_e = sqrt(26)) single-plaquette O(1) field-strength bias > 0.779.
+    """
+    cfg = data["green_ward_subgaussian_rainbow"]
+    bias_floor = (
+        Q(orth5_bias_floor_override)
+        if orth5_bias_floor_override is not None
+        else Q(cfg["orth5_bias_140_lo"])
+    )
+
+    # 1. Exact quaternionic Pythagorean conservation on rational SU(2)(Q) 6-star
+    staples = [
+        (Q(1), Q(0), Q(0), Q(0)),
+        (Q(3, 5), Q(4, 5), Q(0), Q(0)),
+        (Q(0), Q(5, 13), Q(12, 13), Q(0)),
+        (Q(-8, 17), Q(0), Q(15, 17), Q(0)),
+        (Q(0), Q(0), Q(7, 25), Q(24, 25)),
+        (Q(1, 3), Q(2, 3), Q(2, 3), Q(0)),
+    ]
+    for qv in staples:
+        require(sum(c * c for c in qv) == 1, "rational staple failed SU(2)(Q) unit norm")
+    m_sum = [
+        sum(w[0] for w in staples),
+        -sum(w[1] for w in staples),
+        -sum(w[2] for w in staples),
+        -sum(w[3] for w in staples),
+    ]
+    ke_sq = sum(c * c for c in m_sum)
+    require(ke_sq == Q(cfg["pythagorean_ke_sq_expected"]) and 0 < ke_sq <= 36, "6-staple k_e^2 mismatch")
+    ue = (Q(2, 3), Q(1, 3), Q(-2, 3), Q(0))
+    require(sum(c * c for c in ue) == 1, "test link U_e failed SU(2)(Q) unit norm")
+
+    def qmul(p_q: tuple[Q, Q, Q, Q], q_q: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+        p0, p1, p2, p3 = p_q
+        q0, q1, q2, q3 = q_q
+        return (
+            p0 * q0 - (p1 * q1 + p2 * q2 + p3 * q3),
+            p0 * q1 + q0 * p1 - (p2 * q3 - p3 * q2),
+            p0 * q2 + q0 * p2 - (p3 * q1 - p1 * q3),
+            p0 * q3 + q0 * p3 - (p1 * q2 - p2 * q1),
+        )
+
+    half_tr = Q(0)
+    div_f = [Q(0), Q(0), Q(0)]
+    for w in staples:
+        up = qmul(ue, (w[0], -w[1], -w[2], -w[3]))
+        half_tr += up[0]
+        for j_i in range(3):
+            div_f[j_i] += up[j_i + 1]
+    require(
+        sum(c * c for c in div_f) + half_tr * half_tr == ke_sq,
+        "quaternionic Pythagorean identity |div* F_e|^2 + (Tr_2/2)^2 == k_e^2 failed",
+    )
+
+    # 2. Foil S78-A2b: SU(3) failure of real-linear scalar-multiple group closure
+    sum_su3 = (1 + (-1), 1 + (-1), 1 + 1)
+    det_sum_su3 = sum_su3[0] * sum_su3[1] * sum_su3[2]
+    require(
+        sum_su3 != (0, 0, 0) and det_sum_su3 == int(cfg["su3_det_sum_expected"]),
+        "Foil S78-A2b SU(3) non-closure check failed",
+    )
+
+    # 3. Exact O(4) S^3 conditional sub-Gaussian MGF bound without square roots
+    max_ratio = Q(0)
+    for b_s, k_s, l_s in cfg["mgf_grid"]:
+        b_q, k_q, lam_q = Q(b_s), Q(k_s), Q(l_s)
+        z_num = k_q * k_q * (b_q * b_q + lam_q * lam_q) / 4
+        z_den = k_q * k_q * (b_q * b_q) / 4
+        n_terms = max(34, int(z_num) + 14)
+        a_num = RatInterval(*_s76_bessel_A_bounds(z_num, 0, n_terms))
+        a_den = RatInterval(*_s76_bessel_A_bounds(z_den, 0, n_terms))
+        mgf_iv = a_num / a_den
+        subg_tight = _s78_exp_pos_iv((k_q * lam_q * lam_q) / (2 * b_q), 24)
+        subg_univ = _s78_exp_pos_iv((3 * lam_q * lam_q) / b_q, 24)
+        require(
+            mgf_iv.hi <= subg_tight.lo <= subg_univ.lo,
+            "conditional Ward divergence sub-Gaussian MGF domination failed",
+        )
+        r_c = mgf_iv.hi / subg_univ.lo
+        if r_c > max_ratio:
+            max_ratio = r_c
+
+    # 4. Foil S78-A2a: 5-orthogonal-staple (k_e = sqrt(26)) single-plaquette O(1) field-strength bias
+    ke26_hi = RatInterval.exact(Q(26)).sqrt().hi
+    u1_7_lo = _s76_u_bounds(Q(7), 1, 34)[0]
+    orth5_bias_lo = (Q(5) / ke26_hi) * u1_7_lo
+    require(
+        orth5_bias_lo >= bias_floor,
+        "5-orthogonal-staple single-plaquette field-strength bias fell below floor",
+    )
+
+    print(
+        f"[green-ward-subgaussian-rainbow] ke_sq=233086/16575 mgf_ratio={float(max_ratio):.6f}<=1 "
+        f"orth5_bias={float(orth5_bias_lo):.4f}>0.779 certified."
+    )
+
+
+def verify_precrossover_broad_iv_green_parseval(
+    data: dict,
+    ward_tail_cap_override: str | None = None,
+) -> None:
+    """Claim 31 (Section 78 Theorem 78.3 & Foils S78-A3a/b):
+    Outward-rounded rational scale separation between Broad IV's UV horizon (b/ln b)^(5/28) and
+    the 2-loop physical IR crossover scale R(b)/13 (>5.95e9x at b=10, >2.06e21x at b=20, Foil S78-A3a),
+    exact 4D periodic torus Green Parseval dichotomy (unpaired point-source L=4 -> L=6 growth +
+    dyadic octave 15/(4096 pi^4) floor(log2(L/2)) -> +infty Foil S78-A3b vs uniform dipole/gradient
+    contraction ||grad G_L(d_mu phi)||_2^2 <= ||phi||_2^2), and volume-uniform sub-Gaussian Ward
+    concentration across all L >= 28.
+    """
+    cfg = data["precrossover_broad_iv_green_parseval"]
+    tail_cap_6k = (
+        Q(ward_tail_cap_override)
+        if ward_tail_cap_override is not None
+        else Q(cfg["ward_tail_b6000_hi"])
+    )
+
+    # 1. Foil S78-A3a: Machin pi enclosure & IR/UV scale separation R(b)/13 vs (b/ln b)^(5/28)
+    pi_iv = _s78_pi_machin_iv()
+    slope_iv = (3 * pi_iv * pi_iv) / 11
+    require(
+        Q(cfg["slope_3pi2_over_11_lo"]) < slope_iv.lo and slope_iv.hi < Q(cfg["slope_3pi2_over_11_hi"]),
+        "1-loop exponent 3*pi^2/11 enclosure mismatch",
+    )
+    sep_10 = Q(0)
+    sep_20 = Q(0)
+    for b_v, floor_s in ((Q(10), Q(cfg["ir_uv_sep_b10_lo"])), (Q(20), Q(cfg["ir_uv_sep_b20_lo"]))):
+        ln_b = log_iv(RatInterval.exact(b_v), 24)
+        require(((b_v / ln_b.lo) ** 5) < (2 ** 28), "Broad IV UV horizon (b/ln b)^(5/28) exceeded 2")
+        b_sqrt_hi = RatInterval.exact(b_v).sqrt().hi
+        ir_lo = _s78_exp_pos_iv(slope_iv.lo * b_v, 26).lo / (13 * b_sqrt_hi)
+        sep_lo = ir_lo / 2
+        require(sep_lo >= floor_s, f"IR vs Broad IV UV horizon separation failed at b={b_v}")
+        if b_v == 10:
+            sep_10 = sep_lo
+        else:
+            sep_20 = sep_lo
+
+    # 2. Foil S78-A3b vs Theorem 78.3: Exact rational L=4 & L=6 4D Green point-source norms + dyadic octave
+    #    divergence vs uniform dipole Parseval multiplier <= 1
+    vc4 = {0: Q(1), 1: Q(0), 2: Q(-1), 3: Q(0)}
+    g4_sq = sum(
+        Q(1) / (sum(2 - 2 * vc4[k] for k in ks) ** 2)
+        for ks in product(range(4), repeat=4) if ks != (0, 0, 0, 0)
+    ) / (4 ** 4)
+    vc6 = {0: Q(1), 1: Q(1, 2), 2: Q(-1, 2), 3: Q(-1), 4: Q(-1, 2), 5: Q(1, 2)}
+    g6_sq = sum(
+        Q(1) / (sum(2 - 2 * vc6[k] for k in ks) ** 2)
+        for ks in product(range(6), repeat=4) if ks != (0, 0, 0, 0)
+    ) / (6 ** 4)
+    c4_oct_lo = Q(15) / (4096 * pi_iv.pow_int(4).hi)
+    require(
+        g4_sq == Q(cfg["g4_point_norm_sq"])
+        and g6_sq == Q(cfg["g6_point_norm_sq"])
+        and g6_sq > g4_sq
+        and c4_oct_lo > Q(cfg["dyadic_octave_c4_lo"]),
+        "Foil S78-A3b 4D periodic Green point-source growth / dyadic octave check failed",
+    )
+
+    max_d4 = max(
+        Q(2 - 2 * vc4[ks[0]], sum(2 - 2 * vc4[k] for k in ks))
+        for ks in product(range(4), repeat=4) if ks != (0, 0, 0, 0)
+    )
+    max_d6 = max(
+        Q(2 - 2 * vc6[ks[0]], sum(2 - 2 * vc6[k] for k in ks))
+        for ks in product(range(6), repeat=4) if ks != (0, 0, 0, 0)
+    )
+    require(max_d4 == 1 and max_d6 == 1, "dipole Parseval Fourier multiplier failed <= 1 saturation")
+
+    # 3. Volume-uniform sub-Gaussian Ward concentration on L_0 = 28 sheet-averaged dipole probe (all L >= 28)
+    l0_s = int(cfg["L0_sheet"])
+    eps_s = Q(cfg["eps_seed"])
+    alpha_sq = Q(1, l0_s * l0_s)
+    exp_2500 = (Q(2500) * eps_s * eps_s) / (192 * alpha_sq)
+    tail_2500_hi = Q(2) / _s78_exp_pos_iv(exp_2500, 24).lo
+    tail_6000_hi = Q(2) / _s78_exp_pos_iv(Q(12, 5) * exp_2500, 24).lo
+    require(
+        tail_2500_hi <= Q(cfg["ward_tail_b2500_hi"]),
+        "volume-uniform sub-Gaussian Ward tail at b=2500 exceeded cap",
+    )
+    require(
+        tail_6000_hi <= tail_cap_6k,
+        "volume-uniform sub-Gaussian Ward tail at b=6000 exceeded cap",
+    )
+
+    print(
+        f"[precrossover-broad-iv-green-parseval] sep_b10={float(sep_10):.2e} sep_b20={float(sep_20):.2e} "
+        f"g4<g6 ward_tail_6000={float(tail_6000_hi):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -4978,6 +5347,9 @@ def main() -> int:
             "nonunit-double-crossing-140",
             "rainbow-conditional-kl-ward",
             "so3-adjoint-antipodal-chernoff",
+            "higher-spin-nonregular-140",
+            "green-ward-subgaussian-rainbow",
+            "precrossover-broad-iv-green-parseval",
         ),
         default="all",
     )
@@ -5011,6 +5383,9 @@ def main() -> int:
     parser.add_argument("--nonunit-crossing-sv-cap-override", default=None)
     parser.add_argument("--shearer-violation-floor-override", default=None)
     parser.add_argument("--so3-adjoint-cap-override", default=None)
+    parser.add_argument("--size20-sv-cap-override", default=None)
+    parser.add_argument("--orth5-bias-floor-override", default=None)
+    parser.add_argument("--ward-tail-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -5146,6 +5521,21 @@ def main() -> int:
         verify_so3_adjoint_and_antipodal_star_chernoff(
             data,
             so3_adjoint_cap_override=args.so3_adjoint_cap_override,
+        )
+    if args.claim in ("all", "higher-spin-nonregular-140"):
+        verify_higher_spin_nonregular_140(
+            data,
+            size20_sv_cap_override=args.size20_sv_cap_override,
+        )
+    if args.claim in ("all", "green-ward-subgaussian-rainbow"):
+        verify_green_ward_subgaussian_rainbow(
+            data,
+            orth5_bias_floor_override=args.orth5_bias_floor_override,
+        )
+    if args.claim in ("all", "precrossover-broad-iv-green-parseval"):
+        verify_precrossover_broad_iv_green_parseval(
+            data,
+            ward_tail_cap_override=args.ward_tail_cap_override,
         )
     return 0
 

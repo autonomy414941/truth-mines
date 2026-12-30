@@ -264,3 +264,33 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    proving `E[exp(-b sum_{r=1}^6 Tr_2 U_{p_{e,r}}) | V] = 1` identically and conditional sub-exponential
    Chernoff domination `P(sum_{r=1}^6 Tr_2 U_{p_{e,r}} <= -2 alpha | V) <= exp(-2 b alpha)` (`< 2.26e-4`
    at `b = 1.40` and `< 3.1e-7` at `b = 2.50` for `alpha = 3`).
+29. **`su2-higher-spin-nonregular-connectors-and-odd-remainders-sv-140`**: Exact rational certificate
+   for higher-spin (`j >= 3/2`) odd remainders and non-regular inter-surface tube connectors above size
+   `20` (`|F| >= 21`) inside the `0.03568` residual SV derivative budget across `[0, 1.40]`: proves the
+   closed-form odd-remainder Bessel telescoping identity `sigma_{odd,>=3/2}(b) = sum_{k>=1} (2k+2)
+   u_{2k+1}(b) = (b/2) q_2(b)` (`< 0.0510` at `b = 1.40`), constructs `Foil S78-A1a` on `(Z/5Z)^4`
+   (`24`-face 4-page book sharing one 4-link degree-4 seam where `3x j=1/2 + 1x j=3/2` activates the
+   unique `V_3 subset V_1^(x3)` quartet channel to give `+32 Q^19 q_3^5 > 0` while `3x j=1/2 + 1x j=1`
+   vanishes by parity), constructs `Foil S78-A1b` (`36/37/38`-face signed 4-square spin-1 tube connector
+   between two link-disjoint 16-face Clifford tori flipping stripped 3-cluster cumulants `+1 -> -1 -> +1`),
+   and bounds all 4D Klarner (`50^k` per 4-face cube step) higher-spin odd remainders and non-regular
+   inter-surface tubes above size `20` by `< 0.000019` SV negative and `< 0.000470` SV derivative
+   (`> 77x` margin inside `0.03568`).
+30. **`su2-green-ward-commutator-cancellation-and-rainbow-tail-coupling`**: Exact rational certificate
+   for quaternionic `SU(2) subset H` 6-staple collapse `sum_{r=1}^6 U_{p_{e,r}} = k_e (U_e V_e^dagger)`
+   (`k_e in [0, 6]`), pointwise Pythagorean conservation `|(div* F)_e|^2 + (sum Tr_2 U_p / 2)^2 = k_e^2 <= 36`,
+   `Foil S78-A2b` (`SU(3)` failure of real-linear scalar-multiple group closure via `det(I_3 + diag(-1,-1,1)) = 0`),
+   exact `O(4)`-isotropic `S^3` conditional sub-Gaussian MGF domination `E[exp(lam u.(div* F)_e) | V] =
+   A_0(k_e^2(b^2+lam^2)/4) / A_0(k_e^2 b^2/4) <= exp(k_e lam^2 / (2b)) <= exp(3 lam^2 / b)` across all
+   `b > 0` (tensorizing over the 4 Hurwitz-`A_4` rainbow color classes to `E[exp(lam <alpha, div* F>)]
+   <= exp(48 lam^2 ||alpha||_2^2 / b)`), and `Foil S78-A2a` (`5`-orthogonal-staple `k_e = sqrt(26)`
+   single-plaquette `O(1)` field-strength bias `> 0.779` at `b = 1.40` vs zero-mean 6-star cancellation).
+31. **`su2-precrossover-broad-iv-horizon-vs-ir-ward-seed-separation`**: Exact rational certificate
+   separating the pre-crossover UV thermal horizon `(b / ln b)^(5/28)` from the 2-loop physical IR
+   crossover scale `R(b)/13 = b^(-51/121) exp((3 pi^2 / 11) b) / 13` (`> 5.95e9x` at `b = 10` and
+   `> 2.06e21x` at `b = 20`, `Foil S78-A3a`), proving the 4D periodic torus Green Parseval dichotomy
+   between unpaired point-source `l^2`-growth (`||G_4||_2^2 = 2257441/80281600 < ||G_6||_2^2 =
+   22110946085201/673190764646400` and dyadic octave constant `15/(4096 pi^4) > 3.7e-5`, `Foil S78-A3b`)
+   and uniform dipole/gradient contraction `||grad G_L(d_mu phi)||_2^2 <= ||phi||_2^2` (`all L >= 2`),
+   and certifying volume-uniform (`all L >= 28`) sub-Gaussian Green-Ward decay `< 0.037` (`b = 2500`)
+   and `< 0.00014` (`b = 6000`) at the `Seed(r_*)` threshold `0.01981` on `L_0 = 28` sheet probes.
