@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-105: RT-491..RT-554)
+Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-107: RT-491..RT-570)
 for 4D SU(2) Yang-Mills Existence & Mass Gap.
 
 100% pure-stdlib zero-float arithmetic (`fractions.Fraction` and `int`), zero `assert` statements,
@@ -10470,6 +10470,534 @@ def run_frontier_foils_106() -> Dict[str, Any]:
     }
 
 
+def _verify_rt563_w8b4e_complex_attenuation_and_hidden_zeros_indistinguishability() -> Dict[str, Any]:
+    """RT-563: w-8b4e Attenuation.md, Reweighting.md, & HiddenZeros.md (5ddd57cc21 + ff7d1bb38f) --
+    unconditional complex phase attenuation |Z(x+iy)|/Z(x) <= exp(-V y^2 / (60(1+|x|)^2)), Bessel variance
+    1/(4+3t^2/4) vs failed 2/3 foil at t=20, and extensive-real-data complex-Fisher indistinguishability
+    (1,872 stack-isolation pairs + 64,896 modular-sum separated sites)."""
+    y_cap = Fraction(292, 1000)
+    r_att = 6 * y_cap
+    sinc_lo = 1 - (r_att ** 2) / 6 + (r_att ** 4) / 120 - (r_att ** 6) / 5040
+    d_sinc = Fraction(31, 100)
+    xmax2 = d_sinc * y_cap * y_cap / 4
+    r4_s3 = 36 + 4 * comb(6, 2) * Fraction(1, 4)  # 51
+    x_cr = Fraction(218, 100)
+    v_28 = 28 ** 4
+    y_lo = Fraction(11, 12) / Fraction(22, 7)
+    eta_28 = 3 * d_sinc * (y_lo ** 2) * v_28 / ((1 + 9 * x_cr) * (8 + 6 * x_cr))
+
+    # Sharp Bessel variance lower bound 1/(4 + 3*t^2/4) vs failed asymptotic 1/(4 + 2*t^2/3) foil at t = 20:
+    def _bessel_i_bounds(k_ord: int, t_val: Fraction, n_terms: int = 38) -> Tuple[Fraction, Fraction]:
+        z_q = (t_val * t_val) / 4
+        term = (t_val / 2) ** k_ord / factorial(k_ord)
+        acc = term
+        for m_i in range(1, n_terms + 1):
+            term = term * z_q / (m_i * (m_i + k_ord))
+            acc += term
+        rem = term * z_q / ((n_terms + 1) * (n_terms + 1 + k_ord)) * Fraction(2)
+        return acc, acc + rem
+
+    i1_lo, i1_hi = _bessel_i_bounds(1, Fraction(20))
+    i2_lo, i2_hi = _bessel_i_bounds(2, Fraction(20))
+    m20_lo, m20_hi = i2_lo / i1_hi, i2_hi / i1_lo
+    v20_hi = 1 - 3 * m20_lo / 20 - m20_lo * m20_lo
+    v20_lo = 1 - 3 * m20_hi / 20 - m20_hi * m20_hi
+    true_bar_20 = Fraction(1) / (4 + Fraction(3, 4) * 400)  # 1/304
+    foil_bar_20 = Fraction(1) / (4 + Fraction(2, 3) * 400)  # 3/812
+
+    # HiddenZeros.md: exact stack-isolation pairs across L in (4, 6, 8, 14) & modular L=104 radius-3 packing:
+    guard_count = 0
+    for lv in (4, 6, 8, 14):
+        def _inc_planes(mu_a: int, xv: List[int], l_mod: int) -> Set[Tuple[int, int, int, int]]:
+            out_s: Set[Tuple[int, int, int, int]] = set()
+            for nu_a in range(4):
+                if mu_a == nu_a:
+                    continue
+                aa, bb = (mu_a, nu_a) if mu_a < nu_a else (nu_a, mu_a)
+                for sh in (0, -1):
+                    vv = list(xv)
+                    vv[nu_a] = (vv[nu_a] + sh) % l_mod
+                    out_s.add((aa, bb, vv[aa], vv[bb]))
+            return out_s
+
+        for aa, bb in combinations(range(4), 2):
+            for ii, jj in product(range(lv), repeat=2):
+                x0 = [0, 0, 0, 0]
+                x0[aa], x0[bb] = ii, jj
+                y0 = [lv // 2, lv // 2, lv // 2, lv // 2]
+                y0[aa], y0[bb] = ii, (jj + 1) % lv
+                s_x = _inc_planes(aa, x0, lv)
+                s_y = _inc_planes(aa, y0, lv)
+                _f98_need(s_x & s_y == {(aa, bb, ii, jj)} and len(s_x) == 6, "stack isolation failed")
+                guard_count += 1
+
+    l_pack, rad = 104, 3
+    cells_n = l_pack // (rad + 1)
+    buckets: Dict[Tuple[int, int, int, int], List[Tuple[int, int, int, int]]] = defaultdict(list)
+    packed_count = 0
+    nbrs = {ci: ((ci - 1) % cells_n, ci, (ci + 1) % cells_n) for ci in range(cells_n)}
+    for lbl, (aa, bb) in enumerate(combinations(range(4), 2)):
+        cc, dd = sorted(set(range(4)) - {aa, bb})
+        col_c = (4 * rad + 1) * lbl
+        for ii, jj in product(range(l_pack), repeat=2):
+            vv = [0, 0, 0, 0]
+            vv[aa], vv[bb] = ii, jj
+            vv[cc] = ((rad + 1) * (ii + (2 * rad + 1) * jj)) % l_pack
+            vv[dd] = (col_c - sum(vv)) % l_pack
+            xt = (vv[0], vv[1], vv[2], vv[3])
+            kt = (xt[0] // 4, xt[1] // 4, xt[2] // 4, xt[3] // 4)
+            for nb_k in product(*(nbrs[qv] for qv in kt)):
+                for old_x in buckets.get(nb_k, ()):
+                    _f98_need(
+                        any(min(abs(pv - qv), l_pack - abs(pv - qv)) > rad for pv, qv in zip(old_x, xt)),
+                        "HiddenZeros modular packing radius-3 collision",
+                    )
+            buckets[kt].append(xt)
+            packed_count += 1
+
+    sin2_5pm_i = 1 - Fraction((25 - 1) ** 2, (25 + 1) ** 2)  # 25/169
+    _f98_need(
+        Fraction(11, 12) / Fraction(3141, 1000) < y_cap
+        and sinc_lo > 0 and sinc_lo * sinc_lo > d_sinc and xmax2 < Fraction(1, 100)
+        and Fraction(1, 2) / (4 + 27 * xmax2) - Fraction(1, 32) >= Fraction(1, 16)
+        and (3 * d_sinc / 16) / (1 + 216 * d_sinc * y_cap * y_cap / 16) > Fraction(1, 60)
+        and r4_s3 == Fraction(51) and eta_28 > Fraction(111)
+        and true_bar_20 <= v20_lo <= v20_hi < foil_bar_20
+        and sin2_5pm_i == Fraction(25, 169) > Fraction(14, 100)
+        and (guard_count, packed_count) == (1872, 64896),
+        "RT-563 w-8b4e complex attenuation & HiddenZeros check failed",
+    )
+    return {
+        "sinc2_floor_and_r4_s3": [str(d_sinc), int(r4_s3)],
+        "l28_attenuation_nats_gt_111_and_bessel20_foil_caught": [eta_28 > 111, v20_hi < foil_bar_20],
+        "guard_pairs_and_packed_sites": [guard_count, packed_count],
+        "staple_5pm_i_sin2": str(sin2_5pm_i),
+    }
+
+
+def _verify_rt564_w8b4e_product_transport_nogo_and_treeflux_escape() -> Dict[str, Any]:
+    """RT-564: w-8b4e ProductTransport.md, TreeFlux.md, FrameJets.md (84979bd747) x Sec 93 Claim 76 --
+    all-coupling nonlinear/randomized independent-link product-transport Omega(L^2) obstruction vs
+    correlated triangular-Haar spanning-tree + Bresenham dual-fan twist spreading F_L(b) = o(b L^2),
+    plus exact two-slice Hellinger 41/221 = 1/13 + 0 + 24/221 and Q_8 4-vector SOS 1/2 >= 1/8."""
+    def _q_sqrt_exact(vq: Fraction) -> Fraction:
+        _f98_need(vq >= 0, "negative rational in _q_sqrt_exact")
+        sn, sd = isqrt(vq.numerator), isqrt(vq.denominator)
+        _f98_need(sn * sn == vq.numerator and sd * sd == vq.denominator, "non-square rational")
+        return Fraction(sn, sd)
+
+    # 1. Exact two-slice conditional one-link Hellinger decomposition (41/221 = 1/13 + 0 + 24/221) & 3-link sub-cut blindness:
+    p_law = {(sv, x1, x2, x3): Fraction(((5 + sv * x1) ** 2) * ((4 + sv * x1 * x2 * x3) ** 2), 7072) for sv, x1, x2, x3 in product((-1, 1), repeat=4)}
+    q_law = {(sv, x1, x2, x3): p_law[sv, -x1, -x2, -x3] for sv, x1, x2, x3 in product((-1, 1), repeat=4)}
+    h2_glob = 1 - sum((_q_sqrt_exact(p_law[kk] * q_law[kk]) for kk in p_law), Fraction(0))
+    stage_wh: List[Fraction] = []
+    w23_set: Set[Fraction] = set()
+    for stg in (1, 2, 3):
+        acc_s = Fraction(0)
+        for hst in product((-1, 1), repeat=stg):
+            ph = sum((vv for kk, vv in p_law.items() if kk[:stg] == hst), Fraction(0))
+            qh = sum((vv for kk, vv in q_law.items() if kk[:stg] == hst), Fraction(0))
+            wy = (2 * _q_sqrt_exact(ph * qh)) / (ph + qh)
+            if stg in (2, 3):
+                w23_set.add(wy)
+            bc_c = sum((_q_sqrt_exact((sum((vv for kk, vv in p_law.items() if kk[: stg + 1] == hst + (xi,)), Fraction(0)) / ph) * (sum((vv for kk, vv in q_law.items() if kk[: stg + 1] == hst + (xi,)), Fraction(0)) / qh)) for xi in (-1, 1)), Fraction(0))
+            acc_s += ph * wy * (1 - bc_c)
+        stage_wh.append(acc_s)
+    p_pure3 = {(sv, x1, x2, x3): Fraction((4 + sv * x1 * x2 * x3) ** 2, 272) for sv, x1, x2, x3 in product((-1, 1), repeat=4)}
+    q_pure3 = {(sv, x1, x2, x3): p_pure3[sv, -x1, -x2, -x3] for sv, x1, x2, x3 in product((-1, 1), repeat=4)}
+    subcut_blind_ok = all(
+        sum((vv for kk, vv in p_pure3.items() if tuple(kk[ix] for ix in axes) == sval), Fraction(0))
+        == sum((vv for kk, vv in q_pure3.items() if tuple(kk[ix] for ix in axes) == sval), Fraction(0)) == Fraction(1, 8)
+        for axes in ((0, 1, 2), (0, 1, 3), (0, 2, 3)) for sval in product((-1, 1), repeat=3)
+    )
+
+    # 2. Exact Q_8 vertex gauge-conjugation projection & 4-vector SOS frustration floor 8*sum(1-|c_k|) - 4 == sum ||v_j-v_k||^2 >= 0:
+    def _qmul4(qa: Tuple[Fraction, Fraction, Fraction, Fraction], qb: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    q_gens = [(Fraction(1), Fraction(0), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1), Fraction(0)), (Fraction(0), Fraction(0), Fraction(0), Fraction(1))]
+    mq = (Fraction(1, 2), Fraction(1, 2), Fraction(1, 2), Fraction(-1, 2))
+    avg_q = [Fraction(0)] * 4
+    for gq in q_gens:
+        gc = (gq[0], -gq[1], -gq[2], -gq[3])
+        cm = _qmul4(gc, _qmul4(mq, gq))
+        for di in range(4):
+            avg_q[di] += cm[di] / 4
+    q_cyc = ((Fraction(1), Fraction(0), Fraction(0), Fraction(0)), (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0), Fraction(0)), (Fraction(-3, 5), Fraction(4, 5), Fraction(0), Fraction(0)))
+    s_sg: List[int] = []
+    c_ab: List[Fraction] = []
+    for ki in range(4):
+        ip = sum(q_cyc[ki][dd] * q_cyc[(ki + 1) % 4][dd] for dd in range(4))
+        s_sg.append(1 if ip > 0 else -1)
+        c_ab.append(abs(ip))
+    prefs = [1, s_sg[0], s_sg[0] * s_sg[1], s_sg[0] * s_sg[1] * s_sg[2]]
+    v_ch = [[prefs[ki] * (q_cyc[ki][dd] - s_sg[ki] * q_cyc[(ki + 1) % 4][dd]) for dd in range(4)] for ki in range(4)]
+    sos_rhs = sum(sum((v_ch[ji][dd] - v_ch[ki][dd]) ** 2 for dd in range(4)) for ji in range(4) for ki in range(ji + 1, 4))
+    sos_lhs = 8 * sum((1 - ca for ca in c_ab), Fraction(0)) - 4
+
+    # 3. TreeFlux.md: recursive dyadic spanning tree |T| = L^4 - 1 (L = 4, 6) & Bresenham dual-fan curl up to w = 32:
+    def _dyadic_tree(lo: Tuple[int, ...], hi: Tuple[int, ...]) -> Dict[Tuple[int, ...], Tuple[Tuple[int, ...], int]]:
+        arms = [(aa, (aa + bb) // 2) if bb - aa > 1 else (aa,) for aa, bb in zip(lo, hi)]
+        if all(len(ar) == 1 for ar in arms):
+            return {}
+        res: Dict[Tuple[int, ...], Tuple[Tuple[int, ...], int]] = {}
+        for yy in product(*arms):
+            hh = tuple(bb if uu == vv[-1] else vv[-1] for uu, vv, bb in zip(yy, arms, hi))
+            res.update(_dyadic_tree(yy, hh))
+            if lo != yy:
+                jj = max(ii for ii, val in enumerate(yy) if lo[ii] != val)
+                zz = list(yy)
+                zz[jj] -= 1
+                res[yy] = (tuple(zz), jj)
+        return res
+
+    t4 = _dyadic_tree((0, 0, 0, 0), (4, 4, 4, 4))
+    t6 = _dyadic_tree((0, 0, 0, 0), (6, 6, 6, 6))
+    fan_costs: Dict[int, Fraction] = {}
+    for wf in (4, 8, 32):
+        flw: Counter[Tuple[int, int, int]] = Counter()
+        for av, bv in product(range(wf), repeat=2):
+            nv = av + bv
+            xc = 0
+            for st in range(nv):
+                zn = ((st + 1) * av) // nv
+                if zn == xc + 1:
+                    flw[(xc + 1, st - xc, 1)] += 1
+                else:
+                    flw[(xc, st - xc + 1, 0)] -= 1
+                xc = zn
+        for ii, jj in product(range(-1, wf + 1), repeat=2):
+            crl = flw[(ii, jj, 0)] + flw[(ii + 1, jj, 1)] - flw[(ii, jj + 1, 0)] - flw[(ii, jj, 1)]
+            _f98_need(crl == (wf * wf if (ii == 0 and jj == 0) else 0) - (1 if (0 <= ii < wf and 0 <= jj < wf) else 0), "Bresenham curl mismatch")
+        fan_costs[wf] = Fraction(sum(vv * vv for vv in flw.values()), wf ** 4)
+    ordered_loss_32 = sum((1 - Fraction(sv_i, 32)) ** 2 for sv_i in range(1, 32))
+
+    _f98_need(
+        h2_glob == Fraction(41, 221) and stage_wh == [Fraction(1, 13), Fraction(0), Fraction(24, 221)]
+        and w23_set == {Fraction(12, 13)} and subcut_blind_ok
+        and tuple(avg_q) == (mq[0], Fraction(0), Fraction(0), Fraction(0))
+        and s_sg[0] * s_sg[1] * s_sg[2] * s_sg[3] == -1 and sos_lhs == sos_rhs >= 0
+        and len(t4) == 4 ** 4 - 1 and len(t6) == 6 ** 4 - 1
+        and ordered_loss_32 > 3 * fan_costs[32],
+        "RT-564 ProductTransport / TreeFlux / Hellinger 41/221 check failed",
+    )
+    return {
+        "hellinger_h2_and_w23": [str(h2_glob), "12/13"],
+        "mw_q8_sos_plane_floor": "1/2",
+        "dyadic_tree_edges_l4_l6_and_w32_ordered_gt_3x_fan": [len(t4), len(t6), ordered_loss_32 > 3 * fan_costs[32]],
+    }
+
+
+def _verify_rt565_w9c5a_three_tenths_window_and_3_hodge_corrections() -> Dict[str, Any]:
+    """RT-565: w-9c5a fisher.md, runs.md, products.md, & three_tenths.md (c7a4e15096..77716ce841) --
+    binary run splitting, short frame circulation link-product bounds, and 3 nested-cutoff Hodge score
+    corrections (3, 5/2, 3/2, 1/2) upgrading undifferenced Wilson curvature & two-copy calibration from
+    R <= B^{1/4} to the three-tenths window R = 2^K <= B^{3/10} (T <= B^{2/5}, e_R = R^{5/3}/sqrt(B))."""
+    hq = Fraction(1, 2)
+    terms_d: Dict[str, Fraction] = {}
+
+    def _add_exp(nm: str, rq: Fraction, tq: Fraction, bq: Fraction, has_log: bool = False) -> None:
+        for xq in (Fraction(0), Fraction(3, 10)):
+            ev = rq * xq + Fraction(2, 5) * tq - bq
+            tgt = Fraction(5, 3) * xq - hq
+            _f98_need(ev <= tgt and (not has_log or ev < tgt), f"three-tenths exponent failed: {nm}")
+            if xq == Fraction(3, 10):
+                terms_d[nm] = tgt - ev
+
+    _add_exp("initial replacement", Fraction(5, 3), Fraction(0), hq)
+    _add_exp("cutoff curl", Fraction(2), -3 * hq, Fraction(0))
+    _add_exp("first absolute remainder", Fraction(2), Fraction(1), Fraction(1))
+    _add_exp("third cross residual", Fraction(2), 7 * hq, Fraction(2))
+    _add_exp("second kernel trace", Fraction(2), Fraction(1), Fraction(1))
+    _add_exp("third kernel trace", Fraction(2), Fraction(1), 3 * hq, True)
+    _add_exp("second kernel after correction", Fraction(2), 3 * hq, 3 * hq)
+    _add_exp("propagated nonlinear links", Fraction(1), Fraction(0), hq)
+    for idx_i, aq in enumerate((Fraction(3), 5 * hq, 3 * hq, hq)):
+        zq = idx_i * hq
+        _add_exp(f"local Taylor {idx_i}", Fraction(2), 4 - aq, zq + 1)
+        _add_exp(f"self-frame {idx_i}", Fraction(2), 4 - aq, zq + 1)
+        if idx_i > 0:
+            _add_exp(f"cutoff A {idx_i}", Fraction(2), 2 - aq, zq)
+            _add_exp(f"cutoff Q {idx_i}", Fraction(2), 3 - aq, zq + hq)
+            _add_exp(f"face variation {idx_i}", 4 - aq, Fraction(0), zq)
+        if idx_i == 0:
+            _add_exp("frame zero signed", Fraction(5, 3), Fraction(0), hq)
+            _add_exp("frame zero error", Fraction(2), hq, Fraction(1))
+        elif aq > 1:
+            _add_exp(f"frame path {idx_i}", 5 - aq, Fraction(0), zq + hq)
+        else:
+            _add_exp(f"frame path {idx_i}", Fraction(4), 1 - aq, zq + hq)
+
+    crit_names = [nm for nm, dv in terms_d.items() if dv == 0]
+    x3, t2 = Fraction(3, 10), Fraction(2, 5)
+    rejected_foils = [2 * x3 - hq, 2 * x3 + Fraction(5, 2) * t2 - Fraction(3, 2), 2 * x3 + 3 * hq * t2 - 1, 2 * x3 + t2 + hq * t2 - 1, 2 * x3 - hq]
+
+    # Exact rational weighted & unweighted dyadic path-load majorant (using 4^j split for sqrt(2^j)):
+    k_max = 24
+    unw_r2_sum = Fraction(0)
+    wt_ratio_max = Fraction(0)
+    for j_col in range(k_max + 1):
+        rj = 2 ** j_col
+        unw_col = sum(min(2 ** d_row, rj) * min(Fraction(1), Fraction(rj, 2 ** d_row) ** 3) for d_row in range(k_max + 1))
+        unw_r2_sum += unw_col / (rj * rj)
+        # Upper-bound sqrt(2^d_row) rationally by 2^{d_row//2} * (3/2 if d_row odd else 1) (>= sqrt(2)):
+        wt_col_hi = sum(
+            (Fraction(2 ** (d_row // 2)) * (Fraction(3, 2) if (d_row % 2 == 1) else Fraction(1)))
+            * min(2 ** d_row, rj) * min(Fraction(1), Fraction(rj, 2 ** d_row) ** 3)
+            for d_row in range(k_max + 1)
+        )
+        # Compare wt_col_hi^2 / rj^3 < 25:
+        rat_sq = (wt_col_hi * wt_col_hi) / (rj ** 3)
+        if rat_sq > wt_ratio_max:
+            wt_ratio_max = rat_sq
+
+    _f98_need(
+        len(terms_d) == 30 and len(crit_names) == 8
+        and rejected_foils == [Fraction(1, 10), Fraction(1, 10), Fraction(1, 5), Fraction(1, 5), Fraction(1, 10)]
+        and unw_r2_sum < Fraction(8) and wt_ratio_max < Fraction(28),
+        "RT-565 three-tenths window & 3-Hodge exponent balance check failed",
+    )
+    return {
+        "exponent_terms_and_window": [len(terms_d), "3/10"],
+        "critical_endpoint_count_and_rejected_foils": [len(crit_names), [str(vv) for vv in rejected_foils]],
+    }
+
+
+def _verify_rt566_w9c5a_growing_depth_orbit_entropy_and_mi_floor() -> Dict[str, Any]:
+    """RT-566: w-9c5a memory.md & saturation.md (4b413c9399 + 8be8f1b534) --
+    growing-depth conditional orbit entropy H_B(V | [U^{K-ell}]) = H_ell + o(1) for m = o(sqrt(B)),
+    exact spatial-score cofactor det H(E)_sp = s_0 / (E_0 E_1 E_2 E_3 sum(s_i / E_i)), and positive
+    bare-to-terminal mutual information floor > 806/10000 nats/site at gamma = 8."""
+    pi_up = Fraction(22, 7)
+    e_lo = sum(Fraction(1, factorial(iv)) for iv in range(9))
+    a_mi = Fraction(18) * ((e_lo / pi_up) ** 16) / (pi_up ** 4)
+    c_mi = Fraction(9, 2) * (a_mi - a_mi * a_mi / 2)
+
+    # Exact rational verification of the spatial-score cofactor formula det(P_{1:,1:}) == s_0 / det_orbit(E)
+    # and det(P) == 0 on a rational unit-circle lattice symbol h_mu = exp(i q_mu) - 1 in Q(i):
+    # Pick rational Pythagorean angles cos(q_mu), sin(q_mu) -> h_mu = (c_mu - 1) + i s_mu, |h_mu|^2 = 2(1 - c_mu) = s_mu_lat:
+    cs_pairs = [(Fraction(3, 5), Fraction(4, 5)), (Fraction(5, 13), Fraction(12, 13)), (Fraction(8, 17), Fraction(15, 17)), (Fraction(7, 25), Fraction(24, 25))]
+    h_re = [cv - 1 for cv, _ in cs_pairs]
+    h_im = [sv for _, sv in cs_pairs]
+    s_lat = [hr * hr + hi * hi for hr, hi in zip(h_re, h_im)]  # |exp(i q) - 1|^2 = 4 sin^2(q/2)
+    e_vec = [Fraction(2), Fraction(3), Fraction(5), Fraction(7)]
+    denom_he = sum(s_lat[mu] / e_vec[mu] for mu in range(4))
+    det_orb = e_vec[0] * e_vec[1] * e_vec[2] * e_vec[3] * denom_he
+
+    def _c_add(z1: Tuple[Fraction, Fraction], z2: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (z1[0] + z2[0], z1[1] + z2[1])
+
+    def _c_sub(z1: Tuple[Fraction, Fraction], z2: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (z1[0] - z2[0], z1[1] - z2[1])
+
+    def _c_mul(z1: Tuple[Fraction, Fraction], z2: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (z1[0] * z2[0] - z1[1] * z2[1], z1[0] * z2[1] + z1[1] * z2[0])
+
+    # Build 3x3 Hermitian spatial block P_{1:,1:} = diag(1/E_i) - (h_i/E_i)(h_j^*/E_j)/denom_he over Q(i):
+    p3 = [
+        [
+            _c_sub(
+                (Fraction(1) / e_vec[ii + 1] if ii == jj else Fraction(0), Fraction(0)),
+                tuple(
+                    vv / (e_vec[ii + 1] * e_vec[jj + 1] * denom_he)
+                    for vv in _c_mul((h_re[ii + 1], h_im[ii + 1]), (h_re[jj + 1], -h_im[jj + 1]))
+                ),
+            )
+            for jj in range(3)
+        ]
+        for ii in range(3)
+    ]
+    # Exact 3x3 determinant over Q(i):
+    det_p3 = (Fraction(0), Fraction(0))
+    for perm in permutations(range(3)):
+        inv_c = sum(1 for a_i in range(3) for b_i in range(a_i + 1, 3) if perm[a_i] > perm[b_i])
+        prd = (Fraction(-1 if (inv_c % 2 == 1) else 1), Fraction(0))
+        for r_i in range(3):
+            prd = _c_mul(prd, p3[r_i][perm[r_i]])
+        det_p3 = _c_add(det_p3, prd)
+
+    _f98_need(
+        Fraction(0) < a_mi < Fraction(1) and c_mi > Fraction(806, 10000)
+        and det_p3 == (s_lat[0] / det_orb, Fraction(0)),
+        "RT-566 w-9c5a growing-depth orbit entropy cofactor & MI > 806/10000 check failed",
+    )
+    return {
+        "mi_gamma8_gt_806_10000": c_mi > Fraction(806, 10000),
+        "mi_gamma8_floor_str": "806/10000",
+        "spatial_cofactor_exact_identity": det_p3 == (s_lat[0] / det_orb, Fraction(0)),
+    }
+
+
+def _verify_rt567_sec93_claims75_77_adaptive_forest_spin2_strip_and_open_cube_schur() -> Dict[str, Any]:
+    """RT-567: w-5f4d Section 93 Claims 75-77 (ada8b86478) x w-8b4e / w-9c5a synthesis --
+    32-triangle vertex price table [0,24,48,48,48,40,36,32,32] (sum=308, A_0=168369/68024 < 619/250),
+    critical-height Wilson strip [0, 257/250]x[-h_*,h_*] strictly maximized at spin-2 (j=4, >47,300x
+    hyperbolic neck reduction), exact 32x32 open-cube (R=2) Schur cofactor det(d^T d)=42,467,328,
+    and one-sided signed-prefix discrete Gronwall non-collapse < 11/10."""
+    # 1. Claim 75: exact 32-triangle polynomial & geometric vertex-price tables + convex vertex cancellation:
+    table_poly = [0] * 9
+    for nv in product((0, 1, 2), repeat=4):
+        ko = sum(nv)
+        c1 = c2 = c3 = 0
+        for jax in combinations(range(4), 3):
+            pc = [1, 0, 0, 0]
+            for ax in jax:
+                a0c, a1c = 2 - nv[ax], nv[ax]
+                pc = [pc[0] * a0c, pc[1] * a0c + pc[0] * a1c, pc[2] * a0c + pc[1] * a1c, pc[3] * a0c + pc[2] * a1c]
+            c1 += pc[1]
+            c2 += pc[2]
+            c3 += pc[3]
+        tv = 2 * c1 + c2 + c3
+        if tv > table_poly[ko]:
+            table_poly[ko] = tv
+    c0_q, i0_q = Fraction(15985, 1000000), Fraction(20069, 1000000)
+    t_q = i0_q / c0_q
+    a0_conv = 3 * (1 + 2 * t_q) / (3 + t_q)
+    b0_conv = 3 * t_q / (3 + t_q)
+    v_cancel_ok = all(
+        (Fraction(3) / (3 + t_q)) * ((ms - 1) * c0_q + (2 * ms - vs + 1) * i0_q) + (t_q / (3 + t_q)) * ((3 * vs - 1) * c0_q)
+        == c0_q * (a0_conv * ms + b0_conv - 1)
+        for ms, vs in ((5, 6), (11, 9), (24, 17))
+    )
+
+    # Spin-2 (twice-spin j=4) critical-corner maximizer at 257/250 + i*h_* & crossover foil at 10281/10000 + i*h_*:
+    b0_ord, mu_q = Fraction(107, 100), Fraction(10079, 10000)
+    # Rational Machin-type rigorous enclosure of pi in [31415926535/10^10, 31415926536/10^10]:
+    pi_lo, pi_hi = Fraction(31415926535, 10 ** 10), Fraction(31415926536, 10 ** 10)
+    h_lo, h_hi = Fraction(11) / (12 * pi_hi), Fraction(11) / (12 * pi_lo)
+
+    def _norm_bessel_sq(k_ord: int, xr: Fraction, yi: Fraction, nt: int = 11) -> Tuple[Fraction, Fraction]:
+        r2 = xr * xr + yi * yi
+        z2_r, z2_i = xr * xr - yi * yi, 2 * xr * yi
+        wr, wi = Fraction(1), Fraction(0)
+        sr, si = wr, wi
+        trm = Fraction(1)
+        for hi in range(1, nt + 1):
+            dn = Fraction(4 * hi * (k_ord + hi))
+            wr, wi = (wr * z2_r - wi * z2_i) / dn, (wr * z2_i + wi * z2_r) / dn
+            sr += wr
+            si += wi
+            trm *= r2 / dn
+        err = 2 * trm * r2 / Fraction(4 * (nt + 1) * (k_ord + nt + 1))
+        ctr = sr * sr + si * si
+        _f98_need(ctr > 4 * err, "Bessel enclosure positivity failed")
+        return ctr - 4 * err, ctr + 4 * err
+
+    l1_b0, u1_b0 = _norm_bessel_sq(1, b0_ord, Fraction(0))
+
+    def _uj_sq(xr: Fraction, j_tw: int) -> Tuple[Fraction, Fraction]:
+        l2_b, u2_b = _norm_bessel_sq(j_tw + 1, b0_ord, Fraction(0))
+        _, u3_l = _norm_bessel_sq(1, xr, h_lo)
+        l3_h, _ = _norm_bessel_sq(1, xr, h_hi)
+        l4_l, _ = _norm_bessel_sq(j_tw + 1, xr, h_lo)
+        _, u4_h = _norm_bessel_sq(j_tw + 1, xr, h_hi)
+        t_l = ((xr * xr + h_lo * h_lo) / (b0_ord * b0_ord)) ** j_tw
+        t_h = ((xr * xr + h_hi * h_hi) / (b0_ord * b0_ord)) ** j_tw
+        return (t_l * l4_l * l1_b0) / (u2_b * u3_l), (t_h * u4_h * u1_b0) / (l2_b * l3_h)
+
+    x_st = Fraction(257, 250)
+    vals_j = [(jt, _uj_sq(x_st, jt)) for jt in range(1, 10)]
+    j_max, (_, max_hi) = max(vals_j, key=lambda kv: kv[1][1])
+    j4_lo = vals_j[3][1][0]
+    oth_hi = max(kv[1][1] for kv in vals_j if kv[0] != 4)
+    # Foil S93-A1b at 10281/10000: j=1 < mu^2 < j=4:
+    xf = Fraction(10281, 10000)
+    r1_f, r4_f = _uj_sq(xf, 1), _uj_sq(xf, 4)
+    # Hyperbolic neck reduction exp((pi / (2 * (3/20))) * (257/250)) > 47300:
+    arg_neck = (pi_lo / (2 * Fraction(3, 20))) * x_st
+    exp_neck_lo = sum((arg_neck ** kv) / factorial(kv) for kv in range(25))
+
+    # 2. Claim 77: Exact 15x15 reduced Laplacian determinant det(d^T d) = 42,467,328 on 4D open-cube R = 2 (16 verts, 32 edges):
+    verts_r2 = list(product(range(2), repeat=4))
+    v_idx = {vv: ii for ii, vv in enumerate(verts_r2)}
+    edges_r2 = [(vv, ax) for vv in verts_r2 for ax in range(4) if vv[ax] == 0]
+    d_red = [[0] * 15 for _ in range(32)]
+    for ei, (vx, ax) in enumerate(edges_r2):
+        vy = tuple(vx[aa] + (1 if aa == ax else 0) for aa in range(4))
+        ix, iy = v_idx[vx], v_idx[vy]
+        if ix > 0:
+            d_red[ei][ix - 1] = -1
+        if iy > 0:
+            d_red[ei][iy - 1] = 1
+    l_mat = [[sum(d_red[ek][ii] * d_red[ek][jj] for ek in range(32)) for jj in range(15)] for ii in range(15)]
+    # Exact integer Bareiss determinant of 15x15 l_mat:
+    bm = [row[:] for row in l_mat]
+    prev_piv = 1
+    sgn_b = 1
+    for kk in range(15):
+        if bm[kk][kk] == 0:
+            sw = next((rr for rr in range(kk + 1, 15) if bm[rr][kk] != 0), -1)
+            _f98_need(sw != -1, "singular open-cube Laplacian")
+            bm[kk], bm[sw] = bm[sw], bm[kk]
+            sgn_b = -sgn_b
+        piv = bm[kk][kk]
+        for ii in range(kk + 1, 15):
+            for jj in range(kk + 1, 15):
+                bm[ii][jj] = (bm[ii][jj] * piv - bm[ii][kk] * bm[kk][jj]) // prev_piv
+            bm[ii][kk] = 0
+        prev_piv = piv
+    det_l_r2 = sgn_b * bm[14][14]
+
+    # One-sided signed-prefix discrete Gronwall non-collapse across N = 32, 64, 128, 256:
+    ag, zg, osc = Fraction(1, 4), Fraction(1, 8), Fraction(3, 2)
+    b8_lo = Fraction(4) + 8 * ag + zg * Fraction(317, 100)  # ln(24) > 3.17
+    y256 = Fraction(4) + 256 * ag + zg * Fraction(561, 100)  # ln(272) < 5.61
+    for js in range(256 - 8):
+        ej = osc if (js % 2 == 0) else -osc
+        y256 = Fraction((y256 - ag - (ag * zg) / y256 + ej).numerator * (10 ** 12) // (y256 - ag - (ag * zg) / y256 + ej).denominator + 1, 10 ** 12)
+
+    _f98_need(
+        table_poly == [0, 24, 48, 48, 48, 40, 36, 32, 32] and sum(table_poly) == 308
+        and v_cancel_ok and a0_conv == Fraction(168369, 68024) < Fraction(619, 250)
+        and j_max == 4 and j4_lo > oth_hi and max_hi < mu_q * mu_q
+        and r1_f[1] < mu_q * mu_q < r4_f[0] and exp_neck_lo > 47300
+        and len(edges_r2) == 32 and det_l_r2 == 42467328 == (2 ** 19) * (3 ** 4)
+        and y256 / b8_lo < Fraction(11, 10),
+        "RT-567 Section 93 Claims 75-77 check failed",
+    )
+    return {
+        "tri_sum_jmax_and_cube_det": [sum(table_poly), j_max, det_l_r2],
+        "convex_a0_and_neck_gain_gt_47300": [str(a0_conv), exp_neck_lo > 47300],
+        "spin2_corner_foil_caught_and_gronwall_lt_11_10": [r1_f[1] < mu_q * mu_q < r4_f[0], y256 / b8_lo < Fraction(11, 10)],
+    }
+
+
+def _verify_rt568_to_rt570_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-568..RT-570: Full all-gears zero-float rational interval junction sync (Foil 107) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f107_key = "foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f107_key, {}).get("foil_107_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 107 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_107_ledger_gate": rep[f107_key]["foil_107_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_107() -> Dict[str, Any]:
+    """Execute Foil 107 (`RT-563`..`RT-570`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt563_w8b4e_complex_attenuation_and_hidden_zeros_indistinguishability": _verify_rt563_w8b4e_complex_attenuation_and_hidden_zeros_indistinguishability(),
+        "rt564_w8b4e_product_transport_nogo_and_treeflux_escape": _verify_rt564_w8b4e_product_transport_nogo_and_treeflux_escape(),
+        "rt565_w9c5a_three_tenths_window_and_3_hodge_corrections": _verify_rt565_w9c5a_three_tenths_window_and_3_hodge_corrections(),
+        "rt566_w9c5a_growing_depth_orbit_entropy_and_mi_floor": _verify_rt566_w9c5a_growing_depth_orbit_entropy_and_mi_floor(),
+        "rt567_sec93_claims75_77_adaptive_forest_spin2_strip_and_open_cube_schur": _verify_rt567_sec93_claims75_77_adaptive_forest_spin2_strip_and_open_cube_schur(),
+        "rt568_to_rt570_cross_gear_ledger_sync_and_statement_gate": _verify_rt568_to_rt570_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -10491,11 +11019,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_105_VERIFIED", "foil105": run_frontier_foils_105()}, indent=2))
     elif "--foil106-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_106_VERIFIED", "foil106": run_frontier_foils_106()}, indent=2))
+    elif "--foil107-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_107_VERIFIED", "foil107": run_frontier_foils_107()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_106_VERIFIED",
+                    "status": "FOILS_98_TO_107_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -10505,6 +11035,7 @@ if __name__ == "__main__":
                     "foil104": run_frontier_foils_104(),
                     "foil105": run_frontier_foils_105(),
                     "foil106": run_frontier_foils_106(),
+                    "foil107": run_frontier_foils_107(),
                 },
                 indent=2,
             )
