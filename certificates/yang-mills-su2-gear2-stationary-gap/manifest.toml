@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, and LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + Window-1B directional XXXII+XXXIX 0.3788 & XLVII radial dual audit)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + single-counted Window-1B directional XXXII+XXXIX 0.3700 & XLVII radial dual audit, LXV-LXVIII shared-edge cubic pins/ceilings + clover cubic decoupling + hybrid Color-Triple curve, and Window-1B chiral-variation XXX+XXXII+XXXIX 0.3873 extension + LXIX 0.0860 two-energy audit & 0.6131 Color-Triple junction)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "5508753a3061e0b3a4d246ce74dce0025edd11988fd796b315fa88eb53379d8a"
+sha256 = "3948f43c4d68e121be34ebe9645c58915dfe521411e84325faa04a73ccc534cf"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -221,19 +221,19 @@ expect_stderr_contains = ["ArithmeticError: SiteFlow LVII m=3/25 Yukawa-Kwong re
 
 [[claims]]
 id = "su2-gear2-joint-color-ceiling-site-laplacian-and-window1b-directional-audit"
-summary = "Certify PolyZ scale-invariance floor B_n >= 4*alpha^2/(n-1) for Square-Root Test LIX across all B-spline orders n >= 2, monochromatic convexity eps_joint(m) >= eps_*(0) & infinite-Z^4 B_4-orbit Yukawa-Kwong refutations of Square-Root Test LXIII in Window 1A (m = 3/20 = 0.1500 & universal m = 31/200 = 0.1550), infinite-Z^4 256-site non-Abelian XXXVII_rat(d=23) audit of Square-Root Test LX Eqs. (1)-(5) & LXI 4/5 harmonic quartic sharpness, and Window-1B directional-spline XXXII+XXXIX extension through M_chord > 0.3788 + zero-square-root pure-Fraction radial piecewise-linear refutations of XLVII continuum-dual form bound across M_chord in [44/125, sqrt(3.14)) (and eps = 0 across [46/125, sqrt(3.14)))."
+summary = "Certify PolyZ scale-invariance floor B_n >= 4*alpha^2/(n-1) for Square-Root Test LIX across all B-spline orders n >= 2, monochromatic convexity eps_joint(m) >= eps_*(0) & infinite-Z^4 B_4-orbit Yukawa-Kwong refutations of Square-Root Test LXIII in Window 1A (m = 3/20 = 0.1500 & universal m = 31/200 = 0.1550), infinite-Z^4 256-site non-Abelian XXXVII_rat(d=23) audit of Square-Root Test LX Eqs. (1)-(5) & LXI 4/5 harmonic quartic sharpness, and single-counted Window-1B directional-spline + quadratic-z^2 + concave-(tau,p) XXXII+XXXIX extension through m_sin = 3637/10000 = 0.3637 (M_chord > 0.3700) + zero-square-root pure-Fraction radial piecewise-linear refutations of XLVII continuum-dual form bound across M_chord in [44/125, sqrt(3.14)) (and eps = 0 across [46/125, sqrt(3.14)))."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass12-joint-color-site-laplacian-and-window1b"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass12-joint-color-site-laplacian-and-window1b"]
 timeout_seconds = 120
-expect_stdout_contains = ["[PASS 12] LIX scale-invariance PolyZ SOS (B_8>=0.48639)", "universal m=31/200 Q_rat=0.372480>0.370264", "M_chord>0.3788", "M=44/125 ratio=1.004133>1"]
+expect_stdout_contains = ["[PASS 12] LIX scale-invariance PolyZ SOS (B_8>=0.48639)", "universal m=31/200 Q_rat=0.372480>0.370264", "M_chord>0.3700", "M=44/125 ratio=1.004133>1"]
 
 [[claims.checks]]
 name = "reject-inflated-lxiii-witness-margin"
@@ -250,7 +250,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
 
 [[claims.checks]]
 name = "verify-pass13-shared-edge-cubic-and-clover-decoupling"
@@ -266,3 +266,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Idealized eps=0 joint opposite-triangle m=1/5 Yukawa-Kwong refutation margin check failed"]
+
+[[claims]]
+id = "su2-gear2-window1b-chiral-split-and-lxix-two-energy-086-audit"
+summary = "Certify PolyZ concavity SOS of the directional-cone mass-fraction envelope Phi_dir(p), 12-chord pure-Fraction directional chiral-variation bound at m_sin = 19/50 = 0.3800, single-counted Window-1B chiral-variation XXX+XXXII+XXXIX extension to m_sin = 0.3800 (M_chord > 0.3873) for balanced chirality alpha = 0 (+0.005421) and |alpha| <= 0.40 (+0.000835), non-Abelian rational SU(2) shared-face 3/4 Lipschitz attainment & 8-fold B-spline 35/128 refinement, Square-Root Test LXIX m = 43/500 = 0.0860 constants & 9-row cascade (< 0.33097465) + zero-float integer-RK2 K_cap lower brackets (0.263 > 0.08572, 0.332 > 0.08897), infinite-Z^4 1,365-orbit Yukawa-Kwong refutation of LXIX Eq. (2) (including R fifth moment and |H_x - H_y|/M^2 <= 3/4) across all c in [0, 33/20] at m = 7/40 = 0.1750, and all-k Color-Triple junction rho(U) <= 0.6131 => M_chord(U) <= 0.08605 excluded."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "871fcc343ecfbba615811e68b6495779b687be90df459fb62cfde4a2cedaee73"
+
+[[claims.checks]]
+name = "verify-pass14-window1b-chiral-split-and-lxix-086-audit"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass14-window1b-chiral-split-and-lxix-086-audit"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 14] PolyZ directional mass-envelope concavity SOS", "M_chord>0.3873", "LXIX m=0.0860 9-row cascade (<0.33097465)", "0.6131->0.08605 (rhs=0.999916<1)"]
+
+[[claims.checks]]
+name = "reject-inflated-lxix-witness-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass14-window1b-chiral-split-and-lxix-086-audit", "--lxix-witness-margin-override", "0.0300"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed"]

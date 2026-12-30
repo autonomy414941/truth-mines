@@ -4210,8 +4210,9 @@ def verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(
     """[PASS 12] PolyZ scale-invariance floor of LIX B-spline refinement, monochromatic convexity &
     infinite-Z^4 B_4-orbit rational refutation of LXIII joint color-site condition in Window 1A
     (m=3/20=0.1500 & universal m=31/200=0.1550), infinite-Z^4 256-site non-Abelian XXXVII_rat(d=23)
-    audit of LX SiteLaplacian + LXI CloverJet 4/5 harmonic quartic sharpness, and Window-1B
-    directional-spline XXXII+XXXIX extension through M_chord > 0.3788 + zero-float radial piecewise-linear
+    audit of LX SiteLaplacian + LXI CloverJet 4/5 harmonic quartic sharpness, and single-counted
+    Window-1B directional-spline + quadratic-moment + exact concave-(tau, p) XXXII+XXXIX extension
+    through m_sin = 3637/10000 = 0.3637 (M_chord > 0.3700) + zero-float radial piecewise-linear
     refutation of XLVII continuum-dual form bound across M_chord in [0.3520, sqrt(3.14))."""
     t0 = time.time()
 
@@ -4623,7 +4624,7 @@ def verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(
         R_lxi += ((a_y0 - a_o0) ** 2) / 2
     must(R_lxi == 1 and D_lxi == Fraction(5, 4) and R_lxi / D_lxi == Fraction(4, 5), "LXI §4 4/5 sharpness check failed")
 
-    # --- 19A: Directional-Spline XXXII + XXXIX Window-1B Leading-Wedge Extension Through M_chord > 0.3788 ---
+    # --- 19A: Single-Counted Directional-Spline + Quadratic-z^2 + Concave-(tau, p) XXXII+XXXIX Window-1B Extension Through M_chord > 0.3699 ---
     S_b = 10 ** 9
     ceil_i = lambda xq: -(-xq.numerator // xq.denominator)
     sqceil_i = lambda xq: math.isqrt(xq.numerator // xq.denominator) + int(math.isqrt(xq.numerator // xq.denominator) ** 2 < xq)
@@ -4653,11 +4654,11 @@ def verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(
             return None if vi > 0 else -1
         return -((-vi) // (Di * dmi))
 
-    def poly_b8(ai: int, bi: int, ti: int, ki: int, li: int, toli: int) -> int:
+    def poly_b8_quad(ai: int, bi: int, ti: int, ki: int, qi: int, toli: int) -> int:
         case = (
             [bi * ((4 * pv - uv) // 3) for pv, uv in zip(Pb8, Ub8)],
             [ai * pv for pv in Pb8],
-            [ti * wv + ki * zv - li * yv for wv, zv, yv in zip(Wb8, Zb8, Kb8)],
+            [ti * wv + ki * zv + qi * yv for wv, zv, yv in zip(Wb8, Zb8, Kb8)],
             Wb8,
         )
         best = 0
@@ -4679,13 +4680,22 @@ def verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(
             must(nit < 5000, "b8 iter cap")
         return best + toli
 
-    def cert_xxix_dir(m_q: Fraction, b_arr: list[int], k_q: Fraction, tol_i: int = 8000) -> Fraction:
+    def cert_xxix_quad(
+        m_q: Fraction,
+        b_arr: list[int],
+        k_q: Fraction,
+        q2_q: Fraction = Fraction(0, 1),
+        cap_q: Fraction = Fraction(1, 1),
+        tol_i: int = 8000,
+    ) -> Fraction:
         n_s = len(b_arr) - 1
         rho = m_q * m_q / 4
-        aq = Fraction(8, 11) / (1 + rho)
-        Bi = sqceil_i((S_b ** 2) * Fraction(6, 11) * ((rho / 2) ** 2))
-        must(k_q >= 3 * Fraction(Bi, S_b) and min(b_arr) >= 1, "cert_xxix_dir domain")
+        aq = Fraction(8, 11) * cap_q / (1 + rho)
+        Bi = sqceil_i((S_b ** 2) * Fraction(6, 11) * cap_q * ((rho / 2) ** 2))
         ks = ceil_i(k_q * S_b)
+        q2s = ceil_i(q2_q * S_b)
+        qi_net = q2s - Bi
+        must(ks >= 0 and ks + 2 * qi_net >= 0 and min(b_arr) >= 1, "cert_xxix_quad monotonicity domain")
         cost = 0
         den = n_s * n_s * 2
         for j in range(n_s):
@@ -4696,42 +4706,76 @@ def verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(
                     mid = Fraction(2 * lo + dp, 2 * den)
                     ai = sqceil_i(aq * (S_b ** 2) * ((mid + Fraction(xv, den)) ** 2) / (4 * mid))
                     diff = b_arr[j + 1] - b_arr[j]
+                    must(diff % 2 == 0, "even b_arr step")
                     coef = b_arr[j] + (diff // 2) * (h_s + int(xv > lo))
                     slope = ceil_i(Fraction(diff * xv, dp * 2))
-                    cost += dp * poly_b8(ai, coef, slope, ks, Bi, tol_i)
+                    cost += dp * poly_b8_quad(ai, coef, slope, ks, qi_net, tol_i)
         return Fraction(cost + 2 * den * Bi, 2 * den * S_b)
 
     b_45_dir = [int(q) * 1000 for q in "601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 570572 541890 514922 489578 465633 442926 421403 400946 381448 362847 345076 328070 311773 296137 281129 266738 252920 239636 226850 214309 202242 190608 179371 168558 158170 147964 138133 128679 119583 110649 102088 93888 85854 78193 70689 63572 56741 50150 43712 37902 32043 26652 21390 16606 12362 8244 4713 1842 221".split()]
+    b_50_dir = [int(q) * 1000 for q in "553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 525035 498152 472901 449080 426528 405178 384926 365673 347331 329825 313092 297076 281729 267010 252885 239318 226286 213764 201732 189931 178595 167710 157195 147104 137211 127682 118561 109785 101206 92988 84924 77231 69891 62766 56097 49504 43193 37383 31533 26151 21085 16283 12023 8198 4687 1832 220".split()]
     fee_cone_ub = (Fraction("0.010126") / 6) * frac_sqrt_ceil(Fraction(16, 6) * Fraction(24, 11) * pi_ub * pi_ub, 10 ** 12)
     must(fee_cone_ub < Fraction(128, 10000), "Directional cone fee ceiling check failed")
     C_xxxii = Fraction(281, 200)
+
+    def cert_c0_rational_ub(mq: Fraction, a_tilde: Fraction, b2q: Fraction, nz: int = 300, nu: int = 150) -> Fraction:
+        h_lb = frac_sqrt_floor(1 - mq * mq, 10 ** 9)
+        u_grid = [Fraction(iu, nu) for iu in range(nu + 1)]
+        u2_grid = [uv * uv for uv in u_grid]
+        u3_grid = [uv * u2v for uv, u2v in zip(u_grid, u2_grid)]
+        a_net = a_tilde - (2 * mq) / 3
+        best_exc = Fraction(-10, 1)
+        for iz in range(nz):
+            z_lo = Fraction(iz, nz)
+            z_hi = Fraction(iz + 1, nz)
+            r_lo = mq * z_lo
+            r_hi = mq * z_hi
+            r_lo2 = r_lo * r_lo
+            coef_r = (2 * r_hi) / C_xxxii
+            um_box = Fraction(0, 1)
+            for iu in range(nu):
+                p_hi = u3_grid[iu + 1]
+                s_ub = frac_sqrt_ceil(1 - r_lo2 * u2_grid[iu], 10 ** 9)
+                must(s_ub >= h_lb, "cert_c0_rational_ub s_ub < h_lb")
+                p_part = p_hi * (s_ub - h_lb)
+                if r_hi == 0 or 4 * r_hi * p_hi <= C_xxxii * h_lb:
+                    tau_part = coef_r + h_lb * p_hi - coef_r * p_hi * p_hi
+                else:
+                    tau_part = coef_r + (C_xxxii * h_lb * h_lb) / (8 * r_hi)
+                val = p_part + tau_part
+                if val > um_box:
+                    um_box = val
+            lin_diff_ub = -a_net * (z_lo if a_net >= 0 else z_hi)
+            quad_diff_ub = -b2q * (z_lo * z_lo if b2q >= 0 else z_hi * z_hi)
+            exc = um_box - 1 + lin_diff_ub + quad_diff_ub
+            if exc > best_exc:
+                best_exc = exc
+        return best_exc
+
+    j_dir_1b = Fraction(29, 25)
     dir_1b_margins = []
-    for m_str, s_str, v_str, h0_str, floor_q in (
-        ("0.3385", "0.0880", "0.7400", "0.968119", Fraction(461, 10000)),
-        ("0.3550", "0.0880", "0.7400", "0.964877", Fraction(261, 10000)),
-        ("0.3680", "0.0880", "0.7550", "0.960627", Fraction(67, 10000)),
-        ("0.3720", "0.0880", "0.7600", "0.959224", Fraction(2, 10000)),
+    for m_str, b_use, a_tilde, b2q, floor_q in (
+        ("0.3385", b_45_dir, Fraction(21, 100), Fraction(-1, 25), Fraction(246, 10000)),
+        ("0.3520", b_45_dir, Fraction(21, 100), Fraction(-1, 25), Fraction(138, 10000)),
+        ("0.3580", b_50_dir, Fraction(6, 25), Fraction(-3, 50), Fraction(70, 10000)),
+        ("0.3637", b_50_dir, Fraction(6, 25), Fraction(-3, 50), Fraction(3, 10000)),
     ):
         mq = Fraction(m_str)
-        h_lb = frac_sqrt_floor(1 - mq * mq)
-        q_lb = h_lb - (mq * mq) / (3 * h_lb)
-        must(2 * mq <= C_xxxii * q_lb, f"Directional XXXII interior condition failed at {m_str}")
-        exc_sl = Fraction(0, 1) if 4 * mq <= C_xxxii * q_lb else ((4 * mq - C_xxxii * q_lb) ** 2) / (8 * C_xxxii * mq)
-        k_dir = (2 * mq / 3) * Fraction(21, 25) + exc_sl
-        s_sl = Fraction(s_str)
-        d_ub = cert_xxix_dir(mq, b_45_dir, k_q=k_dir + s_sl, tol_i=8000) + fee_cone_ub
-        vq, h0q = Fraction(v_str), Fraction(h0_str)
-        must(d_ub > s_sl > 0 and Fraction(0, 1) <= vq <= Fraction(1, 1) and h0q > 0, "Directional XXXII tangent domain check failed")
-        at = Fraction(1, 1) / (d_ub - s_sl * vq)
-        Ac = (mq * mq) / (2 * h0q)
-        Bc = s_sl * at * at - k_dir
-        Cc = at - s_sl * at * at * vq - h0q / 2 - Fraction(1, 1) / (2 * h0q)
-        c_min = Cc - (Bc * Bc) / (4 * Ac)
-        must(c_min >= floor_q, f"Directional Window-1B XXXII+XXXIX margin check failed at m={m_str}: {float(c_min):.6f}")
+        d_ub = cert_xxix_quad(
+            mq,
+            b_use,
+            (2 * mq / 3) * Fraction(21, 25) + a_tilde / (j_dir_1b * j_dir_1b),
+            b2q / (j_dir_1b * j_dir_1b),
+            tol_i=5000,
+        ) + fee_cone_ub
+        ef_floor_0 = 2 * j_dir_1b - j_dir_1b * j_dir_1b * d_ub
+        exc_ub = cert_c0_rational_ub(mq, a_tilde, b2q)
+        c_min = (ef_floor_0 - 1) - exc_ub
+        must(c_min >= floor_q, f"Directional Window-1B XXXII+XXXIX single-counted margin check failed at m={m_str}: {float(c_min):.6f}")
         dir_1b_margins.append((m_str, float(c_min)))
-    m_372 = Fraction(93, 250)
-    mch_372_lb = frac_sqrt_floor(2 * (1 - frac_sqrt_ceil(1 - m_372 * m_372)))
-    must(mch_372_lb > Fraction(3788, 10000), "M_chord(0.3720) > 0.3788 check failed")
+    m_3637 = Fraction(3637, 10000)
+    mch_3637_lb = frac_sqrt_floor(2 * (1 - frac_sqrt_ceil(1 - m_3637 * m_3637)))
+    must(mch_3637_lb > Fraction(37, 100), "M_chord(0.3637) > 0.3700 check failed")
 
     # --- 19B: Zero-Float Radial Piecewise-Linear Competitor Refuting XLVII Continuum-Dual Form Bound in Window 1B ---
     n_in_r = 80
@@ -4819,8 +4863,8 @@ def verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(
         f"LXIII Window-1A Yukawa-Kwong refutations (m=3/20 Q_rat={float(Q_lx1):.6f}>{float(rhs_lx1):.6f}, "
         f"universal m=31/200 Q_rat={float(Q_lx2):.6f}>{float(rhs_lx2):.6f}, margin=+{float(margin_lx2):.6f}), "
         f"infinite-Z^4 256-site XXXVII_rat(d=23) LX Bianchi-Laplacian (sum_C={float(sum_C_z4):.6f}, sum_HC={float(sum_HC_z4):.6f}>{float(sum_HOI2_z4):.6f}) "
-        f"& LXI 4/5 harmonic quartic, and Window-1B directional XXXII+XXXIX M_chord>0.3788 "
-        f"(margins +0.0461/+0.0262/+0.0068/+{dir_1b_margins[-1][1]:.4f}) + XLVII radial dual refutations "
+        f"& LXI 4/5 harmonic quartic, and single-counted Window-1B directional XXXII+XXXIX M_chord>0.3700 "
+        f"(margins +{dir_1b_margins[0][1]:.4f}/+{dir_1b_margins[1][1]:.4f}/+{dir_1b_margins[2][1]:.4f}/+{dir_1b_margins[3][1]:.4f}) + XLVII radial dual refutations "
         f"(M=44/125 ratio={float(ray_352):.6f}>1, M=9/25 {float(ray_360):.6f}>1; eps=0 M=46/125 {float(ray_368_e0):.6f}>1, M=47/125 {float(ray_376_e0):.6f}>1) "
         f"certified ({time.time() - t0:.2f}s)",
         flush=True,
@@ -5577,6 +5621,633 @@ def verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(
     )
 
 
+def verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(
+    pi_lb: Fraction,
+    pi_ub: Fraction,
+    c_gn_ub: Fraction,
+    lxix_witness_margin_floor: Fraction = Fraction(18, 1000),
+) -> None:
+    """
+    [PASS 14] Theorems 22 & 23:
+      - Theorem 22(a)-(b): PolyZ concavity SOS identity 3[3(u + v)(u z^2 + v) - 2(u z + v)^2] ==
+        3 u^2 z^2 + u v((3 z - 2)^2 + 5) + 3 v^2 > 0 for the directional-cone mass-fraction
+        envelope Phi_dir(p) = inf p / (C sqrt(p/(1 + B p)) + F_0 sqrt(p) + D), 12-chord pure-Fraction
+        directional chiral-variation bound A / (2 c R) > a_dir + (3 l_dir / 4)(d_dir nu - t)_+ at
+        m_sin = 19/50 = 0.3800 (a_dir = 1.1334, d_dir = 0.63, l_dir = 2.02), and single-counted
+        Window-1B chiral-variation extension (XXX + XXXII + XXXIX) certifying
+        (A - sum_x eta_x C_0(x)) / (2 c R) > 0 at m_sin = 0.3800 (M_chord > 0.3873) for balanced
+        chirality alpha = 0 (margin >= +0.0054) and chiral imbalance |alpha| <= 2/5 = 0.40
+        (margin >= +0.0008).
+      - Theorem 23(a)-(c): PolyZ fifth-moment tangent identity U^5 - (2 z M U^4 - z^2 M^2 U^3) ==
+        U^3(U - z M)^2, exact non-Abelian rational SU(2) half-space gauge witness on Z^4 attaining
+        sharp shared-face Lipschitz cap |H_x - H_y| / M^2 == 3/4 (sup_p ell_p == 200/2501 < 0.086),
+        exact 8-fold B-spline even/odd refinement difference (1,28,70,28,1)/128 - (8,56,56,8,0)/128
+        with positive mass 35/128 (midpoint cap 35/256), Square-Root Test LXIX m = 43/500 = 0.0860
+        constants (K_edge < 7409/10000) & 9-row rational cascade c_final < 33097465/10^8 <= 0.332,
+        zero-float integer-RK2 radial piecewise-linear lower witnesses K_cap(0.263) > 8572/10^5
+        (0.077% below 0.085790) & K_cap(0.332) > 8897/10^5 (0.034% below 0.089010), 1,365-B_4-orbit
+        Yukawa-Kwong refutation of LXIX Eq. (2) (including R fifth moment and |H_x - H_y|/M^2 <= 3/4
+        on all 4,368 orbit-pair edges) across all c in [0, 33/20] at m = 7/40 = 0.1750, and all-k
+        Color-Triple junction rho(U) <= 6131/10000 = 0.6131 => M_chord(U) <= 0.08605 excluded.
+    """
+    t0 = time.time()
+
+    def frac_sqrt_floor_14(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "frac_sqrt_floor_14 negative input")
+        return Fraction(math.isqrt((xq.numerator * sc * sc) // xq.denominator), sc)
+
+    def frac_sqrt_ceil_14(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "frac_sqrt_ceil_14 negative input")
+        qv, rv = divmod(xq.numerator * sc * sc, xq.denominator)
+        sv = math.isqrt(qv)
+        return Fraction(sv if (sv * sv == qv and rv == 0) else sv + 1, sc)
+
+    def frac_cbrt_floor_14(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        qv = (xq.numerator * (sc ** 3)) // xq.denominator
+        if qv == 0:
+            return Fraction(0, 1)
+        rv = 1 << ((qv.bit_length() + 2) // 3)
+        while True:
+            nxt = (2 * rv + qv // (rv * rv)) // 3
+            if nxt >= rv:
+                break
+            rv = nxt
+        while (rv + 1) ** 3 <= qv:
+            rv += 1
+        while rv ** 3 > qv:
+            rv -= 1
+        return Fraction(rv, sc)
+
+    def frac_cbrt_ceil_14(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        qv = (xq.numerator * (sc ** 3) + xq.denominator - 1) // xq.denominator
+        if qv == 0:
+            return Fraction(0, 1)
+        rv = 1 << ((qv.bit_length() + 2) // 3)
+        while True:
+            nxt = (2 * rv + qv // (rv * rv)) // 3
+            if nxt >= rv:
+                break
+            rv = nxt
+        while rv > 1 and (rv - 1) ** 3 >= qv:
+            rv -= 1
+        while rv ** 3 < qv:
+            rv += 1
+        return Fraction(rv, sc)
+
+    # --- 22A: PolyZ Directional-Cone Mass-Envelope Concavity SOS & 12-Chord Directional Chiral Split at m=0.380 ---
+    u_p, v_p, z_p = PolyZ.var(0), PolyZ.var(1), PolyZ.var(2)
+    lhs_conc = PolyZ.const(3) * (
+        PolyZ.const(3) * (u_p + v_p) * (u_p * z_p * z_p + v_p)
+        - PolyZ.const(2) * (u_p * z_p + v_p) * (u_p * z_p + v_p)
+    )
+    rhs_conc = (
+        PolyZ.const(3) * u_p * u_p * z_p * z_p
+        + u_p * v_p * ((PolyZ.const(3) * z_p - PolyZ.const(2)) * (PolyZ.const(3) * z_p - PolyZ.const(2)) + PolyZ.const(5))
+        + PolyZ.const(3) * v_p * v_p
+    )
+    must((lhs_conc - rhs_conc).is_zero(), "PolyZ directional mass-envelope concavity SOS identity failed")
+
+    S_b = 10 ** 9
+    ceil_i = lambda xq: -(-xq.numerator // xq.denominator)
+    sqceil_i = lambda xq: math.isqrt(xq.numerator // xq.denominator) + int(math.isqrt(xq.numerator // xq.denominator) ** 2 < xq)
+
+    def split_b8(arr: list[int]) -> tuple[list[int], list[int]]:
+        nb = len(arr) - 1
+        Lb: list[int] = []
+        Rb: list[int] = []
+        cur = arr
+        while cur:
+            Lb.append(cur[0] << nb)
+            Rb.append(cur[-1] << nb)
+            nb -= 1
+            cur = [xv + yv for xv, yv in zip(cur, cur[1:])]
+        return Lb, Rb[::-1]
+
+    p_b8 = lambda jd: [840 * math.comb(iv, jd) // math.comb(8, jd) for iv in range(9)]
+    Wb8, Pb8, Ub8, Zb8, Kb8 = map(p_b8, (4, 3, 0, 6, 8))
+
+    def gain_b8(Ci: int, Ai: int, Bi: int, Di: int) -> int | None:
+        must(Ai >= 0, "Ai >= 0")
+        if Ai + 2 * Bi < 0:
+            vi, dmi = 4 * (-Bi) * Ci + Ai * Ai, 4 * (-Bi)
+        else:
+            vi, dmi = Ci + Ai + Bi, 1
+        if Di == 0:
+            return None if vi > 0 else -1
+        return -((-vi) // (Di * dmi))
+
+    def poly_b8_quad(ai: int, bi: int, ti: int, ki: int, qi: int, toli: int) -> int:
+        case = (
+            [bi * ((4 * pv - uv) // 3) for pv, uv in zip(Pb8, Ub8)],
+            [ai * pv for pv in Pb8],
+            [ti * wv + ki * zv + qi * yv for wv, zv, yv in zip(Wb8, Zb8, Kb8)],
+            Wb8,
+        )
+        best = 0
+        stk = [case]
+        nit = 0
+        while stk:
+            fc = stk.pop()
+            nit += 1
+            gl = [gain_b8(*vv) for vv in zip(*fc)]
+            upv = max(gl) if None not in gl else None
+            if upv is not None and upv <= best + toli:
+                continue
+            e0, e1 = gain_b8(*(rv[0] for rv in fc)), gain_b8(*(rv[-1] for rv in fc))
+            must(e0 is not None and e1 is not None, "b8 endpoint finite")
+            best = max(best, e0, e1)
+            if upv is not None and upv <= best + toli:
+                continue
+            stk.extend(zip(*(split_b8(rv) for rv in fc)))
+            must(nit < 5000, "b8 iter cap")
+        return best + toli
+
+    def cert_xxix_quad(
+        m_q: Fraction,
+        b_arr: list[int],
+        k_q: Fraction,
+        q2_q: Fraction = Fraction(0, 1),
+        cap_q: Fraction = Fraction(1, 1),
+        tol_i: int = 8000,
+    ) -> Fraction:
+        n_s = len(b_arr) - 1
+        rho = m_q * m_q / 4
+        aq = Fraction(8, 11) * cap_q / (1 + rho)
+        Bi = sqceil_i((S_b ** 2) * Fraction(6, 11) * cap_q * ((rho / 2) ** 2))
+        ks = ceil_i(k_q * S_b)
+        q2s = ceil_i(q2_q * S_b)
+        qi_net = q2s - Bi
+        must(ks >= 0 and ks + 2 * qi_net >= 0 and min(b_arr) >= 1, "cert_xxix_quad monotonicity domain")
+        cost = 0
+        den = n_s * n_s * 2
+        for j in range(n_s):
+            dp = 2 * (n_s - j) - 1
+            for h_s in range(2):
+                lo = j * (2 * n_s - j) * 2 + h_s * dp
+                for xv in (lo, lo + dp):
+                    mid = Fraction(2 * lo + dp, 2 * den)
+                    ai = sqceil_i(aq * (S_b ** 2) * ((mid + Fraction(xv, den)) ** 2) / (4 * mid))
+                    diff = b_arr[j + 1] - b_arr[j]
+                    must(diff % 2 == 0, "even b_arr step")
+                    coef = b_arr[j] + (diff // 2) * (h_s + int(xv > lo))
+                    slope = ceil_i(Fraction(diff * xv, dp * 2))
+                    cost += dp * poly_b8_quad(ai, coef, slope, ks, qi_net, tol_i)
+        return Fraction(cost + 2 * den * Bi, 2 * den * S_b)
+
+    b_3195 = [int(q) * 1000 for q in "817080 817080 817080 817080 817080 817080 817080 817080 817080 772062 731064 693661 659052 626984 596997 568905 542442 517449 493782 471294 449897 429490 409962 391326 373439 356244 339753 323912 308640 293907 279709 265792 252348 239361 226814 214695 202992 191697 180569 169808 159444 149474 139638 130151 121013 112213 103555 95251 87290 79491 72043 64766 57937 51318 44894 38859 32833 27431 22073 17290 12743 8590 5059 1864 224".split()]
+    b_45 = [int(q) * 1000 for q in "601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 570572 541890 514922 489578 465633 442926 421403 400946 381448 362847 345076 328070 311773 296137 281129 266738 252920 239636 226850 214309 202242 190608 179371 168558 158170 147964 138133 128679 119583 110649 102088 93888 85854 78193 70689 63572 56741 50150 43712 37902 32043 26652 21390 16606 12362 8244 4713 1842 221".split()]
+    b_50 = [int(q) * 1000 for q in "553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 525035 498152 472901 449080 426528 405178 384926 365673 347331 329825 313092 297076 281729 267010 252885 239318 226286 213764 201732 189931 178595 167710 157195 147104 137211 127682 118561 109785 101206 92988 84924 77231 69891 62766 56097 49504 43193 37383 31533 26151 21085 16283 12023 8198 4687 1832 220".split()]
+    b_605 = [int(q) * 1000 for q in "334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 317026 299969 283783 268343 253600 239511 226016 213096 200722 188851 177453 166538 155868 145604 135771 126334 117115 108276 99808 91529 83608 76070 68723 61741 55052 48508 42307 36568 30972 25845 20815 16075 11871 8090 4625 1808 217".split()]
+    row_pool = [(Fraction("0.3195"), b_3195), (Fraction("0.45"), b_45), (Fraction("0.50"), b_50), (Fraction("0.605"), b_605)]
+
+    fee_cone_ub = (Fraction("0.010126") / 6) * frac_sqrt_ceil_14(Fraction(16, 6) * Fraction(24, 11) * pi_ub * pi_ub, 10 ** 12)
+    must(fee_cone_ub < Fraction(128, 10000), "Directional cone fee ceiling check failed")
+    C_xxxii = Fraction(281, 200)
+
+    def lines_dir(mq: Fraction, n_ch: int = 12) -> list[tuple[Fraction, Fraction]]:
+        prev_x = prev_y = Fraction(0, 1)
+        forms: list[tuple[Fraction, Fraction]] = []
+        for jv in range(1, n_ch + 1):
+            sv = Fraction(jv, n_ch)
+            _, b_near = min(row_pool, key=lambda rv: abs(rv[0] - mq / sv))
+            q_arr = [max(2, 2 * ((uv * sv.numerator) // (2 * sv.denominator))) for uv in b_near]
+            d_ch = cert_xxix_quad(mq * sv, q_arr, (2 * mq / 3) * Fraction(21, 25), cap_q=sv * sv, tol_i=12000) + fee_cone_ub * sv
+            xv = sv * sv
+            yv = xv / d_ch
+            sl = (yv - prev_y) / (xv - prev_x)
+            forms.append((sl, yv - sl * xv))
+            prev_x, prev_y = xv, yv
+        return forms
+
+    def quad_min_half(Aq: Fraction, Bq: Fraction, Cq: Fraction) -> Fraction:
+        best_q = min(Cq, Cq + Bq / 2 + Aq / 4)
+        if Aq > 0 and -Aq < Bq < 0:
+            best_q = min(best_q, Cq - (Bq * Bq) / (4 * Aq))
+        return best_q
+
+    m_380 = Fraction(19, 50)
+    forms_380 = lines_dir(m_380, n_ch=12)
+    a_dir_380 = Fraction(11334, 10000)
+    d_dir_380 = Fraction(63, 100)
+    l_dir_380 = Fraction(202, 100)
+    vmin_380 = wmin_380 = Fraction(10, 1)
+    for i_sl, h_ic in forms_380:
+        for j_sl, k_ic in forms_380:
+            t_c = h_ic + k_ic + i_sl - a_dir_380
+            vmin_380 = min(vmin_380, quad_min_half(d_dir_380 * l_dir_380, j_sl - i_sl - d_dir_380 * l_dir_380, t_c))
+            wmin_380 = min(wmin_380, quad_min_half(d_dir_380 * (i_sl + j_sl), j_sl - i_sl - d_dir_380 * (i_sl + j_sl), t_c))
+    must(
+        vmin_380 >= Fraction(28, 10000) and wmin_380 >= Fraction(28, 10000),
+        f"Directional chiral-variation 12-chord check failed at m=0.380: {float(vmin_380):.6f}, {float(wmin_380):.6f}",
+    )
+
+    # --- 22B: Chiral-Variation Window-1B Extension (XXX + XXXII + XXXIX) to m_sin = 0.3800 (M_chord > 0.3873) ---
+    gamma_t = Fraction(182, 1000)
+    lam_ch = gamma_t / (Fraction(3, 4) * l_dir_380)  # 182 / 1515
+    one_m_lam = 1 - lam_ch
+    j_ch = Fraction(29, 25)
+    a_base = Fraction(6, 25)
+    b2_base = Fraction(-3, 50)
+    a_load = a_base / one_m_lam
+    b2_load = b2_base / one_m_lam
+    D_380_ub = cert_xxix_quad(
+        m_380,
+        b_50,
+        (2 * m_380 / 3) * Fraction(21, 25) + a_load / (j_ch * j_ch),
+        b2_load / (j_ch * j_ch),
+        tol_i=8000,
+    ) + fee_cone_ub
+    ef0_380 = 2 * j_ch - j_ch * j_ch * D_380_ub
+
+    def cert_c0_chiral_ub(mq: Fraction, a_tilde: Fraction, b2q: Fraction, gt_q: Fraction, nz: int = 120, nu: int = 80, nt: int = 32) -> Fraction:
+        h_lb = frac_sqrt_floor_14(1 - mq * mq, 10 ** 9)
+        u_grid = [Fraction(iu, nu) for iu in range(nu + 1)]
+        u2_grid = [uv * uv for uv in u_grid]
+        u3_grid = [uv * u2v for uv, u2v in zip(u_grid, u2_grid)]
+        kap = Fraction(74, 81)
+        tau_cap_t = [frac_sqrt_ceil_14(1 - kap * Fraction(it, 4 * nt), 10 ** 9) for it in range(nt)]
+        a_net = a_tilde - (2 * mq) / 3
+        best_exc = Fraction(-10, 1)
+        for iz in range(nz):
+            z_lo = Fraction(iz, nz)
+            z_hi = Fraction(iz + 1, nz)
+            r_lo = mq * z_lo
+            r_hi = mq * z_hi
+            r_lo2 = r_lo * r_lo
+            coef_r = (2 * r_hi) / C_xxxii
+            chiral_q_sl = (4 * r_lo) / (5 * C_xxxii)
+            p_parts = [u3_grid[iu + 1] * (frac_sqrt_ceil_14(1 - r_lo2 * u2_grid[iu], 10 ** 9) - h_lb) for iu in range(nu)]
+            lin_diff_ub = -a_net * (z_lo if a_net >= 0 else z_hi)
+            quad_diff_ub = -b2q * (z_lo * z_lo if b2q >= 0 else z_hi * z_hi)
+            net_t_sl = gt_q - chiral_q_sl
+            for it in range(nt):
+                t_lo = Fraction(it, 4 * nt)
+                t_hi = Fraction(it + 1, 4 * nt)
+                t_cap = tau_cap_t[it]
+                um_zt = Fraction(0, 1)
+                for iu in range(nu):
+                    tau_hi = u3_grid[iu + 1]
+                    if t_cap < tau_hi:
+                        tau_hi = t_cap
+                    if r_hi == 0 or 4 * r_hi * tau_hi <= C_xxxii * h_lb:
+                        tau_part = coef_r + h_lb * tau_hi - coef_r * tau_hi * tau_hi
+                    else:
+                        tau_part = coef_r + (C_xxxii * h_lb * h_lb) / (8 * r_hi)
+                    val = p_parts[iu] + tau_part
+                    if val > um_zt:
+                        um_zt = val
+                t_diff_ub = net_t_sl * (t_hi if net_t_sl >= 0 else t_lo)
+                exc = um_zt - 1 + lin_diff_ub + quad_diff_ub + t_diff_ub
+                if exc > best_exc:
+                    best_exc = exc
+        return best_exc
+
+    exc_380_ch = cert_c0_chiral_ub(m_380, a_base, b2_base, gamma_t, nz=120, nu=80, nt=32)
+    base_380_ch = one_m_lam * ef0_380 + lam_ch * a_dir_380 - (1 + exc_380_ch)
+    margin_380_bal = base_380_ch + gamma_t * d_dir_380 * Fraction(1, 4)
+    margin_380_040 = base_380_ch + gamma_t * d_dir_380 * Fraction(21, 100)
+    mch_380_lb = frac_sqrt_floor_14(2 * (1 - frac_sqrt_ceil_14(1 - m_380 * m_380)))
+    must(
+        margin_380_bal >= Fraction(54, 10000)
+        and margin_380_040 >= Fraction(8, 10000)
+        and mch_380_lb > Fraction(3873, 10000),
+        f"Window-1B chiral-variation m=0.380 (M_chord>0.3873) check failed: bal={float(margin_380_bal):.6f}, 0.40={float(margin_380_040):.6f}",
+    )
+
+    # --- 23A: PolyZ Fifth-Moment Tangent, Exact Non-Abelian SU(2) Shared-Face 3/4 Witness, & B-Spline 35/128 Refinement ---
+    U_p, zM_p = PolyZ.var(0), PolyZ.var(1)
+    tan5_sos = (U_p ** 5) - (PolyZ.const(2) * zM_p * (U_p ** 4) - (zM_p ** 2) * (U_p ** 3)) - (U_p ** 3) * ((U_p - zM_p) ** 2)
+    must(tan5_sos.is_zero(), "PolyZ fifth-moment tangent identity U^5 - (2 z M U^4 - z^2 M^2 U^3) == U^3(U - z M)^2 failed")
+
+    w_8 = [math.comb(8, kv) for kv in range(9)]
+    row_even = [w_8[2 * kv] for kv in range(5)]
+    row_odd = [w_8[2 * kv + 1] for kv in range(4)] + [0]
+    pos_diff_128 = sum(max(0, a_w - b_w) for a_w, b_w in zip(row_even, row_odd))
+    neg_diff_128 = sum(max(0, b_w - a_w) for a_w, b_w in zip(row_even, row_odd))
+    must(
+        row_even == [1, 28, 70, 28, 1]
+        and row_odd == [8, 56, 56, 8, 0]
+        and sum(row_even) == 128 == sum(row_odd)
+        and pos_diff_128 == 35 == neg_diff_128,
+        "LXIX 8-fold binomial B-spline 35/128 refinement contraction check failed",
+    )
+
+    kw_sf = 50
+    aw_sf = Fraction(2 * kw_sf, kw_sf * kw_sf - 1)
+    c_re_sf = (1 - aw_sf * aw_sf) / (1 + aw_sf * aw_sf)
+    c_im_sf = (2 * aw_sf) / (1 + aw_sf * aw_sf)
+    m_w_sf = Fraction(4 * kw_sf, kw_sf * kw_sf + 1)
+    q_axes_sf = (
+        (c_re_sf, c_im_sf, Fraction(0, 1), Fraction(0, 1)),
+        (c_re_sf, Fraction(0, 1), c_im_sf, Fraction(0, 1)),
+        (c_re_sf, Fraction(0, 1), Fraction(0, 1), c_im_sf),
+    )
+    q_id_sf = (Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1))
+    q_inv_sf = lambda qv: (qv[0], -qv[1], -qv[2], -qv[3])
+
+    def q_mul_sf(qa: tuple[Fraction, ...], qb: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    def step_sf(pt: tuple[int, ...], ax: int, sg: int) -> tuple[int, ...]:
+        return pt[:ax] + (pt[ax] + sg,) + pt[ax + 1:]
+
+    def pos_link_sf(pt: tuple[int, ...], ax: int) -> tuple[Fraction, ...]:
+        z0, z1, _, z3 = pt
+        if ax == 3 or z3 >= 1:
+            return q_id_sf
+        if z3 == 0:
+            if ax == 0:
+                return q_id_sf
+            if ax == 1:
+                return q_axes_sf[1] if (z0 & 1) else q_id_sf
+            return q_axes_sf[2] if ((z0 + z1) & 1) else q_id_sf
+        if ax == 0:
+            return q_axes_sf[0]
+        if ax == 1:
+            return q_axes_sf[1] if ((z0 + 1) & 1) else q_id_sf
+        return q_axes_sf[2] if ((z0 + 1 + z1) & 1) else q_id_sf
+
+    def get_link_sf(pt: tuple[int, ...], ax: int, sg: int) -> tuple[Fraction, ...]:
+        return pos_link_sf(pt, ax) if sg == 1 else q_inv_sf(pos_link_sf(step_sf(pt, ax, -1), ax))
+
+    pairs6_14 = list(combinations(range(4), 2))
+    max_ell2_sf = Fraction(0, 1)
+    for pt in product(range(-2, 3), repeat=4):
+        for ia, ja in pairs6_14:
+            plq = q_mul_sf(
+                q_mul_sf(get_link_sf(pt, ia, 1), get_link_sf(step_sf(pt, ia, 1), ja, 1)),
+                q_inv_sf(q_mul_sf(get_link_sf(pt, ja, 1), get_link_sf(step_sf(pt, ja, 1), ia, 1))),
+            )
+            ell2 = 2 * (1 - plq[0])
+            if ell2 > max_ell2_sf:
+                max_ell2_sf = ell2
+
+    def H_site_sf(pt: tuple[int, ...]) -> Fraction:
+        acc = Fraction(0, 1)
+        for ia, ja in pairs6_14:
+            for si, sj in product((-1, 1), repeat=2):
+                plq = q_mul_sf(
+                    q_mul_sf(get_link_sf(pt, ia, si), get_link_sf(step_sf(pt, ia, si), ja, sj)),
+                    q_inv_sf(q_mul_sf(get_link_sf(pt, ja, sj), get_link_sf(step_sf(pt, ja, sj), ia, si))),
+                )
+                acc += Fraction(1, 4) * (2 * (1 - plq[0]))
+        return acc
+
+    Hx_sf = H_site_sf((0, 0, 0, 0))
+    Hy_sf = H_site_sf((0, 0, 0, 1))
+    must(
+        q_mul_sf(q_axes_sf[0], q_axes_sf[1]) != q_mul_sf(q_axes_sf[1], q_axes_sf[0])
+        and m_w_sf < Fraction(43, 500)
+        and max_ell2_sf == m_w_sf * m_w_sf
+        and Hy_sf == 0
+        and (Hx_sf - Hy_sf) / (6 * max_ell2_sf) == Fraction(3, 4),
+        "Non-Abelian rational SU(2) shared-face 3/4 Lipschitz attainment check failed",
+    )
+
+    # --- 23B: LXIX m=0.0860 Constants, 9-Row Rational Cascade, & Zero-Float Integer-RK2 K_cap Lower Witnesses ---
+    m_086 = Fraction(43, 500)
+    eps_095 = Fraction(19, 200)
+    q_34 = Fraction(3, 4)
+    a_086 = Fraction(2, 3) * (1 + eps_095 + Fraction(7, 8) * m_086 * m_086)
+    d_086 = (m_086 * m_086) / (2 - m_086 * m_086)
+    K_086_ub = (q_34 / (frac_sqrt_floor_14(2 * q_34 - a_086 + d_086 * d_086) - d_086)) ** 2
+    must(K_086_ub < Fraction(7409, 10000) and 1 - m_086 * m_086 / 4 > Fraction(998, 1000), "LXIX K_086 < 0.7409 check failed")
+
+    M_lxix = Fraction(3, 8)
+    V_lxix = M_lxix / Fraction("0.19122")
+    t_lxix = Fraction(3, 2000)
+    z_lxix = Fraction(17, 50)
+    A0_lxix = 1 + t_lxix * z_lxix * z_lxix
+    c_lxix = Fraction(257, 1000)
+    a_front = Fraction(991, 10000) * A0_lxix + 2 * z_lxix * t_lxix - m_086 / 2
+    must(
+        2 * c_lxix <= Fraction(33, 10)
+        and ((Fraction(33, 10) - 2 * c_lxix) ** 2) * ((6 * m_086 * m_086) ** 2) * 6 >= (8 * 24 * t_lxix) ** 2
+        and 8 * Fraction(7409, 10000) * m_086 * V_lxix * A0_lxix < 1
+        and 6 * ((Fraction(2244, 1000) * c_lxix) ** 2) >= (8 * A0_lxix * V_lxix * Fraction(9, 100)) ** 2
+        and a_front > 0
+        and a_front * a_front > 6 * ((c_lxix * m_086 * (1 + Fraction(604, 1000) * m_086)) ** 2)
+        and 6 * ((m_086 * V_lxix) ** 2) > (Fraction(8901, 100000) ** 2) * 24 * pi_ub * pi_ub / 11,
+        "LXIX §1 stationary front comparison inequalities failed",
+    )
+
+    rows_lxix = (
+        (Fraction("0.19122000"), Fraction("0.12892900"), Fraction("0.33900000"), Fraction("0.37996700")),
+        (Fraction("0.19122000"), Fraction("0.16245500"), Fraction("0.34960000"), Fraction("0.43058800")),
+        (Fraction("0.19122000"), Fraction("0.20107300"), Fraction("0.36170000"), Fraction("0.49373600")),
+        (Fraction("0.19122000"), Fraction("0.24622400"), Fraction("0.37600000"), Fraction("0.57461500")),
+        (Fraction("0.04780500"), Fraction("0.26085800"), Fraction("0.09520000"), Fraction("0.80121000")),
+        (Fraction("0.04780500"), Fraction("0.27606800"), Fraction("0.09640000"), Fraction("0.83233500")),
+        (Fraction("0.04780500"), Fraction("0.29189000"), Fraction("0.09760000"), Fraction("0.86541900")),
+        (Fraction("0.04780500"), Fraction("0.30836300"), Fraction("0.09890000"), Fraction("0.90058400")),
+        (Fraction("0.01195125"), Fraction("0.33100000"), Fraction("0.00000000"), Fraction("0.96200000")),
+    )
+    u_acc_lxix = Fraction(991, 10000)
+    start_lxix = Fraction("0.19122000")
+    for k_r, (l_r, o_r, r_r, B_r) in enumerate(rows_lxix):
+        is_tail = k_r == 8
+        must(l_r == start_lxix / (4 ** (k_r // 4)) and (not is_tail or r_r == 0), "LXIX row step schedule failed")
+        xr = r_r / 16
+        t_val = xr * xr * (20 - 16 * xr + 2 * xr * xr)
+        d_val = xr * (40 - 48 * xr + 8 * xr * xr) / 16
+        a_val = (Fraction(1, 8) + o_r) / M_lxix
+        W_loss = a_val * (r_r * d_val - t_val) / l_r
+        u_acc_lxix += l_r * M_lxix * (B_r + W_loss) * (Fraction(16, 3) if is_tail else Fraction(1, 1))
+        must(u_acc_lxix <= o_r, f"LXIX row {k_r + 1} accumulation exceeded cap")
+    must(
+        u_acc_lxix == Fraction(27113443319694624975815689, 81920000000000000000000000)
+        and u_acc_lxix < Fraction(33097465, 10 ** 8) <= Fraction(83, 250),
+        "LXIX 9-row final accumulation check failed",
+    )
+
+    def certify_kcap_lower_int(c_q: Fraction, mu_num: int, R_num: int, sc_ode: int = 10 ** 9, w_mesh: int = 32, n_max: int = 16 * 32) -> Fraction:
+        c2_num = int((2 * c_q * sc_ode).numerator // (2 * c_q * sc_ode).denominator)
+        u_i = sc_ode
+        v_i = 0
+        r_sub = R_num
+        h_step = sc_ode // (8 * w_mesh)
+
+        def rhs_v(r_s: int, u_s: int, v_s: int) -> int:
+            u2 = (u_s * u_s) // sc_ode
+            u3 = (u2 * u_s) // sc_ode
+            f_val = (mu_num * u_s) // sc_ode - (3 * u2) // 2 - (c2_num * u3) // sc_ode
+            return f_val - (3 * v_s * sc_ode) // r_s
+
+        knots: list[int] = []
+        for kv in range(n_max):
+            d_s = (kv * sc_ode) // w_mesh
+            while d_s > r_sub:
+                hs = d_s - r_sub if (d_s - r_sub) < h_step else h_step
+                dv1 = rhs_v(r_sub, u_i, v_i)
+                u_m = u_i + (hs * v_i) // (2 * sc_ode)
+                v_m = v_i + (hs * dv1) // (2 * sc_ode)
+                dv2 = rhs_v(r_sub + hs // 2, u_m, v_m)
+                u_i += (hs * v_m) // sc_ode
+                v_i += (hs * dv2) // sc_ode
+                r_sub += hs
+            if u_i <= 0:
+                knots.append(0)
+                break
+            knots.append(sc_ode if u_i > sc_ode else u_i)
+        if knots[-1] != 0:
+            knots.append(0)
+        must(knots[0] == sc_ode and knots[-1] == 0 and min(knots) == 0 and max(knots) == sc_ode, "K_cap knot boundary failed")
+
+        def rad_integ(j_p: int) -> Fraction:
+            tot = 0
+            for kv, (ua, ub) in enumerate(zip(knots, knots[1:])):
+                if ua == 0 and ub == 0:
+                    continue
+                du = ub - ua
+                for iv in range(4):
+                    x_w = math.comb(3, iv) * (kv ** (3 - iv))
+                    if j_p == 0:
+                        tot += x_w * (du * du) * (840 // (iv + 1))
+                    else:
+                        for pv in range(j_p + 1):
+                            tot += x_w * math.comb(j_p, pv) * (ua ** (j_p - pv)) * (du ** pv) * (840 // (iv + pv + 1))
+            return Fraction(tot, 840 * (w_mesh ** 4) * (sc_ode ** j_p)) if j_p else Fraction(tot, 840 * (w_mesh ** 2) * (sc_ode ** 2))
+
+        e_q, n_q, j_q_, q_q = (rad_integ(jp) for jp in (0, 2, 3, 4))
+        k2_q = ((j_q_ + c_q * q_q) ** 2) / (2 * pi_ub * pi_ub * n_q * e_q * e_q)
+        return frac_sqrt_floor_14(k2_q, 10 ** 8)
+
+    kcap_263_lb = certify_kcap_lower_int(Fraction(263, 1000), 267291255, 880000000)
+    kcap_332_lb = certify_kcap_lower_int(Fraction(83, 250), 285721038, 911000000)
+    must(
+        Fraction(8572, 100000) < kcap_263_lb < Fraction(8579, 100000)
+        and Fraction(8897, 100000) < kcap_332_lb < Fraction(8901, 100000),
+        f"K_cap rational lower brackets failed: 0.263->{float(kcap_263_lb):.6f}, 0.332->{float(kcap_332_lb):.6f}",
+    )
+
+    # --- 23C: 1,365-Orbit All-c Refutation of LXIX Eq. (2) (With |H_x - H_y|/M^2 <= 3/4) & 0.6131 -> 0.08605 Junction ---
+    orbits_b4: list[tuple[tuple[int, int, int, int], int, int]] = []
+    orb_idx_b4: dict[tuple[int, int, int, int], int] = {}
+    for x0 in range(12):
+        for x1 in range(x0, 12):
+            for x2 in range(x1, 12):
+                for x3 in range(x2, 12):
+                    pt = (x0, x1, x2, x3)
+                    nz_c = sum(1 for cv in pt if cv > 0)
+                    cnts: dict[int, int] = {}
+                    for cv in pt:
+                        cnts[cv] = cnts.get(cv, 0) + 1
+                    perm = 24
+                    for vv in cnts.values():
+                        for kv in range(2, vv + 1):
+                            perm //= kv
+                    orb_idx_b4[pt] = len(orbits_b4)
+                    orbits_b4.append((pt, (1 << nz_c) * perm, x0 * x0 + x1 * x1 + x2 * x2 + x3 * x3))
+    edge_w_b4: dict[tuple[int, int], Fraction] = {}
+    for idx_o, (pt, mult_o, _) in enumerate(orbits_b4):
+        for ax in range(4):
+            for sv in (-1, 1):
+                nb = list(pt)
+                nb[ax] += sv
+                nb_abs = tuple(sorted(abs(cv) for cv in nb))
+                if nb_abs[3] <= 11:
+                    jdx_o = orb_idx_b4[nb_abs]
+                    a_o, b_o = (idx_o, jdx_o) if idx_o < jdx_o else (jdx_o, idx_o)
+                    edge_w_b4[a_o, b_o] = edge_w_b4.get((a_o, b_o), Fraction(0, 1)) + Fraction(mult_o, 2)
+                else:
+                    edge_w_b4[idx_o, -1] = edge_w_b4.get((idx_o, -1), Fraction(0, 1)) + Fraction(mult_o, 1)
+    edge_list_b4 = [(a_o, b_o, int(wv)) for (a_o, b_o), wv in edge_w_b4.items()]
+    must(len(orbits_b4) == 1365 and len(edge_list_b4) == 4368, "B_4 orbit / edge count check failed")
+
+    m_175 = Fraction(7, 40)
+    rt6_fl = frac_sqrt_floor_14(Fraction(6, 1))
+    rt6_ce = frac_sqrt_ceil_14(Fraction(6, 1))
+    C_lb = Fraction(8, 1) / rt6_ce
+    N2_lb = Fraction(24, 11) * pi_lb * pi_lb
+    M_175_sq_lb = (rt6_fl * m_175) ** 2
+    M_int_175 = int((rt6_fl * m_175) * 10000) - 1
+    U_orb: list[Fraction] = []
+    sH_175 = J_175 = Q_175 = R_175 = Fraction(0, 1)
+    for _, mult_o, r2 in orbits_b4:
+        uv = Fraction(0, 1) if r2 > 121 else Fraction(min(M_int_175, int(Fraction(24051, 1) / (Fraction(21, 5) + r2 + Fraction(7, 50) * r2 * r2))), 10000)
+        U_orb.append(uv)
+        if uv > 0:
+            hv = uv * uv
+            sH_175 += mult_o * hv
+            J_175 += mult_o * hv * uv
+            Q_175 += mult_o * hv * hv
+            R_175 += mult_o * hv * hv * uv
+    must(0 < sH_175 < N2_lb, "LXIX m=7/40 Yukawa witness action budget check failed")
+
+    IH_175 = IU_175 = max_dh_ratio = Fraction(0, 1)
+    for a_o, b_o, wv in edge_list_b4:
+        ua = U_orb[a_o]
+        ub = Fraction(0, 1) if b_o == -1 else U_orb[b_o]
+        if ua == ub:
+            continue
+        ha, hb = ua * ua, ub * ub
+        dh = abs(ha - hb)
+        if dh / M_175_sq_lb > max_dh_ratio:
+            max_dh_ratio = dh / M_175_sq_lb
+        dh2 = dh * dh
+        IH_175 += wv * dh2 / (2 * (ha + hb))
+        IU_175 += wv * dh2 / (2 * (ua + ub))
+    must(max_dh_ratio <= Fraction(3, 4), f"LXIX m=7/40 witness shared-face 3/4 cap check failed: {float(max_dh_ratio):.6f}")
+
+    a_175 = Fraction(2, 3) * (1 + eps_095 + Fraction(7, 8) * m_175 * m_175)
+    d_175 = (m_175 * m_175) / (2 - m_175 * m_175)
+    K_175_lb = (q_34 / (frac_sqrt_ceil_14(2 * q_34 - a_175 + d_175 * d_175) - d_175)) ** 2
+    c_hi_14 = Fraction(33, 20)
+    sl0_175 = (C_lb * J_175 + Fraction(2, 3) * Q_175 - Fraction(33, 10) * R_175 / 24 - IH_175 / K_175_lb) / IH_175
+    sl1_175 = (
+        C_lb * J_175
+        + (Fraction(2, 3) + c_hi_14 * C_lb * (1 + Fraction(604, 1000) * m_175)) * Q_175
+        - (Fraction(33, 10) - 2 * c_hi_14) * R_175 / 24
+        - (IH_175 / K_175_lb + Fraction(2244, 1000) * c_hi_14 * IU_175)
+    ) / IH_175
+    min_sl_175 = min(sl0_175, sl1_175)
+    must(
+        min_sl_175 >= lxix_witness_margin_floor,
+        f"TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed: {float(min_sl_175):.6f} < {float(lxix_witness_margin_floor):.6f}",
+    )
+
+    rho_j = Fraction(6131, 10000)
+    m_j = Fraction("0.08605")
+    al_j = Fraction(41, 100)
+    lo_c, hi_c = 0, 10 ** 8
+    while hi_c - lo_c > 1:
+        md_c = (lo_c + hi_c) // 2
+        cm_q = Fraction(md_c, 10 ** 8)
+        if ((1 - cm_q) ** 2) * (1 + 2 * cm_q) >= rho_j * rho_j:
+            lo_c = md_c
+        else:
+            hi_c = md_c
+    c_lb_j, c_ub_j = Fraction(lo_c, 10 ** 8), Fraction(hi_c, 10 ** 8)
+    t2_j = 1 - Fraction(1, 4) * m_j * m_j
+    t_lb_j, t_ub_j = frac_sqrt_floor_14(t2_j), frac_sqrt_ceil_14(t2_j)
+    mt_ub_j = m_j / t_lb_j
+    must(4 * c_lb_j * c_lb_j >= mt_ub_j * mt_ub_j * (1 + 2 * c_lb_j), "Color-Triple 0.6131->0.08605 Gram monotonicity failed")
+    pref_j = 8 * rho_j + 12 * c_ub_j * mt_ub_j + 4 * m_j / (t2_j * t_lb_j)
+    N_ub_j = frac_sqrt_ceil_14(2 * Fraction(12, 11) * pi_ub * pi_ub)
+    inv_rt6_j = frac_sqrt_ceil_14(Fraction(1, 6))
+    rhs_j = ((1 + al_j) / (3 * frac_cbrt_floor_14(al_j))) * frac_cbrt_ceil_14(
+        (2 * pref_j * inv_rt6_j * c_gn_ub * N_ub_j) ** 2
+    ) + (1 + al_j) * (pref_j * m_j * t_ub_j / 6)
+    must(rhs_j < 1, f"Color-Triple 0.6131->0.08605 junction bound failed: {float(rhs_j):.6f}")
+
+    print(
+        f"[PASS 14] PolyZ directional mass-envelope concavity SOS & Window-1B chiral-variation XXX+XXXII+XXXIX "
+        f"m_sin=0.3800 / M_chord>{float(mch_380_lb):.4f} (alpha=0: +{float(margin_380_bal):.6f}, |alpha|<=0.40: +{float(margin_380_040):.6f}), "
+        f"non-Abelian SU(2) shared-face 3/4 attainment & B-spline 35/128 refinement, "
+        f"LXIX m=0.0860 9-row cascade (<{float(u_acc_lxix):.8f}) & zero-float K_cap lower brackets "
+        f"(0.263: {float(kcap_263_lb):.6f}, 0.332: {float(kcap_332_lb):.6f}), "
+        f"LXIX Eq.(2) all-c m=7/40 Yukawa-Kwong refutation (+{float(min_sl_175):.6f}, max_dh/M^2={float(max_dh_ratio):.4f}<=3/4), "
+        f"& all-k Color-Triple junction 0.6131->0.08605 (rhs={float(rhs_j):.6f}<1) "
+        f"certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -5590,6 +6261,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass11-site-flow-ceiling-and-vertex-star-gram", "--lvii-witness-margin-override", "0.0050"], "SiteFlow LVII m=3/25 Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass12-joint-color-site-laplacian-and-window1b", "--lxiii-witness-margin-override", "0.0050"], "JointColorSite LXIII universal m=31/200 Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass13-shared-edge-cubic-and-clover-decoupling", "--ideal-joint-margin-override", "0.0080"], "Idealized eps=0 joint opposite-triangle m=1/5 Yukawa-Kwong refutation margin check failed"),
+        (["--claim", "pass14-window1b-chiral-split-and-lxix-086-audit", "--lxix-witness-margin-override", "0.0300"], "TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -5623,6 +6295,7 @@ def main() -> None:
             "pass11-site-flow-ceiling-and-vertex-star-gram",
             "pass12-joint-color-site-laplacian-and-window1b",
             "pass13-shared-edge-cubic-and-clover-decoupling",
+            "pass14-window1b-chiral-split-and-lxix-086-audit",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -5635,6 +6308,7 @@ def main() -> None:
     parser.add_argument("--lvii-witness-margin-override", type=Fraction, default=Fraction(13, 10000))
     parser.add_argument("--lxiii-witness-margin-override", type=Fraction, default=Fraction(11, 5000))
     parser.add_argument("--ideal-joint-margin-override", type=Fraction, default=Fraction(39, 10000))
+    parser.add_argument("--lxix-witness-margin-override", type=Fraction, default=Fraction(18, 1000))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -5670,8 +6344,10 @@ def main() -> None:
         verify_pass12_joint_color_ceiling_site_laplacian_and_window1b_audit(pi_lb, pi_ub, lxiii_witness_margin_floor=args.lxiii_witness_margin_override)
     if args.claim in ("all", "pass13-shared-edge-cubic-and-clover-decoupling"):
         verify_pass13_shared_edge_cubic_audit_and_clover_cubic_decoupling(pi_lb, pi_ub, c_gn_ub, ideal_joint_margin_floor=args.ideal_joint_margin_override)
+    if args.claim in ("all", "pass14-window1b-chiral-split-and-lxix-086-audit"):
+        verify_pass14_window1b_chiral_split_and_lxix_two_energy_086_audit(pi_lb, pi_ub, c_gn_ub, lxix_witness_margin_floor=args.lxix_witness_margin_override)
     if args.claim == "all":
-        print(f"[ALL 13 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 14 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":

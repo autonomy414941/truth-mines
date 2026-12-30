@@ -127,10 +127,12 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      (4), and (5) (`sum_{Z^4} C_x = sum_{Z^4}(O_x + I_x) = 33.612245`, `sum_{Z^4} H_x C_x = 5.332333 > sum_{Z^4} H_x (O_x + I_x/2) = 2.991496`)
      and `Square-Root Test LXI` §4's discrete harmonic quartic potential (`Delta_{Z^3} h == 0`, `div u == 0`,
      `R = 1, D = 5/4, R/D = 4/5`).
-   - Combines `Square-Root Test XXXIX`'s directional spline `T_dir = 4/25` (`fee_cone < 128/10000`) with
-     `XXXII`'s quadratic-`tau` convexity bound to extend all-`k`, all-color Window-`1B` leading-wedge
-     positivity `2 E(sqrt(u)) - sum_x eta_x C_0(x) > 0` through `m_sin = 93/250 = 0.3720` (`M_chord > 0.3788`,
-     with `m_sin = 0.3385` margin `+0.046138`, `190x` over `[PASS 8]`), and certifies zero-square-root pure-`Fraction`
+   - Combines `Square-Root Test XXXIX`'s directional spline `T_dir = 4/25` (`fee_cone < 128/10000`)
+     and quadratic moment pricer (`j = 29/25`) with `XXXII`'s exact concave-`(tau, p)` site bound
+     (`p = u^3`, zero cube roots) in a 100% single-counted proof extending all-`k`, all-color
+     Window-`1B` leading-wedge positivity `2 E(sqrt(u)) - sum_x eta_x C_0(x) > 0` through
+     `m_sin = 3637/10000 = 0.3637` (`M_chord > 0.3700`, with `m_sin = 0.3385` margin `+0.024748`,
+     `102x` over `[PASS 8]`), and certifies zero-square-root pure-`Fraction`
      compactly supported radial piecewise-linear competitors `F in C_c^{0,1}(R^4)` (`80` uniform + `100`
      `(5/4)`-dyadic harmonic-taper intervals) refuting `Square-Root Test XLVII`'s continuum-dual form bound
      across `M_chord in [44/125, sqrt(3.14))` (`0.3520` ratio `1.004133 > 1`, `0.3600` ratio `1.012587 > 1`;
@@ -161,3 +163,30 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       `H_+ + H_- + (|u|^2 + |f|^2) == H_x^sine` (`84.43%` in `(u, f)`, `I(H_+) + I(H_-) = 1.069630 < 1.07`),
       and certifies the 8-point Hybrid Directional/Isotropic all-`k` Color-Triple curve `M_CT^hyb(rho)`
       (`0 -> 0.27730 .. 0.6257 -> 0.08205 .. 0.6685 -> 0.06850`).
+11. **`su2-gear2-window1b-chiral-split-and-lxix-two-energy-086-audit`**:
+    - Proves over `Z` (`PolyZ`) the concavity SOS identity
+      `3[3(u + v)(u z^2 + v) - 2(u z + v)^2] == 3 u^2 z^2 + u v((3 z - 2)^2 + 5) + 3 v^2 > 0`
+      for the directional-cone mass-fraction envelope `Phi_dir(p) = inf p / (C sqrt(p/(1 + B p)) + F_0 sqrt(p) + D)`,
+      certifies a `12`-chord pure-`Fraction` directional chiral-variation bound
+      `A / (2 c R) > 1.1334 + (3 * 2.02 / 4)(0.63 nu - t)_+` at `m_sin = 19/50 = 0.3800`, and
+      combines `(1 - lambda) * 2 E(f) + lambda * A` (`lambda = 182/1515`) with `XXXII`'s chiral
+      quartic and square-root `tau <= sqrt(1 - (74/81) t)` credits to extend Window-`1B`
+      positivity `(A - sum_x eta_x C_0(x)) / (2 c R) > 0` to `m_sin = 0.3800` (`M_chord > 0.3873`)
+      for balanced chirality `alpha = 0` (`+0.005421 >= 54/10000`) and chiral imbalance
+      `|alpha| <= 2/5 = 0.40` (`+0.000835 >= 8/10000`).
+    - Proves over `Z` (`PolyZ`) the fifth-moment tangent identity `U^5 - (2 z M U^4 - z^2 M^2 U^3) == U^3(U - z M)^2`,
+      verifies an explicit non-Abelian rational `SU(2)` half-space gauge field on `Z^4` attaining
+      `Square-Root Test LXIX`'s sharp shared-face `3/4` Lipschitz cap `|H_x - H_y| / M^2 == 3/4`
+      at `sup_p ell_p == 200/2501 < 0.086`, verifies the 8-fold binomial B-spline even/odd refinement
+      contraction `35/128` (`35/256` from level 3), certifies `LXIX`'s `m = 43/500 = 0.0860` constants
+      (`K_edge < 7409/10000`) and exact 9-row rational cascade `c_final < 33097465/10^8 <= 0.332`,
+      and certifies zero-float integer-RK2 radial piecewise-linear lower witnesses
+      `K_cap(0.263) > 8572/10^5` (`0.077%` below `0.085790`) and `K_cap(0.332) > 8897/10^5`
+      (`0.034%` below `0.089010`).
+    - Certifies via exact `B_4`-orbit `Fraction` arithmetic on `1,365` sorted orbits (`4,368`
+      orbit-pair edges) of `[-11, 11]^4 subset Z^4` that a screened Yukawa-Kwong profile satisfying
+      `max_{x~y} |H_x - H_y| / M^2 = 0.7106 <= 3/4` refutes `LXIX` Eq. (2) (including `I`, `I_U`,
+      and the fifth-moment `-(3.3 - 2 c) R / 24` credit) simultaneously across all `c in [0, 33/20]`
+      at `m = 7/40 = 0.1750` (`+0.018970 >= 18/1000`), and certifies the all-`k` Color-Triple
+      junction `rho(U) <= 6131/10000 = 0.6131 => M_chord(U) <= 0.08605` excluded (`rhs = 0.999916 < 1`),
+      narrowing Window `1A` to `(0.0860, 0.3195]` with `rho(U) > 0.6131`.
