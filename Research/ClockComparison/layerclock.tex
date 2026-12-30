@@ -1,0 +1,894 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={One ray at a contracting face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+One ray at a contracting face\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Square-integrable connection and a continuous double-null metric\par}
+\bigskip
+
+\noindent
+We prove a local optical obstruction to an extension with
+square integrable connection. A single outgoing ray is assumed
+to have an endpoint. The incoming expansion must be strictly
+negative at the face, in a weak sense. We need no rate of
+approach of the original coefficients and no control of the
+lapse derivatives. The proof uses the distribution of the
+depth at which the rays first reach a prescribed time.
+There are three distinct cases for the inverse moments of this
+depth. The first uses comparison with a fixed cut, the second
+uses a coercive identity, and the last requires comparing the
+incoming density on widely separated scales.
+
+\section{Statement}
+
+Use the product and conventions of \cite{F}. Thus
+\[
+    g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),
+ \qquad N=\partial_u+b,\qquad L=a^{-1}\partial_v ,
+\]
+where $x$ ranges over a planar disk, $u$ over an interval
+and $v<0$. We assume smooth vacuum here, continuous
+coefficients with $a>0$ and $\gamma>0$ up to and including
+the face $v=0$. Both $N,L$ are future directed. Write
+\[
+ K=(\partial_u+\mathcal L_b)\gamma/2,\quad H=\partial_v\gamma/(2a),
+ \quad \kappa=\tr K,\quad\theta=\tr H,\quad
+ \sigma=\sqrt{\det\gamma},\qquad M=\sigma\gamma^{-1}.
+\]
+Use $0$ as subscript at the face and $[r]$ for evaluation
+at $v=-r$. We assume on an open label neighbourhood
+\begin{equation}\label{strict}
+   \partial_u\sigma_0+\Div(\sigma_0 b_0)
+         =\sigma_0\kappa_0,\qquad \kappa_0\le -c_0<0
+\end{equation}
+in distributions. Here $\Div$ acts on angular densities.
+The function $\kappa_0$ exists locally in $L^\infty$ by
+incoming focusing and the density equation.
+
+\begin{thm}\label{main}
+Let $Y$ be a smooth open isometric embedding into a
+four-dimensional spacetime whose Lorentzian metric $G$
+is of class $\W$. Assume one ray of increasing $v$ at a fixed
+interior label $(u_*,x_*)$ in \eqref{strict} converges in
+the target. Then arbitrarily near this label and endpoint
+there is an open product of labels on which all late rays
+stay in a compact temporal chart and have endpoints. On
+a smaller such product up to $v=0$, with $t$ the chart
+time pulled back to the source,
+\begin{equation}\label{optical}
+    \int\left((1+|K|^2)\frac{Lt}{Nt}
+                   +\frac{|H|^2}{(Lt)^2}\right)\du\dx\dv<\infty .
+\end{equation}
+For almost every label there, the differential of $Y$ and
+its inverse are bounded along the ray in coordinates, and
+$\int^0 |H|^2\dv<\infty$.
+\end{thm}
+
+Thus divergence of the outgoing optical square on positive
+label measure in every open patch precludes even this one
+endpoint. Constants in the differential bounds can depend
+on the ray. No equation for $G$ on the added side is used.
+An exit along an arbitrary curve need not by definition
+give a fixed-label ray endpoint. We discuss only the stated
+hypothesis here.
+
+The estimates of \cite{F} will be used with their notation
+$F,P,X,\mathcal R,\mathcal A$ and $D_G,E,J,e$ on graphs.
+The subscript $G$ on $D_G$ denotes a graph. In particular
+on a fixed negative level, $|D_G|\le C$. All products and
+test supports are chosen with margins, except at the face.
+A generic bound is denoted by $C$. The angular differential
+is $d$, and an unmarked integral on the clock domain uses
+$\dd\tau\du\dx$.
+
+\section{Stopping and first hits}
+
+Choose a small target chart about the endpoint with timelike
+time form and time vector. Start at a fixed late level
+$v_b<0$ on a small label box about the given label.
+Stop each ray on first reaching $t_3$ and freeze its time
+there. Choose
+\[
+           t_*<t_1<t_2<t_3
+\]
+with $t_*$ the central endpoint time and the starting
+times below $t_1$. A compact subchart contains all pieces
+up to stopping by bounded spatial speed in target time.
+The clipped time $T_v$ is continuous, nondecreasing along
+each future causal path in the product, with
+$T_0=\lim_{v\uparrow0}T_v$ lower semicontinuous. These
+facts follow locally from transversality of a hit, continuity
+on each preceding compact segment and the chain rule for
+truncation, as in \cite[Section 3]{A}. Call labels with
+$T_0<t_3$ retained. Their rays converge by the speed bound.
+
+We prove that the retained labels have positive measure.
+Until Section~\ref{finish} assume the contrary. For
+$t_1<\tau<t_2$ take $s=-v$ at the hit $t=\tau$ and set
+$s=0$ for a missing hit. This is continuous by the same
+compact segment argument, smooth at $s>0$ and
+nonincreasing in $\tau$. It is positive almost everywhere
+by our assumption. All quantities at hits will be used
+on $\{s>0\}$. For the active clock put
+\[
+ k=Lt,\quad h=Nt,\quad R=1/k,\; Z=R\,d t,\;
+ \mu=-g^{-1}(dt,dt)\asymp1,\quad W=h/k=(\mu R^2+|Z|^2)/2 .
+\]
+Here $d t$ in $Z$ is the angular derivative, while the
+norm defining $\mu$ uses the full differential. Write
+$\mathbb T=\nabla^2 t$ and $g_*=1+|\partial G|\circ Y$
+on the active portion, zero elsewhere. We have
+\begin{equation}\label{volume}
+ \int g_*^2\du\dx\dv<\infty,\qquad
+ |\partial_v R|\le Cg_*,\qquad
+       |\mathbb T(F_i',F_j')|\le Cg_*,\quad F_i'=\partial_i-Z_i L .
+\end{equation}
+Use volume comparison and injectivity for the first,
+affinity of $L$ and $|dY(L)|\le Ck$ for the second, and
+the bounded target images of the screen vectors for the
+third. Their Gram matrix is $\gamma$ and they are tangent
+to a time slice. The target metric is smooth on the open
+image.
+
+At the hit, suppress evaluation brackets except on coefficients.
+We use the following formulas from \cite[Section 4]{A}
+and \cite[Section 3]{M},
+\begin{align}
+ s_\tau&=-R/a_{[s]},\qquad d s=Z/a_{[s]},\qquad
+ (\partial_u+b_{[s]})s=W/a_{[s]},                        \label{imp}\\
+ \kappa_G&=-\mu R^2\theta/2-R\tr\mathbb T(F',F'),         \label{kG}\\
+ \partial_u\sigma_{[s]}+\Div(\sigma_{[s]}(b_{[s]}-Z^\sharp))
+     &=-\sigma_{[s]}(\mu R^2\theta+R\tr\mathbb T(F',F')) .
+                                                               \label{dens}
+\end{align}
+The last two traces use the inverse angular metric.
+For \eqref{kG}, substitute
+\[
+ \sigma_{[s]}^{-1}\Div(M_{[s]} Z)=\kappa+
+     (W-|Z|^2)\theta+(\xi-\nu)\cdot Z+R\tr\mathbb T(F',F')
+\]
+into the graph expansion of \cite{F}. Formula \eqref{dens}
+follows also by differentiating the graph density in
+\eqref{imp}. Since $\theta\le C$, these give
+\begin{align}
+   D_G&\le -c+C\mathcal D,\qquad
+      \partial_u\sigma_{[s]}+\Div(\sigma_{[s]}(b_{[s]}-Z^\sharp))
+                \ge -C\mathcal D,\qquad
+        \mathcal D=R^2+Rg_* .                              \label{sign}
+\end{align}
+Only the displayed directions will be used.
+
+\section{Weights and sublevel mass}
+
+Write $\Phi_{[r]}(u,p)$ for the flow in angles from $p$ to
+$u$ at $v=-r$. These flows are uniformly bi-Lipschitz in
+angles by the uniform incoming integral of $|K|^2$,
+itself a consequence of $N(\kappa/a)=-|K|^2/a$ and
+$|\kappa|\le C$. They converge locally uniformly to the
+unique flow $\Phi_0$ for $b_0$. Indeed pull any solution
+back along an interior flow and bound its speed by
+$C\|b_{[r]}-b_0\|_\infty$. We will need
+\begin{equation}\label{rate}
+         \|\Phi_{[r]}-\Phi_0\|_\infty\le C r^{1/4}.
+\end{equation}
+Apply the same pullback to the limiting flow, now taking
+the angular $L^2$ norm. Uniform spatial bi-Lipschitz bounds
+and $\int |b_{[r]}-b_0|^2\du\dx\le Cr$ by \cite{Sq}
+give an $L^2$ norm of the difference at most $C\sqrt r$,
+uniformly over the longitudinal endpoints in a small box.
+The uniform Lipschitz constant in two angular dimensions gives
+\eqref{rate} on inner disks, including for inverse flows.
+
+Choose a short interval strictly preceding $u_*$, with a
+nonnegative smooth weight $\rho$ compactly supported in it,
+rising to a plateau of height one of positive length and
+then decreasing to zero. Fix a reference coordinate $p_0$
+and take a nonnegative smooth angular cutoff $\psi\le1$
+in the transported variables $y=\Phi_0(p_0,u)x$,
+equal to one near the central transported angle.
+We abbreviate $\psi(y)$ by $\psi_0$ and put
+\[
+  \zeta=t_2-\tau,\qquad w=\zeta\rho\psi_0^{16},\qquad
+  m(r)=\int_{\{s<r\}}w .
+\]
+These weights have compact label support in the working box
+by taking all intervals and radii sufficiently small. In
+particular $N_0\psi_0=0$ a.e., where $N_0=\partial_u+b_0$.
+We have
+\begin{equation}\label{size}
+              m(r)\to0,\qquad m(r)\ge c r
+                        \quad\text{for all small }r .
+\end{equation}
+The first follows by positivity of $s$ a.e. For the second,
+from $(u_*,-r/2,x_*)$ travel backwards to each $u$ in
+the plateau at $v=-r$, changing $v$ linearly in $u$
+with angular velocity relative to $b$ of norm less than
+$c\sqrt r$. These paths are causal for small fixed $c$.
+The reached angles tend uniformly to the central face flow
+by the pullback bound, and have $T_{-r}<t_1$, hence $s<r$.
+Their area is at least $c' r$. For completeness, in each
+step of length $\delta$ zero control multiplies the area
+with density $\sigma$ by at least $\exp(-C\delta)$, by
+the bound on $|\kappa|+Cr|\theta|$ on this band. Control adds
+a Euclidean disk of radius $c\sqrt r\,\delta/2$ to the set
+of zero-control endpoints for sufficiently fine mesh at fixed
+$r$. Add a linearly growing displacement to each uncontrolled
+path and compensate the smooth drift. By planar
+Brunn--Minkowski and upper and lower bounds on $\sigma$,
+the square root of weighted area thus increases after
+transport by at least $c'\sqrt r\,\delta$. Use the lower
+density bound on the added area. Iteration over the fixed
+positive longitudinal length proves the claim, as in
+\cite[Section 7]{O}. This argument uses no bound on the
+spatial derivative of $b$ uniform in $r$.
+
+\section{Energy of shallow hits}
+
+We establish
+\begin{align}
+ \int_{s<r} w (\mathcal D+R^2/r)&=o(m(r)),                 \label{errors}\\
+ \int_{s<r}\zeta|\rho'|\psi_0^{16}
+       +\frac1r\int_{s<r}w |Z|^2&\le C m(2r),              \label{grad}\\
+        \frac1r\int_{s<r}|Z|^2&=o(1) .                    \label{unwt}
+\end{align}
+The unweighted estimate here and below uses any inner
+label box, enlarged as necessary about the support of $w$.
+Quantities like $R,Z$ are assigned zero on the null set
+of missing hits.
+
+\subsection{Errors in target time}
+
+Almost every label reaches or tends to $t_3$. By the fixed
+time gap after any hit in our interval, some subsequent
+$k$ is at least $c/s$. Integrate \eqref{volume} back to get
+\[
+     \sup_{\tau:\,0<s<r}R
+          \le Cr+C\sqrt r\left(\int_{-r}^0 g_*^2\dv\right)^{1/2}.
+\]
+This has squared label integral $o(r)$. Also
+$\int_{s<r} R g_*^2=o(1)$ since $R\dd\tau=a\dv$ on each ray.
+The set of times with $s<r$ is a terminal interval, so
+$\sup_{s<r}\zeta^2\le 2\int_{s<r}\zeta\dd\tau$ at each label,
+with zero for an empty interval. Hence
+\[
+ \int_{s<r}w^2 R\le Cr m(r),\qquad
+   r^{-1}\int_{s<r} w R^2\le C\int\sup_{s<r}w\sup_{s<r}R\du\dx
+                                     =o(\sqrt{r m(r)}).
+\]
+Cauchy--Schwarz for $wR g_*$ now proves \eqref{errors}
+by \eqref{size}. In particular $\int_{s<r} R^2=o(r)$
+without weights as well.
+
+\subsection{A fixed-level identity}
+
+For a compact label test $f$ and $0<r_1<r_2$ one has
+\begin{align}
+ \int_{r_1<s<r_2} f\sigma_{[s]} W/a_{[s]}
+    =\int_{r_1}^{r_2}\int_{s<l}
+     \sigma_{[l]}\big(N_{[l]} f+\kappa_{[l]}f\big)\dd l .
+                                                               \label{incoming}
+\end{align}
+Here $N_{[l]}=\partial_u+b_{[l]}$ acts at fixed $l,\tau$.
+Indeed the derivative along $N_{[l]}$ of $\mathbf1_{s<l}$
+is $-\delta(s-l)W/a_{[s]}$ by \eqref{imp}. Integrate by
+parts with density $\sigma_{[l]}$ and then in $l$. This can
+equally be proved by smoothing the step in $l-s$ with
+support of its derivative away from $s=0$ and using Fubini.
+Lipschitz tests in the label variables are allowed. With a
+nonnegative smooth cutoff equal to one on the inner box, let
+$r_1\downarrow0$, $r_2=r$. The right side is $o(r)$ by
+dominated convergence, giving \eqref{unwt}. In particular
+\begin{equation}\label{logsmall}
+        \int_{s>d}|Z|^2/s=o(\log(1/d))
+\end{equation}
+as $d\downarrow0$ by summing dyadic bands.
+
+The lower bound for the divergence in \eqref{sign} holds
+across the missing hits in distributions. Indeed insert a
+cutoff increasing from zero to one at $s\in[\epsilon,2\epsilon]$.
+The cost of its derivative is bounded by
+$C\epsilon^{-1}\int_{s<2\epsilon}(R^2+|Z|^2)=o(1)$ since
+\begin{equation}\label{hitflow}
+    (\partial_u+b_{[s]}-Z^\sharp)s
+                 =(\mu R^2-|Z|^2)/(2a_{[s]}).
+\end{equation}
+The remaining terms converge by absolute continuity.
+In particular one may use $w\lambda(s/r)$ as test for any
+smooth decreasing cutoff $\lambda$ equal to one below one
+and zero above two. Apply first the same rising cutoff at
+$\epsilon$, then take its limit. All tests are supported
+inside the label margins.
+
+\subsection{Transport of the angular cutoff}
+
+For later use the cost of differentiating $\psi_0^{16}$
+on $s<r$ satisfies
+\begin{align}
+   \int_{s<r}\zeta\rho\psi_0^{15}
+       ( |b_{[s]}-b_0|+|Z|+|b_{[l]}-b_0| )
+                        =o(m(r)),\qquad 0<l\le C r .        \label{ang}
+\end{align}
+The unweighted squared integral of the parenthesis on
+this set is $o(r)$ by \eqref{unwt} and dominated convergence
+using $\mathcal A$ from \cite{F}. The weight has squared
+integral at most $C m(r)$. Use \eqref{size}.
+
+We first bound the cost of the decreasing portion of $\rho$,
+\begin{equation}\label{late}
+       \int_{s<r}\zeta(\rho')_- \psi_0^{16}\le C m(r).
+\end{equation}
+In this estimate replace $\psi_0$ by
+$\psi_{[r]}=\psi(\Phi_{[r]}(p_0,u)x)$. Their powers are
+comparable in both directions up to an additive $Cr^4$
+by \eqref{rate}. At fixed $\tau$, the set $s<r$ is
+$T_{-r}<\tau$, so in the coordinates of this interior
+flow its indicator is nonincreasing in $u$. Integrate on
+the decreasing portion and compare with the preceding
+plateau, using the Jacobian bounds. Replace the angular
+weight back and use \eqref{size}. This proves \eqref{late}.
+
+Now test \eqref{sign} for the density with $w\lambda(s/r)$.
+By \eqref{hitflow}, the adverse term from differentiating
+$\lambda$ is bounded by $CwR^2/r$ on $s<2r$, since
+$\lambda'\le0$. Use \eqref{ang} for the angular cutoff
+and \eqref{errors} for the other terms. This yields
+\begin{equation}\label{rho}
+       \int \sigma_{[s]}\lambda(s/r)\zeta\rho'\psi_0^{16}
+                                  \le o(m(2r)).
+\end{equation}
+By \eqref{late} and coefficient bounds the positive part
+with $s<r$ costs at most $C m(2r)$. This proves the
+first bound in \eqref{grad}. Finally use $f=w$ in
+\eqref{incoming} with $r_1\downarrow0$ and $r_2=r$.
+The term with $\rho'$ has just been bounded, the angular
+term satisfies \eqref{ang} and $\kappa$ is bounded.
+This proves the second bound in \eqref{grad}.
+
+\section{The inverse moment of order one}
+
+Let
+\[
+ \beta=\sup\left\{p\ge0:\int w s^{-p}<\infty\right\}.
+\]
+By \eqref{size} and the layer integral formula $\beta\le1$.
+We first prove $\beta<1$. Write
+\[
+     I_p(d)=\int w\max(s,d)^{-p}
+          =p\int_d^\infty m(l) l^{-p-1}\dd l\qquad(p>0).
+\]
+For $p=1$ this is at least $c\log(1/d)$ for small $d$.
+We will use the following error observation, uniform for
+$p$ in any compact subinterval of $(0,1]$,
+\begin{equation}\label{weightederror}
+       \int_{s>d} w s^{-p}\mathcal D
+                \le C_\eta+\eta I_p(d)\qquad(\eta>0).
+\end{equation}
+Indeed on a small band $r<s<2r$ use
+$o(1)r^{-p}m(2r)$ by \eqref{errors}. On summing over
+successive doublings from $d$, each point contributes
+at most $C\max(s,d)^{-p}$ to the sum of these majorants
+without the small factor and the weight. Away from zero
+the active quantities are bounded on compact hit sets.
+
+Take a smooth nondecreasing $\chi$ equal to zero below
+one and one above two, with
+$|\chi'|^2\le C\chi(1-\chi)$, and put $q=\chi(s/d)$.
+Use the inverse-depth identity of \cite[Theorem 1]{F}
+on the hit with test $wq$ and on the fixed graph $-d$ with
+test $w(1-q)$. Use subscripts $s,d$ in this comparison.
+After adding, the right side is
+\begin{align}
+   \int w(q e_s+(1-q)e_d)
+     -\int w\, d_x q\cdot(J_s-J_d)
+     -\int d_x w\cdot(qJ_s+(1-q)J_d) .                    \label{add}
+\end{align}
+In this and subsequent formulas $d_x$ denotes the angular
+differential to distinguish it from the small scale $d$.
+The middle term costs at most half the first plus
+\[
+    C d^{-2}\int_{s<2d} w|Z|^2\le C m(4d)/d
+\]
+by the comparison of the two fluxes, \eqref{imp} and
+\eqref{grad}. For the last term use
+$|d_xw|^2\le Cw$ and \cite[Section 4]{F}. Its magnitude is at most
+\[
+ C I_1(d)^{1/2}
+   \left(\int (\mathcal A+\mathbf1_{s>d}|Z|^2/s)\right)^{1/2}
+                           =o(I_1(d))
+\]
+by \eqref{logsmall}. The factor $I_1(d)$ includes both graphs,
+since $1-q$ is supported on $s\le2d$.
+
+The left side has the fixed-level term bounded above by
+$C m(2d)/d$. The hit term is at most
+$-c I_1(d)+C m(2d)/d+C_\eta+C\eta I_1(d)$ by
+\eqref{sign}, $S\asymp s$ and \eqref{weightederror}.
+Comparing with \eqref{add} and absorbing gives
+\begin{equation}\label{threshold}
+              I_1(d)\le C+C m(4d)/d .
+\end{equation}
+It is essential here to pair the graphs. An estimate for
+each of their two fluxes separately at the derivative of
+$q$ need not give this bound.
+
+We explain the exponent improvement used twice below. If
+$I_p(d)\to\infty$ and $I_p(d)\le C+C m(Ld)d^{-p}$ for
+small $d$ and fixed $L\ge1$, then
+\[
+ I_p(r)\le C' m(r) r^{-p}\qquad(r=Ld\text{ sufficiently small}).
+\]
+Use monotonicity of $I_p$ and absorb the additive constant.
+As $-r I_p'(r)=p m(r)r^{-p}$ a.e., integration gives
+$I_p(r)\ge c_p r^{-\delta}$ and $m(r)\ge c_p' r^{p-\delta}$
+with $\delta>0$ uniform if $C,L$ are uniform and $p$ ranges
+in a compact subinterval of $(0,1]$. One may decrease $\delta$
+to keep it below $p$. Thus $\beta\le p-\delta$.
+Applied to \eqref{threshold} this gives the strict upper
+bound for $\beta$.
+
+\section{Control at fixed scales}\label{fixedsec}
+
+We next handle the primitive $\mathcal R$ in the estimate
+of \cite[Section 4]{F} for exponents strictly between zero and
+one. All scales in this section are dyadic below a fixed small
+$r_0$. Define
+\begin{align*}
+ U_r&=\int_{s<8r} w\big(E_{[2r]}+|P_{[2r]}|^2/r\big),\\
+ V_r&=\int_{s<8r} w\,r\sup_{r\le l\le 2r}|\mathcal R_{[l]}|^2 .
+\end{align*}
+They are finite by \cite{F}. For each $\epsilon>0$ we have,
+for small dyadic $r$,
+\begin{align}
+ U_r &\le C m(32r)+C_\epsilon r+
+      C\epsilon\sum_{2r\le l\le r_0}(r/l)U_l ,             \label{U}\\
+ V_r &\le C_\epsilon r+
+       \epsilon\sum_{r\le l\le r_0}(r/l)U_l .              \label{V}
+\end{align}
+Here finitely many initial scales may be included by increasing
+$C_\epsilon$. For \eqref{V} integrate the last estimate of
+\cite{F}, using the nesting $s<8r\Rightarrow s<8l$.
+For \eqref{U} apply the fixed graph bound of that paper
+at $-2r$ with $f=\sqrt w\,\lambda(s/(8r))$.
+The angular cutoff cost is estimated by
+\[
+ r\int |d_x f|^2\le Cr+C r^{-1}\int_{s<16r} w|Z|^2
+                         \le C m(32r)
+\]
+using \eqref{grad} and \eqref{size}. The remaining primitive
+term is bounded by $C V_{2r}$, proving \eqref{U}.
+
+For $p$ in a compact subinterval of $(0,1)$ it follows that
+for every $\eta>0$ and dyadic $d$,
+\begin{equation}\label{smallR}
+   \int_{s>d} w s^{1-p}|\mathcal R_{[s]}|^2
+                  \le C_\eta+\eta I_p(d) .
+\end{equation}
+In fact sum \eqref{U} with weights $r^{-p}$ for $d\le r\le r_0$.
+At fixed $l$ the inner sum of $r^{-p}(r/l)$ is at most
+$C l^{-p}$ by the upper bound on $p$. Choose $\epsilon$
+small enough to absorb it. The sum involving $m(32r)$
+is at most $C I_p(d)$ by the lower bound on $p$, as for
+\eqref{weightederror}. Thus
+\[
+          \sum_{r\ge d} r^{-p} U_r\le C+C I_p(d).
+\]
+Apply \eqref{V} with a separately chosen $\epsilon$ and
+the same summation to obtain \eqref{smallR}, using
+\eqref{globalR} below for the fixed compact remainder,
+\begin{equation}\label{globalR}
+            \int\sup_{v_b<v<0}|v||\mathcal R(v)|^2\du\dx
+                                             <\infty .
+\end{equation}
+This is part of \cite[Section 1]{F}.
+
+\section{Excluding a positive exponent}
+
+Suppose $0<\beta<1$. Take $p>\beta$ in a fixed compact
+subinterval of $(0,1)$ containing $\beta$ in its interior.
+Use the coercive inequality of \cite[Section 4]{F} on the
+hit graph with $\alpha=p$ and
+\[
+              f=\sqrt w\,\chi(s/d)\lambda(s/r_*) ,
+\]
+where $r_*>0$ is fixed and sufficiently small uniformly
+in $p$. Discard the nonnegative energy on the right.
+The cutoff error is bounded by
+\[
+      C\int s^{1-p}|d_x f|^2
+            \le C+C d^{-1-p}\int_{s<2d}w|Z|^2
+            \le C+C d^{-p} m(4d).
+\]
+Use \eqref{sign} for the left side and use
+\eqref{weightederror}, \eqref{smallR} with sufficiently
+small $\eta$. As in the exponent one argument, adding
+the portions $s\le2d$ and $s\ge r_*$ to the main integral
+costs $C d^{-p}m(2d)+C$. We obtain
+\[
+                  I_p(d)\le C+C d^{-p}m(4d).
+\]
+By monotonicity and adjacent dyadic scales the bound holds
+at arbitrary small $d$ with changed constants and $8d$
+in place of $4d$. All constants are uniform for the
+indicated $p$. Since $p>\beta$ the integral diverges in
+the limit. The exponent improvement gives
+$\beta\le p-\delta$ with fixed $\delta>0$, impossible as
+$p\downarrow\beta$.
+
+\section{The case of no positive moment}
+
+We now have $\beta=0$. In this case sublevel masses can
+change arbitrarily little across a long range of adjacent
+scales. We need estimates uniform relative to these masses.
+Choose $\delta_n\downarrow0$ with $\delta_n\le1/2$.
+There exist dyadic $r=r_n\downarrow0$ such that
+\begin{equation}\label{records}
+             m(l)\le (l/r)^{\delta_n} m(r)
+                  \quad (r\le l\le r_0,\ l\text{ dyadic}).
+\end{equation}
+Indeed the sequence $r^{-\delta_n}m(r)$ is unbounded for
+each fixed $n$, since otherwise smaller positive moments
+would be finite. Take successive record values starting
+from $r_0$. Thus for any fixed $L\ge1$,
+\begin{equation}\label{slow}
+    m(Lr)/m(r)\longrightarrow 1,\qquad r/m(r)\longrightarrow0 .
+\end{equation}
+
+On these scales we claim
+\begin{equation}\label{recordbounds}
+   U_l+V_l\le C (l/r)^{1/2} m(r)
+               \qquad(r\le l\le r_0,\ l\text{ dyadic}) .
+\end{equation}
+For $32l\le r_0$ the first two terms in \eqref{U} have
+this bound by \eqref{records}, including the term $C_\epsilon l$
+using the record comparison with $r_0$. The finitely many
+initial scales have the bound for the same reason. Divide
+\eqref{U} by $(l/r)^{1/2}m(r)$ at scale $l$ and take the
+finite maximum. The sum then has weights decaying as
+$2^{-j/2}$, so a fixed small $\epsilon$ gives absorption.
+Use \eqref{V} to finish.
+
+For dyadic $H=Lr$ with $L\ge 2$ fixed, two consequences are
+\begin{align}
+ \int_{s<2H} w |b_{[l]}-b_0|^2
+   &\le C H L^{1/2} m(r)
+                         &&(l=2H),                          \label{roughb}\\
+ \int_{H<s<2H} w |b_{[s]}-b_0|^2
+   &\le C H L^{1/2} m(r).                                   \label{graphb}
+\end{align}
+The first follows from $U_H$ and the shift formula of
+\cite{F}. For \eqref{graphb} apply the coercive estimate
+there, now with exponent $1/2$ on the hit, with test
+$f=\sqrt w\,\lambda(s/(2H))\chi(2s/H)$. Multiply by
+$\sqrt H$. Using $D_G\le C\mathcal D$ on the hit, the
+result is
+\[
+ \int_{H<s<2H} w(E+|p|^2/S)\le
+            C\big(m(8H)+V_{H/2}+V_H+V_{2H}\big).
+\]
+Use \eqref{errors}, \eqref{grad} for the cutoff and
+source terms. Since $P_{[s]}=Z-p$, use \eqref{grad}
+once more and the shift formula
+\[
+         b_{[s]}-b_0=P_{[s]}^\sharp+2\int_{-s}^0 aX^\sharp\dv
+\]
+to prove \eqref{graphb}. This step controls the shift
+evaluated at an angle-dependent time, with no maximal
+estimate relative to the small mass assumed.
+
+For the fixed levels $l\in[r,2r]$ we need a smaller bound
+on the larger set $s<2H$. In fact
+\begin{equation}\label{fineb}
+  \sup_{r\le l\le 2r}\int_{s<2H} w |b_{[l]}-b_0|^2
+       \le C r \big(m(4H)+L^{-1}m(4H)+
+                    \int_{s<4H} w r
+                      \sup_{r\le j\le2r}|\mathcal R_{[j]}|^2\big).
+\end{equation}
+Use the fixed graph bound at $-l$ with
+$f=\sqrt w\,\lambda(s/(2H))$, the shift formula and
+\eqref{grad}. The last term in parentheses is bounded by
+\[
+ C_\epsilon r+
+ \epsilon\sum_{r\le j\le r_0}\frac r j
+                       \int_{s<4H}w E_{[2j]}
+      \ \le\ C_\epsilon r+C\epsilon L^{1/2}m(r).
+\]
+For $j\le H$ use monotonicity of $E_{[2j]}$ in $j$
+and $U_H$. Otherwise use $U_j$ and \eqref{recordbounds}.
+Consequently for each fixed dyadic $L$, first taking
+$n\to\infty$ and then $\epsilon\downarrow0$, we have
+\begin{equation}\label{fixedL}
+      \limsup_n\ \sup_{r\le l\le 2r}
+          \frac1{r m(r)}\int_{s<2H}w |b_{[l]}-b_0|^2\le C
+\end{equation}
+with the same $C$ for all such $L$.
+
+\subsection{The two density equations}
+
+Average \eqref{incoming} with $f=w$ on $r<l<2r$ by
+dividing by $r$ and discard its nonnegative left side.
+Use \eqref{ang} and replace $\sigma_{[l]}$ by $\sigma_{[s]}$
+in the term with $\rho'$, with error $o(m(r))$ by
+\eqref{grad}, \eqref{slow} and uniform continuity. The
+indicator $\mathbf1_{s<l}$ averaged over this interval
+equals $\lambda_0(s/r)$, where $\lambda_0$ is one below
+one, zero above two and linear between. Formula \eqref{rho}
+holds for $\lambda_0$ by approximation, since $s_\tau<0$
+at all positive hits. We have proved
+\begin{equation}\label{nonnegative}
+    \frac1r\int_r^{2r}\int_{s<l} w\,\sigma_{[l]}
+                          \kappa_{[l]}\dd l\ge -o(m(r)).
+\end{equation}
+
+In the last expression replace $\mathbf1_{s<l}$ by
+$\Lambda=\lambda(s/H)$ for $H=Lr$ as above. The cost
+is at most $C(m(2H)-m(r))=o_L(m(r))$ since $\kappa$ is
+bounded. Here the subscript on the error permits dependence
+on fixed $L$ as $n$ tends to infinity. To compare with
+\eqref{strict}, write exactly
+\begin{align}
+ \int w\Lambda(\sigma_{[l]}\kappa_{[l]}-\sigma_0\kappa_0)
+   ={}&-\int (\sigma_{[l]}-\sigma_0)N_0(w\Lambda) \nonumber\\
+     &-\int \sigma_{[l]}(b_{[l]}-b_0)\cdot d_x(w\Lambda).
+                                                          \label{compare}
+\end{align}
+The tests here are Lipschitz in labels for each fixed scale.
+The integral of $|N_0(w\Lambda)|$ is $O_L(m(r))$.
+Indeed use \eqref{grad} for $N_0w$ and
+\[
+ |N_0\Lambda|\le \frac C H\mathbf1_{H<s<2H}
+        (R^2+|Z|^2+|b_{[s]}-b_0|\,|Z|)
+\]
+by \eqref{imp}. Apply \eqref{errors}, \eqref{grad} and
+\eqref{graphb}. Thus the first term in \eqref{compare}
+is $o_L(m(r))$. In the second term the derivative of $w$
+costs $o_L(m(r))$ by \eqref{ang}. The only remaining
+term costs at most
+\[
+ \frac C H \left(\int_{s<2H} w|b_{[l]}-b_0|^2\right)^{1/2}
+                 \left(\int_{s<2H}w|Z|^2\right)^{1/2}.
+\]
+By \eqref{fixedL}, \eqref{grad} and \eqref{slow}, its
+limsup divided by $m(r)$ is at most $C/\sqrt L$,
+uniformly for $r\le l\le2r$, with $C$ independent of $L$.
+But \eqref{strict} gives
+$\int w\Lambda\sigma_0\kappa_0\le -c m(r)$.
+By \eqref{nonnegative} this would imply $c\le C/\sqrt L$
+for every fixed dyadic $L\ge2$. This contradiction rules
+out $\beta=0$ and finishes the proof that the retained
+labels have positive measure.
+
+\section{From retained rays to the optical conclusion}\label{finish}
+
+We give details on using the earlier continuation arguments
+under the present weak hypotheses. Write $\chi_v=aH$ in
+this section for the unnormalized deformation to avoid
+confusion with the scalar cutoff. The estimates of \cite{Sq}
+give
+\begin{equation}\label{box}
+ \int\left(\int_{v_b}^0 (|\xi|^2+|\chi_v|^2|b-b_0|^2)\dv
+                    +\sup_{v_b<v<0}\frac{|b-b_0|^2}{|v|}\right)
+                                       \du\dx<\infty .
+\end{equation}
+For the middle term multiply the supremum by the uniform
+integral of $|v||\chi_v|^2$. In addition to \eqref{volume}
+one has at fixed labels
+\[
+ \left|\partial_v |Z-(b-b_0)^\flat|_\gamma\right|
+             \le C(g_*+|\xi|+|\chi_v||b-b_0|)
+\]
+by the connection computation of \cite[Section 6]{A}.
+Consequently $R,|Z|$ have finite limits on almost all
+retained rays. Where $R\to0$ we also have $|Z|\to0$
+a.e., by $2hR=\mu R^2+|Z|^2$ and the uniform slice
+bound for the integral of active $h$ on inner label boxes.
+For that bound integrate $N T_v$ against a cutoff using
+bounded $\kappa$. Denote the resulting set of zero limits
+on retained labels by $A_0$. Integration from the face and
+\eqref{box} give
+\[
+         \int_{A_0}(R^2+|Z|^2)(-r)\du\dx\le Cr .
+\]
+
+Here is the trace argument including the only change needed
+for unbounded $K$. At fixed level, with $D$ the angular
+covariant derivative and $d_*=(R^2+|Z|^2)^{1/2}$,
+\[
+       |D R|+|D Z-K|\le
+                C\big(|H|d_*^2+(|\xi|+g_*)d_*\big)
+\]
+by \cite[Section 6]{A}. Test the divergence of
+$\sigma\,\varphi(t)\lambda(d_* /(B\sqrt r))Z^\sharp$
+on $v=-r$ against a smooth compact label test. Take
+$\varphi$ smooth with support below $t_3$ and extend the
+vector by zero after stopping. The tested divergence tends
+to zero for fixed $B\ge1$. Its main term is
+$\sigma\varphi\lambda\kappa$. The errors are bounded by
+\[
+  C_B(\sqrt r(|\xi|+g_*)+r(|H|+k))
+   +C|\varphi|\,|K|\,\mathbf1_{B\sqrt r\le d_*\le2B\sqrt r}
+\]
+on the active set. The first group tends to zero in label
+$L^1$ along a sequence independent of $B$, using the
+integrable squares with measure $\du\dx\dd r/r$ for
+$\sqrt r|\xi|,\sqrt r g_*,r|H|$ and the integrability of
+$r k$ for that measure. The latter follows from $dt=ak\,dv$
+on active rays. The coefficient $K$ is uniformly bounded
+in label $L^2$ at each level by incoming focusing and the
+Jacobian bounds of the incoming flow. The transition set with
+$\varphi\ne0$ has limiting upper measure $O(B^{-2})$
+on $A_0$ and zero elsewhere by pointwise convergence.
+Thus its error is $O(1/B)$ in the limit. In the main term
+we can replace $\varphi\lambda$ by
+$\varphi(T_0)\mathbf1_{A_0}$ up to limiting $L^1$ error
+$O(B^{-2})$. Use weak star convergence of the expansion
+density and let $B\to\infty$. This gives
+$\sigma_0\kappa_0\varphi(T_0)\mathbf1_{A_0}=0$ a.e.
+Thus $A_0$ is null by \eqref{strict} and exhaustion of
+the active time interval.
+
+It follows that on almost every retained ray $h,k$ are
+bounded above and below by positive ray-dependent constants,
+and $|d_x t|$ is bounded. The images of $L,N$ have bounded
+components by the cone bound, and those of the screen vectors
+$F_i'$ by their target time and Gram matrix. The inverse
+bound follows from uniform nondegeneracy.
+
+We finish by the time gap and vertical argument of
+\cite[Sections 7--8]{A}. To make the dependencies explicit,
+on a subset of positive label measure one has $h\ge c>0$
+uniformly on the late ray. Pull $T_v$ back to incoming
+coordinates and pass in $L^1$ to the limiting flow. For
+the change of arguments use the Jacobian bounds, uniform
+convergence of flows and continuous approximation of fixed
+$L^1$ functions. Thus the longitudinal derivative of the
+limiting time dominates $c$ times the transported indicator
+of that subset. Two points on a common transported generator
+have strictly separated limiting times, with margins
+$t_-<t_+$ between them. The comparison along interior flows
+and lower semicontinuity also give monotonicity along
+limiting generators.
+
+From the earlier point at $v=-d$ lift a future target time
+vertical. While its $u$ remains between the two longitudinal
+values, its change in face angle is bounded by
+\[
+         C\left(\sqrt{d\,\Delta u}
+           +\Delta u\sup_{-d\le v<0}|b-b_0|\right)=o(1)
+\]
+by the causal inequality and pullback along the incoming
+flows. Its elapsed target time is at most $C\sqrt{d\,\Delta u}$
+by uniform timelikeness. A late neighbourhood of the second
+point has $T_v>t_+$ by continuity on one fixed preceding
+level. For $d$ sufficiently small this prevents the vertical
+from reaching the later longitudinal value. It must reach
+the face at a time below an intermediate $t_a\in(t_-,t_+)$,
+since there is a margin to every other side. Its limiting
+label exists by the same angular bound. This reasoning only
+uses $o(1)$ displacement.
+
+For clarity, the lower barrier of \cite[Section 7]{A} uses
+a fixed small closed disk of target spatial points at the
+starting time, in the active image, with lifts having $u$
+arbitrarily near the earlier longitudinal value. The lifts
+of verticals from this disk remain away from angular sides
+up to the later longitudinal value with a small margin,
+by the same displacement estimate. At any sufficiently late
+$v$, continue the central point at its fixed $t,v$ along
+short straight segments in transported angles. This is
+possible locally since $h>0$. The target spatial speed on
+such segments is uniformly bounded since the squared norm
+is exactly the angular metric of the transported increment
+and target time is fixed. Hence their spatial positions stay
+in the disk, with margin, for a fixed small angular radius.
+Their vertical pasts continue to the starting disk by the
+open and closed argument of \cite[Section 7]{A}. Indeed the
+lifts which do so are open by compactness of each segment.
+At a limiting parameter the connecting verticals are confined
+to a compact source slab for this fixed negative $v$ by
+monotonicity of $u,v$, the angular margin and the starting
+disk. Thus the property is closed, and the longitudinal
+coordinate of the continuation cannot fall below the lower
+bound on the disk. The high-time neighbourhood prevents an
+upper exit, taking $d$ and the angular radius small in this
+order. These bounds continue the entire segment. Monotonicity
+of $T_v$ now gives times below $t_a$ on a fixed strip just
+before the starting disk in $u$, on a common open angular
+disk for all late levels. Uniform convergence of transport
+puts a smaller fixed product of original labels there.
+
+Repeat this construction inside that retained product. It
+gives two open strips of uniformly separated times on a
+common transported disk, still inside the product, by
+keeping the new vertical close in limiting angles to the
+pair giving the gap. The incoming speed estimate
+\cite[Section 6]{I} now gives the first term of
+\eqref{optical} on a subproduct. Its inputs are the uniform
+incoming integral of $|K|^2$, the fixed time gap, the
+target derivative estimate and $\xi\in L^2$. Finally
+\cite[Section 8]{Sq} applies on this subproduct with that
+same gap and \eqref{box}, giving the second term. In that
+argument continuous injective attachment serves only to
+obtain a time gap. The raywise speed bounds already proved
+give the last assertion of Theorem~\ref{main} by Fubini.
+This completes the proof.
+
+\begin{thebibliography}{9}
+\bibitem{F} \emph{A comparison between two cuts of a vacuum
+null hypersurface}, \texttt{twofaces.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{A} \emph{From one outgoing ray to a patch under incoming contraction},
+companion argument in \texttt{affinecontact.tex}.
+\bibitem{M} \emph{An optical square on a moving time section},
+companion calculation in \texttt{movingtop.tex}.
+\bibitem{O} \emph{Causal opening at a continuous vacuum null face},
+companion argument in \texttt{opening.tex}.
+\bibitem{I} \emph{Optical energy without a pointwise incoming
+shear bound}, \texttt{incoming.tex}.
+\end{thebibliography}
+\end{document}

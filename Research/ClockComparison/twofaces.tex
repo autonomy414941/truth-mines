@@ -1,0 +1,375 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A comparison between two null cuts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A comparison between two cuts\\[3pt] of a vacuum null hypersurface\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Affine depth, the graph expansion and a normalized flux\par}
+\bigskip
+
+\noindent
+The inverse affine depth is a borderline weight in the
+optical identity on a continuous double-null region. It
+removes the entire cost of the undifferentiated curvature
+primitive, but loses direct control of the angular gradient
+of depth. We show that at this weight the difference of
+the fluxes on two cuts at comparable depths is bounded by
+the two remaining squares. We also give the coercive estimates
+away from this exponent. The applications to an extension with
+a square integrable connection are in \cite{Lc}.
+
+\section{Quantities at the open end}
+
+Use the assumptions of \cite{Sq}. In four dimensions put
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu)
+\]
+on a product with $v<0$, angular disk $x$ and open interval
+in $u$. Assume smooth vacuum in this product, continuity of all
+coefficients including at $v=0$ with $a>0$ and $\gamma>0$
+there as well. Both $N=\partial_u+b$ and $L=a^{-1}\partial_v$
+are future directed. Allow margins in the labels $(u,x)$ and
+at the lower end of the $v$ interval. Use a prime for $\partial_v$
+and $d$ for the angular differential. Put
+\begin{align*}
+ K&=(\partial_u+\mathcal L_b)\gamma/2,\quad
+ \chi=\gamma'/2,\quad H=\chi/a,\quad
+ \kappa=\tr K,\qquad\theta=\tr H,\\
+ \sigma&=\sqrt{\det\gamma},\qquad
+ M=\sigma\gamma^{-1},\qquad
+ \xi=(da-\gamma(b',\cdot))/(2a),\qquad \nu=d\log a-\xi.
+\end{align*}
+All angular contractions use $\gamma$ unless otherwise specified.
+Forms are columns, $H$ acts on them by raising its second index,
+and divergence on densities is the ordinary coordinate divergence.
+
+The two Raychaudhuri equations read
+\[
+ N(\kappa/a)=-|K|^2/a,\qquad \theta'=-|\chi|^2/a.
+\]
+As in \cite[Section 1]{Sq}, on smaller products we have
+\begin{equation}\label{focus}
+ |\kappa|\le C,\quad\theta\le C,\qquad
+ \sup_{u,x}\left(h|\theta(-h)|+
+   \int_{-h}^0(|\theta|+|v||\chi|^2)\dv\right)=o(1).
+\end{equation}
+In particular $\sup_{u,x} h\int_{v_b}^{-h}|\chi|^2\dv=o(1)$,
+with a fixed interior $v_b<0$. A subscript $0$ denotes face
+values. We use the bounded weak star limit
+\begin{equation}\label{k0}
+ \sigma_0\kappa_0=\partial_u\sigma_0+\Div(\sigma_0 b_0)
+             =\lim_{v\uparrow0}\sigma(v)\kappa(v)
+\end{equation}
+on the label space. This follows by the density equation
+at each level and continuity. No slice in $u$ is needed to
+define this limit.
+
+Set
+\[
+ F(v)=-\int_v^0 a\dv,\qquad P=dF,\qquad X=\xi-HP,
+ \qquad D=\sigma\mathcal K-\Div(M\xi)
+\]
+with $\mathcal K$ the Gauss curvature. In integrals with
+variable endpoint we suppress the dummy argument when clear.
+Choose a smooth vector density $U$ with $\Div U=D(v_b)$, for
+example by a primitive in the first angular coordinate on
+a rectangle. Define
+\begin{equation}\label{curv}
+ \mathcal R(v)= U+M_b\theta_b P_b+
+               \int_{v_b}^v 2M\chi X\dv,\qquad
+ C=-2aM(\Id-FH)X.
+\end{equation}
+Here and below the letter $C$ without arguments in inequalities
+also denotes a numerical bound. We have
+\begin{align}
+ \Div\mathcal R &=D+\Div(M\theta P),&
+       (b-P^\sharp)'&=-2aX^\sharp, \label{prims}\\
+ B'&=\Div C+\sigma a |X|^2,\qquad
+ B=\sigma\kappa-\Div(MP)+\tfrac12\theta P^t M P+
+                         F\Div\mathcal R .\label{square}
+\end{align}
+Products $f\Div\mathcal R$ below are understood as
+$\Div(f\mathcal R)-df\cdot\mathcal R$.
+These are the completed square formulas of \cite[Lemma 2]{Sq}.
+They apply first with upper endpoint a constant $z<0$
+in place of zero.
+
+We recall precisely the passage to the face. By
+\cite[Sections 6--7]{Sq} the following function is locally
+integrable in labels, with bounded integral on inner angular
+disks uniformly in $u$,
+\begin{equation}\label{global}
+ \mathcal A=\int_{v_b}^0 |X|^2\dv
+   +\sup_{v_b\le v<0}\left(
+    \frac{|P(v)|^2+|b(v)-b_0|^2}{|v|}+|v||\mathcal R(v)|^2\right).
+\end{equation}
+For the last term use \eqref{curv}, Cauchy--Schwarz and
+\eqref{focus}. The face primitive has a representative $P$
+continuous in negative $v$ for a.e.\ label, with smooth
+increments. Replacing $0$ by $z$ changes $P$ by $-P(z)$,
+of label $L^2$ norm $O(\sqrt{|z|})$. Hence on $[v_b,z]$
+the squared $L^2$ difference for $X$ is $o(1)$ by \eqref{focus}.
+The resulting $\mathcal R$ converges on compact negative
+intervals in label $L^2$ of the supremum. All these claims
+also follow by taking differences first at two negative
+endpoints and using the uniform estimates in \cite{Sq}.
+In particular \eqref{prims} gives
+\begin{equation}\label{shift}
+ b(v)-b_0=P(v)^\sharp+2\int_v^0 a X^\sharp\dv .
+\end{equation}
+
+\section{The lower graph}
+
+Let $v=V(u,x)$ be a smooth graph in the interior. All graph
+derivatives in the following equations are angular derivatives
+at fixed $u$. Set
+\[
+ s=-V,\quad S=-F(V),\quad Z=-a_V dV,\quad
+ p=d S= Z-P_V,\qquad g_1=p/S,\qquad A=\Id-FH .
+\]
+We have $S\asymp s$. The graph expansion with the normalization
+of $N$ is
+\[
+ \kappa_G=\kappa_V-\tfrac12\theta_V|Z|^2+
+      (\xi_V-\nu_V)\cdot Z-\sigma_V^{-1}\Div(M_V Z) .
+\]
+In particular $\kappa_G=\kappa_V$ at a constant level.
+Let
+\[
+ E=\int_V^0 \sigma a|X|^2\dv,\quad Q=M_V p+\int_V^0 C\dv,
+ \qquad D_G=\sigma_0\kappa_0-\sigma_V\kappa_G .
+\]
+The graph identity is
+\begin{equation}\label{graph}
+ D_G=\Div Q+\tfrac12\theta_V p^t M_V p
+                         -S\Div\mathcal R_V+E .
+\end{equation}
+Indeed with upper limit $z$ the lower boundary in
+\eqref{square} is $B_V+C_V\cdot dV$. Replacing level divergences
+by graph divergences there adds
+\[
+     ((MP)'-F\mathcal R'+C)_V\cdot dV
+           = Z^t M_V(\xi_V-\nu_V-\theta_V P_V).
+\]
+This uses $M'=aM(\theta\Id-2H)$ and $P'=da$. Combine the
+remaining quadratic and divergence terms using $p=Z-P_V$.
+The top gives $\sigma_z\kappa_z$. Pass to zero as above,
+using also $\int_{v_b}^0 |A|^2\dv\le C|v_b|$ and the vanishing
+tail of this integral. The convergence in \eqref{k0} uses
+both label variables. This proves \eqref{graph} in
+distributions. On interior graph patches the tests may be
+bounded with compact support and square integrable angular
+gradient, by bounded approximation, since the right side is
+a divergence of $L^2$ plus $L^1$. Extra parameters can be
+integrated throughout.
+
+\section{The inverse depth and the comparison}
+
+For $0\le\alpha\le1$ define
+\[
+ T_\alpha=X-\alpha A g_1,\qquad
+ J=\frac{Q}{S}-\mathcal R_V,\qquad
+ e=\frac1S\int_V^0\sigma a |T_1|^2\dv .
+\]
+
+\begin{thm}\label{norm}
+The following equality holds on every interior graph patch,
+\begin{align}
+ S^{-\alpha}D_G
+  ={}&\Div(S^{1-\alpha}J) \nonumber\\
+    &+S^{-\alpha}\left[
+       \int_V^0 \sigma a|T_\alpha|^2\dv
+       +(1-\alpha)\left(\alpha+(1+\alpha)S\theta_V/2\right)
+                            \frac{p^t M_V p}S
+       +(1-\alpha)\mathcal R_V\cdot p\right].       \label{normid}
+\end{align}
+At exponent one,
+\begin{equation}\label{exact}
+                 D_G/S=\Div J+e .
+\end{equation}
+For any two such graphs on the same labels with
+$c s_1\le s_2\le c^{-1}s_1$ and sufficiently small depths,
+\begin{equation}\label{comparison}
+             |g_{1,1}-g_{1,2}|^2+|J_1-J_2|^2
+                       \le C_c(e_1+e_2)
+\end{equation}
+almost everywhere. Here $g_{1,i}=d\log S_i$ and the second
+subscript denotes the graph.
+\end{thm}
+
+\begin{proof}
+By the two-dimensional identity $(M\theta)'=-2M\chi^2/a$
+from \cite{Sq}, we have
+\[
+ (FM-F^2M\theta/2)'=a A^t M A,\qquad
+              (M(1-F\theta))'=-2M\chi A .
+\]
+In particular
+\begin{equation}\label{gram}
+      \int_V^0 a A^t M A\dv=S M_V(1+S\theta_V/2).
+\end{equation}
+There is no boundary term at zero by \eqref{focus}. Expand
+\eqref{graph} in the form
+$D_G=\Div(SJ)+\theta_V p^tM_Vp/2+\mathcal R_V\cdot p+E$.
+Multiplying by $S^{-\alpha}$ adds
+$\alpha p\cdot J$ inside the brackets after moving the
+divergence. Complete the square with \eqref{gram} to get
+\eqref{normid}. This use of $S^{-\alpha}$ is legitimate
+by the test class just described and the angular $L^2$
+gradient of $S$ away from the zero set.
+
+For small depth the matrix on the right of \eqref{gram}
+is comparable to $s\Id$. On the common interval of the graphs,
+$A(g_{1,1}-g_{1,2})=T_{1,2}-T_{1,1}$ with the second index
+again labelling the graph. Thus \eqref{gram} proves the
+first bound of \eqref{comparison}. Also
+\[
+ J=-\big[\mathcal R_V+M_V(1+S\theta_V)g_1\big]
+                 -\frac2S\int_V^0 a M A T_1\dv .
+\]
+The last term has norm at most $C\sqrt e$ by \eqref{gram}.
+In comparing the brackets first change $g_1$ to the value
+for the deeper graph, paying the bound already proved.
+For any fixed covector $l$,
+\[
+       (\mathcal R+M(1-F\theta)l)'=2M\chi (X-A l).
+\]
+Integrate this between the cuts with $l$ from the deeper
+graph. The integral of $|\chi|^2$ there is bounded by
+$C_c/s_1$ by \eqref{focus}, so Cauchy--Schwarz gives the
+remaining bound.
+\end{proof}
+
+\section{Estimates with a cutoff}
+
+We record three consequences for later use. All integrals
+without displayed measure are in labels, optionally with
+additional parameters. Write $f$ for a real bounded compactly
+supported test with angular $L^2$ gradient. Numerical constants
+allow the coefficient bounds and the margins of the product.
+For the first estimate all graph depths on the support
+are sufficiently small, bounded away from zero for each test,
+with no uniform lower bound required. For $\alpha$ in a
+compact subinterval of $(0,1)$ there are uniform $c,C>0$
+such that
+\begin{align}
+ \int f^2 S^{-\alpha} D_G
+ \ \ge{}& c\int f^2 S^{-\alpha}(E+|p|^2/S) \nonumber\\
+         &-C\int f^2 s^{1-\alpha}|\mathcal R_V|^2
+              -C\int s^{1-\alpha}|df|^2 .            \label{coercive}
+\end{align}
+Indeed \eqref{focus} keeps the coefficient of $p^t M_V p/S$
+in \eqref{normid} strictly positive. Together with the
+square it controls $E+|p|^2/S$ by \eqref{gram}. Young's
+inequality absorbs the term with $\mathcal R_V\cdot p$
+and the derivatives of the cutoff using
+\begin{equation}\label{raw}
+         |J|\le C(|p|/s+\sqrt{E/s}+|\mathcal R_V|).
+\end{equation}
+
+For a fixed graph $V=-h$ write a subscript $[h]$ on all
+quantities including the values of fields at this level.
+In particular $P_{[h]}=-p_{[h]}$. For all sufficiently small
+$h$ we claim
+\begin{equation}\label{fixed}
+ \int f^2(E_{[h]}+|P_{[h]}|^2/h)
+     \le C\int \left[f^2(1+h|\mathcal R_{[h]}|^2)+h|df|^2\right].
+\end{equation}
+This follows directly from \eqref{coercive} with
+$\alpha=1/2$ since $|D_G|\le C$ and $S\asymp h$.
+For use with \eqref{exact}, on any graph we have
+\begin{equation}\label{raw2}
+      s|J|^2\le C(\mathcal A+|Z|^2/s).
+\end{equation}
+This is \eqref{raw} with $p=Z-P_V$. At a fixed level
+$Z$ vanishes.
+
+Finally, fix a small dyadic starting scale $h_0$ and let
+$h=h_0 2^{-j}$. For each $\epsilon>0$ there exists a
+nonnegative integrable function $B_\epsilon(u,x)$ such
+that
+\begin{equation}\label{rec}
+ h\sup_{h\le s\le 2h}|\mathcal R(-s)|^2
+ \le h B_\epsilon+
+      \epsilon\sum_{h\le l\le h_0}\frac{h}{l} E_{[2l]} .
+\end{equation}
+The sum uses the same dyadic grid. In \eqref{curv} split
+the integral at a fixed sufficiently late level $-r$.
+The contribution below it to the supremum is in label
+$L^2$ by smooth coefficients and \eqref{global}. Above it
+use Cauchy--Schwarz with $|v||\chi|^2$ and $|X|^2/|v|$.
+The former integral is uniformly as small as needed by
+\eqref{focus} and the latter is bounded on each band by
+$C E_{[2l]}/l$. This proves \eqref{rec}.
+
+\begin{thebibliography}{9}
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate
+from continuity}, \texttt{squareflow.tex}.
+\bibitem{Lc} \emph{One ray at a contracting face},
+\texttt{layerclock.tex}.
+\end{thebibliography}
+\end{document}
