@@ -40,14 +40,12 @@ theorem transverseAngleLinks_add_period (α : Fin 4) (e₀ : ℝ) (he : 0<e₀)
   simp only [Pi.add_apply, harmonicEmbedding, LinearMap.coe_mk, AddHom.coe_mk]
   unfold transverseHarmonicExtend harmonicAngleShift transverseAngleShift
   by_cases h : p.2=α
-  · have hj : p.2≠j.val := fun hh ↦ j.property (hh.symm.trans h)
-    simp [h,hj]
+  · simp [h,Ne.symm j.property]
   · let k : TransverseDirection α := ⟨p.2,h⟩
     by_cases hp : p.2=j.val
     · have hk : k=j := Subtype.ext hp
-      simp only [dif_neg h,if_pos hp,show (⟨p.2,h⟩ : TransverseDirection α)=j from hk,
-        Pi.add_apply]
-      rw [if_pos rfl]
+      simp only [dite_eq_right h,ite_eq_left hp,show (⟨p.2,h⟩ : TransverseDirection α)=j from hk]
+      simp only [ite_true]
       field_simp [he.ne',hn]
       ring
     · have hk : k≠j := fun heq ↦ hp (congrArg Subtype.val heq)

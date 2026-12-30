@@ -31,7 +31,7 @@ theorem normalized_reflection_self_tendsto (s : ℕ→ℝ) (hs : ∀ n, 0<s n)
   have hi (n : ℕ) : (((s n:ℝ):ℂ)⁻¹ * P n).im=0 := by
     rw [← Complex.ofReal_inv,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero,
       (hP n).2,mul_zero]
-  refine ⟨le_of_tendsto' hre (fun n ↦ ?_),?_⟩
+  refine ⟨ge_of_tendsto' hre (fun n ↦ ?_),?_⟩
   · rw [he]
     exact mul_nonneg (inv_nonneg.mpr (hs n).le) (hP n).1
   · have hzero : Tendsto (fun n : ℕ ↦ (0:ℝ)) atTop (𝓝 p.im) := by
@@ -54,7 +54,7 @@ theorem normalized_reflection_CS_tendsto (s : ℕ→ℝ) (hs : ∀ n, 0<s n)
   simp only [Function.comp_def]
   rw [← Complex.ofReal_inv,norm_mul,Complex.norm_real,Real.norm_eq_abs,
     abs_of_nonneg (inv_nonneg.mpr (hs n).le)]
-  simp only [← Complex.ofReal_inv,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
   calc
     _ = (s n)⁻¹^2*‖P n‖^2 := by ring
     _ ≤ (s n)⁻¹^2*((A n).re*(B n).re) :=
