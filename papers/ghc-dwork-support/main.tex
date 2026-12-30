@@ -1,0 +1,1212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau on Dwork hypersurfaces via finite local systems},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Geometric coniveau on Dwork hypersurfaces}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau on Dwork hypersurfaces\\[4pt]via finite local systems}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+We give a sufficient condition for the predicted supports in the Dwork
+pencil. The signed list of endpoint characters must be realized by a
+finite local system with few interior defects in opposite pairs.
+Applying the criterion, we prove the generalized Hodge conjecture on
+a very general member in degrees $7,8,10,12$, and recover the single
+member results in degrees $3$ through $6$. The same spaces have the
+predicted supports at every smooth parameter. In degree eight the
+primitive part supported in codimension at least two has dimension
+$644\,350$ at a very general parameter.
+We give an argument using the determinant construction of Zheng, with
+a modification pairing the marks directly on the source curves.
+The finite checks use integer arithmetic. Neither arbitrary powers nor
+all degrees are asserted.
+\end{abstract}
+
+\section{Statement}
+Write $m=n-2$ and consider the hypersurfaces
+\[
+ X_\psi=\left\{\sum_{i=1}^n x_i^n=n\psi\prod_{i=1}^n x_i\right\}
+       \subset\PP^{n-1}_{\C},\qquad \psi^n\ne1,\quad n\ge3 .
+\]
+We use rational cohomology, sometimes split over a number field.
+Write $M^c$ for the largest rational sub-Hodge structure with both
+indices at least $c$. Write $N^c$ for geometric coniveau, the kernel of
+restriction off a closed algebraic support of codimension at least $c$,
+summed over such supports. Always $N^c\subset M^c$, by purity on smooth
+strata and strictness of weights. The equality is the corrected
+generalized Hodge conjecture \cite{Gro}. Put $P=H^m_{\prim}(X_\psi)$.
+
+\begin{thm}\label{th:main}
+If
+\[
+ n\in\{3,4,5,6,7,8,10,12\},
+\]
+then $N^c H^j(X_\psi)=M^c H^j(X_\psi)$ for every $c,j$ at a very
+general $\psi$. The ranks on $P$ are given in Table~\ref{table:ranks}.
+More precisely the character sums specified below form a flat
+filtration $P_{\ge c}\subset N^cP$ on the entire smooth pencil,
+with equality to $M^c P$ at very general points.
+\end{thm}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{r r r r}
+\toprule
+$n$& $c$ & number of orbits at exactly $c$ & $\dim P_{\ge c}$\\
+\midrule
+$7$& $1$& $6$&$39\,984$\\
+   & $2$& $4$&$23\,940$\\
+\addlinespace
+$8$& $1$& $15$&$720\,594$\\
+   & $2$& $28$&$644\,350$\\
+   & $3$& $5$&$73\,080$\\
+\addlinespace
+$10$& $1$& $28$&$348\,678\,432$\\
+    & $2$& $136$&$346\,707\,900$\\
+    & $3$& $98$&$248\,270\,400$\\
+    & $4$& $5$&$11\,907\,000$\\
+\addlinespace
+$12$& $1$& $66$&$261\,535\,698\,050$\\
+    & $2$& $624$&$261\,495\,086\,094$\\
+    & $3$& $1475$&$253\,096\,167\,324$\\
+    & $4$& $624$&$136\,097\,773\,350$\\
+    & $5$& $16$&$2\,941\,369\,200$\\
+\bottomrule
+\end{tabular}
+\caption{Primitive ranks for the four larger degrees.
+At $c=0$ add $n-1$ to the first rank in each group.
+In degrees $3,4,5,6$ the respective lists starting at $c=0$ are
+$(2),(21,18),(204,200),(2605,2600,1170)$. All omitted higher ranks vanish.}
+\label{table:ranks}
+\end{table}
+
+Here is the criterion in any degree.
+An index $b=(b_1,\ldots,b_n)$ has entries in $\Z/n$ with
+$\sum b_i=0$, modulo simultaneous translation. It labels a character
+of $\ker(\prod:\mu_n^n\to\mu_n)/\mu_n^{\rm diag}$.
+Set $A_i=\#\{j:b_j=i\}$ and in $\Z[\QZ]$ put
+\[
+ D_b=\sum_{i=0}^{n-1}(A_i-1)[i/n],\qquad
+ J_b=\left\{\,\frac{1}{n}\sum_{i=1}^n \ft{b_i-j}_n-1:
+                          A_j=0\,\right\}_{\rm mult}.
+\]
+Brackets $\ft{\ }_n$ denote least nonnegative residues.
+The primitive eigenspace $P_b$ has dimension
+$s_b=|J_b|=n-\#\{b_i\}$. We omit the zero spaces. Put
+\[
+ c_b=\min_{a\in(\Z/n)^\times}\min J_{ab},\qquad
+ P_{\ge c,\C}=\bigoplus_{c_b\ge c}P_b.
+\]
+This grouping is defined over $\Q$. We will prove for every $n$ that
+it gives precisely $M^cP$ at very general parameters.
+
+For a finite monodromy local system $V$ on an open subset of $\Gm$
+let $L_0(V),L_\infty(V)$ be the exponent multisets of positive inertia
+at zero and \emph{inverse} positive inertia at infinity. We identify
+lists with sums in $\Z[\QZ]$. Write
+\[
+ \EndL(V)=L_0(V)-L_\infty(V),\qquad
+ \I(V)=\coprod_{u\in\Gm}\{\text{nonzero exponents at }u\},\qquad
+ \dt(V)=|\I(V)|.
+\]
+At $u\in\Gm$ the convention is positive inertia. For covers we use
+pullback by the endpoint of positive transport. All conventions can
+simultaneously be dualized.
+
+\begin{thm}[Finite coefficients]\label{th:crit}
+Suppose $\EndL(W)=D_b$ for some finite monodromy system $W$, allowing
+a common translation, and $\I(W)=-\I(W)$ as multisets. Write
+$d=\dt(W)>0$. Then $n-1-d$ is even. If $d\le n-1$, every smooth
+$X_\psi$ satisfies
+\[
+                   P_b\subset (N^{(n-1-d)/2}P)_\C .
+\]
+In particular $d=n-1-2c_b$ suffices for the predicted support.
+\end{thm}
+
+\subsection*{Precedents and scope of the argument}
+Katz \cite[Lemma 3.1 and Theorem 5.3]{Katz} computes the eigenspaces
+and identifies the variation after a power map.
+Chatzistamatiou \cite[Theorem 2.3 and Corollary 2.4]{Ch} gives
+the first step off the invariants in all degrees.
+For the octic, \cite[Theorems A and C]{Octic} reports the same
+$73\,080$ pure primitive dimensions and a lower bound of
+$143\,080$ primitive dimensions at step two using a surface.
+We use neither the surface calculation nor its monodromy analysis.
+
+The decisive geometric idea is due to Zheng \cite{Z}.
+In particular Corollary 13.3, Proposition 21.1 and Section 23 of
+that preprint together already give the comparison needed in
+Theorem~\ref{th:crit} on a common open. Compare its
+Theorem 24.1 on products in degrees three through six and the
+discussion of ordinary Hodge classes in higher degrees.
+We give details of the geometric argument here to separate the
+support assertion from other claims in that preprint.
+We follow its Appendix I, especially the logarithmic differentials
+on a graph and the use of vanishing cycles with an extra factor.
+Our variant uses only maps of one-dimensional local vanishing
+spaces. It replaces the computation of determinant motives by
+adding inverse pairs to split ramified marks and ends, and tests
+the resulting cycle by a product of plane curve calculations.
+The additional arithmetic step is to manufacture $W$ of the
+required size using several interlacing systems \emph{with
+cancellation between them}. No assertion about general Hodge
+classes on CM varieties is needed. All proofs here are mathematical
+arguments with an executable finite check, without a formalization
+of the geometric inputs.
+
+\section{The Hodge filtration and the parameter of full monodromy}
+
+For $t\in B=\Gm-\{1\}$ take together the $n$ fibers indexed by
+$u^n=t$, where $u=\psi^{-1}$. They have equation
+\[
+            \prod x_i=u F(x),\qquad F(x)=\frac1n\sum x_i^n.
+\]
+Let $\G=\mu_n^n/\mu_n^{\rm diag}$ act on the $x_i$ and multiply
+$u$ by the product of the scalars. The character $b$ before taking
+translations gives a summand $E_b$ of the primitive cohomology of
+this disjoint union. Restriction to any chosen component identifies
+it with $P_b$, by induction from the stabilizer of the component.
+Write $\zeta=\exp(2\pi i/n)$.
+
+\begin{lem}\label{lem:irred}
+In every degree $n$ the nonzero $E_b$ are irreducible complex local
+systems on $B$. Inertia at one has rank-one difference from the
+identity and the character part of the local vanishing space there
+has dimension one. The Hodge indices $q$ of $P_b$ are exactly $J_b$.
+\end{lem}
+
+\begin{proof}
+We include an elementary monodromy argument, in particular to specify
+the base on which irreducibility is used.
+At $\psi=0$ the Fermat residue basis has entries
+$1\le r_i\le n-1$ with $\sum r_i\equiv0\bmod n$. The corresponding
+monomial has exponents $r_i-1$ in the Jacobian ring and pole order
+$\sum r_i/n$. Its character for the coordinate action is $r$, and
+$q=\sum r_i/n-1$, by the residue theorem \cite{Griff}. On restricting
+to the product-one group take exactly $r=b-j$ with $A_j=0$.
+The dimensions of the Hodge bundles are locally constant in the smooth
+family. This proves the assertion about $J_b$.
+
+Use pullback by geometric monodromy, and denote by $T_0$ and $T_L$
+the operators for a small and a large counterclockwise loop about
+zero in the $t$-plane, joined to a common base point. For a large
+loop the roots $u$ advance by $\zeta$. Trivialize at $\psi=0$
+equivariantly for the finite group, for example using a group-invariant
+horizontal distribution. Multiplication of $x_i$ by $\zeta$ together
+with $u\mapsto\zeta u$ acts on the character summand by $\zeta^{b_i}$.
+In this trivialization it is the advance of the sheets followed by
+multiplication of the Fermat coordinate by $\zeta$. The latter acts
+on the above line by $\zeta^{b_i-j}$. Thus
+\[
+       \operatorname{Spec}(T_L|E_b)=
+                  \{\zeta^j:A_j=0\}.
+\]
+
+We claim that $\operatorname{Spec}(T_0|E_b)$ is contained in
+$\{\zeta^{b_i}:1\le i\le n\}$. Use the proper model given by the
+displayed equation and $u^n=t$ at zero. Stratify the central fiber by
+the exact nonempty set $I$ of vanishing coordinates and by whether
+$F=0$. For $i\in I$, scaling $x_i$ and $u$ by $\zeta$ fixes that
+stratum pointwise and acts on every nearby cohomology sheaf there
+as the small-loop operator. Indeed in an affine chart with a nonzero
+coordinate set to one, the local equation is
+\[
+                 \prod_{k\in I}x_k=u w ,
+\]
+where $w$ is $F$ divided by the product of nonvanishing coordinates.
+At $w=0$ it is a coordinate along the coordinate stratum, since the
+Fermat section there is smooth. When it is a unit absorb it in $x_i$.
+In either chart the stated group element is precisely the endpoint
+of simultaneous rotation in the resulting $i$-th coordinate and $u$
+through angle $2\pi/n$. Small invariant polydisks compute nearby
+cohomology, and this rotation trivializes the local family along the
+loop. Thus the two actions agree on stalks. Taking compactly supported
+cohomology on each stratum gives the same equality on the terms of
+the nearby-cohomology spectral sequences. The filtration by the
+strata and proper base change give the claimed containment of
+eigenvalues. This argument does not require a smooth total space at
+zero.
+
+At $t=1$ the singular points in the union of fibers are the points
+where all $x_i^n$ agree and are nonzero, with $u$ determined. There
+is one free transitive $\G$-orbit. All points are nodes, as one also
+sees from the product on the hyperplane $\sum z_i=n$ near
+$z_1=\cdots=z_n=1$ by taking $z_i=x_i^n/F$. The logarithm of the
+product has Hessian the negative of the sum of squares restricted to
+$\sum dz_i=0$. The total space is smooth near these nodes. Each
+character therefore has a one-dimensional vanishing space. By the
+nearby and vanishing cycle sequence the rank of $T_L-T_0$ is at most
+one, since the two loops can be chosen to differ by inertia at one.
+The disjoint spectra force rank one. A common invariant proper
+nonzero subspace would either be killed by the difference or contain
+its image, forcing common eigenvalues on that subspace or the quotient.
+This proves irreducibility.
+\end{proof}
+
+\begin{cor}\label{cor:hodge}
+For any $n$ and very general $\psi$ one has $M^c P=P_{\ge c}$.
+\end{cor}
+\begin{proof}
+On a universal cover of $B$ trivialize the rational local system of
+the union. Being a sub-Hodge structure inside $F^c$ is an analytic
+condition on each fixed rational subspace. For instance take the
+orthogonal projector for the primitive polarization, omitting
+degenerate subspaces which cannot be sub-Hodge structures. The
+projector must preserve all Hodge filtration steps, and its image
+must lie in $F^c$. There are countably many subspaces. Away from a
+countable set every successful subspace satisfies the condition
+everywhere on the cover. Their sum is invariant under the full
+monodromy. It is also invariant under $\G$ and hence splits according
+to the characters. Each piece is zero or all by
+Lemma~\ref{lem:irred}. Rationality forces inclusion of all unit
+conjugates, and negation exchanges the indices. Conversely each
+Galois orbit sum satisfying the bound is defined over $\Q$ and of
+the required types. Restriction to a component gives the conclusion,
+since $M^c$ commutes with finite direct sums. Irreducibility after
+pullback to the $\psi$-line is unnecessary.
+\end{proof}
+
+\section{Product maps and local correspondences}
+
+We explain the geometric comparison used in the proof. The details
+of the local test will also serve to keep track of the difference
+between a Hodge-theoretic identification and a support.
+Throughout, $\Gm=\C^\times$. Choose a finite Galois cover by a smooth
+projective curve over $\PPone$ realizing a given finite local system.
+On the inverse image of $\Gm$ retain the ramification points. Write
+$p$ for the map there. A coefficient system can be used as a direct
+summand of a finite sum of copies of this cover by finite group
+averages, over a sufficiently large number field. In fact the
+regular representation contains every irreducible. We allow a
+finite number of copies throughout. Equivalent presentations give
+the same coefficient using pullback and normalized trace on a common
+cover. At a branch point the stalk is obtained by taking inertia
+invariants. This description follows as well by applying the
+idempotent to the direct image of the constant sheaf under the
+finite map. It applies in particular to systems induced from
+characters of a covering curve.
+
+For a list of $k>0$ factors use the product function
+$p_1\cdots p_k$ on the product of the open curves. It has a proper
+model over $\Gm$, with smooth total space and no vanishing cycles
+at the boundary. Indeed compactify in the product of the projective
+curves, resolve the graph of the product toroidally and restrict
+over $\Gm$. In local parameters at the missing points the function
+is a monomial with nonzero signed orders times a unit. Subdivide the
+coordinate cones by the hyperplane of order zero and take a regular
+projective refinement, unchanged in the open. This is the standard
+resolution of a toroidal monomial map \cite{KKMS}.
+On every boundary orbit over $\Gm$ the defining order vanishes on
+the cone and induces a nonzero character of the quotient torus.
+Absorbing units locally in an end parameter gives a submersion on
+that orbit. This also proves the assertion in families with free
+coordinates. Thus on the total space vanishing cycles at finite
+nonzero values have support only on the interior critical tuples.
+A critical tuple has every coordinate critical. There are finitely
+many such tuples with isolated singularities. One may take common
+refinements, or use closures of graphs for the permutations and
+finite operations below. For these operations a tuple over interior
+coordinate values can only correspond to interior coordinate values,
+as one sees already in the product of the individual compact curves.
+
+\subsection{The determinant at the critical tuples}
+For a single finite system $V$ let $U_z(V)$ denote the local
+vanishing space at $z\in\Gm$. It is the quotient of the nearby
+space by the inertia invariants. In the covering description it is
+the reduced cohomology in degree zero at the ramified points with
+the specified projection. Put
+\[
+ U(V)=\bigoplus_z U_z(V),\qquad
+ \Cyc(V)=\prod_{z\in\Gm}z^{\dim U_z(V)}.
+\]
+In particular $\dim U(V)=\dt(V)$. We always take vanishing
+cohomology of the \emph{total map} at the indicated value. It is
+concentrated in degree $k-1$ for a product of $k$ factors. By taking
+logarithms locally and applying Thom--Sebastiani
+\cite[Theorem 4.30]{MS}, the sum over critical values is the tensor
+product of the $U(V_i)$, graded multiplicatively by the value.
+Interchange of two curve factors carries the sign of a transposition.
+For example the local relative groups of a curve and its nearby
+fiber are in degree one, and the cross product has the usual
+graded sign. Equivalently the join of two reduced zero-cycles
+reverses orientation under interchange.
+
+Take $\dt(V)$ copies of $V$ with geometric permutation invariants,
+called the determinant of $V$ here. Its entire projected local
+vanishing space is
+\[
+                   \topline(V)=\bigwedge^{\dt(V)} U(V)
+              \quad\text{at }\Cyc(V),
+\]
+a single line. When the defect is zero the determinant just means
+the empty list with scalar line and multiplier one. For direct sums
+we may use separate determinants. In fact projection to the factors
+of each kind in a fixed order and summation over shuffles give the
+two maps on these lines, inverse after a multinomial normalization.
+They are realized by finite coefficient maps and permutations.
+These are statements about local spaces, with no assertion that
+the whole middle cohomology has rank one.
+
+\subsection{How a cycle acts on the local spaces}\label{s:cap}
+We record the local test used below, following
+\cite[Lemma I.4 and Proposition I.5]{Z}. A product $P$ of $2h$
+curve maps with central value $C$ is to be inserted beside a
+nonempty remaining product $S$. Suppose we have an algebraic cycle
+$Z$ of dimension $h$ in $P=C$. Use the correspondence
+\[
+              y\ \longmapsto\ Z\times\{y\},
+         \qquad S(y)=t,\qquad P S=Ct ,
+\]
+closing in the proper models. On regular fibers it raises degree
+by $2h$. On local vanishing spaces at interior critical tuples it
+tensors with the local supported class of $Z$, viewed in
+\[
+              H^{2h}(B_0,B_0\cap P^{-1}(C+\epsilon))
+\]
+for a Milnor ball $B_0$ in the block. This assertion includes
+a remaining product of one factor. The transpose acts by the dual
+map, with dual coefficients, for the perfect local dualities.
+
+Here is a verification. An algebraic correspondence in the fiber
+product of the smooth total spaces, proper on both sides, acts on
+their derived direct images by restriction and proper trace, using
+its fundamental class. Equivalently resolve its components, pull
+back to each resolution and use the trace to the other total space.
+The shift is twice the dimension difference of the target and
+resolution. On regular fibers this is the ordinary cycle action.
+Such maps commute with the morphisms between nearby and vanishing
+cycles, by functoriality and proper direct image. Near the tuples
+take $p=\log(P/C)$ and $s=\log(S/S(y_0))$. For the inclusion
+$i:Z\hookrightarrow B_0$ the supported class is the map
+$i_*\Q_Z\to\Q_{B_0}[2h]$ given by the fundamental class, added with
+multiplicities. Applying $\phi_p[-1]$ leaves the source unchanged,
+as it has zero nearby cycles. On a stalk the image of the unit is
+the relative class above by the cone description of
+$\phi_p[-1]$. The correspondence uses this map externally tensored
+with the identity for $s$. Naturality of Thom--Sebastiani gives
+the claimed tensor action for $p+s$. This argument also gives
+multiplicativity of the supported test for products of central
+cycles. Verdier duality for shifted vanishing cycles
+\cite[Theorem 4.21]{MS} gives the transpose assertion. The closures
+used here introduce no other branch at an interior tuple, since the
+remaining coordinates are identified and the central incidence
+is closed there.
+
+In particular, with $V^\star(x)=V^\vee(1/x)$ one can insert or
+delete the two determinants of $V,V^\star$ with nonzero action on
+their lines. Use diagonals of the same covering curve with the
+second function inverted and take the dual coefficient projections.
+Locally the diagonal gives the perfect pairing on reduced
+cohomology. To see nondegeneracy directly, a point of ramification
+index $e$ gives the pair $w^e-v^e=0$ in logarithmic coordinates.
+Each nontrivial eigencharacter pairs nontrivially with its inverse
+by the plane calculation below. Distinct points pair only with
+themselves. After projection to exterior powers the resulting map
+is the determinant of the pairing. The product multiplier is one.
+Throughout a deletion is made with at least one factor remaining.
+
+\section{An insertion with paired marks}\label{s:paired}
+
+We prove the following special comparison in detail. All statements
+about nonzero actions refer to local vanishing spaces.
+
+\begin{prop}\label{prop:balanced}
+Suppose a finite system $V$ satisfies
+\[
+                  \EndL(V)=0,\qquad \I(V)=-\I(V).
+\]
+Then $\dt(V)$ is even. Beside any nonempty remaining product one
+can insert the determinant of $V$ by a composition of algebraic
+correspondences of total degree shift $\dt(V)$, with parameter
+multiplier $\Cyc(V)$. On local vanishing spaces the action tensors
+with a nonzero element of $\topline(V)$.
+\end{prop}
+
+The product relation for determinants of inertia gives
+$\sum_{\alpha\in\I(V)}\alpha=0$ in $\QZ$. Thus even the exponent
+$1/2$ occurs an even number of times. We first handle a presentation
+by curves with paired ends and marks.
+
+\subsection{The graph and the logarithmic differentials}
+Let the vertices be smooth connected projective curves $D_v$
+with nonconstant maps $p_v:D_v\to\PPone$ and rank-one finite
+characters $\chi_v$ off finitely many points. The coefficient
+is $\bigoplus_v(p_v)_*\chi_v$ on a common open. A zero or pole
+is called an end. A point over $\Gm$ with nonzero character
+exponent is a mark. Assume the following.
+\begin{enumerate}
+\item The ends are paired, a zero with a pole of equal order $e_l$,
+with opposite local character exponents. These pairs alone give
+a connected graph, allowing loops.
+\item The marks are paired with opposite exponents. Their local
+ramification indices for the maps $p_v$ may differ.
+\end{enumerate}
+Write $g=\sum_v g(D_v)$, $a$ for the number of vertices,
+$b$ for the number of end pairs and $2k$ for the number of marks.
+The defect at a point of local degree $e$ over $\Gm$ is $e-1$
+when unmarked and $e$ when marked, since the local spectrum is
+the set of $e$-th roots of the local scalar. Thus Riemann--Hurwitz
+gives
+\[
+ d_v=2g(D_v)-2+\#\{\text{ends and marks on }D_v\},
+ \qquad \sum_v d_v=2h,\quad h=g+b-a+k .
+\]
+Here $d_v$ is the number of factors for the determinant at $v$.
+
+Take differentials $\omega_v$ with at most simple poles at the
+ends and marks. At the two ends of an edge prescribe opposite
+residues $u_l,-u_l$, positive sign for the zero. At paired marks
+prescribe $r_j,-r_j$. Impose the zero sum at each vertex. These
+equations have rank $a-1$ already on the end variables by connectedness.
+At the reference point $\omega_v=d\log p_v$ we have $u_l=e_l$ and
+$r_j=0$. Fix one $u_l=e_l$ to remove the common scale and require
+all $u_l\ne0$. This leaves $h$ free coordinates, including the $k$
+independent $r_j$. Indeed the fixed coordinate was nonzero on a
+kernel vector with all $r_j=0$, and the remaining choices of
+differentials give $g$ coordinates by the residue exact sequence.
+
+View the zero divisors as divisors of logarithmic sections, of
+degrees $d_v$. The product of the values of $p_v$ on all divisors
+is constant. In fact by Weil reciprocity applied on each curve to
+$p_v$ and $\omega_v/d\log p_v$ the quotient by the reference value
+is
+\[
+        \prod_l (u_l/e_l)^{e_l}
+                     ((-u_l)/(-e_l))^{-e_l}=1.
+\]
+The reference divisors consist of the ramification over $\Gm$ with
+multiplicities $e-1$, augmented by one copy of each mark. The
+constant is therefore exactly $\Cyc(V)$ for this presentation.
+
+Before normalizing scale the linear system on every curve has no
+base point. At an end use the reference section, and at a mark vary
+its residue. At other points one can use holomorphic differentials
+in positive genus. In genus zero orient the edges from zero to
+pole. The positive integral circulation $(e_l)$ is a sum of directed
+cycles. On a simple cycle through the vertex use unit flow. The
+resulting differential on that component has just two simple poles
+and no zero elsewhere. Thus the general divisors are reduced and
+avoid the special points by Bertini, also after the open condition
+and normalization. Degree zero means the empty divisor. A tuple of
+divisors near the reference recovers the sections up to one scale
+per vertex, since the linear system embeds in the symmetric power.
+The fixed end and the ratios along a spanning tree recover those
+scales regularly. In particular the map into the product of symmetric
+powers is an immersion here. No further branch at this tuple is
+added by closure, since these inverse formulas are regular on a
+neighborhood with nonzero end evaluations.
+
+\subsection{Lifting to the character covers}
+Use the cyclic covers cutting out the characters on the curves.
+The desired action is on the joint character, the same character on
+each of the $d_v$ copies at $v$. On unordered divisors avoiding the
+special points its covering character is the product of the individual
+characters, well-defined also across collisions of unmarked points.
+We verify that its restriction to the above parameter space off
+the mark hyperplanes is trivial.
+
+On the affine space of sections at a vertex the evaluation at each
+end or mark is a residue in local logarithmic coordinates.
+The product character pulled back there is the product of the
+Kummer characters of these linear functions, with their local
+exponents. Indeed around an evaluation hyperplane the product of the
+local roots of the section near the point is the evaluation times
+a unit, by preparation. Thus the meridian has exactly this character.
+Coincident hyperplanes give the product of their characters. These
+meridians generate the abelianization of the complement, by bounding
+loops by disks transverse to the smooth parts of the hyperplanes.
+In degree zero the two residues are opposite on a rational curve
+and the formula is trivial as required. Pullback to the graph now
+cancels both evaluations for each end pair and each mark pair.
+The finite joint character cover is therefore split on this open.
+
+Fix one such splitting. Take the sum of all ordered lifts with
+the specified joint value and close, using the finite transfer
+on the locus of free orderings. This gives an algebraic cycle
+of dimension $h$, since the splitting is a component of a finite
+étale cover and the divisor map has the local inverse above.
+Project to the required characters. We next check nonvanishing
+at the reference divisors. This check matters when the divisor
+has multiple points or when the joint character quotient is singular.
+
+\subsection{The local calculation}
+At a reference point over $\Gm$ of index $e$ choose the local
+parameter $w$ with $\log(p_v(w)/p_v(0))=w^e$. At an unmarked point
+there are $e-1$ roots and we use elementary symmetric coordinates
+on these $e-1$ variables. Choose one local sheet of the character
+cover. At a mark of character order $A$ there are $e$ roots. In
+ordered cover coordinates $w_i=z_i^A$, first take the smooth
+quotient with coordinates
+\[
+          \sigma_1(w),\ldots,\sigma_{e-1}(w),\ U=\gamma\prod z_i,
+                       \qquad \gamma^A=(-1)^e e .
+\]
+This is the quotient by permutations and coordinate rotations
+of product one. Indeed the rotation invariants are generated by
+the $w_i$ and $\prod z_i$, and symmetry eliminates the last
+elementary function via the displayed relation. Both this map and
+the ordinary unmarked symmetric map are finite flat between smooth
+spaces. The sum of the $e$-th powers of the $w_i$ in each chart is
+a function of the first $e-1$ symmetric variables, with the additional
+term $-U^A$ in the marked case. The function of the symmetric
+variables has no linear term and has nonsingular quadratic part.
+Newton's identities give a nonzero multiple of
+$\sum_{i=1}^{e-1}\sigma_i\sigma_{e-i}$. Empty lists are allowed.
+At a mark, factoring $w\omega_v/dw$ as the local monic polynomial
+times a unit with reference value $e$ gives
+\[
+                U^A=\rho\cdot(\text{unit of value }1)
+\]
+where $\rho$ is the residue at that mark.
+
+Thus for paired marks with residues $r_j,-r_j$ a local branch
+above the incidence has parameters consisting of the $h-k$ free
+unmarked parameters and one $A$-th root of each $r_j$. For the two
+top coordinates it has the form
+\[
+       U_j=x_j\,\epsilon_j,\qquad
+       U'_j=\xi_j x_j\,\epsilon'_j,\qquad
+       x_j^A=r_j,\quad \xi_j^A=-1 ,
+\]
+with analytic units of value one and the common order $A$ for this
+pair. The fixed joint value can select more than one choice of the
+ratios. All selected choices differ by rotations in the kernel of
+the joint character. Indeed on the complement of the evaluation
+hyperplanes the local product trivialization and the chosen splitting
+differ, after the unit roots, by one locally constant choice of
+phase on a connected complement. Equivalently, over an unordered
+divisor with no special points the lifts with fixed joint value
+are a single orbit of this kernel and permutations. The same
+holds for the local parametrizations after taking closure. Other
+unramified sheets can be treated by transfer from the chosen ones.
+After projection all these translates contribute with the same
+sign and scalar. In using the smooth intermediate quotients the
+ordered cycles are flat pullbacks, as is checked first where the
+points are distinct and the covers unramified, then by finiteness
+and flatness. The pullback on nearby relative cohomology is
+injective by finite trace, or by taking finite group invariants.
+This avoids taking a flat pullback from the final joint quotient.
+
+By an analytic change in the symmetric variables write the whole
+logarithm as
+\[
+                  Q(y)-\sum_j \big(U_j^{A_j}+(U'_j)^{A_j}\big),
+\]
+where $Q$ is a nondegenerate quadratic form on $2(h-k)$ variables.
+With all residues zero the derivative on the $h-k$ free parameters
+is injective by recovery of the sections. It maps into a maximal
+isotropic plane for $Q$, by the constant product. We may test the
+supported class on the limit consisting of this plane and the
+$k$ lines $U'_j=\xi_j U_j$. In detail, dilate the free parameters
+by $\lambda$, $x_j$ by $\lambda^{2/A_j}$, and undo the corresponding
+dilation on the target ($\lambda$ on $y$, $\lambda^{2/A_j}$ on both
+top coordinates). The symmetric coordinates depend analytically
+on the free parameters and on the $r_j=x_j^{A_j}$. The maps
+extend to the stated limit at $\lambda=0$ and lie in the same
+zero fiber. They give a homotopy of local cycles there. On the
+boundary of a small closed parameter ball the limit stays away
+from the origin, by injectivity and the displayed top coordinates.
+For all sufficiently small $\lambda$ this gives a common smaller
+target ball on which the homotopy has no boundary. Excision and
+homotopy invariance of the supported class give equality of the
+local tests. Positive real dilations identify the respective
+Milnor tests by rescaling the value.
+
+It remains to justify the plane calculation. For
+$u^A+v^A=0$ the $A$ line classes give a basis of the degree-one
+cohomology of the local complement by meridians, or dually by
+the logarithmic classes of the linear factors. Their restrictions
+to the Milnor fiber have just the relation given by their sum.
+Indeed the Milnor fibration over a circle has connected fiber and
+the kernel in degree one is the pullback from the circle, generated
+by the logarithmic class of the product. The class of a single
+line in the relative group is this restriction under the connecting
+isomorphism, by the Thom class of the line. Rotating one coordinate
+permutes the lines regularly and rotating the other gives the
+inverse permutation. A line therefore tests nontrivially in every
+nontrivial character paired with its inverse. The isotropic plane
+for $Q$ is the product of such line tests with $A=2$ in suitable
+linear coordinates. By multiplicativity in Section~\ref{s:cap}
+the whole test is nonzero in the prescribed character. For a
+ramified mark the deck action on $U$ is the product of the individual
+rotations, so this is precisely the required common character in
+that cluster. The invariance under geometric permutations and the
+full numbers $d_v$ place the result on the determinant line.
+This completes the construction in the paired presentation.
+
+\subsection{Reduction to the paired presentation}
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:balanced}]
+We allow adding any finite system and its star together. Such pairs
+can be removed at the end by the diagonal calculation of
+Section~\ref{s:cap}, with the nonempty remaining product retained.
+Their endpoint differences cancel, their interior exponents are
+opposite and their central multipliers cancel. A presentation can
+be changed by finite coefficient maps before removing the pair.
+In particular we can use one presentation of a cyclic direct image
+in the construction and the decomposition into its deck characters
+for its star.
+
+By Brauer induction on the finite monodromy group write
+$V\oplus Q\simeq P'$ with $P'$ and $Q$ sums of representations
+induced from one-dimensional characters. Thus
+$V\oplus Q\oplus Q^\star$ has a presentation by curves as above,
+using $P'\oplus Q^\star$. The curves exist algebraically by the
+Riemann existence theorem, completing finite covers and normalizing.
+Consider all ends and marks in this presentation.
+
+\smallskip
+\noindent\emph{Ramified marks.}
+At a mark of index $e>1$ and exponent $\alpha$ on its curve,
+add the system induced under $p(z)=1+z^e$ from the character on
+the $z$-line with exponent $-\alpha$ at zero and $\alpha$ at
+infinity. Add its star as well. The first system has a mark pairing
+with the given one. Its star can be presented as $e$ characters on
+the target line, with simple marks of exponents
+\[
+                        (\alpha+j)/e,\qquad 0\le j<e .
+\]
+Indeed the character upstairs is pulled back from a choice of
+$e$-th root character of $p-1$ and the cyclic map gives all
+the choices. Duality and inversion give the indicated sign.
+Thus the remaining list of marks after doing this at every such
+point consists of the original simple marks and the expanded
+spectra of the ramified marks. This is the original interior list
+up to the removal of the symmetric nonzero spectra at unmarked
+ramification points. Thus its multiplicities for non-self-inverse exponents
+are symmetric. We defer pairing these remaining marks until after
+the next step, since the number of half exponents may have changed.
+
+\smallskip
+\noindent\emph{Splitting ends.}
+For every current zero end of order $e$ and exponent $\alpha$
+attach a line with function $1-z^e$, joining its order-$e$ pole
+to this end. Give the line the pullback of the Kummer character
+at zero of exponent $\beta$ with $e\beta=\alpha$.
+The character at its pole is $-\alpha$. Its $e$ simple zeros
+all have exponent $\beta$. Add the star of this new system,
+now decomposed into $e$ characters on the target by the cyclic
+cover. The simple poles of these characters all have exponent
+$-\beta$, so pair them with the $e$ simple zeros of the attached
+line. Their remaining zero ends have exponents
+$\beta+j/e$, $0\le j<e$. At an original pole do the same with the
+reciprocal function and matching local characters, exchanging the
+two roles. This replaces each end by the full list of its simple
+inertia exponents. It adds to the source marks only the nonzero
+characters of the cyclic group of order $e$, from the decomposed
+star. This added list is symmetric, including one occurrence of
+$1/2$ when $e$ is even. All simple zero ends can now be paired
+with opposite simple pole ends, by the equality of the two lists.
+The unpaired marks are stable under negation, and the total
+exponent is now zero by the product relation on the source curves.
+Consequently the total number of remaining half exponents is even.
+Pair all remaining marks.
+
+\smallskip
+\noindent\emph{Connectedness.}
+If the graph of ends is disconnected, choose one of the final
+simple pairings in each component. Each component contains such a
+pairing by the construction. On a pairing of exponent $\lambda$
+interpose two identity lines with lists $(L_0,L_\infty)$ equal
+respectively to $([\lambda],[0])$ and $([0],[\lambda])$, in the
+order matching the ends. They are stars of one another with
+possible opposite marks at one. The middle edges have trivial
+characters. Reconnect these middle edges cyclically between the
+components. Removing the chosen edge in each old component does
+not disconnect it since every edge belongs to a directed cycle
+for the positive flow of orders. This gives the required connected
+graph and preserves all pairings.
+
+Apply the paired construction and then contract the extra pairs
+in reverse order, using the direct sum identifications on the local
+lines. The resulting map is nonzero there, since each operation
+between these lines is nonzero. The total degree shift is
+$\dt(V)$ and the multiplier is $\Cyc(V)$. The case $\dt(V)=0$
+requires no construction.
+\end{proof}
+
+\begin{rem}
+The parity check after splitting the ends is essential. Removing
+the half exponent of a single unmarked even ramification point can
+change the parity of the half exponents. Pairing only the marks
+visible before the end operation could therefore give a wrong
+conclusion.
+\end{rem}
+
+\section{From the determinant to geometric support}
+
+\subsection{Comparison on the local lines}
+Let $A,W$ be finite systems with $\EndL(A)=\EndL(W)$,
+$\I(A)=-\I(A)$ and $\I(W)=-\I(W)$. Suppose both defects are
+positive. Use determinant products at
+$\Cyc(A)t$ and $\Cyc(W)t$ respectively. Then there is a relative
+algebraic correspondence from the second to the first of degree
+shift $\dt(A)-\dt(W)$, giving a nonzero map of the local lines
+at $t=1$. Indeed, beside $W$ insert $A\oplus W^\star$ by
+Proposition~\ref{prop:balanced}, then contract $W^\star,W$ by the
+diagonal. The multipliers and degree shifts give precisely the
+stated ones. At each step we have a nonempty spectator product. A
+translation of both end lists of a system can always be made by
+a finite Kummer twist. It changes no interior inertia.
+
+\subsection{The Dwork product}
+We give the geometric map to the pencil explicitly.
+Choose a monic polynomial $f(z)=\prod_{i=1}^n(z-a_i)$ with simple
+roots, simple critical points and distinct critical values, for
+example $z^n-z$. Let $A$ be the direct image by $f$ of the
+character with exponents $b_i/n$ at the $a_i$ and trivial at
+infinity. Its zero list is $\sum_i[b_i/n]$ and its inverse infinity
+list consists of the full $n$-th roots in exponent notation. Indeed
+the character at infinity on the curve is trivial by $\sum b_i=0$.
+Each simple critical point gives one interior exponent $1/2$.
+Thus
+\[
+       \EndL(A)=D_b,\qquad \dt(A)=n-1,\qquad
+       \Cyc(A)=\prod_{f'(r)=0}f(r).
+\]
+For the $n-1$ factors take the ordered variables $w_j$ on the
+source line, with all $n$-th roots of $a_i-w_j$ adjoined on each
+curve. The character is selected by the indicated powers on these
+roots. Put
+\[
+ R(z)=\prod_{j=1}^{n-1}(z-w_j),\qquad
+                 z_i=\frac{nR(a_i)}{f'(a_i)} .
+\]
+Interpolation and evaluation of a resultant give
+\[
+            \sum_i z_i=n,\qquad \prod_i z_i=
+                       \frac{\prod_j f(w_j)}{\Cyc(A)}.
+\]
+For the constant in the second formula evaluate at $R=f'/n$.
+Choose $y_i^n=z_i$ by multiplying the corresponding roots on the
+curves and a fixed root of the scalar. The map
+\[
+                   (w_j,\text{roots})\longmapsto
+                 \left([y_i],\ u=\prod_i y_i\right)
+\]
+therefore lands on the Dwork total space over $t$. Its graph
+gives an algebraic correspondence on proper models.
+
+We verify its action at one. At the tuple of distinct critical
+points of $f$, the symmetric variables are regular coordinates,
+and interpolation gives an affine isomorphism from monic $R$ to
+the hyperplane $\sum z_i=n$. Taking the roots is étale there.
+The map is locally an isomorphism to the nodal degeneration on
+each chosen sheet. Conversely the inverse image of a node has
+$z_i=1$ and therefore $R=f'/n$. No boundary limit adds another
+branch over the node, since the coefficients of $R$ recover a
+finite unordered divisor avoiding all ends. Pullback of the local
+vanishing space at the nodes is consequently nonzero in every
+character. More explicitly the deck group on all the individual
+roots maps onto $\G$ by multiplying the roots for each $i$ and
+dividing by common scaling. Pullback of the character $b$ is the
+same character on every factor. The map is permutation invariant,
+so its pullback lands in the determinant line. Conversely trace
+of the pullback multiplies the vanishing class by the positive
+number of local lifts of a node. Thus the forward map from this
+line to the $b$-space of vanishing cycles at one is nonzero.
+All these verifications use finite maps near the indicated points,
+irrespective of the compactification away from them.
+
+\begin{proof}[Proof of Theorem~\ref{th:crit}]
+Translate $W$ if necessary. Use the comparison just proved, with
+the Dwork product as $A$, and compose with the Dwork graph and
+the character and primitive projectors. The primitive projector
+is algebraic, obtained by subtracting the ambient projector using
+hyperplane classes. Write $p=(n-1-d)/2$. The parity follows from
+Proposition~\ref{prop:balanced} applied to $A\oplus W^\star$.
+The resulting correspondence on regular fibers acts from a sum of
+cohomologies in degree $d-1=m-2p$ of smooth projective varieties
+of dimension $d-1$ into $E_b$ in degree $m$.
+On the local vanishing line at one it is nonzero.
+
+By Lemma~\ref{lem:irred} the variation map from the local vanishing
+line to nearby middle cohomology on the Dwork side is nonzero,
+since inertia minus the identity factors through it. This map
+lands in the primitive part since the ambient part has trivial
+variation and the inertia difference is nonzero on the primitive
+part. Compatibility with variation therefore gives a nonzero map
+on nearby cohomology. Over the common regular open all the
+correspondences are algebraic over $t$, with only constant choices
+of roots in the constructions. In particular no power cover of $t$
+is needed here. The image is monodromy invariant, so equals $E_b$
+by Lemma~\ref{lem:irred}, since deleting finitely many more points
+still gives a surjection on fundamental groups.
+
+On each regular fiber the composite can be represented on the
+product of source and target by cycles of codimension $d-1+p$.
+Their dimensions are $m-p$. The union of the projections to the
+target supplies the desired support. For a relative representative,
+compose on smooth families over the common open by the usual
+intersection and proper pushforward of correspondences, shrinking
+the open to discard vertical components. Restricting to one choice
+of $u$ recovers the summand on the original pencil. The use of
+coefficient fields is harmless since the support can be taken to
+be the union for all terms of the cycles. Taking all Galois
+conjugates gives the assertion over $\Q$ by exactness of scalar
+extension on the kernel of restriction.
+
+Finally close these projected supports over the original smooth
+$\psi$-line. Each horizontal component has special fiber of
+dimension at most $m-p$, by the dimension theorem for a nonconstant
+map to a smooth curve. Every flat class of the indicated summand
+still restricts to zero on the special complement. Indeed any
+singular homology cycle in that complement has compact image, and
+in a differentiable local trivialization of the smooth proper
+family it stays off the closed support for all sufficiently near
+parameters. Evaluation on it is therefore zero by continuation.
+This gives the assertion also at $\psi=0$ and at all discarded
+smooth parameters.
+\end{proof}
+
+\section{Short lists of interlacing systems}
+
+An elementary source of coefficients is the finite monodromy
+criterion of Beukers--Heckman \cite[Theorem 4.8]{BH}.
+Call $U=R-S\in\Z[\QZ]$ an alternating block if $R,S$ are
+nonempty disjoint sets of the same size and alternate strictly
+in cyclic order after every unit multiplication modulo a common
+denominator. Set
+\[
+                     \theta(U)=\sum_{s\in S}s-\sum_{r\in R}r.
+\]
+
+\begin{lem}\label{lem:finite}
+An alternating block is $\EndL(V)$ for a finite local system on
+$B$ with $\I(V)=(\theta(U))$ and $\theta(U)\ne0$.
+\end{lem}
+\begin{proof}
+Here are details of the matrix criterion in the needed direction.
+Take companion matrices $A,B'$ for the monic polynomials with roots
+$\exp(2\pi i r)$ and $\exp(2\pi i s)$ respectively, in the same
+convention. They differ by rank one. Use the three matrices
+$A,A^{-1}B',(B')^{-1}$ in order around the punctures. In a basis
+diagonalizing $A$ with entries $a_i$, write
+$A^{-1}B'=1+uv^t$. For the characteristic polynomials $p,q$
+of $A,B'$ the determinant lemma gives
+\[
+         u_i v_i=-\frac{q(a_i)}{a_i p'(a_i)} .
+\]
+These numbers lie on a common open ray. Indeed, write every difference
+of unit roots as
+$2i\exp(\pi i(x+y))\sin(\pi(x-y))$ for angles $x,y$ in turns.
+The quotient of the phases is independent of $i$, and the signs of
+the two sine products change together at successive $a_i$ by
+alternation. In particular $\sum u_i v_i=\det(A^{-1}B')-1\ne0$.
+The matrix $uv^t/\sum u_i v_i$ is orthogonal projection onto $u$
+for the diagonal Hermitian metric with entries
+$(u_i v_i/\sum u_jv_j)/|u_i|^2$. Therefore both matrices are unitary
+for this metric. The same holds at every embedding by the hypothesis.
+In companion coordinates all group elements have cyclotomic integer
+entries, also for inverses since the determinants are units. Boundedness
+at every embedding and discreteness of the integer lattice in its
+Minkowski space imply finiteness. The exceptional eigenvalue at one
+is the determinant ratio. This gives exactly the claim.
+\end{proof}
+
+It follows that a sum of $n-1-2c_b$ alternating blocks giving
+$D_b$, with the $\theta$'s paired by negation apart from possible
+single halves, suffices in Theorem~\ref{th:crit}. Cancellations of
+opposite jumps in different blocks are allowed. One may use a
+larger denominator.
+
+\begin{ex}[A septic requiring extra letters on this grid]
+For $b=(0,0,1,1,2,5,5)$ one has $c_b=2$. Translate by $-2$.
+The positive set $R$ is $\{3,5,6\}/7$ and the negative set $S$
+is $\{1,2,4\}/7$. Put $T=\{1,3,5\}/6$. Then
+\[
+                    R-S=(R-T)+(T-S).
+\]
+The two terms alternate under every unit modulo $42$ since $T$
+is invariant and $\{R,S\}$ is preserved as an unordered pair.
+Both interior exponents are $1/2$. On the seventh-root grid alone
+there are only rank-one alternating blocks, as can also be seen
+by enumerating the even subsets of the grid as below.
+\end{ex}
+
+\subsection{The height test}
+The following identity makes the finite check small and gives
+a sharp obstruction to shorter lists. On the $n$-grid write
+$D=(D_i)$, $\sum D_i=0$, and let $H_i(D)$ be twice the running
+sum through $i$, centered by subtracting the mean. Include every
+cyclic order obtained by multiplying the indices by a unit.
+For $D_b$,
+\begin{equation}\label{eq:height}
+          \max_{a,i}|H_i(D_{ab})|=n-1-2c_b .
+\end{equation}
+In fact put $F(i)=\sum_j A_j\ft{j-i}_n/n-1$.
+Then $F(i+1)-F(i)=D_i$, its mean is $(n-3)/2$ and
+$H_i=2F(i+1)-(n-3)$. The minimum occurs just after a negative
+jump, which has size $-1$ before doubling, and the maximum just
+before such a jump. At these jumps $F(i)$ runs precisely over
+$J_b$. Negation exchanges $q$ with $n-2-q$. Taking all units
+gives \eqref{eq:height}.
+
+On any common refined grid an alternating block has two centered
+heights differing by two, each of absolute value strictly below two.
+Each height is congruent to $-2\theta$ modulo $2\Z$, by summing
+the running sums. Thus a block with $\theta=1/2$ has heights
+$\pm1$, and a pair of opposite exponents gives heights in
+$\{-2,0,2\}$. Refinement repeats the values and does not change
+the maximum, since units lift. This proves that the length sought
+is minimal, even allowing larger denominators. It also explains
+why one can filter candidate pairs by comparing with the remaining
+length coordinate by coordinate.
+
+\subsection{Reproducible finite verification}
+The accompanying \texttt{check\_orbits.py} supplies the entire
+finite check and uses only the Python standard library.
+For clarity the following specifies what it certifies, independently
+of the order of the search.
+\begin{enumerate}
+\item Use weakly increasing $n$-tuples of letters of sum zero
+modulo $n$. A nonzero space has a repeated letter, so one can
+put a most frequent letter at zero. Keep the lexicographically
+largest multiplicity vector minus one in its affine orbit under
+units and translations. This gives one representative up to
+permutation, translation and Galois action.
+\item Compute $c_b$ directly from the displayed formula for $J_{ab}$.
+For a representative with affine orbit size $l$ its contribution to
+each rank through $c_b$ is
+\[
+                   s_b\,\frac{l}{n}\,\frac{n!}{\prod_i A_i!}.
+\]
+Indeed translation acts freely on ordered tuples, even when it
+stabilizes an unordered list. Check the sum at zero against
+$\big((n-1)^n+(-1)^n(n-1)\big)/n$ from the Euler characteristic.
+\item Generate the alternating blocks by taking every positive even
+number of distinct positions and alternating their signs, starting
+with either sign. Test all unit orders. Store pairs with opposite
+$\theta$ by their sum and keep single half-exponent blocks for
+odd lengths. Recursively subtract a pair whose residual heights
+have absolute values at most the residual length. For candidate
+selection it suffices to retain the orders modulo sign. At length
+one or two use direct lookup. Use the explicit septic above for
+the exceptional orbit.
+\item For \emph{every} representative the verifier checks the
+returned list again. It checks the number of terms against
+$n-1-2c_b$, strict alternation for each unit, nonzero interior
+exponents with symmetric multiplicities and equality of the
+summed jumps at every position of the common grid. No inference
+depends on completeness of the search for possible auxiliary
+letters, nor on the speedup by heights.
+\end{enumerate}
+In increasing order of the eight degrees, the numbers of nonzero
+orbits are $1$, $3$, $3$, $12$, $11$, $49$, $268$ and $2806$.
+Table~\ref{table:ranks} gives the detailed counts in the four
+larger degrees. The checks raise exceptions on failure even
+in optimized execution.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Take the direct sum of the systems of Lemma~\ref{lem:finite} for
+each verified list. Apply Theorem~\ref{th:crit} and sum over
+coordinates and characters, using the same argument for conjugate
+lists. This gives $P_{\ge c}\subset N^cP$ everywhere. At a very
+general parameter Corollary~\ref{cor:hodge} and $N^c\subset M^c$
+give equality. Outside the primitive part all cohomology is
+ambient by weak and hard Lefschetz, and the hyperplane powers have
+their indicated supports.
+\end{proof}
+
+\subsection*{Limits}
+For example the analogous search restricted to the ninth-root grid
+does not settle every character in degree nine. Failure of such a
+search gives no counterexample to geometric support. Nor does the
+calculation on an individual member determine coniveau on its
+powers, where tensor constructions and relationships between
+different systems matter.
+
+\begin{thebibliography}{99}
+\bibitem{BH} F. Beukers and G. Heckman,
+\emph{Monodromy for the hypergeometric function $\prescript{}{n}{F}_{n-1}$},
+Invent. Math. 95 (1989), 325--354.
+\bibitem{Ch} A. Chatzistamatiou, \emph{First coniveau notch of
+the Dwork family and its mirror}, Math. Res. Lett. 16 (2009),
+563--575. \arx{0804.2472}.
+\bibitem{Griff} P. Griffiths, \emph{On the periods of certain
+rational integrals I, II}, Ann. of Math. 90 (1969), 460--495,
+496--541.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\href{https://web.math.princeton.edu/~nmk/dworkfamilyfinal.pdf}{Author's copy}.
+\bibitem{KKMS} G. Kempf, F. Knudsen, D. Mumford and B. Saint-Donat,
+\emph{Toroidal embeddings I}, Lecture Notes in Mathematics 339,
+Springer (1973).
+\bibitem{MS} L. Maxim and J. Sch\"urmann, \emph{Constructible sheaf
+complexes in complex geometry and applications}, Handbook of Geometry
+and Topology of Singularities III, Springer (2022), 679--791.
+\arx{2105.13069}.
+\bibitem{Octic} \texttt{gabrielov\_cell},
+\emph{Codimension-3 rational Hodge conjecture and coniveau-2
+substructures on smooth octic Calabi--Yau sixfolds}, manuscript,
+17 December 2026.
+\href{https://rstation.ai/problems/hodge_conjecture/papers/268/v1}{Version 1}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
