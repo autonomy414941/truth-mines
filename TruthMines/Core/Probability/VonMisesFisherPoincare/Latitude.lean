@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Real Set Filter MeasureTheory
+open Real Set Filter _root_.MeasureTheory
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.SphericalRotationalAverage
 open scoped ENNReal Topology Pointwise
@@ -54,7 +54,7 @@ private theorem sphereCone_cap (n : ℕ) (c : ℝ) :
       rw [norm_smul,Real.norm_eq_abs,abs_of_pos hr.1,hn,mul_one]
     refine ⟨⟨?_,?_⟩,?_⟩
     · rw [Metric.mem_ball, dist_zero_right, hnr]; exact hr.2
-    · simp only [Set.mem_singleton_iff, not_false_eq_true]
+    · simp only [Set.mem_singleton_iff]
       intro h
       rw [h,norm_zero] at hnr
       linarith [hr.1]
@@ -115,8 +115,8 @@ theorem uniformSphere_cap (n : ℕ) {c : ℝ} (hc₀ : -1 < c) (hc₁ : c ≤ 1)
   have hμ₀ : μ univ ≠ 0 := fun h =>
     ((volume : Measure (E (Fin (n + 2)))).toSphere_ne_zero)
       (Measure.measure_univ_eq_zero.mp h)
-  change (μ univ)⁻¹ * μ A = _
-  rw [hμ, mul_comm (ENNReal.ofReal (sphericalCapFrac (n + 2) c)), ← mul_assoc,
+  change ((μ univ)⁻¹ • μ) A = _
+  rw [Measure.smul_apply, smul_eq_mul, hμ, mul_comm (ENNReal.ofReal (sphericalCapFrac (n + 2) c)), ← mul_assoc,
     ENNReal.inv_mul_cancel hμ₀ (measure_ne_top μ _), one_mul]
 
 private theorem uniformLatitude_Iic (n : ℕ) {a : ℝ} (ha : 0 ≤ a) (hb : a ≤ Real.pi) :
@@ -131,7 +131,7 @@ private theorem uniformLatitude_Iic (n : ℕ) {a : ℝ} (ha : 0 ≤ a) (hb : a �
   have hint : IntegrableOn (fun θ => Real.sin θ ^ n / wallisIntegral n) (Icc 0 a) :=
     hcont.continuousOn.integrableOn_Icc
   rw [← ofReal_integral_eq_lintegral_ofReal hint]
-  · rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ha,
+  · rw [_root_.MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ha,
       sphericalCapTheta, intervalIntegral.integral_div]
   · filter_upwards [ae_restrict_mem measurableSet_Icc] with θ hθ
     exact div_nonneg (pow_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi

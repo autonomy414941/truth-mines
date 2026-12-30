@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Real Set Filter MeasureTheory intervalIntegral
+open Real Set Filter _root_.MeasureTheory intervalIntegral
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.Core.SphericalRotationalAverage

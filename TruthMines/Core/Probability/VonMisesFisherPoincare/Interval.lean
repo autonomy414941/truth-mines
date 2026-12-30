@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Real Set Filter MeasureTheory intervalIntegral
+open Real Set Filter _root_.MeasureTheory intervalIntegral
 open scoped Topology
 
 noncomputable section
@@ -58,7 +58,6 @@ theorem polarBarta_energy_integral (d : ℕ) (p c κ : ℝ)
     have h₂ := (hu θ hθ).pow 2
     convert h₁.hasDerivAt.mul h₂ using 1
     simp [polarFluxDerivative]
-    ring
   have hzero : (∫ θ in 0..Real.pi, polarFluxDerivative d c κ u u' θ) = 0 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto Real.pi_pos
       hderiv hflux hleft hright, sub_self]

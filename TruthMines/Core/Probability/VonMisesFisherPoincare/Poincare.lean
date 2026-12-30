@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Real Set Filter MeasureTheory intervalIntegral ProbabilityTheory
+open Real Set Filter _root_.MeasureTheory intervalIntegral ProbabilityTheory
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.Core.SphericalRotationalAverage
@@ -207,6 +207,135 @@ theorem vmf_four_axis_poincare (κ : ℝ) {f : E (Fin 4) → ℝ} (hf : ContDiff
   have h := vmf_axis_poincare_step 1 κ (fun {g} hg => by
     simpa using uniformSphere_two_poincare hg) hf
   simpa using h
+
+
+private theorem integral_vmf_orth {n : ℕ} [NeZero n]
+    (R : E (Fin n) ≃ₗᵢ[ℝ] E (Fin n)) (b : E (Fin n))
+    {G : S n → ℝ} (hG : Continuous G) :
+    (∫ x, G x ∂vmf n (R b)) = ∫ x, G (sphereMap R x) ∂vmf n b := by
+  let μ := uniformSphere (E (Fin n))
+  let Z := ∫ x, Real.exp (projection n (R b) x) ∂μ
+  let H : S n → ℝ := fun x => Real.exp (projection n (R b) x) / Z * G x
+  have hZ : Z = ∫ x, Real.exp (projection n b x) ∂μ := by
+    simp only [Z, μ, radial_partition, R.norm_map]
+  have hH : Continuous H :=
+    ((Real.continuous_exp.comp (continuous_projection n (R b))).div_const Z).mul hG
+  change (∫ x, G x ∂μ.tilted (projection n (R b))) =
+    ∫ x, G (sphereMap R x) ∂μ.tilted (projection n b)
+  simp only [_root_.MeasureTheory.integral_tilted, smul_eq_mul]
+  change (∫ x, H x ∂μ) = _
+  calc
+    _ = ∫ x, H x ∂μ.map (sphereMap R) := by rw [show μ.map (sphereMap R) = μ from map_uniformSphere R]
+    _ = ∫ x, H (sphereMap R x) ∂μ :=
+      integral_map (continuous_sphereMap R).measurable.aemeasurable hH.aestronglyMeasurable
+    _ = _ := by
+      simp only [H, hZ, projection, sphereMap, R.inner_map_map]
+
+private theorem gradient_comp_linearIsometryEquiv {n : ℕ}
+    (R : E (Fin n) ≃ₗᵢ[ℝ] E (Fin n)) {f : E (Fin n) → ℝ} (hf : ContDiff ℝ 1 f)
+    (x : E (Fin n)) :
+    gradient (f ∘ R) x = R.symm (gradient f (R x)) := by
+  have hF := (hf.differentiable (by norm_num) (R x)).hasFDerivAt.comp x
+    R.toLinearIsometry.toContinuousLinearMap.hasFDerivAt
+  have hg : HasGradientAt (f ∘ R) (R.symm (gradient f (R x))) x := by
+    rw [hasGradientAt_iff_hasFDerivAt]
+    convert hF using 1
+    ext v
+    rw [ContinuousLinearMap.comp_apply, ← inner_gradient_left]
+    change inner ℝ (R.symm (gradient f (R x))) v =
+      inner ℝ (gradient f (R x)) (R v)
+    rw [← R.inner_map_map (R.symm (gradient f (R x))) v, R.apply_symm_apply]
+  exact hg.gradient
+
+private theorem roundGradientSq_comp_isometry {n : ℕ}
+    (R : E (Fin n) ≃ₗᵢ[ℝ] E (Fin n)) {f : E (Fin n) → ℝ} (hf : ContDiff ℝ 1 f)
+    (x : E (Fin n)) :
+    roundGradientSq (f ∘ R) x = roundGradientSq f (R x) := by
+  unfold roundGradientSq
+  rw [gradient_comp_linearIsometryEquiv R hf, R.symm.norm_map,
+    ← R.inner_map_map (R.symm (gradient f (R x))) x, R.apply_symm_apply]
+
+/-- Uniform sharp Poincare estimate for the actual vMF measure on S³,
+for every vector tilt. The energy is the squared norm of the round
+tangential gradient of the test function. -/
+theorem vmf_four_poincare (b : E (Fin 4)) {f : E (Fin 4) → ℝ} (hf : ContDiff ℝ 1 f) :
+    Var[(fun x : S 4 => f x.1); vmf 4 b] ≤
+      (1 / 3 : ℝ) * ∫ x : S 4, roundGradientSq f x.1 ∂vmf 4 b := by
+  let a := ‖b‖ • e0 4
+  let R := (ℝ ∙ (a - b))ᗮ.reflection
+  have hnorm : ‖a‖ = ‖b‖ := by simp [a, norm_smul, norm_e0]
+  have hRb : R a = b := Submodule.reflection_sub hnorm
+  let fR := f ∘ R
+  have hfR : ContDiff ℝ 1 fR := hf.comp R.toContinuousLinearEquiv.contDiff
+  have hmean :
+      (∫ x : S 4, f x.1 ∂vmf 4 b) = ∫ x : S 4, fR x.1 ∂vmf 4 a := by
+    have h := integral_vmf_orth R a (hf.continuous.comp continuous_subtype_val)
+    rw [hRb] at h
+    exact h
+  have hV :
+      (∫ x : S 4, (f x.1 - ∫ z : S 4, f z.1 ∂vmf 4 b)^2 ∂vmf 4 b) =
+        ∫ x : S 4, (fR x.1 - ∫ z : S 4, fR z.1 ∂vmf 4 a)^2 ∂vmf 4 a := by
+    have h := integral_vmf_orth R a ((((hf.continuous.comp continuous_subtype_val).sub continuous_const).pow 2) :
+      Continuous (fun x : S 4 => (f x.1 - ∫ z : S 4, f z.1 ∂vmf 4 b)^2))
+    rw [hRb] at h
+    rw [h, hmean]
+    rfl
+  have hE :
+      (∫ x : S 4, roundGradientSq f x.1 ∂vmf 4 b) =
+        ∫ x : S 4, roundGradientSq fR x.1 ∂vmf 4 a := by
+    have h := integral_vmf_orth R a ((continuous_roundGradientSq hf).comp continuous_subtype_val)
+    rw [hRb] at h
+    rw [h]
+    apply integral_congr_ae
+    filter_upwards [] with x
+    exact (roundGradientSq_comp_isometry R hf x.1).symm
+  rw [variance_eq_integral (hf.continuous.comp continuous_subtype_val).measurable.aemeasurable,
+    hV, hE]
+  have h := vmf_four_axis_poincare ‖b‖ hfR
+  change 3 * (∫ x : S 4, (fR x.1 - ∫ z : S 4, fR z.1 ∂vmf 4 a)^2 ∂vmf 4 a) ≤
+    ∫ x : S 4, roundGradientSq fR x.1 ∂vmf 4 a at h
+  linarith
+
+/-- The zero tilt attains equality on a nonconstant coordinate function,
+so the constant in the uniform inequality cannot be decreased. -/
+theorem vmf_four_poincare_equality :
+    ∃ f : E (Fin 4) → ℝ, ContDiff ℝ 1 f ∧
+      Var[(fun x : S 4 => f x.1); vmf 4 0] = 1 / 4 ∧
+      (∫ x : S 4, roundGradientSq f x.1 ∂vmf 4 0) = 3 / 4 := by
+  let A : E (Fin 4) := e0 4
+  let f : E (Fin 4) → ℝ := fun x => inner ℝ A x
+  have hf : ContDiff ℝ 1 f := (InnerProductSpace.toDual ℝ (E (Fin 4)) A).contDiff
+  have hgrad (x : E (Fin 4)) : gradient f x = A := by
+    have hg : HasGradientAt f A x := by
+      rw [hasGradientAt_iff_hasFDerivAt]
+      exact (InnerProductSpace.toDual ℝ (E (Fin 4)) A).hasFDerivAt
+    exact hg.gradient
+  have hv := mean_variance_zero 4 (by decide : 2 ≤ 4) A
+  have hvar : Var[(fun x : S 4 => f x.1); vmf 4 0] = 1 / 4 := by
+    simpa [A, f, projection, norm_e0] using hv.2
+  have hm : (∫ x : S 4, f x.1 ∂vmf 4 0) = 0 := hv.1
+  have hs := hvar
+  rw [variance_eq_integral (hf.continuous.comp continuous_subtype_val).measurable.aemeasurable,
+    hm] at hs
+  simp only [sub_zero] at hs
+  refine ⟨f,hf,hvar,?_⟩
+  simp_rw [roundGradientSq, hgrad, show ‖A‖ = 1 from norm_e0 4, one_pow]
+  rw [integral_sub (integrable_const _) (((hf.continuous.comp continuous_subtype_val).pow 2)
+    .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)), integral_const]
+  simp only [measure_univ, ENNReal.toReal_one, one_smul]
+  change (1 : ℝ) - (∫ x : S 4, f x.1 ^ 2 ∂vmf 4 0) = 3 / 4
+  rw [hs]
+  norm_num
+
+theorem vmf_four_poincare_optimal (C : ℝ)
+    (hC : ∀ {f : E (Fin 4) → ℝ}, ContDiff ℝ 1 f →
+      Var[(fun x : S 4 => f x.1); vmf 4 0] ≤
+        C * ∫ x : S 4, roundGradientSq f x.1 ∂vmf 4 0) :
+    1 / 3 ≤ C := by
+  obtain ⟨f,hf,hvar,henergy⟩ := vmf_four_poincare_equality
+  have h := hC hf
+  rw [hvar,henergy] at h
+  linarith
 
 end
 end TruthMines.Core.Probability.VonMisesFisher

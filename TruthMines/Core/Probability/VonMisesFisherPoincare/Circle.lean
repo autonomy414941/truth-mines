@@ -17,15 +17,15 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Set Filter MeasureTheory intervalIntegral AddCircle
+open Set Filter _root_.MeasureTheory intervalIntegral AddCircle
 open scoped Real Topology ENNReal
 
 noncomputable section
 
 private theorem memLp_two_on_period_of_continuous {f : ℝ → ℂ} (hf : Continuous f) :
     MemLp f 2 (volume.restrict (Ioc (0 : ℝ) (2 * Real.pi))) := by
-  obtain ⟨C,hC⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) (2 * Real.pi)))
-    .exists_bound_of_continuousOn hf.continuousOn
+  have hK : IsCompact (Icc (0 : ℝ) (2 * Real.pi)) := isCompact_Icc
+  obtain ⟨C,hC⟩ := hK.exists_bound_of_continuousOn hf.continuousOn
   exact MemLp.of_bound hf.aestronglyMeasurable C (by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
     exact hC x ⟨hx.1.le,hx.2⟩)
@@ -49,12 +49,15 @@ theorem circle_wirtinger_complex {f f' : ℝ → ℂ}
     intro n hn
     have h := fourierCoeffOn_of_hasDerivAt hab hn (fun x _ => hd x)
       (hf'.intervalIntegrable _ _)
-    rw [hperiod, sub_self, mul_zero, zero_sub, sub_zero, Complex.ofReal_mul,
-      Complex.ofReal_ofNat, zero_sub] at h
+    simp only [hperiod, sub_self, mul_zero, zero_sub, Complex.ofReal_zero, sub_zero,
+      Complex.ofReal_mul, Complex.ofReal_ofNat, one_div] at h
     have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
     have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-    field_simp [hn',hπ,Complex.I_ne_zero] at h
-    linear_combination -(1 / (2 * (Real.pi : ℂ))) * h
+    have hD : (-2 * (Real.pi : ℂ) * Complex.I * n) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hπ) Complex.I_ne_zero) hn'
+    have hd' := (eq_inv_mul_iff_mul_eq₀ hD).mp h
+    apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (2 : ℂ) ≠ 0) hπ)
+    linear_combination hd'
   have hle : ∀ n : ℤ,
       ‖fourierCoeffOn hab f n‖ ^ 2 ≤ ‖fourierCoeffOn hab f' n‖ ^ 2 := by
     intro n
@@ -64,8 +67,8 @@ theorem circle_wirtinger_complex {f f' : ℝ → ℂ}
       exact sq_nonneg _
     · rw [hcoef n hn, norm_mul, norm_mul, Complex.norm_I, one_mul]
       have hnabs : (1 : ℝ) ≤ ‖(n : ℂ)‖ := by
-        rw [Complex.norm_intCast]
-        exact_mod_cast Int.one_le_abs.mpr hn
+        rw [Complex.norm_intCast, ← Int.cast_abs]
+        exact_mod_cast (show (1 : ℤ) ≤ |n| by omega)
       exact pow_le_pow_left₀ (norm_nonneg _) (by
         simpa only [one_mul] using
           mul_le_mul_of_nonneg_right hnabs (norm_nonneg (fourierCoeffOn hab f n))) 2
@@ -84,8 +87,10 @@ theorem circle_wirtinger {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
   let g' : ℝ → ℂ := fun x => (deriv f x : ℂ)
   have hg : Continuous g := Complex.continuous_ofReal.comp hf.continuous
   have hg' : Continuous g' := Complex.continuous_ofReal.comp hf.continuous_deriv_one
-  have hd : ∀ x, HasDerivAt g (g' x) x := fun x =>
-    ((hf.differentiable (by norm_num)).differentiableAt.hasDerivAt).ofReal_comp
+  have hd : ∀ x, HasDerivAt g (g' x) x := by
+    intro x
+    have h : HasDerivAt f (deriv f x) x := (hf.differentiable (by norm_num) x).hasDerivAt
+    exact h.ofReal_comp
   have hper : g (2 * Real.pi) = g 0 := by simp [g,hperiod]
   have hz : (∫ x in 0..2 * Real.pi, g x) = 0 := by
     simp [g, ← intervalIntegral.integral_ofReal, hzero]
