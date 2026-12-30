@@ -1,0 +1,941 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Unbounded null amplification in smooth vacuum near Minkowski space},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Unbounded null amplification\\[3pt] in smooth vacuum near Minkowski space\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A critical first derivative norm and every modulus above Lipschitz\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\su}{\mathsf u}
+\newcommand{\sX}{\mathsf X}
+\newcommand{\kk}{\mathfrak k}
+\newcommand{\Ch}{\mathscr C}
+\newcommand{\wh}{\widehat}
+\newcommand{\wt}{\widetilde}
+\newcommand{\dtheta}{\partial_\theta}
+\newcommand{\oavg}[1]{\overline{#1}}
+\newcommand{\Boxg}{\Box_g}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\e}{\mathrm e}
+\newcommand{\pa}{\partial}
+\newcommand{\dvol}{\,\mathrm d \mathrm{vol}}
+\newcommand{\G}{\Gamma}
+\newcommand{\fH}{\mathfrak H}
+\newcommand{\sE}{\mathsf E}
+\newcommand{\X}{\mathsf X}
+\newcommand{\sF}{\mathsf F}
+\newcommand{\sR}{\mathsf R}
+
+\noindent
+Can the oscillation of a vacuum metric and the local size of its
+first derivatives control the frequency transfer along \emph{every}
+light ray? Such a bound would be useful both in comparing frames
+at a putative weak extension and in propagating high frequencies
+across a region preceding a possible spacelike first exit.
+We give a negative result in a range including the scale-invariant
+$L^4$ norm of the connection. The construction includes the
+vacuum constraints and uses a smooth solution on an entire fixed
+cylinder. Even the holonomy of a loop of two geodesics can escape
+every bounded set. The result concerns uniform estimates. It neither
+constructs a singular spacetime nor decides strong cosmic censorship.
+
+\section{The amplification theorem}
+
+Use $\eta=-\dd t^2+\dd z^2+|\dd x|^2$ on $\R^{1+1+2}$ and
+$Q_b=\{|t|\le b,\ |(z,x)|\le b\}$. Let $\om$ be any positive
+nondecreasing modulus on $(0,1]$ with $\om(r)/r\to\infty$.
+Use the supremum and the differences divided by $\om$ for $C^\om$.
+All component and operator norms are in the displayed chart.
+
+\begin{thm}\label{amp}
+For each fixed $b\ge 4$ there are smooth Lorentzian metrics $g_j$
+on neighborhoods of $Q_b$, with $\Ric(g_j)=0$, satisfying
+\begin{equation}\label{small}
+ \|g_j-\eta\|_{C^\om(Q_b)}
+ +\sup_{|t|\le b}\|\partial(g_j-\eta)(t)\|_{L^4(|(z,x)|\le b)}
+ \longrightarrow 0 .
+\end{equation}
+One can require convergence in $C^\alpha$ for all $\alpha<1$
+as well. There are future affinely parametrized null geodesic
+segments in the interior of $Q_3$ between $t=-1$ and $t=1$ with
+\[
+            \frac{\dot t_{\rm end}}{\dot t_{\rm start}}\longrightarrow\infty.
+\]
+The same endpoints are joined by timelike geodesics uniformly
+bounded away from the light cone in time parametrization.
+Parallel transport on the latter segments and its inverse are
+uniformly bounded. Consequently the parallel transport around
+the resulting closed loops has unbounded norm.
+\end{thm}
+
+Here $\dot t$ is uniformly comparable to the frequency measured
+by the unit normals to the time slices. The holonomy assertion
+survives any uniformly bounded change of frame with bounded
+inverse at the base point. The loops can also shrink to a point
+in a sequence with \eqref{small}. For a fixed dilation factor
+$s<1$ apply the theorem on $Q_{b/s}$, then use $g_j(\cdot/s)$.
+For the modulus assertion in this variant take the initial modulus
+$\om(sr)$ and bound differences at distances greater than $s$
+by the supremum. The factor in the slice norm is $s^{-1/4}$.
+Choose a diagonal sequence.
+
+We first design parallel null dusts of arbitrarily small
+integrated strength. We then realize each one by a family of
+exact vacuum metrics. For the latter step it is important that
+no smallness is required of the high derivatives of the prescribed
+dust, even relative to the duration of the experiment.
+
+\section{A moving transverse density}
+
+Set $u=(t-z)/\sqrt{2}$, $v=(t+z)/\sqrt{2}$ and consider
+\begin{equation}\label{pp}
+     m=-2\du\dv+|\dd x|^2+H(u,x)\du^2,\qquad
+      -\tfrac12\Delta_x H=\rho .
+\end{equation}
+Then $\Ric(m)=\rho\du^2$ and $\partial_v$ is parallel.
+The formulas below are on arbitrarily large fixed boxes.
+Write $e=(1,0)$, let $A\gg1$ and choose a nonnegative
+$\psi\in C^\infty_c(0,1)$ with $\int\psi^2=1$. Put
+\[
+   h=\delta A^{-2/3},\qquad
+   c''(u)=A\psi(u/h)^2 e,\qquad c|_{u\le0}=0 ,
+\]
+where $\delta\in(0,1/10)$ is fixed. We arrange
+\begin{equation}\label{force}
+   H(u,c(u))=0,\qquad \nabla_x H(u,c(u))=2c''(u).
+\end{equation}
+Then a null geodesic, with $u$ affine, is
+\[
+    x=c(u),\qquad v=\tfrac12\int_{-\infty}^u|c'(s)|^2\dd s .
+\]
+Indeed $x''=\nabla_x H/2$, and the null condition supplies the
+remaining equation. It starts at $u=-\sqrt{2}$ for $t=-1$.
+We have $v(h)\le\delta^3/2$, and for $u\ge h$ the transverse
+velocity is $\delta A^{1/3}e$. The end at $t=1$ has
+\[
+ u_f=h+\frac{\sqrt{2}-h-v(h)}{1+\delta^2 A^{2/3}/2},\qquad
+ x_f=c(h)+\delta A^{1/3}(u_f-h)e .
+\]
+Thus the frequency ratio is $1+\delta^2 A^{2/3}/2$.
+The straight chord in these coordinates is uniformly timelike
+in the flat metric for large $A$. Throughout $0\le u\le h$ its
+transverse distance from $c(u)$ is bounded below by
+$a_\delta A^{-1/3}$, $a_\delta>0$, since its transverse position
+there is $(1-O_\delta(A^{-2/3}))x_f$ and
+$|c(h)|\le\delta^2 A^{-1/3}$.
+
+\subsection{Making the derivative norm small}
+
+For $R\in(0,1/4)$, $L>1$, choose a smooth density in polar
+coordinates $q=r(\cos\vartheta,\sin\vartheta)$ by
+\[
+  P(q)=\frac{C_* A}{Lr}\,
+       \beta\left(\frac{\log(R/r)}{L}\right)^2
+       \gamma(\vartheta)^2 .
+\]
+Here $\beta$ is nonzero smooth with compact support in $(0,1)$,
+and $\gamma(\vartheta)=(1+\tfrac12\cos\vartheta)^{1/2}$.
+The first moment of $\gamma^2$ is a positive multiple of $e$.
+Take the positive constant $C_*$ so that
+$\pi^{-1}\int q|q|^{-2}P(q)\dd q=2Ae$. This works independently
+of $L,R$ since $\dd r/r$ becomes $-L$ times the new differential.
+Set
+\[
+ V(y)=-\frac1\pi\int \log\frac{|y-q|}{|q|}\,P(q)\dd q,\qquad
+ H=\psi(u/h)^2 V(x-c(u)),\qquad \rho=\psi(u/h)^2 P(x-c(u)).
+\]
+These are smooth, satisfy \eqref{pp}--\eqref{force}, and $\rho$
+has a smooth square root. Crucially,
+\[
+                \int_{\R^2} P^2\dx \le C A^2/L .
+\]
+The gain would be lost with only one transverse scale.
+
+On bounded sets, with $A$ fixed, uniformly in $L>1$,
+\[
+ |V|\le C A R(1+|\log R|),\quad
+ |\nabla V|\le C A,\qquad
+ |\nabla V(y)|\le C A R/|y|\quad (|y|>2R).
+\]
+For the gradient, on each dyadic annulus of radius $r$
+the integral of $|y-q|^{-1}$ is $O(r)$ uniformly in $y$.
+There are $O(1+L)$ annuli. The last estimate follows from the
+mass bound and the first from integrating along radii.
+In particular $H$ tends uniformly to zero as $R\to0$, is
+uniformly Lipschitz for fixed $A$, and $\partial H$ tends to zero
+in transverse $L^4$ uniformly in $u$. It tends uniformly to zero
+with its first derivatives on a fixed tube about the chord for
+fixed $A$ and sufficiently small $R$. For any family bounded in
+Lipschitz norm, uniform convergence to zero gives convergence
+in $C^\om$ by splitting at a fixed small distance.
+
+There is an additional useful feature of the angular distribution.
+For $|y|<R\e^{-L}$ the function $V$ is exactly $2Ay\cdot e$.
+Indeed the convergent logarithm expansion in $|y|/r$ has all
+angular modes above the first killed by integration against
+$\gamma^2$. Thus in a genuine tube about the distinguished ray
+the metric $m$ is flat. Explicitly, set
+\[
+  X=x-c(u),\qquad
+  V_*=v-c'(u)\cdot X-\tfrac12\int_{-\infty}^u |c'(s)|^2\dd s .
+\]
+Then $m=-2\du\dd V_*+|\dd X|^2$ there. The tube can be enlarged
+to the full transverse space wherever $u$ is outside $[0,h]$.
+
+\section{The vacuum approximation}
+
+Here is the precise local realization used below. A large box
+means a box containing the cylinder of interest and the larger
+fixed regions in the construction. Equivalently one can take $H$
+smooth on all of $\R^3$ and impose the smallness assumption
+only on a sufficiently large compact subset.
+
+\begin{thm}\label{reverse}
+Fix $b\ge4$. Suppose $H$ is smooth with sufficiently small
+$C^{1/2}$ norm on a large box depending only on $b$, and
+$-\Delta H/2=a^2/4$ for a smooth real $a=a(u,x)$.
+There exist smooth vacuum metrics on a neighborhood of $Q_b$
+of the form
+\begin{equation}\label{profile}
+  g_\lambda=m+\lambda M+\lambda a E_{ij}\cos(u/\lambda)
+                  \dd x^i\dd x^j+e_\lambda,\qquad
+  E=\operatorname{diag}(1,-1),
+\end{equation}
+where $M$ is smooth and fixed and
+$\|e_\lambda\|_\infty+\lambda\|\partial e_\lambda\|_\infty
+\le C\lambda^2$ for sufficiently small $\lambda>0$.
+Constants beyond the smallness threshold may depend on the full
+smooth background. For any preassigned finite $k$ the family
+may also be taken to converge to $m$ in $C^k$ on compact subsets
+of the open set where $a$ vanishes identically in a neighborhood.
+\end{thm}
+
+This is a special reverse high-frequency limit. Related general
+constructions include the characteristic work of Luk and
+Rodnianski \cite{LR} and the one-phase and multiphase constructions
+of Touati \cite{T1,T2,T3}. In particular the smallness conditions
+on high norms in \cite[Section 2]{T1} and
+\cite[Sections 1.5--1.6]{T3} are significant for this application.
+We give the argument in the parallel-ray geometry, on a prescribed
+finite region, including the solution of the constraints.
+No general reverse limit with large data is asserted.
+
+\begin{proof}[Proof of Theorem~\ref{amp} given Theorem~\ref{reverse}]
+For each fixed $A$, choose $L$ sufficiently large, $R$ sufficiently
+small and then $\lambda$ sufficiently small. In \eqref{profile}
+the leading oscillatory derivative has size at most $C|a|$.
+The fourth power of its spatial integral norm is bounded by
+$C_b A^2/L$ uniformly in $t$, by using $(u,x)$ on each slice.
+The estimates for $H$ and the Lipschitz observation above give
+\eqref{small} to any prescribed accuracy. The same choice works
+for any finite list of H\"older exponents.
+
+For fixed background the Christoffel symbols have the form
+$\G(m)+B(u,v,x)\sin(u/\lambda)+O(\lambda)$ with smooth $B$.
+Start null geodesics from the prescribed point with null initial
+velocities converging to the ones just used. On any compact tube
+in position and velocity about the limiting geodesic with
+$\dot u>1/2$, accelerations are bounded. The integral in affine
+parameter of the oscillatory force is $O(\lambda)$ uniformly up
+to first exit, by integrating the cosine derivative divided by
+$\dot u$. Comparison with the smooth limiting system and Gronwall's
+inequality on a slightly extended segment give uniform convergence
+of positions and velocities, including at intersection with $t=1$.
+
+On a tube around the chord the oscillatory coefficient vanishes.
+For fixed $A$, the Christoffel symbols there can thus be made
+arbitrarily small by the same successive choices. To obtain the
+timelike geodesic use affine parameter in $[0,1]$ and initial
+velocities in a sufficiently small closed ball about the chord
+velocity. The paths stay in that tube and the endpoint map differs
+from the flat affine endpoint map by a uniformly arbitrarily small
+amount. Brouwer's fixed point theorem (subtract the endpoint error
+from the desired displacement) gives the required endpoint, also
+for the slightly perturbed null segment. Parallel transport and its
+inverse on this timelike path have uniformly bounded norm by the
+integrable coefficient estimate. Parallel transport on the null
+segment carries its initial velocity to its final one. This gives
+the holonomy assertion and a diagonal sequence proves the result.
+\end{proof}
+
+\section{An all-orders construction on a box}
+
+We prove Theorem~\ref{reverse}. First use the exact ansatz for an
+\emph{approximate} solution
+\begin{equation}\label{aff}
+  \wt g=-2\du\dv+F\du^2+2b_i\du\dd x^i+G_{ij}\dd x^i\dd x^j .
+\end{equation}
+In subscripts $i,j$ run over the two transverse coordinates when
+used as spatial indices. Expand around $(H,0,I)$ in positive
+integer powers of $\lambda$ with profiles $(F_j,b_j,D_j)$ smooth
+in $(u,v,x)$, polynomial in $v$, and trigonometric polynomials in
+$\theta=u/\lambda$. Thus $\partial_u$ on spacetime is
+$\partial_u+\lambda^{-1}\dtheta$ on profiles. A prime is
+$\partial_v$, a dot on a profile is $\dtheta$, bars denote
+averages in $\theta$, and $^\circ$ denotes the zero-mean part.
+Write $T_j=\tr D_j$ for the Euclidean trace.
+
+\begin{lem}\label{formal}
+The profiles can be chosen to solve the vacuum equations to all
+formal orders, with $D_1^\circ=a E\cos\theta$. One may prescribe
+$F_1^\circ$ freely on any given smooth graph $v=f(u,x)$, with
+trigonometric polynomial data of mean zero there.
+\end{lem}
+
+\subsection{Ricci identities and order counting}
+
+Write $P=2\Ric$. For a slow variation $(f_0,b,D)$ about $(H,0,I)$
+the linearization $P_*$ is as follows, writing $T=\tr D$, and
+using Euclidean operators in $x$ only for $\Delta,d,\Div$:
+\begin{align}
+ P_{*vv}&=-T'',\qquad
+ P_{*vi}=(\Div D-b'-dT)'_i,\nonumber\\
+ P_{*vu}&=(\Div b-f_0'-\partial_u T)',\nonumber\\
+ P_{*ij}&=(\Div\Div D-\Delta T)\delta_{ij}
+       -\partial_i b'_j-\partial_j b'_i
+       +2\partial_u D'_{ij}+H D''_{ij},\label{lin}\\
+ P_{*ui}&=\partial_u(\Div D+b'-dT)_i
+       +\partial_i(\Div b-f_0')-\Delta b_i+H b_i''
+       +D'_{ik}H_k-\tfrac12 H_i T',\nonumber\\
+ P_{*uu}&=2\partial_u\Div b-\Delta f_0+H f_0''-\partial_u^2T
+       +\Div(D\,dH)+b'\cdot dH
+       -\tfrac12(H_u T'+dH\cdot dT).\nonumber
+\end{align}
+To obtain these formulas, the only nonzero background symbols
+up to symmetry are
+$\G^v_{uu}=-H_u/2$, $\G^v_{ui}=\G^i_{uu}=-H_i/2$.
+For a variation $k$ add to the flat second derivative expression
+for $P$ with coefficients $m^{-1}$ the terms
+\[
+ -2\partial_\alpha(m^{\alpha\beta} k_{\beta\rho}
+                         \G^\rho_{\mu\nu})
+ +\G^\alpha_{\mu\nu}\partial_\alpha T
+ -2\G^\beta_{\mu\alpha}\delta\G^\alpha_{\nu\beta}
+ -2\G^\beta_{\nu\alpha}\delta\G^\alpha_{\mu\beta}.
+\]
+Here $\partial_\alpha m^{\alpha\beta}=0$. The purely transverse
+second derivatives of $D$ in the $ij$ equation simplify by
+the two-dimensional Ricci identity.
+
+We give some details of the dependence of each coefficient, to
+account in particular for the mean equations. The inverse of
+\eqref{aff} has $\wt g^{u\mu}=-\delta^\mu_v$,
+$\wt g^{ij}=G^{ij}$, $\wt g^{vi}=G^{ij}b_j$ and
+$\wt g^{vv}=-F+b_iG^{ij}b_j$. For counting, assign $u,v,x$
+weights $1,-1,0$ for lower indices. Thus $F,b,G^{\pm1}$ have
+weights $2,1,0$. Every monomial in $P_{\mu\nu}$ has exactly two
+derivatives and has the indicated output weight. This follows
+by contracting the coordinate formulas with this inverse.
+In particular
+\begin{itemize}
+\item $P_{vv},P_{vi}$ have no $u$ derivative.
+\item A term with a $u$ derivative in $P_{vu},P_{ij}$ has a
+$v$ derivative and only $G$ factors.
+\item A term with a $u$ derivative in $P_{ui}$ has at most one
+$b$, no $F$, and no second $u$ derivative.
+\item In $P_{uu}$ the terms with two $u$ derivatives are exactly
+\begin{equation}\label{fast}
+ -\tr(G^{-1}\partial_u^2G)
+ +\tfrac12\tr(G^{-1}\partial_u G\, G^{-1}\partial_u G).
+\end{equation}
+Indeed they use only $G$ and can be read off with $G=G(u)$ and
+$F=b=0$, using $\G^i_{uj}=(G^{-1}\partial_u G)^i{}_j/2$.
+\end{itemize}
+The linear occurrence of $F_{uv}$ in $P_{uu}$ cancels, as is
+also seen in \eqref{lin}. The coefficient of this derivative can
+only use $G^{\pm1}$ by weight, and vanishes for every constant
+positive definite $G$ by a linear transverse change of frame.
+These rules apply to the fully nonlinear equations.
+
+\subsection{Fast equations}
+
+At order $-1$ the equation is $\ddot T_1=0$. Take
+$D_1^\circ=aE\cos\theta$. At order zero the $ij$ and $vu$
+equations hold since $(D_1^\circ)'=0$. Solve
+\[
+          (b_1^\circ)'=-\Div D_1^\circ
+\]
+from the $ui$ equation. The $vv,vi$ equations already hold.
+At this order $P_{uu}$ is
+\[
+ -\Delta H-\ddot T_2+2\Div\dot b_1+
+ \tr(D_1\ddot D_1)+\tfrac12|\dot D_1|^2 .
+\]
+The mean is $-\Delta H-a^2/2=0$. The oscillatory equation
+determines $T_2^\circ$ once $\bar D_1$ is chosen.
+
+Here and below primitives in $v$ may have smooth integration
+constants in $(u,x,\theta)$. A $\theta$ primitive on the
+zero-mean space always means the unique one in that space.
+
+Fix $j\ge1$. We explain how to solve the equations at order $j$
+while completing the previous order. The data already chosen are
+all profiles through $j-1$, and $D_j^\circ,b_j^\circ$.
+The lower equations hold, except that $T_{j+1}^\circ$ must still
+be set in the oscillatory $uu$ equation at $j-1$. Temporarily
+give arbitrary values to the slow means at order $j$.
+\begin{enumerate}
+\item The coefficient of $\lambda^{j-1}$ in $P_{uu}$ determines
+$T_{j+1}^\circ$ via $-\ddot T_{j+1}$. The only still free mean at
+order $j$ affecting this coefficient is $\bar D_j$, via
+$\tr(\bar D_j\ddot D_1)$, of mean zero. In particular no
+$F_j^\circ$ is needed. This follows from \eqref{fast} and
+the absence of a linear $u$ derivative of $F$ in \eqref{lin}.
+\item Solve the oscillatory $vu$ equation at $j$ for
+$(F_j^\circ)''$ with coefficient $-1$. Its only higher profile
+is $-\dot T_{j+1}'$. All $u$ derivatives in it use $G$ only.
+The two integration functions are free, so the prescription
+in Lemma~\ref{formal} is possible.
+\item Solve the oscillatory transverse trace-free equation at
+$j$ for $(D_{j+1}^\circ)^{\tf}$ by $2\partial_v\dtheta$.
+The only occurrence of profiles at $j+1$ is the indicated
+operator. There is no dependence on $\bar F_j$ or $\bar b_j$,
+by the counting rules and \eqref{lin}.
+\item Solve the oscillatory $ui$ equation at $j$ for
+$b_{j+1}^\circ$ by $\partial_v\dtheta$. The other terms at
+$j+1$ use $\Div\dot D_{j+1}-d\dot T_{j+1}$. The only possible
+occurrence of $F_j$ is the linear $-\partial_i F_j'$, whose
+oscillatory part is known.
+\item The oscillatory $uu$ equation at $j$ can be killed
+temporarily by $T_{j+2}^\circ$ for any choice of $\bar D_{j+1}$.
+Its mean is independent of that choice by the first step with
+$j$ increased by one.
+\end{enumerate}
+All right sides have the prescribed polynomial form.
+
+For clarity, the remaining oscillatory equations are automatic.
+Let $S$ be the coefficient of order $j$ in $P$. All lower orders
+vanish. In the contracted Bianchi identity at order $j-1$,
+\[
+         \dtheta(S_{v\nu}+\tfrac12\delta^u_\nu\tr_m S)=0 .
+\]
+It follows that $S_{vv},S_{vi},\tr_{\R^2}S_{ij}$ are independent
+of $\theta$. Thus all of $S$ is slow. Averaging the next Bianchi
+identity gives
+\begin{equation}\label{bi}
+          \nabla_m^\mu S_{\mu\nu}-\tfrac12\partial_\nu\tr_m S=0 .
+\end{equation}
+Indeed fast derivatives of the next coefficient have zero
+average, as do the terms from the connection linear in the
+fast derivative of the first profile times the slow $S$.
+This argument applies for \emph{each} trial choice of means, with
+the fast equations resolved as above.
+
+\subsection{Slow equations}
+
+In every component except $uu$ the mean at order $j$ has the form
+\begin{equation}\label{means}
+       S_{\mu\nu}=(P_*)_{\mu\nu}(\bar F_j,\bar b_j,\bar D_j)
+                      +\text{known terms}.
+\end{equation}
+Indeed terms with no fast derivative give only the ordinary
+linearization in the unknown means. With one fast derivative,
+orders add to $j+1$. Terms linear in the $(j+1)$st profile
+average to zero. Products using an order $j$ mean against a
+first-order oscillatory derivative also average to zero.
+At most $D_j^\circ,b_j^\circ$ are needed in these products,
+by the rules on $u$ derivatives. In particular the choice of
+$F_j^\circ$ made after provisionally selecting $\bar D_j$ does
+not change the known terms.
+
+We solve \eqref{means} on a transverse disk, taking functions
+smooth up to its boundary. Suppress bars and the subscript $j$
+in the unknowns and put $D=T I/2+U$ with $\tr U=0$.
+\begin{enumerate}
+\item Solve $S_{vv}=0$ for $T''$, taking $T'(0)=0$ and leaving
+$T(0)$ free. Here and in this construction $0$ is the value of
+$v$. The equation $S_{vi}=0$ prescribes
+$b''=\Div U'-dT'/2+\text{known terms}$.
+\item Differentiate $S_{ij}^{\tf}=0$ in $v$ and insert this
+formula. Use
+\[
+  (\mathcal K b)_{ij}=\partial_i b_j+\partial_j b_i-
+                    \delta_{ij}\Div b,\qquad
+  \mathcal K\Div U=\Delta U
+\]
+for trace-free symmetric two-tensors. This gives
+\[
+     (2\partial_u\partial_v+H\partial_v^2-\Delta)U'
+                     =\text{known terms}.
+\]
+Solve for a polynomial in $v$ by descending powers, starting at
+the degree of the right side. At every step only a transverse
+Poisson equation remains. Take $U(0)=0$.
+\item Set $b'(0)$ to kill $S_{ij}^{\tf}(0)$. The operator
+$\mathcal K$ is onto on the disk by solving a Poisson equation
+for a trace-free tensor and taking its divergence. Now solve
+the trace equation at zero for $T(0)$, with operator $-\Delta$.
+All these Poisson problems admit smooth solutions depending
+smoothly on $u$, for instance by zero Dirichlet conditions.
+\item Integrate $S_{vu}=0$ for $F''$. Equation \eqref{bi} with
+$\nu=v$ gives $\partial_v\tr_{\R^2} S_{ij}=0$, so the full
+transverse equations hold. With $\nu=i$ it now gives
+$\partial_v S_{ui}=0$. Choose $F'(0)=\Div b(0)$ and solve
+$S_{ui}(0)=0$ for $b(0)$ by $-\Delta$. These integration
+functions have not entered the previous mean equations.
+\end{enumerate}
+
+Only the mean $S_{uu}$ remains and \eqref{bi} gives $S_{uu}'=0$.
+Increasing $\bar F_j$ by a function $k(u,x)$ independent of $v$
+does not change any of the fast solutions required through
+$D_{j+1}^\circ,b_{j+1}^\circ$. It changes the mean $S_{uu}$ by
+exactly $-\Delta k$. To see this, the terms without fast derivatives
+are governed by \eqref{lin}, the terms with one fast derivative
+against $k$ have zero mean, and \eqref{fast} is independent of
+$F$. Thus a final Poisson problem makes $S_{uu}(0)=0$.
+This completes the induction and proves Lemma~\ref{formal}.
+In particular the temporary choice of $T_{j+2}^\circ$ may be
+repeated at the next step without changing the solved means.
+
+For each fixed $N$, truncating sufficiently far gives a smooth
+Lorentzian metric \eqref{aff} on the fixed compact region with
+\begin{equation}\label{res}
+                 \|\Ric(\wt g)\|_{C^N}\le C_N\lambda^N .
+\end{equation}
+Each ordinary derivative costs at most one inverse power of
+$\lambda$, including in Taylor remainders of the inverse metric.
+The first profiles can be held fixed as $N$ increases.
+
+\section{Vacuum Cauchy data with a high order error bound}
+
+\subsection{A slice and its mean curvature}
+
+Use a fixed large smooth ball in $(u,x)$ and take a graph
+$v=f(u,x)$ close in $C^{1,1/2}$ to $v=-u-c$, for a constant
+$c>0$ putting the graph below $Q_b$. The induced volume density for
+$m$ is $\sqrt{D}$ with $D=H-2f_u-|d_x f|^2$. Solve
+\begin{equation}\label{maximal}
+ \partial_u(D^{-1/2})+\Div_x(D^{-1/2}d_x f)=0
+\end{equation}
+with the flat graph's boundary values. This is the first variation
+of volume, hence gives zero mean curvature. The linearization at
+the flat solution in $f$ is
+$2^{-3/2}\partial_u^2+2^{-1/2}\Delta_x$.
+The Dirichlet inverse on a divergence maps $C^{1/2}$ vector fields
+to $C^{1,1/2}$ by the usual boundary Schauder estimate. Thus the
+implicit function theorem gives the required graph for $H$
+sufficiently small in $C^{1/2}$ alone. It is smooth by elliptic
+regularity. The graph, ball and larger region on which profiles
+are made can be fixed with plenty of margin. For example choose
+the flat time of the graph $-3b$, allow small $C^1$ errors, and
+use a ball of radius $100b$ with center on the flat time axis
+in the flat induced coordinates. The profiles can be made on a
+larger product box extending well beyond this ball. For prescribing
+a free integration function on a graph it suffices to work on
+a slightly smaller ball and to extend by cutoff.
+
+Let $n$ be the future $m$-unit normal there. Denote the first
+oscillatory metric profile by $k$. It satisfies
+$\tr_m k=0$ and $k(\partial_v,\cdot)=0$. The leading oscillation
+of the trace of the second fundamental form is, up to sign,
+\[
+ (m^{\alpha\beta}+n^\alpha n^\beta)n^\gamma
+ \left(\partial_\alpha u\,\dot k_{\beta\gamma}
+       -\tfrac12\partial_\gamma u\,\dot k_{\alpha\beta}\right)
+                 =\tfrac12 n(u)\dot k(n,n).
+\]
+This is the connection term in the second fundamental form of
+a fixed graph. Since $n(u)\ne0$, choose $F_1^\circ$ on the graph
+to make $k(n,n)=0$. One fixes the integration function in
+$F_1^\circ$ after $b_1^\circ$ is specified.
+Consequently the induced data $(h,K)$ of $\wt g$ on the ball
+satisfy
+\begin{equation}\label{slice}
+ \|h-h_0\|_\infty=O(\lambda),\quad
+ \|\partial h\|_\infty+\|K\|_\infty=O(1),\quad
+ \|\tau\|_\infty=O(\lambda),\qquad \tau=\tr_h K ,
+\end{equation}
+where $h_0$ is the smooth induced metric of $m$. All fixed higher
+norms grow at most polynomially in $\lambda^{-1}$, with exponents
+depending only on the derivative order. The constraint errors
+are arbitrarily small powers of $\lambda$ in any prescribed finite
+number of derivatives by \eqref{res} and Gauss--Codazzi.
+
+\subsection{Uniform inversion on the ball}
+
+We record details as a high norm inverse bound exponential in the
+frequency could invalidate the argument. Use the three-dimensional
+conformal method with zero boundary values for $\phi-1,W$.
+Set $\sigma=K-\tau h/3$ and
+$\mathcal L_h W=\mathcal L_W h-(2/3)(\Div_h W)h$, using the Lie
+derivative on the right. Seek the data
+\[
+        h_*=\phi^4 h,\qquad
+        K_*=\phi^{-2}(\sigma+\mathcal L_hW)+\tau h_*/3 .
+\]
+With $R_h$ the scalar curvature, the equations are
+\begin{align}
+ -8\Delta_h\phi+R_h\phi-|\sigma+\mathcal L_h W|_h^2\phi^{-7}
+                     +\tfrac23\tau^2\phi^5&=0,\label{scalar}\\
+ \Div_h(\sigma+\mathcal L_h W)-\tfrac23\phi^6 d\tau&=0 .
+ \label{vector}
+\end{align}
+In particular $R_h=|\sigma|_h^2-2\tau^2/3+\text{error}$ is
+uniformly bounded. Use $X=W^{1,4}_0$, $Y=W^{-1,4}$ on the ball,
+with ordinary smooth coordinates and the analogous vector spaces.
+
+The two diagonal operators in the derivative at $(1,0)$
+are uniformly invertible $X\to Y$. For the scalar equation
+the potential is $8|\sigma|_h^2+8\tau^2/3+\text{error}$, giving
+uniform coercivity in $H^1_0$. For the vector equation the
+negative of the weak form has energy
+$\tfrac12\int|\mathcal L_h W|_h^2\dvol_h$.
+In flat induced coordinates the principal first derivative
+operator is a small $L^\infty$ perturbation of the flat conformal
+Killing operator, elliptic by its symbol. Extending fields by zero
+and using Plancherel gives
+\[
+       \|\partial W\|_2\le C(\|\mathcal L_h W\|_2+\|W\|_2).
+\]
+If uniform coercivity failed on a sequence tending to zero
+wavelength, take a weak $H^1_0$, strong $L^2$ limit of normalized
+fields. By \eqref{slice}, the connection coefficients converge
+weak star in $L^\infty$ to those of $h_0$ and the limit is a
+nonzero conformal Killing field of $h_0$ with zero boundary data.
+Extend it by zero with a smooth extension of $h_0$. The weak
+equation still holds and elliptic regularity gives smoothness.
+Such a field vanishing on an open set is zero. Indeed with
+$\mathcal L_W h_0=2q h_0$, commuting derivatives expresses
+$\nabla^2 W$ linearly in curvature times $W$ and $dq$, and
+$\nabla^2 q=-\mathcal L_W\operatorname{Schouten}(h_0)$ by
+differentiating the conformal change of the Schouten tensor.
+This is a closed homogeneous linear system along curves for
+$(W,\nabla W,q,dq)$. The contradiction gives uniform coercivity.
+
+To upgrade the resulting $H^1_0$ estimates, use the constant
+coefficient Dirichlet $W^{1,4}$ estimate on a divergence for the
+flat Laplacian and the flat vector operator
+$\Delta+\nabla\Div/3$. The principal divergence terms differing
+from the flat ones are absorbed by the $C^0$ smallness of
+$h-\mathrm{flat}$, fixed at the outset. In the weak forms every
+lower term is a divergence of a bounded coefficient times the
+unknown or a bounded coefficient times the unknown and its first
+derivatives. Their $Y$ norms are bounded by the $H^1$ norm
+since $H^1\subset L^4$ and $L^2\subset Y$ in dimension three.
+These estimates first apply for smooth data, and then by density.
+Metric volume factors or smooth pointwise identifications with
+dual variables in the weak equations have uniformly bounded
+$W^{1,\infty}$ multipliers.
+
+The derivative of \eqref{scalar} in $W$ is uniformly bounded
+$X\to Y$. The other off-diagonal term is $O(\lambda)$ in the same
+norm by $\psi\,d\tau=d(\psi\tau)-\tau d\psi$.
+Block elimination thus gives a uniform inverse. On a fixed small
+$X$ ball the second derivatives of the nonlinear maps are bounded
+into $Y$ by the same product rule, $X\subset C^0$, and
+$L^4 L^4\subset L^2$ for pointwise products. Contraction with
+the inverse gives a solution with $X$ error bounded by a constant
+times the constraint residual, keeping $\phi>0$.
+
+For any fixed integers $s,M$ this yields smooth vacuum data with
+\begin{equation}\label{data}
+           \|(h_*-h,K_*-K)\|_{C^s}\le C_{s,M}\lambda^M
+\end{equation}
+by taking the expansion sufficiently long. In detail, subtract
+the equations at $(1,0)$. The vector Dirichlet equation in
+nondivergence form gives $W^{2,4}$ for $W$ first, with polynomial
+loss times the small errors, as its right side beyond the residual
+uses only $\phi^6-1$, $d\tau$ and lower terms in $W$.
+Thus $\mathcal L_hW$ is small in $L^\infty$ and the scalar equation
+gives the same upgrade for $\phi-1$. For the second derivative
+estimates use the same absorption of the top coefficient against
+the flat Dirichlet $W^{2,4}$ estimate. Each further $W^{r+2,4}$
+estimate follows from the flat estimate at that order with
+differentiated coefficient errors of lower unknown order, or by
+tangential differentiation and solving for the second normal
+derivative in boundary charts. For a fixed finite target one may
+instead use the flat $W^{2,4}$ estimate in each fixed boundary
+chart with tangential derivatives and the same smallness threshold.
+All lower losses at each step are polynomial by \eqref{slice}
+and the product estimates. Smoothness for each fixed wavelength
+then follows by ordinary elliptic regularity.
+
+\section{Correcting the spacetime solution}
+
+\subsection{The equation for the exceptional component}
+
+For a coordinate metric write $\G^\beta(g)=g^{ac}\G^\beta_{ac}(g)$.
+Take the prescribed source $J^\beta=\G^\beta(\wt g)$ and solve
+\begin{equation}\label{red}
+  2R_{\mu\nu}(g)=g_{\nu\beta}\partial_\mu C^\beta
+                   +g_{\mu\beta}\partial_\nu C^\beta,\qquad
+                   C^\beta=\G^\beta(g)-J^\beta .
+\end{equation}
+The distinction between partial and covariant differentiation
+here adds only terms homogeneous in $C$. The principal operator
+of the system is the scalar wave operator on each component.
+
+For any constant vector $V$ in the original coordinates, let
+$g_{VV}=g(V,V)$ and $g_{Vb}=g(V,\partial_b)$. The exact identity is
+\begin{align}
+ 2R_{VV}={}&-g^{ac}\partial_{ac}g_{VV}
+    +\G^\alpha(g)\partial_\alpha g_{VV}
+    +2g_{Vb}\partial_V\G^b(g)\nonumber\\
+   &-2g_{Vb}\G^b_{ac}(g)\partial_V g^{ac}
+         +2g_{bd}\nabla^a V^b\nabla_a V^d .\label{constant}
+\end{align}
+Indeed commuting the coordinate connection coefficients in
+$\nabla^a\nabla_a V^b$ gives
+$\partial_V\G^b-(\partial_V g^{ac})\G^b_{ac}-R^b{}_c V^c$.
+Apply the scalar wave operator to $g_{VV}$.
+In \eqref{red} the differentiated contracted symbol in
+\eqref{constant} is therefore replaced by $\partial_V J^b$.
+
+Write $O_s(\lambda^p)$ for bounds $C_k\lambda^{p-k}$ on
+all derivatives of order $0\le k\le s$, in supremum norm.
+For arbitrarily large fixed $s$ the approximate solution satisfies
+\begin{gather}
+ \partial\wt g=O_s(1),\quad \partial_v\wt g=O_s(\lambda),
+ \qquad \partial_{ac}\wt g=O_s(1)\quad ((a,c)\ne(u,u)),\nonumber\\
+ \partial_u^2\wt g=O_s(\lambda^{-1}),\qquad
+          J,\ \partial_v J=O_s(\lambda),\qquad
+          \partial J=O_s(1).\label{coeff}
+\end{gather}
+The background contracted symbols vanish. The fast term of order
+zero in them vanishes because the first oscillation has zero trace
+and zero $v$ slots. A $v$ derivative preserves this order.
+Moreover $\wt g_{v\mu}=-\delta^u_\mu$ exactly.
+
+Use $w=g-\wt g$. In the subtracted equations the only unbounded
+second derivative of the approximate solution is multiplied by
+\begin{equation}\label{inverse}
+        g^{uu}-\wt g^{uu}=-w_{vv}+O(|w|^2).
+\end{equation}
+The key point is to use the equation for $w_{vv}/\lambda$ as
+well. For $V=\partial_v$, the products in the second line of
+\eqref{constant} each have two first derivative factors of the form
+$\partial_v g_{ab}$ or $\partial_a g_{vb}$ times smooth functions
+of $g$, since
+$2g_{vb}\G^b_{ac}=\partial_a g_{vc}+\partial_c g_{va}
+-\partial_v g_{ac}$. These factors are all $O_s(\lambda)$ on
+$\wt g$. So is the undifferentiated contracted symbol, while
+$\partial g_{vv}$ vanishes on $\wt g$. The term with differentiated
+source uses only $\partial_v J$ and there is no second derivative
+error from the principal coefficient in this component. Thus
+division of this equation by $\lambda$ leaves bounded linear
+coefficients.
+
+\subsection{Data, energy and gauge propagation}
+
+Use the vacuum data from \eqref{data}, prescribing lapse and
+shift on the graph to equal those of $\wt g$, and determine the
+remaining normal derivatives by $C=0$. This is an algebraic,
+uniformly invertible prescription. In coordinates straightening
+the graph, the normal derivative of the spatial metric follows
+from $K_*$ and the shift. The four gauge equations solve for the
+other four derivatives since the graph is spacelike. For instance
+at a point in adapted orthonormal coordinates the contracted
+symbols with lower index have derivative terms
+$-\partial_0 g_{0i}$ and
+$-(\partial_0 g_{00}+\sum_i\partial_0 g_{ii})/2$,
+respectively, besides tangential derivatives.
+The same prescription with the uncorrected data recovers the
+first jet of $\wt g$. Hence the differences, including first
+derivatives, are small to arbitrarily high power in a fixed finite
+number of tangential derivatives.
+
+For detail on the time of existence, use $y=(z,x)$ and
+$s=t-t_*(y)$ with $t_*$ the time of the graph. Keep the unknown
+components in the original $(u,v,x)$ basis as scalar functions.
+This fixed change of independent variables is close to a time
+translation in first derivatives and adds smooth bounded
+lower coefficients. Take time sections $B_s$ of a shrinking
+cylinder, for example radius $40b-3s$ in $y$,
+$0\le s\le 5b$. The graph contains its base and its interior
+covers $Q_b$, with a margin (one can use a larger initial ball).
+Under a small $C^0$ bootstrap the lateral flux is outgoing.
+Set
+\[
+ Y=(w,w_{vv}/\lambda),\qquad
+ E(s)=\sum_{|\beta|\le l}\lambda^{|\beta|}
+ \|\partial_y^\beta(Y,\partial_{s,y}Y)\|_{L^2(B_s)},\qquad l=6 .
+\]
+The redundant component is just a weighted estimate on the same
+solution. For $E\le\lambda^5$ the rescaled Sobolev inequality
+bounds the scaled spatial derivatives of $(Y,\partial Y)$
+through order $l-2$ in supremum norm by $C\lambda^{-3/2}E$.
+The product inequality in the scaled $H^l$ norm has the same
+$\lambda^{-3/2}$ loss for a pair of unknowns, by extension on
+the uniformly regular balls and rescaling.
+
+After subtraction, solve both systems for $\partial_s^2 Y$.
+They have the same strictly hyperbolic principal coefficients.
+For every preassigned large $M$ the lower terms have scaled
+$H^l$ norm bounded by
+\begin{equation}\label{rhs}
+                     C(E+\lambda^M).
+\end{equation}
+Indeed \eqref{coeff}--\eqref{inverse} and the calculation for
+$V=\partial_v$ give this for the linear terms. For terms at
+least quadratic in $(w,\partial w)$ one can lose a single
+$\lambda^{-1}$ from either the approximate second derivative
+or the extra weight, never both in one component. The product
+bound $C\lambda^{-5/2}E^2$ suffices. Smooth functions of the
+metric obey these estimates by the same product rule, using
+the small supremum error. Take \eqref{res} sufficiently strong
+also after division by $\lambda$.
+
+For clarity, commuting $\lambda^{|\beta|}\partial_y^\beta$
+through the normalized principal coefficients costs at most
+$CE$ as well. For approximate coefficients a scaled derivative
+of positive order is $O(\lambda)$, compensating one extra
+derivative on $Y$ when at least one derivative hits a coefficient.
+For the difference coefficients the scaled $H^l$ norm is $O(E)$.
+Terms with one through $l-2$ derivatives there use the same
+supremum estimate, and terms with more derivatives use $L^2$
+there and a low derivative in supremum norm on the other factor.
+After normalization there are only spatial derivatives of
+$\partial_{s,y}Y$ in these commutators. The first derivatives
+of the principal coefficients are bounded without weights.
+The ordinary wave energy identity on the shrinking balls,
+including the $L^2$ norm of $Y$, therefore gives
+\[
+ E(s)\le C E(0)+C\int_0^s(E(\sigma)+\lambda^M)\dd\sigma .
+\]
+There is no frequency dependence in $C$. Taking $E(0)\le\lambda^M$
+and $M$ sufficiently large closes the bootstrap by Gronwall.
+Smooth local existence and continuation for a strictly hyperbolic
+quasilinear wave system give existence throughout. Equivalently,
+one uses slightly larger shrinking regions and ordinary local
+continuation on compact subsets. For each fixed $\lambda$ the
+bounds control an unweighted continuation norm and all higher
+orders persist by differentiation.
+
+By the constraints and $C=0$ initially the normal derivative of
+$C$ vanishes. Indeed the normal components of the Einstein tensor
+in \eqref{red} give the four normal derivatives with invertible
+diagonal factors in an adapted orthonormal frame. Contracted
+Bianchi then gives a homogeneous linear wave system for $C$
+with smooth coefficients, so $C=0$ on the whole domain.
+We have obtained an exact vacuum solution agreeing with
+\eqref{aff} to $O(\lambda^2)$ in $C^1$, or to any fixed higher
+accuracy in that norm.
+
+\subsection{Removing the longitudinal oscillations}
+
+A final coordinate change is important for the derivative norm.
+The coefficients of the oscillatory $u$ slots in the first
+profile can be very large compared with $a$. Let $k$ be that
+oscillatory profile. Use the pullback by
+$X\mapsto X+\lambda^2 Z(X,u/\lambda)$ in the original coordinates
+on a slightly smaller set. The order $\lambda$ addition is
+$\du\otimes m(\dot Z,\cdot)+m(\dot Z,\cdot)\otimes\du$.
+Choose the periodic primitive with
+\[
+                m(\dot Z,\cdot)=-k_{ui}\dd x^i-k_{uu}\du/2.
+\]
+The map is $C^1$ close to the identity. Taylor expansion, including
+the $O(\lambda)$ shift in phase, gives exactly \eqref{profile}
+with the required derivative bound. This completes the proof
+of \eqref{profile}.
+
+For the last assertion of Theorem~\ref{reverse}, choose the
+oscillatory integration constants to vanish wherever $a$ vanishes
+locally. This is possible at the first step, including the condition
+on the graph since the oscillatory $b_1,D_1$ vanish there. Each
+successive oscillatory right side is zero on that open set by
+induction. No transverse elliptic inversion is used for these
+oscillatory equations. Only smooth means remain there, and $Z$
+vanishes. The exact solution can be taken to agree with the
+approximation to $O(\lambda^2)$ in $C^k$ by taking $l>k+3$
+in the energy argument and $M$ sufficiently large. Time derivatives
+follow recursively from the normalized equations with at most
+fixed polynomial losses. This proves the remaining assertion.
+
+\section{Scope}
+
+In particular a connection small in spacetime $L^4$, even small
+in the stronger uniform slice norm here, cannot give a uniform
+bound for all light rays combined with a modulus arbitrarily
+close to Lipschitz. One may take for instance
+$\om(r)=r\log\log(\e^{\e}/r)$ near zero. This does not contradict
+a continuation theorem using additional smooth data on a bottom
+slice. There is no uniform high derivative bound there in our
+construction. The examples are local and smooth, with no
+hypothesis of symmetry used in a proposed extension. No global
+asymptotically flat realization is needed for this failure of
+a local estimate.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{LR} J. Luk and I. Rodnianski,
+\emph{High-frequency limits and null dust shell solutions in
+general relativity},
+\href{https://arxiv.org/abs/2009.08968}{arXiv:2009.08968}.
+\bibitem{T1} A. Touati, \emph{Geometric optics approximation for
+the Einstein vacuum equations},
+\href{https://arxiv.org/abs/2206.12318}{arXiv:2206.12318}.
+\bibitem{T2} A. Touati, \emph{High-frequency solutions to the
+constraint equations},
+\href{https://arxiv.org/abs/2206.13062}{arXiv:2206.13062}.
+\bibitem{T3} A. Touati, \emph{The reverse Burnett conjecture for
+null dusts},
+\href{https://arxiv.org/abs/2402.17530}{arXiv:2402.17530}.
+\end{thebibliography}
+\end{document}
