@@ -57,7 +57,7 @@ theorem transverseAngleLinks_factor (α : Fin 4) (e₀ : ℝ) (he : 0<e₀)
     push_cast
     field_simp [he.ne']
 
-theorem boundaryCharacter_star_neg (k x : ι → ℝ) [Fintype ι] :
+theorem boundaryCharacter_star_neg {ι : Type*} [Fintype ι] (k x : ι → ℝ) :
     star (boundaryCharacter k x)=boundaryCharacter (-k) x := by
   unfold boundaryCharacter
   change (starRingEnd ℂ) (Complex.exp _) = _
