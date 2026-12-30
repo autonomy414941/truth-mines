@@ -89,7 +89,7 @@ private theorem staggeredEta_adjacent (hIso : ∀ i j,L i=L j)
   all_goals simp [staggeredEta,adjacentEtaRatio,siteParity,Finset.sum_filter,
     Fin.sum_univ_four,isotropicSiteEquiv_val,Equiv.symm_swap,Equiv.swap_apply_def,
     pow_add,negOnePower_sq,mul_assoc,mul_left_comm,mul_comm]
-  all_goals first | ring | rw [mul_left_comm,negOnePower_sq,mul_one]
+  all_goals ring
   rw [show (-1 : ℝ)^((x 1).val*2)=1 by rw [Nat.mul_comm,pow_mul]; norm_num,mul_one]
 
 private theorem adjacentPhase_permLinks (hEven : ∀ i,2 ∣ L i)
