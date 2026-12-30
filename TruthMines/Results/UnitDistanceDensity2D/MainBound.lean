@@ -51,7 +51,7 @@ theorem measurable_unitDistanceAvoiding_cover_five_le {k : ℕ} (C : Fin k → S
     (hC_avoid : ∀ c : Fin k, IsUnitDistanceAvoiding (C c))
     (hC_cover : (⋃ c : Fin k, C c) = Set.univ) :
     5 ≤ k :=
-  TruthMines.Core.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
     (by decide : 0 < 4)
     (lt_of_le_of_lt unitDistanceSupremeDensity_le_3044_div_12500 (by norm_num))
     C hC_meas hC_avoid hC_cover

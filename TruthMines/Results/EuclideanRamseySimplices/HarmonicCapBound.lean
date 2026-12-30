@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 # Recursive Spherical-Cap `HarmonicTensors` Linear-Programming Bound for Clique-Free Codes
 
 Provides an integration-free recursive Delsarte / Bachoc–Vallentin cap-projection tower on `S^{d-1}`
-built directly on `TruthMines.Core.HarmonicTensors`:
+built directly on `TruthMines.Core.Analysis.HarmonicTensors`:
 
 1. Around any unit-chord `r`-clique `e : Fin r → Fin N` (`⟨W(e_a), W(e_b)⟩ = 1/2`), centering and
    normalizing any cap point `u` (`⟨u, W(e_a)⟩ = 1/2`) produces a unit vector `hatCapVec W e u`
@@ -37,9 +37,9 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 noncomputable section
 
 open scoped BigOperators Classical
-open TruthMines.Core
-open TruthMines.Core.EuclideanPeriodization
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Analysis
+open TruthMines.Core.Geometry.EuclideanPeriodization
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-! ## Section 1: Half-Inner-Product Cliques, Caps, and Degree-5 Harmonic Polynomials -/
 

@@ -454,7 +454,7 @@ def checkCellNd (kind : ProblemKind) (n tNum tDen qCell : Int) (c : CellCertNd) 
 /-- Check only the header & interval cover endpoints (lightweight, zero matrix arithmetic). -/
 def checkCoverNd (n tNum tDen qCell : Int) (certs : List CellCertNd) : Bool :=
   decide (2 ≤ n) && decide (0 < tDen) && decide (tDen < tNum) && decide (0 < qCell) &&
-    TruthMines.IntervalChain.checkFullLineChain false CellCertNd.loNum CellCertNd.hiNum none certs
+    TruthMines.Core.Verification.IntervalChain.checkFullLineChain false CellCertNd.loNum CellCertNd.hiNum none certs
 
 /-- Verify a complete interval cover of $(-\infty, +\infty)$ for dimension `n`, ratio
 `tNum / tDen > 1`, and cell denominator `qCell > 0`. -/

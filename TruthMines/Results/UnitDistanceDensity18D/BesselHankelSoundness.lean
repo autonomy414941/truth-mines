@@ -16,10 +16,10 @@ open TruthMines.UnitDistanceDensity10D
 open TruthMines.UnitDistanceDensity12D (omega12 sq_mul_omega12_eq_sub abs_omega12_le_div_pow_5)
 open TruthMines.UnitDistanceDensity14D (omega14 sq_mul_omega14_eq_sub abs_omega14_le_div_pow_6)
 open TruthMines.UnitDistanceDensity16D (omega16 sq_mul_omega16_eq_sub abs_omega16_le_div_pow_7)
-open TruthMines.Core.BesselIntervalSoundness (bilinear_err)
+open TruthMines.Core.Verification.BesselIntervalSoundness (bilinear_err)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

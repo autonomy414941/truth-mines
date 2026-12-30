@@ -52,41 +52,41 @@ theorem omega9_matrix_posSemidef {m : ℕ} {r : ℝ} (hr : 0 ≤ r)
     (pts : Fin m → Space9) (z : Fin m → ℝ) :
     0 ≤ ∑ i : Fin m, ∑ j : Fin m, z i * z j * omega9 (r * dist (pts i) (pts j)) := by
   simp_rw [omega9_eq_sphericalOmega]
-  exact SphericalBesselProfiles.sphericalOmega_matrix_posSemidef (d := 9) (by omega) hr pts z
+  exact TruthMines.Core.Geometry.SphericalBesselProfiles.sphericalOmega_matrix_posSemidef (d := 9) (by omega) hr pts z
 
 def rotDomain : Set (Space9 × Space9) :=
-  SphericalRotationalAverage.rotDomain 9
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotDomain 9
 
 def rotUnitFirst (p : Space9 × Space9) : Space9 :=
-  SphericalRotationalAverage.rotUnitFirst p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitFirst p
 
 def rotUnitSecond (p : Space9 × Space9) : Space9 :=
-  SphericalRotationalAverage.rotUnitSecond p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitSecond p
 
 def rot2D (p : Space9 × Space9) (x0 x1 : ℝ) : Space9 :=
   x0 • rotUnitFirst p + x1 • rotUnitSecond p
 
 theorem measurableSet_rotDomain : MeasurableSet rotDomain :=
-  SphericalRotationalAverage.measurableSet_rotDomain 9
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_rotDomain 9
 
 theorem measurable_rot2D (x0 x1 : ℝ) : Measurable (fun p : Space9 × Space9 => rot2D p x0 x1) :=
-  SphericalRotationalAverage.measurable_rot2D 9 x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_rot2D 9 x0 x1
 
 theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ :=
-  SphericalRotationalAverage.volume_rotDomain_lt_top 9
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_lt_top 9
 
 theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal :=
-  SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 9)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 9)
 
 theorem norm_rot2D {p : Space9 × Space9} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
     ‖rot2D p x0 x1‖ = Real.sqrt (x0 ^ 2 + x1 ^ 2) :=
-  SphericalRotationalAverage.norm_rot2D hp x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_rot2D hp x0 x1
 
 theorem setIntegral_rotDomain_cos_inner (ξ : Space9) (x0 x1 : ℝ) :
     (∫ p in rotDomain, Real.cos (inner ℝ ξ (rot2D p x0 x1))) =
       omega9 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
   rw [omega9_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 9) ξ x0 x1
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 9) ξ x0 x1
 
 end
 

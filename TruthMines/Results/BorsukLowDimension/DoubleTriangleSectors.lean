@@ -32,7 +32,7 @@ set_option autoImplicit false
 namespace TruthMines.BorsukLowDimension.DoubleTriangleSectors
 
 open Set
-open TruthMines.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3)
+open TruthMines.Core.Geometry.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3)
 
 local notation "E" => EuclideanSpace ℝ (Fin 4)
 

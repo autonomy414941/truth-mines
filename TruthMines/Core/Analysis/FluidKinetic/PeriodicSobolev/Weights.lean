@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 # Periodic Sobolev Frequency Weights and Lattice Summability
 
 This module defines the unit-torus frequency vector `torusFreq k = freqVec (-1) k = 2π • k ∈ ℝ^d`
-(specializing `TruthMines.Core.TorusSpectralDual.freqVec` to period `1`), the Bessel-potential
+(specializing `TruthMines.Core.Geometry.TorusSpectralDual.freqVec` to period `1`), the Bessel-potential
 Sobolev weight `sobolevWeight s k = (1 + ‖torusFreq k‖ ^ 2) ^ (s / 2)` for arbitrary real order
 `s : ℝ`, and establishes the algebraic, comparison, decay, and lattice summability estimates needed
 throughout the periodic Sobolev package:
@@ -39,7 +39,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 noncomputable section
 
 open Filter Topology
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.TorusSpectralDual
+open TruthMines.Core.Geometry.EuclideanPeriodization TruthMines.Core.Geometry.TorusSpectralDual
 
 /-- Spatial frequency vector `2π • k ∈ ℝ^d` associated to a Fourier mode `k : Fin d → ℤ` on the
 unit torus `UnitAddTorus (Fin d)`, obtained by specializing `TorusSpectralDual.freqVec` to period

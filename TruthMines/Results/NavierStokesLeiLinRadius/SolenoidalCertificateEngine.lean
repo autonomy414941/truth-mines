@@ -7,7 +7,7 @@ public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 Zero-Mathlib pure-`Nat` fixed-point interval verifier (`S = 2^24 = 16777216`) using only C++ GMP
 kernel primitives (`Nat.add`, `Nat.sub`, `Nat.mul`, `Nat.div`, `Nat.mod`, `Nat.ble`, `Nat.beq`) and
-`TruthMines.PureKernelStream.forceNatK` to certify the global 3D solenoidal polarization-direction
+`TruthMines.Core.Verification.PureKernelStream.forceNatK` to certify the global 3D solenoidal polarization-direction
 inequality with constant `C_star = 11 / 32 = 0.34375` across both parabolic blow-up charts.
 -/
 
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.NavierStokesLeiLinRadius.CertEngine
 
-open TruthMines.PureKernelStream
+open TruthMines.Core.Verification.PureKernelStream
 
 @[inline] def scaleS : Nat := 16777216
 @[inline] def scaleS2 : Nat := 281474976710656

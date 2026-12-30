@@ -22,40 +22,40 @@ namespace TruthMines.UnitDistanceDensity25D
 open MeasureTheory
 
 /-- Twenty-five-dimensional Euclidean space `ℝ²⁵` equipped with the `L²` norm. -/
-abbrev Space25 : Type := TruthMines.Core.EuclideanPeriodization.Space 25
+abbrev Space25 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 25
 
 /-- The closed centered cube `[-L / 2, L / 2]²⁵` of side length `L` in `ℝ²⁵`. -/
 abbrev centeredCube (L : ℝ) : Set Space25 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 25 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 25 L
 
 /-- A subset `A ⊆ ℝ²⁵` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space25) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 25) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 25) A
 
 /-- Normalized volume fraction of `A` inside `[-L / 2, L / 2]²⁵`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space25) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt (d := 25) A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt (d := 25) A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]²⁵) / L²⁵`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space25) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity (d := 25) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 25) A
 
 /-- Centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding subsets of `ℝ²⁵`. -/
 def unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 25
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 25
 
 /-- Supreme centered-cube upper density `m₁(ℝ²⁵)` over all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ²⁵`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 25
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 25
 
 /-- Proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ²⁵`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space25 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 25) k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 25) k c
 
 /-- Measurable chromatic number `χ_m(ℝ²⁵)` of twenty-five-dimensional Euclidean space. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 25
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 25
 
 end TruthMines.UnitDistanceDensity25D
 

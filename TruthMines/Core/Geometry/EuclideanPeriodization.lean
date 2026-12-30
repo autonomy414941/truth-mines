@@ -40,7 +40,7 @@ unit-distance-avoiding density bounds and measurable chromatic-number obstructio
 
 @[expose] public section
 
-namespace TruthMines.Core.EuclideanPeriodization
+namespace TruthMines.Core.Geometry.EuclideanPeriodization
 
 open MeasureTheory Filter Topology Set
 
@@ -859,4 +859,4 @@ theorem scaledTorusSet_disjoint_shift {d : ℕ} {L η : ℝ} (hL : 0 < L) (hη :
 
 end
 
-end TruthMines.Core.EuclideanPeriodization
+end TruthMines.Core.Geometry.EuclideanPeriodization

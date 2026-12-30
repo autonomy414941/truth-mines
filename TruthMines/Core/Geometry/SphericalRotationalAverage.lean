@@ -66,12 +66,12 @@ and `abs_sphericalOmega_sub_even_series_le` to bound the truncation error.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.SphericalRotationalAverage
+namespace TruthMines.Core.Geometry.SphericalRotationalAverage
 
 noncomputable section
 
-open scoped ENNReal TruthMines.Core.EuclideanPeriodization
-open MeasureTheory Set Filter Topology TruthMines.Core.EuclideanPeriodization
+open scoped ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
+open MeasureTheory Set Filter Topology TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Section 1: Wallis Integrals and Trigonometric Moment Recurrences -/
 
@@ -748,9 +748,9 @@ private theorem abs_cos_sub_evenTaylor_le (M : ℕ) (u : ℝ) :
       rw [h2, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ,
         cosDerivSeq_two_mul_succ_zero, cosDerivSeq_two_mul_zero]
       simp
-  have hrem := TruthMines.KernelFixedPoint.abs_taylorRem_le (2 * M) hasDerivAt_cosDerivSeq
+  have hrem := TruthMines.Core.Verification.KernelFixedPoint.abs_taylorRem_le (2 * M) hasDerivAt_cosDerivSeq
     (x₀ := 0) (v := u) (M := 1) zero_le_one (fun x _ => Real.abs_cos_le_one _)
-  unfold TruthMines.KernelFixedPoint.taylorRem at hrem
+  unfold TruthMines.Core.Verification.KernelFixedPoint.taylorRem at hrem
   rw [zero_add, hsum_eq, one_mul] at hrem
   have hc0 : cosDerivSeq 0 u = Real.cos u := by simp [cosDerivSeq]
   have habs_pow : |u| ^ (2 * M) = u ^ (2 * M) := by
@@ -2351,4 +2351,4 @@ theorem unitDistanceSupremeDensity_le_of_sphericalLadder {d : ℕ} (hd : 2 ≤ d
 
 end
 
-end TruthMines.Core.SphericalRotationalAverage
+end TruthMines.Core.Geometry.SphericalRotationalAverage

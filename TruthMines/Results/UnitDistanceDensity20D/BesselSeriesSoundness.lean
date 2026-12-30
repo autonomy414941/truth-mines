@@ -14,7 +14,7 @@ namespace TruthMines.UnitDistanceDensity20D
 open TruthMines.UnitDistanceDensity18D (small_series_sound)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

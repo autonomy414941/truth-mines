@@ -35,9 +35,9 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 
 noncomputable section
 
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.SphericalBesselChecker
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Verification.SphericalBesselChecker
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-! ## Section 1: Dimension-Generic Second-Order Taylor Subinterval Bound -/
 

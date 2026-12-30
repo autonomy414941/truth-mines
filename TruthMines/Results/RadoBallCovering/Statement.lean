@@ -20,7 +20,7 @@ set_option autoImplicit false
 @[expose] public section
 
 open MeasureTheory Set Filter
-open TruthMines.RadoCovering (unionClosedBalls UnitBallCoveringRatio radoUnitBallConstant)
+open TruthMines.Core.Geometry.RadoCovering (unionClosedBalls UnitBallCoveringRatio radoUnitBallConstant)
 
 namespace TruthMines.Results.RadoBallCovering
 

@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Results.KissingNumberObstructions
 
-open TruthMines.Core
+open TruthMines.Core.Analysis
 open scoped Classical
 
 /-- A finite set `X ⊂ S^(d-1) ⊂ ℝ^d` is a kissing configuration if every vector in `X` has unit

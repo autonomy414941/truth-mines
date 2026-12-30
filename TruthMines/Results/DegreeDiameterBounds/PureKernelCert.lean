@@ -18,16 +18,16 @@ simple-graph degree/diameter certificate primitives (`TruthMines.Core.PureKernel
 
 namespace TruthMines.Results.DegreeDiameterBounds
 
-export TruthMines.PureKernelStream (
+export TruthMines.Core.Verification.PureKernelStream (
   forceNatK forceNatK_eq listLen natLt memSorted
   PTree ptreeLookupFast splitEO strictListNat strictPTreeList strictPTreeNat
 )
 
 namespace PTree
-export TruthMines.PureKernelStream.PTree (empty leaf node lookup ofList mapFalse markTrue)
+export TruthMines.Core.Verification.PureKernelStream.PTree (empty leaf node lookup ofList mapFalse markTrue)
 end PTree
 
-export TruthMines.PureKernelGraph (
+export TruthMines.Core.Verification.PureKernelGraph (
   rawAdj rawAdjFast checkNeighborsFast checkAllAdjFast verifyAdjSliceFast
   primes2909 prodList checkCoprimeSeq verifyWeightsListFast verifyWeightsFast
   mulLookupsFast buildMulStepFast iterateMulStepsFast checkFinalMulFast checkB3MulFast

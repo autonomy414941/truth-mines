@@ -18,7 +18,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace TruthMines.Results.HadamardMaximalDeterminant
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 namespace ExactWitness
 

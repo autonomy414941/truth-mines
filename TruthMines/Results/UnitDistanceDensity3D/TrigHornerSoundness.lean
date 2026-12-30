@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity3D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -113,7 +113,7 @@ theorem evalSinCosNat_sound {rHi t0Num : Nat} {r : ℝ}
     |(sSigned (!sc.sinNeg) sc.sinMag).toReal - (B_LO : ℝ) * Real.sin θ| ≤ 5 ∧
     |(sSigned (!sc.cosNeg) sc.cosMag).toReal - (B_LO : ℝ) * Real.cos θ| ≤ 5 := by
   have ht0' : t0Num ≤ 26213 * T_GRID := ht0.trans (by unfold T_TAIL_NUM T_GRID; norm_num)
-  have hcore := TruthMines.KernelFixedPoint.evalSinCosNat_sound
+  have hcore := TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat_sound
     (tGrid := T_GRID) (by unfold T_GRID; norm_num) hr_lo hr_hi ht0' hok
   simpa [evalSinCosNat, T_GRID] using hcore
 

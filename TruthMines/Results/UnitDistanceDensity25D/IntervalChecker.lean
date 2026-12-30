@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity25D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sNegNat sSigned sNeg sDiffNat sAdd sSub sMul sMulNat sTdivNat sEq sGeNat
@@ -34,7 +34,7 @@ export TruthMines.KernelFixedPoint (
   SinCosVal evalFromU evalFromQ evalSinCosNat
 )
 
-export TruthMines.Core.SphericalBesselChecker (
+export TruthMines.Core.Verification.SphericalBesselChecker (
   W_DEN W2_DEN B_EVAL B_SER SER_TO_EVAL
   omEvenDensFrom omOddDensFrom evalPosHorner evalSeriesUW
   RationalRadius RawPlanarCut

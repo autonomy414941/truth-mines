@@ -39,7 +39,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.EuclideanRamseySimplices
 
 open MeasureTheory
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## 1. Eight-Dimensional `E₈` Regular `k`-Simplex Bounds (`d = 8, k = 4..9`) -/
 
