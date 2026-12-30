@@ -492,6 +492,35 @@ def Claim.degreeRange : Prop :=
     let d := min R ((p - 1) * m - 2)
     Nat.card {c : Layer p k // DegreeRealized R c} = p ^ (m - m / p + d - d / p)
 
+/-! ### Rigidity and finite detection with rational principal eigenvalues -/
+
+def principalProduct {p m : ℕ} [Fact p.Prime] (x : Fin m → ℤ_[p]) : Polynomial ℤ_[p] :=
+  ∏ i, (1 - C (x i) * X)
+
+def IsPrincipalFamily {p m : ℕ} [Fact p.Prime] (x : Fin m → ℤ_[p]) : Prop :=
+  ∀ i, x i ≠ 1 ∧ ∃ y : ℤ_[p], x i = 1 + (p : ℤ_[p]) * y
+
+def IntegralQuotient {p : ℕ} [Fact p.Prime] (P Q : Polynomial ℤ_[p]) (j : ℕ) : Prop :=
+  let u := quotientLayer j P Q
+  RegularPair u ∧ ∃ b : Block p j,
+    (1 + (p : Block p j) * (centralRoot p j - 1) * b) * u.2 ^ p = u.1 ^ p
+
+/-- For principal eigenvalues in the ground field, the only quotients
+lifting at every layer come from equal polynomials. A nonzero power sum
+at a unit index bounds the first failing layer. -/
+def Claim.rationalRigidity : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ m n : ℕ,
+    ∀ (x : Fin m → ℤ_[p]) (y : Fin n → ℤ_[p]),
+    IsPrincipalFamily x → IsPrincipalFamily y →
+    let P := principalProduct x
+    let Q := principalProduct y
+    (∀ j, PairRootTest p j (quotientRoot j P Q)) →
+    ((∀ j, IntegralQuotient P Q j) ↔ P = Q) ∧
+    ∀ u s J : ℕ, ¬ p ∣ u →
+      ExactVal s ((∑ i, x i ^ u) - ∑ i, y i ^ u) →
+      s + J + 2 < p ^ (J + 1) →
+      ¬ IntegralQuotient P Q (s + J + 2)
+
 end
 
 end TruthMines.Results.HeisenbergEulerDescent
