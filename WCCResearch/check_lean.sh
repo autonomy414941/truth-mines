@@ -32,7 +32,8 @@ modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDelta
   BorelWitness ResidualReports LetterTrials RectangleTrials CertificateGame SingleSample
   LocalTests MovingChoices ContinuousReports ContinuousCertificates
   TraceBudget ProperTimeExcess DurationLimits ConeVolume Reception PointConeDensity
-  TerminalDistance TerminalContinuity ClockBudget)
+  TerminalDistance TerminalContinuity ClockBudget
+  GraphChanges NormalSelection ClockPacking)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -281,6 +282,15 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms Flow.clock_inverse_cube
 #print axioms Flow.small_clock_bound
 #print axioms Flow.slack_budget
+#print axioms Flow.changed_residual
+#print axioms Flow.all_changes
+#print axioms Flow.residual_by_changes
+#print axioms Flow.NormalFamily.passes_open
+#print axioms Flow.NormalFamily.normal_selected
+#print axioms Flow.contact_packing
+#print axioms Flow.one_contact
+#print axioms Flow.proper_time_shape
+#print axioms Flow.slope_inverse
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
