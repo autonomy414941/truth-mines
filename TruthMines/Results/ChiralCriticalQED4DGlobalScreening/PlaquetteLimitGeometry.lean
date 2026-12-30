@@ -62,6 +62,7 @@ theorem fieldStrength_bianchi (A : NoncompactGaugeConfig L) (x : Site4D L) (lam 
     fwdDiff_comm ν lam (fun y ↦ A (y,μ)) x]
   ring
 
+omit [∀ μ, NeZero (L μ)] in
 theorem torusPlaquetteConfigZ4_bianchi (A : NoncompactGaugeConfig L) (x : SiteZ4) (lam μ ν : Fin 4) :
     fwdDiffZ4 lam (fun w ↦ torusPlaquetteConfigZ4 A w μ ν) x+
       fwdDiffZ4 μ (fun w ↦ torusPlaquetteConfigZ4 A w ν lam) x+
