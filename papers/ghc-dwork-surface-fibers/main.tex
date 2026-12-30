@@ -1,0 +1,868 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The generalized Hodge conjecture on Dwork hypersurfaces of degrees nine and eleven},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Dwork hypersurfaces in degrees nine and eleven}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\newt}{\operatorname{Newt}}
+\newcommand{\can}{\operatorname{can}}
+\newcommand{\Var}{\operatorname{var}}
+\newcommand{\Tate}{\mathrm T}
+\newcommand{\cyc}{\operatorname{cyc}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}The generalized Hodge conjecture on Dwork\\[4pt]hypersurfaces of degrees nine and eleven}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+For a very general member of the degree-nine or degree-eleven
+Dwork pencil we prove the corrected generalized Hodge conjecture
+in all degrees and steps. The predicted spaces admit the indicated
+algebraic supports on every smooth member. The additional geometric
+input is a construction on threefolds that occur as intermediate
+sources. We fiber a cyclic quotient over a curve and control the
+two-forms on its surface fibers by two small lattice polytopes.
+This gives a divisor support which can be used repeatedly in
+products by testing a relative correspondence at a critical value.
+In every odd degree at least seven the argument also applies to an
+explicit family of rank-three characters of Hodge level one.
+\end{abstract}
+
+\section{The result}
+For a smooth complex projective variety, $N^c H^j$ is the rational
+cohomology supported on algebraic subsets of codimension at least
+$c$. Let $M^c H^j$ be the largest rational sub-Hodge structure
+whose two indices are at least $c$. One has $N^c\subset M^c$.
+We address the opposite inclusion in Grothendieck's formulation
+\cite{Gro}.
+
+\begin{thm}\label{th:main}
+For $n=9$ or $11$ and very general $\psi\in\C$, the smooth
+hypersurface
+\[
+        X_\psi=\left\{\sum_{i=1}^n x_i^n=n\psi\prod_{i=1}^n x_i
+                    \right\}\subset\PP^{n-1}
+\]
+satisfies $M^c H^j(X_\psi,\Q)=N^c H^j(X_\psi,\Q)$ for all $j,c$.
+The very general ranks on primitive middle cohomology are
+\begin{center}\small\upshape
+\begin{tabular}{rrrrrr}
+\toprule
+$n$&$c=0$&$1$&$2$&$3$&$4$\\
+\midrule
+$9$&$14\,913\,080$&$14\,913\,072$&$14\,366\,604$&$4\,841\,760$&$0$\\
+$11$&$9\,090\,909\,090$&$9\,090\,909\,080$&$9\,070\,551\,600$&
+$7\,259\,313\,600$&$765\,072\,000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The corresponding spaces described below are contained in
+$N^c$ for every $\psi$ with $\psi^n\ne1$.
+\end{thm}
+
+We specify the spaces. Write $P=H^{n-2}_{\prim}(X_\psi,\Q)$
+and $P_b$ for its complex eigenspace for a character of the
+product-one diagonal group modulo common scalars. The label $b$
+is an $n$-tuple of residues of sum zero in $\Z/n$, modulo
+simultaneous translation. Use the jumps
+\[
+        D_i=\#\{j:b_j=i\}-1,\qquad D_b=\sum_i D_i[i/n]
+                      \quad\text{in }\Z[\QZ].
+\]
+Then $\dim P_b$ is the number $s$ of indices with $D_i=-1$.
+Omitting zero spaces, set
+\[
+ c_b=\min_{\substack{u\in(\Z/n)^*\\D_j=-1}}
+       \left(\frac1n\sum_i(1+D_i)\ft{u(i-j)}_n-1\right),\qquad
+           P_{\ge c,\C}=\bigoplus_{c_b\ge c}P_b ,
+\]
+where angular brackets indicate least nonnegative residues.
+The sum is rational by unit invariance. At very general
+parameters it is $M^cP$, by \cite[Section 2]{FS}.
+
+\begin{thm}\label{th:infinite}
+For every odd $n\ge7$ set
+\[
+          D_{\mathrm A}=[0]+[2/n]+[-4/n]
+                         -[-1/n]-[1/n]-[-2/n] .
+\]
+The rational summands for $D_{\mathrm A}$ and $-D_{\mathrm A}$,
+including all unit conjugates and permutations, have rank three
+per character and Hodge level one. They are supported in
+codimension $(n-3)/2$ on every smooth member.
+\end{thm}
+
+All six indices are distinct, and either sign gives valid
+multiplicities and weighted sum. The two possible Hodge indices
+are conjugate across the middle, so the support assertion
+itself will imply level one in the rational space.
+
+\subsection*{Background and method}
+Katz \cite{Katz} describes the Dwork eigenspaces and the
+variation. Chatzistamatiou \cite{Ch} gives coniveau one off
+the invariant part. We use the determinant comparison of Zheng
+\cite[Corollary 13.3, Sections 21--23 and Appendix I]{Z} in
+the form proved in the companion paper \cite{FS}. We recall
+precisely the needed input in Section~\ref{s:det}. In particular
+we work with local vanishing cycles of product maps.
+Direct use of the finite coefficient criterion would seek
+systems of defect two for the level-one part. Such systems
+do not exist for the rank-three characters of
+Theorem~\ref{th:infinite} at primes at least eleven
+\cite[Theorem 1.1]{Cost}. We use a source of defect four
+and construct an additional support \emph{on the source}.
+The proof does not depend on the negative result or on the
+classification of finite simple groups.
+
+\section{A divisor support on a threefold}\label{s:surface}
+We first record two elementary facts used to find that support.
+
+\begin{lem}\label{lem:surface}
+Let $Z$ be a smooth projective threefold with a dominant rational
+map to a smooth curve, with a finite group action preserving
+the map and acting trivially on the base. Let $e$ be a rational
+group algebra idempotent. Suppose that on smooth projective
+models of general surface fibers the $e$-part of $H^{2,0}$ is
+zero. Then $e H^3(Z,\Q)\subset N^1 H^3(Z,\Q)$.
+\end{lem}
+\begin{proof}
+Resolve equivariantly and shrink the curve to a smooth affine
+open $U$ with smooth projective family $f:Z_U\to U$. It suffices
+to produce supports of positive codimension there. One can add
+the missing fibers and push forward under the resolution.
+The Leray sequence on the affine curve gives
+\[
+ 0\longrightarrow H^1(U,R^2 f_*\Q)\longrightarrow H^3(Z_U,\Q)
+       \longrightarrow H^0(U,R^3 f_*\Q)\longrightarrow0 .
+\]
+For the last term use an invariant relative hyperplane class.
+Hard Lefschetz from $R^1$ to $R^3$ and surjectivity of the
+degree-one edge map lift all these sections to products with
+the hyperplane class, hence to supported classes.
+
+The $e$-part of $R^2$ has type $(1,1)$ since $e$ is rational.
+After a finite \'etale cover and further shrinking it has a
+basis of relative divisor classes. Indeed by Lefschetz $(1,1)$
+take a basis on a very general fiber and write each divisor
+as a difference of effective divisors with rational coefficients.
+The countably many relative Hilbert components over the curve
+allow a choice spreading simultaneously. More explicitly a
+component through these choices in the product of relative
+Hilbert schemes must dominate. Use the open of relative Cartier
+divisors. The projected classes are flat on it, so linear
+independence persists. Take a multisection and normalize over
+an open. Cup products of these divisors with pullbacks from
+$H^1$ of the covering curve realize the entire indicated
+$H^1(U,R^2)$ part after pullback, by multiplicativity of the
+Leray sequence. Trace down and divide by the degree. These
+classes are supported on divisors as required. The proof allows
+disconnected smooth fibers.
+\end{proof}
+
+\begin{lem}\label{lem:newton}
+Let a surface in $(\C^*)^3$ be cut out by a nonzero Laurent
+polynomial $h$ with Newton polytope contained in $Q$. On a
+smooth projective model of the reduced components, the space
+of holomorphic two-forms embeds in the space of Laurent
+numerators in
+\[
+ \frac{g(z)}{h(z)}\,
+       \frac{dz_1}{z_1}\wedge\frac{dz_2}{z_2}\wedge\frac{dz_3}{z_3},
+              \qquad \supp g\subset\Int(Q)\cap\Z^3 .
+\]
+For a finite subgroup of the torus fixing $h$ this bound is
+equivariant. In particular a constant numerator is invariant.
+\end{lem}
+\begin{proof}
+Use a smooth projective toric refinement for the actual Newton
+polytope, so that along a ray $v$ the order of $h$ is the
+minimum of the corresponding linear function on its support.
+Take a projective embedded resolution with smooth disjoint
+strict transforms of the reduced components, using equivariant
+resolution in the group case. Denote the transformed ambient
+space by $T$ and the union by $S$. The residue sequence identifies
+$H^0(S,K_S)$ with $H^0(T,K_T+S)$ since $T$ is rational, so
+$H^0(K_T)=H^1(K_T)=0$. Such a form has at most a simple pole
+at the generic point of each original component, and no other
+poles, on the original smooth toric compactification. On the
+torus it therefore has the displayed expression with $g$
+Laurent. Along each ray its regularity requires
+\[
+        \min_{\supp g}\ft{v,\cdot}>
+                        \min_{\supp h}\ft{v,\cdot},
+\]
+because the logarithmic volume form has a simple pole there.
+These strict inequalities place every exponent inside the
+actual Newton polytope, hence inside $Q$. The proof also works
+if some coefficients cancel. No nondegeneracy hypothesis on
+the polynomial is needed.
+\end{proof}
+
+\subsection{Four-factor lists}
+We will use four rank-one systems at a time. Write
+$(a_i,a_i+\theta_i)$ for the end numerators on the grid of
+order $n$ (zero and inverse infinity). They are realized on
+the curves
+\[
+               y_i^n=x_i^{a_i}(1-x_i)^{\theta_i}.
+\]
+Each interior mark is at one. All $\theta_i$ below are
+$\pm1$. We use the deck character giving those exponents,
+with the convention of \cite{FS}. Simultaneously changing
+the sign convention for all characters is immaterial.
+The data are
+\begin{equation}\label{eq:table}
+\begin{array}{c|c|c|c}
+  & n&a&\theta\\ \hline
+ \mathrm A& n\ge7\ \text{odd}&(0,2,-4,-3)&(-1,-1,1,1)\\
+ \mathrm B& 9&(3,-3,0,0)&(1,-1,1,-1).
+\end{array}
+\end{equation}
+The end difference in A is $D_{\mathrm A}$ after cancellation.
+Write $D_{\mathrm B}$ for that in B. We include also the
+negative of A, obtained by exchanging all four pairs of ends.
+The corresponding product becomes the original after replacing
+$x_i$ by $1/x_i$ and $y_i$ by constant multiples of $1/y_i$,
+and inverting the parameter. We may take unit multiples of all
+letters, meaning the corresponding Galois-conjugate characters,
+and translate the two ends simultaneously. The latter operation
+adds a Kummer twist by the product parameter, constant on
+each fiber.
+
+Let $Y_t$ be a smooth projective model of the fiber
+$\prod_{i=1}^4 x_i=t$ on these curves, at general $t$. Use a
+deck-equivariant compactification. Let $\pi$ denote projection
+to the indicated tensor character of $\mu_n^4$. Consider a
+smooth projective model of the cyclic quotient
+\begin{equation}\label{eq:cyc}
+  Z_t:\qquad w^n=\prod_i x_i^{a_i}(1-x_i)^{\theta_i},
+            \qquad \prod_i x_i=t,\qquad w=\prod_i y_i .
+\end{equation}
+This is the quotient by the kernel of the product of the
+four deck characters on the finite \'etale open. For general
+$t$ the branch at each $x_i=1$ also shows independence of the
+four Kummer extensions over the product torus with fixed $t$.
+
+\begin{prop}\label{prop:source}
+In cases A, B and the indicated variants,
+\[
+                    \pi H^3(Y_t,\C)\subset (N^1H^3(Y_t,\Q))_\C
+\]
+for general $t$.
+\end{prop}
+\begin{proof}
+It suffices to prove the support on the cyclic quotient in the
+relevant characters. Indeed push a class forward by the closed
+graph of the quotient map to a smooth projective model of $Z_t$.
+On the finite \'etale open its pullback is the group sum over
+the kernel, a nonzero multiple of the original class. One may
+average downstairs into the required characters since the action
+is equivariant there. Vanishing on a dense open downstairs thus
+gives vanishing on a dense open upstairs.
+
+For A take $w$ as base coordinate. Eliminate
+$x_4=t/(x_1x_2x_3)$ and set
+\[
+ v_1=(1,0,0),\quad v_2=(0,1,0),\quad v_3=(0,0,1),\quad
+ v_4=(-1,-1,-1).
+\]
+The surface at fixed $w$ has an equation after clearing
+denominators in \eqref{eq:cyc}. Its Newton polytope is contained
+in the convex hull of
+\[
+ \sum a_i v_i+\sum_{\theta_i=1}[0,v_i],
+                   \qquad \sum_{\theta_i=-1}[0,v_i],
+\]
+with segment sums in $\R^3$. Its possible exponents are
+\begin{align*}
+ &(0,0,0),(1,0,0),(0,1,0),(1,1,0),\\
+ &(2,4,-2),(2,4,-1),(3,5,-1),(3,5,0).
+\end{align*}
+There is no interior lattice point. Indeed the last coordinate
+must be $-1$. Write $(i,j,-1)$ for a candidate. The supporting
+inequalities $-i-z_3\le0$ and $-j-2z_3\le0$ require $i\ge2$,
+$j\ge3$ in the interior. Then $j-i<2$ and
+$2i-j+1<2$ are incompatible since $j\le i+1$ and $j\ge2i$.
+Lemmas~\ref{lem:newton} and \ref{lem:surface} apply to the
+whole threefold.
+
+For B keep part of the deck action on the surface. Set
+\[
+             s=w^3 x_2/x_1,\quad
+       s^3=\frac{(1-x_1)(1-x_3)}{(1-x_2)(1-x_4)} .
+\]
+Now the general surface at fixed $s$ has coordinates $w,x_2,x_3$
+and equation
+\[
+ (1-w^3 x_2/s)(1-x_3)-
+           s^3(1-x_2)\left(1-\frac{ts}{w^3x_2^2 x_3}\right)=0.
+\]
+Its seven possible exponents are
+\[
+ (-3,-2,-1),(-3,-1,-1),(0,0,0),(0,0,1),
+                   (0,1,0),(3,1,0),(3,1,1).
+\]
+Only the origin lies in the interior of their convex hull.
+Indeed $z_3=0$ is forced, then $-2i+3z_3<3$ and
+$i-6z_3<3$ give $-1\le i\le2$, while
+$j<1$, $i-2j<1$, $-i+j+z_3<1$ and
+$2i-6j+3z_3<3$ force $i=j=0$.
+The origin is interior, also checked in the accompanying code.
+
+The order-three subgroup multiplying $w$ by cubic roots of
+unity fixes $s$ and the polynomial. Lemma~\ref{lem:newton}
+shows that all holomorphic two-forms on a smooth projective
+model are invariant. Thus use Lemma~\ref{lem:surface} with
+one minus the group average. This includes every primitive
+order-nine character of $w$.
+
+In both cases the base function is nonconstant and the displayed
+torus equations give the open general fibers. Removing the
+excluded divisors does not lose components of a general fiber
+of the threefold. Equivariant smooth models can be taken by
+resolving the graphs. Holomorphic two-forms on smooth projective
+surfaces are unchanged by birational modifications.
+\end{proof}
+
+\section{Using the support in a product}\label{s:det}
+To apply Proposition~\ref{prop:source} twice we must preserve
+both support steps when the product parameter is fixed. We
+work with relative algebraic correspondences.
+
+\subsection{Input from the finite coefficient comparison}
+For a finite monodromy system $V$ on a punctured multiplicative
+line use the list $\EndL(V)$ of zero exponents minus inverse
+infinity exponents. Write $\I(V)$ for the multiset of nonzero
+exponents at all interior punctures, using positive inertia.
+Its cardinality is the defect. Each system can be realized on
+finite covers of $\PP^1$ by smooth projective curves using
+finite coefficient projectors. We use systems with a single
+interior exponent at one. The projected local vanishing space
+of each curve map over $\Gm$ is a line at one and zero elsewhere.
+
+Take $d$ such systems $V_i$, and assume
+\begin{equation}\label{eq:input}
+            \sum_i\EndL(V_i)=D_b,\qquad
+            \coprod_i\I(V_i)=-\coprod_i\I(V_i).
+\end{equation}
+Use the product function on the product of curves, with proper
+compactification over $\Gm$ and smooth total space, and take
+the indicated coefficient projector $\pi$. The model may have
+singular fibers. In the regular toroidal resolution of the product
+function the boundary has no vanishing cycles at interior values.
+Indeed along that boundary the map locally uses a nonconstant
+torus character times a unit, which can be absorbed in an end
+coordinate. At an interior critical tuple one uses logarithms
+and Thom--Sebastiani. Thus the entire projected vanishing space
+is one line at one in degree $d-1$.
+
+Here are the precise properties of \cite[Sections 3--5, proof
+of Theorem 1.2]{FS} that we need. Write $m=n-2$ and
+$p=(n-1-d)/2$, integral by \eqref{eq:input}. We will have $p\ge0$.
+\begin{enumerate}
+\item Over the parameter $t=\psi^{-n}$ take together the $n$
+Dwork fibers. The full diagonal group acts on this union, the
+character before taking translations selecting a variation $E_b$
+identified by restriction with $P_b$ on any one fiber. It is
+irreducible over $\Gm-\{1\}$. Inertia minus identity at one has
+rank one with a single local vanishing line in degree $m$.
+\item There is a relative algebraic correspondence of degree
+shift $2p$ from the product to the Dwork union, factoring
+through the indicated projectors and nonzero on the vanishing
+lines. It is defined over the full parameter and acts on
+nearby and vanishing cycles compatibly. Here one uses the
+determinant of the direct sum of the $V_i$. Permutation
+invariants on top vanishing cohomology use the exterior sign,
+so one can instead use one copy of each in a fixed order.
+Projection to that order and summation over shuffles identify
+the local lines up to a nonzero factor, including for repeated
+systems using labeled copies.
+\item In particular the image on nearby cohomology is all of
+$E_b$. Variation on the Dwork line is nonzero since $T-I$
+factors through it. Hence one has a nonzero map on nearby
+cohomology and uses irreducibility over the full parameter.
+Deleting further regular points preserves this argument.
+\end{enumerate}
+These are local and relative properties of the comparison
+following Zheng \cite{Z}. They are important here since we need
+more than an isomorphism of Hodge structures.
+
+Apply this input to one of the four-factor lists of
+Proposition~\ref{prop:source}. In case B the weighted sum
+is zero modulo nine and the negative indices are distinct,
+so $D_{\mathrm B}$ again gives a nonzero Dwork character.
+We conclude that inertia minus identity at one acts nontrivially
+on $\pi H^3(Y_t,\C)$ for this four-factor family alone. Indeed
+the surjection to $E_b$ intertwines inertia. Therefore the
+canonical map from nearby cohomology to the projected local
+vanishing line is onto. Simultaneous Kummer twists preserve
+this property since they are unramified at one.
+
+\subsection{A correspondence over the original parameter}
+\begin{lem}\label{lem:endo}
+For any of these four-factor families there is a relative
+degree-zero correspondence from the family to itself, with
+target projection contained generically in a relative divisor,
+whose action on the local vanishing space at one maps onto the
+indicated coefficient line.
+\end{lem}
+\begin{proof}
+On a very general regular fiber $Y$ there exist smooth projective
+curves $C_\nu$ and rational algebraic correspondences
+$\Gamma_\nu\in\CH^2(C_\nu\times Y)_\Q$ such that
+\[
+ F=\sum_\nu(\Gamma_\nu)_*:
+ \bigoplus_\nu H^1(C_\nu,\Q)(-1)\longrightarrow H^3(Y,\Q)
+                 \qquad\text{has image }N^1H^3(Y,\Q).
+\]
+Indeed by Deligne's support theorem
+\cite[Corollary 8.2.8]{Del} take resolutions of divisors and
+their degree-one cohomology. Components in larger codimension
+do not contribute. A smooth ample curve in a resolved surface
+injects the surface's $H^1$ into its own by restriction. A
+rational Hodge retraction exists by polarizability, and is
+algebraic by Lefschetz $(1,1)$ on the product of the curve and
+surface, using the two degree-one K\"unneth factors. Compose
+with the map to $Y$. A finite collection suffices.
+
+Spread the curves and cycles over a finite \'etale cover of a
+nonempty regular open of the parameter. In detail, use the
+countably many parameter spaces for curves and cycles in their
+products with the fibers of the family. Stratify in advance
+by smooth connected strata with smooth curves and flat cycles
+and discard the countably many nondominating images in the
+parameter curve. A stratum through the data at a very general
+point dominates. The cohomological maps there are maps of local
+systems. The inclusion of the indicated $\pi$-part in the image,
+true by Proposition~\ref{prop:source}, persists. Take a
+multisection, normalize and shrink. At each regular parameter
+use the sum of the maps from the direct sum over \emph{all}
+sheets, still denoted by $F$.
+
+Transpose relative to the Poincar\'e forms on curves and
+threefold gives the action of transposed cycles, up to a
+uniform sign convention. We have
+\[
+                       \im(F F^{\mathrm t})=\im F .
+\]
+Indeed $\im F^{\mathrm t}=(\ker F)^\perp$ by nondegeneracy,
+and the kernel is a Hodge substructure of the polarized sum
+of the curve groups with its common Tate twist. The form
+is nondegenerate on it. This argument does not require the
+Poincar\'e form on the entire threefold group to polarize it.
+
+Use $\pi F F^{\mathrm t}$ on the open, represented by summing
+$\Gamma_\nu\circ{}^{\mathrm t}\Gamma_\nu$ over the sheets
+and applying the finite projector on the target. The result is
+defined on the original base and its image is the entire
+indicated cohomology. Its target projection lies in the finite
+union of images of the $\Gamma_\nu$ and deck translates, of
+dimension at most two on each regular fiber after shrinking.
+Indeed use composition with support in the relative intersection
+product.
+
+Close the relative cycle in the product over $\Gm$. The smooth
+total spaces and properness give the corresponding map of
+derived direct images by resolving the cycle, pulling back and
+taking proper trace, as in \cite[Section 3]{FS}. It commutes
+with the canonical map from nearby to vanishing cycles.
+On nearby cohomology it maps onto the $\pi$-part and this
+part maps onto the local line. Consequently the vanishing
+cycle map surjects onto that line after projection. One may
+finally postcompose with the coefficient projector, which
+preserves the support bound.
+\end{proof}
+
+\subsection{Multiplication of the correspondences}
+\begin{prop}\label{prop:product}
+Suppose a list as in \eqref{eq:input} contains $r$ disjoint
+four-factor lists of Proposition~\ref{prop:source}. Then at
+every smooth parameter
+\[
+                   P_b\subset (N^{p+r} P)_\C .
+\]
+\end{prop}
+\begin{proof}
+Use the correspondence of Lemma~\ref{lem:endo} separately
+on each distinguished product of four curves. For each
+remaining curve use its coefficient projection. Take the exterior
+product, with the partial parameters independent, and pass to
+the product of those parameters. This is a degree-zero
+correspondence on the full product family. More precisely on
+the open with each individual curve parameter finite and
+nonzero on both sides, take the product of the restrictions of
+these cycles, which equate the corresponding partial parameters.
+Take closures in the proper models over the full parameter.
+
+Here are details justifying the two features of this operation
+that we use. First, the correspondence has nonzero image on
+the projected vanishing line. All local vanishing spaces of the
+full product are sums of contributions at interior critical
+tuples. On neighborhoods of a source and a target tuple the
+correspondence is precisely the exterior product, as each
+partial parameter is then finite and nonzero. Restriction to
+such opens and closure back adds no branch there. Taking
+logarithms, the function on the product is the sum of the
+partial logarithms. Thom--Sebastiani and its naturality for
+proper cohomological correspondences give the tensor product
+map at these tuples, up to the fixed ordering sign. To spell
+out the locality, the map for each cycle can be computed by
+resolving it and using pullback and proper trace. On the product
+one can use the product of the resolutions. Each operation
+is compatible with the external product isomorphism for
+vanishing cycles, using proper direct image and duality for
+the trace \cite[Theorems 4.21 and 4.30]{MS}. The matrix entry
+between two isolated critical points depends only on the
+correspondence near that pair, since the pulled back vanishing
+classes on the resolution are supported over the respective
+points. There are no boundary summands of vanishing cycles
+on either side. Thus the matrix to the projected line is the
+tensor product of the nonzero rows for the partial maps.
+This includes the case of one remaining curve or no remaining
+curves.
+
+Second, its target projection has dimension at most
+\[
+                      3r+(d-4r)=d-r
+\]
+on total spaces. Each distinguished product contributes at
+most three dimensions, including its parameter, by the choice
+of the relative cycles as closures from a regular open. Each
+remaining curve contributes at most one. Taking the closure
+cannot increase this bound. On a general product fiber,
+of dimension $d-1$, the image is therefore supported in
+codimension at least $r$. This count uses the total spaces,
+so it does not require a pointwise support estimate on the
+singular partial fibers.
+
+Compose with the comparison to the Dwork family. The map on
+vanishing cycles is nonzero after projection, hence the
+composite surjects on $E_b$ by variation and irreducibility
+as above. The last correspondence increases coniveau by at
+least $p$ on regular fibers. Indeed an algebraic correspondence
+of degree shift $2p$ has this property by resolving supports,
+using the description by Gysin images \cite[Corollary 8.2.8]{Del}
+and composing cycles. From a resolution in codimension $l$
+the composite has target projection in codimension at least
+$l+p$ by dimension. Thus $P_b$ has the asserted support on
+general fibers by restriction to a chosen Dwork component.
+Equivalently one may use the moving lemma before intersecting
+with the supports.
+
+For precision about specialization, a support can be taken
+relative over an open by spreading the described resolutions
+and compositions from a very general point. Countably many
+parameter spaces of the cycles suffice, as in
+Lemma~\ref{lem:endo}. Surjectivity to the desired space after
+the character and primitive projectors persists by flatness of
+the cohomological maps. Take a finite cover over an open and
+the union of the projected supports for its sheets, including
+all terms of the projectors. Pass to the smooth $\psi$-line
+and close the horizontal components. Their fibers do not exceed
+the general dimension bound, by the dimension theorem over a
+smooth curve. A homology cycle off this closed support in a
+special fiber stays off the support for nearby parameters in
+a local differentiable trivialization, by compactness. Evaluation
+against any flat continuation in the indicated eigenspace
+therefore vanishes on it. This proves the support assertion
+also for every discarded smooth parameter. Finite unions over
+Galois conjugates give the statement over $\Q$ since kernels of
+restriction commute with scalar extension.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:infinite}]
+Take $d=4$ and $r=1$. Then $p+r=(n-3)/2$. The rational Hodge
+level is therefore at most one and is exactly one by odd
+weight and nonvanishing.
+\end{proof}
+
+\section{Certificates for all characters in degrees nine and eleven}
+Use the following two kinds of list, counted at the same cost.
+\begin{enumerate}
+\item Take a pair of alternating lists with opposite interior
+exponents. An alternating list has simple signed entries
+alternating strictly around the circle in every unit order.
+Each is a single defect-one system by
+\cite[Theorem 4.8]{BH}, with an elementary proof in
+\cite[Section 6]{FS}. Its exponent is the negative sum of
+the signed letters in $\QZ$.
+\item Take a four-factor list A with either sign, or B in
+degree nine, including unit transformations and simultaneous
+translations.
+\end{enumerate}
+If $D_b$ is a sum of $k$ such lists, $r$ of the second kind,
+then $d=2k+2r$. Equation~\eqref{eq:input} holds by addition,
+including when letters cancel between the systems. Thus
+Proposition~\ref{prop:product} gives support in codimension
+$(n-1)/2-k$ provided $d\le n-1$.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use $k=(n-1)/2-c_b$. The finite verification gives the following
+numbers of orbits at each $c_b$, grouped by the number $r$ in
+the certificates. Orbits include coordinate permutations,
+units and translations.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$n$&$c_b$&$r=0$&$r=1$&$r=2$\\
+\midrule
+9 &0&1&0&0\\
+  &1&16&0&0\\
+  &2&37&3&0\\
+  &3&9&3&0\\
+\addlinespace
+11&0&1&0&0\\
+  &1&28&0&0\\
+  &2&146&16&0\\
+  &3&79&36&6\\
+  &4&5&2&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here are full reproduction details for the integer calculation in
+\texttt{check\_supports.py}.
+\begin{enumerate}
+\item Enumerate multisets of $n$ residues with sum zero. At
+least one residue repeats since $s>0$, so start with two zeros
+and $n-2$ further weakly increasing entries. Keep the
+lexicographically largest jump list in each affine orbit. Its
+first entry is maximal so this procedure gives one per orbit.
+Compute $c_b$ directly from the displayed formula in Section 1.
+\item Generate alternating lists on the native grid by assigning
+alternating signs in both orientations to each nonempty even
+subset and testing every unit. Combine those with opposite
+exponents. Append the four-factor lists from \eqref{eq:table}
+with the transformations specified above.
+\item For each candidate $D_b$, search for $k$ entries of this
+collection summing to it. As an accelerator use the vector
+of centered partial sums in every unit order up to reversal.
+These vectors add. Every coordinate of every entry is in
+$\{0,1,-1\}$, checked by the program. If the number of entries
+remaining equals the absolute value at a coordinate, each
+must have that sign there. With one more entry than the absolute
+value, the opposite sign is forbidden. Use these tests
+recursively, allowing up to two four-factor lists.
+\item Independently check the returned certificates on the
+original jump lists, verifying both allowed types, the sum,
+the number $k$ and the inequality $d\le n-1$. The argument
+uses only successful certificates, never completeness of a
+search failure. For the dimension count multiply the number
+of distinct affine jump lists by
+\[
+                      \frac{s\,n!}{n\prod_i(1+D_i)!}.
+\]
+Indeed every ordering gives rank $s$ and translation acts
+freely on ordered tuples. Sum these weights at $c_b\ge c$.
+The total also checks against $((n-1)^n-(n-1))/n$.
+\end{enumerate}
+It follows that $P_{\ge c}\subset N^cP$ on every smooth member.
+Now $N^cP\subset M^cP$, and $M^cP=P_{\ge c}$ at very general
+parameters. The nonprimitive groups are ambient by weak and
+hard Lefschetz. Hyperplane powers give their supports directly.
+\end{proof}
+
+\subsection*{Scope}
+Together with \cite{FS} this gives the corrected generalized
+Hodge conjecture on individual very general Dwork members in
+all degrees from three through twelve. The argument does not
+address extra summands at exceptional parameters, arbitrary
+powers of these members, or all characters in all higher degrees.
+The finite check establishes the arithmetic decompositions.
+The geometric arguments here and in the cited comparison are
+written mathematical proofs, without a machine verification
+or a claim of priority.
+
+\begin{thebibliography}{99}
+\bibitem{BH} F. Beukers and G. Heckman,
+\emph{Monodromy for the hypergeometric function $\prescript{}{n}{F}_{n-1}$},
+Invent. Math. 95 (1989), 325--354.
+\doilink{10.1007/BF01393900}.
+\bibitem{Ch} A. Chatzistamatiou, \emph{First coniveau notch of
+the Dwork family and its mirror}, Math. Res. Lett. 16 (2009),
+563--575. \arx{0804.2472}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\href{https://web.math.princeton.edu/~nmk/dworkfamilyfinal.pdf}{Author's copy}.
+\bibitem{MS} L. Maxim and J. Sch\"urmann, \emph{Constructible sheaf
+complexes in complex geometry and applications}, Handbook of Geometry
+and Topology of Singularities III, Springer (2022), 679--791.
+\arx{2105.13069}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{Cost} \emph{Defect two in Dwork support criteria},
+companion research note, \texttt{papers/ghc-defect-two}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
