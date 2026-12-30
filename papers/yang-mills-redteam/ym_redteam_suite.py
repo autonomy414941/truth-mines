@@ -17975,8 +17975,9 @@ def _load_frontier_foils3():
             run_frontier_foils_88 as _f88,
             run_frontier_foils_89 as _f89,
             run_frontier_foils_90 as _f90,
+            run_frontier_foils_91 as _f91,
         )
-        return _f87, _f88, _f89, _f90
+        return _f87, _f88, _f89, _f90, _f91
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
@@ -17984,10 +17985,10 @@ def _load_frontier_foils3():
             raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90
+        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91
 
 
-run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90 = _load_frontier_foils3()
+run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19577,8 +19578,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 90 suite assertion failed")
 
+    foil91 = run_frontier_foils_91()
+    if not (
+        foil91["rt435_xlviii_to_l_hessian_sitestar_and_spline_currents"]["xlviii_x1098_simultaneous_instability"] == [True, False, True, True]
+        and foil91["rt435_xlviii_to_l_hessian_sitestar_and_spline_currents"]["l_verified_rows_count"] == 13
+        and foil91["rt436_pade_picone_xlv_single_slot_foil_and_window1b_pass8"]["xxxiv_pointwise_obstruction_gt_5_108"] is True
+        and foil91["rt437_signed_replica_xi_to_xiv_fisher_zeros_and_dyadic_cumulants"]["xiii_k48_extrapolation_terms"][0] == "54/125"
+        and foil91["rt438_sec76_irregular_seams_multicrossing_cutlink_and_coforest"]["foil_s76_a1a_moment_and_cumulant"] == [18, -9]
+        and foil91["rt439_sec77_open_seam_cg_rainbow_kl_and_so3_antipodal_chernoff"]["foil_s77_a1a_kappa_35_and_36"] == [9, -1]
+        and foil91["rt440_w8c2f_arbitrary_crossings_forced_steps_and_four_site_bridges"]["bridge_pauli_star_prices_b2_b3_b4_skew4"] == ["1/3", "2/9", "7/27", "1/27"]
+        and foil91["rt441_and_rt442_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 91 suite assertion failed")
+
     return {
-        "status": "ALL_90_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_91_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19670,12 +19684,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil88_signed_replica_x_xxxiii_xxxiv_moving_midpoint_broad_iv_sec74_helical_5019x_55plaq_twocolor_theta_and_653leaf_audit": foil88,
         "foil89_gram_xxxvi_fourier_xxxix_xl_window1b_3385_xxxiv_5_108_interlaced_6j_and_sec75_1010leaf_hurwitz_rainbow_audit": foil89,
         "foil90_xli_to_xlvii_0990_form_bound_4way_interleaving_cut_trees_star_decimation_and_luscher_seed_audit": foil90,
+        "foil91_xlviii_to_l_sitestar_spline_replica_xi_to_xiv_sec76_77_and_four_site_bridges_audit": foil91,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil90-only" in sys.argv[1:]:
+    if "--foil91-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_91_VERIFIED", "foil91": run_frontier_foils_91()}, indent=2))
+    elif "--foil90-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_90_VERIFIED", "foil90": run_frontier_foils_90()}, indent=2))
     elif "--foil89-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_89_VERIFIED", "foil89": run_frontier_foils_89()}, indent=2))

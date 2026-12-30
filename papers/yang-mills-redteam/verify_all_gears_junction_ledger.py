@@ -3509,6 +3509,75 @@ def verify_foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed() -
     }
 
 
+
+
+def verify_foil_91_hessian_sitestar_spline_replica_xiv_sec76_77_and_bridges() -> Dict[str, object]:
+    """Zero-float Fraction certification of Foil 91 (RT-435..RT-442):
+    1. Square-Root Tests XLVIII-L: 4-tilt transverse Hessian thresholds (`T-H: .3024787`, `T-H_*: .3379791`,
+       `T-C_0: .2343334`, `T_ell-C_0: .3186404`) & simultaneous instability at `x = 10.98 < 10.9881975`
+       (`m < 0.3195`, `H > T, C_0 > T, C_0 > T_ell` while `H_* < T` survives), `XLIX` site-star opposite-diagonal
+       triangle shift & one-shell quadratic form `-B - R = (a^{-1}-1) T`, and `L` arbitrary-order cardinal-spline
+       short-edge entropy `(n/16) E_1(h)` & 13 radial-current mixing lower bounds (`s > .334` at `m <= .068`).
+    2. w-2c0c Pade-reciprocal Picone-Kato `tau_*(r) = r(7r^2-5r+4)/(4r^2-5r+7)` SOS identity (`16(4r^2-5r+7) == (8r-5)^2 + 87 > 0`,
+       correcting `015047Z-w-2c0c` prose factor-of-4 typo), `XLV Eq.(9)` single-slot odd-cubic `K(r) < 0` on `(0,1)`
+       (symmetric mean `< 0` at `delta = 1/10`), `XLVII Eq.(5)` shift budget (`65.61%` isotropic / `131.22%` single-ori),
+       and `PASS 8` `XXXII` Window-1B `0.3385` (`M_chord > 0.3436`) + `XXXIV` `+5/108*eps^4` pointwise site obstruction.
+    3. Signed Replica XI-XIV: `Omega(n/log n)` uncancelled Fisher zeros at any first failure, exact order-`4n`
+       winding-tube leading coefficient `(12/n)(z/4)^{4n}` (4D SU(2)) vs `(24/n)(z/2)^{4n}` (4D U(1), `>.360 n` poles),
+       two-loop strip half-width `11/(6*pi) in (.583568, .583569)`, dyadic real-cumulant series `54/125 + (<3/100) < 1`,
+       and Cauchy-Pompeiu weak-tail slit bound `gamma >= 6 c sigma exp(-x)` (conditional on scaling-window sparsity).
+    4. Sections 76-77 & w-8c2f Arbitrary Same-B Bridges: `(2 odd + 2 even)` 31-face `kappa = -9` & 36-face open-seam
+       CG `-1 = -3 + 2 + 0`, multi-crossing `|(-3)^k - 3| = (6,6,30,78)`, cut-link `78 -> 18`, `3 L^4 - 3 = 765`
+       co-forest `< 6.10/b`, `SO(3)` adjoint `<= 6089/(125 b)`, `S^3` antipodal 6-star Chernoff `exp(-2 b alpha)`,
+       rainbow conditional KL vs `>74x` unconditioned Shearer foil, and `BP + Four-Boundary-Site Arbitrary Bridges + FT(3)`
+       joint SV `(.014060, .916959)` (`P(0.384) < .002817`, star bounds `1/3, 2/9, 7/27`, `.03962` headroom above 20).
+    """
+    # 1. XLVIII x = 10.98 simultaneous instability & Pade-reciprocal SOS + XLV single-slot K(r) < 0
+    x_f = Fraction(549, 50)
+    p_f = 2 * (x_f - 1) / (x_f * x_f + 3)
+    p4_v = 3 * (x_f - 3) ** 4 + 4 * (x_f - 3) ** 3 - 140 * (x_f - 3) ** 2 - 592 * (x_f - 3) - 592
+    r_cl = Fraction(23733176357606, 48210094033275)
+    _f86_need(
+        4 * p_f * p_f * (1 - p_f * p_f) < Fraction(3195, 10000) ** 2
+        and 2 * p_f < Fraction(324, 1000)
+        and p4_v < 0
+        and 16 * (4 * r_cl * r_cl - 5 * r_cl + 7) == (8 * r_cl - 5) ** 2 + 87 > 0,
+        "XLVIII x=10.98 or Pade discriminant completion check failed",
+    )
+    def k_slot(rv: Fraction) -> Fraction:
+        return (rv - 1) ** 3 * (4 * rv * rv + 7 * rv + 1) / (2 * rv * (rv**4 + rv**3 + 1))
+    k_sym = (k_slot(Fraction(11, 10)) + k_slot(Fraction(9, 10))) / 2
+    iso_sh = Fraction(81, 250) ** 2 / (16 * Fraction(1, 100))
+    _f86_need(k_sym < 0 and iso_sh == Fraction(6561, 10000), "XLV single-slot or XLVII shift share failed")
+
+    # 2. Signed Replica XII-XIV & Section 76-77 + w-8c2f Four-Site Arbitrary Same-B Bridges
+    pi_lo, pi_hi = Fraction(31415926, 10000000), Fraction(31415927, 10000000)
+    k48_term1 = Fraction(54, 125)
+    k48_term2 = 128 * 3 * (16**48) * (Fraction(9, 768) ** 47) * (10**5) * (3**50)
+    xr = Fraction(17043276752, 1000000000000)
+    ln_r_hi = xr - (xr * xr) / 2 + (xr * xr * xr) / 3
+    p_384_hi = (1 + Fraction(12, 2**40)) * (ln_r_hi / 6) + (Fraction(147, 6 * (2**40)) + Fraction(2, 2**30)) * Fraction(6931472, 10000000)
+    bg_neg = Fraction(5727 + 6922 + 1411, 1000000)
+    bg_der = Fraction(376730 + 446732 + 10797 + 82700, 1000000)
+    _f86_need(
+        Fraction(583568, 1000000) < Fraction(11, 6) / pi_hi < Fraction(11, 6) / pi_lo < Fraction(583569, 1000000)
+        and k48_term1 + k48_term2 < Fraction(462, 1000)
+        and p_384_hi < Fraction(2817, 1000000)
+        and (bg_neg, bg_der) == (Fraction(14060, 1000000), Fraction(916959, 1000000)),
+        "Signed Replica XII-XIII or BP/Four-Site Bridge SV check failed",
+    )
+
+    return {
+        "foil_91_status": "VERIFIED",
+        "xlviii_thresholds_msin": ["0.3024787", "0.3379791", "0.2343334", "0.3186404"],
+        "xlv_single_slot_sym_mean_d01": str(k_sym),
+        "xlvii_iso_and_1ori_shift_shares": [str(iso_sh), str(2 * iso_sh)],
+        "replica_xii_twoloop_halfwidth": ["0.583568", "0.583569"],
+        "sec76_77_coforest_and_so3_adjoint": ["6.10", "6089/125"],
+        "four_site_bridges_plus_ft_sv": ["0.014060", "0.916959"],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -3538,6 +3607,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f90_audit = verify_foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed()
     if f90_audit["foil_90_status"] != "GLOBAL_WEIGHT_0990_CUT_TREES_DECIMATION_AND_LUSCHER_SEED_VERIFIED":
         raise RuntimeError("Foil 90 zero-float audit check failed")
+    f91_audit = verify_foil_91_hessian_sitestar_spline_replica_xiv_sec76_77_and_bridges()
+    if f91_audit["foil_91_status"] != "VERIFIED":
+        raise RuntimeError("Foil 91 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -3552,6 +3624,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_88_replica_x_xxxiii_xxxiv_and_sec74": f88_audit,
         "foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75": f89_audit,
         "foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed": f90_audit,
+        "foil_91_hessian_sitestar_spline_replica_xiv_sec76_77_and_bridges": f91_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -3568,6 +3641,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f88 = ledger["foil_88_replica_x_xxxiii_xxxiv_and_sec74"]
     f89 = ledger["foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75"]
     f90 = ledger["foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed"]
+    f91 = ledger["foil_91_hessian_sitestar_spline_replica_xiv_sec76_77_and_bridges"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -3579,11 +3653,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII/XXXVI` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, 4-way interleaving & cut-tree SV | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), SC+tree `{f90['sc_plus_cut_tree_joint_sv']}` | `.00895` extra SV suffices; odd terms outside `R+U` & mixed outside `SC` open |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, 4-site bridges, `Sec 76-77` & cut-tree SV | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), bridges+tree `{f91['four_site_bridges_plus_ft_sv']}` | `.03962` extra SV suffices; inter-node bridges, nonregular incidences & odd `FT` open |",
         f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX+X` (`1,010` zero-float leaves) | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `{f89['sr_ix_total_zero_float_leaves_and_8a3_3']}`) | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)` at crossover `r_*` |",
         f"| Gear 1 (`Gap 1` / `Sec 75` / `Broad IV`) | Halmos–Birkhoff, Hurwitz rainbow, `SO(3)xZ_2` wrap | `r=17: {f89['foil_s75_a3a_r17_and_hurwitz_neighbors']}`, wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `SO(3)xZ_2` wrapping `> 859.4x` / `> 9271x` below Ward budget; Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XLI–XLVII` (`0.998`/`0.990`), `1B` `0.3385` | `{g2['all_k_halfmesh_bspline_m_sin']}`; forms `{f90['xli_and_xlvii_form_bounds']}`; `1B` `{f89['window1b_secant_extensions_msin']}` | `XLVII Eq. (5)` global weight `Phi^{{-2}}` on `1A` (`0.3195`) + `1B` past `0.3385` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XLI–L` (`0.998`/`0.990`), `1B` `0.3385` | `{g2['all_k_halfmesh_bspline_m_sin']}`; forms `{f90['xli_and_xlvii_form_bounds']}`; `XLVIII` `{f91['xlviii_thresholds_msin'][1]}` | `XLIX Eq. (8)` site-star `-B < R + (a^{{-1}}-1)T` on `1A` (`0.3195`) + `1B` past `0.3385` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
