@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A linear optical bound under continuous metric control},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A linear optical bound\\[3pt] from continuous metric control\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Cut times, affine distortion and thin shear pulses in four dimensions\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\AAc}{\mathcal A}
+\newcommand{\ang}{\mathbb S^2}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\dt}{\dd t}
+\newcommand{\bb}{\mathsf b}
+\newcommand{\mean}[2]{\frac1{#1}\int_0^{#1} #2\,\mathrm d u}
+\newcommand{\area}{\operatorname{Area}}
+
+\noindent
+We estimate the past null cones from a ball of interior poles
+in a metric uniformly close to Minkowski space. The average
+loss of area relative to affine time, including the fraction
+of rays already cut, is at most a constant times the uniform
+metric error. A fractional power loss in \cite{C} is removed
+by two steps. The actual spatial section of the cone cancels
+the first variation of a localization error. The square root
+of the polar Jacobian allows subdivision of the time interval
+without requiring a larger spatial margin at every iteration.
+No derivatives of the metric enter the bound.
+
+\section{A local result}
+
+Write the smooth metric in four coordinates on a box as
+\[
+     g=-N^2\dd t^2+h_{ij}(\dd x^i+B^i\dd t)
+                               (\dd x^j+B^j\dd t),\qquad
+             \|g-\eta\|_\infty\le\eps ,
+\]
+where $\eta=\mathrm{diag}(-1,1,1,1)$ and $\eps$ is small.
+Assume null convergence, $\Ric(k,k)\ge0$ for null $k$.
+Take the top time to be $0$ and use time drop $T=-t$.
+Assume the ordinary compact causal comparisons and the full
+past cones on $0\le T\le2$ with spatial margins. For example
+one may use a smooth box $|x|<12$ over this interval, with
+past comparisons inside the box. The estimates below use
+poles with $|x|\le 2+2T$ and their pasts to time drop $2$. The extra time margin permits testing
+at a specified duration, even at a cut.
+All paths considered stay away from the spatial edges
+by the timelike speed bound. One can also work under a
+first-exit graph if the same comparisons are available.
+
+The pole is $q=(-T,x)$, the future direction label
+$\omega\in\ang$. Follow the null geodesic backwards from
+$q$ with unit initial energy with respect to the future unit
+normal of the time slices. At additional drop $u$ write
+\[
+   q_u=(-T-u,x_u),\quad v_u=-\frac{d x_u}{d u}
+          =-B(q_u)+N(q_u)h(q_u)^{-1/2}\omega_u .
+\]
+Write $b_u$ for the reciprocal of its positive normal energy
+and $c_u=N(q_u)b_u$, so affine length is
+$\ell_s=\int_0^s c_u\dd u$. The geodesic and momentum variables
+continue after a cut. Write $J_s$ for screen area per unit
+initial solid angle at drop $s$, killed at and after the first
+cut. Thus before cut it equals spatial area per unit solid
+angle on this time slice. Define a nonnegative loss by
+\begin{equation}\label{Z}
+          Z_s=\frac13+\frac23\mean{s}{c_u^3}
+                                       -\frac{J_s}{s^2}.
+\end{equation}
+
+\begin{thm}\label{main}
+There is a numerical $C$ such that for every $T$ and
+$0<s\le1-T$,
+\begin{align}
+   \int_{|x|\le1+2T}\int_{\ang}
+       \left(1-\frac{J_s}{\ell_s^2}
+            +\mean{s}{(b_u^{3/2}-1)^2}\right)\dd\omega\dx
+                    &\le C\eps ,                          \label{result}\\
+   \int_{|x|\le1+2T}\int_{\ang} Z_s\,\dd\omega\dx
+                    &\le C\eps .                          \label{resultZ}
+\end{align}
+For the area term at a cut use the killed convention.
+The same bounds hold after a common change of length units,
+using normalized pole volume and the corresponding time units.
+\end{thm}
+
+For a fixed interior pole ball smaller than the comparison
+time one can adjust the spatial margins and the constants
+in the proof. This is a bound on phase volume. It is
+compatible with exceptional directions through every pole.
+
+\section{A consequence for shear}
+
+We state a version which does not assume that coordinate
+and affine thicknesses are comparable on the pulse. Fix
+$0<\delta<1/2$. Take poles in $|x|\le1$ at $T=0$.
+On a pre-cut ray use the optical shear $\widehat\chi$
+of its cone, with the affine normalization above and the
+positive screen norm. For $0<h\le a\le1$ consider the
+event that there is a measurable subset $U\subset
+[\delta,1-\delta]$ of time drops before cut, possibly
+depending on the ray, with
+\begin{equation}\label{pulse}
+             |U|\le h,\qquad
+                \int_U|\widehat\chi|\,\dd\ell\ge a .
+\end{equation}
+
+\begin{cor}\label{shell}
+The phase volume of this event is bounded by
+\[
+                  C_\delta\eps
+                      \left(1+\frac{\sqrt h}{a^{3/2}}\right).
+\]
+In particular, at scale $r$ if the uniform metric error is
+$O(r^\gamma)$ and the accumulated shear on a set of time
+width $O(r^q)$ in original units is at least $c r^\gamma$,
+then for $q>1+\gamma$ its phase fraction is at most
+$C_\delta(r^\gamma+r^{(q-1-\gamma)/2})$. It tends to zero.
+\end{cor}
+
+\begin{proof}
+Put $j_s=J_s/s^2$. Raychaudhuri gives $J_s\le\ell_s^2$
+and monotone decrease of $J_s/\ell_s^2$.
+With $F(c)=1/3+2c^3/3-c^2=(2c+1)(c-1)^2/3$
+we have the splitting
+\begin{equation}\label{split}
+ Z_s=\mean{s}{F(c_u)}
+  +\left(\mean{s}{c_u^2}-(\ell_s/s)^2\right)
+                        +(\ell_s/s)^2-j_s .
+\end{equation}
+All three terms are nonnegative. Also
+$F(c)\asymp (c^{3/2}-1)^2$ on $c\ge0$. If
+$Z_1\le c_\delta$ for a sufficiently small fixed constant,
+there is no cut through drop one, $\ell_u$ is uniformly
+close to $u$ by Cauchy--Schwarz, and $J_u/\ell_u^2\ge1/2$
+throughout. By concavity of $R=\sqrt J$ with initial
+derivative one and
+\[
+          R''=-\tfrac12(|\widehat\chi|^2+\Ric(k,k))R
+\]
+in affine length with tangent $k$, integration from the
+pole to $\ell_1$ gives
+\[
+       \int_\delta^{1-\delta}|\widehat\chi|^2\dd\ell
+                             \le C_\delta Z_1 .
+\]
+Indeed $R$ and $\ell_1-\ell_u$ are bounded below on the
+interval and $\ell_1-R(\ell_1)\le C Z_1$.
+The affine measure of $U$ is at most
+$h^{2/3}(C h+C Z_1)^{1/3}$ by H\"older since
+$c^3\le C(1+F(c))$. Thus
+\[
+                 a^2\le C_\delta Z_1 h^{2/3}
+                                               (h+Z_1)^{1/3}.
+\]
+For $h\le a$ this implies $Z_1\ge c'_\delta a^{3/2}/\sqrt h$,
+as is seen separately for $Z_1\ge h$ and $Z_1<h$.
+The exceptional set $Z_1>c_\delta$ costs $O_\delta(\eps)$
+by \eqref{resultZ}. Apply that estimate once more and
+rescale $h$ to the ratio of physical width to $r$.
+\end{proof}
+
+Condition \eqref{pulse} is a physical optical condition. It is
+unchanged if the shear is instead measured for the tangent
+normalized by time drop and integrated in that time. A lower
+bound on coordinate metric derivatives need not give it.
+The assertion about $q>1+\gamma$ concerns a positive
+fraction of incoming phases and requires no optical foliation
+crossing the whole layer. For $q=1+\gamma$ the estimate alone
+allows a positive fraction. A separate obstruction for
+bounded rescaled first derivatives at a spacelike exit is
+given in \cite{Critical}.
+
+\section{Geometry and the polar Jacobian}
+
+We prove Theorem~\ref{main}. We will first work with
+almost every duration for each fixed $T$. Denote the rays
+still pre-cut at $u$ by $\AAc_u$. On a pre-cut segment,
+\begin{equation}\label{length}
+   (1-C\eps)u\le |x-x_u|\le (1+C\eps)u .
+\end{equation}
+Indeed the speed is at most $1+C\eps$ and a shorter chord
+would give a timelike shortcut by the inner cone bound.
+For the straight prediction from the current phase put
+\[
+      D_u=x_u+u\omega_u-x .
+\]
+Then along each ray
+\begin{equation}\label{D}
+        \mean{s}{\mathbf1_{\AAc_u}|D_u|^2}\le C\eps s^2 .
+\end{equation}
+Take $d$ equal to the smaller of $s$ and the first cut
+time. If $e=(x-x_d)/|x-x_d|$, one has
+$\int_0^d|v_u-e|^2\dd u\le C\eps d$ by expanding the
+square and using \eqref{length} up to $d$. Now
+$\omega_u=v_u+O(\eps)$, and integrating $v_u$ gives
+\eqref{D}.
+
+Write $A=\sqrt{\det h}$. For fixed $T,u$ the map from pole
+phase to current phase is injective with
+\begin{equation}\label{polar}
+       A(q_u)\dd x_u\dd\omega_u
+                    = A(q)b_u^3\dx\dd\omega .
+\end{equation}
+Indeed coordinate-time null Hamiltonian flow preserves
+spatial cotangent volume. In polar coordinates that volume
+is $A E^2\dd E\dd x\dd\omega$ with normal energy $E$,
+and the direction map is independent of $E$, which
+is divided by $b_u$. This proves \eqref{polar}, also
+after cut. It implies the bounds
+\begin{align}
+  \int b_u^3\dx\dd\omega&\le C,                            \label{full}\\
+  \int p(x_u+u\omega_u)c_u^3\dx\dd\omega
+               &\le 4\pi\int p(x)\dx+C\eps              \label{weight}
+\end{align}
+for any nonnegative smooth $p\le1$ supported in the
+pole ball of radius $2+2T$. The input integration can
+be restricted to any subset of that ball times the sky.
+Use bounded range in \eqref{full}. To prove \eqref{weight}
+change variables, use $N=1+O(\eps)$ and $A=1+O(\eps)$,
+then enlarge the output to all spatial positions
+and translate at fixed current direction.
+
+For a fixed pole and almost every drop $u$, the spatial
+boundary of its causal past in the slice is covered up
+to area zero by the pre-cut cone map with area element
+$J_u\dd\omega$ in the spatial metric. The pre-cut part
+is injective. For the exceptional points take the graph
+of first cut in $(u,\omega)$. It has three-dimensional
+measure zero. Its image by the smooth cone map, including
+time, still has zero three-dimensional measure locally.
+Slicing gives zero two-dimensional measure for almost
+every $u$. Smooth compact pieces suffice for the area
+formula, and compact causal comparison supplies a generator
+to every boundary point. Equivalently one may use the
+section argument in \cite[Section 2]{C}. These facts
+hold for almost every $(x,u)$ by Fubini.
+
+Let $E_u$ be the spatial past section. It contains the
+ball of radius $(1-C\eps)u$ and lies in the ball of
+radius $(1+C\eps)u$ about $x$. Its boundary has finite
+Euclidean area for the good drops. Its reduced boundary
+agrees with the smooth pre-cut part up to area zero by
+local smooth separation. The Euclidean isoperimetric
+inequality or radial projection then gives
+\begin{equation}\label{area}
+             \int_{\ang}j_u\dd\omega\ge4\pi(1-C\eps).
+\end{equation}
+There is a signed companion to this lower bound.
+
+\begin{lem}\label{signed}
+On $\AAc_u$ let $e_u=(x-x_u)/|x-x_u|$ and
+$D_u^\perp=(I-e_u e_u^T)D_u$. Then
+\begin{align}
+ |D_u-D_u^\perp|&\le C(\eps u+|D_u|^2/u),                 \label{normal}\\
+ \left|\int_{\AAc_u} j_u D_u^\perp\dd\omega\right|
+           &\le C\eps u\left(1+\int_{\ang}j_u\dd\omega\right)
+                                                            \label{signedest}
+\end{align}
+for almost every drop, at each pole.
+\end{lem}
+
+\begin{proof}
+The first estimate follows by squaring
+$D_u=u\omega_u-|x-x_u|e_u$ and using \eqref{length}.
+At $z=x_u$ the outward Euclidean unit normal of the
+section is $-\omega_u+O(\eps)$ because the spatial
+normal in the slice metric is opposite to the future
+photon direction. The metric area differs from Euclidean
+area by a relative $O(\eps)$. For a constant unit vector
+$w$ test the flux against the vector field
+\[
+             X(z)=(I-e(z)e(z)^T)w,\qquad
+                  e(z)=(x-z)/|x-z| .
+\]
+Use a radial cutoff equal to one near the boundary and
+vanishing near $x$. On the round sphere of radius $u$
+its normal flux is zero. By the divergence theorem on
+the two regions, the flux difference is at most
+$C u^{-1}$ times the volume of their symmetric difference,
+hence $C\eps u^2$. Multiply by $u/u^2$ and account for
+the normal and area errors to get \eqref{signedest}.
+\end{proof}
+
+\section{A comparison with nested pole balls}
+
+For $1\le R\le2$ define
+\[
+ E(R)=\sup_{T,s}\int_{|x|\le R+2T}\int_{\ang}
+                                      Z_s\dd\omega\dx ,
+\]
+with the supremum taken over $0\le T<2$ and essential
+supremum over $0<s<2-T$ for each $T$. By \eqref{full},
+$0\le E(R)\le C$. We write $\langle\,\cdot\,\rangle_s$
+for mean in $0<u<s$ on each path. We use the elementary
+inequalities
+\begin{align}
+ F(c)&\asymp(c^{3/2}-1)^2,\qquad
+       |c^2-1|\le C(F(c)^{1/2}+F(c)^{2/3}),\notag\\
+ |j_s-1|&\le C(Z_s^{1/2}+Z_s^{2/3}),\qquad
+          1-J_s/\ell_s^2\le C Z_s .                    \label{scalar}
+\end{align}
+For small $Z_s$ the mean of $c$ differs from one by at
+most $C\sqrt{Z_s}$, and $(\ell_s/s)^2-j_s\le Z_s$ by
+\eqref{split}. For $Z_s$ bounded below, use
+$j_s\le\langle c^3\rangle_s^{2/3}$ and
+$\langle c^3\rangle_s\le C(1+Z_s)$ from \eqref{split}.
+The estimate for $c^2$ is immediate near one and at
+infinity.
+
+Fix $R,d$ with $0<d\le1$, $1\le R<R+d\le2$.
+For each $T$ take a smooth $0\le p\le1$ equal to
+one on $|x|\le R+2T+d/3$, supported in
+$|x|\le R+2T+2d/3$ and with first and second derivatives
+bounded by $C d^{-2}$. Put $p_0=p(x)$,
+$p_u=p(x_u+u\omega_u)$. In this section use the measure
+$\dx\dd\omega$ for $|x|\le R+d+2T$, with $\dd u/s$
+when there is an intermediate time variable. Define
+\[
+   \mathcal D=
+       \tfrac13 p_0+\tfrac23\langle p_u c_u^3\rangle_s-p_0 j_s .
+\]
+By \eqref{area} and \eqref{weight},
+$\int\mathcal D\le C\eps$. On $\AAc_s^c$ the last term
+is zero and the expression is nonnegative. On $\AAc_s$,
+\begin{align}
+  \mathcal D
+    ={}&\langle p_u F(c_u)\rangle_s+
+              p_0\big(\langle c_u^2\rangle_s-j_s\big)\notag\\
+      &+\langle (p_u-p_0)(c_u^2-1/3)\rangle_s .
+                                                      \label{compare}
+\end{align}
+The first two terms are nonnegative. We claim the absolute
+value of the \emph{integral} of the last line over
+$\AAc_s$ is at most
+\begin{equation}\label{error}
+              C d^{-C}\big(\eps+\eps^{1/3}E(R+d)^{2/3}\big)
+                 =:P_d .
+\end{equation}
+We allow fixed absolute powers in $d^{-C}$.
+
+Write $E=E(R+d)$. By \eqref{D} and boundedness of $D_u$,
+$\int\langle\mathbf1_{\AAc_u}|D_u|^p\rangle_s\le C\eps$
+for $p=2,3$. Also
+$\int\langle F(c_u)\rangle_s\le E$ by \eqref{split}.
+Using \eqref{scalar} and H\"older gives
+\[
+ \int_{\AAc_s}\langle |p_u-p_0|\,|c_u^2-1|\rangle_s
+      \le C d^{-2}\big(\sqrt{\eps E}+\eps^{1/3}E^{2/3}\big).
+\]
+This fits \eqref{error}, separating $E\le\eps$ and $E>\eps$.
+
+For the remaining constant multiple of $p_u-p_0$ replace
+$\mathbf1_{\AAc_s}$ by $\mathbf1_{\AAc_u}$ inside the
+mean. The difference is confined to paths cut by $s$,
+of measure at most $3E$ by \eqref{Z}. Its cost is
+$C d^{-2}\sqrt{\eps E}$ by \eqref{D}.
+Taylor expansion of $p$ and \eqref{normal} now permit
+replacement of $p_u-p_0$ by $\partial p(x)\cdot D_u^\perp$
+at cost $C d^{-2}\eps$. For the factor $1/u$ in
+\eqref{normal} sum \eqref{D} over dyadic intervals
+$2^{-k-1}s<u<2^{-k}s$ using the upper endpoint
+as the duration in \eqref{D}. Next insert the factor
+$j_u$. Since $\int\langle Z_u\rangle_s\le E$,
+the error is bounded by
+$C d^{-2}(\sqrt{\eps E}+\eps^{1/3}E^{2/3})$
+by \eqref{scalar} again. Finally \eqref{signedest}
+bounds the resulting integral by $C d^{-2}\eps$
+using $\int j_u\le C$ from \eqref{full} and Jensen.
+This proves \eqref{error}.
+
+Two consequences of \eqref{compare} will be used. Define
+\[
+ H_{T,s}(R)=
+   \int_{|x|\le R+2T}\int_{\ang}
+              \langle(b_u^{3/2}-1)^2\rangle_s\dd\omega\dx .
+\]
+For $s\le d/12$ we have $p_0=p_u=1$ for the entire
+mean on this smaller pole ball, by the speed bound.
+Hence
+\begin{equation}\label{short}
+ H_{T,s}(R)\le C P_d \qquad(0<s\le d/12,\ T+s<2).
+\end{equation}
+Indeed the nonnegative terms together on the ball are
+$Z_s$ for all rays, including the cut ones, and the
+difference of using $b_u$ in place of $c_u$ in the
+speed estimate costs at most $C\eps^2$ in addition
+to a fixed factor. This follows by $N=1+O(\eps)$
+and \eqref{full}. The averaged speed inequality extends
+from almost every to every such duration by continuity
+of the integrals in the upper endpoint.
+
+For arbitrary $s$ we can keep just the second term on
+the first line of \eqref{compare} and on cut rays
+estimate as above. On the inner ball $\langle F(c_u)\rangle_s$
+is bounded in integral by $C H_{T,s}(R)+C\eps^2$,
+irrespective of the values of $p_u$. Thus for almost
+every duration
+\begin{equation}\label{long}
+    \int_{|x|\le R+2T}\int_{\ang} Z_s\dd\omega\dx
+                         \le C P_d+C H_{T,s}(R).
+\end{equation}
+In particular no relation between $d$ and the duration
+is needed in \eqref{long}.
+
+\section{Changing the starting time}
+
+To use \eqref{long} with arbitrarily small spatial margins
+we propagate the short speed estimate alone. Let
+$D(T,T+u)$ denote the $L^2$ norm of $b_u^{3/2}-1$
+for $|x|\le R+2T$ and all directions, with the density
+$A(q)\dx\dd\omega$ at the initial time.
+We have an exact triangle inequality
+\begin{equation}\label{triangle}
+     D(T,T+u+v)\le D(T,T+u)+D(T+u,T+u+v).
+\end{equation}
+Indeed $b_{u+v}=b_u b'_v$ with $b'_v$ for unit energy
+at the current phase. After expanding the difference
+of products the second term includes $b_u^{3/2}$.
+Its square is exactly the change of density
+\eqref{polar}. The output is inside the new pole ball
+because $|x_u|\le R+2(T+u)$. This uses the flows after
+cut as well.
+
+In particular, for every $s$ with $T+s<2$,
+\begin{equation}\label{prop}
+                    H_{T,s}(R)\le C d^{-2} P_d .
+\end{equation}
+To see this for $s>d/12$, set $\tau=d/12$. Start
+at $T$ and, while the remaining interval is longer
+than $\tau$, choose a next time at a drop between
+$\tau/2$ and $\tau$ with $D$ for that step at most
+$C\sqrt{P_d}$. This is possible by \eqref{short}
+and equivalence of the volume densities. There are at
+most $2s/\tau+1$ steps. On each resulting interval
+including the final remainder, the mean square from
+its own start is at most $C P_d$. Use \eqref{triangle}
+with all preceding steps to bound the mean square
+from $T$ by $C(1+s/\tau)^2P_d$. Average over the
+intervals with their actual lengths to obtain \eqref{prop}.
+
+Combining \eqref{long} and \eqref{prop} gives
+\[
+       E(R)\le C d^{-C}
+                   \big(\eps+\eps^{1/3}E(R+d)^{2/3}\big).
+\]
+Take $\eps>0$ and $X(R)=1+E(R)/\eps$.
+Use this bound at $R_j=2-2^{-j}$ with
+$d=R_{j+1}-R_j$. Then
+\[
+      \log X(R_j)\le C(1+j)+\tfrac23\log X(R_{j+1}).
+\]
+The geometric sum is finite and for fixed $\eps$ the
+last term in the iteration tends to zero by
+$E(R_j)\le C$. Thus $E(1)\le C\eps$ with a uniform
+constant. The flat case follows directly. The area
+assertion follows from \eqref{scalar}, and the speed
+assertion from \eqref{split}. At an exceptional duration
+pass to a decreasing sequence of ordinary durations.
+The killed area ratio is right continuous and bounded,
+and the means of the speed terms are continuous in
+the upper endpoint. This proves Theorem~\ref{main}.
+\hfill$\square$
+
+\section{Sharpness on smooth vacuum boxes}
+
+The order $\eps$ in the area estimate cannot be improved
+uniformly. A family of smooth vacuum boxes also attains the
+critical width for a pulse. Take null coordinates
+$U=(t-z)/\sqrt2$, $V=(t+z)/\sqrt2$ with $z$ the third
+spatial coordinate, and use
+\[
+       g=-2\dd U\dd V+Y^2
+               (e^{2P}\dd x_1^2+e^{-2P}\dd x_2^2),
+ \qquad
+             Y''=-(P')^2Y,\qquad Y(0)=1,\quad Y'(0)=0 .
+\]
+Only $\Ric_{UU}$ can be nonzero and it equals
+$-2(Y''/Y+(P')^2)$. Here primes denote $U$ derivatives.
+Choose a nonconstant smooth bump $f$ supported in $(-1,1)$
+and
+\[
+           P(U)=a f((U-U_*)/a),\qquad U_*=-1/2 ,
+                 \qquad 0<a\ll1 .
+\]
+On the whole fixed box $\|g-\eta\|_\infty\le C a$ by
+integrating the equation for $Y$. Indeed $\int (P')^2
+\dd U=a\int(f')^2$, giving $\|Y-1\|_{C^1}\le Ca$ there.
+Let $Q=\int(f')^2>0$. Before the pulse when traversing
+to the past, $Y=1$. After it,
+\[
+                     Y(U)=1-aQ(U_*-U)+O(a^2).
+\]
+
+On every ray with nonconstant $U$ this coordinate is
+affine up to constant scaling. If $U_0$ and $U_1<U_0$
+are the endpoint coordinates and $d=U_0-U_1$, the
+unkilled area ratio is
+\begin{equation}\label{rosen}
+ \frac J{\ell^2}
+    =Y(U_0)^2 Y(U_1)^2
+           \prod_{\pm}\left(\frac1d\int_{U_1}^{U_0}
+                              Y^{-2}e^{\pm 2P}\dd U\right).
+\end{equation}
+For example use parallel screen vectors obtained from
+$(Y e^{\pm P})^{-1}\partial_{x_i}$ by adding multiples
+of $\partial_V$ for orthogonality to the ray. Their
+derivatives along the ray are in the $\partial_V$
+direction and hence zero by that orthogonality.
+The only curvature slots are $U i U i$. The two scalar
+Jacobi equations have solutions $Y_i=Y e^{\pm P}$, and
+reduction of order gives
+$Y_i(U_0)Y_i(U_1)\int_{U_1}^{U_0}Y_i^{-2}$ for the
+solutions vanishing at the pole with unit initial
+derivative in the decreasing $U$ parameter. This proves
+\eqref{rosen} and gives no conjugacy. Also there is
+no timelike shortcut between the ray endpoints. At
+fixed endpoints and fixed $U$ range the null path
+minimizes $\int\sum_i Y_i^2 |dx_i/dU|^2\dd U$ by
+the conserved momenta and Cauchy--Schwarz, and a
+timelike shortcut would require a strictly smaller
+value.
+
+Take poles at $T=0$ near the spatial origin and directions
+for which $U_*$ lies strictly inside the range to time
+drop one, with both endpoint gaps bounded below. There
+is such a fixed positive phase volume near the direction
+of increasing $U$ at constant $V$. In fact the conserved
+transverse momenta and constant affine rate of $U$ give
+$|dU/du|$ bounded above and below there, uniformly close
+to its flat value. By \eqref{rosen}, writing
+$d_-=U_*-U_1$ and $d_+=U_0-U_*$, one obtains
+\[
+       1-J/\ell^2=2a Q\,d_- d_+/d+O(a^2)
+\]
+since the factors $e^{\pm2P}$ affect the means only
+by $O(a^2)$. The two logarithmic Jacobi derivatives
+on the pulse differ by $2P'+O(a)$ in $U$ parameter,
+as the integrals from the pole in the two Jacobi
+formulas are bounded below and differ by $O(a)$.
+Consequently the integral of the shear norm over the
+pulse is bounded below by $c a$ on these rays, in
+coordinate width $O(a)$. This is a family of boxes.
+It does not give one singular tip with an accumulating
+sequence of such pulses.
+
+\section{Limits of the conclusion}
+
+Under mere uniform closeness the estimate is averaged
+over poles and directions. A single prescribed cone or a
+set of incoming phases tending to zero in volume need not
+obey a corresponding bound. In particular a shear pulse
+can have negligible phase fraction even when it is
+essential for an instability. The estimate does not
+convert a coordinate thickness into an affine thickness
+pointwise or establish a radiation lower bound for generic
+asymptotically flat data.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{C} \emph{A phase test at continuous vacuum exits},
+companion paper,
+\href{https://github.com/autonomy414941/truth-mines/blob/2607880b79ece4378316990b4d7d1af35f7a9907/Research/ClockComparison/continuous.tex}{Sections 1--2}.
+\bibitem{Critical} \emph{Critical growth of the connection
+at a spacelike vacuum exit}, companion paper,
+\href{https://github.com/autonomy414941/truth-mines/blob/e15508c85c97037a330a2b891e7abfcbd046f758/Research/ClockComparison/criticalcone.tex}{Theorem 1}.
+\end{thebibliography}
+\end{document}
