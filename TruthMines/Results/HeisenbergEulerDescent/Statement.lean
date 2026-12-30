@@ -1,8 +1,10 @@
 module
 
 public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.RingTheory.AdjoinRoot
@@ -13,7 +15,8 @@ public import Mathlib.Tactic.Ring
 Finite integral determinant claims. The first uses coefficient arrays for
 the shift representation of an extraspecial group. The second tests the
 actual degree-18 polynomial at 7 in all representations of H × C_(3^N).
-The arithmetic construction of the fields and motive is in arithmetic.md.
+The remaining claims concern the odd-prime span and a prime-order Sylow
+counterexample. The field and motive constructions are in the accompanying notes.
 -/
 
 @[expose] public section
@@ -159,9 +162,9 @@ def QuotientTests (N : ℕ) (n : ℤ) : Prop :=
         (∀ g ∈ J, ρ g = 1) → Matches n 1 ρ (value (algebraMap ℤ_[3] Ω) u ρ)
 
 /-- An induced representation in a left-coset basis. -/
-def induced {N : ℕ} (J : Subgroup (Tower N)) {d : ℕ}
-    (ρ : J →* Matrix (Fin d) (Fin d) Ω) (g : Tower N) :
-    Matrix ((Tower N ⧸ J) × Fin d) ((Tower N ⧸ J) × Fin d) Ω := by
+def induced {G : Type} [Group G] (J : Subgroup G) {d : ℕ}
+    (ρ : J →* Matrix (Fin d) (Fin d) Ω) (g : G) :
+    Matrix ((G ⧸ J) × Fin d) ((G ⧸ J) × Fin d) Ω := by
   classical
   exact fun i j =>
     let h := i.1.out⁻¹ * g * j.1.out
@@ -189,6 +192,84 @@ has order three even though all proper sections and all root tests pass. -/
 def Claim.seven : Prop :=
   ∀ n : ℤ, (∀ N : ℕ, Lifts N n 1 ↔ N < 2) ∧
     Lifts 2 n 3 ∧ QuotientTests 2 n ∧ SubgroupTests 2 n ∧ RootTests 2 n
+
+/-- Numerators of iterated logarithmic derivatives for D = X d/dX.
+At positive k, divide by P^k to obtain D^(k-1)(DP/P). -/
+def logNumerator {p : ℕ} (P : Polynomial (ZMod p)) : ℕ → Polynomial (ZMod p)
+  | 0 => 0
+  | 1 => X * derivative P
+  | k + 2 =>
+    let f := logNumerator P (k + 1)
+    X * (P * derivative f - ((k + 1 : ℕ) : Polynomial (ZMod p)) * f * derivative P)
+
+/-- Reduction of the degree-four polynomial using trace a and norm b. -/
+def residualFactor {p : ℕ} (a b : ZMod p) : Polynomial (ZMod p) :=
+  (1 - C a * X + C b * X ^ 2) ^ 2
+
+abbrev Layer (p N : ℕ) := AddMonoidAlgebra (ZMod p) (ZMod (p ^ N))
+
+/-- In F_p[C_(p^N)] a unit u satisfies u^((p-1)p^N) = 1.
+Thus ordinary powers suffice to evaluate the rational expression. -/
+def weightVector (p N k : ℕ) [Fact p.Prime] (a b : ZMod p) (e : ZMod (p ^ N)) :
+    Layer p N :=
+  let P := residualFactor a b
+  let t : Layer p N := AddMonoidAlgebra.single e 1
+  let ev := fun f : Polynomial (ZMod p) => f.eval₂ (algebraMap (ZMod p) (Layer p N)) t
+  let inv := ev P ^ ((p - 1) * p ^ N - 1)
+  (Nat.factorial k : ZMod p)⁻¹ • (ev (logNumerator P k) * inv ^ k)
+
+/-- Columns with Frobenius-conjugate roots in F_(p²), including a double
+root over F_p. Invertibility at 1 is imposed before taking derivatives. -/
+def eulerColumns (p N k : ℕ) [Fact p.Prime] : Set (Layer p N) :=
+  {f | ∃ (a b : ZMod p) (e : ZMod (p ^ N)),
+      b ≠ 0 ∧ 1 - a + b ≠ 0 ∧
+      (IsSquare (a ^ 2 - 4 * b) → a ^ 2 - 4 * b = 0) ∧
+      f = weightVector p N k a b e}
+
+/-- Moment at exact order p^h. On nonzero residues p-k and 1-k
+give the same exponent. -/
+def conductorMoment {p N : ℕ} [Fact p.Prime] (k h : ℕ) (f : Layer p N) : ZMod p :=
+  ∑ j ∈ Finset.range (p ^ h),
+    if j % p = 0 then 0 else
+      (j : ZMod p) ^ (p - k) * f.coeff (↑(p ^ (N - h) * j) : ZMod (p ^ N))
+
+/-- The exact image for the rank-four family in each central weight. -/
+def Claim.eulerSpan : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ (N k : ℕ), 0 < k → k < p →
+    ∀ f : Layer p N, f ∈ Submodule.span (ZMod p) (eulerColumns p N k) ↔
+      ∀ h : ℕ, 0 < h → h ≤ N → conductorMoment k h f = 0
+
+abbrev Product24 := Multiplicative (ZMod 3) × QuaternionGroup 2
+
+def inertia : Product24 := (Multiplicative.ofAdd 1, 1)
+
+/-- Scalar a on the C3-invariant space and 1 on its complement. -/
+def inertiaFactor {I : Type} [Fintype I] [DecidableEq I] (a : ℤ_[3])
+    (ρ : Product24 → Matrix I I Ω) : Ω :=
+  let X := ρ inertia
+  (1 + (((algebraMap ℤ_[3] Ω a - 1) / 3) • (1 + X + X ^ 2))).det
+
+/-- One integral unit per abelian subgroup, coherent on all of its
+representations. The representation induced to the full group is explicit. -/
+def AbelianLifts (a : ℤ_[3]) : Prop := by
+  classical
+  exact ∀ J : Subgroup Product24, (∀ x y : J, x * y = y * x) →
+    ∃ u : (MonoidAlgebra ℤ_[3] J)ˣ,
+      ∀ (d : ℕ) (ρ : J →* Matrix (Fin d) (Fin d) Ω),
+        letI := Fintype.ofFinite (Product24 ⧸ J)
+        inertiaFactor a (induced J ρ) = value (algebraMap ℤ_[3] Ω) u ρ
+
+/-- Restrict the test to representations inflated from the quotient C3. -/
+def QuotientLift (a : ℤ_[3]) : Prop :=
+  ∃ u : (MonoidAlgebra ℤ_[3] Product24)ˣ,
+    ∀ (d : ℕ) (ρ : Product24 →* Matrix (Fin d) (Fin d) Ω),
+      (∀ b : QuaternionGroup 2, ρ (1, b) = 1) →
+      inertiaFactor a ρ = value (algebraMap ℤ_[3] Ω) u ρ
+
+/-- A prime-order Sylow subgroup does not suffice for detection by abelian
+subgroups. Even the quotient of order three detects the missing class. -/
+def Claim.primeSylow : Prop :=
+  ∀ a : ℤ_[3], (3 : ℤ_[3]) ∣ a + 1 → AbelianLifts a ∧ ¬ QuotientLift a
 
 end
 
