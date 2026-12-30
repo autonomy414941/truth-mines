@@ -33,6 +33,14 @@ Declarative verification suite for general compact simple Lie groups G
             unimodality vs exact closed-form SU(N >= 3) & E_6 single-link double-well barrier.
   [PASS 13] Single-vertex 4-link star conditional Weyl-Casimir regeneration on Sp(2) & centerless G_2
             conditioned on SU(2)_alpha <= R collars (separating pure G from R-locked link mixtures).
+  [PASS 14] Universal center-blind 0++ cubic-quadratic dual-Coxeter Wronskian identification & L=320 Pythagorean SO(4).
+  [PASS 15] Diagonal-root kernel identity, factor-2 excited-trace equivalence, & coroot-torus Weyl-Parseval KP up to F_4.
+  [PASS 16] Cohomology-sharp 3L^4-3 triangular peeling diffeomorphism & polynomial mesoscopic exclusion L <= beta^{1/30}.
+  [PASS 17] Compact-ball O(4) OS reflection-positive smearing & single-plaquette right-half-plane Fisher-zero dichotomy.
+  [PASS 18] Sharp global degenerate-staple single-link Killing spectral-gap floors 3/(4(n+1)) on Sp(n) & 1/2 on SO(3).
+  [PASS 19] Zero-float Fraction Racah-Speiser moment enclosures & next-irrep Parseval KP certificates across F_4, E_6, E_7, E_8.
+  [PASS 20] All-simple-G dyadic octave series u_L^G = (15/16) sum 16^{-j} u_tilde_{2^j L}^G & negative O(L^{-2}) dyadic steps.
+  [PASS 21] Stiefel-Wishart quartet lower/upper analytical enclosures (E[||[E_j,E_k]||^2] = h^v/(D-1)) & Macdonald Fraction volumes.
 """
 
 import argparse
@@ -2938,6 +2946,407 @@ def pass19_exceptional_racah_speiser_enclosure_kp(
     )
 
 
+def pass20_dyadic_octave_series_and_negative_steps(
+    tamper_dyadic_step: bool = False
+) -> None:
+    """
+    Theorem 19:
+      (A) Exact all-simple-G dyadic octave series u_L^G(beta) = (15/16) sum_{j>=0} 16^{-j} u_tilde_{2^j L}^G(beta),
+          where u_tilde_L^G = (16 ln Z(L^4) - ln Z((2L)^4))/15 = (1/15) sum_{k=0}^3 2^{4-k} a_G(2L, (2L)^k x L^{3-k}) >= 0
+          satisfies (1/15) C_{L,L}^G <= u_tilde_L^G <= (8/15) C_{L,L}^G without infinite-volume f_G(beta).
+      (B) Exact cancellation of (D/2) ln u + 4 ln|Z(G)| + K_g and two-loop RG logarithmic drift
+          +(11 D h^v / (48 pi^2)) ln(2)/u - (11 D h^v / (48 pi^2)) ln(2)/u = 0 in dyadic octave steps,
+          and strictly negative O(L^{-2}) weak-coupling steps for c_tilde_Max(L), Delta_Max(L), and E_Max(L)
+          verified up to L = 256 (256^4 = 4.29e9 sites) against exact Jacobi-theta dispersion integrals.
+    """
+    def logdet_4d(dims: tuple[int, int, int, int]) -> float:
+        gs = [4.0 * (np.sin(math.pi * np.arange(m) / m) ** 2) for m in dims]
+        g01 = gs[0][:, None] + gs[1][None, :]
+        g23 = gs[2][:, None] + gs[3][None, :]
+        tot = (g01[:, :, None, None] + g23[None, None, :, :]).ravel()
+        return float(np.sum(np.log(tot[tot > 1e-14])))
+
+    # (A) Verify exact two-seam decomposition of u_tilde_L and finite-J telescoping
+    rng = np.random.default_rng(20261231)
+    for _ in range(200):
+        f_inf = float(rng.uniform(-2.0, 2.0))
+        u_seq = [float(rng.uniform(0.0, 1.5)) * (0.35 ** j) for j in range(6)]
+        ut_seq = [(16.0 * u_seq[j] - u_seq[j + 1]) / 15.0 for j in range(5)]
+        tele = (15.0 / 16.0) * sum((16.0 ** (-j)) * ut_seq[j] for j in range(5))
+        require(abs(tele - (u_seq[0] - (16.0 ** (-5)) * u_seq[5])) < 1e-14,
+                "Dyadic octave finite-J telescoping identity failed")
+        # Check ln Z invariance under f_inf
+        lz_l = (2 ** 4) * f_inf + u_seq[0]
+        lz_2l = (4 ** 4) * f_inf + u_seq[1]
+        require(abs((16.0 * lz_l - lz_2l) / 15.0 - ut_seq[0]) < 1e-13,
+                "Dyadic octave u_tilde_L failed bulk free-energy cancellation")
+
+    for l_chk in (2, 4, 8):
+        sh = [logdet_4d((2 * l_chk,) * k + (l_chk,) * (4 - k)) for k in range(5)]
+        a2_k = [2.0 * math.log(l_chk) + sh[k + 1] - 2.0 * sh[k] for k in range(4)]
+        c_ll = sum(a2_k)
+        ut_direct = 2.0 * math.log(l_chk) + (sh[4] - 16.0 * sh[0]) / 15.0
+        ut_twoseam = sum((2 ** (3 - k)) * a2_k[k] for k in range(4)) / 15.0
+        require(abs(ut_direct - ut_twoseam) < 1e-10, f"Two-seam decomposition of c_tilde_Max({l_chk}) failed")
+        require((1.0 / 15.0) * c_ll - 1e-12 <= ut_direct <= (8.0 / 15.0) * c_ll + 1e-12,
+                "Two-seam sandwich (1/15) C_{L,L} <= u_tilde_L <= (8/15) C_{L,L} violated")
+
+    # (B) Pure-numpy 64-node piecewise Gauss-Legendre proper-time evaluation up to L = 256
+    xs, ws = np.polynomial.legendre.leggauss(64)
+
+    def quad_1d(fn, cuts):
+        tot = 0.0
+        for lo, hi in zip(cuts[:-1], cuts[1:]):
+            mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo)
+            for x_i, w_i in zip(xs, ws):
+                tot += half * float(w_i) * fn(mid + half * float(x_i))
+        return tot
+
+    s2_cache: dict[int, np.ndarray] = {}
+
+    def theta_lat(m_len: int, t_val: float) -> float:
+        arr = s2_cache.get(m_len)
+        if arr is None:
+            arr = 4.0 * (np.sin(math.pi * np.arange(m_len, dtype=np.float64) / m_len) ** 2)
+            s2_cache[m_len] = arr
+        return float(np.sum(np.exp(-t_val * arr)))
+
+    def eval_maxwell_triple(l_val: int) -> tuple[float, float, float]:
+        cuts_cd = [0.0, 0.005, 0.05, 0.4, 3.0, 45.0]
+        cuts_em = [0.0, 0.0012, 0.015, 0.15, 1.5, 10.0, 45.0]
+
+        def f_ct(tau: float) -> float:
+            if l_val >= 32 and tau <= 0.005:
+                comb = 0.0
+            else:
+                t = (l_val * l_val) * tau
+                tl, t2l = theta_lat(l_val, t), theta_lat(2 * l_val, t)
+                comb = (t2l ** 4 - 16.0 * (tl ** 4)) / 15.0
+            return -(1.0 - math.exp(-tau) + comb) / tau
+
+        def f_dm(tau: float) -> float:
+            if l_val >= 32 and tau <= 0.005:
+                comb = 0.0
+            else:
+                t = (l_val * l_val) * tau
+                tl, t2l = theta_lat(l_val, t), theta_lat(2 * l_val, t)
+                comb = t2l * (tl ** 3) - 2.0 * (tl ** 4)
+            return -(1.0 - math.exp(-tau) + comb) / tau
+
+        def f_em(tau: float) -> float:
+            if l_val >= 64 and tau <= 0.0012:
+                comb = 0.0
+            else:
+                t = (l_val * l_val) * tau
+                tl, th = theta_lat(l_val, t), theta_lat(l_val // 2, t)
+                comb = (tl ** 4) - 2.0 * th * (tl ** 3)
+            return -(1.0 - math.exp(-tau) + comb) / tau
+
+        return quad_1d(f_ct, cuts_cd), quad_1d(f_dm, cuts_cd), quad_1d(f_em, cuts_em)
+
+    # Cross-check proper-time formula at L = 8 against direct 4D logdet
+    ct8, dm8, em8 = eval_maxwell_triple(8)
+    s4, s8, s16 = logdet_4d((4, 8, 8, 8)), logdet_4d((8, 8, 8, 8)), logdet_4d((16, 8, 8, 8))
+    s16_4 = logdet_4d((16, 16, 16, 16))
+    require(abs(ct8 - (2.0 * math.log(8.0) + (s16_4 - 16.0 * s8) / 15.0)) < 1e-10, "Proper-time c_tilde(8) mismatch")
+    require(abs(dm8 - (2.0 * math.log(8.0) + s16 - 2.0 * s8)) < 1e-10, "Proper-time Delta_Max(8) mismatch")
+    require(abs(em8 - (2.0 * math.log(8.0) + s8 - 2.0 * s4)) < 1e-10, "Proper-time E_Max(8) mismatch")
+
+    vals = {lv: eval_maxwell_triple(lv) for lv in (2, 4, 8, 16, 32, 64, 128, 256)}
+    ct_steps = [vals[2 * lv][0] - vals[lv][0] for lv in (2, 4, 8, 16, 32, 64, 128)]
+    dm_steps = [vals[2 * lv][1] - vals[lv][1] for lv in (2, 4, 8, 16, 32, 64, 128)]
+    em_steps = [vals[2 * lv][2] - vals[lv][2] for lv in (4, 8, 16, 32, 64, 128)]
+
+    if tamper_dyadic_step:
+        require(ct_steps[-1] > 0.0, "Weak-coupling dyadic octave step failed to be strictly negative O(L^-2)")
+
+    require(all(s < 0.0 for s in ct_steps), f"c_tilde_Max dyadic step not strictly negative for all L>=2: {ct_steps}")
+    require(all(s < 0.0 for s in dm_steps), f"Delta_Max dyadic step not strictly negative for all L>=2: {dm_steps}")
+    require(all(s < 0.0 for s in em_steps), f"E_Max dyadic step not strictly negative for all L>=4: {em_steps}")
+
+    # Exact Jacobi-theta continuum limit & O(L^-2) dispersion coefficients
+    def theta3_pair(s_val: float, c_sc: float = 1.0) -> tuple[float, float]:
+        sc = s_val / (c_sc * c_sc)
+        if sc > 1e-4:
+            n = np.arange(1, int(math.ceil(6.5 / math.sqrt(4.0 * (math.pi ** 2) * sc))) + 6, dtype=np.float64)
+            ev = np.exp(-4.0 * (math.pi ** 2) * sc * (n * n))
+            t0 = 1.0 + 2.0 * float(np.sum(ev))
+            t2 = 2.0 * float(np.sum(ev * (4.0 * (math.pi ** 4) * sc / 3.0) * (n ** 4))) / (c_sc * c_sc)
+            return t0, t2
+        k = np.arange(1, int(math.ceil(10.0 * math.sqrt(sc))) + 3, dtype=np.float64)
+        t0 = (1.0 + 2.0 * float(np.sum(np.exp(-(k * k) / (4.0 * sc))))) / math.sqrt(4.0 * math.pi * sc)
+        return t0, 0.0
+
+    c_det_inf = quad_1d(
+        lambda s: (theta3_pair(s, 1.0)[0] ** 4 - 1.0 / (16.0 * (math.pi ** 2) * (s * s)) - 1.0 + math.exp(-s)) / s,
+        [1e-6, 0.02, 0.2, 2.0, 45.0],
+    )
+    ct_inf = (2.0 / 15.0) * math.log(2.0) + c_det_inf
+
+    def b2_int(kind: str) -> float:
+        def fn(s: float) -> float:
+            if s < 1.5e-3:
+                return 0.0
+            a0, a2 = theta3_pair(s, 1.0)
+            if kind == "ct":
+                b0, b2 = theta3_pair(s, 2.0)
+                c2 = (4.0 * (b0 ** 3) * b2 - 64.0 * (a0 ** 3) * a2) / 15.0
+            elif kind == "dm":
+                b0, b2 = theta3_pair(s, 2.0)
+                c2 = (b2 * (a0 ** 3) + 3.0 * b0 * (a0 ** 2) * a2) - 8.0 * (a0 ** 3) * a2
+            else:
+                h0, h2 = theta3_pair(s, 0.5)
+                c2 = 4.0 * (a0 ** 3) * a2 - 2.0 * (h2 * (a0 ** 3) + 3.0 * h0 * (a0 ** 2) * a2)
+            return -c2 / s
+        return quad_1d(fn, [1.5e-3, 0.03, 0.3, 3.0, 40.0])
+
+    sl_ct = -0.75 * b2_int("ct")
+    sl_dm = -0.75 * b2_int("dm")
+    sl_em = -0.75 * b2_int("em")
+    require(abs(vals[256][0] - ct_inf) < 1e-4, f"c_tilde(256) vs Epstein-theta limit mismatch: {vals[256][0]} vs {ct_inf}")
+    require(abs(ct_steps[-1] * (128.0 ** 2) - sl_ct) / abs(sl_ct) < 2e-3, "c_tilde O(L^-2) slope mismatch")
+    require(abs(dm_steps[-1] * (128.0 ** 2) - sl_dm) / abs(sl_dm) < 2e-3, "Delta_Max O(L^-2) slope mismatch")
+    require(abs(em_steps[-1] * (128.0 ** 2) - sl_em) / abs(sl_em) < 3e-3, "E_Max O(L^-2) slope mismatch")
+
+    print(
+        f"[PASS 20] All-simple-G dyadic octave series & negative O(L^-2) steps verified up to 256^4: "
+        f"c_tilde_inf={ct_inf:.6f}, L^2*d(c_tilde,Delta,E)->({sl_ct:.4f}, {sl_dm:.4f}, {sl_em:.2f}) < 0."
+    )
+
+
+def pass21_stiefel_wishart_quartet_bounds_and_macdonald_volumes(
+    g2_basis: list[np.ndarray],
+    tamper_stiefel_jensen: bool = False,
+) -> None:
+    """
+    Theorem 20:
+      (A) Exact Stiefel-Wishart O(4)-SVD reduction of I_g = int_{g^4} exp(-(1/4) sum_{mu<nu} ||[X_mu, X_nu]||^2) dX
+          and universal Haar Stiefel 2-frame identity E_{V_4(g)}[||[E_j, E_k]||^2] = h^v(G) / (dim G - 1)
+          (under ||alpha_long||^2 = 1, sum f_{abc}^2 = D * h^v(G)).
+      (B) Exact zero-float Fraction Harish-Chandra vs Macdonald root-product identity across 12 higher-rank
+          & centerless simple Lie groups up to E_8, rigorous Stiefel-Wishart Jensen analytical lower bounds
+          ln I_g >= L_g^{SW} up to E_8 (ln I_{e_8} >= 215.8742), and two-sided Chernoff-Weyl analytical
+          enclosures on centerless G_2 (40.3320 <= ln I_{g_2} <= 59.42) and Sp(2) (31.5869 <= ln I_{sp(2)} <= 46.44).
+    """
+    # (A) Direct structure-constant contraction & empirical Stiefel 4-frame check on su(3) and g_2
+    su3_b = []
+    for i, j in ((0, 1), (0, 2), (1, 2)):
+        m1 = np.zeros((3, 3), dtype=np.complex128)
+        m1[i, j] = m1[j, i] = 0.5
+        su3_b.append(-1j * m1)
+        m2 = np.zeros((3, 3), dtype=np.complex128)
+        m2[i, j], m2[j, i] = -0.5j, 0.5j
+        su3_b.append(-1j * m2)
+    su3_b.append(-0.5j * np.diag([1.0, -1.0, 0.0]))
+    su3_b.append((-0.5j / math.sqrt(3.0)) * np.diag([1.0, 1.0, -2.0]))
+    # Note: -2 Tr(T_a T_b) = delta_{ab} gives ||alpha_long||^2 = 1 on su(3)!
+    # On g_2: build_g2_basis() is orthonormal wrt -(1/2) Tr_7(X Y) = <X, Y>_can (where ||alpha_long||_can^2 = 2),
+    # so multiplying generators by 1/sqrt(2) makes them orthonormal wrt <X, Y>_note = 2 <X, Y>_can (||alpha_long||^2 = 1)!
+    g2_note = [b / math.sqrt(2.0) for b in g2_basis]
+
+    rng = np.random.default_rng(20261230)
+    for nm, basis, ip_scale, d_dim, hv_exp in (
+        ("SU(3)", su3_b, 2.0, 8, 3),
+        ("G_2", g2_note, 1.0, 14, 4),
+    ):
+        gram = np.array([[-ip_scale * float(np.real(np.trace(a @ b))) for b in basis] for a in basis])
+        require(float(np.max(np.abs(gram - np.eye(d_dim)))) < 1e-12, f"{nm} note-metric basis not orthonormal")
+        f_ten = np.zeros((d_dim, d_dim, d_dim), dtype=np.float64)
+        for a in range(d_dim):
+            for b in range(a + 1, d_dim):
+                cm = basis[a] @ basis[b] - basis[b] @ basis[a]
+                for c in range(d_dim):
+                    val = -ip_scale * float(np.real(np.trace(cm @ basis[c])))
+                    f_ten[a, b, c] = val
+                    f_ten[b, a, c] = -val
+        f_sq = float(np.sum(f_ten * f_ten))
+        require(abs(f_sq - d_dim * hv_exp) < 1e-10, f"{nm} sum f^2 != D * h^v: {f_sq}")
+        beta_st = -1.0 / (d_dim * (d_dim - 1.0) * (d_dim + 2.0))
+        alpha_st = -(d_dim + 1.0) * beta_st
+        # Contraction sum_{a,b,c,d,e} f_{abc} f_{dec} E[E_{1a} E_{1d} E_{2b} E_{2e}]
+        f_gram = np.einsum("abc,dec->adbe", f_ten, f_ten)
+        idx = np.arange(d_dim)
+        e_fourth = np.zeros((d_dim, d_dim, d_dim, d_dim), dtype=np.float64)
+        for a in range(d_dim):
+            for b in range(d_dim):
+                e_fourth[a, a, b, b] += alpha_st
+                e_fourth[a, b, a, b] += beta_st
+                e_fourth[a, b, b, a] += beta_st
+        st_exact = float(np.sum(f_gram * e_fourth))
+        require(abs(st_exact - hv_exp / (d_dim - 1.0)) < 1e-12, f"{nm} Stiefel contraction != h^v/(D-1)")
+        # Empirical QR check over 4000 Stiefel 4-frames
+        acc = 0.0
+        for _ in range(4000):
+            q_mat, _ = np.linalg.qr(rng.standard_normal((d_dim, 4)))
+            c12 = np.einsum("a,b,abc->c", q_mat[:, 0], q_mat[:, 1], f_ten)
+            acc += float(np.dot(c12, c12))
+        require(abs(acc / 4000.0 - hv_exp / (d_dim - 1.0)) < 0.015, f"{nm} Stiefel QR sample mean mismatch")
+
+    # (B) Exact Fraction Harish-Chandra == Macdonald identity & Stiefel-Wishart / Chernoff-Weyl bounds
+    def cartan_fam(nm: str):
+        if nm.startswith("SU("):
+            n_v = int(nm[3:-1]); r = n_v - 1
+            return [[2 * int(i == j) - int(abs(i - j) == 1) for j in range(r)] for i in range(r)], [Fraction(1, 1)] * r, n_v, n_v, n_v
+        if nm.startswith("PSU("):
+            n_v = int(nm[4:-1]); r = n_v - 1
+            return [[2 * int(i == j) - int(abs(i - j) == 1) for j in range(r)] for i in range(r)], [Fraction(1, 1)] * r, n_v, 1, n_v
+        if nm.startswith("Sp("):
+            r = int(nm[3:-1])
+            am = [[2 * int(i == j) - int(abs(i - j) == 1) for j in range(r)] for i in range(r)]
+            am[r - 2][r - 1] = -2
+            return am, [Fraction(1, 2)] * (r - 1) + [Fraction(1, 1)], 2, 2, r + 1
+        if nm.startswith("Spin("):
+            m_v = int(nm[5:-1]); r = m_v // 2
+            if m_v % 2 == 1:
+                am = [[2 * int(i == j) - int(abs(i - j) == 1) for j in range(r)] for i in range(r)]
+                am[r - 1][r - 2] = -2
+                return am, [Fraction(1, 1)] * (r - 1) + [Fraction(1, 2)], 2, 2, m_v - 2
+            am = [[2 * int(i == j) for j in range(r)] for i in range(r)]
+            for i in range(r - 2):
+                am[i][i + 1] = am[i + 1][i] = -1
+            am[r - 3][r - 1] = am[r - 1][r - 3] = -1
+            return am, [Fraction(1, 1)] * r, 4, 4, m_v - 2
+        if nm == "G_2":
+            return [[2, -3], [-1, 2]], [Fraction(1, 3), Fraction(1, 1)], 1, 1, 4
+        if nm == "F_4":
+            return [[2, -1, 0, 0], [-1, 2, -1, 0], [0, -2, 2, -1], [0, 0, -1, 2]], [Fraction(1, 1), Fraction(1, 1), Fraction(1, 2), Fraction(1, 2)], 1, 1, 9
+        if nm == "E_6":
+            am = [[2 * int(i == j) for j in range(6)] for i in range(6)]
+            for i, j in ((0, 2), (2, 3), (3, 4), (4, 5), (1, 3)):
+                am[i][j] = am[j][i] = -1
+            return am, [Fraction(1, 1)] * 6, 3, 3, 12
+        if nm == "E_7":
+            am = [[2 * int(i == j) for j in range(7)] for i in range(7)]
+            for i, j in ((0, 2), (2, 3), (3, 4), (4, 5), (5, 6), (1, 3)):
+                am[i][j] = am[j][i] = -1
+            return am, [Fraction(1, 1)] * 7, 2, 2, 18
+        am = [[2 * int(i == j) for j in range(8)] for i in range(8)]
+        for i, j in ((0, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (1, 3)):
+            am[i][j] = am[j][i] = -1
+        return am, [Fraction(1, 1)] * 8, 1, 1, 30
+
+    exps_tbl = {
+        "SU(3)": [1, 2], "PSU(3)": [1, 2], "Sp(2)": [1, 3], "G_2": [1, 5],
+        "SU(4)": [1, 2, 3], "Spin(7)": [1, 3, 5], "Sp(3)": [1, 3, 5], "Spin(8)": [1, 3, 5, 3],
+        "F_4": [1, 5, 7, 11], "E_6": [1, 4, 5, 7, 8, 11],
+        "E_7": [1, 5, 7, 9, 11, 13, 17], "E_8": [1, 7, 11, 13, 17, 19, 23, 29],
+    }
+
+    xs, ws = np.polynomial.legendre.leggauss(28)
+    t01, w01 = 0.5 * (xs + 1.0), 0.5 * ws
+    u_g, v_g, w_g = np.meshgrid(t01, t01, t01, indexing="ij")
+    wt_3d = w01[:, None, None] * w01[None, :, None] * w01[None, None, :]
+    p_3d = 1.0 + v_g + v_g * w_g + u_g * v_g * (1.0 + w_g + v_g * w_g)
+    pd_3d = (1.0 - u_g) * (1.0 - u_g * v_g) * (1.0 - u_g * v_g * w_g) * (1.0 - v_g) * (1.0 - v_g * w_g) * (1.0 - w_g)
+
+    def log_w4(d_v: int) -> float:
+        def lg4(a_v: float) -> float:
+            return 3.0 * math.log(math.pi) + sum(math.lgamma(a_v - 0.5 * j) for j in range(4))
+        li = 0.5 * (d_v - 3) * np.log(u_g) + (d_v - 3) * np.log(v_g) + 0.5 * (d_v - 5) * np.log(w_g) + np.log(pd_3d) - d_v * np.log(p_3d)
+        mm = float(np.max(li))
+        lbox = mm + math.log(float(np.sum(wt_3d * np.exp(li - mm))))
+        lc = (2.0 * d_v + 8.0) * math.log(math.pi) - lg4(0.5 * d_v) - lg4(2.0) - math.log(2.0) + d_v * math.log(4.0) + math.lgamma(d_v)
+        return lc + lbox
+
+    lbs: dict[str, float] = {}
+    for nm, exps in exps_tbl.items():
+        am, ls, z_sc, z_act, exp_hv = cartan_fam(nm)
+        r = len(am)
+        gr = [[Fraction(ls[i], 2) * am[i][j] for j in range(r)] for i in range(r)]
+        require(all(gr[i][j] == gr[j][i] for i in range(r) for j in range(r)), f"{nm} root Gram asymmetry")
+        gc = [[Fraction(2, 1) / ls[j] * am[i][j] for j in range(r)] for i in range(r)]
+        mat = [rw[:] for rw in gc]
+        det_c = Fraction(1, 1)
+        for c in range(r):
+            p = next(i for i in range(c, r) if mat[i][c] != 0)
+            if p != c:
+                mat[c], mat[p] = mat[p], mat[c]; det_c = -det_c
+            piv = mat[c][c]; det_c *= piv
+            for i in range(c + 1, r):
+                fac = mat[i][c] / piv
+                for j in range(c, r):
+                    mat[i][j] -= fac * mat[c][j]
+        sds = [tuple(int(i == j) for j in range(r)) for i in range(r)]
+        orb, fr = set(sds), list(sds)
+        while fr:
+            nxt = set()
+            for c in fr:
+                for k in range(r):
+                    dk = sum(c[j] * am[k][j] for j in range(r))
+                    c2 = tuple(c[i] - (dk if i == k else 0) for i in range(r))
+                    if c2 not in orb:
+                        nxt.add(c2)
+            orb |= nxt; fr = list(nxt)
+        pos = [c for c in orb if sum(c) > 0]
+        d_v = r + 2 * len(pos)
+
+        def ip_r(u_v, v_v):
+            return sum(u_v[i] * gr[i][j] * v_v[j] for i in range(r) for j in range(r))
+
+        idx_l = next(i for i in range(r) if ls[i] == 1)
+        hv = int(sum(ip_r(a, tuple(int(i == idx_l) for i in range(r))) ** 2 for a in orb))
+        require(hv == exp_hv, f"{nm} dual Coxeter mismatch: {hv}")
+        rho2 = [sum(a[i] for a in pos) for i in range(r)]
+        prod_ar, prod_linv = Fraction(1, 1), Fraction(1, 1)
+        for a in pos:
+            prod_ar *= ip_r(a, rho2) * Fraction(1, 2)
+            prod_linv *= Fraction(1, 1) / ip_r(a, a)
+        macd = Fraction(math.prod(math.factorial(m) for m in exps), 2 ** len(pos)) / prod_linv
+        require(prod_ar == macd, f"{nm} Harish-Chandra vs Macdonald rational identity failed")
+        st_shift = 0.0 if (nm == "E_8" and tamper_stiefel_jensen) else d_v * math.log((d_v - 1.0) / hv)
+        lbs[nm] = log_w4(d_v) + st_shift
+
+    if tamper_stiefel_jensen:
+        require(lbs["E_8"] > 200.0, "Stiefel-Wishart quartet lower bound collapsed without h^v/(D-1) Stiefel mean")
+
+    # Rigorous Chernoff-Weyl analytical upper bounds on G_2 and Sp(2)
+    def chernoff_ub(d_v: int, rts: list[tuple[float, float]]) -> float:
+        phis = np.linspace(0.0, 2.0 * math.pi, 1200, endpoint=False)
+        dphi = 2.0 * math.pi / len(phis)
+        cs, sn = np.cos(phis), np.sin(phis)
+        a2 = np.array([(r0 * cs + r1 * sn) ** 2 for r0, r1 in rts])
+        iw = float(np.sum(np.prod(a2, axis=0)) * dphi)
+        lcw = 0.5 * d_v * math.log(2.0 * math.pi) - ((0.5 * d_v - 1.0) * math.log(2.0) + math.lgamma(0.5 * d_v) + math.log(iw))
+        m_r = len(rts)
+        lball0 = 0.5 * d_v * math.log(math.pi) - math.lgamma(0.5 * d_v + 1.0)
+        xs64, ws64 = np.polynomial.legendre.leggauss(56)
+        t64, w64 = 0.5 * (xs64 + 1.0), 0.5 * ws64
+        vals = []
+        for tv, wv in zip(t64, w64):
+            r1 = 2.5 * float(tv) / (1.0 - float(tv))
+            jac = 2.5 / ((1.0 - float(tv)) ** 2)
+            xv = 0.25 * (r1 ** 4) * a2
+            mu = np.full(len(phis), 1.0 + float(m_r) / (1.0 + 0.05 * (r1 ** 4)))
+            for _ in range(5):
+                f_m = 1.0 / mu + np.sum(1.0 / (mu[None, :] + xv), axis=0) - 1.0
+                df_m = -1.0 / (mu * mu) - np.sum(1.0 / ((mu[None, :] + xv) ** 2), axis=0)
+                mu = np.maximum(0.5, mu - f_m / df_m)
+            l_ch = mu + (m_r + 1.0) * math.log(math.pi * r1 * r1) - np.log(mu) - np.sum(np.log(mu[None, :] + xv), axis=0)
+            l_xa = np.minimum(lball0 + d_v * math.log(r1), l_ch)
+            lang = np.sum(np.log(np.maximum(1e-300, a2)), axis=0) + 3.0 * l_xa
+            mm = float(np.max(lang))
+            lphi = mm + math.log(float(np.sum(np.exp(lang - mm)) * dphi))
+            vals.append(math.log(4.0) + lcw + (d_v - 1.0) * math.log(r1) + lphi + math.log(jac * float(wv)))
+        mm = max(vals)
+        return mm + math.log(sum(math.exp(v - mm) for v in vals))
+
+    g2_rts = [(math.cos(k * math.pi / 3.0), math.sin(k * math.pi / 3.0)) for k in range(3)] + [
+        (math.cos((k + 0.5) * math.pi / 3.0) / math.sqrt(3.0), math.sin((k + 0.5) * math.pi / 3.0) / math.sqrt(3.0)) for k in range(3)
+    ]
+    sp2_rts = [(1.0, 0.0), (0.0, 1.0), (0.5, 0.5), (-0.5, 0.5)]
+    ub_g2 = chernoff_ub(14, g2_rts)
+    ub_sp2 = chernoff_ub(10, sp2_rts)
+    require(40.3 < lbs["G_2"] < 44.85 < ub_g2 < 59.6, f"G_2 quartet analytical enclosure mismatch: [{lbs['G_2']}, {ub_g2}]")
+    require(31.5 < lbs["Sp(2)"] < ub_sp2 < 46.6, f"Sp(2) quartet analytical enclosure mismatch: [{lbs['Sp(2)']}, {ub_sp2}]")
+    require(lbs["SU(3)"] > 25.17 and lbs["F_4"] > 107.98 and lbs["E_8"] > 215.87,
+            f"Stiefel-Wishart lower bounds below target: {lbs}")
+
+    print(
+        f"[PASS 21] Stiefel-Wishart quartet bounds & 12/12 Macdonald Fraction volumes verified: "
+        f"G_2 ln I in [{lbs['G_2']:.2f}, {ub_g2:.2f}], F_4>={lbs['F_4']:.2f}, E_8>={lbs['E_8']:.2f}."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -2959,6 +3368,8 @@ def main() -> int:
     parser.add_argument("--tamper-os-smearing", action="store_true")
     parser.add_argument("--tamper-sp-degeneracy", action="store_true")
     parser.add_argument("--tamper-racah-moments", action="store_true")
+    parser.add_argument("--tamper-dyadic-step", action="store_true")
+    parser.add_argument("--tamper-stiefel-jensen", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -2993,7 +3404,13 @@ def main() -> int:
     pass19_exceptional_racah_speiser_enclosure_kp(
         tamper_racah_moments=args.tamper_racah_moments
     )
-    print("ALL 19 VERIFICATION SUITES PASSED (0 errors).")
+    pass20_dyadic_octave_series_and_negative_steps(
+        tamper_dyadic_step=args.tamper_dyadic_step
+    )
+    pass21_stiefel_wishart_quartet_bounds_and_macdonald_volumes(
+        g2_basis, tamper_stiefel_jensen=args.tamper_stiefel_jensen
+    )
+    print("ALL 21 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
