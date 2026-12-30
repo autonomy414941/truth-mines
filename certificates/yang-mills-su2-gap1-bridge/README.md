@@ -385,3 +385,36 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    4D `{0,1}^4` 8-edge binary matching hitting all `24/24` squares once vs 5D `{0,1}^5` vertex-disjoint
    matching ceiling `64 < 80` squares and `8 < 10` plaquettes/site) and `Foil S81-A3b` (4D `U(1)`
    `D_{2n}(8) > 0.105 > 5 * 0.01981` forcing `liminf_{n->inf} Q_n^(U(1))(8)/n > 0` in the exterior rim).
+41. **`su2-odd-parity-fullstrip-center-twist-and-all-parity-ibp-threshold`**: Exact combinatorial and
+   outward-rounded rational-interval certificate extending `Signed Replica XX`'s full-strip `< 4 V`
+   Fisher-zero theorem (`|Im zeta| <= 0.644`, no restriction on `Re zeta`) to EVERY ODD lattice side
+   `m >= 6553` (`< 3.99986 m^4` at `m = 6553`, `< 3.99672 m^4` at `m = 65537`, hence ALL integers
+   `L >= 6552` of either parity) via the hyperplane-seam center twist `(tau U)_{(v,i)} = (-1)^{sum_{j<i}
+   v_j} U_{(v,i)}` (`|Sigma_seam| = 6 m^3 = (6/m) V` unflipped seam plaquettes) and antipodal-`S^3`
+   invariance on `(m - 1)^4` unbroken parity-matched interior links, paired with an outward-rounded
+   integration-by-parts + Abel-summation harmonic-subtractor bound certifying `< 1.983 L^4 < 2 L^4` on
+   `[2.1, +inf) + i[-0.644, 0.644]`, `< 0.401 L^4` on `[11, +inf)`, `< 0.0689 L^4` on `[56, +inf)`
+   (`24.3x` sharper than `Claim 38`), and `< 0.0380 L^4` on `[100, +inf)` for EVERY integer `L >= 2`
+   of either parity.
+42. **`su2-complex-bessel-strip-contraction-2d-zero-freeness-and-rim-pole-foil`**: Outward-rounded
+   rational-interval certificate proving via Turan's Bessel inequality, Weierstrass-Mittag-Leffler
+   real-part domination `Re(I_j(x+iy)/I_{j+1}(x+iy)) >= (x/r) I_j(r)/I_{j+1}(r)`, and the exact
+   parabolic factorization `(x sqrt(r^2+1))^2 - (r^2-x)^2 = (2x - y^2)(x^2+y^2)` seamlessly overlapping
+   `Claim 32`'s disk `|z| <= 3/4` at `x = 1/4` that `|I_{j+1}(z)/I_j(z)| < 1` across the entire infinite
+   half-strip `[0, +inf) x [-0.644, 0.644]` and `< 0.952` on `[0, 20] x [-0.644, 0.644]`, forcing exact
+   exterior zero-freeness `Q_n^(2D)(19) = 0` for all `n >= 8` in 2D periodic `SU(2)` and 4D decoupled
+   2D-torus stacks (`tail < 0.190 < 1`), paired with `Foil S82-A2a` (`|u_1(12+i)| > 0.87870 > 0.87826 >
+   u_1(sqrt(145))`, refuting radial real-ratio domination) and `Foil S82-A2b` (Pythagorean-angle
+   `zeta_k = 3 + k/n + (3/5)i` moment-matched consecutive pair matching `SR XIX/XX/XXII` left-disk and
+   strip hypotheses to `< 8.7e-9` at `n = 4` yet retaining `Q_n^(foil)(5) = 2n` exterior rim poles).
+43. **`su2-spin3half-and-mixed-badrung-sign-flips-140`**: Exact rational binary-matroid (`F_2`-closed
+   cycle) moment-cumulant certificate resolving the higher-odd-spin `j = 3/2` (`d = 4`, `u_3 = I_4/I_1`)
+   and three-spin `(j = 1/2, 1, 3/2)` incompatible-link & terraced regimes on `(Z/6Z)^4` at `b <= 1.40`:
+   certifying on the `38`-face single-bad-rung bridge `(1,1,3) -> (1024, -256)`, `(1,3,3) -> (4096, +1024)`,
+   `(3,1,1) -> (1024, +256)`, `(3,3,3) -> (65536, +4096)`, `(1,2,3) -> (2304, +576)`, on the `90`-face
+   4-component terraced zero-rung attachment `(1,1,1,1) -> (1024, 0)` and `(1,1,1,3) -> (4096, 0)`, and
+   on the `80`-face two-bad-rung cyclic-good-core cluster refuting `C <= 0` for BOTH pure higher odd
+   spin `(3,3,3) -> (396427264/11025, +69028864/11025 > 0)` and mixed odd-odd / three-spin sectors
+   (`(1,1,3) -> +256/9`, `(1,3,3) -> +1024/9`, `(3,1,1) -> +30976/225`, `(1,2,3) -> +64`, `Foil S82-A3`),
+   while certifying `u_3(1.40) < 0.0125` and absolute SV derivative envelope `< 5e-8` (`> 6.7e5x` inside
+   `0.03369`).
