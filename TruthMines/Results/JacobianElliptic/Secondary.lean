@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianElliptic
 
-open JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
 open JacobianDoubleGap (Sharp sharp_exact sharp_one)
 open JacobianIntermediate
 

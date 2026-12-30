@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentDefinitions
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.CommutatorDefinitions
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Coeff
@@ -43,17 +43,6 @@ def inCaseOnePolygonP (i j : ℕ) : Prop :=
 def inCaseOnePolygonQ (i j : ℕ) : Prop :=
   i ≤ 12 ∧ j ≤ i + 12 ∧ 2 * i ≤ j + 3 ∧ i ≤ 2 * j
 
-section LemaJosephDef
-
-variable {K : Type*} [Field K]
-
-/-- Recursive commutator sequence `G_0 := G`, `G_{i+1} := [G_i, P]`. -/
-noncomputable def iteratedCommutator (P : LaurentPolyY K) : ℕ → LaurentPolyY K → LaurentPolyY K
-  | 0, G => G
-  | n + 1, G => LaurentPolyY.laurentBracket (iteratedCommutator P n G) P
-
-end LemaJosephDef
-
 /-- Primitive outward direction `dir(u, v) = (-v / gcd(u, v), u / gcd(u, v))` (`[GGV1]`, §1). -/
 def primDir (v : ℤ × ℤ) : ℤ × ℤ :=
   (-v.2 / (Int.gcd v.1 v.2 : ℤ), v.1 / (Int.gcd v.1 v.2 : ℤ))
@@ -79,7 +68,7 @@ namespace TruthMines.Results.JacobianConjecture
 open TruthMines.JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 /-- **Unconditional Homogeneous Joseph (1975) Lemma 2.2 and `[GGV1]` Theorem 2.6 (`central`)**
-(`arXiv:1401.1784`, Lemma 2.3 and Theorem 2.6; Joseph, *Amer. J. Math.* 97 (1975), Lemma 2.2;
+(`arXiv:1401.1784v3`, Lemma 2.2 and Theorem 2.6; Joseph, *Amer. J. Math.* 97 (1975), Lemma 2.2;
 discharging the open Wave 34–35 targets `Central26` and `JosephData` of McCrary,
 `doi:10.5281/zenodo.24646113`):
 over every characteristic-zero field `K` and every primitive `(ρ, σ) ∈ ℤ²` with `gcd(ρ, σ) = 1`

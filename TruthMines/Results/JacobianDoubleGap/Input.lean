@@ -16,7 +16,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianDoubleGap
 
-open JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
 
 noncomputable section
 

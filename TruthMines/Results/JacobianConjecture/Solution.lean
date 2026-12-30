@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianConjecture.Statement
-import TruthMines.Results.JacobianConjecture.JosephCentralTheorem
+import TruthMines.Results.JacobianConjecture.JosephApplications
 import TruthMines.Results.JacobianConjecture.Proposition43LaurentReduction
 import TruthMines.Results.JacobianConjecture.CaseOneExclusion
 

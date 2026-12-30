@@ -15,7 +15,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianDegreeColumn
 
-open JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11
 
 noncomputable section
 

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianDegreeSparsity
 
-open JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn
 
 variable {K : Type*} [Field K] [CharZero K]
 variable {m n g j b k D R E : ℕ}
