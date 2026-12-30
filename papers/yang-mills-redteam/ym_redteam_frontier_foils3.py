@@ -3267,12 +3267,17 @@ def _verify_rt422_dF_foil_window1b_03385_and_xxxiv_5_108_obstruction() -> Dict[s
     mch_ext_lb = _q_isqrt_floor(2 * (1 - _q_isqrt_ceil(1 - m_ext * m_ext)))
     _f87_need(mch_ext_lb > Fraction("0.3436"), "Window 1B chord reach <= 0.3436")
 
-    k_2col = Fraction(1, 3) + Fraction(1) / c_xxxii
-    m_2col = Fraction("0.8216")
-    d_2col_ub, _ = _rg_cert(m_2col, b_605, sub=2, tol=20000)
-    margin_2col = (Fraction(1) / d_2col_ub) - k_2col * m_2col
-    mch_2col_lb = _q_isqrt_floor(2 * (1 - _q_isqrt_ceil(1 - m_2col * m_2col)))
-    _f87_need(margin_2col > Fraction(44, 1000) and mch_2col_lb > Fraction("0.9272"), "2-color Window-1B closure failed")
+    # 2-color factor-of-2 unit audit (RT-500): true slope is 2*(1/3 + 1/c_xxxii) = 1762/843 (refuting 0.8216),
+    # giving m_sin = 431/1000 (M_chord > 0.4418) under XXXI alone and 109/200 (0.5684) / 69/125 (0.5764) under XXXIX + Plucker-SOS.
+    k_2col_true = 2 * (Fraction(1, 3) + Fraction(1) / c_xxxii)
+    m_2col_old = Fraction("0.8216")
+    d_2col_old_ub, _ = _rg_cert(m_2col_old, b_605, sub=2, tol=20000)
+    margin_2col_old = (Fraction(1) / d_2col_old_ub) - k_2col_true * m_2col_old
+    m_tau0_rep = Fraction(431, 1000)
+    d_tau0_ub, _ = _rg_cert(m_tau0_rep, b_605, sub=2, tol=20000)
+    margin_tau0_rep = (Fraction(1) / d_tau0_ub) - k_2col_true * m_tau0_rep
+    mch_tau0_lb = _q_isqrt_floor(2 * (1 - _q_isqrt_ceil(1 - m_tau0_rep * m_tau0_rep)))
+    _f87_need(margin_2col_old < -Fraction(4, 5) and margin_tau0_rep > 0 and mch_tau0_lb > Fraction(2209, 5000), "2-color Window-1B factor-of-2 repair failed")
 
     # 3. Exact Pythagorean rational 4th-order pointwise site-density obstruction (> +5/108) for Square-Root Test XXXIV
     sites9 = [(0, 0, 0, 0)] + [tuple((ds if a == ax else 0) for a in range(4)) for ax in range(4) for ds in (-1, 1)]
@@ -3338,7 +3343,7 @@ def _verify_rt422_dF_foil_window1b_03385_and_xxxiv_5_108_obstruction() -> Dict[s
 
     return {
         "df_nonzero_qlin_lt_065": True,
-        "window_1b_msin_03385_and_2col_08216": [">0.3436", ">0.9272"],
+        "window_1b_msin_03385_and_tau0_repaired": [">0.3436", ">0.5684"],
         "xxxiv_pointwise_obstruction_ratios": ratios_5_108,
     }
 
@@ -5702,7 +5707,7 @@ def _verify_rt435_xlviii_to_l_hessian_sitestar_and_spline_currents() -> Dict[str
 def _verify_rt436_pade_picone_xlv_single_slot_foil_and_window1b_pass8() -> Dict[str, Any]:
     """RT-436: w-2c0c Pade-reciprocal Picone-Kato SOS identity over Z[r], XLV Eq.(9) single-slot
     odd-cubic kernel K(r) < 0 counterexample, XLVII Eq.(5) plaquette-Laplacian shift shares, and
-    PASS 8 Window-1B quadratic-tau XXXII (0.3385 / 2-color 0.8216) + XXXIV +5/108*eps^4 site obstruction."""
+    Window-1B quadratic-tau XXXII (0.3385 / Plucker-repaired 2-color 0.5520) + XXXIV +5/108*eps^4 site obstruction."""
     from itertools import combinations, product
     import math
 
@@ -5783,9 +5788,9 @@ def _verify_rt436_pade_picone_xlv_single_slot_foil_and_window1b_pass8() -> Dict[
 
     m_ext = Fraction(3385, 10000)
     mch_3385_lb = q_sqrt_floor(2 * (1 - q_sqrt_ceil(1 - m_ext * m_ext)))
-    m_2col = Fraction(8216, 10000)
-    mch_8216_lb = q_sqrt_floor(2 * (1 - q_sqrt_ceil(1 - m_2col * m_2col)))
-    _must(mch_3385_lb > Fraction(3436, 10000) and mch_8216_lb > Fraction(9272, 10000), "Window 1B chord reaches failed")
+    m_2col_rep = Fraction(69, 125)
+    mch_2col_lb = q_sqrt_floor(2 * (1 - q_sqrt_ceil(1 - m_2col_rep * m_2col_rep)))
+    _must(mch_3385_lb > Fraction(3436, 10000) and mch_2col_lb > Fraction(1441, 2500), "Window 1B chord reaches failed")
 
     # Pythagorean rational 9-site out-of-plane affine Maxwell star (k=20, eps=40/133) for XXXIV:
     sites9 = [(0, 0, 0, 0)] + [tuple((ds if a == ax else 0) for a in range(4)) for ax in range(4) for ds in (-1, 1)]
@@ -5849,7 +5854,7 @@ def _verify_rt436_pade_picone_xlv_single_slot_foil_and_window1b_pass8() -> Dict[
         "pade_reciprocal_sos_polynomial": rhs_pade,
         "xlv_single_slot_sym_mean_delta_1_10": str(sym_mean_d01),
         "xlvii_shift_shares_iso_and_1ori": [str(iso_share), str(single_ori_share)],
-        "window1b_chord_reach_lb_and_2col_lb": [str(mch_3385_lb), str(mch_8216_lb)],
+        "window1b_chord_reach_lb_and_2col_lb": [str(mch_3385_lb), str(mch_2col_lb)],
         "xxxiv_pointwise_obstruction_gt_5_108": True,
     }
 
