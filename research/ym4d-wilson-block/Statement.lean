@@ -13,7 +13,7 @@ Both cube conventions use a padded torus so no local interaction wraps. The
 site-block density omits faces that are constant under resampling. The homogeneous
 fixed-boundary density retains every positive face contained in the closed cube.
 
-The first four claims concern variable plaquette strengths. The last one
+The first five claims concern variable plaquette strengths. The last one
 concerns homogeneous cubes and tori with prescribed links, including the
 gauge-invariant covariance of two actual elementary Wilson plaquettes. None of the claims
 asserts a lower bound on the unmodified periodic replica excess.
@@ -269,6 +269,59 @@ def Claim.twoStrengthSheet : Prop :=
     (∃ h : ℝ, TwoStrength.inWindow b h ∧ ∀ n : ℕ, 1 ≤ n → 1 ≤ TwoStrength.Q P b h n) ∧
     ∀ j : ℕ, 6 ≤ j →
       ∃ h : ℝ, TwoStrength.inWindow b h ∧ TwoStrength.ratios P b h (2^j)
+
+namespace Tube
+
+/-- The mask has a fixed spatial cross-section. Its last argument as a
+coordinate is always reduced modulo 32. Outside this box all faces have b. -/
+abbrev Mask := (Fin 4 → ℤ) → Fin 4 → Fin 4 → Bool
+
+def onTube (A : Mask) (x : Fin 4 → ℤ) (i j : Fin 4) : Prop :=
+  0 < x 0 ∧ x 0 < 15 ∧ 0 < x 1 ∧ x 1 < 15 ∧ 0 < x 2 ∧ x 2 < 2^49 - 1 ∧
+    A (Function.update x 3 (x 3 % 32)) i j = true
+
+def fieldStrength (A : Mask) (b h : ℝ) (x : Fin 4 → ℤ) (i j : Fin 4) : ℝ :=
+  if onTube A x i j then h else b
+
+def localJ (A : Mask) (b h : ℝ) (d : Fin 4 → ℤ) (p : Face n) : ℝ :=
+  fieldStrength A b h (fun a => ((p.1.1 a).val : ℤ) + d a) p.1.2.1 p.1.2.2
+
+def influenceAt (A : Mask) (b h : ℝ) (y : Site n) : ℝ :=
+  sSup {r : ℝ | ∃ (d : Fin 4 → ℤ) (η ξ : Field n),
+    (∀ e : Edge n, e.1 ≠ y → η e = ξ e) ∧ r = cost (localJ A b h d) η ξ}
+
+def Q (A : Mask) (b h : ℝ) (n : ℕ) : ℝ :=
+  (∑ y ∈ exteriorSites n, influenceAt A b h y) / (n : ℝ)^4
+
+def integral (A : Mask) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] (g : Twist) : ℝ :=
+  ∫ U : GaugeConfig 2 (shape L m), Real.exp (-(∑ p : Plaquette4D (shape L m),
+    fieldStrength A b h (fun i => ((p.1.1 i).val : ℤ)) p.1.2.1 p.1.2.2 * defect g U p))
+      ∂(configHaar 2 (shape L m))
+
+def full (A : Mask) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  integral A b h L m (fun _ => false)
+
+def neutral (A : Mask) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  (∑ g ∈ twists, integral A b h L m g) / 8
+
+def ratios (A : Mask) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : Prop :=
+  let c := 2 - 48 * Real.exp (-b / 2^37)
+  c * full A b h L (2*m) ≤ (full A b h L m)^2 ∧
+  c * neutral A b h L (2*m) ≤ (neutral A b h L m)^2
+
+end Tube
+
+/-- At the same two growing strengths the time-like tube defeats both
+trace bounds for every listed length and the Hamming test with fixed margin. -/
+def Claim.lineDefect : Prop :=
+  ∃ A : Tube.Mask, ∀ b : ℝ, 2^32768 ≤ b →
+    ∀ j : ℕ, 50 ≤ j → (2 : ℝ)^j ≤ Real.exp (4*b) →
+      ∃ (h : ℝ) (T : ℕ), Real.log b / 2^24 ≤ h ∧ h ≤ 2^26 * Real.log b ∧
+        0 < h ∧ h < b ∧ (∃ r : ℕ, T = 2^r) ∧
+        Real.exp (32*b) / 2 < (T : ℝ) ∧ (T : ℝ) ≤ Real.exp (32*b) ∧
+        (∀ m : ℕ, ∀ [NeZero m], 32 ∣ m → 2*m ≤ T → Tube.ratios A b h (2^j) m) ∧
+        ∀ n : ℕ, 1 ≤ n → 2*n ≤ 2^j →
+          1 - (n : ℝ)^4 * Real.exp (-32*b) ≤ Tube.Q A b h n
 
 namespace Cube
 
