@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.QuadraticCharPointCount
 
 
@@ -3373,7 +3374,7 @@ theorem localPolynomial_adicCompletion_eq_padic_of_absNorm_eq
       Nat.card (W_int.baseChange (ZMod ℓ)).toAffine.Point := by
     rw [hred_v, ← hmap_eκ]
     exact (Nat.card_congr
-      (weierstrassPointEquivOfRingEquiv e_κ (W_int.baseChange (ZMod ℓ)))).symm
+      (TruthMines.Core.NumberTheory.EllipticArithmetic.weierstrassPointEquivOfRingEquiv e_κ (W_int.baseChange (ZMod ℓ)))).symm
   have hgood_iff : W_v.HasGoodReduction R_v ↔ W_ℓ.HasGoodReduction ℤ_[ℓ] := by
     rw [WeierstrassCurve.hasGoodReduction_iff, WeierstrassCurve.hasGoodReduction_iff]
     refine ⟨fun ⟨_, hv1⟩ ↦ ⟨hmin_ℓ, ?_⟩, fun ⟨_, hℓ1⟩ ↦ ⟨hmin_v, ?_⟩⟩

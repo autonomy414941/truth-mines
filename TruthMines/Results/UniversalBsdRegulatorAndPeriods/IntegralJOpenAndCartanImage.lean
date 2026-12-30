@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
@@ -1800,7 +1801,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
     (hQ_mod : ∀ (c : Fin r → ZMod ℓ)
         (R_K : (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine K_gauss).Point),
         ∑ i : Fin r,
-          (c i).val • toBaseChangePoint (shortWeierstrassCurve (A : ℚ) (B : ℚ)) K_gauss (Q i) =
+          (c i).val • baseChangePointHom K_gauss (shortWeierstrassCurve (A : ℚ) (B : ℚ)) (Q i) =
           ℓ • R_K → c = 0)
     (hspan : ∀ M : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ 0)),
       ∃ (S : Finset GQ) (c : GQ → ZMod (ellLvl ℓ 0)),
@@ -1848,7 +1849,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       (D i).divPt (ellLvl ℓ n)) = 0
     have h1 : (ellLvl ℓ n) • Point.map g.toAlgHom ((D i).divPt (ellLvl ℓ n)) =
         (ellLvl ℓ n) • (D i).divPt (ellLvl ℓ n) := by
-      rw [← map_nsmul, (D i).nsmul_divPt, point_map_toBaseChangePoint E g.toAlgHom (Q i)]
+      rw [← map_nsmul, (D i).nsmul_divPt, point_map_baseChangePointHom E g.toAlgHom (Q i)]
     have hsub_add : Point.map g.toAlgHom ((D i).divPt (ellLvl ℓ n)) =
         (Point.map g.toAlgHom ((D i).divPt (ellLvl ℓ n)) - (D i).divPt (ellLvl ℓ n)) +
           (D i).divPt (ellLvl ℓ n) := by abel
@@ -2093,7 +2094,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
     set P_c : (Affine.baseChange E.toAffine qbar).Point :=
       ∑ i : Fin r, (c i).val • (D i).divPt ℓ
     have hℓ_Pc : ℓ • P_c =
-        toBaseChangePoint E qbar (∑ i : Fin r, (c i).val • Q i) := by
+        baseChangePointHom qbar E (∑ i : Fin r, (c i).val • Q i) := by
       dsimp [P_c]
       rw [Finset.smul_sum, map_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -2153,7 +2154,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       intro g
       change ℓ • (Point.map (g : GQ).toAlgHom P_c - P_c) = 0
       have h1 : ℓ • Point.map (g : GQ).toAlgHom P_c = ℓ • P_c := by
-        rw [← map_nsmul, hℓ_Pc, point_map_toBaseChangePoint E (g : GQ).toAlgHom _]
+        rw [← map_nsmul, hℓ_Pc, point_map_baseChangePointHom E (g : GQ).toAlgHom _]
       have hsub_add : Point.map (g : GQ).toAlgHom P_c =
           (Point.map (g : GQ).toAlgHom P_c - P_c) + P_c := by abel
       have h2 := congrArg (fun X ↦ ℓ • X) hsub_add
@@ -2169,7 +2170,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       hPc_shift_tors σ_n
     set R₀ : (Affine.baseChange E.toAffine qbar).Point := P_c + m_half • T₁
     have hℓ_R₀ : ℓ • R₀ =
-        toBaseChangePoint E qbar (∑ i : Fin r, (c i).val • Q i) := by
+        baseChangePointHom qbar E (∑ i : Fin r, (c i).val • Q i) := by
       dsimp [R₀]
       have hℓ_T₁ : ℓ • T₁ = 0 := hT₁_tors
       rw [nsmul_add, ← mul_nsmul', mul_comm, mul_nsmul', hℓ_T₁, smul_zero, add_zero, hℓ_Pc]
@@ -2182,11 +2183,11 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
     obtain ⟨R_K, hR_K⟩ : ∃ R_K : (Affine.baseChange E.toAffine K_gauss).Point,
         Point.map (W' := E.toAffine) (inclQbar K_gauss) R_K = R₀ := by
       exact exists_rationalBaseChangePoint_of_GK_fixed K_gauss E R₀ hR₀_GK_fixed
-    have hrel_K : ∑ i : Fin r, (c i).val • toBaseChangePoint E K_gauss (Q i) = ℓ • R_K := by
+    have hrel_K : ∑ i : Fin r, (c i).val • baseChangePointHom K_gauss E (Q i) = ℓ • R_K := by
       apply Point.map_injective (W' := E.toAffine) (inclQbar K_gauss)
       rw [map_sum, map_nsmul, hR_K, hℓ_R₀, map_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [map_nsmul, map_nsmul, point_map_toBaseChangePoint E (inclQbar K_gauss) (Q i)]
+      rw [map_nsmul, map_nsmul, point_map_baseChangePointHom E (inclQbar K_gauss) (Q i)]
     exact hc_ne0 (hQ_mod c R_K hrel_K)
   -- Nakayama induction across all levels.
   have hsurj_all :
@@ -2395,7 +2396,7 @@ private theorem exists_universal_heisenberg_and_hyperbolic
         (D i).divPt (ellLvl ℓ n)) = 0
       have h1 : (ellLvl ℓ n) • Point.map u.toAlgHom ((D i).divPt (ellLvl ℓ n)) =
           (ellLvl ℓ n) • (D i).divPt (ellLvl ℓ n) := by
-        rw [← map_nsmul, (D i).nsmul_divPt, point_map_toBaseChangePoint E u.toAlgHom (Q i)]
+        rw [← map_nsmul, (D i).nsmul_divPt, point_map_baseChangePointHom E u.toAlgHom (Q i)]
       have hsub_add : Point.map u.toAlgHom ((D i).divPt (ellLvl ℓ n)) =
           (Point.map u.toAlgHom ((D i).divPt (ellLvl ℓ n)) - (D i).divPt (ellLvl ℓ n)) +
             (D i).divPt (ellLvl ℓ n) := by abel
@@ -3771,9 +3772,9 @@ theorem algebraicIndependent_realPeriod_pi_bsdRegulator_shortIntegral
     let M_n := ellLvl ℓ n
     change M_n • ((D_all (.inr ij)).divPt M_n -
       ((D_all (.inl ij.1.1)).divPt M_n + (D_all (.inl ij.1.2)).divPt M_n)) = 0
-    have hpt_map : toBaseChangePoint E qbar (ptOf (.inr ij)) =
-        toBaseChangePoint E qbar (ptOf (.inl ij.1.1)) +
-          toBaseChangePoint E qbar (ptOf (.inl ij.1.2)) := by
+    have hpt_map : baseChangePointHom qbar E (ptOf (.inr ij)) =
+        baseChangePointHom qbar E (ptOf (.inl ij.1.1)) +
+          baseChangePointHom qbar E (ptOf (.inl ij.1.2)) := by
       dsimp only [ptOf]; rw [nsmul_add, map_add]
     have hsplit : (D_all (.inr ij)).divPt M_n =
         ((D_all (.inr ij)).divPt M_n -
@@ -3832,7 +3833,7 @@ theorem algebraicIndependent_realPeriod_pi_bsdRegulator_shortIntegral
         have h1 : (ellLvl ℓ n) • Point.map (W' := E.toAffine) (τ_g : GQ).toAlgHom
             ((D_all s).divPt (ellLvl ℓ n)) = (ellLvl ℓ n) • (D_all s).divPt (ellLvl ℓ n) := by
           rw [← map_nsmul, (D_all s).nsmul_divPt,
-            point_map_toBaseChangePoint E (τ_g : GQ).toAlgHom (ptOf s)]
+            point_map_baseChangePointHom E (τ_g : GQ).toAlgHom (ptOf s)]
         have hsp : Point.map (W' := E.toAffine) (τ_g : GQ).toAlgHom
             ((D_all s).divPt (ellLvl ℓ n)) = T_n + (D_all s).divPt (ellLvl ℓ n) := by
           dsimp [T_n]; abel

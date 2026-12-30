@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
@@ -219,29 +220,6 @@ theorem dvrWeierstrass_reduction_map (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K�
   rw [dvrWeierstrass_integralModel_map eR eK hcomm W, WeierstrassCurve.map_map,
     WeierstrassCurve.map_map]
   rfl
-
-def weierstrassPointEquivOfRingEquiv {F₁ F₂ : Type*} [Field F₁] [Field F₂]
-    (e : F₁ ≃+* F₂) (W : WeierstrassCurve F₁) :
-    W.toAffine.Point ≃ (W.map e.toRingHom).toAffine.Point where
-  toFun
-    | 0 => 0
-    | Point.some x y h =>
-        Point.some (e x) (e y)
-          ((W.toAffine.map_nonsingular (f := e.toRingHom) e.injective x y).2 h)
-  invFun
-    | 0 => 0
-    | Point.some x y h =>
-        Point.some (e.symm x) (e.symm y)
-          ((W.toAffine.map_nonsingular (f := e.toRingHom) e.injective
-            (e.symm x) (e.symm y)).1 (by simpa using h))
-  left_inv P := by
-    rcases P with _ | ⟨x, y, h⟩
-    · rfl
-    · simp
-  right_inv P := by
-    rcases P with _ | ⟨x, y, h⟩
-    · rfl
-    · simp
 
 theorem dvrWeierstrass_reductionTypes_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r))

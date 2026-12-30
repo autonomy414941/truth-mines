@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import TruthMines.Results.CyclicCubicTwoPartBsd.NumberFieldTamagawaAndTorsion
 public import TruthMines.Results.CyclicCubicTwoPartBsd.X024QuaternionHeckeAndEuler
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.QuadraticCharPointCount
@@ -1055,62 +1056,6 @@ theorem dvrWeierstrass_reduction_map (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K�
     WeierstrassCurve.map_map]
   rfl
 
-/-- Explicit point bijection `W.toAffine.Point ≃ (W.map e.toRingHom).toAffine.Point` induced by any
-field isomorphism `e : F₁ ≃+* F₂`. -/
-def weierstrassPointEquivOfRingEquiv {F₁ F₂ : Type*} [Field F₁] [Field F₂]
-    (e : F₁ ≃+* F₂) (W : WeierstrassCurve F₁) :
-    W.toAffine.Point ≃ (W.map e.toRingHom).toAffine.Point where
-  toFun
-    | 0 => 0
-    | Point.some x y h =>
-        Point.some (e x) (e y) (by
-          rw [WeierstrassCurve.Affine.nonsingular_iff] at h ⊢
-          rw [WeierstrassCurve.Affine.equation_iff] at h ⊢
-          rcases h with ⟨heq, hdx⟩
-          refine ⟨?_, ?_⟩
-          · have hm := congrArg e heq
-            simpa [WeierstrassCurve.map, map_ofNat] using hm
-          · rcases hdx with hx | hy
-            · left
-              intro h0
-              apply hx
-              apply e.injective
-              simpa [WeierstrassCurve.map, map_ofNat] using h0
-            · right
-              intro h0
-              apply hy
-              apply e.injective
-              simpa [WeierstrassCurve.map, map_ofNat] using h0)
-  invFun
-    | 0 => 0
-    | Point.some x y h =>
-        Point.some (e.symm x) (e.symm y) (by
-          rw [WeierstrassCurve.Affine.nonsingular_iff] at h ⊢
-          rw [WeierstrassCurve.Affine.equation_iff] at h ⊢
-          rcases h with ⟨heq, hdx⟩
-          refine ⟨?_, ?_⟩
-          · have hm := congrArg e.symm heq
-            simpa [WeierstrassCurve.map, map_ofNat] using hm
-          · rcases hdx with hx | hy
-            · left
-              intro h0
-              apply hx
-              have hm := congrArg e h0
-              simpa [WeierstrassCurve.map, map_ofNat] using hm
-            · right
-              intro h0
-              apply hy
-              have hm := congrArg e h0
-              simpa [WeierstrassCurve.map, map_ofNat] using hm)
-  left_inv P := by
-    rcases P with _ | ⟨x, y, h⟩
-    · rfl
-    · simp
-  right_inv P := by
-    rcases P with _ | ⟨x, y, h⟩
-    · rfl
-    · simp
-
 /-- Transport of `HasGoodReduction`, `HasMultiplicativeReduction`, and
 `HasSplitMultiplicativeReduction` across compatible DVR/field ring isomorphisms. -/
 theorem dvrWeierstrass_reductionTypes_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
@@ -1266,7 +1211,7 @@ theorem dvrWeierstrass_localEulerFactor_map_eq (eR : R₁ ≃+* R₂) (eK : K₁
         Nat.card (W₁.reduction R₁).toAffine.Point := by
       rw [dvrWeierstrass_reduction_map eR eK hcomm W₁]
       exact Nat.card_congr
-        (weierstrassPointEquivOfRingEquiv (dvrResidueRingEquiv eR) (W₁.reduction R₁)).symm
+        (TruthMines.Core.NumberTheory.EllipticArithmetic.weierstrassPointEquivOfRingEquiv (dvrResidueRingEquiv eR) (W₁.reduction R₁)).symm
     obtain ⟨hgood, hmult, hsplit⟩ := dvrWeierstrass_reductionTypes_map_iff eR eK hcomm W₁
     dsimp only
     rw [hq_card]
@@ -1461,7 +1406,7 @@ theorem padic_integralModel_and_reduction_of_intCurve (W_int : WeierstrassCurve 
       Nat.card (W_int.baseChange (ZMod p)).toAffine.Point := by
     rw [← hred]
     exact Nat.card_congr
-      (weierstrassPointEquivOfRingEquiv (PadicInt.residueField (p := p)) (W_p.reduction ℤ_[p]))
+      (TruthMines.Core.NumberTheory.EllipticArithmetic.weierstrassPointEquivOfRingEquiv (PadicInt.residueField (p := p)) (W_p.reduction ℤ_[p]))
   exact ⟨hIM, hred, hcard⟩
 
 /-- **Good-Prime `LFunction` Value & Hecke Prime-Power Recurrence on Any Locally Minimal `ℤ`-Model**:

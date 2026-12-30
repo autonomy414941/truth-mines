@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
@@ -5916,72 +5917,17 @@ theorem mem_range_qbar_algHom_of_isAlgebraic {p : ℕ} [Fact p.Prime]
     eval_sub, eval_X, eval_C] at hzero
   exact ⟨z, (sub_eq_zero.mp hzero).symm⟩
 
-@[simp] private theorem affineCurveEqPointEquiv_some {F : Type*} [Field F] [DecidableEq F]
-    {W₁ W₂ : WeierstrassCurve.Affine F} (h : W₁ = W₂) (x y : F) (hns : W₁.Nonsingular x y) :
-    affineCurveEqPointEquiv h (Affine.Point.some x y hns) =
-      Affine.Point.some x y (h ▸ hns) := rfl
-
-@[simp] private theorem affineCurveEqPointEquiv_symm_some {F : Type*} [Field F] [DecidableEq F]
-    {W₁ W₂ : WeierstrassCurve.Affine F} (h : W₁ = W₂) (x y : F) (hns : W₂.Nonsingular x y) :
-    (affineCurveEqPointEquiv h).symm (Affine.Point.some x y hns) =
-      Affine.Point.some x y (h.symm ▸ hns) := rfl
-
-private theorem shortInt_nonsingular_map {L : Type*} [Field L] (f : qbar →+* L)
-    {A_Z B_Z : ℤ} {x y : qbar}
-    (hns : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Nonsingular x y) :
-    (shortWeierstrassCurve (A_Z : L) (B_Z : L)).toAffine.Nonsingular (f x) (f y) := by
-  rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.equation_iff] at hns ⊢
-  dsimp only [shortWeierstrassCurve] at hns ⊢
-  refine ⟨?_, ?_⟩
-  · have he := congrArg f hns.1
-    simpa only [map_sub, map_add, map_mul, map_pow, map_intCast, map_zero] using he
-  · rcases hns.2 with hdx | hdy
-    · left; intro h0; apply hdx; apply f.injective
-      simpa only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_intCast, map_zero] using h0
-    · right; intro h0; apply hdy; apply f.injective
-      simpa only [map_add, map_mul, map_ofNat, map_zero] using h0
-
-private noncomputable def mapShortPointAlgHom {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
-    (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L) :
-    (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Point →+
-      (shortWeierstrassCurve (A_Z : L) (B_Z : L)).toAffine.Point :=
-  (affineCurveEqPointEquiv (by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-      Affine.baseChange (shortWeierstrassCurve (A_Z : ℚ) (B_Z : ℚ)).toAffine L =
-        (shortWeierstrassCurve (A_Z : L) (B_Z : L)).toAffine)).toAddMonoidHom.comp
-    ((Affine.Point.map (W' := (shortWeierstrassCurve (A_Z : ℚ) (B_Z : ℚ)).toAffine) j).comp
-      (affineCurveEqPointEquiv (by
-        ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-          Affine.baseChange (shortWeierstrassCurve (A_Z : ℚ) (B_Z : ℚ)).toAffine qbar =
-            (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine)).symm.toAddMonoidHom)
-
-private theorem mapShortPointAlgHom_some {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
-    (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L) (x y : qbar)
-    (hns : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Nonsingular x y) :
-    mapShortPointAlgHom A_Z B_Z j (Affine.Point.some x y hns) =
-      Affine.Point.some (j x) (j y) (shortInt_nonsingular_map j.toRingHom hns) := by
-  dsimp only [mapShortPointAlgHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
-  rw [affineCurveEqPointEquiv_symm_some, Affine.Point.map_some, affineCurveEqPointEquiv_some]
-
-private theorem mapShortPointAlgHom_injective {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
-    (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L) :
-    Function.Injective (mapShortPointAlgHom A_Z B_Z j) := by
-  intro P Q hPQ
-  dsimp only [mapShortPointAlgHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom] at hPQ
-  exact (affineCurveEqPointEquiv _).symm.injective
-    (Affine.Point.map_injective j ((affineCurveEqPointEquiv _).injective hPQ))
-
 private theorem shortPointX_mapShortPointAlgHom {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
     (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L)
     (P : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Point) :
-    shortPointX (mapShortPointAlgHom A_Z B_Z j P) = j (shortPointX P) := by
+    shortPointX (mapShortPointRingHom A_Z B_Z j.toRingHom P) = j (shortPointX P) := by
   cases P with
   | zero =>
-    change shortPointX (mapShortPointAlgHom A_Z B_Z j 0) = j 0
+    change shortPointX (mapShortPointRingHom A_Z B_Z j.toRingHom 0) = j 0
     rw [map_zero, map_zero]
     rfl
   | some x y hns =>
-    rw [mapShortPointAlgHom_some]
+    rw [mapShortPointRingHom_some]
     rfl
 
 private noncomputable def shortIntegralPointEquiv (W : WeierstrassCurve ℚ) :
@@ -6003,15 +5949,15 @@ private theorem map_shortIntegralPointEquiv (W : WeierstrassCurve ℚ) (σ : GQ)
       (shortIntegralA W : qbar) (shortIntegralB W : qbar)).toAffine.Point) :
     Affine.Point.map σ.toAlgHom (shortIntegralPointEquiv W Q) =
       shortIntegralPointEquiv W
-        (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom Q) := by
+        (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom.toRingHom Q) := by
   cases Q with
   | zero =>
     change Affine.Point.map σ.toAlgHom (shortIntegralPointEquiv W 0) =
       shortIntegralPointEquiv W
-        (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom 0)
+        (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom.toRingHom 0)
     rw [map_zero, map_zero, map_zero, map_zero]
   | some x y hns =>
-    rw [mapShortPointAlgHom_some]
+    rw [mapShortPointRingHom_some]
     dsimp only [shortIntegralPointEquiv, AddEquiv.trans_apply]
     rw [map_baseChangeVariableChangePointEquiv]
     congr 1
@@ -6058,11 +6004,11 @@ private theorem adelic_velu_integer_contradiction
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
     obtain ⟨x, y, hns, hax, htors⟩ := hSμ_tors_pts a ha
     rw [hax]
-    have hns_q := shortInt_nonsingular_map j_q hns
+    have hns_q := shortNonsingular_map j_q hns
     have htors_q : ℓ • Affine.Point.some (j_q x) (j_q y) hns_q = 0 := by
-      have hpt : mapShortPointAlgHom A_Z B_Z j_q.toRatAlgHom (Affine.Point.some x y hns) =
+      have hpt : mapShortPointRingHom A_Z B_Z j_q (Affine.Point.some x y hns) =
           Affine.Point.some (j_q x) (j_q y) hns_q :=
-        mapShortPointAlgHom_some A_Z B_Z j_q.toRatAlgHom x y hns
+        mapShortPointRingHom_some A_Z B_Z j_q x y hns
       rw [← hpt, ← map_nsmul, htors, map_zero]
     by_cases hq_eq_ℓ : q_pr = ℓ
     · subst hq_eq_ℓ
@@ -6138,11 +6084,11 @@ private theorem adelic_velu_integer_contradiction
     obtain ⟨x, y, hns, hax, htors⟩ := hSμ_tors_pts a ha
     rw [hax]
     change ‖qbar.val x‖ ≤ _
-    have hns_C := shortInt_nonsingular_map qbar.val.toRingHom hns
+    have hns_C := shortNonsingular_map qbar.val.toRingHom hns
     have htors_C : ℓ • Affine.Point.some (qbar.val x) (qbar.val y) hns_C = 0 := by
-      have hpt : mapShortPointAlgHom A_Z B_Z qbar.val (Affine.Point.some x y hns) =
+      have hpt : mapShortPointRingHom A_Z B_Z qbar.val.toRingHom (Affine.Point.some x y hns) =
           Affine.Point.some (qbar.val x) (qbar.val y) hns_C :=
-        mapShortPointAlgHom_some A_Z B_Z qbar.val x y hns
+        mapShortPointRingHom_some A_Z B_Z qbar.val.toRingHom x y hns
       rw [← hpt, ← map_nsmul, htors, map_zero]
     exact (archimedean_torsion_norm_le Complex.norm_natCast hns_C hℓ.one_lt.le htors_C).1
   have hΔ_C_le := archimedean_norm_veluDelta_le
@@ -6438,7 +6384,7 @@ private theorem exists_shortIntegral_torsion_basis
       (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ),
       (∀ v : Fin 2 → ZMod ℓ, (Ψ v).1 = shortIntegralPointEquiv W (Ψ_int_short v).1) ∧
       (∀ v : Fin 2 → ZMod ℓ,
-        mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp (Ψ_int_short v).1 =
+        mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom (Ψ_int_short v).1 =
           shortHomothetyEquiv u_cp hAs_hom hBs_hom
             (tateShortTorsionGridHom hq_cp0 hq_cp1
               (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v)) ∧
@@ -6453,10 +6399,10 @@ private theorem exists_shortIntegral_torsion_basis
   let Φ_grid := tateShortTorsionGridHom hq_cp0 hq_cp1
     (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow
   have hV_rat_ne0 := shortMulPoly_rat_ne_zero hℓ hq_cp0 hq_cp1 u_cp hAs_hom hBs_hom
-  have hmap_ι_inj := mapShortPointAlgHom_injective A_Z B_Z ι_cp
+  have hmap_ι_inj := mapShortPointRingHom_injective A_Z B_Z ι_cp.toRingHom
   have hmap_ι_surj_tors : ∀ P : (shortWeierstrassCurve (A_Z : ℂ_[p]) (B_Z : ℂ_[p])).toAffine.Point,
       ℓ • P = 0 → ∃ Q : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Point,
-        ℓ • Q = 0 ∧ mapShortPointAlgHom A_Z B_Z ι_cp Q = P := by
+        ℓ • Q = 0 ∧ mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q = P := by
     intro P hP_tors
     cases P with
     | zero => exact ⟨0, smul_zero ℓ, map_zero _⟩
@@ -6502,8 +6448,8 @@ private theorem exists_shortIntegral_torsion_basis
           have hm := congrArg ι_cp h0
           simpa only [map_add, map_mul, map_ofNat, map_zero] using hm
       let Q := Affine.Point.some x_q y_q hns_q
-      have hmap_Q : mapShortPointAlgHom A_Z B_Z ι_cp Q = Affine.Point.some x_c y_c hns_c := by
-        rw [mapShortPointAlgHom_some, Affine.Point.some.injEq]
+      have hmap_Q : mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q = Affine.Point.some x_c y_c hns_c := by
+        rw [mapShortPointRingHom_some, Affine.Point.some.injEq]
         exact ⟨hx_q, hy_q⟩
       refine ⟨Q, hmap_ι_inj ?_, hmap_Q⟩
       rw [map_nsmul, hmap_Q, hP_tors, map_zero]
@@ -6530,8 +6476,8 @@ private theorem exists_shortIntegral_torsion_basis
   let map_ι_tors :
       torsionAddSubgroup (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine ℓ →+
       torsionAddSubgroup (shortWeierstrassCurve (A_Z : ℂ_[p]) (B_Z : ℂ_[p])).toAffine ℓ :=
-    { toFun := fun Q ↦ ⟨mapShortPointAlgHom A_Z B_Z ι_cp Q.1, by
-        change ℓ • mapShortPointAlgHom A_Z B_Z ι_cp Q.1 = 0
+    { toFun := fun Q ↦ ⟨mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q.1, by
+        change ℓ • mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q.1 = 0
         rw [← map_nsmul, Q.2, map_zero]⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun Q₁ Q₂ ↦ Subtype.ext (map_add _ Q₁.1 Q₂.1) }
@@ -6586,8 +6532,8 @@ private theorem exists_local_kummer_transvection_on_basis
     (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
     (hΨ_def : ∀ v : Fin 2 → ZMod ℓ, (Ψ v).1 = shortIntegralPointEquiv W (Ψ_int_short v).1)
     (hΨ_map_ι : ∀ v : Fin 2 → ZMod ℓ,
-      mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W)
-          (((algebraMap (Qpbar p) ℂ_[p]).comp ι).toRatAlgHom) (Ψ_int_short v).1 =
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W)
+          ((algebraMap (Qpbar p) ℂ_[p]).comp ι) (Ψ_int_short v).1 =
         shortHomothetyEquiv u_cp hAs_hom hBs_hom
           (tateShortTorsionGridHom hq_cp0 hq_cp1
             (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v)) :
@@ -6595,6 +6541,12 @@ private theorem exists_local_kummer_transvection_on_basis
       galoisTorsionRep Ψ σ_trans = sl2ToGL (upperTransvection (1 : ZMod ℓ)) := by
   have : Fact (1 < ℓ) := ⟨hℓ.one_lt⟩
   let ι_cp : qbar →ₐ[ℚ] ℂ_[p] := ((algebraMap (Qpbar p) ℂ_[p]).comp ι).toRatAlgHom
+  change ∀ v : Fin 2 → ZMod ℓ,
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom
+          (Ψ_int_short v).1 =
+        shortHomothetyEquiv u_cp hAs_hom hBs_hom
+          (tateShortTorsionGridHom hq_cp0 hq_cp1
+            (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v) at hΨ_map_ι
   have hnot_p_dvd_ℓ : ¬ p ∣ ℓ := fun hdvd ↦
     hℓ_ne_p ((Nat.prime_dvd_prime_iff_eq hp.out hℓ).mp hdvd).symm
   have hζ_mem_unram : ζ_qp ∈ unram p := root_mem_unram hnot_p_dvd_ℓ hζ_qp_pow
@@ -6652,19 +6604,19 @@ private theorem exists_local_kummer_transvection_on_basis
     (map_tateShortB aut_g.toRingHom haut_g_iso hq_cp1).trans (congrArg tateShortB haut_g_qcp)
   have hmap_ι_gal_trans : ∀ Q : (shortWeierstrassCurve
         (shortIntegralA W : qbar) (shortIntegralB W : qbar)).toAffine.Point,
-      mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp
-        (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) σ_trans.toAlgHom Q) =
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom
+        (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) σ_trans.toAlgHom.toRingHom Q) =
         shortPointAutMap aut_g haut_g_AZ haut_g_BZ
-          (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp Q) := by
+          (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom Q) := by
     intro Q
     cases Q with
     | zero =>
-      change mapShortPointAlgHom _ _ ι_cp (mapShortPointAlgHom _ _ σ_trans.toAlgHom 0) =
-        shortPointAutMap aut_g haut_g_AZ haut_g_BZ (mapShortPointAlgHom _ _ ι_cp 0)
+      change mapShortPointRingHom _ _ ι_cp.toRingHom (mapShortPointRingHom _ _ σ_trans.toAlgHom.toRingHom 0) =
+        shortPointAutMap aut_g haut_g_AZ haut_g_BZ (mapShortPointRingHom _ _ ι_cp.toRingHom 0)
       rw [map_zero, map_zero]
       rfl
     | some x y hns =>
-      rw [mapShortPointAlgHom_some, mapShortPointAlgHom_some, mapShortPointAlgHom_some]
+      rw [mapShortPointRingHom_some, mapShortPointRingHom_some, mapShortPointRingHom_some]
       dsimp only [shortPointAutMap]
       rw [Affine.Point.some.injEq]
       exact ⟨(haut_g_ι x).symm, (haut_g_ι y).symm⟩
@@ -6675,7 +6627,7 @@ private theorem exists_local_kummer_transvection_on_basis
     intro v v' huv
     rw [galoisTorsionRep_mulVec_iff, hΨ_def, hΨ_def, map_shortIntegralPointEquiv]
     congr 1
-    apply mapShortPointAlgHom_injective (shortIntegralA W) (shortIntegralB W) ι_cp
+    apply mapShortPointRingHom_injective (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom
     rw [hmap_ι_gal_trans, hΨ_map_ι, hΨ_map_ι,
       shortHomothetyEquiv_aut u_cp hAs_hom hBs_hom aut_g haut_g_AZ haut_g_BZ
         haut_g_As haut_g_Bs haut_g_ucp]
@@ -6729,7 +6681,7 @@ private theorem exists_global_velu_non_borel_on_basis
     (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
     (hΨ_def : ∀ v : Fin 2 → ZMod ℓ, (Ψ v).1 = shortIntegralPointEquiv W (Ψ_int_short v).1)
     (hΨ_map_ι : ∀ v : Fin 2 → ZMod ℓ,
-      mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp (Ψ_int_short v).1 =
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom (Ψ_int_short v).1 =
         shortHomothetyEquiv u_cp hAs_hom hBs_hom
           (tateShortTorsionGridHom hq_cp0 hq_cp1
             (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v))
@@ -6747,7 +6699,7 @@ private theorem exists_global_velu_non_borel_on_basis
   simp only [not_exists, ne_eq, not_not] at hno_move
   let P₀_qb := (Ψ_int_short ![1, 0]).1
   have hP₀_tors : ℓ • P₀_qb = 0 := (Ψ_int_short ![1, 0]).2
-  have hP₀_map_ι : mapShortPointAlgHom A_Z B_Z ι_cp P₀_qb =
+  have hP₀_map_ι : mapShortPointRingHom A_Z B_Z ι_cp.toRingHom P₀_qb =
       shortHomothetyEquiv u_cp hAs_hom hBs_hom (tateShortPoint hq_cp0 hq_cp1 ζ_cp) := by
     have hm := hΨ_map_ι ![1, 0]
     dsimp only [A_Z, B_Z, P₀_qb, tateShortTorsionGridHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
@@ -6756,7 +6708,7 @@ private theorem exists_global_velu_non_borel_on_basis
   let S_μ_qb : Finset qbar :=
     ((Finset.range ℓ).erase 0).image (fun k : ℕ ↦ shortPointX (k • P₀_qb))
   have hgal_P₀ : ∀ σ : GQ,
-      mapShortPointAlgHom A_Z B_Z σ.toAlgHom P₀_qb =
+      mapShortPointRingHom A_Z B_Z σ.toAlgHom.toRingHom P₀_qb =
         ((galoisTorsionRep Ψ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 0).val • P₀_qb := by
     intro σ
     set a_σ := (galoisTorsionRep Ψ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 0
@@ -6829,7 +6781,7 @@ private theorem exists_global_velu_non_borel_on_basis
       exact ((tateShortPoint_eq_zero_iff hq_cp0 hq_cp1 1).mpr ⟨0, by simp⟩).symm
     | succ j ih => rw [succ_nsmul, ih, pow_succ, tateShortPoint_mul]
   have hk_tate : ∀ k : ℕ,
-      mapShortPointAlgHom A_Z B_Z ι_cp (k • P₀_qb) =
+      mapShortPointRingHom A_Z B_Z ι_cp.toRingHom (k • P₀_qb) =
         shortHomothetyEquiv u_cp hAs_hom hBs_hom
           (tateShortPoint hq_cp0 hq_cp1 (ζ_cp ^ k)) := fun k ↦ by
     rw [map_nsmul, hP₀_map_ι, ← map_nsmul, hpow_tate]
@@ -6916,7 +6868,7 @@ private theorem exists_global_velu_non_borel_on_basis
     have hk_lt : k < ℓ := Finset.mem_range.mp (Finset.mem_erase.mp hk).2
     have hkP_ne0 : k • P₀_qb ≠ 0 := by
       intro h0
-      have hk_cp0 : mapShortPointAlgHom A_Z B_Z ι_cp (k • P₀_qb) = 0 := by rw [h0, map_zero]
+      have hk_cp0 : mapShortPointRingHom A_Z B_Z ι_cp.toRingHom (k • P₀_qb) = 0 := by rw [h0, map_zero]
       rw [hk_tate k] at hk_cp0
       exact hk_ne_zero_of_lt hk0 hk_lt
         ((shortHomothetyEquiv u_cp hAs_hom hBs_hom).injective (hk_cp0.trans (map_zero _).symm))

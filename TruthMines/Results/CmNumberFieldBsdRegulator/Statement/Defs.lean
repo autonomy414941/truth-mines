@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.NumberTheory.NumberField.Basic
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
