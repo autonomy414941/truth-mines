@@ -1,0 +1,46 @@
+# Tate classes in higher codimension
+
+Research handoff for the family and obstruction results of w-3f6c, 2026-12-30. **Both general conjectures remain open.** The work consists of mathematical arguments, finite computations and closed statement declarations. The declarations elaborate. They do not contain proofs of the research claims. No priority or review decision is implied. See [prior work and scope](Prior.md) and the [guide to the declarations](Blueprint.md).
+
+## Results to check first
+
+| Family or question | Result in the arguments | Qualification |
+|---|---|---|
+| [Prime cyclic covers](Unitary.md) | For a density-one set of all branch coefficients over each number field, rational Tate on all mixed powers, all finite extensions and all coefficient primes. Integral surjectivity away from the cover orders. | Independent slots have distinct odd prime orders. Repetitions of a given cover are arbitrary. The finite-field version specifies the permitted prime and orbit conditions. |
+| [Full quintic cohomology](Wild.md) | A whole coefficient congruence class of smooth quintic threefolds and fivefolds has simultaneous full symplectic groups and rational Tate on all products over every number field. The wild place resolves the four-dimensional gap in rank 204. | The local congruence at two is explicit. Other congruences include an existence argument. The even-dimensional fourfold case needs a determinant condition at large tensor length. |
+| [General-type surfaces](Surfaces.md) | Absolutely irreducible primitive Galois cohomology and Tate on all Hilbert scheme products over the prescribed number field. A quintic surface gives an all-extension range through length 1377 for one Hilbert scheme. | Over extensions, §4 gives the exact list of remaining determinant lines. The mod-two obstruction at 54 ordinary copies concerns generation by lower tensors. |
+| [Full Dwork sextic fourfolds](Powers.md) | Density-one arithmetic and finite-field results on all mixed powers and all residue extensions. The [explicit pair and reductions](Certificates.md) include $13,17$ in characteristic zero, $2$ over $31$, and $13$ over $97$. | The [rank 1171](Sextic.md) is the stabilized rank on one full fourfold after finite base change. The power argument requires the separate correspondence and determinant proofs. |
+| [Genuine Frobenius transport](Markings.md) | On a fixed sextic fourfold there are simultaneous choices of lifts for which every finite cut has dimension at least 1201 for a positive-density set of coefficient primes, against global rank 1171. Different lifts at two places give the correct rank. | This rules out uniform finite detection independent of transport. It respects arbitrary specified finite precision at each place. It does not disprove existence of suitable transports. |
+| [Dense trace gap](TraceGap.md) | A dense sample on two actual geometric representations can have identical characteristic polynomials at different coefficient primes and different fixed ranks. Product traces are essential. | This exposes the missing inference in the proposed use of Brauer–Nesbitt across coefficient topologies. The samples are not asserted to be compatible actual Frobenii. |
+
+## Proof dependencies and limits
+
+1. [Hypersurface sections](Sections.md) proves the simultaneous middle fixed-space result by a two-node calculation. [Orthogonal spectra](Spectra.md) gives the rank and finite relation arguments and the distinction between marked and unmarked spectra. [The quartic control](Negative.md) shows exactly why the local condition needs the global monodromy input.
+2. [Tame orthogonal powers](Tame.md) computes signed dimensions. [Wild quintic hypersurfaces](Wild.md) adds odd dimension, the missing wild place and an arithmetic integral counterexample. [Surfaces](Surfaces.md) uses both. [Two-ended pencils](Pencil.md) supplies actual algebraic volume cycles on its narrower class of equations.
+3. [Prime cyclic covers](Unitary.md) uses the compact specialization and spectral tools of the first item. Its determinant-weight calculation is separate from the volume constructions. A fixed auxiliary factor can have dimension up to 39 for a degree-five cyclic cover of projective four-space.
+4. [Dwork mirrors](Mirrors.md) uses the [flag volume construction](Volume.md). [Rank five](RankFive.md) treats integral parameters without imposing poles and gives a rank-one transfer argument. The quotient and the full hypersurface are different models.
+5. For the **full sextic**, start with [the character table and rank](Sextic.md) and the [finite-field decomposition](FullField.md). Continue with [algebraic cancellation](Cancellation.md), [transfer at all primes](AllPrimes.md), [matched volumes](MatchedVolumes.md) and [joint groups](Joint.md). [Mixed powers](Powers.md) and [explicit fibers](Certificates.md) use those ingredients. Earlier single-fiber results are intermediate statements.
+6. [Uniform Frobenius detection](Markings.md) uses the explicit sextic pair calculations. [Dense trace comparison](TraceGap.md) uses general hypersurfaces. An unmarked spectrum, a joint embedding of conjugacy classes in one coefficient topology and a common choice of absolute Galois representatives at all primes supply different data.
+
+## Verification materials
+
+The first column names the mathematical topic. Checks are finite exact arithmetic and include negative controls where indicated in the proofs. All statement files use the project cohomology definitions. The [declaration guide](Blueprint.md) proves the mathematical equivalence used for the restriction test and separates the encoding from the remaining formal proof obligations.
+
+| Topic | Computation | Closed declarations |
+|---|---|---|
+| Hypersurface sections and quartic | [NodalCheck](NodalCheck.py) | [Sections](Statement.lean) |
+| Tame and wild hypersurfaces | [TameCheck](TameCheck.py), [WildCheck](WildCheck.py) | [Tame](Tame/Statement.lean), [Wild](Wild/Statement.lean) |
+| Orthogonal surfaces | [SurfaceCheck](SurfaceCheck.py) | [Surfaces](Surfaces/Statement.lean) |
+| Prime covers | [UnitaryCheck](UnitaryCheck.py) | [Covers](Unitary/Statement.lean) |
+| Two-ended pencils | [PencilCheck](PencilCheck.py) | [Pencils](Pencil/Statement.lean) |
+| Dwork quotients | [MirrorCheck](MirrorCheck.py), [RankFiveCheck](RankFiveCheck.py) | [Mirrors](Mirror/Statement.lean) |
+| Full fourfold, single | [SexticCheck](SexticCheck.py), [FullFieldCheck](FullFieldCheck.py), [TransportCheck](TransportCheck.py) | [Full sextic](Sextic/Statement.lean) |
+| Full fourfold, mixed | [KummerCheck](KummerCheck.py), [CyclicCheck](CyclicCheck.py), [PowerCheck](PowerCheck.py) | [Products](Products/Statement.lean) |
+| Frobenius lifts | [MarkingCheck](MarkingCheck.py) | [Transport](Transport/Statement.lean) |
+| Cross-prime trace | [TraceGapCheck](TraceGapCheck.py) | [Dense trace](Dense/Statement.lean) |
+
+The computation labels in this table are the module names used by the companion checks. Keep those names together when reconstructing a suite from the individual topic files. The separate records of exact output are included beside the computations in the research bundle. The numerical tests do not certify the geometric arguments.
+
+## Open after these arguments
+
+The missing steps for the parent problems include algebraicity of arbitrary fixed primitive classes in even middle degree, existence of global cycles realizing the exceptional determinant lines after orientation is killed, and reliable transfer of joint Galois information across primes in settings beyond the groups computed here. The general fourfold problem over finite fields and all-codimension surjectivity over arbitrary number fields are not reduced to the families in this collection.
