@@ -38,6 +38,8 @@ The specification is the unchanged [draft at 3dd0deae0](https://github.com/auton
 
 23. [PastProducts.lean](PastProducts.lean) gives the product split at arbitrary order with a limited range of radii. [EventTests.lean](EventTests.lean) proves a uniform affine gap from a moving-event closure hypothesis, and a sufficient density criterion for the draft with the geometric implication specified separately.
 
+24. [RayExhaustion.lean](RayExhaustion.lean) and [PhaseClock.lean](PhaseClock.lean) exhaust the actual geodesic domains by continuous finite steps. [RayOrder.lean](RayOrder.lean), [RayDeparture.lean](RayDeparture.lean) and [MarkedOrder.lean](MarkedOrder.lean) verify causal order, positive departure and acausality of the marking. [FrontEndpoints.lean](FrontEndpoints.lean) tests generation by an endpoint and certifies a crossing by a closed future. [IntegerTrials.lean](IntegerTrials.lean) proves **claim_iff_integer** for the original draft using only integer affine events per generator. See [integer trials](integer-trials.md).
+
 ## Reproduction
 
 The worktree is based on upstream `559a5c3964c23aee5019894080ae7b1d8bd1148b`. The Git object for the draft above must be present locally. In a fresh clone, fetch branch `wcc-deformation-741e` from the research fork to get it. No source file in the result tree needs to be installed or edited.

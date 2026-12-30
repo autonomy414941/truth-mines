@@ -17,6 +17,9 @@ then
 fi
 lake build TruthMines.Core.Geometry.Lorentzian.MGHD.Development \
   TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.Maximal \
+  TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.CausalCharacter \
+  TruthMines.Core.Geometry.Lorentzian.CausalRelations.Boundary \
+  TruthMines.Core.Geometry.Lorentzian.CauchyNeighborhood \
   TruthMines.Core.Geometry.Lorentzian.Hypersurface.ChartData \
   TruthMines.Core.Geometry.Lorentzian.Hypersurface.CovariantSecondTensor \
   TruthMines.Core.Geometry.Lorentzian.MGHD.CausalCompactness \
@@ -35,7 +38,8 @@ modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDelta
   TerminalDistance TerminalContinuity ClockBudget
   GraphChanges NormalSelection ClockPacking
   PastRecords
-  PastProducts EventTests)
+  PastProducts EventTests
+  RayExhaustion PhaseClock RayOrder RayDeparture MarkedOrder FrontEndpoints IntegerTrials)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -301,6 +305,33 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms Flow.uniform_budget_gap
 #print axioms Flow.residual_late_iff
 #print axioms Flow.claim_of_late_events
+#print axioms Rays.increment
+#print axioms Rays.has_exhaustion
+#print axioms Rays.phase_continuous
+#print axioms Rays.phaseDomain_open
+#print axioms Rays.phase_exhaustion
+#print axioms Rays.time_valid
+#print axioms Rays.phase_future
+#print axioms Rays.affine_order
+#print axioms Rays.causal_closure
+#print axioms Rays.front_shadow
+#print axioms Rays.patch_tangent
+#print axioms Rays.patch_departure
+#print axioms Rays.above_slice
+#print axioms Rays.marked_time
+#print axioms Rays.no_marked_piece
+#print axioms Rays.marked_acausal
+#print axioms Rays.at_time
+#print axioms Rays.prior
+#print axioms Rays.zone_future
+#print axioms Rays.initial_gap
+#print axioms Rays.meet
+#print axioms Rays.bracket
+#print axioms Rays.safeEnd_iff
+#print axioms Rays.trial_of_integer
+#print axioms Rays.integer_of_trial
+#print axioms Rays.complete_iff_integer
+#print axioms Rays.claim_iff_integer
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
