@@ -1,0 +1,731 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Coniveau lattices and arbitrary finite sets of exceptional primes},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Coniveau lattices on elliptic products}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\GN}{\operatorname{Gr}_N}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\sG}{\mathcal G}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sLh}{\mathcal L}
+\newcommand{\sP}{\mathcal P}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\sQ}{\mathcal Q}
+\newcommand{\sX}{\mathcal X}
+\newcommand{\sS}{\mathcal S}
+\newcommand{\ga}{\mathfrak c}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\La}{\mathcal L}
+\newcommand{\bh}{\bar H}
+\newcommand{\chh}{\check H}
+\newcommand{\dd}{\partial}
+\newcommand{\sJ}{\mathcal J}
+\newcommand{\sq}{\mathcal Q}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\cDelt}{\mathcal{D}}
+\newcommand{\sA}{\mathcal A}
+\newcommand{\bbP}{\mathbf P}
+\newcommand{\Ff}{\mathbf F}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\vv}{\mathsf V}
+\newcommand{\Tate}{\mathsf T}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\Cok}{\operatorname{coker}}
+\newcommand{\GLat}{\mathcal G}
+\newcommand{\HHg}{\operatorname{Hg}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Coniveau lattices and arbitrary finite sets\\[4pt]of exceptional primes}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+Fix $k\ge1$. In a single smooth projective family
+of complex $(2k+1)$-folds over a curve, the primes at
+which a locally unimodular degree-$2k$ Lefschetz
+pairing degenerates on the saturated coniveau lattice can be
+prescribed as any finite subset of the primes $>k+1$.
+The same set occurs at every positive nonzero step.
+We identify the modular radical with the new support
+classes, compute the elementary divisors and obtain analytic
+density for each prescription, even at algebraic
+points. One fixed very ample polarization suffices.
+For distinct prescriptions the rational polarized
+cohomology rings may be kept isomorphic. The corrected
+generalized Hodge conjecture holds on all powers of
+every fiber. In particular no fixed finite nonempty
+list of primes $>k+1$ guarantees even one good prime
+for every fiber of this family.
+\end{abstract}
+
+\section{Integral pairings on rational support spaces}
+
+For a smooth connected complex projective variety $X$
+let $N^cH^j(X,\Q)$ consist of classes supported in
+codimension at least $c$. Let $M^c$ be the largest
+rational sub-Hodge structure with both indices at least
+$c$. The corrected generalized Hodge conjecture
+$\GHC$ asks whether $N^c=M^c$ in general
+\cite{Gro,Voisin}. Set
+\[
+   \dim X=2k+1,\qquad
+   L=H^{2k}(X,\Z)/\mathrm{torsion},\quad
+   W_c=L\cap N^c H^{2k}(X,\Q),\quad
+   Q_h(x,y)=\int_X hxy .
+\]
+We use $1\le c\le k$ and very ample $h$.
+These are saturated lattices by definition.
+In particular $W_k$ is the saturation of the lattice
+of algebraic classes. All reductions of these spaces
+mean reductions of the indicated lattices.
+
+Say that a prime $\ell$ is exceptional at step $c$
+if for some very ample $h$ the form $Q_h$ is
+nondegenerate on $L$ modulo $\ell$ and degenerate
+on $W_c$ modulo $\ell$. In the first and last steps
+for $k\ge2$, the absence of all but finitely many
+exceptional primes on each variety, universally, is
+equivalent to the Lefschetz standard conjecture
+\cite[Theorem 1.1]{Disc}. In this equivalence one
+may even ask only for infinitely many nonexceptional
+primes on each variety. We examine how this quantifier
+behaves in smooth families.
+
+Use the positive integers
+\begin{equation}\label{e:mult}
+ d_{k,c}=[t^{2k-2}z^{c-1}]\,
+  (1+zt^2)\left((1+zt^2)^2+4t(1+zt^2)+(3+z)t^2\right)^{k-1}.
+\end{equation}
+For example $d_{k,1}=3^{k-1}$ and $(d_{2,1},d_{2,2})=(3,4)$.
+Positivity follows already by selecting the final
+$(3+z)t^2$ term in every power.
+
+\begin{thm}\label{t:main}
+For every $k\ge1$ there is a smooth projective family
+$X_s$ over a smooth connected curve with a fixed relatively
+very ample class $h_0$, all defined over $\overline{\Q}$,
+such that the following hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\GHC$ holds on every power of every fiber.
+No prime $\ell\le k+1$ is exceptional, since the
+full pairing is always singular modulo such primes.
+For $\ell>k+1$ the full pairing for $h_0$ is always
+nondegenerate modulo $\ell$.
+\item Let $a_\ell$ be arbitrary nonnegative integers of
+finite support on primes $\ell>k+1$. For an analytically
+dense set of $\overline{\Q}$-points $s$, simultaneously
+for all such primes and all $1\le c\le k$, every very
+ample $h$ with full pairing nondegenerate modulo $\ell$
+satisfies
+\begin{equation}\label{e:main}
+ \Cok\big(Q_h:W_c\to W_c^\vee\big)\{\ell\}
+    \ \simeq\ (\Z/\ell^{a_\ell}\Z)^{d_{k,c}} .
+\end{equation}
+Here the braces mean the primary subgroup and exponent
+zero gives the trivial group. Thus the set of exceptional
+primes is precisely the support of the prescription.
+\item The dense sets for a fixed prescription can be
+chosen in one isomorphism class of rational graded Hodge
+algebras with $h_0$ and all coniveau steps. For
+\emph{all} prescriptions with even $a_\ell$ the same
+isomorphism class works. At a very general point all
+exceptional sets are empty.
+\end{enumerate}
+\end{thm}
+
+Part \textup{(c)} allows even the set of exceptional
+primes alone to vary arbitrarily within a single
+rational polarized isomorphism class. The theorem also
+applies with an empty prescribed set. It does not give
+a fiber with infinitely many exceptional primes.
+
+\section{The common orthogonal summand}\label{s:common}
+
+We first isolate the lattice question. The following
+argument needs only $\GHC$ in one degree and step.
+
+\begin{lem}\label{l:index}
+If $W_{c,\Q}=M^cH^{2k}$, there is a saturated lattice
+$T_c\subset L$ whose rational span is the $Q_h$-orthogonal
+complement of $W_{c,\Q}$ for every ample $h$.
+Whenever $\ell\nmid\det(Q_h|_L)$ there is an isomorphism
+\begin{equation}\label{e:index}
+ \Cok(Q_h|_{W_c})\{\ell\}\ \simeq\
+        (L/(W_c\oplus T_c))\{\ell\}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+In the semisimple category of polarizable rational Hodge
+structures, $M^c$ is the sum of all isotypic components
+of the required types. Take for $T_c$ the intersection
+with the sum of the remaining ones. The pairing is a
+Hodge map to $\Q(-2k)$, and all simple summands are
+self-dual up to this twist by polarization. Thus distinct
+isotypic components are orthogonal for every $h$.
+Nondegeneracy on $L_{\Q}$ gives the first assertion.
+
+Localize at $\ell$. The pairing now identifies the
+ambient lattice with its dual. Restriction onto the dual
+of $W_c$ is surjective by saturation, with kernel $T_c$
+after the identification. Taking the cokernel of the map
+from $W_c$ proves \eqref{e:index}.
+\end{proof}
+
+In particular, once some very ample $h_0$ has unimodular
+pairing at $\ell$, the full list of local elementary
+divisors of the restricted form is independent of the
+choice among such polarizations.
+
+\section{The family and its rational supports}
+
+Fix pairwise nonisogenous non-CM elliptic curves
+$E,G_2,\ldots,G_k$ over $\overline{\Q}$. For example,
+choose $j$-invariants $1/p_i$ with distinct rational
+primes $p_i$. They are not algebraic integers, and
+integrality at any fixed nonarchimedean place is
+preserved by isogeny in both directions, by monicity
+of the modular polynomial and factorization into cyclic
+isogenies. Take $F_s$ to be the Legendre family over
+$\PP^1\setminus\{0,1,\infty\}$, and put
+\begin{equation}\label{e:product}
+          X_s=E\times F_s\times
+                \prod_{i=2}^k(G_i\times G_i)\times\PP^1 .
+\end{equation}
+Use four times the sum of the point classes on the
+$2k+1$ factors for $h_0$, with the zero sections on
+the elliptic factors. This is relatively very ample
+by the relative degree-four embeddings and Segre.
+
+\begin{lem}\label{l:ghc}
+For a product of non-CM elliptic curves, copies of
+at most one CM elliptic curve, and projective lines,
+the corrected conjecture holds in every degree and
+step. It holds on all powers as well.
+\end{lem}
+
+\begin{proof}
+For the non-CM factors compare Hazama's general theorem
+\cite[Theorem 5.1]{Haz}, \cite[Theorem 6.2 and
+Corollary 6.3]{Ara}. We describe the support calculation
+since we need the individual summands. Group the
+elliptic factors by isogeny and identify their $H^1$
+rationally within each group. The connected Hodge group
+on the non-CM representatives is the product of the
+$\SL_2$ groups. Indeed each projection is surjective:
+the single Hodge group is connected reductive in
+$\SL_2$ with scalar commutant by the endomorphism
+theorem for $H^1$ of an elliptic curve, excluding a
+torus. A proper subdirect Lie algebra of a product of
+simple $\mathfrak{sl}_2$ factors identifies two
+projections by an isomorphism. This follows by adjoining
+one factor at a time, since every simple quotient of
+the preceding product is a factor. Such an identification
+would make the two standard modules isomorphic, first
+over $\C$, then over $\Q$ by base change of invariants.
+A nonzero Hodge map of $H^1$ would give an isogeny.
+The CM factor, if present, contributes its independent
+norm-one torus, since a product of simple Lie algebras
+has no abelian quotient.
+
+In a tensor of $m$ copies of one standard module $U$,
+the isotypic summand $\Sym^{m-2a} U(-a)$ is spanned by
+insertions of $a$ disjoint alternating pairs into
+symmetric tensors. This follows from the two summands
+of $U\otimes\Sym^j U$ by induction. Symmetrization gives
+the upper summand, while insertion of the alternating
+tensor and symmetrization in the last $j$ positions
+gives the lower one when $j>0$. The extreme indices
+of the resulting simple type have minimum $a$. The
+inserted pairs are divisor classes from isogeny graphs
+after subtracting point classes. A CM tensor splits over
+$\C$ into words in the two characters. The two signs
+pair to a $(1,1)$-class, and any such ordered pair lies
+in the complex span of rational divisor classes by the
+CM endomorphisms. The smaller of the two letter counts
+is the number of disjoint such pairs. The rational
+summands group a character with its inverse, so this
+same number is the minimum Hodge index.
+
+The extreme indices with minimal first coordinate occur
+simultaneously across the independent groups. Point
+classes add one to the step. Exterior products with the
+indicated divisor pairs or points give the requisite
+supports. This proves $M^c\subseteq N^c$ by K\"unneth
+and scalar extension. The reverse inclusion follows
+from resolution of supports. Repeated factors and
+arbitrary powers were allowed throughout.
+\end{proof}
+
+\section{The full pairing}
+
+\begin{lem}\label{l:ambient}
+On every $X_s$ and for $\ell>k+1$ the pairing for $h_0$
+is unimodular over $\Z_{(\ell)}$. If $\ell\le k+1$ then
+for every integral divisor class the full pairing is
+degenerate modulo $\ell$.
+\end{lem}
+
+\begin{proof}
+First take the sum of point classes, without the
+factor four. Partition the K\"unneth basis of degree
+$2k$ by the set $S$ of elliptic positions at which
+the degree is one. Different sets are orthogonal. For
+an even set $S$ let
+\[
+             r=k-|S|/2,\qquad |S^c|=2r+1 ,
+\]
+counting the projective line in $S^c$. A basis term
+uses point classes at an $r$-subset of $S^c$. Thus up
+to a sign each pairing block is a tensor product of
+unimodular symplectic forms in the positions $S$ and
+the disjointness matrix $K_r$ on these $r$-subsets.
+After complementation of its columns $K_r$ is the
+inclusion matrix of $r$-subsets versus $(r+1)$-subsets
+of a $(2r+1)$-set. Wilson's diagonal form
+\cite[Corollary 3]{Inc} gives the entries
+\begin{equation}\label{e:inc}
+       r+1-j\quad\text{with multiplicity}\quad
+       \binom{2r+1}{j}-\binom{2r+1}{j-1}
+                       \qquad (0\le j\le r).
+\end{equation}
+This proves the first assertion, also after multiplying
+by four.
+
+For arbitrary $h$ use the integral exterior algebra of
+the elliptic product's $H^1$. The part of $h$ there is
+an integral alternating tensor. A unimodular basis change
+puts it in skew normal form, a sum of $2$-by-$2$
+blocks. Together with the projective line class this
+gives the same description with weights $d_i$ on the
+$2k+1$ point classes. It is not necessary that the new
+basis respect Hodge type. On the block $S=\varnothing$,
+a disjoint pair of $k$-subsets $I,J$ has entry $d_l$
+for the unique omitted index $l$. Its determinant is
+a monomial in the $d_i$ times $\det K_k$. Indeed
+in each nonzero term index $l$ is omitted exactly
+\[
+          \binom{2k+1}{k}-2\binom{2k}{k-1}
+\]
+times by counting its occurrences among rows and columns.
+By \eqref{e:inc}, every prime at most $k+1$ divides
+$\det K_k$. Thus this block alone gives degeneracy.
+\end{proof}
+
+\section{Local elementary divisors for each step}
+
+Suppose $F=F_s$ is cyclically isogenous to $E$ by
+$\phi:E\to F$ of degree $D$. Since $E$ is non-CM,
+$\Hom(E,F)$ has rank one, and a cyclic isogeny is a
+generator: a multiple by $m>1$ would kill $E[m]$.
+For the first elliptic pair put
+\[
+        A=H^1(E,\Z)\otimes H^1(F,\Z),\qquad
+        \eta=[\Gamma_\phi]-D[\mathrm{pt}]\otimes1
+                              -1\otimes[\mathrm{pt}].
+\]
+Here $\eta\in A$ is the mixed component. It is primitive:
+under the unimodular identification with homomorphisms
+of $H^1$ lattices the graph gives a map with elementary
+divisors $1,D$ by cyclicity. The self-intersection of
+the graph is zero and the other two components form
+a hyperbolic pair. Consequently
+\begin{equation}\label{e:mixed}
+                \eta^2=-2D,\qquad \rk A=4 .
+\end{equation}
+This is the familiar lattice for isogenous curves
+\cite[Section 1.3.2]{VV}. The rational summands of $A$
+are the line of $\eta$ at step one and its orthogonal
+complement of rank three at step zero. For each of the
+other pairs the same description applies with $D=1$
+and the diagonal.
+
+\begin{prop}\label{p:local}
+For every $\ell>k+1$, formula \eqref{e:main} holds on
+this fiber with $a_\ell=v_\ell(D)$, for all the indicated
+polarizations and steps. At a very general point the
+same statement holds with all $a_\ell=0$.
+\end{prop}
+
+\begin{proof}
+By Lemmas~\ref{l:ghc} and \ref{l:index} it suffices
+to calculate for $h_0$ over $R=\Z_{(\ell)}$. The
+factor four is a unit. Within each block $S$ of
+Lemma~\ref{l:ambient} use the labels of the elliptic
+pairs. If both members of a pair occur in $S$, call
+that pair active. For every active pair other than the
+first, \eqref{e:mixed} with $D=1$ splits its rank-four
+module orthogonally over $R$ into two unimodular pieces,
+of ranks one and three. Choose one of the two pieces
+in each such pair. A single position in $S$ from a pair
+contributes its full rank-two factor, unimodular with
+its alternating pairing.
+
+Consider first a block in which the first pair is active.
+Let $b$ be $r$ plus the number of rank-one choices in
+the other active pairs. For the specified choices let
+$B$ be the tensor of the other selected modules, including
+the point-position multiplicity space with form $K_r$.
+It is unimodular. By Lemma~\ref{l:ghc} and independence
+of the groups, within $A_R\otimes B$ the saturated
+space $W_c\otimes R$ is precisely
+\[
+ \begin{cases}
+       A_R\otimes B          & c\le b,\\
+       R\eta\otimes B        & c=b+1,\\
+       0                     & c>b+1.
+ \end{cases}
+\]
+The middle equality uses primitivity of $\eta$, not an
+integral splitting of its orthogonal complement. All
+these block decompositions are compatible with
+saturation: the integral direct sums used to separate
+the choices are defined over $R$, and the rational
+steps respect them. When $c=b+1$ the restricted form is
+a unimodular matrix times $-2D$ up to a sign and a unit.
+In all other cases it is unimodular. If the first pair
+is not active all selected pieces are already unimodular
+and each is either entirely present or absent.
+
+To count the affected dimensions, remove the first active
+pair with its restricted line. The $2k-2$ remaining
+degrees must have step exactly $c-1$. A projective line
+gives the factor $1+zt^2$ for degree and step. For
+each other elliptic pair we obtain
+\[
+   \underbrace{(1+zt^2)^2}_{\text{neither position in }S}
+   +\underbrace{4t(1+zt^2)}_{\text{one position in }S}
+   +\underbrace{(3+z)t^2}_{\text{active}} .
+\]
+Expanding the point terms already counts the dimension
+$\binom{2r+1}{r}$ of the multiplicity space. This is
+exactly \eqref{e:mult}. All nonunit entries at $\ell$
+therefore have the indicated common valuation.
+
+At a very general point $F_s$ is non-CM and independent
+of all other factors, since the exceptions are countable.
+Then the mixed rank-four factor for $E,F_s$ is a single
+simple module of step zero. It is unimodular, and there
+is no contribution of positive valuation.
+\end{proof}
+
+
+\subsection{The new support classes and the radical}
+
+Let $W^{\mathrm{gen}}_c$ be the saturated lattice
+transported from a very general fiber to a fiber with
+a cyclic isogeny as in Proposition~\ref{p:local}.
+Its definition is independent of the path. Indeed
+the description with $F$ independent uses entire
+$H^1(F)$ factors and fixed subspaces in the constant
+factors, hence a sub-local system.
+
+\begin{cor}\label{c:jump}
+There is a saturated inclusion
+$W^{\mathrm{gen}}_c\subset W_c$ with rank difference
+$d_{k,c}$. Set $J_c=W_c/W^{\mathrm{gen}}_c$.
+Let $\ell>k+1$, $a=v_\ell(D)$ and let $Q_h$ be
+unimodular on $L$ at $\ell$. For every $m\ge1$ the
+quotient map identifies the radical on $W_c/\ell^m W_c$
+with the subgroup
+\[
+           \ell^{\max(0,m-a)}(J_c/\ell^m J_c).
+\]
+In particular, at any exceptional prime the mod-$\ell$
+radical maps isomorphically to the entire extra space
+of support classes modulo that prime.
+\end{cor}
+
+\begin{proof}
+In a block with both $E,F$ in $S$, their tensor was
+entirely of step zero relative to the other factors
+on a very general fiber. Thus the only change is in
+the case $c=b+1$ in the proof of Proposition~\ref{p:local}.
+The added $R\eta\otimes B$ blocks have total rank
+$d_{k,c}$. In all other cases the saturated lattice
+from the general fiber coincides with the corresponding
+one here. The inclusion over $\Q$ also gives the
+saturated inclusion over $\Z$ by intersection with $L$.
+For $h_0$ the stated radical follows on the added blocks
+by multiplication by $D$ times an invertible matrix over
+$\Z_{(\ell)}$. For any other $h$ as in the statement,
+the annihilator of $W_c$ in the ambient lattice modulo
+$\ell^m$ is exactly the reduction of $T_c$ from
+Lemma~\ref{l:index}, by the same surjection onto
+$W_c^\vee$ over the local ring. The intersection with
+the reduction of $W_c$ is therefore independent of $h$.
+\end{proof}
+
+For $k=2$ the two lattice ranks in degree four are
+$89$ and $17$ at the cyclic isogeny points, and
+$86$ and $13$ at a very general point. The new
+three-dimensional part in step one uses $\eta$ and
+the rank-three summand for $G_2\times G_2$. The four
+new dimensions in step two use $\eta$ with either
+one of three point classes or the mixed diagonal class
+of $G_2\times G_2$.
+
+\begin{rem}
+The quotient by the saturated support lattice is torsion
+free. The finite groups in \eqref{e:main} arise from
+duality on that lattice. For example at an odd prime
+dividing $D$, the line of $\eta$ is still primitive but
+isotropic after reduction. No assertion about torsion
+in integral cycle class cokernels follows.
+\end{rem}
+
+\section{Density with prescribed elementary divisors}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{t:main}]
+Part \textup{(a)} follows from Lemmas~\ref{l:ghc}
+and \ref{l:ambient}. For part \textup{(b)} put
+$D_0=\prod_{\ell>k+1}\ell^{a_\ell}$. Choose a
+cyclic quotient $E\to F_0$ of degree $D_0$. It is
+defined over $\overline{\Q}$. Vary $F$ among curves
+admitting a cyclic isogeny from $F_0$ of degree $2^{2j}$
+for some $j\ge0$. Since the degrees are coprime,
+the composite from $E$ is cyclic of degree
+$D=D_0\,2^{2j}$. Proposition~\ref{p:local} gives
+the exact prescribed exponents.
+
+Here is a direct density argument. For $\tau$ in the
+upper half plane representing $F_0$, take the orbit of
+$\tau$ under $\SL_2(\Z[1/2])$. Its closure is the
+whole upper half plane: upper and lower elementary
+unipotents with dyadic parameters are dense in their
+real counterparts, which generate $\SL_2(\R)$.
+For each such matrix multiply by the least $2^j$,
+$j\ge0$, clearing denominators. The integral matrix has
+determinant $2^{2j}$ and relatively prime entries,
+so gives a cyclic index-$2^{2j}$ sublattice, up to
+homothety. Taking the dual isogeny if necessary gives
+the required cyclic quotient of $F_0$. Thus the
+$j$-invariants of our curves are analytically dense.
+They are algebraic since the isogenies are quotients
+by finite subgroups on curves over $\overline{\Q}$.
+The Legendre $j$-map is nonconstant and open. All
+preimages of these invariants are algebraic and
+their union is dense in the base.
+
+Finally, for an isogeny of elliptic curves of degree
+$m^2$, divide pullback on $H^1$ by $m$. This identifies
+the rational Hodge structures and preserves the
+symplectic forms. By exterior algebra it extends to
+a graded rational Hodge algebra isomorphism preserving
+the point class. Consequently all the chosen fibers
+for one prescription have the same rational graded
+Hodge algebra with $h_0$. When the $a_\ell$ are even,
+one can use $E$ itself as the common model for $F$.
+All coniveau steps are preserved by Lemma~\ref{l:ghc}.
+The very general assertion is Proposition~\ref{p:local}.
+\end{proof}
+
+\paragraph{Scope of the example.}
+For each finite prescribed set we have thus produced
+fibers on which every prime of the set fails the
+implication from ambient to restricted nondegeneracy,
+and every larger-than-$k+1$ prime outside the set passes.
+This shows the lack of uniformity across fibers, even
+after fixing their rational polarized data. For each
+fixed fiber Lemma~\ref{l:index} still gives finiteness,
+so this behavior is consistent with the universal
+conjectures.
+
+The accompanying finite checks compare two counts of
+the multiplicities, compute determinants of the
+disjointness blocks, and verify local cancellations
+on explicit lattices. They do not verify the geometric
+statements by machine.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge
+cycles}, Section 6. \arx{math/0501348}.
+\bibitem{Inc} E. Ghorbani, G. B. Khosrovshahi,
+Ch. Maysoori and M. Mohammad-Noori,
+\emph{Inclusion matrices and chains}, Corollary 3.
+\arx{0709.3144}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Haz} F. Hazama,
+\emph{The generalized Hodge conjecture for stably
+nondegenerate abelian varieties}, Compositio Math.
+93 (1994), 129--137,
+\href{https://www.numdam.org/item/CM_1994__93_2_129_0/}{Theorem 5.1}.
+\bibitem{VV} A. V\'arilly-Alvarado and B. Viray,
+\emph{Abelian $n$-division fields of elliptic curves
+and Brauer groups of product Kummer and abelian surfaces},
+Section 1.3.2. \arx{1606.09240}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Disc} \emph{Discriminants of coniveau and the
+Lefschetz standard conjecture}, companion research
+note, \texttt{papers/ghc-coniveau-discriminants}.
+\end{thebibliography}
+\endgroup
+\end{document}
