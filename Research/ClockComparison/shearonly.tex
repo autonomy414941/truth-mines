@@ -1,0 +1,429 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An optical criterion using just the outgoing deformation},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+An optical criterion using just\\[3pt] the outgoing deformation\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Time cutoffs inside a radial determinant primitive\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\dvG}{\,\mathrm{dvol}_g}
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\Dg}{\mathscr D}
+\newcommand{\tfS}{\mathcal S}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\eps}{\epsilon}
+
+\noindent
+One direction of a parallel connection was used in
+\cite{Log} to handle large angular speeds on moving
+clock sections. Here we remove that hypothesis. A
+higher moment from the action comparison in \cite{Paths}
+allows the radial determinant primitive to grow at high
+speeds. The cutoff for small time speeds can be put
+inside the primitive. Only the outgoing deformation
+occurs in the quantitative assumption on the source.
+
+\section{Result}
+
+Use the setting of \cite[Theorem 1]{Log} without its
+upper bound on the connection. In detail, let
+\[
+  g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),\qquad
+  L=\p_v/a,\quad N=\p_u+b,\quad H=\p_v\gamma/(2a)
+\]
+be smooth vacuum on a four-dimensional product with $v<0$,
+both null fields future, and continuous coefficients through
+$v=0$ with $a,\gamma$ positive. Use planar angular coordinates
+$x$ and a label box with margins in $u,x$. Let
+$K=\mathcal L_N\gamma/2$ in angular slots,
+$\kappa=\tr K$, $\theta=\tr H$. Put
+\[
+  d_j=d_0 2^{-j},\qquad I_j=[-2d_j,-d_j],\qquad
+  B(v)=\sup_{u,x}|H(u,v,x)| .
+\]
+
+\begin{thm}\label{main}
+Assume
+\begin{equation}\label{ass}
+       \sum_{j\ge0} c_j<\infty,\qquad
+                c_j=\left(d_j\int_{I_j} B(v)^2\dv\right)^{1/2}.
+\end{equation}
+Consider a smooth open isometric embedding into a
+four-dimensional $\W$ Lorentzian metric with one smooth
+timelike curve crossing out, timelike through its endpoint,
+lifting to an interior face label. Arbitrarily near that
+label and exit there is an open patch of original labels
+whose rays of increasing $v$ have endpoints in a compact
+temporal chart. With $t$ the pulled back time and $h=Nt$,
+$k=Lt$, on a smaller product up to $v=0$ we have
+\[
+    \int\left((1+|K|^2)k/h+|H|^2/k^2\right)\du\dx\dv<\infty .
+\]
+The coordinate differential and inverse differential are
+bounded with ray-dependent constants on almost every ray
+of this patch, and $\int^0 |H|^2\dv$ is finite on almost
+every ray.
+\end{thm}
+
+\begin{cor}
+Let $p>1$ and $s=-v$. Suppose
+$|H|\le C s^{-1}\log(1/s)^{-p}$, and for each open label
+subbox and all sufficiently small $s$ the reverse inequality
+up to a positive constant holds on a positive fraction of
+the subbox. The fraction, lower constant and depth threshold
+may depend on the subbox. Then no such crossing is possible.
+\end{cor}
+\begin{proof}
+The upper bound gives $c_j\le C'(1+j)^{-p}$ at late levels.
+The lower bound gives divergence of the integral of
+$|H|^2$ over every set of labels whose complement in
+the subbox has less than half the indicated fraction,
+integrating also up to the face in $v$. Almost everywhere
+finiteness would give a uniform bound for the ray
+integrals on such a set.
+\end{proof}
+
+One may impose \eqref{ass} on the trace-free part of $H$
+alone. Indeed the proof using focusing at the start of
+\cite[Theorem 3]{P} applies with $B$ there replaced by
+the supremum of that trace-free part. In more detail,
+$\theta'=-a|H|^2$, $\int|\theta|\dv$ is uniformly bounded
+by area continuity and monotonicity, and
+$|H|^2=|\widehat H|^2+\theta^2/2$. Gronwall gives an
+upper bound for $|\theta(v)|$ by a constant times one
+plus the integral up to $v$ of the squared supremum of
+$|\widehat H|$. If $\hat c_j$ denotes the corresponding
+band number, then
+\[
+   d_j\sup_{I_j,u,x}|\theta|\le C\left(d_j+
+                         \sum_{i\le j}2^{i-j}\hat c_i^2\right).
+\]
+These numbers are summable, as required. There is no sign
+condition on $\kappa$, no upper bound on a torsion, and
+no equation on the continued metric.
+
+\section{Changing the band norm in the frame estimates}
+
+Under \eqref{ass} we have
+\begin{equation}\label{basic}
+   \int B\dv<\infty,\quad \int |v|B^2\dv<\infty,\quad
+       \sum b_j<\infty,\qquad b_j=d_j\sup_{I_j,u,x}|\theta| .
+\end{equation}
+For the last assertion use focusing as just above or
+$(\sum b_j)\le C\sum(d_j+\sum_{i\le j}2^{i-j}c_i^2)$.
+
+We first verify that Theorem 1 of \cite{Late} holds under
+\eqref{ass}. Use its notation $E_i$ for the angular frame,
+$\xi=(d_x\log a-\gamma(\p_v b,\cdot)/a)/2$,
+$\nu=d_x\log a-\xi$, $Lr_i=\nu_i$, $r_i(v_c)=0$ at
+a late interior upper level, and $z=J\omega-\xi$ with
+$\omega$ the angular rotation connection. Thus
+$e_i=E_i-r_i L$, $T=N-r_i E_i+|r|^2 L/2$,
+$M_{ij}=g(\nabla_{e_i}T,e_j)$,
+$S=\widehat{\sym M}$, $G_0=g(\nabla_T L,T)+\tr M$.
+Use $A=N\log a$. The estimates needed are
+\begin{align}
+ &\norm{\sup_v |S|}_{L^2(Q)}
+   +\norm{\sup_v |G_0|}_{L^1(Q)}
+   +\sup_v\norm{\Dg r(v)}_{L^2(Q)}\le C ,                \label{fixed}\\
+ &\int_Q\sup_v(|r|^2/|v|+|v||z|^2)\du\dx\le C,\qquad
+                          \int |A|\du\dx\dv\le C .       \label{fixed2}
+\end{align}
+Here $Q$ is an inner label box, $\Dg_i r_j=E_i r_j$ and
+$v$ ranges from a fixed late level through $v_c$.
+
+Here are the changes in the proof of \cite{Late} in detail.
+The bound for the primitive on a band in Section 2 there
+uses Cauchy--Schwarz in $v$ with first factor
+$(\int_{I_j}B^2)^{1/2}=c_j/\sqrt{d_j}$. Thus both the
+quadratic form bound and its small coefficient version
+hold with the new numbers, using \eqref{basic}. In the
+transport estimate of Section 3 there write $R_1=\eta r$
+for a fixed compact label cutoff and
+$D_*=\sup_v\norm{\Dg R_1(v)}_2$. On a band of depth $d$
+the part with one factor of $|H|$ and any of
+$|\eta K|,|\eta\Dg r|,|z||R_1|$ uses
+$\int_{I_j}B\le c_j$. The term with $|H|^2$ uses
+$\norm{|r||R_1|}_2\le C d(1+D_*)$ and
+$\int_{I_j} B^2=c_j^2/d$. In the term with $|\xi|$ use
+\begin{align*}
+ \norm{\int_{I_j}|H||\xi||R_1|\dv}_2^2
+  &\le \int_{I_j} B(v)^2
+          \int |R_1(v)|^2\left(\int_{-2d}^0|\xi|^2\dd w\right)
+                                   \du\dx\dv\\
+  &\le C c_j^2(1+D_*^2)
+\end{align*}
+by the same quadratic form estimate, with $R_1(v)$ fixed
+in the inner integral. The intersection with the frame
+range is understood. This proves all the inputs to the
+absorption argument in that theorem, giving \eqref{fixed}
+and the first bound in \eqref{fixed2}.
+
+For the last bound use $A=G_0-\tr M+2\xi\cdot r-H(r,r)$
+and
+\[
+ |M|\le C(|K|+|\Dg r|+(|\xi|+|z|)|r|+|H||r|^2).
+\]
+The incoming $K$ has uniformly bounded label $L^2$ norms,
+$\xi$ is square integrable, and the $z$ product has bounded
+label integral at each level by \eqref{fixed2}. For the
+last term use $\int |v|B\dv<\infty$. This gives the
+asserted bound uniformly as $v_c$ tends to zero.
+
+\section{A primitive on the full angular plane of values}
+
+Suppose the optical conclusion fails locally. Work on
+successively smaller mixed products with margins as in
+\cite[Section 2]{Log}. Use its hit measure $\dm=k\dvG$,
+$X=-\nabla t$, $g_*=1+|\p G|\circ Y$,
+$Z_i=E_i t/k$, $p=Z-r$, $D_2=\xi-HZ$. The following
+bounds on a band of depth $d$ and its neighbours are
+exactly those of \cite[Sections 2--3]{Log}, with the frame
+bounds just proved. Choose $v_c$ above the enlargement.
+\begin{align}
+ &\int (1+|S|^2+|G_0|)\dm\le C,\quad
+  \int(|Z|^2+|p|^2+|r|^2)\dm\le Cd,\qquad
+  \int |z|^2\dm\le C/d,                                  \label{en1}\\
+ &\int(g_*^2+|D_2|^2+|H|^2/k^2)\dvG\le C,\qquad
+    \int |Z|^4\dm\le C .                                 \label{en2}
+\end{align}
+For the fourth power we used Theorem 1 of \cite{Paths}.
+The full range admits the spacetime bounds in \eqref{en2}
+as well. On a hit at fixed $u,t$ use the two angular
+derivatives along the orthonormal slots $E_i-Z_i L$
+and write $D=\Dg^t p$ for the ordinary component derivative,
+$y=|p|^2$. In particular
+\begin{align}
+ |\widehat{\sym D}|&\le C\left(|S|+|K^t|+
+                      (|z|+|\theta|(|r|+|p|))|p|\right),\label{tf}\\
+  |K^t|&\le C(g_*/k+|H|/k^2),\qquad
+    |d^t\log k|\le C(|D_2|+g_*).                         \label{kt}
+\end{align}
+These are the parallel frame identities of \cite{P,Log}.
+The derivative $d^t$ on angular forms is exterior
+differentiation on the hit at fixed $u,t$.
+
+Take a nondecreasing smooth $\chi$ on the positive half
+line, zero through $1/2$, one from $1$, with
+$|\chi'|\le C\sqrt{\chi}$, for instance the square of
+a smooth increasing cutoff. Put
+\[
+     w(k,y)=\frac{\chi(k(1+y/d))}{1+y/d},
+ \qquad F(k,y)=d\int_{k}^{k(1+y/d)}\chi(l)\,\frac{dl}{l}.
+\]
+This is a primitive on all $0\le y<\infty$ with
+\begin{align}
+ F_y &= w,\qquad 0\le w\le \min(1,2k),\\
+ F_{\log k}&=d(\chi(k(1+y/d))-\chi(k)),                   \label{Fk}\\
+ F^2&\le C d\,y w\,(1+\log^2(1+y/d)),\qquad
+ |F_{\log k}|^2\le C d\,y w\,{\bf1}_{k\le 1}.             \label{bounds}
+\end{align}
+For $y\ge d$ use monotonicity and $yw\ge d\chi(k(1+y/d))/2$.
+For $y<d$ use $\log(1+y/d)\le y/d$ and, for the difference
+in \eqref{Fk}, the derivative bound on $\chi$ with $k\le1$.
+This removes the cost of large logarithms against derivatives
+of the speed cutoff.
+
+Choose a smooth cutoff $\lambda$ equal to one in the
+inner region and on the inner band, with fixed target
+and label cutoffs and an enlarged band cutoff. No factor
+depending on $k$ is needed in $\lambda$. Then
+\begin{equation}\label{cut}
+ d\int(1+\log^2(1+y/d)) |d^t\lambda|^2\dm
+                                               \le C(1+j)^2 .
+\end{equation}
+Indeed $|d^t\lambda|\le C(1+|Z|/d)$ on the working band.
+For $y\le d^{-4}$ use \eqref{en1} directly. On $y>d^{-4}$
+use $\log^4(1+y/d)\le C\sqrt y$ for small $d$, so that
+\[
+   \int_{y>d^{-4}}\log^4(1+y/d)\dm\le C d^2\int y\dm
+                                  \le C d^3 .
+\]
+Apply Cauchy--Schwarz with the fourth moment of $Z$.
+This proves \eqref{cut}.
+
+Now write $\mathcal Y=\int\lambda^2 w |D|^2\dm$.
+By $wy\le d$, \eqref{tf} and \eqref{en1} the contribution
+of the squared trace-free symmetric part is bounded.
+In particular
+\[
+    \int w |K^t|^2\dm
+       \le C\int (g_*^2+|H|^2/k^2)\dvG
+\]
+since $w\le2k$. For the determinant in
+$|D|^2=2|\widehat{\sym D}|^2+2\det D$ integrate
+\[
+     d^t(F\,d^t\varphi)
+      =2w\,d^t p_1\wedge d^t p_2+
+                   F_{\log k}\,d^t\log k\wedge d^t\varphi ,
+           \quad d^t\varphi=\frac{p_1 d^t p_2-p_2 d^t p_1}{y}.
+\]
+The products on both sides extend smoothly through
+$y=0$. As in \cite[Section 4]{Log} the angular measure on
+each hit in $\dm$ is exactly the area needed for this
+determinant. The support has compact interior margins on
+each band. Use $|d^t\varphi|\le |D|/\sqrt y$ away from
+zero and \eqref{bounds}. Integration by parts and
+Cauchy--Schwarz give
+\begin{align*}
+ \mathcal Y
+  &\le C+C\sqrt{\mathcal Y}\bigg[
+    \left(d\int (1+\log^2(1+y/d))|d^t\lambda|^2\dm\right)^{1/2}
+     +\left(d\int_{k\le1}|d^t\log k|^2\dm\right)^{1/2}
+                         \bigg]\\
+  &\le C+C(1+j)\sqrt{\mathcal Y}.
+\end{align*}
+For the last term use \eqref{kt}, \eqref{en2} and
+$\dm\le\dvG$ on $k\le1$. Thus $\mathcal Y\le C(1+j)^2$.
+On $k\ge1$ we have $1/w=1+y/d$ with bounded integral by
+\eqref{en1}. We conclude
+\[
+       \int_{I_j,\, k\ge1}|D|\dm\le C(1+j)
+\]
+on the smaller mixed product.
+
+\section{The two clock estimates}
+
+For clarity we give the remaining substitutions into the
+proof of \cite{Log}. On $k\ge1$ use
+\begin{equation}\label{tr}
+ \frac{X\log k}{k}=\tr D-G_0-(z+\theta r)\cdot p
+       -\theta |p|^2/2+\tr K^t+\nabla^2t(X,L)/k^2.
+\end{equation}
+This gives $\int_{I_j,k\ge1}|X\log k|\dvG\le C(1+j)$
+by \eqref{en1}--\eqref{kt} and \eqref{basic}.
+For $k<1$ one has
+\[
+ |X\log k|\le C\left(|A|+k|\xi||Z|+h|H|+g_*\right).
+\]
+The first term is integrable by \eqref{fixed2}, the second
+by Cauchy--Schwarz using $\int k|Z|^2\dvG<\infty$ and
+$\xi\in L^2(\dvG)$, and the third by $\int B\dv<\infty$
+since the integral of $h$ in active original labels on
+each level is bounded. This proves the absolute band
+estimate of \cite[Section 4]{Log} in the present setting.
+
+The outgoing current argument of Section 5 there uses the
+following bounds in addition to this absolute estimate:
+\[
+    d_j\int_{I_j}|H|^2\du\dx\dv=o(1),\quad
+       \sum b_j<\infty,\quad
+       d_j\int_{I_j}|z|^2\dm=o(1).
+\]
+The first two follow from \eqref{ass} and \eqref{basic},
+the third from \cite[Theorem 1]{Frame} and bounded
+$\int k\dv$ over the active time range on each ray.
+The fixed cutoff derivative involving $z$ on full labels
+costs $o(1)$ by $z\in L^2(\dvG)$, or just by the same
+label maximum estimate in \cite{Frame}. Thus the use
+of an envelope for this term in \cite{Log} is unnecessary.
+Testing the current by the clipped time exactly as there
+gives
+\[
+     d_j\int_{I_j} k|D_2|^2\dvG
+        \le o(1)+C(1+j)\sum_{|i-j|\le1} b_i .
+\]
+The average through $n$ bands tends to zero.
+
+Finally use \eqref{tr} signed, with $v_c$ at the last
+level and the smooth positive-part truncation of $\log k$
+as in \cite[Section 5]{Log}. The integration by parts
+of $\tr D$ only uses \eqref{fixed}, \eqref{fixed2},
+\eqref{en1}--\eqref{kt}, the two vanishing angular
+costs for $D_2$ in average and for $z$ band by band,
+and the bounded integral of $h$ on each level.
+In particular no pointwise estimate for the translated $M$
+is used at large $p$. For the frame translation at the
+upper boundary use $r(v_c)=0$ as there. This gives the
+same $o(n)$ upper bound for the positive clock logarithm
+in mixed measure on the last level, contradicting
+\cite[Lemma 3]{Two} after averaging over that band.
+This proves Theorem~\ref{main}.
+
+The band norm in \eqref{ass} is not forced by continuity
+alone. The theorem does not address the formation of the
+collar, or exclude all ways to leave the original spacetime
+without the stated timelike crossing. No genericity assertion
+about initial data is included.
+
+\begin{thebibliography}{9}
+\bibitem{Log} \emph{One controlled angular direction at
+a smooth timelike exit}, \texttt{logarithmic.tex}.
+\bibitem{Paths} \emph{Higher integrability on clock sections
+of a null exit}, \texttt{clockpaths.tex}.
+\bibitem{P} \emph{Two transported connection coefficients
+at a compressed exit}, \texttt{parallelclock.tex}.
+\bibitem{Late} \emph{The angular derivative of a parallel frame
+based near the face}, \texttt{lateframe.tex}.
+\bibitem{Frame} \emph{A controlled connection remainder on
+every angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{Two} \emph{Two conserved currents and simultaneous
+growth at a collapsed null face}, \texttt{twocurrents.tex}.
+\end{thebibliography}
+\end{document}

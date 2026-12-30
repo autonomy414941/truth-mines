@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Higher integrability on clock sections of a null exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Higher integrability on clock sections\\[3pt] of a null exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A one-dimensional action comparison and the transported volume\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\dvG}{\,\mathrm{dvol}_g}
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\eps}{\epsilon}
+
+\noindent
+On a crossing strip the angular gradient of the depth at
+a clock hit has an elementary square bound. In fact it
+has moments of every fixed finite order on smaller strips.
+The measure here includes the outgoing time speed. The
+argument compares a timelike path with a straight line
+in three variables. Two are the actual source angles
+and the third is target time. The comparison works even
+if a straight line passes through labels without a clock hit.
+It does not assume a continuation of the vacuum equation.
+
+\section{Setting}
+
+Use a mixed chart of \cite[Sections 2--3]{V}. Briefly, the
+smooth vacuum product is
+\[
+       g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),
+       \qquad N=\p_u+b,\quad L=\p_v/a ,
+\]
+with continuous nondegenerate coefficients up to $v=0$
+and $a,\gamma$ positive including the face. The two null
+fields are future pointing. The source has a smooth open
+isometric embedding into a $\W$ Lorentzian metric $G$,
+with one smooth timelike crossing out, timelike also at its
+endpoint, lifting to an interior source label at $v=0$.
+Work in an inner target temporal chart of that construction
+with time form and time vector uniformly timelike. The mixed
+variables are time $t$, level $v$ and the angles transported
+by $N$ at fixed $v$. On such a product the spatial target
+position is continuous up to the face in the mixed variables,
+by uniform convergence. The angular flow and its inverse are
+also continuous up to the face. Thus the value of
+$\mu=-g^{-1}(dt,dt)$ at an active hit with time $\tau$
+is a continuous function of $(u,v,x,\tau)$ through
+$v=0$ on the set of actual hits and its closure. Indeed
+use the transported angle of $(u,x)$ at $v$ and the time
+$\tau$ as the other two mixed coordinates, then evaluate
+the continuous inverse metric in the target. This gives
+uniform continuity on compact margins without equicontinuity
+of $t$ in the original coordinates.
+
+Put $X=-\nabla t$,
+\[
+       k=Lt,\quad h=Nt,\quad R=1/k,\quad Z=d_xt/k,\qquad
+          W=h/k=(|Z|_\gamma^2+\mu R^2)/2 .
+\]
+We use inner mixed products up to the face. Integrals in
+the original spacetime and on hits use
+\begin{equation}\label{mass}
+  \dm=k\dvG=\sigma\,du\,dx\,d\tau,\quad
+       \sigma=\sqrt{\det\gamma},\qquad
+   \int(1+h+k+|\diver_g X|)\dvG<\infty .
+\end{equation}
+The bounds follow from \cite[Section 3]{V}. For the last
+term use the target connection in $L^2$ and volume comparison.
+In particular $\int W\dm$ is finite. Hit variables are valid
+at fixed original labels by strict increase in $v$ while
+active. We always allow larger products with fixed margins.
+
+\begin{thm}\label{main}
+For each $p<\infty$, $p\ge1$, on inner mixed products
+\begin{equation}\label{higher}
+        \int(1+|Z|+R)^p\dm<\infty.
+\end{equation}
+In particular $h/k$ has moments of all finite positive
+orders for both $k\dvG$ and $h\dvG$. No bound on the
+incoming or outgoing connection at the face is imposed.
+\end{thm}
+
+\section{A Hamilton--Jacobi comparison}
+
+Work in original labels with the clipped time $T_v$ of
+\cite{V}. Use fixed interior ranges of $\tau$ strictly
+within the clipping times and an interior bottom level
+$-b_0$. If $T_{-b_0}\ge\tau$ put $s=b_0$. If there is
+no hit and $T_v<\tau$ at every negative level, put $s=0$.
+Otherwise use $v=-s$ at the unique hit on this slab.
+This defines a continuous function $s(u,y)$ with
+$y=(x,\tau)$, smooth for $0<s<b_0$. For continuity
+compare times at each fixed negative level using strict
+increase at an actual hit. At zero any lower bound for
+$s$ along a sequence would contradict the strict comparison
+at a fixed level. The same argument at the bottom uses
+a level just above it. These constructions hold in common
+open label boxes by the angular flow convergence. We
+take smaller boxes with margins, using a finite cover if
+necessary.
+
+On actual hits put
+\[
+  B=(b,0),\qquad D=a
+        \begin{pmatrix}\gamma^{-1}&0\\0&\mu\end{pmatrix},
+  \qquad p_y=d_y s=(Z,-R)/a .
+\]
+Here $D$ is uniformly positive and bounded in fixed coordinates.
+Differentiating the hit gives the identities
+\begin{equation}\label{hj}
+  s_u+B\cdot p_y=\tfrac12 p_y^t D p_y,\qquad
+  \frac{X}{k}=\p_u+V\cdot\p_y,\qquad
+         V=B-Dp_y=(b-Z^\sharp,\mu R).
+\end{equation}
+In fact $X u=k$, $X x=k(b-Z^\sharp)$ and $X t=\mu$.
+Define
+\[
+            L_y(w)=\tfrac12 (w-B)^tD^{-1}(w-B) .
+\]
+The dependence on $u$ and on the hit is suppressed here.
+On an integral curve $y'=V$ one has
+\begin{equation}\label{path}
+         -\frac{d}{du}s(u,y(u))=L_y(V)=W/a .
+\end{equation}
+On any affine path $y(u)$ of velocity $w$ inside the box,
+$-\frac{d}{du}s\le L_y(w)$ wherever active, by completing
+a square. The integrated inequality is valid with any
+constant upper bound on $L_y(w)$ on the active part,
+including when some points on the path are inactive.
+Indeed a continuous function in $[0,b_0]$ with a lower
+derivative bound $-C$ on its open intermediate range
+cannot decrease faster than $C$ between any two points.
+If there is a decrease, apply the bound between the last
+attainment of an intermediate high value and the next
+attainment of an intermediate low value, then take limits.
+In particular the total decrease between the endpoints
+is at most $C(1+|w|^2)$ times the interval length.
+
+\begin{lem}\label{variance}
+Given $\delta>0$, use a sufficiently small working depth
+$s_0>0$ and sufficiently short longitudinal length $l_0$.
+On any integral curve in this region, for every interval
+$I$ of length at most $l_0$ in its domain, the function
+$F=(1+L_y(V))^{1/2}$ satisfies
+\begin{equation}\label{var}
+           \av{F^2}_I\le (1+\delta)\av F_I^2 ,
+\end{equation}
+where brackets mean averages. The curves use fixed box
+margins, allowing straight interpolations of their endpoints.
+\end{lem}
+\begin{proof}
+By \eqref{path},
+$\int_I |V|^2\du\le C(|I|+s_0)$. The curves and the
+straight interpolation stay within a distance
+$C\sqrt{|I|(|I|+s_0)}$ of the initial point in $y$.
+Write $w=\av{V}_I$ for the interpolation velocity.
+At any point along that interpolation the depth is at
+most the final depth plus $C|I|(1+|w|^2)$, by the preceding
+comparison on the remaining interval. Hence the depth
+along both paths is at most $C(|I|+s_0)$.
+
+Freeze $B,D$ at the initial point, denoting the resulting
+quadratic function by $L_*$. By uniform continuity and
+ellipticity the ratio of $1+L_y(\cdot)$ to $1+L_*(\cdot)$
+is between $(1+\epsilon)^{-1}$ and $1+\epsilon$ at all
+active points of the two paths, uniformly over velocities.
+Here $\epsilon$ can be made arbitrarily small by choosing
+$s_0,l_0$ small. Thus \eqref{path} and the comparison give
+\[
+     \av{F^2}_I\le(1+\epsilon)(1+L_*(w)).
+\]
+Apply convexity of $(1+L_*(\cdot))^{1/2}$, a Euclidean
+norm of an affine function, to $w=\av V_I$.
+This proves \eqref{var} with $1+\delta=(1+\epsilon)^2$.
+\end{proof}
+
+\section{Integrability and change of variables}
+
+For completeness, for a fixed finite $p$ choose $\delta$
+in \eqref{var} with $4^p\delta<1/2$. Then
+\begin{equation}\label{higher1}
+                      \av{F^p}_I\le C_p\av F_I^p .
+\end{equation}
+Indeed take the maximal dyadic subintervals of $I$ with
+mean above twice the parent region mean $\av F_I$.
+The mean on each such interval is at most $4\av F_I$.
+The total length is at most $\delta |I|$ by integrating
+$(F-\av F_I)^2$. Off them $F\le2\av F_I$ a.e.
+Iterate in each selected interval, using its own mean,
+and sum the geometric bound. This also proves the assertion
+on open intervals by exhaustion.
+
+A uniform positive length of past curve is available in
+the working region from each point of a smaller region.
+To see this, work with depth at most $s_0$ on a slightly
+larger box and start with depth below $s_0/2$ on an inner
+one. On a past segment of length $l$, the displacement
+is at most $C\sqrt{l(l+s_0)}$ by \eqref{path}.
+Depth increases to the past. On $s_0/2\le s\le s_0$
+its rate of increase is bounded by compact interior
+smoothness and positivity of $k$. Hence a sufficiently
+short fixed length keeps both the depth and the box
+margins. At a finite past endpoint before that length
+one would stay in a compact subset of the active domain
+with positive depth, giving continuation. The length
+may depend on the chosen boxes and $p$.
+
+Divide the inner $u$ range into finitely many intervals
+of length at most $\ell$, with $2\ell$ less than the
+available past length and $l_0$. For one such interval
+starting at $u_1$ use the initial slice $u_*=u_1-\ell$.
+Trace forward all active curves from this slice in the
+larger box, stopping on leaving the working region or
+at $u_1+\ell$. Every desired point over the interval is
+covered by uniqueness and the previous paragraph.
+For any curve contributing there, the traced interval
+has length between $\ell$ and $2\ell$. The integral of
+$F^p$ on it is bounded uniformly by \eqref{path} and
+\eqref{higher1}. Choose the larger box itself with the
+margins of Lemma~\ref{variance}.
+
+Let $\mathfrak j$ be the positive Jacobian in $y$ of
+this flow at each $u$, initially one. In hit coordinates
+\eqref{mass} gives the exact equation
+\[
+  \p_u\sigma+\Div_y(\sigma V)=\sigma R\diver_g X,\qquad
+  \frac{d}{du}(\sigma\mathfrak j)
+              =\sigma\mathfrak j R\diver_g X
+\]
+along curves in the second formula. Thus the integral
+over initial $y$ of $\sup_u(\sigma\mathfrak j)$ is bounded
+by a fixed constant plus $\int|\diver_g X|\dvG$ on the
+larger active product. Use the fundamental theorem on
+interior curve segments, then change variables at each
+$u$ by injectivity and integrate the absolute right
+side. This argument only requires its first power
+and is valid up to the stopping times by monotone
+convergence. Multiplication by the uniform bound on
+the curve integral of $F^p$ proves Theorem~\ref{main}
+since $F\asymp1+|Z|+R$. Compact interior depths cost
+a finite amount directly.
+
+The use of $u$ as the parameter is important. These
+estimates control $h/k$ under the two measures. They
+do not supply an upper bound on the opposite ratio
+$k/h$ in the measure $h\dvG$ beyond its first moment.
+
+\begin{thebibliography}{9}
+\bibitem{V} \emph{A necessary rate of time compression at
+a vacuum exit}, \texttt{verticalpair.tex}.
+\end{thebibliography}
+\end{document}
