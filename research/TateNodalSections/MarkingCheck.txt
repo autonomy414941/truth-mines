@@ -1,0 +1,8 @@
+translated adjoint labels 30 1171 plus copies 1201
+full powers 97 13 quadratic fields [-3, -11, -307, -33, -43, -6, -379, -22] dihedral quartic and irreducible cubic mod 19
+  V, A, B, C, D, H, U, W ((1,-18018/9409,89825/912673),(1,95/97),(1,-113/97),(1,62/97),(1,-2/97,-383/97),(1,18/97,-343/97),((-73/97,59/97),(0,-1)),((51/97,136/97),(-55/97,112/97)))
+31 at 13 ((-1,1630/961,-17861/29791),(1,-35/31),(-1,53/31),(-1,14/31),(1,-30/31,-37/31),(-1,-46/31),((7/31,-12/31),(-1,0)),((-33/31,12/31),(35/31,-24/31)))
+adjoint ratios plus inverses, D and H after squaring H (13/31,-50/31,194/961,194/961)
+two split and simple plane polynomials 17 [103, 163, 229, 313, 379, 397, 421, 463, 487, 631, 643, 661, 691, 727, 751, 823, 829]
+aligned versus sheared common fixed rank mod l 1 0
+depth four shear invisible mod l^4, diagonal stops commuting mod l^5
