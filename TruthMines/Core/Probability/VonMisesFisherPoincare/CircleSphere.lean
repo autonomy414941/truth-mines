@@ -119,7 +119,8 @@ private theorem integral_sphere_zero {g : S[1] → ℝ} (hg : Continuous g) :
     _ = ∫ x in ({s0North} : Set (S[1])) ∪ {s0South}, g x ∂μ := by rw [huniv,setIntegral_univ]
     _ = _ := by
       rw [setIntegral_union hdisj (measurableSet_singleton _) hi.integrableOn hi.integrableOn,
-        integral_singleton,integral_singleton,Measure.real,←hmass,hhalf,smul_eq_mul,smul_eq_mul]
+        integral_singleton,integral_singleton]
+      simp only [Measure.real, ←hmass,hhalf,smul_eq_mul]
       ring
 
 /-- The genuine circle in the first two Euclidean coordinates. -/
