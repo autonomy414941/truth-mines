@@ -1,0 +1,543 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A codimension-two support on a fivefold by partial Gale duality},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A codimension-two support on a fivefold}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}A codimension-two support on a fivefold\\[4pt]by partial Gale duality}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We exhibit a rank-$56$ rational part of a fifth cohomology
+group whose last Hodge step is two. The two direct
+projections from the flag arrangement both give support
+bound zero. We prove support in codimension two by applying
+Gale duality only to the second block. The remaining
+calculation concerns a sextic surface cover and powers
+of an elliptic curve. This proves the corrected generalized
+Hodge conjecture on this summand, including on the special
+members of the smooth family.
+\end{abstract}
+
+\section{The fivefold}
+Use rational cohomology over $\C$. Let $x,v$ be columns
+of length three and take ten linear forms on $\PP^5$
+in two blocks
+\[
+        (\ell_1(x),\ldots,\ell_5(x)),\qquad
+                           Av+Bx
+\]
+with $A,B$ of size $5\times 3$. Start with general
+coefficients. On the blowup $T$ of $x=0$, take the
+normalization $X$ in the cover obtained by adjoining
+sixth roots of the ratios of the ten forms to $\ell_1$.
+We also allow the connected open of parameters on which
+the $\ell_i$ span, $A$ has rank three and the strict
+transforms together with the exceptional divisor form
+the same simple normal crossings family. This is the
+two-block situation of \cite[Section 2]{Flag}. In particular
+$X$ is smooth projective. Locally it is a disjoint union
+of covers taking independent sixth roots of boundary
+parameters. At the exceptional divisor its meridian acts
+by the product of the first five phase generators, and
+each block there has a nonvanishing coordinate to spare.
+
+In the phase group $\mu_6^{10}/\mu_6^{\rm diag}$ take
+the character and its conjugate
+\[
+      b=(\lambda,\nu),\quad
+      \lambda=(1,1,1,1,1),\qquad
+      \nu=(5,5,3,3,3),\qquad -b .
+\]
+These are exponents for pullback by phases. The total
+sum vanishes modulo six. Write $[b]=\{b,-b\}$ and let
+$W=H^5(X)_{[b]}$ be the rational summand. All boundary
+monodromies are nontrivial on both characters. The
+corresponding cohomology can equivalently be computed
+on the open cover, with or without compact supports,
+by the punctured polydisc calculation.
+
+\begin{thm}\label{th:five}
+For every member of this smooth family,
+$\dim W=56$ and
+\[
+            W\subset N^2 H^5(X).
+\]
+In particular the largest rational Hodge substructure
+with both indices at least $c$ and the geometric coniveau
+filtration agree on $W$ for every $c$.
+\end{thm}
+Here $N^c$ means vanishing on the complement of a closed
+algebraic subset of codimension at least $c$, as in
+Grothendieck's correction \cite{Gro}. For $c\ge3$ both
+spaces on $W$ vanish by weight.
+
+The Hodge polynomial in the first index on $b$ is
+\[
+  \binom42 y^2(1+3y)+4y\cdot y=10y^2+18y^3
+\]
+by \cite[Theorem 2.2, binomial formula]{Flag}, using the
+two degree allocations $(2,3)$ and $(1,4)$. Its conjugate
+reverses the two coefficients. In the notation of the
+same formula the two exponent counts are
+$e_1=\lfloor\sum\lambda_i/6\rfloor$,
+$e_2=\lceil\sum\nu_i/6\rceil$, with least positive
+representatives for each character. The scores for
+the full arrangement and the last block are
+\[
+\begin{array}{c|cc|cc}
+      &e_1&e_2&6-e_1-e_2&4-e_2\\ \hline
+ b    &0&4&2&0\\
+ -b   &4&2&0&2 .
+\end{array}
+\]
+Thus the minimum over embeddings of the best score is
+two, but each fixed column has minimum zero. Neither fixed cut alone certifies any
+positive step here.
+
+\section{An elliptic source for a surface cover}
+Let $K=\Q(\zeta_6)$, and fix an elliptic curve $E$ with
+complex multiplication by $K$. We say a cohomology part
+is supplied by $E$ if it is the image of a sum of
+algebraic correspondences from powers of $E$, allowing
+Tate shifts and points. We will use the following
+elementary facts.
+
+\begin{enumerate}
+\item A rational weight-one Hodge structure with $K$-action
+of scalar type, with one embedding on $(1,0)$ and the other
+on $(0,1)$, is a sum of copies of $H^1(E)$. Choose a
+$K$-basis, changing the embedding if necessary. Maps of
+weight-one structures of smooth projective curves are
+induced by rational divisors by the $(1,1)$ theorem.
+\item Hodge classes on every power of $E$ are algebraic.
+Indeed in degree two the rational Hodge classes span
+the entire complex $(1,1)$ part after extension of scalars.
+On each pair of factors the diagonal and the graph of
+complex multiplication give the two independent mixed
+classes, in addition to the point classes. By the exterior
+algebra description every $(j,j)$ class is a linear
+combination of products of such classes over $\C$. Descent
+of rational linear span proves the assertion. Thus a
+surjection from these powers to a pure Hodge structure
+of type $(j,j)$ by correspondences supplies it by cycles,
+by splitting the surjection in polarizable Hodge structures.
+\item Cohomology of every degree-six Fermat hypersurface is
+supplied by $E$. For curves the nonzero characters are
+one-dimensional at each embedding of $K$, in conjugate
+pairs. This follows from the three-point complement or
+the Fermat character formula. For dimension $n\ge2$,
+write $F_i$ for the degree-six Fermat $i$-fold. The map
+\[
+ F_{n-1}\times F_1\dashrightarrow F_n,\qquad
+ ((z,z_*),(w,w_*))\longmapsto [w_*z:\epsilon z_*w],
+                         \qquad \epsilon^6=-1
+\]
+is generically finite and dominant. Normalize the two
+extra coordinates to one and rescale a general target
+point to see this. Blowing up $z_*=w_*=0$ resolves it,
+since these parameters generate the base ideal.
+The center is $F_{n-2}\times F_0$. The blowup formula,
+proper trace and induction give the claim, starting
+also from the finite set $F_0$.
+\end{enumerate}
+
+\begin{lem}\label{lem:surface}
+Let $S$ be the simultaneous sixth-root cover of $\PP^2$
+for six lines in general position. Then
+\[
+         V=H^2(S)_{[(1,1,1,1,1,1)]}
+\]
+is supplied by $E$.
+\end{lem}
+\begin{proof}
+The six-letter character has dimension six and type $(2,0)$
+by the general-position formula of \cite[Section 2]{Flag}
+with $t=1$, or by logarithmic forms. Its conjugate has
+type $(0,2)$. In particular $V$ contains no divisor class.
+It has a $K$-action with these two types separated by
+the embeddings.
+
+Use the root coordinates $z_i$ on $S$. Blow up the finite
+transverse base locus of $[z_1:z_2]$, to obtain
+$f:\widehat S\to\PP^1$. On a general fiber the first
+two coordinates are proportional, so it is the smooth
+sixth-root cover of a line with five marked points.
+Indeed the line in the original plane passes through
+the intersection of the first two lines. Its other four
+intersections and the common point are distinct for
+general slope. The strict transform of the fiber is that
+curve itself. The subgroup acting equally on $z_1,z_2$
+acts on the fibers. The restricted character has letters
+$(2,1,1,1,1)$, together with the conjugate for the orbit.
+
+Over a smooth open $D$ of the base take this subgroup
+orbit on the direct image. Only $R^1$ occurs, with a
+local system $\cV$ of rational rank six. Each character
+has rank three of just one type, $(1,0)$ and $(0,1)$
+respectively, by the five-point formula. These are the
+two embeddings of $K$. Consequently $\cV$ becomes constant
+as a variation after a finite \'etale cover of $D$.
+Indeed the Hodge decomposition is parallel. The integral
+lattice obtained by intersection and the positive definite
+Hodge metric are both preserved, so monodromy is finite.
+
+Restriction embeds $V$ into $H^1(D,\cV)$ by Leray. More
+explicitly, pull back to $\widehat S$ and restrict to
+$f^{-1}D$. The kernel of the restriction in degree two
+is generated by classes of components of the omitted
+fibers. It has zero intersection with $V$ by type.
+The subgroup projection is the identity on this image.
+Further finite \'etale pullback on $D$ is injective by
+trace.
+
+On the cover trivializing $\cV$ we can identify it with
+three copies of $H^1(E)$ by algebraic correspondences on
+the fibers, after a further finite cover and shrinking.
+Here are details of the spread. On each fiber the
+identification, preceded by the subgroup projector, is
+represented by three divisors on the product of that
+fiber with $E$, by the first fact above. One may
+parameterize rational combinations of such divisors by
+countably many relative Hilbert schemes. On smooth
+connected strata their cohomological actions are flat.
+The condition of agreeing with the fixed identification
+is therefore constant on each stratum. Some such stratum
+dominates the curve, and an algebraic multisection gives
+the asserted realization after finite base change. Shrink
+again so all covers are \'etale. The restriction argument
+for $V$ still applies.
+
+Write $C$ for the smooth projective completion of the
+resulting connected covering curve $C^o$. Close the
+three relative correspondences in $\widehat S\times C
+\times E$, using their map to the original pencil.
+They give, after pullback from $S$ and projection to
+the mixed K\"unneth part, an algebraic map
+\[
+            V\longrightarrow
+                   (H^1(C)\otimes H^1(E))^{\oplus3}.
+\]
+The projector here uses points and diagonals on curves.
+The map is injective. On $C^o$, projection to $H^1(E)$
+and Leray identify it with the injective restriction,
+base change and fiber identification just described.
+Indeed the relative cycles there are supported over the
+graph of the base change, and the projection to $C^o$
+of the fiber family is proper. Boundary additions to
+the closures do not change this restriction.
+
+The $H^1(C)$ factor can be replaced by copies of $H^1(E)$.
+To see this, contract each map with $H^1(E)^\vee$.
+In $V\otimes H^1(E)^\vee$ the two rational summands
+from $K\otimes_\Q K=K\times K$ separate types
+$(2,-1),(-1,2)$ from $(1,0),(0,1)$. The first maps
+to zero. The second is of scalar type and hence a sum
+of $H^1(E)$'s. The sum of the images in $H^1(C)$
+therefore splits off as copies of $H^1(E)$ by semisimplicity.
+A left inverse on this sum is induced by divisors on
+$C\times E$. This gives an algebraic injection of $V$
+into copies of $H^2(E^2)$. Transpose and project to $V$.
+The pairing on $V$ is nondegenerate since both conjugate
+characters are included. Duality gives the required
+surjection.
+\end{proof}
+
+\section{Dualizing only the last block}
+For general coefficients let $L=\PP(\ker A^t)$, a line
+with five distinct coordinate points of vanishing.
+On $\PP^2_x\times L_y$ take roots of the sections
+\[
+        \ell_i(x),\qquad y_j,\qquad t=-y^t Bx .
+\]
+Call the resulting cover $Z$. More precisely use the
+ratios $\ell_i/\ell_1$, $y_j/y_1$, $t/(\ell_1 y_1)$
+and normalize. Its phase group is the quotient of
+$\mu_6^{11}$ by the two diagonals, one scaling the first
+block and $t$, the other scaling the second block and
+$t$. The branch divisor is simple normal crossings by
+generality of the bilinear form. The cover is smooth,
+since one can reserve one nonvanishing entry in each
+of the first two blocks and take the remaining ratios
+as above, giving independent local roots at each crossing.
+Use
+\[
+    \widetilde b=(\lambda,-\nu,1),\qquad
+    \gamma=(\nu,5)\quad\text{on the Fermat fourfold }F=F_4 .
+\]
+The two sums including the last letter on $Z$ both vanish
+modulo six. We project on $Y=F\times Z$ to the joint
+orbit $P$ of $(\gamma,\widetilde b)$, a rational
+combination of phase graphs. In particular signs on
+the two factors are changed together.
+
+\begin{lem}\label{lem:map}
+There is an algebraic isomorphism on cohomology
+\[
+                     P H^7(Y)\simeq W(-1)
+\]
+induced by a correspondence of shift $-1$ to $X$.
+\end{lem}
+\begin{proof}
+Over the complement of the first five lines take
+$\ell_1(x)=1$ and adjoin the roots of the other four
+values. On this base the two orthogonal subbundles in
+$\C^6$ are
+\[
+    P_x=\{(Av+Bxw,w):v\in\C^3,\ w\in\C\},
+    \qquad Q_x=\{(y,-y^tBx):y\in\ker A^t\}.
+\]
+The projective dimensions are three and one. The open
+root covers on these planes are the indicated opens of
+$X$ and $Z$ respectively, by normalizing $w=1$ and
+$y_1=1$. On $P_x$ the five variable exponents are $\nu$.
+Their sum is $19$, so descent from six coordinates
+forces the last exponent to be $5$ modulo six.
+Hence the character on $P_x$ is $\gamma$ and the
+opposite one on $Q_x$ is $-\gamma$. The earlier root
+phases act on the common base with exponents given by
+$\lambda$ in this normalization. In particular the last
+exponent on the dual side is $1$.
+
+Apply the compact support comparison
+\cite[Theorem 1.1 and Section 2]{Mot} with $j=3$, equivariantly
+for the base phases. For clarity, intersect the projective
+torus of root coordinates $z$ with the moving condition
+$z^6\cdot q=0$, $[q]\in\PP(Q_x)$. Over $z$ the fiber
+is a point except for $z^6\in P_x$, where it is a line.
+The ambient torus has vanishing character part. Localization
+and integration on that line identify the incidence
+cohomology with the $P_x$ group shifted by two and
+twisted by $-1$. Loci with a vanishing coordinate of $q$
+have zero character part by a free torus variable.
+Taking roots $s$ of $q$ on the remaining open gives
+the Fermat factor via $z_i s_i$ and the opposite
+character on $s$. This calculation does not require
+nonvanishing of all minors for all $x$.
+
+The individual compact support groups on $F,Z,X$ in
+use here identify with their projective groups by
+cleanness. The Fermat group is a line in degree four
+per character. The correspondence is the closure of
+the graph of coordinate multiplication over the common
+open base, read from $F\times Z$ to $X$. Its dimension
+is $2+3+1=6$, giving shift $-1$. To check the action
+pair with compactly supported classes on the open of
+$X$ and take the two inputs compactly supported on
+the opens of $F,Z$. Only the original graph occurs
+on this product of opens, where the action is pullback
+and integration exactly as in the incidence calculation,
+up to the nonzero torsor degree. Such pairings detect
+the entire projected action by duality. Apply phase
+projectors on both sides.
+
+There is also an algebraic inverse on
+these cohomology groups. Let $C$ denote the projected
+map. Both spaces are middle groups with nondegenerate
+pairing, since the phase projectors include inverses.
+Thus $C\,{}^t C$ is invertible on $W$. Its inverse there
+is a rational polynomial in that endomorphism by
+Cayley--Hamilton. Follow this polynomial by $\,{}^tC$
+to obtain the inverse. This is an identity of actions
+on cohomology.
+\end{proof}
+
+\section{Support from curves}
+Consider $p:Y\to L$. We claim that
+\[
+              P H^7(Y)\ \text{is supplied by }H^1
+                     \text{ of curves with shift three.}
+\]
+First we check the closed fibers. At a point of $L$ with
+a zero coordinate, the projected direct image has zero
+stalk by extension by zero on the total base of $Z$
+and proper base change. Elsewhere choose the roots of
+the nonzero $y$-ratios. The remaining character computation
+on the $\PP^2$ fiber is compactly supported cohomology of
+the six-line complement for the five $\ell_i$ and the
+moving line $t$. All six letters are $1$ or all are $5$.
+This statement follows from the extension by zero on
+$\PP^2\times L$ even at singular fibers.
+
+The pencil is general, since the restriction of $B^t$ to
+$\ker A^t$ is arbitrary. Thus a moving line can pass
+through at most one double point of the five lines and
+cannot coincide with a fixed line. At a triple point
+blow up once. The exceptional exponent is $3$ modulo
+six, so the rank-one system is clean on this resolution
+too. On the smooth affine complement ordinary and compact
+support cohomology are therefore equal and concentrated
+in degree two by the affine bounds. Including $F$, this
+proves that the projected fiber cohomology vanishes
+outside degree six at every point. In particular for
+any dense smooth open $D\subset L$ where $p$ is smooth,
+\[
+                  P H_c^7(p^{-1}D)\longrightarrow P H^7(Y)
+\]
+is surjective by localization, since the complement is
+a finite union of fibers.
+
+On a general fiber the $\gamma$ line on $F$ has type
+$(1,3)$, as the six fractions sum to four. This pairs
+with the $(2,0)$ space of Lemma~\ref{lem:surface} on
+each sheet for $Z$. The conjugate pairing also has
+type $(3,3)$. The sheet characters just select a line
+in the regular representation of the four $y$-ratios.
+In particular $P H^6(Y_y)$ is entirely algebraic. Indeed
+the tensor factors are supplied by $E$ by Section 2.
+Tensor the correspondences and apply $P$. Split the
+surjection on rational Hodge structures with twists,
+then use algebraicity of Hodge classes on powers of $E$.
+
+After shrinking $D$, take a finite \'etale cover
+$D'\to D$ on which a basis of this projected cohomology
+is given by families of codimension-three cycles.
+As in the proof of Lemma~\ref{lem:surface}, use relative
+Hilbert schemes, this time requiring spanning after
+projection, a rank condition constant on connected
+smooth strata. A dominant stratum and a multisection
+suffice. Over $D$ the projected direct image has just
+the one cohomology sheaf, so these cycle classes and
+trace give a surjection from copies of $H_c^1(D')$ to
+$P H_c^7(p^{-1}D)$ with shift three. In fact pullback
+followed by trace is multiplication by the degree and
+the basis trivializes the pulled-back local system.
+
+Complete $D'$ to a smooth projective curve $C'$ and
+close these relative cycles in $C'\times Y$. They have
+dimension four. Over $D'$ they still lie over the graph
+of the map to $D$, since $Y$ is proper over $L$.
+Acting on the images of compactly supported classes
+in $H^1(C')$ is consequently extension to $Y$ of the
+open action just described. This proves the claim.
+
+Composing with Lemma~\ref{lem:map} supplies $W$ from curves
+by a correspondence of shift two. Its cycles have
+dimension three in the product of a curve and $X$.
+Their target projections have codimension at least two,
+giving Theorem~\ref{th:five} for general coefficients.
+
+Finally, one can specialize this conclusion throughout
+the smooth family. For detail, the curve correspondences
+can be converted to a supported endomorphism of $X$.
+Take their sum $S$ on a disjoint union of curves with
+the orbit projector applied on the target. Its transpose
+injects $W$ into the first cohomology of the curves with
+the appropriate twist. Split this injection and the
+surjection $S$ on polarizable Hodge structures. The
+resulting map $R$ between first cohomologies is algebraic
+by the $(1,1)$ theorem. Then $S R\,{}^t S$ acts as the
+orbit projector, with target supported in dimension at
+most three by refined intersection. The orbit occurs
+only in degree five by cleanness and affineness.
+Spread these endomorphisms on a dense open by the same
+Hilbert scheme argument on the relative square, imposing
+the projection dimension bound. Through any desired
+parameter take a curve meeting this open, allowing
+finite base change. Close the cycles and specialize
+with multiplicities. Target dimension stays at most
+three by taking the closure of the support over the
+curve. Compatibility of cycle class with specialization
+in the smooth proper family gives the same flat phase
+projector \cite[Chapters 6 and 19]{Ful}. This finishes
+the proof.
+
+\section{Checks and scope}
+The companion \texttt{check\_fivefold.py} computes the
+Hodge polynomials independently by the truncated product
+and by the Euler series of the two projective bundles.
+It also computes the ranks from inclusion--exclusion on
+the fivefold and from the pencil. In the latter there
+are five coordinate points and ten triple-point values.
+Over the remaining open the projected surface rank per
+character is six, dropping to five at each triple-point
+value. Thus the signed Euler count is
+$-((2-15)6+10\cdot5)=28$ per character.
+The pencil avoids coincidences between these two finite
+sets for general coefficients.
+
+A separate sign and twist check uses finite fields. Use
+the form $\ell_{i+1}=x_0+i x_1+i^2 x_2$ for $0\le i\le4$,
+\[
+  Av=(-a-b-c,-a-2b-3c,a,b,c)^t,\qquad
+  Bx=(x_0+3x_1+x_2,3x_0+2x_1+5x_2,0,0,0)^t .
+\]
+Over $\mathbf F_p$ choose the character $\chi$ sending
+the least positive primitive root to $\zeta_6$. Sum
+the products of character values with the displayed
+exponents over rational points of the three base
+complements, obtaining $T_X,T_Z,T_F$. On the Fermat
+side the base is the hyperplane $\sum z_i=0$ before
+taking roots. Normalize one coordinate in each block
+of projective scalings. The incidence identity
+\cite[Section 5]{Mot} predicts $pT_X=T_F T_Z$ already
+before summing in $x$, with the earlier weights on both
+sides. Indeed for fixed $x$ with $\ell_1=1$ the two
+projective spaces are exactly $P_x,Q_x$. Allowing
+degenerate fibers, the following are exact results,
+with pairs giving coefficients of $1,\zeta_6$.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$p$&$x$ tested&$T_X$&$T_F$&$T_Z$\\
+\midrule
+7  &27 &$(98,-49)$&$(56,-21)$&$(13,-2)$\\
+13 &123&$(-169,169)$&$(91,-195)$&$(-7,-8)$\\
+19 &291&$(-361,-361)$&$(95,-399)$&$(37,-26)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These checks do not verify
+the geometric correspondences. This argument treats the
+displayed summand and does not settle the full conjecture.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Ful} W. Fulton, \emph{Intersection theory},
+second edition, Springer (1998), Chapters 1, 6, 16 and 19.
+\bibitem{Flag} \emph{Hodge coniveau of flag arrangements
+and cyclic covers}, companion note, 30 December 2026,
+Sections 2 and 3.
+\href{https://github.com/autonomy414941/truth-mines/blob/865e573a97e6e872dca106a5749a7e7967b70212/papers/ghc-flag-covers/main.tex}{Source}.
+\bibitem{Mot} \emph{Motivic Gale duality and coniveau for
+arbitrary hyperplane arrangements}, companion note,
+30 December 2026, Sections 1 and 2.
+\href{https://github.com/autonomy414941/truth-mines/blob/18fa9da6d36567875c0a894604ae0266cb7d0f69/papers/ghc-motivic-gale/main.tex}{Source}.
+\end{thebibliography}
+\endgroup
+\end{document}
