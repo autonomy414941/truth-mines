@@ -1951,5 +1951,58 @@
     "tad40_3332_cum": "-23328/25",
     "tad40_3333_cum": "0",
     "sv_4comp_cyclic_cap": "1/100000000"
+  },
+  "zero_assert_sr_xxxiv_xxxv_collar": {
+    "kappa": "51/121",
+    "ode_max_p": 49,
+    "fan_load_128": "11735/1024",
+    "exp_3d": "1",
+    "exp_4d": "4/3",
+    "exp_5d": "3/2",
+    "vac_truncation_failures": 36,
+    "dyadic_schedule_count": 1936,
+    "collar_box01_b_cap": "864/1000",
+    "collar_x15_b_cap": "9775/10000",
+    "r_sr_xix": "980546/1000000"
+  },
+  "minimum_44face_bicyclic_diamond_140": {
+    "lattice_L8": 8,
+    "min_faces": 44,
+    "diamond_2222": [
+      "851968/81",
+      "-462848/81"
+    ],
+    "diamond_2232": [
+      "65024/3",
+      "12416/3"
+    ],
+    "diamond_3333_cum": "682344/625",
+    "diamond_2233_cum": "36",
+    "diamond_3322_cum": "13122",
+    "diamond_2323_cum": "-3024"
+  },
+  "minimum_52face_complete_k4_140": {
+    "lattice_L8": 8,
+    "min_faces": 52,
+    "b_max": "7/5",
+    "alpha_fc": "1001/1000",
+    "gamma_fc": "1028/1000",
+    "fc_room_available": "36/10000",
+    "k4_2222": [
+      "1703936/81",
+      "-1608704/81"
+    ],
+    "k4_3333": [
+      "4202103987/625",
+      "1364688/625"
+    ],
+    "pseudo_k4_nullity": 9,
+    "pseudo_k4_2222": [
+      "802816/81",
+      "-429056/81"
+    ],
+    "gamma_diamond_14": 3994,
+    "gamma_k4_16": 11554,
+    "sv_higher_cycle_4comp_cap": "1/1000000000"
   }
 }

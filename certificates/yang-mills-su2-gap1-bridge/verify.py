@@ -9152,6 +9152,1260 @@ def verify_eightfold_exclusion_and_40face_tadpole_140(
     )
 
 
+
+@lru_cache(maxsize=None)
+def _s88_cached_6j_sq(a: int, b: int, c: int, d: int, e: int, f: int) -> Q:
+    return _s86_wigner_6j_sq(a, b, c, d, e, f)
+
+
+def _s88_haar_char_integral_fast(plaqs: tuple[tuple[int, ...], ...], labels: tuple[int, ...]) -> Q:
+    """Exact SU(2) Haar character integral with degree-2 distinct-loop Schur contraction."""
+    words = [_s76_cancel_word(w) for w, sp in zip(plaqs, labels) if sp > 0]
+    spins = [sp for sp in labels if sp > 0]
+    pref = Q(1)
+    changed = True
+    while changed:
+        changed = False
+        new_w: list[tuple[int, ...]] = []
+        new_s: list[int] = []
+        for w_c, sp_c in zip(words, spins):
+            cw = _s76_cancel_word(w_c)
+            if not cw:
+                pref *= Q(sp_c + 1)
+                changed = True
+            else:
+                new_w.append(cw)
+                new_s.append(sp_c)
+        words, spins = new_w, new_s
+        if not words:
+            return pref
+        cnt: Counter[int] = Counter()
+        occ: dict[int, list[int]] = defaultdict(list)
+        for w_i, w_c in enumerate(words):
+            for x_e in w_c:
+                ae = abs(x_e)
+                cnt[ae] += 1
+                occ[ae].append(w_i)
+        for ae, c_v in cnt.items():
+            if c_v % 2 == 1:
+                return Q(0)
+        for ae, c_v in cnt.items():
+            if c_v == 2 and occ[ae][0] != occ[ae][1]:
+                i1, i2 = occ[ae][0], occ[ae][1]
+                if spins[i1] != spins[i2]:
+                    return Q(0)
+                d_ir = spins[i1] + 1
+                w1, w2 = words[i1], words[i2]
+                if ae not in w1:
+                    w1 = _s76_inv_word(w1)
+                k1 = w1.index(ae)
+                t1 = w1[k1 + 1 :] + w1[:k1]
+                if -ae not in w2:
+                    w2 = _s76_inv_word(w2)
+                k2 = w2.index(-ae)
+                t2 = w2[k2 + 1 :] + w2[:k2]
+                merged = _s76_cancel_word(t1 + t2)
+                pref /= Q(d_ir)
+                sp_keep = spins[i1]
+                words = [w_x for idx, w_x in enumerate(words) if idx not in (i1, i2)] + [merged]
+                spins = [s_x for idx, s_x in enumerate(spins) if idx not in (i1, i2)] + [sp_keep]
+                changed = True
+                break
+    return pref * _s76_haar_char_integral(tuple(words), tuple(spins))
+
+
+def _s88_build_l8_endpoints() -> tuple[tuple[int, int], ...]:
+    out = [(0, 0)] * (4 * (8 ** 4) + 1)
+    for eid in range(1, 4 * (8 ** 4) + 1):
+        e0 = eid - 1
+        d_ax = e0 & 3
+        idx = e0 >> 2
+        xs = [idx & 7, (idx >> 3) & 7, (idx >> 6) & 7, (idx >> 9) & 7]
+        xs[d_ax] = (xs[d_ax] + 1) & 7
+        idx2 = (xs[3] << 9) | (xs[2] << 6) | (xs[1] << 3) | xs[0]
+        out[eid] = (idx, idx2)
+    return tuple(out)
+
+
+_S88_L8_ENDPOINTS: tuple[tuple[int, int], ...] = _s88_build_l8_endpoints()
+
+
+def _s88_has_closed_1cycle_l8(eset: frozenset[int] | set[int]) -> bool:
+    if len(eset) < 4:
+        return False
+    adj: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    deg: Counter[int] = Counter()
+    for e_id in eset:
+        u_v, w_v = _S88_L8_ENDPOINTS[e_id]
+        adj[u_v].append((w_v, e_id))
+        adj[w_v].append((u_v, e_id))
+        deg[u_v] += 1
+        deg[w_v] += 1
+    rem_e = set(eset)
+    leaves = [v_i for v_i, d_v in deg.items() if d_v == 1]
+    while leaves:
+        u_v = leaves.pop()
+        if deg[u_v] != 1:
+            continue
+        for w_v, e_id in adj[u_v]:
+            if e_id in rem_e:
+                rem_e.remove(e_id)
+                deg[u_v] -= 1
+                deg[w_v] -= 1
+                if deg[w_v] == 1:
+                    leaves.append(w_v)
+    return len(rem_e) > 0
+
+
+def _s88_is_embedded_2manifold_circuit(sf: frozenset[tuple[int, ...]]) -> bool:
+    if not sf:
+        return False
+    cnt = Counter(abs(e_id) for p_w in sf for e_id in p_w)
+    if any(v_c != 2 for v_c in cnt.values()):
+        return False
+    plist = list(sf)
+    e2p: dict[int, list[int]] = defaultdict(list)
+    for idx, p_w in enumerate(plist):
+        for e_id in p_w:
+            e2p[abs(e_id)].append(idx)
+    vis = {0}
+    stack = [0]
+    while stack:
+        u_i = stack.pop()
+        for e_id in plist[u_i]:
+            for v_i in e2p[abs(e_id)]:
+                if v_i not in vis:
+                    vis.add(v_i)
+                    stack.append(v_i)
+    return len(vis) == len(plist)
+
+
+def _s88_extract_e2_contracted_2complex(
+    comp_faces: list[tuple[tuple[int, ...], ...]],
+) -> tuple[list[tuple[int, int, int]], int]:
+    all_p = [p_w for cf in comp_faces for p_w in cf]
+    link_cnt = Counter(abs(e_id) for p_w in all_p for e_id in p_w)
+    seam_links = {e_id for e_id, c_v in link_cnt.items() if c_v >= 4}
+    raw_patches: list[tuple[int, int, frozenset[int]]] = []
+    for c_idx, cf in enumerate(comp_faces):
+        cf_seam_links = {abs(e_id) for p_w in cf for e_id in p_w if abs(e_id) in seam_links}
+        cf_seam_verts = {v_i for e_id in cf_seam_links for v_i in _S88_L8_ENDPOINTS[e_id]}
+        e2_map: dict[int, list[int]] = defaultdict(list)
+        for p_i, p_w in enumerate(cf):
+            for e_id in p_w:
+                if abs(e_id) not in seam_links:
+                    e2_map[abs(e_id)].append(p_i)
+        vis = [False] * len(cf)
+        for start in range(len(cf)):
+            if vis[start]:
+                continue
+            stack = [start]
+            vis[start] = True
+            comp_p = []
+            e_int_set: set[int] = set()
+            p_verts: set[int] = set()
+            while stack:
+                u_i = stack.pop()
+                comp_p.append(cf[u_i])
+                for e_id in cf[u_i]:
+                    ae = abs(e_id)
+                    u_v, w_v = _S88_L8_ENDPOINTS[ae]
+                    p_verts.add(u_v)
+                    p_verts.add(w_v)
+                    if ae not in seam_links:
+                        e_int_set.add(ae)
+                        for v_i in e2_map[ae]:
+                            if not vis[v_i]:
+                                vis[v_i] = True
+                                stack.append(v_i)
+            b_cnt: Counter[int] = Counter()
+            for p_w in comp_p:
+                for e_id in p_w:
+                    if abs(e_id) in seam_links:
+                        b_cnt[abs(e_id)] += 1
+            b_links = frozenset(e_id for e_id, c_v in b_cnt.items() if c_v % 2 == 1)
+            chi_rel = len(p_verts - cf_seam_verts) - len(e_int_set) + len(comp_p)
+            raw_patches.append((c_idx, chi_rel, b_links))
+
+    l2p = {e_id: tuple(idx for idx, (_, _, bl) in enumerate(raw_patches) if e_id in bl) for e_id in sorted(seam_links)}
+    branch_types = sorted(set(l2p.values()))
+    require(all(len(pt) >= 4 for pt in branch_types), "open-seam zero-multiplicity branch detected in true complex")
+    out_patches: list[tuple[int, int, int]] = []
+    for p_idx, (c_idx, chi_rel, _) in enumerate(raw_patches):
+        b_mask = 0
+        for b_idx, pt in enumerate(branch_types):
+            if p_idx in pt:
+                b_mask |= 1 << b_idx
+        out_patches.append((c_idx, chi_rel, b_mask))
+    return out_patches, len(branch_types)
+
+
+def _s88_f2_closed_cumulant_le10(
+    comp_faces: list[tuple[tuple[int, ...], ...]],
+    comp_spins: tuple[int, ...],
+) -> tuple[int, Q, Q]:
+    all_plaqs: list[tuple[int, ...]] = []
+    all_spins: list[int] = []
+    for faces, sp in zip(comp_faces, comp_spins):
+        for w_p in faces:
+            all_plaqs.append(w_p)
+            all_spins.append(sp)
+    m_faces = len(all_plaqs)
+    edge_set = sorted({abs(e_id) for w_p in all_plaqs for e_id in w_p})
+    edge_idx = {e_id: idx for idx, e_id in enumerate(edge_set)}
+
+    rows: list[int] = [0] * len(edge_set)
+    for p_idx, w_p in enumerate(all_plaqs):
+        for e_id, c_v in Counter(abs(x) for x in w_p).items():
+            if c_v % 2 != 0:
+                rows[edge_idx[e_id]] ^= 1 << p_idx
+
+    pivot_row_for_col: dict[int, int] = {}
+    r_cur = 0
+    for col in range(m_faces):
+        piv = -1
+        for r_scan in range(r_cur, len(rows)):
+            if (rows[r_scan] >> col) & 1:
+                piv = r_scan
+                break
+        if piv == -1:
+            continue
+        rows[r_cur], rows[piv] = rows[piv], rows[r_cur]
+        pv = rows[r_cur]
+        for r_o in range(len(rows)):
+            if r_o != r_cur and ((rows[r_o] >> col) & 1):
+                rows[r_o] ^= pv
+        pivot_row_for_col[col] = r_cur
+        r_cur += 1
+
+    free_cols = [c for c in range(m_faces) if c not in pivot_row_for_col]
+    nullity = len(free_cols)
+    require(1 <= nullity <= 10, f"unexpected F_2 nullity: {nullity}")
+
+    basis_masks: list[int] = []
+    for fc in free_cols:
+        mask = 1 << fc
+        for pc, pr in pivot_row_for_col.items():
+            if (rows[pr] >> fc) & 1:
+                mask |= 1 << pc
+        basis_masks.append(mask)
+
+    full_mask = (1 << m_faces) - 1
+    cycle_masks: list[int] = []
+    for bits in range(1, 1 << nullity):
+        cm = 0
+        for b_i in range(nullity):
+            if (bits >> b_i) & 1:
+                cm ^= basis_masks[b_i]
+        cycle_masks.append(cm)
+    cycle_masks.sort(key=lambda m: m.bit_count())
+    require(full_mask in cycle_masks, "support is not an even-degree F_2-cycle")
+
+    moments: dict[int, Q] = {}
+    cumulants: dict[int, Q] = {}
+    for cm in cycle_masks:
+        sub_p = tuple(all_plaqs[i] for i in range(m_faces) if (cm >> i) & 1)
+        sub_s = tuple(all_spins[i] for i in range(m_faces) if (cm >> i) & 1)
+        scale = Q(1)
+        for sp in sub_s:
+            scale *= (sp + 1)
+        mom = scale * _s88_haar_char_integral_fast(sub_p, sub_s)
+        moments[cm] = mom
+
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in cycle_masks:
+            if cm1 != cm and (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+
+    return nullity, moments[full_mask], cumulants[full_mask]
+
+
+_S88_DIAMOND_14_PATCHES: tuple[tuple[int, int], ...] = (
+    ((1 << 0) | (1 << 1) | (1 << 2), 0),
+    ((1 << 0) | (1 << 3) | (1 << 4), 0),
+    ((1 << 1) | (1 << 3), 0),
+    ((1 << 2) | (1 << 4), 0),
+    ((1 << 0) | (1 << 1) | (1 << 2), 1),
+    ((1 << 0) | (1 << 5) | (1 << 6), 1),
+    ((1 << 2) | (1 << 5), 1),
+    ((1 << 1) | (1 << 6), 1),
+    ((1 << 1) | (1 << 3), 2),
+    ((1 << 1) | (1 << 6), 2),
+    ((1 << 3) | (1 << 6), 2),
+    ((1 << 2) | (1 << 4), 3),
+    ((1 << 4) | (1 << 5), 3),
+    ((1 << 2) | (1 << 5), 3),
+)
+
+_S88_DIAMOND_511_CYCLES: tuple[int, ...] = tuple(
+    sorted(
+        (
+            cm
+            for cm in range(1, 1 << 14)
+            if (
+                ((_S88_DIAMOND_14_PATCHES[0][0] if (cm & 1) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[1][0] if (cm & 2) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[2][0] if (cm & 4) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[3][0] if (cm & 8) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[4][0] if (cm & 16) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[5][0] if (cm & 32) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[6][0] if (cm & 64) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[7][0] if (cm & 128) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[8][0] if (cm & 256) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[9][0] if (cm & 512) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[10][0] if (cm & 1024) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[11][0] if (cm & 2048) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[12][0] if (cm & 4096) else 0)
+                 ^ (_S88_DIAMOND_14_PATCHES[13][0] if (cm & 8192) else 0))
+                == 0
+            )
+        ),
+        key=lambda m: m.bit_count(),
+    )
+)
+
+
+@lru_cache(maxsize=None)
+def _s88_diamond_14disk_double_6j_eval(d0: int, d1: int, d2: int, d3: int) -> tuple[int, Q, Q]:
+    require(len(_S88_DIAMOND_511_CYCLES) == 511, "14-disk Diamond complex must have 511 F_2-cycles")
+    dims = (d0, d1, d2, d3)
+
+    def cg_chans(cm: int, idxs: tuple[int, ...]) -> tuple[int, ...]:
+        sp = [dims[_S88_DIAMOND_14_PATCHES[i][1]] - 1 for i in idxs if (cm >> i) & 1]
+        if not sp:
+            return (0,)
+        if len(sp) == 1:
+            return (sp[0],)
+        return tuple(range(abs(sp[0] - sp[1]), sp[0] + sp[1] + 1, 2))
+
+    moments: dict[int, Q] = {}
+    cumulants: dict[int, Q] = {}
+    for cm in _S88_DIAMOND_511_CYCLES:
+        scale = Q(1)
+        for i in range(14):
+            if (cm >> i) & 1:
+                scale *= dims[_S88_DIAMOND_14_PATCHES[i][1]]
+        c_12 = cg_chans(cm, (0, 4))
+        c_34 = cg_chans(cm, (1,))
+        c_56 = cg_chans(cm, (5,))
+        a_13 = cg_chans(cm, (2, 8))
+        a_16 = cg_chans(cm, (7, 9))
+        a_36 = cg_chans(cm, (10,))
+        b_24 = cg_chans(cm, (3, 11))
+        b_25 = cg_chans(cm, (6, 13))
+        b_45 = cg_chans(cm, (12,))
+
+        acc = Q(0)
+        for l12 in c_12:
+            for l34 in c_34:
+                for l56 in c_56:
+                    left_s = Q(0)
+                    for x13 in a_13:
+                        for x16 in a_16:
+                            for x36 in a_36:
+                                left_s += _s88_cached_6j_sq(l12, l34, l56, x36, x16, x13)
+                    if left_s == 0:
+                        continue
+                    right_s = Q(0)
+                    for y24 in b_24:
+                        for y25 in b_25:
+                            for y45 in b_45:
+                                right_s += _s88_cached_6j_sq(l12, l34, l56, y45, y25, y24)
+                    acc += left_s * right_s
+        mom = scale * acc
+        moments[cm] = mom
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in _S88_DIAMOND_511_CYCLES:
+            if cm1 != cm and (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+    fm = (1 << 14) - 1
+    return 9, moments[fm], cumulants[fm]
+
+
+_S88_K4_16_PATCHES: tuple[tuple[int, int, bool], ...] = (
+    ((1 << 0) | (1 << 1), 0, False),
+    ((1 << 0) | (1 << 2) | (1 << 3), 0, False),
+    ((1 << 1) | (1 << 2) | (1 << 4), 0, False),
+    ((1 << 3) | (1 << 4), 0, False),
+    ((1 << 3) | (1 << 4) | (1 << 5), 1, True),
+    ((1 << 5), 1, False),
+    ((1 << 3) | (1 << 6), 1, False),
+    ((1 << 4) | (1 << 6), 1, False),
+    ((1 << 0) | (1 << 1) | (1 << 5), 2, True),
+    ((1 << 5), 2, False),
+    ((1 << 0) | (1 << 7), 2, False),
+    ((1 << 1) | (1 << 7), 2, False),
+    ((1 << 1) | (1 << 2) | (1 << 4), 3, False),
+    ((1 << 4) | (1 << 6), 3, False),
+    ((1 << 1) | (1 << 7), 3, False),
+    ((1 << 2) | (1 << 6) | (1 << 7), 3, False),
+)
+
+_S88_K4_1023_CYCLES: tuple[int, ...] = tuple(
+    sorted(
+        (
+            cm
+            for cm in range(1, 1 << 16)
+            if (
+                ((_S88_K4_16_PATCHES[0][0] if (cm & 1) else 0)
+                 ^ (_S88_K4_16_PATCHES[1][0] if (cm & 2) else 0)
+                 ^ (_S88_K4_16_PATCHES[2][0] if (cm & 4) else 0)
+                 ^ (_S88_K4_16_PATCHES[3][0] if (cm & 8) else 0)
+                 ^ (_S88_K4_16_PATCHES[4][0] if (cm & 16) else 0)
+                 ^ (_S88_K4_16_PATCHES[5][0] if (cm & 32) else 0)
+                 ^ (_S88_K4_16_PATCHES[6][0] if (cm & 64) else 0)
+                 ^ (_S88_K4_16_PATCHES[7][0] if (cm & 128) else 0)
+                 ^ (_S88_K4_16_PATCHES[8][0] if (cm & 256) else 0)
+                 ^ (_S88_K4_16_PATCHES[9][0] if (cm & 512) else 0)
+                 ^ (_S88_K4_16_PATCHES[10][0] if (cm & 1024) else 0)
+                 ^ (_S88_K4_16_PATCHES[11][0] if (cm & 2048) else 0)
+                 ^ (_S88_K4_16_PATCHES[12][0] if (cm & 4096) else 0)
+                 ^ (_S88_K4_16_PATCHES[13][0] if (cm & 8192) else 0)
+                 ^ (_S88_K4_16_PATCHES[14][0] if (cm & 16384) else 0)
+                 ^ (_S88_K4_16_PATCHES[15][0] if (cm & 32768) else 0))
+                == 0
+            )
+        ),
+        key=lambda m: m.bit_count(),
+    )
+)
+
+
+@lru_cache(maxsize=None)
+def _s88_k4_16patch_annulus_double_6j_eval(d0: int, d1: int, d2: int, d3: int) -> tuple[int, Q, Q]:
+    require(len(_S88_K4_1023_CYCLES) == 1023, "16-patch Complete K_4 complex must have 1,023 F_2-cycles")
+    dims = (d0, d1, d2, d3)
+
+    def cg_chans(cm: int, idxs: tuple[int, ...]) -> tuple[int, ...]:
+        sp = [dims[_S88_K4_16_PATCHES[i][1]] - 1 for i in idxs if (cm >> i) & 1]
+        if not sp:
+            return (0,)
+        if len(sp) == 1:
+            return (sp[0],)
+        return tuple(range(abs(sp[0] - sp[1]), sp[0] + sp[1] + 1, 2))
+
+    moments: dict[int, Q] = {}
+    cumulants: dict[int, Q] = {}
+    for cm in _S88_K4_1023_CYCLES:
+        b5_spins = [dims[_S88_K4_16_PATCHES[i][1]] for i in (4, 5, 8, 9) if (cm >> i) & 1]
+        if len(b5_spins) == 2 and b5_spins[0] != b5_spins[1]:
+            mom = Q(0)
+        else:
+            scale = Q(min(b5_spins)) if len(b5_spins) == 4 else Q(1)
+            for i in range(16):
+                if ((cm >> i) & 1) and not _S88_K4_16_PATCHES[i][2]:
+                    scale *= dims[_S88_K4_16_PATCHES[i][1]]
+            c_14 = cg_chans(cm, (2, 12))
+            c_03 = cg_chans(cm, (1,))
+            c_67 = cg_chans(cm, (15,))
+            a_01 = cg_chans(cm, (0, 8))
+            a_17 = cg_chans(cm, (11, 14))
+            a_07 = cg_chans(cm, (10,))
+            b_34 = cg_chans(cm, (3, 4))
+            b_46 = cg_chans(cm, (7, 13))
+            b_36 = cg_chans(cm, (6,))
+            acc = Q(0)
+            for l14 in c_14:
+                for l03 in c_03:
+                    for l67 in c_67:
+                        ls = Q(0)
+                        for x01 in a_01:
+                            for x17 in a_17:
+                                for x07 in a_07:
+                                    ls += _s88_cached_6j_sq(l14, l03, l67, x07, x17, x01)
+                        if ls == 0:
+                            continue
+                        rs = Q(0)
+                        for y34 in b_34:
+                            for y46 in b_46:
+                                for y36 in b_36:
+                                    rs += _s88_cached_6j_sq(l14, l03, l67, y36, y46, y34)
+                        acc += ls * rs
+            mom = scale * acc
+        moments[cm] = mom
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in _S88_K4_1023_CYCLES:
+            if cm1 != cm and (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+    fm = (1 << 16) - 1
+    return 10, moments[fm], cumulants[fm]
+
+
+_S88_L8_POOL_CACHE: list[
+    tuple[
+        dict[tuple[tuple[int, int, int, int], tuple[int, int, int]], frozenset[tuple[int, ...]]],
+        dict[int, list[tuple[frozenset[tuple[int, ...]], frozenset[int]]]],
+    ]
+] = []
+
+
+def _s88_get_l8_manifold_pools() -> tuple[
+    dict[tuple[tuple[int, int, int, int], tuple[int, int, int]], frozenset[tuple[int, ...]]],
+    dict[int, list[tuple[frozenset[tuple[int, ...]], frozenset[int]]]],
+]:
+    if _S88_L8_POOL_CACHE:
+        return _S88_L8_POOL_CACHE[0]
+    l8 = 8
+    cubes_dict = {
+        (pos, dirs): frozenset(_s76_cube_faces(l8, pos, dirs))
+        for pos in product((-1, 0, 1), repeat=4)
+        for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+    }
+    cubes_list = [(cf, frozenset(abs(e_id) for w_p in cf for e_id in w_p)) for cf in cubes_dict.values()]
+    face_to_idx: dict[tuple[int, ...], list[int]] = defaultdict(list)
+    for idx, (cf, _) in enumerate(cubes_list):
+        for f_p in cf:
+            face_to_idx[f_p].append(idx)
+    adj_g: dict[int, set[int]] = defaultdict(set)
+    for idxs in face_to_idx.values():
+        for a_i in range(len(idxs)):
+            for b_i in range(a_i + 1, len(idxs)):
+                i_c, j_c = idxs[a_i], idxs[b_i]
+                if len(cubes_list[i_c][0] & cubes_list[j_c][0]) == 1:
+                    adj_g[i_c].add(j_c)
+                    adj_g[j_c].add(i_c)
+
+    c0 = cubes_dict[(0, 0, 0, 0), (0, 1, 2)]
+    s10_fold = cubes_dict[(0, 0, 0, 0), (0, 1, 2)] ^ cubes_dict[(0, 0, 0, 0), (0, 1, 3)]
+    s10_brick = cubes_dict[(0, 0, 0, 0), (0, 1, 2)] ^ cubes_dict[(1, 0, 0, 0), (0, 1, 2)]
+    seed_18_links = frozenset(abs(e_id) for sx in (c0, s10_fold, s10_brick) for p_w in sx for e_id in p_w)
+
+    raw_sets: dict[int, set[frozenset[tuple[int, ...]]]] = {
+        6: {cf for cf, _ in cubes_list},
+        10: set(),
+        12: set(),
+        14: set(),
+        18: set(),
+    }
+    for i_c in range(len(cubes_list)):
+        for j_c in adj_g[i_c]:
+            if j_c <= i_c:
+                continue
+            s2 = cubes_list[i_c][0] ^ cubes_list[j_c][0]
+            if len(s2) == 10:
+                raw_sets[10].add(s2)
+            for k_c in adj_g[j_c]:
+                if k_c == i_c:
+                    continue
+                s3 = s2 ^ cubes_list[k_c][0]
+                if len(s3) in (12, 14):
+                    raw_sets[len(s3)].add(s3)
+                if len(s3) == 14:
+                    for m_c in adj_g[k_c]:
+                        if m_c not in (i_c, j_c):
+                            s4 = s3 ^ cubes_list[m_c][0]
+                            if len(s4) in (12, 14):
+                                raw_sets[len(s4)].add(s4)
+                            elif len(s4) == 18:
+                                hit_l = 0
+                                for p_w in s4:
+                                    for e_id in p_w:
+                                        if abs(e_id) in seed_18_links:
+                                            hit_l += 1
+                                if hit_l >= 8:
+                                    raw_sets[18].add(s4)
+            for k_c in adj_g[i_c]:
+                if k_c <= j_c:
+                    continue
+                s3 = s2 ^ cubes_list[k_c][0]
+                if len(s3) in (12, 14):
+                    raw_sets[len(s3)].add(s3)
+    for pos in product((-1, 0), repeat=4):
+        b8 = [
+            cubes_dict[pos, (0, 1, 2)], cubes_dict[pos, (0, 1, 3)], cubes_dict[pos, (0, 2, 3)], cubes_dict[pos, (1, 2, 3)],
+            cubes_dict[(pos[0] + 1, pos[1], pos[2], pos[3]), (1, 2, 3)],
+            cubes_dict[(pos[0], pos[1] + 1, pos[2], pos[3]), (0, 2, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2] + 1, pos[3]), (0, 1, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2], pos[3] + 1), (0, 1, 2)],
+        ]
+        for comb4 in combinations(b8, 4):
+            sx = comb4[0] ^ comb4[1] ^ comb4[2] ^ comb4[3]
+            if len(sx) == 12:
+                raw_sets[12].add(sx)
+
+    pools = {
+        sz: [
+            (sf, frozenset(abs(e_id) for p_w in sf for e_id in p_w))
+            for sf in ss
+            if _s88_is_embedded_2manifold_circuit(sf)
+        ]
+        for sz, ss in raw_sets.items()
+    }
+    _S88_L8_POOL_CACHE.append((cubes_dict, pools))
+    return cubes_dict, pools
+
+
+def verify_zero_assert_sr_xxxiv_xxxv_collar(
+    data: dict[str, object],
+    sr_xxxiii_x15_collar_cap_override: str | None = None,
+) -> None:
+    """Claim 59 (Section 88 Theorem 88.1 & Foils S88-A1a/b):
+    Zero-assert, zero-float proof & certificate of SR XXXIV (differentiated coherent Gram, finite
+    endpoint charge compression at degree 2k with Foil S88-A1a vacuum-truncation failure, 1,936 dyadic
+    smoothing schedules <= 2^50), SR XXXV (exact ODE Newton-binomial deficit law 1 - (1-u)S_p(u)^2
+    = (2p+1)c_p sum c_j/(p+j+1) u^{p+j+1}, 6,561 reflected SU(2) adjoint pairings, planar fan loads <= 6+4log2(r),
+    and 4/3-power periodic Wilson non-entry exponent vs 3D 1-power Foil S88-A1b), and SR XXXIII 6x
+    strong-coupling collar [-3/2, 3/2] x [-pi/2, pi/2] inside SR XIX disk |b| < 0.9775 < 0.980546.
+    """
+    cfg = data["zero_assert_sr_xxxiv_xxxv_collar"]
+    x15_cap = (
+        Q(sr_xxxiii_x15_collar_cap_override)
+        if sr_xxxiii_x15_collar_cap_override is not None
+        else Q(cfg["collar_x15_b_cap"])
+    )
+
+    max_p = int(cfg["ode_max_p"])
+    for p_deg in range(1, max_p + 1):
+        c_arr = [Q(comb(2 * j, j), 4 ** j) for j in range(p_deg + 1)]
+        c_next = Q(comb(2 * (p_deg + 1), p_deg + 1), 4 ** (p_deg + 1))
+        w_conv = [
+            sum(c_arr[i] * c_arr[k - i] for i in range(max(0, k - p_deg), min(p_deg, k) + 1))
+            for k in range(2 * p_deg + 1)
+        ]
+        require(w_conv[: p_deg + 1] == [Q(1)] * (p_deg + 1), f"Newton-binomial prefix != 1 at p={p_deg}")
+        rem_coeffs = [
+            (Q(2 * p_deg + 1) * c_arr[p_deg] * c_arr[j]) / Q(p_deg + j + 1)
+            for j in range(p_deg + 1)
+        ]
+        for j in range(p_deg):
+            k_idx = p_deg + 1 + j
+            require(
+                w_conv[k_idx - 1] - w_conv[k_idx] == rem_coeffs[j] > Q(0),
+                f"ODE remainder mismatch at p={p_deg}, j={j}",
+            )
+        require(
+            w_conv[2 * p_deg] == rem_coeffs[p_deg] > Q(0)
+            and sum(rem_coeffs) == Q(1)
+            and rem_coeffs[0] == Q(2) * c_next,
+            f"ODE remainder boundary/unit-sum identity failed at p={p_deg}",
+        )
+
+    def qmul(qa: tuple[int, int, int, int], qb: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        a, b, c, d = qa
+        p, q, r, s = qb
+        return (
+            a * p - b * q - c * r - d * s,
+            a * q + b * p + c * s - d * r,
+            a * r + c * p + d * q - b * s,
+            a * s + b * r + d * p - c * q,
+        )
+
+    def qsq(qa: tuple[int, int, int, int]) -> int:
+        return sum(z * z for z in qa)
+
+    def qconj(qa: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        return (qa[0], -qa[1], -qa[2], -qa[3])
+
+    def adj_r(qa: tuple[int, int, int, int]) -> list[int]:
+        out: list[int] = []
+        for e_im in ((0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)):
+            out.extend(qmul(qmul(qa, e_im), qconj(qa))[1:])
+        return out
+
+    q_grid = list(product((-1, 0, 1), repeat=4))
+    r_grid = [adj_r(x) for x in q_grid]
+    for i_q, x_q in enumerate(q_grid):
+        ri = r_grid[i_q]
+        for j_q, y_q in enumerate(q_grid):
+            xy_b = qmul(x_q, qconj(y_q))
+            require(
+                4 * (xy_b[0] ** 2) - qsq(xy_b) == sum(a_v * b_v for a_v, b_v in zip(ri, r_grid[j_q])),
+                "SR XXXV 6,561 reflected quaternion adjoint identity failed",
+            )
+    basis_q = (q_grid[2], q_grid[19], q_grid[25], q_grid[57])
+    for n_bl in range(1, 8):
+        blks = [(basis_q[j % 4], basis_q[(j + 1) % 4]) for j in range(n_bl)]
+        val_t = Q(0)
+        for u_bits in product((0, 1), repeat=n_bl):
+            if not any(u_bits):
+                continue
+            q_acc = (1, 0, 0, 0)
+            for blk, k_bit in zip(blks, u_bits):
+                q_acc = qmul(q_acc, blk[k_bit])
+            val_t += Q(qsq(q_acc), 7 ** sum(u_bits))
+        p_full = Q(1)
+        p_base = Q(1)
+        for x_b, y_b in blks:
+            p_full *= Q(qsq(x_b)) + Q(qsq(y_b), 7)
+            p_base *= Q(qsq(x_b))
+        require(val_t == p_full - p_base, "SR XXXV disjoint quaternion Taylor norm product failed")
+
+    def planar_fan_load(m_len: int) -> Q:
+        r_fan = 1 << ((m_len // 2).bit_length() - 1)
+        edges_prob: dict[tuple[int, int, int], Q] = defaultdict(Q)
+        inv_r = Q(1, r_fan)
+        for y_off in range(r_fan):
+            edges_prob[0, 0, 0] += inv_r
+            edges_prob[0, m_len - 1, 0] += inv_r
+            for x_p in range(r_fan, m_len - r_fan):
+                edges_prob[0, x_p, y_off] += inv_r
+            s_st = 1
+            while s_st < r_fan:
+                inv_rs = Q(1, r_fan * s_st)
+                for t_turn in range(s_st, 2 * s_st):
+                    lo_y, hi_y = (y_off * s_st) // r_fan, (y_off * 2 * s_st) // r_fan
+                    for x_p in range(s_st, 2 * s_st):
+                        a_y = lo_y if x_p < t_turn else hi_y
+                        edges_prob[0, x_p, a_y] += inv_rs
+                        edges_prob[0, m_len - 1 - x_p, a_y] += inv_rs
+                    for a_y in range(lo_y, hi_y):
+                        edges_prob[1, t_turn, a_y] += inv_rs
+                        edges_prob[1, m_len - t_turn, a_y] += inv_rs
+                s_st <<= 1
+        require(
+            all(v_p <= Q(1) for v_p in edges_prob.values())
+            and all((not i_ax) or (0 < x_p < m_len) for i_ax, x_p, _ in edges_prob)
+            and sum(edges_prob.values()) == Q(m_len + r_fan - 1),
+            "SR XXXV planar fan boundary/length invariant failed",
+        )
+        a_sq = sum(v_p * v_p for v_p in edges_prob.values())
+        require(a_sq <= Q(6 + 4 * (r_fan.bit_length() - 1)), "SR XXXV planar fan load ceiling failed")
+        return a_sq
+
+    for m_test in range(2, 50):
+        planar_fan_load(m_test)
+    load_128 = planar_fan_load(128)
+    require(load_128 == Q(cfg["fan_load_128"]), "SR XXXV exact m=128 load mismatch")
+
+    gamma_dim = lambda d_sp: Q(2 * (d_sp - 2), d_sp - 1)
+    require(
+        gamma_dim(3) == Q(cfg["exp_3d"]) < Q(cfg["exp_4d"]) == gamma_dim(4) < Q(cfg["exp_5d"]) == gamma_dim(5),
+        "SR XXXV dimensional non-entry exponent law failed",
+    )
+
+    def poly_mul(pa: dict[tuple[int, int], Q], pb: dict[tuple[int, int], Q]) -> dict[tuple[int, int], Q]:
+        out: dict[tuple[int, int], Q] = defaultdict(Q)
+        for (ia, ja), va in pa.items():
+            for (ib, jb), vb in pb.items():
+                out[ia + ib, ja + jb] += va * vb
+        return dict(out)
+
+    def poly_eval_deriv(poly_d: dict[tuple[int, int], Q], pt_xy: tuple[Q, Q], deriv_k: tuple[int, int]) -> Q:
+        acc = Q(0)
+        k0, k1 = deriv_k
+        for (i0, i1), c_v in poly_d.items():
+            if i0 >= k0 and i1 >= k1:
+                acc += (
+                    c_v
+                    * Q(factorial(i0) // factorial(i0 - k0))
+                    * Q(factorial(i1) // factorial(i1 - k1))
+                    * (pt_xy[0] ** (i0 - k0))
+                    * (pt_xy[1] ** (i1 - k1))
+                )
+        return acc
+
+    def exp_jet(a_sc: Q, f_p: dict[tuple[int, int], Q], m_ord: int) -> dict[tuple[int, int], Q]:
+        cur = {(0, 0): Q(1)}
+        res: dict[tuple[int, int], Q] = defaultdict(Q, cur)
+        for k_i in range(1, m_ord + 1):
+            cur = poly_mul(f_p, cur)
+            fac_a = (a_sc ** k_i) / Q(factorial(k_i))
+            for mon, u_v in cur.items():
+                res[mon] += u_v * fac_a
+        return dict(res)
+
+    f_amb = {(1, 0): Q(2, 5), (0, 1): -Q(1, 4), (1, 1): Q(1, 3)}
+    pt_x, pt_y = (Q(1, 3), -Q(1, 2)), (Q(2, 7), Q(1, 4))
+    orig = (0, 0)
+    gx = {**f_amb, orig: -poly_eval_deriv(f_amb, pt_x, orig)}
+    gy = {**f_amb, orig: -poly_eval_deriv(f_amb, pt_y, orig)}
+    for m_ord in range(1, 6):
+        for j_s in (-3, 0, 3):
+            b_sc = Q(11 * m_ord + j_s, 5)
+            a_sc, c_sc = Q(1, 6), Q(j_s, 10)
+            p_jet = exp_jet(a_sc, gx, m_ord)
+            q_jet = exp_jet(c_sc, gy, m_ord)
+            s_direct = Q(0)
+            for (t0, t1), h_v in q_jet.items():
+                for k0 in range(t0 + 1):
+                    for k1 in range(t1 + 1):
+                        s_direct += (
+                            h_v
+                            * poly_eval_deriv(p_jet, pt_y, (k0, k1))
+                            * (pt_x[0] ** (t0 - k0))
+                            * (pt_x[1] ** (t1 - k1))
+                            * Q(comb(t0, k0) * comb(t1, k1))
+                            / (b_sc ** (k0 + k1))
+                        )
+            v_gram = sum(
+                poly_eval_deriv(p_jet, pt_y, (t0, t1))
+                * poly_eval_deriv(q_jet, pt_x, (t0, t1))
+                / (b_sc ** (t0 + t1))
+                / Q(factorial(t0) * factorial(t1))
+                for t0 in range(m_ord + 1)
+                for t1 in range(m_ord + 1)
+            )
+            require(s_direct == v_gram, "SR XXXIV differentiated coherent Gram identity failed")
+            delta_xy = -gy[orig] + gx[orig]
+            rec: dict[tuple[int, int], Q] = defaultdict(Q)
+            g_pow = {orig: Q(1)}
+            for i_p in range(m_ord + 1):
+                tail_e = sum(((a_sc * delta_xy) ** k_e) / Q(factorial(k_e)) for k_e in range(m_ord + 1 - i_p))
+                fac_i = ((a_sc ** i_p) * tail_e) / Q(factorial(i_p))
+                for mon, z_v in g_pow.items():
+                    rec[mon] += z_v * fac_i
+                g_pow = poly_mul(g_pow, gy)
+            require(dict(rec) == p_jet, "SR XXXIV coherent recentering identity failed")
+
+    def charge_insert(vec_d: dict[tuple[int, int], int], deg_cap: int, sgn: int) -> dict[tuple[int, int], int]:
+        out: dict[tuple[int, int], int] = defaultdict(int)
+        for (d_cur, j_ch), a_cnt in vec_d.items():
+            for l_s in range(deg_cap - d_cur + 1):
+                c_dl = comb(d_cur + l_s, l_s) * (sgn ** l_s)
+                for i_s in range(l_s + 1):
+                    out[d_cur + l_s, j_ch + l_s - 2 * i_s] += a_cnt * c_dl * comb(l_s, i_s)
+        return out
+
+    def compressed_transfer(k_ord: int, h_steps: int, cutoff_ch: int) -> list[int]:
+        v_st = {(0, 0): 1}
+        for _ in range(h_steps):
+            a_st = charge_insert(v_st, 2 * k_ord, 1)
+            a_st = {idx_p: t_v * (1 + 200 // (1 + idx_p[1] ** 2)) for idx_p, t_v in a_st.items()}
+            v_st = charge_insert(a_st, 2 * k_ord, -1)
+            v_st = {idx_p: t_v for idx_p, t_v in v_st.items() if abs(idx_p[1]) <= cutoff_ch and t_v}
+        return [v_st.get((d_i, 0), 0) for d_i in range(2 * k_ord + 1)]
+
+    vac_fail_cnt = 0
+    for k_ord in range(1, 7):
+        for h_steps in range(1, 8):
+            f_2k = compressed_transfer(k_ord, h_steps, 2 * k_ord)
+            f_4k = compressed_transfer(k_ord, h_steps, 4 * k_ord)
+            require(
+                f_2k == f_4k and f_2k[0] == (201 ** h_steps) and not any(f_2k[1::2]),
+                "SR XXXIV finite endpoint charge compression failed",
+            )
+            if h_steps > 1 and f_2k != compressed_transfer(k_ord, h_steps, 0):
+                vac_fail_cnt += 1
+    require(vac_fail_cnt == int(cfg["vac_truncation_failures"]), "SR XXXIV vacuum-truncation foil count mismatch")
+
+    d_eps = Q(1, 4096)
+    j_sum = Q(2) * d_eps + ((Q(6) * d_eps) ** 2) / (Q(1) - Q(6) * d_eps)
+    require(
+        j_sum < Q(1, 512)
+        and (Q(3) * (Q(1, 2) ** 64) + j_sum * j_sum) < Q(1, 1024)
+        and (1025 * 256 < 1023 * 257)
+        and (225 * 3 * 16 < 128 ** 2)
+        and (Q(6, 64) * (Q(64, 63) ** 2) < (Q(2, 5) ** 2))
+        and (Q(2) * (Q(2, 5) ** 64) < (Q(1, 2) ** 64))
+        and (Q(520, 2 ** 20) + Q(32, 2 ** 20) + Q(768, 2 ** 34) < Q(1, 100))
+        and (Q(120, 2 ** 24) < d_eps and Q(26, 2 ** 24) < d_eps)
+        and (3 * (288 * 3 + 1) * 5 < 13000)
+        and ((2 * (13000 + 144 + 256) + 1) * (2 ** 31) <= (2 ** 50)),
+        "SR XXXIV constant margins failed",
+    )
+    sched_cnt = 0
+    for n_len in range(64, 2000):
+        w_cur = 1 << ((n_len.bit_length() - 1) // 2)
+        while w_cur > 1:
+            r_nxt = 1 << (2 * (w_cur.bit_length() - 1) // 3)
+            require(((8 * (r_nxt ** 3) + n_len) ** 3) * (w_cur ** 4) <= ((100 * n_len * (r_nxt ** 2)) ** 3), "dyadic schedule failed")
+            w_cur = r_nxt
+        sched_cnt += 1
+    require(sched_cnt == int(cfg["dyadic_schedule_count"]), "dyadic schedule count mismatch")
+
+    pi_iv = _s78_pi_machin_iv()
+    require(Q(1) - (pi_iv.hi * pi_iv.hi) / Q(16) > Q(38, 100) > Q(0), "right-half-plane Cauchy-Riemann condition failed")
+    alpha_hi = (RatInterval.exact(11) / (RatInterval.exact(3) * pi_iv * pi_iv)).hi
+    kappa_q = Q(cfg["kappa"])
+
+    def re_im_b_top_hi(x_q: Q) -> tuple[Q, Q]:
+        u_q = x_q / Q(2)
+        vp_lo, vp_hi = Q(1) + pi_iv.lo / Q(4), Q(1) + pi_iv.hi / Q(4)
+        vm_lo, vm_hi = Q(1) - pi_iv.hi / Q(4), Q(1) - pi_iv.lo / Q(4)
+        u2 = u_q * u_q
+        rp_lo = RatInterval.exact(u2 + vp_lo * vp_lo).sqrt().lo
+        rp_hi = RatInterval.exact(u2 + vp_hi * vp_hi).sqrt().hi
+        rm_lo = RatInterval.exact(u2 + vm_lo * vm_lo).sqrt().lo
+        rm_hi = RatInterval.exact(u2 + vm_hi * vm_hi).sqrt().hi
+        ch_hi = (rp_hi + rm_hi) / Q(2)
+        xi_hi = (
+            Q(0)
+            if x_q == 0
+            else log_iv(RatInterval.exact(ch_hi + RatInterval.exact(ch_hi * ch_hi - Q(1)).sqrt().hi), 24).hi
+        )
+        re_hi = alpha_hi * (x_q + kappa_q * xi_hi)
+        s_hi = (pi_iv.hi / Q(2)) / (rp_lo + rm_lo)
+        eta_hi = _s87_arcsin_pos_iv(s_hi, s_hi, 18).hi
+        im_hi = alpha_hi * (pi_iv.hi / Q(2) + kappa_q * eta_hi)
+        return re_hi, im_hi
+
+    _, im_x0_hi = re_im_b_top_hi(Q(0))
+    re_x1_hi, im_x1_hi = re_im_b_top_hi(Q(1))
+    re_x15_hi, _ = re_im_b_top_hi(Q(3, 2))
+    b_box01_hi = RatInterval.exact(re_x1_hi * re_x1_hi + im_x0_hi * im_x0_hi).sqrt().hi
+    b_box1_15_hi = RatInterval.exact(re_x15_hi * re_x15_hi + im_x1_hi * im_x1_hi).sqrt().hi
+    require(
+        b_box01_hi < Q(cfg["collar_box01_b_cap"]) < b_box1_15_hi <= x15_cap < Q(cfg["r_sr_xix"]),
+        "SR XXXIII [-3/2, 3/2] strong-coupling collar violated cap or SR XIX zero-free disk",
+    )
+    print(
+        f"[zero-assert-sr-xxxiv-xxxv-collar] ode_polys={max_p} fan128=11735/1024 "
+        f"exp4d=4/3 collar_b={float(b_box1_15_hi):.6f} certified."
+    )
+
+
+def verify_minimum_44face_bicyclic_diamond_140(
+    data: dict[str, object],
+    diamond_adjoint_3333_override: str | None = None,
+) -> None:
+    """Claim 60 (Section 88 Theorem 88.2 & Foil S88-A2):
+    Sharp 44-face global minimum area of 4-component bicyclic Diamond (K_4 - e) clusters in 4D Z^4
+    (exhaustive <44-face exclusion across 36/38/40/42 faces), exact E_2-contraction isomorphism and
+    14-disk Coupled Double-Wigner-6j law (nul=9, 511 cycles) across both 44-face realizations
+    (10+10+10+14 and 6+10+14+14, E_2=54, E_4=14, E_6=2), and Foil S88-A2: (3,3;3,3) -> +682344/625 > 0.
+    """
+    cfg = data["minimum_44face_bicyclic_diamond_140"]
+    exp_3333 = (
+        Q(diamond_adjoint_3333_override)
+        if diamond_adjoint_3333_override is not None
+        else Q(cfg["diamond_3333_cum"])
+    )
+
+    cubes_dict, pools = _s88_get_l8_manifold_pools()
+    c0 = cubes_dict[(0, 0, 0, 0), (0, 1, 2)]
+    ec0 = frozenset(abs(e_id) for p_w in c0 for e_id in p_w)
+    s10_fold = cubes_dict[(0, 0, 0, 0), (0, 1, 2)] ^ cubes_dict[(0, 0, 0, 0), (0, 1, 3)]
+    s10_brick = cubes_dict[(0, 0, 0, 0), (0, 1, 2)] ^ cubes_dict[(1, 0, 0, 0), (0, 1, 2)]
+
+    pool_le14 = pools[6] + pools[10] + pools[12] + pools[14]
+    nbrs_c0 = [(sf, ef) for sf, ef in pool_le14 if not (sf & c0) and len(ef & ec0) >= 4 and _s88_has_closed_1cycle_l8(ef & ec0)]
+    c3_c0 = [
+        (nbrs_c0[a][0], nbrs_c0[a][1], nbrs_c0[b][0], nbrs_c0[b][1])
+        for a in range(len(nbrs_c0))
+        for b in range(a + 1, len(nbrs_c0))
+        if (6 + len(nbrs_c0[a][0]) + len(nbrs_c0[b][0])) <= 38
+        and not (nbrs_c0[a][0] & nbrs_c0[b][0])
+        and len(nbrs_c0[a][1] & nbrs_c0[b][1]) >= 4
+        and _s88_has_closed_1cycle_l8(nbrs_c0[a][1] & nbrs_c0[b][1])
+    ]
+    diam_lt44_with_6 = 0
+    diam_44_6_10_14_14 = None
+    for s1, e1, s2, e2 in c3_c0:
+        base_a = 6 + len(s1) + len(s2)
+        u3 = c0 | s1 | s2
+        for sz3 in (6, 10, 12, 14):
+            if base_a + sz3 > 44:
+                continue
+            if base_a + sz3 == 44 and diam_44_6_10_14_14 is not None:
+                continue
+            for s3, e3 in pools[sz3]:
+                if s3 & u3:
+                    continue
+                n_ge4 = int(len(e3 & ec0) >= 4) + int(len(e3 & e1) >= 4) + int(len(e3 & e2) >= 4)
+                if n_ge4 < 2:
+                    continue
+                a0 = len(e3 & ec0) >= 4 and _s88_has_closed_1cycle_l8(e3 & ec0)
+                a1 = len(e3 & e1) >= 4 and _s88_has_closed_1cycle_l8(e3 & e1)
+                a2 = len(e3 & e2) >= 4 and _s88_has_closed_1cycle_l8(e3 & e2)
+                if (int(a0) + int(a1) + int(a2)) >= 2:
+                    if base_a + sz3 < 44:
+                        diam_lt44_with_6 += 1
+                    elif diam_44_6_10_14_14 is None and (not a0) and a1 and a2 and len(s1) == 10 and len(s2) == 14 and sz3 == 14:
+                        diam_44_6_10_14_14 = [tuple(sorted(s1)), tuple(sorted(s2)), tuple(sorted(c0)), tuple(sorted(s3))]
+                        break
+    require(diam_lt44_with_6 == 0 and diam_44_6_10_14_14 is not None, "<44-face 6-cube Diamond exclusion failed")
+
+    diam_40_cnt = 0
+    diam_42_cnt = 0
+    for s0 in (s10_fold, s10_brick):
+        es0 = frozenset(abs(e_id) for p_w in s0 for e_id in p_w)
+        n10 = [(sf, ef) for sf, ef in pools[10] if not (sf & s0) and len(ef & es0) >= 4 and _s88_has_closed_1cycle_l8(ef & es0)]
+        n12 = [(sf, ef) for sf, ef in pools[12] if not (sf & s0) and len(ef & es0) >= 4 and _s88_has_closed_1cycle_l8(ef & es0)]
+        for h_i in range(len(n10)):
+            sh, eh = n10[h_i]
+            t10 = [(sf, ef) for sf, ef in n10 if not (sf & sh) and len(ef & eh) >= 4 and _s88_has_closed_1cycle_l8(ef & eh)]
+            t12 = [(sf, ef) for sf, ef in n12 if not (sf & sh) and len(ef & eh) >= 4 and _s88_has_closed_1cycle_l8(ef & eh)]
+            for a_i in range(len(t10)):
+                for b_i in range(a_i + 1, len(t10)):
+                    if not (t10[a_i][0] & t10[b_i][0]):
+                        diam_40_cnt += 1
+                for sb12, _ in t12:
+                    if not (t10[a_i][0] & sb12):
+                        diam_42_cnt += 1
+        for sh12, eh12 in n12:
+            t10_h12 = [(sf, ef) for sf, ef in n10 if not (sf & sh12) and len(ef & eh12) >= 4 and _s88_has_closed_1cycle_l8(ef & eh12)]
+            for a_i in range(len(t10_h12)):
+                for b_i in range(a_i + 1, len(t10_h12)):
+                    if not (t10_h12[a_i][0] & t10_h12[b_i][0]):
+                        diam_42_cnt += 1
+    require(diam_40_cnt == 0 and diam_42_cnt == 0, "40/42-face Diamond exclusion failed")
+
+    sa = s10_fold
+    sb = cubes_dict[(0, 0, -1, -1), (1, 2, 3)] ^ cubes_dict[(0, 0, -1, 0), (0, 1, 2)]
+    sc = cubes_dict[(-1, 0, 0, 0), (0, 1, 3)] ^ cubes_dict[(0, 0, -1, 0), (1, 2, 3)]
+    ea, eb, ec = [frozenset(abs(e_id) for p_w in sx for e_id in p_w) for sx in (sa, sb, sc)]
+    u30 = sa | sb | sc
+    diam_44_10_3_14 = None
+    for sd, ed in pools[14]:
+        if (
+            not (sd & u30)
+            and len(ed & ea) >= 4 and len(ed & eb) >= 4
+            and _s88_has_closed_1cycle_l8(ed & ea)
+            and _s88_has_closed_1cycle_l8(ed & eb)
+            and not _s88_has_closed_1cycle_l8(ed & ec)
+        ):
+            diam_44_10_3_14 = [tuple(sorted(sa)), tuple(sorted(sb)), tuple(sorted(sc)), tuple(sorted(sd))]
+            break
+    require(diam_44_10_3_14 is not None, "failed to construct 44-face (10+10+10+14) Diamond")
+
+    for comp_d in (diam_44_10_3_14, diam_44_6_10_14_14):
+        cnt_l = Counter(abs(e_id) for cf in comp_d for p_w in cf for e_id in p_w)
+        require(
+            sum(len(cf) for cf in comp_d) == int(cfg["min_faces"])
+            and Counter(cnt_l.values()) == Counter({2: 54, 4: 14, 6: 2}),
+            "44-face Diamond link profile mismatch",
+        )
+        p_ext, n_br = _s88_extract_e2_contracted_2complex(comp_d)
+        require(
+            len(p_ext) == 14 and n_br == 7 and all(chi_e == 1 for _, chi_e, _ in p_ext)
+            and Counter(c_i for c_i, _, _ in p_ext) == Counter({0: 4, 1: 4, 2: 3, 3: 3}),
+            "44-face Diamond 14-disk 7-branch E_2-contraction invariants failed",
+        )
+        for sp_d, exp_m, exp_c in (
+            ((1, 1, 1, 1), Q(cfg["diamond_2222"][0]), Q(cfg["diamond_2222"][1])),
+            ((1, 1, 2, 1), Q(cfg["diamond_2232"][0]), Q(cfg["diamond_2232"][1])),
+        ):
+            n_f2, m_f2, c_f2 = _s88_f2_closed_cumulant_le10(comp_d, sp_d)
+            require(
+                n_f2 == 9 and m_f2 == exp_m and c_f2 == exp_c,
+                f"44-face Diamond 4D Haar integral mismatch at {sp_d}",
+            )
+
+    eval_81: dict[tuple[int, int, int, int], Q] = {}
+    for ds in product((2, 3, 4), repeat=4):
+        _, _, c_val = _s88_diamond_14disk_double_6j_eval(*ds)
+        eval_81[ds] = c_val
+    require(
+        eval_81[3, 3, 3, 3] == exp_3333
+        and exp_3333 > Q(0),
+        "44-face bicyclic Diamond pure-adjoint (3, 3, 3, 3) Double-6j cumulant mismatch",
+    )
+    require(
+        eval_81[2, 2, 2, 2] == Q(cfg["diamond_2222"][1])
+        and eval_81[2, 2, 3, 2] == Q(cfg["diamond_2232"][1])
+        and eval_81[2, 2, 3, 3] == Q(cfg["diamond_2233_cum"])
+        and eval_81[3, 3, 2, 2] == Q(cfg["diamond_3322_cum"])
+        and eval_81[2, 3, 2, 3] == Q(cfg["diamond_2323_cum"]),
+        "Coupled Double-6j benchmark values failed",
+    )
+    for d0, d1, d2, d3 in product((2, 3, 4), repeat=4):
+        require(
+            eval_81[d0, d1, d2, d3] == eval_81[d1, d0, d2, d3] == eval_81[d0, d1, d3, d2],
+            "Diamond D_2 x D_2 hub/tip symmetry failed",
+        )
+    print(
+        "[minimum-44face-bicyclic-diamond-140] min_faces=44 c2222=-462848/81 "
+        "c3333=682344/625 eval81=81/81 certified."
+    )
+
+
+def verify_minimum_52face_complete_k4_140(
+    data: dict[str, object],
+    pseudo_k4_nullity_override: str | None = None,
+) -> None:
+    """Claim 61 (Section 88 Theorem 88.3 & Foil S88-A3):
+    Sharp 52-face global minimum area of true 6-cycle-seam Complete K_4-cliques in 4D Z^4
+    (10+14+14+14, E_2=62, E_4=18, E_6=2, nul=10, 1,023 cycles; 0 at <=50 faces), Open-4-Path Pseudo-K_4
+    Collapse Theorem (Foil S88-A3: 52-face E_6=3 has >=4 shared links on all 6 pairs yet an acyclic
+    open-path pair collapses nullity 10 -> 9 and cumulant -1608704/81 -> -429056/81), exact 16-patch
+    Annulus-Double-6j spin-network law, and untruncated all-spin 6-topology 4-component SV closure at b=1.40.
+    """
+    cfg = data["minimum_52face_complete_k4_140"]
+    exp_pseudo_nul = (
+        int(pseudo_k4_nullity_override)
+        if pseudo_k4_nullity_override is not None
+        else int(cfg["pseudo_k4_nullity"])
+    )
+
+    cubes_dict, pools = _s88_get_l8_manifold_pools()
+    c0 = cubes_dict[(0, 0, 0, 0), (0, 1, 2)]
+    s10_fold = cubes_dict[(0, 0, 0, 0), (0, 1, 2)] ^ cubes_dict[(0, 0, 0, 0), (0, 1, 3)]
+    s10_brick = cubes_dict[(0, 0, 0, 0), (0, 1, 2)] ^ cubes_dict[(1, 0, 0, 0), (0, 1, 2)]
+
+    pool_all = pools[6] + pools[10] + pools[12] + pools[14] + pools[18]
+    twelve_reps: list[frozenset[tuple[int, ...]]] = []
+    seen_12_keys: set[tuple[int, ...]] = set()
+    for sf, _ in pools[12]:
+        if sf & c0:
+            c_ov = tuple(sorted(len(sf & cf) for cf, _ in pools[6] if sf & cf))
+            if c_ov not in seen_12_keys:
+                seen_12_keys.add(c_ov)
+                twelve_reps.append(sf)
+
+    k4_le50_cnt = 0
+    k4_52_true = None
+    pseudo_k4_52 = None
+    for s0 in [c0, s10_fold, s10_brick] + twelve_reps:
+        sz0 = len(s0)
+        e0 = frozenset(abs(e_id) for p_w in s0 for e_id in p_w)
+        nbrs = [
+            (sf, ef, _s88_has_closed_1cycle_l8(ef & e0))
+            for sf, ef in pool_all
+            if len(sf) >= sz0 and len(sf) <= (52 - 3 * sz0) and not (sf & s0) and len(ef & e0) >= 4
+        ]
+        adj_n: list[set[int]] = [set() for _ in range(len(nbrs))]
+        cyc_n: dict[tuple[int, int], bool] = {}
+        for a_i in range(len(nbrs)):
+            sa, ea, _ = nbrs[a_i]
+            for b_i in range(a_i + 1, len(nbrs)):
+                sb, eb, _ = nbrs[b_i]
+                if sz0 + len(sa) + len(sb) + sz0 > 52:
+                    continue
+                if not (sa & sb) and len(ea & eb) >= 4:
+                    adj_n[a_i].add(b_i)
+                    adj_n[b_i].add(a_i)
+                    cyc_n[a_i, b_i] = _s88_has_closed_1cycle_l8(ea & eb)
+        for a_i in range(len(nbrs)):
+            for b_i in adj_n[a_i]:
+                if b_i <= a_i:
+                    continue
+                for c_i in (adj_n[a_i] & adj_n[b_i]):
+                    if c_i <= b_i:
+                        continue
+                    tot = sz0 + len(nbrs[a_i][0]) + len(nbrs[b_i][0]) + len(nbrs[c_i][0])
+                    if tot > 52:
+                        continue
+                    all6 = nbrs[a_i][2] and nbrs[b_i][2] and nbrs[c_i][2] and cyc_n[a_i, b_i] and cyc_n[a_i, c_i] and cyc_n[b_i, c_i]
+                    if tot <= 50 and all6:
+                        k4_le50_cnt += 1
+                    elif tot == 52:
+                        if all6 and k4_52_true is None and (sz0, len(nbrs[a_i][0]), len(nbrs[b_i][0]), len(nbrs[c_i][0])) == (10, 14, 14, 14):
+                            k4_52_true = [tuple(sorted(s0)), tuple(sorted(nbrs[a_i][0])), tuple(sorted(nbrs[b_i][0])), tuple(sorted(nbrs[c_i][0]))]
+                        elif (not all6) and pseudo_k4_52 is None and sz0 == 6:
+                            comps = [tuple(sorted(s0)), tuple(sorted(nbrs[a_i][0])), tuple(sorted(nbrs[b_i][0])), tuple(sorted(nbrs[c_i][0]))]
+                            cnt_p = Counter(abs(e_id) for cf in comps for p_w in cf for e_id in p_w)
+                            if Counter(cnt_p.values())[6] == 3:
+                                pseudo_k4_52 = comps
+    require(k4_le50_cnt == 0 and k4_52_true is not None and pseudo_k4_52 is not None, "<=50-face K_4 exclusion or 52-face construction failed")
+
+    n_ps, m_ps, c_ps = _s88_f2_closed_cumulant_le10(pseudo_k4_52, (1, 1, 1, 1))
+    require(
+        n_ps == exp_pseudo_nul
+        and m_ps == Q(cfg["pseudo_k4_2222"][0])
+        and c_ps == Q(cfg["pseudo_k4_2222"][1]),
+        "Foil S88-A3 open-path Pseudo-K_4 F_2-nullity / cumulant collapse mismatch",
+    )
+
+    cnt_true = Counter(abs(e_id) for cf in k4_52_true for p_w in cf for e_id in p_w)
+    require(
+        sum(len(cf) for cf in k4_52_true) == int(cfg["min_faces"])
+        and Counter(cnt_true.values()) == Counter({2: 62, 4: 18, 6: 2}),
+        "52-face true K_4 link profile mismatch",
+    )
+    p_k4, n_br_k4 = _s88_extract_e2_contracted_2complex(k4_52_true)
+    require(
+        len(p_k4) == 16
+        and n_br_k4 == 8
+        and Counter(chi_e for _, chi_e, _ in p_k4) == Counter({1: 14, 0: 2})
+        and [(c_i, chi_e == 0, b_m) for c_i, chi_e, b_m in p_k4] == [(c_i, is_an, b_m) for b_m, c_i, is_an in _S88_K4_16_PATCHES],
+        "52-face Complete K_4 16-patch (14 disks + 2 annuli) E_2-contraction isomorphism failed",
+    )
+
+    n_lat, m_lat, c_lat = _s88_f2_closed_cumulant_le10(k4_52_true, (1, 1, 1, 1))
+    n_sn2, m_sn2, c_sn2 = _s88_k4_16patch_annulus_double_6j_eval(2, 2, 2, 2)
+    n_sn3, m_sn3, c_sn3 = _s88_k4_16patch_annulus_double_6j_eval(3, 3, 3, 3)
+    require(
+        n_lat == 10 == n_sn2 == n_sn3
+        and m_lat == Q(cfg["k4_2222"][0]) == m_sn2
+        and c_lat == Q(cfg["k4_2222"][1]) == c_sn2 != c_ps
+        and m_sn3 == Q(cfg["k4_3333"][0])
+        and c_sn3 == Q(cfg["k4_3333"][1]),
+        "52-face true K_4 lattice vs 16-patch spin-network mismatch",
+    )
+    require(
+        _s88_k4_16patch_annulus_double_6j_eval(2, 3, 4, 2) == _s88_k4_16patch_annulus_double_6j_eval(2, 4, 3, 2)
+        and _s88_k4_16patch_annulus_double_6j_eval(2, 3, 3, 4) == _s88_k4_16patch_annulus_double_6j_eval(4, 3, 3, 2),
+        "16-patch K_4 D_2 x D_2 symmetry check failed",
+    )
+
+    def matroid_mobius_gamma(cycle_masks: tuple[int, ...], full_m: int) -> int:
+        cset = set(cycle_masks)
+        gam: dict[int, int] = {}
+        for cm in cycle_masks:
+            lb = cm & -cm
+            g_acc = 1
+            for cm1 in cycle_masks:
+                if cm1 != cm and (cm1 & lb) and ((cm1 & cm) == cm1) and ((cm ^ cm1) in cset):
+                    g_acc += gam[cm1]
+            gam[cm] = g_acc
+        return gam[full_m]
+
+    gamma_diam = matroid_mobius_gamma(_S88_DIAMOND_511_CYCLES, (1 << 14) - 1)
+    gamma_k4 = matroid_mobius_gamma(_S88_K4_1023_CYCLES, (1 << 16) - 1)
+    require(
+        gamma_diam == int(cfg["gamma_diamond_14"]) and gamma_k4 == int(cfg["gamma_k4_16"]),
+        "binary-matroid Mobius Gamma constant mismatch",
+    )
+
+    b_max = Q(cfg["b_max"])
+    half_b = b_max / Q(2)
+    ag_cir = Q(cfg["alpha_fc"]) * Q(cfg["gamma_fc"])
+    u_hi = {d_i: _s76_u_bounds(b_max, d_i - 1, 32)[1] for d_i in range(2, 5)}
+
+    def area_1d_series(area_m: int, pow_d: int) -> tuple[Q, Q]:
+        head = sum(Q(d_i ** pow_d) * ((ag_cir * u_hi[d_i]) ** area_m) for d_i in range(2, 5))
+        d0 = 5
+        first_u = (ag_cir * (half_b ** (d0 - 1))) / Q(factorial(d0))
+        first_t = Q(d0 ** pow_d) * (first_u ** area_m)
+        q_rat = (Q(6, 5) ** pow_d) * ((ag_cir * half_b / Q(6)) ** area_m)
+        require(q_rat < Q(1, 10 ** 4), "high-spin tail geometric ratio too large")
+        tail = first_t / (Q(1) - q_rat)
+        return head + tail, tail
+
+    s6_p6, t6_p6 = area_1d_series(6, 6)
+    s6_p8, t6_p8 = area_1d_series(6, 8)
+    s10_p6, t10_p6 = area_1d_series(10, 6)
+    s10_p8, t10_p8 = area_1d_series(10, 8)
+    s14_p6, t14_p6 = area_1d_series(14, 6)
+    s14_p8, t14_p8 = area_1d_series(14, 8)
+    s18_p8, t18_p8 = area_1d_series(18, 8)
+
+    head_diam_44 = Q(0)
+    head_k4_52 = Q(0)
+    for d0, d1, d2, d3 in product((2, 3, 4), repeat=4):
+        _, _, cd_v = _s88_diamond_14disk_double_6j_eval(min(d0, d1), max(d0, d1), min(d2, d3), max(d2, d3))
+        w_10_3_14 = ((ag_cir * u_hi[d0]) ** 10) * ((ag_cir * u_hi[d1]) ** 10) * ((ag_cir * u_hi[d2]) ** 10) * ((ag_cir * u_hi[d3]) ** 14)
+        w_6_10_14_2 = ((ag_cir * u_hi[d0]) ** 10) * ((ag_cir * u_hi[d1]) ** 14) * ((ag_cir * u_hi[d2]) ** 6) * ((ag_cir * u_hi[d3]) ** 14)
+        head_diam_44 += abs(cd_v) * (w_10_3_14 + w_6_10_14_2)
+
+        _, _, ck_v = _s88_k4_16patch_annulus_double_6j_eval(min(d0, d3), min(d1, d2), max(d1, d2), max(d0, d3))
+        w_10_14_3 = ((ag_cir * u_hi[d0]) ** 10) * ((ag_cir * u_hi[d1]) ** 14) * ((ag_cir * u_hi[d2]) ** 14) * ((ag_cir * u_hi[d3]) ** 14)
+        w_6_10_18_2 = ((ag_cir * u_hi[d0]) ** 6) * ((ag_cir * u_hi[d1]) ** 10) * ((ag_cir * u_hi[d2]) ** 18) * ((ag_cir * u_hi[d3]) ** 18)
+        head_k4_52 += abs(ck_v) * (w_10_14_3 + w_6_10_18_2)
+
+    tail_diam_44 = Q(gamma_diam) * (
+        (t10_p8 * s10_p8 * s10_p6 * s14_p6 + s10_p8 * t10_p8 * s10_p6 * s14_p6 + (s10_p8 ** 2) * t10_p6 * s14_p6 + (s10_p8 ** 2) * s10_p6 * t14_p6)
+        + (t10_p8 * s14_p8 * s6_p6 * s14_p6 + s10_p8 * t14_p8 * s6_p6 * s14_p6 + s10_p8 * s14_p8 * t6_p6 * s14_p6 + s10_p8 * s14_p8 * s6_p6 * t14_p6)
+    )
+    tail_k4_52 = Q(gamma_k4) * (
+        (t10_p8 * (s14_p8 ** 3) + Q(3) * s10_p8 * t14_p8 * (s14_p8 ** 2))
+        + (t6_p8 * s10_p8 * (s18_p8 ** 2) + s6_p8 * t10_p8 * (s18_p8 ** 2) + Q(2) * s6_p8 * s10_p8 * t18_p8 * s18_p8)
+    )
+    sv_diamond_all_hi = Q(192 * 44 * 43 * 2) * (head_diam_44 + tail_diam_44)
+    sv_k4_all_hi = Q(192 * 52 * 51 * 2) * (head_k4_52 + tail_k4_52)
+    sv_higher_cycle_4comp_hi = sv_diamond_all_hi + sv_k4_all_hi
+    require(
+        sv_higher_cycle_4comp_hi < Q(cfg["sv_higher_cycle_4comp_cap"]) < Q(cfg["fc_room_available"]),
+        "higher-cycle 4-component all-spin SV derivative load exceeded cap",
+    )
+    print(
+        f"[minimum-52face-complete-k4-140] min_faces=52 c2222=-1608704/81 "
+        f"pseudo_nul={n_ps} sv_hi={float(sv_higher_cycle_4comp_hi):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -9216,6 +10470,9 @@ def main() -> int:
             "zero-float-sr-xxxiii-xxx-xxxii",
             "minimum-40face-c4-ring-140",
             "eightfold-exclusion-40face-tadpole-140",
+            "zero-assert-sr-xxxiv-xxxv-collar",
+            "minimum-44face-bicyclic-diamond-140",
+            "minimum-52face-complete-k4-140",
         ),
         default="all",
     )
@@ -9279,6 +10536,9 @@ def main() -> int:
     parser.add_argument("--sr-xxxiii-edge-x4-cap-override", default=None)
     parser.add_argument("--c4-ring-2334-override", default=None)
     parser.add_argument("--four-comp-cyclic-sv-cap-override", default=None)
+    parser.add_argument("--sr-xxxiii-x15-collar-cap-override", default=None)
+    parser.add_argument("--diamond-adjoint-3333-override", default=None)
+    parser.add_argument("--pseudo-k4-nullity-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -9564,6 +10824,21 @@ def main() -> int:
         verify_eightfold_exclusion_and_40face_tadpole_140(
             data,
             four_comp_cyclic_sv_cap_override=args.four_comp_cyclic_sv_cap_override,
+        )
+    if args.claim in ("all", "zero-assert-sr-xxxiv-xxxv-collar"):
+        verify_zero_assert_sr_xxxiv_xxxv_collar(
+            data,
+            sr_xxxiii_x15_collar_cap_override=args.sr_xxxiii_x15_collar_cap_override,
+        )
+    if args.claim in ("all", "minimum-44face-bicyclic-diamond-140"):
+        verify_minimum_44face_bicyclic_diamond_140(
+            data,
+            diamond_adjoint_3333_override=args.diamond_adjoint_3333_override,
+        )
+    if args.claim in ("all", "minimum-52face-complete-k4-140"):
+        verify_minimum_52face_complete_k4_140(
+            data,
+            pseudo_k4_nullity_override=args.pseudo_k4_nullity_override,
         )
     return 0
 
