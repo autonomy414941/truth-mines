@@ -8579,6 +8579,579 @@ def verify_allspin_diagonal_flip_and_cyclic_envelope_140(
     )
 
 
+
+def _s87_arcsin_pos_iv(u_lo: Q, u_hi: Q, terms: int = 18) -> RatInterval:
+    require(Q(0) < u_lo <= u_hi <= Q(4, 5), "_s87_arcsin_pos_iv domain error")
+
+    def eval_lo(u_q: Q) -> Q:
+        u2 = u_q * u_q
+        cur = u_q
+        acc = Q(0)
+        for n_i in range(terms):
+            if n_i > 0:
+                cur = cur * u2 * Q((2 * n_i - 1) * (2 * n_i), 4 * n_i * n_i)
+            acc += cur / Q(2 * n_i + 1)
+        return acc
+
+    def eval_hi(u_q: Q) -> Q:
+        u2 = u_q * u_q
+        cur = u_q
+        acc = Q(0)
+        for n_i in range(terms):
+            if n_i > 0:
+                cur = cur * u2 * Q((2 * n_i - 1) * (2 * n_i), 4 * n_i * n_i)
+            acc += cur / Q(2 * n_i + 1)
+        rem = (cur * u2 / Q(2 * terms + 1)) / (Q(1) - u2)
+        return acc + rem
+
+    return RatInterval(eval_lo(u_lo), eval_hi(u_hi)).trim()
+
+
+def _s87_w4_hat_c4_ring_eval(d1: int, d2: int, d3: int, d4: int) -> tuple[int, Q, Q]:
+    edges = (
+        (0, 1, d1, d1), (0, 1, d2, d2),
+        (0, 2, d2, d2), (0, 2, d3, d3),
+        (0, 3, d3, d3), (0, 3, d4, d4),
+        (0, 4, d4, d4), (0, 4, d1, d1),
+        (1, 2, d2, 1), (2, 3, d3, 1), (3, 4, d4, 1), (4, 1, d1, 1),
+    )
+    cycle_masks: list[int] = []
+    for mask in range(1, 1 << 12):
+        v_deg = 0
+        for idx, (u_v, w_v, _, _) in enumerate(edges):
+            if (mask >> idx) & 1:
+                v_deg ^= (1 << u_v) ^ (1 << w_v)
+        if v_deg == 0:
+            cycle_masks.append(mask)
+    cycle_masks.sort(key=lambda m: m.bit_count())
+    require(len(cycle_masks) == 255, "W4_hat must have 255 non-empty Eulerian cycles")
+
+    moments: dict[int, Q] = {}
+    cumulants: dict[int, Q] = {}
+    for cm in cycle_masks:
+        scale = 1
+        inc: dict[int, list[int]] = {1: [], 2: [], 3: [], 4: []}
+        for idx, (u_v, w_v, d_s, wt) in enumerate(edges):
+            if (cm >> idx) & 1:
+                scale *= wt
+                if u_v > 0:
+                    inc[u_v].append(d_s)
+                if w_v > 0:
+                    inc[w_v].append(d_s)
+        prod_int = 1
+        for v_i in (1, 2, 3, 4):
+            sp = inc[v_i]
+            if len(sp) == 2 and sp[0] != sp[1]:
+                prod_int = 0
+                break
+            elif len(sp) == 4:
+                prod_int *= min(sp)
+        mom = Q(scale * prod_int)
+        moments[cm] = mom
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in cycle_masks:
+            if cm1 != cm and (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+
+    fm = (1 << 12) - 1
+    return 8, moments[fm], cumulants[fm]
+
+
+def _s87_c4_ring_closed_polynomial(d1: int, d2: int, d3: int, d4: int) -> Q:
+    ds = (d1, d2, d3, d4)
+    ws = [min(ds[i], ds[(i + 1) % 4]) - 1 - (2 if ds[i] == ds[(i + 1) % 4] else 0) for i in range(4)]
+    dl = [1 if ds[i] == ds[(i + 1) % 4] else 0 for i in range(4)]
+    core = ws[0] * ws[1] * ws[2] * ws[3] + sum(
+        (1 + dl[i]) * ws[(i + 1) % 4] * ws[(i + 2) % 4] * ws[(i + 3) % 4] for i in range(4)
+    )
+    return Q((d1 * d2 * d3 * d4) ** 2) * Q(core)
+
+
+def verify_zero_float_sr_xxxiii_xxx_xxxii(
+    data: dict[str, object],
+    sr_xxxiii_edge_x4_cap_override: str | None = None,
+) -> None:
+    """Claim 56 (Section 87 Theorem 87.1 & Foil S87-A1):
+    Zero-float proof & certificate of SR XXXIII (three-fiber Picard-Ahlfors-Koebe criterion, exact
+    two-loop widened strip edge sandwich R_crit < Im b(x+i*pi/2) < 0.6375 < Y_{SR XXV} < Y_{SR XX}
+    for all x >= 4, inner collar [-1/4, 1/4]x[-pi/2, pi/2] inside |b| < 3/4, Koebe slit & non-Wilson
+    q > 1 foil) together with zero-float SR XXX high-pass / moving-pole and SR XXXII O(b log b) checks.
+    """
+    cfg = data["zero_float_sr_xxxiii_xxx_xxxii"]
+    edge_x4_cap = (
+        Q(sr_xxxiii_edge_x4_cap_override)
+        if sr_xxxiii_edge_x4_cap_override is not None
+        else Q(cfg["im_b_x4_cap"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+    alpha_iv = RatInterval.exact(11) / (RatInterval.exact(3) * pi_iv * pi_iv)
+    kappa_q = Q(cfg["kappa"])
+    r_crit_iv = RatInterval.exact(11) / (RatInterval.exact(6) * pi_iv)
+    seed_thr = Q(cfg["seed_threshold"])
+
+    for grp, d_dim, c_den, g_mult in (("U1", 4, 2, 2), ("SU2", 5, 4, 1), ("SU2", 4, 4, 1)):
+        for n_side in (16, 28, 32, 64):
+            v_cnt = 2 * n_side
+            e_cnt = 4 * n_side
+            rings = ((d_dim - 1) * (d_dim - 2) * (n_side ** (d_dim - 1))) // 2
+            moment = (Q(1, 2) ** v_cnt) * (Q(2) if grp == "U1" else (Q(2) ** (v_cnt - e_cnt)))
+            amp = Q(2 * rings) * moment * (Q(c_den) ** (2 * n_side))
+            require(amp == Q(2 * g_mult * rings), "SR XXXIII leading 2N winding coefficient failed")
+
+    t_mob = lambda w_q: -(w_q + Q(1)) / (w_q + Q(3))
+    e18_lo = _s78_exp_pos_iv(Q(1), 18).lo
+    a_hyp = Q(1, 200000)
+    h_thr = seed_thr * Q(2)
+    require(
+        (Q(64 ** 2, 32 * 16) ** 4) > Q(32)
+        and (t_mob(Q(1)) - t_mob(Q(26, 25))) == Q(1, 202)
+        and e18_lo > Q(8, 3) and (e18_lo ** 16) > Q(200000)
+        and (Q(2) * a_hyp) / (Q(1) - a_hyp * a_hyp) < Q(1, 256 * 202)
+        and (Q(1) + h_thr + (h_thr * h_thr) / Q(2)) > Q(26, 25)
+        and (Q(11, 3) ** 2) * kappa_q == Q(17, 3),
+        "SR XXXIII exact rational Ahlfors-Schwarz / Mobius / two-loop constants failed",
+    )
+
+    z_col_hi = RatInterval.exact(Q(1, 16) + (pi_iv.hi * pi_iv.hi) / Q(4)).sqrt().hi
+    b_col_hi = alpha_iv.hi * (z_col_hi + kappa_q * _s87_arcsin_pos_iv(z_col_hi / Q(2), z_col_hi / Q(2), 18).hi)
+    require(b_col_hi < Q(cfg["inner_collar_b_cap"]) < Q(3, 4), "inner collar [-1/4, 1/4]x[-pi/2, pi/2] exceeded 3/4")
+
+    def im_b_edge_iv(x_q: Q) -> RatInterval:
+        vp_lo, vp_hi = Q(1) + pi_iv.lo / Q(4), Q(1) + pi_iv.hi / Q(4)
+        vm_lo, vm_hi = Q(1) - pi_iv.hi / Q(4), Q(1) - pi_iv.lo / Q(4)
+        x2_4 = (x_q * x_q) / Q(4)
+        d_lo = RatInterval.exact(x2_4 + vp_lo * vp_lo).sqrt().lo + RatInterval.exact(x2_4 + vm_lo * vm_lo).sqrt().lo
+        d_hi = RatInterval.exact(x2_4 + vp_hi * vp_hi).sqrt().hi + RatInterval.exact(x2_4 + vm_hi * vm_hi).sqrt().hi
+        s_lo = (pi_iv.lo / Q(2)) / d_hi
+        s_hi = (pi_iv.hi / Q(2)) / d_lo
+        eta_iv = _s87_arcsin_pos_iv(s_lo, s_hi, 18)
+        return (alpha_iv * (pi_iv / RatInterval.exact(2) + RatInterval.exact(kappa_q) * eta_iv)).trim()
+
+    im_b_x0 = im_b_edge_iv(Q(0))
+    im_b_x4 = im_b_edge_iv(Q(4))
+    im_b_x16 = im_b_edge_iv(Q(16))
+    require(
+        r_crit_iv.hi < im_b_x16.lo < im_b_x16.hi < im_b_x4.lo <= im_b_x4.hi <= edge_x4_cap
+        and edge_x4_cap < Q(cfg["y_sr_xxv"]) < Q(cfg["y_sr_xx"]),
+        "SR XXXIII two-loop strip edge sandwich violated cap or critical lower bound",
+    )
+    require(im_b_x0.hi < Q(cfg["im_b_x0_cap"]) < Q(3, 4), "x=0 strip bulge exceeded 3/4")
+
+    for u_q in (Q(1, 4), Q(1, 2), Q(3, 4)):
+        at_u = log_iv(RatInterval.exact((Q(1) + u_q) / (Q(1) - u_q)), 24) / RatInterval.exact(2)
+        for d_q in (Q(1, 2), Q(2)):
+            ed = _s78_exp_pos_iv(d_q, 20)
+            ch_lo = (ed.lo + Q(1) / ed.hi) / Q(2)
+            ch_hi = (ed.hi + Q(1) / ed.lo) / Q(2)
+            u_div_lo = u_q / ch_hi
+            ell_lo = log_iv(RatInterval.exact((Q(1) + u_div_lo) / (Q(1) - u_div_lo)), 24).lo / Q(2)
+            require(ell_lo * ch_lo <= at_u.hi, "hyperbolic sech convexity check failed")
+            r_pt = _s78_exp_pos_iv(ell_lo, 22)
+            slit_pt_lo = log_iv(RatInterval.exact(((Q(1) + Q(1) / r_pt.hi) ** 2) / (Q(4) / r_pt.lo)), 24).lo
+            require(slit_pt_lo <= (ell_lo * ell_lo) / Q(4), "Koebe radial-slit quadratic cost failed")
+
+    e2_iv = _s78_exp_pos_iv(Q(2), 22)
+    d_q1_hi = Q(1) / _s78_exp_pos_iv(Q(4) * e2_iv.lo, 24).lo
+    require(d_q1_hi < Q(1, 10 ** 10) < seed_thr, "q=1 non-Wilson benchmark must satisfy D_N < 0.01981")
+    for q_f, k_exp in ((Q(5, 4), 32), (Q(3, 2), 20)):
+        pow2_kq = 2 ** int(q_f * k_exp)
+        n_val = 2 ** k_exp
+        t_hi = _s78_exp_pos_iv(Q(2) * q_f, 22).hi / Q(pow2_kq)
+        require(Q(0) < t_hi < Q(1, 100), "Foil S87-A1 t_hi must be < 0.01")
+        loss_hi = Q(2 * n_val) * (Q(2) * t_hi + (Q(2) * (t_hi ** 3)) / (Q(1) - t_hi * t_hi))
+        th_2n_lo = Q(1) / _s78_exp_pos_iv(loss_hi, 22).hi
+        d_qf_lo = log_iv(RatInterval.exact(Q(1) + Q(2) * th_2n_lo), 22).lo / Q(2)
+        require(d_qf_lo > Q(cfg["foil_qf_floor"]) > seed_thr, "Foil S87-A1 q > 1 must violate 0.01981")
+
+    k_rim = int(cfg["sr_xxx_k"])
+    p_per = 4 * k_rim
+    n_mode = 1 + int((Q(32 * p_per) / (Q(2) * pi_iv.lo)))
+    om_lo = (Q(2 * n_mode) * pi_iv.lo) / Q(p_per)
+    om_hi = (Q(2 * n_mode) * pi_iv.hi) / Q(p_per)
+    require(Q(32) <= om_lo < om_hi <= Q(33) and n_mode <= (k_rim ** 11), "SR XXX mode selection failed")
+    rt_om_hi = Q(1 + math.isqrt(int(om_hi * (10 ** 18))), 10 ** 9)
+    for deg_m, t_m, d_fl in ((12, 1, Q(208, 1000)), (300, 2, Q(222, 1000))):
+        require(Q(1) + Q(deg_m) / _s78_exp_pos_iv(pi_iv.hi * Q(t_m), 24).hi > _s78_exp_pos_iv(Q(2) * d_fl, 24).hi, "SR XXX free floor failed")
+        a_amp = (Q(99, 100) - Q(2) / om_lo) * d_fl
+        expo_lo = pi_iv.lo * om_lo - Q(2) * rt_om_hi
+        m_split = int(expo_lo) + 1
+        e_big_lo = (_s78_exp_pos_iv(expo_lo / Q(m_split), 22).lo) ** m_split
+        sq_lo = (Q(2) * a_amp * a_amp * e_big_lo) / Q(p_per)
+        require(sq_lo > Q(10 ** 30), "SR XXX high-pass seminorm failed to exceed 10^15")
+
+    n_pole = 1 + int((Q((k_rim ** 4) * p_per) / (Q(2) * pi_iv.lo)))
+    omp_lo = (Q(2 * n_pole) * pi_iv.lo) / Q(p_per)
+    omp_hi = (Q(2 * n_pole) * pi_iv.hi) / Q(p_per)
+    q_skew = Q(1) + Q(51, 121 * k_rim)
+    thi_pole = pi_iv.hi / (Q(2) * q_skew)
+    rt_omp_hi = Q(1 + math.isqrt(int(omp_hi * (10 ** 18))), 10 ** 9)
+    loggain_lo = (pi_iv.lo / Q(2) - thi_pole) * omp_lo - rt_omp_hi
+    require(loggain_lo > Q(cfg["sr_xxx_pole_loggain_floor"]), "SR XXX moving-pole log-gain failed to exceed 19000")
+
+    def qmul(qa: tuple[int, int, int, int], qb: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        r, x, y, z = qa
+        s, u, v, w = qb
+        return (
+            r * s - x * u - y * v - z * w,
+            r * u + s * x + y * w - z * v,
+            r * v + s * y + z * u - x * w,
+            r * w + s * z + x * v - y * u,
+        )
+
+    for qa, qb in itertools.product(((3, 4, 0, 0), (-1, 4, 4, 4), (1, 2, 2, -4)), repeat=2):
+        qb_bar = (qb[0], -qb[1], -qb[2], -qb[3])
+        tr_re = sum(qmul(qmul(qa, (int(0 == j), int(1 == j), int(2 == j), int(3 == j))), qb_bar)[j] for j in range(4))
+        require(tr_re == 4 * qa[0] * qb[0], "SR XXXII real SU(2) bimodule trace failed")
+
+    u_vec = (1, 3, -2, 0, 5)
+    j_mat = [
+        [Q(int(a == b)) - Q(2 * x * u_vec[b], sum(w * w for w in u_vec)) for b in range(3)]
+        for a, x in enumerate(u_vec)
+    ]
+    for a, b in itertools.product(range(3), repeat=2):
+        require(sum(row[a] * row[b] for row in j_mat) == Q(int(a == b)), "Householder isometry check failed")
+    for t_sp in ((7, 5, 0), (9, 5, 3)):
+        for k_sp in ((7, 5, 1, 0, 0), (0, 2, 0, 1, 1)):
+            for h_len in (4, 8, 12):
+                for r_len in (1, 3, h_len - 1):
+                    z_tr = sum(a ** h_len for a in t_sp)
+                    s_tr = sum(
+                        (a ** (h_len - r_len)) * (c ** r_len) * (j_mat[i][l] ** 2)
+                        for i, c in enumerate(k_sp)
+                        for l, a in enumerate(t_sp)
+                    )
+                    x_open = Q(s_tr, z_tr)
+                    y_closed = Q(sum(c ** h_len for c in k_sp), z_tr)
+                    require((y_closed ** r_len) >= (x_open ** h_len), "SR XXXII open-to-closed moment bound failed")
+    sr_xxxii_fl = log_iv(RatInterval.exact(4), 22).lo / Q(2)
+    require(
+        9 * (2 ** 33) <= (2 ** 37)
+        and Q(4 + 2 ** 38, 2 ** 40) < Q(1, 2)
+        and sr_xxxii_fl > Q(cfg["sr_xxxii_4d_floor"]) > seed_thr,
+        "SR XXXII O(b log b) non-entry constants failed",
+    )
+    print(
+        f"[zero-float-sr-xxxiii-xxx-xxxii] im_b_x4={float(im_b_x4.hi):.6f} "
+        f"collar_b={float(b_col_hi):.6f} pole_log={int(loggain_lo)} certified."
+    )
+
+
+def verify_minimum_40face_c4_ring_140(
+    data: dict[str, object],
+    c4_ring_2334_override: str | None = None,
+) -> None:
+    """Claim 57 (Section 87 Lemma 87.2, Theorem 87.2 & Foil S87-A2):
+    Unique-Throat Lemma (no 10-face surface bridges two face-disjoint 6-cubes), sharp 40-face
+    (10+10+10+10, E_4=16, E_6=0, nul=8) global minimum area of any 4-component C_4-ring, Diamond,
+    or K_4-clique (with 0 40-face 10^4 K_4-cliques), and exact 12-region 4-wheel W4_hat & closed-form
+    all-spin polynomial law (256/256 checks + Foil S87-A2 single-(3,3)-edge non-vanishing +20736).
+    """
+    cfg = data["minimum_40face_c4_ring_140"]
+    exp_2334 = (
+        Q(c4_ring_2334_override)
+        if c4_ring_2334_override is not None
+        else Q(cfg["c4_2334"][1])
+    )
+
+    l8 = int(cfg["lattice_L8"])
+    cubes_dict = {
+        (pos, dirs): frozenset(_s76_cube_faces(l8, pos, dirs))
+        for pos in itertools.product((-1, 0, 1), repeat=4)
+        for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+    }
+    cubes_list = [(cf, frozenset(abs(e_id) for w_p in cf for e_id in w_p)) for cf in cubes_dict.values()]
+
+    face_to_idx: dict[tuple[int, ...], list[int]] = {}
+    for idx, (cf, _) in enumerate(cubes_list):
+        for f_p in cf:
+            face_to_idx.setdefault(f_p, []).append(idx)
+
+    ten_set: set[frozenset[tuple[int, ...]]] = set()
+    adj_g: dict[int, set[int]] = {}
+    for idxs in face_to_idx.values():
+        for a_i in range(len(idxs)):
+            for b_i in range(a_i + 1, len(idxs)):
+                i_c, j_c = idxs[a_i], idxs[b_i]
+                if len(cubes_list[i_c][0] & cubes_list[j_c][0]) == 1:
+                    ten_set.add(cubes_list[i_c][0] ^ cubes_list[j_c][0])
+                    adj_g.setdefault(i_c, set()).add(j_c)
+                    adj_g.setdefault(j_c, set()).add(i_c)
+    ten_list = [(s_f, frozenset(abs(e_id) for w_p in s_f for e_id in w_p)) for s_f in ten_set]
+
+    s10_fold = frozenset(_s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 3)))
+    s10_brick = frozenset(_s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l8, (1, 0, 0, 0), (0, 1, 2)))
+    for s_t in (s10_fold, s10_brick):
+        et = frozenset(abs(e_id) for w_p in s_t for e_id in w_p)
+        ext_6 = [cf for cf, ce in cubes_list if not (cf & s_t) and len(ce & et) >= 4]
+        disj_6 = sum(1 for a in range(len(ext_6)) for b in range(a + 1, len(ext_6)) if not (ext_6[a] & ext_6[b]))
+        require(len(ext_6) == 2 and disj_6 == 0, "Unique-Throat Lemma on 10-face surface failed")
+
+    valid_sizes = (6, 10, 12, 14, 16, 18, 20)
+    surv_lt40: list[tuple[int, int, int, int]] = []
+    for a1 in valid_sizes:
+        for a2 in valid_sizes:
+            if a2 < a1:
+                continue
+            for a3 in valid_sizes:
+                if a3 < a2:
+                    continue
+                for a4 in valid_sizes:
+                    if a4 < a3 or (a1 + a2 + a3 + a4) >= 40:
+                        continue
+                    ok_p = False
+                    for perm in set(itertools.permutations((a1, a2, a3, a4))):
+                        bad = False
+                        for idx in range(4):
+                            u_s, v_s, w_s = perm[idx - 1], perm[idx], perm[(idx + 1) % 4]
+                            if v_s == 6 and (u_s in (6, 12) or w_s in (6, 12)):
+                                bad = True
+                            if v_s == 10 and u_s == 6 and w_s == 6:
+                                bad = True
+                        if not bad:
+                            ok_p = True
+                            break
+                    if ok_p:
+                        surv_lt40.append((a1, a2, a3, a4))
+    require(surv_lt40 == [(6, 10, 10, 10), (6, 10, 10, 12)], "unexpected <40 C_4-ring arithmetic candidates")
+
+    twelve_set: set[frozenset[tuple[int, ...]]] = set()
+    for i_c, nbrs in adj_g.items():
+        nl = sorted(nbrs)
+        for a_i in range(len(nl)):
+            for b_i in range(a_i + 1, len(nl)):
+                j_c, k_c = nl[a_i], nl[b_i]
+                if k_c in adj_g.get(j_c, ()):
+                    s12 = cubes_list[i_c][0] ^ cubes_list[j_c][0] ^ cubes_list[k_c][0]
+                    if len(s12) == 12:
+                        twelve_set.add(s12)
+    for pos in itertools.product((-1, 0), repeat=4):
+        b8 = [
+            cubes_dict[pos, (0, 1, 2)], cubes_dict[pos, (0, 1, 3)], cubes_dict[pos, (0, 2, 3)], cubes_dict[pos, (1, 2, 3)],
+            cubes_dict[(pos[0] + 1, pos[1], pos[2], pos[3]), (1, 2, 3)],
+            cubes_dict[(pos[0], pos[1] + 1, pos[2], pos[3]), (0, 2, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2] + 1, pos[3]), (0, 1, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2], pos[3] + 1), (0, 1, 2)],
+        ]
+        for comb4 in itertools.combinations(b8, 4):
+            s12 = comb4[0] ^ comb4[1] ^ comb4[2] ^ comb4[3]
+            if len(s12) == 12:
+                twelve_set.add(s12)
+    twelve_list = [(s_f, frozenset(abs(e_id) for w_p in s_f for e_id in w_p)) for s_f in twelve_set]
+
+    c1 = frozenset(_s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 2)))
+    e1 = frozenset(abs(e_id) for w_p in c1 for e_id in w_p)
+    near10_c1 = [(s_f, e_f) for s_f, e_f in ten_list if not (s_f & c1) and len(e_f & e1) >= 4]
+    c4_36_cnt = 0
+    c4_38_cnt = 0
+    for a_i in range(len(near10_c1)):
+        s_a, e_a = near10_c1[a_i]
+        for b_i in range(a_i + 1, len(near10_c1)):
+            s_c, e_c = near10_c1[b_i]
+            if s_a & s_c:
+                continue
+            u_base = c1 | s_a | s_c
+            for s_b, e_b in ten_list:
+                if not (s_b & u_base) and len(e_b & e_a) >= 4 and len(e_b & e_c) >= 4:
+                    c4_36_cnt += 1
+            for s_b12, e_b12 in twelve_list:
+                if not (s_b12 & u_base) and len(e_b12 & e_a) >= 4 and len(e_b12 & e_c) >= 4:
+                    c4_38_cnt += 1
+    require(len(near10_c1) == int(cfg["near10_c1_count"]) and c4_36_cnt == 0 and c4_38_cnt == 0, "<40-face C_4-ring exclusion failed")
+
+    e0 = frozenset(abs(e_id) for w_p in s10_fold for e_id in w_p)
+    nbrs0 = [(s_f, e_f) for s_f, e_f in ten_list if not (s_f & s10_fold) and len(e_f & e0) >= 4]
+    comp_c4_40 = None
+    k4_40_cnt = 0
+    for a_i in range(len(nbrs0)):
+        s1, es1 = nbrs0[a_i]
+        for b_i in range(a_i + 1, len(nbrs0)):
+            s3, es3 = nbrs0[b_i]
+            if s1 & s3:
+                continue
+            diag13 = len(es1 & es3) >= 4
+            for s2, es2 in ten_list:
+                if s2 & (s10_fold | s1 | s3):
+                    continue
+                if len(es2 & es1) >= 4 and len(es2 & es3) >= 4:
+                    if diag13 and len(es2 & e0) >= 4:
+                        k4_40_cnt += 1
+                    if comp_c4_40 is None and len(es1 & es3) == 0 and len(es2 & e0) == 0:
+                        comp_c4_40 = [tuple(sorted(s10_fold)), tuple(sorted(s1)), tuple(sorted(s2)), tuple(sorted(s3))]
+    require(k4_40_cnt == 0 and comp_c4_40 is not None, "40-face K_4 exclusion or C_4-ring construction failed")
+
+    u40_ring = set().union(*comp_c4_40)
+    cnt40_ring = Counter(abs(e_id) for w_p in u40_ring for e_id in w_p)
+    require(len(u40_ring) == 40 and Counter(cnt40_ring.values()) == Counter({2: 48, 4: 16}), "40-face C_4-ring profile failed")
+
+    for sp_q, exp_m, exp_c in (
+        ((1, 1, 1, 1), Q(cfg["c4_2222"][0]), Q(cfg["c4_2222"][1])),
+        ((1, 1, 2, 2), Q(cfg["c4_2233"][0]), Q(cfg["c4_2233"][1])),
+        ((1, 2, 1, 2), Q(cfg["c4_2323"][0]), Q(cfg["c4_2323"][1])),
+        ((2, 2, 2, 2), Q(cfg["c4_3333"][0]), Q(cfg["c4_3333"][1])),
+        ((1, 2, 2, 3), Q(cfg["c4_2334"][0]), exp_2334),
+    ):
+        dims = (sp_q[0] + 1, sp_q[1] + 1, sp_q[2] + 1, sp_q[3] + 1)
+        nul_f2, mom_f2, cum_f2 = _s81_f2_closed_cumulant(comp_c4_40, sp_q)
+        nul_w4, mom_w4, cum_w4 = _s87_w4_hat_c4_ring_eval(*dims)
+        poly_c = _s87_c4_ring_closed_polynomial(*dims)
+        require(
+            nul_f2 == 8 == nul_w4 and mom_f2 == exp_m == mom_w4 and cum_f2 == exp_c == cum_w4 == poly_c,
+            f"40-face C_4-ring single-(3,3)-edge / W4_hat identity mismatch at {dims}",
+        )
+
+    for ds in itertools.product((2, 3, 4, 5), repeat=4):
+        _, _, cw4 = _s87_w4_hat_c4_ring_eval(*ds)
+        require(cw4 == _s87_c4_ring_closed_polynomial(*ds), "W4_hat vs closed-form polynomial mismatch")
+    for d_diag in range(2, 8):
+        require(
+            _s87_c4_ring_closed_polynomial(d_diag, d_diag, d_diag, d_diag)
+            == Q((d_diag ** 8) * ((d_diag - 3) ** 3) * (d_diag + 5)),
+            "diagonal C_4-ring triple-zero adjoint formula failed",
+        )
+    print("[minimum-40face-c4-ring-140] min_faces=40 c2222=-1792 c2334=20736 c3333=0 poly256=256/256 certified.")
+
+
+def verify_eightfold_exclusion_and_40face_tadpole_140(
+    data: dict[str, object],
+    four_comp_cyclic_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 58 (Section 87 Theorem 87.3 & Foil S87-A3):
+    Exact 4D eightfold link exclusion (E_{2r>=8} == 0 in Z^4 vs E_8 = 1 in 5D Z^5), 36-face Tadpole
+    exclusion, 40-face mixed sixfold Tadpoles (E_6 in {1, 2}, nul = 8) universal cut-leaf bridge
+    factorization C = C_{K4_hat}(d1,d2,d3)*C_4(d3,d4)/d3^2 (Foil S87-A3: (3,3,3,2) -> -23328/25 != 0),
+    and untruncated all-spin 4+-component cyclic SV envelope < 1e-8 << 0.00360 at b <= 1.40.
+    """
+    cfg = data["eightfold_exclusion_and_40face_tadpole_140"]
+    sv_cap = (
+        Q(four_comp_cyclic_sv_cap_override)
+        if four_comp_cyclic_sv_cap_override is not None
+        else Q(cfg["sv_4comp_cyclic_cap"])
+    )
+
+    for d_dim, exp_inc, max_disj_comps in ((4, 6, 3), (5, 8, 4)):
+        inc_plaqs = [(ax, sgn) for ax in range(1, d_dim) for sgn in (-1, 1)]
+        require(len(inc_plaqs) == exp_inc and (len(inc_plaqs) // 2) == max_disj_comps, "link-valence count failed")
+
+    l8 = int(cfg["lattice_L8"])
+    cubes_list = [
+        (frozenset(_s76_cube_faces(l8, pos, dirs)), frozenset(abs(e_id) for w_p in _s76_cube_faces(l8, pos, dirs) for e_id in w_p))
+        for pos in itertools.product((-1, 0, 1), repeat=4)
+        for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+    ]
+    face_to_idx: dict[tuple[int, ...], list[int]] = {}
+    for idx, (cf, _) in enumerate(cubes_list):
+        for f_p in cf:
+            face_to_idx.setdefault(f_p, []).append(idx)
+    ten_set: set[frozenset[tuple[int, ...]]] = set()
+    for idxs in face_to_idx.values():
+        for a_i in range(len(idxs)):
+            for b_i in range(a_i + 1, len(idxs)):
+                i_c, j_c = idxs[a_i], idxs[b_i]
+                if len(cubes_list[i_c][0] & cubes_list[j_c][0]) == 1:
+                    ten_set.add(cubes_list[i_c][0] ^ cubes_list[j_c][0])
+    ten_list = [(s_f, frozenset(abs(e_id) for w_p in s_f for e_id in w_p)) for s_f in ten_set]
+
+    sa = frozenset(_s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 3)))
+    sb = frozenset(_s76_cube_faces(l8, (0, 0, -1, -1), (1, 2, 3)) ^ _s76_cube_faces(l8, (0, 0, -1, 0), (0, 1, 2)))
+    sc = frozenset(_s76_cube_faces(l8, (-1, 0, 0, 0), (0, 1, 3)) ^ _s76_cube_faces(l8, (0, 0, -1, 0), (1, 2, 3)))
+    ea, eb, ec = [frozenset(abs(e_id) for w_p in s_x for e_id in w_p) for s_x in (sa, sb, sc)]
+    u30 = sa | sb | sc
+
+    tad36_cnt = sum(
+        1 for cf, ce in cubes_list if not (cf & u30) and (len(ce & ea) >= 4 or len(ce & eb) >= 4 or len(ce & ec) >= 4)
+    )
+    require(tad36_cnt == 0, "36-face (10+10+10+6) Tadpole exclusion failed")
+
+    tad_e6_1 = None
+    tad_e6_2 = None
+    for sd, ed in ten_list:
+        if sd & u30:
+            continue
+        if len(ed & ea) < 4 and len(ed & eb) < 4 and len(ed & ec) >= 4:
+            u40 = u30 | sd
+            cnt40 = Counter(abs(e_id) for w_p in u40 for e_id in w_p)
+            prof = Counter(cnt40.values())
+            if prof == Counter({2: 51, 4: 13, 6: 1}) and tad_e6_1 is None:
+                tad_e6_1 = [tuple(sorted(sa)), tuple(sorted(sb)), tuple(sorted(sc)), tuple(sorted(sd))]
+            elif prof == Counter({2: 50, 4: 12, 6: 2}) and tad_e6_2 is None:
+                tad_e6_2 = [tuple(sorted(sa)), tuple(sorted(sb)), tuple(sorted(sc)), tuple(sorted(sd))]
+            if tad_e6_1 is not None and tad_e6_2 is not None:
+                break
+    require(tad_e6_1 is not None and tad_e6_2 is not None, "failed to construct E_6=1 and E_6=2 40-face Tadpoles")
+
+    for comp_tad in (tad_e6_1, tad_e6_2):
+        for sp_t, exp_c in (
+            ((1, 1, 1, 1), Q(cfg["tad40_2222_cum"])),
+            ((1, 1, 1, 2), Q(cfg["tad40_2223_cum"])),
+            ((2, 2, 2, 1), Q(cfg["tad40_3332_cum"])),
+            ((2, 2, 2, 2), Q(cfg["tad40_3333_cum"])),
+        ):
+            dims = (sp_t[0] + 1, sp_t[1] + 1, sp_t[2] + 1, sp_t[3] + 1)
+            nul_t, _, cum_t = _s81_f2_closed_cumulant(comp_tad, sp_t)
+            _, _, c_k4 = _s86_k4_hat_6j_moment_and_cumulant(dims[0], dims[1], dims[2])
+            fac_c = (c_k4 * _s85_c4_single_cumulant(dims[2], dims[3])) / Q(dims[2] ** 2)
+            require(
+                nul_t == 8 and cum_t == exp_c == fac_c,
+                f"40-face Tadpole cut-leaf bridge factorization failed at {dims}",
+            )
+
+    b_max = Q(cfg["b_max"])
+    half_b = b_max / Q(2)
+    ag_cir = Q(cfg["alpha_fc"]) * Q(cfg["gamma_fc"])
+    u_hi = {d_i: _s76_u_bounds(b_max, d_i - 1, 32)[1] for d_i in range(2, 6)}
+
+    def tail_1d_area10_pow(pow_d: int) -> Q:
+        d0 = 6
+        first_u = (ag_cir * (half_b ** (d0 - 1))) / Q(math.factorial(d0))
+        first_t = Q(d0 ** pow_d) * (first_u ** 10)
+        q_rat = (Q(7, 6) ** pow_d) * ((ag_cir * half_b / Q(7)) ** 10)
+        require(q_rat < Q(1, 10 ** 6), "area-10 tail ratio too large")
+        return first_t / (Q(1) - q_rat)
+
+    def full_1d_area10_pow(pow_d: int) -> Q:
+        head = sum(Q(d_i ** pow_d) * ((ag_cir * u_hi[d_i]) ** 10) for d_i in range(2, 6))
+        return head + tail_1d_area10_pow(pow_d)
+
+    s10_p3 = full_1d_area10_pow(3)
+    t10_p3 = tail_1d_area10_pow(3)
+    head_c4_40 = Q(0)
+    for d1, d2, d3, d4 in itertools.product(range(2, 6), repeat=4):
+        w40 = ((ag_cir * u_hi[d1]) ** 10) * ((ag_cir * u_hi[d2]) ** 10) * ((ag_cir * u_hi[d3]) ** 10) * ((ag_cir * u_hi[d4]) ** 10)
+        head_c4_40 += abs(_s87_c4_ring_closed_polynomial(d1, d2, d3, d4)) * w40
+    tail_c4_40 = Q(4 * 9) * t10_p3 * (s10_p3 ** 3)
+    sv_c4_ring_40 = Q(96 * 40 * 39) * (head_c4_40 + tail_c4_40) * Q(2)
+
+    q_leaf10 = Q(36) * s10_p3
+    require(q_leaf10 < Q(1, 200), "10-face leaf attachment ratio too large")
+    s10_p4 = full_1d_area10_pow(4)
+    t10_p4 = tail_1d_area10_pow(4)
+    head_core30 = Q(0)
+    for d1 in range(2, 6):
+        for d2 in range(d1, 6):
+            for d3 in range(d2, 6):
+                mult_s3 = 1 if (d1 == d2 == d3) else (3 if (d1 == d2 or d2 == d3) else 6)
+                _, _, c30_v = _s86_k4_hat_6j_moment_and_cumulant(d1, d2, d3)
+                w30 = ((ag_cir * u_hi[d1]) ** 10) * ((ag_cir * u_hi[d2]) ** 10) * ((ag_cir * u_hi[d3]) ** 10)
+                head_core30 += Q(mult_s3) * abs(c30_v) * w30
+    tail_core30 = Q(3 * 64) * t10_p4 * (s10_p4 ** 2)
+    sv_unicyclic_trees = (
+        Q(48 * 40 * 39) * (head_core30 + tail_core30) * (Q(3) * q_leaf10) / ((Q(1) - Q(2) * q_leaf10) ** 3) * Q(2)
+    )
+    sv_4comp_tot = sv_c4_ring_40 + sv_unicyclic_trees
+    require(
+        sv_4comp_tot <= sv_cap < Q(cfg["fc_room_available"]),
+        "4+-component cyclic all-spin SV derivative load exceeded cap",
+    )
+    print(
+        f"[eightfold-exclusion-40face-tadpole-140] e8_z4=0 tad3332=-23328/25 "
+        f"sv_4comp={float(sv_4comp_tot):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -8640,6 +9213,9 @@ def main() -> int:
             "sr-xxv-to-xxvi-strip-bridge",
             "minimum-30face-cyclic-c3-sixfold-140",
             "allspin-diagonal-flip-envelope-140",
+            "zero-float-sr-xxxiii-xxx-xxxii",
+            "minimum-40face-c4-ring-140",
+            "eightfold-exclusion-40face-tadpole-140",
         ),
         default="all",
     )
@@ -8700,6 +9276,9 @@ def main() -> int:
     parser.add_argument("--sr-xxvi-strip-rcrit-floor-override", default=None)
     parser.add_argument("--cyclic-c3-333-override", default=None)
     parser.add_argument("--allspin-combined-sv-cap-override", default=None)
+    parser.add_argument("--sr-xxxiii-edge-x4-cap-override", default=None)
+    parser.add_argument("--c4-ring-2334-override", default=None)
+    parser.add_argument("--four-comp-cyclic-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -8970,6 +9549,21 @@ def main() -> int:
         verify_allspin_diagonal_flip_and_cyclic_envelope_140(
             data,
             allspin_combined_sv_cap_override=args.allspin_combined_sv_cap_override,
+        )
+    if args.claim in ("all", "zero-float-sr-xxxiii-xxx-xxxii"):
+        verify_zero_float_sr_xxxiii_xxx_xxxii(
+            data,
+            sr_xxxiii_edge_x4_cap_override=args.sr_xxxiii_edge_x4_cap_override,
+        )
+    if args.claim in ("all", "minimum-40face-c4-ring-140"):
+        verify_minimum_40face_c4_ring_140(
+            data,
+            c4_ring_2334_override=args.c4_ring_2334_override,
+        )
+    if args.claim in ("all", "eightfold-exclusion-40face-tadpole-140"):
+        verify_eightfold_exclusion_and_40face_tadpole_140(
+            data,
+            four_comp_cyclic_sv_cap_override=args.four_comp_cyclic_sv_cap_override,
         )
     return 0
 

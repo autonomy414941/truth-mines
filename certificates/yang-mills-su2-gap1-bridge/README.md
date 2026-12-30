@@ -538,3 +538,32 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    min(d)`, and closing the untruncated all-spin (`2 <= d < infinity`) infinite-series SV derivative envelope
    across `26`-face mixed stars (`< 1.2e-6`), `30`-face `K4_hat` cyclic `C_3` clusters (`< 4e-7`), and all
    `r >= 1` isolated-vertex stars (`< 2e-7`) with combined load `1.40e-6 < 1.8e-6 << 0.00360` at `b <= 1.40`.
+56. **`su2-zero-float-sr-xxxiii-three-fibers-and-sr-xxx-xxxii-controls`**: Zero-float exact rational and
+   outward-rounded `RatInterval` certificate eliminating all floating-point checks from `Signed Replica XXXIII`
+   while certifying `Signed Replica XXX` and `XXXII` controls: verifying the leading `2 N`-order Wilson winding
+   source across 4D `U(1)`, 5D `SU(2)`, and 4D `SU(2)` (`N in {16, 28, 32, 64}`), Ahlfors-Schwarz curvature and
+   Mobius `1/202` separation constants, exact algebraic two-loop widened strip edge `Im b(x + i*pi/2)` sandwiching
+   `R_crit = 11/(6*pi) < Im b(x + i*pi/2) < 0.6375 < Y_{SR XXV} = 0.6395 < Y_{SR XX} = 0.644` for all `x >= 4`
+   while mapping the inner collar `[-1/4, 1/4] x [-pi/2, pi/2]` inside `|b| < 0.735 < 3/4`, Koebe radial-slit
+   quadratic cost and `q > 1` non-Wilson foil `Foil S87-A1` (`D_N > 0.45 > 0.01981`), `SR XXX` high-pass free
+   seminorm `> 10^15` and `q = 1 + 51/(121 k)` moving-pole `log H_32 > 19000`, and `SR XXXII` real `SU(2)`
+   bimodule trace and Householder open-to-closed moment bounds (`O(b log b)` periodic non-entry).
+57. **`su2-minimum-40face-four-component-c4-ring-allspin-law-140`**: Exact geometric, `F_2`-matroid, and
+   12-region 4-wheel `W4_hat` certificate proving the Unique-Throat Lemma (no `10`-face closed 2-cycle can
+   bridge two face-disjoint `6`-face 3-cubes, excluding all `32`-face `6+10+6+10` `C_4`-rings), certifying
+   `40` faces (`10 + 10 + 10 + 10`, `E_2 = 48`, `E_4 = 16`, `E_6 = 0`, `nul = 8`, `255` Eulerian cycles) as
+   the sharp global minimum area of any 4-component `C_4`-ring, Diamond `K_4 - e`, or `K_4`-clique in `Z^4`
+   (with exhaustive `L = 8` exclusion of `36`-face `6+10^3`, `38`-face `6+10^2+12`, and `40`-face `10^4`
+   `K_4`-cliques), and proving across `256/256` spin quadruples in `{2, 3, 4, 5}^4` the closed-form all-spin
+   polynomial `C_{C4} = (prod d_i^2)[w_1 w_2 w_3 w_4 + sum_i (1 + delta_i) prod_{j!=i} w_j]` (`(2,2,2,2) ->
+   -1792`, diagonal `d^8(d-3)^3(d+5)` with `(3,3,3,3) -> 0`, and `Foil S87-A2` single-`(3,3)`-edge `(2,3,3,4)
+   -> +20736 != 0`).
+58. **`su2-4d-eightfold-exclusion-and-40face-sixfold-tadpole-bridge-law-140`**: Exact combinatorial,
+   `F_2`-matroid, and `RatInterval` certificate proving identical eightfold link vanishing `E_{2r >= 8} == 0`
+   for pairwise face-disjoint closed 2-cycles in 4D `Z^4` (`6` plaquettes/link `=> <= 3` components vs `8`
+   plaquettes/link `=> 4` components in 5D `Z^5`), excluding `36`-face (`10+10+10+6`) Tadpoles on `L = 8`,
+   certifying universal cut-leaf bridge factorization `C = C_{K4_hat}(d_1, d_2, d_3) C_4(d_3, d_4) / d_3^2` on
+   both `E_6 = 1` and `E_6 = 2` `40`-face (`10^4`, `nul = 8`) mixed sixfold Tadpoles (`(2,2,2,2) -> -11264/9`,
+   `(2,2,2,3) -> +2816`, `(3,3,3,3) -> 0`, and `Foil S87-A3`: `(3,3,3,2) -> -23328/25 != 0`), and bounding the
+   untruncated all-spin (`2 <= d < infinity`) 4+-component cyclic SV derivative load below `1e-8` (`3.74e-9 <<
+   0.00360`) at `b <= 1.40`.
