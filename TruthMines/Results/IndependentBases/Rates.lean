@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.Place.PowerLimit
 public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Local exponential growth rates
@@ -17,6 +18,8 @@ noncomputable section
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.IndependentBases
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
@@ -34,7 +37,7 @@ theorem rate_limit (v : Place K) (hx : Moderate x) :
   let C := B / v.weight
   have hh : ∀ᶠ n in along, f n ∈ Set.Icc (-C) C := by
     filter_upwards [h,scale_tendsto.eventually (eventually_gt_atTop 0)] with n hn hn'
-    obtain ⟨h₁,h₂⟩ := BetaExpansions.localSize_height v (x n)
+    obtain ⟨h₁,h₂⟩ := TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height v (x n)
     rw [Set.mem_Icc, ← abs_le, show f n = _ / (n : ℝ) from rfl, abs_div, abs_of_pos hn',
       div_le_iff₀ hn', show C = _ from rfl, div_mul_eq_mul_div, le_div_iff₀' v.weight_pos,
       ← abs_of_pos v.weight_pos, ← abs_mul, abs_le]

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Window
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Realizing the windows by finite expansions
@@ -15,6 +16,8 @@ at all sufficiently large depths.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

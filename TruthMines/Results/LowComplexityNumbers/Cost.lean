@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.IndependentBases.Rates
 public import TruthMines.Results.Cobham.Tables
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Local cost of changing bases in a shifted table
@@ -17,6 +18,8 @@ noncomputable section
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.LowComplexityNumbers
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
@@ -68,7 +71,7 @@ private theorem strip (w : Place K) {a : J → A} {y t : J → ℕ → K}
   have hz := hn' j
   rw [he,Pi.mul_apply] at hz ⊢
   rw [localSize_mul w (left_ne_zero_of_mul hz) ((ht j).2.1 _),add_sub_cancel_right]
-  exact (abs_le.mpr (BetaExpansions.localSize_height ..)).trans (hn _)
+  exact (abs_le.mpr (TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height ..)).trans (hn _)
 
 private theorem local_rate (w : Place K) {t : J → ℕ → K} (ht : ∀ i, t i ∈ shifts K) :
     Tendsto (fun n => (∑ j, localSize w (t j n)) / n) along

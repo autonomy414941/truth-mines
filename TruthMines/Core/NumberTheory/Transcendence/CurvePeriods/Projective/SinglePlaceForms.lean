@@ -1,9 +1,10 @@
 module
 
-public import TruthMines.Results.LacunarySeries.Places
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Escape
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Spec
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Descent
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Greedy
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodSubspace
 
 /-!
@@ -19,10 +20,11 @@ only through the contributions from unmarked places.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.LacunarySeries
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 open Filter Real
 open scoped Classical Topology
 
@@ -43,12 +45,18 @@ theorem mem_coeffField {b : Option Nat.Primes} (σ : K →+* closureAt b) (x : K
 
 private theorem update_li {F : Type} [Field F] {a : d → F} {i : d} (h : a i ≠ 0) :
     LinearIndependent F ((1 : Matrix d d F).updateRow i a).row := by
-  have e : ∑ k, a k • (1 : Matrix d d F) k = a := by
-    ext j
-    simp [Finset.sum_apply, Matrix.one_apply]
-  have hd := Matrix.det_updateRow_sum (1 : Matrix d d F) i a
-  rw [e, Matrix.det_one, smul_eq_mul, mul_one] at hd
-  rwa [Matrix.linearIndependent_row_iff_isUnit, Matrix.isUnit_iff_isUnit_det, hd, isUnit_iff_ne_zero]
+  let b := Pi.basisFun F d
+  have hb : b.repr a i ≠ 0 := by simpa [b] using h
+  have hli := Tests.update_li b hb
+  have he : ((1 : Matrix d d F).updateRow i a).row = Function.update (b : d → d → F) i a := by
+    funext j k
+    by_cases hj : j = i
+    · subst j
+      simp [Matrix.row_apply, Matrix.updateRow_self]
+    · simp [Matrix.row_apply, Matrix.updateRow_ne hj, Function.update_of_ne hj,
+        b, Pi.basisFun_apply, Pi.single_apply, Matrix.one_apply, eq_comm]
+  rw [he]
+  exact hli
 
 /-- At `w`, replace all the coordinate tests at once. -/
 private def tests (w : S) (F : (d → K) → d → ℝ) (v : S) (x : d → K) (j : d) :=
@@ -122,7 +130,7 @@ private theorem log_tests (w : S) {x : d → K} (hx : x ≠ 0) (hxj : ∀ j, x j
     by_cases hv : v = w
     · subst v
       simp [tests, e]
-    · simp [tests, hv, vector]
+    · simp [tests, hv, vector, localSize]
   rw [log_prod hm]
   simp_rw [fun v => log_prod (Finset.prod_ne_zero_iff.mp (hm v (Finset.mem_univ v))), he,
     Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const,
@@ -198,7 +206,7 @@ theorem matrix_forms [Nonempty d] {l : Filter ℕ} {x : ℕ → d → K} (hx : E
     refine ⟨fun j => ?_, fun c u _ _ => ?_⟩
     · rw [Subsingleton.elim j i]
       exact mul_pos hne' hn'
-    rw [log_mul hne'.ne' hn'.ne', vector]
+    rw [log_mul hne'.ne' hn'.ne', vector, localSize]
     have hh : 0 ≤ (Fintype.card d : ℝ) * (∑ k, height (c k)) :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => height_nonneg _)
     linarith only [(div_le_iff₀' hδ).mp ht', hh, height_nonneg (c (a i))]
@@ -246,7 +254,7 @@ theorem one_form {l : Filter ℕ} {x : ℕ → d → K} (hx : Escapes K x l)
   · simp only [id_eq, A, Matrix.row_apply, Matrix.updateRow_self] at h
     linarith only [h]
   · intro j _ hj
-    simp [A, Matrix.updateRow_ne hj, Matrix.one_apply, hσ, vector]
+    simp [A, Matrix.updateRow_ne hj, Matrix.one_apply, hσ, vector, localSize]
   · simp
 
-end TruthMines.LacunarySeries
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms

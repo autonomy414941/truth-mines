@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Divisors
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # The product formula on growth rates
@@ -16,10 +17,12 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 def infinity (S : Marks ℚ) : S := ⟨realPlace,trivial⟩
 
@@ -38,7 +41,7 @@ variable [Sampling] {x y : ℕ → ℚ}
 theorem marked_limit (S : Marks ℚ) (hx : Moderate x) :
     Tendsto (fun n => (∑ v, vector S (x n) v) / n) along
       (𝓝 (∑ v : S, rate v.val x)) := by
-  simp only [Finset.sum_div,vector,Place.rat_weight,one_mul]
+  simp only [Finset.sum_div,vector,localSize,Place.rat_weight,one_mul]
   exact tendsto_finsetSum _ fun v _ => rate_limit _ hx
 
 private theorem sum_rates {S : Marks ℚ} (hx : Moderate x) (h : ∀ n, Supported S (x n)) :

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BetaExpansions.Powers
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Comparing restrictions at two places
@@ -18,6 +19,8 @@ noncomputable section
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.BetaExpansions
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical

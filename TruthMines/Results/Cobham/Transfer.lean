@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.Cobham.Precision
 public import TruthMines.Results.Cobham.Tables
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # Projecting a prospective period relation
@@ -33,7 +34,7 @@ def embed (s : ℕ → K) (n : ℕ) := algebraMap K ℂ (s n)
 
 omit [Sampling] in
 theorem map_period (c : K) : algebraMap K ℂ c ∈ PeriodComplex :=
-  LacunarySeries.mem_coeffField (b := none) (algebraMap K ℂ) c
+  TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms.mem_coeffField (b := none) (algebraMap K ℂ) c
 
 namespace Table
 

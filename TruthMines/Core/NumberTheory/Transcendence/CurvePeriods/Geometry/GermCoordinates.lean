@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Results.LacunarySeries.Subspace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Escape
 public import Mathlib.Order.Filter.Ultrafilter.Basic
-import Mathlib.Order.Filter.Germ.Basic
+public import Mathlib.Order.Filter.Germ.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -16,7 +16,7 @@ of any finite list of proper linear subspaces.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.LacunarySeries
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.GermCoordinates
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods
@@ -25,7 +25,7 @@ open scoped Classical Topology
 
 variable {K : Type} [Field K] {d : Type} [Fintype d]
 
-private theorem escape_germs {l : Ultrafilter ℕ} (x : ℕ → d → K)
+theorem escape_germs {l : Ultrafilter ℕ} (x : ℕ → d → K)
     (hx : LinearIndependent K (fun j => (Germ.coeRingHom l.toFilter) (fun n => x n j))) :
     Escapes K x l.toFilter := by
   intro W hW
@@ -67,4 +67,4 @@ theorem coordinates (l : Ultrafilter ℕ) (x : ℕ → d → K) :
   filter_upwards [Germ.coe_eq.mp he] with n hn
   simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hn
 
-end TruthMines.LacunarySeries
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.GermCoordinates

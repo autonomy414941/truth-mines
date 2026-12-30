@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Statement
 public import TruthMines.Results.LacunarySeries.Resonance.Local
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Balance at every Taylor order
@@ -15,6 +16,8 @@ label. Apply the lifting a second time to obtain all orders.
 noncomputable section
 
 namespace TruthMines.LacunarySeries.Resonance
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real

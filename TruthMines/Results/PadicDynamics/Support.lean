@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Comparing supports at two places
@@ -19,6 +20,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.PadicDynamics
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
@@ -145,7 +148,7 @@ theorem match_gap (hb : b ∈ coeff K) (v w : Place K) (x y : ℕ → K) :
       have hR : v.weight * R = H + 2 := mul_div_cancel₀ _ v.weight_pos.ne'
       specialize hn hl'.1
       rw [hR] at hn
-      linarith only [hn, hl'.2, hi'', (BetaExpansions.localSize_height v (u i n)).1,
+      linarith only [hn, hl'.2, hi'', (TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height v (u i n)).1,
         (Nat.cast_pos (α := ℝ)).mpr hp]
     · exact hi'
   rw [mul_sub] at hd

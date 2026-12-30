@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Resonance.LinearExpansion
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Directions of series with polynomial weights
@@ -14,6 +15,8 @@ polynomial evaluated at the actual exponent.
 noncomputable section
 
 namespace TruthMines.LacunarySeries.Resonance
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real

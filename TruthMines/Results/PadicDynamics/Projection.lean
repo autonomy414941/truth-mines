@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Projecting a multiplication table
@@ -17,6 +18,8 @@ noncomputable section
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.PadicDynamics
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
@@ -83,7 +86,7 @@ theorem projected_restrictions_on (v : Place K) (hx : FreeOn S x) (hc : ∀ a, c
       (Finset.single_le_sum (f := fun i => height (x i n)) (fun _ _ => height_nonneg _)
         (Finset.mem_univ _)) hh'
     rw [localSize_mul v (left_ne_zero_of_mul hne) (right_ne_zero_of_mul hne)] at hl
-    linarith only [hl,hj',(BetaExpansions.localSize_height v (x (T.a j) n)).1]
+    linarith only [hl,hj',(TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height v (x (T.a j) n)).1]
 
 theorem projected_restrictions (v : Place K) (hx : Free x) (hc : ∀ a, c a ∈ coeff K)
     (T : ProductTable x c) (a : A) {R H : ℝ} (hl : ¬ Tiny v R (c a))

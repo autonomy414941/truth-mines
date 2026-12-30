@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.PadicDynamics.Projection
 import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
 import TruthMines.Core.NumberTheory.Transcendence.Shared.PrecisionBounds
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Uniform accuracy of coefficient extraction
@@ -19,6 +20,8 @@ noncomputable section
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.PadicDynamics
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith Cobham Filter Real
 open Core.LinearAlgebra.ThresholdBasis (rows row_selection)

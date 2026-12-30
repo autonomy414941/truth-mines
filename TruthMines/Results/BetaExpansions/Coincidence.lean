@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BetaExpansions.Heights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Equal blocks force equal remainders
@@ -14,6 +15,8 @@ public section
 noncomputable section
 
 namespace TruthMines.BetaExpansions
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter Real
 open scoped Classical

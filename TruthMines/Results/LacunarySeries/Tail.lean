@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Growth
 public import TruthMines.Results.LacunarySeries.Decay
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Exponential approximation of the series by truncation
@@ -15,6 +16,8 @@ geometric decay in the exponent at points inside the unit disc.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

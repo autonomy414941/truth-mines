@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Series
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Symbols of Euler derivatives on and off the distinguished ray
@@ -14,6 +15,8 @@ field. Off that ray the entire summand dies under reduction.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods
