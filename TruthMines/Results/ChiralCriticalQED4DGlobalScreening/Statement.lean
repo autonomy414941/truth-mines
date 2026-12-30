@@ -9,14 +9,14 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.InfiniteLattice
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
 
 /-!
-# Chiral-Critical External-Field Gaussian Domination, Sharp Factor-`1` Field-Strength Covariance Domination, All-Coupling Rescaled-Maxwell Non-Degeneracy, and Sub-Gaussian `ℤ⁴` Osterwalder–Schrader Plaquette Measures in Lattice QED₄
+# Chiral-Critical External-Field Gaussian Domination, Sharp Factor-`1` Field-Strength Covariance Domination, All-Coupling Maxwell-Energy Non-Degeneracy, and Sub-Gaussian `ℤ⁴` Osterwalder–Schrader Plaquette Measures in Lattice QED₄
 
 Formal statements for four-dimensional non-compact Abelian lattice Quantum Electrodynamics on
 periodic four-tori `Site4D L` (`L μ = 4 * K μ`, `K μ ≥ 1`) and for subsequential
 fixed-lattice-spacing field-strength Borel probability measures on `SiteZ4 = ℤ⁴` across the
 **unrestricted** chiral-critical bare parameter domains of both canonical fermion regularizations —
-`2 Nf`-flavor Wilson-Dirac QED for all `(κ, e₀) ∈ ℝ × (0, ∞)` (covering the entire chiral critical
-curve `κ = κ_c(e₀) ∈ [1 / 8, 1 / 4]` and supercritical region) and `Nf`-species Kogut–Susskind
+`2 Nf`-flavor Wilson-Dirac QED for all `(κ, e₀) ∈ ℝ × (0, ∞)` (including any chiral-critical hopping
+parameter; no location of a critical curve is assumed or established) and `Nf`-species Kogut–Susskind
 staggered QED for all `(m₀, e₀) ∈ [0, ∞) × (0, ∞)` (explicitly including the exact massless chiral
 limit `m₀ = 0` and single species `Nf = 1`) — advancing M. Lüscher, *Charge screening and an upper
 bound on the renormalized charge in lattice QED*, Nucl. Phys. B **341** (1990), 341–357
@@ -28,7 +28,7 @@ of Constructive Quantum Field Theory and Statistical Mechanics*, Lecture Notes i
 Problems `OQP QF3`:
 
 1. **External-field partition Gaussian domination, Polyakov-averaged diamagnetic inequality,
-   explicit Haar/Hadamard partition bounds, rescaled-Maxwell monotonicity and all-coupling
+   explicit Haar/Hadamard partition bounds and all-coupling Maxwell-energy
    non-degeneracy, sub-Gaussian free-Maxwell Laplace generating-functional domination, and sharp
    factor-`1` global `6|Λ|`-dimensional plaquette covariance domination (`L μ = 4 * K μ`,
    `K μ ≥ 1`):** Without infinite-volume measure, `<∂^* A(x) O>` clustering, or compact-radius-`N`
@@ -38,8 +38,7 @@ Problems `OQP QF3`:
    Polyakov-averaged diamagnetic inequality `W_{zm,L}(h) ≤ W_{zm,L}(0)` for every background gauge
    field `h`; bare-charge partition-ratio monotonicity
    `0 < Z_{Haar,L} ≤ R_L(e₂) ≤ R_L(e₁) ≤ W_{zm,L}(0)` with explicit top-winding/Rossi–Wolff Haar
-   lower bounds and Hadamard upper bounds; rescaled-Maxwell monotonicity
-   `e₁² Z̄_{3,L}(e₁) ≤ e₂² Z̄_{3,L}(e₂)` (`0 < e₁ ≤ e₂`) and **all-coupling (`∀ e₀ ∈ (0, ∞)`),
+   lower bounds and Hadamard upper bounds; **all-coupling (`∀ e₀ ∈ (0, ∞)`),
    all-mass/hopping (`∀ κ ∈ ℝ`, `∀ m₀ ≥ 0`) volume-uniform non-degeneracy**
    `exp(-1 - C_{F,L}) ≤ Z̄_{3,L}(e₀) ≤ 1` on the Brillouin-zone-averaged Maxwell energy ratio;
    exact sub-Gaussian free-Maxwell Laplace generating-functional domination
@@ -69,7 +68,7 @@ Problems `OQP QF3`:
    4-momentum `0 < |q̂|²`, and — across the subcritical massive Wilson domain `|κ_n| ≤ κ_max < 1 / 8`
    and all positive-mass staggered domains `0 < m_min ≤ m_{0,n}` on arbitrary anisotropic tori —
    **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér
-   lower bounds, and quantitative Dyson–Schwinger–Stein Fourier/Laplace generating-functional
+   lower bounds, and quantitative Dyson–Schwinger–Stein cosine/Laplace generating-functional
    Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf (1 + c_F e_max²)⁻¹`
    with Frobenius–Parseval constants `c_W = O(κ_max² (1 - 8 κ_max)⁻⁴)` and
    `c_stag = 24 (m_min + 8)² m_min⁻⁴ Nf = O(m_min⁻²)` as `m_min → +∞`, yielding a momentum-uniform
@@ -265,8 +264,7 @@ def wilsonMaxwellEnergyRatio (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (nf : �
 
 /-- All-coupling (`∀ e₀ > 0`) and all-hopping (`∀ κ ∈ ℝ`) strictly positive lower bound on
 `wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀`, obtained via free-Maxwell MGF Jensen comparison
-against the universal Hadamard-to-Haar ratio bound `(1 + 8|κ|)^{8 Nf |Λ|} / Z_{Haar,L} ≤ 18^{8 Nf |Λ|}`
-(or via rescaled-Maxwell monotonicity `e₁² Z̄_{3,L}(e₁) ≤ e₂² Z̄_{3,L}(e₂)`). -/
+against the universal Hadamard-to-Haar ratio bound `(1 + 8|κ|)^{8 Nf |Λ|} / Z_{Haar,L} ≤ 18^{8 Nf |Λ|}`. -/
 def wilsonUniformMaxwellRatioLowerBound (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (Nf : ℕ) : ℝ :=
   Real.exp
     (-1 - ((16 * Real.log 18) / 3 : ℝ) *
@@ -369,8 +367,7 @@ def staggeredMaxwellEnergyRatio (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (Nf 
 /-- All-coupling (`∀ e₀ > 0`) and all-nonnegative-mass (`∀ m₀ ≥ 0`, including `m₀ = 0`, `Nf = 1`)
 strictly positive lower bound on `staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀`, obtained via
 free-Maxwell MGF Jensen comparison against the Rossi–Wolff / Hadamard ratio bound
-`(m₀² + 4)^{Nf (|Λ| / 2)} / Z_{Haar,L} ≤ 4^{Nf |Λ|}` (or via rescaled-Maxwell monotonicity
-`e₁² Z̄_{3,L}(e₁) ≤ e₂² Z̄_{3,L}(e₂)`). -/
+`(m₀² + 4)^{Nf (|Λ| / 2)} / Z_{Haar,L} ≤ 4^{Nf |Λ|}`. -/
 def staggeredUniformMaxwellRatioLowerBound (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (Nf : ℕ) : ℝ :=
   Real.exp
     (-1 - ((4 * Real.log 2) / 3 : ℝ) *
@@ -600,7 +597,7 @@ with its translation-invariant two-point Schwinger kernel `S_inf` satisfying:
   nonzero lattice 4-momentum `0 < brillouinMomentumSq q`, and (unconditionally on arbitrary
   anisotropic torus sequences under massive subcritical/positive-mass hypotheses `z3_ir_valid`)
   **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér lower
-  bounds, and quantitative Dyson–Schwinger–Stein characteristic & Laplace generating-functional
+  bounds, and quantitative Dyson–Schwinger–Stein cosine & Laplace generating-functional
   Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir`, forcing exact
   Gaussian free-Maxwell generating functionals whenever admissible `z3_ir` values approach `1` —
   under subcritical massive weak-charge limits `e_{0,n} → 0⁺` with `|κ_n| ≤ κ_max < 1 / 8` or
@@ -698,11 +695,11 @@ def IsInfiniteVolumePlaquetteMeasureLimit (L : ℕ → Fin 4 → ℕ) (e₀ : �
       0 ≤ (∫ F, (star (Φ (reflectPlaquetteConfigZ4 α F)) * Φ F).re ∂μ_inf) ∧
       (∫ F, (star (Φ (reflectPlaquetteConfigZ4 α F)) * Φ F).im ∂μ_inf) = 0)
 
-/-- Assumption-free all-coupling (`∀ e₀ > 0`) and all-hopping (`∀ κ ∈ ℝ`, covering the entire chiral
-critical curve `κ = κ_c(e₀) ∈ [1 / 8, 1 / 4]` and supercritical regime) external-field partition
+/-- Assumption-free all-coupling (`∀ e₀ > 0`) and all-hopping (`∀ κ ∈ ℝ`, including any critical or
+supercritical hopping parameter without assuming a critical curve) external-field partition
 Gaussian domination, Polyakov-averaged diamagnetic inequality, bare-charge partition-ratio
 monotonicity with explicit top-winding/Neumann Haar lower bounds and Hadamard upper bounds,
-rescaled-Maxwell monotonicity and all-coupling Maxwell-energy non-degeneracy, exact sub-Gaussian
+all-coupling Maxwell-energy non-degeneracy, exact sub-Gaussian
 free-Maxwell Laplace generating-functional domination, **sharp factor-`1` global `6|Λ|`-dimensional
 field-strength covariance domination** (`Cov_{QED,L}(F) ⪯ Cov_{free,L}(F)`), uniform
 single-plaquette variance lower bounds, isotropic hypercubic `S₄` symmetry, finite-torus non-linear
@@ -744,9 +741,7 @@ def Claim.wilson_chiral_critical_global_screening_and_infinite_volume : Prop :=
           wilsonPartitionRatio L (2 * Nf) κ e₂ ξ₀ ≤
             wilsonPartitionRatio L (2 * Nf) κ e₁ ξ₀ ∧
           wilsonPartitionRatio L (2 * Nf) κ e₁ ξ₀ ≤
-            wilsonZeroModeAverage L (2 * Nf) κ ∧
-          e₁ ^ 2 * wilsonMaxwellEnergyRatio L (2 * Nf) κ e₁ ξ₀ ≤
-            e₂ ^ 2 * wilsonMaxwellEnergyRatio L (2 * Nf) κ e₂ ξ₀) ∧
+            wilsonZeroModeAverage L (2 * Nf) κ) ∧
         (wilsonUniformMaxwellRatioLowerBound L Nf ≤
             wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀ ∧
           wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀ ≤ 1) ∧
@@ -814,7 +809,7 @@ def Claim.wilson_chiral_critical_global_screening_and_infinite_volume : Prop :=
 including the exact massless chiral limit `m₀ = 0` and single staggered species `Nf = 1`)
 external-field partition Gaussian domination, Polyakov-averaged diamagnetic inequality, bare-charge
 partition-ratio monotonicity with explicit Rossi–Wolff monomer-dimer Haar lower bounds and Hadamard
-upper bounds, rescaled-Maxwell monotonicity and all-coupling Maxwell-energy non-degeneracy, exact
+upper bounds, all-coupling Maxwell-energy non-degeneracy, exact
 sub-Gaussian free-Maxwell Laplace generating-functional domination, **sharp factor-`1` global
 `6|Λ|`-dimensional field-strength covariance domination** (`Cov_{QED,L}(F) ⪯ Cov_{free,L}(F)`),
 uniform single-plaquette variance lower bounds, isotropic hypercubic `S₄` symmetry, finite-torus
@@ -854,9 +849,7 @@ def Claim.staggered_chiral_limit_global_screening_and_infinite_volume : Prop :=
           staggeredPartitionRatio L Nf m₀ e₂ ξ₀ ≤
             staggeredPartitionRatio L Nf m₀ e₁ ξ₀ ∧
           staggeredPartitionRatio L Nf m₀ e₁ ξ₀ ≤
-            staggeredZeroModeAverage L Nf m₀ ∧
-          e₁ ^ 2 * staggeredMaxwellEnergyRatio L Nf m₀ e₁ ξ₀ ≤
-            e₂ ^ 2 * staggeredMaxwellEnergyRatio L Nf m₀ e₂ ξ₀) ∧
+            staggeredZeroModeAverage L Nf m₀) ∧
         (staggeredUniformMaxwellRatioLowerBound L Nf ≤
             staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀ ∧
           staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀ ≤ 1) ∧

@@ -3,7 +3,8 @@ module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.ActualMomentumScreening
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.ModelFiniteLawFacts
-public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.ActualRescaledEnergy
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.FiniteScreeningTheorems
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.FiniteChargeSandwich
 
 /-! # Finite-volume conjunction assembly
 
@@ -132,8 +133,7 @@ theorem wilsonFiniteAssembly
       wilsonCompactHaarPartition_subcritical_lower Nf κ,wilsonZeroModeAverage_upper Nf κ⟩,
     (fun e₁ e₂ he₁ he12 ↦ ⟨wilsonCompactHaarPartition_positive hs Nf κ,
       wilsonCompactHaarPartition_le_ratio K hK hL Nf κ e₂ ξ (he₁.trans_le he12) hξ,
-      hOrder.1 e₁ e₂ he₁ he12,hOrder.2.1 e₁ he₁,
-      wilsonRescaledEnergyRatio_monotone K hK hL Nf κ ξ hξ e₁ e₂ he₁ he12⟩),
+      hOrder.1 e₁ e₂ he₁ he12,hOrder.2.1 e₁ he₁⟩),
     ⟨hEnergy.1,hEnergy.2.1⟩,
     (fun f ↦ ⟨(wilsonFieldStrength_domination_actual K hK hL Nf κ e₀ ξ he hξ f).1,
       freeMaxwell_fieldStrength_mgf e₀ ξ he hξ f⟩),
@@ -250,8 +250,7 @@ theorem staggeredFiniteAssembly
       staggeredZeroModeAverage_upper hs hEven Nf m hm⟩,
     (fun e₁ e₂ he₁ he12 ↦ ⟨staggeredCompactHaarPartition_positive hs hEven Nf hNf m hm,
       staggeredCompactHaarPartition_le_ratio K hK hL Nf m e₂ ξ hm (he₁.trans_le he12) hξ,
-      hOrder.1 e₁ e₂ he₁ he12,hOrder.2.1 e₁ he₁,
-      staggeredRescaledEnergyRatio_monotone K hK hL Nf hNf m ξ hm hξ e₁ e₂ he₁ he12⟩),
+      hOrder.1 e₁ e₂ he₁ he12,hOrder.2.1 e₁ he₁⟩),
     ⟨hEnergy.1,hEnergy.2.1⟩,
     (fun f ↦ (staggeredFieldStrength_domination_actual K hK hL Nf m e₀ ξ hm he hξ f).1),
     (fun f ↦ (staggeredFieldStrength_domination_actual K hK hL Nf m e₀ ξ hm he hξ f).2),

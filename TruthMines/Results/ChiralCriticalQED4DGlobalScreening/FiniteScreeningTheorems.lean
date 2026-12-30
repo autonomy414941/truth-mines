@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.FiniteFieldStrengthDomination
-public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.RescaledEnergyMonotonicity
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.FiniteModelEnergyBounds
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.PeriodicFiberVariance
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.PlaquetteMoments
 
