@@ -968,7 +968,7 @@ private lemma exists_rescaled_zeta_factor_bounds (K : ℝ) (hK : 1 ≤ K) :
       rw [hs_eq, h0, add_zero]
     have hmul_eq : (ε : ℂ) * riemannZeta s =
         riemannZeta₁ (1 + z) / (1 - Complex.I * ((m * u : ℝ) : ℂ)) := by
-      rw [hs_eq, ((riemannZeta_eq_inv_sub_mul (by rw [← hs_eq]; exact hs_ne)).trans inv_mul_eq_div)]
+      rw [hs_eq, ((riemannZeta_eq_inv_sub_mul (by rw [← hs_eq]; exact hs_ne)).trans (inv_mul_eq_div _ _))]
       have hsub : 1 + z - 1 = (ε : ℂ) * (1 - Complex.I * ((m * u : ℝ) : ℂ)) := by
         dsimp [z]; ring
       rw [hsub]
@@ -1091,7 +1091,7 @@ private lemma tendsto_rescaled_symZetaVerticalProd (k : ℕ) (u : ℝ) :
       dsimp [s, a]; push_cast; ring
     change (ε : ℂ) * riemannZeta s =
       riemannZeta₁ (1 + (ε : ℂ) * (1 - Complex.I * (a : ℂ))) / (1 - Complex.I * (a : ℂ))
-    rw [((riemannZeta_eq_inv_sub_mul hs_ne).trans inv_mul_eq_div), hs_eq]
+    rw [((riemannZeta_eq_inv_sub_mul hs_ne).trans (inv_mul_eq_div _ _)), hs_eq]
     have hden_ne : (1 : ℂ) - Complex.I * (a : ℂ) ≠ 0 := by
       intro h0
       have hre := congrArg Complex.re h0
@@ -1525,7 +1525,7 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
             rw [← him]; exact Complex.abs_im_le_norm z
           have harg_eq : (1 : ℂ) + (ε : ℂ) - Complex.I * ((2 * t : ℝ) : ℂ) = 1 + z := by
             dsimp [z]; ring
-          rw [harg_eq, ((riemannZeta_eq_inv_sub_mul hne).trans inv_mul_eq_div), add_sub_cancel_left, norm_div]
+          rw [harg_eq, ((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _)), add_sub_cancel_left, norm_div]
           exact div_le_div₀ (by positivity) (hM₂ z hznorm).1
             (mul_pos two_pos (abs_pos.mpr ht0)) hden
         have hz_plus : ‖riemannZeta (1 + (ε : ℂ) + Complex.I * ((2 * t : ℝ) : ℂ))‖ ≤ M₂ / (2 * |t|) := by
@@ -1544,7 +1544,7 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
             rw [← him]; exact Complex.abs_im_le_norm z
           have harg_eq : (1 : ℂ) + (ε : ℂ) + Complex.I * ((2 * t : ℝ) : ℂ) = 1 + z := by
             dsimp [z]; ring
-          rw [harg_eq, ((riemannZeta_eq_inv_sub_mul hne).trans inv_mul_eq_div), add_sub_cancel_left, norm_div]
+          rw [harg_eq, ((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _)), add_sub_cancel_left, norm_div]
           exact div_le_div₀ (by positivity) (hM₂ z hznorm).1
             (mul_pos two_pos (abs_pos.mpr ht0)) hden
         have ht2_pos : 0 < t ^ 2 := sq_pos_of_ne_zero ht0

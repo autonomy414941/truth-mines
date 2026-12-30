@@ -460,7 +460,7 @@ theorem riemannZeta_eq_trapezoid_one {s : ℂ} (hs : -1 < s.re) (hne : s ≠ 1) 
     riemannZeta s =
       (1 : ℂ) / (s - 1) + (1 : ℂ) / 2 +
         (s * (s + 1) / 2) * ∑' n : ℕ, trapezoidTerm n s := by
-  rw [((riemannZeta_eq_inv_sub_mul hne).trans inv_mul_eq_div), riemannZeta₁_eq_trapezoid hs]
+  rw [((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _)), riemannZeta₁_eq_trapezoid hs]
   have hsub : s - 1 ≠ 0 := sub_ne_zero.mpr hne
   field_simp [hsub]
 

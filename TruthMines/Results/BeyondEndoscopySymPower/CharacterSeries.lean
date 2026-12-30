@@ -1622,7 +1622,7 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
         rw [hterm_eq]
       rw [hlseries_eq, LSeries_convolution' h1_sum hG_sum, LSeries_one_eq_riemannZeta hs]
       dsimp [F_unip, num, G]
-      rw [((riemannZeta_eq_inv_sub_mul hs_ne1).trans inv_mul_eq_div)]
+      rw [((riemannZeta_eq_inv_sub_mul hs_ne1).trans (inv_mul_eq_div _ _))]
       ring
   · have heven_false : ¬ Even k := Nat.not_even_iff_odd.mpr hodd
     have hsum_real : ∀ σ : ℝ, (1 : ℝ) / 2 < σ →

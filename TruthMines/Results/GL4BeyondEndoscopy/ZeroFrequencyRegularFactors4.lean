@@ -54,8 +54,8 @@ theorem zeroFreqZeta_regularZero4 (p k : ℕ) (s : ℂ) (hs : s≠0)
   have hn₃ : 1+3*s≠1 := by intro h; apply hs; linear_combination h/3
   unfold zeroFreqZetaSeries4 zeroFreqRegZero4
   rw [add_comm s 1,add_comm (2*s) 1,add_comm (3*s) 1,
-    ((riemannZeta_eq_inv_sub_mul hn₁).trans inv_mul_eq_div),((riemannZeta_eq_inv_sub_mul hn₂).trans inv_mul_eq_div),
-    ((riemannZeta_eq_inv_sub_mul hn₃).trans inv_mul_eq_div)]
+    ((riemannZeta_eq_inv_sub_mul hn₁).trans (inv_mul_eq_div _ _)),((riemannZeta_eq_inv_sub_mul hn₂).trans (inv_mul_eq_div _ _)),
+    ((riemannZeta_eq_inv_sub_mul hn₃).trans (inv_mul_eq_div _ _))]
   simp only [add_sub_cancel_left]
   field_simp [hs,h₁,h₂,_h₃]
   ring

@@ -1026,7 +1026,7 @@ lemma meromorphicOn_riemannZeta_affine {c : ℂ} (hc : c ≠ 0) (U : Set ℂ) :
     have hmul : c * (s - 1) = 0 := by linear_combination h
     exact sub_ne_zero.mpr hs ((mul_eq_zero.mp hmul).resolve_left hc)
   dsimp [q]
-  rw [((riemannZeta_eq_inv_sub_mul hne).trans inv_mul_eq_div)]
+  rw [((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _))]
   congr 1; ring
 
 lemma meromorphicOn_riemannZeta (U : Set ℂ) : MeromorphicOn riemannZeta U := by
@@ -1199,7 +1199,7 @@ theorem verticalMellin_eq_shiftedMellinContinuation (k : ℕ) {K : ℂ → ℂ} 
         riemannZeta (s_B - ((symShiftCoeff k j₀ : ℝ) : ℂ) * w) =
           (-(1 / ((symShiftCoeff k j₀ : ℝ) : ℂ))) *
             riemannZeta₁ (s_B - ((symShiftCoeff k j₀ : ℝ) : ℂ) * w) / (w - w_pole j₀) := by
-      rw [((riemannZeta_eq_inv_sub_mul harg_ne1).trans inv_mul_eq_div)]
+      rw [((riemannZeta_eq_inv_sub_mul harg_ne1).trans (inv_mul_eq_div _ _))]
       dsimp [w_pole]
       have hw_sub : w - (s_B - 1) / ((symShiftCoeff k j₀ : ℝ) : ℂ) ≠ 0 :=
         sub_ne_zero.mpr hw_ne
