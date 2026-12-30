@@ -21,15 +21,15 @@ namespace ParityCycle
 variable {n d : ℕ} [NeZero n]
 
 
-private def stage (n d : ℕ) [NeZero n] (j : ℕ) : Word n :=
+@[expose] public def stage (n d : ℕ) [NeZero n] (j : ℕ) : Word n :=
   fun p => if p.1.val < j then paths d (oneSign n) p else 0
 
-private theorem first (d n : ℕ) [NeZero n] : stage n d 0 = paths d (0 : Bits n) := by
+public theorem first (d n : ℕ) [NeZero n] : stage n d 0 = paths d (0 : Bits n) := by
   rw [paths_zero]
   funext p
   simp [stage]
 
-private theorem last (d n : ℕ) [NeZero n] : stage n d n = paths d (oneSign n) := by
+public theorem last (d n : ℕ) [NeZero n] : stage n d n = paths d (oneSign n) := by
   funext p
   simp [stage]
 
@@ -43,14 +43,14 @@ private theorem one_flip (hd : d ≤ n) (i : Fin n) :
   · exact ⟨false,h'⟩
   · exact ⟨true,h'⟩
 
-private theorem row_step {α : Type} [Fintype α] [DecidableEq α]
-    {m k j : ℕ} {F : Word n → Fin m → Op α} {owner : Fin m → ℕ}
-    (hd : d ≤ n) (hf : localSigns F k owner) (hj : j < n) :
-    signStep (F (stage n d j)) (F (stage n d (j+1))) k j owner := by
+public theorem stage_change {j : ℕ} (hd : d ≤ n) (hj : j < n) :
+    let i : Fin n := ⟨j,hj⟩
+    ∃ b, stage n d j (i,b) = 0 ∧ stage n d (j+1) (i,b) = 1 ∧
+      ∀ p, p ≠ (i,b) → stage n d j p = stage n d (j+1) p := by
   let i : Fin n := ⟨j,hj⟩
   obtain ⟨b,hb,ho⟩ := one_flip hd i
-  apply hf _ _ i b
-  · simp [stage,i]
+  refine ⟨b,?_,?_,?_⟩
+  · simp [stage]
   · rw [stage, ite_eq_left (show i.val < j+1 by exact Nat.lt_succ_self j)]
     exact hb
   · rintro ⟨l,c⟩ hne
@@ -63,6 +63,13 @@ private theorem row_step {α : Type} [Fintype α] [DecidableEq α]
       simp [stage,ho]
     · have h : l.val ≠ j := fun hv => he (Fin.ext hv)
       simp only [stage, show l.val < j+1 ↔ l.val < j by omega]
+
+private theorem row_step {α : Type} [Fintype α] [DecidableEq α]
+    {m k j : ℕ} {F : Word n → Fin m → Op α} {owner : Fin m → ℕ}
+    (hd : d ≤ n) (hf : localSigns F k owner) (hj : j < n) :
+    signStep (F (stage n d j)) (F (stage n d (j+1))) k j owner := by
+  obtain ⟨b,h1,h2,h3⟩ := stage_change hd hj
+  exact hf _ _ ⟨j,hj⟩ b h1 h2 h3
 
 end ParityCycle
 
