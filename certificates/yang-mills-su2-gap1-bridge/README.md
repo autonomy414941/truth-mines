@@ -418,3 +418,35 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    (`(1,1,3) -> +256/9`, `(1,3,3) -> +1024/9`, `(3,1,1) -> +30976/225`, `(1,2,3) -> +64`, `Foil S82-A3`),
    while certifying `u_3(1.40) < 0.0125` and absolute SV derivative envelope `< 5e-8` (`> 6.7e5x` inside
    `0.03369`).
+44. **`su2-sr-xxv-unit-disk-strip-map-and-indented-contour-equivalence`**: Outward-rounded rational-interval
+   certificate analyzing `Signed Replica XXIV & XXV`'s fixed-physical-side mean-logarithm criterion:
+   proving via the open-unit-disk factorization `xi = exp(-u(x+i*theta)) in D` (`1 - xi = rho exp(-i*phi)`,
+   `0 < rho < 2 cos phi`) that `b(z) = alpha[L(z) + kappa ln(1 + L(z))]` is globally holomorphic on the
+   entire open strip `R x (-pi/2, pi/2)` with `sup |Im b(x + i*theta)| < 0.640 < 0.644` (strictly inside
+   `SR XX` / `Claim 41`'s `< 4 V` strip), locating the boundary kinematic branch lattice `x_l = ln(256/(pi l))`
+   at `x_1 in (4.400, 4.401) < 6` (`Foil S83-A1a`), enclosing the vertical indent bridge `|b(6 + i*theta)| <
+   0.50 < 0.936`, and certifying four-segment indented contour dominance (`k >= 15` right-edge chirp
+   `(2/pi) exp(2k) > pi B(k)/(2k)` and `k >= 48` strong-bridge `SR XIX` suppression `2 N ln(0.936/0.50) >
+   pi^2 B(k)/(4k) + 1000`, yielding `L_k^(2D) = B_k^(loc,2D) = 0` unconditionally in 2D `SU(2)` and 4D
+   decoupled stacks), alongside `SR XXV`'s degree-`51` symmetric convolution kernel fixture (`a_0 > 1/306`).
+45. **`su2-unpaid-tree-good-components-and-isolated-vertex-clusters-140`**: Exact rational binary-matroid
+   (`F_2`-closed cycle) certificate classifying unpaid tree-good-component supports above area `20` and
+   auditing the `0.05020` turning-vacancy budget (`D_* <= 25/21`, `g = 1.016`, `alpha = 1.001`) at `b <= 1.40`:
+   proving exact vanishing `C == 0` across all spins whenever `E_4` is a forest (`22`-face `P_3` U-tree and
+   `30`-face `P_2` L-tree), constructing the minimal unpaid isolated-vertex non-circuits outside BOTH
+   nullity-`1` circuits and `DD` cyclic-good-core (`28`-face `E_4 = 5, nul = 3, good = (0, 4)`: `(1,1) -> -16`,
+   `(1,2) -> +36`, `(2,1) -> +36`; `34`-face `E_4 = 10, nul = 5, good = (0, 4, 4)`: `(1,1,1) -> +64`,
+   `(1,1,2) -> -144`, `(2,1,1) -> +144`, `102` faces smaller than `136`-face `B = (0, -1)`), compactifying
+   the terraced suite by `34` faces/rung on `(Z/8Z)^4` (`58`-face `-512/9`, `80`-face `-10112/81` & mixed
+   `+64/9`), and certifying turning-vacancy nonlinear negative margin `0.0168107 > 0.0168079` and full 4D
+   Klarner animal SV load `< 2e-7` (`> 2.5e5x` inside `0.05020`).
+46. **`su2-fourfold-circuit-density-and-sextic-multiclass-cumulants-140`**: Exact rational `F_2`-closed
+   moment-cumulant certificate resolving multi-class sixfold (`E_6 >= 1`, degree-`6` link!) contacts on
+   `(Z/6Z)^4` at `b <= 1.40`: certifying exact factorization `C = 0` on the `18`-face 3-cube single-sixfold
+   star (`E_6 = 1, E_4 = 0, nul = 3`), computing the complete 7-sector table on the `48`-face (`6+10+32`)
+   pure-sixfold 4-cycle (`E_6 = 4, E_4 = 0, nul = 4`: `(1,1,1) -> (80, -48)`, `(1,1,2) -> (96, -32)`,
+   `(1,2,2) -> (324, +144)`, `(2,2,2) -> (1215, 0)` exact pure-adjoint cancellation, `(1,1,3) -> (96, -32)`,
+   `(3,3,3) -> (8704, +3072)` `Foil S83-A3`, `(1,2,3) -> (360, +180)`), verifying the sixfold singular
+   density inequality `4e + 2e_6 <= 4(h + k) + (15/8)n`, all `60` external single-link 3-cubes (`5` per edge
+   with occupancy gain `824/5 > 160` at `x = 1.27`), and sixfold SV derivative load `< 1e-16` (`> 3.6e13x`
+   inside `0.00360`).

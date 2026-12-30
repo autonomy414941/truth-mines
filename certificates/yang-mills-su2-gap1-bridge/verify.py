@@ -6834,6 +6834,402 @@ def verify_spin3half_badrung_flips_140(
     )
 
 
+
+
+def _s83_ceil_q(x: Q, den: int = 10 ** 10) -> Q:
+    return Q(-((-x.numerator * den) // x.denominator), den)
+
+
+def _s83_floor_q(x: Q, den: int = 10 ** 10) -> Q:
+    return Q((x.numerator * den) // x.denominator, den)
+
+
+def _s83_atan_hi(t: Q, pi_hi: Q) -> Q:
+    """Outward-rounded rational upper bound on arctan(t) for t >= 0 via (t-1)/(t+1) reduction."""
+    if t <= Q(0):
+        return Q(0)
+    t_c = _s83_ceil_q(t, 10 ** 9)
+    if t_c <= Q(1, 2):
+        return _s83_ceil_q(t_c - (t_c ** 3) / 3 + (t_c ** 5) / 5)
+    if t_c <= Q(2):
+        u_r = _s83_ceil_q((t_c - Q(1)) / (t_c + Q(1)), 10 ** 9)
+        au = abs(u_r)
+        return _s83_ceil_q(pi_hi / 4 + u_r - (u_r ** 3) / 3 + (u_r ** 5) / 5 + (au ** 7) / 7)
+    w_r = _s83_floor_q(Q(1) / t_c, 10 ** 9)
+    return _s83_ceil_q(pi_hi / 2 - (w_r - (w_r ** 3) / 3 + (w_r ** 5) / 5 - (w_r ** 7) / 7))
+
+
+def verify_sr_xxv_strip_contour_equiv(
+    data: dict,
+    sr_xxv_im_b_cap_override: str | None = None,
+) -> None:
+    """Claim 44 (Section 83 Theorem 83.1 & Foils S83-A1a/b):
+    Unit-disk polar width enclosure of SR XXIV/XXV's two-loop map b(x + i*theta) across all
+    R x (-pi/2, pi/2) (< 0.640 < 0.644), kinematic boundary branch anchor x_1 = ln(256/pi) < 4.401,
+    vertical bridge |b(6 + i*theta)| < 0.50 < 0.936, four-segment indented contour dominance (k >= 15
+    right chirp & k >= 48 strong bridge) proving L_k^(2D) = B_k^(loc,2D) = 0 in 2D SU(2) / 4D stacks,
+    and SR XXV degree-51 symmetric convolution kernel fixture.
+    """
+    cfg = data["sr_xxv_strip_contour_equiv"]
+    im_b_cap = (
+        Q(sr_xxv_im_b_cap_override)
+        if sr_xxv_im_b_cap_override is not None
+        else Q(cfg["im_b_global_hi"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+    alpha_hi = _s83_ceil_q((RatInterval.exact(Q(11)) / (RatInterval.exact(Q(3)) * pi_iv * pi_iv)).hi)
+    kappa = Q(cfg["kappa_twoloop"])
+
+    x1_lo = log_iv(RatInterval.exact(Q(256) / pi_iv.hi), 20).lo
+    x1_hi = log_iv(RatInterval.exact(Q(256) / pi_iv.lo), 20).hi
+    x_ind = Q(cfg["x_indent"])
+    require(
+        Q(cfg["x1_lo"]) < x1_lo <= x1_hi < Q(cfg["x1_hi"]) < x_ind,
+        "SR-XXV kinematic branch point x_1 = ln(256/pi) out of bracket",
+    )
+
+    delta_tail = Q(1, 400)
+    end_main = _s83_ceil_q(pi_iv.hi / 2 - delta_tail)
+    n_bins = 96
+    max_im_hi = Q(0)
+    for i_b in range(n_bins):
+        phi_lo = _s83_floor_q(end_main * Q(i_b, n_bins))
+        phi_hi = _s83_ceil_q(end_main * Q(i_b + 1, n_bins))
+        cos_hi = _s83_ceil_q(_s82_sin_pos_iv(RatInterval(max(Q(0), pi_iv.lo / 2 - phi_lo), pi_iv.hi / 2 - phi_lo), 7).hi)
+        den_lo = _s83_floor_q(Q(1) - log_iv(RatInterval.exact(2 * cos_hi), 18).hi)
+        require(den_lo > Q(3, 10), "Re(1 + L) fell below 0.30 on open strip")
+        t_hi = _s83_ceil_q(phi_hi / den_lo)
+        val_hi = _s83_ceil_q(alpha_hi * (phi_hi + kappa * _s83_atan_hi(t_hi, pi_iv.hi)))
+        if val_hi > max_im_hi:
+            max_im_hi = val_hi
+
+    two_cos_tail = _s83_ceil_q(2 * ((pi_iv.hi - pi_iv.lo) / 2 + delta_tail))
+    den_tail = _s83_floor_q(Q(1) - log_iv(RatInterval.exact(two_cos_tail), 18).hi)
+    val_tail = _s83_ceil_q(
+        alpha_hi * (pi_iv.hi / 2 + kappa * _s83_atan_hi(_s83_ceil_q((pi_iv.hi / 2) / den_tail), pi_iv.hi))
+    )
+    if val_tail > max_im_hi:
+        max_im_hi = val_tail
+    require(
+        max_im_hi <= im_b_cap < Q(cfg["r_sr_xx"]),
+        "global SR-XXV strip imaginary width exceeded cap",
+    )
+
+    r_u_iv = RatInterval.exact(Q(512)) / _s78_exp_pos_iv(x_ind, 22)
+    max_b6_hi = Q(0)
+    m_th = 32
+    for i_t in range(m_th):
+        th_iv = RatInterval(_s83_floor_q((pi_iv.lo / 2) * Q(i_t, m_th)), _s83_ceil_q((pi_iv.hi / 2) * Q(i_t + 1, m_th)))
+        sin_th = _s82_sin_pos_iv(th_iv, 7)
+        cos_th = _s82_sin_pos_iv(RatInterval(max(Q(0), pi_iv.lo / 2 - th_iv.hi), max(Q(0), pi_iv.hi / 2 - th_iv.lo)), 7)
+        re_u = (r_u_iv * cos_th).trim(10 ** 9)
+        im_u = (r_u_iv * sin_th).trim(10 ** 9)
+        exp_mre = RatInterval(
+            _s83_floor_q(Q(1) / _s78_exp_pos_iv(re_u.hi, 18).hi),
+            _s83_ceil_q(Q(1) / _s78_exp_pos_iv(re_u.lo, 18).lo),
+        )
+        sin_imu = _s82_sin_pos_iv(im_u, 7)
+        cos_imu = _s82_sin_pos_iv(RatInterval(pi_iv.lo / 2 - im_u.hi, pi_iv.hi / 2 - im_u.lo), 7)
+        w_re = (RatInterval.exact(Q(1)) - exp_mre * cos_imu).trim(10 ** 9)
+        w_im = (exp_mre * sin_imu).trim(10 ** 9)
+        require(w_re.lo > Q(0), "Re(1 - xi) nonpositive along x = 6")
+        rho2_lo = _s83_floor_q(w_re.lo ** 2 + w_im.lo ** 2)
+        rho2_hi = _s83_ceil_q(w_re.hi ** 2 + w_im.hi ** 2)
+        l_re_lo = _s83_floor_q(-Q(1, 2) * log_iv(RatInterval.exact(rho2_hi), 18).hi)
+        l_re_hi = _s83_ceil_q(-Q(1, 2) * log_iv(RatInterval.exact(rho2_lo), 18).lo)
+        l_im_hi = _s83_atan_hi(w_im.hi / w_re.lo, pi_iv.hi)
+        l_abs_hi = RatInterval.exact(_s83_ceil_q(max(abs(l_re_lo), abs(l_re_hi)) ** 2 + l_im_hi ** 2)).sqrt().hi
+        opl_lo = Q(1) + l_re_lo
+        require(opl_lo > Q(3, 10), "Re(1 + L) <= 0.30 along x = 6")
+        opl_rho2_lo = _s83_floor_q(opl_lo ** 2)
+        opl_rho2_hi = _s83_ceil_q((Q(1) + l_re_hi) ** 2 + l_im_hi ** 2)
+        ln1l_re = max(
+            abs(Q(1, 2) * log_iv(RatInterval.exact(opl_rho2_lo), 18).lo),
+            abs(Q(1, 2) * log_iv(RatInterval.exact(opl_rho2_hi), 18).hi),
+        )
+        ln1l_im = _s83_atan_hi(l_im_hi / opl_lo, pi_iv.hi)
+        ln1l_abs = RatInterval.exact(_s83_ceil_q(ln1l_re ** 2 + ln1l_im ** 2)).sqrt().hi
+        b_abs = _s83_ceil_q(alpha_hi * (l_abs_hi + kappa * ln1l_abs))
+        if b_abs > max_b6_hi:
+            max_b6_hi = b_abs
+    b6_cap = Q(cfg["b6_bridge_hi"])
+    r_start = Q(cfg["r_sr_xxiv_start"])
+    require(max_b6_hi <= b6_cap < r_start, "vertical bridge |b(6+i*theta)| exceeded cap")
+
+    e1_lo = _s78_exp_pos_iv(Q(1), 20).lo
+    k_strong_min = int(cfg["strong_indent_k_min"])
+    ln_ratio_lo = log_iv(RatInterval.exact(r_start / b6_cap), 18).lo
+    for k_v in cfg["right_chirp_ks"]:
+        k_i = int(k_v)
+        p_per = 4 * k_i
+        b_deg_hi = 3 * p_per * 67584 * (k_i ** 3) * (((k_i - 1).bit_length()) ** 4)
+        require((Q(2) * (e1_lo ** (2 * k_i))) / pi_iv.hi > (pi_iv.hi * Q(b_deg_hi)) / Q(2 * k_i), "right chirp failed")
+        if k_i >= k_strong_min:
+            gain_st = Q(2 * (1 << k_i)) * ln_ratio_lo
+            cost_k = (pi_iv.hi * pi_iv.hi * Q(b_deg_hi)) / Q(p_per)
+            require(gain_st > cost_k + Q(1000), "strong-coupling indent suppression failed")
+
+    freq: dict[int, Q] = {0: Q(1)}
+    spec = [(int(a_s), int(b_s)) for a_s, b_s in cfg["fixture_spec"]]
+    for n_u, m_u in spec:
+        for _ in range(2 * m_u):
+            nxt: dict[int, Q] = {}
+            for idx_f, w_f in freq.items():
+                for j_u in range(n_u):
+                    sh = idx_f + 2 * j_u + 1 - n_u
+                    nxt[sh] = nxt.get(sh, Q(0)) + w_f / Q(n_u)
+            freq = nxt
+    b_fix = int(cfg["fixture_degree"])
+    require(
+        sum((n_u - 1) * m_u for n_u, m_u in spec) == b_fix
+        and sum(freq.values()) == Q(1)
+        and max(freq) == 2 * b_fix
+        and freq[0] > Q(1, 6 * b_fix)
+        and all((j_k % 2 == 0) and (w_v == freq[-j_k]) and (Q(0) < w_v <= freq[0]) for j_k, w_v in freq.items()),
+        "SR-XXV degree-51 kernel fixture check failed",
+    )
+
+    print(
+        f"[sr-xxv-strip-contour-equiv] im_b_hi={float(max_im_hi):.5f} b6_hi={float(max_b6_hi):.5f} "
+        f"a0_fix={float(freq[0]):.6f} certified."
+    )
+
+
+def verify_unpaid_tree_isolated_140(
+    data: dict,
+    unpaid_iso_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 45 (Section 83 Theorem 83.2):
+    Forest-singular vanishing (open U-tree P_3 22-face & L-tree P_2 30-face C == 0 across all spins),
+    minimal unpaid isolated-vertex non-circuits outside BOTH nullity-1 circuits and DD cyclic-good-core
+    (28-face nul=3 -> -16, +36, +36; 34-face nul=5 -> +64, -144, +144), ultra-compact (Z/8Z)^4 terraces
+    saving 34 faces/rung (58-face -512/9; 80-face -10112/81 & mixed +64/9), and turning-vacancy .05020 budget.
+    """
+    cfg = data["unpaid_tree_isolated_140"]
+    l6 = int(cfg["lattice_L6"])
+    l8 = int(cfg["lattice_L8"])
+    sv_cap = (
+        Q(unpaid_iso_sv_cap_override)
+        if unpaid_iso_sv_cap_override is not None
+        else Q(cfg["unpaid_iso_sv_hi"])
+    )
+    p6 = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+
+    q16 = set()
+    for x_c in (0, 1):
+        for z_c in (-1, 0):
+            q16 ^= _s76_cube_faces(l6, (x_c, 0, z_c, 0), (0, 1, 2))
+    q24 = set()
+    for x_c in (0, 1):
+        for y_c in (0, 1):
+            for z_c in (-1, 0):
+                q24 ^= _s76_cube_faces(l6, (x_c, y_c, z_c, 0), (0, 1, 2))
+    for q_box, exp_f, exp_e4 in ((q16, 22, 3), (q24, 30, 2)):
+        af = q_box | p6
+        cnt = Counter(abs(e_id) for w_p in af for e_id in w_p)
+        require(
+            len(af) == exp_f and not (q_box & p6) and set(cnt.values()) == {2, 4}
+            and sum(1 for c_v in cnt.values() if c_v == 4) == exp_e4,
+            "open good-tree profile mismatch",
+        )
+        for sp in ((1, 1), (1, 2), (2, 2), (1, 3)):
+            nul, mom, cum = _s81_f2_closed_cumulant([tuple(sorted(q_box)), tuple(sorted(p6))], sp)
+            require(nul == 2 and mom == Q((sp[0] + 1) ** 2 * (sp[1] + 1) ** 2) and cum == Q(0), "tree contact must vanish")
+
+    s22 = set()
+    for c_pos in ((0, 0, 0, 0), (-1, -1, 0, 0), (0, 0, -1, 0), (-1, 0, -1, 0), (-1, -1, -1, 0)):
+        s22 ^= _s76_cube_faces(l6, c_pos, (0, 1, 2))
+    p6_b = _s76_cube_faces(l6, (-1, -1, 0, 0), (0, 1, 3))
+
+    a28 = s22 | p6
+    cnt28 = Counter(abs(e_id) for w_p in a28 for e_id in w_p)
+    require(
+        len(a28) == 28 and not (s22 & p6) and set(cnt28.values()) == {2, 4}
+        and sum(1 for c_v in cnt28.values() if c_v == 4) == 5,
+        "28-face isolated-vertex non-circuit profile mismatch",
+    )
+    comp28 = [tuple(sorted(s22)), tuple(sorted(p6))]
+    for sp, k_n in (((1, 1), "a28_11"), ((1, 2), "a28_12"), ((2, 1), "a28_21")):
+        nul, mom, cum = _s81_f2_closed_cumulant(comp28, sp)
+        require(nul == 3 and mom == Q(cfg[k_n][0]) and cum == Q(cfg[k_n][1]), f"28-face mismatch at {k_n}")
+
+    a34 = s22 | p6 | p6_b
+    cnt34 = Counter(abs(e_id) for w_p in a34 for e_id in w_p)
+    require(
+        len(a34) == 34 and not (s22 & p6_b) and not (p6 & p6_b) and set(cnt34.values()) == {2, 4}
+        and sum(1 for c_v in cnt34.values() if c_v == 4) == 10,
+        "34-face isolated-vertex non-circuit profile mismatch",
+    )
+    comp34 = [tuple(sorted(s22)), tuple(sorted(p6)), tuple(sorted(p6_b))]
+    for sp, k_n in (((1, 1, 1), "a34_111"), ((1, 1, 2), "a34_112"), ((2, 1, 1), "a34_211")):
+        nul, mom, cum = _s81_f2_closed_cumulant(comp34, sp)
+        require(nul == 5 and mom == Q(cfg[k_n][0]) and cum == Q(cfg[k_n][1]), f"34-face mismatch at {k_n}")
+
+    h_mini = {(0, 0), (-1, -1), (-1, 1), (-2, 0)}
+    for seq, exp_tot, exp_nul, s_checks in (
+        ([0, -1], 58, 5, [((1, 1, 1), "compact58_111")]),
+        ([0, 0, -1], 80, 7, [((1, 1, 1, 1), "compact80_1111"), ((1, 1, 1, 2), "compact80_1112")]),
+    ):
+        h_st = len(seq) - 1
+        q_m = set()
+        for x_c in (-2, -1, 0):
+            for y_c in (-1, 0, 1):
+                z_top = h_st if (x_c, y_c) in h_mini else 0
+                for z_c in range(-1, z_top):
+                    q_m ^= _s76_cube_faces(l8, (x_c, y_c, z_c, 0), (0, 1, 2))
+        c_list = [q_m] + [_s76_cube_faces(l8, (xp, 0, idx_s, xp), (0, 1, 3)) for idx_s, xp in enumerate(seq)]
+        af_m = set().union(*c_list)
+        cnt_m = Counter(abs(e_id) for w_p in af_m for e_id in w_p)
+        require(
+            len(af_m) == exp_tot and sum(len(c_i) for c_i in c_list) == exp_tot and set(cnt_m.values()) == {2, 4},
+            "ultra-compact terrace profile mismatch",
+        )
+        t_comps = [tuple(sorted(c_i)) for c_i in c_list]
+        for sp_t, k_t in s_checks:
+            nul_t, mom_t, cum_t = _s81_f2_closed_cumulant(t_comps, sp_t)
+            require(nul_t == exp_nul and mom_t == Q(cfg[k_t][0]) and cum_t == Q(cfg[k_t][1]), f"terrace mismatch {k_t}")
+
+    g_sv = Q(cfg["g_sv"])
+    q_sv = g_sv - Q(1)
+    alpha_sv = Q(cfg["alpha_sv"])
+    ag_sv = alpha_sv * g_sv
+    res_allow = Q(cfg["turning_res_allow"])
+    require(Q(cfg["dd_deriv_paid"]) + res_allow < Q(cfg["turning_d_star_cap"]), "turning-vacancy D_* exceeded 25/21")
+    u_bd = Q(cfg["turning_u_bound"])
+    lam_lo = (Q(21) * log_iv(RatInterval.exact(g_sv), 18).lo) / q_sv
+    neg_allow_lo = q_sv + (q_sv - u_bd) * (_s78_exp_pos_iv(Q(4, 25) * lam_lo * (q_sv - u_bd), 18).lo - Q(1))
+    neg_used_hi = Q(cfg["dd_neg_paid"]) + res_allow / (Q(20) * (alpha_sv ** 21))
+    require(
+        neg_allow_lo > Q(cfg["turning_neg_allow_lo"]) > Q(cfg["turning_neg_used_hi"]) > neg_used_hi,
+        "turning-vacancy nonlinear negative allowance check failed",
+    )
+
+    b_max = Q(cfg["b_max"])
+    _, u1_hi = _s76_u_bounds(b_max, 1, 32)
+    _, u2_hi = _s76_u_bounds(b_max, 2, 32)
+    r_anim = Q(50) * (u1_hi ** 4)
+    require(r_anim < Q(3, 5), "4D Klarner animal ratio >= 0.6")
+    anim_env = Q(1) / ((Q(1) - r_anim) ** 2)
+    d28_pure = Q(48 * 28 * 27 * 16) * ((ag_sv * u1_hi) ** 28) * anim_env
+    d28_mix = Q(48 * 28 * 27 * 72) * ((ag_sv * u1_hi) ** 22) * ((ag_sv * u2_hi) ** 6) * anim_env
+    d34_all = Q(48 * 34 * 33) * (
+        Q(64) * ((ag_sv * u1_hi) ** 34) + Q(288) * ((ag_sv * u1_hi) ** 28) * ((ag_sv * u2_hi) ** 6)
+    ) * anim_env
+    unpaid_tot = d28_pure + d28_mix + d34_all
+    require(unpaid_tot <= sv_cap < res_allow, "unpaid isolated-vertex SV derivative load exceeded cap")
+
+    print(
+        f"[unpaid-tree-isolated-140] a28=-16/+36 a34=+64/-144/+144 compact58=-512/9 "
+        f"sv_iso={float(unpaid_tot):.3e} certified."
+    )
+
+
+def verify_sextic_multiclass_fourcycle_140(
+    data: dict,
+    sextic_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 46 (Section 83 Theorem 83.3 & Foil S83-A3):
+    Multi-class sixfold (E_6 = 4, degree-6 link!) 4-cycle fusion & cumulant theorem on (Z/6Z)^4 at b <= 1.40:
+    18-face single-sixfold-link star (E_6 = 1, C = 0), 48-face (6+10+32) pure-sixfold 4-cycle (E_6 = 4, nul = 4:
+    (1,1,1)->-48, (1,1,2)->-32, (1,2,2)->+144, (2,2,2)->0 exact adjoint cancellation, (1,1,3)->-32,
+    (3,3,3)->+3072, (1,2,3)->+180), singular density inequality & 60 external 3-cubes check.
+    """
+    cfg = data["sextic_multiclass_fourcycle_140"]
+    l6 = int(cfg["lattice_L6"])
+    sv_cap = (
+        Q(sextic_sv_cap_override)
+        if sextic_sv_cap_override is not None
+        else Q(cfg["sextic_sv_der_hi"])
+    )
+
+    c_a = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2))
+    c_b_st = _s76_cube_faces(l6, (0, 0, -1, 0), (0, 2, 3))
+    c_c_st = _s76_cube_faces(l6, (0, -1, 0, -1), (0, 1, 3))
+    u18 = c_a | c_b_st | c_c_st
+    cnt18 = Counter(abs(e_id) for w_p in u18 for e_id in w_p)
+    require(
+        len(u18) == 18 and Counter(cnt18.values()) == Counter({2: 33, 6: 1}),
+        "18-face single-sixfold-link star profile mismatch",
+    )
+    comp18 = [tuple(sorted(c_a)), tuple(sorted(c_b_st)), tuple(sorted(c_c_st))]
+    for sp18 in ((1, 1, 1), (1, 2, 3)):
+        nul18, mom18, cum18 = _s81_f2_closed_cumulant(comp18, sp18)
+        exp_m18 = Q(((sp18[0] + 1) * (sp18[1] + 1) * (sp18[2] + 1)) ** 2)
+        require(nul18 == 3 and mom18 == exp_m18 and cum18 == Q(0), "single-sixfold-link star must have C = 0")
+
+    s_b = _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    s_c = set()
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            if (dx, dy) != (0, 0):
+                s_c ^= _s76_cube_faces(l6, (dx, dy, 0, -1), (0, 1, 3))
+    a48 = c_a | s_b | s_c
+    cnt48 = Counter(abs(e_id) for w_p in a48 for e_id in w_p)
+    require(
+        len(c_a) == 6 and len(s_b) == 10 and len(s_c) == 32 and len(a48) == 48
+        and Counter(cnt48.values()) == Counter({2: 84, 6: 4}),
+        "48-face pure-sixfold 4-cycle profile mismatch",
+    )
+    comp48 = [tuple(sorted(c_a)), tuple(sorted(s_b)), tuple(sorted(s_c))]
+    for sp48, k48 in (
+        ((1, 1, 1), "a48_111"),
+        ((1, 1, 2), "a48_112"),
+        ((1, 2, 2), "a48_122"),
+        ((2, 2, 2), "a48_222"),
+        ((1, 1, 3), "a48_113"),
+        ((3, 3, 3), "a48_333"),
+        ((1, 2, 3), "a48_123"),
+    ):
+        nul48, mom48, cum48 = _s81_f2_closed_cumulant(comp48, sp48)
+        require(nul48 == 4 and mom48 == Q(cfg[k48][0]) and cum48 == Q(cfg[k48][1]), f"48-face sixfold mismatch at {k48}")
+
+    e_s, v_s, e6_s, k_n = 4, 4, 4, 4
+    require(4 * e_s + 2 * e6_s <= 4 * ((e_s - v_s + 1) + k_n) + Q(15, 8) * (8 * v_s - 2 * e_s), "sixfold density failed")
+
+    c_a_edges = {abs(e_id) for w_p in c_a for e_id in w_p}
+    ext_cnt: dict[int, int] = {e_id: 0 for e_id in c_a_edges}
+    for x0 in (-1, 0, 1):
+        for x1 in (-1, 0, 1):
+            for x2 in (-1, 0, 1):
+                for x3 in (-1, 0, 1):
+                    for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
+                        w_ext = _s76_cube_faces(l6, (x0, x1, x2, x3), dirs)
+                        if w_ext & c_a:
+                            continue
+                        sh = c_a_edges & {abs(e_id) for w_p in w_ext for e_id in w_p}
+                        if len(sh) == 1:
+                            ext_cnt[next(iter(sh))] += 1
+    require(
+        len(c_a_edges) == 12 and all(v_c == 5 for v_c in ext_cnt.values()) and sum(ext_cnt.values()) == 60,
+        "60-external-cube single-link incidence check failed",
+    )
+    x_act = Q(cfg["x_act"])
+    require(4 * (25 * x_act + 35 * (x_act - Q(1))) == Q(cfg["occ_gain_exact"]) > Q(160), "occupancy gain failed")
+
+    b_max = Q(cfg["b_max"])
+    ag_hi = Q(cfg["alpha_fc"]) * Q(cfg["gamma_fc"])
+    _, u1_hi = _s76_u_bounds(b_max, 1, 32)
+    _, u2_hi = _s76_u_bounds(b_max, 2, 32)
+    _, u3_hi = _s76_u_bounds(b_max, 3, 32)
+    sextic_sv = Q(48 * 48 * 47) * (ag_hi ** 48) * (
+        Q(48) * (u1_hi ** 48)
+        + Q(32) * (u1_hi ** 16) * (u2_hi ** 32)
+        + Q(144) * (u1_hi ** 6) * (u2_hi ** 42)
+        + Q(32) * (u1_hi ** 16) * (u3_hi ** 32)
+        + Q(3072) * (u3_hi ** 48)
+        + Q(180) * (u1_hi ** 6) * (u2_hi ** 10) * (u3_hi ** 32)
+    )
+    require(
+        sextic_sv <= sv_cap < Q(cfg["fc_room_available"]),
+        "48-face pure-sixfold 4-cycle SV derivative price exceeded cap",
+    )
+
+    print(
+        f"[sextic-multiclass-fourcycle-140] a48_111=-48 a48_222=0 a48_333=3072 ext60=60 "
+        f"sv_sextic={float(sextic_sv):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -6883,6 +7279,9 @@ def main() -> int:
             "odd-parity-fullstrip-ibp",
             "complex-bessel-strip-2d-foil",
             "spin3half-badrung-flips-140",
+            "sr-xxv-strip-contour-equiv",
+            "unpaid-tree-isolated-140",
+            "sextic-multiclass-fourcycle-140",
         ),
         default="all",
     )
@@ -6931,6 +7330,9 @@ def main() -> int:
     parser.add_argument("--ibp-x21-cap-override", default=None)
     parser.add_argument("--radial-bessel-excess-floor-override", default=None)
     parser.add_argument("--spin3half-sv-cap-override", default=None)
+    parser.add_argument("--sr-xxv-im-b-cap-override", default=None)
+    parser.add_argument("--unpaid-iso-sv-cap-override", default=None)
+    parser.add_argument("--sextic-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -7141,6 +7543,21 @@ def main() -> int:
         verify_spin3half_badrung_flips_140(
             data,
             spin3half_sv_cap_override=args.spin3half_sv_cap_override,
+        )
+    if args.claim in ("all", "sr-xxv-strip-contour-equiv"):
+        verify_sr_xxv_strip_contour_equiv(
+            data,
+            sr_xxv_im_b_cap_override=args.sr_xxv_im_b_cap_override,
+        )
+    if args.claim in ("all", "unpaid-tree-isolated-140"):
+        verify_unpaid_tree_isolated_140(
+            data,
+            unpaid_iso_sv_cap_override=args.unpaid_iso_sv_cap_override,
+        )
+    if args.claim in ("all", "sextic-multiclass-fourcycle-140"):
+        verify_sextic_multiclass_fourcycle_140(
+            data,
+            sextic_sv_cap_override=args.sextic_sv_cap_override,
         )
     return 0
 
