@@ -1,0 +1,977 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Two residue kernels and the Lefschetz map on supports},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two residue kernels}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\GN}{\operatorname{Gr}_N}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\sG}{\mathcal G}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sLh}{\mathcal L}
+\newcommand{\sP}{\mathcal P}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\sQ}{\mathcal Q}
+\newcommand{\sX}{\mathcal X}
+\newcommand{\sS}{\mathcal S}
+\newcommand{\ga}{\mathfrak c}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\La}{\mathcal L}
+\newcommand{\bh}{\bar H}
+\newcommand{\chh}{\check H}
+\newcommand{\dd}{\partial}
+\newcommand{\sJ}{\mathcal J}
+\newcommand{\sq}{\mathcal Q}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Two residue kernels and the\\[4pt]Lefschetz map on supports}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+For a smooth compactification of affine space we compare
+two ways of passing to generic points in a weight row
+of an ample section. One reads the ordinary residues.
+The other solves for the next boundary term and then
+passes to generic points one stratum deeper. The first
+kernel is contained in the second. They agree at length
+one. At each fixed length at least two, universal equality
+is equivalent to hard Lefschetz carrying geometric
+coniveau one onto coniveau two in adjacent middle
+degrees. Every such Lefschetz defect can be realized as
+the full difference of the two kernels on a single
+compactification. We use both homological and
+cohomological functors on the weight complex. We also
+give counterexamples to two auxiliary statements in a
+proposed proof of Lefschetz for coniveau.
+\end{abstract}
+
+\section{Two maps from the same row}
+
+Work over $\C$ with rational coefficients. On a smooth
+projective variety $F$ let $N^a$ be geometric coniveau
+(classes supported in codimension at least $a$).
+For a polarizable pure Hodge structure let $M^a$ be
+the largest substructure with both indices at least $a$.
+The corrected generalized Hodge conjecture $\GHC$ asks
+for $N^a=M^a$ on every $H^i(F)$ \cite{Gro,Voisin}.
+Always $N^a\subseteq M^a$, by resolution of supports.
+Write
+\[
+         \bh^m(F)=H^m(F)/N^1,\qquad
+         \Df^m(F)=M^1\bh^m(F).
+\]
+For $\dim F=m+1$ and $h$ an ample divisor class put
+\begin{equation}\label{e:def}
+ \La^m(F,h)=
+ \ker\big\{\bh^m(F)\xrightarrow{\ h\ }
+                 (H^{m+2}(F)/N^2)(1)\big\}
+                   \ \subseteq\ \Df^m(F).
+\end{equation}
+Indeed $hN^1\subseteq N^2$ and hard Lefschetz
+identifies the inverse image of $N^2(1)$ with a
+substructure of $M^1$. The vanishing of \eqref{e:def}
+is the special case
+\[
+              hN^1H^m(F)=N^2H^{m+2}(F)
+\]
+of Lefschetz for coniveau. This follows from $\GHC$
+or the Lefschetz standard conjecture, and remains
+a hypothesis in general. We discuss one claimed proof
+in Section~\ref{s:check}.
+
+\paragraph{Setup.}
+Fix $m,r\ge1$, $n=m+r$, $d=n+1$. Take any smooth
+projective compactification $A$ of $\A^d$ with simple
+normal crossings boundary $B=\bigcup_i B_i$. Order
+the components. Let $H$ be a very ample polarization
+on $A$, and write $L$ for its action, also on each
+$B_I=\bigcap_{i\in I}B_i$. Use $B_\varnothing=A$ and
+take sums over connected components if necessary. For
+an integer $q$ set
+\[
+ C_p(q)=\bigoplus_{|I|=p}H^{q-2p}(B_I)(-p).
+\]
+Write $\delta$ for the alternating Gysin differential
+omitting one component. We have
+$\delta^2=0$ and $\delta L=L\delta$.
+Hereafter $q=n+r$. Put
+\begin{equation}\label{e:T}
+ T=\frac{\{\alpha\in C_r(q):L\delta\alpha=0\}}
+                     {\delta C_{r+1}(q)}(r).
+\end{equation}
+This normalization gives weight $m$. The twist $(r)$
+will be understood when using $\alpha$. We compare
+maps
+\begin{equation}\label{e:maps}
+ \rho:T\to\bigoplus_{|I|=r}\bh^m(B_I),\qquad
+ \sigma:T\to\bigoplus_{|K|=r+1}\bh^m(B_K).
+\end{equation}
+Read the entries of $\alpha$ modulo $N^1$ for $\rho$.
+For $\sigma$ solve
+\begin{equation}\label{e:solve}
+    L\alpha=\delta\beta,\qquad \beta\in C_{r+1}(q+2)
+\end{equation}
+and read the entries of $\beta$ modulo $N^1$. Their
+degrees are again $m$, now on $m$-folds. Remove the
+Tate twist from each entry in these descriptions.
+Only $\rho$ is ordinary residue. The deeper map
+$\sigma$ will be shown well defined and surjective.
+
+\begin{thm}\label{t:main}
+In \eqref{e:maps} one has $\ker\rho\subseteq\ker\sigma$.
+There is a natural exact sequence
+\begin{equation}\label{e:D}
+ 0\to E \to \rho(M^1T)
+            \longrightarrow \bigoplus_{|K|=r+1}\Df^m(B_K)
+                        \to0,
+ \qquad E=\rho(\ker\sigma)\simeq\ker\sigma/\ker\rho.
+\end{equation}
+Here $\ker\sigma\subseteq M^1T$ and
+\begin{equation}\label{e:Ebound}
+       E\ \subseteq\ \bigoplus_{|I|=r}\La^m(B_I,H|_{B_I}).
+\end{equation}
+For $r=1$ we always have $E=0$.
+
+For any fixed $r\ge2$, given any smooth connected
+projective $(m+1)$-fold $F$ and very ample $h$, one can
+choose $A,H$ and an index $I$ such that $B_I$ is a smooth
+birational model of $F$, every other summand in
+\eqref{e:Ebound} vanishes and
+\[
+                         E=\La^m(F,h)
+\]
+by projection to $I$ and the birational identification
+of $\bh^m$. In particular equality of the two kernels
+for all compactifications at this length and degree
+is equivalent to vanishing of \eqref{e:def} for all
+such $F,h$.
+\end{thm}
+
+\paragraph{Connection to actual affine sections.}
+Let $Y$ be a very general member of $|lH|$ for $l$
+sufficiently large and $U=Y\cap\A^d$. Then
+\begin{equation}\label{e:aff}
+         M^1 T=\big(M^{r+1}\GW_{n+r}H^n(U)\big)(r)
+\end{equation}
+where on the right the twist is applied \emph{after}
+taking the indicated step. Under this identification
+$\rho$ reads precisely the length-$r$ residues of these
+classes at the generic points of $Y\cap B_I$, identifying
+$\bh^m(B_I)$ with its image there. Thus \eqref{e:D}
+separates two possible sources of failure of the
+residue vanishing criterion in \cite{Affine} for $\GHC$.
+Even if \eqref{e:def} always vanished, there would
+remain the middle defects on the $B_K$. We make no
+claim of universal vanishing.
+
+
+\section{Exact boundary complexes modulo support}\label{s:exact}
+
+For any smooth projective $Z$ write $S_{m-1}H_m(Z)$
+for the sum of homological images from closed sets of
+dimension at most $m-1$. Define
+\[
+                   \chh_m(Z)=(H_m(Z)/S_{m-1})(-m).
+\]
+This is pure of weight $m$. By duality on a connected
+$z$-fold, for $z\ge m$ it is
+\begin{equation}\label{e:pd}
+ \chh_m(Z)=(H^{2z-m}(Z)/N^{z-m+1})(z-m).
+\end{equation}
+For $z<m$ both $\chh_m(Z)$ and $\bh^m(Z)$ vanish,
+the latter by hard Lefschetz. For $z=m$ they identify
+by duality. For $z\ge m$ and a polarization $a$ there
+is a surjection
+\begin{equation}\label{e:a}
+       \ell_a:\bh^m(Z)\twoheadrightarrow\chh_m(Z),
+       \qquad v\longmapsto a^{z-m} v ,
+\end{equation}
+with duality understood. This uses hard Lefschetz
+and the support shift for ample divisors. Intersect
+a support with general divisors representing positive
+multiples to see the shift. The kernel for $z=m+1$
+is \eqref{e:def}.
+
+\begin{lem}\label{l:gs}
+Both complexes
+\begin{align}
+ \bh^m(A)\to\bigoplus_{|I|=1}\bh^m(B_I)
+     \to\bigoplus_{|I|=2}\bh^m(B_I)\to\cdots ,
+                &\qquad\text{by restriction},\label{e:upper}\\
+ \chh_m(A)\leftarrow\bigoplus_{|I|=1}\chh_m(B_I)
+     \leftarrow\bigoplus_{|I|=2}\chh_m(B_I)\leftarrow\cdots ,
+                &\qquad\text{by pushforward},\label{e:lower}
+\end{align}
+are exact everywhere, with alternating signs.
+The same is true with $H^m,H_m$ before taking these
+quotients.
+\end{lem}
+
+\begin{proof}
+Use Gillet--Soul\'e \cite[Sections 1.2, 2 and 3.1.1,
+Theorem 2 and Proposition 3]{GS}. The complex of
+$A$ followed by the successive intersections with
+alternating inclusion maps towards $A$ is independent
+of the compactification up to homotopy for degree-zero
+Chow correspondences. More precisely one uses the
+cochain complex of motives there, or equivalently
+its opposite convention with graphs acting forward
+as in their Section 1.2. In the forward convention
+a correspondence $X\to Z$ for connected smooth
+projective varieties is a cycle of codimension
+$\dim Z$ on $X\times Z$. Its action on homology
+preserves degree, and its pullback action on cohomology
+also preserves degree.
+
+Both quotient functors apply to this homotopy
+equivalence. For homology, given a support of dimension
+at most $m-1$ in $X$, move the correspondence to
+meet the product of the support with $Z$ properly.
+Projection to $Z$ has image of dimension at most
+$m-1$ on that intersection. This computes the action
+with the required support by cup product with supports
+and proper pushforward. For cohomological pullback
+start with a proper support in $Z$ and use the
+same argument in the opposite direction, giving
+a proper support in $X$. Alternatively use
+\cite{AK}. These are additive functors and one
+may extend them to direct summands by taking images
+of idempotents. In particular \eqref{e:lower} uses
+the quotient by \emph{dimension} of support independent
+of the dimension of a stratum.
+
+On the compactification $\PP^d$ with boundary
+$\PP^{d-1}$ both quotient groups on both terms are
+zero as $0<m\le d-2$. On unquotiented groups the two
+maps are isomorphisms in this range. This proves
+exactness.
+\end{proof}
+
+Here and below the same unquotiented argument also
+works for $0\le m<2d$ as long as the map on projective
+spaces in that degree is invertible. This includes
+degree $m+2$ in our setup. For instance it gives
+exactness of the Gysin rows $C_\bullet(q)$ and
+$C_\bullet(q+2)$ by duality, since the fixed homological
+indices are $2d-q=m+2$ and $2d-q-2=m$.
+
+\begin{lem}\label{l:bir}
+Both $\bh^m$ and $\chh_m$ are unchanged by smooth
+projective birational modifications and passage to
+a projective bundle. Consequently \eqref{e:def} is
+zero on $(m+1)$-folds birational to projective bundles
+over varieties of dimension at most $m$. Its isomorphism
+type as a Hodge structure on an arbitrary $(m+1)$-fold
+is independent of polarization and invariant under
+smooth projective birational modifications.
+\end{lem}
+
+\begin{proof}
+For $\bh^m$ one can use the blowup and bundle formulas.
+The new summands have a divisor factor or exceptional
+support. Projection along a projective bundle has
+a left inverse to pullback on cohomology by multiplication
+by the top fiber power of the relative hyperplane and
+integration along fibers. It preserves the step in
+the composite. Birational pushforward also preserves
+the step.
+
+For homology and a bundle with projection $p$, the
+summands killed by $p_*$ are obtained from $H_{m-2i}$
+on the base, $i\ge1$, by flat pullback and intersection
+with the relative hyperplane to leave relative dimension
+$i$. These classes are supported in dimension at most
+$(m-2i)+i<m$. Indeed a degree $k$ homology class is
+supported in dimension at most $k$, by weak Lefschetz
+on a high complete intersection if necessary. Use a
+relative hyperplane class twisted by a sufficiently
+large pullback so that the cuts can be made generally.
+The same argument on the exceptional bundle applies
+to all extra blowup summands. In each case a homological
+right inverse to pushforward on the original summand
+is given by a degree-zero correspondence and hence
+preserves the support bound. Weak factorization
+\cite{AKMW} proves the assertion for birational models.
+For a specific birational morphism the pushforward
+on $\chh_m$ and pullback on $\bh^m$ are isomorphisms:
+they split in the indicated directions by the graph
+and its transpose, and the dimensions agree.
+
+Finally use the surjection \eqref{e:a}. Semisimplicity
+of polarizable pure Hodge structures shows that its kernel
+is determined up to isomorphism by the two terms.
+For base dimension at most $m$ the base terms are
+isomorphic, so the kernel on the bundle model vanishes.
+\end{proof}
+
+\section{Proof of the comparison and an additional restriction map}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}, comparison]
+By exactness at $C_r(q+2)$ the equation
+\eqref{e:solve} has a solution for every cycle in
+\eqref{e:T}. Conversely any $\beta$ gives such a
+cycle by
+\[
+                         \alpha=L^{-1}\delta\beta,
+\]
+using the hard Lefschetz isomorphism on the $(m+1)$-folds
+$B_I$. The indeterminacy in $\beta$ for a fixed class
+in $T$ is exactly
+\[
+           L C_{r+1}(q)+\delta C_{r+2}(q+2).
+\]
+Indeed changing a representative by $\delta u$ changes
+a solution by $Lu$, with further freedom the kernel
+of $\delta$ in $C_{r+1}(q+2)$. This kernel is the
+indicated image by exactness. Consequently
+\begin{equation}\label{e:T2}
+ T\simeq \frac{\bigoplus_{|K|=r+1} H^m(B_K)}
+ {L\bigoplus_{|K|=r+1} H^{m-2}(B_K)
+       + \delta\bigoplus_{|D|=r+2} H^{m-2}(B_D)}
+\end{equation}
+where degrees below zero mean zero and the maps in the
+denominator have the usual implicit Tate twists.
+The denominator has coniveau at least one. This proves
+the assertions on $\sigma$ including
+$\ker\sigma\subset M^1 T$. The map $\rho$ likewise
+kills the ambiguity in its representatives.
+
+Apply \eqref{e:lower} at $p=r+1$. The next deeper
+terms vanish by dimension, so the alternating
+pushforward
+\[
+    j:\bigoplus_{|K|=r+1}\bh^m(B_K)
+            \lhook\joinrel\longrightarrow
+       \bigoplus_{|I|=r}\chh_m(B_I)
+\]
+is injective. By \eqref{e:solve} we have
+\begin{equation}\label{e:comm}
+                j\sigma=(\bigoplus_I\ell_{H|_{B_I}})\rho .
+\end{equation}
+This proves the kernel inclusion and \eqref{e:Ebound}.
+The map $\rho(T)\to\bigoplus_K\bh^m(B_K)$ given by
+$\rho(t)\mapsto\sigma(t)$ is thus well defined and
+surjective. Its kernel is $E$. Taking $M^1$ is exact
+by semisimplicity, giving \eqref{e:D}. More precisely,
+with untwisted entries as in \eqref{e:T2},
+\begin{equation}\label{e:excess}
+     E=\big[ L^{-1}\delta
+           (\bigoplus_{|K|=r+1} N^1 H^m(B_K))\big]
+               \pmod{\bigoplus_{|I|=r} N^1 H^m(B_I)} .
+\end{equation}
+This formula requires no compatibility of the inverse
+with coniveau.
+
+When $r=1$ the $p=0$ term of \eqref{e:upper} is zero
+by rationality of $A$ and $m>0$, while at $p\ge3$
+the terms vanish by dimension. The two remaining
+terms are therefore isomorphic. The surjection from
+$\rho(T)$, a subspace of the first, onto the second
+is necessarily invertible. This proves $E=0$.
+\end{proof}
+
+\paragraph{Verification of \eqref{e:aff}.}
+For clarity, in the weight spectral sequence of the
+complement in $Y$ \cite[Section 3.2]{DelII}, take
+terms $H^{q-2p}(Y\cap B_I)(-p)$ and alternating Gysin
+maps. The incoming term $p=r+1$ is entirely restricted
+from $A$'s strata by weak Lefschetz. At $p=r$ the
+summands split into restricted and vanishing parts by
+hard Lefschetz on $B_I$. At $p=r-1$ Gysin into the
+ambient stratum of $A$ is an isomorphism by duality
+and weak Lefschetz. Composing with it makes the outgoing
+map $lL\delta$ on restrictions and zero on vanishing
+parts. This gives \eqref{e:T} as the restricted part
+with twist removed. The vanishing parts have no
+$M^1$ after that normalization: the monodromy on
+each connected ambient component is irreducible,
+the $(m,0)$ part nonzero by adjunction for $l$ large,
+and the Hodge locus theorem gives monodromy stability
+of $M^1$ at very general points. For details and
+the signed residue formula see \cite[Proposition 2.1]{Affine}.
+Restriction from $B_I$ to $Y\cap B_I$ on $\bh^m$
+is injective for very general sections by \cite{Strict}.
+These facts prove the stated interpretation.
+
+\paragraph{A second surjection.}
+The deeper quotient in \eqref{e:D} can also be reached
+by alternating restriction of the ordinary residues.
+Write $\dd$ for alternating restriction from the $B_I$
+to the $B_K$ with matching signs. While \eqref{e:comm}
+solves for $\sigma$, its formula is different from the
+unscaled alternating restriction in general. For $m=r=1$
+consider the blowup of $\PP^3$ along a smooth plane
+curve of positive genus at infinity. Then the target
+involves that curve. Replacing $H$ by $kH$ keeps $T$,
+$\rho$ and $\dd$ unchanged and multiplies $\sigma$ by $k$.
+Surjectivity onto a nonzero target precludes equality
+for both polarizations.
+
+\begin{prop}\label{p:onto}
+The map $\dd\rho:T\longrightarrow\bigoplus_K\bh^m(B_K)$
+is surjective, also on each Hodge step.
+\end{prop}
+
+\begin{proof}
+Write $P_I\subset H^m(B_I)$ and $P_K\subset H^m(B_K)$
+for the primitive summands for $H$, with kernels of
+$L^2$ and $L$ respectively. If $\beta\in\bigoplus_K P_K$
+then $L^{-1}\delta\beta\in\bigoplus_I P_I$ since
+$L\delta\beta=0$. Define $a$ to be this map between
+primitive parts and $b$ to be $\dd$ from primitive
+parts followed by primitive projection on the target.
+With the primitive polarizations they are adjoint.
+Indeed the two pairings, up to the same Hodge sign, are
+\[
+ \sum_I\int_{B_I} (a\beta)_I\, Lx_I
+    =\sum_I\int_{B_I}(\delta\beta)_I\, x_I
+    =\sum_K\int_{B_K}\beta_K\,(b x)_K.
+\]
+The last equality uses the projection formula and
+$L\beta_K=0$. Therefore $\im b=(\ker a)^\perp$
+and $\im(ba)=\im b$: $\ker b=(\im a)^\perp$ and
+the pairing on the sub-Hodge structure $\im a$
+is nondegenerate. By exactness of the Gysin row,
+$\ker a$ is contained in $\bigoplus_K N^1$. Hence
+$\im(ba)$ surjects onto $\bigoplus_K\bh^m(B_K)$,
+because so do the primitive parts themselves. Taking
+primitive projection after restriction only subtracts
+divisor multiples. This proves the result on the
+quotient, and semisimplicity gives each Hodge step.
+\end{proof}
+
+\begin{rem}
+An orthogonality argument alone here would give no
+control of the possible discrepancy \eqref{e:excess}.
+The homological quotient complex gives the stronger
+kernel inclusion in \eqref{e:comm} without requiring
+$L^{-1}$ to preserve supports.
+\end{rem}
+
+
+\section{Realizing the whole Lefschetz defect}\label{s:realize}
+
+We first give two auxiliary observations. They allow
+control of the restriction of the ambient polarization
+and of the supports of its error terms.
+
+\begin{lem}\label{l:pol}
+Let $T_0$ be a smooth projective variety with a very
+ample class $H_0$ and $S\subset T_0$ a smooth closed
+irreducible subvariety of positive dimension, with a
+projective birational morphism $\pi:S\to F$ onto a
+smooth projective $F$. Let $h$ be very ample on $F$.
+There is a smooth divisor $D\subset S$ such that on
+the blowup of $T_0$ along $D$ a very ample class
+restricts on the strict transform of $S$, isomorphic
+to $S$, to
+\begin{equation}\label{e:G}
+              G=b\pi^*h+\sum_i c_i [Z_i],
+\end{equation}
+where $b>0$, the $Z_i$ are $\pi$-exceptional divisors,
+and $c_i$ are integers. One can require transversality
+of $D$ to any fixed finite list of smooth strata in $S$.
+\end{lem}
+
+\begin{proof}
+Put $a_0=H_0|_S$. Push a divisor representing $a_0$
+to $F$, obtaining a Cartier divisor $a_1$. Take
+$b$ large enough that $bh-a_1$ is globally generated
+and ample. Then
+\[
+           G=a_0+\pi^*(bh-a_1)
+\]
+has the required form since $a_0-\pi^*a_1$ is represented
+by a divisor supported on the exceptional locus.
+It is very ample and $G-a_0$ is globally generated.
+For $a$ sufficiently large take $D$ general in the
+very ample system $|a a_0-G|$. The desired transversality
+follows by Bertini. On $T_0$ we have the exact sequence
+\[
+ 0\to\cI_S((a-1)H_0)
+   \to\cI_D((a-1)H_0)
+   \to\cO_S(G-a_0)\to0.
+\]
+The left term is globally generated with vanishing
+first cohomology. Thus the middle term is globally
+generated. On the blowup, with exceptional divisor
+$E_D$, the class $aH_0-E_D$ is very ample. Indeed
+the chosen generators embed the blowup as a graph
+in $T_0$ times a projective space, and we take the
+product embedding with $H_0$ on $T_0$. Its restriction
+is $a a_0-D=G$ because $D$ is Cartier in $S$.
+\end{proof}
+
+\begin{lem}\label{l:ex}
+If $\pi:S\to F$ is projective birational between
+smooth projective $(m+1)$-folds and $Z\subset S$
+is a smooth $\pi$-exceptional prime divisor, then
+$\bh^m(Z)=0$.
+\end{lem}
+
+\begin{proof}
+Resolve the rational inverse by a sequence of blowups
+of $F$ with smooth centers of codimension at least
+two, obtaining a smooth model mapping birationally to
+$S$. The strict transform of $Z$ exists since a proper
+birational morphism onto a smooth target is an isomorphism
+at generic points of divisors in the target. It is
+exceptional over $F$, hence birational to a projective
+bundle over one of the centers of dimension at most
+$m-1$. Apply Lemma~\ref{l:bir}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}, realization]
+We give the construction first for $r=2$.
+
+\paragraph{Placing $F$ at a twofold intersection.}
+Use a general linear projection from a sufficiently
+ample embedding of $F$ to give a finite birational
+map onto a hypersurface $F_0$ in $\PP^{m+2}$. For
+example, projecting successively from general points
+gives finiteness as the pullback of the hyperplane
+is ample, and generic injectivity by the secant
+dimension count. Equivalently, a general choice of
+$m+3$ coordinates identifies pairs outside the diagonal
+in dimension at most $2(m+1)-(m+2)=m$.
+The normalization of $F_0$ is $F$.
+
+Take this $\PP^{m+2}$ as the hyperplane at infinity
+in $\PP^{m+3}$. Resolve $F_0$ embedded in the hyperplane,
+using smooth centers of dimension at most $m$ with
+normal crossings with the preceding exceptional divisors
+\cite{Hir}. Blow up the same centers in the full
+space. The strict transform of the hyperplane is
+its own successive blowup in these centers, and the
+full boundary is simple normal crossings. These facts
+follow in local coordinates adapted to the boundary
+and the centers. The strict transform of $F_0$ is
+now smooth, maps birationally to $F$ by normalization
+and meets the exceptional boundary on the hyperplane
+normally. Blow it up in the full space. Its codimension
+there is two. The resulting exceptional divisor and
+the strict hyperplane meet in precisely this smooth
+model of $F$, since the normal bundle of the center
+in the hyperplane has rank one. Call the indicated
+twofold intersection $S$ and denote the pair of
+indices by $I$.
+
+\paragraph{Arranging supports on the next intersections.}
+Choose a closed subset $W\subset F$ of codimension
+at least two supporting $hv$ for every
+\[
+            v\in H^m(F),\qquad hv\in N^2 H^{m+2}(F).
+\]
+It suffices to take the union of supports for a finite
+basis of the indicated image. Enlarge $W$ by the
+exceptional images of $S\to F$ and by any locus over
+which that map is not an isomorphism, still in
+codimension at least two. Principalize the ideal of
+its inverse image in $S$, with the remaining boundary
+on $S$ as normal crossings data. The smooth centers
+are chosen in the inverse image. As before perform
+the blowups in the full space. The strict transform
+of $S$ is still the intersection of the same two
+strict components: in the blowup charts for a center
+properly contained in their intersection, imposing
+both strict equations gives exactly the blowup of
+that intersection. All new boundaries are normal
+crossings. Continue to denote this intersection by
+$S$, and its map by $\pi:S\to F$.
+
+Now $\pi^{-1}W$ is a union of divisors each of which
+is a connected component of some $B_{I\cup\{i\}}$.
+Indeed all pre-existing divisorial components of
+the inverse image were exceptional over $F$ and
+contained in the boundary on $S$: outside that
+boundary the original map into $F_0$ was locally
+an isomorphism onto a smooth open of $F_0$.
+New divisorial components come from the principalization
+blowups. Every such component over $W$ is smooth,
+exceptional over $F$, and has zero $\bh^m$ by
+Lemma~\ref{l:ex}. This includes all exceptional divisors
+of $\pi$. Empty supports are allowed.
+
+\paragraph{Choosing $H$ and solving the equations.}
+Apply Lemma~\ref{l:pol} to the current ambient space
+and its stratum $S$, requiring transversality to all
+further strata. The last blowup leaves $S$ unchanged
+as the indicated intersection and preserves the
+divisors just arranged on $S$. Its very ample class
+$H$ restricts to $G$ as in \eqref{e:G}. All blowups
+took place at infinity.
+
+If $hv$ is supported on $W$, then $G\pi^*v$ is
+supported on $\pi^{-1}W$, by \eqref{e:G}. Hence it
+is a sum of Gysin images of classes in degree $m$
+on the components of $\pi^{-1}W$. Indeed in homology
+take a lift to this union, apply strictness in weight
+$-m$, then use that the pure weight $-m$ in $H_m$
+of a projective union of smooth components is supplied
+by the components \cite[Corollary 8.2.8]{Del}. These
+classes all have step $N^1$ on their components.
+Place them, with the required signs, in the deeper
+tuple $\beta$, using zero elsewhere. Then
+\[
+       \sigma([L^{-1}\delta\beta])=0,\qquad
+                (L^{-1}\delta\beta)_I=\pi^*v .
+\]
+Thus projection of $E$ to this summand contains the
+pullback of $\La^m(F,h)$. The target $\La^m(S,G)$
+has the same dimension by Lemma~\ref{l:bir}. In fact
+$\pi_*(G\pi^*v)=b h v$, so the two kernels of
+\eqref{e:a} agree under pullback and pushforward on
+the indicated quotient groups.
+
+\paragraph{Excluding extra summands.}
+Every other twofold intersection is birational,
+component by component, to a projective bundle over
+a smooth variety of dimension at most $m$. To see
+this, follow the creation of each new exceptional
+component. Its intersection with a strict component
+containing the center before blowup is a hyperplane
+subbundle over the center. Its intersection with
+a transverse component is the exceptional bundle over
+the intersection with the center. Only the blowup
+creating $S$ has center of dimension $m+1$, and then
+only the strict hyperplane contains that center. At
+all steps the centers are proper on each existing
+twofold stratum, so these strata change only
+birationally. Lemma~\ref{l:bir} and \eqref{e:Ebound}
+now show that the displayed realization accounts
+for all of $E$.
+
+For $r>2$ take the product with $(\PP^1)^{r-2}$ with
+the product boundary at infinity and product very
+ample polarization of degree one on each new factor.
+Enlarge $I$ by all the additional infinities. The
+same deeper representatives give the prescribed
+coefficient. An $r$-fold intersection using fewer
+additional infinities has at least three old boundary
+indices and is a product of a variety of dimension
+at most $m$ with projective lines. Again it contributes
+zero to \eqref{e:Ebound}. This completes the proof.
+\end{proof}
+
+\section{Two checks on a proposed Lefschetz argument}\label{s:check}
+
+We examine \cite[Corollary 1.9 and Proposition 4.3]{Wang},
+using version 3 of \emph{Cone construction via real
+intersection theory}. Theorem 1.2 there states, in
+particular, the vanishing of \eqref{e:def}, taking
+$p=1$, $q=2$, $k=m-2$ for $m\ge2$ in that paper's
+notation. The following checks concern intermediate
+claims. They leave both that Lefschetz assertion
+and $\GHC$ open.
+
+\begin{prop}\label{p:wrong}
+Take $X=\PP^2\times\PP^3$, of dimension $s=5$.
+There are cone data as on page 5 of \cite{Wang}
+such that the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For the cycle $\omega$ defined immediately after
+(3.3) there, $\omega_*$ has rank one on $H^4(X)$
+of dimension three. It is not multiplication by
+the degree of the projection, contrary to Proposition 4.3.
+This degree of cohomology is $s-1$.
+\item For a smooth general plane section $V^2$ of
+codimension two, $H_4(V^2)\to H_4(X)$ is not
+surjective, contrary to Corollary 1.9, since
+$4<2s-2\cdot2=6$.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+We first check that the conditions imposed on the
+map $\mu:X\to\PP^{s+1}$ do not exclude this example.
+Embed by $\cO(t,t)$ with $t\ge 2s$, and use $s+2$
+general sections. This is a morphism since the system
+has no base point for a general choice. It is finite
+onto its image by ampleness. It is birational: for a
+fixed pair of distinct points the condition that
+their images coincide has codimension $s+1$ in the
+base point free parameter open, by independent evaluation.
+For general parameters the pairs thus have dimension
+at most $s-1$, which excludes generic degree greater
+than one in characteristic zero.
+
+The image contains no line. Set $k=2s+1$. Evaluation
+of the complete system at any $k$ distinct points
+is surjective: products of $k-1$ sections of the
+Segre polarization separate any one from all the
+others, and extra factors can be chosen nonvanishing
+there. For a fixed ordered tuple and a line in
+$\PP^{s+1}$, placing all images on the line imposes
+$ks$ independent conditions. Varying the tuple adds
+$ks$ parameters and varying the line adds $2s$.
+It follows by the fiber dimension theorem that for
+general sections the space of such tuples with their
+line has dimension at most $2s$. If a line were contained
+in the image then its inverse image would supply
+tuples in dimension at least $k$, a contradiction.
+Finally a general choice of coordinates gives proper
+intersections with all coordinate planes, excludes
+the coordinate points, and gives smooth plane
+sections upstairs by Bertini. The pullback of the
+hyperplane is the original very ample class.
+
+Project from the coordinate point $[1:0:\cdots:0]$.
+The composite $K:X\to\PP^s$ is a finite morphism,
+of degree $D=\int_X c_1(\cO(t,t))^s=10t^5$. On
+$X\times X$, equations (3.3) of \cite{Wang} say
+precisely that the two images by $K$ coincide. The
+intersection cycle specified there pulls back the
+diagonal on $\PP^s\times\PP^s$. Indeed the center
+is avoided and the intersection is proper by finiteness.
+One can also use flatness of $K$ between the smooth
+equidimensional varieties. Thus on cohomology
+\[
+               [\omega]=(K\times K)^*[\Delta_{\PP^s}],
+        \qquad \omega_*=K^* K_* .
+\]
+Equivalently its class is $\sum_{i=0}^s u_1^i u_2^{s-i}$
+where $u=c_1(\cO(t,t))$. Since $K_*K^*=D$ on
+$H^*(\PP^s)$, its action in degree four has image
+$\Q u^2$. With $a,b$ the two hyperplane classes,
+$H^4(X)$ has basis $a^2,ab,b^2$. For example
+\[
+ \omega_*(3a^2-ab)=u^2\int_X(3a^2-ab)u^3=0
+                   \quad\text{but}\quad D(3a^2-ab)\ne0.
+\]
+The covering degree formula cannot replace pullbacks
+of arbitrary classes from $X$ by classes descending
+from $\PP^s$ in (4.11) of \cite{Wang}. This identifies
+the issue in a degree relevant to the adjacent
+Lefschetz map. Even viewed as an ambient intersection
+class, the formula for $\omega$ has the same small
+rank. No smoothness of the projected hypersurface
+is assumed on page 5 of that paper.
+
+For \textup{(ii)}, we use the stated codimension
+convention for $V^h$. By weak Lefschetz
+$H^2(V^2)=H^2(X)$ has dimension two. By duality on
+the smooth threefold $V^2$, its fourth homology
+has dimension two, whereas $\dim H_4(X)=3$.
+This example avoids the middle degree $s$ excluded
+elsewhere in the argument.
+\end{proof}
+
+In fact all the cohomology of this $X$ is spanned
+by products of divisor classes, so $\GHC$ holds on it.
+The separate preprint \cite{Other} was withdrawn
+with an explicit correction notice concerning its
+main theorem. The calculation here refers specifically
+to the definitions in \cite{Wang}.
+
+\paragraph{Verification scope.}
+The linear algebra of the presentations
+\eqref{e:T} and \eqref{e:T2}, and the comparison with
+support subspaces, is formalized over an arbitrary
+field in \texttt{TruthMines.\allowbreak Results.\allowbreak ResidueRows}.
+The exactness and support hypotheses there are inputs.
+The auxiliary script checks these maps on explicit
+finite diagrams, the support dimensions and the
+projection computation. Neither check formalizes the
+geometric input.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AKMW} D. Abramovich, K. Karu, K. Matsuki and J. W{\l}odarczyk,
+\emph{Torification and factorization of birational maps},
+J. Amer. Math. Soc. 15 (2002), 531--572. \arx{math/9904135}.
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{GS} H. Gillet and C. Soul\'e,
+\emph{Descent, motives and K-theory}, J. Reine Angew. Math.
+478 (1996), 127--176. \arx{alg-geom/9507013}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Hir} H. Hironaka, \emph{Resolution of singularities
+of an algebraic variety over a field of characteristic zero},
+Ann. of Math. 79 (1964), 109--203 and 205--326.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Wang} B. Wang, \emph{Cone construction via real
+intersection theory}, \arx{1801.05329v3}, 2 May 2020.
+\bibitem{Other} B. Wang, \emph{The cone construction via
+intersection theory}, \arx{1903.01244v4}, withdrawal
+notice, 28 November 2026.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau and a Picard number two test}, companion research note,
+\texttt{papers/ghc-rational-tests}.
+\bibitem{Affine} \emph{Residues at infinity and coniveau on very
+general affine sections}, companion research note,
+\texttt{papers/ghc-affine-residues}.
+\end{thebibliography}
+\endgroup
+\end{document}
