@@ -44,7 +44,8 @@ theorem continuous_orthSphereAct (n : ℕ) :
     Continuous (fun p : Orth n × Metric.sphere (0 : E (Fin n)) 1 =>
       orthSphereAct p.1 p.2) := by
   apply Continuous.subtype_mk
-  simp only [orthSphereAct_val]
+  change Continuous (fun p : Orth n × Metric.sphere (0 : E (Fin n)) 1 =>
+    orthApply p.1 p.2.1)
   exact continuous_orthApply.comp
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
 
@@ -57,7 +58,7 @@ theorem integral_orthSphereAct {n : ℕ} [NeZero n]
       ∫ y, F y ∂uniformSphere (E (Fin n)) := by
   let μ := orthHaar n
   let ν := uniformSphere (E (Fin n))
-  letI : μ.IsMulRightInvariant := compactProbability_isMulRightInvariant μ
+  let : μ.IsMulRightInvariant := compactProbability_isMulRightInvariant μ
   have hnorm (y : Metric.sphere (0 : E (Fin n)) 1) : ‖y.1‖ = 1 := by
     simpa only [Metric.mem_sphere,dist_zero_right] using y.2
   have hconst (y : Metric.sphere (0 : E (Fin n)) 1) :
@@ -68,7 +69,7 @@ theorem integral_orthSphereAct {n : ℕ} [NeZero n]
       apply Subtype.ext
       simp only [orthSphereAct_val,orthApply_mul,hg₀]
     simp_rw [hpoint]
-    exact integral_mul_right_eq_self (μ := μ) _ g₀
+    exact integral_mul_right_eq_self (μ := μ) (fun g : Orth n => F (orthSphereAct g x)) g₀
   have hinv (g : Orth n) :
       (∫ y, F (orthSphereAct g y) ∂ν) = ∫ y, F y ∂ν := by
     have hm := (continuous_sphereMap (orthToLinearIsometryEquiv g)).measurable
@@ -105,17 +106,22 @@ def blockOrthogonal {n : ℕ} (R : E (Fin n) ≃ₗᵢ[ℝ] E (Fin n)) :
     funext i
     refine Fin.cases ?_ (fun j => ?_) i
     · rfl
-    · simp [splitCoord, ← map_add]
+    · have hs : (splitCoord n (x + y)).2 =
+          (splitCoord n x).2 + (splitCoord n y).2 := rfl
+      simp only [joinCoord_succ, hs, map_add, PiLp.add_apply]
   map_smul' r x := by
     apply WithLp.ofLp_injective 2
     funext i
     refine Fin.cases ?_ (fun j => ?_) i
     · rfl
-    · simp [splitCoord, ← map_smul]
+    · have hs : (splitCoord n (r • x)).2 =
+          r • (splitCoord n x).2 := rfl
+      simp only [joinCoord_succ, hs, map_smul, PiLp.smul_apply]
   norm_map' x := by
     have h := norm_sq_joinCoord n (x 0) (R (splitCoord n x).2)
     rw [R.norm_map, ← norm_sq_splitCoord] at h
-    nlinarith [norm_nonneg (joinCoord n (x 0) (R (splitCoord n x).2)),norm_nonneg x]
+    change ‖joinCoord n (x 0) (R (splitCoord n x).2)‖ = ‖x‖
+    exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h
 
 def blockSphereAct {n : ℕ} (g : Orth n)
     (x : Metric.sphere (0 : E (Fin (n + 1))) 1) : Metric.sphere (0 : E (Fin (n + 1))) 1 :=
@@ -124,15 +130,14 @@ def blockSphereAct {n : ℕ} (g : Orth n)
 theorem blockSphereAct_val {n : ℕ} (g : Orth n)
     (x : Metric.sphere (0 : E (Fin (n + 1))) 1) :
     (blockSphereAct g x).1 = joinCoord n (x.1 0) (orthApply g (splitCoord n x.1).2) := by
-  change _ = joinCoord n (x.1 0) (orthApply g (splitCoord n x.1).2)
-  unfold blockSphereAct sphereMap blockOrthogonal
-  simp only [LinearIsometryEquiv.coe_mk, LinearEquiv.coe_mk, orthToLinearIsometryEquiv_apply]
+  rfl
 
 theorem continuous_blockSphereAct (n : ℕ) :
     Continuous (fun p : Orth n × Metric.sphere (0 : E (Fin (n + 1))) 1 =>
       blockSphereAct p.1 p.2) := by
   apply Continuous.subtype_mk
-  simp only [blockSphereAct_val]
+  change Continuous (fun p : Orth n × Metric.sphere (0 : E (Fin (n + 1))) 1 =>
+    joinCoord n (p.2.1 0) (orthApply p.1 (splitCoord n p.2.1).2))
   exact (joinCoordCLM n).continuous.comp
     (((PiLp.continuous_apply 2 _ 0).comp (continuous_subtype_val.comp continuous_snd)).prodMk
       (continuous_orthApply.comp (continuous_fst.prodMk
