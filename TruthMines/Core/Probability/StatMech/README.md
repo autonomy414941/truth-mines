@@ -40,10 +40,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   finitely many coordinates, independence over disjoint coordinate sets, traces along injective maps
   and complements of the law, probabilities as polynomials in `p`, **Russo's formula** for
   `0 < p < 1` (`russo_formula`), and monotonicity in `p` of the probability of an increasing event.
-  Locality is Mathlib's `DependsOn`, applied to the
-  event as a predicate on coordinates (`coordEvent`); `dependsOnCoords_iff_dependsOn` identifies it
-  with `DependsOnCoords` of
-  [`Combinatorics/LovaszLocalLemma.lean`](../../Combinatorics/LovaszLocalLemma.lean).
+  Locality uses Mathlib's native `DependsOn`, applied to the event as a predicate on
+  coordinates (`coordEvent`), with no dependency on the combinatorial Lovász Local Lemma.
 - [`Resampling.lean`](Resampling.lean): the approximation of measurable events by local events for
   the law of any random set, resampling the coordinates off a finite set, the zero-one law for
   events which are not affected by finite changes, and insertion tolerance.
