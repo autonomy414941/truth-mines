@@ -167,7 +167,6 @@ private theorem staggeredLinkMatrix_det_adjacent (hEven : ∀ i,2 ∣ L i)
     Matrix.det_submatrix_equiv_self] at hd
   exact hd
 
-omit [∀ μ, NeZero (L μ)] in
 private theorem isotropicSiteEquiv_mul_local (σ τ : Equiv.Perm (Fin 4))
     (hIso : ∀ i j,L i=L j) (x : Site4D L) :
     isotropicSiteEquiv (σ*τ) hIso x =
@@ -177,7 +176,6 @@ private theorem isotropicSiteEquiv_mul_local (σ τ : Equiv.Perm (Fin 4))
   rw [isotropicSiteEquiv_val,isotropicSiteEquiv_val,isotropicSiteEquiv_val]
   rfl
 
-omit [∀ μ, NeZero (L μ)] in
 private theorem isotropicLinkEquiv_mul_local (σ τ : Equiv.Perm (Fin 4))
     (hIso : ∀ i j,L i=L j) (p : Link4D L) :
     isotropicLinkEquiv (σ*τ) hIso p =
@@ -186,7 +184,6 @@ private theorem isotropicLinkEquiv_mul_local (σ τ : Equiv.Perm (Fin 4))
   simp only [isotropicLinkEquiv_apply,isotropicSiteEquiv_mul_local]
   rfl
 
-omit [∀ μ, NeZero (L μ)] in
 private theorem isotropicLinkEquiv_one_local (hIso : ∀ i j,L i=L j) (p : Link4D L) :
     isotropicLinkEquiv 1 hIso p=p := by
   rcases p with ⟨x,μ⟩
