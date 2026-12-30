@@ -1,0 +1,5 @@
+direct counts matched 13 104 label-parameter pairs
+direct counts matched 19 152 label-parameter pairs
+direct counts matched 31 248 label-parameter pairs
+extension test at five 12/25 -214/625
+extension test at nineteen 174146/130321

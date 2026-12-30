@@ -98,4 +98,22 @@ def Claim.finiteFieldProducts : Prop :=
       3 < ringChar K → N ≤ Fintype.card K →
         1 - ε < proportion (Fin m → K) StrongTuple
 
+def pair (a b : ℚ) (i : Fin 2) : ℚ := if i = 0 then a else b
+
+def modulus : ℤ := 5 * 31 * 37 * 97 * 7^2 * 61^2 * 307^2
+
+/-- The entire congruence family includes the specific mixed pair. -/
+def Claim.certifiedNumberFields : Prop :=
+  StrongTuple (pair 13 17) ∧
+    ∀ a b : ℤ, modulus ∣ a - 13 → modulus ∣ b - 17 →
+      StrongTuple (pair (a : ℚ) (b : ℚ))
+
+local instance prime31 : Fact (Nat.Prime 31) := ⟨by decide⟩
+local instance prime97 : Fact (Nat.Prime 97) := ⟨by decide⟩
+
+/-- Every power of either full fourfold, over every residue extension. -/
+def Claim.certifiedFiniteFields : Prop :=
+  StrongTuple (fun _ : Fin 1 => (2 : ZMod 31)) ∧
+    StrongTuple (fun _ : Fin 1 => (13 : ZMod 97))
+
 end TruthMines.Results.TateDworkProducts

@@ -1,0 +1,21 @@
+weighted traces and degree-two consistency 31 [2, 13, 17]
+weighted traces and degree-two consistency 37 [13, 17]
+weighted traces and degree-two consistency 97 [13, 17]
+full powers 31 2 quadratic fields [-3, -6, -22, -57, -42, -115, -43] dihedral quartic and irreducible cubic mod 13
+  V, A, B, C, D, H, U, W ((1,-324/961,-70852/29791),(-1,-38/31),(1,-26/31),(1,-14/31),(-1,34/31),(1,-27/31,-34/31),((-10/31,24/31),(1,0)),((10/31,-60/31),(-35/31,24/31)))
+full powers 97 13 quadratic fields [-3, -11, -307, -33, -43, -6, -379, -22] dihedral quartic and irreducible cubic mod 19
+  V, A, B, C, D, H, U, W ((1,-18018/9409,89825/912673),(1,95/97),(1,-113/97),(1,62/97),(1,-2/97,-383/97),(1,18/97,-343/97),((-73/97,59/97),(0,-1)),((51/97,136/97),(-55/97,112/97)))
+rank five D5 P5 P97 P31 (3241/625,108864/15625,1773003105225/832972004929,49174209/887503681) opposite local squareclasses at 23 and 7
+number field t 13 auxiliary 181 U irreducible at 97, splits at 31 [23, 81, 140]
+  A (1,-35/31) (-291,) signs ((1),(-1))
+  B (-1,53/31) (-115,) signs ((1),(-1))
+  C (-1,14/31) (-57,) signs ((1),(-1))
+  D (1,-8/37,-128/37) (-1, -33) signs ((-1,1),(1,1))
+  H (1,-18/37,-103/37) (-139, -7) signs ((-1,-1),(-1,1))
+number field t 17 auxiliary 1009 U irreducible at 97, splits at 31 [324, 435, 659]
+  A (-1,-2/31) (-15,) signs ((-1),(1))
+  B (1,-46/31) (-3,) signs ((-1),(1))
+  C (1,-50/31) (-21,) signs ((-1),(1))
+  D (1,10/37,-119/37) (-1, -123) signs ((-1,1),(1,1))
+  H (1,18/37,-103/37) (-139, -7) signs ((-1,1),(1,1))
+simple contacts and separation verified
