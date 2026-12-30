@@ -51,7 +51,7 @@ open TruthMines.Results.AsymptoticallyKasnerInextendibility
 local notation "I₄" => 𝓘(ℝ, Vec4)
 local notation "I₂" => 𝓘(ℝ, Vec2)
 
-/-! ## Section 1: Coordinate-Free 4D Unpolarized Null Tidal Shear Propagation -/
+/-! ## Section 1: Shared null tidal shear propagation in Core -/
 
 -- Shared intrinsic screen vocabulary and the actual moving-screen Riccati/shear proofs.
 /-! ## Section 2: Pair-Exchange Symmetry of `loweredRiemann` and Collar Tidal Sign Bridge -/
