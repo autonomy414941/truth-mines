@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Real Set Filter _root_.MeasureTheory intervalIntegral
+open Real Set Filter _root_.MeasureTheory
 open scoped Topology
 
 noncomputable section
@@ -34,6 +34,7 @@ variable {Y : Type*} [TopologicalSpace Y] [CompactSpace Y]
 def polarAverage (F : ℝ × Y → ℝ) (θ : ℝ) : ℝ :=
   ∫ y, F (θ,y) ∂μ
 
+omit [CompactSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y] in
 private theorem continuous_slice {F : ℝ × Y → ℝ} (hF : Continuous F) (θ : ℝ) :
     Continuous (fun y => F (θ,y)) :=
   hF.comp (continuous_const.prodMk continuous_id)
@@ -46,22 +47,24 @@ theorem continuous_polarAverage {F : ℝ × Y → ℝ} (hF : Continuous F) :
     Continuous (polarAverage μ F) := by
   rw [continuous_iff_continuousAt]
   intro θ
+  change Tendsto (fun t => ∫ y, F (t,y) ∂μ) (𝓝 θ) (𝓝 (∫ y, F (θ,y) ∂μ))
   obtain ⟨C,hC⟩ :=
     ((isCompact_Icc (a := θ - 1) (b := θ + 1)).prod (isCompact_univ (X := Y))).exists_bound_of_continuousOn hF.continuousOn
-  apply tendsto_integral_filter_of_dominated_convergence (bound := fun _ => C)
+  apply _root_.MeasureTheory.tendsto_integral_filter_of_dominated_convergence (bound := fun _ => C)
   · exact Eventually.of_forall fun t => (integrable_slice μ hF t).aestronglyMeasurable
   · filter_upwards [Icc_mem_nhds (show θ - 1 < θ by linarith)
       (show θ < θ + 1 by linarith)] with t ht
     exact ae_of_all _ fun y => hC (t,y) ⟨ht,mem_univ y⟩
   · exact integrable_const C
   · exact ae_of_all _ fun y =>
-      (hF.comp (continuous_id.prodMk continuous_const)).continuousAt
+      (hF.comp (continuous_id.prodMk continuous_const)).continuousAt.tendsto
 
 theorem hasDerivAt_polarAverage {F F' : ℝ × Y → ℝ}
     (hF : Continuous F) (hF' : Continuous F')
     (hd : ∀ θ y, HasDerivAt (fun t => F (t,y)) (F' (θ,y)) θ) (θ : ℝ) :
     HasDerivAt (polarAverage μ F) (polarAverage μ F' θ) θ := by
-  simpa only [polarAverage,one_mul] using
+  change HasDerivAt (fun t => ∫ y, F (t,y) ∂μ) (∫ y, F' (θ,y) ∂μ) θ
+  simpa only [one_mul] using
     (TruthMines.Core.MeasureTheory.integral_weightedKernel_hasDerivAt
       (μ := μ) (w := fun _ : Y => (1 : ℝ)) (integrable_const _) F F' hF hF' hd θ)
 
@@ -85,8 +88,10 @@ private theorem integral_square_sub_decomposition {g : Y → ℝ} (hg : Continuo
       apply integral_congr_ae
       exact ae_of_all _ fun _ => by ring
     _ = _ := by
-      rw [integral_add (hi2.add (hi.const_mul _)) (integrable_const _),
-        integral_add hi2 (hi.const_mul _), integral_const_mul, hcen, integral_const]
+      have hi3 : Integrable (fun y => (2 * (a-m)) * (g y-a)) μ := hi.const_mul _
+      have hi23 : Integrable (fun y => (g y-a)^2 + (2*(a-m))*(g y-a)) μ := hi2.add hi3
+      rw [integral_add hi23 (integrable_const _), integral_add hi2 hi3,
+        integral_const_mul, hcen, integral_const]
       simp [a]
 
 /-- Reassemble radial and angular estimates for the true polar energy.
@@ -134,14 +139,18 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
   have hH' : Continuous H' := hF'.sub (hb.comp continuous_fst)
   have hdH : ∀ θ y, HasDerivAt (fun t => H (t,y)) (H' (θ,y)) θ :=
     fun θ y => (hderiv θ y).sub (ha' θ)
-  have hV := continuous_polarAverage μ (hH.pow 2)
-  have hV' := continuous_polarAverage μ ((continuous_const.mul hH).mul hH')
-  have hK := continuous_polarAverage μ (hH'.pow 2)
-  have hJ := continuous_polarAverage μ hG
+  have hH2 : Continuous (fun p => H p ^ 2) := hH.pow 2
+  have hHD2 : Continuous (fun p => H' p ^ 2) := hH'.pow 2
+  have hCross : Continuous (fun p => 2 * H p * H' p) := (continuous_const.mul hH).mul hH'
+  have hV : Continuous V := continuous_polarAverage μ hH2
+  have hV' : Continuous V' := continuous_polarAverage μ hCross
+  have hK : Continuous K := continuous_polarAverage μ hHD2
+  have hJ : Continuous J := continuous_polarAverage μ hG
   have hVderiv : ∀ θ, HasDerivAt V (V' θ) θ := by
-    apply hasDerivAt_polarAverage μ (hH.pow 2) ((continuous_const.mul hH).mul hH')
+    apply hasDerivAt_polarAverage μ hH2 hCross
     intro θ y
     convert (hdH θ y).pow 2 using 1
+    simp only [Pi.pow_apply]
     ring
   have hVzero : V 0 = 0 := by
     unfold V polarAverage H
@@ -162,7 +171,10 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       simp
     simp [hfun]
   have hc₀ : 0 ≤ c := by dsimp [c]; positivity
-  have hc₁ : c ≤ 1 := by dsimp [c]; apply (div_le_iff₀ (by positivity)).2; norm_num; positivity
+  have hc₁ : c ≤ 1 := by
+    dsimp [c]
+    apply (div_le_iff₀ (by positivity)).2
+    nlinarith [show (0 : ℝ) ≤ (d : ℝ) by positivity]
   have hc : ((d : ℝ) + 3) * c = (0 : ℝ) + 1 := by dsimp [c]; field_simp; norm_num
   let Q := polarBartaFlux d c κ
   have hQ := (polarBartaFlux_contDiff d c κ).continuous
@@ -182,9 +194,9 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
           w θ * (H' (θ,y) ^ 2 + (d : ℝ) / Real.sin θ ^ 2 * H (θ,y) ^ 2) := by
         simpa [gap,w,Q] using polarBarta_energy_pointwise d 0 c κ hd hc₀ hc₁ hc
           (θ := θ) (u := H (θ,y)) (u' := H' (θ,y)) hθ
-      have iH2 := integrable_slice μ (hH.pow 2) θ
-      have iHD2 := integrable_slice μ (hH'.pow 2) θ
-      have iCross := integrable_slice μ ((continuous_const.mul hH).mul hH') θ
+      have iH2 := integrable_slice μ hH2 θ
+      have iHD2 := integrable_slice μ hHD2 θ
+      have iCross := integrable_slice μ hCross θ
       have hi₁ := (iH2.const_mul (gap * w θ)).add
         ((iH2.const_mul (deriv Q θ)).add (iCross.const_mul (Q θ)))
       have hi₂ := (iHD2.add (iH2.const_mul ((d : ℝ) / Real.sin θ ^ 2))).const_mul (w θ)
