@@ -1,0 +1,706 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Vertical order at a first exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Vertical order at a first exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Removing the projected volume assumption from the accumulation test\par}
+\bigskip
+
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\dy}{\,\mathrm d y}
+\newcommand{\dz}{\,\mathrm d z}
+\newcommand{\eps}{\epsilon}
+\newcommand{\p}{\partial}
+\newcommand{\wh}{\widehat}
+\newcommand{\cv}{\mathcal V}
+\noindent
+The number of passages into a first-exit chart can be
+difficult to bound. In particular a global causal path
+can leave the strip and return. We use the order of
+the intersections of one original null level with
+the target time verticals. This order gives a substitute
+for an a priori integral of the clock speed. The argument
+first excludes accumulation at bounded order, then shows
+that unbounded order would give infinitely many separate
+graphs on one fixed spatial ball. A uniform inverse moment
+on each of these graphs excludes the latter alternative.
+
+\section{Statement}
+
+Let $M$ be a smooth globally hyperbolic four-dimensional
+spacetime. Suppose it contains a vacuum double-null product
+with two-sided label margins as in \cite{Pa,Mh}, with
+\[
+ g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),\qquad
+ L=\p_v/a,\quad N=\p_u+b,\qquad -d_0\le v<0 .
+\]
+Both null fields are future directed and the coefficients
+extend continuously to $v=0$ with $a>0$, $\gamma>0$ there.
+Put $H=\p_v\gamma/(2a)$, $K=(\p_u+\mathcal L_b)\gamma/2$,
+$\sigma=\sqrt{\det\gamma}$. Assume in a neighbourhood of
+an interior label $(u_*,x_*)$
+\begin{align}
+ \p_u\sigma_0+\Div(\sigma_0 b_0)&=\sigma_0\kappa_0,\qquad
+                  \kappa_0\le-c<0,                         \label{neg}\\
+ \sum_{j\ge1}(1+j)\left(d_j\int_{-2d_j}^{-d_j}
+                 \sup_{u,x}|\wh H|^2\dv\right)^{1/2}
+                       &<\infty,\qquad d_j=2^{-j}d_0 ,
+                                                               \label{decay}
+\end{align}
+in the notation of those papers. Here $\wh H$ is the
+trace-free part and the first equation uses distributions.
+
+Let $Y$ be a smooth open isometric embedding of $M$ into
+a four-dimensional $\W$ spacetime. In a relatively compact
+temporal coordinate box $(t,z)$ about $q$ let
+\[
+           U_f=\{(t,z):t<f(z)\}\quad\text{in the box}
+\]
+belong to $Y(M)$ with the upper graph disjoint from
+$Y(M)$. Suppose $f$ is continuous, $q$ on the graph,
+$\p_t$ uniformly future timelike in the strip and
+$\dd t$ uniformly temporal. We use only the original
+metric inside that strip. Denote the composition with
+the product chart also by $Y$.
+
+\begin{thm}\label{main}
+Suppose a sequence $(u_i,x_i,v_i)\to(u_*,x_*,0)$ has
+images in $U_f$ converging to $q$. Then every open
+label neighbourhood of $(u_*,x_*)$ contains an open
+patch on which, for almost every label,
+\[
+                        \int^0 |H|^2\dv<\infty .
+\]
+In fact one obtains the optical conclusion of
+\cite[Theorem 1]{Pa} on a subproduct, including
+endpoints, the spacetime integral there and bounds on
+the differential and its inverse along almost every
+ray, with ray-dependent constants.
+\end{thm}
+
+There is no achronality assumption on the $u$ levels
+in $M$ and no integrability hypothesis on the number of
+visits to the strip. In particular the profile exclusion
+of \cite[Corollary 2]{Pa} for $p>2$ applies with neither
+of those hypotheses. We do not assert that every exit of
+a generic asymptotically flat development is approached
+in such a product.
+
+Assume to the contrary that the optical conclusion fails
+in a label neighbourhood. Shrink all boxes with the label
+margins needed in what follows. In particular no fixed
+outgoing ray at an interior label has an endpoint in
+the target, by \cite{Lc}. No lifted time vertical can
+reach an interior face label in the box, by \cite{Sh}.
+These statements concern the product embedded in the
+target. The local results can be applied with this
+product as their source.
+
+\section{Compactness and projection}
+
+We use two preliminary observations.
+
+\begin{lem}\label{proper}
+Points in compact interior label ranges with $v\uparrow0$
+escape all compact subsets of $M$.
+\end{lem}
+\begin{proof}
+Otherwise take a subsequence with convergent labels and
+images in a compact subset of $M$. From a fixed negative
+bottom follow the associated $L$ rays up to those points.
+All segments lie in one compact causal diamond between
+compact sets by global hyperbolicity. Parametrize affinely
+using $L$ with parameter zero at the bottom. On this
+compact set the speed in any smooth auxiliary Riemannian
+metric is uniformly bounded. Indeed for a smooth temporal
+function $T$ the speed is comparable to $LT$, and
+$|L(LT)|\le C(LT)^2$ there by the Hessian bound. Integrate
+the logarithm against $T$ and use the bounded initial data.
+The affine parameter lengths converge to the full length
+of the ray at the limiting label since $a$ is continuous
+through the face. The limiting ray on every preceding
+interval is therefore in a compact set with bounded speed,
+and extends to the final parameter by the geodesic equation.
+This gives an endpoint in $M$, a contradiction.
+\end{proof}
+
+In particular on inner label and coordinate ranges
+sequences with $s=-v\to0$ in the strip can accumulate
+only on its upper graph. Conversely by compactness
+at positive depth all visits near $q$ on a fixed compact
+label box have arbitrarily small $s$ when the target
+box is sufficiently small.
+
+At a fixed $u=U$ every local branch of the spatial
+projection in the strip has the form
+\[
+               z\longmapsto
+        (t_U(z),x_U(z),s_U(z)),\qquad
+ Y(U,x_U(z),-s_U(z))=(t_U(z),z).
+\]
+It is smooth by $\p_t u\asymp Lt=k>0$. Moreover
+\begin{equation}\label{lip}
+        |d_z t_U|+|d_z x_U|\le C,\qquad
+        \left|\frac{\p z}{\p(v,x)}\right|_{\det}\asymp k .
+\end{equation}
+In fact the tangent space of a null level contains no
+timelike vector, giving the first time bound by the
+uniform inner cones. Its induced metric is $\gamma\,dx^2$,
+giving the angular bound. The determinant statement is
+the complementary minor formula using volume comparison
+and $\p_t u=-G(dY(L),\p_t)$. No bound for $d_z s_U$
+is claimed. We use the same estimates for a variable
+choice of the fixed level.
+
+\subsection{Vertical segments and the choice of a tag}
+
+On a time vertical increasing in the product
+\[
+    \p_t u\asymp k,\qquad \p_t v\asymp h=Nt,\qquad
+ |\Delta t|\le C\sqrt{\Delta u\,\Delta v},\quad
+ |\Delta x|\le C(\Delta u+\sqrt{\Delta u\,\Delta v}) .
+\]
+For each such segment inside the product these estimates
+follow from uniform timelikeness and the bounded source
+coefficients. For an inner visit at small $s$ one can
+therefore move on this vertical to any slightly larger
+fixed value of $u$ with displacement controlled by the
+display. Otherwise the lift would reach $v=0$ first with
+an interior limiting label, a forbidden vertical exit.
+A positive-depth compact segment has ordinary continuation.
+Choose a short $u$ interval relative to the angular and
+target margins. For the sequence of the theorem, going
+to a fixed $U>u_*$ sufficiently close gives another sequence
+at $u=U$ with $s\to0$, $t,z\to q$ in coordinates and
+$x$ in an inner compact disk. Hereafter the level $U$
+can also be chosen arbitrarily in the interior ranges.
+
+In the thin interval just \emph{below} $U$ associate to
+each sufficiently shallow visit the intersection of its
+future vertical with $u=U$. Call this intersection its tag.
+It is locally a smooth function of $z$ alone in the
+following sense. At any one visit the map so defined
+in a neighbourhood uses one branch $t_U(z),x_U(z),s_U(z)$.
+This follows by compactness of the connecting segment,
+the implicit function theorem and monotonicity of $u$
+on that segment. The same tag is used all along the
+vertical segment leading to it. At $u=U$ use the point
+itself.
+
+\section{Earlier intersections and finite projection}
+
+Work for now near any one graph point and angular label
+at level $U$. Choose $0\le\chi\le1$ smooth with compact
+support in the enlarged ranges of $(t,z,x)$, one on
+the ranges containing the tags of all the visits in
+question. The support in time and space is in the
+coordinate box with margins, allowed to cross the upper
+graph. Avoid the bottom image by taking small boxes.
+Fix an integer $n\ge1$. On a tag let $a_n$ be the
+$n$-th largest value of $\chi$ on all strictly earlier
+intersections of the same target vertical with $u=U$
+in the strip, padding by zeros. Only intersections in
+the product are used. Put
+\[
+                         e=1-a_n .
+\]
+The same $e$ is used at all visits assigned to that tag.
+
+\begin{lem}\label{tag}
+Locally at any such visit, $e$ is a Lipschitz function
+of $z$ alone with a common bound for its Lipschitz
+constant. For any $\eta>0$ there are at most $n$ tags on
+one vertical with $\chi=1$ and $e>\eta$. On visits with
+$e>\eta$ we have, using the appropriate inner ranges,
+\begin{align}
+     \int k\dx\dv&\le C n\qquad\text{at each fixed }u,
+                                                             \label{count}\\
+     \int_{s<r,\ e>\eta} (|Z|^2+R^2)\dm&=o(r).              \label{small}
+\end{align}
+Here and below $\dm=\du\dx\dd\tau$ counts all hits at
+$t=\tau$, $R=1/k$ and $Z=d_x t/k$ as in \cite{Mh}.
+\end{lem}
+\begin{proof}
+At a given tag all relevant earlier intersections are on
+a compact subsegment below the graph, locally also for
+nearby $z$. They have depth bounded away from zero by
+Lemma~\ref{proper}, and only finitely many occur there
+by transversality and compactness. Their times and
+angles have the bounds \eqref{lip}. Earlier intersections
+cannot pass the tag, and arrivals through the support
+boundary have cutoff value zero there. Taking an order
+statistic preserves the common Lipschitz bound. The
+count assertion follows since every earlier tag with
+$\chi=1$ counts with full value.
+
+At fixed $u$ there is at most one visit with a given tag
+on a given vertical. Indeed the connecting segment traced
+backwards is unique up to its first exit from the product,
+and $u$ decreases strictly along it. Now \eqref{lip} gives
+\eqref{count}. For \eqref{small}, $R^2+|Z|^2\le Ch/k$ and
+$\dm=ak\du\dx\dv$. Integrate $h$ along verticals in target
+coordinates. For each tag the portion with $s<r$ costs
+at most $Cr$ by $\p_t v\asymp h$. It is empty once
+$r<s_U(z)$ for this tag, and there are at most $n$ tags.
+Use dominated convergence in $z$.
+\end{proof}
+
+There is a second choice of $e$ which will be needed.
+Suppose a single branch of the projection at $U$ is
+given on an entire spatial ball, with its values strictly
+inside the allowed ranges of time and angle. On visits
+with spatial coordinate in that ball take $e=1$ for
+a tag on the given graph and $e=0$ otherwise. This is
+locally constant by transversality and continuity of the
+given branch. Lemma~\ref{tag} holds with $n=1$ for this
+choice, on inner spatial balls. The constants in
+\eqref{count} and the $O(r)$ bound underlying \eqref{small}
+are uniform in the chosen graph.
+
+\section{The hit estimates with a tag restriction}
+
+We give the localization details since merely knowing
+finite volume on a subset of visits does not automatically
+permit the angular and longitudinal differentiations.
+Use a fixed ordered set of strictly positive lower
+cutoffs on $e$, decreasing slightly when enlarging the
+working ranges. All estimates are local about visits
+with $e$ above those cutoffs. In the following lemma
+we choose targets close enough to the upper graph and
+labels in a short enough interval $U-\delta<u<U$ so
+that the tag construction applies on enlarged ranges.
+No margin at $U$ is required.
+
+\begin{lem}\label{local}
+On inner ranges with $e>\eta>0$ the conclusions of
+\cite[Theorem 1]{Mh} hold with the following conventions.
+The count at each $u,\tau$ is essentially bounded by
+a constant depending on $n$ and the margins. The moment
+bounds hold up to $U$ from below. Weak differentiation
+of sums in the open interval is allowed for tests
+localized by Lipschitz cutoffs in $e$ supported above a
+positive threshold. For a single given graph the bounds
+\begin{equation}\label{uniform}
+     \int_{e=1}s^{-\alpha}(1+|p|^2/s)\dm\le C_\alpha,
+       \qquad 0<\alpha<1,\qquad
+       p=d_x\left(\int_{-s}^0 a\dv\right)
+\end{equation}
+are uniform over such graphs with the same margins.
+\end{lem}
+\begin{proof}
+Use the formulas of \cite{Mh} on the open hit space.
+There $|d_x z|+|z_\tau|\le C$ and
+$|(\p_u+b_{[s]})z|\le C(R+|Z|)$. All cutoffs in $e$
+thus have bounded derivatives in the angles and time,
+and the same estimate as a target spatial cutoff along
+$\p_u+b_{[s]}$. Along smooth portions this is the chain
+rule. For a Lipschitz dependence on $z$ use local weak
+derivatives, or difference quotients along the indicated
+fields. For example variation along any smooth curve is
+bounded by the Lipschitz constant times the length of
+its $z$ projection. The compact tag segments give these
+properties locally even where two order statistics agree.
+
+For the control of $R$ each inner visit has a fixed
+forward time margin on its ray with $e>\eta/2$ in
+enlarged ranges by these bounds, bounded speed and
+absence of ray endpoints. All visits in the enlarged
+ranges are shallow by the choice of chart, so the
+tag cannot be lost at a depth cutoff. On each ray use
+the connected components of these enlarged visits
+meeting the inner cutoff support. Their count integrated
+in labels is bounded uniformly by \eqref{count} and
+the time margin. The same argument gives the count
+at fixed $u,\tau$ integrated in angles. The supremum
+estimate for $R$ on those components in \cite[Section 2]{Mh}
+therefore holds, using $|\p_v R|\le Cg_*$ and the
+integral of $g_*^2=(1+|\p G|\circ Y)^2$ in source volume.
+Together with \eqref{small} these are the unweighted inputs.
+
+In the rank weight of \cite[Section 3]{Mh} along each
+outgoing ray, replace the target cutoff $\phi$ by
+$\phi$ times a cutoff in $e$ supported away from zero.
+Extend it by zero outside the working ranges. Its earlier
+values at fixed time along the ray have precisely the
+angular and time regularity needed for the rank argument.
+For instance at a fixed positive depth they can be tracked
+on compact preceding ray segments while on the support.
+This uses $e$ only within the margins where the tag
+exists. The bound on the total rank weight is unchanged.
+The time estimate there uses only the future end of each
+component where the cutoff vanishes, and \eqref{small}
+controls the rising depth cutoff. The inverse moment
+proof of \cite[Section 4]{Mh} now applies verbatim to
+these weights. It has no derivatives in $u$. A weight
+in $u$ may stay one right up to $U$, by first using
+inner cutoffs and exhausting.
+
+For angular continuation on almost all coordinate lines,
+keep a fixed margin in $e$ as well as in target position.
+Both variations are bounded by a constant times angular
+length. The count used for the earlier ray values in
+the continuation proof of \cite[Section 5]{Mh} is only
+on the support of the modified cutoff and its derivatives.
+Its angular integral is bounded by \eqref{count} and the
+forward time margin just established. The rectangle
+argument therefore bounds the count in the inner ranges
+uniformly. Removing the ray rank weight now works with
+ordinary squared cutoffs including one in $e$. For weak
+differentiation the cutoff in affine depth in the angles
+and the cutoff in $s$ along the $b_0$ flow have the
+same vanishing costs as in \cite[Section 6]{Mh}.
+All additional terms differentiating $e$ are integrable
+by the derivative estimates above. This also justifies
+Lipschitz tests that depend locally on $z$ through $e$,
+with the indicated support.
+
+For clarity the numerical bounds in \eqref{uniform}
+do not depend on rates in the little-oh estimates.
+The count bound after angular continuation depends on
+the rectangle size and \eqref{count}, not on the lower
+bound on the rank weight along any particular line.
+In the proof of the inverse moment, the rising cutoff at
+zero is removed separately on each graph. For the
+term $R^2+Rg_*$ the bound $C\sqrt{r m_w(r)}$ on a
+sublevel suffices, where $m_w$ is the weighted mass
+in \cite{Mh}. Its constant is uniform by the component
+count, the bound for $g_*$ and the fixed cutoff margins.
+Young's inequality gives the required small multiple of
+$m_w(r)$ plus $C_\eps r$. For the curvature term the
+constants use only the source estimates, count bound
+and cutoff derivatives. At depths bounded away from zero
+one uses compactness in the original product independently
+of the chosen graph. This proves \eqref{uniform}.
+\end{proof}
+
+\section{Exclusion at bounded vertical order}
+
+\begin{lem}\label{bounded}
+There cannot be a sequence of points at level $U$ with
+interior limiting angle, $s\to0$, and target limit on
+the upper graph in the box, for which the number of
+strictly earlier intersections at level $U$ in a fixed
+neighbourhood of the limiting $(t,z,x)$ is bounded.
+\end{lem}
+\begin{proof}
+Choose $\chi$ supported in that neighbourhood and $n$
+larger than the given bound. Thus $e=1$ at all late
+points of the sequence. Work just below $U$ as in
+Lemma~\ref{local}. We detail the changes to the proof
+in \cite{Pa}.
+
+For backward opening there, with $z_*$ the limiting
+spatial point, take the function in the moving cutoff to be
+\[
+            F=|z-z_*|+1-e .
+\]
+It is locally Lipschitz in $z$ with a uniform constant.
+For $\mathscr V=\p_u+(b_{[l]}+w)\cdot\p_x$, $|w|\le1$,
+the two comparison bounds are still
+\[
+       \mathscr V(s+F)\ge-C,\qquad
+       \mathscr V s\big|_{s=l}\ge-C' |w|^2 .
+\]
+The first follows by absorbing $C(1+R+|Z|)$ into
+the positive quadratic for $\mathscr V s$ and a constant.
+Use $H_0(D(u)-s-F)$ as in \cite[Section 2]{Pa} with
+$D'=-C-1$ and the interval so short that $D$ stays
+positive and small. This forces a fixed positive lower
+bound on $e$ on the support. Lemma~\ref{local} permits
+the differentiation of this cutoff in the sums.
+The order comparison for the smoothed depth threshold
+is unchanged.
+
+As in \cite[Section 3]{Pa}, at each small scale $r$
+choose a late point of the sequence. On a fixed short
+future time interval its continuation on the same ray
+still has $e$ close to one, by the time derivative bound
+at $U$. One obtains the required open set with depth
+$<r/4$ and the moving cutoff equal to one throughout
+a fixed interval of clock times. Here take the open set
+just \emph{below} $U$ by continuity on a compact portion
+of this ray and continuity of the tag, with the width
+of the open set allowed to depend on $r$. Backwards
+transport therefore gives the same lower bound
+$m(r)\ge c' r$ with a longitudinal plateau strictly
+preceding $U$. Include in the mass weight $\omega$ a
+squared cutoff in $e$ equal to one on the moving cutoff
+support, vanishing below a smaller positive threshold.
+
+The derivative of this new factor along $N_{[l]}$ on a
+hit costs, after extracting its square root, at most
+\[
+       C(R+|Z|+|b_{[l]}-b_0|+|b_{[s]}-b_0|).
+\]
+Along $\p_u+b_{[s]}-Z^\sharp$ the $b_{[l]}$ term can be
+omitted. These are exactly the terms estimated in
+\cite[Section 4]{Pa}, using \eqref{small} and the
+count bound of Lemma~\ref{local}. Its differentiation
+rule for sums gives the same fixed-level identity and
+bound on the decreasing part of the longitudinal cutoff.
+The hit density inequality is tested only where $e$
+has a positive margin, with vanishing cost at the
+rising depth cutoff by \eqref{small}. We thus obtain
+$\int_{s<r}\omega |Z|^2\dm\le Cr m(2r)$.
+Finally the angular derivative of the square root of
+the additional weight is bounded, so both tests in the
+critical two-cut argument of \cite[Section 5]{Pa}
+are allowed by Lemma~\ref{local}. They imply
+\[
+        \int\frac{\omega}{\max(s,d)}\dm\le C+C m(4d)/d .
+\]
+As there, the lower mass bound forces divergence of
+a subcritical inverse moment, contrary to
+Lemma~\ref{local}.
+\end{proof}
+
+\section{Extending individual graphs}
+
+We next show that every point at $u=U$ sufficiently near
+the limiting point in the strip, with angle in the
+chosen inner disk, lies on a smooth graph of the spatial
+projection at $U$ over a ball of \emph{fixed} radius.
+Shrink the working ranges first so the position, time
+and angle have a large margin on the scale of this
+radius. Use \eqref{lip} to choose a length $L_*>0$
+such that continuation in $z$ over any path of length
+at most $2L_*$ stays in the larger margins in time and
+angle. Take the box so that positive depths there are
+small compared to the available bottom, by compactness.
+All earlier intersections considered below are also
+in sufficiently large ranges where the projection
+estimates hold.
+
+Start a local branch and follow a straight spatial
+segment of length at most $L_*$. Suppose it stops.
+Time and angle have limits by \eqref{lip}. If a positive
+depth subsequence is available it gives a regular
+continuation by compactness, the local projection theorem
+and uniqueness. In detail a positive-depth limit maps
+to the limiting $(t,z)$ in the open image, where the
+inverse is continuous. Otherwise $s\to0$ and the limit
+is on the upper graph by Lemma~\ref{proper}.
+
+In the latter case the earlier intersections at all
+points of the segment sufficiently close to the limit,
+in a fixed small neighbourhood of its limiting $(t,z,x)$,
+are bounded in number. In fact take any such point
+\emph{before} the putative stopping time. Follow each
+of those earlier branches backwards on the segment
+to the start. It stays strictly below the branch we
+are following, since equality of times gives the same
+point by injectivity and the same branch by transversality.
+It has margins to all other sides by \eqref{lip} and
+the choice of $L_*$. On this compact shorter segment
+the original branch has a positive gap to the upper
+graph. Hence the earlier branches cannot escape through
+zero depth by Lemma~\ref{proper}. Each reaches the
+starting vertical, with distinct earlier intersections.
+Their number there in the enlarged compact ranges is
+finite by transversality, the positive gap and
+Lemma~\ref{proper}. This bound depends on the starting
+point but not on how far along the segment we have gone.
+It contradicts Lemma~\ref{bounded}.
+
+Thus every straight radius lifts fully. Taking the lifted
+endpoints of the radial segments gives a single smooth
+graph on the spatial ball of radius $L_*$. Indeed along
+each compact lifted segment finitely many local inverse
+patches suffice, and the same patches with overlaps
+work on nearby radial segments. This gives local smooth
+dependence and the original branch near the centre.
+No continuation around loops is required.
+
+\section{Excluding infinitely many graphs}
+
+Apply this construction at the points of the sequence
+at level $U$ obtained after Lemma~\ref{proper}. All
+resulting graphs are defined on one fixed smaller open
+ball $B$ about $z(q)$, with compact margins to the edges
+of the original domains. On $B$ two graphs either agree
+everywhere or are disjoint. Indeed equality of times at
+one point is open by transversality and injectivity and
+closed by continuity. There must be infinitely many
+distinct graphs, as otherwise the original sequence
+would have a subsequence on one graph and hence a limit
+in the strip at $z(q)$. Keep a sequence of distinct
+graphs, indexed by $i$.
+
+At each $z\in B$ there are only finitely many intersections
+in the indicated compact ranges below any given positive
+time gap from $f(z)$, by Lemma~\ref{proper}. We may
+therefore pass to a subsequence strictly increasing in
+time at $z(q)$, hence increasing on the whole ball, with
+\[
+           t_{U,i}(z)\uparrow f(z),\qquad s_{U,i}(z)\to0 .
+\]
+The time convergence is uniform on compact subballs by
+continuity and monotonicity. The depth convergence there
+is uniform by compactness at positive depth and exclusion
+of the upper graph from the image.
+
+We need a fixed interval to the past in $u$. Take
+a sufficiently short such interval $[U-\delta,U]$
+and a smaller closed spatial ball $B'$ of positive
+radius. For all large $i$ the verticals from these graphs
+above $B'$ lift backwards all the way to $U-\delta$
+in the inner ranges, and
+\begin{equation}\label{ushallow}
+      \sup_{z\in B',\,U-\delta\le u\le U} s_i(u,z)\to0 .
+\end{equation}
+To see this, stop if the depth first reaches a small fixed
+$e_0>0$ in the backward traversal. Prior to this stop,
+the bounds for $\Delta t,\Delta x$ keep the lifts inside
+the margins by the choice of $\delta,e_0$. No other
+termination is possible since depth is increasing
+backwards. If such stops occur for infinitely many $i$,
+pass to a limit at the stops by positive-depth compactness.
+In the forward direction from that interior limiting
+point the vertical reaches an interior face label.
+Here are details. The terminal times converge along a
+subsequence to $f(z_\infty)$ on the limiting vertical,
+which is strictly after the limiting stop time since
+the stop is in the image. For any intermediate time the
+sequence of lifts stays at positive depth with a uniform
+lower bound by Lemma~\ref{proper} locally in that open
+time interval. Thus the limiting vertical lifts there
+by compactness, with the indicated interior margins and
+$u\le U$. At the terminal time it must have $s\to0$.
+Monotonicity gives a limit of $u$ and the displacement
+bound gives a limit of $x$. This is the prohibited
+timelike crossing. Taking arbitrarily small fixed
+$e_0$ proves \eqref{ushallow}.
+
+Now use the single-graph choice of $e$ separately for
+each of these graphs. Shrink $B'$ and the interval if
+necessary so that the lifted pieces lie in the inner
+label and target cutoffs of Lemma~\ref{local}, with
+the same margins for all sufficiently large $i$.
+This is possible by \eqref{lip}, the original convergence
+of the central labels after taking a subsequence, and
+\eqref{ushallow}. On any fixed subinterval of positive
+length the hit measure of each such piece is bounded
+below independently of $i$. Indeed at fixed $u$ the
+projection covers $B'$ and \eqref{lip} gives
+$ak\dx\dv\asymp\dz$ on it. Each piece has $e=1$ since
+its forward tag is precisely on the selected graph.
+By \eqref{ushallow} its integral of $s^{-\alpha}$ tends
+to infinity for any fixed $\alpha>0$. This contradicts
+\eqref{uniform} for $\alpha<1$. Theorem~\ref{main} follows.
+
+\section{Why global hyperbolicity alone does not bound visits}
+
+There is a useful exact comparison with zero face
+expansion. Take the flat metric $-2\,dU\,dV+dx^2$ in
+the quadrant $U,V<0$ with two Euclidean angular coordinates.
+Quotient by the cyclic group generated by
+$(U,V)\mapsto(U/4,4V)$, fixing $x$. This is globally
+hyperbolic. In $U=-r e^\zeta/\sqrt2$,
+$V=-r e^{-\zeta}/\sqrt2$ the metric is
+$-dr^2+r^2d\zeta^2+dx^2$ with $\zeta$ periodic.
+The $r$ levels are Cauchy by the speed bounds on
+compact positive $r$ intervals. A smooth extension uses
+the same quotient for $V<0$ with unrestricted $U$,
+where the action is still free and proper.
+
+Take the original product $-2<u=U<-1$, $v=V<0$ and
+the target chart in a different representative, with
+$U'=t-z^1$, $V'=t+z^1$, close to $t=z^1=-1/2$.
+The first-exit strip is $t<z^1$ and the chart is small
+enough to project injectively. For every large integer $n$
+there is a separate graph over a fixed smaller spatial
+ball at each $u$, with
+\[
+   t_n=z^1+4^{-n}u,\qquad
+   s_n=-4^{-n}(2z^1+4^{-n}u),\qquad
+   k_n=4^n/2,\qquad h_n=4^{-n}/2 .
+\]
+Thus $k_n\dx\dv$ is exactly the spatial volume there,
+and the unweighted integral of $k$ over visits is infinite.
+The inverse moment on one such graph integrated over
+a fixed $u$ interval grows like $4^{n\alpha}$. A fixed
+ray has no limit there, since the representative $V'$
+can tend to two distinct values in the chart. A time
+vertical has no final lift remaining in the given label
+interval, since $u$ would have to tend to zero in a
+single fixed representative. This example realizes the
+infinite-order alternative of the proof when
+\eqref{neg} is omitted. It has $H=K=0$ and supplies no
+example with an unstable optical square.
+
+\begin{thebibliography}{9}
+\bibitem{Mh} \emph{Counting passages near a contracting null
+face}, \texttt{multihits.tex}.
+\bibitem{Pa} \emph{Opening a family of passages from one
+accumulation point}, \texttt{passages.tex}.
+\bibitem{Lc} \emph{One ray at a contracting face},
+\texttt{layerclock.tex}.
+\bibitem{Sh} \emph{An optical criterion using just the
+outgoing deformation}, \texttt{shearonly.tex}.
+\end{thebibliography}
+\end{document}
