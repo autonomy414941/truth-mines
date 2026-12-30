@@ -3,6 +3,7 @@ public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Choi
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Relay
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Roots
 
 /-!
 # Distributed readout barriers
