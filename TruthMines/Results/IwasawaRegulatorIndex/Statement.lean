@@ -281,6 +281,29 @@ def Claim.delayedNorm : Prop :=
     Nat.card (Set.range (normCoset r n h i j)) =
       if j < h then 1 else 3 ^ min (3 ^ i) (ram h)
 
+/-! ### Determinant coordinates of an integral Rubin element -/
+
+abbrev Tuple (j : ℕ) := ZMod (3 ^ j) → ℚ_[3]
+
+def BidualIntegral {j : ℕ} (c : Tuple j) : Prop :=
+  ∃ (b : Cyclic j) (a : ℤ_[3]), ∀ i, c i = (b.coeff i : ℚ_[3]) + (a : ℚ_[3]) / 3
+
+def DetBasis {j : ℕ} (c : Tuple j) : Prop :=
+  ∃ b : Cyclic j, IsUnit b ∧ ∀ i, c i = (b.coeff i : ℚ_[3])
+
+def UnitAug {j : ℕ} (c : Tuple j) : Prop :=
+  ∃ u : ℤ_[3], IsUnit u ∧ (∑ i, c i) = (u : ℚ_[3])
+
+def down (j i : ℕ) (c : Tuple j) : Tuple i :=
+  fun k => ∑ a : ZMod (3 ^ j), if a.val % (3 ^ i) = k.val then c a else 0
+
+/-- The identity coefficient is the sum of character values divided by
+the group order. A single higher inclusion suffices below that layer. -/
+def Claim.leadingTermTest : Prop :=
+  ∀ j : ℕ, 0 < j → ∀ c : Tuple j, BidualIntegral c → UnitAug c →
+    (DetBasis c ↔ ∃ t : ℤ_[3], c 0 = (t : ℚ_[3])) ∧
+      ∀ i : ℕ, i < j → DetBasis (down j i c)
+
 end
 
 end TruthMines.Results.IwasawaRegulatorIndex

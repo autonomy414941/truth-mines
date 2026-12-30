@@ -2,6 +2,8 @@
 
 This result isolates the role of a finite Iwasawa submodule in the integral norm maps themselves. It applies to the [explicit quintic](norms.md) and explains the [arbitrarily delayed obstruction](delayed.md). The calculation works with a two-term complex and hence does not require a conjectural zeta element.
 
+For the codescent and the finite-level quotient compare [Bullach–Daoud, Theorem 3.8 and Proposition 3.21](https://arxiv.org/abs/2007.07454). We include the calculation to identify the maps between levels and the exact cutoff for their images. [Prior-art boundaries](prior-art.md).
+
 Let \(\mathcal O\) be the ring of integers of a finite extension of \(\mathbf Q_p\), \(A=\mathcal O[[Z]]\), \(\omega_i=(1+Z)^{p^i}-1\), \(S_i=A/(\omega_i)\). Write \(\nu_{j/i}=\omega_j/\omega_i\) for \(j>i\) and \(\nu_{i/i}=1\). Take a complex in degrees one and two
 \[
                     C=[A^{r+b}\xrightarrow{D} A^b]

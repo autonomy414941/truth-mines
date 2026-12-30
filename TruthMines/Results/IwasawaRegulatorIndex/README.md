@@ -94,8 +94,12 @@ These pure rank-four motives have infinite image and nonmonomial projective acti
 
 **Theorem F.** For any \(h\ge1\), twist the second quintic augmentation by the cyclotomic character of order \(3^h\). Every earlier exterior norm transition is surjective. The first failure, from layer \(h\) to \(h-1\), has index \(3^{3^{h-1}}\) at every odd \(n\ge3\). The rank stays four over the varying coefficient ring \(\mathbf Z_3[\zeta_{3^h}]\). [Arithmetic construction](delayed.md) · [Two independent projection checks](checks/delayed.py)
 
+## A test on an absolutely normalized leading term
+
+**Theorem G.** For the real cyclotomic tower over the mixed-signature quintic of discriminant 317029, one Rubin–Stark integrality inclusion implies the determinant basis property at all strictly lower layers. At the same layer a single residue congruence remains after that inclusion. The argument uses the analytic class number formula. The inclusion for the normalized leading element is still open. [Leading-term reduction](leading-term.md)
+
 ## Interpretation
 
 The obstruction applies to reconstructing saturated restriction from rational ranks and height-one Iwasawa data alone. It also quantifies what goes wrong with a primitive regulator descent that uses torsion-free invariants without the connecting term. The formulas concern integral \(H^1\). They do not give the normalized leading coefficient, a noncommutative zeta element, or a counterexample to the Tamagawa number conjecture. The full determinant complex retains more information.
 
-[Closed proposition targets](Statement.lean) · [Interpolation and degree checks](checks/precision.py)
+[Prior art and scope](prior-art.md) · [Closed proposition targets](Statement.lean) · [Interpolation and degree checks](checks/precision.py)
