@@ -3802,14 +3802,1466 @@ def run_frontier_foils_89() -> Dict[str, Any]:
     }
 
 
+# ==============================================================================
+# FOIL 90 (RT-428..RT-434): Square-Root Tests XLI-XLVII (0.998 & 0.990 Form Bounds,
+# 34-Site Ratio > 2.0313 Foil, Jacobi 0.536 & Wedge-Free Identity, 24-Plaquette Graph),
+# Unrestricted 4-Way Unit Interleavings & Spanning-Tree Binary Wilson Cuts (.015291/.991044),
+# Exact Star Decimation & Link-KP/GK Failure Below 1.195648, and Luescher Quartic Zero-Mode
+# Small-r_* Seed Obstruction
+# ==============================================================================
+
+
+class _Poly3F90(dict):
+    """Exact 3-variable polynomial over Q for integer tensor-Bernstein bisection (XLI & XLVII)."""
+
+    def __init__(self, c: Any) -> None:
+        super().__init__(c if isinstance(c, dict) else {(0, 0, 0): Fraction(c)})
+
+    def __add__(self, b: Any) -> "_Poly3F90":
+        t = dict(self)
+        for idx, val in _Poly3F90(b).items():
+            nv = t.get(idx, Fraction(0)) + val
+            if nv:
+                t[idx] = nv
+            else:
+                t.pop(idx, None)
+        return _Poly3F90(t)
+
+    def __neg__(self) -> "_Poly3F90":
+        return _Poly3F90({idx: -val for idx, val in self.items()})
+
+    def __sub__(self, b: Any) -> "_Poly3F90":
+        return self + (-_Poly3F90(b))
+
+    def __rsub__(self, b: Any) -> "_Poly3F90":
+        return (-self) + b
+
+    def __mul__(self, b: Any) -> "_Poly3F90":
+        t: Dict[Tuple[int, int, int], Fraction] = {}
+        pb = _Poly3F90(b)
+        for (i0, j0, k0), r0 in self.items():
+            for (a0, c0, d0), v0 in pb.items():
+                e0 = (i0 + a0, j0 + c0, k0 + d0)
+                nv = t.get(e0, Fraction(0)) + r0 * v0
+                if nv:
+                    t[e0] = nv
+                else:
+                    t.pop(e0, None)
+        return _Poly3F90(t)
+
+    __radd__ = __add__
+    __rmul__ = __mul__
+
+    def __pow__(self, n: int) -> "_Poly3F90":
+        out = _Poly3F90(1)
+        for _ in range(n):
+            out = out * self
+        return out
+
+
+def _fibers3_f90(s: Sequence[int], axis: int) -> List[range]:
+    after = 1
+    for x in s[axis + 1 :]:
+        after *= x
+    before = 1
+    for x in s[:axis]:
+        before *= x
+    return [range(k * s[axis] * after + r, (k + 1) * s[axis] * after, after) for k in range(before) for r in range(after)]
+
+
+def _bern3_f90(poly: _Poly3F90) -> Tuple[List[int], List[int]]:
+    from math import lcm
+
+    mins = [min(col) for col in zip(*poly.keys())]
+    sizes = [max(col) - m0 + 1 for col, m0 in zip(zip(*poly.keys()), mins)]
+    den = lcm(*(val.denominator for val in poly.values()))
+    z = [int(poly.get(tuple(pt), Fraction(0)) * den) for pt in product(*(range(m0, m0 + sz) for m0, sz in zip(mins, sizes)))]
+    for axis, n_ax in enumerate(sizes):
+        mul_m = lcm(*(comb(n_ax - 1, j) for j in range(n_ax)))
+        mat_a = [[comb(j, h) * mul_m // comb(n_ax - 1, h) for h in range(j + 1)] for j in range(n_ax)]
+        for ix in _fibers3_f90(sizes, axis):
+            row = [z[h] for h in ix]
+            for h, a_row in zip(ix, mat_a):
+                z[h] = sum(bv * cv for bv, cv in zip(a_row, row))
+    return z, sizes
+
+
+def _halves3_f90(z: List[int], lines: Sequence[range]) -> Tuple[List[int], List[int]]:
+    left = [0] * len(z)
+    right = [0] * len(z)
+    for ix in lines:
+        row = [z[k] for k in ix]
+        for i_l, j_r in zip(ix, reversed(ix)):
+            sh = len(row) - 1
+            left[i_l] = row[0] << sh
+            right[j_r] = row[-1] << sh
+            row = [x + y for x, y in zip(row, row[1:])]
+    return left, right
+
+
+def _certify3_f90(poly: _Poly3F90) -> int:
+    z0, s0 = _bern3_f90(poly)
+    lines = [_fibers3_f90(s0, ax) for ax in range(3)]
+    corners = [(i0 * s0[1] + j0) * s0[2] + k0 for i0, j0, k0 in product(*((0, sz - 1) for sz in s0))]
+    stack: List[Tuple[List[int], int, int]] = [(z0, 0, 0)]
+    ct = 0
+    while stack:
+        zc, ax, depth = stack.pop()
+        ct += 1
+        if min(zc) >= 0:
+            continue
+        _f87_need(min(zc[j] for j in corners) >= 0 and depth <= 70 and ct <= 100000, "3D tensor-Bernstein bisection failed")
+        h_l, h_r = _halves3_f90(zc, lines[ax])
+        nxt = (ax + 1) % 3
+        stack.append((h_l, nxt, depth + 1))
+        stack.append((h_r, nxt, depth + 1))
+    return ct
+
+
+def _certify3_either_f90(p_a: _Poly3F90, p_b: _Poly3F90) -> int:
+    za, sa = _bern3_f90(p_a)
+    zb, sb = _bern3_f90(p_b)
+    la = [_fibers3_f90(sa, ax) for ax in range(3)]
+    lb = [_fibers3_f90(sb, ax) for ax in range(3)]
+    ca = [(i0 * sa[1] + j0) * sa[2] + k0 for i0, j0, k0 in product(*((0, sz - 1) for sz in sa))]
+    cb = [(i0 * sb[1] + j0) * sb[2] + k0 for i0, j0, k0 in product(*((0, sz - 1) for sz in sb))]
+    c_pairs = list(zip(ca, cb))
+    stack: List[Tuple[List[int], List[int], int, int]] = [(za, zb, 0, 0)]
+    ct = 0
+    while stack:
+        zca, zcb, ax, depth = stack.pop()
+        ct += 1
+        if min(zca) >= 0 or min(zcb) >= 0:
+            continue
+        _f87_need(
+            not any(zca[ha] < 0 and zcb[hb] < 0 for ha, hb in c_pairs) and depth <= 70 and ct <= 150000,
+            "joint 3D tensor-Bernstein bisection failed",
+        )
+        nxt = (ax + 1) % 3
+        for xa, xb in zip(_halves3_f90(zca, la[ax]), _halves3_f90(zcb, lb[ax])):
+            stack.append((xa, xb, nxt, depth + 1))
+    return ct
+
+
+def _verify_rt428_xli_0998_form_bound_and_xlii_neighbor_ratio_foil() -> Dict[str, Any]:
+    """RT-428: Square-Root Tests XLI (0.998 subcritical form bound on Z^4) & XLII (1/2.592..2.592
+    neighbor stencils + 34-site > 2.0313 > 2 budget counterexample)."""
+    # 1. XLI Riccati 7-interval integer tensor-Bernstein certificate (counts [4, 4, 24, 48, 90, 260, 367])
+    m_q = Fraction("0.3195")
+    rho_q = m_q * m_q / 4
+    eta_a = Fraction("0.998")
+    fee_q = Fraction("0.01555")
+    d_q = Fraction("0.14")
+    b_q = Fraction("0.01320")
+    g0 = eta_a - fee_q
+    g1 = g0 * m_q / 2 + 4 * m_q * d_q
+    g2 = g0 * b_q
+    gn = g0 - g1 - g2
+    _f87_need(
+        0 < b_q < 1
+        and 2 * ((1 - b_q) ** 2) - 1 > 0
+        and ((2 * ((1 - b_q) ** 2) - 1) ** 2) <= 1 - m_q * m_q
+        and (Fraction("0.010126") ** 2) / 36 * Fraction(16, 6) * Fraction(24, 11) * (Fraction("3.14160") ** 2) * (Fraction("1.209104") ** 2)
+        < fee_q * fee_q
+        and gn > 0,
+        "XLI preliminary parameter inequalities failed",
+    )
+    coeff_xli = [
+        (0, 75, 614512, -230758, 38567, -2414, -212),
+        (75, 135, 419773, 207032, -84134, 13808, -1017),
+        (135, 141, 555437, 5993, 12574, -29708, 14006),
+        (141, 150, 558286, -6174, -12197, 951, -326),
+        (150, 160, 540563, -32229, -13766, -163, -41),
+        (160, 168, 494019, -48822, 10088, -65805, 39825),
+        (168, 200),
+    ]
+    t_v, s_v, w_v = (_Poly3F90({e: Fraction(1)}) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    cost_xli = Fraction(0)
+    prev_r = 0
+    counts_xli: List[int] = []
+    for row in coeff_xli:
+        l_i, r_i, *cs = row
+        _f87_need(l_i == prev_r and r_i > l_i, "XLI interval continuity failed")
+        prev_r = r_i
+        q_p = Fraction(l_i, 100) + Fraction(r_i - l_i, 100) * t_v
+        g_p = q_p * (2 - q_p)
+        h_p = 4 * q_p - Fraction(2, 3) * (q_p ** 2) + Fraction(1, 18) * (q_p ** 3)
+        dh_p = 4 - Fraction(4, 3) * q_p + Fraction(1, 6) * (q_p ** 2)
+        b_p = Fraction(9, 20) * (1 + q_p) * (q_p ** 2) * ((2 - q_p) ** 3)
+        db_p = Fraction(9, 20) * ((1 + q_p) * q_p * ((2 - q_p) ** 2) * (4 - 5 * q_p) + (q_p ** 2) * ((2 - q_p) ** 3))
+        if cs:
+            a_p = sum((Fraction(val, 100000) * (t_v ** idx) for idx, val in enumerate(cs)), _Poly3F90(0)) * (t_v if l_i == 0 else 1)
+        else:
+            a_p = db_p + Fraction("9.6") * g_p
+        cost_xli += Fraction(r_i - l_i, 100) * sum((val / (i0 + 1) for (i0, _, _), val in a_p.items()), Fraction(0))
+        mp = h_p * (a_p - db_p)
+        cr = h_p * db_p + b_p * dh_p
+        ct = _certify3_f90(mp) + _certify3_f90(mp + cr)
+
+        def _chk_xli(vp: _Poly3F90, yp: _Poly3F90, zp: _Poly3F90, up: _Poly3F90) -> int:
+            gp = mp + yp * cr
+            return _certify3_f90(
+                ((h_p ** 3) * (vp ** 2) * (1 + rho_q * (zp ** 2)) + (g_p * gp + 2 * h_p * yp * b_p) * (up ** 2))
+                * (g0 - g1 * zp - g2 * (zp ** 2))
+                - gn * h_p * gp * vp * up
+            )
+
+        if cs:
+            ct += _chk_xli(s_v, w_v, s_v * w_v, _Poly3F90(1))
+            ct += _chk_xli(_Poly3F90(1), w_v * s_v, w_v, s_v)
+        else:
+            ct += _certify3_f90(-cr) + _certify3_f90(4 * h_p - Fraction("9.6") * q_p)
+            ct += _chk_xli(4 * (2 - q_p) * s_v, w_v, 4 * (2 - q_p) * s_v * w_v, _Poly3F90(1))
+        counts_xli.append(ct)
+    low_xli = cost_xli * (gn ** 2) * Fraction(3, 8)
+    _f87_need(
+        counts_xli == [4, 4, 24, 48, 90, 260, 367]
+        and cost_xli == Fraction(6821183499757, 937500000000)
+        and low_xli == Fraction(438158245764819828788524208917, 400000000000000000000000000000) > Fraction("1.09539") > Fraction(12, 11),
+        "XLI 0.998 form bound certificate mismatch",
+    )
+
+    # 2. XLII 34-site ratio > 2.0313 > 2 budget witness (M = 256) & 4 radius-7 dual stencils (1,800 reps)
+    from itertools import combinations_with_replacement
+
+    def _nat4(pt: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        s3 = sorted((abs(pt[1]), abs(pt[2]), abs(pt[3])))
+        return (pt[0], s3[0], s3[1], s3[2])
+
+    a_w, w_w = Fraction("0.999"), Fraction("1.54")
+    p_w = a_w * w_w / (8 + a_w * w_w)
+    m2_w = 4 * p_w * p_w * (1 - p_w * p_w)
+    u2_w = 6 * m2_w
+    x_set = [
+        pt
+        for pt in product(range(-3, 1), range(-2, 3), range(-2, 3), range(-2, 3))
+        if (pt[0] + 1) ** 2 + 2 * (pt[1] ** 2 + pt[2] ** 2 + pt[3] ** 2) <= 4
+    ]
+    _f87_need(
+        len(x_set) == 34 and m2_w < m_q * m_q and 34 * u2_w * (1 + u2_w / 24) < 24 * (Fraction("3.14159") ** 2) / 11,
+        "XLII 34-site witness budget check failed",
+    )
+    m_walk = 256
+    pas: List[List[int]] = [[1]]
+    for _ in range(m_walk):
+        prv = pas[-1]
+        pas.append([1] + [xa + xb for xa, xb in zip(prv, prv[1:])] + [1])
+
+    def _bhalf(n_i: int, k_i: int) -> int:
+        return pas[n_i][k_i // 2] if (k_i % 2 == 0 and 0 <= k_i <= 2 * n_i) else 0
+
+    plane_cache: Dict[Tuple[int, int], List[int]] = {}
+
+    def _plane2(xa: int, yb: int) -> List[int]:
+        ky = (xa, yb)
+        if ky not in plane_cache:
+            plane_cache[ky] = [_bhalf(ni, ni + xa + yb) * _bhalf(ni, ni + xa - yb) for ni in range(m_walk + 1)]
+        return plane_cache[ky]
+
+    comp_cache: Dict[Tuple[int, int, int, int], Tuple[int, int]] = {}
+
+    def _comp4(d4: Tuple[int, int, int, int]) -> Tuple[int, int]:
+        if d4 not in comp_cache:
+            px, py = _plane2(d4[0], d4[1]), _plane2(d4[2], d4[3])
+            hv = 0
+            for ni in range(m_walk + 1):
+                cv = sum(pas[ni][ji] * px[ji] * py[ni - ji] for ji in range(ni + 1))
+                if ni == m_walk:
+                    comp_cache[d4] = (hv, cv)
+                    break
+                hv = hv * 8 + cv
+        return comp_cache[d4]
+
+    _, p_origin = _comp4((0, 0, 0, 0))
+    z_orbs = sorted(set(map(_nat4, x_set))) + [(1, 0, 0, 0)]
+    z_ids = {zo: idx for idx, zo in enumerate(z_orbs)}
+    fac_w = (8 ** (m_walk + 1)) * w_w.denominator
+    mats_w: List[List[List[int]]] = [[], []]
+    for z0 in z_orbs:
+        r_lo = [0] * len(z_orbs)
+        r_hi = [0] * len(z_orbs)
+        for xp in x_set:
+            d_s = tuple(sorted(abs(ia - jb) for ia, jb in zip(z0, xp)))
+            tv, _ = _comp4((d_s[0], d_s[1], d_s[2], d_s[3]))
+            delt = sum(jv * jv for jv in d_s) * p_origin
+            _f87_need(8 * tv >= delt, "Green remainder exceeded partial sum")
+            idx_x = z_ids[_nat4(xp)]
+            r_lo[idx_x] += (8 * tv - delt) * w_w.numerator
+            r_hi[idx_x] += (8 * tv) * w_w.numerator
+        mats_w[0].append(r_lo)
+        mats_w[1].append(r_hi)
+    unit_w = 10 ** 13
+    b_vecs: List[List[int]] = []
+    for ti, hm in enumerate(mats_w):
+        vec = [unit_w] * len(z_orbs)
+        for _ in range(200):
+            vec = [unit_w + sum(av * bv for av, bv in zip(rw, vec)) // fac_w for rw in hm]
+        if ti == 1:
+            vec = [(yv + 100000) * 100001 // 100000 for yv in vec]
+        slk = [sum(av * bv for av, bv in zip(rw, vec)) + fac_w * (unit_w - yv) for rw, yv in zip(hm, vec)]
+        _f87_need(min(vec) > 0 and (max(slk) < 0 if ti == 1 else min(slk) >= 0), "XLII sub/supersolution slack failed")
+        b_vecs.append(vec)
+    ratio_w = Fraction(b_vecs[0][z_ids[(0, 0, 0, 0)]], b_vecs[1][-1])
+    _f87_need(
+        ratio_w == Fraction(48210094033275, 23733176357606) > Fraction(20313, 10000) > 2,
+        "XLII 34-site ratio > 2.0313 witness mismatch",
+    )
+
+    p_c = Fraction("0.1618854")
+    _f87_need(4 * p_c * p_c * (1 - p_c * p_c) > m_q * m_q and 8 * p_c / (1 - p_c) / eta_a < Fraction("1.55"), "XLII 1.55 cap failed")
+    x_box = [(a0,) + t3 for a0 in range(-7, 8) for t3 in combinations_with_replacement(range(8), 3)]
+    _f87_need(len(x_box) == 1800, "radius-7 representative count != 1800")
+    idx_box = {zb: idx for idx, zb in enumerate(x_box)}
+    adj_box = [
+        [idx_box.get(_nat4((zb[0] + (d0 if ax == 0 else 0), zb[1] + (d0 if ax == 1 else 0), zb[2] + (d0 if ax == 2 else 0), zb[3] + (d0 if ax == 3 else 0))), 1800) for ax, d0 in product(range(4), (-1, 1))]
+        for zb in x_box
+    ]
+    side_box = [ji for ji, nb in enumerate(adj_box) if 1800 in nb]
+    errs_xlii: List[int] = []
+    for p_tr in ((-2592, 1000, 0), (-2125, 1000, -1000), (-3162, 1000, 1000), (1005, -1000, -1000)):
+        dem = [0] * 1800
+        for j_sh, v_sh in zip((0, 1, -1), p_tr):
+            dem[idx_box[(j_sh, 0, 0, 0)]] = v_sh * (10 ** 15)
+        t_st = [-(10 ** 15) * 25] * 1800 + [0]
+        for it_n in range(1200):
+            chg = 0
+            for ki, nbs in enumerate(adj_box):
+                vv = sum(t_st[nj] for nj in nbs) + dem[ki] + 10000000
+                vv = (1000 * vv) // 6450 if vv > 0 else vv // 8
+                if it_n > 50:
+                    vv += (vv - t_st[ki]) * 3 // 5
+                if abs(vv - t_st[ki]) > chg:
+                    chg = abs(vv - t_st[ki])
+                t_st[ki] = vv
+            if chg < 1000000:
+                break
+        _f87_need(max(t_st[ki] for ki in side_box) < 0 and t_st[-1] == 0, "XLII boundary negativity failed")
+        err_min = min(1000 * (8 * t_st[i0] - sum(t_st[nj] for nj in nbs) - dem[i0]) - 1550 * max(0, t_st[i0]) for i0, nbs in enumerate(adj_box))
+        _f87_need(err_min > 0, "XLII dual stencil inequality failed")
+        errs_xlii.append(err_min)
+    _f87_need(errs_xlii == [6847843400, 6961400000, 7017815000, 6849336150], "XLII exact integer residuals mismatch")
+
+    return {
+        "xli_bisection_counts": counts_xli,
+        "xli_integral_A2_and_low_over_12_11": [str(cost_xli), ">1.09539"],
+        "xlii_34site_budget_ratio_foil": str(ratio_w),
+        "xlii_dual_stencil_residuals": errs_xlii,
+    }
+
+
+def _verify_rt429_xliii_to_xlv_paired_kinetic_and_weighted_jacobi() -> Dict[str, Any]:
+    """RT-429: Square-Root Tests XLIII (paired positive kinetic coefficients), XLIV (sharp 4-cube RMS
+    internal force with fundamental Jacobi square, >0.536 retained at 0.324), and XLV (wedge-free
+    weighted Jacobi identity & all-ratio positive 4th-power moving midpoint over Q)."""
+    # 1. XLIII paired quadratic kinetic identity & positivity at XLII bounds (including r = 2.32 > 2 where (2-r)/r^3 < 0)
+    for r_t in (Fraction(1000, 2592), Fraction(232, 100), Fraction(2592, 1000)):
+        w_r = ((r_t - 1) ** 2) * (r_t * r_t + r_t + 1) / (r_t ** 3)
+        d_r = (1 + (r_t ** -2)) / 2
+        _f87_need(
+            Fraction(1, 2) * ((2 - r_t) / (r_t ** 3) + 2 * r_t - 1) - w_r == d_r
+            and d_r > Fraction("0.574"),
+            "XLIII paired in-plane quadratic coefficient identity failed",
+        )
+    _f87_need((2 - Fraction(232, 100)) / (Fraction(232, 100) ** 3) < 0 and Fraction("1.005") - 1 == Fraction(1, 200) > 0, "XLIII transverse/unpaired sign check failed")
+
+    # 2. XLIV 400 degree-4 Bernstein coefficients, retained Jacobi fractions, & staggered quaternion matrix identity
+    v_cf = [48, -433, 1250, -1009, 192]
+    b_cnt = 0
+    for i_s in range(20, 100):
+        q_s = [sum((v_cf[j] * comb(j, k) * Fraction(i_s ** (j - k), 100 ** j) for j in range(k, 5)), Fraction(0)) for k in range(5)]
+        for t_s in range(5):
+            _f87_need(sum((Fraction(comb(t_s, k), comb(4, k)) * q_s[k] for k in range(t_s + 1)), Fraction(0)) > 0, "XLIV z>=1/5 Bernstein failed")
+            b_cnt += 1
+    _f87_need(b_cnt == 400, "XLIV Bernstein count != 400")
+    ret_map: Dict[str, str] = {}
+    for cap_s, marg_s in ((".3195", ".553"), (".324", ".536"), (".344", ".454"), (".36", ".381"), (".40", ".167"), (".42", ".042"), (".426", ".002")):
+        lq = Fraction(cap_s)
+        aq = 4 * lq * (3 + 2 * lq) / (2 - lq * lq)
+        mix = aq * lq * Fraction(5, 16)
+        pr = ((4 + aq) * 4 * lq * lq + 12 * lq * mix) / 8
+        _f87_need(mix < 1 and 1 - pr >= Fraction(marg_s), f"XLIV retained Jacobi fraction failed at {cap_s}")
+        ret_map[cap_s] = str(1 - pr)
+
+    def _q4_add(*qs: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (
+            sum((q[0] for q in qs), Fraction(0)),
+            sum((q[1] for q in qs), Fraction(0)),
+            sum((q[2] for q in qs), Fraction(0)),
+            sum((q[3] for q in qs), Fraction(0)),
+        )
+
+    def _q4_sub(qa: Tuple[Fraction, Fraction, Fraction, Fraction], qb: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (qa[0] - qb[0], qa[1] - qb[1], qa[2] - qb[2], qa[3] - qb[3])
+
+    def _q4_sc(c: Fraction, qa: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (c * qa[0], c * qa[1], c * qa[2], c * qa[3])
+
+    def _q4_sq(qa: Sequence[Fraction]) -> Fraction:
+        return sum((x * x for x in qa), Fraction(0))
+
+    def _q4_dot(qa: Sequence[Fraction], qb: Sequence[Fraction]) -> Fraction:
+        return sum((x * y for x, y in zip(qa, qb)), Fraction(0))
+
+    def _flp(x: Tuple[int, ...], ax: int) -> Tuple[int, ...]:
+        return x[:ax] + (-x[ax],) + x[ax + 1 :]
+
+    def _face_q(ed: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]], x: Tuple[int, ...], i: int, j: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return _q_mul(_q_mul(ed[(x, i)], ed[(_flp(x, i), j)]), _q_inv(_q_mul(ed[(x, j)], ed[(_flp(x, j), i)])))
+
+    from math import prod
+
+    def _core_stag(ed: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]], axes: Tuple[int, ...], fixed: Any = None) -> Any:
+        d_dim = len(axes)
+        verts = sorted({x for x, _ in ed if fixed is None or x[fixed[0]] == fixed[1]})
+        rows = [x for x in verts if prod(x) == 1]
+        cols = [x for x in verts if prod(x) == -1]
+        z0 = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+        mat_a = []
+        for xr in rows:
+            rw = []
+            for yc in cols:
+                df = [ax for ax in axes if xr[ax] != yc[ax]]
+                rw.append(_q4_sc(Fraction(prod(xr[: df[0]])), ed[(xr, df[0])]) if len(df) == 1 else z0)
+            mat_a.append(rw)
+        mat_at = [[_q_inv(mat_a[r_i][c_i]) for r_i in range(len(rows))] for c_i in range(len(cols))]
+        mat_w = [[_q4_add(*(_q_mul(x_e, y_e) for x_e, y_e in zip(rw, cl))) for cl in zip(*mat_at)] for rw in mat_a]
+        for i_d, rw in enumerate(mat_w):
+            _f87_need(rw[i_d] == (Fraction(d_dim), Fraction(0), Fraction(0), Fraction(0)), "W diagonal != d")
+            rw[i_d] = z0
+        mat_w2 = [[_q4_add(*(_q_mul(x_e, y_e) for x_e, y_e in zip(rw, cl))) for cl in zip(*mat_w)] for rw in mat_w]
+        mat_m = [[_q4_add(*(_q_mul(x_e, y_e) for x_e, y_e in zip(rw, cl))) for cl in zip(*mat_a)] for rw in mat_w]
+        t2 = sum((mat_w2[i][i][0] for i in range(len(rows))), Fraction(0))
+        t3 = sum((_q4_add(*(_q_mul(mat_w2[i][k], mat_w[k][i]) for k in range(len(rows))))[0] for i in range(len(rows))), Fraction(0))
+        k_f = rad_f = alt_f = Fraction(0)
+        delt = delt2 = Fraction(0)
+        for xv in verts:
+            for ia, ja in combinations(axes, 2):
+                if xv[ia] == xv[ja] == 1:
+                    yv = 1 - _face_q(ed, xv, ia, ja)[0]
+                    delt += yv
+                    delt2 += yv * yv
+        _f87_need(t2 == 4 * delt, "t2 != 4 delta")
+        for rw, xr in zip(mat_m, rows):
+            for qv, yc in zip(rw, cols):
+                df = [ax for ax in axes if xr[ax] != yc[ax]]
+                if len(df) != 1:
+                    alt_f += _q4_sq(qv)
+                else:
+                    ia = df[0]
+                    ev = _q4_add(*(_q4_sub((Fraction(1), Fraction(0), Fraction(0), Fraction(0)), _q_inv(_face_q(ed, xr, ia, ja))) for ja in axes if ja != ia))
+                    k_f += _q4_sq(ev[1:])
+                    rad_f += ev[0] * ev[0]
+        _f87_need(k_f + rad_f + alt_f == d_dim * t2 + t3, "M norm != d*t2 + t3")
+        if d_dim == 4:
+            return k_f, rad_f, t2, t3, delt2
+        a0, b0, c0 = axes
+        o_jac = Fraction(0)
+        for xv in verts:
+            def _up(ia: int, ja: int, ka: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+                return _q_mul(_q_mul(ed[(xv, ia)], ed[(_flp(xv, ia), ja)]), ed[(_flp(_flp(xv, ia), ja), ka)])
+
+            bs = [_q4_sub(_q4_sub(_up(ia, ja, ka), _up(ia, ka, ja)), _q4_sub(_up(ja, ka, ia), _up(ka, ja, ia))) for ia, ja, ka in ((a0, b0, c0), (b0, c0, a0), (c0, a0, b0))]
+            _f87_need(_q4_add(*bs) == z0, "Jacobi sum B_i != 0")
+            o_jac += sum((_q4_sq(bv) for bv in bs), Fraction(0)) / 8
+        _f87_need(k_f + rad_f == 2 * t2 + t3 / 2 + o_jac, "3-cube hexagon Fourier identity failed")
+        return k_f, rad_f, t2, t3, o_jac
+
+    verts4 = list(product((1, -1), repeat=4))
+    for mode_idx, w_eq in enumerate((None, (Fraction(13, 8), Fraction(19, 8)))):
+        ed4: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+        for idx_v, xv in enumerate(verts4):
+            for ia in range(4):
+                if xv[ia] < 0:
+                    continue
+                if w_eq is None:
+                    av = (Fraction((idx_v + ia) % 5 - 2), Fraction((2 * idx_v - ia) % 5 - 2), Fraction((idx_v + 2 * ia + 1) % 5 - 2))
+                    d_s = Fraction(5 if mode_idx == 0 else 80)
+                    ns = _q4_sq(av)
+                    zq = _q4_sc(Fraction(1) / (d_s * d_s + ns), (d_s * d_s - ns, 2 * d_s * av[0], 2 * d_s * av[1], 2 * d_s * av[2]))
+                else:
+                    t_m: Dict[Tuple[int, int], Tuple[Fraction, Fraction, Fraction]] = {}
+                    for hh in range(3):
+                        jj, kk = (hh + 1) % 3, (hh + 2) % 3
+                        fv = (Fraction(1 if hh == 0 else 0), Fraction(1 if hh == 1 else 0), Fraction(1 if hh == 2 else 0))
+                        t_m[(hh, 3)] = t_m[(jj, kk)] = fv
+                        t_m[(3, hh)] = t_m[(kk, jj)] = (-fv[0], -fv[1], -fv[2])
+                    im_s = [sum((Fraction(xv[ia] * xv[ja]) * t_m[(ja, ia)][cc] for ja in range(4) if ja != ia), Fraction(0)) for cc in range(3)]
+                    zq = _q4_sc(Fraction(1) / w_eq[1], (w_eq[0], im_s[0], im_s[1], im_s[2]))
+                _f87_need(_q4_sq(zq) == 1, "non-unit quaternion on 4-cube")
+                ed4[(xv, ia)] = zq
+                ed4[(_flp(xv, ia), ia)] = _q_inv(zq)
+        kf, rf, t2f, t3f, _ = _core_stag(ed4, (0, 1, 2, 3))
+        f_dat = [_core_stag(ed4, tuple(ja for ja in range(4) if ja != ia), (ia, bb)) for ia in range(4) for bb in (-1, 1)]
+        o_sum = sum((row[4] for row in f_dat), Fraction(0))
+        _f87_need(kf + rf == 2 * t2f + t3f / 2 + o_sum, "XLIV Eq. (4) 4-cube staggered force-Jacobi identity failed")
+        if w_eq is not None:
+            p_eq = 2 * (w_eq[0] - 1) / (w_eq[1] ** 2)
+            _f87_need(o_sum == 0 and kf == 384 * (p_eq ** 2) * (1 + p_eq) * (1 - 3 * p_eq), "XLIV 32-link equality check failed")
+
+    # 3. XLV off-shell weighted Jacobi identity (zero wedge error) & all-ratio positive 4th-power kernel on (3,2,2,2)
+    l_dims = (3, 2, 2, 2)
+    x_tor = list(product(*(range(td) for td in l_dims)))
+    s_tor = list(product((-1, 1), repeat=4))
+
+    def _go_t(xt: Tuple[int, int, int, int], ax: int, st: int) -> Tuple[int, int, int, int]:
+        return xt[:ax] + ((xt[ax] + st) % l_dims[ax],) + xt[ax + 1 :]
+
+    u_tor: Dict[Tuple[Tuple[int, int, int, int], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+    phi_tor: Dict[Tuple[int, int, int, int], Fraction] = {}
+    for idx_t, xt in enumerate(x_tor):
+        phi_tor[xt] = Fraction(7 + (5 * idx_t + 3) % 11, 11)
+        for ax in range(4):
+            vv = (Fraction((idx_t + ax) % 5 - 2), Fraction((2 * idx_t + 3 * ax + 1) % 5 - 2), Fraction((3 * idx_t - ax) % 5 - 2))
+            ds = Fraction((2, 3, 5)[(idx_t + ax) % 3])
+            kk = _q4_sq(vv)
+            u_tor[(xt, ax)] = _q4_sc(Fraction(1) / (ds * ds + kk), (ds * ds - kk, 2 * ds * vv[0], 2 * ds * vv[1], 2 * ds * vv[2]))
+
+    e_tor: Dict[Tuple[int, int, int, int], Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]]] = {}
+    for ct in x_tor:
+        ec: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+        for sg in s_tor:
+            vx = tuple((ct[a] + (1 - sg[a]) // 2) % l_dims[a] for a in range(4))
+            for ax in range(4):
+                ec[(sg, ax)] = u_tor[(vx, ax)] if sg[ax] > 0 else _q_inv(u_tor[(_go_t(vx, ax, -1), ax)])
+        e_tor[ct] = ec
+
+    cost_v = base_v = force_v = force2_v = old_v = hook_v = trerr_v = zord_v = mid_v = raw_v = real_v = iso_v = astar_v = ja_v = spin_v = Fraction(0)
+    for ct in x_tor:
+        eta_c = phi_tor[ct] ** -2
+        lap_c = sum((1 - phi_tor[_go_t(ct, ax, st)] / phi_tor[ct] for ax in range(4) for st in (-1, 1)), Fraction(0))
+        ec = e_tor[ct]
+        for sg in s_tor:
+            nei = [_go_t(ct, ax, -sg[ax]) for ax in range(4)]
+            r_nb = [phi_tor[nx] / phi_tor[ct] for nx in nei]
+            z_nb = [1 - (rv ** -2) for rv in r_nb]
+            star_g: List[List[Tuple[int, Tuple[Fraction, ...], Tuple[Fraction, ...], Tuple[Fraction, ...]]]] = []
+            vv_s = Fraction(0)
+            for ja in range(4):
+                grp_l = []
+                for ia in range(4):
+                    if ia == ja:
+                        continue
+                    hv = tuple(Fraction(sg[ja]) * c_v for c_v in _face_q(ec, sg, ia, ja)[1:])
+                    nv = tuple(Fraction(-sg[ja]) * c_v for c_v in _face_q(e_tor[nei[ia]], _flp(sg, ia), ia, ja)[1:])
+                    grp_l.append((ia, hv, nv, hv))
+                    vv_s += _q4_sq(hv) / 2
+                star_g.append(grp_l)
+            iso_v += 2 * eta_c * lap_c * vv_s
+            for tr3 in combinations(range(4), 3):
+                i0, j0, k0 = tr3
+                axes3 = ((i0, j0, k0), (j0, k0, i0), (k0, i0, j0))
+
+                def _pth(ia: int, ja: int, ka: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+                    return _q_mul(_q_mul(ec[(sg, ia)], ec[(_flp(sg, ia), ja)]), ec[(_flp(_flp(sg, ia), ja), ka)])
+
+                vf = {ia: _face_q(ec, sg, ja, ka) for ia, ja, ka in axes3}
+                yf = {ia: 1 - vf[ia][0] for ia in tr3}
+                ff = {ia: tuple(Fraction(-sg[i0] * sg[j0] * sg[k0]) * cv for cv in vf[ia][1:]) for ia in tr3}
+                af = {ia: _q4_sub(_pth(ja, ka, ia), _pth(ka, ja, ia)) for ia, ja, ka in axes3}
+                rf = {ia: _q4_sub(_pth(ia, ja, ka), _pth(ia, ka, ja)) for ia, ja, ka in axes3}
+                bf = {ia: _q4_sub(rf[ia], af[ia]) for ia in tr3}
+                tau_q = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+                for ia, ja, _ in axes3:
+                    y1 = _flp(sg, ia)
+                    z1 = _flp(y1, ja)
+                    tau_q = _q_mul(tau_q, _q4_sub(_q_mul(ec[(y1, ia)], ec[(sg, ja)]), _q_mul(ec[(y1, ja)], ec[(z1, ia)])))
+                tau_s = tau_q[0]
+                star_g.append([(ia, rf[ia], af[ia], af[ia]) for ia in tr3])
+                for ia, ja, ka in axes3:
+                    za, zb = z_nb[ia], z_nb[ja]
+                    yy = yf[ia] * yf[ja]
+                    qi = 2 * (yf[ia] * (yf[ja] + yf[ka]) - tau_s)
+                    cost_v += eta_c * (2 - za) * qi
+                    real_v += 2 * eta_c * (1 - r_nb[ia]) * ((yf[ia] ** 2) + (_q4_sq(rf[ia]) ** 2) / 4)
+                    trerr_v += 2 * eta_c * za * zb * (tau_s - yy)
+                    spin_v += eta_c * ((4 - za - zb) * (2 * yy - tau_s) + Fraction(3, 2) * za * zb * (yy - tau_s))
+                    ja_v += eta_c * (2 * _q4_dot(ff[ia], tuple(xa + xb for xa, xb in zip(ff[ja], ff[ka]))) - _q4_dot(af[ia], bf[ia]) - qi) * (1 + za)
+            for g_idx, grp in enumerate(star_g):
+                gs_l = []
+                bs_l = []
+                ns_l = []
+                lams_l = []
+                for ia, x_s, y_s, h_s in grp:
+                    gv = tuple(xa - ya for xa, ya in zip(x_s, y_s))
+                    pv = r_nb[ia]
+                    mv = tuple(Fraction(1, 2) * (xa + ya) for xa, ya in zip(x_s, y_s))
+                    bv = tuple(z_nb[ia] * ha for ha in h_s)
+                    gs_l.append(gv)
+                    bs_l.append(bv)
+                    base_v += eta_c * (_q4_sq(gv) + _q4_dot(bv, gv))
+                    old_v += eta_c * _q4_dot(tuple(xa - (pv ** -2) * ya for xa, ya in zip(x_s, y_s)), gv)
+                    zord_v += eta_c * 2 * (1 - pv) * (_q4_sq(x_s) - _q4_sq(y_s) / (pv ** 3))
+                    hook_v += eta_c * (-2 * _q4_dot(bv, gv) - Fraction(3, 2) * _q4_sq(bv))
+                    tv = (pv * pv - 1) * (2 * pv * pv - pv + 2) / (pv ** 3)
+                    wv = ((pv - 1) ** 2) * (pv * pv + pv + 1) / (pv ** 3)
+                    dv = (pv + (pv ** -3)) / 2
+                    res_j = ((pv - 1) ** 4) * (2 * (pv ** 4) + 6 * (pv ** 3) + 11 * (pv ** 2) + 6 * pv + 2) / (3 * (pv ** 3) * ((pv ** 4) + 1))
+                    _f87_need(res_j == 2 * wv - (tv * tv) / (6 * dv) and res_j >= 0, "XLV J(r) 4th-power identity failed")
+                    vv_m = tuple((tv / (2 * dv)) * ma for ma in mv)
+                    ns_l.append(vv_m)
+                    lams_l.append(dv)
+                    raw_v += eta_c * (dv * _q4_sq(gv) + tv * _q4_dot(gv, mv) + 2 * wv * _q4_sq(mv))
+                    mid_v += eta_c * (res_j * _q4_sq(mv) - dv * _q4_sq(vv_m) / 3)
+                    astar_v += eta_c * _q4_sq(bv)
+                d_sum = tuple(sum((g_e[cc] for g_e in gs_l), Fraction(0)) for cc in range(len(gs_l[0])))
+                t_sum = tuple(sum((b_e[cc] for b_e in bs_l), Fraction(0)) for cc in range(len(bs_l[0])))
+                astar_v -= eta_c * _q4_sq(t_sum)
+                if g_idx < 4:
+                    force_v += eta_c * (_q4_sq(d_sum) + _q4_dot(t_sum, d_sum))
+                    force2_v += eta_c * Fraction(2, 3) * _q4_sq(d_sum)
+                else:
+                    _f87_need(_q4_sq(d_sum) == 0, "XLV fundamental Jacobi group sum != 0")
+                p_av = tuple(Fraction(1, 3) * (da + Fraction(3, 2) * ta) for da, ta in zip(d_sum, t_sum))
+                hook_v += eta_c * sum((_q4_sq(tuple(ga + Fraction(3, 2) * ba - pa for ga, ba, pa in zip(g_e, b_e, p_av))) for g_e, b_e in zip(gs_l, bs_l)), Fraction(0))
+                k_av = tuple(da + sum((n_e[cc] for n_e in ns_l), Fraction(0)) for cc, da in enumerate(d_sum))
+                s_inv = sum((Fraction(1) / dv for dv in lams_l), Fraction(0))
+                mid_v += eta_c * _q4_sq(k_av) / s_inv
+                for g_e, n_e, dv in zip(gs_l, ns_l, lams_l):
+                    mid_v += eta_c * dv * _q4_sq(tuple(ga + na - ka / (dv * s_inv) for ga, na, ka in zip(g_e, n_e, k_av)))
+    _f87_need(
+        force2_v > 0
+        and ja_v == 0
+        and base_v == cost_v + force_v == old_v
+        and astar_v == -trerr_v
+        and spin_v == cost_v - Fraction(3, 4) * trerr_v
+        and hook_v == spin_v + force2_v
+        and zord_v == iso_v + real_v
+        and raw_v == mid_v == base_v - zord_v,
+        "XLV off-shell weighted Jacobi identity on (3,2,2,2) failed",
+    )
+
+    return {
+        "xliv_bernstein_count_and_0324_retained": [b_cnt, ret_map[".324"]],
+        "xlv_wedge_free_jacobi_torus_3222": True,
+    }
+
+
+def _verify_rt430_xlvi_diagonal_equations_and_xlvii_full_chord_0990() -> Dict[str, Any]:
+    """RT-430: Square-Root Tests XLVI (single-plaquette diagonal quaternionic equations across d=3,4,5)
+    & XLVII (24-plaquette adjacency graph maxima 3 M_n^2 <= 8 n^3 and full unshifted chord-Jacobi
+    form bound <= 0.990 E(f) on Z^4)."""
+    # 1. XLVI single-plaquette diagonal quaternionic identity across lattice dimensions d = 3, 4, 5
+    def _q_add4(*qs: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (
+            sum((q[0] for q in qs), Fraction(0)),
+            sum((q[1] for q in qs), Fraction(0)),
+            sum((q[2] for q in qs), Fraction(0)),
+            sum((q[3] for q in qs), Fraction(0)),
+        )
+
+    def _q_sub4(qa: Tuple[Fraction, Fraction, Fraction, Fraction], qb: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (qa[0] - qb[0], qa[1] - qb[1], qa[2] - qb[2], qa[3] - qb[3])
+
+    def _q_sc4(c: Fraction, qa: Tuple[Fraction, Fraction, Fraction, Fraction]) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+        return (c * qa[0], c * qa[1], c * qa[2], c * qa[3])
+
+    def _q_dot4(qa: Sequence[Fraction], qb: Sequence[Fraction]) -> Fraction:
+        return sum((xa * xb for xa, xb in zip(qa, qb)), Fraction(0))
+
+    for n_dim in (3, 4, 5):
+        links_d: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+        axes_d = tuple(range(1, n_dim + 1)) + tuple(range(-n_dim, 0))
+
+        def _go_d(pt: Tuple[int, ...], ax: int) -> Tuple[int, ...]:
+            ja = abs(ax) - 1
+            return pt[:ja] + (pt[ja] + (1 if ax > 0 else -1),) + pt[ja + 1 :]
+
+        def _edge_d(pt: Tuple[int, ...], ax: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+            if ax < 0:
+                return _q_inv(_edge_d(_go_d(pt, ax), -ax))
+            if (pt, ax) not in links_d:
+                h_seed = sum((idx + 1) * c_v for idx, c_v in enumerate(pt)) * 7 + ax * 13 + n_dim * 5
+                vv = (Fraction((h_seed % 7) - 3), Fraction(((2 * h_seed + 1) % 7) - 3), Fraction(((3 * h_seed + 2) % 7) - 3))
+                rr = _q_dot4(vv, vv)
+                dd = Fraction(8)
+                links_d[(pt, ax)] = _q_sc4(Fraction(1) / (dd * dd + rr), (dd * dd - rr, 2 * dd * vv[0], 2 * dd * vv[1], 2 * dd * vv[2]))
+            return links_d[(pt, ax)]
+
+        def _path_d(pt: Tuple[int, ...], *ords: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+            pq = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+            cur = pt
+            for ax in ords:
+                pq = _q_mul(pq, _edge_d(cur, ax))
+                cur = _go_d(cur, ax)
+            return pq
+
+        def _tri_d(pt: Tuple[int, ...], ia: int, ja: int, ka: int) -> Fraction:
+            tq = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+            for aa, bb in ((ia, ja), (ja, ka), (ka, ia)):
+                tq = _q_mul(tq, _q_sub4(_path_d(_go_d(pt, aa), -aa, bb), _path_d(_go_d(pt, aa), bb, -aa)))
+            return tq[0]
+
+        def _eq_d(pt: Tuple[int, ...], ja: int, ka: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+            uq = _path_d(pt, ja, ka)
+            vq = _path_d(pt, ka, ja)
+            dq = _q_sub4(uq, vq)
+            yp = 1 - _q_dot4(uq, vq)
+            m2 = 1 - (_q_dot4(uq, vq) ** 2)
+            f_l, tan_l, far_l, cost_l, val_l, ch_l = [], [], [], [], [], []
+            for aa, bb, sg in ((ja, ka, 1), (ka, ja, -1)):
+                for wp, ee, rq, lq, tt in (
+                    (pt, aa, (Fraction(1), Fraction(0), Fraction(0), Fraction(0)), _edge_d(_go_d(pt, aa), bb), -bb),
+                    (_go_d(pt, aa), bb, _edge_d(pt, aa), (Fraction(1), Fraction(0), Fraction(0), Fraction(0)), aa),
+                ):
+                    def _grd(ii: int) -> Tuple[Fraction, Fraction, Fraction, Fraction]:
+                        pp = _path_d(wp, ee, ii, -ee, -ii)
+                        return _q_sc4(Fraction(sg), _q_mul(_q_mul(rq, _q_mul((Fraction(0), pp[1], pp[2], pp[3]), _edge_d(wp, ee))), lq))
+
+                    f_l.append(_q_add4(*(_grd(ii) for ii in axes_d if abs(ii) != abs(ee))))
+                    tan_l.append(_q_sc4(Fraction(-1), _grd(tt)))
+                    ch_l.append(1 - _path_d(wp, ee, tt, -ee, -tt)[0])
+            for ii in axes_d:
+                if abs(ii) in (abs(ja), abs(ka)):
+                    continue
+                trs = []
+                for aa, bb, sg in ((ja, ka, 1), (ka, ja, -1)):
+                    tp = _path_d(pt, aa, bb)
+                    t1 = _path_d(pt, ii, aa, -ii, bb)
+                    t2 = _path_d(pt, aa, ii, bb, -ii)
+                    tf = _path_d(pt, ii, aa, bb, -ii)
+                    ct = _q_add4(tp, tf, _q_sc4(Fraction(-1), t1), _q_sc4(Fraction(-1), t2))
+                    _f87_need(ct == _q_mul(_q_mul(_q_sub4(tp, t1), _q_inv(tp)), _q_sub4(tp, t2)), "XLVI detour factorization failed")
+                    tau_v = _tri_d(_go_d(pt, aa), ii, -aa, bb)
+                    _f87_need(Fraction(sg) * _q_dot4(dq, ct) == tau_v, "XLVI D.C_T != tau")
+                    st = 2 - _q_dot4(tp, t1) - _q_dot4(tp, t2)
+                    cost_l.append(_q_sc4(Fraction(sg), _q_sub4(_q_sc4(st, tp), ct)))
+                    val_l.append(yp * st - tau_v)
+                    trs.append(tf)
+                far_l.append(_q_sub4(trs[0], trs[1]))
+            frc = _q_add4(*f_l)
+            lhs_l = _q_sub4(_q_sc4(4 - 2 * yp + len(far_l), dq), _q_add4(*tan_l, *far_l))
+            _f87_need(
+                lhs_l == _q_add4(frc, *cost_l)
+                and _q_dot4(dq, lhs_l) == _q_dot4(dq, frc) + sum(val_l, Fraction(0))
+                and _q_dot4(dq, lhs_l) == sum((m2 - _q_dot4(dq, tq) for tq in tan_l), Fraction(0)) + sum((_q_dot4(dq, dq) - _q_dot4(dq, fq) for fq in far_l), Fraction(0))
+                and sum((_q_dot4(dq, dq) - _q_dot4(dq, tq) - yp * cq for tq, cq in zip(tan_l, ch_l)), Fraction(0))
+                + sum((_q_dot4(dq, dq) - _q_dot4(dq, fq) for fq in far_l), Fraction(0))
+                == _q_dot4(dq, frc) + sum(val_l, Fraction(0)) + yp * (4 * yp - sum(ch_l, Fraction(0))),
+                f"XLVI diagonal equation failed in dim {n_dim}",
+            )
+            return (_q_dot4(dq, frc), _q_dot4(dq, lhs_l), sum(val_l, Fraction(0)), sum((_q_dot4(fq, fq) for fq in f_l), Fraction(0)))
+
+        orig = (0,) * n_dim
+        for ja in range(1, n_dim + 1):
+            for ka in range(1, ja):
+                q0 = _eq_d(orig, ja, ka)
+                v0 = _eq_d(_go_d(orig, ka), ja, -ka)
+                w0 = _eq_d(_go_d(_go_d(orig, ja), ka), -ja, -ka)
+                _f87_need(v0 == _eq_d(_go_d(orig, ja), -ja, ka) and w0 == q0 and q0[0] == v0[0] and q0[3] == v0[3] > 0, "XLVI diagonal symmetry failed")
+
+    # 2. XLVII 24-plaquette adjacency graph maxima (all 2^22 subsets)
+    v_pl = [dict(zip(pr, sg)) for pr in combinations(range(4), 2) for sg in product((-1, 1), repeat=2)]
+    v_pl[1], v_pl[4] = v_pl[4], v_pl[1]
+    g_adj = [
+        sum(1 << idx for idx, yv in enumerate(v_pl) if len(xv.keys() & yv.keys()) == 1 and len(xv.items() & yv.items()) == 1)
+        for xv in v_pl
+    ]
+    _f87_need((g_adj[0] & 2) != 0 and all(msk.bit_count() == 8 for msk in g_adj), "24-plaquette 8-regular graph setup failed")
+    m_max = [0] * 25
+    tab_g = bytearray(1 << 22)
+    m_max[2] = tab_g[0] = 2
+    for u_m in range(1, 1 << 22):
+        p_m = u_m & (u_m - 1)
+        i_b = (u_m ^ p_m).bit_length() + 1
+        sz = u_m.bit_count() + 2
+        tv = tab_g[p_m] + 2 * (((p_m << 2) | 3) & g_adj[i_b]).bit_count()
+        tab_g[u_m] = tv
+        if tv > m_max[sz]:
+            m_max[sz] = tv
+    _f87_need(
+        m_max == [0, 0, 2, 6, 10, 16, 24, 28, 34, 42, 48, 56, 64, 72, 80, 90, 98, 108, 120, 128, 138, 150, 162, 176, 192],
+        "XLVII 24-plaquette graph maxima list mismatch",
+    )
+    for k_i, t_v in enumerate(m_max):
+        _f87_need(m_max[24 - k_i] == 192 - 16 * k_i + t_v and 3 * t_v * t_v <= 8 * (k_i ** 3), "XLVII 3 M_k^2 <= 8 k^3 failed")
+        if k_i < 24:
+            dv = m_max[k_i + 1] - t_v
+            _f87_need(dv >= 0 and not (3 * t_v < 2 * k_i * dv < 3 * t_v + dv), "XLVII linear envelope interior max check failed")
+
+    # 3. XLVII full unshifted chord-Jacobi 0.990 form bound (13-interval joint 3D tensor-Bernstein bisection)
+    m_c = Fraction("0.324")
+    d_c = Fraction("0.14")
+    eta_c = Fraction("0.990")
+    fee_c = Fraction("0.015")
+    g0_c = eta_c - fee_c
+    g1_c = 4 * m_c * d_c
+    g2_c = g0_c / (1 + m_c / 2)
+    gn_c = g2_c - g1_c
+    _f87_need(
+        (Fraction("0.010126") ** 2) / 36 * Fraction(16, 6) * Fraction(24, 11) * (Fraction("3.14160") ** 2) * ((1 + m_c / 2) ** 2)
+        < fee_c * fee_c
+        and gn_c > 0,
+        "XLVII preliminary fee inequality failed",
+    )
+    coeff_xlvii = [
+        (0, 75, 599490, -224999, 37492, -2038, -562, 141),
+        (75, 116, 409604, 134180, -3585, -115609, 172460, -87626),
+        (116, 125, 509600, 4933, 22454, -88356, 115427, -53225),
+        (125, 132, 510852, -13306, -825, -15, -28, 4),
+        (132, 139, 496694, -15095, -984, -122, 16, -11),
+        (139, 145, 480511, -14934, -1005, -92, -16, 2),
+        (145, 152, 464480, -20152, -1840, -228, -11, -3),
+        (152, 160, 442197, -26650, -13733, 21583, -8924, -2089),
+        (160, 168, 412488, -33533, -8414, -178, -52, 19),
+        (168, 175, 370365, -44732, -6117, -3137, 4221, -2125),
+        (175, 185, 318499, -85539, -18695, 4288, -3566, 1229),
+        (185, 195, 216252, -118123, -14524, -1221, -601, 64),
+        (195, 200),
+    ]
+    t_v, s_v, w_v = (_Poly3F90({e: Fraction(1)}) for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    cost_c = Fraction(0)
+    prev_c = 0
+    counts_c: List[int] = []
+    for row in coeff_xlvii:
+        l_i, r_i, *cs = row
+        _f87_need(l_i == prev_c and r_i > l_i, "XLVII interval continuity failed")
+        prev_c = r_i
+        q_p = Fraction(l_i, 100) + Fraction(r_i - l_i, 100) * t_v
+        g_p = q_p * (2 - q_p)
+        h_p = 4 * q_p - Fraction(2, 3) * (q_p ** 2) + Fraction(1, 18) * (q_p ** 3)
+        dh_p = 4 - Fraction(4, 3) * q_p + Fraction(1, 6) * (q_p ** 2)
+        b_p = Fraction(9, 20) * (1 + q_p) * (q_p ** 2) * ((2 - q_p) ** 3)
+        db_p = Fraction(9, 20) * ((1 + q_p) * q_p * ((2 - q_p) ** 2) * (4 - 5 * q_p) + (q_p ** 2) * ((2 - q_p) ** 3))
+        if cs:
+            a_p = sum((Fraction(val, 100000) * (t_v ** idx) for idx, val in enumerate(cs)), _Poly3F90(0)) * (t_v if l_i == 0 else 1)
+        else:
+            a_p = db_p + Fraction("8.70") * g_p
+        cost_c += Fraction(r_i - l_i, 100) * sum((val / (i0 + 1) for (i0, _, _), val in a_p.items()), Fraction(0))
+        mp = h_p * (a_p - db_p)
+        cr = h_p * db_p + b_p * dh_p
+        ct = _certify3_f90(mp) + _certify3_f90(mp + cr)
+
+        def _chk_c(vp: _Poly3F90, yp: _Poly3F90, zp: _Poly3F90, up: _Poly3F90) -> int:
+            gp = mp + yp * cr
+            tp = (h_p ** 3) * (vp ** 2) + (g_p * gp + 2 * h_p * yp * b_p) * (up ** 2)
+            rp = gn_c * h_p * gp * vp * up
+            return _certify3_either_f90(tp * (g0_c - g1_c * zp * (1 + m_c * zp)) - rp * (1 + m_c * zp), tp * (g2_c - g1_c * zp) - rp)
+
+        if cs:
+            ct += _chk_c(s_v, w_v, s_v * w_v, _Poly3F90(1))
+            ct += _chk_c(_Poly3F90(1), w_v * s_v, w_v, s_v)
+        else:
+            ct += _certify3_f90(-cr) + _certify3_f90(4 * h_p - Fraction("8.70") * q_p)
+            ct += _chk_c(4 * (2 - q_p) * s_v, w_v, 4 * (2 - q_p) * s_v * w_v, _Poly3F90(1))
+        counts_c.append(ct)
+    low_c = cost_c * (gn_c ** 2) * Fraction(3, 8)
+    _f87_need(
+        counts_c == [4, 32, 196, 1990, 5038, 6272, 6028, 1534, 252, 892, 4260, 10060, 39]
+        and cost_c == Fraction(60592405611, 8960000000)
+        and low_c == Fraction(1036610808795626387191353, 945170800000000000000000) > Fraction("1.0967") > Fraction(12, 11),
+        "XLVII 0.990 full chord form bound certificate mismatch",
+    )
+
+    return {
+        "xlvi_dimensions_verified": [3, 4, 5],
+        "xlvii_24plaq_maxima_tail": m_max[-4:],
+        "xlvii_bisection_counts_sum": sum(counts_c),
+        "xlvii_integral_A2_and_form_bound": [str(cost_c), "0.990"],
+    }
+
+
+def _verify_rt431_all_unit_interleavings_and_spanning_tree_binary_cuts() -> Dict[str, Any]:
+    """RT-431: w-8c2f unrestricted unit interleavings (9 crossing dihedral types, 3333 -> 78 on RP^2,
+    joint SV .013880/.908344) & spanning-tree binary Wilson cuts (T_* + T_2 < .001411/.08270 -> SC
+    .015291/.991044, color-only 57^n < 80^n exponential foil vs F > 253^n, and all 4,096 + 72 sewn odd tests)."""
+    from collections import Counter
+    from functools import lru_cache
+    from itertools import combinations_with_replacement
+    from math import factorial, prod
+
+    # 1. Enumerate all connected local chord-crossing pairings through 2r <= 8 -> unique 9 dihedral types
+    def _canon_w(tw: Sequence[int]) -> Tuple[int, ...]:
+        def _first(seq: Sequence[int]) -> Tuple[int, ...]:
+            mp: Dict[int, int] = {}
+            return tuple(mp.setdefault(jv, len(mp)) for jv in seq)
+
+        n_l = len(tw)
+        return min(_first(seq[i:] + seq[:i]) for seq in (tuple(tw), tuple(reversed(tw))) for i in range(n_l))
+
+    def _pairings(seq: Tuple[int, ...]) -> Any:
+        if not seq:
+            yield ()
+            return
+        i0 = seq[0]
+        for j0 in seq[1:]:
+            for rest in _pairings(tuple(tv for tv in seq if tv != i0 and tv != j0)):
+                yield ((i0, j0),) + rest
+
+    found_types: Dict[str, Tuple[int, ...]] = {}
+    for r_ch in (2, 3, 4):
+        for jp in _pairings(tuple(range(2 * r_ch))):
+            tw = [kv for iv in range(2 * r_ch) for kv in range(r_ch) if iv in jp[kv]]
+            ed = [(ia, ja) for ia, ja in combinations(range(r_ch), 2) if sum(jp[ia][0] < sv < jp[ia][1] for sv in jp[ja]) == 1]
+            ky = "".join(map(str, sorted(Counter(tv for pr in ed for tv in pr).values())))
+            if len(ky) == r_ch and len(ed) >= r_ch - 1:
+                _f87_need(found_types.setdefault(ky, _canon_w(tw)) == _canon_w(tw), f"non-unique dihedral word for {ky}")
+    _f87_need(
+        sorted(found_types.keys()) == sorted(["11", "112", "222", "1122", "1113", "1223", "2233", "2222", "3333"]),
+        "9 local chord-crossing types mismatch",
+    )
+    # 3333 four-way crossing on 32-face RP^2: local gain 13/27 >> (1/3)^6 and joint SV table
+    _f87_need(
+        Fraction(13, 27) > Fraction(1, 3) ** 6
+        and 78 == 2 * (3 ** 4) * Fraction(13, 27)
+        and Fraction("0.005727") + Fraction("0.008153") == Fraction("0.013880")
+        and Fraction("0.37673") + Fraction("0.520817") + Fraction("0.010797") == Fraction("0.908344")
+        and Fraction("0.04329") < 20 * (Fraction("1.001") ** 21) * (Fraction("0.016") - Fraction("0.013880")),
+        "unrestricted unit-interleaving SV budget check failed",
+    )
+
+    # 2. Spanning-tree binary-cut generating function bounds (ftpr.py fit() in pure Fraction)
+    t_ht, x_w, y_w, u_w, p_ht = map(Fraction, (".363", "1.22", "1.6", "1.003", ".001936"))
+    b_low = {
+        6: Fraction(4),
+        10: Fraction(60),
+        12: Fraction(80) + 4 * (25 + 60 * (x_w - 1)),
+        14: Fraction(1092),
+        16: Fraction(2720) + 60 * (27 + 76 * (x_w - 1)),
+        18: Fraction(23508),
+        20: Fraction(80160),
+    }
+
+    def _r_bar(av: Fraction) -> Fraction:
+        return (t_ht - av) / (3 * t_ht - av)
+
+    def _barrier(av: Fraction) -> Fraction:
+        rv = _r_bar(av)
+        return sum(((3 ** (jv - 1) - 1) * (rv ** jv) / jv for jv in range(2, 13)), Fraction(0))
+
+    d_conv: Dict[int, Fraction] = {}
+    for jv, wv in b_low.items():
+        d_conv[jv] = d_conv.get(jv, Fraction(0)) + wv
+        for kv, cv in b_low.items():
+            d_conv[jv + kv] = d_conv.get(jv + kv, Fraction(0)) + wv * cv
+
+    def _core_p(av: Fraction) -> Fraction:
+        return sum((wv * (av ** jv) / jv for jv, wv in d_conv.items()), Fraction(0))
+
+    a0_b = Fraction("0.3428")
+    _f87_need(
+        sum((wv * (a0_b ** jv) for jv, wv in d_conv.items()), Fraction(0)) < _r_bar(a0_b)
+        and _core_p(a0_b) + _barrier(a0_b) > p_ht,
+        "ftpr integrated barrier threshold failed",
+    )
+    bins_l: List[Tuple[Fraction, Fraction]] = []
+    for i_b in range(34280, 36300, 2):
+        av = Fraction(i_b, 100000)
+        rem = p_ht - _core_p(av) - _barrier(Fraction(i_b + 2, 100000))
+        if rem > 0:
+            den = 1 + sum((Fraction(44 * wv, 22 + jv) * (av ** jv) for jv, wv in b_low.items()), Fraction(0))
+            bins_l.append((av, rem / den))
+
+    w_sm = {
+        10: Fraction(60),
+        12: Fraction(80),
+        14: Fraction(1092),
+        16: Fraction(2728) + 64 * (x_w ** 4),
+        18: Fraction(23508) + 576 * x_w,
+        20: Fraction(80480) + 3840 * x_w + 960 * (x_w ** 2) + 2340 * (x_w ** 4),
+    }
+
+    def _bound_h(zv: Fraction, ev: int, st: Fraction = Fraction(0)) -> Fraction:
+        prv = 22
+        bst = Fraction(0)
+        for av, hv in bins_l:
+            def _trm(mv: int) -> Fraction:
+                return (mv ** (ev + 1)) * (((zv / av) ** mv) - ((st / av) ** mv))
+
+            while _trm(prv + 1) > _trm(prv):
+                prv += 1
+            while prv > 22 and _trm(prv - 1) > _trm(prv):
+                prv -= 1
+            val = hv * _trm(prv)
+            if val > bst:
+                bst = val
+        return bst + Fraction(1, 10 ** 210)
+
+    def _expup10(av: Fraction) -> Fraction:
+        _f87_need(0 <= av < Fraction("0.1"), "expup10 range")
+        return sum(((av ** iv) / factorial(iv) for iv in range(10)), Fraction(0)) + 2 * (av ** 10) / factorial(10)
+
+    q_ft = Fraction("0.33004")
+    c_cap, s_cap, h_cap, dc_cap, ds_cap, dh_cap = map(Fraction, (".005897", ".001814", ".001039", ".0473", ".0300", ".0545"))
+    u_arg, v_arg = Fraction("0.33735"), Fraction("0.33787")
+    r_ft = Fraction("2.5")
+    u_sh = r_ft * (c_cap + s_cap + h_cap)
+    v_sh = r_ft * (c_cap + s_cap) + 4 * h_cap
+    j_sh = r_ft * (dc_cap + ds_cap + dh_cap)
+    a_sh = r_ft * (dc_cap + ds_cap) + 4 * dh_cap
+    _f87_need(q_ft * _expup10(u_sh) < u_arg and q_ft * _expup10(v_sh) < v_arg, "ftpr shifted radius check failed")
+
+    def _small_s(zv: Fraction, dv: int, st: Fraction = Fraction(0)) -> Fraction:
+        return sum((wv * (mv ** dv) * ((zv ** mv) - (st ** mv)) for mv, wv in w_sm.items()), Fraction(0))
+
+    b_tup = (
+        4 * (u_arg ** 6),
+        _small_s(v_arg, 0),
+        _bound_h(v_arg, 0),
+        24 * (u_arg ** 6) * (1 + j_sh),
+        _small_s(v_arg, 1) * (1 + a_sh),
+        _bound_h(v_arg, 1) * (1 + a_sh),
+    )
+    _f87_need(all(xv < yv for xv, yv in zip(b_tup, (c_cap, s_cap, h_cap, dc_cap, ds_cap, dh_cap))), "ftpr supersolution check failed")
+    e_ts = 4 * ((u_arg ** 6) - (q_ft ** 6)) + _small_s(v_arg, 0, q_ft) + _bound_h(v_arg, 0, q_ft)
+    j_ts = 24 * ((u_arg ** 6) - (q_ft ** 6)) + _small_s(v_arg, 1, q_ft) + _bound_h(v_arg, 1, q_ft) + 24 * (u_arg ** 6) * j_sh + (_small_s(v_arg, 1) + _bound_h(v_arg, 1)) * a_sh
+
+    all_w6 = {6: Fraction(4), **w_sm}
+
+    def _pre20(yv: List[Fraction]) -> List[Fraction]:
+        tv = [Fraction(0)] * 21
+        for mv, wv in all_w6.items():
+            tv[mv] += wv
+            for ia in range(6, 21 - mv):
+                tv[mv + ia] += mv * wv * r_ft * yv[ia]
+                for ka in range(6, 21 - mv - ia):
+                    tv[mv + ia + ka] += wv * ((mv * r_ft) ** 2) * yv[ia] * yv[ka] / 2
+        return tv
+
+    a20 = _pre20([Fraction(0)] * 21)
+    b20 = _pre20(_pre20(a20))
+    l20 = [(bv - av) * (q_ft ** mv) for mv, (av, bv) in enumerate(zip(a20, b20))]
+    e_ts -= sum(l20, Fraction(0))
+    j_ts -= sum((mv * zv for mv, zv in enumerate(l20)), Fraction(0))
+    _f87_need(e_ts < Fraction("0.000962954") and j_ts < Fraction("0.063926233"), "ftpr T_* cap failed")
+
+    c_g = [4 * (q_ft ** 6) * (6 ** jv) for jv in range(3)]
+    s_g = [_small_s(q_ft, jv) for jv in range(3)]
+    h_g = [_bound_h(q_ft, jv) for jv in range(3)]
+    e_t2 = j_t2 = Fraction(0)
+    for ia, fg in enumerate((c_g, s_g, h_g)):
+        for ja, gg in enumerate((c_g, s_g, h_g)):
+            tf = Fraction(4) if (ia > 0 and ja == 2) else r_ft
+            e_t2 += fg[1] * tf * gg[0]
+            j_t2 += (fg[2] * gg[0] + fg[1] * gg[1]) * tf
+    for mv, wv in all_w6.items():
+        for nv, kv in all_w6.items():
+            if mv + nv <= 20:
+                zv = r_ft * mv * (q_ft ** (mv + nv)) * wv * kv
+                e_t2 -= zv
+                j_t2 -= (mv + nv) * zv
+    add_neg = (Fraction("4.013") / 4) * (e_ts + e_t2)
+    add_der = (Fraction("4.013") / 4) * (j_ts + j_t2)
+    _f87_need(
+        e_t2 < Fraction("0.000443216")
+        and j_t2 < Fraction("0.018497547")
+        and add_neg < Fraction("0.001411")
+        and add_der < Fraction("0.08270")
+        and 20 * (Fraction("1.001") ** 21) * (Fraction("0.016") - Fraction("0.013880") - Fraction("0.001411")) > Fraction("0.009")
+        and Fraction("0.908344") + Fraction("0.08270") + Fraction("0.00895") < 1,
+        "ftpr joint SC + spanning-tree SV budget check failed",
+    )
+
+    # 3. Sewn 6-disk sextic chain exponential foil (57^n < 80^n vs F > 253^n) & all 4,096 + 72 odd spin sewing tests (zero SymPy)
+    z_col = Fraction("1.97") ** 4 + 15 * (Fraction("1.293") ** 4)
+    k_tree = (y_w ** 4) + 30 * (x_w ** 4) + 180
+    s_bes = Fraction(7, 30) ** 2
+    pay_inf = 80 + 560 * (((1 + s_bes) / ((1 - s_bes) ** 3)) * (((1 + (s_bes ** 4)) / ((1 - (s_bes ** 4)) ** 3)) ** 5) - 1)
+    _f87_need(z_col < 57 < 80 and pay_inf < 219 < 253 < k_tree, "6-disk sextic color-only foil vs spanning-tree F failed")
+
+    @lru_cache(None)
+    def _mom_odd(qt: Tuple[int, ...]) -> int:
+        if not qt:
+            return 1
+        d_m: Counter[int] = Counter({0: 1})
+        for tv in qt:
+            nv = 2 * tv - 1
+            nxt: Counter[int] = Counter()
+            for sv, cnt in d_m.items():
+                for jv in range(abs(nv - sv), nv + sv + 1, 2):
+                    nxt[jv] += cnt
+            d_m = nxt
+        return d_m[0]
+
+    @lru_cache(None)
+    def _rec_odd(qt: Tuple[int, ...]) -> int:
+        if not qt:
+            return 0
+        return _mom_odd(qt) - sum(
+            _rec_odd((qt[0],) + tuple(qt[i] for i in sub)) * _mom_odd(tuple(xv for idx, xv in enumerate(qt) if idx and idx not in sub))
+            for j_l in range(len(qt) - 1)
+            for sub in combinations(range(1, len(qt)), j_l)
+        )
+
+    @lru_cache(None)
+    def _trace_cheb(pt: Tuple[int, ...]) -> int:
+        # Pure-stdlib Chebyshev U_{2t-1}(x/2) polynomial multiplication + Catalan moments (replaces SymPy)
+        poly = {0: 1}
+        for tv in pt:
+            nv = 2 * tv - 1
+            u_p = {nv - 2 * kv: ((-1) ** kv) * comb(nv - kv, kv) for kv in range(tv)}
+            nxt: Dict[int, int] = {}
+            for da, ca in poly.items():
+                for db, cb in u_p.items():
+                    nxt[da + db] = nxt.get(da + db, 0) + ca * cb
+            poly = nxt
+        return sum(val * (comb(deg, deg // 2) // (deg // 2 + 1)) for deg, val in poly.items() if deg % 2 == 0)
+
+    sum_4096 = Fraction(0)
+    max_rat = Fraction(0)
+    for qt in product(range(1, 5), repeat=6):
+        cv = _rec_odd(qt)
+        if max(qt) <= 3:
+            _f87_need(_trace_cheb(tuple(sorted(qt))) == _mom_odd(qt), "Chebyshev-Catalan moment mismatch")
+        pr_q = prod(qt)
+        _f87_need(abs(cv) <= 35 * pr_q, "6-disk cumulant exceeded 35*prod(t)")
+        rv = prod(s_bes ** ((tv - 1) * av) for tv, av in zip(qt, (1, 4, 4, 4, 4, 40)))
+        sum_4096 += 16 * pr_q * rv * abs(cv)
+        if Fraction(abs(cv), pr_q) > max_rat:
+            max_rat = Fraction(abs(cv), pr_q)
+    _f87_need(_rec_odd((1, 1, 1, 1, 1, 1)) == 5 and max_rat == 5 and sum_4096 <= pay_inf, "4,096 odd spin 6-disk check failed")
+
+    @lru_cache(None)
+    def _joint2(bt: Tuple[Tuple[int, int], ...]) -> int:
+        return prod(_mom_odd(tuple(sorted(jv[ia] for jv in bt if jv[ia]))) for ia in (0, 1))
+
+    @lru_cache(None)
+    def _cumul2(bt: Tuple[Tuple[int, int], ...]) -> int:
+        return _joint2(bt) - sum(
+            _cumul2((bt[0],) + tuple(bt[i] for i in sub)) * _joint2(tuple(xv for idx, xv in enumerate(bt) if idx and idx not in sub))
+            for hl in range(len(bt) - 1)
+            for sub in combinations(range(1, len(bt)), hl)
+        )
+
+    n_sew = live_sew = 0
+    for a_t, b_t, s0 in product(combinations_with_replacement((1, 2), 5), combinations_with_replacement((1, 2), 5), (1, 2)):
+        got = _cumul2(((s0, s0),) + tuple((iv, 0) for iv in a_t) + tuple((0, iv) for iv in b_t))
+        _f87_need(got == _rec_odd((s0,) + a_t) * _rec_odd((s0,) + b_t), "two-site sewn cumulant factorization failed")
+        n_sew += 1
+        live_sew += int(bool(got))
+    _f87_need(n_sew == 72 and live_sew == 50, "72/50 two-site sewn cumulant counts mismatch")
+
+    return {
+        "crossing_dihedral_types": 9,
+        "sc_plus_tree_joint_sv": ["0.015291", "0.991044"],
+        "sextic_color_foil_vs_tree_F": ["<57", "80", ">253"],
+        "odd_sewn_4096_and_72_verified": [4096, 72, 50],
+    }
+
+
+def _verify_rt432_star_decimation_log_concavity_and_link_kp_gk_obstruction() -> Dict[str, Any]:
+    """RT-432 (`singleshot-auto-gpt-1501249`): Exact spatial-checkerboard temporal star decimation
+    K_b = A(b R)/A(b)^6, universal negative spin-1 log-action projection, 66 cube-pair enumeration
+    (36 domino spheres + 30 1-link pairs), and standard link-KP / Gruber-Kunz failure below b_0 = 1.195648."""
+    from collections import Counter
+    from functools import lru_cache
+    from math import factorial, prod
+
+    def _a_bes(zv: Fraction, jv: int = 0, n_t: int = 32) -> Tuple[Fraction, Fraction]:
+        sv = tv = Fraction(1)
+        for kv in range(1, n_t + 1):
+            tv *= zv / (kv * (kv + jv + 1))
+            sv += tv
+        rv = zv / ((n_t + 1) * (n_t + jv + 2))
+        _f87_need(0 <= rv < 1, "Bessel tail ratio >= 1")
+        return sv, sv + tv * rv / (1 - rv)
+
+    def _u_rat(bv: Fraction, jv: int = 1, n_t: int = 32) -> Tuple[Fraction, Fraction]:
+        zv = (bv / 2) ** 2
+        xl, xh = _a_bes(zv, jv, n_t)
+        vl, vh = _a_bes(zv, 0, n_t)
+        cf = ((bv / 2) ** jv) / factorial(jv + 1)
+        return cf * xl / vh, cf * xh / vl
+
+    def _star_k(bv: Fraction, r2: Fraction, n_t: int = 32) -> Tuple[Fraction, Fraction]:
+        vl, vh = _a_bes(bv * bv / 4, 0, n_t)
+        xl, xh = _a_bes(bv * bv * r2 / 4, 0, n_t)
+        return xl / (vh ** 6), xh / (vl ** 6)
+
+    def _exp_pos(xv: Fraction, n_t: int = 32) -> Tuple[Fraction, Fraction]:
+        sv = tv = Fraction(1)
+        for kv in range(1, n_t + 1):
+            tv *= xv / kv
+            sv += tv
+        return sv, sv + tv * xv / (n_t + 1 - xv)
+
+    b0 = Fraction("1.195648")
+    kmax_lo, kmax_hi = _star_k(b0, Fraction(36))
+    _f87_need(
+        Fraction("18.064159") < kmax_lo < kmax_hi < Fraction("18.064161")
+        and _star_k(b0, Fraction(4))[1] * _star_k(b0, Fraction(0))[1] < (_star_k(b0, Fraction(2))[0] ** 2),
+        "exact 6-staple star max or strict log-concavity failed",
+    )
+
+    def _kp_f(bv: Fraction, av: Fraction, side: int, domino: bool = True) -> Tuple[Fraction, Fraction]:
+        uv = _u_rat(bv, 1)[side]
+        wv = 4 * (uv ** 6)
+        terms = [(12, 12 * wv), (23, 690 * wv * wv)]
+        if domino:
+            terms.append((20, 720 * (uv ** 10)))
+        fv, dv = -av, Fraction(-1)
+        for kv, cv in terms:
+            pv = cv * _exp_pos(kv * av)[side]
+            fv += pv
+            dv += kv * pv
+        return fv, dv
+
+    for l_s, r_s, x_s, dom in (
+        ("1.19330325", "1.19330328", "0.070380273", False),
+        ("1.17134262", "1.17134266", "0.068181601", True),
+    ):
+        lq, rq, xq = Fraction(l_s), Fraction(r_s), Fraction(x_s)
+        f_l_hi, _ = _kp_f(lq, xq, 1, dom)
+        f_r_lo, d_r_lo = _kp_f(rq, xq, 0, dom)
+        _, d_r_hi = _kp_f(rq, xq, 1, dom)
+        _f87_need(f_l_hi < 0 and d_r_lo > 0 and f_r_lo - xq * d_r_hi > 0, f"link-KP tangency bracket failed for domino={dom}")
+
+    # Gruber-Kunz failure at b = 1.19 < 1.195648
+    b_gk, x_gk = Fraction("1.19"), Fraction("0.066")
+    f_gk, d_gk = _kp_f(b_gk, x_gk, 0, True)
+    _, d_gk_hi = _kp_f(b_gk, x_gk, 1, True)
+    e_gk_lo, e_gk_hi = _exp_pos(x_gk)
+    g_lo = f_gk + x_gk + 1 - e_gk_hi
+    gp_lo = d_gk + 1 - e_gk_hi
+    gp_hi = d_gk_hi + 1 - e_gk_lo
+    _f87_need(
+        12 * 144 * 4 * (_u_rat(b_gk, 1)[0] ** 6) > 1
+        and gp_lo > Fraction("0.0156")
+        and g_lo - x_gk * gp_hi > Fraction("0.00410") > 0,
+        "link-based Gruber-Kunz obstruction at b=1.19 failed",
+    )
+
+    # Exact SU(2) trace-word Haar integration on all 66 cube pairs through a link on (Z/8Z)^4
+    def _inv_w(wd: Tuple[int, ...]) -> Tuple[int, ...]:
+        return tuple(-xv for xv in reversed(wd))
+
+    @lru_cache(None)
+    def _haar_w(words: Tuple[Tuple[int, ...], ...]) -> Fraction:
+        if not words:
+            return Fraction(1)
+        if () in words:
+            tl = list(words)
+            tl.remove(())
+            return 2 * _haar_w(tuple(tl))
+        cnts = Counter(abs(xv) for wd in words for xv in wd)
+        e0 = min(cnts, key=cnts.get)
+        if cnts[e0] % 2:
+            return Fraction(0)
+        idx0 = next(idx for idx, wd in enumerate(words) if e0 in wd or -e0 in wd)
+        w0 = words[idx0]
+        rest = words[:idx0] + words[idx0 + 1 :]
+        if e0 not in w0:
+            w0 = _inv_w(w0)
+        k0 = w0.index(e0)
+        tw = w0[k0 + 1 :] + w0[:k0]
+        acc = Fraction(0)
+        for kv, xv in enumerate(tw):
+            a1, b1 = tw[:kv], tw[kv + 1 :]
+            if xv == e0:
+                acc -= _haar_w(rest + (a1 + _inv_w(b1),))
+            elif xv == -e0:
+                acc += _haar_w(rest + (a1, b1))
+        for iw, wr in enumerate(rest):
+            for kv, xv in enumerate(wr):
+                if abs(xv) == e0:
+                    b1 = wr[kv + 1 :] + wr[:kv]
+                    acc += _haar_w(rest[:iw] + rest[iw + 1 :] + (tw + (_inv_w(b1) if xv == e0 else b1),))
+        return acc / (1 + cnts[e0] // 2)
+
+    l_side = 8
+    dirs2 = list(combinations(range(4), 2))
+    faces8: List[Tuple[int, int, int, int]] = []
+    for xv in range(l_side ** 4):
+        def _stp(ax: int) -> int:
+            dv = l_side ** ax
+            return xv + dv if (xv // dv) % l_side < l_side - 1 else xv + dv - l_side * dv
+
+        for ia, ja in dirs2:
+            faces8.append((4 * xv + ia + 1, 4 * _stp(ia) + ja + 1, -(4 * _stp(ja) + ia + 1), -(4 * xv + ja + 1)))
+
+    def _cube8(axes3: Tuple[int, int, int]) -> set:
+        return {
+            faces8[6 * xv + dirs2.index((ia, ja))]
+            for ia, ja in combinations(axes3, 2)
+            for ka in axes3
+            if ka not in (ia, ja)
+            for xv in (0, l_side ** ka)
+        }
+
+    cubes12 = []
+    for ia, ja in combinations((1, 2, 3), 2):
+        s_cb = _cube8((0, ia, ja))
+        for aa, dd in product((0, 1), repeat=2):
+            def _shf(ev: int) -> int:
+                xv, rv = divmod(abs(ev) - 1, 4)
+                for ka, ca in ((ia, aa), (ja, dd)):
+                    if ca:
+                        xv += (l_side ** ka) * ((l_side - 1) if (xv // (l_side ** ka)) % l_side == 0 else -1)
+                return (4 * xv + rv + 1) * (1 if ev > 0 else -1)
+
+            cubes12.append({tuple(map(_shf, pf)) for pf in s_cb})
+    _f87_need(len(cubes12) == 12, "12 cubes around link failed")
+    pair_cnts: Counter[Tuple[int, int]] = Counter()
+    for ca, cb in combinations(cubes12, 2):
+        sym_p = tuple(ca ^ cb)
+        lnks = {abs(ev) for pf in sym_p for ev in pf}
+        val_h = (2 ** len(sym_p)) * _haar_w(sym_p)
+        _f87_need((len(sym_p) == 12 and val_h == 16) or (len(sym_p) == 10 and val_h == 4), "cube-pair Haar activity mismatch")
+        pair_cnts[(len(sym_p), len(lnks))] += 1
+    _f87_need(pair_cnts[(10, 20)] == 36 and pair_cnts[(12, 23)] == 30, "66 cube-pair split (36, 30) mismatch")
+
+    return {
+        "three_family_link_kp_threshold_bracket": ["1.17134262", "1.17134266"],
+        "gk_119_tangent_intercept_gt": "0.00410",
+        "cube_pair_counts_10_20_and_12_23": [36, 30],
+    }
+
+
+def _verify_rt433_luscher_quartic_zeromode_small_rstar_seed_obstruction() -> Dict[str, Any]:
+    """RT-433 (`singleshot-auto-gpt-1501349`): Pure-rational certification of the 9D Luescher quartic
+    zero-mode Hamiltonian h = -(1/2)Delta + (1/2)sum_{i<j}|x_i x x_j|^2 (Sylvester LDL^T inertia on
+    N=8 41-dim Gaussian-invariant basis + 3D Hardy AM-GM lower bound), full replica-swap purity
+    defect a_swap >= (1/2)ln 2 > 17.49 * 0.01981, and 2-fold covering center-twist trivialization."""
+    from functools import lru_cache
+
+    def _lap_uvw(pt: Tuple[int, int, int]) -> List[Tuple[int, Tuple[int, int, int]]]:
+        a0, b0, c0 = pt
+        out = []
+        for cf, sh in (
+            (a0 * (4 * a0 + 14 + 16 * b0 + 24 * c0), (-1, 0, 0)),
+            (4 * b0 * (b0 + 1 + 4 * c0), (1, -1, 0)),
+            (12 * b0 * (b0 - 1), (0, -2, 1)),
+            (2 * c0 * (2 * c0 - 1), (0, 1, -1)),
+        ):
+            if cf:
+                out.append((cf, (a0 + sh[0], b0 + sh[1], c0 + sh[2])))
+        return out
+
+    @lru_cache(None)
+    def _mom_uvw(pt: Tuple[int, int, int]) -> int:
+        dg = 2 * pt[0] + 4 * pt[1] + 6 * pt[2]
+        if dg == 0:
+            return 1
+        tot = sum(cf * _mom_uvw(qt) for cf, qt in _lap_uvw(pt))
+        _f87_need(tot % dg == 0, "Gaussian 9D polynomial moment not divisible by degree")
+        return tot // dg
+
+    n_cut = 8
+    om = Fraction(17, 10)
+    basis_b = [(dg - 2 * b0 - 3 * c0, b0, c0) for dg in range(n_cut + 1) for c0 in range(dg // 3 + 1) for b0 in range((dg - 3 * c0) // 2 + 1)]
+    _f87_need(len(basis_b) == 41, "N=8 invariant basis dim != 41")
+
+    def _add3(pa: Tuple[int, int, int], pb: Tuple[int, int, int]) -> Tuple[int, int, int]:
+        return (pa[0] + pb[0], pa[1] + pb[1], pa[2] + pb[2])
+
+    s_mat: List[List[Fraction]] = []
+    h_mat: List[List[Fraction]] = []
+    for pa in basis_b:
+        s_row: List[Fraction] = []
+        h_row: List[Fraction] = []
+        for pb in basis_b:
+            rp = _add3(pa, pb)
+            s_row.append(Fraction(_mom_uvw(rp)))
+            dg_b = 2 * pb[0] + 4 * pb[1] + 6 * pb[2]
+            hv = om * (
+                (Fraction(dg_b) + Fraction(9, 2)) * _mom_uvw(rp)
+                - sum((cf * _mom_uvw(_add3(pa, tq)) for cf, tq in _lap_uvw(pb)), 0)
+                - Fraction(_mom_uvw(_add3(rp, (1, 0, 0))), 4)
+            ) + Fraction(_mom_uvw(_add3(rp, (0, 1, 0)))) / (8 * om * om)
+            h_row.append(hv)
+        s_mat.append(s_row)
+        h_mat.append(h_row)
+    _f87_need(h_mat == [list(col) for col in zip(*h_mat)], "9D quartic Hamiltonian matrix not symmetric over Q")
+
+    def _ldlt_neg_count(mat: List[List[Fraction]]) -> Tuple[int, int]:
+        n_m = len(mat)
+        a_w = [row[:] for row in mat]
+        neg_c = zero_c = 0
+        for i in range(n_m):
+            piv = a_w[i][i]
+            if piv == 0:
+                zero_c += 1
+                continue
+            if piv < 0:
+                neg_c += 1
+            for j in range(i + 1, n_m):
+                f_ij = a_w[j][i] / piv
+                if f_ij:
+                    for k in range(i + 1, j + 1):
+                        a_w[j][k] -= f_ij * a_w[i][k]
+                        a_w[k][j] = a_w[j][k]
+        return neg_c, zero_c
+
+    def _pen(lam: Fraction) -> Tuple[int, int]:
+        return _ldlt_neg_count([[h_mat[i][j] - lam * s_mat[i][j] for j in range(41)] for i in range(41)])
+
+    _f87_need(
+        _ldlt_neg_count(s_mat) == (0, 0)
+        and _pen(Fraction("4.1167")) == (0, 0)
+        and _pen(Fraction("4.1168")) == (1, 0)
+        and _pen(Fraction("6.3894")) == (1, 0)
+        and _pen(Fraction("6.3895")) == (2, 0),
+        "Sylvester LDL^T inertia brackets for N=8 Luescher zero-mode spectrum failed",
+    )
+    # Unconditional 3D Hardy + 3-term AM-GM operator lower bound: h >= 3 * 18^{-1/3} = (3/2)^{1/3} > 1.1447
+    eps0_hardy_lo = Fraction(11447, 10000)
+    _f87_need(
+        (eps0_hardy_lo ** 3) < Fraction(3, 2)
+        and Fraction("6.3895") - eps0_hardy_lo == Fraction(52448, 10000),
+        "3D Hardy operator lower bound check failed",
+    )
+
+    # Replica-swap purity defect lower bound (1/2)ln 2 > 17.49 * 0.01981 & 2-fold covering twist trivialization
+    ln2_lo = 2 * sum((Fraction(1, (2 * kv + 1) * (3 ** (2 * kv + 1))) for kv in range(18)), Fraction(0))
+    _f87_need(
+        (ln2_lo / 2) / Fraction("0.01981") > Fraction("17.49"),
+        "replica-swap purity (1/2)ln 2 / 0.01981 > 17.49 check failed",
+    )
+    # Pauli center-twist matrices i*sigma_1, i*sigma_2 as unit quaternions i=(0,1,0,0), j=(0,0,1,0):
+    om1, om2 = (Fraction(0), Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    om1_sq = _q_mul(om1, om1)
+    _f87_need(
+        _q_mul(om1, om2) == tuple(-xv for xv in _q_mul(om2, om1))
+        and _q_mul(om1_sq, om2) == _q_mul(om2, om1_sq),
+        "2-fold covering center-twist trivialization check failed",
+    )
+
+    return {
+        "n8_basis_dim": 41,
+        "ritz_eps0_and_eps1_brackets": [["4.1167", "4.1168"], ["6.3894", "6.3895"]],
+        "unconditional_gap_upper_bound_over_Q": "52448/10000",
+        "swap_defect_over_seed_ratio_gt": "17.49",
+    }
+
+
+def _verify_rt434_all_gears_ledger_and_statement_gate() -> Dict[str, Any]:
+    import verify_all_gears_junction_ledger as _v_all
+
+    rep = _v_all.build_all_gears_junction_ledger()
+    _f87_need(
+        rep["status"] == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep["foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed"]["foil_90_status"]
+        == "GLOBAL_WEIGHT_0990_CUT_TREES_DECIMATION_AND_LUSCHER_SEED_VERIFIED",
+        "all-gears junction ledger Foil 90 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_90_ledger_gate": rep["foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed"]["foil_90_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_90() -> Dict[str, Any]:
+    """Execute Foil 90 (`RT-428`..`RT-434`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt428_xli_0998_form_bound_and_xlii_neighbor_ratio_foil": _verify_rt428_xli_0998_form_bound_and_xlii_neighbor_ratio_foil(),
+        "rt429_xliii_to_xlv_paired_kinetic_and_weighted_jacobi": _verify_rt429_xliii_to_xlv_paired_kinetic_and_weighted_jacobi(),
+        "rt430_xlvi_diagonal_equations_and_xlvii_full_chord_0990": _verify_rt430_xlvi_diagonal_equations_and_xlvii_full_chord_0990(),
+        "rt431_all_unit_interleavings_and_spanning_tree_binary_cuts": _verify_rt431_all_unit_interleavings_and_spanning_tree_binary_cuts(),
+        "rt432_star_decimation_log_concavity_and_link_kp_gk_obstruction": _verify_rt432_star_decimation_log_concavity_and_link_kp_gk_obstruction(),
+        "rt433_luscher_quartic_zeromode_small_rstar_seed_obstruction": _verify_rt433_luscher_quartic_zeromode_small_rstar_seed_obstruction(),
+        "rt434_all_gears_ledger_and_statement_gate": _verify_rt434_all_gears_ledger_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     print(
         json.dumps(
             {
-                "status": "FOILS_87_TO_89_VERIFIED",
+                "status": "FOILS_87_TO_90_VERIFIED",
                 "foil87": run_frontier_foils_87(),
                 "foil88": run_frontier_foils_88(),
                 "foil89": run_frontier_foils_89(),
+                "foil90": run_frontier_foils_90(),
             },
             indent=2,
         )

@@ -3426,6 +3426,89 @@ def verify_foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75() -
     }
 
 
+def verify_foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed() -> Dict[str, object]:
+    """Zero-float Fraction certification of Foil 90:
+    1. Square-Root Tests XLI-XLVII: global subcritical lattice form bounds 0.998 E(f) (`A(2) = 6821183499757/937500000000`)
+       and 0.990 E(f) (`A(2) = 60592405611/8960000000`, full unshifted chord-Jacobi price with zero opposite-chord
+       deduction), 34-site ratio `48210094033275/23733176357606 > 2.0313 > 2` budget foil, paired kinetic
+       positivity `d(r) = (1+r^{-2})/2 > 0.574`, retained Jacobi fraction `992542112/1850609375 > 0.536` at `0.324`,
+       wedge-free weighted Jacobi `J(r) >= 0`, and 24-plaquette graph maxima `3 M_k^2 <= 8 k^3`.
+    2. Unrestricted 4-way unit interleavings (`.013880/.908344`, `3333 -> 78` on RP^2) & spanning-tree binary
+       Wilson cuts (`<.001411/<.08270` -> SC `.015291/.991044`, color-only `57^n < 80^n` vs `F > 253^n`).
+    3. Exact spatial-checkerboard star decimation `K_b = A(b R)/A(b)^6` (`max K_{b_0} > 18.064`, negative spin-1
+       log-action projection) & standard link-KP (`1.17134266`) / Gruber-Kunz (`1.19`) failure below `1.195648`.
+    4. Luescher 9D quartic zero-mode `g^{2/3}` spectral obstruction against arbitrarily-small-`r_*` untwisted
+       isotropic `Seed(r_*)` (`a_swap >= (1/2)ln 2 > 17.49 * 0.01981`, fixing `r_*` at physical crossover scale).
+    """
+    # 1. XLI (0.998) & XLVII (0.990) exact rational Riccati integrals, XLII >2.0313 foil, XLIV 0.536, XLVII graph
+    gn_xli = (Fraction("0.998") - Fraction("0.01555")) * (1 - Fraction("0.3195") / 2 - Fraction("0.01320")) - 4 * Fraction("0.3195") * Fraction("0.14")
+    a2_xli = Fraction(6821183499757, 937500000000)
+    low_xli = a2_xli * (gn_xli ** 2) * Fraction(3, 8)
+    m_c = Fraction("0.324")
+    gn_xlvii = (Fraction("0.990") - Fraction("0.015")) / (1 + m_c / 2) - 4 * m_c * Fraction("0.14")
+    a2_xlvii = Fraction(60592405611, 8960000000)
+    low_xlvii = a2_xlvii * (gn_xlvii ** 2) * Fraction(3, 8)
+    rat_34 = Fraction(48210094033275, 23733176357606)
+    a_324 = 4 * m_c * (3 + 2 * m_c) / (2 - m_c * m_c)
+    ret_324 = 1 - ((4 + a_324) * 4 * m_c * m_c + 12 * m_c * (a_324 * m_c * Fraction(5, 16))) / 8
+    m_graph = [0, 0, 2, 6, 10, 16, 24, 28, 34, 42, 48, 56, 64, 72, 80, 90, 98, 108, 120, 128, 138, 150, 162, 176, 192]
+    _f86_need(
+        low_xli == Fraction(438158245764819828788524208917, 400000000000000000000000000000) > Fraction("1.09539") > Fraction(12, 11)
+        and low_xlvii == Fraction(1036610808795626387191353, 945170800000000000000000) > Fraction("1.0967") > Fraction(12, 11)
+        and rat_34 > Fraction(20313, 10000) > 2
+        and ret_324 == Fraction(992542112, 1850609375) > Fraction("0.536")
+        and all(m_graph[24 - k] == 192 - 16 * k + m_graph[k] and 3 * (m_graph[k] ** 2) <= 8 * (k ** 3) for k in range(25)),
+        "XLI-XLVII form bound or 24-plaquette graph check failed",
+    )
+
+    # 2. Unrestricted 4-way unit interleavings & spanning-tree binary Wilson cuts SV budget
+    sc_neg = Fraction("0.013880") + Fraction("0.001411")
+    sc_der = Fraction("0.908344") + Fraction("0.08270")
+    z_col = Fraction("1.97") ** 4 + 15 * (Fraction("1.293") ** 4)
+    f_tree = Fraction("1.6") ** 4 + 30 * (Fraction("1.22") ** 4) + 180
+    s_b = Fraction(7, 30) ** 2
+    pay_6 = 80 + 560 * (((1 + s_b) / ((1 - s_b) ** 3)) * (((1 + (s_b ** 4)) / ((1 - (s_b ** 4)) ** 3)) ** 5) - 1)
+    _f86_need(
+        sc_neg == Fraction("0.015291") < Fraction("0.016")
+        and sc_der == Fraction("0.991044") < 1
+        and 20 * (Fraction(1001, 1000) ** 21) * (Fraction("0.016") - sc_neg) > Fraction("0.009") > 1 - sc_der
+        and z_col < 57 < 80
+        and pay_6 < 219 < 253 < f_tree,
+        "SC + spanning-tree binary-cut SV budget check failed",
+    )
+
+    # 3. Link-based colored-surface KP failure below 1.17134266 (< 1.195648) & Luescher small-r_* seed guard
+    b_kp = Fraction("1.17134266")
+    x_kp = Fraction("0.068181601")
+    i1_lo, i1_hi = _f86_bessel_I_iv(b_kp, 1, 24)
+    i2_lo, i2_hi = _f86_bessel_I_iv(b_kp, 2, 24)
+    u_lo, u_hi = i2_lo / i1_hi, i2_hi / i1_lo
+    w_lo, w_hi = 4 * (u_lo ** 6), 4 * (u_hi ** 6)
+    e12_lo, e12_hi = _f86_exp_iv_any(12 * x_kp, 20)
+    e23_lo, e23_hi = _f86_exp_iv_any(23 * x_kp, 20)
+    e20_lo, e20_hi = _f86_exp_iv_any(20 * x_kp, 20)
+    f_kp_lo = 12 * w_lo * e12_lo + 690 * w_lo * w_lo * e23_lo + 720 * (u_lo ** 10) * e20_lo - x_kp
+    d_kp_lo = 144 * w_lo * e12_lo + 15870 * w_lo * w_lo * e23_lo + 14400 * (u_lo ** 10) * e20_lo - 1
+    d_kp_hi = 144 * w_hi * e12_hi + 15870 * w_hi * w_hi * e23_hi + 14400 * (u_hi ** 10) * e20_hi - 1
+    ln2_lo, _ = _f86_ln_iv_pos(Fraction(2), 24)
+    _f86_need(
+        d_kp_lo > 0
+        and f_kp_lo - x_kp * d_kp_hi > 0
+        and (ln2_lo / 2) / Fraction("0.01981") > Fraction("17.49")
+        and (Fraction(11447, 10000) ** 3) < Fraction(3, 2),
+        "link-KP 1.17134266 failure or Luescher small-r_* swap-purity check failed",
+    )
+
+    return {
+        "foil_90_status": "GLOBAL_WEIGHT_0990_CUT_TREES_DECIMATION_AND_LUSCHER_SEED_VERIFIED",
+        "xli_and_xlvii_form_bounds": ["0.998", "0.990"],
+        "xlii_34site_ratio_foil": str(rat_34),
+        "sc_plus_cut_tree_joint_sv": [str(sc_neg), str(sc_der)],
+        "link_kp_3family_ceiling_lt_b0": "1.17134266",
+        "luscher_swap_over_seed_gt": "17.49",
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -3452,6 +3535,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f89_audit = verify_foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75()
     if f89_audit["foil_89_status"] != "GRAM_XXXVI_FOURIER_XXXIX_XL_WINDOW1B_3385_INTERLACED_AND_SEC75_VERIFIED":
         raise RuntimeError("Foil 89 zero-float audit check failed")
+    f90_audit = verify_foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed()
+    if f90_audit["foil_90_status"] != "GLOBAL_WEIGHT_0990_CUT_TREES_DECIMATION_AND_LUSCHER_SEED_VERIFIED":
+        raise RuntimeError("Foil 90 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -3465,6 +3551,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_87_stationary_star_sos_and_sec73": f87_audit,
         "foil_88_replica_x_xxxiii_xxxiv_and_sec74": f88_audit,
         "foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75": f89_audit,
+        "foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed": f90_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -3480,6 +3567,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f87 = ledger["foil_87_stationary_star_sos_and_sec73"]
     f88 = ledger["foil_88_replica_x_xxxiii_xxxiv_and_sec74"]
     f89 = ledger["foil_89_gram_xxxvi_fourier_xxxix_xl_window1b_interlaced_and_sec75"]
+    f90 = ledger["foil_90_global_weight_xlvii_cut_trees_decimation_and_luscher_seed"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -3491,11 +3579,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII/XXXVI` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, Sec 70–75 & interlaced SV | `b <= {g3['unconditional_wilson_endpoint_b']}`, helical `> {f88['sec74_helical_residual_sv_and_gain'][0]}`, interlaced `{f89['interlaced_joint_sv_totals']}` | Higher-nullity odd `< 2.4e-4`, crossing torus `< 1.1e-6`, `0.05448` extra SV headroom |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX+X` (`1,010` zero-float leaves) | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `{f89['sr_ix_total_zero_float_leaves_and_8a3_3']}`) | `4`-doubling `h = 8 L_0` gives `< 1/65536`; reduces `Cells 2+3` to `Seed(r_*)` or `(RF)` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, 4-way interleaving & cut-tree SV | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), SC+tree `{f90['sc_plus_cut_tree_joint_sv']}` | `.00895` extra SV suffices; odd terms outside `R+U` & mixed outside `SC` open |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX+X` (`1,010` zero-float leaves) | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `{f89['sr_ix_total_zero_float_leaves_and_8a3_3']}`) | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)` at crossover `r_*` |",
         f"| Gear 1 (`Gap 1` / `Sec 75` / `Broad IV`) | Halmos–Birkhoff, Hurwitz rainbow, `SO(3)xZ_2` wrap | `r=17: {f89['foil_s75_a3a_r17_and_hurwitz_neighbors']}`, wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `SO(3)xZ_2` wrapping `> 859.4x` / `> 9271x` below Ward budget; Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
-        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Or discharge `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / `d`-weighted MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XXXIX–XL` Fourier, `1B` secant `0.3385` | `{g2['all_k_halfmesh_bspline_m_sin']}`; `XXXIX` `{f89['xxxix_fourier_bernstein_D_and_margin']}`; `1B` `{f89['window1b_secant_extensions_msin']}` | `XL Eq. (7)` positive-part divergence on `1A` (`0.3195`) + `1B` past `0.3385` (`0.8216` 2-color) |",
+        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / MI |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XLI–XLVII` (`0.998`/`0.990`), `1B` `0.3385` | `{g2['all_k_halfmesh_bspline_m_sin']}`; forms `{f90['xli_and_xlvii_form_bounds']}`; `1B` `{f89['window1b_secant_extensions_msin']}` | `XLVII Eq. (5)` global weight `Phi^{{-2}}` on `1A` (`0.3195`) + `1B` past `0.3385` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)

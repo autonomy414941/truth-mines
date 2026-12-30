@@ -17974,8 +17974,9 @@ def _load_frontier_foils3():
             run_frontier_foils_87 as _f87,
             run_frontier_foils_88 as _f88,
             run_frontier_foils_89 as _f89,
+            run_frontier_foils_90 as _f90,
         )
-        return _f87, _f88, _f89
+        return _f87, _f88, _f89, _f90
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
@@ -17983,10 +17984,10 @@ def _load_frontier_foils3():
             raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89
+        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90
 
 
-run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89 = _load_frontier_foils3()
+run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19564,8 +19565,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 89 suite assertion failed")
 
+    foil90 = run_frontier_foils_90()
+    if not (
+        foil90["rt428_xli_0998_form_bound_and_xlii_neighbor_ratio_foil"]["xli_bisection_counts"] == [4, 4, 24, 48, 90, 260, 367]
+        and foil90["rt429_xliii_to_xlv_paired_kinetic_and_weighted_jacobi"]["xlv_wedge_free_jacobi_torus_3222"] is True
+        and foil90["rt430_xlvi_diagonal_equations_and_xlvii_full_chord_0990"]["xlvii_bisection_counts_sum"] == 36597
+        and foil90["rt431_all_unit_interleavings_and_spanning_tree_binary_cuts"]["sc_plus_tree_joint_sv"] == ["0.015291", "0.991044"]
+        and foil90["rt432_star_decimation_log_concavity_and_link_kp_gk_obstruction"]["cube_pair_counts_10_20_and_12_23"] == [36, 30]
+        and foil90["rt433_luscher_quartic_zeromode_small_rstar_seed_obstruction"]["n8_basis_dim"] == 41
+        and foil90["rt434_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 90 suite assertion failed")
+
     return {
-        "status": "ALL_89_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_90_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19656,12 +19669,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil87_stationary_star_xxvii_to_xxxii_leading_wedge_sec73_harmonic_wick_12plaq_vortex_helical_sw_and_staticfree_audit": foil87,
         "foil88_signed_replica_x_xxxiii_xxxiv_moving_midpoint_broad_iv_sec74_helical_5019x_55plaq_twocolor_theta_and_653leaf_audit": foil88,
         "foil89_gram_xxxvi_fourier_xxxix_xl_window1b_3385_xxxiv_5_108_interlaced_6j_and_sec75_1010leaf_hurwitz_rainbow_audit": foil89,
+        "foil90_xli_to_xlvii_0990_form_bound_4way_interleaving_cut_trees_star_decimation_and_luscher_seed_audit": foil90,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil89-only" in sys.argv[1:]:
+    if "--foil90-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_90_VERIFIED", "foil90": run_frontier_foils_90()}, indent=2))
+    elif "--foil89-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_89_VERIFIED", "foil89": run_frontier_foils_89()}, indent=2))
     elif "--foil88-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_88_VERIFIED", "foil88": run_frontier_foils_88()}, indent=2))
