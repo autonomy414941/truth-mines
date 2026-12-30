@@ -1,0 +1,928 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Generic restriction kernels and a diagonal test for coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Generic restriction kernels and the diagonal}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Generic restriction kernels\\[4pt]and a diagonal test for coniveau}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+Nori asked which classes on a smooth projective variety die
+on the total space of a universal complete intersection
+after shrinking the parameter space. We compute the kernel
+on a diagonal summand with an arbitrary smooth projective
+factor. For any fixed positive fiber dimension this gives
+a test for the entire corrected generalized Hodge conjecture.
+It uses only the vanishing local system of a family of
+curves if the dimension is one. For the full kernels, splitting
+one equation gives an addition law and a stronger relation
+modulo divisor multiples. In particular the kernels at high
+multidegrees depend only on the greatest common divisors
+of the degrees with one fixed integer.
+\end{abstract}
+
+\section{Three spaces of classes}
+
+All cohomology is rational Betti cohomology of complex
+varieties. Let $A$ be smooth connected projective of dimension
+$D$, fix a very ample class $H$ and choose $1\le e<D$. Put
+$n=D-e$. For a positive multidegree $\bld=(d_1,\ldots,d_e)$
+let $S$ be the product of the full parameter spaces
+$|d_i H|$, with universal complete intersection
+\[
+        A\xleftarrow{\ q\ }\cI\xrightarrow{\ f\ }S,
+      \qquad \cI=\{(x,s):s_1(x)=\cdots=s_e(x)=0\}.
+\]
+Write $\cI_U=f^{-1}U$. For each $k$ put
+\begin{equation}\label{e:k}
+ K^k_{\bld}(A,H)=\ker\left(H^k(A)\xrightarrow{q^*}
+          \varinjlim_{U\subset S} H^k(\cI_U)\right)
+\end{equation}
+over nonempty Zariski opens. We may take $U$ in the locus
+of smooth fibers of dimension $n$. These kernels are rational
+Hodge substructures: each individual kernel is one by mixed
+Hodge theory, and finite-dimensionality lets us take one
+common open for any given degree.
+
+Let $N^c$ denote geometric coniveau by algebraic supports
+of codimension at least $c$, and $M^c$ the largest rational
+sub-Hodge structure with both Hodge indices at least $c$.
+Their equality is the Grothendieck-corrected generalized
+Hodge conjecture ($\GHC$) \cite{Gro}. Nori
+\cite[Question 7.4.2 and the discussion on p.~370]{Nori}
+asked for the kernel \eqref{e:k}. He gave the bounds
+\begin{equation}\label{e:sandwich}
+             N^{n+1}H^k(A)\ \subseteq\ K^k_{\bld}(A,H)
+                 \ \subseteq\ M^{n+1}H^k(A)
+\end{equation}
+for $\min_i d_i$ large enough. The first inclusion holds for
+every positive multidegree, since a general section misses
+any prescribed support of dimension $<e$. For the second,
+in degrees $k\le2n$ use his Theorem 4 on opens. In higher
+degrees his Theorem 3 for the pair $(A\times U,\cI_U)$
+gives vanishing in filtration $F^{k-n}$ of relative
+cohomology in degree $k$. By strictness this kills
+$F^{k-n}$ of the kernel. Symmetry and purity give the upper
+bound. Nori's geometric prediction is equality on the left.
+We distinguish it from equality on the right.
+
+\begin{thm}[Exact diagonal test]\label{t:diagonal}
+Let $X$ be any smooth connected projective variety. Fix
+$n\ge1$ and let $F$ be the product of $n$ independently
+very general elliptic curves relative to $X$. Take
+\[
+       A=X\times F\times F,\qquad e=\dim X+n,\qquad
+       H=H_X+H_1+H_2 ,
+\]
+where the three summands are pulled back from very ample
+classes on the indicated factors. Write
+$D_F(\alpha)=\alpha\ox[\Delta_F]$. For every positive
+multidegree and every $m$,
+\begin{equation}\label{e:main}
+            D_F^{-1}K^{m+2n}_{\bld}(A,H)=N^1 H^m(X).
+\end{equation}
+Consequently, on this summand equality on the left of
+\eqref{e:sandwich} always holds. The quotient measuring
+failure of equality on the right on the same summand is
+canonically
+\[
+        \left(M^1H^m(X)/N^1H^m(X)\right)(-n).
+\]
+\end{thm}
+
+\begin{cor}\label{c:equiv}
+For each fixed $n\ge1$, $\GHC$ for all smooth projective
+varieties is equivalent to equality on the right of
+\eqref{e:sandwich} in all degrees for all $A,H$ at all
+sufficiently high multidegrees with fiber dimension $n$.
+It suffices to test just the inclusion of the diagonal
+copies of $M^1$ in Theorem~\ref{t:diagonal}, using one
+positive multidegree for each $X$, even all ones. For
+$m>0$ the map being tested factors through
+\[
+       \varinjlim_U H^{m+n}(U,V),\qquad
+       V=(R^n f_*\Q)_{\van} .
+\]
+In particular for $n=1$ the coefficients come from the
+first cohomology of smooth curves.
+\end{cor}
+
+Here $V$ is the orthogonal complement of the ambient
+restriction, with respect to middle intersection. The
+factoring statement uses the edge of a direct summand of
+$Rf_*\Q$, described in Section~\ref{s:relative}. This
+reformulation does not prove the asserted universal vanishing.
+
+\begin{thm}[Dependence on multidegree]\label{t:period}
+Fix $A,H,e$ as above. There are positive integers $M,B$
+such that for all $d_i,d'_i\ge B$ with
+$\gcd(d_i,M)=\gcd(d'_i,M)$ for each $i$, one has
+\[
+                       K^k_{\bld}=K^k_{\bld'}
+                       \qquad\text{for every }k.
+\]
+The smallest kernel is attained when all $d_i$ are divisible
+by $M$, and the largest among sufficiently high degrees
+when all are prime to $M$. The images modulo
+$H\cdot H^{k-2}(A)$ stabilize without any congruence
+condition. The quotient of the largest by the smallest in
+degree $k$ is a subquotient of
+\begin{equation}\label{e:err}
+        \left(M^nH^{k-2}(A)/N^nH^{k-2}(A)\right)(-1).
+\end{equation}
+\end{thm}
+
+We will prove a relation for arbitrary sums of two very
+ample systems before making the dependence on degrees
+explicit. It also shows that after quotienting by the sum
+of all divisor multiples, the stabilized image is
+independent of the polarization. We do not assert that
+genuine periodic variation occurs. Such variation in high
+degrees would already contradict $\GHC$ by \eqref{e:err}.
+
+\section{Specialization on the smooth part}\label{s:spec}
+
+In this section the systems $|L_i|$ can be arbitrary very
+ample systems with all sections. Write $K^k(L_1,\ldots,L_e)$
+for \eqref{e:k}. For a smooth irreducible parameter variety
+$T$ choose sections $s_i(t)$ of $L_i$ varying algebraically
+on $T$ and not identically zero on the generic parameter.
+Denote the relative common zero locus by $Z$. Let $Z^\circ$
+be its open set where the $e$ differentials in the $A$
+directions are independent. Thus the chosen fibers may be
+reducible or singular away from this open.
+
+\begin{lem}\label{l:spec}
+For $\alpha\in K^k(L_1,\ldots,L_e)$ there is a dense open
+$T'\subset T$ on which the pullback of $\alpha$ to
+$Z^\circ_{T'}$ is zero.
+\end{lem}
+\begin{proof}
+Shrink $T$ as necessary, using actual sections rather than
+their proportionality classes. Choose fixed sections $w_i$
+such that
+\[
+                     s_i(t)+z w_i,\quad z\in\A^1
+\]
+give a point of the good open $U$ in \eqref{e:k} at a
+general $(t,z)$. This is possible already at a selected
+$t$ and $z=1$. Over a dense open of $T$ there is a Zariski
+neighborhood of $T\times\{0\}$ on which every point with
+$z\ne0$ maps into $U$. Indeed remove the closures of the
+bad components outside $z=0$. No such closure contains the
+generic point of $T\times\{0\}$.
+
+On the total common zero locus over this neighborhood use
+the open on which the differentials in $A$ are independent.
+This is smooth over the base. The pulled class is supported
+on its divisor $z=0$. Its restriction to that divisor is
+zero by the Gysin sequence and the self-intersection formula,
+since the normal bundle is trivial. This proves the lemma.
+\end{proof}
+
+\begin{lem}\label{l:point}
+Let $A=B\times F$, with $\dim B=e$ and $\dim F=n$, and
+$L_i=L_{B,i}\boxtimes L_{F,i}$ with all bundles very ample.
+Fix nonzero sections of $L_{F,i}$, and write $F^\circ$ for
+the complement of the union of their zero divisors. Then
+\[
+        \alpha\in K^k(L_1,\ldots,L_e)
+ \quad\Longrightarrow\quad
+        \alpha|_{B'\times F^\circ}=0
+\]
+for some dense open $B'\subset B$.
+\end{lem}
+\begin{proof}
+Choose the $s_i$ as products of variable sections on $B$
+with the fixed ones on $F$. Over an open $T$ of the product
+of parameter spaces on $B$ the $e$ variable sections have
+a reduced zero-dimensional intersection. Their point
+incidence $P\to T$ is finite \'etale and nonempty. The map
+$P\to B$ is dominant: the full point incidence is a product
+of projective bundles over $B$, hence irreducible and
+surjective over $B$, and we have kept a nonempty open in it.
+On $P\times F^\circ$ the differentials in the lemma have
+full rank. Apply Lemma~\ref{l:spec}, shrinking $T$. The
+pullback of $\alpha$ vanishes on this product.
+
+Take a multisection of the dominant map $P\to B$ finite
+\'etale over a dense open $B'$ by taking a closed point on
+the generic fiber, closing up and shrinking. Pullback along
+the product of the multisection with $F^\circ$ is injective
+with rational coefficients by trace. This proves the claim.
+\end{proof}
+
+For example if the fixed divisors are general members of
+multiples of a polarization $H_F$, the kernel on
+$H^n(F)$ of restriction to $F^\circ$ is $H_F H^{n-2}(F)$.
+Indeed the image with support is the sum of Gysin images
+from the individual smooth divisors \cite[Corollary 8.2.8]{Del},
+and all their cohomology in degree $n-2$ is restricted from
+$F$ by weak Lefschetz. The kernel is zero in negative source
+degrees. Thus the component in
+\[
+     \big(H^{k-n}(B)/N^1\big)\otimes H^n(F)_{\prim}
+\]
+of any class in Lemma~\ref{l:point} is zero, using
+K\"unneth and the primitive projection for $H_F$.
+
+\section{Detecting a coefficient of the diagonal}
+
+We recall one instance of noncancellation of coniveau,
+compare Henriksson \cite{HenC,Hen}. We give the short
+specialization argument in the form used here.
+
+\begin{lem}\label{l:ell}
+For $E$ a very general elliptic curve relative to a smooth
+projective $P$,
+\[
+       v\otimes H^1(E)\subseteq N^1 H^{u+1}(P\times E),
+       \quad v\in H^u(P)
+              \quad\Longrightarrow\quad v\in N^1 H^u(P).
+\]
+The assertion iterates for an independently very general
+tuple $E_1,\ldots,E_n$, with $H^1(E)$ replaced by
+$\bigotimes_i H^1(E_i)$ in the appropriate degree.
+\end{lem}
+\begin{proof}
+Use a pencil of plane cubics with nonconstant moduli, smooth
+away from finitely many parameters, with an irreducible nodal
+fiber at zero and smooth total space at the node. One can
+start with a nodal cubic and a general second cubic not
+passing through the node. A common proper support for the
+displayed subspace on a very general fiber spreads along a
+curve generically finite over the pencil. Here and below a
+proper support means a proper closed subset. For details,
+use the relative Hilbert schemes of the product. On a
+stratification with topologically locally trivial pairs, the
+condition that the kernel on the complement contains the
+given subsystem is locally constant. The subsystem is the
+constant span of $v$ tensored with the whole degree-one
+local system. Hence the countably many parameter spaces and
+strata give a dominating stratum when the condition holds
+at a very general point. Take a multisection, complete the
+base curve, and use the proper Hilbert scheme to extend the
+support over a point above zero. Equivalently take its flat
+closure. All central components have dimension at most
+$\dim P$.
+
+Write $o$ for the node. On the normalization of the central
+cubic consider one point above $o$. Take closures of the
+central support components away from $P\times\{o\}$ in the
+product with the normalization. Their intersections over
+the chosen point project to a proper closed subset $D$ of
+$P$, since no such closure has a component contained in that
+fiber and the components have dimension at most $\dim P$.
+Thus over a compact subset $C\subset P\setminus D$ a small
+fixed circle in that branch around the point misses the
+central support, including any components over the node.
+
+In local coordinates the smoothing has equation $xy=t$,
+possibly with $t$ a ramified base parameter. Take the circle
+$|x|=\delta$ with $y=t/x$, for $\delta$ chosen as above. For
+sufficiently small nonzero $t$ its product with $C$ misses
+the nearby support by closedness and compactness. This circle
+is nonzero in homology, since pinching it gives an irreducible
+nodal curve. More explicitly the normalization minus two
+small discs is connected, so a path joining the boundaries
+can be closed through the annulus to cross the circle once.
+Pair any $u$-cycle supported in $C$ times the circle against
+$v$ times a degree-one class pairing to one with the circle.
+The pairing is zero by support, hence $v$ pairs to zero with
+every such cycle. Every singular cycle in $P\setminus D$
+has compact support. Duality of cohomology with homology
+over $\Q$ proves $v|_{P\setminus D}=0$.
+
+For a tuple repeat in one variable at a time. The very
+general choices can be made simultaneously. Indeed run the
+same Hilbert scheme stratification over the product of the
+pencils, successively keeping the subsystem spanned by $v$
+times all the specified degree-one factors. A stratum
+dominating the product has image containing a dense open,
+so for general values of the other variables the one-variable
+argument applies. After each step the conclusion is inclusion
+of the whole remaining subsystem. There are only countably
+many rational $v$ and degrees.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:diagonal}]
+The diagonal has codimension $n$. Hence if $\alpha$ has
+step one then $D_F(\alpha)$ has step $n+1$ by exterior
+product and belongs to $K$ by \eqref{e:sandwich}.
+
+For the converse apply Lemma~\ref{l:point} to
+$B=X\times F$ and the last factor $F$. In $H^n(F)$ the
+subspace
+\[
+                            W=\bigotimes_i H^1(E_i)
+\]
+is primitive. Indeed the $E_i$ are pairwise nonisogenous,
+so every divisor class is a sum of pullbacks of point
+classes, by the description of line bundles on a product
+or the Hodge tensors of degree two. Such classes annihilate
+$W$ and their multiples have zero projection to it.
+In the last cohomological degree $n$, projection to $W$
+therefore factors through the image of restriction to
+$F^\circ$ for the general fixed sections in the lemma.
+
+In the K\"unneth decomposition of the diagonal, projection of
+the last factor to $W$ gives, up to the sign convention, the
+inverse pairing tensor of $W$. This follows from the product
+formula for the pairing and orthogonality of the other
+multidegrees to $(1,\ldots,1)$. Consequently vanishing over
+$B'\times F^\circ$ implies
+\[
+                   \alpha\otimes W
+                           \subseteq N^1H^{m+n}(X\times F),
+\]
+by extracting coefficients on the last factor. Apply
+Lemma~\ref{l:ell} to obtain $\alpha\in N^1 H^m(X)$.
+
+The diagonal gives a Hodge isomorphism onto its image after
+twisting by $-n$. Thus the intersection of this image with
+$M^{n+1}$ is $D_F(M^1)$, by maximality. This gives the
+claimed quotient.
+\end{proof}
+
+\section{The vanishing local system}\label{s:relative}
+
+For arbitrary $A$ as in Section 1 let $U$ be contained in the
+smooth base, also avoiding a coordinate hyperplane in every
+factor. Thus all parameter hyperplane classes vanish on $U$.
+The following calculation is in rational cohomology.
+
+\begin{lem}\label{l:fact}
+For $k>2n$ the map in \eqref{e:k} on $H^k(A)$ takes values
+in a summand identified with
+$\varinjlim_U H^{k-n}(U,V)$.
+\end{lem}
+\begin{proof}
+Choose in each degree $0\le j\le2n$ classes on $A$ restricting
+to a basis of the ambient part on the fibers, and also choose
+representatives for their dual bases of degree $2n-j$.
+This is possible by weak Lefschetz and hard Lefschetz.
+Above degree $n$ the cohomology is obtained by multiplying
+the complementary lower degree by a power of the hyperplane.
+In the middle the pairing on the restricted subspace is
+nondegenerate by hard Lefschetz on $A$ since the complete
+intersection class is proportional to $H^e$.
+
+Pullback of the basis classes defines a map from the sum
+of the corresponding constant complexes $\Q_U[-j]$ into
+$Rf_*\Q$. Cup product with the dual classes and relative
+integration give a left inverse, in the order giving the
+identity pairing. Indeed for any $a\in H^*(A)$,
+\[
+          f_*q^*a=\int_A a\,\prod_{s=1}^e(d_s H)
+                          \qquad\text{over }U ,
+\]
+with zero understood outside degree $2n$ for $a$. This
+follows from the total incidence class
+$\prod_s(d_s H+t_s)$ on $A\times U$, where $t_s$ are the
+vanishing parameter classes. It computes all matrix entries
+in the derived category, since morphisms between shifted
+constant complexes are cohomology classes of $U$.
+The complementary complex has the single cohomology sheaf
+$V$ in degree $n$, hence is identified with $V[-n]$.
+For $k>2n$ all components of the left inverse applied to
+$q^*\alpha$ vanish by the displayed integration formula.
+The maps are compatible with restriction to smaller opens,
+which proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{c:equiv}]
+If $\GHC$ holds, \eqref{e:sandwich} gives the stated equality
+at high degrees. Conversely the asserted inclusions on the
+diagonal imply $M^1=N^1$ on every $X$ by
+Theorem~\ref{t:diagonal}. This suffices by the first-step
+induction \cite[Lemma 3]{Hen}. Indeed in step $c\ge1$ use
+step one, resolve a common proper support for the whole
+$M^c$, and lift through the sum of Gysin maps by
+semisimplicity. A component of codimension $a\ge1$ gives a
+lift in step $M^{c-a}$ of degree $m-2a$ before twisting.
+Induction on degree gives geometric step $c-a$, with the
+whole group used for nonpositive steps. Pushing forward
+gives the required support on $X$. The factorization follows
+from Lemma~\ref{l:fact} with $k=m+2n$.
+\end{proof}
+
+In particular for $m>0$ we have an injection
+\[
+         H^m(X)/N^1H^m(X)
+              \lhook\joinrel\longrightarrow
+              \varinjlim_U H^{m+n}(U,V)
+\]
+of rational vector spaces given by the diagonal. Each class
+being tested is zero on every individual smooth fiber by
+degree. No assertion is made about all classes in the group
+on the right.
+
+\section{Splitting an equation}\label{s:split}
+
+We now work with general very ample systems. Keep $e-1$
+of them fixed, denoted together by $\cL$. Write $K^k(P)$
+for the kernel with one additional system $|P|$, and use
+more arguments for further systems, always retaining
+$\cL$. In this section $P+Q$ denotes tensor product,
+and $p,q$ denote cup product by the first Chern classes
+of $P,Q$ respectively.
+
+\begin{prop}\label{p:split}
+If $\alpha\in K^k(P+Q)$, there exists $\gamma\in H^{k-2}(A)$
+such that
+\begin{equation}\label{e:split}
+         \alpha-q\gamma\in K^k(P),\qquad
+         \alpha+p\gamma\in K^k(Q).
+\end{equation}
+When $n\ge2$ one may moreover take
+$\gamma\in K^{k-2}(P,Q,P+Q)$, using the same kernel
+definition also in fiber dimension zero.
+\end{prop}
+\begin{proof}
+Let the fixed systems vary and denote their partial
+intersection by $W$. Use independent variable sections
+$x,y,w$ of $P,Q,P+Q$ and in $W$ take the degeneration
+\begin{equation}\label{e:deg}
+                             xy+zw=0 ,
+                         \qquad z\in\A^1.
+\end{equation}
+Work over a dense open $T$ in the product of the parameter
+spaces for $\cL,x,y,w$, trivializing the parameter lines
+so these are actual sections. One can in addition use
+variable nonzero scalar multiples on affine charts. More
+explicitly, one may start with the full affine spaces of
+sections, and pass back to the product of projective spaces
+using rational sections of the extra scalar factors. We can
+ensure that the generic member for $z\ne0$ maps to the
+good open of \eqref{e:k}, since $w$ varies freely. As in
+Lemma~\ref{l:spec}, after shrinking $T$ work in a neighborhood
+of $z=0$ where the pullback of $\alpha$ vanishes off zero.
+The divisors cut by $x,y,w$ in $W$ have relative simple
+normal crossings over $T$, by Bertini and shrinking.
+
+Write $Y_1,Y_2$ for the two total families over $T$ defined
+by $x=0$ and $y=0$ in $W$. Let $J=Y_1\cap Y_2$ and
+$C=J\cap\{w=0\}$. Resolve \eqref{e:deg} by blowing up the
+ideal $(x,z)$ in its total space. Along $C$ the two charts
+are
+\[
+        z=xu,\quad y+uw=0,\qquad
+        x=zv,\quad vy+w=0 .
+\]
+They are smooth. Away from $C$ the same morphism is an
+isomorphism near zero. The central divisor is the reduced
+union of $Y'_1=\Bl_C Y_1$ and $Y_2$, meeting transversely
+along $J$ (the blowup of $J$ in a Cartier divisor is
+trivial). These descriptions include the empty-center case.
+Restrict to the smooth total space near zero.
+
+The pullback of $\alpha$ there is a sum of the Gysin images of
+classes $\delta_1,\delta_2$ of degree $k-2$ on the two
+components, taken in weight $k-2$. Indeed the class is
+supported on the union and comes from weight $k$ on $A$.
+For the supported Mayer--Vietoris sequence the obstruction
+to a sum of component classes lies in
+$H^{k-3}(J)(-2)$ of weights at least $k+1$. Apply purity
+for the smooth embeddings and strictness for weights first
+to the map forgetting supports and then to this sequence.
+This also explains the use of lowest weights on these
+nonproper total families.
+
+Put $\lambda=\delta_2|_J-\delta_1|_J$. Restriction to the
+two components gives
+\begin{equation}\label{e:gys}
+       \alpha|_{Y'_1}=\iota'_{1*}\lambda,\qquad
+       \alpha|_{Y_2}=-\iota_{2*}\lambda ,
+\end{equation}
+where the inclusions are from $J$. Indeed the normal class
+of either component restricts on it to minus the intersection
+divisor, since the sum is principal. The other component
+contributes by transverse restriction.
+
+After shrinking $T$, $\lambda$ is pulled back from a class
+$\gamma\in H^{k-2}(A)$. To check this, the full incidence
+for $J$ is a product of projective bundles over $A$ (one
+free parameter for $w$). It is a smooth projective
+compactification before restricting parameters to the open
+charts. If scalars were added, use its product with copies of
+$\PP^1$. The lowest weight part on the open is the image
+of this compactification by Deligne's mixed Hodge theory
+\cite{DelII,Del}. The projective bundle expansion has a
+constant coefficient from $A$ and all positive powers of
+parameter hyperplanes vanish after shrinking. This gives
+the asserted $\gamma$.
+
+Push the first equality of \eqref{e:gys} down to $Y_1$.
+There $J$ has class $q$ in the stated cup-product convention,
+and on $Y_2$ it has class $p$. The projection formula gives
+\eqref{e:split}. To remove any extra parameters from these
+identities, fix general values of the unused ones to retain a
+dense open in the required parameter space. For nonempty $C$,
+on $Y'_1$ the strict transform $J$ has class the pullback of
+the divisor minus the exceptional divisor. Comparing the
+first equality with the pullback of its pushforward, the
+exceptional contribution is zero. In the blowup decomposition
+it has coefficient $\gamma|_C$, so this restriction vanishes.
+Here the center has codimension two in $Y_1$, and the
+decomposition follows equally by restricting to the
+exceptional bundle and integrating over its projective-line
+fibers. The total family $C$ uses precisely the three
+systems in the final assertion, proving it.
+\end{proof}
+
+\begin{cor}\label{c:add}
+For a fixed $H$ and fixed remaining degrees, write $K(d)$
+for the kernel in degree $k$ when the varied degree is $d$.
+Then, for positive $a,b$,
+\begin{align}
+             K(a+b)&\subseteq K(a)+K(b),\label{e:add}\\
+   \overline{K(a+b)}&\subseteq
+                \overline{K(a)}\cap\overline{K(b)}
+            \quad\text{in }H^k(A)/(H\cdot H^{k-2}(A)).
+                                                         \label{e:bar}
+\end{align}
+\end{cor}
+\begin{proof}
+Take $P=aH,Q=bH$ in Proposition~\ref{p:split}. The weighted
+average with weights $a,b$ of
+$\alpha-bH\gamma$ and $\alpha+aH\gamma$ equals $\alpha$.
+Their images in the quotient are both the image of $\alpha$.
+\end{proof}
+
+We record a second operation, applicable also when the
+additional equation makes the fibers zero-dimensional.
+For this case the incidence is generically finite over its
+parameter space.
+\begin{lem}\label{l:delete}
+If $\beta\in K^{k-2}_{(\bld,b)}(A,H)$, then
+$H\beta\in K^k_{\bld}(A,H)$.
+\end{lem}
+\begin{proof}
+Push along the added hypersurface into the preceding
+incidence over the enlarged good open. The pushed zero class
+is $bH\beta$, since the extra parameter hyperplane vanishes
+after shrinking. Fixing a general value of the added parameter
+leaves a dense open in the previous base. Divide by $b$.
+\end{proof}
+When $e=D$, for every set of positive degrees the kernel is
+exactly $N^1$. One inclusion follows from avoidance, and
+the other by a multisection and trace from the point incidence
+as in Lemma~\ref{l:point}, with $F$ a point.
+
+\section{A finite-dimensional addition law}\label{s:period}
+
+Here we prove the uniformity in all the degrees. Separate
+one-variable stabilization would not by itself suffice.
+
+\begin{lem}\label{l:finite}
+Let $V$ be finite-dimensional and let $U(\bld)$ be subspaces
+indexed by tuples of $e$ positive integers. Suppose that,
+in each coordinate with the others fixed,
+\[
+                          U(a+b)\subseteq U(a)+U(b).
+\]
+There exist $M,B>0$ such that $U(\bld)$ depends only on
+$\gcd(d_i,M)$ when all $d_i\ge B$. More precisely one may
+also allow some coordinates to be $<B$, recording their
+exact values instead. The joint intersection is attained
+whenever all coordinates are divisible by $M$.
+\end{lem}
+\begin{proof}
+Repeated addition gives $U(ra)\subseteq U(a)$ in each slot.
+Any intersection over varying tuples in any subset of slots,
+holding other slots fixed, is attained. Indeed take a tuple
+of least dimension of the resulting subspace and compare
+with any other by taking coordinatewise common multiples.
+
+We induct on $e$, the empty tuple being immediate. To treat
+the last coordinate put
+\[
+                   J(\blm)=\bigcap_{b\ge1} U(\blm,b).
+\]
+It satisfies the addition law in every remaining coordinate.
+For the two summands choose a common multiple of values of
+$b$ attaining the two intersections and use the law for
+$U$ there. Apply the induction hypothesis to $J$ with
+bounds $M_0,B_0$.
+
+There is a single $b_0$ with
+\begin{equation}\label{e:uniform}
+                     U(\blm,b_0)=J(\blm)
+                              \quad\text{for every }\blm.
+\end{equation}
+To see this, choose a finite list of positive integers that
+contains $1,\ldots,B_0-1$ and has the following property.
+Each integer $x\ge B_0$ is a sum of list members $\ge B_0$
+with the same gcd with $M_0$ as $x$. For each divisor
+$g\mid M_0$, use two integers $a,a+M_0$ with $a\ge B_0$
+and $\gcd(a,M_0)=g$. After division by $g$ these are coprime,
+so they generate all sufficiently large multiples of $g$
+before division. This elementary fact follows by using a
+bounded multiple of the second integer to attain each residue
+modulo the first after division. Add the finitely many
+exceptions to the list. Choose $b_0$ as a common multiple
+of witnesses for $J$ on the finite grid from this list.
+Decompose an arbitrary tuple coordinate by coordinate.
+The addition law bounds $U(\blm,b_0)$ by a sum of grid
+spaces, each equal to the same $J(\blm)$ by induction.
+This proves \eqref{e:uniform}.
+
+It follows that $U(\blm,b+b_0)\subseteq U(\blm,b)$ for
+every $\blm,b$. Repeat for every coordinate and take one
+common multiple $M$ of these increments. In each residue
+box modulo $M$, the family is now decreasing in each
+coordinate along the progression. A tuple giving the minimum
+dimension in that box gives the constant value on the
+whole tail above it. There are finitely many residue boxes.
+This gives joint periodicity for all coordinates sufficiently
+large. To include small coordinates, first fix any one below
+this threshold and apply the induction hypothesis to the
+remaining coordinates. There are only finitely many choices.
+Increase the threshold and take a common multiple of periods.
+This gives the asserted mixed description first with residues.
+
+If $x,y$ have the same gcd with $M$, there is a positive
+integer $r$ with $rx\equiv y\bmod M$. For large $x,y$,
+periodicity with the other slots fixed gives
+$U(y)=U(rx)\subseteq U(x)$, and conversely.
+Thus gcds suffice. Finally include in $M$ a common multiple
+of the coordinates of a tuple attaining the joint intersection.
+Enlarging $M$ by a multiple preserves the conclusion.
+\end{proof}
+
+\begin{rem}
+The addition law alone permits periodicity. In one slot take
+$U(d)=0$ for multiples of a fixed prime and $U(d)=V$
+otherwise. The zero set is closed under addition. The
+example is an abstract family of subspaces.
+\end{rem}
+
+\subsection{An order-theoretic strengthening}\label{s:order}
+
+There is an alternative proof that also gives a one-sided
+comparison. Let $P$ be a partially ordered set with the
+descending chain condition. Consider functions from
+$\Z_{\ge0}^e$ to $P$ for which, in any one coordinate, a
+common upper bound of $f(a),f(b)$ bounds $f(a+b)$.
+With the pointwise order \emph{all these functions together}
+satisfy the descending chain condition. Moreover each function
+has positive integers $M,B$ such that
+\begin{equation}\label{e:onesided}
+    f(\mathbf y)\le f(\mathbf x)\quad\text{if for each }i
+   \quad x_i=y_i\quad\text{or}\quad
+      x_i>0,\quad y_i\ge B,\quad \gcd(x_i,M)\mid y_i .
+\end{equation}
+For subspaces extend by the full space on the coordinate
+hyperplanes. To see the first assertion start with one
+variable and a decreasing chain $f_j$. The values $f_j(a)$
+for $a>0$ have a joint minimum, by taking a minimal value
+and using common multiples and later chain indices. If this
+minimum occurs at $j_0,d$, then for every $j\ge j_0$ the
+value at $d$ is the minimum, and $f_j(a+d)\le f_j(a)$ for
+$a>0$. On each positive residue progression the values form
+a doubly decreasing array. Such an array stabilizes on a
+tail rectangle by stabilization on the diagonal and squeezing
+between diagonal entries. For the finitely many columns
+before the rectangle, stabilization in $j$ also holds. As
+the zero argument is a separate decreasing chain, all the
+functions agree from some index onward.
+
+Now treat the functions of the remaining variables as the
+ordered target and induct. The upper-bound rule holds with
+this target because inequalities are pointwise. In any one
+slot of a fixed function, choose a positive input $d$ giving
+the minimum in this new target. Each positive progression
+modulo $d$ becomes constant by descending chains, giving
+a period uniform in every other input. Take a common multiple
+$M$ and threshold $B$ for the slots. If $\gcd(x,M)\mid y$
+with $x>0$, there are arbitrarily large positive multiples
+of $x$ congruent to $y$ modulo $M$. Their values are bounded
+above by the value at $x$. Thus for $y\ge B$ the required
+inequality holds. Changing one slot at a time proves
+\eqref{e:onesided}.
+
+This argument, the subspace specialization and the deduction
+of the addition and quotient laws from the two correction
+relations are formalized in \cite{Formal}. The geometric
+construction of the correction in Proposition~\ref{p:split}
+is an input to those laws.
+
+\section{Comparing the extrema}\label{s:extrema}
+
+For fixed $e$ write $K^k_{\min,e}$ for the intersection over
+all tuples, and $K^k_{\max,e}$ for the eventual largest value.
+For $e=D$ use $N^1H^k(A)$ for both.
+
+\begin{proof}[Proof of Theorem~\ref{t:period}]
+Apply Lemma~\ref{l:finite} to Corollary~\ref{c:add} and
+take common bounds for the finitely many cohomological
+degrees. The kernel with relatively prime degrees in the
+sense $\gcd(d_i,M)=1$ contains every sufficiently high one.
+Indeed multiply each of these units modulo $M$ by a positive
+integer to reach any prescribed residue. Multiplication of
+coordinates only decreases kernels. The minimum assertion
+follows from the lemma.
+
+By \eqref{e:bar} the projected spaces are decreasing for
+ordinary coordinatewise order, hence stabilize at their
+joint minimum. Thus
+\[
+       K^k_{\max,e}
+          \subseteq K^k_{\min,e}+H\cdot H^{k-2}(A).
+\]
+Both extremal subspaces belong to $M^{n+1}$ by
+\eqref{e:sandwich}, since both occur arbitrarily far out.
+Intersecting the last summand with $M^{n+1}$ gives
+$H\cdot M^nH^{k-2}(A)$ by a Hodge splitting of the image
+of multiplication. Moreover
+\begin{equation}\label{e:lower}
+          H\cdot K^{k-2}_{\min,e+1}\subseteq K^k_{\min,e}
+\end{equation}
+by Lemma~\ref{l:delete}. The difference between a class
+in the maximum and its chosen representative in the
+minimum modulo $H$ is itself in the maximum. It follows
+that $K^k_{\max,e}/K^k_{\min,e}$ is a subquotient even of
+\[
+       \big(M^nH^{k-2}(A)/K^{k-2}_{\min,e+1}\big)(-1).
+\]
+Indeed use the subspace of $M^n$ with $H$-multiple in the
+maximum and then the map to the stated difference quotient.
+This implies \eqref{e:err} by \eqref{e:sandwich}.
+\end{proof}
+
+For polarization independence, let $J^k(A)$ be the subspace
+generated by all products of divisor classes with
+$H^{k-2}(A)$. Project into $H^k(A)/J^k(A)$ and allow an
+arbitrary tuple of very ample systems. Replacing one
+line bundle by its tensor product with a very ample line
+bundle can only decrease the projected kernel by
+Proposition~\ref{p:split}. For a fixed polarization, every
+sufficiently high power can be written as any prescribed
+very ample line bundle times another very ample bundle.
+Thus the stabilized projection is contained in the
+projection for every tuple of very ample bundles. Conversely
+it is itself attained by such a tuple. It is therefore the
+same for every polarization.
+
+\begin{cor}
+In degree $k$ the following conditions are sufficient for
+equality on the left in \eqref{e:sandwich} in every
+sufficiently high multidegree:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item it holds at one tuple of positive degrees,
+\item the inclusion $M^nH^{k-2}(A)\subseteq
+                 K^{k-2}_{\min,e+1}$ holds.
+\end{enumerate}
+In (ii) it suffices that $\GHC$ hold in degree $k-2$ and
+step $n$ on $A$. In particular for $k=2n+2$ one can use the
+ordinary Hodge conjecture in codimension $n$ on $A$.
+\end{cor}
+\begin{proof}
+Condition (i) identifies the minimum, by avoidance.
+Condition (ii) and \eqref{e:lower} identify the maximum
+with the minimum.
+\end{proof}
+
+The exact diagonal test and the stabilization concern
+different aspects of \eqref{e:sandwich}. The former computes
+the lower equality on one summand and expresses the full
+conjecture through the upper equality there. The latter
+constrains possible dependence on multidegree for arbitrary
+classes. Neither conclusion identifies the full kernel for
+an arbitrary ambient variety.
+
+\paragraph{Finite checks.}
+The companion \texttt{check\_kernels.py} tests the numerical
+cancellation in \eqref{e:split}, the two local resolution
+charts, and the finite grid and divisor rules in
+Lemma~\ref{l:finite} on periodic and initially nonperiodic
+families. It does not test the Hodge-theoretic assertions.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{Hen} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Nori} M. V. Nori, \emph{Algebraic cycles and Hodge
+theoretic connectivity}, Invent. Math. 111 (1993), 349--373.
+\doilink{10.1007/BF01231292}.
+\bibitem{Formal} \emph{Multidegree kernels}, Lean 4 proof,
+\href{https://github.com/autonomy414941/truth-mines/tree/dd14467c3158558ca19b447306c70c12ffc48873/TruthMines/Results/MultidegreeKernels}
+{statements and proofs}, 30 December 2026.
+\end{thebibliography}
+\end{document}
