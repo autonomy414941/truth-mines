@@ -1266,5 +1266,45 @@
     "free_su2_seed_mult_lo": 78,
     "M_phys": "12",
     "massive_d2l_allL14_hi": "1/100"
+  },
+  "defect_shifted_jensen_collar": {
+    "x1_anchor": "11",
+    "eta_strip": "1/10",
+    "coforest_per_site_L4": "765/256",
+    "site_defect_const": "18267/500",
+    "b2500_strip_per_site_hi": "29",
+    "b2500_gain_lo": "325",
+    "b6000_strip_per_site_hi": "31",
+    "b6000_gain_lo": "725",
+    "b6000_local_disk_per_site_hi": "6/10000"
+  },
+  "mixed_fourcycle_noncactus_140": {
+    "lattice_L": 5,
+    "b_max": "7/5",
+    "kap_2k3_112": "624",
+    "kap_2k3_122": "2430",
+    "kap_2k3_222": "438858/25",
+    "kap_t16_111": "-16/3",
+    "kap_t16_112": "-12",
+    "kap_t16_122": "-27",
+    "kap_t16_211": "8",
+    "mixed_sv_neg_hi": "0.000005",
+    "mixed_sv_der_hi": "0.000020",
+    "w8c2f_onesided_residual": "0.03369"
+  },
+  "sr_xix_buffered_collar_rp_foil": {
+    "u1_im75_lo": "19205504/100000000",
+    "u1_im75_hi": "19205506/100000000",
+    "I_pin": "20424/1000000",
+    "theta_sr": "16345/1000000",
+    "y0_free": "104884/100000",
+    "r_collar": "1/10",
+    "x_buf_320": "3/5",
+    "steps_saved_320": 192,
+    "rho_2p18": "980546/1000000",
+    "x_buf_2p18": "17/20",
+    "steps_saved_2p18": 272,
+    "b_sc": "119652/100000",
+    "rp_foil_real_gap_lo": "76/100"
   }
 }
