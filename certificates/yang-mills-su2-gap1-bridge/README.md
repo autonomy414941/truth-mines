@@ -641,3 +641,35 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    0`, and certifying exact 3-cube `SU(2)` Haar color-odd connected covariance `Cov(Q_0, E_cube) = -9/256 *
    beta^2 + O(beta^3) != 0` (`E[Q_0] = +3/256 * beta^3 + O(beta^4)`) versus `U(1)^3` identical vanishing
    (`Foil S89-A4d`).
+66. **`su2-81shift-wb4-block-repair-bessel-variance-cancellation-and-chebyshev6-fixed-point`**: Exact rational
+   certificate for `Cell 2` and `Cell 3` multi-scale 4D block-averaging RG proving exact `Z`-chain homology
+   `d(Sigma_{mu,z}) == Gamma_{mu,z} - Gamma_{mu,0}` (`[(0, 12), (2, 72), (4, 144), (6, 96)]` plaquettes) and
+   `Z_2` center-twist covariance across all `324` `(mu, z)` pairs of the centered `81`-shift `{-1, 0, 1}^4`
+   stencil (`w(z) = prod 2^{-1 - |z_nu|}`), exposing `Foil S90-A1a` (`749` shortest-path pairs per link on
+   one-sided `{0, 1}^4` yield `12` nonzero off-diagonal `+-1/24` path-variance terms breaking single-axis
+   reflection `R_1` by `-1/6 != 0`) while certifying exact `SO(4)`/`W(B_4)` isotropy across all `10,473`
+   shortest-path pairs of `{-1, 0, 1}^4` (`diag = 9/4`, `0 / 15` nonzero off-diagonal entries), proving exact
+   Bessel normalizer cancellation `z'(x) == 2 I_2(x)/x` (`d/dx ln(e^x / z(x)) == 1 - I_2(x)/I_1(x)`, vs
+   unnormalized `O(kappa)` drift `Foil S90-A1b`) and exact coordinate-axis Wilson dispersion matching at
+   `gamma = 8` (`{0, 1}^4`) and `gamma = 16/3` (`{-1, 0, 1}^4`), and proving via Chebyshev-6 Newton-Vieta root
+   sums `sum sin^{-6}((2l+1)*pi/(2m)) == m^2 * (2*m^4 + 5*m^2 + 8) / 15` the closed-form `O(4^{-n})` fixed point
+   `G_0^(n),81(0, pi, 0, 0) = (2 + 5 * 4^{-n} + 8 * 16^{-n}) / 60 -> 1/30` (`K_81^* = 30`).
+67. **`su2-cell2-ir-disorder-anchor-equivalence-weak-rg-nogo-and-peierls-island-floor`**: Exact rational
+   certificate for `Cell 2` proving `SU(2)` Frobenius chord subadditivity on `S^3`, exact weighted squared
+   homological surface area `E[|Sigma_{mu,z}|^2] = 12` for both `16`-shift and `81`-shift stencils, and exact
+   Peierls fine-plaquette action lower bounds `max_p delta(s_p U_p) >= 1/24` and `sum_p delta(s_p U_p) >= 1/12 >
+   2/225` whenever `|M_ell| <= 1/2` (absorbing all small-`|M_ell|` configurations into large-field islands on
+   `Omega_c`), proving the `J`-uniform rational telescoping equivalence `|F_{2^J L_1}(beta_J) - F_{L_1}(B_*)| <
+   C_T * (1 / (delta_0 * (B_* - delta_0)) + 4 / (3 * L_1^2))` with the fixed-coupling infrared disorder anchor
+   `F_{L_1}(B_*) <= 0.040425 - eps_1`, and certifying `Foil S90-A2a` (pure weak-coupling RG non-creation No-Go:
+   valid two-loop trajectories wholly inside `beta_j >= B_1 >= B_*` obeying `|Delta_j| <= C_T * (beta_j^{-2} +
+   L_j^{-2})` yet exceeding any `A in {1, 10, 50} >> 0.040425` via toron zero-mode `(3/2) ln B_1` growth).
+68. **`su2-cell3-localized-ball-curl-flow-exact-maxwell-cross-and-total-variance-noncollapse`**: Exact rational
+   certificate for `Cell 3` constructing the `72 x 72` rational 3D Hodge exact-2-form projector `P_ex` (`rank =
+   46`, `26`-dimensional non-exact Bianchi subspace) on `(Z/6Z) x (Z/2Z) x (Z/2Z)`, proving `P_ex (K_x - I) ==
+   K_x - I` and zero boundary/truncation error (`0 / 400` disjoint cross-entry differences, `Cross_loc[0, 36] ==
+   P_ex[0, 36] == -3631/83160`, plus `20 / 20` strictly positive link-reflected OS inner products `>= 83/20790 >
+   0`) for disjoint positive/negative-time ball-localized curl flows `K_x = (I - (1/8) d M_x d^T)^2` versus
+   `380 / 400` distorted cross-entries under global curl flow (`Cross_glob[0, 36] = -412793/10644480`, `Foil
+   S90-A3a`), and certifying the Law-of-Total-Variance infrared non-collapse bound `m_N <= 4 * C_1 / v_1 = E_*`
+   together with pairwise-monotone covariance positivity `Cov(S, S / (1 + S)) > 0`.

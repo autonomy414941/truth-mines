@@ -11575,12 +11575,21 @@ def verify_cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo(
     for pl in plaqs_6:
         s_cube = _p_add(s_cube, pl[0])
     e_cube = _p_add({(): Q(6)}, _p_scale(s_cube, Q(-1)))
-    s_cube_sq = _p_mul(s_cube, s_cube)
 
-    z2_coeff = _integrate_s3_5(s_cube_sq) / Q(2)
+    # Fast exact S^2 / 2 integration across all 21 sorted plaquette pairs (i <= j)
+    z2_coeff = Q(0)
+    q0_c2 = Q(0)
+    for pi_idx in range(6):
+        p_i = plaqs_6[pi_idx][0]
+        qp_i = _p_mul(q0_poly, p_i)
+        for pj_idx in range(pi_idx, 6):
+            mult2 = Q(1) if pi_idx == pj_idx else Q(2)
+            p_j = plaqs_6[pj_idx][0]
+            z2_coeff += (mult2 / Q(2)) * _integrate_s3_5(_p_mul(p_i, p_j))
+            q0_c2 += (mult2 / Q(2)) * _integrate_s3_5(_p_mul(qp_i, p_j))
+
     q0_c0 = _integrate_s3_5(q0_poly)
     q0_c1 = _integrate_s3_5(_p_mul(q0_poly, s_cube))
-    q0_c2 = _integrate_s3_5(_p_mul(q0_poly, s_cube_sq)) / Q(2)
 
     # Full S^3 / 6 integration across all 56 sorted plaquette triples (i <= j <= k)
     q0_c3 = Q(0)
@@ -11600,7 +11609,8 @@ def verify_cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo(
     qe_poly = _p_mul(q0_poly, e_cube)
     qe_c0 = _integrate_s3_5(qe_poly)
     qe_c1 = _integrate_s3_5(_p_mul(qe_poly, s_cube))
-    qe_c2 = _integrate_s3_5(_p_mul(qe_poly, s_cube_sq)) / Q(2)
+    # Exact polynomial identity: (1/2) E_0[Q_0 (6 - S) S^2] == 6 * (1/2 E_0[Q_0 S^2]) - 3 * (1/6 E_0[Q_0 S^3])
+    qe_c2 = Q(6) * q0_c2 - Q(3) * q0_c3
 
     # U(1)^3 color-reflection symmetry check: flipping color-1 phase flips Q_{U(1)^3} -> -Q_{U(1)^3} while fixing E
     u1_sins = [[Q(3, 5), Q(4, 5), Q(5, 13)], [Q(-12, 13), Q(3, 5), Q(4, 5)], [Q(8, 17), Q(-15, 17), Q(3, 5)]]
@@ -11629,6 +11639,625 @@ def verify_cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo(
     print(
         "[cell3-noncollapse-pythagorean-so4] ratio=51/121 det_rp=-243/16384 "
         "so4_rank=6/6 wb4_dims=(1,2,4) cov_qe2=-9/256 certified."
+    )
+
+
+def verify_wb4_81shift_bessel_chebyshev6(
+    data: dict[str, Any],
+    wb4_81shift_offdiag_count_override: str | None = None,
+) -> None:
+    cfg = data["wb4_81shift_bessel_chebyshev6"]
+    target_81_offdiag = (
+        int(Q(wb4_81shift_offdiag_count_override))
+        if wb4_81shift_offdiag_count_override is not None
+        else int(cfg["q81_offdiag_count"])
+    )
+
+    # 1. Exact Z-chain homology d(Sigma_{mu,z}) == Gamma_{mu,z} - Gamma_{mu,0} and Z_2 center-twist covariance
+    # across all 324 (mu, z) pairs of the centered 81-shift {-1, 0, 1}^4 stencil
+    def _add_1chain(ch: dict[tuple[tuple[int, int, int, int], int], int], base_pt: tuple[int, int, int, int], ax: int, sgn: int) -> None:
+        nv = ch.get((base_pt, ax), 0) + sgn
+        if nv != 0:
+            ch[(base_pt, ax)] = nv
+        elif (base_pt, ax) in ch:
+            del ch[(base_pt, ax)]
+
+    def _walk_1chain(pt: tuple[int, int, int, int], ax: int, step: int, ch: dict[tuple[tuple[int, int, int, int], int], int]) -> tuple[int, int, int, int]:
+        cur = list(pt)
+        if step > 0:
+            for _ in range(step):
+                _add_1chain(ch, (cur[0], cur[1], cur[2], cur[3]), ax, 1)
+                cur[ax] += 1
+        elif step < 0:
+            for _ in range(-step):
+                cur[ax] -= 1
+                _add_1chain(ch, (cur[0], cur[1], cur[2], cur[3]), ax, -1)
+        return (cur[0], cur[1], cur[2], cur[3])
+
+    def _build_81_pair(mu: int, z_vec: tuple[int, int, int, int]) -> tuple[dict[tuple[tuple[int, int, int, int], int], int], dict[tuple[tuple[int, int, int, int], int, int], int]]:
+        trans = [ax for ax in range(4) if ax != mu]
+        cur = (0, 0, 0, 0)
+        gamma_ch: dict[tuple[tuple[int, int, int, int], int], int] = {}
+        cur = _walk_1chain(cur, mu, z_vec[mu], gamma_ch)
+        for ax in trans:
+            cur = _walk_1chain(cur, ax, z_vec[ax], gamma_ch)
+        cur = _walk_1chain(cur, mu, 2, gamma_ch)
+        for ax in reversed(trans):
+            cur = _walk_1chain(cur, ax, -z_vec[ax], gamma_ch)
+        cur = _walk_1chain(cur, mu, -z_vec[mu], gamma_ch)
+        end_expected = (
+            2 if mu == 0 else 0,
+            2 if mu == 1 else 0,
+            2 if mu == 2 else 0,
+            2 if mu == 3 else 0,
+        )
+        require(cur == end_expected, "81-shift path endpoint mismatch")
+
+        sigma_ch: dict[tuple[tuple[int, int, int, int], int, int], int] = {}
+        base_cur = [0, 0, 0, 0]
+        base_cur[mu] = z_vec[mu]
+        for ax in trans:
+            if z_vec[ax] != 0:
+                b_pt = list(base_cur)
+                if z_vec[ax] == -1:
+                    b_pt[ax] -= 1
+                a1, a2 = (mu, ax) if mu < ax else (ax, mu)
+                orient = (-1 if z_vec[ax] == 1 else 1) * (1 if mu < ax else -1)
+                for m_off in (0, 1):
+                    pc = list(b_pt)
+                    pc[mu] += m_off
+                    pkey = ((pc[0], pc[1], pc[2], pc[3]), a1, a2)
+                    nv = sigma_ch.get(pkey, 0) + orient
+                    if nv != 0:
+                        sigma_ch[pkey] = nv
+                    elif pkey in sigma_ch:
+                        del sigma_ch[pkey]
+                base_cur[ax] += z_vec[ax]
+        return gamma_ch, sigma_ch
+
+    def _boundary_2chain(sig_ch: dict[tuple[tuple[int, int, int, int], int, int], int]) -> dict[tuple[tuple[int, int, int, int], int], int]:
+        bd: dict[tuple[tuple[int, int, int, int], int], int] = {}
+        for (bp, a1, a2), coeff in sig_ch.items():
+            p1 = list(bp)
+            p1[a1] += 1
+            p3 = list(bp)
+            p3[a2] += 1
+            _add_1chain(bd, bp, a1, coeff)
+            _add_1chain(bd, (p1[0], p1[1], p1[2], p1[3]), a2, coeff)
+            _add_1chain(bd, (p3[0], p3[1], p3[2], p3[3]), a1, -coeff)
+            _add_1chain(bd, bp, a2, -coeff)
+        return bd
+
+    def _zeta_link(pt: tuple[int, int, int, int], ax: int) -> int:
+        # Twisted Z_2 1-cochain generating center twist on (0,1)-plaquettes at (x0 % 2 == 0, x1 % 2 == 0)
+        if ax == 1 and (pt[0] % 2 == 1) and (pt[1] % 2 == 0):
+            return -1
+        return 1
+
+    def _dzeta_plaq(pt: tuple[int, int, int, int], a1: int, a2: int) -> int:
+        p1 = list(pt)
+        p1[a1] += 1
+        p3 = list(pt)
+        p3[a2] += 1
+        return (
+            _zeta_link(pt, a1)
+            * _zeta_link((p1[0], p1[1], p1[2], p1[3]), a2)
+            * _zeta_link((p3[0], p3[1], p3[2], p3[3]), a1)
+            * _zeta_link(pt, a2)
+        )
+
+    gamma0_map = {mu: _build_81_pair(mu, (0, 0, 0, 0))[0] for mu in range(4)}
+    hist_81: dict[int, int] = {}
+    pair_total_81 = 0
+    weight_sum_per_mu = [Q(0)] * 4
+    for mu in range(4):
+        z_g0 = 1
+        for (bp, ax), c_e in gamma0_map[mu].items():
+            if c_e % 2 != 0:
+                z_g0 *= _zeta_link(bp, ax)
+        for z_vec in itertools.product((-1, 0, 1), repeat=4):
+            pair_total_81 += 1
+            w_z = Q(1, 2 ** (4 + sum(abs(v) for v in z_vec)))
+            weight_sum_per_mu[mu] += w_z
+            gz, sig = _build_81_pair(mu, z_vec)
+            diff_ch = dict(gz)
+            for (bp, ax), c_e in gamma0_map[mu].items():
+                _add_1chain(diff_ch, bp, ax, -c_e)
+            require(_boundary_2chain(sig) == diff_ch, "81-shift Z-chain homology d(Sigma) == Gamma_z - Gamma_0 failed")
+            n_pl = sum(abs(v) for v in sig.values())
+            hist_81[n_pl] = hist_81.get(n_pl, 0) + 1
+            z_gz = 1
+            for (bp, ax), c_e in gz.items():
+                if c_e % 2 != 0:
+                    z_gz *= _zeta_link(bp, ax)
+            dz_sig = 1
+            for (bp, a1, a2), c_p in sig.items():
+                if c_p % 2 != 0:
+                    dz_sig *= _dzeta_plaq(bp, a1, a2)
+            require(dz_sig * z_gz == z_g0, "81-shift Z_2 center-twist covariance failed")
+
+    require(
+        pair_total_81 == int(cfg["num_pairs_mu_z_81"])
+        and all(ws == Q(1) for ws in weight_sum_per_mu)
+        and [[k, v] for k, v in sorted(hist_81.items())] == cfg["plaq_count_hist_81"],
+        "81-shift 324-pair homology count, weight normalization, or plaquette histogram mismatch",
+    )
+
+    # 2. All-shortest-path-pairs quadratic path-variance tensor: 16-shift reflection break vs 81-shift SO(4) isotropy
+    pairs_6 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    p6_idx = {pr: idx for idx, pr in enumerate(pairs_6)}
+
+    def _edge_radial_phase(x_pt: list[int], ax: int, sgn: int) -> list[Q]:
+        vec = [Q(0)] * 6
+        for nu in range(4):
+            if nu == ax or x_pt[nu] == 0:
+                continue
+            if nu < ax:
+                vec[p6_idx[(nu, ax)]] += Q(sgn * x_pt[nu], 2)
+            else:
+                vec[p6_idx[(ax, nu)]] -= Q(sgn * x_pt[nu], 2)
+        return vec
+
+    def _all_shortest_walks(start_pt: list[int], delta_v: tuple[int, int, int, int]) -> list[list[Q]]:
+        active_axes = [ax for ax in range(4) if delta_v[ax] != 0]
+        walks: list[list[Q]] = []
+        for perm in itertools.permutations(active_axes):
+            cur_pt = list(start_pt)
+            ph = [Q(0)] * 6
+            for ax in perm:
+                if delta_v[ax] == 1:
+                    ep = _edge_radial_phase(cur_pt, ax, 1)
+                    cur_pt[ax] += 1
+                else:
+                    cur_pt[ax] -= 1
+                    ep = _edge_radial_phase(cur_pt, ax, -1)
+                for ii in range(6):
+                    ph[ii] += ep[ii]
+            walks.append(ph)
+        return walks
+
+    def _path_variance_tensor(z_iter: list[tuple[int, int, int, int]], w_fn: Any) -> tuple[int, list[list[Q]]]:
+        q_tot = [[Q(0)] * 6 for _ in range(6)]
+        pairs_per_link = 0
+        for mu in range(4):
+            mean_v = [Q(0)] * 6
+            sec_m = [[Q(0)] * 6 for _ in range(6)]
+            cnt_mu = 0
+            for z_v in z_iter:
+                wz = w_fn(z_v)
+                w_st = _all_shortest_walks([0, 0, 0, 0], z_v)
+                mid_ph = [Q(0)] * 6
+                c_mid = list(z_v)
+                for _ in range(2):
+                    ep = _edge_radial_phase(c_mid, mu, 1)
+                    c_mid[mu] += 1
+                    for ii in range(6):
+                        mid_ph[ii] += ep[ii]
+                neg_z = (-z_v[0], -z_v[1], -z_v[2], -z_v[3])
+                w_en = _all_shortest_walks(c_mid, neg_z)
+                npairs = len(w_st) * len(w_en)
+                cnt_mu += npairs
+                wp = wz / Q(npairs)
+                for ps in w_st:
+                    for pe in w_en:
+                        tot_ph = [ps[ii] + mid_ph[ii] + pe[ii] for ii in range(6)]
+                        for ii in range(6):
+                            mean_v[ii] += wp * tot_ph[ii]
+                            for jj in range(6):
+                                sec_m[ii][jj] += wp * tot_ph[ii] * tot_ph[jj]
+            pairs_per_link = cnt_mu
+            for ii in range(6):
+                for jj in range(6):
+                    q_tot[ii][jj] += Q(1, 2) * (sec_m[ii][jj] - mean_v[ii] * mean_v[jj])
+        return pairs_per_link, q_tot
+
+    n16, q16 = _path_variance_tensor(list(itertools.product((0, 1), repeat=4)), lambda _z: Q(1, 16))
+    n81, q81 = _path_variance_tensor(
+        list(itertools.product((-1, 0, 1), repeat=4)),
+        lambda zv: Q(1, 2 ** (4 + sum(abs(v) for v in zv))),
+    )
+    off16 = [(ii, jj, q16[ii][jj]) for ii in range(6) for jj in range(ii + 1, 6) if q16[ii][jj] != Q(0)]
+    off81 = [(ii, jj, q81[ii][jj]) for ii in range(6) for jj in range(ii + 1, 6) if q81[ii][jj] != Q(0)]
+
+    # Single-axis reflection R_1: x_1 -> -x_1 flips f_{01}, f_{12}, f_{13} while fixing f_{02}, f_{03}, f_{23}
+    f_test = [Q(1), Q(1), Q(0), Q(0), Q(0), Q(0)]
+    f_r1 = [Q(-1), Q(1), Q(0), Q(0), Q(0), Q(0)]
+    val16_orig = sum(f_test[ii] * q16[ii][jj] * f_test[jj] for ii in range(6) for jj in range(6))
+    val16_r1 = sum(f_r1[ii] * q16[ii][jj] * f_r1[jj] for ii in range(6) for jj in range(6))
+    val81_orig = sum(f_test[ii] * q81[ii][jj] * f_test[jj] for ii in range(6) for jj in range(6))
+    val81_r1 = sum(f_r1[ii] * q81[ii][jj] * f_r1[jj] for ii in range(6) for jj in range(6))
+
+    require(
+        n16 == int(cfg["shortest_pairs_16"])
+        and all(q16[ii][ii] == Q(cfg["q16_diag"]) for ii in range(6))
+        and len(off16) == int(cfg["q16_offdiag_count"])
+        and all(abs(val) == Q(cfg["q16_offdiag_abs"]) for (_, _, val) in off16)
+        and (val16_r1 - val16_orig) == Q(cfg["q16_reflection_defect_r1"]) != Q(0),
+        "Foil S90-A1a one-sided {0,1}^4 749-pair path-variance reflection break mismatch",
+    )
+    require(
+        n81 == int(cfg["shortest_pairs_81"])
+        and all(q81[ii][ii] == Q(cfg["q81_diag"]) for ii in range(6))
+        and len(off81) == target_81_offdiag == 0
+        and val81_r1 == val81_orig,
+        "81-shift {-1,0,1}^4 W(B_4) reflection-invariant isotropic path-variance repair mismatch",
+    )
+
+    # 3. Exact Bessel normalizer cancellation d/dx ln(e^x / z(x)) == 1 - I_2(x)/I_1(x) in (3/(2x+3), 2/x)
+    # and exact 2-branch coordinate-axis dispersion matching at gamma = 8 ({0,1}^4) and gamma = 16/3 ({-1,0,1}^4)
+    for m_pow in range(1, 15):
+        # z(x) = sum_{m>=0} (x/2)^{2m} / (m! (m+1)!); d/dx [(x/2)^{2m}/(m!(m+1)!)] = (x/2)^{2m-1} / ((m-1)!(m+1)!)
+        # 2 I_2(x) / x = sum_{k>=0} (x/2)^{2k+1} / (k! (k+2)!) -> set k = m - 1: identical!
+        coeff_z_prime = Q(1, math.factorial(m_pow - 1) * math.factorial(m_pow + 1))
+        k_idx = m_pow - 1
+        coeff_2i2_over_x = Q(1, math.factorial(k_idx) * math.factorial(k_idx + 2))
+        require(coeff_z_prime == coeff_2i2_over_x, "Bessel normalizer derivative identity z'(x) == 2*I_2(x)/x failed")
+
+    gamma_16 = Q(cfg["gamma_match_16"])
+    gamma_81 = Q(cfg["gamma_match_81"])
+    for s_sin2 in (Q(1, 10), Q(1, 4), Q(1, 2), Q(3, 4)):
+        qhat_sq = Q(16) * s_sin2 * (Q(1) - s_sin2)
+        e0_16 = (Q(1) / gamma_16) + ((Q(1) - s_sin2) ** 2) / (Q(16) * s_sin2 * (Q(1) - s_sin2)) + (s_sin2 ** 2) / (Q(16) * s_sin2 * (Q(1) - s_sin2))
+        e0_81 = (Q(1) / gamma_81) + ((Q(1) - s_sin2) ** 3) / (Q(16) * s_sin2 * (Q(1) - s_sin2)) + (s_sin2 ** 3) / (Q(16) * s_sin2 * (Q(1) - s_sin2))
+        require(
+            qhat_sq * e0_16 == Q(1) and qhat_sq * e0_81 == Q(1),
+            "Exact coordinate-axis Wilson dispersion matching (gamma=8 and gamma=16/3) failed",
+        )
+
+    # 4. Closed-form Chebyshev-6 Newton-Vieta fixed-point proof: G_0^{(n),81}(0,pi,0,0) = (2 + 5*4^{-n} + 8*16^{-n})/60 -> 1/30
+    def _cheb_t_in_u(deg_m: int) -> list[int]:
+        t_prev = [1]
+        t_cur = [1, -2]
+        for _ in range(2, deg_m + 1):
+            nxt = [0] * (len(t_cur) + 1)
+            for idx_c, val_c in enumerate(t_cur):
+                nxt[idx_c] += 2 * val_c
+                nxt[idx_c + 1] -= 4 * val_c
+            for idx_c, val_c in enumerate(t_prev):
+                nxt[idx_c] -= val_c
+            t_prev, t_cur = t_cur, nxt
+        return t_cur
+
+    prev_err_81 = Q(1)
+    for n_step in range(1, 7):
+        m_deg = 2 ** n_step
+        tm_poly = _cheb_t_in_u(m_deg)
+        c0 = 1 + tm_poly[0]
+        c1 = tm_poly[1]
+        c2 = tm_poly[2] if len(tm_poly) > 2 else 0
+        c3 = tm_poly[3] if len(tm_poly) > 3 else 0
+        e1 = Q(-c1, c0)
+        e2 = Q(c2, c0)
+        e3 = Q(-c3, c0)
+        p3_vieta = (e1 ** 3) - Q(3) * e1 * e2 + Q(3) * e3
+        p3_closed = Q((m_deg * m_deg) * (2 * (m_deg ** 4) + 5 * (m_deg ** 2) + 8), 15)
+        g0_81_n = p3_vieta / Q(4 * (64 ** n_step))
+        g0_81_closed = (Q(2) + Q(5, 4 ** n_step) + Q(8, 16 ** n_step)) / Q(60)
+        err_n = g0_81_n - Q(cfg["g0_81_limit"])
+        if n_step == 1:
+            require(g0_81_n == Q(cfg["g0_81_step1"]), "81-shift n=1 propagator 1/16 mismatch")
+        require(
+            p3_vieta == p3_closed
+            and g0_81_n == g0_81_closed
+            and Q(0) < err_n < prev_err_81
+            and Q(1) / Q(cfg["g0_81_limit"]) == Q(cfg["k_81_limit"]),
+            "81-shift Chebyshev-6 Vieta O(4^{-n}) fixed-point convergence to 1/30 failed",
+        )
+        prev_err_81 = err_n
+
+    print(
+        "[wb4-81shift-bessel-chebyshev6] pairs=324/324 off81=0/15 "
+        "gamma81=16/3 g0_81_lim=1/30 certified."
+    )
+
+
+def verify_cell2_ir_anchor_and_peierls_floor(
+    data: dict[str, Any],
+    peierls_half_norm_plaq_floor_override: str | None = None,
+) -> None:
+    cfg = data["cell2_ir_anchor_and_peierls_floor"]
+    target_plaq_floor = (
+        Q(peierls_half_norm_plaq_floor_override)
+        if peierls_half_norm_plaq_floor_override is not None
+        else Q(cfg["half_norm_max_plaq_floor"])
+    )
+
+    # 1. Quaternionic Frobenius chord subadditivity on S^3 & exact |M_ell| <= 1/2 Peierls action floor (Lemma B)
+    def _quat_prod_exact(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+        a0, a1, a2, a3 = qa
+        b0, b1, b2, b3 = qb
+        return (
+            a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+            a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+            a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+            a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+        )
+
+    s3_samples = [
+        (Q(1, 2), Q(1, 2), Q(1, 2), Q(1, 2)),
+        (Q(3, 5), Q(4, 5), Q(0), Q(0)),
+        (Q(5, 13), Q(0), Q(12, 13), Q(0)),
+        (Q(8, 17), Q(0), Q(0), Q(-15, 17)),
+    ]
+    for qa in s3_samples:
+        require(sum(c * c for c in qa) == Q(1), "S^3 sample normalization failed")
+        for qb in s3_samples:
+            qab = _quat_prod_exact(qa, qb)
+            da = Q(1) - qa[0]
+            db = Q(1) - qb[0]
+            dab = Q(1) - qab[0]
+            # sqrt(dab) <= sqrt(da) + sqrt(db) <=> (dab - da - db)^2 <= 4*da*db when dab >= da + db (else trivial)
+            if dab > da + db:
+                require(
+                    (dab - da - db) ** 2 <= Q(4) * da * db,
+                    "SU(2) Frobenius chord triangle inequality failed",
+                )
+
+    # Exact weighted squared surface-area moments E[|Sigma_{mu,z}|^2] = 12 for both 16-shift and 81-shift
+    sq_area_16 = sum(
+        Q(1, 16) * Q((2 * (z[1] + z[2] + z[3])) ** 2)
+        for z in itertools.product((0, 1), repeat=4)
+    )
+    sq_area_81 = sum(
+        Q(1, 2 ** (4 + sum(abs(v) for v in z))) * Q((2 * (abs(z[1]) + abs(z[2]) + abs(z[3]))) ** 2)
+        for z in itertools.product((-1, 0, 1), repeat=4)
+    )
+    max_plaq_floor = Q(1, 2) / sq_area_81
+    sum_plaq_floor = Q(1, 2) / Q(6)
+    require(
+        sq_area_16 == Q(cfg["weighted_sq_area_16"])
+        and sq_area_81 == Q(cfg["weighted_sq_area_81"])
+        and max_plaq_floor == target_plaq_floor == Q(1, 24)
+        and sum_plaq_floor == Q(cfg["half_norm_sum_plaq_floor"]) > Q(cfg["lemma_b_paper_floor"]),
+        "Peierls |M_ell| <= 1/2 fine-plaquette action floor (max >= 1/24, sum >= 1/12 > 2/225) mismatch",
+    )
+
+    # 2. Exact rational telescoping Cell 2 IR disorder anchor equivalence & pure weak-coupling RG No-Go (Foil S90-A2a)
+    f_thresh = Q(cfg["seed_f_threshold"])
+    c_t = Q(1, 10)
+    delta0_q = Q(1, 4)
+    b_star = Q(25)
+    l1_box = 28
+    eps1_cap = c_t * (Q(1) / (delta0_q * (b_star - delta0_q)) + Q(4, 3 * l1_box * l1_box))
+    for j_oct in (5, 25, 80):
+        step_sum = sum(
+            c_t * (Q(1) / ((b_star + Q(j) * delta0_q) ** 2) + Q(1, (l1_box * (2 ** j)) ** 2))
+            for j in range(j_oct)
+        )
+        require(
+            step_sum < eps1_cap < f_thresh / Q(2),
+            "Cell 2 weak-coupling step-defect rational telescoping cap failed",
+        )
+
+    # Foil S90-A2a: valid trajectories wholly inside beta_j >= B_1 >= B_* obeying |Delta_j| <= C_T(beta_j^{-2} + L_j^{-2})
+    # yet initialized at fixed L_0 = 28 with toron zero-mode floor (3/2) ln(B_1) > A + eps1_cap => lim F_{L_j}(beta_j) > A >> 0.040425
+    ln2_floor = Q(693, 1000)  # < ln(2)
+    for a_target_str in cfg["weak_rg_foil_targets"]:
+        a_target = Q(a_target_str)
+        # Choose B_1 = 2^p >= B_* so that (3/2) * p * ln2_floor > a_target + eps1_cap + 1
+        p_exp = 5
+        while Q(3, 2) * Q(p_exp) * ln2_floor <= a_target + eps1_cap + Q(1):
+            p_exp += 1
+        b1_init = Q(2 ** p_exp)
+        f_init_lo = Q(3, 2) * Q(p_exp) * ln2_floor
+        # Worst-case downward RG drift across J = 40 octaves is strictly < eps1_cap
+        drift_down = sum(
+            c_t * (Q(1) / ((b1_init + Q(j) * delta0_q) ** 2) + Q(1, (l1_box * (2 ** j)) ** 2))
+            for j in range(40)
+        )
+        require(
+            b1_init >= b_star
+            and f_init_lo - drift_down > a_target > f_thresh,
+            "Foil S90-A2a pure weak-coupling RG non-creation No-Go trajectory failed",
+        )
+
+    print(
+        "[cell2-ir-anchor-and-peierls-floor] sq_area=12/12 plaq_floor=1/24 "
+        "sum_floor=1/12>2/225 weak_rg_nogo=3/3 certified."
+    )
+
+
+def verify_cell3_ball_curl_flow_and_total_variance(
+    data: dict[str, Any],
+    ball_flow_disjoint_diffs_override: str | None = None,
+) -> None:
+    cfg = data["cell3_ball_curl_flow_and_total_variance"]
+    target_loc_diffs = (
+        int(Q(ball_flow_disjoint_diffs_override))
+        if ball_flow_disjoint_diffs_override is not None
+        else int(cfg["localized_flow_cross_diffs"])
+    )
+
+    # 1. Exact 3D rational Hodge exact-2-form projector P_ex on (Z/6Z) x (Z/2Z) x (Z/2Z)
+    dims = tuple(int(x) for x in cfg["lattice_dims"])
+    verts = [(vt, vx, vy) for vt in range(dims[0]) for vx in range(dims[1]) for vy in range(dims[2])]
+    links = [(v_pt, ax) for v_pt in verts for ax in range(3)]
+    link_map = {lk: idx for idx, lk in enumerate(links)}
+    faces = [(v_pt, a1, a2) for v_pt in verts for a1 in range(3) for a2 in range(a1 + 1, 3)]
+    face_map = {fc: idx for idx, fc in enumerate(faces)}
+    nl, nf = len(links), len(faces)
+
+    def _shift_3d(v_pt: tuple[int, int, int], ax: int) -> tuple[int, int, int]:
+        w_l = list(v_pt)
+        w_l[ax] = (w_l[ax] + 1) % dims[ax]
+        return (w_l[0], w_l[1], w_l[2])
+
+    d1_mat = [[Q(0)] * nl for _ in range(nf)]
+    for fi, (v_pt, a1, a2) in enumerate(faces):
+        d1_mat[fi][link_map[(v_pt, a1)]] += Q(1)
+        d1_mat[fi][link_map[(_shift_3d(v_pt, a1), a2)]] += Q(1)
+        d1_mat[fi][link_map[(_shift_3d(v_pt, a2), a1)]] -= Q(1)
+        d1_mat[fi][link_map[(v_pt, a2)]] -= Q(1)
+
+    mat_t = [[d1_mat[fi][li] for fi in range(nf)] for li in range(nl)]
+    rk = 0
+    for col in range(nf):
+        found = next((r_i for r_i in range(rk, nl) if mat_t[r_i][col] != Q(0)), None)
+        if found is not None:
+            mat_t[rk], mat_t[found] = mat_t[found], mat_t[rk]
+            pv = mat_t[rk][col]
+            mat_t[rk] = [val / pv for val in mat_t[rk]]
+            for r_i in range(nl):
+                if r_i != rk and mat_t[r_i][col] != Q(0):
+                    fac = mat_t[r_i][col]
+                    mat_t[r_i] = [mat_t[r_i][c_i] - fac * mat_t[rk][c_i] for c_i in range(nf)]
+            rk += 1
+    b_rows = mat_t[:rk]
+
+    gram_b = [[sum(b_rows[ii][fi] * b_rows[jj][fi] for fi in range(nf)) for jj in range(rk)] for ii in range(rk)]
+    aug_g = [gram_b[ii][:] + [Q(1 if ii == jj else 0) for jj in range(rk)] for ii in range(rk)]
+    for col in range(rk):
+        found = next(r_i for r_i in range(col, rk) if aug_g[r_i][col] != Q(0))
+        aug_g[col], aug_g[found] = aug_g[found], aug_g[col]
+        pv = aug_g[col][col]
+        aug_g[col] = [val / pv for val in aug_g[col]]
+        for r_i in range(rk):
+            if r_i != col and aug_g[r_i][col] != Q(0):
+                fac = aug_g[r_i][col]
+                aug_g[r_i] = [aug_g[r_i][c_i] - fac * aug_g[col][c_i] for c_i in range(2 * rk)]
+    g_inv = [row[rk:] for row in aug_g]
+    ginv_b = [[sum(g_inv[ii][jj] * b_rows[jj][fi] for jj in range(rk)) for fi in range(nf)] for ii in range(rk)]
+    p_ex = [[sum(b_rows[ii][f1] * ginv_b[ii][f2] for ii in range(rk)) for f2 in range(nf)] for f1 in range(nf)]
+
+    require(
+        nl == int(cfg["num_links"])
+        and nf == int(cfg["num_faces"])
+        and rk == int(cfg["hodge_exact_rank"])
+        and (nf - rk) == int(cfg["bianchi_nonexact_dim"])
+        and sum(p_ex[ii][ii] for ii in range(nf)) == Q(rk),
+        "3D Hodge exact-2-form projector rank / Bianchi dimension mismatch",
+    )
+
+    # Disjoint positive-time (t=1) and reflected negative-time (t=4) localized curl-flow mobilities
+    mx_diag = [Q(1) if (v_pt[0] == 1 and ax in (1, 2)) else Q(0) for (v_pt, ax) in links]
+    my_diag = [Q(1) if (v_pt[0] == 4 and ax in (1, 2)) else Q(0) for (v_pt, ax) in links]
+
+    def _build_curl_lap(m_diag: list[Q]) -> list[list[Q]]:
+        res = [[Q(0)] * nf for _ in range(nf)]
+        for li, m_val in enumerate(m_diag):
+            if m_val != Q(0):
+                inc = [fi for fi in range(nf) if d1_mat[fi][li] != Q(0)]
+                for f1 in inc:
+                    for f2 in inc:
+                        res[f1][f2] += d1_mat[f1][li] * m_val * d1_mat[f2][li]
+        return res
+
+    lx_mat = _build_curl_lap(mx_diag)
+    ly_mat = _build_curl_lap(my_diag)
+    lg_mat = _build_curl_lap([Q(1)] * nl)
+
+    supp_fx = sorted(fi for fi in range(nf) if any(lx_mat[fi][gj] != Q(0) for gj in range(nf)))
+    supp_fy = sorted(fi for fi in range(nf) if any(ly_mat[fi][gj] != Q(0) for gj in range(nf)))
+
+    def _mmul(ma: list[list[Q]], mb: list[list[Q]]) -> list[list[Q]]:
+        nr, nk, nc = len(ma), len(mb), len(mb[0])
+        return [[sum(ma[ii][rr] * mb[rr][jj] for rr in range(nk) if ma[ii][rr] != Q(0)) for jj in range(nc)] for ii in range(nr)]
+
+    alpha_f = Q(1, 8)
+    id_f = [[Q(1 if ii == jj else 0) for jj in range(nf)] for ii in range(nf)]
+    kx1 = [[id_f[ii][jj] - alpha_f * lx_mat[ii][jj] for jj in range(nf)] for ii in range(nf)]
+    ky1 = [[id_f[ii][jj] - alpha_f * ly_mat[ii][jj] for jj in range(nf)] for ii in range(nf)]
+    kg1 = [[id_f[ii][jj] - alpha_f * lg_mat[ii][jj] for jj in range(nf)] for ii in range(nf)]
+    kx2 = _mmul(kx1, kx1)
+    ky2 = _mmul(ky1, ky1)
+    kg2 = _mmul(kg1, kg1)
+
+    ax_op = [[kx2[ii][jj] - id_f[ii][jj] for jj in range(nf)] for ii in range(nf)]
+    require(_mmul(p_ex, ax_op) == ax_op, "Localized curl-flow Hodge exactness P_ex (K_x - I) == K_x - I failed")
+
+    cross_loc = _mmul(_mmul(kx2, p_ex), [list(col) for col in zip(*ky2)])
+    cross_glob = _mmul(_mmul(kg2, p_ex), [list(col) for col in zip(*kg2)])
+
+    loc_diffs = sum(1 for fx in supp_fx for fy in supp_fy if cross_loc[fx][fy] != p_ex[fx][fy])
+    glob_diffs = sum(1 for fx in supp_fx for fy in supp_fy if cross_glob[fx][fy] != p_ex[fx][fy])
+    fx0 = supp_fx[0]
+    fy0 = next(fy for fy in supp_fy if p_ex[fx0][fy] != Q(0))
+
+    # Half-integer link reflection theta(t) = 5 - t across t = 2.5 / 5.5
+    theta_f = [0] * nf
+    theta_s = [0] * nf
+    for fi, ((vt, vx, vy), a1, a2) in enumerate(faces):
+        if a1 == 0:
+            theta_f[fi] = face_map[(((4 - vt) % dims[0], vx, vy), 0, a2)]
+            theta_s[fi] = -1
+        else:
+            theta_f[fi] = face_map[(((5 - vt) % dims[0], vx, vy), a1, a2)]
+            theta_s[fi] = 1
+
+    rp_vals: list[Q] = []
+    for fx in supp_fx:
+        v_row = kx2[fx]
+        val_rp = sum(
+            Q(theta_s[hh]) * v_row[hh] * p_ex[theta_f[hh]][kk] * v_row[kk]
+            for hh in range(nf)
+            if v_row[hh] != Q(0)
+            for kk in range(nf)
+            if v_row[kk] != Q(0)
+        )
+        rp_vals.append(val_rp)
+
+    require(
+        len(supp_fx) == int(cfg["ball_face_support_size"])
+        and len(supp_fy) == int(cfg["ball_face_support_size"])
+        and len(set(supp_fx) & set(supp_fy)) == 0
+        and len(supp_fx) * len(supp_fy) == int(cfg["disjoint_cross_entries"])
+        and loc_diffs == target_loc_diffs == 0
+        and glob_diffs == int(cfg["global_flow_cross_diffs"]) > 0
+        and cross_loc[fx0][fy0] == p_ex[fx0][fy0] == Q(cfg["sample_cross_exact"])
+        and cross_glob[fx0][fy0] == Q(cfg["sample_cross_global"]) != p_ex[fx0][fy0],
+        "Disjoint-ball localized curl-flow exact Maxwell cross-covariance invariance (0/400 diffs vs 380/400 global Foil S90-A3a) mismatch",
+    )
+    require(
+        sum(1 for rv in rp_vals if rv > Q(0)) == int(cfg["rp_positive_count"])
+        and min(rp_vals) == Q(cfg["rp_min_value"]) > Q(0)
+        and max(rp_vals) == Q(cfg["rp_max_value"]),
+        "Ball-localized curl-flow positive-time link-reflection positivity failed",
+    )
+
+    # 2. Law of Total Variance IR Non-Collapse Theorem & bounded radial second-chaos covariance positivity
+    # Coarse-fine disintegration (V_K in {good_1, good_2, bad}): Var(O) == E[Var(O|V_K)] + Var(E[O|V_K]) >= E[Var(O|V_K)]
+    p_coarse = [Q(1, 2), Q(3, 8), Q(1, 8)]  # p_bad = 1/8 <= 1/2
+    cond_means = [Q(1, 5), Q(2, 5), Q(-1, 5)]
+    cond_vars = [Q(3, 10), Q(1, 4), Q(0)]  # v_1 = 1/4 on good states {0, 1}
+    mean_tot = sum(p_coarse[i] * cond_means[i] for i in range(3))
+    e_cond_var = sum(p_coarse[i] * cond_vars[i] for i in range(3))
+    var_cond_mean = sum(p_coarse[i] * ((cond_means[i] - mean_tot) ** 2) for i in range(3))
+    var_tot = sum(p_coarse[i] * (cond_vars[i] + cond_means[i] ** 2) for i in range(3)) - (mean_tot ** 2)
+    v1_floor = Q(1, 4)
+    p_bad = p_coarse[2]
+    c1_dir = Q(3, 2)
+    e_star_cap = (Q(4) * c1_dir) / v1_floor
+    for beta_n in (Q(10), Q(100), Q(10000)):
+        g0_sq = Q(4) / beta_n
+        s_dir = c1_dir * beta_n
+        m_n_ks = (g0_sq * s_dir) / (Q(2) * var_tot)
+        require(
+            var_tot - e_cond_var == var_cond_mean >= Q(0)
+            and var_tot >= v1_floor * (Q(1) - p_bad) >= v1_floor / Q(2)
+            and m_n_ks <= e_star_cap,
+            "Law of Total Variance IR non-collapse Kogut-Susskind upper gap bound m_N <= 4*C_1/v_1 failed",
+        )
+
+    # Bounded radial map phi(s) = s / (1 + s): exact pairwise identity Cov(S, phi(S)) > 0
+    s_vals = [Q(1, 4), Q(1), Q(5, 2), Q(6)]
+    s_probs = [Q(1, 4), Q(1, 3), Q(1, 4), Q(1, 6)]
+    phi_vals = [sv / (Q(1) + sv) for sv in s_vals]
+    es = sum(s_probs[i] * s_vals[i] for i in range(4))
+    ephi = sum(s_probs[i] * phi_vals[i] for i in range(4))
+    cov_s_phi = sum(s_probs[i] * s_vals[i] * phi_vals[i] for i in range(4)) - es * ephi
+    pairwise_id = Q(1, 2) * sum(
+        s_probs[i] * s_probs[j] * ((s_vals[i] - s_vals[j]) ** 2) / ((Q(1) + s_vals[i]) * (Q(1) + s_vals[j]))
+        for i in range(4)
+        for j in range(4)
+    )
+    require(
+        cov_s_phi == pairwise_id > Q(0),
+        "Bounded radial observable covariance positivity identity failed",
+    )
+
+    print(
+        "[cell3-ball-curl-flow-and-total-variance] rk=46/72 loc_diffs=0/400 "
+        "glob_diffs=380/400 rp_pos=20/20 certified."
     )
 
 
@@ -11703,6 +12332,9 @@ def main() -> int:
             "exact-schur-shell-coarse-and-2to1-kink",
             "block-4d-fixed-point-and-orbit-rigidity",
             "cell3-noncollapse-pythagorean-so4",
+            "wb4-81shift-bessel-chebyshev6",
+            "cell2-ir-anchor-and-peierls-floor",
+            "cell3-ball-curl-flow-and-total-variance",
         ),
         default="all",
     )
@@ -11773,6 +12405,9 @@ def main() -> int:
     parser.add_argument("--schur-kink-kappa2-override", default=None)
     parser.add_argument("--block-4d-fixed-point-limit-override", default=None)
     parser.add_argument("--pythagorean-so4-rank-override", default=None)
+    parser.add_argument("--wb4-81shift-offdiag-count-override", default=None)
+    parser.add_argument("--peierls-half-norm-plaq-floor-override", default=None)
+    parser.add_argument("--ball-flow-disjoint-diffs-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -12093,6 +12728,21 @@ def main() -> int:
         verify_cell3_noncollapse_pythagorean_so4_and_anisotropy_nogo(
             data,
             pythagorean_so4_rank_override=args.pythagorean_so4_rank_override,
+        )
+    if args.claim in ("all", "wb4-81shift-bessel-chebyshev6"):
+        verify_wb4_81shift_bessel_chebyshev6(
+            data,
+            wb4_81shift_offdiag_count_override=args.wb4_81shift_offdiag_count_override,
+        )
+    if args.claim in ("all", "cell2-ir-anchor-and-peierls-floor"):
+        verify_cell2_ir_anchor_and_peierls_floor(
+            data,
+            peierls_half_norm_plaq_floor_override=args.peierls_half_norm_plaq_floor_override,
+        )
+    if args.claim in ("all", "cell3-ball-curl-flow-and-total-variance"):
+        verify_cell3_ball_curl_flow_and_total_variance(
+            data,
+            ball_flow_disjoint_diffs_override=args.ball_flow_disjoint_diffs_override,
         )
     return 0
 

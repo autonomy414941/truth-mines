@@ -2123,5 +2123,72 @@
     "cube_z2_coeff": "3/4",
     "cube_q_beta3_coeff": "3/256",
     "cube_cov_qe_beta2_coeff": "-9/256"
+  },
+  "wb4_81shift_bessel_chebyshev6": {
+    "num_pairs_mu_z_81": 324,
+    "plaq_count_hist_81": [
+      [
+        0,
+        12
+      ],
+      [
+        2,
+        72
+      ],
+      [
+        4,
+        144
+      ],
+      [
+        6,
+        96
+      ]
+    ],
+    "shortest_pairs_16": 749,
+    "q16_diag": "5/4",
+    "q16_offdiag_count": 12,
+    "q16_offdiag_abs": "1/24",
+    "q16_reflection_defect_r1": "-1/6",
+    "shortest_pairs_81": 10473,
+    "q81_diag": "9/4",
+    "q81_offdiag_count": 0,
+    "gamma_match_16": "8",
+    "gamma_match_81": "16/3",
+    "g0_81_step1": "1/16",
+    "g0_81_limit": "1/30",
+    "k_81_limit": "30"
+  },
+  "cell2_ir_anchor_and_peierls_floor": {
+    "weighted_sq_area_16": "12",
+    "weighted_sq_area_81": "12",
+    "half_norm_max_plaq_floor": "1/24",
+    "half_norm_sum_plaq_floor": "1/12",
+    "lemma_b_paper_floor": "2/225",
+    "seed_f_threshold": "40425/1000000",
+    "weak_rg_foil_targets": [
+      "1",
+      "10",
+      "50"
+    ]
+  },
+  "cell3_ball_curl_flow_and_total_variance": {
+    "lattice_dims": [
+      6,
+      2,
+      2
+    ],
+    "num_links": 72,
+    "num_faces": 72,
+    "hodge_exact_rank": 46,
+    "bianchi_nonexact_dim": 26,
+    "ball_face_support_size": 20,
+    "disjoint_cross_entries": 400,
+    "localized_flow_cross_diffs": 0,
+    "global_flow_cross_diffs": 380,
+    "sample_cross_exact": "-3631/83160",
+    "sample_cross_global": "-412793/10644480",
+    "rp_positive_count": 20,
+    "rp_min_value": "83/20790",
+    "rp_max_value": "1999/41580"
   }
 }
