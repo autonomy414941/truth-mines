@@ -1,0 +1,698 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Rank-three Dwork summands and empty four-simplices},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Rank-three Dwork summands}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\RR}{\mathfrak R}
+\newcommand{\SSS}{\mathfrak S}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\fracp}[1]{\left\{#1\right\}}
+\newcommand{\dbl}{\mathsf D}
+\newcommand{\rkth}{\mathsf W}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Rank-three Dwork summands\\[4pt]and empty four-simplices}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+A transformation of triples gives supports in the deepest
+possible step for rank-three characters of odd-degree Dwork
+pencils. We use a threefold fibred in surfaces. Keeping four
+trinomial equations separate allows a toric calculation of the
+geometric genus even when clearing denominators gives a large
+Newton polytope. At prime degrees we classify all rank-three
+characters of generic Hodge level one using the classification
+of empty lattice four-simplices. Except at degree $23$, every
+one is obtained from the transformation. We give the exact
+remaining lists at $23$ and leave their deepest support open.
+\end{abstract}
+
+\section{Statements}
+
+For an odd integer $n\ge7$, put
+\[
+ X_\psi=\{\textstyle\sum x_i^n=n\psi\prod x_i\}\subset\PP^{n-1},
+ \qquad \psi^n\ne1,\qquad P=H^{n-2}_{\prim}(X_\psi,\Q).
+\]
+We use $N^c$ for support on algebraic subsets of codimension
+at least $c$, and $M^c$ for the largest rational sub-Hodge
+structure with both indices at least $c$. In the corrected
+generalized Hodge conjecture \cite{Gro} one asks for
+$M^c=N^c$.
+
+Characters $b$ of the product-one diagonal group modulo common
+scalars are lists of $n$ letters in $\Z/n$ with sum zero,
+taken modulo translation. The jumps are
+\[
+ D_j=\#\{i:b_i=j\}-1,\qquad
+ D=\sum_{r\in R}[r]-\sum_{s\in S}[s].
+\]
+Here $R$ and $S$ are the disjoint positive and negative
+multisets with multiplicity. In particular $S$ has distinct
+letters. The character space $P_b$ in $P_\C$ has dimension
+$|S|=|R|$, called the rank. We use its rational orbit, the sum
+of unit conjugates without repetitions, for Hodge statements.
+For odd $n$, $\sum R=\sum S$ in $\Z/n$. Conversely these data
+define the multiplicities of a character.
+
+For a triple $R$, set
+\[
+         \dbl(R)=\{t-2r:r\in R\},\qquad t=\sum R.
+\]
+This operation respects translation, preserves the sum,
+and commutes with multiplication by units. For instance,
+$\dbl(\{0,1,-3\})=\{-2,-4,4\}$.
+
+\begin{thm}\label{th:geo}
+Let $R$ consist of three distinct letters in $\Z/n$ and be
+disjoint from $\dbl(R)$. If the jump lists are $(R,\dbl(R))$
+or $(\dbl(R),R)$, the corresponding space on every smooth
+member satisfies
+\[
+                    P_b\subset (N^{(n-3)/2}P)_\C.
+\]
+The rational orbit has Hodge level one. These lists can also
+replace the four-curve lists in the product construction of
+\cite[Proposition 3.2]{Surf}, each contributing one additional
+step of support.
+\end{thm}
+
+\begin{thm}\label{th:class}
+Let $p\ge7$ be prime and $n=p$. For characters of rank three
+the generic Hodge level of the rational orbit is one exactly
+in the following cases, up to affine transformations of
+$\mathbf F_p$ and exchange of the two signs:
+\begin{enumerate}
+\item $S=\dbl(R)$ with $R$ as in Theorem~\ref{th:geo}.
+\item $p=23$ and
+\[
+                    R=\{0,1,3\},\qquad S=\{2,7,18\}.
+\]
+\end{enumerate}
+Otherwise the generic level is three and there is support
+in codimension $(p-5)/2$ on every smooth member.
+Consequently the corrected generalized Hodge conjecture holds
+on the sum of the rank-three spaces for a very general member
+in every prime degree $p\ne23$. At $23$ we obtain the same
+conclusion outside case (2).
+\end{thm}
+
+The first theorem applies also in composite degree. For example,
+$\dbl(\{0,1,10\})=\{11,9,4\}$ modulo $13$. The affine
+map $x\mapsto3x+10$ preserves each of these two triples.
+The proof uses the geometric comparison of \cite{FS}, based
+on Zheng \cite{Z}, and the threefold argument of \cite{Surf}.
+The numerical restriction on possible rank-three lists is
+independent of this geometry. It comes from applying the
+classification by Iglesias Vali\~no and Santos \cite{IS}
+at all six vertices of the signed lists.
+
+\section{A family of surfaces of geometric genus zero}
+\subsection{The toric calculation}
+
+Let $u,v$ be nonzero relatively prime integers. On four
+pairs of torus coordinates $X_i,Y_i$, consider
+\begin{align}
+ X_i+Y_i&=1\quad(1\le i\le4),\notag\\
+ \prod X_i&=t,\qquad
+ \prod X_i^{a_i}Y_i^{h_i}=z,\label{eq:surface}\\
+ a&=(0,u,u,-v),\qquad h=(u,v,-v,-u).\notag
+\end{align}
+
+\begin{lem}\label{lem:pg}
+For general $t,z\in\C^*$ the surface \eqref{eq:surface}
+has a smooth projective model with $H^2(\cO)=0$.
+\end{lem}
+
+\begin{proof}
+The two monomials define a quotient to a two-dimensional
+torus with connected kernel. Indeed their exponent vectors
+$T=((1,0))_{i=1}^4$ and $A=((a_i,h_i))_{i=1}^4$ span
+a saturated lattice since some two-row minors up to sign
+are $u,v$. The monomials are also dominant on the product
+of the four punctured lines. On a general fiber of the first,
+$X_1=1$ gives a nontrivial order of the second, viewing
+$Y_i=1-X_i$. In the character lattice
+\[
+        L=\Z^8/(\Z T+\Z A)
+\]
+of the kernel write $\Delta_i$ for the projection of the
+triangle with vertices zero and the two coordinate vectors
+in pair $i$. Write $\Delta_J=\sum_{i\in J}\Delta_i$.
+
+Take a smooth projective toric refinement of the normal fan
+of the full sum, giving a sixfold $B$. Each $\Delta_i$ gives
+a base point free divisor $E_i$ whose three vertex sections
+already generate the line bundle. Indeed at every cone a
+vertex minimizes the linear forms throughout it. A general
+choice of the four trinomials therefore cuts a smooth complete
+intersection on $B$ with no components in the boundary, by
+Bertini on $B$ and the finitely many torus orbits. This applies
+to the general $t,z$ used here. To see this, rescale $X_i,Y_i$
+in the ambient eight-torus so that each equation with general
+nonzero coefficients reads $X_i+Y_i=1$. The two monomial
+values then range over a dense open, and different choices of
+origins on the same torus fiber differ by a translation,
+extending to $B$. Nonemptiness follows from dominance.
+
+By the Koszul resolution the only possible contributions
+to $H^2(\cO)$ are
+\[
+         H^{|J|+2}(B,\cO_B(-\textstyle\sum_{i\in J} E_i)).
+\]
+For a nef divisor with polytope $\Delta_J$ its negative has
+cohomology only in degree $\dim\Delta_J$, of dimension the
+number of lattice points in $\relint(\Delta_J)$
+\cite[Theorem 2.5]{BB}. For $|J|\le3$ the dimension is $2|J|$
+because a relation supported there vanishes in at least
+one pair and $h_i\ne0$ in every pair. The only sizes needing
+a lattice-point check are thus two and four.
+
+A relative interior point is the projection of a point
+strictly inside each chosen triangle, with zeros in the
+remaining pairs. This uses that linear images commute with
+taking relative interiors of convex polytopes. For a lattice
+point these coordinates modulo one must be
+\begin{equation}\label{eq:mod}
+              (\lambda+q a_i,q h_i)\pmod1
+                \qquad(\lambda,q\in\R).
+\end{equation}
+Indeed a lattice point lifts to an integral vector and the
+difference is a real combination of $T,A$. In a chosen pair
+the two fractional parts must be positive and sum to less
+than one.
+
+When two pairs are omitted, the omitted coordinates in
+\eqref{eq:mod} must vanish modulo one. If the omitted pairs
+use both $u,v$ in the second coordinates then $q$ and
+$\lambda$ are integral. When pairs 1 and 4 are omitted,
+$q u$, $\lambda$ and $q v$ are again integral. When pairs
+2 and 3 are omitted, $\lambda=-qu$ modulo one. In the
+retained first pair the entries are opposite modulo one,
+which excludes the strict triangle inequalities.
+
+Finally take all four pairs. Set $r=\fracp{\lambda}$,
+$\alpha=\fracp{qu}$ and $\beta=\fracp{qv}$, where braces
+mean fractional part. All three are positive. The first
+three triangles give
+\[
+             r+\alpha<1,\qquad r+\alpha+\beta<1,
+                  \qquad r+\alpha<\beta .
+\]
+The fourth requires $\fracp{r-\beta}<\alpha$, hence
+$1+r-\beta<\alpha$. This contradicts the second inequality.
+There are no contributing lattice points, proving the lemma.
+\end{proof}
+
+\subsection{Passage to support}
+
+\begin{proof}[Proof of Theorem~\ref{th:geo}]
+Translate $R$ so that one entry is zero. Divide the other two
+letters and the modulus by their common gcd with the modulus.
+Thus the fractions in $\QZ$ represented by $R$ are
+$0,u/N,-v/N$, with $N\mid n$ and $(u,v,N)=1$. We may take
+$(u,v)=1$. Indeed lift the first residue to a nonzero integer
+$u$ and choose the lift $v$ avoiding every prime dividing $u$
+but not $N$, by the Chinese remainder theorem. Both residues
+are nonzero. Use the four pairs of end exponents
+\[
+              (a_i/N,(a_i+h_i)/N)
+\]
+of \eqref{eq:surface}. Their first entries minus their second
+entries, as formal lists, are
+\[
+ [0]+[u/N]+[-v/N]
+         -[(u+v)/N]-[(u-v)/N]-[(-u-v)/N].
+\]
+The interior exponents $h_i/N$ occur in opposite pairs.
+
+For clarity we recall the support argument and its precise
+inputs. Take smooth projective models of
+\[
+         y_i^N=X_i^{a_i}(1-X_i)^{h_i},\qquad
+                \prod X_i=t ,
+\]
+first compactifying the four curves and then using the proper
+product model of \cite[Section 3]{FS}. Use the tensor
+coefficient projection $\pi$ onto the four indicated
+rank-one systems. On the complement of the branch locus the
+curves are $\mu_N$-torsors. Their normalizations need not be
+connected. Taking the indicated deck character on a torsor
+still gives a rank-one system and a single nontrivial
+vanishing line at one, since $h_i/N\ne0$ in $\QZ$.
+The parameter $t$ is the multiplicative parameter of the
+comparison, $t=\psi^{-n}$ on the original smooth open.
+
+Write $Y_t$ for the smooth projective threefold fiber at
+general $t$, and $Z_t$ for a smooth projective model of its
+cyclic quotient
+\[
+      w^N=\prod X_i^{a_i}(1-X_i)^{h_i},\qquad
+         \prod X_i=t,\qquad w=\prod y_i .
+\]
+Over the common finite \'etale open this is the quotient by
+the kernel of multiplication of the four deck groups. The
+description is valid also for disconnected torsors. The orders
+at $X_i=1$ are the $h_i$, which together are relatively prime,
+so the cyclic quotient is generically connected.
+
+Fiber $Z_t$ by $w$. Its general surface fiber is given by
+\eqref{eq:surface} at $z=w^N$. By Lemma~\ref{lem:pg},
+$H^{2,0}$ vanishes there. The surface-fiber lemma
+\cite[Lemma 2.1]{Surf} gives
+\[
+                 H^3(Z_t,\Q)=N^1 H^3(Z_t,\Q).
+\]
+Recall that, after resolving and restricting to a smooth
+affine base curve, the Leray term with $R^3$ lifts by a
+hyperplane product via hard Lefschetz. The term with $R^2$
+is generated after finite base change by relative divisors
+times base classes by the divisor theorem. Taking trace and
+including the omitted fibers gives the support.
+By the graph of the quotient, pushing forward and then pulling
+back on the finite \'etale open acts on the projected space by
+the order of the kernel. Thus
+\[
+                \pi H^3(Y_t,\C)\subset (N^1 H^3(Y_t,\Q))_\C .
+\]
+
+The hypotheses used in \cite[Lemma 3.1 and Proposition 3.2]{Surf}
+for a distinguished four-curve list now hold. More explicitly,
+the ends give a nonzero Dwork character, the interior list is
+stable under negation, the defect is four, and the projected
+threefold group is supported on a divisor. The comparison of
+\cite[Theorem 1.2 and its proof]{FS} is a relative algebraic
+correspondence surjecting on the Dwork character with shift
+$n-5$ in degree. The comparison uses the relative determinant
+and its nonvanishing on local lines, following
+\cite[Corollary 13.3, Sections 21--23 and Appendix I]{Z}.
+In particular the four-factor projection has nontrivial
+inertia at one because it surjects on this character over the
+full multiplicative parameter. A correspondence shifting
+degree by $n-5$ raises coniveau by at least $(n-5)/2$.
+The extra step gives $(n-3)/2$. The specialization argument
+of \cite[Proposition 3.2]{Surf} extends the supports over the
+discarded smooth parameters. For simultaneous use of several
+lists, the nontrivial inertia gives the nonzero row on the
+local vanishing line for the supported endomorphism of
+\cite[Lemma 3.1]{Surf}. Its external products give the
+additive assertion by that proposition.
+
+Translation is a common Kummer twist, constant on the product
+fiber. Exchanging the two ends in all four pairs is induced by
+$X_i\mapsto1/X_i$, $y_i\mapsto\mathrm{const}/y_i$, inverting
+the parameter. The same proof works for either sign and
+every unit conjugate. The stated rational Hodge level now
+follows from $N^c\subset M^c$ and nonzero odd weight.
+\end{proof}
+
+\section{A lattice simplex at each letter}
+Here $p\ge7$ is prime. For a unit $u$ and a residue $j$ write
+\[
+       W_u(j)=\sum_{r\in R}\fracp{u(r-j)/p}
+                         -\sum_{s\in S}\fracp{u(s-j)/p}.
+\]
+These are integers since the sums agree. They have mean zero
+over $j$, and in the cyclic order of multiplication by $u$
+they are the centered sums just before the jump at $j$.
+By \cite[Sections 2 and 6]{FS} the generic Hodge level on
+the rational orbit is
+\[
+                        2\max_{u,j}|W_u(j)|-1.
+\]
+In fact the Fermat computation gives all indices by evaluating
+the corresponding sums for the multiplicities $1+D_i$
+at missing letters. A maximum is attained just before a
+negative jump, a minimum just after one, and negation supplies
+the conjugate index. For the assertion about $M^c$ at very
+general parameters one also needs the full-monodromy argument
+of \cite[Section 2]{FS}, which shows that every rational
+character orbit either occurs in full at step $c$ or has
+zero projection from $M^c$ there.
+
+We will use the standard encoding of cyclic simplices
+\cite[Definition 1.3 and Corollary 1.4]{IS}. If
+$q=(q_1,\ldots,q_k)$ is a list of nonzero residues of sum
+zero, take the standard simplex with $k$ vertices and enlarge
+the ambient integral lattice by an integral lift of $q$
+divided by $p$ with coordinate sum zero. In the hyperplane
+of coordinate sum one this is a simplex of normalized volume
+$p$. It has no lattice point except its vertices exactly when
+\[
+                 \sum_i\fracp{u q_i/p}>1
+                          \quad\text{for all }u\ne0 .
+\]
+Indeed a nontrivial class has these strictly positive
+fractional parts, with positive integral sum, and can occur
+in the simplex precisely at sum one. Replacing $u$ by $-u$
+also gives an upper bound strictly less than $k-1$.
+
+\begin{lem}\label{lem:vertices}
+At rank three and generic level one, $R$ is simple.
+For disjoint simple triples of equal sum the generic level
+is one if and only if at each of the six letters the following
+quintuple gives an empty four-simplex. At $x\in R$ use
+\[
+       Q_x=\big((r-x)_{r\in R-\{x\}},\ (x-s)_{s\in S}\big);
+\]
+at $x\in S$ exchange $R$ and $S$.
+\end{lem}
+
+\begin{proof}
+At level one a jump of three is impossible. A repeated
+positive letter may therefore be translated to zero with
+$R=(0,0,t)$, $t\ne0$. The centered sum before the jump is
+necessarily $-1$ in every order. Hence
+$(t,-s_1,-s_2,-s_3)$ has fractional sum two for every
+nonzero multiplier. It defines an empty tetrahedron.
+By White's theorem \cite[Theorem 1.1 and Example 1.5]{IS}
+the four entries admit an opposite pairing. This puts $t$
+in $S$, a contradiction.
+
+For simple triples the fractional sum at $x\in R$ for
+$uQ_x$ is $3+W_u(x)$. The centered sums immediately before
+and after this jump are in $[-1,1]$ exactly when
+$W_u(x)\in\{-1,0\}$. This is the sum-two-or-three condition
+on the simplex. Exchanging the triples handles the negative
+jumps. The centered sums are constant between jumps, giving
+the converse.
+\end{proof}
+
+\section{Classification of the six-letter configurations}
+
+\subsection{Large primes}
+Suppose $p>419$. By \cite[Theorems 1.6 and 1.9, Tables 1
+and 2]{IS} each of the six quintuples has, up to scaling and
+permutation, one of the following forms:
+\begin{enumerate}[label=(\roman*)]
+\item it contains an opposite pair;
+\item it is $(a,-2a,b,-2b,a+b)$;
+\item it belongs to the 29 primitive rows of Table 1 there.
+\end{enumerate}
+The nonprimitive families require a proper factor of the
+volume. We include more tuples than necessary in (i) and
+(ii), which is harmless.
+
+If (i) holds everywhere, let $t$ be the common sum.
+At a positive $x$, an opposite pair cannot use one letter
+of each sign, by disjointness. The two other positive
+letters give $3x=t$, or two negatives give $t-2x\in S$.
+If $t/3$ is absent from $R$, this gives $S=\dbl(R)$.
+Otherwise it is absent from $S$, giving the reverse relation.
+
+It remains to consider a vertex of type (iii) or a vertex
+of type (ii) in the absence of (iii). Move the chosen vertex
+to zero and make it positive. From its quintuple
+$(q_1,\ldots,q_5)$ choose two entries as the other positives
+and negate the other three for $S$. We give the finite
+elimination in detail, with exact reproduction in
+\texttt{check\_families.py}.
+
+\paragraph{Reducing to integral configurations.}
+In (iii) use each of the 29 integral rows and each of the
+ten choices. In (ii) keep each letter as a linear form
+in $a,b$. One of the ten choices already gives opposite
+triples related by $\dbl$, identically in the parameters.
+For each other choice there is a vertex at which neither
+(i) nor (ii) holds identically. To check this and obtain
+a short finite list, at each vertex enumerate the options
+\[
+                  x+y=0 \quad\text{or}\quad
+                  2x+y=2v+w=0 ,
+\]
+using distinct positions of its quintuple. The two displayed
+equations in the second option suffice since the sum is zero.
+For a vertex at which no option holds identically, choose
+one nonzero linear form $ia+jb$ from each option. All
+coefficients have absolute value at most 12. If the option
+holds modulo $p$, the parameter pair must thus be proportional
+to $(j,-i)$ modulo $p$. Use the vertex giving the fewest
+such slopes, retaining every slope there. This yields
+integral configurations also in (ii).
+
+Discard lists with coincident letters or satisfying the
+desired relation over the integers. Normalize the rest by
+translation and division by the gcd of all differences,
+which the program checks is less than 420. Identify
+configurations under sign exchange, reflection and
+permutation within each triple.
+
+\paragraph{Excluding each integral configuration.}
+For an integral list $L$ of six distinct letters take the cuts
+\[
+        \frac{k}{|x-y|},\qquad
+        x,y\in L,\quad x\ne y,\quad 0\le k\le |x-y|.
+\]
+On each complementary interval and at every vertex the sum
+$\sum_{i\in Q_x}\fracp{\tau i}$ is constant in $\tau$, since
+$\sum_{i\in Q_x}i=0$ over the integers and every break occurs
+at a cut. Use the midpoint to find an interval on which
+some vertex has sum less than two. The exact results are
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Starting tuples & Integral lists & Minimum longest such interval\\
+\midrule
+(ii) after slope reduction & 26 & $1/84$\\
+(iii) from Table 1 & 286 & $1/105$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular each list has such an interval longer than
+$1/p$, so some $u/p$ lies strictly inside it. This contradicts
+Lemma~\ref{lem:vertices}, irrespective of the scalar used to
+normalize the tuple. This finishes the large-prime argument.
+
+\subsection{Small primes and conclusion}
+For $7\le p\le419$ use $\mathbf F_p$ directly. The complete
+integer check in \texttt{check\_small.cpp} proceeds as follows.
+Choose two positive letters to be zero and one, and minimize
+the remaining $z$ among such choices except that at $23$
+we keep every choice. Take $2\le i<j<k<p$ with $k$ the
+residue of $1+z-i-j$, excluding $z$ in the triple. For each
+pair of triples run the test of Lemma~\ref{lem:vertices}
+and remove both signs of the $\dbl$ relation. In computing
+$W_u(x)$ reduce all entries first by multiplication by $u$.
+Subtract the value of the chosen vertex in each term.
+Each negative difference adds $p$ to the corresponding
+numerator. It suffices to use $1\le u\le p/2$ since negation
+exchanges the two allowed quintuple sums.
+
+The check uses $34\,060\,849$ pairs over 78 primes. Only
+$p=23$ has any remaining lists. There are twelve, and the
+program checks equality with the set obtained by applying
+the six choices of ordered first and second positive letters
+to both signs of $(0,1,3\,;\,2,7,18)$. Thus the exception
+really has level one. The level-one assertion for the
+$\dbl$ relation was proved geometrically above.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{th:class}]
+For every rank-three list there is a four-factor certificate.
+To recall the construction, write $R=(a,b,c)$,
+$S=(i,j,k)$ and $z=a+c-i$ in $\mathbf F_p$. Take the end
+pairs
+\[
+                   (a,i),\quad (b,j),\quad(c,z),\quad(z,k)
+\]
+with denominator $p$. Their differences are nonzero in
+opposite pairs by disjointness and equality of sums.
+The criterion \cite[Theorem 1.2]{FS} yields coniveau at least
+$(p-5)/2$, bounding the rational level by three. Since the
+weight is odd, outside level one the generic level is exactly
+three. The generic description of $M^c$ and the supports
+just constructed give equality on each indicated orbit at
+every step. They give the same for the direct sum by using
+the finite diagonal projectors and the rational sums of their
+conjugates, which preserve both filtrations.
+\end{proof}
+
+\subsection*{Scope}
+At $23$ the exceptional lists have support in codimension
+nine by the four-factor certificate. The prediction is ten.
+Their arithmetic exception is not a counterexample to
+geometric support. No support claim for extra Hodge
+substructures at special parameters follows from the
+generic decomposition. Neither the geometric arguments nor
+the external classification are verified by the two
+arithmetic programs, and we make no priority claim.
+
+\begin{thebibliography}{99}
+\bibitem{BB} V. Batyrev and L. Borisov, \emph{On Calabi--Yau
+complete intersections in toric varieties}, Theorem 2.5.
+\arx{alg-geom/9412017}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{IS} \'O. Iglesias Vali\~no and F. Santos,
+\emph{The complete classification of empty lattice $4$-simplices}.
+\doilink{10.4171/RMI/1268}. \arx{1908.08933v3}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{Surf} \emph{The generalized Hodge conjecture on
+Dwork hypersurfaces of degrees nine and eleven}, companion
+research note, \texttt{papers/ghc-dwork-surface-fibers}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
