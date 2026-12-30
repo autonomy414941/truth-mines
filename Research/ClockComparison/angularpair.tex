@@ -1,0 +1,340 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Parallel frame equations for the incoming shear and the lapse},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Parallel frame equations for the\\[3pt] incoming shear and the lapse\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Removing the unbounded torsion from the error terms\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\sK}{\mathcal K}
+\newcommand{\sS}{\mathsf S}
+\newcommand{\sB}{\mathsf B}
+\newcommand{\wS}{\widehat S}
+\newcommand{\wh}{\widehat}
+\newcommand{\vZ}{\mathfrak Z}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\tS}{\widetilde S}
+\newcommand{\tA}{\widetilde A}
+
+\noindent
+In a continuous vacuum double-null chart one of the two
+torsions can lack an $L^2$ bound even for flat spacetime.
+The goal here is to distinguish its contribution to the
+incoming lapse derivative from an arbitrary rough forcing.
+We obtain a pair of angular first-order operators on a
+\emph{common} vector of two scalar functions, modulo errors
+integrable with sublogarithmic growth. On any fixed level
+the two operators satisfy an exact integral equality.
+The remaining issue concerns how to pass from these
+operators on fixed levels to estimates on moving clock
+sections. We do not assume an extension in this calculation.
+
+\section{A pair of angular derivatives}
+
+Let
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),\quad
+ L=\partial_v/a,\quad N=\partial_u+b,\qquad \cN=\partial_u+\Lie_b
+\]
+be smooth and vacuum in a product with planar angles $x$ and
+$v<0$, with continuous coefficients up to $v=0$, including
+$a>0$ and $\gamma>0$ there. Use compact interior margins
+in the remaining three labels $(u,x)$ and at the bottom of
+the $v$ interval. Define
+\[
+ K=\tfrac12\cN\gamma,\quad H=\tfrac1{2a}\partial_v\gamma,\quad
+ \chi=a H,\quad \theta=\tr H,\quad\Theta=a\theta,\quad\kappa=\tr K,
+\]
+\[
+ \xi=(d_x\log a-\gamma(\partial_v b,\cdot)/a)/2,\qquad
+   \nu=d_x\log a-\xi,\qquad A=N\log a.
+\]
+All components below are in an oriented angular orthonormal
+frame $E_1,E_2$ determined by $\partial_v E_j=-\chi^\sharp E_j$
+as in \cite{Frame}. Use a fixed smooth choice on an interior
+level $v_b$. A prime on components will mean their ordinary
+derivative in $v$ in this moving frame. Let $D$ denote the
+angular metric connection, set $\omega_i=\ip{D_{E_i}E_1}{E_2}$,
+and write $J$ for positive rotation of components by $\pi/2$.
+Put
+\[
+  z=J\omega-\xi,\qquad U=a\nu,\qquad
+    s_i=\gamma(b-b_0,E_i),\qquad b_0=b|_{v=0} .
+\]
+Only the $v$ derivative of $s$ will be used. For vectors $x,y$
+of components let $x\odot y=(xy^t+yx^t)/2$.
+A hat means removal of the trace. Put
+\[
+     W=z\odot s+\tfrac12\theta s\odot s,\qquad
+     \tS=\wh{K-W},\qquad \tA=A+\kappa+\tr W.
+\]
+For any two scalar functions $V=(V_1,V_2)$ define
+\[
+          (\D V)_{ij}=E_i V_j,\qquad
+          \sS V=\wh{\sym\D V},\qquad
+          \sB V=\tr\D V.
+\]
+In particular there are no angular derivatives of the frame
+in the definition of these two operators.
+
+\begin{thm}\label{main}
+With the above convention,
+\begin{equation}\label{pair}
+ \tS'=\sS U-\tfrac12\wh{\Theta K+\kappa\chi}-\wh F,\qquad
+ \tA'=\sB U-\chi:K-a|\xi|^2+\tr F ,
+\end{equation}
+where
+\begin{align}
+ V_*&=\chi s-a\xi,\qquad
+   F=\big((\chi-\Theta\Id)z+(2\chi-\Theta\Id)\xi\big)\odot s
+         + z\odot V_* +\theta s\odot V_*-\tfrac a2 |H|^2 s\odot s .
+                                                     \label{rem}
+\end{align}
+On each compact interior label box $Q$ one has
+\begin{align}
+ &\int_Q\sup_{v_b\le v<0}|W|\du\dx <\infty,\qquad
+       \lim_{d\to0}\int_Q\sup_{-d\le v<0}|W|\du\dx=0,
+                                                     \label{w}\\
+ &\int_{v_b}^0\int_Q (|F|+|\xi|^2)\du\dx\dv<\infty,\qquad
+      \int_{-2d}^{-d}\int_Q |\chi||K|\du\dx\dv=o(1).
+                                                     \label{f}
+\end{align}
+In particular the total $L^1$ cost of the errors in
+\eqref{pair}, down to depth $d$, is $o(\log(1/d))$.
+The $v$ primitive of $U$ from the face exists in the
+improper sense almost everywhere and satisfies
+\begin{equation}\label{prim}
+      \int_Q\sup_{v_b\le v<0}\frac1{|v|}
+          \left|\int_v^0 U\dd r\right|^2\du\dx<\infty .
+\end{equation}
+\end{thm}
+
+\section{Checking the moving frame}
+
+In angular coordinates the vacuum equations we need are
+\begin{align}
+ \partial_v K&=a\left(\sym D\nu+\nu\odot\nu-\tfrac12\sK\gamma\right)
+              +K\chi+\chi K-\tfrac12(\Theta K+\kappa\chi),
+                                                   \label{k}\\
+ \partial_v A&=a\big(\sK+\kappa\theta-H:K+
+                                     2\xi\cdot\nu-|\xi|^2\big) .
+                                                   \label{a}
+\end{align}
+In \eqref{k} products contract one angular index and $\sK$
+is the Gauss curvature. These are the mixed angular and
+lapse equations, with the null ordering as in \cite{Two}.
+To check the order in \eqref{a}, commuting $\partial_v$
+past $N$ adds $a(|\nu|^2-|\xi|^2)$ to $N\partial_v\log a$.
+The frame derivatives cancel $K\chi+\chi K$. In particular
+$\kappa'=a(\Div_\gamma\nu+|\nu|^2-\sK)-\Theta\kappa$.
+Adding to \eqref{a} gives
+\[
+ (A+\kappa)'=\Div_\gamma U+\xi\cdot U-a|\xi|^2-\chi:K .
+\]
+The angular covariant derivative of $U$ in components is
+$\D U+\omega\otimes J U$, and $\omega=-J(\xi+z)$.
+The trace of $\omega\otimes J U$ is $-(\xi+z)\cdot U$.
+Its symmetric trace-free part is $\wh{(\xi+z)\odot U}$.
+On the other hand
+$a(\sym D\nu+\nu\odot\nu)=\sym D U-\xi\odot U$.
+Consequently
+\begin{align}
+ (A+\kappa)' &=\sB U-z\cdot U-a|\xi|^2-\chi:K,\nonumber\\
+ (\wh K)' &=\sS U+\wh{z\odot U}
+                   -\tfrac12\wh{\Theta K+\kappa\chi}.
+                                                     \label{raw}
+\end{align}
+
+The density equation for the angular connection in
+\cite[Theorem 1]{Frame} gives in this frame
+\[
+      z'=(\chi-\Theta\Id)z+(2\chi-\Theta\Id)\xi-\theta U .
+\]
+Indeed for $M=\sqrt{\det\gamma}\,\gamma^{-1}$ the vector density
+$Mz$ in angular coordinates has derivative
+$2M\chi\xi-M\theta d_x a$. Express the vector part in the
+moving frame, whose derivative contributes $-\chi$ on the
+left and whose area density contributes $\Theta$.
+We also have
+\[
+       s'=U+V_*,\qquad \theta'=-a|H|^2
+\]
+by differentiating $\gamma(b-b_0,E_i)$ and using outgoing
+focusing. Thus in $W'$ the term $-\theta U\odot s$ cancels
+$\theta s\odot U$. Precisely
+\[
+                     W'=z\odot U+F .
+\]
+Inserting this into \eqref{raw} proves \eqref{pair}.
+
+\section{Integrability}
+
+Write $r=-v$ in the estimates and use the following on $Q$,
+from focusing and \cite{Sq}:
+\begin{align}
+  &\sup_Q\int_{v_b}^0 r|\chi|^2\dv<\infty,\quad
+      \sup_Q\int_{-d}^0 r|\chi|^2\dv=o(1),\quad
+                                  r\sup_Q|\theta|\to0,\label{foc}\\
+  &\int_{v_b}^0\int_Q |\xi|^2\du\dx\dv<\infty,\qquad
+      B^2=\sup_{v_b\le v<0}|s(v)|^2/r\in L^1(Q).
+                                                  \label{box}
+\end{align}
+In addition $\kappa$ is bounded and on each level
+$\int_Q |K|^2\du\dx\le C$ by incoming focusing with two-sided
+margins and the bounded angular Jacobians. The last part of
+\eqref{f} follows at once by Cauchy--Schwarz on the band.
+
+Here is an estimate of $z$ useful in this calculation.
+In the next display only, tensors are in angular coordinates
+and $s=\gamma(b-b_0,\cdot)$. Then
+\begin{equation}\label{den}
+    \partial_v[M(z+\theta s)]
+      =2M(\chi-\Theta\Id)\xi + 2M(\theta\chi-\chi^2/a)s .
+\end{equation}
+Use $(M\theta)'=-2M\chi^2/a$ and
+$\partial_v s=2\chi s+d_x a-2a\xi$ in those coordinates.
+The identity for $M\theta$ follows from Cayley--Hamilton and
+focusing, as in \cite{Sq}. Thus at each label the right side
+of \eqref{den} has norm at most $C|\chi| e$, where
+$e=|\xi|+|\chi||s|$ is square integrable on the whole box by
+\eqref{foc}--\eqref{box}. For
+$J(v)=\int_{v_b}^v |\chi|e\dd w$ we have pointwise in labels
+\[
+ J(v)^2\le C\int_{v_b}^v\frac{e(w)^2}{|w|}\dd w,\qquad
+ \int_{v_b}^0 J(v)^2\dv\le C\int_{v_b}^0 e^2\dv .
+\]
+In particular $\sup rJ(v)^2$ is integrable in the labels,
+and $rJ(v)^2\to0$ almost everywhere by dominated convergence
+in the first inequality. Since $|\theta||s|\le C|\chi||s|$
+and $\sqrt r|\theta||s|\le r|\theta| B$, these estimates
+give
+\begin{equation}\label{zest}
+ \int_{v_b}^0\int_Q |z|^2\du\dx\dv<\infty,\qquad
+   \int_Q\sup_{-d\le v<0} r|z|^2\du\dx=o(1).
+\end{equation}
+All norm comparisons are uniform here. This proves \eqref{w}
+by Cauchy--Schwarz in the labels for $(\sqrt r z,s/\sqrt r)$
+and the trace bound. It also proves the first part of \eqref{f}
+since
+\[
+                  |V_*|\le Ce,\qquad |F|\le C(e^2+e|z|).
+\]
+Integrating $s'=U+V_*$ toward zero, using $s\to0$ in norm and
+$V_*\in L^2$, gives \eqref{prim}. This proves Theorem~\ref{main}.
+
+\section{An exact fixed-level comparison}
+
+For any smooth compactly supported $V$ in a single angular disk,
+\begin{equation}\label{hodge}
+ \int\left( |\sB V|^2+|E_1 V_2-E_2 V_1|^2\right)\dd A_\gamma
+       = 2\int|\sS V|^2\dd A_\gamma
+       = \int|\D V|^2\dd A_\gamma .
+\end{equation}
+Indeed the differences of the integrands are constant multiples
+of $\det\D V$, whose integral is $\int d V_1\wedge d V_2=0$.
+The two components are treated as scalar functions, so even
+the dependence of the frame on $x$ gives no remainder here.
+This calculation distinguishes the two signs of $W$ in
+\eqref{pair}. With an uncorrected covariant derivative the
+terms in $z\odot U$ would need a bound on the opposite
+torsion.
+
+The result also gives for a fixed interior level $v_b$ the
+following reductions at all later levels:
+\begin{align*}
+   A(v)&= -\kappa(v)-\tr W(v)+\int_{v_b}^v\sB(w) U(w)\dd w
+                                        +\calE_0(v),\\
+   \wh K(v)&=\wh W(v)+\int_{v_b}^v\sS(w) U(w)\dd w
+                                        +\calE_1(v),\\
+  \int_Q\sup_{v_b\le v\le-d}\left(|\calE_0|+|\calE_1|\right)
+                                 \du\dx&=o(\log(1/d)).
+\end{align*}
+Use the initial values, \eqref{pair} and \eqref{f}, summing
+the dyadic $o(1)$ by Ces\`aro. This controls the errors
+also when the level is selected separately at each label.
+There is no such assertion here about the leading integrals.
+In particular \eqref{hodge} cannot simply be applied to the
+primitive in \eqref{prim}, since the frame varies with $v$.
+A moving-section estimate would have to deal with that variation
+and the different clock weights of \cite{Frame}. We have not
+deduced the required signed interior control or a general
+asymptotically flat inextendibility theorem.
+
+\begin{thebibliography}{9}
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{Frame} \emph{A controlled connection remainder on
+every angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{Two} \emph{Two conserved currents at a continuous
+vacuum null face}, \texttt{twocurrents.tex}.
+\end{thebibliography}
+\end{document}
