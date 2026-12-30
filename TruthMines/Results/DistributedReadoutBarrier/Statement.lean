@@ -2,7 +2,7 @@ module
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Choi
-public import TruthMines.Results.DistributedReadoutBarrier.Statement.Twist
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Bands
 
 /-!
 # Distributed readout barriers
