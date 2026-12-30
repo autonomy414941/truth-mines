@@ -152,6 +152,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Topology
 
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
+* [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
