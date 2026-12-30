@@ -1,0 +1,988 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Recovering coniveau from homology on a high complete intersection},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Recovering coniveau on a high complete intersection}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Recovering coniveau from homology\\[4pt]on a high complete intersection}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+On a very general, sufficiently ample complete intersection
+$Y^n\subset A$, consider homology in degree $i>0$ on closed
+proper subsets of dimension at most $d\le i$, allowing enlargement
+of the subset within this bound. We construct on the pure part
+a map onto $N^{n-d}H^{2n-i}(A)$, compatible with cap products
+in range. In particular it recovers classes which vanish on
+$Y$. The proof uses Nori's connectivity with coefficients.
+We obtain a test for the corrected generalized Hodge conjecture
+using only homologically trivial combinations on the section.
+For a nonzero primitive class in degree $m\le n$ on $Y$,
+the least dimension of a support on which the primitive
+relation itself holds is the maximum of $m-1$ and the ordinary
+least support dimension. The resulting gap can be arbitrarily
+large even with the conjecture holding on any prescribed
+finite number of powers.
+\end{abstract}
+
+\section{Statements}
+
+We use rational Betti (co)homology over $\C$. For a smooth
+projective variety $A$ write $N^c H^k(A)$ for the geometric
+coniveau step, consisting of classes supported in codimension
+at least $c$. Write $M^c H^k(A)$ for the largest rational
+sub-Hodge structure with both indices at least $c$. We have
+$N^c\subseteq M^c$ by the description of support images using
+resolutions \cite[Corollary 8.2.8]{Del}. The
+Grothendieck-corrected generalized Hodge conjecture
+($\GHC$) is equality \cite{Gro}. Degrees outside the range
+give zero groups and nonpositive steps give the full group.
+
+Let $A$ be smooth connected projective of dimension $n+e$,
+$n,e\ge1$, and fix a very ample class $H$. Let
+\begin{equation}\label{e:section}
+   j:Y\lhook\joinrel\longrightarrow A,\qquad
+   Y=D_1\cap\cdots\cap D_e,\quad D_a\in |l_a H|
+\end{equation}
+be very general with $\min l_a$ sufficiently large in terms
+of the polarized variety and $n$. We use the product $S$ of
+the full parameter spaces and write $h=j^*H$. Fix a countable
+algebraically closed field of definition in $\C$, chosen as
+in Section~\ref{s:spread}, and take the parameter point
+generic over it. In particular $Y$ is smooth and connected.
+
+For $0\le d\le n$ use the directed system of closed algebraic
+subsets $Z\subset Y$ of dimension at most $d$, with maps
+induced by inclusions. Put
+\begin{equation}\label{e:def}
+ \tR_i[d](Y)=\varinjlim_{\dim Z\le d} W_{-i}H_i(Z)(-n),
+ \qquad k=2n-i .
+\end{equation}
+This uses the lowest weight part, of weight $k$ after the
+twist, and gives a union of finite-dimensional pure Hodge
+structures. Write $\epsilon$ for pushforward to $H_i(Y)$
+followed by duality, with the twist understood. Its image is
+$N^{n-d}H^k(Y)$ by duality with supports and strictness for
+weights.
+
+\begin{thm}[Ambient recovery]\label{t:transfer}
+For $1\le i\le 2n$, $d<n$ and $d\le i$ there are compatible
+surjective morphisms of Hodge structures
+\begin{equation}\label{e:transfer}
+          \Lift_i:\tR_i[d](Y)\longrightarrow N^{n-d}H^k(A)
+                    \qquad\text{with}\qquad j^*\Lift_i=\epsilon.
+\end{equation}
+Compatibility includes enlarging $d$ in range. For
+$\eta\in H^r(A)$ with $i-r\ge\max(1,d)$,
+\begin{equation}\label{e:cap}
+        \Lift_{i-r}(j^*\eta\cap x)=\eta\cup\Lift_i(x).
+\end{equation}
+In the left member use restriction to the chosen support.
+In particular
+\begin{equation}\label{e:kernel}
+ \Lift_i(\ker\epsilon)
+        =N^{n-d}H^k(A)\cap\ker j^* .
+\end{equation}
+\end{thm}
+
+The choice of field permits a common rule for taking fixed
+parts. We do not assert independence of that field. The
+image, the formula \eqref{e:kernel} and the conclusions below
+are independent of this auxiliary choice on the indicated
+very general locus.
+
+\begin{cor}[Homologically trivial test]\label{c:test}
+To test $\GHC$ on all smooth projective varieties it is
+necessary and sufficient that for every polarized smooth
+projective $k$-fold $A$, $k\ge3$, and one very general
+sufficiently ample hypersurface $Y$ as above,
+\begin{equation}\label{e:test}
+ M^1 H^k(A)\cap\ker H
+   \ \subseteq\
+ \Lift_{k-2}\bigl(\ker(\epsilon:\tR_{k-2}[k-2](Y)
+                                      \to H^k(Y))\bigr).
+\end{equation}
+Here $\ker H$ denotes the kernel of multiplication by $H$.
+There is also an individual test in each step. In the case
+of the ordinary Hodge conjecture in middle degree $2p\ge4$
+the test takes place on a $(p+1)$-fold and uses only the
+Griffiths group of curves.
+\end{cor}
+
+\begin{thm}[Keeping the primitive relation]\label{t:least}
+Let $0\ne u\in H^m(Y)$, $0\le m\le n$, satisfy $h^{n-m+1}u=0$.
+Let $\sigma(u)$ be the least dimension of a closed support
+and $\sigma_h(u)$ the least dimension of a closed support $Z$
+with a lift $z\in H_{2n-m}(Z)$ satisfying
+\[
+                     h^{n-m+1}\cap z=0\quad\text{in }H_{m-2}(Z).
+\]
+Then
+\begin{equation}\label{e:least}
+                      \sigma_h(u)=\max\{\sigma(u),m-1\}.
+\end{equation}
+The upper bound holds on every smooth projective $n$-fold.
+\end{thm}
+
+\begin{thm}[Sharp examples]\label{t:example}
+Fix integers $t\ge2$, $b\ge1$, $a\ge1$. There are simply
+connected smooth projective $2t$-folds $Y$ with a very ample
+class $h$ satisfying $\GHC$ on $Y^j$ for $1\le j\le b$, and
+having a space of primitive degree-$2t$ Hodge classes of
+dimension exactly $a$. For every nonzero such class,
+\[
+                   \sigma(u)=t,\qquad \sigma_h(u)=2t-1 .
+\]
+For the terminal cubic constructed from $Y$ in \cite{Cubic},
+the corresponding classes require dimension $2t-1$ for
+supports off the distinguished linear space. Thus even at
+the top Hodge step the dimension bound of the first-step
+cubic test cannot be decreased.
+\end{thm}
+
+\paragraph{Comparison.}
+Nori \cite[Theorems 1, 2 and 4, Proposition 4.2, Section 6]{Nori}
+proves connectivity and detects restrictions of cycles modulo
+specified equivalences. We use his connectivity theorem,
+including its coefficient version. To work with arbitrary
+homology lifts, we need independence of a lift to the total
+space of a spread, including when $d=i$. The key point is a
+strict degree saving for the \emph{difference} of two lifts.
+A projective bundle argument then identifies the exact
+geometric coniveau of the image. Our statement in
+\eqref{e:kernel} concerns restriction to one fiber, distinct
+from the kernel of restriction to total spaces over open sets
+in \cite[Question 7.4.2]{Nori}. The latter question is not
+settled here. We give a proof including the first-step reduction,
+compare \cite{Hen}. The conjectural inclusion \eqref{e:test}
+remains open in general.
+
+\section{Connectivity and positive Leray degree}\label{s:conn}
+
+Let $S^0\subset S$ be the open set of smooth complete
+intersections of dimension $n$. Write $A_T=A\times T$ and
+$Y_T$ for the total family after a smooth morphism $T\to S^0$
+with $T$ connected smooth quasi-projective, and $g:Y_T\to T$
+for its structure map. We use the same notation for the
+projection $A_T\to T$ when pulling back coefficients. Nori's
+theorem \cite[Theorem 4 and Proposition 4.2]{Nori} gives,
+for the degrees in \eqref{e:section} sufficiently large,
+\begin{align}
+ H^j(A_T,Y_T)&=0 &&(j\le2n),\label{e:nori}\\
+ H^j(A_T,Y_T;R^v f_*\Q)&=0 &&(j+v\le2n)
+                                               \label{e:coeff}
+\end{align}
+for every smooth projective $f:V\to T$. The bound is uniform
+in these smooth base changes. For the second vanishing one can
+apply the first to $V\to S^0$ and use the relative Leray
+splitting for $f$ on the pair. It also holds for the dual
+local system, by a flat polarization.
+
+For $k<2n$ let
+\[
+  E_T:H^k(Y_T)\xrightarrow{\ \sim\ } H^k(A_T)
+                \xrightarrow{\ \mathrm{ev}_t\ } H^k(A)
+\]
+be inverse restriction by \eqref{e:nori} followed by evaluation
+at one $t\in T$. The result is independent of $t$. This map
+is a morphism of mixed Hodge structures and is preserved under
+pullback to another connected smooth base over $S^0$ to which
+\eqref{e:nori} applies.
+
+\begin{lem}\label{l:leray}
+Let $V$ be smooth projective over $T$ of relative dimension
+$a$, with map $p:V\to Y_T$ over $T$. Set $c=n-a\ge0$,
+$i\ge\max(1,a)$, $k=2n-i$ and $u=2a-i=k-2c$.
+If $z\in H^u(V)$ restricts to zero on one fiber of $f$,
+then
+\[
+                            E_T(p_*z)=0.
+\]
+\end{lem}
+\begin{proof}
+The assertion is automatic for $u<0$. Use a relative splitting
+$Rf_*\Q\simeq\bigoplus_v \mathbb V_v[-v]$ with
+$\mathbb V_v=R^vf_*\Q$, by relative hard Lefschetz and
+Deligne's splitting theorem \cite{Deg}. On degree $u$ the
+summand $H^0(T,\mathbb V_u)$ is read off by restriction to
+the fibers. Thus $z$ has only terms
+$z_v\in H^{u-v}(T,\mathbb V_v)$ with $v<u$.
+
+For clarity work in the derived category of rational sheaves
+on $T$. The Gysin map $Rf_*\Q\to Rg_*\Q[2c]$ exists by
+duality, equivalently by the graph and integration. We omit
+twists in this sheaf calculation. Its component from
+$\mathbb V_v[-v]$ is specified by a class
+\[
+ \HHom\big(\mathbb V_v,Rg_*\Q[2c+v]\big)
+                 =H^{2c+v}(Y_T,g^*\mathbb V_v^\vee).
+\]
+In fact the displayed Hom is in the derived category, and the
+equality uses dualizability of a finite-rank local system and
+the projection formula. On cohomology one cups the pullback
+of $z_v$ with this class and contracts the two coefficients.
+Now
+\begin{equation}\label{e:strict}
+             v<u=2a-i\le a,\qquad 2c+2v+1\le 2n-1 .
+\end{equation}
+By \eqref{e:coeff} the specifying class extends to $A_T$.
+Cup the extension with the pullback of $z_v$ and contract.
+This gives an extension of the Gysin image, and it vanishes
+on $A\times\{t\}$ since $u-v>0$. Summing over $v$ gives
+the unique extension of $p_*z$ by \eqref{e:nori}, as required.
+\end{proof}
+
+One could not use \eqref{e:strict} directly for $v=u=a$.
+That part will be lifted by invariant cycles. The lemma will
+only be applied to the ambiguity of such a lift.
+
+\section{Defining the map on supports}\label{s:spread}
+
+\subsection{A common choice of fixed parts}
+
+Choose a countable algebraically closed field $F\subset\C$
+over which $A,H$, the parameter spaces and the universal
+families are defined. Enlarge it to contain fields of
+definition of the following finite list of data. For every
+relevant $k,c$, choose smooth projective sources and maps
+to $A$ giving a spanning set of the Gysin images for
+$N^cH^k(A)$, using \cite[Corollary 8.2.8]{Del}. We can
+use resolutions of supports of codimension $c'\ge c$.
+Only the varieties and maps need be defined over $F$.
+There are countably many proper closed subsets of $S$
+defined over $F$. Take the point $s$ giving $Y$ outside
+their union.
+
+Let $V_s$ be any smooth projective source of dimension $a$
+mapping by $p_s$ to $Y$, with $a\le d<n$. The subscript allows
+a parameter space larger than $S^0$. The equations of the
+source and map, together with the parameter, are defined
+over a finitely generated extension of $F(S)$ in $\C$.
+Taking an integral model over $F$, and shrinking, gives
+\[
+       V\xrightarrow{\ p\ }Y_T\longrightarrow T
+                      \longrightarrow S^0
+\]
+with $f:V\to T$ smooth projective and $T\to S^0$ smooth,
+by generic smoothness in characteristic zero. The given
+complex point of $T$ is generic over $F$ and remains after
+shrinking over $F$. A finite list of objects, maps and
+identities can be treated at once. Any two models for
+the same data admit such a common refinement with dominant
+maps to both bases, by adjoining their coefficients and the
+identifications. We always use the given geometric fiber in
+the comparison.
+
+On $H^u(V_s)$ take the projector $P$ onto the invariants of
+the identity component of the Zariski closure of monodromy.
+Here are the facts justifying this rule.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Under a dominant map of connected smooth algebraic bases
+the fundamental group image has finite index. Indeed use a
+generically finite multisection, restrict to a finite \'etale
+open cover and use surjectivity on fundamental groups from
+a dense open in a smooth variety. Thus the connected
+algebraic monodromy group is unchanged under refinements.
+\item After a finite \'etale base change the fixed part for
+the connected group is the space of monodromy invariants.
+It is a Hodge substructure by the global invariant cycle
+theorem \cite[Corollaries 3.2.17 and 4.1.2]{DelII}. Use
+its orthogonal complement for a flat polarization to
+define $P$. This complement has no trivial quotient, since
+it is self-dual as a monodromy representation and has no
+invariants. This proves independence of the polarization
+and functoriality for equivariant maps. In comparisons take
+a common finite cover on which all the closures are connected.
+In particular the projector is a Hodge map.
+\item The finite \'etale covers needed after choosing a model
+may be taken over $\C$. For instance take the finite index
+subgroup mapping to the identity component and use Riemann
+existence. Compare different covers on a connected component
+of a fiber product through the chosen points. The base still
+maps smoothly to $S^0$.
+\end{enumerate}
+
+\subsection{The rule on smooth sources}
+
+With $u=2a-i$ as above, represent a member of
+$H_i(V_s)(-n)$ by $\alpha\in H^u(V_s)(a-n)$.
+On a finite cover as just described choose
+$\widetilde\alpha\in H^u(V)$ lifting $P\alpha$, by invariant
+cycles. We use the same letters for the families over the
+cover. Define
+\begin{equation}\label{e:rule}
+            \Lift_{i,p_s}(\alpha)=E_T(p_*\widetilde\alpha).
+\end{equation}
+The Tate twist on the domain ensures that the Gysin map
+has weight shift zero with the displayed target. By
+Lemma~\ref{l:leray} this is independent of the choice of
+lift. It is a Hodge map: the composition on total cohomology
+is a mixed Hodge map after twisting, and factors through
+restriction to the invariant part by the lemma and
+strictness. The rule agrees on refinements by smooth base
+change for Gysin maps and naturality of $E_T$. Its pullback
+by $j$ is the ordinary Gysin image of $P\alpha$.
+
+We check that the latter is the full image of $\alpha$.
+When $a<i$, the argument of Lemma~\ref{l:leray} also
+extends the specifying class for $v=u$, since $u<a$.
+On fibers this gives a map from $\mathbb V_u$ to the
+constant system $H^k(A)$ inducing $p_{s*}$ upon restriction.
+It kills the complement of the fixed part. When $a=i$ and
+$i<n$, $k>n$, and the target $H^k(Y)$ is itself a constant
+system by weak Lefschetz and duality. This gives the same
+conclusion.
+
+The exclusion of $d=n$ matters for $i=n$, since the full
+middle cohomology of $Y$ need not come from $A$.
+
+For maps $V_s\xrightarrow{q_s}V'_s\xrightarrow{p'_s}Y$ of
+smooth sources in the dimension range, work on a common
+spread. The pushforward $q_*\widetilde\alpha$ is an allowed
+lift for $q_{s*}\alpha$, by functoriality of $P$ and base
+change. Transitivity gives
+\[
+           \Lift_{i,p'_s q_s}=\Lift_{i,p'_s}\,q_{s*}.
+\]
+For disconnected sources this statement means additivity
+over components. For $\eta$ as in \eqref{e:cap}, cup product
+by $p_s^*j^*\eta$ commutes with fixed part projection since it
+is monodromy equivariant. Use the corresponding class on $V$
+for the lift, and apply the projection formula and the ring
+property of restriction. This proves \eqref{e:cap} on smooth
+sources. We use the cap convention corresponding to left
+multiplication under duality.
+
+\subsection{Passage to singular supports}
+
+For a projective $Z\subset Y$ of dimension at most $d$, we
+descend the rule to $W_{-i}H_i(Z)$. We require compatibility
+with every smooth source of dimension at most $d$ mapping
+to $Z$. Induct on $\dim Z$. Choose a disjoint union of
+projective resolutions $\widetilde Z\to Z$ of its components
+and a lower-dimensional closed subset $B\subset Z$, containing
+no component, off which this map is an isomorphism. Put
+$F_1=\widetilde Z\times_Z B$ with its reduced structure. It
+has dimension less than $\dim Z$. There is a right exact sequence
+\begin{equation}\label{e:des}
+ W_{-i}H_i(F_1)\longrightarrow W_{-i}H_i(\widetilde Z)
+               \oplus W_{-i}H_i(B)
+                    \longrightarrow W_{-i}H_i(Z)\longrightarrow0 .
+\end{equation}
+Indeed use the proper excision sequence of the square
+\cite[Sections 7--8]{Del}, or identify the relative homology
+of the two pairs. The next term $H_{i-1}(F_1)$ has weights
+at least $1-i$. Use strictness for weights. In particular the
+pure part is always generated by smooth sources of dimension
+at most that of the support.
+
+The two maps from $F_1$ occur with opposite signs in
+\eqref{e:des}. On smooth sources mapping to $F_1$ the two
+answers agree by the induction hypothesis on $B$ and
+functoriality for $\widetilde Z$. This gives the descent.
+To check the required compatibility take an irreducible smooth
+source $V_s$ mapping to $Z$. If its image is in $B$, use
+induction. Otherwise resolve the rational lift to
+$\widetilde Z$ on a projective modification $V'_s\to V_s$.
+The modification is surjective on homology by degree one
+and duality. Apply smooth-source compatibility to $V'_s$ and
+push down. This also proves uniqueness, hence compatibility
+with inclusions and enlargements of supports. Passing to the
+direct limit proves the identities in Theorem~\ref{t:transfer},
+apart from the image assertion. In this passage cap product
+is computed by lifting to smooth sources and using the
+projection formula.
+
+\section{The exact image}\label{s:image}
+
+Let $\cI\subset A\times S$ be the full incidence and
+$q:\cI\to A$ the projection. It is a fiber product of
+projective bundles over $A$, since each evaluation is onto.
+In particular $\cI$ is smooth projective. Write $t_a$ for
+the relative hyperplane classes, also pulled back from $S$.
+
+\begin{lem}\label{l:coefficient}
+The constant coefficient $v_0$ in the projective bundle
+expansion of $v\in N^cH^k(\cI)$ belongs to $N^cH^k(A)$.
+\end{lem}
+\begin{proof}
+Use one projective bundle $q_1$ of relative dimension $b$
+at a time. In $v=\sum_{j=0}^b t^j q_1^*v_j$ we have
+$v_b=q_{1*}v\in N^{c-b}$. Subtract $t^b q_1^*v_b$, multiply
+by $t$, and push down to get $v_{b-1}$ in step $c-b+1$.
+Continuing gives $v_j\in N^{c-j}$. Here pullback preserves
+coniveau, multiplication by a divisor raises the lower bound
+by one, and proper pushforward loses at most the relative
+dimension, by functoriality for algebraic correspondences
+\cite{AK}. These assertions with negative lower bounds use
+step zero when necessary.
+\end{proof}
+
+Consider \eqref{e:rule}. The base $T$ there may have larger
+dimension than $S$. Restrict the diagram to a smooth
+multisection finite \'etale of degree $l$ over a dense open
+$U\subset S^0$. Such a multisection is obtained from a
+closed point on the generic fiber, by taking a closure and
+shrinking. The value of $E_T$ is unchanged by this restriction.
+We may rechoose the lift on the new base since the prescribed
+restriction is a global flat section there and
+Lemma~\ref{l:leray} gives independence. In particular choose
+the lift from a smooth projective compactification $\bar V$
+of the new source with an extension $\bar p:\bar V\to\cI$,
+using global invariant cycles. Take a graph closure and
+resolve away from the given smooth open. The original map to
+$\cI_U$ was proper, so the compactification adds no points over
+$U$.
+
+Write $\bar\alpha$ for the lift and let
+\[
+                         v=l^{-1}\bar p_*\bar\alpha .
+\]
+This class has coniveau at least $n-a$ on $\cI$, by dimension.
+On $\cI_U$ it is the normalized trace of the Gysin image.
+The inverse restriction on $A_U$ is likewise the normalized
+trace of the inverse restriction on the finite cover, by base
+change and uniqueness. Evaluation at a point of $U$ thus gives
+the value in \eqref{e:rule}. On the other hand, shrink $U$
+so all $t_a$ vanish over $U$, by avoiding a coordinate
+hyperplane in each factor. Then $v|_{\cI_U}$ is the restriction
+of the constant coefficient $v_0$ pulled back to $A_U$.
+Uniqueness in \eqref{e:nori} yields
+\[
+            \Lift_{i,p_s}(\alpha)=v_0\in N^{n-a}H^k(A)
+                                      \subseteq N^{n-d}H^k(A)
+\]
+by Lemma~\ref{l:coefficient}. This argument also works
+with the complete incidence of a generated vector bundle
+whenever the stated connectivity is available.
+
+For the reverse inclusion take a source $b:B\to A$ from
+the finite list in Section~\ref{s:spread}, a resolution of
+a support of codimension $c'\ge n-d$. If $c'>n$ then
+$k-2c'<0$ and there is nothing to lift. Otherwise
+$B_s=B\times_A Y$ is smooth of dimension $n-c'\le d$ if
+nonempty, by Bertini applied to the pulled-back generated
+systems and the generic choice of $s$. Equivalently its
+total incidence over $B$ is smooth, and generic smoothness
+gives the assertion. For $\beta\in H^{k-2c'}(B)$ the class on
+$B_s$ is invariant and has the specified total lift pulled
+back from $B$. Its pushforward to the total family over a
+dense open is the restriction of $b_*\beta$ from $A$, by
+transverse base change. Thus \eqref{e:rule} recovers $b_*\beta$
+itself. The same computation gives zero if the family is empty.
+The list spans the required step. This proves surjectivity,
+and $j^*\Lift_i=\epsilon$ immediately gives \eqref{e:kernel}.
+\hfill$\square$
+
+\begin{rem}\label{r:nori}
+For $n<k=2p<2n$ take $i=2(n-p)$, and let $Z$ be a
+codimension-$p$ cycle on $A$ included among the data defined
+over $F$. Its restriction with its natural cycle support
+has image $\cl(Z)$ under $\Lift_i$. If that restriction
+becomes zero in homology on \emph{any} closed subset of
+dimension at most $2(n-p)$ containing its support, then
+$\cl(Z)=0$. Conversely any homologically trivial cycle on $Y$
+of dimension $n-p$ is zero in homology on a subset of
+dimension at most $2(n-p)+1$ when this bound is at most $n$,
+by Lemma~\ref{l:fill} below. The test at $2(n-p)$ uses actual
+homology on a subset and requires no presentation by algebraic
+correspondences applied to homologically trivial cycles.
+Compare \cite[Proposition 5.3, Remark 5.4 and Section 6]{Nori}.
+\end{rem}
+
+\section{A test using the kernel on one section}\label{s:test}
+
+Take $\dim A=k\ge3$ and $1\le c\le\lfloor k/2\rfloor$.
+Use the following dimensions in Theorem~\ref{t:transfer}:
+\[
+\begin{array}{c|cccc}
+ &e & n & i & d \\
+\midrule
+ 2c<k  & c   & k-c & k-2c & k-2c\\
+ 2c=k  & c-1 & c+1 & 2    & 1 .
+\end{array}
+\]
+Thus $2n-i=k$ and $n-d=c$. By weak Lefschetz and duality
+$j_*:H^k(Y)\to H^{k+2e}(A)$ is injective, since $k>n$.
+The composite $j_*j^*$ is a nonzero multiple of $H^e$.
+Consequently
+\begin{equation}\label{e:criterion}
+ \Lift_i\big(\ker(\epsilon:\tR_i[d](Y)\to H^k(Y))\big)
+                   =N^cH^k(A)\cap\ker H^e .
+\end{equation}
+In particular the desired inclusion into geometric coniveau
+on the primitive part $\ker H$ in step $c$ is equivalent to
+inclusion of $M^c\cap\ker H$ in the left member. For $2c<k$
+the bound $d=i$ is the last one before allowing every
+homological relation, as quantified in Lemma~\ref{l:fill}.
+For $c=1$ this gives exactly \eqref{e:test}.
+
+In even degree $k=2p$, $c=p\ge2$, the source $\tR_2[1]$
+before twisting is the free rational cycle space on integral
+curves. Indeed top homology on a projective curve has the
+components as basis, and enlargements preserve those classes.
+The kernel of $\epsilon$ consists of homologically trivial
+combinations. Enlarging to $\tR_2[2]$ kills all cycles
+algebraically equivalent to zero. To see this, use a family of
+curves over a connected smooth projective curve. On the image
+of its total space of dimension at most two, the two fiber
+cycles have equal homology classes by capping with the same
+point class of the parameter curve and pushing forward. Sums
+and compactifications of such families suffice for algebraic
+equivalence. Since $2<n=p+1$, compatibility gives a surjection
+\begin{equation}\label{e:griff}
+             \Griff_1(Y)_\Q\twoheadrightarrow
+                    N^pH^{2p}(A)\cap\ker H^{p-1}
+\end{equation}
+on underlying rational spaces. Here $\Griff_1$ denotes
+homologically trivial curves modulo algebraic equivalence.
+Moreover a curve combination obtained by restricting an ambient
+cycle included in the choice of field is sent to its ambient
+cohomology class, when the combination is in the kernel.
+The ordinary Hodge problem on the primitive part asks whether
+the image contains $\Hdg^{2p}(A)\cap\ker H$, with
+$\Hdg^{2p}(A)=M^pH^{2p}(A)$.
+
+\begin{proof}[Proof of Corollary~\ref{c:test}]
+Necessity is immediate from \eqref{e:criterion}. Conversely
+\eqref{e:test} gives $M^1=N^1$ in degree $k$ on every
+$k$-fold. Indeed the complementary summand in the Lefschetz
+decomposition is $H\cdot H^{k-2}(A)$, already supported on
+a divisor. For $k\le2$ use Hodge types and Lefschetz $(1,1)$.
+
+For a smooth projective variety $X$ of dimension greater
+than $k\ge3$ cut it to dimension $k$ as in \eqref{e:section}.
+Restriction is injective in degree $k$ by weak Lefschetz.
+On this section $M^1=N^1$. By Theorem~\ref{t:transfer} with
+$i=k,d=k-1$ the whole $N^1$ there is restricted from $N^1$
+of $X$. Hence $M^1=N^1$ on $X$ in this degree as well.
+Above the middle all classes have at least step one by
+hard Lefschetz.
+
+Finally induct on the degree $k$ for the higher steps, as
+in \cite[Lemma 3]{Hen}. For $c>0$ the entire $M^c$ is in
+$N^1$, so is supported on a common finite union of proper
+closed subsets. Resolve the components and lift this Hodge
+structure through the sum of the Gysin maps by semisimplicity
+of polarizable pure Hodge structures. In a summand of
+codimension $v\ge1$ the lift before the twist lies in
+$M^{c-v}$ in degree $k-2v$. By induction or the convention
+for nonpositive steps it has at least step $c-v$ there.
+The Gysin map supplies the remaining $v$ steps, proving the
+assertion.
+\end{proof}
+
+\begin{rem}
+In \eqref{e:griff} replacing the image by all primitive
+Hodge classes is not automatic from ordinary cohomology of $Y$.
+Indeed $H^{2p}(Y)$ in type $(p,p)$ is already algebraic by
+hard Lefschetz from degree two and Lefschetz $(1,1)$.
+Every primitive class being tested restricts to zero there.
+\end{rem}
+
+\section{The least dimension with a primitive lift}
+
+\begin{lem}\label{l:fill}
+Let $X$ be any smooth connected projective $n$-fold,
+$0\le i< n$, $i+1\le d\le n$. Every closed $Z\subset X$
+of dimension at most $d$ lies in a closed $W\subset X$ of
+dimension at most $d$ with $H_i(W)\to H_i(X)$ an isomorphism.
+In particular $\epsilon:\tR_i[d](X)\to H^{2n-i}(X)$ is an
+isomorphism.
+\end{lem}
+\begin{proof}
+For $d=n$ use $X$. Otherwise take $n-d$ sufficiently ample
+hypersurfaces through $Z$ with intersection $W$ of dimension
+$d$. Indeed a high twist of the ideal sheaf is generated,
+and at each stage one can avoid containing any component of
+dimension greater than $d$. The open $X\setminus W$ is the union
+of $n-d$ smooth affines of dimension $n$, with all nonempty
+intersections also smooth affine, by ampleness. The affine
+cohomological dimension bound and the open cover spectral
+sequence give
+\[
+                    H^j(X\setminus W)=0
+                              \qquad(j>2n-d-1).
+\]
+By duality $H_j(X,W)=0$ for $j\le d$. This proves the
+assertion by the exact sequence, including when $W$ is singular.
+It applies to any lift of a class mapping to zero, and
+surjectivity on pure parts follows by strictness for weights.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:least}]
+The cap product with $h^{n-m+1}$ has target in homological
+degree $m-2$. For $m\le1$ the relation holds for degree
+reasons. Otherwise take an ordinary support and a lift in
+homology. Enlarge the support by Lemma~\ref{l:fill} with
+$i=m-2$ and $d=\max\{\sigma(u),m-1\}$. The capped lift
+vanishes in $Y$, hence already on the enlarged support.
+This proves the universal upper bound.
+
+For the lower bound it suffices to exclude
+$\sigma_h(u)\le m-2$. The case $m=2$ is impossible by
+dimension. Assume $m\ge3$ and take a lift on $Z$ of dimension
+at most $m-2$. We may require the lift to have lowest weight.
+Indeed the cap kernel on $H_{2n-m}(Z)$ is a mixed Hodge
+substructure by the algebraicity of $h$, with the usual
+twist on the target. Its map to the pure $H_{2n-m}(Y)$
+is strict for weights. Hence a lift in its lowest weight
+part exists.
+
+Write $x$ for the resulting member of $\tR_{2n-m}[m-2](Y)$.
+By Theorem~\ref{t:transfer}, with $\eta=H^{n-m+1}$,
+\[
+          j^*\Lift_{2n-m}(x)=u,\qquad
+          H^{n-m+1}\Lift_{2n-m}(x)
+                      =\Lift_{m-2}(h^{n-m+1}\cap x)=0.
+\]
+But multiplication by $H^{n-m+1}$ on $H^m(A)$ is injective
+by hard Lefschetz since $\dim A=n+e\ge n+1$. This
+contradicts $u\ne0$.
+\end{proof}
+
+\begin{cor}\label{c:curve}
+Suppose $n=2t\ge4$. A nonzero primitive Hodge class on $Y$
+cannot have a cycle lift $\gamma$ with $h\gamma$ algebraically
+equivalent to zero. In fact for \emph{every} cycle lift, the
+hyperplane section of the cycle gives a nonzero homology class
+on every closed subset of dimension at most $2t-2$ containing
+that section.
+\end{cor}
+\begin{proof}
+If the section vanished on such a subset, adjoin the support
+of $\gamma$ of dimension $t\le2t-2$. This would give the
+excluded cap relation. Algebraic triviality would give such
+a subset of dimension at most $t$ by the family argument
+used before \eqref{e:griff}, now for $(t-1)$-cycles.
+\end{proof}
+
+\section{Sharpness with many powers}\label{s:powers}
+
+We first give a finite range statement for a fixed ambient
+variety, with an elementary check that the intersection form
+has both signs.
+
+\begin{prop}\label{p:powers}
+Let $A$ be smooth projective of dimension $n+1$ for positive
+even $n$, with cohomology spanned by algebraic cycles. Given
+$b\ge1$, a very general smooth $Y\in|lH|$ for $l$ sufficiently
+large satisfies $\GHC$ on $Y^j$ for all $1\le j\le b$.
+\end{prop}
+\begin{proof}
+By weak and hard Lefschetz all cohomology of $Y$ except the
+vanishing space $V\subset H^n(Y)$ is ambient, hence algebraic.
+The projector onto this complement is algebraic by taking
+dual ambient cycle bases. Thus the inverse tensor for the
+intersection pairing on $V$ is represented by the diagonal
+minus the ambient terms. We may take
+\[
+                h^{n,0}(V)>b,\qquad \dim V>2b+2,
+\]
+by adjunction, Serre vanishing and the Hilbert polynomial.
+
+Here are details for the monodromy. The vanishing cycles of
+a Lefschetz pencil span $V$ and are conjugate up to sign in
+the full system. Picard--Lefschetz gives absolute irreducibility:
+a nonzero invariant subspace pairs nontrivially with some
+vanishing cycle and hence contains it by reflection. Deligne's
+reflection lemma \cite[Section 4.4]{WeilII} gives full
+orthogonal Zariski closure unless the group is finite.
+The latter would imply definiteness, by averaging a positive
+definite form and applying Schur's lemma.
+
+Put $D=\int_A H^{n+1}$. The top Chern class formula and the
+signature theorem give, as $l$ tends to infinity,
+\[
+ \begin{aligned}
+   \chi(Y)&=\int_A c(TA)\frac{lH}{1+lH}
+                        =Dl^{n+1}+O(l^n),\\
+   \mathrm{sign}(Y)&=\int_A L(TA)\tanh(lH)
+                  =D[z^{n+1}]\tanh(z)\,l^{n+1}+O(l^n).
+ \end{aligned}
+\]
+Only the top components are integrated and $L$ is the
+Hirzebruch class. If $\tanh z=\sum_{m\ge0}(-1)^m a_m z^{2m+1}$,
+then $a_0=1$ and $(2m+1)a_m=\sum_{i+j=m-1}a_i a_j$ for
+$m\ge1$. Hence $0<a_m<1$ for $m\ge1$. The ambient terms
+have bounded dimension. Thus on $V$ the absolute signature
+is strictly smaller than the rank for large $l$, as required.
+
+At a very general point every rational Hodge substructure
+of $V^{\otimes j}$ is stable under $\SO(V)$ for $j\le b$.
+Indeed its orthogonal Hodge projector for a polarization is
+a Hodge tensor. By algebraicity of Hodge loci \cite{CDK},
+at a very general point any such rational tensor remains
+of type $(0,0)$ on analytic continuation. The orbit is
+finite: it has bounded denominators in the integral local
+system and fixed norm in the positive definite form on the
+real $(0,0)$ part. The connected algebraic monodromy
+therefore fixes the projector. The same applies after
+passing to substructures and Tate twists.
+
+We give the tensor argument to make the power range precise.
+Let $U_j\subset V^{\otimes j}$ be the common kernel of all
+two-slot contractions. Over $\C$ this is spanned by
+\begin{equation}\label{e:null}
+                v_1\otimes\cdots\otimes v_j,\qquad
+                (v_a,v_c)=0\quad\text{for all }a,c .
+\end{equation}
+Indeed the Gram equations cut out a reduced irreducible
+complete intersection in $V_\C^j$. The independent locus
+is an $\SO$-orbit by Witt extension and the unused orthogonal
+directions, and its Gram differential is surjective by
+pairing with a dual frame. Every tuple in the zero set is
+a limit of independent tuples in a common totally isotropic
+$j$-plane since $2j<\dim V$. Thus the height is the number
+of equations and the complete intersection is generically
+reduced, hence reduced by unmixedness. A multilinear form
+vanishing on all the tuples belongs to the Gram ideal. In
+multidegree $(1,\ldots,1)$ it is a sum of off-diagonal
+pairings times forms on the remaining slots. Taking
+annihilators proves \eqref{e:null}.
+
+The space $V^{n,0}$ is totally isotropic of dimension at least
+$j$, so the $\SO(V_\C)$-translates of
+$(V^{n,0})^{\otimes j}$ span $U_{j,\C}$. Thus any nonzero
+rational sub-Hodge structure of $U_j$ has nonzero $(nj,0)$
+part. Otherwise its invariant orthogonal complement in $U_j$
+would contain that entire generating space. In particular
+$M^1 U_j=0$.
+
+For completeness the complementary tensors are generated
+by insertions of the inverse pairing into two slots of
+$V^{\otimes(j-2)}$. They form the orthogonal complement of
+the common contraction kernel for the product pairing,
+and the latter is nondegenerate on $U_j$ by polarization.
+Induction expresses the tensor power as a sum of images of
+$U_{j-2r}(-nr)$ by $r$ insertions, with $U_0=\Q$. The images
+have geometric step at least $nr$ since the inverse pairing
+is algebraic of codimension $n$ on $Y^2$. A nonzero sub-Hodge
+structure in any one of these terms has smallest index $nr$.
+Tensoring with ambient algebraic factors adds their
+codimensions to both bounds. By a Hodge splitting of the
+surjection from the direct sum, $M^c$ in every degree on
+the product is supplied by the terms having the resulting
+bound at least $c$. This proves $\GHC$ in the asserted range.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:example}]
+Take $A$ to be the blowup of $\PP^{2t+1}$ in $a$ pairwise
+disjoint $(t-1)$-planes. General such planes are disjoint by
+dimension. The variety $A$ is simply connected: removal of
+the centers does not change the fundamental group of projective
+space, and the complement of the exceptional divisors
+surjects on the fundamental group of the blowup. Its
+cohomology is algebraic by the blowup formula. Take any
+very ample class $H$ and a very general $Y\in|lH|$ with
+$l$ large enough for Theorem~\ref{t:transfer} and
+Proposition~\ref{p:powers}. Thus $Y$ is simply connected
+by Lefschetz and satisfies the required assertions on powers.
+
+All its degree-$2t$ Hodge classes come from $A$, since
+$M^1 V=0$ in the preceding proof. By weak Lefschetz $j^*$
+is injective here, and $j_*$ is injective above the middle.
+For $w\in H^{2t}(A)$ the class $j^*w$ is therefore primitive
+if and only if $j_*(h\,j^*w)=l H^2w=0$. By hard Lefschetz
+the dimension is $b_{2t}(A)-b_{2t-2}(A)$. The generating
+polynomial of even Betti numbers in codimension grading is
+\[
+        \sum_{r=0}^{2t+1}z^r+
+            a\left(\sum_{r=1}^{t+1}z^r\right)
+                 \left(\sum_{s=0}^{t-1}z^s\right).
+\]
+The two coefficients are $1+at$ and $1+a(t-1)$, as needed.
+Every nonzero primitive Hodge class on
+$Y$ has $\sigma=t$ by $\GHC$ in degree $2t$ and dimension
+of supports. Theorem~\ref{t:least} gives $\sigma_h=2t-1$.
+
+For the last assertion embed $Y$ by a sufficiently high
+multiple of $h$ in $\PP^N$, $N\ge4t+2$, and take $r=N+1$
+quadrics $q_a$ cutting it out scheme-theoretically. The
+multiple does not change the cap kernel. Recall from
+\cite[Sections 2--5]{Cubic} the variety
+\[
+       W=\left\{\sum_{a=1}^r y_a q_a(x)=0\right\}
+                        \subset\PP^{N+r},\qquad L=\{x=0\}.
+\]
+It is a rational factorial terminal cubic. In degree
+$2t+2r$ the kernel of cap product with $[W]$ is
+$H^{2t}(Y)_{\prim}(-r)$. In this kernel, support of dimension
+at most $d$ disjoint from $L$ is equivalent to a lift on a
+closed subset of $Y$ of dimension at most $d$ with zero cap
+product by $h$. Indeed the computation in that reference
+uses projection off $L$ and the boundary on cohomology with
+supports, equal in Thom coordinates to multiplication by
+$3h$ followed by an injective boundary. On a smooth model
+the coniveau step $r+c$ corresponds to step $c$ on $Y$.
+Consequently the classes above attain the smooth-model
+step $r+t$, yet none of the nonzero ones admits support
+of dimension $2t-2$ or less off $L$. Dimension $2t-1$
+suffices.
+\end{proof}
+
+\begin{ex}
+For a product version take $A=B\times(\PP^1)^{2t-1}$ with
+$B$ the blowup of the plane in $a$ points. Write
+$H=H_B+\sum x_j$, the sum of a very ample class on $B$
+and the point classes on the line factors. The same argument
+gives primitive Hodge rank $C_{t+1}+(a-1)C_t$, where
+$C_s=\binom{2s}{s}/(s+1)$. Indeed the polynomial is now
+$(1+z)^{2t+1}+(a-1)z(1+z)^{2t-1}$. An explicit subspace of
+rank $a$ is given before restriction by
+\[
+          w\prod_{j=1}^{t-1}(x_{2j-1}-x_{2j}),\qquad
+                w\in H_B^\perp\subset H^2(B).
+\]
+Multiplication by $H$ leaves just the factor $x_{2t-1}$
+multiplying this expression, so a second multiplication gives
+zero.
+\end{ex}
+
+\paragraph{Scope.}
+The examples allow an arbitrary prescribed finite power
+bound, with degree depending on that bound. In the related
+construction by products of Ceresa cycles \cite{Lift} the
+gap is one dimension and $\GHC$ holds on all powers of a
+single example. Here the gap in dimensions is maximal in
+the middle degree. Neither kind of gap gives a counterexample
+to $\GHC$, which does not impose a relation on the support.
+
+\paragraph{Finite checks.}
+The companion \texttt{check\_support.py} checks the degree
+ranges for the coefficient extension, the primitive cutoffs,
+the test dimensions and the signature estimate. It also
+computes primitive ranks in examples using the ambient
+cohomology ring. The geometric arguments are in the proof.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{Deg} P. Deligne, \emph{Th\'eor\`eme de Lefschetz et
+crit\`eres de d\'eg\'en\'erescence de suites spectrales},
+Publ. Math. IH\'ES 35 (1968), 107--126.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{WeilII} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252,
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Sections 4.2 and 4.4}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Hen} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Nori} M. V. Nori, \emph{Algebraic cycles and Hodge
+theoretic connectivity}, Invent. Math. 111 (1993), 349--373.
+\doilink{10.1007/BF01231292}.
+\bibitem{Cubic} \emph{Testing geometric coniveau on terminal
+cubic hypersurfaces}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/blob/e9674850939c0e54c4017bcd4acd411cfe19e090/papers/ghc-cubic-test/main.tex}
+{29 December 2026}, Sections 1--7.
+\bibitem{Lift} \emph{Primitive lifts, algebraic equivalence
+and supports on cubics}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/blob/b91b514819f171c5ce7dcb267b8dd0b378b7af2d/papers/ghc-primitive-lifts/main.tex}
+{30 December 2026}, Theorem 1.1.
+\end{thebibliography}
+\end{document}
