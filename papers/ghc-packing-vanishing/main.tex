@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Rational vanishing for packing complexes and a bound for Koszul homology},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Packing complexes and Koszul homology}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Rational vanishing for packing complexes\\[4pt]and a bound for Koszul homology}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+We apply the graph-link form of Garland's method to
+packing complexes. In a polynomial ring in any number
+of variables over a field of characteristic zero, the
+$p$-th Koszul homology on all monomials of degree $d\ge2$
+vanishes in degree $dp+r$ when $r\ge d$ and
+$r(r-1)>p\,d(d-1)$. Thus the excess over $dp$ is
+$O_d(\sqrt p)$. For $d=2$ equality in the quadratic
+test can give nonvanishing. We give multigraded and
+mixed-generator versions and a dual bound for systems
+that become complete in a specified degree after
+linear restriction. The latter applies to the absolute
+forms of hypersurface families, with no smoothness
+assumption on the equations.
+\end{abstract}
+
+\section{Rational homology at small excess}
+
+Fix positive integers $d_1,\ldots,d_s$ and disjoint sets
+of cardinalities $N_1,\ldots,N_s$. A vertex of the
+packing complex is a tuple of subsets of respective sizes
+$d_i$. A collection of vertices is a face if in each
+coordinate its subsets are pairwise disjoint. Denote this
+simplicial complex by $\Delta$. For $p\ge1$ put
+\[
+             r_i=N_i-pd_i,\qquad
+             D=\prod_i\binom{r_i}{d_i}.
+\]
+When $r_i\ge d_i$ for all $i$ define
+\begin{equation}\label{e:beta}
+ \beta=\max\left(\{0\}\ \cup\
+ \left\{\frac{d_i(d_i-1)}{r_i(r_i-1)}:d_i\ge2\right\}
+ \ \cup\
+ \left\{\frac{d_id_j}{r_i r_j}:i<j\right\}\right).
+\end{equation}
+
+\begin{thm}\label{t:pack}
+Suppose $r_i\ge d_i$ for all $i$. On the real reduced
+chains in dimension $p-1$, with one orientation of
+each face orthonormal, the total Laplacian has all
+eigenvalues at least $D(1-p\beta)$. Consequently
+\[
+              p\beta<1\quad\Longrightarrow\quad
+                  \widetilde H_{p-1}(\Delta,\Q)=0 .
+\]
+\end{thm}
+
+For the complete $d$-uniform matching complex this is
+$r(r-1)>p\,d(d-1)$, $r=N-pd\ge d$, if $d\ge2$.
+For a rectangular chessboard with row and column counts
+$p+r_1,p+r_2$ it is $r_1 r_2>p$ for positive $r_i$.
+The classic integral connectivity result quoted in
+\cite[Theorem 2.2]{Rai} has the sufficient inequalities
+$r_i\ge p+d_i$ simultaneously. The rational bound above
+uses the spectrum and has a different range. No assertion
+about torsion is made.
+
+The link calculation is a direct application of
+Garland's principle. See \cite[Theorem 1.1 and
+Corollary 1.2]{Lew} for the general result with the
+usual weighted conventions. We give the unweighted
+calculation to fix the constants, including at $p=1$.
+For the exact rational representations on graph
+matchings and chessboards see the discussion of Bouc,
+Friedman--Hanlon and Dong--Wachs in \cite[Section 1]{Rai}.
+The connection with Koszul homology is due to the
+semigroup and packing complex description of syzygies
+\cite[Theorem 2.1]{Rai}. No priority is claimed for
+the spectral test.
+
+\section{The local spectral calculation}
+
+For $d\le r$ let $A_{d,r}$ be the disjointness matrix
+of the $d$-element subsets of a set of size $d+r$.
+The eigenvalues on the constants and the possible
+eigenvalues on their orthogonal complement are
+\begin{equation}\label{e:kg}
+       \binom{r}{d},\qquad
+         (-1)^j\binom{r-j}{d-j}\quad(1\le j\le d),
+\end{equation}
+respectively. Indeed, for a $j$-set $E$ let $f_E$ be
+the function testing containment of $E$ in a vertex.
+The spans $V_j$ of the functions of each size increase
+from the constants to all functions, by summing over
+one-element extensions. A direct count and
+inclusion--exclusion give
+\[
+   A_{d,r}f_E=\binom{r-j}{d-j}
+                \sum_{B\subseteq E}(-1)^{|B|} f_B .
+\]
+This is the indicated scalar on $V_j/V_{j-1}$, hence
+also on $V_j\cap V_{j-1}^\perp$ by symmetry.
+
+Fix a face $B$ with $p-1$ vertices, allowing the empty
+face. The available sets have sizes $d_i+r_i$.
+The graph of disjoint pairs in the link of $B$ has matrix
+$A_B=\bigotimes_i A_{d_i,r_i}$ and degree $D$. Write
+$J_B$ for the all-ones matrix on the link vertices.
+We have
+\begin{equation}\label{e:lower}
+                         J_B-A_B\ \ge\ -D\beta\,\id
+\end{equation}
+as quadratic forms. On the constants the left side
+is nonnegative. On a nonconstant tensor eigenvector
+the term from $J_B$ is zero. A positive eigenvalue
+of $A_B$ there must use a positive even sum of indices
+in \eqref{e:kg}. Its ratio to $D$ is a product of factors
+\[
+        \frac{d_i}{r_i}
+        \frac{d_i-1}{r_i-1}\cdots
+        \frac{d_i-j_i+1}{r_i-j_i+1}.
+\]
+Either two first factors from distinct coordinates occur,
+or the first two factors of a single coordinate do.
+Every remaining factor is at most one. This proves
+\eqref{e:lower}, including the case of a disconnected
+link graph.
+
+\begin{proof}[Proof of Theorem~\ref{t:pack}]
+Write $\partial_p$ for deletion on oriented $p$-vertex
+faces. For a chain $z$ on such faces let $z_B$ be the
+vector with values $z(v,B)$ on the vertices of the link,
+using an arbitrary fixed ordering of $B$ and writing the
+new vertex first. Then
+\begin{align}
+ \|\partial_p z\|^2+\|\partial_{p+1}^*z\|^2
+       &=D\|z\|^2+
+           \sum_B\langle z_B,(J_B-A_B)z_B\rangle ,
+                                                  \label{e:lap}\\
+ \sum_B \|z_B\|^2&=p\|z\|^2.                       \label{e:mass}
+\end{align}
+In fact $\partial_p$ gives the squares of the sums
+over each link. In the upper term each face occurs in
+$D$ extensions. Two distinct facets of the same extension
+are obtained by deleting respectively the first and
+second vertices in the ordering $(v,w,B)$. Their cross
+term is negative with the stated orientation convention.
+These are exactly the ordered edges counted by $A_B$.
+This proves \eqref{e:lap}. Counting the possible deleted
+vertices gives \eqref{e:mass}.
+
+Combining the two identities with \eqref{e:lower} proves
+the claimed bound. If the lower bound is positive, no
+nonzero cycle is orthogonal to the boundaries. This
+gives vanishing over $\R$ and hence over $\Q$ by extension
+of scalars.
+\end{proof}
+
+\begin{rem}
+For $d=2$ and $r\ge2$ take $p=\binom r2$ and $N=r^2$.
+Bouc's formula, in the form
+\cite[formula (14)]{SW}, contains the Specht representation
+of the square partition with $r$ rows of length $r$.
+It is self-conjugate of Durfee size $r=N-2p$. Thus the
+rational homology can be nonzero at the equality
+$r(r-1)=2p$. At the smallest example the complex on
+four labels is three disjoint edges.
+\end{rem}
+
+\section{Koszul homology}
+
+Use characteristic zero. In a polynomial ring $R$ with
+variables in $s$ groups, let $\mathcal M$ be the list
+of all monomials with multidegree $\mathbf d=(d_i)$.
+Write $K$ for the Koszul complex on this list, grading
+each exterior generator by the degree of its equation.
+
+\begin{cor}\label{c:kos}
+Under the inequalities of Theorem~\ref{t:pack}, with
+$p\beta<1$, one has
+\[
+                     H_p(K)_{\mathbf N}=0 .
+\]
+\end{cor}
+\begin{proof}
+We give a direct polarization argument for this direction
+of the packing correspondence. The equality of ranks
+of integer matrices over characteristic zero fields
+allows us to work over $\Q$. Decompose the complex
+further by individual variable degrees. In such a strand
+color $N_i$ distinct labels in the $i$-th set by the
+variables in that group, with multiplicities given by
+the strand. Take coinvariants of the oriented packing
+chains by the product of groups permuting labels of the
+same color.
+
+A vertex gives a monomial by multiplying its colors.
+An oriented list of vertices gives a wedge of these
+monomials with coefficient the product of the unused
+colors. The boundary then acts by Koszul deletion and
+multiplication. This identifies the coinvariants with
+the strand, with the empty face at Koszul index zero.
+Indeed the color counts in each vertex and on unused
+labels determine the orbit of an ordered list. An orbit
+with a repeated monomial has an orientation-reversing
+symmetry and gives zero, while a list of distinct
+monomials has no such symmetry. Every allowed wedge
+is obtained by distributing labels of each color.
+Coinvariants are exact by averaging. The assertion follows
+from Theorem~\ref{t:pack}.
+\end{proof}
+
+In one group write $\mm$ for the homogeneous maximal
+ideal and $K(\mm^d)$ for the complex on all its monomial
+generators in degree $d\ge2$. For $p\ge0$ put
+\begin{align}
+   Q_d(p)&=\max\left\{d-1,
+        \left\lfloor\frac{1+\sqrt{1+4p\,d(d-1)}}2\right\rfloor
+                         \right\},\nonumber\\
+   L_d(p)&=\min\{Q_d(p),\ p+d-1-\mathbf 1_{p\ge d}\}.
+                                                        \label{e:L}
+\end{align}
+Both functions are nondecreasing. The largest nonzero
+degree of a module is denoted by $\en$, with value
+$-\infty$ for the zero module.
+
+\begin{cor}\label{c:power}
+For all $p\ge0$,
+\[
+               \en H_p(K(\mm^d))\le pd+L_d(p).
+\]
+\end{cor}
+\begin{proof}
+For $p=0$ the end is $d-1$. For $p>0$ the bound
+$pd+Q_d(p)$ follows from Corollary~\ref{c:kos}.
+The other bound is \cite[Corollary 3.7]{BCR}.
+\end{proof}
+
+\begin{lem}\label{l:mixed}
+Let $f_1,\ldots,f_u$ be homogeneous equations of positive
+degrees $e_i\le d$ in $R$, allowing the zero form with an
+assigned degree, and suppose $(f_1,\ldots,f_u)\supseteq\mm^d$.
+Then
+\begin{equation}\label{e:mixed}
+                  \en H_p(K(f))\le pd+L_d(p).
+\end{equation}
+\end{lem}
+\begin{proof}
+Adjoin all degree $d$ monomials to the list. By homogeneous
+elementary column changes they can then be replaced by
+zeros, showing that $H_p(K(f))$ is a graded summand of
+the enlarged homology. On the other hand, start with
+the monomials and adjoin the $f_i$ one at a time.
+The cone sequence for an equation of degree $b\le d$
+bounds the new end by the maximum of the old end in
+index $p$ and that in index $p-1$ plus $b$. Use
+Corollary~\ref{c:power} and monotonicity.
+\end{proof}
+
+The numerical bound $Q_d$ alone, without using the
+second term in \eqref{e:L}, is enough for the
+square-root asymptotics. Characteristic zero is used
+in the packing calculation, and also in the sharper
+part of the comparison bound from \cite{BCR}. In
+particular the estimate is not a claim of integral
+connectivity for matching complexes.
+
+\section{Specialization and the opposite degree}\label{s:spec}
+
+Return to an arbitrary homogeneous list $f$ of length $u$
+in $S=\C[x_1,\ldots,x_v]$ with positive assigned degrees
+$e_i\le d$. Set $\Sigma=\sum_i e_i$. The next estimate
+is useful even if the original ideal has many base points.
+
+\begin{thm}\label{t:spec}
+Suppose restriction to a linear subspace in $g$ variables,
+$1\le g\le v$, makes $(f)$ contain the full degree $d$
+piece of the smaller polynomial ring. For any $j\ge0$
+write $p=u-g-j$. Then
+\begin{align}
+ p<0 &\quad\Longrightarrow\quad H_j(K(f))=0,\nonumber\\
+ p\ge0,\quad \Sigma-g-b>pd+L_d(p)
+    &\quad\Longrightarrow\quad H_j(K(f))_b=0 .
+                                                        \label{e:opp}
+\end{align}
+In particular one may take $g=v-t$ if $0\le t<v$ and
+$\dim (S/(f))_d<\binom{d+t}{d}$.
+\end{thm}
+
+\begin{proof}
+Choose coordinates $x,z$ adapted to the restriction,
+with $g$ retained variables $x$. Replace all equations
+by $f_i(x,\lambda z)$. In each degree the Koszul
+complex is a finite complex of vector spaces of fixed
+dimensions with polynomial matrices, so homology
+dimensions are upper semicontinuous. All nonzero
+parameters are equivalent by a change of coordinates.
+At $\lambda=0$ the complex is the extension by the
+variables $z$ of a Koszul complex $K'$ over $R=\C[x]$.
+
+For clarity we recall the duality in the finite-length
+case, cf.\ \cite[Proposition 4.4]{BCR} for the full
+monomial system. With the assigned degrees here,
+\begin{equation}\label{e:opp2}
+       H_j(K')_l^\vee\simeq H_{u-g-j}(K')_{\Sigma-g-l},
+\end{equation}
+up to the choice of orientation of the free generators.
+Every homology module of $K'$ has finite length, since
+it is annihilated by the list. Its Ext into $R(-g)$
+is concentrated at index $g$ and gives the graded
+vector space dual there. This is graded local duality,
+or follows for the dimension formula by filtering
+through shifted copies of the residue field and using
+the Koszul resolution on the variables. Thus the
+cohomology at index $g+j$ of
+$\HOM_R(K',R(-g))$ is the graded dual of $H_j(K')$
+by the hyper-Ext spectral sequence. Self-duality of
+the free Koszul complex identifies it with
+$H_{u-g-j}(K')(\Sigma-g)$, giving \eqref{e:opp2}.
+The argument works unchanged for zero entries.
+
+For every $l\le b$ the right side of \eqref{e:opp2}
+is zero under the indicated hypotheses, by
+Lemma~\ref{l:mixed} or the negative index. This proves
+the desired vanishing in degree $b$ after adjoining $z$,
+and then for the original list by semicontinuity.
+
+The last assertion is the Eakin--Sathaye form of
+hyperplane restriction \cite{Cav}. Indeed if $t$
+general linear cuts leave a nonzero quotient in degree
+$d$, take $d+t$ general linear forms. Each product on
+a $d$-subset is nonzero modulo the ideal and the
+complementary cuts. This follows since products span
+and nonvanishing is open on the constant rank locus.
+All these conditions can be met simultaneously. All
+other products vanish modulo the same cuts, so the
+$\binom{d+t}{d}$ products are independent in the given
+degree, a contradiction.
+\end{proof}
+
+\begin{cor}\label{c:abs}
+Use $v=n+1$, $d\ge3$, and a list of $v$ equations of
+degree $d-1$ and $h$ equations of degree $d$.
+Assume the last codimension inequality in
+Theorem~\ref{t:spec}. Let $P,Q\ge0$, put $s=n-1-P-Q$,
+and consider the Koszul homology with index and degree
+\[
+             j=h+s,\qquad b=v(d-1)+(h-P-1)d.
+\]
+It vanishes if $t<s$, or if $t\ge s$ and
+\begin{equation}\label{e:absolute}
+       (P+1)d-v+t>d(t-s)+L_d(t-s).
+\end{equation}
+Here negative indices have zero homology.
+\end{cor}
+\begin{proof}
+Use $p=t-s$ and $\Sigma-g-b=(P+1)d-v+t$.
+\end{proof}
+
+The degrees in Corollary~\ref{c:abs} are those of
+the absolute differential forms in bidegree $(P,Q)$
+on a family of hypersurfaces in $\PP^n$. In that
+application the first $v$ equations are the partials
+of the homogeneous equation. They are specialized
+\emph{after} differentiation. For example a derivative
+normal to the linear subspace need not vanish on it,
+and all $v$ Koszul positions must be retained.
+The next observation gives a different use of the
+same estimate.
+
+\section{Hilbert functions and checks}
+
+Write $J^\sat$ for saturation by the homogeneous maximal
+ideal of $S$. The coefficient $d-1$ in the following
+inequality is useful when testing a fixed small degree.
+
+\begin{prop}\label{p:tors}
+Suppose $J$ is generated in degrees at most $d\ge2$
+with finite or empty projective base. Let $J\subseteq I$
+and suppose $(J^\sat)_b\not\subseteq I_b$. For an
+integer $0\le t<v$ one has
+\[
+      b> t(d-1)+L_d(t)\quad\Longrightarrow\quad
+                  \dim(S/I)_d\ge\binom{d+t}{d}.
+\]
+\end{prop}
+\begin{proof}
+Assume otherwise. Adjoin a basis of $I_d$ to generators
+of $J$ of degrees at most $d$, calling the resulting list
+$f$. The saturation torsion of $S/(f)$ is nonzero in
+degree $b$ since $(f)\subseteq I$. Take a nonzero class
+in its highest degree, say $b'\ge b$. It is killed by
+every linear form. For $t=0$ the degree $d$ quotient
+is already zero under the contrary hypothesis, impossible
+since $b>d-1$.
+
+For $t>0$ cut by $t$ general linear forms, killing degree
+$d$ by hyperplane restriction. At the first cut, the
+short exact sequence of Koszul complexes for multiplication
+by a linear form and reduction gives a class in index
+one, degree $b'+1$, mapping to the chosen class by the
+connecting map. All homology after that cut has finite
+length, since the general hyperplane misses the finite
+base. Take a highest class again in this index and continue.
+This produces nonzero index $t$ homology of the restricted
+list in degree at least $b+t$. This is impossible by
+Lemma~\ref{l:mixed}. Compare the lifting argument in
+\cite[Lemma 2.1]{Cut}, where the end estimate used
+for a list of these degrees gives $b\le td+d-1$
+under the contrary hypothesis.
+\end{proof}
+
+For $d=3$ the elementary comparison is
+\[
+\begin{array}{rrrrr}
+ \toprule
+ t& L_3(t)&3t+2&2t+L_3(t)&\binom{3+t}3\\
+ \midrule
+ 10&8&32&28&286\\
+ 100&25&302&225&176851\\
+ 1000&77&3002&2077&167668501\\
+ 10000&245&30002&20245&166766685001\\
+ \bottomrule
+\end{array}
+\]
+Here the two middle bounds on $b$ are necessary when
+the Hilbert function is strictly smaller than the last
+entry. The powers of monomials generating an ideal
+containing a regular sequence also enter the
+Eisenbud--Green--Harris conjecture \cite{EGH}.
+The proposition is only a bound in a tested degree.
+
+\paragraph{Checks and application.}
+The file \texttt{check\_packing.py} tests both signs
+in the Laplacian formula by enumerating oriented
+facets, checks rational Betti numbers in small cases
+by exact elimination, and tests the graded duality and
+the end estimate on mixed lists. It also verifies the
+table. The application to cylinders for the corrected
+generalized Hodge conjecture uses the opposite-degree
+bound in Corollary~\ref{c:abs}. The calculation here
+is entirely about complexes of vector spaces and
+graded modules.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Cut} \emph{Koszul homology, large Hodge loci and the
+linear span of cycles}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/f003bd97b51ba1d39a1ecbf217cd196726c73bf3/papers/ghc-koszul-sections}{30 December 2026}.
+\bibitem{BCR} W. Bruns, A. Conca and T. R\"omer,
+\emph{Koszul homology and syzygies of Veronese subalgebras},
+Corollary 3.7 and Proposition 4.4. \arx{0902.2431}.
+\bibitem{Cav} G. Caviglia, \emph{A theorem of Eakin and
+Sathaye and Green's hyperplane restriction theorem}.
+\arx{math/0510397}.
+\bibitem{EGH} G. Caviglia, A. De Stefani and E. Sbarra,
+\emph{The Eisenbud--Green--Harris conjecture}.
+\arx{2106.14759}.
+\bibitem{Lew} A. Lew, \emph{An eigenvalue interlacing
+approach to Garland's method}. \arx{2508.17279}.
+\bibitem{Rai} C. Raicu, \emph{Representation stability for
+syzygies of line bundles on Segre--Veronese varieties},
+Sections 1 and 2. \arx{1209.1183}.
+See also D. B. Karaguezian, V. Reiner and M. L. Wachs,
+\emph{Matching complexes, bounded degree graph complexes,
+and weight spaces of $\mathrm{GL}_n$-complexes},
+J. Algebra 239 (2001), 77--92.
+\doilink{10.1006/jabr.2000.8654}.
+\bibitem{SW} J. Shareshian and M. L. Wachs,
+\emph{Top homology of hypergraph matching complexes,
+$p$-cycle complexes and Quillen complexes of symmetric
+groups}. \arx{0808.3114}.
+\end{thebibliography}
+\end{document}
