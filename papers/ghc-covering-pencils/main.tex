@@ -1,0 +1,742 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=25mm,vmargin=23mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A sharp degree bound for covering pencils in Hodge support},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Covering pencils and Hodge support}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\rs}[2]{\href{https://rstation.ai/problems/hodge_conjecture/papers/#1/v#2}{rStation #1, v#2}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}A sharp degree bound for covering pencils\\[4pt]in Hodge support}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+Consider two four-point characters with complementary
+Hodge signatures. One way of lowering their tensor with a CM
+line to degree one is to sweep the two base lines by curves
+on which the required character cohomology is entirely
+holomorphic at prescribed embeddings. We show that both
+projection degrees of such a curve are at most three, with
+degree one forced outside an Eisenstein case. The bound is
+sharp. Quadratic pencils give mixed support in unbounded conductors,
+including complementary families of abelian sixfolds over
+the ninth cyclotomic field. A separate application rules out
+all such sweeping curves for a remaining pair of K3 types
+over the same real quadratic field. This obstruction concerns
+the construction, not the generalized Hodge conjecture.
+\end{abstract}
+
+\section{The test and the results}
+
+We work over $\C$ with rational cohomology. We use the corrected
+generalized Hodge conjecture in the form
+$M^cH^m=N^cH^m$, where $M^c$ is the largest rational
+sub-Hodge structure of types $p,q\ge c$, and $N^c$ is the
+space supported on algebraic subsets of codimension at least
+$c$ \cite{Gro}. Our positive results place specific level-one
+summands of degree three in $N^1$ by algebraic correspondences.
+The degree bound concerns the geometric method for doing so.
+
+Let $x_1,\ldots,x_4$ and $y_1,\ldots,y_4$ be ordered distinct
+points on two projective lines, respectively. Let
+$a=(a_i)$ and $b=(b_j)$ be lists of four nonzero elements of
+$\Q/\Z$ each, each list summing to zero in $\Q/\Z$. We use
+representatives in $[0,1)$ and write $\{u\}$ for reduction.
+For a common denominator $N$ set $U_N=(\Z/N)^\times$ and
+\[
+           A_g=\sum_i\{g a_i\},\qquad B_g=\sum_j\{g b_j\}.
+\]
+Let $V_a$ be the eigenspace in $H^1$ of the corresponding
+cyclic cover with these indices, and similarly $V_b$.
+Our convention selects the character of $w$ in a model with
+$w^N$ of orders $Na_i$ modulo $N$. Use the actual denominator
+for a connected model. Thus
+\[
+             h^{0,1}(V_{ga})=A_g-1,\qquad
+             h^{1,0}(V_{ga})=3-A_g .
+\]
+We impose the following complementary signature hypothesis.
+For each $g$ the unordered pair of sums is either $\{1,2\}$ or
+$\{2,3\}$. Put
+\[
+                 T=\{g:\{A_g,B_g\}=\{1,2\}\}.
+\]
+We require that both orders of $1,2$ occur on $T$.
+In particular $U_N=T\sqcup(-T)$.
+
+\begin{defn}
+A sweeping family is a smooth family of connected smooth
+projective curves with a map to $\PP^1_x\times\PP^1_y$
+dominant on the total space. Both projections on the general
+fiber $C$ have positive degrees $r,s$ respectively. The
+families are algebraic and we can shrink the smooth irreducible
+parameter variety. Write $D$ for the reduced inverse image
+on $C$ of the eight marked lines. For $z\in D$ let
+\[
+            \lambda_z=\left\{\sum_i e_{zi}a_i+
+                                      \sum_j f_{zj}b_j\right\}
+\]
+where $e_{zi},f_{zj}$ count the multiplicities over the indicated
+points. There is at most one nonzero multiplicity in each sum.
+Pull back the exterior product of the two finite character
+systems to $C-D$. We say that the family passes the test if
+its parabolic $H^1$ has $h^{0,1}=0$ at every $g\in T$.
+Here parabolic cohomology means the cohomology of the ordinary
+direct image from $C-D$ to $C$. Equivalently use the indicated
+character on the normalized pullback cover, allowing a
+disconnected cover.
+\end{defn}
+
+\begin{thm}\label{t:bound}
+If a sweeping family passes, $C$ is rational. Let
+$h=\#\{z:\lambda_z\ne0\}$. The complete list of possibilities
+for the bounds is
+\[
+\begin{array}{ccl}
+\toprule
+ h & \max(r,s) &\text{necessary restriction}\\\midrule
+ 4 & 1 &\text{two simple cancellations}\\
+ 5 & \le 2 &\text{indices }(1,1,1,1,2)/6\\
+ 6 & \le 3 &\text{indices }(1,1,1,1,1,1)/6\\\bottomrule
+\end{array}
+\]
+The last two lists are the nonzero $\lambda_z$, up to
+simultaneous negation. In either of these cases $6\mid N$
+and $T$ consists of all units in one residue class modulo $3$.
+For $h=4$ there are two disjoint pairs $(i,j)$ with
+$a_i+b_j=0$ in $\Q/\Z$. Conversely two such pairs give
+a passing pencil, for arbitrary positions of the marked points.
+The upper bound three cannot be decreased even if the choice
+of sweeping family is free.
+\end{thm}
+
+The two cancellations use different marks on both lines.
+A failure of the test for every sweeping family leaves open
+both more general correspondences and intermediate operations
+on the characters. In particular a different finite system
+can arise from a preliminary pencil \cite{Mixed}.
+
+\begin{thm}\label{t:quad}
+Write $(a,b)$ as numerator lists over $N$. Take any row of
+the following table, or a simultaneous conjugate with the
+orientation of the CM line adjusted accordingly.
+\[
+\begin{array}{crr}
+\toprule
+ N&Na&Nb\\\midrule
+12 &(7,7,6,4)&(5,3,2,2)\\
+18 &(7,7,16,6)&(11,1,3,3)\\
+18 &(8,8,14,6)&(10,2,3,3)\\
+24 &(13,13,14,8)&(11,5,4,4)\\
+30 &(12,12,26,10)&(18,2,5,5)\\
+30 &(13,13,24,10)&(17,3,5,5)\\
+60 &(31,31,38,20)&(29,11,10,10)\\\bottomrule
+\end{array}
+\]
+Let $J$ be an Eisenstein elliptic curve and $L^-\subset H^1(J)_\C$
+its antiholomorphic line. At every pair of parameters, the
+rational orbit sum of
+\[
+                  V_a\otimes V_b\otimes L^-
+\]
+is supplied by $H^1$ of curves with twist $(-1)$ through
+algebraic correspondences. A sweeping family of projection
+degrees $(1,2)$ passes. None of degrees $(1,1)$ passes.
+The same assertions for $(1,2)$ and $(1,1)$ hold for every
+$N>15$ divisible by six and prime to five with
+\begin{equation}\label{e:infinite}
+ \begin{aligned}
+    Na&=(N/3+1,N/2+1,N-2,N/6),\\
+    Nb&=(2N/3-1,1,N/6,N/6).
+ \end{aligned}
+\end{equation}
+For an example with the same supply and least possible
+maximum projection degree three, take
+\[
+                   (3,7,7,7),\qquad (3,5,2,2)
+                      \qquad\text{over }12 .
+\]
+\end{thm}
+
+The quadratic construction uses the family of divisors on a
+pencil as in \cite{R28,R59,Quad}. Its new feature here is the
+ramification profile of the map between the base lines. For
+the bound we will use the classification of fractional sums
+of Ghate--Venkataramana \cite{GV}. We give the details connecting
+that classification to a degree bound for arbitrary sweeping
+curves.
+
+\section{Proof of the bound}
+
+Write $d=|D|$ and $p$ for the genus of $C$.
+
+\begin{lem}\label{l:log}
+One has
+\[
+                         d\ge 2r+2s+2-2p .
+\]
+\end{lem}
+\begin{proof}
+After shrinking and an \'etale base change, the reduced inverse
+image is a union of disjoint sections with constant
+multiplicities. Indeed each component of the inverse divisor
+dominating the base is generically finite and separable over it,
+and distinct points of the geometric generic fiber separate
+after this operation. The derivative of the map on the total
+space takes vector fields tangent to these sections to
+logarithmic vector fields for the eight marked lines. This
+follows locally by differentiating a unit times a power of
+the section equation.
+
+On $C$ the source logarithmic tangent bundle restricted from
+the total space is an extension of a trivial bundle of rank
+the parameter dimension by $T_C(-D)$. The target is
+the pullback of $\cO(-2,0)\oplus\cO(0,-2)$. By dominance in
+characteristic zero and nonconstancy on $C$, the derivative
+of $T_C(-D)$ wedged with a suitable parameter direction is
+generically nonzero. Local lifts of the same constant parameter
+direction give the same wedge. This supplies a nonzero map
+of $T_C(-D)$ to the determinant of the target. Comparison
+of degrees gives the assertion.
+\end{proof}
+
+For $g\in T$ put
+\[
+ m_z=\sum_i e_{zi}+\sum_j f_{zj},\qquad
+ u_z(g)=\sum_i e_{zi}\{ga_i\}+\sum_j f_{zj}\{gb_j\}.
+\]
+We have $0<u_z(g)<m_z$, and $\{u_z(g)\}=\{g\lambda_z\}$.
+If the character on the punctured curve is nontrivial then
+\begin{equation}\label{e:RR}
+ h^{0,1}=p-1+\sum_{z\in D}\{g\lambda_z\}.
+\end{equation}
+In fact, finite pushforward from the normalized pullback
+cover followed by the character projector gives a line bundle
+of degree $-\sum_z\{g\lambda_z\}$ on $C$ for the structure
+sheaf. Locally the generating eigenfunction has order
+$\{g\lambda_z\}$ in the base parameter, so the assertion also
+follows by taking its $N$-th tensor power. The line bundle has
+no sections, since functions on components transform in the
+permutation representation of the cosets of the monodromy
+image. Riemann--Roch proves \eqref{e:RR}. The same pushforward
+of the constant sheaf gives the parabolic interpretation in
+the definition, by inertia invariants. For a trivial character
+the dimension is $p$.
+
+Assume now that the test passes. If $p>0$, only $p=1$ with
+no nonzero $\lambda_z$ is possible. Whenever $h=0$, every
+$m_z$ is at least two. Since their sum is $4r+4s$, the
+logarithmic bound excludes this for $p=0$, and for $p=1$
+forces every $m_z=2$ and $d=2r+2s$. Each $u_z(g)$ must then
+be one. This contradicts
+$\sum_z u_z(g)=r A_g+s B_g<2r+2s$ for $g\in T$.
+Hence $p=0$, $h>0$ and
+\begin{equation}\label{e:one}
+                       \sum_z\{g\lambda_z\}=1
+                          \qquad(g\in T).
+\end{equation}
+
+\begin{lem}\label{l:defect}
+Put
+\[
+       \eta=\sum_{\lambda_z\ne0}(m_z-1)
+             +\sum_{\lambda_z=0}(m_z-2).
+\]
+Then
+\[
+ 0\le\eta=4r+4s-2d+h\le h-4,\qquad
+ \max(r,s)\le (h+\eta)/2-1 .
+\]
+\end{lem}
+\begin{proof}
+The first inequalities follow from Lemma~\ref{l:log}
+and $m_z\ge2$ at zero residues. For $g\in T$ write
+\[
+ t_g=\sum_{\lambda_z\ne0}\lfloor u_z(g)\rfloor+
+             \sum_{\lambda_z=0}(u_z(g)-1).
+\]
+Every term is nonnegative and bounded by its contribution to
+$\eta$. By \eqref{e:one},
+\[
+ rA_g+sB_g=d-h+1+t_g
+            =2r+2s-(h+\eta)/2+1+t_g .
+\]
+The difference between $2r+2s$ and the left hand side takes
+both values $r$ and $s$, giving the result.
+\end{proof}
+
+In particular $h\ge4$. Delete one nonzero residue from
+\eqref{e:one}. At every unit modulo the least common denominator
+of the remaining list, the resulting fractional sum or the
+sum for its negative is strictly less than one. Indeed reduction
+of units to a divisor of $N$ is surjective, and $T\cup(-T)=U_N$.
+Use \cite[Theorem 1]{GV} with $n+1=h-1$. Thus $h\le6$.
+For $h=6$ the five entries left are all $1/6$ after multiplication
+by a unit. For $h=5$ the four left are all $1/6$ or three
+$1/6$ and one $2/6$, up to a unit. Restoring the deleted
+entry by the zero sum in $\Q/\Z$ gives the two lists of
+Theorem~\ref{t:bound}. Their denominator and equation
+\eqref{e:one} give the stated restriction on $T$.
+
+For $h=4$, Lemma~\ref{l:defect} forces $r=s=1$, $\eta=0$,
+$d=6$. There are two points of mass two with zero residue,
+each using one mark on each line. Conversely send each
+of two disjoint cancelling pairs to zero and infinity,
+respectively. The graphs $y=t x$ give a sweeping pencil.
+On the general graph the four remaining entries have sum
+one for $g\in T$, proving the assertion by \eqref{e:RR}.
+The remaining degree bounds follow from
+Lemma~\ref{l:defect} with $h=5,6$.
+
+\section{From graphs to geometric coniveau}
+
+\begin{lem}\label{l:graphs}
+Send two marks on the second line to $0,\infty$. Let
+$y=t f(x)$ with $f$ nonconstant and rational. Suppose that
+the general graph passes, and that $T$ consists of the units
+$1\bmod 3$, for $6\mid N$. Then the rational orbit sum in
+Theorem~\ref{t:quad} is supplied from degree one as stated
+there.
+\end{lem}
+
+\begin{proof}
+Use connected cyclic covers $X_a,X_b$ and resolve the
+pencil on $X_a\times X_b$ equivariantly for the deck groups.
+Take the product with $J$. The pullback of $t=y/f(x)$ is
+invariant and gives a projective map to the parameter line.
+Over a suitable affine open it is smooth, with possibly
+disconnected fibers. The curve part of a general fiber is
+the normalized cover of the graph. This follows either by
+resolving the local monomials or by taking the smooth proper
+model over the function field. No extra component is needed
+there since the rational map on the original surface has
+only finitely many base points.
+
+Take the projector to the orbit of the indicated deck
+characters and the antiholomorphic elliptic character, using
+the order-six action on $J$. Use the degree-one projector
+on $J$. On the general fiber the curve character has no
+degree zero or two, since at least one local residue is
+nonzero, by the proof of Theorem~\ref{t:bound}. The projected
+degree three on the fiber product with $J$ is therefore zero.
+In degree two the projection is of type $(1,1)$ everywhere
+on the smooth open after shrinking. Indeed the character
+cohomology of the curve is holomorphic for $g\in T$,
+antiholomorphic for $-g\in T$, and the chosen elliptic line
+has the opposite type.
+
+For detail on the support step, the selected $R^2$ has
+finite monodromy, since its polarization is definite up to
+sign and it has an invariant lattice. After a finite
+cover and shrinking, sections of this constant system are
+spanned by relative divisors. To see this, take a rational
+basis in one very general fiber and apply Lefschetz $(1,1)$.
+After expressing classes by differences of effective divisors,
+the components of the relative Hilbert schemes used on that
+fiber dominate the base, by countability and properness.
+After passage to multisections and shrinking, the divisor
+classes project to the desired basis by parallel transport.
+Use a common finite cover and the same projector on the
+pulled back family.
+
+On a smooth affine curve the Leray spectral sequence has
+only columns zero and one. The vanishing in degree three
+therefore places the selected $H^3$ in the first cohomology
+of $R^2$. After the indicated base change its classes are
+sums of products of divisor classes with pullbacks of classes
+in degree one of the base. Trace descends the assertion.
+Equivalently, the restriction of a projective class to this
+open total space vanishes off a union of divisors there.
+One may delete more fibers in making the argument, as their
+union and the closures of the divisors are proper closed
+subsets. Pullback from $X_a\times X_b\times J$ to the resolved
+threefold followed by pushforward is the identity, and
+the image of the support has dimension at most two.
+
+Finally the image of $H^3$ with such supports is a sum of
+images of $H^1(-1)$ from resolutions of divisors by purity
+and the weight filtration \cite[Corollary 8.2.8]{Del}.
+A smooth hyperplane curve on each resolution supplies its
+$H^1$ by correspondences, by the Picard variety and splitting
+up to isogeny. Apply the original algebraic projector on
+the target. This proves the supply and the inclusion in $N^1$.
+\end{proof}
+
+\subsection{The quadratic graphs}
+
+Write
+\[
+    b=(u,v,1/6,1/6),\qquad
+    a=(\{-u\},\{-u\},\{-2v\},1/3).
+\]
+All seven rows in Theorem~\ref{t:quad} have this form, with
+$u+v=2/3\bmod1$. Send the $u,v$ marks to $0,\infty$.
+Choose $f$ with divisor $[x_1]+[x_2]-2[x_3]$.
+On the general graph $y=t f(x)$ the first two residues
+cancel with $u$, the third with twice $v$. The remaining
+ones are $1/3$ at $x_4$ and four copies of $1/6$ over
+the two further $y$-marks. At the positive units
+$g=1\bmod 3$ their sum is always one.
+For clarity the positions of the mixed $b$-summand are
+\[
+\begin{array}{ccl}
+\toprule
+ N& Nu &\{g\in U_N:g=1\bmod3,\ B_g=2\}\\\midrule
+12&5&7\\
+18&11&13\\
+18&10&7\\
+24&11&13,19\\
+30&18&13\\
+30&17&7,19\\
+60&29&31,37,43,49\\\bottomrule
+\end{array}
+\]
+Direct reduction gives $B_g=1$ at the other positive units
+and $A_g=3-B_g$ at all of them. Lemma~\ref{l:graphs}
+proves the supply.
+
+For a family of projection degrees $(1,1)$ the graphs vary
+among projective isomorphisms. No more than two pairs of
+marks can coincide on a general graph, since three prescribed
+pairs determine a unique isomorphism. For the sum to drop
+from three to one on $T$, two pairs are necessary and each
+must satisfy
+\begin{equation}\label{e:carries}
+           \{g a_i\}+\{g b_j\}\ge1\qquad(g\in T).
+\end{equation}
+Conversely two such pairs suffice by varying the
+isomorphism fixing them. In every row the only pairs
+satisfying \eqref{e:carries} are $(1,1),(2,1)$, as one
+checks with the table and the displayed lists. Thus no
+such two disjoint pairs exist.
+
+For \eqref{e:infinite} take $v=1/N$, $u=2/3-v$ and use
+the same rational function $f$. Now the second mark
+contributes $1/6$ instead of zero, and the fourth also
+contributes $1/6$. All six nonzero residues are $1/6$.
+Write $V=\{gv\}$ and $U=\{gu\}$ for $g=1\bmod 3$.
+Then $U+V=2/3$ or $5/3$, according as $V<2/3$ or $V>2/3$.
+Both occur, at $1$ and $N-5$. The fractional sums of
+$a,b$ add to three. Indeed $\{g a_2\}=\{V-1/2\}$ and
+$\{g a_3\}=\{-2V\}$, so
+$\{V-1/2\}+\{-2V\}=3/2-V$. This proves the hypothesis
+and gives the supply. At $g=1$ the only pairs that carry
+outside column one use row three and one of columns three
+and four. These fail at $N-5$ since $10/N+1/6<1$.
+Again a linear matching is impossible.
+
+\subsection{The cubic graphs and minimality}
+
+For the final example of Theorem~\ref{t:quad} the units
+in $T$ are $1,7$. Their sums $(A_g,B_g)$ are $(2,1),(1,2)$.
+Send the first two $y$-marks to $0,\infty$, and take
+\[
+              \operatorname{div} f=3[x_1]-[x_2]-[x_3]-[x_4].
+\]
+The first $x$-mark contributes numerator $3+3\cdot3$,
+the other three give $7+5$ each. All are zero after
+reduction, leaving six copies of $1/6$. Lemma~\ref{l:graphs}
+again applies.
+
+Suppose now $r,s\le2$ for a passing family. The case $h=4$
+requires $r=s=1$ and two cancelling pairs. Only one
+$y$-mark has any opposite, so this is impossible. For
+$h\ge5$ all residues, including zero, are among $0,2,4$
+in twelfths by \eqref{e:one} and the two classified lists.
+At a simple point over $y_1$ the numerator $3$ would have
+to combine with an odd multiplicity of an $x$-mark.
+This multiplicity must be one, and neither $3+3$ nor
+$3+7$ works. Thus $s=2$ and this fiber is a double point.
+Its contribution $6$ can only combine with a double
+point over $x_1$, giving zero. Consequently $r=2$ and
+this point uses two units of $\eta$. Lemma~\ref{l:defect}
+forces $h=6$, $\eta=2$. All other points must be either
+singletons of numerator two or cancelling pairs of mass
+two. The six incidences of numerator seven cannot be
+singletons or cancel by doubling. They require six incidences
+of numerator five, of which there are only two.
+This proves minimality and completes both theorems.
+
+\section{Classification for pencils of the form \texorpdfstring{$y=t f(x)$}{y = t f(x)}}
+
+For this section a linear matching means two disjoint pairs
+satisfying \eqref{e:carries}. We keep the complementary
+signature hypothesis throughout. This classification is for
+the indicated shape of the pencil. The bound in
+Theorem~\ref{t:bound} did not assume that shape.
+
+\begin{thm}\label{t:shape}
+Suppose a pencil of the displayed form passes with no linear
+matching, after any changes of projective coordinates on the
+lines. Up to permuting marks and conjugating, take $T$ to
+be the units $1\bmod3$ and write $b=(u,v,1/6,1/6)$.
+Then, with reduction modulo one understood, $a$ is one of
+\[
+\begin{array}{ccl}
+\toprule
+ & \deg f & a\\\midrule
+{\rm I} & 2 &(-u,-u,-2v,1/3)\\
+{\rm II}& 2 &(-u,1/6-u,-2v,1/6)\\
+{\rm III}&2 &(-u,-u,1/6-2v,1/6)\\
+{\rm IV}&2 &(-2u,-2v,1/6,1/6)\\
+{\rm V}&3 &(-u,-u,-u,-3v)\\\bottomrule
+\end{array}
+\]
+Conversely all the displayed patterns admit a passing pencil
+when they have the indicated signatures and orientation.
+For II, the only further test needed to exclude a linear
+matching is \eqref{e:carries}. For the other four cases the
+complete lists of $(N,Nv)$ with no linear matching are
+\[
+\begin{array}{cl}
+\toprule
+ {\rm I}&(12,3),(18,1),(18,2),(24,5),(30,2),(30,3),(60,11)\\
+ {\rm III}&(12,3),(18,2),(18,4),(24,5),(30,3),(30,4),(30,11),\\
+ & (42,4),(42,5),(42,6),(60,11)\\
+ {\rm IV}&(30,4)\\
+ {\rm V}&(12,3),(30,3)\\\bottomrule
+\end{array}
+\]
+Here $N$ is the least common denominator. The representative
+of $v$ has least positive numerator under the units $1\bmod 3$,
+and $u=\{2/3-v\}$. We keep the ordered roles of $u,v$.
+\end{thm}
+\begin{proof}
+By Theorem~\ref{t:bound} the degree $s$ is two or three, $h$
+is five or six, and after conjugation all surviving indices
+are $1/6$, with a single $1/3$ allowed for $h=5$.
+Each $y$-mark outside $0,\infty$ contributes $s$ copies
+of its residue away from the $x$-marks. Thus each has
+index $1/6$. There must be two further marks, since three
+or four fixed entries of $1/6$ would make $B_g$ constant
+on $T$. Label their indices $u,v$ at $0,\infty$. In fact
+neither $u$ nor $v$ has denominator dividing six, since
+$u+v=2/3\bmod 1$ and the sums must vary.
+
+For $s=3$ the six nonzero residues are already accounted for.
+Each $x$-mark must cancel at an endpoint. No endpoint
+preimage can go unmarked, since its multiplicity is at most
+three. The two degree-three partitions have four parts
+in all. If both are $(1,2)$ there are two simple cancellations
+on different sides. Otherwise they are $(1,1,1),(3)$,
+giving V.
+
+For $s=2$ every simple endpoint preimage must be marked.
+An unmarked double preimage would require $2u$ or $2v$
+to reduce to $1/6$ or $1/3$. The latter forces denominator
+dividing six. In the former the two endpoints are $1/12,7/12$
+in some order, so $B_g$ is constant. Thus all endpoint
+preimages are marked.
+
+If neither endpoint is ramified, at most two of the four
+contacts have nonzero residue. To avoid a linear matching
+there must be exactly two cancellations, on the same side.
+Thus, after interchanging endpoints, $a$ consists of two
+$-u$ and two $1/6-v$. At a test with $U+V=2/3$, where
+$U=\{gu\}$ and $V=\{gv\}$, the sum is
+$1+2\one_{V>1/6}$. This contradicts $A_g=2$.
+For one ramified endpoint, let it be the $v$-mark.
+The unused $x$-mark has index $1/3$ if $h=5$, with
+all contacts cancelling. This gives I. For $h=6$ the unused
+mark and exactly one contact have index $1/6$, giving II
+or III. If both endpoints are ramified there are two unused
+marks, necessarily of index $1/6$, giving IV.
+For the converse take the indicated zeros and poles of $f$
+with these multiplicities. They have equal total degree,
+and the residual lists are precisely those of
+Theorem~\ref{t:bound} in the indicated orientation.
+
+\paragraph{Finite enumeration.}
+At tests with $V<2/3$ one has $U+V=2/3$ and $A_g=2$.
+For I, III, IV and V respectively the unreduced formulas
+for the sum after taking fractional parts are
+\[
+ 2+\lfloor2V\rfloor,\quad
+ 1+\lceil2V-1/6\rceil,\quad
+ 1+\lfloor2U\rfloor+\lfloor2V\rfloor,\quad
+ 2+\lfloor3V\rfloor .
+\]
+Consequently $V$ avoids $(1/2,2/3)$ for I and V,
+$(0,1/12)$ for III and $(1/6,1/2)$ for IV.
+
+Put $n=\ord(v)$ and let $\omega(n)$ count its distinct
+prime divisors. If the excluded open interval has length
+$1/k$, then
+\begin{equation}\label{e:phi}
+                       \varphi(n)\le k\,2^{\omega(n)} .
+\end{equation}
+In fact the residues $nV$ run over all units modulo $n$
+if $3\nmid n$, and those in one specified class modulo
+three otherwise. This follows by lifting units, using
+$N=\operatorname{lcm}(n,6)$. In the first case inclusion
+and exclusion counts them in the interval scaled by $n$
+with main term $\varphi(n)/k$ and error at most
+$2^{\omega(n)}$. In the second case count in the fixed
+progression, excluding the primes other than three,
+with main term $\varphi(n)/(2k)$ and error at most
+$2^{\omega(n)-1}$. This proves \eqref{e:phi}.
+
+For reproducibility, here are the full finite instructions.
+For $k=6,12,3$ the numbers of orders $n>1$ are respectively
+$64,137,29$ and their maxima are $420,840,210$.
+\begin{enumerate}[label=\arabic*.]
+\item Form products of prime powers with
+$\prod_{p^e\parallel n}p^{e-1}(p-1)/2\le k$.
+Only the factor for $2$ can be below one, so primes
+through $4k+1$ suffice. Process $2$ first.
+\item Run through $v=a'/n$ for reduced $0<a'<n$, retaining
+the least conjugate under $T$. Form the indicated lists,
+skipping a zero entry. For all units $g=1\bmod3$ require
+$(A_g,B_g)$ to lie in $\{(1,2),(2,1)\}$, with both attained.
+\item Reject two disjoint pairs satisfying
+\eqref{e:carries}. This last step removes just $(12,5)$
+in I and III and nothing in IV and V.
+\end{enumerate}
+This yields the table. The accompanying exact integer
+program checks these computations. For II the identity in
+the proof for \eqref{e:infinite} explains the absence of
+a comparable interval restriction.
+\end{proof}
+
+\section{An obstruction for a real quadratic crossing}
+
+We give a negative test for the last pair of
+\cite{Mixed}. Use numerators over $60$.
+\begin{prop}\label{p:crossing}
+Take any list in each of the following two rows, allowing
+independent multiplication by units, and require complementary
+signatures.
+\[
+\begin{array}{cl}
+\toprule
+ a &(4,26,44,46),\ (8,28,42,42),\ (8,32,40,40)\\
+ b &(3,27,45,45),\ (3,33,42,42),\ (6,30,42,42),\\
+   & (9,21,45,45),\ (9,36,36,39),\ (18,30,36,36)\\\bottomrule
+\end{array}
+\]
+No sweeping family passes, whatever the marked points.
+In particular this excludes the direct construction with
+the primitive characters of
+\[
+             v^k=(z-1)(z-t)/z,\qquad z=x^5,
+                     \qquad k=3,\ 4,
+\]
+using opposite active real embeddings for the two factors.
+\end{prop}
+\begin{proof}
+Conjugate both so the first list is in the displayed form.
+For each displayed list before independent multiplication
+the mixed embeddings are precisely $g=\pm1\bmod5$, by reduction.
+Thus the multiplier on $b$ is $\pm2\bmod5$. The denominator
+of $b$ is prime to three. At a test with $A_g=2$ and
+$B_g=1$, varying $g$ modulo three and keeping it fixed
+modulo twenty preserves both sums. Thus $T$ cannot be one
+residue class modulo three.
+
+By Theorem~\ref{t:bound} there would have to be two exact
+cancellations. In the first and third lists for $a$ every
+entry has order divisible by three. In the second the only
+possibility is to cancel the two copies of $42$. This
+requires two equal entries of order ten in the second row
+before multiplication. The only possibilities there are
+two copies of $42$ itself. Taking this to $-42$ requires
+a multiplier $-1\bmod 10$, which is excluded.
+
+Finally the characters of $x^m v$, $5\nmid m$, in the
+two curve models have indices
+$(m/5-1/k,-m/5-1/k,1/k,1/k)$. The simultaneous primitive
+choices, allowing also the other primitive exponent of
+$v$, are conjugates of the third list for $a$ and the first
+list for $b$, respectively. This proves the last assertion.
+\end{proof}
+
+In particular this argument does not treat a preliminary
+change to a higher-rank finite system. Nor does it exclude
+an arbitrary divisor providing the required support on the
+K3 product. The mixed divisor question of \cite{Mixed}
+and the general conjecture remain open in this approach.
+
+\paragraph{Checks and scope.}
+The file \texttt{check\_covering.py} uses only integer operations
+for the fractional tests, the finite order enumeration and
+the tables. The logarithmic argument, geometric supply and
+the cited results are written proofs or inputs, without
+machine verification. No assertion of priority is intended.
+
+\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}\raggedright
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Numdam}.
+\bibitem{GV} E. Ghate and T. N. Venkataramana,
+\emph{Sums of Fractions and Finiteness of Monodromy},
+Theorem~1. \arx{1612.04548}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\href{https://doi.org/10.1016/0040-9383(69)90016-0}{DOI}.
+\bibitem{R28} \emph{Curve quotients, Kuga--Satake correspondences
+and generalized Hodge support in a moving Dickson K3 family}.
+\rs{28}{3}.
+\bibitem{R59} \emph{Curve correspondences for cyclotomic abelian
+varieties and generalized Hodge support for fourfolds}. \rs{59}{1}.
+\bibitem{Quad} \emph{Branch matching, crossed support and six
+quadratic K3 types}, companion research note in
+\texttt{papers/ghc-quadratic-pencils}.
+\bibitem{Mixed} \emph{Mixed Eisenstein and Gaussian spin factors
+over the same real field}, companion research note in
+\texttt{papers/ghc-mixed-spin}.
+\end{thebibliography}
+\end{document}
