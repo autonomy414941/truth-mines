@@ -1,0 +1,1152 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Hodge loci on the smooth part of a singular hypersurface},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hodge loci on singular hypersurfaces}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Hodge loci on the smooth part\\[4pt]of a singular hypersurface}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+We give a codimension bound for families of hypersurfaces
+with isolated singularities carrying a Hodge substructure
+of given coniveau in the lowest weight on the smooth locus.
+It depends on the width of the local spectra. At fixed
+degree $d\ge7$ a non-ambient middle Hodge class costs
+at least a constant times the cube of the dimension, with
+no restriction on the number or types of isolated
+singularities. The proof uses lifts in a truncated de Rham
+complex, the variation of the Brieskorn lattice and a
+comparison between a minimal resolution and a Koszul
+complex. As an application, we restrict cylinders that
+could supply coniveau on very general hypersurfaces.
+\end{abstract}
+
+\section{Main result}
+
+Use rational Betti cohomology over $\C$. For a pure Hodge
+structure $V$, let $M^b V$ be its largest rational
+sub-Hodge structure with both indices at least $b$.
+The corrected generalized Hodge conjecture \cite{Gro} asks for equality
+with geometric coniveau $N^b$ for the cohomology of smooth
+projective varieties. The latter consists of classes supported
+on algebraic subsets of codimension at least $b$.
+Our approach is to bound the loci where a step is
+larger than its ambient part, even after allowing certain
+degenerations.
+
+Let $Y=V(F)\subset\PP^n$ have degree $d\ge3$, dimension
+$m=n-1\ge4$ and at most isolated singularities. Put
+\[
+ U=Y_{\rm sm},\qquad
+ V=W_m H^m(U)/\{\text{ambient classes}\}.
+\]
+Here $W_m$ is the lowest weight, the image of a smooth
+projective compactification. The denominator is zero in
+odd dimension and generated by a hyperplane power in even
+dimension. For the local germs at the singular points let
+$\alpha$ be the smallest of the minimal exponents, in the
+convention where a node has exponent $n/2$. Write
+\begin{equation}\label{e:k}
+       k=1+\lfloor n-2\alpha\rfloor ,
+\end{equation}
+taking $k=1$ for smooth $Y$. This is the smallest positive
+integer strictly larger than every local spectrum width.
+
+\begin{thm}\label{t:main}
+Let $2\le b\le\lfloor m/2\rfloor$ and
+$t\ge0$ be integers. In the full space of equations,
+the loci with at most isolated singularities and
+\begin{equation}\label{e:cond}
+            2t+k+1\le b-\lfloor n/d\rfloor
+\end{equation}
+are subject to the following bounds.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Those with $M^b V\ne0$ are contained in a countable
+union of algebraic subsets of codimension at least
+$\binom{d+t}{d}$.
+\item The same holds if $H_{m+1}(Y)$ is not ambient.
+\end{enumerate}
+In particular, in even dimension $2a$ one may take $b=a$
+to test a non-ambient $a$-cycle in homology.
+\end{thm}
+
+A homology group is called ambient if it is spanned by
+linear sections, and is understood to be zero in odd
+degree in this convention. For (i) on a smooth hypersurface
+a stronger constant is available by a direct period method
+\cite{Cut}. The point of \eqref{e:cond} is that there is no
+hypothesis of simple singularities, a rational homology
+manifold, or local analytic triviality. In a family with
+analytically trivial singularities one can take $k=1$
+regardless of the spectra.
+
+\begin{thm}\label{t:cube}
+Fix $d\ge7$ and $\epsilon>0$. For all sufficiently large
+$n$, if
+\begin{equation}\label{e:wide}
+        \left(\frac1d+\frac13+\epsilon\right)n
+                   \le b\le\left\lfloor\frac{n-1}{2}\right\rfloor ,
+\end{equation}
+each of the two exceptional sets in Theorem~\ref{t:main}
+is contained in a countable union of algebraic subsets
+of codimension at least $\eta n^3$, for some
+$\eta=\eta(d,\epsilon)>0$, \emph{without} condition
+\eqref{e:cond}. We retain the hypothesis of at most
+isolated singularities.
+\end{thm}
+
+The interval in \eqref{e:wide} includes the middle step
+in even dimension for any fixed
+$0<\epsilon<1/6-1/d$ and large $n$. The cubic order in
+this argument comes from the third jet of the equation at a
+singular point. For uniformly bounded $k$, Theorem~\ref{t:main}
+already gives order $n^d$ at the middle step for every
+fixed $d\ge3$.
+
+\paragraph{Consequences for linear sections.}
+Let $X$ be a very general degree $d$ hypersurface in $\PP^N$.
+Apply Theorem~\ref{t:main} simultaneously to all sections by
+$n$-planes with at most isolated singularities. If
+\begin{equation}\label{e:gras}
+             \binom{d+t}{d}>(n+1)(N-n)
+\end{equation}
+then, subject to \eqref{e:cond}, the step $b$ in $V$
+is zero and $H_{m+1}(Y)$ is ambient on every such section.
+Indeed on a frame chart restriction to the plane is a
+surjective linear bundle map on equations. A countable
+union of loci with the indicated codimension is avoided
+even after varying the plane. Similarly one can use
+Theorem~\ref{t:cube} with $\eta n^3>(n+1)(N-n)$.
+On smooth sections the corrected conjecture holds at
+that step in all degrees by the usual Lefschetz theorems.
+In Section~\ref{s:cyl} we also apply the singular case
+to cycles in the original $X$.
+
+\paragraph{Strategy.}
+The sheaf cohomology on $U$ of algebraic forms has a
+useful Jacobian ring description in a range. The actual
+Hodge filtration on open varieties need not be given by
+stupid truncation on the open set. We keep a horizontal
+lift to one truncated complex, then raise the truncation
+as far as possible. Jacobian syzygies in specific degrees
+control the ambiguity. In particular the argument does
+not require a comparison of the pole order and Hodge
+filtrations on a singular complement.
+
+\section{Deformations and local Jacobian ideals}\label{s:br}
+
+We work on a smooth base of a family of equations of the
+specified dimensions. By stratification we may suppose that
+singular points move in disjoint sections locally, and that
+each Milnor number is constant. One can use ordered points
+and finitely determined jets, or the constructibility of
+fiber lengths of the relative critical schemes along the
+marked points. More explicitly, a finite critical algebra
+of length $\mu$ is computed modulo the $(\mu+1)$-st power
+of the maximal ideal. Conversely length $\mu$ in this
+truncation implies the full length is $\mu$, by Nakayama's
+lemma applied to consecutive powers. This gives constructible
+conditions for each $\mu$. Constancy of the spectrum holds in
+a $\mu$-constant family.
+
+\begin{lem}\label{l:local}
+Let $f_s$ be a holomorphic $\mu$-constant family of isolated
+function singularities in $n$ variables, centered at
+critical value zero. Denote by $\alpha_0$ the minimal
+exponent. For any $k>n-2\alpha_0$ the product of $k$
+parameter derivatives of $f_s$ vanishes in the local Milnor
+algebra at the parameter in question.
+\end{lem}
+\begin{proof}
+We specify the Brieskorn lattice facts used. Write
+$\tau$ for the function value, $u=\partial_\tau^{-1}$
+and $\mathcal H''$ for the Brieskorn lattice in the
+Gauss--Manin system. Use the convention in
+\cite[Section 1]{Spec}, with spectral symmetry about $n/2$.
+One has
+\[
+ \mathcal H''/u\mathcal H''
+  =\Omega^n/(df_s\wedge\Omega^{n-1})
+  \simeq\C\{x\}/(\partial f_s).
+\]
+The quotient $V$-filtration has graded indices between
+$\alpha_0$ and $n-\alpha_0$ \cite[Sections 1 and 3]{Spec}.
+The lattice lies in $V^{\alpha_0}$, and $u$ raises
+the $V$-index by one. For the former fact one can also
+start at the lowest index of the lattice in the
+Gauss--Manin system. This index must still occur in the
+quotient since $u$ raises it strictly.
+
+Locally the Gauss--Manin systems are identified by parallel
+translation as regular holonomic systems in $\tau$. This
+identification preserves $V$, and the Brieskorn lattices
+vary holomorphically \cite[Proposition 2.7, Corollary 2.8,
+Section 2.9 and Theorem 2.10]{Sa}. Thus parameter
+differentiation $\nabla_v$ preserves the condition of being
+a section of $V^\lambda$ for a fixed $\lambda$. One may
+check this on finite quotients by a sufficiently high
+$V$-step. Moreover
+\[
+       u\nabla_v\mathcal H''\subseteq\mathcal H'',\qquad
+       u\nabla_v\bmod u = -\,v(f_s)
+                 \quad\text{on }\mathcal H''/u\mathcal H'' .
+\]
+These are the action and base change formulae of
+\cite[Section 3.1, especially (3.1.2)--(3.1.3)]{Sa}.
+Indeed in the graph representation the derivative of
+the generator $\delta(\tau-f_s)$ is
+$-v(f_s)\partial_\tau\delta(\tau-f_s)$, while the derivative
+of a form coefficient contributes a multiple of $u$ after
+multiplication by $u$. The operator commutes with $u$.
+See also \cite[formula (1.1.2)]{SaII}. These formulae apply
+to a pullback of a versal deformation, with coordinate
+changes giving zero modulo the Jacobian ideal.
+
+Apply $k$ such operators to a local section represented by
+the volume form. At each step the result remains in the
+lattice and lies one step higher for $V$. Its reduction
+modulo $u$ therefore vanishes if $\alpha_0+k>n-\alpha_0$.
+On the other hand the reduction is the indicated product
+up to sign.
+\end{proof}
+
+Write
+\[
+ S=\C[x_0,\ldots,x_n],\qquad J=(F_0,\ldots,F_n),\qquad
+ F_j=\partial F/\partial x_j,\qquad e=d-1 .
+\]
+Let $T\subset S_d$ be the affine tangent image in equation
+space, enlarged by $J_d$ (infinitesimal coordinate changes,
+including scaling), and $I=(T)$. At a general parameter
+we obtain
+\begin{equation}\label{e:sheaves}
+                \widetilde I^k\subseteq \widetilde J
+                       \subseteq\widetilde I
+                   \quad\text{on }\PP^n .
+\end{equation}
+Tildes here denote sheafification. Indeed after centering
+the local equation, the correction for motion of the point
+is in the ideal of partials. The Tjurina algebra is a
+quotient of the Milnor algebra and is the quotient by
+the sheaf Jacobian ideal by Euler's identity. We apply
+Lemma~\ref{l:local} at every singular point. Analytic
+membership suffices for these finite quotients. In an
+analytically trivial family the first derivatives are
+already in the Tjurina ideal, so $k=1$ suffices. This
+also follows using local lifts of a constant orbit of
+sufficiently high jets under contact equivalence.
+
+\begin{rem}\label{r:corank}
+If the Hessian at the point has corank $h$, splitting off
+$n-h$ squares gives $\alpha_0\ge(n-h)/2$, with strict
+inequality for $h>0$. Thus one may replace $k$ in
+\eqref{e:cond} by the maximum of $1$ and all the coranks.
+For the later asymptotic estimate we keep the sharper
+spectrum bound.
+\end{rem}
+
+\section{Syzygies and annihilators}\label{s:alg}
+
+We prove the algebraic estimate needed on the smooth
+locus. Set
+\[
+ v=n+1,\quad \sigma=v(d-2),\quad R=d(t+1),\quad B=d(t+k).
+\]
+Write $K_\bullet$ for the graded Koszul complex on the
+$v$ partial derivatives, with generators of internal
+degree $e$. Use regularity of graded modules and use
+$(-j)$ for a shift putting a free generator in degree $j$.
+
+\begin{prop}\label{p:bound}
+Suppose $Y$ has at most isolated singularities, $J_d\subset T$,
+\eqref{e:sheaves} holds and
+\[
+                     \codim T<\binom{d+t}{d}.
+\]
+Then
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $H_1(K_\bullet)_l=0$ for $l<\sigma+2-B$;
+\item if $P\in S_l$, $\sigma-l\ge B+R$ and
+$TP\subset J$, then $P\in J$.
+\end{enumerate}
+\end{prop}
+
+\begin{proof}
+We first show
+\begin{equation}\label{e:reg}
+          \reg S/I\le R-1,\qquad
+          \reg S/J^\sat\le B-1.
+\end{equation}
+An empty scheme in the second estimate gives the zero
+module. By Eakin--Sathaye \cite{Cav}, $t$ general linear
+forms kill degree $d$ of $S/I$. We recall the short
+dimension argument. Take $d+t$ general linear forms.
+For each $d$-subset take their product. If $t$ general
+cuts leave this degree nonzero, the product can be taken
+nonzero modulo the complementary cuts, since products
+span and nonvanishing is open on the constant rank locus.
+The finitely many choices can be made simultaneously.
+Every other product is zero on that quotient, contradicting
+the dimension bound by independence.
+
+Use the cutting lemma \cite[Lemma 2.1]{Cut}, which says
+that for an ideal $L$ generated in degrees $\le d$ with
+at most finite projective base, if $t$ general linear
+cuts kill degree $d$, then
+\[
+                  \en (L^\sat/L)\le d-1+td.
+\]
+For clarity, the argument lifts a highest class of the
+saturation quotient, one internal degree higher on
+each cut, in Koszul homology on the generators. After
+the first cut the homology has finite length so one can
+take highest classes again. On the final polynomial ring
+the Koszul cycles in index $p$ have regularity $\le p(d+1)$
+by the two exact sequences for cycles and boundaries.
+Indeed the homology is killed by the $d$-th power of the
+maximal ideal, so its end is at most the cycle regularity
+plus $d-1$. This gives the induction and the displayed
+bound by taking $p=t$.
+
+Thus the saturation torsion of $S/I$ has end $\le R-1$.
+The regularity of $S/I^\sat$, if nonzero, is the end
+after one general linear cut, by the Cohen--Macaulay
+property in dimension one. For $t\ge1$ apply the cutting
+lemma also after that first cut to $I$ with $t-1$ cuts
+left. After the first cut the ring is Artinian, so its
+end is bounded by $dt-1$. For $t=0$ the hypothesis
+gives $I_d=S_d$. This proves the first estimate.
+
+The sections of $S$ interpolate all values on the scheme
+of $\widetilde I$ in degrees $\ge R-1$. In degree
+$\ge R-1+(k-1)d$ they interpolate also on the scheme of
+$\widetilde I^k$. Indeed first interpolate modulo
+$\widetilde I$ and correct successively in
+$\widetilde I^j/\widetilde I^{j+1}$ for $1\le j<k$.
+Each layer is generated over the initial scheme by products
+of $j$ of the degree $d$ generators. The coefficient values
+can be lifted on the finite scheme and interpolated in
+degree lowered by $jd$. By \eqref{e:sheaves} this gives
+interpolation on the scheme of $\widetilde J$. For a
+saturated finite projective scheme the least nonnegative
+degree from which interpolation holds bounds the regularity
+of its homogeneous coordinate ring. This proves
+\eqref{e:reg}.
+
+\paragraph{First Koszul homology.}
+The homology in indices above one vanishes since the
+grade of $J$ is at least $n$. Koszul self-duality gives
+\[
+ H_1(K_\bullet)\simeq
+       \Ext^n_S(S/J,S)(-ve)
+       \simeq\Ext^n_S(S/J^\sat,S)(-ve).
+\]
+Indeed in total degree $n$ of the dual Koszul complex
+the extra term from $H_1$ has Ext index $n-1$ and vanishes
+by its support, as do the possible lower-index terms.
+More explicitly the truncation has triangle
+$H_1[1]\to K_\bullet\to S/J\to H_1[2]$ in cohomological
+notation. The second isomorphism uses the vanishing of
+Ext below $v$ for a finite length module. In homological
+index $n$ a minimal resolution of $S/J^\sat$ has free
+shifts at most $n+B-1$ by \eqref{e:reg}. The first
+possible internal degree of the displayed Ext with shift
+is therefore
+\[
+                       ve-n-B+1=\sigma+2-B .
+\]
+This proves (i). Compare the duality calculations for an
+isolated Jacobian base in \cite{Ser,Franco,EM}.
+
+\paragraph{A comparison of complexes.}
+Let $L_\bullet$ minimally resolve $S/I$. We lift
+multiplication by $P$ to a chain map
+$L_\bullet\to K_\bullet$ of internal degree $l$.
+In index zero take multiplication on $S$. Index one
+is possible by $TP\subset J$. In index two a possible
+obstruction in $H_1$ has degree at most
+\[
+                  l+R+1\le \sigma+1-B .
+\]
+Here we use \eqref{e:reg} for the shifts of $L_2$.
+This obstruction vanishes by (i), and in all higher
+indices the obstruction vanishes by grade. This constructs
+a map on free generators at each step.
+
+In indices $j\ge n$ its entries must vanish. Indeed
+$L_j$ has shifts at most $j+R-1$, while $K_j$ has shift
+$je$ and
+\[
+         l+R-1\le \sigma-B-1<n(e-1)\le j(e-1).
+\]
+The map is now null-homotopic. Starting at $j=n-1$
+and proceeding down, once the higher components are
+zero the component $L_j\to K_j$ is a cocycle for
+$\HOM_S(L_\bullet,K_j)$. The cohomology there vanishes
+in index $j<n$ since $\operatorname{grade} I\ge n$.
+Subtract a homogeneous homotopy to kill the component,
+modifying only it and the preceding one. At index zero
+the cocycle itself is zero. Consequently the original
+map induces zero on $H_0$, proving (ii).
+\end{proof}
+
+The argument for (i) and (ii) also works with any improved
+bounds in \eqref{e:reg} with $B\ge d-2$.
+For instance, for a single node and $T$ all forms of
+degree $d$ through the node, one can take $B=d-2$
+and $R=d$. Indeed $I$ is the degree $d$ truncation of
+a point ideal, with saturation quotient ending in degree
+$d-1$. This is the calculation used below for a test
+with $d=3$.
+
+Notice that (ii) makes no assumption that $P$ belongs
+to the saturation of the Jacobian ideal. This will allow
+the use of arbitrary sections on $U$ in the next argument.
+
+\section{Forms on the smooth locus}\label{s:forms}
+
+In this and the next section, cohomology of a sheaf of
+forms on an open variety means algebraic sheaf cohomology.
+For $1\le p\le m$ set
+\[
+ q=m-p,\qquad D_p=(q+1)d-v,\qquad A=S/J.
+\]
+Negative polynomial degrees are zero. Write $h$ for the
+hyperplane class, also in $H^1(U,\Omega_U^1)$. The
+notation $h^p$ in sheaf cohomology will be used only
+in bidegree $(p,p)$.
+
+\begin{lem}\label{l:open}
+With $Y,U$ as above, there is an injection
+\begin{equation}\label{e:inj}
+          \theta_p:A_{D_p}\lhook\joinrel\longrightarrow
+                              H^q(U,\Omega_U^p).
+\end{equation}
+For $p\ge2$ its image, together with the ambient line
+when $p=q$, gives a direct sum decomposition of the
+target. The ambient line is generated by $h^p$.
+For $q\ge1$, if $H_1(K_\bullet)_{D_p}=0$, then
+\begin{equation}\label{e:pre}
+     H^{q-1}(U,\Omega_U^p)=
+       \begin{cases}\C h^p & p=q-1,\\ 0 & p\ne q-1.\end{cases}
+\end{equation}
+Finally for $p\ge2$ and $G\in S_d$ the Kodaira--Spencer
+action of the infinitesimal change $F\mapsto F+\delta G$
+on $\theta_p(P)$ gives, up to sign, $\theta_{p-1}(GP)$.
+It kills the ambient part.
+\end{lem}
+
+\begin{proof}
+Use the conormal injection with $dF$ on $U$. Exterior
+powers give the resolution of $\Omega_U^p$ with terms
+\[
+ E_j(p)=\left.\Omega_{\PP^n}^{p+1+j}((j+1)d)\right|_U,
+                \qquad 0\le j\le q ,
+\]
+and maps by wedging with $dF$. For sheaf cohomological
+indices at most $m-2$, the terms have the same cohomology
+as their extensions by these formulas on $Y$. Indeed
+they are vector bundles on a Cohen--Macaulay scheme and
+the omitted set is finite. By the hypersurface sequence
+and Bott's formula the only positive cohomology of these
+terms in this range is
+\[
+                     H^p(E_0(p))=\C
+                     \quad\text{if }p\le m-2 .
+\]
+Here the contribution comes from
+$H^{p+1}(\PP^n,\Omega_{\PP^n}^{p+1})$ before twisting.
+The class $h^p$ maps onto it. To see the scalar, on
+$\PP^n$ minus the singular points use the residue sequence
+for the smooth divisor $U$. The map of the residue quotient
+into $E_0(p)$ is wedging with $dF$ by the local formula
+for logarithmic forms. The connecting map on $h^p$ is
+the Gysin class $d h^{p+1}$, also by the projection
+formula for the residue sequence (the boundary of $1$
+is the divisor class). Restricting away from the points
+preserves this target since $p+1\le n-2$.
+
+The last two terms of the section row are computed using
+\[
+       E_q(p)=\cO_U(D_p),\qquad
+       E_{q-1}(p)=T_{\PP^n}|_U(qd-v)
+                          \quad(q\ge1).
+\]
+The restricted Euler sequence lifts a section of the latter
+to a tuple of homogeneous polynomials, since
+$H^1(U,\cO_U(l))=0$ for every $l$. Their images are
+the sums of multiples of the $F_j$, modulo $F$. Thus
+the last cokernel is $A_{D_p}$. For $q=0$ this is the
+same assertion with no preceding term, since $D_p<e$.
+
+For the preceding cohomology of the row take such a
+tuple with $\sum P_jF_j=HF$. Subtract $(H/d)(x_j)_j$
+to make an actual syzygy without changing the vector
+field. If $H_1(K_\bullet)_{D_p}=0$, the corrected tuple
+is a sum of Koszul relations. Each gives a section from
+$E_{q-2}(p)$ by the exterior square of the Euler
+surjection, with differential the usual contraction by
+$dF$ up to sign. For $q=1$ there are no such relations
+in this degree since $D_p<2e$.
+
+In the hypercohomology spectral sequence a possible higher
+differential into the last section term would start in a
+positive row of height at most $q-1\le m-2$. The only
+possible source is the ambient line, already seen to
+survive. This proves the injection. For total index $q$
+when $p\ge2$, and for total index $q-1$ whenever $q\ge1$,
+the described rows exhaust the terms. This proves the
+decompositions.
+
+The first step in the resolution for $p-1$ is
+\[
+ 0\to\Omega_U^{p-1}\to\Omega_{\PP^n}^p(d)|_U
+       \to\Omega_U^p(d)\to0 .
+\]
+Its connecting map after multiplication by $G$ is
+the action by contraction with the Kodaira--Spencer
+class. Indeed the extension is obtained from the
+conormal sequence by exterior powers, and differences
+of local lifts of $G$ under the normal map represent
+that class, up to sign. The remainder of this resolution
+is the resolution for $p$ twisted by $d$. Splicing the
+connecting maps proves the multiplication formula even
+when $q=0$. Ambient forms lift from projective space,
+so their action is zero.
+\end{proof}
+
+\section{Horizontal lifts}\label{s:lift}
+
+For any smooth open $U$ as above put
+\[
+     C^r_p(U)=\mathbb H^r(U,\Omega_U^{\ge p})
+\]
+using brutal truncation (forms of lower degree are
+discarded). These groups map to algebraic de Rham
+cohomology. In a smooth family there are first-order
+operators along base vectors $v_0$
+\begin{equation}\label{e:nabla}
+          \nabla_{v_0}:C^r_p\longrightarrow C^r_{p-1}.
+\end{equation}
+We recall their precise use, including the open-variety
+issues. They are operators on varying sections evaluated
+at a point. Projecting to the leading sheaf cohomology
+$H^{r-p+1}(\Omega^{p-1})$ gives the Kodaira--Spencer
+action on the leading part in $H^{r-p}(\Omega^p)$.
+The operator is natural under restriction and commutes
+with lowering the truncation.
+
+Indeed use the absolute forms of degrees at least $p$
+modulo forms with two base differentials. The kernel
+of their projection to relative forms is the tensor
+of base one-forms with the relative complex of degrees
+at least $p-1$, shifted by one. The connecting operation
+gives \eqref{e:nabla}, as for the Gauss--Manin connection
+\cite{KO}. Projecting to the leading terms gives the
+extension of relative $p$-forms by relative $(p-1)$-forms
+times base differentials. Its connecting operation is
+contraction with Kodaira--Spencer, by taking differences
+of local splittings. In particular derivatives of scalar
+coefficients do not contribute to the leading result,
+since they multiply classes coming from truncation $p$.
+
+We may use these operations after shrinking a smooth
+algebraic parameter stratum. Here are details for the
+range used below. For a family with marked singular points,
+the relative version of the resolution in
+Lemma~\ref{l:open} computes the cohomology of its terms
+through degree $m-2$ on the projective family: the
+removed sections have codimension $m$ and the total
+space is locally a hypersurface over a smooth base.
+This applies on fibers too. In this range relative
+cohomology of the terms is coherent and commutes with
+base change after shrinking, by the proper calculation.
+The same holds for $H^j(\Omega^l)$ for $j\le m-2$,
+by descending through the short exact sequences
+in the resolution: to compute index $j$ of a kernel one
+needs only indices $j-1,j$ of the next kernel and the
+terms. This proves the assertion successively for all
+$j\le m-2$.
+
+Consequently for $p\ge2$ the degree $m$ groups $C^m_p$
+are bundles with fiberwise computation on a dense open.
+Indeed the truncation triangles,
+descending in $p$, give the claim for
+$C^r_p$ whenever $r-p\le m-2$: the only groups needed
+for the connecting maps in the next truncation are
+$C^r_{p+1}$ and $C^{r+1}_{p+1}$, also in this range.
+All finitely many maps can be taken of constant rank
+after shrinking. This argument uses no finiteness
+of the remaining rows.
+
+For \eqref{e:nabla} we need only the value of the
+connecting operation on a fiber. Even at $p=2$ we do
+not need base change for the target $C^m_1$. The operation
+on relative representatives followed by restriction to
+the fiber suffices. It is well defined by functoriality
+of the connecting map. For locally holomorphic coefficients
+in algebraic frames one extends by the Leibniz rule,
+which follows from differentiation in the absolute
+complex. This also follows by taking algebraic
+representatives with the same first jet at the chosen
+parameter.
+
+\begin{lem}\label{l:lift}
+Keep the assumptions on the family and $T$ as in
+Section~\ref{s:br}. Suppose \eqref{e:cond} holds,
+$\codim T<\binom{d+t}{d}$, and $b$ is in the range of
+Theorem~\ref{t:main}. Then
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $H^{m-1}(U)$ is ambient;
+\item there is no varying section $z$ of $C^m_b$
+on an open set of general parameters whose de Rham
+image is non-ambient and which satisfies
+$\nabla z=0$ in $C^m_{b-1}$ in all base directions.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+The degree identity and inequality to use are
+\[
+   \sigma-D_b=(b+1)d-v\ge d(2t+k+1)=B+R.
+\]
+The floor formula follows by writing $n=d\lfloor n/d\rfloor+j$
+with $0\le j<d$. For every $l\ge b-1$ we have
+$D_l\le D_b+d<\sigma+2-B$.
+Thus \eqref{e:pre} holds in the whole range $l\ge b-1$,
+by Proposition~\ref{p:bound}(i).
+
+The image of $C^{m-1}_{b-1}$ in de Rham cohomology is
+therefore ambient, by the truncation triangles. The
+actual Hodge filtration $F^{b-1}H^{m-1}(U)$ is contained
+in this image: use logarithmic forms on a smooth
+compactification with normal crossings boundary and
+restrict to $U$ \cite{DelII}. All weights are at least
+$m-1$. A nonzero quotient by the ambient part would
+have a nonzero Hodge step $b-1$, by conjugation on a
+nonzero weight piece and strictness. This proves (i).
+
+For (ii) we first note the injectivity
+\begin{equation}\label{e:trunc}
+               C^m_{l+1}\longrightarrow C^m_l
+                         \qquad(l\ge b-1).
+\end{equation}
+The possible kernel comes from
+$H^{m-1-l}(\Omega_U^l)$, and its only possible generator
+$h^l$ already lifts to $C^{m-1}_l$ by the hyperplane
+class on projective space. We use the convention of
+zero for negative sheaf cohomology.
+
+Start at $p=b$ with $z_p=z$. Suppose $z_p$ has
+non-ambient de Rham image and $\nabla z_p=0$ in
+$C^m_{p-1}$. By Lemma~\ref{l:open} its leading term is
+$\theta_p(P)$ plus a possible ambient multiple. For every
+tangent $G$ it follows from \eqref{e:nabla} that
+$\theta_{p-1}(GP)=0$. Hence $TP\subset J$, also for the
+added coordinate changes. Since $D_p\le D_b$,
+Proposition~\ref{p:bound}(ii) gives $P=0$ in $A$.
+If $D_p<0$ the same conclusion is immediate. When present, the ambient coefficient is locally constant
+as verified below. Subtract that multiple of the
+horizontal hyperplane power in $C^m_p$.
+
+The section now lifts locally to $C^m_{p+1}$ by the
+truncation triangle and constant ranks. Its derivative
+in $C^m_p$ maps to zero in $C^m_{p-1}$ and hence vanishes
+by \eqref{e:trunc}. This constructs $z_{p+1}$ and repeats
+the argument, which is impossible past $p=m$.
+
+To verify the assertion about the ambient coefficient,
+the only issue is $m=2p$. Take a fixed general linear section of $Y$ of dimension
+$p$ lying in $U$, pull back to this smooth projective
+section and integrate.
+This operation on $C^m_p$ annihilates the image of
+$C^m_{p+1}$ by dimension and takes $h^p$ to $d$.
+At this stage the entire leading term is ambient.
+The functional is horizontal by proper integration on the
+family of these sections and by naturality. Applied to
+$z_p$ it gives $d$ times the desired coefficient, which
+is therefore locally constant.
+\end{proof}
+
+\section{From the family calculation to codimension}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Stratify as in Section~\ref{s:br}, working with ordered
+singular points if necessary. One may refine to smooth
+algebraic strata carrying smooth projective resolutions
+$\widetilde Y$ with relative normal crossings boundary,
+isomorphic to the family on $U$. Indeed resolve over a
+dense open of each irreducible base, using resolution of
+the pair and generic smoothness for all boundary strata,
+then use Noetherian induction on the omitted locus.
+A finite cover to mark singular points can be taken
+\'etale after shrinking. The images
+\[
+ H^m(\widetilde Y)\longrightarrow H^m(U)
+\]
+are the lowest weights. They give polarizable pure
+variations: the kernels are sub-local systems with
+Hodge substructures as fibers, by topological local
+triviality for the pair and strictness. The polarization
+orthogonal complements give the splittings. For example,
+the projector onto a flat sub-local system of Hodge
+substructures is a flat tensor of type $(0,0)$, so the
+complement and its filtration vary as required.
+
+Apply the Hodge locus theorem of Cattani--Deligne--Kaplan
+\cite{CDK} to projectors in the quotient $V$. This gives
+a countable collection of algebraic loci, on each of
+which the prescribed nonzero rational subspace varies
+locally as a Hodge substructure in step $b$. We can
+work on smooth open sets of these loci. A locally flat
+nonzero vector in that subspace lifts to a locally flat
+vector in $F^b H^m(\widetilde Y)$, by the polarization
+splittings on the locus. It gives a section of
+$C^m_b(\widetilde Y)$, horizontal in $C^m_{b-1}(\widetilde Y)$
+by degeneration of the Hodge to de Rham spectral sequence
+for the smooth projective resolution. In fact both
+truncations inject into full de Rham cohomology there.
+Restrict to $U$ to obtain the section prohibited by
+Lemma~\ref{l:lift}(ii) if the locus has codimension less
+than the stated bound. The tangent image in the affine
+equations has the required codimension by generic
+smoothness and taking the affine cone. Enlargement by
+coordinate changes can only lower it.
+
+For (ii) use the same strata and observe
+\[
+ H_{m+1}(Y)\ \simeq\ H_{m+1}^{\rm BM}(U)
+                  \ \simeq\ H^{m-1}(U)(m).
+\]
+These are Borel--Moore restriction and duality, since
+the omitted set consists of points. The ambient classes
+correspond. The condition is constant on appropriate
+strata, and Lemma~\ref{l:lift}(i) applies to any
+dominating family as before. In degree $m$ the analogous
+isomorphism sends a middle algebraic cycle to a Hodge
+class of the lowest weight, with the indicated twist.
+This proves the last assertion.
+\end{proof}
+
+\begin{rem}
+One can also use just relative Hilbert schemes and
+strict transforms of cycles when testing algebraic
+classes. The use of Hodge projectors gives the conclusion
+for every substructure in the indicated step. To pass
+from a smooth base to opens where the calculations
+commute with base change, it suffices to shrink separately
+on each locus being tested.
+\end{rem}
+
+\section{The third jet}\label{s:third}
+
+We next control spectrum width at a general point of
+a family of small codimension. Keep $n=m+1$.
+
+\begin{lem}\label{l:jet}
+Let an irreducible family of hypersurfaces in the full
+space of degree $d\ge3$ equations have codimension $\rho$
+and at most isolated singularities at the general point.
+At a general member fix any singularity and let $h$ be its
+Hessian corank. When $h>0$ write $C$ for the cubic term
+restricted to the radical of the Hessian. Let $l$ be the
+dimension of the affine locus where all partials of $C$
+vanish, with $l=h$ for the zero cubic. Take $l=0$ for
+$h=0$. Then
+\begin{equation}\label{e:jet}
+     \binom{l+2}{3}\le \rho+n+h(n-h),\qquad
+     \alpha_0\ge \frac{n-h}{2}+\frac{h-l}{3}
+\end{equation}
+where $\alpha_0$ is the local minimal exponent.
+\end{lem}
+\begin{proof}
+Mark the point and the radical in a Grassmannian
+chart with its graph frame in affine coordinates, and if $l>0$ an integral component
+of dimension $l-1$ of the projective critical locus.
+Work over dominating strata with these data using
+the relative Hilbert schemes. One can mark components
+over finite extensions at the generic point, then shrink
+and use generic smoothness. Since the singular points
+are finite, the estimates hold for each of them. For a
+tangent equation $G$ in the family, lift the variation to
+the marked incidence. The change of the restricted cubic
+must vanish along that component. Indeed the change
+from moving a point in the critical locus contributes
+zero because all first derivatives of $C$ vanish there.
+This can be checked on its smooth dense open.
+
+With the point and frame fixed the map from arbitrary $G$
+to cubics on the radical is onto, by prescribing third
+jets. Restricting to the tangent space of the family
+loses at most $\rho$ dimensions. The corrections from
+moving the marked point and the radical span at most $n+h(n-h)$
+dimensions of cubics. Consequently the Hilbert function
+of the component at three is at most $\rho+n+h(n-h)$.
+It is at least $\binom{l+2}3$ by linear Noether
+normalization, giving the first inequality.
+
+For the second use the analytic splitting lemma, separating
+$n-h$ squares. The residual equation on the radical has
+multiplicity at least three, and its cubic term is $C$:
+solving the nondegenerate gradient equations changes the
+transverse coordinates by terms of order at least two,
+and contributes only at order at least four. If $C\ne0$,
+the projectivized tangent cone has singular locus of
+dimension $l-1$. The multiplicity and tangent cone bound
+of Musta\c{t}\u{a}--Popa \cite[Theorem E(3)]{MP} gives
+minimal exponent at least $(h-l)/3$ for the residual
+equation. If $C=0$ only nonnegativity is needed.
+Add the exponents of the squares by Thom--Sebastiani
+\cite[Example 6.7]{MP}. For a nondegenerate Hessian the
+claim is immediate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:cube}]
+We may take $0<\epsilon<1/6$. Suppose a tested locus has
+codimension $\rho<\eta n^3$, where for example
+$\eta=\epsilon^3/1000$. For large $n$, \eqref{e:jet}
+gives $l\le\epsilon n/2$ at each singularity. Thus
+\[
+ k\le 1+\max\left\{\frac h3+\frac{2l}3\right\}
+       \le 1+\frac n3+\frac{\epsilon n}3 .
+\]
+For the empty singular set use $k=1$.
+With $t=\lfloor\epsilon n/5\rfloor$,
+condition \eqref{e:cond} holds for large $n$.
+Since $\binom{d+t}{d}>\eta n^3$ for large $n$,
+Theorem~\ref{t:main} excludes such a locus. More
+explicitly apply the estimate on each of the irreducible
+families in the proof of that theorem, on which the
+spectrum data are constant. A countable union of proper
+closed subsets cannot cover a complex irreducible
+variety. This proves both assertions.
+\end{proof}
+
+\section{A necessary singularity in bounded spans}\label{s:cyl}
+
+Let $X\subset\PP^N$ be very general of fixed degree $d\ge3$.
+Set $c=\lfloor N/d\rfloor$, $w=N-1-2c$. A cycle with
+fibers of dimension $c$ over a smooth parameter variety
+$T_0$ gives a cylinder
+\begin{equation}\label{e:cyl}
+          H^{N-1}(X)_{\prim}\longrightarrow H^w(T_0)(-c).
+\end{equation}
+A nonzero cylinder can supply geometric coniveau at the
+first index $c$ by duality and cutting down the parameter
+space. We test cylinders whose geometric generic components
+have span at most $2c+1$.
+
+\begin{cor}\label{c:spans}
+For sufficiently large $N$, if \eqref{e:cyl} is nonzero
+with all these spans at most $2c+1$, then for some component
+of span $L$ of dimension $2c+1-s$ one has
+\[
+ s=O_d(c^{1/(d-1)}),\qquad \dim\Sing(X\cap L)\ge s.
+\]
+If the dimension equals $s$, on cutting $X\cap L$ by
+$s$ general hyperplanes there must be a singular point
+of Hessian corank at least
+\begin{equation}\label{e:hess}
+                 3(1-2/d)c-O_d(c^{2/3}).
+\end{equation}
+Thus for $d\ge7$ one necessarily has
+$\dim\Sing(X\cap L)\ge s+1$. For $d=3$ the lower
+bound in the equality case is $c-O(c^{2/3})$ and
+the corank is at most $c+O(c^{1/2})$.
+\end{cor}
+\begin{proof}
+We spell out the inputs needed from the cylinder argument
+of \cite[Sections 4--6]{Cut}. Components of span at most
+$2c+1-\lceil K c^{1/(d-1)}\rceil$ give zero for large
+$c$, with $K^{d-1}>d!(d-2)$, $K>0$. All larger spans
+under consideration have $a=c-s=c-o(c)$.
+There is no $c$-plane in $X$ for large $c$ by counting
+equations. Write $Y'=X\cap L$ and cut to a hypersurface
+$Y$ of dimension $2a$ in an $n$-plane, $n=2a+1$,
+by $s$ general hyperplanes. If the singular dimension
+of $Y'$ is at most $s$, this is a section with at most
+isolated singularities by Bertini and transversality
+to a stratification.
+
+Here it suffices that on $Y$ all $a$-cycle classes and
+all homology above degree $2a$ be ambient. Indeed the
+homology cuts
+\[
+                H_j(Y')\longrightarrow H_{j-2s}(Y),
+                       \qquad j\ge2c
+\]
+are injective, by affine vanishing on the union of $s$
+affine opens in the complement and the transverse Thom
+isomorphism, or the identity if $s=0$. They take the
+cycles in question to their sections. Thus the homology
+of $Y'$ above degree $2c$ and its $c$-cycle classes are
+ambient. The Leray argument of \cite[Section 6]{Cut}
+uses just these facts and integrality of $Y'$, which
+follows since a reducible or multiple hypersurface would
+have singular locus of dimension at least $\dim L-2>s$.
+For clarity, over a dense open of the parameter, traces
+against the hyperplane powers on a resolution detect the
+rows above $2c$ and kill the pullback of the primitive
+class by the projective bundle formula. In the Leray
+filtration this pullback has base degree at least $w$.
+After subtracting a linear section the cycle pairs by
+zero on the $2c$ row. Thus its cylinder is zero there,
+and the subtracted cycle acts by zero by the same trace
+calculation. Shrinking and generically finite covers
+separating components are allowed: trace descends on the
+finite \'etale open and a class lost on shrinking would
+give a quotient of the primitive Hodge structure of step
+at least $c+1$, which vanishes for very general $X$.
+This also explains why it suffices to find a single
+component escaping the tests.
+
+For $j>2a+1$ the homology of $Y$ is already ambient.
+In fact $H_j(Y)=H^{4a-j}(Y_{\rm sm})(2a)$ in this
+range, and removal of the isolated singularities
+preserves cohomology through $2a-2$ by the connectivity
+of the links \cite{Mil}. Weak Lefschetz for $Y$ in
+these degrees follows from affine vanishing on its
+projective complement. For $j=2a+1$ use
+Theorem~\ref{t:main}(ii).
+
+In detail, take $t$ minimal with \eqref{e:gras}.
+Then $t=O_d(c^{2/d})$. If \eqref{e:cond} holds with
+$b=a$, all required tests hold. For a component evading
+them, the final section must therefore have a singularity
+with
+\[
+                   n-2\alpha_0\ge (1-2/d)c-O_d(c^{2/d}).
+\]
+Here $s=O_d(c^{1/(d-1)})$ is absorbed in the error.
+For every such section in $X$ we can use the bound
+of Lemma~\ref{l:jet} with $\rho\le(n+1)(N-n)$.
+Indeed the jet conditions for given $h,l$ are constructible.
+If an irreducible stratum had larger codimension it
+would be missed by all the sections of very general $X$.
+Thus $l=O_d(c^{2/3})$, and
+$n-2\alpha_0\le h/3+2l/3$ proves \eqref{e:hess}.
+A smooth final section cannot evade the test. This proves
+the dimension assertion and excludes equality for $d\ge7$
+since $h\le n\le 2c+1$.
+
+Finally, at all points of a very general smooth cubic
+the second fundamental form has corank $O(\sqrt N)$.
+Indeed with the point and first jet fixed its restriction
+to the tangent space is an arbitrary symmetric form,
+and corank $\ge j$ costs $\binom{j+1}{2}$ conditions
+before varying the point. A singular point of the section
+means that the $n$-plane is tangent there. Restricting
+the form to this tangent subspace increases corank by
+at most $N-1-n$, which gives the asserted upper bound.
+\end{proof}
+
+\paragraph{Examples.}
+For $s=0$ use the largest $N=d(c+1)-1$ at the specified $c$.
+In the table $t$ is minimal as above, $k_{\max}$ is the
+largest $k$ allowed by \eqref{e:cond}, and $k_{\rm jet}$
+is an upper bound valid independently of the spectra.
+For the latter take $l_0$ maximal with
+$\binom{l_0+2}3\le(n+1)(N-n)+n+\lfloor n^2/4\rfloor$
+and use $1+\lfloor(n+2l_0)/3\rfloor$.
+\[
+\begin{array}{rrrrrr}
+\toprule
+ d&c&N&t& k_{\max}& k_{\rm jet}\\ \midrule
+ 4&1000&4003&97&305&874\\
+ 5&100&504&21&17&117\\
+ 6&1000&6005&39&588&919\\
+ 7&1000000&7000006&240&713805&693608\\
+ 8&100000&800007&87&74825&72804\\
+ 12&10000&120011&26&8281&8218\\
+ \bottomrule
+\end{array}
+\]
+The last three rows pass the spectral test for every
+section with isolated singularities. The first three
+require the indicated bound on $k$ or another sufficient
+test. These thresholds are not claimed optimal.
+
+\paragraph{Verification and scope.}
+The file \texttt{check\_open.py} checks the shifts, the
+interpolation calculation on finite schemes, spectral
+estimates, the table and examples of the multiplication
+test on $F=\sum_i(x_i^3/3+zx_i^2/2)$ for $4\le n\le8$.
+This equation has just the indicated node at $x=0$:
+$x_i(x_i+z)=0$ and $\sum_i x_i^2=0$ force all $x_i=0$.
+The numerical and finite algebra checks do not
+verify variation of Hodge structure or general geometry.
+The span result constrains a construction of supports.
+The corrected conjecture allows more general supports
+and remains open.
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Cut}
+\emph{Koszul homology, large Hodge loci and the linear
+span of cycles}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/f003bd97b51ba1d39a1ecbf217cd196726c73bf3/papers/ghc-koszul-sections}{30 December 2026}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{Cav} G. Caviglia, \emph{A theorem of Eakin and
+Sathaye and Green's hyperplane restriction theorem}.
+\arx{math/0510397}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}{Sections 3 and 4}.
+\bibitem{EM} P. Eyssidieux and D. M\'egy,
+\emph{Sur l'application des p\'eriodes d'une variation de
+structure de Hodge attach\'ee aux familles d'hypersurfaces
+\`a singularit\'es simples}, Theorem 1 and Section 3.
+\arx{1305.3780}.
+\bibitem{Franco} D. Franco, \emph{Self-duality of the local
+cohomology of the Jacobian ring and Gherardelli's theorem}.
+\arx{2001.03345}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Spec} S.-J. Jung, I.-K. Kim, M. Saito and Y. Yoon,
+\emph{Tjurina spectrum and graded symmetry of missing
+spectral numbers}, Sections 1 and 3. \arx{2411.17601}.
+\bibitem{KO} N. Katz and T. Oda, \emph{On the differentiation
+of de Rham cohomology classes with respect to parameters},
+J. Math. Kyoto Univ. 8 (1968), 199--213.
+\bibitem{Mil} J. Milnor, \emph{Singular points of complex
+hypersurfaces}, Annals of Mathematics Studies 61, 1968.
+\bibitem{MP} M. Musta\c{t}\u{a} and M. Popa,
+\emph{Hodge ideals for $\Q$-divisors, $V$-filtration, and
+minimal exponent}, Theorem E and Example 6.7. \arx{1807.01935}.
+\bibitem{Sa} M. Saito, \emph{Period mapping via Brieskorn
+modules}, Bull. Soc. Math. France 119 (1991), 141--171.
+\href{https://www.numdam.org/item/BSMF_1991__119_2_141_0/}{Sections 2.6--3.2}.
+\bibitem{SaII} M. Saito, \emph{On the structure of
+Brieskorn lattices, II}. \arx{1312.6629}.
+\bibitem{Ser} E. Sernesi, \emph{The local cohomology of
+the Jacobian ring}, Section 3. \arx{1306.3736}.
+\end{thebibliography}
+\end{document}
