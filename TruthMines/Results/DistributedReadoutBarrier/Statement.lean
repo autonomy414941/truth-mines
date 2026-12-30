@@ -1,7 +1,7 @@
 module
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
-public import TruthMines.Results.DistributedReadoutBarrier.Statement.Collapse
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Choi
 
 /-!
 # Distributed readout barriers
