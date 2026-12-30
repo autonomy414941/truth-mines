@@ -20,7 +20,7 @@ open Interlace
 
 variable {β : Type} [Fintype β] [DecidableEq β]
 
-private theorem diff_projector {L T : ColSpace β} (h : L ≤ T) :
+public theorem diff_projector {L T : ColSpace β} (h : L ≤ T) :
     (proj T - proj L).IsHermitian ∧ (proj T - proj L) * (proj T - proj L) =
       proj T - proj L := by
   constructor
@@ -29,7 +29,7 @@ private theorem diff_projector {L T : ColSpace β} (h : L ≤ T) :
       absorbs h, absorbs le_rfl, sub_self, sub_zero]
 
 omit [DecidableEq β] in
-private theorem diff_bound {U V B : Op β} {a : ℝ}
+public theorem diff_bound {U V B : Op β} {a : ℝ}
     (he : (U-V)ᴴ * (U-V) = (↑(a^2):ℂ) • B)
     (hb : B.IsHermitian ∧ B*B=B) (x : β → ℂ) :
     vectorNormSq (U *ᵥ x - V *ᵥ x) ≤ a^2 * vectorNormSq x := by
