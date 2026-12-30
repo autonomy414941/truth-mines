@@ -17976,8 +17976,9 @@ def _load_frontier_foils3():
             run_frontier_foils_89 as _f89,
             run_frontier_foils_90 as _f90,
             run_frontier_foils_91 as _f91,
+            run_frontier_foils_92 as _f92,
         )
-        return _f87, _f88, _f89, _f90, _f91
+        return _f87, _f88, _f89, _f90, _f91, _f92
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
@@ -17985,10 +17986,10 @@ def _load_frontier_foils3():
             raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91
+        return mod.run_frontier_foils_87, mod.run_frontier_foils_88, mod.run_frontier_foils_89, mod.run_frontier_foils_90, mod.run_frontier_foils_91, mod.run_frontier_foils_92
 
 
-run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91 = _load_frontier_foils3()
+run_frontier_foils_87, run_frontier_foils_88, run_frontier_foils_89, run_frontier_foils_90, run_frontier_foils_91, run_frontier_foils_92 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19591,8 +19592,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 91 suite assertion failed")
 
+    foil92 = run_frontier_foils_92()
+    if not (
+        foil92["rt443_li_to_liii_halfmesh_conservation_radial_slack_and_sharp_2pi2"]["liii_sharp_small_cap_limit"] == "2*pi^2"
+        and foil92["rt444_liv_lv_harmonic_section_and_pass9_window1b_audit"]["pass9_xlvii_03340_nodes_and_gt_12_11"] == [3097, True]
+        and foil92["rt445_signed_replica_xv_coprime_collar_and_elongated_ix"]["xv_4d_u1_forced_collar_poles_gt"] == 1048576
+        and foil92["rt446_sec78_claim29_odd_bessel_telescoping_and_size20_foils"]["foil_s78_a1a_book24_moments"] == [0, 32]
+        and foil92["rt447_sec78_claims30_31_quaternionic_subgaussian_and_green_parseval"]["quaternionic_6staple_ke_sq"] == "233086/16575"
+        and foil92["rt448_w8c2f_intersurface_bridges_twocolor_obstruction_and_cactus_contacts"]["twocolor_1024_star_chars_and_64_intervals_verified"] == [1024, 64]
+        and foil92["rt449_and_rt450_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 92 suite assertion failed")
+
     return {
-        "status": "ALL_91_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_92_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19685,12 +19698,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil89_gram_xxxvi_fourier_xxxix_xl_window1b_3385_xxxiv_5_108_interlaced_6j_and_sec75_1010leaf_hurwitz_rainbow_audit": foil89,
         "foil90_xli_to_xlvii_0990_form_bound_4way_interleaving_cut_trees_star_decimation_and_luscher_seed_audit": foil90,
         "foil91_xlviii_to_l_sitestar_spline_replica_xi_to_xiv_sec76_77_and_four_site_bridges_audit": foil91,
+        "foil92_li_to_lv_pass9_replica_xv_sec78_and_intersurface_bridges_audit": foil92,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil91-only" in sys.argv[1:]:
+    if "--foil92-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_92_VERIFIED", "foil92": run_frontier_foils_92()}, indent=2))
+    elif "--foil91-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_91_VERIFIED", "foil91": run_frontier_foils_91()}, indent=2))
     elif "--foil90-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_90_VERIFIED", "foil90": run_frontier_foils_90()}, indent=2))

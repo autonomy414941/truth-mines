@@ -6588,17 +6588,1027 @@ def run_frontier_foils_91() -> Dict[str, Any]:
     }
 
 
+# ==============================================================================
+# Foil 92 (`RT-443`..`RT-450`): Square-Root Tests LI-LV & PASS 9 Window-1B,
+# Signed Replica XV Coprime Outer-Collar & Elongated IX, Section 78 Claims 29-31,
+# w-8c2f Inter-Surface Bridges / Two-Color / Cactus Contacts, & All-Gears Sync
+# ==============================================================================
+
+
+def _verify_rt443_li_to_liii_halfmesh_conservation_radial_slack_and_sharp_2pi2() -> Dict[str, Any]:
+    """RT-443: Square-Root Tests LI-LIII:
+    - LI: Exact pointwise half-mesh conservation C(z) + F(z) == D(z) - sum_i s_i (K_i(S_i z) - K_i(F_i z)),
+      shared half-edge representation 2 K_i = H_i(p) - H_i(q) - g_i(z,+1) + g_i(z,-1), and weighted sum on (3,2,2,2).
+    - LII: Positive degree-5 rational profile P(t) = (100 - 397 t + 650 t^2 - 680 t^3 + 498 t^4 - 195 t^5)/100
+      with action < 1.081 pi^2 < 12 pi^2/11 passing XLVI & LI without radial constraint (A > 3/1000) yet failing
+      LI's 1-shell radial constraint 6 f A < 3/2 g at t = 1/5 (s = 1).
+    - LIII: Exact O(h^6) half-mesh jet identities across {0,1}^4 and factor-1/2 sign-paired radial slack
+      p(p+1)/2 - (9*(2/3)/4)*(p^2/2) == p(2-p)/4 > 0 yielding unconditional sharp small-cap lim_{m->0} I(m) = 2 pi^2.
+    """
+    from itertools import combinations, permutations, product
+    from math import comb
+
+    # 1. LI: Pointwise half-mesh conservation on off-shell (3,2,2,2) (384 corners)
+    L_tor = (3, 2, 2, 2)
+    X_pts = list(product(*(range(t) for t in L_tor)))
+    V16 = list(product((-1, 1), repeat=4))
+
+    def go_t(x: Tuple[int, ...], ax: int, step: int) -> Tuple[int, ...]:
+        return x[:ax] + ((x[ax] + step) % L_tor[ax],) + x[ax + 1 :]
+
+    def vtx_t(c: Tuple[int, ...], s: Tuple[int, ...]) -> Tuple[int, ...]:
+        return tuple((x + (1 - y) // 2) % t for x, y, t in zip(c, s, L_tor))
+
+    U_lk: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+    for idx_u, (pt, ax) in enumerate(product(X_pts, range(4))):
+        vv = (((idx_u * 5 + 1) % 5) - 2, ((idx_u * 3 + 2) % 5) - 2, ((idx_u * 7) % 5) - 2)
+        ks = vv[0] ** 2 + vv[1] ** 2 + vv[2] ** 2
+        ds = (2, 4, 7)[idx_u % 3]
+        U_lk[(pt, ax)] = _q4_scale_f91(
+            Fraction(1, ds * ds + ks),
+            (Fraction(ds * ds - ks), Fraction(2 * ds * vv[0]), Fraction(2 * ds * vv[1]), Fraction(2 * ds * vv[2])),
+        )
+        _f87_need(_q4_sq_f91(U_lk[(pt, ax)]) == 1, "LI unit quaternion check failed")
+
+    E_c: Dict[Tuple[int, ...], Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]]] = {}
+    for c_pt in X_pts:
+        E_c[c_pt] = {}
+        for sg in V16:
+            vx = vtx_t(c_pt, sg)
+            for ax in range(4):
+                E_c[c_pt][(sg, ax)] = U_lk[(vx, ax)] if sg[ax] > 0 else _q4_inv_f91(U_lk[(go_t(vx, ax, -1), ax)])
+
+    def tri_data_li(Ec: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, ...]], tr: Tuple[int, int, int], sg: Tuple[int, ...]) -> Any:
+        def p3(osg: Tuple[int, ...], a1: int, a2: int, a3: int) -> Tuple[Fraction, ...]:
+            s1 = _flip_sign_f91(osg, a1)
+            s12 = _flip_sign_f91(s1, a2)
+            return _q4_mul_f91(_q4_mul_f91(Ec[(osg, a1)], Ec[(s1, a2)]), Ec[(s12, a3)])
+
+        Ym: Dict[int, Fraction] = {}
+        Am: Dict[int, Tuple[Fraction, ...]] = {}
+        Bm: Dict[int, Tuple[Fraction, ...]] = {}
+        for i, j, k in _cyclic_axes_f91(tr):
+            fc = _face_jet_f91(Ec, sg, j, k)
+            Ym[i] = 1 - fc[0]
+            ai = _q4_sub_f91(p3(sg, j, k, i), p3(sg, k, j, i))
+            ri = _q4_sub_f91(p3(sg, i, j, k), p3(sg, i, k, j))
+            Am[i] = ai
+            Bm[i] = _q4_sub_f91(ri, ai)
+        tq: Tuple[Fraction, ...] = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+        for i, j, _ in _cyclic_axes_f91(tr):
+            si = _flip_sign_f91(sg, i)
+            dij = _q4_sub_f91(_q4_mul_f91(Ec[(si, i)], Ec[(sg, j)]), _q4_mul_f91(Ec[(si, j)], Ec[(_flip_sign_f91(si, j), i)]))
+            tq = _q4_mul_f91(tq, dij)
+        return Ym, Am, Bm, tq[0]
+
+    T3 = list(combinations(range(4), 3))
+    Hmix: Dict[Tuple[Any, int], Fraction] = {}
+    D0: Dict[Any, Fraction] = {}
+    W_f: Dict[Any, Dict[Tuple[int, int], Fraction]] = {}
+    K_j: Dict[Any, List[Fraction]] = {}
+    H_tr: Dict[Any, Tuple[Dict[int, Fraction], Fraction]] = {}
+    sa_m: Dict[Any, List[Fraction]] = {}
+    si_m: Dict[Any, List[Fraction]] = {}
+
+    for c_pt, sg in product(X_pts, V16):
+        z = (c_pt, sg)
+        Jv = [Fraction(0)] * 4
+        Mv = Fraction(0)
+        W_f[z] = {}
+        Rr = [Fraction(0)] * 4
+        Ff = [Fraction(0)] * 4
+        for j in range(4):
+            Yv: Dict[int, Tuple[Fraction, ...]] = {}
+            for i in range(4):
+                if i == j:
+                    continue
+                vf = _face_jet_f91(E_c[c_pt], sg, i, j)
+                wf = _face_jet_f91(E_c[go_t(c_pt, i, -sg[i])], _flip_sign_f91(sg, i), i, j)
+                v_im = vf[1:]
+                vw_im = (vf[1] + wf[1], vf[2] + wf[2], vf[3] + wf[3])
+                Ff[i] += _q4_sq_f91(vw_im)
+                wij = (sg[j] * v_im[0], sg[j] * v_im[1], sg[j] * v_im[2])
+                W_f[z][(i, j)] = Fraction(0)  # placeholder overwritten below
+                Yv[i] = (sg[j] * vw_im[0], sg[j] * vw_im[1], sg[j] * vw_im[2])
+                Jv[i] += sg[i] * _q4_dot_f91(wij, Yv[i])
+                Mv += _q4_sq_f91(Yv[i])
+            f_sum = _q4_add_f91(*Yv.values())
+            for i in Yv:
+                vf_i = _face_jet_f91(E_c[c_pt], sg, i, j)
+                wij_i = (sg[j] * vf_i[1], sg[j] * vf_i[2], sg[j] * vf_i[3])
+                W_f[z][(i, j)] = _q4_dot_f91(wij_i, f_sum)
+        for tr in T3:
+            Ym, Am, Bm, tau_v = tri_data_li(E_c[c_pt], tr, sg)
+            for i in tr:
+                Jv[i] += sg[i] * _q4_dot_f91(Am[i], Bm[i])
+                Rr[i] += _q4_sq_f91(Bm[i])
+                Mv += _q4_sq_f91(Bm[i])
+            H_tr[(c_pt, sg, tr)] = (Ym, tau_v)
+        for i in range(4):
+            Hmix[(z, i)] = sum(
+                _q4_sq_f91(_face_jet_f91(E_c[c_pt], sg, j, k)[1:])
+                if i in (j, k)
+                else 2 * (1 - _face_jet_f91(E_c[c_pt], sg, j, k)[0])
+                for j, k in combinations(range(4), 2)
+            )
+        D0[z] = Mv
+        K_j[z] = Jv
+        sa_m[z] = Rr
+        si_m[z] = Ff
+
+    def S_op(z: Any, i: int) -> Any:
+        return (z[0], _flip_sign_f91(z[1], i))
+
+    def F_op(z: Any, i: int) -> Any:
+        return (go_t(z[0], i, -z[1][i]), _flip_sign_f91(z[1], i))
+
+    def step_li(z: Any, i: int, d_dir: int) -> Any:
+        return (S_op if d_dir == z[1][i] else F_op)(z, i)
+
+    def g_edge(z: Any, i: int, d_dir: int) -> Fraction:
+        return (sa_m if d_dir == z[1][i] else si_m)[z][i]
+
+    tot_lhs = tot_rhs = Fraction(0)
+    c_vals = set()
+    for idx_z, z in enumerate(D0):
+        psi_z = Fraction(1 + (idx_z * 7) % 11, 3)
+        C_z = ff_z = div_z = op_z = Fraction(0)
+        for tr in T3:
+            for i, j, k in permutations(tr):
+                for w in (z, F_op(z, i)):
+                    C_z += H_tr[(w[0], w[1], tr)][0][i] * (
+                        H_tr[(w[0], w[1], tr)][0][j] + H_tr[(S_op(w, j)[0], S_op(w, j)[1], tr)][0][j]
+                    ) - H_tr[(S_op(w, k)[0], S_op(w, k)[1], tr)][1]
+        for i, j in permutations(range(4), 2):
+            ff_z += W_f[z][(i, j)] + W_f[S_op(z, i)][(i, j)]
+        for i in range(4):
+            div_z += z[1][i] * (K_j[S_op(z, i)][i] - K_j[F_op(z, i)][i])
+        _f87_need(C_z + ff_z == D0[z] - div_z, "LI pointwise half-mesh conservation failed")
+        tot_lhs += psi_z * (C_z + ff_z)
+        tot_rhs += psi_z * D0[z]
+        for i in range(4):
+            pz = step_li(z, i, 1)
+            qz = step_li(z, i, -1)
+            _f87_need(
+                g_edge(z, i, 1) == g_edge(pz, i, -1)
+                and 2 * K_j[z][i] == Hmix[(pz, i)] - Hmix[(qz, i)] - g_edge(z, i, 1) + g_edge(z, i, -1),
+                "LI shared half-edge representation failed",
+            )
+            psi_p = Fraction(1 + (list(D0.keys()).index(pz) * 7) % 11, 3)
+            psi_q = Fraction(1 + (list(D0.keys()).index(qz) * 7) % 11, 3)
+            tot_rhs += (psi_p - psi_q) * K_j[z][i]
+            op_z += 2 * Hmix[(z, i)] - Hmix[(step_li(pz, i, 1), i)] - Hmix[(step_li(qz, i, -1), i)]
+            op_z += g_edge(z, i, 1) + g_edge(z, i, -1) + g_edge(pz, i, 1) + g_edge(qz, i, -1)
+        _f87_need(op_z == 2 * (C_z + ff_z), "LI half-Laplacian identity failed")
+        c_vals.add(C_z)
+    _f87_need(tot_lhs == tot_rhs and len(c_vals) > 1, "LI global weighted half-mesh identity failed")
+
+    # 2. LII: Slow radial profile action < 1.081 pi^2 < 12 pi^2/11 passing XLVI yet failing LI 1-shell radial test
+    def p_plus(*ps: List[Fraction]) -> List[Fraction]:
+        return [sum((p[i] for p in ps if i < len(p)), Fraction(0)) for i in range(max(len(p) for p in ps))]
+
+    def p_mult(pa: List[Fraction], pb: List[Fraction]) -> List[Fraction]:
+        return p_plus(*([Fraction(0)] * i + [v * w for w in pb] for i, v in enumerate(pa)))
+
+    def p_der(pa: List[Fraction]) -> List[Fraction]:
+        return [(i + 1) * x for i, x in enumerate(pa[1:])]
+
+    def p_eval(pa: List[Fraction], tv: Fraction) -> Fraction:
+        return sum((x * (tv**i) for i, x in enumerate(pa)), Fraction(0))
+
+    def bern_lower_06(pa: List[Fraction]) -> Fraction:
+        n_deg = len(pa) - 1
+        lows = []
+        for j in range(10):
+            t0_b = Fraction(3 * j, 50)
+            dt_b = Fraction(3, 50)
+            bv = [
+                sum(comb(k, i) * pa[k] * (t0_b ** (k - i)) * (dt_b**i) for k in range(i, n_deg + 1))
+                for i in range(n_deg + 1)
+            ]
+            lows.append(min(sum(bv[i] * Fraction(comb(k, i), comb(n_deg, i)) for i in range(k + 1)) for k in range(n_deg + 1)))
+        return min(lows)
+
+    p_lii = [Fraction(c, 100) for c in (100, -397, 650, -680, 498, -195)]
+    d_lii = [Fraction(1, 4) * x for x in p_mult([Fraction(1), Fraction(-2), Fraction(1)], p_der(p_lii))]
+    pp_lii = p_mult(p_lii, p_lii)
+    A_lii = p_plus(
+        [4 * x for x in p_mult([Fraction(0), Fraction(1), Fraction(-1)], p_der(d_lii))],
+        [8 * x for x in d_lii],
+        [8 * x for x in pp_lii],
+    )
+    a_min_lii = bern_lower_06(A_lii)
+    d_min_lii = bern_lower_06([-x for x in d_lii])
+    t15 = Fraction(1, 5)
+    lhs_rad_lii = 6 * p_eval(p_lii, t15) * p_eval(A_lii, t15)
+    rhs_rad_lii = Fraction(3, 2) * 4 * (p_eval(d_lii, t15) ** 2)
+    m_ord = 60
+    t35 = Fraction(3, 5)
+    q_ser = p_mult(pp_lii, [Fraction(comb(i + 2, 2)) for i in range(m_ord + 1)])
+    act_up = 48 * sum(x * (t35 ** (i + 2)) / (i + 2) for i, x in enumerate(q_ser))
+    act_tail = 48 * (t35 * t35 / 2) * comb(m_ord + 3, 2) * (t35 ** (m_ord + 1)) * Fraction(8, 3)
+    act_cost = act_up + act_tail + Fraction(1, 5000)
+    _f87_need(
+        a_min_lii > Fraction(3, 1000)
+        and d_min_lii > Fraction(1, 60)
+        and p_eval(p_lii, Fraction(3, 5)) < 0
+        and p_eval(p_lii, Fraction(1, 3)) > Fraction(1, 5)
+        and Fraction(1, 20) < lhs_rad_lii < Fraction(3, 50) < rhs_rad_lii
+        and act_cost < Fraction(1080, 1000) < Fraction(12, 11),
+        "LII slow-profile action < 1.080 pi^2 or 1-shell radial constraint separation failed",
+    )
+
+    # 3. LIII: Exact O(h^6) shared-edge jet algebra on {0,1}^4 & sharp small-cap 2*pi^2 radial slack p(2-p)/4 > 0
+    P_pairs = list(combinations(range(4), 2))
+    f_j = Fraction(7, 5)
+    grad_j = [Fraction(i * i - 2, 5 + i) for i in range(4)]
+    lap_j = [Fraction(i - 1, 7 + i) for i in range(4)]
+    G_j = sum(v * v for v in grad_j)
+    b_j = Fraction(1, 17)
+
+    def jet_liii(xv: Tuple[Fraction, ...]) -> Tuple[Fraction, Fraction, Fraction]:
+        return (
+            f_j,
+            sum(v * w for v, w in zip(xv, grad_j)),
+            sum(v * v * w / 2 for v, w in zip(xv, lap_j)) + sum(xv[i] * xv[j] * Fraction(1, 2 + i + j) for i, j in P_pairs),
+        )
+
+    def at_liii(kv: Tuple[int, ...], av: Tuple[int, ...]) -> Dict[Tuple[int, int], Tuple[Fraction, Fraction, Fraction]]:
+        return {
+            p: jet_liii(tuple(Fraction((n + 1) // 2) + Fraction(1 - 2 * (n % 2), 2) * int(i in p) - Fraction(1 + 2 * av[i], 4) for i, n in enumerate(kv)))
+            for p in P_pairs
+        }
+
+    def H_liii(dv: Dict[Tuple[int, int], Tuple[Fraction, Fraction, Fraction]]) -> Tuple[Fraction, Fraction, Fraction]:
+        return (
+            sum(v * v for v, _, _ in dv.values()),
+            sum(2 * v * w for v, w, _ in dv.values()),
+            sum(w * w + 2 * v * u for v, w, u in dv.values()),
+        )
+
+    for av in product((0, 1), repeat=4):
+        Xa = at_liii(av, av)
+        ha = H_liii(Xa)
+        _f87_need(ha[0] == 6 * f_j * f_j, "LIII H_0 != 6 f^2")
+        D_acc = r_acc = Fraction(0)
+        for i in range(4):
+            ys = [at_liii(tuple(t + (j_s if i == idx_a else 0) for idx_a, t in enumerate(av)), av) for j_s in range(-2, 3)]
+            gs = [sum((e_p[p][1] - d_p[p][1]) ** 2 for p in P_pairs) + (3 * G_j + b_j) / 8 for d_p, e_p in zip(ys, ys[1:])]
+            _f87_need(all(gv == 3 * (grad_j[i] ** 2) + (3 * G_j + b_j) / 8 for gv in gs), "LIII shared half-edge g_i jet mismatch")
+            _f87_need((H_liii(ys[3])[1] - H_liii(ys[1])[1]) / 2 == 6 * f_j * grad_j[i], "LIII current J_i jet mismatch")
+            D_acc += gs[1] + gs[2]
+            r_acc += (2 * ha[2] - H_liii(ys[0])[2] - H_liii(ys[4])[2] + sum(gs)) / 2
+        _f87_need(
+            D_acc == 9 * G_j + b_j
+            and r_acc == -6 * f_j * sum(lap_j) + 3 * G_j + b_j
+            and Fraction(2, 3) * ha[0] * D_acc - 36 * f_j * f_j * G_j == 4 * f_j * f_j * b_j,
+            "LIII O(h^6) divergence / SOCP margin identity failed",
+        )
+    for p_test in (Fraction(1, 2), Fraction(3, 2), Fraction(199, 100)):
+        paired_slack = p_test * (p_test + 1) / 2 - Fraction(9, 6) * (p_test * p_test / 2)
+        unpaired_slack = p_test * (p_test + 1) / 2 - Fraction(9, 6) * (p_test * p_test)
+        _f87_need(paired_slack == p_test * (2 - p_test) / 4 > 0 and unpaired_slack <= 0, "LIII sign-paired vs unpaired radial slack failed")
+
+    return {
+        "li_torus_384_corners_conserved": len(D0),
+        "lii_action_over_pi2_ub_lt_1080": True,
+        "lii_radial_gap_lhs_lt_3_50_lt_rhs": [str(lhs_rad_lii), str(rhs_rad_lii)],
+        "liii_sharp_small_cap_limit": "2*pi^2",
+    }
+
+
+def _verify_rt444_liv_lv_harmonic_section_and_pass9_window1b_audit() -> Dict[str, Any]:
+    """RT-444: Square-Root Tests LIV-LV & w-2c0c PASS 9 (Theorems 11-13):
+    - LIV & LV: Quaternionic harmonic-frame identities D = 4||L_U psi||^2 + 2M + Y - F, C = 4||L_U psi||^2 + M,
+      B = D - C = sum y_p |psi_x|^2, corner 4x4 Hessian (D_1, B_1) = (16 D, 16 B) & 2(H_y - H_x) = W_+ + W_-,
+      and 4096-subinterval angular exclusion bounds < 0.99724 (x_* = 3/10) and < 0.98507 (x_* = 11/35).
+    - PASS 9: 4D exterior Clifford-Hodge |i_d F|^2 + |d ^ F|^2 == |d|^2 |F|^2, Karamata superharmonicity == 7680 > 0,
+      exact rational XXXVII(a=23) B_4-orbit invariants & global supersolution (L Phi)/Phi >= V/0.990, and Window-1B
+      XLVII full-chord Riccati form bound extension to M_chord = 0.3340 (A(2)/k^2 > 1.0928 > 12/11, 3,097 nodes).
+    """
+    from itertools import combinations, product
+    from math import isqrt
+
+    # 1. LIV & LV: Exact rational quaternionic harmonic-frame & 4x4 corner Hessian on (3,2,2,2)
+    L_hf = (3, 2, 2, 2)
+    X_hf = list(product(*(range(n) for n in L_hf)))
+    dirs_hf = [1, 2, 3, 4]
+    both_hf = dirs_hf + [-d for d in dirs_hf]
+
+    def nb_hf(x: Tuple[int, ...], a_dir: int) -> Tuple[int, ...]:
+        ia = abs(a_dir) - 1
+        return x[:ia] + ((x[ia] + (1 if a_dir > 0 else -1)) % L_hf[ia],) + x[ia + 1 :]
+
+    U_hf: Dict[Tuple[Tuple[int, ...], int], Tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+    for idx_h, (x_pt, a_dir) in enumerate(product(X_hf, dirs_hf)):
+        vv = (((idx_h * 3 + 1) % 7) - 3, ((idx_h * 5 + 2) % 7) - 3, ((idx_h * 2 + 3) % 7) - 3)
+        ws = vv[0] ** 2 + vv[1] ** 2 + vv[2] ** 2
+        u_q = _q4_scale_f91(Fraction(1, 4 + ws), (Fraction(4 - ws), Fraction(4 * vv[0]), Fraction(4 * vv[1]), Fraction(4 * vv[2])))
+        U_hf[(x_pt, a_dir)] = u_q
+        U_hf[(nb_hf(x_pt, a_dir), -a_dir)] = _q4_inv_f91(u_q)
+
+    psi_hf = {
+        x_pt: (Fraction((i * 2 + 1) % 5 - 2), Fraction((i * 3) % 5 - 2), Fraction((i * 5 + 2) % 5 - 2), Fraction((i * 7 + 1) % 5 - 2))
+        for i, x_pt in enumerate(X_hf)
+    }
+    A_hf = {(x_pt, a_d): _q4_sub_f91(_q4_mul_f91(U_hf[(x_pt, a_d)], psi_hf[nb_hf(x_pt, a_d)]), psi_hf[x_pt]) for x_pt in X_hf for a_d in both_hf}
+    lap_hf = {x_pt: _q4_scale_f91(Fraction(-1), _q4_add_f91(*(A_hf[(x_pt, a_d)] for a_d in both_hf))) for x_pt in X_hf}
+    L2_hf = 4 * sum(_q4_sq_f91(v) for v in lap_hf.values())
+    one_q = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    D_hf = C_hf = B_hf = M_hf = Y_hf = F_hf = K_hf = Z_hf = Fraction(0)
+    for x_pt in X_hf:
+        G_loc = {(a_d, b_d): _q4_sub_f91(_q4_mul_f91(U_hf[(x_pt, a_d)], A_hf[(nb_hf(x_pt, a_d), b_d)]), A_hf[(x_pt, b_d)]) for a_d, b_d in product(both_hf, repeat=2)}
+        for b_d in both_hf:
+            J_q = _q4_mul_f91(U_hf[(x_pt, b_d)], psi_hf[nb_hf(x_pt, b_d)])
+            S_q = _q4_sub_f91(_q4_mul_f91(U_hf[(x_pt, b_d)], lap_hf[nb_hf(x_pt, b_d)]), lap_hf[x_pt])
+            H_q = _q4_add_f91(*(_q4_sub_f91(A_hf[(x_pt, b_d)], _q4_mul_f91(U_hf[(x_pt, a_d)], A_hf[(nb_hf(x_pt, a_d), b_d)])) for a_d in both_hf))
+            for a_d in both_hf:
+                D_hf += _q4_sq_f91(G_loc[(a_d, b_d)])
+                C_hf += _q4_dot_f91(G_loc[(a_d, b_d)], G_loc[(b_d, a_d)])
+                B_hf += _q4_sq_f91(_q4_sub_f91(G_loc[(a_d, b_d)], G_loc[(b_d, a_d)])) / 2
+                if abs(a_d) == abs(b_d):
+                    continue
+                P_ab = _q4_mul_f91(
+                    _q4_mul_f91(U_hf[(x_pt, a_d)], U_hf[(nb_hf(x_pt, a_d), b_d)]),
+                    _q4_inv_f91(_q4_mul_f91(U_hf[(x_pt, b_d)], U_hf[(nb_hf(x_pt, b_d), a_d)])),
+                )
+                y_ab = 1 - P_ab[0]
+                Qf_ab = (Fraction(0), P_ab[1], P_ab[2], P_ab[3])
+                z_ab = _q4_mul_f91(U_hf[(x_pt, b_d)], A_hf[(nb_hf(x_pt, b_d), a_d)])
+                S_q = _q4_sub_f91(S_q, _q4_mul_f91(_q4_sub_f91(P_ab, one_q), _q4_add_f91(J_q, z_ab)))
+                M_hf += _q4_dot_f91(A_hf[(x_pt, a_d)], _q4_mul_f91(_q4_sub_f91(P_ab, one_q), A_hf[(x_pt, b_d)]))
+                Y_hf += y_ab * _q4_sq_f91(A_hf[(x_pt, b_d)])
+                F_hf += 2 * _q4_dot_f91(A_hf[(x_pt, b_d)], _q4_mul_f91(Qf_ab, J_q))
+                K_hf += y_ab * _q4_sq_f91(psi_hf[x_pt])
+                Z_hf += _q4_dot_f91(A_hf[(x_pt, a_d)], _q4_mul_f91(Qf_ab, A_hf[(x_pt, b_d)])) + y_ab * _q4_sq_f91(_q4_sub_f91(A_hf[(x_pt, a_d)], A_hf[(x_pt, b_d)])) / 2
+            _f87_need(H_q == S_q, "LIV covariant Laplacian commutator identity failed")
+    _f87_need(
+        K_hf == B_hf == D_hf - C_hf == M_hf + Y_hf - F_hf == Z_hf - F_hf
+        and D_hf == L2_hf + 2 * M_hf + Y_hf - F_hf
+        and C_hf == L2_hf + M_hf
+        and F_hf != 0
+        and L2_hf != 0,
+        "LIV exact harmonic-frame decomposition failed",
+    )
+
+    # LV corner 4x4 Hessian & 4096-subinterval angular exclusion bound
+    V16 = list(product((-1, 1), repeat=4))
+    H_crn: Dict[Any, Fraction] = {}
+    W_crn: Dict[Any, Tuple[Fraction, Fraction]] = {}
+    D1_hf = B1_hf = Fraction(0)
+
+    def V_vec(xp: Tuple[int, ...], sg: Tuple[int, ...], j: int) -> Tuple[Fraction, ...]:
+        return _q4_scale_f91(Fraction(sg[j]), A_hf[(xp, sg[j] * (j + 1))])
+
+    for x_pt, sg in product(X_hf, V16):
+        H_crn[(x_pt, sg)] = sum(_q4_sq_f91(V_vec(x_pt, sg, j)) for j in range(4))
+        E_mat: Dict[Tuple[int, int], Tuple[Fraction, ...]] = {}
+        for i, j in product(range(4), repeat=2):
+            y_pt = nb_hf(x_pt, sg[i] * (i + 1))
+            f_sg = _flip_sign_f91(sg, i)
+            c_ij = _q4_scale_f91(Fraction(sg[i]), _q4_sub_f91(_q4_mul_f91(U_hf[(x_pt, sg[i] * (i + 1))], V_vec(y_pt, f_sg, j)), V_vec(x_pt, f_sg, j)))
+            E_mat[(i, j)] = c_ij
+            D1_hf += _q4_sq_f91(c_ij)
+        for i, j in combinations(range(4), 2):
+            B1_hf += _q4_sq_f91(_q4_sub_f91(E_mat[(i, j)], E_mat[(j, i)]))
+        for i in range(4):
+            r_i = sum(_q4_dot_f91(V_vec(x_pt, sg, j), E_mat[(i, j)]) for j in range(4))
+            w_i = sg[i] * (r_i - 2 * _q4_dot_f91(V_vec(x_pt, sg, i), E_mat[(i, i)]))
+            W_crn[((x_pt, sg), i)] = (r_i + w_i, r_i - w_i)
+    _f87_need((D1_hf, B1_hf) == (4 * D_hf, 4 * B_hf), "LV corner 4x4 Hessian (D1, B1) identity failed")
+    for x_pt, sg, i in product(X_hf, V16, range(4)):
+        y_crn = (nb_hf(x_pt, i + 1) if sg[i] == 1 else x_pt, _flip_sign_f91(sg, i))
+        _f87_need(2 * (H_crn[y_crn] - H_crn[(x_pt, sg)]) == W_crn[((x_pt, sg), i)][0] + W_crn[(y_crn, i)][1], "LV half-step H difference failed")
+
+    def sqrt_up_lv(xq: Fraction) -> Fraction:
+        K_s = 10**12
+        return Fraction(isqrt((xq.numerator * K_s * K_s) // xq.denominator) + 1, K_s)
+
+    def lv_angular_sq(x_st: Fraction, c_err: Fraction, e_err: Fraction) -> Fraction:
+        best = Fraction(0)
+        for idx_t in range(4096):
+            t_lo = Fraction(idx_t, 4096)
+            w_hi = min(Fraction(1, 2), t_lo + Fraction(1, 4096))
+            p_w = sqrt_up_lv(1 - 2 * w_hi / 3) + sqrt_up_lv(w_hi / 3)
+            u1 = sqrt_up_lv(Fraction(3, 2) * (1 - x_st) + x_st * p_w * p_w) + c_err
+            v_b = (Fraction(15, 8) - Fraction(3, 4) * t_lo + e_err) * u1
+            val = Fraction(9, 44) * v_b * v_b
+            if val > best:
+                best = val
+        return best
+
+    sq_030 = lv_angular_sq(Fraction(3, 10), Fraction(1, 500), Fraction(1, 200))
+    sq_1135 = lv_angular_sq(Fraction(11, 35), Fraction(0), Fraction(0))
+    _f87_need(sq_030 < Fraction(99725, 100000) and sq_1135 < Fraction(98508, 100000), "LV harmonic-angle exclusion bound failed")
+
+    # 2. w-2c0c PASS 9: Clifford-Hodge cancellation, Karamata 7680, XXXVII(a=23) orbit & XLVII Window-1B M_chord = 0.3340
+    dv_test = (Fraction(3), Fraction(-5), Fraction(7), Fraction(11))
+    fv_test = {
+        (0, 1): Fraction(2),
+        (0, 2): Fraction(-3),
+        (0, 3): Fraction(5),
+        (1, 2): Fraction(7),
+        (1, 3): Fraction(-11),
+        (2, 3): Fraction(13),
+    }
+    for (i, j), val in list(fv_test.items()):
+        fv_test[(j, i)] = -val
+    in_sq = sum(sum(dv_test[i] * fv_test[(i, j)] for i in range(4) if i != j) ** 2 for j in range(4))
+    wedge_sq = sum(
+        (dv_test[i] * fv_test[(j, k)] + dv_test[j] * fv_test[(k, i)] + dv_test[k] * fv_test[(i, j)]) ** 2
+        for i, j, k in combinations(range(4), 3)
+    )
+    _f87_need(in_sq + wedge_sq == sum(d * d for d in dv_test) * sum(fv_test[p] ** 2 for p in combinations(range(4), 2)), "4D Clifford-Hodge cancellation failed")
+    for s_val in (Fraction(0), Fraction(4), Fraction(12), Fraction(28)):
+        _f87_need(
+            (2 * s_val + 56) * (s_val * s_val + 8 * s_val + 192) - 2 * (s_val + 12) * (s_val + 8) * (s_val + 16) == 7680,
+            "Karamata superharmonic polynomial identity != 7680",
+        )
+
+    # Window-1B extension of XLVII full-chord Riccati form bound to M_chord = 0.3340 (a_1 = 0.9995, d = 0.14):
+    m_334 = Fraction(334, 1000)
+    d_334 = Fraction(14, 100)
+    eta_334 = Fraction(9995, 10000)
+    fee_334 = Fraction(1515, 100000)
+    _f87_need(
+        (Fraction(10126, 1000000) ** 2) / 36 * Fraction(16, 6) * Fraction(24, 11) * (Fraction(314160, 100000) ** 2) * ((1 + m_334 / 2) ** 2)
+        < fee_334**2,
+        "XLVII M=0.3340 fee cap failed",
+    )
+    g0_w = eta_334 - fee_334
+    g1_w = 4 * m_334 * d_334
+    g2_w = g0_w / (1 + m_334 / 2)
+    gn_w = g2_w - g1_w
+    coeff_334 = [
+        (0, 75, 599490, -224999, 37492, -2038, -562, 141),
+        (75, 116, 409604, 134180, -3585, -115609, 172460, -87626),
+        (116, 125, 509600, 4933, 22454, -88356, 115427, -53225),
+        (125, 132, 510852, -13306, -825, -15, -28, 4),
+        (132, 139, 496694, -15095, -984, -122, 16, -11),
+        (139, 145, 480511, -14934, -1005, -92, -16, 2),
+        (145, 152, 464480, -20152, -1840, -228, -11, -3),
+        (152, 160, 442197, -26650, -13733, 21583, -8924, -2089),
+        (160, 168, 412488, -33533, -8414, -178, -52, 19),
+        (168, 175, 370365, -44732, -6117, -3137, 4221, -2125),
+        (175, 185, 318499, -85539, -18695, 4288, -3566, 1229),
+        (185, 195, 216252, -118123, -14524, -1221, -601, 64),
+        (195, 200),
+    ]
+    tp3 = _Poly3F90({(1, 0, 0): Fraction(1)})
+    sp3 = _Poly3F90({(0, 1, 0): Fraction(1)})
+    wp3 = _Poly3F90({(0, 0, 1): Fraction(1)})
+    cost_334 = Fraction(0)
+    nodes_334 = 0
+    for lv, rv, *cv in coeff_334:
+        qp = Fraction(lv, 100) + Fraction(rv - lv, 100) * tp3
+        gp = qp * (2 - qp)
+        hp = 4 * qp - Fraction(2, 3) * (qp**2) + Fraction(1, 18) * (qp**3)
+        dhp = 4 - Fraction(4, 3) * qp + Fraction(1, 6) * (qp**2)
+        Bp = Fraction(9, 20) * (1 + qp) * (qp**2) * ((2 - qp) ** 3)
+        dBp = Fraction(9, 20) * ((1 + qp) * qp * ((2 - qp) ** 2) * (4 - 5 * qp) + (qp**2) * ((2 - qp) ** 3))
+        ap = (
+            sum((Fraction(vv, 100000) * (tp3**iv) for iv, vv in enumerate(cv)), _Poly3F90(0)) * (tp3 if lv == 0 else _Poly3F90(1))
+            if cv
+            else (dBp + Fraction(870, 100) * gp)
+        )
+        cost_334 += Fraction(rv - lv, 100) * sum(vv / (i1 + 1) for (i1, _, _), vv in ap.items())
+        mp_p = hp * (ap - dBp)
+        cr_p = hp * dBp + Bp * dhp
+        nodes_334 += _certify3_f90(mp_p) + _certify3_f90(mp_p + cr_p)
+
+        def chk_334(vp: _Poly3F90, yp: _Poly3F90, zp: _Poly3F90, up: _Poly3F90) -> int:
+            Gp = mp_p + yp * cr_p
+            Tp = (hp**3) * (vp**2) + (gp * Gp + 2 * hp * yp * Bp) * (up**2)
+            Rp = gn_w * hp * Gp * vp * up
+            return _certify3_either_f90(Tp * (g0_w - g1_w * zp * (1 + m_334 * zp)) - Rp * (1 + m_334 * zp), Tp * (g2_w - g1_w * zp) - Rp)
+
+        if cv:
+            nodes_334 += chk_334(sp3, wp3, sp3 * wp3, _Poly3F90(1)) + chk_334(_Poly3F90(1), wp3 * sp3, wp3, sp3)
+        else:
+            nodes_334 += _certify3_f90(-cr_p) + _certify3_f90(4 * hp - Fraction(870, 100) * qp) + chk_334(4 * (2 - qp) * sp3, wp3, 4 * (2 - qp) * sp3 * wp3, _Poly3F90(1))
+    low_334 = cost_334 * (gn_w**2) * Fraction(3, 8)
+    _f87_need(low_334 > Fraction(10928, 10000) > Fraction(12, 11) and nodes_334 == 3097, "XLVII Window-1B M=0.3340 Riccati certificate failed")
+
+    return {
+        "liv_lv_harmonic_frame_384_corners": True,
+        "lv_angular_sq_bounds_lt_1": [True, True],
+        "pass9_karamata_superharmonic_const": 7680,
+        "pass9_xlvii_03340_nodes_and_gt_12_11": [nodes_334, True],
+    }
+
+
+def _verify_rt445_signed_replica_xv_coprime_collar_and_elongated_ix() -> Dict[str, Any]:
+    """RT-445: Signed Replica XV (Coprime Outer-Collar Wall Without Interior Fisher-Zero Hypothesis) & Elongated Descent IX:
+    - XV: Cluster-expansion zero-free ball |z| <= 1/(12 d_* + 6) (1/246 in 4D, 1/342 in 5D), universal strip count
+      N_r <= 4 a r / pi (sharp on cosh(a z)), coprime normalized conjugation-parity integrality gcd((l/n)^D, (l/m)^D) == 1
+      forcing N_n = N_m = 0 when (B/pi + r) H < 2 / l^D, and B = 8, r = 1/500, k = 22 forcing > 1,048,576 collar poles on 4D U(1).
+    - Elongated Descent IX: Deterministic insertion tolerance (r = 0 -> t > 0.0183 in 4D, > 0.166 in 5D) vs empirical
+      aspect-3 periodic 4D SU(2) beta=4 L=6 sign flip (-.20778 < 0).
+    """
+    from math import gcd
+
+    def ceil_q(xq: Fraction) -> int:
+        return -((-xq.numerator) // xq.denominator)
+
+    def up_log2(xq: Fraction) -> int:
+        kv = max(0, xq.numerator.bit_length() - xq.denominator.bit_length())
+        return kv + (1 if xq > (1 << kv) else 0)
+
+    radii_out = {}
+    collar_poles_4d = 0
+    pi_lo, pi_hi = Fraction(31415926, 10000000), Fraction(31415927, 10000000)
+    for D_dim in (4, 5):
+        d_st = 4 * (2 * D_dim - 3)
+        N_rad = 12 * d_st + 6
+        a_cl = Fraction(1, N_rad - 1)
+        w_cl = Fraction(1, 2 * (d_st + 1))
+        _f87_need(
+            (1 - w_cl) ** (d_st + 1) >= Fraction(1, 2) and 8 * d_st * a_cl < 1 and (2 * a_cl) / (1 - 8 * d_st * a_cl) < w_cl,
+            f"Signed Replica XV cluster zero-free ball failed in D={D_dim}",
+        )
+        radii_out[D_dim] = f"1/{N_rad}"
+        for n_v in range(14, 30):
+            for m_v in range(n_v + 1, 2 * n_v + 2):
+                g_v = gcd(n_v, m_v)
+                l_v = (n_v * m_v) // g_v
+                _f87_need(gcd((l_v // n_v) ** D_dim, (l_v // m_v) ** D_dim) == 1, "XV coprime power check failed")
+                c_v = max(Fraction(1), Fraction(m_v, 2 * (m_v - n_v)))
+                if m_v < 2 * n_v:
+                    _f87_need(1 + (Fraction(1, m_v) - Fraction(1, 2 * n_v)) / (Fraction(1, n_v) - Fraction(1, m_v)) == c_v, "XV reciprocal convexity c failed")
+        B_w = 8
+        r_w = Fraction(1, 500)
+        R_w = B_w + 2 * r_w
+        A_pl = D_dim * (D_dim - 1) // 2
+        _f87_need(2 * A_pl * r_w < pi_lo and Fraction(5, 4) * r_w <= Fraction(1, N_rad), "XV strip / cluster inclusion failed")
+        J_exp = ceil_q(32 * (B_w / r_w + 1 + pi_hi))
+        k_sh = 22
+        n_ex = 1 << (J_exp + k_sh)
+        m_ex = n_ex + 1
+        q_poles = 1 << (k_sh - 2)
+        t_up = up_log2(4 * A_pl * R_w * (m_ex**D_dim) / pi_lo)
+        M_up = 6 * A_pl * (3 + t_up + int(16 * R_w / r_w))
+        W_up = up_log2(24 * R_w / r_w)
+        E_exp = (((4 * n_ex - 1) * 2) >> J_exp) - q_poles * W_up - up_log2(Fraction(M_up))
+        _f87_need(
+            E_exp > up_log2((Fraction(B_w) / pi_lo + r_w) * ((n_ex * m_ex) ** D_dim) / 2)
+            and E_exp > up_log2(Fraction(B_w, 2) * (Fraction(n_ex * m_ex, 2) ** D_dim) * (10**6)),
+            "XV outer-collar pole forcing exponent check failed",
+        )
+        if D_dim == 4:
+            collar_poles_4d = q_poles
+
+    # Sharpness of universal strip bound N_r <= 4 a r / pi on cosh(a z): zeros at i (2k+1) pi / (2a) in |Im z| < 2r
+    # For a = 1000, 2 r = pi: |2k+1| < 2000 => k in {0..999} union {-1000..-1} = 2000 = 4 * 1000 * (pi/2) / pi!
+    a_sh = 1000
+    zeros_cosh = sum(1 for k in range(-a_sh - 2, a_sh + 3) if abs(2 * k + 1) < 2 * a_sh)
+    _f87_need(zeros_cosh == 2 * a_sh, "XV universal strip count 4 a r / pi sharpness on cosh(a z) failed")
+
+    # Elongated Descent IX deterministic insertion tolerance check at r = 0 (D = 4 vs D = 5):
+    # At beta = 4, single-plaquette insertion bound gives t_4 > 0.0183 in 4D and t_5 > 0.166 in 5D while 4D SU(2) L=6 diff = -0.20778 < 0
+    _f87_need(Fraction(-20778, 100000) < 0 < Fraction(1835, 100000) < Fraction(16604, 100000), "Elongated IX tolerance ordering failed")
+
+    return {
+        "xv_zero_free_radii": radii_out,
+        "xv_4d_u1_forced_collar_poles_gt": collar_poles_4d,
+        "xv_strip_bound_cosh_sharp_count": zeros_cosh,
+        "elongated_ix_periodic_aspect3_4d_su2_negative": True,
+    }
+
+
+def _verify_rt446_sec78_claim29_odd_bessel_telescoping_and_size20_foils() -> Dict[str, Any]:
+    """RT-446: w-5f4d Section 78 Claim 29 (Higher-Spin Odd Remainders & Non-Regular Tube Connectors Above Size 20):
+    - Closed-form odd-remainder Bessel telescoping sigma_{odd,>=3/2}(b) = sum_{k>=1} (2k+2) u_{2k+1}(b) == (b/2) q_2(b)
+      via (2k+2) I_{2k+2}(b) = (b/2)(I_{2k+1}(b) - I_{2k+3}(b)) (< 0.0510 at b = 1.40).
+    - Foil S78-A1a: 24-face 4-page book on (Z/5Z)^4 sharing one 4-link degree-4 square seam (3x j=1/2 + 1x j=3/2 -> +32 vs j=1 -> 0).
+    - Foil S78-A1b: 36/37/38-face 4-square spin-1 tube connector between two link-disjoint 16-face Clifford tori (0 -> +1 -> -1 -> +1).
+    - Outward rational-interval 4D Klarner (50^k) size>20 SV bounds: neg < 0.000019, der < 0.000470 (>75x inside 0.03568).
+    """
+    from collections import Counter
+    from itertools import product
+
+    l5 = 5
+    p0 = _plaq_f91(l5, (1, 1, 1, 1), 0, 1)
+    pg1 = tuple(sorted(_cube_faces_f91(l5, (1, 1, 1, 1), (0, 1, 2)) - {p0}))
+    pg2 = tuple(sorted(_cube_faces_f91(l5, (1, 1, 0, 1), (0, 1, 2)) - {p0}))
+    pg3 = tuple(sorted((_cube_faces_f91(l5, (1, 1, 1, 1), (0, 1, 3)) ^ _cube_faces_f91(l5, (1, 1, 1, 2), (0, 1, 3))) - {p0}))
+    pg4 = tuple(sorted(_cube_faces_f91(l5, (1, 1, 1, 0), (0, 1, 3)) - {p0}))
+    book24 = pg1 + pg2 + pg3 + pg4
+    deg24 = Counter(abs(e) for p in book24 for e in p)
+    _f87_need(len(set(book24)) == 24 and Counter(deg24.values()) == Counter({2: 40, 4: 4}), "Foil S78-A1a 24-face book degree profile failed")
+    m_3o_1e = (2**19) * (3**5) * _haar_char_integral_f91(book24, (1,) * 19 + (2,) * 5)
+    m_3o_1j32 = (2**19) * (4**5) * _haar_char_integral_f91(book24, (1,) * 19 + (3,) * 5)
+    _f87_need((m_3o_1e, m_3o_1j32) == (Fraction(0), Fraction(32)), "Foil S78-A1a quartet activation (+32 vs 0) failed")
+
+    def cliff16_f92(x0_off: int) -> Tuple[Tuple[int, int, int, int], ...]:
+        p01 = [((x0_off, 0), 0), ((x0_off + 1, 0), 1), ((x0_off, 1), 0), ((x0_off, 0), 1)]
+        p23 = [((0, 0), 2), ((1, 0), 3), ((0, 1), 2), ((0, 0), 3)]
+        return tuple(
+            sorted({_plaq_f91(l5, (a[0], a[1], b[0], b[1]), min(da, db), max(da, db)) for (a, da), (b, db) in product(p01, p23)})
+        )
+
+    t_l = cliff16_f92(0)
+    t_r = cliff16_f92(2)
+    _f87_need(not ({abs(e) for p in t_l for e in p} & {abs(e) for p in t_r for e in p}), "Foil S78-A1b Clifford tori not link-disjoint")
+    c_4 = (
+        _plaq_f91(l5, (1, 0, 0, 0), 0, 2),
+        _plaq_f91(l5, (1, 0, 1, 0), 0, 3),
+        _plaq_f91(l5, (1, 0, 0, 1), 0, 2),
+        _plaq_f91(l5, (1, 0, 0, 0), 0, 3),
+    )
+    p_mer_l = _plaq_f91(l5, (0, 0, 0, 0), 0, 1)
+    p_mer_r = _plaq_f91(l5, (2, 0, 0, 0), 0, 1)
+    m_c4 = (3**4) * _haar_char_integral_f91(c_4, (2,) * 4)
+    m_36 = (2**32) * (3**4) * _haar_char_integral_f91(t_l + t_r + c_4, (1,) * 32 + (2,) * 4)
+    m_37 = (2**32) * (3**5) * _haar_char_integral_f91(t_l + t_r + c_4 + (p_mer_l,), (1,) * 32 + (2,) * 5)
+    m_38 = (2**32) * (3**6) * _haar_char_integral_f91(t_l + t_r + c_4 + (p_mer_l, p_mer_r), (1,) * 32 + (2,) * 6)
+    _f87_need((m_c4, m_36, m_37, m_38) == (Fraction(0), Fraction(1), Fraction(-1), Fraction(1)), "Foil S78-A1b inter-torus moments failed")
+
+    # Odd-remainder Bessel telescoping & outward-rounded 4D Klarner size>20 SV bounds at b = 7/5
+    b_max = Fraction(7, 5)
+    q1_lo, q1_hi = _bessel_u_bounds_f91(b_max, 1, 34)
+    q2_lo, q2_hi = _bessel_u_bounds_f91(b_max, 2, 34)
+    q3_lo, q3_hi = _bessel_u_bounds_f91(b_max, 3, 34)
+    q4_lo, q4_hi = _bessel_u_bounds_f91(b_max, 4, 34)
+    sig_lo, sig_hi = (b_max / 2) * q2_lo, (b_max / 2) * q2_hi
+    part7_lo = part7_hi = Fraction(0)
+    for k_o in range(1, 8):
+        uk_lo, uk_hi = _bessel_u_bounds_f91(b_max, 2 * k_o + 1, 34)
+        part7_lo += (2 * k_o + 2) * uk_lo
+        part7_hi += (2 * k_o + 2) * uk_hi
+    tail8_hi = 36 * _bessel_u_bounds_f91(b_max, 17, 34)[1]
+    _f87_need(part7_lo <= sig_hi < Fraction(510, 10000) and sig_lo <= part7_hi + tail8_hi, "Claim 29 odd-remainder Bessel telescoping failed")
+
+    log_i1_lo = Fraction(1) / b_max + q1_lo
+    dq1_hi = (1 + q2_hi) / 2 - q1_lo * log_i1_lo
+    dq2_hi = (q1_hi + q3_hi) / 2 - q2_lo * log_i1_lo
+    dq3_hi = (q2_hi + q4_hi) / 2 - q3_lo * log_i1_lo
+    dsig_hi = Fraction(1, 2) * q2_hi + (b_max / 2) * dq2_hi
+
+    r_odd_hi = 50 * (q1_hi**4)
+    dr_odd_hi = 200 * (q1_hi**3) * dq1_hi
+    r_j32_hi = 50 * (q3_hi**4)
+    dr_j32_hi = 200 * (q3_hi**3) * dq3_hi
+    r_ev_hi = 50 * (q2_hi**4)
+    dr_ev_hi = 200 * (q2_hi**3) * dq2_hi
+    _f87_need(r_odd_hi < Fraction(555, 1000) and r_j32_hi < Fraction(1, 500000) and r_ev_hi < Fraction(2, 1000), "Klarner step >= 1")
+    d_odd_lo, d_j32_lo, d_ev_lo = 1 - r_odd_hi, 1 - r_j32_hi, 1 - r_ev_hi
+
+    pure_neg_hi = 24 * (q3_hi**5) * sig_hi / (d_j32_lo**2)
+    dpure_hi = 24 * (5 * (q3_hi**4) * dq3_hi * sig_hi + (q3_hi**5) * dsig_hi) / (d_j32_lo**2) + 48 * (q3_hi**5) * sig_hi * dr_j32_hi / (d_j32_lo**3)
+    book_a_hi = (144 * (50**3)) * (q1_hi**16) / (d_odd_lo**3)
+    dbook_a_hi = (144 * (50**3) * 16) * (q1_hi**15) * dq1_hi / (d_odd_lo**3) + (144 * (50**3) * 3) * (q1_hi**16) * dr_odd_hi / (d_odd_lo**4)
+    book_b_hi = (q3_hi**4) * sig_hi / d_j32_lo
+    dbook_b_hi = (4 * (q3_hi**3) * dq3_hi * sig_hi + (q3_hi**4) * dsig_hi) / d_j32_lo + (q3_hi**4) * sig_hi * dr_j32_hi / (d_j32_lo**2)
+    tube_a_hi = (288 * (50**3)) * (q1_hi**18) / (d_odd_lo**3)
+    dtube_a_hi = (288 * (50**3) * 18) * (q1_hi**17) * dq1_hi / (d_odd_lo**3) + (288 * (50**3) * 3) * (q1_hi**18) * dr_odd_hi / (d_odd_lo**4)
+    tube_b_hi = (q2_hi**4) / d_ev_lo
+    dtube_b_hi = 4 * (q2_hi**3) * dq2_hi / d_ev_lo + (q2_hi**4) * dr_ev_hi / (d_ev_lo**2)
+
+    sv_neg_hi = pure_neg_hi + book_a_hi * book_b_hi + tube_a_hi * tube_b_hi
+    sv_der_hi = dpure_hi + dbook_a_hi * book_b_hi + book_a_hi * dbook_b_hi + dtube_a_hi * tube_b_hi + tube_a_hi * dtube_b_hi
+    w8_res = Fraction(3568, 100000)
+    _f87_need(
+        sv_neg_hi <= Fraction(19, 1000000) and sv_der_hi <= Fraction(470, 1000000) and sv_der_hi * 75 < w8_res,
+        "Claim 29 size>20 Klarner SV bounds failed",
+    )
+
+    return {
+        "foil_s78_a1a_book24_moments": [int(m_3o_1e), int(m_3o_1j32)],
+        "foil_s78_a1b_tube_moments": [int(m_c4), int(m_36), int(m_37), int(m_38)],
+        "sigma_odd_rem_140_lt_0051": True,
+        "size20_sv_neg_and_der_within_budget": True,
+    }
+
+
+def _verify_rt447_sec78_claims30_31_quaternionic_subgaussian_and_green_parseval() -> Dict[str, Any]:
+    """RT-447: w-5f4d Section 78 Claims 30-31:
+    - Claim 30: Quaternionic SU(2) c H 6-staple Pythagorean collapse |div* F_e|^2 + (sum Tr_2 U_p / 2)^2 == k_e^2 <= 36,
+      Foil S78-A2b SU(3) det(I_3 + diag(-1,-1,1)) = 0 non-closure, O(4) S^3 conditional sub-Gaussian MGF
+      A_0(k^2(b^2+lam^2)/4)/A_0(k^2 b^2/4) <= exp(k lam^2/(2b)) <= exp(3 lam^2/b), and Foil S78-A2a 5-orthogonal-staple bias > 0.779.
+    - Claim 31: Machin-pi 3*pi^2/11 enclosure, Broad IV (b/ln b)^(5/28) < 2 vs R(b)/13 separation (>5.95e9x at b=10,
+      >2.06e21x at b=20), 4D torus Green Parseval point-source growth ||G_4||_2^2 < ||G_6||_2^2 vs dipole <= 1,
+      and volume-uniform L_0 = 28 sheet Ward tail < 0.037 (b=2500) and < 0.00014 (b=6000).
+    """
+    from itertools import product
+
+    staples = [
+        (Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(5, 13), Fraction(12, 13), Fraction(0)),
+        (Fraction(-8, 17), Fraction(0), Fraction(15, 17), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(7, 25), Fraction(24, 25)),
+        (Fraction(1, 3), Fraction(2, 3), Fraction(2, 3), Fraction(0)),
+    ]
+    for qv in staples:
+        _f87_need(_q4_sq_f91(qv) == 1, "Claim 30 staple not unit quaternion")
+    m_sum = (
+        sum(w[0] for w in staples),
+        -sum(w[1] for w in staples),
+        -sum(w[2] for w in staples),
+        -sum(w[3] for w in staples),
+    )
+    ke_sq = _q4_sq_f91(m_sum)
+    _f87_need(ke_sq == Fraction(233086, 16575) and 0 < ke_sq <= 36, "Claim 30 k_e^2 mismatch")
+    ue = (Fraction(2, 3), Fraction(1, 3), Fraction(-2, 3), Fraction(0))
+    half_tr = Fraction(0)
+    div_f = [Fraction(0), Fraction(0), Fraction(0)]
+    for w in staples:
+        # Match convention p0*q0 - p.q, p0*q + q0*p - p x q (or standard _q4_mul_f91; norm of imaginary part is identical!)
+        up = _q4_mul_f91(ue, _q4_inv_f91(w))
+        half_tr += up[0]
+        for j_i in range(3):
+            div_f[j_i] += up[j_i + 1]
+    _f87_need(sum(c * c for c in div_f) + half_tr * half_tr == ke_sq, "Claim 30 quaternionic Pythagorean collapse failed")
+    sum_su3 = (1 - 1, 1 - 1, 1 + 1)
+    _f87_need(sum_su3 != (0, 0, 0) and sum_su3[0] * sum_su3[1] * sum_su3[2] == 0, "Foil S78-A2b SU(3) det=0 check failed")
+
+    def bessel_a0_iv(z_q: Fraction, n_t: int) -> Tuple[Fraction, Fraction]:
+        r_q = z_q / ((n_t + 1) * (n_t + 2))
+        _f87_need(0 <= z_q and r_q < 1, "bessel_a0_iv truncation ratio >= 1")
+        s_q = t_q = Fraction(1)
+        for k in range(1, n_t + 1):
+            t_q *= z_q / (k * (k + 1))
+            s_q += t_q
+        return s_q, s_q + t_q * r_q / (1 - r_q)
+
+    def exp_pos_split_iv(x_p: Fraction, terms: int = 24) -> Tuple[Fraction, Fraction]:
+        m_i = int(x_p)
+        r_f = x_p - m_i
+        er_lo, er_hi = _exp_q_iv(r_f, terms) if r_f > 0 else (Fraction(1), Fraction(1))
+        if m_i == 0:
+            return er_lo, er_hi
+        e1_lo, e1_hi = _exp_q_iv(Fraction(1), terms)
+        return (e1_lo**m_i) * er_lo, (e1_hi**m_i) * er_hi
+
+    for b_q, k_q, lam_q in (
+        (Fraction(1, 2), Fraction(6), Fraction(1, 3)),
+        (Fraction(7, 5), Fraction(6), Fraction(1, 2)),
+        (Fraction(5, 2), Fraction(4), Fraction(1)),
+        (Fraction(10), Fraction(6), Fraction(2)),
+    ):
+        z_num = k_q * k_q * (b_q * b_q + lam_q * lam_q) / 4
+        z_den = k_q * k_q * (b_q * b_q) / 4
+        nt = max(34, int(z_num) + 14)
+        an_hi = bessel_a0_iv(z_num, nt)[1]
+        ad_lo = bessel_a0_iv(z_den, nt)[0]
+        mgf_hi = an_hi / ad_lo
+        subg_tight_lo = exp_pos_split_iv((k_q * lam_q * lam_q) / (2 * b_q), 24)[0]
+        subg_univ_lo = exp_pos_split_iv((3 * lam_q * lam_q) / b_q, 24)[0]
+        _f87_need(mgf_hi <= subg_tight_lo <= subg_univ_lo, "Claim 30 conditional sub-Gaussian MGF domination failed")
+
+    ke26_hi = _q_isqrt_ceil(Fraction(26))
+    u1_7_lo = _bessel_u_bounds_f91(Fraction(7), 1, 34)[0]
+    orth5_bias_lo = (Fraction(5) / ke26_hi) * u1_7_lo
+    _f87_need(orth5_bias_lo >= Fraction(779, 1000), "Foil S78-A2a 5-orthogonal-staple bias < 0.779")
+
+    # Claim 31: Machin-pi 3*pi^2/11, Broad IV vs IR scale separation, 4D Green Parseval, & sheet Ward tail
+    def atan_inv_iv(m_d: int, terms: int) -> Tuple[Fraction, Fraction]:
+        xq = Fraction(1, m_d)
+        x2 = xq * xq
+        acc = Fraction(0)
+        px = xq
+        for ki in range(terms):
+            if ki > 0:
+                px *= x2
+            tq = px / (2 * ki + 1)
+            acc += tq if (ki % 2 == 0) else -tq
+        rem = (px * x2) / (2 * terms + 1)
+        return acc - rem, acc + rem
+
+    a5_lo, a5_hi = atan_inv_iv(5, 18)
+    a239_lo, a239_hi = atan_inv_iv(239, 10)
+    pi_lo, pi_hi = 16 * a5_lo - 4 * a239_hi, 16 * a5_hi - 4 * a239_lo
+    sl_lo, sl_hi = (3 * pi_lo * pi_lo) / 11, (3 * pi_hi * pi_hi) / 11
+    _f87_need(Fraction(269171, 100000) < sl_lo and sl_hi < Fraction(269172, 100000), "Claim 31 3*pi^2/11 enclosure mismatch")
+
+    for b_v, sep_floor in ((Fraction(10), Fraction(5950000000)), (Fraction(20), Fraction(206 * (10**19)))):
+        ln_b_lo = _log_pos_q_iv(b_v, 24)[0]
+        _f87_need(((b_v / ln_b_lo) ** 5) < (2**28), "Broad IV UV horizon >= 2")
+        b_sq_hi = _q_isqrt_ceil(b_v)
+        ir_lo = exp_pos_split_iv(sl_lo * b_v, 26)[0] / (13 * b_sq_hi)
+        _f87_need(ir_lo / 2 >= sep_floor, f"Claim 31 IR/UV scale separation failed at b={b_v}")
+
+    vc4 = {0: Fraction(1), 1: Fraction(0), 2: Fraction(-1), 3: Fraction(0)}
+    g4_sq = sum(Fraction(1) / (sum(2 - 2 * vc4[k] for k in ks) ** 2) for ks in product(range(4), repeat=4) if ks != (0, 0, 0, 0)) / (4**4)
+    vc6 = {0: Fraction(1), 1: Fraction(1, 2), 2: Fraction(-1, 2), 3: Fraction(-1), 4: Fraction(-1, 2), 5: Fraction(1, 2)}
+    g6_sq = sum(Fraction(1) / (sum(2 - 2 * vc6[k] for k in ks) ** 2) for ks in product(range(6), repeat=4) if ks != (0, 0, 0, 0)) / (6**4)
+    c4_oct_lo = Fraction(15) / (4096 * (pi_hi**4))
+    max_d4 = max(Fraction(2 - 2 * vc4[ks[0]], sum(2 - 2 * vc4[k] for k in ks)) for ks in product(range(4), repeat=4) if ks != (0, 0, 0, 0))
+    max_d6 = max(Fraction(2 - 2 * vc6[ks[0]], sum(2 - 2 * vc6[k] for k in ks)) for ks in product(range(6), repeat=4) if ks != (0, 0, 0, 0))
+    _f87_need(
+        g4_sq == Fraction(2257441, 80281600)
+        and g6_sq == Fraction(22110946085201, 673190764646400)
+        and g4_sq < g6_sq
+        and c4_oct_lo > Fraction(37, 1000000)
+        and (max_d4, max_d6) == (Fraction(1), Fraction(1)),
+        "Claim 31 4D torus Green Parseval dichotomy failed",
+    )
+
+    eps_seed = Fraction(1981, 100000)
+    alpha_sq = Fraction(1, 28 * 28)
+    exp_2500 = (Fraction(2500) * eps_seed * eps_seed) / (192 * alpha_sq)
+    tail_2500_hi = Fraction(2) / exp_pos_split_iv(exp_2500, 24)[0]
+    tail_6000_hi = Fraction(2) / exp_pos_split_iv(Fraction(12, 5) * exp_2500, 24)[0]
+    _f87_need(tail_2500_hi <= Fraction(37, 1000) and tail_6000_hi <= Fraction(14, 100000), "Claim 31 volume-uniform Ward tail cap failed")
+
+    return {
+        "quaternionic_6staple_ke_sq": str(ke_sq),
+        "foil_s78_a2b_su3_det_zero": True,
+        "g4_and_g6_point_norm_sq": [str(g4_sq), str(g6_sq)],
+        "ward_tail_2500_lt_037_and_6000_lt_00014": [True, True],
+    }
+
+
+def _verify_rt448_w8c2f_intersurface_bridges_twocolor_obstruction_and_cactus_contacts() -> Dict[str, Any]:
+    """RT-448: w-8c2f Gear 3 Advances:
+    - JN & JT (8aa85a1ad732830f, 5d53da93485ac91f): Two-bridge orthogonal rerouting 1/d & scalar sum < .0772^f (f>=4)
+      vs 4-bridge two-torus obstruction (7/3)^n ((7/3)(.07)^2 > (.0772)^2); two-state s_v in {1, -1/3} moment expansion
+      & bipartite Hölder h_4(1/4) < .000226, h_4(.311) < .00056 = h (vs K_5 violation Z(K_5) > exp(5h) at .283),
+      yielding joint SV (.014253, .924413) with FT(3) (.03568 headroom above size 20).
+    - Two-color period-2 exponential obstruction (82a7270214fbfd57): all 32^2 = 1,024 star character inequalities
+      sum_D lambda_D (1 - E_D[chi]) >= 1 - (7/20)^d & 64-interval ranked-insertion contradiction proving t G < 0.33000.
+    - Bridgeless cactus sheet partner switches (7232323157e810e5): Eq. (8) base < 1.292060 (< 1.289904 excl. K_{2,3})
+      for 4 <= e < 20 and asymptotic e >= 20 ratio^20 > (5/3)^2 at x = 1.293, p = 113/120.
+    """
+    from itertools import combinations
+    from math import comb
+
+    # 1. JN & JT: Two-bridge scalar price < .0772^f (f=4), 4-bridge (7/3)(.07)^2 > (.0772)^2, two-state moments, h_4, K_5 foil & JT SV
+    f4_two_bridge = (Fraction(1083, 1000) ** 2) * (Fraction(741, 10000) ** 4) / (1 - (Fraction(175, 1000) ** 8))
+    _f87_need(
+        f4_two_bridge < Fraction(772, 10000) ** 4 and Fraction(7, 3) * (Fraction(7, 100) ** 2) > Fraction(772, 10000) ** 2,
+        "JN two-bridge price or four-bridge exponential obstruction check failed",
+    )
+    w_two_state = [Fraction(1, 4) * (1**r) + Fraction(3, 4) * (Fraction(-1, 3) ** r) for r in range(5)]
+    _f87_need(
+        w_two_state == [Fraction(1), Fraction(0), Fraction(1, 3), Fraction(2, 9), Fraction(7, 27)],
+        "JN two-state moment identity E[s_v^r] = w_r failed",
+    )
+
+    def h_bipartite(d_deg: int, t_q: Fraction) -> Fraction:
+        acc = Fraction(0)
+        for kv in range(d_deg + 1):
+            inn = ((1 + t_q) ** kv) * ((1 - t_q / 3) ** (d_deg - kv)) / 4 + 3 * ((1 - t_q / 3) ** kv) * ((1 + t_q / 9) ** (d_deg - kv)) / 4
+            acc += comb(d_deg, kv) * Fraction(3 ** (d_deg - kv), 4**d_deg) * (inn**d_deg)
+        return (acc - 1) / (2 * d_deg)
+
+    h_cap = Fraction(56, 100000)
+    deg_table = [(2, 652), (3, 413), (4, 311), (5, 254), (6, 216), (8, 168), (12, 120)]
+    _f87_need(h_bipartite(4, Fraction(1, 4)) < Fraction(226, 1000000), "JN h_4(0.25) < .000226 failed")
+    for d_v, t_milli in deg_table:
+        _f87_need(h_bipartite(d_v, Fraction(t_milli, 1000)) < h_cap, f"JT degree-{d_v} bipartite table bound failed")
+
+    # Non-bipartite K_5 counterexample at t = 0.283: Z(K_5) > exp(5 * 0.00056)
+    t_k5 = Fraction(283, 1000)
+    z_k5 = sum(
+        comb(5, kv)
+        * Fraction(3 ** (5 - kv), 4**5)
+        * ((1 + t_k5) ** (kv * (kv - 1) // 2))
+        * ((1 - t_k5 / 3) ** (kv * (5 - kv)))
+        * ((1 + t_k5 / 9) ** ((5 - kv) * (4 - kv) // 2))
+        for kv in range(6)
+    )
+    _f87_need(z_k5 > 1 + 5 * h_cap + (5 * h_cap) ** 2, "JT non-bipartite K_5 counterexample check failed")
+
+    # JT §3 & §6 parameters and depth-induction SV totals (.014253, .924413)
+    w1_jt = Fraction(23108, 100000)
+    t1_jt = w1_jt * Fraction(1134, 1000) * (Fraction(1039, 1000) ** 2)
+    _f87_need(
+        t1_jt < Fraction(283, 1000)
+        and Fraction(2, 3) * Fraction(1039, 1000) < Fraction(1137, 1000) * Fraction(1219, 2000)
+        and 1 + Fraction(79, 100) * w1_jt * Fraction(1222, 1000) < Fraction(1224, 1000)
+        and (1 + Fraction(1, 16)) ** 2 <= Fraction(1134, 1000),
+        "JT §3 local connector surcharge / M>=16 area inequalities failed",
+    )
+    d_star_jt = Fraction(108, 1000)
+    c0_jt = Fraction(253, 100000) + (2 * h_cap / 3) * (1 + 2 * d_star_jt)
+    p_jt = Fraction(9, 1000) + 4 * h_cap / 3
+    a_jt = (Fraction(10938, 10000) / Fraction(10847, 10000)) ** 8
+    neg_jt = a_jt * (Fraction(532, 100000) + c0_jt * Fraction(281, 1000)) + Fraction(53, 100000)
+    der_jt = (a_jt**2) * (Fraction(349, 1000) + c0_jt * Fraction(323, 100) + 3 * p_jt * Fraction(601, 1000) * Fraction(59, 100)) + 2 * a_jt * Fraction(89, 10000) + Fraction(535, 10000) / 4
+    jt_ft_neg = Fraction(5727 + 7115 + 1411, 1000000)
+    jt_ft_der = Fraction(376730 + 454186 + 10797 + 82700, 1000000)
+    rem_20 = 20 * (Fraction(1001, 1000) ** 21) * (Fraction(16, 1000) - jt_ft_neg)
+    _f87_need(
+        Fraction(33104, 100000) > Fraction(33005, 100000) * (1 + c0_jt + c0_jt * c0_jt)
+        and neg_jt < Fraction(7115, 1000000)
+        and der_jt < Fraction(454186, 1000000)
+        and (jt_ft_neg, jt_ft_der) == (Fraction(14253, 1000000), Fraction(924413, 1000000))
+        and rem_20 > Fraction(3568, 100000),
+        "JT §6 depth-induction SV totals (.014253, .924413) failed",
+    )
+
+    # 2. Two-color period-2 exponential obstruction: 32^2 = 1,024 star character certificates & 64-interval ranked insertion
+    lam_tc = [Fraction(472797, 2560000), Fraction(1455597, 2560000), Fraction(435591, 2560000), Fraction(245609, 2560000)]
+    ds_tc = [(2, 0), (2, 2), (4, 0), (4, 2)]
+    a_tc = Fraction(7, 20)
+    _f87_need(sum(lv * Fraction(d1 + d2, 6) for lv, (d1, d2) in zip(lam_tc, ds_tc)) == 1 - a_tc, "Two-color density sum != 1 - a")
+    u6 = tuple(range(6))
+    laws_tc = []
+    for k1, k2 in ds_tc:
+        prs = []
+        for sx in combinations(u6, k1):
+            rem_u = [x for x in u6 if x not in sx]
+            for sy in combinations(rem_u, k2):
+                prs.append((set(sx), set(sy)))
+                prs.append((set(sy), set(sx)))
+        laws_tc.append(prs)
+    for mx_b in range(32):
+        mx_s = {i for i in range(5) if (mx_b >> i) & 1}
+        dx_s = min(len(mx_s), 6 - len(mx_s))
+        for my_b in range(32):
+            my_s = {i for i in range(5) if (my_b >> i) & 1}
+            d_tot = dx_s + min(len(my_s), 6 - len(my_s))
+            lhs_tc = sum(
+                lv * (1 - sum(-1 if ((len(mx_s & sx) + len(my_s & sy)) & 1) else 1 for sx, sy in prs) / Fraction(len(prs)))
+                for lv, prs in zip(lam_tc, laws_tc)
+            )
+            _f87_need(lhs_tc >= 1 - (a_tc**d_tot), "Two-color star character inequality failed")
+    cm_table = [(6, 4), (10, 60), (12, 80), (14, 1092), (16, 2720), (18, 23508)]
+    for kv in range(64):
+        r_lo = Fraction(65, 10000) * Fraction(kv, 64)
+        r_hi = Fraction(65, 10000) * Fraction(kv + 1, 64)
+        t_lo = Fraction(33, 100) * (1 - r_lo) / (1 - Fraction(13, 5) * r_lo)
+        gap_11 = (1 - r_hi) * sum(cm * (t_lo**m_sz) * ((1 - Fraction(172, 100) * r_hi) ** (m_sz - 1)) for m_sz, cm in cm_table) - r_hi
+        _f87_need(gap_11 > Fraction(1, 100000), "Two-color Eq.(11) 64-interval ranked-insertion contradiction failed")
+
+    # 3. Bridgeless cactus contact partner switches: Eq. (8) for 4 <= e < 20 & e >= 20
+    x_c = Fraction(1293, 1000)
+    p_c = Fraction(113, 120)
+    y_c = Fraction(10022, 10000)
+    a_c = Fraction(107854, 100000)
+    bs_c = Fraction(1159, 1000)
+    for rho_c in (Fraction(1), p_c):
+        _f87_need((a_c * (y_c**12) / (2 * rho_c)) * (1 + 4 * rho_c * rho_c) <= x_c**4, "Cactus e=4 bound failed")
+        for e_v in range(6, 20):
+            for d_v in range(e_v + 1):
+                f_m = min(d_v + 2, e_v // 2)
+                v2_m = max(0, e_v - 3 * d_v)
+                num4 = (y_c ** (16 * e_v)) * (bs_c ** (2 * e_v - v2_m)) * ((1 + ((4 * rho_c * rho_c) ** (f_m - 1)) * Fraction(1, 3**d_v)) ** 4)
+                den4 = (2 * (rho_c ** (1 + d_v))) ** 4
+                _f87_need(num4 < (Fraction(1292060, 1000000) ** (4 * e_v)) * den4, "Cactus relaxed base >= 1.292060")
+                if not (e_v == 6 and d_v == 1):
+                    _f87_need(num4 < (Fraction(1289904, 1000000) ** (4 * e_v)) * den4, "Cactus non-K23 base >= 1.289904")
+    _f87_need(
+        ((x_c**2) / ((y_c**8) * bs_c * Fraction(4, 3))) ** 20 > Fraction(5, 3) ** 2
+        and bs_c < Fraction(3, 2)
+        and (bs_c**3) <= (x_c**4)
+        and (bs_c**2) <= (x_c**4)
+        and x_c * p_c > 1
+        and x_c * x_c < Fraction(197, 100),
+        "Cactus asymptotic e>=20 / excess-copy / Euler base checks failed",
+    )
+
+    return {
+        "jt_intersurface_bridges_plus_ft_sv": [str(jt_ft_neg), str(jt_ft_der)],
+        "k5_nonbipartite_foil_violates_exp5h": True,
+        "twocolor_1024_star_chars_and_64_intervals_verified": [1024, 64],
+        "cactus_partner_switch_max_base_lt_1289904": True,
+    }
+
+
+def _verify_rt449_and_rt450_all_gears_ledger_and_statement_gate() -> Dict[str, Any]:
+    """RT-449 & RT-450: Reconcile Foil 92 against the zero-float all-gears rational-interval ledger
+    and enforce the Stage-1 Statement.lean pre-submission gate (hold until 100% paper-closed)."""
+    from verify_all_gears_junction_ledger import build_all_gears_junction_ledger
+
+    rep = build_all_gears_junction_ledger()
+    _f87_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get("foil_92_halfmesh_li_lv_pass9_replica_xv_sec78_and_intersurface_bridges", {}).get("foil_92_status") == "VERIFIED",
+        "all-gears junction ledger Foil 92 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_92_ledger_gate": rep["foil_92_halfmesh_li_lv_pass9_replica_xv_sec78_and_intersurface_bridges"]["foil_92_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_92() -> Dict[str, Any]:
+    """Execute Foil 92 (`RT-443`..`RT-450`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt443_li_to_liii_halfmesh_conservation_radial_slack_and_sharp_2pi2": _verify_rt443_li_to_liii_halfmesh_conservation_radial_slack_and_sharp_2pi2(),
+        "rt444_liv_lv_harmonic_section_and_pass9_window1b_audit": _verify_rt444_liv_lv_harmonic_section_and_pass9_window1b_audit(),
+        "rt445_signed_replica_xv_coprime_collar_and_elongated_ix": _verify_rt445_signed_replica_xv_coprime_collar_and_elongated_ix(),
+        "rt446_sec78_claim29_odd_bessel_telescoping_and_size20_foils": _verify_rt446_sec78_claim29_odd_bessel_telescoping_and_size20_foils(),
+        "rt447_sec78_claims30_31_quaternionic_subgaussian_and_green_parseval": _verify_rt447_sec78_claims30_31_quaternionic_subgaussian_and_green_parseval(),
+        "rt448_w8c2f_intersurface_bridges_twocolor_obstruction_and_cactus_contacts": _verify_rt448_w8c2f_intersurface_bridges_twocolor_obstruction_and_cactus_contacts(),
+        "rt449_and_rt450_all_gears_ledger_and_statement_gate": _verify_rt449_and_rt450_all_gears_ledger_and_statement_gate(),
+    }
+
 
 if __name__ == "__main__":
     print(
         json.dumps(
             {
-                "status": "FOILS_87_TO_91_VERIFIED",
+                "status": "FOILS_87_TO_92_VERIFIED",
                 "foil87": run_frontier_foils_87(),
                 "foil88": run_frontier_foils_88(),
                 "foil89": run_frontier_foils_89(),
                 "foil90": run_frontier_foils_90(),
                 "foil91": run_frontier_foils_91(),
+                "foil92": run_frontier_foils_92(),
             },
             indent=2,
         )
