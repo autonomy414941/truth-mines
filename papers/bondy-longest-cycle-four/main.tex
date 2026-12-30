@@ -1,0 +1,1038 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage{framed}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Bondy's 1980 Longest-Cycle Conjecture for k = 4 Across All Finite Orders: A Self-Contained Proof and Lean 4 Formalization},
+  pdfauthor={},
+  pdfsubject={Combinatorics (math.CO)},
+  pdfkeywords={Bondy conjecture, longest cycle, 4-connected graphs, circumference, DFS tree, Fan average-degree theorem, Lean 4 formalization}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\distC}{\operatorname{dist}_C}
+\newcommand{\pmax}{p}
+\newcommand{\lcode}[1]{\textnormal{\nolinkurl{#1}}}
+
+\title{\textbf{Bondy's 1980 Longest-Cycle Conjecture for $k = 4$ Across All Finite Orders: A Self-Contained Proof and Lean~4 Formalization}}
+\author{}
+\date{\vspace{-2.2em}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Bondy conjectured in 1980 that for every integer $k \ge 2$, every $k$-connected $n$-vertex graph $G$ with minimum degree $\delta(G) \ge (n + k(k-1))/(k+1)$ satisfies $p(G - V(C)) \le k - 1$ for every longest cycle $C$ of $G$, where $p(H)$ denotes the maximum number of vertices in a simple path in $H$.
+Recently, Ma, Ning, and Zhao~\cite{MaNingZhao2026} proved this conjecture for all sufficiently large graphs ($n \ge 5k^2 + 7k$) by introducing a local $k$-triple-system formulation, an average-degree analogue of the Bondy--Jackson path theorem with one exception vertex, and a depth-first-search (DFS) tree bound for components with short longest paths.
+At $k = 4$, their asymptotic threshold leaves orders $n < 108$ untreated.
+In this paper we prove the minimum-degree version of Bondy's 1980 conjecture at $k = 4$ for \emph{all finite graph orders $n$}, in both the local $4$-triple-system form and the global $4$-connected form: whenever $(G, C, H)$ is a $4$-triple system on $n$ vertices with $d_G(v) \ge d$ for every $v \in H$ and $n + 12 \le 5d$, we have $p(H) \le 3$.
+The Lean~4 formalization is completely self-contained above Mathlib, establishing undirected Menger's theorem, Fan's average-degree path theorem, Ma--Ning--Zhao's exception-vertex path theorem and DFS short-path bound, and a local circumference bound $|C| \ge 4(d - 2)$ under the stated Bondy hypotheses (without an additional lower bound on $n$) via four structural regimes (short longest paths, low-circumference DFS bounds, biconnected/end-block contraction, and inner-block neighbor grafting), followed by a width-$5$ DFS contradiction.
+This manuscript gives full prose proofs of every step except the five-branch case analysis of Ma--Ning--Zhao's exception-vertex path theorem, which is summarized structurally here and machine-checked in full in the formalization.
+All seven headline theorems and every underlying graph-theoretic lemma are verified from scratch in Lean~4 across $7$ self-contained modules ($16{,}016$ lines) using only the three standard axioms.
+\end{abstract}
+
+\begin{framed}
+\footnotesize
+\noindent\textbf{Authorship, AI Disclosure, and Verification Scope.}
+This preprint is submitted under \emph{no human author claimed} (human mathematical understanding claimed: none; sponsor and submitting contributor: Toru Tanaka; license: CC BY~4.0).
+AI system roles: Gemini (Google) generated the Lean~4 formalization and drafted this manuscript; Codex (OpenAI) and Muse (Muse) conducted independent mathematical and formalization-fidelity peer review.
+All seven headline theorems (Section~\ref{sec:main-results} and Table~\ref{tab:correspondence}) are verified in Lean~4 (\lcode{v4.35.0}) at pinned commit \href{https://github.com/tomato414941/truth-mines/tree/e8d8de6d2d1a77eb9063ca99402ae707d7911276}{\lcode{e8d8de6d2d1a77eb9063ca99402ae707d7911276}} (package tree SHA \lcode{bb69514f2dbe62f00bd30c6702349d294dcad87a}; full inventory and verification commands in Section~\ref{sec:formalization}); \texttt{\#print axioms} confirms that all seven exported theorems depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]}, and a static audit of all $7$ package modules ($16{,}016$ lines, zero \lcode{TruthMines.Core} dependencies) finds zero occurrences of \texttt{sorry}, \texttt{admit}, custom axioms, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{unsafe}.
+Prose discussions and literature comparisons are not formalized in Lean.
+\emph{Provenance:} The Lean~4 formalization was originally authored in commit \lcode{33a2950f1b00717a10433de127a12d562a0f3205} (2026-12-02) and migrated to \lcode{TruthMines/Results/BondyLongestCycle} in commit \lcode{e8012507f23b386459e4857eee392a8562185f36} (2026-12-25).
+\end{framed}
+
+\medskip
+\noindent\textbf{MSC 2020:} 05C38 (Primary); 05C40, 05C35, 05C45, 03B35 (Secondary).
+
+\section{Introduction}\label{sec:intro}
+
+A foundational theorem of Dirac~\cite{Dirac1952} guarantees a Hamiltonian cycle in every $n$-vertex graph ($n \ge 3$) with minimum degree $\delta(G) \ge n/2$, and in every $2$-connected graph guarantees a cycle of length at least $\min(n, 2\delta(G))$.
+Nash-Williams~\cite{NashWilliams1971} showed that if $G$ is a $2$-connected graph on $n$ vertices with $\delta(G) \ge (n + 2)/3$, then every longest cycle $C$ of $G$ is \emph{dominating}, meaning that $G - V(C)$ is edgeless (every simple path in $G - V(C)$ has at most $1$ vertex).
+
+Motivated by a higher-connectivity analogue of Nash-Williams's dominating-cycle theorem, Bondy~\cite{Bondy1980} formulated in 1980 a conjecture bounding the longest path outside any longest cycle of a $k$-connected graph.
+In its Ore-type degree-sum form, the hypothesis is $\sigma_{k+1}(G) \ge n + k(k-1)$, where $\sigma_{k+1}(G)$ denotes the minimum degree sum over all independent sets of $k + 1$ vertices in $G$ (and $+\infty$ if $\alpha(G) \le k$); its minimum-degree specialization asserts that for every integer $k \ge 2$ and every $k$-connected graph $G$ on $n$ vertices satisfying
+\[
+  \delta(G) \ge \frac{n + k(k-1)}{k + 1},
+  \qquad\text{equivalently}\qquad
+  n + k(k - 1) \le (k + 1)\delta(G),
+\]
+every longest cycle $C$ of $G$ satisfies $\pmax(G - V(C)) \le k - 1$, where $\pmax(H)$ denotes the maximum number of vertices in a simple path contained in $H$.
+The conjecture was previously known for $k = 2$ (Nash-Williams~\cite{NashWilliams1971}) and $k = 3$ (Jung~\cite{Jung1990}) and remained open for every $k \ge 4$ for over four decades.
+
+Recently, Ma, Ning, and Zhao~\cite{MaNingZhao2026} resolved the minimum-degree version of Bondy's 1980 conjecture for all sufficiently large graphs ($n \ge 5k^2 + 7k$).
+Their proof introduces three powerful ideas:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item a local $k$-triple-system formulation $(G, C, H)$ isolating a single connected component $H$ of $G - V(C)$ together with a $k$-fan from every vertex of $H$ to $V(C)$;
+\item an average-degree strengthening of the Bondy--Jackson path theorem~\cite{BondyJackson1985} with one exception vertex, proved simultaneously with Fan's average-degree path theorem~\cite{Fan1990}; and
+\item a depth-first-search (DFS) tree lemma yielding a linked attachment set along a longest path of $H$, whose proof uses only local longestness (without the $k$-fan assumption) and implies the cycle lower bound $|C| \ge w(\delta_G(H) - w + 2)$ whenever $w - 1 \le \pmax(H) \le \delta_G(H) - w + 1$.
+\end{enumerate}
+To obtain the general local Jung-type circumference bound $|C| \ge k(\delta_G(H) - k + 2)$ across arbitrary $k$, Ma, Ning, and Zhao require $\delta_G(H) \ge 6k$, which is enforced by their order assumption $n \ge 5k^2 + 7k$ (at $k = 4$, this requires $n \ge 108$).
+
+Earlier, Fan~\cite{Fan1990} proved an average-degree local circumference theorem for $2 \le k \le 4$ under the component-order condition $|H| \ge k - 1$ (so $|H| \ge 3$ at $k = 4$), whose conjectured extension to $k \ge 5$ was later disproved by Nagayama~\cite[Theorem~A and Section~1]{Nagayama2003} (see also Jung~\cite{Jung1990,Jung2001} and Jung--Vumar~\cite{JungVumar2005} for related circumference bounds in $k$-connected graphs).
+As noted in Section~\ref{sec:context}, combining the local circumference bound $|C| \ge 4(\delta_G(H) - 2)$ at $k = 4$ with the fan-free width-$5$ form of Ma--Ning--Zhao's DFS short-path bound already eliminates the order restriction $n \ge 108$ completely.
+Two other recent developments address Bondy's minimum-degree conjecture for general $k$: Mazur~\cite{Mazur2026} (August 16, 2026) released a ProofAtlas Lean formalization of the global minimum-degree statement across all $k \ge 1$ (with paper-to-formal-statement alignment and peer review marked as ongoing in its public verification record), and Hu and Liu~\cite{HuLiu2026} (December 24, 2026) established the local Jung bound with equality characterization for all $k \ge 2$ (predated by our December 2, 2026 Lean~4 formalization).
+
+In this paper we present a unified, self-contained Lean~4 formalization---and a companion mathematical exposition with complete prose proofs of all steps except the five-branch case analysis of Theorem~\ref{thm:mutual-avg}(a)---of the minimum-degree version of Bondy's 1980 longest-cycle conjecture at $k = 4$ across \emph{all finite graph orders $n$}.
+Rather than importing external circumference theorems from~\cite{Fan1990,Jung1990,Jung2001}, we specialize and self-contain the Ma--Ning--Zhao structural techniques (including end-block contraction~\cite[Lemma~6.2]{MaNingZhao2026} and inner-block neighbor grafting~\cite[Lemma~6.4]{MaNingZhao2026}) to prove the local circumference bound $|C| \ge 4(d - 2)$ directly from scratch inside the same framework via four explicit structural branches:
+\begin{itemize}[leftmargin=1.8em]
+\item short longest paths ($\pmax(H) \le d - 3$), handled immediately by the DFS short-path theorem at width $w = 4$;
+\item long paths ($\pmax(H) \ge d - 2$) in components of circumference at most $3$, handled by the circumference form of the DFS linked-set bound, which yields $|C| \ge (d - 2)(d - 4) + d + 1$ (ruling out $d = 6$ directly and exceeding $4(d - 2)$ for every $d \ge 7$);
+\item components that are biconnected of order at least $4$, or possess an end-block of order at least $4$, handled via end-block contraction and the exception-vertex average-degree path theorem; and
+\item components containing a maximal biconnected block $B$ of order at least $4$ with at least two cut-vertices while every end-block has order at most $3$, handled by an explicit \emph{inner-block neighbor-grafting} construction transferring cycle neighbors of low-internal-degree end-block witnesses onto the cut-vertices of $B$.
+\end{itemize}
+Once $|C| \ge 4(d - 2)$ is established, the order hypothesis $n + 12 \le 5d$ immediately traps $|H| \le d - 4$, placing $\pmax(H)$ squarely inside the width-$5$ short-path window $4 \le \pmax(H) \le d - 4$, where the DFS short-path theorem forces $|C| \ge 5d - 15$ and hence $n \ge |H| + |C| \ge 5d - 11$, a contradiction.
+
+\subsection{Definitions and Main Results}\label{sec:main-results}
+
+Throughout, $G = (V, E)$ denotes a finite simple undirected graph on a finite vertex set $V$ of cardinality $n = |V|$.
+We write $d_G(v)$ for the degree of $v$ in $G$, $\delta(G) = \min_{v \in V} d_G(v)$ for the minimum degree (when $V \neq \emptyset$), $N_G(v)$ for the neighborhood of $v$, and $d_S(v) = |N_G(v) \cap S|$ for the degree of $v$ into a subset $S \subseteq V$.
+For disjoint subsets $A, B \subseteq V$, we write $N_B(A) = \{b \in B : \exists a \in A,\, ab \in E(G)\}$ for the open neighborhood of $A$ in $B$, and $e_G(A, B) = \sum_{a \in A} d_B(a)$ for the number of edges between $A$ and $B$.
+
+A \emph{simple path} $P = (v_0, v_1, \dots, v_{\ell})$ in $G$ is a nonempty duplicate-free sequence of consecutively adjacent vertices; its \emph{vertex count} (order) is $|P| = \ell + 1$, and its \emph{edge-length} is $|P| - 1 = \ell$.
+For a subset $S \subseteq V$, we write
+\[
+  \pmax(G, S) \coloneqq \max \bigl\{ |P| : P \text{ is a simple path in } G \text{ with } V(P) \subseteq S \bigr\}
+\]
+(with $\pmax(G, \emptyset) = 0$), and abbreviate $\pmax(H) = \pmax(G, H)$ when $H \subseteq V$ is viewed as an induced subgraph $G[H]$.
+A \emph{simple cycle} $C = (c_0, c_1, \dots, c_{m-1})$ is a duplicate-free sequence of length $m = |C| \ge 3$ with $c_i c_{(i+1) \bmod m} \in E(G)$ for all $i$.
+For indices $a, b \in \{0, \dots, m - 1\}$, the clockwise cyclic distance is
+\[
+  \distC(a, b) \coloneqq
+  \begin{cases}
+    b - a & \text{if } a \le b,\\
+    m - a + b & \text{if } a > b.
+  \end{cases}
+\]
+
+\begin{definition}[Locally longest cycles, fans, and $k$-triple systems]\label{def:triple-system}
+Let $G = (V, E)$ be a finite simple graph, $C$ a simple cycle in $G$, and $H \subseteq V \setminus V(C)$ a connected component of $G - V(C)$ (in particular, $H \neq \emptyset$).
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item A \emph{$(u, H, v)$-through-path} is a simple path $P$ from $u$ to $v$ ($u \neq v$) with $|P| \ge 3$ whose internal vertices all belong to $H$.
+\item The cycle $C$ is \emph{locally longest with respect to $H$} if for every pair of indices $a, b$ on $C$ and every $(c_a, H, c_b)$-through-path $P$, we have $|P| - 1 \le \distC(a, b)$.
+(Since reversing $P$ yields a $(c_b, H, c_a)$-through-path of the same edge-length, this simultaneously bounds $|P| - 1$ by both cyclic arcs between $c_a$ and $c_b$.)
+\item A graph $G$ is \emph{$k$-vertex-connected} ($k$-connected) if $|V| > k$ and $G - S$ is nonempty and connected for every subset $S \subseteq V$ with $|S| < k$.
+\item A vertex $v \in V$ has a \emph{$w$-fan} to a target set $T \subseteq V$ if there exist $w$ simple paths $Q_1, \dots, Q_w$ from $v$ to $T$, each of vertex count at least $2$, meeting $T$ only at their final vertices, and pairwise intersecting only at $v$.
+\item A triple $(G, C, H)$ is a \emph{$w$-triple system} if $C$ is locally longest with respect to the connected component $H$ of $G - V(C)$ and every vertex $v \in H$ has a $w$-fan to $V(C)$.
+\end{enumerate}
+\end{definition}
+
+Note that in Definition~\ref{def:triple-system}(v) (matching \lcode{IsTripleSystem} in \lcode{Statement.lean}), $G$ itself is not required to be globally connected; this makes our local theorem slightly broader than Ma--Ning--Zhao's Definition~2.1 and equivalent over all finite orders upon restricting to the connected component containing $C \cup H$.
+
+Our first main theorem establishes the local $k = 4$ Bondy bound across all finite orders.
+
+\begin{theorem}[Local Bondy's 1980 conjecture for $k = 4$, all $n$]\label{thm:local-bondy}
+Let $G = (V, E)$ be a finite simple graph on $n = |V|$ vertices, let $(G, C, H)$ be a $4$-triple system, and let $d \in \N$ satisfy
+\[
+  d_G(v) \ge d \quad \text{for all } v \in H,
+  \qquad\text{and}\qquad
+  n + 12 \le 5d.
+\]
+Then $\pmax(G, H) \le 3$; equivalently, every simple path contained in $H$ has at most $3$ vertices (edge-length at most $2$).
+\end{theorem}
+
+Passing from any $4$-connected graph and any longest cycle $C$ to the $4$-triple system on each component of $G - V(C)$ via Menger's theorem yields the global conjecture for $k = 4$ and all finite orders $n$.
+
+\begin{theorem}[Global Bondy's 1980 conjecture for $k = 4$, all $n$]\label{thm:global-bondy}
+Let $G = (V, E)$ be a $4$-connected finite simple graph on $n = |V|$ vertices satisfying $n + 12 \le 5\delta(G)$ (more generally, $d_G(v) \ge d$ for all $v \in V$ with $n + 12 \le 5d$), and let $C$ be any longest simple cycle of $G$.
+Then $\pmax(G, V \setminus V(C)) \le 3$; that is, every simple path in $G - V(C)$ has at most $3$ vertices.
+\end{theorem}
+
+The key intermediate result---established completely from scratch without appealing to external circumference theorems---is the local circumference bound at $k = 4$.
+
+\begin{theorem}[Local circumference bound at $k = 4$, all $n$]\label{thm:local-circ}
+Let $(G, C, H)$ be a $4$-triple system on $n$ vertices with $d_G(v) \ge d$ for all $v \in H$ and $n + 12 \le 5d$.
+If $\pmax(G, H) \ge 4$, then
+\[
+  |C| \ge 4(d - 2).
+\]
+\end{theorem}
+
+\subsection{Attribution, Context, and Paper Outline}\label{sec:context}
+
+We record clearly the division between prior work and our contributions:
+\begin{itemize}[leftmargin=1.8em]
+\item Bondy~\cite{Bondy1980} posed the conjecture (in Ore-type form $\sigma_{k+1}(G) \ge n + k(k-1)$, specializing to $n + k(k-1) \le (k+1)\delta(G)$), generalizing Nash-Williams's $k = 2$ dominating-cycle theorem~\cite{NashWilliams1971}; the case $k = 3$ was settled by Jung~\cite{Jung1990}.
+\item Fan~\cite{Fan1990} proved the average-degree path theorem for $2$-connected graphs (Theorem~\ref{thm:mutual-avg}(b)) and an average-degree local circumference theorem for $2 \le k \le 4$ (assuming $|H| \ge k - 1$, hence $|H| \ge 3$ at $k = 4$, which holds automatically under $\pmax(H) \ge 4$) implying $|C| \ge 4(\delta_G(H) - 2)$ at $k = 4$; its conjectured extension to $k \ge 5$ was refuted by Nagayama~\cite[Theorem~A and Section~1]{Nagayama2003} (see also Jung~\cite{Jung1990,Jung2001} and Jung--Vumar~\cite{JungVumar2005}).
+\item Ma, Ning, and Zhao~\cite{MaNingZhao2026} introduced $k$-triple systems, proved the exception-vertex average-degree path theorem (Theorem~\ref{thm:mutual-avg}(a)) and its through-path consequence (Proposition~\ref{prop:strong-through}), developed the spanning DFS-tree linked-set machinery, the short-path cycle lower bound (Theorem~\ref{thm:short-path}, whose proof requires only local longestness without the fan hypothesis), end-block contraction~\cite[Lemma~6.2]{MaNingZhao2026}, and inner-block neighbor grafting~\cite[Lemma~6.4]{MaNingZhao2026}, and proved Bondy's minimum-degree conjecture for all $n \ge 5k^2 + 7k$.
+\item Independently for general $k$, Mazur~\cite{Mazur2026} (August 2026) released a ProofAtlas Lean formalization of the global minimum-degree conjecture for all $k \ge 1$, and Hu and Liu~\cite{HuLiu2026} (December 24, 2026) proved the local Jung bound with equality characterization for all $k \ge 2$.
+\item Our contribution is an independent, self-contained $k = 4$ structural specialization of the Ma--Ning--Zhao machinery proving Theorem~\ref{thm:local-circ} across all finite orders $n$ (including the low-degree regime $d \ge 6$, low-circumference branch, end-block contraction, and inner-block grafting) together with a complete, zero-\texttt{sorry}, zero-external-axiom Lean~4 formalization (originally authored December 2, 2026) of both the local $4$-triple-system theorem (Theorem~\ref{thm:local-bondy}) and the global $4$-connected theorem (Theorem~\ref{thm:global-bondy}) from Menger's theorem upward.
+\end{itemize}
+
+The remainder of the paper follows the module architecture of the Lean formalization.
+Section~\ref{sec:foundations} collects the foundational graph-theoretic results proved in \lcode{GraphBasics.lean}: undirected Menger's theorem, Fan--Menger and independent-edge matching, strong attachments, cyclic segment counting, and the Minimal Cut-Component Lemma for end-blocks.
+Section~\ref{sec:avg-deg} presents the simultaneous strong induction for Fan's theorem and Ma--Ning--Zhao's exception-vertex path theorem, together with the biconnected and end-block cycle bounds (\lcode{AverageDegreePath.lean}).
+Section~\ref{sec:dfs} develops the spanning DFS-tree construction extending a longest path, the linked-set degree bounds, and the short-path cycle lower bound (\lcode{DfsTree.lean}).
+Section~\ref{sec:proof-k4} proves Theorem~\ref{thm:local-circ} (including the degree floor $d \ge 6$, the low-circumference bound, and the inner-block neighbor-grafting theorem), deduces Theorem~\ref{thm:local-bondy} via the width-$5$ contradiction, and derives Theorem~\ref{thm:global-bondy} (\lcode{ShortPathBound.lean} and \lcode{Main.lean}).
+Section~\ref{sec:formalization} documents the Lean~4 formalization, theorem correspondence, module inventory, and verification audit.
+
+\section{Graph-Theoretic Foundations}\label{sec:foundations}
+
+All structural graph tools used in the proof are established from first principles in \lcode{GraphBasics.lean}.
+We summarize the statements and proof mechanisms needed in later sections.
+
+\subsection{Menger's Theorem, Fans, and Independent-Edge Matching}
+
+For subsets $A, B, S \subseteq V$, call $S$ an \emph{$(A, B)$-separator} if every simple path from $A$ to $B$ in $G$ contains at least one vertex of $S$.
+
+\begin{theorem}[Undirected Menger's theorem~\cite{Menger1927}; \lcode{menger\_vertex\_disjoint\_paths}]\label{thm:menger}
+Let $G = (V, E)$ be a finite simple graph, let $A, B \subseteq V$, and let $w \in \N$.
+If every $(A, B)$-separator $S \subseteq V$ has $|S| \ge w$, then there exist $w$ pairwise vertex-disjoint simple paths in $G$ from $A$ to $B$.
+\end{theorem}
+
+\begin{proof}
+We argue by strong induction on the number of ordered adjacent pairs in $G$.
+If $E(G) = \emptyset$, then $A \cap B$ is an $(A, B)$-separator, so $|A \cap B| \ge w$ and $w$ single-vertex paths suffice.
+Otherwise choose an edge $uv \in E(G)$ and form the contracted graph $G_c = G / uv$ (\lcode{contractEdge}) by identifying $v$ into $u$ (retaining $u$ with $N_{G_c}(u) = (N_G(u) \cup N_G(v)) \setminus \{u, v\}$ and isolating $v$), with contracted endpoint sets $A_c$ and $B_c$ obtained by replacing $v$ with $u$ whenever $v \in A$ or $v \in B$.
+Since the edge $uv$ disappears and every other adjacency projects to at most one adjacency in $G_c$, the number of ordered adjacent pairs strictly decreases.
+
+\emph{Case 1:} Every $(A_c, B_c)$-separator $S_c$ in $G_c$ has $|S_c| \ge w$.
+By the induction hypothesis, $G_c$ contains $w$ pairwise vertex-disjoint $(A_c, B_c)$-paths $P'_1, \dots, P'_w$ (none of which visits the isolated vertex $v$).
+Lifting each $P'_i$ back to a simple $(A, B)$-path $P_i$ in $G$ modifies only the at most one path containing $u$ (expanding any traversal through $u$ incident to $N_G(v)$ via $v$ or the edge $uv$).
+Hence $V(P_i) \subseteq V(P'_i) \cup (\{u, v\} \text{ if } u \in V(P'_i))$, so the lifted paths remain pairwise vertex-disjoint in $G$.
+
+\emph{Case 2:} $G_c$ admits an $(A_c, B_c)$-separator $S_c$ with $|S_c| < w$.
+First, we must have $u \in S_c$: otherwise every $(A, B)$-path in $G$ projects to an $(A_c, B_c)$-path in $G_c$ hitting $S_c \setminus \{u, v\}$, making $S_c \setminus \{v\}$ an $(A, B)$-separator in $G$ of size $< w$, a contradiction.
+Set $Z \coloneqq S_c \cup \{v\}$.
+Every $(A, B)$-path in $G$ projects to an $(A_c, B_c)$-path in $G_c$ meeting $S_c$, hence meets $Z$ in $G$, so $Z$ is an $(A, B)$-separator in $G$.
+Since $w \le |Z| \le |S_c| + 1 \le w$, we obtain $|Z| = w$ with $u, v \in Z$.
+
+Let $V_A$ (respectively $V_B$) be the set of vertices in $V \setminus Z$ reachable from $A \setminus Z$ (respectively $B \setminus Z$) in $G - Z$.
+Because $Z$ separates $A$ from $B$, $V_A \cap V_B = \emptyset$.
+Define the side graph $G_A$ (\lcode{sideGraph}) on $V$ keeping only $G$-edges with at least one endpoint in $V_A$ and the other in $V_A \cup Z$, and define $G_B$ symmetrically using $V_B$ and $Z$.
+Since $u, v \in Z$ are both outside $V_A$ and $V_B$, the edge $uv$ is absent from both $G_A$ and $G_B$, so both graphs have strictly fewer ordered adjacent pairs than $G$.
+Moreover, any $(A, Z)$-separator $S$ in $G_A$ is an $(A, B)$-separator in $G$ (truncating any $(A, B)$-path in $G$ at its first hit of $Z$ produces an $(A, Z)$-path in $G_A$), so $|S| \ge w$; symmetrically, every $(Z, B)$-separator in $G_B$ has size at least $w$.
+By the induction hypothesis, $G_A$ contains $w$ pairwise vertex-disjoint $(A, Z)$-paths and $G_B$ contains $w$ pairwise vertex-disjoint $(Z, B)$-paths.
+Truncating the former at their first hits of $Z$ and the latter at their last hits of $Z$, each family meets $Z$ in a single endpoint per path; since $|Z| = w$, both families biject onto $Z$.
+Because $V_A \cap V_B = \emptyset$, pairing paths that share the same vertex $z \in Z$ concatenates them into $w$ pairwise vertex-disjoint $(A, B)$-paths in $G$.
+\end{proof}
+
+Applying Theorem~\ref{thm:menger} to $(N_G(v), T)$ in $G - v$ (for a vertex $v \notin T$) yields the standard Fan--Menger lemma:
+
+\begin{corollary}[Global-to-local reduction]\label{cor:global-to-local}
+Let $G$ be a $k$-connected finite simple graph ($k \ge 2$), let $C$ be a longest simple cycle of $G$, and let $H$ be any connected component of $G - V(C)$.
+Then $(G, C, H)$ is a $k$-triple system.
+\end{corollary}
+
+\begin{proof}
+First, $C$ is locally longest with respect to $H$: if a $(c_a, H, c_b)$-through-path $P$ satisfied $|P| - 1 > \distC(a, b)$, then replacing the clockwise arc of $C$ from $c_a$ to $c_b$ by $P$ would produce a strictly longer simple cycle in $G$, contradicting the maximality of $C$.
+Second, because $G$ is $k$-connected with $k \ge 2$, we have $|V| > k$ and $\delta(G) \ge k$.
+Take a longest simple path $Q = (v_0, v_1, \dots, v_t)$ in $G$.
+Every neighbor of $v_0$ must lie on $Q$ (otherwise $Q$ could be extended), so $v_0$ has at least $d_G(v_0) \ge k$ neighbors in $\{v_1, \dots, v_t\}$, and hence some neighbor $v_j$ with $j \ge k$.
+Then $(v_0, v_1, \dots, v_j)$ is a simple cycle of length $j + 1 \ge k + 1$, so the longest cycle $C$ satisfies $|V(C)| \ge k + 1 > k$ (\lcode{exists\_cycle\_ge\_minDeg\_add\_unit}).
+Now fix $v \in H$, and let $S$ be any $(N_G(v), V(C))$-separator in $G - v$.
+If $|S| < k$, then $V(C) \not\subseteq S$ (since $|V(C)| > k$), so $S$ separates $v$ from $V(C) \setminus S$ in $G$, contradicting $k$-connectivity of $G$.
+Hence $|S| \ge k$, and Theorem~\ref{thm:menger} in $G - v$ gives $k$ vertex-disjoint $(N_G(v), V(C))$-paths; truncating each at its first hit in $V(C)$ and prepending $v$ produces a $k$-fan from $v$ to $V(C)$.
+\end{proof}
+
+Applying Theorem~\ref{thm:menger} to the bipartite edge graph between $H$ and $V(C)$ in any $w$-triple system gives K\"onig's independent-edge matching (used in this form by Fan~\cite{Fan1990} and Ma--Ning--Zhao~\cite[Section~3]{MaNingZhao2026}):
+
+\begin{lemma}[Independent edges to the cycle]\label{lem:matching}
+Let $(G, C, H)$ be a $w$-triple system with $|H| \ge w$.
+Then there exist $w$ pairwise vertex-disjoint edges $x_1 c_1, \dots, x_w c_w \in E(G)$ with $x_i \in H$ and $c_i \in V(C)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $S = S_H \cup S_C$ ($S_H \subseteq H$, $S_C \subseteq V(C)$) covers all edges between $H$ and $V(C)$ in the bipartite graph $G[H, V(C)]$.
+If $|S| < w$, then since $|H| \ge w > |S_H|$, there exists $v \in H \setminus S_H$.
+Every path in the $w$-fan from $v$ to $V(C)$ lies inside $H$ up to its last edge (because $H$ is a component of $G - V(C)$), so its final edge crosses from $H$ to $V(C)$ and must therefore hit $S$.
+Since the $w$ paths intersect only at $v \notin S$, we get $|S| \ge w$, a contradiction.
+Hence every $(H, V(C))$-separator in the bipartite subgraph (equivalently, every vertex cover of the edges between $H$ and $V(C)$) has size at least $w$, and Theorem~\ref{thm:menger} gives $w$ vertex-disjoint single-edge paths.
+\end{proof}
+
+\subsection{Strong Attachments and Cyclic Segment Counting}
+
+\begin{definition}[Strong and weak attachments]\label{def:strong-att}
+Let $C$ be a simple cycle and $H$ a component of $G - V(C)$.
+Two distinct cycle vertices $u, v \in V(C)$ are \emph{strongly attached} to $H$ if there exist distinct vertices $x, y \in H$ with $ux, vy \in E(G)$.
+A subset $S \subseteq N_C(H)$ is a \emph{strong attachment} of $H$ on $C$ if $|S| \ge 2$ and every cyclically consecutive pair $(s_r, s_{r+1})$ along $C$ (with $S$ listed in clockwise cyclic order $s_0, s_1, \dots, s_{t-1}$, indices modulo $t = |S|$) is strongly attached to $H$.
+Given a strong attachment $S$, the vertices of $W \coloneqq N_C(H) \setminus S$ are called \emph{weak attachments}.
+\end{definition}
+
+The endpoints $\{c_1, \dots, c_w\}$ of $w$ independent edges from Lemma~\ref{lem:matching} immediately form a strong attachment of size $w$ (when $w \ge 2$).
+Choosing a strong attachment $S \subseteq N_C(H)$ of \emph{maximum cardinality} gives two essential properties:
+
+\begin{lemma}[Maximum strong attachment and cyclic counting; cf.~\cite{Fan1990} and~{\cite[Section~3]{MaNingZhao2026}}]\label{lem:cyclic-counting}
+Let $C$ be locally longest with respect to a component $H$ of $G - V(C)$, and suppose $S \subseteq N_C(H)$ is a strong attachment of maximum cardinality $t = |S| \ge 2$, with cyclic ordering $s_0, \dots, s_{t-1}$ and weak attachment set $W = N_C(H) \setminus S$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item Every weak attachment $w \in W$ has $d_H(w) = 1$, and moreover if $w$ lies strictly inside the clockwise open arc $(s_r, s_{r+1})$, its unique neighbor in $H$ coincides with the unique neighbor in $H$ of at least one of $s_r$ or $s_{r+1}$.
+\item Suppose for each cyclic segment $r \in \{0, \dots, t - 1\}$ there exists an $(s_r, H, s_{r+1})$-through-path $P_r$ of edge-length $|P_r| - 1 \ge \ell_r$.
+Then
+\[
+  |C| \ge \sum_{r=0}^{t-1} \ell_r + 2|W|.
+\]
+In particular, if every pair of distinct vertices $x, y \in H$ is joined by a simple path in $H$ of edge-length at least $r_0$ (vertex count at least $r_0 + 1$), then
+\[
+  |C| \ge (r_0 + 2)|S| + 2|W|.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), let $w \in W$ lie strictly inside the clockwise open arc $(s_r, s_{r+1})$.
+If both $(s_r, w)$ and $(w, s_{r+1})$ were strongly attached to $H$, then $S \cup \{w\}$ would be a strictly larger strong attachment, contradicting the maximality of $|S|$.
+If $d_H(w) \ge 2$, then for any neighbor $x \in N_H(s_r)$ there exists $y \in N_H(w) \setminus \{x\}$ making $(s_r, w)$ strongly attached, and symmetrically $(w, s_{r+1})$ is strongly attached, a contradiction.
+Hence $d_H(w) = 1$, say $N_H(w) = \{y\}$.
+Because at least one of $(s_r, w)$ or $(w, s_{r+1})$ fails to be strongly attached, either $N_H(s_r) = \{y\}$ or $N_H(s_{r+1}) = \{y\}$.
+
+For (b) (formalized without requiring maximality of $S$ via \lcode{segment\_len\_ge\_through\_add\_double\_weak}), we prove by induction on $|U|$ that for any distinct cycle vertices $a, b \in V(C)$, any $(a, H, b)$-through-path $P$, and any subset $U \subseteq N_C(H)$ contained strictly inside the clockwise open arc $(a, b)$,
+\[
+  \distC(a, b) \ge (|P| - 1) + 2|U|.
+\]
+When $U = \emptyset$, local longestness of $C$ directly gives $\distC(a, b) \ge |P| - 1$.
+When $|U| \ge 1$, choose $w \in U$ maximizing $\distC(a, w)$ (the last vertex of $U$ along $(a, b)$) and pick a neighbor $z \in N_H(w)$.
+Since $H$ is connected, take a simple path in $H$ from $z$ to an internal vertex of $P$ and truncate it at its first vertex $x$ on $P$ (necessarily an internal vertex of $P$, as $a, b \notin H$).
+Prepending $w$ yields a simple path $Q$ from $w$ to $x$ of edge-length $|Q| - 1 \ge 1$ meeting $P$ only at $x$.
+Splitting $P$ at $x$ produces an $(a, H, w)$-through-path $P_L = P[a, x] \cup Q^{-1}$ and a $(w, H, b)$-through-path $P_R = Q \cup P[x, b]$ satisfying
+\[
+  (|P_L| - 1) + (|P_R| - 1) = (|P| - 1) + 2(|Q| - 1) \ge (|P| - 1) + 2.
+\]
+All vertices of $U \setminus \{w\}$ lie strictly inside the open arc $(a, w)$, so the induction hypothesis applied to $(a, w)$, $P_L$, and $U \setminus \{w\}$ gives $\distC(a, w) \ge (|P_L| - 1) + 2(|U| - 1)$, while local longestness on $(w, b)$ gives $\distC(w, b) \ge |P_R| - 1$.
+Adding these two inequalities yields
+\[
+  \distC(a, b) = \distC(a, w) + \distC(w, b) \ge (|P_L| - 1) + (|P_R| - 1) + 2(|U| - 1) \ge (|P| - 1) + 2|U|.
+\]
+Applying this claim to each cyclic arc $(s_r, s_{r+1})$ with $P = P_r$ and $U = W \cap (s_r, s_{r+1})$ and summing over $r = 0, \dots, t - 1$ gives $|C| \ge \sum_{r=0}^{t-1} \ell_r + 2|W|$.
+The second display follows by joining distinct neighbors $x \in N_H(s_r)$ and $y \in N_H(s_{r+1})$ with a path in $H$ of edge-length at least $r_0$, yielding a through-path of edge-length at least $r_0 + 2$.
+\end{proof}
+
+We also need the linked-set cycle bound (proved in \lcode{GraphBasics.lean} via subpath spacing \lcode{exists\_far\_pair\_in\_index\_sets}):
+
+\begin{lemma}[Linked-set cycle bound]\label{lem:linked-cycle}
+Let $C$ be locally longest with respect to a component $H$ of $G - V(C)$, and let $P = (v_0, \dots, v_{p-1})$ be a simple path in $H$.
+Suppose $x_0, \dots, x_{p-1} \in H$ are pairwise distinct vertices and $L_0, \dots, L_{p-1}$ are pairwise vertex-disjoint simple paths in $H$ such that each $L_i$ runs from $x_i$ to $v_i$ and meets $P$ only at $v_i$.
+Set $A \coloneqq \{x_0, \dots, x_{p-1}\}$.
+If $|N_C(A)| \ge 2$, then
+\[
+  |C| \ge e_G(A, V(C)) + |N_C(A)|.
+\]
+\end{lemma}
+
+\begin{proof}
+List $N_C(A) = \{c_0, \dots, c_{q-1}\}$ in clockwise order around $C$ ($q = |N_C(A)| \ge 2$).
+For each $r \in \{0, \dots, q - 1\}$, let $I_r = \{i \in \{0, \dots, p - 1\} : x_i c_r \in E(G)\}$, so $|I_r| = d_A(c_r) \ge 1$ and $\sum_{r=0}^{q-1} |I_r| = e_G(A, V(C))$.
+Consider any consecutive pair $(c_r, c_{r+1})$.
+Let $i_{\min}, i_{\max}$ be the minimum and maximum indices in $I_r$, and $j_{\min}, j_{\max}$ those in $I_{r+1}$.
+Since
+\[
+  (j_{\max} - i_{\min}) + (i_{\max} - j_{\min})
+  = (i_{\max} - i_{\min}) + (j_{\max} - j_{\min})
+  \ge (|I_r| - 1) + (|I_{r+1}| - 1)
+  = |I_r| + |I_{r+1}| - 2,
+\]
+choosing whichever of $(i_{\min}, j_{\max})$ or $(i_{\max}, j_{\min})$ maximizes $|i - j|$ (\lcode{exists\_far\_pair\_in\_index\_sets}) yields indices $i \in I_r$, $j \in I_{r+1}$ with
+\[
+  2|i - j| \ge |I_r| + |I_{r+1}| - 2.
+\]
+When $i \neq j$, the walk $c_r - L_i - P[v_i, v_j] - L_j^{-1} - c_{r+1}$ is a simple $(c_r, H, c_{r+1})$-through-path (because the paths $L_i, L_j$ are disjoint and meet $P$ only at $v_i, v_j$) of edge-length at least $|i - j| + 2$.
+Local longestness of $C$ therefore implies
+\[
+  2\distC(c_r, c_{r+1}) \ge 2(|i - j| + 2) \ge |I_r| + |I_{r+1}| + 2
+\]
+for every $r$ (and when $i = j$, we have $|I_r| + |I_{r+1}| \le 2$ while the $2$-edge through-path $(c_r, x_i, c_{r+1})$ gives $\distC(c_r, c_{r+1}) \ge 2$, so $2\distC(c_r, c_{r+1}) \ge 4 \ge |I_r| + |I_{r+1}| + 2$ still holds).
+Summing over $r = 0, \dots, q - 1$ gives $2|C| \ge 2\sum_{r=0}^{q-1} |I_r| + 2q = 2e_G(A, V(C)) + 2|N_C(A)|$, and dividing by $2$ completes the proof.
+\end{proof}
+
+\subsection{End-Blocks and the Minimal Cut-Component Lemma}
+
+\begin{definition}[End-block; \lcode{IsEndBlock}]\label{def:endblock}
+Let $H \subseteq V$ induce a connected subgraph of $G$.
+A pair $(b, B^\circ)$ with $b \in H$ and $B^\circ \subseteq H \setminus \{b\}$ is an \emph{end-block} of $H$ if:
+(i) $B^\circ$ is a connected component of $H - b$;
+(ii) $H \setminus (B^\circ \cup \{b\}) \neq \emptyset$; and
+(iii) for every $y \in B \coloneqq B^\circ \cup \{b\}$, the induced subgraph $G[B \setminus \{y\}]$ is connected (so $B$ is either a single edge $K_2$ or $2$-connected).
+\end{definition}
+
+\begin{lemma}[Minimal Cut-Component Lemma]\label{lem:min-cut-comp}
+Let $H \subseteq V$ induce a connected subgraph, let $c \in H$, and let $R$ be a connected component of $H - c$ such that $(H \setminus \{c\}) \setminus R \neq \emptyset$.
+Then there exists an end-block $(b, B^\circ)$ of $H$ with $b \in R \cup \{c\}$ and $B^\circ \subseteq R$.
+\end{lemma}
+
+\begin{proof}
+Among all subsets $X \subseteq R$ for which there exists $b \in R \cup \{c\}$ such that $X$ is a connected component of $H - b$, choose $B^\circ$ of \emph{minimum cardinality} (the family is nonempty because $(c, R)$ belongs to it).
+Since $(H \setminus \{c\}) \setminus R \subseteq H \setminus (B^\circ \cup \{b\})$, condition (ii) holds.
+For condition (iii), let $B = B^\circ \cup \{b\}$ and $y \in B$.
+If $y = b$, then $B \setminus \{b\} = B^\circ$ is connected by definition.
+If $y \in B^\circ$ and $B \setminus \{y\}$ were disconnected, then $B \setminus \{y\}$ would have a connected component $Y$ not containing $b$.
+Because $B^\circ$ is a component of $H - b$, every neighbor of $Y$ in $H \setminus Y$ lies in $B$ and hence must be $y$ (since $b \notin Y$ and $Y$ is a component of $B \setminus \{y\}$), making $Y \subsetneq B^\circ \subseteq R$ a connected component of $H - y$ with $y \in R \cup \{c\}$, contradicting the minimality of $|B^\circ|$.
+\end{proof}
+
+\section{Average-Degree Path Theorems and End-Block Cycle Bounds}\label{sec:avg-deg}
+
+This section summarizes the average-degree path theorems and block-contraction cycle bounds proved from scratch in \lcode{AverageDegreePath.lean}.
+
+\subsection{Fan's Theorem and Ma--Ning--Zhao's Exception-Vertex Path Theorem}
+
+\begin{theorem}[Simultaneous average-degree path theorems]\label{thm:mutual-avg}
+Let $G = (V, E)$ be a $2$-connected finite simple graph on $m = |V|$ vertices.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \textup{(Ma--Ning--Zhao~\cite[Theorem~4.1]{MaNingZhao2026})} If $m \ge 4$ and $x, y, z \in V$ are three pairwise distinct vertices, then there exists a simple $(x, y)$-path $P$ in $G$ of edge-length $L = |P| - 1$ satisfying
+\[
+  \sum_{v \in V \setminus \{x, y, z\}} d_G(v) \le (m - 3) L.
+\]
+\item \textup{(Fan~\cite{Fan1990})} If $m \ge 3$ and $x, y \in V$ are distinct vertices, then there exists a simple $(x, y)$-path $P$ in $G$ of edge-length $L = |P| - 1$ satisfying
+\[
+  \sum_{v \in V \setminus \{x, y\}} d_G(v) \le (m - 2) L.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof structure]
+We prove (a) and (b) simultaneously by strong induction on $m = |V|$ (\lcode{mutual\_avg\_deg\_path}; the complete five-branch case analysis for part~(a) follows~\cite[Theorem~4.1]{MaNingZhao2026} and is machine-checked in full in \lcode{AverageDegreePath.lean}).
+At each order $m$, we first establish (a) using the induction hypothesis for (a) and (b) only at strictly smaller orders $< m$, and then deduce (b) at the same order $m$ from (a).
+
+\emph{Part (a) at order $m \ge 4$.}
+Form the graph $G^+ = G + xy$ (\lcode{addEdgeGraph}), which remains $2$-connected and has $d_{G^+}(v) = d_G(v)$ for every $v \in V \setminus \{x, y, z\}$.
+Choose a longest \emph{anchored cycle} $C$ in $G^+$ using the edge $xy$, written as a simple $(x, y)$-path in $G$ of vertex count $|C| \ge 3$ and edge-length $|C| - 1$.
+If $\sum_{v \notin \{x, y, z\}} d_{G^+}(v) \le (m - 3)(|C| - 1)$, then $C$ itself is the desired $(x, y)$-path in $G$.
+Otherwise assume for contradiction that
+\begin{equation}\label{eq:avg-contra}
+  \sum_{v \in V \setminus \{x, y, z\}} d_{G^+}(v) > (m - 3)(|C| - 1).
+\end{equation}
+First, $|C| = 3$ is impossible (\lcode{avg\_deg\_path\_small\_cycle\_absurd}): if $G^+ - \{x, y\}$ contained an edge $ab$, then $2$-connectivity of $G^+$ and Theorem~\ref{thm:menger} would yield two vertex-disjoint paths between $\{a, b\}$ and $\{x, y\}$, closing an anchored cycle of length at least $4$; hence $G^+ - \{x, y\}$ is edgeless, so every $v \notin \{x, y, z\}$ has $d_{G^+}(v) \le 2 = |C| - 1$, contradicting~\eqref{eq:avg-contra}.
+(This also settles the base order $m = 4$ automatically: for $V = \{x, y, z, w\}$, if $|C| = 4$ then $(m - 3)(|C| - 1) = 3 \ge d_G(w)$, while $|C| = 3$ is excluded above.)
+Hence $|C| \ge 4$, and moreover $V \setminus V(C) \neq \emptyset$ (otherwise $|C| = m$, contradicting $d_{G^+}(v) \le m - 1$).
+
+The Lean proof now discharges~\eqref{eq:avg-contra} via four exhaustive branches on the connected components of $G^+ - V(C)$, applying the induction hypothesis exclusively to strictly smaller $2$-connected graphs formed by deleting or contracting components and adjoining the bridge edge between strong attachments (using \lcode{auxBridgeGraph} as in Proposition~\ref{prop:strong-through}):
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item \emph{Non-$2$-connected component} (\lcode{avg\_deg\_path\_branch\_nonbiconn}): some component $H$ of $G^+ - V(C)$ has $|H| \ge 3$ and is not $2$-connected.
+By Lemma~\ref{lem:min-cut-comp} (\lcode{exists\_endBlock\_avoiding}), $H$ has an end-block $(c, B^\circ)$ with $z \notin B^\circ$.
+Applying the smaller-order induction hypothesis~(a) to the graph obtained by contracting $B^\circ \cup \{c\}$ into $c$ (preserving $2$-connectivity) and~(b) to the bridge graphs \lcode{auxBridgeGraph} built on $B^\circ$ with $c$ and each $u \in N_C(B^\circ)$ contradicts~\eqref{eq:avg-contra}.
+\item \emph{Component avoiding $z$} (\lcode{avg\_deg\_path\_branch\_avoiding}): every component of $G^+ - V(C)$ has size $1$, size $2$, or is $2$-connected, and some component $H$ has $z \notin H$.
+Applying the induction hypothesis (a) to $G^+ - H$ (and, when $|H| \ge 2$, part (b) to the bridge graph on $H$ with a strongly attached pair on $C$) combines with cyclic segment counting to contradict~\eqref{eq:avg-contra}.
+\item \emph{Unique singleton component $\{z\}$} (\lcode{avg\_deg\_path\_branch\_unique\_exc\_single}): $V \setminus V(C) = \{z\}$, so $|C| = m - 1$.
+Using linear indices along the $(x, y)$-path $C$ (preserving the anchored edge $xy$) together with an orientation choice and a separate analysis of the case $d_{G^+}(z) = 2$ with $x, y \notin N_{G^+}(z)$, maximality of $C$ forbids chords between corresponding successors or predecessors of $N_{G^+}(z)$, bounding $\sum_{v \notin \{x, y, z\}} d_{G^+}(v) \le (m - 3)(m - 2)$ and contradicting~\eqref{eq:avg-contra}.
+\item \emph{Unique multi-vertex component containing $z$} (\lcode{avg\_deg\_path\_branch\_unique\_exc\_multi}): $H = V \setminus V(C)$ is the unique component, $z \in H$, $|H| \ge 2$, and $H$ is $K_2$ or $2$-connected.
+Applying the induction hypothesis (a) to the contracted graph on $V(C)$ (plus a single vertex for $H$) and to the bridge graph on $H \cup \{u_A, u_B\}$ with exception vertex $z$ contradicts~\eqref{eq:avg-contra}.
+\end{enumerate}
+The full case-by-case arithmetic for branches (i)--(iv) follows Ma--Ning--Zhao~\cite[Theorem~4.1]{MaNingZhao2026} and is machine-checked completely in \lcode{AverageDegreePath.lean}.
+
+\emph{Part (b) at order $m \ge 3$ from part (a) at order $m$.}
+When $m = 3$, $2$-connectivity forces $G \cong K_3$ and the $2$-edge $(x, y)$-path through the third vertex $w$ has $L = 2 = d_G(w)$.
+When $m \ge 4$, choose $z \in V \setminus \{x, y\}$ minimizing $d_G(z)$, so $(m - 2)d_G(z) \le \sum_{v \in V \setminus \{x, y\}} d_G(v)$ and hence
+\[
+  (m - 3) \sum_{v \in V \setminus \{x, y\}} d_G(v) \le (m - 2) \sum_{v \in V \setminus \{x, y, z\}} d_G(v).
+\]
+Applying part (a) at the same order $m$ to $(x, y, z)$ yields an $(x, y)$-path of edge-length $L$ with $(m - 3) \sum_{v \notin \{x, y\}} d_G(v) \le (m - 2)(m - 3) L$; cancelling $m - 3 > 0$ proves (b).
+\end{proof}
+
+\subsection{Through-Path Average-Degree Bound and End-Block Contraction}
+
+Applying Theorem~\ref{thm:mutual-avg}(a) to an auxiliary $2$-connected bridge graph built from a $2$-connected component $H$ and a strongly attached pair $(u_A, u_B)$ on $C$ yields the through-path bound:
+
+\begin{proposition}[Through-path bound with one exception; cf.~{\cite[Theorem~4.2]{MaNingZhao2026}}]\label{prop:strong-through}
+Let $H$ be a $2$-connected component of $G - V(C)$, let $S \subseteq N_C(H)$ be a maximum strong attachment with weak set $W = N_C(H) \setminus S$, let $z \in H$, and let $u_A, u_B \in S$ be a strongly attached pair.
+Then there exists a $(u_A, H, u_B)$-through-path $P$ satisfying
+\[
+  \sum_{v \in H \setminus \{z\}} d_G(v) \le (|H| - 1)(|P| - 1) + (|S| - 2)(|H| - 1) + |W|.
+\]
+\end{proposition}
+
+\begin{proof}
+Form the auxiliary bridge graph $G' = G[H \cup \{u_A, u_B\}] + u_A u_B$ (\lcode{auxBridgeGraph}) on vertex set $V' = H \cup \{u_A, u_B\}$, retaining all $G$-edges inside $H$ and between $\{u_A, u_B\}$ and $H$, and \emph{adding} the edge $u_A u_B$.
+Because $H$ is $2$-connected, $|H| \ge 3$, so $m = |V'| = |H| + 2 \ge 5$.
+We check that $G'$ is $2$-connected (\lcode{isVertexConnected\_auxBridgeGraph}):
+deleting $u_A$ leaves $H \cup \{u_B\}$, which is connected because $u_B$ has a neighbor in the connected graph $H$ (and symmetrically for deleting $u_B$);
+deleting any vertex $y \in H$ leaves $H - y$ connected (by $2$-connectivity of $H$), and since $(u_A, u_B)$ is strongly attached to $H$ via distinct neighbors $x_A \in N_H(u_A)$ and $x_B \in N_H(u_B)$, at least one of $x_A, x_B$ lies in $H - y$, which together with the added bridge edge $u_A u_B$ connects $\{u_A, u_B\}$ to $H - y$.
+
+Apply Theorem~\ref{thm:mutual-avg}(a) to $G'$ with the three distinct vertices $u_A, u_B, z$: this produces a simple $(u_A, u_B)$-path $P$ in $G'$ of edge-length $L = |P| - 1$ satisfying
+\[
+  \sum_{v \in H \setminus \{z\}} d_{G'}(v) \le (|H| - 1) L.
+\]
+Since $G'$ is $2$-connected, every $v \in H \setminus \{z\}$ satisfies $d_{G'}(v) \ge 2$, whence $2(|H| - 1) \le (|H| - 1) L$.
+Because $|H| - 1 \ge 2 > 0$, dividing gives $L \ge 2$ (equivalently $|P| \ge 3$).
+A simple $(u_A, u_B)$-path of vertex count at least $3$ cannot use the single added edge $u_A u_B$, so every edge of $P$ is a genuine $G$-edge and all internal vertices of $P$ lie in $H$; thus $P$ is a $(u_A, H, u_B)$-through-path in $G$.
+
+Now compare $d_G(v)$ with $d_{G'}(v)$ for $v \in H \setminus \{z\}$.
+Adding $u_A u_B$ does not alter the degree of any $v \in H$, and every $G$-neighbor of $v$ lies in $H \cup N_C(H) = V' \cup (S \setminus \{u_A, u_B\}) \cup W$.
+Each of the $|S| - 2$ vertices in $S \setminus \{u_A, u_B\}$ contributes at most $|H| - 1$ to $\sum_{v \in H \setminus \{z\}} d_G(v)$, while by Lemma~\ref{lem:cyclic-counting}(a) each weak attachment $w \in W$ has $d_H(w) = 1$ and therefore contributes at most $1$ to $\sum_{v \in H \setminus \{z\}} d_G(v)$.
+Hence
+\[
+  \sum_{v \in H \setminus \{z\}} d_G(v) \le \sum_{v \in H \setminus \{z\}} d_{G'}(v) + (|S| - 2)(|H| - 1) + |W|,
+\]
+and substituting $\sum_{v \in H \setminus \{z\}} d_{G'}(v) \le (|H| - 1)(|P| - 1)$ completes the proof.
+\end{proof}
+
+Combining Proposition~\ref{prop:strong-through} with cyclic segment counting (Lemma~\ref{lem:cyclic-counting}(b)) and the end-block contraction reduction of Ma--Ning--Zhao~\cite[Lemma~6.2]{MaNingZhao2026} gives the general biconnected and end-block cycle bounds:
+
+\begin{proposition}[Biconnected and end-block cycle bounds]\label{prop:endblock-bound}
+Let $(G, C, H)$ be a $w$-triple system with $w \ge 3$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item Suppose $H$ is $2$-connected with $|H| \ge w$, every pair of distinct vertices $a, b \in H$ is joined by a simple path in $H$ of vertex count at least $w - 1$ (edge-length at least $w - 2$), and there exists $z \in H$ such that $d_G(v) \ge d$ for all $v \in H \setminus \{z\}$.
+Then
+\[
+  |C| \ge w(d - w + 2),
+  \qquad\text{written in } \N \text{ as}\qquad
+  w d + 2w \le |C| + w^2.
+\]
+\item Suppose $(c, B^\circ)$ is an end-block of $H$ with $B = B^\circ \cup \{c\}$ satisfying $|B| \ge w$, every distinct pair $a, b \in B$ has a path in $B$ of vertex count at least $w - 1$, and $d_G(v) \ge d$ for all $v \in B^\circ$.
+Then $w d + 2w \le |C| + w^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), Lemma~\ref{lem:matching} provides $w$ independent edges from $H$ to $V(C)$, so a maximum strong attachment $S \subseteq N_C(H)$ satisfies $t \coloneqq |S| \ge w$; let $W = N_C(H) \setminus S$ and $h \coloneqq |H| - 1 \ge w - 1 \ge 2$.
+For each of the first $w$ cyclic segments $r \in \{0, \dots, w - 1\}$, Proposition~\ref{prop:strong-through} produces a through-path $P_r$ of edge-length $\ell_r = |P_r| - 1$ satisfying
+\[
+  h d \le \sum_{v \in H \setminus \{z\}} d_G(v) \le h \ell_r + (t - 2)h + |W|.
+\]
+For each of the remaining $t - w$ cyclic segments $r \in \{w, \dots, t - 1\}$, the detour hypothesis inside $H$ yields a through-path of edge-length at least $(w - 2) + 2 = w$.
+Lemma~\ref{lem:cyclic-counting}(b) therefore gives
+\[
+  |C| \ge \sum_{r=0}^{w-1} \ell_r + (t - w)w + 2|W|.
+\]
+Multiplying by $h > 0$ and substituting the sum of the $w$ inequalities $h \ell_r \ge h d - (t - 2)h - |W|$ yields
+\begin{align*}
+  h|C| &\ge w h d - w(t - 2)h - w|W| + (t - w)w h + 2h|W| \\
+       &= w h(d - w + 2) + (2h - w)|W|.
+\end{align*}
+Since $h = |H| - 1 \ge w - 1$ and $w \ge 3$, we have $2h - w \ge w - 2 > 0$, so $(2h - w)|W| \ge 0$.
+Dividing by $h > 0$ gives $|C| \ge w(d - w + 2)$, i.e., $wd + 2w \le |C| + w^2$.
+
+For (b), construct the contracted graph $\widetilde{G}$ (\lcode{contractEndBlockGraph}) on the same vertex set $V$ by keeping all $G$-edges inside $B \cup V(C)$ and adding an edge between $c$ and $u \in V(C)$ whenever $u$ has a neighbor in $H \setminus B^\circ$ (leaving vertices outside $B \cup V(C)$ isolated).
+Let $P = (u_A, y_1, \dots, y_r, u_B)$ ($r \ge 1$, $y_i \in B$) be any $(u_A, B, u_B)$-through-path in $\widetilde{G}$.
+Every internal edge $y_i y_{i+1}$ is a $G$-edge, and any contracted edge must be $u_A y_1$ (with $y_1 = c$) or $y_r u_B$ (with $y_r = c$).
+Because $H \setminus B^\circ$ is connected and contains $c$, we lift $P$ to a $(u_A, H, u_B)$-through-path in $G$ of at least the same length as follows:
+if neither end-edge is contracted, $P$ is already in $G$;
+if exactly one end-edge is contracted (say $u_A c$, where $u_A$ has a neighbor $r_A \in H \setminus B^\circ$), replace $u_A c$ by $u_A$ followed by a simple $(r_A, c)$-path in $H \setminus B^\circ$ (meeting $B$ only at $c$);
+if \emph{both} end-edges are contracted, then $y_1 = c = y_r$, so simplicity of $P$ forces $r = 1$ and $P = (u_A, c, u_B)$ of edge-length $2$, and choosing neighbors $r_A, r_B \in H \setminus B^\circ$ of $u_A, u_B$ joined by a simple $(r_A, r_B)$-path $Q$ in $H \setminus B^\circ$ (with $Q = (r_A)$ when $r_A = r_B$) yields the $(u_A, H, u_B)$-through-path $(u_A, Q, u_B)$ in $G$ of edge-length $|Q| + 1 \ge 2 = |P| - 1$.
+Hence $C$ remains locally longest with respect to $B$ in $\widetilde{G}$.
+
+Moreover, for any $v \in B$ and any $w$-fan $F_1, \dots, F_w$ from $v$ to $V(C)$ in $G$, each path $F_i$ ending at $d_i \in V(C)$ either remains inside $B$ up to $d_i$ (so $F'_i \coloneqq F_i$ is already a $\widetilde{G}$-path) or visits $c$ before its penultimate vertex enters $H \setminus B^\circ$ (in which case truncating $F_i$ at $c$ and appending the contracted edge $c d_i$ gives a $\widetilde{G}$-path $F'_i$ from $v$ to $d_i$).
+Since $V(F'_i) \subseteq V(F_i)$ for every $i$, pairwise disjointness outside $v$ is immediately inherited from $F_1, \dots, F_w$, giving a $w$-fan from $v$ to $V(C)$ in $\widetilde{G}$.
+Thus $(\widetilde{G}, C, B)$ is a $w$-triple system, $B$ is $2$-connected (Definition~\ref{def:endblock}(iii) with $|B| \ge w \ge 3$), and every $v \in B^\circ = B \setminus \{c\}$ retains its full $G$-degree $d_{\widetilde{G}}(v) = d_G(v) \ge d$ because $B^\circ$ has no edges to $H \setminus B$ in $G$.
+Applying part (a) to $(\widetilde{G}, C, B)$ with exception vertex $z = c$ yields $wd + 2w \le |C| + w^2$.
+\end{proof}
+
+At $w = 4$, the detour hypothesis in Proposition~\ref{prop:endblock-bound} is satisfied automatically by every $2$-connected subgraph of order at least $3$.
+
+\begin{lemma}[Automatic $2$-edge detour at $w = 4$]\label{lem:detour-2}
+In any $2$-connected graph $B$ on at least $3$ vertices, every pair of distinct vertices $a, b \in B$ is joined by a simple path in $B$ of vertex count at least $3$ (edge-length at least $2$).
+\end{lemma}
+
+\begin{proof}
+Since $B$ is $2$-connected, $d_B(a) \ge 2$, so $a$ has a neighbor $w \in N_B(a) \setminus \{b\}$.
+Because $B - a$ is connected, there exists a simple $(w, b)$-path $Q$ in $B - a$; since $w \neq b$, we have $|Q| \ge 2$.
+Prepending $a$ yields a simple $(a, b)$-path $(a, Q)$ in $B$ of vertex count $|Q| + 1 \ge 3$ (edge-length at least $2$).
+\end{proof}
+
+Combining Proposition~\ref{prop:endblock-bound} at $w = 4$ with Lemma~\ref{lem:detour-2} immediately gives:
+
+\begin{corollary}[$k = 4$ biconnected and end-block bounds]\label{cor:k4-endblock}
+Let $(G, C, H)$ be a $4$-triple system.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item If $H$ is $2$-connected of order $|H| \ge 4$ and $d_G(v) \ge d$ for all $v \in H$, then $|C| \ge 4(d - 2)$.
+\item If $(c, B^\circ)$ is an end-block of $H$ with $|B^\circ \cup \{c\}| \ge 4$ and $d_G(v) \ge d$ for all $v \in B^\circ$, then $|C| \ge 4(d - 2)$.
+\end{enumerate}
+\end{corollary}
+
+\section{Spanning DFS Trees and the Short-Path Cycle Lower Bound}\label{sec:dfs}
+
+This section presents the depth-first-search tree machinery formalized in \lcode{DfsTree.lean}.
+
+\subsection{Spanning DFS Tree Extending a Longest Path}
+
+\begin{definition}[DFS tree; \lcode{DfsTree}]\label{def:dfs}
+Given a nonempty connected subset $H \subseteq V$ and a root $r \in H$, a \emph{spanning DFS tree} $T$ on $H$ rooted at $r$ consists of a parent map $\pi \colon V \to V$ and a depth function $\mathrm{depth}_T \colon V \to \N$ such that $\mathrm{depth}_T(r) = 0$, $\pi(r) = r$, $\pi(v) \in H$ and $v\pi(v) \in E(G)$ and $\mathrm{depth}_T(v) = \mathrm{depth}_T(\pi(v)) + 1$ for all $v \in H \setminus \{r\}$, and every edge $uv \in E(G[H])$ joins an ancestor to a descendant in $T$ (meaning $\pi^{\mathrm{depth}_T(v) - \mathrm{depth}_T(u)}(v) = u$ or symmetrically with $u, v$ swapped).
+\end{definition}
+
+\begin{lemma}[DFS extension of a path; \lcode{exists\_dfsTree\_extending\_path}]\label{lem:dfs-ext}
+For every nonempty connected subset $H \subseteq V$ and every simple path $P = (v_0, \dots, v_{p-1})$ in $H$, there exists a spanning DFS tree $T$ on $H$ rooted at $v_0$ such that $\mathrm{depth}_T(v_k) = k$ for all $0 \le k < p$ and $\pi(v_{k+1}) = v_k$ for all $0 \le k < p - 1$.
+\end{lemma}
+
+\begin{proof}
+Initialize the visited set with $V(P)$ and the DFS stack with $[v_{p-1}, v_{p-2}, \dots, v_0]$ (top of stack at $v_{p-1}$), setting $\mathrm{depth}_T(v_k) = k$ and $\pi(v_{k+1}) = v_k$.
+Repeatedly inspect the top vertex $u$ of the stack: if $u$ has an unvisited neighbor $w \in H$, mark $w$ visited with $\pi(w) = u$ and $\mathrm{depth}_T(w) = \mathrm{depth}_T(u) + 1$ and push $w$ onto the stack; otherwise pop $u$.
+The measure $2(|H| - |\text{visited}|) + |\text{stack}|$ strictly decreases at every step, while the stack invariant ensures that every popped vertex has all its $H$-neighbors already visited and every stack vertex is a strict descendant of the vertices below it.
+Since $H$ is connected, when the stack empties all of $H$ has been visited and every $H$-edge joins comparable vertices in $T$.
+\end{proof}
+
+\subsection{Linked Attachment Set and Degree-Sum Bounds}
+
+Let $P = (v_0, \dots, v_{p-1})$ be a longest simple path in a nonempty connected subgraph $H$, so $p = \pmax(G, H)$, and let $T$ be a spanning DFS tree on $H$ extending $P$ (Lemma~\ref{lem:dfs-ext}).
+Because $P$ is a longest path in $H$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item every vertex $v \in H$ satisfies $\mathrm{depth}_T(v) \le p - 1$ (the tree path from $v_0$ to $v$ has $\mathrm{depth}_T(v) + 1 \le p$ vertices);
+\item neither endpoint $v_0$ nor $v_{p-1}$ has any neighbor in $H \setminus V(P)$; and
+\item every vertex $x \in H \setminus V(P)$ has a unique deepest ancestor $v_{\alpha(x)}$ on $P$, whose child along the tree path to $x$ lies in $H \setminus V(P)$.
+\end{enumerate}
+
+Following Ma, Ning, and Zhao~\cite{MaNingZhao2026}, we partition $I = \{0, \dots, p - 1\}$ into three sets $I_1 \sqcup I_2 \sqcup I_3$ and construct $p$ pairwise vertex-disjoint linking paths $L_i$ from $x_i$ to $v_i$:
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{Branch indices $I_1$ (\lcode{branchIdx}):} indices $i \in I$ such that $v_i$ has at least one DFS-tree child $c_i \in H \setminus V(P)$.
+For each $i \in I_1$, pick a DFS leaf descendant $\ell_i$ of $c_i$, set $x_i \coloneqq \ell_i$, and let $L_i$ be the tree path from $\ell_i$ up to $v_i$.
+Let $\mathcal{L}_1 \coloneqq \{\ell_i : i \in I_1\}$; distinct children $c_i, c_j$ are incomparable in $T$, so $\mathcal{L}_1$ is an antichain in $T$.
+\item \textbf{Matched indices $I_2$ (\lcode{matchIdx}):} among all valid pairings $M \subseteq (I \setminus I_1) \times (H \setminus (V(P) \cup \mathcal{L}_1))$ such that every $(i, w) \in M$ is an edge $v_i w \in E(G)$, the projections onto $I$ and $H$ are injective, and $\mathcal{L}_1 \cup \{w : (i, w) \in M\}$ is an antichain in $T$, pick $M^*$ maximizing the lexicographic score
+\[
+  |M| \cdot (|H| p + 1) + \sum_{(i, w) \in M} \mathrm{depth}_T(w).
+\]
+Set $I_2 \coloneqq \{i : (i, w_i) \in M^*\}$.
+For each $i \in I_2$, pick a DFS leaf descendant $\ell'_i$ of $w_i$, set $x_i \coloneqq \ell'_i$, and let $L_i$ be the tree path from $\ell'_i$ up to $w_i$ followed by the single edge $w_i v_i$.
+\item \textbf{Stay indices $I_3 \coloneqq I \setminus (I_1 \cup I_2)$ (\lcode{stayIdx}):} set $x_i \coloneqq v_i$ and $L_i \coloneqq (v_i)$.
+Note that $0, p - 1 \in I_3$ since $v_0, v_{p-1}$ have no neighbors in $H \setminus V(P)$.
+\end{itemize}
+
+\begin{theorem}[Linked-set degree-sum bounds; \lcode{exists\_linked\_set\_degree\_bounds}]\label{thm:linked-deg}
+Let $H \subseteq V$ be connected and let $P = (v_0, \dots, v_{p-1})$ be a longest simple path in $H$ ($p = \pmax(G, H)$).
+Then the vertices $x_0, \dots, x_{p-1} \in H$ and paths $L_0, \dots, L_{p-1}$ constructed above are pairwise distinct and pairwise vertex-disjoint, each $L_i$ runs from $x_i$ to $v_i$ meeting $P$ only at $v_i$, and:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \textup{(Non-Hamiltonian bound)} If $p < |H|$, then
+\[
+  \sum_{i=0}^{p-1} d_H(x_i) \le p(p - 2).
+\]
+\item \textup{(Circumference bound)} If $c \ge 2$ and every simple cycle in $H$ has length at most $c$, then
+\[
+  \sum_{i=0}^{p-1} d_H(x_i) \le (2c - 2)(p - 1).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $I_{\mathrm{act}} \coloneqq I_1 \cup I_2$.
+For each $j \in I_{\mathrm{act}}$, let $v_{\alpha_j}$ be the deepest ancestor of $x_j$ on $P$ (so $\alpha_j = j$ when $j \in I_1$, while $\alpha_j \in I_1$ when $j \in I_2$), and let $\widehat{Q}_j$ be the set of non-$P$ vertices on the tree path from $v_{\alpha_j}$ down to $x_j$.
+The crucial consequence of the lexicographic maximality of $M^*$ is that for every $i \in I_3$ and every neighbor $u \in N_H(v_i) \setminus V(P)$, the vertex $u$ must lie in $\bigcup_{j \in I_{\mathrm{act}}} \widehat{Q}_j$:
+indeed, $u$ cannot be incomparable with $\mathcal{L}_1 \cup \{w_j : j \in I_2\}$ (else adding $(i, u)$ would increase $|M^*|$), and $u$ cannot be a strict descendant of any $w_j$ (else replacing $(j, w_j)$ by $(i, u)$ would preserve $|M^*|$ while strictly increasing $\sum \mathrm{depth}_T$); hence $u$ is an ancestor of some $\ell_j$ or $w_j$ outside $P$, placing $u \in \widehat{Q}_j$.
+Summing over $i \in I_3$ and swapping sums yields the master inequality:
+\begin{equation}\label{eq:master-dfs}
+  \sum_{i=0}^{p-1} d_H(x_i) \le \sum_{i \in I_3} d_{V(P)}(v_i)
+  + \sum_{j \in I_{\mathrm{act}}} \Biggl( d_H(x_j) + \sum_{i \in I_3} d_{\widehat{Q}_j}(v_i) \Biggr).
+\end{equation}
+
+We establish three estimates (\lcode{dfs\_estimate\_branch}, \lcode{dfs\_estimate\_stay\_nonham}, \lcode{dfs\_estimate\_stay\_circ}) to bound the two sums in~\eqref{eq:master-dfs}.
+
+\emph{Estimate 1 (Per-branch bound, $j \in I_{\mathrm{act}}$):}
+Fix $j \in I_{\mathrm{act}}$ and write $\ell \coloneqq \alpha_j \in I_1 \notin I_3$ and $Q \coloneqq \widehat{Q}_j$.
+Every neighbor of the leaf $x_j$ in $H$ is a proper ancestor of $x_j$ in $T$, so lies in $\{v_0, \dots, v_\ell\} \cup (Q \setminus \{x_j\})$.
+In particular, if every cycle in $H$ has length at most $c \ge 2$, then all neighbors of $x_j$ lie on the tree path $S$ from $v_0$ to $\pi(x_j)$; if $d_H(x_j) \ge 2$, the highest and lowest neighbors of $x_j$ on $S$ together with $x_j$ close a cycle of length at least $d_H(x_j) + 1 \le c$, whence $d_H(x_j) \le c - 1$ unconditionally in part~(b).
+Moreover, every $i \in I_3$ with $d_Q(v_i) > 0$ satisfies $i < \ell$ (by DFS comparability, $v_i$ is an ancestor of any $z \in Q \cap N_H(v_i)$ and hence of $x_j$, so $i \le \ell$, while $i \neq \ell$ since $\ell \in I_1$).
+Let $Y \coloneqq \{k < \ell : d_Q(v_k) > 0\}$ (not restricted to $I_3$), so $\sum_{i \in I_3} d_Q(v_i) \le \sum_{k \in Y} d_Q(v_k)$.
+
+If $Y = \emptyset$, then $\sum_{i \in I_3} d_Q(v_i) = 0$.
+Since $x_j \notin V(P)$ cannot be adjacent to $v_0$ (longest-path maximality), every neighbor of $x_j$ lies on the tree path from $v_0$ to $x_j$ excluding both $v_0$ and $x_j$, so $d_H(x_j) \le \mathrm{depth}_T(x_j) - 1 \le p - 2$; and in part~(b), $d_H(x_j) \le c - 1 \le 2c - 2$.
+
+Now suppose $Y = \{y_1 < y_2 < \dots < y_s\}$ ($s \ge 1$) and write $a_t \coloneqq d_Q(v_{y_t}) \ge 1$.
+Observe first that any simple path $D$ in $H$ from $v_a$ to $v_b$ ($a < b$) whose internal vertices avoid $V(P)$ satisfies $|D| - 1 \le b - a$ (otherwise replacing $P[v_a, v_b]$ by $D$ lengthens $P$).
+We deduce three intermediate inequalities:
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Adjacent-index gap:} For each $1 \le t < s$, applying the index-spacing inequality along the tree path $Q$ to $N_Q(v_{y_t})$ and $N_Q(v_{y_{t+1}})$ gives a $(v_{y_t}, v_{y_{t+1}})$-detour internally in $Q$ of edge-length at least $\frac{a_t + a_{t+1} - 2}{2} + 2$, whence
+\[
+  a_t + a_{t+1} + 2 \le 2(y_{t+1} - y_t).
+\]
+\item \emph{Last-index gap:} The deepest neighbor $z_{\max} \in N_Q(v_{y_s})$ has $\mathrm{depth}_T(z_{\max}) \ge \ell + a_s$; the detour from $v_{y_s}$ to $z_{\max}$ and up $T$ to $v_\ell$ has edge-length $(\mathrm{depth}_T(z_{\max}) - \ell) + 1 \ge a_s + 1$, giving $a_s + 1 \le \ell - y_s$.
+\item \emph{Prefix degree of $x_j$:} Every neighbor $v_k$ of $x_j$ with $k < \ell$ belongs to $Y$ (as $x_j \in Q$), so $d_{\{v_0, \dots, v_\ell\}}(x_j) \le s + 1$.
+\end{itemize}
+Summing the adjacent-index gaps for $t = 1, \dots, s - 1$ telescopes to
+\[
+  2\sum_{t=1}^{s} a_t + 2s \le a_1 + a_s + 2(y_s - y_1) + 2.
+\]
+Using $d_{\{v_0, \dots, v_\ell\}}(x_j) \le s + 1$, $2(\ell - y_s) \ge 2a_s + 2 \ge a_s + 3$ (since $a_s \ge 1$), and $a_1 \ge 1$, we obtain
+\[
+  2\Biggl(\sum_{t=1}^{s} a_t + d_{\{v_0, \dots, v_\ell\}}(x_j)\Biggr)
+  \le a_1 + a_s + 2(y_s - y_1) + 4
+  \le 2a_1 + 2(\ell - y_1),
+\]
+and dividing by $2$ yields the key telescoping estimate
+\begin{equation}\label{eq:dfs-key}
+  \sum_{t=1}^{s} a_t + d_{\{v_0, \dots, v_\ell\}}(x_j) \le a_1 + (\ell - y_1).
+\end{equation}
+For the non-Hamiltonian bound, let $z_{\min} \in N_Q(v_{y_1})$ be the shallowest neighbor of $v_{y_1}$ in $Q$, so $\mathrm{depth}_T(z_{\min}) + a_1 \le \mathrm{depth}_T(x_j) + 1$.
+The simple path in $H$ from $x_j$ up $T$ to $z_{\min}$, then along $z_{\min} v_{y_1}$, and then along $P[v_{y_1}, v_{p-1}]$ has vertex count $(\mathrm{depth}_T(x_j) - \mathrm{depth}_T(z_{\min}) + 1) + (p - y_1) \le p$, forcing $a_1 \le y_1$.
+Meanwhile, $d_H(x_j) \le d_{\{v_0, \dots, v_\ell\}}(x_j) + |Q \setminus \{x_j\}| = d_{\{v_0, \dots, v_\ell\}}(x_j) + (\mathrm{depth}_T(x_j) - \ell - 1)$.
+Combining with~\eqref{eq:dfs-key}, $a_1 \le y_1$, and $\mathrm{depth}_T(x_j) \le p - 1$ gives
+\[
+  d_H(x_j) + \sum_{i \in I_3} d_Q(v_i)
+  \le a_1 + (\ell - y_1) + (\mathrm{depth}_T(x_j) - \ell - 1)
+  = (a_1 - y_1) + \mathrm{depth}_T(x_j) - 1 \le p - 2.
+\]
+For the circumference bound, let $z'_{\max} \in N_Q(v_{y_1})$ be the deepest neighbor of $v_{y_1}$ in $Q$, so $\mathrm{depth}_T(z'_{\max}) \ge \ell + a_1$.
+The tree path from $z'_{\max}$ up to $v_\ell$, followed by $P[v_\ell, v_{y_1}]$ in reverse and the edge $v_{y_1} z'_{\max}$, forms a simple cycle in $H$ of length $(\mathrm{depth}_T(z'_{\max}) - \ell) + 1 + (\ell - y_1) \le c$, so $a_1 + (\ell - y_1) \le c - 1$.
+Together with~\eqref{eq:dfs-key} and $d_H(x_j) \le c - 1$, this yields
+\[
+  d_H(x_j) + \sum_{i \in I_3} d_Q(v_i) \le (c - 1) + \bigl(a_1 + \ell - y_1\bigr) \le 2c - 2.
+\]
+
+\emph{Estimate 2 (Stay-index non-Hamiltonian bound, $p < |H|$):}
+Since $H$ is connected and $p < |H|$, no edge from $H \setminus V(P)$ can hit $v_0$ or $v_{p-1}$, which implies $p \ge 3$, $I_1 \neq \emptyset$ (some vertex of $H \setminus V(P)$ has a deepest ancestor on $P$), and $P$ cannot be closed into a $p$-cycle (otherwise an edge from $H \setminus V(P)$ to the $p$-cycle would yield a $(p+1)$-vertex path).
+Hence the sets $\{k : v_k \in N_{V(P)}(v_{p-1})\}$ and $\{k : v_{k+1} \in N_{V(P)}(v_0)\}$ are disjoint subsets of $\{0, \dots, p - 2\}$, giving the classical P\'osa/Dirac endpoint bound $d_{V(P)}(v_0) + d_{V(P)}(v_{p-1}) \le p - 1$ (\lcode{longest\_path\_endpoints\_deg\_sum\_le}).
+Let $s \coloneqq |I_3|$; since $0, p - 1 \in I_3$ and $I_1 \neq \emptyset$ is disjoint from $I_3$, we have $2 \le s \le p - 1$ (in particular, $s = 3$ forces $p \ge 4$).
+Each of the $s - 2$ remaining indices $i \in I_3 \setminus \{0, p - 1\}$ satisfies $d_{V(P)}(v_i) \le p - 1$, so
+\[
+  \sum_{i \in I_3} d_{V(P)}(v_i)
+  \le (p - 1) + (s - 2)(p - 1)
+  = (s - 1)(p - 1)
+  = s(p - 2) - (p - 1 - s)
+  \le s(p - 2).
+\]
+
+\emph{Estimate 3 (Stay-index circumference bound, $c \ge 2$):}
+If $p = 1$, then $I_3 = \{0\}$ and $d_{V(P)}(v_0) = 0 = (2|I_3| - 2)(c - 1)$.
+Assume $p \ge 2$, so $0 \neq p - 1$ both lie in $I_3$.
+For any $v_i$ on $P$, every neighbor $v_k$ on $P$ satisfies $|k - i| \le c - 1$ (else $v_i v_k$ and $P[v_i, v_k]$ form a cycle of length $|k - i| + 1 > c$), giving $d_{V(P)}(v_0) \le c - 1$, $d_{V(P)}(v_{p-1}) \le c - 1$, and $d_{V(P)}(v_i) \le 2(c - 1)$ for $0 < i < p - 1$.
+Summing over $I_3$ yields $\sum_{i \in I_3} d_{V(P)}(v_i) \le (2|I_3| - 2)(c - 1) = (|I_3| - 1)(2c - 2)$.
+
+Finally, substituting Estimates~1--3 into~\eqref{eq:master-dfs} and using $|I_3| + |I_{\mathrm{act}}| = p$ yields $|I_3|(p - 2) + |I_{\mathrm{act}}|(p - 2) = p(p - 2)$ for (a) and $(|I_3| - 1)(2c - 2) + |I_{\mathrm{act}}|(2c - 2) = (2c - 2)(p - 1)$ for (b).
+\end{proof}
+
+\subsection{The Short-Path Cycle Lower Bound}
+
+Combining Theorem~\ref{thm:linked-deg}(a) with Lemma~\ref{lem:linked-cycle} extracts a slightly stronger form of Ma--Ning--Zhao's Theorem~6.1~\cite{MaNingZhao2026}: while their theorem is stated for a $k$-triple system, their proof uses only local longestness of $C$ with respect to $H$ and does not invoke the $k$-fan hypothesis.
+This fan-free formulation allows us in Section~\ref{sec:proof-k4} to apply parameter $w = 5$ directly to a $4$-triple system (avoiding the extra step of constructing a $5$-fan from $d_C(v) \ge 5$ once $|H| \le d - 4$).
+
+\begin{theorem}[Short-path cycle lower bound; \lcode{short\_path\_cycle\_bound}]\label{thm:short-path}
+Let $C$ be locally longest with respect to a component $H$ of $G - V(C)$, let $w \ge 2$ and $d \in \N$, and suppose $d_G(v) \ge d$ for every $v \in H$.
+If
+\[
+  w - 1 \le \pmax(G, H) \le d - w + 1,
+\]
+then
+\[
+  |C| \ge w(d - w + 2),
+  \qquad\text{i.e.,}\qquad
+  w d + 2w \le |C| + w^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $P = (v_0, \dots, v_{p-1})$ be a longest simple path in $H$, so $p = \pmax(G, H)$ satisfies $w - 1 \le p \le d - w + 1$.
+Observe first the concavity inequality for $p + 1 \in [w, d + 2 - w]$:
+\begin{equation}\label{eq:concavity}
+  (p + 1)(d + 1 - p) - w(d - w + 2)
+  = (p + 1 - w)(d + 1 - p - w) \ge 0.
+\end{equation}
+Thus it suffices to prove $|C| \ge (p + 1)(d + 1 - p)$.
+Note that $d + 1 - p \ge w \ge 2$.
+
+\emph{Case 1: $p = |H|$ ($P$ is Hamiltonian in $H$).}
+Take $A = V(P) = H$ with trivial linking paths $L_i = (v_i)$.
+Every $u \in H$ has $d_H(u) \le |H| - 1 = p - 1$, so $d_C(u) = d_G(u) - d_H(u) \ge d + 1 - p \ge 2$.
+Hence $e_G(H, V(C)) \ge p(d + 1 - p)$ and $|N_C(H)| \ge d + 1 - p \ge 2$.
+Lemma~\ref{lem:linked-cycle} gives
+\[
+  |C| \ge e_G(H, V(C)) + |N_C(H)| \ge p(d + 1 - p) + (d + 1 - p) = (p + 1)(d + 1 - p).
+\]
+
+\emph{Case 2: $p < |H|$ ($P$ is not Hamiltonian in $H$).}
+Since $H$ is connected and $|H| > p \ge 1$, we must have $p \ge 2$.
+Apply Theorem~\ref{thm:linked-deg}(a) to obtain the linked set $A = \{x_0, \dots, x_{p-1}\} \subseteq H$ with $\sum_{i=0}^{p-1} d_H(x_i) \le p(p - 2)$.
+Since $d_G(x_i) = d_H(x_i) + d_C(x_i) \ge d$ for every $i$, we obtain
+\[
+  e_G(A, V(C)) = \sum_{i=0}^{p-1} d_C(x_i) \ge p d - p(p - 2) = p(d + 2 - p).
+\]
+Because every vertex of $N_C(A)$ has at most $|A| = p$ neighbors in $A$, we have $p |N_C(A)| \ge e_G(A, V(C)) \ge p(d + 2 - p)$; dividing by $p > 0$ gives $|N_C(A)| \ge d + 2 - p \ge w + 1 \ge 3 > 2$.
+Applying Lemma~\ref{lem:linked-cycle} therefore yields
+\[
+  |C| \ge e_G(A, V(C)) + |N_C(A)| \ge (p + 1)(d + 2 - p) \ge (p + 1)(d + 1 - p).
+\]
+Combining either case with~\eqref{eq:concavity} proves $|C| \ge w(d - w + 2)$.
+\end{proof}
+
+\section{Proof of Bondy's Conjecture for \texorpdfstring{$k = 4$}{k = 4} Across All Orders}\label{sec:proof-k4}
+
+We now assemble the complete proof of Theorems~\ref{thm:local-circ}, \ref{thm:local-bondy}, and~\ref{thm:global-bondy}, following \lcode{ShortPathBound.lean} and \lcode{Main.lean}.
+
+\subsection{Degree Floor and Low-Circumference Branch}
+
+\begin{lemma}[Degree and order floor]\label{lem:deg-six}
+Let $(G, C, H)$ be a $4$-triple system on $n$ vertices with $n + 12 \le 5d$ and $\pmax(G, H) \ge 4$.
+Then $d \ge 6$, $|C| \ge 12$, and $n \ge 16$.
+\end{lemma}
+
+\begin{proof}
+Since $|H| \ge \pmax(G, H) \ge 4$, Lemma~\ref{lem:matching} gives $4$ independent edges from $H$ to $V(C)$, so a maximum strong attachment $S$ has $|S| \ge 4$.
+Because $H$ is connected, every pair of distinct vertices in $H$ is joined by a path of edge-length at least $1$, so Lemma~\ref{lem:cyclic-counting}(b) (with $r_0 = 1$) gives $|C| \ge 3|S| \ge 12$.
+Since $H$ and $V(C)$ are disjoint subsets of $V$, we obtain $n \ge |H| + |C| \ge 4 + 12 = 16$.
+Therefore $5d \ge n + 12 \ge 28$, forcing $d \ge 6$.
+\end{proof}
+
+\begin{proposition}[Low-circumference branch; \lcode{low\_circ\_cycle\_bound}]\label{prop:low-circ}
+Let $C$ be locally longest with respect to a component $H$ of $G - V(C)$ on $n$ vertices, let $d \ge 6$ satisfy $d_G(v) \ge d$ for all $v \in H$ and $n + 12 \le 5d$, and suppose $\pmax(G, H) \ge d - 2$.
+If every simple cycle contained in $H$ has length at most $3$, then $|C| \ge 4(d - 2)$ (and in fact $d = 6$ is impossible).
+\end{proposition}
+
+\begin{proof}
+Let $P$ be a longest path in $H$, so $p = |P| = \pmax(G, H) \ge d - 2 \ge 4$.
+Apply Theorem~\ref{thm:linked-deg}(b) with $c = 3$: this yields a linked set $A = \{x_0, \dots, x_{p-1}\} \subseteq H$ satisfying
+\[
+  \sum_{i=0}^{p-1} d_H(x_i) \le 4(p - 1).
+\]
+Hence
+\[
+  e_G(A, V(C)) = \sum_{i=0}^{p-1} \bigl(d_G(x_i) - d_H(x_i)\bigr)
+  \ge p d - 4(p - 1) = p(d - 4) + 4.
+\]
+Since $e_G(A, V(C)) \le p |N_C(A)|$, we cannot have $|N_C(A)| \le d - 4$ (that would give $e_G(A, V(C)) \le p(d - 4) < p(d - 4) + 4$); therefore $|N_C(A)| \ge d - 3 \ge 3$.
+By Lemma~\ref{lem:linked-cycle} and $p \ge d - 2$,
+\[
+  |C| \ge e_G(A, V(C)) + |N_C(A)|
+  \ge p(d - 4) + 4 + (d - 3)
+  \ge (d - 2)(d - 4) + d + 1.
+\]
+If $d = 6$, this gives $|C| \ge 4 \cdot 2 + 7 = 15$; combined with $|H| \ge p \ge 4$, we obtain $n \ge |H| + |C| \ge 19$, contradicting $n \le 5 \cdot 6 - 12 = 18$.
+If $d \ge 7$, rewriting the excess directly gives
+\[
+  (d - 2)(d - 4) + d + 1 - 4(d - 2) = d^2 - 9d + 17 = (d - 7)(d - 2) + 3 \ge 3 > 0,
+\]
+so $|C| \ge 4(d - 2)$.
+\end{proof}
+
+\subsection{Inner-Block Neighbor Grafting}\label{sec:inner-block}
+
+When $H$ contains a cycle of length at least $4$, pick a $2$-connected induced subgraph $B \subseteq H$ of maximum cardinality with $|B| \ge 4$ (the cycle of length $\ge 4$ itself induces a $2$-connected subgraph of order $\ge 4$, proved in \lcode{isVertexConnectedSubgraph\_of\_cycle}).
+If $B = H$, or if $B$ has only one attachment vertex to $H \setminus B$ (making $B$ an end-block of order $\ge 4$), or if some other end-block of $H$ has order $\ge 4$, then Corollary~\ref{cor:k4-endblock} already yields $|C| \ge 4(d - 2)$.
+It remains to treat the case where $B \subsetneq H$ has at least two cut-vertices and \emph{every} end-block of $H$ has order at most $3$.
+
+\begin{proposition}[Inner-block circumference bound; cf.~{\cite[Lemma~6.4]{MaNingZhao2026}}]\label{prop:inner-block}
+Let $(G, C, H)$ be a $4$-triple system with $d \ge 6$ and $d_G(v) \ge d$ for all $v \in H$.
+Let $B \subseteq H$ be a maximum-order $2$-connected induced subgraph of $H$ with $|B| \ge 4$, and define its cut-vertex set
+\[
+  K \coloneqq \{x \in B : \exists w \in H \setminus B,\, xw \in E(G)\}.
+\]
+Suppose $|K| \ge 2$ and every end-block $(b, E^\circ)$ of $H$ satisfies $|E^\circ \cup \{b\}| \le 3$.
+Then $|C| \ge 4(d - 2)$.
+\end{proposition}
+
+\begin{proof}
+We proceed in five steps, matching \lcode{ShortPathBound.lean}:
+
+\emph{Step 1: Unique attachment of branches.}
+Every connected component $R$ of $H \setminus B$ is adjacent to at most one vertex of $B$.
+Indeed, if $R$ had neighbors $x \neq y$ in $B$, a simple path $Q$ inside $R$ connecting a neighbor of $x$ to a neighbor of $y$ would be an ear attached to two distinct vertices of the $2$-connected subgraph $B$.
+By the ear-extension lemma (\lcode{isVertexConnectedSubgraph\_union\_ear}), $B \cup V(Q)$ would be a strictly larger $2$-connected induced subgraph of $H$, contradicting the maximality of $|B|$.
+
+\emph{Step 2: Disjoint branch witnesses of high cycle-degree.}
+For each $x \in K$, choose a neighbor $w_x \in H \setminus B$ and let $R_x$ be the connected component of $H \setminus B$ containing $w_x$.
+By Step~1, $R_x$ has no neighbors in $B \setminus \{x\}$, so $R_x$ is a connected component of $H - x$, while $(H \setminus \{x\}) \setminus R_x \supseteq B \setminus \{x\} \neq \emptyset$ (since $|B| \ge 4$).
+Moreover, for distinct $x, y \in K$, the components $R_x$ and $R_y$ are pairwise disjoint (otherwise $R_x = R_y$ would attach to both $x$ and $y$, contradicting Step~1).
+By the Minimal Cut-Component Lemma (Lemma~\ref{lem:min-cut-comp}), there exists an end-block $(b_x, E_x^\circ)$ of $H$ with $b_x \in R_x \cup \{x\}$ and $E_x^\circ \subseteq R_x$.
+By hypothesis, $|E_x^\circ \cup \{b_x\}| \le 3$.
+Pick any $u_x \in E_x^\circ$.
+Since $E_x^\circ$ is a component of $H - b_x$, every $H$-neighbor of $u_x$ lies in $(E_x^\circ \cup \{b_x\}) \setminus \{u_x\}$, so $d_H(u_x) \le 2$.
+Consequently,
+\begin{equation}\label{eq:witness-deg}
+  d_C(u_x) = d_G(u_x) - d_H(u_x) \ge d - 2 \ge 4 \qquad (\forall x \in K).
+\end{equation}
+Because $R_x$ is connected and adjacent to $x$, there is a simple path $Q_x$ inside $R_x \cup \{x\}$ from $u_x$ to $x$ meeting $B$ only at $x$.
+
+\emph{Step 3: The grafted auxiliary graph $G'$.}
+Define $G'$ (\lcode{innerBlockGraph}) on vertex set $V$ by keeping all $G$-edges inside $B \cup V(C)$ and, for every $x \in K$ and every $c \in N_C(u_x)$, adding the grafted edge $xc$ (leaving vertices outside $B \cup V(C)$ isolated).
+Clearly $C$ is a simple cycle in $G'$, $B$ is a $2$-connected component of $G' - V(C)$, and $N_{G'}(x) \cap V(C) \supseteq N_C(u_x)$ for every $x \in K$.
+
+We verify that $C$ is locally longest with respect to $B$ in $G'$.
+Take any $(c_a, B, c_b)$-through-path $P = (c_a, y_1, \dots, y_r, c_b)$ in $G'$ ($r \ge 1$, $y_i \in B$).
+Every internal edge $y_i y_{i+1}$ is a genuine $G$-edge.
+If $c_a y_1$ is a grafted edge ($y_1 \in K$, $c_a u_{y_1} \in E(G)$), replace $c_a y_1$ by $c_a$ followed by $Q_{y_1}$ from $u_{y_1}$ to $y_1$; symmetrically, if $y_r c_b$ is a grafted edge ($y_r \in K$, $c_b u_{y_r} \in E(G)$), replace $y_r c_b$ by $Q_{y_r}^{-1}$ from $y_r$ to $u_{y_r}$ followed by $c_b$.
+If $r = 1$ and \emph{both} edges are grafted (so $y_1 = y_r \in K$ and both $c_a, c_b \in N_C(u_{y_1})$), the $2$-edge $G$-through-path $(c_a, u_{y_1}, c_b)$ has the exact same length $2 = |P| - 1$.
+Otherwise, if both endpoints use grafted edges then $y_1 \neq y_r$, so $R_{y_1}$ and $R_{y_r}$ are disjoint (Step~2), and neither $Q_{y_1}$ nor $Q_{y_r}$ meets $B$ except at $y_1$ and $y_r$ respectively.
+Thus the expanded walk is a simple $(c_a, H, c_b)$-through-path in $G$ of edge-length at least $|P| - 1$, proving $|P| - 1 \le \distC(a, b)$.
+
+\emph{Step 4: Preserving $4$-fans in $G'$.}
+Let $v \in B$.
+If $v \in K$, then~\eqref{eq:witness-deg} gives $|N_C(u_v)| \ge d - 2 \ge 4$, so four distinct vertices $c_1, \dots, c_4 \in N_C(u_v)$ immediately furnish the four single-edge paths $(v, c_i)$ in $G'$, forming a $4$-fan from $v$ to $V(C)$.
+Now assume $v \in B \setminus K$, and fix a $4$-fan $F_1, F_2, F_3, F_4$ from $v$ to $V(C)$ in $G$.
+For each $i \in \{1, 2, 3, 4\}$:
+if all vertices of $F_i$ prior to its cycle endpoint lie in $B$, then $F_i$ is already a valid path in $G'$ (call $i$ \emph{direct});
+otherwise, let $x_i \in B$ be the vertex immediately before $F_i$ first leaves $B$, so $x_i \in K$ (with $x_i \neq v$ because $v \notin K$) and the prefix $F_i^{\mathrm{pre}}$ of $F_i$ from $v$ to $x_i$ lies entirely in $B$.
+Because the original paths $F_1, \dots, F_4$ intersect only at $v$, the prefixes $F_i^{\mathrm{pre}}$ (for non-direct $i$) and direct paths $F_j$ (for direct $j$) are pairwise internally disjoint, meet only at $v$, and have pairwise distinct endpoints $x_i \in K$, while the direct paths already have distinct endpoints on $C$.
+For each non-direct index $i$ sequentially, we need only choose a cycle neighbor $c_i \in N_C(u_{x_i})$ avoiding the endpoints of all direct paths and all previously assigned non-direct paths.
+At every step there are at most $3$ forbidden cycle vertices, whereas $|N_C(u_{x_i})| \ge d - 2 \ge 4$ by~\eqref{eq:witness-deg}.
+Appending $c_i$ via the grafted edge $x_i c_i \in E(G')$ yields a $4$-fan from $v$ to $V(C)$ in $G'$.
+Hence $(G', C, B)$ is a $4$-triple system.
+
+\emph{Step 5: Counting in $(G', C, B)$.}
+Since $|B| \ge 4$, Lemma~\ref{lem:matching} gives a maximum strong attachment $S \subseteq N_{G'}(B) \cap V(C)$ of size $|S| \ge 4$; let $W = (N_{G'}(B) \cap V(C)) \setminus S$.
+Because $B$ is $2$-connected of order $\ge 4$, Lemma~\ref{lem:detour-2} gives an internal path of edge-length at least $2$ between any two distinct vertices of $B$, so Lemma~\ref{lem:cyclic-counting}(b) (with $r_0 = 2$) yields
+\begin{equation}\label{eq:graft-count}
+  |C| \ge 4|S| + 2|W|.
+\end{equation}
+If $|S| \ge d - 2$, then~\eqref{eq:graft-count} immediately gives $|C| \ge 4(d - 2)$.
+Otherwise $|S| < d - 2$.
+Pick two distinct cut-vertices $x_A, x_B \in K$ (which exist since $|K| \ge 2$), and define
+\[
+  W_A \coloneqq (N_{G'}(x_A) \cap V(C)) \setminus S \subseteq W,
+  \qquad
+  W_B \coloneqq (N_{G'}(x_B) \cap V(C)) \setminus S \subseteq W.
+\]
+By Lemma~\ref{lem:cyclic-counting}(a), every weak attachment $w \in W$ has $d_{G', B}(w) = 1$; since $x_A \neq x_B$ both lie in $B$, no vertex $w \in W$ can be adjacent in $G'$ to both $x_A$ and $x_B$, so $W_A \cap W_B = \emptyset$.
+By~\eqref{eq:witness-deg}, $|N_{G'}(x_A) \cap V(C)| \ge |N_C(u_{x_A})| \ge d - 2$ and likewise for $x_B$, giving
+\[
+  |W| \ge |W_A| + |W_B| \ge 2\bigl((d - 2) - |S|\bigr).
+\]
+Substituting this into~\eqref{eq:graft-count} yields
+\[
+  |C| \ge 4|S| + 4\bigl((d - 2) - |S|\bigr) = 4(d - 2). \qedhere
+\]
+\end{proof}
+
+\subsection{Assembly of the Main Theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local-circ}]
+Assume $(G, C, H)$ is a $4$-triple system on $n$ vertices with $d_G(v) \ge d$ for all $v \in H$, $n + 12 \le 5d$, and $\pmax(G, H) \ge 4$.
+By Lemma~\ref{lem:deg-six}, $d \ge 6$.
+We split into three exhaustive cases:
+\begin{enumerate}[label=\textbf{Case~\arabic*:},leftmargin=4.2em]
+\item $\pmax(G, H) \le d - 3$.
+Then $3 = 4 - 1 < 4 \le \pmax(G, H) \le d - 4 + 1$, so Theorem~\ref{thm:short-path} at $w = 4$ gives $|C| \ge 4(d - 4 + 2) = 4(d - 2)$.
+\item $\pmax(G, H) \ge d - 2$ and every simple cycle in $H$ has length at most $3$.
+Proposition~\ref{prop:low-circ} directly yields $|C| \ge 4(d - 2)$.
+\item $\pmax(G, H) \ge d - 2$ and $H$ contains a simple cycle $C_0$ of length at least $4$.
+Since $G[V(C_0)]$ is $2$-connected of order $\ge 4$, choose a $2$-connected induced subgraph $B \subseteq H$ of maximum cardinality with $|B| \ge 4$.
+If $B = H$, Corollary~\ref{cor:k4-endblock}(a) gives $|C| \ge 4(d - 2)$.
+If $B \subsetneq H$, let $K = \{x \in B : \exists w \in H \setminus B,\, xw \in E(G)\}$; connectedness of $H$ forces $|K| \ge 1$.
+If $|K| = 1$, say $K = \{c\}$, then $(c, B \setminus \{c\})$ satisfies Definition~\ref{def:endblock}: $B \setminus \{c\}$ is connected (by $2$-connectivity of $B$) and has no edges to $H \setminus B$ (as $K = \{c\}$), so it is a connected component of $H - c$; $H \setminus B \neq \emptyset$; and $B \setminus \{y\}$ is connected for every $y \in B$ (again by $2$-connectivity of $B$).
+Hence $(c, B \setminus \{c\})$ is an end-block of $H$ of order $|B| \ge 4$, and Corollary~\ref{cor:k4-endblock}(b) gives $|C| \ge 4(d - 2)$.
+If $|K| \ge 2$ and some end-block $(b, E^\circ)$ of $H$ has $|E^\circ \cup \{b\}| \ge 4$, Corollary~\ref{cor:k4-endblock}(b) again gives $|C| \ge 4(d - 2)$.
+Otherwise $|K| \ge 2$ and every end-block of $H$ has order at most $3$, in which case Proposition~\ref{prop:inner-block} gives $|C| \ge 4(d - 2)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local-bondy}]
+Suppose for contradiction that $\pmax(G, H) \ge 4$.
+By Theorem~\ref{thm:local-circ}, $|C| \ge 4(d - 2) = 4d - 8$.
+Because $H$ and $V(C)$ are disjoint subsets of $V$,
+\[
+  |H| \le n - |C| \le (5d - 12) - (4d - 8) = d - 4.
+\]
+Hence $4 = 5 - 1 \le \pmax(G, H) \le |H| \le d - 4 = d - 5 + 1$.
+Applying Theorem~\ref{thm:short-path} at width $w = 5$ yields
+\[
+  |C| \ge 5(d - 5 + 2) = 5d - 15.
+\]
+Combined with $|H| \ge \pmax(G, H) \ge 4$, this implies
+\[
+  n \ge |H| + |C| \ge 4 + (5d - 15) = 5d - 11,
+\]
+contradicting the hypothesis $n + 12 \le 5d$.
+Therefore $\pmax(G, H) \le 3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global-bondy}]
+Let $G$ be $4$-connected on $n$ vertices with $d_G(v) \ge d$ for all $v \in V$ (taking $d = \delta(G)$ in the minimum-degree statement) and $n + 12 \le 5d$, and let $C$ be a longest simple cycle of $G$.
+If $V \setminus V(C) = \emptyset$, then $\pmax(G, V \setminus V(C)) = 0 \le 3$ and no path exists in $G - V(C)$.
+Otherwise, let $P$ be any simple path in $G - V(C)$, pick its initial vertex $a = v_0 \in V \setminus V(C)$, and let $H$ be the connected component of $G - V(C)$ containing $a$.
+Because $P$ is connected and contained in $G - V(C)$, all vertices of $P$ lie in $H$.
+By Corollary~\ref{cor:global-to-local}, $(G, C, H)$ is a $4$-triple system, and $d_G(v) \ge d$ holds for every $v \in H$.
+Applying Theorem~\ref{thm:local-bondy} yields $|P| \le \pmax(G, H) \le 3$, and taking the maximum over all paths in $G - V(C)$ gives $\pmax(G, V \setminus V(C)) \le 3$.
+\end{proof}
+
+\section{Lean~4 Formalization and Verification Audit}\label{sec:formalization}
+
+The complete machine-checked proof of all seven headline claims resides in the following pinned repository artifact:
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Lean toolchain:} \lcode{leanprover/lean4:v4.35.0}
+\item \emph{Mathlib revision:} \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\item \emph{Pinned repository commit:} \lcode{e8d8de6d2d1a77eb9063ca99402ae707d7911276}
+\item \emph{Pinned package directory:} \href{https://github.com/tomato414941/truth-mines/tree/e8d8de6d2d1a77eb9063ca99402ae707d7911276/TruthMines/Results/BondyLongestCycle}{\lcode{TruthMines/Results/BondyLongestCycle}} (GitHub tree)
+\item \emph{Package tree SHA:} \lcode{bb69514f2dbe62f00bd30c6702349d294dcad87a}
+\end{itemize}
+
+\subsection{Theorem Correspondence and Verification Checks}\label{sec:correspondence}
+
+Inside the namespace \lcode{TruthMines.Results.BondyLongestCycle}, every public theorem exported by \lcode{Solution.lean} matches a closed \lcode{Claim.*} proposition in \lcode{Statement.lean} one-to-one, as summarized in Table~\ref{tab:correspondence} (which also lists the key internal Lean theorems corresponding to Sections~\ref{sec:foundations}--\ref{sec:proof-k4}).
+Two independent checks were executed against the pinned commit above:
+\begin{enumerate}[leftmargin=1.8em]
+\item \emph{Kernel build and axiom check.} Running \texttt{lake build} on the target \lcode{TruthMines.Results.BondyLongestCycle.Solution} at the pinned commit above finishes with zero errors or warnings (\texttt{Build completed successfully}, $1{,}133$ jobs).
+Running \texttt{\#check} and \texttt{\#print axioms} via \texttt{lake env lean} on all seven fully qualified declarations in \lcode{TruthMines.Results.BondyLongestCycle} (the top block of Table~\ref{tab:correspondence}) confirms exact type agreement with \lcode{Claim.*} and confirms that every exported theorem depends exclusively on Lean's three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\item \emph{Self-contained source audit.} The package has zero \lcode{TruthMines.Core} dependencies: its entire transitive closure inside \lcode{TruthMines} consists solely of the $7$ modules in Table~\ref{tab:inventory} ($16{,}016$ lines).
+A static scan of all $7$ modules finds zero occurrences of \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{unsafe}.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean Declaration & Proof Module \\
+\midrule
+Theorem~\ref{thm:local-bondy} (\texttt{Type 0}) & \lcode{localBondyLongestCycleFour_proved} & \lcode{Solution} / \lcode{Main} \\
+Theorem~\ref{thm:global-bondy} (\texttt{Type 0}) & \lcode{globalBondyLongestCycleFour_proved} & \lcode{Solution} / \lcode{Main} \\
+Theorem~\ref{thm:local-bondy} (\lcode{maxPathVertices}) & \lcode{local_bondy_longest_cycle_four} & \lcode{Solution} / \lcode{Main} \\
+Theorem~\ref{thm:local-bondy} (path form) & \lcode{local_bondy_longest_cycle_four_path} & \lcode{Solution} / \lcode{Main} \\
+Theorem~\ref{thm:global-bondy} (explicit \lcode{degBound}) & \lcode{global_bondy_longest_cycle_four} & \lcode{Solution} / \lcode{Main} \\
+Theorem~\ref{thm:global-bondy} (\lcode{maxPathVertices}) & \lcode{global_bondy_longest_cycle_four_maxPathVertices} & \lcode{Solution} / \lcode{Main} \\
+Theorem~\ref{thm:global-bondy} (\lcode{G.minDegree}) & \lcode{global_bondy_longest_cycle_four_minDegree} & \lcode{Solution} / \lcode{Main} \\
+\midrule
+Theorem~\ref{thm:menger} & \lcode{menger_vertex_disjoint_paths} & \lcode{GraphBasics} \\
+Corollary~\ref{cor:global-to-local} & \lcode{global_to_local_tripleSystem} & \lcode{GraphBasics} \\
+Lemma~\ref{lem:matching} & \lcode{exists_indep_edges_to_cycle} & \lcode{GraphBasics} \\
+Lemma~\ref{lem:cyclic-counting}(a) ($d_H(w) = 1$) & \lcode{weak_attachment_deg_eq_unit} & \lcode{GraphBasics} \\
+Lemma~\ref{lem:cyclic-counting}(b) (general) & \lcode{cycle_len_ge_sum_through_add_weak} & \lcode{GraphBasics} \\
+Lemma~\ref{lem:cyclic-counting}(b) (uniform) & \lcode{cycle_len_ge_strong_weak} & \lcode{GraphBasics} \\
+Lemma~\ref{lem:linked-cycle} & \lcode{cycle_len_ge_edges_add_neighbors_of_linked} & \lcode{GraphBasics} \\
+Lemma~\ref{lem:min-cut-comp} & \lcode{exists_endBlock_in_component} & \lcode{GraphBasics} \\
+Theorem~\ref{thm:mutual-avg}(a) & \lcode{avg_deg_path_except} & \lcode{AverageDegreePath} \\
+Theorem~\ref{thm:mutual-avg}(b) & \lcode{fan_avg_deg_path} & \lcode{AverageDegreePath} \\
+Proposition~\ref{prop:strong-through} & \lcode{strong_pair_through_path_except} & \lcode{AverageDegreePath} \\
+Proposition~\ref{prop:endblock-bound}(a) & \lcode{biconnected_comp_avg_deg_cycle_bound} & \lcode{AverageDegreePath} \\
+Proposition~\ref{prop:endblock-bound}(b) & \lcode{endblock_avg_deg_cycle_bound} & \lcode{AverageDegreePath} \\
+Lemma~\ref{lem:detour-2} & \lcode{exists_detour_path_in_biconnected_subgraph} & \lcode{GraphBasics} \\
+Corollary~\ref{cor:k4-endblock}(a) & \lcode{biconnected_comp_cycle_bound_four} & \lcode{AverageDegreePath} \\
+Corollary~\ref{cor:k4-endblock}(b) & \lcode{endblock_cycle_bound_four} & \lcode{AverageDegreePath} \\
+Theorem~\ref{thm:linked-deg} & \lcode{exists_linked_set_degree_bounds} & \lcode{DfsTree} \\
+Theorem~\ref{thm:short-path} & \lcode{short_path_cycle_bound} & \lcode{DfsTree} \\
+Lemma~\ref{lem:deg-six} & \lcode{degBound_ge_six_of_four_tripleSystem} & \lcode{ShortPathBound} \\
+Proposition~\ref{prop:low-circ} & \lcode{low_circ_cycle_bound} & \lcode{ShortPathBound} \\
+Proposition~\ref{prop:inner-block} & \lcode{innerBlock_cycle_bound_four} & \lcode{ShortPathBound} \\
+Theorem~\ref{thm:local-circ} & \lcode{local_circumference_bound_four} & \lcode{ShortPathBound} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the mathematical results in this paper and the Lean~4 declarations (top block: the seven public \lcode{Claim.*} theorems exported by \lcode{Solution.lean}; bottom block: core internal theorems).}\label{tab:correspondence}
+\end{table}
+
+\subsection{Module Inventory and Statement-Fidelity Audit}\label{sec:inventory}
+
+We record four fidelity points comparing the Lean statements in \lcode{Statement.lean} with their prose formulations:
+\begin{enumerate}[leftmargin=1.8em]
+\item \emph{Vertex count vs.\ edge-length.} A simple path \texttt{path : List V} has vertex count \lcode{path.length} and edge-length \texttt{path.length - 1}; hence \texttt{maxPathVertices G comp <= 3} and \texttt{path.length <= 3} both assert that every simple path in $H$ (respectively $G - V(C)$) has at most $3$ vertices (no $4$-vertex path $P_4$).
+\item \emph{Local $4$-triple-system breadth.} \texttt{IsTripleSystem G cyc comp 4} requires \lcode{cyc} to be locally longest with respect to the connected component \lcode{comp} of \texttt{Finset.univ \textbackslash{} cyc.toFinset} and every vertex of \lcode{comp} to have a $4$-fan to \lcode{cyc.toFinset}, without assuming global connectivity of $G$.
+\item \emph{Non-emptiness and minimum degree.} \texttt{IsVertexConnected G 4} explicitly requires \texttt{4 < Fintype.card V}, ensuring $V$ is nonempty so Mathlib's \lcode{G.minDegree} satisfies \texttt{G.minDegree <= G.degree v} for every $v \in V$.
+In the Hamiltonian case $V \setminus V(C) = \emptyset$, \lcode{global_bondy_longest_cycle_four_maxPathVertices} concludes \texttt{maxPathVertices G (Finset.univ \textbackslash{} cyc.toFinset) <= 3} via the cardinality bound \lcode{maxPathVertices_le_card} (since $|\emptyset| = 0$).
+\item \emph{Universe polymorphism.} The five main theorems are universe-polymorphic over \texttt{V : Type u}; \lcode{localBondyLongestCycleFour_proved} and \lcode{globalBondyLongestCycleFour_proved} specialize them to \texttt{Type 0} for convenience.
+\end{enumerate}
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+Module & Lines & Role \\
+\midrule
+\lcode{Statement.lean} & 187 & Core graph definitions and seven \lcode{Claim.*} statements \\
+\lcode{Solution.lean} & 48 & Public exports matching \lcode{Claim.*} 1-to-1 \\
+\lcode{GraphBasics.lean} & 4,653 & Paths, cycles, Menger's theorem, fans, matching, strong attachments, cyclic counting, end-blocks \\
+\lcode{AverageDegreePath.lean} & 6,644 & Mutual induction for Fan and Ma--Ning--Zhao Theorem~4.1, through-path bound, end-block contraction \\
+\lcode{DfsTree.lean} & 3,131 & Spanning DFS trees extending a longest path, linked-set degree bounds, short-path cycle bound \\
+\lcode{ShortPathBound.lean} & 1,228 & Degree floor $d \ge 6$, low-circumference bound, inner-block grafting, local circumference bound, width-$5$ contradiction \\
+\lcode{Main.lean} & 125 & Assembly of local and global $k = 4$ theorems \\
+\midrule
+\textbf{Total (7 modules)} & \textbf{16,016} & Complete self-contained transitive closure above Mathlib \\
+\bottomrule
+\end{tabular}
+\caption{Complete module inventory of \lcode{TruthMines/Results/BondyLongestCycle} at the pinned commit above (zero \lcode{TruthMines.Core} dependencies).}\label{tab:inventory}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
