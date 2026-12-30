@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
-public import TruthMines.Results.MultiplicativeBsdRegulator.VeluQuotientAndOpenImage
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.UltrametricFormalDisk
+public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 
 /-!
@@ -21,7 +22,9 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic
 open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix
 open scoped Real Topology Matrix
 
-open TruthMines.Core.NumberTheory.EllipticArithmetic (shortDen short_point_den_structure)
+open TruthMines.Core.NumberTheory.EllipticArithmetic (shortWeierstrassCurve shortDen short_point_den_structure)
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -140,7 +143,7 @@ theorem mem_ultrametricFormalDisk_iff_dvd_shortDen (A B : ℤ)
             padic_norm_int_eq_one_of_isCoprime_dvd q hcop_y (Int.ofNat_dvd.mpr hdvd)
           have hynum_ne0 : (y.num : ℚ_[q]) ≠ 0 := by
             intro h0; rw [h0, norm_zero] at hynum1; norm_num at hynum1
-          dsimp [shortPointZ]
+          simp only [nativeZ_some]
           rw [hx_q, hy_q]
           have hsimp : -((x.num : ℚ_[q]) / (d : ℚ_[q]) ^ 2) /
               ((y.num : ℚ_[q]) / (d : ℚ_[q]) ^ 3) =

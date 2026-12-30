@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.UltrametricFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
@@ -68,6 +69,8 @@ open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open scoped Matrix BigOperators Polynomial
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.CmNumberFieldBsdRegulator
 
@@ -2009,7 +2012,7 @@ theorem cubicSexticTwistPoint_not_isOfFinAddOrder :
         have hr_pos : 0 < r := hz_pos
         have hr_lt : r < 1 := hz_lt
         have hQ_disk : inUltrametricFormalDisk A_v B_v r Q :=
-          Or.inr ⟨x, y, hns, hQ, hx1, le_of_eq (by rw [hQ]; rfl)⟩
+          Or.inr ⟨x, y, hns, hQ, hx1, le_of_eq (by simp only [hQ, nativeZ_some, r])⟩
         have hm_disk := (ultrametricFormalDisk_nsmul hA_v hB_v hr_pos.le hr_lt hQ_disk m).1
         rcases hm_disk with hm0 | ⟨x', y', hns', hm_pt, hx'1, hz'_le⟩
         · exact (hmQ_ne0 hm0).elim
@@ -2018,7 +2021,7 @@ theorem cubicSexticTwistPoint_not_isOfFinAddOrder :
             rw [← hm_pt, ← mul_nsmul', hqm]; exact hn0
           obtain ⟨_, _, _, hz'_sq, _, _, _⟩ :=
             ultrametric_norm_y_sq_eq_cube_of_one_lt hA_v hB_v hns'.1 hx'1
-          have hz'_eq : shortPointZ (m • Q) = -x' / y' := by rw [hm_pt]; rfl
+          have hz'_eq : nativeZ _ (m • Q) = -x' / y' := by rw [hm_pt,nativeZ_some]
           rw [hz'_eq] at hz'_le
           have hinv_le : ‖x'‖⁻¹ ≤ ‖x‖⁻¹ := by
             rw [← hz'_sq, ← hz_sq]
