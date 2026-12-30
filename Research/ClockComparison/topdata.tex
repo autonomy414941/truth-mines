@@ -1,0 +1,630 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Curvature on a punctured terminal slice},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Curvature on a punctured\\[3pt] terminal slice\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Completing the constraints and comparing vacuum developments\par}
+\bigskip
+
+\newcommand{\Rm}{\operatorname{Rm}}
+\newcommand{\Ein}{\operatorname{Ein}}
+\newcommand{\amb}{\overline\nabla}
+\newcommand{\tR}{\overline R}
+\newcommand{\ci}{C^{0,\alpha}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\hypg}{\gamma}
+\newcommand{\wh}{\widehat}
+\newcommand{\dev}{\mathcal C}
+\newcommand{\C}{\mathcal C}
+\newcommand{\dotW}{\dot W}
+\newcommand{\Divg}{\operatorname{div}_\gamma}
+
+\noindent
+We study an isolated contact of a smooth spacelike disk with
+the future boundary of a smooth vacuum development. Only
+terminal data on the punctured disk are tested. The metric can
+have unbounded derivatives throughout the region below the
+disk. The two main points are recovery of the full second form
+from mean curvature and ambient curvature, and comparison of
+the past solution with a finite regularity development through
+the missing point.
+
+\section{A terminal obstruction}
+
+Suppose $g$ is smooth and vacuum in a past half ball
+$t<0$ in four dimensions, smooth up to $S=\{t=0\}$ except
+possibly at $0$, and $\ci\cap H^1$ up to the full top for some
+$0<\alpha<1$. Assume that the continuous metric stays Lorentzian
+and that the top is spacelike, including at $0$. We shrink the
+disk as necessary. On $S^*=S\setminus\{0\}$ write
+$\gamma$ for the induced metric, $D$ for its connection,
+$K(X,Y)=g(\amb_X n,Y)$ for the second form with future unit
+normal $n$, and $H=\tr_\gamma K$. Write $\tR$ for the
+\emph{spacetime} curvature tensor, $\amb_T\tR$ for its spacetime
+covariant derivative in all tangential directions. Use
+positive norms in a frame $n,e_1,e_2,e_3$ with the last
+three vectors orthonormal for $\gamma$. The following
+integral is taken only on the punctured top:
+\begin{equation}\label{cost}
+ \mathcal I=\int_{S^*}
+    \big(|\tR|^2+|\amb_T\tR|^2+H^2+|DH|^2+|D^2H|^2\big)
+                                        \dd\mu_\gamma .
+\end{equation}
+
+\begin{thm}\label{main}
+If $\mathcal I<\infty$, the data on the punctured disk
+complete locally through the missing point to vacuum data
+of class $H^3\times H^2$ in suitable spatial coordinates.
+The original past solution near $0$ is locally isometric
+to the past half of a development of these data. In particular
+on a smaller past half ball
+\begin{equation}\label{out}
+                      \Rm(g)\in L^4
+\end{equation}
+in the original component norms.
+\end{thm}
+
+\begin{cor}\label{exit}
+Suppose the past half ball is in a smooth maximal globally
+hyperbolic vacuum development, and $0$ is outside that
+development in a continuous extension, with the hypotheses
+on the chart above. Then $\mathcal I=+\infty$ on every
+sufficiently small top disk. For a maximal or constant mean
+curvature punctured top, the first two terms alone have
+infinite integral.
+\end{cor}
+
+\begin{proof}
+Normalize the top and the metric at $0$ by a linear map.
+A cone $|x|<c(-t)$ with $c>1$ lies in the past half ball
+locally. Theorem 1 of \cite{Cap} for exponent four requires
+unbounded
+\[
+  r\,\|\Rm(g)\|_{L^4(\{r/2<-t<r,\ |x|<b(-t)\})},
+       \qquad 1<b<c ,
+\]
+as $r\downarrow0$, contrary to \eqref{out}.
+\end{proof}
+
+All equations in the argument concern the original vacuum side
+or an auxiliary vacuum solution made from the top. No equation
+is required of the extension in Corollary~\ref{exit}.
+There is no assumption on $K$ beyond smoothness off $0$ and
+the controls on its trace in \eqref{cost}. Neither the
+existence of such a punctured disk with controlled trace
+nor the finiteness of \eqref{cost} is a consequence asserted
+here for general weak exits.
+
+\section{Harmonic coordinates on the punctured slice}
+
+After reducing the exponent we take $0<\alpha<1/2$.
+By the trace theorem the given components of $\gamma$ are
+in $C^{0,\alpha}\cap H^{1/2}$ locally on the full disk.
+There are spatial harmonic coordinates $y(x)$ there with
+\begin{equation}\label{spatialmap}
+ y(0)=0,\quad Dy_{\rm coord}(0)=I,\qquad
+       y\in C^{1,\alpha}\cap H^{3/2}_{\rm loc},
+\end{equation}
+smooth off $0$. Here the middle condition means the ordinary
+Jacobian, and $\gamma(0)=I$ after constant normalization.
+To see this, rescale and cut off the difference of
+$A=\sqrt{\det\gamma}\,\gamma^{-1}$ from $I$ on a three-torus.
+This makes the $C^{0,\alpha}$ difference small and preserves
+local $H^{1/2}$ regularity, by the difference quotient norm.
+Solve
+\[
+       \partial_i(A^{ij}\partial_j(x^k+v^k))=0
+\]
+with periodic mean-zero corrections by contraction on
+$C^{1,\alpha}$ using the inverse flat Laplacian on a divergence.
+The gradients of the corrections are small, so one can normalize
+by an affine transformation. The $L^2$ norm of a translation
+difference of the gradient is bounded by that of the corresponding
+difference of $A$ times a constant, by subtracting the two
+equations and using ellipticity and bounded gradients.
+Integrating proves \eqref{spatialmap}. Standard interior
+regularity gives smoothness off the point.
+
+Write $\gamma$ in these coordinates from now on, so its
+components are still $\ci$. Use $\partial$ for ordinary
+coordinate differentiation. The harmonic Ricci identity on
+the punctured disk and the vacuum Gauss equations give
+\begin{align}
+ \Ric(\gamma)_{ij}
+   &=-\tfrac12\gamma^{ab}\partial_a\partial_b\gamma_{ij}
+                   +O(|\partial\gamma|^2),\label{harm}\\
+ |\Ric(\gamma)|&\le C(|\tR|+|K|^2),\qquad
+      R(\gamma)=|K|^2-H^2 .                            \label{gauss}
+\end{align}
+Here $R(\gamma)$ denotes scalar curvature. We use local
+Sobolev inequalities in the spatial dimension three. In
+particular $H$ is bounded and $DH\in L^6$ near the point.
+Indeed $H$ and $|DH|$ are both in $W^{1,2}$ across the point
+by the scalar Kato inequality and \eqref{cost}. For scalar
+$L^2$ functions with $L^2$ gradient off the point this
+extension follows by an inner cutoff of radius $\delta$
+with gradient norm $O(\sqrt\delta)$ in $L^2$. Thus
+$|DH|\in L^6$ and $H\in W^{1,6}$ by the same cutoff argument.
+
+\section{No a priori bound on the full second form}
+
+Use the annulus $A_r=\{r<|y|<2r\}$ and fixed enlargements
+with comparable radii. Constants may depend on the local data
+but are independent of sufficiently small $r$. We show
+\begin{equation}\label{k3}
+   \int_{A_r}|\partial\gamma|^2\le C r^{1+2\alpha},
+   \quad \int_{A_r}|K|^2\le C r^{1+\alpha},
+   \quad \int_{A_r}|K|^3\le C r^\alpha .
+\end{equation}
+Take $\chi$ supported on an enlargement, equal to one on
+$A_r$, $|\partial\chi|\le C/r$. Let
+$A=\|\chi\partial\gamma\|_2$, $B=\|\chi K\|_2$ in this
+paragraph only. Multiply \eqref{harm} by
+$\chi^2(\gamma-I)$ using the Euclidean component product
+and integrate by parts. Derivatives on the coefficient and
+the quadratic error are absorbed by $\|\gamma-I\|_\infty
+\le Cr^\alpha$ on the support. The cutoff term costs
+$C r^{\alpha+1/2} A$. The integral of $|\tR|$ is at most
+$C r^{3/2}$. It follows that
+\[
+     A^2\le C(r^{1+2\alpha}+r^{\alpha+3/2}+r^\alpha B^2).
+\]
+Trace \eqref{harm} and integrate against $\chi^2$. The
+scalar constraint \eqref{gauss}, with bounded $H$, gives
+\[
+                B^2\le C(r^3+A^2+r^{1/2}A).
+\]
+Substitution and absorption give the first two estimates of
+\eqref{k3}, since $\alpha<1/2$. The same estimates hold on
+any of the fixed enlargements.
+
+For the last estimate use Codazzi and the \emph{Lorentzian}
+sign of the Gauss equation. In our curvature convention
+$[D_a,D_b]X^i=R^i{}_{jab}X^j$ and
+\[
+ R(\gamma)_{abcd}=\tR_{abcd}-K_{ac}K_{bd}+K_{ad}K_{bc}.
+\]
+Writing $C_{abc}=D_aK_{bc}-D_bK_{ac}$, one has
+$|C|\le C_0|\tR|$ and $D^aK_{ac}=D_c H$. Commutation gives
+\begin{equation}\label{simons}
+ D^aD_a K_{bc}=D_bD_c H+D^a C_{abc}
+       + |K|^2 K_{bc}-H(K^2)_{bc}+\tR*K .
+\end{equation}
+The star denotes fixed contractions. Indeed the two commutator
+terms are $\Ric_b{}^d K_{dc}-R(\gamma)_{d c a b}K^{ad}$.
+Their cubic contributions are $K^3-H K^2$ and $|K|^2 K-K^3$.
+
+Test \eqref{simons} against $\chi^2 K$ using $\gamma$.
+Integrate the $C$ and Hessian terms once by parts. Move the
+positive fourth power to the gradient side and apply Young's
+inequality to the terms with $|\tR||K|^2$ and $|H||K|^3$.
+This gives
+\[
+ \int\chi^2(|DK|^2+|K|^4)\dd\mu_\gamma
+ \le C\int\big(|D\chi|^2 |K|^2+
+                     \chi^2(|\tR|^2+|DH|^2+H^4)\big)\dd\mu_\gamma
+ \le C r^{\alpha-1}.
+\]
+Combining the fourth and second power estimates by
+Cauchy--Schwarz proves \eqref{k3}. Summing over dyadic radii
+gives $K\in L^3$. The preceding gradient estimate for $K$
+alone need not be summable.
+
+\section{Completing the elliptic data}
+
+We give the details at the critical spatial exponents to
+exclude hidden point sources. We first have
+\begin{equation}\label{crit}
+          \gamma\in W^{2,3/2}_{\rm loc},\qquad
+                      \partial\gamma\in L^3_{\rm loc}.
+\end{equation}
+Indeed $\Ric(\gamma)\in L^{3/2}$ by \eqref{gauss} and
+\eqref{k3}. For $1<p<\infty$ the annular estimate in the
+harmonic coordinates is
+\begin{equation}\label{anne}
+ \|\partial^2\gamma\|_{L^p(A_r)}
+ \le C_p\left(\|\Ric(\gamma)\|_{L^p(A'_r)}
+                         +r^{\alpha+3/p-2}\right),
+\end{equation}
+where $A'_r$ is a fixed enlargement. To justify this,
+dilate to a fixed annulus and apply the constant coefficient
+$L^p$ Laplacian estimate to $\chi^2 U$ for $U=\gamma-I$.
+Smallness of $\|U\|_\infty$ absorbs the principal coefficient
+error. The weighted gradient term is controlled by
+\[
+  \|\chi\partial U\|_{2p}^2
+   \le C_p\|U\|_\infty
+        \big(\|\chi^2\partial^2 U\|_p+\|\chi\partial U\|_p\big).
+\]
+This follows by integrating $\chi^{2p}|\partial U|^{2p}$
+by parts on one derivative and using H\"older. Derivatives
+of the cutoff are bounded in scaled variables. Terms
+$\|\chi\partial U\|_p$ in the Laplacian estimate are thus
+bounded by an arbitrarily small multiple of the weighted
+second derivative norm plus $C_p\|U\|_\infty$.
+This proves \eqref{anne}. At $p=3/2$ the last power is
+$r^\alpha$, so summation is allowed. First derivatives
+extend by boundedness of $\gamma$, second derivatives by
+the first estimate of \eqref{k3} and the cutoff argument.
+Sobolev proves \eqref{crit}.
+
+\subsection{A div and curl estimate at the critical coefficient}
+
+On the punctured disk $K$ solves, in ordinary components,
+\begin{align}
+  \partial_a K_{bc}-\partial_b K_{ac}
+                    &= C_{abc}+O(\partial\gamma*K),\nonumber\\
+  \gamma^{ab}\partial_a K_{bc}
+                    &=\partial_c H+O(\partial\gamma*K) .
+                                                        \label{dc}
+\end{align}
+All zero order terms linear in $K$ have coefficients in
+$L^3$. These equations hold distributionally through the
+point with the divergence expression interpreted by parts.
+Indeed $\partial\gamma\,K\in L^{3/2}$ and an inner cutoff
+error is bounded by $C\|K\|_{L^3(A_\delta)}
+\|\partial\chi_\delta\|_{3/2}=O(\delta)$.
+
+For clarity, we show that
+\begin{equation}\label{Kh1}
+                              K\in H^1_{\rm loc}.
+\end{equation}
+Use the ordinary Euclidean div and curl of each column and
+write the system for $Z=\rho K$ with a smooth cutoff in a
+small ball as
+\[
+      \mathcal P Z=E\,\partial Z+B Z+f .
+\]
+Here $\mathcal P$ is the flat first order system,
+$\|E\|_\infty+\|\partial E\|_3+\|B\|_3$ can be made arbitrarily
+small by shrinking, and $f\in L^2$ has compact support.
+Extend $E$ to the full space by a cutoff on a slightly larger
+ball, permissible by continuity and $\gamma(0)=I$.
+Let $T$ be the homogeneous degree $-1$ left inverse of
+$\mathcal P$ obtained by composing its formal adjoint with
+$(-\Delta)^{-1}$, counting each curl pair once. It maps
+$L^2$ to $\dot H^1\subset L^6$, $L^{3/2}$ to $L^3$, and
+a derivative of $L^3$ to $L^3$, by Sobolev and the
+singular integral bounds. Thus
+\[
+                     Z=T(E\partial Z+B Z+f)
+\]
+is a contraction equation both in $\dot H^1$ and in $L^3$.
+For the latter write $E\partial Z=\partial(E Z)-(\partial E)Z$.
+No polynomial ambiguity occurs for $L^3$ solutions, as is
+also seen by Fourier transformation away from zero.
+Since $f$ is in both source spaces, iteration from zero
+identifies the two solutions in distributions. This proves
+\eqref{Kh1}.
+
+\subsection{One more derivative}
+
+Now $K\in L^6$. Split the ambient curvature into tensors on
+the slice by inserting the unit normal in its slots or
+restricting to tangential slots, and denote this list by
+$\mathcal R$. It satisfies
+\[
+        |D\mathcal R|\le C(|\amb_T\tR|+|K|\,|\mathcal R|).
+\]
+In particular $|\mathcal R|$ has gradient in $L^{3/2}$,
+hence belongs to $L^3$, and the right side then belongs
+to $L^2$. These scalar extensions across the point use the
+same $L^2$ cutoff argument. Consequently $\mathcal R\in L^6$
+and $D\mathcal R\in L^2$. Its ordinary first derivatives
+are in $L^2$ by \eqref{crit}. Likewise $\partial^2H\in L^2$,
+since $DH\in L^6$ and $D^2H\in L^2$.
+
+By Gauss $\Ric(\gamma)\in L^3$. The equation \eqref{harm}
+first gives $\gamma\in W^{2,2}_{\rm loc}$. Here is a useful
+way to perform the improvement through the point. For a cutoff
+$U=\rho(\gamma-I)$ solve
+\[
+   \Delta U= E\,\partial^2 U+B\,\partial U+f
+\]
+with small $E$ in $L^\infty$ and small $B$ in $L^3$ as
+above, by keeping one factor of the quadratic term in $B$.
+The compactly supported $f$ belongs to $L^2\cap L^{3/2}$.
+Apply $\partial\Delta^{-1}$ and solve for $\partial U$
+by contraction in $\dot W^{1,p}$ for $p=3/2,2$, with
+the Sobolev representatives in $L^{3p/(3-p)}$. The original
+gradient lies in the first class by \eqref{crit}, and the
+solutions agree by iteration. This gives the assertion.
+Now $\partial\gamma\in L^6$, so that the entire product
+term is in $L^3$. Applying $\partial^2\Delta^{-1}$ and
+absorbing just the principal coefficient error in both
+$L^2$ and $L^3$ gives $\partial^2\gamma\in L^3$ locally.
+
+Differentiate \eqref{dc}. For each coordinate derivative of
+$K$ the system after localization again has the form
+$\mathcal P Z=E\partial Z+B Z+f$ with small $L^3$ zero
+order coefficients. The new inhomogeneous terms are
+in $L^2$ since they are bounded by fixed sums of
+\[
+    |\partial\mathcal R|,\qquad |\partial^2 H|,\qquad
+ (|\partial^2\gamma|+|\partial\gamma|^2)|K|
+\]
+and cutoff terms. The distributional product rules follow
+by mollification using the integrability just established.
+Use the earlier first order argument in $\dot H^1$ and
+this time in $L^2$, where $T:L^{6/5}\to L^2$ and
+$T\partial:L^2\to L^2$. The original derivative is in
+$L^2$ by \eqref{Kh1}. This proves $K\in H^2_{\rm loc}$.
+
+It follows that $\Ric(\gamma)\in H^1_{\rm loc}$ by Gauss.
+Differentiating \eqref{harm} gives $\gamma\in H^3_{\rm loc}$.
+Indeed the products $|\partial\gamma|\,|\partial^2\gamma|$
+and $|\partial\gamma|^3$ are in $L^2$. For justification
+of the last elliptic step, apply the same localized first
+order system to each column of the gradient of a differentiated
+metric component. Its curl vanishes before cutoff, the
+divergence has principal coefficient $\gamma^{-1}$ and
+the known source is in $L^2$. The columns are already in
+$L^2$. This completes the data. The constraints hold almost
+everywhere on the full disk and hence in distributions.
+
+\section{Comparison with a finite regularity reference}
+
+We record the precise regularity change needed in the
+comparison argument of \cite{Compare}. Work in four
+spacetime coordinates.
+
+\begin{lem}\label{comp}
+Theorem 1 of \cite{Compare} remains true with a vacuum
+reference $h\in C^1\cap W^{2,4}_{\rm loc}$. The other
+vacuum metric is in $\ci\cap H^1_{\rm loc}$, and the two
+agree on one side of a smooth spacelike hypersurface.
+\end{lem}
+
+\begin{proof}
+We give the changes by section of that proof. After the
+smooth change and rescaling in Section 3 the reference
+converges to the flat metric $\eta$ in $C^1\cap W^{2,4}$.
+Use this norm for the reference in $\eps_i$.
+The coordinate fixed point uses just the H\"older and
+$H^1$ bounds. The gauge, weighted linearized Ricci estimate
+and Fourier sign in Sections 3--5 use bounded first derivatives
+of $h$ and are unchanged. Write $p$ for the truncated
+difference, $w=e^{\lambda t}p$, $N=\|w\|_{H^1_\lambda}$.
+In particular $\|w\|_4\le C N$ by spacetime Sobolev,
+$\|w\|_2\le N/\lambda$.
+
+In Section 6 the identity $\delta_h\Ein'_h p=0$ still holds,
+where $\delta_h$ is covariant divergence with respect to $h$.
+First let $p$ be smooth, approximate $h$ in $C^1\cap W^{2,4}$
+by smooth metrics $h_j$ and differentiate contracted Bianchi.
+The extra term $(\delta'_{h_j}p)\Ein(h_j)$, with the variation
+acting on the divergence operator, tends to zero in distributions
+by $\Ein(h_j)\to0$ in $L^4$ locally, integrating by parts
+for the derivative of $\Ein(h_j)$. Now approximate $p$ in
+$C^0\cap H^1$. Its linearized Einstein tensor converges in
+$H^{-1}$ and the divergence test coefficient lies locally in
+$C^0\cap W^{1,4}$. The resulting identity suffices on the
+part above the cutoff. The remainder is a derivative of $L^2$
+plus $L^1$ and acts on these same test coefficients.
+
+In the estimates for the nonlinear remainder
+$Q=\Ein(h+p)-\Ein(h)-\Ein'_h p$ replace the $C^1$ coefficient
+norm by $L^\infty\cap W^{1,4}$, with continuous representatives
+for the coefficients used. Terms with $|\partial^2 h||w|^2$
+cost at most
+$\|\partial^2 h\|_4\|w\|_4\|w\|_2=O(N^2/\lambda)$.
+A derivative hitting a test coefficient $A$ in a term of
+the form $\partial(p\partial p)$ costs at most
+$C\|\partial A\|_4\|w\|_4 N$. This allows the boundedness
+estimate (12) of \cite{Compare} in the new norm, with the
+same small Taylor errors. For the signed asymptotic (13)
+one needs only a \emph{constant} coefficient after applying
+that bound. In fact the test coefficient in (14) there
+converges to the constant coefficient in $C^0\cap W^{1,4}$,
+including the connection term divided by $2\lambda$. Thus
+a derivative on a variable coefficient in the sign calculation
+costs $o(N^2)$. Equivalently, first replace the coefficient
+by its constant limit in (12), then apply (13) only for
+that limit. The bottom errors still have exponential
+decay. This proves the lemma.
+\end{proof}
+
+\section{Matching the slice and finishing the proof}
+
+\subsection{The reference solution}
+
+Use the classical local Cauchy theorem in wave coordinates
+on the completed disk. One obtains a vacuum development $h$
+in a two-sided cylinder around the centre with initial lapse
+one and shift zero. In local coordinates $(\tau,y)$ it has
+regularity
+\[
+       h\in C_\tau H^3_y,\qquad
+       \partial_\tau h\in C_\tau H^2_y,\qquad
+       \partial_\tau^2 h\in C_\tau H^1_y .
+\]
+These are the ordinary energy spaces above the classical
+threshold $s>5/2$ for the metric, with $s=3$. For clarity,
+the initial spatial part and its time derivative are
+$\gamma$ and $2K$. Time derivatives in the other slots
+are fixed by the four wave conditions using at most one
+spatial derivative of the data. Extend the reduced data
+with a cutoff on a larger ball and solve the quasilinear
+wave system locally \cite{CB,Ring}. The wave constraints
+have zero data on the unchanged disk by the vacuum
+constraints and propagate there by the homogeneous linear
+wave system. This use of propagation at $s=3$ also follows
+by smooth approximation of the reduced data. The initial
+wave constraints converge to zero in $H^1\times L^2$
+on the unchanged disk, and the linear propagation estimate
+is uniform there since the metric is uniformly $C^1$
+and the potential involving second derivatives is in
+$L^\infty_\tau L^3_y$, acting on $L^\infty_\tau L^6_y$.
+Keep a smaller cylinder inside the corresponding domain of
+dependence. Smoothness near any punctured initial point
+follows from local uniqueness and finite propagation.
+Spatial Sobolev gives $h\in C^1\cap W^{2,4}$ on a smaller
+full cylinder.
+
+\subsection{Extending the spatial chart with its normal}
+
+We require a coordinate change of the original past
+solution up to the top. At $t=0$ write
+\[
+        g=-N_0^2\dd t^2+
+           \gamma_{ij}(\dd x^i+B^i\dd t)(\dd x^j+B^j\dd t).
+\]
+The lapse and shift belong locally to $\ci\cap H^{1/2}$
+by the trace theorem and uniform nondegeneracy. Seek a map
+$Y$ into the coordinates $(\tau,y)$ with
+\begin{equation}\label{jet}
+        Y(0,x)=(0,y(x)),\qquad
+        \partial_t Y(0,x)=\big(N_0(x),\,\partial_x y(x) B(x)\big).
+\end{equation}
+The value $a$ lies in $C^{1,\alpha}\cap H^{3/2}$ and the
+second datum $b$ lies in $\ci\cap H^{1/2}$ by
+\eqref{spatialmap}, after a spatial cutoff. For example use
+an even smooth compactly supported spatial mollifier of
+unit integral and put
+\[
+     Y(t,x)=\int \big(a(x-tz)+t\, b(x-tz)\big)\varphi(z)\dd z .
+\]
+Then $Y\in C^{1,\alpha}\cap H^2$ locally with the prescribed
+jet, smooth up to the punctured top. Indeed differentiate
+under convolution, transferring derivatives on $b$ to the
+kernel. First derivatives vary from their traces by
+$O(|t|^\alpha)$ and second derivatives are bounded by
+$C|t|^{\alpha-1}$ away from the top, giving the H\"older
+bound. For $H^2$ take the spatial Fourier transform.
+The multipliers are $\wh\varphi(t\xi)$ and
+$t\wh\varphi(t\xi)$ with the normalization of convolution.
+Integrating the squares of any total order two derivatives
+over $|t|\le1$ costs at most
+$C(1+|\xi|)^3$ and $C(1+|\xi|)$, respectively, by
+rapid decay. This proves the stated regularity.
+By \eqref{jet} this is a diffeomorphism locally, preserves
+the side and sends $n$ to $\partial_\tau$ on the top.
+Its inverse is locally $C^{1,\alpha}\cap H^2$ as well, by
+the chain rule and bounded inverse Jacobian.
+
+\subsection{The paste}
+
+Put $\widetilde g=(Y^{-1})^*g$ on $\tau<0$ and $h$ on
+$\tau\ge0$. The metric values match by \eqref{jet}, and
+the result is in $\ci\cap H^1$ locally. On the punctured
+top the tangential derivatives agree, as do the normal
+derivatives of the spatial components, by equality of
+the second forms and unit lapse and zero shift there.
+These are precisely the matching conditions needed here.
+Indeed if the only possible jumps of the first derivatives
+are in $\partial_\tau g_{0\mu}$, then the only possible
+Christoffel jumps are in $\Gamma^\mu_{00}$. Hence the
+coefficient
+\[
+       [\Gamma^0_{bd}]-\delta^0_d [\Gamma^a_{ab}]
+\]
+of the singular Ricci tensor vanishes in every slot. The
+remaining point is removable for the distributional equations
+as a derivative of $L^2$ plus $L^1$ cannot be supported at
+one point, by the cutoff argument of \cite{Compare}.
+
+Apply Lemma~\ref{comp} to this paste and $h$, which agree
+on the full future side. We obtain a local $C^{1,\alpha}\cap H^2$
+isometry preserving sides. Curvature transforms as a tensor
+in this comparison on the past side. For example approximate
+a coordinate map locally in $C^1\cap H^2$ by smooth maps
+with uniformly bounded inverse Jacobians. The curvature of
+the pullback converges in distributions by convergence of
+the metrics in $C^0\cap H^1$, while the transformed curvature
+of the smooth original past solution converges locally
+uniformly there. Since $\Rm(h)\in L^4$ in the whole cylinder,
+bounded first derivatives and inverse Jacobians of the two
+coordinate maps give \eqref{out}. This proves
+Theorem~\ref{main}.\hfill$\square$
+
+\section{Interpretation}
+
+In particular, a concentration confined below a spacelike top
+cannot account for a genuine exit if the terminal cost
+\eqref{cost} is finite. On a constant mean curvature top this
+is a test on the ambient curvature and its first tangential
+derivative alone, independently of angular scales, internal
+caustics or an upper bound on the curvature below. A smooth
+wall at positive spatial radius does not give this condition
+near its centre. The argument needs a H\"older chart on the
+closed half ball. The existence of such tops, or a generic
+lower bound preventing the corresponding singular geometries
+from having weak extensions, is not proved.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Compare} \emph{Weak and smooth vacuum metrics across
+a spacelike slice}, companion paper,
+\href{https://github.com/autonomy414941/truth-mines/blob/3acb53976bb55e11735d84c6b2aad3dd4a96a584/Research/ClockComparison/puncture.tex}{full proof}.
+\bibitem{Cap} \emph{Curvature concentration at spacelike exits},
+companion paper, \texttt{cap.tex}, Theorem 1.
+\bibitem{CB} Y.~Choquet-Bruhat, \emph{General Relativity and
+the Einstein Equations}, Oxford University Press, 2009.
+\bibitem{Ring} H.~Ringstr\"om, \emph{The Cauchy Problem in
+General Relativity}, European Mathematical Society, 2009.
+\end{thebibliography}
+\end{document}
