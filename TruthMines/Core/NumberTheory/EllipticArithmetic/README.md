@@ -1237,6 +1237,12 @@ actual smooth reduction subgroup.
 [LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
 proves finiteness of the quotient by the identity residue subgroup using the
 compact integral affine locus, including lifts of singular special points.
+[LocalReduction/ShortFinitePlaceFormalDisk.lean](LocalReduction/ShortFinitePlaceFormalDisk.lean)
+specializes the ultrametric formal-disc addition theorem to actual global
+short Weierstrass points at a number-field finite place. It provides their
+formal-disc subgroup and positive-multiple clearing at every finite place via
+the native completion's finite quotient, including simultaneous clearing at
+the finitely many bad places.
 [LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
 proves that the formal parameter is additive to first order on the identity
 residue disc of an integral equation over a complete field, given an integral
