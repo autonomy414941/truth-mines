@@ -71,10 +71,14 @@ profiles, nor the complete trace with nonzero Poisson frequencies.
 * `CharacterSeries.lean` and `GlobalCollapse.lean` prove the full-modulus
   character and Dirichlet series identities and the unipotent/identity
   continuation, including the dyadic component.
-* `ZetaVerticalBounds.lean`, `ContourContinuation.lean`,
+* The Core [Riemann zeta estimates](../../Core/NumberTheory/Analytic/DirichletZeros/RiemannZetaVerticalBounds.lean) and [gamma strip bounds](../../Core/NumberTheory/Analytic/DirichletAFE/GammaStripBounds.lean), `ContourContinuation.lean`,
   `MellinVerticalDecay.lean`, and `MellinSplitKernel.lean` establish
   the genuine Mellin contour representations, continuation, shell
   summability and bounds, not an assumed representation of the series.
+* `ZetaVerticalBounds.lean` retains the package-specific trapezoid sums at
+  the pole and the wider strip bound. The common estimates now use Mathlib's
+  `riemannZeta₁`; the conductor-one identity is the bridge to the Core
+  Dirichlet growth theorem.
 * `LaurentDichotomy.lean` proves the meromorphic Laurent-limit bridges and
   Mellin asymptotics. `ArchimedeanBounds.lean` proves the actual even
   kernel's quadratic vanishing with strictly negative second coefficient
