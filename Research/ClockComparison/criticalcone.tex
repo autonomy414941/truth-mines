@@ -1,0 +1,1164 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Critical Lipschitz growth at a spacelike vacuum exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Critical growth of the connection\\[3pt] at a spacelike vacuum exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A frequency estimate for the Bel--Robinson current\par}
+\bigskip
+
+\newcommand{\Rm}{\operatorname{Rm}}
+\newcommand{\LL}{\mathscr L}
+\newcommand{\lin}{\mathscr R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\dt}{\mathrm d t}
+\newcommand{\dvol}{\,\mathrm d z}
+\newcommand{\mc}{\mathcal M}
+\newcommand{\Q}{\mathsf Q}
+\newcommand{\sT}{\mathsf T}
+\newcommand{\pp}{\mathsf P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\eeps}{\varepsilon}
+\newcommand{\cB}{\mathscr B}
+\newcommand{\cS}{\mathsf S}
+\newcommand{\U}{\mathcal U}
+\newcommand{\gE}{\operatorname{div}_{E}}
+\newcommand{\wg}{\widetilde g}
+
+\noindent
+We prove a local obstruction for the maximal smooth vacuum
+development at a continuously extendible point. In a past
+cone slightly wider than the light cone, a bound on the
+first derivatives of the metric by a constant times inverse
+time to the point is impossible. There is no bound on any
+second derivative. The principal estimate is cancellation
+of a trilinear expression at arbitrarily separated frequencies.
+It yields flat energy conservation for normalized curvature
+even when the curvature has no uniform integral estimate before
+normalization.
+
+\section{The two results}
+
+Let $\eta=\operatorname{diag}(-1,1,1,1)$. Write $z=(t,x)$
+for the coordinates. All norms and component estimates are
+Euclidean. The curvature tensor $R=\Rm(g)$ has all indices
+down. A first-exit point below is a point outside the open
+isometric image, in a smooth chart of a continuous Lorentzian
+extension. The original metric is smooth on the open image.
+
+\begin{thm}\label{tip}
+Consider a smooth four-dimensional maximal globally hyperbolic
+vacuum development. Suppose the origin is a first-exit point,
+$g(0)=\eta$, $\partial_t$ future, and for some $b>1$ the
+original development contains
+\[
+ \cC_b\cap\{-t<r_0\},\qquad
+       \cC_b=\{t<0,\quad |x|<b(-t)\}.
+\]
+Then
+\begin{equation}\label{blow}
+       \limsup_{r\downarrow0}\ r
+       \sup_{\substack{r/2<-t<r\\ |x|<b(-t)}}
+                   |\partial g(t,x)|=+\infty .
+\end{equation}
+Equivalently one can use the Christoffel symbols.
+\end{thm}
+
+This applies, in particular, at a spacelike tangent of a
+Lipschitz first-exit graph after linear normalization and
+reduction of the chart. Boundedness of the expression in
+\eqref{blow} would allow a logarithmically divergent integral
+of the supremum of the connection. The proof uses continuity
+at the tip, with no rate of continuity and no derivative
+information on the extension. Compare the continuation
+criteria in foliations such as \cite{KR}, and the curvature
+criterion in \cite{Cap}. A null boundary need not supply
+the cone in Theorem~\ref{tip}.
+
+For the analytic result take smooth vacuum metrics $g_i$
+eventually defined on each compact subset of an open set
+$\U$ in four coordinates. Suppose locally
+\begin{equation}\label{lip}
+                  g_i\longrightarrow\eta\text{ uniformly},
+       \qquad |\partial g_i|\le C .
+\end{equation}
+Write $\Q_i$ for the Bel--Robinson tensor with normalization
+\[
+ \Q_{abcd}=R_{a\mu c\nu}R_b{}^\mu{}_d{}^\nu+
+                    {}^*R_{a\mu c\nu}{}^*R_b{}^\mu{}_d{}^\nu
+\]
+using the left Hodge dual. The vacuum identities are full
+symmetry and zero covariant divergence. Let $M_i\ge1$ be
+arbitrary constants with $\|R_i\|_{L^2_{\rm loc}}\le C M_i$,
+where $C$ can depend on the compact set.
+
+\begin{thm}\label{conserve}
+Every local weak measure limit of the vector densities
+\[
+        J_i^a=-M_i^{-2}\sqrt{|\det g_i|}\,\Q_i{}^a{}_{000}
+\]
+satisfies $\partial_a J^a=0$ and $|J^{\rm sp}|\le J^0$.
+In fact for a fixed compactly supported smooth scalar test,
+\begin{equation}\label{tri}
+ \frac1{M_i^2}\int \phi\sqrt{|\det g_i|}
+           \Q_i{}^{ab}{}_{00}\,\partial_t g_{i,ab}\dvol
+                           \longrightarrow0 .
+\end{equation}
+\end{thm}
+
+Indeed the divergence of the density is $-3/2$ times the
+tested expression without $\phi$, by the deformation tensor
+identity. The cone bound follows by dominance and \eqref{lip}.
+Also $J_i^0$ is comparable to $|R_i|^2/M_i^2$ locally. This
+uses that electric and magnetic components determine the
+vacuum curvature. These algebraic facts follow directly by
+splitting the curvature in an orthonormal frame with first
+vector parallel to $\partial_t$.
+
+\paragraph{The issue at high frequency.}
+The absolute value estimate on the terms in \eqref{tri}
+need give no decay. Two types of cancellation will be used.
+At comparable frequencies, resonance of three real null
+waves forces collinearity. When a curvature frequency is
+much lower than that of the metric derivative it suffices
+to recover the physical part of that derivative by inverting
+one derivative on curvature. In the opposite case the two
+curvature factors can be at arbitrarily high frequency.
+We then use a primitive in the direction of propagation,
+constructed from the vacuum Ricci equation. The division
+has a singularity at parallel waves and the size of the
+angular cutoff there matters.
+
+The argument is related to trilinear compensation in
+high frequency limits \cite{HL}, with a different objective
+and normalization. We use all spacetime frequencies. We
+do not assume wave coordinates, a metric amplitude bound
+relative to wavelength, or a prescribed profile for any
+concentration. The input for the geometric conclusion after
+the frequency estimate is the bounded curvature theorem
+\cite{KRS} through the small data statement of \cite{Reg}.
+
+\section{Localization and elementary estimates}
+
+In proving \eqref{tri} suppress $i$. Work with fixed nested
+cutoffs in $\U$. Extend $g$ to the whole space by cutting
+off its difference from $\eta$ outside a fixed neighbourhood
+of $\supp\phi$. Put $p=\chi(g-\eta)$ with a separate cutoff
+$\chi$ supported strictly within the unchanged region,
+equal to one near $\supp\phi$. Use a smooth cutoff $\rho$
+equal to one near $\supp\phi$ with support in the same
+unchanged region where $\chi=1$ and set
+\[
+           F_{\nu,ab}=\rho\, R_{ab0\nu}/M .
+\]
+Thus $F$ is a list of two-forms. All estimates below are
+uniform for large $i$ and may use a fixed enlargement
+strictly within the unchanged region for the vacuum equation.
+In the integral we use the bilinear form
+\[
+  S^{ab}_g(F,G)=2 g^{\nu\lambda}
+                       \sT_g^{ab}(F_\nu,G_\lambda),
+ \quad
+ \sT_{ab}(f,f)= f_{a\mu} f_b{}^\mu
+                 -\tfrac14 g_{ab}f_{\mu\nu} f^{\mu\nu},
+\]
+where $\sT$ is polarized symmetrically and raised by $g$.
+The two-form dual identity gives
+$S^{ab}_g(F,F)=\Q^{ab}{}_{00}/M^2$ near $\supp\phi$.
+Put $a(z)=\phi\sqrt{|\det g|}$.
+
+Define $\mc_g(\partial)F$ to consist of the ordinary
+exterior derivatives in the two-form indices and the
+contractions $g^{ab}\partial_a F_{\nu,bc}$. Bianchi gives
+\begin{equation}\label{max}
+         \|F\|_2+\|\mc_g(\partial)F\|_2\le C .
+\end{equation}
+In fact the errors are bounded by the cutoff and connection
+times the normalized full curvature. For any smooth list $G$
+the Maxwell identity gives
+\begin{equation}\label{maxdiv}
+  \big\|\partial_b(a S^{ab}_g(G,G))\big\|_1
+        \le C\|G\|_2(\|\mc_g(\partial)G\|_2+\|G\|_2).
+\end{equation}
+This follows by differentiating the form above. Terms with
+derivatives of the coefficients are bounded by $C|G|^2$
+and the derivative terms with the coefficients frozen
+contract a divergence or an exterior derivative with $G$.
+
+Use a fixed real even smooth homogeneous Littlewood--Paley
+partition of unity off zero with annuli of radii $N=2^j$,
+writing $\Delta_N$ for an annular projection. The low
+frequencies through any fixed scale can be collected into
+one smooth low pass. We use the elementary bounds
+\begin{equation}\label{basic}
+   \|\Delta_N p\|_\infty\le C/N,\qquad
+   \|F_{\le L}\|_\infty\le C L/M\quad(L\ge1).
+\end{equation}
+The second bound holds for any fixed smooth low pass at
+scale $L$, by the exact all-down formula
+$R=\lin p+O(|\partial p|^2)$ on the support of $\rho$.
+Here $\lin$ is the constant second derivative operator
+of linearized covariant curvature. Commute one derivative
+through the cutoff and onto the convolution kernel.
+
+\subsection{Removing coordinate terms}
+
+For real $\xi\ne0$ let $\pp(\xi)$ be orthogonal projection
+in the Euclidean matrix norm onto $H\xi=0$ for symmetric $H$.
+The complement consists of $\xi\otimes v+v\otimes\xi$.
+Such tensors are precisely the kernel of $\lin(\xi)$,
+as seen by taking the first Euclidean axis along $\xi$.
+In fact the components with a first axis in each antisymmetric
+pair recover all entries of the projected tensor times
+$|\xi|^2/2$ up to sign. Define
+\[
+             B_N=\pp(D)\partial_t\Delta_N p .
+\]
+There is a covector field $Z_N$ with
+\[
+   \partial_t\Delta_N p_{bc}=(B_N)_{bc}+\partial_b Z_{N,c}
+                                   +\partial_c Z_{N,b}
+\]
+in slots $b,c$. It is given by a smooth order zero
+annular multiplier on $p$, hence $\|Z_N\|_\infty\le C/N$.
+By \eqref{maxdiv} its contribution is $O(1/N)$. Thus
+the terms to be bounded for large $N$ are
+\begin{equation}\label{term}
+             I_N=\int a B_{N,ab} S^{ab}_g(F,F)\dvol .
+\end{equation}
+The elementary estimates for $B=B_N$ are
+\begin{align}
+    \|B\|_\infty+N^{-1}\|\partial B\|_\infty
+                +N^{-2}\|\partial^2 B\|_\infty&\le C,
+       &\qquad\|B\|_2&\le C M/N,                    \label{bsize}\\
+    \gE B&=0,\qquad
+                  &\|\LL_{g(z)}(\partial) B(z)\|_\infty&\le C N .
+                                                           \label{bric}
+\end{align}
+Here $\LL_m$ denotes linearized Ricci at the constant metric
+$m$. For a real covector $\xi$ we use the symbol replacing
+$\partial$ by $\xi$, so
+\begin{equation}\label{symbol}
+  2\LL_m(\xi)H_{ab}=\xi_a D_b+\xi_b D_a-q_m(\xi) H_{ab},
+ \quad D=H\xi^{\sharp_m}-\tfrac12\xi\,\tr_m H,\qquad
+                         q_m(\xi)=m^{-1}(\xi,\xi).
+\end{equation}
+The $L^2$ estimate follows by Plancherel from
+$\|\lin p\|_2\le C(M+1)$ using the curvature formula also
+where derivatives hit $\chi$. For the last estimate, the
+vacuum equation gives $\LL_{g(z)}(\partial)p(z)=O(1)$
+on all of space, using that $g$ is unchanged on the
+support of $\chi$. The notation always means that
+derivatives fall only on the argument to the right.
+At a fixed output point $z$, freeze $m=g(z)$.
+For this constant $m$ we have $\LL_m\pp=\LL_m$.
+Apply $\partial_t\Delta_N$ to $\LL_m p$ at $z$ and
+replace $m$ under the integral by $g(y)$. The error
+from this replacement is $O(N)$ after moving one
+derivative off $p$, since the coefficient difference
+is $O(|y-z|)$ and its first derivatives are bounded.
+This proves \eqref{bric}.
+
+\subsection{Multiplier conventions}
+
+The notation $C s^{-C}$ for $0<s<1$ allows a fixed
+finite power, independent of $N,i,s$ and any other
+small parameters. Its value can increase through
+finitely many estimates. All such losses below are
+polynomial. We specify the order of the choices at
+the end. For a smooth multiplier compactly supported
+in a fixed annulus the convolution $L^1$ norm and the
+first absolute moment are bounded by a constant times
+finitely many sup norms of symbol derivatives, by
+integration by parts. At scale $N$ the moment gains
+$N^{-1}$. The $L^1$ assertion holds also after any
+invertible linear change of frequency variables with
+unchanged bound. We will thus use thin rectangular
+cutoffs with bounds independent of the aspect ratios.
+
+For an order zero smooth angular multiplier $P$ cut off
+below a frequency $L\ge1$, with derivatives on the unit
+sphere through any fixed order bounded by $C s^{-C}$, use
+\begin{align}
+ \|[P,c] f\|_2&\le C s^{-C} L^{-1}\|f\|_2,\notag\\
+ \|[P,c]\partial_j f\|_2&\le C s^{-C}\|f\|_2 .       \label{comm}
+\end{align}
+Here $c$ has uniformly bounded Lipschitz norm, and the radial
+cutoff has a fixed smooth shape. The first assertion follows
+by summing kernel moments on dyadic annuli.
+The second follows by writing the operator as the commutator
+of $P\partial_j$ with $c$ minus $P$ applied to
+$(\partial_j c) f$, using the Calder\'on--Coifman--Meyer
+commutator estimate for order one symbols \cite{CM}.
+The estimate is continuous in the symbol seminorms, so
+only fixed powers occur. For this dependence one can also use the closed
+graph theorem from the Fr\'echet symbol space into the
+space of bounded bilinear maps on $W^{1,\infty}\times
+L^2$, testing first on smooth compactly supported second
+arguments and using distributional convergence there.
+We also use that an order
+$-1$ multiplier with the same high pass and angular
+bounds satisfies the second estimate with the additional
+factor $L^{-1}$, by summing the annular kernels after
+integrating the derivative by parts.
+
+\section{A derivative along a null direction}
+
+The following estimate is independent of any curvature
+norm. Its error is in the uniform norm. It will be used
+only on one frequency annulus of the metric at a time.
+
+\begin{lem}\label{primitive}
+Let $k(z)$ be a smooth future $g$-null vector with
+$k^0=1$ and uniformly bounded first coordinate derivatives.
+For $B=B_N$ as in \eqref{bsize}--\eqref{bric} and every
+sufficiently small $s>0$ there is a scalar $V$ with
+\begin{align}
+      \|V\|_\infty+N^{-1}\|\partial V\|_\infty
+                            &\le C s^{-C} N^{-1},\label{vbound}\\
+   \|k^a k^b B_{ab}-k^a\partial_a V\|_\infty
+                            &\le C s+C s^{-C} N^{-1}. \label{vform}
+\end{align}
+\end{lem}
+
+\begin{proof}
+At an output point $z$ freeze $m=g(z)$ and $k=k(z)$.
+Use the normalized frequency $\xi=\xi_{\rm actual}/N$
+in a fixed annulus and insert a fixed smooth bump equal
+to one on the normalized support of $B$. For a symmetric
+amplitude $P$ we decompose
+\begin{equation}\label{factor}
+       P_{kk}=(k\cdot\xi) A(\xi)P+
+                         D_0(\xi)\LL_m(\xi)P+E_0(\xi)P .
+\end{equation}
+Here $k\cdot\xi=\xi(k)$. The first two symbols are smooth
+with all needed derivatives in frequency and parameters
+bounded by $C s^{-C}$. The last has convolution $L^1$
+norm $O(s)$ for each frozen pair.
+
+Choose the second future null vector $\ell$ in the
+timelike plane of $k$ and $\partial_t$ with
+$m(k,\ell)=-1$. Write
+$\xi=u k^\flat+v\ell^\flat+\omega$ with $\omega$
+orthogonal to the pair. Then $k\cdot\xi=-v$ and
+$q_m=|\omega|_m^2-2uv$. Use smooth cutoffs as follows.
+\begin{enumerate}
+\item Where $|v|\ge s^3$ divide directly by $-v$,
+taking this part to equal the whole expression for
+$|v|\ge2s^3$.
+\item On the remaining part with $|\omega|_m\ge s$
+we have $q_m\ge c s^2$. Use \eqref{symbol} on $k,k$
+to obtain $(2(k\cdot\xi) D_k-2(\LL_m(\xi)P)_{kk})/q_m$.
+Use this expression down to the transition
+$s\le|\omega|_m\le2s$.
+\item On $|v|\le 2s^3$, $|\omega|_m\le 2s$ we have
+$|u|\ge c$. At $v=0,\omega=0$,
+$2(\LL_m(\xi)P)_{\ell k}=-u^2 P_{kk}$.
+Use that formula to recover $P_{kk}$ and put the error
+in $E_0$. In the variables $(u,v/s^3,\omega/s)$ the
+error symbol with its cutoffs is smooth, supported on
+a fixed bounded set, and $O(s)$ with the same bound on
+all fixed derivatives. This gives the asserted kernel
+bound by the rectangular multiplier observation.
+\end{enumerate}
+The construction is smooth in the parameters using the
+orthogonal projection and squared norm in the two-plane.
+One may use finitely many smooth orthonormal bases there.
+
+Apply \eqref{factor} to $B$ at the frozen point. The Ricci
+term is an annular convolution against
+$-N^{-2}\LL_m(\partial)B$. Replacing $m$ under the integral
+by the value of $g$ at the input costs $C s^{-C}/N$
+by the first kernel moment and \eqref{bsize}. The new
+term is bounded by the same quantity using \eqref{bric}.
+Take $V$ to be the operator with symbol $A/(iN)$ on
+$B$, evaluated with the parameters at the output point.
+Differentiating these parameters costs $C s^{-C}/N$,
+using only the first derivatives of $k,g$. All the other
+derivatives give \eqref{vbound} and the main term in
+\eqref{vform}. Taking real parts suffices.
+\end{proof}
+
+\section{Very high curvature frequencies}
+
+Let $A>10$ tend slowly to infinity with $N$, and put
+$\Lambda=N A$. Split the two curvature factors in
+\eqref{term} by a smooth real even radial partition
+$P_-^2+P_+^2=1$ with transition between $\Lambda$
+and $2\Lambda$. The projections have the indicated low
+and high supports. We obtain
+\begin{equation}\label{split}
+  I_N=\sum_{\pm}\int a B_{ab}
+        S_g^{ab}(P_\pm F,P_\pm F)\dvol+O(A^{-1}).
+\end{equation}
+In fact commute a projection across the coefficients and
+$B$ by the first moment estimate, with Lipschitz cost
+$O(N)$. For $P_+$ subtract the identity for that estimate.
+We denote the integrals by $I_\pm$.
+
+\paragraph{Polarization.}
+For a Euclidean unit covector $n$ let
+$\mc_m(n)f=(n\wedge f,\iota_{n^{\sharp_m}} f)$.
+Its kernel is zero away from the null cone, and at a
+null $n$ consists of $n\wedge b$ with
+$m^{-1}(n,b)=0$. For $n$ near either sheet of the
+cone choose the nearest null direction by retaining
+the spatial frequency and changing the temporal component
+to the root on the same sheet, then normalizing. Call
+$k=k(m,n)$ the future vector in the raised direction
+normalized by $k^0=1$. This choice is smooth with bounded
+derivatives on each such fixed band for all metrics near
+$\eta$. For directions definitely off the cone just
+choose a fixed smooth family of future null vectors.
+The choice can be made for each fixed $n$ on the entire
+small neighbourhood of $\eta$, by first testing membership
+in a fixed enlarged band around the flat cone.
+
+For any list $G$ of two-forms, with $\mc$ applied to each,
+\begin{equation}\label{polar}
+      |S^{ab}_m(G,G)-k^a k^b S^{00}_m(G,G)|
+                         \le C |G|\,|\mc_m(n)G| .
+\end{equation}
+Indeed contraction of the exterior product with
+$n^{\sharp_m}$ gives $|q_m(n)||G|\le C|\mc_m(n)G|$.
+Near the cone replacing $n$ by its null projection
+therefore preserves the right hand estimate. At the
+projected direction distance to the kernel is bounded
+by the equation error by constant rank and compactness.
+On that kernel every polarized Maxwell tensor is a
+multiple of $k\otimes k$, by the expression $n\wedge b$.
+This proves \eqref{polar}. Far from the cone it follows
+from injectivity.
+
+\paragraph{Angular decomposition.}
+Fix a small $\theta>0$. Use real even homogeneous
+angular multipliers $P_\ell$ supported in opposite
+caps of aperture $C\theta$ about $\pm n_\ell$ on the
+Euclidean unit sphere in four variables, with bounded
+overlap, $\sum P_\ell^2=1$, number $O(\theta^{-3})$,
+and order $j$ derivatives on the sphere bounded by
+$C_j\theta^{-j}$. Set $G_\ell=P_\ell P_+ F$. Then
+\begin{align}
+ \sum_\ell\|G_\ell\|_2^2&\le C,\qquad
+ \sum_\ell\|\mc_g(\partial)G_\ell\|_2^2\le C\theta^{-C},
+                                                        \label{G1}\\
+ \left(\sum_\ell\|\mc_{g(z)}(n_\ell)G_\ell\|_2^2\right)^{1/2}
+                         &\le C\theta+C\theta^{-C}/\Lambda .\label{G2}
+\end{align}
+The differentiated bound follows by \eqref{max} and
+\eqref{comm}. For the second, apply $\mc_g(\partial)$ to
+the multiplier with symbol
+\[
+       \frac{\operatorname{sgn}(\xi\cdot n_\ell)}
+                 {i|\xi|}\,P_\ell(\xi)P_+(\xi)
+\]
+on $F$, using the Euclidean dot product. Its sign is
+smooth on the angular support. Commuting gives $L^2$
+norm at most $C\theta^{-C}/\Lambda$ by the order $-1$
+estimate after \eqref{comm}. Replacing the normalized
+signed frequency in the differentiated multiplier by
+$n_\ell$ costs $C\theta\|G_\ell\|_2$ by Plancherel,
+as coefficients act after the multiplier. Sum to
+obtain \eqref{G2}.
+
+Moving the angular projections through the coefficient
+as in \eqref{split} gives
+\[
+ I_+=\sum_\ell\int a B_{ab} S^{ab}_g(G_\ell,G_\ell)\dvol
+                                    +O(\theta^{-C}/A).
+\]
+For this commutator the angular multipliers may have a
+smooth cutoff equal to one above $\Lambda$ and zero
+below $\Lambda/2$, since both appearances act on $P_+ F$.
+Use \eqref{polar} and \eqref{G2} in each summand, with
+$k_\ell(z)=k(g(z),n_\ell)$. Their first derivatives are
+uniformly bounded. Apply Lemma~\ref{primitive} to
+$B(k_\ell,k_\ell)$ with parameter $s$, and use
+\eqref{polar} again to replace
+$k_\ell^a S_g^{00}$ by $S_g^{a0}$ in the term containing
+$\partial_a V_\ell$. With all errors included this gives
+\begin{align}
+ I_+={}&\sum_\ell\int a(\partial_a V_\ell)
+                             S_g^{a0}(G_\ell,G_\ell)\dvol\notag\\
+       &+O\left(\frac{\theta^{-C}}{A}+s+
+          s^{-C}\Big(\theta+\frac{\theta^{-C}}{N}\Big)\right).
+                                                       \label{almost}
+\end{align}
+Integration by parts and \eqref{maxdiv}, \eqref{G1}
+bound the sum by $C s^{-C}\theta^{-C}/N$. This is
+why the derivative bound in \eqref{comm} is needed
+at all higher frequencies together. Thus
+\begin{equation}\label{high}
+  |I_+|\le C\left(\theta^{-C}/A+s+
+                      s^{-C}(\theta+\theta^{-C}/N)\right).
+\end{equation}
+
+\section{The other curvature frequencies}
+
+\subsection{Low factors and freezing coefficients}
+
+Remove a smooth low pass through $N/A$ from $P_- F$
+and call what remains $G$. The cost in $I_-$ of the
+removed terms is at most
+\begin{equation}\label{verylow}
+       C\|B\|_2\|F_{\le N/A}\|_\infty\|F\|_2\le C/A
+\end{equation}
+by \eqref{bsize} and \eqref{basic}. This step uses that the
+Maxwell fields come from the curvature of the metric
+whose derivative occurs in the integral.
+Then $G$ has support in Fourier space in
+$c N/A\le|\xi|\le C N A$ and
+\[
+   \|G\|_2+(N A)^{-1}\|\partial G\|_2
+                      +\|\mc_g(\partial)G\|_2\le C .
+\]
+For the last estimate use the corresponding commutator
+of the two smooth low passes with Lipschitz coefficients,
+which is bounded after one input derivative.
+
+Take $r=N^{-1/4}$. Write a partition of unity $\sum_d \rho_d^2=1$
+using bumps on balls of radius $r$ with bounded overlap,
+and enlarged bumps $\rho'_d$ equal to one on their supports.
+Standard derivative bounds at scale $r$ and bounded overlap
+also hold for the enlargements. Index only balls meeting
+$\supp a$. Freeze $g,a$ at the respective centres as $m_d,a_d$
+at cost $O(r)$ in the integral. Put
+\[
+       G_d=P_{\rm band}(\rho_d G),\qquad
+       B_d=P_{\rm ann}(\rho'_d B),
+\]
+where the smooth frequency cutoffs equal one on the indicated
+original frequency supports and increase them by at most
+fixed factors. Take a difference of low passes for the band.
+Then
+\begin{align}
+  \sup_d\|B_d-\rho'_d B\|_\infty &\le C/(Nr),\notag\\
+ \left(\sum_d\|G_d-\rho_d G\|_2^2\right)^{1/2}
+                                    &\le C A/(Nr).
+                                                       \label{freeze}
+\end{align}
+For the first use the annular kernel moment. For the second,
+use the low pass moments and Minkowski in $L^2(\ell^2_d)$
+with
+$(\sum_d|\rho_d(z)-\rho_d(z-y)|^2)^{1/2}\le C |y|/r$.
+We have reduced $I_-$ to
+\begin{equation}\label{sumB}
+            \sum_d a_d\int B_{d,ab}
+                       S_{m_d}^{ab}(G_d,G_d)\dvol
+             +O(A^{-1}+r+A/(Nr)).
+\end{equation}
+
+Define
+\[
+  e_d=\|G_d\|_2,\quad
+  f_d=(A/N)\|\mc_{m_d}(\partial)G_d\|_2,\quad
+  E=r+(Nr)^{-1}.
+\]
+The estimates for these localized pieces are
+\begin{align}
+   \sum_d e_d^2&\le C,\qquad
+        \big(\sum_d f_d^2\big)^{1/2}\le C A^2 E ,\label{ef}\\
+   \|B_d\|_\infty&\le C,\qquad
+   N^{-1}\|\gE B_d\|_\infty+
+   N^{-2}\|\LL_{m_d}(\partial)B_d\|_\infty\le C E .\label{eb}
+\end{align}
+Indeed the constant coefficient operators commute with the
+last frequency cutoffs. Before those cutoffs the changes to
+the principal coefficients are $O(r)$ on the supports
+in spacetime, and the cutoff derivative costs $O(r^{-1})$.
+For $G$ use bounded overlap and the preceding $L^2$ estimates,
+for $B$ use \eqref{bsize}--\eqref{bric}. This proves
+\eqref{ef}--\eqref{eb}.
+
+\subsection{The three-frequency estimate}
+
+We detail this step to track the order of the angular and
+radial limits. Work at fixed $d$, suppressing the subscript,
+with constant metric $m$, list $G$, symmetric matrix $B$
+and norms $e,f$ as in \eqref{ef}--\eqref{eb}. For
+$0<w<1/10$ put $\mu=w^2 A^{-4}$, decreasing it by a
+fixed constant if necessary. Use a smooth even cone cutoff
+equal to one for $|q_m(\xi)|\le\mu|\xi|^2$, zero for
+$|q_m(\xi)|\ge2\mu|\xi|^2$. Write the retained fields as
+$G^c,B^c$. We claim
+\begin{equation}\label{far}
+     \|G-G^c\|_2\le C\mu^{-1} f,\qquad
+     \|B-B^c\|_\infty\le C\mu^{-C} E .
+\end{equation}
+The Maxwell bound follows by the symbol estimate before
+\eqref{polar}, with $|\xi|\ge cN/A$. For the second use
+\eqref{symbol} on the Euclidean projection $\pp(\xi)$.
+This kills the symmetrized $\xi$ term, so
+$q_m(\xi)\pp(\xi)H=-2\pp(\xi)\LL_m(\xi)H$.
+The complement is controlled by the Euclidean divergence
+divided by frequency, by smooth multipliers on the unit
+annulus. Off the cone the inverse denominator and its
+derivatives in normalized variables have at most fixed
+polynomial losses in $\mu^{-1}$. The kernel bounds and
+\eqref{eb} prove \eqref{far}. Replacing first $G$ and
+then $B$ by their retained parts costs
+$C\mu^{-C}(e f+E e^2)$ in the integral.
+
+On the real null cone identify opposite directions. This
+direction surface is a two-sphere. Partition $G^c$ by smooth
+bounded-overlap angular cutoffs at width $w$ on the nearest
+null directions, writing $G^c=\sum_j G_j$. Take $w$-separated
+centres $n_j$ and the future vectors $k_j$ of \eqref{polar}.
+There are $O(w^{-2})$ sectors and
+$\sum_j\|G_j\|_2^2\le C e^2$. Moreover,
+\begin{equation}\label{near}
+   \|\mc_m(n_j)G_j\|_2
+            \le C(w\|G_j\|_2+f_j),\qquad
+    \sum_j f_j^2\le C f^2 ,
+\end{equation}
+by comparing with the normalized signed frequency on
+the support of each multiplier and using Plancherel,
+with $f_j=(A/N)\|\mc_m(\partial)G_j\|_2$.
+
+If the integral against $B^c$ for a pair $G_j,G_l$
+can be nonzero, the three supports admit frequencies
+$\xi_1+\xi_2+\xi_3=0$. Each has magnitude between
+$cN/A$ and $C N A$. Since
+\[
+  2m^{-1}(\xi_1,\xi_2)
+      =q_m(\xi_3)-q_m(\xi_1)-q_m(\xi_2),
+\]
+each pair has Lorentz pairing after normalization bounded
+by $C\mu A^4$. On replacing all by their null directions
+the bound is still $C w^2$. For unit real null directions
+this implies projective angle at most $C w$ by comparison
+in a bounded orthonormal frame. Thus for each $j$ at most
+$C$ indices $l$ occur. In addition the $B^c$ frequency
+in any such triple must lie within projective angle
+$C w$ of $n_j$.
+
+For each interacting pair insert on $B^c$ an even bump
+$P_j$ equal to one on that last region in its annulus.
+In the normalized frequency coordinates parallel and
+perpendicular to $n_j$, use fixed cutoffs with longitudinal
+size comparable to one and transverse size $C' w$. The
+kernel $L^1$ norm is bounded independently of $w$.
+We can replace $P_j B^c$ by $P_j B$ at cost
+$C\mu^{-C}E\|G_j\|_2\|G_l\|_2$. For $B_j=P_j B$ we have
+\begin{equation}\label{kk}
+       \|B_j\|_\infty\le C,\qquad
+       \|B_j(k_j,k_j)\|_\infty\le C(w+E).
+\end{equation}
+In fact on the central line $\xi/N=u n_j$, formula
+\eqref{symbol} expresses $H(k_j,k_j)$ as a bounded
+smooth multiple of $(\LL_m(\xi/N)H)_{\ell k_j}$,
+with $|u|$ bounded below and $\ell$ as in
+Lemma~\ref{primitive}. Subtraction off this line costs
+$O(w)$ with all fixed derivatives after rescaling the
+transverse frequencies by $w$. Use the rectangular
+kernel estimate and \eqref{eb}. It is important that the
+thin cone cutoff on $B$ has already been removed.
+
+By \eqref{near} the distance in $L^2$ of $G_j$ to
+the kernel at $n_j$ is at most $C(w\|G_j\|_2+f_j)$.
+For a contributing $G_l$ the same bound with index
+$l$ holds for this \emph{same} kernel, since its centre
+is within $Cw$ up to sign. On these projected fields
+the polarized tensor is a multiple of $k_j\otimes k_j$.
+Use \eqref{kk} there and the uniform bound on $B_j$
+on the errors. Summing over the bounded number of
+neighbours and then over $j$ gives
+\begin{equation}\label{midest}
+ \left|\int B_{ab}S_m^{ab}(G,G)\dvol\right|
+             \le C w e^2+C\mu^{-C}(E e^2+e f).
+\end{equation}
+All Fourier support statements here can first be used on
+smooth approximations or directly by Plancherel, since
+the pieces are band limited with finite $L^2$ norm.
+
+\subsection{Summing the terms}
+
+By \eqref{sumB}, \eqref{ef} and \eqref{midest},
+\[
+          |I_-|\le C\left(A^{-1}+w+
+                         (A/w)^C N^{-1/4}\right).
+\]
+First take $A=N^\sigma$ and $w=N^{-\sigma}$ with a fixed
+sufficiently small $\sigma>0$. Then in \eqref{high} take
+$\theta=N^{-\beta}$ with $\beta>0$ sufficiently small
+depending on $\sigma$. Finally take $s=N^{-\delta}$ with
+$\delta>0$ sufficiently small depending on $\beta$.
+All estimates in \eqref{split} now give
+\[
+                     |I_N|\le C N^{-c}\quad(c>0)
+\]
+uniformly, with $c$ allowed to be small. The errors of
+the coordinate part are summable as well. For each
+individual smooth metric the sum reconstructs the original
+test, by smooth convergence on the fixed localization.
+The contribution of all frequencies below any fixed scale
+tends to zero by $\|p\|_\infty\to0$ and \eqref{max}.
+Taking the tail arbitrarily small proves \eqref{tri} and
+Theorem~\ref{conserve}.\hfill$\square$
+
+\section{Vanishing of all curvature on rescaled slabs}
+
+Assume contrary to Theorem~\ref{tip} that $|\partial g|\le
+C/(-t)$ in the indicated region near the point. Fix $1<d<b$
+and let $r_i=2^{-i}$, $g_i(z)=g(r_i z)$ with the constant
+change of units removed. Then \eqref{lip} holds on compact
+subsets of $\cC_b$. Define
+\[
+     E_i=\int_{\{-2<t<-1,\ |x|\le d(-t)\}}
+                                   |R_i|^2\dvol .
+\]
+We show $E_i\to0$. Otherwise select indices with $E_i\ge c>0$
+and
+\begin{equation}\label{records}
+                         E_{i-j}\le C E_i
+              \qquad (j\ge0,\ i-j\ge i_0).
+\end{equation}
+If the sequence is bounded this needs no further choice,
+and otherwise take record highs. Normalize
+$M_i^2=\max(1,E_i)$ and use the open cone
+$\cC_d\cap\{t<-1\}$. For any fixed $s=2^j\ge1$
+the integral of $|R_i|^2/M_i^2$ in its slab
+$-2s<t<-s$ is at most $C$ eventually, since the
+unnormalized integral is exactly $E_{i-j}$ by scaling
+in four dimensions. Extract a weak measure limit $J$
+of the normalized currents locally. By
+Theorem~\ref{conserve} it is divergence free and causal.
+For every $1<d'<d$ its mass on the corresponding smaller
+slabs with $s\ge2$ is bounded independently of $s$,
+using slight enlargements and \eqref{records}.
+
+It follows that $J=0$. Indeed take a smooth nonincreasing
+cutoff $\psi$ equal to one below $-2\delta$ and zero
+above $-\delta$, for small fixed $\delta>0$. The function
+$\psi(|x|+d't)$ is smooth on the time range and has
+compact spatial support inside the cone on compact time
+intervals. Its derivative along $J$ is nonpositive.
+Thus the time marginal of $\psi J^0$ is a measure
+with nonpositive distributional derivative, hence is a
+nonnegative nonincreasing density. The bound on past
+slabs of length $s\to\infty$ forces it to vanish.
+Exhaust by $d'\uparrow d$ and $\delta\downarrow0$.
+In particular
+\begin{equation}\label{small}
+                 M_i^{-2}\int_K |R_i|^2\dvol\to0
+       \quad(K\Subset\cC_d\cap\{t<-1\}).
+\end{equation}
+
+One must still exclude escape through the side of the
+\emph{normalizing} slab. Fix $1<v<d$. From a ball of
+radius $d u$ at $t=-u$, $1\le u\le2$, go back to
+$t=-s$ with $3\le s\le4$, increasing the radius at
+speed $v$. On this fixed time range the normalized vector
+has $|J_i^{\rm sp}|\le v J_i^0$ for large $i$, and
+$|\partial_a J_i^a|\le C J_i^0$ by \eqref{lip}. Direct
+integration with the moving ball and Gronwall give
+\[
+     \int_{|x|\le du} J_i^0(-u,x)\dx
+       \le C\int_{|x|\le du+v(s-u)} J_i^0(-s,x)\dx .
+\]
+The latter radius is at most $d s-(d-v)$, strictly
+inside the cone uniformly. Average over $s$ and apply
+\eqref{small}, then integrate in $u$. This contradicts
+$E_i/M_i^2\ge\min(c,1)$. We have proved
+\begin{equation}\label{R2}
+            \|\Rm(g_i)\|_{L^2(K)}\to0
+                            \quad(K\Subset\cC_b)
+\end{equation}
+on the full dyadic sequence, since $d$ was arbitrary.
+
+\section{From small curvature to regular Cauchy data}
+
+We include the chart argument since in general $L^2$
+curvature in four variables is a borderline input. Here
+we have the additional first derivative estimate
+\eqref{lip}. In this section the rescaled metrics are
+smooth on each of the compact sets under consideration
+for all sufficiently large $i$.
+
+\subsection{An elliptic choice of coordinates}
+
+Work about a fixed compact cylinder with margins inside
+$\cC_b$, cutting off $g_i-\eta$ on a larger fixed set
+and extending periodically on a large Euclidean torus.
+Use the same letter for the extended metric in this
+paragraph. Then $g_i-\eta\to0$ in $C^{0,\alpha}$ for
+any fixed $0<\alpha<1$, by interpolation. We seek new
+coordinates $Y(z)=z+f(z)$ with periodic correction so
+that the new metric $\wg$ has $\gE\wg=0$. This
+divergence uses the Euclidean structure on all four
+coordinate labels. For $A=DY$ and $D=A^{-1}$ the
+equation in original variables is exactly
+\begin{equation}\label{piola}
+ \partial_j\left[(\det A)(D D^T)^{ja}
+                               (g_i)_{ab} D^b{}_\nu\right]=0 .
+\end{equation}
+This follows by transforming the divergence of each
+column by the change of variables formula and using
+$\wg(Y(z))=D^T g_i D$.
+
+At $(A,g)=(I,\eta)$ the derivative of \eqref{piola}
+in $f$ is $-\Delta f_\nu-\partial_\nu\sum_j\partial_j f_j$
+with $f_\nu=\eta_{\nu b} f^b$. Indeed the determinant
+term cancels the factor from the first inverse in the
+column transformation under divergence. The resulting
+Euclidean Lam\'e operator on the lowered components is
+invertible on mean-zero fields. Apply its inverse to
+the divergence in \eqref{piola}. This is a smooth map
+of the metric in $C^{0,\alpha}$ and the mean-zero
+correction in $C^{1,\alpha}$ into mean-zero $C^{1,\alpha}$.
+Its derivative in the correction is invertible. The
+implicit function theorem gives $\|f\|_{C^{1,\alpha}}=o(1)$.
+The solution is smooth. For instance differentiate
+the translated solution with respect to translations,
+using uniqueness in the implicit function theorem
+and smoothness of the individual metric. After
+differentiating \eqref{piola}, the divergence-form
+coefficients of the new linear system are uniformly
+close to the constant ones. Applying the inverse
+constant coefficient operator to the divergence and
+absorbing the small error in $L^p$ gives
+\[
+        \|\partial^2 f\|_p\le C_p\|\partial g_i\|_p=O_p(1)
+                         \qquad(1<p<\infty\ \text{fixed}).
+\]
+Use the periodic singular integral bound on the first
+derivative of that inverse applied to the divergence.
+Thus $\|\partial\wg\|_p=O_p(1)$ for every fixed finite
+$p$, with uniform convergence of $\wg$ to $\eta$.
+The $L^2$ curvature smallness \eqref{R2} is preserved on
+the working cylinder by uniform bounds on both Jacobians.
+
+The constant operator $(\lin,\partial\gE)$ is elliptic
+on symmetric tensors by the symbol calculation of Section 2.
+Apply the Fourier $L^2$ estimate to a cutoff of $\wg-\eta$.
+The second derivative part $\lin\wg$ differs from the
+full curvature by $O(|\partial\wg|^2)$, bounded in $L^2$.
+Consequently $\wg$ is bounded in $H^2$ on compact subsets.
+Rellich compactness and interpolation with the higher
+finite $L^p$ bounds on its derivatives give
+$\partial\wg\to0$ in every fixed finite $L^p$ locally.
+Repeating the elliptic estimate gives
+\begin{equation}\label{chart2}
+        \|\partial^2\wg\|_{2}=o(1),\qquad
+                      \|\partial\wg\|_p=o(1)
+\end{equation}
+with any fixed interior margins.
+
+\subsection{A maximal disk}
+
+Choose $\delta>0$ sufficiently small relative to $b-1$,
+and a cylinder around $t=-1$ with spatial radius
+$1+12\delta$ and time half-width $\delta/10$, allowing
+a larger fixed cylinder inside $\cC_b$. Work in the
+improved chart. On any small-slope graph in this cylinder
+the trace of $\partial\wg$ tends uniformly in the choice of
+graph to zero in $L^4$ of its spatial coordinates. Indeed
+integrate the vertical derivative of a cutoff times
+$|\partial\wg|^4$ to the graph. The bound is
+\[
+  C\|\partial\wg\|_4^4+
+      C\|\partial\wg\|_6^3\|\partial^2\wg\|_2=o(1).
+\]
+This is the additional trace estimate needed to apply
+the maximal graph argument of \cite[Sections 3--4]{Ch}
+when the second derivatives are only in $L^2$.
+
+For clarity, prescribe heights $\lambda$ in an interval
+of fixed positive length about $-1$ with
+$|\lambda+1|\le\delta/30$ on the spatial boundary.
+Solve for a maximal graph $t=\lambda+u_\lambda(x)$,
+$u_\lambda=0$ at that boundary. For any candidate of
+small $C^1$ norm freeze the principal matrix, the inverse
+induced metric after scalar normalization, and the source
+consisting of bounded coefficients times the connection
+there. The principal error from the identity is at most
+$C(\|\wg-\eta\|_\infty+\|\partial u\|_\infty^2)$.
+The zero Dirichlet $W^{2,4}$ estimate and the trace
+bound give a continuous compact self map of a small
+$C^1$ ball for large $i$. At a fixed point
+$\|u_\lambda\|_{W^{2,4}}=o(1)$. Smoothness follows
+from elliptic regularity for the individual solution.
+The linearized mean curvature operator on normal
+variations is up to sign $\Delta_h-|k|^2$, with $h,k$
+the induced data, since Ricci is zero. This gives
+local continuation of the graphs in $\lambda$ by
+Dirichlet invertibility. Closedness follows by compactness
+in $C^1$ and the same $W^{2,4}$ estimate for differences
+for the fixed smooth metric. Thus one branch extends over
+the whole interval. On every graph
+$\|h-I\|_{W^{1,4}}+\|k\|_4=o(1)$ by the trace bound.
+Its variation lapse solves $\Delta_h n=|k|^2 n$
+with boundary value $1+o(1)$. By the maximum principle
+and the zero boundary inverse from $L^2$ to $C^0$
+it is $1+o(1)$. The inverse bound follows by perturbing
+the Laplacian using $\|\partial h\|_3=o(1)$ and
+$H^2\subset W^{1,6}$ in dimension three. Hence
+$\partial_\lambda(\lambda+u_\lambda)=1+o(1)$.
+
+By \eqref{R2} select a leaf of this family with ambient
+curvature $o(1)$ in spatial $L^2$. The spatial divergence
+of $k$ vanishes and its covariant curl is $o(1)$ in
+$L^2$ by Codazzi. The flat div-curl estimate with an
+interior cutoff gives $k=o(1)$ in $H^1$ on a slightly
+smaller ball. The principal coefficient error is small
+and $\|\partial h\, k\|_2=o(1)$. Intrinsic Ricci is
+$o(1)$ in $L^2$ by Gauss. Spatial harmonic coordinates
+$z$ with coordinate boundary data on an intermediate
+ball differ from the old ones by $o(1)$ in $W^{2,4}$
+by Dirichlet inversion. The bounds on $h,k$ transfer
+there by the chain rule and the harmonic Ricci equation
+\[
+        h^{ab}\partial_a\partial_b h
+                         =-2\Ric(h)+O(|\partial h|^2)
+\]
+then gives interior smallness of $h-I$ in $H^2$.
+Allowing fixed margins we obtain a maximal disk on
+$|z|\le1+8\delta$ with
+\begin{equation}\label{data}
+              \|h-I\|_{H^2}+\|k\|_{H^1}=o(1).
+\end{equation}
+In the original rescaled chart its points have
+$|t+1|<\delta/10$, $x=z+o(1)$.
+
+\section{Excluding the exit}
+
+We recall how the small data statement gives the last
+step, since the chart in the extension need not coincide
+with a Cauchy chart. The input \cite[Theorem 1]{Reg}
+from the extension of maximal data \cite{CZ} and
+the bounded $L^2$ curvature theorem \cite{KRS} is the
+following. For smooth maximal data satisfying \eqref{data}
+on a fixed ball there is a smooth auxiliary development
+of extended data up to time two with metric uniformly
+$\eta+o(1)$, in coordinates whose spatial restriction
+at the initial time differs by $o(1)$ in $C^1$ from
+the data coordinates. Only that part of the cited
+statement is needed here.
+
+First the disk and a slight enlargement are globally
+acausal in the original development. Take a fixed
+\emph{unscaled} bottom section of a cone with slope
+between one and $b$, chosen to contain the cylinders
+used in the cap construction, with causal speed strictly
+smaller than the slope. Past segments from inside this
+cone stay in it until the bottom or their endpoint.
+No future causal segment from the disks can reach this
+compact bottom for arbitrarily large $i$. Otherwise
+some disk points approaching the missing origin are
+causally between the compact bottom and itself, by
+vertical segments to the disks from the bottom.
+This contradicts compactness of the causal diamond in
+the original development. Thus segments between disk
+points stay in the cone. Their time duration in rescaled
+units is at most $\delta/5$. By the speed bound they
+stay in the chart of the small-slope graph with the
+available spatial margins, where acausality follows.
+The original vertical through zero crosses the disk.
+For all its subsequent points up to the missing origin,
+the initial past on the disk is in $|z|<1+\delta$,
+again by the speed bound and the bottom comparison.
+
+Include the acausal disk in a smooth spacelike Cauchy
+surface by \cite{BS}. Local maximality along its open
+subdisk holds by the domain of dependence and gluing
+argument of \cite[Section 4]{Cap}. Thus the region of
+the auxiliary solution
+\[
+             \tau\ge0,\qquad |X|+(1+\delta/10)\tau
+                                                 \le1+4\delta
+\]
+embeds along the data in the original maximal development.
+Indeed backward speeds keep the initial footprints
+strictly inside the disk. The vertical after crossing
+cannot leave this region by its lateral equality surface.
+A past radial path at speed $1-\delta/10$ from there
+would reach the initial surface at radius $>1+2\delta$,
+contradicting the footprint bound. Nor can it cross
+back through the Cauchy surface. It would therefore stay
+in a compact subset of the original development while
+converging to a missing point. This contradiction proves
+Theorem~\ref{tip}.\hfill$\square$
+
+\section{A consequence for the entire exit graph}
+
+Consider a first-exit box $\{t<f(x)\}$ in the original
+development with Lipschitz achronal roof, in a continuous
+extension with $\partial_t$ future timelike and $\dt$
+temporal, increasing to the future. Assume the graph
+points are outside the development. The following statement
+concerns a bound in the \emph{interior} only.
+
+\begin{cor}\label{graph}
+If locally throughout the box near the roof
+\begin{equation}\label{roofbound}
+                    (f(x)-t)|\partial g(t,x)|\le C ,
+\end{equation}
+then every interior point of the roof has a nonconstant
+past causal arc in the roof beginning there. These arcs
+are null almost everywhere. In particular there are no
+locally past-isolated contacts. This applies to every
+locally Lipschitz extension with such a first-exit graph.
+\end{cor}
+
+\begin{proof}
+No smooth graph touching $f$ from below at a point $p$
+can be spacelike there. Indeed normalize that tangent to
+a horizontal plane and the metric to $\eta$ by a linear
+coordinate change. On a small truncated cone of any fixed
+finite slope $b>1$ in the new coordinates the old gap
+$f(x)-t$ is bounded below by a positive constant times
+new time depth. This follows by Taylor expansion of the
+lower support minus old time. The cone lies in the
+original development and \eqref{roofbound} contradicts
+Theorem~\ref{tip}.
+
+Here are details converting the test into actual causal
+arcs, allowing continuous coefficients. At
+$p=(f(x),x)$ let $K_p$ be the closed ellipsoid of spatial
+covectors $b$ such that $\dt-b\cdot\dd x$ is causal at
+$p$. This is the unit-time-coefficient section of the
+dual causal cone, with zero in its interior. Set
+\[
+                 L_p(v)=\max_{b\in K_p}(-b\cdot v).
+\]
+Then $(-L_p(v),v)$ is past null for $v\ne0$.
+Work on a compactly contained patch. The $L_p$ are
+uniformly comparable with Euclidean length and continuous
+in $p$. Given $0<c<1$ and all sufficiently small $r>0$,
+uniformly for centres in that patch, some $|v|=r$ satisfies
+\begin{equation}\label{step}
+                 f(x+v)\le f(x)-c L_p(v).
+\end{equation}
+To see this, minimize $f(x+v)+c L_p(v)$ in the closed
+ball after smoothing $L_p$ by convolution. The negative
+gradient of the smoothed term belongs to $c K_p$ by
+convexity. This compact ellipsoid remains strictly inside
+$K_{(f(x+v),x+v)}$ for small $r$ by continuity. An
+interior minimum would thus give a forbidden spacelike
+lower test. Compare the minimum with the value at zero
+and let the smoothing radius tend to zero. This gives
+\eqref{step}.
+
+Take $c\uparrow1$ and mesh radii $r\downarrow0$ chosen
+accordingly. Iterate \eqref{step} on a smaller patch and
+join the resulting graph points by straight segments
+parametrized by time drop. The time drops are comparable
+to $r$ by Lipschitz continuity and \eqref{step}. Thus the
+paths exist on a common positive time interval and are
+uniformly Lipschitz. A uniform subsequential limit lies
+in the graph. Its tangent is past causal almost everywhere.
+Indeed in any sufficiently small neighbourhood the segment
+velocities belong to any prescribed slightly widened
+constant past cone of the centre for all sufficiently
+fine meshes. This passes to chords by convexity and
+then to tangents by shrinking the neighbourhood and the
+widening. The time derivative is $-1$, so the arc is
+nonconstant. A timelike tangent would give timelike
+separated graph points by continuity, contrary to
+achronality.
+\end{proof}
+
+\paragraph{Limits.}
+The obstruction includes critical shrinking layers with
+rescaled first derivatives bounded, with any number of
+layers, caustics and smaller curvature scales. It says
+nothing by itself about derivatives growing faster than
+inverse time, or about a point admitting no wider past
+cone. It does not deduce the required derivative bound
+from a continuous extension with locally square-integrable
+connection. No conclusion on genericity of initial data
+is made here.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{KR} S.~Klainerman and I.~Rodnianski,
+\emph{On the breakdown criterion in general relativity},
+\href{https://arxiv.org/abs/0801.1709}{arXiv:0801.1709}.
+\bibitem{HL} C.~Huneau and J.~Luk, \emph{Burnett's conjecture
+in generalized wave coordinates},
+\href{https://arxiv.org/abs/2403.03470}{arXiv:2403.03470}.
+\bibitem{CM} T.~Alazard, lecture notes,
+\href{https://talazard.perso.math.cnrs.fr/CL.pdf}{Theorem 4.7.6}
+(Calder\'on and Coifman--Meyer).
+\bibitem{KRS} S.~Klainerman, I.~Rodnianski and J.~Szeftel,
+\emph{The bounded $L^2$ curvature conjecture},
+\href{https://arxiv.org/abs/1204.1767v3}{arXiv:1204.1767v3}.
+\bibitem{CZ} S.~Czimek, \emph{The localised bounded
+$L^2$-curvature theorem},
+\href{https://arxiv.org/abs/1807.08306}{arXiv:1807.08306},
+Theorem 3.2 on the constraint extension.
+\bibitem{BS} A.~N.~Bernal and M.~S\'anchez,
+\href{https://arxiv.org/abs/gr-qc/0512095}{arXiv:gr-qc/0512095}.
+\bibitem{Cap} Companion paper \emph{Curvature concentration
+at spacelike exits}, \texttt{cap.tex}.
+\bibitem{Ch} Companion paper \emph{Improving continuous
+Lorentz charts}, \texttt{charts.tex}.
+\bibitem{Reg} Companion paper \emph{Coordinates and fluxes at
+bounded $L^2$ curvature}, \texttt{regular.tex}.
+\end{thebibliography}
+\end{document}
