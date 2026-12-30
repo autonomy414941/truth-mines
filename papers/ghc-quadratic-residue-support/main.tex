@@ -1,0 +1,595 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau for quadratic residues in Dwork pencils},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quadratic residues and Dwork supports}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\Fp}{\mathbf F_p}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ordp}{\operatorname{ord}}
+\newcommand{\Dd}{\mathsf D}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau for quadratic residues\\[4pt]in Dwork pencils}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+We construct supports for the Dwork characters whose coordinate
+multiplicities are given by the quadratic residues. For every
+prime $p\ge5$ the support has codimension at least
+$(p-(-1)^{(p-1)/2})/4$. Our explicit bound attains the Hodge
+step for $p=5,7,11,13,23$, including codimension eight in degree
+twenty-three. The construction uses the finite Weil representation
+as a coefficient system. We show that for $p\ge11$ its defect is
+strictly smaller than that of any system obtained by successive
+reflections, even allowing auxiliary characters of arbitrary order.
+The support result also holds on translated and repeated lists in
+higher degrees. We make no assertion for the whole primitive
+cohomology in the larger prime degrees.
+\end{abstract}
+
+\section{Statement and geometric input}
+For a smooth Dwork hypersurface of degree $n$ write
+\[
+ X_\psi=\left\{\sum_{i=1}^n x_i^n=n\psi\prod_{i=1}^n x_i\right\}
+      \subset\PP^{n-1}_{\C},\qquad
+ P=H^{n-2}_{\prim}(X_\psi,\Q),\qquad \psi^n\ne1 .
+\]
+Write $M^c$ for the largest rational sub-Hodge structure with both
+indices at least $c$ and $N^c$ for cohomology supported on closed
+algebraic subsets of codimension at least $c$. In particular
+$N^c\subset M^c$. We address their equality on specified rational
+summands in the sense of Grothendieck \cite{Gro}.
+
+A tuple $a$ of $n$ letters in $\Z/n$ of sum zero modulo $n$,
+up to simultaneous translation, labels a character of the
+product-one diagonal group modulo common scalars. Write $P_a$ for
+the corresponding eigenspace after scalar extension. Use jumps
+\[
+       D_j=\#\{i:a_i=j\}-1,\qquad
+                 D=\sum_{j=0}^{n-1}D_j[j/n]\in \Z[\QZ].
+\]
+Whenever we discuss the rational space for such a list, take the
+sum over unit conjugates and permutations, without counting a
+character twice. Its projectors are algebraic since all the
+group actions are algebraic.
+
+We use two results from the companion paper \cite{FS}.
+\begin{enumerate}
+\item The rank of $P_a$ is the number of negative jumps. Let
+$H$ be the maximum absolute value of twice the running sum
+of the jumps minus twice its mean, over all positions and
+all unit orders. When $P_a\ne0$ its rational space has last
+Hodge step $(n-1-H)/2$ at very general $\psi$.
+See \cite[Section 2 and the height formula in Section 6]{FS}.
+This uses irreducibility over the full parameter $\psi^{-n}$
+before passage to the power cover.
+\item Suppose $D$ is the list of zero exponents minus inverse
+infinity exponents of a finite monodromy system on a punctured
+multiplicative line. Write $d$ for the total number, counted
+with multiplicity, of nonzero exponents of interior inertia.
+If that multiset is invariant under negation and $0<d\le n-1$,
+then
+\begin{equation}\label{eq:geo}
+                   P_a\subset (N^{(n-1-d)/2}P)_\C
+\end{equation}
+at every smooth parameter. See \cite[Theorem 1.2]{FS}. This
+is the geometric comparison using determinant lines of local
+vanishing spaces, following Zheng \cite[Corollary 13.3 and
+Appendix I]{Z}. In particular the comparison is by algebraic
+correspondences from varieties of dimension $d-1$.
+\end{enumerate}
+The first result is consistent with the eigenspace calculation
+of Katz \cite{Katz}. The second permits interior inertia whose
+difference from the identity has rank greater than one.
+
+Let $p\ge 5$ be prime. From now on $\chi$ is the quadratic
+character of $\Fp$, with $\chi(0)=0$. Define
+\[
+        D_p=\sum_{j=0}^{p-1}\chi(j)[j/p],\qquad
+        \epsilon=\chi(-1),\qquad t=(p+\epsilon)/2 .
+\]
+The letter counts are those of the values of $x^2$ on $\Fp$.
+Their weighted sum vanishes modulo $p$. The rank per character is
+$(p-1)/2$. Define
+\[
+ h=\begin{cases}
+   2 & p\equiv 5,7\pmod 8,\\
+   3 & p\equiv 3\pmod 8,\\
+   \min\big(2^{v_2(p-1)-1},\,\ell((p+1)/2)\big) &p\equiv 1\pmod 8,
+ \end{cases}
+\]
+where $\ell$ denotes the smallest prime factor. Put $d_p$ equal
+to the nearest even integer to $t(1-1/h)$, with no tie as proved
+below. Set
+\[
+ F_i=\sum_{j=0}^i\chi(j),\qquad \overline F=\frac1p\sum_i F_i,
+       \qquad H_p=2\max_i|F_i-\overline F| .
+\]
+Unit multiplication changes the quadratic character by at most
+a sign.
+
+\begin{thm}\label{th:main}
+The rational summand for $D_p$ has geometric coniveau at least
+\[
+                  \frac{p-1-d_p}{2}\ \ge\ \frac{p-\epsilon}{4}
+\]
+at every smooth parameter. The first bound agrees with its very
+general Hodge step $(p-1-H_p)/2$ exactly for
+$p=5,7,11,13,23$. In these cases the two filtrations on this
+summand agree at very general parameters in all steps.
+
+For $p\ge11$, every finite system giving $D_p$ in which each
+interior monodromy differs from the identity by rank at most
+one has defect at least $(p-1)/2>d_p$. This holds without a
+bound on the orders of the roots of unity used.
+\end{thm}
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$p$& $h$ & $d_p$ & $H_p$ & support step proved & generic Hodge step\\
+\midrule
+ 5&2& 2&2& 1& 1\\
+ 7&2& 2&2& 2& 2\\
+11&3& 4&4& 3& 3\\
+13&2& 4&4& 4& 4\\
+17&3& 6&4& 5& 6\\
+19&3& 6&4& 6& 7\\
+23&2& 6&6& 8& 8\\
+29&2& 8&6&10&11\\
+31&2& 8&6&11&12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{cor}\label{cor:repeat}
+Let $n=Lp$ be odd and take $1\le k\le L$. Use the $n$-grid jumps
+\[
+               D_{Lj+i}=\begin{cases}
+                   \chi(j)&0\le i<k,\\
+                   0& k\le i<L .
+                 \end{cases}
+\]
+The rank per character is $k(p-1)/2$, the support bound is
+$(n-1-kd_p)/2$, and the very general Hodge step is
+$(n-1-kH_p)/2$.
+\end{cor}
+
+
+\section{A finite coefficient system}
+We include a calculation with the Weil representation. For
+background on this realization and the torus restrictions see
+\cite[Section II and Appendix A]{W}. We need precise phases in
+the two spectra, so we work directly with the operators.
+Write $\zeta=\exp(2\pi i/p)$ and on the orthonormal basis
+$(e_x)_{x\in\Fp}$ put
+\[
+  U(u,v)e_x=\zeta^{2vx+uv}e_{x+u},\qquad
+  M_c e_x=\zeta^{cx^2}e_x,\qquad
+  F e_x=p^{-1/2}\sum_y\zeta^{2xy}e_y .
+\]
+These are unitary, $F^2=R$ is reflection $x\mapsto-x$, and the
+$p^2$ matrices $U$ form a basis of the endomorphisms by Fourier
+inversion on each diagonal. Direct substitution gives
+\[
+  M_c U(u,v) M_c^{-1}=U(u,v+cu),\qquad
+       F U(u,v) F^{-1}=U(-v,u).
+\]
+Choose a nonsquare $b$ different from $-4$, and take
+\[
+         A=M_1,\quad B=FM_bF^{-1},\quad C=A^{-1}B .
+\]
+These commute with $R$. Both $A$ and $B$ have determinant one on
+each parity space, as the sum of the squares over representatives
+modulo $\pm1$ vanishes in $\Fp$. In particular the group generated
+by $A,B$ is finite. It permutes the basis $U$ by conjugation and
+the kernel consists of scalars of determinant one (actually
+trivial by the two consecutive dimensions).
+
+The exponents on the $R=\epsilon$ space of dimension $t$ are the
+nonzero squares divided by $p$ for $A$ and the nonsquares divided
+by $p$ for $B$, once each and in both cases with an additional
+zero for $\epsilon=1$. Thus the difference is exactly $D_p$.
+On the index space of $U$, $C$ acts by
+\[
+                 g=\begin{pmatrix}1&-b\\-1&1+b\end{pmatrix}.
+\]
+This determinant-one matrix has distinct eigenvalues
+$\lambda,\lambda^{-1}$ and trace $2+b$.
+
+\begin{lem}
+The least order of $g$ modulo $\{\pm I\}$, as $b$ varies subject
+to the indicated restrictions, is $h$.
+\end{lem}
+\begin{proof}
+With $b=(\lambda-1)^2/\lambda$ one may use any
+$\lambda\ne\pm1$ in the split torus $\Fp^*$ or the nonsplit
+norm-one torus in $\mathbf F_{p^2}^*$ subject to the nonsquare
+condition. In the split case this condition says $\lambda$ is
+a nonsquare in its torus. In the nonsplit case
+$(\lambda-1)^{p-1}=-\lambda^{-1}$, so it says that
+$\lambda$ is a square in that torus. Order two modulo the center
+occurs precisely at trace zero, i.e.\ $b=-2$, available for
+$p\equiv5,7\bmod 8$. For $p\equiv3\bmod 8$ take $b=-1$ for
+projective order three. If $p\equiv1\bmod 8$, a nonsquare of a
+cyclic group of order $p-1$ has order divisible by $2^{v_2(p-1)}$,
+and that order is attained. In the other torus the subgroup of
+squares has odd order $(p+1)/2$. This gives exactly the stated
+minimum.
+\end{proof}
+
+\begin{lem}
+Choose $b$ attaining $h$. On the parity space $R=\epsilon$, the
+multiset of nontrivial eigenvalues of $C$ is inverse-stable
+and has cardinality $d_p$.
+\end{lem}
+\begin{proof}
+Since $g^h=\pm I$, $C^h$ is a scalar times $I$ or $R$. On our
+space it acts by some scalar $\alpha$ and on the other parity by
+$\pm\alpha$. The latter dimension is even, so $\alpha$ to each
+of the two consecutive dimensions is one and $\alpha=1$.
+For $1\le j<h$, neither $g^j$ nor $-g^j$ has a nonzero fixed
+vector. By the action on the basis $U$ we get on the full space
+\[
+                 |\Tr C^j|^2=|\Tr(R C^j)|^2=1 .
+\]
+The trace on either parity therefore has absolute value at
+most one.
+
+Write $m_j$ for the multiplicities of $\exp(2\pi i j/h)$ on our $t$-space. By the cyclic Parseval identity
+\[
+                \sum m_j^2\le(t^2+h-1)/h .
+\]
+Now $h$ divides $(p-1)/2$ or $(p+1)/2$, so $t$ modulo $h$ is
+$0$ or $\pm1$. In the divisible case the bound leaves less
+than one above the minimum $t^2/h$. In either other case the
+bound is exactly the integer minimum (move one from the larger
+to the smaller of any two entries differing by at least two).
+Hence the multiplicities are constant, possibly with a single
+extra or missing copy. The product of the $h$-th roots is a
+sign. By determinant one that exceptional copy, if any, is a
+sign too. This gives inverse stability. The number of nontrivial
+copies is even, and differs from $t(1-1/h)$ by less than one
+since $|m_0-t/h|<1$. This proves the lemma.
+\end{proof}
+
+The triple $(A,C,B^{-1})$ on this space gives finite monodromy
+on $\PP^1-\{0,1,\infty\}$ by its product relation. Its defect
+$d_p$ is positive, as the two end lists differ. Since $t$ is
+odd, $d_p\le t-1$, proving the support bounds by \eqref{eq:geo}.
+For $p\ge11$ we have $d_p<(p-1)/2$ when $\epsilon=-1$. When
+$\epsilon=1$ we have $t/h>2$. Indeed this follows at once for
+$h=2,3$ in this range, and otherwise $p\equiv1\bmod8$ and
+$3\nmid(p+1)$, so $h\le(p-1)/6$. Hence $d_p<t-1=(p-1)/2$
+in this case as well.
+
+\section{Comparison with the Hodge step}
+The centered partial sum has mean zero and discrete derivative
+$\chi$. The Fourier transform of $\chi$ at each nonzero frequency
+has magnitude $\sqrt p$ by multiplicative equivariance and
+Parseval. Thus
+\[
+ H_p\le\frac2{\sqrt p}\sum_{j=1}^{p-1}\frac1{2\sin(\pi j/p)}
+       \le\sqrt p(1+\log p),
+\]
+using $\sin(\pi j/p)\ge 2j/p$ up to $p/2$. For $p\ge4096$
+this is less than $(p-1)/4-1<d_p$, as is seen by dividing
+by $p$ and using monotonicity. For the remaining primes one can
+compute $H_p$ by the following finite prescription.
+\begin{enumerate}
+\item Form the distinct nonzero values $j^2\bmod p$ and start a
+running sum at zero. Store its initial value and the $p-1$ values
+obtained by adding one at a residue and subtracting one elsewhere.
+\item Subtract their arithmetic mean, integral by the weighted
+sum condition. Compare twice the largest absolute value with
+$2\lfloor(t(h-1)+h)/(2h)\rfloor$.
+\end{enumerate}
+The accompanying \texttt{check\_quadratic.py} performs the
+integer check. Among $562$ primes from $5$ to $4095$, equality
+holds exactly at the five indicated primes. It also checks
+the independent Fermat formula for $p<128$ and computes matrix
+orders directly for $p\le101$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:repeat}]
+The weighted sum condition holds since the all-ones list in
+odd length has weight zero modulo $n$, as does each translated
+copy of the jumps on the refined grid. Translate the finite
+system by tensoring with rank-one Kummer systems with exponents
+$i/n$ at zero and take the direct sum. This gives $kd_p$
+in \eqref{eq:geo}. For every unit order the refined-grid walk
+for any one translated copy has the same centered absolute
+maximum as the original walk. Each step is held for $L$ places,
+up to a cyclic shift, a sign and an additive constant which
+disappears on centering. Thus the height is at most $kH_p$,
+with equality since in the identity ordering all $k$ copies
+hold the same centered value at the end of every group of
+$L$ steps. The rank follows by counting the negative jumps.
+\end{proof}
+
+\section{An obstruction for successive reflections}
+A useful version allows cancellations away from the $p$-grid.
+We use $\mu_m$ for the set of $m$-th roots of unity.
+
+\begin{lem}\label{lem:trace}
+Let $U,V$ generate a finite complex matrix group and let
+$\rk(U-V)=1$. Then $\Tr U-\Tr V$ is of one of the following forms.
+\begin{enumerate}
+\item A sum of at most two signed roots of unity.
+\item $\xi z$ with $\xi$ a root of unity and
+$z\in\Q(\mu_{840})$, all of whose conjugates have absolute
+value at most two.
+\end{enumerate}
+In the first case, when two terms are required by the
+imprimitive calculation, the active block has dimension two,
+with a pair of opposite roots on one side and the two terms,
+up to a common sign, on the other.
+\end{lem}
+
+\begin{proof}
+Decompose into irreducible representations of the pair. Just one
+block is active. Every conjugate of the trace difference has
+absolute value at most two. Indeed, after field conjugation one
+can again choose an invariant positive form, and the resulting
+rank-one difference has operator norm at most two. We may work
+over the algebraic numbers by finite group representation theory.
+
+In dimension one the assertion is immediate. In an imprimitive
+irreducible block consider a nontrivial system of permuted
+subspaces of equal dimension $e$. On the blocks $U^{-1}V$
+either acts trivially or acts by one transposition with $e=1$.
+Indeed a cycle of length $a$ costs at least $e(a-1)$ in rank
+since its fixed vectors are determined by one component. If
+trivial, the two block permutations coincide and are transitive,
+so both traces vanish. If a transposition occurs, one permutation
+is a full cycle and the other has two cycles, since together
+they are transitive. Only cycles of length one contribute to
+the trace. Having two such cycles forces degree two, when the
+full cycle contributes opposite eigenvalues.
+
+In primitive degree two the projective image is tetrahedral,
+octahedral or icosahedral by the finite subgroup classification
+in $\PGL_2(\C)$. The eigenvalue ratios of $U,V,U^{-1}V$ then
+have orders dividing $60$. The last matrix has a fixed vector,
+so $\det(V)/\det(U)\in\mu_{60}$. Up to a common scalar all four
+eigenvalues thus lie in $\mu_{120}$.
+
+In the remaining primitive case the spectra on the active block
+are disjoint. Otherwise take $Vy=\lambda y$ for a shared
+eigenvalue. Then $(U-\lambda)y$ is nonzero by irreducibility,
+and spans the image of $U-V$. Hence the proper nonzero image of
+$U-\lambda$ is invariant by both operators, a contradiction.
+We are in the setting of Beukers--Heckman \cite{BH}, with the
+two end operators $U,V$ and reflection $U^{-1}V$. The reflection
+subgroup is irreducible by their Theorem 5.3. If imprimitive,
+their Theorem 5.14 gives spectra, up to common shift, in
+$\mu_{24}$. If primitive, Proposition 5.7 and Table 8.1 (see
+also the proof of Theorem 7.1) give, up to common shift, a
+reflection group defined over a subfield of $\Q(\mu_{840})$.
+Here one uses the \emph{field of definition}, including the
+possibilities with $\sqrt{-7}$ or $\sqrt5$. Individual
+eigenvalues need not be in that field. The common scalar is a
+root of unity since both groups are finite. This proves the
+assertion.
+\end{proof}
+
+\begin{prop}\label{prop:med}
+Suppose a finite system of defect $d$ has exponents of total
+difference $\sum_{j=0}^{p-1}D_j[j/p]$ at its ends, up to common
+translation. If $p\ge11$ is prime and the nonidentity interior
+inertias are reflections, then
+\[
+                   \min_{a\in\R}\sum_j|D_j-a|\le 2d .
+\]
+\end{prop}
+\begin{proof}
+Undo any common translation by a Kummer twist. Multiply the
+zero inertia successively by the interior inertias in a system
+of loops with product relation. The last product is inverse
+infinity inertia, so the trace difference
+$\sum D_j\zeta^j$ telescopes into $d$ terms as in
+Lemma~\ref{lem:trace}.
+
+In a common cyclotomic field apply the normalized relative
+trace to $\Q(\mu_p)$. A root of unity with $p$-part of order
+greater than $p$ has zero projection by averaging over the
+lifts above a fixed residue modulo $p$. Otherwise the projection
+is a rational multiple of one $\zeta^j$ with coefficient of
+absolute value at most one. For $\xi z$ in the second case
+the same argument gives zero or a rational multiple of one
+$\zeta^j$ with coefficient of absolute value at most two.
+Indeed $p\nmid840$, so the averaging outside the $p$-part is
+independent. Thus the projection has a coefficient vector with
+sum of absolute values at most $2d$. The sole rational relation
+among the $p$ roots is their sum, giving the result.
+\end{proof}
+
+For $D_p$ a median is zero, and the left side is $p-1$.
+This finishes the proof of Theorem~\ref{th:main}. The
+obstruction only bounds one way of constructing supports and
+does not give upper bounds on geometric coniveau. In particular
+the discrepancies in the table leave a geometric question open.
+
+\begin{thebibliography}{99}
+\bibitem{BH} F. Beukers and G. Heckman,
+\emph{Monodromy for the hypergeometric function $\prescript{}{n}{F}_{n-1}$},
+Invent. Math. 95 (1989), 325--354.
+\doilink{10.1007/BF01393900}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{W} S. Gurevich, R. Hadani and N. Sochen,
+\emph{The finite harmonic oscillator and its applications to
+sequences, communication and radar}, \arx{0808.1495}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\href{https://web.math.princeton.edu/~nmk/dworkfamilyfinal.pdf}{Author's copy}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note, 30 December
+2026, \texttt{papers/ghc-dwork-support}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\end{document}
