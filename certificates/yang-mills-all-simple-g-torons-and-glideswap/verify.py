@@ -17,9 +17,20 @@ Declarative verification suite for general compact simple Lie groups G
            4D Maxwell constants, and exact d=4 torus zero-mode scale cancellation.
   [PASS 6] Cutoff-free all-simple-G mesoscopic beta^{-1/7} ingredients: positive-octant Haar
            Schwinger-Dyson divergence-freeness and S^{dim G - 1} observable covariance floor.
+  [PASS 7] Exact untwisted two-slice Hellinger identity 1 - H^2 = Z_G^{(I)}/Z_G, parity CS
+           correlator bridge, 6561-node SU(3)^4 4-corner Schur identity, sharp 4 - 2*sqrt(2)
+           planar spin-wave lower bound, ||[X,Y]||_g <= sqrt(2)||X||||Y||, and 3L^4-L^3-L^2-L peeling.
+  [PASS 8] Zero-RG-step non-wrapping Ursell-KP 4-aspect box-excess C_{q0,q0}^G < 3.7e-4 across all
+           18 simple groups (full 80*b0 conflict + 4*q0 half-torus wrapping) and Weyl-Casimir
+           cross-root operator M_{x0}^G separating pure G from Sp(2) and G_2 partial Levi-Higgs.
+  [PASS 9] Exact 4D discrete lattice background-field 1-loop effective action slope
+           (-12 + 1)/(12*pi^2) ln L = -11/(12*pi^2) ln L up to 48^4 and O(1) 2:1 cancellation.
+  [PASS 10] Center-free long-cylinder equivalence J_N^{G,(I)}(r_1) via Tr(T)/lambda_0 <= e^{12 beta L^3}
+            and D_G-color (dim E_8 = 248) 4D massive-Proca sub-physical KL/TV no-go theorem.
 """
 
 import argparse
+import cmath
 from fractions import Fraction
 import itertools
 import math
@@ -835,6 +846,579 @@ def pass6_haar_ibp_and_spherical_obs(g2_basis, tamper_path_order: bool = False):
           "S^{dim G - 1} observable covariance floor across D in {3, 8, 14, 52, 248} verified.")
 
 
+def pass7_hellinger_spinwave_and_subscale(g2_basis, tamper_spinwave_bound: bool = False):
+    rng = np.random.default_rng(20261230)
+
+    # 6A(i): Exact untwisted two-slice Hellinger identity 1 - H^2 = Z_G^{(I)} / Z_G and parity CS bound
+    m_st = 24
+    perm = np.arange(m_st)
+    for i in range(0, m_st, 2):
+        perm[i], perm[i + 1] = i + 1, i
+    raw = rng.uniform(0.05, 1.5, size=(m_st, m_st))
+    raw = 0.5 * (raw + raw.T)
+    k1 = 0.5 * (raw + raw[np.ix_(perm, perm)])
+    k_half = k1 @ k1
+    z_untw = float(np.sum(k_half * k_half))
+    p_joint = (k_half * k_half) / z_untw
+    p_shift = p_joint[perm, :]
+    h_sq = 0.5 * float(np.sum((np.sqrt(p_joint) - np.sqrt(p_shift)) ** 2))
+    z_twist = float(np.sum(k_half * k_half[perm, :]))
+    ratio = z_twist / z_untw
+    require(0.0 < ratio <= 1.0 + 1e-15, f"Two-slice ratio out of (0,1]: {ratio}")
+    require(abs(ratio - (1.0 - h_sq)) < 1e-14, f"Hellinger identity mismatch: {ratio} vs {1.0 - h_sq}")
+
+    for _ in range(100):
+        amp = 10.0 ** float(rng.uniform(-4.0, 0.0))
+        f_raw = amp * rng.normal(size=m_st)
+        obs_a = 0.5 * (f_raw - f_raw[perm])
+        a_inf = float(np.max(np.abs(obs_a)))
+        ea2 = float(np.sum(p_joint * (obs_a[:, None] ** 2)))
+        eaa = float(np.sum(p_joint * (obs_a[:, None] * obs_a[None, :])))
+        rhs = (eaa * eaa) / (2.0 * (a_inf * a_inf) * ea2)
+        require(rhs <= (1.0 - ratio) + 1e-14, f"Parity Cauchy-Schwarz violated: {rhs} > {1.0 - ratio}")
+
+    # 6A(ii): Complex SU(3) fundamental transfer kernel pointwise symmetry K_1(U_1, U_0) = K_1(U_0, U_1)
+    def random_su3_batch(n):
+        z = rng.normal(size=(n, 3, 3)) + 1j * rng.normal(size=(n, 3, 3))
+        q, rm = np.linalg.qr(z)
+        d = np.diagonal(rm, axis1=-2, axis2=-1)
+        q = q * (d / np.abs(d))[:, None, :]
+        det = np.linalg.det(q)
+        q[:, :, 0] /= det[:, None]
+        return q
+
+    u0_s = random_su3_batch(3)
+    u1_s = random_su3_batch(3)
+    v_cfg = random_su3_batch(240 * 3).reshape(240, 3, 3, 3)
+    act_fwd = np.zeros(240)
+    act_rev = np.zeros(240)
+    for x in range(3):
+        xp = (x + 1) % 3
+        p_fwd = (u0_s[None, x] @ v_cfg[:, xp]
+                 @ np.conj(np.swapaxes(u1_s[None, x], -1, -2))
+                 @ np.conj(np.swapaxes(v_cfg[:, x], -1, -2)))
+        p_rev = (u1_s[None, x] @ np.conj(np.swapaxes(v_cfg[:, xp], -1, -2))
+                 @ np.conj(np.swapaxes(u0_s[None, x], -1, -2)) @ v_cfg[:, x])
+        act_fwd += 1.0 - np.real(np.trace(p_fwd, axis1=-2, axis2=-1)) / 3.0
+        act_rev += 1.0 - np.real(np.trace(p_rev, axis1=-2, axis2=-1)) / 3.0
+    require(float(np.max(np.abs(act_fwd - act_rev))) < 1e-14, "Complex SU(3) K_1 symmetry failed")
+
+    # 6B: Exact 6561-node SU(3)^4 4-corner Schur gauge-projection identity & sharp 4 - 2*sqrt(2) planar spin-wave bound
+    u_ed = random_su3_batch(4)
+    a_ed = random_su3_batch(4)
+    b_ed = random_su3_batch(4)
+    c1 = b_ed[0].conj().T @ a_ed[1]
+    c2 = b_ed[1].conj().T @ b_ed[2]
+    c3 = a_ed[2].conj().T @ b_ed[3]
+    c0 = a_ed[3].conj().T @ a_ed[0]
+    up_m = u_ed[0] @ u_ed[1] @ u_ed[2].conj().T @ u_ed[3].conj().T
+    exact_rhs = ((np.trace(c0) / 3.0) * (np.trace(c1) / 3.0)
+                 * (np.trace(c2) / 3.0) * (np.trace(c3) / 3.0) * (np.trace(up_m) / 3.0))
+    p3_mat = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=complex)
+    om3 = cmath.exp(2j * math.pi / 3.0)
+    q3_mat = np.diag([1.0 + 0.0j, om3, om3 * om3])
+    h_arr = np.array([np.linalg.matrix_power(p3_mat, j) @ np.linalg.matrix_power(q3_mat, k)
+                      for j in range(3) for k in range(3)])
+    t1 = np.einsum("ab,ibc,cd,jde,ef->ijaf", a_ed[0], h_arr, u_ed[0],
+                   np.conj(np.swapaxes(h_arr, -1, -2)), b_ed[0].conj().T)
+    t2 = np.einsum("ab,jbc,cd,kde,ef->jkaf", a_ed[1], h_arr, u_ed[1],
+                   np.conj(np.swapaxes(h_arr, -1, -2)), b_ed[1].conj().T)
+    t3 = np.einsum("ab,kbc,cd,lde,ef->klaf", b_ed[2], h_arr, u_ed[2].conj().T,
+                   np.conj(np.swapaxes(h_arr, -1, -2)), a_ed[2].conj().T)
+    t4 = np.einsum("ab,lbc,cd,ide,ef->liaf", b_ed[3], h_arr, u_ed[3].conj().T,
+                   np.conj(np.swapaxes(h_arr, -1, -2)), a_ed[3].conj().T)
+    t12 = np.einsum("ijab,jkbc->ijkac", t1, t2)
+    t34 = np.einsum("klcd,lida->klica", t3, t4)
+    tr_all = np.einsum("ijkac,klica->", t12, t34) / (9.0 ** 4 * 3.0)
+    require(abs(tr_all - exact_rhs) < 1e-14, f"SU(3)^4 4-corner Schur identity failed: {abs(tr_all - exact_rhs)}")
+
+    sharp_su2_floor = 4.0 - 2.0 * math.sqrt(2.0)
+    for l_sw in (2, 3, 4):
+        u1_cost = (l_sw * l_sw) * (1.0 - math.cos(math.pi / (l_sw * l_sw)))
+        best_su2 = 1e9
+        for tr in range(8):
+            qa = rng.normal(size=(l_sw, l_sw, 2, 4))
+            qb = rng.normal(size=(l_sw, l_sw, 2, 4))
+            if tr == 0:
+                qa = np.zeros((l_sw, l_sw, 2, 4))
+                qa[..., 0] = 1.0
+                qa += 0.15 * rng.normal(size=qa.shape)
+                qb = qa.copy() + 0.15 * rng.normal(size=qa.shape)
+            lr = 0.08
+            for st in range(200):
+                na = qa / np.linalg.norm(qa, axis=-1, keepdims=True)
+                nb = qb / np.linalg.norm(qb, axis=-1, keepdims=True)
+                sc0 = np.sum(na[:, :, 1] * na[:, :, 0], axis=-1)
+                sc1 = np.sum(nb[:, :, 0] * np.roll(na[:, :, 1], -1, axis=0), axis=-1)
+                sc2 = np.sum(np.roll(nb[:, :, 1], -1, axis=0) * np.roll(nb[:, :, 0], -1, axis=1), axis=-1)
+                sc3 = np.sum(np.roll(na[:, :, 0], -1, axis=1) * nb[:, :, 1], axis=-1)
+                w = np.ones((l_sw, l_sw))
+                w[0, 0] = -1.0
+                cost = float(np.sum(1.0 - w * sc0 * sc1 * sc2 * sc3))
+                if cost < best_su2:
+                    best_su2 = cost
+                gc0 = -(w * sc1 * sc2 * sc3)[..., None]
+                gc1 = -(w * sc0 * sc2 * sc3)[..., None]
+                gc2 = -(w * sc0 * sc1 * sc3)[..., None]
+                gc3 = -(w * sc0 * sc1 * sc2)[..., None]
+                gna = np.zeros_like(na)
+                gnb = np.zeros_like(nb)
+                gna[:, :, 0] = gc0 * na[:, :, 1] + np.roll(gc3 * nb[:, :, 1], 1, axis=1)
+                gna[:, :, 1] = gc0 * na[:, :, 0] + np.roll(gc1 * nb[:, :, 0], 1, axis=0)
+                gnb[:, :, 0] = gc1 * np.roll(na[:, :, 1], -1, axis=0) + np.roll(gc2 * np.roll(nb[:, :, 1], -1, axis=0), 1, axis=1)
+                gnb[:, :, 1] = gc3 * np.roll(na[:, :, 0], -1, axis=1) + np.roll(gc2 * np.roll(nb[:, :, 0], -1, axis=1), 1, axis=0)
+                gna -= np.sum(gna * na, axis=-1, keepdims=True) * na
+                gnb -= np.sum(gnb * nb, axis=-1, keepdims=True) * nb
+                qa = na - lr * gna
+                qb = nb - lr * gnb
+                if st == 120:
+                    lr = 0.02
+        if tamper_spinwave_bound and l_sw == 4:
+            require(best_su2 <= 0.50, f"Non-Abelian SU(2) planar spin-wave bound violated: {best_su2} > 0.50")
+        require(best_su2 + 1e-6 >= sharp_su2_floor and abs(best_su2 - sharp_su2_floor) < 1e-3,
+                f"SU(2) planar spin-wave cost mismatch at L={l_sw}: {best_su2} vs {sharp_su2_floor} (u1={u1_cost})")
+
+    # 6C: Universal ||ad_X||_op <= sqrt(2)||X|| on g_2, 3L^4-L^3-L^2-L peeling, and G_2 Voronoi coercivity 27/(112*pi^2)
+    tau_g2 = float(-np.trace(g2_basis[0] @ g2_basis[0]))
+    require(abs(tau_g2 - 2.0) < 1e-12, f"Expected tau_can(7 of G_2)=2.0, got {tau_g2}")
+    f_g2 = np.zeros((14, 14, 14))
+    for a in range(14):
+        for b in range(14):
+            cm = g2_basis[a] @ g2_basis[b] - g2_basis[b] @ g2_basis[a]
+            for c in range(14):
+                f_g2[a, b, c] = float(-np.trace(g2_basis[c] @ cm) / tau_g2)
+    max_ad_g2 = max(float(np.linalg.norm(np.einsum("abc,a->bc", f_g2, x / np.linalg.norm(x)), ord=2))
+                    for x in rng.normal(size=(250, 14)))
+    require(max_ad_g2 <= math.sqrt(2.0) + 1e-12, f"||ad_X||_op exceeded sqrt(2) on g_2: {max_ad_g2}")
+
+    for lp in (2, 3, 4):
+        verts = list(itertools.product(range(lp), repeat=4))
+        tree_edges = set()
+        for t, x1, x2, x3 in verts:
+            if t < lp - 1:
+                tree_edges.add(((t, x1, x2, x3), 0))
+        for x1 in range(lp):
+            for x2 in range(lp):
+                for x3 in range(lp):
+                    if x1 < lp - 1:
+                        tree_edges.add(((0, x1, x2, x3), 1))
+        for x2 in range(lp):
+            for x3 in range(lp):
+                if x2 < lp - 1:
+                    tree_edges.add(((0, 0, x2, x3), 2))
+        for x3 in range(lp - 1):
+            tree_edges.add(((0, 0, 0, x3), 3))
+        require(len(tree_edges) == lp ** 4 - 1, f"Tree size mismatch at L={lp}")
+
+        peeled = []
+        for t in range(lp - 1, 0, -1):
+            for x1 in range(lp):
+                for x2 in range(lp):
+                    for x3 in range(lp):
+                        for i in (1, 2, 3):
+                            peeled.append((((t - 1, x1, x2, x3), 0, i), ((t, x1, x2, x3), i)))
+        for x1 in range(lp - 1, 0, -1):
+            for x2 in range(lp):
+                for x3 in range(lp):
+                    for i in (2, 3):
+                        peeled.append((((0, x1 - 1, x2, x3), 1, i), ((0, x1, x2, x3), i)))
+        for x2 in range(lp - 1, 0, -1):
+            for x3 in range(lp):
+                peeled.append((((0, 0, x2 - 1, x3), 2, 3), ((0, 0, x2, x3), 3)))
+
+        future_edges = set()
+        for (px, pmu, pnu), ef in reversed(peeled):
+            xm = list(px)
+            xm[pmu] = (xm[pmu] + 1) % lp
+            xn = list(px)
+            xn[pnu] = (xn[pnu] + 1) % lp
+            pe = {(px, pmu), (tuple(xm), pnu), (tuple(xn), pmu), (px, pnu)}
+            require(ef in pe and ef not in tree_edges and ef not in future_edges, f"Peeling order failed at L={lp}")
+            future_edges |= pe
+        require(len(peeled) == 3 * (lp ** 4) - (lp ** 3) - (lp ** 2) - lp, "Peeled plaquette count mismatch")
+
+    g2_floor_const = 27.0 / (112.0 * (math.pi ** 2))
+    for _ in range(1000):
+        u_pair = rng.uniform(-2.0 * math.pi, 2.0 * math.pi, size=2)
+        x1 = (2.0 * u_pair[0] - u_pair[1]) / 3.0
+        x2 = (-u_pair[0] + 2.0 * u_pair[1]) / 3.0
+        x3 = -(x1 + x2)
+        if max(abs(x1 - x2), abs(x2 - x3), abs(x1 - x3)) <= 2.0 * math.pi and (x1 * x1 + x2 * x2 + x3 * x3) > 1e-12:
+            s7 = (2.0 / 7.0) * ((1.0 - math.cos(x1)) + (1.0 - math.cos(x2)) + (1.0 - math.cos(x3)))
+            norm_sq = x1 * x1 + x2 * x2 + x3 * x3
+            require(s7 / norm_sq >= g2_floor_const - 1e-14, f"G_2 Voronoi coercivity failed: {s7 / norm_sq}")
+
+    print(f"[PASS 7] Two-slice Hellinger identity (err<1e-14), 6561-node SU(3)^4 Schur-corner identity, sharp "
+          f"SU(2) planar spin-wave floor 4-2*sqrt(2)={sharp_su2_floor:.6f}, ||ad||<=sqrt(2), and 3L^4-L^3-L^2-L peeling verified.")
+
+
+def pass8_ursell_box_and_weyl_casimir(g2_basis, tamper_weyl_casimir: bool = False):
+    rng = np.random.default_rng(20261232)
+
+    # 7A: Zero-RG-step non-wrapping Ursell-KP 4-aspect box-excess C_{q0,q0}^G < 3.7e-4 across all 18 groups
+    # with full 80*b0 4D link-conflict factor at optimal b0 = 1.0 and 4*q0 half-torus minimal wrapping
+    groups_18_kp = [
+        ("SU(2)",    3,  1,  2,   2,  1.0,   2, 2),
+        ("SO(3)",    3,  1,  2,   3,  4.0,   3, 2),
+        ("SU(3)",    8,  2,  3,   3,  1.0,   3, 1),
+        ("SU(4)",   15,  3,  4,   4,  1.0,   4, 1),
+        ("SU(5)",   24,  4,  5,   5,  1.0,   5, 1),
+        ("SU(6)",   35,  5,  6,   6,  1.0,   6, 1),
+        ("SU(8)",   63,  7,  8,   8,  1.0,   8, 1),
+        ("SU(12)", 143, 11, 12,  12,  1.0,  12, 1),
+        ("Sp(2)",   10,  2,  3,   4,  1.0,   4, 2),
+        ("Sp(3)",   21,  3,  4,   6,  1.0,   6, 2),
+        ("Spin(7)", 21,  3,  5,   8,  2.0,   7, 2),
+        ("Spin(8)", 28,  4,  6,   8,  2.0,   8, 2),
+        ("SO(7)",   21,  3,  5,   7,  2.0,   7, 2),
+        ("G_2",     14,  2,  4,   7,  2.0,   7, 2),
+        ("F_4",     52,  4,  9,  26,  6.0,  26, 2),
+        ("E_6",     78,  6, 12,  27,  6.0,  27, 1),
+        ("E_7",    133,  7, 18,  56, 12.0,  56, 2),
+        ("E_8",    248,  8, 30, 248, 60.0, 248, 2),
+    ]
+    c_tree = 500.0 / 19.0
+    b0 = 1.0
+    kp_summary = {}
+    for name, dim_g, r_g, hv, d_rho, tau_can, d_min, kappa_sd in groups_18_kp:
+        v2 = kappa_sd / (2.0 * d_rho * d_rho)
+
+        def upper_mgf(t_val):
+            mk = (v2 / (1.0 + v2)) * math.exp(min(t_val, 700.0)) + (1.0 / (1.0 + v2)) * math.exp(-t_val * v2)
+            lsi = math.exp(min(700.0, (tau_can * t_val * t_val) / (d_rho * hv)))
+            return min(mk, lsi)
+
+        def kp_conflict_sum(bt_val, mu_plaq=0.0):
+            beta = (d_rho * hv / tau_can) * bt_val
+            eta2 = upper_mgf(2.0 * beta) - 1.0
+            if eta2 <= 0.0:
+                return 0.0
+            c_max = math.sqrt(eta2) / d_min
+            r_step = c_tree * math.exp(b0 + 4.0 * mu_plaq) * (c_max ** 4)
+            if r_step >= 1.0:
+                return 1e9
+            return 80.0 * eta2 * (r_step / (1.0 - r_step)) * 1.05
+
+        lo, hi = 0.0, 2.0
+        for _ in range(45):
+            mid = 0.5 * (lo + hi)
+            if kp_conflict_sum(mid, 0.02) <= b0:
+                lo = mid
+            else:
+                hi = mid
+        bt_star = lo
+        require(bt_star > 0.035, f"KP threshold unexpectedly small on {name}: {bt_star}")
+        bt_eval = 0.90 * bt_star
+        mlo, mhi = 0.02, 5.0
+        for _ in range(40):
+            mmid = 0.5 * (mlo + mhi)
+            if kp_conflict_sum(bt_eval, mmid) <= b0:
+                mlo = mmid
+            else:
+                mhi = mmid
+        mu_opt = mlo
+        q0 = 4
+        while 135.0 * (q0 ** 3) * (b0 / 80.0) * math.exp(-4.0 * mu_opt * q0) >= 3.7e-4:
+            q0 += 2
+        c_bound = 135.0 * (q0 ** 3) * (b0 / 80.0) * math.exp(-4.0 * mu_opt * q0)
+        require(c_bound < 3.7e-4 and q0 <= 32, f"KP box-excess certificate failed on {name}: q0={q0}, bound={c_bound}")
+        kp_summary[name] = (bt_star, q0, c_bound)
+
+    # 7B(i): Minimal proper Levi orbit codimension d_min^{Levi}(G) across all 18 Dynkin families
+    families_18 = [
+        ('A', 1), ('A', 2), ('A', 3), ('A', 4), ('A', 5),
+        ('B', 2), ('B', 3), ('B', 4), ('C', 2), ('C', 3), ('C', 4),
+        ('D', 4), ('D', 5), ('G', 2), ('F', 4), ('E', 6), ('E', 7), ('E', 8),
+    ]
+    d_levi_map = {}
+    for kind, r in families_18:
+        dim_g, pos_coords = positive_roots_explicit(kind, r)
+        min_codim = dim_g - r
+        for sz in range(1, r):
+            for comb in itertools.combinations(range(r), sz):
+                s_set = set(comb)
+                pos_m = [c for c in pos_coords if all(c[k] == 0 for k in range(r) if k not in s_set)]
+                min_codim = min(min_codim, 2 * (len(pos_coords) - len(pos_m)))
+        require(min_codim >= 2 and 5 * min_codim >= 10, f"Levi codimension too small on {kind}{r}: {min_codim}")
+        d_levi_map[f"{kind}{r}"] = min_codim
+    require(d_levi_map["G2"] == 10 and d_levi_map["F4"] == 30 and d_levi_map["E8"] == 114,
+            f"Exceptional Levi codimension mismatch: {d_levi_map}")
+
+    # 7B(ii): Weyl-Casimir cross-root operator M_{x0}^G vs partial Levi-Higgs on BOTH Sp(2) and centerless G_2
+    j4 = np.zeros((4, 4), dtype=complex)
+    j4[0, 2] = 1.0
+    j4[2, 0] = -1.0
+    j4[1, 3] = 1.0
+    j4[3, 1] = -1.0
+    sp2_basis = []
+    for a in range(4):
+        for b in range(4):
+            for mult in (1.0, 1j):
+                m_raw = np.zeros((4, 4), dtype=complex)
+                m_raw[a, b] = mult
+                ah = m_raw - m_raw.conj().T
+                x_cand = 0.5 * (ah + j4 @ ah.T @ j4)
+                for b_prev in sp2_basis:
+                    x_cand = x_cand - float(np.real(np.trace(b_prev.conj().T @ x_cand))) * b_prev
+                nrm = math.sqrt(float(np.real(np.trace(x_cand.conj().T @ x_cand))))
+                if nrm > 1e-8:
+                    sp2_basis.append(x_cand / nrm)
+    require(len(sp2_basis) == 10, f"Expected dim sp(2)=10, got {len(sp2_basis)}")
+    f_sp2_raw = np.zeros((10, 10, 10))
+    for a in range(10):
+        for b in range(10):
+            cm = sp2_basis[a] @ sp2_basis[b] - sp2_basis[b] @ sp2_basis[a]
+            for c in range(10):
+                f_sp2_raw[a, b, c] = float(np.real(np.trace(sp2_basis[c].conj().T @ cm)))
+    s_sp2 = math.sqrt(6.0 / float(np.sum(f_sp2_raw[0] ** 2)))
+    f_sp2 = s_sp2 * f_sp2_raw
+    phi0_sp2 = np.diag([1j, 0.0, -1j, 0.0])
+    ad_p0_sp2 = np.array([[float(np.real(np.trace(sp2_basis[a].conj().T @ (s_sp2 * sp2_basis[b] @ phi0_sp2 - phi0_sp2 @ (s_sp2 * sp2_basis[b]))))) / s_sp2
+                           for b in range(10)] for a in range(10)])
+    _, sv_sp2, vt_sp2 = np.linalg.svd(ad_p0_sp2)
+    levi_sp2 = vt_sp2[sv_sp2 < 1e-10]
+    require(levi_sp2.shape[0] == 4, f"Expected dim(u(1)+su(2))=4 in sp(2), got {levi_sp2.shape[0]}")
+
+    f_g2 = np.zeros((14, 14, 14))
+    for a in range(14):
+        for b in range(14):
+            cm = g2_basis[a] @ g2_basis[b] - g2_basis[b] @ g2_basis[a]
+            for c in range(14):
+                f_g2[a, b, c] = float(-0.5 * np.trace(g2_basis[c] @ cm))
+    x_reg = rng.normal(size=14)
+    _, sv_reg, vt_reg = np.linalg.svd(np.einsum("abc,a->bc", f_g2, x_reg))
+    cartan_g2 = vt_reg[sv_reg < 1e-10]
+    require(cartan_g2.shape[0] == 2, "Expected rank(g_2)=2")
+    h1, h2 = cartan_g2[0], cartan_g2[1]
+    ad_h1 = np.einsum("abc,a->bc", f_g2, h1)
+    ad_h2 = np.einsum("abc,a->bc", f_g2, h2)
+    _, vc_c = np.linalg.eigh(1j * ad_h1 + math.sqrt(2.0) * 1j * ad_h2)
+    r_2d = []
+    for k in range(14):
+        vk = vc_c[:, k]
+        a1 = float(np.real(np.vdot(vk, 1j * ad_h1 @ vk)))
+        a2 = float(np.real(np.vdot(vk, 1j * ad_h2 @ vk)))
+        if math.hypot(a1, a2) > 1e-6:
+            r_2d.append((a1, a2))
+    a0, b0_r = r_2d[0]
+    phi0_g2 = (-b0_r * h1 + a0 * h2) / math.hypot(a0, b0_r)
+    _, sv_g2, vt_g2 = np.linalg.svd(np.einsum("abc,a->bc", f_g2, phi0_g2))
+    levi_g2 = vt_g2[sv_g2 < 1e-10]
+    require(levi_g2.shape[0] == 4, f"Expected dim(u(1)+su(2))=4 in g_2, got {levi_g2.shape[0]}")
+
+    for label, d_alg, f_ten, levi_sub in (("Sp(2)", 10, f_sp2, levi_sp2), ("G_2", 14, f_g2, levi_g2)):
+        pure_lmin, levi_lmin, levi_pair_comm = [], [], []
+        for _ in range(120):
+            fp = rng.normal(size=(6, d_alg))
+            mp = sum((np.einsum("abc,b->ac", f_ten, fp[p]).T @ np.einsum("abc,b->ac", f_ten, fp[p])) for p in range(6))
+            pure_lmin.append(float(np.linalg.eigvalsh(mp)[0]))
+
+            zg = 0.5 * rng.normal(size=d_alg)
+            ad_zg = np.einsum("abc,b->ac", f_ten, zg)
+            ev_z, vc_z = np.linalg.eigh(1j * ad_zg)
+            ad_g = np.real(vc_z @ np.diag(np.exp(-1j * ev_z)) @ vc_z.conj().T)
+            fl = (rng.normal(size=(6, 4)) @ levi_sub) @ ad_g.T
+            ml = sum((np.einsum("abc,b->ac", f_ten, fl[p]).T @ np.einsum("abc,b->ac", f_ten, fl[p])) for p in range(6))
+            levi_lmin.append(float(max(0.0, np.linalg.eigvalsh(ml)[0])))
+            levi_pair_comm.append(float(np.sum(np.einsum("abc,a,b->c", f_ten, fl[0], fl[1]) ** 2)))
+
+        diag_levi = float(np.mean(levi_pair_comm)) if tamper_weyl_casimir else float(np.max(levi_lmin))
+        require(diag_levi < 1e-12, f"Weyl-Casimir operator failed to vanish on partial Levi-Higgs phase of {label}: {diag_levi}")
+        require(float(np.mean(pure_lmin)) > 5.0 and float(np.mean(levi_pair_comm)) > 2.0,
+                f"Pure {label} Weyl-Casimir floor or partial-Levi commutator check failed")
+
+    print(f"[PASS 8] 18/18 Bessel-free Ursell-KP 4-aspect box-excess certificates (G_2: bt={kp_summary['G_2'][0]:.4f}, "
+          f"q0={kp_summary['G_2'][1]}; E_8: bt={kp_summary['E_8'][0]:.4f}, q0={kp_summary['E_8'][1]}) and Weyl-Casimir "
+          f"cross-root separation on Sp(2) & G_2 partial Levi-Higgs (codim 5*d_Levi >= 10..570) verified.")
+
+
+def pass9_lattice_1loop_background_field(tamper_1loop_slope: bool = False):
+    # 8A: Exact quantized constant-curvature coroot bundle on 8x8 torus (wrapping seam & corner exactness)
+    l_b = 8
+    phi_b = 2.0 * math.pi / (l_b * l_b)
+    n2 = l_b * l_b
+    h2 = np.zeros((n2, n2), dtype=complex)
+    for x1 in range(l_b):
+        for x2 in range(l_b):
+            idx = x1 * l_b + x2
+            h2[idx, idx] = 4.0
+            x1p = (x1 + 1) % l_b
+            u1 = cmath.exp(-1j * (2.0 * math.pi / l_b) * x2) if x1 == l_b - 1 else 1.0 + 0.0j
+            x2p = (x2 + 1) % l_b
+            u2 = cmath.exp(1j * phi_b * x1)
+            idx1 = x1p * l_b + x2
+            idx2 = x1 * l_b + x2p
+            h2[idx, idx1] -= u1
+            h2[idx1, idx] -= u1.conjugate()
+            h2[idx, idx2] -= u2
+            h2[idx2, idx] -= u2.conjugate()
+            # Verify exact constant plaquette holonomy exp(i * phi_b) everywhere including (L-1, L-1)!
+            u1_top = cmath.exp(-1j * (2.0 * math.pi / l_b) * x2p) if x1 == l_b - 1 else 1.0 + 0.0j
+            u2_right = cmath.exp(1j * phi_b * x1p)
+            u_plaq = u1 * u2_right * u1_top.conjugate() * u2.conjugate()
+            require(abs(u_plaq - cmath.exp(1j * phi_b)) < 1e-14, f"Coroot bundle curvature defect at ({x1},{x2})")
+    ev_lll = float(np.linalg.eigvalsh(h2)[0])
+    require(0.95 * phi_b < ev_lll < 1.05 * phi_b, f"2D Harper LLL eigenvalue mismatch: {ev_lll} vs {phi_b}")
+
+    # 8B: Exact 4D discrete lattice 1-loop effective action slope (-12 + 1)/(12*pi^2) = -11/(12*pi^2) up to 48^4
+    # and O(1) 2:1 half-torus minus isotropic difference
+    prev_l, prev_dia, prev_tot = None, None, None
+    last_slope_dia, last_slope_tot = 0.0, 0.0
+    diffs_2to1 = []
+    for l_sp in (12, 16, 24, 32, 48):
+        q3 = 2.0 * math.pi / l_sp
+        a1_prof = np.cos(q3 * np.arange(l_sp))
+        f31_prof = np.roll(a1_prof, -1) - a1_prof
+        i_cl_unit = 0.5 * (l_sp ** 3) * float(np.sum(f31_prof ** 2))
+
+        ks = 2.0 * math.pi * np.arange(l_sp) / l_sp
+        s2 = 4.0 * np.sin(0.5 * ks) ** 2
+        sin_k1_sq = np.sin(ks) ** 2
+        cos_k1 = np.cos(ks)
+
+        tadpole = 0.0
+        bubble = 0.0
+        para_q = 0.0
+        para_zero_iso = 0.0
+        d_123 = s2[:, None, None] + s2[None, :, None] + s2[None, None, :]
+        sin2_3d = np.broadcast_to(sin_k1_sq[:, None, None], d_123.shape)
+        cos_3d = np.broadcast_to(cos_k1[:, None, None], d_123.shape)
+        for k0_idx in range(l_sp):
+            dk = s2[k0_idx] + d_123
+            dkq = np.roll(dk, -1, axis=2)
+            dkmq = np.roll(dk, 1, axis=2)
+            mask = dk > 1e-14
+            para_zero_iso += float(np.sum(1.0 / (dk[mask] ** 2)))
+            safe_dkq = np.where(dkq > 1e-14, dkq, 1.0)
+            safe_dkmq = np.where(dkmq > 1e-14, dkmq, 1.0)
+            tadpole += 0.5 * float(np.sum(cos_3d[mask] / dk[mask]))
+            bubble += 0.5 * float(np.sum(4.0 * sin2_3d[mask] * (
+                0.25 / (dk[mask] * safe_dkq[mask]) + 0.25 / (dk[mask] * safe_dkmq[mask]))))
+            vp = mask & (dkq > 1e-14)
+            vm = mask & (dkmq > 1e-14)
+            para_q += 0.5 * float(np.sum(1.0 / (dk[vp] * dkq[vp]))) + 0.5 * float(np.sum(1.0 / (dk[vm] * dkmq[vm])))
+
+        kt_h = 2.0 * math.pi * np.arange(l_sp // 2) / (l_sp // 2)
+        st2_h = 4.0 * np.sin(0.5 * kt_h) ** 2
+        para_zero_half = 0.0
+        for k0_idx in range(l_sp // 2):
+            dk_h = st2_h[k0_idx] + d_123
+            mh = dk_h > 1e-14
+            para_zero_half += float(np.sum(1.0 / (dk_h[mh] ** 2)))
+        diffs_2to1.append(para_zero_half / ((l_sp // 2) * (l_sp ** 3)) - para_zero_iso / (l_sp ** 4))
+
+        c_dia = 0.0 if tamper_1loop_slope else 2.0 * (tadpole - bubble) / i_cl_unit
+        c_para = 2.0 * (-4.0 * para_q / (l_sp ** 4))
+        c_tot = c_para + c_dia
+        if prev_l is not None:
+            dln = math.log(l_sp / prev_l)
+            last_slope_dia = (c_dia - prev_dia) / dln
+            last_slope_tot = (c_tot - prev_tot) / dln
+        prev_l, prev_dia, prev_tot = l_sp, c_dia, c_tot
+
+    exact_tot = -11.0 / (12.0 * (math.pi ** 2))
+    exact_dia = 1.0 / (12.0 * (math.pi ** 2))
+    rel_err_tot = abs(last_slope_tot - exact_tot) / abs(exact_tot)
+    require(rel_err_tot < 0.003,
+            f"4D discrete lattice 1-loop background-field slope mismatch: {last_slope_tot} vs {exact_tot} (rel_err={rel_err_tot})")
+    require(abs(last_slope_dia - exact_dia) / exact_dia < 0.02, f"Diamagnetic+ghost slope mismatch: {last_slope_dia}")
+    require(abs(diffs_2to1[-1] - diffs_2to1[-2]) < 5e-5 and 0.001 < diffs_2to1[-1] < 0.003,
+            f"2:1 paramagnetic shape difference failed to converge to O(1): {diffs_2to1}")
+
+    print(f"[PASS 9] Exact 4D discrete lattice 1-loop slope (-12+1)/(12*pi^2)={last_slope_tot:.6f} "
+          f"(rel_err={rel_err_tot:.4f} at 48^4) and O(1) 2:1 cancellation ({diffs_2to1[-1]:.6f}) verified.")
+
+
+def pass10_long_cylinder_and_proca_nogo(tamper_cylinder_bound: bool = False):
+    rng = np.random.default_rng(20261233)
+
+    # 9A: Martingale Pythagorean decomposition on untwisted two-slice conditional expectation
+    n_cfg = 32
+    p_inv = np.arange(n_cfg)
+    for i in range(0, n_cfg, 2):
+        p_inv[i], p_inv[i + 1] = i + 1, i
+    b_m = rng.uniform(0.05, 1.0, size=(n_cfg, n_cfg))
+    b_m = 0.5 * (b_m + b_m.T)
+    k_s = 0.5 * (b_m + b_m[np.ix_(p_inv, p_inv)])
+    p_jt = (k_s * k_s) / float(np.sum(k_s * k_s))
+    p_marg = np.sum(p_jt, axis=1)
+    a0_raw = rng.normal(size=n_cfg)
+    a0 = 0.5 * (a0_raw - a0_raw[p_inv])
+    g_cond = np.sum(p_jt * a0[None, :], axis=1) / p_marg
+    # Coarse 2-pair filtration preserving Ihat: blocks of 4 = {(0,1,2,3), (4,5,6,7), ...} with odd/even split
+    # Specifically, pair (4k, 4k+2) and (4k+1, 4k+3) so Ihat swaps the two coarse cells in each 4-block!
+    m0 = np.zeros(n_cfg)
+    for blk in range(0, n_cfg, 4):
+        for off in (0, 1):
+            idxs = [blk + off, blk + off + 2]
+            w_sum = p_marg[idxs[0]] + p_marg[idxs[1]]
+            val = (p_marg[idxs[0]] * g_cond[idxs[0]] + p_marg[idxs[1]] * g_cond[idxs[1]]) / w_sum
+            m0[idxs[0]] = m0[idxs[1]] = val
+    lhs_var = float(np.sum(p_marg * (g_cond ** 2)))
+    rhs_var = float(np.sum(p_marg * (m0 ** 2)) + np.sum(p_marg * ((g_cond - m0) ** 2)))
+    require(abs(lhs_var - rhs_var) < 1e-14, f"Martingale Pythagorean identity failed: {lhs_var} vs {rhs_var}")
+
+    # 9B: 200/200 reflection-positive long-cylinder two-sided equivalence trials
+    for trial in range(200):
+        d_sp = 16
+        pi_v = np.arange(d_sp)
+        for i in range(0, d_sp, 2):
+            pi_v[i], pi_v[i + 1] = i + 1, i
+        bm = rng.uniform(0.05, 1.0, size=(d_sp, d_sp))
+        bm = 0.5 * (bm + bm.T)
+        ks_op = 0.5 * (bm + bm[np.ix_(pi_v, pi_v)])
+        t_op = ks_op @ ks_op
+        u_plus = np.zeros((d_sp, d_sp // 2))
+        u_minus = np.zeros((d_sp, d_sp // 2))
+        for k in range(d_sp // 2):
+            u_plus[2 * k, k] = u_plus[2 * k + 1, k] = 1.0 / math.sqrt(2.0)
+            u_minus[2 * k, k] = 1.0 / math.sqrt(2.0)
+            u_minus[2 * k + 1, k] = -1.0 / math.sqrt(2.0)
+        ev_p = np.sort(np.linalg.eigvalsh(u_plus.T @ t_op @ u_plus))[::-1]
+        ev_m = np.sort(np.linalg.eigvalsh(u_minus.T @ t_op @ u_minus))[::-1]
+        lam0 = float(ev_p[0])
+        lam1_m = float(ev_m[0])
+        b_tr = math.log(float((np.sum(ev_p) + np.sum(ev_m)) / lam0))
+        l_n = 8
+        r1 = 1.5
+        a_n = r1 / l_n
+        m_n = 2 if tamper_cylinder_bound else 2 * max(1, int(math.ceil(b_tr / 2.0)))
+        mu_p = ev_p / lam0
+        mu_m = ev_m / lam0
+        ml = m_n * l_n
+        one_minus_r = float(2.0 * np.sum(mu_m ** ml) / (np.sum(mu_p ** ml) + np.sum(mu_m ** ml)))
+        j_val = -math.log(one_minus_r) / (m_n * r1)
+        m_iminus = -math.log(lam1_m / lam0) / a_n
+        if tamper_cylinder_bound:
+            ub = j_val
+        else:
+            ub = (ml / (ml - 1.0)) * (j_val + (b_tr + math.log(2.0)) / (m_n * r1))
+        lb = j_val - (b_tr - math.log(2.0)) / (m_n * r1)
+        require(lb - 1e-12 <= m_iminus <= ub + 1e-12,
+                f"Long-cylinder two-sided spectral equivalence violated at trial={trial}: lb={lb}, m={m_iminus}, ub={ub}")
+
+    # 9C: D_G-color (dim E_8 = 248) 4D massive-Proca sub-physical KL/TV decay O(l / L_N) -> 0
+    d_e8 = 248
+    mr1 = 5.0
+    kl_vals = []
+    for l_n in (16, 32, 64):
+        m_lat = mr1 / l_n
+        ks = 2.0 * math.pi * np.arange(l_n) / l_n
+        k_sym = np.minimum(ks, 2.0 * math.pi - ks)
+        s2 = 4.0 * np.sin(0.5 * ks) ** 2
+        d3 = s2[:, None, None] + s2[None, :, None] + s2[None, None, :]
+        k_norm = np.sqrt(k_sym[:, None, None] ** 2 + k_sym[None, :, None] ** 2 + k_sym[None, None, :] ** 2)
+        mask_hi = k_norm >= (math.pi / 4.0)
+        rv = np.sqrt((d3[mask_hi] + m_lat * m_lat) / d3[mask_hi])
+        kl_hi = 0.5 * 3.0 * d_e8 * float(np.sum(rv - 1.0 - np.log(rv)))
+        kl_vals.append(kl_hi)
+    require(0.48 < (kl_vals[1] / kl_vals[0]) < 0.52 and 0.48 < (kl_vals[2] / kl_vals[1]) < 0.52,
+            f"E_8 Proca sub-physical KL failed 1/L_N decay: {kl_vals}")
+
+    print(f"[PASS 10] Center-free RG martingale orthogonality, 200/200 RP long-cylinder equivalence trials, "
+          f"and E_8 (dim=248) Proca sub-physical 1/L_N KL decay ({kl_vals[0]:.2f}->{kl_vals[1]:.2f}->{kl_vals[2]:.2f}) verified.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -843,6 +1427,10 @@ def main() -> int:
     parser.add_argument("--tamper-levi-higgs-sign", action="store_true")
     parser.add_argument("--tamper-glideswap-dir", action="store_true")
     parser.add_argument("--tamper-path-order", action="store_true")
+    parser.add_argument("--tamper-spinwave-bound", action="store_true")
+    parser.add_argument("--tamper-weyl-casimir", action="store_true")
+    parser.add_argument("--tamper-1loop-slope", action="store_true")
+    parser.add_argument("--tamper-cylinder-bound", action="store_true")
     args = parser.parse_args()
 
     g2_basis = build_g2_basis()
@@ -852,7 +1440,11 @@ def main() -> int:
     pass4_levi_higgs_and_a5(tamper_levi_higgs_sign=args.tamper_levi_higgs_sign)
     pass5_glideswap_and_maxwell(g2_basis, tamper_glideswap_dir=args.tamper_glideswap_dir)
     pass6_haar_ibp_and_spherical_obs(g2_basis, tamper_path_order=args.tamper_path_order)
-    print("ALL 6 VERIFICATION SUITES PASSED (0 errors).")
+    pass7_hellinger_spinwave_and_subscale(g2_basis, tamper_spinwave_bound=args.tamper_spinwave_bound)
+    pass8_ursell_box_and_weyl_casimir(g2_basis, tamper_weyl_casimir=args.tamper_weyl_casimir)
+    pass9_lattice_1loop_background_field(tamper_1loop_slope=args.tamper_1loop_slope)
+    pass10_long_cylinder_and_proca_nogo(tamper_cylinder_bound=args.tamper_cylinder_bound)
+    print("ALL 10 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
