@@ -91,7 +91,9 @@ theorem actualRegulatedHalfPairing_eq (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM
   unfold actualRegulatedHalfPairing
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun z ↦ by
-    rw [he,Finset.mul_sum]
+    dsimp only
+    rw [he (A (periodicLinks e₀ (positiveHalfExtension α M hL hM z.1+h)))
+      (A (periodicLinks e₀ (positiveHalfExtension α M hL hM z.2+k))),Finset.mul_sum]
     congr 1
     refine Finset.sum_congr rfl fun t _ ↦ ?_
     unfold f g halfTupleAmplitude
