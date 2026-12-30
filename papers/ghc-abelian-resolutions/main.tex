@@ -1,0 +1,1064 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Coniveau on projective crepant resolutions of abelian quotients},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Coniveau on abelian quotients}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\Ga}{G_{m,N}}
+\newcommand{\age}{\operatorname{age}}
+\newcommand{\Boxo}{\operatorname{Box}^{\circ}}
+\newcommand{\Boxc}{\operatorname{Box}}
+\newcommand{\LLef}{\mathbb L}
+\newcommand{\mt}{\mathfrak h}
+\newcommand{\CHrel}{\operatorname{Corr}}
+\newcommand{\NLat}{\mathsf N}
+\newcommand{\On}{\mathcal O}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Coniveau on projective crepant\\[4pt]resolutions of abelian quotients}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We give a relative correspondence argument for an additive
+McKay formula in rational Chow motives for projective crepant
+resolutions of finite abelian quotients. It splits both
+geometric and Hodge coniveau, including after multiplication
+by a smooth projective variety. In the absence of reflections
+the sources are the invariant parts of the fixed loci shifted
+by age. More generally one removes the coordinate reflections
+in the normal representation of each stabilizer. The proof
+uses the ranks of local toric intersection forms, triangular
+composition over the coarse space, and localization on Chow
+groups of fibers. It does not require a semismall map. We
+apply this to the corrected generalized Hodge conjecture
+for quotients of diagonal complete intersections.
+\end{abstract}
+
+\section{Coniveau and the fixed loci}
+Let $W$ be a connected smooth projective variety of dimension
+$d$ over $\C$, let $H$ be a finite abelian group acting
+faithfully on $W$, and set $Y=W/H$. Suppose that there is
+a projective crepant resolution $f:Z\to Y$. Thus $Z$ is
+smooth, the map is birational and $K_Z=f^*K_Y$ in the
+discrepancy formula. We use rational coefficients for cycles
+and for singular cohomology.
+
+Write $M^c H^j$ for the largest rational Hodge substructure
+whose two Hodge indices are at least $c$. Write $N^c H^j$
+for classes supported on an algebraic subset of codimension
+at least $c$, or equivalently classes zero off such a subset.
+For a nonpositive index take the whole group, and use zero
+for cohomology outside the degree range. The conjecture of
+Grothendieck \cite{Gro} is $M^c=N^c$ for all $j,c$ on
+smooth complex projective varieties. We will split the two
+filtrations by the same algebraic correspondences.
+
+First suppose the action is free in codimension one. On
+a connected component $D$ of $W^g$ write the eigenvalues
+of $g$ on the normal bundle as $\exp(2\pi i\theta_i)$,
+$0<\theta_i<1$. Put $a=\age_D(g)=\sum_i\theta_i$ and
+write $W^g_a$ for the union of components with this value.
+It is smooth, possibly disconnected, and $H$-stable.
+For $g=1$ take $a=0$. Write $\mt$ for the rational Chow
+motive and $\LLef$ for the Lefschetz motive, realized
+by $\Q(-1)$ in degree two. A superscript $H$ means the
+summand of the averaging projector.
+
+\begin{thm}\label{th:free}
+If the action is free in codimension one, the ages are
+integers and there are mutually inverse algebraic
+correspondences giving an isomorphism
+\begin{equation}\label{eq:free}
+ \mt(Z)\simeq
+ \bigoplus_{g\in H}\ \bigoplus_a
+        \mt(W^g_a)^H\otimes\LLef^{\otimes a}.
+\end{equation}
+The cycles can be taken over $Y$. For any smooth projective
+$T$, let $H$ act trivially on $T$. For either
+$F=M$ or $F=N$ one has, by the same correspondence,
+\begin{equation}\label{eq:filtered}
+ F^c H^j(Z\times T)\simeq
+ \bigoplus_{g,a}
+ \big(F^{c-a} H^{j-2a}(W^g_a\times T)\big)^H(-a).
+\end{equation}
+Thus the corrected conjecture on $Z\times T$ in all degrees
+and steps is equivalent to equality on the indicated
+invariant parts, with the filtrations inherited from the
+smooth varieties $W^g_a\times T$.
+\end{thm}
+
+There is a version allowing reflections in
+Theorem~\ref{th:general}. The isomorphism is additive.
+There is no assertion about the product on the orbifold
+motive or about integral coefficients. Nor do we claim
+that the fixed components satisfy the generalized Hodge
+conjecture in general.
+
+\subsection{Background and strategy}
+The age terms in the McKay correspondence have a long
+history. See Denef--Loeser \cite[Sections 4--5]{DL}
+for a motivic integration formulation and Fu--Tian--Vial
+\cite[Section 2]{FTV} for the fixed-locus description of
+the orbifold Chow motive. Fu--Tian \cite[Theorem 1.2]{FT}
+prove a multiplicative result for orbifold surfaces with
+isolated stacky points, with complex coefficients.
+For semismall maps de Cataldo--Migliorini
+\cite[Theorems 4.0.4 and 5.0.2]{DM} use intersection
+forms to produce isomorphisms of Chow motives. A crepant
+resolution here need not be semismall. We use cycles of
+several dimensions on the same fiber and a triangular
+matrix of relative Chow correspondences.
+
+The required local ranks for a simplicial toric base come
+from de Cataldo--Migliorini--Musta\c t\u a
+\cite[Theorems 5.1 and 6.1]{DMM}. For the toric nature of
+relative minimal models in the abelian linear case compare
+Yamagishi \cite[Section 3.3]{Yam}. We give the local argument
+needed along a fixed component, keeping track of the
+residual action on cycles. For the passage from a split
+injection to an isomorphism, the key is to act on Chow
+groups over arbitrary test schemes over $Y$. A remaining
+idempotent zero on geometric fibers vanishes by localization.
+This avoids any cancellation hypothesis for motives.
+
+\section{A criterion over a common base}\label{sec:criterion}
+We work with smooth projective varieties, possibly
+disconnected of pure dimension, with maps to the same
+projective variety $Y$. For $U,V$ of dimensions $u,v$ put
+\[
+   \CHrel_Y^a(U,V)=\CH_{v-a}(U\times_Y V)_\Q .
+\]
+For composition take exterior product, refined Gysin along
+the diagonal of the middle smooth variety, and proper
+pushforward forgetting the middle point. This is the
+usual composition with support in the fiber product.
+The diagonal is an identity. Forgetting supports gives
+the ordinary correspondence of cohomological shift $2a$.
+
+For any test scheme $C\to Y$ of finite type an element
+$A\in\CHrel_Y^a(U,V)$ acts on
+\begin{equation}\label{eq:action}
+       \CH_i(C\times_Y U)_\Q
+         \longrightarrow
+       \CH_{i+v-u-a}(C\times_Y V)_\Q.
+\end{equation}
+Use the same formula with the diagonal of $U$. These actions
+respect composition and commute with proper pushforward and
+open restriction in $C$. Indeed the two iterated actions
+use the Gysin maps for the two diagonals on separate pairs
+of factors, which commute, and proper pushforward can be
+performed after both intersections. These are the refined
+Gysin compatibilities of \cite[Sections 6.2--6.6]{Ful}.
+No regularity of $Y$ or $C$ is needed. By direct limits
+over opens this gives actions on generic fibers with the
+same changes of dimension, and on their base changes by
+finite and then algebraic field extensions. In taking
+the limit over an integral scheme, subtract its dimension
+on both sides of \eqref{eq:action}.
+
+\begin{lem}\label{lem:nil}
+Let $E\in\CHrel_Y^0(Z,Z)$ be an idempotent acting by zero
+on Chow groups of all geometric fibers of $Z\to Y$, including
+over nonclosed points and after extension to algebraically
+closed fields. Then $E=0$.
+\end{lem}
+\begin{proof}
+The assertion about actions holds over the function field
+of every integral test scheme $C$. In fact passage to an
+algebraic closure is injective on rational Chow groups,
+by finite descent of a rational equivalence and the degree
+formula. For a reducible test scheme it suffices to consider
+the reduced irreducible components, since cycle pushforwards
+from them are jointly surjective.
+
+For integral $C$, the class $E_*\alpha$ for any class
+$\alpha$ over $C$ vanishes over the generic point. It
+therefore vanishes over a dense open and comes by
+localization from a proper closed subset of $C$. By
+induction on dimension and compatibility with proper
+pushforward, $E_*^2\alpha=0$. As $E$ is an idempotent this
+gives $E_*\alpha=0$. Finally take $C=Z$ and the class of
+the diagonal in $Z\times_Y Z$. Its image is $E$.
+\end{proof}
+
+\subsection{Triangular composition}
+Let $Z$ have dimension $d$. For each label $s$ in a finite
+set take a smooth projective $U_s$ of dimension $d-k_s$
+finite over $Y$ with irreducible image $B_s$, and a
+finite group acting over $Y$ with projector $e_s$.
+Suppose $U_s$ is equidimensional with all components
+dominating $B_s$, its geometric point fibers over $B_s$
+are transitive sets under this group, and the $B_s$ are
+distinct. We allow nonreduced fibers. Their Chow groups
+only use the reductions. Choose nonnegative multiplicities
+$m_{s,a}$ for $0\le a\le k_s$.
+
+\begin{prop}\label{prop:split}
+Suppose we have relative correspondences
+\[
+ P_{s,a,i}\in\CHrel_Y^a(U_s,Z),\qquad
+ Q_{s,a,i}\in\CHrel_Y^{-a}(Z,U_s),\qquad
+ 1\le i\le m_{s,a},
+\]
+invariant on $U_s$, and satisfying
+\begin{equation}\label{eq:block}
+ Q_{s,a,j}P_{s,a,i}=\delta_{ij}e_s.
+\end{equation}
+Suppose at every geometric point $y$ of $Y$ we have
+\begin{equation}\label{eq:equal}
+   \dim_\Q\CH_l(Z_y)_\Q\ \le\
+       \sum_{s:\ y\in B_s}m_{s,k_s-l}
+\end{equation}
+for every $l$, setting multiplicities outside the range
+to zero. Then $P$, the row of all the $P_{s,a,i}$, gives
+an isomorphism over $Y$, in particular
+\[
+ \bigoplus_{s,a}
+  \big((U_s,e_s)\otimes\LLef^{\otimes a}\big)^{\oplus m_{s,a}}
+       \ \simeq\ \mt(Z).
+\]
+\end{prop}
+\begin{proof}
+For $Q$ the column of reverse maps, the entry
+$Q_{t,b,j}P_{s,a,i}$ is a cycle of dimension
+$d-k_t-a+b$ supported over $B_s\cap B_t$ on
+$U_s\times_Y U_t$. It vanishes if $a<b$, and for $a=b$
+it vanishes unless $B_t\subset B_s$, by finiteness.
+Order by increasing $a$ and, for fixed $a$, by decreasing
+$k_s$. A nonzero entry off the diagonal must go to an
+earlier block. By \eqref{eq:block} this makes $QP$ the
+identity plus a strictly triangular matrix on the
+projected sum. It has a finite polynomial inverse.
+Thus $R=(QP)^{-1}Q$ satisfies $RP=1$ there.
+
+Apply \eqref{eq:action} on a geometric fiber. The image of
+$e_s$ on the Chow group of the finite fiber is a single
+copy of $\Q$ in dimension zero if $y\in B_s$, and is zero
+otherwise. Its copy for shift $a$ maps into dimension
+$k_s-a$. The left inverse and \eqref{eq:equal} force
+surjectivity on each fiber. The idempotent $1-PR$ now
+vanishes by Lemma~\ref{lem:nil}.
+\end{proof}
+
+\section{The local toric calculation}\label{sec:local}
+Let $\sigma$ be a full-dimensional simplicial cone of
+dimension $k$ in a lattice $\NLat$, with primitive
+generators $e_1,\ldots,e_k$. Let
+$\pi:V\to V_\sigma$ be the smooth toric variety of a
+unimodular subdivision, projective over the affine toric
+base. Write $F$ for the reduced fiber over its closed
+orbit $o$. For each face $\tau$ define
+\[
+    p_\tau(t)=\sum_{\gamma\to\tau}
+                   (t-1)^{\dim\tau-\dim\gamma},
+    \qquad
+    g_\sigma(t)=\sum_{\tau\le\sigma}
+                 (-1)^{k-\dim\tau}p_\tau(t),
+\]
+where $\gamma\to\tau$ means that the relative interior
+of the subdividing cone lies in that of $\tau$. In
+dimension zero both polynomials are one. For other
+faces use the same definitions in their saturated span.
+Ordinary Boolean inversion gives
+$p_\sigma=\sum_{\tau\le\sigma}g_\tau$.
+
+\begin{lem}\label{lem:ranks}
+For any algebraically closed extension of $\C$,
+\[
+     \dim_\Q\CH_l(F)_\Q\le [t^l]p_\sigma(t).
+\]
+Over $\C$ the local intersection form
+\begin{equation}\label{eq:localpair}
+    \CH_{k-a}(F)_\Q\times\CH_a(F)_\Q\longrightarrow\Q,
+              \qquad (A,B)\longmapsto\deg(A\cdot_V B)
+\end{equation}
+has rank $[t^a]g_\sigma(t)$, equal to $[t^{k-a}]g_\sigma(t)$.
+Here intersection means the refined intersection on the
+proper common support before taking the degree. One can
+use torus-invariant cycles on both sides.
+\end{lem}
+\begin{proof}
+The fiber has a paving by affine spaces. Choose an integral
+one-parameter subgroup $\lambda$ in the interior of $\sigma$
+generic for the subdivision. Its fixed points on $V$ are
+the toric fixed points. The limit as the parameter tends
+to infinity exists exactly on $F$. Indeed on the affine
+base every nonconstant monomial has positive weight,
+and on $F$ the limit exists by properness. In the
+invariant affine chart of a fixed point the points tending
+to it form the coordinate subspace where the positive
+weight coordinates are zero. All points tending to that
+fixed point lie in the chart by invariance. This gives
+torus-invariant affine cells. They can be ordered into a
+paving by using a projective equivariant embedding of $F$.
+For example restrict a relatively very ample toric line
+bundle and use torus eigenvectors. In the embedding the
+limit is governed by the largest occurring weight.
+Choose $\lambda$ separating the distinct characters at
+the fixed points, possible using a toric projective
+embedding from a strictly convex support function.
+Vanishing of coordinates above a weight is a closed
+condition. Equivalently at a tied weight the limit map
+on the corresponding locally closed piece has finite
+fixed-point image, so the cells there are open and closed
+in that piece.
+
+The number of dimension $l$ cells is $[t^l]p_\sigma$.
+Indeed stratifying $F$ instead by torus orbits gives
+tori of dimensions $k-\dim\gamma$ for $\gamma\to\sigma$.
+Compare the two Hodge--Deligne polynomials, with $t=uv$.
+The cells and their paving persist after field extension,
+so localization proves the dimension bound. Over $\C$
+their closures also span ordinary rational homology of
+the proper fiber, by the exact sequences for
+Borel--Moore homology and the absence of odd groups for
+each affine cell.
+
+To compute the rank use the toric decomposition theorem
+\cite[Theorem 5.1, Section 6]{DMM}. The base and all its
+orbit closures are simplicial, hence rational homology
+manifolds. With the shift of the entire complex removed,
+the summands of $R\pi_*\Q_V$ are the constant sheaves on
+orbit closures $V(\tau)$, extended by zero and shifted by
+$-2a$, with multiplicities $[t^a]g_\tau$. Indeed the
+fiber Poincar\'e polynomials in half-degrees are the
+$p_\tau$ by the same calculation on transverse slices.
+Taking stalks and inverting on the Boolean lattice gives
+these multiplicities, as in \cite[Theorem 6.1]{DMM}.
+
+Consider the natural map from costalk to stalk at $o$.
+For a summand supported on a positive-dimensional orbit
+closure its induced map on cohomology is zero, since the
+degrees of the two groups differ by twice the dimension
+of that closure. For a point summand it is the identity.
+In degree $2a$ the map is
+\[
+       H^{2a}_F(V,\Q)\longrightarrow H^{2a}(F,\Q)
+\]
+by proper base change and its version with supports.
+By duality in smooth $V$ the source is $H_{2k-2a}(F,\Q)$,
+and the target is dual to $H_{2a}(F,\Q)$. The resulting
+pairing is precisely intersection on the support by
+compatibility of cycle classes with refined Gysin maps.
+The spanning statement proves the claimed rank. Exchanging
+the two factors gives the symmetry.
+\end{proof}
+
+\subsection{A crepant subdivision}
+In the crepant case the linear form $\nu$ taking value
+one on the $e_i$ takes value one on all primitive rays of
+the subdivision. This follows by the toric canonical
+divisor formula, since the discrepancy of a new ray $v$
+is $\nu(v)-1$. Since a maximal cone is unimodular, $\nu$
+is integral on $\NLat$. Define the two sets
+\[
+ \begin{aligned}
+ \Boxc_\sigma&=\{\textstyle\sum_i b_i e_i\in\NLat:
+                                  0\le b_i<1\},\\
+ \Boxo_\sigma&=\{\textstyle\sum_i b_i e_i\in\NLat:
+                                  0<b_i<1\}.
+ \end{aligned}
+\]
+
+\begin{lem}\label{lem:box}
+For a smooth crepant subdivision,
+\[
+ p_\sigma(t)=\sum_{v\in\Boxc_\sigma}t^{\nu(v)},\qquad
+ g_\sigma(t)=\sum_{v\in\Boxo_\sigma}t^{\nu(v)}.
+\]
+For $k=0$ both sets consist of the origin.
+\end{lem}
+\begin{proof}
+Count lattice points in $\relint(\sigma)$ by height.
+On a subdividing cone of dimension $j$ contributing to
+this interior the generating series for its relative
+interior is $(t/(1-t))^j$. In the original generators
+use the unique representatives with coefficients in
+$(0,1]$, obtained by subtracting $\Boxc_\sigma$ from
+$\sum e_i$. Multiplication by $(1-t)^k$ gives
+\[
+      t^k p_\sigma(t^{-1})=
+             \sum_{v\in\Boxc_\sigma}t^{k-\nu(v)}.
+\]
+This gives the first identity. Partition by the smallest
+face and apply inversion for the second.
+\end{proof}
+
+\section{The quotient near a stabilizer}\label{sec:charts}
+Take $x\in W$ a closed point, $K=H_x$, and let $D$ be
+the component of $W^K$ through $x$. Put $k=\codim_W D$.
+Choose normal coordinates in which $K$ is diagonal with
+characters $\chi_1,\ldots,\chi_k$, all nontrivial. There is
+no kernel in this normal representation, by linearization
+at a fixed point and faithfulness. In particular its
+dimension and characters are constant along $D$. The
+component is smooth, as follows also from the charts below.
+Let $H_D$ be the subgroup of $H$ preserving $D$.
+
+\begin{lem}\label{lem:chart}
+Near $x$ there is a common \'etale chart $U/K$ of $Y$
+and $(\A^k/K)\times\A^{d-k}$. Here $U$ is an $H_D$-stable
+open in $W$ containing the orbit $H_Dx$. The action of
+$H_D/K$ on the chart is compatible with diagonal torus
+translations on the first factor of the model and the
+trivial action on the second. One can arrange that
+the inverse image of $\{0\}\times\A^{d-k}$ is exactly
+$D\cap U$, and that all its points have stabilizer $K$.
+After shrinking, the pullback of the resolution to this
+chart is the pullback of
+\begin{equation}\label{eq:model}
+           V\times\A^{d-k}\longrightarrow
+                    (\A^k/K)\times\A^{d-k}
+\end{equation}
+for a smooth projective-over-the-base crepant toric
+resolution $V\to\A^k/K$. The identification respects the
+residual action.
+\end{lem}
+\begin{proof}
+Every character of $K$ extends to $H_D$ since the groups
+are finite abelian. Choose such extensions and use the
+trivial ones on the tangent space of the fixed locus.
+There is an $H_D$-equivariant map to the resulting linear
+space, vanishing at $x$ and \'etale at the orbit. Indeed
+prescribe the jets of order one at $x$ by the chosen
+$K$-isomorphism of tangent spaces, transport them over
+the orbit, interpolate on an invariant affine
+neighborhood, and average. Such a neighborhood can be
+obtained by deleting the translates of a hyperplane
+section avoiding the finite orbit. Quotient by $K$.
+Both asserted maps are \'etale at the orbit, as seen
+on completed local rings, which are the $K$-invariants
+there. This construction also identifies $W^K$ locally
+with the zero normal coordinates. Remove other components
+and the unwanted stabilizer loci, and shrink equivariantly.
+The inverse image of the fixed locus of the linear model
+has no other components meeting the orbit, by the \'etale
+local identification. This proves the first assertions.
+
+Here are details for the resolution. The quotient $Y$ is
+$\Q$-factorial. Locally a multiple of a Weil divisor is
+Cartier by pulling back to the smooth finite cover, taking
+a local equation near the finite orbit, and taking its norm.
+In particular $K_Y$ is $\Q$-Cartier. Existence of the
+smooth crepant resolution implies that $Y$ is canonical,
+by comparison on a common resolution. These properties
+hold as needed on the \'etale chart.
+
+On the chart compare with the pullback $g$ of any smooth
+projective toric resolution of $\A^k/K$ times the identity
+\cite{CLS}. Every exceptional prime valuation of the given
+resolution must occur on $g$. In fact its discrepancy is
+zero. If its center had codimension at least two on the
+smooth source of $g$, its discrepancy over that source
+would be positive. The effective relative canonical
+divisor of $g$ can only increase this discrepancy. This
+is impossible. We used here the usual terminality of a
+smooth variety, or equivalently positivity of the
+Jacobian order over a center of codimension at least two.
+
+Take a relatively ample divisor on $Z$. After multiplying
+and subtracting the pullback of its pushforward on $Y$,
+we may assume it is an exceptional Cartier divisor $A$.
+On the chart take on the source of $g$ the divisor $A_0$
+with its coefficients at the corresponding prime valuations
+and zero at the others. Then for every $n\ge0$ the two
+direct images of $\On(nA)$ and $\On(nA_0)$ agree as
+fractional ideals on the chart. Indeed a section must be
+a regular function on the normal base by the conditions
+at nonexceptional divisors. For such a function the
+conditions at the extra divisors with coefficient zero
+are automatic. The remaining inequalities are identical.
+
+We check that $A_0$ can be taken from the toric model by
+shrinking the chart. For each toric exceptional prime its
+pullback is smooth, with disjoint components. Only one
+component meets the inverse image of $D\cap U$. Indeed
+over this set the prime restricts to the product of
+$D\cap U$ with the fiber of the toric prime over the
+origin, which is connected. To see connectedness, for
+a ray $\rho$ in the relative interior of a face $\tau$
+the restriction to the prime maps properly onto the
+orbit closure for $\tau$. The lattice map on its dense
+orbit is the surjection
+\[
+     \NLat/\NLat_\rho\longrightarrow\NLat/\NLat_\tau,
+     \qquad \NLat_\gamma=\NLat\cap\operatorname{span}_\R\gamma .
+\]
+Thus its generic fiber is geometrically connected and
+Stein factorization over the normal orbit closure gives
+connected fibers. The face of a ray contains the closed
+orbit in its orbit closure. Since $D\cap U$ is irreducible,
+the product is connected. Remove the images of the other
+components, which are closed by properness. This works
+simultaneously for every prime and preserves equivariance.
+
+Now $A_0$ is the pullback of a toric divisor on the
+comparison model times the affine factor. Form the
+relative Proj of its direct image section algebra.
+The construction commutes with \'etale base change by
+flat base change for direct images. On the toric model
+the algebra is the monomial algebra given by the
+divisorial inequalities in the character and degree
+lattice. It is finitely generated and normal by the
+rational polyhedral cone description. Its relative Proj
+is a projective toric modification, since it is normal,
+torus-equivariant and the identity on the torus. On the
+chart it recovers the given resolution by relative
+ampleness and the equality of direct images. It is
+smooth and crepant over the origin in the local model.
+All maximal cones have fixed points above the origin,
+so smoothness holds everywhere, and every exceptional
+ray meets this fiber, so its discrepancy is zero.
+The residual action is the indicated one on the model
+by uniqueness on the dense open where the maps are
+isomorphisms.
+\end{proof}
+
+\begin{cor}\label{cor:descent}
+Over a dense open of the image of $D$ where the stabilizer
+is $K$, torus-invariant cycles on the fiber of $V$ over
+the origin define relative cycles, with the same choices
+on all sheets of the cover by the $H$-translates of $D$.
+\end{cor}
+\begin{proof}
+Over $D\cap U$ the family is the product with that fiber.
+The action of $H_D/K$ on it is by torus translations,
+preserving every torus-invariant cycle. The cover of its
+image by $D\cap U$ is finite \'etale after taking the
+$H_D$-invariant open in the exact stabilizer locus.
+Indeed $H$ permutes the disjoint components of $W^K$,
+and the remaining group on $D$ acts freely there.
+Thus the cycles descend. Equivalently take their
+pushforward divided by the degree and pull back on
+each sheet.
+\end{proof}
+
+\section{Reflections and counting at every point}
+Index by labels $s=(K,\mathcal D)$ where $K\le H$
+and $\mathcal D$ is one $H$-orbit of connected components
+of $W^K$ whose generic stabilizer is exactly $K$.
+Write $U_s$ for their union, $B_s=U_s/H\subset Y$ and
+$k_s=\codim_W U_s$. These are finitely many labels. The
+images are closed, irreducible and distinct by the generic
+stabilizers and disjointness of components for each fixed
+subgroup. The maps to $Y$ are finite. For example the
+closed immersion of the indicated quotient into $Y$
+follows from exactness of invariants. The label for
+$K=1$ has $U_s=W$.
+
+On a normal representation of $K$ at this label use
+diagonal coordinates as above. Let $R_i$ be the subgroup
+acting trivially except possibly on the $i$-th coordinate.
+Write $r_i=|R_i|$, $R_s=\prod_i R_i$ and $\bar K_s=K/R_s$.
+On taking the quotient by $R_s$ the new coordinates are
+$z_i^{r_i}$, with action by $\chi_i^{r_i}$. The residual
+action is faithful and has no reflections. Indeed a
+coordinate with trivial residual action of an element can
+be made fixed by the original element by multiplication
+by an element of the corresponding $R_i$. This also
+shows that the groups so removed account for all possible
+reflections. These data are independent of choices up to
+permutation, since a repeated character cannot carry a
+nontrivial coordinate reflection in its block.
+
+For $g\in\bar K_s$ let $b_i(g)\in[0,1)$ be the arguments
+in turns of its eigenvalues on these new coordinates.
+Put
+\begin{equation}\label{eq:mult}
+  m_{s,a}=\#\{g\in\bar K_s:
+       b_i(g)>0\ \text{for every }i,\quad\textstyle\sum b_i(g)=a\}.
+\end{equation}
+At $k_s=0$ use $m_{s,0}=1$.
+The local affine toric quotient has the positive orthant
+as cone and lattice
+\[
+     \NLat_s=\Z^{k_s}+\{(b_i(g))_i:g\in\bar K_s\}.
+\]
+Indeed the dual lattice consists of the invariant
+monomials, and the coordinate rays have primitive unit
+generators since there are no remaining reflections.
+Thus the vectors in this display modulo $\Z^{k_s}$ give
+the half-open box of Section~\ref{sec:local}.
+The heights are integral by Lemmas~\ref{lem:chart}
+and \ref{lem:box}. The coefficients $m_{s,a}$ are the
+local intersection ranks at the generic stratum for $s$,
+and $m_{s,a}=m_{s,k_s-a}$ by inversion.
+
+\begin{lem}\label{lem:fibers}
+For any geometric point $y$ of $Y$, including over
+nonclosed points and over extensions, the bound
+\eqref{eq:equal} holds with these multiplicities.
+\end{lem}
+\begin{proof}
+First choose an ordinary complex point $x$ over $y$, with
+stabilizer $L$. The half-open box for the transverse
+slice at $x$ counts all elements of $\bar L$, after
+removing coordinate reflections there. We partition
+these by the set of nonzero coordinates, keeping track
+of their heights.
+
+For $g\in\bar L$, write $J$ for its moving coordinates
+on the reflection quotient. There is a lift $\tilde g$
+to $L$ fixing all coordinates outside $J$, by multiplying
+by coordinate reflections there. The coordinates in $J$
+are necessarily moved. In the diagonalized tangent space,
+the component through $x$ of $W^{\tilde g}$ is given
+locally by setting precisely these coordinates to zero.
+Its generic stabilizer $K$ consists exactly of the
+elements of $L$ trivial outside $J$. Indeed any element
+fixing the component pointwise fixes $x$ and the tangent
+directions outside $J$. Conversely these tangent
+conditions suffice in the linearized chart. Here the
+directions fixed by all of $L$ are always included
+among the fixed coordinates. The component is therefore
+a component of $W^K$, with label $s$ and $y\in B_s$.
+The coordinate reflections for $K$ on its normal space
+are exactly those of $L$ in $J$. The class of the lift
+in $\bar K_s$ is independent of the choices and has
+full support there, with the same height.
+
+Conversely, if $y\in B_s$, then $x\in U_s$ and hence
+$K\subset L$. In the chart at $x$, take $J$ to be the
+directions normal to $W^K$, namely the coordinates on
+which $K$ acts nontrivially. As above $K$ is all of $L$
+acting trivially outside $J$, since the generic stabilizer
+of this component is $K$. Thus $\bar K_s$ injects into
+$\bar L$ and its full-support elements give back exactly
+the elements just assigned to this label. The case
+$J=\varnothing$ gives the identity. This proves
+\[
+        p_{\sigma_x}(t)=
+           \sum_{s:\ y\in B_s}\ \sum_a m_{s,a}t^a .
+\]
+Use symmetry in $a$ for each $s$, the local model and
+Lemma~\ref{lem:ranks}.
+
+For an arbitrary geometric point the same computation
+applies. More explicitly, the exact stabilizer locus
+in each component has charts as in Lemma~\ref{lem:chart}
+covering it on opens of that component. All its closed
+points admit them and the complement would otherwise
+contain a closed point. Over these opens the fibers are
+base changes of the fixed toric fiber of that chart.
+The incidence of the $B_s$ and the normal characters
+can also be read at a closed point of the same locus.
+Indeed a component with exact generic stabilizer $L$
+meeting $U_s$ at a point of stabilizer $L$ is contained
+in $U_s$, because $K\subset L$ and the components of
+$W^K$ are disjoint. The proof persists on extension of
+the ground field.
+\end{proof}
+
+\section{The correspondence isomorphism}
+\begin{thm}\label{th:general}
+For any faithful finite abelian action as above, allowing
+reflections, any projective crepant resolution satisfies
+\begin{equation}\label{eq:general}
+   \mt(Z)\simeq \bigoplus_{s,a}
+      \big(\mt(U_s)^H\otimes\LLef^{\otimes a}\big)^{\oplus m_{s,a}},
+\end{equation}
+by correspondences over $Y$, with the multiplicities in
+\eqref{eq:mult}. Identities \eqref{eq:filtered} hold with
+these sources and multiplicities. In particular the right
+side is independent of the projective crepant resolution.
+\end{thm}
+\begin{proof}
+For fixed $s,a$ write $k=k_s$ and $\delta_s=|H|/|K|$.
+On a dense open $S\subset B_s$ of the exact stabilizer
+locus take the fiber cycles
+\[
+ A_i\in\CH_{k-a}(F)_\Q,\qquad D_j\in\CH_a(F)_\Q
+       \qquad(1\le i,j\le m_{s,a})
+\]
+from \eqref{eq:localpair} with local intersection matrix
+$\deg(A_i\cdot_V D_j)=\delta_{ij}$. These are rational
+linear combinations of torus-invariant cycles, since the
+matrix on them has rank $m_{s,a}$. Spread them over $S$
+by Corollary~\ref{cor:descent}, then pull back to all
+sheets of $U_s$ over $S$. Take closures of the cycles
+in $U_s\times_Y Z$. For $A_i$ this gives a cycle of
+dimension $d-a$, the map $P_{s,a,i}$. For $D_j$ take the
+transpose of the cycle of dimension $d-k+a$, divided by
+$\delta_s$, giving $Q_{s,a,j}$. They are invariant on
+the finite source, using averaging also on closure if
+desired.
+
+We check \eqref{eq:block} as an equality of Chow
+correspondences with supports. Over $S$ the finite map
+$U_s\to B_s$ has $\delta_s$ sheets. On each pair of
+sheets the unnormalized coefficient of the composition
+is $\deg(A_i\cdot_V D_j)$. To compute it, pass to the
+\'etale chart splitting the sheets and giving
+\eqref{eq:model}. The two cycles on each sheet have
+the same base coordinate as the point of the resolution
+and the transverse fiber cycles just chosen. Refining
+along the middle diagonal identifies the two base
+coordinates by the ordinary diagonal intersection on
+the smooth base of the stratum. In the transverse factor
+it takes the refined intersection in $V$. Projection
+forgets the resulting zero-cycle and multiplies by its
+degree. This computation can be made near the generic
+point of each component of $U_s\times_Y U_s$. Flat
+pullback to the chart preserves the coefficients there.
+Changes of sheet respect the chosen fiber cycles by
+descent.
+
+Every dimension $d-k$ component of that finite product
+dominates $B_s$. Thus there can be no additional term
+of this dimension over $B_s\setminus S$. The sum of
+the sheet pairs with coefficient $1/\delta_s$ is
+exactly the averaging projector. Indeed over $S$ each
+pair occurs $|K|$ times in the sum of the graphs of
+$H$. This proves \eqref{eq:block}. At $k=0$ it is just
+the same calculation on the finite cover of the free
+locus. Lemma~\ref{lem:fibers} and
+Proposition~\ref{prop:split} give \eqref{eq:general}.
+
+For the filtered statement, an ordinary correspondence of
+shift $a$ takes $M^c$ into $M^{c+a}$ by its Hodge type.
+It also takes $N^c$ into $N^{c+a}$. To recall the latter
+fact, a class supported in codimension at least $c\ge0$
+is a sum of proper pushforwards from smooth projective
+varieties of dimensions at most the dimension of the
+source minus $c$, by the support theorem
+\cite[Corollaire 8.2.8 and Sections 7--8]{Del}.
+Composing their graphs with the given correspondence
+adds shifts. The target projection of a cycle of
+nonnegative shift $b$ has codimension at least $b$.
+For $c<0$ the same conclusion follows from the case
+$c=0$ by monotonicity. Apply these facts to both maps of
+the isomorphism and to their exterior products with the
+diagonal of any $T$. The averaging projector preserves
+both filtrations. This proves the claimed equalities.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:free}]
+A coordinate reflection at any point would fix a divisor,
+so all $R_s$ are trivial. For a full-support element at
+$s$ the corresponding components of $U_s$ are precisely
+components of its fixed locus with that generic stabilizer.
+Conversely a component of $W^g$ with generic stabilizer
+$K$ is a component of $W^K$, and $g$ moves all its normal
+directions. Its age is the height in \eqref{eq:mult}.
+Grouping \eqref{eq:general} by $g$ and age gives
+\eqref{eq:free} and \eqref{eq:filtered}. Each summand
+can be read in cohomological degree $j-2a$ and filtration
+step $c-a$ by taking $j,c$ upstairs. This gives both
+directions of the equivalence.
+\end{proof}
+
+\begin{cor}\label{cor:prod}
+If the corrected conjecture holds for every product of
+$r$ of the $U_s$ (repetitions allowed), then it holds
+for $Z^r$. More precisely one need only check equality
+on the $H^r$-invariants of those products whose labels
+have nonzero multiplicity.
+\end{cor}
+\begin{proof}
+Take the $r$-fold exterior product of the two inverse
+correspondences. The shifts add and the external product
+of the projectors averages over $H^r$.
+\end{proof}
+
+\section{Abelian covers of a very general arrangement}
+We use the companion argument \cite{Diag} for smooth
+diagonal complete intersections. That input in turn uses
+the perfect Gale tensor \cite{Gale} and the rational
+Hodge theorem for CM abelian varieties \cite{CM}. It is
+used only for the assertions of equality between the
+two filtrations here.
+
+\begin{cor}\label{cor:covers}
+For a very general labelled arrangement of $m$ hyperplanes
+in $\PP^d$, let $Y$ be any connected normal finite abelian
+Galois cover unramified off the arrangement. On every
+projective crepant resolution of $Y$ the companion result
+implies the corrected generalized Hodge conjecture in all
+degrees and steps.
+\end{cor}
+\begin{proof}
+Assume $d\ge1$ and take $m\ge d+2$, adding further
+unramified hyperplanes if necessary. A very general
+arrangement with fewer hyperplanes can be so extended.
+Indeed the projection from the larger parameter space
+is dominant and one can avoid each exceptional locus
+on a general fiber, simultaneously outside a countable
+union of proper closed subsets on the base.
+
+Let $N\ge2$ be divisible by the exponent of the covering
+group. Using the $m$ forms as coordinates gives a
+$(d+1)$-plane $P\subset\C^m$ with all maximal minors
+nonzero. The simultaneous root cover
+\[
+      W=\{[x]\in\PP^{m-1}:(x_i^N)_i\in P\}
+\]
+has group $\Ga=\mu_N^m/\mu_N^{\rm diag}$. On the
+complement of the hyperplanes the first integral homology
+is generated by meridians, with the single relation that
+their sum vanishes. For instance remove the intersections
+of the hyperplanes first, which has no effect on the
+ambient $H_1,H_2$ by real codimension four. The relative
+homology sequence and Thom isomorphism give one generator
+per hyperplane with the line class giving the relation.
+The root cover sends the meridians to the coordinate
+generators. Thus every abelian cover in question factors
+through this one, and normalization gives $Y=W/H$ for a
+subgroup $H\subset\Ga$.
+
+For any stabilizer the fixed components upstairs are
+components of coordinate sections. Indeed a projective
+point fixed by a group of diagonal matrices has all
+nonzero coordinates in a single common weight block.
+Vanishing of $k$ coordinates, $k\le d$, cuts out the
+root cover of the intersection plane in the remaining
+coordinates. It is smooth of dimension $d-k$, and for
+positive dimension is connected. For very general $P$
+all these sections are simultaneously very general
+of their own diagonal types. The restriction on planes
+is dominant, since a prescribed intersection plane can
+be extended by $k$ vectors projecting to a basis in the
+vanishing coordinates. The minors condition is a dense
+open condition. There are only finitely many coordinate
+sets and countably many exponents. Dimension zero is
+automatic. Apply \cite[Theorem 1.1]{Diag} to all these
+sources and then Theorem~\ref{th:general}.
+\end{proof}
+
+\subsection{A cyclic family with an explicit resolution}
+Let $N\mid m$, $m\ge d+2$, and consider the cyclic cover
+$z^N=\prod_{i=1}^m\ell_i$ in the line bundle
+$\On(m/N)$. Here $H$ is the kernel of the product map
+$\Ga\to\mu_N$. This cover is normal, for example by the
+hypersurface criterion and smoothness in codimension one.
+At a point with zero coordinates $I$, $|I|=k>0$, the
+stabilizer in $H$ is
+\[
+       \{(\zeta_i)_{i\in I}\in\mu_N^I:\prod\zeta_i=1\}.
+\]
+There are no reflections, and the quotient of the closed
+coordinate section $W_I$ by $H$ is $\PP^{d-k}$. Indeed
+the phase of any one zero coordinate can adjust the
+product without changing the point.
+
+A projective crepant resolution exists in this family.
+We spell out one construction for general-position
+hyperplanes. Use the ambient toric quotient
+$\PP^{m-1}/H$, with the usual coordinate fan in the
+enlarged lattice. On a cone with proper coordinate set
+$I$ the lattice in the span is
+\[
+    \{v\in N^{-1}\Z^I:\textstyle\sum v_i\in\Z\}.
+\]
+This follows by normalizing a phase outside $I$ to one.
+Subdivide the height-one simplex by the hyperplanes
+$N\sum_{i\in I\cap[p,q]}v_i=j$ for all intervals
+$[p,q]\subset[1,m]$ and $1\le j<N$. The subdivisions
+restrict to one another on faces. In cumulative
+coordinates $u_b=N\sum_{i\le b,\,i\in I}v_i$, dropping
+repeated and endpoint coordinates, the simplex is
+$0\le u_1'\le\cdots\le u_{k-1}'\le N$ in the ordinary
+integer lattice. The subdivision cuts into unit cubes
+and orders the fractional parts in each. The resulting
+simplices are unimodular since their vertices are obtained
+by adding successive distinct unit vectors to a lattice
+point. Coning gives smooth cones, all new rays of height
+one. The subdivision is relatively projective by the
+compatible convex piecewise linear functions
+\[
+       \sum_{1\le p\le q\le m}\ \sum_{j=1}^{N-1}
+       \left|N\sum_{i\in I\cap[p,q]}v_i-j\sum_{i\in I}v_i\right|
+\]
+on each original cone, whose linearity domains are
+exactly the new cones. Here we use the toric support
+function criterion \cite{CLS}, with sign changed if
+using upper convex support functions.
+
+In the ambient quotient $Y$ is the inverse image of
+$\PP(P)$ by the map to the original power coordinates.
+Its equations are transverse on each torus orbit, since
+the map on orbits is a finite isogeny and the coordinate
+minors are nonzero. Locally one can split off the orbit
+torus using the saturated lattice of the cone and solve
+the independent equations in the smooth torus directions
+\'etale locally. Hence the inverse image in the subdivision
+is smooth, locally the prescribed transverse toric
+resolution times the remaining smooth directions.
+The torus part is dense on it, so this is the strict
+transform. It is crepant by the height-one computation.
+
+For $k>0$ put
+\[
+      A_{k,a}=[x^{aN}](x+x^2+\cdots+x^{N-1})^k .
+\]
+Theorem~\ref{th:free} gives
+\begin{equation}\label{eq:cyclic}
+ \mt(Z)\simeq\mt(W)^H\ \oplus\
+ \bigoplus_{k=2}^{d}\ \bigoplus_a
+  \left(\mt(\PP^{d-k})\otimes\LLef^{\otimes a}\right)^{
+                                    \oplus\binom mk A_{k,a}} .
+\end{equation}
+For this formula note that full support on the $k$ zero
+coordinates is precisely the positive-letter condition
+in $A_{k,a}$. If a phase has several fixed coordinate
+blocks they contribute separately on their disjoint
+fixed components. The quotient formula for the summand
+$\mt(W_I)^H$ follows also directly by composing the graph
+and transpose for the finite quotient to the smooth
+projective space and dividing by its degree. The
+zero-dimensional case uses the transitive set of points.
+
+\subsection{Numerical example}
+Take $N=6$, $d=6$, $m=12$. For $k=2,\ldots,6$ the
+nontrivial rows $(A_{k,1},\ldots,A_{k,k-1})$ are
+\[
+  (5),\quad(10,10),\quad(10,85,10),\quad
+  (5,255,255,5),\quad(1,426,1751,426,1).
+\]
+The exceptional Tate ranks from \eqref{eq:cyclic} in
+degrees $0,2,\ldots,12$ are therefore
+\[
+           0,\ 12364,\ 651299,\ 2078549,\ 651299,\ 12364,\ 0.
+\]
+The invariant part from $W$ consists of the ambient
+classes and five middle characters with constant nonzero
+letters. Each has rank $\binom{10}6=210$. For a character
+of order $e$ the Fermat step is $12/e-1$, and the
+dimension of the Gale dual is four. Thus the step for
+its full rational orbit is $\max(0,12/e-5)$ by
+\cite[Theorem 1.2]{Diag}. This is one for the order-two
+character and zero for the other four characters. On a
+very general member the cumulative dimensions of $N^cH^6$
+for $c=0,1,2,3$ are consequently
+\[
+                  2079600,\quad 2078760,\quad
+                  2078550,\quad 2078550 .
+\]
+Here the order-two summand is non-Tate since at the
+evaluation plane its exterior description has a nonzero
+type $(5,1)$, and these Hodge numbers are constant.
+This example uses a composite covering degree and a
+positive coniveau contribution apart from the Tate
+summands. For the case of a prime covering degree equal
+to the number of hyperplanes see Arapura
+\cite[Theorem 3.2]{Ara}, which treats normal crossings
+arrangements without a very general assumption.
+
+\subsection*{Checks and a boundary case}
+The accompanying \texttt{check\_fibers.py} enumerates the
+maximal cumulative-coordinate simplices and their interior
+faces for $2\le N\le6$, $0\le k\le6$. It checks determinants,
+facet incidences, and compares $p$ and $g$ obtained by face
+counts with lattice-point enumeration. For the $182$ triples
+with $1\le d\le6$, $2\le N\le6$, $1\le m/N\le7$ integral
+and $m\ge d+2$, it also checks the Euler characteristic
+from \eqref{eq:cyclic} against the stratified expression
+\[
+ N(-1)^d\binom{m-2}d+
+ \sum_{k=1}^d\binom mk N^{k-1}(-1)^{d-k}
+                                  \binom{m-k-2}{d-k}.
+\]
+Indeed the open part has degree $N$, and over a nonempty
+zero set the transverse fiber has Euler characteristic
+$N^{k-1}$, its number of fixed points. The complement of
+$l$ general-position hyperplanes in $\PP^j$ has Euler
+characteristic $(-1)^j\binom{l-2}j$ in this range by
+inclusion--exclusion. These comparisons test the counts,
+not the existence of the correspondence isomorphism.
+
+The reflection correction matters even for smooth quotients.
+Take $\PP^1\times\PP^{d-1}$ with $\mu_N$ scaling one
+homogeneous coordinate on the first factor. The quotient
+is again the same product and the identity is its crepant
+resolution. At both fixed divisors the group is removed
+entirely in \eqref{eq:mult}. Counting the uncorrected
+normal eigenvalues would add two sets of fractional shifts
+to the full invariant motive.
+
+These arguments are research proofs, with no claim of
+priority or machine verification of the geometric inputs.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Ara} D. Arapura, \emph{Hodge theory of cyclic covers
+branched over a union of hyperplanes}, Theorem 3.2.
+\arx{1201.6403}.
+\bibitem{CLS} D. Cox, J. Little and H. Schenck,
+\emph{Toric varieties}, Graduate Studies in Mathematics
+124, AMS (2011), Chapters 3, 6, 8 and 11.
+\bibitem{DM} M. A. de Cataldo and L. Migliorini,
+\emph{The Chow motive of semismall resolutions}.
+\arx{math/0204067}.
+\bibitem{DMM} M. A. de Cataldo, L. Migliorini and
+M. Musta\c t\u a, \emph{The combinatorics and topology
+of proper toric maps}. \arx{1407.3497}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{DL} J. Denef and F. Loeser, \emph{Motivic
+integration, quotient singularities and the McKay
+correspondence}, especially Corollaries 5.2 and 5.3.
+\arx{math/9903187v2}.
+\bibitem{FT} L. Fu and Z. Tian, \emph{Motivic
+multiplicative McKay correspondence for surfaces}.
+\arx{1709.01714v3}.
+\bibitem{FTV} L. Fu, Z. Tian and C. Vial, \emph{Motivic
+hyperK\"ahler resolution conjecture I. Generalized
+Kummer varieties}. \arx{1608.04968}.
+\bibitem{Ful} W. Fulton, \emph{Intersection theory},
+second edition, Springer (1998), Chapters 1, 6, 16 and 19.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Gale} OpenAI, \emph{Abelian covers, Gale
+correspondences, and the Hodge conjecture for powers},
+6 October 2026, Proposition 3.3, Sections 5 and 6.
+\href{https://github.com/openai/math/blob/main/preprints/Abelian-covers-Gale-correspondences-and-the-Hodge-conjecture-for-powers-October-6-2026/paper.pdf}{Preprint}.
+\bibitem{CM} OpenAI, \emph{The rational Hodge conjecture for
+CM abelian varieties}, 6 October 2026, Theorem 1.1.
+\href{https://github.com/openai/math/blob/main/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026/paper.pdf}{Preprint}.
+\href{https://github.com/openai/math/blob/main/lean/docs/032.md}{Scope of the formalization}.
+\bibitem{Diag} \emph{The generalized Hodge conjecture for
+diagonal complete intersections}, companion research note,
+30 December 2026, Theorems 1.1 and 1.2.
+\href{https://github.com/autonomy414941/truth-mines/blob/db6676bf9dbc7c7f6b043676d59cbae925ae2586/papers/ghc-diagonal-covers/main.tex}{Source}.
+\bibitem{Yam} R. Yamagishi,
+\emph{Moduli of $G$-constellations and crepant resolutions
+I. The abelian case}, Section 3.3. \arx{2209.11900v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
