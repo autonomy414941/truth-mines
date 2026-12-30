@@ -1,0 +1,468 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A turning obstruction from the absence of low clock islands},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+An obstruction from the topology\\[3pt] of the angular time levels\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A timelike crossing with no rate on either shear or the incoming lapse derivative\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\p}{\partial}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\sK}{\mathcal K}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\al}{\alpha}
+\newcommand{\vZ}{\mathfrak Z}
+\newcommand{\VV}{\mathcal V}
+
+\noindent
+We combine a maximum principle for the limiting longitudinal
+label with a bound for the transport of signed turning on
+a Jordan curve. This gives an optical obstruction to a
+single timelike exit with a condition only on the angular
+variation of the source lapse. There is no condition on a
+derivative in either null direction beyond the equations
+on the original side and continuity of the coefficients.
+We also bound the unweighted turning without any additional
+regularity. Controlling the lapse weight under continuity
+alone remains open in this argument.
+
+\section{Result}
+
+Use an angular disk in the plane, longitudinal coordinate
+$u$, and $v<0$. On their product let
+\[
+  g=-2a\du\dv+\gamma_{ij}(\dd x^i-b^i\du)(\dd x^j-b^j\du)
+\]
+be smooth and vacuum with continuous coefficients through
+$v=0$ from below and $a,\gamma>0$ up to and including the
+face. Both $N=\p_u+b$ and $L=\p_v/a$ are future. Put
+\[
+          K=(\p_u+\Lie_b)\gamma/2,\qquad H=\p_v\gamma/(2a).
+\]
+Assume a smooth open isometric embedding into a continuous
+nondegenerate $W^{1,2}_{\rm loc}$ metric of the same dimension
+and one smooth future timelike curve crossing out, timelike
+also at the crossing, with lift tending to an interior
+label at $v=0$. No assumption on a field equation or
+symmetry on the added side is made.
+
+For an original label box with margins about the limiting
+label let
+\[
+        M(u,v)=1+\sup_x |d_x a(u,v,x)|,\qquad
+              M_*(v)=\sup_u M(u,v).
+\]
+These use ordinary coordinate norms. Fix a sufficiently
+small $d_0>0$ and write $d_j=2^{-j}d_0$, $I_j=[-2d_j,-d_j]$.
+
+\begin{thm}\label{th}
+Either of the following conditions suffices:
+\begin{align}
+ &\liminf_{n\to\infty}\frac1n
+                \int_{-d_0}^{-d_n} M_*(v)^2\dv<\infty,
+                                                      \label{one}\\
+ &\liminf_{n\to\infty}\frac1n\int\max_{1\le j\le n}
+                   \left(j d_j\sup_{v\in I_j}M(u,v)^2\right)\du<\infty .
+                                                      \label{two}
+\end{align}
+There is then, arbitrarily near the limiting label, an open
+label patch on whose late outgoing rays there are target
+endpoints in a compact temporal chart. With $t$ the pulled
+back chart time and $h=Nt$, $k=Lt$, one has on a smaller
+product up to the face
+\[
+       \int\left((1+|K|^2)\frac{k}{h}+\frac{|H|^2}{k^2}\right)
+                                   \du\dx\dv<\infty .
+\]
+There $\int^0|H|^2\dv<\infty$ on almost every outgoing ray
+and the differential and inverse differential of the embedding
+are bounded along each such good ray with ray-dependent bounds.
+\end{thm}
+
+For example $|d_x a|\le C(u)/\sqrt{|v|}$ with $C\in L^2(\dd u)$ suffices. There is
+no rate requirement on $N\log a$, $\partial_v b$ or either
+shear. In particular, divergence of outgoing energy on rays
+of positive measure in every open patch precludes this crossing
+under the stated hypotheses.
+
+\section{The limiting label has no interior peak}
+
+Suppose the optical conclusion fails. We recall the construction
+of \cite[Sections 2--3]{V}, using successively smaller products
+with margins. The crossing gives mixed variables
+$(t,v,y)$ on a product of a time interval, a late $v$ interval
+and an angular disk. The corresponding source and target points
+are
+\[
+   u=U(t,v,y),\qquad
+   x=\Phi_v(u,u_a)y,\qquad (t,\mathcal Z(t,v,y)),
+\]
+where $\Phi_v$ is angular transport by $N$ at fixed $v$.
+These flows have uniform spatial bi-Lipschitz bounds
+and converge uniformly to $\Phi_0$ on interior margins.
+The maps $\mathcal Z$ at each level have uniformly bounded
+differentials and converge to an injective continuous spatial
+map. Target time verticals from inner points continue to
+$v=0$ with terminal longitudinal value $u_e$ and terminal
+angle $y_e$ in the limiting transport. More precisely they
+are the past verticals of the limiting spatial map, and
+their terminal data can be indexed by the limiting pair of
+time and angle. From $v=-d$ their changes in time and face
+angle are $o(1)$ uniformly, with time increase at most
+$C\sqrt d$. These are the conclusions and estimates of
+\cite[Lemma 3 and Section 2]{V}. Use compact angular and
+time margins on which all these assertions hold.
+
+Clip time on incoming segments at two fixed times in the
+mixed product. Write $T_v(u,x)$ for the resulting function
+in the original labels, equal to the lower or upper constant
+outside the two sections. It is nondecreasing along each
+incoming segment and also as $v$ increases on each original
+ray. On common domains given by angular transport with
+margins define $T_0=\lim_{v\uparrow0} T_v$. For an interior
+time $\tau$ put
+\[
+          f(y)=\max\{u:T_0(u,\Phi_0(u,u_a)y)\le\tau\}.
+\]
+Use a common closed longitudinal interval with margins about
+all working segments. The sublevel is closed and contains
+all values below the maximum, including the lower end.
+Thus $f$ is upper semicontinuous. Failure of the separation
+test in \cite[Section 3]{V} implies
+\begin{equation}\label{forbid}
+                    u_e(t,y)\le f(y)
+\end{equation}
+for every inner time strictly above $\tau$.
+
+\begin{lem}\label{peak}
+There is no compact angular region inside the working margins
+on which $f$ has maximum strictly greater than every boundary
+value.
+\end{lem}
+\begin{proof}
+Let $m=f(y_*)$ be such a maximum at an interior point.
+At the fixed original label
+$(m,\Phi_0(m,u_a)y_*)$ one has $T_v\le\tau$ for every late
+level by monotonicity. Its incoming projection at level $v$
+tends to $y_*$. On that incoming line take a fixed interior
+time strictly above $\tau$. Its longitudinal value is strictly
+greater than $m$. Follow the associated target time vertical
+to the face. Its $u$ increases, its terminal angle remains
+in the region for all sufficiently late starting levels,
+and its terminal time is still in the margins above $\tau$.
+This contradicts \eqref{forbid}.
+\end{proof}
+
+We apply the lemma to ordinary angular levels at \emph{fixed}
+$u,v$. Choose an interior closed time interval $J$ above
+$\tau$, and a time $t_*$ strictly between $\tau$ and $J$.
+Choose an angular disk with closure in the working margins
+when projected at that $u$ by the limiting transport.
+
+\begin{lem}\label{island}
+For all sufficiently late levels and all $t\in J$, every
+component of $\{x:T_v(u,x)<t\}$ compactly contained in
+the disk has $T_v>t_*$ throughout. The assertion is uniform
+over the working $u$ interval and disks with fixed margins.
+\end{lem}
+\begin{proof}
+If there were a point at or below $t_*$, there would be
+one at $t_*$ in that component by continuity and its
+interior boundary value $t$. Start a target time vertical
+there. Up to the face its time stays strictly below $t$ by
+the fixed gap and the uniform time estimate. Its longitudinal
+value is at least the initial $u$. Project back to that $u$
+along the incoming line at each subsequent level $v'$.
+The projected points have $T_{v'}<t$ by incoming monotonicity,
+hence $T_v<t$ by fixed-label monotonicity. The projection
+stays in the component by continuity. The flow comparisons
+take place in the common domain. Indeed the vertical has
+uniformly small change in face angle and the transports at
+both levels are uniformly close to the face transport.
+
+In the limit the projected point is $\Phi_0(u,u_a)y_e$.
+It is interior to the component, since $T_v$ there is
+bounded above by $t_*+C\sqrt{|v|}<t$. At $y_e$,
+\eqref{forbid} gives $f(y_e)\ge u_e>u$. On the other hand
+the boundary of the original component has $T_v=t$ and
+therefore $T_0\ge t>\tau$. After projection by $\Phi_0(u_a,u)$
+all boundary values of $f$ are strictly below $u$.
+Apply Lemma~\ref{peak} to the projected closure.
+\end{proof}
+
+\section{Angular turning with a Lipschitz weight}
+
+Use the oriented orthonormal angular frame of \cite{T}
+with $\p_v E_i=-(aH)^\sharp E_i$, starting at a fixed
+interior level. Put $w=(E_1t,E_2t)$ on the active region,
+$\varphi=\arg(w_1+i w_2)$ away from zero, and
+\[
+       \al=\rho(|w|)d_x\varphi ,
+\]
+where $\rho$ is zero through one and one above two as
+in \cite{T}. That paper gives on smaller active products
+\begin{equation}\label{input}
+ \int\left(h+k+|d_x\al|+
+      {\bf1}_{|w|\le2}|d_x w|^2\right)\dvol<\infty .
+\end{equation}
+Here $d_x w$ differentiates the scalar frame components.
+For the last term see the proof of the exterior derivative
+bound in \cite[Section 4]{T}. All angular norms and densities
+in fixed coordinates are uniformly comparable with Euclidean
+ones.
+
+The angle $\varphi$ differs from the ordinary Euclidean normal
+angle of a regular angular level by a single-valued correction
+along the level, bounded in absolute value on band $j$ by
+\begin{equation}\label{gamma}
+                   C_j=o(\sqrt j),\qquad C_j\ge1 .
+\end{equation}
+To see this, use positive orientation of the frame and
+compare the direction of each Euclidean covector with its
+two components in the frame. At the initial level the
+difference has a bounded continuous lift on the compact
+label box times the direction circle. One can use polar
+decomposition, lifting the rotation on the contractible box.
+At fixed label and fixed covector the derivative of the
+lifted angle costs at most $C|aH|$, by the frame equation
+and uniform ellipticity. Uniformly in the labels
+$\int_{v_b}^0 |v||aH|^2\dv$ is bounded by focusing and
+its tail tends uniformly to zero. Split at a fixed late
+level and apply Cauchy--Schwarz with weight $|v|$ on
+the remaining interval to get \eqref{gamma}. There is
+no angular derivative estimate for the frame change in
+this reasoning.
+
+Let $\psi$ be a smooth nonnegative target cutoff as in the
+turning theorem of \cite{T}. Take its time support in the
+interior of $J$. It may be chosen with sufficiently small
+angular support in the following sense. At each $u$ take a
+Euclidean disk $D_u$ centred at $\Phi_0(u,u_a)y_c$ of a fixed
+small radius, with the margins of Lemma~\ref{island}.
+Here $y_c$ is a fixed inner angle. The uniform bi-Lipschitz
+bounds and convergence of the flows allow a common smaller
+mixed disk whose projection lies inside the concentric disks
+of half the radius for all late levels. Localize $\psi$ to
+this region within the mixed chart by injectivity of the
+limiting spatial map and uniform convergence. Use an inner
+time interval and a still smaller disk on which $\psi=1$.
+Thus the integral in \cite[Theorem 1]{T} can be taken on
+these disks with the indicated time support.
+
+For a fixed $t\in J,u,v$ define on the disk
+\[
+  f_t(x)=a(u,v,x)\,
+     \psi\big(t,\mathcal Z(t,v,\Phi_v(u_a,u)x)\big).
+\]
+The maps on the right exist on the whole disk, irrespective
+of whether the original point is active. In particular $f_t$
+vanishes near the disk boundary, $0\le f_t\le C$, and
+\begin{equation}\label{lip}
+                    \operatorname{Lip}(f_t)\le C M(u,v).
+\end{equation}
+The bound uses variation at \emph{fixed} $t$ and the uniform
+Lipschitz estimates for both angular maps. On the level
+$T_v=t$ this is the desired weight $a\psi$.
+
+We claim at each fixed $u,v$, with $v\in I_j$, that
+\begin{align}
+   \int_{D_u,\ T_v\in J} a\psi\,d_x t\wedge\al
+    &\le C C_j M(u,v)\int_{D_u,\ T_v\in J}|w|\dx
+                                                \nonumber\\
+    &\quad+C\int_{D_u,\ T_v\in[t_*,\max J]}
+       \big(|d_x\al|+{\bf1}_{|w|\le2}|d_x w|\big)\dx . \label{mainest}
+\end{align}
+We use positive angular orientation. By coarea the integral
+on the left is the integral in $t\in J$ of
+$\int_{\{T_v=t\}}f_t\,\al$ with the sublevel on the left of
+each oriented curve. Almost every such level is smooth
+and transverse to the disk boundary, by Sard on the active
+neighbourhood and on the circle. Its compact components are
+finitely many embedded circles and arcs, the latter with
+endpoints on the disk boundary. Use the actual pullback time
+on a neighbourhood of each of these levels.
+
+In this calculation one may replace $\al$ by $d\varphi$
+along the curves. After integration in $t$ the cost is at
+most the second term of \eqref{mainest} with a fixed constant,
+since $|d_x\varphi|\le |d_x w|/|w|$ and coarea supplies
+$|d_x t|\le C|w|$. Replacing $d\varphi$ by the differential
+of Euclidean tangent angle costs at most $C C_j M(u,v)$ times
+the total Euclidean length at that level. Integrate by parts
+in the single-valued correction of \eqref{gamma}, using
+\eqref{lip} and the vanishing weight at arc endpoints.
+The Euclidean tangent differs from the Euclidean normal
+by a constant angle on each oriented component.
+
+On the arcs apply \cite[Corollary 2]{Plane}. For a closed
+curve of length $l$ use \cite[Theorem 1]{Plane}, giving
+\[
+       2\pi\epsilon f_t(p)+O(M(u,v)l)
+\]
+for any point $p$ on that curve. Here $\epsilon=1$ for
+a counterclockwise component and $-1$ otherwise.
+Clockwise circles not needed below make a nonpositive
+contribution apart from the length error. Each counterclockwise
+circle is the outer boundary of a sublevel component compactly
+contained in the disk. If that component has a hole, pair the
+outer circle with one of its clockwise boundaries. The sum of
+the two main terms is at most $C M(u,v)l$ with $l$ the length
+of the outer circle, by \eqref{lip} and the diameter bound.
+Distinct such components use distinct holes.
+
+For a component $D'$ with just the one counterclockwise
+boundary, Lemma~\ref{island} gives $t_*<T_v<t$ in $D'$.
+Consequently its closure is in the active strip and Stokes'
+theorem applies to $\al$ on it. The scalar component angle
+has total turn $2\pi$ by the single-valued correction above.
+Thus
+\[
+    2\pi\le \int_{D'} |d_x\al|\dx+
+         C\int_{\p D'} {\bf1}_{|w|\le2}
+                                  \frac{|d_x w|}{|w|}\dd l .
+\]
+The first integrals sum over disjoint domains at fixed $t$.
+Integrate the second by coarea as before. Finally the length
+errors integrate to at most the first term of \eqref{mainest}
+by coarea again. This proves the claim, including the sign.
+It also proves the same bound with $a$ omitted from the
+left side and $M$ set to one on the right.
+
+\section{Summation}
+
+The second line of \eqref{mainest} has finite integral in
+$u,v$ by \eqref{input}. For the first line, let $\mathcal R$
+denote the active region used there and put
+\[
+                  B_j=\int_{I_j\cap\mathcal R} M(u,v)|w|\dvol .
+\]
+A band in this notation restricts just the $v$ variable.
+With $a$ omitted, the corresponding sum of $B_j$ is finite
+by $|w|\le\sqrt{2hk}$. Thus the unweighted signed integral
+has upper bound $o(n)$ down to band $n$, without any
+assumption on angular lapse variation.
+
+For \eqref{one}, use
+\[
+   \sum_{j\le n} B_j
+     \le C\left(\int_{\mathcal R} k\dvol\right)^{1/2}
+        \left(\int_{-d_0}^{-d_n} M_*^2\dv\right)^{1/2}.
+\]
+Indeed on every level the integral of $h$ in original labels
+on this region is bounded. Under \eqref{two}, use instead
+\[
+    B_j\le C\left(d_j\int_{I_j\cap\mathcal R} k M^2\dvol\right)^{1/2}
+        \le C'\left(d_j\int \sup_{I_j}M(u,v)^2\du\right)^{1/2}
+\]
+by the bounded increase of clipped time on every original
+ray. For the summation in this second case keep the middle bound.
+In fact
+\[
+       \sum_{j\le n} j B_j^2
+         \le C\int\max_{j\le n}
+                 \left(jd_j\sup_{I_j} M(u,v)^2\right)\du .
+\]
+Take the maximum on each original label \emph{before}
+using the bound for the total integral of $k$ on that ray.
+Thus, along a subsequence with bounded ratios as in the
+hypotheses,
+\[
+   \sum_{j\le n} C_j B_j\le
+     \begin{cases}
+        \max_{j\le n}C_j\, O(\sqrt n)&\text{under \eqref{one}},\\
+        \big(\sum_{j\le n} C_j^2/j\big)^{1/2}\, O(\sqrt n)
+                                      &\text{under \eqref{two}} .
+     \end{cases}
+\]
+Both are $o(n)$ by \eqref{gamma}. The resulting upper
+bound applies also with a partial last band, since all the
+bounds on the right of \eqref{mainest} are nonnegative.
+
+This contradicts the signed turning lower bound of
+\cite[Theorem 1]{T} at some depth in $[d_n,4d_n]$, proving
+Theorem~\ref{th}. The only use of angular lapse regularity
+here was in the weighted curve estimate. In particular
+there is no need for an angular derivative of the shift
+or of the angular metric. The estimate of angular variation
+used in that step has not been deduced from continuity and
+vacuum alone. Nor does the theorem establish generic formation
+of such a product or generic divergence of the outgoing
+energy.
+
+\begin{thebibliography}{9}
+\bibitem{V} \emph{A necessary rate of time compression at a
+vacuum exit}, \texttt{verticalpair.tex}.
+\bibitem{T} \emph{Signed angular turning at a continuous
+vacuum null exit}, \texttt{turning.tex}.
+\bibitem{Plane} \emph{Transport of signed turning on a planar
+Jordan curve}, \texttt{planeturn.tex}.
+\end{thebibliography}
+\end{document}

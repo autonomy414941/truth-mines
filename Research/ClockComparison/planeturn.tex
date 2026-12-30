@@ -1,0 +1,266 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Transport of signed turning on a planar Jordan curve},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Transport of signed turning\\[3pt] on a planar Jordan curve\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A distance budget from the tree of parallel sections\par}
+\bigskip
+
+\noindent
+A bound for a weighted integral of turning by the total
+absolute curvature is of little use for a rapidly oscillating
+level curve. We give a bound using only its length, the
+Lipschitz constant of the weight and one value of that
+weight. In the application to a null exit the weight varies
+on the entire angular plane, and the sign of the full turn
+of a closed component is essential.
+
+\section{Statement}
+
+The orientation convention is the usual one in an oriented
+Euclidean plane. Write $d\vartheta$ for signed change of
+tangent angle along a regular curve. At a corner use the
+signed turn in $(-\pi,\pi)$. All Lipschitz constants below are
+for the \emph{ambient Euclidean distance}.
+
+\begin{thm}\label{th}
+Let $C$ be a smooth regular Jordan curve of length $L$,
+$\epsilon=1$ for counterclockwise orientation and $-1$
+otherwise. Let $f$ be a Lipschitz function on $C$. For every
+$p\in C$ one has
+\begin{equation}\label{bound}
+ \left|\int_C f\,d\vartheta-2\pi\epsilon f(p)\right|
+                \le 5\pi L\,\operatorname{Lip}(f).
+\end{equation}
+This also holds for piecewise smooth regular Jordan curves
+with finitely many corners and no reversals there.
+\end{thm}
+
+\begin{cor}\label{arc}
+Let an embedded smooth regular arc $C$ in a closed disk
+meet the boundary transversely just at its two endpoints.
+If a Lipschitz function $f$ on the disk vanishes on its
+boundary, then
+\[
+                 \left|\int_C f\,d\vartheta\right|
+                         \le C_0 L\,\operatorname{Lip}(f).
+\]
+\end{cor}
+\begin{proof}
+Close by the shorter boundary arc. Its length is at most
+$\pi/2$ times the distance between the endpoints. The added
+integral and the two corner contributions vanish. Apply
+Theorem~\ref{th} at an endpoint.
+\end{proof}
+
+\section{The tree of a simple polygon}
+
+First take a counterclockwise simple polygon with no straight
+vertices. Choose a generic height direction, so the heights
+of the vertices are distinct. Intersect the filled polygon
+with lines of constant height. At regular values these are
+a finite number of closed intervals. Track each interval
+as height varies. At a local extremum of height on the
+polygonal boundary one of two changes occurs.
+\begin{itemize}
+\item At a convex extremum, an interval is created or
+destroyed at a point. Mark this event with mass $+1$.
+\item At a reflex extremum, an interval splits into two
+at an interior point or two merge there. Mark the point
+with mass $-1$.
+\end{itemize}
+A boundary vertex at which height is monotone merely
+changes an endpoint velocity. Other intervals at the
+height of a vertex continue unchanged locally.
+
+These intervals give a finite tree, with the first events
+as leaves and the second as trivalent vertices. Here are
+details to justify using the tree without regularity
+assumptions on an abstract quotient. Cut the polygon along
+all intervals at vertex heights. Between two such heights
+each component is swept by a single interval with endpoints
+varying linearly. Glue the resulting edges at the limiting
+intervals, keeping degree-two subdivisions if desired.
+Connectedness follows from that of the polygonal disk.
+Deleting a regular interior point of an edge disconnects
+the graph. Indeed its interval is a properly embedded
+straight chord of the disk, separating the two adjacent
+portions. A graph path bypassing that point could be lifted
+to a path avoiding the chord by joining points inside each
+swept region and along the connected limiting intervals.
+This contradicts separation of the disk by the chord.
+Thus there is no cycle.
+
+\section{Transport at one height direction}
+
+Choose one leaf as root and direct edges toward it.
+We claim that the signed atomic measure at the events can
+be changed into mass two at the root, with transportation
+distance at most $2L$. More explicitly, unit masses from
+the other leaves can be sent to the negative events and
+one remaining unit sent to the root. The sum of the
+lengths of all routes is at most $2L$.
+
+Prescribe on every edge a single endpoint of the moving
+interval to carry the unit toward the root. An endpoint can
+be tracked continuously on that edge. The sum of costs
+of all this motion is at most $L$, because the traces of
+the two endpoints over all edges partition the polygonal
+boundary up to finitely many points. The endpoint choices
+and possible extra motion at the vertices are as follows.
+Make the choices from the root toward the leaves, with
+either choice on the edge ending at the root.
+
+At a trivalent event the three limiting intervals, in their
+common line, are
+\[
+                [a,c],\qquad [c,b],\qquad [a,b],
+                        \qquad a<c<b.
+\]
+They have a specified parent and two children. The parent
+endpoint for the outgoing unit is already chosen. The
+incoming units can be assigned to child endpoints so
+that one unit is delivered at $c$ and one sent to that
+parent endpoint.
+\begin{itemize}
+\item If the parent is $[a,b]$, the children can supply
+$c$ and either requested endpoint directly.
+\item If the parent is $[a,c]$ and its requested endpoint
+is $a$, use $a$ from $[a,b]$ and $c$ from $[c,b]$.
+If the requested endpoint is $c$, use $c$ from $[c,b]$
+and move the unit at $b$ from $[a,b]$ to $c$. The extra
+distance is $b-c$.
+\item Reflect the last rule if the parent is $[c,b]$.
+\end{itemize}
+Thus the extra cost is at most half the sum of the two
+child widths minus half the parent width. This estimate
+also holds for a degree-two subdivision with cost zero.
+
+Summing the width bounds, each edge contributes half the
+difference between its width at the rootward end and its
+width at the other end. The absent leaf widths are zero.
+The absolute width change along an edge is at most the
+sum of the lengths of the two endpoint traces. The total
+extra cost is therefore at most $L/2$. In particular the
+claimed $2L$ bound holds. At every negative event one
+unit is consumed, and exactly two units remain at the
+root including its own positive mass.
+
+For a function with Lipschitz constant $M$, the absolute
+difference between its signed sum over events and twice
+its root value is therefore at most $2LM$. Replacing the
+root value by the value at a fixed $p$ on the polygon
+costs at most $2LM$ more.
+
+\section{Integration in direction and passage to curves}
+
+Integrate the signed sum over height directions modulo
+$\pi$ with ordinary angle measure. For each polygonal vertex
+the directions for which it is an extremum form a set
+of measure equal to the absolute exterior angle. Indeed
+the projections of the incoming and outgoing tangent have
+opposite signs on just such a set. The sign of its mass
+is the sign of that angle. The integral of the signed sum
+is exactly the weighted signed turning. The preceding bound
+gives \eqref{bound}, even with $4\pi$ in place of $5\pi$.
+The transfer can be applied as an inequality with $p$ fixed
+before integrating, without making a measurable choice
+of routes.
+
+Approximate a smooth regular simple curve by inscribed
+polygons of mesh tending to zero, including $p$ as a vertex
+and all corners in the piecewise smooth case. For fine meshes
+the polygons are simple with the prescribed orientation.
+Use local graphical arcs and separation of disjoint closed
+parameter ranges. Near a genuine corner the two rays away
+from it have distinct directions, giving disjoint narrow
+sectors for the adjacent short arcs. On each smooth piece,
+lifts of the chord directions converge uniformly to the
+tangent angle away from the end jumps. The sum of absolute
+interior turns stays bounded there by twice the total
+variation of the tangent angle, since the chord direction
+lies between its extremal values on each sufficiently
+short subarc. The turns at the corner vertices converge
+to the corner turns. Equivalently, integrate by parts in
+the angle on each piece against the Lipschitz restriction
+of $f$ to the original arclength parameter. This gives
+convergence of the weighted turning integrals. The lengths
+converge and the vertex weights have the original Lipschitz
+bound. Reversing orientation proves the other sign.
+\hfill$\square$
+
+\section{Scope}
+
+A length estimate of this kind cannot hold with a constant
+depending just on the supremum of a continuous weight.
+For instance, on a graph with small fixed nonzero slope
+amplitude and many periods one can localize a bounded weight
+to the positively turning half-periods. The next note applies
+the estimate to moving level curves and makes explicit the
+cost of angular variation of the lapse.
+\end{document}
