@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Probability.VonMisesFisher
 
-open Real Set Filter _root_.MeasureTheory intervalIntegral
+open Real Set Filter _root_.MeasureTheory
 open TruthMines.Core.MeasureTheory.SphereMeasure
 open TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.Core.Geometry.SphericalRotationalAverage
@@ -26,13 +26,13 @@ open scoped Topology ENNReal RealInnerProductSpace
 noncomputable section
 
 local notation "E" => EuclideanSpace ℝ
-local notation "S" n => Metric.sphere (0 : E (Fin n)) 1
+local notation "S[" n "]" => Metric.sphere (0 : E (Fin n)) 1
 
 theorem integral_uniformLatitude (n : ℕ) {g : ℝ → ℝ} (hg : Continuous g) :
     (∫ θ, g θ ∂uniformLatitude n) =
       (∫ θ in 0..Real.pi, Real.sin θ ^ n * g θ) / wallisIntegral n := by
   have hm : Measurable (fun θ => ENNReal.ofReal (Real.sin θ ^ n / wallisIntegral n)) := by fun_prop
-  rw [uniformLatitude, integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ fun _ => ENNReal.ofReal_ne_top)]
+  rw [uniformLatitude, integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
   have he : ∀ θ ∈ Icc (0 : ℝ) Real.pi,
       (ENNReal.ofReal (Real.sin θ ^ n / wallisIntegral n)).toReal • g θ =
         (Real.sin θ ^ n * g θ) / wallisIntegral n := by
@@ -42,19 +42,21 @@ theorem integral_uniformLatitude (n : ℕ) {g : ℝ → ℝ} (hg : Continuous g)
       (wallisIntegral_pos n).le),smul_eq_mul]
     ring
   rw [setIntegral_congr_fun measurableSet_Icc he,
-    MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le Real.pi_pos.le,
+    _root_.MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le Real.pi_pos.le,
     intervalIntegral.integral_div]
 
-private def s0North : S 1 := ⟨e0 1, by
+def s0North : S[1] := ⟨e0 1, by
   rw [Metric.mem_sphere,dist_zero_right,norm_e0]⟩
 
-private def s0South : S 1 := ⟨-e0 1, by
+def s0South : S[1] := ⟨-e0 1, by
   rw [Metric.mem_sphere,dist_zero_right,norm_neg,norm_e0]⟩
 
-private theorem s0_cases (x : S 1) : x = s0North ∨ x = s0South := by
+private theorem s0_cases (x : S[1]) : x = s0North ∨ x = s0South := by
   have hx : ‖x.1‖ = 1 := by simpa only [Metric.mem_sphere,dist_zero_right] using x.2
   have hx' : x.1 0 ^ 2 = 1 := by
-    simpa [EuclideanSpace.norm_sq_eq,Fin.sum_univ_one,Real.norm_eq_abs,sq_abs] using congrArg (· ^ 2) hx
+    have h := congrArg (fun t : ℝ => t ^ 2) hx
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one, Real.norm_eq_abs, sq_abs, one_pow] at h
+    exact h
   rcases sq_eq_one_iff.mp hx' with h | h
   · left
     apply Subtype.ext
@@ -71,10 +73,10 @@ private theorem s0_cases (x : S 1) : x = s0North ∨ x = s0South := by
 
 private theorem s0North_ne_s0South : s0North ≠ s0South := by
   intro h
-  have h' := congrArg (fun x : S 1 => x.1 0) h
+  have h' := congrArg (fun x : S[1] => x.1 0) h
   norm_num [s0North,s0South,e0] at h'
 
-private theorem integral_sphere_zero {g : S 1 → ℝ} (hg : Continuous g) :
+private theorem integral_sphere_zero {g : S[1] → ℝ} (hg : Continuous g) :
     (∫ x, g x ∂uniformSphere (E (Fin 1))) = (g s0North + g s0South) / 2 := by
   let μ := uniformSphere (E (Fin 1))
   let R := LinearIsometryEquiv.neg ℝ (E (Fin 1))
@@ -87,14 +89,14 @@ private theorem integral_sphere_zero {g : S 1 → ℝ} (hg : Continuous g) :
       exact s0North_ne_s0South.symm h
     · simp [sphereMap,R,s0North,s0South]
   have hmass : μ {s0North} = μ {s0South} := by
-    have h := congrArg (fun ν : Measure (S 1) => ν {s0North}) (map_uniformSphere R)
+    have h := congrArg (fun ν : Measure (S[1]) => ν {s0North}) (map_uniformSphere R)
     rw [Measure.map_apply hm (measurableSet_singleton _),hpre] at h
     exact h.symm
-  have huniv : ({s0North} : Set (S 1)) ∪ {s0South} = univ := by
+  have huniv : ({s0North} : Set (S[1])) ∪ {s0South} = univ := by
     ext x
     simp only [mem_union,mem_singleton_iff,mem_univ,iff_true]
     exact s0_cases x
-  have hdisj : Disjoint ({s0North} : Set (S 1)) {s0South} :=
+  have hdisj : Disjoint ({s0North} : Set (S[1])) {s0South} :=
     disjoint_singleton.mpr s0North_ne_s0South
   have hsum : μ {s0North} + μ {s0South} = 1 := by
     rw [← measure_union hdisj (measurableSet_singleton _),huniv,measure_univ]
@@ -105,14 +107,14 @@ private theorem integral_sphere_zero {g : S 1 → ℝ} (hg : Continuous g) :
   have hi : Integrable g μ := hg.integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
   calc
-    _ = ∫ x in ({s0North} : Set (S 1)) ∪ {s0South}, g x ∂μ := by rw [huniv,setIntegral_univ]
+    _ = ∫ x in ({s0North} : Set (S[1])) ∪ {s0South}, g x ∂μ := by rw [huniv,setIntegral_univ]
     _ = _ := by
       rw [setIntegral_union hdisj (measurableSet_singleton _) hi.integrableOn hi.integrableOn,
         integral_singleton,integral_singleton,←hmass,Measure.real,hhalf,smul_eq_mul,smul_eq_mul]
       ring
 
 /-- The genuine circle in the first two Euclidean coordinates. -/
-def unitCirclePoint (θ : ℝ) : S 2 := polarSphere 1 θ s0North
+def unitCirclePoint (θ : ℝ) : S[2] := polarSphere 1 θ s0North
 
 theorem continuous_unitCirclePoint : Continuous unitCirclePoint :=
   (continuous_polarSphere 1).comp (continuous_id.prodMk continuous_const)
@@ -131,7 +133,7 @@ theorem unitCirclePoint_period : unitCirclePoint (2 * Real.pi) = unitCirclePoint
   simp
 
 /-- Exact surface integral as normalized ordinary angular integration. -/
-theorem integral_uniformCircle {g : S 2 → ℝ} (hg : Continuous g) :
+theorem integral_uniformCircle {g : S[2] → ℝ} (hg : Continuous g) :
     (∫ x, g x ∂uniformSphere (E (Fin 2))) =
       (∫ θ in 0..2 * Real.pi, g (unitCirclePoint θ)) / (2 * Real.pi) := by
   rw [integral_uniformSphere_polar 0 hg]
@@ -160,10 +162,10 @@ theorem integral_uniformCircle {g : S 2 → ℝ} (hg : Continuous g) :
 /-- Sharp Poincare estimate for smooth restrictions to the actual
 unit circle. This is the angular base of the polar induction. -/
 theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
-    (∫ x, (f x.1 - ∫ z : S 2, f z.1 ∂uniformSphere (E (Fin 2))) ^ 2
+    (∫ x, (f x.1 - ∫ z : S[2], f z.1 ∂uniformSphere (E (Fin 2))) ^ 2
       ∂uniformSphere (E (Fin 2))) ≤
-      ∫ x : S 2, roundGradientSq f x.1 ∂uniformSphere (E (Fin 2)) := by
-  let a := ∫ z : S 2, f z.1 ∂uniformSphere (E (Fin 2))
+      ∫ x : S[2], roundGradientSq f x.1 ∂uniformSphere (E (Fin 2)) := by
+  let a := ∫ z : S[2], f z.1 ∂uniformSphere (E (Fin 2))
   let g : ℝ → ℝ := fun θ => f (unitCirclePoint θ).1 - a
   have hp : ContDiff ℝ 1 (fun θ => (unitCirclePoint θ).1) := by
     change ContDiff ℝ 1 (fun θ => polarPoint 1 θ (e0 1))
@@ -186,8 +188,9 @@ theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
     intro θ
     have he := roundGradientSq_polarPoint 1 hf θ (e0 1)
     have hgd : deriv g θ = deriv (fun t => f (polarPoint 1 t (e0 1))) θ := by
-      exact (((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt.comp_hasDerivAt θ (hasDerivAt_polarPoint 1 θ (e0 1))).sub_const a).deriv.trans
-        (((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt.comp_hasDerivAt θ (hasDerivAt_polarPoint 1 θ (e0 1))).deriv.symm
+      have hD := ((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt).comp_hasDerivAt θ
+        (hasDerivAt_polarPoint 1 θ (e0 1))
+      exact (hD.sub_const a).deriv.trans hD.deriv.symm
     rw [hgd]
     change roundGradientSq f (polarPoint 1 θ (e0 1)) = _
     rw [he]
