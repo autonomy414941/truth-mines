@@ -5,15 +5,17 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath.Kernel
 
 /-!
-# Cubical SU(2) boundary influence with variable plaquette strengths
+# SU(2) block influence, replica bounds and homogeneous surface order
 
 The specification uses the fundamental Wilson defect, the positive-link convention
 and normalized product Haar. The four links with the same tail are one Hamming site.
-The side n cube sits two lattice units inside a padded torus so no local interaction
-wraps across the block. Only faces incident on variable links enter the density.
+Both cube conventions use a padded torus so no local interaction wraps. The
+site-block density omits faces that are constant under resampling. The homogeneous
+fixed-boundary density retains every positive face contained in the closed cube.
 
-These claims concern robustness to changing individual strengths. No claim
-asserts an obstruction for constant homogeneous strengths.
+The first three claims concern variable plaquette strengths. The last one
+concerns homogeneous cubes and tori with prescribed links. None of the claims
+asserts a lower bound on the unmodified periodic replica excess.
 -/
 
 @[expose] public section
@@ -215,5 +217,128 @@ def Claim.positiveSheet : Prop :=
     ∀ j : ℕ, 6 ≤ j →
       (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ replica P b h (2^j) ∧ pinch P b h (2^j) true) ∧
       (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ pinch P b h (2^j) false)
+
+namespace Cube
+
+/-- Positive links of the cube with vertices 1,...,n+1 in each coordinate. -/
+def links (n : ℕ) : Finset (Edge n) :=
+  Finset.univ.filter fun e =>
+    (∀ j, 1 ≤ (e.1 j).val ∧ (e.1 j).val ≤ n+1) ∧ (e.1 e.2).val ≤ n
+
+/-- Both endpoints lie in a common boundary face. Normal links into the
+interior are free. -/
+def boundary (n : ℕ) : Finset (Edge n) :=
+  (links n).filter fun e =>
+    ∃ j, j ≠ e.2 ∧ ((e.1 j).val = 1 ∨ (e.1 j).val = n+1)
+
+def bottom (n : ℕ) : Finset (Edge n) :=
+  (boundary n).filter fun e => (e.1 3).val = 1 ∧ e.2 ≠ 3
+
+def faces (n : ℕ) : Finset (Face n) :=
+  Finset.univ.filter fun p => plaquetteEdgeSet p ⊆ links n
+
+/-- A single spatially periodic pinned bottom, common to all cube sizes
+and all inverse couplings. Coordinates are shifted by one in this embedding. -/
+abbrev Pinned := Fin 10 → Fin 10 → Fin 10 → Fin 4 → SUN 2
+
+def index (a : ℕ) : Fin 10 := ⟨a % 10, Nat.mod_lt _ (by decide)⟩
+
+def matchesPin (P : Pinned) (η : Field n) : Prop :=
+  ∀ e ∈ bottom n, η e = P (index ((e.1 0).val - 1)) (index ((e.1 1).val - 1))
+    (index ((e.1 2).val - 1)) e.2
+
+def fixed (η U : Field n) : Field n :=
+  spliceConfig (links n \ boundary n) U η
+
+def density (b : ℝ) (U : Field n) : ℝ :=
+  Real.exp (-(b * ∑ p ∈ faces n, WilsonPolymer.plaquetteActionDefect U p))
+
+def mean (b : ℝ) (η : Field n) (f : Field n → ℝ) : ℝ :=
+  (∫ U : Field n, density b (fixed η U) * f (fixed η U) ∂(configHaar 2 (extent n))) /
+  (∫ U : Field n, density b (fixed η U) ∂(configHaar 2 (extent n)))
+
+def cov (b : ℝ) (η : Field n) (f g : Field n → ℝ) : ℝ :=
+  mean b η (fun U => f U * g U) - mean b η f * mean b η g
+
+/-- Replacing e by a constant unit quaternion before taking the normalized
+plaquette trace gives the corresponding component of the three-link staple. -/
+def staple (e : Edge n) (p : Face n) (h : SUN 2) (U : Field n) : ℝ :=
+  reading p (Function.update U e h)
+
+def middle (e : Edge n) : Prop :=
+  e ∈ bottom n ∧ e.2 = 0 ∧ ∀ j : Fin 4, j ≠ 3 →
+    n + 4 ≤ 4 * (e.1 j).val ∧
+    4 * ((e.1 j).val + if j = e.2 then 1 else 0) ≤ 3*n + 4
+
+def twiceMidpoint (e : Edge n) (j : Fin 4) : ℕ :=
+  2 * (e.1 j).val + if j = e.2 then 1 else 0
+
+def apart (e u : Edge n) : Prop :=
+  ∃ j : Fin 4, n + 2 * twiceMidpoint e j ≤ 2 * twiceMidpoint u j ∨
+    n + 2 * twiceMidpoint u j ≤ 2 * twiceMidpoint e j
+
+end Cube
+
+/-- Homogeneous obstruction to uniform decay for arbitrary fixed boundary
+conditions. All faces have the same b. The distant observable uses one
+plaquette, and the near one can be used also in the finite-change test. -/
+def Cube.obstruction (P : Cube.Pinned) : Prop :=
+  ∀ b : ℝ, 2^32768 ≤ b → ∀ n : ℕ, 16 ≤ n →
+    ∃ (e u : Edge n) (p q : Face n) (h k : SUN 2) (η ξ δ : Field n),
+      Cube.middle e ∧ u ∈ Cube.boundary n ∧ u ∉ Cube.bottom n ∧ Cube.apart e u ∧
+      p ∈ Cube.faces n ∧ e ∈ plaquetteEdgeSet p ∧ p.1.2.2 = 3 ∧
+      q ∈ Cube.faces n ∧ u ∈ plaquetteEdgeSet q ∧
+      Cube.matchesPin P η ∧ Cube.matchesPin P ξ ∧ Cube.matchesPin P δ ∧
+      1 / 5 < |Cube.mean b η (Cube.staple e p h) - Cube.mean b ξ (Cube.staple e p h)| ∧
+      1 / (1024 * b * (n : ℝ)^3) <
+        |Cube.cov b δ (Cube.staple e p h) (Cube.staple u q k)|
+
+namespace Wall
+
+/-- Time is the old third tangential direction. The third spatial direction
+now crosses the prescribed walls. Phase 3 follows the seam at phase 2. -/
+def freeze (P : Cube.Pinned) (d : ℕ) {L m : ℕ} [NeZero L] [NeZero m]
+    (U : GaugeConfig 2 (shape L m)) : GaugeConfig 2 (shape L m) := fun e =>
+  if (e.1 2).val % d = 0 ∧ e.2 ≠ 2 then
+    P (Cube.index (e.1 0).val) (Cube.index (e.1 1).val)
+      (Cube.index ((e.1 3).val + 3)) (if e.2 = 3 then 2 else e.2)
+  else U e
+
+/-- All faces, including faces entirely on a prescribed wall, have strength b. -/
+def twistedIntegral (P : Cube.Pinned) (b : ℝ) (d L m : ℕ) [NeZero L] [NeZero m]
+    (g : Twist) : ℝ :=
+  ∫ U : GaugeConfig 2 (shape L m), Real.exp (-(b * ∑ p : Plaquette4D (shape L m),
+    defect g (freeze P d U) p)) ∂(configHaar 2 (shape L m))
+
+def ordinary (P : Cube.Pinned) (b : ℝ) (d L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  twistedIntegral P b d L m (fun _ => false)
+
+def normalEven (P : Cube.Pinned) (b : ℝ) (d L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  (ordinary P b d L m + twistedIntegral P b d L m (fun i => decide (i = 2))) / 2
+
+def average (P : Cube.Pinned) (b : ℝ) (d L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  (∑ g ∈ twists, twistedIntegral P b d L m g) / 8
+
+/-- Both time lengths use exactly the same frozen tangential links.
+The eight-twist average is specified as an integral, independently of whether
+a given center flip preserves the boundary data. -/
+def obstruction (P : Cube.Pinned) : Prop :=
+  ∀ b : ℝ, 2^32768 ≤ b →
+  ∀ (s d L m : ℕ) [NeZero L] [NeZero m],
+    5 * 2^2100 ∣ L → L = s * d → 2 ∣ d → 2 * (2^96 + 1) + 4 ≤ d →
+    (∃ j : ℕ, 2*m = L * 2^j) →
+    2 * (m : ℝ) ≤ Real.exp (b * (L : ℝ)^2 / 2^2057) →
+    let r := 2 - 4 * Real.exp (-b / 2^2056)
+    r^s * ordinary P b d L (2*m) ≤ (ordinary P b d L m)^2 ∧
+    r^s * normalEven P b d L (2*m) ≤ (normalEven P b d L m)^2 ∧
+    r^s * average P b d L (2*m) ≤
+      4 * (1 + 6 * Real.exp (-2 * b * s * L)) * (average P b d L m)^2
+
+end Wall
+
+/-- One periodic assignment witnesses both the homogeneous cube covariance
+obstruction and the three fixed-wall replica comparisons. -/
+def Claim.homogeneousBoundaryObstruction : Prop :=
+  ∃ P : Cube.Pinned, Cube.obstruction P ∧ Wall.obstruction P
 
 end TruthMines.Results.YangMills4DBlockInfluence
