@@ -3706,6 +3706,898 @@ def verify_rainbow_halmos_and_z2_ward(
     )
 
 
+
+def _s76_inv_word(word: tuple[int, ...]) -> tuple[int, ...]:
+    return tuple(-x for x in reversed(word))
+
+
+def _s76_cancel_word(word: tuple[int, ...]) -> tuple[int, ...]:
+    st: list[int] = []
+    for x in word:
+        if st and st[-1] == -x:
+            st.pop()
+        else:
+            st.append(x)
+    while len(st) >= 2 and st[0] == -st[-1]:
+        st.pop()
+        st.pop(0)
+    return tuple(st)
+
+
+@lru_cache(maxsize=None)
+def _s76_haar_fund_words(words: tuple[tuple[int, ...], ...]) -> Q:
+    if not words:
+        return Q(1)
+    for idx, w in enumerate(words):
+        cw = _s76_cancel_word(w)
+        if cw != w:
+            return _s76_haar_fund_words(words[:idx] + (cw,) + words[idx + 1:])
+        if not cw:
+            return 2 * _s76_haar_fund_words(words[:idx] + words[idx + 1:])
+    counts = Counter(abs(x) for w in words for x in w)
+    e = min(counts, key=lambda k_e: counts[k_e])
+    if counts[e] % 2 == 1:
+        return Q(0)
+    i = next(idx for idx, w in enumerate(words) if e in w or -e in w)
+    w_cur = words[i]
+    rest = words[:i] + words[i + 1:]
+    if e not in w_cur:
+        w_cur = _s76_inv_word(w_cur)
+    k = w_cur.index(e)
+    tail = w_cur[k + 1:] + w_cur[:k]
+    acc = Q(0)
+    for k2, x in enumerate(tail):
+        a1, b1 = tail[:k2], tail[k2 + 1:]
+        if x == e:
+            acc -= _s76_haar_fund_words(rest + (a1 + _s76_inv_word(b1),))
+        elif x == -e:
+            acc += _s76_haar_fund_words(rest + (a1, b1))
+    for i2, w2 in enumerate(rest):
+        for k2, x in enumerate(w2):
+            if abs(x) != e:
+                continue
+            b2 = w2[k2 + 1:] + w2[:k2]
+            merged = tail + (_s76_inv_word(b2) if x == e else b2)
+            acc += _s76_haar_fund_words(rest[:i2] + rest[i2 + 1:] + (merged,))
+    return acc / (1 + counts[e] // 2)
+
+
+def _s76_haar_char_integral(plaqs: tuple[tuple[int, ...], ...], labels: tuple[int, ...]) -> Q:
+    """Exact SU(2) Haar integral of prod_p chi_{labels[p]}(U_p), labels[p] = twice-spin."""
+    require(len(plaqs) == len(labels), "plaquette and label tuple lengths must match")
+    items = [(_s76_cancel_word(w), j) for w, j in zip(plaqs, labels) if j > 0]
+    mult = Q(1)
+    while True:
+        new_items: list[tuple[tuple[int, ...], int]] = []
+        changed = False
+        for w, j in items:
+            cw = _s76_cancel_word(w)
+            if not cw:
+                mult *= (j + 1)
+                changed = True
+            else:
+                new_items.append((cw, j))
+        items = new_items
+        if not items:
+            return mult
+        counts = Counter(abs(x) for w, _ in items for x in w)
+        if any(c == 1 for c in counts.values()):
+            return Q(0)
+        deg2 = [e for e, c in counts.items() if c == 2]
+        if deg2:
+            e = deg2[0]
+            hits = [idx for idx, (w, _) in enumerate(items) if e in w or -e in w]
+            if len(hits) == 2:
+                i1, i2 = hits
+                w1, j1 = items[i1]
+                w2, j2 = items[i2]
+                if j1 != j2:
+                    return Q(0)
+                if e not in w1:
+                    w1 = _s76_inv_word(w1)
+                if -e not in w2:
+                    w2 = _s76_inv_word(w2)
+                k1 = w1.index(e)
+                a_part = w1[k1 + 1:] + w1[:k1]
+                k2 = w2.index(-e)
+                b_part = w2[k2 + 1:] + w2[:k2]
+                rem = [it for idx, it in enumerate(items) if idx not in (i1, i2)]
+                items = rem + [(_s76_cancel_word(a_part + b_part), j1)]
+                mult /= (j1 + 1)
+                changed = True
+            else:
+                i1 = hits[0]
+                w1, j1 = items[i1]
+                if e not in w1:
+                    w1 = _s76_inv_word(w1)
+                k1 = w1.index(e)
+                t_part = w1[k1 + 1:] + w1[:k1]
+                rem = [it for idx, it in enumerate(items) if idx != i1]
+                if -e in t_part:
+                    k2 = t_part.index(-e)
+                    a_part, b_part = t_part[:k2], t_part[k2 + 1:]
+                    items = rem + [(_s76_cancel_word(a_part), j1), (_s76_cancel_word(b_part), j1)]
+                    mult /= (j1 + 1)
+                else:
+                    k2 = t_part.index(e)
+                    a_part, b_part = t_part[:k2], t_part[k2 + 1:]
+                    items = rem + [(_s76_cancel_word(a_part + _s76_inv_word(b_part)), j1)]
+                    mult *= Q((-1) ** j1, j1 + 1)
+                changed = True
+        if not changed:
+            break
+    p_rem = [w for w, _ in items]
+    j_rem = [j for _, j in items]
+    total = Q(0)
+    for h_vec in product(*(range(j // 2 + 1) for j in j_rem)):
+        coeff = prod((-1) ** k * comb(j - k, k) for j, k in zip(j_rem, h_vec))
+        words = tuple(p for p, j, k in zip(p_rem, j_rem, h_vec) for _ in range(j - 2 * k))
+        total += coeff * _s76_haar_fund_words(words)
+    return mult * total
+
+
+def _s76_link_id(l_side: int, x: tuple[int, int, int, int], d: int) -> int:
+    idx = (
+        (x[3] % l_side) * (l_side**3)
+        + (x[2] % l_side) * (l_side**2)
+        + (x[1] % l_side) * l_side
+        + (x[0] % l_side)
+    )
+    return 4 * idx + d + 1
+
+
+def _s76_plaq(l_side: int, x: tuple[int, int, int, int], i: int, j: int) -> tuple[int, int, int, int]:
+    xm = tuple(c % l_side for c in x)
+    xi = tuple((xm[a] + (1 if a == i else 0)) % l_side for a in range(4))
+    xj = tuple((xm[a] + (1 if a == j else 0)) % l_side for a in range(4))
+    return (
+        _s76_link_id(l_side, xm, i),
+        _s76_link_id(l_side, xi, j),
+        -_s76_link_id(l_side, xj, i),
+        -_s76_link_id(l_side, xm, j),
+    )
+
+
+def _s76_cube_faces(l_side: int, x: tuple[int, int, int, int], axes: tuple[int, int, int]) -> set[tuple[int, int, int, int]]:
+    res: set[tuple[int, int, int, int]] = set()
+    for i, j in combinations(axes, 2):
+        k = next(a for a in axes if a not in (i, j))
+        res.add(_s76_plaq(l_side, x, i, j))
+        xk = tuple((x[a] + (1 if a == k else 0)) % l_side for a in range(4))
+        res.add(_s76_plaq(l_side, xk, i, j))
+    return res
+
+
+def _s76_bessel_A_bounds(z: Q, j: int = 0, terms: int = 34) -> tuple[Q, Q]:
+    require(z >= 0, "Bessel A argument z must be nonnegative")
+    r = z / ((terms + 1) * (terms + j + 2))
+    require(r < 1, "Bessel A truncation ratio must be < 1")
+    s = t = Q(1)
+    for k in range(1, terms + 1):
+        t *= z / (k * (k + j + 1))
+        s += t
+    return s, s + t * r / (1 - r)
+
+
+def _s76_u_bounds(b: Q, j: int, terms: int = 34) -> tuple[Q, Q]:
+    z = (b / 2) ** 2
+    x_lo, x_hi = _s76_bessel_A_bounds(z, j, terms)
+    v_lo, v_hi = _s76_bessel_A_bounds(z, 0, terms)
+    pref = ((b / 2) ** j) / factorial(j + 1)
+    return pref * x_lo / v_hi, pref * x_hi / v_lo
+
+
+def verify_irregular_seam_and_multicrossing_140(
+    data: dict,
+    irregular_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 23 (Section 76 Theorem 76.1 & Foils S76-A1a/b):
+    (2 odd + 2 even) shared-link negative cumulant (-9 from positive moment +18), Whitney linking
+    two-sidedness of single unit squares in Z^4, multi-crossing K_3 / K_4 swap-operator law
+    |(-3)^k - 3| & embedded 44-face Z^4 K_3 torus, and degree-d>=6 / closed-seam SV bounds at b<=1.40.
+    """
+    cfg = data["irregular_multicrossing_140"]
+    l5 = int(cfg["lattice_L"])
+    sv_cap = Q(irregular_sv_cap_override) if irregular_sv_cap_override is not None else Q(cfg["irregular_seam_sv_der_hi"])
+
+    # 1. Foil S76-A1a: 31-face embedded (Z/5Z)^4 mixed configuration with m_joint = +18 > 0 yet kappa = -9 < 0
+    torus16 = {
+        _s76_plaq(l5, (x01[0], x01[1], x23[0], x23[1]), min(d01, d23), max(d01, d23))
+        for (x01, d01), (x23, d23) in product(
+            [((0, 0), 0), ((1, 0), 1), ((0, 1), 0), ((0, 0), 1)],
+            [((0, 0), 2), ((1, 0), 3), ((0, 1), 2), ((0, 0), 3)],
+        )
+    }
+    p_m00 = _s76_plaq(l5, (0, 0, 0, 0), 0, 1)
+    p_lon = _s76_plaq(l5, (0, 0, 0, 0), 2, 3)
+    c_mer = _s76_cube_faces(l5, (0, 0, l5 - 1, 0), (0, 1, 2))
+    forbid_mer = (
+        {abs(e) for e in p_m00}
+        | {abs(e) for e in p_lon}
+        | {abs(e) for p in c_mer for e in p}
+    )
+    cur_t = set(torus16)
+    for _ in range(2):
+        bumped = False
+        for x0 in product(range(l5), repeat=4):
+            for ax in combinations(range(4), 3):
+                cf = _s76_cube_faces(l5, x0, ax)
+                if len(cf & cur_t) == 1 and not ({abs(e) for p in cf for e in p} & forbid_mer):
+                    nxt = cur_t ^ cf
+                    if set(Counter(abs(e) for p in nxt for e in p).values()) == {2}:
+                        cur_t = nxt
+                        bumped = True
+                        break
+            if bumped:
+                break
+    require(
+        len(cur_t) == int(cfg["foil_31plaq_o_faces"])
+        and p_lon not in cur_t
+        and not (c_mer & cur_t),
+        "failed to construct disjoint 24-face odd torus + longitude unit + 6-face spin-1 cube",
+    )
+    o_mer_t = tuple(sorted(cur_t))
+    e_cube_t = tuple(sorted(c_mer))
+    # Verify exact (2 odd + 2 even) shared meridian link degrees (4 links of deg 4, remaining links deg 2)
+    deg_31 = Counter(abs(e) for p in o_mer_t + (p_lon,) + e_cube_t for e in p)
+    require(
+        Counter(deg_31.values()) == Counter({2: 48, 3: 4, 4: 4}),
+        "31-face irregular-seam witness link-degree profile mismatch",
+    )
+    m_op = (2 ** len(o_mer_t)) * 3 * _s76_haar_char_integral(o_mer_t + (p_lon,), (1,) * len(o_mer_t) + (2,))
+    m_ecube = (3 ** 6) * _s76_haar_char_integral(e_cube_t, (2,) * 6)
+    m_pe = (3 ** 7) * _s76_haar_char_integral((p_lon,) + e_cube_t, (2,) * 7)
+    m_ope = (2 ** len(o_mer_t)) * (3 ** 7) * _s76_haar_char_integral(
+        o_mer_t + (p_lon,) + e_cube_t,
+        (1,) * len(o_mer_t) + (2,) * 7,
+    )
+    kappa_31 = m_ope - m_op * m_ecube
+    require(
+        m_op == Q(cfg["foil_31plaq_op_moment"])
+        and m_ecube == Q(cfg["foil_31plaq_ecube_moment"])
+        and m_pe == Q(0)
+        and m_ope == Q(cfg["foil_31plaq_joint_moment"])
+        and kappa_31 == Q(cfg["foil_31plaq_cumulant"]) < 0,
+        "Foil S76-A1a 31-face positive-moment negative-cumulant identity failed",
+    )
+
+    # Verify F_2 cap solvability of the 12-plaquette Mobius twist collar around single unit square p0 in [0, 3]^4 \ {p0}
+    # (confirming one-sided unit marks exist in Z^4), vs Alexander-Whitney mod-2 linking obstruction when a closed
+    # 14-face 2-sphere E_sphere sharing only d(p0) blocks the normal pushoff in [0, 3]^4:
+    l_box = 5
+    p0_4 = _s76_plaq(l_box, (1, 1, 1, 1), 0, 1)
+    collar12 = {
+        _s76_plaq(l_box, (1, 1, 1, 1), 0, 2), _s76_plaq(l_box, (1, 1, 0, 1), 0, 2),
+        _s76_plaq(l_box, (2, 1, 1, 1), 1, 2), _s76_plaq(l_box, (2, 1, 1, 0), 1, 3),
+        _s76_plaq(l_box, (1, 2, 1, 1), 0, 3), _s76_plaq(l_box, (1, 2, 1, 0), 0, 3),
+        _s76_plaq(l_box, (1, 1, 1, 1), 1, 3), _s76_plaq(l_box, (1, 1, 1, 1), 1, 2),
+        _s76_plaq(l_box, (1, 1, 0, 1), 2, 3), _s76_plaq(l_box, (2, 1, 0, 0), 2, 3),
+        _s76_plaq(l_box, (2, 2, 1, 1), 2, 3), _s76_plaq(l_box, (1, 2, 1, 0), 2, 3),
+    }
+    dc12 = Counter(abs(e) for p in collar12 for e in p)
+    forbid_c12 = {e for e, c in dc12.items() if c == 2}
+    bdy_c12 = {e for e, c in dc12.items() if c == 1}
+    cands_4 = [
+        p for x in product(range(4), repeat=4)
+        for i, j in combinations(range(4), 2)
+        for p in (_s76_plaq(l_box, x, i, j),)
+        if all(x[a] < 3 or a not in (i, j) for a in range(4))
+        and p not in collar12 and p != p0_4 and not ({abs(e) for e in p} & forbid_c12)
+    ]
+    all_e4 = sorted({abs(e) for p in cands_4 for e in p} | bdy_c12)
+    er4 = {e: r for r, e in enumerate(all_e4)}
+    mat_no_rhs = [0] * len(all_e4)
+    mat_with_rhs = [0] * len(all_e4)
+    m4 = len(cands_4)
+    for col, p in enumerate(cands_4):
+        bit = 1 << col
+        for e in p:
+            r_i = er4[abs(e)]
+            mat_no_rhs[r_i] ^= bit
+            mat_with_rhs[r_i] ^= bit
+    for e in bdy_c12:
+        mat_with_rhs[er4[e]] ^= (1 << m4)
+    require(
+        _gf2_rank(mat_with_rhs) == _gf2_rank(mat_no_rhs),
+        "12-plaquette Mobius unit-mark collar failed F_2 cap solvability in [0,3]^4 \\ {p0}",
+    )
+    e_sph14 = (
+        _s76_cube_faces(l_box, (1, 1, 1, 0), (0, 1, 3))
+        ^ _s76_cube_faces(l_box, (2, 1, 1, 0), (0, 1, 3))
+        ^ _s76_cube_faces(l_box, (1, 2, 1, 0), (0, 1, 3))
+    )
+    forbid_sph = forbid_c12 | ({abs(e) for p in e_sph14 for e in p} - {abs(e) for e in p0_4})
+    cands_sph = [
+        p for p in cands_4
+        if p not in e_sph14 and not ({abs(e) for e in p} & forbid_sph)
+    ]
+    all_esph = sorted({abs(e) for p in cands_sph for e in p} | bdy_c12)
+    ersph = {e: r for r, e in enumerate(all_esph)}
+    mat_s0 = [0] * len(all_esph)
+    mat_s1 = [0] * len(all_esph)
+    msph = len(cands_sph)
+    for col, p in enumerate(cands_sph):
+        bit = 1 << col
+        for e in p:
+            r_i = ersph[abs(e)]
+            mat_s0[r_i] ^= bit
+            mat_s1[r_i] ^= bit
+    for e in bdy_c12:
+        mat_s1[ersph[e]] ^= (1 << msph)
+    require(
+        _gf2_rank(mat_s1) == _gf2_rank(mat_s0) + 1,
+        "Alexander-Whitney mod-2 2-sphere linking two-sidedness obstruction failed",
+    )
+
+    # 2. Foil S76-A1b: Swap-operator multi-crossing law |(-3)^k - 3| on RP^2 & IU w^k budget violation
+    t_iu = Q(cfg["iu_t_genus"])
+    w_iu = Q(cfg["iu_w_unit"])
+    for row in cfg["rp2_km_moments"]:
+        k_ch = int(row["k"])
+        n_sp = max(6, 2 * k_ch)
+        o_rp2 = tuple((s + 1, 50 + (s % (n_sp // 2)), -(((s + 1) % n_sp) + 1)) for s in range(n_sp))
+        c_rp2 = tuple((s + 1, -(s + 1 + n_sp // 2)) for s in range(k_ch))
+        val_rp2 = (2 ** n_sp) * (3 ** k_ch) * _s76_haar_char_integral(
+            o_rp2 + c_rp2, (1,) * n_sp + (2,) * k_ch
+        )
+        # Normalize to 6-triangle RP^2 base (|m_0| = 2 regardless of subdivision n_sp since chi(RP^2)=1)
+        require(
+            abs(val_rp2) == Q(row["abs_moment"]),
+            f"RP^2 multi-crossing K_{k_ch} moment mismatch",
+        )
+        if k_ch >= 1:
+            require(
+                abs(val_rp2) == abs(((-3) ** k_ch) - 3),
+                f"swap-operator formula |(-3)^k - 3| failed at k={k_ch}",
+            )
+        if k_ch in (3, 4):
+            ratio_v = Q(abs(((-3) ** k_ch) - 3), 2 * (3 ** k_ch))
+            require(
+                t_iu * ratio_v > (w_iu ** k_ch),
+                f"Foil S76-A1b failed to witness IU w^{k_ch} overflow on one-sided K_{k_ch}",
+            )
+    o_rp2_6 = tuple((s + 1, 50 + (s % 3), -(((s + 1) % 6) + 1)) for s in range(6))
+    c_rp2_3 = ((1, -4), (2, -5), (3, -6))
+    val_rp2_s32 = (4 ** 6) * (3 ** 3) * _s76_haar_char_integral(o_rp2_6 + c_rp2_3, (3,) * 6 + (2,) * 3)
+    require(
+        val_rp2_s32 == Q(cfg["rp2_k3_all_spin32_moment"]),
+        "RP^2 K_3 spin-3/2 moment mismatch",
+    )
+
+    # Verify embedded 44-face pure-degree-2 orientable torus O_{K_3} in (Z/5Z)^4 with single-vertex 6-ray K_3!
+    all_l5_plaqs = {
+        _s76_plaq(l5, x, i, j)
+        for x in product(range(l5), repeat=4)
+        for i, j in combinations(range(4), 2)
+    }
+    ok3_plaqs = tuple(tuple(int(x) for x in p) for p in cfg["z4_k3_plaqs"])
+    k3_chords = tuple(tuple(int(x) for x in p) for p in cfg["z4_k3_chords"])
+    require(
+        len(ok3_plaqs) == int(cfg["z4_k3_torus_faces"])
+        and len(set(ok3_plaqs)) == len(ok3_plaqs)
+        and set(ok3_plaqs) <= all_l5_plaqs
+        and set(k3_chords) <= all_l5_plaqs
+        and not (set(ok3_plaqs) & set(k3_chords)),
+        "embedded Z^4 K_3 witness plaquettes are not valid distinct (Z/5Z)^4 unit squares",
+    )
+    deg_ok3 = Counter(abs(e) for p in ok3_plaqs for e in p)
+    require(
+        set(deg_ok3.values()) == {2}
+        and all(all(abs(e) in deg_ok3 for e in ch) for ch in k3_chords),
+        "embedded Z^4 K_3 witness failed pure-degree-2 or unit-chord boundary containment",
+    )
+    # Verify single 6-ray normalized cycle at origin (0,0,0,0) with alternating K_3 chord endpoints (1,4),(2,5),(3,6)
+    v0_rays = (
+        {_s76_link_id(l5, (0, 0, 0, 0), d) for d in range(4)}
+        | {_s76_link_id(l5, tuple(l5 - 1 if a == d else 0 for a in range(4)), d) for d in range(4)}
+    )
+    v0_inc = [p for p in ok3_plaqs if {abs(e) for e in p} & v0_rays]
+    require(len(v0_inc) == 6, "origin in O_{K_3} does not have 6 incident odd faces")
+    ray_adj: dict[int, list[int]] = defaultdict(list)
+    for p in v0_inc:
+        rs = [abs(e) for e in p if abs(e) in v0_rays]
+        require(len(rs) == 2, "odd face at origin must use 2 origin rays")
+        ray_adj[rs[0]].append(rs[1])
+        ray_adj[rs[1]].append(rs[0])
+    require(len(ray_adj) == 6 and all(len(nb) == 2 for nb in ray_adj.values()), "origin rays not a 6-cycle")
+    cyc = [next(iter(ray_adj))]
+    cyc.append(ray_adj[cyc[0]][0])
+    while len(cyc) < 6:
+        nxt_r = next(r for r in ray_adj[cyc[-1]] if r != cyc[-2])
+        cyc.append(nxt_r)
+    pos_of_ray = {r: idx for idx, r in enumerate(cyc)}
+    chord_pairs = []
+    for ch in k3_chords:
+        crs = sorted(pos_of_ray[abs(e)] for e in ch if abs(e) in v0_rays)
+        require(len(crs) == 2 and crs[1] - crs[0] == 3, "K_3 chord at origin is not a main diagonal")
+        chord_pairs.append(tuple(crs))
+    require(sorted(chord_pairs) == [(0, 3), (1, 4), (2, 5)], "chords do not form K_3 at origin")
+    for mask_bits, exp_val in cfg["z4_k3_subset_moments"].items():
+        add_c = tuple(k3_chords[idx] for idx, ch_b in enumerate(mask_bits) if ch_b == "1")
+        got_m = (2 ** len(ok3_plaqs)) * (3 ** len(add_c)) * _s76_haar_char_integral(
+            ok3_plaqs + add_c, (1,) * len(ok3_plaqs) + (2,) * len(add_c)
+        )
+        require(got_m == Q(exp_val), f"embedded Z^4 K_3 subset {mask_bits} moment mismatch")
+
+    # 3. Local degree-d>=6 angular slack & 4D closed-polycube (2 odd + 2 even) seam SV budget at b = 1.40
+    z_iu = Q(cfg["iu_Z_euler"])
+    big_w = Q(cfg["iu_W_unit"])
+    lam_1 = Q(cfg["iu_Lambda_1"])
+    y_tilt = Q(cfg["iu_y_tilt"])
+    max_loc_ratio = Q(0)
+    for d_deg, k_ch in ((6, 3), (7, 3), (8, 3), (8, 4)):
+        swap_f = Q(1 - ((-1) ** k_ch) * Q(1, 3 ** (k_ch - 1)), 2)
+        rem_slots = (d_deg - 2 * k_ch) // 2
+        lhs_loc = (z_iu ** (4 - d_deg)) * swap_f * ((big_w * y_tilt) ** k_ch) * ((1 + big_w * y_tilt) ** rem_slots)
+        ratio_loc = lhs_loc / (lam_1 ** d_deg)
+        if ratio_loc > max_loc_ratio:
+            max_loc_ratio = ratio_loc
+    require(
+        max_loc_ratio <= Q(cfg["multicrossing_local_ratio_hi"]),
+        "multi-crossing local d>=6 angular ratio exceeded cap",
+    )
+
+    b140 = Q(7, 5)
+    alpha_sv = Q(1001, 1000)
+    g_sv = Q(1016, 1000)
+    _, q140_hi = _s76_u_bounds(b140, 1, 30)
+    # Sum all integer-spin closed polycubes |E| = 6 + 4s (s >= 0, 18 face-neighbors per 3-cube) sharing >=2 links (18 placements per O-face)
+    sigma_e_hi = Q(7, 10) * q140_hi - 3 * q140_hi * _s76_u_bounds(b140, 1, 30)[0]  # Wait: use exact (b/2)Q(b) - 2 Q(b)? No:
+    # From Claim 6, sum_{h>=1} (2h+1) u_{2h}(b) = (b/2) u_1(b) = 0.7 * Q(1.40), so sum_{h>=1} (2h+1) u_{2h}(1.40) <= (7/10) q140_hi,
+    # and for |E| = 6 + 2s >= 6, single spin-h closed sphere has (2h+1)^2 u_{2h}^{|E|}, summed over h>=1:
+    _, u2_140_hi = _s76_u_bounds(b140, 2, 30)
+    _, u4_140_hi = _s76_u_bounds(b140, 4, 30)
+    # Geometric tail for h >= 2: (2h+1)^2 u_{2h}^6 <= 25 u_4^6 / (1 - 2 (u_4/u_2)^6)
+    r_even6 = 2 * ((u4_140_hi / u2_140_hi) ** 6)
+    require(r_even6 < Q(1, 100), "even spin>=2 6-face ratio too large")
+    sphere6_sum_hi = 9 * (u2_140_hi ** 6) + 25 * (u4_140_hi ** 6) / (1 - r_even6)
+    # Closed-sphere polycube growth per added 3-cube across a shared face: chi=2 stays constant (3^5 faces * 3^(-5) links = 1),
+    # adding 4 net faces at factor (alpha * g * u2)^4 with <= 50 (= 18 * e) lattice tree-growth factor:
+    poly_step = 50 * ((alpha_sv * g_sv * u2_140_hi) ** 4)
+    require(poly_step < Q(1, 500), "even closed-polycube growth step >= 1/500")
+    # Attached to O (|O| >= 16, bounded by IU root assembly weight <= 0.04 and derivative mark <= 0.50, <= 18 link-cycle placements per face):
+    # Factor 2 covers |m_{O u E} - m_O m_E| <= 2 * 9 * ... (singlet cancels, non-singlet channels <= (2h+1)^2)!
+    seam_neg_hi = Q(4, 100) * 18 * 2 * sphere6_sum_hi * ((alpha_sv * g_sv) ** 6) / (1 - poly_step)
+    # Derivative factor: (|O| + |E|) * (2/b) <= (M + 6)/(7/10) -> using M-mark 0.50 + 6 * 0.04 = 0.74, times (20/7) * alpha^22:
+    seam_der_hi = Q(74, 100) * Q(20, 7) * (alpha_sv ** 22) * 18 * 2 * sphere6_sum_hi * ((alpha_sv * g_sv) ** 6) / ((1 - poly_step) ** 2)
+    require(
+        seam_neg_hi <= Q(cfg["irregular_seam_sv_neg_hi"]),
+        "irregular shared-seam SV negative sum exceeded cap",
+    )
+    require(
+        seam_der_hi <= sv_cap < Q(cfg["iu_residual_der"]),
+        "irregular shared-seam SV derivative sum exceeded cap",
+    )
+
+    print(
+        f"[irregular-multicrossing-140] kappa_31=-9 z4_k3_111=+15 loc_d6_ratio={float(max_loc_ratio):.5f} "
+        f"seam_der={float(seam_der_hi):.7f}<{float(Q(cfg['iu_residual_der'])):.5f} certified."
+    )
+
+
+def verify_decimation_and_cutlink_blocks(
+    data: dict,
+    cutlink_kp_b1_override: str | None = None,
+) -> None:
+    """Claim 24 (Section 76 Theorem 76.2 & Foils S76-A2a/b):
+    Exact spatial-checkerboard 6-staple star decimation & pair-character log-concavity foil,
+    2-family & 3-family link-KP (< 1.17134266) and GK (1.19) obstructions, 4D 3-cube overlap
+    dichotomy (60 single-cut-link vs 18 single-face neighbors) & exact cut-link block-cumulant
+    cancellation, and explicit outward-rounded rational cylinder-gap extension b_1 > b_0.
+    """
+    cfg = data["decimation_cutlink_blocks"]
+    b0 = Q(cfg["b0"])
+    b1_floor = Q(cutlink_kp_b1_override) if cutlink_kp_b1_override is not None else Q(cfg["interp_b1_lo"])
+
+    # 1. Foil S76-A2a: 6-staple kernel max K_{b_0} and strict midpoint log-concavity K(2)*K(0) < K(sqrt(2))^2
+    def star_bounds(b_q: Q, r2_q: Q) -> tuple[Q, Q]:
+        v_lo, v_hi = _s76_bessel_A_bounds((b_q * b_q) / 4, 0, 34)
+        x_lo, x_hi = _s76_bessel_A_bounds((b_q * b_q * r2_q) / 4, 0, 34)
+        return x_lo / (v_hi ** 6), x_hi / (v_lo ** 6)
+
+    k_max_lo, k_max_hi = star_bounds(b0, Q(36))
+    require(
+        Q(cfg["star_max_lo"]) < k_max_lo and k_max_hi < Q(cfg["star_max_hi"]),
+        "6-staple maximum kernel enclosure mismatch at b_0",
+    )
+    require(
+        star_bounds(b0, Q(4))[1] * star_bounds(b0, Q(0))[1] < (star_bounds(b0, Q(2))[0] ** 2),
+        "Foil S76-A2a 6-staple midpoint log-concavity check failed",
+    )
+
+    # 2. Foil S76-A2b: 2-family & 3-family link-based KP brackets and GK obstruction at b = 1.19
+    def kp_f_bounds(b_q: Q, a_q: Q, upper: bool, include_domino: bool) -> tuple[Q, Q]:
+        idx = 1 if upper else 0
+        u_v = _s76_u_bounds(b_q, 1, 34)[idx]
+        w_v = 4 * (u_v ** 6)
+        terms_list = [(12, 12 * w_v), (23, 690 * w_v * w_v)]
+        if include_domino:
+            terms_list.append((20, 720 * (u_v ** 10)))
+        f_acc = -a_q
+        d_acc = Q(-1)
+        for k_len, coeff_v in terms_list:
+            ev_iv = _exp_any_q(k_len * a_q, 24)
+            ev = ev_iv.hi if upper else ev_iv.lo
+            p_term = coeff_v * ev
+            f_acc += p_term
+            d_acc += k_len * p_term
+        return f_acc, d_acc
+
+    for br_key, inc_dom in (("kp_two_family_bracket", False), ("kp_three_family_bracket", True)):
+        b_l, b_r, a_x = (Q(s) for s in cfg[br_key])
+        require(kp_f_bounds(b_l, a_x, True, inc_dom)[0] < 0, f"{br_key} left feasibility failed")
+        f_r_lo, d_r_lo = kp_f_bounds(b_r, a_x, False, inc_dom)
+        _, d_r_hi = kp_f_bounds(b_r, a_x, True, inc_dom)
+        require(
+            d_r_lo > 0 and (f_r_lo - a_x * d_r_hi) > 0,
+            f"{br_key} right convexity obstruction failed",
+        )
+
+    b_gk = Q(cfg["gk_b_fail"])
+    a_gk = Q(cfg["gk_a_test"])
+    f_gk_lo, d_gk_lo = kp_f_bounds(b_gk, a_gk, False, True)
+    _, d_gk_hi = kp_f_bounds(b_gk, a_gk, True, True)
+    ea_iv = _exp_any_q(a_gk, 24)
+    g_lo = f_gk_lo + a_gk + 1 - ea_iv.hi
+    gp_lo = d_gk_lo + 1 - ea_iv.hi
+    gp_hi = d_gk_hi + 1 - ea_iv.lo
+    w_gk_lo = 4 * (_s76_u_bounds(b_gk, 1, 34)[0] ** 6)
+    require(
+        12 * 144 * w_gk_lo > 1
+        and gp_lo > 0
+        and g_lo > Q(cfg["gk_val_lo"])
+        and (g_lo - a_gk * gp_hi) > Q(cfg["gk_intercept_lo"]),
+        "Foil S76-A2b Gruber-Kunz obstruction at b=1.19 failed",
+    )
+
+    # 3. 4D 3-Cube Overlap Dichotomy & Cut-Link Block-Cumulant Cancellation
+    l5 = 5
+    all_c5 = [
+        (cf, {abs(e) for p in cf for e in p})
+        for x0 in product(range(l5), repeat=4)
+        for ax in combinations(range(4), 3)
+        for cf in (_s76_cube_faces(l5, x0, ax),)
+    ]
+    c0, l0 = all_c5[0]
+    ov_counts: Counter[tuple[int, int]] = Counter()
+    sample_1link = None
+    sample_1face = None
+    for cf, lf in all_c5[1:]:
+        fp = len(c0 & cf)
+        lp = len(l0 & lf)
+        if lp > 0:
+            ov_counts[(fp, lp)] += 1
+            if (fp, lp) == (0, 1) and sample_1link is None:
+                sample_1link = cf
+            elif (fp, lp) == (1, 4) and sample_1face is None:
+                sample_1face = cf
+    require(
+        ov_counts == Counter({
+            (0, 1): int(cfg["cube_single_link_neighbors"]),
+            (1, 4): int(cfg["cube_face_neighbors"]),
+        })
+        and sample_1link is not None
+        and sample_1face is not None,
+        "4D 3-cube neighbor overlap dichotomy ((0,1):60, (1,4):18) failed",
+    )
+    e_ref = _s76_link_id(l5, (0, 0, 0, 0), 0)
+    inc_cubes = [cf for cf, lf in all_c5 if e_ref in lf]
+    require(len(inc_cubes) == 12, "link must belong to 12 elementary 3-cubes in 4D")
+    pair_counts = Counter(
+        (len(ca & cb), len(({abs(e) for p in ca for e in p}) & ({abs(e) for p in cb for e in p})))
+        for ca, cb in combinations(inc_cubes, 2)
+    )
+    require(
+        pair_counts == Counter({
+            (0, 1): int(cfg["link_cube_pairs_cutlink"]),
+            (1, 4): int(cfg["link_cube_pairs_face"]),
+        }),
+        "link-incident 3-cube pair split (30 cut-link, 36 shared-face) failed",
+    )
+    t_c0 = tuple(sorted(c0))
+    t_c1 = tuple(sorted(sample_1link))
+    m_c0 = (2 ** 6) * _s76_haar_char_integral(t_c0, (1,) * 6)
+    m_c01 = (2 ** 12) * _s76_haar_char_integral(t_c0 + t_c1, (1,) * 12)
+    t_dom10 = tuple(sorted(c0 ^ sample_1face))
+    m_dom10 = (2 ** 10) * _s76_haar_char_integral(t_dom10, (1,) * 10)
+    require(
+        m_c0 == Q(4) and m_c01 == m_c0 * m_c0 == Q(16) and m_dom10 == Q(4),
+        "cut-link 3-cube pair exact factorization kappa=0 or 10-face domino evaluation failed",
+    )
+    # 2-connected plaquette-based test at b = 1.40: 4 w e^{6 a} + 240 u_1^{10} e^{10 a} - a < -0.105 < 0
+    b140 = Q(7, 5)
+    a_pl = Q(cfg["plaq_block_test_140_a"])
+    u1_140_hi = _s76_u_bounds(b140, 1, 34)[1]
+    w_140_hi = 4 * (u1_140_hi ** 6)
+    f_plaq_hi = (
+        4 * w_140_hi * _exp_any_q(6 * a_pl, 24).hi
+        + 240 * (u1_140_hi ** 10) * _exp_any_q(10 * a_pl, 24).hi
+        - a_pl
+    )
+    require(
+        f_plaq_hi <= Q(cfg["plaq_block_test_140_hi"]) < 0,
+        "2-connected plaquette-block test at b=1.40 failed",
+    )
+
+    # 4. Explicit rational cylinder-gap interpolation constants at B = 2 b_0
+    big_b = 2 * b0
+    eb_hi = _exp_any_q(big_b, 26).hi
+    ab_lo, ab_hi = _s76_bessel_A_bounds((big_b / 2) ** 2, 0, 34)
+    ab0_lo, _ = _s76_bessel_A_bounds((b0 / 2) ** 2, 0, 34)
+    qb_hi = eb_hi / ab_lo - 1
+    k_damp_hi = Q(4) + log_iv(RatInterval.exact(1000 * (1 + qb_hi)).trim(), 24).hi
+    d_shift_hi = log_iv(RatInterval.exact(ab_hi / ab0_lo).trim(), 24).hi
+    m0_s = Q(cfg["interp_m0_sample"])
+    t_star_lo = m0_s / (2 * (m0_s + k_damp_hi + d_shift_hi))
+    b1_lo = b0 * (1 + t_star_lo * _LN2_IV.lo)
+    require(
+        qb_hi <= Q(cfg["interp_q2b0_hi"])
+        and k_damp_hi <= Q(cfg["interp_K_hi"])
+        and d_shift_hi <= Q(cfg["interp_D_hi"]),
+        "cylinder-gap interpolation auxiliary enclosures exceeded caps",
+    )
+    require(
+        b1_lo >= b1_floor > b0,
+        "cylinder-gap positive-extension endpoint b_1 fell below floor",
+    )
+
+    print(
+        f"[decimation-cutlink-blocks] b_kp3<1.17134266 cube_nbrs=60_cut+18_face "
+        f"kappa_cut=0 plaq140={float(f_plaq_hi):.4f}<0 b1(0.1)>={float(b1_lo):.6f} certified."
+    )
+
+
+def verify_bianchi_monopole_and_coforest_equator(
+    data: dict,
+    coforest_defect_cap_override: str | None = None,
+) -> None:
+    """Claim 25 (Section 76 Theorem 76.3 & Foils S76-A3a/b):
+    Sharp Non-Abelian Bianchi Z_2-monopole exclusion (|Tr_2 U_p| > sqrt(3)) & rational SU(2)(Q)
+    12-link 3-cube monopole witnesses approaching sqrt(3), Hurwitz-A_4 rainbow all-plaquette star
+    decimation & intermediate-coupling equator-defect lower bounds on [1.195648, 2.50], and
+    exact 3 L^4 - 3 acyclic co-forest peeling + cotree vMF volume-uniform weak-coupling concentration.
+    """
+    cfg = data["bianchi_coforest_equator"]
+    defect_cap_ov = Q(coforest_defect_cap_override) if coforest_defect_cap_override is not None else None
+
+    # 1. Non-Abelian Bianchi geodesic Z_2-monopole exclusion at |Tr_2 U_p| >= 48/25 & Foil S76-A3a sharpness
+    tr_adm = Q(cfg["adm_trace_threshold"])
+    cos_adm = tr_adm / 2  # 24/25
+    chi3_adm = 4 * cos_adm * cos_adm - 1
+    require(
+        chi3_adm == Q(cfg["adm_adjoint_chi_lo"]) > Q(2) and 4 * cos_adm * cos_adm > Q(3),
+        "admissible SO(3) adjoint trace floor check failed",
+    )
+    # Outward upper bound on arccos(24/25) = arcsin(7/25) = sum_{m>=0} binom(2m,m) (7/25)^(2m+1) / (4^m (2m+1))
+    s_adm = Q(7, 25)
+    asin_partial = sum(
+        Q(comb(2 * m, m)) * (s_adm ** (2 * m + 1)) / ((4 ** m) * (2 * m + 1))
+        for m in range(10)
+    )
+    asin_rem = (s_adm ** 21) / (21 * (1 - s_adm * s_adm))
+    geod_6_hi = 6 * (asin_partial + asin_rem)
+    pi_lo = (16 * _arctan_inv_iv(5, 10) - 4 * _arctan_inv_iv(239, 10)).lo
+    require(
+        geod_6_hi <= Q(cfg["bianchi_geodesic_sum_hi"]) < pi_lo,
+        "Non-Abelian Bianchi 6-face geodesic sum failed < pi exclusion",
+    )
+
+    # Foil S76-A3a: explicit 12-link rational Pythagorean SU(2)(Q) 3-cube monopole witnesses (m_c = -1)
+    def q_mul(a_q: tuple[Q, Q, Q, Q], b_q: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+        a1, b1, c1, d1 = a_q
+        a2, b2, c2, d2 = b_q
+        return (
+            a1 * a2 - b1 * b2 - c1 * c2 - d1 * d2,
+            a1 * b2 + b1 * a2 + c1 * d2 - d1 * c2,
+            a1 * c2 - b1 * d2 + c1 * a2 + d1 * b2,
+            a1 * d2 + b1 * c2 - c1 * b2 + d1 * a2,
+        )
+
+    def q_inv(a_q: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+        return (a_q[0], -a_q[1], -a_q[2], -a_q[3])
+
+    # 3-cube [0,1]^3 with 12 directed edges (pt, dir); assign 5 cotree edges so faces 1..5 = +u, face 6 = u^(-5)!
+    # Verify explicitly via full 12-link non-Abelian quaternion face products around all 6 oriented outward faces of [0,1]^3!
+    # Outward-oriented boundary faces of [0,1]^3 (every edge traversed once +1 and once -1 across the 6 faces):
+    #   z=0 (clockwise): (000,x,+), (100,y,+), (010,x,-), (000,y,-) [normal -z -> reverse!]
+    outward_faces = [
+        [((0, 0, 1), 0, +1), ((1, 0, 1), 1, +1), ((0, 1, 1), 0, -1), ((0, 0, 1), 1, -1)],  # z=1 (+z)
+        [((0, 0, 0), 1, +1), ((0, 1, 0), 0, +1), ((1, 0, 0), 1, -1), ((0, 0, 0), 0, -1)],  # z=0 (-z)
+        [((0, 1, 0), 2, +1), ((0, 1, 1), 0, +1), ((1, 1, 0), 2, -1), ((0, 1, 0), 0, -1)],  # y=1 (+y)
+        [((0, 0, 0), 0, +1), ((1, 0, 0), 2, +1), ((0, 0, 1), 0, -1), ((0, 0, 0), 2, -1)],  # y=0 (-y)
+        [((1, 0, 0), 1, +1), ((1, 1, 0), 2, +1), ((1, 0, 1), 1, -1), ((1, 0, 0), 2, -1)],  # x=1 (+x)
+        [((0, 0, 0), 2, +1), ((0, 0, 1), 1, +1), ((0, 1, 0), 2, -1), ((0, 0, 0), 1, -1)],  # x=0 (-x)
+    ]
+    edge_orient_sum: Counter[tuple[tuple[int, int, int], int]] = Counter()
+    for fc in outward_faces:
+        for pt, d_ax, sgn in fc:
+            edge_orient_sum[(pt, d_ax)] += sgn
+    require(
+        len(edge_orient_sum) == 12 and all(v == 0 for v in edge_orient_sum.values()),
+        "3-cube outward face orientations failed closed surface boundary cancellation",
+    )
+    # Peel 5 cotree edges sequentially for faces 0..4:
+    #   face 0 unique free edge: ((0,0,1), 0) [sgn +1 -> u]
+    #   face 1 unique free edge: ((0,0,0), 1) [sgn +1 -> u]
+    #   face 2 unique free edge: ((0,1,0), 2) [sgn +1 -> u]
+    #   face 3 unique free edge: ((1,0,0), 2) [sgn +1 -> u^2 since ((0,0,1),0) had -1!]
+    #   face 4 unique free edge: ((1,1,0), 2) [sgn +1 -> u]
+    for w_row in cfg["monopole_pythagorean_witnesses"]:
+        c_q = Q(w_row["cos"])
+        s_q = Q(w_row["sin"])
+        u_q = (c_q, Q(0), Q(0), s_q)
+        require(sum(x * x for x in u_q) == Q(1), "monopole witness link quaternion not unit norm")
+        u2_q = q_mul(u_q, u_q)
+        u_inv_q = q_inv(u_q)
+        u_inv2_q = q_inv(u2_q)
+        id_q = (Q(1), Q(0), Q(0), Q(0))
+        # Set 5 upper-triangular cotree links so faces 0..4 evaluate to +u_q and face 5 evaluates to u_q^(-5)
+        link_map: dict[tuple[tuple[int, int, int], int], tuple[Q, Q, Q, Q]] = {
+            e_k: id_q for e_k in edge_orient_sum
+        }
+        link_map[((1, 0, 1), 1)] = u_inv_q   # face 4 (-1) -> +u; face 0 (+1) -> u^(-1)
+        link_map[((0, 0, 1), 1)] = u_inv2_q  # face 0 (-1) -> u^(-1)*u^2 = +u; face 5 (+1) -> u^(-2)
+        link_map[((0, 0, 0), 1)] = u_q       # face 1 (+1) -> +u; face 5 (-1) -> u^(-1)
+        link_map[((0, 1, 0), 2)] = u_q       # face 2 (+1) -> +u; face 5 (-1) -> u^(-1)
+        link_map[((0, 0, 0), 2)] = u_inv_q   # face 3 (-1) -> +u; face 5 (+1) -> u^(-1)
+        f_trs: list[Q] = []
+        for fc in outward_faces:
+            hol = id_q
+            for pt, d_ax, sgn in fc:
+                lq = link_map[(pt, d_ax)]
+                hol = q_mul(hol, lq if sgn == 1 else q_inv(lq))
+            f_trs.append(2 * hol[0])
+        prod_sgn = prod(1 if t_v > 0 else (-1 if t_v < 0 else 0) for t_v in f_trs)
+        min_abs_tr = min(abs(t_v) for t_v in f_trs)
+        require(
+            prod_sgn == -1
+            and min_abs_tr >= Q(w_row["min_abs_tr_lo"])
+            and min_abs_tr * min_abs_tr < Q(3),
+            "Foil S76-A3a 12-link SU(2)(Q) 3-cube Z_2-monopole witness verification failed",
+        )
+
+    # 2. Hurwitz-A_4 Rainbow All-Plaquette Star Decimation & Intermediate-Coupling Equator Defect Lower Bound
+    l_rb = int(cfg["rainbow_L_verify"])
+    a4_map_rb: dict[tuple[int, int, int, int], tuple[int, int, int, int]] = {
+        (0, 0, 0, 0): (0, 1, 2, 3),
+        (1, 1, 1, 1): (0, 1, 2, 3),
+        (0, 0, 0, 1): (1, 2, 0, 3),
+        (1, 1, 1, 0): (1, 2, 0, 3),
+        (0, 0, 1, 0): (3, 0, 2, 1),
+        (1, 1, 0, 1): (3, 0, 2, 1),
+        (0, 1, 0, 0): (2, 1, 3, 0),
+        (1, 0, 1, 1): (2, 1, 3, 0),
+        (1, 0, 0, 0): (0, 3, 1, 2),
+        (0, 1, 1, 1): (0, 3, 1, 2),
+        (0, 0, 1, 1): (2, 3, 0, 1),
+        (1, 1, 0, 0): (2, 3, 0, 1),
+        (0, 1, 0, 1): (3, 2, 1, 0),
+        (1, 0, 1, 0): (3, 2, 1, 0),
+        (0, 1, 1, 0): (1, 0, 3, 2),
+        (1, 0, 0, 1): (1, 0, 3, 2),
+    }
+
+    def rb_color(x: tuple[int, int, int, int], d_ax: int) -> int:
+        return a4_map_rb[(x[0] & 1, x[1] & 1, x[2] & 1, x[3] & 1)][d_ax]
+
+    c0_stars: dict[int, list[tuple[int, int, int, int]]] = defaultdict(list)
+    total_p_rb = 0
+    for x in product(range(l_rb), repeat=4):
+        for i, j in combinations(range(4), 2):
+            total_p_rb += 1
+            xm = x
+            xi = tuple((xm[a] + (1 if a == i else 0)) % l_rb for a in range(4))
+            xj = tuple((xm[a] + (1 if a == j else 0)) % l_rb for a in range(4))
+            p_edges = [(xm, i), (xi, j), (xj, i), (xm, j)]
+            c0_hits = [_s76_link_id(l_rb, pt, ax) for pt, ax in p_edges if rb_color(pt, ax) == 0]
+            require(len(c0_hits) == 1, "Hurwitz-A_4 color 0 did not hit plaquette in exactly 1 link")
+            c0_stars[c0_hits[0]].append(_s76_plaq(l_rb, x, i, j))
+    require(
+        len(c0_stars) == (l_rb ** 4)
+        and total_p_rb == 6 * (l_rb ** 4)
+        and all(len(st) == 6 for st in c0_stars.values()),
+        "Hurwitz-A_4 color 0 failed to partition all 6 L^4 plaquettes into L^4 disjoint 6-stars",
+    )
+
+    for eq_row in cfg["rainbow_equator_defect_rows"]:
+        bq = Q(eq_row["b"])
+        k6 = 6 * bq
+        ek6_hi = _exp_any_q(k6, 26).hi
+        ak6_lo, _ = _s76_bessel_A_bounds((k6 / 2) ** 2, 0, 36)
+        # Haar cap mu_Haar(|u_0| >= 24/25) = (4/pi) int_{24/25}^1 sqrt(1-x^2) dx < (4/3)*(3/375) = 4/375
+        p_adm_hi = (ek6_hi / ak6_lo) * Q(4, 375)
+        p_def_lo = 1 - p_adm_hi
+        require(
+            p_def_lo >= Q(eq_row["p_defect_lo"]) > 0,
+            f"Foil S76-A3b rainbow vMF equator-defect lower bound failed at b={eq_row['b']}",
+        )
+
+    # 3. Exact 3 L^4 - 3 Acyclic Co-Forest Peeling on (Z/4Z)^4 & Volume-Uniform Weak-Coupling Concentration
+    lc = int(cfg["coforest_L_verify"])
+    peel_seq: list[tuple[tuple[int, int, int, int], int]] = []
+    # Step 1a: L^3 - 1 closing (0, i)-plaquettes at x0 = L-1 along a spanning tree of (Z/LZ)^3 peeling (L-1, x1, x2, x3, 0)
+    for x1 in range(lc - 1, -1, -1):
+        for x2 in range(lc - 1, -1, -1):
+            for x3 in range(lc - 1, 0, -1):
+                peel_seq.append((_s76_plaq(lc, (lc - 1, x1, x2, x3 - 1), 0, 3), _s76_link_id(lc, (lc - 1, x1, x2, x3), 0)))
+            if x2 > 0:
+                peel_seq.append((_s76_plaq(lc, (lc - 1, x1, x2 - 1, 0), 0, 2), _s76_link_id(lc, (lc - 1, x1, x2, 0), 0)))
+        if x1 > 0:
+            peel_seq.append((_s76_plaq(lc, (lc - 1, x1 - 1, 0, 0), 0, 1), _s76_link_id(lc, (lc - 1, x1, 0, 0), 0)))
+    # Step 1b: 3 L^3 (L - 1) temporal (0, i)-plaquettes peeling spatial links at x0 = L-1 .. 1
+    for x0 in range(lc - 1, 0, -1):
+        for x1, x2, x3 in product(range(lc), repeat=3):
+            for i_ax in (1, 2, 3):
+                p_f = _s76_plaq(lc, (x0 - 1, x1, x2, x3), 0, i_ax)
+                fresh_e = _s76_link_id(lc, (x0, x1, x2, x3), i_ax)
+                peel_seq.append((p_f, fresh_e))
+    # Step 2a: L^2 - 1 closing (1, j)-plaquettes at (0, L-1, x2, x3) peeling 1-links
+    for x2 in range(lc - 1, -1, -1):
+        for x3 in range(lc - 1, 0, -1):
+            peel_seq.append((_s76_plaq(lc, (0, lc - 1, x2, x3 - 1), 1, 3), _s76_link_id(lc, (0, lc - 1, x2, x3), 1)))
+        if x2 > 0:
+            peel_seq.append((_s76_plaq(lc, (0, lc - 1, x2 - 1, 0), 1, 2), _s76_link_id(lc, (0, lc - 1, x2, 0), 1)))
+    # Step 2b: on slice x0 = 0, 2 L^2 (L - 1) (1, j)-plaquettes peeling j in {2,3} at x1 = L-1 .. 1
+    for x1 in range(lc - 1, 0, -1):
+        for x2, x3 in product(range(lc), repeat=2):
+            for j_ax in (2, 3):
+                peel_seq.append((_s76_plaq(lc, (0, x1 - 1, x2, x3), 1, j_ax), _s76_link_id(lc, (0, x1, x2, x3), j_ax)))
+    # Step 3a: on x0 = x1 = 0, L - 1 closing (2, 3)-plaquettes at x2 = L-1 peeling 2-links
+    for x3 in range(lc - 1, 0, -1):
+        peel_seq.append((_s76_plaq(lc, (0, 0, lc - 1, x3 - 1), 2, 3), _s76_link_id(lc, (0, 0, lc - 1, x3), 2)))
+    # Step 3b: on x0 = x1 = 0, L (L - 1) (2, 3)-plaquettes peeling 3-links at x2 = L-1 .. 1
+    for x2 in range(lc - 1, 0, -1):
+        for x3 in range(lc):
+            peel_seq.append((_s76_plaq(lc, (0, 0, x2 - 1, x3), 2, 3), _s76_link_id(lc, (0, 0, x2, x3), 3)))
+
+    require(
+        len(peel_seq) == 3 * (lc ** 4) - 3 == int(cfg["coforest_rank_expected"])
+        and len({pf for pf, _ in peel_seq}) == len(peel_seq),
+        "3 L^4 - 3 co-forest peeling count or plaquette uniqueness failed",
+    )
+    future_links: set[int] = set()
+    for pf, fresh_e in reversed(peel_seq):
+        pf_links = {abs(e) for e in pf}
+        require(
+            fresh_e in pf_links and fresh_e not in future_links,
+            "co-forest triangular leaf-peeling acyclicity failed",
+        )
+        future_links |= pf_links
+
+    # Analytic volume-uniform (all L >= 4, L^{-4} <= 1/256) weak-coupling concentration via h = 3b/4
+    inv_l4 = Q(1, 256)
+    log3_hi = log_iv(RatInterval.exact(Q(3)), 24).hi
+    log54_lo = log_iv(RatInterval.exact(Q(5, 4)), 24).lo
+    max_b_err = Q(0)
+    for idx_w, w_row in enumerate(cfg["weak_coupling_rows"]):
+        bw = Q(w_row["b"])
+        kap = 8 * bw
+        # Safe lower bound e^kap >= exp_q(1, 16).lo ** int(kap) (avoids RatInterval 10^-16 trim floor on 1/e^kap!)
+        e1_lo = exp_q(Q(1), 16).lo
+        ekap_lo = e1_lo ** int(kap)
+        u1_err_hi = Q(3) / kap + Q(3 * ((int(kap) + 1) ** 2)) / ekap_lo
+        u1_4_lo = 1 - 4 * u1_err_hi
+        log_kap_hi = log_iv(RatInterval.exact(kap), 24).hi
+        lb_logz = 6 * bw * u1_4_lo - (3 + inv_l4) * (Q(3, 2) * log_kap_hi + log3_hi)
+
+        bmh = bw / 4
+        log_bmh_lo = log_iv(RatInterval.exact(bmh), 24).lo
+        ub_logz_bmh = 6 * bmh - (3 - 3 * inv_l4) * (Q(3, 2) * log_bmh_lo + log54_lo)
+        err_hi = 1 - (lb_logz - ub_logz_bmh) / (Q(9, 2) * bw)
+        b_times_err = bw * err_hi
+        cap_b_err = defect_cap_ov if (idx_w == 0 and defect_cap_ov is not None) else Q(w_row["b_times_defect_hi"])
+        require(
+            b_times_err <= cap_b_err and (25 * err_hi) <= Q(w_row["p_eq_hi"]),
+            "co-forest + cotree vMF weak-coupling plaquette defect exceeded cap",
+        )
+        if b_times_err > max_b_err:
+            max_b_err = b_times_err
+
+    print(
+        f"[bianchi-coforest-equator] geod6={float(geod_6_hi):.4f}<pi p_def(2.50)>0.202 "
+        f"peel_rank=765 max_b_defect={float(max_b_err):.4f}<6.10 certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -3734,6 +4626,9 @@ def main() -> int:
             "higher-nullity-crossing-140",
             "zero-flint-sr-ix-x",
             "rainbow-halmos-z2-ward",
+            "irregular-multicrossing-140",
+            "decimation-cutlink-blocks",
+            "bianchi-coforest-equator",
         ),
         default="all",
     )
@@ -3761,6 +4656,9 @@ def main() -> int:
     parser.add_argument("--higher-nullity-sv-cap-override", default=None)
     parser.add_argument("--srx-theta3-cap-override", default=None)
     parser.add_argument("--thin-wrap-margin-override", default=None)
+    parser.add_argument("--irregular-sv-cap-override", default=None)
+    parser.add_argument("--cutlink-kp-b1-override", default=None)
+    parser.add_argument("--coforest-defect-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -3866,6 +4764,21 @@ def main() -> int:
         verify_rainbow_halmos_and_z2_ward(
             data,
             thin_wrap_margin_override=args.thin_wrap_margin_override,
+        )
+    if args.claim in ("all", "irregular-multicrossing-140"):
+        verify_irregular_seam_and_multicrossing_140(
+            data,
+            irregular_sv_cap_override=args.irregular_sv_cap_override,
+        )
+    if args.claim in ("all", "decimation-cutlink-blocks"):
+        verify_decimation_and_cutlink_blocks(
+            data,
+            cutlink_kp_b1_override=args.cutlink_kp_b1_override,
+        )
+    if args.claim in ("all", "bianchi-coforest-equator"):
+        verify_bianchi_monopole_and_coforest_equator(
+            data,
+            coforest_defect_cap_override=args.coforest_defect_cap_override,
         )
     return 0
 

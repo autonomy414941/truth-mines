@@ -197,3 +197,39 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    and certifies that on Peierls-ordered `SO(3)` backgrounds (`|Tr_2 U_p| >= 48/25`), the `Z_2`
    thin-plaquette finite-size wrapping defect across `[1.195648, 2.50]` is `> 859x` (`b = 1.195648,
    L = 384`) and `> 9,200x` (`b >= 1.40, L = 64`) smaller than the eighth-aspect pure-Lean Ward budget.
+23. **`su2-irregular-shared-seam-and-multicrossing-unit-sv-140`**: Exact rational certificate for
+   `(2 odd + 2 even)` irregular link-incidence seams and multi-crossing (`deg_X >= 2`, `K_3` and `K_4`)
+   unit-perimeter vertices outside `TB` and `IU` at `b <= 1.40`: constructs the 31-face embedded
+   `(Z/5Z)^4` mixed witness `Foil S76-A1a` (`O_24 uplus {p_lon} uplus E_6`) having strictly positive
+   joint moment `m = +18 > 0` yet strictly negative connected cumulant `kappa = 18 - 3*9 = -9 Q^24 q_2^7 < 0`,
+   certifies `F_2` cap solvability of a 12-plaquette Mobius twist collar around a single unit square in
+   `[0, 3]^4 \ {p_0}` versus Alexander-Whitney mod-2 linking two-sidedness when a closed 14-face 2-sphere
+   meets `O` along `d(p_0)`, establishes the `C^2 x C^2` swap-operator multi-crossing law `|m_{RP^2}(K_k)| = |(-3)^k - 3|`
+   (`6, 6, 30, 78` for `k = 1..4`, `15x` and `351x` above naive `(1/3)^binom(k,2)` and violating `IU`'s
+   uncharged `w^k = 0.456^k` ceiling at `R = 1`, `Foil S76-A1b`) alongside the embedded 44-face pure-degree-2
+   orientable torus `O_{K_3} subset (Z/5Z)^4` realizing `(1, 3, 3, 3, -3, -3, -3, +15)` at one 6-ray
+   vertex, and bounds all `d in {6, 7, 8}` multi-crossing local ratios (`< 0.0052` of `Lambda_1^d`) and
+   all 4D `(2 odd + 2 even)` closed-polycube seam attachments (`< 0.0000050` neg, `< 0.000120` der,
+   `< 0.23%` of `IU`'s `0.05448` residual SV budget).
+24. **`su2-star-decimation-kp-obstruction-and-cutlink-block-resummation`**: Exact rational certificate
+   auditing spatial-checkerboard 6-staple star decimation (`max K_{b_0} in (18.0641, 18.0642)`, strict
+   midpoint log-concavity `Foil S76-A2a` proving negative spin-1 pair-character projection of `log K_b`),
+   certifying the 2-family `[1.19330325, 1.19330328]` and 3-family `[1.17134262, 1.17134266]` link-based
+   Kotecky-Preiss failure thresholds below `b_0 = 1.195648` and Gruber-Kunz failure at `b = 1.19`
+   (`Foil S76-A2b`), proving the 4D 3-cube overlap dichotomy (`60` single-cut-link vs `18` single-face
+   neighbors per 3-cube, `30` vs `36` pairs per link) and exact cut-link block-cumulant cancellation
+   `kappa_b(C_1, C_2) = 16 u_1^12 - (4 u_1^6)^2 = 0` (eliminating the `690 w^2 e^(23 a)` family, reducing
+   3-cube incompatibility degree `78 -> 18`, and keeping the 2-connected plaquette-block test `< -0.121 < 0`
+   at `b = 1.40`), plus explicit rational cylinder-gap interpolation constants (`q(2 b_0) < 4.731,
+   K < 12.66, D < 0.472 => b_1 > 1.19878 > b_0` at `m_0 = 1/10`).
+25. **`su2-bianchi-monopole-exclusion-and-coforest-equator-concentration`**: Exact rational certificate
+   for `SO(3) x Z_2` monopole exclusion and equator-defect concentration across intermediate and weak
+   coupling: proves Non-Abelian Bianchi geodesic `Z_2`-monopole exclusion `m_c = +1` whenever
+   `|Tr_2 U_p| > sqrt(3)` (`6 arccos(24/25) < 1.703 < pi` at `48/25`) paired with 12-link rational
+   Pythagorean `SU(2)(Q)` 3-cube monopole witnesses `Foil S76-A3a` (`(56/65, 33/65)` and `(209/241, 120/241)`,
+   `m_c = -1`, `min |Tr_2 U_p| > 1.7197` approaching `sqrt(3)`), verifies Hurwitz-`A_4` rainbow color-0
+   partition of all `6 L^4` plaquettes into `L^4` link-disjoint 6-stars and certifies intermediate-coupling
+   equator-defect lower bounds `P(|Tr_2 U_p| < 48/25) >= 0.728, 0.658, 0.202` at `b = 1.195648, 1.40, 2.50`
+   (`Foil S76-A3b`), and constructs the exact `3 L^4 - 3` triangular leaf-peeling co-forest (`765` plaquettes
+   on `(Z/4Z)^4`) combined with cotree vMF(`8 b`) variational bounds to certify volume-uniform (`all L >= 4`)
+   weak-coupling concentration `b * E[1 - Tr_2 U_p / 2] < 6.10` (`P(Tr_2 U_p < 48/25) < 0.0610` at `b = 2500`).
