@@ -116,7 +116,7 @@ def blockOrthogonal {n : ℕ} (R : E (Fin n) ≃ₗᵢ[ℝ] E (Fin n)) :
     · rfl
     · have hs : (splitCoord n (r • x)).2 =
           r • (splitCoord n x).2 := rfl
-      simp only [joinCoord_succ, hs, map_smul, PiLp.smul_apply]
+      simp only [joinCoord_succ, hs, map_smul, PiLp.smul_apply, RingHom.id_apply]
   norm_map' x := by
     have h := norm_sq_joinCoord n (x 0) (R (splitCoord n x).2)
     rw [R.norm_map, ← norm_sq_splitCoord] at h
