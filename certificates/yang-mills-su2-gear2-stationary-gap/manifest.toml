@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, and LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, and LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + Window-1B directional XXXII+XXXIX 0.3788 & XLVII radial dual audit)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "cf02ca965f596e0078f1bd1816600b6e0c6c6600b4cbbede8bc2db441422845b"
+sha256 = "5199c0142a318dd16bb2915c63bfa24d025b90374272f9f2825adbb5a9328d74"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b20075bfd00da74dfe6eb73d94ec379e64b4280774dc73408d81b6c6fba37b7f"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -218,3 +218,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: SiteFlow LVII m=3/25 Yukawa-Kwong refutation margin check failed"]
+
+[[claims]]
+id = "su2-gear2-joint-color-ceiling-site-laplacian-and-window1b-directional-audit"
+summary = "Certify PolyZ scale-invariance floor B_n >= 4*alpha^2/(n-1) for Square-Root Test LIX across all B-spline orders n >= 2, monochromatic convexity eps_joint(m) >= eps_*(0) & infinite-Z^4 B_4-orbit Yukawa-Kwong refutations of Square-Root Test LXIII in Window 1A (m = 3/20 = 0.1500 & universal m = 31/200 = 0.1550), infinite-Z^4 256-site non-Abelian XXXVII_rat(d=23) audit of Square-Root Test LX Eqs. (1)-(5) & LXI 4/5 harmonic quartic sharpness, and Window-1B directional-spline XXXII+XXXIX extension through M_chord > 0.3788 + zero-square-root pure-Fraction radial piecewise-linear refutations of XLVII continuum-dual form bound across M_chord in [44/125, sqrt(3.14)) (and eps = 0 across [46/125, sqrt(3.14)))."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+
+[[claims.checks]]
+name = "verify-pass12-joint-color-site-laplacian-and-window1b"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass12-joint-color-site-laplacian-and-window1b"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 12] LIX scale-invariance PolyZ SOS (B_8>=0.48639)", "universal m=31/200 Q_rat=0.372480>0.370264", "M_chord>0.3788", "M=44/125 ratio=1.004133>1"]
+
+[[claims.checks]]
+name = "reject-inflated-lxiii-witness-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass12-joint-color-site-laplacian-and-window1b", "--lxiii-witness-margin-override", "0.0050"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: JointColorSite LXIII universal m=31/200 Yukawa-Kwong refutation margin check failed"]

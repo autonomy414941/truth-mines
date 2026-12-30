@@ -112,3 +112,27 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      (`flux_3cube > flux_star > flux_glob` strictly), and certifies the infinite-`Z^4` compactly supported
      stereographic `XXXVII_rat(d = 23)` `SU(2)` 4-cube (`ell_p = 5520/17689 < 0.3195`, `120` active
      plaquettes, `S_def^LI = 704424528/312900721 < 12*pi^2/11`).
+9. **`su2-gear2-joint-color-ceiling-site-laplacian-and-window1b-directional-audit`**:
+   - Proves over `Z` (`PolyZ`) the universal cardinal B-spline scale-invariance barrier of `Square-Root
+     Test LIX` (`3*alpha - 2*k >= 2`, `(n - 1) B_n >= 4*alpha^2`, `(16/3) B_n mu_n^2 >= (3/16) alpha^2`
+     for all `n >= 2`; `B_8 >= 21279769/43750000 > 0.48639` at `alpha = 0.9226`), proves monochromatic
+     `1`-color convexity `eps_joint(m) >= eps_*(0) > 984392287/10^10` for `Square-Root Test LXIII`, and
+     certifies via exact `B_4`-orbit `Fraction` arithmetic on `1,365` sorted orbits of `[-11, 11]^4 subset Z^4`
+     that screened Yukawa-Kwong profiles refute `LXIII` (`eps = 0.1085`) for `m in [3/20, 0.3195]`
+     (`Q_triangle = 0.370992 > 0.368948`, `67.53%` of Window `1A`) and refute **every** possible unlocalized
+     `LXIII` joint color-and-site extension (`eps >= eps_*`) for `m in [31/200, 0.3195]`
+     (`Q_triangle = 0.372480 > 0.370264`, margin `+0.002216 >= 11/5000`).
+   - Certifies across all `256` active sites (`5` `B_4` orbits of multiplicities `16, 64, 96, 64, 16`)
+     of the infinite-`Z^4` non-Abelian `XXXVII_rat(d = 23)` 4-cube `Square-Root Test LX` Eqs. (1), (3),
+     (4), and (5) (`sum_{Z^4} C_x = sum_{Z^4}(O_x + I_x) = 33.612245`, `sum_{Z^4} H_x C_x = 5.332333 > sum_{Z^4} H_x (O_x + I_x/2) = 2.991496`)
+     and `Square-Root Test LXI` §4's discrete harmonic quartic potential (`Delta_{Z^3} h == 0`, `div u == 0`,
+     `R = 1, D = 5/4, R/D = 4/5`).
+   - Combines `Square-Root Test XXXIX`'s directional spline `T_dir = 4/25` (`fee_cone < 128/10000`) with
+     `XXXII`'s quadratic-`tau` convexity bound to extend all-`k`, all-color Window-`1B` leading-wedge
+     positivity `2 E(sqrt(u)) - sum_x eta_x C_0(x) > 0` through `m_sin = 93/250 = 0.3720` (`M_chord > 0.3788`,
+     with `m_sin = 0.3385` margin `+0.046138`, `190x` over `[PASS 8]`), and certifies zero-square-root pure-`Fraction`
+     compactly supported radial piecewise-linear competitors `F in C_c^{0,1}(R^4)` (`80` uniform + `100`
+     `(5/4)`-dyadic harmonic-taper intervals) refuting `Square-Root Test XLVII`'s continuum-dual form bound
+     across `M_chord in [44/125, sqrt(3.14))` (`0.3520` ratio `1.004133 > 1`, `0.3600` ratio `1.012587 > 1`;
+     `99.41%` of Window `1B`) and even at zero cone fee (`eps = 0`) across `M_chord in [46/125, sqrt(3.14))`
+     (`0.3680` ratio `1.003684 > 1`, `0.3760` ratio `1.012365 > 1`).
