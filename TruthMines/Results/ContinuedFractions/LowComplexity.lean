@@ -15,6 +15,7 @@ of a uniform linear bound the sampling may be prescribed in advance.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words
 

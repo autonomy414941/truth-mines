@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
-public import TruthMines.Results.ContinuedFractions.Continuants
-public import TruthMines.Results.ContinuedFractions.Splitting
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Continuants
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -18,7 +17,7 @@ the lengths of V and W are very different.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+namespace TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.Combinatorics.Words
 
@@ -148,4 +147,4 @@ theorem row_small (h : p ≤ k) (s : Fin 2) :
   ring
 
 end Alphabet
-end TruthMines.ContinuedFractions
+end TruthMines.Core.NumberTheory.ContinuedFractions

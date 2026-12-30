@@ -41,7 +41,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.UnitDistanceDensity15D
 
 open MeasureTheory
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 private theorem cert15D_covered_nonneg :
     ∀ {t : ℝ}, (T_GRID : ℝ) / (T_GRID : ℝ) ≤ t →

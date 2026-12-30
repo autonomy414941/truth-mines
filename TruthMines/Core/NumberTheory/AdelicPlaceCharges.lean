@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
 public import TruthMines.Core.NumberTheory.Arith.Place.Value
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Ramification
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.Nullstellensatz
@@ -39,11 +40,6 @@ open scoped Classical
 namespace TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-! ## Adelic place valuations, discrete steps, and mean-gauge contributions -/
-
-lemma at_infinity (v : InfinitePlace ℚ) (x : ℚ) :
-    (Place.inf v).abv x = |(x : ℝ)| := by
-  change v x = _
-  simp
 
 lemma nat_le (v : FinPlace ℚ) (m : ℕ) : v.abv m ≤ 1 :=
   IsNonarchimedean.apply_natCast_le_one (by simp) (map_one _) v.isNonarchimedean

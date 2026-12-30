@@ -34,11 +34,11 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
-open TruthMines.Core.EuclideanPeriodization
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.EuclideanPeriodization
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-! ## Section 1: Unit-Sphere `m`-Clique-Free Codes -/
 

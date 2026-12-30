@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.DigitIndependence.Convergence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.RationalValue
+public import TruthMines.Results.IndependentBases.Leading
 
 /-!
 # Spectral subspaces in the field of sequences
@@ -17,8 +18,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {w : Place ℚ} {P Q R : ℝ → ℝ → Prop} {x y : Limit} {r : ℝ}
@@ -48,11 +50,6 @@ theorem band_const (w : Place ℚ) (h : P 0 0) (a : ℚ) :
     change P (rate realPlace (fun _ => 1)) (rate w (fun _ => 1))
     rwa [rate_const,rate_const]
   simpa only [Pi.smul_def,Pi.one_apply,smul_eq_mul,mul_one] using Submodule.smul_mem _ a ho
-
-theorem value_smul {u : ℕ → ℚ} (hu : Moderate u) (a : ℚ) :
-    value (a • u) = a • value u := by
-  change value ((fun _ => a) * u) = _
-  rw [value_mul (Moderate.const _) hu,value_const,Rat.smul_def]
 
 def InBand (w : Place ℚ) (P : ℝ → ℝ → Prop) (x : Limit) :=
   ∃ u ∈ band realPlace w P, value u = x
@@ -110,7 +107,7 @@ theorem separate (hx : InBand w P x) (hy : InBand w Q y)
   obtain ⟨v,hv,rfl⟩ := hy
   have hm := coeff_moderate (band_coeff hu)
   have hn := coeff_moderate (band_coeff hv)
-  rw [← value_sub hm hn,value_small (moderate_sub hm hn)] at hs
+  rw [← value_sub hm hn,value_small (Moderate.sub hm hn)] at hs
   rw [value_small hm]
   by_contra hf
   obtain ⟨a,b,_,ha,hb⟩ := common_pair hu hv hs hf

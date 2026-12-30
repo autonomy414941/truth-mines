@@ -58,7 +58,7 @@ noncomputable section
 
 /-! ## Basic Euclidean Helpers on `ℝ⁴` -/
 
-export TruthMines.QuaternionRotation (
+export TruthMines.Core.Geometry.QuaternionRotation (
   mk4 mk4_0 mk4_1 mk4_2 mk4_3 eq_of_coords4 norm_sq_eq_four inner_eq_four
 )
 

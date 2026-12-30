@@ -18,7 +18,7 @@ open scoped Polynomial
 open scoped Classical Topology
 open TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 variable {a : ℤ} {I K : Type} [Field K] {u : ℕ → ℕ} {d : I → ℕ → ℤ}
 

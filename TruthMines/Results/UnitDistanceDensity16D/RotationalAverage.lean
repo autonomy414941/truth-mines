@@ -20,7 +20,7 @@ namespace TruthMines.UnitDistanceDensity16D
 noncomputable section
 
 open MeasureTheory Set Topology TruthMines.Core
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalCapTheta sphericalCapFrac integral_sin_pow_add_two wallisIntegral)
 
 abbrev Space15 : Type := EuclideanSpace ℝ (Fin 15)
@@ -36,13 +36,13 @@ def basisSecond : Space16 := EuclideanSpace.single 1 (1 : ℝ)
 @[simp] theorem e1_one : basisSecond 1 = 1 := by simp [basisSecond]
 
 theorem norm_basisFirst : ‖basisFirst‖ = 1 :=
-  SphericalRotationalAverage.norm_basisFirst 15
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_basisFirst 15
 
 theorem norm_basisSecond : ‖basisSecond‖ = 1 :=
-  SphericalRotationalAverage.norm_basisSecond 14
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_basisSecond 14
 
 theorem inner_basisFirst (y : Space16) : inner ℝ basisFirst y = y 0 :=
-  SphericalRotationalAverage.inner_basisFirst 15 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.inner_basisFirst 15 y
 
 theorem inner_basisSecond (y : Space16) : inner ℝ basisSecond y = y 1 := by
   simp [basisSecond, EuclideanSpace.inner_single_left]
@@ -53,61 +53,61 @@ def negIsometry16 : Space16 ≃ₗᵢ[ℝ] Space16 :=
 @[simp] theorem negIsometry16_apply (y : Space16) : negIsometry16 y = -y := rfl
 
 def splitCoord16 (y : Space16) : ℝ × Space15 :=
-  SphericalRotationalAverage.splitCoord 15 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.splitCoord 15 y
 
 theorem norm_sq_splitCoord16 (y : Space16) :
     ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitCoord16 y).2‖ ^ 2 :=
-  SphericalRotationalAverage.norm_sq_splitCoord 15 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_sq_splitCoord 15 y
 
 theorem continuous_splitCoord16 : Continuous splitCoord16 :=
-  SphericalRotationalAverage.continuous_splitCoord 15
+  TruthMines.Core.Geometry.SphericalRotationalAverage.continuous_splitCoord 15
 
 theorem volume_preserving_splitCoord16 :
     MeasurePreserving splitCoord16 (volume : Measure Space16)
       ((volume : Measure ℝ).prod (volume : Measure Space15)) :=
-  SphericalRotationalAverage.volume_preserving_splitCoord 15
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_preserving_splitCoord 15
 
 def householderLinearMap (w : Space16) : Space16 →ₗ[ℝ] Space16 :=
-  SphericalRotationalAverage.householderLinearMap w
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderLinearMap w
 
 theorem householderLinearMap_apply (w v : Space16) :
     householderLinearMap w v = v - ((2 * inner ℝ w v) / ‖w‖ ^ 2) • w :=
-  SphericalRotationalAverage.householderLinearMap_apply w v
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderLinearMap_apply w v
 
 theorem householder_norm (w : Space16) (hw : w ≠ 0) (v : Space16) :
     ‖householderLinearMap w v‖ = ‖v‖ :=
-  SphericalRotationalAverage.householder_norm w hw v
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householder_norm w hw v
 
 theorem householder_involutive (w : Space16) (hw : w ≠ 0) :
     Function.Involutive (householderLinearMap w) :=
-  SphericalRotationalAverage.householder_involutive w hw
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householder_involutive w hw
 
 def householderEquiv (w : Space16) (hw : w ≠ 0) : Space16 ≃ₗᵢ[ℝ] Space16 :=
-  SphericalRotationalAverage.householderEquiv w hw
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderEquiv w hw
 
 theorem exists_linearIsometryEquiv_unit_to_basisFirst {a : Space16} (ha : ‖a‖ = 1) :
     ∃ U : Space16 ≃ₗᵢ[ℝ] Space16, U a = basisFirst :=
-  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_basisFirst
+  TruthMines.Core.Geometry.SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_basisFirst
 
 theorem exists_linearIsometryEquiv_unit_to_unit {a b : Space16} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
     ∃ U : Space16 ≃ₗᵢ[ℝ] Space16, U a = b :=
-  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
+  TruthMines.Core.Geometry.SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
 
 def b16Ball : Set Space16 :=
-  SphericalRotationalAverage.puncturedUnitBall 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.puncturedUnitBall 16
 
 theorem measurableSet_b16Ball : MeasurableSet b16Ball :=
-  SphericalRotationalAverage.measurableSet_puncturedUnitBall 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_puncturedUnitBall 16
 
 theorem volume_b16Ball_eq :
     volume b16Ball = volume (Metric.closedBall (0 : Space16) 1) :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 16)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 16)
 
 theorem volume_b16Ball_lt_top : volume b16Ball < ⊤ :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 16
 
 theorem volume_b16Ball_toReal_pos : 0 < (volume b16Ball).toReal :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 16)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 16)
 
 /-! ## Explicit cap and ball volumes -/
 
@@ -140,7 +140,7 @@ theorem capTheta16_eq_sphericalCapTheta : capTheta16 = sphericalCapTheta 14 := b
 theorem hasDerivAt_capTheta16 (θ : ℝ) :
     HasDerivAt capTheta16 ((2048 / (429 * Real.pi)) * (Real.sin θ) ^ 14) θ := by
   rw [capTheta16_eq_sphericalCapTheta]
-  refine (SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 14 θ).congr_deriv ?_
+  refine (TruthMines.Core.Geometry.SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 14 θ).congr_deriv ?_
   rw [wallisIntegral_14]
   ring
 
@@ -180,14 +180,14 @@ theorem capFrac16_eq_sphericalCapFrac {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1)
 
 theorem capFrac16_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capFrac16 c := by
   rw [capFrac16_eq_sphericalCapFrac hc1 hc2]
-  exact SphericalRotationalAverage.sphericalCapFrac_nonneg 16
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalCapFrac_nonneg 16
 
 theorem volume_closedBall_16_1 :
     volume (Metric.closedBall (0 : Space16) 1) =
       ENNReal.ofReal (6435 * Real.pi / 32768) * volume (Metric.ball (0 : Space15) 1) := by
-  have h := SphericalRotationalAverage.volume_closedBall_succ_succ 14
+  have h := TruthMines.Core.Geometry.SphericalRotationalAverage.volume_closedBall_succ_succ 14
   have hw : wallisIntegral (14 + 2) = 6435 * Real.pi / 32768 := by
-    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_14]
+    rw [TruthMines.Core.Geometry.SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_14]
     norm_num
     ring
   rw [hw] at h
@@ -197,81 +197,81 @@ theorem volume_b16_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {y : Space16 | y ∈ b16Ball ∧ c ≤ y 0 / ‖y‖} =
       ENNReal.ofReal (capFrac16 c) * volume b16Ball := by
   rw [capFrac16_eq_sphericalCapFrac hc1.le hc2]
-  exact SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 14 hc1 hc2
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 14 hc1 hc2
 
 theorem volume_b16_cap_eq (a : Space16) (ha : ‖a‖ = 1) {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {y : Space16 | y ∈ b16Ball ∧ c ≤ inner ℝ a y / ‖y‖} =
       ENNReal.ofReal (capFrac16 c) * volume b16Ball := by
   rw [capFrac16_eq_sphericalCapFrac hc1.le hc2]
-  exact SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 16) a ha hc1 hc2
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 16) a ha hc1 hc2
 
 theorem setIntegral_b16_cos_unit (ξ : Space16) :
     (∫ y in b16Ball, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) =
       omega16 ‖ξ‖ * (volume b16Ball).toReal := by
   rw [omega16_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 16) ξ
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 16) ξ
 
 /-! ## Isometric planar frame -/
 
 def orthoProjPerp (y z : Space16) : Space16 :=
-  SphericalRotationalAverage.orthoProjPerp y z
+  TruthMines.Core.Geometry.SphericalRotationalAverage.orthoProjPerp y z
 
 def rotDomain : Set (Space16 × Space16) :=
-  SphericalRotationalAverage.rotDomain 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotDomain 16
 
 def rotUnitFirst (p : Space16 × Space16) : Space16 :=
-  SphericalRotationalAverage.rotUnitFirst p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitFirst p
 
 def rotUnitSecond (p : Space16 × Space16) : Space16 :=
-  SphericalRotationalAverage.rotUnitSecond p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitSecond p
 
 def rot2D (p : Space16 × Space16) (x0 x1 : ℝ) : Space16 :=
   x0 • rotUnitFirst p + x1 • rotUnitSecond p
 
 theorem measurable_orthoProjPerp : Measurable (fun p : Space16 × Space16 => orthoProjPerp p.1 p.2) :=
-  SphericalRotationalAverage.measurable_orthoProjPerp 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_orthoProjPerp 16
 
 theorem measurableSet_rotDomain : MeasurableSet rotDomain :=
-  SphericalRotationalAverage.measurableSet_rotDomain 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_rotDomain 16
 
 theorem measurable_rot2D (x0 x1 : ℝ) : Measurable (fun p : Space16 × Space16 => rot2D p x0 x1) :=
-  SphericalRotationalAverage.measurable_rot2D 16 x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_rot2D 16 x0 x1
 
 theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ :=
-  SphericalRotationalAverage.volume_rotDomain_lt_top 16
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_lt_top 16
 
 theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal :=
-  SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 16)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 16)
 
 theorem rotUnit_orthonormal {p : Space16 × Space16} (hp : p ∈ rotDomain) :
     ‖rotUnitFirst p‖ = 1 ∧ ‖rotUnitSecond p‖ = 1 ∧ inner ℝ (rotUnitFirst p) (rotUnitSecond p) = 0 :=
-  SphericalRotationalAverage.rotUnit_orthonormal hp
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnit_orthonormal hp
 
 theorem norm_rot2D {p : Space16 × Space16} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
     ‖rot2D p x0 x1‖ = Real.sqrt (x0 ^ 2 + x1 ^ 2) :=
-  SphericalRotationalAverage.norm_rot2D hp x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_rot2D hp x0 x1
 
 theorem dist_rot2D {p : Space16 × Space16} (hp : p ∈ rotDomain) (a0 a1 b0 b1 : ℝ) :
     dist (rot2D p a0 a1) (rot2D p b0 b1) = Real.sqrt ((a0 - b0) ^ 2 + (a1 - b1) ^ 2) :=
-  SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
 
 theorem orthoProjPerp_map (U : Space16 ≃ₗᵢ[ℝ] Space16) (y z : Space16) :
     orthoProjPerp (U y) (U z) = U (orthoProjPerp y z) :=
-  SphericalRotationalAverage.orthoProjPerp_map U y z
+  TruthMines.Core.Geometry.SphericalRotationalAverage.orthoProjPerp_map U y z
 
 theorem rot2D_map (U : Space16 ≃ₗᵢ[ℝ] Space16) (p : Space16 × Space16) (x0 x1 : ℝ) :
     rot2D (U p.1, U p.2) x0 x1 = U (rot2D p x0 x1) :=
-  SphericalRotationalAverage.rot2D_map U p x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rot2D_map U p x0 x1
 
 theorem preimage_prod_rotDomain (U : Space16 ≃ₗᵢ[ℝ] Space16) :
     (Prod.map U U) ⁻¹' rotDomain = rotDomain :=
-  SphericalRotationalAverage.preimage_prod_rotDomain U
+  TruthMines.Core.Geometry.SphericalRotationalAverage.preimage_prod_rotDomain U
 
 theorem setIntegral_rotDomain_cos_inner (ξ : Space16) (x0 x1 : ℝ) :
     (∫ p in rotDomain, Real.cos (inner ℝ ξ (rot2D p x0 x1))) =
       omega16 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
   rw [omega16_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 16) ξ x0 x1
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 16) ξ x0 x1
 
 end
 

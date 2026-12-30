@@ -35,7 +35,7 @@ and proves from first principles:
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.BesselKernels
+namespace TruthMines.Core.Analysis.BesselKernels
 
 noncomputable section
 
@@ -825,6 +825,6 @@ theorem le_of_second_deriv_bound {f f' f'' : ℝ → ℝ} {a b M : ℝ}
 
 end
 
-end TruthMines.Core.BesselKernels
+end TruthMines.Core.Analysis.BesselKernels
 
 end

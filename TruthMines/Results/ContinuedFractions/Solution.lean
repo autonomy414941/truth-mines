@@ -12,7 +12,7 @@ noncomputable section
 
 namespace TruthMines.Results.ContinuedFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
 
 public theorem complexity_growth : Claim.complexity_growth :=
   fun hK hd hn ha => TruthMines.ContinuedFractions.complexity_growth hK hd hn ha

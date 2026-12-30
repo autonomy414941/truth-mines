@@ -23,7 +23,7 @@ open Filter Finset
 open scoped Polynomial
 open scoped Classical Topology
 
-open TruthMines.GeometricFractions TruthMines.SparseFractions TruthMines.ContinuedFractions
+open TruthMines.GeometricFractions TruthMines.SparseFractions TruthMines.Core.NumberTheory.ContinuedFractions
 
 variable {a b : ℤ} {I J K : Type} [Field K] {u : ℕ → ℕ} {d : I → ℕ → ℤ}
 

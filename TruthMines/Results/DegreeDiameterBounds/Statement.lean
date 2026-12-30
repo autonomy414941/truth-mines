@@ -6,7 +6,7 @@ public import TruthMines.Core.Verification.DegreeDiameterCertificate
 # Statements for Degree-Diameter Problem Lower Bounds at Diameter 3 (`N(19, 3)` and `N(20, 3)`)
 
 Declares the settled pure-kernel lower-bound propositions and claims for `N(19, 3) ≥ 2828`
-and `N(20, 3) ≥ 2909`, reusing `TruthMines.DegreeDiameter.DegreeDiameterLowerBound` from
+and `N(20, 3) ≥ 2909`, reusing `TruthMines.Core.Verification.DegreeDiameter.DegreeDiameterLowerBound` from
 `TruthMines.Core.Verification.DegreeDiameterCertificate`.
 -/
 
@@ -14,7 +14,7 @@ and `N(20, 3) ≥ 2909`, reusing `TruthMines.DegreeDiameter.DegreeDiameterLowerB
 
 namespace TruthMines.Results.DegreeDiameterBounds
 
-open TruthMines.DegreeDiameter
+open TruthMines.Core.Verification.DegreeDiameter
 
 /-- Proposition asserting the improved lower bound `N(19, 3) ≥ 2,828`: there exists a connected
 simple graph on `2,828` vertices of maximum degree at most `19` and diameter at most `3`. -/

@@ -31,7 +31,7 @@ Mathlib real-analytic soundness bridge for the zero-Mathlib kernel fixed-point p
 
 set_option autoImplicit false
 
-namespace TruthMines.KernelFixedPoint
+namespace TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -1072,4 +1072,4 @@ theorem evalSinCosNat_sound {tGrid rHi t0Num : Nat} {r : ℝ}
 
 end
 
-end TruthMines.KernelFixedPoint
+end TruthMines.Core.Verification.KernelFixedPoint

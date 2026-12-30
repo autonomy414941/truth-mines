@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.ContinuedFractions.Disjoint
 public import TruthMines.Results.ContinuedFractions.FirstRepetition
-public import TruthMines.Results.ContinuedFractions.Lagrange
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Lagrange
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
@@ -19,6 +19,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence
 
@@ -33,7 +34,7 @@ theorem complexity_growth (hK : ProductField K) (hd : Alphabet d b)
   apply ht
   have hq := (nonquadratic_iff hd).mpr hn
   rw [hx.value_eq hd] at hq
-  apply hx.complexity_growth hd _ hq
+  apply (TruthMines.ContinuedFractions.Expansion.complexity_growth hx) hd _ hq
   rw [← hx.value_eq hd, CurvePeriods.mem_periodReal]
   exact Curves.periodField.algebraMap_mem (⟨_, hm⟩ : qbar)
 

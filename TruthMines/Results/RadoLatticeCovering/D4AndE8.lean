@@ -44,10 +44,10 @@ namespace TruthMines.Results.RadoLatticeCovering
 
 open MeasureTheory Set Finset
 open scoped Matrix BigOperators Nat
-open TruthMines.RadoCovering
+open TruthMines.Core.Geometry.RadoCovering
   (intVec UnitBallCoveringRatio radoUnitBallConstant unitBallCoveringRatio_mono
     le_radoUnitBallConstant)
-open TruthMines.QuaternionRotation
+open TruthMines.Core.Geometry.QuaternionRotation
   (volume_closedBall_three_one volume_closedBall_four_one)
 
 /-! ## Exact unit-ball volumes in dimensions 3, 4, 7, 8 -/

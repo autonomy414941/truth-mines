@@ -19,12 +19,12 @@ namespace TruthMines.Results.UnitDistanceDensity11D
 
 noncomputable section
 
-open scoped TruthMines.Core.EuclideanPeriodization
+open scoped TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Topology
 
 /-- Quotient projection `ℝ¹¹ → (ℝ / ℤ)¹¹` from `Space11` to `UnitAddTorus (Fin 11)`. -/
 abbrev torusProj (x : Space11) : UnitAddTorus (Fin 11) :=
-  TruthMines.Core.EuclideanPeriodization.torusProj x
+  TruthMines.Core.Geometry.EuclideanPeriodization.torusProj x
 
 @[simp]
 theorem torusProj_apply (x : Space11) (i : Fin 11) :
@@ -32,50 +32,50 @@ theorem torusProj_apply (x : Space11) (i : Fin 11) :
 
 @[simp]
 theorem torusProj_zero : torusProj 0 = 0 :=
-  TruthMines.Core.EuclideanPeriodization.torusProj_zero 11
+  TruthMines.Core.Geometry.EuclideanPeriodization.torusProj_zero 11
 
 theorem torusProj_add (x y : Space11) : torusProj (x + y) = torusProj x + torusProj y :=
-  TruthMines.Core.EuclideanPeriodization.torusProj_add x y
+  TruthMines.Core.Geometry.EuclideanPeriodization.torusProj_add x y
 
 theorem torusProj_sub (x y : Space11) : torusProj (x - y) = torusProj x - torusProj y :=
-  TruthMines.Core.EuclideanPeriodization.torusProj_sub x y
+  TruthMines.Core.Geometry.EuclideanPeriodization.torusProj_sub x y
 
 theorem continuous_torusProj : Continuous torusProj :=
-  TruthMines.Core.EuclideanPeriodization.continuous_torusProj 11
+  TruthMines.Core.Geometry.EuclideanPeriodization.continuous_torusProj 11
 
 theorem exists_thickened_unit_distance_gap {K : Set Space11}
     (hK_comp : IsCompact K) (hK_avoid : IsUnitDistanceAvoiding K) :
     ∃ η : ℝ, 0 < η ∧ η < 1 / 2 ∧
       ∀ ⦃x : Space11⦄, x ∈ K → ∀ ⦃y : Space11⦄, y ∈ K →
         dist x y ∉ Set.Ioo (1 - η) (1 + η) :=
-  TruthMines.Core.EuclideanPeriodization.exists_thickened_unit_distance_gap hK_comp hK_avoid
+  TruthMines.Core.Geometry.EuclideanPeriodization.exists_thickened_unit_distance_gap hK_comp hK_avoid
 
 abbrev scaledTorusSet (L : ℝ) (K : Set Space11) : Set (UnitAddTorus (Fin 11)) :=
-  TruthMines.Core.EuclideanPeriodization.scaledTorusSet L K
+  TruthMines.Core.Geometry.EuclideanPeriodization.scaledTorusSet L K
 
 theorem isCompact_scaledTorusSet (L : ℝ) {K : Set Space11} (hK : IsCompact K) :
     IsCompact (scaledTorusSet L K) :=
-  TruthMines.Core.EuclideanPeriodization.isCompact_scaledTorusSet L hK
+  TruthMines.Core.Geometry.EuclideanPeriodization.isCompact_scaledTorusSet L hK
 
 theorem measurableSet_scaledTorusSet (L : ℝ) {K : Set Space11} (hK : IsCompact K) :
     MeasurableSet (scaledTorusSet L K) :=
-  TruthMines.Core.EuclideanPeriodization.measurableSet_scaledTorusSet L hK
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableSet_scaledTorusSet L hK
 
 theorem mem_scaledTorusSet_iff_on_Ioc {L : ℝ} (hL : 0 < L) {K : Set Space11}
     (hK_cube : K ⊆ centeredCube L) {y : Fin 11 → ℝ}
     (hy : ∀ i : Fin 11, y i ∈ Set.Ioc (-(1 / 2 : ℝ)) (-(1 / 2 : ℝ) + 1)) :
     ((fun i : Fin 11 => (y i : UnitAddCircle)) ∈ scaledTorusSet L K) ↔
       WithLp.toLp 2 ((L + 2) • y) ∈ K :=
-  TruthMines.Core.EuclideanPeriodization.mem_scaledTorusSet_iff_on_Ioc hL hK_cube hy
+  TruthMines.Core.Geometry.EuclideanPeriodization.mem_scaledTorusSet_iff_on_Ioc hL hK_cube hy
 
 theorem integral_indicator_scaledTorusSet {L : ℝ} (hL : 0 < L) {K : Set Space11}
     (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) :
     (∫ u : UnitAddTorus (Fin 11), (scaledTorusSet L K).indicator (fun _ => (1 : ℝ)) u) =
       (volume K).toReal / (L + 2) ^ 11 :=
-  TruthMines.Core.EuclideanPeriodization.integral_indicator_scaledTorusSet hL hK_comp hK_cube
+  TruthMines.Core.Geometry.EuclideanPeriodization.integral_indicator_scaledTorusSet hL hK_comp hK_cube
 
 theorem abs_coord_le_norm (h : Space11) (i : Fin 11) : |h i| ≤ ‖h‖ :=
-  TruthMines.Core.EuclideanPeriodization.abs_coord_le_norm h i
+  TruthMines.Core.Geometry.EuclideanPeriodization.abs_coord_le_norm h i
 
 theorem scaledTorusSet_disjoint_shift {L η : ℝ} (hL : 0 < L) (hη : η < 1 / 2)
     {K : Set Space11} (hK_cube : K ⊆ centeredCube L)
@@ -84,7 +84,7 @@ theorem scaledTorusSet_disjoint_shift {L η : ℝ} (hL : 0 < L) (hη : η < 1 / 
     {h : Space11} (hh : ‖h‖ ∈ Set.Ioo (1 - η) (1 + η))
     {u : UnitAddTorus (Fin 11)} (hu : u ∈ scaledTorusSet L K) :
     u + torusProj ((L + 2)⁻¹ • h) ∉ scaledTorusSet L K :=
-  TruthMines.Core.EuclideanPeriodization.scaledTorusSet_disjoint_shift
+  TruthMines.Core.Geometry.EuclideanPeriodization.scaledTorusSet_disjoint_shift
     hL hη hK_cube hK_gap hh hu
 
 end

@@ -17,6 +17,7 @@ power selected in the transition.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 inductive Slot
   | constant | next | self | both

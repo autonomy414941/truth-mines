@@ -13,10 +13,10 @@ namespace TruthMines.UnitDistanceDensity16D
 
 open TruthMines.UnitDistanceDensity12D (omega12 abs_omega12_le_div_pow_5)
 open TruthMines.UnitDistanceDensity14D (omega14 abs_omega14_le_div_pow_6)
-open TruthMines.Core.BesselIntervalSoundness (bilinear_err)
+open TruthMines.Core.Verification.BesselIntervalSoundness (bilinear_err)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

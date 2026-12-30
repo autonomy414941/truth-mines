@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity22D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 open TruthMines.UnitDistanceDensity24D
 
 /-- Global dual certificate record for `ℝ²²` at denominator `W_DEN = 10^13`. -/

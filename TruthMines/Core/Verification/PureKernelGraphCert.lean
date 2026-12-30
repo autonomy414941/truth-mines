@@ -28,9 +28,9 @@ Soundness with respect to `Mathlib`'s `SimpleGraph` (`G.Connected`, `G.degree v 
 set_option autoImplicit false
 set_option Elab.async false
 
-namespace TruthMines.PureKernelGraph
+namespace TruthMines.Core.Verification.PureKernelGraph
 
-open TruthMines.PureKernelStream
+open TruthMines.Core.Verification.PureKernelStream
 
 /-! ### Pure-Kernel Adjacency, Degree, Irreflexivity, and Symmetry Slice Evaluators -/
 
@@ -208,4 +208,4 @@ def verifyDiamMulSliceFast (d D : Nat) (adjList : List (List Nat)) (start count 
 def verifyDiam3MulSliceFast (d : Nat) (adjList : List (List Nat)) (start count : Nat) : Bool :=
   verifyDiamMulSliceFast d (nat_lit 3) adjList start count
 
-end TruthMines.PureKernelGraph
+end TruthMines.Core.Verification.PureKernelGraph

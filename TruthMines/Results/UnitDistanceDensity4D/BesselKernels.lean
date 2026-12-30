@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-export TruthMines.Core.BesselKernels (
+export TruthMines.Core.Analysis.BesselKernels (
   besselJ
   omega4
   omega4Deriv

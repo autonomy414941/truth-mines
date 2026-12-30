@@ -24,7 +24,7 @@ open scoped Polynomial
 open scoped Classical Topology
 
 open TruthMines.GeometricFractions TruthMines.SparseFractions
-open TruthMines.ContinuedFractions MvPolynomial
+open TruthMines.Core.NumberTheory.ContinuedFractions MvPolynomial
 
 variable {a : ℤ} {I K : Type} [Field K] [Fintype I] {u : ℕ → ℕ} {d : I → ℕ → ℤ}
 

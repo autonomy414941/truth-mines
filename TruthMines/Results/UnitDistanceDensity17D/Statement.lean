@@ -21,24 +21,24 @@ namespace TruthMines.Results.UnitDistanceDensity17D
 open MeasureTheory
 
 /-- Seventeen-dimensional Euclidean space `ℝ¹⁷` equipped with the `L²` norm. -/
-abbrev Space17 : Type := TruthMines.Core.EuclideanPeriodization.Space 17
+abbrev Space17 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 17
 
 /-- A subset `A ⊆ ℝ¹⁷` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space17) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 17) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 17) A
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]¹⁷) / L¹⁷`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space17) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity (d := 17) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 17) A
 
 /-- Supreme centered-cube upper density `m₁(ℝ¹⁷)` over all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ¹⁷`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 17
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 17
 
 /-- Measurable chromatic number `χ_m(ℝ¹⁷)` of seventeen-dimensional Euclidean space. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 17
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 17
 
 /-- **Unconditional `2310589 / 200000000000 = 0.000011552945` Upper Bound on `m₁(ℝ¹⁷)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all

@@ -19,7 +19,7 @@ set_option autoImplicit false
 @[expose] public section
 
 open MeasureTheory
-open TruthMines.RadoCovering (intVec UnitBallCoveringRatio radoUnitBallConstant)
+open TruthMines.Core.Geometry.RadoCovering (intVec UnitBallCoveringRatio radoUnitBallConstant)
 
 namespace TruthMines.Results.RadoLatticeCovering
 

@@ -60,7 +60,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 noncomputable section
 
 open Filter Topology Set MeasureTheory
-open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Exact Haar `L^q(𝕋³)` Norm on Velocity Fields -/
 
@@ -688,9 +688,9 @@ private theorem eLpNorm_six_le_sobolev_h1_of_real_h3 {f : PeriodicSobolev 3 3}
         fun s => match j with
           | 0 => g (mkT s x₁ x₂) | 1 => g (mkT x₀ s x₂) | 2 => g (mkT x₀ x₁ s) := by
       funext s; unfold liftReal g
-      have hproj : EuclideanPeriodization.torusProj (xvec + (s - t) • EuclideanSpace.single j 1) =
+      have hproj : TruthMines.Core.Geometry.EuclideanPeriodization.torusProj (xvec + (s - t) • EuclideanSpace.single j 1) =
           match j with | 0 => mkT s x₁ x₂ | 1 => mkT x₀ s x₂ | 2 => mkT x₀ x₁ s := by
-        funext i; rw [EuclideanPeriodization.torusProj_apply]
+        funext i; rw [TruthMines.Core.Geometry.EuclideanPeriodization.torusProj_apply]
         fin_cases j <;> fin_cases i <;> simp [xvec, mkT, EuclideanSpace.single]
       rw [hproj]; fin_cases j <;> rfl
     have hrhs : (liftReal (by norm_num : (3 : ℝ) < 2 * (3 - 1))
@@ -698,13 +698,13 @@ private theorem eLpNorm_six_le_sobolev_h1_of_real_h3 {f : PeriodicSobolev 3 3}
         match j with
           | 0 => dg 0 (mkT t x₁ x₂) | 1 => dg 1 (mkT x₀ t x₂) | 2 => dg 2 (mkT x₀ x₁ t) := by
       unfold liftReal dg
-      have hproj : EuclideanPeriodization.torusProj xvec = match j with
+      have hproj : TruthMines.Core.Geometry.EuclideanPeriodization.torusProj xvec = match j with
           | 0 => mkT t x₁ x₂ | 1 => mkT x₀ t x₂ | 2 => mkT x₀ x₁ t := by
-        ext i; rw [EuclideanPeriodization.torusProj_apply]; fin_cases j <;> fin_cases i <;> simp [xvec, mkT]
+        ext i; rw [TruthMines.Core.Geometry.EuclideanPeriodization.torusProj_apply]; fin_cases j <;> fin_cases i <;> simp [xvec, mkT]
       have heq_c : toContinuousMapCLM (by norm_num : (3 : ℝ) < 2 * (3 - 1))
             (partialDerivCLM j (3 - 1) (by simpa only [show (3 : ℝ) - 1 + 1 = 3 by norm_num] using f))
-            (EuclideanPeriodization.torusProj xvec) =
-          toContinuousMapCLM hs2 (df j) (EuclideanPeriodization.torusProj xvec) := by
+            (TruthMines.Core.Geometry.EuclideanPeriodization.torusProj xvec) =
+          toContinuousMapCLM hs2 (df j) (TruthMines.Core.Geometry.EuclideanPeriodization.torusProj xvec) := by
         rw [← (hasSum_toContinuousMapCLM_apply _ _ _).tsum_eq,
             ← (hasSum_toContinuousMapCLM_apply _ _ _).tsum_eq]
         refine tsum_congr fun k => ?_

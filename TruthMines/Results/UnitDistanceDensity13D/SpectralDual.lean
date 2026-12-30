@@ -22,43 +22,43 @@ namespace TruthMines.Results.UnitDistanceDensity13D
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * n ∈ ℝ¹³` associated to the torus Fourier
 mode `n : Fin 13 → ℤ` at period `L + 2`. -/
 abbrev freqVec (L : ℝ) (n : Fin 13 → ℤ) : Space13 :=
-  TruthMines.Core.TorusSpectralDual.freqVec L n
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec L n
 
 theorem freqVec_zero (L : ℝ) : freqVec L 0 = 0 :=
-  TruthMines.Core.TorusSpectralDual.freqVec_zero L
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec_zero L
 
 theorem freqVec_ne_zero {L : ℝ} (hL : 0 < L) {n : Fin 13 → ℤ} (hn : n ≠ 0) :
     freqVec L n ≠ 0 :=
-  TruthMines.Core.TorusSpectralDual.freqVec_ne_zero hL hn
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec_ne_zero hL hn
 
 theorem norm_freqVec_pos {L : ℝ} (hL : 0 < L) {n : Fin 13 → ℤ} (hn : n ≠ 0) :
     0 < ‖freqVec L n‖ :=
-  TruthMines.Core.TorusSpectralDual.norm_freqVec_pos hL hn
+  TruthMines.Core.Geometry.TorusSpectralDual.norm_freqVec_pos hL hn
 
 /-- Real part of the torus character `mFourier n` at `torusProj ((L + 2)⁻¹ • h)` equals
 `cos ⟨freqVec L n, h⟩`. -/
 theorem re_mFourier_torusProj_scaled (L : ℝ) (n : Fin 13 → ℤ) (h : Space13) :
     (UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h))).re =
       Real.cos (inner ℝ (freqVec L n) h) :=
-  TruthMines.Core.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
+  TruthMines.Core.Geometry.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
 
 /-- Measure-preserving right translation on `UnitAddTorus (Fin 13)`. -/
 theorem measurePreserving_torus_add_right (w : UnitAddTorus (Fin 13)) :
     MeasurePreserving (fun u : UnitAddTorus (Fin 13) => u + w) volume volume :=
-  TruthMines.Core.TorusSpectralDual.measurePreserving_torus_add_right w
+  TruthMines.Core.Geometry.TorusSpectralDual.measurePreserving_torus_add_right w
 
 /-- Fourier coefficient of a translated function on `UnitAddTorus (Fin 13)`. -/
 theorem mFourierCoeff_translate (f : UnitAddTorus (Fin 13) → ℂ)
     (w : UnitAddTorus (Fin 13)) (n : Fin 13 → ℤ) :
     UnitAddTorus.mFourierCoeff (fun u => f (u + w)) n =
       UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff f n :=
-  TruthMines.Core.TorusSpectralDual.mFourierCoeff_translate f w n
+  TruthMines.Core.Geometry.TorusSpectralDual.mFourierCoeff_translate f w n
 
 /-- **Torus Parseval Autocorrelation Formula on `(ℝ / ℤ)¹³`**. -/
 theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 13))}
@@ -70,22 +70,22 @@ theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 13))}
       (∫ u : UnitAddTorus (Fin 13),
         S.indicator (fun _ => (1 : ℝ)) u *
           S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
-  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
+  TruthMines.Core.Geometry.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
 
 theorem mFourierCoeff_indicator_zero {S : Set (UnitAddTorus (Fin 13))} :
     UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) 0 =
       ((∫ u : UnitAddTorus (Fin 13), S.indicator (fun _ => (1 : ℝ)) u : ℝ) : ℂ) :=
-  TruthMines.Core.TorusSpectralDual.mFourierCoeff_indicator_zero
+  TruthMines.Core.Geometry.TorusSpectralDual.mFourierCoeff_indicator_zero
 
 theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 13))} (hS : MeasurableSet S) :
     HasSum
       (fun n : Fin 13 → ℤ =>
         ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
       (∫ u : UnitAddTorus (Fin 13), S.indicator (fun _ => (1 : ℝ)) u) :=
-  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
+  TruthMines.Core.Geometry.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
 
 private abbrev rotFrame13D :
-    TruthMines.Core.TorusSpectralDual.PlanarRotationFrame 13 (Space13 × Space13) where
+    TruthMines.Core.Geometry.TorusSpectralDual.PlanarRotationFrame 13 (Space13 × Space13) where
   domain := rotDomain
   rot2D := rotTwoDim
   kernel := omega13
@@ -128,7 +128,7 @@ theorem tsum_scale_deriv_transfer
     (h_zero : ∀ ρ ∈ Set.Ioo (1 - η) (1 + η), (∑' n : Fin 13 → ℤ, w_n n * φ (ρ * t_n n)) = 0)
     {ρ₀ : ℝ} (hρ₀ : ρ₀ ∈ Set.Ioo (1 - η) (1 + η)) :
     (∑' n : Fin 13 → ℤ, w_n n * ψ (ρ₀ * t_n n)) = 0 :=
-  TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer
+  TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer
     hw_nn hw_sum t_n hk hφ_bdd hψ_bdd hφ_cont hψ_cont h_deriv hη_lt h_zero hρ₀
 
 /-! ## Planar Integer Hypermetric Cuts in `ℝ¹³` -/
@@ -138,7 +138,7 @@ vectors `x : Fin C.arity → ℝ`. -/
 theorem PlanarHypermetricCut.pointwise_nonneg (C : PlanarHypermetricCut)
     (x : Fin C.arity → ℝ) (hx : ∀ i, x i = 0 ∨ x i = 1) :
     0 ≤ ∑ i : Fin C.arity, ∑ j : Fin C.arity, C.coeff i j * (x i * x j) :=
-  TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut.pointwise_nonneg C x hx
+  TruthMines.Core.Geometry.TorusSpectralDual.PlanarHypermetricCut.pointwise_nonneg C x hx
 
 theorem PlanarHypermetricCut.abs_response_le (C : PlanarHypermetricCut) (t : ℝ) :
     |C.response t| ≤ ∑ i : Fin C.arity, ∑ j : Fin C.arity, |C.coeff i j| :=
@@ -163,10 +163,10 @@ private theorem dualProfile_eq_radialDualProfile
     (B c13 c11 c9 c7 c5 c3 cCos : ℝ)
     (cuts : List PlanarHypermetricCut) (t : ℝ) :
     dualProfile B c13 c11 c9 c7 c5 c3 cCos cuts t =
-      TruthMines.Core.TorusSpectralDual.radialDualProfile
+      TruthMines.Core.Geometry.TorusSpectralDual.radialDualProfile
         B (radialTerms13D c13 c11 c9 c7 c5 c3 cCos)
         omega13 cuts t := by
-  unfold dualProfile TruthMines.Core.TorusSpectralDual.radialDualProfile radialTerms13D
+  unfold dualProfile TruthMines.Core.Geometry.TorusSpectralDual.radialDualProfile radialTerms13D
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
   have hcuts : (cuts.map fun C => C.weight * C.response t) =
       cuts.map fun C => C.weight * C.responseOf omega13 t := rfl
@@ -196,23 +196,23 @@ private theorem radialLadder13D_vanish
       (∑' n : Fin 13 → ℤ, w_n n * omega13 (ρ * t_n n)) = 0) :
     ∀ p ∈ radialTerms13D c13 c11 c9 c7 c5 c3 cCos,
       (∑' n : Fin 13 → ℤ, w_n n * p.2 (t_n n)) = 0 := by
-  have h_om11_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
+  have h_om11_band := TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer_band
     hw_nn hw_sum t_n (by norm_num : (11 : ℝ) ≠ 0)
     abs_omega13_le_one abs_omega11_le_one continuous_omega13 continuous_omega11
     (fun t _ hne => hasDerivAt_omega13_scale t hne) hη_lt h_om13_band
-  have h_om9_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
+  have h_om9_band := TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer_band
     hw_nn hw_sum t_n (by norm_num : (9 : ℝ) ≠ 0)
     abs_omega11_le_one abs_omega9_le_one continuous_omega11 continuous_omega9
     (fun t _ hne => hasDerivAt_omega11_scale t hne) hη_lt h_om11_band
-  have h_om7_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
+  have h_om7_band := TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer_band
     hw_nn hw_sum t_n (by norm_num : (7 : ℝ) ≠ 0)
     abs_omega9_le_one abs_omega7_le_one continuous_omega9 continuous_omega7
     (fun t _ hne => hasDerivAt_omega9_scale t hne) hη_lt h_om9_band
-  have h_om5_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
+  have h_om5_band := TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer_band
     hw_nn hw_sum t_n (by norm_num : (5 : ℝ) ≠ 0)
     abs_omega7_le_one abs_omega5_le_one continuous_omega7 continuous_omega5
     (fun t _ hne => hasDerivAt_omega7_scale t hne) hη_lt h_om7_band
-  have h_sinc_band := TruthMines.Core.TorusSpectralDual.tsum_scale_deriv_transfer_band
+  have h_sinc_band := TruthMines.Core.Geometry.TorusSpectralDual.tsum_scale_deriv_transfer_band
     hw_nn hw_sum t_n (by norm_num : (3 : ℝ) ≠ 0)
     abs_omega5_le_one Real.abs_sinc_le_one continuous_omega5 Real.continuous_sinc
     (fun t _ hne => hasDerivAt_omega5_scale t hne) hη_lt h_om5_band
@@ -239,14 +239,14 @@ theorem abs_dualProfile_le
       |B| + |c13| + |c11| + |c9| + |c7| + |c5| + |c3| + |cCos| +
         (cuts.map fun C => C.weight * ∑ i : Fin C.arity, ∑ j : Fin C.arity, |C.coeff i j|).sum := by
   rw [dualProfile_eq_radialDualProfile]
-  refine (TruthMines.Core.TorusSpectralDual.abs_radialDualProfile_le
+  refine (TruthMines.Core.Geometry.TorusSpectralDual.abs_radialDualProfile_le
     B (radialTerms13D c13 c11 c9 c7 c5 c3 cCos) omega13 cuts
     (radialTerms13D_bdd c13 c11 c9 c7 c5 c3 cCos)
     abs_omega13_le_one t).trans_eq ?_
   simp only [radialTerms13D, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
   have hcuts : (cuts.map fun C : PlanarHypermetricCut =>
         C.weight * ∑ i : Fin C.arity, ∑ j : Fin C.arity,
-          |TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut.coeff C i j|).sum =
+          |TruthMines.Core.Geometry.TorusSpectralDual.PlanarHypermetricCut.coeff C i j|).sum =
       (cuts.map fun C : PlanarHypermetricCut =>
         C.weight * ∑ i : Fin C.arity, ∑ j : Fin C.arity, |C.coeff i j|).sum := rfl
   rw [hcuts]
@@ -262,7 +262,7 @@ theorem compact_volume_le_of_dualProfile
     {L : ℝ} (hL : 0 < L) {K : Set Space13}
     (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ B * (L + 2) ^ 13 :=
-  TruthMines.Core.TorusSpectralDual.compact_volume_le_of_radialDual
+  TruthMines.Core.Geometry.TorusSpectralDual.compact_volume_le_of_radialDual
     rotFrame13D hB
     (radialTerms13D c13 c11 c9 c7 c5 c3 cCos)
     (radialTerms13D_bdd c13 c11 c9 c7 c5 c3 cCos)
@@ -281,7 +281,7 @@ theorem upperCubeDensity_le_of_dualProfile
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c13 c11 c9 c7 c5 c3 cCos cuts t)
     {A : Set Space13} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperCubeDensity A ≤ B :=
-  TruthMines.Core.TorusSpectralDual.upperCubeDensity_le_of_radialDual
+  TruthMines.Core.Geometry.TorusSpectralDual.upperCubeDensity_le_of_radialDual
     rotFrame13D hB
     (radialTerms13D c13 c11 c9 c7 c5 c3 cCos)
     (radialTerms13D_bdd c13 c11 c9 c7 c5 c3 cCos)
@@ -299,7 +299,7 @@ theorem unitDistanceSupremeDensity_le_of_dualProfile
     (h_zero : 1 ≤ dualProfile B c13 c11 c9 c7 c5 c3 cCos cuts 0)
     (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c13 c11 c9 c7 c5 c3 cCos cuts t) :
     unitDistanceSupremeDensity ≤ B :=
-  TruthMines.Core.TorusSpectralDual.unitDistanceSupremeDensity_le_of_radialDual
+  TruthMines.Core.Geometry.TorusSpectralDual.unitDistanceSupremeDensity_le_of_radialDual
     rotFrame13D hB
     (radialTerms13D c13 c11 c9 c7 c5 c3 cCos)
     (radialTerms13D_bdd c13 c11 c9 c7 c5 c3 cCos)

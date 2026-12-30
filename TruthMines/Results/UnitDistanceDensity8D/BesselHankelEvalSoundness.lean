@@ -16,11 +16,11 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity8D
 
-open TruthMines.Core.BesselKernels
-open TruthMines.Core.BesselEnvelopes
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Analysis.BesselKernels
+open TruthMines.Core.Analysis.BesselEnvelopes
+open TruthMines.Core.Verification.KernelFixedPoint
 
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 noncomputable section
 

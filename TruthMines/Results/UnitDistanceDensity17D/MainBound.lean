@@ -35,7 +35,7 @@ namespace TruthMines.Results.UnitDistanceDensity17D
 noncomputable section
 
 open MeasureTheory
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-! ## Section 1: Exact Polynomial Cauchy–Schwarz Tail Positivity on `[40, ∞)` -/
 

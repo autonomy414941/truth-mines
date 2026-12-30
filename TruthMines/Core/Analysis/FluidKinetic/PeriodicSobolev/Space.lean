@@ -42,7 +42,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace lp TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal InnerProductSpace lp TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 
 /-- Abbreviation for `L²(𝕋^d, ℂ)` with normalized Haar probability measure. -/

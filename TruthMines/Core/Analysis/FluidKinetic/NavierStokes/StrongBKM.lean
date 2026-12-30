@@ -61,7 +61,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 noncomputable section
 
 open Filter Topology Set MeasureTheory intervalIntegral
-open scoped ComplexConjugate InnerProductSpace ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate InnerProductSpace ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Periodic Heat Semigroup and Parabolic Smoothing -/
 

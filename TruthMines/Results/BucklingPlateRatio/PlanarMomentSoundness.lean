@@ -1200,7 +1200,7 @@ def inCell (κ : ℝ) (cert : CellCertificate) : Prop :=
 theorem checkCoverInt_sound (κ : ℝ) (certs : List CellCertificate)
     (hcov : checkCoverInt certs = true) :
     ∃ c ∈ certs, inCell κ c :=
-  TruthMines.IntervalChain.checkFullLineChain_cover_sound
+  TruthMines.Core.Verification.IntervalChain.checkFullLineChain_cover_sound
     (by norm_num : (0 : ℝ) < 200) κ certs hcov
 
 /-- Whether `cert` encodes a proper two-sided bounded interval `[loN / 200, hiN / 200]`. -/

@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.RadoDiskCovering
 
-export TruthMines.RadoCovering (
+export TruthMines.Core.Geometry.RadoCovering (
   voronoiCell mem_voronoiCell_iff dist_le_of_mem_voronoiCell
   measurableSet_voronoiCell pairwise_disjoint_voronoiCell iUnion_voronoiCell_eq
   homothety_maps_voronoiCell_subset volume_unionClosedBalls_homothety volume_outerShell_le

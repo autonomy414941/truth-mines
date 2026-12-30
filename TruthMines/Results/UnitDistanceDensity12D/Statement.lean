@@ -20,44 +20,44 @@ namespace TruthMines.UnitDistanceDensity12D
 open MeasureTheory
 
 /-- Twelve-dimensional Euclidean space `ℝ¹²` equipped with the `L²` norm. -/
-abbrev Space12 : Type := TruthMines.Core.EuclideanPeriodization.Space 12
+abbrev Space12 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 12
 
 /-- The closed centered cube `[-L / 2, L / 2]¹²` of side length `L` in `ℝ¹²`. -/
 abbrev centeredCube (L : ℝ) : Set Space12 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 12 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 12 L
 
 /-- A subset `A ⊆ ℝ¹²` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space12) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Normalized volume fraction of `A` inside the centered cube `[-L / 2, L / 2]¹²`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space12) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]¹²) / L¹²`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space12) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ¹²`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 12
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 12
 
 /-- The supreme centered-cube upper density `m₁(ℝ¹²)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ¹²`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 12
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 12
 
 /-- A proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ¹²`: every color
 fiber `c ⁻¹' {i}` is Lebesgue-measurable (`NullMeasurableSet · volume`) and no monochromatic pair
 lies at Euclidean distance `1`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space12 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
 
 /-- The measurable chromatic number `χ_m(ℝ¹²)` of twelve-dimensional Euclidean space, defined as
 `sInf {k : ℕ | ∃ c : Space12 → Fin k, IsMeasurableUnitDistanceColoring k c}`. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 12
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 12
 
 /-- **Unconditional `1413 / 4000000 = 0.00035325` Upper Bound on `m₁(ℝ¹²)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all
