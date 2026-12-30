@@ -1,0 +1,872 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A necessary rate of time compression at a vacuum exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A necessary rate of time compression\\[3pt] at a vacuum exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+One smooth timelike crossing and no source derivative bounds\par}
+\bigskip
+
+\noindent
+Suppose an isometry into a continuous Lorentzian metric with
+locally square-integrable first derivatives takes a smooth
+timelike crossing back to an interior label of a vacuum
+double-null face. We give a dichotomy. Either the outgoing
+optical energy is finite on almost every ray of some open
+patch, or target time is compressed into source intervals
+of nearly linear or smaller size in the depth. In the
+second alternative a specific signed incoming deformation
+must accumulate at least logarithmically. The estimates
+leading to this alternative need no derivative bounds at
+the face. The second alternative is not ruled out in general.
+
+Two arguments are useful here. The mixed coordinate
+region constructed in \cite{W} can be obtained by following ordinary fixed-label
+rays from a segment of the given timelike curve. At a common
+negative level their projections have bounded length.
+Then an averaged estimate for the shift gives sharp timelike
+paths by choosing an angular interpolation and \emph{when}
+to make it. No comparison of the light cones centred on
+every exceptional angular line is needed.
+
+\section{Result}
+
+Use the metric and all assumptions of Theorem 1 of \cite{Sq},
+which we recall. The source
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu)
+\]
+is smooth vacuum on an open product with $v<0$ and $x$ in
+a planar angular disk. The coefficients are continuous to
+$v=0$ with $a>0$ and $\gamma>0$ including at the face. Put
+\[
+ N=\partial_u+b,\quad L=a^{-1}\partial_v,\quad
+ K=(\partial_u+\mathcal L_b)\gamma/2,\quad
+ H=\partial_v\gamma/(2a),\quad \kappa=\tr K,\quad\theta=\tr H .
+\]
+Both $N,L$ are future pointing. Assume a smooth open
+isometric embedding $Y$ into a four-dimensional spacetime
+with $\W$ Lorentzian metric $G$ and a smooth timelike
+curve in that spacetime, future timelike also at its exit
+point, whose incoming part lifts to the product with
+limiting $v=0$ and interior limiting $u,x$.
+No field equation is assumed on the added side.
+On the source define the nonnegative function
+\begin{equation}\label{B}
+    B=\left[N\log a-2\min\{0,\lambda_{\min}(K)\}\right]_+ ,
+\end{equation}
+with eigenvalues relative to $\gamma$.
+
+\begin{thm}\label{result}
+In arbitrarily small neighbourhoods of the limiting label
+and exit one of the following holds.
+\begin{enumerate}
+\item There is an open patch of labels $(u,x)$ whose late
+rays of increasing $v$ have target endpoints in a compact
+temporal chart. With $t$ the pulled back chart time, on
+a product up to $v=0$ one has
+\[
+    \int \left((1+|K|^2)\frac{Lt}{Nt}
+            +\frac{|H|^2}{(Lt)^2}\right)\du\dx\dv<\infty .
+\]
+On almost every ray of this patch the differential of $Y$
+and its inverse have bounded coordinate norms, with constants
+depending on the ray, and $\int^0 |H|^2\dv<\infty$.
+\item There is an open region in a compact temporal chart
+in the image, described in mixed coordinates in Section 2,
+on which, writing $h=Nt$, $k=Lt$, one has
+\[
+ \int k\,d\vol_g<\infty,\qquad
+ \liminf_{d\downarrow0}\frac1{\log(1/d)}
+        \int_{v<-d} k B\,d\vol_g>0 .
+\]
+On each sufficiently small interior mixed product the rate
+on the levels $v=-d$ is
+\begin{equation}\label{rate}
+         h\ge d^{-1+\epsilon}\quad\text{outside a set
+         of measure tending to zero}
+\end{equation}
+for every $0<\epsilon<1$. The measure here is target time
+times transported angular area, uniformly comparable with
+the measure in the spatial labels of target time verticals.
+\end{enumerate}
+\end{thm}
+
+\begin{cor}\label{int}
+The first alternative holds if, locally near the original
+label, for some $d_0>0$,
+\begin{equation}\label{test}
+ \int\sup_{-d_0<v<-d} B(u,v,x)\du\dx=o(\log(1/d)).
+\end{equation}
+It suffices in particular to have an integrable majorant
+in the three labels. This is a one-sided test.
+\end{cor}
+
+We will use the uniform bound on $\kappa$ and the uniform
+integral of $|K|^2$ on interior $N$ segments, both consequences
+of incoming Raychaudhuri. Also $|v|\sup|\theta|\to0$ by
+outgoing Raychaudhuri and continuity of the area density.
+All estimates use margins in the original product.
+
+\section{Constructing the mixed region}
+
+Straighten the given target curve to a time vertical
+in coordinates $(t,z)$ ending at $(0,0)$ with both time
+form and time vector uniformly timelike. Write its lift
+as $(u_c(v),v,x_c(v))$ with time $t_c(v)$ for late $v$.
+For angular transport along $N$ from $p$ to $q$ at $v=s$
+write $\Phi_s(q,p)$. These flows and inverses have uniform
+spatial Lipschitz bounds. Their distortion between the
+corresponding end metrics on longitudinal length $l$ is
+$\exp(O(\sqrt l))$ by incoming Raychaudhuri.
+They converge uniformly on compact margins to the unique
+limiting flow $\Phi_0$. Indeed any solution for the limiting
+field, pulled back along a smooth flow, has speed bounded by
+$C\|b_s-b_0\|_\infty$, with $b_0$ the limiting shift.
+See \cite[Section 3]{I} for the same argument, which uses
+no lapse derivative here.
+
+\begin{lem}\label{chart}
+For some interior $u_a$, open interval $J$, disk $D$ and
+$r<0$ there is a smooth branch on $J\times(r,0)\times D$
+of the mixed coordinates $(t,v,y)$ with
+\[
+     u=U(t,v,y),\qquad x=\Phi_v(u,u_a)y,\qquad
+               Y=(t,Z(t,v,y)),\qquad U_t>0 .
+\]
+The source labels and target coordinates have compact
+interior margins. At a fixed $v$ the spatial map
+$(t,y)\mapsto Z(t,v,y)$ is injective and its differential
+and inverse differential are bounded uniformly. On compact
+subproducts it converges uniformly to a continuous injective
+map $Z_0(t,y)$. Each point $(t,Z_0(t,y))$ is approached by
+the lift of its target time vertical, with a limiting
+longitudinal value $u_e(t,y)$ and limiting angle
+$\Phi_0(u_e,u_a)y$. In addition
+\begin{equation}\label{low}
+   \liminf_{(t',v,y')\to(t,0,y)} U(t',v,y')\ge u_e(t,y) .
+\end{equation}
+\end{lem}
+
+\subsection{Continuing a family of ordinary rays}
+
+Choose a fixed earlier time $t_b<0$ on the curve and a
+small target spatial disk, meaning an open three-ball
+in the slice $t_b$, centred on the curve with compact
+inverse in the product. Use a longitudinal interval
+$(u_-,u_+)$ containing the longitudinal coordinates on
+this disk and along the remaining curve with strict
+margins. By taking the disk small and the longitudinal
+range short inside a larger chart, future time verticals
+from the disk have fixed angular and bottom margins
+while $v<0$, $u\le u_+$. Indeed on any future causal path
+\begin{equation}\label{crude}
+  |\Delta x|\le C(\Delta u+\sqrt{\Delta u\Delta v}),\qquad
+                 \operatorname{length}^2\le C\Delta u\Delta v .
+\end{equation}
+Such a path also has total angular variation bounded by
+the first right side. An interior point over the disk is
+called accessible if the vertical back to the disk lifts
+with these bounds. Accessibility persists along continuous
+families inside the chart with spatial projection in the
+disk, $u<u_+$ and levels strictly negative. It is open by
+the local inverse on the compact segment. For closedness
+at an interior parameter, the pasts have $u$ bounded below
+by the minimum on the earlier disk and $v$ bounded above
+strictly below zero by the endpoint levels. All lie in
+a compact interior subproduct. Passing to limits there
+gives the vertical lift by injectivity. In particular the
+lower endpoint $u_-$ cannot be reached in such families.
+
+At fixed $v$, the mixed inverse exists locally since
+$Nt>0$. The spatial component satisfies
+\begin{equation}\label{lip}
+             |dZ|\le C(|dt|+|dy|).
+\end{equation}
+For $dy=0$ the tangent is null, and for $dt=0$ its squared
+metric length is the angular metric applied to
+$D_y\Phi_v\,dy$. Use uniform spacelikeness of time slices.
+In fact the inverse differential of this spatial map is
+also bounded. The tangent with $dt=1,dy=0$ is a null
+vector $n$ orthogonal to the tangents at $dt=0$. Its
+pairing with the target time vector is separated from
+zero. Pair the full vector with $n$ to bound $|dt|$ by
+$C|dZ|$, then use the positive lower angular bound for
+$|dy|$. This proves the assertion on differentials.
+
+Fix a sufficiently late level $r$ and a time $t_0$
+slightly below $t_c(r)$, still well above $t_b$.
+For $s\ge r$ move from the curve point at level $s$
+backwards along $N$ to $t_0$. This is possible by
+\eqref{lip}, the lower barrier and compactness at a fixed
+negative level. It gives a smooth family of central
+solutions. Put $u_a=u_c(r)$.
+
+For $r\le s\le v<0$, project the point with the
+\emph{original} label of the curve at $s$ to the $v$ level,
+\[
+                  y_s(v)=\Phi_v(u_a,u_c(s))x_c(s).
+\]
+Continue the mixed lift at time $t_0$ along this projected
+curve in $v$ from the central solution at $v=s$.
+Simultaneously take a small closed angular disk about
+$x_c(r)$ at $u_a$ and continue its time $t_0$ solutions
+with $y$ fixed, starting at $r$. These initial lifts
+exist by the local mixed inverse, with $u_m<u_a$ for
+their actual longitudinal values $u_m$.
+On the triangular family the upper bound is
+\[
+                        u_m(s,v)<u_c(s) .
+\]
+For fixed $s$ the physical comparison path is simply the
+ray $(u_c(s),v,x_c(s))$. At first equality the derivative
+of the angular position of the mixed lift is
+$b\,\partial_v u_m$, since the two transports at the same
+longitudinal endpoint cancel identically for every $v$.
+Its zero time derivative would give
+$\partial_v u_m=-a k/h<0$, impossible at first contact
+from below. The disk family has exactly the same upper
+barrier with $u_a$.
+
+To see that all these continuations remain in the chart,
+work first up to any fixed negative level and stop at the
+first possible loss of a uniform margin. At each level $v$
+the projected curve in $s$ has length at most
+\[
+     C\int_r^v(|x_c'(s)|+u_c'(s))\dd s=o_{r\uparrow0}(1).
+\]
+Here we differentiate only the longitudinal starting value
+and angular point of a flow at the \emph{same} level $v$.
+Use \eqref{crude}. The lift at that level is joined to the
+central solution at $s=v$ by this projected curve and any
+disk point is additionally joined to the $s=r$ solution
+by a radius. The families agree there by local uniqueness.
+Thus \eqref{lip} keeps their spatial images in the inner
+part of the earlier disk by taking $r$ late, $|t_0|$ small
+and the radius small, in this order. All lifts are accessible.
+For clarity, local continuation gives smooth dependence on
+$(s,v)$ in the triangle, with initial values on its diagonal.
+At a finite supremal level the compact bounds just obtained
+give continuation uniformly by the local inverse. One may
+also use the ordinary differential equation in $v$ for
+the lift, with smooth bounded coefficients on the compact
+set and a positive minimum of $Nt$ there. At new diagonal
+points use the original central solutions. This rules out
+failure before any fixed negative level.
+
+We now have a disk of fixed size at every later level. Move
+back a further small common amount in time at fixed $v,y$
+along $N$. This uses the same lower barrier and
+\eqref{lip}, and supplies $J$ with room at both ends.
+Spatial injectivity at a fixed level follows from the
+vertical pasts to the earlier disk. On any one such spatial
+line they agree up to the earlier endpoint, and the lifted
+$v$ is strictly increasing on the line.
+
+\subsection{Limiting verticals}
+
+At fixed $t$ follow a curve with $v$ increasing and
+$x'=b\,u'$ where primes are $v$ derivatives. Then
+$u'=-a k/h<0$ and $|Z'|^2\le C(-u')$ along the curve.
+The total longitudinal decrease is bounded. On any tail
+starting at $-d$ the change in the face angle
+$\Phi_0(u_a,u)x$ is bounded by
+\[
+          C\sup_{-d<v<0}|b-b_0|\int |u'|\dv=o(1).
+\]
+For this comparison first pull back with a smooth flow at
+a fixed level approaching zero and then take the limit.
+The actual $y$ differs from the face angle by $o(1)$
+uniformly, by convergence of the flows. Thus the curve
+stays inside the angular margins from compact inner sets
+for small $d$, and continues up to any negative level.
+The target spatial displacement is $O(\sqrt d)$ by
+Cauchy--Schwarz. Returning to the initial $y$ at each
+level by \eqref{lip} proves uniform convergence of $Z$.
+
+The limiting point $(t,Z_0(t,y))$ is outside the open image
+of this source product by continuity of the inverse there.
+Its past vertical lifts down to $t_b$, excluding only the
+top point. In fact, use the accessible pasts for a sequence
+approaching it. For each fixed earlier time the remaining
+proper time is bounded below, giving a uniform negative
+upper bound on $v$ at that time by \eqref{crude}. Pass to
+the limit on compact interior sets. The resulting lift ends
+at $v=0$ since otherwise it stays compact through the end.
+Monotonicity of $u$ and \eqref{crude} give a limiting label.
+Its face angle is $y$. Indeed on a causal tail starting at
+$-d$ the change in face angle is bounded by
+\[
+     C\big(\sqrt{d\,\Delta u}+
+                      \|b-b_0\|_{\infty,\,[-d,0]}\Delta u\big)
+\]
+by the same pullback comparison. Apply this to approximating
+pasts after a fixed late time and send that time to the limit.
+Monotonicity gives \eqref{low} by the same argument for any
+sequence. The limiting spatial map is injective since
+vertical pasts cannot pass a first endpoint outside the
+open image, and the limiting angle of that vertical is
+unique. This proves Lemma~\ref{chart}.
+
+We use several consequences. The image of $Z_0$ is open,
+and on each compact interior spatial set the inverse
+$(t_v(z),y_v(z))$ exists for all late $v$ and converges
+uniformly to the limiting inverse. Use invariance of domain
+and local degree, or the inverse differential bound with
+a fixed margin and compactness. On small spatial balls
+these inverses are uniformly Lipschitz. The preimages of
+one spatial point lie on the common vertical from $t_b$.
+Thus we may use the level $v$ as a parameter on this
+vertical. Write $u(v,z),x(v,z)$ for its original label
+and $(u_e(z),x_e(z))$ for its terminal label. We use
+$y_e(z)=\Phi_0(u_a,u_e(z))x_e(z)$. The double use of
+$u_e$ indicates composition with the limiting spatial map.
+For all these parametrizations, including the limit, the
+image measure of sets of mixed variables in spatial
+coordinates is bounded above by a fixed multiple of their
+Lebesgue measure by \eqref{lip}. On smaller regions the
+reverse bound holds as well by the inverse bounds.
+
+\section{A separation test}
+
+Inside the mixed chart clip time at two fixed interior
+times $t_a<t_b'$ by assigning the lower constant to all
+$u$ below $U(t_a,v,y)$ and the upper constant to all
+$u$ above $U(t_b',v,y)$. Use the actual inverse in between.
+Call the result $T_v(u,x)$ in the original labels. It is
+locally a truncation of a smooth temporal function or
+constant, and is nondecreasing along every future causal
+path in its projected domain. Uniform convergence of the
+flows gives a common open domain in face labels with margins.
+Here
+\[
+             T_0(u,x)=\lim_{v\uparrow0}T_v(u,x)
+\]
+exists by monotonicity along fixed-label rays and is lower
+semicontinuous. It is nondecreasing in $u$ at fixed face
+angle $y$. To see this, compare the later angular point
+at level $v$ to its earlier point on the same $N_v$ segment.
+The latter has time at least its time at any fixed preceding
+level, in original labels. Pass to the limit and take the
+supremum of the preceding levels.
+
+For $t_a<\tau<t_b'$ define
+\[
+  f_\tau(y)=\max\{u:T_0(u,\Phi_0(u,u_a)y)\le\tau\},
+\]
+using a closed longitudinal interval including the mixed
+region with margins. Its lower end always belongs to the
+set. For any fixed $\tau$ we have
+\begin{equation}\label{upper}
+      \limsup_{(t',v,y')\to(\tau,0,y)} U(t',v,y')\le f_\tau(y).
+\end{equation}
+Indeed at the converging labels each preceding clipped time
+is at most $t'$ for sufficiently late levels. Pass first
+to a subsequential limit and then to $T_0$.
+
+If for any two times $\tau<t$ strictly inside the clipping
+interval one has
+\begin{equation}\label{gap}
+                          f_\tau(y)<u_e(t,y)
+\end{equation}
+at a common interior angle, the first alternative of
+Theorem~\ref{result} follows. In fact, by \eqref{low} and
+\eqref{upper}, the incoming segments between the two time
+sections contain a common longitudinal interval on a smaller
+disk at every late level. They contain a common product
+in the original labels after shrinking. On an intermediate
+mixed product one has
+\begin{equation}\label{basic}
+         \int (h+k+|\log h|^2+g_*^2)\,d\vol_g<\infty,
+                           \qquad g_*=1+|\partial G|\circ Y .
+\end{equation}
+Use $dt=h\,du$ on the incoming segments. For $k$ integrate
+the clipped time at fixed original labels, since it has
+bounded total increase and derivative $ak$ on the active
+parts. Use a larger projected range to cover whole late
+rays through the inner product. Also $hk\ge c>0$, and the
+last estimate is volume comparison on the open image.
+The speed lemma of \cite[Section 6]{I} applies on these
+segments by \cite[Theorem 1]{Sq} and incoming Raychaudhuri.
+It gives the integrable supremum of $k/h$ and the bound
+for $(1+|K|^2)k/h$. The remainder is the optical argument
+of \cite[Section 8]{Sq} on the common smaller product.
+That proof uses attachment only to obtain the positive
+time gap on the incoming segments, already available here.
+This proves the assertion under \eqref{gap}.
+
+Henceforth suppose no such gap occurs. For any nested
+interior mixed region choose $\tau$ strictly before it.
+For each of its terminal verticals one has
+\begin{equation}\label{forbid}
+                    T_v(u_e(z),x_e(z))\le\tau
+                        \qquad\text{at all late levels}.
+\end{equation}
+Indeed $u_e\le f_\tau(y_e)$ and the defining set of the
+maximum is closed and contains all lower values.
+Thus an interior point in the mixed region at a later
+time cannot be joined to this original label at any
+later level through the projected margins. This argument
+does not require continuity of $U$ at $v=0$ or of $f_\tau$.
+
+\section{Good angles and verticals}
+
+Let $d$ range over successive halvings of a small fixed
+depth $d_0$. Set
+\[
+     W_d(u,x)=d^{-1}\sup_{-d\le v<0}|b(v)-b_0|^2,\qquad
+     W(u,x)=\sup_{-d_0\le v<0}\frac{|b(v)-b_0|^2}{|v|}.
+\]
+From \cite{Sq}, $W\in L^1$ in the original labels and,
+for every $\delta>0$ on smaller label boxes,
+\begin{equation}\label{surplus}
+                     \sum_d\int(W_d-\delta)_+\du\dx<\infty .
+\end{equation}
+We give details of this strengthening. In the notation
+of \cite[Sections 5--7]{Sq} the band oscillations
+$L_h^0$ of $P^0=d_x F^0$, divided by $\sqrt h$, satisfy
+$\sum_h\int (L_h^0-\epsilon)_+^2\dx\le C_\epsilon$ for every
+$\epsilon>0$, uniformly in $u$. This is the smaller-threshold
+estimate of Section 7 there, with the uniform constants from
+continuity on compact boxes. Telescope from the endpoint
+with coefficients $2^{-i/2}$ on the smaller bands.
+The sum of $2^{-i/2}$ is finite, so by the triangle inequality
+in the square sum one obtains the same assertion, with
+arbitrary positive threshold, for
+$d^{-1/2}\sup_{-d\le v<0}|P^0(v)|$. In the corrected shift
+equation the extra contribution is bounded by
+\[
+       C d^{-1/2}\int_{-d}^0 |X^0|\dv .
+\]
+Its squared sum is integrable by Cauchy--Schwarz on each
+band and the same geometric convolution with the band
+$L^2$ norms of $X^0$. Here $X^0=\xi-H P^0$ in the notation
+of \cite{Sq}. This proves \eqref{surplus}, using a threshold
+strictly less than $\sqrt\delta$ before squaring.
+
+At a level $r=-d$ or $r=0$ define
+\[
+   J_{d,r}(y)=\int W_d(u,\Phi_r(u,u_a)y)\du,\qquad
+   M_{d,r}(y)=\mathcal M J_{d,r}(y),
+\]
+where $\mathcal M$ is the centred disk maximal operator
+in the plane. Integrate over the fixed longitudinal range,
+use an angular domain with margins and extend by zero
+for the maximal operator. It follows that for each $\delta>0$
+\begin{equation}\label{weak}
+     \sum_d|\{y:M_{d,-d}(y)>\delta\}|
+                 +\sum_d|\{y:M_{d,0}(y)>\delta\}|<\infty .
+\end{equation}
+Indeed first subtract a sufficiently small positive constant
+from $W_d$ and take the positive part. Use \eqref{surplus},
+the uniform Jacobian bounds on each transport, and the
+weak $(1,1)$ maximal inequality. In particular the integral
+along the very centre is bounded by the maximal function
+by continuity on the interior.
+
+On almost every fixed target vertical in the indicated
+spatial region the following hold as $d$ decreases dyadically,
+\begin{align}
+     M_{d,-d}(y_{-d}(z))+M_{d,0}(y_e(z))&\longrightarrow0 ,
+                                                      \label{good}\\
+     \int_{-d<v<0} W(u,x)\du &\longrightarrow0 .
+                                                      \label{good2}
+\end{align}
+For the first use \eqref{weak} and the uniform upper measure
+bound from the spatial maps of Lemma~\ref{chart}. The sum
+of the spatial measures of the exceptional sets is finite
+for each threshold. For the second, $du(\partial_t)\asymp k$
+in target coordinates since $-g^{-1}du=L$. Thus the integral
+over spatial labels of the full vertical integrals is
+bounded by
+\[
+   C\int W(u,x)\left(\int_{\rm active} k\dv\right)\du\dx
+                 \le C'\int W(u,x)\du\dx<\infty .
+\]
+Use the common mixed region with margins, volume comparison
+and clipped time as in \eqref{basic}. The tail tends to
+zero on each line with finite integral.
+
+\section{Reaching a prescribed label}
+
+We give the comparison needed at the good angles.
+Take original labels $(p,x_1)$ at $v=-d$ and $(q,x_2)$ at
+the face with $l=q-p>0$ in the fixed range. Let
+\[
+      y_1=\Phi_{-d}(u_a,p)x_1,\quad y_2=\Phi_0(u_a,q)x_2,
+           \quad m=(p+q)/2,\quad R=\sqrt{ld}.
+\]
+At $u=m$ compare the two angular points
+\[
+          c_1=\Phi_{-d}(m,p)x_1,\qquad c_2=\Phi_0(m,q)x_2.
+\]
+Consider a sequence with $d\to0$ and
+\begin{equation}\label{small}
+                    M_{d,-d}(y_1)+M_{d,0}(y_2)\to0 .
+\end{equation}
+Work inside fixed projected angular margins.
+
+\begin{lem}\label{reach}
+There is $c>0$ such that if $|c_1-c_2|\le c R$, for all
+sufficiently late members there is a future timelike path
+to label $(q,x_2)$ at a level strictly between $-d$ and zero.
+If also $l\to0$, use constant angular normalization by the
+metric at $(p,-d,x_1)$ and write $a_*$ for the lapse there.
+Then every fixed fraction below one of $\sqrt{2a_*}\,R$
+is admissible in place of $cR$ in the normalized angles.
+\end{lem}
+\begin{proof}
+Choose a small fixed $\epsilon>0$. At $m$ select a point
+$w$ uniformly on the disk of radius $\epsilon R$ around
+the midpoint of $c_1,c_2$. On the first half use the
+frozen coordinates $y$ at $-d$ and on the second half those
+at zero. On the first interpolate linearly from $y_1$ to
+$\Phi_{-d}(u_a,m)w$ during a fraction $1-\epsilon$ of the
+available half interval. On the second interpolate from
+$\Phi_0(u_a,m)w$ to $y_2$ in the same way. Outside the
+moving portion keep the respective endpoint value. Choose
+the starting time of each interpolation uniformly within
+the allowed range. These are angular paths only. Convert
+back to $x(u)$ by the two respective flows.
+
+These choices can be made so that
+\begin{equation}\label{av}
+                   \int_p^q W_d(u,x(u))\du=o(1).
+\end{equation}
+We verify this on the first half. The fixed initial angle
+costs at most $J_{d,-d}(y_1)$. The fixed angle at the other
+end of this half, averaged over $w$, has density at most
+$C_\epsilon R^{-2}$ on a disk of radius $CR$ about $y_1$,
+by uniform bi-Lipschitz bounds and $|c_1-c_2|=O(R)$.
+Its cost is bounded by $C_\epsilon M_{d,-d}(y_1)$.
+On the moving part write $\lambda\in[0,1]$ for the fraction
+of interpolation completed. At fixed $\lambda>0$, averaging
+over $w$ gives a density at most $C_\epsilon(\lambda R)^{-2}$
+on a disk of radius $C\lambda R$ about $y_1$. The random
+starting time gives, independently, density at most
+$2/(\epsilon l)$ for the longitudinal position there.
+The factor from the length of the interpolation is at
+most $l/2$. Thus for each $\lambda$ the expected integrand
+including this factor is bounded by $C_\epsilon M_{d,-d}(y_1)$.
+Integrate in $\lambda$. Use the same argument in reverse
+on the second half. Both costs tend to zero, which proves
+\eqref{av} for a simultaneous choice even though the middle
+point is shared.
+
+In the first half put $r=-d$ and in the second $r=0$.
+Write $e=x'-b_r$ along each half with $u$ as parameter.
+The deviation from $b(v)$ at any level $-d\le v\le0$
+is at most $|e|+2\sqrt{d W_d(u,x(u))}$ in fixed coordinates.
+In particular the squared error from changing the level
+has integral $o(d)$. In the sharp case, at almost every
+point,
+\[
+  \int_p^q |e|^2\du
+     \le \frac{(1+o(1))\,4}{(1-\epsilon)l}
+                        (|c_1-c_2|/2+\epsilon R)^2
+\]
+in the constant normalized coordinates. Here one may, and
+for the sharp constant we do, use the respective coordinates
+transported \emph{from $m$} for the straight interpolation.
+This changes none of the preceding average estimates.
+In detail, take $c_i$ as the starting angle on the first
+half and as the ending angle on the second, respectively,
+and interpolate to the same $w$ in that plane. The map
+from this plane to the earlier $y$ labels is uniformly
+bi-Lipschitz, so the same support and density bounds hold
+about $y_i$. The derivative of transport from $m$ in the
+angular variable distorts lengths by $1+o(1)$ for $l\to0$
+in the normalized comparison, by the end metric estimate
+and continuity on the shrinking neighbourhood. For the
+limiting flow the speed inequality follows by differences,
+first keeping the transported angle fixed, then changing
+it at the new longitudinal level. This uses no assumption
+on differentiability of that flow along a prescribed path.
+In the coarse case one has instead a fixed constant factor.
+
+Consequently for a fixed fraction below one, taking
+$\epsilon$ sufficiently small, the cost
+\[
+    \int_p^q
+      \sup_{-d\le v\le0}
+           \frac{|x'(u)-b(u,v,x(u))|_{\gamma(u,v,x(u))}^2}
+                         {2a(u,v,x(u))}\du
+\]
+is strictly less than $d$. Use \eqref{av} and
+Cauchy--Schwarz for the cross term. The same holds for
+$c$ sufficiently small in the coarse case. Increase $v$
+from $-d$ with derivative equal to this supremum plus a
+small positive constant chosen to leave a negative final
+level. The path is Lipschitz and uniformly timelike a.e.
+for each member of the sequence. It suffices to use
+monotonicity along this path, or smooth it locally on the
+compact interior with the strict timelike margin. The
+projected angles stay in the required margins by the
+uniform convergence of transports and the shrinking
+interpolation distances.
+\end{proof}
+
+\section{Compression if there is no gap}
+
+For an interior target vertical satisfying
+\eqref{good}--\eqref{good2} put
+\[
+                 l(d,z)=u_e(z)-u(-d,z)>0 .
+\]
+It tends to zero. We will prove, almost everywhere in the
+interior spatial region,
+\begin{equation}\label{equal}
+                 \frac{l(d/2,z)}{l(d,z)}\longrightarrow\frac12
+                        \qquad(d=d_0\,2^{-n}).
+\end{equation}
+
+Take the two endpoints of this vertical tail as the points
+of Lemma~\ref{reach}, suppressing $z$. Use the normalized
+coordinates there and write $l=l(d,z)$. We first bound
+$|c_1-c_2|$ from above. Replacing the first transport by
+face transport costs at most $o(\sqrt{ld})$ by \eqref{good}.
+Indeed describe the frozen path using the face flow and
+bound its change by
+\[
+   C\int_p^m |b_{-d}-b_0|(u,\Phi_{-d}(u,u_a)y_1)\du
+                     \le C\sqrt{ld\,J_{d,-d}(y_1)} .
+\]
+On the vertical itself use the face flow from $m$ as angular
+coordinates. Distortion is at most $1+o(1)$ in the normalized
+metric, uniformly on this tail. For an initial or final
+half in $v$, the change in these angular coordinates is
+bounded by $1+o(1)$ times
+\[
+               \sqrt{2a_*\,\Delta u\,\Delta v}
+                     +C\int |b-b_0|\du .
+\]
+Use the causal inequality and Cauchy--Schwarz. For the
+limiting flow one can again compare by differences with the
+solution at the same angular label, using the spatial
+Lipschitz estimate in the two end metrics. The last integral
+over the full vertical costs $o(\sqrt{ld})$ by \eqref{good2}.
+Writing $p_*=l(d/2,z)/l(d,z)$, we conclude
+\[
+       \frac{|c_1-c_2|}{\sqrt{2a_* ld}}
+          \le\sqrt{(1-p_*)/2}+\sqrt{p_*/2}+o(1).
+\]
+On the other hand, by \eqref{forbid} and the sharp case of
+Lemma~\ref{reach}, the lower limit of the left side is at
+least one. Indeed the starting target time tends to an
+interior value strictly above $\tau$ and all projected angles
+stay inside the clipped region. The unique maximum of the
+right side without its error is one at $p_*=1/2$. This
+proves \eqref{equal}. In particular for almost every such
+$z$ and every $\epsilon>0$,
+\begin{equation}\label{depth}
+            d^{1+\epsilon}\le l(d,z)\le d^{1-\epsilon}
+                       \qquad\text{for all sufficiently small }d .
+\end{equation}
+Use logarithms and Ces\`aro averaging on the dyadic sequence,
+then monotonicity. No uniform starting depth is asserted.
+
+\subsection{Comparing two points on one incoming segment}
+
+A control of $l$ on individual verticals does not by itself
+give a corresponding bound on its spatial integral.
+We use a second application of the coarse inner comparison.
+For almost every fixed $z$ as above, let the point of that
+vertical at level $-d$ have mixed coordinates
+$(t_{-d},-d,y_{-d})$. Take an earlier fixed mixed time
+$t_1>\tau$ strictly below the limiting time. We claim
+\begin{equation}\label{width}
+    u(-d,z)-U(t_1,-d,y_{-d})\le C l(d,z)
+                           \quad\text{eventually on the sequence}.
+\end{equation}
+Indeed take the new starting point at $t_1$ with the same
+angle $y_{-d}$. The final label is still $(u_e,x_e)$.
+Write $l'$ for the new total longitudinal separation,
+the sum of the left side and $l(d,z)$. Compare the two
+centres first at the longitudinal coordinate of the old
+starting point. Their difference is at most
+$C\sqrt{d\,l(d,z)}$ by the preceding upper bound and uniform
+spatial distortion. At the new midpoint, changing from this
+comparison to that of Lemma~\ref{reach} costs a uniform
+multiplicative factor and at most
+$C\sqrt{d l' J_{d,-d}(y_{-d})}=o(\sqrt{d l'})$ additively.
+This follows by comparing the frozen and face flows on
+the old starting generator, also in reverse if necessary.
+If $l'/l(d,z)$ were larger than a sufficiently large fixed
+constant along a subsequence, the coarse inner comparison
+would contradict \eqref{forbid}. This proves \eqref{width}.
+It uses the entire time interval on the same incoming
+line, so no regularity of the function $y\mapsto f_\tau(y)$
+enters.
+
+Now take compact inner time intervals $J_0<J_1$ in the
+sense that every time of $J_0$ is below every time of $J_1$,
+with $J_1$ of positive length. Let $t_1$ be below $J_0$,
+still above $\tau$. Use compact angular margins in a disk
+$D_0$. The points of $J_1\times D_0$ at late levels have
+spatial images in a fixed compact interior region of the
+limiting spatial map, whose limiting times are strictly
+above $t_1$. By \eqref{width}, \eqref{depth} and dominated
+convergence of indicators in the spatial labels, for any
+$0<\epsilon<1$ the width from $t_1$ to the point in
+$J_1$ is at most $d^{1-\epsilon/2}$ off a set of vanishing
+$(t,y)$ measure at $v=-d$. Here measure transfers by
+Lemma~\ref{chart}. On all but a vanishing set of angles
+there is at least one such point in $J_1$. Hence on those
+angles
+\[
+           \int_{J_0} \frac{dt}{h(t,-d,y)}
+                      \le d^{1-\epsilon/2},
+\]
+since $U_t=1/h$. This gives \eqref{rate} on the dyadic
+sequence. For an arbitrary sequence of depths tending to
+zero, select a subsequence lacunary by at least a factor
+two. The same good angle assertion \eqref{good} holds along
+that subsequence by bounding each $W_d$ by twice the one at
+the next larger dyadic depth, in the proof of \eqref{weak}.
+The flows in that proof may be at any of the selected levels.
+The already established \eqref{depth} holds at all depths,
+and the upper comparison on a full vertical tail and
+\eqref{width} now apply along the selected subsequence.
+This proves convergence in measure for all depths.
+
+\section{The signed cost in the original metric}
+
+The remainder uses the entropy computation of
+\cite[Section 3]{E}. Write
+\[
+ P=d_x t/h,\quad q=k/h,\qquad X=-\nabla t,\qquad
+                        |P|^2\le2q .
+\]
+On the fixed $t,v$ cut use the incoming transported slots
+and its own Levi-Civita connection $\mathcal D$ and area
+$dA$. In these slots its metric is the incoming pullback
+of $\gamma$ evaluated at $u=U$. Indeed the cut vectors
+are $e_i-P_i N$ for the angular coordinates transported
+along $N$. The volume formula is
+$h\,d\vol_g=a\,dA\,dt\,dv$. The exact form of the
+logarithmic identity, keeping the unbounded terms, is
+\begin{align*}
+ X\log h
+   =\frac h a\Div_{\mathcal D}(aP^\sharp)-h\theta
+       +k N\log a-hK(P,P)-h(q-|P|^2)\kappa+O(g_*).
+\end{align*}
+This follows by subtracting the traced time-cut equation
+from the derivative of $Nt$ as in \cite{E}. The target
+Hessian terms are $O(g_*)$ since $X$ and the cut vectors
+have bounded target norm and $N$ has norm $O(h)$. In
+particular the two terms involving $N\log a$ and the
+full $K$ together are bounded above by $k B$.
+
+Choose a nonnegative smooth target cutoff $\psi$ supported
+away from the sides of an intermediate mixed region and
+one on the images of a fixed smaller time interval times
+a smaller disk for all late levels. This is possible by
+compactness, the limiting injectivity and uniform convergence.
+Integrate $\operatorname{div}_g(\psi X\log h)$ from a fixed
+late level $-d_1$ to $-d$. The terms with derivatives of
+$\psi$ and with $\operatorname{div}_g X$ are integrable
+by \eqref{basic}. Angular integration by parts on the cuts
+costs at most $C\int\sqrt{hk}\,d\vol_g<\infty$ by bounded
+cut vectors. The $\kappa$ term costs $C\int k\,d\vol_g$
+and the $\theta$ term at most
+$C\int_{-d_1}^{-d}\sup|\theta|\dv=o(\log(1/d))$.
+Since $Xv=h/a$ we obtain
+\[
+    \int_{v=-d}\psi\log h\,dA\,dt
+      \le C+o(\log(1/d))+\int_{-d_1<v<-d} \psi k B\,d\vol_g .
+\]
+In the boundary integral the negative part is bounded
+uniformly by the lower bound for $h\log h$ in original
+$(u,x)$ labels, using $\sigma=\sqrt{\det\gamma}$ and $dA\,dt=h\sigma\du\dx$ at that
+level. By \eqref{rate} the positive part is at least
+$c\log(1/d)$ for all sufficiently small $d$ on the smaller
+region, since its angular Jacobians are bounded below.
+This proves the second alternative of Theorem~\ref{result}
+if no gap occurs. Corollary~\ref{int} follows directly
+by integrating $k$ on the active part of each fixed-label
+ray as for \eqref{basic}.
+
+The frequency of very large incoming deformation along
+the varying time cuts is not decided by this argument.
+For example the incoming Raychaudhuri bound controls
+$|K|^2$ integrated along $N$, whereas the cost in the
+theorem tests $B$ with the outgoing time speed $k$.
+We have not replaced the one-sided test by that
+Raychaudhuri bound, or proved an optical divergence
+for general asymptotically flat initial data.
+
+\begin{thebibliography}{9}
+\bibitem{I} \emph{Optical energy without a pointwise incoming
+shear bound}, \texttt{incoming.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{E} \emph{Separation of time at a continuous vacuum face},
+\texttt{entropy.tex}.
+\bibitem{W} \emph{A chart at one smooth timelike exit without
+shift control}, \texttt{window.tex}.
+\end{thebibliography}
+\end{document}
