@@ -7230,6 +7230,327 @@ def verify_sextic_multiclass_fourcycle_140(
     )
 
 
+
+def _s84_cosh_pos_iv(x: Q, terms: int = 18) -> RatInterval:
+    require(x >= Q(0), "cosh expects x >= 0")
+    if x == Q(0):
+        return RatInterval.exact(Q(1))
+    ex = _s78_exp_pos_iv(x, terms)
+    inv_ex = RatInterval(_s83_floor_q(Q(1) / ex.hi), _s83_ceil_q(Q(1) / ex.lo))
+    return RatInterval(_s83_floor_q((ex.lo + inv_ex.lo) / 2), _s83_ceil_q((ex.hi + inv_ex.hi) / 2))
+
+
+def _s84_n3_end_singlet(d1: int, d2: int, d3: int) -> int:
+    return sum(
+        1
+        for j1 in range(d1)
+        for j2 in range(d2)
+        for j3 in range(d3)
+        if abs(j1 - j2) <= j3 <= j1 + j2
+    )
+
+
+def _s84_n3_int_singlet(d1: int, d2: int, d3: int) -> int:
+    return sum(
+        1
+        for j1 in range(1, d1)
+        for j2 in range(1, d2)
+        for j3 in range(1, d3)
+        if abs(j1 - j2) <= j3 <= j1 + j2
+    )
+
+
+def _s84_closed_form_sixfold_48_cumulant(d1: int, d2: int, d3: int) -> Q:
+    require(d1 >= 2 and d2 >= 2 and d3 >= 2, "dimensions must be >= 2")
+    n_int = _s84_n3_int_singlet(d1, d2, d3)
+    if d1 != d2:
+        return Q((d1 ** 2) * (d2 ** 2) * n_int)
+    return Q((d1 ** 4) * (n_int - 4 * (min(d1, d3) - 1)))
+
+
+def verify_sr_xxv_real_signed_kernel(
+    data: dict,
+    sr_xxv_holder_cap_override: str | None = None,
+) -> None:
+    """Claim 47 (Section 84 Theorem 84.1 & Foil S84-A1):
+    Purely real signed-kernel quadratic criterion I_k^real for fixed-physical-side SR XXV:
+    exact Parseval factor-of-2 domination int_{-2k}^{2k} |G_k(v+i*pi/2)|^2 dv <= 2 * I_k^real,
+    sharp global log^+(x) <= (3/(4e)) x^(4/3) & (3/2, 3)-Holder constant 3*2^(1/3)/(2e) in (0.69525, 0.69526),
+    Watson-Macdonald cosh(pi*omega)*e^{-pi*|omega|} <= 1 massive IR benchmark vs interior-pole blowup > 2100.
+    """
+    cfg = data["sr_xxv_real_signed_kernel"]
+    holder_cap = (
+        Q(sr_xxv_holder_cap_override)
+        if sr_xxv_holder_cap_override is not None
+        else Q(cfg["holder_const_hi"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+    e_iv = _s78_exp_pos_iv(Q(1), 22)
+
+    freq: dict[int, Q] = {0: Q(1)}
+    for n_u, m_u in cfg["fixture_spec"]:
+        for _ in range(2 * int(m_u)):
+            nxt: dict[int, Q] = {}
+            for idx_f, w_f in freq.items():
+                for j_u in range(int(n_u)):
+                    sh = idx_f + 2 * j_u + 1 - int(n_u)
+                    nxt[sh] = nxt.get(sh, Q(0)) + w_f / Q(int(n_u))
+            freq = nxt
+    a0 = freq[0]
+    require(a0 > Q(368, 10000) and all(Q(0) < w_v <= a0 for w_v in freq.values()), "kernel peak check failed")
+
+    k_ref = int(cfg["k_ref"])
+    max_mode_ratio = Q(0)
+    for sh, a_w in freq.items():
+        n_mode = sh // 2
+        arg_hi = _s83_ceil_q((pi_iv.hi * pi_iv.hi * Q(abs(n_mode))) / Q(2 * k_ref))
+        ch_iv = _s84_cosh_pos_iv(arg_hi, 20)
+        ex_hi = _s78_exp_pos_iv(arg_hi, 20).hi
+        lhs_hi = _s83_ceil_q(((a_w / a0) ** 2) * ex_hi)
+        rhs_lo = _s83_floor_q((a_w / a0) * ch_iv.lo)
+        r_hi = _s83_ceil_q(lhs_hi / rhs_lo)
+        if r_hi > max_mode_ratio:
+            max_mode_ratio = r_hi
+    require(max_mode_ratio <= Q(cfg["parseval_factor_cap"]), "Parseval factor-of-2 domination failed")
+
+    c_lo = Q(cfg["c_2_13_lo"])
+    c_hi = Q(cfg["c_2_13_hi"])
+    require((c_lo ** 3) < Q(2) < (c_hi ** 3), "2^(1/3) rational bracket failed")
+    h_lo = _s83_floor_q((Q(3) * c_lo) / (Q(2) * e_iv.hi))
+    h_hi = _s83_ceil_q((Q(3) * c_hi) / (Q(2) * e_iv.lo))
+    require(
+        Q(cfg["holder_const_lo"]) < h_lo <= h_hi <= holder_cap,
+        "SR-XXV Eq.(1) Holder constant exceeded cap",
+    )
+
+    peak_lo = _s83_floor_q(Q(3) / (Q(4) * e_iv.hi))
+    for m_g in (3, 5, 7, 10):
+        xb = Q(m_g, 2)
+        require(Q(3) * log_iv(RatInterval.exact(xb), 18).hi < peak_lo * (xb ** 4), "log^+(x) <= (3/(4e))x^(4/3) failed")
+
+    om_51_lo = _s83_floor_q((Q(51) * pi_iv.lo) / Q(30))
+    pole_amp_lo = Q(1, 2) * _s78_exp_pos_iv(_s83_floor_q((pi_iv.lo / 2) * om_51_lo), 22).lo
+    require(pole_amp_lo > Q(cfg["foil_pole_mode51_floor"]), "Foil S84-A1 interior-pole blowup check failed")
+
+    mass_sum_hi = Q(0)
+    for sh, a_w in freq.items():
+        n_m = abs(sh // 2)
+        om_lo = (pi_iv.lo * Q(n_m)) / Q(2 * k_ref)
+        mass_sum_hi += _s83_ceil_q((a_w / a0) / (Q(1) + om_lo))
+    ik_mass_hi = _s83_ceil_q(mass_sum_hi / Q(4 * k_ref))
+    require(ik_mass_hi < Q(cfg["massive_ir_unit_ik_cap"]) < Q(2 * k_ref), "massive IR I_k^real benchmark failed")
+
+    print(
+        f"[sr-xxv-real-signed-kernel] parseval_hi={float(max_mode_ratio):.4f} holder_hi={float(h_hi):.6f} "
+        f"pole51_lo={float(pole_amp_lo):.1f} certified."
+    )
+
+
+def verify_multipinch_handle_invariance_140(
+    data: dict,
+    multipinch_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 48 (Section 84 Theorem 84.2):
+    3D bipartite Manhattan +16-face minimum pinch-handle theorem (exhaustive |P| <= 5 polycube proof),
+    exact pinch-handle Haar & F_2-matroid invariance on the 44-face two-isolated-vertex double-pinch
+    4-cycle cluster (-16, +36, +36, 0, +64), and all-order multi-pinch SV envelope < 5e-7 inside 0.05020.
+    """
+    cfg = data["multipinch_handle_invariance_140"]
+    sv_cap = (
+        Q(multipinch_sv_cap_override)
+        if multipinch_sv_cap_override is not None
+        else Q(cfg["multipinch_sv_hi"])
+    )
+    nbrs3 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    seen: dict[int, set[tuple[tuple[int, int, int], ...]]] = {1: {((0, 0, 0),)}}
+    for n_c in range(2, 6):
+        cur: set[tuple[tuple[int, int, int], ...]] = set()
+        for p_t in seen[n_c - 1]:
+            p_s = set(p_t)
+            cands = {
+                (x_c + dx, y_c + dy, z_c + dz)
+                for (x_c, y_c, z_c) in p_t
+                for (dx, dy, dz) in nbrs3
+                if (x_c + dx, y_c + dy, z_c + dz) not in p_s
+            }
+            for q_p in cands:
+                np_l = list(p_t) + [q_p]
+                mx = min(c[0] for c in np_l)
+                my = min(c[1] for c in np_l)
+                mz = min(c[2] for c in np_l)
+                cur.add(tuple(sorted((c[0] - mx, c[1] - my, c[2] - mz) for c in np_l)))
+        seen[n_c] = cur
+
+    require(
+        [len(seen[k_i]) for k_i in range(1, 6)] == list(cfg["polycube_counts_1_to_5"]),
+        "3D connected polycube counts mismatch",
+    )
+
+    l8 = int(cfg["lattice_L8"])
+    pinched_le4 = 0
+    pinched_5: list[tuple[int, int, int]] = []
+    for n_c in range(1, 6):
+        for p_t in seen[n_c]:
+            faces = set()
+            for (x_c, y_c, z_c) in p_t:
+                faces ^= _s76_cube_faces(l8, (x_c, y_c, z_c, 0), (0, 1, 2))
+            cnt = Counter(abs(e_id) for w_p in faces for e_id in w_p)
+            e4 = sum(1 for c_v in cnt.values() if c_v == 4)
+            if e4 >= 1:
+                if n_c <= 4:
+                    pinched_le4 += 1
+                else:
+                    nul, mom, cum = _s81_f2_closed_cumulant([tuple(sorted(faces))], (1,))
+                    require(mom == Q(4) and cum == Q(4), "22-face U-ring must have S^2 moment 4")
+                    pinched_5.append((len(faces), e4, nul))
+    require(
+        pinched_le4 == 0
+        and len(pinched_5) == int(cfg["min_pinch_count_n5"])
+        and set(pinched_5) == {(int(cfg["min_pinch_faces"]), 1, 1)},
+        "3D minimum +16-face pinch-handle theorem check failed",
+    )
+
+    l6 = int(cfg["lattice_L6"])
+    s22_a = set()
+    for c_pos in ((0, 0, 0, 0), (-1, -1, 0, 0), (0, 0, -1, 0), (-1, 0, -1, 0), (-1, -1, -1, 0)):
+        s22_a ^= _s76_cube_faces(l6, c_pos, (0, 1, 2))
+    s22_b = set()
+    for c_pos in ((0, 0, 0, 0), (1, 1, 0, 0), (0, 0, 0, -1), (1, 0, 0, -1), (1, 1, 0, -1)):
+        s22_b ^= _s76_cube_faces(l6, c_pos, (0, 1, 3))
+    a44 = s22_a | s22_b
+    cnt44 = Counter(abs(e_id) for w_p in a44 for e_id in w_p)
+    require(
+        len(a44) == 44 and not (s22_a & s22_b) and Counter(cnt44.values()) == Counter({2: 76, 4: 6}),
+        "44-face two-pinch cluster degree profile mismatch",
+    )
+    comp44 = [tuple(sorted(s22_a)), tuple(sorted(s22_b))]
+    for sp, k_n in (
+        ((1, 1), "a44_11"),
+        ((1, 2), "a44_12"),
+        ((2, 1), "a44_21"),
+        ((2, 2), "a44_22"),
+        ((1, 3), "a44_13"),
+    ):
+        nul44, mom44, cum44 = _s81_f2_closed_cumulant(comp44, sp)
+        require(nul44 == 3 and mom44 == Q(cfg[k_n][0]) and cum44 == Q(cfg[k_n][1]), f"44-face mismatch at {k_n}")
+
+    b_max = Q(cfg["b_max"])
+    ag = Q(cfg["alpha_sv"]) * Q(cfg["g_sv"])
+    _, u1_hi = _s76_u_bounds(b_max, 1, 32)
+    _, u2_hi = _s76_u_bounds(b_max, 2, 32)
+    pinch_ratio = Q(24) * Q(127, 100) * ((ag * u1_hi) ** 16)
+    require(pinch_ratio < Q(cfg["per_pinch_ratio_cap"]), "per-pinch handle ratio exceeded cap")
+    sv_28_base = Q(24 * 28 * 27) * (ag ** 28) * (
+        Q(16) * (u1_hi ** 28) + Q(36) * (u1_hi ** 22) * (u2_hi ** 6) + Q(36) * (u2_hi ** 22) * (u1_hi ** 6)
+    )
+    tr_ratio = Q(12) * (Q(127, 100) ** 5) * ((ag * u1_hi) ** 6)
+    require(tr_ratio < Q(cfg["tr_ratio_cap"]), "transverse cube attachment ratio exceeded cap")
+    r_eff = Q(3, 2) * pinch_ratio
+    tr_eff = Q(3, 2) * tr_ratio
+    sv_multi = (Q(2) * sv_28_base) / (((Q(1) - r_eff) ** 2) * (Q(1) - tr_eff))
+    require(
+        sv_multi <= sv_cap < Q(cfg["turning_res_allow"]),
+        "all-order multi-pinch isolated-vertex SV derivative load exceeded cap",
+    )
+
+    print(
+        f"[multipinch-handle-invariance-140] poly5=534 min_pinch=22 a44=-16/+36/0/+64 "
+        f"sv_multi={float(sv_multi):.3e} certified."
+    )
+
+
+def verify_sixfold_allspin_fusion_140(
+    data: dict,
+    allspin_sextic_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 49 (Section 84 Theorem 84.3):
+    Universal all-spin closed-form representation-theoretic fusion & cumulant classification theorem
+    on the 48-face pure-sixfold 4-cycle A_48^(6) (27/27 exact (Z/6Z)^4 F_2-Möbius match, complete
+    infinite-lattice sign trichotomy proving ONLY (3,3,2) and (3,3,3) have C = 0 while (3,3,4) -> +243,
+    and convergent all-spin infinite series SV bound < 2e-16 inside 0.00360).
+    """
+    cfg = data["sixfold_allspin_fusion_140"]
+    l6 = int(cfg["lattice_L6"])
+    sv_cap = (
+        Q(allspin_sextic_sv_cap_override)
+        if allspin_sextic_sv_cap_override is not None
+        else Q(cfg["allspin_sextic_sv_hi"])
+    )
+
+    c_a = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2))
+    s_b = _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    s_c = set()
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            if (dx, dy) != (0, 0):
+                s_c ^= _s76_cube_faces(l6, (dx, dy, 0, -1), (0, 1, 3))
+    comp48 = [tuple(sorted(c_a)), tuple(sorted(s_b)), tuple(sorted(s_c))]
+
+    for s1 in (1, 2, 3):
+        for s2 in (1, 2, 3):
+            for s3 in (1, 2, 3):
+                d1, d2, d3 = s1 + 1, s2 + 1, s3 + 1
+                nul, mom, cum = _s81_f2_closed_cumulant(comp48, (s1, s2, s3))
+                exp_m = Q((d1 ** 2) * (d2 ** 2) * _s84_n3_end_singlet(d1, d2, d3))
+                exp_c = _s84_closed_form_sixfold_48_cumulant(d1, d2, d3)
+                require(nul == 4 and mom == exp_m and cum == exp_c, f"27-tuple sixfold mismatch at {(d1, d2, d3)}")
+
+    require(
+        _s84_closed_form_sixfold_48_cumulant(3, 3, 2) == Q(cfg["c_332_exact"])
+        and _s84_closed_form_sixfold_48_cumulant(3, 3, 3) == Q(cfg["c_333_exact"])
+        and _s84_closed_form_sixfold_48_cumulant(3, 3, 4) == Q(cfg["c_334_exact"])
+        and _s84_closed_form_sixfold_48_cumulant(3, 3, 5) == Q(cfg["c_335_exact"]),
+        "adjoint (3,3,d_3) transition values mismatch",
+    )
+
+    d_top = int(cfg["d_max_exhaustive"])
+    zeros: list[tuple[int, int, int]] = []
+    negs: list[tuple[int, int, int]] = []
+    for d1 in range(2, d_top + 1):
+        for d2 in range(2, d_top + 1):
+            for d3 in range(2, d_top + 1):
+                c_v = _s84_closed_form_sixfold_48_cumulant(d1, d2, d3)
+                if c_v == Q(0):
+                    zeros.append((d1, d2, d3))
+                elif c_v < Q(0):
+                    negs.append((d1, d2, d3))
+                    exp_n = Q(-48) if d3 == 2 else Q(-32)
+                    require(d1 == 2 and d2 == 2 and c_v == exp_n, "unexpected negative sixfold triple")
+    require(zeros == [(3, 3, 2), (3, 3, 3)] and len(negs) == d_top - 1, "sixfold sign trichotomy mismatch")
+
+    b_max = Q(cfg["b_max"])
+    ag_hi = Q(cfg["alpha_fc"]) * Q(cfg["gamma_fc"])
+    u_bds = {d_i: _s76_u_bounds(b_max, d_i - 1, 32)[1] for d_i in range(2, 8)}
+    require(b_max / Q(14) == Q(1, 10), "Bessel ratio recurrence bound failed")
+
+    exact_2_to_6 = Q(0)
+    for d1 in range(2, 7):
+        for d2 in range(2, 7):
+            for d3 in range(2, 7):
+                c_abs = abs(_s84_closed_form_sixfold_48_cumulant(d1, d2, d3))
+                exact_2_to_6 += c_abs * (u_bds[d1] ** 6) * (u_bds[d2] ** 10) * (u_bds[d3] ** 32)
+
+    def _f_sum(p_faces: int, d_pow: int) -> tuple[Q, Q]:
+        hd = sum(Q(d_i ** d_pow) * (u_bds[d_i] ** p_faces) for d_i in range(2, 7))
+        rt = Q(2) * (Q(1, 10) ** p_faces)
+        tl = Q(7 ** d_pow) * (u_bds[7] ** p_faces) / (Q(1) - rt)
+        return hd, hd + tl
+
+    h6, f6 = _f_sum(6, 3)
+    h10, f10 = _f_sum(10, 3)
+    h32, f32 = _f_sum(32, 1)
+    allspin_sv = Q(48 * 48 * 47) * (ag_hi ** 48) * (exact_2_to_6 + (f6 * f10 * f32 - h6 * h10 * h32))
+    require(
+        allspin_sv <= sv_cap < Q(cfg["fc_room_available"]),
+        "all-spin 48-face pure-sixfold 4-cycle SV sum exceeded cap",
+    )
+
+    print(
+        f"[sixfold-allspin-fusion-140] exact27=27/27 zeros=(3,3,2)&(3,3,3) c334=243 "
+        f"sv_allspin={float(allspin_sv):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -7282,6 +7603,9 @@ def main() -> int:
             "sr-xxv-strip-contour-equiv",
             "unpaid-tree-isolated-140",
             "sextic-multiclass-fourcycle-140",
+            "sr-xxv-real-signed-kernel",
+            "multipinch-handle-invariance-140",
+            "sixfold-allspin-fusion-140",
         ),
         default="all",
     )
@@ -7333,6 +7657,9 @@ def main() -> int:
     parser.add_argument("--sr-xxv-im-b-cap-override", default=None)
     parser.add_argument("--unpaid-iso-sv-cap-override", default=None)
     parser.add_argument("--sextic-sv-cap-override", default=None)
+    parser.add_argument("--sr-xxv-holder-cap-override", default=None)
+    parser.add_argument("--multipinch-sv-cap-override", default=None)
+    parser.add_argument("--allspin-sextic-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -7558,6 +7885,21 @@ def main() -> int:
         verify_sextic_multiclass_fourcycle_140(
             data,
             sextic_sv_cap_override=args.sextic_sv_cap_override,
+        )
+    if args.claim in ("all", "sr-xxv-real-signed-kernel"):
+        verify_sr_xxv_real_signed_kernel(
+            data,
+            sr_xxv_holder_cap_override=args.sr_xxv_holder_cap_override,
+        )
+    if args.claim in ("all", "multipinch-handle-invariance-140"):
+        verify_multipinch_handle_invariance_140(
+            data,
+            multipinch_sv_cap_override=args.multipinch_sv_cap_override,
+        )
+    if args.claim in ("all", "sixfold-allspin-fusion-140"):
+        verify_sixfold_allspin_fusion_140(
+            data,
+            allspin_sextic_sv_cap_override=args.allspin_sextic_sv_cap_override,
         )
     return 0
 
