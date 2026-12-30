@@ -77,6 +77,19 @@ assert the global smooth natural-bundle theorem §52.4 for arbitrary
 principal bundles; the actual smooth realization of gauge jets
 here is for normed associative algebra units.
 
+[LocalCoordinatePullback](LocalCoordinatePullback.lean) proves the
+connection one-form chain rule using actual Fréchet first and second
+derivatives. [LocalProlongation](LocalProlongation.lean) allows any
+constant value of the local unit-valued gauge: the right-normalized
+identity-gauge part and actual constant adjoint act on the pulled-back
+connection. `localConnectionFirstJet_fullProlongation` identifies the
+jet of the actual combined transformation with the full semidirect
+product action. [SmoothUtiyama](SmoothUtiyama.lean) uses the linear normal
+section of the finite standard-coordinate spaces in a real normed
+associative algebra to prove the unique curvature factor has the input
+map's Cⁿ regularity. This is a local standard-fiber regularity theorem,
+not an assertion about global principal bundles.
+
 ## Invariant symmetric forms
 
 [CompactSimpleInvariantForms](../../../Algebra/Lie/CompactSimpleInvariantForms.lean)
