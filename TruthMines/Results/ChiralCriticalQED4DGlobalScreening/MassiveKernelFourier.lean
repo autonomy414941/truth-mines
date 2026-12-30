@@ -127,7 +127,7 @@ theorem complexMatrixQuadratic_le_schur (M : Fin 4→Fin 4→ℂ) (u : Fin 4→�
       rw [Finset.sum_comm (f := fun μ ν ↦ ‖M μ ν‖*Complex.normSq (u ν))]
       ring_nf
       simp only [Finset.sum_mul]
-      simp [mul_comm,mul_left_comm,mul_assoc]
+      simp [mul_comm,mul_left_comm]
     _ ≤ (1/2:ℝ)*((∑ μ : Fin 4,Complex.normSq (u μ)*C)+
         ∑ ν : Fin 4,Complex.normSq (u ν)*C) :=
       mul_le_mul_of_nonneg_left (add_le_add

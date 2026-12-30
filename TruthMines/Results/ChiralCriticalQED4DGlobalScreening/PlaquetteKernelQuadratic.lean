@@ -48,21 +48,21 @@ theorem plaquettePairingZ4_sq_integral (μ : Measure PlaquetteConfigZ4)
     unfold f
     ring
   simp_rw [he]
-  rw [integral_finset_sum _ (fun x _ ↦ integrable_finset_sum _ fun i _ ↦ integrable_finset_sum _ fun j _ ↦
-    integrable_finset_sum _ fun y _ ↦ integrable_finset_sum _ fun k _ ↦ integrable_finset_sum _ fun l _ ↦ hf x i j y k l)]
+  rw [integral_finsetSum _ (fun x _ ↦ integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+    integrable_finsetSum _ fun y _ ↦ integrable_finsetSum _ fun k _ ↦ integrable_finsetSum _ fun l _ ↦ hf x i j y k l)]
   have h4 (x : SiteZ4) (i j : Fin 4) (y : SiteZ4) :
       Integrable (fun F ↦ ∑ k : Fin 4,∑ l : Fin 4,f x i j y k l F) μ :=
-    integrable_finset_sum _ fun k _ ↦ integrable_finset_sum _ fun l _ ↦ hf x i j y k l
+    integrable_finsetSum _ fun k _ ↦ integrable_finsetSum _ fun l _ ↦ hf x i j y k l
   have h3 (x : SiteZ4) (i j : Fin 4) :
       Integrable (fun F ↦ ∑ y∈supp,∑ k : Fin 4,∑ l : Fin 4,f x i j y k l F) μ :=
-    integrable_finset_sum _ fun y _ ↦ h4 x i j y
+    integrable_finsetSum _ fun y _ ↦ h4 x i j y
   have h2 (x : SiteZ4) (i : Fin 4) :
       Integrable (fun F ↦ ∑ j : Fin 4,∑ y∈supp,∑ k : Fin 4,∑ l : Fin 4,f x i j y k l F) μ :=
-    integrable_finset_sum _ fun j _ ↦ h3 x i j
-  simp_rw [integral_finset_sum _ (fun i _ ↦ h2 _ i),
-    integral_finset_sum _ (fun j _ ↦ h3 _ _ j),integral_finset_sum _ (fun y _ ↦ h4 _ _ _ y),
-    integral_finset_sum _ (fun k _ ↦ integrable_finset_sum _ fun l _ ↦ hf _ _ _ _ k l),
-    integral_finset_sum _ (fun l _ ↦ hf _ _ _ _ _ l)]
+    integrable_finsetSum _ fun j _ ↦ h3 x i j
+  simp_rw [integral_finsetSum _ (fun i _ ↦ h2 _ i),
+    integral_finsetSum _ (fun j _ ↦ h3 _ _ j),integral_finsetSum _ (fun y _ ↦ h4 _ _ _ y),
+    integral_finsetSum _ (fun k _ ↦ integrable_finsetSum _ fun l _ ↦ hf _ _ _ _ k l),
+    integral_finsetSum _ (fun l _ ↦ hf _ _ _ _ _ l)]
   simp_rw [f,integral_const_mul,stationaryPlaquetteKernel_pair μ hT]
   unfold plaquetteKernelQuadratic
   apply Finset.sum_congr rfl
