@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -8,6 +9,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Data.Nat.Choose.Factorization
 public import Mathlib.NumberTheory.Primorial
 public import Mathlib.Tactic.NormNum.Prime
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 /-!
 # Elementary Dyadic Prime Count and Fejér Second-Moment Arc Selection
@@ -243,25 +246,9 @@ theorem card_primes_Ioc_dyadic_gt {d : ℕ} (hd : 16384 ≤ d) :
 
 /-! ## Section 2: Real Cosine Fejér Kernel and Second-Moment Discrepancy -/
 
-/-- Distance from a real number `θ` to the nearest integer, realized via `⌊θ + 1 / 2⌋`. -/
-noncomputable def distInt (θ : ℝ) : ℝ :=
-  |θ - (⌊θ + 1 / 2⌋ : ℝ)|
-
-lemma distInt_nonneg (θ : ℝ) : 0 ≤ distInt θ := abs_nonneg _
-
-lemma distInt_le_half (θ : ℝ) : distInt θ ≤ 1 / 2 := by
-  rw [distInt, abs_le]
-  have h1 : (⌊θ + 1 / 2⌋ : ℝ) ≤ θ + 1 / 2 := Int.floor_le (θ + 1 / 2)
-  have h2 : θ + 1 / 2 < (⌊θ + 1 / 2⌋ : ℝ) + 1 := Int.lt_floor_add_one (θ + 1 / 2)
-  constructor <;> linarith
-
-lemma distInt_pos_of_not_int {θ : ℝ} (h : ∀ k : ℤ, θ ≠ (k : ℝ)) : 0 < distInt θ := by
-  rw [distInt, abs_pos, sub_ne_zero]
-  exact h ⌊θ + 1 / 2⌋
-
 /-- Jordan's inequality modulo `ℤ`: `2 * distInt θ ≤ |Real.sin (π * θ)|`. -/
 lemma two_mul_distInt_le_abs_sin_pi (θ : ℝ) : 2 * distInt θ ≤ |Real.sin (Real.pi * θ)| := by
-  set k : ℤ := ⌊θ + 1 / 2⌋
+  obtain ⟨k, hk⟩ := exists_abs_sub_int_eq_distInt θ
   set δ : ℝ := θ - (k : ℝ)
   have hθ : Real.pi * θ = Real.pi * δ + (k : ℝ) * Real.pi := by
     dsimp only [δ]
@@ -270,7 +257,10 @@ lemma two_mul_distInt_le_abs_sin_pi (θ : ℝ) : 2 * distInt θ ≤ |Real.sin (R
     rw [hθ, Real.sin_add, Real.sin_int_mul_pi, mul_zero, add_zero, abs_mul,
       Real.abs_cos_int_mul_pi, mul_one]
   rw [hsin_eq]
-  have hδ_le : |δ| ≤ 1 / 2 := distInt_le_half θ
+  have hδ_le : |δ| ≤ 1 / 2 := by
+    change |θ - (k : ℝ)| ≤ 1 / 2
+    rw [hk]
+    exact distInt_le_half θ
   have habs_sin : |Real.sin (Real.pi * δ)| = Real.sin (Real.pi * |δ|) := by
     rcases le_or_gt 0 δ with h0 | h0
     · rw [abs_of_nonneg h0]
@@ -290,7 +280,7 @@ lemma two_mul_distInt_le_abs_sin_pi (θ : ℝ) : 2 * distInt θ ≤ |Real.sin (R
     (show 0 ≤ Real.pi * |δ| by positivity)
     (show Real.pi * |δ| ≤ Real.pi / 2 by nlinarith [Real.pi_pos])
   have hsimp : 2 / Real.pi * (Real.pi * |δ|) = 2 * distInt θ := by
-    dsimp only [distInt, δ, k]
+    rw [← hk]
     field_simp [hpi_ne]
   linarith
 
@@ -491,7 +481,7 @@ lemma sum_cos_range_mod {A : ℕ} (hA : 1 ≤ A) (t : ℤ) :
       have h2 : t = (A : ℤ) * k := by exact_mod_cast h1'
       exact ⟨k, h2⟩
     have hsin_ne : Real.sin (Real.pi * θ₀) ≠ 0 := by
-      have hpos : 0 < distInt θ₀ := distInt_pos_of_not_int hnot_int
+      have hpos : 0 < distInt θ₀ := (distInt_pos_iff_not_int _).mpr (by simpa only [not_exists] using hnot_int)
       have hge := two_mul_distInt_le_abs_sin_pi θ₀
       intro h0
       rw [h0, abs_zero] at hge
@@ -996,7 +986,8 @@ theorem exists_good_prime_and_arc_points {A d m : ℕ} (hA : 1 ≤ A) (hm : 2 �
         |(((j_i : ℝ) - (j_star : ℝ)) / (A : ℝ)) - (v_i : ℝ) / ((m : ℝ) * (q : ℝ))| ≤
           1 / (4 * (m : ℝ) * (q : ℝ)) := by
       rw [herr, abs_div, abs_of_pos hq_pos]
-      have hd_lt : |θ_i - (n_i : ℝ)| < 1 / (4 * (m : ℝ)) := hdist
+      have hd_lt : |θ_i - (n_i : ℝ)| < 1 / (4 * (m : ℝ)) := by
+        simpa only [distInt_eq_round, round_eq, n_i, ξ] using hdist
       rw [div_le_iff₀ hq_pos]
       have : 1 / (4 * (m : ℝ) * (q : ℝ)) * (q : ℝ) = 1 / (4 * (m : ℝ)) := by
         field_simp [hq_pos.ne', hm_pos.ne']

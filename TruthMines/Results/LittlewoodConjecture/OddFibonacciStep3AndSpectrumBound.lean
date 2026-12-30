@@ -6,6 +6,10 @@ public import TruthMines.Results.LittlewoodConjecture.Step3CertificateData
 public import TruthMines.Results.LittlewoodConjecture.SternBrocotAndExactTwoFifthsSupremum
 public import TruthMines.Results.LittlewoodConjecture.MultiplicativeDirichletSpectrum
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Odd-Fibonacci Step-3 (`5 / 13`) Uniform Littlewood Bound and Sharpened Dirichlet Spectrum
 
@@ -134,7 +138,7 @@ private lemma mem_rangeAsc {s k x : ℕ} (hs : s ≤ x) (hx : x < s + k) :
 
 private lemma has_nearestIntDist_shift (y : ℝ) :
     ∃ y0 : ℝ, 0 ≤ y0 ∧ y0 ≤ 1 / 2 ∧
-      ∀ (a : ℤ), nearestIntDist ((a : ℝ) * y) = nearestIntDist ((a : ℝ) * y0) := by
+      ∀ (a : ℤ), distInt ((a : ℝ) * y) = distInt ((a : ℝ) * y0) := by
   let k : ℤ := round y
   let r : ℝ := y - (k : ℝ)
   have hr_abs : |r| ≤ 1 / 2 := abs_sub_round y
@@ -143,12 +147,12 @@ private lemma has_nearestIntDist_shift (y : ℝ) :
     intro a
     have hmod : (a : ℝ) * y = (a : ℝ) * r + ((a * k : ℤ) : ℝ) := by
       dsimp [r]; push_cast; ring
-    rw [hmod, nearestIntDist_add_int]
+    rw [hmod, distInt_add_int]
   · refine ⟨-r, by linarith, by linarith [abs_le.mp hr_abs], ?_⟩
     intro a
     have hmod : (a : ℝ) * y = -((a : ℝ) * (-r)) + ((a * k : ℤ) : ℝ) := by
       dsimp [r]; push_cast; ring
-    rw [hmod, nearestIntDist_add_int, nearestIntDist_neg]
+    rw [hmod, distInt_add_int, distInt_neg]
 
 end PureKernelSoundnessHelpers
 
@@ -161,16 +165,16 @@ private lemma harmonic_bound_of_upper {N : ℕ} {x y : ℝ}
     (hdP1 : 1 ≤ (aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ))
     (hdPN : (aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ) ≤ N)
     {uM uP : ℝ}
-    (huM : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) ≤ uM)
-    (huP : nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) ≤ uP)
+    (huM : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) ≤ uM)
+    (huP : distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) ≤ uP)
     (hΔ : 0 ≤ (aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)) :
     ((((aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ)) * uP +
       ((bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ)) * uM) *
       uniformLittlewoodMinNat N x y) ≤
     ((aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)) * uM * uP := by
   have hharm := B.harmonic_ray_elimination y aM bM aP bP hdM1 hdMN hdP1 hdPN
-  set Ym := nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))
-  set Yp := nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))
+  set Ym := distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y))
+  set Yp := distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y))
   set dM : ℝ := (bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ)
   set dP : ℝ := (aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ)
   set Δ : ℝ := (aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ)
@@ -181,8 +185,8 @@ private lemma harmonic_bound_of_upper {N : ℕ} {x y : ℝ}
   have hdP_pos : 0 < dP := by
     have h1 : (1 : ℝ) ≤ dP := by dsimp [dP]; exact_mod_cast hdP1
     linarith
-  have hYm0 : 0 ≤ Ym := nearestIntDist_nonneg _
-  have hYp0 : 0 ≤ Yp := nearestIntDist_nonneg _
+  have hYm0 : 0 ≤ Ym := distInt_nonneg _
+  have hYp0 : 0 ≤ Yp := distInt_nonneg _
   have huM0 : 0 ≤ uM := le_trans hYm0 huM
   have huP0 : 0 ≤ uP := le_trans hYp0 huP
   have hV0 : 0 ≤ V := uniformLittlewoodMinNat_nonneg N x y
@@ -227,11 +231,11 @@ private lemma harmonic_bound_of_upper {N : ℕ} {x y : ℝ}
 private lemma check1DLeaf_u_bound {y0 : ℝ} {yL yR : ℕ}
     (hyL : (yL : ℝ) ≤ (scaleY : ℝ) * y0) (hyR : (scaleY : ℝ) * y0 ≤ (yR : ℝ))
     (d m : ℕ) :
-    nearestIntDist ((d : ℝ) * y0) ≤
+    distInt ((d : ℝ) * y0) ≤
       ((maxNat (natAbsDiff (d * yL) (scaleY * m)) (natAbsDiff (d * yR) (scaleY * m)) : ℕ) : ℝ) /
         (scaleY : ℝ) := by
   have hscY : (0 : ℝ) < scaleY := by unfold scaleY; norm_num
-  have hnd := nearestIntDist_le_abs_sub_int ((d : ℝ) * y0) (m : ℤ)
+  have hnd := distInt_le_abs_sub_int ((d : ℝ) * y0) (m : ℤ)
   rw [Int.cast_natCast] at hnd
   have hlin : (scaleY : ℝ) * |(d : ℝ) * y0 - (m : ℝ)| =
       |(d : ℝ) * ((scaleY : ℝ) * y0) - (scaleY : ℝ) * (m : ℝ)| := by
@@ -274,9 +278,9 @@ private lemma check1DLeaf_tag0_finish {N : ℕ} {x y0 : ℝ} (B : OrderedSternBr
     (hdM_cast : (dM : ℝ) = (bM : ℝ) * (B.q1 : ℝ) - (aM : ℝ) * (B.q2 : ℝ))
     (hdP_cast : (dP : ℝ) = (aP : ℝ) * (B.q2 : ℝ) - (bP : ℝ) * (B.q1 : ℝ))
     (hdelta_cast : (delta : ℝ) = (aP : ℝ) * (bM : ℝ) - (aM : ℝ) * (bP : ℝ))
-    (huM_bound : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
+    (huM_bound : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
       (uM : ℝ) / (scaleY : ℝ))
-    (huP_bound : nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
+    (huP_bound : distInt ((aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
       (uP : ℝ) / (scaleY : ℝ))
     (hcert : 13 * (N + 1) * delta * uM * uP ≤ 5 * scaleY * (dP * uP + dM * uM)) :
     13 * ((N : ℝ) + 1) * uniformLittlewoodMinNat N x y0 ≤ 5 := by
@@ -294,9 +298,9 @@ private lemma check1DLeaf_tag0_finish {N : ℕ} {x y0 : ℝ} (B : OrderedSternBr
       have h2 : 0 ≤ (dM : ℝ) * (uM : ℝ) := mul_nonneg (Nat.cast_nonneg dM) (Nat.cast_nonneg uM)
       have hdm0 : (dM : ℝ) * (uM : ℝ) = 0 := by linarith
       exact (mul_eq_zero.mp hdm0).resolve_left hdM_pos.ne'
-    have hYm_zero : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) = 0 := by
+    have hYm_zero : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) = 0 := by
       rw [huM0, zero_div] at huM_bound
-      exact le_antisymm huM_bound (nearestIntDist_nonneg _)
+      exact le_antisymm huM_bound (distInt_nonneg _)
     have habsM1 : 1 ≤ Int.natAbs ((aM : ℤ) * (B.q2 : ℤ) - (bM : ℤ) * (B.q1 : ℤ)) := by omega
     have habsMN : Int.natAbs ((aM : ℤ) * (B.q2 : ℤ) - (bM : ℤ) * (B.q1 : ℤ)) ≤ N := by omega
     have hVM := B.min_le_lattice y0 aM bM habsM1 habsMN
@@ -335,18 +339,18 @@ private lemma signed_linear_dist_le {y0 : ℝ} {yL yR : ℕ}
     (s d m : ℕ)
     (hok : (if Nat.beq s 0 then Nat.ble (scaleY * m) (d * yL) else Nat.ble (d * yR) (scaleY * m)) = true) :
     ∃ a b : ℝ,
-      (scaleY : ℝ) * nearestIntDist ((d : ℝ) * y0) ≤ a * ((scaleY : ℝ) * y0) + b ∧
+      (scaleY : ℝ) * distInt ((d : ℝ) * y0) ≤ a * ((scaleY : ℝ) * y0) + b ∧
       ((if Nat.beq s 0 then d * yL - scaleY * m else scaleY * m - d * yL : ℕ) : ℝ) = a * (yL : ℝ) + b ∧
       ((if Nat.beq s 0 then d * yR - scaleY * m else scaleY * m - d * yR : ℕ) : ℝ) = a * (yR : ℝ) + b := by
   have hscY : (0 : ℝ) < scaleY := by unfold scaleY; norm_num
-  have hnd := nearestIntDist_le_abs_sub_int ((d : ℝ) * y0) (m : ℤ)
+  have hnd := distInt_le_abs_sub_int ((d : ℝ) * y0) (m : ℤ)
   rw [Int.cast_natCast] at hnd
   have hlin : (scaleY : ℝ) * |(d : ℝ) * y0 - (m : ℝ)| =
       |(d : ℝ) * ((scaleY : ℝ) * y0) - (scaleY : ℝ) * (m : ℝ)| := by
     have h1 : (d : ℝ) * ((scaleY : ℝ) * y0) - (scaleY : ℝ) * (m : ℝ) =
         (scaleY : ℝ) * ((d : ℝ) * y0 - (m : ℝ)) := by ring
     rw [h1, abs_mul, abs_of_pos hscY]
-  have h1 : (scaleY : ℝ) * nearestIntDist ((d : ℝ) * y0) ≤
+  have h1 : (scaleY : ℝ) * distInt ((d : ℝ) * y0) ≤
       |(d : ℝ) * ((scaleY : ℝ) * y0) - (scaleY : ℝ) * (m : ℝ)| := by
     rw [← hlin]; exact mul_le_mul_of_nonneg_left hnd hscY.le
   have hLR : yL ≤ yR := by exact_mod_cast (le_trans hyL hyR)
@@ -399,12 +403,12 @@ private lemma check1DLeaf_tag1_finish {N : ℕ} {x y0 : ℝ} (B : OrderedSternBr
   rw [← hdP_cast, ← hdM_cast, ← hdelta_cast] at ham
   rcases signed_linear_dist_le hyL hyR sM dM mM hokM with ⟨a_M, b_M, hYm0, hLM, hRM⟩
   rcases signed_linear_dist_le hyL hyR sP dP mP hokP with ⟨a_P, b_P, hYp0, hLP, hRP⟩
-  have hYm_le : (scaleY : ℝ) * nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
+  have hYm_le : (scaleY : ℝ) * distInt ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
       a_M * ((scaleY : ℝ) * y0) + b_M := by
     have hid : (aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0) = -((dM : ℝ) * y0) := by
       rw [hdM_cast]; ring
-    rw [hid, nearestIntDist_neg]; exact hYm0
-  have hYp_le : (scaleY : ℝ) * nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
+    rw [hid, distInt_neg]; exact hYm0
+  have hYp_le : (scaleY : ℝ) * distInt ((aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
       a_P * ((scaleY : ℝ) * y0) + b_P := by
     have hid : (aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0) = (dP : ℝ) * y0 := by
       rw [hdP_cast]; ring
@@ -459,9 +463,9 @@ private lemma check1DLeaf_tag1_finish {N : ℕ} {x y0 : ℝ} (B : OrderedSternBr
     have hdM_pos : (0 : ℝ) < dM := by rw [hdM_cast]; exact_mod_cast hdM1_z
     have hdP_pos : (0 : ℝ) < dP := by rw [hdP_cast]; exact_mod_cast hdP1_z
     linarith
-  have hcomb : (scaleY : ℝ) * ((dP : ℝ) * nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y0) +
+  have hcomb : (scaleY : ℝ) * ((dP : ℝ) * distInt ((aM : ℝ) * ((B.q2 : ℝ) * y0) +
       (bM : ℝ) * (-(B.q1 : ℝ) * y0)) +
-      (dM : ℝ) * nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y0) +
+      (dM : ℝ) * distInt ((aP : ℝ) * ((B.q2 : ℝ) * y0) +
       (bP : ℝ) * (-(B.q1 : ℝ) * y0))) ≤
       (dP : ℝ) * (a_M * ((scaleY : ℝ) * y0) + b_M) +
         (dM : ℝ) * (a_P * ((scaleY : ℝ) * y0) + b_P) := by
@@ -519,14 +523,14 @@ private lemma check1DLeaf_sound {N : ℕ} {x : ℝ} (B : OrderedSternBrocotBrack
   · rw [ite_true_eq_then htag0] at hok
     set mM := (w / 262144) % 128
     set mP := (w / 33554432) % 128
-    have huM : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
+    have huM : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
         ((maxNat (natAbsDiff (dM * yL) (scaleY * mM)) (natAbsDiff (dM * yR) (scaleY * mM)) : ℕ) : ℝ) /
           (scaleY : ℝ) := by
       have hid : (aM : ℝ) * ((B.q2 : ℝ) * y0) + (bM : ℝ) * (-(B.q1 : ℝ) * y0) = -((dM : ℝ) * y0) := by
         rw [hdM_cast]; ring
-      rw [hid, nearestIntDist_neg]
+      rw [hid, distInt_neg]
       exact check1DLeaf_u_bound hyL hyR dM mM
-    have huP : nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
+    have huP : distInt ((aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0)) ≤
         ((maxNat (natAbsDiff (dP * yL) (scaleY * mP)) (natAbsDiff (dP * yR) (scaleY * mP)) : ℕ) : ℝ) /
           (scaleY : ℝ) := by
       have hid : (aP : ℝ) * ((B.q2 : ℝ) * y0) + (bP : ℝ) * (-(B.q1 : ℝ) * y0) = (dP : ℝ) * y0 := by
@@ -606,7 +610,7 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
     have hq1_pos : (1 : ℝ) ≤ q1 := by dsimp [q1]; exact_mod_cast B.hq1_pos
     have hq1_lt_q2 : q1 < q2 := by dsimp [q1, q2]; exact_mod_cast B.hq1_lt_q2
     have hM_pos : 0 < M := by linarith
-    have hPair1 : M ^ 2 * uniformLittlewoodMinNat N x y ≤ q2 * nearestIntDist u + q1 * nearestIntDist v := by
+    have hPair1 : M ^ 2 * uniformLittlewoodMinNat N x y ≤ q2 * distInt u + q1 * distInt v := by
       have h := B.am_ray_elimination y 0 1 1 0
         (by have := B.hq1_pos; omega) (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
         (by have := B.hq1_pos; have := B.hq1_lt_q2; omega) (by have := B.hq2_le; omega)
@@ -617,7 +621,7 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
       have hsimpv : (1 : ℝ) * ((B.q2 : ℝ) * y) + (0 : ℝ) * (-(B.q1 : ℝ) * y) = v := by dsimp [v, q2]; ring
       rw [hsimpM, hsimpu, hsimpv] at h; dsimp [q1, q2]; linarith
     have hPair2 : M ^ 2 * uniformLittlewoodMinNat N x y ≤
-        2 * (q2 - q1) * nearestIntDist (2 * u) + 4 * q1 * nearestIntDist (u + v) := by
+        2 * (q2 - q1) * distInt (2 * u) + 4 * q1 * distInt (u + v) := by
       have h := B.am_ray_elimination y 0 2 1 1
         (by have := B.hq1_pos; omega) (by omega)
         (by have := B.hq1_lt_q2; omega) (by have := B.hq1_pos; have := B.hq2_le; omega)
@@ -627,13 +631,13 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
       have hsimp2u : (0 : ℝ) * ((B.q2 : ℝ) * y) + (2 : ℝ) * (-(B.q1 : ℝ) * y) = 2 * u := by dsimp [u, q1]; ring
       have hsimpuv : (1 : ℝ) * ((B.q2 : ℝ) * y) + (1 : ℝ) * (-(B.q1 : ℝ) * y) = u + v := by dsimp [u, v, q1, q2]; ring
       rw [hsimpM, hsimp2u, hsimpuv] at h; dsimp [q1, q2]; linarith
-    have hdouble := nearestIntDist_two_mul_add_le_one u
-    have htriple := nearestIntDist_triple_add_le_one u v
+    have hdouble := distInt_two_mul_add_le_one u
+    have htriple := distInt_triple_add_le_one u v
     have h5 : 5 * M ^ 2 * uniformLittlewoodMinNat N x y ≤ 2 * M := by
-      have hcomb : 4 * (q2 * nearestIntDist u + q1 * nearestIntDist v) +
-          (2 * (q2 - q1) * nearestIntDist (2 * u) + 4 * q1 * nearestIntDist (u + v)) =
-          2 * (q2 - q1) * (2 * nearestIntDist u + nearestIntDist (2 * u)) +
-            4 * q1 * (nearestIntDist u + nearestIntDist v + nearestIntDist (u + v)) := by ring
+      have hcomb : 4 * (q2 * distInt u + q1 * distInt v) +
+          (2 * (q2 - q1) * distInt (2 * u) + 4 * q1 * distInt (u + v)) =
+          2 * (q2 - q1) * (2 * distInt u + distInt (2 * u)) +
+            4 * q1 * (distInt u + distInt v + distInt (u + v)) := by ring
       nlinarith [hPair1, hPair2, hcomb, hdouble, htriple]
     have hMV : 5 * M * uniformLittlewoodMinNat N x y ≤ 2 := by nlinarith [h5, hM_pos]
     have hsumR : 26 * ((N : ℝ) + 1) ≤ 25 * M := by dsimp [M, q1, q2]; exact_mod_cast hsum
@@ -652,7 +656,7 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
       have h2q1N : (N : ℝ) + 1 ≤ 2 * q1 := by dsimp [q1]; exact_mod_cast h2q1
       dsimp [q2]; linarith
     have hPair3 : q2 ^ 2 * uniformLittlewoodMinNat N x y ≤
-        (q2 - q1) * nearestIntDist u + q1 * nearestIntDist (u + v) := by
+        (q2 - q1) * distInt u + q1 * distInt (u + v) := by
       have h := B.am_ray_elimination y 0 1 1 1
         (by have := B.hq1_pos; omega) (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
         (by have := B.hq1_lt_q2; omega) (by have := B.hq1_pos; have := B.hq2_le; omega)
@@ -663,7 +667,7 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
       have hsimpuv : (1 : ℝ) * ((B.q2 : ℝ) * y) + (1 : ℝ) * (-(B.q1 : ℝ) * y) = u + v := by dsimp [u, v, q1, q2]; ring
       rw [hsimpq2, hsimpu, hsimpuv] at h; dsimp [q1, q2]; linarith
     have hPair4 : 2 * q1 ^ 2 * uniformLittlewoodMinNat N x y ≤
-        q2 * nearestIntDist (v + 2 * u) + (2 * q1 - q2) * nearestIntDist v := by
+        q2 * distInt (v + 2 * u) + (2 * q1 - q2) * distInt v := by
       have h := B.am_ray_elimination y 1 2 1 0
         (by have := B.hq2_le; omega) (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
         (by have := B.hq1_pos; have := B.hq1_lt_q2; omega) (by have := B.hq2_le; omega)
@@ -674,7 +678,7 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
       have hsimpv : (1 : ℝ) * ((B.q2 : ℝ) * y) + (0 : ℝ) * (-(B.q1 : ℝ) * y) = v := by dsimp [v, q2]; ring
       rw [hsimp2q1, hsimpv2u, hsimpv] at h; dsimp [q1, q2]; linarith
     have hPair1 : (q1 + q2) ^ 2 * uniformLittlewoodMinNat N x y ≤
-        q2 * nearestIntDist u + q1 * nearestIntDist v := by
+        q2 * distInt u + q1 * distInt v := by
       have h := B.am_ray_elimination y 0 1 1 0
         (by have := B.hq1_pos; omega) (by have := B.hq1_lt_q2; have := B.hq2_le; omega)
         (by have := B.hq1_pos; have := B.hq1_lt_q2; omega) (by have := B.hq2_le; omega)
@@ -690,25 +694,25 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
     have hw1 : 0 ≤ w1 := by dsimp [w1]; linarith
     have hw3 : 0 ≤ w3 := by dsimp [w3]; linarith
     have hw4 : 0 ≤ w4 := by dsimp [w4]; linarith
-    have htriple1 := nearestIntDist_triple_add_le_one u v
-    have htriple2 := nearestIntDist_shifted_triple_le_one u v
+    have htriple1 := distInt_triple_add_le_one u v
+    have htriple2 := distInt_shifted_triple_le_one u v
     have hlhs_id : w1 * (q1 + q2) ^ 2 + w3 * q2 ^ 2 + w4 * (2 * q1 ^ 2) =
         (q1 * q2) * (5 * q1) := by
       dsimp [w1, w3, w4]; ring
-    have hrhs_id : w1 * (q2 * nearestIntDist u + q1 * nearestIntDist v) +
-        w3 * ((q2 - q1) * nearestIntDist u + q1 * nearestIntDist (u + v)) +
-        w4 * (q2 * nearestIntDist (v + 2 * u) + (2 * q1 - q2) * nearestIntDist v) =
+    have hrhs_id : w1 * (q2 * distInt u + q1 * distInt v) +
+        w3 * ((q2 - q1) * distInt u + q1 * distInt (u + v)) +
+        w4 * (q2 * distInt (v + 2 * u) + (2 * q1 - q2) * distInt v) =
         q2 * (2 * q1 - q2) *
-            (nearestIntDist u + nearestIntDist v + nearestIntDist (u + v)) +
+            (distInt u + distInt v + distInt (u + v)) +
           q2 * (q2 - q1) *
-            (nearestIntDist u + nearestIntDist (u + v) + nearestIntDist (v + 2 * u)) := by
+            (distInt u + distInt (u + v) + distInt (v + 2 * u)) := by
       dsimp [w1, w3, w4]; ring
     have hsum_le : (q1 * q2) * (5 * q1 * uniformLittlewoodMinNat N x y) ≤ (q1 * q2) * 1 := by
       have hcomb1 : (w1 * (q1 + q2) ^ 2 + w3 * q2 ^ 2 + w4 * (2 * q1 ^ 2)) *
           uniformLittlewoodMinNat N x y ≤
-          w1 * (q2 * nearestIntDist u + q1 * nearestIntDist v) +
-            w3 * ((q2 - q1) * nearestIntDist u + q1 * nearestIntDist (u + v)) +
-            w4 * (q2 * nearestIntDist (v + 2 * u) + (2 * q1 - q2) * nearestIntDist v) := by
+          w1 * (q2 * distInt u + q1 * distInt v) +
+            w3 * ((q2 - q1) * distInt u + q1 * distInt (u + v)) +
+            w4 * (q2 * distInt (v + 2 * u) + (2 * q1 - q2) * distInt v) := by
         nlinarith [mul_le_mul_of_nonneg_left hPair1 hw1,
           mul_le_mul_of_nonneg_left hPair3 hw3,
           mul_le_mul_of_nonneg_left hPair4 hw4]
@@ -716,9 +720,9 @@ private lemma skipFinitePair_sound {N : ℕ} {x : ℝ}
       have hfac2 : 0 ≤ q2 * (q2 - q1) := by nlinarith
       have hrhs_le :
           q2 * (2 * q1 - q2) *
-              (nearestIntDist u + nearestIntDist v + nearestIntDist (u + v)) +
+              (distInt u + distInt v + distInt (u + v)) +
             q2 * (q2 - q1) *
-              (nearestIntDist u + nearestIntDist (u + v) + nearestIntDist (v + 2 * u)) ≤
+              (distInt u + distInt (u + v) + distInt (v + 2 * u)) ≤
           q1 * q2 := by
         have hstep := add_le_add (mul_le_mul_of_nonneg_left htriple1 hfac1)
           (mul_le_mul_of_nonneg_left htriple2 hfac2)
@@ -914,18 +918,18 @@ private lemma u_bound_of_shifted_prod (k uL uR mSh pLo pHi : ℕ) (u0 X δ : ℝ
     let target := scaleT * (mSh * scaleU + halfE)
     let u := minNat halfU
       ((maxNat (natAbsDiff zLo target) (natAbsDiff zHi target) + scaleT - 1) / scaleT)
-    nearestIntDist ((k : ℝ) * u0 + (X / (scaleT : ℝ)) * δ) ≤ (u : ℝ) / (scaleU : ℝ) := by
+    distInt ((k : ℝ) * u0 + (X / (scaleT : ℝ)) * δ) ≤ (u : ℝ) / (scaleU : ℝ) := by
   intro zLo zHi target u
   have hscT : (0 : ℝ) < scaleT := by unfold scaleT; norm_num
   have hscU : (0 : ℝ) < scaleU := by unfold scaleU; norm_num
   set z : ℝ := (k : ℝ) * u0 + (X / (scaleT : ℝ)) * δ
-  have hhalf : (scaleU : ℝ) * nearestIntDist z ≤ (halfU : ℝ) := by
-    have h1 := nearestIntDist_le_half z
+  have hhalf : (scaleU : ℝ) * distInt z ≤ (halfU : ℝ) := by
+    have h1 := distInt_le_half z
     unfold scaleU halfU; norm_num; linarith
   set D : ℕ := maxNat (natAbsDiff zLo target) (natAbsDiff zHi target)
   set Q : ℕ := (D + scaleT - 1) / scaleT
-  have hQ : (scaleU : ℝ) * nearestIntDist z ≤ (Q : ℝ) := by
-    have hnd := nearestIntDist_le_abs_sub_int z ((mSh : ℤ) - 4)
+  have hQ : (scaleU : ℝ) * distInt z ≤ (Q : ℝ) := by
+    have hnd := distInt_le_abs_sub_int z ((mSh : ℤ) - 4)
     set Z : ℝ := (scaleT : ℝ) * ((k : ℝ) * ((scaleU : ℝ) * u0) + 4 * (scaleU : ℝ)) +
       ((halfE : ℝ) * (scaleT : ℝ) + X * ((scaleU : ℝ) * δ))
     have hkT : 0 ≤ (scaleT : ℝ) * (k : ℝ) := mul_nonneg hscT.le (Nat.cast_nonneg k)
@@ -958,7 +962,7 @@ private lemma u_bound_of_shifted_prod (k uL uR mSh pLo pHi : ℕ) (u0 X δ : ℝ
     have habs_mul : (scaleT : ℝ) * ((scaleU : ℝ) * |z - (((mSh : ℤ) - 4 : ℤ) : ℝ)|) =
         |Z - (target : ℝ)| := by
       rw [hdiff, abs_mul, abs_mul, abs_of_pos hscT, abs_of_pos hscU]
-    have h1 : (scaleT : ℝ) * ((scaleU : ℝ) * nearestIntDist z) ≤ (scaleT : ℝ) * (Q : ℝ) := by
+    have h1 : (scaleT : ℝ) * ((scaleU : ℝ) * distInt z) ≤ (scaleT : ℝ) * (Q : ℝ) := by
       nlinarith [mul_le_mul_of_nonneg_left hnd (mul_pos hscT hscU).le]
     exact le_of_mul_le_mul_left h1 hscT
   have hu_eq : (u : ℝ) = min (halfU : ℝ) (Q : ℝ) := by
@@ -970,8 +974,8 @@ private lemma exists_u0_eps_for_bracket {N : ℕ} {x : ℝ} (B : OrderedSternBro
     (y : ℝ) :
     ∃ u0 eps : ℝ, 0 ≤ u0 ∧ u0 ≤ 1 / 2 ∧ -1 / 2 ≤ eps ∧ eps ≤ 1 / 2 ∧
       ∀ (a b : ℕ),
-        nearestIntDist ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) =
-          nearestIntDist (((a + b : ℕ) : ℝ) * u0 +
+        distInt ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) =
+          distInt (((a + b : ℕ) : ℝ) * u0 +
             (((a + b : ℕ) : ℝ) * ((B.q1 : ℝ) / ((B.q1 : ℝ) + (B.q2 : ℝ))) - (a : ℝ)) * eps) := by
   set M : ℝ := (B.q1 : ℝ) + (B.q2 : ℝ)
   set θ : ℝ := (B.q1 : ℝ) / M
@@ -1005,7 +1009,7 @@ private lemma exists_u0_eps_for_bracket {N : ℕ} {x : ℝ} (B : OrderedSternBro
       rw [h1, hq1y, hq2y]
       dsimp [r]
       push_cast; ring
-    rw [← nearestIntDist_neg, hid, nearestIntDist_add_int]
+    rw [← distInt_neg, hid, distInt_add_int]
   · refine ⟨-r, -eps0, by linarith, by linarith [abs_le.mp hr_abs],
       by linarith [abs_le.mp heps0_abs], by linarith [abs_le.mp heps0_abs], ?_⟩
     intro a b
@@ -1017,7 +1021,7 @@ private lemma exists_u0_eps_for_bracket {N : ℕ} {x : ℝ} (B : OrderedSternBro
       rw [h1, hq1y, hq2y]
       dsimp [r]
       push_cast; ring
-    rw [hid, nearestIntDist_add_int]
+    rw [hid, distInt_add_int]
 
 private lemma check3DLeaf_dM_ge_one {N : ℕ} (_hN28 : 28 ≤ N) {x : ℝ}
     (B : OrderedSternBrocotBracket N x) (hcop : Nat.Coprime B.q1 B.q2)
@@ -1353,9 +1357,9 @@ private lemma check3DLeaf_harmonic_finish {N : ℕ} (hN28 : 28 ≤ N) {x y : ℝ
     (hdMN : (bM : ℤ) * (B.q1 : ℤ) - (aM : ℤ) * (B.q2 : ℤ) ≤ N)
     (hdP1 : 1 ≤ (aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ))
     (hdPN : (aP : ℤ) * (B.q2 : ℤ) - (bP : ℤ) * (B.q1 : ℤ) ≤ N)
-    (huM_bound : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) ≤
+    (huM_bound : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) ≤
       (uM : ℝ) / (scaleU : ℝ))
-    (huP_bound : nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) ≤
+    (huP_bound : distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) ≤
       (uP : ℝ) / (scaleU : ℝ))
     (hok :
       (if Nat.beq mode 0 then
@@ -1474,9 +1478,9 @@ private lemma check3DLeaf_harmonic_finish {N : ℕ} (hN28 : 28 ≤ N) {x y : ℝ
       have h2 : 0 ≤ XP * (uP : ℝ) := by positivity
       have h3 : XM * (uM : ℝ) = 0 := by dsimp [G] at hG0; linarith
       exact (mul_eq_zero.mp h3).resolve_left hXM_pos.ne'
-    have hYm0 : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) = 0 := by
+    have hYm0 : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) = 0 := by
       rw [huM0, zero_div] at huM_bound
-      exact le_antisymm huM_bound (nearestIntDist_nonneg _)
+      exact le_antisymm huM_bound (distInt_nonneg _)
     have habsM1 : 1 ≤ Int.natAbs ((aM : ℤ) * (B.q2 : ℤ) - (bM : ℤ) * (B.q1 : ℤ)) := by omega
     have habsMN : Int.natAbs ((aM : ℤ) * (B.q2 : ℤ) - (bM : ℤ) * (B.q1 : ℤ)) ≤ N := by omega
     have hVM := B.min_le_lattice y aM bM habsM1 habsMN
@@ -1593,8 +1597,8 @@ private lemma check3DLeaf_sound {N : ℕ} (hN28 : 28 ≤ N) {x y : ℝ}
       (mode = 3 ∧ N + 1 ≤ 2 * B.q1 ∧ 9 * (B.q1 + B.q2) ≤ 10 * N))
     {u0 eps : ℝ}
     (hmap : ∀ (a b : ℕ),
-      nearestIntDist ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) =
-        nearestIntDist (((a + b : ℕ) : ℝ) * u0 +
+      distInt ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) =
+        distInt (((a + b : ℕ) : ℝ) * u0 +
           (((a + b : ℕ) : ℝ) * ((B.q1 : ℝ) / ((B.q1 : ℝ) + (B.q2 : ℝ))) - (a : ℝ)) * eps))
     {tL tR uL uR eL eR w : ℕ}
     (htL : (tL : ℝ) ≤ (scaleT : ℝ) * ((B.q1 : ℝ) / ((B.q1 : ℝ) + (B.q2 : ℝ))))
@@ -1696,7 +1700,7 @@ private lemma check3DLeaf_sound {N : ℕ} (hN28 : 28 ≤ N) {x y : ℝ}
     have hmul : XP * ((B.q1 : ℝ) + (B.q2 : ℝ)) ≤ (scaleT : ℝ) * ((B.q1 : ℝ) + (B.q2 : ℝ)) := by
       linarith [mul_le_mul_of_nonneg_left hdP_le_M hscT_pos.le]
     exact le_of_mul_le_mul_right hmul hM_pos
-  have huM_bound : nearestIntDist ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) ≤
+  have huM_bound : distInt ((aM : ℝ) * ((B.q2 : ℝ) * y) + (bM : ℝ) * (-(B.q1 : ℝ) * y)) ≤
       ((minNat halfU
         ((maxNat (natAbsDiff (scaleT * ((aM + bM) * uL + 4 * scaleU) + pLoM)
             (scaleT * (mMSh * scaleU + halfE)))
@@ -1714,7 +1718,7 @@ private lemma check3DLeaf_sound {N : ℕ} (hN28 : 28 ≤ N) {x y : ℝ}
           (((aM + bM : ℕ) : ℝ) * ((B.q1 : ℝ) / ((B.q1 : ℝ) + (B.q2 : ℝ))) - (aM : ℝ)) * eps := by
       dsimp [XM, θ]; field_simp [hscT_pos.ne']
     rwa [hz_eq] at hub
-  have huP_bound : nearestIntDist ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) ≤
+  have huP_bound : distInt ((aP : ℝ) * ((B.q2 : ℝ) * y) + (bP : ℝ) * (-(B.q1 : ℝ) * y)) ≤
       ((minNat halfU
         ((maxNat (natAbsDiff (scaleT * ((aP + bP) * uL + 4 * scaleU) + pLoP)
             (scaleT * (mPSh * scaleU + halfE)))
@@ -1755,8 +1759,8 @@ private lemma verify3DTree_sound {N : ℕ} (hN28 : 28 ≤ N) {x y : ℝ}
       (mode = 3 ∧ N + 1 ≤ 2 * B.q1 ∧ 9 * (B.q1 + B.q2) ≤ 10 * N))
     {u0 eps : ℝ}
     (hmap : ∀ (a b : ℕ),
-      nearestIntDist ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) =
-        nearestIntDist (((a + b : ℕ) : ℝ) * u0 +
+      distInt ((a : ℝ) * ((B.q2 : ℝ) * y) + (b : ℝ) * (-(B.q1 : ℝ) * y)) =
+        distInt (((a + b : ℕ) : ℝ) * u0 +
           (((a + b : ℕ) : ℝ) * ((B.q1 : ℝ) / ((B.q1 : ℝ) + (B.q2 : ℝ))) - (a : ℝ)) * eps))
     (fuel : List Unit) (ws : WordStream) (tL tR uL uR eL eR : ℕ)
     (htL : (tL : ℝ) ≤ (scaleT : ℝ) * ((B.q1 : ℝ) / ((B.q1 : ℝ) + (B.q2 : ℝ))))
@@ -2134,7 +2138,8 @@ theorem schleischitz_problem4_step3_mathlib_primitives :
             |(q : ℝ) * y - (round ((q : ℝ) * y) : ℝ)|)
       else 0) = uniformLittlewoodScale Q x y := by
     intro Q x y
-    unfold uniformLittlewoodScale uniformLittlewoodMinNat nearestIntDist
+    unfold uniformLittlewoodScale uniformLittlewoodMinNat
+    simp only [distInt_eq_round]
     split_ifs <;> ring
   refine ⟨?_, ?_, ?_⟩
   · intro Q hQ x y

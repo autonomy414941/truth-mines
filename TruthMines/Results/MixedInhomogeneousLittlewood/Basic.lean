@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
 public import Mathlib.Algebra.Order.Round
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Int.GCD
@@ -12,6 +13,10 @@ public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import TruthMines.Results.MixedInhomogeneousLittlewood.Statement
+
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
 
 /-!
 # Pseudo-Absolute Values and the Universal Khintchine–Minkowski `1/4` Upper Bound
@@ -49,105 +54,17 @@ open Finset Filter
 /-! ## Section 1: Distance to the Nearest Integer -/
 
 
-theorem distInt_nonneg (x : ℝ) : 0 ≤ distInt x :=
-  abs_nonneg _
-
-theorem distInt_le_half (x : ℝ) : distInt x ≤ 1 / 2 :=
-  abs_sub_round x
-
-theorem exists_int_distInt_eq (x : ℝ) : ∃ m : ℤ, distInt x = |x - (m : ℝ)| :=
-  ⟨round x, rfl⟩
-
-theorem distInt_le_abs_sub_int (x : ℝ) (m : ℤ) : distInt x ≤ |x - (m : ℝ)| := by
-  unfold distInt
-  have hround : |x - (round x : ℝ)| ≤ 1 / 2 := abs_sub_round x
-  have h1 : -(1 / 2 : ℝ) ≤ x - (round x : ℝ) ∧ x - (round x : ℝ) ≤ 1 / 2 :=
-    abs_le.mp hround
-  rcases lt_trichotomy m (round x) with hlt | rfl | hgt
-  · have hm : (m : ℝ) + 1 ≤ (round x : ℝ) := by exact_mod_cast Int.add_one_le_iff.mpr hlt
-    have hpos : 1 / 2 ≤ x - (m : ℝ) := by linarith
-    have habs : |x - (m : ℝ)| = x - (m : ℝ) := abs_of_nonneg (by linarith)
-    linarith
-  · exact le_rfl
-  · have hm : (round x : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast Int.add_one_le_iff.mpr hgt
-    have hneg : x - (m : ℝ) ≤ -(1 / 2 : ℝ) := by linarith
-    have habs : |x - (m : ℝ)| = (m : ℝ) - x := by
-      rw [← abs_neg, neg_sub]
-      exact abs_of_nonneg (by linarith)
-    linarith
-
 theorem distInt_eq_csInf (x : ℝ) :
     distInt x = sInf (Set.range fun m : ℤ => |x - (m : ℝ)|) := by
   apply le_antisymm
   · apply le_csInf (Set.range_nonempty _)
     rintro _ ⟨m, rfl⟩
     exact distInt_le_abs_sub_int x m
-  · exact csInf_le ⟨0, by rintro _ ⟨m, rfl⟩; exact abs_nonneg _⟩ ⟨round x, rfl⟩
-
-@[simp]
-theorem distInt_intCast (m : ℤ) : distInt (m : ℝ) = 0 := by
-  apply le_antisymm _ (distInt_nonneg _)
-  simpa using distInt_le_abs_sub_int (m : ℝ) m
-
-theorem distInt_add_int (x : ℝ) (k : ℤ) : distInt (x + (k : ℤ)) = distInt x := by
-  apply le_antisymm
-  · calc
-      distInt (x + (k : ℤ)) ≤ |(x + (k : ℤ)) - ((round x + k : ℤ) : ℝ)| :=
-        distInt_le_abs_sub_int (x + (k : ℤ)) (round x + k)
-      _ = distInt x := by unfold distInt; push_cast; ring_nf
-  · calc
-      distInt x = distInt ((x + (k : ℤ)) + ((-k : ℤ) : ℝ)) := by push_cast; ring_nf
-      _ ≤ |((x + (k : ℤ)) + ((-k : ℤ) : ℝ)) - ((round (x + (k : ℤ)) - k : ℤ) : ℝ)| :=
-        distInt_le_abs_sub_int _ (round (x + (k : ℤ)) - k)
-      _ = distInt (x + (k : ℤ)) := by unfold distInt; push_cast; ring_nf
-
-theorem distInt_sub_int (x : ℝ) (k : ℤ) : distInt (x - (k : ℤ)) = distInt x := by
-  have h : x - (k : ℤ) = x + ((-k : ℤ) : ℝ) := by push_cast; ring
-  rw [h, distInt_add_int]
-
-@[simp]
-theorem distInt_neg (x : ℝ) : distInt (-x) = distInt x := by
-  apply le_antisymm
-  · calc
-      distInt (-x) ≤ |-x - ((-round x : ℤ) : ℝ)| := distInt_le_abs_sub_int (-x) (-round x)
-      _ = |-(x - (round x : ℝ))| := by push_cast; ring_nf
-      _ = distInt x := abs_neg _
-  · calc
-      distInt x = distInt (-(-x)) := by rw [neg_neg]
-      _ ≤ |-(-x) - ((-round (-x) : ℤ) : ℝ)| := distInt_le_abs_sub_int (-(-x)) (-round (-x))
-      _ = |(-(-x - (round (-x) : ℝ)))| := by push_cast; ring_nf
-      _ = distInt (-x) := abs_neg _
+  · exact csInf_le ⟨0, by rintro _ ⟨m, rfl⟩; exact abs_nonneg _⟩ ⟨round x, (distInt_eq_round x).symm⟩
 
 theorem distInt_neg_sub_half (x : ℝ) : distInt (-x - 1 / 2) = distInt (x - 1 / 2) := by
   have h : -x - (1 / 2 : ℝ) = -(x - 1 / 2) - ((1 : ℤ) : ℝ) := by push_cast; ring
   rw [h, distInt_sub_int, distInt_neg]
-
-theorem abs_distInt_sub_distInt_le (x y : ℝ) : |distInt x - distInt y| ≤ |x - y| := by
-  rw [abs_sub_le_iff]
-  constructor
-  · have h := distInt_le_abs_sub_int x (round y)
-    have htri : |x - (round y : ℝ)| ≤ |x - y| + |y - (round y : ℝ)| := by
-      simpa [sub_add_sub_cancel] using abs_add_le (x - y) (y - (round y : ℝ))
-    unfold distInt at *
-    linarith
-  · have h := distInt_le_abs_sub_int y (round x)
-    have htri : |y - (round x : ℝ)| ≤ |y - x| + |x - (round x : ℝ)| := by
-      simpa [sub_add_sub_cancel] using abs_add_le (y - x) (x - (round x : ℝ))
-    rw [abs_sub_comm y x] at htri
-    unfold distInt at *
-    linarith
-
-theorem distInt_eq_zero_iff (x : ℝ) : distInt x = 0 ↔ ∃ m : ℤ, x = (m : ℝ) := by
-  constructor
-  · intro h
-    refine ⟨round x, ?_⟩
-    exact sub_eq_zero.mp (abs_eq_zero.mp h)
-  · rintro ⟨m, rfl⟩
-    exact distInt_intCast m
-
-theorem distInt_pos_iff (x : ℝ) : 0 < distInt x ↔ ∀ m : ℤ, x ≠ (m : ℝ) := by
-  rw [lt_iff_le_and_ne]
-  simp [distInt_nonneg, eq_comm (a := (0 : ℝ)), distInt_eq_zero_iff]
 
 /-! ## Section 2: Dividing Sequences and `𝒟`-Adic Pseudo-Absolute Values -/
 
@@ -470,7 +387,7 @@ theorem exists_coprime_rat_approx_large_denom {α : ℝ} (hα : Irrational α) (
       |(q : ℝ) * α - (p : ℝ)| < 1 / (q : ℝ) := by
   have hpos_dist : ∀ m : ℕ, 1 ≤ m → 0 < distInt ((m : ℝ) * α) := by
     intro m hm
-    rw [distInt_pos_iff]
+    rw [distInt_pos_iff_not_int, not_exists]
     intro k hk
     apply hα
     refine ⟨(k : ℚ) / (m : ℚ), ?_⟩
@@ -634,7 +551,7 @@ theorem mixed_inhomogeneous_two_sided_exists_le_one_fourth
   have hη : 0 < η := by
     rw [Finset.lt_inf'_iff]
     intro a _
-    rw [distInt_pos_iff]
+    rw [distInt_pos_iff_not_int, not_exists]
     intro m hm
     apply hγ a (-m)
     push_cast

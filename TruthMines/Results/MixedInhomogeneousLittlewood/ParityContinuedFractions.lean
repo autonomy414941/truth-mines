@@ -8,6 +8,10 @@ module
 public import TruthMines.Results.MixedInhomogeneousLittlewood.Basic
 public import Mathlib.Algebra.Ring.Parity
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
+attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg
+
 /-!
 # Parity-Controlled Continued Fractions and the Sharpened Parity-Legendre Inequality
 
@@ -1011,8 +1015,8 @@ satisfies `(2B - 1) / (8B) < t * ‖t * θ - 1/2‖` (and in particular `1 / 8 <
 theorem IsOddEvenBounded.half_shift_mul_distInt_gt {B : ℕ} {b : ℕ → ℕ} {θ : ℝ}
     (h : IsOddEvenBounded B b) (hθ : HasAlternatingErrors b θ) {t : ℕ} (ht : 1 ≤ t) :
     ((2 * (B : ℝ) - 1) / (8 * (B : ℝ))) < (t : ℝ) * distInt ((t : ℝ) * θ - 1 / 2) := by
-  obtain ⟨N, hN⟩ := exists_int_distInt_eq ((t : ℝ) * θ - 1 / 2)
-  rw [hN]
+  obtain ⟨N, hN⟩ := exists_abs_sub_int_eq_distInt ((t : ℝ) * θ - 1 / 2)
+  rw [← hN]
   let U : ℤ := 2 * N + 1
   let V : ℤ := 2 * (t : ℤ)
   have hV_pos : 2 ≤ V := by dsimp [V]; omega
@@ -1111,8 +1115,8 @@ theorem IsOddEvenBounded.tail_half_shift_mul_distInt_gt {B B' R : ℕ} {b : ℕ 
     (hB' : 1 ≤ B') (hR : 1 ≤ R) (htail : ∀ k : ℕ, R ≤ k → 2 * B' ≤ b k)
     {t : ℕ} (ht : 1 ≤ t) (hgt : cfQ b R < 2 * (t : ℤ)) :
     ((2 * (B' : ℝ) - 1) / (8 * (B' : ℝ))) < (t : ℝ) * distInt ((t : ℝ) * θ - 1 / 2) := by
-  obtain ⟨N, hN⟩ := exists_int_distInt_eq ((t : ℝ) * θ - 1 / 2)
-  rw [hN]
+  obtain ⟨N, hN⟩ := exists_abs_sub_int_eq_distInt ((t : ℝ) * θ - 1 / 2)
+  rw [← hN]
   let U : ℤ := 2 * N + 1
   let V : ℤ := 2 * (t : ℤ)
   let g : ℕ := Int.gcd U V
