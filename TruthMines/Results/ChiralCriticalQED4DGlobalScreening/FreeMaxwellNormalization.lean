@@ -87,7 +87,7 @@ theorem freeMaxwell_lintegral_modes (e₀ ξ : ℝ) (he : 0 < e₀)
   have hM : 0 < M := ENNReal.ofReal_pos.mpr (Finset.prod_pos fun i _ ↦ normalModeMass_pos (a i))
   refine ⟨(c : ℝ≥0∞) * V * M, ?_, ?_, ?_⟩
   · have hc' : 0 < (c : ℝ≥0∞) := ENNReal.coe_pos.mpr hc
-    exact ENNReal.mul_pos (ENNReal.mul_pos hc'.ne' hV.1.ne').ne' hM.ne' 
+    exact ENNReal.mul_pos (ENNReal.mul_pos hc'.ne' hV.1.ne').ne' hM.ne'
   · apply lt_top_iff_ne_top.mpr
     exact ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top hV.2.ne) ENNReal.ofReal_ne_top
   · intro H F hF hHF
