@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.StationaryWaveFields5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingCompactFlow5
+public import TruthMines.Core.Analysis.ODE.InvariantFlow
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingIntrinsicHessian5
 
 @[expose] public noncomputable section
@@ -66,13 +66,14 @@ theorem exists_auxRadialFlow5 (S : CompactT2HorizonShell3) (B G : Vec4→AuxMat5
     exact ((ContDiffOn.sum fun k _ => (hB' k i).mul (hA k j)).add
       (ContDiffOn.sum fun k _ => (hB' k j).mul (hA i k))).add hG'
   have hK : IsCompact K := (compact_crossSection S).image (continuous_id.prodMk continuous_const)
-  have hKn : K.Nonempty :=
-    ⟨initial (S.chart 0 0 0),mem_image_of_mem initial (S.chart_mem_section 0 (by norm_num) 0 0)⟩
   have hKU : K⊆U := by
     rintro _ ⟨q,hq,rfl⟩
     exact ⟨hq.1,trivial⟩
-  obtain ⟨φ,δ,W,hδ,hW,hKW,hWU,hzero,hflow,hsmooth⟩ :=
-    compact_autonomous_smooth_flow hU hV hK hKn hKU
+  obtain ⟨δ,W,φ,hδ,hW,hKW,hWU,hsmooth,hmem,hzero,hderiv,_⟩ :=
+    exists_contDiffOn_ode_flow_on_compact hU hK hKU hV
+  have hflow (t : ℝ) (ht : t∈Ioo (-δ) δ) (x : AuxState5) (hx : x∈W) :
+      φ t x∈U ∧ HasDerivAt (fun s => φ s x) (V (φ t x)) t :=
+    ⟨hmem t ht x hx,hderiv t ht x hx⟩
   let r₁ := min δ S.r₀
   have hr₁ : 0<r₁ := lt_min hδ S.hr₀
   have hr_le : r₁≤S.r₀ := min_le_right _ _

@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingStationaryQuotient5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingRadialCovector5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingCompactFlow5
+public import TruthMines.Core.Analysis.ODE.SmoothFlow
 
 @[expose] public noncomputable section
 

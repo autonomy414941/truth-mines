@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.ODE.InvariantFlow
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonModelShell
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveClosure
 
@@ -26,6 +27,8 @@ noncomputable section
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
+
+open TruthMines.Core.Analysis.ODE (exists_contDiffOn_ode_flow_on_compact)
 
 open Filter Set Topology
 open scoped Matrix Topology

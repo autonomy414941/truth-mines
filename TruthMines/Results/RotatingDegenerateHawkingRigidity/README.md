@@ -155,7 +155,7 @@ shrinking `Ω` to a smaller `ΦT`-invariant open collar around `H`.
   `HorizonIntrinsicAxisymmetry.lean`, `HorizonNhekCalibration.lean`, `HorizonSphereDiffeo.lean`,
   `HorizonModelShell.lean`, `HorizonModelCollar.lean`, `HorizonRainichCalibration.lean`,
   `HorizonCollarConstruction.lean` —
-  Step 1 geometric Gaussian null collar construction: Banach-IFT `C^∞` parametric ODE flows,
+  Step 1 geometric Gaussian null collar construction: shared Core `InvariantFlow` smooth compact/invariant ODE flows,
   pure-vacuum horizon Raychaudhuri zero-shear (`horizon_second_fundamental_form_zero`) and intrinsic
   `2π`-periodic `S¹` section isometry flow, pole-to-pole meridian geodesic shooting, zero orbit-mean
   surface gravity (`orbit_integral_sectionSurfaceGravity3_eq_zero`) and intrinsic Hollands–Ishibashi
