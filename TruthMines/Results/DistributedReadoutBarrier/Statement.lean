@@ -2,7 +2,7 @@ module
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Choi
-public import TruthMines.Results.DistributedReadoutBarrier.Statement.Optimal
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Trade
 
 /-!
 # Distributed readout barriers
@@ -14,6 +14,7 @@ Encoded outgoing programs are covered without a return trip, even when
 each receiver retains all output registers. Opposite phase choices give
 a quadratic energy estimate for any finite list of vectors. A folded clock
 shows sharp order for the protected-state obstruction. Vanishing mixed moments
-also give a finite bound for a sign change across a propagation path.
+also give a finite bound for a sign change across a propagation path. The optimal
+strength tradeoff is attained by explicit finite quadratic forms.
 The proof files are independent of this entry point.
 -/
