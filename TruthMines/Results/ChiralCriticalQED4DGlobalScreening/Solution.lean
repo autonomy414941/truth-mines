@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.Statement
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.FiniteClaimAssembly
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.PlaquetteLawGaugeAndIsotropy
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.PlaquetteFejerComparison
