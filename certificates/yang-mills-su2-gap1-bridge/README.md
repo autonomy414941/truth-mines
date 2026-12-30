@@ -352,3 +352,36 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    and constructing `Foil S80-A3b` (reflection-positive nonnegative `2x2` transfer matrix `T(b) = [[1, b],
    [b, 0]]` with real log-gap `> 0.81 > 0` at `b = 1.19652` across all even `L_t` yet complex Fisher zero
    at `z = +/- i/sqrt(2)` inside `|z| < 3/4`).
+38. **`su2-all-parity-infinite-halfstrip-zero-decay-and-cap-compression`**: Exact rational and
+   outward-rounded interval certificate establishing the non-asymptotic two-sided continuous Bessel
+   Gaussian enclosure `sqrt(2/pi) y^(-3/2) (1 - 3/(4y)) < e^(-y) (2 I_1(y)/y) < sqrt(2/pi) y^(-3/2)`
+   (`y > 3/4`), the three-point convex secant bound `ln hat_Z_Lambda(t/2) - ln hat_Z_Lambda(t) <
+   18.40 |Lambda| + 6 ln t + 1.3` across all real `t >= 2` and all `L >= 4` (canceling `-(9/2)|Lambda|
+   ln t` identically via `(3|Lambda| - 3)` co-forest peeling vs `(3|Lambda| + 1)` cotree vMF Gibbs
+   conditioning), and the `C^(1,1)` Green-tent + superharmonic Poisson-Blaschke `O(|Lambda| / x_0)`
+   Fisher-zero decay bound on the entire semi-infinite two-loop half-strip `[x_0, +inf) + i[-0.644,
+   0.644]` WITHOUT center symmetry (covering BOTH even `n` and odd `m = n + 1`, where unshifted
+   `Signed Replica XV` gives `> 4.91 |Lambda|` `Foil S81-A1a`, reducing to `< 1.70 |Lambda| < 2|Lambda|`
+   at `x_0 = 56`, `< 0.66 |Lambda|` at `x_0 = 100`, `< 0.013 |Lambda|` at `x_0 = 2500`, and `< 0.0053
+   |Lambda|` at `x_0 = 6000`), plus `O(|Lambda| / X)` right-return cap bounds (`< 1.50 |Lambda|` at
+   `X = 57.5`).
+39. **`su2-bad-rung-trichotomy-and-mixed-sign-flip-140`**: Exact rational binary-matroid (`F_2`-closed
+   cycle) moment-cumulant certificate resolving the leaf/tree and mixed odd-even incompatible-link
+   regimes at `b <= 1.40`: certifying exact disconnection on the `80`-face zero-rung control (`E_4 = 8`,
+   nullity `4`, `M = 128, C = 0`), strictly positive all-spin cumulants `M = C = d^2 in {4, 9, 16}` on
+   the `22`-face nullity-`1` single-bad-link pinched leaf surface (`E_4 = 1`, `Foil S81-A2a`), strictly
+   positive cumulant `M = 256, C = +64 > 0` on the `38`-face (`26+6+6`, `E_4 = 9`, nullity `5`)
+   single-bad-rung cut-edge bridge (`T = 0`), and on the compact `80`-face (`68+6+6`, `E_4 = 10`,
+   nullity `5`) two-bad-rung cycle certifying pure-fundamental `(1,1,1) -> (1792/9, -512/9)` alongside
+   complete negative-to-positive integer cumulant flips across every mixed odd-even promotion
+   (`(1,1,2) -> (448, +16)`, `(1,2,2) -> (1008, +36)`, `(2,1,1) -> (468, +36)`, `Foil S81-A2b`), with
+   mixed bad-rung 4D Klarner SV derivative envelope `< 3e-10` (`> 1.1e8x` inside `0.03369`).
+40. **`su2-conformal-twoloop-rim-geometry-and-5d-u1-obstructions`**: Outward-rounded rational-interval
+   certificate for `Signed Replica XXI`'s conformal two-loop domain `Omega_1` (`alpha = 11/(3 pi^2)`,
+   `k = 51/121`, contraction `alpha k < 0.157`, strip heights `< 0.652` on `u > -0.481`, `< 0.634` on
+   `u >= 0`, `< 0.620` on `u >= 0.73`, left-edge containment `0.73^2 + 0.652^2 < 0.980^2 < 0.980546^2`,
+   right-edge conformal expansion `0.04(1/alpha - k/2) > (k/2)(0.652/3)^2`, and conservative bit
+   thresholds `2^(-3831)` at `X = 19`, `2^(-11763)` at `X = 57.5`), paired with `Foil S81-A3a` (exact
+   4D `{0,1}^4` 8-edge binary matching hitting all `24/24` squares once vs 5D `{0,1}^5` vertex-disjoint
+   matching ceiling `64 < 80` squares and `8 < 10` plaquettes/site) and `Foil S81-A3b` (4D `U(1)`
+   `D_{2n}(8) > 0.105 > 5 * 0.01981` forcing `liminf_{n->inf} Q_n^(U(1))(8)/n > 0` in the exterior rim).
