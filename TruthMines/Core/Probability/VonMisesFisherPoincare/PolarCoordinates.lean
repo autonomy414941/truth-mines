@@ -145,8 +145,8 @@ theorem hasFDerivAt_polarPoint_angular (n : ℕ) (θ : ℝ) (y : E (Fin n)) :
     funext i
     refine Fin.cases ?_ (fun j => ?_) i <;> simp
   rw [he]
-  simpa only [zero_add] using
-    (hasFDerivAt_const (joinCoord n (Real.cos θ) 0) y).add (polarAngularCLM n θ).hasFDerivAt
+  exact (hasFDerivAt_const_add_iff (joinCoord n (Real.cos θ) 0)).2
+    (polarAngularCLM n θ).hasFDerivAt
 
 /-- Squared norm of the tangential gradient on the unit sphere: the
 ambient gradient minus its radial orthogonal projection. -/

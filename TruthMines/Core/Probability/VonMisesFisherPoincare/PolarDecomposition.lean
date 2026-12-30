@@ -119,7 +119,7 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
   let J := polarAverage μ G
   let w := polarWeight d κ
   let c : ℝ := 1 / ((d : ℝ) + 3)
-  let λ : ℝ := (d : ℝ) + 1
+  let gap : ℝ := (d : ℝ) + 1
   have ha := continuous_polarAverage μ hF
   have hb := continuous_polarAverage μ hF'
   have ha' : ∀ θ, HasDerivAt a (b θ) θ :=
@@ -169,23 +169,23 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
   have hQ' := (polarBartaFlux_contDiff d c κ).continuous_deriv (by simp)
   have hw := (polarWeight_contDiff d κ).continuous
   have hpt : ∀ θ ∈ Ioo (0 : ℝ) Real.pi,
-      λ * w θ * V θ + (deriv Q θ * V θ + Q θ * V' θ) ≤
+      gap * w θ * V θ + (deriv Q θ * V θ + Q θ * V' θ) ≤
         w θ * (K θ + J θ) := by
     intro θ hθ
     have hs := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
-    have halg : λ * w θ * V θ + (deriv Q θ * V θ + Q θ * V' θ) ≤
+    have halg : gap * w θ * V θ + (deriv Q θ * V θ + Q θ * V' θ) ≤
         w θ * (K θ + (d : ℝ) / Real.sin θ ^ 2 * V θ) := by
       have heq (y : Y) :
-          λ * w θ * H (θ,y) ^ 2 +
+          gap * w θ * H (θ,y) ^ 2 +
             (deriv Q θ * H (θ,y) ^ 2 +
               Q θ * (2 * H (θ,y) * H' (θ,y))) ≤
           w θ * (H' (θ,y) ^ 2 + (d : ℝ) / Real.sin θ ^ 2 * H (θ,y) ^ 2) := by
-        simpa [λ,w,Q] using polarBarta_energy_pointwise d 0 c κ hd hc₀ hc₁ hc
+        simpa [gap,w,Q] using polarBarta_energy_pointwise d 0 c κ hd hc₀ hc₁ hc
           (θ := θ) (u := H (θ,y)) (u' := H' (θ,y)) hθ
       have iH2 := integrable_slice μ (hH.pow 2) θ
       have iHD2 := integrable_slice μ (hH'.pow 2) θ
       have iCross := integrable_slice μ ((continuous_const.mul hH).mul hH') θ
-      have hi₁ := (iH2.const_mul (λ * w θ)).add
+      have hi₁ := (iH2.const_mul (gap * w θ)).add
         ((iH2.const_mul (deriv Q θ)).add (iCross.const_mul (Q θ)))
       have hi₂ := (iHD2.add (iH2.const_mul ((d : ℝ) / Real.sin θ ^ 2))).const_mul (w θ)
       have hi := integral_mono hi₁ hi₂ heq
@@ -205,12 +205,12 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       exact ((polarBartaFlux_contDiff d c κ).differentiable (by simp)).differentiableAt.hasDerivAt.mul (hVderiv θ)
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder
       (((hQ'.mul hV).add (hQ.mul hV')).intervalIntegrable _ _),hVzero,hVpi,mul_zero,mul_zero,sub_self]
-  have hvInt : λ * (∫ θ in 0..Real.pi, w θ * V θ) ≤
+  have hvInt : gap * (∫ θ in 0..Real.pi, w θ * V θ) ≤
       (∫ θ in 0..Real.pi, w θ * K θ) + (∫ θ in 0..Real.pi, w θ * J θ) := by
     have hiV := (hw.mul hV).intervalIntegrable 0 Real.pi
     have hiFlux := ((hQ'.mul hV).add (hQ.mul hV')).intervalIntegrable 0 Real.pi
     have h := intervalIntegral.integral_mono_on_of_le_Ioo Real.pi_pos.le
-      ((hiV.const_mul λ).add hiFlux) ((hw.mul (hK.add hJ)).intervalIntegrable _ _)
+      ((hiV.const_mul gap).add hiFlux) ((hw.mul (hK.add hJ)).intervalIntegrable _ _)
       (fun θ hθ => by simpa only [mul_assoc] using hpt θ hθ)
     rwa [intervalIntegral.integral_add (hiV.const_mul _) hiFlux,
       intervalIntegral.integral_const_mul,hflux,add_zero,
@@ -246,7 +246,7 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       ((hw.mul hJ).intervalIntegrable _ _),
       intervalIntegral.integral_add ((hw.mul hK).intervalIntegrable _ _)
         ((hw.mul (hb.pow 2)).intervalIntegrable _ _)]
-  change λ * (∫ θ in 0..Real.pi, w θ * polarAverage μ (fun p => (F p - m) ^ 2) θ) ≤
+  change gap * (∫ θ in 0..Real.pi, w θ * polarAverage μ (fun p => (F p - m) ^ 2) θ) ≤
     ∫ θ in 0..Real.pi, w θ * (polarAverage μ (fun p => F' p ^ 2) θ + J θ)
   rw [hlhs,hrhs,mul_add]
   exact (add_le_add hvInt hrad).trans_eq (by ring)

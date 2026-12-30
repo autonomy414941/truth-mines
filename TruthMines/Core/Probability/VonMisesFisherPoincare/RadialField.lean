@@ -52,7 +52,7 @@ theorem hasDerivAt_polarPoissonField (d : ℕ) (κ : ℝ) (hd : 0 < d)
         polarPrimitive d κ f θ * (polarWeight d κ θ * polarDrift d κ θ)) /
         polarWeight d κ θ ^ 2 := by
     unfold polarPoissonDerivative polarPoissonField
-    field_simp [hw] <;> ring
+    field_simp [hw]
   have hfun : polarPoissonField d κ f = polarPrimitive d κ f / polarWeight d κ := by
     funext t
     rfl

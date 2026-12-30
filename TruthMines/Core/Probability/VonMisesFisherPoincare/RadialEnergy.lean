@@ -73,11 +73,17 @@ private theorem hasDerivAt_polarDrift (d : ℕ) (κ θ : ℝ) (hs : Real.sin θ 
       (-(d : ℝ) / Real.sin θ ^ 2 - κ * Real.cos θ) θ := by
   have h₁ : HasDerivAt (fun x => Real.cos x / Real.sin x)
       (-(1 / Real.sin θ ^ 2)) θ := by
-    simpa only [polarBartaLog, zero_mul, zero_add, add_zero] using
+    have he : polarBartaLog 0 κ = fun x => Real.cos x / Real.sin x := by
+      funext x
+      simp [polarBartaLog]
+    rw [← he]
+    simpa only [zero_mul, zero_add, add_zero] using
       hasDerivAt_polarBartaLog 0 κ θ hs
   have h₂ := (Real.hasDerivAt_sin θ).const_mul κ
   convert (h₁.const_mul (d : ℝ)).sub h₂ using 1
-  ring
+  · funext x
+    rfl
+  · ring
 
 private def polarDriftFlux (d : ℕ) (κ θ : ℝ) : ℝ :=
   (d : ℝ) * polarBartaFlux d (-(d : ℝ)⁻¹) κ θ
@@ -119,9 +125,9 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
   let u := polarPoissonField d κ f
   let u' := polarPoissonDerivative d κ f
   let w := polarWeight d κ
-  let λ : ℝ := (d : ℝ) + 1
+  let gap : ℝ := (d : ℝ) + 1
   let c : ℝ := 2 / ((d : ℝ) + 3)
-  have hλ : 0 < λ := by dsimp [λ]; positivity
+  have hgap : 0 < gap := by dsimp [gap]; positivity
   have hc₀ : 0 ≤ c := by dsimp [c]; positivity
   have hc₁ : c ≤ 1 := by
     dsimp [c]; apply (div_le_iff₀ (by positivity)).2; norm_num; positivity
@@ -247,23 +253,23 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
     field_simp [(polarWeight_pos d κ hθ).ne']
   rw [hwu] at hF
   have hnonneg : 0 ≤ ∫ θ in 0..Real.pi,
-      w θ * (deriv f θ + λ * u θ) ^ 2 := by
+      w θ * (deriv f θ + gap * u θ) ^ 2 := by
     apply intervalIntegral.integral_nonneg Real.pi_pos.le
     intro θ hθ
     exact mul_nonneg (mul_nonneg (pow_nonneg
       (Real.sin_nonneg_of_nonneg_of_le_pi hθ.1 hθ.2) _) (Real.exp_pos _).le) (sq_nonneg _)
   have hcrossreg := (hwreg.mul hureg).mul hfDreg
-  have hconst1 : PolarRegular (fun _ : ℝ => 2 * λ) := PolarRegular.of_continuous continuous_const
-  have hconst2 : PolarRegular (fun _ : ℝ => λ ^ 2) := PolarRegular.of_continuous continuous_const
+  have hconst1 : PolarRegular (fun _ : ℝ => 2 * gap) := PolarRegular.of_continuous continuous_const
+  have hconst2 : PolarRegular (fun _ : ℝ => gap ^ 2) := PolarRegular.of_continuous continuous_const
   have hsqeq :
-      (∫ θ in 0..Real.pi,w θ * (deriv f θ + λ * u θ) ^ 2) =
+      (∫ θ in 0..Real.pi,w θ * (deriv f θ + gap * u θ) ^ 2) =
         (∫ θ in 0..Real.pi,w θ * deriv f θ ^ 2) +
-        2 * λ * (∫ θ in 0..Real.pi,w θ * u θ * deriv f θ) +
-        λ ^ 2 * (∫ θ in 0..Real.pi,w θ * u θ ^ 2) := by
+        2 * gap * (∫ θ in 0..Real.pi,w θ * u θ * deriv f θ) +
+        gap ^ 2 * (∫ θ in 0..Real.pi,w θ * u θ ^ 2) := by
     calc
       _ = ∫ θ in 0..Real.pi,
-        w θ * deriv f θ ^ 2 + (2 * λ) * (w θ * u θ * deriv f θ) +
-          λ ^ 2 * (w θ * u θ ^ 2) := by
+        w θ * deriv f θ ^ 2 + (2 * gap) * (w θ * u θ * deriv f θ) +
+          gap ^ 2 * (w θ * u θ ^ 2) := by
           apply intervalIntegral.integral_congr
           intro θ _
           ring
@@ -275,11 +281,11 @@ theorem polar_radial_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
           (hconst1.mul hcrossreg).integrable,
           intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
   rw [hsqeq] at hnonneg
-  change λ * (∫ θ in 0..Real.pi, w θ * u θ ^ 2) ≤
+  change gap * (∫ θ in 0..Real.pi, w θ * u θ ^ 2) ≤
     (∫ θ in 0..Real.pi, w θ * f θ ^ 2) at hBarta
-  have hB := mul_le_mul_of_nonneg_left hBarta hλ.le
-  have hF' := congrArg (fun x : ℝ => 2 * λ * x) hF
-  change λ * (∫ θ in 0..Real.pi, w θ * f θ ^ 2) ≤
+  have hB := mul_le_mul_of_nonneg_left hBarta hgap.le
+  have hF' := congrArg (fun x : ℝ => 2 * gap * x) hF
+  change gap * (∫ θ in 0..Real.pi, w θ * f θ ^ 2) ≤
     ∫ θ in 0..Real.pi, w θ * deriv f θ ^ 2
   nlinarith
 
