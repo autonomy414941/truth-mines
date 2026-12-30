@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + single-counted Window-1B directional XXXII+XXXIX 0.3700 & XLVII radial dual audit, LXV-LXVIII shared-edge cubic pins/ceilings + clover cubic decoupling + hybrid Color-Triple curve, Window-1B chiral-variation XXX+XXXII+XXXIX 0.3873/0.3915 extension + LXIX 0.0860 two-energy audit & 0.6131 Color-Triple junction, unconditional all-amplitude reducible U(1) stationary closure across M_chord in (0, 2] + LXX-LXXII northern-hemisphere Re P > 1/20 & single-counted 2-color 0.5696/0.6684 audits, and complete closed-subgroup holonomy irreducibility overline{Hol_0(U)} == SU(2) + half-space unique continuation + sharpened LXXVII AngleLaw Theta <= 29/1000 & ratio-free W(U) > 33/5e7 + LXXIII-LXXVII PolyZ finite-change 58x coercivity 29/100, two-wing 3D-half-space pinning, & Window-1B below-chord-1 M_chord < 0.9982 collapse)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades, LVI-LVIII site-flow Yukawa-Kwong ceiling + vertex-3-cube Gram localization, LIX scale-invariance + LXIII Window-1A refutation + LX-LXI 256-site Bianchi/clover + single-counted Window-1B directional XXXII+XXXIX 0.3700 & XLVII radial dual audit, LXV-LXVIII shared-edge cubic pins/ceilings + clover cubic decoupling + hybrid Color-Triple curve, Window-1B chiral-variation XXX+XXXII+XXXIX 0.3873/0.3915 extension + LXIX 0.0860 two-energy audit & 0.6131 Color-Triple junction, unconditional all-amplitude reducible U(1) stationary closure across M_chord in (0, 2] + LXX-LXXII northern-hemisphere Re P > 1/20 & single-counted 2-color 0.5696/0.6684 audits, and complete closed-subgroup holonomy irreducibility overline{Hol_0(U)} == SU(2) + half-space unique continuation + sharpened LXXVII AngleLaw Theta <= 29/1000 & ratio-free W(U) > 33/5e7 + LXXIII-LXXVII PolyZ finite-change 58x coercivity 29/100, two-wing 3D-half-space pinning, & Window-1B below-chord-1 M_chord < 0.9982 collapse, and 153-syzygy Walsh-even Plucker-ideal Grassmannian 16-block LDL^T SOS 2 Z/u^4 <= 313/200 + unconditional all-amplitude M_chord in (0, 2] sitewise 2-color leading-wedge/form-bound/Feynman-Kac closure + self-contained 1,536-step Green walk & 864-vertex LXXXIII Schur replay + LXXXI Window-1B M_chord < 2/sqrt(5) & 87.2x/8.6x pinning + SharpHardy LXXXVI fixed-lattice harmonic-section envelope)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "f7f93b9709b6ac17b19a41ae0ac65cb7892e02fe1056c511e3effdcd8864f33c"
+sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -226,7 +226,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass12-joint-color-site-laplacian-and-window1b"
@@ -250,7 +250,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass13-shared-edge-cubic-and-clover-decoupling"
@@ -274,7 +274,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass14-window1b-chiral-split-and-lxix-086-audit"
@@ -298,11 +298,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "f7f93b9709b6ac17b19a41ae0ac65cb7892e02fe1056c511e3effdcd8864f33c"
+sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass15-reducible-closure-and-lxx-lxxii-audit"
@@ -326,11 +326,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "f7f93b9709b6ac17b19a41ae0ac65cb7892e02fe1056c511e3effdcd8864f33c"
+sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "c914b86f4c2c7bf8c576fec822825e15ea67c5c76cebb6a0b310e032e3406022"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
 
 [[claims.checks]]
 name = "verify-pass16-holonomy-irreducibility-anglelaw-and-pinning"
@@ -346,3 +346,31 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Sharpened AngleLaw Theta <="]
+
+[[claims]]
+id = "su2-gear2-all-amplitude-2color-plucker-ideal-and-lxxix-lxxxvi-synthesis"
+summary = "Certify 153-syzygy Walsh-even Plucker-ideal Grassmannian 16-block rational LDL^T SOS 2 Z(c_1, c_2)/u_x^4 <= 313/200 = 1.5650 (with Gr(2,17) lower witness > 7453/5000 = 1.4906 and separated 3-layer sitewise-rank-2 SU(2)-holonomy witness), unconditional all-amplitude M_chord(U) in (0, 2] sitewise 2-color leading-wedge positivity (> 44/250 * 2 c_* R at vertices, > 41/250 at 4-cubes), arbitrary-test-function form bounds (<= 313/480 * 2 E(f) at vertices, < 68/100 at 4-cubes, vs off-shell 4-corner G 1_A counterexample >= 1.0168 * 2 E(f)), and uniformly bounded Feynman-Kac positive weights Phi_x in [1, 25]/[1, 60] backed by self-contained 1,536-step 16-shift Green walk (38 entries) & 864-vertex FourCorners LXXXIII Schur replay, plus 12-var PolyZ TripleStar LXXXI Eq. (3) (Window-1B M_chord < 2/sqrt(5) < 0.89443), 87.2x 2-square (109/250) & 8.6x I_wings (129/1000) pinning (opposite-wing s_crit in (0.3447, 0.3448)), and SharpHardy LXXXVI + Theorem 15 fixed-lattice harmonic-section envelope."
+tier = "standard"
+
+[[claims.inputs]]
+path = "README.md"
+sha256 = "3cd9d6954d7e96c26068d448520c6c69625ebc0da67f98ce14a12671fddf3f85"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "1b2a9357f531f4b8f7f391c47263ad3d4e7ecfee65e34a5436dcb307ef741145"
+
+[[claims.checks]]
+name = "verify-pass17-all-amplitude-2color-and-lxxix-lxxxvi"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass17-all-amplitude-2color-and-lxxix-lxxxvi"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 17] Plucker-ideal Grassmannian 16-block LDL^T SOS (153 syzygies", "wedge margin V=+0.17793>44/250", "form<=0.6521*2E(f)", "87.2x 2-square (109/250) & 8.6x I_wings (129/1000) pinning", "M_chord<2/sqrt(5)<0.89443"]
+
+[[claims.checks]]
+name = "reject-overreached-plucker-2col-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass17-all-amplitude-2color-and-lxxix-lxxxvi", "--plucker-2col-cap-override", "1.4500"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Plucker-ideal Grassmannian 16-block LDL^T failed"]

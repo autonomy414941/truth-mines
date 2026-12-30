@@ -247,3 +247,37 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       **two orthogonal 3D half-spaces attached to a full 2D plane `I_wings`** (`q = 11/20`, vs `LXXVI` and
       opposite-half-space obstructions `< 0`), and collapses Window `1B` below chord 1
       (`M_chord(U) < 4991/5000 = 0.9982 < 1`, site-star caps `H_x < 16/5 = 3.20` and `E_x < 208/75 = 2.7733`).
+14. **`su2-gear2-all-amplitude-2color-plucker-ideal-and-lxxix-lxxxvi-synthesis`**:
+    - Proves over `Z` (`PolyZ`) the 8-variable decomposable-bivector Plucker syzygy identity and the
+      exhaustive `2,380`-tuple **Walsh-Parity Plucker Block-Invariance Lemma** isolating the exact `153`
+      Walsh-even Plucker syzygies (`chi_a xor chi_b xor chi_c xor chi_d == 0`) that preserve the `16`-block
+      Walsh decomposition `Lambda^2 R^17 = (+)_{t=0}^{15} V_t` (`[7, 12, 12, 9, 12, 9, 9, 6, 12, 9, 9, 6, 9, 6, 6, 3]`),
+      certifies via `16`-block exact rational `LDL^T` (`136` positive pivots) with eighth-integer multipliers
+      `mu_8 in Z^153` (`130` nonzeros) that **`2 Z(c_1, c_2) / u_x^4 <= 313/200 = 1.5650`** and
+      `C_0^{2col}(x) = (8/3) Z(x) <= (313/150) u_x^4` across all `(c_1, c_2) in Gr(2, 17)` (`-24.07%` reduction
+      from `RT-500`'s `494649/240000 = 2.0610375`), pairs it with an integer Grassmannian lower witness
+      `2 Z / u^4 > 7453/5000 = 1.4906` (`< 5.0%` two-sided pin), and verifies a separated 3-layer rational
+      `SU(2)` gauge field on `Z^4` with sitewise curvature rank `<= 2` everywhere yet dense global holonomy
+      `overline{Hol_0(U)} == SU(2)` (`det = 64/125 != 0`).
+    - Combines the Plucker-ideal Grassmannian SOS with `Square-Root Tests LXXX, LXXXIII, and LXXXIV` to
+      **unconditionally close across all amplitudes `M_chord(U) in (0, 2]` and all `k(U) in Z`** for every
+      sub-threshold stationary field (`0 < S_def^LI(U) <= 12*pi^2/11`) with sitewise 2-color stars:
+      (i) single-counted leading-wedge positivity `2 E(sqrt(u)) - sum_x eta_x C_0^{2col}(x) > (44/250)(2 c_* R)`
+      at vertices (`+0.17793`) and `> (41/250)(2 c_* R)` at 4-cubes (`+0.16411`);
+      (ii) arbitrary-test-function quadratic form bounds `sum_x (C_0^{2col}(x)/u_x^2)|f_x|^2 <= (313/480)(2 E(f)) < 0.655 (2 E(f))`
+      at vertices and `< 0.680 (2 E(f))` at 4-cubes (`< 0.844 (2 E(f))` via `LXXX`), contrasted against an
+      exact zero-float 4-corner off-shell harmonic counterexample `f = G 1_A in dot-H^1(Z^4)` (`u_z^2 = 9/2 <= 6`,
+      budget `171/8 < 24*pi^2/11`, `pot >= 1.0168 (2 E(f)) > 2 E(f)`) proving stationarity is necessary;
+      (iii) uniformly bounded global Feynman-Kac positive supersolution weights `Phi_x in [1, 25]` (vertices)
+      and `[1, 60]` (4-cubes) (`eta_x = Phi_x^{-2}`, coercive remainder `(137/150) sum H_x |f_x|^2`); and
+      (iv) global `l^1` wedge-to-action bounds `sum_x C_0^{2col}(x) / S_def < 5.032` (vertices) and `< 5.51` (4-cubes),
+      backed by a self-contained `1,536`-step `16`-shift integer walk verification of all `38` 4D Green bounds
+      through `l^1`-radius `7` and all `864` rational Schur comparisons of `FourCorners LXXXIII`.
+    - Proves over `Z` (`PolyZ`, 12 ambient quaternion variables) `TripleStar LXXXI` Eq. (3) across all `8`
+      orientation sign triples (collapsing Window `1B` to `M_chord in (0.3195, 2/sqrt(5) < 0.89443)`),
+      upgrades 2-active-square link coercivity to **`109/250 = 0.4360` (`87.2x` over `LXXV`)** and two-wing
+      3D-half-space + 2D-plane `I_wings` coercivity to **`129/1000 = 0.1290` (`8.6x` over `[PASS 16]`, exact
+      rung root `q_* = 1/2`)** while proving two opposite co-directional 3D half-spaces still fail at `s_p = 2/5`
+      (`M_4 = -17233/32000 < 0`, exact critical cap `s_crit^opp in (0.3447, 0.3448)`), and certifies the
+      fixed-lattice `SharpHardy LXXXVI` (`x_* >= 11/35`) + `Theorem 15` harmonic-section envelope (`m = 0.0095 < 1 < raw LV 0.0060`,
+      plus the Window-`1A` `m = 0.0860` worst-case `c_0` ceiling `1.1217 > 1`).

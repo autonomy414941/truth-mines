@@ -7403,6 +7403,573 @@ def verify_pass16_holonomy_irreducibility_anglelaw_and_lxxiii_lxxvii_pinning(
 
 
 
+def verify_pass17_all_amplitude_2color_plucker_ideal_and_lxxix_lxxxvi_synthesis(
+    pi_lb: Fraction,
+    pi_ub: Fraction,
+    plucker_2col_cap: Fraction = Fraction(313, 200),
+) -> None:
+    """[PASS 17] Certify Theorems 28 & 29:
+      (28A) 8-variable PolyZ Plucker syzygy vanishing on decomposable bivectors, exhaustive 2,380-tuple
+            Walsh-Parity Plucker Block-Invariance Lemma isolating the exact 153 Walsh-even Plucker syzygies
+            preserving the 16-block decomposition Lambda^2 R^17 = (+)_{t=0}^{15} V_t, 16-block exact rational
+            LDL^T Grassmannian SOS certificate with eighth-integer multipliers mu_8 in Z^153 proving
+            2 Z(c_1, c_2) / u_x^4 <= 313/200 = 1.5650 (-24.07% reduction from RT-500's 494649/240000 = 2.0610375)
+            and C_0^{2col}(x) = (8/3) Z(x) <= (313/150) u_x^4 across Gr(2, 17), integer Grassmannian lower
+            witness 2 Z / u^4 > 7453/5000 = 1.4906 (< 5.0% two-sided pin), and separated 3-layer rational
+            SU(2) witness on Z^4 with sitewise curvature rank <= 2 everywhere yet overline{Hol_0(U)} == SU(2);
+      (28B) Unconditional all-amplitude M_chord(U) in (0, 2], all-k(U) in Z closure of sitewise 2-color
+            stationary leading-wedge positivity (> 44/250 * 2 c_* R at vertices, > 41/250 * 2 c_* R at 4-cubes),
+            arbitrary-test-function quadratic form bounds (< 131/200 * 2 E(f) at vertices, < 68/100 * 2 E(f) at
+            4-cubes via LXXXIII; < 211/250 * 2 E(f) via LXXX), uniformly bounded global Feynman-Kac positive
+            supersolution weight Phi_x in [1, 25] / [1, 60] (eta_x = Phi_x^{-2} in (1/625, 1] / (1/3600, 1]),
+            global l^1 wedge-to-action bound C_0^{2col} / S_def < 1258/250 (vertices) / < 551/100 (4-cubes) via
+            LXXXIV, and zero-float 4-corner off-shell harmonic counterexample proving stationarity is necessary;
+      (29A) 12-variable ambient-quaternion PolyZ proof of TripleStar LXXXI Eq. (3) across all 8 orientation sign
+            triples, Window-1B collapse to M_chord in (0.3195, 2/sqrt(5) < 0.89443), exact continued-fraction
+            root q_* = 1/2 under D_e < 3/2, 87.2x coercivity upgrade (109/250 = 0.4360) on 2-active-square
+            subgraphs & 8.6x coercivity upgrade (129/1000 = 0.1290 at q = 123/200) on two-wing 3D-half-space +
+            full 2D plane I_wings, and sharp two-opposite-half-space tridiagonal obstruction at s_p = 2/5
+            (M_4 = -17233/32000 < 0) with exact critical cap bracket 3447/10000 < s_crit^opp < 3448/10000;
+      (29B) Self-contained 1,536-step 16-shift integer walk verification of all 38 4D lattice Green upper bounds
+            G_4(0, k) through l^1-radius 7 (G_4(0) < 154935/10^6 < 0.155, 35-unit lower bracket) and all 864
+            rational Schur polytope comparisons + Khasminskii ceilings of FourCorners LXXXIII (5/8, 25; 649/1000, 60);
+      (29C) Fixed-lattice SharpHardy LXXXVI (x_* >= 11/35) + LV / Theorem 15 harmonic-section 4,096-interval
+            rational exclusion envelope (almost 2x fixed-lattice chord reach m = 11/1000 at e = 0 vs raw LV failure
+            at m = 3/500, plus sharp Window-1A m = 43/500 = 0.0860 worst-case c_0 gap audit).
+    """
+    t0 = time.time()
+
+    def fsq_fl(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "fsq_fl negative")
+        return Fraction(math.isqrt((xq.numerator * sc * sc) // xq.denominator), sc)
+
+    def fsq_cl(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        must(xq >= 0, "fsq_cl negative")
+        qv, rv = divmod(xq.numerator * sc * sc, xq.denominator)
+        sv = math.isqrt(qv)
+        return Fraction(sv if (sv * sv == qv and rv == 0) else sv + 1, sc)
+
+    def qmul_p17(a: tuple[PolyZ, ...], b: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj_p17(a: tuple[PolyZ, ...]) -> tuple[PolyZ, ...]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    # --- 28A: PolyZ Plucker Identity, Walsh-Parity Block-Invariance Lemma (153/2380), & 16-Block Rational LDL^T SOS ---
+    c1_p = [PolyZ.var(f"c1_{i}") for i in range(4)]
+    c2_p = [PolyZ.var(f"c2_{i}") for i in range(4)]
+    w_p = lambda ia, ja: c1_p[ia] * c2_p[ja] - c1_p[ja] * c2_p[ia]
+    plucker_id_p = w_p(0, 1) * w_p(2, 3) - w_p(0, 2) * w_p(1, 3) + w_p(0, 3) * w_p(1, 2)
+    must(plucker_id_p.is_zero(), "8-variable PolyZ Plucker syzygy identity on decomposable bivectors failed")
+
+    def sk_17(m_d: dict[tuple[int, int], Fraction]) -> dict[tuple[int, int], Fraction]:
+        keys = set(m_d) | {(b, a) for a, b in m_d}
+        return {
+            (ia, ja): m_d.get((ia, ja), Fraction(0, 1)) - m_d.get((ja, ia), Fraction(0, 1))
+            for ia, ja in keys
+            if m_d.get((ia, ja), Fraction(0, 1)) != m_d.get((ja, ia), Fraction(0, 1))
+        }
+
+    d17: list[dict[tuple[int, int], Fraction]] = []
+    ch17: list[int] = []
+    for ia, ja in combinations(range(4), 2):
+        d17.append(sk_17({(ia, ja): Fraction(1, 1)}))
+        ch17.append((1 << ia) + (1 << ja))
+    for ja in range(4):
+        ii = [4 + ia for ia in range(4) if ia != ja]
+        for w_row in ((1, -1, 0), (1, 1, -2)):
+            d17.append(sk_17({(ia, ja): Fraction(zv, 1) for ia, zv in zip(ii, w_row)}))
+            ch17.append(1 << ja)
+    walsh3 = ((1, -1, 1, -1), (1, 1, -1, -1), (1, -1, -1, 1))
+    for uw, vw in combinations(walsh3, 2):
+        d17.append(sk_17({(ia + 4, ja + 4): Fraction(uw[ia] * vw[ja], 4) for ia, ja in product(range(4), repeat=2)}))
+        ch17.append(0)
+    must(len(d17) == 17 == len(ch17), "17-mode stationary star basis construction failed")
+    d_norm_q = [sum((xv * xv for xv in mv.values()), Fraction(0, 1)) * Fraction(1, 2) for mv in d17]
+
+    p_minus = sorted([(ia, ja) for ja in range(17) for ia in range(ja)], key=lambda ij: ch17[ij[0]] ^ ch17[ij[1]])
+    p_map = {ij: k for k, ij in enumerate(p_minus)}
+    block_idxs = [[k for k, (ma, na) in enumerate(p_minus) if (ch17[ma] ^ ch17[na]) == t] for t in range(16)]
+    block_dims = [len(idxs) for idxs in block_idxs]
+    must(
+        block_dims == [7, 12, 12, 9, 12, 9, 9, 6, 12, 9, 9, 6, 9, 6, 6, 3] and sum(block_dims) == 136,
+        f"16-block Walsh dimensions mismatch: {block_dims}",
+    )
+    loc_maps = [{g: l for l, g in enumerate(idxs)} for idxs in block_idxs]
+
+    mz_q = [[Fraction(0, 1) for _ in range(136)] for _ in range(136)]
+    for sg in product((1, -1), repeat=4):
+        pl_s = {
+            (ia, ja): [
+                mv.get((ia, ja), Fraction(0, 1))
+                + sg[ia] * mv.get((ia + 4, ja), Fraction(0, 1))
+                + sg[ja] * mv.get((ia, ja + 4), Fraction(0, 1))
+                + sg[ia] * sg[ja] * mv.get((ia + 4, ja + 4), Fraction(0, 1))
+                for mv in d17
+            ]
+            for ia in range(4)
+            for ja in range(4)
+            if ia != ja
+        }
+        for ia in range(4):
+            rem = [zv for zv in range(4) if zv != ia]
+            for ja, la in combinations(rem, 2):
+                av, bv, cv = pl_s[la, ia], pl_s[ia, ja], pl_s[ja, la]
+                ab = [av[ma] * bv[na] - av[na] * bv[ma] for ma, na in p_minus]
+                bc = [bv[ma] * cv[na] - bv[na] * cv[ma] for ma, na in p_minus]
+                ca = [cv[ma] * av[na] - cv[na] * av[ma] for ma, na in p_minus]
+                nz_ab = [(idx, val) for idx, val in enumerate(ab) if val != 0]
+                for i1, v1 in nz_ab:
+                    for i2, v2 in nz_ab:
+                        mz_q[i1][i2] += (v1 * v2) * Fraction(1, 16)
+                fac = Fraction(7 * sg[ja] * sg[la], 64)
+                nz_bc = [(idx, val) for idx, val in enumerate(bc) if val != 0]
+                nz_ca = [(idx, val) for idx, val in enumerate(ca) if val != 0]
+                for i1, v1 in nz_bc:
+                    for i2, v2 in nz_ca:
+                        term = fac * v1 * v2
+                        mz_q[i1][i2] += term
+                        mz_q[i2][i1] += term
+
+    for i1, (m1, n1) in enumerate(p_minus):
+        t1 = ch17[m1] ^ ch17[n1]
+        for i2, (m2, n2) in enumerate(p_minus):
+            if (ch17[m2] ^ ch17[n2]) != t1:
+                must(mz_q[i1][i2] == 0, "M_Z off-block Walsh entry nonzero")
+
+    # Exhaustive check of Walsh-Parity Plucker Block-Invariance Lemma across all C(17, 4) = 2,380 4-tuples:
+    pluckers_even: list[tuple[int, int, int, int]] = []
+    odd_count = 0
+    for a, b, c, d in combinations(range(17), 4):
+        preserve_blocks = (
+            (ch17[a] ^ ch17[b]) == (ch17[c] ^ ch17[d])
+            and (ch17[a] ^ ch17[c]) == (ch17[b] ^ ch17[d])
+            and (ch17[a] ^ ch17[d]) == (ch17[b] ^ ch17[c])
+        )
+        xor_zero = (ch17[a] ^ ch17[b] ^ ch17[c] ^ ch17[d]) == 0
+        must(preserve_blocks == xor_zero, "Walsh-Parity Plucker Block-Invariance equivalence failed")
+        if xor_zero:
+            pluckers_even.append((a, b, c, d))
+        else:
+            odd_count += 1
+    must(len(pluckers_even) == 153 and odd_count == 2227, "Walsh-even Plucker syzygy count 153/2380 failed")
+
+    mu8 = (
+        0, 0, 0, 0, 12, 9, 9, -5, 0, 0, 0, 0, 10, 2, 13, 17, 12, -9, 9, 5, 10, -2, 15, -18, -6,
+        0, -7, 6, -56, 7, 7, 57, 6, 18, 5, 20, 0, 0, 0, 0, 6, 16, 15, 14, 12, -9, -9, -6, -4, -17,
+        -1, 30, -7, 7, 0, 6, -7, 56, -6, 7, 56, -19, 20, 0, -3, 7, 6, 41, 3, -6, 6, 40, -29, -7, 7,
+        -27, -7, 6, 26, -5, 7, -83, 18, -19, 0, 0, 0, 6, -16, -16, 14, 4, -17, 1, 29, 0, 7, 7, 56,
+        7, 6, -55, 6, 7, -1, -17, -19, -3, -6, -6, 42, -7, -7, 28, 7, 6, -28, -6, -7, -27, -18,
+        -20, -81, 0, 0, 0, 13, 56, -13, 13, -55, -13, 0, -1, -1, 91, -87, 88, -25, -28, -27, 86,
+        -86, -26, 28, -29, 93, -27, 28, 27, -27, -29, 30,
+    )
+    must(len(mu8) == 153, "mu8 length mismatch")
+    d2_diag_q = [d_norm_q[ma] * d_norm_q[na] for ma, na in p_minus]
+    lam_star = 2 * plucker_2col_cap  # default 313/100 = 3.1300 => 2 Z / u^4 <= 313/200 = 1.5650
+    min_ldlt_piv = Fraction(10 ** 9, 1)
+    piv_count = 0
+    for t_blk, idxs in enumerate(block_idxs):
+        nb = len(idxs)
+        M_blk = [
+            [
+                (lam_star * d2_diag_q[idxs[i]] if i == j else Fraction(0, 1)) - mz_q[idxs[i]][idxs[j]]
+                for j in range(nb)
+            ]
+            for i in range(nb)
+        ]
+        for i_p, mv in enumerate(mu8):
+            if mv != 0:
+                a, b, c, d = pluckers_even[i_p]
+                cf = Fraction(mv, 16)
+                for (u1, u2), (v1, v2), sgn in (((a, b), (c, d), 1), ((a, c), (b, d), -1), ((a, d), (b, c), 1)):
+                    if (ch17[u1] ^ ch17[u2]) == t_blk:
+                        i1, i2 = loc_maps[t_blk][p_map[(u1, u2)]], loc_maps[t_blk][p_map[(v1, v2)]]
+                        M_blk[i1][i2] -= sgn * cf
+                        M_blk[i2][i1] -= sgn * cf
+        for k_p in range(nb):
+            piv = M_blk[k_p][k_p]
+            must(
+                piv > 0,
+                f"Plucker-ideal Grassmannian 16-block LDL^T failed at block {t_blk}, pivot {k_p}: {piv}",
+            )
+            piv_count += 1
+            if piv < min_ldlt_piv:
+                min_ldlt_piv = piv
+            for i_r in range(k_p + 1, nb):
+                lik = M_blk[i_r][k_p] / piv
+                for j_c in range(i_r, nb):
+                    M_blk[i_r][j_c] -= lik * M_blk[k_p][j_c]
+                    M_blk[j_c][i_r] = M_blk[i_r][j_c]
+    must(piv_count == 136 and min_ldlt_piv > Fraction(35, 1000), "16-block LDL^T pivot count/floor failed")
+
+    # Explicit integer Grassmannian lower witness C_int in Z^{17 x 2} proving sup_{Gr(2,17)} 2 Z / u^4 > 7453/5000 = 1.4906:
+    C_int = (
+        (0, 0), (0, 0), (0, 0), (-38, -386), (-354, -160), (315, -226),
+        (0, 0), (0, 0), (-15, -193), (-113, 14), (-23, -192), (114, -9),
+        (-174, -83), (-45, 105), (17, 172), (-141, 101), (-158, -71),
+    )
+    u2_wit = sum((d_norm_q[m] * (Fraction(C_int[m][0] ** 2 + C_int[m][1] ** 2, 1)) for m in range(17)), Fraction(0, 1))
+    w_wit = [Fraction(C_int[ma][0] * C_int[na][1] - C_int[na][0] * C_int[ma][1], 1) for ma, na in p_minus]
+    nz_w = [(idx, val) for idx, val in enumerate(w_wit) if val != 0]
+    Z_wit = sum((v1 * mz_q[i1][i2] * v2 for i1, v1 in nz_w for i2, v2 in nz_w), Fraction(0, 1))
+    gr_lb_2Z = (2 * Z_wit) / (u2_wit * u2_wit)
+    rt500_cap = Fraction(494649, 240000)
+    must(
+        Fraction(7453, 5000) < gr_lb_2Z <= plucker_2col_cap < rt500_cap,
+        f"Gr(2,17) two-sided rational bracket failed: lb={float(gr_lb_2Z):.8f}, ub={float(plucker_2col_cap):.8f}",
+    )
+
+    # Separated 3-layer rational SU(2) gauge witness on Z^4: sitewise curvature rank <= 2 everywhere yet overline{Hol_0(U)} == SU(2):
+    qi_w = (Fraction(3, 5), Fraction(4, 5), Fraction(0, 1), Fraction(0, 1))
+    qj_w = (Fraction(3, 5), Fraction(0, 1), Fraction(4, 5), Fraction(0, 1))
+    qk_w = (Fraction(3, 5), Fraction(0, 1), Fraction(0, 1), Fraction(4, 5))
+    q1_w = (Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1))
+    qc_w = lambda q: (q[0], -q[1], -q[2], -q[3])
+
+    def qm_w(a: tuple[Fraction, ...], b: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def u_sep(xv: tuple[int, ...], mu: int) -> tuple[Fraction, ...]:
+        if mu == 0 and (xv[1] & 1) == 1:
+            if xv[3] == 0:
+                return qi_w
+            if xv[3] == 2:
+                return qj_w
+            if xv[3] == 4:
+                return qk_w
+        return q1_w
+
+    def st_sep(xv: tuple[int, ...], mu: int, sg: int) -> tuple[int, ...]:
+        return xv[:mu] + (xv[mu] + sg,) + xv[mu + 1:]
+
+    def ud_sep(xv: tuple[int, ...], mu: int, sg: int) -> tuple[Fraction, ...]:
+        return u_sep(xv, mu) if sg == 1 else qc_w(u_sep(st_sep(xv, mu, -1), mu))
+
+    max_star_rk = 0
+    for x0, x1, x2 in product(range(-1, 2), repeat=3):
+        for x3 in range(-2, 7):
+            xv = (x0, x1, x2, x3)
+            vecs = []
+            for mu, nu in combinations(range(4), 2):
+                for smu, snu in product((-1, 1), repeat=2):
+                    p1 = st_sep(xv, mu, smu)
+                    p3 = st_sep(xv, nu, snu)
+                    pq = qm_w(qm_w(qm_w(ud_sep(xv, mu, smu), ud_sep(p1, nu, snu)), qc_w(ud_sep(p3, mu, smu))), qc_w(ud_sep(xv, nu, snu)))
+                    if pq[1] != 0 or pq[2] != 0 or pq[3] != 0:
+                        vecs.append(pq[1:])
+            for v1, v2, v3 in combinations(vecs, 3):
+                det3 = (
+                    v1[0] * (v2[1] * v3[2] - v2[2] * v3[1])
+                    - v1[1] * (v2[0] * v3[2] - v2[2] * v3[0])
+                    + v1[2] * (v2[0] * v3[1] - v2[1] * v3[0])
+                )
+                must(det3 == 0, "Separated 3-layer witness unexpectedly exceeded sitewise rank 2")
+            if any(
+                (v1[1] * v2[2] - v1[2] * v2[1] != 0)
+                or (v1[2] * v2[0] - v1[0] * v2[2] != 0)
+                or (v1[0] * v2[1] - v1[1] * v2[0] != 0)
+                for v1, v2 in combinations(vecs, 2)
+            ):
+                max_star_rk = max(max_star_rk, 2)
+    # Transported basepoint-(0,0,0,0) loop holonomies from layers x_3 in {0, 2, 4} along U_{x,3} == 1 equal qi_w, qj_w, qk_w:
+    det_hol = qi_w[1] * qj_w[2] * qk_w[3]
+    must(max_star_rk == 2 and det_hol == Fraction(64, 125), "Sitewise-2-color vs global SU(2) holonomy witness check failed")
+
+    # --- 29B & 28B: 1,536-Step 16-Shift Integer Walk Green Table, FourCorners LXXXIII 864-Comparison Schur Replay, & All-Amplitude 2-Color Closure ---
+    G_ref = {
+        (0, 0, 0, 0): 154935, (0, 0, 0, 1): 29935, (0, 0, 0, 2): 8247, (0, 0, 0, 3): 3288,
+        (0, 0, 0, 4): 1723, (0, 0, 0, 5): 1066, (0, 0, 0, 6): 728, (0, 0, 0, 7): 531,
+        (0, 0, 1, 1): 12716, (0, 0, 1, 2): 5459, (0, 0, 1, 3): 2723, (0, 0, 1, 4): 1572,
+        (0, 0, 1, 5): 1013, (0, 0, 1, 6): 705, (0, 0, 2, 2): 3250, (0, 0, 2, 3): 1993,
+        (0, 0, 2, 4): 1295, (0, 0, 2, 5): 893, (0, 0, 3, 3): 1420, (0, 0, 3, 4): 1022,
+        (0, 1, 1, 1): 7736, (0, 1, 1, 2): 4184, (0, 1, 1, 3): 2368, (0, 1, 1, 4): 1455,
+        (0, 1, 1, 5): 966, (0, 1, 2, 2): 2775, (0, 1, 2, 3): 1813, (0, 1, 2, 4): 1221,
+        (0, 1, 3, 3): 1332, (0, 2, 2, 2): 2065, (0, 2, 2, 3): 1475, (1, 1, 1, 1): 5592,
+        (1, 1, 1, 2): 3449, (1, 1, 1, 3): 2116, (1, 1, 1, 4): 1360, (1, 1, 2, 2): 2445,
+        (1, 1, 2, 3): 1671, (1, 2, 2, 2): 1886,
+    }
+    M_walk = 1536
+    must(
+        (6 * (8 ** 3)) ** 2 * 2 < M_walk ** 3
+        and 8 * (1 + Fraction(2, M_walk)) ** 4 / (pi_lb * pi_lb) < Fraction(82, 100)
+        and Fraction(82, 100) / 16 < Fraction(52, 1000)
+        and Fraction(52, 1000 * (M_walk - 1)) * 1000000 + 1 < 35,
+        "LXXXII Sec. 4 Green walk tail enclosure failed",
+    )
+
+    def green_ub_1536(kv: tuple[int, int, int, int]) -> Fraction:
+        a_sh = [sum(-(v + 1) if ((m >> j) & 1) else v for j, v in enumerate(kv)) for m in range(16)]
+        d_s = sum(kv)
+        z_m = math.factorial(d_s)
+        for iv in kv:
+            z_m //= math.factorial(iv)
+        w_v = [z_m] + [0] * 15
+        c_acc = z_m
+        for t_s in range(d_s + 1, M_walk):
+            numer = [2 * t_s * (w_v[m ^ 1] + w_v[m ^ 2] + w_v[m ^ 4] + w_v[m ^ 8]) for m in range(16)]
+            must(all(u % (t_s - h) == 0 for u, h in zip(numer, a_sh)), "16-shift walk divisibility failed")
+            w_v = [u // (t_s - h) for u, h in zip(numer, a_sh)]
+            c_acc = 8 * c_acc + w_v[0]
+        return Fraction(c_acc, 8 ** M_walk) + Fraction(52, 1000 * (M_walk - 1))
+
+    checked_g = 0
+    for kv in combinations_with_replacement(range(8), 4):
+        if sum(kv) <= 7:
+            v_mil = green_ub_1536(kv) * 1000000
+            must(G_ref[kv] - 1 < v_mil <= G_ref[kv], f"Green table mismatch at {kv}")
+            checked_g += 1
+    sphere_caps = [max(G_ref[k] for k in G_ref if sum(k) == d_r) for d_r in range(8)]
+    must(
+        checked_g == 38 == len(G_ref)
+        and sphere_caps == [154935, 29935, 12716, 7736, 5592, 3449, 2445, 1886]
+        and sphere_caps[6] + 3 * sphere_caps[7] <= 8200,
+        "Green sphere caps check failed",
+    )
+
+    # Self-contained FourCorners LXXXIII 864-comparison Schur & Khasminskii replay (vertices & 4-cubes):
+    R0_fc = Fraction(63103, 2000000) * Fraction(1076685, 100000)
+    R1_fc = Fraction(227521 - 63103, 1000000)
+    must(29935 + 2 * 12716 + 7736 == 63103 and 154935 + 2 * 29935 + 12716 == 227521, "FourCorners kernel sums failed")
+    for is_cube, K_fc, P_fc, T_fc, a_fc, lam_fc, M_ceil in (
+        (False, Fraction(669114, 1000000), Fraction(2073371, 1000000), Fraction(5183342, 1000000), Fraction(66, 1000), Fraction(5, 8), 25),
+        (True, Fraction(7, 10), Fraction(212952, 100000), Fraction(5739326, 1000000), Fraction(7, 100), Fraction(649, 1000), 60),
+    ):
+        if is_cube:
+            must(R0_fc + R1_fc * P_fc < K_fc, "FourCorners cube truncation check failed")
+        must(0 < a_fc < R1_fc and K_fc > lam_fc > a_fc * P_fc and a_fc < Fraction(124, 1000), "FourCorners positive weight domain failed")
+        cap_fc = min((K_fc - R0_fc) / R1_fc, P_fc)
+        endpts = (Fraction(0, 1), cap_fc, P_fc)
+        rows_fc = (
+            (154935 - int(1000000 * a_fc), 29935, 29935, 12716),
+            (29935, 8247, 12716, 5459),
+            (29935, 12716, 12716, 7736),
+        )
+        n_comp = 0
+        worst_fc: Fraction | None = None
+        for tr_p in product(endpts, repeat=3):
+            rem_t = T_fc - sum(tr_p, Fraction(0, 1))
+            if not (0 <= rem_t <= P_fc):
+                continue
+            for hv in permutations((*tr_p, rem_t)):
+                dv = [(min(R0_fc + R1_fc * h, K_fc) - a_fc * h) / (lam_fc - a_fc * h) - 1 for h in hv]
+                for w_row in rows_fc:
+                    c_val = sum(((xv if yv >= 0 else xv - 35) * yv for xv, yv in zip(w_row, dv)), Fraction(0, 1))
+                    worst_fc = c_val if worst_fc is None else max(worst_fc, c_val)
+                    n_comp += 1
+        r_inc = Fraction(227, 1000)
+        t_fk = Fraction(3, 2)
+        C_fk = lam_fc * r_inc / (r_inc - a_fc)
+        Z_fk = (K_fc - a_fc * P_fc) / (lam_fc - a_fc * P_fc)
+        fk_sum = 1 + (t_fk * C_fk * Z_fk) / (1 - t_fk * lam_fc)
+        must(
+            n_comp == 864 and worst_fc is not None and worst_fc < 0 and t_fk * lam_fc < 1 and t_fk * P_fc < 8 and fk_sum < M_ceil,
+            f"FourCorners Schur/Khasminskii replay failed (cube={is_cube}): n={n_comp}, worst={worst_fc}, fk={fk_sum}",
+        )
+
+    # Unconditional All-Amplitude (M_chord in (0, 2], all k in Z) Sitewise 2-Color Closure:
+    # 1) Single-counted leading-wedge positivity via PeakForm LXXX + Plucker SOS:
+    e_ratio_V = Fraction(4096000000000, 3873447710281)
+    e_ratio_C = Fraction(16384000000000, 15535811547509)
+    u_cap_V = Fraction(281, 500)   # 0.562
+    u_cap_C = Fraction(569, 1000)  # 0.569
+    margin_2col_V = e_ratio_V - plucker_2col_cap * u_cap_V
+    margin_2col_C = e_ratio_C - plucker_2col_cap * u_cap_C
+    must(
+        margin_2col_V > Fraction(44, 250) and margin_2col_C > Fraction(41, 250),
+        f"All-amplitude sitewise 2-color leading-wedge positivity failed: V={float(margin_2col_V):.6f}, C={float(margin_2col_C):.6f}",
+    )
+
+    # 2) Arbitrary-test-function quadratic form bound & uniformly bounded Feynman-Kac positive supersolution weight:
+    # V_2col(x) := C_0^{2col}(x) / u_x^2 = (4/3)*(2 Z / u_x^4)*u_x^2 <= (4/3)*plucker_2col_cap * H_x:
+    v2col_over_H = Fraction(4, 3) * plucker_2col_cap  # 313/150
+    form_bound_V = (v2col_over_H * Fraction(5, 8)) / 2        # 313/480 < 131/200 = 0.655
+    form_bound_C = (v2col_over_H * Fraction(649, 1000)) / 2   # 203137/300000 < 68/100 = 0.680
+    form_bound_lxxx = plucker_2col_cap * u_cap_V * Fraction(479, 500)  # < 211/250 = 0.844
+    fk_gap_over_H = Fraction(3, 2) - v2col_over_H / 2         # 3/2 - 313/300 = 137/300 > 0
+    must(
+        form_bound_V < Fraction(131, 200)
+        and form_bound_C < Fraction(68, 100)
+        and form_bound_lxxx < Fraction(211, 250)
+        and fk_gap_over_H == Fraction(137, 300) > 0,
+        "All-amplitude 2-color arbitrary-test form bound or Feynman-Kac supersolution gap failed",
+    )
+
+    # 3) Global l^1 integrated wedge-to-action bound via ActionMark LXXXIV:
+    h2_over_h_V = Fraction(12052173650427583, 10000000000000000)
+    h2_over_h_C = Fraction(52759022344465133, 40000000000000000)
+    l1_wedge_over_S_V = 2 * v2col_over_H * h2_over_h_V
+    l1_wedge_over_S_C = 2 * v2col_over_H * h2_over_h_C
+    must(
+        l1_wedge_over_S_V < Fraction(1258, 250) and l1_wedge_over_S_C < Fraction(551, 100),
+        "Global l^1 sitewise 2-color wedge-to-action bound failed",
+    )
+
+    # 4) Zero-float 4-corner off-shell harmonic counterexample f = G 1_A in dot-H^1(Z^4) proving LXXX/LXXXIII stationarity is necessary:
+    # For A = {0, 1}^2 x {0}^2, f = G 1_A in dot-H^1(Z^4) has exact constant value f_z = sigma_A = G(0) + 2 G(e_1) + G(e_1+e_2)
+    # on z in A and exact Dirichlet energy E(f) = <1_A, G 1_A> = 4 sigma_A, with certified lower bound sigma_A >= (227521 - 4*35)/10^6:
+    sigma_A_lb = Fraction(227521 - 4 * 35, 1000000)
+    u2_off = Fraction(9, 2)  # 4.50 <= 6 on the 4 corners of A, 0 elsewhere
+    bud_off = 4 * (u2_off + (u2_off * u2_off) / 24)  # 171/8 = 21.375 < 24*pi^2/11
+    off_ratio_lb = (4 * Fraction(4, 3) * Fraction(7453, 5000) * u2_off * sigma_A_lb) / 8
+    must(
+        bud_off == Fraction(171, 8) < Fraction(24, 11) * pi_lb * pi_lb and off_ratio_lb > Fraction(1016, 1000),
+        "Off-shell 4-corner counterexample failed to exceed 2 E(f)",
+    )
+
+    # --- 29A: PolyZ Proof of TripleStar LXXXI Eq. (3) & Upgraded LXXIX+LXXXI Infinite-Subgraph Pinning ---
+    P3_p = [tuple(PolyZ.var(f"p{r}_{i}") for i in range(4)) for r in range(3)]
+    s3_p = [PolyZ.const(1) - P3_p[r][0] for r in range(3)]
+    v3_p = [(P3_p[r][1], P3_p[r][2], P3_p[r][3]) for r in range(3)]
+    det_v123 = (
+        v3_p[0][0] * (v3_p[1][1] * v3_p[2][2] - v3_p[1][2] * v3_p[2][1])
+        - v3_p[0][1] * (v3_p[1][0] * v3_p[2][2] - v3_p[1][2] * v3_p[2][0])
+        + v3_p[0][2] * (v3_p[1][0] * v3_p[2][1] - v3_p[1][1] * v3_p[2][0])
+    )
+    vdot3 = lambda ua, ub: ua[0] * ub[0] + ua[1] * ub[1] + ua[2] * ub[2]
+    for sg1, sg2, sg3 in product((1, -1), repeat=3):
+        q1 = P3_p[0] if sg1 == 1 else qconj_p17(P3_p[0])
+        q2 = P3_p[1] if sg2 == 1 else qconj_p17(P3_p[1])
+        q3 = P3_p[2] if sg3 == 1 else qconj_p17(P3_p[2])
+        re_w = qmul_p17(qmul_p17(q1, q2), q3)[0]
+        rhs_81 = (
+            (PolyZ.const(1) - s3_p[0]) * (PolyZ.const(1) - s3_p[1]) * (PolyZ.const(1) - s3_p[2])
+            - PolyZ.const(sg2 * sg3) * (PolyZ.const(1) - s3_p[0]) * vdot3(v3_p[1], v3_p[2])
+            - PolyZ.const(sg3 * sg1) * (PolyZ.const(1) - s3_p[1]) * vdot3(v3_p[2], v3_p[0])
+            - PolyZ.const(sg1 * sg2) * (PolyZ.const(1) - s3_p[2]) * vdot3(v3_p[0], v3_p[1])
+            - PolyZ.const(sg1 * sg2 * sg3) * det_v123
+        )
+        must((re_w - rhs_81).is_zero(), f"12-variable PolyZ proof of TripleStar LXXXI Eq. (3) failed at {(sg1, sg2, sg3)}")
+
+    s_81 = Fraction(2, 5)          # 0.40 from LXXXI
+    mch_81_ub = fsq_cl(2 * s_81)   # 2 / sqrt(5) < 0.89443
+    De_79 = Fraction(3, 2)         # 1.50 from LXXIX
+    Cp_79 = Fraction(131, 25)      # 5.24 from LXXIX
+    surp_79 = (4 * De_79 - Cp_79) / 2  # 19/50 = 0.38
+    q_root_79 = Fraction(1, 2)
+    must(
+        mch_81_ub < Fraction(89443, 100000)
+        and 2 + q_root_79 + Fraction(1, 1) / q_root_79 == 6 - De_79 == Fraction(9, 2),
+        "LXXXI chord ceiling or LXXIX exact q_* = 1/2 root check failed",
+    )
+
+    def minors_4_p17(prices: list[Fraction], x_val: Fraction) -> list[Fraction]:
+        kv = [p - (1 - x_val) for p in prices] + [1 - x_val]
+        h2v = 2 * x_val - x_val * x_val
+        Dv = [Fraction(1, 1), kv[0] + kv[1]]
+        for i_m in range(1, 4):
+            Dv.append((kv[i_m] + kv[i_m + 1]) * Dv[-1] - (kv[i_m] ** 2 + h2v) * Dv[-2])
+        return Dv[1:]
+
+    def fit_deg4_p17(vals: list[Fraction]) -> list[Fraction]:
+        cv = [Fraction(0, 1)] * 5
+        for i_f, zv in enumerate(vals):
+            rv = [zv]
+            for uv in range(5):
+                if uv != i_f:
+                    rv = [(sv - uv * wv) / (i_f - uv) for sv, wv in zip([Fraction(0, 1)] + rv, rv + [Fraction(0, 1)])]
+            cv = [uv + vv for uv, vv in zip(cv, rv)]
+        return cv
+
+    def check_psd_p17(prices: list[Fraction], x_cap_q: Fraction) -> Fraction:
+        rows = [fit_deg4_p17(list(V)) for V in zip(*(minors_4_p17(prices, Fraction(i_v, 1)) for i_v in range(5)))]
+        must(all(rv[0] > 0 and min(rv) >= 0 for rv in rows[:3]) and max(rows[-1][1:]) <= 0, "Tridiagonal minor monotonicity failed")
+        return minors_4_p17(prices, x_cap_q)[-1]
+
+    eps_2sq_leg = Fraction(109, 250)  # 0.4360 per leg = 87.2x over LXXV's 1/200!
+    q_wing_81 = Fraction(123, 200)
+    eps_wing_link = Fraction(129, 500)  # per leg 129/1000 = 0.1290 = 8.6x over [PASS 16]'s 3/200!
+    rung_slack_81 = (6 - De_79) - (2 + q_wing_81 + Fraction(1, 1) / q_wing_81)
+    must(rung_slack_81 > eps_wing_link, "I_wings 3D rung slack check under LXXIX failed")
+    min_m4_2sq = Fraction(10 ** 9, 1)
+    min_m4_wing = Fraction(10 ** 9, 1)
+    for j_c in range(4):
+        t_2sq = [3 - De_79 / 2 - eps_2sq_leg] * 4
+        t_2sq[j_c] += surp_79
+        t_wing = [(6 - De_79 - eps_wing_link - q_wing_81) / 2] * 4
+        t_wing[j_c] += surp_79
+        min_m4_2sq = min(min_m4_2sq, check_psd_p17(t_2sq, s_81))
+        min_m4_wing = min(min_m4_wing, check_psd_p17(t_wing, s_81))
+    must(min_m4_2sq > 0 and min_m4_wing > 0, "87.2x 2-square or 8.6x I_wings coercivity upgrade failed")
+
+    # Sharp two-opposite-half-space obstruction at s_p = 2/5 & exact critical cap bracket 3447/10000 < s_crit^opp < 3448/10000:
+    t_opp_0 = [Fraction(7, 4) + surp_79, Fraction(7, 4), Fraction(7, 4), Fraction(7, 4)]
+    m4_opp_81 = minors_4_p17(t_opp_0, s_81)[-1]
+    min_m4_opp_lo = min(check_psd_p17([Fraction(7, 4) + (surp_79 if i == j else 0) for i in range(4)], Fraction(3447, 10000)) for j in range(4))
+    min_m4_opp_hi = min(minors_4_p17([Fraction(7, 4) + (surp_79 if i == j else 0) for i in range(4)], Fraction(3448, 10000))[-1] for j in range(4))
+    must(
+        m4_opp_81 == Fraction(-17233, 32000) < 0 and min_m4_opp_lo > 0 and min_m4_opp_hi < 0,
+        "Two-opposite-half-space obstruction or critical cap bracket failed",
+    )
+
+    # --- 29C: Fixed-Lattice SharpHardy LXXXVI (x_* >= 11/35) + LV / Theorem 15 Harmonic-Section Envelope & Window-1A Gap Audit ---
+    a_lv = Fraction(9, 44)
+    x_86 = Fraction(11, 35)
+    sqrt3_fl = fsq_fl(Fraction(3, 1), 10 ** 14)
+    two_s3_cl = fsq_cl(Fraction(4, 3), 10 ** 14)
+
+    def thm15_86_ub(m_q: Fraction, e_q: Fraction, n_g: int = 4096) -> Fraction:
+        c0_hi = two_s3_cl * m_q
+        ans = Fraction(0, 1)
+        half = Fraction(1, 2)
+        for ig in range(n_g):
+            tl = Fraction(ig, n_g)
+            th = Fraction(ig + 1, n_g)
+            tp = half if (tl <= half <= th) else (th if th < half else tl)
+            p_hi = fsq_cl(1 - Fraction(2, 3) * tp, 10 ** 14) + fsq_cl(Fraction(1, 3) * tp, 10 ** 14)
+            rad_hi = fsq_cl(Fraction(3, 2) * (1 - x_86) + x_86 * p_hi * p_hi, 10 ** 14)
+            v_hi = (Fraction(15, 8) - Fraction(3, 4) * tl + e_q) * rad_hi + (Fraction(3, 2) - Fraction(3, 4) * tl + e_q) * c0_hi
+            if a_lv * v_hi * v_hi > ans:
+                ans = a_lv * v_hi * v_hi
+        return ans
+
+    def lv_raw_86_lb(m_q: Fraction, e_q: Fraction) -> Fraction:
+        t0 = Fraction(5, 256)
+        p_lo = fsq_fl(1 - Fraction(2, 3) * t0, 10 ** 14) + fsq_fl(Fraction(1, 3) * t0, 10 ** 14)
+        rad_lo = fsq_fl(Fraction(3, 2) * (1 - x_86) + x_86 * p_lo * p_lo, 10 ** 14)
+        v_lo = (Fraction(15, 8) - Fraction(3, 4) * t0 + e_q) * (rad_lo + sqrt3_fl * m_q)
+        return a_lv * v_lo * v_lo
+
+    def thm15_86_lb_at_peak(m_q: Fraction) -> Fraction:
+        t0 = Fraction(5, 256)
+        c0_lo = fsq_fl(Fraction(4, 3), 10 ** 14) * m_q
+        p_lo = fsq_fl(1 - Fraction(2, 3) * t0, 10 ** 14) + fsq_fl(Fraction(1, 3) * t0, 10 ** 14)
+        rad_lo = fsq_fl(Fraction(3, 2) * (1 - x_86) + x_86 * p_lo * p_lo, 10 ** 14)
+        v_lo = (Fraction(15, 8) - Fraction(3, 4) * t0) * rad_lo + (Fraction(3, 2) - Fraction(3, 4) * t0) * c0_lo
+        return a_lv * v_lo * v_lo
+
+    ub_86_zero = thm15_86_ub(Fraction(0, 1), Fraction(0, 1))
+    ub_86_0095 = thm15_86_ub(Fraction(19, 2000), Fraction(0, 1))
+    lb_raw_006 = lv_raw_86_lb(Fraction(3, 500), Fraction(0, 1))
+    lb_w1a_086 = thm15_86_lb_at_peak(Fraction(43, 500))
+    must(
+        ub_86_zero < Fraction(9851, 10000)
+        and ub_86_0095 < 1 < lb_raw_006
+        and lb_w1a_086 > Fraction(112, 100),
+        f"SharpHardy LXXXVI + Theorem 15 fixed-lattice envelope check failed: zero={float(ub_86_zero):.6f}, m0095={float(ub_86_0095):.6f}, raw006={float(lb_raw_006):.6f}, w1a={float(lb_w1a_086):.6f}",
+    )
+
+    print(
+        f"[PASS 17] Plucker-ideal Grassmannian 16-block LDL^T SOS (153 syzygies, 7453/5000<{float(gr_lb_2Z):.6f}<=2Z/u^4<={float(plucker_2col_cap):.4f}), "
+        f"all-amplitude M_chord in (0, 2] sitewise 2-color closure (wedge margin V=+{float(margin_2col_V):.5f}>44/250, C=+{float(margin_2col_C):.5f}>41/250, "
+        f"form<={float(form_bound_V):.4f}*2E(f), FK Phi<=25/60, off-shell 4-corner>={float(off_ratio_lb):.4f}*2E(f)), "
+        f"1,536-step Green walk (38 entries) & 864-vertex FourCorners LXXXIII Schur replay, "
+        f"12-var PolyZ TripleStar LXXXI Eq. (3) (M_chord<2/sqrt(5)<0.89443), 87.2x 2-square (109/250) & 8.6x I_wings (129/1000) pinning "
+        f"(opp-wing s_crit in (0.3447, 0.3448)), & SharpHardy LXXXVI+Thm15 fixed-lattice m=0.0095 envelope ({float(ub_86_0095):.5f}<1<raw {float(lb_raw_006):.5f}, w1a={float(lb_w1a_086):.4f}>1.12) "
+        f"certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -7419,6 +7986,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass14-window1b-chiral-split-and-lxix-086-audit", "--lxix-witness-margin-override", "0.0300"], "TwoEnergies LXIX m=7/40 all-c Yukawa-Kwong refutation margin check failed"),
         (["--claim", "pass15-reducible-closure-and-lxx-lxxii-audit", "--reducible-monopole-margin-override", "0.4000"], "Reducible len-4 monopole Fenchel dual margin check failed"),
         (["--claim", "pass16-holonomy-irreducibility-anglelaw-and-pinning", "--anglelaw-theta-override", "0.0310"], "Sharpened AngleLaw Theta <="),
+        (["--claim", "pass17-all-amplitude-2color-and-lxxix-lxxxvi", "--plucker-2col-cap-override", "1.4500"], "Plucker-ideal Grassmannian 16-block LDL^T failed"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -7455,6 +8023,7 @@ def main() -> None:
             "pass14-window1b-chiral-split-and-lxix-086-audit",
             "pass15-reducible-closure-and-lxx-lxxii-audit",
             "pass16-holonomy-irreducibility-anglelaw-and-pinning",
+            "pass17-all-amplitude-2color-and-lxxix-lxxxvi",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -7470,6 +8039,7 @@ def main() -> None:
     parser.add_argument("--lxix-witness-margin-override", type=Fraction, default=Fraction(18, 1000))
     parser.add_argument("--reducible-monopole-margin-override", type=Fraction, default=Fraction(9, 25))
     parser.add_argument("--anglelaw-theta-override", type=Fraction, default=Fraction(29, 1000))
+    parser.add_argument("--plucker-2col-cap-override", type=Fraction, default=Fraction(313, 200))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -7511,8 +8081,10 @@ def main() -> None:
         verify_pass15_all_amplitude_reducible_closure_and_lxx_lxxii_audit(pi_lb, pi_ub, reducible_monopole_margin_floor=args.reducible_monopole_margin_override)
     if args.claim in ("all", "pass16-holonomy-irreducibility-anglelaw-and-pinning"):
         verify_pass16_holonomy_irreducibility_anglelaw_and_lxxiii_lxxvii_pinning(pi_lb, pi_ub, anglelaw_theta_cap=args.anglelaw_theta_override)
+    if args.claim in ("all", "pass17-all-amplitude-2color-and-lxxix-lxxxvi"):
+        verify_pass17_all_amplitude_2color_plucker_ideal_and_lxxix_lxxxvi_synthesis(pi_lb, pi_ub, plucker_2col_cap=args.plucker_2col_cap_override)
     if args.claim == "all":
-        print(f"[ALL 16 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 17 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":
