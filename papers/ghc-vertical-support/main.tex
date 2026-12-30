@@ -1,0 +1,907 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Recovering coniveau from vertical supports},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Recovering coniveau from vertical supports}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Nv}{N_{\!f}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\pt}{\mathrm{pt}}
+\newcommand{\restr}{\operatorname{res}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Recovering coniveau from vertical supports\\[4pt]on families over a rational base}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+Given a smooth projective $d$-fold $X$, we recover every
+geometric coniveau step on $X$ from supports lying over
+subsets of the same codimension on a rational base. One may
+use a family of curves over $\PP^d\times\PP^1$ with smooth
+total space birational to $X\times\PP^1\times\PP^1$.
+The projector is given by the difference of the two rulings.
+The general construction works in any positive relative
+dimension $n$. Its proof uses a moving embedding of an
+elliptic curve as a curve of bidegree $(2,2)$, cancellation
+of elliptic factors, and a lifting argument for supports over
+linear sections of parameter spaces. We obtain equivalent
+tests for the corrected generalized Hodge conjecture,
+including a test restricted to rational total spaces.
+\end{abstract}
+
+\section{The recovery theorem}\label{s:main}
+
+Work over $\C$ with rational cohomology. For a projective map
+$f:Y\to T$ of smooth connected projective varieties define
+\begin{equation}\label{e:def}
+  \Nv^a H^k(Y)
+  =\sum_{\codim_T Z\ge a}\ker\big(H^k(Y)\longrightarrow
+                                 H^k(Y\setminus f^{-1}Z)\big).
+\end{equation}
+Here $Z$ is closed, and one $Z$ suffices for any finite sum.
+We call these supports vertical in codimension $a$. For
+$f=\id$ this gives geometric coniveau $N^a$. Write $M^a$
+for the largest rational sub-Hodge structure whose Hodge
+indices are both at least $a$. All these filtrations use
+the full group for $a\le0$. The Grothendieck-corrected
+generalized Hodge conjecture ($\GHC$) asserts $M^a=N^a$
+for all smooth projective varieties, degrees and steps
+\cite{Gro}. Its general case remains open.
+
+Fix $X$ smooth connected projective of dimension $d\ge1$.
+For any $n\ge1$ put
+\[
+ B_i=\PP^1\times\PP^1,\quad B=\prod_{i=1}^n B_i,\qquad
+ A=X\times B,\qquad T=\PP^d\times(\PP^1)^n .
+\]
+Let $u_i,v_i$ be the hyperplane classes of the two rulings,
+$b_i=u_i+v_i$, and
+\[
+              \delta_i=u_i-v_i,\qquad
+              \delta=\prod_{i=1}^n\delta_i,\qquad
+              \int_B\delta^2=(-2)^n .
+\]
+We use the same symbols for the pulled-back classes.
+
+\begin{thm}[Recovery in all degrees]\label{t:recovery}
+There are smooth connected projective $Y$ with maps
+\[
+             A\xleftarrow{\ q\ }Y\xrightarrow{\ f\ }T
+\]
+where $q$ is birational and $f$ is surjective with smooth
+connected general fiber of dimension $n$, such that
+the two algebraic operations
+\[
+       J(\alpha)=q^*(\alpha\ox\delta),\qquad
+       P(\xi)=(-2)^{-n}(\pr_X)_*
+                     \big(\delta\cup q_*\xi\big)
+\]
+satisfy $PJ=\id$ and, for every $a,m\ge0$,
+\begin{align}
+     P\big(\Nv^a H^{m+2n}(Y)\big)&=N^a H^m(X),\label{e:img}\\
+     J^{-1}\big(\Nv^a H^{m+2n}(Y)\big)&=N^a H^m(X).\label{e:pre}
+\end{align}
+In fact $J(N^a)\subseteq N^{a+n}$, so
+$P(N^{a+n})=P(\Nv^a)$. For the Hodge filtration by
+substructures one has $J(M^a)\subseteq M^{a+n}$ and
+$P(M^{a+n})=M^a$.
+\end{thm}
+
+The construction uses the following systems. Choose a very
+ample line bundle $H$ on $X$ and set
+\[
+       L=H^{\otimes(d+1)},\quad h=c_1(L),\qquad
+       \cL=L\boxtimes\mathop{\boxtimes}_i\cO_{B_i}(1,1),
+       \qquad \ell=c_1(\cL)=h+\sum_i b_i .
+\]
+On $A\times T$ use $d$ equations from $\cL$, each linear in
+the same $\PP^d$ parameter, and on each $B_i$ use one pencil
+of curves of bidegree $(2,2)$ with its own $\PP^1$ parameter.
+Take the total common zero locus with its two projections.
+Very general choices give Theorem~\ref{t:recovery}. The power
+$d+1$ provides a simple uniform estimate on exceptional
+fibers of an auxiliary point incidence.
+
+For geometric coniveau we use the usual pullback and
+pushforward rules \cite{AK}. Alternatively the pullback
+needed for $J$ follows by choosing very general equations
+transverse to a finite set of supporting maps in each
+degree and step. We always have $N^{a+n}H^*(Y)\subseteq
+\Nv^a H^*(Y)$ by dimension of images. This gives the easy
+inclusions in \eqref{e:img} and \eqref{e:pre} once
+birationality is known. The assertions for $M$ follow from
+the Hodge degrees of $J,P$ and $PJ=\id$. The hard part of
+the calculation is
+\begin{equation}\label{e:hard}
+             P(\Nv^a)\subseteq N^a .
+\end{equation}
+
+This differs from the question of membership in the kernel
+over a generic parameter in \cite[Question 7.4.2]{Nori}.
+That kernel uses $a=1$. Here $a$ can be arbitrary, the
+support need only project to a set of codimension $a$,
+and we compute the image of the entire supported space
+under an explicit projection.
+
+\section{Lifting from a very general slice}\label{s:lift}
+
+We first prove a general fact about \eqref{e:def}.
+Suppose $\pi:I\to S$ is a morphism of smooth projective
+varieties, with $S$ a product of projective spaces. Let
+$T$ vary among products of linear subspaces of specified
+dimensions, and write $I_T=\pi^{-1}T$. Suppose that
+the general $I_T$ is smooth of expected dimension and
+nonempty. Let $D:H^k(I_T)\to W$ be a map to a constant
+local system on the open of such slices. We require that
+it be a morphism of local systems, possibly with a fixed
+Tate twist. In the application $D$ is given by a fixed
+correspondence and integration.
+
+\begin{lem}[Vertical lifting]\label{l:lift}
+For very general $T$, writing $\pi_T:I_T\to T$, one has
+\[
+        D(N_{\pi_T}^a H^k(I_T))
+             \ \subseteq\
+        D\big(\restr_{I_T} N_\pi^a H^k(I)\big).
+\]
+The statement also holds for a class on $I_T$ given by a
+global flat section and supported over codimension $a$,
+with that class itself as the required restriction.
+\end{lem}
+\begin{proof}
+Use ordered hyperplanes in each factor to define the
+linear spaces. Write $\Lambda$ for the product of the
+dual parameter spaces of the hyperplanes and
+$\widetilde S\subset S\times\Lambda$ for the full
+incidence of all the conditions. This is a product of
+projective bundles over $S$, even when dependent
+hyperplanes are allowed. The same holds for
+$\widetilde I=I\times_S\widetilde S$ over $I$.
+Denote the map to $\widetilde S$ by $\tilde\pi$.
+All these total spaces are smooth and projective.
+
+We give details of the spreading argument, since both the
+codimension on the base and the use of a constant target
+matter. Work first over the smooth parameter open in
+$\Lambda$ with independent hyperplanes. Parameterize closed
+subsets of the base slices of codimension at least $a$ by
+the countably many relative Hilbert schemes. Stratify into
+smooth connected locally closed varieties so that on each
+stratum the reduced inverse images of these subsets admit
+families of resolutions of their components, after a finite
+cover if necessary. One obtains this by resolving over the
+geometric generic point, descending the finitely many maps
+to a finite extension, spreading out, shrinking and using
+Noetherian induction. One can shrink so that the maps are
+proper, smooth over the parameter stratum on the source
+side, and resolve the components on every fiber. In this
+description one may keep all the sheets of a finite
+\'etale cover of the stratum.
+
+For a smooth projective variety, the classes supported on
+a closed subset are the sum of the Gysin images from
+resolutions of its components. This follows from lowest
+weights, proper descent and duality
+\cite[Corollaire 8.2.8]{Del}. Thus on each stratum the
+image in question is the image of a map of local systems,
+formed using these Gysin maps and then $D$. It is a constant
+subspace in the constant target. In the alternative
+statement, membership of the given flat section in the
+Gysin image is locally constant as well. For very general
+parameters, only strata dominating $\Lambda$ can occur.
+For each such stratum take a closed point over the generic
+point of $\Lambda$ and shrink to a finite \'etale
+multisection over a dense open $\Lambda'$. The desired value
+in $W$ is still in the image there.
+
+Over $\Lambda'$ the Gysin sources, with all sheets and
+the necessary twists, form a polarizable variation of
+weight $k$. For example a component of codimension $c$ in
+$I_T$ uses fiber cohomology of degree $k-2c$ twisted by
+$-c$. One can lift the desired value to flat classes on
+these sources. For the first assertion use semisimplicity
+of their underlying local systems on a smooth algebraic
+base \cite[Theorem 4.2.6]{DelII}. For the second use the
+same splitting for the Gysin image. By the global
+invariant cycle theorem \cite[Corollaries 3.2.17 and
+4.1.2]{DelII}, the flat classes lift to cohomology of
+smooth projective compactifications of the sources.
+Take the compactifications with maps to $\widetilde I$
+by graph closure and resolution. Push forward and sum
+to get $\zeta\in H^k(\widetilde I)$. Its support projects
+to codimension at least $a$ in $\widetilde S$. Indeed
+over $\Lambda'$ it projects into a finite union of the
+chosen base supports on each slice, and taking closure
+preserves the dimension bound. Properness of the original
+sources over $\Lambda'$ and density give the same bound
+for the images of the compactifications. By transverse
+base change on the smooth parameter open the restriction
+has the specified value under $D$ on $\Lambda'$, hence on
+the entire connected smooth open by flatness. The same
+argument applies to the specified flat section.
+
+It remains to extract an element of $N_\pi^a$. For one
+hyperplane in a factor $\PP^s$ denote by $l$ the parameter
+hyperplane class, by $b$ the class of that factor and by
+$\rho$ the projection forgetting the chosen hyperplane.
+Its fiber is $\PP^{r}$, $r=s-1$. In the projective bundle
+expansion in $l$, the constant coefficient of any $\zeta$
+is
+\begin{equation}\label{e:constant}
+       \rho_*\left(\sum_{j=0}^{r}(-b)^j l^{r-j}
+                                  \cup\zeta\right).
+\end{equation}
+In fact $\rho_*l^r=1$, $\rho_*l^{r+1}=b$ and the other
+powers push to zero, by the incidence class $b+l$ in the
+product. Multiplication by each monomial of degree $r$
+in \eqref{e:constant} cuts the projected support by $r$
+general base hyperplanes, giving the empty set or a base
+set of dimension lower by at least $r$. Its projection
+after forgetting the hyperplane therefore still has
+codimension at least $a$. This follows directly by taking
+cup products with supports. Repeat for every hyperplane.
+The resulting constant coefficient $\eta$ belongs to
+$N_\pi^a H^k(I)$ and restricts to the same value on a slice,
+since every positive parameter power restricts to zero
+there. Very general ordered hyperplanes give the assertion
+for very general linear spaces by dominance and
+constructibility applied to the countably many exceptional
+sets.
+\end{proof}
+
+In the last sentence one can, more explicitly, exclude the
+parameters for which one of the exceptional closed sets
+contains the entire fiber of the map from independent lists
+to linear spaces. For all remaining parameters a list can
+be chosen outside every exceptional set, by irreducibility
+of the fibers and uncountability.
+
+\section{The universal equations and the projection}\label{s:universal}
+
+Set
+\[
+ S_0=\PP\big(H^0(A,\cL)^{\oplus d}\big),\qquad
+ S_i=|\cO_{B_i}(2,2)|\ (1\le i\le n),\qquad
+ S=S_0\times\prod_{i=1}^n S_i .
+\]
+The first parameter is a list of $d$ sections up to a
+\emph{common} scalar. Let $I\subset A\times S$ be the
+incidence of all the equations, with maps
+$\pi:I\to S$ and $p:I\to A$. Over $A$ it is a product of
+projective bundles, by surjectivity of the evaluations.
+We denote the hyperplane classes from $S_0,S_i$ by $l_0,l_i$.
+
+Use a linear $\PP^d$ in $S_0$ and lines in the $S_i$ to
+obtain $T$ and $Y=I_T$ as in Section~\ref{s:main}. For
+general choices the pencil incidences on $B_i$ are the
+smooth blowups of $B_i$ at eight distinct points. On $X$
+times their product times $\PP^d$ the remaining $d$
+equations are general in a generated system. Bertini gives
+smoothness of the expected dimension. To see
+birationality and connectedness, first choose the matrix
+of the $d$ equations on $A$. The locus where its
+$d$-by-$(d+1)$ evaluation has rank $d-r$ has codimension
+$r(r+1)$ or is empty. This follows by evaluating independent
+entries at each point and using the codimension of matrices
+of that rank. Pulling to the product of the blowups
+preserves this dimension estimate, since one can perform
+the same evaluation there after choosing the pencils.
+Over this locus the parameter kernel is $\PP^r$. Thus only
+the full-rank locus contributes a component of dimension
+$\dim A$, and there the kernel is a point. The pencil
+parameters are unique away from the base points.
+This gives $q$ birational and $Y$ irreducible. For general
+parameters the fiber of $f$ is a general complete
+intersection of $d$ ample divisors on $X$ times a product
+of smooth curves. It is smooth connected of dimension
+$n\ge1$ by Bertini and weak Lefschetz, proving the
+assertions about $f$.
+
+Let $\eta\in H^{m+2n}(I)$. Write
+\[
+        \eta=\sum_{i,\mathbf j}l_0^i
+                    \prod_{\nu=1}^n l_\nu^{j_\nu}\,
+                     p^*\eta_{i,\mathbf j}
+\]
+using the projective bundle formula, with coefficients on
+$A$. For $b\in H^*(A)$ put
+\[
+              [b]_\delta=(-2)^{-n}(\pr_X)_*(\delta\cup b).
+\]
+Thus this operation takes only the component of degree two
+on each $B_\nu$, and evaluates it against the ruling
+difference. On one factor it takes $u$ to $1/2$, $v$ to
+$-1/2$ and kills every other basis element. In particular
+it kills all multiples of $b_\nu$.
+
+\begin{lem}\label{l:push}
+For every such class on the incidence and general $T$,
+\begin{equation}\label{e:push}
+                P(\eta|_Y)=
+           \sum_{i=0}^{d}\binom di h^i
+                          [\eta_{i,\mathbf 0}]_\delta .
+\end{equation}
+\end{lem}
+\begin{proof}
+In the product $A\times T$ the class of $Y$ is
+\[
+                 (\ell+l_0)^d
+                      \prod_{\nu=1}^n(2b_\nu+l_\nu).
+\]
+Push the polynomial representative times this class down
+to $A$, hence take the coefficient of
+$l_0^d\prod_\nu l_\nu$. A positive $j_\nu$ gives zero or
+a multiple of $b_\nu$. The remaining terms use $\ell^i$,
+which can be replaced by $h^i$ under $[\,\cdot\,]_\delta$.
+\end{proof}
+
+Over the open family of slices, $P$ is a map to the
+constant system $H^m(X)$ by proper pushforward and the
+fixed class $\delta$. Applying Lemma~\ref{l:lift}, it
+suffices for \eqref{e:hard} to prove that the right side of
+\eqref{e:push} has coniveau $a$ when $\eta$ is supported
+over some $Z\subset S$ of codimension at least $a$.
+We treat $1\le a\le d+1$. The case $a=0$ is immediate and
+larger steps follow since $N^{d+1}H^m(X)=0$.
+
+\section{A family of embedded elliptic curves}\label{s:elliptic}
+
+Let $E$ be an elliptic curve with origin and let
+$u:E\to\PP^1$ be the quotient by negation. Use two copies
+with variables $t,z$. Consider
+\begin{equation}\label{e:phi}
+       \phi:E_t\times E_z\longrightarrow \PP^1\times\PP^1,
+            \qquad (t,z)\longmapsto
+                      \big(u(z+t),u(z-t)\big).
+\end{equation}
+It is finite surjective by the isogeny preceding the two
+quotients. For $4t\ne0$ the map in $z$ is a closed embedding.
+Indeed the two involutions exchanging points in a fiber
+are $z\mapsto-z-2t$ and $z\mapsto-z+2t$, with no common
+value. Their fixed sets are disjoint as well, giving
+immersion. The image is a smooth $(2,2)$ curve.
+These images define a morphism to the linear system over
+this open of $E_t$, extending to
+$\sigma:E_t\to|\cO(2,2)|$ by properness. For instance one
+can take the kernel of the restriction of equations to the
+parametrized curves where this kernel has dimension one.
+The equation $\sigma(t)$ vanishes on $\phi(t,z)$ for
+every $t,z$ by closedness.
+
+With $u_B,v_B$ the ruling classes on the surface and
+$x_t,x_z$ the point classes, the pullbacks are
+\begin{equation}\label{e:cross}
+      \phi^*u_B=2(x_t+x_z+C),\qquad
+      \phi^*v_B=2(x_t+x_z-C).
+\end{equation}
+Here $C\in H^1(E_t)\otimes H^1(E_z)$ is the nondegenerate
+tensor obtained from the inverse alternating pairing, up
+to the ordering sign. Indeed a point class is the product
+of a symplectic pair in degree one. Addition pulls each
+factor back to the sum, and subtraction reverses the
+mixed terms. Each quotient has degree two. Consequently
+the sum of the rulings has zero mixed term, and the
+difference has mixed term $4C$.
+
+Choose a general smooth $(1,1)$ divisor $D$ on the
+surface. Then $D'=\phi^{-1}D$ is smooth connected by
+Bertini and ampleness, since the system is base point
+free and the morphism finite. Its class has zero mixed
+term by \eqref{e:cross}. In particular
+\begin{equation}\label{e:delete}
+ H^*(E_t\times E_z)\longrightarrow H^1(E_t)\otimes H^1(E_z)
+ \quad\text{by projection}
+\end{equation}
+kills all classes supported on $D'$. In degree two this
+uses connectedness and Gysin, and all other degrees are
+discarded. The projection also kills classes supported
+on the fibers over the finitely many exceptional $t$.
+
+Use $n$ such constructions, with elliptic curves $E_\nu$,
+and write
+\[
+ F_t=\prod_\nu E_{\nu,t},\quad F_z=\prod_\nu E_{\nu,z},
+ \quad W_t=\bigotimes_\nu H^1(E_{\nu,t}),\quad
+ W_z=\bigotimes_\nu H^1(E_{\nu,z}).
+\]
+Let $\Phi:F_t\times F_z\to B$ be the product map, and
+$\Pi$ the projection to $W_t\otimes W_z$ with identity
+on any additional factor. With the K\"unneth order chosen
+once throughout, put $\Omega=\Phi^*\delta$. This lies in
+$W_t\otimes W_z$ and gives an isomorphism $W_z^\vee\to W_t$.
+For the map on $X\times F_t\times F_z$ we have
+\begin{equation}\label{e:extract}
+            \Pi(\id\times\Phi)^* b=[b]_\delta\otimes\Omega
+                 \qquad (b\in H^*(A)).
+\end{equation}
+Indeed the assertion on each factor follows by testing
+$1,u_B,v_B,u_B v_B$ in \eqref{e:cross}. In addition, every
+positive power of a parameter hyperplane pulled back along
+any $\sigma_\nu(t_\nu)$ annihilates the projection of a
+product containing that power, by degree on $E_{\nu,t}$.
+
+\section{Specialization of vertical supports}\label{s:spec}
+
+Use the point incidence
+\[
+ S_X=\PP(H^0(X,L)^{\oplus d}),\qquad
+ R=\{(x,[s_1,\ldots,s_d]):s_i(x)=0\text{ for all }i\}
+       \subset X\times S_X .
+\]
+Write $\tau:R\to S_X$ and $p_X:R\to X$, and put
+$s=\dim S_X$, $r=s-d$, $l=c_1(\cO_{S_X}(1))$.
+This is a projective bundle of relative dimension $r$ over
+$X$, and $\tau$ has finite nonempty general fiber.
+
+\begin{lem}\label{l:point}
+The preimage in $R$ of the locus of positive-dimensional
+fibers of $\tau$ has codimension at least $d+1$. Hence
+the inverse image of any closed subset of codimension at
+least $a\le d+1$ under $\tau\times\id_{F_t}$ has codimension
+at least $a$.
+\end{lem}
+\begin{proof}
+Any $N=d+2$ distinct points impose independent linear
+conditions on $H^0(X,L)$. For each chosen point take the
+product of $N-1$ hyperplane sections for $H$ through the
+others, one per other point, all missing the chosen point.
+Thus the incidence of $N$ ordered distinct zeros has
+dimension at most $s$, since the $dN$ parameters for the
+points offset the $dN$ conditions. Over a stratum of
+fiber dimension $j\ge1$ for $\tau$ this incidence has
+fibers of dimension $Nj$. The stratum has dimension at
+most $s-Nj$, so its inverse image in $R$ has dimension
+at most $s-(N-1)j$. Off this locus the map is quasi-finite.
+The same estimate on taking a product gives the conclusion.
+\end{proof}
+
+For each $\nu$ take $D_\nu$ as in Section~\ref{s:elliptic}.
+Let $b$ be the product of sections defining these divisors
+on their separate factors, viewed as a section on $B$.
+Use the map of parameter spaces
+\[
+   \iota:S_X\times F_t\longrightarrow S,\qquad
+       ([s_1,\ldots,s_d],t)\longmapsto
+       \big([s_1 b,\ldots,s_d b],
+                    \sigma_1(t_1),\ldots,\sigma_n(t_n)\big).
+\]
+This gives a morphism
+\[
+   \psi:R\times F_t\times F_z\longrightarrow I
+\]
+with point in $A$ given by $(x,\Phi(t,z))$. On the open
+where $4t_\nu\ne0$ for all $\nu$ and $b(\Phi(t,z))\ne0$,
+the morphism identifies its source with the corresponding
+open of the family pulled back to $S_X\times F_t$.
+The relative embeddings of the elliptic curves give the
+identification. The central total space on this open is
+smooth, including over nonreduced zero-dimensional
+intersections on $X$. Indeed the $d$ equations have
+independent differentials in the section variables at a
+common zero, by the surjective evaluations defining $R$.
+
+\begin{lem}\label{l:spec}
+If $\eta$ on $I$ is supported over $Z\subset S$ of
+codimension at least $a$, there is a closed subset
+$Z'\subset S_X\times F_t$ of codimension at least $a$
+such that $\psi^*\eta$ is supported on the union of
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $(\tau\times\id_{F_t})^{-1}(Z')\times F_z$,
+\item the inverse images of the divisors $D'_\nu$ and of
+      the exceptional finite sets $E_{\nu,t}[4]$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Move the map $\iota$ by independent projective
+transformations of the factors of $S$. For a general
+transformation the inverse image of $Z$ has codimension
+at least $a$, by transitivity and the fiber dimension
+theorem applied with the group parameter. Take a smooth
+pointed curve in this group through the identity and
+meeting the good open. After shrinking about the marked
+point, the estimate holds off it. Take the closure of the
+inverse images from the punctured curve. Its special
+fiber $Z'$ still has codimension at least $a$ in the
+parameter space, since every component of the closure
+dominates the curve.
+
+Form the family of incidences along this curve of maps.
+Near the indicated open of the central total space it is
+smooth over the curve, by the independence of the
+differentials there. Remove the inverse image of the
+closed family defining $Z'$. On the remaining smooth
+open the pulled class vanishes off the central fiber.
+Its restriction to the central fiber there is zero
+by the Gysin sequence and self-intersection, since that
+fiber has trivial normal bundle. This proves the support
+assertion, with precisely the indicated deletions.
+\end{proof}
+
+\section{Extracting the class on the original variety}
+
+For completeness we state the version of the elliptic
+cancellation argument that we use. See
+\cite[Theorem 3 and Lemmas 4--5]{HenC} and
+\cite[Theorems 1--2]{Hen} for related product results.
+
+\begin{lem}\label{l:cancel}
+For independently very general elliptic curves relative to
+$X$, if $\beta\in H^m(X)$ and
+\[
+                 \beta\otimes W_t
+                       \subseteq N^a H^{m+n}(X\times F_t),
+\]
+then $\beta\in N^a H^m(X)$.
+\end{lem}
+\begin{proof}
+For one factor use a pencil of plane cubics with nonconstant
+moduli and a reduced irreducible nodal member at zero,
+smooth as a total space there. One can start with that
+member and a general second cubic missing the node.
+On the smooth open, the span of $\beta$ tensored with the
+whole degree-one system is a subsystem. The existence of
+one support in codimension at least $a$ for this subsystem
+on a very general fiber spreads to a generically finite
+cover of the parameter curve. Indeed the relative Hilbert
+schemes have countably many components, and exactly as
+in Lemma~\ref{l:lift} the condition is locally constant
+on a stratification using Gysin images. Take a
+multisection on a dominating stratum and its smooth
+completion. By properness of the Hilbert scheme, the
+limiting support above zero has dimension at most
+$d+1-a$.
+
+In the product with the normalization of the nodal cubic
+take the closures of the components of the central
+support away from the node. Their intersections over a
+chosen branch point above the node project into a closed
+set $D\subset X$ of dimension at most $d-a$. Indeed no
+such component is contained over that point. Given a
+compact subset of $X\setminus D$, a sufficiently small
+fixed circle about that branch times the compact subset
+therefore misses the central support. This includes any
+components lying over the node itself. In the smoothing
+$xy=\lambda$, with possible ramification in $\lambda$,
+use the circle $|x|=\epsilon$, $y=\lambda/x$.
+By compactness this product still misses the support for
+small nonzero $\lambda$. The circle is homologically
+nonzero, since the normalization with the two branch
+discs removed is connected, giving a dual loop through
+the neck. Pair any $m$-cycle in $X\setminus D$ times
+the circle against $\beta$ times a degree-one class
+pairing to one with the circle. The result is zero.
+As every singular cycle has compact image this proves
+$\beta|_{X\setminus D}=0$.
+
+For several factors use the same stratification over the
+product of the smooth pencil bases. A dominating stratum
+has image containing a dense open. Hold all but one
+parameter general and apply the argument to a basis of
+the remaining tensor factors together with $\beta$.
+The conclusion holds for the entire remaining subsystem,
+so iteration proves the claim. The nodal argument at each
+stage uses the dimension of the enlarged fixed variety
+in place of $d$. Countability of rational classes and
+degrees permits simultaneous very general choices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:recovery}]
+Use the reductions of Sections~\ref{s:main}--\ref{s:universal}.
+Take $\eta$ as in Lemma~\ref{l:spec}. All spaces occurring
+in the next calculation are projective. By the description
+of supported cohomology via resolutions used in
+Lemma~\ref{l:lift}, a class supported in a finite union
+is a sum of classes supported in the individual members.
+Each contribution from (ii) has zero $\Pi$ projection by
+\eqref{e:delete} and K\"unneth, since a deleted divisor
+is pulled back from one pair. Contributions from (i)
+give the inclusion
+\begin{equation}\label{e:onR}
+                \Pi\psi^*\eta
+             \in N^a H^{m+n}(R\times F_t)\otimes W_z .
+\end{equation}
+In detail, first take coefficients on the $F_z$ factor.
+Restriction to the complement of the base support in
+$R\times F_t$ kills each of these coefficients by
+K\"unneth, and that support has codimension at least $a$
+by Lemma~\ref{l:point}. Projection to $W_t$ preserves
+geometric coniveau, since on each elliptic factor the
+degree-one projection is half the identity minus half
+the pullback by negation. This proves \eqref{e:onR}.
+
+By \eqref{e:extract} and the description of the parameter
+classes,
+\[
+       \Pi\psi^*\eta=
+          \left(\sum_i l^i p_X^*[\eta_{i,\mathbf 0}]_\delta\right)
+                     \otimes\Omega .
+\]
+Multiply by $l^r$ and push down from $R$ along $p_X$.
+On the $R\times F_t$ factor this preserves step $a$, as
+$r$ general hyperplanes cut an ordinary support down by
+at least $r$ before the pushforward. The class of $R$ in
+$X\times S_X$ is $(h+l)^d$. Hence
+\[
+       (p_X)_* l^{r+i}=\binom di h^i
+\]
+with zero for $i>d$. This is exactly the coefficient in
+\eqref{e:push}. We obtain
+\[
+          P(\eta|_Y)\otimes\Omega
+                  \in N^a H^{m+n}(X\times F_t)\otimes W_z.
+\]
+The nondegeneracy of $\Omega$ gives the entire tensor with
+$W_t$ on the left after taking coefficients. Apply
+Lemma~\ref{l:cancel}. This proves \eqref{e:hard}, and
+therefore both identities in the theorem.
+\end{proof}
+
+The elementary point behind the projection is that in
+\eqref{e:cross} both ruling classes contain the same pure
+terms and opposite mixed terms. The boundary created by
+multiplying the equations on $X$ by the fixed sections
+on $B$ has no mixed term at all. The choice that the
+first $d$ equations use one common parameter makes the
+binomial coefficients on $R$ match the coefficients from
+the small base $T$ in every cohomological degree.
+
+\section{Tests for the generalized Hodge conjecture}\label{s:tests}
+
+The theorem gives a split injection of Hodge structures
+\begin{equation}\label{e:defect}
+ \big(M^a H^m(X)/N^a H^m(X)\big)(-n)
+      \lhook\joinrel\longrightarrow
+     \frac{M^{a+n}H^{m+2n}(Y)}
+          {M^{a+n}H^{m+2n}(Y)\cap \Nv^a H^{m+2n}(Y)} .
+\end{equation}
+It is induced by $J$, with left inverse induced by $P$.
+All the groups in \eqref{e:def} are sub-Hodge structures by
+mixed Hodge theory. Notice the intersection in the
+denominator, as the whole vertical space need not be in
+the indicated Hodge step.
+
+\begin{cor}\label{c:equiv}
+For each fixed $n\ge1$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\GHC$ on all smooth projective varieties.
+\item For all the families of Theorem~\ref{t:recovery},
+      $M^{n+1}H^k(Y)\subseteq\Nv^1 H^k(Y)$ for every $k$.
+\item For those families with $X$ a blowup of projective
+      space along a smooth connected center of codimension
+      at least two, $M^{n+2}H^k(Y)\subseteq\Nv^2 H^k(Y)$
+      for every $k$.
+\end{enumerate}
+In (iii) both $Y$ and $T$ are rational and the Picard
+numbers are $10n+3$ and $n+1$, respectively. For $n=1$
+this tests step three on rational total spaces of Picard
+number $13$ by supports over codimension two in
+$\PP^d\times\PP^1$.
+\end{cor}
+\begin{proof}
+For either inclusion the forward implication follows by
+dimension of projections. In (ii) apply \eqref{e:defect}
+to get $M^1=N^1$ on every $X$. In (iii) let $W$ be an
+arbitrary smooth connected projective variety and take
+an embedding of codimension $c\ge2$. On the blowup $X$
+write $j:E\to X$ and $\lambda:E\to W$ for the exceptional
+inclusion and projection, and write $z=c_1(\cO_E(1))$.
+For $v\in M^1H^m(W)$ one has
+\[
+          j_*\lambda^*v\in M^2H^{m+2}(X)=N^2 H^{m+2}(X)
+\]
+by \eqref{e:defect}. Apply
+$-\lambda_*(z^{c-2}\cup j^*(\,\cdot\,))$. By
+self-intersection this recovers $v$, and the operation
+takes $N^2$ to $N^1$ by functoriality. Again we have
+$M^1=N^1$ universally.
+
+Recall the first-step argument \cite[Lemma 3]{Hen}.
+For positive $a$ resolve the components of a common proper
+support for $M^aH^m$ obtained using step one. Split the
+Gysin image by semisimplicity of polarizable Hodge
+structures. A component of codimension $c\ge1$ gives a
+lift in $M^{a-c}$ in degree $m-2c$ before the twist.
+Apply induction on degree and push the resulting supports
+forward. This gives $M^a\subseteq N^a$, with the reverse
+inclusion following from the Hodge types of the Gysin
+images.
+
+For the Picard assertion first omit the pencil equations.
+The resulting $Y_0$ is a smooth complete intersection of
+$d$ ample divisors on $A\times\PP^d$, of dimension
+$d+2n\ge3$. Hence by weak Lefschetz
+\[
+                 \rho(Y_0)=\rho(X)+2n+1 .
+\]
+The pencil incidence on $B_i$ is its blowup at eight
+points. Taking these blowups on the product and pulling
+back to $Y_0$ gives successive blowups in eight smooth
+connected codimension-two inverse images for each $i$.
+Indeed the points are general individually relative to
+$Y_0$, and imposing one chosen point on each of several
+different factors cuts $Y_0$ transversely by Bertini. The
+intersection is connected by weak Lefschetz applied to the
+remaining product with $X$ and $\PP^d$, where its dimension
+is at least $d$. Equivalently first fix the finitely many
+base points and vary the $d$ equations. Transversality
+gives the base change of the blowups in local coordinates,
+and each subsequent center is a blowup of its original
+connected inverse image along the earlier intersections.
+This proves $\rho(Y)=\rho(X)+10n+1$. The blowup in
+(iii) has $\rho(X)=2$ and is rational, and birationality
+gives rationality of $Y$.
+\end{proof}
+
+One can use just the middle degree in (ii). We include
+the argument to specify exactly what enters this variant.
+
+\begin{lem}\label{l:middle}
+If $M^1 H^d(X)=N^1 H^d(X)$ on every smooth projective
+$d$-fold for all $d$, then $M^1=N^1$ in all degrees.
+\end{lem}
+\begin{proof}
+Above the middle this holds by hard Lefschetz, and degree
+zero needs no test. In degree $m$ below the middle take a
+very general smooth hyperplane section. An ambient class
+restricting into $N^1$ was already in $N^1$. Here are the
+details of that assertion. Spread the support of the
+restricted flat section as in Lemma~\ref{l:lift}, using
+the relative Hilbert schemes of subsets of the sections
+themselves. The lift is a class supported in codimension
+one or more on the full hyperplane incidence. That incidence
+is a projective bundle over the original variety. Formula
+\eqref{e:constant} now uses the fixed very ample class on
+the variety for $b$ and again preserves this codimension,
+since all the factors are globally generated. Its constant
+coefficient restricts to the same class, so weak Lefschetz
+identifies the coefficient with the original class.
+Descending to dimension $m$ proves the lemma.
+\end{proof}
+
+Thus in (ii) one can take only $k=d+2n$, and in (iii)
+one can further specify the embeddings and degrees as
+follows. Take $W$ of dimension $m\ge1$ embedded in
+$\PP^{2m+1}$, set $d=2m+1$, and test only
+$k=m+2+2n$. Such embeddings exist by general projection,
+avoiding the secant and tangent loci. Use the exceptional
+summand above and Lemma~\ref{l:middle}. In particular for
+curves as fibers the rational test has total dimension
+$2m+3$ and uses cohomology in degree $m+4$.
+
+The support existence in (ii) and (iii) is an open
+requirement. The recovery identities and the reduced
+tests give no counterexample to the smooth conjecture.
+
+\paragraph{Finite checks.}
+The companion \texttt{check\_vertical.py} checks the
+constant coefficient formula, the elliptic pullback in
+an exterior algebra, the two projection calculations,
+and the dimension and Picard number estimates in finite
+ranges. The geometric proof above does not rely on
+these checks.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{Hen} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Nori} M. V. Nori, \emph{Algebraic cycles and Hodge
+theoretic connectivity}, Invent. Math. 111 (1993), 349--373.
+\doilink{10.1007/BF01231292}.
+\end{thebibliography}
+\end{document}
