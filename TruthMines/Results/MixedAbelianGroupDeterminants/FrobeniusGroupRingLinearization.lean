@@ -50,6 +50,7 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (prod_zmod_one_sub_pow_isPrimitiveRoot sum_zmod_pow_primitiveRoot_eq_zero exists_charZero_primitiveRoot_pos)
 open Finset Polynomial PowerSeries TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Commutative Group-Ring Wrapper `CycGroupRing p` and Frobenius Linearization -/
@@ -338,7 +339,7 @@ theorem prod_cycEval_baseSlopeUnit {K : Type*} [Field K] [CharZero K]
           left_inv := fun z => inv_mul_cancel_left₀ hc0 z
           right_inv := fun z => mul_inv_cancel_left₀ hc0 z }
       rw [Fintype.sum_equiv ec (fun z => ζ ^ (c * z).val) (fun w => ζ ^ w.val) (fun _ => rfl)]
-      exact sum_zmod_pow_primitiveRoot_eq_zero hp hζ
+      exact sum_zmod_pow_primitiveRoot_eq_zero hp.one_lt hζ
     have hpow_eval := cycEval_pow hζ.pow_eq_one c (cycUnitGen (p := p) 2) (p - 1)
     unfold cycEval at hpow_eval
     unfold cycEval baseSlopeUnit
@@ -1451,7 +1452,7 @@ theorem exists_mixed_zmod5_vec {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
     let W := mixedCompanionRank2Vec 5 t F
     obtain ⟨hW_inf, hW_slope⟩ := lineProj_mixedCompanionRank2Vec (t := t) F
     let K := (Polynomial.cyclotomic 5 ℚ).SplittingField
-    obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot 5 hp5
+    obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot_pos 5 hp5.pos
     have hdet_W : groupDet W = (5 : ℤ) ^ (5 * t + 4) * k := by
       have hcast := groupDet_zmod_prod_eq_line_norms (K := K) hp5 hζ W
       have hsum_W : ∑ u : ZMod 5 × ZMod 5, W u = (5 : ℤ) ^ t * k := by
@@ -1468,7 +1469,7 @@ theorem exists_mixed_zmod5_vec {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
             left_inv := fun z => inv_mul_cancel_left₀ hc0 z
             right_inv := fun z => mul_inv_cancel_left₀ hc0 z }
         rw [Fintype.sum_equiv ec (fun z => ζ ^ (c * z).val) (fun w => ζ ^ w.val) (fun _ => rfl)]
-        exact sum_zmod_pow_primitiveRoot_eq_zero hp5 hζ
+        exact sum_zmod_pow_primitiveRoot_eq_zero hp5.one_lt hζ
       have hcard5 : (Finset.univ.erase (0 : ZMod 5)).card = 4 := zmod5_card_erase_zero
       have hsum5_val : (∑ c ∈ Finset.univ.erase (0 : ZMod 5), c.val) = 5 * 2 :=
         zmod5_sum_erase_zero_val
@@ -1516,7 +1517,7 @@ theorem exists_mixed_zmod5_vec {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
             mul_assoc]
         rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib, hg_inf_norm, mul_one,
           Finset.prod_mul_distrib, Finset.prod_const, hcard5, ← pow_mul,
-          Finset.prod_pow, prod_one_sub_pow_primitiveRoot hp5 hζ, Nat.cast_ofNat, ← pow_add]
+          Finset.prod_pow, prod_zmod_one_sub_pow_isPrimitiveRoot hζ, Nat.cast_ofNat, ← pow_add]
       have hprod_slope :
           (∏ b : ZMod 5, ∏ c ∈ Finset.univ.erase (0 : ZMod 5),
             ∑ z : ZMod 5, (lineProjSlope W b z : K) * ζ ^ (c * z).val) = (5 : K) ^ 5 := by
@@ -1553,7 +1554,7 @@ theorem exists_mixed_zmod5_vec {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
             change cycEval ζ c (cycMul cycOneSubX (w_slope b)) = _
             rw [cycEval_mul hζ.pow_eq_one, cycEval_oneSubX]
           rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib,
-            prod_one_sub_pow_primitiveRoot hp5 hζ, hw_norm b hζ, mul_one, Nat.cast_ofNat]
+            prod_zmod_one_sub_pow_isPrimitiveRoot hζ, hw_norm b hζ, mul_one, Nat.cast_ofNat]
         simp_rw [hper_b]
         rw [Finset.prod_const, Finset.card_univ, ZMod.card]
       rw [hsum_W, hprod_inf, hprod_slope] at hcast
@@ -1732,7 +1733,7 @@ theorem exists_mixed_zmod_ge7_vec {p : ℕ} [NeZero p] (hp : p.Prime) (hp7 : 7 �
     let W := mixedCompanionRank2Vec p t F
     obtain ⟨hW_inf, hW_slope⟩ := lineProj_mixedCompanionRank2Vec (t := t) F
     let K := (Polynomial.cyclotomic p ℚ).SplittingField
-    obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot p hp
+    obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot_pos p hp.pos
     have hdet_W : groupDet W = (p : ℤ) ^ (t * p + 5) * m := by
       have hcast := groupDet_zmod_prod_eq_line_norms (K := K) hp hζ W
       have hsum_W : ∑ u : ZMod p × ZMod p, W u = (p : ℤ) ^ (t + 1) * m := by
@@ -1749,7 +1750,7 @@ theorem exists_mixed_zmod_ge7_vec {p : ℕ} [NeZero p] (hp : p.Prime) (hp7 : 7 �
             left_inv := fun z => inv_mul_cancel_left₀ hc0 z
             right_inv := fun z => mul_inv_cancel_left₀ hc0 z }
         rw [Fintype.sum_equiv ec (fun z => ζ ^ (c * z).val) (fun w => ζ ^ w.val) (fun _ => rfl)]
-        exact sum_zmod_pow_primitiveRoot_eq_zero hp hζ
+        exact sum_zmod_pow_primitiveRoot_eq_zero hp.one_lt hζ
       have hcard_erase : (Finset.univ.erase (0 : ZMod p)).card = p - 1 := by
         rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
       have hprod_inf :
@@ -1779,7 +1780,7 @@ theorem exists_mixed_zmod_ge7_vec {p : ℕ} [NeZero p] (hp : p.Prime) (hp7 : 7 �
             mul_assoc]
         rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib, hg_inf_norm hζ, mul_one,
           Finset.prod_mul_distrib, Finset.prod_const, hcard_erase, ← pow_mul,
-          Finset.prod_pow, prod_one_sub_pow_primitiveRoot hp hζ, ← pow_add]
+          Finset.prod_pow, prod_zmod_one_sub_pow_isPrimitiveRoot hζ, ← pow_add]
       have hprod_slope :
           (∏ b : ZMod p, ∏ c ∈ Finset.univ.erase (0 : ZMod p),
             ∑ z : ZMod p, (lineProjSlope W b z : K) * ζ ^ (c * z).val) = (p : K) ^ p := by
@@ -1819,7 +1820,7 @@ theorem exists_mixed_zmod_ge7_vec {p : ℕ} [NeZero p] (hp : p.Prime) (hp7 : 7 �
             change cycEval ζ c (cycMul cycOneSubX (w_slope b)) = _
             rw [cycEval_mul hζ.pow_eq_one, cycEval_oneSubX]
           rw [Finset.prod_congr rfl hterm, Finset.prod_mul_distrib,
-            prod_one_sub_pow_primitiveRoot hp hζ, hw_norm b hζ, mul_one]
+            prod_zmod_one_sub_pow_isPrimitiveRoot hζ, hw_norm b hζ, mul_one]
         simp_rw [hper_b]
         rw [Finset.prod_const, Finset.card_univ, ZMod.card]
       rw [hsum_W, hprod_inf, hprod_slope] at hcast

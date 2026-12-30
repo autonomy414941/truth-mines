@@ -25,19 +25,13 @@ for $S_0(G)$).
 
 ## Module Architecture
 
-1. **`Cyclotomic9Fourier.lean`** — *Pure-Kernel $\mathbb{Z}[\zeta_9]$ Fourier Diagonalization and
-   Arbitrary-Base Augmentation-Matched Inductive Transfer*:
+1. **`Cyclotomic9Fourier.lean`** — *Pure-Kernel $\mathbb{Z}[\zeta_9]$ Fourier Diagonalization*:
    - Constructs the rank-$6$ cyclotomic ring `Cyc9` ($\mathbb{Z}[\zeta_9] \cong \mathbb{Z}[\zeta]/(\zeta^6 + \zeta^3 + 1)$)
      with its verified `CommRing` instance and proves `groupDet_eq_prod_fourier_cyc9`,
      specializing to `groupDet_z3Cube_eq_prod_fourier` on `ElemAbelianGroup 3 3`,
      `groupDet_z9Z3_eq_prod_fourier` on `ZMod 9 × ZMod 3`, and
      `groupDet_z9Sq_eq_prod_fourier` on `ZMod 9 × ZMod 9`.
-   - Generalizes `TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer` from
-     $C_p^2$ bases to any finite `AddGroup G₀` admitting an augmentation-matched witness
-     $\sum_{g \in G_0} v_0(g) = |G_0|$ with $\Theta_{G_0}(v_0) = p^{e_0}$, proving
-     `exists_augmentation_matched_witness_prod_elemAbelian` and
-     `full_tail_prod_elemAbelian_of_witness` ($p^{p^m e_0 + 2(p^m - 1)/(p - 1)} \mathbb{Z} \subseteq S(G_0 \times C_p^m)$
-     for every odd prime $p$ and every $m \ge 1$).
+
 
 2. **`WitnessesAndQuotientPullback.lean`** — *Augmentation-Matched Base Witnesses and
    $\mathbb{Z}_9 \times \mathbb{Z}_9$ Quotient-Pullback Family*:
@@ -52,6 +46,13 @@ for $S_0(G)$).
 
 3. **`HigherRankThreeGroupBounds.lean`** — *Sub-Transfer Full-Tail Theorems and Strict Exponent
    Comparisons*:
+   - Uses the general-base transfer now proved in
+     [Core/GroupTheory/AugmentationTransfer](../../Core/GroupTheory/AugmentationTransfer.lean) for
+     any finite `AddGroup G₀` admitting an augmentation-matched witness
+     $\sum_{g \in G_0} v_0(g) = |G_0|$ with $\Theta_{G_0}(v_0) = p^{e_0}$, via Core theorems
+     `exists_augmentation_matched_witness_prod_elemAbelian` and
+     `full_tail_prod_elemAbelian_of_witness` ($p^{p^m e_0 + 2(p^m - 1)/(p - 1)} \mathbb{Z} \subseteq S(G_0 \times C_p^m)$
+     for every odd prime $p$ and every $m \ge 1$).
    - Proves `higherRankTransferExponent_three` ($\mathrm{higherRankTransferExponent}\ 3\ e_0\ m = (e_0 + 1) \cdot 3^m - 1$),
      `higher_rank_full_tail_prime_3`, `elemAbelian3Exponent_lt_mossinghoffPinner`,
      `zmod9_prod_elemAbelian3_full_tail`, `zmod9ElemAbelian3Exponent_lt_mossinghoffPinner`,

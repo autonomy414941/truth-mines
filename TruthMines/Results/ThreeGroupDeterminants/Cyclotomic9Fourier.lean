@@ -1,27 +1,17 @@
 module
 
 public import TruthMines.Core.GroupTheory.AbelianCharacterFourier
-public import TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
+public import TruthMines.Results.VandiverBernoulliGroupDeterminants.Statement
 
 /-!
-# Cyclotomic-9 Fourier Diagonalization and General Base-Group Augmentation-Matched Transfer
+# Cyclotomic-9 Fourier Diagonalization
 
-This module develops two pieces of pure-kernel infrastructure for integer group determinants of
-abelian `3`-groups of exponent dividing `9` (`ℤ_3^n`, `ℤ_9 × ℤ_3^{n-1}`, and
-`ℤ_9 × ℤ_9 × ℤ_3^m`), directly supporting our improvements over Michael J. Mossinghoff and
-Christopher Pinner (*The integer group determinants for `ℤ_p^n`*, `arXiv:2609.21224v1`,
-September 2026):
-
-1. **Concrete integer 9th-cyclotomic ring `Cyc9` (`ℤ[ζ_9] ≅ ℤ[X]/(X^6 + X^3 + 1)`) and abelian
-   Fourier determinant diagonalization** (`groupDet_eq_prod_fourier_cyc9`):
-   Without fractions or field-extension overhead, any finite additive commutative group `G`
-   equipped with an orthogonal `ZMod 9`-valued character pairing `pair : G → G → ZMod 9`
-   satisfies
-   `groupDet v = (∏ χ : G, ∑ g : G, (v g : Cyc9) * zeta9Pow (pair g χ)).c0`.
-2. **General base-group inductive propagation** (`full_tail_prod_elemAbelian_of_witness`):
-   Propagating any augmentation-matched witness `v₀ : G₀ → ℤ` (`∑ g : G₀, v₀ g = |G₀|`,
-   `groupDet v₀ = p^{e₀}`) across `m ≥ 1` factors of `ZMod p` via `transferVec` yields
-   `p^{p^m * e₀ + 2 * ((p^m - 1) / (p - 1))} ℤ ⊆ S(G₀ × C_p^m)`.
+This module develops the concrete integer 9th-cyclotomic ring `Cyc9`
+(`ℤ[ζ_9] ≅ ℤ[X]/(X^6 + X^3 + 1)`) and abelian Fourier determinant
+diagonalization for finite additive commutative groups with a `ZMod 9`-valued
+orthogonal character pairing. This verifies the Fourier factorization
+without fractions or field-extension overhead. The general augmentation-matched
+iteration is supplied by Core/GroupTheory/AugmentationTransfer.lean.
 -/
 
 @[expose] public section
@@ -403,88 +393,5 @@ theorem groupDet_z9Sq_eq_prod_fourier (v : ZMod 9 × ZMod 9 → ℤ) :
     rw [sum_zeta9Pow_mul_eq_natCast c1, sum_zeta9Pow_mul_eq_natCast c2, hcard]
     have hzero : ((c1, c2) = (0 : ZMod 9 × ZMod 9)) ↔ (c1 = 0 ∧ c2 = 0) := Prod.ext_iff
     by_cases h1 : c1 = 0 <;> by_cases h2 : c2 = 0 <;> simp [hzero, h1, h2]
-
-/-! ## General Base-Group Inductive Augmentation-Matched Transfer -/
-
-/-- Canonical additive equivalence `G₀ × C_p^{m + 1} ≃+ (G₀ × C_p^m) × ZMod p`. -/
-def prodElemAbelianSuccAddEquiv (G₀ : Type*) [AddGroup G₀] (p m : ℕ) :
-    G₀ × ElemAbelianGroup p (m + 1) ≃+ (G₀ × ElemAbelianGroup p m) × ZMod p :=
-  ((AddEquiv.refl G₀).prodCongr (elemAbelianSuccAddEquiv p m)).trans
-    { toFun := fun x => ((x.1, x.2.1), x.2.2)
-      invFun := fun y => (y.1.1, (y.1.2, y.2))
-      left_inv := fun ⟨_, _, _⟩ => rfl
-      right_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
-      map_add' := fun _ _ => rfl }
-
-/-- Inductive propagation of an augmentation-matched witness `v₀ : G₀ → ℤ` (`∑ v₀ = |G₀|`,
-`groupDet v₀ = p^{e₀}`) across arbitrary elementary abelian extensions `G₀ × C_p^m`. -/
-theorem exists_augmentation_matched_witness_prod_elemAbelian {G₀ : Type*}
-    [AddGroup G₀] [Fintype G₀] [DecidableEq G₀] {p : ℕ} [NeZero p]
-    (hp : p.Prime) (hp_odd : 3 ≤ p) {e₀ : ℕ}
-    (v₀ : G₀ → ℤ)
-    (hsum₀ : ∑ g : G₀, v₀ g = (Fintype.card G₀ : ℤ))
-    (hdet₀ : groupDet v₀ = (p : ℤ) ^ e₀) :
-    ∀ m : ℕ, ∃ v : G₀ × ElemAbelianGroup p m → ℤ,
-      (∑ x : G₀ × ElemAbelianGroup p m, v x =
-        (Fintype.card (G₀ × ElemAbelianGroup p m) : ℤ)) ∧
-      groupDet v = (p : ℤ) ^ higherRankTransferExponent p e₀ m := by
-  intro m
-  induction m with
-  | zero =>
-    let e0 : G₀ × ElemAbelianGroup p 0 ≃+ G₀ :=
-      { toFun := Prod.fst
-        invFun := fun g => (g, 0)
-        left_inv := fun ⟨g, f⟩ => by
-          refine Prod.ext rfl ?_
-          funext i
-          exact Fin.elim0 i
-        right_inv := fun _ => rfl
-        map_add' := fun _ _ => rfl }
-    refine ⟨v₀ ∘ e0, ?_, ?_⟩
-    · have heq : ∑ x : G₀ × ElemAbelianGroup p 0, (v₀ ∘ e0) x = ∑ g : G₀, v₀ g :=
-        Fintype.sum_equiv e0.toEquiv (fun x => v₀ (e0 x)) v₀ (fun _ => rfl)
-      rw [heq, hsum₀, Fintype.card_congr e0.toEquiv]
-    · rw [groupDet_comp_addEquiv e0 v₀, higherRankTransferExponent_zero, hdet₀]
-  | succ m ih =>
-    rcases ih with ⟨vm, hsum_m, hdet_m⟩
-    let e := prodElemAbelianSuccAddEquiv G₀ p m
-    let w : (G₀ × ElemAbelianGroup p m) × ZMod p → ℤ := transferVec p vm 1
-    refine ⟨w ∘ e, ?_, ?_⟩
-    · have hsum_w := sum_transferVec_one p hp_odd vm hsum_m
-      have heq : ∑ x : G₀ × ElemAbelianGroup p (m + 1), (w ∘ e) x =
-          ∑ y : (G₀ × ElemAbelianGroup p m) × ZMod p, w y :=
-        Fintype.sum_equiv e.toEquiv (fun x => w (e x)) w (fun _ => rfl)
-      rw [heq, hsum_w, Fintype.card_congr e.toEquiv]
-    · rw [groupDet_comp_addEquiv e w, groupDet_transferVec_eq hp hp_odd vm hsum_m 1,
-        hdet_m, one_mul, ← pow_mul, mul_comm (higherRankTransferExponent p e₀ m) p,
-        ← pow_add, add_comm 2, ← higherRankTransferExponent_succ (by omega) e₀ m]
-
-/-- **Universal Full-Tail Realization for `G₀ × C_p^m` (`m ≥ 1`) from an Augmentation-Matched
-Base Witness**:
-Whenever `v₀ : G₀ → ℤ` satisfies `∑ v₀ = |G₀|` and `groupDet v₀ = p^{e₀}` for an odd prime `p`,
-every `m ≥ 1` and every `k : ℤ` satisfies
-`p^{p^m * e₀ + 2 * ((p^m - 1) / (p - 1))} * k ∈ S(G₀ × C_p^m)`. -/
-theorem full_tail_prod_elemAbelian_of_witness {G₀ : Type*}
-    [AddGroup G₀] [Fintype G₀] [DecidableEq G₀] {p : ℕ} [NeZero p]
-    (hp : p.Prime) (hp_odd : 3 ≤ p) {e₀ : ℕ}
-    (v₀ : G₀ → ℤ)
-    (hsum₀ : ∑ g : G₀, v₀ g = (Fintype.card G₀ : ℤ))
-    (hdet₀ : groupDet v₀ = (p : ℤ) ^ e₀)
-    {m : ℕ} (hm : 1 ≤ m) (k : ℤ) :
-    ((p : ℤ) ^ higherRankTransferExponent p e₀ m * k) ∈
-      groupDetSet (G₀ × ElemAbelianGroup p m) := by
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  obtain ⟨vm, hsum_m, hdet_m⟩ :=
-    exists_augmentation_matched_witness_prod_elemAbelian hp hp_odd v₀ hsum₀ hdet₀ m'
-  let e := prodElemAbelianSuccAddEquiv G₀ p m'
-  let w : (G₀ × ElemAbelianGroup p m') × ZMod p → ℤ := transferVec p vm k
-  refine ⟨w ∘ e, ?_⟩
-  rw [groupDet_comp_addEquiv e w, groupDet_transferVec_eq hp hp_odd vm hsum_m k,
-    hdet_m, ← pow_mul, mul_comm (higherRankTransferExponent p e₀ m') p]
-  calc
-    k * (p : ℤ) ^ 2 * (p : ℤ) ^ (p * higherRankTransferExponent p e₀ m')
-      = ((p : ℤ) ^ (p * higherRankTransferExponent p e₀ m') * (p : ℤ) ^ 2) * k := by ring
-    _ = (p : ℤ) ^ higherRankTransferExponent p e₀ (m' + 1) * k := by
-        rw [← pow_add, ← higherRankTransferExponent_succ (by omega) e₀ m']
 
 end TruthMines.ThreeGroupDeterminants

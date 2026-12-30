@@ -1,7 +1,9 @@
 module
 
+public import TruthMines.Core.GroupTheory.AugmentationTransferArithmetic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Circulant
 public import Mathlib.NumberTheory.Bernoulli
 
 /-!
@@ -19,11 +21,11 @@ set_option autoImplicit false
 namespace TruthMines.VandiverBernoulliGroupDeterminants
 
 /-- The `|G| × |G|` integer group matrix `M_G(v)_{g, h} = v(g - h)` of `v : G → ℤ`. -/
-def groupMatrix {G : Type*} [AddGroup G] (v : G → ℤ) : Matrix G G ℤ :=
-  fun g h => v (g - h)
+abbrev groupMatrix {G : Type*} [AddGroup G] (v : G → ℤ) : Matrix G G ℤ :=
+  Matrix.circulant v
 
 /-- The integer group determinant `Θ_G(v) = det(v(g - h))_{g, h ∈ G}`. -/
-def groupDet {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G] (v : G → ℤ) : ℤ :=
+abbrev groupDet {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G] (v : G → ℤ) : ℤ :=
   (groupMatrix v).det
 
 /-- The set `S(G) = {Θ_G(v) : v ∈ ℤ^G}` of integer group determinants of `G`. -/
@@ -35,8 +37,8 @@ abbrev ElemAbelianGroup (p n : ℕ) : Type := Fin n → ZMod p
 
 /-- Inductive higher-rank full-tail exponent `E_{m+2} = p^m * e₂ + 2 * ((p^m - 1) / (p - 1))`
 obtained after `m` augmentation-matched transfer steps starting from rank-2 exponent `e₂`. -/
-def higherRankTransferExponent (p e₂ m : ℕ) : ℕ :=
-  p ^ m * e₂ + 2 * ((p ^ m - 1) / (p - 1))
+abbrev higherRankTransferExponent (p e₂ m : ℕ) : ℕ :=
+  TruthMines.Core.GroupTheory.augmentationTransferExponent p e₂ m
 
 /-- Set of Bernoulli irregular indices `I_p = {1 ≤ i ≤ (p - 3)/2 : p ∣ num(B_{2i})}` for an
 odd prime `p`. -/
