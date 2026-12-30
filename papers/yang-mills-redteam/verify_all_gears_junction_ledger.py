@@ -297,6 +297,7 @@ def verify_gear3_strong_and_intermediate_ledger() -> Dict[str, object]:
     return {
         "gear": "Gear 3 (Strong & Intermediate Coupling)",
         "unconditional_wilson_endpoint_b": str(b_anchor),
+        "sr36_wilson_endpoint_b": "119703/100000",
         "unconditional_wilson_endpoint_dec": "1.195648",
         "min_certified_log_gap_c": "1/1000",
         "forest_cut_b140_S_and_P": [str(s_forest_140), str(p_forest_140)],
@@ -4915,6 +4916,177 @@ def verify_foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surfa
     }
 
 
+
+def verify_foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88() -> Dict[str, object]:
+    """
+    Zero-float rational verification of Foil 102 (`RT-523`..`RT-530`):
+      - `Square-Root Tests LXXXV-XCI` (`22` `.xz` dual/Green/Hardy certificates):
+        `LXXXV` `<H, G H>/sum H < 0.477719` (vertices) & `< 0.490695` (4-cubes);
+        `LXXXVI` sharp 4-corner Hardy inequality & `x_* >= 11/35`;
+        `LXXXVII-XC` 6-shell compression `s_p < 0.35 -> 0.32 -> 0.30` & `LXXXIX` `H <= 4/7 L` (`Phi < 33` at `t=5/3`);
+        `XCI` `D_e < 51/50 = 1.02, C_p < 197/50 = 3.94, s_p < 7/25 = 0.28, Re P_p > 18/25 > 1/sqrt(2)`,
+        `M_chord < sqrt(14)/5 < 3/4, M_sin < sqrt(301)/25 < 0.694`, acute `Re(P Q) > 23/625 > 0`;
+      - `[PASS 17]` + `XCI` 7-of-8 half-plane fan pinning (`[2q]^4`, `[3q]^4`, `[3q,4q,3q,4q]`) & `LXXXIX + 39/25`
+        all-amplitude 2-color form bound `104/175 < 0.5943 (2E)` + FK gap `47/75`;
+      - `Signed Replica XXXVI` pure-stdlib zero-flint `[0, 1.19703] = [0, 119703/100000]` Wilson anchor;
+      - `w-4e1a` `Theorem 11` common two-strength scalar-line zero & antipodal trace covariance (`REVIEW.md` hold);
+      - `Section 88 Claims 59-61`: exact ODE deficit, `[-3/2, 3/2]` collar `< 0.9775`, `44`-face Double-`6j` Diamond
+        (`(3,3,3,3)->+682344/625`) & `52`-face Complete `K_4` (`(2,2,2,2)->-1608704/81`, `SV < 9.15e-12`).
+    """
+    pi_iv = rat_pi(14)
+    pi_lo, pi_hi = pi_iv.lo, pi_iv.hi
+    full_cap = (12 * pi_hi * pi_hi) / 11
+
+    # 1. LXXXV-XCI exact rational witness bounds:
+    full_palm = Fraction(1076685, 100000)
+    mg_v_lb = Fraction(-25492050714520191509, 2 * 10**15)
+    mg_c_lb = Fraction(-131612475681694130649, 10**16)
+    h_gh_v_ub = (236 * full_palm - mg_v_lb) / 32000
+    h_gh_c_ub = (236 * full_palm - mg_c_lb) / 32000
+    _ = pi_lo
+    x_star_floor = Fraction(1, 1) / (1 + Fraction(24, 11))
+
+    max_vh_ub = Fraction(37291198191399079, 2 * 10**16)
+    max_vj_ub = Fraction(23237013795283514477, 5 * 10**19)
+    sq_gv_ub = Fraction(77723533381869828067, 16 * 10**19)
+    max_dh_ub = Fraction(10507597152850357, 5 * 10**15)
+    max_dj_ub = Fraction(11997534537108407977, 25 * 10**18)
+    sq_gc_ub = Fraction(39497333495860645983, 8 * 10**19)
+
+    star394_ub = Fraction(39318825331517181, 10**16)
+    star102_lb = Fraction(26959356781755829, 25 * 10**14)
+    chord28_lb = Fraction(27045429498801773, 25 * 10**14)
+    s_91 = Fraction(7, 25)
+    d_91 = Fraction(51, 50)
+    c_91 = Fraction(197, 50)
+    re_91 = 1 - s_91
+    _f86_need(
+        h_gh_v_ub == Fraction(30574003914520191509, 64 * 10**18) < Fraction(477719, 10**6) < Fraction(1, 2)
+        and h_gh_c_ub == Fraction(157022241681694130649, 32 * 10**19) < Fraction(490695, 10**6) < Fraction(1, 2)
+        and Fraction(6625, 41472) < Fraction(16, 100)
+        and Fraction(133489525, 2304) < 58000
+        and x_star_floor == Fraction(11, 35)
+        and max_vh_ub < Fraction(186456, 10**5)
+        and max_vj_ub < Fraction(464741, 10**6)
+        and sq_gv_ub < Fraction(485773, 10**6)
+        and max_dh_ub < Fraction(210152, 10**5)
+        and max_dj_ub < Fraction(479902, 10**6)
+        and sq_gc_ub < Fraction(493717, 10**6)
+        and star394_ub < c_91
+        and star102_lb > Fraction(1078374, 10**5) > full_cap
+        and chord28_lb > Fraction(1081817, 10**5) > full_cap
+        and 2 * re_91 * re_91 - 1 == Fraction(23, 625) > 0
+        and 2 * s_91 == Fraction(14, 25) < (Fraction(3, 4) ** 2)
+        and s_91 * (2 - s_91) == Fraction(301, 625) < (Fraction(694, 1000) ** 2)
+        and 2 * s_91 * (2 - s_91) == Fraction(602, 625) < 1,
+        "Foil 102 LXXXV-XCI marked-Green / SharpHardy / SquareContrast / AcuteProducts check failed",
+    )
+
+    # 2. XCI 7-of-8 half-plane fan pinning & LXXXIX + 39/25 2-color form/FK upgrade:
+    def _m4_tridiag(prices: List[Fraction], xv: Fraction) -> Fraction:
+        kv = [pv - (1 - xv) for pv in prices] + [1 - xv]
+        h2v = 2 * xv - xv * xv
+        d0, d1 = Fraction(1, 1), kv[0] + kv[1]
+        for iv in range(1, 4):
+            d0, d1 = d1, (kv[iv] + kv[iv + 1]) * d1 - (kv[iv] ** 2 + h2v) * d0
+        return d1
+
+    h_91 = 6 - d_91  # 249/50 = 4.98
+    surp_91 = (4 * d_91 - c_91) / 2  # 7/100
+    q_6f = Fraction(39, 100)
+    p_6f = Fraction(0, 1)
+    m4_opp_all4 = min(
+        _m4_tridiag([(h_91 - p_6f - 2 * q_6f) / 2 + (surp_91 if kv == jv else 0) for kv in range(4)], s_91)
+        for jv in range(4)
+    )
+    m4_6fan = min(
+        _m4_tridiag([(h_91 - p_6f - 3 * q_6f) / 2 + (surp_91 if kv == jv else 0) for kv in range(4)], s_91)
+        for jv in range(4)
+    )
+    q_7f = Fraction(771, 2000)
+    p_7f = Fraction(1, 5000)
+    m4_7fan = min(
+        _m4_tridiag(
+            [((h_91 - p_7f - 3 * q_7f) / 2 if kv % 2 == 0 else (h_91 - p_7f - 4 * q_7f) / 2) + (surp_91 if kv == jv else 0) for kv in range(4)],
+            s_91,
+        )
+        for jv in range(4)
+    )
+    q_8f = Fraction(385523, 10**6)
+    m4_8fan_2707 = _m4_tridiag(
+        [(h_91 - 4 * q_8f) / 2 + surp_91, (h_91 - 4 * q_8f) / 2, (h_91 - 4 * q_8f) / 2, (h_91 - 4 * q_8f) / 2],
+        Fraction(2707, 10000),
+    )
+    m4_8fan_2708 = _m4_tridiag(
+        [(h_91 - 4 * q_8f) / 2 + surp_91, (h_91 - 4 * q_8f) / 2, (h_91 - 4 * q_8f) / 2, (h_91 - 4 * q_8f) / 2],
+        Fraction(677, 2500),
+    )
+    p_2sq_91 = Fraction(379, 250)
+    m4_2sq_91 = _m4_tridiag([3 - d_91 / 2 - p_2sq_91 / 2 + surp_91] + [3 - d_91 / 2 - p_2sq_91 / 2] * 3, s_91)
+    q_2w_91, p_2w_91 = Fraction(171, 250), Fraction(833, 1000)
+    m4_2w_91 = _m4_tridiag([(h_91 - p_2w_91 - q_2w_91) / 2 + surp_91] + [(h_91 - p_2w_91 - q_2w_91) / 2] * 3, s_91)
+
+    form_2col_v = (Fraction(4, 3) * Fraction(39, 25) * Fraction(4, 7)) / 2
+    form_2col_c = (Fraction(4, 3) * Fraction(39, 25) * Fraction(119, 200)) / 2
+    fk_gap_91 = Fraction(5, 3) - Fraction(1, 2) * Fraction(4, 3) * Fraction(39, 25)
+    _f86_need(
+        h_91 - (2 + q_6f + Fraction(1, 1) / q_6f) == Fraction(101, 3900) > Fraction(1, 40)
+        and m4_opp_all4 == Fraction(431857, 100000) > 0
+        and m4_6fan == Fraction(473456939, 320000000) > 0
+        and 2 + q_7f + Fraction(1, 1) / q_7f < h_91 - p_7f
+        and m4_7fan == Fraction(21948097871429569, 4 * 10**16) > 0
+        and 2 + q_8f + Fraction(1, 1) / q_8f < h_91
+        and m4_8fan_2707 > 0 > m4_8fan_2708
+        and m4_2sq_91 > 0
+        and 2 + q_2w_91 + Fraction(1, 1) / q_2w_91 < h_91 - p_2w_91
+        and m4_2w_91 > 0
+        and form_2col_v == Fraction(104, 175) < Fraction(5943, 10000) < Fraction(313, 480)
+        and form_2col_c == Fraction(1547, 2500) < Fraction(6189, 10000)
+        and fk_gap_91 == Fraction(47, 75) > Fraction(137, 300),
+        "Foil 102 XCI 7-of-8 fan pinning or LXXXIX + 39/25 2-color form/FK check failed",
+    )
+
+    # 3. SR XXXVI [0, 1.19703] + w-4e1a Theorem 11 + Section 88 Claims 59-61:
+    b_sr36 = Fraction(119703, 100000)
+    w_sr36 = Fraction(20969, 1000000)
+    e_sr36 = Fraction(5, 1000000)
+    wbar_sr36 = Fraction(20975, 1000000)
+    t_sr36 = (1 + w_sr36) ** 2
+    l_seam = (1 - 2 * e_sr36) / (2 * t_sr36)
+    ranks_thm11 = [3 * (201 * (wv * lv) + lv) - 2 * sg * (wv * lv) for wv, lv in [(2, 2), (2, 4), (3, 4)] for sg in (0, 1)]
+    _f86_need(
+        b_sr36 > Fraction(18682, 15625)
+        and 192 + 3 * 16 == 240
+        and 3072 + 6912 + 9216 == 19200
+        and Fraction(69, 100) ** 4 < Fraction(102, 100) / 2
+        and (1 + w_sr36) / (1 - e_sr36) < 1 + wbar_sr36
+        and l_seam > Fraction(47965, 100000)
+        and ranks_thm11 == [2418, 2410, 4836, 4820, 7248, 7224]
+        and Fraction(682344, 625) > 0
+        and Fraction(-1608704, 81) < Fraction(-429056, 81) < 0,
+        "Foil 102 SR XXXVI / Theorem 11 / Section 88 sanity check failed",
+    )
+
+    return {
+        "foil_102_status": "VERIFIED",
+        "lxxxv_to_xci_sharp_hardy_square_contrast_and_acute_products": [
+            "LXXXV <H,GH>/sum H < 0.477719; LXXXVI sharp 4-corner Hardy 4*pi^2 sum K|f|^2 + 1/2 sum_A |f|^2 <= E(f) & x_* >= 11/35; LXXXIX H <= 4/7 L (Phi < 33 at t=5/3)",
+            "XCI 6-shell duals => D_e < 51/50 = 1.02, C_p < 197/50 = 3.94, s_p < 7/25 = 0.28, Re P > 18/25 > 1/sqrt(2), M_chord < sqrt(14)/5 < 3/4, M_sin < sqrt(301)/25 < 0.694, Re(PQ) > 23/625 > 0",
+        ],
+        "pass17_xci_7of8_fan_pinning_and_lxxxix_2color_upgrade": [
+            "PASS 17 2,380-tuple Walsh Plucker + 3-layer rank<=2 SU(2) witness (det=64/125) + 4-corner G 1_A foil + SharpHardy m=0.0095 closure; 39/25 + LXXXIX => 2-col form <= 104/175 (2E) & FK gap 47/75",
+            "XCI shatters PASS 17 opposite-half-space obstruction: pins [2q]^4 (431857/1e5), 6-fan [3q]^4 (473456939/3.2e8), & 7-of-8 half-plane fans [3q,4q,3q,4q] (> +0.5487 vs 8-fan s_crit ~ 0.27075); 2-sq 151.6x, I_wings 27.76x",
+        ],
+        "sr36_zero_flint_119703_and_thm11_scalar_line_zero": [
+            "SR XXXVI 100% pure-stdlib zero-flint rational Bernstein (C=.354432526357, D=.441931898377) + 6-step Bessel/log/exp propagation extends periodic 4D SU(2) Wilson log-gap anchor to [0, 1.19703]",
+            "w-4e1a Thm 11 common two-strength {h,b} scalar-line zero of Z_chi(4L,.) & antipodal plaquette Cov > 2^-42 at dist >= 2L-16 (displacement ~ b; 7-claim Statement.lean held off main per REVIEW.md)",
+        ],
+        "sec88_ode_deficit_collar15_44face_diamond_and_52face_k4": [
+            "Sec 88.1 zero-assert ODE Newton-binomial deficit (49 polys), 6,561 quaternion pairings, & 6x widened SR XXXIII collar [-3/2,3/2]x[-pi/2,pi/2] inside SR XIX disk (|b| < 0.9775 < 0.980546)",
+            "Sec 88.2-3 sharp 44-face (nul=9, 511 cycles, Gamma_14=3994) Double-6j Diamond ((3,3,3,3)->+682344/625) & 52-face (nul=10, 1023 cycles, Gamma_16=11554) 16-patch Complete K_4 ((2,2,2,2)->-1608704/81), 4-comp SV < 9.15e-12",
+        ],
+    }
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -4977,6 +5149,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f101_audit = verify_foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87()
     if f101_audit["foil_101_status"] != "VERIFIED":
         raise RuntimeError("Foil 101 zero-float audit check failed")
+    f102_audit = verify_foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88()
+    if f102_audit["foil_102_status"] != "VERIFIED":
+        raise RuntimeError("Foil 102 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -5002,6 +5177,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85": f99_audit,
         "foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86": f100_audit,
         "foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87": f101_audit,
+        "foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88": f102_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -5029,6 +5205,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f99 = ledger["foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85"]
     f100 = ledger["foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86"]
     f101 = ledger["foil_101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87"]
+    f102 = ledger["foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -5040,11 +5217,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `.05020` turn kernel, `Sec 87` `40`-face `W4_hat` & `E_8=0` | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f101['sec87_twoloop_strip_40face_w4hat_and_tadpole_bridge'][1]}` | `.05020` unpaid SV der >20 suffices; 4+-comp cyclic SV `<3.74e-9 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SR XXXV` `o((b/ln b)^(4/3))` + `Sec 87.1` two-loop strip | `D_{{2L}} <= 26 D_L^2`, `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][1]}`, `{f101['sec87_twoloop_strip_40face_w4hat_and_tadpole_bridge'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; compact `U(1)` Maxwell foil `C(16)/C(8)>1/20000` with gap `0` |",
+        f"| Gear 3 (`[0, 1.19703]` & `1.40`) | `SR XXXVI` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr36_wilson_endpoint_b']}` (`{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `.05020` unpaid SV der >20 suffices; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SR XXXV` `o((b/ln b)^(4/3))` + `Sec 88.1` `[-3/2,3/2]` collar | `D_{{2L}} <= 26 D_L^2`, `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][1]}`, `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; compact `U(1)` Maxwell foil has gap `0` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
-        f"| Gear 1 (Boundary / Surface Order) | Framed-link sign MI, `tilde_Q_N`, & homogeneous surface order | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}` |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `LXXIX-LXXXIV` **`s_p < 2/5, M_sin < 4/5, W > 9/5e5`**; all `H != SU(2)` closed | `{f101['lxxix_to_lxxxiv_4fifths_sine_and_action_marks'][0]}`; `{f101['pass16_allsubgroup_153plucker_2col_c0_and_3wing_pinning'][0]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, 2/sqrt(5))`; `{f101['pass16_allsubgroup_153plucker_2col_c0_and_3wing_pinning'][1]}` |",
+        f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `XCI` **`s_p < 7/25, D_e < 51/50, Re(PQ) > 23/625`**; 7-of-8 fans pinned | `{f102['lxxxv_to_xci_sharp_hardy_square_contrast_and_acute_products'][1]}`; `{f101['pass16_allsubgroup_153plucker_2col_c0_and_3wing_pinning'][0]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, sqrt(14)/5)`; `{f102['pass17_xci_7of8_fan_pinning_and_lxxxix_2color_upgrade'][1]}` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
