@@ -1,0 +1,1020 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Absolute forms, Hodge loci and the span of cycles},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Absolute forms and the span of cycles}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Absolute forms, Hodge loci\\[4pt]and the span of cycles}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+For a very general hypersurface of fixed degree $d\ge3$
+in $\PP^N$, put $c=\lfloor N/d\rfloor$. If the cylinder
+of a family of $c$-cycles is nonzero on middle primitive
+cohomology, some geometric generic component spans a
+space of dimension at least $N-O_d(\sqrt N)$. There
+is no restriction on the degree of the cycles or the
+singularities of the linear sections. We also prove an
+order $a^d$ lower bound for the codimension of a
+nonambient middle Hodge class in dimension $2a$,
+including singular equations with the class taken on
+the smooth locus. The proof uses absolute differential
+forms on the family and a specialization of the Koszul
+complex containing both spatial and parameter derivatives.
+\end{abstract}
+
+\section{Cycles that could supply coniveau}
+
+Use rational Betti cohomology unless otherwise specified.
+For a smooth projective variety $X$ let $M^c H^i(X)$ be
+the largest rational Hodge substructure with both indices
+at least $c$. The corrected generalized Hodge conjecture
+\cite{Gro} asks for equality with $N^c H^i(X)$, the
+subspace supported in codimension at least $c$.
+
+Consider a very general hypersurface
+$X\subset\PP^N$ of degree $d\ge3$. Set
+\[
+ V=H^{N-1}(X)_{\mathrm{prim}},\qquad
+ c=\lfloor N/d\rfloor,\qquad w=N-1-2c.
+\]
+For large $N$ one has $M^c V=V$ and $M^{c+1}V=0$.
+Indeed the first index is $c$ by the Jacobian ring
+description \cite{Gri}, and the primitive Hodge structure
+is simple at a very general point by monodromy.
+These facts and their use with families are recalled in
+Section~\ref{s:cylinder}.
+
+Let $T$ be a smooth connected projective variety.
+A rational cycle $\Gamma$ on $X\times T$ of relative
+dimension $c$ defines a cylinder
+\begin{equation}\label{e:cyl}
+    \Gamma^*: V\longrightarrow H^w(T)(-c),\qquad
+       \alpha\longmapsto
+      (\pr_T)_*\big(\pr_X^*\alpha\smile[\Gamma]\big).
+\end{equation}
+If nonzero, the cylinder is injective. Cutting $T$ to
+dimension $w$ preserves injectivity by weak Lefschetz.
+Duality then gives a surjection onto the primitive
+projection by the transposed correspondence, with
+support of dimension at most $c+w=N-1-c$ on $X$.
+The ambient part is already in step $c$ of geometric
+coniveau. Thus a nonzero cylinder supplies the desired
+coniveau in middle degree. Its existence in this form
+is not assumed to be necessary for the conjecture.
+
+\begin{thm}\label{t:cyl}
+For fixed $d\ge3$ and $N$ sufficiently large, if
+\eqref{e:cyl} is nonzero, some component of the
+geometric generic cycle has projective linear span
+of dimension at least
+\begin{equation}\label{e:span}
+                 N-(A_d+o(1))\sqrt N.
+\end{equation}
+One can take $A_d=\sqrt{(d-1)(d-2)}$ for $d\ge4$.
+For $d=3$ take the unique positive solution of
+$x=2(6x)^{1/3}+\sqrt 2$, which is less than $9$.
+\end{thm}
+
+The estimate is uniform in the parameter variety and
+the degrees and multiplicities of the cycles.
+In particular the component must have degree at least
+$N-c+1-(A_d+o(1))\sqrt N$ by the elementary degree
+bound for a nondegenerate integral projective variety.
+Previously a lower bound $2c-O_d(c^{1/(d-1)})$ was
+obtained in \cite{Cut} by testing middle cycles on
+successive cuts. Here the class on the entire family
+is controlled, so a fiberwise trivial class cannot give
+an undetected contribution from higher base degrees.
+
+\begin{thm}\label{t:hod}
+Fix $d\ge3$. Let $Y\subset\PP^{2a+1}$ range over
+degree $d$ hypersurfaces and $U=Y_{\rm sm}$. If there is
+a nonambient rational class of type $(a,a)$ in
+$W_{2a}H^{2a}(U)$, the locus of such equations has
+codimension at least
+\begin{equation}\label{e:hod}
+ \frac{1}{d!}\left(\frac{d-2}{d-1}\right)^d a^d
+                                    -O_d(a^{d-1/2}).
+\end{equation}
+Codimension here means containment in a countable union
+of closed algebraic subsets subject to the bound.
+\end{thm}
+
+Ambient classes come from projective space.
+The theorem includes arbitrary singularities. Singular
+sets too large for the calculation already cost more
+than the required number of parameters. The order $a^d$
+is sharp, as is seen by imposing a fixed $a$-plane.
+The estimate does not attain the upper constant from
+planes. In the smooth case it proves $M^a=N^a$ in
+degree $2a$ outside the indicated small loci, with
+only the ambient line on both sides. For comparison,
+\cite{Open,Jet} treats families with isolated
+singularities by keeping a horizontal lift to a
+truncation of the relative de Rham complex.
+That method also applies to higher-rank Hodge
+substructures away from the middle Hodge step.
+
+\section{A criterion on the total space}\label{s:crit}
+
+Let $B$ be a smooth irreducible complex algebraic variety
+of dimension $h$. Work over a nonempty open set on which
+a family of equations is given by
+\[
+ F\in\Gamma(B,\cO_B)\otimes S_d,\qquad
+ S=\C[x_0,\ldots,x_n],\quad v=n+1,\quad m=n-1.
+\]
+Assume nonzero equations and $d\ge3$. Write
+$\mathcal Y\subset\PP^n\times B$ for the hypersurface,
+$\mathcal U$ for its relative smooth locus,
+$\pi$ for the projection and $H$ for the hyperplane class.
+Put $F_i=\partial F/\partial x_i$.
+Use local coordinates $y_j$ on the base, in the sense
+of an \'etale map to affine space, and set
+$G_j=\partial F/\partial y_j$.
+At a general parameter let $\rho$ be an upper bound for
+the codimension in $S_d$ of
+\begin{equation}\label{e:tangent}
+        (F_0,\ldots,F_n)_d+\Span_{\C}\{G_1,\ldots,G_h\}.
+\end{equation}
+Scaling and varying the frame of $\PP^n$ preserve
+this codimension. In particular this setup works on a
+projective bundle after restriction to a frame chart.
+
+For $p\ge0$ define, as in \cite{Pack},
+\[
+ L_d(p)=\min\left\{
+   p+d-1-\mathbf 1_{p\ge d},\
+   \max\left(d-1,\left\lfloor\frac{1+\sqrt{1+4p d(d-1)}}2
+                          \right\rfloor\right)\right\}.
+\]
+Let $a,c,t$ be integers satisfying
+\begin{equation}\label{e:size}
+       a\ge0,\qquad c\ge2,\qquad m=a+c,\qquad
+       0\le t\le c-1,\qquad \rho<\binom{d+t}{d}.
+\end{equation}
+In this part $c$ is a fiber dimension, not tied to
+a particular ambient $X$. Write
+\[
+                   \nu=t+a-c,\qquad
+                   E=(a+1)d-v.
+\]
+
+\begin{thm}\label{t:total}
+Under \eqref{e:size} assume in addition
+\begin{equation}\label{e:test}
+             \nu<0\quad\text{or}\quad
+           \big(\nu\ge0\text{ and } E+t>d\nu+L_d(\nu)\big).
+\end{equation}
+After replacing $B$ by a nonempty open set, one has
+\begin{equation}\label{e:global}
+   F^a_{\rm Hdg} H^{2a}(\mathcal U,\C)
+       \ \subseteq\
+        \sum_{q=0}^a H^q\smile\pi^* H^{2a-2q}(B,\C).
+\end{equation}
+Here $F_{\rm Hdg}$ is the actual Hodge filtration
+of the smooth, possibly nonproper, total space.
+The omitted part of $\mathcal Y$ has dimension at most
+$h+t-1$, with empty omitted part for $t=0$.
+\end{thm}
+
+The right hand side consists of classes from
+$\PP^n\times B$. It is important that
+\eqref{e:global} is on the total space and not just
+after restriction to each fiber.
+
+\begin{lem}\label{l:sing}
+After shrinking $B$, the singular loci of the fibers
+have dimension at most $t-1$ under \eqref{e:size}.
+\end{lem}
+\begin{proof}
+The relative singular locus supports a finite smooth
+stratification with maps to $B$ submersive after
+discarding nondominating strata and shrinking. One
+can obtain this by generic smoothness and Noetherian
+induction. At every point of it, $F=F_i=0$ for all $i$.
+Lifting an arbitrary base tangent along the stratum
+and differentiating $F=0$ gives $G_j=0$ as well.
+By the last assertion of \cite[Theorem 4.1]{Pack},
+or by hyperplane restriction \cite{Cav}, on a general
+codimension $t$ linear subspace the system
+\eqref{e:tangent} gives all degree $d$ forms. Such a
+subspace misses the singular locus. The dimension
+bound follows and persists over a dense open set.
+\end{proof}
+
+\begin{lem}\label{l:dual}
+Let $K$ denote the Koszul complex in $S$ on the $v+h$
+forms $F_i,G_j$ at a general point of $B$, with exterior
+positions assigned their respective polynomial degrees.
+Take $P+Q=2a$, $P\ge a$, $Q\ge0$. Under
+\eqref{e:size} and \eqref{e:test} one has
+\begin{equation}\label{e:k}
+          H_{h+c-a}(K)_{v(d-1)+(h-P-1)d}=0.
+\end{equation}
+\end{lem}
+\begin{proof}
+This is \cite[Corollary 4.2]{Pack}, as
+$m-P-Q=c-a$ and $(P+1)d-v\ge E$. We recall the steps.
+Scale the $t$ complementary coordinates to zero, acting
+on the already computed list of derivatives. At the
+special point the list is in $g=v-t$ variables and
+its ideal contains the full degree $d$ piece.
+In the smaller polynomial ring the homology has finite
+length. By Koszul duality the opposite index is
+\[
+                  (v+h)-g-(h+c-a)=\nu,
+\]
+and the opposite degree is $(P+1)d-v+t$.
+If a monomial in the omitted variables occurs, add
+its degree to the latter. At nonnegative index $\nu$
+the upper bound $d\nu+L_d(\nu)$ follows from adjoining
+all degree $d$ monomials, using the rational packing
+complex bound and the comparison with
+\cite[Corollary 3.7]{BCR}. Thus the special fiber
+has zero homology at the indicated position. Finite
+graded strands and upper semicontinuity give
+\eqref{e:k}. Negative indices are interpreted as zero.
+\end{proof}
+
+\section{Absolute exterior forms}\label{s:abs}
+
+Fix a general point $b\in B$. Write $Y=\mathcal Y_b$,
+$U=\mathcal U_b$, $W=T_b^*B$ and
+\[
+      A^P=\Omega^P_{\mathcal U/\C}|_U .
+\]
+The forms include base differentials even after this
+restriction. Denote by $H$ also the class of the
+hyperplane in sheaf cohomology of absolute one-forms
+on the fiber.
+
+\begin{prop}\label{p:edge}
+Assume \eqref{e:size}. For $0\le Q\le a$ and $P\ge Q$
+there is a natural injection
+\begin{equation}\label{e:amb}
+             \bigwedge^{P-Q} W\ \longrightarrow\
+                     H^Q(U,A^P),\qquad
+                    \omega\longmapsto H^Q\wedge\omega .
+\end{equation}
+If also $P+Q=2a$ and \eqref{e:test} holds,
+\eqref{e:amb} is an isomorphism.
+\end{prop}
+\begin{proof}
+Write $\mathcal E=\Omega^1_{\PP^n}|_U\oplus(W\otimes\cO_U)$.
+Wedge with the absolute differential of $F$.
+On the relative smooth locus the conormal line is a
+subbundle. The exterior resolution of $A^P$ has terms
+in cohomological positions $j\ge0$
+\begin{equation}\label{e:terms}
+        E_j=\bigwedge^{P+1+j}\mathcal E\big((j+1)d\big)
+\end{equation}
+with differential wedging by $d_{\rm abs}F$.
+Indeed the first injection sends a form modulo the
+conormal line to its wedge with the generator of that
+line, with the indicated twist. Exactness is checked
+after locally splitting off the line. Beyond the exterior
+rank the terms are zero.
+
+\paragraph{Rows of positive sheaf degree.}
+Through sheaf cohomological degree $a$ each term has
+the same cohomology as its extension by the formula
+\eqref{e:terms} to $Y$. The latter is locally free on
+a hypersurface and the removed locus has codimension
+at least $m-t+1\ge a+2$. This gives the claim by
+local cohomology and the Cohen--Macaulay property.
+If the locus is empty it is immediate.
+Use the hypersurface sequence on each summand and
+Bott's formula. For $0<l\le a$ only $E_0$ can have
+nonzero cohomology, with
+\begin{equation}\label{e:pos}
+ H^l(U,E_0)\ \simeq\
+ H^{l+1}(\PP^n,\Omega_{\PP^n}^{l+1})\otimes
+                                  \bigwedge^{P-l}W.
+\end{equation}
+A negative exterior exponent denotes zero. In fact
+all twists are positive except the untwisted term
+on the left of the hypersurface sequence for $j=0$.
+
+Under \eqref{e:pos} the class $H^l\wedge\omega$
+maps up to sign to $dH^{l+1}\wedge\omega$. Only
+the spatial part of $d_{\rm abs}F$ contributes to
+this summand. For that part, on $\PP^n$ minus the
+singular points and higher singular strata, the
+residue sequence of the smooth divisor $U$ maps to
+the twisted hypersurface sequence by wedging with
+$d_x F$ on the quotient. The boundary of $1$ is
+the divisor class and the projection formula gives
+the factor $d$. Removing the singular locus preserves
+the target in degree $l+1$ since its codimension in
+$\PP^n$ is at least $a+3$. For $l=0$ the same
+calculation is the boundary of sections of
+$\Omega^1_{\PP^n}(d)|_Y$ in $H^1(\Omega^1_{\PP^n})$.
+This proves injectivity in all cases. It also shows
+that each possible ambient term in positive degree
+has already been accounted for by a class of $A^P$.
+
+\paragraph{The section row.}
+We now assume $P+Q=2a$ and \eqref{e:test}.
+Use the graded algebra $\mathcal A$ of polynomial
+exterior forms with symbols $dx_0,\ldots,dx_n$ of
+weight one and the $h$ symbols $dy_j$ of weight
+zero. A polynomial coefficient has its usual degree
+as weight. On this algebra use the two operations
+\[
+   D=\left(\sum_i F_i dx_i+\sum_j G_j dy_j\right)\wedge,
+   \qquad
+   \iota=\text{contraction by }\sum_i x_i\partial_{x_i}.
+\]
+The first raises weight by $d$, the second preserves it.
+They satisfy
+\begin{equation}\label{e:cartan}
+       D^2=0,\qquad \iota^2=0,\qquad
+                            D\iota+\iota D=d\,F\,\id .
+\end{equation}
+The last identity uses the Euler formula and $d$ is
+the integer degree.
+
+Take a cocycle in $H^0(U,E_Q)$ of the section row.
+When $Q=0$, first subtract a class in \eqref{e:amb}
+to kill the section boundary just described. The
+result can be represented by an element
+\[
+             \xi\in \mathcal A^{P+1+Q}_{(Q+1)d},
+                    \qquad\iota\xi=0 .
+\]
+Indeed lift global sections by the hypersurface sequence.
+The only obstruction is the $H^1(\Omega^1_{\PP^n})$
+term at $Q=0$. Sections of a twisted exterior power
+on $\PP^n$ are the homogeneous horizontal forms by
+the exterior Euler sequence. The cocycle condition
+implies that every polynomial coefficient of $D\xi$
+is divisible by $F$. To see this, restrict to $U$,
+where $D\xi$ is horizontal modulo $F$ by
+\eqref{e:cartan} and represents zero. The inclusion
+of the horizontal forms into the ambient free forms
+is a subbundle inclusion. Vanishing of the coefficients
+extends across the omitted locus on $Y$ by depth.
+The hypersurface ideal is $(F)$.
+
+Write $D\xi=F\zeta$. Equation \eqref{e:cartan} and
+cancellation of $F$ give
+\begin{equation}\label{e:z}
+              D\zeta=0,\qquad \iota\zeta=d\,\xi.
+\end{equation}
+The form $\zeta$ has exterior degree $P+Q+2$
+and weight $(Q+1)d$. Under exterior complementation
+the differential $D$ is the homological Koszul
+differential on $F_i,G_j$, with the usual orientation
+signs. The homological index is
+\[
+             v+h-(P+Q+2)=h+c-a .
+\]
+For the internal degree, a term using $b_x$ symbols
+$dx$ has coefficient degree $(Q+1)d-b_x$. Its
+complement contributes
+$(v-b_x)(d-1)+(h-P-Q-2+b_x)d$. Their sum is
+$v(d-1)+(h-P-1)d$, independently of $b_x$.
+Lemma~\ref{l:dual} gives $\zeta=D\eta$ with $\eta$
+of weight $Qd$. Combining with \eqref{e:z},
+\[
+                      \xi=F\eta-d^{-1} D\iota\eta.
+\]
+For $Q>0$ this represents a boundary, as $\iota\eta$
+is horizontal and defines a section in position $Q-1$.
+For $Q=0$ the weight zero form $\eta$ has no $dx$
+and $\iota\eta=0$, so the remaining section is zero.
+These arguments include the vanishing of the relevant
+exterior powers when the indicated degree exceeds the
+rank.
+
+In the hypercohomology spectral sequence of
+\eqref{e:terms} all terms of total index $Q$ have
+now been handled. For $Q>0$ only the ambient term
+of \eqref{e:pos} can survive. For $Q=0$ we have
+worked directly with the kernel on sections.
+This proves surjectivity.
+\end{proof}
+
+\section{From leading terms to absolute classes}
+
+\begin{proof}[Proof of Theorem~\ref{t:total}]
+We explain the passage from a fiber calculation to
+cohomology of the absolute forms on $\mathcal U$.
+We may take a smooth affine open in $B$, shrinking
+further in what follows. The sequence \eqref{e:terms}
+exists over this open, using absolute forms of
+$\PP^n\times B$ and the conormal of the total
+hypersurface. It is a resolution on $\mathcal U$.
+Over $B$ the cohomology sheaves of its terms in
+indices up to $a$ are computed on the proper family
+by the same local cohomology argument. Indeed the
+total hypersurface is Cohen--Macaulay and
+Lemma~\ref{l:sing} gives codimension at least $a+2$
+for the complement. The family is flat, by the
+hypersurface sequence with nonzero equations on all
+fibers. For these terms relative cohomology through
+index $a$ is therefore coherent and commutes with
+passage to fibers after shrinking.
+
+The same assertions through index $a$ follow for
+the successive kernels in the exterior resolution,
+working from the right. In each short exact sequence
+the cohomology in degree $l$ of the kernel is an
+extension of a cokernel in degree $l-1$ by a kernel
+in degree $l$. We may take all the finitely many
+maps of coherent sheaves to have constant rank
+between locally free sheaves on a smaller affine open.
+This proves the assertions without any finiteness
+assumption on higher cohomology of the open fibers.
+
+Thus by Proposition~\ref{p:edge}, affineness and Leray,
+\begin{equation}\label{e:forms}
+    H^Q(\mathcal U,\Omega^P_{\mathcal U/\C})
+       =H^Q\wedge\pi^*\Gamma(B,\Omega_B^{P-Q})
+           \quad(P+Q=2a,\ P\ge a).
+\end{equation}
+Here and in \eqref{e:amb} a superscript on the single
+class $H$ is a cup power. The corresponding map is
+injective also with $P$ replaced by $P+1$.
+The forms and the hyperplane power used to construct
+these maps are defined on the family, so their
+fiberwise descriptions identify the indicated sheaf
+maps after shrinking.
+
+Let $C_P^j$ denote hypercohomology in degree $j$
+of the absolute algebraic de Rham complex on
+$\mathcal U$ truncated by discarding forms of
+degree $<P$. The actual Hodge step $a$ is contained
+in the image of $C_a^{2a}$, by restriction of
+logarithmic forms from a smooth compactification
+with normal crossings boundary \cite{Del}.
+Equality with the naive filtration is unnecessary.
+
+Take a lift to $C_P^{2a}$, starting at $P=a$.
+The leading image in \eqref{e:forms} is
+$H^Q\wedge\pi^*\omega$. It is killed by the
+map on sheaf cohomology induced by exterior
+differentiation. Indeed it comes from a class also defined on the
+two-term quotient in degrees $P,P+1$. A representative
+of $H$ is given by logarithmic differentials of the
+transition functions of the hyperplane bundle and
+is closed. The resulting derivative is therefore
+up to sign $H^Q\wedge\pi^*d\omega$. Injectivity
+at $(P+1,Q)$ gives $d\omega=0$.
+
+Consequently the term just obtained lifts by the same
+cup product to $C_P^{2a}$ and its image in full de
+Rham cohomology is ambient in the sense of
+\eqref{e:global}. Subtract it. The remaining truncated
+class lifts to $C_{P+1}^{2a}$ by the truncation
+triangle since its leading component is zero.
+Iterate up through $P=2a$, after which there is
+no remaining class. This proves \eqref{e:global},
+including the components coming from positive
+base degrees.
+\end{proof}
+
+\begin{cor}\label{c:bm}
+In the same situation, suppose $\mathcal Z$ is an
+algebraic cycle of relative dimension $c$ on
+$\mathcal Y$ with components dominating $B$.
+After shrinking the base its Borel--Moore class on
+$\mathcal Y$ is
+\begin{equation}\label{e:bm}
+        [\mathcal Z]=
+        \left(\sum_{q=0}^a H^q\smile\pi^*\xi_q\right)
+                   \cap [\mathcal Y],\qquad
+                      \xi_q\in H^{2a-2q}(B,\C).
+\end{equation}
+\end{cor}
+\begin{proof}
+The cycle has codimension $a$ and restricts to
+a class in Hodge step $a$ on $\mathcal U$. Apply
+Theorem~\ref{t:total} followed by smooth duality.
+Restriction from $\mathcal Y$ to $\mathcal U$ on
+Borel--Moore homology in degree $2(h+c)$ is injective:
+the omitted set has dimension at most $h+t-1<h+c$.
+Fundamental classes and cap products restrict
+compatibly. This proves \eqref{e:bm}.
+\end{proof}
+
+\section{Hodge classes on a fiber}\label{s:hod}
+
+The following finite statement implies
+Theorem~\ref{t:hod}. A rational class of type $(a,a)$
+on the lowest weight is understood as a rational
+Hodge class of that pure structure.
+
+\begin{prop}\label{p:hod}
+Under the numerical conditions \eqref{e:size} and
+\eqref{e:test}, the locus of equations $Y$ in $\PP^n$
+for which $W_{2a} H^{2a}(Y_{\rm sm})$ has a
+nonambient rational Hodge class has codimension
+greater than $\rho$, in the countable-union sense.
+\end{prop}
+\begin{proof}
+Work over a stratification of the equation space,
+using smooth algebraic strata. On each, after restriction
+to a dense open set, choose a smooth projective
+compactification of the family of smooth loci with
+relative normal crossings boundary. One can resolve
+the pair over the generic point, spread out and use
+generic smoothness on the boundary strata, then treat
+the complement by Noetherian induction. Empty smooth
+loci need no test. The image of the degree $2a$
+cohomology of this compactification on every fiber
+is the lowest weight \cite{Del}. Its kernel is a
+sub-local system, by topological local triviality
+of the pair, and is a Hodge substructure by strictness.
+The orthogonal complement for a flat polarization
+therefore gives a pure polarizable variation realizing
+this image. Equivalently, the flat projector onto the
+kernel along the orthogonal complement is a Hodge
+tensor on every fiber and so gives a splitting of
+variations. Split off the image of the ambient line
+as well, omitting it if zero.
+
+By Cattani--Deligne--Kaplan \cite{CDK} the locus of a
+nonzero rational Hodge class in the remaining variation
+has a countable algebraic cover. More precisely we can
+use the components of the locus of integral classes
+of type $(0,0)$ in the \'etal\'e space of the lattice
+after Tate twist, clearing denominators. On a smooth
+open of each component there is a flat nonzero Hodge
+vector over the image after a generically finite cover.
+The integral lattice can be taken on the rational
+summand by intersection with the original lattice
+modulo torsion. One may also see finiteness of the
+monodromy orbit on a locus where the vector stays
+Hodge by the fixed norm and definiteness on the
+lattice of Hodge classes at a point.
+
+Suppose a component image has codimension at most
+$\rho$. Pass to such a smooth base $B$. The map to
+its image is generically submersive. Lifting the
+projective equation locally and including its
+multiples by scalars therefore gives
+\eqref{e:tangent} with the required bound, since
+$F\in(F_i)_d$. We have a flat Hodge vector on the
+smooth projective family lifting the nonambient one.
+By global invariant cycles \cite{DelIII}, it comes
+from the cohomology of a smooth projective
+compactification of the total space of that smooth
+projective family. One can take a class of type
+$(a,a)$ there by semisimplicity of polarizable
+rational Hodge structures applied to restriction
+to one fixed fiber. Its restrictions agree with the
+given flat vector on the connected base.
+
+Restricting this total class to $\mathcal U$ gives a
+class in step $a$. Theorem~\ref{t:total} makes it
+ambient on each general fiber, contradicting the
+chosen vector. This proves the codimension assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:hod}]
+Take $c=a$, $v=2a+2$ and
+\[
+      t=\left\lfloor\frac{d-2}{d-1}a-C_d\sqrt a\right\rfloor
+\]
+with, for example, $C_d=3d$. For large $a$ this gives
+$0\le t\le c-1$, $\nu=t$ and
+\[
+           E+t-d\nu=(a+1)(d-2)-(d-1)t>L_d(t),
+\]
+using $L_d(t)\le d+\sqrt{d(d-1)t}$.
+Use Proposition~\ref{p:hod} with
+$\rho=\binom{d+t}{d}-1$ and expand the binomial.
+
+To check the order of growth from the other direction,
+a fixed $a$-plane costs $\binom{a+d}{d}$ conditions.
+There are smooth equations containing it: for example,
+in two groups of $a+1$ coordinates use
+$\sum_{j=0}^a(x_j^{d-1}y_j+y_j^d)$ and the plane
+$y=0$. Its gradient has no projective zero.
+In a smooth such hypersurface the plane cannot have
+ambient rational class. The degree would force its
+class to be $H^a/d$, with nonintegral self-intersection
+$1/d$, although its fundamental class is integral.
+\end{proof}
+
+\section{The cylinder test}\label{s:cylinder}
+
+Return to $X\subset\PP^N$ as in Section 1. We assume
+$c=\lfloor N/d\rfloor\ge2$ and $w=N-1-2c>0$.
+For a proposed projective span dimension $n$ with
+$c+1\le n\le N$, define
+\begin{align}
+ a&=n-1-c,\qquad r=N-n,\qquad \rho=(n+1)r,\nonumber\\
+ t&=\min\{j\ge0:\binom{d+j}{d}>\rho\},\qquad
+ \nu=t+a-c,\qquad e=N-dc.                             \label{e:index}
+\end{align}
+In this notation the test is
+\begin{equation}\label{e:span-test}
+ t\le c-1,\qquad
+ \nu<0\quad\text{or, for }\nu\ge0,\quad
+        r+d-1-e>(d-1)t+L_d(\nu).
+\end{equation}
+We require the first inequality in both cases.
+The expression on the left of the last inequality is
+$d(c+1)-n-1$. Thus the criterion is exactly
+\eqref{e:size} and \eqref{e:test}.
+
+\begin{prop}\label{p:test}
+If every geometric generic component of the cycle
+in \eqref{e:cyl} has a span dimension in $[c+1,N]$
+satisfying \eqref{e:span-test}, the cylinder vanishes.
+\end{prop}
+
+\begin{proof}
+We first recall the Hodge structure of the source
+and then treat the given cycles on universal incidences.
+
+\paragraph{The primitive Hodge structure.}
+The first primitive index is $c$ since
+$(c+1)d-N-1=d-e-1$ is the first nonnegative exponent
+in the Jacobian description. The corresponding
+coefficient of $(1+z+\cdots+z^{d-2})^{N+1}$ is positive.
+For clarity, Picard--Lefschetz for the degree $d$
+Veronese embedding gives vanishing cycles spanning
+the primitive part and conjugate up to sign. Any
+nonzero stable complex subspace pairs nontrivially
+with some such cycle and contains that cycle by the
+Picard--Lefschetz formula. It is therefore the whole
+space. The transvection and reflection results in
+\cite[Section 4.4]{Weil} give density in the symplectic
+or orthogonal group, except possibly a finite group
+in even dimension. In the latter case $w$ is even
+and at least two, so the successive indices $c,c+1$
+occur and give opposite signs on the real primitive
+form by Hodge--Riemann. A finite absolutely irreducible
+group cannot preserve that indefinite form, by averaging
+a positive definite form. The connected monodromy thus
+acts irreducibly, with primitive rank greater than two
+in the orthogonal case by these same types.
+
+A rational Hodge substructure at a very general point
+would have a rational Hodge projector by polarization.
+By \cite{CDK} such a projector stays Hodge along
+parallel transport on a finite cover of a dense open,
+as in Proposition~\ref{p:hod}. It commutes with a
+finite index subgroup, hence with the connected
+algebraic monodromy group. This proves simplicity and
+$M^{c+1}V=0$.
+
+\paragraph{Universal incidences.}
+Use the countably many incidence varieties of triples
+consisting of a smooth $X$, an $n$-plane $L$ with
+$X|_L$ a nonzero equation, and a geometrically
+integral $c$-fold $Z\subset X\cap L$ spanning $L$.
+These are obtained from relative Hilbert schemes
+by constructible conditions, with the embedded
+subscheme flat over the parameter. If $X$ contains
+no $c$-plane the restriction is automatically nonzero.
+In general, the test itself excludes a contained
+$n$-plane: the condition to contain a given $n$-plane
+has codimension $\binom{n+d}{d}$, greater than
+$\rho$ since $t\le c-1<n$. Varying $L$ costs only
+$\rho$ dimensions. We may therefore discard this
+case for very general $X$.
+
+Take smooth locally closed parameter spaces $B$ in
+these incidences dominating the space of $X$'s.
+Use frames for the moving $L$ and local representatives
+of the homogeneous equations. The system
+\eqref{e:tangent} for the restricted equation on
+$L=\PP^n$ has codimension at most $\rho$. In fact
+the tangent map to equations of $X$ is surjective
+modulo scaling at a general parameter by generic
+smoothness. If we hold the plane fixed to first order,
+at most $(n+1)(N-n)$ dimensions are lost. With
+this constraint, restriction of ambient equations to
+the fixed plane is onto before the loss, and changes
+of frame and scaling are in $(F_i)_d$.
+This proves the claim independently of the dimension
+of the Hilbert scheme fiber.
+
+Apply Corollary~\ref{c:bm} to the universal cycle.
+Shrink each such $B$ as needed for the argument.
+For precision, after taking the dense open in each
+irreducible incidence component, treat the complement
+by Noetherian induction. Discard the images of
+nondominating pieces in the parameter space of $X$,
+taking their proper closures. Thus for very general
+$X$ every triple is covered by a stratum on which
+the asserted total equality holds.
+
+\paragraph{Pushforward and base change.}
+Write $\mathcal X\to B$ for the smooth family with
+fibers $X$. Push \eqref{e:bm} along
+$\mathcal Y\hookrightarrow\mathcal X$.
+The image of the fundamental class is a polynomial
+in the ambient hyperplane class and classes from $B$,
+capped with $[\mathcal X]$. Indeed on $\mathcal X$
+the equation of the moving linear space is a section
+of $\cO(1)\otimes Q_L$, where $Q_L$ is the rank $r$
+universal quotient pulled back to $B$. Its zero scheme
+is of the expected codimension and the class is
+the top Chern class, by the regular section formula.
+This also follows by using the $r$ linear equations
+on a frame chart. By projection formula and smooth
+duality the class of the universal $Z$ on $\mathcal X$
+is itself a polynomial in the hyperplane and base
+classes.
+
+This last assertion pulls back along any morphism
+from a smooth variety into $B$ for the induced family
+of cycles. In fact the family of $Z$ is flat over $B$,
+so refined pullback along the graph gives the ordinary
+base-changed cycle and is compatible with the
+cohomology class \cite[Chapters 6 and 19]{Ful}.
+Over a fixed very general $X$ the smooth ambient
+family becomes a product. Pairing any of these
+classes with the pullback of a primitive class of
+$X$ and integrating over $X$ gives zero by
+orthogonality to all ambient powers.
+
+\paragraph{Return to a given cylinder.}
+Pass over a dense open of $T$ to a finite \'etale
+cover separating the geometric generic components,
+then restrict further so that they are flat with
+a morphism to the appropriate Hilbert incidences
+and the span is a subbundle. Each such morphism
+lands generically in one of the preceding strata,
+so the vanishing applies on a smaller open.
+The cover can be taken finite \'etale over the
+resulting base open by discarding the images of
+the omitted closed sets. The trace gives vanishing
+over that open of $T$. A component not dominating
+$T$ has no effect there.
+
+The kernel of restriction of $H^w(T)$ to a dense
+open is contained in $N^1 H^w(T)$, hence in
+$M^1 H^w(T)$ by the standard support inclusion.
+After the Tate twist a nonzero image there would
+give a quotient of $V$ of step at least $c+1$.
+This contradicts simplicity and the first index.
+Thus the entire cylinder vanishes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:cyl}]
+A very general $X$ contains no $c$-plane for large $N$,
+since
+$\binom{c+d}{d}>(c+1)(N-c)$. Thus every component has
+span dimension at least $c+1$. Also
+\[
+       t\le \big(d!(n+1)r\big)^{1/d}+1=O_d(N^{2/d})
+\]
+uniformly in the span dimension, so $t\le c-1$
+for large $N$. By Proposition~\ref{p:test} there
+must be a component with $\nu\ge0$ and
+\[
+     r\le (d-1)t+L_d(\nu),\qquad
+     \nu\le (1-2/d)N+O_d(N^{2/d}+1).
+\]
+Here $d-1-e\ge0$. Use the square-root bound in $L_d$
+to obtain
+\begin{equation}\label{e:r}
+  r \le (d-1)\big(d!(N+1)r\big)^{1/d}
+                   +\big(\sqrt{(d-1)(d-2)}+o(1)\big)\sqrt N .
+\end{equation}
+If $r/\sqrt N$ were unbounded along a sequence, pass to
+a subsequence where it tends to infinity and divide by
+$r$. Both terms on the right tend to zero for $d\ge3$,
+a contradiction. Thus $r=O_d(\sqrt N)$. For $d>3$
+the first term is now $o(\sqrt N)$. For $d=3$ the
+upper limit $x$ of $r/\sqrt N$ satisfies
+$x\le2(6x)^{1/3}+\sqrt 2$, giving the assertion.
+The function $x-2(6x)^{1/3}-\sqrt2$ first decreases,
+then strictly increases and is positive at $9$.
+\end{proof}
+
+\section{Finite examples and scope}
+
+Here are the smallest span dimensions $n_0$ not excluded
+by Proposition~\ref{p:test} after ruling out $c$-planes.
+The last four entries in each row are evaluated at
+$n_0$. Define $G=r+d-1-e-(d-1)t$. The test uses
+$G>L_d(\nu)$, so equality alone does not exclude a
+cylinder.
+\[
+\begin{array}{rrrrrrrr}
+\toprule
+d&N&c&n_0&t&\nu&G&L_d(\nu)\\
+\midrule
+3&300&100&189&49&37&15&15\\
+3&1000&333&765&101&199&34&35\\
+3&10000&3333&9154&358&2845&131&131\\
+4&1000&250&812&42&353&65&65\\
+5&1000&200&807&26&432&93&93\\
+7&10000&1428&9312&28&6483&522&522\\
+\bottomrule
+\end{array}
+\]
+We test all smaller dimensions separately. For small
+$N$ other methods can be stronger. For instance
+\cite{Cut} already excludes every span at most $29$
+for $(d,N)=(3,62)$, where the present test by itself
+gives $n_0=26$.
+
+For comparison, take $a=c=100$ in
+Proposition~\ref{p:hod} and optimize $t$.
+\[
+\begin{array}{rrrr}
+\toprule
+d&t&\text{lower codimension}&\text{cost of a fixed plane}\\
+\midrule
+3&42&14190&176851\\
+4&58&557845&4598126\\
+5&66&13019909&96560646\\
+\bottomrule
+\end{array}
+\]
+The script \texttt{check\_absolute.py} checks the tables,
+the shifts from the two gradings, the strict inequalities
+and the Euler contraction computation on homogeneous
+exterior forms. The underlying packing-complex tests are
+in \cite{Pack}. They and the calculations here concern
+only the algebraic input.
+
+The large span requirement leaves room for nonzero
+cylinders with components spanning all of $\PP^N$.
+Nor does general geometric coniveau specify a
+presentation by a family of cycles of the stated
+dimension. Both the general conjecture and the construction of
+supports in the remaining cases are open.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Pack}
+\emph{Rational vanishing for packing complexes and a
+bound for Koszul homology}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/b753f11913a51f651fed9f13324ff01375d5f980/papers/ghc-packing-vanishing}{30 December 2026}.
+\bibitem{Cut}
+\emph{Koszul homology, large Hodge loci and the linear
+span of cycles}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/f003bd97b51ba1d39a1ecbf217cd196726c73bf3/papers/ghc-koszul-sections}{30 December 2026}.
+\bibitem{Open}
+\emph{Hodge loci on the smooth part of a singular hypersurface},
+companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/fe6dfd8553cb405dda40ecf0f8f5ad7f1c0a8035/papers/ghc-open-sections}{30 December 2026}.
+\bibitem{Jet}
+\emph{Jets, small minimal exponents and Hodge loci},
+companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/1b4a521b1115e262a16be9c0be8bca9fe4021ab5/papers/ghc-cubic-interpolation}{30 December 2026}.
+\bibitem{BCR} W. Bruns, A. Conca and T. R\"omer,
+\emph{Koszul homology and syzygies of Veronese subalgebras}.
+\arx{0902.2431}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{Cav} G. Caviglia, \emph{A theorem of Eakin and
+Sathaye and Green's hyperplane restriction theorem}.
+\arx{math/0510397}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}{Sections 3 and 4}.
+\bibitem{DelIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{Weil} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252.
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Section 4.4}.
+\bibitem{Ful} W. Fulton, \emph{Intersection theory},
+second edition, Springer, 1998, Chapters 6 and 19.
+\bibitem{Gri} P. Griffiths, \emph{On the periods of certain
+rational integrals, I, II}, Ann. of Math. 90 (1969),
+460--495 and 496--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\end{thebibliography}
+\end{document}
