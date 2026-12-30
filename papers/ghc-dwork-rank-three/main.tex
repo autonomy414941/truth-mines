@@ -179,9 +179,10 @@ possible step for rank-three characters of odd-degree Dwork
 pencils. We use a threefold fibred in surfaces. Keeping four
 trinomial equations separate allows a toric calculation of the
 geometric genus even when clearing denominators gives a large
-Newton polytope. At prime degrees we classify all rank-three
-characters of generic Hodge level one using the classification
-of empty lattice four-simplices. Except at degree $23$, every
+Newton polytope. For prime degrees a doubling identity bounds the
+rank of every nonzero summand of generic Hodge level one by
+three. Using the classification of empty lattice four-simplices
+we classify the rank-three cases. Except at degree $23$, every
 one is obtained from the transformation. We give the exact
 remaining lists at $23$ and leave their deepest support open.
 \end{abstract}
@@ -255,6 +256,19 @@ on the sum of the rank-three spaces for a very general member
 in every prime degree $p\ne23$. At $23$ we obtain the same
 conclusion outside case (2).
 \end{thm}
+
+\begin{cor}\label{cor:deepest}
+For every prime $p\ge7$ other than $23$ and a very general
+member of the Dwork pencil of degree $p$, one has
+\[
+    M^{(p-3)/2}H^{p-2}(X_\psi,\Q)
+                   =N^{(p-3)/2}H^{p-2}(X_\psi,\Q).
+\]
+At $23$ this holds after removing the rational summands of
+the single exceptional type of Theorem~\ref{th:class}.
+In each case the predicted supports for the indicated
+very general summands exist on every smooth member.
+\end{cor}
 
 The first theorem applies also in composite degree. For example,
 $\dbl(\{0,1,10\})=\{11,9,4\}$ modulo $13$. The affine
@@ -489,6 +503,59 @@ of \cite[Section 2]{FS}, which shows that every rational
 character orbit either occurs in full at step $c$ or has
 zero projection from $M^c$ there.
 
+
+\subsection{A doubling bound for every rank}
+The following bound is useful because the mean square of the
+centered sums alone only forces rank at most five at level one.
+
+\begin{prop}\label{prop:doubling}
+For any integers $D_i$ indexed by $\mathbf F_p$ with
+$\sum_iD_i=0$, $p$ odd prime, write
+\[
+ A(u,b)=\sum_iD_i\,\frac{\ft{ui+b}_p}{p},\qquad
+ H=\max_{u\ne0,\ b}|A(u,b)| ,
+\]
+using least nonnegative residues. Then
+\[
+                   (p+1)\sum_iD_i^2\le 8p H^2 .
+\]
+For jumps as above this gives $2|S|\le\sum_iD_i^2\le6$
+at level one. In case of equality $|S|=3$ all jumps are
+simple.
+\end{prop}
+
+\begin{proof}
+Let $k=(p-1)/2$. For $0\le x<p$,
+\[
+               x+\ft{x+k}_p=k+\ft{2x}_p.
+\]
+Thus $A(u,b)+A(u,b+k)=A(2u,2b)$. For real $x,y$
+with $\abs{x},\abs{y},\abs{x+y}\le H$ one has
+$x^2+y^2+(x+y)^2\le2H^2$. Indeed the three numbers
+$x,y,-x-y$ sum to zero and the one largest in absolute
+value has magnitude the sum of the other two magnitudes.
+Average over uniform $u\ne0,b$. Both transformations of
+$(u,b)$ preserve the distribution, so
+\[
+                      3\,\mathbb E A^2\le 2H^2 .
+\]
+For different positions the residues $ui+b$ are a uniform
+ordered pair of distinct residues. Each divided by $p$ has
+variance $(p^2-1)/(12p^2)$, and their covariance is minus this
+quantity divided by $p-1$. Since $\sum D_i=0$ it follows that
+\[
+                \mathbb E A^2=\frac{p+1}{12p}\sum_i D_i^2.
+\]
+This proves the inequality. For the signed lists
+$A(u,-uj)=W_u(j)$, so $H=1$ at level one. The squared
+norm is then strictly less than eight and even since
+$D_i^2\equiv D_i\bmod 2$. It dominates the sum of absolute
+values, which equals $2|S|$, with equality only for simple
+jumps.
+\end{proof}
+
+\subsection{The simplex test}
+
 We will use the standard encoding of cyclic simplices
 \cite[Definition 1.3 and Corollary 1.4]{IS}. If
 $q=(q_1,\ldots,q_k)$ is a list of nonzero residues of sum
@@ -518,16 +585,7 @@ at $x\in S$ exchange $R$ and $S$.
 \end{lem}
 
 \begin{proof}
-At level one a jump of three is impossible. A repeated
-positive letter may therefore be translated to zero with
-$R=(0,0,t)$, $t\ne0$. The centered sum before the jump is
-necessarily $-1$ in every order. Hence
-$(t,-s_1,-s_2,-s_3)$ has fractional sum two for every
-nonzero multiplier. It defines an empty tetrahedron.
-By White's theorem \cite[Theorem 1.1 and Example 1.5]{IS}
-the four entries admit an opposite pairing. This puts $t$
-in $S$, a contradiction.
-
+Simplicity follows from Proposition~\ref{prop:doubling}.
 For simple triples the fractional sum at $x\in R$ for
 $uQ_x$ is $3+W_u(x)$. The centered sums immediately before
 and after this jump are in $[-1,1]$ exactly when
@@ -663,6 +721,18 @@ just constructed give equality on each indicated orbit at
 every step. They give the same for the direct sum by using
 the finite diagonal projectors and the rational sums of their
 conjugates, which preserve both filtrations.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:deepest}]
+In odd middle degree all cohomology is primitive. A nonzero
+summand at the indicated step must have level one.
+Proposition~\ref{prop:doubling} leaves ranks at most three.
+Rank one is impossible because two distinct singletons cannot
+have equal sum. At rank two match the positive and negative
+letters in either order. The two end pairs give two nonzero
+opposite differences, so \cite[Theorem 1.2]{FS} gives the
+desired step. Use Theorem~\ref{th:class} at rank three and
+the full generic description of $M^c$ recalled above.
 \end{proof}
 
 \subsection*{Scope}
