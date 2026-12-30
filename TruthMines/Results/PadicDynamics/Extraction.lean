@@ -110,7 +110,7 @@ theorem FreeOn.accuracy (hx : FreeOn S x) (hS : S ≤ shifts K) (hm : ∀ a, Mod
     rw [mul_div_cancel₀ _ v.weight_pos.ne']
     exact (le_max_right ..).trans_lt (lt_add_one _)
   exact ⟨W, div_nonneg (by positivity) v.weight_pos.le,
-    fun _ => hx.accuracy_bound hS hm hx' v hH.le hh hW⟩
+    fun _ => FreeOn.accuracy_bound hx hS hm hx' v hH.le hh hW⟩
 
 /-- Extract any coefficient with a prescribed exponential accuracy. -/
 theorem Free.accuracy (hx : Free x) (hm : ∀ a, Moderate (x a))

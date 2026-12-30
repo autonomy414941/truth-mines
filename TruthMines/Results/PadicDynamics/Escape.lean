@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Affine
+public import TruthMines.Core.Analysis.ExponentialGap
 
 /-!
 # Large states make every partial sum small

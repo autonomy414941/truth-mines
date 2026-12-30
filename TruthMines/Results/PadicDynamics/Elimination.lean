@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
+public import TruthMines.Core.Analysis.ExponentialGap
 
 /-!
 # Eliminating a dependent block

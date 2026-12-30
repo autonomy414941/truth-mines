@@ -22,6 +22,10 @@ can now be imported together without the former declaration collision.
 * [ShiftSpace](ShiftSpace.lean) and [GermBasis](GermBasis.lean): shifted
   submodules, finite shift extraction, independent germ bases and stable
   product rank using the shared [polynomial-growth lemma](../../../../Analysis/PolynomialGrowth.lean).
+* [Coefficients](Coefficients.lean): coefficient spans of multiplicative shift
+  families and freeness over sampling germs, using the native algebra adjoin.
+* [LocalRates](LocalRates.lean): local exponential precision, sampled
+  logarithmic rates and their strict submodule filtration.
 * [Tables](Tables.lean): actual multiplication tables with bounded rank
   ratio and finite shifts.
 * [Adelic](Adelic.lean) and [Restrictions](Restrictions.lean): the

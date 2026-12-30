@@ -55,7 +55,7 @@ theorem clear_denominator {A : Type} [Fintype A] {x : A → ℕ → K} (hm : ∀
   · refine ⟨A,inferInstance,x,1,hm,hx,coeff_mem (shifts K).one_mem,
       shift_ne (shifts K).one_mem,fun v w p u hu => ?_⟩
     simpa only [mul_one] using hu
-  unfold Free at hx
+  unfold Free FreeOn at hx
   push Not at hx
   obtain ⟨b,hb,he,k,hk⟩ := hx
   obtain ⟨I,hI,z,d,hz,hf,hd,hn,h⟩ := clear_denominator
@@ -78,7 +78,7 @@ theorem extract_on {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K) (v : Place 
   have hM {u : ℕ → K} (hu : u ∈ coeffOn S) : Moderate u :=
     coeff_moderate (Submodule.span_mono (show (S : Set (ℕ → K)) ⊆ shifts K from hS) hu)
   by_cases hn : ∃ i, atScale (x i) ≠ 0
-  · obtain ⟨W,_,h⟩ := hf.accuracy hS hm hn v (1 - r)
+  · obtain ⟨W,_,h⟩ := PadicDynamics.FreeOn.accuracy hf hS hm hn v (1 - r)
     refine ⟨-W,fun b hb ht i => ⟨hM (hb i),fun hi => ?_⟩⟩
     have hu := tiny_of_below ht
     rw [neg_neg] at hu

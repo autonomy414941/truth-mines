@@ -92,7 +92,7 @@ private theorem translate (hx : x ∈ shifts K) (hy : y ∈ band v w (region p C
 
 theorem controlled.mul (h : controlled v w p u) (hx : x ∈ coeff K) :
     controlled v w p (fun j => u j * x) := by
-  unfold coeff at hx
+  unfold coeff coeffOn at hx
   induction hx using Submodule.span_induction with
   | zero => simp only [mul_zero]; exact .zero _ _ _
   | add _ _ _ _ ha hb => simp only [mul_add]; exact ha.add hb

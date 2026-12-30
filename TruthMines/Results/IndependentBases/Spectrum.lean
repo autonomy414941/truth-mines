@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IndependentBases.Rates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
 public import TruthMines.Results.PadicDynamics.Support
 
 /-!

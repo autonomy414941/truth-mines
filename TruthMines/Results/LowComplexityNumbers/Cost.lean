@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IndependentBases.Rates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Tables
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
@@ -21,7 +21,7 @@ namespace TruthMines.LowComplexityNumbers
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith IndependentBases PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 

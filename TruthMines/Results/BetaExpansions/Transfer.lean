@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.BetaExpansions.Comparison
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
 
 /-!
 # Transfer of exponential accuracy
@@ -74,13 +75,7 @@ theorem transfer (hα : α ≠ 0) (hα' : ‖algebraMap K ℂ α‖ < 1)
   have hw : 0 < w := add_pos_of_nonneg_of_pos (le_max_left ..) zero_lt_one
   refine ⟨w / mass K + 1, by have := mass_pos K; positivity, fun p hp h => ?_⟩
   by_contra hn
-  have hl : ∀ᶠ n in along, p n ≠ 0 ∧ -(v.weight * R * n) ≤ localSize v (p n) := by
-    filter_upwards [Ultrafilter.eventually_not.mpr hn] with n h'
-    have hpos := (exp_pos _).trans (lt_of_not_ge h')
-    refine ⟨fun hz => (by rw [hz, map_zero] at hpos; exact lt_irrefl _ hpos), ?_⟩
-    rw [localSize, mul_assoc, ← mul_neg]
-    exact mul_le_mul_of_nonneg_left ((lt_log_iff_exp_lt hpos).mpr (lt_of_not_ge h')).le
-      v.weight_pos.le
+  have hl := large_of_not_tiny (v := v) (W := R) (x := p) hn
   have hle : w ≤ B := precision_at hc heq hx hx' hH.le hh hp hl h
   exact (not_lt_of_ge hle) ((le_max_right 0 B).trans_lt (lt_add_one _))
 

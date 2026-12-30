@@ -56,7 +56,7 @@ private theorem extract (hH : 0 < H) (hh : Budget x H)
   have he (i) := (hm i).mul (hmc i)
   simp_rw [← value_mul (hm _) (hmc _)] at hs
   rw [← value_sum he,value_small (moderate_sum he)] at hs
-  have ht := FreeOn.accuracy_bound (S := shifts ℚ) (R := -(R-1))
+  have ht := PadicDynamics.FreeOn.accuracy_bound (S := shifts ℚ) (R := -(R-1))
     hf le_rfl hm h0 realPlace hH.le hh (by linarith only [hS]) hc (tiny_of_below hs) i
   refine ⟨hmc i,fun hn => (rate_le_of_tiny (hmc i) ht hn).trans_lt ?_⟩
   linarith

@@ -38,7 +38,7 @@ private theorem free_case (hm : ∀ a, Moderate (x a)) (hx : Free x)
     exact hne heq
   have hg (a : A) : ExpGap w.abv along (x a * b a) y := by
     obtain ⟨R,hR⟩ := match_gap (hb a) v w (x a) y
-    obtain ⟨W,hW,ha⟩ := hx.accuracy hm hx' v R
+    obtain ⟨W,hW,ha⟩ := Free.accuracy hx hm hx' v R
     obtain ⟨c,hc,ht,hg⟩ := h W hW
     refine hR _ (hc a) (ha (fun i => b i - c i)
       (fun i => (coeff K).sub_mem (hb i) (hc i)) (ht.congr ?_) a) (hg a)
@@ -54,7 +54,7 @@ theorem no_gap {A : Type} [Fintype A] {x b : A → ℕ → K} {y : ℕ → K}
   intro h
   by_cases hx : Free x
   · exact free_case hm hx hy hb he h
-  unfold Free at hx
+  unfold Free FreeOn at hx
   push Not at hx
   obtain ⟨p,hp,hz,hp'⟩ := hx
   obtain ⟨j,hj,hmax⟩ := pivot w x hp'

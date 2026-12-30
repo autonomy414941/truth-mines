@@ -1,29 +1,72 @@
 module
 
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Restrictions
 public import TruthMines.Core.NumberTheory.Arith.Place.PowerLimit
-public import TruthMines.Results.PadicDynamics.Coefficients
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
-/-!
-# Local exponential growth rates
+/-! # Local precision and sampled exponential growth rates
 
-Along the sampling ultrafilter every sequence of logarithmic height
-O(n) has a finite limiting logarithm after division by n. The rate
-of the zero germ is ignored in inequalities.
+Along the sampling ultrafilter, linear logarithmic height implies finite
+limiting logarithmic growth. The strict rate filtration includes zero germs;
+local exponential bounds use the actual normalized absolute value.
 -/
 
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
-
-namespace TruthMines.IndependentBases
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
-
-open Core.NumberTheory Arith PadicDynamics Filter Real Topology
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory Arith Filter Real Topology
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
+
+section LocalPrecision
+
+variable {K : Type} [Field K] [NumberField K] [Sampling]
+
+def Tiny (v : Place K) (W : ℝ) (x : ℕ → K) : Prop :=
+  ∀ᶠ n in along, v.abv (x n) ≤ exp (-(W * n))
+
+variable {v : Place K} {W : ℝ} {x y : ℕ → K}
+
+theorem Tiny.congr (h : Tiny v W x) (e : x =ᶠ[along] y) : Tiny v W y := by
+  filter_upwards [h,e] with n hn he
+  rwa [← he]
+
+theorem Tiny.upper (h : Tiny v W x) :
+    ∀ᶠ n in along, x n ≠ 0 → localSize v (x n) ≤ -(v.weight * W * n) := by
+  filter_upwards [h] with n hn he
+  rw [localSize, mul_assoc, ← mul_neg]
+  exact mul_le_mul_of_nonneg_left ((log_le_iff_le_exp (v.abv.pos he)).mpr hn) v.weight_pos.le
+
+theorem large_of_not_tiny (h : ¬ Tiny v W x) :
+    ∀ᶠ n in along, x n ≠ 0 ∧ -(v.weight * W * n) ≤ localSize v (x n) := by
+  filter_upwards [Ultrafilter.eventually_not.mpr h] with n h'
+  have hpos := (exp_pos _).trans (lt_of_not_ge h')
+  refine ⟨fun hz => (by rw [hz, map_zero] at hpos; exact lt_irrefl _ hpos), ?_⟩
+  rw [localSize, mul_assoc, ← mul_neg]
+  exact mul_le_mul_of_nonneg_left ((lt_log_iff_exp_lt hpos).mpr (lt_of_not_ge h')).le
+    v.weight_pos.le
+
+theorem moderate_bound (v : Place K) (hx : Moderate x) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, v.abv (x n) ≤ exp (B * n) := by
+  obtain ⟨C,hC,h⟩ := moderate_iff.mp hx
+  refine ⟨C / v.weight, div_pos hC v.weight_pos,?_⟩
+  filter_upwards [h] with n hn
+  by_cases he : x n = 0
+  · rw [he,map_zero]; exact (exp_pos _).le
+  rw [div_mul_eq_mul_div]
+  exact (localSize_le_iff v he).mp ((TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights.localSize_height ..).2.trans hn)
+
+theorem Tiny.mul {B : ℝ} (h : Tiny v (W + B) x)
+    (hy : ∀ᶠ n in along, v.abv (y n) ≤ exp (B * n)) : Tiny v W (x * y) := by
+  filter_upwards [h,hy] with n hn hm
+  rw [Pi.mul_apply, map_mul]
+  refine (mul_le_mul hn hm (v.abv.nonneg _) (exp_pos _).le).trans ?_
+  rw [← exp_add, add_mul, neg_add, neg_add_cancel_right]
+
+end LocalPrecision
 
 variable {K : Type} [Field K] [NumberField K] [Sampling]
   {x y : ℕ → K} {v w : Place K} {r : ℝ}
@@ -125,4 +168,4 @@ theorem tiny_of_below (h : x ∈ slower v r) : Tiny v (-r) x := by
   rw [neg_mul, neg_neg, ← log_le_iff_le_exp (v.abv.pos hn')]
   exact ((div_lt_iff₀ hp).mp ht).le
 
-end TruthMines.IndependentBases
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BetaExpansions.Blocks
-public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
 
 /-!
 # Affine branches and their products

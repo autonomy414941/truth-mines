@@ -18,7 +18,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith IndependentBases PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -84,12 +84,12 @@ private theorem nullity (T : Table (fun _ : Unit => (1 : ℕ → K)) c)
   rw [finrank_span_eq_card hi] at h
   exact (Nat.add_le_add_left h _).trans he.le
 
-theorem many_relations (h : ¬ PadicDynamics.Free x) :
+theorem many_relations (h : ¬ TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Free x) :
     ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J) (t : J → ℕ → K),
       (∀ j, t j ∈ shifts K) ∧ LinearIndependent K (atScale ∘ t) ∧
         2 * finrank K (space fun b : A × J => x b.1 * t b.2) + Fintype.card J ≤
           2 * Fintype.card (A × J) := by
-  unfold PadicDynamics.Free at h
+  unfold TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Free TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.FreeOn at h
   push Not at h
   obtain ⟨c,hc,hz,a,ha⟩ := h
   let b := fun _ : Unit => (1 : ℕ → K)
