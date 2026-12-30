@@ -731,7 +731,7 @@ lemma exists_component_underGraphBoundaryChart4
         simp [basisVec4_apply]
       refine (continuousOn_finsetSum Finset.univ fun a _ => ?_).congr hφ_eq
       have hMa0 : ContinuousOn (fun w => cMetricInChart4 g_ext c_al w a 0) V_ug :=
-        (cMetricInChart4_continuousOn g_ext c_al hc_al a 0).mono hV_ug_sub_tgt
+        (C0ExtensionChart.chartComponents_continuousOn g_ext c_al hc_al basisVec4 a 0).mono hV_ug_sub_tgt
       let secT : M → TangentBundle I₄ M := fun q => TotalSpace.mk' Vec4 q (T.field q)
       have hvT_cont : ContinuousOn
           (fun w => (mvfderiv I₄ cp_u (cp_u.symm w) (T.field (cp_u.symm w))) a) V_ug := by
@@ -782,7 +782,7 @@ lemma exists_component_underGraphBoundaryChart4
         simpa [Fin.sum_univ_four, basisVec4_apply] using hM00
       have he0_ne : AtlasChart.field c_al (basisVec4 0) (ι q) ≠ 0 := by
         intro hz; simp [hz] at he0_time
-      have hpos := continuousMetric_positive_perpendicular g_ext hT_time he0_ne hzero
+      have hpos := g_ext.positive_perpendicular hT_time he0_ne hzero
       linarith
     have hφ_anc : φ w_anc < 0 := by
       dsimp [φ]

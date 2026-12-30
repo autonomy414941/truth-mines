@@ -2706,10 +2706,8 @@ theorem pastBoundary4_eq_empty_of_globalSubBallisticContracting
       dsimp only at hfc
       rwa [hsymm_y] at hfc
     have hue_vγ : g_ext.form (ι x) u_e v_γ < 0 :=
-      TruthMines.StrongCosmicCensorship.continuousMetric_timelike_same_cone
-        g_ext hue_tl hurev_tl hvγ_tl hue_urev hrev_vγ
-    exact TruthMines.StrongCosmicCensorship.continuousMetric_timelike_same_cone
-      g_ext huT_tl hue_tl hvγ_tl huT_ue hue_vγ
+      g_ext.timelike_same_cone hue_tl hurev_tl hvγ_tl hue_urev hrev_vγ
+    exact g_ext.timelike_same_cone huT_tl hue_tl hvγ_tl huT_ue hue_vγ
   have hemp := futureBoundary4_eq_empty_of_globalSubBallisticContracting h_gh hglob hs h_ext
   rw [hemp] at hp_fut
   exact hp_fut

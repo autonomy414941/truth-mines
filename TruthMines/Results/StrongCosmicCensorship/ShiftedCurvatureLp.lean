@@ -52,49 +52,16 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Time-Spatial Splitting, Graph Shear Equivalence, and Under-Graph Collars -/
 
-/-- Spatial projection `(y₀, y₁, y₂, y₃) ↦ (y₁, y₂, y₃)` from `Vec4` onto `Vec3`. -/
-def spatialProj4 (y : Vec4) : Vec3 :=
-  WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
+export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (spatialProj4)
 
 /-- Standard unit coordinate vector `e_i ∈ Vec3`. -/
 def basisVec3 (i : Fin 3) : Vec3 :=
   EuclideanSpace.single i (1 : ℝ)
 
-@[simp] lemma spatialProj4_apply (y : Vec4) (i : Fin 3) :
-    spatialProj4 y i = y i.succ := rfl
-
-@[simp] lemma joinTimeSpatial4_zero (y₀ : ℝ) (y' : Vec3) :
-    joinTimeSpatial4 y₀ y' 0 = y₀ := by
-  simp [joinTimeSpatial4, mkVec4]
-
-@[simp] lemma joinTimeSpatial4_succ (y₀ : ℝ) (y' : Vec3) (i : Fin 3) :
-    joinTimeSpatial4 y₀ y' i.succ = y' i := by
-  fin_cases i <;> rfl
-
-@[simp] lemma spatialProj4_joinTimeSpatial4 (y₀ : ℝ) (y' : Vec3) :
-    spatialProj4 (joinTimeSpatial4 y₀ y') = y' := by
-  ext i
-  exact joinTimeSpatial4_succ y₀ y' i
-
-@[simp] lemma joinTimeSpatial4_spatialProj4 (y : Vec4) :
-    joinTimeSpatial4 (y 0) (spatialProj4 y) = y := by
-  ext a
-  fin_cases a <;> rfl
-
-lemma continuous_spatialProj4 : Continuous spatialProj4 := by
-  unfold spatialProj4
-  exact (PiLp.continuous_toLp 2 _).comp
-    (continuous_pi fun i : Fin 3 => PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) i.succ)
-
-lemma continuous_joinTimeSpatial4 :
-    Continuous (fun p : ℝ × Vec3 => joinTimeSpatial4 p.1 p.2) := by
-  unfold joinTimeSpatial4 mkVec4
-  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun a : Fin 4 => ?_)
-  fin_cases a
-  · exact continuous_fst
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).comp continuous_snd
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).comp continuous_snd
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).comp continuous_snd
+export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4_apply joinTimeSpatial4_zero joinTimeSpatial4_succ
+  spatialProj4_joinTimeSpatial4 joinTimeSpatial4_spatialProj4
+  continuous_spatialProj4 continuous_joinTimeSpatial4 spatialProj4_linear)
 
 lemma joinTimeSpatial4_add_time (y₀ t : ℝ) (y' : Vec3) :
     joinTimeSpatial4 (y₀ + t) y' = joinTimeSpatial4 y₀ y' + t • basisVec4 0 := by
@@ -108,24 +75,7 @@ lemma joinTimeSpatial4_add_spatial (y₀ t : ℝ) (y' : Vec3) (i : Fin 3) :
   fin_cases i <;> fin_cases a <;>
     simp [joinTimeSpatial4, mkVec4, basisVec3, basisVec4_apply]
 
-/-- Continuous linear equivalence `(y₀, y') ↦ joinTimeSpatial4 y₀ y'` between `ℝ × Vec3` and `Vec4`. -/
-def joinTimeSpatialCLE4 : (ℝ × Vec3) ≃L[ℝ] Vec4 where
-  toFun p := joinTimeSpatial4 p.1 p.2
-  map_add' p q := by
-    ext a
-    fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
-  map_smul' c p := by
-    ext a
-    fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
-  invFun y := (y 0, spatialProj4 y)
-  left_inv p := by
-    ext
-    · exact joinTimeSpatial4_zero p.1 p.2
-    · simp
-  right_inv y := joinTimeSpatial4_spatialProj4 y
-  continuous_toFun := continuous_joinTimeSpatial4
-  continuous_invFun :=
-    (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0).prodMk continuous_spatialProj4
+export TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (joinTimeSpatialCLE4)
 
 /-- Measurable equivalence `(y₀, y') ↦ joinTimeSpatial4 y₀ y'` between `ℝ × Vec3` and `Vec4`. -/
 def joinTimeSpatialEquiv4 : (ℝ × Vec3) ≃ᵐ Vec4 :=
