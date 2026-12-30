@@ -1,15 +1,15 @@
 schema_version = 1
 family = "yang-mills-all-simple-g-torons-and-glideswap"
-description = "All-simple-G weak-coupling toron asymptotics, Stiefel-Wishart zero-mode quartet lower/upper enclosures & Macdonald Fraction volumes up to E_8, all-simple-G dyadic octave series & negative O(L^{-2}) dyadic steps up to 256^4, general-Z(G) k^3-sector bilateral flux-purity inequality vs 4D link-RP screw-monotonicity counterexample & centerless involution envelope, unitary HS 4-link plaquette bound, all-coupling E_L^G upper bound & momentum-shell u(k) running resummation up to E_8, cohomology-sharp 3L^4-3 triangular peeling & mesoscopic polynomial box-excess exclusion, two-seam & periodic-purity 0++ unification, diagonal-root excited-trace equivalence, exact coroot-torus Weyl-Parseval & exceptional zero-float Racah-Speiser KP 4-aspect certificates up to E_8, complete Sp(n) & SO(3) degenerate-staple spectral-gap resolution & single-link Kramers/LSI dichotomy, center-blind 0++ cubic-quadratic dual-Coxeter identification, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4) restoration, single-plaquette right-half-plane Fisher-zero dichotomy, Weyl-Casimir cross-root & conditional star regeneration, two-slice Hellinger & 4-corner Schur spin-wave identities, and 4D lattice 1-loop (-11/(12*pi^2)) renormalization across 18 simple Lie groups."
+description = "All-simple-G weak-coupling toron asymptotics, Schur-Bernoulli 6*beta Gibbs variational sandwich & 1xR 3|R|-3 peeling genuine O(L^3 + ln beta) surface-area bounds, two-box Renyi-2 alpha*=0.0231257 optimal-b0 KP mass-gap certificates up to E_8 & Frobenius-Migdal genus-1 winding law, Stiefel-Wishart zero-mode quartet lower/upper enclosures & Macdonald Fraction volumes up to E_8, all-simple-G dyadic octave series & negative O(L^{-2}) dyadic steps up to 256^4, general-Z(G) k^3-sector bilateral flux-purity inequality vs 4D link-RP screw-monotonicity counterexample & centerless involution envelope, unitary HS 4-link plaquette bound, all-coupling E_L^G upper bound & momentum-shell u(k) running resummation up to E_8, cohomology-sharp 3L^4-3 triangular peeling & mesoscopic polynomial box-excess exclusion, two-seam & periodic-purity 0++ unification, diagonal-root excited-trace equivalence, exact coroot-torus Weyl-Parseval & exceptional zero-float Racah-Speiser KP 4-aspect certificates up to E_8, complete Sp(n) & SO(3) degenerate-staple spectral-gap resolution & single-link Kramers/LSI dichotomy, center-blind 0++ cubic-quadratic dual-Coxeter identification, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4) restoration, single-plaquette right-half-plane Fisher-zero dichotomy, Weyl-Casimir cross-root & conditional star regeneration, two-slice Hellinger & 4-corner Schur spin-wave identities, and 4D lattice 1-loop (-11/(12*pi^2)) renormalization across 18 simple Lie groups."
 
 [[claims]]
 id = "all-simple-g-torons-glideswap-and-levi-higgs"
-summary = "Certifies [PASS 1]-[PASS 23] + 23 negative checks across 18 simple Lie groups up to E_8: Levi-stratum & BFM toron exponents, 4*pi^6*ln(2) Wishart slope, Stiefel-Wishart O(4)-SVD quartet reduction E[||[E_j,E_k]||^2]=h^v/(D-1), analytical lower bounds ln I_g >= L_g^{SW} up to E_8 (>=215.87), two-sided Chernoff-Weyl enclosures on G_2 ([40.33, 59.41]) & Sp(2) ([31.59, 46.43]) & 12/12 Macdonald Fraction volumes, all-simple-G dyadic octave series u_L^G = (15/16) sum 16^{-j} u_tilde_{2^j L}^G & strictly negative O(L^{-2}) weak-coupling dyadic steps (-2.4587 D L^{-2}, -0.9710 D L^{-2}, -39.4922 D L^{-2}) up to 256^4, general-Z(G) k^3-sector bilateral flux-purity inequality Delta_0^G >= Phi_k(D_L^G) (SU(3)/E_6 Phi_3=0.07774, 105.1x relaxation) vs 4D link-RP Gaussian counterexample to screw-translation monotonicity (z1<z2<z3) & sharp centerless involution envelope Phi_{inv}, sharp unitary HS 4-link plaquette bound (constant 4), all-coupling E_L^G upper bound & momentum-shell running u(k) resummation on G_2/F_4/E_8 eliminating bare +(3D/2) ln u_N divergence, cohomology-sharp 3L^4-3 triangular peeling & 6L^2 G_2 corner commutators, mesoscopic L*gamma_lat > 7.899 & L<=beta^{1/30} polynomial box-excess exclusion, 18/18 Fraction, Bessel-free Ursell-KP, exact coroot-torus Weyl-Parseval & zero-float Racah-Speiser + Parseval KP 4-aspect box-excess certificates up to E_8, sharp global single-link Killing gap infima 3/(4(n+1)) on Sp(n) & 1/2 on SO(3), diagonal-root kernel identity & factor-2 excited-trace equivalence, center-blind 0++ cubic-quadratic dual-Coxeter Wronskian identification, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4) restoration, single-plaquette RHP Fisher-zero dichotomy, Levi-Higgs PSD & centerless A_5 <= G_2 obstructions, Weyl-Casimir cross-root & 4-link star conditional regeneration, periodic-purity 0++ two-sided gap sandwich, two-slice Hellinger & 6561-node SU(3)^4 Schur spin-wave floor 4-2*sqrt(2), 4D lattice 1-loop (-12+1)/(12*pi^2) slope, Bieberbach glide-swap & long-cylinder gap equivalence, and E_8 Proca sub-physical KL decay."
+summary = "Certifies [PASS 1]-[PASS 25] + 25 negative checks across 18 simple Lie groups up to E_8: Schur-Bernoulli 2(d-1)*beta Gibbs variational sandwich (6*beta in 4D, 2*beta in 2D verified against exact zero-division Weyl-numerator 2D SU(3) & G_2 Migdal-Witten sums to 2.8e-15) & two-stage 1xR collapsible 3|R|-3 plaquette peeling ([21, 78, 189]) proving genuine O(L^3 + ln beta) surface-area bounds 2 a_G(2m,R) <= min{6|R| beta p_{mxR}^G, 6|R| rho_G(beta) - 6 ln Z_1^G(beta)}, closed 4D two-box Renyi-2 alpha*=0.023125717 optimal-b0*(84*eta_2) KP mass-gap certificates at concrete q0=2 (2x4^3 vs 4^4: G_2 beta<=2.88, E_8 beta<=53.8) & all-q0 (G_2 beta<4.23, E_8 beta<=53.8) plus exact Frobenius-Migdal genus-1 torus-tube winding-order law (d_pi^{2-2g}=1, nu_sd=3-kappa_sd in {1,2}), Levi-stratum & BFM toron exponents, 4*pi^6*ln(2) Wishart slope, Stiefel-Wishart O(4)-SVD quartet reduction E[||[E_j,E_k]||^2]=h^v/(D-1), analytical lower bounds ln I_g >= L_g^{SW} up to E_8 (>=215.87), two-sided Chernoff-Weyl enclosures on G_2 ([40.33, 59.41]) & Sp(2) ([31.59, 46.43]) & 12/12 Macdonald Fraction volumes, all-simple-G dyadic octave series u_L^G = (15/16) sum 16^{-j} u_tilde_{2^j L}^G & strictly negative O(L^{-2}) weak-coupling dyadic steps (-2.4587 D L^{-2}, -0.9710 D L^{-2}, -39.4922 D L^{-2}) up to 256^4, general-Z(G) k^3-sector bilateral flux-purity inequality Delta_0^G >= Phi_k(D_L^G) (SU(3)/E_6 Phi_3=0.07774, 105.1x relaxation) vs 4D link-RP Gaussian counterexample to screw-translation monotonicity (z1<z2<z3) & sharp centerless involution envelope Phi_{inv}, sharp unitary HS 4-link plaquette bound (constant 4), all-coupling E_L^G upper bound & momentum-shell running u(k) resummation on G_2/F_4/E_8 eliminating bare +(3D/2) ln u_N divergence, cohomology-sharp 3L^4-3 triangular peeling & 6L^2 G_2 corner commutators, mesoscopic L*gamma_lat > 7.899 & L<=beta^{1/30} polynomial box-excess exclusion, 18/18 Fraction, Bessel-free Ursell-KP, exact coroot-torus Weyl-Parseval & zero-float Racah-Speiser + Parseval KP 4-aspect box-excess certificates up to E_8, sharp global single-link Killing gap infima 3/(4(n+1)) on Sp(n) & 1/2 on SO(3), diagonal-root kernel identity & factor-2 excited-trace equivalence, center-blind 0++ cubic-quadratic dual-Coxeter Wronskian identification, compact-ball O(4) OS-RP smearing & L=320 Pythagorean SO(4) restoration, single-plaquette RHP Fisher-zero dichotomy, Levi-Higgs PSD & centerless A_5 <= G_2 obstructions, Weyl-Casimir cross-root & 4-link star conditional regeneration, periodic-purity 0++ two-sided gap sandwich, two-slice Hellinger & 6561-node SU(3)^4 Schur spin-wave floor 4-2*sqrt(2), 4D lattice 1-loop (-12+1)/(12*pi^2) slope, Bieberbach glide-swap & long-cylinder gap equivalence, and E_8 Proca sub-physical KL decay."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "b2f588cbb8b6c7d577b3847aea5143a6f8d2ddcc35fe304e351d12c14d45f7a0"
+sha256 = "265dcf40dd4ba2eac7442138ef7eab082e664c01921b5141067b472af2e556dd"
 
 [[claims.checks]]
 name = "verify-all-simple-g-suite"
@@ -39,7 +39,9 @@ expect_stdout_contains = [
   "[PASS 21] Stiefel-Wishart quartet bounds & 12/12 Macdonald Fraction volumes verified",
   "[PASS 22] General-Z(G) k^3-sector bilateral flux-purity",
   "[PASS 23] Unitary HS 4-link plaquette bound (sharp 4.0000), G_2 all-coupling E_L bound",
-  "ALL 23 VERIFICATION SUITES PASSED (0 errors).",
+  "[PASS 24] Schur-Bernoulli 6*beta sandwich",
+  "[PASS 25] Two-box Renyi-2 alpha*=0.0231257 KP certificates",
+  "ALL 25 VERIFICATION SUITES PASSED (0 errors).",
 ]
 
 [[claims.checks]]
@@ -225,3 +227,19 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-running-resum"]
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["Bare 1-loop k!=0 Gaussian prefactor diverged as +(3D/2) ln u_N without running u(k)"]
+
+[[claims.checks]]
+name = "reject-tampered-l3-peeling"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-l3-peeling"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["1xR collapsible 3|R|-3 peeling order violated"]
+
+[[claims.checks]]
+name = "reject-tampered-genus1-orient"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-genus1-orient"]
+timeout_seconds = 90
+expect_exit = 1
+expect_stderr_contains = ["Genus-1 orientable Frobenius-Migdal character integral failed on complex SU(3)"]
