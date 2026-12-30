@@ -80,7 +80,7 @@ private theorem remove_unseen (ha : ∀ i, a i ≠ 0) (y : Data c) :
     prod_mul_prod_compl _ _
   rw [← hs, mul_comm (tilt a V.reads y), inv_mul_cancel_left₀ h]
 
-private theorem conditioned (hW : W.realizes A) (hV : V.supports H)
+private theorem conditioned (h0c : W.coeff 0 = 1) (hV : V.supports H)
     (ha : ∀ i, a i ≠ 0) (x : Input n) (hx : H *ᵥ W.history a x = 0) :
     H *ᵥ (W.clean V a x + rest W V a x) = 0 := by
   have h : W.clean V a x + rest W V a x =
@@ -91,7 +91,7 @@ private theorem conditioned (hW : W.realizes A) (hV : V.supports H)
     · subst f
       have hf : sameOff V.groups (0 : Labels b d) 0 := fun _ _ => rfl
       simp only [Network.clean, rest, Pi.add_apply, outside, Network.history, hf,
-        hW.2.2.1, ne_eq, not_true_eq_false, and_false, ite_false, ite_true, add_zero, one_mul]
+        h0c, ne_eq, not_true_eq_false, and_false, ite_false, ite_true, add_zero, one_mul]
       rw [← mul_assoc, remove_unseen (V := V) ha]
     · by_cases hf : sameOff V.groups f 0
       · simp only [Network.clean, rest, Pi.add_apply, outside, Network.history, h0, hf,
@@ -110,20 +110,23 @@ private theorem tilt_bound (a : Bias c) (S : Finset (Fin c)) (y : Data c) :
   · simp
   · exact le_max_right _ _
 
-private theorem rest_bound (hW : W.realizes A) (V : View b c q) (a : Bias c) (x : Input n) :
-    vectorNormSq (rest W V a x) ≤
-      (∏ i ∈ V.reads, max 1 (‖a i‖^2)) * W.tail V.groups := by
+/-- Relative fault mass for branches that need not have unit norm. -/
+@[expose] public def Network.faultMass (W : Network n b d c q)
+    (J : Finset (Fin b)) (x : Input n) : ℝ := by
   classical
-  unfold vectorNormSq Network.tail
+  exact ∑ f, if sameOff J f 0 ∧ f ≠ 0 then ‖W.coeff f‖^2 * vectorNormSq (W.branch x f) else 0
+
+private theorem rest_bound (W : Network n b d c q) (V : View b c q) (a : Bias c) (x : Input n) :
+    vectorNormSq (rest W V a x) ≤
+      (∏ i ∈ V.reads, max 1 (‖a i‖^2)) * W.faultMass V.groups x := by
+  classical
+  unfold Network.faultMass vectorNormSq
   rw [Fintype.sum_prod_type, mul_sum]
   apply sum_le_sum
   intro f _
   by_cases hf : sameOff V.groups f 0 ∧ f ≠ 0
   · simp only [rest, ite_eq_left hf]
-    have he := hW.2.2.2.1 x f
-    unfold vectorNormSq at he
-    have hm (t : ℝ) : t = t * ∑ p, ‖W.branch x f p‖ ^ 2 := by rw [he, mul_one]
-    rw [hm ((∏ i ∈ V.reads, max 1 (‖a i‖^2)) * ‖W.coeff f‖ ^ 2), mul_sum]
+    rw [← mul_assoc, mul_sum]
     apply sum_le_sum
     intro p _
     rw [norm_mul, norm_mul, mul_pow, mul_pow, mul_comm (‖W.coeff f‖^2)]
@@ -131,11 +134,17 @@ private theorem rest_bound (hW : W.realizes A) (V : View b c q) (a : Bias c) (x 
       (mul_le_mul_of_nonneg_right (tilt_bound a V.reads p.1) (sq_nonneg _)) (sq_nonneg _)
   · simp [rest, hf]
 
+public theorem clean_upper_general (h0 : W.coeff 0 = 1) (he : effect H) (hV : V.supports H)
+    (ha : ∀ i, a i ≠ 0) (x : Input n) (hx : H *ᵥ W.history a x = 0) :
+    energy H (W.clean V a x) ≤ (∏ i ∈ V.reads, max 1 (‖a i‖^2)) * W.faultMass V.groups x := by
+  rw [kernel_transfer he.1 (conditioned h0 hV ha x hx)]
+  exact (he.2 _).2.trans (rest_bound W V a x)
+
 public theorem clean_upper (hW : W.realizes A) (he : effect H) (hV : V.supports H)
     (ha : ∀ i, a i ≠ 0) (x : Input n) (hx : H *ᵥ W.history a x = 0) :
     energy H (W.clean V a x) ≤ (∏ i ∈ V.reads, max 1 (‖a i‖^2)) * W.tail V.groups := by
-  rw [kernel_transfer he.1 (conditioned hW hV ha x hx)]
-  exact (he.2 _).2.trans (rest_bound hW V a x)
+  simpa only [Network.faultMass, Network.tail, hW.2.2.2.1, mul_one] using
+    clean_upper_general hW.2.2.1 he hV ha x hx
 
 end
 end TruthMines.Results.DistributedReadoutBarrier
