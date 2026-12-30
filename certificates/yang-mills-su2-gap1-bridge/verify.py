@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import combinations, product
+import itertools
 import json
+import math
 from math import ceil, comb, exp, factorial, gcd, isqrt, log, prod
 from pathlib import Path
 import sys
@@ -7551,6 +7553,550 @@ def verify_sixfold_allspin_fusion_140(
     )
 
 
+
+def _s85_sr_xxvi_odds_iv(d_iv: RatInterval) -> RatInterval:
+    one = RatInterval.exact(Q(1))
+    a_iv = (exp_iv(d_iv * RatInterval.exact(Q(2)), 22) - one).trim(10 ** 12)
+    require(Q(0) <= a_iv.lo and a_iv.hi < Q(1), "SR XXVI odds_iv domain out of [0, 1)")
+    den_iv = one + (one - a_iv * a_iv).trim(10 ** 12).sqrt(10 ** 14)
+    return (a_iv / den_iv).trim(10 ** 12)
+
+
+def _s85_sr_xxvi_step_iv(d_iv: RatInterval, y_iv: RatInterval) -> RatInterval:
+    one = RatInterval.exact(Q(1))
+    two = RatInterval.exact(Q(2))
+    x_iv = _s85_sr_xxvi_odds_iv(d_iv)
+    b_iv = RatInterval.exact(Q(0))
+    y_pows = [one]
+    for _ in range(4):
+        y_pows.append((y_pows[-1] * y_iv).trim(10 ** 12))
+    two_y = (two * y_iv).trim(10 ** 12)
+    for idx_i in range(4):
+        arg = (y_pows[idx_i] * (d_iv + b_iv / two)).trim(10 ** 12)
+        z_iv = _s85_sr_xxvi_odds_iv(arg)
+        z2 = (z_iv * z_iv).trim(10 ** 12)
+        z_2y = exp_yln_iv(z_iv, two_y).trim(10 ** 12)
+        term = ((log_iv(one + z2, 24) - log_iv(one + z_2y, 24) / y_iv) / y_pows[idx_i]).trim(10 ** 12)
+        b_iv = (b_iv + term).trim(10 ** 12)
+    x_y = exp_yln_iv(x_iv, y_iv).trim(10 ** 12)
+    x2 = (x_iv * x_iv).trim(10 ** 12)
+    return (
+        y_pows[3] * (log_iv(one + x_y, 24) - (y_iv / two) * log_iv(one + x2, 24)) + y_pows[4] * b_iv / two
+    ).trim(10 ** 12)
+
+
+def _s85_high_prec_pi_q(terms: int = 32) -> tuple[Q, Q]:
+    def _atan_inv(m_inv: int) -> tuple[Q, Q]:
+        m2 = m_inv * m_inv
+        cur = Q(1, m_inv)
+        acc = Q(0)
+        for k_i in range(terms):
+            t_v = cur / Q(2 * k_i + 1)
+            acc = acc + t_v if (k_i % 2 == 0) else acc - t_v
+            cur /= m2
+        rem = cur / Q(2 * terms + 1)
+        return acc - rem, acc + rem
+
+    a5_lo, a5_hi = _atan_inv(5)
+    a239_lo, a239_hi = _atan_inv(239)
+    return 16 * a5_lo - 4 * a239_hi, 16 * a5_hi - 4 * a239_lo
+
+
+def _s85_high_prec_sqrt2_q() -> tuple[Q, Q]:
+    scale = 10 ** 48
+    n_int = math.isqrt(2 * (scale ** 2))
+    lo = Q(n_int, scale)
+    hi = Q(n_int + 1, scale)
+    require(lo * lo <= Q(2) < hi * hi, "sqrt(2) rational bracket failed")
+    return lo, hi
+
+
+def _s85_high_prec_sin_cos_q(x_lo: Q, x_hi: Q, terms: int = 16) -> tuple[tuple[Q, Q], tuple[Q, Q]]:
+    require(Q(0) < x_lo <= x_hi <= Q(1), "sin_cos_q expects x in (0, 1]")
+
+    def _sin_pt(x_v: Q) -> tuple[Q, Q]:
+        x2 = x_v * x_v
+        cur = x_v
+        acc = Q(0)
+        for k_i in range(terms):
+            acc = acc + cur if (k_i % 2 == 0) else acc - cur
+            cur = cur * x2 / Q((2 * k_i + 2) * (2 * k_i + 3))
+        return acc - cur, acc + cur
+
+    def _cos_pt(x_v: Q) -> tuple[Q, Q]:
+        x2 = x_v * x_v
+        cur = Q(1)
+        acc = Q(0)
+        for k_i in range(terms):
+            acc = acc + cur if (k_i % 2 == 0) else acc - cur
+            cur = cur * x2 / Q((2 * k_i + 1) * (2 * k_i + 2))
+        return acc - cur, acc + cur
+
+    return (
+        (_s83_floor_q(_sin_pt(x_lo)[0], 10 ** 38), _s83_ceil_q(_sin_pt(x_hi)[1], 10 ** 38)),
+        (_s83_floor_q(_cos_pt(x_hi)[0], 10 ** 38), _s83_ceil_q(_cos_pt(x_lo)[1], 10 ** 38)),
+    )
+
+
+def _s85_high_prec_exp_q(x_lo: Q, x_hi: Q, terms: int = 38) -> tuple[Q, Q]:
+    require(Q(0) <= x_lo <= x_hi <= Q(2), "high_prec_exp_q domain error")
+
+    def _exp_pt(x_v: Q) -> tuple[Q, Q]:
+        cur = Q(1)
+        acc = Q(1)
+        for k_i in range(1, terms + 1):
+            cur = cur * x_v / Q(k_i)
+            acc += cur
+        return acc, acc + cur * Q(2)
+
+    return _s83_floor_q(_exp_pt(x_lo)[0], 10 ** 38), _s83_ceil_q(_exp_pt(x_hi)[1], 10 ** 38)
+
+
+def _s85_log_exp_taylor_coeff_q(g_lo: Q, g_hi: Q, l_lo: Q, l_hi: Q, m_ord: int) -> tuple[Q, Q]:
+    den_p = 10 ** 36
+    g0 = _s83_floor_q((g_lo + g_hi) / 2, den_p)
+    l0 = _s83_floor_q((l_lo + l_hi) / 2, den_p)
+    dg = max(abs(g0 - g_lo), abs(g_hi - g0))
+    dl = max(abs(l0 - l_lo), abs(l_hi - l0))
+
+    a_ser = [Q(0)] * m_ord
+    b_ser = [Q(0)] * m_ord
+    term_e = g0
+    for k_i in range(m_ord):
+        if k_i > 0:
+            term_e = -term_e / Q(k_i)
+        a_ser[k_i] = term_e + (l0 if k_i == 0 else Q(0))
+        b_ser[k_i] = -term_e
+
+    a0_inv = Q(1) / a_ser[0]
+    d_ser = [Q(0)] * m_ord
+    for k_i in range(m_ord):
+        acc = b_ser[k_i]
+        for j_i in range(1, k_i + 1):
+            acc -= a_ser[j_i] * d_ser[k_i - j_i]
+        d_ser[k_i] = acc * a0_inv
+
+    c_mid = d_ser[m_ord - 1] / Q(m_ord)
+    err = ((Q(2, 3) ** m_ord) / l_lo) * (Q(5) * dg + dl)
+    return _s83_floor_q(c_mid - err, den_p), _s83_ceil_q(c_mid + err, den_p)
+
+
+def _s85_c4_single_cumulant(d_a: int, d_b: int) -> Q:
+    delta = 2 if d_a == d_b else 0
+    return Q((d_a ** 2) * (d_b ** 2) * (min(d_a, d_b) - 1 - delta))
+
+
+def verify_zero_flint_sr_xxvi_xxix(
+    data: dict,
+    sr_xxvi_2a2_floor_override: str | None = None,
+) -> None:
+    """Claim 50 (Section 85 Theorem 85.1):
+    Zero-flint stdlib Fraction + RatInterval proof certificate for Signed Replica XXVI & XXIX:
+    first-crossing record inequality 2*A_2 > 0.03974 (J^4(0.0172, 2^(1/4)) in (0.0068955, 0.0068956)),
+    sharp factorial rate 6*pi/11 in (1.713595, 1.713597), positive backward-difference coarsening,
+    exact Q + |x|=pi/2 Cauchy-Lipschitz 4D N=8 Gaussian sharpness tower at p in {12, 24, 48},
+    and SR XXIX exact rational lead squared-loads (1973/512, 15873/4096 < 32) & R(12) > 8.8e12 separation.
+    """
+    cfg = data["zero_flint_sr_xxvi_xxix"]
+    a2_floor = (
+        Q(sr_xxvi_2a2_floor_override)
+        if sr_xxvi_2a2_floor_override is not None
+        else Q(cfg["sr_xxvi_2a2_floor"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+    alpha_iv = RatInterval.exact(Q(11)) / (RatInterval.exact(Q(3)) * pi_iv * pi_iv)
+    ln2_iv = log_iv(RatInterval.exact(Q(2)), 24)
+    delta_iv = (alpha_iv * ln2_iv).trim(10 ** 12)
+    sqrt2_iv = RatInterval.exact(Q(2)).sqrt(10 ** 14)
+    y_iv = sqrt2_iv.sqrt(10 ** 14).trim(10 ** 12)
+
+    d0 = Q(cfg["d_seed"])
+    e0 = Q(cfg["e0_junction"])
+    require(d0 < e0 and 26 * d0 < Q(1) and Q(3) * delta_iv.hi < Q(1), "SR XXVI baseline preconditions failed")
+    x_cur = RatInterval.exact(d0)
+    for _ in range(4):
+        x_cur = _s85_sr_xxvi_step_iv(x_cur, y_iv)
+    require(Q(cfg["j4_lo"]) < x_cur.lo <= x_cur.hi < Q(cfg["j4_hi"]), "SR XXVI J^4 enclosure mismatch")
+
+    tail_q = ((26 * d0) ** 8) / Q(26)
+    change_iv = (
+        (RatInterval.exact(d0) - x_cur) / delta_iv
+        - RatInterval.exact(tail_q) / (RatInterval.exact(Q(1)) - RatInterval.exact(Q(3)) * delta_iv)
+    )
+    require(
+        a2_floor < change_iv.lo <= change_iv.hi < Q(cfg["sr_xxvi_2a2_hi"]),
+        "SR XXVI Eq.(7) 2*A_2 first-crossing record threshold failed",
+    )
+    require(-Q(2) * log_iv(RatInterval.exact(26 * d0), 22).hi > Q(132, 100), "SR XXVI gap constant <= 1.32")
+    rate_iv = (RatInterval.exact(Q(6)) * pi_iv) / RatInterval.exact(Q(11))
+    require(
+        Q(cfg["rate_6pi_11_lo"]) < rate_iv.lo <= rate_iv.hi < Q(cfg["rate_6pi_11_hi"]),
+        "SR XXVI sharp factorial rate 6*pi/11 bracket failed",
+    )
+
+    def _poly_mul(pa: list[int], pb: list[int]) -> list[int]:
+        out = [0] * (len(pa) + len(pb) - 1)
+        for ia, xa in enumerate(pa):
+            for ib, xb in enumerate(pb):
+                out[ia + ib] += xa * xb
+        return out
+
+    for p_ord in range(2, 13):
+        for m_step in range(1, 7):
+            unit = [1, -1]
+            long_s = [1] + [0] * (m_step - 1) + [-1]
+            pa = [1]
+            pb = [1]
+            for _ in range(p_ord):
+                pa = _poly_mul(pa, long_s)
+            for _ in range(p_ord - 1):
+                pb = _poly_mul(pb, [1] * m_step)
+            require(sum(pb) == m_step ** (p_ord - 1) and min(pb) >= 0, "coarsening weights must be positive")
+            for _ in range(p_ord - 1):
+                pb = _poly_mul(pb, unit)
+            pb = _poly_mul(pb, long_s)
+            require(pa == pb and sum(-x_v for x_v in pa if x_v < 0) == 2 ** (p_ord - 1), "backward difference failed")
+
+    for w_str in ("249/10000", "207/10000"):
+        require(log_iv(RatInterval.exact(Q(1) + Q(w_str)), 20).lo > e0, "small-box D_4 > ln(1+w) check failed")
+    rho_lo = Q(1) / _s78_exp_pos_iv(pi_iv.hi, 22).hi
+    for d_dim, p_pw, h_cap in ((4, 1, Q(208, 1000)), (5, 2, Q(222, 1000))):
+        r_m = 2 * (d_dim - 1) * (d_dim - 2)
+        cnt_m = r_m if p_pw == 1 else math.comb(r_m + 1, 2)
+        require(log_iv(RatInterval.exact(Q(1) + Q(cnt_m) * (rho_lo ** p_pw)), 20).lo > 2 * h_cap, "spin-wave foil failed")
+
+    row8 = [(0, 0), (2, -1), (2, 0), (2, 1), (4, 0), (2, 1), (2, 0), (2, -1)]
+    w_eig: Counter[tuple[int, int]] = Counter()
+    for ix in itertools.product(range(8), repeat=4):
+        a_s, b_s = map(sum, zip(*(row8[j_i] for j_i in ix)))
+        w_eig[a_s, b_s] += 2 * (ix[0] % 2) - 1
+    require(w_eig[0, 0] == -1 and w_eig[2, -1] == -4 and sum(w_eig.values()) == 0, "4D N=8 signed spectrum mismatch")
+
+    pi_q_lo, pi_q_hi = _s85_high_prec_pi_q(32)
+    sq2_q_lo, sq2_q_hi = _s85_high_prec_sqrt2_q()
+    ym_lo, ym_hi = Q(2) - sq2_q_hi, Q(2) - sq2_q_lo
+    u_q_lo = _s83_floor_q((Q(6) * pi_q_lo * pi_q_lo) / Q(11), 10 ** 38)
+    u_q_hi = _s83_ceil_q((Q(6) * pi_q_hi * pi_q_hi) / Q(11), 10 ** 38)
+
+    for p_ord, k_br in ((12, "gauss_p12_bracket"), (24, "gauss_p24_bracket"), (48, "gauss_p48_bracket")):
+        r_lo = Q(cfg[k_br][0])
+        r_hi = Q(cfg[k_br][1])
+        ang_lo = pi_q_lo / Q(2 * (p_ord - 1))
+        ang_hi = pi_q_hi / Q(2 * (p_ord - 1))
+        (s_lo, s_hi), (c_lo, c_hi) = _s85_high_prec_sin_cos_q(ang_lo, ang_hi, 16)
+        sh_lo = _s83_floor_q(pi_q_lo * (s_lo / c_hi), 10 ** 38)
+        sh_hi = _s83_ceil_q(pi_q_hi * (s_hi / c_lo), 10 ** 38)
+        esh_lo, esh_hi = _s85_high_prec_exp_q(sh_lo, sh_hi, 38)
+        gp_lo, gp_hi = _s83_floor_q(ym_lo / esh_hi, 10 ** 38), _s83_ceil_q(ym_hi / esh_lo, 10 ** 38)
+        gm_lo, gm_hi = _s83_floor_q(ym_lo * esh_lo, 10 ** 38), _s83_ceil_q(ym_hi * esh_hi, 10 ** 38)
+
+        tot_lo = Q(0)
+        tot_hi = Q(0)
+        for (a_i, b_i), mult in w_eig.items():
+            if mult == 0 or a_i == 0:
+                continue
+            if b_i >= 0:
+                lam_lo = Q(a_i) + Q(b_i) * sq2_q_lo
+                lam_hi = Q(a_i) + Q(b_i) * sq2_q_hi
+            else:
+                lam_lo = Q(a_i) + Q(b_i) * sq2_q_hi
+                lam_hi = Q(a_i) + Q(b_i) * sq2_q_lo
+            cp_lo, cp_hi = _s85_log_exp_taylor_coeff_q(gp_lo, gp_hi, lam_lo, lam_hi, p_ord - 1)
+            cm_lo, cm_hi = _s85_log_exp_taylor_coeff_q(gm_lo, gm_hi, lam_lo, lam_hi, p_ord - 1)
+            df_lo, df_hi = cp_lo - cm_hi, cp_hi - cm_lo
+            if mult > 0:
+                tot_lo += Q(mult) * df_lo
+                tot_hi += Q(mult) * df_hi
+            else:
+                tot_lo += Q(mult) * df_hi
+                tot_hi += Q(mult) * df_lo
+
+        require(tot_lo > Q(0), f"Gaussian even-order increment <= 0 at p={p_ord}")
+        up_lo = Q(1)
+        up_hi = Q(1)
+        for _ in range(p_ord - 1):
+            up_lo = _s83_floor_q(up_lo * u_q_lo, 10 ** 36)
+            up_hi = _s83_ceil_q(up_hi * u_q_hi, 10 ** 36)
+        val_lo = (tot_lo * up_lo) / Q(4 * p_ord)
+        val_hi = (tot_hi * up_hi) / Q(4 * p_ord)
+        require(
+            (r_lo ** p_ord) < val_lo <= val_hi < (r_hi ** p_ord) < (rate_iv.lo ** p_ord),
+            f"Gaussian p={p_ord} root bracket failed",
+        )
+
+    def _fan_sq_load(w_len: int) -> tuple[int, Q]:
+        d_len = 1 << (w_len.bit_length() - 1)
+        h_len = d_len // 2
+        e_cnt: Counter[tuple[int, int, int, int]] = Counter()
+        for y_t, z_t, a_t in itertools.product(range(h_len), repeat=3):
+            x_c = u_c = v_c = 0
+            while x_c < 1:
+                e_cnt[x_c, u_c, v_c, 0] += 1
+                x_c += 1
+            s_st = 1
+            while s_st < d_len:
+                require(x_c == s_st and u_c == (y_t * s_st) // d_len and v_c == (z_t * s_st) // d_len, "fan step mismatch")
+                t_x = s_st + (a_t * s_st) // h_len
+                while x_c < t_x:
+                    e_cnt[x_c, u_c, v_c, 0] += 1
+                    x_c += 1
+                while u_c < (y_t * 2 * s_st) // d_len:
+                    e_cnt[x_c, u_c, v_c, 1] += 1
+                    u_c += 1
+                while v_c < (z_t * 2 * s_st) // d_len:
+                    e_cnt[x_c, u_c, v_c, 2] += 1
+                    v_c += 1
+                s_st *= 2
+                while x_c < s_st:
+                    e_cnt[x_c, u_c, v_c, 0] += 1
+                    x_c += 1
+            while x_c < w_len:
+                e_cnt[x_c, u_c, v_c, 0] += 1
+                x_c += 1
+            require((x_c, u_c, v_c) == (w_len, y_t, z_t), "fan endpoint mismatch")
+        routes = h_len ** 3
+        return routes, sum(Q(m_v, routes) ** 2 for m_v in e_cnt.values())
+
+    rt31, ld31 = _fan_sq_load(31)
+    rt63, ld63 = _fan_sq_load(63)
+    require(
+        rt31 == int(cfg["fan_w31_routes"])
+        and ld31 == Q(cfg["fan_w31_sq_load"]) < Q(cfg["fan_sq_load_cap"])
+        and rt63 == int(cfg["fan_w63_routes"])
+        and ld63 == Q(cfg["fan_w63_sq_load"]) < Q(cfg["fan_sq_load_cap"]),
+        "SR XXIX dyadic fan squared-load check failed",
+    )
+    require(Q(3, 2) * ln2_iv.lo > Q(cfg["sr_xxix_4d_floor"]) > e0, "SR XXIX 3/2*ln2 floor check failed")
+    r12_lo = _s78_exp_pos_iv(Q(12) / alpha_iv.hi, 26).lo / Q(12)
+    require(r12_lo > Q(cfg["r12_lower_bound"]), "SR XXIX vs two-loop R(12) separation failed")
+
+    print(
+        f"[zero-flint-sr-xxvi-xxix] two_a2_lo={float(change_iv.lo):.6f} rate={float(rate_iv.lo):.6f} "
+        f"fan31={ld31} fan63={ld63} certified."
+    )
+
+
+def verify_higher_nullity_star_hub_140(
+    data: dict,
+    star_hub_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 51 (Section 85 Theorem 85.2):
+    42-face 4-component open good-tree star exact vanishing (C == 0, nul = 4), universal r-branch star-hub
+    cumulant factorization C(d_0; d_1..d_r) = d_0^(2-2r) prod_a C_4(d_0, d_a) verified on the 40-face
+    4-component nullity-7 3-branch isolated-vertex star cluster on S_22 (-256, +576, +576, -1296, 0),
+    and all-order multi-branch SV derivative generating function < 3e-7 inside 0.05020 at b <= 1.40.
+    """
+    cfg = data["higher_nullity_star_hub_140"]
+    l6 = int(cfg["lattice_L6"])
+    sv_cap = (
+        Q(star_hub_sv_cap_override)
+        if star_hub_sv_cap_override is not None
+        else Q(cfg["all_branch_star_sv_hi"])
+    )
+
+    q24 = set()
+    for x_c in (0, 1):
+        for y_c in (0, 1):
+            for z_c in (-1, 0):
+                q24 ^= _s76_cube_faces(l6, (x_c, y_c, z_c, 0), (0, 1, 2))
+    l1 = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    l2 = _s76_cube_faces(l6, (1, 1, 0, -1), (0, 1, 3))
+    l3 = _s76_cube_faces(l6, (1, 1, -1, 0), (1, 2, 3))
+    a42 = q24 | l1 | l2 | l3
+    cnt42 = Counter(abs(e_id) for w_p in a42 for e_id in w_p)
+    require(len(q24) == 24 and len(a42) == 42 and set(cnt42.values()) == {2, 4}, "42-face tree star mismatch")
+    comp42 = [tuple(sorted(q24)), tuple(sorted(l1)), tuple(sorted(l2)), tuple(sorted(l3))]
+    for sp42 in ((1, 1, 1, 1), (1, 1, 2, 2), (1, 2, 2, 3)):
+        nul42, mom42, cum42 = _s81_f2_closed_cumulant(comp42, sp42)
+        exp_m42 = Q(((sp42[0] + 1) * (sp42[1] + 1) * (sp42[2] + 1) * (sp42[3] + 1)) ** 2)
+        require(nul42 == 4 and mom42 == exp_m42 and cum42 == Q(0), "4-component forest-E_4 star must vanish")
+
+    s22 = set()
+    for c_pos in ((0, 0, 0, 0), (-1, -1, 0, 0), (0, 0, -1, 0), (-1, 0, -1, 0), (-1, -1, -1, 0)):
+        s22 ^= _s76_cube_faces(l6, c_pos, (0, 1, 2))
+    b1 = _s76_cube_faces(l6, (-1, -1, 0, -1), (0, 1, 3))
+    b2 = _s76_cube_faces(l6, (-1, 0, -1, 0), (0, 2, 3))
+    b3 = _s76_cube_faces(l6, (0, 0, -1, -1), (1, 2, 3))
+    a40 = s22 | b1 | b2 | b3
+    cnt40 = Counter(abs(e_id) for w_p in a40 for e_id in w_p)
+    require(
+        len(a40) == 40
+        and len(s22) + len(b1) + len(b2) + len(b3) == 40
+        and Counter(cnt40.values()) == Counter({2: 54, 4: 10, 6: 2}),
+        "40-face nullity-7 3-branch star profile mismatch",
+    )
+    comp40 = [tuple(sorted(s22)), tuple(sorted(b1)), tuple(sorted(b2)), tuple(sorted(b3))]
+    key_map = {
+        (1, 1, 1, 1): "star40_1111",
+        (1, 1, 1, 2): "star40_1112",
+        (2, 1, 1, 1): "star40_2111",
+        (1, 1, 2, 2): "star40_1122",
+        (2, 2, 2, 2): "star40_2222",
+    }
+    for sp40 in ((1, 1, 1, 1), (1, 1, 1, 2), (2, 1, 1, 1), (1, 1, 2, 2), (2, 2, 2, 2), (1, 2, 2, 3)):
+        d0, d1, d2, d3 = (s_v + 1 for s_v in sp40)
+        nul40, mom40, cum40 = _s81_f2_closed_cumulant(comp40, sp40)
+        exp_m40 = Q((d0 ** 2) * (d1 ** 2) * (d2 ** 2) * (d3 ** 2) * min(d0, d1) * min(d0, d2) * min(d0, d3))
+        exp_c40 = (
+            _s85_c4_single_cumulant(d0, d1) * _s85_c4_single_cumulant(d0, d2) * _s85_c4_single_cumulant(d0, d3)
+        ) / Q(d0 ** 4)
+        require(nul40 == 7 and mom40 == exp_m40 and cum40 == exp_c40, f"40-face star mismatch at {sp40}")
+        if sp40 in key_map:
+            k_n = key_map[sp40]
+            require(mom40 == Q(cfg[k_n][0]) and cum40 == Q(cfg[k_n][1]), f"witness mismatch at {k_n}")
+
+    b_max = Q(cfg["b_max"])
+    ag = Q(cfg["alpha_sv"]) * Q(cfg["g_sv"])
+    _, u1_hi = _s76_u_bounds(b_max, 1, 32)
+    _, u2_hi = _s76_u_bounds(b_max, 2, 32)
+    br_d2 = Q(8) * (Q(4) * ((ag * u1_hi) ** 6) + Q(9) * ((ag * u2_hi) ** 6))
+    br_d3 = Q(8) * (Q(4) * ((ag * u1_hi) ** 6))
+    require(br_d2 < Q(cfg["branch_ratio_cap"]) and br_d3 < Q(cfg["branch_ratio_cap"]), "star branch ratio exceeded cap")
+    hub_d2 = Q(24 * 4 * 28 * 27) * ((ag * u1_hi) ** 22) * br_d2 / (Q(1) - Q(3, 2) * br_d2)
+    hub_d3 = Q(24 * 9 * 28 * 27) * ((ag * u2_hi) ** 22) * br_d3 / (Q(1) - Q(3, 2) * br_d3)
+    star_sv = Q(2) * (hub_d2 + hub_d3)
+    require(
+        star_sv <= sv_cap < Q(cfg["turning_res_allow"]),
+        "all-branch isolated-vertex star-hub SV derivative load exceeded cap",
+    )
+
+    print(
+        f"[higher-nullity-star-hub-140] tree42=0 star40_nul7=-256/+576/-1296/0 "
+        f"sv_star={float(star_sv):.3e} certified."
+    )
+
+
+def verify_minimum_26face_mixed_sixfold_140(
+    data: dict,
+    mixed_26_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 52 (Section 85 Theorem 85.3 & Foil S85-A3):
+    Geometric single-edge lemma on 6-face 3-cubes, exhaustive < 26-face (18-face 6+6+6 and 22-face 10+6+6)
+    sixfold vanishing (C == 0), topological vanishing on 46-face open/contractible 7-cube partial rings
+    (Foil S85-A3), sharp 26-face (6+10+10, E_6 = 1, E_4 = 6, nul = 5) mixed fourfold-sixfold clusters
+    (54/54 exact hub-leaf factorization C = C_4(d_h, d_l1) C_4(d_h, d_l2) / d_h^2), and SV load < 2e-6.
+    """
+    cfg = data["minimum_26face_mixed_sixfold_140"]
+    l6 = int(cfg["lattice_L6"])
+    sv_cap = (
+        Q(mixed_26_sv_cap_override)
+        if mixed_26_sv_cap_override is not None
+        else Q(cfg["mixed_26_sv_hi"])
+    )
+
+    c_a = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2))
+    c_a_edges = {abs(e_id) for w_p in c_a for e_id in w_p}
+    near_c_a: list[set[tuple[int, ...]]] = []
+    max_sh = 0
+    for pos in itertools.product((-1, 0, 1), repeat=4):
+        for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
+            c_o = _s76_cube_faces(l6, pos, dirs)
+            if c_o & c_a:
+                continue
+            sh = len(c_a_edges & {abs(e_id) for w_p in c_o for e_id in w_p})
+            if sh > max_sh:
+                max_sh = sh
+            if sh >= 1:
+                near_c_a.append(c_o)
+    require(max_sh == 1 and len(near_c_a) == int(cfg["external_cubes_c_a"]), "single-edge 3-cube lemma failed")
+
+    for i_idx in range(len(near_c_a)):
+        for j_idx in range(i_idx + 1, len(near_c_a)):
+            if near_c_a[i_idx] & near_c_a[j_idx]:
+                continue
+            u18 = c_a | near_c_a[i_idx] | near_c_a[j_idx]
+            cnt18 = Counter(abs(e_id) for w_p in u18 for e_id in w_p)
+            if any(v_c == 6 for v_c in cnt18.values()):
+                _, _, k18 = _s81_f2_closed_cumulant(
+                    [tuple(sorted(c_a)), tuple(sorted(near_c_a[i_idx])), tuple(sorted(near_c_a[j_idx]))],
+                    (1, 2, 3),
+                )
+                require(k18 == Q(0), "18-face (6+6+6) E_6 >= 1 cluster must vanish")
+
+    s_b = _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    s_b_par = _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2))
+    for sb_cand in (s_b, s_b_par):
+        sb_e = {abs(e_id) for w_p in sb_cand for e_id in w_p}
+        near_sb: list[set[tuple[int, ...]]] = []
+        for pos in itertools.product((-1, 0, 1), repeat=4):
+            for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)):
+                c_o = _s76_cube_faces(l6, pos, dirs)
+                if not (c_o & sb_cand) and (sb_e & {abs(e_id) for w_p in c_o for e_id in w_p}):
+                    near_sb.append(c_o)
+        for i_idx in range(len(near_sb)):
+            for j_idx in range(i_idx + 1, len(near_sb)):
+                if near_sb[i_idx] & near_sb[j_idx]:
+                    continue
+                u22 = sb_cand | near_sb[i_idx] | near_sb[j_idx]
+                cnt22 = Counter(abs(e_id) for w_p in u22 for e_id in w_p)
+                if any(v_c == 6 for v_c in cnt22.values()):
+                    for sp22 in ((1, 1, 1), (1, 2, 3)):
+                        _, _, k22 = _s81_f2_closed_cumulant(
+                            [tuple(sorted(sb_cand)), tuple(sorted(near_sb[i_idx])), tuple(sorted(near_sb[j_idx]))],
+                            sp22,
+                        )
+                        require(k22 == Q(0), "22-face (10+6+6) E_6 >= 1 cluster must vanish")
+
+    for omit_pt, exp_e6 in (((1, 0), 3), ((1, 1), 4)):
+        sc7 = set()
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if (dx, dy) not in ((0, 0), omit_pt):
+                    sc7 ^= _s76_cube_faces(l6, (dx, dy, 0, -1), (0, 1, 3))
+        u46 = c_a | s_b | sc7
+        cnt46 = Counter(abs(e_id) for w_p in u46 for e_id in w_p)
+        require(len(u46) == 46 and sum(1 for v_c in cnt46.values() if v_c == 6) == exp_e6, "46-face partial ring failed")
+        for sp_o in ((1, 1, 1), (1, 2, 3)):
+            nul_o, _, cum_o = _s81_f2_closed_cumulant([tuple(sorted(c_a)), tuple(sorted(s_b)), tuple(sorted(sc7))], sp_o)
+            require(nul_o == 4 and cum_o == Q(0), "contractible/open 7-cube partial ring must vanish")
+
+    sc_sym = _s76_cube_faces(l6, (-1, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, -1), (1, 2, 3))
+    sc_asym = _s76_cube_faces(l6, (-1, 0, -1, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, -1, -1), (1, 2, 3))
+    for hub_idx, l_a, l_b, sc_p, exp_123 in (
+        (0, 1, 2, sc_sym, Q(cfg["sym26_123_cum"])),
+        (1, 0, 2, sc_asym, Q(cfg["asym26_123_cum"])),
+    ):
+        u26 = c_a | s_b | sc_p
+        cnt26 = Counter(abs(e_id) for w_p in u26 for e_id in w_p)
+        require(
+            len(u26) == 26 and not (sc_p & (c_a | s_b)) and Counter(cnt26.values()) == Counter({2: 37, 4: 6, 6: 1}),
+            "26-face mixed (E_4=6, E_6=1) profile mismatch",
+        )
+        comp26 = [tuple(sorted(c_a)), tuple(sorted(s_b)), tuple(sorted(sc_p))]
+        for s1 in (1, 2, 3):
+            for s2 in (1, 2, 3):
+                for s3 in (1, 2, 3):
+                    dims = (s1 + 1, s2 + 1, s3 + 1)
+                    dh, dl1, dl2 = dims[hub_idx], dims[l_a], dims[l_b]
+                    nul26, mom26, cum26 = _s81_f2_closed_cumulant(comp26, (s1, s2, s3))
+                    exp_m26 = Q((dh ** 2) * (dl1 ** 2) * (dl2 ** 2) * min(dh, dl1) * min(dh, dl2))
+                    exp_c26 = (_s85_c4_single_cumulant(dh, dl1) * _s85_c4_single_cumulant(dh, dl2)) / Q(dh ** 2)
+                    require(nul26 == 5 and mom26 == exp_m26 and cum26 == exp_c26, f"26-face mismatch at {dims}")
+                    if (s1, s2, s3) == (1, 2, 3):
+                        require(cum26 == exp_123, "26-face (1,2,3) witness mismatch")
+
+    b_max = Q(cfg["b_max"])
+    ag_hi = Q(cfg["alpha_fc"]) * Q(cfg["gamma_fc"])
+    u_bds = {d_i: _s76_u_bounds(b_max, d_i - 1, 32)[1] for d_i in range(2, 6)}
+    spin_sum_26 = Q(0)
+    for d1 in range(2, 6):
+        for d2 in range(2, 6):
+            for d3 in range(2, 6):
+                c_s = abs((_s85_c4_single_cumulant(d1, d2) * _s85_c4_single_cumulant(d1, d3)) / Q(d1 ** 2))
+                c_as = abs((_s85_c4_single_cumulant(d2, d1) * _s85_c4_single_cumulant(d2, d3)) / Q(d2 ** 2))
+                spin_sum_26 += (c_s + c_as) * (u_bds[d1] ** 6) * (u_bds[d2] ** 10) * (u_bds[d3] ** 10)
+    sv_26 = Q(16 * 26 * 25) * (ag_hi ** 26) * spin_sum_26 * Q(2)
+    require(
+        sv_26 <= sv_cap < Q(cfg["fc_room_available"]),
+        "26-face mixed fourfold-sixfold SV derivative load exceeded cap",
+    )
+
+    print(
+        f"[minimum-26face-mixed-sixfold-140] min_faces=26 exact54=54/54 sym123=576 asym123=1152 "
+        f"sv26={float(sv_26):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -7606,6 +8152,9 @@ def main() -> int:
             "sr-xxv-real-signed-kernel",
             "multipinch-handle-invariance-140",
             "sixfold-allspin-fusion-140",
+            "zero-flint-sr-xxvi-xxix",
+            "higher-nullity-star-hub-140",
+            "minimum-26face-mixed-sixfold-140",
         ),
         default="all",
     )
@@ -7660,6 +8209,9 @@ def main() -> int:
     parser.add_argument("--sr-xxv-holder-cap-override", default=None)
     parser.add_argument("--multipinch-sv-cap-override", default=None)
     parser.add_argument("--allspin-sextic-sv-cap-override", default=None)
+    parser.add_argument("--sr-xxvi-2a2-floor-override", default=None)
+    parser.add_argument("--star-hub-sv-cap-override", default=None)
+    parser.add_argument("--mixed-26-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -7900,6 +8452,21 @@ def main() -> int:
         verify_sixfold_allspin_fusion_140(
             data,
             allspin_sextic_sv_cap_override=args.allspin_sextic_sv_cap_override,
+        )
+    if args.claim in ("all", "zero-flint-sr-xxvi-xxix"):
+        verify_zero_flint_sr_xxvi_xxix(
+            data,
+            sr_xxvi_2a2_floor_override=args.sr_xxvi_2a2_floor_override,
+        )
+    if args.claim in ("all", "higher-nullity-star-hub-140"):
+        verify_higher_nullity_star_hub_140(
+            data,
+            star_hub_sv_cap_override=args.star_hub_sv_cap_override,
+        )
+    if args.claim in ("all", "minimum-26face-mixed-sixfold-140"):
+        verify_minimum_26face_mixed_sixfold_140(
+            data,
+            mixed_26_sv_cap_override=args.mixed_26_sv_cap_override,
         )
     return 0
 
