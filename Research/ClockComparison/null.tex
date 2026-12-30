@@ -1,0 +1,1174 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={The last achronal interval at a general weak exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+The last achronal interval\\[3pt] at a general weak exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Angular variation and the loss of a maximizing light ray\par}
+\bigskip
+
+\newcommand{\TT}{\mathcal T}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\wt}{\widetilde}
+\newcommand{\ssph}{\mathbb S^2}
+\noindent
+At a future exit of a smooth vacuum spacetime into a continuous
+Lorentz metric with locally square integrable first derivatives,
+almost every regularly arriving light ray is achronal on a
+whole final segment in the exit strip. The roof may be an
+arbitrary Lipschitz first-exit graph. There is no assumption
+of access from infinity, an adapted optical foliation, a
+uniformly spacelike portion or even control of the variation
+of its slope.
+
+The proof uses the angular distribution of the last directions
+on past cones. Derivatives of these directions with respect to
+the pole involve the optical matrices of the cones from their
+\emph{other} ends. We give an estimate at two different scales
+for their positive eigenvalues. It includes the possible loss
+of an entire family of rays at a change of maximizing branch.
+The jump estimate requires extra terms at both high and low
+energy, even though the directions to be counted lie on a
+compact sky.
+
+\section{Terminal segments}
+
+In signature $(-,+,+,+)$ let $M$ be smooth, globally hyperbolic
+and Ricci flat with a smooth spacelike Cauchy surface $S$.
+Consider an exit box with time $t$ and three spatial coordinates
+$y$, with open strip
+\[
+                    \OO=\{t<f(y)\}
+\]
+in the box embedded in $I^+(S)$. Assume
+\begin{enumerate}
+\item $f$ is Lipschitz and approach to its graph in the
+strip escapes every compact subset of $M$,
+\item the smooth metric in the strip extends continuously
+as a nondegenerate Lorentz metric to the graph,
+$\partial_t$ is future timelike and $\dd t$ temporal including
+on the graph, and
+\item the coordinate first derivatives of the metric are
+square integrable locally up to this graph.
+\end{enumerate}
+These are local first-exit conditions at a smooth timelike
+exit into a $\W$ extension \cite{Sel,Kerr}. All estimates
+use smaller boxes with room at the other faces.
+
+On the future null shell away from zero use canonical spatial
+cotangent volume on $S$. A regular arrival is a geodesic
+finally in the strip approaching the graph with a finite
+nonzero limiting spatial covector there.
+
+\begin{thm}\label{main}
+Almost every regular null arrival has a last open interval
+on which no two points are joined by a timelike curve
+in the strip.
+\end{thm}
+
+There is positive phase volume of regular arrivals at each
+open patch of the graph. In fact the terminal spatial labels
+and covectors carry the measure
+\[
+             (1-D f(y)\cdot v(f(y),y,p))\dd y\dd p
+\]
+where $v$ is the spatial velocity per coordinate time
+\cite[Section 3]{Tidal}. This formula does not require
+continuing a geodesic through the graph. We will use the
+absolute continuity in this formula. No field equation is
+used on the far side.
+
+The conclusion includes multiple cuts, which absence of
+conjugate pairs alone need not exclude. The ratio of the
+two remaining lifetimes may be arbitrarily large. Earlier
+arguments for null arrivals assumed uniform spacelikeness
+or a condition on optical exhaustion or access
+\cite{Cuts,Access}. For timelike arrivals the unit mass
+condition gives a different jump inequality \cite{Timelike}.
+A high energy limit of that estimate is not used below.
+No comparison with paths outside the strip is asserted.
+
+\section{Conventions at a small scale}
+
+A past segment of bounded small time duration from an
+interior point of a smaller box remains in the strip.
+The coordinate speed bound excludes all but the roof, and
+$J^-(q)\cap J^+(S)$ is compact for an interior pole $q$.
+The same observation applies uniformly to compact families
+of interior poles. All the local comparisons below are
+therefore ordinary smooth causal comparisons with compact
+diamonds. The conormal $\dd t-\dd f$ is causal almost
+everywhere. A strictly timelike chord in fixed inner cones
+would allow a backwards crossing from just below its higher
+end, in contradiction to the compact past property. This
+also gives a Lipschitz constant $1+\ep$ if $g$ is sufficiently
+close to the Minkowski metric $\eta$. We use fixed linear
+coordinates normalizing the metric at a patch centre, preserving
+time sections and with timelike time axis in the patch.
+If necessary one first keeps the original time axis and
+works in a smaller box about a point on the graph. The
+normalization to the slice normal makes a new graph in
+such a box by the strict inner cones and the chord property.
+
+Rescale lengths by $r^{-1}$ for $r\downarrow0$, using the
+same change for all four coordinates and multiplying the
+pulled back metric by $r^{-2}$, so its matrix is unchanged
+at corresponding points. We continue to write $t,y,f,g$
+for the new quantities. In the estimates, integrals with
+one free spacetime or graph position include a factor
+$r^3$ for that position. Thus the volume of a strip of
+bounded thickness over a fixed original label patch stays
+bounded. Differences, time intervals and inner integrals
+are in rescaled units without this factor. For example
+$\dd q$ means $r^3\dd t_q\dd y_q$ for a free pole $q$,
+and for a second position $z$ paired with it we use
+ordinary rescaled coordinate volume in $z$. We may move
+the single factor from one position to the other. Put
+\[
+      d(q)=f(y_q)-t_q,\qquad G=|\partial g| .
+\]
+On every fixed enlargement of the layers of bounded depth,
+\begin{equation}\label{G}
+             \int G^2\dd q=o(1).
+\end{equation}
+Indeed this costs at most $r$ times the original energy.
+Here and below $o(1)$ is as $r\downarrow0$ with fixed
+patches and fixed angular tolerances. On sets of bounded
+diameter the oscillation of the coefficients is uniformly
+$o(1)$. Letters $C,c$ can vary from line to line.
+
+Use
+\[
+   g=-N^2\dd t^2+a_{ij}(\dd y^i+B^i\dd t)
+                         (\dd y^j+B^j\dd t).
+\]
+Write $T=N^{-1}(1,-B)$ for the slice normal. Write
+$L=T+\omega$ identifying $\omega\in\ssph$ with its
+spatial representative by $a^{-1/2}$. The corresponding
+future velocity per coordinate time is
+\[
+                    v=-B+N a^{-1/2}\omega .
+\]
+Future null vectors are $E L$ with $E$ their normal energy.
+Energy and direction along an affine geodesic obey
+\begin{equation}\label{speed}
+       |\partial_t\log E|+|\partial_t\omega|\le C G
+\end{equation}
+where the derivatives are along the path. The sky measure
+is ordinary solid angle. All frame, metric volume and lapse
+factors in estimates by constants are uniformly comparable
+with their flat values.
+
+\subsection{The angular region}
+
+We work locally in the labels and directions. Fix a small
+sky cap around $\omega_0$, with some room to enlarge it,
+and a compact set $K$ of differentiability labels of $f$
+in the original patch. Use the same notation for $K$ in
+rescaled coordinates. Require a uniform positive margin
+\begin{equation}\label{trans}
+     1-D f(k)\cdot v(q,\omega)\ge c_*>0
+\end{equation}
+for $k\in K$, nearby $q$ and directions in the enlarged cap.
+Require also uniform differentiability on $K$, in the
+sense of the full chord estimate with one end there,
+including other ends outside $K$. The chord error divided
+by its length on bounded rescaled sets is then $o(1)$.
+Such sets exhaust the transverse cases up to a null set,
+by differentiability, countable localization and Egorov's
+theorem. We can require arbitrary additional smallness
+of $\|g-\eta\|_\infty$ by shrinking the original patch.
+
+Fix sufficiently small $\kappa>0$. For $0<d(q)\le1$ and
+\begin{equation}\label{dist}
+           \operatorname{dist}(y_q,K)\le\kappa d(q)
+\end{equation}
+the following holds on bounded intervals when the velocities
+stay in the indicated enlarged cap. On a past length $s$
+in coordinate time the depth is at least $c(d(q)+s)$,
+and on a future length $s$ it is at most $C d(q)-c s$.
+Indeed compare both spatial endpoints to the same nearest
+$k\in K$. The two errors in replacing their roof heights
+by the tangent plane there are at most
+$o(1)(2\kappa d(q)+C s)$. Integrate \eqref{trans} in time.
+We will leave a margin in direction to apply this observation
+until a small fixed stopping threshold in \eqref{speed}.
+
+\section{Two parametrizations of an optical integral}
+
+Use $q$ at depth at most one, a source spatial coordinate
+$x$ at distance between fixed positive bounds from $y_q$,
+and a large enough fixed bound on the time intervals.
+Write
+\[
+          z=(u_x(q),x),\qquad
+ u_x(q)=\sup\{t:(t,x)\in I^-_{\OO}(q)\}.
+\]
+It is enough to use the short part of the past. Cone comparison
+gives time drops $s=t_q-u_x(q)$ in a fixed compact interval
+in $(0,\infty)$ for the indicated annulus. Below we enlarge
+such intervals by fixed margins still away from zero.
+At fixed $q$ almost every $x$ gives a unique geodesic
+before the first cut in both orientations. Indeed the past
+graph is Lipschitz, differentiability forces uniqueness
+and conjugate images have measure zero by the area formula.
+A unique nonconjugate segment lies strictly before cut by
+compactness and the inverse function theorem.
+
+Shoot backwards from $q$ with tangent $-L$ and denote
+the normal energy in absolute value after drop $s$ by
+$e_s$. Write $b_s=1/e_s$ and
+\[
+         \ell_s=\int_0^s N(q_u)b_u\du .
+\]
+Write $J=J(q,\omega,s)$ for the screen area per solid angle
+at $z=q_s$, zero at and after cut. Before cut its square
+root is concave in affine length by Raychaudhuri, with
+initial slope one. Thus $J\le\ell_s^2$. The exact spatial
+projection is
+\begin{equation}\label{dx}
+        \sqrt{\det a(z)}\,\dd x
+          =J\,\big(N(z)+\ip{B(z)}{\omega_z}_a\big)
+                           \dd\omega\dd s ,
+\end{equation}
+where the spatial unit vector $\omega_z$ here points
+\emph{to the past} in the orthonormal splitting. The angular
+screen on the time section is spatially perpendicular to
+that vector and the derivative in $s$ has the indicated
+normal component. We use a future sky at the pole, so
+$\omega_z$ is the negative of the spatial direction of the
+forward ray there. In particular, on every bounded time
+annulus,
+\begin{equation}\label{areab}
+               \int J\dd\omega\dd s\le C
+               \qquad\text{at each }q.
+\end{equation}
+The projection stays in a bounded ball and is one-to-one
+on the retained rays. This uses killing at cut.
+
+Write $\dd m=\dd q\dd\omega\dd s$. We use the integrals
+over slightly enlarged fixed time and depth ranges whenever
+needed. In the other parametrization, start the forward
+geodesic at $z$ with energy one and direction $\xi$,
+and use $t=t_q$ as running time. Write $E(t)$ for this
+normal energy, $A(t)$ for the forward screen area per
+solid angle before cut and
+\[
+              P(t)=A(t)/E(t),\qquad
+              \dd m'=\dd z\dd\xi\dd t .
+\]
+Here $\dd z$ carries the single factor $r^3$.
+On the common ray pairs,
+\begin{align}
+  E(t)&=b_s,\qquad J=E(t)^2 A(t),\nonumber\\
+       \dd m'&\asymp E(t)^3\dd m,\qquad
+       J\dd m\asymp P\dd m',\qquad
+       J^{3/2}\dd m\asymp A^{3/2}\dd m'.           \label{two}
+\end{align}
+For the second equation use reciprocity of the screen
+Jacobi matrices by their Wronskian. With the same affine
+normalization the two endpoint matrices are transposes
+up to the sign of the traversal. Rescaling the backward
+tangent at $q$ to energy one multiplies the Jacobi matrix
+by $E(t)$. For the volume equation the Hamiltonian flow
+at fixed time increment preserves spatial position and
+spatial covector volume, and time is translated. Polar
+covector volume is $\sqrt{\det a}\,e^2\dd e\dd\omega$
+in normal energy $e$. Homogeneity gives the third power,
+including the radial differential. These volume statements
+for flow alone hold also beyond cuts. At fixed increment
+they apply to arbitrary measurable phase subsets, including
+those with stopped energy bounds.
+
+\subsection{Bounds along the forward rays}
+
+On a bounded enlargement, including the full short part
+from $z$ for the first estimate, we have
+\begin{align}
+ \int\sup_t A^{3/2}\dd z\dd\xi &\le C,                    \label{supA}\\
+ \int (1+G^2)P\dd m' &\le C,                              \label{GP}\\
+ \int \big(P|\theta|+|\partial_t P|\big)\dd m'
+      +\int\sup_t P\dd z\dd\xi &\le C .                  \label{theta}
+\end{align}
+The suprema are on the pre-cut, pre-exit part, with
+an annulus away from the source for \eqref{theta}.
+Here $\cB$ is the optical matrix of the forward cone
+with tangent normalized to energy one at the running point,
+and $\theta=\tr\cB$. Equivalently, take the affine optical
+matrix for the forward initial normalization, in a parallel
+screen, and divide it by $E(t)$. The underlying ray pairs
+are required to stay in the enlarged box. One can include
+the full intervals up to a fixed time bound down the
+incoming cones or up the outgoing ones until cut or exit,
+with room at the outer faces.
+
+For \eqref{supA}, $A^{3/2}$ is bounded by the cube of
+the forward affine length, hence by $C\int E^{-3}\dd t$.
+Now use \eqref{two}. For \eqref{GP} use \eqref{areab},
+\eqref{two} and \eqref{G}. For \eqref{theta} use
+\begin{equation}\label{P}
+     \partial_t P=N\theta P+O(GP),\quad
+     \theta\le 2/\ell_s,\qquad
+     \partial_t\theta=-N|\cB|^2+O(G|\theta|).
+\end{equation}
+Indeed $\ell_s$ is the forward affine length times $E(t)$.
+These formulas are the trace equation in vacuum, the
+affine area comparison and \eqref{speed}. The positive
+term is integrable since
+\[
+ \int P/\ell_s\dd m'\le C\int J/\ell_s\dd m
+      \le C\int\ell_s\dd m \le C .
+\]
+For the last bound use Jensen and polar flow at each
+intermediate drop, giving a uniform integral of $\ell_s^3$.
+The positive part of $\partial_t P$ is thus controlled,
+and the negative part and supremum follow by nonnegativity
+and integration from an earlier annulus, averaging its
+starting point by \eqref{GP}. There is no restart after
+cut. This proves \eqref{theta}. In particular \eqref{supA}
+also bounds the integral of the total variation of $A^{3/2}$
+along these rays, since $\sqrt A$ is concave in increasing
+affine time.
+
+We will also use
+\begin{equation}\label{smallbad}
+ \int_{\int_0^s G(q_u)\dd u>\rho}
+          \big(1+\ell_s^3+b_s^3\big)\dd m=o(1)
+\end{equation}
+for every fixed $\rho>0$. For the input measure stop the
+backward rays at the threshold. Until then the Jacobians
+are bounded by \eqref{speed} and polar flow. Cauchy--Schwarz
+in time and \eqref{G} give the assertion for the term one.
+For $b_s^3$ move to the output measure and stop in the
+other direction. For $\ell_s^3$ use Jensen and integrate
+in the intermediate drop $u$. Before reaching the threshold
+the speeds are bounded, so the input estimate applies.
+Thereafter use the output estimate at drop $u$ and
+interchange the time integrations. The same estimates
+without restriction to the bad set are bounded by constants.
+In particular $J(1+b_s)$ is uniformly negligible on the
+bad set. On the good set with small $\rho$, directions and
+energies stay within $O(\rho+o(1))$ of the frozen values.
+
+\section{A localized optical estimate}
+
+Write $b^+=\max(0,\lambda_{\max}(\cB))$. The estimate
+needed for angular variation is
+\begin{thm}\label{optical}
+Restrict to $0<d(q)\le\delta\le1$, \eqref{dist}, directions
+in the cap with the specified margin, and $s$ in a fixed
+compact subinterval of $(0,\infty)$. Then for small $\delta$
+and all sufficiently small $r$,
+\begin{equation}\label{pos}
+                   \int J b^+\dd m\le C\delta^{5/96}.
+\end{equation}
+The integral is on the pre-cut pairs only.
+\end{thm}
+
+Only a positive power matters here. The difficulty is the
+product of the area, which can have poor integrability,
+with the optical matrix of the reversed segment. First
+we localize simultaneously by the age of a ray in the
+strip, the remaining pre-cut time and its change of energy.
+
+\subsection{Dyadic lengths}
+
+Take a small fixed threshold $\rho$ in \eqref{speed} keeping
+the direction in the enlarged cap. Choose large fixed
+constants $a_0,C_0$ with $a_0$ large compared with $C_0$
+and $C_0\ge 32$. For a pair take the largest dyadic length
+$H$ below a fixed small dyadic maximum (allow equality)
+such that
+\begin{enumerate}
+\item $d(q)\ge a_0 H$,
+\item on $[t_q-C_0H,t_q+C_0H]$ the forward segment from
+$z$ is defined in the strip before cut and
+\item the integral of $G$ on each half is at most $\rho$.
+\end{enumerate}
+Choose the maximum so the backward half at twice the
+maximum does not reach the source. Such $H$ exists at
+every regular pair. On a fixed class write $\int_H$ for
+integration restricted to it. We will use
+\begin{align}
+ \int_H J\dd m&\le C H,                                      \label{mass}\\
+ \int_H J|\cB|^2\dd m&\le C/H,                               \label{second}\\
+ \int_{H\cap D} J\dd m
+      &\le C\big(H^2+H^{2/3}m(D)^{1/3}\big)                  \label{smallset}
+\end{align}
+for every measurable set of pairs $D$.
+
+For \eqref{mass} and \eqref{smallset} the maximum class
+itself follows by the preceding bounded estimates and
+H\"older. Otherwise each pair satisfies one of the following,
+using a fixed large $C_1$.
+\begin{enumerate}
+\item[(i)] The forward pre-cut traversal ends by time
+$t_q+C_1H$, including a roof hit.
+\item[(ii)] Within $C_1H$ of $t_q$, to the past or future,
+the integral of $G$ from $q$ reaches $\rho$ before the
+end in question.
+\end{enumerate}
+Indeed these alternatives follow from failure at $2H$.
+If only the depth condition fails, the future depth
+estimate after \eqref{dist} gives them as well. When
+using (ii) backwards the interval needed is at most
+$2C_0H$. All intervals are in a fixed larger annulus,
+taking the maximum small also depending on $C_1$.
+
+For (i) integrate over the last interval of duration
+$C_1H$ along each forward ray. The suprema
+\eqref{supA} and \eqref{theta} give both $\int J\le CH$
+and $\int J^{3/2}\le CH$ by \eqref{two}. For (ii) stop
+at the first such time in the chosen direction. Until
+then $E$ stays comparable to its value at $q$. If $A$
+falls below half its value at $q$ somewhere by this
+stop, then
+\[
+   P(t_q)\le C\int_{|t-t_q|\le C_1H}P(t)|\theta(t)|\dd t ,
+\]
+where it suffices to integrate until the stop, using
+$\partial_t A=N\theta A$. The same argument bounds
+$A(t_q)^{3/2}$ by a constant times the variation of
+$A^{3/2}$ on this interval. Integrating first in $t_q$
+costs $C H$ by \eqref{theta} and the variation bound
+following it. On the remaining part $P(t)\ge cP(t_q)$
+until the stop. By Cauchy--Schwarz
+\[
+      P(t_q)\le C H\int_{|t-t_q|\le C_1H}
+                              G(t)^2 P(t)\dd t
+\]
+using just the stopped interval. Integration now costs
+$C H^2$ by \eqref{GP}. H\"older on the portions with
+the $3/2$ moment gives \eqref{smallset}, and the first
+moment estimates give \eqref{mass}.
+
+For \eqref{second} work on a forward ray with all the
+selected times of class $H$. On their time neighbourhood
+of radius $2H$, $|\theta|\le C/H$ by concavity of
+$\sqrt A$ and the available pre-cut lengths in both
+directions, with comparable energies. Multiply the last
+equation in \eqref{P} by $P$ and a nonnegative time
+cutoff equal to one on these times, supported in this
+neighbourhood with derivative bounded by $C/H$.
+For example one can use a Lipschitz cutoff of the distance
+to the selected times. Integrating by parts costs at most
+\[
+      \frac C H\int \big(P|\theta|+|\partial_t P|+GP\big)\dd t .
+\]
+All cutoffs are interior to the regular segment. The
+right side is independent of the selection, so one may
+also apply the argument first on compact subsets of the
+selected times. Equations \eqref{GP}, \eqref{theta} and
+\eqref{two} prove \eqref{second}.
+
+\subsection{An interior estimate and two observation scales}
+
+For a free pole $p$ and direction, let $Y$ be the screen
+Jacobi matrix on its past ray with initial data $0,I$
+in parallel coordinates and initial energy one. At time
+drop $8h$ write
+\[
+    D_h=1-\det Y/\lambda^2
+\]
+where $\lambda$ is affine length at that drop. Set $D_h=1$
+at or beyond the first conjugate point. No cut restriction
+is required in this definition. We use the interior estimate
+\begin{equation}\label{D}
+  0\le D_h\le1,\qquad
+ \int_{\{c_2h\le d(p)\le C_2\}}D_h\dd p\dd\omega\le C h^2 ,
+\end{equation}
+for fixed $c_2>0$ and bounded $C_2$, in the enlarged patch.
+The smallness of the original patch can depend on $c_2$.
+This is the averaged cone area estimate
+\cite[Sections 2--4]{Tidal}. To recall its localization,
+use balls of radius $\epsilon h$ with separated centres
+and slightly enlarged backward solid cones of height $8h$.
+Their enlargements stay in the interior since depth loss
+on the solid cones is at most
+$8h((1+\ep)^2-1)$ before enlargement. Take $\ep,\epsilon$
+small with respect to $c_2$. The enlargements have bounded
+overlap in spacetime. In units of $h$ subtract the mean
+constant metric on each enlarged set and apply Poincar\'e
+and the quadratic estimate of the cited paper. Restoring
+volume gives $C h^2$ times the derivative energy on the
+enlarged set, and summing gives \eqref{D} by \eqref{G}.
+The fixed factor $r^3$ multiplies both integrals.
+In the same free phase measure failure of
+$\int G\dd t\le\rho$ over an interval of length $C h$
+costs at most $C h^2$. Stop as in \eqref{smallbad},
+using one factor $h$ from Cauchy--Schwarz and another
+from integration in time.
+
+On $D_h\le1/2$ with the speed bound, put $Q=Y'Y^{-1}$
+and $\varsigma=Q-\tr(Q)I/2$, using affine derivatives.
+On the window of time drops from $h/8$ to $4h$,
+\begin{equation}\label{win}
+ |\tr Q|\le C/h,\qquad
+ \int|\varsigma|^2\dd\lambda\le C D_h/h,\qquad
+       \TT=-\varsigma'-(Q^2)^{\tf},
+       \qquad \int|(Q^2)^{\tf}|\dd\lambda\le C\sqrt{D_h}/h .
+\end{equation}
+Here the tidal matrix $\TT$ has convention
+$Y''+\TT Y=0$ and is trace free. Indeed
+$Z=\sqrt{\det Y}$ has $2Z''=-|\varsigma|^2 Z$, with
+initial slope one and $Z$ at least $1/\sqrt2$ times
+the final length at the final time. Both $Z$ and the
+remaining length are at least $ch$ on the window.
+Concavity and double integration give the first two
+bounds. The last two follow from trace-free Riccati
+and Cauchy--Schwarz.
+
+We claim that except for a set of free phases of small
+measure, at the selected time in class $H$,
+\begin{equation}\label{goodb}
+                b^+\le C(H^{-3/4}+H^{-7/8}).
+\end{equation}
+Use an extra independent variable $\xi_0$ uniform on
+$[1/4,1/2]$ and include it also in $m$ in this argument.
+All of \eqref{mass}--\eqref{smallset} hold with this
+product measure. The exceptional set will have measure
+at most $C H^{21/16}$ including $\xi_0$ and the bounded
+$s$ range. We give the details of the index comparison.
+
+Take the dyadic lengths $h=H,2H,\dots,h_*$ with $h_*$
+the largest at most $H^{3/4}$. Let $u$ denote the time
+drop from $q$. At $H$ start the past ray from the pole on
+the same geodesic at time $t_q+\xi_0 H$. At every larger
+$h$ start from the pole at $t_q-h/4$. Require the stopped
+speed bounds from $q$ through the portions used, including
+through drop $8h$ from the new pole. At the first scale
+the future portion required exists on the selected class.
+For the pastward poles, staying in the enlarged cap through
+drop $h/4$ gives depth at least $c h$ by \eqref{dist}
+and its consequence. At the first pole use $d(q)\ge a_0 H$.
+Thus \eqref{D} applies with a fixed $c_2>0$.
+At each scale require
+\[
+             D_h\le h^{1/4}
+\]
+at that pole. The cost of all failures is at most
+$C\sum_{h=H}^{h_*}h^{7/4}\le C H^{21/16}$ in the indicated
+dyadic sum. This follows from \eqref{D} and the stopped
+speed bounds, since for each fixed $\xi_0$ the polar
+flow to the new pole has bounded distortion on these
+portions. We work with the maximum length sufficiently
+small that $h^{1/4}\le1/2$ throughout.
+
+At the first scale require in addition
+\[
+                  |\varsigma(q)|\le H^{-7/8}.
+\]
+On the preceding good set the integral of
+$|\varsigma(q)|^2$ over the free phases and $\xi_0$ is
+bounded by a constant. Change first to the future pole
+and then integrate in $\xi_0$. For each pole this samples
+the shear at time drop $\xi_0 H$, costing at most
+$C D_H/H^2$ by \eqref{win}. If only some $\xi_0$ are
+retained, the bound still follows from the full window
+for that pole. Now use \eqref{D}. Thus the additional
+failure costs at most $C H^{7/4}$.
+
+Choose a smooth $\eta_1$ equal to one up to one and zero
+from two onwards, $0\le\eta_1\le1$, and set
+$\eta_h^*(u)=\eta_1(u/h)$. On the ray from $q$ back to
+$z$, now using the affine parameter with energy one at
+$q$, the index test for a parallel unit screen vector
+$X$ gives
+\begin{equation}\label{index}
+ \ip{\cB X}X
+   \le\int |(\eta_{h_*}^*)'|^2\dd\lambda
+       -\int(\eta_{h_*}^*)^2 \ip{\TT X}X\dd\lambda .
+\end{equation}
+The test vanishes before $z$ is reached. The Jacobi
+field with these screen values at the ends minimizes
+the index form before cut. Integration by parts for that
+field gives the forward optical matrix at $q$. This also
+follows by completing the square with the forward Riccati
+matrix, first away from its vertex and then taking
+the vertex limit.
+
+The first term is bounded by $C/h_*$. Split the second
+weight into $(\eta_H^*)^2$ and successive differences
+$(\eta_h^*)^2-(\eta_{h/2}^*)^2$. The first is on the
+window from the future pole and can be nonzero at $q$.
+Every other one lies on $h/2\le u\le 2h$ inside the
+window from its own pole and vanishes at both ends.
+Their affine derivatives are bounded by $C/h$ at
+their respective scales. Changes of affine normalization
+are uniformly bounded in both directions by the speed
+tests. Integrate by parts with \eqref{win}. Each term
+costs at most $C\sqrt{D_h}/h$, plus the one endpoint
+term bounded by $C H^{-7/8}$. Summing proves \eqref{goodb}.
+
+By \eqref{mass} the good integral on class $H$ is at
+most $C H^{1/8}$. On the exceptional set $D$ use
+\eqref{smallset} and \eqref{second}. Its cost is at most
+\[
+        C H^{-1/2}(H^2+H^{2/3}H^{7/16})^{1/2}
+                                     \le C H^{5/96}.
+\]
+The integrand $J b^+$ is independent of the extra
+variable. Summation over $H\le\delta/a_0$ proves
+Theorem~\ref{optical}.\hfill$\square$
+
+\section{An angular current on retarded times}
+
+For fixed spatial source $x$ on the indicated annulus
+use the retarded time $u_x$ above. At regular pairs
+\[
+              K_x=-\nabla u_x=e L,\qquad
+                       e=E(t_q)/(N(z)+\ip{B(z)}{\omega_z}_a).
+\]
+Indeed the forward tangent at $z$ of energy one has pairing
+$-(N(z)+\ip{B(z)}{\omega_z}_a)$ with $\partial_t$ in our
+past sky convention there. The formula follows by first
+variation of the null segment. In particular $e\asymp b_s$.
+The eikonal identity gives $\nabla_{K_x}K_x=0$, and the
+screen restriction of $\nabla K_x$ is $e\cB$.
+
+For clarity, $u_x$ is locally semiconvex on compact interior
+parts of this annulus. Its maximizing segments lie in
+smooth compact sets there by the compact past property
+and the speed bound. One construction of smooth lower
+supports is to deform a maximizing null path near a given
+pair. Parametrize the spatial path by time, vary it by a
+smooth interpolation vanishing at $x$ and realizing the
+requested final displacement, and solve the future null
+speed equation for its time variable backwards from the
+requested final time. The spatial speeds of the given
+paths are bounded above and away from zero. On interior
+compact families the ordinary differential equations give
+uniform second derivative bounds in the displacements.
+The new paths are admissible, giving the lower supports.
+Continuous dependence also gives continuity of retarded
+time, using compactness for the upper bound. Differentiability
+forces uniqueness since the final covector of each support
+is given by first variation. Conjugate images are negligible
+in spacetime for fixed $x$ by the area formula with
+source time, direction and traversal time as parameters.
+At a unique nonconjugate pair this same map is invertible
+locally since source time has nonzero pairing with the
+ray. Compactness excludes other maximizers nearby. These
+facts also show that first derivatives are locally bounded
+and the energies in all interior compact families at issue
+are bounded away from zero. Uniform bounds of this kind
+up to the roof are not used.
+
+\subsection{Construction and jumps}
+
+Let $\omega_*$ be a reference direction in a smaller
+cap. It may depend smoothly on $(q,x)$ with $q$ derivative
+bounded by $C(1+G)$. For a fixed small angular tolerance
+take a smooth nonnegative function $\chi(\omega)$ on
+the sky, zero near $\omega_*$ and one outside that
+tolerance, with transition inside the cap of
+Theorem~\ref{optical}. Use smooth functions of squared
+chord distance. Take $\psi$ between zero and one, zero
+on a smaller neighbourhood of $\omega_*$ and one on
+the support of $\chi$ and its derivatives. Derivatives
+on the sky will be denoted by $D$ using the round metric.
+
+For a fixed scalar $0\le j\le1$ at the point define
+\begin{align}
+ X_0&=\chi T-D\chi+M_0\psi L,\qquad
+ X_1=M_1 \beta(e)L,\qquad X=jX_0+X_1.                 \label{current}
+\end{align}
+Here $D\chi$ is a spatial tangent to the unit sphere.
+Take $\beta$ smooth, nonnegative, one up to $e=1/4$,
+zero on $[1/2,2]$ and equal to $e$ from $4$ on.
+The constants will be sufficiently large, depending
+only on the angular tolerance and cutoffs. The metric
+is close enough to $\eta$ that the limiting straight-ray
+energy for the retarded time is in the interior of
+$[1/2,2]$.
+
+Both $X_0$ and $X_1$ are future causal or zero. In fact
+$|D\chi|^2\le C\chi$ by smooth nonnegativity, so
+\[
+          g(X_0,X_0)=-\chi^2-2M_0\psi\chi+|D\chi|^2\le0 .
+\]
+Where $\chi=1$ on the exterior of the tolerance region,
+$X_0=T+M_0 L$. It therefore detects all directions in
+that region on every upper spacelike graph, even those
+making arbitrarily small incidence with the graph.
+
+The jump inequality at a common point, for arbitrary
+$K_i=e_i(T+\omega_i)$ with $e_i>0$ and the same $j$,
+is
+\begin{equation}\label{jump}
+              g(X(K_1)-X(K_2),K_1-K_2)\ge0 .
+\end{equation}
+To see this, write
+\[
+        Z_i=j M_0\psi_i+M_1\beta(e_i),\qquad
+                           d_{12}=1-\omega_1\cdot\omega_2 .
+\]
+The left side is the sum over $(i,k)=(1,2),(2,1)$ of
+\[
+       e_i\big[j(-\chi_i+\chi_k+D\chi_k\cdot\omega_i)
+                                      + Z_k d_{12}\big].
+\]
+The absolute value of the parenthesis involving $\chi$
+is at most $C d_{12}$ by Taylor's theorem, and both such
+terms vanish unless some $\psi_k=1$. Choose one such $k$.
+The term $e_i Z_k$ dominates $Cj e_i$ for $i\ne k$ by
+$M_0$. To dominate also $Cj e_k$, if $e_i\le1/4$ use
+$e_k Z_i$ and $M_1$. If $e_i>1/4$ and $e_k\ge4$, use
+$e_i M_1 e_k$. Otherwise $e_k\le16 e_i$ and increasing
+$M_0$ suffices. This proves \eqref{jump}, including the
+collinear case. Angular compensation alone with a zero
+current at the reference direction would leave an
+uncontrolled energy ratio in this argument.
+
+\subsection{Divergence}
+
+Let $j$ now be locally Lipschitz in $q$. In the smooth
+interior the distributional inequality is
+\begin{align}
+ \Div_g X\ \le\ C\bigg[1+G+|\partial j|
+   +\frac{1+e}{\ell_s}
+   +j\mathbf1_{\{\text{angular transition}\}} b^+\bigg] .
+                                                        \label{div}
+\end{align}
+The transition here can include a slightly larger closed
+sky annulus in the cap. At regular points, first hold
+the frame, reference and $j$ fixed. The variation of
+$X$ with $K_x$ along its null shell obeys
+$g(L,\delta X)=0$. Indeed $g(L,X)=-j\chi$ and
+$g(\delta L,X)=-j D\chi\cdot\delta\omega$.
+The radial variation of $X$ is along $L$. Thus only
+the screen part of $\nabla K_x$ contributes to the
+divergence from varying $K_x$. More explicitly the
+symmetric covariant derivative with both indices lowered
+annihilates $L$ and is a sum of tensor products of the
+covectors of $L$ and two orthonormal screen vectors.
+Any term with an $L$ vanishes in this contraction.
+Differentiation in the screen gives
+\[
+       \big[(jM_0\psi+M_1\beta(e))I-jD^2\chi\big]:\cB .
+\]
+The angular matrix $M_0\psi I-D^2\chi$ is positive
+semidefinite. Its contribution is bounded by $C b^+$
+in transition, and elsewhere it is scalar, so the
+trace in \eqref{P} suffices. For the energy term one
+uses that trace everywhere. The remaining derivatives
+of frame and cutoffs for $X_0$ cost $C(1+G+|\partial j|)$.
+For $X_1$ the frame derivative is bounded by $C G$
+at bounded $e$, since $|\nabla e|$ with $K_x$ covariantly
+fixed is at most $C e G$. At high $e$ this term is
+absent as $X_1=M_1 K_x$. There is no product $eG$
+with unbounded $e$ in \eqref{div}.
+
+For the singular terms use the BV chain rule
+\cite{AFP} on interior compact sets. The singular
+Hessian of a locally semiconvex function is positive
+semidefinite. Off jumps its contraction with the precise
+$K_x$ vanishes by differentiating the eikonal identity.
+The screen argument therefore applies to a negative
+semidefinite screen part for the lowered derivative of
+$K_x$, giving nonpositive singular divergence. At jumps
+the singular Hessian is a nonnegative multiple of the
+tensor square of the covector difference. With
+$K_x=-\nabla u_x$, the divergence jump has the sign
+opposite to \eqref{jump}. This finishes \eqref{div}.
+
+\section{Direction on the late sections}
+
+For $x$ in the chosen annulus put $\omega_*=\omega_*(q,x)$,
+$s_*=s_*(q,x)>0$ for the unique frozen values determined
+by
+\begin{equation}\label{frozen}
+                y_q-x=s_* v(q,\omega_*) .
+\end{equation}
+The velocity ellipsoid contains the origin strictly
+in its interior. These functions are smooth with bounded
+derivatives in the difference and the metric coefficients.
+Narrower and wider frozen cone inclusions give
+$s=s_*+o(1)$ uniformly. The inner comparison paths stay
+inside by the compact past property. Take cutoffs on a
+smaller family of these differences for which $\omega_*$
+lies in the specified smaller cap. They can be chosen
+as fixed smooth functions of $y_q-x$ alone on shrinking
+the original patch and leaving angular margins.
+
+Use lower achronal Lipschitz graphs $t=F_i(y)<f(y)$
+converging locally uniformly to $f$, spacelike almost
+everywhere. A first choice is to take high levels of a
+smooth Cauchy temporal function on $M$. Each vertical
+escapes and therefore reaches all sufficiently high
+levels. Uniform convergence follows by compactness and
+monotonicity. We also allow a local modification specified
+in the counting argument. Write $q_i=(F_i(y),y)$. Our goal is the estimate
+for each fixed small angular tolerance $\alpha>0$
+\begin{equation}\label{angle}
+ \lim_{r\downarrow0}\limsup_{i\to\infty}
+ \int_{y\in K}\int_{y-x\in D}
+       \mathbf1_{\{|\omega(q_i,x)-\omega_*(q_i,x)|\ge\alpha\}}
+                                          \dd x\,r^3\dd y=0 ,
+\end{equation}
+where $D$ is a compact subset with a margin of the indicated
+differences. Here $\omega(q_i,x)$ is the final direction
+of the regular segment from the source. For almost every
+pair at a fixed $i$ the regularity follows by fixing $q_i$
+in \eqref{dx} and applying Fubini. In particular the
+interior traces at those pairs are the smooth values.
+
+Take a common smooth nonnegative difference cutoff
+supported in the allowed family and one on $D$.
+Use also a cutoff in the original label patch equal
+to one near $K$, and a Lipschitz cutoff in $d/\delta$
+equal to one for $0<d\le\delta/2$ and zero for
+$d\ge\delta$. For the angular part only take
+\[
+       j=\zeta\left(\frac{\operatorname{dist}(y_q,K)}
+                                     {\kappa d(q)}\right)
+\]
+with $\zeta$ smooth between zero and one, one up to
+$1/2$ and zero from one. The derivative satisfies
+\begin{equation}\label{lateral}
+       \int_{0<d\le\delta}|\partial j|\dd q=o(1).
+\end{equation}
+Indeed it is at most $C/d$ supported at distances
+from $K$ between $\kappa d/2$ and $\kappa d$.
+Integration in depth is bounded by a constant at each
+label. The contributing original labels lie outside the
+compact set $K$ within distance $\kappa r\delta$ of it,
+of measure tending to zero. No rate of approximation
+by labels of uniform differentiability is required.
+It is important that the energy current $X_1$ is not
+multiplied by $j$.
+
+Integrate \eqref{div} below $F_i$, with the common
+cutoffs, and then in $x$. For fixed $r,i$ the upper
+surface is in the smooth region on the compact support.
+The divergence theorem for BV fields there gives the
+upper flux with density
+\[
+       \sqrt{|\det g(q_i)|}\,(\dd t-\dd F_i)(X)\,r^3\dd y .
+\]
+All the terms used for estimates on the right are
+uniform in $i$. To detail the bounds, on the fixed
+support of the difference cutoff we have
+\begin{equation}\label{smallX}
+           \int_{0<d<1}\int |X|\dd x\dd q=o(1).
+\end{equation}
+Choose $\rho$ in \eqref{smallbad} small depending on
+the tolerance. On good segments $\omega$ is within
+$C(\rho+o(1))$ of $\omega_*$ by \eqref{speed} and
+\eqref{frozen}. Also $e$ is in the zero interval for
+$\beta$. Thus $X=0$ there. On the remainder use
+$|X|\le C(1+b_s)$ and \eqref{dx}, \eqref{smallbad}.
+Consequently the derivatives of all common cutoffs cost
+$o_\delta(1)$, since their bounds are independent of
+$G$ and at most $C(1+\delta^{-1})$.
+
+The first three terms on the right of \eqref{div}
+cost $C\delta+o(1)$ by \eqref{G} and \eqref{lateral}.
+The ratio term has the same bound. To see this, use
+\eqref{dx} and
+\[
+              J(1+e)/\ell_s\le C\ell_s(1+b_s).
+\]
+On the good part the right side is bounded, and on
+the bad part use \eqref{smallbad} and Young's inequality.
+The transition term costs $C\delta^{5/96}$ by
+\eqref{dx} and Theorem~\ref{optical}.
+
+For large $i$ at fixed $r,\delta$, the common depth
+cutoff is one on $F_i$ in the indicated patch and
+$j=1$ there for $y\in K$. All upper flux is nonnegative.
+Where the angular tolerance is exceeded $X_0=T+M_0 L$
+by the choice of $\chi$. The flux density without
+the volume factor is at least a fixed positive constant
+there since $\dd t-\dd F_i$ is future-positive causal
+with time component one. These bounds give \eqref{angle}
+on taking first the upper limit in $i$, then the limit
+in $r$ and finally sending $\delta$ to zero.
+
+\section{Counting lost rays}
+
+At each $q_i$ call a direction missing if the backward
+ray is cut in the strip by time drop one, in the rescaled
+units. We count directions in a smaller cap, keeping
+the margins already specified. Take a nonnegative smooth
+test $\Phi(\omega,s)$ compact in this cap and $2<s<3$,
+positive on the directions to be counted over a common
+interval. Use $D$ in \eqref{angle} large enough for
+the frozen differences on its support, with a margin.
+By that estimate, uniform continuity and $s=s_*+o(1)$,
+\[
+ \int_{K}\int_{y-x\in D}\Phi(\omega,s)\dd x\, r^3\dd y
+ =
+ \int_{K}\int_{y-x\in D}\Phi(\omega_*,s_*)\dd x\, r^3\dd y
+      +o(1)
+\]
+in the successive limits of \eqref{angle}. One can use
+arbitrarily small fixed tolerances first. For the frozen
+map \eqref{frozen} the exact Jacobian on the right is
+\[
+      s_*^2\, C(q_i,\omega_*)\dd\omega_*\dd s_*,
+ \qquad C(q,\omega)=
+       \frac{N(q)^2\big(N(q)-\ip{B(q)}{\omega}_a\big)}
+                                  {\sqrt{\det a(q)}}.
+\]
+Here the spatial representative of the future $\omega$
+is used. This coefficient is bounded above and below
+by positive constants.
+
+For the left side use the actual pre-cut projection
+\eqref{dx}. The contributing area from phases with
+$\int_0^s G\dd t>\rho$ and $y\in K$ in the tested
+directions is $o(1)$ for each fixed $\rho>0$, uniformly
+in large $i$, as we now verify. This is a statement on
+the late graphs rather than in free pole volume.
+
+At these labels \eqref{trans} need not hold for $D F_i$.
+We first show that the labels with small incidence in
+the tested cap can be discarded at arbitrarily small
+cost. At labels where $\dd t-\dd f$ is null, the slopes
+$D F_i$ converge in measure to $D f$ on that measurable
+set. Indeed $D F_i$ are uniformly bounded and converge
+weak star by uniform convergence. The condition
+\[
+    -g_{q_i}^{-1}(\dd t-\dd F_i,\dd t-\dd F_i)\ge0
+\]
+places them in a strictly convex ellipsoid, varying
+uniformly to the limiting one. The quadratic part in
+the spatial slopes is uniformly negative definite
+since $\partial_t$ is timelike. Expand at $D f$ on
+the null set and integrate. The constant term tends
+to zero and the linear term tends to zero by weak star
+convergence, giving strong $L^2$ there. On this portion
+the discarded labels have vanishing measure as $i$
+increases. Their total contribution is bounded by
+a constant times their measure by \eqref{areab}.
+
+Treat the spacelike portion separately by further countable
+localization, taking $K$ with a uniform gap to null and
+in a sufficiently small original patch. In normalized
+coordinates we can arrange
+\[
+           |f(y)-f(k)|\le L_0 |y-k|
+             \quad(k\in K,\ y\text{ in the patch})
+\]
+in original units, with $L_0<L_1<1$ such that all graphs
+of slope at most $L_1$ are strictly spacelike for the
+whole patch. This follows from uniform differentiability
+and small variation of the metric. Use a high Cauchy
+graph $F_i^0$ as above and set, still in original units,
+\[
+   F_i(y)=\max\big\{ F_i^0(y),\
+           \sup_{k\in K}(f(k)-\epsilon_i-L_1|y-k|)\big\},
+   \qquad
+   0<\epsilon_i<\min_K(f-F_i^0),\quad\epsilon_i\to0 .
+\]
+These are lower Lipschitz graphs converging uniformly,
+and $F_i=f-\epsilon_i$ on $K$. The second function
+lies below $f-\epsilon_i$ or equals it and is strictly
+spacelike by its Lipschitz bound. The maximum is achronal
+in the patch since the subgraphs are past sets there
+and their union is a past set. It is spacelike almost
+everywhere. The derivatives on $K$ agree with $D f$
+almost everywhere by the density theorem. This gives
+the desired incidence there as well. In all cases work
+inside this patch with margins for the traversals.
+
+For the retained labels the graph weight
+$h_i=1-D F_i\cdot v(q_i,\omega)$ is bounded below in
+the tested directions. The graph version of polar
+flow at drop $u$ is
+\[
+    \sqrt{\det a(q_u)}\, r^3\dd t_u\dd y_u\dd\omega_u
+        =\sqrt{\det a(q_i)}\,h_i b_u^3\,
+                                  r^3\dd y\dd\omega\dd u .
+\]
+Here the left side uses the current position and
+direction, and $b_u$ is the reciprocal energy starting
+at energy one on the graph. This is the polar identity
+with the initial flux factor, by the area formula as
+in \cite[Section 2]{Cuts}. There are no repeated transverse
+hits by achronality. Null geodesics meeting nondifferentiable
+or nontransverse points on a fixed graph have zero
+initial flux by the same area formula.
+
+Stop at the threshold $\rho$. By Cauchy--Schwarz and
+this identity the $r^3\dd y\dd\omega$ measure of stops
+before the fixed time bound on the retained set is
+at most $C_\rho\int G^2\dd q=o(1)$. Also the integral
+of $b_u^3$ there over all drops up to this bound is
+bounded, by the graph identity without any stop.
+Jensen gives a uniform integral of $\ell_s^3$ on the
+retained set over the fixed time range. Since
+$J\le\ell_s^2$, H\"older proves the asserted area
+bound on the stopped phases.
+
+On the unstopped phases \eqref{dx} is bounded above
+as a density by
+\[
+      s^2 C(q_i,\omega)+O(\rho+o(1))
+\]
+by $J\le\ell_s^2$ and \eqref{speed}. Missing directions
+contribute zero there, by killing at cut. Thus comparison
+with the frozen integral and then letting $\rho\downarrow0$
+give
+\begin{equation}\label{miss}
+  \lim_{r\downarrow0}\limsup_{i\to\infty}
+     \int_{K}\int_{\text{tested directions}}
+            \mathbf1_{\{\text{missing}\}}\dd\omega\, r^3\dd y=0
+\end{equation}
+on every smaller closed cap with a positive test as
+above. No lower bound for incidence at angles outside
+the tested cap was used.
+
+\subsection{Passage to the actual geodesics}
+
+Return to original units. Consider regular arrivals
+with limiting label in $K$, direction in the interior
+of the tested cap and normal energy in a fixed compact
+subinterval of $(0,\infty)$. Their final portions meet
+all sufficiently late graphs. A fixed point on a tail
+is eventually below these graphs, and the limiting
+endpoint is above each one. Hits approach the endpoint
+by uniform convergence on compact label patches, since
+each fixed compact interior tail segment has positive
+gap to $f$. Choose the tail inside the patch. Directions
+and energies at late hits stay in the tested ranges,
+allowing slightly enlarged compact energy bounds.
+If the hit labels are outside $K$, they eventually lie
+in every fixed open neighbourhood of $K$. The initial
+phase volume of hits in that neighbourhood minus $K$
+is bounded by a constant times its original label
+volume outside $K$, by the graph flux formula
+$h_i\dd y\dd p$ on bounded momenta. This upper bound
+uses the area formula also if the projection back to
+seeds is many-to-one.
+
+If an arrival has no last achronal interval then,
+for every sufficiently small $r$, there is a timelike
+related pair on its tail within original time distance
+$r/2$ from the endpoint. Any such connecting curve
+in the strip stays in the working patch by bounded
+speed when the endpoints are late enough. Every
+sufficiently late hit is then missing by time drop $r$
+in original units, by concatenation with a segment
+following the pair. The initial phase volume of these
+hits with labels in $K$ is bounded by a constant times
+the integral in \eqref{miss}, again by the graph flux.
+Apply Fatou first in $i$, then use \eqref{miss} and
+shrink the neighbourhood of $K$. The resulting volume
+of such arrivals is zero. One may take a sequence of
+$r$ tending to zero and countably many graphs. Finally
+exhaust the transverse arrivals by the compact label
+sets, caps and energy ranges above. The stated endpoint
+formula excludes the remaining null sets. This proves
+Theorem~\ref{main}.\hfill$\square$
+
+\section{Scope}
+
+The proof is local to the original smooth side. No
+equation or regularity of the exit besides the weak
+box hypotheses is used, and no choice of graph
+generators or their affine parameters is needed.
+In particular it also applies where access to distant
+initial ends fails. Together with the timelike result
+of \cite{Timelike} and the parallel curvature test
+of \cite{Tidal}, it gives necessary conditions on both
+shells for every weak exit in the all-order vacuum
+censorship problem. It does not prove that generic
+asymptotically flat data violate these conditions.
+For instance, smooth extendible regions can have all
+the terminal properties proved here.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{AFP} L. Ambrosio, N. Fusco and D. Pallara,
+\emph{Functions of Bounded Variation and Free
+Discontinuity Problems}, Oxford University Press,
+2000, Theorems 3.87 and 3.96.
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Sections 2 and 7}.
+\bibitem{Tidal} \emph{Tidal forces at a continuous exit with
+square-integrable connection}, companion
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/tidal.tex}{research draft},
+Sections 2--4.
+\bibitem{Cuts} \emph{Terminal segments without cuts at a weak exit},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/35466d557b4666206faa6523cfd128f9b25b3c74/Research/ClockComparison/cuts.tex}{research draft}.
+\bibitem{Access} \emph{The terminal past and lifted escape at a weak exit},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/015e1414d9aaef06776ce093c5e5e70abf9f5563/Research/ClockComparison/access.tex}{research draft}.
+\bibitem{Timelike} \emph{Final maximizing intervals at every weak vacuum exit},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/ed929bf146e9458ed81f8fc99352b59c2f3f6652/Research/ClockComparison/timelike.tex}{research draft}.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
