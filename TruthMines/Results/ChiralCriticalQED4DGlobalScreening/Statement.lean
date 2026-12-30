@@ -68,11 +68,14 @@ Problems `OQP QF3`:
    spectral domination** `0 ≤ Ŝ^∞_R(q; ω) ≤ ⟨ω, P_Max(q) ω⟩ + o_R(1)` at each fixed nonzero lattice
    4-momentum `0 < |q̂|²`, and — across the subcritical massive Wilson domain `|κ_n| ≤ κ_max < 1 / 8`
    and all positive-mass staggered domains `0 < m_min ≤ m_{0,n}` on arbitrary anisotropic tori —
-   **global two-sided `ℤ⁴` free-Maxwell covariance comparison and fixed-nonzero-momentum Fejér
-   lower bounds** `HasTwoSidedInfraredPlaquetteEquivalence S_inf (1 + c_F e_max²)⁻¹`, yielding a
-   momentum-uniform lower bound on the iterated infrared `liminf` (`R → ∞`, then `q → 0` with
-   `0 < |q̂|²`) of symbol-normalized transverse plaquette susceptibilities without assuming existence
-   of a scalar photon-pole residue limit), and full non-linear
+   **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér
+   lower bounds, and quantitative Dyson–Schwinger–Stein Fourier/Laplace generating-functional
+   Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf (1 + c_F e_max²)⁻¹`
+   with Frobenius–Parseval constants `c_W = O(κ_max² (1 - 8 κ_max)⁻⁴)` and
+   `c_stag = 24 (m_min + 8)² m_min⁻⁴ Nf = O(m_min⁻²)` as `m_min → +∞`, yielding a momentum-uniform
+   lower bound on the iterated infrared `liminf` without assuming a scalar photon-pole residue limit
+   and forcing exact Gaussian free-Maxwell generating functionals across weak-charge `e_{0,n} → 0⁺`
+   and Appelquist–Carazzone heavy-fermion `κ_n → 0` / `m_{0,n} → +∞` limits), and full non-linear
    four-axis Osterwalder–Schrader link-reflection positivity on `ℤ⁴`.
 -/
 
@@ -273,12 +276,13 @@ strictly positive lower bound on the `ℤ⁴` Maxwell energy ratio `(1 / 6) ∑_
 def wilsonInfiniteVolumeMaxwellLowerBound (Nf : ℕ) : ℝ :=
   Real.exp (-1 - ((16 * Real.log 18) / 3 : ℝ) * (Nf : ℝ))
 
-/-- Explicit closed-form massive vacuum-polarization upper constant `c_W(Nf, κ_max)` for
-`2 Nf`-flavor Wilson lattice QED in the subcritical massive regime `0 ≤ κ_max < 1 / 8` (vanishing at
-`κ_max = 0`), governing the global two-sided `ℤ⁴` plaquette covariance comparison and
-fixed-nonzero-momentum Fejér lower bound `(1 + c_W(Nf, κ_max) e_max²)⁻¹`. -/
+/-- Explicit closed-form massive vacuum-polarization upper constant
+`c_W(Nf, κ_max) = O(κ_max² (1 - 8 κ_max)⁻⁴)` for `2 Nf`-flavor Wilson lattice QED in the
+subcritical massive regime `0 ≤ κ_max < 1 / 8` (vanishing quadratically at `κ_max = 0`), obtained
+via 4-line Pythagorean Combes–Thomas column-Frobenius Parseval and Bernoulli domination and
+governing the global two-sided `ℤ⁴` plaquette covariance and generating-functional bounds. -/
 def wilsonInfraredVacuumPolarizationConst (Nf : ℕ) (κ_max : ℝ) : ℝ :=
-  (768 * (8 * κ_max) * (1 + 8 * κ_max) ^ 4 / (1 - 8 * κ_max) ^ 8) * (Nf : ℝ)
+  (96 * (8 * κ_max) ^ 2 * (1 + 8 * κ_max) ^ 2 / (1 - 8 * κ_max) ^ 4) * (Nf : ℝ)
 
 /-- Kogut–Susskind staggered Dirac sign `η_μ(x) = (-1)^{∑_{ν < μ} x_ν}`
 (Salmhofer–Seiler, Commun. Math. Phys. **139** (1991), 395–431, Section 2; Schierholz
@@ -376,21 +380,14 @@ ratio `(1 / 6) ∑_{μ,ν} S^∞_{μν,μν}(0)` for `Nf`-species staggered latt
 def staggeredInfiniteVolumeMaxwellLowerBound (Nf : ℕ) : ℝ :=
   Real.exp (-1 - ((4 * Real.log 2) / 3 : ℝ) * (Nf : ℝ))
 
-/-- Explicit rational periodic-tent Combes–Thomas spatial decay rate
-`ρ_CT(m_min) = 8 / (m_min + 8) ∈ (0, 1)` for `Nf`-species massive staggered lattice QED
-(`m_min > 0`), matching the physical Compton scale `1 - ρ_CT = O(m_min)`. -/
-def staggeredPeriodicTentDecayBase (m_min : ℝ) : ℝ :=
-  8 / (m_min + 8)
-
-/-- Explicit closed-form massive vacuum-polarization upper constant `c_stag(Nf, m_min) = O(m_min⁻⁸)`
-for `Nf`-species staggered lattice QED (`m_min > 0`), obtained from finite-dimensional periodic-tent
-Combes–Thomas similarity `W_γ = diag((1 + m₀ / 8)^{d(u, v)})` and governing the global two-sided
-`ℤ⁴` plaquette covariance comparison and fixed-nonzero-momentum Fejér lower bound
-`(1 + c_stag(Nf, m_min) e_max²)⁻¹`. -/
+/-- Explicit closed-form massive vacuum-polarization upper constant
+`c_stag(Nf, m_min) = 24 (m_min + 8)² m_min⁻⁴ Nf` for `Nf`-species staggered lattice QED
+(`m_min > 0`, scaling as `O(m_min⁻⁴)` for small mass and vanishing as `O(m_min⁻²) → 0` in the
+Appelquist–Carazzone heavy-fermion limit `m_min → +∞`), obtained from periodic-tent Combes–Thomas
+column-Frobenius Parseval and Bernoulli domination and governing the global two-sided `ℤ⁴`
+plaquette covariance and generating-functional bounds. -/
 def staggeredInfraredVacuumPolarizationConst (Nf : ℕ) (m_min : ℝ) : ℝ :=
-  let ρ := staggeredPeriodicTentDecayBase m_min
-  (768 * ((m_min + 8) / (4 * m_min)) ^ 2 *
-    (ρ * (1 + ρ) ^ 4 / (1 - ρ) ^ 6)) * (Nf : ℝ)
+  (24 * (m_min + 8) ^ 2 / m_min ^ 4) * (Nf : ℝ)
 
 /-- Full 4D Fourier character `exp(-2π i ∑_{μ : Fin 4} q_μ x_μ / L_μ)` on `Site4D L`. -/
 def fullMomentumPhase {L : Fin 4 → ℕ} (q : Fin 4 → ℤ) (x : Site4D L) : ℂ :=
@@ -600,8 +597,11 @@ with its translation-invariant two-point Schwinger kernel `S_inf` satisfying:
   `0 ≤ fejerMomentumPlaquetteZ4 S_inf R q ω ≤ freeMaxwellSymbolZ4 q ω + o_R(1)` at each fixed
   nonzero lattice 4-momentum `0 < brillouinMomentumSq q`, and (unconditionally on arbitrary
   anisotropic torus sequences under massive subcritical/positive-mass hypotheses `z3_ir_valid`)
-  **global two-sided `ℤ⁴` free-Maxwell covariance comparison and fixed-nonzero-momentum Fejér
-  lower bounds** `HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir`;
+  **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér lower
+  bounds, and quantitative Dyson–Schwinger–Stein characteristic & Laplace generating-functional
+  Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir`, forcing exact
+  Gaussian free-Maxwell generating functionals across weak-charge `e_{0,n} → 0⁺` and
+  Appelquist–Carazzone heavy-fermion `κ_n → 0` / `m_{0,n} → +∞` limits);
 - full non-linear four-axis Osterwalder–Schrader link-reflection positivity on `ℤ⁴`. -/
 def IsInfiniteVolumePlaquetteMeasureLimit (L : ℕ → Fin 4 → ℕ) (e₀ : ℕ → ℝ) (z3_min : ℝ)
     (z3_ir_valid : ℝ → Prop)
@@ -682,7 +682,15 @@ def IsInfiniteVolumePlaquetteMeasureLimit (L : ℕ → Fin 4 → ℕ) (e₀ : �
       0 < brillouinMomentumSq q → 0 < ε →
       ∀ᶠ R in atTop, fejerMomentumPlaquetteZ4 S_inf R q ω ≤ freeMaxwellSymbolZ4 q ω + ε) ∧
     (∀ z3_ir : ℝ, z3_ir_valid z3_ir →
-      HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir) ∧
+      HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir ∧
+      ∀ (supp : Finset SiteZ4) (c : SiteZ4 → Fin 4 → Fin 4 → ℝ),
+        |(∫ F, Real.cos (plaquettePairingZ4 supp c F) ∂μ_inf) -
+            Real.exp (-(1 / 2 : ℝ) * freeMaxwellZ4QuadraticForm supp c)| ≤
+          Real.sqrt (((1 - z3_ir) / z3_ir) * freeMaxwellZ4QuadraticForm supp c) ∧
+        Real.exp ((1 / 2 : ℝ) * freeMaxwellZ4QuadraticForm supp c) -
+            Real.exp (freeMaxwellZ4QuadraticForm supp c) *
+              Real.sqrt (((1 - z3_ir) / z3_ir) * freeMaxwellZ4QuadraticForm supp c) ≤
+          ∫ F, Real.exp (plaquettePairingZ4 supp c F) ∂μ_inf) ∧
     (∀ (α : Fin 4) (supp : Finset SiteZ4) (Φ : PlaquetteConfigZ4 → ℂ),
       IsPositiveHalfCylinderZ4 α supp Φ →
       0 ≤ (∫ F, (star (Φ (reflectPlaquetteConfigZ4 α F)) * Φ F).re ∂μ_inf) ∧
