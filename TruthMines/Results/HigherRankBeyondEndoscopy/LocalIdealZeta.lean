@@ -4,6 +4,7 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonMarkovZeta
 public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-!
 # Analytic Evaluation of the All-Rank Local Averaged Reduced Ideal-Zeta Series
@@ -23,6 +24,8 @@ Deduces from the formal power-series identity `prod_mul_averagedReducedIdealSeri
 noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
@@ -221,49 +224,7 @@ theorem averagedLocalReducedIdealCoeff_zero {R : Type*}
     refine Finset.prod_eq_one fun r hr => ?_
     rw [Finset.mem_Icc] at hr
     rw [zero_pow (by omega), mul_zero, sub_zero]
-  rw [hr1, one_mul, qBinom_eq_sum_simplex]
-  let d₀ : Fin ((n - 1) + 1) → ℕ :=
-    fun i => if i = 0 then multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c}) else 0
-  have hd₀_mem : d₀ ∈ simplexFinset
-      (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1) := by
-    rw [mem_simplexFinset_iff]
-    rw [Finset.sum_eq_single (0 : Fin ((n - 1) + 1))]
-    · simp [d₀]
-    · intro i _ hi0
-      simp [d₀, hi0]
-    · intro hnot; exact (hnot (Finset.mem_univ _)).elim
-  rw [Finset.sum_eq_single d₀]
-  · have hexp0 : (∑ i : Fin ((n - 1) + 1), (i : ℕ) * d₀ i) = 0 := by
-      refine Finset.sum_eq_zero fun i _ => ?_
-      dsimp only [d₀]
-      split_ifs with hi
-      · subst hi; simp
-      · rw [mul_zero]
-    rw [hexp0, pow_zero]
-  · intro d hd hne_d
-    have hexp_pos : (∑ i : Fin ((n - 1) + 1), (i : ℕ) * d i) ≠ 0 := by
-      intro hsum0
-      rw [Finset.sum_eq_zero_iff] at hsum0
-      apply hne_d
-      funext i
-      by_cases hi0 : i = 0
-      · subst hi0
-        have hsum_d := (mem_simplexFinset_iff.mp hd)
-        have htail : ∀ j : Fin ((n - 1) + 1), j ≠ 0 → d j = 0 := by
-          intro j hj0
-          have hj_nat : (j : ℕ) ≠ 0 := fun h => hj0 (Fin.ext h)
-          have hmul0 := hsum0 j (Finset.mem_univ j)
-          exact (mul_eq_zero.mp hmul0).resolve_left hj_nat
-        rw [Finset.sum_eq_single (0 : Fin ((n - 1) + 1))] at hsum_d
-        · simpa [d₀] using hsum_d
-        · intro j _ hj0; exact htail j hj0
-        · intro hnot; exact (hnot (Finset.mem_univ _)).elim
-      · have hi_nat : (i : ℕ) ≠ 0 := fun h => hi0 (Fin.ext h)
-        have hmul0 := hsum0 i (Finset.mem_univ i)
-        have hdi0 : d i = 0 := (mul_eq_zero.mp hmul0).resolve_left hi_nat
-        simp [d₀, hi0, hdi0]
-    exact zero_pow hexp_pos
-  · intro hnot; exact (hnot hd₀_mem).elim
+  rw [hr1, one_mul, qBinom_eval_zero]
 
 theorem averagedLocalReducedIdealCoeff_unramified_props {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]

@@ -3,7 +3,6 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealDecomposition
-public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -18,6 +17,19 @@ namespace TruthMines.Results.HigherRankBeyondEndoscopy
 open Polynomial
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped BigOperators Classical Polynomial
+
+private lemma powerSeries_one_sub_C_mul_X_mul_mk (α : ℂ) (f : ℕ → ℂ) :
+    ((1 - PowerSeries.C α * PowerSeries.X : PowerSeries ℂ) * PowerSeries.mk f) =
+      PowerSeries.mk (fun k => match k with
+        | 0 => f 0
+        | e + 1 => f (e + 1) - α * f e) := by
+  ext k
+  cases k with
+  | zero =>
+    simp [sub_mul, PowerSeries.coeff_zero_eq_constantCoeff]
+  | succ e =>
+    rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
+      mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk]
 
 theorem monicDeg_eq_zero_iff_eq_top {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]

@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DedekindZet
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Meromorphic.NormalForm
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! Meromorphic continuation of the evaluated series, using the actual
 Dedekind-zeta continuation and class number residue. The finite factors
@@ -19,6 +20,8 @@ open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical Topology
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 variable {K : Type} [Field K] [NumberField K]
 

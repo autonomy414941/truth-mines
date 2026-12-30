@@ -5,6 +5,7 @@ public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.AbsoluteEulerT
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.KloostermanContinuation
 import Mathlib.Tactic.FieldSimp
 import TruthMines.Core.Analysis.FinsuppEuler
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! Unconditional double ideal series via the positive absolute local
 tails. Each finitely supported digit encodes the two independent ideal
@@ -18,6 +19,8 @@ open TruthMines.Core.Analysis
 open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 variable {K : Type} [Field K] [NumberField K]
 

@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
 public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalIdealZeta
 public import TruthMines.Core.Analysis.FinsuppEuler
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
@@ -11,6 +12,8 @@ public import TruthMines.Core.Analysis.FinsuppEuler
 noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
 

@@ -36,8 +36,8 @@ For rank two, the quadratic congruence equation is $u^2-tu+c=0$; at odd moduli m
 ## Module Architecture
 
 - **Compiled and Kernel-Verified Foundation & Local Modules**:
-  - `Statement/IdealZeta.lean` & `Statement.lean`: the shared Core local definitions, the shared Core global index-ideal vocabulary, result-specific `qBinom`, and the two public `Claim.*` propositions.
-  - `QBinomIdentities.lean`: Gaussian $q$-binomial simplex evaluation and Pascal recurrence, with the coefficient shift for reduced counts.
+  - `Statement.lean`: the two public `Claim.*` propositions, using shared Core local definitions, global index-ideal vocabulary, and Gaussian polynomial normalization.
+  - `Core.Combinatorics.GaussianBinomial`: native finite antidiagonal Gaussian coefficient, evaluated polynomial, and Pascal recurrence.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity`: Characteristic-free Jordan–Hölder uniformizer-power annihilation and mod-$\mathfrak{m}_R^k$ congruence periodicity of `localIdealCount` and `localReducedIdealCoeff`.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.LocalPolynomialIdeals`: Monic reduction degree `monicDeg`, Newton monic degree-preservation lifting, and Lagrange colon-colength identity `|R[X] ⧸ J| = q^{\operatorname{monicDeg} J} \cdot |R[X] ⧸ (J : \varpi)|`.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealDecomposition`: top-degree monic shift elimination and shared reduced-average definition.

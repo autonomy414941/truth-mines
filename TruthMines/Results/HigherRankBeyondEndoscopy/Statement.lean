@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions
 public import Mathlib.NumberTheory.NumberField.DedekindZeta
 
@@ -23,6 +23,8 @@ the nonsplit dyadic Hilbert-symbol restricted sums, or global functoriality is c
 noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
