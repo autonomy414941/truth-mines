@@ -31,7 +31,7 @@ modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDelta
   DefiningJets DomainTopology ShapeSpace ShapeCuts FrontTransfer NativeWitness AllReferences
   BorelWitness ResidualReports LetterTrials RectangleTrials CertificateGame SingleSample
   LocalTests MovingChoices ContinuousReports ContinuousCertificates
-  TraceBudget ProperTimeExcess DurationLimits)
+  TraceBudget ProperTimeExcess DurationLimits ConeVolume Reception PointConeDensity)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -240,6 +240,24 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms Flow.l1_formula
 #print axioms Flow.l1_centers
 #print axioms Flow.duration_centers
+#print axioms Flow.radial_chord
+#print axioms Flow.radial_volume
+#print axioms Flow.root_cube_le
+#print axioms Flow.cone_young
+#print axioms Flow.cone_optimization
+#print axioms Flow.sky_volume
+#print axioms Flow.cone_speed
+#print axioms Flow.reception_factors
+#print axioms Flow.reception_young
+#print axioms Flow.reception_optimization
+#print axioms Flow.reception_integral
+#print axioms Flow.reception_bound
+#print axioms Flow.radial_const
+#print axioms Flow.radial_mono
+#print axioms Flow.ConeProfile.bounds
+#print axioms Flow.ConeProfile.mean_decreases
+#print axioms Flow.ConeProfile.mean_tends
+#print axioms Flow.density_limit
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
