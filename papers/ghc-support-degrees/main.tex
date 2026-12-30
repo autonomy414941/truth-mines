@@ -1,0 +1,687 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Sectional Hilbert functions and degree bounds for geometric coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Degrees of supports}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Sectional Hilbert functions and degree bounds\\[4pt]for geometric coniveau}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+A support for the first Hodge step of a smooth hypersurface
+with simple primitive cohomology must have a component of large degree.
+We combine absence of low-degree equations, the
+dimension of an extreme Hodge component, and a
+sectional genus bound on a resolution. For fixed
+degree $d$ and $c=\lfloor n/d\rfloor$ growing with
+the ambient dimension $n$, the resulting quadratic
+lower bound exceeds the elementary Castelnuovo--Harris
+one by a factor tending to
+$\frac{d-1}{d}((d/(d-1))^d-1)$. We give a finite
+integer refinement. The argument uses complete
+series on the final curve to retain information
+about the Hilbert function before cutting.
+\end{abstract}
+
+\section{The degree of a supporting component}
+
+Let $X=\{F=0\}$ be a smooth degree $d\ge3$
+hypersurface in $\PP^n$ over $\C$. Assume
+$n\ge4$, $d\le n$, and that $P_X=H^{n-1}(X,\Q)_{\prim}$
+is simple as a rational Hodge structure. In particular
+this holds for very general $X$. Put
+\begin{equation}\label{e:data}
+    m=n-1,\qquad c=\lfloor n/d\rfloor,\qquad
+    w=m-2c,\qquad k=m-c,\qquad s=c+1=n-k.
+\end{equation}
+Thus $w\ge1$. The first Hodge index of $P_X$ is
+$c$. Its extreme Hodge number is
+\begin{equation}\label{e:g}
+  g=h^{m-c,c}(P_X)=[z^{(c+1)d-n-1}]
+                    (1+z+\cdots+z^{d-2})^{n+1}
+\end{equation}
+by Griffiths' residue theorem \cite{Griff}.
+
+The generalized Hodge conjecture \cite{Gro}
+predicts a closed support in codimension at least
+$c$ for $P_X$. For the bounds take any closed
+subset of this codimension on whose complement
+a nonzero rational primitive class vanishes.
+Simplicity makes it a support for all of $P_X$
+by the support theorem. Write $h_j(a)=\binom{j+a}{a}$
+and set
+\begin{equation}\label{e:A}
+     A=\frac{h_n(d)-1-h_k(d)}{\binom{k+d}{d-1}},
+ \qquad
+     \alpha_d=\frac{d-1}{d}
+             \left(\left(\frac d{d-1}\right)^d-1\right).
+\end{equation}
+
+\begin{thm}\label{t:main}
+The support has an integral component $Z$ of
+dimension $k$ whose projective degree $D$ is
+divisible by $d$ and satisfies
+\begin{align}
+       D&\ge 2+sw, \label{e:basic}\\
+       D&\ge 2+ A(w-d+1) \qquad\text{if }w\ge d. \label{e:im}
+\end{align}
+There is also the finite bound \eqref{e:main}
+below using $g$, which implies both inequalities.
+For fixed $d$ one obtains
+\begin{equation}\label{e:as}
+       D\ge \alpha_d(d-2)c^2-O_d(c).
+\end{equation}
+The same statements hold for the total degree
+of the components of dimension $k$. In the
+divisor case $c=1$ also use $D\ge d(d+1)$.
+\end{thm}
+
+The factor $\alpha_d$ is greater than one.
+For example $\alpha_3=19/12$, and $\alpha_d$
+tends to $\exp(1)-1$. Here the degree is that
+of a component of the support inside $\PP^n$.
+For a cylinder sweeping out the support the degrees
+of the moving cycles may be smaller. None of the
+bounds gives nonexistence of supports of unbounded
+degree.
+
+\subsection*{Finite bound}
+Define integers $L_0=0$ and inductively $L_t$ for
+$t\ge1$. Take the least integer $z$ satisfying
+\begin{equation}\label{e:super}
+       z\ge st,\qquad z\ge L_i+L_{t-i}
+                         \quad(1\le i<t)
+\end{equation}
+and the following tests, one for each
+$1\le a\le\min(t,d)$:
+\begin{equation}\label{e:test}
+ \sum_{j=1}^{a}\binom{k+a-j-1}{a-j}
+       \left\lfloor\frac{z-L_{t\bmod j}}{\lfloor t/j\rfloor}
+             \right\rfloor
+      \ \ge\ h_n(a)-h_k(a)-\mathbf 1_{a=d}.
+\end{equation}
+All left sides are nondecreasing and unbounded
+in $z$. With $(x)_+=\max(x,0)$, the bound is
+\begin{equation}\label{e:main}
+             g\ \le\
+          \sum_{t\ge w}\binom{t-1}{w-1}(D-1-L_t)_+ .
+\end{equation}
+Only finitely many terms can contribute by
+\eqref{e:super}. The least positive multiple
+of $d$ satisfying \eqref{e:main} is an explicit
+lower bound. The simpler substitution $L_t=st$
+corresponds to the Castelnuovo--Harris bound
+\cite{Harris,PR}. We will explain both rates.
+
+\section{A supporting component with many forms}
+
+\begin{prop}\label{p:z}
+There is an integral component $Z$ of the given
+support, of dimension $k$, with a smooth projective
+resolution $Y_k\to Z$ such that
+\begin{align}
+ h^{w,0}(Y_k)&\ge g, \label{e:forms}\\
+ H_Z(a)&= h_n(a)-\mathbf 1_{a=d}\qquad(0\le a\le d),
+                                                  \label{e:hilb}
+\end{align}
+where $H_Z$ is the Hilbert function of the
+homogeneous coordinate ring in $\PP^n$.
+\end{prop}
+\begin{proof}
+By Deligne's support theorem \cite[Corollary 8.2.8]{Del}
+the kernel of restriction is the sum of the
+images from resolutions of the components.
+One of these images has nonzero projection to
+$P_X$. That projection is onto by simplicity
+and the image itself contains $P_X$ by
+semisimplicity: there is no nonzero map from
+$P_X$ to the ambient part, by simplicity and
+$w\ge1$. Its component $Z$ has codimension
+exactly $c$ in $X$, since a larger codimension
+would give strictly larger first index. Thus the
+surjection is from $H^w(Y_k)(-c)$, proving
+\eqref{e:forms}.
+
+The low-degree support theorem
+\cite[Theorem 1.1 and Corollary 1.2]{Low}
+says that the only equations through degree $d$
+of such a $Z$ are the scalar multiples of $F$.
+For clarity, an additional degree $d$ equation
+would yield a pencil with base supporting the
+whole middle group and hence trivial monodromy.
+Such pencils consist of cubics with two mixed
+bidegrees in equal groups of variables, and the
+resulting middle plane excludes simplicity.
+A lower-degree equation could be multiplied up
+to degree $d$. This gives \eqref{e:hilb}.
+
+Finally $2c<m$, so integral weak Lefschetz gives
+$H^{2c}(X,\Z)=\Z h^c$, where $h$ is the
+hyperplane. Pairing the class of $Z$ with $h^k$
+proves $d\mid D$. If $c=1$ the divisor bound
+is \cite[Corollary 6.1]{Low}.
+\end{proof}
+
+Take a general flag of $k$ hyperplanes of $\PP^n$
+and write $Y_i$ for the corresponding successive
+inverse images in the resolution, of dimension $i$.
+Use $L$ for the pullback of the hyperplane line
+bundle on every $Y_i$. For $i\ge1$ these are
+smooth integral varieties by Bertini. Indeed
+the general sections of $Z$ of positive dimension
+are integral, and the flag cuts the exceptional
+locus in strictly smaller dimension whenever it
+meets it. The maps are birational to their images.
+The zero-dimensional $Y_0=\Gamma$ consists of
+$D$ distinct points where the resolution is an
+isomorphism. The images are nondegenerate in
+their respective linear spaces. Inductively, a
+linear form vanishing on a general hyperplane
+cut of an integral positive-dimensional member
+would restrict to a constant multiple of the
+cutting form, by the divisor sequence and
+$H^0(\cO)=\C$. This applies also to the last
+reduced cut.
+
+\begin{lem}\label{l:pg}
+The geometric genus of $Y_w$ is at least $g$.
+\end{lem}
+\begin{proof}
+A nonzero holomorphic $w$-form $\omega$ on $Y_k$
+has nonzero restriction to $Y_w$. In fact, with
+$\eta$ a Fubini--Study form representing $c_1(L)$
+by pullback,
+\[
+  \int_{Y_w}\! \sqrt{-1}^{\,w^2}\omega\wedge\bar\omega
+      = \int_{Y_k}\! \sqrt{-1}^{\,w^2}
+                    \omega\wedge\bar\omega\wedge\eta^{k-w}>0 .
+\]
+The forms are closed by K\"ahler theory, and the
+right integrand is nonnegative and positive on
+a nonempty open since the map is generically an
+immersion. Combine with \eqref{e:forms}.
+\end{proof}
+
+\section{Ranks on the last curve}
+
+Let $C=Y_1$ and define
+\[
+  r_j=\rk\big(H^0(C,jL)\longrightarrow
+                      H^0(\Gamma,jL|_\Gamma)\big)\quad(j\ge0).
+\]
+In particular $r_0=1$. These ranks use complete
+linear systems on $C$, including sections that
+need not be cut by ambient polynomials. The
+points $\Gamma$ are cut by one general hyperplane
+of the given projective model of $C$.
+
+\begin{lem}\label{l:rank}
+The ranks obey
+\begin{gather}
+   r_1\ge s+1,\qquad
+   r_{a+b}\ge\min(D,r_a+r_b-1),                       \label{e:upp}\\
+   H_Z(a)\le\sum_{j=0}^a\binom{k+a-j-1}{a-j}r_j ,
+                                                               \label{e:conv}\\
+   h^0(Y_w,K_{Y_w})\le
+        \sum_{t\ge w}\binom{t-1}{w-1}(D-r_t).          \label{e:pg}
+\end{gather}
+\end{lem}
+\begin{proof}
+Nondegeneracy of the final points in $\PP^s$
+gives the first assertion. The uniform position
+principle over $\C$ gives full symmetric monodromy
+of the general hyperplane cut of the integral
+projective curve \cite[Section 1]{PS}. This
+applies on the open where the normalization is
+an isomorphism over the cut. For any fixed $j$
+all subsets of the same size then give the same
+rank on $H^0(C,jL)$ for a general hyperplane.
+Indeed the finite cover marking such a subset
+is irreducible, so the generic rank is attained
+on a dense open there. Remove the image of the
+closed exceptional set by finiteness. Only finitely
+many $j$ matter since $r_j=D$ for all large $j$
+by the curve divisor sequence. It follows that
+on a subset of size $u$ the rank is $\min(u,r_j)$,
+by selecting independent evaluation functionals.
+
+Now take $\ell=\min(D,r_a+r_b-1)$ points.
+For each of them separately divide the other
+$\ell-1$ points into sets of sizes at most
+$r_a-1,r_b-1$. Choose sections in the two
+systems vanishing on their respective sets
+and nonzero at the chosen point. Their products
+separate all $\ell$ points in degree $a+b$,
+proving \eqref{e:upp}.
+
+For \eqref{e:conv} put $B_i(a)=h^0(Y_i,aL)$.
+The divisor sequences give
+\[
+   B_i(a)\le\sum_{j=0}^{a}B_{i-1}(j)\quad(i\ge2),
+       \qquad B_1(a)=\sum_{j=0}^a r_j.
+\]
+This includes $B_i(0)=1$. Iterating these partial
+sums and using $H_Z(a)\le B_k(a)$ gives the
+displayed convolution. In particular this
+comparison requires no projective normality or
+arithmetic Cohen--Macaulay hypothesis.
+
+For \eqref{e:pg} put $b_i(a)=h^i(Y_i,aL)$.
+These numbers vanish for sufficiently large $a$
+when $i\ge1$, by Serre duality: $K_{Y_i}-aL$
+has negative intersection with the $(i-1)$-st
+power of an ample class for $a$ sufficiently
+large. The divisor sequences give
+\[
+ b_i(a)\le\sum_{j>a} b_{i-1}(j)\quad(i\ge2),\qquad
+ b_1(a)=\sum_{j>a}(D-r_j).
+\]
+For the equality the successive drops in $H^1$
+are the cokernel dimensions of the evaluations
+on $\Gamma$. The number of chains
+$0<j_1<\cdots<j_w=t$ gives the coefficient
+in \eqref{e:pg}, by duality at $a=0$.
+\end{proof}
+
+The two appearances of the \emph{same} ranks
+in \eqref{e:conv} and \eqref{e:pg} are important.
+The Hilbert function of a linear section can
+decrease upon saturation. Replacing $r_j$ by
+the Hilbert function of the point scheme in
+\eqref{e:conv} without justification could reverse
+the needed estimate.
+
+\section{Proof of the integer bound and its growth}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+We prove by induction that
+\begin{equation}\label{e:L}
+                    r_t\ge\min(D,1+L_t).
+\end{equation}
+It holds at zero. If $r_t=D$ there is nothing
+to prove. Otherwise $r_j<D$ throughout $0\le j\le t$
+by \eqref{e:upp}. Put $b_j=r_j-1$ in this range.
+The $b_j$ are superadditive up to $t$, with
+$b_0=0$ and $b_1\ge s$. Thus $b_t$ satisfies
+\eqref{e:super}. For $1\le j\le t$, repeated
+addition and the induction hypothesis give
+\[
+       b_t\ge\lfloor t/j\rfloor b_j+b_{t\bmod j}
+              \ge\lfloor t/j\rfloor b_j+L_{t\bmod j}.
+\]
+This bounds each $b_j$ above by the floor
+in \eqref{e:test} for $z=b_t$. By
+\eqref{e:conv} and \eqref{e:hilb} one has
+\begin{equation}\label{e:bt}
+    \sum_{j=1}^a\binom{k+a-j-1}{a-j} b_j
+             \ge h_n(a)-h_k(a)-\mathbf 1_{a=d}
+             \quad (1\le a\le\min(t,d)),
+\end{equation}
+using the sum of the binomial coefficients
+including $j=0$. Hence $b_t$ passes all tests
+and \eqref{e:L} follows. Combining
+Lemma~\ref{l:pg}, \eqref{e:pg} and \eqref{e:L}
+gives \eqref{e:main}.
+
+Since $g>0$ and $L_t$ increases, \eqref{e:main}
+implies $D\ge L_w+2\ge sw+2$. For $w\ge d$,
+use \eqref{e:test} at $t=w$, $a=d$. Each floor
+is at most $jL_w/(w-d+1)$. The identity
+\[
+      \sum_{j=1}^d j\binom{k+d-j-1}{d-j}
+                            =\binom{k+d}{d-1}
+\]
+follows by multiplying $(1-u)^{-k}$ and
+$u(1-u)^{-2}$ and taking the degree $d$ coefficient.
+This gives $L_w\ge A(w-d+1)$, proving
+\eqref{e:im}. Finally as $c\to\infty$ at fixed $d$,
+\[
+    n=dc+O_d(1),\qquad k=(d-1)c+O_d(1),\qquad
+    A=\alpha_d c+O_d(1),\qquad w=(d-2)c+O_d(1).
+\]
+Substitution proves \eqref{e:as}.
+\end{proof}
+
+\begin{prop}\label{p:rate}
+For fixed $d$ the least multiple of $d$ passing
+\eqref{e:main} is $\alpha_d(d-2)c^2+O_d(c)$.
+With the substitution $L_t=st$ it is
+$(d-2)c^2+O_d(c)$.
+\end{prop}
+\begin{proof}
+For $1\le a\le d$ set
+\[
+     B_a=\frac{h_n(a)-h_k(a)}{\binom{k+a}{a-1}}.
+\]
+The numbers $B_a$ are nondecreasing, since
+Vandermonde gives
+\[
+        B_a=\sum_{i=1}^a \binom{s}{i}
+                       \prod_{j=1}^{i-1}\frac{a-j}{k+1+j}.
+\]
+In particular $B_d\ge B_1=s$.
+Set $B=\lceil B_d\rceil=\alpha_d c+O_d(1)$.
+Then $L_t\le Bt$ by induction, since $z=Bt$
+passes \eqref{e:super} and each floor in
+\eqref{e:test} is at least $Bj$. Use the
+coefficient identity in the preceding proof
+with $a$ in place of $d$.
+
+Now $g=O_d(c^{d-1})$ by \eqref{e:g}.
+At $t=w+d$ the factor $\binom{t-1}{w-1}$
+has order $c^d$. For $c$ large it thus suffices
+that $D\ge B(w+d)+2$ for \eqref{e:main} to hold,
+giving the first upper estimate on the numerical
+threshold. The second follows by replacing $B$
+with $s$ for the simpler test. The lower
+estimates were proved above.
+\end{proof}
+
+For comparison, writing $D-1=s\lambda+\epsilon$
+with $0\le\epsilon<s$, the simpler sum is
+\begin{equation}\label{e:classical}
+   \sum_{t\ge w}\binom{t-1}{w-1}(D-1-st)_+
+       =s\binom{\lambda}{w+1}+\epsilon\binom{\lambda}{w}.
+\end{equation}
+Indeed separate the factor $D-1-st$ into
+$s(\lambda-t)+\epsilon$ for $t\le\lambda$
+and sum the binomial coefficients. This is the
+Castelnuovo--Harris bound for the geometric
+genus of the $w$-dimensional section in
+$\PP^{s+w}$. Proposition~\ref{p:rate} concerns
+the numerical thresholds, without asserting
+their attainability by actual supports.
+
+\section{Using several ranks simultaneously}
+
+The floors in \eqref{e:test} bound the ranks
+one at a time. For fixed $D$ one can improve
+the test by requiring a single list of ranks
+to work for every term of the genus sum.
+
+\begin{prop}\label{p:sim}
+Put $u=\min(w,d)$ and $M=D-1$. Enumerate tuples
+$(b_1,\ldots,b_u)$ of integers with $b_0=0$,
+satisfying \eqref{e:bt} for $1\le a\le u$,
+superadditivity up to $u$, and
+\begin{equation}\label{e:cap}
+ L_j\le b_j\le
+           \left\lfloor\frac{M-1-s(w\bmod j)}{\lfloor w/j\rfloor}
+            \right\rfloor,\qquad 1\le j\le u .
+\end{equation}
+For each tuple continue by
+\begin{equation}\label{e:continue}
+  b_t=\min\left(M,\max_{1\le j\le u}(b_j+b_{t-j})\right)
+                     \quad (t>u).
+\end{equation}
+A necessary condition is
+\begin{equation}\label{e:joint}
+           g\le\max_{\rm tuples}
+                      \sum_{t\ge w}\binom{t-1}{w-1}(M-b_t),
+\end{equation}
+using maximum zero for an empty list. Each sum
+stops at the first occurrence of $M$.
+\end{prop}
+\begin{proof}
+Since $g>0$, \eqref{e:pg} and \eqref{e:upp}
+imply $r_w<D$. Hence $r_t-1$ is superadditive
+up through $w$ and bounded there by $M-1$.
+Division of $w$ by $j$ as before gives
+\eqref{e:cap} for the actual ranks. The test
+\eqref{e:bt} has already been proved. With these
+initial values, \eqref{e:continue} is at most
+$r_t-1$ at every subsequent index by induction
+using \eqref{e:upp}. This proves \eqref{e:joint}.
+Since $b_1\ge s$, the continuation increases by
+at least $s$ until truncation, and then stays at
+$M$.
+\end{proof}
+
+\begin{ex}\label{ex:39}
+Let $(n,d)=(13,3)$. Here $(w,k,s,g)=(4,8,5,14)$.
+The simpler test \eqref{e:main} first permits
+$D=39$ among multiples of three, using
+$L_1,\ldots,L_6=5,12,21,30,35,45$ respectively.
+We exclude $39$ by hand.
+
+Take $M=38$. The degree three test is
+$36b_1+8b_2+b_3\ge394$ and $b_4\le37$ for the
+actual ranks. If $b_1\le6$ then $8b_2+b_3\ge178$,
+impossible by $b_2\le18$, $b_3\le32$. If
+$b_1\ge8$ then $b_4\ge32$ and the rank is full
+at five, giving at most six for the genus.
+Thus take $b_1=7$. Then $8b_2+b_3\ge142$,
+$b_4\ge\max(2b_2,b_3+7)$ and
+$b_5\ge\min(38,b_2+b_3)$, with full rank at
+six. If $b_2\le14$ then $b_3\ge30$, $b_4\ge37$,
+$b_5=38$. If $b_2\ge16$ then $b_4\ge32$ and
+$b_5=38$. Finally if $b_2=15$ then $b_3\ge22$,
+$b_4\ge30$ and $b_5\ge37$. The genus is at most
+$8+4=12$ in the last case and even smaller in
+the others. This proves $D\ge42$.
+\end{ex}
+
+\section{Numerical comparisons and limitations}
+
+The columns below give lower bounds rounded
+to multiples of $d$. The column labelled CH
+uses \eqref{e:classical}. The next uses
+\eqref{e:main}, and the last also uses
+\eqref{e:joint}.
+\[
+\begin{array}{rrrrrrrr}
+\toprule
+n&d&c&w&g&\text{CH}&\text{individual}&\text{joint}\\
+\midrule
+ 6&3&2&1&21&15&18&18\\
+ 8&3&2&3&1&12&15&15\\
+13&3&4&4&14&30&39&42\\
+18&3&6&5&171&57&84&84\\
+56&3&18&19&1&363&561&564\\
+60&3&20&19&1830&450&702&702\\
+ 8&4&2&3&156&24&36&36\\
+32&4&8&15&6512&172&276&280\\
+10&5&2&5&990&35&50&50\\
+20&5&4&11&10605&85&130&130\\
+23&5&4&14&24&80&120&125\\
+24&5&4&15&1&80&120&125\\
+41&5&8&24&13244&250&405&410\\
+53&5&10&32&54&370&590&600\\
+100&5&20&59&4598025&1335&2180&2180\\
+14&7&2&9&38745&56&84&84\\
+\bottomrule
+\end{array}
+\]
+For instance, in the first quintic example,
+\eqref{e:main} has right side $970$ at $49$
+and $1096$ at $50$, against $g=990$. In the
+row $n=53$ the simultaneous upper bounds for
+the genus at $D=590,595,600$ are respectively
+$14,50,215$.
+
+The file \texttt{check\_degrees.py} reproduces
+the table by integer arithmetic. For the last
+column it tests successive multiples starting
+at the individual bound. During enumeration
+it may discard a partial tuple when its
+continuation by \eqref{e:continue}, using only
+the indices already fixed, gives a sum no
+larger than the current maximum. Indeed every
+allowed completion dominates this continuation
+termwise by superadditivity and induction.
+With no fixed indices use $\min(M,st)$.
+The program also checks threshold minimality
+and the rank recursion on small tuples.
+These checks concern the inequalities. Realizing
+a numerical tuple as a sectional system, and
+constructing the supports required by the
+conjecture, are separate problems.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Low}
+\emph{Low-degree supports and hypersurface pencils with trivial
+monodromy}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/acf3ab8405d983d0f6bc064b18c55913d1961991/papers/ghc-low-degree-supports}{30 December 2026}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Griff} P. Griffiths,
+\emph{On the periods of certain rational integrals I, II},
+Ann. of Math. 90 (1969), 460--495, 496--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Harris} J. Harris, \emph{A bound on the geometric
+genus of projective varieties}, Ann. Scuola Norm. Sup. Pisa
+Cl. Sci. (4) 8 (1981), 35--68.
+\href{https://www.numdam.org/item/ASNSP_1981_4_8_1_35_0/}{Full text}.
+\bibitem{PS} G. P. Pirola and E. Schlesinger,
+\emph{Monodromy of projective curves}. \arx{math/0312375}.
+\bibitem{PR} L. Pirio and F. Russo, \emph{On projective varieties
+$n$-covered by curves of degree $\delta$}, formula (1.2)
+and Theorem 4.2. \arx{1109.3566}.
+\end{thebibliography}
+\end{document}
