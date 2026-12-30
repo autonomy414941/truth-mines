@@ -18,7 +18,8 @@ Defines the standard three-manifolds `S³`, `S¹ × S²`, the genuine topologica
 `L(p, q) = S³ / ℤ_p` (`p ≥ 1`, `gcd(p, q) = 1`) as quotient spaces of `S³ ⊂ ℝ⁴ ≅ ℂ²`, and
 the cohomogeneity-one `T²` solid-torus gluing `TorusGluedSpace v_L v_R` obtained from
 `[0, 1] × T²` by collapsing the primitive circle subgroups `S¹_{v_L}` at `s = 0` and
-`S¹_{v_R}` at `s = 1`.
+`S¹_{v_R}` at `s = 1`, together with its canonical `U(1)²` translation action
+`torusGluedAct`.
 -/
 
 @[expose] public section
@@ -226,10 +227,28 @@ instance instTopologicalSpaceTorusGluedSpace (v_L v_R : ℤ × ℤ) :
     TopologicalSpace (TorusGluedSpace v_L v_R) :=
   inferInstanceAs (TopologicalSpace (Quotient (torusGluedSetoid v_L v_R)))
 
-/-- A compact connected 3D horizon cross-section `H` carrying a cohomogeneity-one
-`T²` solid-torus gluing structure with primitive endpoint stabilizers `(v_L, v_R)`. -/
-def CohomogeneityOneTorusHorizon (H : Type*) [TopologicalSpace H] (v_L v_R : ℤ × ℤ) : Prop :=
-  PrimitiveLatticeVec v_L ∧ PrimitiveLatticeVec v_R ∧ Nonempty (H ≃ₜ TorusGluedSpace v_L v_R)
+/-- Standard `2π`-periodic `U(1)²` translation action on `TorusGluedSpace v_L v_R`,
+sending `[s, (φ₁, φ₂)]` to `[s, (φ₁ + θ₁, φ₂ + θ₂)]`. -/
+def torusGluedAct (v_L v_R : ℤ × ℤ) (θ₁ θ₂ : ℝ) :
+    TorusGluedSpace v_L v_R → TorusGluedSpace v_L v_R :=
+  Quotient.lift
+    (fun x => Quotient.mk (torusGluedSetoid v_L v_R)
+      (x.1, (x.2.1 + (θ₁ : S1), x.2.2 + (θ₂ : S1))))
+    (by
+      intro x y ⟨hs, h⟩
+      apply Quotient.sound
+      refine ⟨hs, ?_⟩
+      have hshift : ∀ (v : ℤ × ℤ) (a b : Torus2), InCircleSubgroup v a b →
+          InCircleSubgroup v (a.1 + (θ₁ : S1), a.2 + (θ₂ : S1))
+            (b.1 + (θ₁ : S1), b.2 + (θ₂ : S1)) := by
+        rintro v a b ⟨t, h1, h2⟩
+        refine ⟨t, ?_, ?_⟩
+        · dsimp only; rw [h1]; abel
+        · dsimp only; rw [h2]; abel
+      rcases h with ⟨h0, hL⟩ | ⟨h1, hR⟩ | heq
+      · exact Or.inl ⟨h0, hshift v_L x.2 y.2 hL⟩
+      · exact Or.inr (Or.inl ⟨h1, hshift v_R x.2 y.2 hR⟩)
+      · exact Or.inr (Or.inr (by rw [heq])))
 
 end
 

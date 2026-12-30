@@ -840,7 +840,7 @@ end FundamentalGroups
 
 section TorusGluingHomeomorphisms
 
-private def s1Cos (θ : S1) : ℝ :=
+def s1Cos (θ : S1) : ℝ :=
   Quotient.liftOn θ Real.cos fun a b h => by
     obtain ⟨n, hn⟩ := QuotientAddGroup.leftRel_apply.mp h
     have hab : b = a + (n : ℝ) * (2 * Real.pi) := by
@@ -849,7 +849,7 @@ private def s1Cos (θ : S1) : ℝ :=
       linarith
     rw [hab, Real.cos_add_int_mul_two_pi]
 
-private def s1Sin (θ : S1) : ℝ :=
+def s1Sin (θ : S1) : ℝ :=
   Quotient.liftOn θ Real.sin fun a b h => by
     obtain ⟨n, hn⟩ := QuotientAddGroup.leftRel_apply.mp h
     have hab : b = a + (n : ℝ) * (2 * Real.pi) := by
@@ -858,20 +858,20 @@ private def s1Sin (θ : S1) : ℝ :=
       linarith
     rw [hab, Real.sin_add_int_mul_two_pi]
 
-private theorem continuous_s1Cos : Continuous s1Cos :=
+theorem continuous_s1Cos : Continuous s1Cos :=
   continuous_quot_lift _ Real.continuous_cos
 
-private theorem continuous_s1Sin : Continuous s1Sin :=
+theorem continuous_s1Sin : Continuous s1Sin :=
   continuous_quot_lift _ Real.continuous_sin
 
-private theorem s1Cos_coe (t : ℝ) : s1Cos (t : S1) = Real.cos t := rfl
-private theorem s1Sin_coe (t : ℝ) : s1Sin (t : S1) = Real.sin t := rfl
+theorem s1Cos_coe (t : ℝ) : s1Cos (t : S1) = Real.cos t := rfl
+theorem s1Sin_coe (t : ℝ) : s1Sin (t : S1) = Real.sin t := rfl
 
-private theorem s1Cos_sq_add_s1Sin_sq (θ : S1) : s1Cos θ ^ 2 + s1Sin θ ^ 2 = 1 := by
+theorem s1Cos_sq_add_s1Sin_sq (θ : S1) : s1Cos θ ^ 2 + s1Sin θ ^ 2 = 1 := by
   induction θ using Quotient.ind with
   | _ t => exact Real.cos_sq_add_sin_sq t
 
-private theorem s1_eq_of_cos_sin_eq {a b : S1} (hc : s1Cos a = s1Cos b)
+theorem s1_eq_of_cos_sin_eq {a b : S1} (hc : s1Cos a = s1Cos b)
     (hs : s1Sin a = s1Sin b) : a = b := by
   induction a using Quotient.ind with
   | _ x =>
@@ -888,7 +888,7 @@ private theorem s1_eq_of_cos_sin_eq {a b : S1} (hc : s1Cos a = s1Cos b)
       rw [QuotientAddGroup.eq]
       exact ⟨k, by simpa [zsmul_eq_mul, sub_eq_add_neg, add_comm] using hk⟩
 
-private theorem exists_s1_cos_sin {x y : ℝ} (h : x ^ 2 + y ^ 2 = 1) :
+theorem exists_s1_cos_sin {x y : ℝ} (h : x ^ 2 + y ^ 2 = 1) :
     ∃ θ : S1, s1Cos θ = x ∧ s1Sin θ = y := by
   let z : ℂ := ⟨x, y⟩
   have hz_norm : ‖z‖ = 1 := by
@@ -902,11 +902,11 @@ private theorem exists_s1_cos_sin {x y : ℝ} (h : x ^ 2 + y ^ 2 = 1) :
   · rw [s1Sin_coe, Complex.sin_arg]
     simp [z, hz_norm]
 
-private theorem zsmul_coe_s1 (n : ℤ) (t : ℝ) :
+theorem zsmul_coe_s1 (n : ℤ) (t : ℝ) :
     n • (t : S1) = (((n : ℝ) * t : ℝ) : S1) := by
   rw [← QuotientAddGroup.mk_zsmul, zsmul_eq_mul]
 
-private theorem eq_zero_of_sqrt_sum_sq_eq_zero {a b : ℝ} (h : Real.sqrt (a ^ 2 + b ^ 2) = 0) :
+theorem eq_zero_of_sqrt_sum_sq_eq_zero {a b : ℝ} (h : Real.sqrt (a ^ 2 + b ^ 2) = 0) :
     a = 0 ∧ b = 0 := by
   have hsum : a ^ 2 + b ^ 2 = 0 := by
     have hsq := Real.sq_sqrt (by positivity : 0 ≤ a ^ 2 + b ^ 2)
@@ -914,10 +914,10 @@ private theorem eq_zero_of_sqrt_sum_sq_eq_zero {a b : ℝ} (h : Real.sqrt (a ^ 2
     linarith
   exact ⟨by nlinarith [sq_nonneg a, sq_nonneg b], by nlinarith [sq_nonneg a, sq_nonneg b]⟩
 
-/-- When `|det(v_L, v_R)| = 1`, the glued cohomogeneity-one `T²` space is homeomorphic to `S³`. -/
-theorem torusGluedSpace_homeomorph_S3 {v_L v_R : ℤ × ℤ}
+/-- Explicit homeomorphism `TorusGluedSpace v_L v_R ≃ₜ S³` when `|det(v_L, v_R)| = 1`. -/
+def torusGluedSpaceHomeoS3 {v_L v_R : ℤ × ℤ}
     (hdet : (latticeDet v_L v_R).natAbs = 1) :
-    Nonempty (TorusGluedSpace v_L v_R ≃ₜ S3) := by
+    TorusGluedSpace v_L v_R ≃ₜ S3 := by
   have : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
   let d : ℤ := latticeDet v_L v_R
   have hd_sq : d * d = 1 := by
@@ -1234,7 +1234,137 @@ theorem torusGluedSpace_homeomorph_S3 {v_L v_R : ℤ × ℤ}
     · change Real.cos (Real.pi * sVal / 2) * s1Sin (β φ) = y.1 3
       rw [hβφ, hcos_s]; exact hb3
   have : CompactSpace (TorusGluedSpace v_L v_R) := Quotient.compactSpace
-  exact ⟨hf_cont.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f ⟨hf_inj, hf_surj⟩)⟩
+  exact hf_cont.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f ⟨hf_inj, hf_surj⟩)
+
+/-- When `|det(v_L, v_R)| = 1`, the glued cohomogeneity-one `T²` space is homeomorphic to `S³`. -/
+theorem torusGluedSpace_homeomorph_S3 {v_L v_R : ℤ × ℤ}
+    (hdet : (latticeDet v_L v_R).natAbs = 1) :
+    Nonempty (TorusGluedSpace v_L v_R ≃ₜ S3) :=
+  ⟨torusGluedSpaceHomeoS3 hdet⟩
+
+private lemma s1Cos_add_coe (a : S1) (θ : ℝ) :
+    s1Cos (a + (θ : S1)) = Real.cos θ * s1Cos a - Real.sin θ * s1Sin a := by
+  induction a using Quotient.ind with
+  | _ t =>
+    change Real.cos (t + θ) = Real.cos θ * Real.cos t - Real.sin θ * Real.sin t
+    rw [Real.cos_add]; ring
+
+private lemma s1Sin_add_coe (a : S1) (θ : ℝ) :
+    s1Sin (a + (θ : S1)) = Real.sin θ * s1Cos a + Real.cos θ * s1Sin a := by
+  induction a using Quotient.ind with
+  | _ t =>
+    change Real.sin (t + θ) = Real.sin θ * Real.cos t + Real.cos θ * Real.sin t
+    rw [Real.sin_add]; ring
+
+/-- Coordinate-plane swap `(y₀, y₁, y₂, y₃) ↦ (y₂, y₃, y₀, y₁)` on `S³`. -/
+def swapS3Fun (y : S3) : S3 :=
+  ⟨(WithLp.equiv 2 (Fin 4 → ℝ)).symm ![y.1 2, y.1 3, y.1 0, y.1 1], by
+    have hy : ‖y.1‖ = 1 := by simp
+    have hsq : y.1 0 ^ 2 + y.1 1 ^ 2 + y.1 2 ^ 2 + y.1 3 ^ 2 = 1 := by
+      have h1 := EuclideanSpace.norm_sq_eq y.1
+      rw [hy, one_pow] at h1
+      simpa [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four] using h1.symm
+    have hnorm2 : ‖(WithLp.equiv 2 (Fin 4 → ℝ)).symm ![y.1 2, y.1 3, y.1 0, y.1 1]‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      simp only [WithLp.equiv_symm_apply, Real.norm_eq_abs, sq_abs, Fin.sum_univ_four,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linarith
+    have hnorm : ‖(WithLp.equiv 2 (Fin 4 → ℝ)).symm ![y.1 2, y.1 3, y.1 0, y.1 1]‖ = 1 := by
+      nlinarith [norm_nonneg ((WithLp.equiv 2 (Fin 4 → ℝ)).symm ![y.1 2, y.1 3, y.1 0, y.1 1])]
+    rw [Metric.mem_sphere, dist_zero_right]
+    exact hnorm⟩
+
+def swapS3 : S3 ≃ₜ S3 where
+  toFun := swapS3Fun
+  invFun := swapS3Fun
+  left_inv y := by
+    apply Subtype.ext; ext i
+    fin_cases i <;> rfl
+  right_inv y := by
+    apply Subtype.ext; ext i
+    fin_cases i <;> rfl
+  continuous_toFun := by
+    refine Continuous.subtype_mk ?_ _
+    refine (EuclideanSpace.equiv (Fin 4) ℝ).symm.continuous.comp (continuous_pi fun i => ?_)
+    fin_cases i <;>
+      exact ((EuclideanSpace.proj _).continuous.comp continuous_subtype_val)
+  continuous_invFun := by
+    refine Continuous.subtype_mk ?_ _
+    refine (EuclideanSpace.equiv (Fin 4) ℝ).symm.continuous.comp (continuous_pi fun i => ?_)
+    fin_cases i <;>
+      exact ((EuclideanSpace.proj _).continuous.comp continuous_subtype_val)
+
+/-- Explicit `U(1)²`-equivariant homeomorphism `TorusGluedSpace (0, 1) (1, 0) ≃ₜ S³`
+intertwining `torusGluedAct (0, 1) (1, 0) θ₁ θ₂` with `rotS3 θ₁ θ₂`. -/
+def torusGlued01_10_equiv_S3 : TorusGluedSpace (0, 1) (1, 0) ≃ₜ S3 :=
+  (torusGluedSpaceHomeoS3 (v_L := (0, 1)) (v_R := (1, 0)) (by decide)).trans swapS3
+
+/-- Equivariance of `torusGlued01_10_equiv_S3` under the standard `U(1)²` torus action. -/
+theorem torusGlued01_10_equiv_S3_act (θ₁ θ₂ : ℝ) (x : TorusGluedSpace (0, 1) (1, 0)) :
+    torusGlued01_10_equiv_S3 (torusGluedAct (0, 1) (1, 0) θ₁ θ₂ x) =
+      rotS3 θ₁ θ₂ (torusGlued01_10_equiv_S3 x) := by
+  induction x using Quotient.ind with
+  | _ p =>
+    rcases p with ⟨s, φ₁, φ₂⟩
+    have hα : ∀ a b : S1,
+        (latticeDet (0, 1) (1, 0) * (1, 0).2) • a +
+          (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • b = b := fun a b => by
+      have h1 : latticeDet (0, 1) (1, 0) * (1, 0).2 = 0 := by decide
+      have h2 : -(latticeDet (0, 1) (1, 0) * (1, 0).1) = 1 := by decide
+      rw [h1, h2, zero_zsmul, one_zsmul, zero_add]
+    have hβ : ∀ a b : S1,
+        (-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • a +
+          (latticeDet (0, 1) (1, 0) * (0, 1).1) • b = a := fun a b => by
+      have h1 : -(latticeDet (0, 1) (1, 0) * (0, 1).2) = 1 := by decide
+      have h2 : latticeDet (0, 1) (1, 0) * (0, 1).1 = 0 := by decide
+      rw [h1, h2, one_zsmul, zero_zsmul, add_zero]
+    apply Subtype.ext; ext i
+    change (swapS3Fun (torusGluedSpaceHomeoS3 (v_L := (0, 1)) (v_R := (1, 0)) (by decide)
+      (Quotient.mk (torusGluedSetoid (0, 1) (1, 0))
+        (s, (φ₁ + (θ₁ : S1), φ₂ + (θ₂ : S1)))))).1 i =
+      (rotS3 θ₁ θ₂ (swapS3Fun (torusGluedSpaceHomeoS3 (v_L := (0, 1)) (v_R := (1, 0)) (by decide)
+        (Quotient.mk (torusGluedSetoid (0, 1) (1, 0)) (s, (φ₁, φ₂)))))).1 i
+    fin_cases i
+    · change Real.cos (Real.pi * s.1 / 2) * s1Cos
+          ((-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • (φ₁ + (θ₁ : S1)) +
+            (latticeDet (0, 1) (1, 0) * (0, 1).1) • (φ₂ + (θ₂ : S1))) =
+        Real.cos θ₁ * (Real.cos (Real.pi * s.1 / 2) * s1Cos
+          ((-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • φ₁ +
+            (latticeDet (0, 1) (1, 0) * (0, 1).1) • φ₂)) -
+        Real.sin θ₁ * (Real.cos (Real.pi * s.1 / 2) * s1Sin
+          ((-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • φ₁ +
+            (latticeDet (0, 1) (1, 0) * (0, 1).1) • φ₂))
+      rw [hβ, hβ, s1Cos_add_coe]; ring
+    · change Real.cos (Real.pi * s.1 / 2) * s1Sin
+          ((-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • (φ₁ + (θ₁ : S1)) +
+            (latticeDet (0, 1) (1, 0) * (0, 1).1) • (φ₂ + (θ₂ : S1))) =
+        Real.sin θ₁ * (Real.cos (Real.pi * s.1 / 2) * s1Cos
+          ((-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • φ₁ +
+            (latticeDet (0, 1) (1, 0) * (0, 1).1) • φ₂)) +
+        Real.cos θ₁ * (Real.cos (Real.pi * s.1 / 2) * s1Sin
+          ((-(latticeDet (0, 1) (1, 0) * (0, 1).2)) • φ₁ +
+            (latticeDet (0, 1) (1, 0) * (0, 1).1) • φ₂))
+      rw [hβ, hβ, s1Sin_add_coe]; ring
+    · change Real.sin (Real.pi * s.1 / 2) * s1Cos
+          ((latticeDet (0, 1) (1, 0) * (1, 0).2) • (φ₁ + (θ₁ : S1)) +
+            (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • (φ₂ + (θ₂ : S1))) =
+        Real.cos θ₂ * (Real.sin (Real.pi * s.1 / 2) * s1Cos
+          ((latticeDet (0, 1) (1, 0) * (1, 0).2) • φ₁ +
+            (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • φ₂)) -
+        Real.sin θ₂ * (Real.sin (Real.pi * s.1 / 2) * s1Sin
+          ((latticeDet (0, 1) (1, 0) * (1, 0).2) • φ₁ +
+            (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • φ₂))
+      rw [hα, hα, s1Cos_add_coe]; ring
+    · change Real.sin (Real.pi * s.1 / 2) * s1Sin
+          ((latticeDet (0, 1) (1, 0) * (1, 0).2) • (φ₁ + (θ₁ : S1)) +
+            (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • (φ₂ + (θ₂ : S1))) =
+        Real.sin θ₂ * (Real.sin (Real.pi * s.1 / 2) * s1Cos
+          ((latticeDet (0, 1) (1, 0) * (1, 0).2) • φ₁ +
+            (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • φ₂)) +
+        Real.cos θ₂ * (Real.sin (Real.pi * s.1 / 2) * s1Sin
+          ((latticeDet (0, 1) (1, 0) * (1, 0).2) • φ₁ +
+            (-(latticeDet (0, 1) (1, 0) * (1, 0).1)) • φ₂))
+      rw [hα, hα, s1Sin_add_coe]; ring
 
 private theorem primitive_parallel_eq_or_neg {v_L v_R : ℤ × ℤ}
     (hL : PrimitiveLatticeVec v_L) (hR : PrimitiveLatticeVec v_R)
@@ -1551,39 +1681,30 @@ end TorusGluingHomeomorphisms
 
 /-- `B3` topological bridge from `WeylBlackLens.vacuumLens` to `Claim.weylLensExclusion`. -/
 theorem weylLensExclusion_proof : Claim.weylLensExclusion := by
-  intro S w e hred
+  intro S w e ⟨red⟩
   have hdiag := (WeylBlackLens.vacuumLens (decide (e.h = 0))).2
-    ⟨w, e, hred.exterior, by simp, rfl⟩
+    ⟨w, e, red.exterior, by simp, rfl⟩
   have hidx : VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) = 1 ∨
       VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) = 0 := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hdiag
     rcases hdiag with h1 | h0
     · left; exact congrArg (fun t => t.2.2) h1
     · right; exact congrArg (fun t => t.2.2) h0
-  have hdet_eq : (latticeDet S.v_L S.v_R).natAbs =
-      VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) := by
-    unfold VacuumLens.index latticeDet
-    rcases hred.left_axis with hL | hL <;> rcases hred.right_axis with hR | hR
-    · rw [hL, hR]
-    · rw [hL, hR]
-      have : S.v_L.1 * -S.v_R.2 - S.v_L.2 * -S.v_R.1 = -(S.v_L.1 * S.v_R.2 - S.v_L.2 * S.v_R.1) := by ring
-      rw [this, Int.natAbs_neg]
-    · rw [hL, hR]
-      have : -S.v_L.1 * S.v_R.2 - -S.v_L.2 * S.v_R.1 = -(S.v_L.1 * S.v_R.2 - S.v_L.2 * S.v_R.1) := by ring
-      rw [this, Int.natAbs_neg]
-    · rw [hL, hR]
-      have : -S.v_L.1 * -S.v_R.2 - -S.v_L.2 * -S.v_R.1 = S.v_L.1 * S.v_R.2 - S.v_L.2 * S.v_R.1 := by ring
-      rw [this]
-  obtain ⟨hL_prim, hR_prim, ⟨eH⟩⟩ := S.horizon_torus
+  have hL_prim : PrimitiveLatticeVec (e.left.rod e.h) :=
+    ((red.exterior.ends .left).primitive e.h (red.exterior.ends .left).start).1
+  have hR_prim : PrimitiveLatticeVec (e.right.rod e.h) :=
+    ((red.exterior.ends .right).primitive e.h (red.exterior.ends .right).start).1
+  have hdet_eq : (latticeDet (e.left.rod e.h) (e.right.rod e.h)).natAbs =
+      VacuumLens.index (e.left.rod e.h) (e.right.rod e.h) := rfl
   rw [← hdet_eq] at hidx
   rcases hidx with h1 | h0
   · obtain ⟨eS3⟩ := torusGluedSpace_homeomorph_S3 h1
-    refine ⟨Or.inl ⟨h1, ⟨eH.trans eS3⟩⟩, fun p q _ hp hc ⟨eL⟩ => ?_⟩
-    exact not_homeomorph_S3_lensSpace hp hc ⟨(eH.trans eS3).symm.trans eL⟩
-  · have hdet0 : latticeDet S.v_L S.v_R = 0 := Int.natAbs_eq_zero.mp h0
+    refine ⟨Or.inl ⟨red.horizonHomeo.trans eS3⟩, fun p q _ hp hc ⟨eL⟩ => ?_⟩
+    exact not_homeomorph_S3_lensSpace hp hc ⟨(red.horizonHomeo.trans eS3).symm.trans eL⟩
+  · have hdet0 : latticeDet (e.left.rod e.h) (e.right.rod e.h) = 0 := Int.natAbs_eq_zero.mp h0
     obtain ⟨eRing⟩ := torusGluedSpace_homeomorph_S1xS2 hL_prim hR_prim hdet0
-    refine ⟨Or.inr ⟨hdet0, ⟨eH.trans eRing⟩⟩, fun p q _ hp hc ⟨eL⟩ => ?_⟩
-    exact not_homeomorph_S1xS2_lensSpace hp hc ⟨(eH.trans eRing).symm.trans eL⟩
+    refine ⟨Or.inr ⟨red.horizonHomeo.trans eRing⟩, fun p q _ hp hc ⟨eL⟩ => ?_⟩
+    exact not_homeomorph_S1xS2_lensSpace hp hc ⟨(red.horizonHomeo.trans eRing).symm.trans eL⟩
 
 end
 
