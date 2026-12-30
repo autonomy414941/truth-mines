@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
-open NumberField Polynomial
+open Polynomial
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped BigOperators Classical Polynomial
 

@@ -36,7 +36,7 @@ For rank two, the quadratic congruence equation is $u^2-tu+c=0$; at odd moduli m
 ## Module Architecture
 
 - **Compiled and Kernel-Verified Foundation & Local Modules**:
-  - `Statement/IdealZeta.lean` & `Statement.lean`: the shared Core local definitions, the result-specific global index-ideal vocabulary and `qBinom` and the two public `Claim.*` propositions.
+  - `Statement/IdealZeta.lean` & `Statement.lean`: the shared Core local definitions, the shared Core global index-ideal vocabulary, result-specific `qBinom`, and the two public `Claim.*` propositions.
   - `QBinomIdentities.lean`: Gaussian $q$-binomial simplex evaluation and Pascal recurrence, with the coefficient shift for reduced counts.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity`: Characteristic-free Jordan–Hölder uniformizer-power annihilation and mod-$\mathfrak{m}_R^k$ congruence periodicity of `localIdealCount` and `localReducedIdealCoeff`.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.LocalPolynomialIdeals`: Monic reduction degree `monicDeg`, Newton monic degree-preservation lifting, and Lagrange colon-colength identity `|R[X] ⧸ J| = q^{\operatorname{monicDeg} J} \cdot |R[X] ⧸ (J : \varpi)|`.
@@ -47,7 +47,8 @@ For rank two, the quadratic congruence equation is $u^2-tu+c=0$; at odd moduli m
   - `LocalIdealZeta.lean`: Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta` (`all_rank_local_averaged_monogenic_ideal_zeta_holds`) together with uniform unramified Euler-factor bounds (`averagedLocalReducedIdealCoeff_zero`, `averagedLocalReducedIdealCoeff_unramified_props`).
 - **Global Synthesis Modules**:
   - `Core.NumberTheory.Arith.Place.IdealExponents` and `Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients`: actual prime localizations, finite-place ideal exponent coordinates, CRT residue tuples, and the shared local coefficient at a prime. The exact prime-localization residue-ring isomorphism and primary count comparison are in `Core.NumberTheory.Arith.MonogenicIdealZeta.PrimaryCount`.
-  - `GlobalDecomposition.lean`: Dedekind-domain primary CRT decomposition of `MonogenicOrder (𝓞 K) n a c ⧸ I`, unique `HasIndexIdeal` existence, and Möbius deconvolution.
+  - `Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions` and `GlobalDecomposition`: Dedekind-domain primary CRT decomposition of `MonogenicOrder (𝓞 K) n a c ⧸ I`, unique `HasIndexIdeal` existence, and primary count product. The reduced coefficient uses Mathlib’s native Möbius function with its finite-place characterization.
+  - `ReducedCoefficientDecomposition.lean`: the result-specific Möbius product and global reduced-count decomposition.
   - `GlobalIdealZeta.lean`: exact normalized coefficient averaging through CRT and arbitrary local residue sections, with the generic absolute-summability criterion imported from `Core.Analysis.FinsuppEuler`.
   - `GlobalConvergence.lean`: absolute convergence on $\operatorname{Re}(z)>1/2$ using the unramified first-coefficient cancellation and uniform polynomial-geometric tail, and the global Dedekind Euler identity using the shared `Core.Analysis.FinsuppEuler.hasSum_finsupp_euler` expansion.
   - `Solution.lean`: the two exact `Claim.*` theorems.

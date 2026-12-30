@@ -28,7 +28,7 @@ namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
-open NumberField Polynomial
+open Polynomial
 open scoped BigOperators Classical Polynomial
 
 /-! ### 1. Monic Polynomial Enumeration Stratified by Constant Term -/

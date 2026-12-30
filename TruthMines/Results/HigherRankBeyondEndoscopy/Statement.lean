@@ -2,6 +2,8 @@
 module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
 
 /-!
 # All-rank averaged reduced monogenic ideal-zeta series

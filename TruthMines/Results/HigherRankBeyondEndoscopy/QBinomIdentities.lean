@@ -18,9 +18,8 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
-open NumberField Polynomial
+open Polynomial
 open scoped BigOperators Classical
-open TruthMines.Core.NumberTheory.Arith
 
 /-! ### 1. Simplex Finset Bijections & Pascal's `q`-Binomial Recurrence -/
 

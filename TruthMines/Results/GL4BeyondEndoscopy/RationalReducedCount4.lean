@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticRationalShell4
 public import TruthMines.Results.GL4BeyondEndoscopy.RationalMonogenicGlobalCount4
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-! # Comparison of ordinary integer and ideal-indexed reduced counts -/
@@ -13,7 +14,7 @@ set_option autoImplicit false
 open NumberField Polynomial
 open scoped Classical BigOperators
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
@@ -73,8 +74,8 @@ def rationalPrimeFactorsEquiv4 (m : ℕ) (hm : 0<m) :
   right_inv p := Subtype.ext (ratPlaceOfPrime_resPrime4 p.val (Nat.mem_primeFactors.mp p.property).1)
 
 theorem rationalIdealMoebius4 (m : ℕ) (hm : 0<m) :
-    idealMoebius (rationalIndexIdeal4 m)=ArithmeticFunction.moebius m := by
-  rw [idealMoebius,ite_eq_right (rationalIndexIdeal4_ne_bot hm)]
+    UniqueFactorizationMonoid.moebius (rationalIndexIdeal4 m)=ArithmeticFunction.moebius m := by
+  rw [idealMoebius_eq_finplace,ite_eq_right (rationalIndexIdeal4_ne_bot hm)]
   by_cases hs : Squarefree m
   · rw [ite_eq_right ((rationalIndexIdeal4_squarefree m).mp hs),
       ArithmeticFunction.moebius_apply_of_squarefree hs]
@@ -109,10 +110,10 @@ theorem quarticReducedCoeffZ_eq_globalReduced4 (a : Fin 3→ℤ) (c : ℤ)
       (fun i => (a i:A)) (c:A) (rationalIndexIdeal4 m) := by
   rw [globalReducedIdealCoeff,←(rationalFactorPairsEquiv4 m hm).symm.tsum_eq]
   have h (x : {x : ℕ×ℕ // x∈m.divisorsAntidiagonal}) :
-      idealMoebius ((rationalFactorPairsEquiv4 m hm).symm x).val.1 *
+      UniqueFactorizationMonoid.moebius ((rationalFactorPairsEquiv4 m hm).symm x).val.1 *
         (globalIdealCount ℚ 4 (fun i =>(a i:A)) (c:A) ((rationalFactorPairsEquiv4 m hm).symm x).val.2 : ℤ)
       = ArithmeticFunction.moebius x.val.1 * (quarticIdealCountZ a c x.val.2:ℤ) := by
-    change idealMoebius (rationalIndexIdeal4 x.val.1)*
+    change UniqueFactorizationMonoid.moebius (rationalIndexIdeal4 x.val.1)*
       (globalIdealCount ℚ 4 (fun i => (a i:A)) (c:A) (rationalIndexIdeal4 x.val.2):ℤ)=_
     rw [rationalIdealMoebius4 _ (Nat.pos_of_ne_zero (Nat.left_ne_zero_of_mem_divisorsAntidiagonal x.property)),
       ←quarticIdealCountZ_eq_globalIdealCount4 a c (Nat.pos_of_ne_zero (Nat.right_ne_zero_of_mem_divisorsAntidiagonal x.property))]

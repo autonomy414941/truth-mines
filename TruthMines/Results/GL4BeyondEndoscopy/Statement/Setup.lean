@@ -25,6 +25,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.WeilQuotien
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.CartanBasis
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.Satake
 public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 
 /-!
 # Problem Vocabulary for $\mathrm{GL}_4(\mathbb{Q})$ Beyond Endoscopy Trace Isolation

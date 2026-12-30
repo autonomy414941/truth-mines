@@ -1,14 +1,11 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
+public import TruthMines.Results.HigherRankBeyondEndoscopy.ReducedCoefficientDecomposition
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
-public import TruthMines.Core.Analysis.FiniteProductSeries
-public import Mathlib.Analysis.Normed.Group.Tannery
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.Data.Fintype.Option
 
 /-! # The all-rank global averaged monogenic ideal-zeta series -/
 

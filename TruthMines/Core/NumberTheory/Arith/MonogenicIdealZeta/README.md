@@ -16,9 +16,10 @@ nonsplit dyadic rank-two Kloosterman Dirichlet series, and the quartic trace-iso
   using the shared number-field ideal exponent coordinates and CRT in
   `Arith.Place.IdealExponents`.
 
+* `GlobalIndexDefinitions` and `GlobalDecomposition` give the actual number-field index ideal, its existence and uniqueness, primary product counts and the native Möbius-reduced coefficient definition.
+
 These are the same ideal-counting objects and proofs already used by all three archive
 results. The existing generic absolutely convergent Euler expansion is shared through
-`TruthMines.Core.Analysis.FinsuppEuler`. The constant-term filtration, characteristic-coefficient fiber calculation, all-rank generating-series identities and analytic evaluation, the
-global index-ideal condition, and the dyadic Hilbert-symbol restriction remain in
+`TruthMines.Core.Analysis.FinsuppEuler`. The constant-term filtration, characteristic-coefficient fiber calculation, all-rank generating-series identities and analytic evaluation, and the dyadic Hilbert-symbol restriction remain in
 their respective result packages. No new mathematical result or orbital-integral
 identification is claimed by the extraction.
