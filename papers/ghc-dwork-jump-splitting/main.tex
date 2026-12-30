@@ -1,0 +1,690 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A splitting obstruction for Dwork supports with rational auxiliary letters},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Splitting Dwork support constructions}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\fpart}[1]{\{#1\}}
+\newcommand{\rng}{\operatorname{range}}
+\newcommand{\triD}{D_*}
+\newcommand{\Tt}{\mathbf T}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}A splitting obstruction for Dwork supports\\[4pt]with rational auxiliary letters}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We exhibit a Dwork character for which no partition into
+two positive contributions can attain the predicted
+geometric support by the product rule for multiplicative
+families. Arbitrary rational letters and cancellation
+between the lists are allowed, including cancellation of
+unpaired interior exponents. The proof uses a bound on a
+single list obtained by adding auxiliary curves with chosen
+endpoints. For the example an unrestricted denominator
+problem reduces to binary choices in dimension eight. The
+obstruction does not decide existence of a geometric support
+by other means.
+\end{abstract}
+
+\section{A character in degree thirteen and its lifts}
+
+Let $n\ge3$ and $\psi^n\ne1$. For
+\[
+         X_\psi=\{\textstyle\sum_{i=1}^n x_i^n
+                        =n\psi\prod_{i=1}^n x_i\}
+                     \subset\PP^{n-1}_\C
+\]
+consider $P=H^{n-2}_{\prim}(X_\psi,\Q)$. Write $N^c$
+for geometric coniveau at least $c$, meaning support in
+codimension at least $c$, and $M^c$ for the maximal rational
+sub-Hodge structure with both indices at least $c$.
+Grothendieck's corrected conjecture \cite{Gro} asks for
+$M^c=N^c$.
+
+Use the product-one diagonal characters $b$ given by $n$
+letters in $\Z/n$ of sum zero, modulo simultaneous translation.
+For the multiplicities $A_j$ write
+\[
+               D_b=\sum_{j=0}^{n-1}(A_j-1)[j/n]
+                                      \in\Z[\QZ].
+\]
+Its negative mass is $\dim_\C P_b$. Take
+\begin{equation}\label{eq:star}
+ \triD=2[0]+[1/13]+[4/13]+[5/13]+[11/13]
+                -\sum_{i\in\{2,6,8,9,10,12\}}[i/13].
+\end{equation}
+In degree thirteen the multiplicity word is
+$\mathtt{3201220100020}$. It is one of the thirty-one types
+at step four left one step short in \cite{Thirteen}.
+For any odd multiple $n$ of thirteen use these same jumps
+on the grid of order $n$, with zero jumps elsewhere.
+The sum and first moment modulo one of the jumps vanish,
+so these are again Dwork characters.
+
+We recall precisely the support test in question.
+A pair $(a,b)$ of distinct letters in $\QZ$ gives a rank-one
+system with exponents $a,b-a,-b$ at zero, one, infinity.
+Take a list $L$ of $d$ such pairs. On a product of Fermat
+curves $U_i^N+V_i^N=1$ with a common denominator $N$ use
+the character $(Na_i,N(b_i-a_i))_i$ for the coordinate
+scalings. Use the smooth projective model of a very general
+fiber of $\prod U_i^N=t$ in \cite[Section 2]{Pack}.
+A contribution of $c\ge0$ means support in codimension
+at least $c$ on the indicated character part of $H^{d-1}$,
+with complex coefficients obtained by extension of scalars
+from the rational support filtration. For $c>0$ require
+$D(L)=\sum_i([a_i]-[b_i])\ne0$. Define the effective
+length $k=d-2c$.
+
+The product rule \cite[Proposition 2.2]{Pack}, using the determinant comparison of \cite{FS} based on \cite{Z}, allows any
+number of such lists if their end differences sum to $D_b$
+and the \emph{total} multiset of increments $b_i-a_i$ is
+stable under negation. The resulting support step for $P_b$
+at every smooth member is
+\[
+                      \frac{n-1-\sum k}{2}
+\]
+when this is nonnegative. Each list may use its own
+denominator. In the product rule the individual curves
+enter by their rank-one systems and local vanishing lines,
+so their covering degrees need not agree across lists.
+
+\begin{thm}\label{th:main}
+Let $n$ be any odd multiple of thirteen and $D_b=\triD$.
+The rational orbit of $P_b$ has very general Hodge step
+$(n-5)/2$, and has geometric support through step $(n-7)/2$
+at every smooth member. Any use of the product rule reaching
+the predicted step must consist of a single nonempty list.
+That list must have even length at least six and must itself
+supply at least one step of support.
+\end{thm}
+
+Thus adding arbitrary auxiliary roots of unity to the
+product construction does not suffice to reduce this type
+to shorter contributions. The theorem leaves open an
+unsplit list with its own geometric support, as well as
+other constructions.
+
+\section{A necessary inequality before pairing the increments}
+For any finite integral sum $D=\sum D_y[y]$ of mass zero on
+$\QZ$, and a unit $u$ modulo a common denominator, put
+\[
+                    W_D(u,x)=\sum_y D_y\fpart{uy-x}
+                   \qquad (x\in\R/\Z).
+\]
+Braces denote fractional part. This function of $x$ is
+constant on the open arcs between the images of the letters,
+and jumps by $D_y$ at $uy$. Use values on open arcs throughout.
+Enlarging the denominator does not change the set of orders
+on a fixed support, since units lift.
+
+For $D=D_b\ne0$ write $H(D)=\max_{u,x}|W_D(u,x)|$. Then
+the rational orbit of $P_b$ has Hodge step
+\begin{equation}\label{eq:hd}
+                       (n-1)/2-H(D)
+\end{equation}
+at a very general parameter \cite[Sections 2 and 6]{FS}.
+Indeed the centered cumulative sums of the jumps equal
+$W_D$ since their mean is zero and their jumps agree.
+We use the convention of half the doubled height of that
+reference. The upper bound on geometric support follows
+already from the Hodge indices of the orbit, which are
+constant on the smooth pencil.
+
+\begin{prop}\label{prop:shift}
+For one nonempty list $L$ as above, with increments
+$\theta_i$ and contribution $c$, one has
+\[
+             0\le W_{D(L)}(u,x)+\sum_i\fpart{u\theta_i}-c
+                                    \le d-2c
+\]
+for every unit order and every open arc. The expression
+in the middle is integral. In particular the effective
+length is positive.
+\end{prop}
+
+\begin{proof}
+Fix $u,x$, taking the cut away from all endpoints in the list. We construct a Dwork character on a sufficiently
+large grid. It is convenient to make the choices of new
+endpoints directly in the order after multiplication by $u$.
+All open intervals below contain infinitely many rational
+points. We can take an even grid of arbitrarily large order
+$n$ divisible by the resulting denominators, lift $u$ to
+a unit there and transport these new choices back by its
+inverse. Previously specified differences are preserved.
+
+Add a rank-one pair of increment $-\theta_i$ for each $i$.
+Writing $z_i=\fpart{u\theta_i}$, take the first transformed
+endpoint with fractional distance from $x$ strictly between
+$z_i$ and one. Then the second has distance smaller by $z_i$.
+These pairs add $\sum z_i$ to the walk and give total
+increment symmetry. Avoid all existing and newly chosen
+endpoints, except for the required coincidences below.
+
+Some old negative coefficients may have magnitude greater
+than one. For each excess copy add two initial letters,
+one equal to that negative letter, and two final letters,
+with equal sums modulo one on the two sides. Choose the
+other initial distance from $x$ so that the two initial
+distances sum to a number $s>1$. Take two positive final
+distances summing to $s-1$. There is an open interval of
+choices, so we can again avoid coincidences and the cut.
+These two pairs have opposite nonzero increments and
+contribute one to the walk. Let $r$ be the number of such
+operations.
+
+Finally use a fresh pair of increment $1/2$ contributing
+$1/2$ to the walk, by choosing the initial distance larger
+than $1/2$. This makes the end difference $D'$ have first
+moment $1/2$ modulo one, exactly the condition in even
+degree. Its mass is zero and every coefficient is at least
+$-1$, so adding one to every coefficient gives multiplicities
+for a genuine Dwork character. It is nonzero as a jump list
+by the last fresh pair. Take $n$ large enough that the
+support step below is positive.
+
+Apply the product rule with zero contribution on the new
+curves and use \eqref{eq:hd}. The total effective length
+is $2d-2c+2r+1$. Hence
+\[
+  W_{D(L)}(u,x)+\sum_i z_i+r+\tfrac12
+                     \le H(D')\le d-c+r+\tfrac12.
+\]
+This proves the upper inequality. Apply it also to $-u,-x$.
+The old walk changes sign and each $z_i$ is replaced by
+$1-z_i$, giving the lower inequality. Integrality follows
+by reducing the formula modulo one. If the length were
+zero the walk would be constant, so the end difference
+would vanish, contrary to the requirement for $c>0$.
+\end{proof}
+
+\begin{rem}\label{rem:finite}
+The same inequalities with $c=0$ hold for the end difference
+of an arbitrary finite monodromy system, using as increments
+all nonzero interior exponents and $d$ their number with
+multiplicity. Use the identical auxiliary pairs as direct
+summands and the finite-system criterion \cite[Theorem 1.2]{FS}.
+Here the end difference takes exponents at zero minus
+\emph{inverse} infinity. Its moment is the negative of the
+sum of the increments, by the determinant relation.
+\end{rem}
+
+\section{An additive obstruction}
+
+Let $D$ be a mass-zero integral jump list on the grid of
+order thirteen with zero moment and $H(D)=2$.
+For $k=1$ or $2$ consider integral mass-zero lists $E$
+on \emph{any} rational grid, with a shift $\lambda_u$ for
+each unit on a common grid. We ask that for all cuts
+\begin{equation}\label{eq:split}
+\begin{split}
+   0&\le W_E(u,x)+\lambda_u\le k,\\
+   0&\le W_D(u,x)+2-W_E(u,x)-\lambda_u\le4-k.
+\end{split}
+\end{equation}
+We count lists $E$, not shifts. The centered version requires
+$\lambda_u=k/2$. The unrestricted shifts can be real.
+One can always enlarge a grid without affecting feasibility,
+since the conditions for each lifted order are identical.
+
+\begin{prop}\label{prop:ob}
+For $D=\triD$ there is no $E$ satisfying \eqref{eq:split}
+for either $k$, even with unrestricted shifts.
+\end{prop}
+
+\begin{proof}[Deduction of Theorem~\ref{th:main}]
+The six orders up to reversal in Table~\ref{tab:values} give
+$H(\triD)=2$, unchanged on the larger grids. This proves
+the Hodge statement by \eqref{eq:hd}. The cost-three
+certificate in \cite[Section 5]{Thirteen} for this word
+uses the first two families there, with fractions of
+denominator thirteen. The same lists and supports apply
+unchanged to the jumps on every indicated grid. This gives
+the asserted support through $(n-7)/2$.
+
+A product certificate reaching the predicted step must
+have total effective length exactly four by the Hodge bound.
+By negation symmetry the sum of all fractional parts of
+the increments in any unit order is half the total number
+of increments. The expressions of Proposition~\ref{prop:shift}
+therefore sum to $W_D+2$. If there are at least two lists,
+one of them has effective length $k=1$ or $2$. Its end
+difference and its shift in that proposition then solve
+\eqref{eq:split}, a contradiction. A single list of four
+pairs cannot produce negative mass six, which proves the
+last assertion.
+\end{proof}
+
+\begin{cor}\label{cor:finite}
+If a finite system realizes $\triD$ with four nonzero
+interior exponents stable under negation, there must be
+only one interior point with nontrivial inertia, and only
+one active irreducible constituent, with inertia minus
+identity of rank four.
+\end{cor}
+\begin{proof}
+Multiple active constituents would split the difference and
+increments, so Remark~\ref{rem:finite} and
+Proposition~\ref{prop:ob} exclude them. The same reasoning
+applies to successive changes at different punctures.
+Indeed take generators of the fundamental group with the
+zero operator $A$ followed by the interior operators in
+order, their total product being the inverse infinity
+operator $B$. For an interior operator $C$ and preceding
+product $A_0$, the triple $A_0,C,(A_0C)^{-1}$ itself defines
+a finite system by the punctured-sphere presentation.
+The end differences telescope and the nonzero interior
+exponents are unchanged. This proves the claim.
+\end{proof}
+
+\subsection{Bounding all possible auxiliary letters}
+Here is the reduction used both for the single example and
+for a larger calculation below. A gap
+$(j/13,(j+1)/13)$ in order $u$ is called saturated if the
+value of $W_D$ is $2$ or $-2$. Then both expressions in
+\eqref{eq:split} must be constant there. Thus no letter of
+$E$ with nonzero coefficient may fall strictly inside a
+saturated gap, for any unit lift. This conclusion is
+independent of $k$ and of the shifts.
+
+Write a proposed letter in primary components, as an element
+of denominator a power of thirteen plus a fraction of
+denominator $q$ prime to thirteen. If the power is
+$13^j$ with $j\ge2$, lift an order having a saturated gap.
+Fixing its residue modulo thirteen and fixing a unit
+modulo $q$, the images of this letter include an equally
+spaced set of spacing $1/13^{j-1}$ by the Chinese remainder
+theorem. None is on the grid of order thirteen. Thus a
+point is in the open gap, which is impossible.
+
+Every possible off-grid letter consequently has form
+$a/13+i/q$ with $q>1$ prime to thirteen and $(i,q)=1$.
+For a fixed order on the original grid all reduced residues
+modulo $q$ occur in the second term. The number of these
+in an open arc of length $1/13$ is at least
+\[
+                       \varphi(q)/13-2^{\omega(q)}
+\]
+by inclusion--exclusion over squarefree divisors, with
+error at most one per divisor. It is necessary that
+$\varphi(q)/2^{\omega(q)}\le13$. The prime-power factors
+of this ratio are $\ell^{j-1}(\ell-1)/2$. Only the factor
+for two can be less than one, with minimum $1/2$, so each
+factor is at most $26$. Enumerating these factors in
+increasing order of primes, starting with two, gives $122$
+possible $q>1$, the largest being $840$.
+
+For each such $q$ form the gap numbers
+\[
+            G_q=\{\lfloor 13i/q\rfloor:1\le i<q,\ (i,q)=1\}.
+\]
+Keep $(q,a)$ precisely if for every $u=1,\ldots,12$ and
+$j\in G_q$ the gap numbered $ua+j\bmod13$ is unsaturated
+for $u$. This test is exact for avoidance of the open gaps.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{r|rrrrrrrrrrrrr}
+\toprule
+$u\backslash j$ & 0&1&2&3&4&5&6&7&8&9&10&11&12\\
+\midrule
+1 &0&1&0&0&1&2&1&1&0&-1&-2&-1&-2\\
+2 &1&1&2&1&0&-1&-1&-2&-1&0&1&0&-1\\
+3 &1&0&1&2&1&0&-1&0&0&0&-1&-2&-1\\
+4 &0&-1&-1&0&1&2&1&2&1&0&-1&-2&-2\\
+5 &1&0&0&1&0&1&0&1&0&0&-1&-2&-1\\
+6 &0&1&0&0&1&1&2&1&0&-1&-2&-1&-2\\
+\bottomrule
+\end{tabular}
+\caption{Values of $W_{\triD}$ on open gaps in the first
+six unit orders. Negating the unit negates and reverses
+the row.}\label{tab:values}
+\end{table}
+
+\subsection{A small certificate for the obstruction}
+\begin{proof}[Proof of Proposition~\ref{prop:ob}]
+For \eqref{eq:star}, Table~\ref{tab:values} gives exactly
+\[
+         (q,a)=(2,2),(2,9),(3,0),(4,10),(6,1).
+\]
+Thus all possible letters, including the whole original grid,
+are contained in the grid of order $156$ with numerator list
+\[
+ \begin{split}
+   I=(&0,3,12,24,30,36,38,48,52,60,72,\\
+      &81,84,96,102,104,108,120,132,142,144).
+ \end{split}
+\]
+Let $e$ be the column of the $21$ coefficients of $E$ in
+this order. For a triple $(u,a,b)$ take the row
+\[
+          R(u,a,b)_i=\mathbf1\{0<(ui-a)\bmod156
+                                      \le(b-a)\bmod156\},\quad i\in I.
+\]
+The row measures the change in $W_E$ between just after
+$a/156$ and just after $b/156$ in order $u$. Write $h_z$
+for the entry in row $u\bmod13$ of the walk table in
+column $\lfloor z/12\rfloor$. We only take $|h_a|=2$, so
+$W_E+\lambda_u$ at the starting cut is
+$r=k\mathbf1\{h_a=2\}$. It follows that $R(u,a,b)e$ lies
+in the integer interval
+\begin{equation}\label{eq:interval}
+         [\max(0,h_b+k-2)-r,\ \min(k,h_b+2)-r].
+\end{equation}
+
+Form a square matrix $B$ starting with the all-ones row
+of total zero. Use the following twenty triples as its
+remaining rows, in order across each line.
+\[
+\begin{array}{rrrr}
+(1,60,120)&(1,60,144)&(17,60,84)&(17,60,132)\\
+(17,60,144)&(19,72,120)&(19,72,144)&(29,36,132)\\
+(41,24,84)&(43,60,84)&(43,60,132)&(53,60,120)\\
+(1,60,12)&(1,60,48)&(1,60,52)&(1,60,72)\\
+(1,60,81)&(1,60,84)&(1,60,108)&(5,132,0)
+\end{array}
+\]
+Direct elimination gives $\det B=1$. The first twelve
+triples have singleton intervals. The last eight have two
+possibilities each. For each $k$ take the $256$ columns
+$y$ of allowed values, including the initial zero. Starting
+with $e=B^{-1}y$, successively keep those satisfying
+\eqref{eq:interval} for these further triples:
+\begin{center}
+\small
+\begin{tabular}{clrr}
+\toprule
+$k$ & Additional triple & Input & Remaining \\
+\midrule
+1 & $(17,60,24)$ &256&10\\
+  & $(41,24,138)$ &10&0\\
+\addlinespace
+2 & $(17,60,22)$ &256&24\\
+  & $(19,72,48)$ &24&6\\
+  & $(5,132,84)$ &6&2\\
+  & $(5,132,150)$&2&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The included \texttt{short\_check} performs these row
+operations with exact rational numbers. No case survives.
+\end{proof}
+
+\section{Comparison on all thirty-one types}
+For the thirty-one words of \cite{Thirteen} left at step
+four the number permitting a split with $k=1$ is $29$.
+For $k=2$ it is $14$. With centered shifts the corresponding
+numbers are $28$ and $11$. Only \eqref{eq:star} fails both
+unrestricted tests. These are counts of feasible numerical
+conditions, with no sufficiency assertion about geometry.
+
+Here are details of the independent enumeration in
+\texttt{check\_splits.py}. Use all possible points from
+the gap test above and write $N$ for their least common
+denominator. Every jump of $E$ has absolute value at most
+$k$ by the first line of \eqref{eq:split}. Use arc rows as
+in the preceding proof, now on this grid, starting at a
+saturated cut whenever there is one. The analogues of
+\eqref{eq:interval}, together with the zero sum condition,
+are necessary. We use these rows to generate candidates
+and then check the original condition at all orders.
+
+For the generation step reduce the rows modulo the prime
+$10007$. Maintain echelon equations $r e=t y$ with $y$
+the tuple of values of the independent rows as they were
+encountered. If a new row is dependent, discard assignments
+of $y$ outside the allowed residues for that row. Otherwise
+append its possible small integer values to the assignments
+and use it as the next pivot. For all cases the assignments
+are exhausted or the rank reaches the number of points.
+Back substitution then gives the only possible residues
+of the jumps. Each has at most one lift to $[-k,k]$.
+This step cannot exclude a genuine integer solution.
+Rows with unit residue modulo thirteen between one and six
+suffice for generation. No assumption that generation alone
+is sufficient for feasibility is made.
+
+Finally test each candidate over the integers, using all
+units modulo $N$. For fixed $u$, compute $N W_E$ just before
+zero by summing each jump times its transformed numerator.
+Pass each letter by adding $N$ times its jump. At each
+resulting cut with value $h$ for the total walk $W_D$, the
+constraint on $N\lambda_u$ is the interval
+\[
+     [N\max(0,h+k-2),\ N\min(k,h+2)]-N W_E .
+\]
+Check nonempty intersection over all cuts in this order.
+For the centered count require also that $Nk/2$ be in the
+intersection. Since every change of either walk is tested,
+this verifies both lines of \eqref{eq:split} exactly.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Multiplicity word & Points & $N$ & $k=1$ & Centered & $k=2$ & Centered\\
+\midrule
+\texttt{4211100001201} & 18&78&5&2&0&0\\
+\texttt{4210011020110} & 18&52&6&4&8&4\\
+\texttt{4202100002101} & 20&390&1&1&2&2\\
+\texttt{4201200101011} & 18&78&4&2&2&0\\
+\texttt{4201111000120} & 20&78&5&3&4&2\\
+\texttt{3311100010201} & 20&78&4&2&0&0\\
+\texttt{3311001100210} & 23&78&6&2&4&0\\
+\texttt{3310200011101} & 20&78&4&1&2&0\\
+\texttt{3310111000120} & 29&780&4&2&4&4\\
+\texttt{3310102000210} & 16&78&1&1&0&0\\
+\texttt{3310020020110} & 19&156&1&1&2&2\\
+\texttt{3310011020200} & 19&156&2&2&0&0\\
+\texttt{3302100002110} & 19&156&1&1&0&0\\
+\texttt{3302001101110} & 17&78&3&1&4&2\\
+\texttt{3301200011110} & 22&78&6&3&6&2\\
+\texttt{3301101020200} & 18&78&1&1&0&0\\
+\texttt{3221010020020} & 21&156&1&1&0&0\\
+\texttt{3221002001020} & 26&156&2&1&0&0\\
+\texttt{3220120000120} & 19&78&2&2&0&0\\
+\texttt{3220102002001} & 25&78&2&2&0&0\\
+\texttt{3220021010020} & 23&156&1&1&2&2\\
+\texttt{3220020021010} & 23&156&1&1&0&0\\
+\texttt{3211200110020} & 29&156&7&3&0&0\\
+\texttt{3210220010020} & 28&156&0&0&4&4\\
+\texttt{3210200002012} & 26&156&1&1&0&0\\
+\texttt{3210200001202} & 19&156&1&1&0&0\\
+\texttt{3202200102010} & 21&156&1&0&0&0\\
+\texttt{3202010010202} & 16&26&1&1&0&0\\
+\texttt{3201220100020} & 21&156&0&0&0&0\\
+\texttt{2222100200020} & 42&5460&4&3&8&8\\
+\texttt{2222100020200} & 42&5460&4&3&8&8\\
+\midrule
+Total lists &&&82&49&60&40\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All counts are of the first summand $E$ for the displayed
+representative. In particular for $k=2$ either order of the
+two parts is counted. The arithmetic check is separate from
+the geometric comparison, which is used only in interpreting
+the inequalities as necessary conditions for support
+constructions. This is a research argument without machine
+verification of the geometric inputs.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{Pack} \emph{Packing triples for geometric coniveau
+on Dwork hypersurfaces}, companion research note,
+\texttt{papers/ghc-dwork-triple-packing}.
+\bibitem{Thirteen} \emph{Surface supports on the degree-thirteen
+Dwork pencil}, companion research note,
+\texttt{papers/ghc-dwork-thirteen}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
