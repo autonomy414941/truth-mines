@@ -63,8 +63,23 @@ theorem Moderate.mul (hx : Moderate x) (hy : Moderate y) : Moderate (x * y) :=
 theorem Moderate.add (hx : Moderate x) (hy : Moderate y) : Moderate (x + y) :=
   TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.add hx hy
 
+theorem Moderate.sub (hx : Moderate x) (hy : Moderate y) : Moderate (x - y) := by
+  rw [sub_eq_add_neg]
+  exact hx.add (TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.neg hy)
+
 theorem Moderate.const (x : K) : Moderate (fun _ => x) :=
   samplingScale.heightO_const x
+
+theorem Moderate.inv (hx : Moderate x) : Moderate x⁻¹ :=
+  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.inv hx
+
+theorem Moderate.sum [Fintype I] {a : I → ℕ → K} (ha : ∀ i, Moderate (a i)) :
+    Moderate (∑ i, a i) := by
+  suffices ∀ s : Finset I, Moderate (∑ i ∈ s, a i) from this _
+  intro s
+  induction s using Finset.induction_on with
+  | empty => rw [Finset.sum_empty]; exact Moderate.const 0
+  | insert i s hi ih => rw [Finset.sum_insert hi]; exact (ha i).add ih
 
 theorem height_sum [Fintype I] {x : I → ℕ → K} (h : ∀ i, Moderate (x i)) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, (∑ i, height (x i n)) ≤ B * n := by

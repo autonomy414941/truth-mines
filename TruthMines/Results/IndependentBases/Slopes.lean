@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.IndependentBases.Statement
 public import TruthMines.Results.IndependentBases.Approximation
-public import TruthMines.Results.PadicDynamics.Branches
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalPadic
 public import TruthMines.Results.BetaExpansions.Powers
 
 /-!
@@ -19,7 +20,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -29,13 +30,6 @@ variable {a b p : ℕ}
 
 theorem Independent.symm (h : Independent a b) : Independent b a :=
   fun i j hi hj => (h j i hj hi).symm
-
-theorem real_abv (x : ℚ) : realPlace.abv x = ‖algebraMap ℚ ℝ x‖ := by
-  change ‖algebraMap ℚ ℂ x‖ = _
-  rw [eq_ratCast,eq_ratCast,Complex.norm_ratCast,Real.norm_eq_abs]
-
-theorem real_nat (a : ℕ) : realPlace.abv a = a := by
-  rw [real_abv,map_natCast,Real.norm_of_nonneg (Nat.cast_nonneg _)]
 
 theorem log_base (ha : 1 < a) : 0 < Real.log a :=
   log_pos (by exact_mod_cast ha)

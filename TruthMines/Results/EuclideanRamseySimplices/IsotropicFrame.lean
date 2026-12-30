@@ -31,10 +31,10 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 
 noncomputable section
 
-open scoped ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
-open TruthMines.Core.EuclideanPeriodization
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.EuclideanPeriodization
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-! ## Section 1: `d`-Step Gram–Schmidt Orthogonalization on `Fin d → Space d` -/
 
@@ -253,7 +253,7 @@ theorem volume_frameDomain_toReal_pos {d : ℕ} (hd : 1 ≤ d) :
         have hball : ‖p i₀ - (1 / 2 : ℝ) • e i₀‖ < ε := by
           have hmem : p i₀ ∈ B i₀ := hp i₀ trivial
           rwa [Metric.mem_ball, dist_eq_norm] at hmem
-        have hc := TruthMines.Core.EuclideanPeriodization.abs_coord_le_norm
+        have hc := TruthMines.Core.Geometry.EuclideanPeriodization.abs_coord_le_norm
           (p i₀ - (1 / 2 : ℝ) • e i₀) i₀
         have hval : (p i₀ - (1 / 2 : ℝ) • e i₀) i₀ = p i₀ i₀ - 1 / 2 := by
           simp [e, EuclideanSpace.single, PiLp.sub_apply, PiLp.smul_apply]
@@ -267,7 +267,7 @@ theorem volume_frameDomain_toReal_pos {d : ℕ} (hd : 1 ≤ d) :
         have hball : ‖p r - (1 / 2 : ℝ) • e r‖ < ε := by
           have hmem : p r ∈ B r := hp r trivial
           rwa [Metric.mem_ball, dist_eq_norm] at hmem
-        have hc := TruthMines.Core.EuclideanPeriodization.abs_coord_le_norm
+        have hc := TruthMines.Core.Geometry.EuclideanPeriodization.abs_coord_le_norm
           (p r - (1 / 2 : ℝ) • e r) i₀
         have hval : (p r - (1 / 2 : ℝ) • e r) i₀ = p r i₀ := by
           simp [e, EuclideanSpace.single, PiLp.sub_apply, PiLp.smul_apply, hr_ne.symm]

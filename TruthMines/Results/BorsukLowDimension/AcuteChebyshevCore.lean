@@ -44,7 +44,7 @@ open Set
 open DoubleTriangleSectors (contact)
 open ThreeContactAdaptiveFrames (Admissible)
 
-open TruthMines.QuaternionRotation (norm_sq_eq_four)
+open TruthMines.Core.Geometry.QuaternionRotation (norm_sq_eq_four)
 
 local notation "E" => EuclideanSpace ℝ (Fin 4)
 

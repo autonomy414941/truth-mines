@@ -43,7 +43,7 @@ set_option autoImplicit false
 namespace TruthMines.UnitDistanceDensity25D
 
 open MeasureTheory
-open TruthMines.Core.BesselIntervalSoundness (glue_band_nonneg)
+open TruthMines.Core.Verification.BesselIntervalSoundness (glue_band_nonneg)
 
 private theorem cert25D_covered_nonneg :
     ∀ {t : ℝ}, (T_HALF : ℝ) / (T_GRID : ℝ) ≤ t →

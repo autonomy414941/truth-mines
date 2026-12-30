@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-! # Explicit finite-interval estimates for the symmetric-square residue
 
@@ -20,6 +21,8 @@ infinity.
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (norm_trapezoid_tail_le riemannZeta_eq_trapezoid_cutoff
+  trapezoidTerm)
 
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology ComplexConjugate

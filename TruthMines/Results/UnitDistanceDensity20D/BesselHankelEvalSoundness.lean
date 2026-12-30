@@ -28,7 +28,7 @@ open TruthMines.UnitDistanceDensity18D
    hankelOut_om16_sound hankelOut_om18_sound)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 

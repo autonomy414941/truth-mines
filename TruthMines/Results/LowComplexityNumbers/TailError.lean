@@ -16,6 +16,7 @@ namespace TruthMines.LowComplexityNumbers
 
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open Core.Combinatorics.Words BetaExpansions
@@ -64,7 +65,7 @@ theorem suffix_written [Fact p.Prime] (ha : 1 < a)
   obtain ⟨c,hc,rfl⟩ := shiftedBy_bands powers_le (fun _ => power_ray (p := p) ha) ht
   have hm (j) := coeff_moderate (band_coeff (hc j))
   have hm' (j) := (hz j).mul (hm j)
-  refine ⟨moderate_sum hm',value ∘ c,fun j => ⟨_,hc j,rfl⟩,?_⟩
+  refine ⟨Moderate.sum hm',value ∘ c,fun j => ⟨_,hc j,rfl⟩,?_⟩
   rw [value_sum hm']
   exact Finset.sum_congr rfl fun j _ => (value_mul (hz j) (hm j)).symm
 

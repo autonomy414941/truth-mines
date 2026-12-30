@@ -29,8 +29,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.EuclideanRamseySimplices
 
-open MeasureTheory Filter Topology Set TruthMines.Core.EuclideanPeriodization
-open scoped ENNReal TruthMines.Core.EuclideanPeriodization
+open MeasureTheory Filter Topology Set TruthMines.Core.Geometry.EuclideanPeriodization
+open scoped ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Section 1: Unit Regular `k`-Simplices, Avoiding Densities, and Measurable Colorings -/
 

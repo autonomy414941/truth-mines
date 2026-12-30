@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UlrichBundleRankBounds
 
-open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+open TruthMines.Core.Verification.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
 
 /-! ## Strict `SInt` Evaluation Wrappers and Tail-Recursive Rank Coverage -/
 

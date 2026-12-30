@@ -28,15 +28,15 @@ Real-analytic soundness proofs for `TruthMines.Core.Verification.SphericalBessel
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.SphericalBesselHorner
+namespace TruthMines.Core.Verification.SphericalBesselHorner
 
-open TruthMines.Core.SphericalBesselChecker
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.SphericalBesselChecker
+open TruthMines.Core.Verification.BesselIntervalSoundness
   (realPosHorner realPosHorner_nonneg realPosHorner_mono bilinear_err)
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselKernels
-open TruthMines.Core.BesselEnvelopes
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Analysis.BesselKernels
+open TruthMines.Core.Analysis.BesselEnvelopes
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -1465,6 +1465,6 @@ theorem abs_sphericalOmegaDeriv2_le_sum {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
 
 end
 
-end TruthMines.Core.SphericalBesselHorner
+end TruthMines.Core.Verification.SphericalBesselHorner
 
 end

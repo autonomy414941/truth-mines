@@ -91,7 +91,7 @@ structure PackedVec where
   rev : Nat
   sumU : Nat
 
-open TruthMines.PureKernelStream (forceNatK)
+open TruthMines.Core.Verification.PureKernelStream (forceNatK)
 
 /-- Forces all three `Nat` fields of a `PackedVec` once before passing to `k`. -/
 def withStrictPackedVec {α : Type} (v : PackedVec) (k : PackedVec → α) : α :=

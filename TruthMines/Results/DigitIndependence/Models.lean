@@ -17,15 +17,16 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {A I : Type} [Fintype A] [Fintype I] {w : Place ℚ} {c : ℝ}
   {x : A → Limit} {z : I → Limit} {v u : Limit} {C : ℝ}
 
 structure Model (w : Place ℚ) (c : ℝ) (x : A → Limit) (u : Limit) : Prop where
-  blocks : ∀ i, x i ∈ DigitIndependence.blocks
+  blocks : ∀ i, x i ∈ TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.blocks
   approx : ∀ r, ∃ y, Written w (line c) x y ∧ Small r (u-y)
 
 /-- Repetition with arbitrarily deep cancellation after the second
@@ -37,7 +38,7 @@ def Repeats (w : Place ℚ) (c : ℝ) (x : A → Limit) (u : Limit) :=
 
 structure Reduction (w : Place ℚ) (c : ℝ) (x : A → Limit) (z : I → Limit)
     (v : Limit) (C : ℝ) : Prop where
-  blocks : ∀ i, z i ∈ DigitIndependence.blocks
+  blocks : ∀ i, z i ∈ TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.blocks
   independent : IndependentOver (sums w c) z
   mem : v ∈ sums w c
   ne : v ≠ 0

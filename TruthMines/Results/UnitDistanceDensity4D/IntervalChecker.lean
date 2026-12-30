@@ -30,7 +30,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 def listTakeNat {α : Type} : Nat → List α → List α
   | 0, _ => []
@@ -375,7 +375,7 @@ structure SinCosVal4 where
   cosVal : SInt
 
 @[inline] def evalSinCosNat4 (rHi tNum : Nat) : SinCosVal4 :=
-  let sc := TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum
+  let sc := TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum
   ⟨sc.ok, ⟨sc.sinNeg, sc.sinMag⟩, ⟨sc.cosNeg, sc.cosMag⟩⟩
 
 /-- Step denominator `(2j+1)(2j+2)^2(2j+3)`, `(2j+2)(2j+3)^2(2j+4)`, `(2j+1)^2(2j+2)^2`, or

@@ -31,7 +31,7 @@ This module builds two layers atop `WhitneyChernIdentity.lean`:
      `kCBound = 2^464` guaranteeing zero cross-limb carry, and proves end-to-end soundness
      (`checkKCertFast_sound`, `checkBatch_sound`) connecting pure-kernel `decide` certificates to
      `ulrichChern (r : ℚ) (D : ℚ) j` for **every** `D ≥ b`.
-   * Represents fixed-degree scalar recurrences over `TruthMines.KernelFixedPoint.SInt` and proves end-to-end
+   * Represents fixed-degree scalar recurrences over `TruthMines.Core.Verification.KernelFixedPoint.SInt` and proves end-to-end
      soundness (`checkScalarCert_sound`, `checkScalarBatch_sound`) combining Chern positivity
      (`C_j(r, D) ≥ 0`), rank vanishing (`C_j(r, D) = 0` for `r < j`), and integral Chow degree
      integrality (`D · C_j(r, D) ∈ ℤ`).
@@ -1735,7 +1735,7 @@ theorem checkBatch_sound {baseD scaleP : ℕ} {Ps : List KPoly} {batch : List (�
 
 /-! ## Scalar Fixed-Degree Engine (`SInt`) with Integral Chow Divisibility -/
 
-open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+open TruthMines.Core.Verification.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
 
 @[inline] def sIsZero (a : SInt) : Bool :=
   Nat.beq a.mag 0

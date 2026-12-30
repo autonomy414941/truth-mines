@@ -3,9 +3,9 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.DualPositiveZeroModeShift4
 public import TruthMines.Results.GL4BeyondEndoscopy.FiniteRectangleResidue4
-public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.Topology.MetricSpace.Thickening
 public import TruthMines.Core.Combinatorics.GaussianBinomial
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 
 /-! # Analytic regularization of the genuine dual integrand near its central pole -/
 
@@ -14,29 +14,24 @@ set_option autoImplicit false
 
 open Set Filter MeasureTheory Complex
 open scoped Classical BigOperators Topology
-open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+open TruthMines.Core.NumberTheory.Analytic (poleFreeLFunction_modOne_eq_riemannZeta₁
+  poleFreeLFunction_ne_zero_of_one_le_re)
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 
 def dualIndentationDomain4 (α : ℝ) : Set ℂ :=
   {z | -1<z.re ∧ z.re<1/4 ∧ -(3:ℝ)/4< -1/2+(1-α)*z.re ∧
-    zetaMulSubOne (1+z)≠0 ∧ zetaMulSubOne (1+2*z)≠0 ∧ zetaMulSubOne (1+3*z)≠0}
+    riemannZeta₁ (1+z)≠0 ∧ riemannZeta₁ (1+2*z)≠0 ∧ riemannZeta₁ (1+3*z)≠0}
 
 theorem dualIndentationDomain4_open (α : ℝ) : IsOpen (dualIndentationDomain4 α) := by
   unfold dualIndentationDomain4
   exact (isOpen_lt continuous_const continuous_re).inter ((isOpen_lt continuous_re continuous_const).inter
     ((isOpen_lt continuous_const (continuous_const.add (continuous_const.mul continuous_re))).inter
-      ((isOpen_ne_fun (continuous_zetaMulSubOne.comp (by fun_prop)) continuous_const).inter
-        ((isOpen_ne_fun (continuous_zetaMulSubOne.comp (by fun_prop)) continuous_const).inter
-          (isOpen_ne_fun (continuous_zetaMulSubOne.comp (by fun_prop)) continuous_const)))))
-
-private theorem zetaMulSubOne_noZero4 (z : ℂ) (hz : 1≤z.re) : zetaMulSubOne z≠0 := by
-  by_cases h : z=1
-  · rw [h,zetaMulSubOne_one]; exact one_ne_zero
-  · rw [zetaMulSubOne_eq_of_ne h]
-    exact mul_ne_zero (sub_ne_zero.mpr h) (riemannZeta_ne_zero_of_one_le_re hz)
+      ((isOpen_ne_fun (differentiable_riemannZeta₁.continuous.comp (by fun_prop)) continuous_const).inter
+        ((isOpen_ne_fun (differentiable_riemannZeta₁.continuous.comp (by fun_prop)) continuous_const).inter
+          (isOpen_ne_fun (differentiable_riemannZeta₁.continuous.comp (by fun_prop)) continuous_const)))))
 
 /-- For every fixed height and positive abscissa less than 1/4,
 the actual zeta denominators stay nonzero on a rectangle extending a
@@ -52,7 +47,7 @@ theorem exists_dualIndentationWidth4 (α η T : ℝ) (hα : α<1) (hη : 0<η) (
     have hr : 0≤z.re ∧ z.re≤η := hz.1
     have hβ : 0<1-α := by linarith
     refine ⟨by linarith,by linarith,by nlinarith [mul_nonneg hβ.le hr.1],?_,?_,?_⟩
-    all_goals apply zetaMulSubOne_noZero4; simp [Complex.add_re,Complex.mul_re]; linarith
+    all_goals rw [← poleFreeLFunction_modOne_eq_riemannZeta₁]; apply poleFreeLFunction_ne_zero_of_one_le_re (1 : DirichletCharacter ℂ 1); simp [Complex.add_re,Complex.mul_re]; linarith
   obtain ⟨δ,hδ,hSub⟩ := hK.exists_cthickening_subset_open (dualIndentationDomain4_open α) hKU
   refine ⟨δ,hδ,fun e he heδ z hz=>hSub ?_⟩
   let w := vertical4 (max 0 z.re) z.im
@@ -81,7 +76,7 @@ theorem dualCentralFactor4_differentiableOn (f : RealGL4→ℂ) (hf : IsAdmissib
     DifferentiableOn ℂ (dualCentralFactor4 f p k α) (dualIndentationDomain4 α) := by
   intro z hz
   have hz' : -1<z.re ∧ z.re<1/4 ∧ -(3:ℝ)/4< -1/2+(1-α)*z.re ∧
-      zetaMulSubOne (1+z)≠0 ∧ zetaMulSubOne (1+2*z)≠0 ∧ zetaMulSubOne (1+3*z)≠0 := hz
+      riemannZeta₁ (1+z)≠0 ∧ riemannZeta₁ (1+2*z)≠0 ∧ riemannZeta₁ (1+3*z)≠0 := hz
   let β := 1-α
   have hZ (j : ℕ) (hj : j∈Finset.Icc 2 4) : DifferentiableAt ℂ (fun u : ℂ=>riemannZeta ((j:ℂ)*u)) z := by
     have hj' := Finset.mem_Icc.mp hj
@@ -93,8 +88,8 @@ theorem dualCentralFactor4_differentiableOn (f : RealGL4→ℂ) (hf : IsAdmissib
       have hj0 : 0≤(j:ℝ) := Nat.cast_nonneg _
       nlinarith [mul_le_mul_of_nonneg_left hz'.2.1.le hj0]
     exact (differentiableAt_riemannZeta hn).comp z (by fun_prop)
-  have hden (j : ℕ) : DifferentiableAt ℂ (fun u : ℂ=>zetaMulSubOne (1+(j:ℂ)*u)) z :=
-    differentiable_zetaMulSubOne.differentiableAt.comp z (by fun_prop)
+  have hden (j : ℕ) : DifferentiableAt ℂ (fun u : ℂ=>riemannZeta₁ (1+(j:ℂ)*u)) z :=
+    differentiable_riemannZeta₁.differentiableAt.comp z (by fun_prop)
   have hQ : DifferentiableAt ℂ (fun u : ℂ=>qBinom k 3 ((p:ℂ)^(-u))) z := by
     simp_rw [←eval_qBinomPoly]
     apply (qBinomPoly ℂ k 3).differentiable.differentiableAt.comp z

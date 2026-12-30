@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity3D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 def factNat : Nat → Nat
   | 0 => 1
@@ -485,7 +485,7 @@ def checkGlobalData (hdr : GlobalCertHeader) (cuts : List RawCut)
 /-! ### Fast `Nat` range-reduced `(sin, cos)` and Macro-Block Taylor polynomial verifier -/
 
 @[inline] def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
-  TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi t0Num
+  TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat T_GRID rHi t0Num
 
 def TierSpec.delta (ts : TierSpec) : Nat → Nat
   | 0 => ts.delta0 | 1 => ts.delta1 | 2 => ts.delta2 | 3 => ts.delta3 | 4 => ts.delta4

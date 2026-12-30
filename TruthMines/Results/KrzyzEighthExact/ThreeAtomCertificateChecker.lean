@@ -121,10 +121,10 @@ def checkB2IntervalList : List B2IntervalBound → List B2IntervalWitness → Bo
   | _, _ => false
 
 def checkB2MonotoneChain : List B2IntervalBound → Nat → Nat → Nat → Bool :=
-  TruthMines.IntervalChain.checkMonotoneUpperChain
+  TruthMines.Core.Verification.IntervalChain.checkMonotoneUpperChain
     B2IntervalBound.ka B2IntervalBound.kb B2IntervalBound.ubMicro 951100
 
-open TruthMines.PureKernelStream (forceNatK)
+open TruthMines.Core.Verification.PureKernelStream (forceNatK)
 
 def revForceIntList : List Int → List Int → List Int
   | [], acc => acc
@@ -321,10 +321,10 @@ def checkThreeAtomSosList : List ThreeAtomSosClaim → List ThreeAtomSosWitness 
   | c :: cs, w :: ws => checkThreeAtomSosPair c w && checkThreeAtomSosList cs ws
   | _, _ => false
 
-abbrev B2SearchTree := TruthMines.IntervalChain.BalancedSearchTree B2IntervalBound
+abbrev B2SearchTree := TruthMines.Core.Verification.IntervalChain.BalancedSearchTree B2IntervalBound
 
 def buildB2SearchTree : Nat → List B2IntervalBound → B2SearchTree :=
-  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList
+  TruthMines.Core.Verification.IntervalChain.BalancedSearchTree.ofSortedList
 
 def lookupB2Interval (t : B2SearchTree) (k0 : Nat) : Option B2IntervalBound :=
   t.lookupInterval B2IntervalBound.ka B2IntervalBound.kb k0
@@ -336,10 +336,10 @@ def evalB2Micro (b2t : B2SearchTree) (k0 : Nat) : Option Nat :=
     | some b => if decide (b.ka ≤ k0 ∧ k0 < b.kb) then some b.ubMicro else none
     | none => none
 
-abbrev CornerSearchTree := TruthMines.IntervalChain.BalancedSearchTree ThreeAtomSosClaim
+abbrev CornerSearchTree := TruthMines.Core.Verification.IntervalChain.BalancedSearchTree ThreeAtomSosClaim
 
 def buildCornerSearchTree : Nat → List ThreeAtomSosClaim → CornerSearchTree :=
-  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList
+  TruthMines.Core.Verification.IntervalChain.BalancedSearchTree.ofSortedList
 
 def cmpTriple (a0 a1 a2 b0 b1 b2 : Nat) : Ordering :=
   if a0 < b0 then .lt else if b0 < a0 then .gt

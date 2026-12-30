@@ -35,7 +35,7 @@ def uses (v w : Place K) (p : ℝ × ℝ) (x : A → ℕ → K) (u : ℕ → ℕ
 theorem moderate_form (hm : ∀ i, Moderate (x i))
     (hc : ∀ i, controlled v w p (fun j => c j i)) (j : ℕ) :
     Moderate (form x c j) :=
-  moderate_sum (fun i => (hm i).mul (coeff_moderate ((hc i).coefficient j)))
+  Moderate.sum (fun i => (hm i).mul (coeff_moderate ((hc i).coefficient j)))
 
 private theorem uses.reduce (h : uses v w p x u) {b : A → ℕ → K}
     (hb : ∀ i, b i ∈ coeff K) (he : atScale (∑ i, x i * b i) = 0) (k : A) :

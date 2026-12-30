@@ -36,7 +36,7 @@ namespace TruthMines.UnitDistanceDensity2D
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 
 /-- First standard basis vector `e₀ = (1, 0)` in `ℝ²`. -/
@@ -51,18 +51,18 @@ theorem norm_e0 : ‖e0‖ = 1 := by
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * (n₀, n₁) ∈ ℝ²` associated to the 2-torus
 Fourier mode `n : Fin 2 → ℤ` at period `L + 2`. -/
 abbrev freqVec (L : ℝ) (n : Fin 2 → ℤ) : Space2 :=
-  TruthMines.Core.TorusSpectralDual.freqVec L n
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec L n
 
 theorem re_mFourier_torusProj_scaled (L : ℝ) (n : Fin 2 → ℤ) (h : Space2) :
     (UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h))).re =
       Real.cos (inner ℝ (freqVec L n) h) :=
-  TruthMines.Core.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
+  TruthMines.Core.Geometry.TorusSpectralDual.re_mFourier_torusProj_scaled L n h
 
 theorem mFourierCoeff_translate (f : UnitAddTorus (Fin 2) → ℂ)
     (w : UnitAddTorus (Fin 2)) (n : Fin 2 → ℤ) :
     UnitAddTorus.mFourierCoeff (fun u => f (u + w)) n =
       UnitAddTorus.mFourier n w * UnitAddTorus.mFourierCoeff f n :=
-  TruthMines.Core.TorusSpectralDual.mFourierCoeff_translate f w n
+  TruthMines.Core.Geometry.TorusSpectralDual.mFourierCoeff_translate f w n
 
 /-- **2-Torus Parseval Autocorrelation Formula**:
 For any measurable set `S ⊆ UnitAddTorus (Fin 2)` and vector `h ∈ ℝ²`,
@@ -76,14 +76,14 @@ theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 2))}
       (∫ u : UnitAddTorus (Fin 2),
         S.indicator (fun _ => (1 : ℝ)) u *
           S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
-  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
+  TruthMines.Core.Geometry.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
 
 theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 2))} (hS : MeasurableSet S) :
     HasSum
       (fun n : Fin 2 → ℤ =>
         ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
       (∫ u : UnitAddTorus (Fin 2), S.indicator (fun _ => (1 : ℝ)) u) :=
-  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
+  TruthMines.Core.Geometry.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
 
 theorem continuous_orthoMap_angle (σ : Bool) (h : Space2) :
     Continuous (fun θ : ℝ => orthoMap σ θ h) := by

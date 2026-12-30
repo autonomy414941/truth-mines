@@ -27,9 +27,9 @@ namespace TruthMines.Results.UnitDistanceDensity21D
 
 noncomputable section
 
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 /-! ## Section 1: Closed-Form Trigonometric Identities (`d = 5, 7, 9, 11, 13, 15, 17, 19, 21`) -/
 
@@ -214,17 +214,17 @@ theorem abs_cos_sub_series3_le (x : ℝ) :
 /-! ## Section 4: Nested-Ratio Horner Decomposition and 110-Term Truncation on `[0, 60]` -/
 
 private theorem omEvenDensFrom_eq_core (d : Nat) :
-    ∀ (m n : Nat), omEvenDensFrom d m n = TruthMines.Core.SphericalBesselChecker.omEvenDensFrom d m n
+    ∀ (m n : Nat), omEvenDensFrom d m n = TruthMines.Core.Verification.SphericalBesselChecker.omEvenDensFrom d m n
   | _, 0 => rfl
   | m, n + 1 => by
-    simp only [omEvenDensFrom, TruthMines.Core.SphericalBesselChecker.omEvenDensFrom,
+    simp only [omEvenDensFrom, TruthMines.Core.Verification.SphericalBesselChecker.omEvenDensFrom,
       nat_mul_def, nat_add_def, omEvenDensFrom_eq_core d (m + 1) n]
 
 private theorem omOddDensFrom_eq_core (d : Nat) :
-    ∀ (m n : Nat), omOddDensFrom d m n = TruthMines.Core.SphericalBesselChecker.omOddDensFrom d m n
+    ∀ (m n : Nat), omOddDensFrom d m n = TruthMines.Core.Verification.SphericalBesselChecker.omOddDensFrom d m n
   | _, 0 => rfl
   | m, n + 1 => by
-    simp only [omOddDensFrom, TruthMines.Core.SphericalBesselChecker.omOddDensFrom,
+    simp only [omOddDensFrom, TruthMines.Core.Verification.SphericalBesselChecker.omOddDensFrom,
       nat_mul_def, nat_add_def, omOddDensFrom_eq_core d (m + 1) n]
 
 theorem evenOddHorner_eq_sphericalOmegaSeries (d N : Nat) (hd : 1 ≤ d) (y : ℝ) :
@@ -232,15 +232,15 @@ theorem evenOddHorner_eq_sphericalOmegaSeries (d N : Nat) (hd : 1 ≤ d) (y : �
       ((y ^ 2 / 2) / (d : ℝ)) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d 0 N) =
     sphericalOmegaSeries d (2 * N + 2) y := by
   rw [omEvenDensFrom_eq_core, omOddDensFrom_eq_core]
-  exact TruthMines.Core.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
+  exact TruthMines.Core.Verification.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
 
 theorem sphericalOmegaCoeff_1_eq (k : Nat) :
     sphericalOmegaCoeff 1 k = 1 / (((2 * k).factorial : Nat) : ℝ) :=
-  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_1_eq k
+  TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaCoeff_1_eq k
 
 theorem sphericalOmegaCoeff_3_eq (k : Nat) :
     sphericalOmegaCoeff 3 k = 1 / (((2 * k + 1).factorial : Nat) : ℝ) :=
-  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_3_eq k
+  TruthMines.Core.Verification.SphericalBesselHorner.sphericalOmegaCoeff_3_eq k
 
 private theorem sinSeq_odd_zero (m : Nat) : sinSeq (2 * m + 1) 0 = (-1 : ℝ) ^ m := by
   rcases Nat.even_or_odd' m with ⟨q, rfl | rfl⟩

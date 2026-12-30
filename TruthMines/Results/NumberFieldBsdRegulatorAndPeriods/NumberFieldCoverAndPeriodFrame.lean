@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.ShortFinitePlaceFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ComplexTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
@@ -47,6 +48,8 @@ open scoped Topology Matrix BigOperators MatrixGroups
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 

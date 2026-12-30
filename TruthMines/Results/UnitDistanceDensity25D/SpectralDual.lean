@@ -26,8 +26,8 @@ namespace TruthMines.UnitDistanceDensity25D
 noncomputable section
 
 open MeasureTheory
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- The 12-rung `(25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3)` ladder list for `d = 25`. -/
 def ladderRungs25D (c25 c23 c21 c19 c17 c15 c13 c11 c9 c7 c5 c3 : ℝ) : List (ℝ × ℕ) :=

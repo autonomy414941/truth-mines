@@ -13,7 +13,7 @@ Settled pure-kernel lower bounds `N(19, 3) ≥ 2,828` and `N(20, 3) ≥ 2,909` l
 
 namespace TruthMines.Results.DegreeDiameterBounds
 
-open TruthMines.DegreeDiameter
+open TruthMines.Core.Verification.DegreeDiameter
 
 /-- **Open Optimality Question for `N(19, 3)`**: Is `N(19, 3) ≤ 2,828`?
 With `degreeDiameterBound19_3_proved` (`N(19, 3) ≥ 2,828`) and the Bannai-Ito defect-2 upper bound

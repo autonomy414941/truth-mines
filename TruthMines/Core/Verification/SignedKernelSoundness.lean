@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Verification.SignedKernel
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 @[simp] theorem powNat_eq (base k : Nat) : powNat base k = base ^ k := by
   induction k with

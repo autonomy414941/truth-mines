@@ -37,7 +37,7 @@ noncomputable section
 
 open MeasureTheory Set Filter Topology
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- Eighteen-dimensional spherical radial Fourier profile
 `Ω₁₈(x) = J₀(x) + (16/9) J₂(x) + (56/45) J₄(x) + (112/165) J₆(x) + (28/99) J₈(x) + (112/1287) J₁₀(x) + (8/429) J₁₂(x) + (16/6435) J₁₄(x) + (1/6435) J₁₆(x)`. -/

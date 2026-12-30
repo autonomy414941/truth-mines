@@ -26,8 +26,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC6Turan
 
-open TruthMines.PureKernelStream (PTree forceNatK)
-open TruthMines.IntervalChain (ptreeGetNatD0 ptreeGetSlot)
+open TruthMines.Core.Verification.PureKernelStream (PTree forceNatK)
+open TruthMines.Core.Verification.IntervalChain (ptreeGetNatD0 ptreeGetSlot)
 
 abbrev ChunkTree := PTree Nat
 

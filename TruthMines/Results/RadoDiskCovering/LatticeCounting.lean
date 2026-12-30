@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.RadoDiskCovering
 
-export TruthMines.RadoCovering (
+export TruthMines.Core.Geometry.RadoCovering (
   unitCube closedUnitCube intVec intVec_apply fundCell
   measurableSet_unitCube measurableSet_fundCell closedUnitCube_eq_parallelepiped
   volume_unitCube_le_one volume_fundCell_le volume_fundCell_pos

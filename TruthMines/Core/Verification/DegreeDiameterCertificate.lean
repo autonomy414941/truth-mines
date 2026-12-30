@@ -28,10 +28,10 @@ pairwise-coprime product-divisibility slice evaluators (`TruthMines.Core.PureKer
 
 set_option autoImplicit false
 
-namespace TruthMines.DegreeDiameter
+namespace TruthMines.Core.Verification.DegreeDiameter
 
-open TruthMines.PureKernelStream
-open TruthMines.PureKernelGraph
+open TruthMines.Core.Verification.PureKernelStream
+open TruthMines.Core.Verification.PureKernelGraph
 
 /-! ### Canonical Degree-Diameter Definitions -/
 
@@ -678,4 +678,4 @@ theorem degreeDiameterLowerBound_of_twoSlices (d Δ n mid : ℕ) (adjList : List
   degreeDiameterLowerBound_of_twoSlices_anyDiam d Δ 3 n mid adjList
     hlen hmid hadj1 hadj2 hwts hb3_1 hb3_2
 
-end TruthMines.DegreeDiameter
+end TruthMines.Core.Verification.DegreeDiameter

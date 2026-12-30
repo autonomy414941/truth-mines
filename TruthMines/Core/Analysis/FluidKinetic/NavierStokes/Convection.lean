@@ -44,7 +44,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 open TruthMines.Core.Analysis.FluidKinetic
 

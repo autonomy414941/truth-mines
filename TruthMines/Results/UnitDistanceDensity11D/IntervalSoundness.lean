@@ -31,15 +31,15 @@ noncomputable section
 
 theorem listLenNat_eq {α : Type} (xs : List α) (acc : Nat) :
     listLenNat xs acc = xs.length + acc :=
-  TruthMines.KernelFixedPoint.listLenNat_eq_length_add xs acc
+  TruthMines.Core.Verification.KernelFixedPoint.listLenNat_eq_length_add xs acc
 
 theorem listNthNat_eq_getElem? {α : Type} (xs : List α) (cur target : Nat) (hle : cur ≤ target) :
     listNthNat xs cur target = xs[target - cur]? :=
-  TruthMines.KernelFixedPoint.listNthNat_eq_getElem?_sub xs cur target hle
+  TruthMines.Core.Verification.KernelFixedPoint.listNthNat_eq_getElem?_sub xs cur target hle
 
 theorem listNthNat_zero {α : Type} (xs : List α) (i : Nat) :
     listNthNat xs 0 i = xs[i]? :=
-  TruthMines.Core.BesselIntervalSoundness.listNthNat_zero xs i
+  TruthMines.Core.Verification.BesselIntervalSoundness.listNthNat_zero xs i
 
 /-- Real value `rNum / rDen` of a rational radius record. -/
 def radToReal (r : RationalRadius) : ℝ :=
@@ -1697,7 +1697,7 @@ theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (h1 : ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (b : ℝ) / 1024 → P t)
     (h2 : ∀ {t : ℝ}, (b : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t) :
     ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t :=
-  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 1024 h1 h2
+  TruthMines.Core.Verification.BesselIntervalSoundness.glue_band_nonneg 1024 h1 h2
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ¹¹`**:
 Given `checkGlobalCert11D cert = true` and certified nonnegativity of `cert.toDualProfile` across

@@ -25,9 +25,9 @@ namespace TruthMines.Results.UnitDistanceDensity21D
 
 noncomputable section
 
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 /-! ## Section 1: Soundness of `checkOrigin21D` on `t = 0` and `t ∈ [0, 2]` -/
 

@@ -27,8 +27,8 @@ namespace TruthMines.Results.UnitDistanceDensity21D
 noncomputable section
 
 open MeasureTheory Filter
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 theorem sphericalOmega_3_eq {x : ℝ} (hx : x ≠ 0) :
     sphericalOmega 3 x = Real.sin x / x := by

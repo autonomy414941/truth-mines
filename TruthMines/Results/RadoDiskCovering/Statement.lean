@@ -17,7 +17,7 @@ set_option autoImplicit false
 @[expose] public section
 
 open MeasureTheory
-open TruthMines.RadoCovering (unionClosedBalls)
+open TruthMines.Core.Geometry.RadoCovering (unionClosedBalls)
 
 namespace TruthMines.Results.RadoDiskCovering
 

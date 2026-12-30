@@ -53,9 +53,9 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley
 noncomputable section
 
 open scoped ComplexConjugate Convolution ENNReal FourierTransform InnerProductSpace
-  TruthMines.Core.EuclideanPeriodization
+  TruthMines.Core.Geometry.EuclideanPeriodization
 open Filter Topology MeasureTheory Set
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
+open TruthMines.Core.Geometry.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.Core.Geometry.RadoCovering
 
 /-! ## 1D Inverse Fourier Transform, Integration by Parts, and Poisson Summation -/
 
