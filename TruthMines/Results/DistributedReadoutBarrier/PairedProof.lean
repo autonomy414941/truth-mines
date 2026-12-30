@@ -38,7 +38,7 @@ public theorem cancel (hu : U.IsHermitian) (u2 : U*U = 1)
       Matrix.mulVec_mulVec] at h
     exact h
   intro x
-  have h := control hr hG hp hd' x
+  have h := control hr (projection_effect hG hp) hd' x
   rw [hc,← Matrix.mulVec_mulVec,← Matrix.mulVec_mulVec,← hx,← hy] at h
   exact h
 

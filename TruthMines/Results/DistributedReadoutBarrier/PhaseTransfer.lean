@@ -55,8 +55,8 @@ private theorem sum_one {p c : Fin m → ℝ} (hp : ∀ i, 0 ≤ p i)
   have he := mul_le_mul_of_nonneg_left (abs_le.mp (h i v)).2 (hp i)
   linarith
 
-public theorem from_pair {p c : Fin m → ℝ} (hp : ∀ i, 0 ≤ p i)
-    (hu : U.IsHermitian) (hu' : U * U = 1) (hv : V.IsHermitian) (hv' : V * V = 1)
+public theorem from_unitaries {p c : Fin m → ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hu : Uᴴ*U=1) (hu' : U*Uᴴ=1) (hv : Vᴴ*V=1) (hv' : V*Vᴴ=1)
     (ht : ∀ i, twoPhases U V (Y i) (N i) (c i)) :
     transfer (program Y p) (program N p) (∑ i, p i * c i) := by
   intro k v
@@ -65,8 +65,15 @@ public theorem from_pair {p c : Fin m → ℝ} (hp : ∀ i, 0 ≤ p i)
   unfold ensemble
   by_cases hU : (∑ i,energy (program N p) (U *ᵥ v i)) ≤
       (∑ i, energy (program Y p) (v i)) + (∑ i,p i * c i) * ∑ i, vectorNormSq (v i)
-  · exact ⟨U,by rw [hu.eq,hu'],by rw [hu.eq,hu'],hU⟩
-  · exact ⟨V,by rw [hv.eq,hv'],by rw [hv.eq,hv'],by linarith⟩
+  · exact ⟨U,hu,hu',hU⟩
+  · exact ⟨V,hv,hv',by linarith⟩
+
+public theorem from_pair {p c : Fin m → ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hu : U.IsHermitian) (hu' : U * U = 1) (hv : V.IsHermitian) (hv' : V * V = 1)
+    (ht : ∀ i, twoPhases U V (Y i) (N i) (c i)) :
+    transfer (program Y p) (program N p) (∑ i, p i * c i) := by
+  exact from_unitaries hp (U := U) (V := V) (by rw [hu.eq,hu']) (by rw [hu.eq,hu'])
+    (by rw [hv.eq,hv']) (by rw [hv.eq,hv']) ht
 
 omit [DecidableEq α] in
 public theorem twoPhases.mono (h : twoPhases U V G H e) (he : e ≤ a) :
