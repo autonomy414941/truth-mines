@@ -44,7 +44,7 @@ theorem polarWeight_integral_pos (n : ℕ) (κ : ℝ) :
 private theorem projection_axis_polar (n : ℕ) (κ θ : ℝ) (y : S[n+1]) :
     projection (n+2) (κ • e0 (n+2)) (polarSphere (n+1) θ y) = κ * Real.cos θ := by
   unfold projection
-  rw [real_inner_smul_left, inner_e0]
+  rw [real_inner_smul_left, real_inner_comm (polarSphere (n+1) θ y).1 (e0 (n+2)), inner_e0]
   rfl
 
 /-- Integral of a continuous observable under the native axial vMF tilt
@@ -68,7 +68,7 @@ theorem integral_vmf_axis_polar (n : ℕ) (κ : ℝ) {G : S[n+2] → ℝ} (hG : 
     rw [integral_uniformSphere_polar n hc]
     simp_rw [show ∀ θ y, h (polarSphere (n+1) θ y) = κ * Real.cos θ from
       fun θ y => projection_axis_polar n κ θ y, integral_const]
-    simp only [measure_univ,ENNReal.toReal_one,one_smul]
+    simp only [measureReal_def,measure_univ,ENNReal.toReal_one,one_smul]
     rw [integral_uniformLatitude n]
     rfl
   have hnum : (∫ x, Real.exp (h x) * G x ∂μ) =
@@ -151,7 +151,7 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
     have htest : ContDiff ℝ 1 (polarAngularTest (n+2) f θ) := by
       unfold polarAngularTest polarPoint joinCoord
       have hc : ContDiff ℝ 1 (fun y : E (Fin (n+2)) => Real.sin θ • y) :=
-        contDiff_const.smul contDiff_id
+        contDiff_const_smul (Real.sin θ)
       have hc' : ContDiff ℝ 1 (fun y : E (Fin (n+2)) => (Real.cos θ,Real.sin θ • y)) :=
         contDiff_const.prodMk hc
       exact hf.comp ((joinCoordCLM _).contDiff.comp hc')
@@ -179,9 +179,12 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
           ((continuous_polarSphere _).comp (continuous_const.prodMk continuous_id)))).integrable_of_hasCompactSupport
             (HasCompactSupport.of_compactSpace _)
       rw [integral_sub hi (integrable_const m), integral_const]
-      simp only [measure_univ, ENNReal.toReal_one, one_smul]
+      simp only [measureReal_def,measure_univ, ENNReal.toReal_one, one_smul]
       rfl
-    simpa only [hinner] using hn' 
+    change (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ *
+      (∫ y : S[n+2], f (polarSphere (n+2) θ y).1 - m ∂μ)) = 0 at hn'
+    simp_rw [hinner] at hn'
+    exact hn'
   have hpoin := polar_product_poincare μ (n+1) κ (by omega) hF hF' hG hderiv
     hleft hright hang hmean
   have hVc : Continuous (fun x : S[n+3] => (f x.1-m)^2) :=
@@ -198,7 +201,15 @@ private theorem vmf_axis_poincare_step (n : ℕ) (κ : ℝ)
     exact integral_add ((hF'.pow 2).comp (continuous_const.prodMk continuous_id)
       |>.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
       ((hG.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  change (∫ x : S[n+3], roundGradientSq f x.1 ∂ν) =
+    (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ *
+      (∫ y : S[n+2], roundGradientSq f (polarSphere (n+2) θ y).1 ∂μ)) /
+      (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ) at hE
   simp_rw [hEp] at hE
+  change (∫ x : S[n+3], (f x.1-m)^2 ∂ν) =
+    (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ *
+      polarAverage μ (fun p => (F p-m)^2) θ) /
+      (∫ θ in 0..Real.pi, polarWeight (n+1) κ θ) at hV
   change ((n : ℝ) + 2) * (∫ x : S[n+3], (f x.1-m)^2 ∂ν) ≤
     ∫ x : S[n+3], roundGradientSq f x.1 ∂ν
   rw [hV,hE,← mul_div_assoc]
@@ -344,7 +355,7 @@ theorem vmf_four_poincare_equality :
     (hc.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   change (∫ x : S[4], 1-f x.1^2 ∂vmf 4 0) = _
   rw [integral_sub (integrable_const 1) hi, integral_const]
-  simp only [measure_univ, ENNReal.toReal_one, one_smul]
+  simp only [measureReal_def,measure_univ, ENNReal.toReal_one, one_smul]
   change (1 : ℝ) - (∫ x : S[4], f x.1 ^ 2 ∂vmf 4 0) = 3 / 4
   rw [hs]
   norm_num
