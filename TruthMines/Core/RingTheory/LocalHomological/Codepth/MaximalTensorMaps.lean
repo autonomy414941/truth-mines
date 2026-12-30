@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.MaximalImage
-public import TruthMines.Results.AvramovComplexityCodepth.TensorComponents
+public import TruthMines.Core.RingTheory.LocalHomological.MaximalImage
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.TensorComponents
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -55,4 +55,4 @@ theorem maximalImage_whiskerRight (H : ModuleCat.{u} R)
     rw [map_add]
     exact Submodule.add_mem _ hx hy
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.TensorComponents
-public import TruthMines.Results.AvramovComplexityCodepth.BoundaryLift
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.TensorComponents
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.BoundaryLift
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -138,4 +138,4 @@ theorem homologySupported_drop (K L L' : Cpx R) (f : L ⟶ L') (n k : ℤ)
       change (componentProjection K L' i q n hq).hom ((T'.d (n-1) n).hom u) = 0 at he
       rw [he, sub_zero]
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

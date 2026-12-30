@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.Statement
+public import Mathlib.RingTheory.Ideal.Cotangent
 public import TruthMines.Core.RingTheory.LocalHomological.KoszulLength
 public import Mathlib.Algebra.Module.SpanRankOperations
 
@@ -8,7 +8,7 @@ public import Mathlib.Algebra.Module.SpanRankOperations
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
 open IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
@@ -37,4 +37,4 @@ theorem exists_minimalGenerators (R : Type u) [CommRing R] [IsLocalRing R]
     exact hspan
   exact ⟨⟨s.card, x, hg⟩, hs.trans (spanFinrank_maximalIdeal_eq_finrank_cotangentSpace R)⟩
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

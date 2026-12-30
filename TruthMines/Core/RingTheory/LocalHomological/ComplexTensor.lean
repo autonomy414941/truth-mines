@@ -56,16 +56,23 @@ theorem summand_zero_right (K L : Cpx R) (i j : ℤ)
     (h : IsZero (L.X j)) : IsZero (K.X i ⊗ L.X j) :=
   Functor.map_isZero ((curriedTensor (ModuleCat R)).obj (K.X i)) h
 
-/-- Positive degrees vanish in the genuine tensor totalization. -/
-theorem tensor_zero (K L : FiniteComplex R) (n : ℤ) (hn : 0 < n) :
-    IsZero ((tensor K.obj L.obj).X n) := by
+/-- The upper support bound on native tensor totalizations. -/
+theorem tensor_upper_zero (K L : Cpx R) (a b : ℤ)
+    (hK : ∀ i, a < i → IsZero (K.X i))
+    (hL : ∀ i, b < i → IsZero (L.X i)) (n : ℤ) (hn : a+b<n) :
+    IsZero ((tensor K L).X n) := by
   apply (IsZero.iff_id_eq_zero _).2
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro i j hij
   change i+j=n at hij
-  by_cases hi : 0 < i
-  · exact (summand_zero_left K.obj L.obj i j (K.zero i hi)).eq_of_src _ _
-  · exact (summand_zero_right K.obj L.obj i j (L.zero j (by omega))).eq_of_src _ _
+  by_cases hi : a < i
+  · exact (summand_zero_left K L i j (hK i hi)).eq_of_src _ _
+  · exact (summand_zero_right K L i j (hL j (by omega))).eq_of_src _ _
+
+/-- Positive degrees vanish in the genuine tensor totalization. -/
+theorem tensor_zero (K L : FiniteComplex R) (n : ℤ) (hn : 0 < n) :
+    IsZero ((tensor K.obj L.obj).X n) := by
+  exact tensor_upper_zero K.obj L.obj 0 0 K.zero L.zero n (by simpa using hn)
 
 /-- The coproduct in total degree n has finitely many possibly nonzero
 summands. This finite coproduct maps onto the actual Mathlib tensor term. -/

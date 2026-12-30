@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.ProductCuts
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.ProductCuts
 public import TruthMines.Core.RingTheory.LocalHomological.GrowthBound
 public import Mathlib.Algebra.Order.Field.GeomSum
 
@@ -8,9 +8,9 @@ public import Mathlib.Algebra.Order.Field.GeomSum
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -47,52 +47,11 @@ theorem PolyBound.shift {F : LengthTheory R} {W : FiniteComplex R} {d : ℕ}
   obtain ⟨C,hC,h⟩ := h
   exact ⟨C,hC,fun i => by rw [F.shift]; exact PolyBound.apply_int hC h i _ (by omega)⟩
 
-/-- Finite-head filtration inside an arbitrary fixed left and right
-tensor context, without making a strict associativity identification. -/
-theorem nestedCutBound (F : LengthTheory R) (W A : FiniteComplex R)
-    (P : FiniteFreeComplex R) (i : ℤ) (n : ℕ) :
-    F.value i (finiteTensor W (finiteTensor (P.toFiniteComplex.cut n) A)) ≤
-      ∑ j∈range (n+1), (P.rank j:ℝ)*F.value (i-j) (finiteTensor W A) := by
-  let K := P.toFiniteComplex
-  let T := rightFunctor A.obj ⋙ leftFunctor W.obj
-  have hpoint (j : ℕ) :
-      F.value i (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X (-(j:ℤ)))).shift j) A)) =
-        (P.rank j:ℝ)*F.value (i-j) (finiteTensor W A) := by
-    let B := FiniteComplex.single (P.obj.X (-(j:ℤ)))
-    let C := FiniteComplex.single (FiniteComplex.freeModule R (P.rank j))
-    rw [F.iso i _ ((finiteTensor W (finiteTensor B A)).shift j)
-      ((leftFunctor W.obj).mapIso (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat R)) (j:ℤ)) ≪≫
-        CochainComplex.mapBifunctorShift₂Iso _ _ (curriedTensor (ModuleCat R)) (j:ℤ)), F.shift]
-    rw [F.iso _ _ (finiteTensor W (finiteTensor C A))
-      (T.mapIso ((HomologicalComplex.single (ModuleCat R) (.up ℤ) 0).mapIso (P.termIso j)))]
-    rw [F.iso _ _ (FiniteComplex.sum (fun _ : Fin (P.rank j) => finiteTensor W A))
-      ((leftFunctor W.obj).mapIso (freeSingleTensorIso A (P.rank j)) ≪≫ sumRightIso W _), F.sum]
-    simp
-  induction n with
-  | zero =>
-    rw [F.iso i _ (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X 0)).shift 0) A))
-      (T.mapIso K.cutZeroIso)]
-    simpa using (hpoint 0).le
-  | succ n ih =>
-    let S := K.cutSequence n
-    let B := FiniteComplex.ofIso (K.cut n) S.X₁ (K.cutSequence_leftIso n)
-    let C := FiniteComplex.ofIso ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1))
-      S.X₃ (K.cutSequence_rightIso n)
-    let J := (S.map (rightFunctor A.obj)).map (leftFunctor W.obj)
-    have h := (F.triangle i (finiteTensor W (finiteTensor B A))
-      (finiteTensor W (finiteTensor (K.cut (n+1)) A)) (finiteTensor W (finiteTensor C A))
-      J.f J.g J.zero (splitLeft W.obj _ (splitRight A.obj _ (K.cutSequence_split n)))).1
-    rw [F.iso i (finiteTensor W (finiteTensor B A)) (finiteTensor W (finiteTensor (K.cut n) A)) (T.mapIso (K.cutSequence_leftIso n)),
-      F.iso i (finiteTensor W (finiteTensor C A)) (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1)) A))
-        (T.mapIso (K.cutSequence_rightIso n)), hpoint] at h
-    rw [sum_range_succ]
-    exact h.trans (add_le_add ih le_rfl)
-
 /-- The previously converted heads are finite complexes. Tensoring
 them into a fixed complex preserves its polynomial growth degree. -/
 theorem PolyBound.advance {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
     (h : PolyBound F (finiteTensor W A) d) (X : FiniteMod R) (n : ℕ) :
-    PolyBound F (finiteTensor W (TruthMines.Results.AvramovComplexityCodepth.advance X A n)) d := by
+    PolyBound F (finiteTensor W (TruthMines.Core.RingTheory.LocalHomological.Codepth.advance X A n)) d := by
   have hb : PolyBound F (finiteTensor W (finiteTensor (resolutionHead X n) A)) d := by
     by_cases hn : n=0
     · subst n
@@ -131,7 +90,7 @@ theorem PolyBound.advance {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
       ((rightFunctor A.obj ⋙ leftFunctor W.obj).mapIso (eqToIso he))]
     calc
       _ ≤ ∑ j∈range (m+1), (X.rank j:ℝ)*F.value ((i:ℤ)-j) (finiteTensor W A) :=
-        nestedCutBound F W A X.freeCpx i m
+        F.nestedCutBound W A X.freeCpx i m
       _ ≤ ∑ j∈range (m+1), (X.rank j:ℝ)*(C*((i+1:ℕ):ℝ)^d) :=
         sum_le_sum (fun j hj => mul_le_mul_of_nonneg_left (PolyBound.apply_int hC h i _ (by omega)) (by positivity))
       _ = _ := by rw [← sum_mul]; ring
@@ -144,7 +103,7 @@ theorem PolyBound.advance {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
 /-- Fold the converted heads in the same order as the chain connectors. -/
 def headProduct (X : FiniteMod R) (A : FiniteComplex R) : List ℕ → FiniteComplex R
   | [] => A
-  | n::ns => headProduct X (TruthMines.Results.AvramovComplexityCodepth.advance X A n) ns
+  | n::ns => headProduct X (TruthMines.Core.RingTheory.LocalHomological.Codepth.advance X A n) ns
 
 theorem PolyBound.headProduct {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
     (h : PolyBound F (finiteTensor W A) d) (X : FiniteMod R) (ns : List ℕ) :
@@ -161,11 +120,6 @@ variable (A : RateMean (envelope (bettiSeq X) 1) 1)
 abbrev meanTheory (s : ℕ) : LengthTheory R :=
   iterTheory X hb one_pos hu A G.baseTheory s
 
-theorem base_resolution_vanish (i : ℤ) (hi : (G.e:ℤ)< i) :
-    G.baseTheory.value i X.freeCpx.toFiniteComplex = 0 := by
-  rw [G.baseTheory.quasiIso i X.freeCpx.toFiniteComplex X.pointCpx X.augmentation]
-  exact G.baseSingle_vanish X.obj i hi
-
 /-- The base profile has finite support. Its first mean is bounded,
 and subsequent means raise the polynomial degree by at most one. -/
 theorem mean_resolution_poly (s : ℕ) :
@@ -175,7 +129,7 @@ theorem mean_resolution_poly (s : ℕ) :
   have hbase (i : ℕ) : G.baseTheory.value i X.freeCpx.toFiniteComplex ≤ C := by
     by_cases hi : i ≤ G.e
     · exact single_le_sum (fun j hj => G.baseTheory.nonneg _ _) (mem_range.mpr (by omega))
-    · rw [base_resolution_vanish (G:=G) (X:=X) i (by omega)]; exact hC
+    · rw [G.base_resolution_vanish X i (by omega)]; exact hC
   cases s with
   | zero => exact ⟨C,hC,fun i => by change G.baseTheory.value i X.freeCpx.toFiniteComplex ≤ _; simpa using hbase i⟩
   | succ s =>
@@ -199,7 +153,7 @@ theorem mean_resolution_poly (s : ℕ) :
       · exact sum_le_sum_of_subset_of_nonneg (range_mono (by omega)) (fun j hj _ => G.baseTheory.nonneg _ _)
       · have hsub : range (G.e+1) ⊆ range (i+1) := range_mono (by omega)
         rw [← sum_subset hsub (fun j hj hnj =>
-          base_resolution_vanish (G:=G) (X:=X) j (by simp [mem_range] at hnj; omega))]
+          G.base_resolution_vanish X j (by simp [mem_range] at hnj; omega))]
     | succ s ih =>
       obtain ⟨D,hD,hb'⟩ := ih
       refine ⟨D,hD,fun i => ?_⟩
@@ -223,4 +177,4 @@ theorem mean_head_poly (s : ℕ) (ns : List ℕ) :
     ⟨C,hC,fun i => by rw [(meanTheory G X hb hu A s).tensorUnit_value]; exact hb' i⟩
   exact h0.headProduct X ns
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

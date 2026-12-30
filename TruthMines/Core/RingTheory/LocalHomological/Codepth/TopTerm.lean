@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.ProductCuts
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.ProductCuts
 public import TruthMines.Core.RingTheory.LocalHomological.Iteration
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 
@@ -8,9 +8,9 @@ public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -21,18 +21,6 @@ variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
-
-theorem tensor_upper_zero (K L : Cpx R) (a b : ℤ)
-    (hK : ∀ i, a < i → IsZero (K.X i))
-    (hL : ∀ i, b < i → IsZero (L.X i)) (n : ℤ) (hn : a+b<n) :
-    IsZero ((tensor K L).X n) := by
-  apply (IsZero.iff_id_eq_zero _).2
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro i j hij
-  change i+j=n at hij
-  by_cases hi : a < i
-  · exact (summand_zero_left K L i j (hK i hi)).eq_of_src _ _
-  · exact (summand_zero_right K L i j (hL j (by omega))).eq_of_src _ _
 
 /-- The top term of the total complex is the actual tensor of its two
 top terms; all other coproduct summands vanish. -/
@@ -59,13 +47,8 @@ def tensorTopIso (K L : Cpx R) (a b : ℤ)
 
 theorem minimalComplex_koszul (G : MaximalGenerators R) : MinimalComplex G.complex.obj := by
   intro i j
-  apply maximalImage_of_residueZero
-  change ModuleCat.of R (ResidueField R) ◁ G.complex.obj.d i j = 0
-  apply (cancel_mono (β_ (ModuleCat.of R (ResidueField R)) _).hom).1
-  rw [BraidedCategory.braiding_naturality_right, zero_comp]
-  have h : G.complex.obj.d i j ▷ ModuleCat.of R (ResidueField R) = 0 := extend_whiskerRight_zero G.chain (ModuleCat.of R (ResidueField R))
-    G.differential_residue_zero i j
-  rw [h, comp_zero]
+  exact maximalImage_of_whiskerRight_residueZero _
+    (extend_whiskerRight_zero G.chain (ModuleCat.of R (ResidueField R)) G.differential_residue_zero i j)
 
 /-- A minimal complex at its top degree has homology surjecting onto
 the residue tensor of the top term. This lower bound is sufficient:
@@ -209,4 +192,4 @@ theorem initial_length_lower (G : MaximalGenerators R) (X : FiniteMod R) (ns : L
   rw [he]
   exact_mod_cast h'
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

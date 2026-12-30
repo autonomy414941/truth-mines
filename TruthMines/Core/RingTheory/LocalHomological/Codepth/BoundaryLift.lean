@@ -7,9 +7,9 @@ public import Mathlib.RingTheory.Flat.CategoryTheory
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open TruthMines.Core.RingTheory.LocalHomological
 
@@ -56,4 +56,4 @@ theorem lift_mapped_boundary (K : Cpx R) (i : ℤ)
       rw [whisker_exchange]
     _ = (K.X i ◁ f).hom x := by rw [hy]
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

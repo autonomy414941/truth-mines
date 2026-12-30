@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.MinimalComplex
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MinimalComplex
 public import TruthMines.Core.RingTheory.LocalHomological.ComplexTruncation
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Preadditive CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Preadditive _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -161,4 +161,4 @@ def tailIso (X : FiniteMod R) (n : ℕ) :
   · exact (CochainComplex.isZero_of_isStrictlyLE (brutalLE X.freeCpx.obj (-(n:ℤ)))
       (-(n:ℤ)) i (by omega)).eq_of_src _ _
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

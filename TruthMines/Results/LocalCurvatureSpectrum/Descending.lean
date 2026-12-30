@@ -147,8 +147,7 @@ def rateTheory : List (RatedModule R) → LengthTheory R
 
 theorem base_vanishesOn (X : FiniteMod R) : vanishesOn G.baseTheory G.e X := by
   intro n i hi
-  rw [G.baseTheory.quasiIso _ _ (X.syzygy n).pointCpx (X.syzygy n).augmentation]
-  exact G.baseSingle_vanish _ _ hi
+  exact G.base_resolution_vanish (X.syzygy n) i hi
 
 /-- Every initial segment of a strictly decreasing rate sequence
 preserves high-degree vanishing on the unit and every module of

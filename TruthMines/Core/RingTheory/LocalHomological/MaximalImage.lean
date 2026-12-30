@@ -1,15 +1,16 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
+public import TruthMines.Core.RingTheory.LocalHomological.TensorSingle
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.MonoidalCategory IsLocalRing
+open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory IsLocalRing
 open scoped TensorProduct Pointwise
 
 variable {R : Type u} [CommRing R] [IsLocalRing R]
@@ -70,4 +71,11 @@ theorem whiskerLeft_zero_of_annihilated (H : ModuleCat.{u} R)
   · intro y z hy hz
     rw [TensorProduct.tmul_add, hy, hz, add_zero]
 
-end TruthMines.Results.AvramovComplexityCodepth
+/-- The residue test on the right follows from the native tensor symmetry. -/
+theorem maximalImage_of_whiskerRight_residueZero {M N : ModuleCat.{u} R}
+    (f : M ⟶ N) (hf : f ▷ ModuleCat.of R (ResidueField R) = 0) : MaximalImage f := by
+  apply maximalImage_of_residueZero
+  change ModuleCat.of R (ResidueField R) ◁ f = 0
+  exact ComplexTensor.whiskerLeft_zero_of_right f hf
+
+end TruthMines.Core.RingTheory.LocalHomological
