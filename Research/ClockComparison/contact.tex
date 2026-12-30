@@ -1,0 +1,698 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Past contact at weak null exits},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Past contact at weak null exits\\[3pt] without a sign on the inner levels\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A logarithmic separation estimate from scalar curvature\par}
+\bigskip
+
+\newcommand{\OO}{\mathcal O}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\Scal}{\mathrm{Scal}}
+\newcommand{\HH}{\mathcal H}
+\noindent
+In a continuous Lorentzian chart with square integrable
+first derivatives on the original side, a null face can
+have causal arcs in the face that are not limits of causal
+approaches through that side. We show that local integrability
+of scalar curvature prevents this failure at almost every
+label if the generators are regular coordinate lines in
+such a chart. The result concerns the past of a specified
+vertical, with paths confined to the strip. Neither a
+one-sided estimate on the opening of the cones nor an
+equation on the other side of the face is needed.
+
+The mechanism is a bound for the logarithm of the
+separation between the null face and any interior achronal
+graph. We also give a formulation for Lipschitz faces
+with a measure Hessian and a one-sided divergence condition
+on a generator field. We apply the result to delayed
+signals, repeated returns and the intrinsic past of
+arriving observers.
+
+\section{Geometric conclusions}
+
+Let $M$ be smooth and globally hyperbolic, with a smooth
+spacelike Cauchy surface $S$. Work first in a product
+$(0,w_0)\times I\times D$ in $I^+(S)$ with coordinates
+$(w,s,x)$, $D$ a spatial disk of dimension two.
+Write $y=(s,x)$. All hypotheses are local on compact
+label sets. Assume
+\begin{enumerate}
+\item $g$ is smooth inside and continuous and nondegenerate
+to $w=0$, with $\partial g\in L^2$ up to the face.
+Also $\Scal_g$ is absolutely integrable up to the face.
+\item Approach to $w=0$ escapes compact subsets of $M$.
+The vector $\partial_w$ is past timelike including
+at zero. The face is null with $\partial_s$ a past
+null generator. Thus $g_{ss}=g_{sA}=0$ on the face
+for angular indices $A$.
+\end{enumerate}
+There is no condition on the causal character of
+$\dd w$ when $w>0$. Increasing $s$ on the face goes
+towards the past. The convention is independent of
+whether $s$ is temporal in the strip.
+
+Let $A_y$ be the union of chronological pasts, within
+the open product, of the points of the vertical at $y$.
+One may always use just a terminal piece of that
+vertical by timelike continuation.
+
+\begin{thm}\label{contact}
+For almost every label $(s,x)$ and every $a\in I$ with
+$a>s$,
+\begin{equation}\label{past}
+                  (0,a,x)\in\overline{A_{(s,x)}} .
+\end{equation}
+In particular $A_{(a,x)}\subset A_{(s,x)}$.
+The assertion holds simultaneously in a countable
+basis of subproducts. Almost every point of such a
+face is non-strict in the sense of \cite{Tip}.
+\end{thm}
+
+For the inclusion, each interior point of the vertical
+at $(a,x)$ eventually precedes a sequence realizing
+\eqref{past}. This follows using a short strictly
+interior portion of the vertical and then fixed narrow
+timelike cones close to the face.
+The closure in \eqref{past} is ordinary coordinate closure.
+In particular the statement controls interior chronological
+pasts even when the extension has no specified causal
+theory. This distinction occurs in the theory of causal
+bubbles for continuous metrics \cite{CG,GH}.
+
+One can use local sheets of a covering map into $M$
+instead of an embedded product provided compact escape
+holds and the indicated verticals are defined. The
+causal comparisons take place in the sheet. In fact
+the proof only uses compactness after projection for
+two purposes. It needs uniform escape of a compact
+family of verticals and a sequence of interior spacelike
+graphs tending locally uniformly to the face. These
+graphs are obtained by pulling back high levels of
+a smooth Cauchy temporal function on $M$. Each vertical
+is future inextendible, so it meets all sufficiently
+high levels. Uniform convergence on compact patches
+follows from monotonicity and compactness away from
+$w=0$.
+
+\subsection{Signals from a band}
+
+Here is a quantitative statement. Choose open label
+sets with compact closure in the chart. Use a band
+\[
+       U=\{0<w<\rho,\ a<s<a',\ x\in D_1\}
+\]
+where $\overline{D_1}\subset D$, $[a,a']\Subset I$.
+Let $F_\rho(y)$ be the supremum of $w$ on the vertical
+at $y$ reached chronologically from $U$ in the product,
+zero for an empty set. It is enough to use a fixed small
+upper cap in this definition.
+
+\begin{thm}\label{logmass}
+For $[b,b']\Subset I$ with $b'<a$, $D_2\Subset D_1$,
+and $\rho$ sufficiently small,
+\[
+             \int_{[b,b']\times D_2}|\log F_\rho(y)|
+                              \dd y\le C(1+|\log\rho|).
+\]
+In particular almost every later vertical is reached
+from every such band, however small its width in $w$.
+\end{thm}
+
+We use ordinary label measure, with no lapse or redshift
+weight. The proof handles possible zeros of $F_\rho$
+by taking a maximum with an interior spacelike graph.
+Taking a maximum with a constant positive depth instead
+would use a sign on the inner levels.
+
+\section{A radial identity}
+
+We give the argument in slightly more general coordinates.
+Take coordinates $(\tau,y)$, $\partial_\tau$ future timelike,
+and a Lipschitz roof $\tau=f(y)$. The original side is
+$\tau<f(y)$ as in an exit box. Write
+\[
+      w=f(y)-\tau,\qquad l=\dd w,\qquad
+      B^{ab}=|\det g|g^{ab},\qquad A^a=\partial_b B^{ab}
+\]
+where $a,b$ run over the original coordinates, and $i,j$
+below run over labels only. The preceding flat face
+uses $\tau=-w$, $f=0$, so $s$ is still a label.
+Allow $D^2 f$ to be any locally finite matrix of
+Radon measures. Assume that $l$ is null almost everywhere
+on the roof. All products with first derivatives of
+the metric at variable depth below will be volume
+integrals. No trace of such a derivative on the roof
+is assumed.
+
+There is a locally integrable function up to the roof
+given by
+\begin{equation}\label{dd}
+       \partial_a A^a= Z,\qquad
+       |Z|\le C\big(|\Scal_g|+|\partial g|^2\big)
+\end{equation}
+on the original side. Indeed the part of scalar curvature
+containing second derivatives is the divergence of
+$g^{ab}\Gamma^c_{ab}-g^{ac}\Gamma^b_{ab}$, up to terms
+quadratic in first derivatives. This vector equals
+$-|\det g|^{-1}\partial_a(|\det g|g^{ac})$ by metric
+compatibility. This proves \eqref{dd}. It is helpful
+that the density here is the full absolute determinant.
+
+Use a positive continuous function $k$ bounded away
+from zero and in $H^1$ up to the face, smooth inside.
+It may be taken to be one. With
+\[
+      C^{ab}=B^{ab}/k,\qquad
+      D^a=A^a/k
+\]
+one has $\partial_a D^a=Z_1$ integrable, and
+$\partial_b C^{ab}=D^a+E^a$ with
+$E^a=-B^{ab}(\partial_b k)/k^2$. We first prove the
+estimate for $k=1$ and then describe the normalization.
+In depth coordinates put
+\[
+ H=-B^{ab}l_a l_b,\quad M^i=B^{ib} l_b,\quad
+ D_0=l_a A^a ,
+\]
+all evaluated at $\tau=f(y)-w$. One has
+\begin{align}
+ \partial_w D_0+\partial_i A^i&=Z,\label{d0}\\
+ \partial_w H&=-D_0+\partial_i M^i-B^{ij}f_{ij}.
+                                                        \label{h}
+\end{align}
+Derivatives in the labels here hold $w$ fixed.
+The first formula is divergence change of variables
+with absolute Jacobian one. For the second differentiate
+$M^i$ tangentially, with $\partial_i|_w=\partial_i|_\tau+
+f_i\partial_\tau$. This gives \eqref{h} including the
+Hessian measure of $f$. The continuous coefficients
+multiply that measure on each depth. These identities
+are valid in distributions by the Lipschitz change of
+variables and the product rule in the interior.
+
+For $k$ as above we use $H/k$, $M/k$ and $D_0/k$
+instead. In \eqref{d0} use $D^i,Z_1$. In \eqref{h}
+use $C^{ij}$ and add $-l_a E^a$. For this extra term
+one needs a little care. In depth variables it is
+\begin{equation}\label{extra}
+       -l_a E^a=k^{-2}(-H\partial_w k+ M^i\partial_i k).
+\end{equation}
+We will use nonconstant $k$ only in the flat-face setting
+with straight generators, where $M^A(0)=0$ and
+$M^s(0)$ is strictly negative. Take $k=-M^s$
+on a small product. This is smooth positive inside
+with the required bounds, and the second term with
+$i=s$ in \eqref{extra} is $-\partial_s\log k$.
+It can be included in the tangential divergence in
+\eqref{h}. All other coefficients of derivatives of
+$k$ in \eqref{extra} vanish at the face.
+
+\section{The logarithmic estimate}
+
+Let $H_1=H/k$ and
+$V^i(y)=-M^i(0,y)/k(0,y)$. Use either $k=1$ or the
+straight normalization above. In the second case
+$V=\partial_s$. Take a positive Lipschitz function
+$G(y)<\min(w_0,1)$ whose graph $w=G(y)$ has causal
+conormal almost everywhere. Work on compact label sets
+with a fixed upper bound for $G$ strictly less than
+$w_0$, without a uniform positive lower bound.
+
+\begin{lem}\label{estimate}
+For each fixed nonnegative smooth compactly supported
+label weight $\phi$,
+\begin{equation}\label{log}
+  \int\phi\left(V\cdot D\log G+
+               c\,\frac{|D G|^2}{G}\right)\dd y\le C_\phi
+\end{equation}
+where $c>0$ and $C_\phi$ are independent of the graph.
+\end{lem}
+
+\begin{proof}
+The spatial block $B^{ij}$ is uniformly positive since
+$\partial_\tau$ is timelike. Causality means
+\[
+      -H(G)-2M(G)\cdot D G+B^{ij}(G)G_i G_j\le0 .
+\]
+Use $k(G)$ as divisor. Choose $e\in L^2_{\rm loc}$
+of the labels so $e(y)^2$ bounds the integrals in
+$w$ of $|\partial g|^2$, $|\partial k|^2$ and the squares
+of the $L^2$ fields $D_0/k$ and $D^i$ on the product.
+At almost every label the vertical deviations of the
+coefficients $H_1$ and $M/k$ from their traces are bounded
+by $C\sqrt w\, e(y)$. Bounded factors involving $Df$
+are harmless for this comparison. Young's inequality
+gives
+\begin{equation}\label{HJ}
+         2V\cdot D\log G+c_1 |D G|^2/G
+                         \le H_1(G)/G+C e^2 .
+\end{equation}
+
+We claim for each $\eta>0$,
+\begin{equation}\label{test}
+ \left|\int\phi H_1(G)/G\dd y\right|
+     \le C_{\eta,\phi}+\eta\int\phi |D G|^2/G\dd y .
+\end{equation}
+In the notation of the preceding section
+\[
+  \partial_w H_1=-D_*+\partial_i N^i
+                   -C^{ij} f_{ij}+R,\qquad
+  \partial_w D_*=-\partial_i D^i+ Z_1 ,
+\]
+where $D_*=D_0/k$. For $k=1$ take $N=M$ and $R=0$.
+For the straight normalization take
+$N=M/k-(\log k)\partial_s$ and the remaining terms of
+\eqref{extra} for $R$. Thus $N$ is bounded with
+$|N(w)-N(0)|\le C\sqrt w\, e(y)$. The vanishing
+coefficients in \eqref{extra} give
+\[
+        G^{-1}\int_0^G |R|\dd w\le C e(y)^2
+\]
+by Cauchy--Schwarz. Since $H_1(0)=0$ almost everywhere
+we can average the first identity over $0<w<G(y)$.
+The Hessian term costs at most $C\int\phi\,\dd|D^2 f|$.
+For the tangential divergence write
+$\overline N=G^{-1}\int_0^G N\dd w$.
+Its average is
+\[
+   \Div_y\overline N-
+              \big(N(G)-\overline N\big)\cdot D G/G .
+\]
+Testing costs a fixed constant and
+$C\int\phi e |D G|/\sqrt G$.
+
+For the average of $D_*$ choose a constant $w_1$ larger
+than the fixed upper bound on $G$ on the support, at an
+interior slice. In the tested identity the average equals
+\[
+      D_*(w_1)-\int_0^{w_1}
+       \min(1,w/G(y))\,(-\partial_i D^i+Z_1)\dd w .
+\]
+The slice term is bounded on the compact set and the
+integrable source has bounded cost. After tangential
+integration by parts the derivative of the weight is
+bounded by $\mathbf1_{w<G}|D G|/G$. The additional cost
+is again at most $C\int\phi e |D G|/\sqrt G$ by
+Cauchy--Schwarz.
+
+All the calculations may first use closed interior
+substrips. For the first identity integrate between
+$\epsilon$ and $G(y)$ with divisor $G(y)$ and then send
+$\epsilon$ to zero. For a fixed graph its minimum on
+the compact support is positive, $N,C$ are bounded
+and $H_1$ has the indicated vertical trace. In the second
+identity the weight vanishes linearly at zero, so a lower
+cutoff can be removed using $D_*,D^i\in L^2$ and
+$Z_1\in L^1$. The Lipschitz tests in the interior are
+justified by smooth approximation. For the first
+average the indicator of $w<G(y)$ can be approximated
+by Lipschitz steps. The upper boundary has measure zero
+for $\dd w\,\dd|D^2 f|$, and the terms from derivatives
+of the steps give the displayed boundary values at
+$G(y)$ by continuity along almost every vertical.
+These facts justify the estimates also for a singular
+Hessian measure. Young's inequality gives \eqref{test}.
+Use it in \eqref{HJ} with $\eta<c_1$.
+\end{proof}
+
+\section{Signals through the open side}
+
+\begin{proof}[Proof of Theorem~\ref{logmass}]
+In the straight setting $V=\partial_s$.
+For $\rho$ small the depths reached from the band in
+its chronological future are uniformly small on compact
+label patches. Otherwise by continuation along the
+verticals a sequence escaping from every compact set
+could reach a fixed interior compact set, contrary
+to compactness of its past down to $S$. This argument
+only requires projecting timelike paths in a lifted
+chart. The intersection of the chronological future
+with each vertical is an initial interval in $w>0$.
+The upper endpoint $F_\rho$ is locally Lipschitz
+even across the zero set. From any accessible point
+one can reach a nearby vertical at a depth reduced
+by $C$ times the label distance whenever that result
+is positive. Use a straight path in fixed inner cones,
+and approximate the supremum. Where positive the
+graph has causal conormal almost everywhere by the
+future-set property.
+
+Take interior spacelike graphs $G_i^0$ tending uniformly
+to zero on the compact patch and use
+\[
+                   G_i=\max(F_\rho,G_i^0).
+\]
+Its differential agrees almost everywhere with that
+of an active graph, so Lemma~\ref{estimate} gives
+\begin{equation}\label{weight}
+            \int (-\log G_i)\partial_s\phi\dd y
+                                    \le C_\phi .
+\end{equation}
+Take $\phi$ to be the product of an angular cutoff
+supported in $D_1$ equal to one on $D_2$, and a
+nonnegative time weight whose derivative is positive
+on $[b,b']$ with negative part supported compactly
+in $(a,a')$. Obtain the latter weight by integrating
+the difference of an earlier and a later bump of equal
+integral. Where $\partial_s\phi<0$ one has $G_i\ge\rho$
+since the open band is included in its chronological
+future. Use \eqref{weight}, nonnegativity of $-\log G_i$
+and Fatou to conclude.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{contact}]
+Use countably many bands and test patches with rational
+margins and widths tending to zero. For almost every
+label $(s,x)$ and every $a>s$ in the chart there are
+points of $A_{(s,x)}$ tending to $(0,a,x)$, by taking
+arbitrarily narrow bands about that label. This is
+\eqref{past}. Intersect also over a countable basis of
+subproducts. This gives local non-strictness.
+\end{proof}
+
+\subsection{A version without straightening}
+
+In the setting of Section 2 take the original temporal
+coordinate $\tau$, so that $w=f-\tau$. Assume
+$\partial_\tau$ future timelike and $\dd\tau$ temporal,
+and the same compact escape and integrability as before.
+Retain the Lipschitz and measure Hessian hypotheses for
+$f$. Suppose in a label chart $y=(s,x)$
+\begin{equation}\label{dV}
+    V=-M(0),\qquad V^s\ge c>0,\qquad
+       |V|\le C,\qquad \Div_y V\ge-C
+\end{equation}
+in the distributional sense for the divergence.
+The other inequalities are almost everywhere.
+No uniqueness of curves tangent to this field is assumed.
+
+\begin{cor}\label{rough}
+Almost every label in this chart has a nonconstant
+past causal arc on the roof in the closure of its own
+interior vertical past.
+\end{cor}
+
+\begin{proof}
+Work on a small patch around a given label. Use a band
+at slightly larger $s$, with the angular patch sufficiently
+wide for the following test. Use an increasing exponential
+in $s$ times a nonnegative bump increasing on the target
+$s$ range near the label and falling to zero inside the
+band's $s$ range. For the angular cutoff use a smooth
+nondecreasing step applied to
+\[
+        R_0+L(s-s_0)-\sqrt{\epsilon^2+|x-x_0|^2},
+\]
+where $L>C/c$. This factor has nonnegative derivative
+along $V$. Choose the time range short and the initial
+radius so the support stays in the larger angular
+patch, and the factor is one near the label over the
+tested interval. Choose the exponent larger than $(C+1)/c$.
+By \eqref{dV} the resulting $\Div(\phi V)$ is bounded
+below by a strictly positive constant near the given
+label and has negative part bounded and supported inside
+the band in the labels. It is a signed Radon measure.
+
+Use the same accessible depth and maximum as in the
+preceding proof. The local Lipschitz assertion follows
+as before using the Lipschitz bound on $f$ in the
+depth coordinates. Interior Cauchy graphs are Lipschitz
+in these coordinates, with causal conormal in the
+original coordinates. We get
+\[
+               \int (-\log G_i)\dd\Div(\phi V)\le C_\phi
+\]
+by Lemma~\ref{estimate} with $k=1$ and integration by
+parts against a Lipschitz function. Again almost every
+tested vertical is accessible from all bands of this
+form as the width decreases to zero. Use a countable
+covering and a countable sequence of widths. The same
+argument can be applied in arbitrarily small patches.
+
+For each such label take timelike paths from these
+bands. Their starts have roof limits on a subsequence
+separated from the given label by the $s$ gap. Use paths
+confined to the chosen patch, which can have its closure
+in a slightly larger chart. Every point of the path lies
+in the local vertical past. All paths approach the
+roof uniformly by compactness of the past of compact
+sets down to $S$. The bounded spatial speed in $\tau$
+gives a limiting causal arc in the roof by continuity
+and convexity of the cones. The endpoints are distinct.
+\end{proof}
+
+Condition \eqref{dV} is an extra hypothesis, as is
+the measure Hessian. For example a bound of this form
+holds for a semiconcave null graph when the original
+metric is Lipschitz and the generator component has
+the stated lower bound. In the formula for $V$ the
+Hessian occurs with coefficient $-B^{ij}$ in the
+divergence, with the sign appropriate for semiconcavity.
+The straight formulation handles merely continuous
+trace of the coefficients without having to bound the
+derivative of the area density in advance.
+
+\subsection{Regular face labels}
+
+The straight formulation applies if the face in an
+ordinary exit chart is parametrized by a $C^1$
+embedding locally in $H^{3/2}$ with its $s$ lines
+tangent to the past null direction. The ambient
+coordinate vectors of the parametrization can be
+extended into the open side by extending the map
+itself. For example extend the face map in the
+labels by convolution at scale $w$ with a smooth
+compactly supported even mollifier, and add $w$
+times a fixed past timelike vector. On smaller
+neighbourhoods this gives a $C^1$ diffeomorphism
+up to zero, smooth inside, with $\partial_w$ past
+timelike. The normal derivative of the convolution
+tends uniformly to zero by cancellation of first
+moments and $C^1$ regularity. Its displacement from
+the face map is $o(w)$, so the extension lies in the
+strip. The local $H^2$ norm is finite. After a cutoff
+in the labels, the squared Fourier symbol of any
+second derivative, integrated in $w$, is bounded by
+$C(1+|\xi|^3)$ by rapid decay of the mollifier
+transform after scaling $w|\xi|$. This gives the
+metric hypotheses by the product rule and change of
+variables. No estimate on the character of the inner
+$w$ levels is needed. In particular these statements
+are applicable to a regular null face in the setting
+of \cite{Trans} with the sign hypothesis removed.
+
+\section{Returns in a cover}
+
+Consider a band on a suspension, parametrized by
+$(w,s,x)$ on its cover, with the same metric hypotheses
+in each compact chart, and
+$(w,s+1,x)\sim(w,s,Px)$ for a smooth diffeomorphism
+of the interior of a compact surface, possibly with
+boundary. Assume the local coordinates extend to
+the sides and the limiting screen metric $\gamma$
+there is continuous positive definite. Assume that
+the collar maps locally isometrically to $I^+(S)$,
+with compact escape locally at $w=0$ as before, and
+that each label has a small product patch embedded
+on the open side all the way to the face.
+
+Suppose $M$ is the vacuum development of complete
+smooth asymptotically flat data of the decay in
+\cite{Access}. Let there be a connected spacetime
+cover in which the parametrized collar lifts for
+$s\in\R$ and, for almost every $(s,x)$, some fixed
+interior depth $w_*$ on this collar has
+\begin{equation}\label{wind}
+  (w_*,s+j,x),\qquad j\in\mathbb N ,
+\end{equation}
+escaping every compact set in the cover with bounded
+upper value of a lifted Cauchy temporal function.
+It suffices that this hold on a subsequence. For
+instance it holds for a collar lifting with distinct
+deck translates of a compact fundamental band. Use
+a nonzero depth sufficiently small for the vertical
+conditions throughout.
+
+\begin{cor}\label{ret}
+Almost every label has unbounded initial footprint
+in this cover. The limiting area density in the angular
+labels is independent of $s$. The return map preserves
+that area. Almost every regular arrival on either the
+null or timelike shell has a final interval of local
+maximization.
+\end{cor}
+
+\begin{proof}
+Apply Theorem~\ref{contact} in compact subbands.
+For almost every $(s,x)$ the entire sequence
+\eqref{wind} is in the chronological past of the
+approaching vertical in the cover. This follows by
+taking a countable exhaustion of finite $s$ intervals
+and angular disks. The cover has lifted Cauchy levels,
+since a projected causal curve with an interior endpoint
+would itself have an endpoint, by an evenly covered
+neighbourhood. A compact initial footprint would place
+the sequence in the future of a compact set and below
+a fixed Cauchy level, hence in a compact set. This proves
+the first assertion.
+
+We recall the sign argument of \cite{Access}. In
+the cover choose a smooth proper cost $b$ on the
+initial slice with bounded first two covariant derivatives.
+For $P_0(q)=\max_z(b(z)+d(z,q))$ over initial causal
+emitters one has $-\nabla P_0$ future unit timelike
+almost everywhere and $\Box P_0\ge-C$. These statements
+use the uniform initial bounds and the index form,
+also at switches of maximizing emitter. A smooth
+increasing step in $P_0/L$ tends to zero in the interior
+and equals one eventually up almost every vertical.
+The nonpositive divergence limit of minus its gradient
+density as $L\to\infty$ gives
+\[
+       \Div_y\big(\sqrt{|\det g|}\,g^{iw}\big|_{w=0}\big)
+                                                            \le0 .
+\]
+The proof is local at the terminal end. A temporal
+coordinate with timelike differential, if needed for
+the strip formulation, can be obtained by replacing
+$-w$ with $-w-c s$ for small $c>0$ on compact subpatches.
+The label coordinates and verticals are unchanged.
+In the straight labels the sole component is
+$-\sqrt{\det\gamma}$ in the $s$ direction, by inversion
+of the metric at $w=0$. Thus this area density is
+nondecreasing, first distributionally and then along
+every line by continuity. Its integral is periodic by
+the change of variables under $P$, so it is constant
+along each line. The last assertion follows from the
+unbounded access theorem of \cite{Access}.
+\end{proof}
+
+This conclusion concerns area. The full screen equality
+with a one-sided bound on the inner levels is proved
+in \cite{Trans}. A spacetime cover as in \eqref{wind}
+need not be supplied by an immersed band alone.
+
+\section{Why the scalar hypothesis matters}
+
+Take $0<w<1/2$, three periodic variables $v,x^1,x^2$
+and
+\[
+        g=-2\dd w\dd v+w^\beta\dd v^2+|\dd x|^2 ,
+                        \qquad 1/2<\beta<1 .
+\]
+Orient towards increasing $w$ in the past. The metric
+is smooth inside, with compact spacelike Cauchy levels
+$w=\mathrm{const}$. Indeed on every closed interior
+slab the spatial speeds in this time are bounded and
+an inextendible causal curve must run through all levels.
+There is a continuous $H^1$ extension across $w=0$
+by replacing the power by $|w|^\beta$. The coordinates
+$v=s+w$ give past timelike $\partial_w$ at fixed $s$
+and the boundary generators are straight. For a past
+causal path parametrized by $w$ we have
+\[
+       0\le v'\le 2w^{-\beta},\qquad
+                     |x'|\le 2w^{-\beta/2}.
+\]
+Consequently any such path confined between two
+vanishing depths has vanishing displacement. No
+specified vertical has the contact property, even
+locally. The scalar curvature has absolute value
+$\beta(1-\beta)w^{\beta-2}$, which is not integrable.
+This example is independent of the vacuum problem.
+It shows why a first derivative condition and a
+smooth family of generators would not alone give
+Theorem~\ref{contact}.
+
+Our results leave exceptional labels open. In particular
+an almost everywhere conclusion cannot be used at a
+point selected by minimizing a terminal cost without
+a further argument. Likewise the existence of such
+regular coordinates at a general weak null exit is
+not a consequence here.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{CG} P. Chru\'sciel and J. Grant,
+\emph{On Lorentzian causality with continuous metrics},
+\href{https://arxiv.org/abs/1111.0400}{arXiv:1111.0400}.
+\bibitem{GH} J. D. E. Grant, M. Kunzinger, C. S\"amann
+and R. Steinbauer, \emph{The future is not always open},
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC6944269/}{full text}.
+\bibitem{Tip} \emph{First escape, selection of a strict tip
+and null area loss}, companion
+\href{https://github.com/autonomy414941/truth-mines/blob/118791d3b6744420758b7cf99c1b24f3aed7d4c6/Research/ClockComparison/firstescape.tex}{research draft}.
+\bibitem{Trans} \emph{Null focusing from a one-sided temporal
+chart}, companion
+\href{https://github.com/autonomy414941/truth-mines/blob/71ce58bc3dbc9cf4f11b23efdb454abc4583926a/Research/ClockComparison/transverse.tex}{research draft}.
+\bibitem{Access} \emph{The terminal past and lifted escape
+at a weak exit}, companion
+\href{https://github.com/autonomy414941/truth-mines/blob/015e1414d9aaef06776ce093c5e5e70abf9f5563/Research/ClockComparison/access.tex}{research draft}.
+\end{thebibliography}
+\end{document}
