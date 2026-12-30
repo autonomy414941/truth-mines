@@ -1,0 +1,487 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=22mm,bottom=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A Sobolev null direction and two meeting families of fronts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{1.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A Sobolev null direction\\[3pt] and two meeting families of fronts\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Target graph estimates at a hypothetical compressed exit\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dvol}{\,\mathrm d\operatorname{vol}_g}
+\newcommand{\p}{\partial}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\ds}{\dd s}
+
+\noindent
+At a single timelike crossing, consider the alternative in which
+the pulled back clock does not give an open family of outgoing
+rays with finite optical energy. We prove that the normalized
+outgoing direction has a full first derivative in $L^2$ in the
+second chart. Its trace is the null direction of the limiting
+incoming front. A comparison of spatial divergence equations
+controls the angle between the two families, including on sets
+where the time distance between the incoming front and its limit
+is small compared with the original depth. The metric beyond
+the exit is only used for its regularity.
+
+\section{Setting and notation}
+
+Take the hypotheses of \cite[Theorem 1]{M}. The smooth vacuum
+source on a product $v<0$ has metric
+\[
+ g=-2a\du\dv+\gamma(\dd x-b\du,\dd x-b\du),\qquad
+       N=\p_u+b,\quad L=\p_v/a ,
+\]
+with two angular variables $x$. The coefficients are continuous
+up to $v=0$, with $a,\gamma>0$ there. Use a smooth open
+isometric embedding into a metric $G$ of class $\W$, admitting
+one smooth future timelike crossing out, timelike through
+its endpoint, lifting to an interior face label. There is no
+field equation on the added side. Assume the optical conclusion
+of \cite[Theorem 1]{V} fails. That conclusion includes an open
+patch whose late rays have endpoints in a compact temporal
+chart with $\int |H|^2\dv<\infty$ on almost every ray.
+
+Use the mixed region of \cite{V}, with time $t$ from the second
+chart and angles $y$ transported by $N$ at each fixed $v$.
+Both $\p_t$ and $-\nabla t$ are uniformly timelike.
+Write $z$ for the three spatial coordinates in the second
+chart. Fields in the two charts are identified on the image.
+On smaller spatial balls the front $v=-s$, $s>0$ small,
+is the graph $t=f_s(z)$. These functions are uniformly
+Lipschitz, increasing to $f$ as $s\downarrow0$, with
+\[
+ \Delta_s=f-f_s>0,\qquad r_s=-\p_s f_s>0,\qquad
+ \Delta_s=\int_0^s r_\sigma\dd\sigma\le C\sqrt s .
+\]
+In fact the vertical to $f$ has proper time at most
+$C\sqrt{s l_s}$, where $l_s$ is its remaining longitudinal
+increase in $u$. The graph and measure assertions used below
+follow from \cite[Lemma 3 and Section 2]{V}. In particular
+the change of variables between $z$ and $(t,y)$ on each
+front has uniformly comparable measures in both directions.
+Use fixed interior margins at every step.
+
+Put
+\begin{align*}
+ h&=Nt,\quad k=Lt,\quad q=k/h,\quad w=d_x t,\quad Z=w/k,\quad
+ n=L/k,\qquad m=N/h,\\
+ H&=\p_v\gamma/(2a),\quad K=(\p_u+\mathcal L_b)\gamma/2,\quad
+ \kappa=\tr K,\qquad \xi=(d_x a-\gamma(\p_v b,\cdot))/(2a).
+\end{align*}
+The vectors $n,m$ have time component one. In particular they
+are bounded in target coordinates, and
+\[
+           -G(n,m)=1/(hk),\qquad
+       r_s=\frac{a}{-hG(m,\p_t)}\asymp 1/h .
+\]
+Subscripts $s$ on a vector or coefficient in the target mean
+evaluation on $t=f_s(z)$. Use the subscript $0$ for traces at
+$t=f(z)$.
+
+\begin{thm}\label{res}
+In the open strip below the limiting graph,
+$n\in W^{1,2}$ locally up to the graph in target coordinates.
+The graph is null almost everywhere with normalized null
+direction $n_0$. With $W=\sqrt{|\det G|}$ its current satisfies
+\begin{equation}\label{limit}
+           \p_i\left[ W_0(-G^{it}_0+G^{ij}_0\p_j f)\right]=0 .
+\end{equation}
+In particular $f$ belongs locally to $H^{3/2}$ in spatial
+variables. For each spatial ball $D$ with margins and $s_0$
+sufficiently small one has
+\begin{equation}\label{summ}
+             \int_0^{s_0}\int_D r_s\dd z\,\frac{\ds}s<\infty .
+\end{equation}
+With $\ell(s)=\log(1/s)$ one has the untruncated estimate
+\begin{equation}\label{angle}
+ \int_0^{s_0}\int_D
+       \frac{|d_z\Delta_s|^2+(hk)_s^{-1}}{\Delta_s}
+                   \frac{\ell(s)}{\ell(\Delta_s)^2}\dd z\,\frac{\ds}s<\infty .
+\end{equation}
+\end{thm}
+
+For any fixed $\beta>1$ this also controls the integral of the
+same numerator divided by $\Delta_s+s^\beta$ with the
+infinite depth measure $\ds/(s\ell(s))$. Indeed
+$\delta\ell(\delta)^2$ increases near zero. It controls the direction difference
+$|m_s-n_s|^2\asymp(hk)_s^{-1}$ as well. We do not infer the
+absence of such a strip from \eqref{angle}.
+
+\section{A direction with a full Sobolev derivative}
+
+By \cite{M}, on an inner mixed product
+\[
+ \int\left(\frac{|H|^2}{k^2}+|HZ|^2+|\xi|^2
+                                   +g_*^2\right)\dvol<\infty,
+ \qquad             g_*=1+|\p G| .
+\]
+An angular orthonormal frame $E_i$ gives target vectors
+$F_i'=E_i-Z_i L$ tangent to time slices with Gram matrix the
+identity. Put $X=-\nabla t$. The four vectors
+$n,F_1',F_2',X$ are uniformly bounded, with uniformly bounded
+inverse frame since $G(X,n)=-1$ and $X$ is uniformly timelike.
+For any member $Y$ of this frame, $G(\nabla_Y n,n)=0$ and
+$|dt(\nabla_Y n)|=|\nabla^2 t(Y,n)|\le C g_*$. Its two
+screen components are
+\[
+            G(\nabla_Y n,F'_i)= k^{-1}G(\nabla_Y L,F'_i) .
+\]
+They vanish for $Y=n$ by affinity, equal $H_{ji}/k$ for
+$Y=F'_j$, and equal $(\xi-HZ)_i$ for $Y=X$. Indeed
+$\nabla_N L=\xi^\sharp-(N\log a)L$,
+$\nabla_{E_j} L=H_j{}^i E_i-\xi_j L$ and
+$X=h L+k N-w^\sharp$. This proves the claimed $W^{1,2}$
+estimate including the transverse derivative. Coordinate
+derivatives cost an extra $C g_*$.
+
+For any future null vector $d$ with $dt(d)=1$ define the spatial
+covector
+\[
+                  \lambda_i(d)=-G(d,\p_i)/G(d,\p_t) .
+\]
+Write $\Lambda(t,z)=\lambda(n(t,z))$. It too lies in $W^{1,2}$
+up to the graph and has bounded components. On the fronts
+$d_z f_s=\lambda(m_s)$, since their lifted spatial tangents
+annihilate $dv$. For vectors at the same point the map
+$\lambda$ is uniformly bi-Lipschitz on these normalized
+directions. Its inverse raises the covector
+$dt-\lambda_i\dd z^i$ and normalizes to time component one.
+Also $m-n$ is spatial, so by uniform positivity on the slice
+\[
+   |d_z f_s-\Lambda_s|^2\asymp|m_s-n_s|^2\asymp (hk)_s^{-1}.
+\]
+The two-speed bounds of \cite[Section 3]{B} give convergence
+of the last expression to zero in measure on each successive
+dyadic band in $\dd z\,\ds/s$. Hence there is a sequence
+$s\downarrow0$ on which $d_z f_s-\Lambda_s\to0$ in $L^2(D)$.
+On almost every vertical the Sobolev representative of
+$\Lambda$ has limit $\Lambda_0$, also its trace. By boundedness
+this gives $L^2$ convergence on these graphs. Since the
+gradients of the uniformly converging $f_s$ converge weakly
+to $d_z f$, we have $d_z f=\Lambda_0$. The graph is null
+with direction $n_0$ by continuity of the metric and vertical
+convergence of $n$. The $H^{1/2}$ trace of $\Lambda$ gives
+the $H^{3/2}$ assertion.
+
+\section{Summing the longitudinal widths}
+
+For the logarithmic test in the next section we need an
+integrated improvement of the pointwise decrease argument
+in \cite[Sections 4--6]{V}. Let $s_j=\lambda 2^{-j}$ with
+$s_0/2\le\lambda\le s_0$ and $j\ge0$.
+On a fixed compact set of spatial verticals in the working
+margins denote by $y_s$ the transported initial angle on
+$v=-s$, by $y_e$ its terminal angle, and by $(u_e,x_e)$
+the terminal original label. Use
+\[
+  W_s(u,x)=s^{-1}\sup_{-s\le v<0}|b(u,v,x)-b_0(u,x)|^2 .
+\]
+For $a_1=-s,0$ let $M_{s,a_1}$ be the centred disk maximal
+function in transported angles of
+\[
+ y\longmapsto \int W_s(u,\Phi_{a_1}(u,u_a)y)\du ,
+\]
+where $\Phi$ is incoming angular transport and $u_a$ its
+reference level. The integration uses the fixed larger
+longitudinal range and angular margins of \cite{V}. Define
+\[
+ \mathcal B_s(z)=M_{s,-s}(y_s(z))+M_{s,0}(y_e(z))
+       +\int_{\text{vertical from }-s\text{ to }0} W_s(u,x)\du .
+\]
+For each $\epsilon>0$,
+\begin{equation}\label{bad}
+     \sum_{j\ge0}|\{z:\mathcal B_{s_j}(z)>\epsilon\}|
+                          \le C_\epsilon
+\end{equation}
+uniformly in $\lambda$. Indeed \cite[Section 4]{V} gives
+$\sum_j\int (W_{s_j}-c)_+\du\dx\le C_c$ for every $c>0$,
+also for this range of $\lambda$ by comparison with the
+next larger dyadic depth. Apply the weak maximal estimate
+after subtracting a small constant, and use the uniform
+angular Jacobian bounds and the spatial measure comparison.
+For the last term, the subtracted constant costs only that
+constant times the fixed $u$ range. On a target vertical
+$du/dt\asymp k$, so the integral in $z$ of the remaining
+cost is bounded by
+\[
+ C\int (W_s-c)_+\left(\int_{\rm active} k\dv\right)\du\dx
+                       \le C'\int (W_s-c)_+\du\dx .
+\]
+Here we used the clipped time increase on a fixed-label ray.
+The scale-specific weight $W_s$ in the vertical term is
+important for summability.
+
+For some fixed integer $J$, $\rho<1$ and $\epsilon>0$, on
+these verticals at all sufficiently small depths,
+\begin{equation}\label{drop}
+  l_{s2^{-J}}(z)\le \rho l_s(z)
+              \quad\text{if }\mathcal B_s(z)\le\epsilon .
+\end{equation}
+We justify the uniformity needed here. Compare the angular
+centres at the midpoint of the longitudinal interval of
+length $l=l_s(z)$ using transport at $-s$ from the start and
+at zero from the end. The lifted vertical has angular speed
+relative to the shift at most $C\sqrt{dv/du}$ in $u$
+parameter. Changing to face transport costs in total at most
+$C\sqrt{sl\mathcal B_s(z)}$, by the vertical integral.
+Changing the initial half of the comparison from transport at
+zero to that at $-s$ costs the same bound by the first maximal
+function. Both estimates use only the uniform bi-Lipschitz
+comparison, as in \cite[Section 6]{V}. If the decrease in
+\eqref{drop} fails, the first piece ending at depth $s2^{-J}$
+uses at most $(1-\rho)l$ of longitudinal increase, and
+the remaining piece has depth at most $s2^{-J}$. Hence the
+distance between the centres is at most
+\[
+    C\sqrt{sl}\left(\sqrt{1-\rho}+2^{-J/2}
+                                      +\sqrt{\mathcal B_s(z)}\right).
+\]
+Choose $\rho$ close to one and $J$ large so the first two
+terms give less than half the coarse aperture in
+\cite[Section 5]{V}. If no threshold $\epsilon$ worked we
+could take a sequence with $s\to0$ and $\mathcal B_s\to0$.
+That aperture would then allow a future timelike path from
+the starting point to the terminal label at a strictly
+negative level. This contradicts the clipped time prohibition
+in \cite[Section 3]{V}. All estimates have the same margins
+for the chosen compact set of verticals.
+
+Bound $l$ by the fixed longitudinal length on the exceptional
+set. Integrating \eqref{drop} and summing up to a finite
+index, the shifted sum differs at the bottom by at most
+$J$ fixed initial integrals. Absorb the $\rho$ term and use
+\eqref{bad}. Thus
+\begin{equation}\label{suml}
+        \sum_{j\ge0}\int l_{s_j}(z)\dd z\le C .
+\end{equation}
+
+To relate this to $r_s$, choose compact inner mixed time
+intervals $I_0<I_1$ with $I_1$ of positive length and
+choose $t_1$ strictly below both, still above the earlier
+clipped time used for the prohibition. Use a common inner disk
+of angles $y$. Let $u=U(t,-s,y)$ on these incoming lines.
+For a point $(t,y)$ with $t\in I_1$ and corresponding
+spatial position $z$, the second comparison of
+\cite[Section 6]{V} gives, after decreasing the threshold,
+\[
+    U(t,-s,y)-U(t_1,-s,y)\le C l_s(z)
+                    \qquad (\mathcal B_s(z)\le\epsilon).
+\]
+Indeed, moving the start to $t_1$ increases the available
+longitudinal length to $l'$ and leaves the initial transported
+angle unchanged. The upper bound on the centre distance is
+now $C\sqrt{sl}+C\sqrt{s l'\mathcal B_s(z)}$ by the same
+transport comparison. A sequence with $l'/l\to\infty$ and
+$\mathcal B_s\to0$ again contradicts the coarse aperture.
+We choose the compact spatial set of \eqref{bad}--\eqref{suml}
+to contain the late images of all the indicated higher points.
+
+Since $U_t=1/h$, the integral of $1/h$ on $I_0$ is bounded
+by that width. Average over $I_1$, integrate in $y$ and
+use the spatial Jacobian bounds, using a fixed bound for
+the width on the exceptional set. This proves
+\[
+       \sum_j\int_D r_{s_j}\dd z\le C
+\]
+for balls whose inverse images are inside $I_0$ times the
+chosen disk. One can arrange this locally at any inner
+limiting point by convergence of the inverse maps. A finite
+cover and integration in $\dd\lambda/\lambda$ give
+\eqref{summ}. We also have $\int_D r_s\dd z\to0$ without
+a subsequence. Indeed the integral is bounded by a constant
+times the measure in original labels of the corresponding
+active strip at $-s$. By almost everywhere passage to a
+higher time \cite[Lemma 2]{T}, its indicators vanish almost
+everywhere eventually, so use dominated convergence.
+
+\section{Two weights on the spatial graphs}
+
+In spatial coordinates put $A^{ij}=W G^{ij}$,
+$B^i=-W G^{it}$ and $J_s=A_s d_z f_s+B_s$. The matrix $A$
+is uniformly positive definite since $\p_t$ is uniformly
+timelike. The null field $-\nabla v=N/a$ has spacetime
+divergence $\kappa/a$. Indeed the nonaffinity cancels upon
+dividing by $a$. In coordinates $v,z$ its $v$ component is
+zero, and the spatial density components are $J_s$. Hence
+\[
+                  \diver_z J_s=W_s r_s(\kappa/a)_s .
+\]
+In this formula only, $W_s$ denotes the target volume density
+evaluated on the graph, unrelated to the shift weight of
+Section 3. The right hand side is bounded by $C r_s$.
+Taking weak limits using continuity of $G$, weak convergence
+of the spatial gradients and the last conclusion of Section 3
+proves \eqref{limit}.
+
+We record a vertical estimate for any of the bounded fields
+$P=G,\Lambda$ on the strip:
+\begin{equation}\label{hardy}
+    \int_0^{s_0}\int_D
+       \frac{|P_s-P_0|^2}{\Delta_s}
+         \frac{\ell(s)}{\ell(\Delta_s)^2}\dd z\,\frac{\ds}s<\infty .
+\end{equation}
+On a fixed good vertical let $I_i=(2^{-i-1},2^{-i}]$ denote
+bands in the variable $\delta=f-t$. For $i$ sufficiently large
+set
+\[
+ e_i^2=\int_{I_i}|\p_t P(f-\delta,z)|^2\dd\delta,\qquad
+ b_i=\sum_{l\ge i}2^{-(l-i)/2}e_l .
+\]
+The vertical fundamental theorem and Cauchy--Schwarz give
+$|P(f-\delta,z)-P_0|^2/\delta\le C b_i^2$ on $I_i$.
+Also $\sum_i b_i^2\le C\sum_i e_i^2$. Whenever
+$\Delta_s\in I_i$ and $s\in I_j$ we have $j\le2i+C$ by
+$\Delta_s\le C\sqrt s$. For a fixed $i$ the sum over all
+such $j$ of the upper bounds $C(j+1)/(i+1)^2$ for
+$\ell(s)/\ell(\Delta_s)^2$ is uniformly bounded. This proves
+\eqref{hardy} after integration over spatial positions.
+This counting step does not require a lower bound on
+$\Delta_s$.
+
+Now
+\[
+ A_s d_z\Delta_s= J_0-J_s + E_s,\qquad
+                         |E_s|\le C|G_s-G_0| .
+\]
+For $s_0$ small enough, test the divergence equation for
+$J_0-J_s$ with
+\[
+                  \eta^2\,\frac{\ell(s)}{\ell(\Delta_s)}
+\]
+where $\eta$ is a smooth spatial cutoff with support in a
+larger interior ball. At each fixed $s$ the positive gap
+has a positive minimum on the support, so Lipschitz testing
+is legitimate. The quotient is bounded by a fixed constant,
+and its derivative in the gap is
+$B(s)=\ell(s)/(\Delta_s\ell(\Delta_s)^2)>0$.
+By ellipticity and Young's inequality,
+\begin{align*}
+ \int \eta^2 B(s)|d_z\Delta_s|^2\dd z\le C\int
+ \left(\eta^2 r_s+\eta^2 B(s)|G_s-G_0|^2
+               +|d_z\eta|^2\,\Delta_s\ell(s)\right)\dd z .
+\end{align*}
+For the cutoff term we used that the squared quotient
+divided by $B(s)$ is exactly $\Delta_s\ell(s)$. Integrate
+with $\ds/s$ and use \eqref{summ}, \eqref{hardy} and
+$\Delta_s\le C\sqrt s$. This proves the gradient part of
+\eqref{angle}. Finally
+\[
+                 (hk)_s^{-1}\le C\left(|d_z\Delta_s|^2+
+                                           |\Lambda_s-\Lambda_0|^2\right)
+\]
+by Section 2. Use \eqref{hardy} for $\Lambda$ to finish.
+
+\section{A necessary scale for approach}
+
+Let $p_s=-\p_s u(f_s(z),z)$, so $p_s\asymp(k/h)_s$ and
+$l_s=\int_0^s p_\rho\dd\rho$. One has the additional
+consequence
+\begin{equation}\label{slow}
+        \int_0^{s_0}\int_D\frac{\Delta_s}{s (l_s+s^2)}
+                     \dd z\,\frac{\ds}{s\ell(s)}<\infty .
+\end{equation}
+We use $r_s^2/p_s\asymp (hk)_s^{-1}$. The function
+$F(s)=\sqrt{\Delta_s}/\ell(\Delta_s)$ satisfies the bound $F'(s)^2\le C r_s^2/(\Delta_s\ell(\Delta_s)^2)$.
+Since $F$ tends to zero at zero, Cauchy--Schwarz gives
+\[
+     \frac{F(s)^2}{l_s}\le C\int_0^s
+           \frac{(hk)_\rho^{-1}}{\Delta_\rho\ell(\Delta_\rho)^2}
+                                                \dd\rho .
+\]
+Multiplying by $\ell(s)/s^2$ and integrating gives the
+estimate for $\Delta_s\ge s^4$ by \eqref{angle}, using
+$\ell(\Delta_s)\le 4\ell(s)$ there. On $\Delta_s<s^4$
+the quotient in \eqref{slow} is at most $s$.
+
+For almost every fixed vertical, $l_s=s^{1+o(1)}$ by
+\cite[Section 6]{V}. In particular the integral in $s$ with
+the quotient $\Delta_s/(s l_s)$ is finite for almost every
+vertical. We keep $s^2$ in \eqref{slow} when asserting
+integrability in both variables. The estimate is necessary
+under collapse. For instance a model with $p_s$ comparable
+to one and $\Delta_s$ comparable to $s^2$ on a fixed positive
+measure set of verticals for every sufficiently small depth
+violates it. Much smaller target time gaps remain possible
+under this estimate. A general separation proof and generic
+formation of optical instability remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{M} \emph{An optical square on a moving time section},
+\texttt{movingtop.tex}.
+\bibitem{V} \emph{A necessary rate of time compression at a
+vacuum exit}, \texttt{verticalpair.tex}.
+\bibitem{B} \emph{Two conserved currents at a continuous
+vacuum null face}, \texttt{twocurrents.tex}.
+\bibitem{T} \emph{Signed angular turning at a continuous
+vacuum null exit}, \texttt{turning.tex}.
+\end{thebibliography}
+\end{document}
