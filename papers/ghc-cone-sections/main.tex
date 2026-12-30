@@ -1,0 +1,952 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Cone sections, monodromy and geometric coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Cone sections and geometric coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Cone sections, monodromy\\[4pt]and geometric coniveau}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+Suppose a smooth degree $d$ hypersurface $X$
+has a codimension $r$ linear section which is a
+cone of vertex $\PP^{r-1}$ over a smooth hypersurface
+$Z$. We compute the square of the cone correspondence
+modulo ambient projectors in the Chow ring. It splits
+off the primitive motive of $Z$ with twist $r$.
+For very general $X$ with this fixed section the
+remaining primitive summand has full symplectic or
+orthogonal monodromy. This gives exact transfer of
+the generalized Hodge conjecture in all steps above
+the first primitive index. When that index is zero
+or one, the conjecture for $T\times X$ is equivalent
+to that for $T\times Z$ for any fixed smooth
+projective $T$. The base $Z$ can be special.
+\end{abstract}
+
+\section{Setup and main results}
+
+We work over $\C$ with rational coefficients in
+Betti cohomology, homology and Chow groups.
+For smooth projective $D$ denote by $N^bH^k(D)$
+the subspace of classes supported on closed algebraic
+subsets of codimension at least $b$, and by $M^b$
+the largest rational Hodge substructure with both
+indices at least $b$. Both steps are the full
+space for $b\le0$. The generalized Hodge conjecture
+$\GHC(D)$ in Grothendieck's form \cite{Gro} asks
+for equality for every $k,b$. We use
+$N^b\subset M^b$. On a Hodge summand $W\subset H^k(D)$
+we mean by $N^b W$ the intersection with $N^bH^k(D)$.
+
+Take integers
+\[
+       n\ge4,\qquad m=n-1,\qquad d\ge3,\qquad
+       1\le r\le m/2,\qquad \mu=m-2r .
+\]
+Use coordinates $x,y,z$ on $\PP^n$ in groups
+of sizes $r,r,\mu+2$. Fix a homogeneous polynomial
+$G(z)$ of degree $d$ cutting out a smooth hypersurface
+$Z\subset\PP^{\mu+1}$, allowing $d$ distinct points for
+$\mu=0$. Set
+\[
+ L=\{y=0\},\qquad V=\{y=z=0\},\qquad
+ C=\{y=0,\ G(z)=0\}.
+\]
+Then $C$ is the projective cone over $Z$ with
+vertex $V=\PP^{r-1}$. Let $\mathcal B$ be the open
+set of smooth hypersurfaces $X$ defined by
+\begin{equation}\label{e:family}
+             F=G(z)+\sum_{i=1}^r y_i A_i(x,y,z)=0 ,
+                 \qquad \deg A_i=d-1.
+\end{equation}
+We parametrize the equations, so we take each
+polynomial once. The space is nonempty by the example
+\[
+            F=G(z)+\sum_i (y_i x_i^{d-1}+y_i^d),
+\]
+whose derivatives have no common projective zero.
+Every smooth degree $d$ hypersurface cutting $C$
+scheme-theoretically on $L$ has this form after
+normalization.
+
+Let $P_X$ and $P_Z$ denote primitive middle cohomology,
+with reduced $H^0$ for $\mu=0$. Let $W$ be the
+resolution of $C$ parametrizing a point $z_0$ of $Z$
+and a point of the $r$-plane joining $z_0$ to $V$.
+With $q:W\to Z$ and $f:W\to X$ the projections, use
+\[
+        \Psi=f_*q^*,\qquad \Theta=q_*f^* .
+\]
+They are transposes. We suppress the twist of a
+correspondence when writing it as a map of vector
+spaces. Our convention makes $\Q(-1)$ of type $(1,1)$.
+
+\begin{thm}\label{t:mono}
+For every $X\in\mathcal B$ there is an orthogonal
+decomposition
+\[
+               P_X=K\oplus R,\qquad
+               K=\Psi P_Z\simeq P_Z(-r).
+\]
+Both projections are induced by algebraic cycles.
+On $P_Z$ the composition $\Theta\Psi$ is
+$(1-d)^r$ times the identity. In fact this holds
+on the primitive Chow projector. The monodromy of
+$\mathcal B$ on $K$ is trivial and its Zariski
+closure on $R$ is the full symplectic group for
+odd $m$, the full orthogonal group for even $m$.
+For very general $X$ the summand $R$ is simple
+with first Hodge index
+\[
+                         c=\lfloor n/d\rfloor.
+\]
+\end{thm}
+
+\begin{thm}\label{t:transfer}
+For very general $X\in\mathcal B$ and every $b>c$,
+\begin{equation}\label{e:transfer}
+       M^b P_X=\Psi M^{b-r}P_Z,\qquad
+       N^b P_X=\Psi N^{b-r}P_Z .
+\end{equation}
+For any fixed smooth projective $T$ and $X$ very
+general relative to $T$ in this family one has
+\begin{equation}\label{e:product}
+ \GHC(T\times X)
+   \quad\Longleftrightarrow\quad
+    \GHC(T\times Z)\quad\text{and}\quad R\subset N^c H^m(X).
+\end{equation}
+The support condition on $R$ holds whenever $d>n/2$.
+\end{thm}
+
+The result supplies both a positive range of the
+conjecture and tests in the remaining range. For
+example $Z$ can be any smooth surface hypersurface
+and $T$ a point. If $d>n/2$ then $\GHC(X)$ follows
+in every degree and step. At arbitrary $d$, equality
+holds in every step $b>c$. In this example nonambient
+classes from a surface need not be Hodge classes
+after twisting. The geometric assertion for high
+steps therefore goes beyond the equality on rational
+classes of type $(b,b)$.
+
+\paragraph{Background.}
+For $r=1$ the section is a tangent cone section at
+a star point in the sense of Cools and Coppens
+\cite{Star}. The monodromy theorems for hypersurfaces
+through a fixed subscheme by Otwinowska and Saito
+\cite{OS} and Di Gennaro and Franco \cite{DF}
+concern linear systems in which the ideal sheaf is
+generated after a twist strictly smaller than the
+tested degree. Here no twist below $d$ generates the
+ideal on $L$. For $\mu>0$ even $\dim C=m-r>m/2$.
+The fixed part includes the middle cohomology of
+$Z$, not accounted for by classes of maximal
+components. To compute it we use the pencil
+$F+t y_1^d$ and one general hyperplane theorem on
+a complement. We then fix the normal derivatives
+along the vertex to separate the nodal discriminant
+from singularities at the vertex.
+
+\section{A splitting in the Chow ring}\label{s:chow}
+
+Write $h,H$ for the two hyperplane classes on $Z,X$.
+We also use $H$ on the ambient projective space and
+its pullbacks. Let
+\[
+    \pi_{\rm amb}^Z=\frac1d\sum_{a=0}^\mu h^{\mu-a}\times h^a,
+    \qquad \pi_{\rm prim}^Z=\Delta_Z-\pi_{\rm amb}^Z ,
+\]
+and similarly for $X$. These are orthogonal idempotents
+in the Chow ring of correspondences under composition.
+In particular we remove the diagonal line in $H^0$
+when $Z$ is finite. We use the same symbols $\Psi,\Theta$
+for the Chow correspondences represented by $W$.
+
+\begin{prop}\label{p:square}
+In $\CH^\mu(Z\times Z)$ one has
+\begin{equation}\label{e:square}
+            \Theta\Psi=(1-d)^r\pi_{\rm prim}^Z
+                                   +\pi_{\rm amb}^Z .
+\end{equation}
+Also $\pi_{\rm prim}^X\Psi=\Psi\pi_{\rm prim}^Z$.
+\end{prop}
+\begin{proof}
+Blow up $V$ in the ambient projective space.
+The result is a projective bundle over
+$\PP^{n-r}_{[y:z]}$ with fibers $\PP^r$.
+Use the convention of lines. Then
+\[
+     W=\PP_Z(\cO^{\oplus r}\oplus\cO_Z(-1))
+\]
+is the inverse image of $\{y=0,\ G(z)=0\}$
+in the base. Denote the exceptional divisor by $E$.
+The hyperplane of the base pulls back to $H-E$,
+which on $W$ is $q^*h$. The restriction of $H$ to
+$W$ is the relative hyperplane class.
+
+Let $p:\widehat X=\Bl_V X\to X$ be the blow-up.
+It is the strict transform in this ambient bundle.
+Since $X$ is smooth along $V$, its class there is
+$dH-E$. The variety $W$ is contained in $\widehat X$
+by closure off $E$. Let $i:W\to\widehat X$ be the
+inclusion. Its normal sequence in the ambient bundle
+gives
+\begin{equation}\label{e:normal}
+ 0\to N_{W/\widehat X}
+ \to \cO_W(H-E)^{\oplus r}\oplus\cO_W(d(H-E))
+ \to \cO_W(dH-E)\to0 .
+\end{equation}
+Indeed the middle term comes from the linear equations
+and the single degree $d$ equation on the base.
+On a fiber of $q$ the middle term is trivial and
+the last term is $\cO(d-1)$. The rank of the normal
+bundle on the left is $r$, so
+\[
+             q_*c_r(N_{W/\widehat X})=(1-d)^r[Z]
+                                       \quad\text{in }\CH^0(Z).
+\]
+This works componentwise for $Z$ of dimension zero.
+Set $\widehat\Psi=i_*q^*$ and
+$\widehat\Theta=q_*i^*$. By self-intersection and
+projection formula \cite{Ful},
+$\widehat\Theta\widehat\Psi=(1-d)^r\Delta_Z$.
+The identity is one of correspondences, as the
+calculation is unchanged on taking the product
+with any smooth projective variety. In particular
+one can apply that calculation to the diagonal.
+
+We record why descending from the blow-up changes
+only the ambient summand. The Chow blow-up formula
+decomposes $\CH^*(\widehat X)$ into $p^*\CH^*(X)$
+and exceptional terms, with the same decomposition
+after product with any smooth projective variety.
+Here $V$ is projective space. The exceptional terms
+are spanned by classes
+\[
+             j_*(\xi^{a-1}u^b),
+       \quad 1\le a\le\codim_X V-1,\quad 0\le b\le r-1 ,
+\]
+where $j:E\cap\widehat X\to\widehat X$ is the inclusion,
+$u$ comes from the hyperplane on $V$ and
+$\xi=-j^*E$. Thus each is a polynomial in $H,E$,
+namely $(-1)^{a-1}E^a H^b$.
+They are orthogonal to the pullback terms and pair
+perfectly with one another in complementary degrees.
+For the latter assertion the pairing is triangular
+after reversing the order of the exceptional exponents.
+It is zero for $a+a'<\codim_X V$, and for equality
+it is minus the pairing of $u^b$ and $u^{b'}$ on
+$V$, by the projective bundle formula. Consequently
+\[
+          \Delta_{\widehat X}-p^*p_*
+\]
+as a correspondence is a sum of products of
+exceptional polynomials on the two sides. Indeed the
+products with their dual basis give this projector
+on all the product Chow groups just described.
+
+For a polynomial in $H,E$, its image under
+$\widehat\Theta$ is a polynomial in $h$, since
+$E|_W=H-q^*h$ and the projective bundle formula gives
+$q_*H^{r+a}=h^a$ for $a\ge0$.
+It follows from transposition that
+\[
+ \Theta\Psi=\widehat\Theta p^*p_* \widehat\Psi
+              \ \in\ (1-d)^r\Delta_Z+
+               \sum_{a=0}^\mu\Q (h^{\mu-a}\times h^a).
+\]
+To determine the coefficients use
+\begin{equation}\label{e:ambient}
+   \Psi(h^a)=H^{r+a},\qquad \Theta(H^{r+a})=h^a
+                           \qquad (0\le a\le\mu).
+\end{equation}
+The first follows off $V$ since $C$ is a linear
+section and $q^*h=H$ there. It extends on $X$
+because $\codim_X V=\mu+r+1>r+a$. The second
+was computed above. Testing on $h^a$ now gives
+\eqref{e:square}, since $\int_Z h^\mu=d$.
+
+Finally $\Theta(H^u)=0$ when $u<r$ by fiber
+dimension and when $u>r+\mu$ by the dimension of
+$Z$. Applying these formulas to the explicit
+ambient projectors proves the asserted intertwining.
+\end{proof}
+
+Thus a projector with image $K$ on cohomology is
+\[
+         \pi_K=(1-d)^{-r}\Psi\pi_{\rm prim}^Z\Theta ,
+\]
+and $\pi_R=\pi_{\rm prim}^X-\pi_K$ is its primitive
+orthogonal complement. These formulas apply also to
+the universal smooth family with fixed $C$, so $K$ is
+a constant local system. They prove the splitting in
+Theorem~\ref{t:mono}. In particular the left inverse
+on the primitive piece is algebraic and has
+cohomological degree $-2r$.
+
+\section{The fixed part of a pencil}\label{s:pencil}
+
+In this section take a general $F$ in \eqref{e:family}
+and put $D=X\cap\{y_1=0\}$. All homology groups of
+projective varieties below are ordinary rational
+homology. The variety $D$ may be singular.
+
+\begin{lem}\label{l:hyper}
+The map $H_m(C)\to H_m(D)$ is onto.
+\end{lem}
+\begin{proof}
+For $r=1$ we have $C=D$. For $r\ge2$ the smooth
+quasi-projective variety
+\[
+             S=\{y_1=0\}\setminus L
+                      \subset\PP^{n-1}
+\]
+has dimension $m$ and is a vector bundle over
+$\PP^{r-2}$ by projection to $[y_2:\cdots:y_r]$.
+On $S$ consider the linear system generated by
+$G(z)$ and all $y_i M$, $2\le i\le r$, with $M$
+a monomial of degree $d-1$ on the hyperplane.
+This gives a locally closed embedding. Indeed on
+the chart $y_i\ne0$ the section $y_i^d$ is nonzero,
+and the ratios with the sections $y_i^{d-1}u$ for
+all coordinates $u$ recover the affine coordinates.
+The other ratios are polynomials in these, giving
+a closed graph on the chart. The charts cover the image.
+
+The variety $D\setminus C$ is a general hyperplane
+section in this embedding. The coefficients of the
+terms $y_i M$ vary freely in their span, and the
+nonzero coefficient of $G$ has been normalized to
+one. By the quasi-projective hyperplane theorem
+of Hamm and L\^e \cite[Theorem 1.1.3]{HL},
+\[
+     H^{m-2}(D\setminus C)=H^{m-2}(S)
+                         =H^{m-2}(\PP^{r-2})=0 ,
+\]
+where $m-2>2r-4$. Here and below generality can
+be taken on an algebraic open, by a stratification
+of the projective closure adapted to its boundary,
+or by constructibility after the general hyperplane
+assertion. The embedding just used is essential.
+We do not apply weak Lefschetz to a prescribed
+high degree section on an open variety.
+The section is smooth of dimension $m-1$, so
+Borel--Moore duality gives
+$H_m^{\rm BM}(D\setminus C)=0$. Localization
+proves the lemma.
+\end{proof}
+
+\begin{lem}\label{l:fixed}
+For the pencil $F+t y_1^d$ over the affine $t$-line
+the monodromy invariants on $H^m(X)$ over its
+smooth locus are exactly the ambient part and $K$.
+\end{lem}
+\begin{proof}
+Let $\mathcal P$ be its total space, projective
+over $\A^1$. It is smooth since the parameter
+derivative is nonzero off $\{y_1=0\}$, and along
+that hyperplane the spatial differential on the
+total hypersurface agrees with the one for $X$.
+The complement of $D\times\A^1$ in $\mathcal P$
+is $\A^n$ by solving for $t$. Since $m+2=n+1<2n$,
+localization gives a surjection
+\[
+       H_m(D)\simeq H_{m+2}^{\rm BM}(D\times\A^1)
+          \longrightarrow H_{m+2}^{\rm BM}(\mathcal P)
+          \simeq H^m(\mathcal P).
+\]
+On restriction to the smooth fiber at $0$ the map is
+pushforward $H_m(D)\to H_m(X)$ followed by duality.
+Indeed refined intersection with this fiber on the
+product is intersection with $\{0\}$ on the second
+factor. This commutes with proper pushforward, or
+one may use the Thom class of the parameter at zero.
+
+By global invariant cycles \cite{DelIII}, the
+invariants lie in the image of $H^m(\mathcal P)$.
+For example, apply the theorem over the smooth
+parameter open, taking a smooth projective
+compactification containing the smooth total
+space $\mathcal P$. By Lemma~\ref{l:hyper} the
+resulting fiber classes come from $H_m(C)$.
+Since $m-1>2\dim V$ and $C\setminus V$ is a
+rank $r$ vector bundle over $Z$, there are
+isomorphisms
+\[
+      H_m(C)\xrightarrow{\sim} H_m^{\rm BM}(C\setminus V)
+                      \simeq H^\mu(Z).
+\]
+The inverse is induced by pulling back to $W$
+and pushing to $C$ after duality, as is seen on
+the complement of $V$. The image in the smooth
+fiber therefore consists of $K$ and the ambient
+part by \eqref{e:ambient}. These classes are all
+invariant since the cone and its resolution are fixed.
+\end{proof}
+
+\section{Residual monodromy}\label{s:mono}
+
+We first give a Hodge number check that will also
+exclude finite reflection groups.
+
+\begin{lem}\label{l:hodge}
+The first index of $R$ is $c$. For even $m$ it
+has nonzero pieces at both $c$ and $c+1$.
+In this case its real intersection form is indefinite.
+\end{lem}
+\begin{proof}
+Put $P(u)=1+u+\cdots+u^{d-2}$. By the Jacobian
+ring description \cite{Gri}, the dimension in
+type $(m-j,j)$ for $P_X$ is the coefficient of
+$u^{(j+1)d-n-1}$ in $P(u)^{n+1}$. For $K$ it
+is the coefficient in $P(u)^{n+1-2r}$ at the
+exponent smaller by $r(d-2)$, by the twist.
+The formula also holds for $\mu=0$ since the
+middle coefficient of $P(u)^2$ is $d-1$.
+
+Whenever the first coefficient is positive it is
+strictly greater than the second. This follows
+by multiplication by $P(u)^{2r}$, whose central
+coefficient is at least two. The first nonzero
+index is $c$, and for even $m$ one has $m-2c\ge2$
+under our hypotheses. The coefficient at $c+1$
+is then positive by symmetry and positivity on
+the interval between extreme exponents. The signs
+on these two successive primitive types are opposite
+by Hodge--Riemann. This gives indefiniteness and
+in particular $\dim R\ge3$ in even dimension.
+\end{proof}
+
+Along $L\setminus V$ smoothness of $X$ follows
+from that of $Z$ at points of $C\setminus V$.
+Along $V$ it is equivalent to the $r$ forms
+\[
+             a_i(x)=\partial_{y_i}F|_V=A_i(x,0,0)
+\]
+having no common zero on $\PP^{r-1}$. Fix a general
+such tuple $a=(a_i)$ and let $B_a$ be the affine
+space of all equations \eqref{e:family} with these
+fixed normal derivatives, including singular equations.
+Its only possible singular members have singular
+points outside $L$.
+
+\begin{lem}\label{l:disc}
+For general $a$, the discriminant in $B_a$ is an
+irreducible hypersurface with general member having
+one ordinary double point and no other singular point.
+The local smoothing parameter is submersive there.
+\end{lem}
+\begin{proof}
+Consider the incidence of a singular member and
+a marked singular point $p\in \PP^n\setminus L$.
+At each such point the linear space of allowed
+variations includes $y_i^2 S_{d-2}$ for some
+$y_i(p)\ne0$, where $S$ is the homogeneous polynomial
+ring. This gives all first jets at $p$ because
+$d-2\ge1$. Thus the incidence is an affine bundle
+over the point space, irreducible of dimension
+$\dim B_a-1$. The projection to $B_a$ is proper
+since the incidence is closed also with the point
+allowed to lie anywhere in projective space.
+
+To check generic nodality and uniqueness, first
+allow $a$ to vary. The total incidence with $p$
+outside $L$ is again an affine bundle, now over the
+product of the point space with the open set of
+tuples having no common zero. Fix
+$p=[0:e_1:0]$ with $y_1=1$ in its affine chart.
+In the full family with a double point imposed at
+$p$, the variations $y_1^{d-2}$ times quadrics in
+the other coordinates give every quadratic term
+there. Also the $y_i a_i(x)$ allow arbitrary
+normal tuples along $V$ since they have order at
+least two at $p$. These open conditions on the
+Hessian and on the tuple can be met together by
+irreducibility. Away from $L\cup\{p\}$ the varying
+linear system with the double point imposed has
+no base points. At a point there take a nonzero
+$y_i$ and multiply by the $(d-1)$-st power of a
+linear form vanishing at $p$ and nonzero at that
+point. Bertini gives smoothness there. We can
+apply Bertini to the projectivized system including
+the fixed term and then normalize its coefficient.
+
+The one-node condition is open in the incidence
+near any such pair: nondegeneracy isolates the
+marked critical point locally and properness
+excludes other singularities escaping in a limit.
+Hence a nonempty open of the total incidence has
+this property. Its projection contains an open set
+of normal tuples. For general $a$ the good pairs
+are therefore dense in the irreducible fiber
+incidence. This proves the dimension assertion
+as well as irreducibility for the discriminant.
+Varying the value at the node is possible by the
+first jet assertion, so the map to the local
+smoothing parameter is submersive.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{t:mono}]
+Take a general $F$ with $a$ general as above.
+The entire affine pencil of Lemma~\ref{l:fixed}
+is in $B_a$ because $d\ge3$. Hence on $R$ the
+monodromy of the smooth open of $B_a$ has no
+invariants. We emphasize that we use the pencil
+only for its fixed part. No genericity of its
+direction at infinity is needed.
+
+The fundamental group of the complement of an
+irreducible hypersurface in an affine space is
+generated by conjugates of a meridian around its
+general smooth locus. Indeed a loop bounds a disk
+in the full affine space. Put the disk in transverse
+position with the smooth part and avoid any specified
+proper algebraic subset of the hypersurface,
+then remove small disks around the finitely many
+intersections. Meridians at the good points are
+conjugate by connectedness. By Lemma~\ref{l:disc}
+and Picard--Lefschetz, the monodromy group is thus
+generated by transvections or reflections on a
+single orbit of vanishing cycles up to sign.
+
+Each nontrivial vanishing cycle lies in $R$
+because the ambient classes and $K$ are fixed.
+They span $R$ because their common orthogonal
+complement in $R$ consists of invariant vectors.
+In particular the meridian is nontrivial by
+Lemma~\ref{l:hodge}. Any nonzero stable complex
+subspace pairs nontrivially with some vanishing
+cycle, hence contains it by the local formula
+and then contains every translate. This proves
+absolute irreducibility.
+
+Apply Deligne's algebraic lemmas \cite[Section 4.4,
+Lemmas 4.4.2]{Weil} to the Zariski closure, using
+the orbit of a single normalized vanishing cycle.
+The signs do not affect the transformations.
+In odd dimension the powers of a transvection
+are dense in its one-parameter subgroup. In
+even dimension normalize the form so the cycle
+has square two. In both cases the algebraic group
+is the smallest one containing the transformations
+of that orbit since the topological group is
+generated by the conjugates just found. The
+conclusion is the full symplectic or orthogonal
+group, with the alternative of a finite group in
+even dimension. The finite case is impossible:
+averaging would give a positive definite real
+invariant form, and by absolute irreducibility
+this would be proportional to the indefinite one
+of Lemma~\ref{l:hodge}.
+
+As the group of this subfamily is already full,
+the same conclusion holds on $\mathcal B$.
+Its identity component acts irreducibly on
+$R_\C$, also in the orthogonal case since
+$\dim R\ge3$ there. A rational Hodge substructure
+at a very general point has a Hodge projector
+by polarizability. By the theorem on Hodge loci
+\cite{CDK} any such projector at a very general
+point remains Hodge on a finite cover of a dense
+open. One can use integral multiples and the
+components of the locus of integral Hodge tensors.
+For a flat tensor staying Hodge the orbit at one
+point is finite by the fixed norm in the definite
+Hodge part of the lattice. Thus the projector
+commutes with the identity component of monodromy
+and is scalar. This proves simplicity.
+\end{proof}
+
+\section{Geometric coniveau and products}\label{s:transfer}
+
+We recall two support facts for smooth projective
+varieties. An algebraic correspondence shifting
+cohomological degree by $2e$ sends $N^a$ to
+$N^{a+e}$, including $e<0$. Indeed move it to
+meet the support times the target properly, cup
+with supports and push to the target. The image
+of the intersection has codimension at least $a+e$
+by the dimension count. For $a<0$ use the result
+at zero. Also the exterior product takes $N^a$
+and $N^{a'}$ into $N^{a+a'}$ by taking products
+of supports. Hodge steps have the same shift by
+type. We use these facts with both directions of
+the splitting in Proposition~\ref{p:square}.
+
+\begin{lem}\label{l:tensor}
+Fix a smooth projective $T$. For $X$ very general
+relative to $T$ in $\mathcal B$, and any integers
+$j,b$, one has
+\[
+        M^b(H^j(T)\otimes R)
+                         =M^{b-c}H^j(T)\otimes R.
+\]
+\end{lem}
+\begin{proof}
+The Hodge projector onto the left side commutes
+with connected monodromy at a very general point
+as in the proof of Theorem~\ref{t:mono}. That group
+acts trivially on the first tensor factor and
+absolutely irreducibly on the second. Its commutant
+therefore consists of $A\otimes\id_R$ over $\Q$,
+as one sees using the blocks in a rational basis
+of $H^j(T)$. The Hodge condition on the projector
+makes $A$ a Hodge endomorphism: commute with the
+Hodge action and cancel the invertible action on
+$R$. Thus its image is a tensor product with $R$.
+The first Hodge index of a nonzero such tensor
+product is the sum of the two first indices. This
+follows by tensoring the extreme nonzero components.
+Since the first index on $R$ is $c$, the claimed
+identity follows by maximality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:transfer}]
+For the first assertion apply $\pi_K,\pi_R$.
+Both filtrations split under the two algebraic
+projectors, and $M^bR=0$ for $b>c$ by simplicity.
+On $K$ the two maps $\Psi$ and $(1-d)^{-r}\Theta$
+are inverse, and the two support shifts are $r,-r$.
+This gives \eqref{e:transfer}.
+
+If $\GHC(T\times X)$ holds, the same assertion
+on $T\times Z$ follows using the exterior products
+of the diagonal of $T$ with the correspondence
+$\Psi$ and its left inverse. On all of $Z$ the
+latter is
+\[
+          \big((1-d)^{-r}\pi_{\rm prim}^Z+
+                               \pi_{\rm amb}^Z\big)\Theta .
+\]
+For a class in step $a$ on $T\times Z$, first
+move to step $a+r$ on $T\times X$, use the
+conjectural equality there and then return by
+the left inverse, losing exactly the $r$ allowed
+steps. Also $\GHC(X)$ follows by pullback and
+restriction at a point of $T$. In particular
+$R\subset N^c H^m(X)$.
+
+Conversely suppose $\GHC(T\times Z)$ holds and
+$R$ has the indicated support. Then $\GHC(T)$
+holds by using a point of $Z$. The ambient powers
+of $X$, the copy of $P_Z(-r)$ and $R$ give the
+full decomposition of $H^*(X)$ by weak and hard
+Lefschetz. It is realized by the separate ambient
+projectors, $\pi_K$ and $\pi_R$. On tensoring
+with $H^*(T)$ the Hodge step on each ambient
+term is supplied by supports on $T$ times linear
+sections of $X$. The term from $K$ is supplied
+by $\GHC(T\times Z)$ followed by $\id\otimes\Psi$.
+Only $H^j(T)\otimes R$ remains in the corresponding
+total degree. By Lemma~\ref{l:tensor} its step
+$b$ is supported in codimension at least $b$
+using $\GHC(T)$ and the given support of $R$.
+This proves \eqref{e:product}.
+
+If $d>n$ then $c=0$. For $n/2<d\le n$ we have
+$c=1$ and $X$ is Fano. It is rationally connected
+\cite{Cam,KMM}, so $\CH_0(X)$ is supported on
+a point. The rational decomposition of the diagonal
+\cite{BS} gives $H^m(X)=N^1 H^m(X)$ since $m>0$.
+Indeed one part of the diagonal factors through a
+point and the other has support over a divisor in
+the target. This proves the last assertion.
+\end{proof}
+
+The product theorem assumes each variety nonempty.
+It applies to disconnected $T$ by taking the finitely
+many components separately. For the surface example
+in Section 1, $\GHC(Z)$ follows from the Lefschetz
+$(1,1)$ theorem, hard Lefschetz and the hyperplane
+class. In \eqref{e:transfer} the summands outside
+primitive middle degree give no further condition,
+since all are ambient.
+
+\section{Further cases and limitations}
+
+The condition on the residual part in \eqref{e:product}
+also holds in part of the range $c\ge2$.
+
+\begin{cor}\label{c:plane}
+If $c\ge1$ and
+\begin{equation}\label{e:plane}
+           c(n-c)+c+1\ge\binom{d+c}{c},
+\end{equation}
+then for $X$ very general in \eqref{e:family}
+relative to $T$,
+\[
+                  \GHC(T\times X)\ \Longleftrightarrow\
+                  \GHC(T\times Z).
+\]
+\end{cor}
+\begin{proof}
+We include the specialization step, since applying
+a general cylinder theorem directly inside this
+particular family would require extra hypotheses.
+For a general smooth degree $d$ hypersurface $X'$
+in $\PP^n$ with no imposed section, apply Shimada
+\cite[Theorem 7.2]{Shi} to the family of $c$-planes.
+One numerical condition is the nonnegative expected
+dimension of $(c-1)$-planes on the complete intersection
+of degrees $2,\ldots,d$ in $\PP^{n-1}$, namely
+\[
+    c(n-c)-\sum_{i=2}^d\binom{i+c-1}{c-1}
+               =c(n-c)+c+1-\binom{d+c}{c}.
+\]
+The other inequality $n-2c-d+2\ge0$ follows
+from $n\ge cd$. Thus the cylinder from the Fano
+scheme of planes supplies the full vanishing
+homology. Its parameter space is smooth for general
+$X'$ by generic smoothness of the universal incidence.
+Cut this parameter space to dimension $m-2c$ by
+general hyperplanes. The dual injection on
+primitive cohomology persists by weak Lefschetz.
+The union of the corresponding planes has dimension
+at most $m-c$ and supplies the primitive projection
+by duality. The ambient part, when present, can
+be supported on a linear section of $X'$ of
+codimension $m/2\ge c$. Thus the full middle group
+is in $N^c$.
+
+For completeness, the last full-group statement
+specializes to every smooth fiber of the connected
+smooth-equation parameter space. Indeed parametrize
+closed subsets of dimension at most $m-c$ by
+countably many relative Hilbert schemes. Stratify
+them so the smooth fibers with their specified closed
+subsets are topologically locally trivial pairs by
+proper stratification. The property of supporting
+the full middle group is constant on each connected
+stratum. Some good stratum dominates the parameter
+space since the property holds for general $X'$.
+Its closure in the projective relative Hilbert scheme
+maps onto the parameter space. Specialize along a
+curve in that closure to a point over the desired
+smooth fiber, normalizing the curve. In a local
+smooth trivialization of the ambient family, any
+compact singular cycle in the complement of the
+limiting subset stays in the complements of nearby
+subsets by closedness. It pairs trivially with every
+middle class by transport. Hence all restrictions to
+the limiting complement vanish, by the rational
+universal coefficient theorem. The dimension bound
+persists by flatness. In particular $R$ has the
+required support, and Theorem~\ref{t:transfer}
+finishes the proof.
+\end{proof}
+
+\paragraph{Examples.}
+For a quintic in $\PP^{12}$, $c=2$. Take $r=5$.
+The base $Z$ is any smooth plane quintic, of genus
+six. At a very general equation with the fixed
+cone section,
+\[
+      M^5 H^{11}(X)=N^5 H^{11}(X)
+                     =\Psi H^1(Z)\simeq H^1(Z)(-5)
+\]
+has rank twelve. This is the full nonzero part
+above step two, so steps three and four have the
+same group. Condition \eqref{e:plane} gives the
+whole group at step two, proving $\GHC(X)$.
+For a quintic in $\PP^{11}$ use $r=4$ and any smooth
+quintic surface in $\PP^3$. The inequality holds
+with equality, giving the full conjecture for the
+very general member with this fixed section, including
+bases of higher Picard number.
+
+For $n=10$, $d=5$, $r=4$ the base is again a
+plane quintic and the first primitive index is two.
+All steps above two are determined as in
+\eqref{e:transfer}, but \eqref{e:plane} fails.
+The proof does not supply step two on $R$ in this
+case. More generally a nonzero first Hodge index
+of a simple summand does not itself prove positive
+geometric coniveau. Equation \eqref{e:product}
+retains that support as a separate condition.
+
+\paragraph{Checks.}
+The companion script \texttt{check\_cone.py}
+compares the complementary Hodge numbers, the
+ambient and primitive multiplicities and the
+sign in \eqref{e:square}. In small cases it checks
+the intersection pairing and the effect of eliminating
+the exceptional part by direct polynomial computations
+on the blow-up. It also tests the pencil charts and
+the stated examples. These are finite consistency
+checks. The use of monodromy, invariant cycles,
+intersection theory and support specialization
+is by the arguments above.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{BS} S. Bloch and V. Srinivas,
+\emph{Remarks on correspondences and algebraic cycles},
+Amer. J. Math. 105 (1983), 1235--1253.
+\bibitem{Cam} F. Campana,
+\emph{Connexit\'e rationnelle des vari\'et\'es de Fano},
+Ann. Sci. \'Ecole Norm. Sup. 25 (1992), 539--545.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{Star} F. Cools and M. Coppens,
+\emph{Star points on smooth hypersurfaces}. \arx{0903.2005}.
+\bibitem{DF} V. Di Gennaro and D. Franco,
+\emph{Monodromy of a family of hypersurfaces}.
+\arx{0803.1627}.
+\bibitem{DelIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{Weil} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252.
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Section 4.4}.
+\bibitem{Ful} W. Fulton, \emph{Intersection theory},
+second edition, Springer, 1998, Chapters 3, 6, 15 and 19.
+\bibitem{Gri} P. Griffiths, \emph{On the periods of certain
+rational integrals, I, II}, Ann. of Math. 90 (1969),
+460--495 and 496--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HL} H. A. Hamm and L\^e D\~ung Tr\'ang,
+\emph{Lefschetz theorems on quasi-projective varieties},
+Bull. Soc. Math. France 113 (1985), 123--142.
+\href{https://www.numdam.org/item/BSMF_1985__113__123_0/}{Theorem 1.1.3}.
+\bibitem{KMM} J. Koll\'ar, Y. Miyaoka and S. Mori,
+\emph{Rational connectedness and boundedness of
+Fano manifolds}, J. Differential Geom. 36 (1992), 765--779.
+\bibitem{OS} A. Otwinowska and M. Saito,
+\emph{Monodromy of a family of hypersurfaces
+containing a given subvariety}. \arx{math/0404469}.
+\bibitem{Shi} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture
+and Gr\"obner bases}, Theorem 7.2.
+\arx{math/0311180}. \doilink{10.4064/bc65-0-15}.
+\end{thebibliography}
+\end{document}
