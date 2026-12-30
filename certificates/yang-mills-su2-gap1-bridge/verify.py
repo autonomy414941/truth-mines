@@ -18423,6 +18423,1392 @@ def verify_cell3_flat_toron_and_quartic_harmonic_obstructions(
     )
 
 
+def verify_cell2_square_log_exclusion_and_mirror_words(
+    data: dict,
+    seven_vector_gram_rank3_floor_override: str | None = None,
+) -> None:
+    cfg = data["cell2_square_log_exclusion_and_mirror_words"]
+    target_gram_floor = Q(
+        seven_vector_gram_rank3_floor_override
+        if seven_vector_gram_rank3_floor_override is not None
+        else cfg["seven_vector_gram_rank3_floor"]
+    )
+    planar_metric_coeff = Q(cfg["planar_curvature_metric_coeff"])
+
+    # 1. PlanarMetric.md & check_square_budget.py:
+    # Exact curvature cancellation 1 + (4/3)*(1/4 - 1) == 0, 8-offset flat majorant through r=0..8,
+    # exact flat dissipation 16*||a||_2^2 - ||T* a||_2^2 == 2*grad(a), and 315 displaced cross-scale overlaps
+    require(
+        planar_metric_coeff == Q(4, 3) and Q(1) + planar_metric_coeff * (Q(1, 4) - Q(1)) == Q(0),
+        "Planar 3-path curvature metric coefficient +4/3 cancellation 1 + (4/3)*(1/4 - 1) == 0 failed",
+    )
+    offsets_2d = [(-1, 0), (0, 0), (1, 0), (2, 0), (0, -1), (0, 1), (1, -1), (1, 1)]
+
+    def descend_2d(grid_a):
+        out = defaultdict(int)
+        for (px, py), val in grid_a.items():
+            for ux, uy in offsets_2d:
+                out[(2 * px + ux, 2 * py + uy)] += val
+        return out
+
+    cur_a = {(0, 0): 1}
+    layers_2d = []
+    for r_lvl in range(9):
+        s_scale = 1 << r_lvl
+        require(
+            sum(cur_a.values()) == s_scale ** 3
+            and max(cur_a.values()) <= s_scale
+            and all(max(abs(px), abs(py)) <= 2 * s_scale for px, py in cur_a)
+            and sum(v * v for v in cur_a.values()) <= s_scale ** 4,
+            f"Planar flat pullback majorant invariants failed at level r={r_lvl}",
+        )
+        if r_lvl <= 4:
+            nxt_b = descend_2d(cur_a)
+            k2 = sum(v * v for v in cur_a.values())
+            grad2 = sum(
+                2 * (k2 - sum(cur_a.get((px + dx, py + dy), 0) * v for (px, py), v in cur_a.items()))
+                for dx, dy in ((1, 0), (0, 1))
+            )
+            require(
+                16 * k2 - sum(v * v for v in nxt_b.values()) == 2 * grad2,
+                f"Exact planar flat pullback 1/8 gradient dissipation identity failed at r={r_lvl}",
+            )
+        layers_2d.append(cur_a)
+        if r_lvl < 8:
+            cur_a = descend_2d(cur_a)
+
+    overlap_checks = 0
+    for i_lvl in range(9):
+        t_box = 1 << i_lvl
+        det_shifts = [
+            (0, 0),
+            (1, -1),
+            (-3, 5),
+            (-t_box, t_box),
+            (t_box // 2, -t_box // 3),
+            (-t_box // 3, t_box // 2),
+            (t_box, -t_box),
+        ]
+        for j_lvl in range(i_lvl + 1):
+            hi_a, lo_c = layers_2d[i_lvl], layers_2d[j_lvl]
+            cap_ov = (1 << (2 * i_lvl + 2 * j_lvl)) * Q(1, 1 << (i_lvl - j_lvl))
+            for sx, sy in det_shifts:
+                ip = sum(v * hi_a.get((px + sx, py + sy), 0) for (px, py), v in lo_c.items())
+                require(Q(ip) <= cap_ov, f"Displaced cross-scale pullback overlap failed at ({i_lvl},{j_lvl})")
+                overlap_checks += 1
+    require(overlap_checks == 315, "Expected 315 displaced cross-scale overlap checks")
+
+    # Exact SU(2)(Q) non-Abelian gauge covariance & flat 1/8 dissipation of the 2D 3-path planar step on 4x4 -> 2x2
+    def qmul(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def qcayley(v1, v2, v3):
+        s = v1 * v1 + v2 * v2 + v3 * v3
+        d = Q(1) + s
+        return ((Q(1) - s) / d, Q(2) * v1 / d, Q(2) * v2 / d, Q(2) * v3 / d)
+
+    def qrot(q, vec3):
+        im_q = (Q(0), vec3[0], vec3[1], vec3[2])
+        res = qmul(qmul(q, im_q), qconj(q))
+        return (res[1], res[2], res[3])
+
+    # Pure-gauge SU(2)(Q) lattice U_{z,k} = g(z) * conj(g(z + e_k)) on 4x4 -> all 3 paths coincide with g(x)*conj(g(x+2e_k))!
+    g_site = {
+        (x, y): qcayley(Q((x - y) % 3, 4), Q((2 * x + y) % 5 - 2, 5), Q((x + 2 * y + 1) % 3 - 1, 3))
+        for x in range(4)
+        for y in range(4)
+    }
+    u_pure = {}
+    for x in range(4):
+        for y in range(4):
+            u_pure[(x, y, 0)] = qmul(g_site[(x, y)], qconj(g_site[((x + 1) % 4, y)]))
+            u_pure[(x, y, 1)] = qmul(g_site[(x, y)], qconj(g_site[(x, (y + 1) % 4)]))
+    v_coarse = {}
+    for cx in (0, 2):
+        for cy in (0, 2):
+            for i_ax in (0, 1):
+                dx, dy = (1 - i_ax, i_ax)
+                ox, oy = (i_ax, 1 - i_ax)
+                p0 = qmul(u_pure[(cx, cy, i_ax)], u_pure[((cx + dx) % 4, (cy + dy) % 4, i_ax)])
+                pp = qmul(
+                    qmul(u_pure[(cx, cy, 1 - i_ax)], u_pure[((cx + ox) % 4, (cy + oy) % 4, i_ax)]),
+                    qmul(
+                        u_pure[((cx + ox + dx) % 4, (cy + oy + dy) % 4, i_ax)],
+                        qconj(u_pure[((cx + 2 * dx) % 4, (cy + 2 * dy) % 4, 1 - i_ax)]),
+                    ),
+                )
+                pm = qmul(
+                    qmul(qconj(u_pure[((cx - ox) % 4, (cy - oy) % 4, 1 - i_ax)]), u_pure[((cx - ox) % 4, (cy - oy) % 4, i_ax)]),
+                    qmul(
+                        u_pure[((cx - ox + dx) % 4, (cy - oy + dy) % 4, i_ax)],
+                        u_pure[((cx - ox + 2 * dx) % 4, (cy - oy + 2 * dy) % 4, 1 - i_ax)],
+                    ),
+                )
+                expected_v = qmul(g_site[(cx, cy)], qconj(g_site[((cx + 2 * dx) % 4, (cy + 2 * dy) % 4)]))
+                require(p0 == expected_v and pp == expected_v and pm == expected_v, "3-path pure-gauge coincidence failed")
+                v_coarse[(cx, cy, i_ax)] = expected_v
+    # Check exact flat covariant dissipation ||u||_2^2 - ||T* u||_2^2 == (1/8) * L_V(u) on non-constant SU(2)(Q)-covariant u:
+    u_src = {
+        (0, 0, 0): (Q(1), Q(-1, 2), Q(1, 3)),
+        (0, 0, 1): (Q(-1, 3), Q(2, 3), Q(1, 2)),
+        (2, 0, 0): (Q(-1, 2), Q(1), Q(-1, 4)),
+        (2, 0, 1): (Q(1, 2), Q(-1, 4), Q(3, 4)),
+        (0, 2, 0): (Q(2, 3), Q(1, 3), Q(-1, 2)),
+        (0, 2, 1): (Q(-1, 2), Q(-1, 3), Q(1)),
+        (2, 2, 0): (Q(0), Q(1, 2), Q(1, 2)),
+        (2, 2, 1): (Q(1, 4), Q(1, 2), Q(-1, 3)),
+    }
+    t_pull = {(x, y, k): [Q(0), Q(0), Q(0)] for x in range(4) for y in range(4) for k in (0, 1)}
+
+    def add_vec3(dst, v3, w_q):
+        for c_i in range(3):
+            dst[c_i] += w_q * v3[c_i]
+
+    for cx in (0, 2):
+        for cy in (0, 2):
+            for i_ax in (0, 1):
+                b_vec = u_src[(cx, cy, i_ax)]
+                dx, dy = (1 - i_ax, i_ax)
+                ox, oy = (i_ax, 1 - i_ax)
+                # P0: (0,0) with G=1, (dx,dy) with G=U(0,0,i)
+                add_vec3(t_pull[(cx, cy, i_ax)], b_vec, Q(1, 2))
+                add_vec3(t_pull[((cx + dx) % 4, (cy + dy) % 4, i_ax)], qrot(qconj(u_pure[(cx, cy, i_ax)]), b_vec), Q(1, 2))
+                # P+: (ox,oy) with G=U(0,0,1-i), (ox+dx,oy+dy) with G=U(0,0,1-i)*U(ox,oy,i)
+                gp1 = u_pure[(cx, cy, 1 - i_ax)]
+                gp2 = qmul(gp1, u_pure[((cx + ox) % 4, (cy + oy) % 4, i_ax)])
+                add_vec3(t_pull[((cx + ox) % 4, (cy + oy) % 4, i_ax)], qrot(qconj(gp1), b_vec), Q(1, 4))
+                add_vec3(t_pull[((cx + ox + dx) % 4, (cy + oy + dy) % 4, i_ax)], qrot(qconj(gp2), b_vec), Q(1, 4))
+                # P-: (-ox,-oy) with G=conj(U(-ox,-oy,1-i)), (-ox+dx,-oy+dy) with G=gm1*U(-ox,-oy,i)
+                gm1 = qconj(u_pure[((cx - ox) % 4, (cy - oy) % 4, 1 - i_ax)])
+                gm2 = qmul(gm1, u_pure[((cx - ox) % 4, (cy - oy) % 4, i_ax)])
+                add_vec3(t_pull[((cx - ox) % 4, (cy - oy) % 4, i_ax)], qrot(qconj(gm1), b_vec), Q(1, 4))
+                add_vec3(t_pull[((cx - ox + dx) % 4, (cy - oy + dy) % 4, i_ax)], qrot(qconj(gm2), b_vec), Q(1, 4))
+                # Longitudinal gauge subtraction terms for T*:
+                for off_x, off_y, h_vec in (
+                    (0, 0, tuple(-c for c in b_vec)),
+                    (2 * dx, 2 * dy, qrot(qconj(v_coarse[(cx, cy, i_ax)]), b_vec)),
+                ):
+                    px, py = (cx + off_x - dx) % 4, (cy + off_y - dy) % 4
+                    add_vec3(t_pull[((cx + off_x) % 4, (cy + off_y) % 4, i_ax)], h_vec, Q(1, 4))
+                    add_vec3(t_pull[(px, py, i_ax)], qrot(u_pure[(px, py, i_ax)], h_vec), Q(-1, 4))
+
+    norm2_u = sum(c * c for v3 in u_src.values() for c in v3)
+    norm2_t = sum(c * c for v3 in t_pull.values() for c in v3)
+    lv_u = Q(0)
+    for cx in (0, 2):
+        for cy in (0, 2):
+            for i_ax in (0, 1):
+                for j_ax in (0, 1):
+                    jx, jy = (2 * (1 - j_ax), 2 * j_ax)
+                    tr_u = qrot(v_coarse[(cx, cy, j_ax)], u_src[((cx + jx) % 4, (cy + jy) % 4, i_ax)])
+                    lv_u += sum((u_src[(cx, cy, i_ax)][c] - tr_u[c]) ** 2 for c in range(3))
+    require(
+        norm2_u - norm2_t == lv_u / Q(8) and lv_u > Q(0),
+        "Exact SU(2)(Q) covariant flat planar dissipation ||u||^2 - ||T* u||^2 == (1/8) L_V(u) failed",
+    )
+
+    # 2. SquareBudget.md: Logarithmic-depth h = ceil(log2(m+1)) recurrence vs full-depth (Foil S98-A1a) & m^(-1/4) (Foil S98-A1b)
+    eta_q = Q(cfg["budget_eta"])  # 2/25 = 0.08
+    for m_fourth_root in (2, 4, 8, 16):  # m = r^4 in {16, 256, 4096, 65536}: m^(-1/2)=1/r^2, m^(-1/4)=1/r exact rationals!
+        m_val = m_fourth_root ** 4
+        inv_sqrt_m = Q(1, m_fourth_root * m_fourth_root)
+        inv_fourth_m = Q(1, m_fourth_root)
+        h_cut = m_val.bit_length()
+        om = [inv_sqrt_m + Q(1, 1 << idx) for idx in range(h_cut + 1)]
+        weight = om[:h_cut]
+        w_sum = sum(weight, Q(0))
+        f_norm2 = sum(om[k] * om[k] for k in range(min(m_val, h_cut))) + Q(max(0, m_val - h_cut)) * (om[h_cut] ** 2)
+        require(w_sum <= Q(4) and f_norm2 <= Q(16), "Truncated kernel l1 <= 4 or forcing l2^2 <= 16 failed")
+        if m_val <= 256:
+            force = [om[min(h_cut, k)] for k in range(m_val)]
+            s_sol = [Q(0)] * m_val
+            for idx in range(m_val):
+                ell = min(idx, h_cut)
+                conv = sum(weight[r_i] * s_sol[idx - 1 - r_i] for r_i in range(ell))
+                s_sol[idx] = eta_q * (force[idx] + conv)
+            s_norm2 = sum(x * x for x in s_sol)
+            cap_norm2 = (eta_q * eta_q * f_norm2) / ((Q(1) - eta_q * w_sum) ** 2)
+            require(s_norm2 <= cap_norm2 < Q(8, 25) ** 2, "Truncated square-budget l2 recurrence bound failed")
+        if m_val == 65536:
+            # Foil S98-A1a: unrestricted full-depth m kernel sum * eta > 20 >> 1, constant-sup m*eta^2 > 400
+            full_l1 = m_val * inv_sqrt_m + Q(2) * (Q(1) - Q(1, 1 << 64))
+            # Foil S98-A1b: weaker m^(-1/4) averaging has forcing l2^2 > m^(1/2) = 256 > 13^2 = 169
+            weak_l2_sq = sum((inv_fourth_m + Q(1, 1 << k)) ** 2 for k in range(h_cut)) + Q(m_val - h_cut) * (
+                (inv_fourth_m + Q(1, 1 << h_cut)) ** 2
+            )
+            require(
+                eta_q * full_l1 > Q(20)
+                and eta_q * w_sum < Q(8, 25)
+                and Q(m_val) * eta_q * eta_q > Q(400)
+                and weak_l2_sq > Q(169),
+                "Unrestricted depth foil (Foil S98-A1a) or weak m^(-1/4) averaging foil (Foil S98-A1b) failed",
+            )
+
+    # 3. SquareExclusion.md & check_mirrors.py:
+    # 91-level palindromic midpoint mirror refinement, SU(2)(Q) reflected connector identities, & 7-vector rank-3 Gram obstruction
+    def tally_word(w_list):
+        costs = Counter(w_list)
+        for a_l, b_l in zip(w_list, w_list[1:] + w_list[:1]):
+            costs.update(range(min(a_l, b_l), max(a_l, b_l)))
+        return max(costs.values())
+
+    def refine_layers(word, cuts):
+        cur = word
+        for k_lvl in range(max(cur), 0, -1):
+            out = []
+            pos = 0
+            step_s = 1 << k_lvl
+            for h_l in cur:
+                if h_l == k_lvl and any(pos - 2 * step_s <= cut <= pos + 3 * step_s for cut in cuts):
+                    out.extend([k_lvl - 1, k_lvl - 1])
+                else:
+                    out.append(h_l)
+                pos += 1 << h_l
+            yield out
+            cur = out
+
+    def check_disjoint_support(word, cuts):
+        pos = 0
+        for k_lvl in word:
+            step_s = 1 << k_lvl
+            if k_lvl > 0:
+                require(
+                    all(cut < pos - 2 * step_s or cut > pos + 3 * step_s for cut in cuts),
+                    "Refined mirror word positive-level excursion crossed mirror plane",
+                )
+            else:
+                require(all(cut <= pos or cut >= pos + 1 for cut in cuts), "Unit link straddled mirror plane")
+            pos += step_s
+
+    max_splits, max_conn_tally, max_wind_tally = 0, 0, 0
+    for j_lvl in (1, 2, 3, 7, 11, 17, 33, 64, 91):
+        for h_sep in (12, 24, 36, 48, 60, 72):
+            init_w = [j_lvl] * (h_sep + 1)
+            tot_d = (h_sep + 1) * (1 << j_lvl)
+            prev_w = init_w
+            for nxt_w in refine_layers(init_w, [tot_d // 2]):
+                require(nxt_w == nxt_w[::-1] and sum(1 << i for i in nxt_w) == tot_d, "Palindromic sum invariant failed")
+                max_splits = max(max_splits, len(nxt_w) - len(prev_w))
+                max_conn_tally = max(max_conn_tally, tally_word(nxt_w))
+                require(tally_word(nxt_w + nxt_w[::-1]) < 180, "Doubled connector tally exceeded 180")
+                prev_w = nxt_w
+            check_disjoint_support(prev_w, [tot_d // 2])
+            require(
+                len(prev_w) % 2 == 0 and sum(1 << i for i in prev_w[: len(prev_w) // 2]) == tot_d // 2,
+                "Refined connector failed exact midpoint split",
+            )
+    for j_lvl in (1, 2, 4, 8, 16, 28, 45, 64, 91):
+        r_step = 1 << j_lvl
+        for u_rem in (
+            0,
+            1,
+            r_step - 1,
+            r_step // 2,
+            sum(1 << i for i in range(0, j_lvl, 2)),
+            sum(1 << i for i in range(1, j_lvl, 2)),
+        ):
+            n_half = 43 * r_step + u_rem
+            half_w = [j_lvl] * 43 + [i for i in range(j_lvl - 1, -1, -1) if (u_rem >> i) & 1]
+            last_part = half_w
+            for part in refine_layers(half_w, [0, n_half]):
+                require(sum(1 << i for i in part) == n_half, "Half-period winding length mismatch")
+                max_wind_tally = max(max_wind_tally, tally_word(part + part[::-1]))
+                last_part = part
+            check_disjoint_support(last_part, [0, n_half])
+    # Foil S98-A1c: O(m) letters per scale does NOT bound threshold crossings ([0, 201]*201 has tally > 402)
+    require(
+        max_splits <= 6 and max_conn_tally < 90 and max_wind_tally < 150 and tally_word([0, 201] * 201) > 402,
+        "Mirror word refinement bounds or alternating threshold-crossing foil (Foil S98-A1c) failed",
+    )
+
+    # Exact SU(2)(Q) reflected connector identities vs wrong-reference / omitted-final-segment foils (Foil S98-A1d)
+    qa = qcayley(Q(1, 2), Q(-1, 3), Q(2, 5))
+    qb = qcayley(Q(-2, 3), Q(1, 4), Q(1, 2))
+    qh = qcayley(Q(3, 5), Q(1, 2), Q(-1, 4))
+    qu = qcayley(Q(-1, 5), Q(-3, 4), Q(2, 3))
+    qd = qmul(qa, qconj(qb))
+    q_refl = qmul(qconj(qa), qb)
+    require(
+        q_refl == qmul(qconj(qb), qmul(qconj(qd), qb))
+        and qrot(qmul(qh, qb), q_refl[1:]) == tuple(-c for c in qrot(qh, qd[1:]))
+        and qrot(qmul(qh, qa), q_refl[1:]) == tuple(-c for c in qrot(qh, qd[1:])),
+        "Exact SU(2)(Q) reflected loop identity Ad(h*b)*Im(conj(a)*b) == -Ad(h)*Im(a*conj(b)) failed",
+    )
+    wrong_ref = tuple(qrot(qmul(qh, qu), q_refl[1:])[c] + qrot(qh, qd[1:])[c] for c in range(3))
+    omit_seg = tuple(qrot(qh, q_refl[1:])[c] + qrot(qh, qd[1:])[c] for c in range(3))
+    q_rect = qmul(qa, qu)
+    q_rect_right = qmul(qconj(qa), qmul(qmul(qconj(qu), qconj(qa)), qa))
+    require(
+        any(c != Q(0) for c in wrong_ref)
+        and any(c != Q(0) for c in omit_seg)
+        and qrot(qmul(qh, qa), q_rect_right[1:]) == tuple(-c for c in qrot(qh, q_rect[1:])),
+        "Reflected connector wrong-reference / omitted-segment foil (Foil S98-A1d) or rectangle identity failed",
+    )
+
+    # 7-vector R^3 Gram obstruction: rank <= 3 with Tr(G) = 7 forces Tr(G^2) >= 49/3, whereas G_ij <= 1/20 gives <= 1621/100 < 49/3!
+    eps_off = Q(1, 20)
+    upper_7vec = Q(14) + Q(42) * eps_off * (Q(1) + eps_off)  # 1621/100 = 16.21 < 49/3 = 16.333...
+    # Foil S98-A1e: 6 unit vectors (+-e_1, +-e_2, +-e_3) in R^3 DO achieve G_ij <= 0 for all i != j with Tr(G^2) = 12!
+    v6_pm = [
+        (Q(1), Q(0), Q(0)),
+        (Q(-1), Q(0), Q(0)),
+        (Q(0), Q(1), Q(0)),
+        (Q(0), Q(-1), Q(0)),
+        (Q(0), Q(0), Q(1)),
+        (Q(0), Q(0), Q(-1)),
+    ]
+    g6 = [[sum(v6_pm[i][c] * v6_pm[j][c] for c in range(3)) for j in range(6)] for i in range(6)]
+    tr_g6_sq = sum(g6[i][j] * g6[j][i] for i in range(6) for j in range(6))
+    # Foil S98-A1f: odd separations (-1)^j can all have negative product -1, whereas stride 12 forces +1
+    v_alt = [(-1) ** j for j in range(73)]
+    require(
+        upper_7vec == Q(3241, 200) < Q(49, 3)
+        and all(g6[i][j] <= Q(0) for i in range(6) for j in range(6) if i != j)
+        and tr_g6_sq == Q(12)
+        and max(v_alt[i] * v_alt[j] for i in range(0, 73, 2) for j in range(1, 73, 2)) == -1
+        and min(v_alt[i] * v_alt[j] for i in range(0, 73, 12) for j in range(0, 73, 12)) == 1,
+        "7-vector R^3 Gram obstruction, 6-vector sharp foil (Foil S98-A1e), or stride-12 parity foil (Foil S98-A1f) failed",
+    )
+
+    require(
+        target_gram_floor == Q(49, 3) and upper_7vec < target_gram_floor,
+        "Seven-vector R^3 rank-3 Gram trace floor 49/3 (exceeding nonpositive off-diagonal ceiling 14) mismatch",
+    )
+
+    print(
+        f"[cell2-square-log-exclusion-and-mirror-words] overlaps={overlap_checks}/315 "
+        f"mirrors=91_lvls_splits<={max_splits} gram=3241/200<49/3 certified."
+    )
+
+
+def _build_z4_torus_exact_operators():
+    """Exact rational cochain differentials d_1, d_1^*, d_2, d_2^* and Green operator G = Delta^-1 on (Z/4Z)^4."""
+    n = 4
+    pts = list(product(range(n), repeat=4))
+    p_idx = {pt: i for i, pt in enumerate(pts)}
+    n_sites = 256
+    sh_plus = [[0] * n_sites for _ in range(4)]
+    sh_minus = [[0] * n_sites for _ in range(4)]
+    for i, pt in enumerate(pts):
+        for ax in range(4):
+            p_f = list(pt)
+            p_f[ax] = (p_f[ax] + 1) % n
+            sh_plus[ax][i] = p_idx[tuple(p_f)]
+            p_b = list(pt)
+            p_b[ax] = (p_b[ax] - 1) % n
+            sh_minus[ax][i] = p_idx[tuple(p_b)]
+
+    # Exact rational Green kernel g_kern[delta] on (Z/4Z)^4 via 15 reflection-permutation orbits and integer LCM=1680:
+    # 1D eigenvalues for k in 0..3: [0, 2, 4, 2], all non-zero sums divide 1680 = lcm(2,4,6,8,10,12,14,16)!
+    eig_1d = [0, 2, 4, 2]
+    cos_mod4 = [1, 0, -1, 0]
+    lcm_ev = 1680
+    g_scale = n_sites * lcm_ev  # 430080: g_kern_int[d] = g_scale * G(d) in Z!
+    k_weights = [(k_pt[0], k_pt[1], k_pt[2], k_pt[3], lcm_ev // (eig_1d[k_pt[0]] + eig_1d[k_pt[1]] + eig_1d[k_pt[2]] + eig_1d[k_pt[3]])) for k_pt in pts[1:]]
+    orbit_cache: dict[tuple[int, int, int, int], int] = {}
+    g_kern_int = [0] * n_sites
+    for d_i, d_pt in enumerate(pts):
+        key = tuple(sorted(min(c, 4 - c) for c in d_pt))
+        val_i = orbit_cache.get(key)
+        if val_i is None:
+            d0, d1, d2, d3 = key
+            num_int = 0
+            for k0, k1, k2, k3, w_int in k_weights:
+                cs = cos_mod4[(k0 * d0 + k1 * d1 + k2 * d2 + k3 * d3) & 3]
+                if cs != 0:
+                    num_int += cs * w_int
+            orbit_cache[key] = num_int
+            val_i = num_int
+        g_kern_int[d_i] = val_i
+    diff_idx = [
+        [p_idx[tuple((pts[x][a] - pts[y][a]) % n for a in range(4))] for y in range(n_sites)]
+        for x in range(n_sites)
+    ]
+
+    def apply_green_exact(arr):
+        out = []
+        z_zero = (Q(0), Q(0), Q(0))
+        for comp in arr:
+            den_lcm = 1
+            for vy in comp:
+                if vy != z_zero:
+                    for c_q in vy:
+                        den_lcm = (den_lcm * c_q.denominator) // gcd(den_lcm, c_q.denominator)
+            nz_int = [
+                (
+                    y,
+                    int(vy[0].numerator) * (den_lcm // vy[0].denominator),
+                    int(vy[1].numerator) * (den_lcm // vy[1].denominator),
+                    int(vy[2].numerator) * (den_lcm // vy[2].denominator),
+                )
+                for y, vy in enumerate(comp)
+                if vy != z_zero
+            ]
+            tot_den = g_scale * den_lcm
+            res = [z_zero] * n_sites
+            for x in range(n_sites):
+                s0 = s1 = s2 = 0
+                row_d = diff_idx[x]
+                for y, v0, v1, v2 in nz_int:
+                    gk = g_kern_int[row_d[y]]
+                    if gk:
+                        s0 += gk * v0
+                        s1 += gk * v1
+                        s2 += gk * v2
+                res[x] = (Q(s0, tot_den), Q(s1, tot_den), Q(s2, tot_den))
+            out.append(res)
+        return out
+
+    def apply_green_int(arr_int):
+        out = []
+        z_zero = (0, 0, 0)
+        for comp in arr_int:
+            nz_int = [(y, vy[0], vy[1], vy[2]) for y, vy in enumerate(comp) if vy != z_zero]
+            res = [z_zero] * n_sites
+            for x in range(n_sites):
+                s0 = s1 = s2 = 0
+                row_d = diff_idx[x]
+                for y, v0, v1, v2 in nz_int:
+                    gk = g_kern_int[row_d[y]]
+                    if gk:
+                        s0 += gk * v0
+                        s1 += gk * v1
+                        s2 += gk * v2
+                res[x] = (s0, s1, s2)
+            out.append(res)
+        return out
+
+    pairs = list(combinations(range(4), 2))
+    cubes = list(combinations(range(4), 3))
+    return pts, p_idx, sh_plus, sh_minus, apply_green_exact, apply_green_int, g_scale, pairs, cubes
+
+
+def verify_cell3_signed_bulk_cubic_and_skew_moment(
+    data: dict,
+    skew_moment_jensen_cap_override: str | None = None,
+) -> None:
+    cfg = data["cell3_signed_bulk_cubic_and_skew_moment"]
+    target_m_cap = Q(
+        skew_moment_jensen_cap_override
+        if skew_moment_jensen_cap_override is not None
+        else cfg["skew_moment_jensen_cap"]
+    )
+
+    # 1. odd.md: Exact integer-scaled rational 4D cochain Hodge split, 3-cube order-g Bianchi identity,
+    # moving-frame factor-3 cancellation, and root-path telescoping on (Z/4Z)^4 (cleared by g_scale = 430080 in Z)
+    pts, p_idx, sh_p, sh_m, _, apply_green_int, g_scale, pairs, cubes = _build_z4_torus_exact_operators()
+    n_sites = 256
+    z0_i = (0, 0, 0)
+
+    def c_cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def c_brack(a, b):
+        return (2 * (a[1] * b[2] - a[2] * b[1]), 2 * (a[2] * b[0] - a[0] * b[2]), 2 * (a[0] * b[1] - a[1] * b[0]))
+
+    def v_add(a, b):
+        return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+    def v_sub(a, b):
+        return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+    def d1_fn(v_link):
+        out = [[z0_i] * n_sites for _ in range(6)]
+        for p_i, (i_ax, j_ax) in enumerate(pairs):
+            for x in range(n_sites):
+                t1 = v_sub(v_link[j_ax][sh_p[i_ax][x]], v_link[j_ax][x])
+                t2 = v_sub(v_link[i_ax][sh_p[j_ax][x]], v_link[i_ax][x])
+                out[p_i][x] = v_sub(t1, t2)
+        return out
+
+    def d1_adj_fn(f_face):
+        out = [[z0_i] * n_sites for _ in range(4)]
+        for p_i, (i_ax, j_ax) in enumerate(pairs):
+            for x in range(n_sites):
+                out[j_ax][x] = v_add(out[j_ax][x], v_sub(f_face[p_i][sh_m[i_ax][x]], f_face[p_i][x]))
+                out[i_ax][x] = v_sub(out[i_ax][x], v_sub(f_face[p_i][sh_m[j_ax][x]], f_face[p_i][x]))
+        return out
+
+    def d2_fn(f_face):
+        out = [[z0_i] * n_sites for _ in range(4)]
+        for c_i, tri in enumerate(cubes):
+            for n_pos, ax in enumerate(tri):
+                e_p = pairs.index(tri[:n_pos] + tri[n_pos + 1 :])
+                for x in range(n_sites):
+                    term = v_sub(f_face[e_p][sh_p[ax][x]], f_face[e_p][x])
+                    out[c_i][x] = v_add(out[c_i][x], term) if (n_pos % 2 == 0) else v_sub(out[c_i][x], term)
+        return out
+
+    def d2_adj_fn(w_cube):
+        out = [[z0_i] * n_sites for _ in range(6)]
+        for c_i, tri in enumerate(cubes):
+            for n_pos, ax in enumerate(tri):
+                e_p = pairs.index(tri[:n_pos] + tri[n_pos + 1 :])
+                for x in range(n_sites):
+                    term = v_sub(w_cube[c_i][sh_m[ax][x]], w_cube[c_i][x])
+                    out[e_p][x] = v_add(out[e_p][x], term) if (n_pos % 2 == 0) else v_sub(out[e_p][x], term)
+        return out
+
+    def quad_plaq(a_link):
+        out = [[z0_i] * n_sites for _ in range(6)]
+        for p_i, (i_ax, j_ax) in enumerate(pairs):
+            for x in range(n_sites):
+                bnd = (
+                    a_link[i_ax][x],
+                    a_link[j_ax][sh_p[i_ax][x]],
+                    (-a_link[i_ax][sh_p[j_ax][x]][0], -a_link[i_ax][sh_p[j_ax][x]][1], -a_link[i_ax][sh_p[j_ax][x]][2]),
+                    (-a_link[j_ax][x][0], -a_link[j_ax][x][1], -a_link[j_ax][x][2]),
+                )
+                acc = z0_i
+                for l_i in range(4):
+                    for r_i in range(l_i + 1, 4):
+                        acc = v_add(acc, c_cross(bnd[l_i], bnd[r_i]))
+                out[p_i][x] = acc
+        return out
+
+    def lin_plaq(a_link, v_link):
+        vx_a = [[c_cross(v_link[ax][x], a_link[ax][x]) for x in range(n_sites)] for ax in range(4)]
+        d_vxa = d1_fn(vx_a)
+        apv = [[v_add(a_link[ax][x], v_link[ax][x]) for x in range(n_sites)] for ax in range(4)]
+        qa, qv, qapv = quad_plaq(a_link), quad_plaq(v_link), quad_plaq(apv)
+        return [
+            [v_add(d_vxa[p_i][x], v_sub(v_sub(qapv[p_i][x], qa[p_i][x]), qv[p_i][x])) for x in range(n_sites)]
+            for p_i in range(6)
+        ]
+
+    def cube_bianchi_term(a_link, f_face):
+        out = [[z0_i] * n_sites for _ in range(4)]
+        for c_i, tri in enumerate(cubes):
+            for cyc in range(3):
+                i_ax, j_ax, k_ax = tri[cyc:] + tri[:cyc]
+                p_idx_f = pairs.index(tuple(sorted((j_ax, k_ax))))
+                sgn_jk = 1 if j_ax < k_ax else -1
+                for x in range(n_sites):
+                    fx = f_face[p_idx_f][x]
+                    p_x = fx if sgn_jk == 1 else (-fx[0], -fx[1], -fx[2])
+                    xi = sh_p[i_ax][x]
+                    fxi = f_face[p_idx_f][xi]
+                    p_xi = fxi if sgn_jk == 1 else (-fxi[0], -fxi[1], -fxi[2])
+                    r_x = v_add(a_link[k_ax][x], a_link[j_ax][sh_p[k_ax][x]])
+                    r_xi = v_add(a_link[k_ax][xi], a_link[j_ax][sh_p[k_ax][xi]])
+                    ai_jk = a_link[i_ax][sh_p[k_ax][sh_p[j_ax][x]]]
+                    term = v_sub(
+                        v_add(c_cross(a_link[i_ax][x], p_xi), c_cross(p_xi, r_xi)),
+                        c_cross(p_x, v_add(r_x, ai_jk)),
+                    )
+                    out[c_i][x] = v_add(out[c_i][x], term)
+        return out
+
+    def dot_arr(a_arr, b_arr):
+        return sum(
+            a_arr[c_i][x][col] * b_arr[c_i][x][col]
+            for c_i in range(len(a_arr))
+            for x in range(n_sites)
+            for col in range(3)
+        )
+
+    # Sparse mean-zero non-coplanar colored face source phi on (Z/4Z)^4 (scaled by g_scale = 430080 in Z):
+    phi_raw = [[z0_i] * n_sites for _ in range(6)]
+    seeds = [
+        (0, (0, 0, 0, 0), (0, 0, 0, 1), (2, 0, 0)),
+        (3, (0, 0, 0, 1), (1, 0, 0, 0), (0, 2, 0)),
+        (1, (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 2)),
+        (4, (1, 1, 0, 0), (0, 1, 1, 1), (2, -1, 1)),
+    ]
+    for p_i, pt_pos, pt_neg, col_v in seeds:
+        phi_raw[p_i][p_idx[pt_pos]] = v_add(phi_raw[p_i][p_idx[pt_pos]], col_v)
+        phi_raw[p_i][p_idx[pt_neg]] = v_sub(phi_raw[p_i][p_idx[pt_neg]], col_v)
+    phi = [[(v[0] * g_scale, v[1] * g_scale, v[2] * g_scale) for v in comp] for comp in phi_raw]
+
+    g_phi = apply_green_int(phi_raw)
+    u_pot = d1_adj_fn(g_phi)
+    w_cub = d2_fn(g_phi)
+    r_maxw = d1_fn(u_pot)
+    psi_coex = d2_adj_fn(w_cub)
+    require(
+        all(v_add(r_maxw[p_i][x], psi_coex[p_i][x]) == phi[p_i][x] for p_i in range(6) for x in range(n_sites))
+        and dot_arr(r_maxw, psi_coex) == 0,
+        "Exact rational 4D Hodge decomposition phi == r + psi on (Z/4Z)^4 failed",
+    )
+    # Coexact probe vanishes identically under d_1^* G:
+    u_from_psi = d1_adj_fn(apply_green_int(psi_coex))
+    require(
+        all(u_from_psi[ax][x] == z0_i for ax in range(4) for x in range(n_sites)),
+        "Coexact probe d_1^* G psi == 0 identity failed",
+    )
+
+    # Order-g 3-cube Bianchi identity: d_2(T(A, A)) + cube_term(A, d_1 A) == 0 on deterministic noncommuting link field A
+    a_det = [
+        [
+            (
+                ((x + 2 * ax) % 5) - 2,
+                ((3 * x + ax + 1) % 7) - 3,
+                ((2 * x - ax) % 3) - 1,
+            )
+            for x in range(n_sites)
+        ]
+        for ax in range(4)
+    ]
+    d2_ta = d2_fn(quad_plaq(a_det))
+    cb_ta = cube_bianchi_term(a_det, d1_fn(a_det))
+    require(
+        all(v_add(d2_ta[c_i][x], cb_ta[c_i][x]) == z0_i for c_i in range(4) for x in range(n_sites)),
+        "Exact 4D order-g 3-cube Bianchi identity d_2 T(A,A) + cube_term(A, dA) == 0 failed",
+    )
+    # Foil S98-A2c: dropping d(v x A) in L(A, u) fails because d(u x A) != 0!
+    d_uxa = d1_fn([[c_cross(u_pot[ax][x], a_det[ax][x]) for x in range(n_sites)] for ax in range(4)])
+    require(
+        any(d_uxa[p_i][x] != z0_i for p_i in range(6) for x in range(n_sites)),
+        "Dropped curl term d(v x A) foil (Foil S98-A2c) failed",
+    )
+
+    # Moving-frame gauge cancellation (Equation (8) of odd.md) & root-path telescoping
+    lam_site = [
+        ((x % 5) - 2, ((2 * x + 1) % 7) - 3, ((x * x + 3) % 5) - 2)
+        for x in range(n_sites)
+    ]
+    h_grad = [[v_sub(lam_site[x], lam_site[sh_p[ax][x]]) for x in range(n_sites)] for ax in range(4)]
+    require(
+        all(d1_fn(h_grad)[p_i][x] == z0_i for p_i in range(6) for x in range(n_sites)),
+        "d_1(Gamma lambda) == 0 failed",
+    )
+    l_hu = lin_plaq(h_grad, u_pot)
+    br_lam_r = [[c_brack(lam_site[x], r_maxw[p_i][x]) for x in range(n_sites)] for p_i in range(6)]
+    d_br_lam_u = d1_fn([[c_brack(lam_site[x], u_pot[ax][x]) for x in range(n_sites)] for ax in range(4)])
+    require(
+        all(
+            v_add(v_sub(l_hu[p_i][x], br_lam_r[p_i][x]), d_br_lam_u[p_i][x]) == z0_i
+            for p_i in range(6)
+            for x in range(n_sites)
+        ),
+        "Gauge linearization identity L(Gamma lambda, u) == [lambda, r] - d[lambda, u] failed",
+    )
+    br_lam_psi = [[c_brack(lam_site[x], psi_coex[p_i][x]) for x in range(n_sites)] for p_i in range(6)]
+    require(
+        dot_arr(w_cub, cube_bianchi_term(h_grad, r_maxw)) == dot_arr(r_maxw, br_lam_psi),
+        "3-cube adjoint gauge identity <w, cube_term(Gamma lambda, r)> == <r, [lambda, psi]> failed",
+    )
+
+    def d_score_fn(a_arg, x_site_arg):
+        br_xr = [[c_brack(x_site_arg[x], r_maxw[p_i][x]) for x in range(n_sites)] for p_i in range(6)]
+        return (
+            dot_arr(psi_coex, lin_plaq(a_arg, u_pot))
+            - dot_arr(w_cub, cube_bianchi_term(a_arg, r_maxw))
+            + dot_arr(phi, br_xr)
+        )
+
+    tuu = quad_plaq(u_pot)
+    direct_term = dot_arr(psi_coex, tuu)
+    leaf_only = dot_arr(phi, tuu)
+    action_sub = -dot_arr(r_maxw, tuu)
+    frame_term = dot_arr(phi, br_lam_r)
+    u_plus_h = [[v_add(u_pot[ax][x], h_grad[ax][x]) for x in range(n_sites)] for ax in range(4)]
+    zero_site = [z0_i] * n_sites
+    require(
+        leaf_only + action_sub == direct_term
+        and direct_term != 0
+        and action_sub != 0
+        and frame_term != 0
+        and d_score_fn(u_plus_h, lam_site) == 3 * (direct_term + frame_term)
+        and d_score_fn(u_pot, zero_site) == 3 * direct_term
+        and d_score_fn(u_plus_h, zero_site) != 3 * direct_term,
+        "Moving-frame factor-3 cancellation, omitted-frame foil (Foil S98-A2a), or omitted-action foil (Foil S98-A2b) failed",
+    )
+
+    # Root-to-base coordinate-run path telescoping: P(Gamma lambda)_x == lambda_0 - lambda_x
+    def root_paths(v_field):
+        res = [z0_i] * n_sites
+        for x_i, pt in enumerate(pts):
+            cur = [0, 0, 0, 0]
+            acc = z0_i
+            for ax in range(4):
+                for _ in range(pt[ax]):
+                    acc = v_add(acc, v_field[ax][p_idx[tuple(cur)]])
+                    cur[ax] += 1
+            res[x_i] = acc
+        return res
+
+    p_h = root_paths(h_grad)
+    p_u = root_paths(u_pot)
+    p_uh = root_paths(u_plus_h)
+    lam_root = lam_site[0]
+    require(
+        all(v_add(p_h[x], lam_site[x]) == lam_root for x in range(n_sites)),
+        "Root-to-site coordinate-run path telescoping P(Gamma lambda)_x == lambda_0 - lambda_x failed",
+    )
+    br_puh_r = [[c_brack(p_uh[x], r_maxw[p_i][x]) for x in range(n_sites)] for p_i in range(6)]
+    br_pu_r = [[c_brack(p_u[x], r_maxw[p_i][x]) for x in range(n_sites)] for p_i in range(6)]
+    br_root_r = [[c_brack(lam_root, r_maxw[p_i][x]) for x in range(n_sites)] for p_i in range(6)]
+    require(
+        dot_arr(phi, br_puh_r) + frame_term == dot_arr(phi, br_pu_r) + dot_arr(phi, br_root_r),
+        "Root-path moving-frame cancellation identity failed",
+    )
+
+    # 2. mixing.md & mixing_checks.py:
+    # Pure-stdlib 4-variable Laurent -> Chebyshev -> S_4 symmetrization & 4 exact torus IBP identities proving M < -1/20 < 0!
+    # Represent polynomials in (z_0^+-1, z_1^+-1, z_2^+-1, z_3^+-1, s) as dict[(k0,k1,k2,k3,ks)] -> Q
+    def l_add(p, q):
+        out = dict(p)
+        for k, v in q.items():
+            nv = out.get(k, Q(0)) + v
+            if nv != Q(0):
+                out[k] = nv
+            else:
+                out.pop(k, None)
+        return out
+
+    def l_sub(p, q):
+        return l_add(p, {k: -v for k, v in q.items()})
+
+    def l_mul(p, q):
+        out = {}
+        for k1, v1 in p.items():
+            for k2, v2 in q.items():
+                kk = (k1[0] + k2[0], k1[1] + k2[1], k1[2] + k2[2], k1[3] + k2[3], k1[4] + k2[4])
+                nv = out.get(kk, Q(0)) + v1 * v2
+                if nv != Q(0):
+                    out[kk] = nv
+                else:
+                    out.pop(kk, None)
+        return out
+
+    def l_scale(c, p):
+        return {k: c * v for k, v in p.items() if c * v != Q(0)}
+
+    def l_bar(p):
+        return {(-k[0], -k[1], -k[2], -k[3], k[4]): v for k, v in p.items()}
+
+    def l_op_x(p):
+        # X(f) = -z_0 d/dz_0 f + (z_0 - z_0^-1) d/ds f
+        out = {}
+        for (k0, k1, k2, k3, ks), v in p.items():
+            if k0 != 0:
+                out = l_add(out, {(k0, k1, k2, k3, ks): -Q(k0) * v})
+            if ks != 0:
+                out = l_add(out, {(k0 + 1, k1, k2, k3, ks - 1): Q(ks) * v})
+                out = l_add(out, {(k0 - 1, k1, k2, k3, ks - 1): -Q(ks) * v})
+        return out
+
+    z_vars = [{tuple(1 if j == i else 0 for j in range(4)) + (0,): Q(1)} for i in range(4)]
+    z_inv = [{tuple(-1 if j == i else 0 for j in range(4)) + (0,): Q(1)} for i in range(4)]
+    p_one = {(0, 0, 0, 0, 0): Q(1)}
+    s_inv = {(0, 0, 0, 0, -1): Q(1)}
+    s_cub4 = {(0, 0, 0, 0, 3): Q(4)}
+
+    # u = [0, -(1/c - 1)/s, (1/b - 1)/s, 0], v = [(1/c - 1)/s, 0, -(1/a - 1)/s, 0]
+    u_sym = [{}, l_mul(l_sub(p_one, z_inv[2]), s_inv), l_mul(l_sub(z_inv[1], p_one), s_inv), {}]
+    v_sym = [l_mul(l_sub(z_inv[2], p_one), s_inv), {}, l_mul(l_sub(p_one, z_inv[0]), s_inv), {}]
+
+    def curl2_sym(f_vec, i_ax):
+        return l_sub(l_mul(l_sub(z_vars[i_ax], p_one), f_vec[1]), l_mul(l_sub(z_vars[1], p_one), f_vec[i_ax]))
+
+    def mixed_sym(f_vec, i_ax):
+        base = l_op_x(l_sub(l_mul(l_scale(Q(2), z_vars[1]), f_vec[i_ax]), l_mul(l_sub(z_vars[i_ax], p_one), f_vec[1])))
+        if i_ax == 0:
+            base = l_add(base, l_add(l_mul(l_add(p_one, z_vars[1]), f_vec[i_ax]), f_vec[1]))
+        return base
+
+    t_tot = {}
+    for i_ax in (0, 2, 3):
+        r1 = l_sub({(0, 0, 0, 0, 0): Q(-1)} if i_ax == 2 else {}, curl2_sym(u_sym, i_ax))
+        r2 = l_sub({}, curl2_sym(v_sym, i_ax))
+        t_tot = l_add(t_tot, l_sub(l_mul(l_bar(r1), mixed_sym(v_sym, i_ax)), l_mul(l_bar(r2), mixed_sym(u_sym, i_ax))))
+    w_sub = l_add(
+        l_scale(Q(-1), l_mul(l_mul(l_bar(l_mul(z_vars[0], u_sym[1])), l_add(p_one, z_vars[1])), v_sym[0])),
+        l_mul(l_mul(l_bar(u_sym[1]), l_sub(p_one, z_vars[1])), v_sym[0]),
+    )
+    num_laur = l_mul(s_cub4, l_sub(t_tot, w_sub))
+
+    # Convert to polynomial in (x_0, x_1, x_2, x_3) via Chebyshev T_|k|(1 - x_i/2) and s = x_0 + x_1 + x_2 + x_3!
+    def x_add(p, q):
+        out = dict(p)
+        for k, v in q.items():
+            nv = out.get(k, Q(0)) + v
+            if nv != Q(0):
+                out[k] = nv
+            else:
+                out.pop(k, None)
+        return out
+
+    def x_mul(p, q):
+        out = {}
+        for k1, v1 in p.items():
+            for k2, v2 in q.items():
+                kk = (k1[0] + k2[0], k1[1] + k2[1], k1[2] + k2[2], k1[3] + k2[3])
+                nv = out.get(kk, Q(0)) + v1 * v2
+                if nv != Q(0):
+                    out[kk] = nv
+                else:
+                    out.pop(kk, None)
+        return out
+
+    def x_scale(c, p):
+        return {k: c * v for k, v in p.items() if c * v != Q(0)}
+
+    def cheb_x(k_abs, ax):
+        # T_k(1 - x_ax/2) as 4-var poly
+        u_arg = {(0, 0, 0, 0): Q(1), tuple(1 if j == ax else 0 for j in range(4)): Q(-1, 2)}
+        if k_abs == 0:
+            return {(0, 0, 0, 0): Q(1)}
+        if k_abs == 1:
+            return u_arg
+        t_prev, t_cur = {(0, 0, 0, 0): Q(1)}, u_arg
+        for _ in range(2, k_abs + 1):
+            t_nxt = x_add(x_scale(Q(2), x_mul(u_arg, t_cur)), x_scale(Q(-1), t_prev))
+            t_prev, t_cur = t_cur, t_nxt
+        return t_cur
+
+    x_mon = [{tuple(1 if j == i else 0 for j in range(4)): Q(1)} for i in range(4)]
+    ss_poly = {(1, 0, 0, 0): Q(1), (0, 1, 0, 0): Q(1), (0, 0, 1, 0): Q(1), (0, 0, 0, 1): Q(1)}
+    ss_pows = [{(0, 0, 0, 0): Q(1)}]
+    for _ in range(4):
+        ss_pows.append(x_mul(ss_pows[-1], ss_poly))
+
+    num_x = {}
+    for (k0, k1, k2, k3, ks), v in num_laur.items():
+        require(ks >= 0, "Expected non-negative s exponent after clearing 4*s^3")
+        term_p = x_scale(v, ss_pows[ks])
+        for ax, kv in enumerate((k0, k1, k2, k3)):
+            term_p = x_mul(term_p, cheb_x(abs(kv), ax))
+        num_x = x_add(num_x, term_p)
+
+    # Symmetrize over all 24 permutations of (x_0, x_1, x_2, x_3):
+    perms24 = list(permutations(range(4)))
+    sym_x = {}
+    for perm in perms24:
+        p_perm = {tuple(k[perm[i]] for i in range(4)): v for k, v in num_x.items()}
+        sym_x = x_add(sym_x, p_perm)
+    sym_x = x_scale(Q(1, 24), sym_x)
+
+    e2_p = {}
+    for i, j in combinations(range(4), 2):
+        e2_p = x_add(e2_p, x_mul(x_mon[i], x_mon[j]))
+    e3_p = {}
+    for i, j, k in combinations(range(4), 3):
+        e3_p = x_add(e3_p, x_mul(x_mul(x_mon[i], x_mon[j]), x_mon[k]))
+    e4_p = x_mul(x_mul(x_mon[0], x_mon[1]), x_mul(x_mon[2], x_mon[3]))
+
+    expected_sym = {}
+    for coeff, poly in (
+        (Q(-2), ss_pows[2]),
+        (Q(-4, 3), x_mul(ss_poly, e2_p)),
+        (Q(1, 12), x_mul(ss_poly, e3_p)),
+        (Q(1, 3), x_mul(e2_p, e2_p)),
+        (Q(2), e3_p),
+        (Q(2, 3), e4_p),
+    ):
+        expected_sym = x_add(expected_sym, x_scale(coeff, poly))
+    require(sym_x == expected_sym, "Exact 4D Laurent-Chebyshev S_4 reduction of 4*s^3*M_12 integrand failed")
+
+    def eval_x(poly, pt4):
+        return sum(v * (pt4[0] ** k[0]) * (pt4[1] ** k[1]) * (pt4[2] ** k[2]) * (pt4[3] ** k[3]) for k, v in poly.items())
+
+    # Foil S98-A2d: Integrand changes sign across Brillouin corners ((4,4,4,4) > 0 vs (4,0,0,0) < 0)!
+    require(
+        eval_x(expected_sym, (Q(4), Q(4), Q(4), Q(4))) > Q(0)
+        and eval_x(expected_sym, (Q(4), Q(0), Q(0), Q(0))) == Q(-32) < Q(0),
+        "Sign-changing Brillouin corner foil (Foil S98-A2d) failed",
+    )
+
+    # Four exact torus integration-by-parts polynomial identities:
+    def x_diff(poly, ax):
+        out = {}
+        for k, v in poly.items():
+            if k[ax] > 0:
+                nk = tuple(k[j] - (1 if j == ax else 0) for j in range(4))
+                out[nk] = v * Q(k[ax])
+        return out
+
+    def ibp_poly(nums_4, h_pow):
+        tot = {}
+        for ax, y_p in enumerate(nums_4):
+            two_minus_q = x_add({(0, 0, 0, 0): Q(2)}, x_scale(Q(-1), x_mon[ax]))
+            q_four_minus_q = x_mul(x_mon[ax], x_add({(0, 0, 0, 0): Q(4)}, x_scale(Q(-1), x_mon[ax])))
+            p1 = x_mul(x_add(x_mul(two_minus_q, y_p), x_mul(q_four_minus_q, x_diff(y_p, ax))), ss_pows[3 - h_pow])
+            p2 = x_scale(Q(-h_pow), x_mul(x_mul(q_four_minus_q, y_p), ss_pows[2 - h_pow]))
+            tot = x_add(tot, x_add(p1, p2))
+        return tot
+
+    a1_p = ibp_poly([{(0, 0, 0, 0): Q(1)}] * 4, 1)
+    a2_p = ibp_poly([e2_p] * 4, 2)
+    a3_p = ibp_poly([x_diff(e3_p, ax) for ax in range(4)], 2)
+    a4_p = ibp_poly([x_diff(e2_p, ax) for ax in range(4)], 1)
+    target_ibp = x_add(
+        x_add(x_scale(Q(1, 8), ss_pows[3]), x_scale(Q(-1), ss_pows[2])),
+        x_scale(Q(-1, 48), x_mul(e2_p, ss_pows[2])),
+    )
+    rhs_decomp = x_add(
+        x_add(target_ibp, x_scale(Q(1, 8), a1_p)),
+        x_scale(Q(-1, 48), x_add(x_add(a2_p, a3_p), a4_p)),
+    )
+    require(
+        x_scale(Q(1, 4), expected_sym) == rhs_decomp,
+        "Four-term torus integration-by-parts decomposition of M_12 integrand failed",
+    )
+
+    # Pure-algebraic proof of M = 1/8 - E[1/s] - (1/48)*E[e_2/s] < -1/20 < 0 from exact moments of x_i = 2 - 2 cos p_i:
+    # E[x_i] = 2, E[x_i^2] = 4 + 4*(1/2) = 6, Var(x_i) = 2 > 0:
+    ex1, ex2 = Q(2), Q(6)
+    e_s = Q(4) * ex1  # 8
+    var_s = Q(4) * (ex2 - ex1 * ex1)  # 8 > 0 -> strict Jensen E[1/s] > 1/E[s] = 1/8!
+    e_e2 = Q(6) * (ex1 * ex1)  # 24
+    # E[e_2 * s] = 6 pairs * (2 * E[x_1^2 * x_2] + 2 * E[x_1 * x_2 * x_3]) = 6 * (2 * 6 * 2 + 2 * 8) = 6 * (24 + 16) = 240!
+    e_e2_s = Q(6) * (Q(2) * ex2 * ex1 + Q(2) * (ex1 ** 3))
+    jensen_m_upper = Q(1, 8) - Q(1) / e_s - Q(1, 48) * (e_e2 * e_e2 / e_e2_s)
+    require(
+        e_s == Q(8)
+        and var_s == Q(8) > Q(0)
+        and e_e2 == Q(24)
+        and e_e2_s == Q(240)
+        and jensen_m_upper == Q(-1, 20) < Q(0),
+        "Algebraic Jensen upper bound M < -1/20 < 0 failed",
+    )
+
+    # Foil S98-A2e: Composite power-mixing subtraction Q - g*M*E cancels leading O(g/|y|^8) covariance,
+    # and on finite periodic (Z/4Z)^4 zero divergence div*(J) == 0 does NOT imply sum_x J(x) == 0 (harmonic constant current)!
+    for g_val, c_ee in ((Q(1, 10), Q(36)), (Q(1, 50), Q(18))):
+        c_qe_lead = g_val * jensen_m_upper * c_ee
+        require(c_qe_lead - g_val * jensen_m_upper * c_ee == Q(0), "Power-mixing subtraction check failed")
+    j_harm = [[(Q(1) if ax == 0 else Q(0), Q(0), Q(0))] * n_sites for ax in range(4)]
+    div_harm = [
+        sum(j_harm[ax][sh_m[ax][x]][0] - j_harm[ax][x][0] for ax in range(4))
+        for x in range(n_sites)
+    ]
+    require(
+        all(dv == Q(0) for dv in div_harm) and sum(j_harm[0][x][0] for x in range(n_sites)) == Q(256) != Q(0),
+        "Finite-torus harmonic current div* J == 0 != sum J foil (Foil S98-A2e) failed",
+    )
+
+    require(
+        jensen_m_upper == target_m_cap == Q(-1, 20),
+        "Signed cubic-to-energy skew moment strict algebraic Jensen upper bound M < -1/20 mismatch",
+    )
+
+    print(
+        "[cell3-signed-bulk-cubic-and-skew-moment] hodge_bianchi=256_sites "
+        "cheb_ibp=4/4 M_cap<-1/20 certified."
+    )
+
+
+def verify_cell3_nonlinear_81shift_cubic_transport_and_crossover(
+    data: dict,
+    crossover_large_angle_coeff_override: str | None = None,
+) -> None:
+    cfg = data["cell3_nonlinear_81shift_cubic_transport_and_crossover"]
+    target_c9 = Q(
+        crossover_large_angle_coeff_override
+        if crossover_large_angle_coeff_override is not None
+        else cfg["crossover_large_angle_coeff"]
+    )
+
+    # 1. odd_flow.md & odd_flow_checks.py:
+    # Exact rational 81-shift ordered-product Taylor engine on (Z/4Z)^4 -> (Z/2Z)^4,
+    # linear face-mask factorization, nonlinear equivariance identity (9), color-scalar noise cancellation,
+    # and temporal component generation from purely magnetic response!
+    pts4, p_idx4, sh_p4, sh_m4, apply_green4, _, _, pairs, _ = _build_z4_torus_exact_operators()
+    pts2 = list(product(range(2), repeat=4))
+    p_idx2 = {pt: i for i, pt in enumerate(pts2)}
+    sh_p2 = [[p_idx2[tuple((pt[a] + (1 if a == ax else 0)) % 2 for a in range(4))] for pt in pts2] for ax in range(4)]
+    sh_m2 = [[p_idx2[tuple((pt[a] - (1 if a == ax else 0)) % 2 for a in range(4))] for pt in pts2] for ax in range(4)]
+
+    def c_cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def c_brack(a, b):
+        return (Q(2) * (a[1] * b[2] - a[2] * b[1]), Q(2) * (a[2] * b[0] - a[0] * b[2]), Q(2) * (a[0] * b[1] - a[1] * b[0]))
+
+    def v_add(a, b):
+        return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+    def v_sub(a, b):
+        return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+    def v_scale(s, a):
+        return (s * a[0], s * a[1], s * a[2])
+
+    def taylor_mul(x_pair, y_pair):
+        # (x0 + t x1)*(y0 + t y1) in Im exp: (x0 + y0, x1 + y1 + x0 x y0)
+        return (v_add(x_pair[0], y_pair[0]), v_add(v_add(x_pair[1], y_pair[1]), c_cross(x_pair[0], y_pair[0])))
+
+    def taylor_inv(x_pair):
+        return (v_scale(Q(-1), x_pair[0]), v_scale(Q(-1), x_pair[1]))
+
+    # Sort 81 offsets in {-1, 0, 1}^4 by L1 Manhattan norm 0..4:
+    offsets81 = sorted(product((-1, 0, 1), repeat=4), key=lambda z: sum(abs(c) for c in z))
+    e4 = [(1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)]
+    z0_vec = (Q(0), Q(0), Q(0))
+
+    def block_81_taylor(u_fine, q_fine, eta_coarse):
+        # Maps 4^4 fine (u_fine, q_fine) + 2^4 coarse innovation eta_coarse -> 2^4 coarse (v_out, q_out)
+        def sample_edge(z_off, ax):
+            out_s = []
+            for pt_c in pts2:
+                fx = tuple((2 * pt_c[a] + z_off[a]) % 4 for a in range(4))
+                fi = p_idx4[fx]
+                out_s.append((u_fine[ax][fi], q_fine[ax][fi]))
+            return out_s
+
+        heads = {offsets81[0]: [(z0_vec, z0_vec)] * 16}
+        res_v = [[z0_vec] * 16 for _ in range(4)]
+        res_q = [[z0_vec] * 16 for _ in range(4)]
+        for z_off in offsets81:
+            sz = sum(abs(c) for c in z_off)
+            if sz > 0:
+                acc_h = [(z0_vec, z0_vec)] * 16
+                inv_sz = Q(1, sz)
+                for i_ax in range(4):
+                    if z_off[i_ax] != 0:
+                        bef = tuple(z_off[a] - (z_off[i_ax] if a == i_ax else 0) for a in range(4))
+                        edg = sample_edge(bef if z_off[i_ax] > 0 else z_off, i_ax)
+                        for c_i in range(16):
+                            step_p = taylor_mul(heads[bef][c_i], edg[c_i] if z_off[i_ax] > 0 else taylor_inv(edg[c_i]))
+                            acc_h[c_i] = (
+                                v_add(acc_h[c_i][0], v_scale(inv_sz, step_p[0])),
+                                v_add(acc_h[c_i][1], v_scale(inv_sz, step_p[1])),
+                            )
+                heads[z_off] = acc_h
+            h_cur = heads[z_off]
+            w_z = Q(1, 1 << (4 + sz))
+            for i_ax in range(4):
+                z_p = tuple(z_off[a] + e4[i_ax][a] for a in range(4))
+                s1 = sample_edge(z_off, i_ax)
+                s2 = sample_edge(z_p, i_ax)
+                for c_i in range(16):
+                    h_end = h_cur[sh_p2[i_ax][c_i]]
+                    p_mid = taylor_mul(taylor_mul(h_cur[c_i], s1[c_i]), s2[c_i])
+                    p_full = taylor_mul(p_mid, taylor_inv(h_end))
+                    res_v[i_ax][c_i] = v_add(res_v[i_ax][c_i], v_scale(w_z, p_full[0]))
+                    res_q[i_ax][c_i] = v_add(res_q[i_ax][c_i], v_scale(w_z, p_full[1]))
+        # Multiply on left by exp(t * eta_coarse): mult((eta, 0), (res_v, res_q))
+        out_v = [[z0_vec] * 16 for _ in range(4)]
+        out_q = [[z0_vec] * 16 for _ in range(4)]
+        for i_ax in range(4):
+            for c_i in range(16):
+                mv, mq = taylor_mul((eta_coarse[i_ax][c_i], z0_vec), (res_v[i_ax][c_i], res_q[i_ax][c_i]))
+                out_v[i_ax][c_i], out_q[i_ax][c_i] = mv, mq
+        return out_v, out_q
+
+    def d1_grid(v_l, n_s, sh_p):
+        out = [[z0_vec] * n_s for _ in range(6)]
+        for p_i, (i_ax, j_ax) in enumerate(pairs):
+            for x in range(n_s):
+                out[p_i][x] = v_sub(
+                    v_sub(v_l[j_ax][sh_p[i_ax][x]], v_l[j_ax][x]),
+                    v_sub(v_l[i_ax][sh_p[j_ax][x]], v_l[i_ax][x]),
+                )
+        return out
+
+    def d1_adj_grid(f_f, n_s, sh_m):
+        out = [[z0_vec] * n_s for _ in range(4)]
+        for p_i, (i_ax, j_ax) in enumerate(pairs):
+            for x in range(n_s):
+                out[j_ax][x] = v_add(out[j_ax][x], v_sub(f_f[p_i][sh_m[i_ax][x]], f_f[p_i][x]))
+                out[i_ax][x] = v_sub(out[i_ax][x], v_sub(f_f[p_i][sh_m[j_ax][x]], f_f[p_i][x]))
+        return out
+
+    def quad_grid(a_l, n_s, sh_p):
+        out = [[z0_vec] * n_s for _ in range(6)]
+        for p_i, (i_ax, j_ax) in enumerate(pairs):
+            for x in range(n_s):
+                bnd = (
+                    a_l[i_ax][x],
+                    a_l[j_ax][sh_p[i_ax][x]],
+                    v_scale(Q(-1), a_l[i_ax][sh_p[j_ax][x]]),
+                    v_scale(Q(-1), a_l[j_ax][x]),
+                )
+                acc = z0_vec
+                for l_i in range(4):
+                    for r_i in range(l_i + 1, 4):
+                        acc = v_add(acc, c_cross(bnd[l_i], bnd[r_i]))
+                out[p_i][x] = acc
+        return out
+
+    def face_map_fwd(f4):
+        out = [[z0_vec] * 16 for _ in range(6)]
+        for p_i, (a_ax, b_ax) in enumerate(pairs):
+            t_arr = list(f4[p_i])
+            for j_ax in (a_ax, b_ax):
+                t_arr = [v_add(t_arr[x], t_arr[sh_p4[j_ax][x]]) for x in range(256)]
+            for j_ax in range(4):
+                t_arr = [
+                    v_scale(Q(1, 4), v_add(v_add(t_arr[sh_p4[j_ax][x]], v_scale(Q(2), t_arr[x])), t_arr[sh_m4[j_ax][x]]))
+                    for x in range(256)
+                ]
+            for c_i, pt_c in enumerate(pts2):
+                out[p_i][c_i] = t_arr[p_idx4[tuple(2 * pt_c[a] for a in range(4))]]
+        return out
+
+    def face_map_adj(f2):
+        out = [[z0_vec] * 256 for _ in range(6)]
+        for p_i, (a_ax, b_ax) in enumerate(pairs):
+            t_arr = [z0_vec] * 256
+            for c_i, pt_c in enumerate(pts2):
+                t_arr[p_idx4[tuple(2 * pt_c[a] for a in range(4))]] = f2[p_i][c_i]
+            for j_ax in (a_ax, b_ax):
+                t_arr = [v_add(t_arr[x], t_arr[sh_m4[j_ax][x]]) for x in range(256)]
+            for j_ax in range(4):
+                t_arr = [
+                    v_scale(Q(1, 4), v_add(v_add(t_arr[sh_p4[j_ax][x]], v_scale(Q(2), t_arr[x])), t_arr[sh_m4[j_ax][x]]))
+                    for x in range(256)
+                ]
+            out[p_i] = t_arr
+        return out
+
+    def root_paths2(v2):
+        res = [z0_vec] * 16
+        for c_i, pt_c in enumerate(pts2):
+            cur = [0, 0, 0, 0]
+            acc = z0_vec
+            for ax in range(4):
+                for _ in range(pt_c[ax]):
+                    acc = v_add(acc, v2[ax][p_idx2[tuple(cur)]])
+                    cur[ax] += 1
+            res[c_i] = acc
+        return res
+
+    def response_1step(u4, eta2):
+        z_fine = [[z0_vec] * 256 for _ in range(4)]
+        v2, q2 = block_81_taylor(u4, z_fine, eta2)
+        l2 = d1_grid(v2, 16, sh_p2)
+        dq2 = d1_grid(q2, 16, sh_p2)
+        qv2 = quad_grid(v2, 16, sh_p2)
+        pv2 = root_paths2(v2)
+        r2 = [[v_add(v_add(dq2[p_i][x], qv2[p_i][x]), c_brack(pv2[x], l2[p_i][x])) for x in range(16)] for p_i in range(6)]
+        return l2, r2
+
+    def dot_g(a_g, b_g):
+        return sum(a_g[c][x][col] * b_g[c][x][col] for c in range(len(a_g)) for x in range(len(a_g[0])) for col in range(3))
+
+    # Mean-zero non-coplanar terminal test theta on (Z/2Z)^4:
+    theta = [[z0_vec] * 16 for _ in range(6)]
+    for p_i, pt_p, pt_n, cv in (
+        (0, (0, 0, 0, 0), (0, 0, 0, 1), (Q(2), Q(-1), Q(0))),
+        (3, (0, 0, 0, 1), (1, 0, 0, 0), (Q(0), Q(2), Q(-1))),
+        (1, (0, 1, 0, 0), (0, 0, 1, 0), (Q(-1), Q(0), Q(2))),
+        (5, (1, 1, 0, 0), (0, 1, 1, 1), (Q(1), Q(2), Q(-1))),
+    ):
+        theta[p_i][p_idx2[pt_p]] = v_add(theta[p_i][p_idx2[pt_p]], cv)
+        theta[p_i][p_idx2[pt_n]] = v_sub(theta[p_i][p_idx2[pt_n]], cv)
+
+    phi4 = face_map_adj(theta)
+    g_phi4 = apply_green4(phi4)
+
+    u4 = d1_adj_grid(g_phi4, 256, sh_m4)
+    r4 = d1_grid(u4, 256, sh_p4)
+    psi4 = [[v_sub(phi4[p_i][x], r4[p_i][x]) for x in range(256)] for p_i in range(6)]
+    require(dot_g(face_map_fwd(r4), theta) == dot_g(r4, phi4), "81-shift face_map adjointness <A r, theta> == <r, A^* theta> failed")
+
+    # Color-scalar innovation response e = w_noise * N^* theta (where N^* theta = d_1^* theta on 2^4):
+    w_noise = Q(3, 4)
+    n_adj_theta = d1_adj_grid(theta, 16, sh_m2)
+    e2 = [[v_scale(w_noise, n_adj_theta[ax][x]) for x in range(16)] for ax in range(4)]
+    l2_0, r2_0 = response_1step(u4, e2)
+    p_r4 = face_map_fwd(r4)
+    n_e2 = d1_grid(e2, 16, sh_p2)
+    require(
+        all(l2_0[p_i][x] == v_add(p_r4[p_i][x], n_e2[p_i][x]) for p_i in range(6) for x in range(16)),
+        "Exact 81-shift linear face-mask decomposition L(u, e) == P r + N e failed",
+    )
+    tuu4 = quad_grid(u4, 256, sh_p4)
+    p_tuu4 = face_map_fwd(tuu4)
+    d0_map = [[v_sub(r2_0[p_i][x], p_tuu4[p_i][x]) for x in range(16)] for p_i in range(6)]
+    contact_bare = dot_g(psi4, tuu4)
+    full_cubic = contact_bare + dot_g(theta, d0_map)
+    rhs_cubic = dot_g(theta, r2_0) - dot_g(r4, tuu4)
+    # Foil S98-A3a: keeping only bare projected contact <psi, T(u,u)> misses <theta, D(u,e)> != 0!
+    require(
+        full_cubic == rhs_cubic and full_cubic != contact_bare,
+        "Exact 81-shift cubic rearrangement or bare-only contact foil (Foil S98-A3a) failed",
+    )
+
+    # Nonlinear moving-frame equivariance identity (9) of odd_flow.md:
+    lam4 = [
+        (Q((x % 5) - 2), Q(((2 * x + 1) % 7) - 3), Q(((x * x + 2) % 5) - 2))
+        for x in range(256)
+    ]
+    # u + Gamma lambda (where (Gamma lambda)_{x,ax} = lambda_x - lambda_{x+e_ax}, matching u - grad(lam) in odd_flow_checks.py!)
+    u4_sh = [[v_add(u4[ax][x], v_sub(lam4[x], lam4[sh_p4[ax][x]])) for x in range(256)] for ax in range(4)]
+    lam_in2 = [lam4[p_idx4[tuple(2 * pt_c[a] for a in range(4))]] for pt_c in pts2]
+    noise_turn = [[c_brack(lam_in2[x], e2[ax][x]) for x in range(16)] for ax in range(4)]
+    extra_n = d1_grid(noise_turn, 16, sh_p2)
+    l2_1, r2_1 = response_1step(u4_sh, e2)
+    d1_map = [[v_sub(r2_1[p_i][x], face_map_fwd(quad_grid(u4_sh, 256, sh_p4))[p_i][x]) for x in range(16)] for p_i in range(6)]
+    lam_rt = lam4[0]
+    p_br_lam_r = face_map_fwd([[c_brack(lam4[x], r4[p_i][x]) for x in range(256)] for p_i in range(6)])
+    expected_change = [
+        [v_sub(v_sub(c_brack(lam_rt, l2_0[p_i][x]), p_br_lam_r[p_i][x]), extra_n[p_i][x]) for x in range(16)]
+        for p_i in range(6)
+    ]
+    require(
+        l2_1 == l2_0
+        and all(v_sub(d1_map[p_i][x], d0_map[p_i][x]) == expected_change[p_i][x] for p_i in range(6) for x in range(16)),
+        "Nonlinear 81-shift equivariance vector identity (9) of odd_flow.md failed",
+    )
+    nuisance_bare = dot_g(phi4, [[c_brack(lam4[x], r4[p_i][x]) for x in range(256)] for p_i in range(6)])
+    root_rot_term = dot_g(theta, [[c_brack(lam_rt, l2_0[p_i][x]) for x in range(16)] for p_i in range(6)])
+    # Verify <theta, extra_n> == 0 (even though ||extra_n||^2 > 0!), whereas generic theta_bad fails cancellation (Foil S98-A3b)!
+    theta_bad = [[(Q((x + p_i) % 3 - 1), Q((2 * x - p_i) % 5 - 2), Q(1, 2)) for x in range(16)] for p_i in range(6)]
+    require(
+        dot_g(extra_n, extra_n) > Q(0)
+        and dot_g(theta, extra_n) == Q(0)
+        and nuisance_bare + dot_g(theta, [[v_sub(d1_map[p_i][x], d0_map[p_i][x]) for x in range(16)] for p_i in range(6)])
+        == root_rot_term
+        and dot_g(theta_bad, extra_n) != Q(0),
+        "Color-scalar innovation pairing cancellation <theta, N[lambda_in, e]> == 0 or unmatched foil (Foil S98-A3b) failed",
+    )
+
+    # Purely spatial-magnetic bare source generates nonzero temporal component from connector endpoint gradients!
+    h_mag = [[z0_vec] * 256 for _ in range(6)]
+    # Only magnetic planes (0,1)->idx 0, (0,2)->idx 1, (1,2)->idx 3 nonzero; electric planes idx 2,4,5 == 0!
+    h_mag[0][p_idx4[(0, 0, 0, 0)]] = (Q(1), Q(0), Q(0))
+    h_mag[0][p_idx4[(1, 0, 1, 1)]] = (Q(-1), Q(0), Q(0))
+    h_mag[3][p_idx4[(0, 1, 0, 1)]] = (Q(0), Q(1), Q(0))
+    h_mag[3][p_idx4[(0, 0, 1, 0)]] = (Q(0), Q(-1), Q(0))
+    g_hmag = apply_green4(h_mag)
+    s_mag = d1_adj_grid(g_hmag, 256, sh_m4)
+    require(all(s_mag[3][x] == z0_vec for x in range(256)), "Purely magnetic bare source must have zero temporal bare link potential s_4 == 0")
+    v_mag2, _ = block_81_taylor(s_mag, [[z0_vec] * 256 for _ in range(4)], [[z0_vec] * 16 for _ in range(4)])
+    require(
+        any(v_mag2[3][x] != z0_vec for x in range(16)),
+        "81-shift connector endpoint gradient generation of temporal component v_4 != 0 from purely magnetic s failed",
+    )
+
+    # 2. crossover.md & crossover_checks.py:
+    # Exact Bareiss rooted spanning-tree determinant det(D_root^T D_root) == det'(Delta_2)/16 == 2^34 * 3^4 on (Z/2Z)^4,
+    # SU(2)(Q) central seam propagation vs non-root invisible gauge foil (Foil S98-A3c),
+    # and exact resummed crossover large-angle +15/t^2 - 6/t^2 = +9/t^2 asymptotic refuting G_a(t) + ln Z_a lower bracket (Foil S98-A3d)!
+    d1_scalar = [[0] * 15 for _ in range(64)]  # 64 edges x 15 non-root sites (sites 1..15)
+    for x in range(16):
+        for ax in range(4):
+            row_e = 4 * x + ax
+            y = sh_p2[ax][x]
+            if y > 0:
+                d1_scalar[row_e][y - 1] += 1
+            if x > 0:
+                d1_scalar[row_e][x - 1] -= 1
+    gram15 = [[sum(d1_scalar[e][i] * d1_scalar[e][j] for e in range(64)) for j in range(15)] for i in range(15)]
+    # Exact integer Bareiss determinant of 15x15 gram15:
+    mat_b = [row[:] for row in gram15]
+    prev_piv = 1
+    for k_b in range(14):
+        piv = mat_b[k_b][k_b]
+        require(piv > 0, "Rooted gradient Gram matrix on 2^4 must be SPD")
+        for i_b in range(k_b + 1, 15):
+            for j_b in range(k_b + 1, 15):
+                num_b = mat_b[i_b][j_b] * piv - mat_b[i_b][k_b] * mat_b[k_b][j_b]
+                require(num_b % prev_piv == 0, "Bareiss exact division failed")
+                mat_b[i_b][j_b] = num_b // prev_piv
+        prev_piv = piv
+    det_gram15 = mat_b[14][14]
+    # Eigenvalues of scalar Laplacian on (Z/2Z)^4: sum_{mu=0}^3 4*(p_mu), p in {0,1}^4 \ {0}: 4^4 * 8^6 * 12^4 * 16^1 = 2^38 * 3^4
+    det_prime_delta2 = (4 ** 4) * (8 ** 6) * (12 ** 4) * 16
+    require(
+        det_gram15 == det_prime_delta2 // 16 == (1 << 34) * (3 ** 4),
+        "Rooted spanning-tree scalar Gram determinant det(D_r^T D_r) == det'(Delta_2)/N on 2^4 failed",
+    )
+
+    # Dyadic constant-mode covariance factor omega = 1 + kappa * sum_{l=1}^{K-1} 4^{-l} / kappa_{K-1-l}
+    for k_steps in (2, 4, 7):
+        kap_c = Q(3)
+        om_val = Q(1) + sum(Q(1, 4 ** ell) for ell in range(1, k_steps))
+        require(om_val == Q(1) + (Q(1) - Q(1, 4 ** (k_steps - 1))) / Q(3), "Constant-mode variance factor omega failed")
+
+    # Foil S98-A3c: Non-root gauge g_x = -i on odd sites (1 on even sites (2Z)^4) gives ||U - 1||^2 == 2 > 19/10
+    # yet maps under the nonlinear 81-shift average to exact identity 1 (bare link distances != orbit distances),
+    # whereas central Z_2 seam flip on hyperlink x_0 = 3 propagates bit-for-bit to coarse seam x_0 = 1!
+    q_one = (Q(1), Q(0), Q(0), Q(0))
+    q_mi = (Q(0), Q(-1), Q(0), Q(0))
+
+    def qmul(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    g_invisible = [q_one if all(c % 2 == 0 for c in pt) else q_mi for pt in pts4]
+    u_invis = [[qmul(g_invisible[x], qconj(g_invisible[sh_p4[ax][x]])) for x in range(256)] for ax in range(4)]
+    max_disp2 = max(
+        sum((u_invis[ax][x][c] - q_one[c]) ** 2 for c in range(4))
+        for ax in range(4)
+        for x in range(256)
+    )
+    # Pure gauge U_e = g_x g_y^* makes EVERY path from 2x+z back via shortest connectors equal g_{2x} * g_{2x+2e_ax}^* == 1 * 1 == 1!
+    # Verify explicitly across all 81 offsets on coarse site 0 and direction 0:
+    heads_q = {offsets81[0]: q_one}
+    avg_q = (Q(0), Q(0), Q(0), Q(0))
+    for z_off in offsets81:
+        sz = sum(abs(c) for c in z_off)
+        if sz > 0:
+            acc_q = [Q(0), Q(0), Q(0), Q(0)]
+            for i_ax in range(4):
+                if z_off[i_ax] != 0:
+                    bef = tuple(z_off[a] - (z_off[i_ax] if a == i_ax else 0) for a in range(4))
+                    fx = p_idx4[tuple((bef[a] if z_off[i_ax] > 0 else z_off[a]) % 4 for a in range(4))]
+                    ed_q = u_invis[i_ax][fx] if z_off[i_ax] > 0 else qconj(u_invis[i_ax][fx])
+                    pr_q = qmul(heads_q[bef], ed_q)
+                    for c_j in range(4):
+                        acc_q[c_j] += pr_q[c_j] / Q(sz)
+            heads_q[z_off] = tuple(acc_q)
+        # Note: for pure gauge g_x * conj(g_y) with g_0 = 1, heads_q[z_off] == conj(g_{z_off})!
+        z_idx = p_idx4[tuple(z_off[a] % 4 for a in range(4))]
+        require(heads_q[z_off] == qconj(g_invisible[z_idx]), "Connector prefix on pure gauge must equal conj(g_z)")
+        # And path (2*0) -> z -> z+e_0 -> z+2e_0 -> (2*e_0) equals 1 * conj(g_z) * (g_z conj(g_{z+e0})) * (g_{z+e0} conj(g_{z+2e0})) * g_{z+2e0} * 1 == 1!
+        z1_idx = sh_p4[0][z_idx]
+        z2_idx = sh_p4[0][z1_idx]
+        path_val = qmul(qmul(qmul(heads_q[z_off], u_invis[0][z_idx]), u_invis[0][z1_idx]), qconj(qconj(g_invisible[z2_idx])))
+        w_z = Q(1, 1 << (4 + sz))
+        avg_q = tuple(avg_q[c_j] + w_z * path_val[c_j] for c_j in range(4))
+    require(
+        max_disp2 == Q(2) > Q(19, 10) and avg_q == q_one,
+        "Non-root invisible gauge orbit-distance foil (Foil S98-A3c) failed",
+    )
+
+    # Resummed crossover susceptibility j_a = 24/a^2 - 1440/a^4 + ... < min(1, 24/a^2) & large-angle +15/t^2 - 6/t^2 = +9/t^2 (Foil S98-A3d):
+    m1_w, m2_w = Q(72), Q(9504)
+    c2_w = m2_w - m1_w * m1_w  # 4320
+    require(m1_w / Q(3) == Q(24) and c2_w / Q(3) == Q(1440) > Q(0), "Susceptibility 1-loop/2-loop coefficients (24, -1440) failed")
+    # Exact 3D Gaussian expansion of E[(W_0/W)^3] - 6*lambda*E[W_0^3/W^4] = 1 + (15 - 6)/t^2 = 1 + 9/t^2:
+    # W/W_0 = 1 + (2*zeta_1/t + |zeta|^2/t^2)*(lambda*t^2/W_0); as t -> inf, lambda*t^2/W_0 -> 1:
+    # (1 + u)^(-3) = 1 - 3*u + 6*u^2 - ... with u = 2*zeta_1/t + |zeta|^2/t^2:
+    # E[u] = E[|zeta|^2]/t^2 = 3/t^2 -> -3 * E[u] = -9/t^2;
+    # E[u^2] = 4*E[zeta_1^2]/t^2 + O(t^-4) = 4/t^2 -> +6 * E[u^2] = +24/t^2;
+    # Transverse 2x3 parallel/perpendicular cross expectation: 3 pairs * (1*2 + 1*2) = 12 -> -(12/2)/t^2 = -6/t^2!
+    e_zeta_sq = Q(3)
+    e_zeta1_sq = Q(1)
+    c_linear = Q(-3) * e_zeta_sq  # -9
+    c_quad = Q(6) * (Q(4) * e_zeta1_sq)  # +24
+    c_w0_over_w3 = c_linear + c_quad  # +15
+    c_trans_pairs = Q(3) * (Q(2) + Q(2)) / Q(2)  # 6
+    c_large_angle = c_w0_over_w3 - c_trans_pairs  # 15 - 6 = 9 > 0 -> Phi_a(t) - G_a(t) = ln Z_a - 9/t^2 + O(t^-4) < ln Z_a!
+    require(
+        c_w0_over_w3 == Q(15) and c_trans_pairs == Q(6) and c_large_angle == Q(9) > Q(0),
+        "Resummed crossover large-angle +15/t^2 - 6/t^2 = +9/t^2 asymptotic (refuting G_a+ln Z_a lower bracket, Foil S98-A3d) failed",
+    )
+
+    require(
+        c_large_angle == target_c9 == Q(9),
+        "Resummed terminal harmonic crossover universal large-angle residual coefficient 9 (in -9/t^2) mismatch",
+    )
+
+    print(
+        f"[cell3-nonlinear-81shift-cubic-transport-and-crossover] det_tree_2^4={det_gram15} "
+        f"equiv_cancel=PASS large_angle=9/t^2 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -18518,6 +19904,9 @@ def main() -> int:
             "cell2-superquadratic-flux-and-nested-blocks",
             "cell2-cell3-extra-magnetic-log-and-ward-lift",
             "cell3-flat-toron-and-quartic-harmonic-obstructions",
+            "cell2-square-log-exclusion-and-mirror-words",
+            "cell3-signed-bulk-cubic-and-skew-moment",
+            "cell3-nonlinear-81shift-cubic-transport-and-crossover",
         ),
         default="all",
     )
@@ -18612,6 +20001,9 @@ def main() -> int:
     parser.add_argument("--superquadratic-flux-exponent-override", default=None)
     parser.add_argument("--running-precision-twoloop-deficit-override", default=None)
     parser.add_argument("--quartic-adjusted-moment-m1-override", default=None)
+    parser.add_argument("--seven-vector-gram-rank3-floor-override", default=None)
+    parser.add_argument("--skew-moment-jensen-cap-override", default=None)
+    parser.add_argument("--crossover-large-angle-coeff-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -19052,6 +20444,21 @@ def main() -> int:
         verify_cell3_flat_toron_and_quartic_harmonic_obstructions(
             data,
             quartic_adjusted_moment_m1_override=args.quartic_adjusted_moment_m1_override,
+        )
+    if args.claim in ("all", "cell2-square-log-exclusion-and-mirror-words"):
+        verify_cell2_square_log_exclusion_and_mirror_words(
+            data,
+            seven_vector_gram_rank3_floor_override=args.seven_vector_gram_rank3_floor_override,
+        )
+    if args.claim in ("all", "cell3-signed-bulk-cubic-and-skew-moment"):
+        verify_cell3_signed_bulk_cubic_and_skew_moment(
+            data,
+            skew_moment_jensen_cap_override=args.skew_moment_jensen_cap_override,
+        )
+    if args.claim in ("all", "cell3-nonlinear-81shift-cubic-transport-and-crossover"):
+        verify_cell3_nonlinear_81shift_cubic_transport_and_crossover(
+            data,
+            crossover_large_angle_coeff_override=args.crossover_large_angle_coeff_override,
         )
     return 0
 

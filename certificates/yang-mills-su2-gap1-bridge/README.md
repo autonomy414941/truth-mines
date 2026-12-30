@@ -929,3 +929,38 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    through `n = 16` (`M_1 = 72, M_2 = 9504, M_3 = 2004480, cum_2 = 4320`, `D_1 = -72*v^2/N, D_2 = +2160*v^4/N^2`, with
    initial normalized-moment dip `rho_2 = 66 < 72 = rho_1` `Foil S97-A3c`) together with the Lagrange rational
    divided-difference lower bound refuting single-point `kappa_{K-1}` tuning (`Foil S97-A3d`).
+90. **`su2-cell2-square-log-ordinary-exclusion-planar-metric-and-mirror-words`**:
+   Zero-assert rational certificate for `Cell 2` verifying the `2D` three-path planar subdivision curvature metric `E_X(v)
+   = ||v||_2^2 + (4/3)*Phi_X(v)` (`1 + (4/3)*(1/4 - 1) == 0`), exact `8`-offset flat scalar pullback majorants through `9`
+   dyadic levels (`315/315` displaced cross-scale inner products `<= 2^{j-i}*4^{i+j}` and exact `1/8` discrete gradient
+   dissipation, including over non-Abelian pure-gauge `SU(2)(Q)` lattices), logarithmic-depth `h = ceil(log_2(m+1))`
+   square-budget recurrence closure vs unrestricted full-depth `m` divergence (`Foil S98-A1a`) and `m^{-1/4}` weak
+   averaging (`Foil S98-A1b`), `91`-level palindromic midpoint mirror word refinement (`<= 6` splits/level, `< 90`
+   connector tally, `< 150` half-period winding tally vs `[0, 201]^{201}` threshold-crossing explosion `Foil S98-A1c`),
+   exact `SU(2)(Q)` reflected loop and rectangle identities (vs wrong-reference and omitted-segment `Foil S98-A1d`), and
+   the `7`-vector `R^3` rank-`3` Gram trace floor `Tr(G^2) >= 49/3 > 3241/200` excluding ordinary entry below `exp(c *
+   sqrt(b))` (vs `6`-vector `+-e_i` sharpness `Tr(G^2) = 12` `Foil S98-A1e` and odd-separation parity `Foil S98-A1f`).
+91. **`su2-cell3-signed-bulk-cubic-expansion-and-fourier-skew-moment`**:
+   Zero-assert integer-cleared rational and `4`-variable symbolic Laurent-Chebyshev certificate for `Cell 3` verifying on
+   periodic `(Z/4Z)^4` (`256` sites) exact rational Hodge splitting `phi == r + psi` (`d_1^* G psi == 0`), the exact
+   `4D` order-`g` `3`-cube Bianchi identity `d_2 T(A, A) + cube_term(A, d_1 A) == 0` (vs dropped-curl `d(v x A)` `Foil
+   S98-A2c`), moving-frame factor-`3` gauge cancellation `(1/3)*D(u + Gamma*lambda, lambda) == <psi, T(u, u)> + <phi,
+   [lambda, r]>` (vs constant-frame `Foil S98-A2a` and omitted-action `-r` `Foil S98-A2b`), and coordinate-run root-path
+   telescoping `P(Gamma*lambda)_x == lambda_0 - lambda_x`, together with pure-stdlib symbolic `4D` Laurent-to-Chebyshev
+   `S_4` symmetrization (`4*s^3` numerator `-2*s^2 - (4/3)*s*e_2 + (1/12)*s*e_3 + (1/3)*e_2^2 + 2*e_3 + (2/3)*e_4`,
+   sign-changing Brillouin corners `(4,4,4,4) > 0` vs `(4,0,0,0) = -32 < 0` `Foil S98-A2d`), all `4` torus
+   integration-by-parts polynomial identities reducing `M_{12}` to `M = 1/8 - Z_0 - (1/2)*Z_1`, the integration-free
+   Jensen proof `M < -1/20 < 0` (`E[s]=8, Var(s)=8, E[e_2]=24, E[e_2*s]=240`), and composite `Q - g*M*E` power-mixing
+   cancellation plus finite-torus harmonic zero-divergence non-zero-mean currents (`Foil S98-A2e`).
+92. **`su2-cell3-nonlinear-81shift-signed-cubic-transport-and-harmonic-crossover`**:
+   Zero-assert rational certificate for `Cell 3` implementing the exact `81`-shift ordered-product second-order Taylor
+   engine on `(Z/4Z)^4 -> (Z/2Z)^4` to verify `face_map` adjointness, linear face-mask factorization `L(u, e) == P*r +
+   N*e`, cubic rearrangement `<psi, T(u, u)> + <theta, D(u, e)> == <theta, R(u, e)> - <r, T(u, u)>` (vs bare-only
+   projected contact `Foil S98-A3a`), the nonlinear moving-frame equivariance vector identity `D(u + Gamma*lambda, e) -
+   D(u, e) == [lambda_rt, P*r + N*e] - P*[lambda, r] - N*[lambda_in, e]`, exact annihilation `<theta, N*[lambda_in, e]>
+   == 0` for color-scalar innovation response `e = W*N^* theta` (despite `||N*[lambda_in, e]||_2 > 0`, vs unmatched test
+   `Foil S98-A3b`), and connector-gradient temporal component generation `v_4 != 0` from purely spatial-magnetic `s_4 ==
+   0`, while certifying via exact integer Bareiss the `(Z/2Z)^4` rooted spanning-tree determinant `det(D_r^T D_r) ==
+   det'(Delta_2)/16 == 1391569403904`, `SU(2)(Q)` non-root invisible gauge `||U - 1||^2 == 2` vs `M_hat(U) == 1` (`Foil
+   S98-A3c`), and the resummed terminal harmonic crossover susceptibility `24/a^2 - 1440/a^4` and universal large-angle
+   `+15/t^2 - 6/t^2 = +9/t^2` correction refuting the `G_a(t) + ln Z_a` lower bracket (`Foil S98-A3d`).

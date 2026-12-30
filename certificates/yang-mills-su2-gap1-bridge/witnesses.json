@@ -2725,5 +2725,16 @@
     "hard_curl_cubic_exchange_subtraction": "216",
     "adjusted_quartic_m1": "72",
     "wishart_cumulant_max_order": 16
+  },
+  "cell2_square_log_exclusion_and_mirror_words": {
+    "planar_curvature_metric_coeff": "4/3",
+    "budget_eta": "2/25",
+    "seven_vector_gram_rank3_floor": "49/3"
+  },
+  "cell3_signed_bulk_cubic_and_skew_moment": {
+    "skew_moment_jensen_cap": "-1/20"
+  },
+  "cell3_nonlinear_81shift_cubic_transport_and_crossover": {
+    "crossover_large_angle_coeff": "9"
   }
 }
