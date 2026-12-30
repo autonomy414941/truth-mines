@@ -35,3 +35,34 @@ The shared `LengthTheory.nestedFreePoint` and `nestedCutBound` use one genuine t
 The ghost and Koszul arguments also share the scalar-null-homotopy annihilator calculation in `KoszulLength` and the right/left residue-symmetry test in the shared `MaximalImage` module. General tensor upper support and degreewise free terms are in the existing generic complex modules, rather than duplicated in the problem-specific argument.
 
 The canonical `MaximalImage` module also serves the existing `CanonicalBettiPrefix` proof: its radical-image tests for syzygies and differentials, and residue-map vanishing now invoke the same native lemmas. The generic left/right tensor-vanishing symmetry is adjacent in `TensorSingle`.
+
+## Finite local curvature spectrum
+
+The adopted proof of Avramov, *Infinite Free Resolutions*, Problem 4.3.8
+(#1800) is available directly from
+`TruthMines.Core.RingTheory.LocalHomological.Curvature.Finiteness`.
+The general theorem `Curvature.finiteCurvatureSpectrum` uses the original
+native Tor-defined Betti numbers and their limsup roots. It asserts
+finiteness of the set of curvature values of all actual finite modules
+over each commutative Noetherian local ring, with no additional hypothesis.
+
+The `OrdinaryRateMean` module supplies the existing normalized positive mean
+at an exact growth rate (without a polynomial-moment assumption).
+`Curvature.Definition` and `CurvatureRate` handle the curvature and rate
+comparison; `Descending` gives the genuine decreasing-rate homological
+length iteration, and `Homogeneous` and `SpectrumBound` give the finite-list
+geometric convolution and the ring-only bound. The list recursion concerns
+actual numerical convolution coefficients; Mathlib's `MvPolynomial.hsymm`
+is a polynomial representation and does not supply the consecutive
+coefficient inequalities used here.
+
+The native `LengthTheory.residue_successor_bound` in `Iteration`
+is shared by the established local Betti-growth and curvature-spectrum
+arguments. It is the actual finite residue resolution estimate at the
+specified vanishing degree of the unit `e+1`. Both consumers use exactly this one
+length-theory proof, replacing the parallel residue filtration calculations.
+The decreasing-rate proof also directly reuses `syzProfile_controlled`
+and `envelope_SubexpUpper` in place of its separate finite filtration
+and growth-bound calculation.
+The Result retains its Claim and existing named solution, reusing the
+same theorem directly. This is consolidation, not a new result.

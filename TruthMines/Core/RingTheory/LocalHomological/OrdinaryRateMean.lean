@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Core.RingTheory.LocalHomological.BettiMean
+public import TruthMines.Core.RingTheory.LocalHomological.ShiftEnvelope
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open TruthMines.Core.RingTheory.LocalHomological Filter
+open Filter
 open scoped Topology
 
 /-- The normalized sequence is not eventually exponentially small. -/
@@ -30,7 +30,6 @@ theorem exists_center_first {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
   obtain ⟨K,hK⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds hε))
   obtain ⟨N,hNK,hN⟩ := hl η hη hη' K
   refine ⟨N, ?_⟩
-  have hp := mass_pos hb hr ht ht' hg N
   have hmass := (hN.trans (mass_ge_center (fun n => (hb n).le) hr ht ht' hg N))
   rw [coefficient_mul hr, normalized, pow_zero, div_one, window, Nat.dist_zero_left]
   calc
@@ -65,4 +64,4 @@ theorem exists_envelopeRateMean {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
     (envelope_SubexpUpper (fun n => (hb n).le) hr hu)
     (envelope_SubexpLower (fun n => (hb n).le) hr hu hl)
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological

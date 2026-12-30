@@ -1,30 +1,17 @@
 module
 
-public import TruthMines.Results.LocalCurvatureSpectrum.Statement
-public import TruthMines.Results.LocalCurvatureSpectrum.OrdinaryMean
-public import TruthMines.Core.RingTheory.LocalHomological.Iteration
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Definition
+public import TruthMines.Core.RingTheory.LocalHomological.OrdinaryRateMean
+public import TruthMines.Core.RingTheory.LocalHomological.Averaging
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological.Curvature
 
-open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Filter Finset
-open scoped ENNReal Topology
+open TruthMines.Core.RingTheory.LocalHomological Filter Finset
+open scoped ENNReal
 
 universe u
-
-abbrev growthRoot (b : ℕ → ℕ) (n : ℕ) : ℝ≥0∞ :=
-  (b n : ℝ≥0∞) ^ ((n:ℝ)⁻¹)
-
-abbrev sequenceCurvature (b : ℕ → ℕ) : ℝ≥0∞ :=
-  Filter.limsup (growthRoot b) atTop
-
-/-- Taking the positive nth power recovers the actual natural coefficient. -/
-theorem growthRoot_pow (b : ℕ → ℕ) (n : ℕ) (hn : 0 < n) :
-    (growthRoot b n)^n=(b n:ℝ≥0∞) := by
-  rw [← ENNReal.rpow_natCast]
-  change ((b n:ℝ≥0∞)^((n:ℝ)⁻¹))^(n:ℝ)=_
-  rw [← ENNReal.rpow_mul,inv_mul_cancel₀ (by exact_mod_cast hn.ne'),ENNReal.rpow_one]
 
 /-- A finite positive curvature gives the required subexponential upper
 bound after removal of that exact rate. The prefix is absorbed by one
@@ -53,7 +40,8 @@ theorem upper_of_curvature (b : ℕ → ℕ) {r : ℝ≥0∞} (hr0 : r≠0) (hrt
     have hn0 : 0 < n := by dsimp [L] at hn; omega
     have hroot := hN n (by dsimp [L] at hn; omega)
     have hp := (ENNReal.rpow_lt_rpow_iff (show (0:ℝ) < n by exact_mod_cast hn0)).2 hroot
-    rw [ENNReal.rpow_natCast,ENNReal.rpow_natCast,growthRoot_pow b n hn0] at hp
+    rw [ENNReal.rpow_natCast, ENNReal.rpow_natCast,
+      show (growthRoot b n)^n = (b n:ℝ≥0∞) from ENNReal.rpow_inv_natCast_pow hn0.ne' _] at hp
     have h := ENNReal.toReal_mono (by simp) hp.le
     simpa [ENNReal.toReal_pow,ENNReal.toReal_ofReal ht.le] using h
   let C : ℝ := 1+∑ j∈range L, (b j:ℝ)/t^j
@@ -93,7 +81,8 @@ theorem lower_of_curvature (b : ℕ → ℕ) {r : ℝ≥0∞} (hr0 : r≠0) (hrt
   obtain ⟨n,hn,hnroot⟩ := frequently_atTop.mp hf (max K 1)
   have hn0 : 0 < n := by omega
   have hp := (ENNReal.rpow_lt_rpow_iff (show (0:ℝ) < n by exact_mod_cast hn0)).2 hnroot
-  rw [ENNReal.rpow_natCast,ENNReal.rpow_natCast,growthRoot_pow b n hn0] at hp
+  rw [ENNReal.rpow_natCast, ENNReal.rpow_natCast,
+      show (growthRoot b n)^n = (b n:ℝ≥0∞) from ENNReal.rpow_inv_natCast_pow hn0.ne' _] at hp
   have h := ENNReal.toReal_mono (by simp) hp.le
   have h' : t^n ≤ (b n:ℝ) := by simpa [ENNReal.toReal_pow,ENNReal.toReal_ofReal ht.le] using h
   refine ⟨n,by omega,?_⟩
@@ -173,4 +162,4 @@ theorem exists_of_mem {r : ℝ≥0∞} (h : r∈curvatureSpectrum R) (hr0 : r≠
 
 end RatedModule
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological.Curvature

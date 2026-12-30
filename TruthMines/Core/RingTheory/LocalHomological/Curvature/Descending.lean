@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.LocalCurvatureSpectrum.CurvatureRate
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.CurvatureRate
+public import TruthMines.Core.RingTheory.LocalHomological.Iteration
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological.Curvature
 
-open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Filter Finset
-open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological Filter
 open scoped Topology
 
 universe u
@@ -87,34 +87,20 @@ theorem smaller_vanishesOn (F : LengthTheory R) (e : ℕ)
   have hτN : N.r < τ := by dsimp [τ]; linarith
   have hτM : τ < M.r := by dsimp [τ]; linarith
   have hγ : 1 < γ := (lt_div_iff₀ N.rate_pos).2 (by simpa using hτN)
-  obtain ⟨C,hC,hC'⟩ := N.upper γ hγ
+  obtain ⟨D, hD, hDf⟩ := syzProfile_controlled N.X N.positive N.rate_pos N.upper N.mean F' e
+  obtain ⟨C, _hC, hC'⟩ := envelope_SubexpUpper (fun n => (N.positive n).le)
+    N.rate_pos N.upper γ hγ
   have hτeq : N.r*γ=τ := by dsimp [γ]; field_simp [N.rate_pos.ne']
-  have hB (n : ℕ) : (N.X.rank n:ℝ) ≤ C*τ^n := by
-    have h := (div_le_iff₀ (pow_pos N.rate_pos n)).mp (hC' n)
-    exact h.trans_eq (by rw [← hτeq,mul_pow]; ring)
-  let B := C*(∑ j∈range (e+2), τ^j*F'.value (((e+1:ℕ):ℤ)-j) (unitCpx R))
+  let B := D*C
   have hbound (n : ℕ) : f n ≤ B*τ^n := by
-    have h := F'.tensorBound (N.X.syzygy n).freeCpx (unitCpx R) (e+1)
-    rw [LengthTheory.tensorUnit_value] at h
-    change F'.value ((e+1:ℕ):ℤ) (syzygyComplex N.X n) ≤ _ at h
-    have h' : f n ≤ ∑ j∈range (e+2), (N.X.rank (n+j):ℝ)*
-        F'.value (((e+1:ℕ):ℤ)-j) (unitCpx R) := by
-      have he : ((e+1:ℕ):ℤ)=(e:ℤ)+1 := by omega
-      rw [he] at h
-      simpa only [f,syzProfile,N.X.freeCpx_rank_syzygy,Nat.cast_add,Nat.cast_one,show e+1+1=e+2 by omega] using h
-    apply h'.trans
+    have he := (div_le_iff₀ (pow_pos N.rate_pos n)).mp (hC' n)
+    have henv : envelope (bettiSeq N.X) N.r n ≤ C*τ^n :=
+      he.trans_eq (by rw [← hτeq,mul_pow]; ring)
     calc
-      _ ≤ ∑ j∈range (e+2), (C*τ^(n+j))*F'.value (((e+1:ℕ):ℤ)-j) (unitCpx R) := by
-        apply sum_le_sum
-        intro j _
-        exact mul_le_mul_of_nonneg_right (hB (n+j)) (F'.nonneg _ _)
-      _ = B*τ^n := by
-        dsimp [B]
-        rw [Finset.mul_sum,Finset.sum_mul]
-        apply sum_congr rfl
-        intro j _
-        rw [pow_add]
-        ring
+      f n ≤ |f n| := le_abs_self _
+      _ ≤ D*envelope (bettiSeq N.X) N.r n := hDf n
+      _ ≤ D*(C*τ^n) := mul_le_mul_of_nonneg_left henv hD
+      _ = B*τ^n := by simp only [B,mul_assoc]
   have hle (n : ℕ) : f 0≤B*(τ/M.r)^n := by
     calc
       f 0 = f n/M.r^n := by rw [hpow n]; field_simp [pow_ne_zero n M.rate_pos.ne']
@@ -134,8 +120,6 @@ theorem smaller_vanishesOn (F : LengthTheory R) (e : ℕ)
   exact hfzero (n+k)
 
 end RatedModule
-
-namespace MaximalGenerators
 
 variable (G : MaximalGenerators R)
 
@@ -170,6 +154,4 @@ theorem rateTheory_vanish (ms : List (RatedModule R))
     exact M.smaller_vanishesOn N (rateTheory G ms) G.e h' V
       (hN M List.mem_cons_self)
 
-end MaximalGenerators
-
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological.Curvature
