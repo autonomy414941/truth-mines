@@ -1,0 +1,22 @@
+Hodge n,k,b 3 3 1 D 5 width bound 3
+Hodge n,k,b 4 5 1 D 205 width bound 40
+Hodge n,k,b 4 5 2 D 5905 width bound 1180
+Hodge n,k,b 4 13 1 D 19141 width bound 1472
+Hodge grids 377 odd quotient ranks 31 vanishing even averages 46 repeated k=5 rank 2/4
+integral c,D 4 1 unit minor 1 of 24 elimination word checks 23
+integral c,D 5 2 unit minor 42 of 120 elimination word checks 2496
+integral c,D 5 3 unit minor 103 of 120 elimination word checks 4131
+integral c,D 6 3 unit minor 513 of 720 elimination word checks 0
+integral c,D 7 2 unit minor 429 of 5040 elimination word checks 0
+Fermat n,k,b,q 4 3 1 7 Jacobi orbits 4 lines 22 primitive trace 889 twice valuations [-2, 2]
+Fermat n,k,b,q 4 3 2 7 Jacobi orbits 40 lines 1042 primitive trace -2786 twice valuations [-172, 172]
+Fermat n,k,b,q 4 3 2 13 Jacobi orbits 40 lines 1042 primitive trace 18382 twice valuations [-172, 172]
+Fermat n,k,b,q 4 5 1 11 Jacobi orbits 44 lines 820 primitive trace 20845 twice valuations [-120, -40, 40, 120]
+Fermat n,k,b,q 4 5 1 31 Jacobi orbits 44 lines 820 primitive trace 381145 twice valuations [-120, -40, 40, 120]
+Fermat n,k,b,q 4 5 2 11 Jacobi orbits 508 lines 23620 primitive trace -16080 twice valuations [-3540, -1180, 1180, 3540]
+Fermat n,k,b,q 4 7 1 29 Jacobi orbits 216 lines 6666 primitive trace 994569 twice valuations [-790, -474, -158, 158, 474, 790]
+Fermat n,k,b,q 3 3 2 7 Jacobi orbits 26 lines 208 primitive trace 388 twice valuations [-36, 36]
+Fermat n,k,b,q 3 3 1 25 Jacobi orbits 4 lines 10 primitive trace -1250 twice valuations [0, 0]
+Fermat n,k,b,q 3 3 2 25 Jacobi orbits 26 lines 208 primitive trace -26000 twice valuations [0, 0]
+Fermat n,k,b,q 3 13 1 27 Jacobi orbits 1260 lines 19140 primitive trace -157140 twice valuations [-1599, -1599, -1599, 1599, -1599, -1599, 1599, 1599, -1599, 1599, 1599, 1599]
+Fermat n,k,b,q 4 13 1 27 Jacobi orbits 4032 lines 229692 primitive trace 4491612 twice valuations [-19136, -19136, -19136, 19136, -19136, -19136, 19136, 19136, -19136, 19136, 19136, 19136]

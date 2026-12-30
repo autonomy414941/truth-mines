@@ -1,0 +1,140 @@
+module
+
+public import TruthMines.Core.Geometry.EtaleMotives.AdicGeometricGalois
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpaceScheme
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.Topology.KrullDimension
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+/-!
+# Tate detection on all powers of prime cyclic covers
+
+Every coefficient in a homogeneous form of degree k*b varies. The coordinate
+of weight b is part of an ordinary projective model via the Veronese embedding.
+All primes, finite extensions and ordered products are inside the density test.
+-/
+
+@[expose] public section
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry Filter
+open TruthMines.Core.Geometry.EtaleMotives
+
+namespace TruthMines.Results.TatePrimeCovers
+
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+abbrev Gal (K : Type) [Field K] := AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K
+abbrev Vars (n : ℕ) := Fin (n + 1)
+abbrev Exps (n d : ℕ) :=
+  {e : Vars n → Fin (d + 1) // ∑ i, (e i).val = d}
+abbrev Coeffs (n d : ℕ) (K : Type) := Exps n d → K
+
+variable {K : Type} [Field K] {n d : ℕ}
+
+def form (a : Coeffs n d K) : MvPolynomial (Vars n) K :=
+  ∑ e, MvPolynomial.C (a e) * ∏ i, MvPolynomial.X i ^ (e.val i).val
+
+def Nonsingular (a : Coeffs n d K) : Prop :=
+  ∀ x : Vars n → AlgebraicClosure K, x ≠ 0 →
+    MvPolynomial.aeval x (form a) = 0 →
+    ∃ i : Vars n, MvPolynomial.aeval x (MvPolynomial.pderiv i (form a)) ≠ 0
+
+abbrev Coord (n b : ℕ) := Option (Exps n b)
+
+def veronese (b : ℕ) (x : Vars n → K) (z : K) : Coord n b → K
+  | none => z
+  | some e => ∏ i, x i ^ (e.val i).val
+
+/-- All homogeneous equations vanishing on the cone over the cover. -/
+def Equations (k b : ℕ) (a : Coeffs n (k*b) K) :=
+  {g : MvPolynomial (Coord n b) K // (∃ r : ℕ, g.IsHomogeneous r) ∧
+    ∀ (x : Vars n → AlgebraicClosure K) (z : AlgebraicClosure K),
+      z ^ k = MvPolynomial.aeval x (form a) → MvPolynomial.aeval (veronese b x z) g = 0}
+
+def ideal (k b : ℕ) (a : Coeffs n (k*b) K) :
+    (ProjectiveSpace.scheme (Coord n b) K).IdealSheafData :=
+  Scheme.IdealSheafData.vanishingIdeal
+    (⨆ g : Equations k b a,
+      Proj.basicOpen (ProjectiveSpace.homogeneous K (Coord n b)) g.val).compl
+
+abbrev cover (k b : ℕ) (a : Coeffs n (k*b) K) :=
+  (ideal k b a).subschemeι ≫ ProjectiveSpace.projection (Coord n b) K
+
+/-- Projective models, with their actual morphisms to the base. -/
+abbrev Model (K : Type) [Field K] :=
+  Σ X : Scheme.{0}, X ⟶ Spec (CommRingCat.of K)
+
+def fiberProduct {K : Type} [Field K] : List (Model K) → Model K
+  | [] => ⟨_, 𝟙 (Spec (CommRingCat.of K))⟩
+  | f :: a =>
+    let g := fiberProduct a
+    ⟨_, Limits.pullback.fst f.2 g.2 ≫ f.2⟩
+
+/-- Pairing against irreducible geometric subvarieties detects the entire
+fixed space. A finite trace gives the same test with cycles over the base. -/
+def DetectsAll {K : Type} [Field K] [PerfectField K] (X : Model K) : Prop :=
+  ∀ l : ℕ, ∀ [Fact l.Prime], ∀ [NeZero (l : AlgebraicClosure K)],
+    ∀ (H : Subgroup (Gal K)), H.FiniteIndex → ∀ c : ℕ,
+    ∀ x ∈ Representation.invariants
+      ((twistedGeometricCohomology K (AlgebraicClosure K) X.2 l (2*c) (c : ℤ)).comp
+        H.subtype), x ≠ 0 →
+      ∃ (S : Scheme.{0}) (i : S ⟶ geometricScheme K (AlgebraicClosure K) X.2),
+        IsClosedImmersion i ∧ IrreducibleSpace S ∧ topologicalKrullDim S = c ∧
+        cohomPullback ℚ_[l] i (2*c) x ≠ 0
+
+
+variable {m : ℕ} (N P B : Fin m → ℕ)
+
+def Supported : Prop :=
+  Function.Injective P ∧ ∀ i, (P i).Prime ∧ Odd (P i) ∧ 0 < B i ∧
+    (3 ≤ N i ∨ (N i = 2 ∧ 5 ≤ P i * B i))
+
+abbrev Parameters (K : Type) :=
+  (i : Fin m) → Coeffs (N i) (P i * B i) K
+
+def StrongTuple [PerfectField K] (a : Parameters N P B K) : Prop :=
+  (∀ i, Nonsingular (a i)) ∧
+  ∀ w : List (Fin m), DetectsAll (fiberProduct (K := K)
+    (w.map fun i => ⟨_, cover (P i) (B i) (a i)⟩))
+
+def proportion (α : Type) [Fintype α] (Q : α → Prop) : ℝ := by
+  classical
+  exact ((Finset.univ.filter Q).card : ℝ) / (Fintype.card α : ℝ)
+
+abbrev Box (t h : ℕ) := Parameters N P B (Fin t → Fin (2*h+1))
+
+def density [PerfectField K] {t : ℕ} (v : Fin t → K) (h : ℕ) : ℝ :=
+  proportion (Box N P B t h) fun a =>
+    StrongTuple N P B (K := K) fun i e => ∑ j, (((a i e j).val : K) - (h : K)) * v j
+
+/-- The coordinates may use any rational basis of the number field. -/
+def Claim.numberFields : Prop :=
+  ∀ (m : ℕ) (N P B : Fin m → ℕ), Supported N P B →
+    ∀ (K : Type) [Field K] [CharZero K] [PerfectField K] (t : ℕ) (v : Fin t → K),
+      (∀ x : K, ∃! a : Fin t → ℚ, (∑ j, (a j : K) * v j) = x) →
+      Tendsto (density N P B v) atTop (nhds 1)
+
+/-- The cyclic groups generated by p and q agree and have odd order. -/
+def OrdinaryOrbit (p q k : ℕ) : Prop :=
+  (∃ h : ℕ, Odd h ∧ p ^ h % k = 1) ∧ (∃ a : ℕ, q ^ a % k = p % k)
+
+def Allowed (p q : ℕ) : Prop :=
+  (∀ i, ¬ p ∣ 2 * P i * B i) ∧
+  (∀ i, OrdinaryOrbit p q (P i) ∨ (Odd (N i) ∧
+    ((Even (P i * B i) ∧ ∃ a : ℕ, q ^ a % P i = P i - 1) ∨
+      (∀ j : ℕ, 0 < j → j < P i → ∃ a : ℕ, q ^ a % P i = j)))) ∧
+  {i | ¬ OrdinaryOrbit p q (P i) ∧ Odd (P i * B i)}.Subsingleton
+
+def Claim.finiteFields : Prop :=
+  ∀ (m : ℕ) (N P B : Fin m → ℕ), Supported N P B →
+    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ (K : Type) [Field K] [Fintype K] [PerfectField K],
+      Allowed N P B (ringChar K) (Fintype.card K) → M ≤ Fintype.card K →
+      1 - ε < proportion (Parameters N P B K) (StrongTuple N P B)
+
+end TruthMines.Results.TatePrimeCovers
