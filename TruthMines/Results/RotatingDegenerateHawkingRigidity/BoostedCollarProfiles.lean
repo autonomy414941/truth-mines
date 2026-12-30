@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Step 4E — Boosted-frame wave and transport profiles
@@ -160,48 +161,22 @@ theorem ricci4_pullbackSym2_4_eq
     ricci4 (pullbackSym2_4 Ξ g) z μ ν =
       ∑ ρ : Fin 4, ∑ τ : Fin 4,
         jacobianMat4 Ξ z ρ μ * jacobianMat4 Ξ z τ ν * ricci4 g (Ξ z) ρ τ := by
-  let J := jacobianMat4 Ξ z
-  have hJ_unit : IsUnit J.det := isUnit_iff_ne_zero.mpr hdet_J
-  have hJJi : ∀ σ α : Fin 4, ∑ k : Fin 4, J⁻¹ k σ * J α k = (1 : Matrix (Fin 4) (Fin 4) ℝ) α σ := by
-    intro σ α
-    have h1 := congr_fun (congr_fun (Matrix.mul_nonsing_inv J hJ_unit) α) σ
-    rw [Matrix.mul_apply] at h1
-    rw [← h1]
-    exact Finset.sum_congr rfl fun k _ => mul_comm _ _
-  have hR := riemann4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
-  unfold ricci4 Coordinate.ricci
-  simp_rw [hR]
-  change (∑ k : Fin 4, ∑ α : Fin 4, ∑ ρ : Fin 4, ∑ β : Fin 4, ∑ τ : Fin 4,
-    J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν) =
-    ∑ ρ : Fin 4, ∑ τ : Fin 4, J ρ μ * J τ ν * (∑ α : Fin 4, riemann4 g (Ξ z) α ρ α τ)
-  trans (∑ ρ : Fin 4, ∑ τ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
-    (∑ k : Fin 4, J⁻¹ k α * J β k) * (riemann4 g (Ξ z) α ρ β τ * J ρ μ * J τ ν))
-  · calc (∑ k, ∑ α, ∑ ρ, ∑ β, ∑ τ,
-            J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν)
-        = ∑ α, ∑ ρ, ∑ β, ∑ τ, ∑ k,
-            J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν := by
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun β _ => Finset.sum_comm
-      _ = ∑ ρ, ∑ τ, ∑ α, ∑ β, ∑ k,
-            J⁻¹ k α * riemann4 g (Ξ z) α ρ β τ * J ρ μ * J β k * J τ ν := by
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
-            conv_lhs => arg 2; ext α; rw [Finset.sum_comm]
-            rw [Finset.sum_comm]
-      _ = ∑ ρ, ∑ τ, ∑ α, ∑ β,
-            (∑ k, J⁻¹ k α * J β k) * (riemann4 g (Ξ z) α ρ β τ * J ρ μ * J τ ν) := by
-            refine contractCongr4 fun ρ τ α β => ?_
-            rw [Finset.sum_mul]
-            exact Finset.sum_congr rfl fun k _ => by ring
-  · refine contractCongr2 fun ρ τ => ?_
-    simp_rw [hJJi]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun α _ => ?_
-    have hite : (∑ β : Fin 4, (1 : Matrix (Fin 4) (Fin 4) ℝ) β α *
-        (riemann4 g (Ξ z) α ρ β τ * J ρ μ * J τ ν)) =
-        riemann4 g (Ξ z) α ρ α τ * J ρ μ * J τ ν := by
-      simp [Matrix.one_apply]
-    rw [hite]; ring
+  have hΞ3 : ContDiffOn ℝ 3 Ξ V := hΞ.of_le (by simp)
+  have hg2 (i j : Fin 4) : ContDiffOn ℝ 2 (fun w => g w i j) U :=
+    (hg i j).of_le (by simp)
+  have hpbg : ∀ i j : Fin 4, ContDiffOn ℝ 2 (fun w => pullbackSym2_4 Ξ g w i j) V :=
+    Coordinate.pullback_contDiffOn_c2 basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+      hOpenV hΞ3 hMaps hg2
+  have hdet := (pullbackSym2_4_symm_and_det_and_inv
+    (hSymm _ (hMaps hz)) (hdet_g _ (hMaps hz)) hdet_J).2.1
+  have hr := Coordinate.ricci_pullback_c3 basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+    vec4_eq_sum_basis hOpenV hOpenU hΞ3 hMaps hg2 hSymm hpbg (fun _ _ => rfl)
+    hz hdet (hdet_g _ (hMaps hz)) μ ν
+  change ricci4 (pullbackSym2_4 Ξ g) z μ ν =
+    ∑ ρ, ∑ τ, ricci4 g (Ξ z) ρ τ * jacobianMat4 Ξ z ρ μ *
+      jacobianMat4 Ξ z τ ν at hr
+  rw [hr]
+  exact Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun τ _ => by ring
 
 /-- Forward pullback naturality of `ikDeformB4` given pullback naturality of `lieDerivMetric4`. -/
 theorem ikDeformB4_pullbackSym2_4_eq

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.MixedTensorPullback4
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Step 4D: Universal Boosted Collar Curvature, Connection, and Null-Generator Bounds
@@ -1173,8 +1174,7 @@ theorem covDeriv2Vec10_pullbackSym2_4_eq
   simp only [Fin.sum_univ_four]
   ring
 
-/-- **Forward Riemann Tensor Pullback Identity** (deduced via `covDeriv2Vec10_pullbackSym2_4_eq` on
-constant basis vector fields `basisVec4 ρ` and the `(1, 0)` Ricci commutator identity!):
+/-- **Forward Riemann Tensor Pullback Identity** (the shared finite-coordinate inverse-Jacobian law):
 `riemann4 (pullbackSym2_4 Ξ g) z e a c d =
   ∑ σ ρ μ ν, (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z ρ a * J z μ c * J z ν d`. -/
 theorem riemann4_pullbackSym2_4_eq
@@ -1188,132 +1188,24 @@ theorem riemann4_pullbackSym2_4_eq
       ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
         (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z ρ a * J z μ c * J z ν d := by
   intro J
-  have hxU : Ξ z ∈ U := hMaps hz
-  -- Helper: (1, 0) Ricci commutator on any open set W with metric G and smooth vector field Y
-  have hricci_vec : ∀ {W : Set Vec4} (hOpenW : IsOpen W) {G : Sym2Field4} {Y : VecField4}
-      (hG : ∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => G u p q) W)
-      (hGSymm : ∀ u ∈ W, (G u).IsSymm) (hGdet : ∀ u ∈ W, (G u).det ≠ 0)
-      (hY : ∀ p : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => Y u p) W)
-      {w : Vec4} (hw : w ∈ W) (c' d' e' : Fin 4),
-      covDeriv2Vec10_4 G Y w c' d' e' - covDeriv2Vec10_4 G Y w d' c' e' =
-        ∑ f : Fin 4, riemann4 G w e' f c' d' * Y w f := by
-    intro W hOpenW G Y hG hGSymm hGdet hY w hw c' d' e'
-    have hGam_sm := contDiffOn_christoffel4 hOpenW hG hGdet
-    have hGam_d (s p q : Fin 4) := differentiableComponent4 hOpenW hw (hGam_sm s p q)
-    have hYd (p : Fin 4) := differentiableComponent4 hOpenW hw (hY p)
-    have hdY_d : ∀ q p : Fin 4, DifferentiableAt ℝ (pderiv4 q (fun u => Y u p)) w :=
-      fun q p => (((contDiffOn_pderiv4_of_isOpen hOpenW (hY p) q).contDiffAt
-        (hOpenW.mem_nhds hw))).differentiableAt (by simp)
-    have hp_comm : pderiv4 c' (pderiv4 d' (fun u => Y u e')) w =
-        pderiv4 d' (pderiv4 c' (fun u => Y u e')) w :=
-      pderiv4_comm_of_contDiffOn hOpenW (hY e') hw c' d'
-    have hGsym : ∀ s : Fin 4, christoffel4 G w s c' d' = christoffel4 G w s d' c' :=
-      fun s => christoffel4_symm hOpenW hGSymm hw s c' d'
-    have hexp : ∀ p q : Fin 4,
-        pderiv4 p (fun u => covDerivVec10_4 G Y u q e') w =
-          pderiv4 p (pderiv4 q (fun u => Y u e')) w +
-          ∑ f : Fin 4, (pderiv4 p (fun u => christoffel4 G u e' q f) w * Y w f +
-            christoffel4 G w e' q f * pderiv4 p (fun u => Y u f) w) := by
-      intro p q
-      unfold covDerivVec10_4 Coordinate.covariant
-      have h1 : DifferentiableAt ℝ (pderiv4 q (fun u => Y u e')) w := hdY_d q e'
-      have h2 : DifferentiableAt ℝ (fun u => ∑ f : Fin 4, christoffel4 G u e' q f * Y u f) w :=
-        DifferentiableAt.fun_sum fun f _ => (hGam_d e' q f).fun_mul (hYd f)
-      have hadd : pderiv4 p (fun u => pderiv4 q (fun v => Y v e') u +
-          ∑ f : Fin 4, christoffel4 G u e' q f * Y u f) w =
-          pderiv4 p (pderiv4 q (fun v => Y v e')) w +
-          pderiv4 p (fun u => ∑ f : Fin 4, christoffel4 G u e' q f * Y u f) w := by
-        unfold pderiv4
-        change (fderiv ℝ ((pderiv4 q fun v => Y v e') +
-          fun u => ∑ f : Fin 4, christoffel4 G u e' q f * Y u f) w) (basisVec4 p) = _
-        rw [fderiv_add h1 h2]; rfl
-      rw [hadd, pderiv4_sum univ (f := fun f u => christoffel4 G u e' q f * Y u f)
-        (fun f _ => (hGam_d e' q f).fun_mul (hYd f)) p]
-      congr 1; refine Finset.sum_congr rfl fun f _ => pderiv4_mul (hGam_d e' q f) (hYd f) p
-    unfold covDeriv2Vec10_4 covDeriv11_4 riemann4 Coordinate.riemann
-    rw [hexp c' d', hexp d' c', hp_comm]
-    unfold covDerivVec10_4 Coordinate.covariant
-    simp_rw [hGsym]
-    simp only [Fin.sum_univ_four]
-    ring
-  -- Apply to X_ρ = const basisVec4 ρ on U and pullbackVec4 Ξ X_ρ on V_nz
-  have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
-  let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
-  have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
-  have hg_pb_sm : ∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => pullbackSym2_4 Ξ g w p q) V_nz := by
-    intro p q
-    have hfn : (fun w => pullbackSym2_4 Ξ g w p q) =
-        fun w => ∑ μ : Fin 4, ∑ ν : Fin 4,
-          J w μ p * g (Ξ w) μ ν * J w ν q := by
-      ext w; change ((J w).transpose * g (Ξ w) * J w) p q = _
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]; ring
-    rw [hfn]
-    exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-      (((hJ_sm μ p).mono (fun _ hw => hw.1)).mul
-        (((hg μ ν).comp hΞ hMaps).mono (fun _ hw => hw.1))).mul
-        ((hJ_sm ν q).mono (fun _ hw => hw.1))
-  have hg_pb_symm : ∀ w ∈ V_nz, (pullbackSym2_4 Ξ g w).IsSymm := fun w hw =>
-    (pullbackSym2_4_symm_and_det_and_inv (hSymm _ (hMaps hw.1)) (hdet_g _ (hMaps hw.1)) hw.2).1
-  have hg_pb_det : ∀ w ∈ V_nz, (pullbackSym2_4 Ξ g w).det ≠ 0 := fun w hw =>
-    (pullbackSym2_4_symm_and_det_and_inv (hSymm _ (hMaps hw.1)) (hdet_g _ (hMaps hw.1)) hw.2).2.1
-  have hρ_id : ∀ ρ : Fin 4,
-      ∑ f : Fin 4, riemann4 (pullbackSym2_4 Ξ g) z e f c d * (J z)⁻¹ f ρ =
-        ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-          (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z μ c * J z ν d := by
-    intro ρ
-    let X_ρ : VecField4 := fun _ => basisVec4 ρ
-    have hXρ_sm : ContDiffOn ℝ (⊤ : ℕ∞) X_ρ U := contDiffOn_const
-    have hXpb_sm : ∀ p : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => pullbackVec4 Ξ X_ρ w p) V_nz := by
-      intro p
-      have hfn : (fun w => pullbackVec4 Ξ X_ρ w p) =
-          fun w => ∑ σ : Fin 4, (J w)⁻¹ p σ * (basisVec4 ρ) σ := by
-        ext w; rfl
-      rw [hfn]
-      exact ContDiffOn.sum fun σ _ =>
-        (contDiffOn_matrix4_inv (fun i j => (hJ_sm i j).mono (fun _ hw => hw.1))
-          (fun _ hw => hw.2) p σ).mul contDiffOn_const
-    have hlhs := hricci_vec hOpen_Vnz hg_pb_sm hg_pb_symm hg_pb_det hXpb_sm hz_Vnz c d e
-    have hrhs_U : ∀ μ ν σ : Fin 4,
-        covDeriv2Vec10_4 g X_ρ (Ξ z) μ ν σ - covDeriv2Vec10_4 g X_ρ (Ξ z) ν μ σ =
-          riemann4 g (Ξ z) σ ρ μ ν := by
-      intro μ ν σ
-      rw [hricci_vec hOpenU hg hSymm hdet_g (fun _ => contDiffOn_const) hxU μ ν σ]
-      dsimp [X_ρ, basisVec4, EuclideanSpace.single]
-      fin_cases ρ <;> simp [Fin.sum_univ_four]
-    have hpb_cd := covDeriv2Vec10_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hXρ_sm hz hdet_J c d e
-    have hpb_dc := covDeriv2Vec10_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hXρ_sm hz hdet_J d c e
-    have hXpb_val : ∀ f : Fin 4, pullbackVec4 Ξ X_ρ z f = (J z)⁻¹ f ρ := by
-      intro f; change ∑ σ : Fin 4, (J z)⁻¹ f σ * (basisVec4 ρ) σ = (J z)⁻¹ f ρ
-      dsimp [basisVec4, EuclideanSpace.single]
-      fin_cases ρ <;> simp [Fin.sum_univ_four]
-    simp_rw [hXpb_val] at hlhs
-    rw [← hlhs, hpb_cd, hpb_dc]
-    calc (∑ α : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4,
-            J z α c * J z ν d * (J z)⁻¹ e σ * covDeriv2Vec10_4 g X_ρ (Ξ z) α ν σ) -
-         (∑ α : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4,
-            J z α d * J z ν c * (J z)⁻¹ e σ * covDeriv2Vec10_4 g X_ρ (Ξ z) α ν σ)
-        = ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ σ : Fin 4,
-            J z μ c * J z ν d * (J z)⁻¹ e σ *
-              (covDeriv2Vec10_4 g X_ρ (Ξ z) μ ν σ - covDeriv2Vec10_4 g X_ρ (Ξ z) ν μ σ) := by
-            simp only [Fin.sum_univ_four]; ring
-      _ = ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-            (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z μ c * J z ν d := by
-            simp_rw [hrhs_U]
-            simp only [Fin.sum_univ_four]; ring
-  have hJinvJ : (J z)⁻¹ * J z = 1 :=
-    Matrix.nonsing_inv_mul (J z) (isUnit_iff_ne_zero.mpr hdet_J)
-  calc riemann4 (pullbackSym2_4 Ξ g) z e a c d
-      = ∑ f : Fin 4, riemann4 (pullbackSym2_4 Ξ g) z e f c d * ((J z)⁻¹ * J z) f a := by
-          rw [hJinvJ]; fin_cases a <;> simp [Matrix.one_apply]
-    _ = ∑ ρ : Fin 4, (∑ f : Fin 4, riemann4 (pullbackSym2_4 Ξ g) z e f c d * (J z)⁻¹ f ρ) * J z ρ a := by
-          simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
-    _ = ∑ ρ : Fin 4, (∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-          (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z μ c * J z ν d) * J z ρ a := by
-          refine Finset.sum_congr rfl fun ρ _ => by rw [hρ_id ρ]
-    _ = ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-          (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z ρ a * J z μ c * J z ν d := by
-          simp only [Fin.sum_univ_four]; ring
+  have hΞ3 : ContDiffOn ℝ 3 Ξ V := hΞ.of_le (by simp)
+  have hg2 (i j : Fin 4) : ContDiffOn ℝ 2 (fun w => g w i j) U :=
+    (hg i j).of_le (by simp)
+  have hpbg : ∀ i j : Fin 4, ContDiffOn ℝ 2 (fun w => pullbackSym2_4 Ξ g w i j) V :=
+    Coordinate.pullback_contDiffOn_c2 basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+      hOpenV hΞ3 hMaps hg2
+  have hdet := (pullbackSym2_4_symm_and_det_and_inv
+    (hSymm _ (hMaps hz)) (hdet_g _ (hMaps hz)) hdet_J).2.1
+  have hr := Coordinate.riemann_pullback_inverse_c3 basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+    vec4_eq_sum_basis hOpenV hOpenU hΞ3 hMaps hg2 hSymm hpbg (fun _ _ => rfl)
+    hz hdet (hdet_g _ (hMaps hz)) e a c d
+  change riemann4 (pullbackSym2_4 Ξ g) z e a c d =
+    ∑ σ, (J z)⁻¹ e σ * ∑ ρ, ∑ μ, ∑ ν,
+      riemann4 g (Ξ z) σ ρ μ ν * J z ρ a * J z μ c * J z ν d at hr
+  rw [hr]
+  simp_rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ρ _ =>
+    Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
 
 /-! ### Part 3: Iterated Metric Lie Derivatives, Flow Pullback Derivatives, and Horizon Jet Flatness -/
 
