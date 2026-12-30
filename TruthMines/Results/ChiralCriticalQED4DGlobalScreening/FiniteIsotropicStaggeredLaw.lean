@@ -49,7 +49,7 @@ private theorem adjacentStaggeredPhase_unit (a b : Fin 4) (x : Site4D L) :
     star (adjacentStaggeredPhase a b x)*adjacentStaggeredPhase a b x=1 := by
   rcases singletonParity_cases a x with ha | ha <;>
     rcases singletonParity_cases b x with hb | hb <;>
-    simp [adjacentStaggeredPhase,ha,hb]
+    norm_num [adjacentStaggeredPhase,ha,hb]
 
 private theorem adjacentStaggeredPhase_shift (hEven : ∀ i,2 ∣ L i)
     (a b : Fin 4) (hab : a≠b) (x : Site4D L) (μ : Fin 4) :
@@ -77,9 +77,9 @@ private theorem negOnePower_sq (m : ℕ) :
   rw [← pow_add,← two_mul,pow_mul]
   norm_num
 
+omit [∀ μ, NeZero (L μ)] in
 /-- Exchange consecutive positions in the ordered staggered exponent.
 The extra singleton parity is exactly the phase ratio on a link. -/
-omit [∀ μ, NeZero (L μ)] in
 private theorem staggeredEta_adjacent (hIso : ∀ i j,L i=L j)
     (a b : Fin 4) (hab : a.val+1=b.val) (x : Site4D L) (μ : Fin 4) :
     staggeredEta (isotropicSiteEquiv (Equiv.swap a b) hIso x) (Equiv.swap a b μ) =
@@ -89,6 +89,7 @@ private theorem staggeredEta_adjacent (hIso : ∀ i j,L i=L j)
   all_goals simp [staggeredEta,adjacentEtaRatio,siteParity,Finset.sum_filter,
     Fin.sum_univ_four,isotropicSiteEquiv_val,Equiv.symm_swap,Equiv.swap_apply_def,
     pow_add,negOnePower_sq,mul_assoc,mul_left_comm,mul_comm]
+  all_goals first | ring | rw [mul_left_comm,negOnePower_sq,mul_one]
 
 private theorem adjacentPhase_permLinks (hEven : ∀ i,2 ∣ L i)
     (hIso : ∀ i j,L i=L j) (a b : Fin 4) (hab : a≠b)
@@ -96,8 +97,7 @@ private theorem adjacentPhase_permLinks (hEven : ∀ i,2 ∣ L i)
     sitePhaseLinks (adjacentStaggeredPhase a b)
         (fun p ↦ U (isotropicLinkEquiv (Equiv.swap a b) hIso p)) (x,μ) =
       (adjacentEtaRatio a b x μ : ℂ)*U (isotropicSiteEquiv (Equiv.swap a b) hIso x,Equiv.swap a b μ) := by
-  unfold sitePhaseLinks
-  rw [isotropicLinkEquiv_apply]
+  simp only [sitePhaseLinks,isotropicLinkEquiv_apply]
   calc
     _ = (star (adjacentStaggeredPhase a b x)*
         adjacentStaggeredPhase a b (shiftSite x μ)) *
@@ -140,28 +140,27 @@ private theorem staggeredLinkMatrix_det_adjacent (hEven : ∀ i,2 ∣ L i)
         sitePhaseLinks (adjacentStaggeredPhase a b) U' (z,μ) =
           (adjacentEtaRatio a b z μ : ℂ)*U (e z,σ μ) :=
       adjacentPhase_permLinks hEven hIso a b hn U z μ
-    rw [hp x,hp y,star_mul,Complex.conj_ofReal]
-    by_cases hf : y=shiftSite x μ <;> by_cases hb : x=shiftSite y μ
-    · simp only [hf,hb,ite_true]
-      have h₁ : staggeredEta x μ=staggeredEta y μ := by rw [hb,staggeredEta_shift]
-      have h₂ : staggeredEta (e x) (σ μ)=staggeredEta (e y) (σ μ) := by
-        rw [(hshift y x μ).mpr hb,staggeredEta_shift]
-      rw [hη x μ]
-      have hy := hη y μ
-      rw [← h₁,← h₂,hη x μ] at hy
-      calc
-        _ = (staggeredEta x μ : ℂ)*(adjacentEtaRatio a b x μ : ℂ)*U (e x,σ μ) -
-            ((staggeredEta x μ : ℂ)*(adjacentEtaRatio a b y μ : ℂ))*star (U (e y,σ μ)) := by ring
-        _ = _ := by rw [← hy]; ring
-    · simp only [hf,hb,ite_true,ite_false,sub_zero,hη]
-      ring
-    · simp only [hf,hb,ite_true,ite_false,zero_sub]
-      have h₁ : staggeredEta x μ=staggeredEta y μ := by rw [hb,staggeredEta_shift]
-      have h₂ : staggeredEta (e x) (σ μ)=staggeredEta (e y) (σ μ) := by
-        rw [(hshift y x μ).mpr hb,staggeredEta_shift]
-      rw [h₁,h₂,hη y μ]
-      ring
-    · simp only [hf,hb,ite_false,sub_self,mul_zero]
+    rw [hp x,hp y,star_mul,show star (adjacentEtaRatio a b y μ : ℂ) =
+      (adjacentEtaRatio a b y μ : ℂ) from Complex.conj_ofReal _]
+    have hf : (staggeredEta x μ : ℂ) *
+        (if y=shiftSite x μ then (adjacentEtaRatio a b x μ : ℂ)*U (e x,σ μ) else 0) =
+        (staggeredEta (e x) (σ μ) : ℂ) *
+        (if y=shiftSite x μ then U (e x,σ μ) else 0) := by
+      by_cases h : y=shiftSite x μ
+      · rw [ite_eq_left h,ite_eq_left h,hη x μ]; ring
+      · simp only [ite_eq_right h,mul_zero]
+    have hb : (staggeredEta x μ : ℂ) *
+        (if x=shiftSite y μ then star (U (e y,σ μ))*(adjacentEtaRatio a b y μ : ℂ) else 0) =
+        (staggeredEta (e x) (σ μ) : ℂ) *
+        (if x=shiftSite y μ then star (U (e y,σ μ)) else 0) := by
+      by_cases h : x=shiftSite y μ
+      · have h₁ : staggeredEta x μ=staggeredEta y μ := by rw [h,staggeredEta_shift]
+        have h₂ : staggeredEta (e x) (σ μ)=staggeredEta (e y) (σ μ) := by
+          rw [(hshift y x μ).mpr h,staggeredEta_shift]
+        rw [ite_eq_left h,ite_eq_left h,h₁,h₂,hη y μ]
+        ring
+      · simp only [ite_eq_right h,mul_zero]
+    rw [mul_sub,mul_sub,hf,hb]
   have hd := congrArg Matrix.det hreindex
   rw [staggeredLinkMatrix_det_phase m _ (adjacentStaggeredPhase_unit a b),
     Matrix.det_submatrix_equiv_self] at hd
@@ -184,15 +183,51 @@ private theorem isotropicLinkEquiv_mul_local (σ τ : Equiv.Perm (Fin 4))
   simp only [isotropicLinkEquiv_apply,isotropicSiteEquiv_mul_local]
   rfl
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem isotropicLinkEquiv_one_local (hIso : ∀ i j,L i=L j) (p : Link4D L) :
     isotropicLinkEquiv 1 hIso p=p := by
   rcases p with ⟨x,μ⟩
   rw [isotropicLinkEquiv_apply]
   congr 1
-  funext i
-  apply ZMod.val_injective
-  rw [isotropicSiteEquiv_val]
-  rfl
+
+/-- Generate the four-coordinate permutation group from its three
+consecutive exchanges, abstractly in the predicate being transported. -/
+private theorem permOfAdjacent (P : Equiv.Perm (Fin 4)→Prop)
+    (h1 : P 1) (hmul : ∀ σ τ, P σ → P τ → P (σ*τ))
+    (h01 : P (Equiv.swap 0 1)) (h12 : P (Equiv.swap 1 2))
+    (h23 : P (Equiv.swap 2 3)) (σ : Equiv.Perm (Fin 4)) : P σ := by
+  have h02 : P (Equiv.swap 0 2) := by
+    rw [show Equiv.swap (0:Fin 4) 2 =
+      Equiv.swap 0 1*Equiv.swap 1 2*Equiv.swap 0 1 by decide]
+    exact hmul _ _ (hmul _ _ h01 h12) h01
+  have h13 : P (Equiv.swap 1 3) := by
+    rw [show Equiv.swap (1:Fin 4) 3 =
+      Equiv.swap 1 2*Equiv.swap 2 3*Equiv.swap 1 2 by decide]
+    exact hmul _ _ (hmul _ _ h12 h23) h12
+  have h03 : P (Equiv.swap 0 3) := by
+    rw [show Equiv.swap (0:Fin 4) 3 =
+      Equiv.swap 0 2*Equiv.swap 2 3*Equiv.swap 0 2 by decide]
+    exact hmul _ _ (hmul _ _ h02 h23) h02
+  have hswap (i j : Fin 4) : P (Equiv.swap i j) := by
+    fin_cases i <;> fin_cases j
+    · change P (Equiv.swap 0 0); simpa only [Equiv.swap_self] using h1
+    · exact h01
+    · exact h02
+    · exact h03
+    · change P (Equiv.swap 1 0); rw [Equiv.swap_comm]; exact h01
+    · change P (Equiv.swap 1 1); simpa only [Equiv.swap_self] using h1
+    · exact h12
+    · exact h13
+    · change P (Equiv.swap 2 0); rw [Equiv.swap_comm]; exact h02
+    · change P (Equiv.swap 2 1); rw [Equiv.swap_comm]; exact h12
+    · change P (Equiv.swap 2 2); simpa only [Equiv.swap_self] using h1
+    · exact h23
+    · change P (Equiv.swap 3 0); rw [Equiv.swap_comm]; exact h03
+    · change P (Equiv.swap 3 1); rw [Equiv.swap_comm]; exact h13
+    · change P (Equiv.swap 3 2); rw [Equiv.swap_comm]; exact h23
+    · change P (Equiv.swap 3 3); simpa only [Equiv.swap_self] using h1
+  exact Equiv.Perm.swap_induction_on σ h1
+    (fun τ i j _ hτ ↦ hmul _ _ (hswap i j) hτ)
 
 /-- The periodic staggered determinant is invariant under the actual
 isotropic link permutation. All transpositions are generated by the
@@ -216,31 +251,7 @@ theorem staggeredLinkMatrix_det_perm (hEven : ∀ i,2 ∣ L i)
     fun m U ↦ staggeredLinkMatrix_det_adjacent hEven hIso 1 2 (by decide) m U
   have h23 : Good (Equiv.swap (2:Fin 4) 3) :=
     fun m U ↦ staggeredLinkMatrix_det_adjacent hEven hIso 2 3 (by decide) m U
-  have h02 : Good (Equiv.swap (0:Fin 4) 2) := by
-    rw [show Equiv.swap (0:Fin 4) 2 =
-      Equiv.swap 0 1*Equiv.swap 1 2*Equiv.swap 0 1 by decide]
-    exact hmul _ _ (hmul _ _ h01 h12) h01
-  have h13 : Good (Equiv.swap (1:Fin 4) 3) := by
-    rw [show Equiv.swap (1:Fin 4) 3 =
-      Equiv.swap 1 2*Equiv.swap 2 3*Equiv.swap 1 2 by decide]
-    exact hmul _ _ (hmul _ _ h12 h23) h12
-  have h03 : Good (Equiv.swap (0:Fin 4) 3) := by
-    rw [show Equiv.swap (0:Fin 4) 3 =
-      Equiv.swap 0 2*Equiv.swap 2 3*Equiv.swap 0 2 by decide]
-    exact hmul _ _ (hmul _ _ h02 h23) h02
-  have hswap (i j : Fin 4) : Good (Equiv.swap i j) := by
-    fin_cases i <;> fin_cases j
-    all_goals first
-      | simpa only [Equiv.swap_self] using hone
-      | exact h01
-      | exact h12
-      | exact h23
-      | exact h02
-      | exact h13
-      | exact h03
-      | rw [Equiv.swap_comm]; first | exact h01 | exact h12 | exact h23 | exact h02 | exact h13 | exact h03
-  exact (Equiv.Perm.swap_induction_on (motive:=Good) σ hone
-    (fun τ i j _ hτ ↦ hmul _ _ (hswap i j) hτ)) m U
+  exact (permOfAdjacent Good hone hmul h01 h12 h23 σ) m U
 
 /-- Periodic representative used in the harmonic-invariant integral;
 the frozen temporal antiperiodic weight is unchanged. -/
