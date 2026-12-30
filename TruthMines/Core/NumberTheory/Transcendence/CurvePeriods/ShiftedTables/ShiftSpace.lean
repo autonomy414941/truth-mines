@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Sequences
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
 
 /-!
 # Finite sums of shifted blocks
@@ -13,7 +13,7 @@ one finite set of shifts for all approximants at a given precision.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open Filter
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
@@ -84,4 +84,4 @@ theorem finite_shifts {S : Submonoid (ℕ → K)} [Fintype D] (x : A → ℕ →
   let i : R := ⟨k,y,hy⟩
   exact ⟨(a i,i),h i⟩
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

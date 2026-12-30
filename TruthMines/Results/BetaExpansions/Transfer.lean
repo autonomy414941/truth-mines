@@ -22,7 +22,8 @@ namespace TruthMines.BetaExpansions
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Cobham Filter Real Module
+open Core.NumberTheory Arith Filter Real Module
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Algebra K ℂ]

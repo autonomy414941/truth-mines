@@ -18,6 +18,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable [Sampling] {w : Place ℚ} {P Q R : ℝ → ℝ → Prop} {x y : Limit} {r : ℝ}

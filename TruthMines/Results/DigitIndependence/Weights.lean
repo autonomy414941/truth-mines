@@ -13,6 +13,7 @@ noncomputable section
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open Core.Combinatorics.Words BetaExpansions
@@ -69,8 +70,8 @@ namespace Read
 
 theorem congr (hu : Read w c z u) (he : u =ᶠ[along] v) : Read w c z v := by
   have hv : Moderate v := by
-    obtain ⟨B,hB,h⟩ := hu.1
-    exact ⟨B,hB,(he.and h).mono fun _ h => h.1 ▸ h.2⟩
+    obtain ⟨B,hB,h⟩ := moderate_iff.mp hu.1
+    exact moderate_iff.mpr ⟨B,hB,(he.and h).mono fun _ h => h.1 ▸ h.2⟩
   exact ⟨hv,by rw [← (value_eq hu.1 hv).mpr (atScale_eq.mpr he)]; exact hu.2⟩
 
 theorem add (hu : Read w c z u) (hv : Read w c z v) : Read w c z (u+v) :=

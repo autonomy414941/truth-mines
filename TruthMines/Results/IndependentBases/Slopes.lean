@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.IndependentBases.Statement
 public import TruthMines.Results.IndependentBases.Approximation
 public import TruthMines.Results.PadicDynamics.Branches
+public import TruthMines.Results.BetaExpansions.Powers
 
 /-!
 # Prime factors and multiplicative independence
@@ -19,6 +20,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.IndependentBases
 
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open BetaExpansions

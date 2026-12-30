@@ -23,6 +23,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Cobham Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}
@@ -47,7 +48,7 @@ theorem Orbit.height_growth (H : Orbit v r t d y) :
 theorem Orbit.moderate [Sampling] (H : Orbit v r t d y) {i : ℕ → ℕ} {L : ℕ}
     (hi : ∀ᶠ n in along, i n ≤ L*n) : Moderate (y ∘ i) := by
   obtain ⟨C,hC,hb⟩ := H.height_growth
-  refine ⟨C*L + 1,by positivity,?_⟩
+  refine moderate_iff.mpr ⟨C*L + 1,by positivity,?_⟩
   filter_upwards [hi,scale_tendsto.eventually (eventually_ge_atTop (height (y 0)))]
     with n hn hn'
   have hh : C * i n ≤ C * (L * (n : ℝ)) :=

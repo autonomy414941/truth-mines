@@ -18,6 +18,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.BetaExpansions
 
 open Core.NumberTheory Arith Cobham Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] [Sampling] {α : K} {f : ℤ → K}
@@ -109,7 +110,7 @@ theorem varying_prefixes {e : ℕ → ℕ → ℤ} (ha : α ≠ 0) (hα : ∀ k 
         ∀ᶠ n in along, L*n ≤ i n ∧ i n ≤ L*(B+2)*n ∧ p n = chunk α f (e n) 0 (i n) := by
   obtain ⟨A,hA,C,hC,h⟩ := uniform_prefixes ha hα f hd B
   obtain ⟨x,hx,h₁,hp⟩ := h e he hw
-  exact ⟨A,hA,x,fun i => ⟨C,hC,hx i⟩,h₁,hp⟩
+  exact ⟨A,hA,x,fun i => moderate_iff.mpr ⟨C,hC,hx i⟩,h₁,hp⟩
 
 /-- At every precision, a prefix with length comparable to the
 scale is exactly a linear combination of power shifts of fixed blocks. -/

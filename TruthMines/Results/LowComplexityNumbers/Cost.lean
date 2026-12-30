@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Rates
-public import TruthMines.Results.Cobham.Tables
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Tables
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -21,7 +21,8 @@ namespace TruthMines.LowComplexityNumbers
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith IndependentBases PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open Module
@@ -39,7 +40,7 @@ theorem Budget.entry (h : Budget x H) (i : A) :
     (Finset.mem_univ i)).trans hn
 
 theorem Budget.moderate (h : Budget x H) (hH : 0 < H) (i : A) : Moderate (x i) :=
-  ⟨H,hH,h.entry i⟩
+  moderate_iff.mpr ⟨H,hH,h.entry i⟩
 
 omit [NumberField K] in
 private theorem change_rows {y z : J → ℕ → K} (hz : LinearIndependent K (atScale ∘ z))

@@ -18,6 +18,7 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Filter Real Finset
 open scoped Classical Topology
 
@@ -29,7 +30,7 @@ variable {K T : Type} [Field K] [NumberField K] [Sampling] {α : K}
 private theorem indices (hα : 0 < height α) {s : ℕ → K} (hs : s ∈ powers α) :
     ∃ (k : ℕ → ℕ) (D : ℕ), (∀ n, s n = α ^ k n) ∧ ∀ᶠ n in along, k n ≤ D*n := by
   choose k hk using hs.2
-  obtain ⟨B,hB,h⟩ := hs.1.1
+  obtain ⟨B,hB,h⟩ := moderate_iff.mp hs.1.1
   obtain ⟨D,hD⟩ := exists_nat_gt (B / height α)
   refine ⟨k,D,hk,?_⟩
   filter_upwards [h] with n hn

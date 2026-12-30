@@ -60,8 +60,8 @@ theorem sublinear (C D : ℝ) {a : ℝ} (ha : 0 < a) :
     ∀ᶠ n : ℕ in along, C + D * log n < n * a := by
   have hl : Tendsto (fun n : ℕ => log n / n) along (𝓝 0) := by
     simpa only [one_mul, add_zero, pow_one, Function.comp_def] using
-      (tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp Cobham.scale_tendsto
-  have ht := ((tendsto_const_nhds (x := C)).div_atTop Cobham.scale_tendsto).add
+      (tendsto_pow_log_div_mul_add_atTop 1 0 1 one_ne_zero).comp TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.scale_tendsto
+  have ht := ((tendsto_const_nhds (x := C)).div_atTop TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.scale_tendsto).add
     (hl.const_mul D)
   rw [mul_zero,add_zero] at ht
   filter_upwards [ht.eventually_lt_const ha,(eventually_gt_atTop 0).filter_mono along_le]

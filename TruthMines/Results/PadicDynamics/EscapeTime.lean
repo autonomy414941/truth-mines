@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
   BetaExpansions
 open scoped Classical
 
@@ -53,7 +54,7 @@ theorem Lattice.large [Sampling] (H : Lattice p r t d u) :
   choose τ hτ hprev using fun n : ℕ => escape_time H.distinct (exp n)
   refine ⟨τ,?_,fun L => ⟨1,one_pos,?_⟩⟩
   · obtain ⟨C,hC,hb⟩ := H.orbit.height_growth
-    refine ⟨2,by norm_num,?_⟩
+    refine moderate_iff.mpr ⟨2,by norm_num,?_⟩
     filter_upwards [scale_tendsto.eventually (eventually_ge_atTop (height (u 0 : ℚ))),
       scale_tendsto.eventually (eventually_ge_atTop C)] with n hn hn'
     rw [Function.comp_apply]

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Adelic
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Adelic
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -18,11 +18,11 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Filter Real
+open TruthMines.Core.NumberTheory Arith Filter Real
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
@@ -129,4 +129,4 @@ theorem independent_restrictions {u : I → ℕ → K} (hu : ∀ i, u i ∈ shif
   rw [show (1 : ℝ) + 2 = 3 by norm_num] at h
   exact h
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

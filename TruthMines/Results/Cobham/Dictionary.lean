@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.Cobham.Affine
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+
 open Core.NumberTheory Arith Filter Finset
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
@@ -23,7 +25,7 @@ variable {A X K : Type} [Field K] [NumberField K] [Sampling]
 private theorem moderate (x : ℕ → K) (l : ℕ → List A) {M : ℕ} {C : ℝ} (hc : 0 ≤ C)
     (hx : ∀ n, height (x n) ≤ C*(l n).length)
     (hl : ∀ᶠ n in along, (l n).length ≤ M*(n+1)) : Moderate x := by
-  refine ⟨C*M*2+1,by positivity,?_⟩
+  refine moderate_iff.mpr ⟨C*M*2+1,by positivity,?_⟩
   filter_upwards [hl,(eventually_ge_atTop 1).filter_mono along_le] with n hn hn'
   have hu : ((l n).length : ℝ) ≤ (M : ℝ)*(2*n) := by
     exact_mod_cast hn.trans (Nat.mul_le_mul_left M (show n+1 ≤ 2*n by omega))

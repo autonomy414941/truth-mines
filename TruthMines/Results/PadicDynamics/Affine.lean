@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter Real Finset
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] (r t : ℤ → K) (d : ℕ → ℤ)
@@ -121,7 +122,7 @@ theorem budget (h : Orbit v r t d y) :
 theorem shift [Sampling] (h : Orbit v r t d y) {τ m : ℕ → ℕ} {L : ℕ}
     (hm : ∀ᶠ n in along, m n ≤ L*n) : (fun n => ratio r d (τ n) (m n)) ∈ shifts K := by
   obtain ⟨C,hC,-,hb⟩ := h.budget
-  refine ⟨⟨C*L+1,by positivity,?_⟩,fun n => prod_ne_zero_iff.mpr fun _ _ => h.nonzero _,?_⟩
+  refine ⟨moderate_iff.mpr ⟨C*L+1,by positivity,?_⟩,fun n => prod_ne_zero_iff.mpr fun _ _ => h.nonzero _,?_⟩
   · filter_upwards [hm] with n hn
     refine (hb (τ n) (m n)).2.trans ?_
     rw [add_mul, mul_assoc]

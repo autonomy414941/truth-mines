@@ -21,7 +21,8 @@ namespace TruthMines.IndependentBases
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] [Sampling]
@@ -32,7 +33,7 @@ def rate (v : Place K) (x : ℕ → K) :=
 
 theorem rate_limit (v : Place K) (hx : Moderate x) :
     Tendsto (fun n => log (v.abv (x n)) / n) along (𝓝 (rate v x)) := by
-  obtain ⟨B,hB,h⟩ := hx
+  obtain ⟨B,hB,h⟩ := moderate_iff.mp hx
   let f (n : ℕ) := log (v.abv (x n)) / n
   let C := B / v.weight
   have hh : ∀ᶠ n in along, f n ∈ Set.Icc (-C) C := by

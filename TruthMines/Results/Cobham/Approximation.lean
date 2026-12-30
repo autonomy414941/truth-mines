@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Transfer
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Transfer
 
 /-!
 # Approximation by a fixed finite collection of blocks
@@ -16,6 +16,8 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.Cobham
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open Filter
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)

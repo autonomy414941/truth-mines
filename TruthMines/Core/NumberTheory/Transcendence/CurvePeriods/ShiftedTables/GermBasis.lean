@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.Cobham.Sequences
-import TruthMines.Results.MahlerPeriods.SlowGrowth
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-!
 # Bases of germs of products of shifts
@@ -14,9 +14,9 @@ products retains the S-unit property of their entries.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
-open Filter MahlerPeriods Module
+open Filter Module TruthMines.Core.Analysis
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
@@ -95,4 +95,4 @@ theorem stable_rank (s : R → ℕ → K) :
   refine (finrank_range_le_card (R := K) (atScale ∘ powerProduct s m)).trans ?_
   simp [Powers]
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

@@ -595,3 +595,14 @@ Quadratic/QuadraticLogTranslation, and the DensityHybrid and DensityWindow modul
 under the [Apache License 2.0](LICENSE-APACHE). The present proof uses the existing Core
 weighted multiplicative sieve on translated integer intervals, preserves the arithmetic
 weight through localization, and states the result for ordinary Dirichlet complex powers.
+
+
+## Polynomially bounded sequences (Apache-2.0)
+
+[PolynomialGrowth](Analysis/PolynomialGrowth.lean) relocates the existing
+slow-step theorem from
+[OpenAI Math, CurvePeriods/Frames/Boundary](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Frames/Boundary.lean)
+via the previously adapted `CurvePeriods/Frames/Boundary.lean`.
+The original theorem and attribution are retained under the
+[Apache License 2.0](LICENSE-APACHE). The module also derives its
+natural-valued specialization used by two existing Results.

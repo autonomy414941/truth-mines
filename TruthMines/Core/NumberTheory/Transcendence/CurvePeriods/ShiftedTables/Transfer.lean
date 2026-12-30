@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.Cobham.Precision
-public import TruthMines.Results.Cobham.Tables
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Precision
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Tables
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
@@ -19,9 +19,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
-open Core.NumberTheory Arith Transcendence.CurvePeriods
+open TruthMines.Core.NumberTheory Arith Transcendence.CurvePeriods
 open Filter Module Real
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical Topology
@@ -114,4 +114,4 @@ theorem relation_bound (hx : ∀ a, Moderate (x a)) (hx' : ∃ a, x a = 1)
   exact precision_bound T.shift T.left T.right hx T.a T.factor T.decomp T.dim hH hh _
     (T.matrix b) (T.mem b hb) (T.span b) f q (projected_large hz hq) (T.project b f) (T.small b h)
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

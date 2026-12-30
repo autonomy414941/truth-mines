@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Cobham.Statement
-public import TruthMines.Results.Cobham.ShiftSpace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.ShiftSpace
 
 /-!
 # Affine codings of finite words

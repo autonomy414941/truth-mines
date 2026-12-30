@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Powers
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Transfer
 public import TruthMines.Core.Analysis.ExponentialGap
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
@@ -22,19 +22,11 @@ namespace TruthMines
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core Core.NumberTheory Arith Cobham Filter Real
+open Core Core.NumberTheory Arith Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling]
-
-theorem Cobham.Moderate.add {x y : ℕ → K} (hx : Moderate x) (hy : Moderate y) :
-    Moderate (x + y) := by
-  obtain ⟨B,hB,hx⟩ := hx
-  obtain ⟨C,hC,hy⟩ := hy
-  refine ⟨1 + (B+C),by positivity,?_⟩
-  filter_upwards [hx,hy,scale_tendsto.eventually (eventually_ge_atTop (log 2))] with n hn hm ht
-  rw [Pi.add_apply, add_mul, add_mul, one_mul]
-  exact (height_add_le ..).trans (add_le_add ht (add_le_add hn hm))
 
 namespace PadicDynamics
 
@@ -129,7 +121,7 @@ theorem large_of_not_tiny (h : ¬ Tiny v W x) :
 
 theorem moderate_bound (v : Place K) (hx : Moderate x) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, v.abv (x n) ≤ exp (B * n) := by
-  obtain ⟨C,hC,h⟩ := hx
+  obtain ⟨C,hC,h⟩ := moderate_iff.mp hx
   refine ⟨C / v.weight, div_pos hC v.weight_pos,?_⟩
   filter_upwards [h] with n hn
   by_cases he : x n = 0

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.ResidueFamily
-import TruthMines.Results.MahlerPeriods.SlowGrowth
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-!
 # Stabilizing the extra dimensions
@@ -46,7 +46,7 @@ theorem boxRank_slow (R : ResidueFamily C) (x : ι → ℕ → ℚ) (D N : ℕ) 
     ∃ m, boxRank R x D (m + N) ≤ 2 * boxRank R x D m := by
   classical
   obtain ⟨a,b,h⟩ := R.poly
-  refine slow_growth (boxRank R x D) (C := Fintype.card (Box ι D) * a) (d := b)
+  refine TruthMines.Core.Analysis.slow_growth (boxRank R x D) (C := Fintype.card (Box ι D) * a) (d := b)
     (boxRank_pos ..) (fun m => ?_) N
   refine (finrank_range_le_card (R := ℚ)
     (fun p : Box ι D × R.I m => germ (mixed R x p))).trans ?_
