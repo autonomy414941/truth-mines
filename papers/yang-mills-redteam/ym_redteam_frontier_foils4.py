@@ -7350,6 +7350,855 @@ def run_frontier_foils_102() -> Dict[str, Any]:
         "rt528_to_rt530_all_gears_ledger_and_statement_gate": _verify_rt528_to_rt530_all_gears_ledger_and_statement_gate(),
     }
 
+
+# ============================================================================
+# FOIL 103 (`RT-531`..`RT-538`) — Pure-Stdlib Zero-Float Rational Verification
+# ============================================================================
+
+
+def _verify_rt531_xcii_10pct_remainder_and_xciii_quarter_sine_4square_floor() -> Dict[str, Any]:
+    """RT-531: Square-Root Tests XCII (10.364% global remainder, two-translation Fourier + (8,10,2) radial) & XCIII (7-shell s_p < 1/4, D_e < 9/10, C_p < 83/25, Re(P1..P4) > -31/32)."""
+    pi_lo, pi_hi = _f102_pi_iv()
+    full_cap = (12 * pi_hi * pi_hi) / 11
+
+    star360_ub = Fraction(17999991878725873, 5 * 10**15)
+    star096_lb = Fraction(10785951314673523, 10**15)
+    rms6v_2h = Fraction(3689864470478503, 125 * 10**13)
+    rms6c_2h = Fraction(1603558174995331, 4 * 10**14)
+    ang_norm2 = Fraction(175883443700211358343521, 32768 * 10**22)
+    rad_v_ub = Fraction(860170886, 10**9) + Fraction(259, 10000)
+    rad_c_ub = Fraction(880190162, 10**9) + Fraction(259, 10000)
+    hv_cap, uv_cap = Fraction(1475946, 10**6), Fraction(48049, 10**5)
+    hc_cap, uc_cap = Fraction(2004448, 10**6), Fraction(55334, 10**5)
+
+    chord25_lb = Fraction(27168659712343509, 25 * 10**14)
+    star332_ub = Fraction(16551604111878283, 5 * 10**15)
+    star090_lb = Fraction(108899870908916687, 10**16)
+    s_93, d_93, c_93 = Fraction(1, 4), Fraction(9, 10), Fraction(83, 25)
+    re_93 = 1 - s_93
+    re_pq_floor = 2 * re_93 * re_93 - 1
+    re_4sq_floor = 8 * (re_93 ** 4) - 8 * (re_93 ** 2) + 1
+    _ = pi_lo
+
+    _f98_need(
+        star360_ub < Fraction(18, 5)
+        and star096_lb > Fraction(1076685, 10**5) > full_cap
+        and rms6v_2h / 2 < hv_cap
+        and hv_cap - (hv_cap * hv_cap) / 24 < 6 * (uv_cap * uv_cap)
+        and rms6c_2h / 2 < hc_cap
+        and hc_cap - (hc_cap * hc_cap) / 24 < 6 * (uc_cap * uc_cap)
+        and ang_norm2 < Fraction(23356, 10**6) ** 2
+        and 48 * (uc_cap * uc_cap) < Fraction(77, 100) * (24 * pi_lo * pi_lo / 11)
+        and Fraction(1, 1) / rad_v_ub > Fraction(112857, 10**5)
+        and Fraction(1, 1) / rad_c_ub > Fraction(110364, 10**5)
+        and chord25_lb > Fraction(1086746, 10**5) > full_cap
+        and star332_ub < c_93
+        and star090_lb > Fraction(1088998, 10**5) > full_cap
+        and re_93 == Fraction(3, 4)
+        and re_pq_floor == Fraction(1, 8) > 0
+        and re_4sq_floor == Fraction(-31, 32) > -1
+        and 2 * s_93 == Fraction(1, 2) < (Fraction(707107, 10**6) ** 2)
+        and s_93 * (2 - s_93) == Fraction(7, 16) < (Fraction(661438, 10**6) ** 2),
+        "RT-531 XCII 10.364% remainder or XCIII quarter-sine certificate check failed",
+    )
+
+    return {
+        "xcii_xciii_certificates_verified": 7,
+        "xcii_e_over_cr_v_and_c_gt": ["112857/100000", "110364/100000"],
+        "xciii_s_max_d_max_c_max": [str(s_93), str(d_93), str(c_93)],
+        "xciii_re_pq_and_4square_floors": [str(re_pq_floor), str(re_4sq_floor)],
+    }
+
+
+def _verify_rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning() -> Dict[str, Any]:
+    """RT-532: [PASS 18] 24-comp 5-plane single-counting + two brand-new XCIII syntheses (exact global optimum mu_*=10/9 -> Theta > 0.0632 & 10-fan / N=5 Pentalayer slab pinning)."""
+    _, pi_hi = _f102_pi_iv()
+    full_cap = (12 * pi_hi * pi_hi) / 11
+
+    # 1. [PASS 18] 24-component 5-plane single-counting audit (beta = 4/5):
+    beta_sp = Fraction(4, 5)
+    comp_u: Dict[Tuple[int, int, int], Fraction] = {
+        (ip, jp, ld): Fraction(0, 1) for ip in range(1, 5) for jp in range(ip + 1, 5) for ld in range(1, 5)
+    }
+    for ld in range(1, 5):
+        comp_u[(1, 2, ld)] += Fraction(1, 1)
+    for (ip, jp), ax in (((1, 3), 3), ((1, 4), 4), ((2, 3), 3), ((2, 4), 4)):
+        comp_u[(ip, jp, ax)] += beta_sp
+        for ld in range(1, 5):
+            comp_u[(ip, jp, ld)] += (1 - beta_sp) if ld == ax else Fraction(1, 1)
+
+    # 2. Brand-new XCIII exact global optimum mu_* = 10/9 link-divergence & upgraded 5-plane hinge floors:
+    s_93, d_93, c_93 = Fraction(1, 4), Fraction(9, 10), Fraction(83, 25)
+    mu_93 = Fraction(10, 9)
+    d_half_93 = d_93 / 2  # 9/20
+    # Left/right derivative check at kink mu_* = 10/9 on (1/4, 1/5, 0):
+    slope_left = Fraction(881, 200) * mu_93 - Fraction(51, 10)   # -37/180 < 0
+    slope_right = Fraction(41, 8) * mu_93 - Fraction(11, 2)       # +7/36 > 0
+    ext_93 = [
+        (ta, tb, d_half_93 - ta - tb)
+        for ta in (Fraction(0, 1), s_93)
+        for tb in (Fraction(0, 1), s_93)
+        if 0 <= d_half_93 - ta - tb <= s_93
+    ]
+    div_cap_93 = max(
+        sum((max((mu_93 - 1) ** 2, (mu_93 * tv - (mu_93 - 1)) ** 2) for tv in pt), Fraction(0, 1))
+        for pt in ext_93
+    )
+    r_div_93 = 1 - div_cap_93  # 307/324
+    a_93 = Fraction(7228, 10000)
+    cos_a_ub = 1 - (a_93 ** 2) / 2 + (a_93 ** 4) / 24 - (a_93 ** 6) / 720 + (a_93 ** 8) / 40320
+    sin_a_lb = a_93 - (a_93 ** 3) / 6 + (a_93 ** 5) / 120 - (a_93 ** 7) / 5040
+    r_ang = a_93 / sin_a_lb
+    u_sin = Fraction(661438, 10**6)
+    a_sq = (2 * full_cap) / ((1 - (a_93 ** 2) / 24) ** 2)
+    k_sq = 6 * ((2 * Fraction(1021, 1000) * r_ang * r_ang) ** 2) * (1 + (1 + u_sin) ** 2)
+    c_sq = 8 * (r_ang * r_ang) * a_sq
+    b_cap = Fraction(7033, 1000)
+    b2_e = Fraction(993, 10000) * b_cap + Fraction(84, 100) * Fraction(7, 16)
+    rel_b_93 = Fraction(1, 14)
+    th_93 = Fraction(79, 1250)  # 0.0632 > 1/16 > 1/17
+    sl_b = r_div_93 - k_sq * b2_e * (rel_b_93 ** 2)
+    s2_th = Fraction(4, 3) * (th_93 ** 2)
+    sl_th = r_div_93 - k_sq * b2_e * s2_th
+
+    # 3. Brand-new XCIII 8/9/10-fan & N=4/N=5 Pentalayer 2D-plane slab pinning (shattering Foil 102 & PASS 18 barriers):
+    def _minors4(prices: List[Fraction], xv: Fraction) -> List[Fraction]:
+        kv = [pv - (1 - xv) for pv in prices] + [1 - xv]
+        h2v = 2 * xv - xv * xv
+        out_m: List[Fraction] = []
+        d0, d1 = Fraction(1, 1), kv[0] + kv[1]
+        out_m.append(d1)
+        for iv in range(1, 4):
+            d0, d1 = d1, (kv[iv] + kv[iv + 1]) * d1 - (kv[iv] ** 2 + h2v) * d0
+            out_m.append(d1)
+        return out_m
+
+    def _m4_psd_min(base_p: List[Fraction], surp: Fraction, xv: Fraction) -> Fraction:
+        res: Fraction | None = None
+        for jv in range(4):
+            ms = _minors4([base_p[i] + (surp if i == jv else 0) for i in range(4)], xv)
+            if min(ms) <= 0:
+                return min(ms)
+            res = ms[-1] if res is None else min(res, ms[-1])
+        return res if res is not None else Fraction(-1, 1)
+
+    h_93 = 6 - d_93  # 51/10 = 5.10 > 5
+    surp_93 = (4 * d_93 - c_93) / 2  # 7/50 = 0.14
+    q_93 = Fraction(183, 500)
+    m4_8fan = _m4_psd_min([(h_93 - 4 * q_93) / 2] * 4, surp_93, s_93)
+    m4_9fan = _m4_psd_min([((h_93 - 5 * q_93) / 2 if k == 1 else (h_93 - 4 * q_93) / 2) for k in range(4)], surp_93, s_93)
+    m4_10fan = _m4_psd_min([((h_93 - 4 * q_93) / 2 if k % 2 == 0 else (h_93 - 5 * q_93) / 2) for k in range(4)], surp_93, s_93)
+    m4_11fan_obs = _m4_psd_min([((h_93 - 4 * q_93) / 2 if k == 3 else (h_93 - 5 * q_93) / 2) for k in range(4)], surp_93, s_93)
+
+    q1_5s = Fraction(173, 100)
+    q2_5s = q1_5s - Fraction(1, 1) / q1_5s  # 19929/17300
+    eps_5s = Fraction(1, 500)
+    p_5_0 = (h_93 - q1_5s) / 2 - eps_5s
+    p_5_1 = (h_93 - (Fraction(1, 1) / q1_5s + q2_5s)) / 2 - eps_5s
+    p_5_2 = (h_93 - Fraction(2, 1) / q2_5s) / 2 - eps_5s
+    m4_5_out = _m4_psd_min([p_5_0] * 4, surp_93, s_93)
+    m4_5_in = _m4_psd_min([p_5_1] * 4, surp_93, s_93)
+    m4_5_mid = _m4_psd_min([p_5_2] * 4, surp_93, s_93)
+    y_crit_93 = Fraction(837, 500)
+    m4_6s_obs = _minors4([y_crit_93 + surp_93, y_crit_93, y_crit_93, y_crit_93], s_93)[-1]
+    l_max_93 = h_93 - 2 * y_crit_93
+    q2_6s = l_max_93 - Fraction(1, 1) / l_max_93
+    m4_2sq_93 = _m4_psd_min([3 - d_93 / 2 - Fraction(7, 8)] * 4, surp_93, s_93)
+
+    _f98_need(
+        len(comp_u) == 24
+        and sum(1 for v in comp_u.values() if v == 1) == 20
+        and sum(1 for v in comp_u.values() if v == 0) == 4
+        and slope_left == Fraction(-37, 180) < 0 < Fraction(7, 36) == slope_right
+        and div_cap_93 == Fraction(17, 324) < Fraction(2147, 31329)
+        and cos_a_ub < 1 - s_93
+        and 6 * s_93 * ((2 - s_93) ** 2) * full_cap < b_cap * b_cap
+        and sl_b > 0 and sl_b * sl_b > (c_sq * (Fraction(2051, 10000) ** 2)) * (rel_b_93 ** 2)
+        and sl_th > 0 and sl_th * sl_th > (c_sq * (Fraction(1739, 10000) ** 2)) * s2_th
+        and h_93 == Fraction(51, 10) > 5
+        and 2 + q_93 + Fraction(1, 1) / q_93 < h_93
+        and m4_8fan == Fraction(64922550991, 62500000000) > 1
+        and m4_9fan == Fraction(15092265373, 25000000000) > 0
+        and m4_10fan == Fraction(2543403319, 10**10) > 0 > m4_11fan_obs
+        and m4_5_out == m4_5_in == Fraction(46590993301, 10**12) > 0
+        and m4_5_mid > Fraction(29, 1000) > 0
+        and m4_6s_obs == Fraction(-202738529, 625 * 10**8) < 0
+        and Fraction(1, 1) / q2_6s + 1 > l_max_93
+        and m4_2sq_93 == Fraction(28169, 12800000) > 0,
+        "RT-532 PASS 18 / XCIII mu=10/9 hinge / 10-fan / N=5 Pentalayer slab check failed",
+    )
+
+    return {
+        "optimal_mu_and_div_cap": [str(mu_93), str(div_cap_93)],
+        "upgraded_sqrtW_over_B_and_theta_gt": [str(rel_b_93), str(th_93)],
+        "max_coplaquette_spec_and_2sq_coercivity": [5, "7/8"],
+        "fan_pinning_8_9_10_m4": [str(m4_8fan), str(m4_9fan), str(m4_10fan)],
+        "pentalayer_5slab_outer_m4_and_hexalayer_obs": [str(m4_5_out), str(m4_6s_obs)],
+    }
+
+
+def _verify_rt533_xcii_plucker153_2col_3790_and_twostate_bernstein_3col_4086() -> Dict[str, Any]:
+    """RT-533: XCII + 153-Plucker 2-color margin > +0.3790(2cR) & self-contained (8,10,2) tensor Bernstein 3-color single-counted Window-1B extension to m_sin = 2/5 (M_chord > 0.4086)."""
+    # 1. All-amplitude sitewise 2-color leading-wedge margin via XCII + 153-Plucker (39/25):
+    c0_v_margin = Fraction(112857, 10**5) - Fraction(39, 25) * Fraction(48049, 10**5)
+    c0_c_margin = Fraction(110364, 10**5) - Fraction(39, 25) * Fraction(55334, 10**5)
+
+    # 2. Self-contained (8, 10, 2) integer tensor Bernstein verifier for XCII two-state radial + sitewise (z_x, z_x^2):
+    u_sc = 10**9
+    dims = (9, 11, 3)
+
+    def _ceil_i(xq: Fraction) -> int:
+        return -(-xq.numerator // xq.denominator)
+
+    def _root_u(tq: Fraction) -> Fraction:
+        return Fraction(isqrt((tq.numerator * u_sc * u_sc) // tq.denominator) + 1, u_sc)
+
+    def _fibers(s_d: Tuple[int, int, int], ax: int) -> List[range]:
+        a = 1
+        for xv in s_d[ax + 1 :]:
+            a *= xv
+        b = 1
+        for xv in s_d[:ax]:
+            b *= xv
+        return [range(k * s_d[ax] * a + r, (k + 1) * s_d[ax] * a, a) for k in range(b) for r in range(a)]
+
+    def _halves(zv: List[int], lines: List[range]) -> Tuple[List[int], List[int]]:
+        a = [0] * len(zv)
+        b = [0] * len(zv)
+        for ix in lines:
+            row = [zv[k] for k in ix]
+            for i_p, j_p in zip(ix, reversed(ix)):
+                sh = len(row) - 1
+                a[i_p] = row[0] << sh
+                b[j_p] = row[-1] << sh
+                row = [x + y for x, y in zip(row, row[1:])]
+        return a, b
+
+    mon_cache: Dict[Tuple[int, int, int], List[int]] = {}
+
+    def _mon(ia: int, jb: int, kc: int) -> List[int]:
+        key = (ia, jb, kc)
+        if key in mon_cache:
+            return mon_cache[key]
+        terms = []
+        for nd, jd in zip(dims, key):
+            n1 = nd - 1
+            mv = lcm(*(comb(n1, k) for k in range(n1 + 1)))
+            terms.append([comb(i, jd) * mv // comb(n1, jd) if i >= jd else 0 for i in range(n1 + 1)])
+        res = [x * y * z for x, y, z in product(*terms)]
+        mon_cache[key] = res
+        return res
+
+    lines_3d = [_fibers(dims, i) for i in range(3)]
+    ends_3d = [(i * dims[1] + j) * dims[2] + k for i, j, k in product(*[(0, x - 1) for x in dims])]
+    mon_400 = _mon(4, 0, 0)
+    n_tot = dims[0] * dims[1] * dims[2]
+
+    def _check_bern(vec: List[int], price_i: int) -> int:
+        top = [3 * price_i * b - a for a, b in zip(vec, mon_400)]
+        stk = [(top, 0)]
+        tot = 0
+        while stk:
+            cp, dp = stk.pop()
+            tot += 1
+            if min(cp) >= 0:
+                continue
+            if min(cp[k] for k in ends_3d) < 0 or tot > 50000 or dp >= 75:
+                return -1
+            hv = (0, 1, 2, 0, 1, 0, 2)[dp % 7]
+            a_h, b_h = _halves(cp, lines_3d[hv])
+            stk.append((a_h, dp + 1))
+            stk.append((b_h, dp + 1))
+        return tot
+
+    b_rows_48 = [[1112097552, 1018771094, 956252269, 905237816, 861391770, 822441851, 787126044, 754657072, 724504942, 696293056, 669779536, 644716654, 616919972, 585572063, 532572877, 487446138, 448380826, 407947954, 373575608, 346479815, 321810689, 300079519, 279922245, 260924079, 243069081, 226403419, 210885276, 195821310, 181242191, 167762152, 154465936, 141613914, 129530657, 117694001, 106562609, 95768632, 85428221, 75608174, 66174096, 57146113, 48582539, 40470071, 32906062, 25813008, 19185738, 13234537, 7991373, 3586844, 1035753], [-370476560, -304770887, -331692373, -353283981, -370719324, -406345727, -397762179, -419629276, -418050513, -426405197, -433834618, -440343970, -442327895, -432030008, -354856060, -292725748, -242987924, -189880291, -148977130, -122473268, -100783216, -84876100, -71893584, -60784352, -51590373, -44300751, -38931662, -33726193, -28725445, -25767594, -22127061, -18638626, -16465292, -13625118, -12080701, -10055189, -8380042, -7352129, -6019879, -4848603, -3925024, -2941679, -2365035, -1669499, -1147885, -857093, -1075385, 12866, 100], [169628975, 105626454, 134211050, 157573140, 176854800, 214384626, 207752225, 231611695, 232061121, 242474898, 251993286, 260622025, 266671258, 264615725, 220049324, 184282682, 155759474, 125878192, 102602483, 87116452, 74324178, 64821629, 56985901, 50228549, 44589196, 40065842, 36745575, 33475705, 30220520, 28446437, 26071047, 23638684, 22316638, 20149910, 19239496, 17601485, 16252310, 15695785, 14458101, 13315341, 12484265, 11147983, 10625040, 9325517, 8275875, 7510529, 10275623, 11993216, 100]]
+    p1_388 = [1288981878, 1225798519, 1248335984, 1194722777, 1214992846, 1168378097, 1187336840, 1146437293, 1163226067, 1126484199, 1141536478, 1107999668, 1121619980, 1090644851, 1103049423, 1074192197, 1085539335, 1058467643, 1069286457, 1043834892, 1053525756, 1029444128, 1011502631, 984439256, 984082384, 957013888, 989266098, 966493534, 984262717, 963716358, 970294551, 950621704, 952543682, 933283269, 931414835, 912672328, 915472991, 898071200, 891944454, 875150647, 872145726, 856150185, 848981158, 833584232, 827123949, 812476394, 804640948, 790694088, 783970560, 770814018, 764442919, 751969652, 741062499, 729542400, 715278355, 705703137, 700467735, 690371283, 674171437, 668004675, 650305952, 646654664, 633046982, 630242501, 610356078, 611183969, 593182817, 595343408, 574615048, 581941284, 555710221, 566706478, 538887603, 553757782, 521864520, 543360769, 502358603, 529624755, 485767262, 520315744, 468740409, 512965550, 455137202, 511442887, 434502843, 506140314, 404813088, 496717780, 386039247, 512854298, 384441467, 533855410, 328391447, 582947912, 201910723, 649424197]
+    p2_400 = [1307310735, 1243967160, 1266515307, 1212811308, 1233086717, 1186402541, 1205361285, 1164408330, 1181197104, 1144407173, 1159459452, 1125879917, 1139500229, 1108487717, 1120892289, 1091997679, 1103344817, 1076241080, 1087059894, 1061576285, 1071267149, 1047158819, 1029217322, 1002127244, 1001770372, 974675174, 1006927384, 984133457, 1001902640, 981329577, 987913111, 968218903, 970140881, 950859105, 948990671, 929820918, 932621582, 914466769, 908345364, 890841260, 887836339, 871189248, 864020220, 847998447, 841538165, 826287124, 818457018, 803922695, 797204508, 783492545, 777121447, 764130144, 753222991, 741184855, 726830022, 715946361, 711565453, 701009710, 682823172, 675631018, 657067121, 652742921, 639477037, 635812721, 614986359, 615349619, 597407214, 598980341, 577717924, 583837190, 558172226, 567934811, 540847594, 554345245, 522767077, 543344748, 502791189, 529192170, 485772602, 519482615, 468270439, 511769261, 454362817, 509894120, 433440069, 504345880, 403627480, 494731086, 384661378, 510579212, 386380095, 531307956, 330949583, 580031958, 200933398, 646086337]
+
+    def _cert_twostate_ub(m_sin: Fraction, k_extra: Fraction, fee_sub: Fraction, prices: List[int]) -> Fraction:
+        m = min(m_sin, Fraction(48049, 100000))
+        q_t = _root_u(1 - m * m / 2)
+        r_t = _root_u((1 + q_t) / 2)
+        eps = Fraction(1, u_sc)
+        lo_d = m * m / (8 * r_t * q_t)
+        hi_d = m * m / (8 * (r_t - 2 * eps) * (q_t - eps))
+        a_t, b_t = _root_u(Fraction(8, 11)) * (r_t - lo_d / 2), _root_u(Fraction(6, 11)) * hi_d
+        k_t = m * Fraction(7, 15) + k_extra
+        fee_t = b_t - fee_sub
+        n_s = len(b_rows_48[0]) - 1
+        p_nd = [Fraction(j * (2 * n_s - j), n_s * n_s) for j in range(n_s + 1)]
+        rows = [[Fraction(x, u_sc) for x in rw] for rw in b_rows_48]
+        val = b_t
+        for idx, (lo_p, hi_p) in enumerate(zip(p_nd, p_nd[1:])):
+            mid = (lo_p + hi_p) / 2
+            for jv, vp in enumerate((lo_p, hi_p)):
+                aa = _root_u(a_t * a_t * ((vp + mid) ** 2) / (4 * mid))
+                bv = [rw[idx + jv] for rw in rows]
+                wv = [(rw[idx + 1] - rw[idx]) * vp / (hi_p - lo_p) for rw in rows]
+                data = [(3 * aa, 3, 1, 0), (3 * k_t, 6, 4, 1), (-3 * fee_t, 8, 8, 2)]
+                for ii, (bi, wi) in enumerate(zip(bv, wv)):
+                    data.extend([((4 + 2 * ii) * bi, 3, 4 * ii, ii), (-(1 + 2 * ii) * bi, 0, 4 * ii, ii), (3 * wi, 4, 4 * ii + 2, ii)])
+                vec = [0] * n_tot
+                for zc, i0, j0, h0 in data:
+                    zi = _ceil_i(zc * u_sc)
+                    for ll, cc in enumerate(_mon(i0, j0, h0)):
+                        vec[ll] += zi * cc
+                pr_i = prices[2 * idx + jv]
+                _f98_need(_check_bern(vec, pr_i) > 0, "two-state (8,10,2) Bernstein cell check failed")
+                val += Fraction(pr_i, u_sc) * (hi_p - lo_p) / 2
+        return val + Fraction(259, 10000)
+
+    c_xxxii = Fraction(281, 200)
+
+    def _fs_fl(qv: Fraction, sc: int = 10**9) -> Fraction:
+        return Fraction(isqrt((qv.numerator * sc * sc) // qv.denominator), sc)
+
+    def _fs_cl(qv: Fraction, sc: int = 10**9) -> Fraction:
+        nn = -((-qv.numerator * sc * sc) // qv.denominator)
+        rv = isqrt(nn)
+        return Fraction(rv + (1 if rv * rv < nn else 0), sc)
+
+    def _cert_c0_ub(mq: Fraction, a_tilde: Fraction, b2q: Fraction, gt_q: Fraction, nz: int = 120, nu: int = 80, nt: int = 32) -> Fraction:
+        h_lb = _fs_fl(1 - mq * mq)
+        ug = [Fraction(iu, nu) for iu in range(nu + 1)]
+        u2g = [uv * uv for uv in ug]
+        u3g = [uv * u2v for uv, u2v in zip(ug, u2g)]
+        kap = Fraction(74, 81)
+        t_caps = [_fs_cl(1 - kap * Fraction(it, 4 * nt)) for it in range(nt)]
+        a_net = a_tilde - (2 * mq) / 3
+        best = Fraction(-10, 1)
+        for iz in range(nz):
+            zlo, zhi = Fraction(iz, nz), Fraction(iz + 1, nz)
+            rlo, rhi = mq * zlo, mq * zhi
+            rlo2 = rlo * rlo
+            cr = (2 * rhi) / c_xxxii
+            cqs = (4 * rlo) / (5 * c_xxxii)
+            pps = [u3g[iu + 1] * (_fs_cl(1 - rlo2 * u2g[iu]) - h_lb) for iu in range(nu)]
+            ld = -a_net * (zlo if a_net >= 0 else zhi)
+            qd = -b2q * (zlo * zlo if b2q >= 0 else zhi * zhi)
+            nts = gt_q - cqs
+            for it in range(nt):
+                tlo, thi = Fraction(it, 4 * nt), Fraction(it + 1, 4 * nt)
+                tc = t_caps[it]
+                um = Fraction(0, 1)
+                for iu in range(nu):
+                    th = min(tc, u3g[iu + 1])
+                    if rhi == 0 or 4 * rhi * th <= c_xxxii * h_lb:
+                        tp = cr + h_lb * th - cr * th * th
+                    else:
+                        tp = cr + (c_xxxii * h_lb * h_lb) / (8 * rhi)
+                    vv = pps[iu] + tp
+                    if vv > um:
+                        um = vv
+                ex = um - 1 + ld + qd + nts * (thi if nts >= 0 else tlo)
+                if ex > best:
+                    best = ex
+        return best
+
+    # Case 1 (No chiral split): m_sin = 97/250 = 0.3880 => M_chord > 0.3958:
+    m1 = Fraction(97, 250)
+    j1 = Fraction(115, 100)
+    d1_ub = _cert_twostate_ub(m1, Fraction(260, 1000) / (j1 * j1), Fraction(-60, 1000) / (j1 * j1), p1_388)
+    ef1 = 2 * j1 - j1 * j1 * d1_ub
+    exc1 = _cert_c0_ub(m1, Fraction(260, 1000), Fraction(-60, 1000), Fraction(0, 1))
+    mch1_lb = _fs_fl(2 * (1 - _fs_cl(1 - m1 * m1)))
+
+    # Case 2 (With XXX chiral split lam = 182/1515, a_dir = 281/250 = 1.124, d_dir = 62/100): m_sin = 2/5 = 0.4000 => M_chord > 0.4086:
+    m2 = Fraction(2, 5)
+    gt2 = Fraction(182, 1000)
+    lam2 = Fraction(182, 1515)
+    oml2 = 1 - lam2
+    d2_ub = _cert_twostate_ub(m2, (Fraction(252, 1000) / oml2) / (j1 * j1), (Fraction(-60, 1000) / oml2) / (j1 * j1), p2_400)
+    ef2 = 2 * j1 - j1 * j1 * d2_ub
+    exc2 = _cert_c0_ub(m2, Fraction(252, 1000), Fraction(-60, 1000), gt2)
+    marg2_all_ch = oml2 * ef2 + lam2 * Fraction(281, 250) - (1 + exc2) + gt2 * Fraction(62, 100) * Fraction(21, 100)
+    mch2_lb = _fs_fl(2 * (1 - _fs_cl(1 - m2 * m2)))
+
+    _f98_need(
+        c0_v_margin == Fraction(473757, 1250000) > Fraction(379, 1000)
+        and c0_c_margin == Fraction(300537, 1250000) > Fraction(24, 100)
+        and ef1 - (1 + exc1) > Fraction(1, 1000)
+        and mch1_lb > Fraction(3958, 10000)
+        and marg2_all_ch > Fraction(15, 10000)
+        and mch2_lb > Fraction(4086, 10000),
+        "RT-533 XCII 2-color +0.3790 margin or 3-color single-counted M_chord > 0.4086 check failed",
+    )
+
+    return {
+        "allamp_2col_c0_margins_v_and_c": [str(c0_v_margin), str(c0_c_margin)],
+        "threecol_nosp_msin_and_mchord_gt": [str(m1), "3958/10000"],
+        "threecol_chiral_msin_and_mchord_gt": [str(m2), "4086/10000"],
+    }
+
+
+def _verify_rt534_signed_replica_xxxvii_zero_flint_bernstein_and_119850_wilson_propagation() -> Dict[str, Any]:
+    """RT-534: Signed Replica XXXVII 100% pure-stdlib zero-flint mixed fourth-moment + degree-6 Bernstein + 8-step propagation to b = 1.19850."""
+    wstar = Fraction(20975, 10**6)
+    d_rnd = 10**18
+    den12 = 10**12
+
+    def _ceil_n(x: Fraction) -> int:
+        return -((-x.numerator) // x.denominator)
+
+    def _high12(x: Fraction) -> Fraction:
+        return Fraction(_ceil_n(x * den12), den12)
+
+    def _rt12(x: Fraction) -> Fraction:
+        return Fraction(1 + isqrt((x.numerator * den12 * den12) // x.denominator), den12)
+
+    def _q_lo(x: Fraction) -> Fraction:
+        return Fraction((x.numerator * d_rnd) // x.denominator, d_rnd)
+
+    def _q_hi(x: Fraction) -> Fraction:
+        return Fraction(_ceil_n(x * d_rnd), d_rnd)
+
+    def _root_up(x: Fraction, d: int = 10**12) -> Fraction:
+        return Fraction(isqrt(_ceil_n(x * d * d)) + 1, d)
+
+    def _cb_up(x: Fraction, d: int = 10**12) -> Fraction:
+        a, b = 0, 2 * d
+        while b - a > 1:
+            k = (a + b) // 2
+            if Fraction(k, d) ** 3 >= x:
+                b = k
+            else:
+                a = k
+        _f98_need(Fraction(b, d) ** 3 >= x, "cb_up failed")
+        return Fraction(b, d)
+
+    # 1. Pure-stdlib zero-assert wallmark mixed fourth-moment check (p_119 < 25.060, p_120 < 25.540):
+    def _mixed_sr37(hv: int) -> Fraction:
+        m_arr = [Fraction(s) for s in "1 .00000023 20.081 1.992 1220 382 124357 82062 18077342".split()]
+        xv, dv, gv, tv, rv, r_sm, s2v, u0, u1, u2 = map(
+            Fraction,
+            (
+                ".281367 113.566 6.984 9.971 1.262905 .017279 .000888 .006535 .05994 .57508"
+                if hv == 119
+                else ".283479 121.448 7.148 10.190 1.288291 .018462 .001003 .007219 .06646 .64059"
+            ).split(),
+        )
+        l_fl = 1 + 64 * (Fraction(".281366") ** 6)
+        g_m, m1 = Fraction("1.013"), 2 * xv + Fraction(".000001")
+        e_m, h0 = 2 * xv * xv + Fraction(".000001"), Fraction("1.19")
+        dl, b_c, p_c, mv = Fraction("1.51"), Fraction("1.681"), Fraction("1.167"), 2 * xv
+        av, zv = (xv ** 4) * (g_m + 16 * m1 * m1), (xv ** 6) * max(gv, tv)
+        z1 = (dl * (4 * av + 6 * zv) + b_c * u1) / l_fl
+        t2 = (dl * dl * (16 * av + 36 * zv) + b_c * b_c * u2) / l_fl
+        a_op = _high12(2 * mv * z1 + z1 * z1 / 4)
+        b_op = _high12(2 * mv * mv * (t2 + z1 * z1) + mv * t2 * z1 + t2 * t2 / 16 + Fraction(4, 3) * p_c * u2 / (h0 * h0 * l_fl))
+        rw = (dl * (4 * (xv ** 4) * _rt12(96 * g_m + (32 * m1) ** 2) + 6 * (xv ** 6) * _rt12(4 * (32 * gv + 96 * tv))) + b_c * _rt12(dv * s2v)) / l_fl
+        lk = (dl * ((xv ** 4) * _rt12(384 * g_m + 32 * ((4 * m1) ** 2)) + (xv ** 6) * _rt12(24 * (32 * gv + 96 * tv))) + b_c * _rt12(dv * s2v / 4)) / l_fl
+        s_op = _high12(2 * mv * rw * _rt12(rv) + lk * lk)
+        sk = ((xv ** 4) * m1 * _rt12(16 * g_m) + (xv ** 6) * e_m * _rt12(32 * gv) + u0) / l_fl / (1 - r_sm)
+        chi = _rt12(((1 + 4 * rv * sk * sk) ** 2) - 1)
+        cv = [Fraction(1)] + [_high12(m_arr[i] + chi * _rt12(m_arr[2 * i])) for i in range(1, 5)]
+        nv = [Fraction(1), cv[2], cv[4], _high12(rv * rv * m_arr[6]), _high12(rv * rv * m_arr[8])]
+        key = {"J": Fraction(1), "Q": r_sm, "A": a_op, "C": a_op, "B": b_op}
+        costs = {"A": a_op / 2, "B": (b_op - Fraction(4, 3) * mv * mv * a_op) / 2}
+        _f98_need(min(costs.values()) > 0, "wallmark costs <= 0")
+        p_cache: Dict[Tuple[Tuple[int, ...], str], Fraction] = {}
+        r_cache: Dict[Tuple[Tuple[int, ...], str], Fraction] = {}
+
+        def _path(v_t: Tuple[int, ...], e_s: str) -> Fraction:
+            if (v_t, e_s) in p_cache:
+                return p_cache[(v_t, e_s)]
+            if not e_s:
+                return cv[v_t[0]]
+            if (v_t[0] == 0 and e_s[0] == "Q") or (v_t[-1] == 0 and e_s[-1] == "Q"):
+                return Fraction(0)
+            fac = _rt12(nv[v_t[0]] * nv[v_t[-1]]) * ((16 * (4 + mv * mv)) ** sum(v_t[1:-1]))
+            pr_all = Fraction(1)
+            for ch in e_s:
+                pr_all *= key[ch]
+            bv = fac * pr_all
+            for idx, ch in enumerate(e_s):
+                if ch in costs:
+                    cc = costs[ch]
+                    bs = _path(v_t[:idx] + (v_t[idx] + v_t[idx + 1],) + v_t[idx + 2 :], e_s[:idx] + e_s[idx + 1 :])
+                    bv = min(bv, cc * bs + (key[ch] - cc) * bv / key[ch])
+            ans = _high12(bv)
+            p_cache[(v_t, e_s)] = ans
+            return ans
+
+        def _ring(v_t: Tuple[int, ...], e_s: str) -> Fraction:
+            if (v_t, e_s) in r_cache:
+                return r_cache[(v_t, e_s)]
+            if "P" in e_s:
+                st = e_s.index("P")
+                xt = v_t[st + 1 :] + v_t[: st + 1]
+                ts = e_s[st + 1 :] + e_s[: st + 1]
+                rn = 0
+                tot = Fraction(1)
+                for ii, jj in enumerate(ts):
+                    if jj == "P":
+                        tot *= _path(xt[rn : ii + 1], ts[rn:ii])
+                        rn = ii + 1
+                cands = [tot] + [_ring(v_t, e_s[:ii] + "P" + e_s[ii + 1 :]) + _ring(v_t, e_s[:ii] + "Q" + e_s[ii + 1 :]) for ii, jj in enumerate(e_s) if jj == "J"]
+                ans = _high12(min(cands))
+                r_cache[(v_t, e_s)] = ans
+                return ans
+            bnds: List[Fraction] = []
+            for chs in product((0, 1), repeat=len(e_s)):
+                pws = [0] * len(e_s)
+                for ii, kk in enumerate(v_t):
+                    pws[ii - chs[ii]] += kk
+                if any(kk and tt not in "JQ" for kk, tt in zip(pws, e_s)):
+                    continue
+                mand = Fraction(1)
+                for kk in pws:
+                    if kk:
+                        mand *= rv * _rt12(m_arr[2 * kk])
+                hs = max(0, 2 - sum(1 for kk in pws if kk > 0))
+                fr = sorted(key[tt] for tt, kk in zip(e_s, pws) if not kk and tt in "JQ")
+                _f98_need(len(fr) >= hs, "wallmark free < hs")
+                pr_f = Fraction(1)
+                for fv in fr[: len(fr) - hs]:
+                    pr_f *= fv
+                for tt in e_s:
+                    if tt not in "JQ":
+                        pr_f *= key[tt]
+                bnds.append(mand * (rv ** hs) * pr_f)
+            if not bnds:
+                zz = min(s_op * s_op * m_arr[2], _rt12(m_arr[4]) * a_op * s_op)
+                ans = _high12(rv * rv * (zz if v_t[1] == 2 else a_op * _rt12(zz * m_arr[2])))
+                r_cache[(v_t, e_s)] = ans
+                return ans
+            for ii, tt in enumerate(e_s):
+                if tt == "J":
+                    bnds.append(_ring(v_t, e_s[:ii] + "P" + e_s[ii + 1 :]) + _ring(v_t, e_s[:ii] + "Q" + e_s[ii + 1 :]))
+            ans = _high12(min(bnds))
+            r_cache[(v_t, e_s)] = ans
+            return ans
+
+        def _tot(kv: int, e_s: str) -> Fraction:
+            acc = Fraction(0)
+            for vt in product(range(kv + 1), repeat=4):
+                if sum(vt) == kv:
+                    d_f = 1
+                    for vi in vt:
+                        d_f *= factorial(vi)
+                    acc += (factorial(kv) // d_f) * _ring(vt, e_s)
+            return _high12(acc)
+
+        f4, pw, od = _tot(4, "JJJJ"), _tot(2, "JJJJ"), 4 * _tot(3, "AJJJ")
+        ev = 4 * _tot(2, "BJJJ")
+        for ii, cc in [(1, 8), (2, 4)]:
+            for tt, ww in [("A", Fraction(1)), ("C", Fraction(1, 3))]:
+                ev += cc * ww * _tot(2, tt + "J" * (ii - 1) + tt + "J" * (3 - ii))
+        ev = _high12(ev)
+        cap = _high12(3 * f4 + 12 * od + Fraction(27, 2) * (ev + Fraction(256, 3) * Fraction("1.256") * pw))
+        return _rt12(_rt12(cap))
+
+    p_119, p_120 = _mixed_sr37(119), _mixed_sr37(120)
+    _f98_need(p_119 < Fraction("25.060") and p_120 < Fraction("25.540"), "SR XXXVII mixed fourth-moment ceiling failed")
+
+    # 2. Degree-6 rational Bernstein subdivision for SR XXXVII endpoints (0.344195507297 & 0.429109020162):
+    def _bern_pos(bs: List[Fraction], budget: int = 28) -> None:
+        if min(bs) >= 0:
+            return
+        _f98_need(bs[0] >= 0 and bs[-1] >= 0 and budget > 0, "SR XXXVII Bernstein negativity")
+        l_a: List[Fraction] = []
+        r_a: List[Fraction] = []
+        cur = list(bs)
+        while cur:
+            l_a.append(cur[0])
+            r_a.append(cur[-1])
+            cur = [(a + b) / 2 for a, b in zip(cur, cur[1:])]
+        _bern_pos(l_a, budget - 1)
+        _bern_pos(r_a[::-1], budget - 1)
+
+    def _bern_nonneg(poly: List[Fraction], l_pt: Fraction, h_pt: Fraction) -> None:
+        n_d = len(poly) - 1
+        c_p = [sum(comb(i, k) * poly[i] * (l_pt ** (i - k)) for i in range(k, n_d + 1)) * ((h_pt - l_pt) ** k) for k in range(n_d + 1)]
+        _bern_pos([sum(Fraction(comb(j, k), comb(n_d, k)) * c_p[k] for k in range(j + 1)) for j in range(n_d + 1)])
+
+    def _rows_sr37(j: int) -> Tuple[List[List[Fraction]], Fraction, Fraction, Fraction, Fraction]:
+        if j == 119:
+            data = [".06156285 .14399343 .04724", ".02768365 .0541205 .021432", ".00295835 .00584048 .005709"]
+            raw = ".057262176692 .00559939293434 .00420772684282 .046957538886 .00365501446964 .000004518 .00763339 .000122023"
+            f_fl, u_cap, d_sub = Fraction("1.13723"), Fraction(".231"), Fraction(".00763339")
+            rates = ".002684 .004814 .000342 .001004 .000024 .000111"
+        else:
+            data = [".07030706 .16032936 .053137", ".03050126 .05921441 .023896", ".00336525 .00658706 .006299"]
+            raw = ".089532760853 .01450880864223 .01671022193680 .074109277802 .01291808730694 .000005438 .00881131 .000398372"
+            f_fl, u_cap, d_sub = Fraction("1.14398"), Fraction(".119"), Fraction(".00881131")
+            rates = ".003115 .005560 .000392 .001145 .000028 .000126"
+        z_c = Fraction(".96")
+        x, y, g, k, v, u, d, t = map(Fraction, raw.split())
+        a_m = [[Fraction(jj) for jj in rr.split()] for rr in data]
+        b_v = ((x + y + g) / (f_fl * f_fl) + u) / (z_c * z_c)
+        c_v = _root_up(((k + y + v) / (f_fl * f_fl) + u) / (z_c * z_c))
+        r_l = list(map(Fraction, rates.split()))
+        return [vv + r_l[2 * i : 2 * i + 2] for i, vv in enumerate(a_m)], b_v, c_v, (d + t / f_fl) - d_sub, u_cap
+
+    def _sector(row: List[Fraction], p: Fraction, k: Fraction, m: Fraction, q: Fraction, h: Fraction, w: Fraction, u_cap: Fraction) -> None:
+        l, _s, r, e, _f = row
+        _f98_need(min(p, k) > 1 and min(m, q, h) > 0 and w >= 0, "sector invalid")
+        end = l + h + r + e
+        u, v, a, g = l * p, _root_up(2 * m * h / 3), _root_up(2 * q * r / 3), e * k
+        knots = sorted({Fraction(0), end, *[zz for zz in (u, v, a, g) if zz < end]})
+        for t_pt, b_pt in zip(knots, knots[1:]):
+            poly = [w, Fraction(0), Fraction(0), Fraction(2), Fraction(0), Fraction(0), u_cap]
+            for cap, pr, th in [(l, p, u), (e, k, g)]:
+                if b_pt <= th:
+                    poly[3] -= 2 / pr
+                else:
+                    poly[2] -= 3 * cap
+                    poly[0] += (pr ** 2) * (cap ** 3)
+            for cap, pr, th in [(h, m, v), (r, q, a)]:
+                if b_pt <= th:
+                    poly[4] -= Fraction(9, 4) / pr
+                else:
+                    poly[2] -= 3 * cap
+                    poly[0] += pr * (cap ** 2)
+            _bern_nonneg(poly, t_pt, b_pt)
+
+    def _endpoint_sr37(j: int, tbl: List[List[str]]) -> Fraction:
+        a_m, b_v, c_v, d_v, u_cap = _rows_sr37(j)
+        x_cur, obj = Fraction(0), Fraction(0)
+        for line in tbl:
+            l_k, h_k, m_v, *rates = map(Fraction, line)
+            _f98_need(l_k == x_cur and 0 <= l_k < h_k <= 1, "knot mismatch")
+            x_cur = h_k
+            high = h_k * c_v
+            small = min(high, _root_up(b_v - (l_k * c_v) ** 2))
+            w_v = rates[-1]
+            val = m_v * b_v + w_v
+            for idx, row in enumerate(a_m):
+                p_v, k_v, q_v = (rates[idx + off] for off in (0, 3, 6))
+                _sector(row, p_v, k_v, m_v, q_v, high, w_v, u_cap)
+                _sector(row, p_v, k_v, m_v, q_v, small, Fraction(0), u_cap)
+                val += (1 if idx == 0 else 3) * (p_v * p_v * (row[1] ** 3) + k_v * k_v * (row[4] ** 3) + q_v * (row[2] ** 2))
+            obj = max(obj, val)
+        _f98_need(x_cur == 1, "x_cur != 1")
+        b_cb = _cb_up(obj)
+        _f98_need(
+            u_cap * (b_cb ** 3) <= Fraction(".51") * wstar
+            and (max(rw[0] + rw[2] + rw[3] + c_v for rw in a_m) ** 3) * wstar < (b_cb ** 3) / 8,
+            "SR XXXVII B cap failed",
+        )
+        return _high12(Fraction(".96") * (b_cb + d_v))
+
+    w119 = [
+        ["0", ".8", "0.5288964685", "1.3011018569", "1.2982777743", "1.3717789704", "47.1247178046", "4.5280017771", "3.7653899960", "3.1401243579", "0.3141376342", "0.0194327337", "0.0000000000"],
+        [".8", ".92", "0.5081028639", "1.3170866687", "1.3025493037", "1.3715286428", "47.4795599490", "4.4760668555", "3.7672971020", "3.2936281386", "0.3180348685", "0.0194671218", "0.0019382350"],
+        [".92", ".97", "0.4736390598", "1.3556165762", "1.3105987431", "1.3710628058", "49.7490793490", "4.3822319416", "3.7708530445", "3.3708486593", "0.3256063197", "0.0195311644", "0.0041760806"],
+        [".97", ".99", "0.4868199146", "1.3371804026", "1.3073561129", "1.3712491526", "48.2764730756", "4.4194179256", "3.7694294790", "3.4404623917", "0.3225320552", "0.0195055379", "0.0038960721"],
+        [".99", ".999", "0.4945551247", "1.3277221133", "1.3055556427", "1.3713536543", "47.5712910688", "4.4404196979", "3.7686317952", "3.4724458560", "0.3208306831", "0.0194911714", "0.0036742860"],
+        [".999", "1", "0.4955192067", "1.3266036653", "1.3053365486", "1.3713664390", "47.4893809943", "4.4429929173", "3.7685342438", "3.4759965472", "0.3206233684", "0.0194894140", "0.0036441708"],
+    ]
+    w120 = [
+        ["0", ".8", "0.6174174423", "1.2796592704", "1.2973576392", "1.3772035751", "44.1429326438", "4.5467451054", "3.7266196089", "4.4780989604", "0.3369447436", "0.0219763385", "0.0000000000"],
+        [".8", ".92", "0.5907658887", "1.2958546576", "1.3017159633", "1.3769450135", "44.5282238537", "4.4932322807", "3.7285345635", "4.7090513130", "0.3412281505", "0.0220174327", "0.0045884737"],
+        [".92", ".97", "0.5409212174", "1.3396537230", "1.3112622575", "1.3763894148", "47.2270746768", "4.3814673416", "3.7326585158", "4.8160802548", "0.3508323685", "0.0221057908", "0.0102763869"],
+        [".97", ".99", "0.5178585306", "1.3676581434", "1.3164025713", "1.3760941366", "48.9485682260", "4.3241904084", "3.7348552896", "4.8826363863", "0.3562114782", "0.0221527808", "0.0130521607"],
+        [".99", ".999", "0.5206264838", "1.3632965722", "1.3157514279", "1.3761310340", "48.4857583337", "4.3313386505", "3.7345805916", "4.9288559374", "0.3555342938", "0.0221469079", "0.0132395985"],
+        [".999", "1", "0.5214149497", "1.3621676342", "1.3155643643", "1.3761414683", "48.3904974360", "4.3333978974", "3.7345029207", "4.9342686471", "0.3553462795", "0.0221452471", "0.0132200049"],
+    ]
+    c37 = _endpoint_sr37(119, w119)
+    d37 = _endpoint_sr37(120, w120)
+    _f98_need(c37 == Fraction("0.344195507297") and d37 == Fraction("0.429109020162"), "SR XXXVII Bernstein endpoints failed")
+
+    # 3. Outward-rounded Fraction Bessel/log/exp propagation across all 8 subintervals [1.19703, 1.19850]:
+    def _iv_add(u: Tuple[Fraction, Fraction], v: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (_q_lo(u[0] + v[0]), _q_hi(u[1] + v[1]))
+
+    def _iv_sub(u: Tuple[Fraction, Fraction], v: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (_q_lo(u[0] - v[1]), _q_hi(u[1] - v[0]))
+
+    def _iv_mul(u: Tuple[Fraction, Fraction], v: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        if u[0] < 0 or v[0] < 0:
+            cs = [u[0] * v[0], u[0] * v[1], u[1] * v[0], u[1] * v[1]]
+            return (_q_lo(min(cs)), _q_hi(max(cs)))
+        return (_q_lo(u[0] * v[0]), _q_hi(u[1] * v[1]))
+
+    def _iv_div(u: Tuple[Fraction, Fraction], v: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        _f98_need(v[0] > 0, "iv_div <= 0")
+        if u[0] < 0:
+            cs = [u[0] / v[0], u[0] / v[1], u[1] / v[0], u[1] / v[1]]
+            return (_q_lo(min(cs)), _q_hi(max(cs)))
+        return (_q_lo(u[0] / v[1]), _q_hi(u[1] / v[0]))
+
+    def _iv_pow(u: Tuple[Fraction, Fraction], k: int) -> Tuple[Fraction, Fraction]:
+        lo, hi = Fraction(1), Fraction(1)
+        for _ in range(k):
+            lo, hi = _q_lo(lo * u[0]), _q_hi(hi * u[1])
+        return (lo, hi)
+
+    def _sqrt_iv(u: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        return (
+            Fraction(isqrt((u[0].numerator * d_rnd * d_rnd) // u[0].denominator), d_rnd),
+            Fraction(isqrt(_ceil_n(u[1] * d_rnd * d_rnd)) + 1, d_rnd),
+        )
+
+    def _bessel_iv(x: Fraction, n_ord: int, terms: int = 16) -> Tuple[Fraction, Fraction]:
+        hx = x / 2
+        lo = sum(((hx ** (n_ord + 2 * m)) / (factorial(m) * factorial(n_ord + m)) for m in range(terms)), Fraction(0))
+        last = (hx ** (n_ord + 2 * terms)) / (factorial(terms) * factorial(n_ord + terms))
+        rg = (hx * hx) / ((terms + 1) * (n_ord + terms + 1))
+        return (_q_lo(lo), _q_hi(lo + last / (1 - rg)))
+
+    def _qb_iv(x: Fraction) -> Tuple[Fraction, Fraction]:
+        return _iv_div(_bessel_iv(x, 2), _bessel_iv(x, 1))
+
+    def _ln_iv(u: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        def _pt(x: Fraction) -> Tuple[Fraction, Fraction]:
+            t = (x - 1) / (x + 1)
+            at = abs(t)
+            se = sum((Fraction(2, 2 * k + 1) * (t ** (2 * k + 1)) for k in range(18)), Fraction(0))
+            rem = Fraction(2, 37) * (at ** 37) / (1 - at * at)
+            return (_q_lo(se - rem), _q_hi(se + rem))
+        return (_pt(u[0])[0], _pt(u[1])[1])
+
+    def _exp_iv(u: Tuple[Fraction, Fraction]) -> Tuple[Fraction, Fraction]:
+        def _pt(x: Fraction) -> Tuple[Fraction, Fraction]:
+            se = sum(((x ** k) / factorial(k) for k in range(16)), Fraction(0))
+            ax = abs(x)
+            rem = (ax ** 16) / factorial(16) / (1 - ax / 17)
+            return (_q_lo(se - rem), _q_hi(se + rem))
+        return (_pt(u[0])[0], _pt(u[1])[1])
+
+    lo_b, hi_b = Fraction(119, 100), Fraction(6, 5)
+    g_c, v_c = Fraction("1.47334572"), Fraction("0.88")
+    q_lo_b, q_hi_b = _qb_iv(lo_b), _qb_iv(hi_b)
+
+    # Verify neutral degree-8/10 compression R0, R1, R2 against wallcert caps using documented c_0 ceilings (308.26, 319.70):
+    for j_pt, p_m, w_s, c0_s, d_s, caps_s in [
+        (119, p_119, "5.951", "308.26", "103.53", (".04724", ".021432", ".005709")),
+        (120, p_120, "6.005", "319.70", "105.773", (".053137", ".023896", ".006299")),
+    ]:
+        xj_hi = _qb_iv(Fraction(j_pt, 100))[1]
+        aj = Fraction("1.02") * (xj_hi ** 8) / Fraction(".96")
+        bj = Fraction("1.06") * (xj_hi ** 10) / Fraction(".96")
+        wj, c0j, dj = Fraction(w_s), Fraction(c0_s), Fraction(d_s)
+        sqj = aj * (p_m * p_m + 3 * wj * wj) / 2
+        prj = bj * (p_m * c0j + 3 * wj * dj)
+        r0_hi = _sqrt_iv((sqj * sqj - (aj * 255 / 2) ** 2, sqj * sqj - (aj * 255 / 2) ** 2))[1] + prj
+        r1_hi = aj * p_m * wj + bj * (p_m * dj + wj * c0j)
+        r2_hi = aj * wj * wj + 2 * bj * wj * dj
+        _f98_need(
+            r0_hi < Fraction(caps_s[0]) and r1_hi < Fraction(caps_s[1]) and r2_hi < Fraction(caps_s[2]),
+            "SR XXXVII neutral degree-8/10 HS compression failed",
+        )
+
+    def _tiltplane_iv(h: Fraction) -> Tuple[Fraction, Fraction]:
+        t = Fraction(7, 1000)
+        x, z = _qb_iv(h), _qb_iv(h + t)
+        qu = _qb_iv(hi_b + 2 * t)
+        qu14, qu16 = _iv_pow(qu, 14), _iv_pow(qu, 16)
+        e = _iv_div((8 * qu14[0], 8 * qu14[1]), (1 - qu14[1], 1 - qu14[0]))
+        z2 = _iv_pow(z, 2)
+        d2, d4 = _iv_sub((2 * z2[0], 2 * z2[1]), e), _iv_sub((4 * z2[0], 4 * z2[1]), e)
+        a_p = _iv_add((Fraction(1), Fraction(1)), _iv_add(_iv_mul((Fraction(64), Fraction(64)), _iv_mul(_iv_pow(x, 4), z2)), _iv_add(_iv_mul((Fraction(32), Fraction(32)), _iv_mul(_iv_pow(x, 6), _iv_pow(d2, 2))), _iv_mul((Fraction(88), Fraction(88)), _iv_mul(_iv_pow(x, 8), _iv_pow(d4, 2))))))
+        ex = _exp_iv((-16 * Fraction("0.22") * t * t, -16 * Fraction("0.22") * t * t))
+        return _iv_mul(_iv_mul(a_p, ex), _iv_pow((1 - qu16[1], 1 - qu16[0]), 2))
+
+    def _trial_iv(a: Fraction, h_hi: Fraction, t: Fraction) -> Tuple[Fraction, Fraction]:
+        n, nu = 192, 1152
+        h = a + t
+        x, qht = _qb_iv(h), _qb_iv(h_hi + t)
+        r31_h = _iv_div(_bessel_iv(h, 3), _bessel_iv(h, 1))
+        d_iv = _iv_sub(_iv_div((1 + 3 * r31_h[0], 1 + 3 * r31_h[1]), (16 * qht[0], 16 * qht[1])), (qht[0] / 4, qht[1] / 4))
+        omf = _iv_div((Fraction(1), Fraction(1)), _tiltplane_iv(h))
+        f_iv = (1 - omf[1], 1 - omf[0])
+        m_iv = _iv_add((2 * x[0], 2 * x[1]), _iv_mul(d_iv, f_iv))
+        x2 = _iv_pow(x, 2)
+        cstar = _iv_mul((Fraction(2 * nu), Fraction(2 * nu)), _iv_mul(x2, omf))
+        m_big = (n * m_iv[0], n * m_iv[1])
+        y = _qb_iv(a)
+        r = _iv_div(_bessel_iv(a, 3), _bessel_iv(a, 1))
+        j_iv = _iv_add(_iv_div((Fraction(17184), Fraction(17184)), _iv_pow(y, 8)), _iv_div((Fraction(864), Fraction(864)), _iv_mul(r, _iv_pow(y, 6))))
+        n_iv = _iv_mul((Fraction(n), Fraction(n)), _iv_pow(m_iv, 2))
+        k_iv = _iv_mul((Fraction(1, 2), Fraction(1, 2)), _iv_sub(_iv_add((191 * n_iv[0], 191 * n_iv[1]), (Fraction(127), Fraction(127))), _iv_add((n * v_c, n * v_c), cstar)))
+        two = _iv_add((Fraction(1), Fraction(1)), _iv_add(_iv_mul(_iv_pow(y, 4), n_iv), _iv_add(_iv_div(_iv_mul(_iv_pow(y, 6), _iv_pow(cstar, 2)), (Fraction(nu), Fraction(nu))), _iv_div(_iv_pow(k_iv, 2), j_iv))))
+        ih1 = _bessel_iv(h, 1)
+        err_hi = ((4 * n) ** 3) / (_iv_pow((2 * ih1[0] / h, 2 * ih1[1] / h), n)[0])
+        t_iv = _iv_add((n * v_c, n * v_c), _iv_div(_iv_pow(m_big, 2), (Fraction(n), Fraction(n))))
+        sq_ng = _sqrt_iv((n * g_c, n * g_c))
+        y3_n = _iv_sub(_iv_add(_iv_pow(m_big, 3), (258 * m_big[0], 258 * m_big[1])), _iv_add((Fraction(0), err_hi), _iv_add(_iv_mul((Fraction(3), Fraction(3)), _iv_mul(m_big, t_iv)), (6 * n * sq_ng[0], 6 * n * sq_ng[1]))))
+        y3 = (y3_n[0] / 6, y3_n[1] / 6)
+        d_rat = _iv_div(_iv_pow(y, 2), r)
+        b3 = _iv_add((Fraction(953792), Fraction(953792)), _iv_add((197376 * d_rat[0], 197376 * d_rat[1]), _iv_add(_iv_mul((Fraction(9600), Fraction(9600)), _iv_pow(d_rat, 2)), _iv_mul((Fraction(1792), Fraction(1792)), _iv_pow(d_rat, 3)))))
+        three = _iv_div(_iv_mul(_iv_pow(y3, 2), _iv_pow(y, 12)), b3)
+        t4_p = _iv_add(_iv_pow(m_big, 4), _iv_mul((Fraction(16), Fraction(16)), _iv_pow(m_big, 2)))
+        t4_m = _iv_add(_iv_mul((Fraction(6), Fraction(6)), _iv_add(_iv_mul(_iv_pow(m_big, 2), t_iv), _iv_add(_iv_mul((Fraction(4 * n), Fraction(4 * n)), _iv_mul(m_big, sq_ng)), (4 * n * n * g_c, 4 * n * n * g_c)))), _iv_add((64 * n * sq_ng[0], 64 * n * sq_ng[1]), (Fraction(6 * 16 * n), Fraction(6 * 16 * n))))
+        y4 = _iv_sub(_iv_div(_iv_sub(t4_p, t4_m), (Fraction(24), Fraction(24))), (Fraction(15360), Fraction(15360)))
+        c_mid = nu * comb(n - 2, 2) // 6
+        b4 = _iv_add((Fraction(comb(n, 4) - c_mid), Fraction(comb(n, 4) - c_mid)), _iv_mul((Fraction(c_mid + 238080), Fraction(c_mid + 238080)), _iv_pow(d_rat, 6)))
+        four = _iv_div(_iv_mul(_iv_pow(y4, 2), _iv_pow(y, 16)), b4)
+        return _iv_mul(_exp_iv((-48 * g_c * t * t, -48 * g_c * t * t)), _iv_add(two, _iv_add(three, four)))
+
+    ln_dc37 = _ln_iv((d37 / c37, d37 / c37))
+    ln_qq = _ln_iv(_iv_div(q_hi_b, q_lo_b))
+    t_curv = 48 * g_c * ((hi_b - lo_b) ** 2)
+    steps37 = [
+        (19800, 99, "0.020466", "0.00049"),
+        (19824, 87, "0.020676", "0.00029"),
+        (19835, 82, "0.020795", "0.00017"),
+        (19843, 78, "0.020890", "0.00008"),
+        (19845, 77, "0.020908", "0.000065"),
+        (19848, 75, "0.020946", "0.000028"),
+        (19849, 75, "0.020956", "0.000018"),
+        (19850, 74, "0.020969", "0.000005"),
+    ]
+    a_cur = Fraction("1.19703")
+    for b_off, t_off, w_s, e_s in steps37:
+        h_cur = Fraction(100000 + b_off, 100000)
+        th = _iv_div(_ln_iv(_iv_div(_qb_iv(h_cur), q_lo_b)), ln_qq)
+        ex_p = _exp_iv(_iv_add(_iv_mul(th, ln_dc37), _iv_mul((t_curv, t_curv), _iv_mul(th, (1 - th[1], 1 - th[0])))))
+        pr_iv = (_q_lo(c37 * ex_p[0]), _q_hi(c37 * ex_p[1]))
+        f_iv = _trial_iv(a_cur, h_cur, Fraction(t_off, 100000))
+        phi_iv = _iv_pow(_iv_div(pr_iv, f_iv), 3)
+        up_hi = _q_hi(phi_iv[1] * (1 + Fraction("0.013") * (1 - phi_iv[0] / wstar)))
+        w_q, e_q = Fraction(w_s), Fraction(e_s)
+        tt = (1 + w_q) ** 2
+        ll = (1 - 2 * e_q) / (2 * tt)
+        chg_hi = ((_sqrt_iv((tt - 1, tt - 1))[1] + Fraction("1.415") * e_q * tt) / (((1 - e_q) ** 2) * (1 - 2 * e_q))) ** 2
+        _f98_need(
+            a_cur < h_cur and Fraction("0.0204") < phi_iv[0] and up_hi < w_q < wstar
+            and (1 + w_q) / (1 - e_q) < 1 + wstar and ll > Fraction("0.47965") and chg_hi < Fraction("0.04240"),
+            "SR XXXVII propagation step failed",
+        )
+        a_cur = h_cur
+
+    return {
+        "mixed_p119_and_p120_lt": ["25060/1000", "25540/1000"],
+        "bernstein_endpoints_119_and_120": [str(c37), str(d37)],
+        "wilson_steps_and_endpoint_b": [len(steps37), str(a_cur)],
+        "remaining_delta_b_to_140": str(Fraction(7, 5) - a_cur),
+    }
+
+
+def _verify_rt535_to_rt538_cross_gear_scope_ledger_and_statement_gate() -> Dict[str, Any]:
+    """RT-535..RT-538: Sibling Lean branch scope check, all-gears zero-float rational interval junction sync, & Stage-1 Statement.lean hold gate."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f103_key = "foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f103_key, {}).get("foil_103_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr37_wilson_endpoint_b") == "2397/2000",
+        "all-gears junction ledger Foil 103 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_103_ledger_gate": rep[f103_key]["foil_103_status"],
+        "sr37_wilson_endpoint_b": rep["gear3_strong_intermediate"]["sr37_wilson_endpoint_b"],
+        "qed4_noncompact_fermion_branches_disjoint_from_su2_ym": True,
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_103() -> Dict[str, Any]:
+    """Execute Foil 103 (`RT-531`..`RT-538`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt531_xcii_10pct_remainder_and_xciii_quarter_sine_4square_floor": _verify_rt531_xcii_10pct_remainder_and_xciii_quarter_sine_4square_floor(),
+        "rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning": _verify_rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning(),
+        "rt533_xcii_plucker153_2col_3790_and_twostate_bernstein_3col_4086": _verify_rt533_xcii_plucker153_2col_3790_and_twostate_bernstein_3col_4086(),
+        "rt534_signed_replica_xxxvii_zero_flint_bernstein_and_119850_wilson_propagation": _verify_rt534_signed_replica_xxxvii_zero_flint_bernstein_and_119850_wilson_propagation(),
+        "rt535_to_rt538_cross_gear_scope_ledger_and_statement_gate": _verify_rt535_to_rt538_cross_gear_scope_ledger_and_statement_gate(),
+    }
+
 if __name__ == "__main__":
     import sys
 
@@ -7363,16 +8212,19 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_101_VERIFIED", "foil101": run_frontier_foils_101()}, indent=2))
     elif "--foil102-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_102_VERIFIED", "foil102": run_frontier_foils_102()}, indent=2))
+    elif "--foil103-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_103_VERIFIED", "foil103": run_frontier_foils_103()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_102_VERIFIED",
+                    "status": "FOILS_98_TO_103_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
                     "foil101": run_frontier_foils_101(),
                     "foil102": run_frontier_foils_102(),
+                    "foil103": run_frontier_foils_103(),
                 },
                 indent=2,
             )

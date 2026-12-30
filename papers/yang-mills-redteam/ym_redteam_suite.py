@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-102 (`RT-1`..`RT-530`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-103 (`RT-1`..`RT-538`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -373,13 +373,7 @@ def u1_mean_site_deficit_4d(theta: np.ndarray) -> float:
 
 
 def run_foil1_4d_u1(seed: int = 20261226) -> Dict[str, object]:
-    """
-    Foil 1 (4D U(1)):
-      - Exact 4D free Maxwell doubling defect A_L^{(4)} on L x (4L)^3 (L = 16).
-      - Compact 4D U(1) at beta = 1.25 in [1.04, beta_*] (Coulomb massless photon phase):
-        verifies neutral photon propagation alongside positive charged conditional dephasing
-        and NEGATIVE Wilson-flow step shift Delta b_GF^{U(1)}(0.15 -> 0.60) < 0 (IR screening).
-    """
+    """Foil 1: 4D U(1) Maxwell doubling defect and Coulomb-phase negative Wilson-flow step shift."""
     rng = np.random.default_rng(seed)
     L, M = 16, 64
     k1 = np.arange(M)
@@ -458,14 +452,7 @@ def run_foil1_4d_u1(seed: int = 20261226) -> Dict[str, object]:
 # ===
 
 def run_foil2_5d_su2(seed: int = 20261227) -> Dict[str, object]:
-    """
-    Foil 2 (5D SU(2) on magnetic-twist 4^5 above beta_c^{5D} ~ 1.642):
-      - Exact 5D 2:1 tree softening ratio on 4^5 -> 2^5: 80801 / 77072 = 1.048383 > 1.
-      - Evaluates two consecutive flow steps t = 0.10 -> 0.40 -> 0.80 at beta = 2.40:
-        shows UV transient step1 = b_GF(0.10) - b_GF(0.40) > 0 followed by IR reversal
-        step2 = b_GF(0.40) - b_GF(0.80) < 0 (and dimensionless effective coupling
-        g_{eff,5D}^2(l) = 4 / (l * b_GF(l^2/8)) strictly decreasing toward 0!).
-    """
+    """Foil 2: 5D SU(2) magnetic-twist 4^5 UV transient vs IR-free reversal above beta_c^{5D}."""
     rng = np.random.default_rng(seed)
     tree_ratio_5d_exact = 80801.0 / 77072.0
     shape_5d = (4, 4, 4, 4, 4)
@@ -516,13 +503,7 @@ def run_foil2_5d_su2(seed: int = 20261227) -> Dict[str, object]:
 # ===
 
 def run_foil3_toron_and_block_bc(seed: int = 20261228) -> Dict[str, object]:
-    """
-    Foil 3 (Toron Moduli & Smooth Pi-Flux Boundary Block Sensitivity):
-      1. Femtoworld SU(2) spatial spin-Hessian resolvent collapse: lambda_1(L_{M'})/beta <= 16/(M*beta).
-      2. Smooth harmonic pi-flux boundary A_1^{bc}(x_0) = (pi / B^2) * x_0 * sigma_3 on partial([0,B]^4)
-         (B = 4, strictly interior 2x2 Wilson loop at [1,3]^2 x {(2,2)}) across beta in [1.04, 16.0]:
-         proves worst-case boundary TV influence grows monotonically toward 1 whenever B <= xi(beta).
-    """
+    """Foil 3: Femtoworld toron resolvent collapse and B=4^4 smooth pi-flux boundary TV scan."""
     M_tor, beta_femto = 4, 40000.0
     resolvent_over_beta_femto = 16.0 / (M_tor * beta_femto)
 
@@ -615,14 +596,7 @@ def run_foil3_toron_and_block_bc(seed: int = 20261228) -> Dict[str, object]:
 # ===
 
 def run_foil4_s3_double_well_and_q8() -> Dict[str, object]:
-    """
-    Foil 4 (Continuous S^3 Double-Well & Discrete Q_8 Gauge Orbit Tunneling):
-      1. Continuous S^3 double-well (c = 4.0 > 2): equatorial Kramers spin-Laplacian bound
-         ~ beta^{3/2} exp(-4*beta) << discrete Markov jump gap >= ln(1 + exp(-2*beta)).
-      2. Exact 512x512 transfer matrix of Q_8 subset SU(2) on the 3-link theta-graph:
-         unprojected non-singlet gauge-complement ratio nu_max(H_phys^perp) / lambda_0 -> 1
-         exponentially (0.162793 -> 0.892789 -> 0.999247 -> 0.999963 across beta = 0.5..4.0).
-    """
+    """Foil 4: Continuous S^3 double-well Kramers barrier and 512x512 Q_8 gauge-orbit tunneling."""
     c_dw = 4.0
     s3_rows = []
     for beta in [1.0, 3.0, 5.0]:
@@ -17987,8 +17961,9 @@ def _load_frontier_foils4():
             run_frontier_foils_100 as _f100,
             run_frontier_foils_101 as _f101,
             run_frontier_foils_102 as _f102,
+            run_frontier_foils_103 as _f103,
         )
-        return _f98, _f99, _f100, _f101, _f102
+        return _f98, _f99, _f100, _f101, _f102, _f103
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17996,10 +17971,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19749,8 +19724,23 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 102 suite assertion failed")
 
+    foil103 = run_frontier_foils_103()
+    if not (
+        foil103["rt531_xcii_10pct_remainder_and_xciii_quarter_sine_4square_floor"]["xciii_s_max_d_max_c_max"] == ["1/4", "9/10", "83/25"]
+        and foil103["rt531_xcii_10pct_remainder_and_xciii_quarter_sine_4square_floor"]["xcii_e_over_cr_v_and_c_gt"] == ["112857/100000", "110364/100000"]
+        and foil103["rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning"]["optimal_mu_and_div_cap"] == ["10/9", "17/324"]
+        and foil103["rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning"]["upgraded_sqrtW_over_B_and_theta_gt"] == ["1/14", "79/1250"]
+        and foil103["rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning"]["fan_pinning_8_9_10_m4"][2] == "2543403319/10000000000"
+        and foil103["rt532_pass18_and_xciii_mu10_9_hinge_10fan_and_5layer_slab_pinning"]["pentalayer_5slab_outer_m4_and_hexalayer_obs"][0] == "46590993301/1000000000000"
+        and foil103["rt533_xcii_plucker153_2col_3790_and_twostate_bernstein_3col_4086"]["allamp_2col_c0_margins_v_and_c"] == ["473757/1250000", "300537/1250000"]
+        and foil103["rt533_xcii_plucker153_2col_3790_and_twostate_bernstein_3col_4086"]["threecol_chiral_msin_and_mchord_gt"] == ["2/5", "4086/10000"]
+        and foil103["rt534_signed_replica_xxxvii_zero_flint_bernstein_and_119850_wilson_propagation"]["wilson_steps_and_endpoint_b"] == [8, "2397/2000"]
+        and foil103["rt535_to_rt538_cross_gear_scope_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 103 suite assertion failed")
+
     return {
-        "status": "ALL_102_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_103_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19854,12 +19844,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86_audit": foil100,
         "foil101_lxxxiv_4fifths_sine_allsubgroup_153plucker_homogeneous_surface_sr35_maxwell_and_sec87_audit": foil101,
         "foil102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88_audit": foil102,
+        "foil103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850_audit": foil103,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil102-only" in sys.argv[1:]:
+    if "--foil103-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_103_VERIFIED", "foil103": run_frontier_foils_103()}, indent=2))
+    elif "--foil102-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_102_VERIFIED", "foil102": run_frontier_foils_102()}, indent=2))
     elif "--foil101-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_101_VERIFIED", "foil101": run_frontier_foils_101()}, indent=2))
