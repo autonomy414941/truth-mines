@@ -4,6 +4,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
 
 set_option autoImplicit false
 
@@ -22,76 +23,13 @@ open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial Matrix
 open TruthMines.Core
 
-namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
 
-private lemma multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ x ∈ s.toFinset, f x := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    obtain ⟨ha_not, ht_nodup⟩ := Multiset.nodup_cons.mp hs
-    have ha_not_fin : a ∉ t.toFinset := by simpa using ha_not
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
-      Finset.prod_insert ha_not_fin, ih ht_nodup]
+namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
 
 private lemma charZero_of_ringHom {K L : Type*} [Field K] [CharZero K] [Field L] (φ : K →+* L) :
     CharZero L :=
   ⟨fun _ _ h => Nat.cast_injective (R := K) (φ.injective (by simpa only [map_natCast] using h))⟩
-
-private lemma multiset_erase_toFinset_of_nodup {α : Type*} [DecidableEq α]
-    {s : Multiset α} (hs : s.Nodup) (a : α) :
-    (s.erase a).toFinset = s.toFinset.erase a := by
-  ext x
-  simp only [Multiset.mem_toFinset, Finset.mem_erase]
-  by_cases hxa : x = a
-  · subst hxa
-    have hcnt : Multiset.count x (s.erase x) = 0 := by
-      have hle : Multiset.count x s ≤ 1 := Multiset.nodup_iff_count_le_one.mp hs x
-      rw [Multiset.count_erase_self]
-      omega
-    simp [Multiset.count_eq_zero.mp hcnt]
-  · simp [hxa, Multiset.mem_erase_of_ne hxa]
-
-private lemma prod_root_diffs_eq_sign_mul_discr
-    {K L : Type*} [Field K] [Field L] [Algebra K L]
-    {P : K[X]} (hmon : P.Monic) (hsep : P.Separable) (hdeg1 : 1 ≤ P.natDegree)
-    (hsp : (P.map (algebraMap K L)).Splits) :
-    let φ := algebraMap K L
-    let P_L := P.map φ
-    let R := P_L.roots.toFinset
-    let m := P.natDegree
-    (∏ α ∈ R, ∏ β ∈ R.erase α, (α - β)) =
-      (-1 : L) ^ (m * (m - 1) / 2) * φ P.discr := by
-  intro φ P_L R m
-  have hdeg_pos : 0 < P.degree := Polynomial.natDegree_pos_iff_degree_pos.mp hdeg1
-  have hres_K := Polynomial.resultant_deriv hdeg_pos
-  change Polynomial.resultant P P.derivative m (m - 1) =
-    (-1 : K) ^ (m * (m - 1) / 2) * P.leadingCoeff * P.discr at hres_K
-  rw [hmon.leadingCoeff, mul_one] at hres_K
-  have hmap_res :
-      Polynomial.resultant P_L P_L.derivative m (m - 1) =
-        (-1 : L) ^ (m * (m - 1) / 2) * φ P.discr := by
-    have hderiv_map : P_L.derivative = P.derivative.map φ := Polynomial.derivative_map P φ
-    dsimp only [P_L] at hderiv_map ⊢
-    rw [hderiv_map, Polynomial.resultant_map_map, hres_K, map_mul, map_pow, map_neg, map_one]
-  have hm_L : P_L.natDegree = m := P.natDegree_map_eq_of_injective φ.injective
-  have hmon_L : P_L.Monic := hmon.map φ
-  have hnodup : P_L.roots.Nodup := Polynomial.nodup_roots hsep.map
-  have hderiv_deg : P_L.derivative.natDegree ≤ m - 1 := by
-    have h := Polynomial.natDegree_derivative_le P_L
-    omega
-  have hres_L := Polynomial.resultant_eq_prod_eval P_L P_L.derivative (m - 1) hderiv_deg hsp
-  rw [hm_L, hmon_L.leadingCoeff, one_pow, one_mul,
-    multiset_map_prod_of_nodup hnodup] at hres_L
-  have hinner :
-      (∏ α ∈ R, P_L.derivative.eval α) = ∏ α ∈ R, ∏ β ∈ R.erase α, (α - β) := by
-    refine Finset.prod_congr rfl fun α hα => ?_
-    have hα_mem : α ∈ P_L.roots := Multiset.mem_toFinset.mp hα
-    rw [hsp.eval_root_derivative hmon_L hα_mem,
-      multiset_map_prod_of_nodup (hnodup.erase α),
-      multiset_erase_toFinset_of_nodup hnodup α]
-  rw [← hinner, ← hres_L, hmap_res]
 
 private lemma separable_X_pow_add_C {F : Type*} [Field F] [CharZero F]
     {n : ℕ} (hn : 1 ≤ n) {c : F} (hc : c ≠ 0) :
@@ -501,16 +439,6 @@ lemma binaryFormDiscr_eq_discr {R : Type*} [CommRing R] {n : ℕ} {f : R[X]}
     split_ifs <;> rfl
   rw [hmat]
 
-private lemma multiset_prod_map_eq_finset_prod {M α : Type*} [CommMonoid M] [DecidableEq α]
-    {s : Multiset α} (hs : s.Nodup) (g : α → M) :
-    (s.map g).prod = ∏ x ∈ s.toFinset, g x := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    obtain ⟨ha_not, ht_nd⟩ := Multiset.nodup_cons.mp hs
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
-      Finset.prod_insert (Multiset.mem_toFinset.not.mpr ha_not), ih ht_nd]
-
 private lemma separable_C_mul_iff {F : Type*} [Field F] {c : F} (hc : c ≠ 0) (p : F[X]) :
     (C c * p).Separable ↔ p.Separable := by
   unfold Polynomial.Separable
@@ -749,7 +677,7 @@ private lemma binaryFormDiscr_act_of_open {K : Type*} [Field K] [CharZero K]
     have h1 := hsp_mon.eq_prod_roots_of_monic hmon_L
     have h2 : ((f_mon.map φ).roots.map fun a => X - C a).prod = ∏ α ∈ R, (X - C α) := by
       rw [← hroots_mon]
-      exact multiset_prod_map_eq_finset_prod hnodup_mon _
+      exact multiset_map_prod_eq_finset_prod hnodup_mon _
     rw [h2] at h1
     have hf_eq : f = C (f.coeff n) * f_mon := by
       dsimp only [f_mon]
@@ -1725,7 +1653,7 @@ private lemma finitePlace_Δ_le_one_of_top_ne_zero_and_splits
     have h1 := hsp_mon.eq_prod_roots_of_monic (hF_mon.map φ)
     have h2 : ((F_mon.map φ).roots.map fun a => X - C a).prod = ∏ θ ∈ R, (X - C θ) := by
       rw [← hr_mon]
-      exact multiset_prod_map_eq_finset_prod hnd_mon _
+      exact multiset_map_prod_eq_finset_prod hnd_mon _
     rw [h2] at h1
     have hFeq : F = C (F.coeff n) * F_mon := by
       dsimp only [F_mon]
@@ -1977,7 +1905,7 @@ private lemma finitePlace_Δ_le_one_of_top_ne_zero_and_splits
           (((F_mon.map φ).roots.erase θ).map fun a => θ - a).prod =
             ∏ β ∈ R.erase θ, (θ - β) := by
         rw [← her_eq]
-        exact multiset_prod_map_eq_finset_prod (hnd_mon.erase θ) _
+        exact multiset_map_prod_eq_finset_prod (hnd_mon.erase θ) _
       rw [hprod_er] at hev_mon
       have hFeq : F.map φ = C (φ (F.coeff n)) * F_mon.map φ := by
         have h1 : F = C (F.coeff n) * F_mon := by

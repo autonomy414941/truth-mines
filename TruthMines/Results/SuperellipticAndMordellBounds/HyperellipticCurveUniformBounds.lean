@@ -58,6 +58,7 @@ open scoped Classical BigOperators NumberField Polynomial nonZeroDivisors
 open NumberField Polynomial
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 universe u
