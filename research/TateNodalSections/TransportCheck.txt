@@ -1,0 +1,7 @@
+split p=13  sign=+1  parameters=6  (t^6,open K3 count,character trace divided by p)= [(12, 123, 1)]
+split p=19  sign=-1  parameters=12  (t^6,open K3 count,character trace divided by p)= [(7, 275, 15), (11, 306, -16)]
+split p=31  sign=-1  parameters=24  (t^6,open K3 count,character trace divided by p)= [(2, 911, -69), (4, 846, -4), (8, 875, -33), (16, 846, -4)]
+split p=37  sign=+1  parameters=30  (t^6,open K3 count,character trace divided by p)= [(10, 1190, -36), (11, 1238, 12), (26, 1193, -33), (27, 1310, 84), (36, 1251, 25)]
+split p=43  sign=-1  parameters=36  (t^6,open K3 count,character trace divided by p)= [(4, 1698, -16), (11, 1643, 39), (16, 1739, -57), (21, 1698, -16), (35, 1617, 65), (41, 1643, 39)]
+inert 5 parameter 2 rank-five pass open weighted (195, 0) boundary (Fraction(105, 1), Fraction(0, 1)) tr(F^2 on U) 12/25 moving pair sum -13/25
+F_5 example passed. No torsion in the moving pair since -13/25 is nonintegral.
