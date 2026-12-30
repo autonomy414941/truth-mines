@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticAveragedZeroMode4
 public import TruthMines.Results.GL4BeyondEndoscopy.MellinKernelDecay4
 public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # The exact analytic arithmetic and Gamma factors at the dual central pole
 
@@ -18,10 +19,11 @@ set_option autoImplicit false
 
 open Filter Set
 open scoped Classical BigOperators Topology
-open TruthMines.Results.HigherRankBeyondEndoscopy
 open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 theorem qBinom_one_choose4 (e m : ℕ) :
     qBinom e m 1=(Nat.choose (e+m) m:ℂ) := by
@@ -80,7 +82,7 @@ theorem zeroFreqRegZero4_differentiableAt (p k : ℕ) (hp : p.Prime) :
     differentiable_zetaMulSubOne.differentiableAt.comp (0:ℂ) (by fun_prop)
   have hQ : DifferentiableAt ℂ (fun s : ℂ=>qBinom k 3 ((p:ℂ)^(-s))) 0 := by
     simp_rw [←eval_qBinomPoly]
-    apply (qBinomPoly k 3).differentiable.differentiableAt.comp 0
+    apply (qBinomPoly ℂ k 3).differentiable.differentiableAt.comp 0
     exact differentiableAt_id.neg.const_cpow (Or.inl (Nat.cast_ne_zero.mpr hp.ne_zero))
   exact ((((h₁.mul h₂).mul h₃).div ((hd₁.mul hd₂).mul hd₃)
     (by simp [zetaMulSubOne_one])).const_mul 6).mul hQ

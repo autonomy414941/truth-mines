@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.Cobham.Adelic
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Independence after removing small coordinates
@@ -18,6 +19,8 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.Cobham
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open Core.NumberTheory Arith Filter Real
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)

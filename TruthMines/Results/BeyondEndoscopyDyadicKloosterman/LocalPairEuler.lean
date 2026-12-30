@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.LocalKloostermanEstimates
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.LocalKloostermanGrouping
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeEulerProduct
 import Mathlib.Data.Nat.Pairing
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
@@ -15,7 +15,7 @@ higher even-index masses use the simple-root support of the literal sum. -/
 
 open NumberField IsDedekindDomain IsLocalRing IsDiscreteValuationRing
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

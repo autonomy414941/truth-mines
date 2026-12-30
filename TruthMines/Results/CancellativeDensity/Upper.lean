@@ -19,9 +19,10 @@ noncomputable section
 namespace TruthMines.Cancellative.Density
 
 open Finset Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 
-variable {I : Type*} [DecidableEq I] {F G : Family I} {s : Finset I} {w x y : I → ℝ}
+variable {I : Type*} [DecidableEq I] {F G : Finset (Finset I)} {s : Finset I} {w x y : I → ℝ}
 variable {n k : ℕ}
 
 private theorem layer (hf : F ⊆ s.powerset) (hk : ∀ a ∈ F, a.card = k) (p : ℝ) :

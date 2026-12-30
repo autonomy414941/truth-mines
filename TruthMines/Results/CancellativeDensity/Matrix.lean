@@ -1,6 +1,11 @@
 module
 
-public import TruthMines.Results.CancellativeRegion.Slices
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Two systems of weights on a rectangle
@@ -17,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.Cancellative.Density
 
-open Finset Filter Real
+open Finset Real
 open scoped Classical
 
 private theorem point {p r s m n : ℝ} (hm : 0 ≤ m) (hn : 0 ≤ n) (hr : 0 ≤ r)

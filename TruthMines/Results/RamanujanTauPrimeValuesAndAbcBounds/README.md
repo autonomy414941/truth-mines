@@ -14,7 +14,7 @@ by David Kurniadi Angdinata, Evan Chen, Seewoo Lee, Ken Ono, Jujian Zhang, and 1
    (`JacobiCubeAndTauOddSquareParity.lean`):
    Rather than axiomatizing `Odd (τ(n)) ↔ n is an odd square`, we define `ramanujanTau` directly
    from the finite `q`-product truncations of `q ∏_{m ≥ 1} (1 - q^m)^{24}` in `ℤ[X]`, prove
-   Cauchy's `q`-binomial theorem (`cauchy_qBinom_prod`), the finite Jacobi triple product
+   Cauchy's `q`-binomial theorem (`cauchy_qBinom_prod`) using the shared integer-coefficient specialization of `Core.Combinatorics.GaussianBinomial`, the finite Jacobi triple product
    (`finite_jacobi_triple_prod`), and Jacobi's triangular cube congruence
    `X^N ∣ (∏_{m=1}^N (1 - X^m)^3 - ∑_{j=0}^{N-1} (-1)^j (2j + 1) X^{j(j+1)/2})`
    (`jacobi_cube_mod_X_pow`) by integral-domain `q`-factorial cancellation, and deduce

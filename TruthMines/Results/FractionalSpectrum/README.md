@@ -73,7 +73,7 @@ The proof bounds three entrywise reweightings, with $1\le u\le2\beta$.
   with diagonal one, value $u$ on $F$ and operator norm at most
   $R(\beta u)$. To handle equal site words it uses a partition into
   $w$ cliques from a [round-robin schedule](Rounds.lean). The
-  matrix comparisons tensorize by [Matrices.lean](Matrices.lean).
+  matrix comparisons tensorize via the shared [PSD product bounds](../../Core/LinearAlgebra/Matrix/PSDProducts.lean); the [pentagon kernels](../../Core/Combinatorics/PentagonKernel.lean) use Mathlib’s actual five-cycle and its adjacency matrix.
 * [Boxes.lean](Boxes.lean) compares $K_z/R(z)$ in positive semidefinite
   order to its value at $1/2$. At that endpoint a row of $K_{1/2}$
   averages the indicators of independent pairs. Preimages of products

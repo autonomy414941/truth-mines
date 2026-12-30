@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.IndependentBases.FiniteBounds
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # The common-divisor inequality
@@ -17,10 +19,14 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 namespace Grid
 

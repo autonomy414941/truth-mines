@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Derivative
 public import TruthMines.Results.StrictCircle.Tuning
 public import TruthMines.Results.StrictCircle.Lower
@@ -18,7 +19,7 @@ derivative grows by induction on the remaining coordinates. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 variable {n k : ℕ} {r c : ℝ} {s t : Finset (Vec (n+1))}

@@ -2,11 +2,13 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.Statement
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
+import TruthMines.Core.NumberTheory.Arith.Artin.DedekindNonvanishing
+public import TruthMines.Core.NumberTheory.Arith.Place.IdealExponents
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Meromorphic.NormalForm
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! Meromorphic continuation of the evaluated series, using the actual
 Dedekind-zeta continuation and class number residue. The finite factors
@@ -16,9 +18,10 @@ are entire geometric polynomials, including at their removable zeros. -/
 open Filter NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical Topology
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -138,7 +141,7 @@ theorem continuation_den_ne_zero {g : ℂ→ℂ} (hg : IsContinuation K g)
     {z : ℂ} (hz : 0 < z.re) : g (z+1) ≠ 0 := by
   have hs : 1 < (z+1).re := by simp; linarith
   rw [hg.eqOn _ hs,add_sub_cancel_right]
-  exact mul_ne_zero (fun e=>by norm_num [e] at hz) (dedekindZeta_ne_zero_right hs)
+  exact mul_ne_zero (fun e=>by norm_num [e] at hz) (TruthMines.Core.NumberTheory.Artin.Dedekind.dedekindZeta_ne_zero_right hs)
 
 theorem bePoleRemoved_num_analytic (c : 𝓞 K) {g : ℂ→ℂ}
     (hg : IsContinuation K g) (z : ℂ) :
@@ -188,7 +191,7 @@ theorem beContinuation_closed {c : 𝓞 K} (hc : c ≠ 0) {g : ℂ→ℂ}
   rw [show 2*z-1=2*(z-1/2) by ring]
   generalize hw : (z-1/2:ℂ)=w
   have hw0 : w≠0 := hw ▸ hz1
-  field_simp [hz0,hw0,dedekindZeta_ne_zero_right h2]
+  field_simp [hz0,hw0,TruthMines.Core.NumberTheory.Artin.Dedekind.dedekindZeta_ne_zero_right h2]
 
 theorem bePoleRemoved_residue {c : 𝓞 K} (hc : c ≠ 0) {g : ℂ→ℂ}
     (hg : IsContinuation K g) :
@@ -198,7 +201,7 @@ theorem bePoleRemoved_residue {c : 𝓞 K} (hc : c ≠ 0) {g : ℂ→ℂ}
   have e3 : 1 < ((3:ℂ)/2).re := by norm_num
   unfold bePoleRemoved beKloostermanResidue
   rw [e1,e2,continuation_at_one hg,hg.eqOn _ e3,determinantGeomProduct_eq_ratio hc (by norm_num)]
-  field_simp [dedekindZeta_ne_zero_right e3]
+  field_simp [TruthMines.Core.NumberTheory.Artin.Dedekind.dedekindZeta_ne_zero_right e3]
   ring
 
 theorem beContinuation_residue {c : 𝓞 K} (hc : c ≠ 0) {g : ℂ→ℂ}

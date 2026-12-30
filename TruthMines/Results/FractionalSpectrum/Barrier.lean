@@ -13,6 +13,7 @@ the ratio of input to output multiplicities is exponentially small. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 open TruthMines.Results.GraphSpectrum

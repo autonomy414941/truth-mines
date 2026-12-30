@@ -14,6 +14,7 @@ orient the pairs toward the common token, when one is forced. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d n a b : ℕ}

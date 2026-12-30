@@ -24,7 +24,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.Spherical
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.WeilQuotient
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.CartanBasis
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.Satake
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.Combinatorics.GaussianBinomial
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 
 /-!
 # Problem Vocabulary for $\mathrm{GL}_4(\mathbb{Q})$ Beyond Endoscopy Trace Isolation
@@ -41,6 +42,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
+open TruthMines.Core.Combinatorics.GaussianBinomial
+
 open Filter Matrix MeasureTheory MeasureTheory.Measure NumberField Polynomial Set
 open scoped BigOperators Classical ENNReal Matrix Matrix.Norms.Operator Polynomial Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
@@ -50,7 +53,6 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
-open TruthMines.Results.HigherRankBeyondEndoscopy
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 noncomputable section

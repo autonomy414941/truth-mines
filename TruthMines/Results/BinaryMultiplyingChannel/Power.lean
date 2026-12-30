@@ -41,7 +41,7 @@ theorem logCount_block (x : Ω → X) (w : Word Ω k) :
 
 theorem avg_blocks [Nonempty Ω] (f : Ω → ℝ) (k : ℕ) :
     avg (fun w : Word Ω k ↦ ∑ i, f (w i)) = k * avg f := by
-  rw [avg_sum _ (fun i (w : Word Ω k) ↦ f (w i))]
+  rw [Finset.expect_sum_comm _ _ (fun (w : Word Ω k) i ↦ f (w i))]
   simp [avg_eval, nsmul_eq_mul]
 
 theorem avg_logCount_block [Nonempty Ω] (x : Ω → X) (k : ℕ) :

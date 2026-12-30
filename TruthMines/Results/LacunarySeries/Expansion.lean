@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Piece
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Algebra of finite expansions of increasing precision
@@ -16,6 +17,8 @@ in the cost. The symbols keep track of the labels in each product.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

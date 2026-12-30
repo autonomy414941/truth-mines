@@ -2,6 +2,8 @@
 
 The Results entry points in `TruthMines.Results.LacunarySeries` are [Statement.lean](Statement.lean) and [Solution.lean](Solution.lean).
 
+The proof uses the shared [marked-place height estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/MarkedHeights.lean), [single-place linear-form estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Projective/SinglePlaceForms.lean), and [escaping germ coordinates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/GermCoordinates.lean).
+
 A complementary [relation ideal theorem](RELATIONS.md) treats finite-alphabet
 values with arbitrary overlaps and common powers of the points.
 A [realization theorem](Realization/README.md) prescribes nonlinear

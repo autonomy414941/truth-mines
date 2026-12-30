@@ -34,7 +34,7 @@ theorem H.uniform {j : R → J} (hj : Function.Injective j) : H j = log (mass R)
     funext w
     rw [logCount,count_inj hj]
     norm_num
-  simp [H,he,avg]
+  simp [H,he]
 
 theorem H.same {j : R → J} {i : R → I} (h : ∀ a b, i a = i b ↔ j a = j b) :
     H i = H j := by rw [H,H,logCount_equiv h]

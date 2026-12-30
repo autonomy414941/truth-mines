@@ -2,6 +2,8 @@
 
 The Results entry points in `TruthMines.Results.Cobham` are [Statement.lean](Statement.lean) and [Solution.lean](Solution.lean).
 
+The shared [escaping germ coordinates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/GermCoordinates.lean) and [single-place linear-form estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Projective/SinglePlaceForms.lean) supply the general avoidance and adelic gain arguments.
+
 Let $\sigma$ be a substitution on a finite alphabet, $a$ a starting
 letter and $d$ an infinite sequence of nonnegative integers. Suppose
 every $\sigma^k(a)$, after a fixed letter coding, is a prefix of $d$.
@@ -144,8 +146,8 @@ $q=\sum f(b_k)p_k$ tends to a nonzero limit.
    scale, while the triangle inequality bounds the right side by
    $r+n$. One witness per failure suffices since the index sets are
    finite.
-3. Restriction to a column basis costs at most a [factor $D$](RelativeRank.lean)
-   in rank. A [minimum-weight basis](RowSelection.lean) of the
+3. Restriction to a column basis costs at most a [factor $D$](../../Core/LinearAlgebra/GreedyBasis/Threshold.lean)
+   in rank. A [minimum-weight basis](../../Core/LinearAlgebra/GreedyBasis/Threshold.lean) of the
    combined rows simultaneously spans all rows up to each threshold
    using its elements up to that threshold. Comparing the counts
    at every threshold gives a saving of at least $l(w-3)n/D$

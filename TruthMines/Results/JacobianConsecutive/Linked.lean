@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianDegreeColumn.Spacing
+public import TruthMines.Core.Algebra.Polynomial.Wronskian
 
 
 /-!
@@ -47,7 +48,7 @@ theorem Ratio.raise {i j : ℕ} (e : Ratio i j B F G)
       (B * G * B^j * G^i)*(derivative_times_power F i) -
       (F * G * F^i * G^i)*(derivative_times_power B j) -
       (B * F * F^i * B^j)*(derivative_times_power G i)
-  obtain ⟨a,ha⟩ := JacobianConjecture.eq_C_mul_of_derivative_wronskian
+  obtain ⟨a,ha⟩ := TruthMines.Core.Algebra.Polynomial.Wronskian.eq_C_mul_of_derivative_wronskian
     (mul_ne_zero (pow_ne_zero j hb) (pow_ne_zero i hg)) hw
   refine ⟨a,?_,ha⟩
   intro h

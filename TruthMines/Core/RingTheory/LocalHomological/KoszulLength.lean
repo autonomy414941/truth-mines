@@ -188,6 +188,17 @@ theorem homologyMap_scalar (K : Cpx R) (i : ℤ) (a : R) :
   change ShortComplex.homologyMap (a • 𝟙 (K.sc i)) = _
   simp [ShortComplex.homologyMap_smul] <;> rfl
 
+/-- A zero scalar map on actual homology means that scalar belongs to
+the annihilator. This is the common final step for scalar null-homotopies. -/
+theorem scalar_mem_annihilator_of_homologyMap_eq_zero (K : Cpx R) (i : ℤ) (a : R)
+    (h : homologyMap (a • 𝟙 K) i = homologyMap (0 : K ⟶ K) i) :
+    a ∈ Module.annihilator R (K.homology i) := by
+  rw [homologyMap_scalar, homologyMap_zero] at h
+  apply Module.mem_annihilator.mpr
+  intro z
+  have hz := congrArg (fun f : K.homology i ⟶ _ => f.hom z) h
+  simpa [ModuleCat.hom_smul] using hz
+
 end ComplexTensor
 
 variable [IsLocalRing R] [IsNoetherianRing R]
@@ -203,6 +214,18 @@ namespace MaximalGenerators
 
 variable (G : MaximalGenerators R)
 
+omit [IsNoetherianRing R] in
+/-- The scalar wedge homotopies annihilate the actual Koszul homology. -/
+theorem complex_homology_annihilated (i : ℤ) :
+    maximalIdeal R ≤ Module.annihilator R (G.complex.obj.homology i) := by
+  rw [← G.generates, Ideal.span_le]
+  rintro _ ⟨j,rfl⟩
+  let v := Pi.basisFun R (Fin G.e) j
+  have e := (G.complexHomotopy v).homologyMap_eq i
+  rw [G.covector_basis j] at e
+  exact scalar_mem_annihilator_of_homologyMap_eq_zero _ i _ e
+
+omit [IsNoetherianRing R] in
 /-- All generators of the maximal ideal act trivially on the actual
 homology of the tensor totalization, by the tensor of the wedge homotopy. -/
 theorem tensor_homology_annihilated (W : FiniteComplex R) (i : ℤ) :
@@ -215,13 +238,8 @@ theorem tensor_homology_annihilated (W : FiniteComplex R) (i : ℤ) :
   have e := h.homologyMap_eq i
   change homologyMap (map (G.covector v • 𝟙 G.complex.obj) (𝟙 W.obj)) i =
     homologyMap (map (0 : G.complex.obj ⟶ G.complex.obj) (𝟙 W.obj)) i at e
-  rw [map_smul_id_left, map_zero_left, homologyMap_scalar, homologyMap_zero] at e
-  apply Module.mem_annihilator.mpr
-  intro z
-  have hv : G.covector v = G.x j := G.covector_basis j
-  rw [hv] at e
-  have ez := congrArg (fun f : (tensor G.complex.obj W.obj).homology i ⟶ _ => f.hom z) e
-  simpa [ModuleCat.hom_smul] using ez
+  rw [map_smul_id_left, map_zero_left, G.covector_basis j] at e
+  exact scalar_mem_annihilator_of_homologyMap_eq_zero _ i _ e
 
 /-- Koszul homology lengths are finite for every finite connective complex.
 The module is finite over R and annihilated by the maximal ideal, hence a

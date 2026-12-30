@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing IKFive TensorPull5
+open UnadaptedReslicing IKFive TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 variable {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
 

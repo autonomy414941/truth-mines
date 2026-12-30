@@ -106,4 +106,10 @@ theorem whiskerRight_zero_of_left {A B M : ModuleCat.{u} R} (f : A ⟶ B)
   apply (cancel_mono (β_ B M).hom).1
   rw [BraidedCategory.braiding_naturality_left, h, comp_zero, zero_comp]
 
+/-- The converse of right residue tensor vanishing, by the same native symmetry. -/
+theorem whiskerLeft_zero_of_right {A B M : ModuleCat.{u} R} (f : A ⟶ B)
+    (h : f ▷ M=0) : M ◁ f=0 := by
+  apply (cancel_mono (β_ M B).hom).1
+  rw [BraidedCategory.braiding_naturality_right, zero_comp, h, comp_zero]
+
 end TruthMines.Core.RingTheory.LocalHomological.ComplexTensor

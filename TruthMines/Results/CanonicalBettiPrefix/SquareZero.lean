@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.CanonicalBettiPrefix.RationalModule
 public import TruthMines.Results.CanonicalBettiPrefix.Series
+public import TruthMines.Core.RingTheory.LocalHomological.MaximalImage
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.Linarith
 
@@ -144,12 +145,7 @@ theorem square_canonical_rank_zero (e : ℕ) (he : 0<e) :
 its free term. -/
 theorem next_in_radical (X : FiniteMod A) (y : X.next.obj) :
     X.incl y ∈ maximalIdeal A • (⊤ : Submodule A X.free) := by
-  rw [← LinearMap.ker_tensorProductMk]
-  change (1:ResidueField A) ⊗ₜ[A] (X.incl y) = 0
-  have h := congrArg (fun f : (FiniteMod.residueTensor (R:=A)).obj X.next.obj ⟶
-      (FiniteMod.residueTensor (R:=A)).obj X.free => f ((1:ResidueField A) ⊗ₜ[A] y))
-      X.residueTensor_incl_zero
-  exact h
+  exact maximalImage_of_residueZero X.incl X.residueTensor_incl_zero y
 
 /-- The radical of a free module over the square-zero algebra is killed
 by the maximal ideal, hence so is every positive minimal syzygy. -/

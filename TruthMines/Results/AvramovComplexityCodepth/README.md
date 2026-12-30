@@ -19,6 +19,8 @@ characteristic, or a special finite free resolution is imposed.
 
 ## Proof organization
 
+The adopted proof now resides in the shared [Core local homological package](../../Core/RingTheory/LocalHomological/README.md), under `Codepth`. The original Statement and Solution retain their exact claim; the Solution invokes the general Core theorem. The accompanying paper describes its pinned historical formalization.
+
 The argument uses only real minimal free resolutions, the actual
 maximal-ideal Koszul complex, and the positive mean construction
 already proved in LocalBettiGrowth.

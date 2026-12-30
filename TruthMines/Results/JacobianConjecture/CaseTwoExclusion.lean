@@ -18,6 +18,7 @@ public import TruthMines.Results.JacobianConjecture.QuinticFieldArithmetic
 public import TruthMines.Results.JacobianConjecture.BelyiMacaulayCertificates
 public import TruthMines.Results.JacobianConjecture.AdjointNullstellensatzCertificates
 public import TruthMines.Results.JacobianConjecture.BelyiTopBand
+import TruthMines.Core.Algebra.Polynomial.Wronskian
 
 
 /-!
@@ -366,49 +367,15 @@ private theorem wronskian_eq_zero_imp_eq_zero {K : Type*} [Field K] [CharZero K]
     (hCs0 : Cs.coeff 0 ≠ 0) (hΔF0 : ΔF.coeff 0 = 0)
     (hW : Cs * Polynomial.derivative ΔF - ΔF * Polynomial.derivative Cs = 0) :
     ΔF = 0 := by
-  suffices hAll : ∀ k : ℕ, ΔF.coeff k = 0 by
-    refine Polynomial.ext fun k => ?_
-    rw [hAll k, Polynomial.coeff_zero]
-  intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
-      cases k with
-      | zero => exact hΔF0
-      | succ m =>
-          have hm := congrArg (fun p => p.coeff m) hW
-          rw [Polynomial.coeff_sub, Polynomial.coeff_zero] at hm
-          have hRight : (ΔF * Polynomial.derivative Cs).coeff m = 0 := by
-            rw [Polynomial.coeff_mul]
-            refine Finset.sum_eq_zero fun p hp => ?_
-            rw [Finset.mem_antidiagonal] at hp
-            rw [ih p.1 (by omega), zero_mul]
-          have hLeft :
-              (Cs * Polynomial.derivative ΔF).coeff m =
-                Cs.coeff 0 * (ΔF.coeff (m + 1) * ((m + 1 : ℕ) : K)) := by
-            rw [Polynomial.coeff_mul, Finset.sum_eq_single (0, m)]
-            · simp only [Polynomial.coeff_derivative]
-              push_cast
-              rfl
-            · intro p hp hne
-              rw [Finset.mem_antidiagonal] at hp
-              have hp2_lt : p.2 + 1 < m + 1 := by
-                have hp1_ne : p.1 ≠ 0 := by
-                  intro h0
-                  apply hne
-                  ext
-                  · exact h0
-                  · omega
-                omega
-              rw [Polynomial.coeff_derivative, ih (p.2 + 1) hp2_lt, zero_mul, mul_zero]
-            · intro hnot
-              exfalso
-              apply hnot
-              rw [Finset.mem_antidiagonal, zero_add]
-          rw [hLeft, hRight, sub_zero] at hm
-          have hprod := (mul_eq_zero.mp hm).resolve_left hCs0
-          have hm1_ne : ((m + 1 : ℕ) : K) ≠ 0 :=
-            Nat.cast_ne_zero.mpr (Nat.succ_ne_zero m)
-          exact (mul_eq_zero.mp hprod).resolve_right hm1_ne
+  have hCs : Cs ≠ 0 := fun h => hCs0 (by simp [h])
+  have he : Polynomial.derivative ΔF * Cs = ΔF * Polynomial.derivative Cs := by
+    rw [mul_comm (Polynomial.derivative ΔF) Cs]
+    exact sub_eq_zero.mp hW
+  obtain ⟨c, hc⟩ := TruthMines.Core.Algebra.Polynomial.Wronskian.eq_C_mul_of_derivative_wronskian hCs he
+  have hcoeff := congrArg (fun P : Polynomial K => P.coeff 0) hc
+  rw [hΔF0, Polynomial.coeff_C_mul] at hcoeff
+  have hc0 : c = 0 := (mul_eq_zero.mp hcoeff.symm).resolve_right hCs0
+  rw [hc, hc0, map_zero, zero_mul]
 
 /-- Homogeneous uniqueness of the normalized `w = 3` differential equation on the 17-dimensional
 complement of `(B.coeff 7, F.coeff 10)` with `F.coeff 0 = 0`. -/

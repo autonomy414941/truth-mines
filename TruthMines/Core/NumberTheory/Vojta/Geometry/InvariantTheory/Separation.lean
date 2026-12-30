@@ -3,6 +3,7 @@
 -- Modified for Truth Mines. Update module paths and namespaces for Lean and Mathlib 4.35.0.
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.TensorCoordinates
 import Mathlib.RingTheory.Valuation.LocalSubring
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
@@ -44,6 +45,7 @@ latter part works:
 
 noncomputable section
 
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory
 
 open Matrix TruthMines.Core.NumberTheory.Transcendence.TPower

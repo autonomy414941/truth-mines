@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.GridBound
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Subexponential common divisors of independent powers
@@ -17,10 +18,12 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 open Grid
 
 variable [Sampling] {v w : Place ℚ} {S : Marks ℚ} {X Y G A B : ℕ → ℚ}

@@ -1,9 +1,9 @@
 module
 
 public import TruthMines.Results.Sandglass.Aggregate
-public import TruthMines.Results.CancellativeRegion.Slices
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Two entropy derivatives and a minimum test

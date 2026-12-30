@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianDegreeColumn.Reduced
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentCentralTheorem
 public import TruthMines.Results.JacobianDegreeColumn.Euler
 public import TruthMines.Results.JacobianF11.Visible
 
@@ -15,7 +16,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianDegreeColumn
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11
 
 noncomputable section
 

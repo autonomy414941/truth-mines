@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 lemma frameDirectional_add5 (B : Sym2Field5) {f g : Vec5→ℝ} {x : Vec5}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (a : Fin 5) :

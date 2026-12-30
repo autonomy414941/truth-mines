@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive UnadaptedReslicing
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive UnadaptedReslicing
 
 /-- The localized mixed tensor and deformation in the true calibrated frame. -/
 def nativeOrbitWeighted13_5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ)

@@ -14,7 +14,6 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianIntermediate
 
-open JacobianConjecture
 
 noncomputable section
 

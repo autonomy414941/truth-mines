@@ -29,9 +29,7 @@ theorem mass_pos (Ω : Type) [Fintype Ω] [Nonempty Ω] : 0 < mass Ω :=
   Nat.cast_pos.mpr Fintype.card_pos
 
 theorem mass_avg (f : Ω → ℝ) : mass Ω * avg f = ∑ w, f w := by
-  cases isEmpty_or_nonempty Ω with
-  | inl h => simp [avg, mass]
-  | inr h => exact mul_div_cancel₀ _ (mass_pos Ω).ne'
+  exact Fintype.card_mul_expect f
 
 theorem mass_portion (P : Ω → Prop) : mass Ω * portion P = mass {w // P w} := by
   rw [portion, mass_avg, mass, Fintype.card_subtype, ← sum_boole]

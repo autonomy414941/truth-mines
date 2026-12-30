@@ -125,7 +125,7 @@ theorem reverse_info (b : J → I) (j : R → J) (c : I → D → Bool)
   have h₂ (v : V) : H (outcome (U := U) b j c (.inr v)) = 0 :=
     H.const _ (fun _ _ ↦ rfl)
   change mass (I × U) * log 2 / mass (Rows I U V) ≤ _
-  rw [avg,Fintype.sum_sum_type]
+  rw [Fintype.expect_eq_sum_div_card,Fintype.sum_sum_type]
   simp only [h₁,h₂,sum_const,mul_zero,card_univ,nsmul_eq_mul,add_zero]
   exact le_rfl
 

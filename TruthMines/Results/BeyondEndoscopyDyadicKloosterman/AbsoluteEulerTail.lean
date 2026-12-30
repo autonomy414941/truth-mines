@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.LocalPairEuler
+import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! The exact estimate on the total absolute mass away from (0,0).
@@ -13,7 +14,7 @@ for every Re(z)>1/2, before any grouping of the global double series. -/
 open IsLocalRing IsDiscreteValuationRing NumberField IsDedekindDomain
 open WithZeroMulInt WithZero
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical WithZero
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

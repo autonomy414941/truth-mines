@@ -129,9 +129,7 @@ private theorem diff_radical (C : AugAlg) (Z : FiniteMod C) (i j : ℕ) (x : Z.c
     Z.complex.d i j x ∈ maximalIdeal C • (⊤ : Submodule C (Z.complex.X j)) := by
   have h := Z.residueComplex_d_zero i j
   change (FiniteMod.residueTensor (R:=C)).map (Z.complex.d i j) = 0 at h
-  have hz := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom h) ((1:ResidueField C) ⊗ₜ[C] x)
-  rw [← LinearMap.ker_tensorProductMk]
-  exact hz
+  exact maximalImage_of_residueZero _ h x
 
 /-- Every differential of the total resolution vanishes after applying
 the genuine residue tensor functor of the tensor algebra. -/

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.TensorPower
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -7,7 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-! # Tensor powers in their actual multi-index basis
 
-Use Core's existing `MatrixApprox.piKronecker` and `TPower.tmat` in the
+Use Core's existing `MatrixApprox.piKronecker` and `TensorPower.tmat` in the
 full tensor basis; place permutations use the existing permutation matrices.
 These are the two commuting actions in the Schur–Weyl / Weingarten
 calculus (Collins–Śniady, CMP 264 (2006), §2).
@@ -19,6 +20,7 @@ noncomputable section
 
 open scoped BigOperators Matrix
 open Finset Matrix Equiv
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox

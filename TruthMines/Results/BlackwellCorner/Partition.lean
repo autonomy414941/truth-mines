@@ -26,7 +26,7 @@ variable {Ω X Y J : Type} [Fintype Ω] {P : Point}
 theorem portion_average [Fintype J] (f : Ω → J) (g : J → ℝ) :
     (∑ j, portion (fun w ↦ f w = j) * g j) = avg (g ∘ f) := by
   cases isEmpty_or_nonempty Ω with
-  | inl he => simp [avg, portion]
+  | inl he => simp [portion]
   | inr hn =>
     apply mul_left_cancel₀ (mass_pos Ω).ne'
     rw [mul_sum,mass_avg,← Fintype.sum_fiberwise f (g ∘ f)]
@@ -67,7 +67,7 @@ theorem split_gain [Fintype J] {u l m : J → ℝ}
 
 omit [Nonempty Ω] in
 theorem local_zero (h : Local x f) : avg (surprise f x) = 0 := by
-  rw [avg, ← show info f x = ∑ w, surprise f x w from rfl, h.info_zero, zero_div]
+  rw [Fintype.expect_eq_sum_div_card, ← show info f x = ∑ w, surprise f x w from rfl, h.info_zero, zero_div]
 
 theorem free [Fintype J] {u l m : J → ℝ} (hf : Local x f)
     (h : ∀ i, Nonempty {w // f w = i} → Gain P (piece f i x) (piece f i y)

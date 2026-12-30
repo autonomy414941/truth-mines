@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LowComplexityNumbers.Windows
+import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
 public import TruthMines.Results.LowComplexityNumbers.Nullity
 public import TruthMines.Results.IndependentBases.Spectrum
 
@@ -19,6 +19,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.LowComplexityNumbers
 
 open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.LinearAlgebra.ThresholdBasis (width_gain)
 open scoped Classical
 
 open Module

@@ -55,7 +55,8 @@ both local-sparsity conventions:
 ### Reusable Core Foundations (`TruthMines/Core/`)
 
 - `TruthMines/Core/Combinatorics/LovaszLocalLemma.lean`:
-  coordinate-dependency framework (`DependsOnCoords`, `unifProb_and_eq_mul_of_disjoint`) and the
+  Mathlib's native `DependsOn` and finite expectations, the disjoint-coordinate independence
+  theorem (`unifProb_and_eq_mul_of_disjoint`), and the
   general asymmetric and symmetric Lovász Local Lemma on finite product probability spaces
   (`unifProb_forall_not_pos_of_general_lll`, `unifProb_forall_not_pos_of_symmetric_lll`,
   `exists_avoiding_of_symmetric_lll`).

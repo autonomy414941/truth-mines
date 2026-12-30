@@ -1,0 +1,1015 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,placeins}
+\usepackage{microtype}
+\usepackage[hyphens]{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\hypersetup{
+  pdftitle={An Exact Minimum-Norm Unramified GL3 Triple-Product Basic Section},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Gm}{\mathbb{G}_{\mathrm{m}}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lcode}[1]{\textnormal{\nolinkurl{#1}}}
+
+\title{An Exact Minimum-Norm Unramified $\mathrm{GL}_3$ Triple-Product Basic Section}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\small\raggedright
+\textbf{Authorship and Verification Disclosure.}
+No human author is claimed for this work (\texttt{no-human-author-claimed}).
+Toru Tanaka serves as accountable sponsor and does not claim authorship or independent human mathematical verification (\texttt{humanUnderstanding: none}).
+The Lean~4 formalization and manuscript were generated with AI assistance (Gemini) and subjected to independent cross-vendor automated review (OpenAI Codex and Muse).
+Theorem~\ref{thm:main} and all local constructions, convergence estimates, and uniqueness proofs entering it are machine-checked in Lean~4 (\texttt{v4.35.0}, Mathlib revision \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}) at pinned repository commit \lcode{a6f73fa6744548d9149642c2149354f6c3c6c7f6} (package tree \lcode{063f1f8e4be8ca38d35775b2270895de3c0804be}), using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Section~\ref{sec:formalization} documents the module inventory, theorem correspondence, and statement-fidelity audit.
+Comparisons with external literature (Section~\ref{sec:prior-work}), explanatory dictionary identifications with Getz--Gu--Hsu--Leslie (Section~\ref{sec:conventions}), and remarks on open global or Fourier-invariance questions (Remark~\ref{rem:scope}) are not separately formalized.
+}%
+}
+
+\vspace{1.2em}
+
+\begin{abstract}
+Motivated by the fiber-bundle approach to triple product $L$-functions of Getz, Gu, Hsu, and Leslie (\texttt{arXiv:2503.21648v3}, Conjecture~4.9), we formulate and solve an explicit logarithmic-height local unramified period, support, decay, and minimum-norm problem for ranks $(3,3,3)$ using the rank-one auxiliary factor of their~(7nA) and opposite additive characters, uniformly at every finite place $v$ of every number field $K$.
+Specifically, there exists a universal threshold function $\mathrm{cutoff} : \N \to \R$ (independent of $K$, $v$, and the character scale) such that at every finite place $v$ with residue cardinality $q$ and every conductor-zero additive character scale $\chi$, there exists a physical section $b_0$ on the combined open orbit of three paired rows and a $2\times 2\times 2$ tensor cube that is smooth, compact-invariant, integrally supported on rows, tensors, and bottom matrix blocks with determinant units, transforms by $\psi_\chi$ under the top unipotent radical, is $S_3$-symmetric across the three factors, and satisfies the uniform logarithmic-height rapid bound $|b_0|\cdot\mathrm{height}^D \le C\,\Xi$ for every $D \in \N$ with $C = 1$ whenever $\sqrt{q} \ge \mathrm{cutoff}(D)$.
+With opposite additive character $\xi = -\chi$ on the Whittaker side, the raw matrix period with all three auxiliary $\GL_1$ variables retained descends pointwise to the effective group $\GL_3^3 \times \GL_2^3 \times \Z$, disintegrates over the six full unipotent flag quotients independently of representatives and right translations, and evaluates on the absolute convergence cone---and as an oscillatory shell series on a larger reduced cone---to
+\[
+  \det(I - X\, D_0 \otimes D_1 \otimes D_2)^{-1}
+  \prod_{i \in \{0,1,2\}} \det(I - Y_i D_i)^{-1} \det\!\bigl(I - Z_i \wedge^2 D_i\bigr)^{-1}
+  \prod_{i \in \{0,1,2\}} W_i(1)
+\]
+for every Satake triple (including arbitrary repeated roots), where $D_i = \alpha_i^{-1}$ and $Z_i = X Y_i^2 / (\sqrt{q}\prod_j Y_j)$.
+Furthermore, $b_0$ has finite physical squared norm and satisfies an exact Pythagorean squared-distance identity $\|c\|_{\mathrm{phys}}^2 = \|b_0\|_{\mathrm{phys}}^2 + \|c - b_0\|_{\mathrm{phys}}^2$ against every smooth, compact-invariant, integrally supported, line-equivariant competitor $c$ (even of infinite norm) matching the normalized basic periods on the finite-order Satake locus in the absolute convergence cone; in particular, $b_0$ is the unique minimum-norm solution up to pointwise equality.
+Theorem~\ref{thm:main} and every local construction, convergence estimate, and uniqueness proof entering it are formally verified in Lean~4; literature comparisons and open global or Fourier-invariance remarks are unformalized.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 11F70, 11F66, 22E50, 11S40, 03B35.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Motivation: The Unramified \texorpdfstring{$\mathrm{GL}_3$}{GL3} Triple-Product Period Problem}
+
+A central objective in the Braverman--Kazhdan--Ng\^o program~\cite{braverman2000gamma,ngo2020hankel} is to realize higher-degree automorphic $L$-functions directly via integral representations built from Schwartz spaces and unramified basic functions on singular affine varieties or fiber bundles.
+For the triple product $L$-function $L(s, \pi_1 \times \pi_2 \times \pi_3)$ on $\GL_{n_1} \times \GL_{n_2} \times \GL_{n_3}$, Getz, Gu, Hsu, and Leslie~\cite{getz2025triple} (all section, equation, lemma, proposition, theorem, corollary, and conjecture references below refer to \texttt{arXiv:2503.21648v3}) introduced a fiber-bundle integral representation over the combined orbit of three paired row vectors and a $2\times 2\times 2$ tensor cube.
+In their~\cite[\S1.4, \S4.5, Conjecture~4.9, \S5.2, \S6.2, \S7]{getz2025triple}, the local unramified problem at a finite place $v$ motivates asking for a single smooth spherical basic section satisfying four simultaneous requirements (where in~\cite[\S4.5, (5nA)]{getz2025triple} invariance is stated under a compact open subgroup and~\cite[\S2.1]{getz2025triple} states a height bound without fixing our logarithmic height; in our concrete local formulation for ranks $(3,3,3)$ we impose full maximal-compact invariance, the rank-one auxiliary input of~\cite[(7nA)]{getz2025triple}, opposite additive characters, and the normalized logarithmic height of~\cite[Lemma~4.3]{getz2025triple}):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+  \item integral support on the affine model (rows, tensor cube, bottom matrix blocks, and determinant units), equivariance under the top unipotent radical line character, and invariance under the maximal compact rotation action;
+  \item uniform rapid decay against a Harish-Chandra majorant $\Xi$ in logarithmic height, with constant $1$ at all sufficiently large residue fields;
+  \item exact evaluation of the unramified Whittaker period to the triple-product Euler factor times the six auxiliary standard and exterior-square factors with \emph{correction factor identically~$1$}, valid simultaneously for every Satake triple (including repeated roots); and
+  \item invariance under a conjectural local Fourier transform on the Schwartz space.
+\end{enumerate}
+
+The difficulty of requirements~(1)--(3) is already visible in~\cite[Theorem~6.2 and Corollaries~6.3, 6.5]{getz2025triple}, where the na\"ive characteristic section produces a nontrivial rational correction factor.
+Concretely, write $B = \{0,1,2\}$ for the three factor indices, let $D_i = \alpha_i^{-1} \in (\C^\times)^3$ ($i \in B$) denote the inverse Satake roots of three unramified representations of $\GL_3(K_v)$, let $q$ be the residue cardinality, set $S = \sqrt{q}$, and write $X = q^{-s-1/2}$, $Y_i = q^{-s_i-1/2}$, and $Z_i = X Y_i^2 / (S \prod_{j \in B} Y_j)$.
+Stripping off the three Rankin--Selberg factors in~\cite[(6.2.6)]{getz2025triple} (specialized to the rank-one auxiliary input $\pi'_i = \omega_i^{-1}$), the term with indices $\ell = 0$, $n_i = k_i = 1$, and all other indices zero contributes the monomial $-\det(D_i)\, Z_i Y_i$.
+Even after substituting $Z_i = X Y_i^2/(S \prod_j Y_j)$, this Laurent monomial has no other contributor: its $X$-degree is~$1$ (forcing either $\ell = 1$ or a single $n_j = 1$), and its negative $Y$-degrees in the two complementary indices force $n_i = 1$ alone.
+Yet the target product
+\begin{equation}
+  \label{eq:target-euler}
+  E(P; S) \;=\;
+  \det(I - X\, D_0 \otimes D_1 \otimes D_2)^{-1}
+  \prod_{i \in B} \det(I - Y_i D_i)^{-1}
+  \det\!\bigl(I - Z_i \wedge^2 D_i\bigr)^{-1}
+\end{equation}
+contains no such term.
+Eliminating this correction simultaneously across all degrees while enforcing the unipotent stabilizer, integral support, local constancy, $S_3$-symmetry, and uniform rapid decay requires controlling all signed Schur tables jointly on the orbit.
+
+In this paper we formulate and solve an explicit logarithmic-height local unramified problem motivated by~\cite[Conjecture~4.9]{getz2025triple} for ranks $(3,3,3)$, using the rank-one auxiliary factor of~\cite[(7nA)]{getz2025triple} and opposite additive characters, uniformly at every finite place $v$ of every number field $K$ (without restricting to places unramified over $\Q$ or satisfying $6 \in \mathcal{O}_v^\times$ as in~\cite[\S4.5]{getz2025triple}).
+We further establish a canonical characterization: our physical section $b_0$ is the \emph{unique minimum-norm solution} among all smooth, compact-invariant, integrally supported, line-equivariant sections matching the normalized basic periods on the finite-order Satake locus in the absolute convergence cone.
+Requirement~(4) (identification with a Fourier-fixed basic function, the Schwartz-space Fourier transform, Poisson summation, and global transfer to~\cite[Theorem~10.1 and Corollary~10.6]{getz2025triple}) remains open and lies outside the scope of this work.
+
+\subsection{Main Theorem}
+
+Let $K$ be a number field and let $v$ be a finite place of $K$, with completion $K_v$, valuation ring $\mathcal{O}_v$, uniformizer $\varpi$, residue cardinality $q = N(v) \ge 2$, and $S = \sqrt{q}$.
+All precise definitions of the ambient space $\mathcal{A}_v = (K_v^2)^B \times K_v^{\{0,1\}^B}$, the open orbit $\mathcal{O}^{\circ}_v$, the effective group $\Gamma_v = \GL_3(K_v)^B \times \GL_2(K_v)^B \times \Z$, the raw argument space $\mathrm{Arg}_v$, the physical squared norm $\|\cdot\|_{\mathrm{phys}}^2$, the five-factor logarithmic height $\mathrm{height}_v$, the Harish-Chandra majorant $\Xi_v$, the reduced cone $\mathcal{C}_{\mathrm{red}}(S)$, and the absolute convergence cone $\mathcal{C}_{\mathrm{abs}}(S)$ are given in Section~\ref{sec:setup}.
+
+\begin{theorem}[Exact Minimum-Norm Unramified $\mathrm{GL}_3$ Triple-Product Section]
+\label{thm:main}
+There exists a universal threshold function $\mathrm{cutoff} : \N \to \R$ (independent of the number field, finite place, and character scale) such that for every number field $K$ and every finite place $v$ of $K$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item \textbf{Existence of conductor-zero scales, flag representatives, and chart section.}
+  There exist a conductor-zero additive character scale $\chi$ for $K_v$, a section of flag representatives $L : (N_3 \backslash \GL_3(K_v))^B \to \GL_3(K_v)^B$, and a single spherical chart section $f$ on the normalized row frame which is smooth (locally constant on every chart), integrally supported, spherical (invariant under the compact orbit ambiguities), standard ($f(0, w, y, d) = 1$ for integral $y, d$), and integrable over the chart volume on every discrete base slice $x$.
+
+  \item \textbf{Physical lift with integral support, $S_3$-symmetry, and uniform rapid decay.}
+  For every conductor-zero scale $\chi$, there exists a physical section $b_0 : \mathcal{A}_v \times \GL_3(K_v)^B \to \C$ such that:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em]
+    \item $b_0$ is locally constant on $\mathcal{O}^{\circ}_v \times \GL_3(K_v)^B$, invariant under the maximal compact rotation action, supported on points in $\mathcal{O}^{\circ}_v$ with integral paired rows, integral tensor entries, integral bottom matrix rows, and determinant units, equivariant under the top unipotent radical with character $\psi_\chi$, symmetric under $S_3$-permutations of the three factors, and covered by physical Iwasawa frames;
+    \item dividing $b_0$ by the Pl\"ucker factor $S^{-\sum_{i \in B} \kappa_i}$ on the normalized row frame recovers the $\chi$-independent chart section $f$;
+    \item \emph{(Uniform logarithmic-height rapid bound)} for every $D \in \N$, there exists $C > 0$, with $C = 1$ whenever $\sqrt{q} \ge \mathrm{cutoff}(D)$, such that for every physical Iwasawa frame $e$,
+    \begin{equation}
+      \label{eq:rapid-bound}
+      \bigl|b_0\bigl(p(e), g(e)\bigr)\bigr| \cdot \mathrm{height}_v(e)^D \;\le\; C\,\Xi_v(e).
+    \end{equation}
+  \end{enumerate}
+
+  \item \textbf{Finite squared norm, Pythagorean distance identity, and uniqueness from torsion Satake tests.}
+  The normalized pullback $\Phi_{b_0}$ of $b_0$ to $\Gamma_v$ has finite grade-zero physical squared norm $\|\Phi_{b_0}\|_{\mathrm{phys}}^2 < \infty$, and $b_0$ satisfies the torsion-Satake period tests (Definition~\ref{def:whittaker-torsion}: absolute integrability on $\Gamma_v \times (K_v^B \times K_v)$ and exact normalized period equality at every $P \in \mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ whose inverse Satake root matrix $D = (\alpha_{ij}^{-1})$ has finite multiplicative order).
+  Moreover, for \emph{every} physical section $c : \mathcal{A}_v \times \GL_3(K_v)^B \to \C$ (including competitors of infinite squared norm) that is smooth, compact-invariant, integrally supported, transforms by $\psi_\chi$ on the top radical, and satisfies the same torsion-Satake period tests at parameters in $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$,
+  \begin{equation}
+    \label{eq:pythagoras}
+    \|\Phi_c\|_{\mathrm{phys}}^2 \;=\; \|\Phi_{b_0}\|_{\mathrm{phys}}^2 + \|\Phi_{c - b_0}\|_{\mathrm{phys}}^2,
+    \qquad
+    \|\Phi_{b_0}\|_{\mathrm{phys}}^2 \;\le\; \|\Phi_c\|_{\mathrm{phys}}^2,
+  \end{equation}
+  and equality $\|\Phi_c\|_{\mathrm{phys}}^2 = \|\Phi_{b_0}\|_{\mathrm{phys}}^2$ implies $c = b_0$ pointwise on $\mathcal{A}_v \times \GL_3(K_v)^B$.
+
+  \item \textbf{Exact triple-product Whittaker period on all Satake triples and both cones.}
+  Let $\xi = -\chi$ be the opposite additive character scale.
+  For every Satake triple $\alpha \in (\C^\times)^{B \times B}$ (allowing arbitrary repeated roots), there exist unramified spherical Whittaker functions $W = (W_0, W_1, W_2)$ for $(\xi, \alpha)$ (Definition~\ref{def:whittaker-torsion}) with $W_i(1) = 1$, and there exist spectral parameters $P = (X, Y, D)$ with $D_{ij} = \alpha_{ij}^{-1}$ lying in the absolute convergence cone $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$.
+  Furthermore, for \emph{every} triple $W$ of unramified spherical Whittaker functions for $(\xi, \alpha)$ and every $P$ with $D_{ij} = \alpha_{ij}^{-1}$:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em]
+    \item \emph{(Raw-to-effective central descent and Weil disintegration)} The raw lift map $\mathrm{raw} : \Gamma_v \times (K_v^\times)^B \times \mathcal{O}_v^\times \to \mathrm{Arg}_v$ is bijective; unipotent Weil-quotient disintegration holds for every measurable left-stabilizer-invariant nonnegative function, every right inverse of the six-flag projection, and every right translation on $\Gamma_v$; the raw integrand with all three auxiliary $\GL_1$ variables retained equals the effective integrand pointwise; and for arbitrary point-dependent choices of central scalars $a(g)$ and unit $\varepsilon(g)$, the full group period converges absolutely on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ to
+    \begin{multline}
+      \label{eq:exact-period}
+      \int_{\Gamma_v \times (K_v^B \times K_v)} \mathcal{I}_{\mathrm{raw}}\Bigl(\mathrm{raw}\bigl(\mathrm{in}(z)\,g,\, a(\mathrm{in}(z)\,g),\, \varepsilon(\mathrm{in}(z)\,g)\bigr)\Bigr)\,d\mu_{\mathrm{dens}}(g, z) \\
+      =\; E(P; \sqrt{q}) \prod_{i \in B} W_i(1).
+    \end{multline}
+    \item \emph{(Reduced oscillatory shell series on the larger cone)} The reduced kernel $H$ is regular on every discrete shell and its inner integral and inner norm integral descend independently of the choice of flag representatives $L$.
+    For every $P \in \mathcal{C}_{\mathrm{red}}(\sqrt{q})$, $E(P; \sqrt{q}) \neq 0$ and the shell series converges unconditionally to $E(P; \sqrt{q}) \prod_{i \in B} W_i(1)$ for every choice of flag representatives $L$.
+    Moreover, $\mathcal{C}_{\mathrm{abs}}(\sqrt{q}) \subseteq \mathcal{C}_{\mathrm{red}}(\sqrt{q})$, and on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ the shell series of norms is summable.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope boundaries and open questions; unformalized]
+\label{rem:scope}
+Theorem~\ref{thm:main} resolves the explicit logarithmic-height local unramified period, support, rapid-decay, and norm-minimality problem for ranks $(3,3,3)$ in local coordinates at every finite place $v$ of a number field $K$.
+It does \emph{not} establish:
+(1)~invariance of $b_0$ under a conjectural local Fourier transform on the Schwartz space (\cite[(3), Conjecture~4.9]{getz2025triple});
+(2)~a Schwartz-space Fourier transform or Poisson summation formula;
+(3)~global holomorphic continuation and functional equations of the zeta integral as in~\cite[Theorem~10.1]{getz2025triple}, or meromorphic continuation of the triple-product $L$-function under the nonvanishing hypothesis~(NV) as in~\cite[Corollary~10.6]{getz2025triple}; or
+(4)~the literal exponential-height reading of~\cite[\S2.1]{getz2025triple} (our rapid bound uses the normalized logarithmic height $1 + \ell\log q$ appearing in the proof of~\cite[Lemma~4.3]{getz2025triple} and in~\cite[\S2.3]{getz2026plancherel}, which does not imply an exponential-height bound by shifting exponents).
+At residue characteristic $3$, the Harish-Chandra comparison uses the sum-of-shears coordinate rather than the diagonal shear $y = d/(3[c])$ of~\cite[(4.2.4)]{getz2025triple}; as explained in Section~\ref{sec:conventions}, passing to the diagonal shear over $3$ can incur a factor of $|3|_v^{-1/2}$.
+\end{remark}
+
+\subsection{Proof Overview and Relation to Prior Work}
+\label{sec:prior-work}
+
+The construction and proof proceed in five stages:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item \textbf{Signed Schur expansion and Weyl cancellation (Section~\ref{sec:schur}).}
+  Expanding the $45$ local factors of~\eqref{eq:target-euler} (with $27$ tensor cells, $9$ standard letters, and $9$ exterior-square letters) and multiplying by the three Vandermonde alternants produces a signed sum over tables paired with Weyl permutations $\sigma \in S_3^B$.
+  Dividing by the triple Vandermonde determinant on the dense locus of distinct roots and passing to the limit via a uniform summable majorant extends the Schur expansion across arbitrary repeated roots.
+  An explicit sign-reversing involution swapping Weyl positions $0$ and $1$ then cancels all tables whose second row cannot fit within the available integral orders.
+
+  \item \textbf{Order allocation, capping, and joint-argument Fourier profiles (Section~\ref{sec:profile}).}
+  For each surviving table we allocate integral row and fiber orders $(T_i, \kappa_i)$ and lower-block exponents $(a_i, b_i)$ via capped shares $e_i$ satisfying the shift identity $S^E X^{n-E}\prod_i Y_i^{\kappa_i} Z_i^{T_i} = X^n \prod_i Y_i^{k_i} Z_i^{l_i}$.
+  Holding all table entries except the all-zero tensor cell fixed groups each stable family into a single ray governed by $\mathbf{1}_{\mathcal{O}_v}(d)$, while early-degree terms are realized by inverse Fourier transforms of single negative valuation shells in the shear-invariant joint variable $d + \sum_{i \in B} c_i y_i$.
+  Orthogonally projecting onto joint radial strata across each spectral fiber and then averaging over $S_3$-permutations yields the final spherical chart section $f$.
+
+  \item \textbf{Gluing, uniform logarithmic-height rapid decay, and period evaluation (Section~\ref{sec:period}).}
+  Frame-overlap compatibility lifts $f$ to a locally constant, compact-invariant, integrally supported physical section $b_0$ on $\mathcal{A}_v \times \GL_3(K_v)^B$.
+  Combinatorial counting bounds the active pool at total geometric mass $M(x)$ by at most $216(1+M(x))^{45}$, while the capping inequalities yield a positive reserve saving $\lfloor M(x)/320 \rfloor + 1$ on individual bases, which degrades to $\lfloor M(x)/960 \rfloor + 1$ under spectral-fiber averaging because comparable bases in the same fiber satisfy $M(y) \le 3 M(x)$.
+  Comparing the resulting gauge bound with the genuine $\GL_2$ spherical average $\xi_2$ and absorbing polynomials in $\log\sqrt{q}$ into $\sqrt{q}$ above a universal threshold produces constant $C = 1$ in~\eqref{eq:rapid-bound}.
+  On the Whittaker side, the Core spherical Casselman--Shalika formula~\cite{casselman1980spherical,casselman1980whittaker} cancels flag volumes against box volumes and Whittaker moduli, evaluating both the reduced shell series on $\mathcal{C}_{\mathrm{red}}$ and the full raw/effective group period on $\mathcal{C}_{\mathrm{abs}}$.
+
+  \item \textbf{Orthogonal projection across spectral fibers (Section~\ref{sec:minimality}).}
+  Grouping integral bases $x$ by their spectral label $s(x)$---on which the physical energy weight $q^{-\mathrm{heightIndex}(s)}$ is constant---and replacing the normalized density by its fiber-averaged constant on each joint radial stratum preserves all fiber-aggregated moments and observations (and hence the full Whittaker period on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ whenever the shell series of norm integrals is summable, and the reduced oscillatory shell sum on $\mathcal{C}_{\mathrm{red}}(\sqrt{q})$ whenever the projected shell series is summable and the original shell series converges, both proved for $f_{\mathrm{raw}}$) while yielding a fiberwise Pythagorean identity that integrates to~\eqref{eq:pythagoras} on the physical squared norm in $[0, \infty]$---even for competitors of infinite norm.
+
+  \item \textbf{Torsion Satake separation and pointwise equality rigidity (Section~\ref{sec:minimality}).}
+  Specializing the spectral parameters along a circle $P(z) = ((zt)^2, (zt, zt, zt), D)$ inside $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ and taking Fourier coefficients isolates a finite Schur relation at each integer charge $w = 2n + \sum_i k_i$ on all finite-order Satake matrices $D$.
+  Multiplying by the three Vandermonde alternants (with no division) and separating monomials via primitive roots of unity $\zeta_d$ ($d = M_{a_0 b_0} + R_{a_0 b_0} + 1$) forces all fiber-aggregated observations---and hence, via the aggregated moment recurrence, all fiber-aggregated stratum pieces---to agree, yielding~\eqref{eq:pythagoras} and pointwise uniqueness $c = b_0$.
+\end{enumerate}
+
+\paragraph{Relation to prior work.}
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Getz--Gu--Hsu--Leslie~\cite{getz2025triple} and Getz--Gu--Hsu~\cite{getz2026plancherel}.}
+  In~\cite[Theorem~6.2 and Corollaries~6.3, 6.5]{getz2025triple}, the na\"ive characteristic section produces a nontrivial correction factor, and the distinction from the basic section sought in Conjecture~4.9 is already highlighted in~\cite[\S1.4]{getz2025triple}.
+  In the companion paper~\cite[(11.0.2), Lemmas~11.3--11.4, Corollary~11.5]{getz2026plancherel}, support, decay, exact zeta integrals, and Fourier invariance are established on individual affine $\Psi$-bundles; the present problem additionally requires incorporating the $27$-root tensor factor $\det(I - X D_0 \otimes D_1 \otimes D_2)^{-1}$ under the joint integral support and unipotent stabilizer conditions of the combined orbit.
+
+  \item \emph{Sakellaridis's inverse Satake transform~\cite{sakellaridis2018inverse}.}
+  Sakellaridis~\cite[\S2]{sakellaridis2018inverse} studies inverse Satake transforms for spherical varieties admitting an open Borel orbit.
+  In our setting, the effective group $\GL_3^3 \times \GL_2^3 \times \Gm$ has dimension $3\cdot 9 + 3\cdot 4 + 1 = 40$ and its Borel subgroup has dimension $3\cdot 6 + 3\cdot 3 + 1 = 28$.
+  Quotienting by the eight stabilizing upper unipotent coordinates ($12 - 4 = 8$) and the one-dimensional split torus leaves an open homogeneous orbit of dimension $40 - 8 - 1 = 31 > 28$, so the Borel subgroup cannot have an open orbit there.
+  Consequently, spherical-variety inverse Satake theory does not directly apply, and our construction works directly from the spherical Casselman--Shalika formula and local quotient measures.
+
+  \item \emph{Recent Zenodo manuscripts by B.~Lee~\cite{lee2026interior,lee2026coherent}.}
+  Two 2026 Zenodo preprints by B.~Lee also investigate coefficient-$1$ constructions for restricted triple products via shell-by-shell inverse Satake prescriptions.
+  We note as an elementary algebraic obstruction to naive shell-wise diagonalization that a shell-dependent Hecke multiplier $(M_H f)_m = H_m f_m$ fails to commute with the radial shift $(D f)_m = q f_{m-1}$ whenever $H_m$ varies with $m$, since $((D M_H - M_H D) f)_m = q (H_{m-1} - H_m) f_{m-1}$ (for instance, $\tr\Sym^0$ and $\tr\Sym^1$ on $\C^3 \otimes \C^3 \otimes \C^3$ take distinct values $1$ and $27$ at the identity matrix).
+  Our construction of $b_0$ is completely independent of~\cite{lee2026interior,lee2026coherent} and produces a single locally constant physical section satisfying all matrix, integral-support, uniform logarithmic-height decay, and minimum-norm properties simultaneously.
+\end{itemize}
+
+\section{Local Geometry, Effective Group, Measures, and Cones}
+\label{sec:setup}
+
+Fix a number field $K$ and a finite place $v$ of $K$.
+Throughout Sections~\ref{sec:setup}--\ref{sec:minimality}, inline citations of the form \lcode{Module.lean} or \lcode{Module.name} refer to the corresponding Lean~4 module file under \lcode{TruthMines/Results/TripleProductBasic/} and its declaration (with exact public declaration names and namespaces tabulated in Table~\ref{tab:correspondence}).
+Let $K_v$ be the completion of $K$ at $v$, $\mathcal{O}_v = \{x \in K_v : \|x\|_v \le 1\}$ its valuation ring, $\mathcal{O}_v^\times = \{u \in K_v : \|u\|_v = 1\}$ its unit group, $\varpi$ a chosen uniformizer, $q = N(v) \in \N_{\ge 2}$ the residue cardinality, and $S = \sqrt{q}$.
+Write $B = \{0,1,2\}$ for the three factor indices and $C = B^3$ for the $27$ tensor-product cells.
+We normalize the additive Haar measure $dx$ on $K_v$ so that $\mathrm{vol}(\mathcal{O}_v) = 1$, and the Haar measure $du$ on the compact group $\mathcal{O}_v^\times$ so that $\mathrm{vol}(\mathcal{O}_v^\times) = 1$.
+A \emph{conductor-zero scale} is a nonzero character scale $\chi \in K_v^\times$ such that the additive character $\psi_\chi(x) = \psi_v(\chi x)$ has conductor $\mathcal{O}_v$ (i.e., the dual ball of $\psi_v$ equals the closed ball of radius $\|\chi\|_v$); its opposite scale is $\xi = -\chi$, yielding $\psi_\xi(x) = \psi_\chi(-x)$.
+
+\subsection{Ambient Space, Physical Sections, and Chart Coordinates}
+
+Define the corner set $\mathrm{Corner} = \{0,1\}^B$ of size $8$, with distinguished corners $\mathrm{top} = (1,1,1)$ and $\mathrm{tip}(i)_j = \delta_{j \neq i}$ for $i \in B$ (so $\mathrm{tip}(0) = (0,1,1)$, $\mathrm{tip}(1) = (1,0,1)$, $\mathrm{tip}(2) = (1,1,0)$).
+The ambient space is $\mathcal{A}_v = (K_v^2)^B \times K_v^{\mathrm{Corner}}$, whose points $p = (p_1, p_2)$ record three paired row vectors $p_1(i) \in K_v^2$ (written as columns) and eight tensor coordinates $p_2 \in K_v^{\mathrm{Corner}}$.
+For $T, \kappa \in \Z^B$, $w \in (\mathcal{O}_v^\times)^B$, and $d \in K_v$, set $c_i = \varpi^{\kappa_i} w_i$ and define the standard frame point
+\begin{equation}
+  \label{eq:std-coord}
+  \mathrm{coord}(T, \kappa, w, d)
+  \;=\; \Bigl(\bigl(\varpi^{T_i}, 0\bigr)_{i \in B},\; d\,e_{\mathrm{top}} + \sum_{i \in B} c_i\, e_{\mathrm{tip}(i)}\Bigr) \;\in\; \mathcal{A}_v.
+\end{equation}
+Let $K_n = \GL_n(\mathcal{O}_v)$ be the maximal compact subgroup of $\GL_n(K_v)$, and let $\mathrm{Rot}_v = K_2^B \times \mathcal{O}_v^\times$.
+An element $r = (r_1, \varepsilon) \in \mathrm{Rot}_v$ acts on $\mathcal{A}_v$ by
+\[
+  \mathrm{turn}(p, r) \;=\; \Bigl(\bigl(r_1(i)^{-1} p_1(i)\bigr)_{i \in B},\; \varepsilon\,\bigl(p_2 \cdot \textstyle\bigotimes_{i \in B} r_1(i)\bigr)\Bigr),
+\]
+and embeds into $\GL_3(K_v)^B$ via $\mathrm{block}(r)_i = \diag(1, r_1(i))$.
+The \emph{open orbit} is
+\[
+  \mathcal{O}^{\circ}_v \;=\; \bigl\{\mathrm{turn}(\mathrm{coord}(T,\kappa,w,d), r) : T, \kappa \in \Z^B,\; w \in (\mathcal{O}_v^\times)^B,\; d \in K_v,\; r \in \mathrm{Rot}_v\bigr\}.
+\]
+
+\begin{definition}[Physical and Chart Sections]
+\label{def:physical-section}
+A \emph{physical section} is a function $b : \mathcal{A}_v \times \GL_3(K_v)^B \to \C$.
+We say $b$ is:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{smooth} if $(p, g) \mapsto b(p, g)$ is locally constant on $\mathcal{O}^{\circ}_v \times \GL_3(K_v)^B$;
+  \item \emph{compact-invariant} if $b\bigl(\mathrm{turn}(p, r), (\mathrm{block}(r)_i^{-1} \cdot g_i \cdot k_i)_i\bigr) = b(p, g)$ for all $r \in \mathrm{Rot}_v$ and $k \in K_3^B$;
+  \item \emph{$\psi_\chi$-equivariant on the top radical} if for every tuple of upper unipotent matrices $u \in N_3(K_v)^B$ with $(u_i)_{1,2} = 0$,
+  \[
+    b\bigl(p, (u_i g_i)_i\bigr) \;=\; \psi_\chi\!\Bigl(\sum_{i \in B}\bigl(p_1(i)_0 (u_i)_{0,1} + p_1(i)_1 (u_i)_{0,2}\bigr)\Bigr) b(p, g);
+  \]
+  \item \emph{integrally supported} if $b(p, g) \neq 0$ implies $p \in \mathcal{O}^{\circ}_v$, $\|p_1(i)_j\|_v \le 1$, $\|p_2(a)\|_v \le 1$, $\|\det g_i\|_v = 1$, and $\|(g_i)_{j,l}\|_v \le 1$ for all $j \in \{1,2\}$ and $l \in B$;
+  \item \emph{$S_3$-symmetric} if permuting the three rows, the three tensor axes, and the three $\GL_3$ arguments leaves $b$ invariant.
+\end{itemize}
+For a discrete base index $x = (T, \kappa, a, b) \in (\N^B)^4$, write $\mathrm{diag}_x(i) = \diag(\varpi^{-a_i - b_i}, \varpi^{a_i}, \varpi^{b_i})$ and let $\mathrm{shear}(y_i) \in N_3(K_v)$ be the $(1,2)$-transvection by $y_i \in K_v$.
+Dividing $b$ by the Pl\"ucker density $|\prod_{i \in B} c_i|_v^{1/2} = S^{-\sum_{i \in B} \kappa_i}$ defines the normalized chart restriction
+\begin{equation}
+  \label{eq:chart-restriction}
+  f(x, w, y, d) \;=\; S^{\sum_{i \in B} \kappa_i}\, b\Bigl(\mathrm{coord}(T, \kappa, w, d),\; \bigl(\mathrm{shear}(y_i)\,\mathrm{diag}_x(i)\bigr)_{i \in B}\Bigr).
+\end{equation}
+The discrete base $x$ is \emph{integral} if $2 a_i + b_i \le T_i$ for all $i \in B$, which is precisely the condition that the top-row radical character is trivial on the integral stabilizer.
+A chart section $f$ is \emph{supported} if $f(x, w, y, d) \neq 0$ implies $x$ is integral, $\|d\|_v \le 1$, and $\|y_i \varpi^{b_i}\|_v \le 1$ for all $i \in B$; \emph{spherical} if it is invariant under the compact orbit-representative ambiguities $w_i' = \varepsilon u_i w_i$, $y_i' = u_i^{-1} y_i - s_i + \varpi^{a_i - b_i} t_i$, $d' = \varepsilon d + \sum_i c_i' s_i$ ($\|\varepsilon\|_v = \|u_i\|_v = 1$, $\|s_i\|_v, \|t_i\|_v \le 1$); and \emph{standard} if $f(0, w, y, d) = 1$ whenever $\|y_i\|_v \le 1$ and $\|d\|_v \le 1$.
+\end{definition}
+
+A \emph{physical Iwasawa frame} is a tuple $e = (x, w, d, r, u, k)$ giving the base point $p(e) = \mathrm{turn}(\mathrm{coord}(T, \kappa, w, d), r)$ and matrices $g(e)_i = \mathrm{block}(r)_i^{-1} u_i\,\mathrm{diag}_x(i)\,k_i$, with $y_i(e) = (u_i)_{1,2}$.
+A physical section is \emph{covered} if every point in its support arises from a physical Iwasawa frame.
+
+\subsection{Logarithmic Height and Rank-Three Harish-Chandra Majorant}
+
+For $z \in K_v$, define the valuation depth $\mathrm{depth}_v(z) = \inf\{n \in \N : \|z\|_v \le \mathrm{step}_v^n\}$ (where $\mathrm{step}_v = \|\varpi^{-1}\|_v > 1$ governs the ambient norm) and the normalized logarithmic scale $\mathrm{heightAt}_v(\ell) = 1 + \ell\log q$.
+On a frame $e = (x, w, d, r, u, k)$ with $y = y(e)$, define the lower-block and row levels
+\begin{align*}
+  \mathrm{lowerLevel}_v(x, y) &\;=\; \max_{i \in B} \max\!\Bigl(|b_i - a_i|,\; \mathrm{depth}_v(y_i),\; \mathrm{depth}_v\bigl(y_i \varpi^{b_i - a_i}\bigr)\Bigr), \\
+  \mathrm{rowLevel}_v(x, w, d) &\;=\; \max\!\Bigl(\max_{i \in B} T_i,\; \sum_{i \in B} \kappa_i,\; \mathrm{depth}_v\!\Bigl(\frac{d}{\prod_{i \in B} c_i}\Bigr)\Bigr),
+\end{align*}
+and the five-factor logarithmic height
+\begin{equation}
+  \label{eq:height-def}
+  \begin{aligned}
+    \mathrm{height}_v(e) \;=\;
+    &\mathrm{heightAt}_v\!\Bigl(\max_i (2a_i + b_i)\Bigr)\,
+    \mathrm{heightAt}_v\!\Bigl(\max_i |a_i - b_i|\Bigr)\,
+    \mathrm{heightAt}_v\!\Bigl(\max_i a_i\Bigr) \\
+    &\times \mathrm{heightAt}_v\bigl(\mathrm{lowerLevel}_v(x, y)\bigr)\,
+    \mathrm{heightAt}_v\bigl(\mathrm{rowLevel}_v(x, w, d)\bigr).
+  \end{aligned}
+\end{equation}
+Let $\xi_2(h) = \int_{K_2} |\varphi_0(k h)|\,dk$ denote the genuine $\GL_2(K_v)$ Harish-Chandra spherical average of the normalized trivial-Satake principal-series vector $\varphi_0$ over the maximal compact subgroup $K_2$ of mass~$1$.
+The rank-three Harish-Chandra majorant on frame $e$ is
+\begin{equation}
+  \label{eq:hc-xi}
+  \Xi_v(e) \;=\;
+  \sqrt{S^{\sum_{i \in B}(2T_i + 5a_i + 7b_i)} \prod_{i \in B} \xi_2\!\left(\begin{pmatrix} 1 & y_i \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ 0 & \varpi^{b_i - a_i} \end{pmatrix}\right)}.
+\end{equation}
+
+\subsection{Effective Group, Raw Central Descent, Measures, and Squared Norm}
+
+As unformalized geometric motivation from~\cite[\S4.1, \S5.2]{getz2025triple}, the similitude group $H^e$ is identified with $\GL_2^3 \times \Gm$ via $[z, h] \mapsto (B_i = z_i h_i,\; \tau = \nu(h)\prod_i z_i)$, where $\nu = (\prod_i \det B_i)/\tau^2$: over a finite multiquadratic extension supplying square roots of $\det B_i/\nu$, any two lifts differ by the fiber $\mathcal{E} = \{(\epsilon_i) \in \mu_2^3 : \prod_i \epsilon_i = 1\} \simeq \mu_2^2$, so the $\mathcal{E}$-torsor descends to an isomorphism on $K_v$-points even when individual square roots are absent in $K_v$.
+Directly in local coordinates, removing the three simultaneous central $\GL_1$ scalars and the compact unit part of $\tau$ defines the \emph{effective group}
+\[
+  \Gamma_v \;=\; \GL_3(K_v)^B \times \GL_2(K_v)^B \times \Z,
+\]
+whose elements $g = (g_1, B, t)$ have determinant order $D(g) = \sum_{i \in B} \ord(\det B_i)$ and similitude grade $\mathrm{grade}(g) = D(g) - 2t$.
+Writing $e_0 = (1, 0)^t \in K_v^2$, the base-point orbit map $\mathrm{bp} : \Gamma_v \to \mathcal{A}_v$ sends $(g_1, B, t)$ to $\bigl((B_i^{-1} e_0)_i,\; \varpi^{-t} v_0 \cdot (B_i)_i\bigr)$ where $v_0 = \sum_i e_{\mathrm{tip}(i)}$, and the unitary pullback of a physical section $b$ is
+\begin{equation}
+  \label{eq:generator-def}
+  \Phi_b(g) \;=\; S^{t + D(g)}\, b\!\Bigl(\mathrm{bp}(g),\; \bigl(\diag(1, B_i)^{-1} g_{1,i}\bigr)_{i \in B}\Bigr).
+\end{equation}
+
+On the upper unipotent subgroup $N_3(K_v)^B \times N_2(K_v)^B$ of $\Gamma_v$, write $r_i = (u_i)_{1,2}$ for the last simple roots of the three $\GL_3$ factors and $s_i' = (h_i)_{0,1}$ for the three $\GL_2$ shears.
+The four \emph{free additive coordinates} are
+\[
+  \mathrm{free}(u, h) \;=\; \bigl((r_i - s_i')_{i \in B},\; \sum_{i \in B} s_i'\bigr) \;\in\; K_v^B \times K_v,
+\]
+whose kernel $\mathrm{free}(u, h) = 0$ is the $8$-dimensional unipotent stabilizer (comprising the $6$-dimensional top radical and the $2$-dimensional matched sum-zero shears).
+A section $\mathrm{in}(z) \in \Gamma_v$ for $z = (z_1, z_2) \in K_v^B \times K_v$ is defined by putting $s = (z_2, 0, 0)$ and setting $\mathrm{in}(z) = \bigl((\mathrm{shear}(z_{1,i} + s_i))_i,\; (\mathrm{transv}_{0,1}(s_i))_i,\; 0\bigr)$.
+For $m \in \Z^n$, write $\mathrm{posRoot}_n(m) = \sum_{0 \le r < s < n} (m_s - m_r)$, so $-\mathrm{posRoot}_n(m) = \langle 2\rho_n, m\rangle$ for the standard upper-triangular sum of positive roots $2\rho_n = (n-1, n-3, \dots, 1-n)$; at $n = 3$ and $m = (-a-b, a, b)$ this gives $-\mathrm{posRoot}_3(m) = -2a - 4b$.
+Equip $N_n \backslash \GL_n(K_v)$ with the normalized Weil quotient measure induced by the radial Iwasawa measure $\sum_{m \in \Z^n} q^{-\mathrm{posRoot}_n(m)}\, (\mathrm{diag}(\varpi^m) K_n)_* dk$, and let $\mu_{\mathrm{flag}}$ be the product of the six radial measures on $\GL_3^3 \times \GL_2^3$ with counting measure on $\Z$; let $\mu_{\mathrm{free}}$ be the four-fold additive Haar measure on $K_v^B \times K_v$, and $\mu_{\mathrm{dens}} = \mu_{\mathrm{flag}} \otimes \mu_{\mathrm{free}}$ on $\Gamma_v \times (K_v^B \times K_v)$.
+The \emph{physical squared norm} selects the grade-zero slice transverse to the residual one-dimensional split stabilizer:
+\begin{equation}
+  \label{eq:sq-norm}
+  \|\Phi_b\|_{\mathrm{phys}}^2 \;=\; \int_{\Gamma_v \times (K_v^B \times K_v)} \mathbf{1}_{\{\mathrm{grade}(g) = 0\}}\, \bigl|\Phi_b(\mathrm{in}(z)\,g)\bigr|^2\, d\mu_{\mathrm{dens}}(g, z) \;\in\; [0, \infty].
+\end{equation}
+Allowing values in $[0, \infty]$ ensures that the Pythagorean identity~\eqref{eq:pythagoras} applies without assuming finiteness of a competitor's norm.
+
+Retaining all three auxiliary $\GL_1$ scalars $a \in (K_v^\times)^B$ and the full scalar $\tau \in K_v^\times$ gives the raw argument space $\mathrm{Arg}_v = \GL_3(K_v)^B \times \GL_2(K_v)^B \times (K_v^\times)^B \times K_v^\times$.
+Write $t' = \ord(\tau)$, $D_i' = \ord(\det h_i)$, $D' = \sum_i D_i'$, $\ell_i = \ord(a_i)$, and $L_{\mathrm{aux}} = \sum_i \ell_i$.
+Given spectral parameters $P = (X, Y, D) \in \C \times \C^B \times \C^{B\times B}$, the raw character and raw period integrand are
+\begin{align}
+  \eta_{\mathrm{raw}}(r; P) &\;=\; X^{t' - D' + L_{\mathrm{aux}}} \Bigl(\prod_{i \in B} Y_i^{D' - t' - D_i' + 2\ell_i - L_{\mathrm{aux}}}\Bigr) S^{D' - 2t'}, \nonumber\\
+  \mathcal{I}_{\mathrm{raw}}(r; P, \alpha, W, b) &\;=\; \eta_{\mathrm{raw}}(r; P)\,\Bigl(S^{t' + D' - 3 L_{\mathrm{aux}}}\, b(p_{\mathrm{raw}}(r), g_{\mathrm{raw}}(r))\Bigr) \prod_{i \in B} W_i(g_i)\,\omega_{\alpha_i}(\varpi)^{-\ell_i}, \label{eq:raw-integrand}
+\end{align}
+where $p_{\mathrm{raw}}(r) = \bigl((a_i h_i^{-1} e_0)_i,\; \tau^{-1} v_0 \cdot (h_i)_i\bigr)$, $g_{\mathrm{raw}}(r)_i = \diag(a_i, h_i)^{-1} g_i$, and $\omega_{\alpha_i}(\varpi) = \prod_{j \in B} \alpha_{ij}$ is the unramified central character of $\alpha_i$.
+On $\Gamma_v$, the effective character and effective period integrand are
+\begin{align}
+  \eta(g; P) &\;=\; X^{t - D(g)} \Bigl(\prod_{i \in B} Y_i^{D(g) - t - \ord(\det B_i)}\Bigr) S^{D(g) - 2t}, \nonumber\\
+  \mathcal{I}_{\mathrm{eff}}(g; P, W, b) &\;=\; \eta(g; P)\,\Phi_b(g)\,\prod_{i \in B} W_i(g_{1,i}). \label{eq:eff-integrand}
+\end{align}
+
+\subsection{Spectral Parameters, Whittaker Functions, Convergence Cones, and Source Conventions}
+\label{sec:conventions}
+
+\begin{definition}[Unramified Spherical Whittaker Functions and Torsion-Satake Tests]
+\label{def:whittaker-torsion}
+Fix a conductor-zero scale $\xi \in K_v^\times$ and a Satake triple $\alpha \in (\C^\times)^{B \times B}$.
+A triple of functions $W = (W_0, W_1, W_2)$ with $W_i : \GL_3(K_v) \to \C$ is \emph{unramified spherical Whittaker for $(\xi, \alpha)$} if for each $i \in B$:
+(i)~$W_i$ is right $K_3$-invariant and transforms on the left under $u \in N_3(K_v)$ by $\psi_\xi(u_{0,1} + u_{1,2})$; and
+(ii)~$W_i$ is a simultaneous eigenfunction of the degree-$j$ minuscule Hecke operators on $\GL_3(K_v)$ ($j = 1, 2, 3$) with eigenvalues $q^{j(3-j)/2} e_j(\alpha_{i,0}, \alpha_{i,1}, \alpha_{i,2})$.
+This purely local algebraic specification applies uniformly to arbitrary $\alpha \in (\C^\times)^{B \times B}$, including reducible principal-series parameters with repeated roots.
+
+For a conductor-zero scale $\chi$ with $\xi = -\chi$, a physical section $b : \mathcal{A}_v \times \GL_3(K_v)^B \to \C$ satisfies the \emph{torsion-Satake period tests} (\lcode{torsionTests}) if for every $\alpha \in (\C^\times)^{B \times B}$, every unramified spherical Whittaker triple $W$ for $(\xi, \alpha)$ with $W_i(1) = 1$, and every $P = (X, Y, D) \in \mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ with $D_{ij} = \alpha_{ij}^{-1}$ and $D$ of finite multiplicative order (i.e., $D^d = 1$ entrywise for some $d \ge 1$), the function $(g, z) \mapsto \mathcal{I}_{\mathrm{eff}}(\mathrm{in}(z)\,g; P, W, b)$ is $\mu_{\mathrm{dens}}$-integrable on $\Gamma_v \times (K_v^B \times K_v)$ and satisfies
+\[
+  \int_{\Gamma_v \times (K_v^B \times K_v)} \mathcal{I}_{\mathrm{eff}}\bigl(\mathrm{in}(z)\,g; P, W, b\bigr)\,d\mu_{\mathrm{dens}}(g, z) \;=\; E(P; \sqrt{q}).
+\]
+\end{definition}
+
+For spectral parameters $P = (X, Y, D)$ with $Y_i \neq 0$ and $S = \sqrt{q}$, set $Z_i = X Y_i^2 / (S \prod_{j \in B} Y_j)$ and define the exterior-square roots $\mathrm{ext}_{i,a}(D) = \prod_{b \neq a} D_{ib}$.
+We work with two explicit open convergence cones (summarized in Table~\ref{tab:cones}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Reduced cone $\mathcal{C}_{\mathrm{red}}(S)$:} $X \neq 0$, $Y_i \neq 0$, and there exist $0 \le r < R$ with $|D_{ia}| \le r$ for all $i, a$, $|X| R^3 < 1$, $|Y_i| R < 1$, and $|Z_i| R^2 < 1$ for all $i \in B$.
+  \item \emph{Absolute convergence cone $\mathcal{C}_{\mathrm{abs}}(S)$:} $Y_i \neq 0$, and there exist $0 \le r < R$, $u > 0$, and $\theta \in (0,1)$ with $|D_{ia}| \le r$, $u^6 \le \theta$, $|X| R^3 = u^6$, $|Y_i| R \le \theta^3 u^2$, and $|Z_i| S R^2 \le \theta^3 u$ for all $i \in B$.
+\end{itemize}
+Notice that $|X|R^3 = u^6 > 0$ also forces $X \neq 0$ on $\mathcal{C}_{\mathrm{abs}}(S)$, so $X$ and all $Y_i$ are nonzero throughout both cones (in Lean, complex division and integer powers are total with $0^{-1} = 0$, so the pointwise descent identity in Theorem~\ref{thm:main}(d)(i) holds without restricting $P$, while all period evaluations assume membership in $\mathcal{C}_{\mathrm{abs}}$ or $\mathcal{C}_{\mathrm{red}}$).
+Clearly $\mathcal{C}_{\mathrm{abs}}(S) \subseteq \mathcal{C}_{\mathrm{red}}(S)$ (since $S > 1$, $\theta < 1$, and $u^6 \le \theta$ force $u < 1$, whence $|X| R^3 = u^6 < 1$, $|Y_i| R \le \theta^3 u^2 < 1$, and $|Z_i| R^2 < |Z_i| S R^2 \le \theta^3 u < 1$).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{7.6cm}l@{}}
+\toprule
+Cone & Logarithmic inequalities ($\rho = \log_q R$, $x = \Re(s)+\frac12$, $y_i = \Re(s_i)+\frac12$) & Role in Theorem~\ref{thm:main} \\
+\midrule
+$\mathcal{C}_{\mathrm{red}}(\sqrt{q})$ & $x > 3\rho$, \; $y_i > \rho$, \; $\Re(C_i) + \frac12 > 2\rho$ & Oscillatory reduced shell sum \\
+$\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ & $x > 3\rho$, \; $y_i > \frac{x}{3}$, \; $\Re(C_i) > \frac{x}{6} + \frac{3\rho}{2}$ & Absolute matrix \& norm integral \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of the two spectral convergence cones (taking the union over $R > \max_{i,a}|D_{ia}|$) with~\cite[Proposition~5.2 and (5.2.6)]{getz2025triple}, where $Z_i = q^{-C_i - 1/2}$. Setting $u = q^{-(x-3\rho)/6}$ and $\theta = q^{-\delta}$ equates the second row to common strict margins $\ge \delta, 3\delta, 3\delta$.}
+\label{tab:cones}
+\end{table}
+
+\paragraph{Explanatory comparison with the conventions of~\cite{getz2025triple} (unformalized).}
+Although Theorem~\ref{thm:main} is completely self-contained in explicit local coordinates at every finite place, three subtle points link our normalization to~\cite{getz2025triple}:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+  \item \emph{Rank-one auxiliary input $\pi'_i = \omega_i^{-1}$.}
+  In our Core spherical Casselman--Shalika convention, the degree-$j$ minuscule Hecke operator has eigenvalue $q^{j(3-j)/2} e_j(\alpha_i)$; thus the roots of $\pi_i^\vee$ are $D_i = \alpha_i^{-1}$, and the roots of $\pi_i \otimes \omega_i^{-1}$ are the three pairwise products $\wedge^2 D_i$.
+  This matches the auxiliary factor in~\cite[(7nA), Proposition~10.4, Corollary~10.6]{getz2025triple}.
+  By contrast, the printed display~\cite[(8)]{getz2025triple} writes $\pi_i^\vee$ as the second input, which is a rank-$3$ factor with incompatible central covariance: twisting a single Satake triple $\alpha_i$ by a unit phase $r$ and scaling $X, Y_i$ by $r$ leaves the reduced integrand invariant on unit determinants while multiplying only $Z_i$ by $r^2$, which is absorbed by $\wedge^2 D_i$ (scaling by $r^{-2}$) rather than by $\pi_i \times \pi_i^\vee$ (which is twist-invariant).
+
+  \item \emph{Opposite additive characters.}
+  Using $\psi_\chi$ on the physical top radical and $\psi_{-\chi}$ on the Whittaker side pairs them via $\psi_\chi(x)\psi_{-\chi}(x) = 1$, avoiding the doubled character $\psi_\chi(2x)$ that would arise from two identical signs.
+  In the reduced kernel, the Whittaker shear and final additive phase combine into the single oscillator $\psi_{-\chi}\bigl(\lambda(d + \sum_i c_i y_i)\bigr)$.
+
+  \item \emph{Sum-of-shears coordinate at residue characteristic $3$.}
+  In the similitude-one coordinates of~\cite[(3.5.3)]{getz2025triple}, the sum of the three short shears is $d/[c]$ (where $[c] = \prod_{i \in B} c_i$), whereas~\cite[(4.2.4)]{getz2025triple} uses the diagonal shear $y = d/(3[c])$.
+  Thus $d(\sum_i s_i') = |3|_v\,dy$, introducing the factor $\max(1, |d|_v/|3|_v)^{-1/2}$ relative to~\cite[(4.2.4)]{getz2025triple}.
+  Whenever $3 \in \mathcal{O}_v^\times$ this factor equals~$1$ on support; above $3$ it can cost $|3|_v^{-1/2}$.
+  Theorem~\ref{thm:main} uses the sum-of-shears coordinate uniformly at every finite place.
+\end{enumerate}
+
+\section{Signed Schur Expansion, Cancellation, and Profile Construction}
+\label{sec:schur}
+
+To control the permutation symmetries and auxiliary factors simultaneously, we introduce six complex weights $A = ((A^{\mathrm{std}}_i)_{i \in B}, (A^{\mathrm{ext}}_i)_{i \in B})$ with $|A^{\mathrm{std}}_i|, |A^{\mathrm{ext}}_i| \le 1$, and consider the weighted Euler product
+\[
+  E(P; S, A) \;=\;
+  \det(I - X\, D_0 \otimes D_1 \otimes D_2)^{-1}
+  \prod_{i \in B} \det(I - A^{\mathrm{std}}_i Y_i D_i)^{-1} \det\!\bigl(I - A^{\mathrm{ext}}_i Z_i \wedge^2 D_i\bigr)^{-1}.
+\]
+Setting $A^{\mathrm{std}}_i = A^{\mathrm{ext}}_i = 1$ (unit weights) recovers $E(P; S)$ in~\eqref{eq:target-euler}.
+
+\subsection{Exponent Tables, Vandermonde Alternation, and Repeated Roots}
+
+Let $\mathcal{L} = C \sqcup (B \times B) \sqcup (B \times B)$ be the $45$-element alphabet indexing the $27$ tensor factors $X \prod_i D_{i,c_i}$, the $9$ standard factors $A^{\mathrm{std}}_i Y_i D_{i,a}$, and the $9$ exterior-square factors $A^{\mathrm{ext}}_i Z_i \mathrm{ext}_{i,a}(D)$.
+A \emph{table} is a map $t : \mathcal{L} \to \N$ with tensor entries $t_{\mathrm{tri}}(c)$, standard entries $t_{\mathrm{single}}(i, a)$, and pair entries $t_{\mathrm{pair}}(i, a)$.
+Set
+\[
+  n(t) = \sum_{c \in C} t_{\mathrm{tri}}(c), \qquad
+  k_i(t) = \sum_{a \in B} t_{\mathrm{single}}(i, a), \qquad
+  l_i(t) = \sum_{a \in B} t_{\mathrm{pair}}(i, a).
+\]
+The multiplicity of the root $D_{i,a}$ in the $t$-monomial is
+\[
+  \mathrm{cnt}_{i,a}(t) \;=\; \sum_{c : c_i = a} t_{\mathrm{tri}}(c) \;+\; t_{\mathrm{single}}(i, a) \;+\; \sum_{b \neq a} t_{\mathrm{pair}}(i, b),
+\]
+satisfying $\sum_{a \in B} \mathrm{cnt}_{i,a}(t) = n(t) + k_i(t) + 2 l_i(t)$.
+
+A \emph{signed table} is a pair $r = (t, \sigma)$ with $\sigma = (\sigma_0, \sigma_1, \sigma_2) \in S_3^B$ and sign $\mathrm{par}(\sigma) = \prod_{i \in B} \operatorname{sgn}(\sigma_i)$.
+Writing $\rho = (2, 1, 0)$ for the $\GL_3$ descent exponents, define the shifted weights $\mathrm{wt}_{i,a}(r) = \mathrm{cnt}_{i,a}(t) + \rho_{\sigma_i(a)}$.
+Call $r$ \emph{ordered} if $\mathrm{wt}_{i,0}(r) > \mathrm{wt}_{i,1}(r) > \mathrm{wt}_{i,2}(r)$ for every $i \in B$, in which case $\lambda_i(r) = (\mathrm{wt}_{i,a}(r) - \rho_a)_{a \in B}$ is a valid $\GL_3$ partition ($\lambda_{i,0} \ge \lambda_{i,1} \ge \lambda_{i,2} \ge 0$).
+Denote by $s_{\lambda(r)}(D) = \prod_{i \in B} s_{\lambda_i(r)}(D_{i,0}, D_{i,1}, D_{i,2})$ the triple product of Schur polynomials and by $\mathrm{sc}(P, S, A; t) = X^{n(t)} \prod_i (A^{\mathrm{std}}_i Y_i)^{k_i(t)} (A^{\mathrm{ext}}_i Z_i)^{l_i(t)}$ the scalar coefficient.
+
+\begin{proposition}[Unconditional Schur Expansion Across Coincident Roots]
+\label{prop:schur-expansion}
+For every $P \in \mathcal{C}_{\mathrm{red}}(S)$ and every weight tuple $A$ with $|A^{\mathrm{std}}_i|, |A^{\mathrm{ext}}_i| \le 1$, the series of ordered signed tables converges absolutely and satisfies
+\begin{equation}
+  \label{eq:schur-expansion}
+  \sum_{\substack{r = (t, \sigma) \\ r \text{ ordered}}} \mathrm{par}(\sigma)\,\mathrm{sc}(P, S, A; t)\, s_{\lambda(r)}(D)
+  \;=\; E(P; S, A),
+\end{equation}
+with no assumption that the roots $D_{i,0}, D_{i,1}, D_{i,2}$ are distinct.
+\end{proposition}
+
+\begin{proof}
+Fix $0 \le r_0 < R$ witnessing $P \in \mathcal{C}_{\mathrm{red}}(S)$, so $|D_{ia}| \le r_0 < R$, $|X|R^3 < 1$, $|Y_i|R < 1$, and $|Z_i|R^2 < 1$.
+Every letter in $\mathcal{L}$ has modulus strictly less than~$1$, so multiplying the $45$ geometric series yields absolute convergence of $\sum_t \mathrm{sc}(P, S, A; t) \prod_{i,a} D_{ia}^{\mathrm{cnt}_{i,a}(t)}$ to $E(P; S, A)$.
+Multiplying by the triple Vandermonde determinant $\Delta(D) = \prod_i \sum_{\tau_i \in S_3} \operatorname{sgn}(\tau_i) \prod_a D_{ia}^{\rho_{\tau_i(a)}}$ gives an absolutely convergent sum over all $r = (t, \sigma)$ of $\mathrm{par}(\sigma)\,\mathrm{sc}(P, S, A; t) \prod_{i,a} D_{ia}^{\mathrm{wt}_{i,a}(r)}$.
+Under the natural action of $S_3^B$ permuting the indices of $t$ and multiplying $\sigma$ on the right, any table with a repeated shifted weight $\mathrm{wt}_{i,a}(r) = \mathrm{wt}_{i,b}(r)$ ($a \neq b$) cancels in pairs, while each $S_3^B$-orbit of strictly distinct weights contains a unique ordered representative $r$, whose orbit sum equals $\mathrm{par}(\sigma)\,\mathrm{sc}(P, S, A; t)\,\Delta(D)\,s_{\lambda(r)}(D)$ by the bialternant formula.
+When the roots in each block are pairwise distinct, $\Delta(D) \neq 0$, so dividing by $\Delta(D)$ gives~\eqref{eq:schur-expansion}.
+
+To remove the distinctness assumption (including when $r_0 = 0$), choose $\rho \in (r_0, R)$ (for example $\rho = (r_0 + R)/2 > 0$).
+By the Core uniform Schur bound (\lcode{schur_uniform_bound}), there exists a constant $C_0 > 0$ depending only on $\rho/R < 1$ such that $|s_{\lambda_i}(D'_i)| \le C_0 R^{|\lambda_i|}$ for every $\GL_3$ partition $\lambda_i$ and every $D'_i$ with $|D'_{ia}| \le \rho$.
+Multiplying across $i \in B$ gives $|s_{\lambda(r)}(D')| \le C_0^3 R^{\sum_i |\lambda_i(r)|} = C_0^3 R^{3 n(t) + \sum_i k_i(t) + 2\sum_i l_i(t)}$, yielding a single $D'$-independent summable majorant over all ordered $r$ on the closed polydisc $|D'_{ia}| \le \rho$.
+Approximating an arbitrary $D$ (with $|D_{ia}| \le r_0 < \rho$) by a sequence of root-distinct tuples $D^{(m)} \to D$ inside the polydisc $|D'_{ia}| \le \rho$ and passing to the limit via dominated convergence (Tannery's theorem) yields~\eqref{eq:schur-expansion} everywhere in $\mathcal{C}_{\mathrm{red}}(S)$.
+\end{proof}
+
+\subsection{Weyl Cancellation of Non-Fitting Tables}
+
+Given an ordered signed table $r = (t, \sigma)$, write $u_i = \mathrm{wt}_{i,1}(r) - 1 = \lambda_{i,1}(r)$ and $v_i = \mathrm{wt}_{i,2}(r) = \lambda_{i,2}(r)$ for the second and third partition rows, and set $h_i = u_i + v_i - l_i(t)$ and $\mathrm{room}_i = l_i(t) + k_i(t) + \sum_{j \neq i} h_j$.
+We require the \emph{fitting condition}
+\begin{equation}
+  \label{eq:fitting}
+  u_i \;\le\; l_i(t) + \min\!\Bigl(h_i,\; k_i(t) + \sum_{j \neq i} h_j\Bigr)
+  \qquad\text{for all } i \in B,
+\end{equation}
+which guarantees that the allocated row order $T_i$ can absorb $u_i$ while keeping all geometric orders nonnegative.
+Observe that $u_i \le l_i + h_i$ holds automatically because $v_i \ge 0$; thus~\eqref{eq:fitting} fails at block $i$ if and only if $\mathrm{room}_i < u_i$.
+
+\begin{proposition}[Sign-Reversing Cancellation of Unfittable Tables]
+\label{prop:cancellation}
+The ordered signed tables failing~\eqref{eq:fitting} partition into pairs $\{r, r'\}$ of opposite sign $\mathrm{par}(\sigma') = -\mathrm{par}(\sigma)$ having identical scalar coefficients $\mathrm{sc}(P, S, A; t') = \mathrm{sc}(P, S, A; t)$ and identical Schur shapes $\lambda(r') = \lambda(r)$.
+Consequently, restricting~\eqref{eq:schur-expansion} to ordered tables that satisfy~\eqref{eq:fitting} leaves the sum $E(P; S, A)$ unchanged.
+\end{proposition}
+
+\begin{proof}
+For $i, a \in B$, let $\mathrm{axis}(i, a) \in C$ denote the tensor cell with coordinate $a$ in block $i$ and $0$ in both blocks $j \neq i$.
+Define the Weyl transposition $\mathrm{exch}_i \in S_3^B$ equal to the swap $(0\;1)$ in block $i$ and the identity in blocks $j \neq i$, so $\mathrm{exch}_i^2 = 1$ and $\mathrm{par}(\mathrm{exch}_i) = -1$.
+Define the staircase support function $\mathrm{tips}(\sigma, i, c) = \rho_{\sigma_i(a)}$ if $c = \mathrm{axis}(i, a)$ for some $a \in B$, and $0$ otherwise.
+For any signed table $r = (t, \sigma)$ and block $i \in B$, define the adjusted table $r' = \mathrm{adjust}_i(r) = (t', \sigma \circ \mathrm{exch}_i)$ by keeping $t'_{\mathrm{single}} = t_{\mathrm{single}}$, $t'_{\mathrm{pair}} = t_{\mathrm{pair}}$, and setting
+\begin{equation}
+  \label{eq:adjust-def}
+  t'_{\mathrm{tri}}(c) \;=\; t_{\mathrm{tri}}(c) + \mathrm{tips}(\sigma, i, c) - \mathrm{tips}(\sigma \circ \mathrm{exch}_i, i, c)
+  \qquad (c \in C).
+\end{equation}
+Note that $\mathrm{tips}(\sigma, i, c)$ and $\mathrm{tips}(\sigma \circ \mathrm{exch}_i, i, c)$ agree everywhere except at $c = \mathrm{axis}(i, 0)$ and $c = \mathrm{axis}(i, 1)$.
+
+Suppose $r$ is ordered and fails~\eqref{eq:fitting} at block $i$, so $\mathrm{room}_i < u_i$.
+We verify nonnegativity of~\eqref{eq:adjust-def} via the \emph{free-shift bound} (\lcode{Raw.free_shift}): for every $a \in B$, every tensor cell $c \neq \mathrm{axis}(i, a)$ with $c_i = a$ has $c_j \neq 0$ for some $j \neq i$, so its multiplicity is counted among the off-zero entries contributing to $\sum_{j \neq i} h_j$, while $t_{\mathrm{single}}(i, a) \le k_i(t)$ and $\sum_{b \neq a} t_{\mathrm{pair}}(i, b) \le l_i(t)$; hence
+\[
+  \mathrm{cnt}_{i,a}(t) \;\le\; t_{\mathrm{tri}}(\mathrm{axis}(i, a)) + \mathrm{room}_i.
+\]
+For $a \in \{0, 1\}$, ordering gives $u_i + 1 = \mathrm{wt}_{i,1}(r) \le \mathrm{wt}_{i,a}(r) = \mathrm{cnt}_{i,a}(t) + \rho_{\sigma_i(a)}$, so combining with $\mathrm{room}_i + 1 \le u_i$ yields
+\[
+  t_{\mathrm{tri}}(\mathrm{axis}(i, a)) + \rho_{\sigma_i(a)} \;\ge\; u_i - \mathrm{room}_i + 1 \;\ge\; 2 \;\ge\; \rho_{(\sigma_i \circ (0\;1))(a)}
+  \qquad (a \in \{0, 1\}).
+\]
+Thus no underflow occurs in~\eqref{eq:adjust-def}, and the balance identity
+\[
+  t'_{\mathrm{tri}}(c) + \mathrm{tips}(\sigma \circ \mathrm{exch}_i, i, c) \;=\; t_{\mathrm{tri}}(c) + \mathrm{tips}(\sigma, i, c)
+\]
+holds for every cell $c \in C$.
+
+Summing this balance identity over all $c \in C$ (using $\sum_c \mathrm{tips}(\tau, i, c) = 2 + 1 + 0 = 3$) gives $n(t') = n(t)$, so $\mathrm{sc}(P, S, A; t') = \mathrm{sc}(P, S, A; t)$.
+Summing over $\{c : c_j = a\}$ preserves the block-$j$ shifted weights identically: for $j = i$ the staircase $\rho_{\sigma_i(a)}$ cancels against $\rho_{(\sigma_i \circ (0\;1))(a)}$ to give $\mathrm{wt}_{i,a}(r') = \mathrm{wt}_{i,a}(r)$, while for $j \neq i$ all three axis cells $\mathrm{axis}(i, b)$ have $j$-coordinate $0$, contributing total sum~$3$ to the $a = 0$ margin on both sides and $0$ for $a \neq 0$, hence $\mathrm{wt}_{j,a}(r') = \mathrm{wt}_{j,a}(r)$.
+Consequently $r'$ is ordered with the exact same Schur shape $\lambda(r') = \lambda(r)$, the same lower rows $u_j, v_j, h_j$, and the \emph{exact same failure set} $\{j \in B : \mathrm{room}_j < u_j\}$.
+Choosing a single failing block $i = \mathrm{pick}(\{j : \mathrm{room}_j < u_j\})$ depending solely on the failure set, we obtain $\mathrm{adjust}_i(\mathrm{adjust}_i(r)) = r$ and $\mathrm{par}(\sigma \circ \mathrm{exch}_i) = -\mathrm{par}(\sigma)$, giving a fixed-point-free sign-reversing involution on the set of unfittable ordered tables.
+\end{proof}
+
+\subsection{Order Allocation, Capping, Rays, and Joint-Argument Profiles}
+\label{sec:profile}
+
+For any signed table $r = (t, \sigma)$ with lower rows ordered ($v_i \le u_i$, which we call \emph{lower-ordered}) and satisfying~\eqref{eq:fitting}, define the initial shares
+\[
+  e_i^{(0)} \;=\; \min\!\Bigl(h_i,\; k_i + \sum_{j \neq i} h_j\Bigr) \;\ge\; 0,
+  \qquad E^{(0)} \;=\; \sum_{i \in B} e_i^{(0)}.
+\]
+Holding every entry of $t$ except the all-zero tensor cell $t_{\mathrm{tri}}(0,0,0)$ fixed leaves $k_i, l_i, u_i, v_i, h_i$---and hence $e_i^{(0)}$ and $E^{(0)}$---completely invariant, while varying $t_{\mathrm{tri}}(0,0,0) \in \N$ moves only the total tensor degree $n(t) = n_0(r) + t_{\mathrm{tri}}(0,0,0)$ (where $n_0(r)$ is the sum of the $26$ off-origin tensor cells).
+Call $r$ \emph{early} if $n(t) < E^{(0)}$, and \emph{stable} otherwise ($n(t) \ge E^{(0)}$); call $r$ \emph{usable} if it is lower-ordered, satisfies~\eqref{eq:fitting}, and is ordered whenever it is early (in the stable range, an anchor need not have its top row ordered).
+
+For every early usable table $r$ (so $n < E^{(0)}$, and usability supplies ordering of all three rows), we apply an explicit uniform capping procedure (\lcode{Capping.lean}):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+  \item Set $\mathrm{cap} = \lfloor n/2 \rfloor + 1$ and clip \emph{every} block simultaneously:
+  \[
+    \widehat{e}_i \;=\; \min\bigl(e_i^{(0)},\; k_i + \mathrm{cap}\bigr) \qquad (i \in B).
+  \]
+  By the ordering, balance, and tail inequalities on $e^{(0)}$, the capped shares satisfy $n < \sum_i \widehat{e}_i \le 2n + \sum_i k_i + \sum_i l_i$ (\lcode{capped_large}, \lcode{capped_total}) as well as the safety inequalities $u_i \le \widehat{e}_i + l_i$, $\widehat{e}_i \le h_i$, and $2\widehat{e}_i \le k_i + \sum_j \widehat{e}_j$ (\lcode{capped_safe}).
+  \item Check the exact boundary condition $\sum_i \widehat{e}_i = \mathrm{cost}(r) \coloneqq 2n + \sum_i k_i + \sum_i l_i$ (\lcode{exception}).
+  By \lcode{rectangles}, equality holds only when $n = 3d$ ($d > 0$) with $k_i = l_i = 0$, $\widehat{e}_i = 2d$, and $u_i = d$ for all $i \in B$ (three equal rectangles with no auxiliary letters); in that case define $e^{\mathrm{red}}_0 = \widehat{e}_0 - 1$ and $e^{\mathrm{red}}_i = \widehat{e}_i$ for $i \in \{1, 2\}$, which preserves safety and the strict inequality $n < \sum_i e^{\mathrm{red}}_i < \mathrm{cost}(r)$ (\lcode{reduced_properties}).
+\end{enumerate}
+Define the final share allocation $e = (e_i)_{i \in B}$ and shift $E = \sum_{i \in B} e_i$ by setting $e = e^{\mathrm{red}}$ if $r$ is early and exceptional, $e = \widehat{e}$ if $r$ is early and non-exceptional, and $e = e^{(0)}$ if $r$ is stable.
+In the early usable regime, combining $E < \mathrm{cost}(r)$ with $\sum_i \widehat{e}_i \le 3(\lfloor n/2 \rfloor + 1) + \sum_i k_i$ and $3\sum_i \widehat{e}_i \le 6n + 2\sum_i k_i + \sum_i l_i$ yields the uniform linear saving inequality (\lcode{RayCutoff.saving})
+\begin{equation}
+  \label{eq:early-saving}
+  2E + \sum_{i \in B} k_i + \sum_{i \in B} l_i \;<\; 160\bigl(\mathrm{cost}(r) - E\bigr).
+\end{equation}
+For every usable table $r$, the allocated geometric orders
+\begin{equation}
+  \label{eq:order-allocation}
+  E = \sum_{i \in B} e_i, \quad
+  p = n - E, \quad
+  T_i = e_i + l_i, \quad
+  \kappa_i = k_i + E - 2 e_i, \quad
+  a_i = T_i - u_i, \quad
+  b_i = h_i - e_i
+\end{equation}
+satisfy $T_i, \kappa_i, a_i, b_i \in \N$ and the integrality condition $2 a_i + b_i \le T_i$ for every $i \in B$, with total geometric mass $M(x) = \sum_i (T_i + \kappa_i) = 2E + \sum_i k_i + \sum_i l_i$.
+Crucially, the exponent algebra satisfies the exact \emph{Fourier-displacement identity}
+\begin{equation}
+  \label{eq:shift-identity}
+  S^E\, X^{n - E} \prod_{i \in B} Y_i^{\kappa_i} Z_i^{T_i}
+  \;=\; X^n \prod_{i \in B} Y_i^{k_i} Z_i^{l_i},
+\end{equation}
+since substituting $Z_i = X Y_i^2 / (S \prod_j Y_j)$ yields
+\[
+  S^E X^{n-E} \prod_{i \in B} Y_i^{k_i + E - 2e_i} Z_i^{e_i + l_i}
+  \;=\; X^n \Bigl(\prod_{i \in B} Y_i^{k_i} Z_i^{l_i}\Bigr) \cdot \prod_{i \in B} \Bigl(\frac{S Z_i}{X Y_i^2}\prod_{j \in B} Y_j\Bigr)^{\!e_i}
+  \;=\; X^n \prod_{i \in B} Y_i^{k_i} Z_i^{l_i}.
+\]
+Thus displacing the Fourier order from $n$ to $p = n - E$ pays precisely the factor $S^E$ into the section amplitude.
+
+Call a usable table $r$ an \emph{anchor} if $n(t) \le \max(E^{(0)}, n_0(r))$.
+To every anchor $r$ with allocated base point $x = (T, \kappa, a, b)$ and shift $E$, attach the box widths (using truncated subtraction $m_+ = \max(m, 0)$)
+\begin{equation}
+  \label{eq:J-width}
+  J_i(r) \;=\; \max\Bigl((b_i - a_i)_+,\; \min\bigl(b_i,\; (n(t) - E)_+\bigr)\Bigr) \;\in\; [b_i - a_i,\, b_i]
+\end{equation}
+and the emission predicate \lcode{emits}$(r, p)$ on $p \in \Z$:
+if $r$ is early, $r$ emits the single negative order $p = n(t) - E < 0$ (and $J_i(r) = (b_i - a_i)_+$); if $r$ is stable, $r$ emits every $p \ge 0$ satisfying $J_i(r) \le p + \kappa_i$ for all $i \in B$.
+Every ordered fitting table $s$ has a unique matching pair $(r, p)$ with $r$ an anchor and \lcode{emits}$(r, p)$ holding such that the Weyl permutations coincide ($\sigma_r = \sigma_s$), all table entries except the origin tensor cell $(0,0,0)$ coincide, and $n(s) = p + E(r)$ (\lcode{Raw.root_anchor}, \lcode{Raw.root_emits}, \lcode{Raw.Match.unique}).
+Conversely, every anchor $r$ and emitted order $p$ uniquely determines an ordered fitting table $s = \mathrm{output}(r, p)$ matching $(r, p)$ (\lcode{Profile.lean}: \lcode{Raw.output}, \lcode{Good.injective_data}), yielding an exact bijection between emitted anchor--order pairs and ordered fitting tables, on which dominance of $(x, p)$ coincides with ordering of the top row of $s$ (\lcode{Raw.Match.dominance}).
+Both anchor types carry the common amplitude
+\[
+  \mathrm{amp}(r; A) \;=\; S^{E(r)} \Bigl(\prod_{i \in B} q^{a_i + 2b_i - J_i(r)}\Bigr)\, \mathrm{par}(\sigma) \prod_{i \in B} (A^{\mathrm{std}}_i)^{k_i} (A^{\mathrm{ext}}_i)^{l_i}
+\]
+multiplied by the box indicator $\prod_{i \in B} \mathbf{1}_{\varpi^{-J_i(r)}\mathcal{O}_v}(y_i)$ and the cutoff in $d$ and the shear-invariant joint variable $d + \sum_{i \in B} c_i y_i$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Ray anchors} (stable range): the integral disk $\mathbf{1}_{\mathcal{O}_v}(d)$ realizes all emitted orders $p \ge 0$ simultaneously along the ray at the fixed base point $x = (T, \kappa, a, b)$.
+  \item \emph{Early-degree anchors} ($p = n(t) - E < 0$): the single negative Fourier shell $p$ is realized by the inverse additive Fourier transform of $\{\lambda : \ord(\lambda) = p\}$ evaluated at the \emph{joint shear-invariant argument} $d + \sum_{i \in B} c_i y_i$, namely
+  \[
+    \bigl(q^{-p}\mathbf{1}_{\varpi^{-p}\mathcal{O}_v} - q^{-p-1}\mathbf{1}_{\varpi^{-p-1}\mathcal{O}_v}\bigr)\!\Bigl(d + \sum_{i \in B} c_i y_i\Bigr)\,\mathbf{1}_{\mathcal{O}_v}(d).
+  \]
+  Coupling $d$ and $\sum_i c_i y_i$ inside the cutoff is essential: it is invariant under opposite unipotent shears and preserves terms with $p + \kappa_i < 0$ that a decoupled cutoff in $d$ would annihilate.
+\end{itemize}
+Summing over all anchors at each base point $x$ defines the raw profile section $f_{\mathrm{raw}}(A)$ (\lcode{basic}).
+To obtain the canonical minimum-norm, $S_3$-symmetric spherical chart section $f$, we \emph{first} apply the spectral-fiber orthogonal projection $\Pi$ of Section~\ref{sec:minimality} to $f_{\mathrm{raw}}$ and \emph{then} average over all six permutations $\tau \in S_3$ acting simultaneously on the three blocks and the auxiliary weights $(A^{\mathrm{std}}_i, A^{\mathrm{ext}}_i)$: $f = \mathrm{average}(\Pi(f_{\mathrm{raw}}))$ (since the exceptional equal-rectangle adjustment breaks $S_3$-symmetry only in the raw anchor choice, and $S_3$-averaging preserves the projected assembled subspace; see Proposition~\ref{prop:projection-pythagoras}).
+
+\section{Gluing, Uniform Rapid Decay, and Period Evaluation}
+\label{sec:period}
+
+\subsection{Frame Gluing, Local Constancy, and Uniform Logarithmic-Height Bounds}
+
+On the open orbit $\mathcal{O}^{\circ}_v$, two physical Iwasawa frames representing the same point $(p, g)$ necessarily have identical discrete base levels $(T, \kappa, a, b)$ (\lcode{Frames.lean}); their continuous coordinates $(w, y, d)$ differ by the spherical chart relations of Definition~\ref{def:physical-section}, and whenever $x$ is integral (so the top-radical character is trivial on the integral stabilizer) their top-radical phases $\psi_\chi$ match identically modulo those relations, whereas at non-integral bases $f$ vanishes identically (\lcode{Glue.lean}).
+Because $f$ is integrally supported and spherical, the prescription
+\begin{equation}
+  \label{eq:physical-lift}
+  b_0\bigl(p(e), g(e)\bigr) \;=\;
+  S^{-\sum_{i \in B} \kappa_i}\,
+  \psi_\chi\!\Bigl(\sum_{i \in B} \varpi^{T_i} (u_i)_{0,1}\Bigr)\,
+  f\bigl(x, w, y(e), d\bigr)
+\end{equation}
+is independent of the choice of frame $e$, and extending by $0$ outside $\mathcal{O}^{\circ}_v$ or at diagonal levels outside integral support yields a well-defined physical section $b_0 : \mathcal{A}_v \times \GL_3(K_v)^B \to \C$.
+Compact invariance, integral support, $\psi_\chi$-equivariance, $S_3$-symmetry, and open-orbit coverage follow directly from the corresponding properties of $f$ and the frame transition equations (\lcode{PhysicalSupport.lean}, \lcode{PhysicalSymmetry.lean}).
+Moreover, a compact open tube argument (internal tube lemma in \lcode{PhysicalSmooth.lean}) constructs around every point of $\mathcal{O}^{\circ}_v \times \GL_3(K_v)^B$ an open neighborhood on which the discrete levels $(T, \kappa, a, b)$ and the top-radical phase are locally constant while $(w, y, d)$ stays inside a local constancy neighborhood of $f$, establishing local constancy of $b_0$ on $\mathcal{O}^{\circ}_v \times \GL_3(K_v)^B$.
+
+To prove the uniform rapid bound~\eqref{eq:rapid-bound}, define the total geometric mass $M(x) = \sum_{i \in B}(T_i + \kappa_i)$, the minimal admissible width
+\[
+  j_i(x, y) \;=\; \min\bigl\{j \in \N : b_i \le a_i + j \text{ and } \|y_i\|_v \le \mathrm{step}_v^j\bigr\},
+\]
+the boundary gauge exponent
+\[
+  G(x, y) \;=\; M(x) + \sum_{i \in B}\bigl(2a_i + 4b_i - j_i(x, y)\bigr),
+\]
+and the universal combinatorial constant $C_{\mathrm{prof}} = 216 \cdot 12 \cdot 3^{46}$.
+If $b_0(p(e), g(e)) = 0$ then~\eqref{eq:rapid-bound} holds trivially; otherwise $(p(e), g(e))$ lies in the support of $b_0$, so $x$ is integral and $(y, d) \in \mathcal{R}_x$.
+When $M(x) = 0$, integrality forces $x = 0$, every height factor equals~$1$, $\Xi_v(e) \ge 1$, and standardness gives $|b_0| = 1$, so~\eqref{eq:rapid-bound} holds with $C = 1$.
+For $M(x) > 0$, we establish three quantitative estimates:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \textbf{Anchor multiplicity, reserve saving, and spectral-fiber transfer.}
+  At a fixed integral base point $x$, all $45$ table entries of any contributing anchor are bounded by $M(x)$ and there are $6^3 = 216$ Weyl permutations, so the pool of active anchors contributing to $x$ has cardinality at most $216(1 + M(x))^{45}$ (\lcode{Orbital.pool_card}).
+  For every active anchor with $M(x) > 0$ emitting order $p$, the bound $\lfloor M(x)/160 \rfloor + 1 \le \sum_i \kappa_i + \sum_i l_i + 2p$ (\lcode{Budget.emitted_saving}) follows from~\eqref{eq:early-saving} in the early case and directly from $p \ge 0$ and $M(x) = 2E + \sum_i k_i + \sum_i l_i$ in the stable case; halving under the upper-radius bound $2(U(x) - n)$ (with $U(x)$ defined in~\eqref{eq:window-stratum} below) yields a strict reserve saving $\mathrm{reserve}(x) = \lfloor M(x)/320 \rfloor + 1$ (\lcode{Budget.radius_saving}).
+  Passing from observations to moments and joint-stratum pieces costs at most a linear factor $12(1 + M(x))$ (\lcode{Decay.piece_size}).
+  Under the orthogonal projection $\Pi$ of Section~\ref{sec:minimality}, the stratum average mixes all integral bases $y$ sharing the same spectral label $s(y) = s(x)$.
+  Since any two integral bases with equal label satisfy $M(x) \le 3 M(y)$ and $M(y) \le 3 M(x)$ (\lcode{SpectralFibers.mass_le}) while sharing the identical height index $\mathrm{heightIndex}(s)$, transferring the bound across the fiber replaces $\mathrm{reserve}(y) = \lfloor M(y)/320 \rfloor + 1$ by $\lfloor M(x)/960 \rfloor + 1$ and multiplies $216 \cdot 12$ by $3^{46}$ (\lcode{Decay.lean}: internal \lcode{change_box} and \lcode{average_size}).
+  Restoring the chart factor on $\Pi(f_{\mathrm{raw}})$ (\lcode{Decay.projected_decay}) and transferring across the final $S_3$-average (\lcode{Average.average_decay}) yields the pointwise bound
+  \[
+    \bigl|b_0(p(e), g(e))\bigr| \;\le\; C_{\mathrm{prof}} (1 + M(x))^{46}\, S^{G(x, y) - \sum_{i \in B}\kappa_i - (\lfloor M(x)/960 \rfloor + 1)}.
+  \]
+
+  \item \textbf{Comparison with the genuine $\mathrm{GL}_2$ spherical average.}
+  For every $m \in \Z$, $J \in \N$ with $m \le J$, and $y \in K_v$ with $\|y\|_v \le \mathrm{step}_v^J$, putting $h = \mathrm{transv}_{0,1}(y)\,\diag(1, \varpi^m)$, the integrand $|\varphi_0(k h)|$ is pointwise bounded below by $S^{m - 2J}$ on all of $K_2$ (which has unit mass), hence $\xi_2(h) \ge S^{m - 2J}$ (internal step in \lcode{Rapid.lean}).
+  Evaluating at $m_i = b_i - a_i$ and $J_i = j_i(x, y)$ gives $S^{G(x, y) - \sum_i \kappa_i} \le \Xi_v(e)$ on every supported frame $e$ (\lcode{Rapid.lean}: \lcode{HC.lower}).
+
+  \item \textbf{Uniform absorption of logarithmic powers.}
+  On every supported frame $e$, each of the five factors of $\mathrm{height}_v(e)$ in~\eqref{eq:height-def} is bounded above by $\sigma_v(x) = 1 + M(x)\log q = 1 + 2 M(x)\log S$, so $\mathrm{height}_v(e)^D \le \sigma_v(x)^{5D}$.
+  Writing $n_{\mathrm{sav}} = \lfloor M(x)/960 \rfloor + 1 \ge 1$, we have $1 + M(x) \le 961 n_{\mathrm{sav}}$ and $\sigma_v(x) \le 961 n_{\mathrm{sav}} (1 + 2\log S)$.
+  Hence for any fixed exponent $D' = 5D$,
+  \[
+    C_{\mathrm{prof}} (1 + M(x))^{46} \sigma_v(x)^{D'} \;\le\; \mathrm{cost}(D', S) \cdot n_{\mathrm{sav}}^{46 + D'},
+  \]
+  where $\mathrm{cost}(D', S) = C_{\mathrm{prof}} \cdot 961^{46 + D'} (1 + 2\log S)^{D'}$.
+  Because $\mathrm{cost}(D', S)\cdot 2^{46 + D'} = o(S)$ as $S \to \infty$, there exists a universal threshold $\mathrm{cutoff}_0(D')$ such that $\mathrm{cost}(D', S)\cdot 2^{46 + D'} \le S$ for all $S \ge \mathrm{cutoff}_0(D')$.
+  Since $n \le 2^n$ for all $n \ge 1$, for every $S \ge \mathrm{cutoff}_0(D')$ and every $n_{\mathrm{sav}} \ge 1$ we obtain
+  \[
+    \mathrm{cost}(D', S)\, n_{\mathrm{sav}}^{46 + D'} \;\le\; \bigl(\mathrm{cost}(D', S)\, 2^{46 + D'}\bigr)^{n_{\mathrm{sav}}} \;\le\; S^{n_{\mathrm{sav}}},
+  \]
+  canceling the reserve saving $S^{-n_{\mathrm{sav}}}$ with \emph{constant $C = 1$}.
+  For the remaining finite range $1 < S < \mathrm{cutoff}_0(D')$, the sequence $n^{46 + D'} S^{-n}$ is bounded above by a finite constant $C > 0$.
+  Setting $\mathrm{cutoff}(D) = \mathrm{cutoff}_0(5D)$ proves~\eqref{eq:rapid-bound} (\lcode{Height.uniform_cost}, \lcode{Rapid.rapid_bound}).
+\end{enumerate}
+
+\subsection{Whittaker Matrix Evaluation, Central Descent, and Disintegration}
+
+Let $W = (W_0, W_1, W_2)$ be any triple of unramified spherical Whittaker functions for $(\xi, \alpha)$ with $\xi = -\chi$, and let $P = (X, Y, D)$ satisfy $D_{ij} = \alpha_{ij}^{-1}$.
+For each discrete shell $t = (T, \kappa, p) \in \N^B \times \N^B \times \Z$, define the reduced kernel on $\GL_3(K_v)^B \times (\mathcal{O}_v^\times \times (\mathcal{O}_v^\times)^B \times K_v^B \times K_v)$ by
+\begin{multline}
+  \label{eq:reduced-kernel}
+  H(t, g, z, w, y, d) \;=\;
+  X^p \Bigl(\prod_{i \in B} Y_i^{\kappa_i} Z_i^{T_i}\, q^{T_i + p + \kappa_i}\, \omega_{\alpha_i}(\varpi)^{-T_i}\, W_i\bigl(\mathrm{twist}_i(t, z, w_i)\,\mathrm{shear}(y_i)\,g_i\bigr)\Bigr) \\
+  \times F(T, \kappa, w, d, (\mathrm{shear}(y_i) g_i)_i)\,\psi_\xi(\varpi^p z d),
+\end{multline}
+where $\mathrm{twist}_i(t, z, w_i) = \diag\bigl(\varpi^{T_i}, 1, (\varpi^p z \varpi^{\kappa_i} w_i)^{-1}\bigr)$ and $F$ is the Pl\"ucker-normalized bundle lift of $b_0$.
+
+\begin{proposition}[Shell Evaluation, Absolute Convergence, and Full Group Period]
+\label{prop:period-eval}
+Let $W$ be unramified spherical Whittaker functions for $(\xi, \alpha)$ and $D_{ij} = \alpha_{ij}^{-1}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \textbf{Reduced shell integral.}
+  On every shell $t$, the kernel $H$ is integrable in $(z, w, y, d)$, its inner integral and inner norm integral are independent of the choice of flag representatives $L : (N_3 \backslash \GL_3(K_v))^B \to \GL_3(K_v)^B$ and integrable over the product Weil flag measure $\mu_{\mathrm{flag},3}$.
+  On $\mathcal{C}_{\mathrm{red}}(\sqrt{q})$, the shell series $\sum_t \int_{\mathrm{Flags}} \int H(t, L(b), a)\,da\,db$ converges to $E(P; \sqrt{q}) \prod_{i \in B} W_i(1)$, and on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ the shell series of norm integrals is summable.
+
+  \item \textbf{Weil disintegration and raw-to-effective central descent.}
+  Let $\Pi : \Gamma_v \to (N_3 \backslash \GL_3)^B \times (N_2 \backslash \GL_2)^B \times \Z$ be the canonical projection with product Weil-and-counting measure $dQ$.
+  For every measurable left-unipotent-stabilizer-invariant function $F : \Gamma_v \to [0, \infty]$, every right inverse $L$ of $\Pi$, and every right translate $a \in \Gamma_v$, the fiber integral $q \mapsto \int F(\mathrm{in}(z)\,L(q))\,dz$ is measurable and satisfies
+  \begin{equation}
+    \label{eq:disintegration}
+    \int_{\Gamma_v \times (K_v^B \times K_v)} F\bigl(\mathrm{in}(z)\,g\,a\bigr)\,d\mu_{\mathrm{dens}}(g, z)
+    \;=\; \int \!\left[\int F\bigl(\mathrm{in}(z)\,L(q)\bigr)\,dz\right] dQ(q).
+  \end{equation}
+  Moreover, the map $\mathrm{raw} : \Gamma_v \times (K_v^\times)^B \times \mathcal{O}_v^\times \to \mathrm{Arg}_v$ defined by
+  \[
+    \mathrm{raw}\bigl((g_1, B, t), a, \varepsilon\bigr) \;=\; \Bigl(\bigl(a_i g_{1,i}\bigr)_i,\; \bigl(a_i B_i\bigr)_i,\; a,\; \varepsilon \varpi^t \prod_{i \in B} a_i\Bigr)
+  \]
+  is bijective, satisfies $\mathcal{I}_{\mathrm{raw}}(\mathrm{raw}(x, a, \varepsilon)) = \mathcal{I}_{\mathrm{eff}}(x)$ pointwise for all $(x, a, \varepsilon)$, and for any $P \in \mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ the function $(g, z) \mapsto \mathcal{I}_{\mathrm{eff}}(\mathrm{in}(z)\,g; P, W, b_0)$ is $\mu_{\mathrm{dens}}$-integrable on $\Gamma_v \times (K_v^B \times K_v)$ with integral $E(P; \sqrt{q}) \prod_{i \in B} W_i(1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), on a contributing Iwasawa flag $g_i = u_i \diag(\varpi^{-a_i-b_i}, \varpi^{a_i}, \varpi^{b_i}) k_i$, the opposite sign $\xi = -\chi$ cancels the top-radical characters identically, and applying the Haar translation $y_i \mapsto y_i - (u_i)_{1,2}$ brings the residual additive phase into the single oscillator $\psi_\xi(\lambda(d + \sum_i c_i y_i))$ with $\lambda = \varpi^p z$.
+The $N_3 \backslash \GL_3(K_v)$ Weil measure of the discrete Iwasawa cell $(-a_i-b_i, a_i, b_i)$ is $q^{-2a_i - 4b_i}$.
+Evaluating $W_i$ at the twisted diagonal $(\varpi^{T_i - a_i - b_i}, \varpi^{a_i}, \varpi^{b_i - p - \kappa_i})$ via the spherical Casselman--Shalika formula~\cite{casselman1980whittaker} and combining with the prefactor $q^{T_i + p + \kappa_i}$ in~\eqref{eq:reduced-kernel} yields $q^{a_i + 2b_i}\, s_{\lambda_i}(D_i)\, W_i(1)$ on dominant weights $\lambda_i = (T_i + p + \kappa_i - b_i,\; T_i - a_i,\; a_i + b_i)$ (and $0$ otherwise), so multiplying by the flag mass $q^{-2a_i - 4b_i}$ leaves the radial factor $q^{-a_i - 2b_i}$.
+For the raw profile section $f_{\mathrm{raw}}$, integrating over the $y_i$-box of volume $q^{J_i}$ cancels $q^{-a_i - 2b_i}$ against the amplitude factor $q^{a_i + 2b_i - J_i}$ identically, while the Fourier integral over $z, d$ selects precisely the emitted shell orders $p$ of each anchor; regrouping ray and early-degree profiles recovers the exact fitting Schur sum of Propositions~\ref{prop:schur-expansion} and~\ref{prop:cancellation}, evaluating to $E(P; \sqrt{q}) \prod_i W_i(1)$ on $\mathcal{C}_{\mathrm{red}}(\sqrt{q})$ (\lcode{Torus.zeta_sum}).
+
+Absolute shell summability on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ is proved in two stages.
+First, for $f_{\mathrm{raw}}$, dominance and integrality give the compensation inequality $6 p_+ \le 6p + 2\sum_i \kappa_i + \sum_i T_i$ (internal step in \lcode{Absolute.lean}), which converts the three $\mathcal{C}_{\mathrm{abs}}$ inequalities into the geometric budget bound
+\[
+  \mathrm{budget}(R, x, p) \;\coloneqq\; \bigl(|X|R^3\bigr)^p \prod_{i \in B} \bigl(|Y_i|R\bigr)^{\kappa_i} \bigl(|Z_i| S R^2\bigr)^{T_i} \;\le\; \theta^{\mathrm{len}(t)} \theta^{|p|}
+\]
+(\lcode{Absolute.budget_bound}, where $\mathrm{len}(t) = n(t) + \sum_i k_i(t) + \sum_i l_i(t)$); summing $\theta^{\mathrm{len}(t)} \theta^{|p|}$ over all anchors and $p \in \Z$ (\lcode{Absolute.pooled_series}) yields absolute summability for $f_{\mathrm{raw}}$ (\lcode{Absolute.basic_absolute}).
+Second, transferring from $f_{\mathrm{raw}}$ to the final chart section $f = \mathrm{average}(\Pi(f_{\mathrm{raw}}))$ uses packetwise contraction under $\Pi$ to deduce absolute summability on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ (\lcode{ProjectedZeta.small_absolute}), and splits packets on $\mathcal{C}_{\mathrm{red}}(\sqrt{q})$ into interior packets (controlled by proportionality) and boundary packets (controlled by the reallocated geometric majorant) to prove unconditional convergence of the projected shell series on $\mathcal{C}_{\mathrm{red}}(\sqrt{q})$ (\lcode{ProjectedZeta.large_sum}); finite $S_3$-averaging preserves both convergence and the exact sum.
+
+For~(ii), the explicit inverse of $\mathrm{raw}$ sets $t_0 = \tau / \prod_i a_i$, $t = \ord(t_0)$, $\varepsilon = t_0 \varpi^{-t} \in \mathcal{O}_v^\times$, and $(g_{1,i}, B_i) = (a_i^{-1} g_i, a_i^{-1} h_i)$.
+Direct substitution shows that all auxiliary orders $\ell_i = \ord(a_i)$ cancel identically in $\eta_{\mathrm{raw}}$ and the section multiplier $S^{t' + D' - 3L_{\mathrm{aux}}}$, the compact unit $\varepsilon$ acts through the compact rotation subgroup leaving $b_0$ invariant, and the central character $\omega_{\alpha_i}(\varpi)^{\ell_i}$ picked up by $W_i(a_i g_{1,i})$ cancels $\omega_{\alpha_i}(\varpi)^{-\ell_i}$ in~\eqref{eq:raw-integrand}.
+Thus $\mathcal{I}_{\mathrm{raw}}(\mathrm{raw}(x, a, \varepsilon)) = \mathcal{I}_{\mathrm{eff}}(x)$ pointwise before any integration (\lcode{CentralDescent.original}).
+For~\eqref{eq:disintegration}, left-invariance under the unipotent stabilizer implies that the inner fiber integral $g \mapsto \int F(\mathrm{in}(z)\,g)\,dz$ is invariant under the entire upper unipotent group $N_3^B \times N_2^B$ (by translation invariance of $\mu_{\mathrm{free}}$ in the four free coordinates); since the quotient projection $\Pi$ is surjective onto a standard Borel quotient, this fiber integral descends to a well-defined measurable function of $q = \Pi(g)$ independent of any (not necessarily measurable) right inverse $L$, and pushing forward the six radial measures to the Core Weil quotient measures and using right-translation invariance proves~\eqref{eq:disintegration} (\lcode{MatrixIntegration.matrix_integration}).
+Finally, on each discrete level $(P_i, R_i, L_i, t)$ of $\Gamma_v$, setting $p = t - \sum_i R_i$, $T_i = -P_i$, $\kappa_i = P_i - R_i - p$, and $L_i = (-a_i - b_i, a_i + P_i, b_i + R_i)$ applies two separate free-variable transformations: the unit rotation $(y_i, d) \mapsto (z w_i y_i, z d)$ ($z, w_i \in \mathcal{O}_v^\times$), which is measure-preserving (Jacobian~$1$), and the uniformizer scaling $(y_i, d) \mapsto (\varpi^{R_i - P_i} y_i, \varpi^{-p} d)$, whose pushforward scales $\mu_{\mathrm{free}}$ by $q^{\sum_i (R_i - P_i) - p}$ (\lcode{FlagMeasure.change_measure}).
+Combining this scaling with the six inverse Borel moduli, $\eta$, the unitary multiplier $S^{t+D}$, and the Pl\"ucker factor matches the reduced shell integral term-by-term, giving $\mu_{\mathrm{dens}}$-integrability of $(g, z) \mapsto \mathcal{I}_{\mathrm{eff}}(\mathrm{in}(z)\,g)$ and~\eqref{eq:exact-period} on $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ (\lcode{PeriodFormula.group_formula}).
+\end{proof}
+
+\section{Orthogonal Projection, Torsion Separation, and Minimum Norm}
+\label{sec:minimality}
+
+The explicit raw profile construction $f_{\mathrm{raw}}$ of Section~\ref{sec:profile} already produces a smooth, integrally supported section with the exact period~\eqref{eq:exact-period}, but it is not unique: adding to the canonical minimum-norm solution any \emph{nonzero} smooth spherical section supported on finitely many discrete base slices (or maintaining absolute shell convergence) whose fiber-aggregated stratum integrals vanish leaves all Whittaker periods unchanged while strictly increasing the squared norm.
+We isolate the canonical minimum-norm solution by orthogonal projection across spectral fibers, and prove that the fiber-aggregated stratum coefficients are uniquely determined by the normalized periods at finite-order Satake parameters in $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ alone.
+
+\subsection{Spectral Fibers, Orthogonal Projection, and the Physical Pythagorean Identity}
+
+Fix a finite place $v$ and a conductor-zero scale $\chi$.
+For each discrete base $x = (T, \kappa, a, b)$, define its \emph{spectral label} $s = \mathrm{label}(x) = (u, \mathrm{tail}, k) \in \N^B \times \N^B \times \Z^B$ by
+\[
+  u_i \;=\; T_i - a_i, \qquad
+  \mathrm{tail}_i \;=\; a_i + b_i, \qquad
+  k_i \;=\; \kappa_i + 2 T_i - \sum_{j \in B} T_j,
+\]
+and its \emph{height index} $\mathrm{heightIndex}(s) = \sum_{i \in B} (k_i + u_i + \mathrm{tail}_i)$; on every integral $x$, this equals $\sum_{i \in B} (\kappa_i + b_i)$ (\lcode{SpectralFibers.height_formula}).
+For every label $s$, the fiber $\mathrm{members}(s) = \{x \text{ integral} : \mathrm{label}(x) = s\}$ is finite because any $x, y \in \mathrm{members}(s)$ satisfy $M(x) \le 3 M(y)$ (\lcode{SpectralFibers.mass_le}, \lcode{finite_class}).
+Note that distinct integral bases can share the same spectral label (for example, $T_i = \kappa_i = 1, a_i = 0, b_i = 1$ and $T_i = \kappa_i = 2, a_i = 1, b_i = 0$ both have $u_i = \mathrm{tail}_i = 1, k_i = 0$), so all orthogonality and period-matching identities live on the \emph{fiber sums} over $x \in \mathrm{members}(s)$ rather than on individual bases $x$.
+
+For an admissible chart section $f$ (integrally supported, smooth, and spherical) and an integral base $x$, define the normalized local density on the support box $\mathcal{R}_x = (\varpi^{-b_i}\mathcal{O}_v)^B \times \mathcal{O}_v$ by
+\begin{equation}
+  \label{eq:density-law}
+  \rho_f(x; c) \;=\; S^{-\sum_i T_i - 2\sum_i (a_i + b_i)}\, f(x, 1, c),
+  \qquad
+  d\nu_x(c) \;=\; q^{-\sum_i b_i}\, \mathbf{1}_{\mathcal{R}_x}(c)\, d\mu_{\mathrm{free}}(c),
+\end{equation}
+so $\nu_x$ is a probability measure on $\mathcal{R}_x$ (\lcode{JointBalls.probability}).
+In the frequency variable $n = p + \sum_i T_i$ (with $p = \mathrm{orderAt}(x, n) = n - \sum_i T_i$), set $L = \mathrm{lower}(s) = \max_i (2 u_i + \mathrm{tail}_i - k_i)$ (depending only on $s = \mathrm{label}(x)$) and define the upper radius $U(x)$, the nested windows $W_{x, w, n}$, and the disjoint joint strata $A_{x, w, n}$ (\lcode{SpectralFibers.lean}, \lcode{JointBalls.lean}, \lcode{Observations.lean}) by
+\begin{equation}
+  \label{eq:window-stratum}
+  \begin{aligned}
+    U(x) &\;=\; \max\!\Bigl(\sum_{i \in B} T_i,\; \max_{i \in B}\Bigl(\sum_{j \in B} T_j + b_i - \kappa_i\Bigr)\Bigr), \\
+    W_{x, w, n} &\;=\; \Bigl\{(y, d) : \Bigl\|d + \sum_{i \in B} \varpi^{\kappa_i} w_i y_i\Bigr\|_v \le \mathrm{step}_v^{\,n - \sum_{i \in B} T_i}\Bigr\}, \\
+    A_{x, w, n} &\;=\; \begin{cases} W_{x, w, L} & \text{if } n = L, \\ W_{x, w, n} \setminus W_{x, w, n-1} & \text{if } n > L, \end{cases}
+  \end{aligned}
+\end{equation}
+so the lowest stratum $n = L$ is the full ball $W_{x, w, L}$, the higher strata $n > L$ are annuli, and $\{A_{x, w, n} \cap \mathcal{R}_x : L \le n \le U(x)\}$ partitions $\mathcal{R}_x$.
+Define the \emph{moment}, \emph{stratum piece}, and \emph{stratum mass} at $w = 1$ by
+\begin{align*}
+  \mathrm{moment}(f; x, n) &\;=\; \int_{W_{x, 1, n}} \rho_f(x; c)\,d\nu_x(c), \qquad
+  \mathrm{share}(x, n) \;=\; \nu_x(A_{x, 1, n}), \\
+  \mathrm{piece}(f; x, n) &\;=\; \int_{A_{x, 1, n}} \rho_f(x; c)\,d\nu_x(c),
+\end{align*}
+and write $\mathrm{ceilingAt}(s) = \sum_{x \in \mathrm{members}(s)} 2 M(x)$ (\lcode{Assembly.lean}).
+We write $\mathrm{agreeAt}(F, G)$ if $\sum_{x \in \mathrm{members}(s)} F(x, n) = \sum_{x \in \mathrm{members}(s)} G(x, n)$ for every label $s$ and every $n \ge \mathrm{lower}(s)$.
+
+\begin{proposition}[Spectral-Fiber Orthogonal Projection and Physical Pythagorean Identity]
+\label{prop:projection-pythagoras}
+Let $f$ be an admissible chart section.
+Define the fiber-averaged stratum coefficients
+\begin{equation}
+  \label{eq:proj-coeff}
+  C_f(s, n) \;=\;
+  \begin{cases}
+    \dfrac{\sum_{x \in \mathrm{members}(s)} \mathrm{piece}(f; x, n)}{\sum_{x \in \mathrm{members}(s)} \mathrm{share}(x, n)} & \text{if } \sum_{x \in \mathrm{members}(s)} \mathrm{share}(x, n) > 0, \\[2ex]
+    0 & \text{otherwise},
+  \end{cases}
+\end{equation}
+and for any coefficient table $C$ let $\mathrm{assemble}(C)$ be the unique chart section supported on integral bases $x$ and $c \in \mathcal{R}_x$ such that for every unit triple $w \in (\mathcal{O}_v^\times)^B$ and every $n \in [\mathrm{lower}(\mathrm{label}(x)), U(x)]$,
+\[
+  S^{-\sum_i T_i - 2\sum_i(a_i + b_i)}\,\mathrm{assemble}(C)(x, w, c) \;=\; C(\mathrm{label}(x), n)
+  \qquad \bigl(c \in A_{x, w, n} \cap \mathcal{R}_x\bigr)
+\]
+(which matches $\rho_{\mathrm{assemble}(C)}$ at $w = 1$ and extends spherically to all $w$; \lcode{Assembly.lean}).
+Let $\Pi(f) = \mathrm{assemble}(C_f)$ and let $\mathcal{V}_{\mathrm{strat}}$ be the subspace of all assembled sections $\mathrm{assemble}(C)$.
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+  \item $\Pi(f) \in \mathcal{V}_{\mathrm{strat}}$ is admissible, preserves standardness, and unconditionally satisfies the fiber equality $\mathrm{agreeAt}(\mathrm{piece}(\Pi f), \mathrm{piece}(f))$ (hence preserves all fiber-aggregated moments and observations).
+  On the absolute cone $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$, whenever the shell series of norm integrals is summable for $f$, $\Pi(f)$ preserves absolute integrability and the full Whittaker period; on the reduced cone $\mathcal{C}_{\mathrm{red}}(\sqrt{q})$, whenever the projected shell series is summable and the original shell series converges, $\Pi(f)$ preserves the reduced oscillatory shell sum (\lcode{AbsoluteTransfer.lean}: \lcode{project_absolute}, \lcode{project_hasSum}; proved for $f_{\mathrm{raw}}$ in \lcode{ProjectedZeta.lean}: \lcode{small_absolute}, \lcode{large_sum}).
+  Moreover, $S_3$-permutation averaging preserves $\mathcal{V}_{\mathrm{strat}}$ (\lcode{Projected.lean}: \lcode{average_range}).
+  \item For every admissible chart section $f$ with physical lift $b$, the cell-energy decomposition (\lcode{CellEnergy.generator_norm}, \lcode{LeastNorm.term_squared}) expresses the grade-zero physical squared norm as
+  \begin{equation}
+    \label{eq:norm-by-label}
+    \|\Phi_b\|_{\mathrm{phys}}^2 \;=\; \sum_{s} q^{-\mathrm{heightIndex}(s)} \sum_{x \in \mathrm{members}(s)} \int_{\mathcal{R}_x} |\rho_f(x; c)|^2\,d\nu_x(c) \;\in\; [0, \infty].
+  \end{equation}
+  \item For any $g = \mathrm{assemble}(C) \in \mathcal{V}_{\mathrm{strat}}$ (with physical lift $b_g$) and any admissible $f$ (with physical lift $b_f$) satisfying $\mathrm{agreeAt}(\mathrm{piece}(f), \mathrm{piece}(g))$,
+  \begin{equation}
+    \label{eq:phy-pyth}
+    \|\Phi_{b_f}\|_{\mathrm{phys}}^2 \;=\; \|\Phi_{b_g}\|_{\mathrm{phys}}^2 + \|\Phi_{b_f - b_g}\|_{\mathrm{phys}}^2
+    \qquad\text{in } [0, \infty],
+  \end{equation}
+  valid even when $\|\Phi_{b_f}\|_{\mathrm{phys}}^2 = \infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), admissibility and standardness of $\Pi(f)$ follow from spherical invariance of the $w$-dependent strata $A_{x, w, n}$ and the fact that $\mathrm{members}(\mathrm{label}(0)) = \{0\}$ (\lcode{Projection.unit_members}).
+When $\sum_{x \in \mathrm{members}(s)} \mathrm{share}(x, n) = 0$, every $x \in \mathrm{members}(s)$ has $U(x) < n$, forcing $\mathrm{piece}(f; x, n) = 0$ (\lcode{Projection.vanish_of_empty}); otherwise $\sum_{x \in \mathrm{members}(s)} \mathrm{piece}(\Pi f; x, n) = \sum_{x \in \mathrm{members}(s)} \mathrm{share}(x, n)\, C_f(s, n) = \sum_{x \in \mathrm{members}(s)} \mathrm{piece}(f; x, n)$ (\lcode{Projection.projection_pieces}).
+For~(2), writing $\mathrm{cellCost}(x) = M(x) + \sum_{i \in B}(2a_i + 4b_i)$, disintegrating~\eqref{eq:sq-norm} over discrete base slices $x$ yields $\|\Phi_b\|_{\mathrm{phys}}^2 = \sum_x \mathrm{term}(f, x)$ with
+\[
+  \mathrm{term}(f, x) \;=\; q^{-\mathrm{cellCost}(x)} \int_{\mathcal{R}_x} |f(x, 1, c)|^2\,d\mu_{\mathrm{free}}(c)
+\]
+(\lcode{CellEnergy.generator_norm}).
+For every integral $x$, the exponent identity (\lcode{LeastNorm.cost_identity})
+\[
+  -\mathrm{heightIndex}(\mathrm{label}(x)) - \sum_{i \in B} b_i - \sum_{i \in B} T_i - 2\sum_{i \in B}(a_i + b_i) \;=\; -\mathrm{cellCost}(x)
+\]
+rewrites $\mathrm{term}(f, x) = q^{-\mathrm{heightIndex}(\mathrm{label}(x))} \int_{\mathcal{R}_x} |\rho_f(x; c)|^2\,d\nu_x(c)$ (\lcode{LeastNorm.term_squared}).
+Grouping by spectral label $s = \mathrm{label}(x)$ gives~\eqref{eq:norm-by-label}, with the weight $q^{-\mathrm{heightIndex}(s)}$ constant across the finite fiber $\mathrm{members}(s)$.
+For~(3), expanding $|\rho_f|^2 = |\rho_g|^2 + 2\Re(\overline{\rho_g}\rho_{f-g}) + |\rho_{f-g}|^2$ on each $x \in \mathrm{members}(s)$ and summing over the finite fiber $\mathrm{members}(s)$ produces the cross term
+\[
+  2 \sum_{n \ge \mathrm{lower}(s)} \Re\!\Bigl(\overline{C(s, n)} \sum_{x \in \mathrm{members}(s)} \mathrm{piece}(f - g; x, n)\Bigr) \;=\; 0
+\]
+by $\mathrm{agreeAt}(\mathrm{piece}(f), \mathrm{piece}(g))$ (\lcode{LeastNorm.cross_zero}, \lcode{finite_pythagoras}).
+Multiplying each fiber identity by $q^{-\mathrm{heightIndex}(s)}$ and summing over all labels $s$ in $[0, \infty]$ proves~\eqref{eq:phy-pyth} (\lcode{LeastNorm.pythagoras}).
+\end{proof}
+
+\paragraph{Finiteness of $\|\Phi_{b_0}\|_{\mathrm{phys}}^2$.}
+Grouping integral base points $x$ by their saving level $n = \mathrm{saving}(x)$ (with $n = 0$ for $x = 0$ and $n = \lfloor M(x)/960 \rfloor + 1$ for $M(x) > 0$), every coordinate of $x$ and every admissible width $J_i$ is bounded by $960(n+1)$ (\lcode{ShellCover.saving_bound}, \lcode{EnergySeries.levelsAt}).
+Thus at level $n$ there are at most $(960(n+1))^{12}$ integral base points $x$ and $(960(n+1))^3$ width boxes covering $\mathcal{R}_x$, while the squared decay bound of Section~\ref{sec:period} contributes at most $C_{\mathrm{prof}}^2 (960(n+1))^{92} q^{-n}$ per box.
+Since $92 + 3 + 12 = 107$, summing over all levels $n \ge 0$ gives (\lcode{EnergySeries.series_summable}, \lcode{generator_finite})
+\begin{equation}
+  \label{eq:energy-series}
+  \|\Phi_{b_0}\|_{\mathrm{phys}}^2 \;\le\; C_{\mathrm{prof}}^2\, 960^{107} \sum_{n=0}^{\infty} (n + 1)^{107} q^{-n} \;<\; \infty.
+\end{equation}
+
+\subsection{Torsion Satake Separation and Equality Rigidity}
+
+It remains to show that agreement on \lcode{torsionTests} forces $\mathrm{agreeAt}(\mathrm{piece}(f_c), \mathrm{piece}(f_{b_0}))$, and that $\|\Phi_{c - b_0}\|_{\mathrm{phys}}^2 = 0$ forces $c = b_0$ pointwise.
+
+\begin{lemma}[Separation of Schur Polynomials on Torsion Satake Data]
+\label{lem:torsion-separation}
+Let $S_0$ be a finite index set, let $m : S_0 \to (\N^B)^B$ assign to each $j \in S_0$ a triple of nonincreasing $\GL_3$ partitions $m(j)_i = (m(j)_{i,0} \ge m(j)_{i,1} \ge m(j)_{i,2})$, and let $a : S_0 \to \C$ be complex coefficients.
+Suppose that for every root matrix $D \in (\C^\times)^{B \times B}$ of finite multiplicative order (i.e., $D^d = 1$ entrywise for some $d \ge 1$),
+\begin{equation}
+  \label{eq:schur-rel}
+  \sum_{j \in S_0} a(j)\, s_{m(j)}(D) \;=\; 0.
+\end{equation}
+Then for every triple of partitions $r$, $\sum_{j \in S_0 : m(j) = r} a(j) = 0$.
+\end{lemma}
+
+\begin{proof}
+We first prove the analogous monomial isolation statement: if a finite sum $\sum_{i \in I} a_i D^{M(i)} = 0$ (where $D^{M} = \prod_{a,b} D_{ab}^{M_{ab}}$) holds for every finite-order matrix $D$, then $\sum_{i \in I : M(i) = R} a_i = 0$ for every exponent matrix $R \in \N^{B \times B}$.
+We induct on $|I|$.
+If $M(i) = R$ for all $i \in I$, evaluating at $D = 1$ (which has finite order~$1$) gives $\sum_{i \in I} a_i = 0$.
+Otherwise, pick $i_0 \in I$ with $M(i_0) \neq R$, and choose coordinates $(a_0, b_0)$ where $M(i_0)_{a_0, b_0} \neq R_{a_0, b_0}$.
+Set $d = M(i_0)_{a_0, b_0} + R_{a_0, b_0} + 1 \ge 1$, let $\zeta = e^{2\pi i / d}$, and define $E \in (\C^\times)^{B \times B}$ to equal $\zeta$ at $(a_0, b_0)$ and $1$ elsewhere.
+Then $E^d = 1$, and $E^{M(i_0)} = \zeta^{M(i_0)_{a_0, b_0}} \neq \zeta^{R_{a_0, b_0}} = E^R$ since both exponents lie in $[0, d-1]$ and are distinct.
+Because the set of finite-order matrices is closed under entrywise multiplication ($D, E$ finite-order $\implies D \cdot E$ finite-order), replacing $a_j$ by $b_j = (E^{M(j)} - E^{M(i_0)}) a_j$ eliminates $i_0$ while preserving the vanishing identity on all finite-order $D$:
+\[
+  \sum_{j \in I \setminus \{i_0\}} b_j\, D^{M(j)} \;=\; \sum_{j \in I} a_j\,(D \cdot E)^{M(j)} - E^{M(i_0)} \sum_{j \in I} a_j\, D^{M(j)} \;=\; 0.
+\]
+By the induction hypothesis, $\sum_{j \in I \setminus \{i_0\} : M(j) = R} (E^R - E^{M(i_0)}) a_j = 0$, and canceling the nonzero scalar $E^R - E^{M(i_0)}$ completes the induction.
+
+Now, given~\eqref{eq:schur-rel}, multiply both sides by the triple Vandermonde determinant $\Delta(D)$ (with \emph{no} division, so the relation remains valid at every repeated finite-order matrix $D$).
+By the bialternant identity $\Delta(D)\, s_{m(j)}(D) = \sum_{\tau \in S_3^B} \mathrm{par}(\tau)\, D^{\tau \cdot (m(j) + \rho)}$, this yields a finite monomial relation over $S_0 \times S_3^B$ with exponents $M(j, \tau) = \tau \cdot (m(j) + \rho)$.
+Because $m(j)_i + \rho$ is strictly decreasing in each block $i \in B$, we have $\tau \cdot (m(j) + \rho) = r + \rho$ if and only if $\tau = 1$ and $m(j) = r$.
+Applying monomial isolation at $R = r + \rho$ yields $\sum_{j \in S_0 : m(j) = r} a(j) = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Parts~(a), (b), and~(d) follow from the construction of Sections~\ref{sec:schur}--\ref{sec:period} and Proposition~\ref{prop:period-eval}, together with the finite squared norm $\|\Phi_{b_0}\|_{\mathrm{phys}}^2 < \infty$ in~\eqref{eq:energy-series}.
+
+For part~(c), let $c$ be any smooth, compact-invariant, integrally supported, $\psi_\chi$-equivariant physical section satisfying \lcode{torsionTests} at parameters in $\mathcal{C}_{\mathrm{abs}}(\sqrt{q})$, and let $f_c$ be its restriction to the normalized row frame (which is admissible).
+For every active pair $t = (x, p)$ (meaning $x$ is integral and $(x, p)$ is dominant), put $s = \mathrm{label}(x)$ and $n = p + \sum_i T_i$, and define the \emph{charge}
+\[
+  \mathrm{charge}(s, n) \;=\; 2n + \sum_{i \in B} k_i \;=\; 2p + M(x) \;=\; \mathrm{degreeAt}(x, p).
+\]
+Notice that after eliminating $Z_i = X Y_i^2 / (S \prod_j Y_j)$, the scalar monomial $X^p \prod_i Y_i^{\kappa_i} Z_i^{T_i} = S^{-\sum_i T_i} X^n \prod_i Y_i^{k_i}$ can carry negative exponents $k_i \in \Z$.
+Rather than expanding in four variables, fix any finite-order root matrix $D$ (giving $\alpha_{ij} = D_{ij}^{-1}$) and normalized unramified Whittaker triple $W$ ($W_i(1) = 1$), and specialize along the circle $P(z) = \mathrm{along}(D, t_0 z) = ((t_0 z)^2, (t_0 z, t_0 z, t_0 z), D)$ with $|z| = 1$ and $t_0 > 0$ small enough that $P(z) \in \mathcal{C}_{\mathrm{abs}}(\sqrt{q})$ for all $|z| = 1$ (\lcode{DegreeTest.circle_exists}).
+Along this circle, $Z_i = t_0 z / S$ and the scalar monomial evaluates to $S^{-\sum_i T_i} (t_0 z)^{\mathrm{charge}(s, n)}$; absorbing the $S^{-\sum_i T_i}$ factor together with the box normalization into the normalized orbital observation $O(f; x, n)$ (\lcode{Observations.observation}, \lcode{DegreeTest.zeta_tag}) leaves $(t_0 z)^{\mathrm{degreeAt}(t)}$, so subtracting the absolutely convergent period series of $b_0$ from that of $c$ yields $\sum_{t \text{ active}} z^{\mathrm{degreeAt}(t)}\, t_0^{\mathrm{degreeAt}(t)}\, s_{\mathrm{rows}(s(t), n(t))}(D)\, \bigl(O(f_c; t) - O(f_{b_0}; t)\bigr) = 0$ for all $|z| = 1$.
+For every integer $w \in \Z$, the active set $\mathrm{blockAt}(w) = \{t \text{ active} : \mathrm{degreeAt}(t) = w\}$ is finite (since $M(x) \le 3w$ by \lcode{SpectralFibers.charge_bound}).
+Integrating against $z^{-w}$ over the unit circle (\lcode{DegreeTest.degree_zero}) and canceling $t_0^w \neq 0$ produces, for every $w \in \Z$ and every finite-order $D$, the finite Schur relation (\lcode{DegreeTest.block_schurs})
+\[
+  \sum_{t \in \mathrm{blockAt}(w)} s_{\mathrm{rows}(s(t), n(t))}(D)\, \bigl(O(f_c; t) - O(f_{b_0}; t)\bigr) \;=\; 0.
+\]
+
+Applying Lemma~\ref{lem:torsion-separation} isolates every partition triple $\lambda = (\lambda_0, \lambda_1, \lambda_2)$ at fixed charge $w$.
+For any $(s, n)$ with $n \ge \mathrm{lower}(s)$, the three rows of $\lambda_i = \mathrm{rows}(s, n)_i$ are $(n + k_i - u_i - \mathrm{tail}_i,\; u_i,\; \mathrm{tail}_i)$, so summing all nine entries gives $\sum_{i \in B} |\lambda_i| = 3n + \sum_{i \in B} k_i = n + \mathrm{charge}(s, n) = n + w$.
+Hence $(\lambda, w)$ uniquely determines $(s, n)$ via
+\[
+  n \;=\; \sum_{i \in B} |\lambda_i| - w, \qquad
+  u_i \;=\; \lambda_{i,1}, \qquad
+  \mathrm{tail}_i \;=\; \lambda_{i,2}, \qquad
+  k_i \;=\; \lambda_{i,0} + u_i + \mathrm{tail}_i - n
+\]
+(\lcode{SpectralRows.lean}).
+Therefore $\mathrm{agreeAt}(O(f_c), O(f_{b_0}))$ holds (\lcode{Determine.determine}).
+Finally, for each label $s$, writing $M_n(f) = \sum_{x \in \mathrm{members}(s)} \mathrm{moment}(f; x, n)$ and setting $O_n(f) = \sum_{x \in \mathrm{members}(s)} O(f; x, n)$, the fiber-aggregated moments satisfy the exact recurrence
+\[
+  q\, M_n(f) - M_{n+1}(f) \;=\; (q - 1)\, O_n(f)
+\]
+and agree with $O_n(f)$ for all $n \ge \mathrm{ceilingAt}(s)$ (\lcode{Assembly.sum_step}, \lcode{sum_end}).
+Descending induction from $\mathrm{ceilingAt}(s)$ recovers $M_n(f_c) = M_n(f_{b_0})$ for all $n \ge \mathrm{lower}(s)$.
+Since $\sum_{x \in \mathrm{members}(s)} \mathrm{piece}(f; x, n)$ equals $M_n(f)$ at the lowest stratum $n = \mathrm{lower}(s)$ and $M_n(f) - M_{n-1}(f)$ for $n > \mathrm{lower}(s)$ (\lcode{Assembly.sum_piece}), this yields $\mathrm{agreeAt}(\mathrm{piece}(f_c), \mathrm{piece}(f_{b_0}))$ (\lcode{Assembly.lean}: \lcode{observation_iff}; \lcode{Determine.lean}: \lcode{determine_pieces}).
+Proposition~\ref{prop:projection-pythagoras}(3) (since $f_{b_0} = \mathrm{average}(\Pi(f_{\mathrm{raw}})) \in \mathcal{V}_{\mathrm{strat}}$) then yields~\eqref{eq:pythagoras} and hence $\|\Phi_{b_0}\|_{\mathrm{phys}}^2 \le \|\Phi_c\|_{\mathrm{phys}}^2$ (\lcode{PhysicalMinimum.physical_minimum}).
+
+Finally, suppose $\|\Phi_c\|_{\mathrm{phys}}^2 = \|\Phi_{b_0}\|_{\mathrm{phys}}^2$.
+Since $\|\Phi_{b_0}\|_{\mathrm{phys}}^2 < \infty$, subtracting it from~\eqref{eq:pythagoras} forces $\|\Phi_{c - b_0}\|_{\mathrm{phys}}^2 = 0$.
+Because $f_c - f_{b_0}$ is locally constant on every chart slice and $\nu_x$ assigns strictly positive measure to every nonempty open neighborhood in $\mathcal{R}_x$, vanishing of the squared integral in~\eqref{eq:norm-by-label} forces $f_c = f_{b_0}$ pointwise on every chart (\lcode{LeastNorm.term_faithful}).
+By uniqueness of the compact-invariant, $\psi_\chi$-equivariant physical lift on the open orbit (and vanishing of both $b_0$ and $c$ outside the open orbit by integral support), we conclude $c = b_0$ pointwise on $\mathcal{A}_v \times \GL_3(K_v)^B$.
+\end{proof}
+
+\FloatBarrier
+\section{Lean~4 Formalization and Verification Audit}
+\label{sec:formalization}
+
+\subsection{Artifact Provenance and Reproducible Verification}
+
+The entire proof of Theorem~\ref{thm:main} is formalized in Lean~4 inside the Truth Mines repository, pinned to commit \lcode{a6f73fa6744548d9149642c2149354f6c3c6c7f6}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Repository snapshot:} \url{https://github.com/tomato414941/truth-mines/tree/a6f73fa6744548d9149642c2149354f6c3c6c7f6/TruthMines/Results/TripleProductBasic}
+  \item \textbf{Package directory Git tree:} \lcode{063f1f8e4be8ca38d35775b2270895de3c0804be}
+  \item \textbf{Toolchain and Mathlib:} \lcode{leanprover/lean4:v4.35.0}, Mathlib revision \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}
+  \item \textbf{Exported theorem:} \lcode{TruthMines.Results.TripleProductBasic.spherical_triple_product_basic_section} of type \lcode{Claim.spherical_triple_product_basic_section}
+  \item \textbf{Transitive Truth Mines closure:} $264$ modules ($58{,}214$ lines, exact newline count): $79$ modules ($16{,}718$ lines) in \lcode{Results.TripleProductBasic}, $106$ modules ($21{,}470$ lines) in \lcode{Core.NumberTheory.Automorphic} (supplying spherical Whittaker functions, Casselman--Shalika, Iwasawa decompositions, and Weil quotient measures), $38$ modules ($10{,}871$ lines) in \lcode{Core.NumberTheory.Arith}, $24$ modules ($5{,}524$ lines) in \lcode{Core.MeasureTheory}, $7$ modules ($1{,}679$ lines) in \lcode{Core.NumberTheory.Transcendence}, $7$ modules ($1{,}492$ lines) in \lcode{Core.LinearAlgebra}, $2$ modules ($136$ lines) in \lcode{Core.Analysis}, and $1$ module ($324$ lines) in \lcode{Core.OperatorTheory}.
+\end{itemize}
+
+The formalization is reproduced from a clean detached checkout at the pinned commit by running
+\begin{center}
+  \texttt{lake build} \lcode{TruthMines.Results.TripleProductBasic.Solution}
+\end{center}
+followed by \texttt{\#check} and \texttt{\#print axioms} on \lcode{TruthMines.Results.TripleProductBasic.spherical_triple_product_basic_section}, which succeeds cleanly and reports exclusively the three standard Lean~4 axioms:
+\[
+  [\texttt{propext},\; \texttt{Classical.choice},\; \texttt{Quot.sound}].
+\]
+A static audit across all $264$ modules ($58{,}214$ lines) in the transitive closure confirms zero code occurrences of \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{unsafe}.
+
+\subsection{Module Inventory and Theorem Correspondence}
+
+Table~\ref{tab:modules} organizes all $79$ modules of \lcode{TruthMines.Results.TripleProductBasic} ($16{,}718$ lines) into seven architectural layers, and Table~\ref{tab:correspondence} maps the principal results of Sections~\ref{sec:intro}--\ref{sec:minimality} to their Lean~4 declarations.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}rr>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+Layer & Files & Lines & Modules (under \lcode{TripleProductBasic}) \\
+\midrule
+Public specification \& entrypoint & 18 & 1{,}217 & \lcode{Statement}, \lcode{Solution}, \texttt{Statement.\{Spectral, Indices, Local, Section, Integral, Convergence, Bundle, Quotient, Ambient, HarishChandra, Physical, Action, Stabilizer, Norm, Period, Original\}} \\
+Schur expansion \& cancellation & 5 & 1{,}509 & \lcode{Tables}, \lcode{WeylSum}, \lcode{SchurExpansion}, \lcode{Cancellation}, \lcode{ChartFormulas} \\
+Capping, rays \& profile section & 9 & 2{,}601 & \lcode{Capping}, \lcode{RayCutoff}, \lcode{BallTransform}, \lcode{Profile}, \lcode{Support}, \lcode{Actions}, \lcode{Average}, \lcode{Orbital}, \lcode{ProfileBounds} \\
+Physical gluing, symmetry \& decay & 11 & 2{,}836 & \lcode{Frames}, \lcode{Glue}, \lcode{Slice}, \lcode{PhysicalSmooth}, \lcode{PhysicalSupport}, \lcode{PhysicalSymmetry}, \lcode{Height}, \lcode{Rapid}, \lcode{Budget}, \lcode{Decay}, \lcode{Projected} \\
+Whittaker evaluation \& quotient sums & 10 & 2{,}223 & \lcode{WhittakerMatrix}, \lcode{FlagVolume}, \lcode{Torus}, \lcode{Absolute}, \lcode{AbsoluteTransfer}, \lcode{QuotientSum}, \lcode{ShellCover}, \lcode{Witness}, \lcode{Alignment}, \lcode{GroupMatrix} \\
+Group period, central descent \& disintegration & 12 & 2{,}951 & \lcode{RawVariables}, \lcode{CentralDescent}, \lcode{FlagMeasure}, \lcode{MatrixIntegration}, \lcode{MatrixSupport}, \lcode{GroupLevels}, \lcode{GroupValue}, \lcode{PeriodDescent}, \lcode{PeriodLevels}, \lcode{PeriodFormula}, \lcode{CellEnergy}, \lcode{EnergySeries} \\
+Projection, torsion tests \& minimality & 14 & 3{,}381 & \lcode{SpectralRows}, \lcode{SpectralFibers}, \lcode{JointBalls}, \lcode{Observations}, \lcode{Projection}, \lcode{Assembly}, \lcode{ProjectedZeta}, \lcode{ReadFrame}, \lcode{ReadBundle}, \lcode{ReadSection}, \lcode{DegreeTest}, \lcode{LeastNorm}, \lcode{Determine}, \lcode{PhysicalMinimum} \\
+\midrule
+\textbf{Total} & \textbf{79} & \textbf{16{,}718} & \\
+\bottomrule
+\end{tabular}
+\caption{Complete 79-module inventory of the \lcode{TruthMines.Results.TripleProductBasic} package.}
+\label{tab:modules}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.1cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Manuscript item & Primary Lean~4 declaration(s) & Module \\
+\midrule
+Theorem~\ref{thm:main} & \lcode{spherical_triple_product_basic_section} & \lcode{Solution}, \lcode{Statement} \\
+Proposition~\ref{prop:schur-expansion} & \lcode{Parameters.expansion}, \lcode{Parameters.sum_distinct}, \lcode{Parameters.majorant} & \lcode{SchurExpansion} \\
+Proposition~\ref{prop:cancellation} & \lcode{Raw.adjust_twice}, \lcode{Raw.adjust_failure}, \lcode{Raw.adjust_wt}, \lcode{good_sum} & \lcode{Cancellation} \\
+Order allocation \& profiles & \lcode{Raw.capped_safe}, \lcode{Raw.root_anchor}, \lcode{Raw.root_emits}, \lcode{Raw.Match.unique}, \lcode{reassemble} & \lcode{Capping}, \lcode{RayCutoff}, \lcode{Profile} \\
+Physical gluing \& smoothness & \lcode{Geometry.extension}, \lcode{Extends.smooth}, \lcode{Extends.symmetry} & \lcode{Glue}, \lcode{PhysicalSmooth}, \lcode{PhysicalSymmetry} \\
+Uniform logarithmic rapid decay & \lcode{HC.uniform_cost}, \lcode{HC.lower}, \lcode{HC.rapid_bound}, \lcode{Extends.rapid} & \lcode{Height}, \lcode{Rapid}, \lcode{Decay}, \lcode{PhysicalSymmetry} \\
+Proposition~\ref{prop:period-eval}(i) & \lcode{Lifts.kernel_value}, \lcode{zeta_sum}, \lcode{basic_absolute}, \lcode{large_sum}, \lcode{small_absolute}, \lcode{Lifts.evaluate} & \lcode{WhittakerMatrix}, \lcode{Torus}, \lcode{Absolute}, \lcode{ProjectedZeta}, \lcode{QuotientSum} \\
+Proposition~\ref{prop:period-eval}(ii) & \lcode{raw_bijective}, \lcode{matrix_integration}, \lcode{Central.original}, \lcode{group_formula} & \lcode{RawVariables}, \lcode{MatrixIntegration}, \lcode{CentralDescent}, \lcode{PeriodFormula} \\
+Proposition~\ref{prop:projection-pythagoras} \&~\eqref{eq:energy-series} & \lcode{projection_pieces}, \lcode{term_squared}, \lcode{finite_pythagoras}, \lcode{pythagoras}, \lcode{generator_finite} & \lcode{Projection}, \lcode{LeastNorm}, \lcode{CellEnergy}, \lcode{EnergySeries} \\
+Lemma~\ref{lem:torsion-separation} & \lcode{power_separation}, \lcode{isolate}, \lcode{isolate_schur} & \lcode{Determine} \\
+Minimality \& equality rigidity & \lcode{block_schurs}, \lcode{determine}, \lcode{determine_pieces}, \lcode{minimum_from_tests}, \lcode{physical_minimum} & \lcode{DegreeTest}, \lcode{Determine}, \lcode{PhysicalMinimum} \\
+\bottomrule
+\end{tabular}
+\caption{Principal Lean~4 declarations corresponding to Sections~\ref{sec:intro}--\ref{sec:minimality}.}
+\label{tab:correspondence}
+\end{table}
+
+\subsection{Statement-Fidelity Audit}
+
+To verify what \lcode{Claim.spherical_triple_product_basic_section} directly asserts in \lcode{Statement.lean}, we highlight five structural properties:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item \textbf{Universal cutoff quantifier order.}
+  The threshold function \lcode{cutoff} (of type $\N \to \R$) is existentially quantified at the outermost level, \emph{before} quantifying over the number field $K$, the finite place $v$, the character scale $\chi$, and the height exponent $D$.
+  Likewise, the chart section $f$ is independent of $\chi$, and for each $\chi$ a single physical section $b_0$ works simultaneously for all Satake triples $\alpha$ and all spectral parameters $P$ in the convergence cones.
+
+  \item \textbf{No distinct-root or temperedness restriction on the main period.}
+  In part~(d), $\alpha$ (\lcode{Satake}) ranges over arbitrary triples in $(\C^\times)^{3\times 3}$, including arbitrary repeated roots and non-tempered parameters, and the theorem supplies both normalized Whittaker functions ($W_i(1) = 1$ for $i \in \{0,1,2\}$) and nonempty witness points in \texttt{P.integralCone (rootQ v)}.
+  Torsion Satake data (\texttt{IsOfFinOrder P.D}) appears only as the \emph{weak hypothesis} on competitors in \lcode{torsionTests}.
+
+  \item \textbf{Extended-real physical squared norm.}
+  The norm \lcode{squareNorm} takes values in $\R_{\ge 0} \cup \{\infty\}$ (\lcode{ENNReal}), so competitors $c$ in~\eqref{eq:pythagoras} are not assumed a priori to be square-integrable, and equality of norms yields literal function equality $c = b_0$ across all of $\text{\lcode{Ambient}}(v) \times \text{\lcode{Groups}}(v)$.
+
+  \item \textbf{Unrestricted raw representatives and flag disintegration.}
+  The predicate \lcode{originalFormula} verifies bijectivity of \lcode{raw}, full Weil-quotient \lcode{disintegration} for arbitrary measurable left-stabilizer-invariant tests, arbitrary right inverses $L$, and arbitrary right translations $a$, pointwise equality of raw and effective integrands, and \lcode{groupFormula} for arbitrary point-dependent central scalars $a(g)$ and units $\varepsilon(g)$.
+
+  \item \textbf{Formalized versus unformalized boundary.}
+  Every assertion of Theorem~\ref{thm:main} (existence, smoothness, support, symmetry, uniform rapid bound with $C = 1$ above $\mathrm{cutoff}(D)$, finite squared norm, Pythagorean minimality and equality rigidity, raw/effective central descent, Weil disintegration, and exact period evaluation on both cones) is directly proven by \lcode{spherical_triple_product_basic_section}.
+  Section~\ref{sec:prior-work}, the explanatory dictionary in Section~\ref{sec:conventions}, and Remark~\ref{rem:scope} provide unformalized mathematical context.
+\end{enumerate}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

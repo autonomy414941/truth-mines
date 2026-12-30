@@ -61,7 +61,7 @@ theorem Joint.earn_free (h : Joint x y) (f : Ω → J) (hl : Local x f)
   have hg : Local (mark K x) g := fun _ _ he ↦ hl _ _ (congrArg Prod.fst he)
   have he : avg (r ∘ f) = avg (r ∘ g) := by
     rw [avg_prod (r ∘ g)]
-    simp [g, Function.comp_def]
+    simp [g]
   refine ⟨⟨K, inferInstance, inferInstance⟩, he.trans_le ((h.marked K).free_avg g hg r ?_)⟩
   intro j hj
   let e := pieceEquiv K f j

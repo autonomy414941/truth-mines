@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Results.CancellativeRegion
 
 open Finset Filter Real TruthMines.Cancellative
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 open TruthMines.BMC TruthMines.BMC.Feedback
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
@@ -25,7 +26,7 @@ section Helpers
 
 variable {A B : Type} [Fintype A] [Fintype B] {n : ℕ}
 
-private def family (u : A → Word Bool n) : Family (Fin n) :=
+private def family (u : A → Word Bool n) : Finset (Finset (Fin n)) :=
   univ.image (silent ∘ u)
 
 private theorem from_code {u : A → Word Bool n} {v : B → Word Bool n}

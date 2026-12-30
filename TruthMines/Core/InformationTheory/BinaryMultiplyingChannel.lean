@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Core.InformationTheory.UniformAverage
+public import TruthMines.Core.InformationTheory.UniformExpectation
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Blackwell's Binary Multiplying Channel: Feedback Protocols and History Partitions
@@ -88,7 +91,7 @@ theorem talk_word (n : ℕ) (u : A → Word Bool n) (v : B → Word Bool n) :
 /-- Joint probability that at least one recipient decodes incorrectly under independent uniform
 messages. -/
 def error [Fintype A] [Fintype B] (p : A → B → B) (q : A → B → A) : ℝ :=
-  avg (fun a ↦ avg (fun b ↦ ind (p a b ≠ b ∨ q a b ≠ a)))
+  Finset.expect univ (fun a ↦ Finset.expect univ (fun b ↦ ind (p a b ≠ b ∨ q a b ≠ a)))
 
 namespace History
 

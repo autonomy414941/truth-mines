@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.Moments
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.VolumeTensor
 import Mathlib.Logic.Equiv.Prod
@@ -20,6 +21,7 @@ set_option autoImplicit false
 
 open BigOperators Matrix Finset Classical MeasureTheory
 open scoped Matrix InnerProductSpace
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 open CompactGraph

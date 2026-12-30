@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.PentagonKernel
 public import TruthMines.Results.StrictCircle.Balance
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -13,7 +14,7 @@ the saving on the set of occupied output words. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel TruthMines.Results.FractionalSpectrum Real
 namespace TruthMines.Results.StrictCircle
 
 variable {n m k : ℕ} {u r c : ℝ} {I : Type} [Fintype I] [Nonempty I]
@@ -40,21 +41,21 @@ private theorem root {d : ℝ} (hd : 0 < d) :
   linarith
 
 private theorem tilted (h : 1 ≤ u) :
-    log (row (beta*u)) + log (row (beta/u)) - 2*log (row beta) ≤ (u-1)^2 := by
+    log (rowWeight (beta*u)) + log (rowWeight (beta/u)) - 2*log (rowWeight beta) ≤ (u-1)^2 := by
   have p : 0 < u := by linarith
   have q := beta_pos
-  have e : row (beta*u)*row (beta/u) = (row beta)^2 + (2*beta/u)*(u-1)^2 := by
-    unfold row
+  have e : rowWeight (beta*u)*rowWeight (beta/u) = (rowWeight beta)^2 + (2*beta/u)*(u-1)^2 := by
+    unfold rowWeight
     field_simp
     ring
-  have a : 2*beta/u ≤ (row beta)^2 := by
+  have a : 2*beta/u ≤ (rowWeight beta)^2 := by
     refine le_trans (div_le_self (by linarith) h) ?_
-    unfold row
+    unfold rowWeight
     nlinarith
-  have t := row_pos q.le
-  have s := row_pos (mul_pos q p).le
-  have w := row_pos (div_pos q p).le
-  have g : row (beta*u)*row (beta/u)/row beta ^ 2 ≤ 1+(u-1)^2 := by
+  have t := rowWeight_pos q.le
+  have s := rowWeight_pos (mul_pos q p).le
+  have w := rowWeight_pos (div_pos q p).le
+  have g : rowWeight (beta*u)*rowWeight (beta/u)/rowWeight beta ^ 2 ≤ 1+(u-1)^2 := by
     rw [div_le_iff₀ (by positivity),e]
     linarith [mul_le_mul_of_nonneg_right a (sq_nonneg (u-1))]
   have b := log_le_log (by positivity) g
@@ -82,24 +83,24 @@ theorem log_outputs (h : Tuning k r c) :
   linarith
 
 theorem log_X (a : 1 ≤ u) (b : u ≤ 2*beta) :
-    log (total (B.Xtilt u)) ≤ log (Fintype.card I) + n*log (row (beta*u)) := by
+    log (total (B.Xtilt u)) ≤ log (Fintype.card I) + n*log (rowWeight (beta*u)) := by
   have p := zero_lt_one.trans_le a
   have t := log_le_log (B.X_pos p) (B.X_upper a (by linarith [beta_ub]))
-  have q := row_pos (mul_pos beta_pos p).le
+  have q := rowWeight_pos (mul_pos beta_pos p).le
   rwa [log_mul (Nat.cast_pos.mpr Fintype.card_pos).ne' (by positivity),log_pow] at t
 
 theorem log_Y (a : 1 ≤ u) (b : u ≤ 2*beta) :
-    log (total (B.K (beta/u))) ≤ log (Fintype.card I) + n*log (row (beta/u)) := by
+    log (total (B.K (beta/u))) ≤ log (Fintype.card I) + n*log (rowWeight (beta/u)) := by
   have p := zero_lt_one.trans_le a
   have e := div_pos beta_pos p
   have t := log_le_log (B.K_pos e.le) (B.K_upper ((le_div_iff₀ p).mpr (by linarith))
     (div_le_self beta_pos.le a))
-  have q := row_pos e.le
+  have q := rowWeight_pos e.le
   rwa [log_mul (Nat.cast_pos.mpr Fintype.card_pos).ne' (by positivity),log_pow] at t
 
 theorem log_T :
-    2*log (Fintype.card I) + n*(log (row beta) - log 5) ≤ log (total (B.K beta)) := by
-  have q := row_pos beta_pos.le
+    2*log (Fintype.card I) + n*(log (rowWeight beta) - log 5) ≤ log (total (B.K beta)) := by
+  have q := rowWeight_pos beta_pos.le
   have p : (0:ℝ) < Fintype.card I := Nat.cast_pos.mpr Fintype.card_pos
   have t := log_le_log (by positivity) B.K_lower
   rw [log_mul p.ne' (by positivity),log_mul p.ne' (by positivity),log_pow,
@@ -107,9 +108,9 @@ theorem log_T :
   linarith
 
 theorem log_Z :
-    4*log (total B.Z) ≤ 3*log (Fintype.card I) + log #B.outputs + 4*(n*log (row beta)) := by
+    4*log (total B.Z) ≤ 3*log (Fintype.card I) + log #B.outputs + 4*(n*log (rowWeight beta)) := by
   have e : (0:ℝ) < #B.outputs := Nat.cast_pos.mpr (card_pos.mpr B.outputs_pos)
-  have q := row_pos beta_pos.le
+  have q := rowWeight_pos beta_pos.le
   have p : (0:ℝ) < Fintype.card I := Nat.cast_pos.mpr Fintype.card_pos
   have t := log_le_log (pow_pos B.Z_pos 4) B.Z_upper
   rw [log_pow,log_mul (by positivity) (by positivity),log_pow,log_mul e.ne' (by positivity),

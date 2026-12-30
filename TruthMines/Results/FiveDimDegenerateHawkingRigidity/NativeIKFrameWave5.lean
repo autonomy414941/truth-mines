@@ -11,7 +11,7 @@ open scoped BigOperators ContDiff
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 /-- All pointwise tensors entering the derivative-loss-free IK curvature wave RHS.
 The inverse metric is type (2,0); every remaining field has one upper index
@@ -112,8 +112,8 @@ theorem ikFrameBMatrix_transform5 (F : Matrix (Fin 5) (Fin 5) ℝ)
     (B : IKTensor5 1) :
     ikFrameBMatrix5 (frameTensor F B) = F⁻¹ * ikFrameBMatrix5 B * F := by
   ext k l
-  unfold ikFrameBMatrix5 frameTensor vectorPush lowerPull
-  simp_rw [sum_fin_cons5]
+  unfold ikFrameBMatrix5 frameTensor mixedPull vectorPush lowerPull
+  simp_rw [sum_fin_cons]
   have h0 (f : (Fin 0 → Fin 5) → ℝ) : (∑ j, f j) = f (fun i => Fin.elim0 i) :=
     Fintype.sum_unique _
   simp_rw [h0]

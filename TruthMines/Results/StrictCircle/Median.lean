@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Law
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -12,7 +13,7 @@ pair of samples. The threshold may have positive mass. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
 variable {I : Type} {n : ℕ}

@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: MIT
 module
 
+import TruthMines.Core.Analysis.FinsuppEuler
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.AbsoluteEulerTail
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.KloostermanContinuation
 import Mathlib.Tactic.FieldSimp
-import TruthMines.Core.Analysis.FinsuppEuler
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! Unconditional double ideal series via the positive absolute local
 tails. Each finitely supported digit encodes the two independent ideal
@@ -14,10 +15,11 @@ and precedes the infinite Euler expansion. -/
 
 open NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.Analysis
-open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -177,7 +179,7 @@ theorem actual_double_hasSum (p : ∀ v:FinPlace K,LocalIntegers v) (hp : IsUnif
   let f (v:FinPlace K) (n:ℕ) := localPairIndexWeight v (p v) c z n
   have Hv (v:FinPlace K) := localPairIndexWeight_hasSum v (p v) (uniformizer_irreducible (hp v)) hc hz
   have E(v:FinPlace K) : (∑' n:ℕ,f v n)=primeFactorValue 2 c z v := (Hv v).tsum_eq
-  have H := hasSum_finsupp_euler f (fun v=>localPairIndexWeight_zero v _ _ _)
+  have H := TruthMines.Core.Analysis.hasSum_finsupp_euler f (fun v=>localPairIndexWeight_zero v _ _ _)
     (fun v=>localPairIndexWeight_abs_summable v (p v) c hz) (localPairTail_summable p hp hc hz)
     (by simpa only [E] using primeFactor_hasProd (by decide : 2≤2) hc hz)
   have H' := (H.mul_left ((4:ℂ)^Module.finrank ℚ K))

@@ -28,7 +28,7 @@ def Gap (A : Op R) (a b : ℝ) : Prop :=
 theorem ensemble_gap {v : E → I → ℂ} {T : I → I → Op (S × J)}
     (hv : Ensemble v η) (hb : CompletelyPositive T) (hp : Private T c)
     (hc : 0 ≤ c) (he : 0 ≤ η) (hf : Flat fun a => output T (v a)) :
-    Gap (meanOp fun a => output T (v a)) (1 - η * (Fintype.card J * c)) (1 - η) := by
+    Gap (Finset.expect Finset.univ fun a => output T (v a)) (1 - η * (Fintype.card J * c)) (1 - η) := by
   intro x
   have h₁ := hv.second T x
   have h₂ := mul_le_mul_of_nonneg_left (hb.averaged hp hc x) he
@@ -38,27 +38,24 @@ theorem ensemble_gap {v : E → I → ℂ} {T : I → I → Op (S × J)}
 
 variable {P : E → Op R} {x y z : Vec R} {a b : ℝ}
 
-theorem Flat.cs (hp : Flat P) (x y : Vec R) (h : 0 ≤ RCLike.re ⟪x, meanOp P y⟫_ℂ) :
-    RCLike.re ⟪x, meanOp P y⟫_ℂ ^ 2 ≤
-      RCLike.re ⟪x, meanOp P x⟫_ℂ * RCLike.re ⟪y, meanOp P y⟫_ℂ := by
-  have hu : RCLike.re ⟪x, meanOp P y⟫_ℂ ≤ avg (fun i => ‖P i x‖ * ‖P i y‖) := by
+theorem Flat.cs (hp : Flat P) (x y : Vec R) (h : 0 ≤ RCLike.re ⟪x, Finset.expect Finset.univ P y⟫_ℂ) :
+    RCLike.re ⟪x, Finset.expect Finset.univ P y⟫_ℂ ^ 2 ≤
+      RCLike.re ⟪x, Finset.expect Finset.univ P x⟫_ℂ * RCLike.re ⟪y, Finset.expect Finset.univ P y⟫_ℂ := by
+  have hu : RCLike.re ⟪x, Finset.expect Finset.univ P y⟫_ℂ ≤ Finset.expect Finset.univ (fun i => ‖P i x‖ * ‖P i y‖) := by
     rw [meanOp_re]
-    refine avg_mono fun i => ?_
+    refine Finset.expect_le_expect fun i _ => ?_
     have h₀ := re_inner_le_norm (𝕜 := ℂ) (P i x) (P i y)
     rw [(hp i).1, hp.proj] at h₀
     exact h₀
   apply le_trans (pow_le_pow_left₀ h hu 2)
   rw [hp.average, hp.average]
-  unfold avg
-  rw [mul_pow]
-  apply le_trans (mul_le_mul_of_nonneg_left
-    (sum_mul_sq_le_sq_mul_sq univ (fun i => ‖P i x‖) (fun i => ‖P i y‖)) (sq_nonneg _))
-  exact le_of_eq (by ring)
+  exact Finset.expect_mul_sq_le_sq_mul_sq Finset.univ
+    (fun i => ‖P i x‖) (fun i => ‖P i y‖)
 
-theorem Flat.range_bound (hp : Flat P) (hg : Gap (meanOp P) a b)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hy : y ∈ LinearMap.range (meanOp P))
+theorem Flat.range_bound (hp : Flat P) (hg : Gap (Finset.expect Finset.univ P) a b)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hy : y ∈ LinearMap.range (Finset.expect Finset.univ P))
     (he : RCLike.re ⟪x,y⟫_ℂ = ‖y‖^2) :
-    a * ‖y‖^2 ≤ b * RCLike.re ⟪x, meanOp P x⟫_ℂ := by
+    a * ‖y‖^2 ≤ b * RCLike.re ⟪x, Finset.expect Finset.univ P x⟫_ℂ := by
   by_cases h : y = 0
   · rw [h, norm_zero, zero_pow (by decide : 2 ≠ 0), mul_zero]
     exact mul_nonneg hb (hp.nonneg x)
@@ -68,13 +65,13 @@ theorem Flat.range_bound (hp : Flat P) (hg : Gap (meanOp P) a b)
   apply le_of_mul_le_mul_right _ (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr h))
   linarith only [mul_le_mul_of_nonneg_left hc ha, mul_le_mul_of_nonneg_left (hg v) (hp.nonneg x)]
 
-theorem Flat.augment (hp : Flat P) (hg : Gap (meanOp P) a b) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (i : E) (hz : z ∈ LinearMap.range (meanOp P)) (hn : ‖z‖ = 1) (hk : P i z = 0)
+theorem Flat.augment (hp : Flat P) (hg : Gap (Finset.expect Finset.univ P) a b) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (i : E) (hz : z ∈ LinearMap.range (Finset.expect Finset.univ P)) (hn : ‖z‖ = 1) (hk : P i z = 0)
     (x : Vec R) :
     a * (RCLike.re ⟪x, P i x⟫_ℂ + ‖⟪z,x⟫_ℂ‖^2) ≤
-      b * RCLike.re ⟪x, meanOp P x⟫_ℂ := by
+      b * RCLike.re ⟪x, Finset.expect Finset.univ P x⟫_ℂ := by
   let w := P i x + ⟪z,x⟫_ℂ • z
-  have hw : w ∈ LinearMap.range (meanOp P) :=
+  have hw : w ∈ LinearMap.range (Finset.expect Finset.univ P) :=
     Submodule.add_mem _ (hp.in_range i x) (Submodule.smul_mem _ _ hz)
   have h₁ : ‖w‖^2 = RCLike.re ⟪x, P i x⟫_ℂ + ‖⟪z,x⟫_ℂ‖^2 := by
     rw [hp.energy, norm_add_sq (𝕜 := ℂ), norm_smul, hn, inner_smul_right, (hp i).1, hk,

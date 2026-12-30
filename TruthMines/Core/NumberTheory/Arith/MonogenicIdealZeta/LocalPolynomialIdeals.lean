@@ -39,6 +39,26 @@ open scoped BigOperators Classical Polynomial
 
 /-! ### 1. DVR Uniformizer Valuation, Maximal-Ideal Powers & Quotient Cardinalities -/
 
+private theorem dvr_maxIdeal_pow_strictAnti {R : Type*}
+    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] :
+    StrictAnti (fun m : ℕ => (IsLocalRing.maximalIdeal R) ^ m) := by
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
+  have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
+    rw [hϖ.maximalIdeal_eq]
+    exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
+  exact (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
+    (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
+
+/-- Maximal-ideal powers in a DVR reverse the order of exponents. -/
+theorem maxIdeal_pow_le_iff {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    {a b : ℕ} :
+    (IsLocalRing.maximalIdeal R) ^ a ≤ (IsLocalRing.maximalIdeal R) ^ b ↔ b ≤ a := by
+  constructor
+  · intro hle
+    by_contra hn
+    exact (not_le_of_gt (dvr_maxIdeal_pow_strictAnti (R := R) (show a < b by omega))) hle
+  · exact Ideal.pow_le_pow_right
+
 /-- Over a DVR `R` with uniformizer `ϖ`, any nonzero `c ∈ R` has `Ideal.span {c} = 𝔪_R ^ e`
 where `e = multiplicity 𝔪_R (Ideal.span {c})`, and `c ∈ 𝔪_R ^ m ↔ m ≤ e`. -/
 theorem dvr_multiplicity_maxIdeal_span_singleton {R : Type*}
@@ -56,11 +76,7 @@ theorem dvr_multiplicity_maxIdeal_span_singleton {R : Type*}
     exact Ideal.span_singleton_eq_span_singleton.mpr (Associated.symm ⟨u, mul_comm _ _⟩)
   have hdvd : (IsLocalRing.maximalIdeal R) ^ e₀ ∣ Ideal.span {(u : R) * ϖ ^ e₀} := by
     rw [hspan_eq]
-  have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
-    rw [hϖ.maximalIdeal_eq]
-    exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
-  have hstrict := (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
-    (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
+  have hstrict := dvr_maxIdeal_pow_strictAnti (R := R)
   have hnot_le_succ : ¬ (IsLocalRing.maximalIdeal R) ^ e₀ ≤ (IsLocalRing.maximalIdeal R) ^ (e₀ + 1) :=
     not_le_of_gt (hstrict (Nat.lt_succ_self e₀))
   have hnot_dvd : ¬ (IsLocalRing.maximalIdeal R) ^ (e₀ + 1) ∣ Ideal.span {(u : R) * ϖ ^ e₀} := by
@@ -92,11 +108,7 @@ theorem dvr_ideal_eq_maxIdeal_pow_unique {R : Type*}
     rw [hm, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
   · have heq : (IsLocalRing.maximalIdeal R) ^ m' = (IsLocalRing.maximalIdeal R) ^ m := by
       rw [← hm', hm, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
-    have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
-      rw [hϖ.maximalIdeal_eq]
-      exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
-    exact ((IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
-      (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top).injective heq
+    exact (dvr_maxIdeal_pow_strictAnti (R := R)).injective heq
 
 /-- Over a DVR `R` with finite residue field of size `q`, `|R ⧸ 𝔪_R ^ k| = q ^ k`. -/
 theorem card_quot_maxIdeal_pow (R : Type*)
@@ -279,18 +291,8 @@ theorem exists_monic_mem_of_monicDeg {R : Type*}
   obtain ⟨_, gbar, hmon, hdeg, hspan⟩ := exists_monic_resIdeal_gen hfin
   have hgbar_mem : gbar ∈ resIdeal J := by rw [hspan]; exact Ideal.subset_span rfl
   -- Lift the residue generator to J using surjectivity of the residue homomorphism.
-  have himg : ∃ f₀ ∈ J, resPolyHom R f₀ = gbar := by
-    obtain ⟨f_raw, hf_raw⟩ := resPolyHom_surjective R gbar
-    have hcomap : f_raw ∈ Ideal.comap (resPolyHom R) (resIdeal J) := by
-      change resPolyHom R f_raw ∈ resIdeal J
-      rw [hf_raw]; exact hgbar_mem
-    rw [resIdeal, Ideal.comap_map_of_surjective _ (resPolyHom_surjective R),
-      Submodule.mem_sup] at hcomap
-    rcases hcomap with ⟨f₀, hf₀J, z, hz_ker, rfl⟩
-    refine ⟨f₀, hf₀J, ?_⟩
-    have hz0 : resPolyHom R z = 0 := hz_ker
-    rw [map_add, hz0, add_zero] at hf_raw
-    exact hf_raw
+  have himg : ∃ f₀ ∈ J, resPolyHom R f₀ = gbar :=
+    (Ideal.mem_map_iff_of_surjective (resPolyHom R) (resPolyHom_surjective R)).mp hgbar_mem
   rcases himg with ⟨f₀, hf₀J, hf₀_map⟩
   -- Build a monic preimage `g₀ ∈ R[X]` of `gbar` of exact degree `r = monicDeg J`
   let r := monicDeg J

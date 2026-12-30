@@ -12,7 +12,11 @@ The specification is `Claim.finiteCurvatureSpectrum` in
 ordinary (total) local Betti numbers. We use actual Tor lengths and
 the finite minimal-resolution rank comparison in
 [LocalBettiGrowth](../LocalBettiGrowth/README.md), so finiteness of
-the Tor lengths is established rather than assumed. The statement
+the Tor lengths is established rather than assumed. The full established proof now lives in Core: import
+`TruthMines.Core.RingTheory.LocalHomological.Curvature.Finiteness`
+for the general theorem, or use the existing Result solution. The
+curvature and spectrum names in this package remain definitional
+abbreviations for the identical native definitions. The statement
 has no complete-intersection, Cohen--Macaulay, characteristic, or
 grading hypotheses.
 
@@ -32,7 +36,7 @@ theory is genuine Koszul homology length on connective complexes.
 For each positive finite curvature r realized by a module X, construct a
 positive normalized mean on the Betti envelope, satisfying translation
 eigenvalue r, without any unbounded-moment assumption
-(`OrdinaryMean`, `CurvatureRate`). The averaged theory evaluates
+(Core `OrdinaryRateMean`, `Curvature.CurvatureRate`). The averaged theory evaluates
 lengths on tensors with the successive minimal free syzygy resolutions
 of X. It retains all finite filtration and triangle inequalities,
 and its value on the residue point convolves exactly with the powers
@@ -46,7 +50,7 @@ the Y index, give the exact new error recurrence f(n+1)=r f(n).
 A finite-term filtration bounds f(n) by C times tau^n for s<tau<r.
 Consequently f=0. This preserves the necessary vanishing for all
 smaller rates and allows successive averaging in strictly decreasing
-order (`Descending`). There is no interchange of infinite means.
+order (Core `Curvature.Descending`). There is no interchange of infinite means.
 
 For a finite list of m distinct finite positive realized rates, let
 h_i be the complete homogeneous coefficient of degree i in them.
@@ -59,10 +63,10 @@ and the residue free filtration then give
     h_(e+1) <= S(e+1)T h_e.
 
 The coefficient inequality m h_e <= (e+1) h_(e+1) and positivity of
-h_e show m <= (e+1)^2 S T (`Homogeneous`, `SpectrumBound`).
+h_e show m <= (e+1)^2 S T (Core `Curvature.Homogeneous`, `Curvature.SpectrumBound`).
 This bounds every finite subset of the finite positive part of the
 spectrum. The exceptional values zero and infinity contribute at
-most two more points (`Proof`).
+most two more points (Core `Curvature.Finiteness`).
 
 ## Prior work and an important citation limitation
 

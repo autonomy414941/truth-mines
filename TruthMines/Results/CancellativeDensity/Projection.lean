@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.CancellativeFamily
 public import TruthMines.Results.CancellativeDensity.Matrix
 
 /-!
@@ -17,21 +18,22 @@ noncomputable section
 namespace TruthMines.Cancellative.Density
 
 open Finset Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 
-variable {I : Type*} [DecidableEq I] {F G : Family I} {s : Finset I} {w x y : I → ℝ}
+variable {I : Type*} [DecidableEq I] {F G : Finset (Finset I)} {s : Finset I} {w x y : I → ℝ}
 
 /-- Weight w on membership, x on absence. -/
 def term (s : Finset I) (w x : I → ℝ) (a : Finset I) :=
   ∏ i ∈ s, if i ∈ a then w i else x i
 
-def total (s : Finset I) (F : Family I) (w x : I → ℝ) := ∑ a ∈ F, term s w x a
+def total (s : Finset I) (F : Finset (Finset I)) (w x : I → ℝ) := ∑ a ∈ F, term s w x a
 
 theorem term_nonneg (hw : ∀ i, 0 ≤ w i) (hx : ∀ i, 0 ≤ x i) (a : Finset I) :
     0 ≤ term s w x a :=
   prod_nonneg fun i _ ↦ by split <;> [exact hw i; exact hx i]
 
-theorem total_nonneg (hw : ∀ i, 0 ≤ w i) (hx : ∀ i, 0 ≤ x i) (F : Family I) :
+theorem total_nonneg (hw : ∀ i, 0 ≤ w i) (hx : ∀ i, 0 ≤ x i) (F : Finset (Finset I)) :
     0 ≤ total s F w x :=
   sum_nonneg fun a _ ↦ term_nonneg hw hx a
 

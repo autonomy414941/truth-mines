@@ -52,7 +52,7 @@ private def blank (_ : Unit) : Unit := ()
 private theorem silent : avg (surprise blank blank) = 0 := by
   have hh : Local blank blank := fun _ _ h ↦ h
   have he := hh.info_zero
-  rw [avg, ← show info blank blank = ∑ w, surprise blank blank w from rfl, he, zero_div]
+  rw [Fintype.expect_eq_sum_div_card, ← show info blank blank = ∑ w, surprise blank blank w from rfl, he, zero_div]
 
 variable [Nonempty Ω]
 
