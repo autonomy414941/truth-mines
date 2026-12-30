@@ -23,7 +23,7 @@ inequality and uses exact lower-sphere Dirichlet energies. Rotating
 the axis covers every vector tilt. At zero tilt the coordinate
 function gives variance 1/4 and round energy 3/4.
 
-The intended public entry points in `Poincare.lean` are
+The public entry points in `Poincare.lean` are
 `vmf_four_poincare`, `vmf_four_poincare_equality`, and
 `vmf_four_poincare_optimal`.
 
@@ -39,7 +39,3 @@ native mathematical objects; no assumption of a spectral gap or
 a replacement sphere law is introduced. This is not a statement
 about the interacting lattice measure or a Yang–Mills mass-gap
 resolution.
-
-**Work in progress:** the complete proof chain is not yet verified;
-this README describes the exact mathematical target and proof design,
-not a claim of kernel verification.
