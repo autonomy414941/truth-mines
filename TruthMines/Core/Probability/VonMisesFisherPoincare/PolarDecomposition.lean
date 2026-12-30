@@ -227,17 +227,28 @@ theorem polar_product_poincare (d : ℕ) (κ : ℝ) (hd : 0 < d)
       (((hQ'.mul hV).add (hQ.mul hV')).intervalIntegrable _ _),hVzero,hVpi,mul_zero,mul_zero,sub_self]
   have hvInt : gap * (∫ θ in 0..Real.pi, w θ * V θ) ≤
       (∫ θ in 0..Real.pi, w θ * K θ) + (∫ θ in 0..Real.pi, w θ * J θ) := by
-    have hiV := (hw.mul hV).intervalIntegrable 0 Real.pi
-    have hiFlux := ((hQ'.mul hV).add (hQ.mul hV')).intervalIntegrable 0 Real.pi
-    have h := intervalIntegral.integral_mono_on_of_le_Ioo Real.pi_pos.le
-      ((hiV.const_mul gap).add hiFlux) ((hw.mul (hK.add hJ)).intervalIntegrable _ _)
+    have hiV : IntervalIntegrable (fun θ => w θ * V θ) volume 0 Real.pi :=
+      (hw.mul hV).intervalIntegrable _ _
+    have hiFlux : IntervalIntegrable (fun θ => deriv Q θ * V θ + Q θ * V' θ) volume 0 Real.pi :=
+      ((hQ'.mul hV).add (hQ.mul hV')).intervalIntegrable _ _
+    have hiGap : IntervalIntegrable (fun θ => gap * (w θ * V θ)) volume 0 Real.pi :=
+      hiV.const_mul gap
+    have hiL : IntervalIntegrable
+        (fun θ => gap * (w θ * V θ) + (deriv Q θ * V θ + Q θ * V' θ)) volume 0 Real.pi :=
+      hiGap.add hiFlux
+    have hiR : IntervalIntegrable (fun θ => w θ * (K θ + J θ)) volume 0 Real.pi :=
+      (hw.mul (hK.add hJ)).intervalIntegrable _ _
+    have iK : IntervalIntegrable (fun θ => w θ * K θ) volume 0 Real.pi :=
+      (hw.mul hK).intervalIntegrable _ _
+    have iJ : IntervalIntegrable (fun θ => w θ * J θ) volume 0 Real.pi :=
+      (hw.mul hJ).intervalIntegrable _ _
+    have h := intervalIntegral.integral_mono_on_of_le_Ioo Real.pi_pos.le hiL hiR
       (fun θ hθ => by simpa only [mul_assoc] using hpt θ hθ)
-    rwa [intervalIntegral.integral_add (hiV.const_mul _) hiFlux,
+    rwa [intervalIntegral.integral_add hiGap hiFlux,
       intervalIntegral.integral_const_mul,hflux,add_zero,
       show (fun θ => w θ * (K θ + J θ)) =
         (fun θ => w θ * K θ + w θ * J θ) by funext θ; ring,
-      intervalIntegral.integral_add ((hw.mul hK).intervalIntegrable 0 Real.pi)
-        ((hw.mul hJ).intervalIntegrable 0 Real.pi)] at h
+      intervalIntegral.integral_add iK iJ] at h
   have hrad := polar_radial_poincare d κ hd (haC.sub contDiff_const) (f := fun θ => a θ - m)
     (by exact hmean)
   have hader : ∀ θ, deriv (fun t => a t - m) θ = b θ :=
