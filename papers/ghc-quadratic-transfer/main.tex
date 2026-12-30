@@ -1,0 +1,876 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Quadratic transformations and generalized Hodge support for cyclic covers},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quadratic transformations}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\rs}[2]{\href{https://rstation.ai/problems/hodge_conjecture/papers/#1/v#2}{rStation #1, v#2}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Hg}{Hg}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\Hdg}{\mathrm{Hdg}}
+\newcommand{\ordC}{\cO}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cW}{\mathcal W}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Quadratic transformations and generalized\\[4pt]Hodge support for cyclic covers}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+We transfer coniveau between families of cyclic four-point
+covers by quadratic changes of the cross-ratio. This gives
+two collections of primitive sixfolds, of sizes three and
+two, within each of which we prove the corrected generalized
+Hodge conjecture on arbitrary products at non-CM parameters.
+We prove it also for specified products of the full curves.
+In another application, auxiliary covers of order 36 give
+an algebraic realization of a level-one tensor for which the
+order-18 construction had been missing. All its parameters
+are allowed. We include the sign in projective rigidity and
+treat the exceptional point of the quadratic map.
+\end{abstract}
+
+\section{Results}
+
+Use rational Betti cohomology on smooth complex projective
+varieties. Write $\HC$ for the ordinary Hodge conjecture and
+$\GHC$ for the equality of geometric coniveau $N^c H^m$ with
+the largest rational Hodge substructure having both indices
+at least $c$, for every $m,c\ge0$ \cite{Gro}. We say a
+nonzero Hodge substructure of level $\ell=\max |p-q|$ in
+degree $m$ has optimal support if it is in $N^{(m-\ell)/2}$.
+By the Gysin description of coniveau and semisimplicity,
+$\GHC$ is equivalent to optimal support for all simple
+substructures.
+
+A list $a$ of four numerators over $n$ specifies the smooth
+cyclic cover $C(a;n)$ of a line with these indices at four
+distinct points. We divide the degree and the numerators by
+their common gcd. Write $A(a;n)$ for the primitive factor of
+its Jacobian up to isogeny, using the faithful characters.
+For a numerator list and a unit $g$, put
+\[
+                   S_g(a;n)=\sum_{x\in a}\{gx/n\}.
+\]
+We use the character convention of \cite{CT}, with
+antiholomorphic dimension $S_g-1$ and holomorphic dimension
+$3-S_g$ for nonzero indices of integral total. We often
+suppress the parameter. In the results below $n=18$ unless
+otherwise indicated. Use
+\[
+ F=\Q(\zeta_{18}),\quad E=F^+,\quad K=\Q(\sqrt{-3}),\qquad
+ T=\{1,7,13\}\subset(\Z/18)^\times .
+\]
+Multiplication of a list by a unit relabels the characters.
+We use the eighteen lists up to permutation and $T$ with
+$\{S_g:g\in T\}=\{1,2,2\}$ as a multiset, enumerated in
+\cite[Section 1]{CT}. The primitive factors are sixfolds
+with $F$-multiplication. Call one of them CM when its Hodge
+group is a torus.
+
+\begin{thm}\label{t:main}
+Consider the following collections, with entries over $18$.
+\begin{equation}\label{e:coll}
+\begin{array}{cccc}
+\toprule
+\mathrm I &(1,1,2,14)&(1,2,7,8)&(2,4,6,6)\\
+\mathrm {II}&(1,2,2,13)&(1,5,6,6)&\\
+\bottomrule
+\end{array}
+\end{equation}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Within either row, $\GHC$ holds on arbitrary products
+of non-CM primitive factors. It holds on all powers of any
+single primitive factor at every parameter. Repetitions
+are allowed throughout.
+\item For row I the full curves satisfy $\GHC$ on products
+at very general parameters, with repetitions. For row II this
+conclusion holds for the first entry. On each of
+$(1,1,2,14)$ and $(1,2,2,13)$, all powers of the full curve
+work at any parameter for which the top sixfold is non-CM.
+Ordinary $\HC$ on the indicated products of full curves
+holds at arbitrary parameters.
+\item On arbitrary products of primitive factors from the
+eighteen lists with only the following three omitted,
+every rational Hodge substructure of level at most one
+has optimal support at all parameters. The omitted entries are
+\[
+                 (1,2,3,12),\quad(1,2,6,9),\quad(1,4,6,7).
+\]
+Thus one obtains the corrected equality in degree $2c+1$
+at step $c$ for all $c\ge0$, as well as the ordinary steps.
+The assertion includes the complementary systems of
+\cite[Section 2]{CT}.
+\end{enumerate}
+\end{thm}
+
+Very general here allows excluding a countable set of
+cross-ratios in each coordinate separately. The statements
+on products concern the actual geometric coniveau on the
+product, including its non-invariant cohomology.
+
+The main new ingredients relative to \cite{CT} are the
+transfers in row I, the simultaneous treatment of row II
+and the tensor construction for $(1,1,7,9)$ in (c).
+The order-36 comparisons are useful even though the
+theorem concerns covers of degree at most $18$.
+The three omissions in (c) delimit the result.
+We do not infer that a support fails to exist.
+
+\paragraph{Background.}
+The quadratic transformation of the Gauss equation is
+classical \cite[Section 4]{Vid}. For cyclic-cover realizations
+and transformations of hypergeometric motives see
+\cite[Section 4 and 11.2]{HT} and \cite[Section 4]{Pac}.
+Another application to Jacobian factors, with different
+monodromy, appears in \cite{Tiw}. We give the short
+projective calculation needed here. To pass to Hodge
+structures we use the theorem of the fixed part. To pass
+to algebraic correspondences we use degree-one abelian
+structures and the explicit supply of certain CM twists.
+We assume no general motivic lifting statement for
+hypergeometric transformations. We make no priority claim.
+
+\section{The input from cubic support}
+
+Here are the precise facts we use from the written arguments
+of \cite{CT,Cubic}. This also fixes the meaning of operations
+on components. A map on complex components is called algebraic
+when it is in the complex span of algebraic correspondences.
+Apply the indicated algebraic projectors and use all
+Galois conjugates. A rational map in this span is rationally
+algebraic by scalar extension. The same descent applies to
+inclusions in the complexification of a rational coniveau
+space.
+
+Write $L$ for the holomorphic line of the Eisenstein
+elliptic curve and $\bar L$ for the opposite one. We
+display components of tensor products next to each other.
+The positive embeddings fix the specified embedding of
+$K$. To test one component at $s\in T$, apply automorphisms
+restricting to $s$ on $F$, then take the circle weights
+$p-q$. When a larger splitting field is used we take all
+such automorphisms. Negative embeddings reverse the signs.
+For torus characters the full set of tests determines the
+character, since the conjugate circles generate the
+abelian quotient of the rational Hodge group. Tate twists
+are understood if only the circle weights are given.
+
+Let $P_s$ denote a positive component of one of the eighteen
+primitive sixfolds indexed by the unique test $s$ where it
+is entirely holomorphic. At the other two tests its two
+types are mixed. Complementary sixfolds have positive
+components $V_s$ mixed only at $s$ and entirely holomorphic
+elsewhere. Their rank-two unitary form over $F/E$ gives
+a quaternion ramified at the two compact real places and
+at no finite place.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item By \cite[Sections 2--3]{CT}, ordinary $\HC$ holds
+for arbitrary products of the eighteen primitive sixfolds
+and the complementary systems, including the auxiliary
+degree-one varieties in that construction. In particular
+all Hodge comparisons between tensors there, after
+equalizing weights, are algebraic.
+\item A split $V_s$ has two lines of signs $+1$ and $-1$
+at $s$ and $+1$ elsewhere. Weight-one CM lines over $F$
+or CM quadratic extensions of $F$ are available in the
+complementary systems. A tensor with one independently
+chosen entry at each test, a mixed complementary standard
+or a signed available label at that test, is supplied
+in degree one. In fact take the three $V_s$ with two
+copies of $\bar L$ and twist by $(2)$
+\cite[Proposition 2.1, Lemma 2.2]{CT}.
+For a specified CM line, a label means its sign function
+over the lifts of a test. This includes the two signs
+of a quadratic character.
+\item For a four-point $b$ over $18$ with one mixed
+positive embedding, no order-two entry and degree $9$
+or $18$, every period of its unitary datum occurs up
+to isogeny \cite[Lemma 4.2]{CT}. The quaternion has
+no finite ramification. With the other two embeddings
+holomorphic this realizes every corresponding $V_s$.
+One can avoid finitely many cross-ratios in doing so, since
+the disk image of the remaining open set still contains an
+open disk by the nonzero period derivative, and rational
+unitary translates cover the disk. With pure signs changed
+use the CM twists from (ii), as in \cite[Section 4]{CT}.
+\item The required degree-one input is a two-way algebraic
+realization of the orbit of
+\begin{equation}\label{e:fill}
+                    P_s V_s\bar L
+\end{equation}
+as $H^1$ of an abelian variety with twist $(-1)$.
+This holds for fourteen lists by \cite[Proposition 4.1]{CT}.
+We will add a fifteenth.
+For higher level one also uses
+\begin{equation}\label{e:trip}
+                   P_1P_7P_{13}\bar L\ \subset\ N^1H^4 ,
+\end{equation}
+where the three factors may have different parameters.
+It holds for any three of type $(1,2,7,8)$
+by \cite[Theorem 5.1]{CT}.
+\end{enumerate}
+
+We recall how these ingredients give optimal support.
+On a simple constituent let $a_s$ and $b_s$ be the sums of
+highest weights for non-CM $P_s$ and $V_s$ vertices and
+put $A=\sum_s a_s$. A central weight function at test $s$
+is $f_s=\sum_\chi c_{s,\chi}\chi$, with distinct quadratic
+characters on the group fixing $F$, including $1$. Then
+\[
+ \ell=\max_s(A-a_s+b_s+\|f_s\|_\infty),\qquad
+ d=\max_s\left(A-a_s+b_s+\sum_\chi|c_{s,\chi}|\right).
+\]
+The degree argument of \cite[Theorem 6.1]{CT} applies to
+any collection with (i)--(iv) in the cases used.
+It gives support in degree $m$ of codimension $(m-d)/2$
+if $A\le d$ or if $A-d$ triples as in \eqref{e:trip}
+can be removed, one standard per test in each.
+Indeed allocate one row per remaining $P_s$, which uses
+the other two columns. Fill the free positions by $V_s$
+or CM labels using \eqref{e:fill} and (ii), padding with
+opposite signs. Each removed triple uses two units of the
+degree bound and four of actual degree, contributing one
+unit of support. Algebraic maps back to the desired copy
+shift coniveau accordingly \cite{AK}. The highest-weight
+argument in that proof uses the standard representations
+of the derived $\SL_2$ factors, with coincidences identified
+by degree-one isogenies.
+
+For level at most one, $A\le1$ and character orthogonality
+gives $d=\ell$ with $A\le d$, so only \eqref{e:fill} is
+needed. For any level with only constant labels $d=\ell$.
+This equality also holds if at a maximizing test for $d$
+there are at most three active labels, since no even
+relation is possible among at most three distinct quadratic
+characters. If $A>d$ then $a_s\ge A-d$ at every test.
+These facts explain why proving the two geometric inputs
+on entire collections suffices.
+
+\section{A quadratic comparison rule}
+
+Put every index over $36$ for this section. For a list
+$x=(x_0,x_1,x_t,x_\infty)$ with entries strictly between
+zero and $36$ and sum $36S$, use
+\[
+ w_j=x_t+x_j,\quad
+ e_j=\min(w_j\bmod36,-w_j\bmod36)
+                         \qquad (j=0,1,\infty),
+\]
+where residues are least nonnegative. We use only cases
+$e_j\ne0$. The multiset of $e_j$ is independent of the
+distinguished moving index, by complementary pairs.
+Let
+\[
+ \epsilon(x)=\operatorname{sign}\left((-1)^S
+                         \prod_j\cos(\pi w_j/36)\right).
+\]
+
+\begin{lem}\label{l:rig}
+For the indicated component the projective monodromy is
+irreducible and determined up to conjugacy, after ordering
+the punctures, by $(e_j)$ and $\epsilon$. The numbers give
+the absolute traces $2\cos(\pi e_j/36)$ of determinant-one
+lifts, and $\epsilon$ is the sign of the product of the
+traces for lifts whose product is identity.
+\end{lem}
+\begin{proof}
+Take the equation with factors $z,z-1,z-t$ to the three
+given exponents, using reduced denominator when necessary.
+For a loop about $0$ or $1$ the two eigenvalues are $1$
+and $\exp(2\pi i w_j/36)$, up to common reversal of the
+exponential convention. Indeed a separating annulus is
+acyclic since $e_j\ne0$. The inner and outer regions each
+contribute one dimension in cohomology, by Euler
+characteristic with the rank-one coefficients and no flat
+sections. The outer region is fixed and rescaling the
+inner coordinate contributes the stated multiplier.
+At infinity the same pair for $w_\infty$ has common
+multiplier $\exp(-2\pi i x_t/36)$. Inverting the coordinate
+places the moving mark at $1/t$ and contributes the
+scalar from the factor $(-t)^{x_t/36}$. The rank-one
+calculations compute the faithful character component
+by finite pushforward, since all four indices are active.
+
+A common invariant line would force
+\[
+             -x_t+\sum_{j\in J}w_j=0\bmod36
+\]
+for some subset $J$ of the three indices. The four possible
+cardinalities give $-x_t,x_j,-x_k,x_t$ modulo $36$, with
+$k$ the omitted index for two. This is impossible.
+To normalize each determinant divide by its common scalar
+and by $\exp(\pi i w_j/36)$. Their product as divisors is
+$(-1)^S$, giving the sign in the assertion. The reversal
+of all exponential signs has no effect.
+
+With these data the three lifts can have any prescribed
+compatible trace signs since one may change two signs at once,
+also using a zero trace if present. The traces determine
+an irreducible triple. Diagonalize the first matrix with
+distinct eigenvalues. The trace of the second and the
+trace of their product determine its two diagonal entries.
+The determinant determines the product of the off-diagonal
+entries, both nonzero by irreducibility. Diagonal conjugacy
+then suffices. This argument also shows that an irreducible
+trace triple cannot be shared by a reducible one.
+\end{proof}
+
+\begin{prop}\label{p:quad}
+Suppose the downstairs component has indices of projective
+monodromy $(18,u,v)$ in the preceding sense, with $0<u,v<18$
+and $u\ne 9$. Branch a quadratic map of the parameter line
+over the $18$- and $u$-punctures. Then the projective
+monodromy upstairs extends across the preimage of the
+$18$-puncture. At the remaining three punctures its data
+are
+\begin{equation}\label{e:quad}
+            \bigl(\min(2u,36-2u),v,v\bigr),\qquad
+            \epsilon=\begin{cases}
+                           -1& u<9,\\
+                           +1& u>9.
+                       \end{cases}
+\end{equation}
+If an upstairs list has these data, the two rank-two
+systems become isomorphic on a common finite cover of the
+open parameter curve. The comparison holds simultaneously
+at all conjugates.
+\end{prop}
+\begin{proof}
+Normalize lifts to have product identity downstairs.
+The square over the first puncture is $-I$. The trace
+over the second is $2\cos(2\pi u/36)$ by squaring. Over
+the last one we have two conjugates of the same lift.
+These four local lifts, taken in the induced representation
+of the subgroup, have product identity with suitable paths.
+Deleting $-I$ therefore costs one sign, yielding
+\eqref{e:quad}. Apply Lemma~\ref{l:rig} to the upstairs
+list and its trace uniqueness. Two linear lifts of the same
+projective representation differ by a character. The
+determinants have finite image by the local calculation,
+so the character has finite image. The systems are defined
+over a number field. A linear intertwiner can be chosen
+over its algebraic closure by linear equations and the open
+determinant condition. Applying Galois conjugation and
+intersecting finite-index subgroups gives the last assertion.
+\end{proof}
+
+\begin{lem}\label{l:fixed}
+In the comparisons below choose a common representation
+over an extension of $F$, after the finite cover. A nonzero
+flat component intertwiner respects the Hodge structures
+wherever the two signatures agree. For equal pure dimensions
+but opposite pure signs it has the bidegree given by their
+difference. Thus if a constant CM twist makes all the
+signatures agree, the resulting identification is a Hodge
+isomorphism, with the appropriate extension of scalars.
+\end{lem}
+\begin{proof}
+We supply details because an identification as flat
+systems alone would not give the Hodge assertion.
+In all uses an upstairs list has a mixed conjugate and
+all three projective local orders exceed two. Its
+monodromy is infinite by nonconstancy of the mixed period
+map. Indeed the product of holomorphic differentials of the
+two opposite characters gives the nonzero cotangent to the
+four-marked line, as in \cite[Lemma 4.2]{CT}. A finite
+monodromy would give constant periods on a finite cover
+by the fixed part theorem \cite[4.1.1]{Del}. Finiteness
+at one conjugate would imply finiteness at all.
+
+Projectively the image is Zariski dense in $\mathrm{PGL}_2$.
+An infinite proper algebraic subgroup preserves a point or
+a pair by the classification of connected subgroups and
+their normalizers. A fixed point contradicts irreducibility,
+and for a pair every generator of order greater than two
+would fix both points. Density persists on finite covers.
+Thus the flat intertwiner space for the indicated components
+has dimension one there.
+
+Apply the fixed part theorem to the Hom variation, obtained
+by the K\"unneth decomposition and duality from the two
+families of curves. On taking algebraic deck idempotents
+the flat invariant line is a complex Hodge summand. Its
+generator is invertible, hence its bidegree translates the
+first signature to the second. For equal signatures this
+gives $(0,0)$. For opposite pure signs it gives the asserted
+shift. Constant CM lines on which the shifts are compensated
+give type $(0,0)$ at all conjugates. Equivalently, choose a
+basis of the flat comparison space over the common coefficient
+field once the modules are extended to it. The Hom equations have kernel of rank one by base change.
+Its maps at all embeddings are then Hodge maps after
+compensation. For a CM line in this argument, use a
+one-dimensional vector space over its CM field with that
+Hodge type at each embedding, so the comparison remains
+linear over the common field. This proves the asserted rational comparison.
+\end{proof}
+
+For an upstairs list with two equal entries and distinct
+remaining entries in our tables, take the moving mark to
+be one of the equal pair. The two repeated projective data
+belong to collisions with the other two marks. The unique
+datum belongs to collision of the equal marks.
+Normalize the other two marks to $0,\infty$ and the other
+equal mark to $1$. The involution of the upstairs parameter
+line interchanging the two repeated punctures and fixing
+the unique one is $t\mapsto1/t$. Its additional fixed
+point is $-1$.
+
+\begin{lem}\label{l:exception}
+At this extra point the upstairs primitive factor is CM
+for every list used below.
+\end{lem}
+\begin{proof}
+On the marked line the map $z\mapsto-z$ exchanges the two
+equal indices and fixes the rest. It lifts to the cyclic
+cover, commuting with the deck transformations, because
+the defining function changes by a nonzero constant. The
+lift has finite order. At a wholly holomorphic faithful
+component the space of differentials has dimension two.
+It is the space of sections of a line bundle of degree one
+on the base, by finite pushforward and the character
+decomposition. The lift acts on that bundle and its
+projective action on sections is the nontrivial involution
+of the base. Thus it has distinct eigenvalues. The same
+is true on every faithful component by conjugacy on
+cohomology. The Hodge group centralizes the lift and the
+cyclotomic action, and is therefore a torus.
+\end{proof}
+
+\section{Transfer between the sixfolds}
+
+The table uses downstairs numerators over $36$ and upstairs
+numerators over $18$. The numbers $u,v$ always use $36$
+as in Proposition~\ref{p:quad}. For the last column we give
+the sign upstairs, checked independently from its four
+indices.
+\begin{equation}\label{e:table}
+\begin{array}{ccrrcc}
+\toprule
+ &\text{downstairs}/36 & u&v&\text{upstairs}/18 &\epsilon\\
+\midrule
+1&(2,4,14,16)&16&6&(1,1,2,14)&+\\
+ &&6&16&(2,4,6,6)&-\\
+2&(6,8,10,12)&16&14&(1,1,6,10)&+\\
+ &&14&16&(2,2,6,8)&+\\
+3&(1,5,13,17)&14&6&(1,2,2,13)&+\\
+ &&6&14&(1,5,6,6)&-\\
+4&(3,7,11,15)&10&14&(3,4,4,7)&+\\
+ &&14&10&(2,2,3,11)&+\\
+5&(7,9,9,11)&16&16&(1,1,7,9)&+\\
+6&(3,15,25,29)&8&4&(3,7,13,13)&-\\
+\bottomrule
+\end{array}
+\end{equation}
+
+\begin{prop}\label{p:classes}
+For each of groups 1--4 of \eqref{e:table} the two upstairs
+families have the same set of non-CM $F$-linear isogeny
+classes. In groups 1 and 2 the corresponding downstairs
+family has that same set. The labelings use the given
+numerators.
+\end{prop}
+\begin{proof}
+The upstairs positive signatures in each case are
+$(S_1,S_7,S_{13})=(1,2,2)$ in that order. The downstairs
+signatures in groups 1 and 2 agree. Use the quadratic maps
+of \eqref{e:table}, choosing the parameter of the common
+downstairs family so the local data match. The punctures
+can be ordered arbitrarily by a change of cross-ratio,
+permuting the indices along with the marks. In particular
+when comparing two upstairs families, the two different
+choices of $u$ branch over different second punctures of
+the same base, and the common unpunctured open downstairs
+is the entire thrice-punctured line. Over each point there,
+both covers have lifts.
+
+Use Lemma~\ref{l:fixed}, for the last two groups taking
+the two upper systems on the common cover and composing
+the flat identifications through the lower one. In these
+two groups the lower system has degree $36$ and we need
+no algebraicity for a map from that system. The flat
+comparison space between the two upper systems is defined
+over $F$, of rank one there by the Hom equations. The
+signatures agree at every embedding of $F$, so this gives
+an $F$-linear Hodge isomorphism of the upper systems.
+It is algebraic since a rational weight-one Hodge map of
+complex abelian varieties comes from a homomorphism up to
+denominators. In groups 1 and 2 this also applies directly
+to the comparison with the lower one. The single omitted
+smooth point of each upper parameter line is CM by
+Lemma~\ref{l:exception}. This proves the assertion.
+\end{proof}
+
+For example the first class includes a factor of a cover of
+degree nine and two of covers of degree eighteen.
+The covering curves themselves need not be isogenous in
+their entire degree-one cohomology.
+
+\begin{prop}\label{p:rows}
+The input \eqref{e:trip} holds for all triples of non-CM
+primitive factors within either row of \eqref{e:coll}.
+\end{prop}
+\begin{proof}
+In row I use Proposition~\ref{p:classes} to put every
+factor in the downstairs family $(1,2,7,8)$ over $18$.
+The cited triple theorem gives the result, since
+degree-preserving algebraic maps preserve coniveau.
+
+In row II we can independently choose either representative
+for each factor by group 3. Take the following three
+oriented lists on lines $X,Y,Z$ in the displayed order.
+\[
+\begin{array}{ccc}
+ X & Y & Z\\ \midrule
+ (1,2,2,13)&(6,6,7,17)&(5,7,12,12).
+\end{array}
+\]
+Here $Y$ uses the multiplier $7$ on $(1,5,6,6)$ and $Z$
+uses $-13$ on the same list. The three components are pure
+at three different tests. Prescribe
+\[
+    XY(1,17),\qquad XZ(13,5),\qquad
+                 YZ(6,12),\qquad YZ(6,12),
+\]
+using the two different marks in each repeated pair.
+Thus the four cancellations are disjoint. To sweep the
+product use $Y$ as source. Choose a projective isomorphism
+to $Z$ with the last two matches, then one to $X$ using
+the mark $17$ on $Y$ and the preimage of $5$ on $Z$.
+These two source marks are distinct for a general first
+choice. The first map moves each unassigned mark, then
+the second moves each remaining one. Thus there are no
+unintended coincidences in general. A general point in the
+product determines these choices, by prescribing the images
+of one further point on each line.
+
+At each conjugate test the original sums are $1,2,2$ or
+$3,2,2$ in some order. Four cancellations leave four
+nonzero indices of sum one in the former case, three
+in the latter. Use a weight-one $F$-line of sign opposite
+to the pure entry. The relative divisor argument of
+\cite[Lemma 3.1]{CT} gives codimension one in the tensor
+with this line. In detail the selected cohomology on
+each sweeping curve times the auxiliary abelian variety
+is concentrated in degree two of type $(1,1)$, by the
+fractional-sum calculation. After a finite cover the
+selected local system is spanned by relative divisors.
+The single Leray row gives support on the open set,
+and omitted fibers contribute a proper closed set. Trace
+back under the generically finite sweep gives the assertion.
+Change the third orientation back using the polarization
+and the algebraic determinant identity of \cite[Section 3]{CT}.
+Indeed the dual standard differs from the standard by
+the inverse determinant, with the matching central change
+absorbed by the auxiliary line. The resulting tensor has
+the three positive standards with $\bar L$ as required.
+\end{proof}
+
+This proves Theorem~\ref{t:main}(a) for non-CM factors by
+the degree calculation. It also allows non-CM complementary
+sixfolds and the split entries there. For one CM factor
+and all its powers the assertion follows already from
+\cite[Theorem 1.1]{CT}, by the bound of three labels.
+The CM comparisons just used do not assume $\HC$ for CM
+abelian varieties of unrestricted degree.
+
+\section{Using order thirty-six for the fifteenth list}
+
+Let $F'=F(i)=\Q(\zeta_{36})$. Take the last two rows of
+\eqref{e:table}. Write $P$ for the specified component of
+the upstairs $(1,1,7,9)$ and $P'$ for that of the downstairs
+$(7,9,9,11)$. Write $V^0$ for the upstairs $(3,7,13,13)$
+and $V'$ for the downstairs $(3,15,25,29)$ in the final row.
+We first work with the displayed labeling. The exceptional
+test for both rank-two systems is $1$ on $F$. The six
+positive tests on $F'$ have the following sums.
+\begin{equation}\label{e:signs}
+\begin{array}{c|cccccc}
+ g&1&7&13&19&25&31\\\hline
+ P  &1&2&2&1&2&2\\
+ P' &1&2&2&3&2&2\\
+ V^0&2&1&1&2&1&1\\
+ V' &2&3&1&2&1&3\\\hline
+ D  &+&-&+&+&+&-\\
+ R  &+&-&+&-&+&-
+\end{array}
+\end{equation}
+The last two rows stand for the signs of weight-one
+CM $F'$-lines $D,R$, extended by opposite signs at the
+negative embeddings. These exist by the CM type construction
+and are available algebraically by Section 2. One should
+keep both lifts above the pure test of $P$.
+
+\begin{lem}\label{l:twists}
+For linked parameters away from the exceptional points
+the Hodge identifications on components are
+\[
+       V'\simeq (V^0D\bar L)(1),\qquad
+       P\simeq (P'D\bar R)(1).
+\]
+The identifications mean over $F'$ after extending the
+$F$-systems by scalars. The first comparison can be made
+algebraically, taking $V^0$ in any prescribed complementary
+isogeny class indexed as above.
+\end{lem}
+\begin{proof}
+For the first comparison, $D$ and $\bar L$ have cancelling
+weights at the two mixed tests of $V'$. At each other
+test they change the pure sign of $V^0$ precisely as
+prescribed. For the second, $D\bar R$ has zero weight
+except at $19$ and its negative, and changes the pure
+sign there. Propositions~\ref{p:quad} and
+Lemma~\ref{l:fixed} give the identifications.
+
+The indices of $V^0$ have no order-two entry. By input
+(iii) of Section 2 we may realize any given complementary
+isogeny class with a parameter avoiding the exceptional
+point. The right hand side of the first identification
+has a two-way algebraic degree-one realization by input
+(ii). Specifically take the $V^0$ entry at the mixed test
+and the labels of $D$ at the other two tests. The latter
+are available from the CM quadratic extension $F'/F$.
+This gives the stated representation, including the
+central weights, in degree one. All its comparison maps
+in that category are algebraic by (i). A Hodge isomorphism
+of the resulting degree-one object with the actual $V'$
+is algebraic by isogenies.
+\end{proof}
+
+\begin{prop}\label{p:fill}
+For $(1,1,7,9)$ and every complementary sixfold the
+degree-one input \eqref{e:fill} holds at all parameters.
+\end{prop}
+\begin{proof}
+First choose a nonexceptional parameter for $P$ and any
+desired $V=V^0$ by Lemma~\ref{l:twists}, including a split
+parameter if desired. On the two lower lines prescribe
+\[
+          (7,29),\qquad (11,25)
+\]
+for the lists of $P'$ and $V'$. Projective isomorphisms
+with these two matches sweep the product. They leave the
+indices $(9,9,3,15)$ over $36$. At the positive tests
+their sums are $(1,3,1,3,1,3)$, so the sum is one precisely
+when $\bar R$ is antiholomorphic, also accounting for
+negative conjugates. The relative divisor argument
+\cite[Lemma 3.1]{CT} realizes
+\begin{equation}\label{e:W}
+                         (P' V'\bar R)(1)
+\end{equation}
+with its orbit algebraically in degree one, in both
+directions. Here the parameter space of the sweep is a
+curve. The supported degree-three image comes from
+$H^1$ of divisor resolutions. Split its source by the
+kernel and use the adjoint for the product polarizations
+and Cayley--Hamilton for the algebraic retraction.
+
+To make the \emph{second} identification in
+Lemma~\ref{l:twists} algebraic take first the split choice
+of $V^0$ and select its $L$ line. By the first comparison
+$V'$ then has the $D$ line as an algebraic summand.
+Consequently $(P'D\bar R)(1)$ is cut out algebraically
+in \eqref{e:W}. Its Hodge identification with $P$ after
+extension to $F'$ is a comparison of degree-one objects,
+hence algebraic. This step only uses the split choice
+to give a correspondence for $P$, independent of the
+eventual complementary parameter.
+
+Now use the given $V$. Substituting the two algebraic
+identifications into \eqref{e:W} gives
+\[
+       (P' V'\bar R)(1)
+         \simeq (P'D\bar R)(1)\otimes(V\bar L)(1)
+         \simeq (P V\bar L)(1).
+\]
+The equalities here use the indicated components and the
+two-way maps. Scalar extension from $F$ to $F'$ merely
+gives two copies on the underlying rational structure.
+For example one can project to one copy by an $F$-linear
+coordinate map with section, or take the needed rational
+orbit after scalar descent. Thus \eqref{e:fill} follows
+without extension. Multiplying all labels by a unit supplies
+every test.
+
+At the exceptional parameter $P$ is CM by
+Lemma~\ref{l:exception}. Its two lines are available by
+\cite[Lemma 2.2]{CT}. With $V$ mixed at the exceptional
+test, the $P$ weight at that test cancels $\bar L$, while
+elsewhere the pure $V$ weight cancels $\bar L$. Each
+remaining choice is supplied by Section 2(ii), with
+comparisons algebraic by (i).
+\end{proof}
+
+Proposition~\ref{p:fill} and the argument at the end of
+Section 2 prove Theorem~\ref{t:main}(c). In particular,
+all expressions with extra degree-one varieties obtained
+by this construction can be substituted back into
+ordinary $\HC$ on the original products. Merely having
+the Hodge identifications in Lemma~\ref{l:twists} would
+not justify this substitution.
+
+\section{Passing to full curves}
+
+For the three additional entries of Theorem~\ref{t:main}(b)
+besides $(1,2,7,8)$, the following table gives all
+nonzero proper-order pieces in degree one, using the
+actual denominator in the column heading.
+\[
+\begin{array}{c|ccc}
+a&9&6&3\\ \hline
+(1,1,2,14)&(1,1,2,5)&(1,1,2,2)&(1,1,2,2)\\
+(2,4,6,6)&\text{top}&-&-\\
+(1,2,2,13)&(1,2,2,4)&(1,1,2,2)&(1,1,2,2)
+\end{array}
+\]
+Indeed reduce the primitive defining exponents modulo
+the smaller denominator, drop zero entries and keep length
+at least three. For the degree-nine top in the middle row
+the defining exponents are first divided by two.
+The two order-nine lower pieces have sums $(1,3,2)$ and
+$(1,2,3)$ at $1,7,13$. They are complementary types with
+one pure sign changed, hence supplied by Section 2(iii)
+and (ii) with only constant labels needed for this change.
+The order-six lower piece is a power of the Eisenstein
+elliptic curve. The order-three piece gives elliptic
+factors by the involution on two pairs of opposite indices
+\cite[Section 7]{CT}. For the remaining row-I entry
+$(1,2,7,8)$ the proper pieces are a power of an
+$E$-multiplication threefold, elliptic factors and
+Eisenstein factors, also by that calculation.
+
+\begin{proof}[Proof of Theorem~\ref{t:main}(b)]
+The ordinary assertion follows by Section 2 and
+\cite[Lemma 7.1]{CT}, which allows arbitrary elliptic curves
+and self-adjoint real multiplication by $E$ of rank two
+in degree one. Non-CM factors of these latter kinds have
+standard vertices active at every test, increasing the
+level and the constructed degree equally. They give no
+central change. This follows by their alternating
+polarizations and the absence of any graph with a vertex
+pure at some test.
+
+All varying four-point systems with a mixed component
+in this argument are non-CM at very general parameters by
+the nonzero period derivative and countability of CM
+isogeny classes. Apply Proposition~\ref{p:rows}, the
+degree argument and the indicated real multiplication
+extension. If the top in the first or last row of the
+smaller-order table is non-CM at a given parameter,
+a CM specialization of its order-nine lower piece uses
+at most one extra label at a given test. Only one
+component is mixed, and its two CM sheets have opposite
+signs there. A CM specialization of the one elliptic
+isogeny type in order three also adds at most one label.
+There are then at most three including $1$, even for
+arbitrary powers. The same bound gives the result at these
+parameters. Finally the algebraic splitting of a curve
+into the two Tate parts and $H^1$ of the Jacobian
+transfers the assertions to the full curve products,
+with the corresponding coniveau shifts \cite{AK}.
+\end{proof}
+
+For the second entry of row II, order nine already
+contributes a two-place factor from another row.
+Proposition~\ref{p:rows} does not give unrestricted
+triples crossing these rows. We leave that extension open.
+
+\paragraph{Checks.}
+The accompanying \texttt{check\_transfer.py} computes
+the local data for every entry of \eqref{e:table} and
+all its conjugates, including the trace signs. It
+verifies the residual sums of both sweeps, the two CM
+twists and the lower-order lists by integer arithmetic.
+These are finite tests of the data. The geometric proofs,
+including the companion results used as inputs, are
+written proofs without machine verification.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\raggedright
+\bibitem{AK} D. Arapura and S.-J. Kang, \emph{Functoriality of
+the coniveau filtration}, \arx{math/0501347}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}{Numdam}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\href{https://doi.org/10.1016/0040-9383(69)90016-0}{DOI}.
+\bibitem{HT} J. W. Hoffman and F.-T. Tu, \emph{Transformations
+of hypergeometric motives}, \arx{2003.05031}.
+\bibitem{Pac} A. Pacetti, \emph{On transformation properties of
+hypergeometric motives and Diophantine equations}, \arx{2502.02776}.
+\bibitem{Tiw} D. Tiwari, \emph{A hypergeometric RM surface:
+integral monodromy and level-11 covers}, \arx{2611.07849}.
+\bibitem{Vid} R. Vid\=unas, \emph{Algebraic transformations
+of Gauss hypergeometric functions}, \arx{math/0408269}.
+\bibitem{Cubic} \emph{Two pencils, cubic real multiplication
+and full spin support}, companion research note,
+\texttt{papers/ghc-cubic-spin}.
+\bibitem{CT} \emph{Generalized Hodge support for complementary
+sixfolds of conductor eighteen}, companion research note,
+\texttt{papers/ghc-cubic-triples}.
+\end{thebibliography}
+\end{document}
