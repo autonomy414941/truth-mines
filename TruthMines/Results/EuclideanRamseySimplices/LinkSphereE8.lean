@@ -28,7 +28,7 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 noncomputable section
 
 open scoped BigOperators
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Section 1: Explicit 240-Vector `E_8` Minimal Shell Construction -/
 

@@ -33,7 +33,7 @@ set_option autoImplicit false
 
 namespace TruthMines.BorsukLowDimension
 
-open TruthMines.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
+open TruthMines.Core.Geometry.QuaternionRotation (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
 open TruthMines.BorsukLowDimension.SimplePolytopeCert
 open TruthMines.BorsukLowDimension.ShiftedJungDiskCoverCertificate
 

@@ -3,8 +3,8 @@
 Shared Foundation infrastructure (namespace `TruthMines.Core.Analysis.FluidKinetic`) for Track 10
 (`fluid-kinetic-pde`, item 1) of [Core/README.md](../../../README.md), built directly on
 Mathlib's `AddCircleMulti` (`UnitAddTorus`, `mFourierCoeff`), `Lp`, `lp`, `CompactOperator`, and
-`SmoothSeries`, together with `TruthMines.Core.EuclideanPeriodization` (`Space`, `torusProj`, and
-scoped `UnitAddCircle` Haar/probability measure instances), `TruthMines.Core.TorusSpectralDual`
+`SmoothSeries`, together with `TruthMines.Core.Geometry.EuclideanPeriodization` (`Space`, `torusProj`, and
+scoped `UnitAddCircle` Haar/probability measure instances), `TruthMines.Core.Geometry.TorusSpectralDual`
 (`freqVec`), `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis`
 (`TorusFourierCharacters.coefficient_derivative_of_translate`,
 `TorusFourierCoefficients.fourierCoeff_series`), and
@@ -45,7 +45,7 @@ Note: `norm_mul_le_wiener_tame` bounds `‖f g‖_{H^s}` using the Wiener `ℓ¹
 
 ## Relation to Existing Modules
 
-- Reuses `TruthMines.Core.TorusSpectralDual` (`freqVec` and `mFourier_torusProj_scaled`, extracted as `public` from `re_mFourier_torusProj_scaled`) and `TruthMines.Core.EuclideanPeriodization` (`Space`, `torusProj`, and its scoped `UnitAddCircle` Haar/probability measure instances across `Space`, `Differential`, `EmbeddingAlgebra`, and `LerayHelmholtz`).
+- Reuses `TruthMines.Core.Geometry.TorusSpectralDual` (`freqVec` and `mFourier_torusProj_scaled`, extracted as `public` from `re_mFourier_torusProj_scaled`) and `TruthMines.Core.Geometry.EuclideanPeriodization` (`Space`, `torusProj`, and its scoped `UnitAddCircle` Haar/probability measure instances across `Space`, `Differential`, `EmbeddingAlgebra`, and `LerayHelmholtz`).
 - Reuses `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis`: `TorusFourierCharacters.coefficient_derivative_of_translate` (exported as `public` for `mFourierCoeff_partialDeriv_of_hasDerivAt`) and `TorusFourierCoefficients.fourierCoeff_series` (for `mFourierCoeff_toContinuousMapCLM`).
 - Reuses `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis`: `ExponentialSeries.map_fderiv_series` (for `hasDerivAt_liftReal`).
 - Reuses `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.sum_pi_le` (for `summable_prod_one_dim_weight` in `Weights.lean`), Mathlib's `NNReal.rpow_add_le_mul_rpow_add_rpow` and `Finset.prod_le_prod₀` (in `Weights.lean`), `Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg` / `Summable.mul_of_nonneg` / `Summable.prod` / `Summable.tsum_comm` (in `young_l1_l2` in `EmbeddingAlgebra.lean`), `lp.mapCLM` / `lp.norm_mapCLM_le` (for `multiplierCLM` in `Space.lean`), `lp.tsum_mul_le_mul_norm` (for `weight_mul_norm_coeff_holder` in `EmbeddingAlgebra.lean`, also replacing private `row_norm_products` in `CompactGroupFourierAlgebra.lean`), `norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero` (for `sum_norm_sq_leraySymbol_le` in `LerayHelmholtz.lean`), `ContinuousLinearMap.pi` / `PiLp.continuousLinearEquiv` (for `gradCLM` in `LerayHelmholtz.lean`), and `LinearIsometryEquiv.piLpCongrRight` (for `toL2VecEquiv` in `LerayHelmholtz.lean`).

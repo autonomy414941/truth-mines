@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity2D
 
-open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel TruthMines.UnitDistanceDensity4D
+open TruthMines.Core.Verification.KernelFixedPoint TruthMines.Core.Verification.SignedKernel TruthMines.UnitDistanceDensity4D
 
 noncomputable section
 

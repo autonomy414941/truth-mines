@@ -289,7 +289,7 @@ def latticePoint {d : ℕ} (n : KVec d) : Eucl d :=
 
 /-- The bare-coordinate adapter to the existing Euclidean torus quotient. -/
 abbrev torusProjection {d : ℕ} (x : RVec d) : Tor d :=
-  TruthMines.Core.EuclideanPeriodization.torusProj (realPoint x)
+  TruthMines.Core.Geometry.EuclideanPeriodization.torusProj (realPoint x)
 
 def torusRepresentative {d : ℕ} (u : Tor d) : RVec d :=
   fun i => (AddCircle.equivIoc 1 0 (u i)).1
@@ -311,7 +311,7 @@ def inOpen {d : ℕ} (x : RVec d) : Prop := ∀ i, x i ∈ Ioo (0 : ℝ) (0+1)
 def cellProj {d : ℕ} (x : closedCell d) : Tor d := torusProjection x
 
 private theorem cellProj_cont {d : ℕ} : Continuous (cellProj (d := d)) :=
-  (TruthMines.Core.EuclideanPeriodization.continuous_torusProj d).comp
+  (TruthMines.Core.Geometry.EuclideanPeriodization.continuous_torusProj d).comp
     ((PiLp.continuous_toLp 2 (fun _ : Fin d => ℝ)).comp continuous_subtype_val)
 
 private theorem cellProj_surj {d : ℕ} : Function.Surjective (cellProj (d := d)) := by
@@ -375,11 +375,11 @@ theorem periodized_on_halfOpen {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (hf)
 private theorem torusChar_pull {d : ℕ} (n : KVec d) (x : RVec d) :
     UnitAddTorus.mFourier n (torusProjection x) =
       Complex.exp (↑(2*Real.pi*inner ℝ (realPoint x) (latticePoint n))*Complex.I) := by
-  have h := TruthMines.Core.TorusSpectralDual.mFourier_torusProj_scaled (-1) n (realPoint x)
+  have h := TruthMines.Core.Geometry.TorusSpectralDual.mFourier_torusProj_scaled (-1) n (realPoint x)
   norm_num at h
-  have hf : TruthMines.Core.TorusSpectralDual.freqVec (-1) n = (2*Real.pi) • latticePoint n := by
+  have hf : TruthMines.Core.Geometry.TorusSpectralDual.freqVec (-1) n = (2*Real.pi) • latticePoint n := by
     ext i
-    norm_num [TruthMines.Core.TorusSpectralDual.freqVec,latticePoint,realPoint,PiLp.smul_apply,smul_eq_mul]
+    norm_num [TruthMines.Core.Geometry.TorusSpectralDual.freqVec,latticePoint,realPoint,PiLp.smul_apply,smul_eq_mul]
   rw [hf,real_inner_smul_left] at h
   rw [real_inner_comm (latticePoint n) (realPoint x)]
   exact h

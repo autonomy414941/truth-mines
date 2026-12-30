@@ -23,9 +23,9 @@ certificates:
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.SphericalBesselChecker
+namespace TruthMines.Core.Verification.SphericalBesselChecker
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-! ### High-Precision Fixed-Point Scale Constants -/
 
@@ -202,4 +202,4 @@ def sumAlpha : List RationalRadius → SInt
   | [] => sZero
   | r :: rs => sAdd r.alpha (sumAlpha rs)
 
-end TruthMines.Core.SphericalBesselChecker
+end TruthMines.Core.Verification.SphericalBesselChecker

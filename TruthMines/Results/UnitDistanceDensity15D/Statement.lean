@@ -20,41 +20,41 @@ namespace TruthMines.Results.UnitDistanceDensity15D
 open MeasureTheory
 
 /-- Fifteen-dimensional Euclidean space `ℝ¹⁵` equipped with the `L²` norm. -/
-abbrev Space15 : Type := TruthMines.Core.EuclideanPeriodization.Space 15
+abbrev Space15 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 15
 
 /-- The closed centered cube `[-L / 2, L / 2]¹⁵` of side length `L` in `ℝ¹⁵`. -/
 abbrev centeredCube (L : ℝ) : Set Space15 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 15 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 15 L
 
 /-- A subset `A ⊆ ℝ¹⁵` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space15) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 15) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 15) A
 
 /-- Normalized volume fraction of `A` inside the centered cube `[-L / 2, L / 2]¹⁵`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space15) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt (d := 15) A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt (d := 15) A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]¹⁵) / L¹⁵`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space15) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity (d := 15) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 15) A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ¹⁵`. -/
 def unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 15
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 15
 
 /-- The supreme centered-cube upper density `m₁(ℝ¹⁵)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ¹⁵`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 15
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 15
 
 /-- A proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ¹⁵`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space15 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 15) k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 15) k c
 
 /-- The measurable chromatic number `χ_m(ℝ¹⁵)` of fifteen-dimensional Euclidean space. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 15
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 15
 
 /-- **Unconditional `2023 / 50000000 = 0.00004046` Upper Bound on `m₁(ℝ¹⁵)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all

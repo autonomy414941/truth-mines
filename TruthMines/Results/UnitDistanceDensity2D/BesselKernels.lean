@@ -33,14 +33,14 @@ open MeasureTheory Set Filter Topology
 
 theorem besselJ_zero_eq (x : ℝ) :
     besselJ 0 x = (1 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ) := by
-  unfold besselJ TruthMines.Core.BesselKernels.besselJ
+  unfold besselJ TruthMines.Core.Analysis.BesselKernels.besselJ
   simp
 
 theorem besselJ_zero_at_zero : besselJ 0 0 = 1 :=
-  TruthMines.Core.BesselKernels.besselJ_zero_at_zero
+  TruthMines.Core.Analysis.BesselKernels.besselJ_zero_at_zero
 
 theorem abs_besselJ_le_one (n : ℕ) (x : ℝ) : |besselJ n x| ≤ 1 :=
-  TruthMines.Core.BesselKernels.abs_besselJ_le_one n x
+  TruthMines.Core.Analysis.BesselKernels.abs_besselJ_le_one n x
 
 /-- Sign `(-1)^σ ∈ {1, -1}` associated with a reflection flag `σ : Bool`. -/
 def signOfBool (σ : Bool) : ℝ :=

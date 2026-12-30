@@ -39,9 +39,9 @@ def scaleY : Nat := 425984
 def halfY  : Nat := 212992
 def base32 : Nat := 4294967296
 
-open TruthMines.PureKernelStream (PTree maxNat)
-open TruthMines.KernelFixedPoint (minNat natAbsDiff)
-open TruthMines.IntervalChain (WordStream initStream popWord16)
+open TruthMines.Core.Verification.PureKernelStream (PTree maxNat)
+open TruthMines.Core.Verification.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.Core.Verification.IntervalChain (WordStream initStream popWord16)
 
 /-- Balanced binary tree of 512-bit (`16` × 32-bit word) packed chunks. -/
 abbrev ChunkTree := PTree Nat

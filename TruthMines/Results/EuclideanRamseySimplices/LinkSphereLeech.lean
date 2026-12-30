@@ -33,8 +33,8 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 noncomputable section
 
 open scoped BigOperators
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-! ## Section 1: Golay Code `𝒢₂₄` Linearity, Weights, and Table Bridge Lemmas -/
 

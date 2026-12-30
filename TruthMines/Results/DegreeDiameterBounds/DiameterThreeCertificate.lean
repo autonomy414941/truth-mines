@@ -16,17 +16,17 @@ theorems from `TruthMines.Core.DegreeDiameterCertificate` for `TruthMines.Result
 
 namespace TruthMines.Results.DegreeDiameterBounds
 
-export TruthMines.PureKernelStream (
+export TruthMines.Core.Verification.PureKernelStream (
   listLen_add listLen_eq natLt_iff mem_of_memSorted strictListNat_eq
   splitEO_lengths splitEO_getElem? strictPTreeList_eq strictPTreeNat_eq
   ptreeLookupFast_eq
 )
 
 namespace PTree
-export TruthMines.PureKernelStream.PTree (lookup_ofList)
+export TruthMines.Core.Verification.PureKernelStream.PTree (lookup_ofList)
 end PTree
 
-export TruthMines.DegreeDiameter (
+export TruthMines.Core.Verification.DegreeDiameter (
   IsDegreeDiameterGraph DegreeDiameterLowerBound DegreeDiameterUpperBound
   rawAdjFast_eq checkNeighborsFast_spec checkAllAdjFast_spec checkAllAdjFast_append
   prodList_eq checkCoprimeSeq_spec certSimpleGraph certSimpleGraphDecidable
@@ -36,7 +36,7 @@ export TruthMines.DegreeDiameter (
 )
 
 namespace ProdValidAt
-export TruthMines.DegreeDiameter.ProdValidAt (base mono)
+export TruthMines.Core.Verification.DegreeDiameter.ProdValidAt (base mono)
 end ProdValidAt
 
 lemma checkB3MulFast_append (tB2 : PTree ℕ) (fullP : ℕ) :
@@ -45,7 +45,7 @@ lemma checkB3MulFast_append (tB2 : PTree ℕ) (fullP : ℕ) :
       checkB3MulFast tB2 fullP nss1 m1s1 = true →
       checkB3MulFast tB2 fullP nss2 m1s2 = true →
       checkB3MulFast tB2 fullP (nss1 ++ nss2) (m1s1 ++ m1s2) = true :=
-  TruthMines.DegreeDiameter.checkFinalMulFast_append tB2 fullP
+  TruthMines.Core.Verification.DegreeDiameter.checkFinalMulFast_append tB2 fullP
 
 lemma checkB3MulFast_spec (tB2 : PTree ℕ) (fullP : ℕ) :
     ∀ (nss : List (List ℕ)) (m1s : List ℕ),
@@ -55,7 +55,7 @@ lemma checkB3MulFast_spec (tB2 : PTree ℕ) (fullP : ℕ) :
         ∃ m1 m3, m1s[idx]? = some m1 ∧
           mulLookupsFast tB2 m1 (nss[idx]?.getD []) = some m3 ∧
           fullP ∣ m3 :=
-  TruthMines.DegreeDiameter.checkFinalMulFast_spec tB2 fullP
+  TruthMines.Core.Verification.DegreeDiameter.checkFinalMulFast_spec tB2 fullP
 
 lemma edist_le_three_of_fullProd_dvd {n : ℕ} (G : SimpleGraph (Fin n)) (ps : List ℕ)
     (hps_len : ps.length = n)
@@ -65,6 +65,6 @@ lemma edist_le_three_of_fullProd_dvd {n : ℕ} (G : SimpleGraph (Fin n)) (ps : L
     (hvalid : ProdValidAt G ps 3 u M3)
     (hdvd : ps.prod ∣ M3) :
     G.edist u v ≤ (3 : ℕ∞) :=
-  TruthMines.DegreeDiameter.edist_le_of_fullProd_dvd G ps 3 hps_len hps_ge2 hps_pw u v hvalid hdvd
+  TruthMines.Core.Verification.DegreeDiameter.edist_le_of_fullProd_dvd G ps 3 hps_len hps_ge2 hps_pw u v hvalid hdvd
 
 end TruthMines.Results.DegreeDiameterBounds

@@ -20,8 +20,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {A : Type} [Fintype A] {x : A → ℕ → ℚ} {w : Place ℚ}
@@ -112,7 +113,7 @@ theorem pivot (w : Place ℚ) (hH : 0 < H) (hh : Budget x H)
     exact ⟨u,band_le (fun _ _ h' => ⟨h'.2.1.trans hji,h'.1⟩) hu,
       (value_eq (coeff_moderate (band_coeff hu)) (hm j)).mpr he⟩
   · have hm' (j) := (hh.moderate hH j).mul (hm j)
-    rw [← value_eq_zero (moderate_sum hm'),value_sum hm'] at hz
+    rw [← value_eq_zero (Moderate.sum hm'),value_sum hm'] at hz
     simpa only [Function.comp_apply,value_mul (hh.moderate hH _) (hm _)] using hz
 
 end TruthMines.LowComplexityNumbers

@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.RadoBallCovering
 
-export TruthMines.RadoCovering (
+export TruthMines.Core.Geometry.RadoCovering (
   UnitBallCoveringRatio radoUnitBallConstant unitBallCoveringRatio_mono
   disjoint_closedBall_iff disjoint_closedBall_one_iff
   volume_closedBall_eq_pow_mul volume_closedBall_one_pos volume_closedBall_one_ne_top
@@ -28,7 +28,7 @@ export TruthMines.RadoCovering (
   unitBallCoveringRatio_closedBalls_of_pos unitBallCoveringRatio_openBalls_of_pos
 )
 
-export TruthMines.QuaternionRotation (
+export TruthMines.Core.Geometry.QuaternionRotation (
   volume_closedBall_three volume_closedBall_three_one
   volume_closedBall_four volume_closedBall_four_one
 )

@@ -21,7 +21,7 @@ boxes used for fixed centers. All endpoint calculations use exact rational arith
 
 set_option autoImplicit false
 
-namespace TruthMines.IntervalBnB
+namespace TruthMines.Core.Verification.IntervalBnB
 
 /-- A closed real interval with rational endpoints. Reversed endpoints denote the empty set. -/
 structure Interval where
@@ -234,4 +234,4 @@ theorem sound {P : (ι → ℝ) → Prop} {test : Box ι → α → Bool}
 
 end Tree
 
-end TruthMines.IntervalBnB
+end TruthMines.Core.Verification.IntervalBnB

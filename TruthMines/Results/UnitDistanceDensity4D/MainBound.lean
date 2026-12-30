@@ -249,7 +249,7 @@ theorem measurable_unitDistanceAvoiding_cover_12_le {k : Nat} (C : Fin k → Set
     (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
     (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :
     12 ≤ k :=
-  TruthMines.Core.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
     (by decide : 0 < 11) unitDistanceSupremeDensity_lt_one_div_11 C hC_meas hC_avoid hC_cover
 
 end TruthMines.UnitDistanceDensity4D

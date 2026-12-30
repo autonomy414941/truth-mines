@@ -34,7 +34,7 @@ namespace TruthMines.Results.SidonDistinctDistanceConstant
 
 /-! ## Fixed-Point, Bitmask, and Table Soundness -/
 
-export TruthMines.PureKernelStream (
+export TruthMines.Core.Verification.PureKernelStream (
   withNat_eq withVal_eq maxNat_eq_max
   bitIsSet_iff_testBit allBitsSet_sound skipOnes_ge_and_set
   addNewDiffs_testBit shiftOrList_testBit
@@ -42,11 +42,11 @@ export TruthMines.PureKernelStream (
 
 theorem one_div_le_recipUpper_div_scale {x : ℕ} (hx : 1 ≤ x) :
     (1 : ℝ) / (x : ℝ) ≤ (recipUpper x : ℝ) / (certScale : ℝ) :=
-  TruthMines.PureKernelStream.one_div_le_recipUpperScale_div_scale (by unfold certScale; decide) hx
+  TruthMines.Core.Verification.PureKernelStream.one_div_le_recipUpperScale_div_scale (by unfold certScale; decide) hx
 
 theorem one_div_le_recipUpper_of_le {lb x : ℕ} (hlb : 1 ≤ lb) (hle : lb ≤ x) :
     (1 : ℝ) / (x : ℝ) ≤ (recipUpper lb : ℝ) / (certScale : ℝ) :=
-  TruthMines.PureKernelStream.one_div_le_recipUpperScale_of_le
+  TruthMines.Core.Verification.PureKernelStream.one_div_le_recipUpperScale_of_le
     (by unfold certScale; decide) hlb hle
 
 private theorem sum_div_const {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c : ℝ) :

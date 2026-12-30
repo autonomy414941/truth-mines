@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.LowComplexityNumbers.Variation
-public import TruthMines.Results.DigitIndependence.Bridge
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.RationalValue
 
 /-!
 # Rational points on the same polynomial hypersurface
@@ -21,8 +21,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open MvPolynomial

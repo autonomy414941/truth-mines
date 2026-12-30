@@ -28,25 +28,25 @@ open TruthMines.UnitDistanceDensity16D (omega16 omega16_eq_sphericalOmega)
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * n ∈ ℝ¹⁸`. -/
 abbrev freqVec (L : ℝ) (n : Fin 18 → ℤ) : Space18 :=
-  TruthMines.Core.TorusSpectralDual.freqVec L n
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec L n
 
 theorem freqVec_zero (L : ℝ) : freqVec L 0 = 0 :=
-  TruthMines.Core.TorusSpectralDual.freqVec_zero L
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec_zero L
 
 theorem freqVec_ne_zero {L : ℝ} (hL : 0 < L) {n : Fin 18 → ℤ} (hn : n ≠ 0) :
     freqVec L n ≠ 0 :=
-  TruthMines.Core.TorusSpectralDual.freqVec_ne_zero hL hn
+  TruthMines.Core.Geometry.TorusSpectralDual.freqVec_ne_zero hL hn
 
 theorem norm_freqVec_pos {L : ℝ} (hL : 0 < L) {n : Fin 18 → ℤ} (hn : n ≠ 0) :
     0 < ‖freqVec L n‖ :=
-  TruthMines.Core.TorusSpectralDual.norm_freqVec_pos hL hn
+  TruthMines.Core.Geometry.TorusSpectralDual.norm_freqVec_pos hL hn
 
 theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 18))}
     (hS : MeasurableSet S) (h : Space18) :
@@ -57,18 +57,18 @@ theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 18))}
       (∫ u : UnitAddTorus (Fin 18),
         S.indicator (fun _ => (1 : ℝ)) u *
           S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
-  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
+  TruthMines.Core.Geometry.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
 
 theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 18))} (hS : MeasurableSet S) :
     HasSum
       (fun n : Fin 18 → ℤ =>
         ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
       (∫ u : UnitAddTorus (Fin 18), S.indicator (fun _ => (1 : ℝ)) u) :=
-  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
+  TruthMines.Core.Geometry.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
 
 /-- `O(18)`-invariant planar rotation frame equipping `Space18` with radial kernel `omega18`. -/
 abbrev rotFrame18D :
-    TruthMines.Core.TorusSpectralDual.PlanarRotationFrame 18 (Space18 × Space18) where
+    TruthMines.Core.Geometry.TorusSpectralDual.PlanarRotationFrame 18 (Space18 × Space18) where
   domain := rotDomain
   rot2D := rot2D
   kernel := omega18
@@ -82,7 +82,7 @@ abbrev rotFrame18D :
   abs_kernel_le_one := abs_omega18_le_one
 
 abbrev PlanarHypermetricCut : Type :=
-  TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut
+  TruthMines.Core.Geometry.TorusSpectralDual.PlanarHypermetricCut
 
 def PlanarHypermetricCut.coeff (C : PlanarHypermetricCut) (i j : Fin C.arity) : ℝ :=
   if i = j then ((C.b i : ℝ) ^ 2 - (C.b i : ℝ)) / 2
@@ -116,7 +116,7 @@ private theorem rungs_valid (c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ) :
 private theorem dualProfile_eq_radialDualProfile (B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 : ℝ)
     (cuts : List PlanarHypermetricCut) (t : ℝ) :
     dualProfile B c18 c16 c14 c12 c10 c8 c6 c4 cJ2 cuts t =
-      TruthMines.Core.TorusSpectralDual.radialDualProfile B
+      TruthMines.Core.Geometry.TorusSpectralDual.radialDualProfile B
         ((rungs c18 c16 c14 c12 c10 c8 c6 c4 cJ2).map fun q => (q.1, sphericalOmega (18 - 2 * q.2)))
         (sphericalOmega 18) cuts t := by
   have hcuts : (cuts.map fun C => C.weight * C.response t) =
@@ -124,7 +124,7 @@ private theorem dualProfile_eq_radialDualProfile (B c18 c16 c14 c12 c10 c8 c6 c4
   have hj : besselJ 2 t = omega4 t - besselJ 0 t := by
     rw [omega4_eq_besselJ_zero_add_two]
     ring
-  unfold dualProfile TruthMines.Core.TorusSpectralDual.radialDualProfile
+  unfold dualProfile TruthMines.Core.Geometry.TorusSpectralDual.radialDualProfile
   rw [hcuts, hj, omega18_eq_sphericalOmega, omega16_eq_sphericalOmega, omega14_eq_sphericalOmega,
     omega12_eq_sphericalOmega, omega10_eq_sphericalOmega, omega8_eq_sphericalOmega,
     omega6_eq_sphericalOmega, omega4_eq_sphericalOmega, besselJ_zero_eq_sphericalOmega]

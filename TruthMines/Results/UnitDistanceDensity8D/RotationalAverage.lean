@@ -19,9 +19,9 @@ namespace TruthMines.Results.UnitDistanceDensity8D
 
 noncomputable section
 
-open TruthMines.Core.BesselEnvelopes
+open TruthMines.Core.Analysis.BesselEnvelopes
 open MeasureTheory Set Topology TruthMines.Core
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalCapTheta sphericalCapFrac integral_sin_pow_add_two wallisIntegral)
 
 /-- Seven-dimensional Euclidean space `ℝ⁷` for the orthogonal fiber of `ℝ⁸ ≃ ℝ × ℝ⁷`. -/
@@ -58,61 +58,61 @@ def negIsometry8 : Space8 ≃ₗᵢ[ℝ] Space8 :=
 /-! ## Coordinate Splitting `ℝ⁸ ≃ ℝ × ℝ⁷` -/
 
 def split1x7 (y : Space8) : ℝ × Space7 :=
-  SphericalRotationalAverage.splitCoord 7 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.splitCoord 7 y
 
 theorem norm_sq_split1x7 (y : Space8) :
     ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(split1x7 y).2‖ ^ 2 :=
-  SphericalRotationalAverage.norm_sq_splitCoord 7 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_sq_splitCoord 7 y
 
 theorem continuous_split1x7 : Continuous split1x7 :=
-  SphericalRotationalAverage.continuous_splitCoord 7
+  TruthMines.Core.Geometry.SphericalRotationalAverage.continuous_splitCoord 7
 
 theorem volume_preserving_split1x7 :
     MeasurePreserving split1x7 (volume : Measure Space8)
       ((volume : Measure ℝ).prod (volume : Measure Space7)) :=
-  SphericalRotationalAverage.volume_preserving_splitCoord 7
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_preserving_splitCoord 7
 
 def householderLinearMap (w : Space8) : Space8 →ₗ[ℝ] Space8 :=
-  SphericalRotationalAverage.householderLinearMap w
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderLinearMap w
 
 theorem householderLinearMap_apply (w v : Space8) :
     householderLinearMap w v = v - ((2 * inner ℝ w v) / ‖w‖ ^ 2) • w :=
-  SphericalRotationalAverage.householderLinearMap_apply w v
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderLinearMap_apply w v
 
 theorem householder_norm (w : Space8) (hw : w ≠ 0) (v : Space8) :
     ‖householderLinearMap w v‖ = ‖v‖ :=
-  SphericalRotationalAverage.householder_norm w hw v
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householder_norm w hw v
 
 theorem householder_involutive (w : Space8) (hw : w ≠ 0) :
     Function.Involutive (householderLinearMap w) :=
-  SphericalRotationalAverage.householder_involutive w hw
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householder_involutive w hw
 
 def householderEquiv (w : Space8) (hw : w ≠ 0) : Space8 ≃ₗᵢ[ℝ] Space8 :=
-  SphericalRotationalAverage.householderEquiv w hw
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderEquiv w hw
 
 theorem exists_linearIsometryEquiv_unit_to_e0 {a : Space8} (ha : ‖a‖ = 1) :
     ∃ U : Space8 ≃ₗᵢ[ℝ] Space8, U a = e0 :=
-  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_e0
+  TruthMines.Core.Geometry.SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_e0
 
 theorem exists_linearIsometryEquiv_unit_to_unit {a b : Space8} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
     ∃ U : Space8 ≃ₗᵢ[ℝ] Space8, U a = b :=
-  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
+  TruthMines.Core.Geometry.SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
 
 def b8Ball : Set Space8 :=
-  SphericalRotationalAverage.puncturedUnitBall 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.puncturedUnitBall 8
 
 theorem measurableSet_b8Ball : MeasurableSet b8Ball :=
-  SphericalRotationalAverage.measurableSet_puncturedUnitBall 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_puncturedUnitBall 8
 
 theorem volume_b8Ball_eq :
     volume b8Ball = volume (Metric.closedBall (0 : Space8) 1) :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 8)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 8)
 
 theorem volume_b8Ball_lt_top : volume b8Ball < ⊤ :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 8
 
 theorem volume_b8Ball_toReal_pos : 0 < (volume b8Ball).toReal :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 8)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 8)
 
 /-! ## Explicit cap and ball volumes -/
 
@@ -137,10 +137,10 @@ private theorem wallisIntegral_6 : wallisIntegral 6 = 5 * Real.pi / 16 := by
   ring
 
 private theorem omega8_eq_sphericalOmega :
-    omega8 = SphericalRotationalAverage.sphericalOmega 8 := by
+    omega8 = TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega 8 := by
   funext x
   rw [omega8_eq_integral]
-  unfold SphericalRotationalAverage.sphericalOmega
+  unfold TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega
   norm_num [wallisIntegral_6]
 
 private theorem capTheta8_eq_sphericalCapTheta : capTheta8 = sphericalCapTheta 6 := by
@@ -153,7 +153,7 @@ private theorem capTheta8_eq_sphericalCapTheta : capTheta8 = sphericalCapTheta 6
 theorem hasDerivAt_capTheta8 (θ : ℝ) :
     HasDerivAt capTheta8 ((16 / (5 * Real.pi)) * (Real.sin θ) ^ 6) θ := by
   rw [capTheta8_eq_sphericalCapTheta]
-  refine (SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 6 θ).congr_deriv ?_
+  refine (TruthMines.Core.Geometry.SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 6 θ).congr_deriv ?_
   rw [wallisIntegral_6]
   ring
 
@@ -200,14 +200,14 @@ private theorem capFrac8_eq_sphericalCapFrac {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c
 
 theorem capFrac8_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capFrac8 c := by
   rw [capFrac8_eq_sphericalCapFrac hc1 hc2]
-  exact SphericalRotationalAverage.sphericalCapFrac_nonneg 8
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalCapFrac_nonneg 8
 
 theorem volume_closedBall_8_1 :
     volume (Metric.closedBall (0 : Space8) 1) =
       ENNReal.ofReal (35 * Real.pi / 128) * volume (Metric.ball (0 : Space7) 1) := by
-  have h := SphericalRotationalAverage.volume_closedBall_succ_succ 6
+  have h := TruthMines.Core.Geometry.SphericalRotationalAverage.volume_closedBall_succ_succ 6
   have hw : wallisIntegral (6 + 2) = 35 * Real.pi / 128 := by
-    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_6]
+    rw [TruthMines.Core.Geometry.SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_6]
     norm_num
     ring
   rw [hw] at h
@@ -217,81 +217,81 @@ theorem volume_b8_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {y : Space8 | y ∈ b8Ball ∧ c ≤ y 0 / ‖y‖} =
       ENNReal.ofReal (capFrac8 c) * volume b8Ball := by
   rw [capFrac8_eq_sphericalCapFrac hc1.le hc2]
-  exact SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 6 hc1 hc2
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 6 hc1 hc2
 
 theorem volume_b8_cap_eq (a : Space8) (ha : ‖a‖ = 1) {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {y : Space8 | y ∈ b8Ball ∧ c ≤ inner ℝ a y / ‖y‖} =
       ENNReal.ofReal (capFrac8 c) * volume b8Ball := by
   rw [capFrac8_eq_sphericalCapFrac hc1.le hc2]
-  exact SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 8) a ha hc1 hc2
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 8) a ha hc1 hc2
 
 theorem setIntegral_b8_cos_unit (ξ : Space8) :
     (∫ y in b8Ball, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) =
       omega8 ‖ξ‖ * (volume b8Ball).toReal := by
   rw [omega8_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 8) ξ
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 8) ξ
 
 /-! ## Isometric planar frame -/
 
 def orthoProjPerp (y z : Space8) : Space8 :=
-  SphericalRotationalAverage.orthoProjPerp y z
+  TruthMines.Core.Geometry.SphericalRotationalAverage.orthoProjPerp y z
 
 def rotDomain : Set (Space8 × Space8) :=
-  SphericalRotationalAverage.rotDomain 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotDomain 8
 
 def rotUnit0 (p : Space8 × Space8) : Space8 :=
-  SphericalRotationalAverage.rotUnitFirst p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitFirst p
 
 def rotUnit1 (p : Space8 × Space8) : Space8 :=
-  SphericalRotationalAverage.rotUnitSecond p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitSecond p
 
 def rot2D (p : Space8 × Space8) (x0 x1 : ℝ) : Space8 :=
   x0 • rotUnit0 p + x1 • rotUnit1 p
 
 theorem measurable_orthoProjPerp : Measurable (fun p : Space8 × Space8 => orthoProjPerp p.1 p.2) :=
-  SphericalRotationalAverage.measurable_orthoProjPerp 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_orthoProjPerp 8
 
 theorem measurableSet_rotDomain : MeasurableSet rotDomain :=
-  SphericalRotationalAverage.measurableSet_rotDomain 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_rotDomain 8
 
 theorem measurable_rot2D (x0 x1 : ℝ) : Measurable (fun p : Space8 × Space8 => rot2D p x0 x1) :=
-  SphericalRotationalAverage.measurable_rot2D 8 x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_rot2D 8 x0 x1
 
 theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ :=
-  SphericalRotationalAverage.volume_rotDomain_lt_top 8
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_lt_top 8
 
 theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal :=
-  SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 8)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 8)
 
 theorem rotUnit_orthonormal {p : Space8 × Space8} (hp : p ∈ rotDomain) :
     ‖rotUnit0 p‖ = 1 ∧ ‖rotUnit1 p‖ = 1 ∧ inner ℝ (rotUnit0 p) (rotUnit1 p) = 0 :=
-  SphericalRotationalAverage.rotUnit_orthonormal hp
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnit_orthonormal hp
 
 theorem norm_rot2D {p : Space8 × Space8} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
     ‖rot2D p x0 x1‖ = Real.sqrt (x0 ^ 2 + x1 ^ 2) :=
-  SphericalRotationalAverage.norm_rot2D hp x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_rot2D hp x0 x1
 
 theorem dist_rot2D {p : Space8 × Space8} (hp : p ∈ rotDomain) (a0 a1 b0 b1 : ℝ) :
     dist (rot2D p a0 a1) (rot2D p b0 b1) = Real.sqrt ((a0 - b0) ^ 2 + (a1 - b1) ^ 2) :=
-  SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
 
 theorem orthoProjPerp_map (U : Space8 ≃ₗᵢ[ℝ] Space8) (y z : Space8) :
     orthoProjPerp (U y) (U z) = U (orthoProjPerp y z) :=
-  SphericalRotationalAverage.orthoProjPerp_map U y z
+  TruthMines.Core.Geometry.SphericalRotationalAverage.orthoProjPerp_map U y z
 
 theorem rot2D_map (U : Space8 ≃ₗᵢ[ℝ] Space8) (p : Space8 × Space8) (x0 x1 : ℝ) :
     rot2D (U p.1, U p.2) x0 x1 = U (rot2D p x0 x1) :=
-  SphericalRotationalAverage.rot2D_map U p x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rot2D_map U p x0 x1
 
 theorem preimage_prod_rotDomain (U : Space8 ≃ₗᵢ[ℝ] Space8) :
     (Prod.map U U) ⁻¹' rotDomain = rotDomain :=
-  SphericalRotationalAverage.preimage_prod_rotDomain U
+  TruthMines.Core.Geometry.SphericalRotationalAverage.preimage_prod_rotDomain U
 
 theorem setIntegral_rotDomain_cos_inner (ξ : Space8) (x0 x1 : ℝ) :
     (∫ p in rotDomain, Real.cos (inner ℝ ξ (rot2D p x0 x1))) =
       omega8 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
   rw [omega8_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 8) ξ x0 x1
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 8) ξ x0 x1
 
 end
 

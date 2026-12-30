@@ -33,9 +33,9 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley
 
 noncomputable section
 
-open scoped ENNReal Classical TruthMines.Core.EuclideanPeriodization
+open scoped ENNReal Classical TruthMines.Core.Geometry.EuclideanPeriodization
 open Filter Topology MeasureTheory
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
+open TruthMines.Core.Geometry.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.Core.Geometry.RadoCovering
 
 /-! ## Exact Dyadic Isolation of Dyadic Axis Frequencies -/
 

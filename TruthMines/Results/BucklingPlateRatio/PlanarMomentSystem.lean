@@ -749,7 +749,7 @@ def checkCellInt (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
 
 /-- Verify that `certs` form a closed interval cover of the entire real line `(-∞, +∞)`. -/
 def checkCoverInt : List CellCertificate → Bool :=
-  TruthMines.IntervalChain.checkFullLineChain
+  TruthMines.Core.Verification.IntervalChain.checkFullLineChain
     true CellCertificate.lowerEnd CellCertificate.upperEnd none
 
 /-- Full pure-integer verification of all cell certificates and line coverage for a problem. -/

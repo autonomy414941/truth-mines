@@ -20,41 +20,41 @@ namespace TruthMines.Results.UnitDistanceDensity8D
 open MeasureTheory
 
 /-- Eight-dimensional Euclidean space `ℝ⁸` equipped with the `L²` norm. -/
-abbrev Space8 : Type := TruthMines.Core.EuclideanPeriodization.Space 8
+abbrev Space8 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 8
 
 /-- The closed centered cube `[-L / 2, L / 2]⁸` of side length `L` in `ℝ⁸`. -/
 abbrev centeredCube (L : ℝ) : Set Space8 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 8 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 8 L
 
 /-- A subset `A ⊆ ℝ⁸` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space8) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 8) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding (d := 8) A
 
 /-- Normalized volume fraction of `A` inside the centered cube `[-L / 2, L / 2]⁸`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space8) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt (d := 8) A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt (d := 8) A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]⁸) / L⁸`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space8) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity (d := 8) A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 8) A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ⁸`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 8
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 8
 
 /-- The supreme centered-cube upper density `m₁(ℝ⁸)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ⁸`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 8
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 8
 
 /-- A proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ⁸`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space8 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 8) k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 8) k c
 
 /-- The measurable chromatic number `χ_m(ℝ⁸)` of eight-dimensional Euclidean space. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 8
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 8
 
 /-- **Unconditional `10149 / 2000000 = 0.0050745` Upper Bound on `m₁(ℝ⁸)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all

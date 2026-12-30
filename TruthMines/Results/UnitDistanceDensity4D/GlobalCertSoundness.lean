@@ -30,7 +30,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+open TruthMines.Core.Verification.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
 
 @[simp] theorem listTakeNat_eq {α : Type} (k : Nat) (xs : List α) :
     listTakeNat k xs = xs.take k := by

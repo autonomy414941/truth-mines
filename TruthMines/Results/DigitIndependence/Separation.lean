@@ -17,14 +17,15 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {w : Place ℚ} {c d t : ℝ} {x : Limit} {u : ℕ → ℚ}
 
 theorem inv_shift (hu : u ∈ shifts ℚ) : u⁻¹ ∈ shifts ℚ := by
-  refine ⟨moderate_inv hu.1,fun n => inv_ne_zero (hu.2.1 n),?_⟩
+  refine ⟨Moderate.inv hu.1,fun n => inv_ne_zero (hu.2.1 n),?_⟩
   filter_upwards [hu.2.2] with v hv n
   rw [Pi.inv_apply,map_inv₀,hv,inv_one]
 

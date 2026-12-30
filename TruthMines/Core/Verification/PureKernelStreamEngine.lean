@@ -25,7 +25,7 @@ Mathematical soundness proofs live in `TruthMines.Core.Verification.PureKernelSt
 
 set_option autoImplicit false
 
-namespace TruthMines.PureKernelStream
+namespace TruthMines.Core.Verification.PureKernelStream
 
 /-! ### Strict WHNF Forcing Combinators -/
 
@@ -223,4 +223,4 @@ def shiftOrList (mask : Nat) : List Nat → Nat → Nat
   | [], acc => acc
   | s :: ss, acc => shiftOrList mask ss (Nat.lor acc (Nat.shiftLeft mask s))
 
-end TruthMines.PureKernelStream
+end TruthMines.Core.Verification.PureKernelStream

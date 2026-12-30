@@ -41,7 +41,7 @@ noncomputable section
 
 namespace TruthMines.Results.KissingNumberObstructions
 
-open TruthMines.Core
+open TruthMines.Core.Analysis
 open scoped BigOperators Classical
 
 /-! ### 1. Antipodal Closure of Unpaired Cliques and Unit-Vector Ramsey `R(3, 3) = 6` -/

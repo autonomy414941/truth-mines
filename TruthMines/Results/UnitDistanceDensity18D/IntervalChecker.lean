@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity18D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sSigned sNeg sAdd sMul sMulNat sTdivNat sEq sGeNat
@@ -57,12 +57,12 @@ def B_EVAL : Nat := 137438953472
 /-- Exact scale multiplier `B_EVAL / B_LO = 64`. -/
 def LO_TO_EVAL : Nat := 64
 
-export TruthMines.Core.BesselFixedPoint (
+export TruthMines.Core.Verification.BesselFixedPoint (
   B_SER HANKEL_AMP_HI evalPosHorner
   j0EvenDens j0OddDens om4EvenDens om4OddDens om6EvenDens om6OddDens om8EvenDens om8OddDens
 )
 
-export TruthMines.Core.SphericalBesselChecker (
+export TruthMines.Core.Verification.SphericalBesselChecker (
   RawPlanarCut RationalRadius checkRationalRadius checkAllRadii countUnitRadii
   checkCutPairDist checkCutRowGeom checkCutMatGeom checkSinglePlanarCut checkAllPlanarCuts
   twoCoeffSInt cutRowSum cutMatSum allCutsSumAt checkRadiiAggregation sumAlpha

@@ -11,7 +11,7 @@ Pareto-chain, and packed-table certificate verifiers:
 
 1. **Fixed-radix slot tables and sequential 16-word streams on `PTree Nat`**:
    `ptreeGetNatD0`, `ptreeGetSlot`, `WordStream`, `initStream`, and `popWord16`, reusing
-   `TruthMines.PureKernelStream.PTree`, `ptreeLookupFast`, and `forceNatK`.
+   `TruthMines.Core.Verification.PureKernelStream.PTree`, `ptreeLookupFast`, and `forceNatK`.
 2. **1D contiguous, monotone-Pareto, and full-line interval chain checkers**:
    `checkContiguousChain` (`checkContiguousChain_append`), `checkMonotoneUpperChain`, and
    `checkFullLineChain` (supporting both overlapping closed covers and exact contiguous partitions
@@ -27,9 +27,9 @@ Real-valued, order, and membership soundness theorems live in
 
 set_option autoImplicit false
 
-namespace TruthMines.IntervalChain
+namespace TruthMines.Core.Verification.IntervalChain
 
-open TruthMines.PureKernelStream (PTree ptreeLookupFast forceNatK)
+open TruthMines.Core.Verification.PureKernelStream (PTree ptreeLookupFast forceNatK)
 
 /-! ### Fixed-Radix Slot Unpacking and 16-Word Streams on `PTree Nat` -/
 
@@ -182,4 +182,4 @@ def BalancedSearchTree.lookupBy {α : Type} (cmp : α → Ordering) :
     | .gt => r.lookupBy cmp
     | .eq => some a
 
-end TruthMines.IntervalChain
+end TruthMines.Core.Verification.IntervalChain

@@ -45,7 +45,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic.NavierStokes
 noncomputable section
 
 open scoped ComplexConjugate ENNReal InnerProductSpace FourierTransform
-open TruthMines.Core.EuclideanPeriodization MeasureTheory Set Filter Topology
+open TruthMines.Core.Geometry.EuclideanPeriodization MeasureTheory Set Filter Topology
 
 /-! ## 3D Vorticity Operator `curl` and Biot–Savart Law -/
 
@@ -2521,12 +2521,12 @@ private theorem dyadicKernel_poisson_3d {σ : Space 3 → ℂ} (hσ : ContDiff �
           UnitAddTorus.mFourier k (fun i => (y i : UnitAddCircle)) =
         g (fun i => (k i : ℝ)) := fun k => by
       congr 1
-      have h := TruthMines.Core.TorusSpectralDual.mFourier_torusProj_scaled (-1) k (WithLp.toLp 2 y)
+      have h := TruthMines.Core.Geometry.TorusSpectralDual.mFourier_torusProj_scaled (-1) k (WithLp.toLp 2 y)
       norm_num at h
       have htp : torusProj (WithLp.toLp 2 y) = fun i => (y i : UnitAddCircle) := rfl
       rw [htp] at h; rw [h]; congr 1
       rw [EuclideanSpace.inner_eq_star_dotProduct]
-      simp only [dotProduct, star_trivial, TruthMines.Core.TorusSpectralDual.freqVec]
+      simp only [dotProduct, star_trivial, TruthMines.Core.Geometry.TorusSpectralDual.freqVec]
       norm_num
       rw [Finset.sum_mul, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => by ring

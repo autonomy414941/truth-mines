@@ -25,10 +25,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity8D
 
-open TruthMines.Core.BesselKernels
+open TruthMines.Core.Analysis.BesselKernels
 
-open TruthMines.Core.BesselEnvelopes
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Analysis.BesselEnvelopes
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
@@ -189,7 +189,7 @@ private theorem checkCutPairDist_sound8D {coordDen : Nat} (hcd : 1 ≤ coordDen)
     unfold ptPairDist8D radValueAt8D
     rw [hsum_sq, show (sqd : ℝ) = 0 by exact_mod_cast h, zero_div, Real.sqrt_zero]; simp
   · have hbeq0 : Nat.beq rIdx 0 = false := by simp [nat_beq_def, hr0]
-    simp only [hbeq0, Bool.false_eq_true, ↓reduceIte, nat_sub_def, TruthMines.Core.BesselIntervalSoundness.listNthNat_zero,
+    simp only [hbeq0, Bool.false_eq_true, ↓reduceIte, nat_sub_def, TruthMines.Core.Verification.BesselIntervalSoundness.listNthNat_zero,
       nat_add_def, nat_mul_def] at h
     cases hget : rads[rIdx - 1]? with
     | none => rw [hget] at h; simp at h
@@ -356,7 +356,7 @@ private theorem singlePlanarCut_weighted_sum8D {rads : List RationalRadius}
         omega8 (radValueAt8D rads idx * t)) =
     -(W2_DEN : ℝ) * ((toPlanarCut8D c).weight * (toPlanarCut8D c).response t) := by
   unfold checkSinglePlanarCut at hc
-  simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, TruthMines.KernelFixedPoint.listLenNat_eq_length_add,
+  simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, TruthMines.Core.Verification.KernelFixedPoint.listLenNat_eq_length_add,
     Nat.add_zero] at hc
   rcases hc with ⟨⟨⟨⟨hcd, hpts_len⟩, hbs_len⟩, _⟩, hgeom⟩
   have hall : c.pts.length = c.bs.length := hpts_len.trans hbs_len.symm
@@ -686,7 +686,7 @@ private theorem sumRadiiTailUb8D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
     by_cases h4 : 4 * r.rDen ≤ r.rNum * tTail
     · have hble : Nat.ble (4 * r.rDen) (r.rNum * tTail) = true := Nat.ble_eq.mpr h4
       simp only [hble, ↓reduceIte]
-      refine TruthMines.Core.BesselIntervalSoundness.le_minNat_of_le htriv ?_
+      refine TruthMines.Core.Verification.BesselIntervalSoundness.le_minNat_of_le htriv ?_
       have hrDen_pos : (0 : ℝ) < (r.rDen : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hrDen)
       have hr_pos : 0 < radToReal r := by unfold radToReal; positivity
       have h4R : (4 : ℝ) ≤ radToReal r * (tTail : ℝ) := by
@@ -1542,7 +1542,7 @@ theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (h1 : ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (b : ℝ) / 1024 → P t)
     (h2 : ∀ {t : ℝ}, (b : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t) :
     ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t :=
-  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 1024 h1 h2
+  TruthMines.Core.Verification.BesselIntervalSoundness.glue_band_nonneg 1024 h1 h2
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ⁸`**:
 Given `checkGlobalCert8D cert = true` and certified nonnegativity of `cert.toDualProfile` across

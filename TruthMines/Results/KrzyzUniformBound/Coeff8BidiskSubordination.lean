@@ -36,7 +36,7 @@ namespace TruthMines.Results.KrzyzUniformBound
 private lemma withStrictPackedVec_eq {α : Type} (v : PackedVec) (k : PackedVec → α) :
     withStrictPackedVec v k = k v := by
   cases v
-  simp [withStrictPackedVec, TruthMines.PureKernelStream.forceNatK_eq]
+  simp [withStrictPackedVec, TruthMines.Core.Verification.PureKernelStream.forceNatK_eq]
 
 private lemma withStrictPackedRow_eq {α : Type} :
     ∀ (r : List PackedVec) (k : List PackedVec → α), withStrictPackedRow r k = k r
@@ -1452,7 +1452,7 @@ theorem checkBidiskNode_sound
     · rfl
   unfold checkBidiskNode at hvalid
   simp only [hshape, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-    TruthMines.PureKernelStream.forceNatK_eq, withStrictPackedGrid_eq] at hvalid
+    TruthMines.Core.Verification.PureKernelStream.forceNatK_eq, withStrictPackedGrid_eq] at hvalid
   simp only [checkBiasedGridShape, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hshape
   rcases hshape with ⟨⟨⟨⟨⟨⟨hM1, hB8⟩, hR1⟩, hR16⟩, hS1⟩, hM_len⟩, hrows⟩
   simp only [checkPackedBidiskMajorant, Bool.and_eq_true, decide_eq_true_eq] at hvalid

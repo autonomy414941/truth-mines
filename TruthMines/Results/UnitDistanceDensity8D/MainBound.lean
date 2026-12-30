@@ -41,10 +41,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity8D
 
-open TruthMines.Core.BesselKernels
+open TruthMines.Core.Analysis.BesselKernels
 
 open MeasureTheory
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 private theorem cert8DGlobal_covered_nonneg :
     ∀ {t : ℝ}, (1024 : ℝ) / 1024 ≤ t →

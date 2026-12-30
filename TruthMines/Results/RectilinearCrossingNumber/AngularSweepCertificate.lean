@@ -19,12 +19,12 @@ namespace TruthMines.Results.RectilinearCrossingNumber
 
 open scoped BigOperators
 
-export TruthMines.PureKernelStream (
+export TruthMines.Core.Verification.PureKernelStream (
   PTree natLt natLt_eq_true natLt_eq_false lookup_mapFalse lookup_markTrue
 )
 
 namespace PTree
-export TruthMines.PureKernelStream.PTree (empty leaf node lookup mapFalse markTrue ofList)
+export TruthMines.Core.Verification.PureKernelStream.PTree (empty leaf node lookup mapFalse markTrue ofList)
 end PTree
 
 abbrev NatPt := ℕ × ℕ
