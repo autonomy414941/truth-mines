@@ -29,7 +29,7 @@ The [statement entry point](../../TruthMines/Results/DistributedReadoutBarrier/S
 | [Coded returns](distance.md) and [packet construction](gauge.md) | `distance_verified`, `coded_cycle_verified`, `return_packets_verified` | [Distance](distance_checks.py), [packets](gauge_checks.py) |
 | [Terminal decoders](terminal.md) and [fixed layouts](widths.md) | `decoder_verified`, `collapse_verified`, `widths_verified` | [Decoding](decoder_checks.py), [Choi kernels](choi_checks.py), [width](width_checks.py) |
 | [Distributed histories](readout.md), [ports](ports.md), [scales](scales.md), [noise](noisy.md) | `verified`, `ports_verified`, `scales_verified`, `noisy_verified` | [Readout](readout_checks.py), [packets](packet_checks.py), [noise](noisy_checks.py) |
-| [Separate layer localization](cross.md) | `coherent_verified`, `cross_layer_verified` | [Exact parity and overlap checks](cross_checks.py) |
+| [Separate layer localization](cross.md) | `coherent_verified`, `cross_layer_verified`, `mixed_witness_verified`, `site_load_verified` | [Exact parity and overlap checks](cross_checks.py) |
 
 The fourteen computations are standalone standard-library scripts. Assertions must be enabled. They exercise examples and boundary cases. The universal statements are justified in their respective proofs.
 

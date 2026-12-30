@@ -64,3 +64,33 @@ To obtain (1), set \(\beta=\min_{bc}\lambda_{\min}(L_{bc})-\varepsilon\). Use th
 * A compiler that combines the two layers when choosing checks, changes the encoding with the instance, or retains a large cross commutator can evade the hypotheses. Restriction to a narrower source promise can exclude these eight instances. The theorem rules out the stated uniform replacement strategy. It does not settle quantum PCP or the general high-locality reduction problem.
 * For comparison, the disjoint-readout no-cloning estimate in the connected-component GHZ note limits two simultaneous contrasts. The comparison here directly bounds full-space soundness at nonzero completeness error, allows overlaps and uses a common linear encoding. It needs the explicit relation between pure and mixed outputs.
 * Verification by argument above. `Claim.cross_layer` states (2) for the two real qubit bases on arbitrary component vectors. The Lean theorem `cross_layer_verified` proves this claim via `coherent_verified` for a more general block contraction. The accompanying computation checks the parity algebra, the half weights and an exact family with overlapping tests. The computation is independent of the analytic proof.
+
+## Weighted version and formal scope
+
+The proof also works for a contraction \(T=(T_{ij})\) on lists of vectors in a complex Hilbert space. Write \(Ty=x\), \(T^\dagger x=y\) and \(\sum_i\|x_i\|^2=\sum_j\|y_j\|^2=m\), including the possibility \(m=0\). It suffices for \(T_{ij}\) to commute with \(B_j\). Assume \(A_i+B_j\succeq\beta I\) and \(\|[A_i,B_j]\|\le d_{ij}\). For any \(r\ge0\) with
+\[
+ \sum_{i,j}\|x_i\|\,\|T_{ij}y_j\|d_{ij}\le 2r^2m,
+\]
+one has
+\[
+ (\beta-2r)m\le
+ \sum_i\langle x_i,A_ix_i\rangle+\sum_j\langle y_j,B_j y_j\rangle .    \tag{3}
+\]
+In particular \(\sum_j d_{ij}^2\le 4r^4\) for every row suffices. Indeed, apply Cauchy–Schwarz and use \(\sum_i\|T_{ij}y_j\|^2\le\|y_j\|^2\) for each column. This can handle a few larger commutators without charging their maximum to the entire list.
+
+To prove (3), subtract \(\beta I\) from every \(A_i\), and on the right half-plane consider
+\[
+ f(z)=\sum_{i,j}\langle x_i,e^{-z(A_i+B_j)}T_{ij}y_j\rangle .
+\]
+The shifted sums are positive so \(f\) is bounded. At zero its value is \(m\) and its derivative is the negative shifted total energy, by the two transition identities. On the imaginary axis replace each exponential by the product in the same order, at cost at most \(r^2t^2m\). The product contribution has magnitude at most \(m\), since it applies the two diagonal unitary families on the two sides of the contraction. Apply the half-plane maximum principle to \(f(z)/(1+rz)^2\) and differentiate at zero. The bounded version of the principle also covers \(r=0\). The Lean proof obtains contraction of each flow by differentiating squared norm, without diagonalizing a sum of nearly commuting matrices.
+
+For (2) the blocks \(T_{ij}=P_iQ_j\otimes I\) give a contraction by orthogonal resolution. Take \(x_i=(P_i\otimes I)\xi\) and \(y_j=(Q_j\otimes I)\xi\), interchanging the roles if there are fewer rows. For real qubit bases the normalized Hadamard transition can act directly on lists of two physical vectors. This is the specialization checked in `cross_layer_verified`.
+
+| Statement | Lean proof | Scope |
+|---|---|---|
+| `Claim.coherent` | `coherent_verified` | Inequality (3) for a finite block transition on a complete complex Hilbert space. The row bound is `Layer.rms`. |
+| `Claim.cross_layer` | `cross_layer_verified` | Complementary two-outcome comparison on all component vectors with no unit-vector condition. |
+| `Claim.mixed_witness` | `mixed_witness_verified` | A unit witness on one mixed physical instance. Only an upper quadratic-form error bound on the mixed outputs is required. |
+| `Claim.site_load` | `site_load_verified` | The site-weight estimate, including the factor \(1/2\) for a commutator of effects and minimization over physical eigenvectors. |
+
+For the witness statements the column pairs \(u_l,v_l\) can be the images of the two logical inputs under the same list of Kraus operators. Trace preservation gives \(\sum_l(\|u_l\|^2+\|v_l\|^2)=2\). The four energy sum for half-weighted \(A,B\), using \(u_l,v_l,(u_l+v_l)/\sqrt2,(u_l-v_l)/\sqrt2\), is at most \(2a\) after summing over \(l\). A common Hermitian shift cancels by the parallelogram identity. The formal statements take these two column conditions directly. The support labels in the site statement only require commutation on disjoint labels. Tensor locality implies this condition. The channel interpretation, tensor-support implication and identification of the eight source instances are given by the arguments here and the finite examples.
