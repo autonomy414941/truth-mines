@@ -44,6 +44,11 @@ Executes 6 self-contained passes:
            Zero-Neighbor Flux p_{C_0 D_0} = 1/4, Q(sqrt(2)) Checkerboard Ratios), Zero-Free dF != 0
            Counterexample Q_lin < 65/100 Refuting Bianchi-Free Kato-Hodge Coercivity, PolyZ Edge-Paired
            Polar-Kato-Hodge & Zero-Cube 1/eps Cancellation Identities, & 7-Point Color-Triple Curve.
+  [PASS 8] (`pass8-window1b-xxxii-and-xxxiv-audit`) Unconditional Shell-7 Northern-Hemisphere Discharge
+           (Re P_p >= +57/100 > 0 for M_sin <= sqrt(6751)/100), Pure-Fraction XXIX Degree-8 Bernstein
+           Verifier (0.3195 & 0.605) + Quadratic-in-tau Extension of Square-Root Test XXXII into Window 1B
+           (All-k M_chord <= 0.3436; 2-Color det=0 through M_chord <= 0.9273), & Exact Pythagorean
+           Rational Fourth-Order Pointwise Obstruction (+5/108 * eps^4 > 0) for Square-Root Test XXXIV.
 """
 from __future__ import annotations
 
@@ -2127,6 +2132,243 @@ def verify_pass7_polar_schur_kato_and_cap_audit(
     )
 
 
+def verify_pass8_window1b_xxxii_and_xxxiv_audit(
+    xxxii_3385_margin_floor: Fraction = Fraction(2, 10000),
+) -> None:
+    """[PASS 8] Unconditional Shell-7 northern-hemisphere discharge (Re P >= +57/100 > 0), pure-Fraction
+    XXIX degree-8 Bernstein verifier + quadratic-tau extension of XXXII into Window 1B (M_chord <= 0.3436,
+    and M_chord <= 0.9273 for 2-color det=0), and exact Pythagorean rational fourth-order pointwise site
+    obstruction (+5/108 * eps^4 > 0) for Square-Root Test XXXIV."""
+    t0 = time.time()
+
+    # 1. PolyZ proof of (57, sqrt(6751), 100) northern-hemisphere discharge & quadratic-tau secant convexity:
+    s_v = PolyZ.var("s")
+    nh_id = (100 * s_v - 43) * (100 * s_v - 157) - (6751 - 10000 * s_v * (2 - s_v))
+    must(nh_id.is_zero(), "PolyZ (57, sqrt(6751), 100) northern-hemisphere identity failed")
+    z_v, A_v, B_v = PolyZ.var("z"), PolyZ.var("A"), PolyZ.var("B")
+    sec_id = z_v * ((A_v - B_v) ** 2) - ((A_v * z_v - B_v) ** 2) - (1 - z_v) * ((A_v ** 2) * z_v - (B_v ** 2))
+    must(sec_id.is_zero(), "PolyZ quadratic-tau secant convexity identity failed")
+
+    # 2. Pure-Fraction degree-8 Bernstein radial-Green verifier (Square-Root Test XXIX) & quadratic-tau XXXII Window-1B extension:
+    S_b = 10 ** 9
+
+    def ceil_i(x: Fraction) -> int:
+        return -(-x.numerator // x.denominator)
+
+    def sqceil_i(x: Fraction) -> int:
+        a_i = math.isqrt(x.numerator // x.denominator)
+        return a_i + int(a_i * a_i < x)
+
+    def split_bern(arr: list[int]) -> tuple[list[int], list[int]]:
+        n_b = len(arr) - 1
+        L_b: list[int] = []
+        R_b: list[int] = []
+        cur = arr
+        while cur:
+            L_b.append(cur[0] << n_b)
+            R_b.append(cur[-1] << n_b)
+            n_b -= 1
+            cur = [x + y for x, y in zip(cur, cur[1:])]
+        return L_b, R_b[::-1]
+
+    def power_bern(j_deg: int) -> list[int]:
+        return [840 * math.comb(i, j_deg) // math.comb(8, j_deg) for i in range(9)]
+
+    W_b, P_b, U_b, Z_b, K_b = map(power_bern, (4, 3, 0, 6, 8))
+    must(all((4 * p - u) % 3 == 0 for p, u in zip(P_b, U_b)), "Bernstein (4p - u) % 3 == 0")
+
+    def gain_bern(C_i: int, A_i: int, B_i: int, D_i: int) -> int | None:
+        must(A_i >= 0, "Bernstein A_i >= 0")
+        if A_i + 2 * B_i < 0:
+            val_i = 4 * (-B_i) * C_i + A_i * A_i
+            dem_i = 4 * (-B_i)
+        else:
+            val_i = C_i + A_i + B_i
+            dem_i = 1
+        if D_i == 0:
+            return None if val_i > 0 else -1
+        return -((-val_i) // (D_i * dem_i))
+
+    def poly_bern(a_i: int, b_i: int, t_i: int, k_i: int, l_i: int, tol_i: int) -> int:
+        case = (
+            [b_i * ((4 * p - u) // 3) for p, u in zip(P_b, U_b)],
+            [a_i * p for p in P_b],
+            [t_i * w + k_i * z - l_i * y for w, z, y in zip(W_b, Z_b, K_b)],
+            W_b,
+        )
+        best = 0
+        stack = [case]
+        n_it = 0
+        while stack:
+            f_c = stack.pop()
+            n_it += 1
+            g_l = [gain_bern(*v) for v in zip(*f_c)]
+            upper = max(g_l) if None not in g_l else None
+            if upper is not None and upper <= best + tol_i:
+                continue
+            e0 = gain_bern(*(r[0] for r in f_c))
+            e1 = gain_bern(*(r[-1] for r in f_c))
+            must(e0 is not None and e1 is not None, "Bernstein endpoint finite")
+            best = max(best, e0, e1)
+            if upper is not None and upper <= best + tol_i:
+                continue
+            stack.extend(zip(*(split_bern(r) for r in f_c)))
+            must(n_it < 5000, "Bernstein subdivision limit exceeded")
+        return best + tol_i
+
+    def cert_xxix_q(m_q: Fraction, b_arr: list[int], k_q: Fraction | None = None, tol_i: int = 10000) -> Fraction:
+        n_s = len(b_arr) - 1
+        rho = m_q * m_q / 4
+        aq = Fraction(8, 11) / (1 + rho)
+        B_i = sqceil_i((S_b ** 2) * Fraction(6, 11) * ((rho / 2) ** 2))
+        if k_q is None:
+            k_q = 2 * m_q / 3
+        must(k_q >= 3 * Fraction(B_i, S_b) and min(b_arr) >= 1, "cert_xxix_q domain")
+        ks = ceil_i(k_q * S_b)
+        cost = 0
+        den = n_s * n_s * 2
+        for j in range(n_s):
+            dp = 2 * (n_s - j) - 1
+            for h in range(2):
+                lo = j * (2 * n_s - j) * 2 + h * dp
+                for x in (lo, lo + dp):
+                    mid = Fraction(2 * lo + dp, 2 * den)
+                    a_i = sqceil_i(aq * (S_b ** 2) * ((mid + Fraction(x, den)) ** 2) / (4 * mid))
+                    diff = b_arr[j + 1] - b_arr[j]
+                    must(diff % 2 == 0, "even b_arr step")
+                    coef = b_arr[j] + (diff // 2) * (h + int(x > lo))
+                    slope = ceil_i(Fraction(diff * x, dp * 2))
+                    cost += dp * poly_bern(a_i, coef, slope, ks, B_i, tol_i)
+        return Fraction(cost + 2 * den * B_i, 2 * den * S_b)
+
+    b_3195 = [int(q) * 1000 for q in "817080 817080 817080 817080 817080 817080 817080 817080 817080 772062 731064 693661 659052 626984 596997 568905 542442 517449 493782 471294 449897 429490 409962 391326 373439 356244 339753 323912 308640 293907 279709 265792 252348 239361 226814 214695 202992 191697 180569 169808 159444 149474 139638 130151 121013 112213 103555 95251 87290 79491 72043 64766 57937 51318 44894 38859 32833 27431 22073 17290 12743 8590 5059 1864 224".split()]
+    b_45 = [int(q) * 1000 for q in "601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 570572 541890 514922 489578 465633 442926 421403 400946 381448 362847 345076 328070 311773 296137 281129 266738 252920 239636 226850 214309 202242 190608 179371 168558 158170 147964 138133 128679 119583 110649 102088 93888 85854 78193 70689 63572 56741 50150 43712 37902 32043 26652 21390 16606 12362 8244 4713 1842 221".split()]
+    b_50 = [int(q) * 1000 for q in "553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 553803 525035 498152 472901 449080 426528 405178 384926 365673 347331 329825 313092 297076 281729 267010 252885 239318 226286 213764 201732 189931 178595 167710 157195 147104 137211 127682 118561 109785 101206 92988 84924 77231 69891 62766 56097 49504 43193 37383 31533 26151 21085 16283 12023 8198 4687 1832 220".split()]
+    b_605 = [int(q) * 1000 for q in "334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 317026 299969 283783 268343 253600 239511 226016 213096 200722 188851 177453 166538 155868 145604 135771 126334 117115 108276 99808 91529 83608 76070 68723 61741 55052 48508 42307 36568 30972 25845 20815 16075 11871 8090 4625 1808 217".split()]
+
+    u_3195 = cert_xxix_q(Fraction("0.3195"), b_3195, tol_i=50000)
+    u_605 = cert_xxix_q(Fraction("0.605"), b_605, tol_i=50000)
+    must(u_3195 * Fraction("1.150") < 1 and u_605 < 1, "XXIX radial-Green certificates at 0.3195 (>1.150) & 0.605 (>1)")
+
+    C_xxxii = Fraction(281, 200)
+    margins_1b = []
+    for m_str, w45, w50, s_str, v_str, h0_str, floor_q in (
+        ("0.3195", 3, 2, "1505/15000", "0.7560", "0.97039", Fraction(221, 10000)),
+        ("0.3300", 2, 3, "0.1050", "0.7680", "0.96725", Fraction(109, 10000)),
+        ("0.3375", 1, 4, "0.1080", "0.7775", "0.96485", Fraction(15, 10000)),
+        ("0.3385", 1, 4, "0.1085", "0.7785", "0.96460", xxxii_3385_margin_floor),
+    ):
+        m_q = Fraction(m_str)
+        aux_b = [2 * ((w45 * x + w50 * y) // (2 * (w45 + w50))) for x, y in zip(b_45, b_50)]
+        h_lb = frac_sqrt_floor(1 - m_q * m_q)
+        q_lb = h_lb - (m_q * m_q) / (3 * h_lb)
+        must(2 * m_q <= C_xxxii * q_lb, "Quadratic-tau interior/endpoint condition 2m <= C*q(m)")
+        excess_sl = Fraction(0, 1) if 4 * m_q <= C_xxxii * q_lb else ((4 * m_q - C_xxxii * q_lb) ** 2) / (8 * C_xxxii * m_q)
+        k_eff = (2 * m_q / 3) + excess_sl
+        s_sl = Fraction(s_str)
+        d_ub = cert_xxix_q(m_q, aux_b, k_q=k_eff + s_sl, tol_i=10000)
+        must(d_ub > s_sl > 0, "Positive reciprocal denominator d_ub - s_sl*z > 0 on [0, 1]")
+        v_q, h0_q = Fraction(v_str), Fraction(h0_str)
+        a_t = Fraction(1, 1) / (d_ub - s_sl * v_q)
+        A_c = (m_q * m_q) / (2 * h0_q)
+        B_c = s_sl * a_t * a_t - k_eff
+        C_c = a_t - s_sl * a_t * a_t * v_q - h0_q / 2 - Fraction(1, 1) / (2 * h0_q)
+        cert_min = C_c - (B_c * B_c) / (4 * A_c)
+        must(
+            cert_min >= floor_q,
+            f"Window 1B XXXII quadratic-tau margin check failed at m={m_str}: {float(cert_min):.8f} < {float(floor_q):.8f}",
+        )
+        margins_1b.append((m_str, float(cert_min)))
+
+    # Verify M_chord(0.3385) > 0.3436 in pure Fraction:
+    m_ext = Fraction("0.3385")
+    mch_ext_lb = frac_sqrt_floor(2 * (1 - frac_sqrt_ceil(1 - m_ext * m_ext)))
+    must(mch_ext_lb > Fraction("0.3436"), "Window 1B chord reach > 0.3436")
+
+    # 2-color / planar-color (det(a,b,c) == 0) leading-wedge closure through m_sin = 0.8216 (M_chord > 0.9272) in Window 1B:
+    k_2col = Fraction(1, 3) + Fraction(1, 1) / C_xxxii  # 881 / 843
+    m_2col = Fraction("0.8216")
+    must(m_2col * m_2col < Fraction(6751, 10000), "m_2col inside Shell-7 northern-hemisphere guarantee Re P >= +0.57")
+    d_2col_ub = cert_xxix_q(m_2col, b_605, tol_i=20000)
+    margin_2col = (Fraction(1, 1) / d_2col_ub) - k_2col * m_2col
+    mch_2col_lb = frac_sqrt_floor(2 * (1 - frac_sqrt_ceil(1 - m_2col * m_2col)))
+    must(margin_2col > Fraction(44, 1000) and mch_2col_lb > Fraction("0.9272"), "2-color Window-1B closure through M_chord > 0.9272")
+
+    # 3. Exact Pythagorean rational fourth-order pointwise site-density obstruction (+5/108 * eps^4 > 0) for Square-Root Test XXXIV:
+    sites9 = [(0, 0, 0, 0)] + [tuple((d_s if a == ax else 0) for a in range(4)) for ax in range(4) for d_s in (-1, 1)]
+    ts4 = list(combinations(range(4), 3))
+    signs16 = list(product((1, -1), repeat=4))
+    groups8 = [[(i, i, j) for i in range(4) if i != j] for j in range(4)] + [[(i, j, k), (j, k, i), (k, i, j)] for i, j, k in ts4]
+
+    xxxiv_ratios = []
+    for k_pyth in (20, 100):
+        eps_q = Fraction(6 * k_pyth, k_pyth * k_pyth - 1)
+        V9 = [[[Fraction(0, 1) for _ in range(4)] for _ in range(4)] for _ in range(9)]
+        u9: list[Fraction] = []
+        for sid, sx in enumerate(sites9):
+            v23 = Fraction(1, 1) + eps_q * Fraction(2, 3) * sx[0]
+            v03 = eps_q * Fraction(1, 3) * sx[2]
+            v02 = -eps_q * Fraction(1, 3) * sx[3]
+            for (ia, jb), val in (((2, 3), v23), ((0, 3), v03), ((0, 2), v02)):
+                V9[sid][ia][jb] = val
+                V9[sid][jb][ia] = -val
+            u2 = v23 * v23 + v03 * v03 + v02 * v02
+            nr, dr = math.isqrt(u2.numerator), math.isqrt(u2.denominator)
+            must(nr * nr == u2.numerator and dr * dr == u2.denominator, "Exact Pythagorean rational site amplitude u9 in Q")
+            u9.append(Fraction(nr, dr))
+
+        u0 = u9[0]
+        eta0 = Fraction(1, 1) / u0
+        sq_s = corr_s = tr_s = Fraction(0, 1)
+        for sg in signs16:
+            nb_ids = [sites9.index(tuple((sg[i] if a == i else 0) for a in range(4))) for i in range(4)]
+            v_nb = [u9[nid] for nid in nb_ids]
+            r0 = [(v_nb[i] - u0) / (v_nb[i] + u0) for i in range(4)]
+            d0 = [(Fraction(1, 1) / u0 + Fraction(1, 1) / v_nb[i]) / 2 for i in range(4)]
+            G0 = [[[sg[i] * (V9[nb_ids[i]][a][b] - V9[0][a][b]) for b in range(4)] for a in range(4)] for i in range(4)]
+            must(all(sum(G0[i][i][j] for i in range(4) if i != j) == 0 for j in range(4)), "Exact KG_0 == 0")
+            must(all(G0[i][j][k] + G0[j][k][i] + G0[k][i][j] == 0 for i, j, k in ts4), "Exact WG_0 == 0")
+            Z0 = [[[Fraction(3, 1) * sg[i] * r0[i] * (V9[nb_ids[i]][a][b] + V9[0][a][b]) / 2 for b in range(4)] for a in range(4)] for i in range(4)]
+            Y0 = [[[G0[i][a][b] - Z0[i][a][b] for b in range(4)] for a in range(4)] for i in range(4)]
+            for grp in groups8:
+                R_g = sum(r0[i] for i, _, _ in grp)
+                L_g = sum(Y0[i][a][b] for i, a, b in grp)
+                corr_s += eta0 * L_g * L_g * R_g / (3 * (3 + R_g))
+                for i, a, b in grp:
+                    C_g = L_g * (1 + r0[i]) / (3 + R_g)
+                    sq_s += d0[i] * ((Y0[i][a][b] - C_g) ** 2)
+            HZ2 = sum(sum(Z0[i][i][j] for i in range(4) if i != j) ** 2 for j in range(4)) + sum(
+                (Z0[i][j][k] + Z0[j][k][i] + Z0[k][i][j]) ** 2 for i, j, k in ts4
+            )
+            Z_d2 = sum(d0[i] * sum(Z0[i][a][b] ** 2 for a in range(4) for b in range(4)) / 2 for i in range(4))
+            tr_s += (eta0 * HZ2 - Z_d2) / 3
+
+        p4_ub = Fraction(0, 1)
+        for i in range(4):
+            for d_s in (-1, 1):
+                nid = sites9.index(tuple((d_s if a == i else 0) for a in range(4)))
+                ub = u9[nid]
+                gap = sum((V9[nid][a][b] - V9[0][a][b]) ** 2 for a in range(4) for b in range(4)) / 2
+                ang_e = ((u0 + ub) / (2 * u0 * ub)) * (gap - (u0 - ub) ** 2)
+                rv = (ub - u0) / (ub + u0)
+                dv = (Fraction(1, 1) / u0 + Fraction(1, 1) / ub) / 2
+                th_lb = 2 * frac_sqrt_floor(u0 * ub) / (u0 + ub)
+                p4_ub += Fraction(1, 2) * (dv * ((u0 - ub) ** 2) * (Fraction(1, 2) - (th_lb * th_lb) / (1 + th_lb)) + Fraction(3, 2) * rv * rv * ang_e)
+
+        tot_lb = (-p4_ub - sq_s / 16 + corr_s / 16 - tr_s / 16) / (eps_q ** 4)
+        must(tot_lb > Fraction(5, 108), f"XXXIV out-of-plane affine 4th-order obstruction <= 5/108 at k={k_pyth}")
+        xxxiv_ratios.append(float(tot_lb))
+
+    print(
+        f"[PASS 8] Shell-7 northern-hemisphere discharge (Re P >= +57/100), XXIX Bernstein (0.3195 & 0.605), "
+        f"quadratic-tau XXXII Window-1B extension through m_sin=0.3385 / M_chord>{float(mch_ext_lb):.4f} "
+        f"(margin={margins_1b[-1][1]:+.6f} >= {float(xxxii_3385_margin_floor):.4f}; 0.3195->{margins_1b[0][1]:+.5f}; "
+        f"2-color det=0 through M_chord>{float(mch_2col_lb):.4f}, margin={float(margin_2col):+.4f}), "
+        f"& XXXIV 4th-order pointwise site obstruction > 5/108 = {5/108:.6f} ({xxxiv_ratios[0]:+.6f}, {xxxiv_ratios[1]:+.6f}) certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -2134,6 +2376,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass4-halfmesh-06842", "--halfmesh-cap-override", "0.070000"], "Half-Mesh III anisotropy"),
         (["--claim", "pass6-chiral-kato-thooft", "--thooft-margin-override", "1.1500"], "Minority-chiral 't Hooft quartic margin failed"),
         (["--claim", "pass7-polar-schur-kato-audit", "--schur-polar-cap-override", "0.1500"], "Schur witness polar ratio cap check failed"),
+        (["--claim", "pass8-window1b-xxxii-and-xxxiv-audit", "--xxxii-3385-margin-override", "0.0050"], "Window 1B XXXII quadratic-tau margin check failed"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -2161,12 +2404,14 @@ def main() -> None:
             "pass5-quadratic-green",
             "pass6-chiral-kato-thooft",
             "pass7-polar-schur-kato-audit",
+            "pass8-window1b-xxxii-and-xxxiv-audit",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
     parser.add_argument("--halfmesh-cap-override", type=Fraction, default=Fraction("0.068420"))
     parser.add_argument("--thooft-margin-override", type=Fraction, default=Fraction(109, 100))
     parser.add_argument("--schur-polar-cap-override", type=Fraction, default=Fraction(4, 25))
+    parser.add_argument("--xxxii-3385-margin-override", type=Fraction, default=Fraction(2, 10000))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -2190,8 +2435,10 @@ def main() -> None:
         verify_pass6_chiral_kato_hodge_and_thooft_absorption(pi_lb, thooft_margin_floor=args.thooft_margin_override)
     if args.claim in ("all", "pass7-polar-schur-kato-audit"):
         verify_pass7_polar_schur_kato_and_cap_audit(pi_ub, c_gn_ub, schur_polar_cap=args.schur_polar_cap_override)
+    if args.claim in ("all", "pass8-window1b-xxxii-and-xxxiv-audit"):
+        verify_pass8_window1b_xxxii_and_xxxiv_audit(xxxii_3385_margin_floor=args.xxxii_3385_margin_override)
     if args.claim == "all":
-        print(f"[ALL 7 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 8 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":

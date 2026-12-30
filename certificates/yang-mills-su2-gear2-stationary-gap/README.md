@@ -43,3 +43,15 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      Bianchi holonomy, proves over `Z` (`PolyZ`) edge-paired Polar-Kato-Hodge `O_C/O_D` cancellation,
      zero-cube `1/eps` cancellation at stationarity, and 36-variable chiral Weitzenbock decoupling,
      and certifies the 7-point monotone Color-Triple curve `M_CT(rho)` (`0 -> 0.27080 .. 0.6685 -> 0.06845`).
+5. **`su2-gear2-window1b-xxxii-and-xxxiv-audit`**:
+   - Discharges `Square-Root Test XXXI-XXXII`'s `Re P_p >= 0` hypothesis unconditionally across
+     `M_sin <= sqrt(6751)/100 = 0.82164` (`M_chord <= 0.92736`, `Re P_p >= +57/100 > 0`) via
+     `Shell-7`'s `s_max < 157/100`, certifies `XXIX`'s degree-8 Bernstein radial-Green bounds at
+     `m = 0.3195` (`> 1.150`) and `0.605` (`> 1`), and breaks `XXXII`'s `m = 0.3201` linearization
+     wall via exact quadratic-in-`tau` secant convexity to extend all-`k` leading-triangle + full
+     `8/3 |H|^2` absorption into Window `1B` through `m_sin = 0.3385` (`M_chord > 0.3436`, and
+     through `m_sin = 0.8216` / `M_chord > 0.9272` for 2-color `det = 0` curvature).
+   - Certifies on the exact Pythagorean rational out-of-plane affine Maxwell family `k in {20, 100}`
+     (`eps_k = 6k/(k^2 - 1)`, `KG_0 = WG_0 = 0`, all 9 star amplitudes in `Q_{>0}`) that `Square-Root
+     Test XXXIV`'s moving-midpoint site density satisfies `(-p_4 - s + corr - tr)(0) / eps_k^4 > +5/108 > 0`,
+     proving a fourth-order pointwise site-density obstruction requiring inter-star divergence pairing.
