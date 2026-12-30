@@ -2143,8 +2143,9 @@ theorem PolarAsymptoticBridge.weyl_asymptotic {w : Weyl} (B : PolarAsymptoticBri
     simp only [mink3, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.cons_val_zero] at hM11
     have hp2_r : (B.p q) ^ 2 / rad 0 q ≤ 2 := by
       rw [div_le_iff₀ hr_pos]
-      have : (B.p q) ^ 2 ≤ (rad2 (B.p q) (B.q₀ q)) ^ 2 := by rw [rad2_sq]; linarith [sq_nonneg (B.q₀ q)]
-      linarith
+      have hle1 : (B.p q) ^ 2 ≤ (rad2 (B.p q) (B.q₀ q)) ^ 2 := by
+        rw [rad2_sq]; linarith only [sq_nonneg (B.q₀ q)]
+      linarith only [hle1, hl2_le]
     have hsp : B.M q 1 1 * (B.p q) ^ 2 / rad 0 q - (1 - cs 0 q) / 2 =
         (B.M q 1 1 - 1) * ((B.p q) ^ 2 / rad 0 q) + (2 * (B.p q) ^ 2 / rad 0 q - (1 - cs 0 q)) / 2 := by
       ring
@@ -2158,21 +2159,23 @@ theorem PolarAsymptoticBridge.weyl_asymptotic {w : Weyl} (B : PolarAsymptoticBri
             mul_le_mul hM11 hp2_r (div_nonneg (sq_nonneg _) hr_pos.le)
               (mul_nonneg hC (Real.rpow_nonneg (rad2_nonneg _ _) _))
         _ ≤ (B.C * ((2 : ℝ) ^ (B.α / 2) * (rad 0 q) ^ (-γ))) * 2 := by
-            have := mul_le_mul_of_nonneg_left hαp hC; linarith
+            have hm := mul_le_mul_of_nonneg_left hαp hC; linarith only [hm]
         _ = 2 * B.C * (2 : ℝ) ^ (B.α / 2) * (rad 0 q) ^ (-γ) := by ring
     have h2 : |(2 * (B.p q) ^ 2 / rad 0 q - (1 - cs 0 q)) / 2| ≤ K * (rad 0 q) ^ (-γ) := by
       rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
       have hγp := (hpow_cmp q hq1 hqr).2.2.2.2
       have hK_r_nn : 0 ≤ K * (rad 0 q) ^ (-γ) := mul_nonneg hK_nn (Real.rpow_nonneg hr_pos.le _)
-      have := h2p2.trans (mul_le_mul_of_nonneg_left hγp hK_nn)
-      linarith
+      have htr := h2p2.trans (mul_le_mul_of_nonneg_left hγp hK_nn)
+      linarith only [htr, hK_r_nn]
     have hM_le : 2 * B.C * (2 : ℝ) ^ (B.α / 2) + K ≤ M_g := by
       refine le_trans ?_ (le_max_left _ _)
-      linarith [show 0 ≤ 2 * B.C * (2 : ℝ) ^ (1 + B.ε / 2) by positivity]
+      have hnn : 0 ≤ 2 * B.C * (2 : ℝ) ^ (1 + B.ε / 2) := by positivity
+      linarith only [hnn]
     calc |(B.M q 1 1 - 1) * ((B.p q) ^ 2 / rad 0 q) + (2 * (B.p q) ^ 2 / rad 0 q - (1 - cs 0 q)) / 2|
         ≤ |(B.M q 1 1 - 1) * ((B.p q) ^ 2 / rad 0 q)| +
           |(2 * (B.p q) ^ 2 / rad 0 q - (1 - cs 0 q)) / 2| := abs_add_le _ _
-      _ ≤ (2 * B.C * (2 : ℝ) ^ (B.α / 2) + K) * (rad 0 q) ^ (-γ) := by linarith
+      _ ≤ (2 * B.C * (2 : ℝ) ^ (B.α / 2) + K) * (rad 0 q) ^ (-γ) := by
+          have hadd := add_le_add h1 h2; linarith only [hadd]
       _ ≤ M_g * (rad 0 q) ^ (-γ) := mul_le_mul_of_nonneg_right hM_le (Real.rpow_nonneg hr_pos.le _)
   have hg22_cl : ∀ q, 0 ≤ q.1 → R₁ < rad 0 q →
       |w.g q 2 2 / rad 0 q - (1 + cs 0 q) / 2| ≤ M_g * (rad 0 q) ^ (-γ) := by
@@ -2195,8 +2198,9 @@ theorem PolarAsymptoticBridge.weyl_asymptotic {w : Weyl} (B : PolarAsymptoticBri
       Matrix.head_cons] at hM22
     have hq2_r : (B.q₀ q) ^ 2 / rad 0 q ≤ 2 := by
       rw [div_le_iff₀ hr_pos]
-      have : (B.q₀ q) ^ 2 ≤ (rad2 (B.p q) (B.q₀ q)) ^ 2 := by rw [rad2_sq]; linarith [sq_nonneg (B.p q)]
-      linarith
+      have hle1 : (B.q₀ q) ^ 2 ≤ (rad2 (B.p q) (B.q₀ q)) ^ 2 := by
+        rw [rad2_sq]; linarith only [sq_nonneg (B.p q)]
+      linarith only [hle1, hl2_le]
     have hsp : B.M q 2 2 * (B.q₀ q) ^ 2 / rad 0 q - (1 + cs 0 q) / 2 =
         (B.M q 2 2 - 1) * ((B.q₀ q) ^ 2 / rad 0 q) + (2 * (B.q₀ q) ^ 2 / rad 0 q - (1 + cs 0 q)) / 2 := by
       ring
@@ -2210,21 +2214,23 @@ theorem PolarAsymptoticBridge.weyl_asymptotic {w : Weyl} (B : PolarAsymptoticBri
             mul_le_mul hM22 hq2_r (div_nonneg (sq_nonneg _) hr_pos.le)
               (mul_nonneg hC (Real.rpow_nonneg (rad2_nonneg _ _) _))
         _ ≤ (B.C * ((2 : ℝ) ^ (B.α / 2) * (rad 0 q) ^ (-γ))) * 2 := by
-            have := mul_le_mul_of_nonneg_left hαp hC; linarith
+            have hm := mul_le_mul_of_nonneg_left hαp hC; linarith only [hm]
         _ = 2 * B.C * (2 : ℝ) ^ (B.α / 2) * (rad 0 q) ^ (-γ) := by ring
     have h2 : |(2 * (B.q₀ q) ^ 2 / rad 0 q - (1 + cs 0 q)) / 2| ≤ K * (rad 0 q) ^ (-γ) := by
       rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
       have hγp := (hpow_cmp q hq1 hqr).2.2.2.2
       have hK_r_nn : 0 ≤ K * (rad 0 q) ^ (-γ) := mul_nonneg hK_nn (Real.rpow_nonneg hr_pos.le _)
-      have := h2q2.trans (mul_le_mul_of_nonneg_left hγp hK_nn)
-      linarith
+      have htr := h2q2.trans (mul_le_mul_of_nonneg_left hγp hK_nn)
+      linarith only [htr, hK_r_nn]
     have hM_le : 2 * B.C * (2 : ℝ) ^ (B.α / 2) + K ≤ M_g := by
       refine le_trans ?_ (le_max_left _ _)
-      linarith [show 0 ≤ 2 * B.C * (2 : ℝ) ^ (1 + B.ε / 2) by positivity]
+      have hnn : 0 ≤ 2 * B.C * (2 : ℝ) ^ (1 + B.ε / 2) := by positivity
+      linarith only [hnn]
     calc |(B.M q 2 2 - 1) * ((B.q₀ q) ^ 2 / rad 0 q) + (2 * (B.q₀ q) ^ 2 / rad 0 q - (1 + cs 0 q)) / 2|
         ≤ |(B.M q 2 2 - 1) * ((B.q₀ q) ^ 2 / rad 0 q)| +
           |(2 * (B.q₀ q) ^ 2 / rad 0 q - (1 + cs 0 q)) / 2| := abs_add_le _ _
-      _ ≤ (2 * B.C * (2 : ℝ) ^ (B.α / 2) + K) * (rad 0 q) ^ (-γ) := by linarith
+      _ ≤ (2 * B.C * (2 : ℝ) ^ (B.α / 2) + K) * (rad 0 q) ^ (-γ) := by
+          have hadd := add_le_add h1 h2; linarith only [hadd]
       _ ≤ M_g * (rad 0 q) ^ (-γ) := mul_le_mul_of_nonneg_right hM_le (Real.rpow_nonneg hr_pos.le _)
   have hg_off_cl : ∀ i j : Fin 3, i ≠ j →
       ∀ q, 0 ≤ q.1 → R₁ < rad 0 q → |w.g q i j| ≤ M_g * (rad 0 q) ^ (-γ) := by
@@ -2547,9 +2553,8 @@ theorem PolarAsymptoticBridge.timeSlices_far {w : Weyl} (B : PolarAsymptoticBrid
   let γ : ℝ := min (B.α / 2) (B.ε / 2)
   have hγ_pos : 0 < γ := lt_min (half_pos B.hα) (half_pos B.hε)
   let c0 : ℝ := min (ε / (2 * (1 + ε))) (1 / 2)
-  have hc0_pos : 0 < c0 := lt_min (div_pos hε (by linarith)) (by norm_num)
+  have hc0_pos : 0 < c0 := lt_min (div_pos hε (by linarith only [hε])) (by norm_num)
   have hc0_le_half : c0 ≤ 1 / 2 := min_le_right _ _
-  have hc0_le_eps : c0 ≤ ε / (2 * (1 + ε)) := min_le_left _ _
   let K0 : ℝ := max (28 * (B.C * (2 : ℝ) ^ (B.α / 2) + B.C ^ 2 * (2 : ℝ) ^ (2 + B.ε))) 1
   have hK0_pos : 0 < K0 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   let R₂ := max R₁ ((K0 / c0) ^ (1 / γ)) + 1
@@ -2557,13 +2562,13 @@ theorem PolarAsymptoticBridge.timeSlices_far {w : Weyl} (B : PolarAsymptoticBrid
   set q := Weyl.meridian h p
   have hq1_pos : 0 < q.1 := by
     simp only [q, Weyl.meridian]
-    have h1 : 0 < 1 - p.2 ^ 2 := by nlinarith [hp2.1, hp2.2]
+    have h1 : 0 < 1 - p.2 ^ 2 := by nlinarith only [hp2.1, hp2.2]
     exact mul_pos hp1 (Real.sqrt_pos.mpr h1)
   have hrad_ge : p.1 - |h| / 2 ≤ rad 0 q := by
     have htri := abs_sqrt_sum_sq_sub_le (p.1 * Real.sqrt (1 - p.2 ^ 2)) (h / 2 + p.1 * p.2)
       (p.1 * Real.sqrt (1 - p.2 ^ 2)) (p.1 * p.2)
     have hnorm_p : Real.sqrt ((p.1 * Real.sqrt (1 - p.2 ^ 2)) ^ 2 + (p.1 * p.2) ^ 2) = p.1 := by
-      have h1 : 0 ≤ 1 - p.2 ^ 2 := by nlinarith [hp2.1, hp2.2]
+      have h1 : 0 ≤ 1 - p.2 ^ 2 := by nlinarith only [hp2.1, hp2.2]
       rw [mul_pow, Real.sq_sqrt h1, mul_pow]
       have hid : p.1 ^ 2 * (1 - p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2 = p.1 ^ 2 := by ring
       rw [hid, Real.sqrt_sq hp1.le]
@@ -2571,9 +2576,10 @@ theorem PolarAsymptoticBridge.timeSlices_far {w : Weyl} (B : PolarAsymptoticBrid
       simp [q, Weyl.meridian, rad]
     rw [← hq_eq, hnorm_p, sub_self, abs_zero, zero_add, add_sub_cancel_right, abs_div,
       abs_of_pos (by norm_num : (0 : ℝ) < 2)] at htri
-    linarith [(abs_le.mp htri).1]
-  have hqr2 : R₂ < rad 0 q := by linarith
-  have hqr1 : R₁ < rad 0 q := lt_of_le_of_lt (le_trans (le_max_left _ _) (by dsimp only [R₂]; linarith)) hqr2
+    linarith only [(abs_le.mp htri).1]
+  have hqr2 : R₂ < rad 0 q := by linarith only [hpR, hrad_ge]
+  have hqr1 : R₁ < rad 0 q :=
+    lt_of_le_of_lt (le_trans (le_max_left _ _) (le_add_of_nonneg_right zero_le_one)) hqr2
   have hqR0 : B.R₀ < rad 0 q := lt_of_le_of_lt hR₁_ge hqr1
   have hr_pos : 0 < rad 0 q := lt_trans (lt_of_lt_of_le zero_lt_one (B.hR₀.trans hR₁_ge)) hqr1
   have hpp := B.p_pos q hq1_pos hqR0
@@ -2642,50 +2648,54 @@ theorem PolarAsymptoticBridge.timeSlices_far {w : Weyl} (B : PolarAsymptoticBrid
     | 2, 0 => exact hs20
     | 2, 1 => exact hs21
     | 2, 2 => exact (hij rfl).elim
+  have hl_nonneg : 0 ≤ l := le_trans zero_le_one hl1
   have hinv00 := lapse_bound_of_symm_factor hpp hqp
-    (mul_nonneg B.hC (Real.rpow_nonneg (by linarith) _))
-    (mul_nonneg B.hC (Real.rpow_nonneg (by linarith) _)) hδ hη hS_diag hS_off
+    (mul_nonneg B.hC (Real.rpow_nonneg hl_nonneg _))
+    (mul_nonneg B.hC (Real.rpow_nonneg hl_nonneg _)) hδ hη hS_diag hS_off
   dsimp only at hinv00
   rw [← hg_fac] at hinv00
   have hbase : (rad 0 q / 2) ^ (1 / 2 : ℝ) ≤ l := by
     have h1 := Real.rpow_le_rpow (by positivity) hl2_ge (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    rw [← Real.rpow_natCast l 2, ← Real.rpow_mul (by linarith : 0 ≤ l)] at h1
+    rw [← Real.rpow_natCast l 2, ← Real.rpow_mul hl_nonneg] at h1
     simpa using h1
   have hr1 : 1 ≤ rad 0 q := (B.hR₀.trans hR₁_ge).trans hqr1.le
   have hα_r : l ^ (-B.α) ≤ (2 : ℝ) ^ (B.α / 2) * (rad 0 q) ^ (-γ) := by
-    have h2 := Real.rpow_le_rpow_of_nonpos (by positivity) hbase (by linarith [B.hα] : (-B.α : ℝ) ≤ 0)
+    have h2 := Real.rpow_le_rpow_of_nonpos (by positivity) hbase (by linarith only [B.hα] : (-B.α : ℝ) ≤ 0)
     rw [← Real.rpow_mul (by positivity), Real.div_rpow hr_pos.le (by norm_num)] at h2
     rw [show (1 / 2 : ℝ) * (-B.α) = -B.α / 2 by ring, div_eq_mul_inv,
       ← Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), show -(-B.α / 2) = B.α / 2 by ring,
       mul_comm] at h2
     exact h2.trans (mul_le_mul_of_nonneg_left
-      (Real.rpow_le_rpow_of_exponent_le hr1 (by have := min_le_left (B.α / 2) (B.ε / 2); linarith)) (by positivity))
+      (Real.rpow_le_rpow_of_exponent_le hr1 (by have hle : γ ≤ B.α / 2 := min_le_left _ _; linarith only [hle])) (by positivity))
   have hε2_r : (l ^ (-2 - B.ε)) ^ 2 ≤ (2 : ℝ) ^ (2 + B.ε) * (rad 0 q) ^ (-γ) := by
-    have h2 := Real.rpow_le_rpow_of_nonpos (by positivity) hbase (by linarith [B.hε] : (-2 - B.ε : ℝ) ≤ 0)
+    have h2 := Real.rpow_le_rpow_of_nonpos (by positivity) hbase (by linarith only [B.hε] : (-2 - B.ε : ℝ) ≤ 0)
     rw [← Real.rpow_mul (by positivity), Real.div_rpow hr_pos.le (by norm_num)] at h2
     rw [show (1 / 2 : ℝ) * (-2 - B.ε) = -1 - B.ε / 2 by ring, div_eq_mul_inv,
       ← Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), show -(-1 - B.ε / 2) = 1 + B.ε / 2 by ring,
       mul_comm] at h2
     have h3 : (l ^ (-2 - B.ε)) ^ 2 ≤ ((2 : ℝ) ^ (1 + B.ε / 2) * (rad 0 q) ^ (-1 - B.ε / 2)) ^ 2 := by
-      nlinarith [Real.rpow_nonneg (by linarith : 0 ≤ l) (-2 - B.ε)]
+      nlinarith only [h2, Real.rpow_nonneg hl_nonneg (-2 - B.ε)]
     rw [mul_pow, ← Real.rpow_natCast ((2 : ℝ) ^ _) 2, ← Real.rpow_mul (by norm_num),
       ← Real.rpow_natCast ((rad 0 q) ^ _) 2, ← Real.rpow_mul hr_pos.le] at h3
     have h4 : (rad 0 q) ^ ((-1 - B.ε / 2) * ((2 : ℕ) : ℝ)) ≤ (rad 0 q) ^ (-γ) :=
-      Real.rpow_le_rpow_of_exponent_le hr1 (by push_cast; linarith [min_le_right (B.α / 2) (B.ε / 2)])
+      Real.rpow_le_rpow_of_exponent_le hr1 (by
+        have hle : γ ≤ B.ε / 2 := min_le_right _ _
+        push_cast; linarith only [hle, B.hε])
     have h5 : (1 + B.ε / 2) * ((2 : ℕ) : ℝ) = 2 + B.ε := by push_cast; ring
     rw [h5] at h3
     exact h3.trans (mul_le_mul_of_nonneg_left h4 (by positivity))
   have hsmall_c0 : K0 * (rad 0 q) ^ (-γ) ≤ c0 := by
     have hpow_gt : (K0 / c0) ^ (1 / γ) < rad 0 q := by
-      have : max R₁ ((K0 / c0) ^ (1 / γ)) < rad 0 q := by dsimp only [R₂] at hqr2; linarith
+      have : max R₁ ((K0 / c0) ^ (1 / γ)) < rad 0 q :=
+        lt_of_le_of_lt (le_add_of_nonneg_right zero_le_one) hqr2
       exact lt_of_le_of_lt (le_max_right _ _) this
     have h1 : K0 / c0 ≤ (rad 0 q) ^ γ := by
       have hp := Real.rpow_le_rpow (by positivity) hpow_gt.le hγ_pos.le
       rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hγ_pos.ne', Real.rpow_one] at hp
       exact hp
     rw [Real.rpow_neg hr_pos.le, ← div_eq_mul_inv, div_le_iff₀ (Real.rpow_pos_of_pos hr_pos γ)]
-    have := (div_le_iff₀ hc0_pos).mp h1
-    linarith
+    have hmul := (div_le_iff₀ hc0_pos).mp h1
+    linarith only [hmul]
   have hinv_c0 : |(w.g q)⁻¹ 0 0 + 1| ≤ c0 := by
     calc |(w.g q)⁻¹ 0 0 + 1| ≤ 28 * (B.C * l ^ (-B.α) + (B.C * l ^ (-2 - B.ε)) ^ 2) := hinv00
       _ ≤ 28 * (B.C * ((2 : ℝ) ^ (B.α / 2) * (rad 0 q) ^ (-γ)) +
@@ -2693,16 +2703,17 @@ theorem PolarAsymptoticBridge.timeSlices_far {w : Weyl} (B : PolarAsymptoticBrid
           have h1 := mul_le_mul_of_nonneg_left hα_r B.hC
           have h2 : (B.C * l ^ (-2 - B.ε)) ^ 2 ≤ B.C ^ 2 * ((2 : ℝ) ^ (2 + B.ε) * (rad 0 q) ^ (-γ)) := by
             rw [mul_pow]; exact mul_le_mul_of_nonneg_left hε2_r (sq_nonneg B.C)
-          linarith
+          linarith only [h1, h2]
       _ = 28 * (B.C * (2 : ℝ) ^ (B.α / 2) + B.C ^ 2 * (2 : ℝ) ^ (2 + B.ε)) * (rad 0 q) ^ (-γ) := by ring
       _ ≤ K0 * (rad 0 q) ^ (-γ) := mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hr_pos.le _)
       _ ≤ c0 := hsmall_c0
-  have hneg : -(w.g q)⁻¹ 0 0 ≥ 1 - c0 := by linarith [(abs_le.mp hinv_c0).2]
-  have hneg_pos : 0 < -(w.g q)⁻¹ 0 0 := by linarith
+  have hneg : -(w.g q)⁻¹ 0 0 ≥ 1 - c0 := by linarith only [(abs_le.mp hinv_c0).2]
+  have hneg_pos : 0 < -(w.g q)⁻¹ 0 0 := by linarith only [hneg, hc0_le_half]
   have hlapse_eq : w.lapseSq q = (-(w.g q)⁻¹ 0 0)⁻¹ := by
     simp [Weyl.lapseSq, Weyl.inverseGram]
-  rw [hlapse_eq, inv_le_comm₀ hneg_pos (by linarith)]
-  rw [inv_eq_one_div, div_le_iff₀ (by linarith)]
+  rw [hlapse_eq, inv_le_comm₀ hneg_pos (by linarith only [hε])]
+  rw [inv_eq_one_div, div_le_iff₀ (by linarith only [hε])]
+  have hc0_le_eps : c0 ≤ ε / (2 * (1 + ε)) := min_le_left _ _
   have h1 : c0 * (1 + ε) ≤ ε / 2 := by
     have := (le_div_iff₀ (by linarith only [hε] : (0 : ℝ) < 2 * (1 + ε))).mp hc0_le_eps
     linarith only [this]
