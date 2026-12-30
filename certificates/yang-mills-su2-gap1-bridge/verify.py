@@ -14598,6 +14598,775 @@ def verify_cell3_schur_entropy_and_gronwall(
     )
 
 
+def _s94_q_mul(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+    a0, a1, a2, a3 = qa
+    b0, b1, b2, b3 = qb
+    return (
+        a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+        a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+        a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+        a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+    )
+
+
+def _s94_q_conj(qa: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+    return (qa[0], -qa[1], -qa[2], -qa[3])
+
+
+def _s94_q_add(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+    return (qa[0] + qb[0], qa[1] + qb[1], qa[2] + qb[2], qa[3] + qb[3])
+
+
+def _s94_q_sub(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+    return (qa[0] - qb[0], qa[1] - qb[1], qa[2] - qb[2], qa[3] - qb[3])
+
+
+def _s94_q_scale(c_s: Q, qa: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+    return (c_s * qa[0], c_s * qa[1], c_s * qa[2], c_s * qa[3])
+
+
+def _s94_q_norm2(qa: tuple[Q, Q, Q, Q]) -> Q:
+    return qa[0] * qa[0] + qa[1] * qa[1] + qa[2] * qa[2] + qa[3] * qa[3]
+
+
+def _s94_cayley_su2(v1: Q, v2: Q, v3: Q) -> tuple[Q, Q, Q, Q]:
+    r2 = v1 * v1 + v2 * v2 + v3 * v3
+    den = Q(1) + r2
+    return ((Q(1) - r2) / den, (Q(2) * v1) / den, (Q(2) * v2) / den, (Q(2) * v3) / den)
+
+
+def verify_cell2_endpoint_phase_and_buffered_flux(
+    data: dict,
+    dispersed_vs_abrupt_load_gain_override: str | None = None,
+) -> None:
+    """Certify Claim 78: Quaternionic endpoint phase-compensation identity + uncompensated/reversed-line
+    foils (Foil S94-A1a), directed parity-changing buffered slab transfer midpoint inequalities
+    C_-(L/2)^2 <= q_L & C(s_0)^4 <= 16*q_L without s <-> R-s symmetry (Foil S94-A1b) + even-power
+    signed-spectrum tangent vs odd-power foil (Foil S94-A1c), and exact rational dyadic dispersed-turn
+    vs abrupt-connector squared edge-load gain (> 17x at N=128, r=256).
+    """
+    cfg = data["cell2_endpoint_phase_and_buffered_flux"]
+    target_gain_floor = (
+        int(dispersed_vs_abrupt_load_gain_override)
+        if dispersed_vs_abrupt_load_gain_override is not None
+        else int(cfg["dispersed_n128_r256_gain_floor"])
+    )
+
+    # 1. Exact Quaternionic Endpoint Phase-Compensation Identity & Uncompensated / Reversed-Line Foils (Foil S94-A1a)
+    def qmat_adj(m_in: list[list[tuple[Q, Q, Q, Q]]]) -> list[list[tuple[Q, Q, Q, Q]]]:
+        return [[_s94_q_conj(m_in[i][j]) for i in range(len(m_in))] for j in range(len(m_in[0]))]
+
+    def qmat_mul(
+        m1: list[list[tuple[Q, Q, Q, Q]]],
+        m2: list[list[tuple[Q, Q, Q, Q]]],
+    ) -> list[list[tuple[Q, Q, Q, Q]]]:
+        r_n, k_n, c_n = len(m1), len(m1[0]), len(m2[0])
+        out: list[list[tuple[Q, Q, Q, Q]]] = []
+        for i in range(r_n):
+            row: list[tuple[Q, Q, Q, Q]] = []
+            for j in range(c_n):
+                acc = (Q(0), Q(0), Q(0), Q(0))
+                for p_i in range(k_n):
+                    acc = _s94_q_add(acc, _s94_q_mul(m1[i][p_i], m2[p_i][j]))
+                row.append(acc)
+            out.append(row)
+        return out
+
+    def qmat_sub(
+        m1: list[list[tuple[Q, Q, Q, Q]]],
+        m2: list[list[tuple[Q, Q, Q, Q]]],
+    ) -> list[list[tuple[Q, Q, Q, Q]]]:
+        return [[_s94_q_sub(m1[i][j], m2[i][j]) for j in range(len(m1[0]))] for i in range(len(m1))]
+
+    def qmat_inner(
+        m1: list[list[tuple[Q, Q, Q, Q]]],
+        m2: list[list[tuple[Q, Q, Q, Q]]],
+    ) -> Q:
+        return sum(
+            (m1[i][j][c_d] * m2[i][j][c_d] for i in range(len(m1)) for j in range(len(m1[0])) for c_d in range(4)),
+            Q(0),
+        )
+
+    x_col = [[(Q(3, 5), Q(0), Q(0), Q(0))], [(Q(0), Q(4, 5), Q(0), Q(0))]]
+    xp_col = [[(Q(0), Q(0), Q(4, 5), Q(0))], [(Q(0), Q(0), Q(0), Q(-3, 5))]]
+    qa_u = (Q(1, 3), Q(2, 3), Q(2, 3), Q(0))
+    y_col = [
+        [_s94_q_add(_s94_q_mul(x_col[r_i][0], _s94_q_scale(Q(5, 13), qa_u)), _s94_q_scale(Q(12, 13), xp_col[r_i][0]))]
+        for r_i in range(2)
+    ]
+
+    t_col = [[(Q(0), Q(0), Q(5, 13), Q(0))], [(Q(12, 13), Q(0), Q(0), Q(0))]]
+    tp_col = [[(Q(12, 13), Q(0), Q(0), Q(0))], [(Q(0), Q(0), Q(5, 13), Q(0))]]
+    qb_u = (Q(1, 2), Q(1, 2), Q(1, 2), Q(1, 2))
+    w_col = [
+        [_s94_q_add(_s94_q_mul(t_col[r_i][0], _s94_q_scale(Q(4, 5), qb_u)), _s94_q_scale(Q(3, 5), tp_col[r_i][0]))]
+        for r_i in range(2)
+    ]
+
+    require(
+        qmat_inner(x_col, x_col) == Q(1)
+        and qmat_inner(y_col, y_col) == Q(1)
+        and qmat_inner(t_col, t_col) == Q(1)
+        and qmat_inner(w_col, w_col) == Q(1),
+        "Quaternion frame columns not unit-normalized",
+    )
+    a_ov = qmat_mul(qmat_adj(x_col), y_col)[0][0]
+    b_ov = qmat_mul(qmat_adj(t_col), w_col)[0][0]
+    na_q, nb_q = Q(5, 13), Q(4, 5)
+    s_ab = na_q * nb_q
+    require(
+        _s94_q_norm2(a_ov) == na_q * na_q
+        and _s94_q_norm2(b_ov) == nb_q * nb_q
+        and s_ab == Q(cfg["frame_overlap_s"]) == Q(4, 13),
+        "Quaternion frame overlap norms |a|=5/13, |b|=4/5, s=4/13 mismatch",
+    )
+
+    px = qmat_mul(x_col, qmat_adj(x_col))
+    py = qmat_mul(y_col, qmat_adj(y_col))
+    pt = qmat_mul(t_col, qmat_adj(t_col))
+    pw = qmat_mul(w_col, qmat_adj(w_col))
+    dp_xy = qmat_sub(px, py)
+    dp_tw = qmat_sub(pt, pw)
+    require(
+        Q(1) - s_ab <= Q(1, 2) * (qmat_inner(dp_xy, dp_xy) + qmat_inner(dp_tw, dp_tw)),
+        "Rank-one quaternion projector overlap deficit bound 1 - s <= 1/2(||P_x-P_y||^2 + ||P_t-P_w||^2) failed",
+    )
+
+    for f_q, g_q in (
+        ((Q(1, 2), Q(-1, 3), Q(2, 5), Q(1, 7)), (Q(-2, 3), Q(1, 4), Q(1, 5), Q(-3, 7))),
+        ((Q(3, 5), Q(0), Q(-4, 5), Q(0)), (Q(0), Q(5, 13), Q(0), Q(12, 13))),
+    ):
+        u_m = qmat_mul(qmat_mul(x_col, [[f_q]]), qmat_adj(t_col))
+        v_m = qmat_mul(qmat_mul(y_col, [[g_q]]), qmat_adj(w_col))
+        a_mat = qmat_sub(qmat_mul(qmat_mul(px, v_m), pt), u_m)
+        b_mat = qmat_sub(qmat_mul(qmat_mul(py, u_m), pw), v_m)
+        g_al = _s94_q_scale(Q(1) / s_ab, _s94_q_mul(_s94_q_mul(a_ov, g_q), _s94_q_conj(b_ov)))
+        rhs_ip = (s_ab / Q(2)) * (
+            ((Q(1) - s_ab) ** 2) * (_s94_q_norm2(f_q) + _s94_q_norm2(g_q))
+            - (Q(1) + s_ab * s_ab) * _s94_q_norm2(_s94_q_sub(f_q, g_al))
+        )
+        require(qmat_inner(a_mat, b_mat) == rhs_ip, "Endpoint phase-compensation inner-product identity failed")
+
+    # Foil S94-A1a: Uncompensated distinct frames (g = a^* f b / s => <A,B> = s*(1-s)^2 > 0) & reversed sign (g = -f on same frame)
+    f_unit = (Q(1, 2), Q(1, 2), Q(1, 2), Q(-1, 2))
+    g_uncomp = _s94_q_scale(Q(1) / s_ab, _s94_q_mul(_s94_q_mul(_s94_q_conj(a_ov), f_unit), b_ov))
+    u_uf = qmat_mul(qmat_mul(x_col, [[f_unit]]), qmat_adj(t_col))
+    v_uf = qmat_mul(qmat_mul(y_col, [[g_uncomp]]), qmat_adj(w_col))
+    a_uf = qmat_sub(qmat_mul(qmat_mul(px, v_uf), pt), u_uf)
+    b_uf = qmat_sub(qmat_mul(qmat_mul(py, u_uf), pw), v_uf)
+
+    neg_f = _s94_q_scale(Q(-1), f_unit)
+    v_rev = qmat_mul(qmat_mul(x_col, [[neg_f]]), qmat_adj(t_col))
+    a_rev = qmat_sub(qmat_mul(qmat_mul(px, v_rev), pt), u_uf)
+    b_rev = qmat_sub(qmat_mul(qmat_mul(px, u_uf), pt), v_rev)
+    rel_cos_sq = sum(f_unit[d] * neg_f[d] for d in range(4)) ** 2
+    require(
+        qmat_inner(a_uf, b_uf) == s_ab * ((Q(1) - s_ab) ** 2) == Q(cfg["uncompensated_foil_ip"]) == Q(324, 2197) > Q(0)
+        and rel_cos_sq == Q(1)
+        and _s94_q_norm2(_s94_q_sub(f_unit, neg_f)) == Q(4)
+        and qmat_inner(a_rev, b_rev) == Q(cfg["reversed_line_ip_mult"]) * _s94_q_norm2(f_unit) == Q(-4),
+        "Endpoint phase uncompensated frame mismatch or reversed-line sign foil (Foil S94-A1a) mismatch",
+    )
+
+    # 2. Directed Parity-Changing Buffered Slab Transfer & Even-Power Signed-Spectrum Tangent (Foils S94-A1b/c)
+    def rmat_mul(ma: list[list[Q]], mb: list[list[Q]]) -> list[list[Q]]:
+        n_sz = len(ma)
+        return [[sum((ma[i][k] * mb[k][j] for k in range(n_sz)), Q(0)) for j in range(n_sz)] for i in range(n_sz)]
+
+    def rmat_pow(ma: list[list[Q]], p_e: int) -> list[list[Q]]:
+        n_sz = len(ma)
+        res = [[Q(1 if i == j else 0) for j in range(n_sz)] for i in range(n_sz)]
+        cur = ma
+        while p_e > 0:
+            if p_e & 1:
+                res = rmat_mul(res, cur)
+            cur = rmat_mul(cur, cur)
+            p_e >>= 1
+        return res
+
+    def rmat_tr(ma: list[list[Q]]) -> Q:
+        return sum((ma[i][i] for i in range(len(ma))), Q(0))
+
+    def rmat_tp(ma: list[list[Q]]) -> list[list[Q]]:
+        return [[ma[j][i] for j in range(len(ma))] for i in range(len(ma[0]))]
+
+    m_plus = [[Q(17, 25), Q(6, 25)], [Q(6, 25), Q(41, 50)]]
+    m_minus = [[Q(2, 5), Q(0)], [Q(0), Q(1, 10)]]
+    u2 = [[(m_plus[i][j] + m_minus[i][j]) / Q(2) for j in range(2)] for i in range(2)]
+    v2 = [[(m_plus[i][j] - m_minus[i][j]) / Q(2) for j in range(2)] for i in range(2)]
+    t4 = [u2[0] + v2[0], u2[1] + v2[1], v2[0] + u2[0], v2[1] + u2[1]]
+    p_odd = [
+        [Q(1, 2), Q(0), Q(-1, 2), Q(0)],
+        [Q(0), Q(1, 2), Q(0), Q(-1, 2)],
+        [Q(-1, 2), Q(0), Q(1, 2), Q(0)],
+        [Q(0), Q(-1, 2), Q(0), Q(1, 2)],
+    ]
+    i4_mp = [[(Q(1 if i == j else 0) - p_odd[i][j]) for j in range(4)] for i in range(4)]
+    a2_d = [[Q(4, 5), Q(-1, 3)], [Q(3, 4), Q(1, 5)]]
+    b2_d = [[Q(1, 2), Q(2, 3)], [Q(-1, 4), Q(-3, 5)]]
+    mult4 = [
+        a2_d[0] + b2_d[0],
+        a2_d[1] + b2_d[1],
+        [-x for x in b2_d[0]] + [-x for x in a2_d[0]],
+        [-x for x in b2_d[1]] + [-x for x in a2_d[1]],
+    ]
+
+    max_asym = Q(0)
+    for l_per, m_slab in cfg["buffered_slab_cases"]:
+        l_i, m_i = int(l_per), int(m_slab)
+        z_tr = rmat_tr(rmat_pow(t4, l_i))
+        q_l = rmat_tr(rmat_mul(p_odd, rmat_pow(t4, l_i))) / z_tr
+        tm_mat = rmat_pow(t4, m_i)
+        w4 = [[mult4[i][j] * tm_mat[i][j] for j in range(4)] for i in range(4)]
+        w4_tp = rmat_tp(w4)
+        require(
+            rmat_mul(p_odd, w4) == rmat_mul(w4, i4_mp)
+            and all(abs(w4[i][j]) <= tm_mat[i][j] for i in range(4) for j in range(4)),
+            "Directed slab W failed parity-exchange or pointwise T^m domination",
+        )
+        r_span = l_i - 2 * m_i
+        c_seq = [
+            rmat_tr(rmat_mul(rmat_mul(rmat_pow(t4, r_span - s_i), w4), rmat_mul(rmat_pow(t4, s_i), w4_tp))) / z_tr
+            for s_i in range(r_span + 1)
+        ]
+        for s_i in range(r_span + 1):
+            require(Q(0) <= c_seq[s_i] <= Q(1), "Buffered correlation C(s) outside [0, 1]")
+            asym_s = abs(c_seq[s_i] - c_seq[r_span - s_i])
+            if asym_s > max_asym:
+                max_asym = asym_s
+        for s_i in range(1, r_span):
+            require(c_seq[s_i] * c_seq[s_i] <= c_seq[s_i - 1] * c_seq[s_i + 1], "Buffered C(s) violated log-convexity")
+        c_odd_w = (
+            rmat_tr(rmat_mul(rmat_mul(rmat_pow(t4, r_span - l_i // 2), w4), rmat_mul(p_odd, rmat_mul(rmat_pow(t4, l_i // 2), w4_tp))))
+            / z_tr
+        )
+        c_odd_wt = (
+            rmat_tr(rmat_mul(rmat_mul(rmat_pow(t4, r_span - l_i // 2), w4_tp), rmat_mul(p_odd, rmat_mul(rmat_pow(t4, l_i // 2), w4))))
+            / z_tr
+        )
+        s0 = r_span // 2
+        ql_pow_iv = exp_yln_iv(RatInterval.exact(q_l), RatInterval.exact(Q(s0, l_i)))
+        require(
+            c_odd_w * c_odd_w <= q_l
+            and c_odd_wt * c_odd_wt <= q_l
+            and (c_seq[s0] ** 4) <= Q(16) * q_l
+            and c_seq[s0] <= Q(2) * ql_pow_iv.hi,
+            "Buffered directed slab midpoint upper bound (C(s0)^4 <= 16*q_L or C(s0) <= 2*q_L^(s0/L)) failed",
+        )
+    require(
+        max_asym > Q(cfg["directed_asymmetry_floor"]) == Q(1, 100),
+        "Directed slab time-reversal asymmetry foil C(s) != C(R-s) (Foil S94-A1b) mismatch",
+    )
+
+    # Even-power signed-spectrum tangent x^(2k) >= 2k*x - (2k - 1) vs odd-power foil (Foil S94-A1c)
+    probs_s = (Q(1, 100), Q(99, 100))
+    vals_s = (Q(-10), Q(1))
+    mean_1 = sum((probs_s[i] * vals_s[i] for i in range(2)), Q(0))
+    mean_3 = sum((probs_s[i] * (vals_s[i] ** 3) for i in range(2)), Q(0))
+    for h_ev in (2, 4, 8):
+        mean_ev = sum((probs_s[i] * (vals_s[i] ** h_ev) for i in range(2)), Q(0))
+        require(mean_ev >= Q(h_ev) * mean_1 - Q(h_ev - 1), "Even-power signed-spectrum tangent inequality failed")
+    require(
+        mean_1 == Q(cfg["odd_power_foil_mean"]) == Q(89, 100) > Q(0)
+        and mean_3 == Q(cfg["odd_power_foil_cube_mean"]) == Q(-901, 100) < Q(0),
+        "Signed-spectrum odd-power foil (E[X] = 89/100 > 0 vs E[X^3] = -901/100 < 0, Foil S94-A1c) mismatch",
+    )
+
+    # 3. Exact Rational Dyadic Dispersed-Turn vs Abrupt-Connector Squared Edge-Load Gain (> 17x at N=128, r=256)
+    def exact_dispersed_vs_abrupt_loads(n_cols: int, r_hts: int) -> tuple[Q, Q, Q]:
+        w_half = 1 << ((n_cols // 2).bit_length() - 1)
+        stages: list[int] = []
+        st_c = 1
+        while st_c <= w_half // 2:
+            stages.append(st_c)
+            st_c <<= 1
+        vert_prob: dict[tuple[int, int], Q] = {}
+        axial_prob: dict[tuple[int, int], Q] = {}
+        inv_r = Q(1, r_hts)
+        for y_h in range(r_hts):
+            y_map = {st_v: (st_v * y_h) // w_half for st_v in [1] + [2 * st_v for st_v in stages]}
+            for k_v in range(y_map[1]):
+                vert_prob[0, k_v] = vert_prob.get((0, k_v), Q(0)) + inv_r
+                vert_prob[n_cols, k_v] = vert_prob.get((n_cols, k_v), Q(0)) + inv_r
+            for st_v in stages:
+                ylo, yhi = y_map[st_v], y_map[2 * st_v]
+                p_turn = inv_r * Q(1, st_v)
+                for p_col in range(st_v, 2 * st_v):
+                    for k_v in range(ylo, yhi):
+                        vert_prob[p_col, k_v] = vert_prob.get((p_col, k_v), Q(0)) + p_turn
+                        vert_prob[n_cols - p_col, k_v] = vert_prob.get((n_cols - p_col, k_v), Q(0)) + p_turn
+                    p_after = inv_r * Q(p_col - st_v + 1, st_v)
+                    p_before = inv_r * Q(2 * st_v - 1 - p_col, st_v)
+                    axial_prob[p_col, yhi] = axial_prob.get((p_col, yhi), Q(0)) + p_after
+                    if p_before != Q(0):
+                        axial_prob[p_col, ylo] = axial_prob.get((p_col, ylo), Q(0)) + p_before
+                    rc = n_cols - 1 - p_col
+                    axial_prob[rc, yhi] = axial_prob.get((rc, yhi), Q(0)) + p_after
+                    if p_before != Q(0):
+                        axial_prob[rc, ylo] = axial_prob.get((rc, ylo), Q(0)) + p_before
+            axial_prob[0, y_map[1]] = axial_prob.get((0, y_map[1]), Q(0)) + inv_r
+            axial_prob[n_cols - 1, y_map[1]] = axial_prob.get((n_cols - 1, y_map[1]), Q(0)) + inv_r
+            for mc in range(w_half, n_cols - w_half):
+                axial_prob[mc, y_h] = axial_prob.get((mc, y_h), Q(0)) + inv_r
+
+        require(
+            sum(axial_prob.values(), Q(0)) == Q(n_cols) and sum(vert_prob.values(), Q(0)) == Q(r_hts - 1),
+            "Dispersed path marginal edge-count conservation failed",
+        )
+        a_i = sum((v * v for v in axial_prob.values()), Q(0))
+        a_k = sum((v * v for v in vert_prob.values()), Q(0))
+        a_k_abrupt = Q(2) * sum((Q(r_hts - 1 - k_v, r_hts) ** 2 for k_v in range(r_hts - 1)), Q(0))
+        require(
+            a_k_abrupt == Q((r_hts - 1) * (2 * r_hts - 1), 3 * r_hts),
+            "Abrupt-connector squared vertical load closed-form mismatch",
+        )
+        return a_i, a_k, a_k_abrupt
+
+    n128_int_gain = 0
+    for n_c, r_h, exp_floor in cfg["dispersed_turn_cases"]:
+        n_ci, r_hi, fl_i = int(n_c), int(r_h), int(exp_floor)
+        _, ak_disp, ak_abr = exact_dispersed_vs_abrupt_loads(n_ci, r_hi)
+        int_gain = int(ak_abr // ak_disp)
+        require(int_gain == fl_i and ak_abr > Q(fl_i) * ak_disp, "Dispersed-turn squared load floor mismatch")
+        if (n_ci, r_hi) == (128, 256):
+            n128_int_gain = int_gain
+
+    require(
+        n128_int_gain == target_gain_floor == 17,
+        "Dispersed-turn vs abrupt-connector squared load integer gain at (N=128, r=256) (floor == 17) mismatch",
+    )
+
+    print(
+        "[cell2-endpoint-phase-and-buffered-flux] phase_s=4/13 uncomp_foil=324/2197 "
+        "slab_cases=3/3 disp_gain_128=17x+ certified."
+    )
+
+
+def verify_cell3_cube_bianchi_and_quarter_window(
+    data: dict,
+    quarter_power_gap_exponent_override: str | None = None,
+) -> None:
+    """Certify Claim 79: Exact non-Abelian 3-cube 6-word cyclic Bianchi identity + O(eps^2) -> O(eps^3)
+    cross-product bilinear cancellation (vs Abelian d_2 F non-cancellation Foil S94-A2a), odd-order
+    two-sided differential Gram positivity vs even-order sign reversal (Foil S94-A2b) + unprojected
+    transfer trace second-difference convexity, and exact rational exponent algebra for the
+    quarter-power beta^(-1/4) mesoscopic transfer-gap bound on periods >= c * beta^(5/16).
+    """
+    cfg = data["cell3_cube_bianchi_and_quarter_window"]
+    target_gap_exp = (
+        Q(quarter_power_gap_exponent_override)
+        if quarter_power_gap_exponent_override is not None
+        else Q(cfg["quarter_power_gap_exponent"])
+    )
+
+    # 1. Exact Non-Abelian 3-Cube 6-Word Cyclic Bianchi Identity & Bilinear Cross-Product Cancellation
+    seed_vecs = [
+        (Q(1, 2), Q(1, 3), Q(-1, 5)),
+        (Q(-1, 3), Q(2, 5), Q(1, 7)),
+        (Q(1, 4), Q(-1, 2), Q(1, 3)),
+        (Q(2, 7), Q(1, 5), Q(-1, 3)),
+        (Q(-1, 5), Q(1, 3), Q(2, 7)),
+        (Q(1, 3), Q(-2, 5), Q(1, 6)),
+        (Q(-2, 5), Q(-1, 4), Q(1, 3)),
+        (Q(1, 6), Q(1, 2), Q(-1, 4)),
+        (Q(1, 5), Q(-1, 3), Q(-2, 7)),
+        (Q(-1, 4), Q(1, 6), Q(1, 2)),
+        (Q(2, 5), Q(1, 7), Q(-1, 6)),
+        (Q(-1, 6), Q(-2, 7), Q(1, 4)),
+    ]
+
+    def shift3(pt: tuple[int, int, int], ax_d: int) -> tuple[int, int, int]:
+        return tuple(pt[a] + (1 if a == ax_d else 0) for a in range(3))  # type: ignore[return-value]
+
+    def build_cube_links(scale_eps: Q) -> dict[tuple[tuple[int, int, int], int], tuple[Q, Q, Q, Q]]:
+        cl_map: dict[tuple[tuple[int, int, int], int], tuple[Q, Q, Q, Q]] = {}
+        idx_v = 0
+        for d_ax in range(3):
+            for c0, c1, c2 in product((0, 1), repeat=3):
+                pt = (c0, c1, c2)
+                if pt[d_ax] == 0:
+                    vx, vy, vz = seed_vecs[idx_v]
+                    u_q = _s94_cayley_su2(scale_eps * vx, scale_eps * vy, scale_eps * vz)
+                    require(_s94_q_norm2(u_q) == Q(1), "Cayley SU(2) link not unit quaternion")
+                    cl_map[pt, d_ax] = u_q
+                    idx_v += 1
+        require(len(cl_map) == int(cfg["cube_edge_count"]) == 12, "3-cube link count != 12")
+        return cl_map
+
+    cl_full = build_cube_links(Q(1))
+    origin3 = (0, 0, 0)
+
+    def p_comm(
+        cl_m: dict[tuple[tuple[int, int, int], int], tuple[Q, Q, Q, Q]],
+        pt: tuple[int, int, int],
+        j_ax: int,
+        k_ax: int,
+    ) -> tuple[Q, Q, Q, Q]:
+        t1 = _s94_q_mul(cl_m[pt, j_ax], cl_m[shift3(pt, j_ax), k_ax])
+        t2 = _s94_q_mul(cl_m[pt, k_ax], cl_m[shift3(pt, k_ax), j_ax])
+        # Also verify P_{jk}(x) == (U_{jk}(x) - 1) * U_k(x) * U_j(x + e_k) identically!
+        u_jk = _s94_q_mul(t1, _s94_q_conj(t2))
+        u_m1 = _s94_q_sub(u_jk, (Q(1), Q(0), Q(0), Q(0)))
+        require(_s94_q_sub(t1, t2) == _s94_q_mul(u_m1, t2), "Plaquette commutator factorization P_jk failed")
+        return _s94_q_sub(t1, t2)
+
+    cyc_total = (Q(0), Q(0), Q(0), Q(0))
+    for i_ax, j_ax, k_ax in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        left_w = _s94_q_mul(cl_full[origin3, i_ax], p_comm(cl_full, shift3(origin3, i_ax), j_ax, k_ax))
+        right_w = _s94_q_mul(p_comm(cl_full, origin3, j_ax, k_ax), cl_full[shift3(shift3(origin3, j_ax), k_ax), i_ax])
+        cyc_total = _s94_q_add(cyc_total, _s94_q_sub(left_w, right_w))
+    require(cyc_total == (Q(0), Q(0), Q(0), Q(0)), "Exact non-Abelian 3-cube 6-word cyclic Bianchi identity failed")
+
+    # Foil S94-A2a: Abelian d_2 F stays Theta(eps^2) while d_2 F + B(a, F) drops to O(eps^3)
+    def cross3(u3: tuple[Q, Q, Q], v3: tuple[Q, Q, Q]) -> tuple[Q, Q, Q]:
+        return (
+            u3[1] * v3[2] - u3[2] * v3[1],
+            u3[2] * v3[0] - u3[0] * v3[2],
+            u3[0] * v3[1] - u3[1] * v3[0],
+        )
+
+    prev_rel_sq = None
+    last_rel_sq = Q(1)
+    for eps_str in cfg["bianchi_test_epsilons"]:
+        eps_q = Q(eps_str)
+        cl_e = build_cube_links(eps_q)
+        d2f = [Q(0), Q(0), Q(0)]
+        d2f_plus_b = [Q(0), Q(0), Q(0)]
+        for i_ax, j_ax, k_ax in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+            pt_hi = shift3(origin3, i_ax)
+            u_hi = _s94_q_mul(
+                _s94_q_mul(cl_e[pt_hi, j_ax], cl_e[shift3(pt_hi, j_ax), k_ax]),
+                _s94_q_conj(_s94_q_mul(cl_e[pt_hi, k_ax], cl_e[shift3(pt_hi, k_ax), j_ax])),
+            )
+            u_lo = _s94_q_mul(
+                _s94_q_mul(cl_e[origin3, j_ax], cl_e[shift3(origin3, j_ax), k_ax]),
+                _s94_q_conj(_s94_q_mul(cl_e[origin3, k_ax], cl_e[shift3(origin3, k_ax), j_ax])),
+            )
+            f_hi, f_lo = u_hi[1:], u_lo[1:]
+            a_i0 = cl_e[origin3, i_ax][1:]
+            a_r_hi = tuple(
+                cl_e[pt_hi, k_ax][1 + c_i] + cl_e[shift3(pt_hi, k_ax), j_ax][1 + c_i]
+                for c_i in range(3)
+            )
+            a_r_lo = tuple(
+                cl_e[origin3, k_ax][1 + c_i]
+                + cl_e[shift3(origin3, k_ax), j_ax][1 + c_i]
+                + cl_e[shift3(shift3(origin3, j_ax), k_ax), i_ax][1 + c_i]
+                for c_i in range(3)
+            )
+            b_hi = cross3(a_i0, f_hi)
+            b_hi_r = cross3(f_hi, a_r_hi)
+            b_lo_r = cross3(f_lo, a_r_lo)
+            for c_i in range(3):
+                d2f[c_i] += f_hi[c_i] - f_lo[c_i]
+                d2f_plus_b[c_i] += (f_hi[c_i] - f_lo[c_i]) + b_hi[c_i] + b_hi_r[c_i] - b_lo_r[c_i]
+        d2f_sq = sum((v * v for v in d2f), Q(0))
+        corr_sq = sum((v * v for v in d2f_plus_b), Q(0))
+        require(
+            d2f_sq / (eps_q ** 4) > Q(cfg["abelian_d2f_eps2_sq_floor"]),
+            "Abelian d_2 F non-Abelian O(eps^2) commutator floor (Foil S94-A2a) failed",
+        )
+        require(
+            Q(60) < corr_sq / (eps_q ** 6) < Q(80),
+            "Bilinear cross-product O(eps^3) squared residual bracket (60 < |d_2 F + B|^2 / eps^6 < 80) failed",
+        )
+        rel_sq = corr_sq / d2f_sq
+        if prev_rel_sq is not None:
+            require(rel_sq < prev_rel_sq, "Bilinear cross-product relative ratio monotone decay failed")
+            if eps_q <= Q(1, 64):
+                require(rel_sq < prev_rel_sq / Q(8), "Bilinear cross-product O(eps^3)/O(eps^2) asymptotic >8x gain failed")
+        prev_rel_sq = rel_sq
+        last_rel_sq = rel_sq
+    require(
+        last_rel_sq < Q(cfg["bilinear_ratio_eps256_sq_cap"]) == Q(1, 100),
+        "Bilinear cross-product cancellation ratio at eps=1/256 (< 1/100) failed",
+    )
+
+    # 2. Exact Odd-Order Two-Sided Differential Gram Identity vs Even-Order Sign Reversal (Foil S94-A2b)
+    # Direct action of L_{k,X} L_{k,Y} on exp(beta * X * Y):
+    # (d/dX)^a (d/dY)^b exp(beta*X*Y) / exp(beta*X*Y) = sum_{r=0}^{min(a,b)} C(a,r)*C(b,r)*r! * beta^(a+b-r) * Y^(a-r) * X^(b-r)
+    def diff_gram_eval(k_ord: int, beta_v: Q, x_v: Q, y_v: Q) -> tuple[Q, Q, Q]:
+        lhs_op = Q(0)
+        for jx in range(k_ord + 1):
+            for jy in range(k_ord + 1):
+                # L_{k,X} = sum_{jx} C(k,jx) (-X)^(k-jx) (beta^-1 d_X)^jx
+                c_xy = Q(comb(k_ord, jx) * comb(k_ord, jy)) * ((-x_v) ** (k_ord - jx)) * ((-y_v) ** (k_ord - jy))
+                d_xy = Q(0)
+                for r_m in range(min(jx, jy) + 1):
+                    d_xy += (
+                        Q(comb(jx, r_m) * comb(jy, r_m) * factorial(r_m))
+                        * (beta_v ** (jx + jy - r_m))
+                        * (y_v ** (jx - r_m))
+                        * (x_v ** (jy - r_m))
+                    )
+                lhs_op += c_xy * (beta_v ** (-jx - jy)) * d_xy
+
+        alpha0 = ((y_v - x_v) ** k_ord) * ((x_v - y_v) ** k_ord)
+        alpha1 = (Q(1) / beta_v) * (Q(k_ord) * ((y_v - x_v) ** (k_ord - 1))) * (Q(k_ord) * ((x_v - y_v) ** (k_ord - 1)))
+        rhs_sum = Q(0)
+        for al in range(k_ord + 1):
+            dy_al = Q(factorial(k_ord), factorial(k_ord - al)) * ((y_v - x_v) ** (k_ord - al))
+            dx_al = Q(factorial(k_ord), factorial(k_ord - al)) * ((x_v - y_v) ** (k_ord - al))
+            rhs_sum += (Q(1, factorial(al)) * (beta_v ** (-al))) * dy_al * dx_al
+        require(lhs_op == rhs_sum, "Two-sided differential operator product expansion failed")
+        return alpha0, alpha1, rhs_sum
+
+    for k_odd in cfg["odd_gram_orders"]:
+        a0_v, a1_v, _ = diff_gram_eval(int(k_odd), Q(5, 2), Q(3, 4), Q(-1, 2))
+        require(a0_v < Q(0) and a1_v > Q(0), "Odd-order differential Gram alpha=0 negative isolation failed")
+    for k_even in cfg["even_foil_orders"]:
+        a0_e, a1_e, _ = diff_gram_eval(int(k_even), Q(5, 2), Q(3, 4), Q(-1, 2))
+        require(
+            a0_e > Q(0) and a1_e < Q(0),
+            "Even-order differential Gram sign-reversal foil (Foil S94-A2b) mismatch",
+        )
+
+    # Unprojected transfer second-difference convexity:
+    for lam_i, lam_j, l_tot, l_sep in ((Q(4, 5), Q(1, 3), 8, 3), (Q(7, 8), Q(2, 5), 10, 4)):
+        d2_tr = (
+            (lam_i ** (l_tot - l_sep)) * (lam_j ** l_sep)
+            - Q(2) * (lam_i ** (l_tot - l_sep - 1)) * (lam_j ** (l_sep + 1))
+            + (lam_i ** (l_tot - l_sep - 2)) * (lam_j ** (l_sep + 2))
+        )
+        require(
+            d2_tr == (lam_i ** (l_tot - l_sep - 2)) * (lam_j ** l_sep) * ((lam_i - lam_j) ** 2) > Q(0),
+            "Unprojected transfer trace second-difference convexity identity failed",
+        )
+
+    # 3. Quarter-Power (beta^(-1/4), spatial period >= c * beta^(5/16)) Mesoscopic Window Exponent Algebra
+    r_exp = Q(cfg["quarter_power_gap_exponent"])  # 1/4
+    t_mult = Q(5, 4)
+    period_exp = r_exp * t_mult  # 5/16
+    cutoff_diff = Q(12) - Q(10) * t_mult  # 12 - 25/2 = -1/2 < 0
+    shell_exps = [2 * a_p - 12 for a_p in (1, 2, 3, 4)]
+    for eps_w in (Q(1, 32), Q(1, 64), Q(1, 256)):
+        r_e = r_exp - eps_w
+        lam_r_exp = Q(2) * r_e - Q(1, 2)
+        rem6_exps = (Q(4) * r_e - Q(1), Q(5) * r_e - Q(3, 2), Q(7) * r_e - Q(2))
+        require(
+            lam_r_exp < Q(0) and all(re_v < Q(0) for re_v in rem6_exps),
+            "Quarter-power mesoscopic window error exponents failed strict negativity",
+        )
+    require(
+        r_exp == target_gap_exp == Q(1, 4) > Q(1, 6) > Q(1, 7)
+        and period_exp == Q(cfg["quarter_power_period_exponent"]) == Q(5, 16)
+        and cutoff_diff == Q(cfg["cutoff_exponent_diff"]) == Q(-1, 2) < Q(0)
+        and max(shell_exps) == int(cfg["shell_decay_max_exponent"]) == -4 < 0,
+        "Quarter-power mesoscopic transfer-gap exponent (1/4, period 5/16) mismatch",
+    )
+
+    print(
+        "[cell3-cube-bianchi-and-quarter-window] cube_6word=0 eps256_rel<1/100 "
+        "odd_gram=3/3 gap_exp=1/4 period_exp=5/16 certified."
+    )
+
+
+def verify_cell3_binary_runs_and_innovation_norms(
+    data: dict,
+    innovation_l2_d2_cap_override: str | None = None,
+) -> None:
+    """Certify Claim 80: Exact quaternion binary run-splitting identity ||Im(xy)-Im x-Im y||^2 +
+    Re((x-1)(y-1))^2 == ||x-1||^2*||y-1||^2 vs coherent perpendicular-axis commutator foil
+    (Foil S94-A3a: linear sum k-component == 0 vs product k-component > 99/10000 across n in {4,8,16}),
+    exact 4D 81-shift linear link operator C_1 = S_1 - d_0 H_1 gradient restriction & two-step
+    endpoint decomposition on periodic 4x4x4x8, and exact white-noise row l2-attenuation
+    d^2 * ||S_1^k||_(row,2)^2 <= 135/512 (k >= 1, limit 22/135) vs l1 row growth 2^k.
+    """
+    cfg = data["cell3_binary_runs_and_innovation_norms"]
+    target_l2_d2_cap = (
+        Q(innovation_l2_d2_cap_override)
+        if innovation_l2_d2_cap_override is not None
+        else Q(cfg["innovation_l2_d2_cap_k1"])
+    )
+
+    # 1. Exact Two-Quaternion Linearization Identity & Coherent Two-Axis Commutator Foil (Foil S94-A3a)
+    one_q = (Q(1), Q(0), Q(0), Q(0))
+    for v_a, v_b in (
+        ((Q(1, 5), Q(-1, 7), Q(2, 9)), (Q(-1, 6), Q(2, 7), Q(1, 8))),
+        ((Q(3, 11), Q(1, 4), Q(-1, 5)), (Q(1, 9), Q(-2, 11), Q(3, 13))),
+    ):
+        xq = _s94_cayley_su2(*v_a)
+        yq = _s94_cayley_su2(*v_b)
+        xy = _s94_q_mul(xq, yq)
+        im_def = (Q(0), xy[1] - xq[1] - yq[1], xy[2] - xq[2] - yq[2], xy[3] - xq[3] - yq[3])
+        xm1 = _s94_q_sub(xq, one_q)
+        ym1 = _s94_q_sub(yq, one_q)
+        prod_m1 = _s94_q_mul(xm1, ym1)
+        require(
+            _s94_q_norm2(im_def) + (prod_m1[0] * prod_m1[0]) == _s94_q_norm2(xm1) * _s94_q_norm2(ym1)
+            and _s94_q_norm2(im_def) <= _s94_q_norm2(xm1) * _s94_q_norm2(ym1),
+            "Exact quaternion binary run-splitting identity ||Im(xy)-Im x-Im y||^2 <= ||x-1||^2*||y-1||^2 failed",
+        )
+
+    k_floor = Q(cfg["coherent_commutator_k_floor"])
+    for n_len in cfg["coherent_commutator_lengths"]:
+        n_i = int(n_len)
+        k_pow = n_i.bit_length() - 1
+        require((1 << k_pow) == n_i, "Coherent run length must be power of two")
+        ux = _s94_cayley_su2(Q(1, 20 * n_i), Q(0), Q(0))
+        uy = _s94_cayley_su2(Q(0), Q(1, 20 * n_i), Q(0))
+        lin_k = Q(n_i) * ux[3] + Q(n_i) * uy[3]
+        px_q, py_q = ux, uy
+        for _ in range(k_pow):
+            px_q = _s94_q_mul(px_q, px_q)
+            py_q = _s94_q_mul(py_q, py_q)
+        prod_xy = _s94_q_mul(px_q, py_q)
+        require(
+            lin_k == Q(0) and prod_xy[3] > k_floor == Q(99, 10000),
+            "Coherent perpendicular-axis commutator foil (Foil S94-A3a: lin_k == 0 vs prod_k > 99/10000) mismatch",
+        )
+
+    # 2. Exact 4D 81-Shift Linear Link Operator C_1 = S_1 - d_0 H_1 Gradient Restriction & 2-Step Decomposition
+    offsets81 = sorted(product((-1, 0, 1), repeat=4), key=lambda z: (sum(abs(a) for a in z), z))
+
+    def shift_pt(pt: tuple[int, int, int, int], dz: tuple[int, int, int, int] | list[int], shp: tuple[int, int, int, int]):
+        return tuple((pt[i] + dz[i]) % shp[i] for i in range(4))  # type: ignore[return-value]
+
+    def grad_f(h_f: dict[tuple[int, int, int, int], Q], shp: tuple[int, int, int, int]):
+        out_g: dict[tuple[int, int, int, int], tuple[Q, Q, Q, Q]] = {}
+        for pt in product(*(range(s_v) for s_v in shp)):
+            row_g: list[Q] = []
+            for mu in range(4):
+                eb = [0, 0, 0, 0]
+                eb[mu] = 1
+                row_g.append(h_f[shift_pt(pt, eb, shp)] - h_f[pt])
+            out_g[pt] = tuple(row_g)  # type: ignore[assignment]
+        return out_g
+
+    def restrict_ev(h_f: dict[tuple[int, int, int, int], Q], shp: tuple[int, int, int, int]):
+        c_shp = tuple(s_v // 2 for s_v in shp)
+        return {
+            cpt: h_f[tuple(2 * cpt[i] for i in range(4))]  # type: ignore[index]
+            for cpt in product(*(range(s_v) for s_v in c_shp))
+        }
+
+    def linear_81_op(w_f: dict[tuple[int, int, int, int], tuple[Q, Q, Q, Q]], shp: tuple[int, int, int, int]):
+        c_shp: tuple[int, int, int, int] = tuple(s_v // 2 for s_v in shp)  # type: ignore[assignment]
+        c_pts = list(product(*(range(s_v) for s_v in c_shp)))
+        s_out = {cpt: [Q(0), Q(0), Q(0), Q(0)] for cpt in c_pts}
+        h_out = {cpt: Q(0) for cpt in c_pts}
+        heads: dict[tuple[int, int, int, int], dict[tuple[int, int, int, int], Q]] = {
+            (0, 0, 0, 0): {cpt: Q(0) for cpt in c_pts}
+        }
+        s_l1_sum = Q(0)
+        h_max_len = Q(0)
+        for z_off in offsets81:
+            d_m = sum(abs(a) for a in z_off)
+            wt = Q(1, 1 << (4 + d_m))
+            s_l1_sum += Q(2) * wt
+            h_max_len += Q(d_m) * wt
+            if d_m > 0:
+                x_cur = {cpt: Q(0) for cpt in c_pts}
+                for ax_i in range(4):
+                    if z_off[ax_i] != 0:
+                        y_off: tuple[int, int, int, int] = tuple(
+                            z_off[a] - (z_off[ax_i] if a == ax_i else 0) for a in range(4)
+                        )  # type: ignore[assignment]
+                        z_rd = z_off if z_off[ax_i] < 0 else y_off
+                        for cpt in c_pts:
+                            fpt = shift_pt(tuple(2 * cpt[a] for a in range(4)), z_rd, shp)  # type: ignore[arg-type]
+                            x_cur[cpt] += (heads[y_off][cpt] + Q(z_off[ax_i]) * w_f[fpt][ax_i]) / Q(d_m)
+                heads[z_off] = x_cur
+            else:
+                x_cur = heads[z_off]
+            for cpt in c_pts:
+                h_out[cpt] += wt * x_cur[cpt]
+                base_f = shift_pt(tuple(2 * cpt[a] for a in range(4)), z_off, shp)  # type: ignore[arg-type]
+                for ax_i in range(4):
+                    eb = [0, 0, 0, 0]
+                    eb[ax_i] = 1
+                    nxt_f = shift_pt(base_f, eb, shp)
+                    s_out[cpt][ax_i] += wt * (w_f[base_f][ax_i] + w_f[nxt_f][ax_i])
+        require(s_l1_sum == Q(2) and h_max_len == Q(2), "81-shift S_1 row sum == 2 or mean connector length == 2 failed")
+        return {cpt: tuple(s_out[cpt]) for cpt in c_pts}, h_out  # type: ignore[return-value]
+
+    sh0: tuple[int, int, int, int] = tuple(int(v) for v in cfg["periodic_lattice_shape"])  # type: ignore[assignment]
+    sh1: tuple[int, int, int, int] = tuple(v // 2 for v in sh0)  # type: ignore[assignment]
+    sh2: tuple[int, int, int, int] = tuple(v // 2 for v in sh1)  # type: ignore[assignment]
+
+    h0_f = {
+        pt: Q((3 * pt[0] * pt[0] - 5 * pt[1] + 7 * pt[2] * pt[3] + 11 * pt[3] * pt[3] + 2) % 19 - 9, 7)
+        for pt in product(*(range(s_v) for s_v in sh0))
+    }
+    gh0 = grad_f(h0_f, sh0)
+    s_gh, h_gh = linear_81_op(gh0, sh0)
+    gh1_c = grad_f(h_gh, sh1)
+    c1_gh = {cpt: tuple(s_gh[cpt][i] - gh1_c[cpt][i] for i in range(4)) for cpt in s_gh}
+    require(c1_gh == grad_f(restrict_ev(h0_f, sh0), sh1), "Exact 4D 81-shift gradient restriction C_1(d_0 h) == d_0(R h) failed")
+
+    w0_f: dict[tuple[int, int, int, int], tuple[Q, Q, Q, Q]] = {
+        pt: tuple(Q(((pt[0] + 2 * pt[1] + 3 * pt[2] + 5 * pt[3] + 7 * mu) * (mu + 3)) % 23 - 11, 11) for mu in range(4))  # type: ignore[misc]
+        for pt in product(*(range(s_v) for s_v in sh0))
+    }
+    s1_w, h1_w = linear_81_op(w0_f, sh0)
+    gh1_w = grad_f(h1_w, sh1)
+    c1_w: dict[tuple[int, int, int, int], tuple[Q, Q, Q, Q]] = {
+        cpt: tuple(s1_w[cpt][i] - gh1_w[cpt][i] for i in range(4))  # type: ignore[misc]
+        for cpt in s1_w
+    }
+    s2_c1, h2_c1 = linear_81_op(c1_w, sh1)
+    gh2_c1 = grad_f(h2_c1, sh2)
+    c1_sq_direct = {cpt: tuple(s2_c1[cpt][i] - gh2_c1[cpt][i] for i in range(4)) for cpt in s2_c1}
+
+    s2_s1, h2_s1 = linear_81_op(s1_w, sh1)
+    rh1_w = restrict_ev(h1_w, sh1)
+    g_comb = grad_f({cpt: h2_s1[cpt] + rh1_w[cpt] for cpt in h2_s1}, sh2)
+    c1_sq_eq7 = {cpt: tuple(s2_s1[cpt][i] - g_comb[cpt][i] for i in range(4)) for cpt in s2_s1}
+    require(
+        c1_sq_direct == c1_sq_eq7 and any(g_comb[cpt][3] != Q(0) for cpt in g_comb),
+        "Exact 2-step 81-shift endpoint decomposition C_1^2 w == S_1^2 w - d_0(H_1 S_1 w + R H_1 w) failed",
+    )
+
+    # 3. Exact White-Noise Row l2-Attenuation d^2 * ||S_1^k||_(row,2)^2 <= 135/512 (k >= 1) vs l1 Growth 2^k
+    max_lvl = int(cfg["attenuation_max_level"])
+    asymp_lim = Q(cfg["innovation_l2_asymptotic_limit"])  # 22/135
+    k1_d2_val = Q(0)
+    prev_d2_val = None
+    for k_lvl in range(max_lvl + 1):
+        d_n = 1 << k_lvl
+        a_tent = {r_i: Q(d_n - abs(r_i), d_n * d_n) for r_i in range(1 - d_n, d_n)}
+        b_box: dict[int, Q] = {}
+        for r_i, v_a in a_tent.items():
+            for j_i in range(d_n):
+                b_box[r_i + j_i] = b_box.get(r_i + j_i, Q(0)) + v_a
+        fa = Q(2 * d_n * d_n + 1, 3 * (d_n ** 3))
+        fb = Q(11 * (d_n ** 4) + 5 * (d_n ** 2) + 4, 20 * (d_n ** 3))
+        require(
+            sum((v * v for v in a_tent.values()), Q(0)) == fa
+            and sum((v * v for v in b_box.values()), Q(0)) == fb,
+            "1D tent/box convolution exact rational l2 formula mismatch",
+        )
+        # Exact polynomial certificate 540*d^12 - d^2*(2d^2+1)^3*(11d^4+5d^2+4) == 452*d^12 - 172*d^10 - 158*d^8 - 89*d^6 - 29*d^4 - 4*d^2 >= 0
+        poly_lhs = 540 * (d_n ** 12) - (d_n ** 2) * ((2 * d_n * d_n + 1) ** 3) * (11 * (d_n ** 4) + 5 * (d_n ** 2) + 4)
+        poly_rhs = (
+            452 * (d_n ** 12)
+            - 172 * (d_n ** 10)
+            - 158 * (d_n ** 8)
+            - 89 * (d_n ** 6)
+            - 29 * (d_n ** 4)
+            - 4 * (d_n ** 2)
+        )
+        require(poly_lhs == poly_rhs >= 0, "Exact degree-12 polynomial l2-attenuation identity failed")
+        d2_l2 = Q(d_n * d_n) * (fa ** 3) * fb
+        row_l1 = (sum(a_tent.values(), Q(0)) ** 3) * sum(b_box.values(), Q(0))
+        require(row_l1 == Q(d_n) and asymp_lim < d2_l2 <= Q(1), "Row l1 growth == 2^k or d^2*l2_sq bracket failed")
+        if prev_d2_val is not None:
+            require(d2_l2 < prev_d2_val, "d^2 * ||S_1^k||_(row,2)^2 strict monotone decrease failed")
+        prev_d2_val = d2_l2
+        if k_lvl == 1:
+            k1_d2_val = d2_l2
+
+    require(
+        k1_d2_val == target_l2_d2_cap == Q(135, 512) and asymp_lim == Q(22, 135),
+        "81-shift white-noise innovation row l2-attenuation cap (d^2 * ||S_1||_2^2 == 135/512, limit 22/135) mismatch",
+    )
+
+    print(
+        "[cell3-binary-runs-and-innovation-norms] comm_foil=3/3 c1_sq_512=exact "
+        "d2_l2_k1=135/512 asymp=22/135 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -14681,6 +15450,9 @@ def main() -> int:
             "cell2-adaptive-forest-and-spin2-strip",
             "cell2-hellinger-mw-and-conjugacy",
             "cell3-schur-entropy-and-gronwall",
+            "cell2-endpoint-phase-and-buffered-flux",
+            "cell3-cube-bianchi-and-quarter-window",
+            "cell3-binary-runs-and-innovation-norms",
         ),
         default="all",
     )
@@ -14763,6 +15535,9 @@ def main() -> int:
     parser.add_argument("--triangle-price-sum-override", default=None)
     parser.add_argument("--mw-plane-defect-override", default=None)
     parser.add_argument("--open-cube-l1-laplacian-det-override", default=None)
+    parser.add_argument("--dispersed-vs-abrupt-load-gain-override", default=None)
+    parser.add_argument("--quarter-power-gap-exponent-override", default=None)
+    parser.add_argument("--innovation-l2-d2-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -15143,6 +15918,21 @@ def main() -> int:
         verify_cell3_schur_entropy_and_gronwall(
             data,
             open_cube_l1_laplacian_det_override=args.open_cube_l1_laplacian_det_override,
+        )
+    if args.claim in ("all", "cell2-endpoint-phase-and-buffered-flux"):
+        verify_cell2_endpoint_phase_and_buffered_flux(
+            data,
+            dispersed_vs_abrupt_load_gain_override=args.dispersed_vs_abrupt_load_gain_override,
+        )
+    if args.claim in ("all", "cell3-cube-bianchi-and-quarter-window"):
+        verify_cell3_cube_bianchi_and_quarter_window(
+            data,
+            quarter_power_gap_exponent_override=args.quarter_power_gap_exponent_override,
+        )
+    if args.claim in ("all", "cell3-binary-runs-and-innovation-norms"):
+        verify_cell3_binary_runs_and_innovation_norms(
+            data,
+            innovation_l2_d2_cap_override=args.innovation_l2_d2_cap_override,
         )
     return 0
 

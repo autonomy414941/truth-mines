@@ -780,3 +780,40 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    refute pure-noise gap blow-up), and certifying across `N in {32, 64, 128, 256}` steps (`b = 8`) the one-sided
    signed-prefix discrete Gronwall two-copy non-collapse bound `Y_{N-b} / B_b < 11/10` under linearly diverging
    `sum |e_{j,N}|` (`max_k sum_{j<k} e_{j,N} == 3/2`) vs consistent-sign `+2/Y_j` divergence (`Foil S93-A3c`).
+78. **`su2-cell2-endpoint-phase-compensation-directed-buffered-transfer-and-dispersed-turn-flux`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 2` verifying over unit-normalized quaternion frames
+   (`|a| = 5/13, |b| = 4/5, s = 4/13`) the exact endpoint phase-compensation identity `<A, B> = (s/2)*[(1-s)^2*(|f|^2 +
+   |g|^2) - (1+s^2)*|f - g_al|^2]` and projector bound `1 - s <= (1/2)*(||P_x - P_y||^2 + ||P_t - P_w||^2)` paired with
+   uncompensated frame mismatch `<A_f, B_f> = s*(1-s)^2 = 324/2197 > 0` and reversed-line sign cancellation `<A, B> =
+   -4*|f|^2 == -4` vs `|<f, -f>|^2 == 1` (`Foil S94-A1a`), certifying across `(L, m) in {(8, 1), (10, 2), (12, 2)}` on
+   an exact `4 x 4` rational positive-transfer parity model directed slab log-convexity `C(s)^2 <= C(s-1)*C(s+1)`,
+   parity-split midpoint bounds `C_-(L/2)^2 <= q_L`, `(C_-^*(L/2))^2 <= q_L`, `C(s_0)^4 <= 16*q_L`, and `C(s_0) <=
+   2*q_L^{s_0/L}` despite strict time-reversal asymmetry `max_s |C(s) - C(R-s)| > 1/100` (`Foil S94-A1b`) plus
+   even-power signed-spectrum tangent validity vs odd-power failure `E[X] = 89/100 > 0, E[X^3] = -901/100 < 0` (`Foil
+   S94-A1c`), and certifying exact marginal edge-count conservation and dyadic dispersed-turn vs abrupt-connector
+   (`A_k^{abrupt} = (r-1)*(2r-1)/(3r)`) squared vertical edge-load gains (`int(A_k^{abrupt} // A_k^{disp}) == 3, 9, 17`
+   across `(N, r) in {(16, 32), (64, 128), (128, 256)}`, giving `> 17x` squared-load reduction at `N = 128`).
+79. **`su2-cell3-nonabelian-cube-6word-bianchi-cancellation-open-word-odd-gram-and-quarter-power-window`**:
+   Zero-assert rational certificate for `Cell 3` verifying over `12` distinct Cayley-parameterized rational `SU(2)(Q)`
+   links on the `3`-cube boundary the exact non-Abelian `6`-word cyclic Bianchi identity `sum_{cyc} [U_i(x)*P_{jk}(x+e_i)
+   - P_{jk}(x)*U_i(x+e_j+e_k)] == (0, 0, 0, 0)` and plaquette commutator factorization `P_{jk} == (U_{jk}-1)*U_k*U_j`,
+   exposing `Foil S94-A2a` (bare Abelian `|d_2 F|^2 / eps^4 > 1/10` fails to vanish beyond `O(eps^2)`, whereas adding
+   the cross-product bilinear connection term `d_2 F + B(a, F)` satisfies `60 < |d_2 F + B|^2 / eps^6 < 80` across all
+   `eps in {1/4, 1/16, 1/64, 1/256}` and cuts `|d_2 F + B|^2 / |d_2 F|^2` down to `< 1/100` at `eps = 1/256`), certifying the exact two-sided
+   differential Gram identity `K^{-1} L_{k,X} L_{k,Y} K` for odd orders `k in {1, 3, 5}` (`alpha = 0` strictly negative,
+   `alpha = 1` strictly positive) vs even-order sign reversal `k in {2, 4}` (`Foil S94-A2b`) and unprojected transfer
+   trace second-difference convexity `lambda_i^{L-l-2}*lambda_j^l*(lambda_i - lambda_j)^2 > 0`, and certifying exact
+   exponent algebra for the quarter-power mesoscopic transfer-gap window (`r = 1/4 > 1/6 > 1/7`, spatial period
+   exponent `5/16`, cutoff difference `12 - 10*(5/4) = -1/2 < 0`, shell decay `2a - 12 <= -4 < 0`).
+80. **`su2-cell3-binary-run-splitting-vs-coherent-commutator-foil-exact-81shift-gradient-restriction-and-row-l2-attenuation`**:
+   Zero-assert rational certificate for `Cell 3` verifying over `S^3(Q)` the exact two-quaternion binary run-splitting
+   identity `||Im(xy) - Im x - Im y||^2 + (Re((x-1)(y-1)))^2 == ||x-1||^2 * ||y-1||^2` paired with the coherent
+   perpendicular-axis commutator foil `u_x(n)^n * u_y(n)^n` across `n in {4, 8, 16}` (`lin_k == 0` vs `prod_k >
+   99/10000`, `Foil S94-A3a`), certifying bit-for-bit on the periodic `4 x 4 x 4 x 8 -> 2 x 2 x 2 x 4 -> 1 x 1 x 1 x 2`
+   `4D` lattice (`512` fine sites) the `81`-shift `{-1, 0, 1}^4` linear link operator `C_1 = S_1 - d_0 H_1` (`||S_1|| ==
+   2`, mean connector length `2`), exact gradient restriction `C_1(d_0 h) == d_0(R h)`, and exact `2`-step endpoint
+   decomposition `C_1^2 w == S_1^2 w - d_0(H_1 S_1 w + R H_1 w)`, and proving across `k = 0..6` (`d = 2^k`) via exact
+   `1D` tent/box `l_2` sums `(2d^2+1)/(3d^3)` and `(11d^4+5d^2+4)/(20d^3)` and the degree-`12` polynomial identity
+   `540 d^{12} - d^2*(2d^2+1)^3*(11d^4+5d^2+4) == 452 d^{12} - 172 d^{10} - 158 d^8 - 89 d^6 - 29 d^4 - 4 d^2 >= 0`
+   strict monotone white-noise row `l_2`-attenuation `d^2 * ||S_1^k||_{row,2}^2 <= 135/512` (`k >= 1`, asymptotic limit
+   `22/135`) vs row `l_1` growth `2^k`.
