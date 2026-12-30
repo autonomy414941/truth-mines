@@ -1,0 +1,855 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Smooth affine hypersurfaces, suspension and sparse cubic tests for geometric coniveau},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Geometric coniveau on affine hypersurfaces}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\GW}{\operatorname{Gr}^W}
+\newcommand{\GN}{\operatorname{Gr}_N}
+\newcommand{\BM}[1]{H^{\mathrm{BM}}_{#1}}
+\newcommand{\sG}{\mathcal G}
+\newcommand{\sB}{\mathcal B}
+\newcommand{\sLh}{\mathcal L}
+\newcommand{\sP}{\mathcal P}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\sQ}{\mathcal Q}
+\newcommand{\sX}{\mathcal X}
+\newcommand{\sS}{\mathcal S}
+\newcommand{\ga}{\mathfrak c}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Smooth affine hypersurfaces, suspension\\[4pt]and sparse cubic tests for geometric coniveau}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+On a smooth affine hypersurface, passing from $f=0$ to
+$uv=f$ raises geometric coniveau by exactly one on reduced
+cohomology, with the usual degree shift and Tate twist.
+We use this to realize the birational quotient of the
+cohomology of any smooth projective variety, in all
+positive degrees at once, on a smooth rational affine
+cubic. The only variable coefficients needed in the
+cubic are linear, and each variable occurs in at most
+three monomials. This gives equivalent forms of
+Grothendieck's generalized Hodge conjecture using the
+lowest weight in top degree. One criterion uses only
+Hodge types and divisibility of polynomials. We also
+obtain optimal ambient dimensions for realizing simple
+types in the weight and coniveau filtrations on affine
+varieties.
+\end{abstract}
+
+\section{Results}
+
+Let $X$ be a smooth connected projective $d$-fold over
+$\C$, $d>0$. Cohomology has rational coefficients. On a
+smooth variety $Y$ write $N^cH^j(Y)$ for the subspace of
+classes supported in codimension at least $c$, using all
+closed algebraic subsets. This is a mixed Hodge substructure
+by restriction and finite dimensionality. For a polarizable
+pure structure $V$, $M^cV$ is the largest rational Hodge
+substructure on which both Hodge indices are at least $c$.
+Grothendieck's corrected conjecture $\GHC$ is equality
+$M^c=N^c$ on every smooth projective variety
+\cite{Gro,Voisin}. Put
+\[
+   \bar H^m(X)=H^m(X)/N^1H^m(X),\qquad
+   \mathcal D^m(X)=M^1H^m(X)/N^1H^m(X).
+\]
+The second quotient makes sense by resolution of supports.
+On a smooth open variety, $W_j H^j$ denotes the lowest
+weight, which is pure, possibly zero.
+
+We use cubic polynomials in three groups of variables,
+of degree at most one in each group. Every variable is
+allowed to occur in at most three monomials. All coefficients
+of terms of degree two or three belong to $\{1,-1\}$.
+The polynomials have no constant term. Call these the
+cubics of the specified form.
+
+\begin{thm}\label{t:one}
+For every sufficiently large $a$ there is one smooth
+rational affine hypersurface $S$ of dimension $d+2a$,
+defined by a cubic of the specified form, with
+\begin{equation}\label{e:one}
+ W_{m+2a} H^{m+2a}(S)=\bar H^m(X)(-a)
+                       \qquad(m>0).
+\end{equation}
+Here equality denotes a Hodge isomorphism. The entire
+positive degree cohomology has step at least $a$, but
+each lowest weight has zero intersection with $N^{a+1}$.
+The remaining positive degree lowest weights vanish.
+In particular
+\begin{equation}\label{e:detect}
+ M^{a+1}W_{m+2a}H^{m+2a}(S)=\mathcal D^m(X)(-a).
+\end{equation}
+One can take $S$ factorial and $2a$-connected
+in the classical topology.
+Without the cubic requirement one can take any $a\ge1$.
+\end{thm}
+
+In particular, $\GHC$ is equivalent to
+\begin{equation}\label{e:test}
+ M^{a+1} W_j H^j(S)\ \subseteq\ N^{a+1}H^j(S)
+\end{equation}
+for every smooth rational affine hypersurface defined by
+a cubic of the specified form of dimension $j=d+2a$,
+$d\ge3$, $a\ge2$, even if required to be $2a$-connected
+and factorial. For any preassigned function $b(d)$ one
+may impose $a\ge b(d)$ as well. We prove this and a
+variant using only Hodge conditions in Section~\ref{s:test}.
+For the rational Hodge conjecture there is a corresponding
+test with $d$ even, replacing the left side by the Tate
+classes and keeping the right side unchanged.
+
+The proof uses two constructions. The first is exact for
+the ordinary support filtration, including on mixed weights.
+The second is a cofinal family of opens
+directed by divisibility. It can be indexed by
+nonzero polynomials in $d$ variables, without any need to
+specify supporting subvarieties. We use neither a Hodge
+conjecture on open varieties nor a comparison with a
+filtration using only smooth supporting varieties.
+
+A different cubic realization in \cite{Tri} uses the
+fiber of a homogeneous trilinear form at one, in a degree
+generally below the dimension and at weights above degree.
+Here only the lowest weight is used for the conjectural
+tests. In fact the lowest weight in every positive degree
+of any smooth open variety satisfies the corresponding
+support equality if $\GHC$ holds.
+
+\section{Strict suspension}\label{s:susp}
+
+For a nonconstant polynomial $f$ in $b$ variables
+put $D=\{f=0\}\subset\A^b$ and
+\[
+ S_a(f)=\left\{f(x)+\sum_{\nu=1}^a u_\nu v_\nu=0\right\}
+                          \subset\A^{b+2a}.
+\]
+We suppose $D$ smooth as a scheme and allow several
+components. Use reduced cohomology, with degree zero
+the quotient by the constant class. On positive steps
+in reduced degree zero use the zero subspace.
+
+\begin{thm}\label{t:shift}
+$S_a(f)$ is smooth, and for $a\ge1$ it is rational and
+simply connected. It is factorial if $a\ge2$ or if
+$a\ge1$ and $f$ is irreducible. All positive degree
+cohomology is given by natural isomorphisms
+\begin{align}
+ H^{m+2a}(S_a(f))&=\widetilde H^m(D)(-a)
+                                      &&(a\ge1,\ m\ge0),\label{e:shift}\\
+ N^{a+c}H^{m+2a}(S_a(f))&=N^c\widetilde H^m(D)(-a)
+                                      &&(c\ge0).\label{e:strict}
+\end{align}
+In particular the groups in degrees $1,\ldots,2a-1$ vanish.
+If $D$ is connected then $S_a(f)$ is $2a$-connected.
+\end{thm}
+
+\begin{proof}
+It suffices to consider $a=1$. Write $S=S_1(f)$,
+$L=\{u=0\}=D\times\A^1$ and
+$O=S\setminus L=\A^b\times\Gm$. The Jacobian criterion
+gives smoothness. The polynomial is primitive and linear
+in $v$, so $S$ is irreducible, and the chart $O$ gives
+rationality. If $f$ is irreducible, $u$ is prime in
+the coordinate ring, a factorial ring after inverting
+$u$. Thus the divisor class group is generated by a
+principal prime. For $a\ge2$ the previous suspension
+has irreducible equation, which proves the factoriality
+claim by iteration. Every loop can be moved off $L$ by
+transversality. A generator on $O$ bounds a disc in $S$,
+by fixing $x\in D$, $v=0$ and varying $u$.
+
+The Gysin sequence for $L$ gives
+\begin{equation}\label{e:gysin}
+ H^m(D)(-1)\ \longrightarrow\ H^{m+2}(S)
+\end{equation}
+by pullback and Gysin, an isomorphism for $m>0$.
+In degree one on $O$ the normalized logarithm of $u$
+has residue one on every component of $L$, which gives
+the reduced quotient for $m=0$ and $H^1(S)=0$.
+These are mixed Hodge maps. The topological shift is
+classical, see \cite[Proposition 4.1]{KZ} and
+\cite[Proposition 3.3]{Ramos}. Indeed the same argument
+in integral homology using Thom isomorphism identifies
+$\widetilde H_i(S,\Z)$ with $\widetilde H_{i-2}(D,\Z)$.
+In degree two take the kernel of the sum of the meridian
+maps to $H_1(O,\Z)=\Z$. Thus for connected $D$, iteration
+and the Hurewicz theorem give the claimed connectivity.
+Our point is the exact
+shift for arbitrary closed supports.
+
+A support of codimension $c$ on $D$ gives one of
+codimension $c+1$ on $S$ by the same maps. This also
+handles $c=0$. For the converse take $c\ge1$ and a class
+supported in $T\subset S$ of dimension at most $b-c$.
+By duality with supports it is the image of a class on
+$T$ in Borel--Moore homology. We show that it comes
+from a subset of $L$ of dimension at most $b-c$.
+
+Write $T^*=T\cap O$. In $O$ form a cylinder $C$ over
+the image of $T^*$ under projection along a general
+fixed line in $\A^b$, retaining the $\Gm$ coordinate.
+The projection is finite on $T^*$. Indeed take its
+closure in $\PP^b\times\PP^1$. The part over the
+hyperplane at infinity of $\PP^b$ has dimension at
+most $b-c-1\le b-2$. A direction outside its image
+in that hyperplane gives a proper map to the projected
+affine space times $\Gm$, by projective projection and
+base change. Its fibers are finite, since the closure
+of a whole line would meet the center of projection.
+
+Consequently $\dim C\le b-c+1$. The inclusion
+$T^*\to C$ factors as the zero section of
+$T^*\times\A^1$ followed by translation along the chosen
+direction, a finite map by base change of the finite
+projection and a translation in the line coordinate.
+The first map kills Borel--Moore homology by K\"unneth,
+since $\BM{0}(\A^1)=0$. Push the lift on $T$ to
+$T\cup\overline C$ in $S$. Its restriction off $L$
+is zero there, hence it lifts from
+\[
+                  L\cap(T\cup\overline C)
+\]
+by localization. When $T^*$ is empty take $C$ empty.
+Each component of $\overline C$ meets $L$ in strictly
+smaller dimension, giving the asserted bound.
+
+Thus the preimage in \eqref{e:gysin} is supported in
+codimension at least $c$ on $L$, by injectivity for
+$m>0$. Restricting to a general constant section of the
+line over $D$ gives the same bound on $D$, since the
+intersection is proper or empty. For $m=0$ a lift on
+$L$ in degree zero supported on a proper subset of
+each component is zero. This proves \eqref{e:strict}.
+\end{proof}
+
+The isomorphism commutes with substitutions
+$f'=f\circ p$ for a polynomial map $p$ when both
+zero schemes are smooth hypersurfaces. On suspensions
+use $p$ on the base variables and the identity on the
+pairs. Indeed the squares at each application of
+\eqref{e:gysin} are transverse, since $u$ is unchanged
+and a smooth divisor coordinate in source and target.
+This also treats the reduced quotient.
+
+For comparison, the complement $U=\A^b\setminus D$
+has for $j\ge1$
+\begin{equation}\label{e:compl}
+ N^cH^j(U)=N^c H^{j-1}(D)(-1).
+\end{equation}
+Localization gives the formula for $c=0$. The closure
+of any support in $U$ meets $D$ in at least the same
+codimension relative to $D$, giving one inclusion.
+For the other, project a support in $D$ finitely along
+a general direction in $\A^b$, as above without the
+$\Gm$ factor. The cylinder thus obtained has codimension
+at least $c$ and kills the corresponding Borel--Moore
+class. Localization on this cylinder gives the desired
+lift on $U$. This is the smooth case of the boundary
+formula in \cite{Tri,Types}.
+
+\section{Equations for small opens}
+
+Let $K$ be a complex function field of transcendence
+degree $d>0$, finitely generated over $\C$. Choose a
+transcendence basis $x=(x_1,\ldots,x_d)$ and a nonzero
+primitive element $z$ integral over $\C[x]$. This is
+possible by separability and clearing denominators.
+Use the monic minimal polynomial
+\begin{equation}\label{e:p}
+    P(x,z)=z^h+p_1(x)z^{h-1}+\cdots+p_h(x),
+                             \qquad p_h\ne0 .
+\end{equation}
+Take $\Delta=p_h\operatorname{disc}_z(P)\ne0$, using
+discriminant one in degree one. For each nonzero
+polynomial $g\in\C[x]$ divisible by $\Delta$, form
+\begin{equation}\label{e:rec}
+       f_g(x,t)=1+\sum_{\nu=1}^h p_\nu(x) g(x)^\nu t^\nu,
+                  \qquad D_g=\{f_g=0\}\subset\A^{d+1}.
+\end{equation}
+
+\begin{lem}\label{l:cofinal}
+$D_g$ is smooth irreducible and identifies with the
+part of $P=0$ where $g\ne0$. The system of these
+hypersurfaces is cofinal among open models of $K$.
+For $g'=gq$ the transition $D_{g'}\to D_g$ is
+$(x,t)\mapsto(x,q(x)t)$.
+\end{lem}
+\begin{proof}
+On $D_g$, $gt$ is a unit by the equation. Set $z=1/(gt)$.
+Conversely on $P=0$ with $g\ne0$ the element $z$ is
+invertible since $p_h$ is. This gives inverse regular
+maps. Over $g\ne0$ the monic presentation is finite
+\'etale by the discriminant, proving smoothness. The
+equations define isomorphic schemes, so $f_g$ is
+irreducible. For any model of the field take an open
+common with $P=0$. Its complement there is a proper
+closed subset. The image under the finite projection
+to $\A^d$ is closed of dimension less than $d$. Multiply
+$\Delta$ by a nonzero polynomial vanishing on that image.
+The resulting $D_g$ lies in the given open. Divisibility
+gives the transition as claimed.
+\end{proof}
+
+\begin{prop}\label{p:bir}
+Suppose $X$ is a smooth projective model of $K$. For
+some $g_0$ divisible by $\Delta$ and \emph{all} nonzero
+multiples $g$ of $g_0$,
+\begin{align}
+  W_mH^m(D_g)&=\bar H^m(X),\label{e:lowest}\\
+  W_mH^m(D_g)\cap N^1H^m(D_g)&=0\label{e:clear}
+\end{align}
+in every degree. These identifications are compatible
+with the transitions. Without the choice of $g_0$ the
+direct limit of the left side of \eqref{e:lowest} has
+the same value.
+\end{prop}
+
+\begin{proof}
+First choose $g$ placing $D_g$ in $X$ as an open.
+The lowest weight is the image of $H^m(X)$, by
+localization, duality and the weight bound on the
+boundary \cite{DelII,Del}. The kernel lies in $N^1$.
+In each degree choose one proper closed subset supporting
+the full subspace $N^1H^m(X)$, by finite dimensionality.
+Use Lemma~\ref{l:cofinal} for the complement of their
+finite union, taking a multiple of the preceding $g$.
+This gives $g_0$. The kernels on $X$ are now exactly
+$N^1$ and remain so on all further nonempty opens inside
+$D_{g_0}$. In particular any lowest weight class killed
+by shrinking must be zero, giving \eqref{e:clear}.
+\end{proof}
+
+\section{Reduction to a sparse cubic}\label{s:cubic}
+
+We give the polynomial changes explicitly. Start with a
+nonconstant polynomial $f$ in variables $w$, each placed
+in a first group. Use a list of gates $y_1,\ldots,y_a$,
+with desired values
+\[
+          y_i=P_i(w,y_1,\ldots,y_{i-1}).
+\]
+Each gate is a scalar constant, a copy of a variable,
+a sum of two distinct variables, or a product of two
+distinct variables. Subtraction can use multiplication
+by a constant gate. A copy may have either color, where
+the colors are the first two groups. Require different
+colors on the two inputs of each product. A final
+variable $y_o$ is the output $f$. Require that each
+input variable or gate value be used at most twice,
+counting the output as one use.
+
+Such a list always exists. Start from an arithmetic
+expression and insert binary trees of copies to bound
+the number of uses. At each two-input gate take distinct
+copies if necessary, and at each product insert copies
+of the required colors. Each inserted copy replaces
+one use of its argument. One can arrange a product even
+for linear $f$, by multiplying the output by a copy of
+one. Further dummy copies allow every larger number
+of gates, for instance by appending an output copy
+repeatedly.
+
+Place new variables $z_i$ in the third group and use
+\begin{equation}\label{e:cubic}
+                F(w,y,z)=y_o+\sum_{i=1}^a
+                                  z_i(y_i-P_i).
+\end{equation}
+This is a cubic of the specified form. Indeed $y_i$
+occurs once as target and at most twice in later gates
+or the output. An input occurs at most twice and each
+$z_i$ at most three times. Constants contribute only
+linear terms.
+
+\begin{lem}\label{l:cubic}
+A polynomial automorphism takes \eqref{e:cubic} to
+$f(w)+\sum u_i v_i$.
+\end{lem}
+\begin{proof}
+Change $y_i$ to $u_i=y_i-P_i$ in order. These triangular
+coordinates have a polynomial inverse, by evaluating
+$y_i=u_i+P_i$ successively. In them, $y_o$ has constant
+coefficient $f(w)$ in the $u$ variables. Hence
+$y_o=f(w)+\sum_i u_i Q_i(w,u)$ with polynomial $Q_i$.
+Put $v_i=z_i+Q_i$, a polynomial translation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:one}]
+Apply Proposition~\ref{p:bir} and
+Theorem~\ref{t:shift} to $f_g$ with $g$ a multiple
+of $g_0$. At $m=0$ reduced cohomology vanishes since
+$D_g$ is connected. At $m>0$ the isomorphisms preserve
+lowest weight with the indicated twists and give
+\eqref{e:one}. By \eqref{e:clear} and
+\eqref{e:strict}, the next step meets this weight in
+zero. Semisimplicity gives
+$M^1\bar H^m(X)=\mathcal D^m(X)$, proving
+\eqref{e:detect}. Finally take the cubic model
+\eqref{e:cubic} for each sufficiently large $a$.
+Polynomial automorphisms preserve all the filtrations.
+\end{proof}
+
+\section{Equivalent tests}\label{s:test}
+
+We recall the reductions used in both directions. For
+a smooth $l$-fold $U$ and smooth projective
+compactification $B$,
+\begin{equation}\label{e:low}
+             W_j N^c H^j(U)=
+                          \im\{N^c H^j(B)\to H^j(U)\}.
+\end{equation}
+Indeed on a closed support take a lift in
+$\BM{2l-j}$ in the lowest weight $j-2l$, with twist
+$-l$ understood for duality. This is possible by
+strictness. On the closure of the support in $B$,
+localization supplies a lift, since degree $2l-j-1$
+homology of the boundary has weights at least $j-2l+1$.
+The reverse inclusion follows by restriction. Thus
+$\GHC$ implies \eqref{e:test} on every such open, by
+semisimplicity applied to the lowest weight quotient.
+The rational Hodge conjecture implies the Tate version,
+by lifting the Tate classes to $B$.
+
+We recall why it suffices to prove $M^1\subseteq N^1$
+in middle degree $d$ for all $d\ge3$. Above the middle
+this follows from hard Lefschetz, in degree two from
+Lefschetz $(1,1)$ and below two it is vacuous. Below
+the middle cut to dimension equal to the degree. For
+a very general linear section the restriction is injective
+and strict for $N^1$ by \cite{Strict}. Here is the
+strictness argument. Spread resolutions of supporting
+subsets of the section over a smooth dominant base of
+ordered hyperplanes. Their Gysin image contains the
+restricted flat class on that base, since it contains
+it in one fiber. After passage to a multisection finite
+\'etale over a parameter open, lift it as an invariant
+class using a flat polarization, and then from the total
+spaces using global invariant cycles. One can compactify
+the sources smoothly with a map to the full incidence
+space. Push the lifts there and divide by the degree
+of the multisection. The result has step one by dimension
+and restricts on a general fiber to the input restriction.
+The incidence is an iterated projective bundle, and
+integration after successive subtractions shows that the
+constant coefficient still has step one. All other terms
+restrict to zero on the section since the powers come
+from parameter spaces. Injectivity by weak Lefschetz
+identifies the constant coefficient with the original
+class. For the spread, choose the parameter generic
+over a countable field of definition and spread the
+finitely many supporting maps together. This is the
+use of very general restriction in the argument.
+
+Once step one holds in all degrees, cover $N^1H^m$ by
+a finite sum of Gysin images from smooth projective
+resolutions of supports of codimension $e\ge1$
+\cite[Corollary 8.2.8]{Del}. Split by polarizability.
+For $c\ge1$ this lifts $M^c$ to a sum of $M^{c-e}$
+in degrees $m-2e$ before twisting. Induct on $m$ and
+push supports forward. For the Tate version, if all
+positive-degree Tate classes have step one then the
+same splitting lifts them to Tate classes in smaller
+degrees. Induction and proper pushforward give the
+rational Hodge conjecture. The initial restriction
+argument applies to Tate classes too.
+
+Consequently if \eqref{e:test} holds in the indicated
+cubic family, apply Theorem~\ref{t:one} at $m=d$.
+The right side meets lowest weight in zero. Thus
+$\mathcal D^d(X)=0$, proving the converse and likewise
+its Tate version. This proves the equivalences stated
+after Theorem~\ref{t:one}.
+
+\subsection{A test involving no coniveau groups}
+
+Fix any $a\ge1$. For a monic irreducible polynomial
+\eqref{e:p} in $d+1$ variables as above, define
+\[
+       L_{P,g}=W_{d+2a}H^{d+2a}(S_a(f_g))(a)
+\]
+for every nonzero multiple $g$ of $\Delta$. These structures are pure
+of weight $d$. For $g'=qg$ use substitution
+$t\mapsto qt$ and the identity on all other coordinates
+to define the pullback $L_{P,g}\to L_{P,g'}$.
+It is surjective since it comes by
+Theorem~\ref{t:shift} from restriction of lowest weight
+to a smaller open. To see the latter surjectivity,
+use the same smooth projective compactification of
+the larger open for both.
+
+\begin{cor}\label{c:poly}
+$\GHC$ is equivalent to the following statement.
+For every $d\ge3$ and every $P$ as in \eqref{e:p}
+there exists a nonzero multiple $g$ of $\Delta$
+such that
+\begin{equation}\label{e:vanish}
+                 M^1 L_{P,g}=0 .
+\end{equation}
+Equivalently every nonzero rational sub-Hodge structure
+there has a nonzero $(d,0)$ component. For the rational
+Hodge conjecture take even $d\ge4$ and require absence
+of rational classes of type $(d/2,d/2)$.
+\end{cor}
+
+\begin{proof}
+The direct limit of $L_{P,g}$ is $\bar H^d(X)$
+for any smooth projective model of the field, by
+Proposition~\ref{p:bir}. This value is attained on all
+multiples of some $g_0$. Hence the direct limit of
+$M^1 L_{P,g}$ is $\mathcal D^d(X)$, with the same
+stabilization. If \eqref{e:vanish} holds at one $g$
+it holds at each multiple by semisimplicity. All
+$d$-folds admit a presentation of the indicated kind.
+Now use the preceding reductions.
+\end{proof}
+
+Thus the condition can be stated using only affine
+hypersurfaces and pure Hodge structures. It still
+quantifies over \emph{all} input polynomials and
+allows the multiple $g$ to depend on the input. The
+argument supplies neither an effective degree bound
+on $g$ nor a proof of the universal vanishing.
+
+The supports that would detect a defect can also be
+measured before stabilization. If $D_g\subset X$ is
+an open and $K_g=\ker(H^d(X)\to H^d(D_g))$, then
+\begin{align*}
+  K_g&\subseteq N^1H^d(X),\qquad j=d+2a,\\
+  M^1 L_{P,g}&=M^1H^d(X)/K_g,\\
+  W_j N^{a+1}H^j(S_a(f_g))(a)&=N^1H^d(X)/K_g.
+\end{align*}
+These follow from \eqref{e:low} and
+Theorem~\ref{t:shift}. In particular the quotient
+of the two tested spaces in \eqref{e:test} on lowest
+weight, after twisting, already computes
+$\mathcal D^d(X)$ on each of those opens.
+For any $g$ one may take $X$ to be a smooth
+compactification of $D_g$, since the quotient
+$\bar H^d(X)$ is canonically the lowest weight at
+the generic point.
+
+\section{Optimal dimensions for realizing simple types}
+
+The same method applies at higher weights. Let
+$\sG_m$ be the isomorphism classes of simple Hodge
+structures in $H^m$ of smooth projective varieties and
+$\sB_m$ those in $\bar H^m$ there. Both consist of
+$\Q(0)$ at $m=0$. Put $j=m+r+2a>0$ with $m,r,a\ge0$
+and define the normalized structure
+\[
+      C(U)=\left(\GW_{j+r}
+                  \frac{N^aH^j(U)}{N^{a+1}H^j(U)}\right)(a+r).
+\]
+The following strengthens the realization statement
+of \cite[Theorem 1.1]{Types}.
+
+\begin{thm}\label{t:optimal}
+Every finite sum of simple types from the indicated set
+embeds in $C(U)$ on a \emph{single} smooth irreducible
+affine hypersurface $U$ of dimension $j$ satisfying the
+condition in the first column.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Condition & $r=0$ & $r=1$ & $r\ge2$\\
+\midrule
+None & $\sB_m$ & $\sG_m$ & $\sG_m$\\
+Rational, $a=0$ & $\varnothing$ & $\sB_m$ & $\sG_m$\\
+Rational, $a\ge1$ & $\sB_m$ & $\sG_m$ & $\sG_m$\\
+$U=\{zf=1\}$, smooth irreducible $\{f=0\}\subset\A^j$
+ & $\varnothing$ & $\sB_m$ & $\sG_m$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only in the last row at $j=r=1$ is multiplicity limited
+to one. The sets are exact, and for any nonzero prescribed
+sum the dimension is minimal among all smooth affine
+varieties.
+\end{thm}
+
+\begin{proof}
+The upper inclusions hold in the larger families of
+\cite[Theorem 1.1]{Types}. Recall that resolution of
+supports and the homology weight bound give $\sG_m$,
+and at lowest weight \eqref{e:low} gives $\sB_m$ on
+passing to the quotient by the next step. In the
+rational case at $a=0$ one passes to the generic point,
+where positive degree lowest weights vanish. Its first
+weight above degree is the sum of the lowest weights at
+generic points of affine prime divisors, with twist $-1$,
+by \cite{Fields}. In the last row \eqref{e:compl}
+reduces the first weight above degree to lowest weight
+on the missing hypersurface. In particular $r=0$
+there gives zero.
+
+For the lower bounds use the following input from
+\cite[Proposition 4.2]{Types}. In degree $k=m+r>0$,
+any prescribed sum $V$ from $\sG_m$ for $r\ge1$, or
+$\sB_m$ for $r=0$, occurs with twist $-r$ in weight
+$k+r$ at the generic point of a $k$-fold. For $r=0$
+one uses products and strict very general restriction
+to middle dimension. For $r=1$, $m>0$, one uses
+primitive classes in dimension $m$ multiplied by the
+difference of the point classes on two projective
+lines. On a very general high section of this product
+the primitive ambient classes of step one are recovered
+from homologically trivial combinations on proper
+supports by \cite{Sharp}, using \cite{Nori}.
+Localization places the source in the first weight
+above degree at the generic point. The case $m=0$
+uses a punctured line, and higher $r$ follow by
+adjoining variables and cupping with logarithmic classes.
+
+This field realization descends to a finite-dimensional
+weight graded piece on some smooth open with the map
+on the chosen sum to the field injective. Indeed lift
+finitely many generators and split on the pure graded
+piece. By Lemma~\ref{l:cofinal} one can shrink to a
+smooth irreducible affine hypersurface of dimension $k$.
+The chosen sum remains independent modulo $N^1$ since
+any support in positive codimension disappears on
+passing to the field. This proves the first row for
+$a=0$. For $a\ge1$ use Theorem~\ref{t:shift} on that
+hypersurface, now with rational result. At $k=0$ start
+with sufficiently many distinct points in $\A^1$ and
+use reduced degree zero instead. This proves the first
+and third rows.
+
+For the last row let $k\ge2$ and $r\ge1$. In dimension
+$k-1$ and excess $r-1$ use the first row at step zero,
+with its irreducible hypersurface. Suspend it $a$ times,
+then take the complement in $\A^j$, written as
+$\{zf=1\}$. Equations \eqref{e:strict} and
+\eqref{e:compl} give exactly the specified indices.
+When $k=1$, $m=0$ and $r=1$, take one point for $a=0$,
+or suspend several points for $a\ge1$. Coordinate
+change and scalar multiplication allow $f$ to be
+monic in one variable. The second row now follows too,
+allowing several points as boundary for $j=r=1$.
+Finally a smooth affine complex variety of dimension
+less than $j$ has zero $H^j$ by the affine Lefschetz
+theorem, proving minimality.
+\end{proof}
+
+\begin{ex}
+There are smooth simply connected factorial rational
+affine hypersurfaces of dimension five with arbitrarily
+large Tate part in
+$\GW_6(N^1H^5/N^2H^5)$. Indeed take $m=2,r=a=1$
+in the first construction with one suspension. The
+initial hypersurface is irreducible. In the last row
+of the table the Tate part in those indices vanishes
+by Lefschetz $(1,1)$. These are statements about mixed
+cohomology of open varieties.
+\end{ex}
+
+\paragraph{Checks.}
+The accompanying finite checks exercise the reciprocal
+equations, the substitutions on multiples, cubic gate
+counts, incidence of variables, triangular inverses,
+and the shifts in the table. These checks are separate
+from the proofs above. The universal inclusion
+\eqref{e:test} and vanishing \eqref{e:vanish} remain open.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{KZ} S. Kaliman and M. Zaidenberg,
+\emph{Affine modifications and affine hypersurfaces with
+a very transitive automorphism group}, Transform. Groups 4
+(1999), 53--95, Section 4. \arx{math/9801076}.
+\bibitem{Nori} M. V. Nori, \emph{Algebraic cycles and Hodge
+theoretic connectivity}, Invent. Math. 111 (1993), 349--373.
+\doilink{10.1007/BF01231292}.
+\bibitem{Ramos} A. Ramos-Peon, \emph{Non-algebraic examples
+of manifolds with the volume density property},
+\arx{1602.07862}, Section 3.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau and a Picard number two test}, companion research note,
+\texttt{papers/ghc-rational-tests}.
+\bibitem{Sharp} \emph{Recovering coniveau from homology on a high complete intersection}, companion research note,
+\texttt{papers/ghc-sharp-support}.
+\bibitem{Fields} \emph{Weights on rational function fields
+and the first coniveau step}, companion research note,
+\texttt{papers/ghc-function-fields}.
+\bibitem{Tri} \emph{Generalized Hodge tests on smooth
+affine trilinear cubics}, companion research note,
+\texttt{papers/ghc-trilinear-tests}.
+\bibitem{Types} \emph{Simple Hodge types in the coniveau
+filtration on smooth open varieties}, companion research note,
+\texttt{papers/ghc-support-types}.
+\end{thebibliography}
+\endgroup
+\end{document}
