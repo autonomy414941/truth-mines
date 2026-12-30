@@ -299,7 +299,7 @@ theorem staggeredDiracMatrix_gauge_entry [∀ μ, NeZero (L μ)]
   ring
 
 /-- Determinants are unchanged by the diagonal gauge conjugation. -/
-private theorem det_phase_conjugate {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem det_phase_conjugate {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A B : Matrix ι ι ℂ) (u : ι → ℂ) (hu : ∀ i, star (u i) * u i = 1)
     (hB : ∀ i j, B i j = star (u i) * A i j * u j) : B.det = A.det := by
   have heq : B = Matrix.diagonal (fun i ↦ star (u i)) * A * Matrix.diagonal u := by
