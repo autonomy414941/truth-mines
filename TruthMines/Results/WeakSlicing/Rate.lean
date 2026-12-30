@@ -16,9 +16,9 @@ noncomputable section
 
 namespace TruthMines.WeakSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open TruthMines.Core.TransportDual EvenSlicing.Slice
+open TruthMines.Core.Analysis.TransportDual EvenSlicing.Slice
 
 variable {d m : ℕ} {P : Gauge} (E : Envelope d m P)
 

@@ -151,7 +151,7 @@ theorem lintegral_quotientMeasureLCSC (μ : Measure G) (η : Measure H)
   let : SecondCountableTopology H :=
     (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
   let D : TopologicalSpace.PositiveCompacts H := Classical.arbitrary _
-  let : IsInvInvariant η := TruthMines.Core.HaarFactorization.invInvariant_of_left_right η D
+  let : IsInvInvariant η := TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right η D
   exact lintegral_of_normalizedCutoff H μ η (exists_normalizedCutoff H η hH).choose_spec.1
     (exists_normalizedCutoff H η hH).choose_spec.2 hf
 

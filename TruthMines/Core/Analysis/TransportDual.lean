@@ -16,7 +16,7 @@ open Set Metric MeasureTheory Real
 
 noncomputable section
 
-namespace TruthMines.Core.TransportDual
+namespace TruthMines.Core.Analysis.TransportDual
 
 structure Charge where
   fee : ℝ → ℝ
@@ -104,4 +104,4 @@ theorem measurable_cost {T : Type*} [TopologicalSpace T] [FirstCountableTopology
       (continuous_parametric_integral_of_continuous (μ := ν)
         (f := fun t x => p.right (X t x)) (p.right.continuous.comp hc) isCompact_univ)
 
-end TruthMines.Core.TransportDual
+end TruthMines.Core.Analysis.TransportDual

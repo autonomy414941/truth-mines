@@ -23,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 def loss (d : ℕ) := (d:ℝ)/2
 

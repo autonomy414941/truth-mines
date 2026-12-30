@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.AngularMoments
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open Finset
 open scoped ContDiff
@@ -25,8 +25,8 @@ open scoped ContDiff
 namespace Fan
 
 open TruthMines.FourierTransport.Sharp TruthMines.SlicingSharpness
-open TruthMines.Core.RadialDecay
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Analysis.RadialDecay
+open TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d n i j k M : ℕ} [NeZero d] {h t s c : ℝ}
 

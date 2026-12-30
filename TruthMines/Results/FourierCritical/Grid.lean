@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.FourierCritical
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.SlicingSharpness

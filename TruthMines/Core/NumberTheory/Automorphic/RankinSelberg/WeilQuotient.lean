@@ -50,7 +50,7 @@ private theorem inversionUnipotentHaar_longest_rightInvariant : IsMulRightInvari
   constructor
   intro u
   obtain ⟨m, hm⟩ := (Exhaustion.eventually_mem_unipotentLevel v u).exists
-  exact TruthMines.Core.HaarFactorization.map_compactSubgroup_mul_right η₀[n, v]
+  exact TruthMines.Core.MeasureTheory.HaarFactorization.map_compactSubgroup_mul_right η₀[n, v]
     (Exhaustion.unipotentLevel (n := n) v m) (Exhaustion.unipotentLevel_isCompact v m)
     (inversionUnipotentPositiveCompact v (Fin.revPerm (n := n))) ⟨u, hm⟩
 

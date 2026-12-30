@@ -22,7 +22,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.Probability.VonMisesFisher
 
 open _root_.MeasureTheory ProbabilityTheory Set Filter
-open TruthMines.Core.MeasureTheory.SphereMeasure TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.SphereMeasure TruthMines.Core.MeasureTheory.OrthogonalHaar
 open TruthMines.Core.Analysis.ModifiedBessel
 open scoped ENNReal NNReal Pointwise BigOperators Topology ProbabilityTheory
 

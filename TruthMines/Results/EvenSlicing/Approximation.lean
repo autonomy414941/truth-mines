@@ -30,9 +30,9 @@ lemma residual_limit (m : ℕ) : Tendsto (residual m) atTop (𝓝 0) := by
   simpa only [mul_zero, Function.comp_def, zero_pow (Nat.succ_ne_zero m)] using
     ((e.const_mul 4).pow (m+1))
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 namespace Averages
 

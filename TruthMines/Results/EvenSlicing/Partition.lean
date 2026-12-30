@@ -37,9 +37,9 @@ lemma scale_unit (i : ℕ) : scale i ≤ 1 := by
 lemma scale_limit : Tendsto scale atTop (𝓝 0) :=
   tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 /-- Only locality, positivity and commutation on compact tests enter
 the partition argument. -/

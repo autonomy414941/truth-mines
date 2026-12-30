@@ -380,7 +380,7 @@ theorem upperWeightedMeasure_isMulLeftInvariant (n : ℕ) :
   let e := MeasurableEquiv.mulLeft g
   change ((upperAddMeasure n).withDensity upperDensity).map e =
     (upperAddMeasure n).withDensity upperDensity
-  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e _ (upperDensity_measurable n)]
+  rw [TruthMines.Core.MeasureTheory.MeasureTransport.map_withDensity_equiv e _ (upperDensity_measurable n)]
   change ((upperAddMeasure n).map (g * ·)).withDensity
     (fun h => upperDensity (g⁻¹ * h)) = _
   rw [map_upperAddMeasure_mul_left]

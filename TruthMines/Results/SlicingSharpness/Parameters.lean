@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
 variable {q : ℝ} {i j N : ℕ}

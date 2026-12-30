@@ -150,7 +150,7 @@ private theorem realGLAddMeasure_relative {n : ℕ}
     (hC : (realMatrixMeasure n).map L = c • realMatrixMeasure n)
     (hComm : ∀ g : GLR[n], (E g).val = L g.val) :
     (realGLAddMeasure n).map E = c • realGLAddMeasure n := by
-  exact TruthMines.Core.MeasureTransport.map_comap_embedding_of_scale E
+  exact TruthMines.Core.MeasureTheory.MeasureTransport.map_comap_embedding_of_scale E
     L.toContinuousLinearEquiv.continuous.measurable L.injective
     (realGL_chart n).measurableEmbedding hComm (realMatrixMeasure n) c hC
 
@@ -164,7 +164,7 @@ private theorem realGLWeighted_preserved {n : ℕ} (g : GLR[n]) (e : GLR[n] ≃�
     (hE : (realGLAddMeasure n).map e = realGLDensity g • realGLAddMeasure n)
     (hF : ∀ x, realGLDensity (e.symm x) = realGLDensity g⁻¹ * realGLDensity x) :
     (realGLWeighted n).map e = realGLWeighted n := by
-  exact TruthMines.Core.MeasureTransport.map_withDensity_eq_self_of_reciprocal e _
+  exact TruthMines.Core.MeasureTheory.MeasureTransport.map_withDensity_eq_self_of_reciprocal e _
     (realGLDensity_measurable n) hE (funext hF)
     (by rw [← realGLDensity_mul, mul_inv_cancel, realGLDensity_one])
 
@@ -259,7 +259,7 @@ theorem realGLHaar_invInvariant (n : ℕ) : IsInvInvariant (realGLHaar n) := by
   let μ := realGLHaar n
   let _ : IsHaarMeasure μ := realGLHaar_isHaar n
   let _ : IsMulRightInvariant μ := realGLHaar_rightInvariant n
-  exact TruthMines.Core.HaarFactorization.invInvariant_of_left_right μ (Classical.choice inferInstance)
+  exact TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right μ (Classical.choice inferInstance)
 
 /-- Transposition on the actual invertible real matrices, including its
 continuous inverse. -/

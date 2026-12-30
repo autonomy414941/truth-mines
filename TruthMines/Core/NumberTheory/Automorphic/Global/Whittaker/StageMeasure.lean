@@ -255,7 +255,7 @@ theorem stageNormalizedAverage_map (h : r≤n) (μ : Measure G) [μ.IsHaarMeasur
   let : SecondCountableTopology U :=
     (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : U→G)).secondCountableTopology
   let X : TopologicalSpace.PositiveCompacts U := Classical.arbitrary _
-  let : IsInvInvariant nu := TruthMines.Core.HaarFactorization.invInvariant_of_left_right nu X
+  let : IsInvInvariant nu := TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right nu X
   let σ (a : Gn r K) : U ≃ᵐ U :=
     (stageRadicalNormOneConj h a).toHomeomorph.toMeasurableEquiv
   let τ (a : Gn r K) : Lambda ≃ Lambda := stageLatticeConj h a

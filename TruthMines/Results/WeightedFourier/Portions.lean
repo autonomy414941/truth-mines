@@ -15,11 +15,11 @@ noncomputable section
 
 namespace TruthMines.WeightedFourier
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
 open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset

@@ -16,7 +16,7 @@ open Set Metric
 
 noncomputable section
 
-namespace TruthMines.Core.TransportDual
+namespace TruthMines.Core.Analysis.TransportDual
 
 structure Gauge where
   cost : ℝ → ℝ
@@ -126,4 +126,4 @@ def monomial (m : ℕ) : Gauge where
   slope r := 272^(m+1) * r^m
   normalize := by intro r _; rw [pow_succ r,mul_assoc]
 
-end TruthMines.Core.TransportDual
+end TruthMines.Core.Analysis.TransportDual

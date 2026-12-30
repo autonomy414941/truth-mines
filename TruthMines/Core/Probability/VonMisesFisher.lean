@@ -26,7 +26,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.Probability.VonMisesFisher
 
 open _root_.MeasureTheory ProbabilityTheory Set Filter
-open TruthMines.Core.MeasureTheory.SphereMeasure TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.SphereMeasure TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace BigOperators Topology ProbabilityTheory
 
 noncomputable section
@@ -279,7 +279,7 @@ theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
     rw [← integral_finsetSum]
     · have h : (fun x : S => ∑ i : Fin n, (x.1 i) ^ 2) = fun _ => (1 : ℝ) := by
         funext x
-        rw [← TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, sphere_norm n x, one_pow]
+        rw [← TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, sphere_norm n x, one_pow]
       rw [h, integral_const]
       simp [Measure.real]
     · intro i hi
@@ -290,7 +290,7 @@ theorem resultant_riccati (V : E) (hV : ‖V‖ = 1) {t : ℝ} (ht : 0 < t) :
       exact ((continuous_projection n (b i)).pow 2).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
   simp_rw [hterm] at hsum
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, hV, one_pow,
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, hV, one_pow,
     mul_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
   change dR + ((n : ℝ) - 1) * R / t = 1 - R ^ 2
   linear_combination hsum

@@ -12,7 +12,7 @@ noncomputable section
 
 open MeasureTheory Real
 
-namespace TruthMines.Core.RadialDecay
+namespace TruthMines.Core.Analysis.RadialDecay
 
 def cap (n : ℕ) (ε r : ℝ) := ((1+(r/ε)^2)^n)⁻¹
 
@@ -31,4 +31,4 @@ lemma integrable_decay {k : ℕ} (hk : Module.finrank ℝ E < 2*k) :
   dsimp only
   rw [show -(2*(k:ℝ))/2 = -(k:ℝ) by ring, Real.rpow_neg (by positivity), Real.rpow_natCast]
 
-end TruthMines.Core.RadialDecay
+end TruthMines.Core.Analysis.RadialDecay

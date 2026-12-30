@@ -279,7 +279,7 @@ theorem realQuotientMeasureAbelian4_inv_shell
     have hEq : (· * g : H → H) = (g * ·) := funext fun x => hComm x g
     rwa [hEq]⟩
   let C : TopologicalSpace.PositiveCompacts H := ⟨⟨B,hBcompact⟩,hBint⟩
-  let : IsInvInvariant μ₀ := TruthMines.Core.HaarFactorization.invInvariant_of_left_right μ₀ C
+  let : IsInvInvariant μ₀ := TruthMines.Core.MeasureTheory.HaarFactorization.invInvariant_of_left_right μ₀ C
   have hB : μ₀ (Inv.inv ⁻¹' B) = μ₀ B :=
     (Measure.measurePreserving_inv μ₀).measure_preimage hBcompact.measurableSet.nullMeasurableSet
   have hBr : μ₀.real (Inv.inv ⁻¹' B) = μ₀.real B := congrArg ENNReal.toReal hB

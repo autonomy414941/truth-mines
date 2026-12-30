@@ -109,7 +109,7 @@ theorem sphericalZeta_of_vectorZeta (α : Fin n → ℂˣ) (s : ℂ)
     inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → (Place.fin v).Completion))
   have : LocallyCompactSpace Gv := (matrixVal_isOpenEmbedding v n).locallyCompactSpace
   have : SecondCountableTopology Gv := generalLinearGroup_secondCountable n
-  have hAvg := TruthMines.Core.HaarAverage.integral_leftSubgroupAverage _ κ μ
+  have hAvg := TruthMines.Core.MeasureTheory.HaarAverage.integral_leftSubgroupAverage _ κ μ
     (vectorZetaIntegrand v α s) (vectorZetaIntegrand_measurable v α s) h
   have hEq : (fun g : Gv => ∫ k : Kv, vectorZetaIntegrand v α s (k.val * g) ∂κ) =
       sphericalZetaIntegrand v α κ s :=

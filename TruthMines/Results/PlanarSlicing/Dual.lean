@@ -52,7 +52,7 @@ lemma disk_average {T : Type*} [TopologicalSpace T] [FirstCountableTopology T]
   simpa only [setIntegral_univ] using
     (continuous_parametric_integral_of_continuous (μ := μ) hf isCompact_univ)
 
-export TruthMines.Core.TransportDual
+export TruthMines.Core.Analysis.TransportDual
   (payoff_le payoff_bdd cost_nonneg)
 
 variable (μ ν : Measure Disk) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -70,12 +70,12 @@ lemma projectionCost_nonneg (z : ℂ) : 0 ≤ projectionCost μ ν c z :=
     (fun _ _ => segment_diam ..)
 
 lemma projectionCost_le (z : ℂ) : projectionCost μ ν c z ≤ c.bound :=
-  Core.TransportDual.cost_le μ ν
+  Core.Analysis.TransportDual.cost_le μ ν
     (project_continuous.comp (continuous_const.prodMk continuous_id))
     (fun _ _ => segment_diam ..)
 
 lemma measurable_projectionCost : Measurable (projectionCost μ ν c) := by
-  exact Core.TransportDual.measurable_cost μ ν c project_continuous (fun _ _ _ => segment_diam ..)
+  exact Core.Analysis.TransportDual.measurable_cost μ ν c project_continuous (fun _ _ _ => segment_diam ..)
 
 lemma projectionCost_int : Integrable (projectionCost μ ν c) directions :=
   Integrable.of_bound (measurable_projectionCost μ ν c).aestronglyMeasurable c.bound

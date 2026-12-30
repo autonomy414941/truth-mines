@@ -27,7 +27,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Global
 open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.MeasureTheory.DiscreteQuotient
-open TruthMines.Core.HaarFactorization
+open TruthMines.Core.MeasureTheory.HaarFactorization
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 

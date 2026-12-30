@@ -20,9 +20,9 @@ open TruthMines.Core.Analysis.SlicedTransport
 lemma add_dist {d : ℕ} (x z : Space d) : dist x (x+z) = ‖z‖ := by
   rw [dist_comm, dist_eq_norm, add_sub_cancel_left]
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 namespace Averages
 

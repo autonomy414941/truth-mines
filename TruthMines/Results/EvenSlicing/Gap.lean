@@ -26,7 +26,7 @@ lemma twice_pow (a : ℝ) (ha : 0 ≤ a) (m : ℕ) :
     simpa using pow_le_pow_right₀ (a := (2:ℝ)) (by norm_num) (show 1 ≤ m+1 by omega))
     (pow_nonneg ha _)
 
-open TruthMines.Core.TransportDual
+open TruthMines.Core.Analysis.TransportDual
 
 namespace Envelope
 

@@ -16,7 +16,7 @@ open scoped ENNReal NNReal
 
 noncomputable section
 
-namespace TruthMines.Core.TransportDual
+namespace TruthMines.Core.Analysis.TransportDual
 
 section
 
@@ -207,4 +207,4 @@ end MomentCone
 
 end
 
-end TruthMines.Core.TransportDual
+end TruthMines.Core.Analysis.TransportDual

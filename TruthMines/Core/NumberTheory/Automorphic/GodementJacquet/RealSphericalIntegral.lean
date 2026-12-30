@@ -332,7 +332,7 @@ theorem realSphericalZeta_group_integral {n : ℕ} (a : Fin n → ℂ) (s : ℂ)
   let : SecondCountableTopology (Gn n ℝ) :=
     TruthMines.Core.NumberTheory.Automorphic.generalLinearGroup_secondCountable n
   have hF := realVectorZeta_integrable_and_integral a s hs
-  have h := TruthMines.Core.HaarAverage.integral_leftSubgroupAverage (orthInGL n) ν μ F
+  have h := TruthMines.Core.MeasureTheory.HaarAverage.integral_leftSubgroupAverage (orthInGL n) ν μ F
     (realVectorZeta_continuous a s).measurable hF.1
   have havg : (fun g => ∫ k : orthInGL n, F (k.val * g) ∂ν) =
       realSphericalZetaIntegrand a s := by

@@ -33,12 +33,12 @@ local notation "S" => sphere (0 : E) 1
 
 variable {A : Type*} [MeasurableSpace A]
 
-export TruthMines.Core.ProbabilityMixtures (half half_probability)
+export TruthMines.Core.Probability.ProbabilityMixtures (half half_probability)
 
 lemma half_integral (P Q : Measure A) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     {f : A → ℝ} (hm : Measurable f) {B : ℝ} (hb : ∀ t, |f t| ≤ B) :
     (∫ x, f x ∂half P Q) = ((∫ x, f x ∂P) + (∫ x, f x ∂Q))/2 :=
-  TruthMines.Core.ProbabilityMixtures.half_integral_of_integrable
+  TruthMines.Core.Probability.ProbabilityMixtures.half_integral_of_integrable
     (int_bounded hm hb) (int_bounded hm hb)
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
