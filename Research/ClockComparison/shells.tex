@@ -1,0 +1,684 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A vacuum obstruction to radiation confined to a shrinking cone},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A vacuum obstruction to radiation\\[3pt] confined to a shrinking cone\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A first derivative test and the exclusion of resolved thin shells\par}
+\bigskip
+
+\newcommand{\K}{\mathcal K}
+\newcommand{\Riem}{\operatorname{Rm}}
+\newcommand{\Ein}{\operatorname{Ein}}
+\newcommand{\lin}{\mathscr R}
+\newcommand{\linr}{\mathscr L}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\hneg}{H^{-1}}
+\newcommand{\dvol}{\mathrm{d}z}
+\newcommand{\Ga}{\mathrm{G}}
+\newcommand{\BB}{\mathscr B}
+\newcommand{\Quad}{\mathscr Q}
+\newcommand{\e}{\mathrm e}
+
+\noindent
+Consider a smooth vacuum metric approaching a possibly singular
+point in a continuous chart. A candidate mechanism for breakdown
+is concentration in a layer whose thickness is much smaller than
+its radius. Bounds on the magnitude of the Bel--Robinson divergence
+leave a whole range of powers open to this mechanism. We give a
+different test using a quadratic expansion of the Einstein tensor
+on the original side. It does not require a symmetry, a wave
+coordinate condition, or an equation beyond the missing point.
+
+In particular, suppose the first derivative energy is dominated
+by layers in a strictly smaller cone, of relative thickness $h$
+and metric amplitude scale $a$. Then curvature of order $a/h^2$
+in rescaled units cannot occupy a fixed proportion of the layer
+at wavelengths comparable to or greater than $h$. The conclusion
+holds also if the centre of the layer is unknown and highly
+irregular. There is no restriction on the two powers beyond
+$a,h\to0$. The precise meaning of resolution, including an
+alternative phrasing in terms of derivatives, is given below.
+Oscillations on much smaller scales are a distinct possibility.
+
+\section{A first derivative statement}
+
+Let $\eta$ be Minkowski space of signature $(-,+,+,+)$ in
+$z=(t,x)$. Set
+\[
+ \K_b=\{t<0,\ |x|<b(-t)\},\qquad
+ \K_{d,b}=\{t<0,\ d(-t)<|x|<b(-t)\},\quad 0<d<b.
+\]
+Take $g$ smooth and vacuum in $\K_b\cap\{t>-r_0\}$ with
+$g\to\eta$ at zero. The typical application has $b>1$.
+This case includes a first-exit graph with a spacelike tangent
+after linear normalization. All measurements will be on
+compact subsets of the infinite open cone $\K_b$. Write
+\[
+     r_i=2^{-i},\qquad g_i(z)=g(r_i z),\qquad \rho_i=r_i^\beta
+                    \quad(\beta\in\R).
+\]
+Thus $g_i$ is a pullback with the change of units removed.
+All norms are positive coordinate norms. Use space and time
+together in $\hneg$, localizing by arbitrary smooth compactly
+supported scalar cutoffs. Define the constant coefficient
+operator on symmetric tensors $H$ by
+\begin{align}
+ C^a{}_{bc}(H)&=\tfrac12\eta^{ad}
+       (\partial_b H_{cd}+\partial_c H_{bd}-\partial_d H_{bc}),\notag\\
+ (\lin H)_{abcd}&=\eta_{aj}
+       (\partial_c C^j{}_{db}(H)-\partial_d C^j{}_{cb}(H)).
+                                                        \label{raw}
+\end{align}
+This is the full linearized curvature, with all indices lowered.
+It also gives exactly the second derivative part of the
+covariant curvature of $g_i$.
+
+\begin{thm}\label{one}
+Suppose on every compact subset
+\begin{equation}\label{en}
+                         \|\partial g_i\|_2\le C\rho_i .
+\end{equation}
+Assume either of the following regularity conditions.
+\begin{enumerate}
+\item[(D)] $g$ has a Dini modulus of continuity near the tip
+on the original cone.
+\item[(F)] For each smooth compactly supported $\phi$ there
+are $K_i\to\infty$ such that
+\begin{align}
+ \|{\bf1}_{|\xi|\le K_i}\wh{\phi\partial g_i}\|_2
+              &=o(\rho_i),\qquad
+   \|\partial g_i\|_{L^4(\supp\phi)}^2=o(K_i\rho_i).
+                                                        \label{freq}
+\end{align}
+\end{enumerate}
+If $\beta\le0$, then without any further assumption,
+\begin{equation}\label{result}
+          \|\phi\lin g_i\|_{\hneg}=o(\rho_i)
+                          \qquad(\phi\in C^\infty_c(\K_b)).
+\end{equation}
+For $\beta>0$ the same conclusion holds if \eqref{result}
+is known on $\K_{d,b}$, meaning for tests supported there.
+In both cases the conclusion holds for all compact subsets
+of $\K_b$, including sets meeting $|x|=-t$ if $b>1$.
+\end{thm}
+
+Condition (F) is tested separately for each cutoff. The Dini
+hypothesis is dispensable in the application to layers. When $\beta>0$, the hypothesis on the
+outer part of the cone is automatic for
+$\|\partial g_i\|_{L^2_{\rm loc}(\K_{d,b})}=o(\rho_i)$.
+It also permits pure changes of coordinates at leading order.
+
+The distinction between $\lin g_i$ and $\Riem(g_i)$ is necessary
+in stating a first derivative result in arbitrary coordinates.
+For $\beta>0$ the two differ by $o(\rho_i)$ in local $L^1$,
+but a product of two $L^2$ functions in four dimensions need
+not be in $\hneg$. We will give conclusions for the actual
+curvature.
+
+\subsection{Thin shells}
+
+Let
+\[
+        a_i=r_i^\gamma,\qquad h_i=r_i^{q-1},
+   \qquad \gamma>0,\quad q>1,\qquad
+        \rho_i=a_i/\sqrt{h_i}.
+\]
+In physical units the thickness is $r_i^q$. In the assumptions
+below use these sequences in every fixed compact subset of the
+infinite cone, with constants allowed to depend on the subset.
+Suppose a measurable set $L_i$ satisfies
+\begin{align}
+ &L_i\subset\{|x|\le d(-t)\},\qquad
+  \sup_x\int{\bf1}_{L_i}(t,x)\dd t\le C h_i,
+                                                       \label{support}\\
+ &|\partial g_i|\le C a_i/h_i\quad\text{on }L_i,\qquad
+ \|\partial g_i\|_{L^2(L_i^c)}=o(\rho_i),\qquad
+ \|\partial g_i\|_{L^4(L_i^c)}^2=O(\rho_i a_i/h_i).
+                                                       \label{inside}
+\end{align}
+The integrals and the sets in norm subscripts are restricted
+to the compact under consideration. One may use essential
+suprema. A finite number of shells of radial thickness
+$O(h_i)$ travelling at fixed nonzero speeds satisfies the
+geometric condition if they fit inside the indicated cone.
+For the exterior derivative assumptions it suffices, for
+example, to have $|\partial g_i|\le C a_i$ there.
+
+\begin{cor}\label{layer}
+Under \eqref{support}--\eqref{inside}, for every
+$\phi\in C_c^\infty(\K_b)$ and every fixed $A<\infty$,
+\begin{equation}\label{low}
+ \frac{h_i}{\rho_i}
+  \left\|{\bf1}_{|\xi|\le A/h_i}
+                   \wh{\phi\Riem(g_i)}\right\|_2\longrightarrow0 .
+\end{equation}
+In particular it is impossible along any subsequence to have
+both bounds
+\begin{equation}\label{impossible}
+   \|\phi\Riem(g_i)\|_2\ge c\,a_i h_i^{-3/2},\qquad
+   \|\partial(\phi\Riem(g_i))\|_2\le C\, a_i h_i^{-5/2},
+             \qquad c>0.
+\end{equation}
+\end{cor}
+
+This excludes profiles with the displayed natural derivative
+bounds in the entire candidate interval
+$1+\gamma\le q<3+2\gamma$ obtained from the unsigned
+Bel--Robinson and first derivative integrals for a shell.
+It includes the borderline $q=1+\gamma$. The frequency
+conclusion itself needs no third derivatives. The first
+inequality of \eqref{impossible} alone does not imply the
+contradiction.
+
+\begin{proof}[Proof of Corollary~\ref{layer} from Theorem~\ref{one}]
+The norm bound \eqref{en} holds with $\beta=\gamma-(q-1)/2$.
+Take $K_i=(\sqrt{a_i}+\sqrt{h_i})/h_i$. The first norm
+in \eqref{freq} from inside the layer is at most
+$C\sqrt{K_i h_i}\,\rho_i$, by Fourier transform first in
+time, Cauchy--Schwarz on each vertical and Plancherel in
+space. The exterior part is small by itself. The full squared
+$L^4$ derivative norm is $O(a_i\rho_i/h_i)$, proving (F).
+The outer annulus condition is also immediate. By
+\eqref{raw}, the quadratic error in the actual curvature is
+$O(a_i\rho_i/h_i)$ in $L^2$. On the indicated frequencies
+the $\hneg$ bound for the linear part costs at most
+$1+A/h_i$ to convert to $L^2$. This proves \eqref{low}.
+The remaining $L^2$ norm above $A/h_i$ in \eqref{impossible}
+would be at most $C\rho_i/(A h_i)$. Choose $A$ large.
+\end{proof}
+
+\section{Linearization at the scale of the first derivatives}
+
+There are two different normalizations in the proof.
+We keep the linearized curvature at size $\rho_i$ but
+measure quadratic errors in the Einstein tensor at size
+$\rho_i^2$. A weak limit at the second scale need not
+solve either of the original field equations. The
+linearized Bianchi identity will instead give an
+ordinary flat conservation law. This is related to the
+high frequency limit in \cite{Bur,GW,HL}, but here
+the background tends to a fixed flat metric in an
+arbitrary continuous chart and the energy scale may
+itself go to zero or infinity. We only need the stress
+tensor, with no kinetic transport theorem.
+
+Fix a closed ball in the interior with positive radius
+and let $m_i$ be the constant matrix equal to the
+average of $g_i$ on this ball. It tends to $\eta$.
+On the expanding domains put
+\[
+          p_i=g_i-m_i,\qquad U_i=p_i/\rho_i .
+\]
+On compact subsets $p_i\to0$ uniformly and $U_i$ is
+bounded in $H^1$. For the latter use Poincar\'e on
+connected bounded subdomains containing the reference
+ball. After extraction on any subsequence we can take
+$U_i\rightharpoonup U$ locally in $H^1$ and strongly
+in $L^2$. In the case $\beta\le0$ we necessarily have
+$U=0$.
+
+Let $\linr_m$ denote the linearized Ricci tensor at a
+constant metric $m$. It is the contraction
+$m^{ac}(\lin U)_{abcd}$, with the index order of
+\eqref{raw}. We first show that
+\begin{equation}\label{ric}
+                 \phi\linr_\eta U_i\to0\quad\text{in }\hneg
+\end{equation}
+for all compactly supported cutoffs. The distribution
+$\phi\linr_{m_i}U_i$ has a uniform $\hneg$ bound by
+\eqref{en}, and we may use $m_i$ throughout this step
+because its difference from $\eta$ tends to zero.
+The vacuum Ricci formula gives
+\begin{equation}\label{lin}
+  \linr_{m_i}U_i=\partial F_i+Z_i,\qquad
+  |F_i|\le C|p_i||\partial g_i|/\rho_i,\qquad
+  |Z_i|\le C|\partial g_i|^2/\rho_i .
+\end{equation}
+The differentiated expression consists of the error
+in the Christoffel symbols beyond their linearization.
+In particular $F_i=o(1)$ in $L^2_{\rm loc}$.
+
+In case (F) use the formula for $\phi\linr_{m_i}U_i$
+as a sum of derivatives of $\phi\partial g_i/\rho_i$
+plus terms with a differentiated cutoff. The latter
+terms, localized on frequencies $>K_i$, cost $O(1/K_i)$
+in $\hneg$. On the lower frequencies the differentiated
+terms are small by \eqref{freq}. To see that the cutoff
+terms there also tend to zero, first note that
+$\partial U_i\rightharpoonup0$ in $L^2_{\rm loc}$ by
+\eqref{freq} applied on arbitrary compact supports.
+Thus these terms converge to zero in $\hneg$ by local
+compactness. On frequencies above $K_i$ now use
+\eqref{lin} instead. The contribution from $\phi Z_i$
+is $o(1)$ by the second bound in \eqref{freq}. This
+proves \eqref{ric} in this case.
+
+In case (D) set $Y_i=\phi\linr_{m_i}U_i$ and use the
+Euclidean operator $P=(1-\Delta)^{-1}$ in four
+variables on $\R^4$, extending the localized tensor by
+zero. Then $\|P Y_i\|_{H^1}\le C$ and
+\begin{equation}\label{Dini}
+                    \rho_i\|P Y_i\|_\infty=o(1).
+\end{equation}
+Indeed commute the two derivatives in the linearized
+operator past $\phi$ so they fall outside products of
+fixed smooth cutoffs with $p_i$. The terms with at most
+one exterior derivative are bounded by $C\|p_i\|_\infty$
+on the fixed local domain, by the integrable kernels.
+For two exterior derivatives the kernel off zero has
+size $O(|z|^{-4})$ near zero and is integrable at
+infinity. Subtract the value at the centre before
+integrating near zero, allowing a bounded multiple of
+the value there. These kernel statements also follow
+by integrating the differentiated heat kernel against
+$\exp(-s)\dd s$ for $s>0$, using its zero integral
+for the second derivative. If $\omega$ is a Dini
+modulus, the bound in addition to $O(\|p_i\|_\infty)$
+is at most $C\int_0^1\omega(r_i s)\dd s/s=o(1)$.
+One can take smaller fixed kernel radii to use a compact
+margin at the localization. This proves \eqref{Dini}.
+Test \eqref{lin} localized by $\phi$ against $P Y_i$.
+The left side is $\|Y_i\|_{\hneg}^2$. The derivative
+term is $o(1)$ by $L^2$ control of $F_i$, and the last
+term is bounded by $C\rho_i\|P Y_i\|_\infty$. This
+finishes \eqref{ric}.
+
+It follows that $\linr_\eta U=0$. Put $V_i=U_i-U$.
+For every test function we then have
+\begin{equation}\label{loc}
+       \linr_\eta(\phi V_i)\to0\quad\text{in }\hneg .
+\end{equation}
+Indeed the cutoff commutator is first order and
+$V_i\to0$ in local $L^2$.
+
+\section{The quadratic tensor}
+
+For symmetric tensors $H$, use $C=C(H)$ of \eqref{raw}
+and put
+\begin{align}
+  B_{bd}(\partial H)&=C^a{}_{ae} C^e{}_{db}
+                                -C^a{}_{de} C^e{}_{ab},\notag\\
+  \BB_{bd}(\partial H)&=B_{bd}(\partial H)
+                         -\tfrac12\eta_{bd}\eta^{ce}B_{ce}(\partial H).
+                                                        \label{B}
+\end{align}
+We prove that, after further extraction, the tensor measures
+\begin{equation}\label{stress}
+                 -\BB(\partial V_i)\,\dvol
+                            \ \rightharpoonup\ T
+\end{equation}
+satisfy
+\begin{equation}\label{div}
+                    \partial^a T_{ab}=0 .
+\end{equation}
+Here raising is by $\eta$, weak convergence is on compactly
+supported continuous tests, and existence of a limit follows
+from the local energy bound. For $\beta\le0$ we in fact have
+$T=0$.
+
+\subsection{The expansion and its divergence}
+
+Denote by $\Ga_m$ and $\Quad_m$ the first and second order
+terms of $\Ein$ at a constant background $m$, with the
+factor $1/2$ already in $\Quad_m$. The Einstein tensor
+is taken with both indices down. In distributions on
+compact sets,
+\begin{equation}\label{Einexp}
+       0=\frac{\Ein(g_i)}{\rho_i^2}
+        =\frac{\Ga_{m_i} U_i}{\rho_i}+\Quad_{m_i}(U_i)+o(1).
+\end{equation}
+To justify the error, write the coordinate formula as
+a smooth coefficient times $\partial^2 g$ plus a smooth
+quadratic form in $\partial g$. The terms beyond
+second order before division are bounded in weak testing
+by a constant times the integrals of
+$|p_i|\,|\partial g_i|^2+|p_i|^2|\partial g_i|$,
+by one integration by parts. Dividing by $\rho_i^2$
+gives $o(1)$ using uniform smallness of $p_i$ and
+the $H^1$ control on $U_i$. The quadratic terms have
+bounded order-one distribution norms on compact sets,
+by the same integration by parts. Thus in the second
+term we can use $m=\eta$.
+
+The first term in \eqref{Einexp} has zero divergence
+with the index raised by $m_i^{-1}$ by linearized
+Bianchi. It is bounded in distributions by the other
+terms, hence has vanishing limiting flat divergence.
+It tends to zero when $\beta\le0$ since then
+$U_i/\rho_i\to0$ in $L^2_{\rm loc}$. Also
+\begin{equation}\label{pure}
+               \partial^a\Quad_\eta(U)_{ab}=0 .
+\end{equation}
+For smooth $U$ take the second order coefficient of
+the contracted Bianchi identity for $\eta+s U$. Terms
+with a variation of the divergence vanish since
+$\Ga_\eta U=0$. In the general case mollify on smaller
+patches. The linear equation commutes with convolution
+and the quadratic expression is continuous as a
+distribution for strong $H^1$ convergence.
+
+The mixed terms between $U$ and $V_i$ in
+$\Quad_\eta(U_i)$ tend to zero weakly, using one
+integration by parts and weak $H^1$ convergence.
+For $V_i$ alone we claim
+\begin{equation}\label{Bsimple}
+          \Quad_\eta(V_i)=\BB(\partial V_i)+o(1)
+                       \quad\text{in distributions}.
+\end{equation}
+Indeed the quadratic Ricci tensor is $B$ plus
+derivatives of expressions $O(V_i\partial V_i)$
+which tend to zero in local $L^1$. In trace reversal
+the additional quadratic terms are linear combinations
+of products of $V_i$ and $\linr_\eta V_i$. Against
+fixed smooth tests these vanish by \eqref{ric} and
+$H^1$ boundedness. Equations \eqref{Einexp}--\eqref{Bsimple}
+prove \eqref{div} and the zero assertion.
+
+\subsection{Positivity and detection of all physical polarizations}
+
+For $\phi\in C_c^\infty(\K_b)$ real, we have along the selected subsequence
+\begin{equation}\label{detect}
+ \begin{split}
+ T_{00}&\ge0,\qquad |T_{ab}|\le C T_{00},\\
+ \int\phi^2\dd T_{00}=0
+       &\quad\Longleftrightarrow\quad
+            \|\phi\lin V_i\|_{\hneg}\longrightarrow0 .
+ \end{split}
+\end{equation}
+In fact $T$ is a positive combination, in the sense of
+measures, of squares of real null covectors. We give
+the short Fourier proof to address the gauge issue.
+
+Replace $V_i$ in \eqref{B} by $W_i=\phi V_i$. This
+inserts the weight $\phi^2$ in the integrals up to
+$o(1)$ since $V_i\to0$ in local $L^2$. The analogous
+replacement in $\lin$ changes the localized expression
+by $o(1)$ in $\hneg$. For a real Euclidean unit covector
+$\zeta$, let $C_\zeta,\lin_\zeta,\linr_\zeta$ be the
+symbols with derivatives replaced by $\zeta$.
+Consider real symmetric $H$ in the kernel of
+$\linr_\zeta$. This says
+\[
+   (\zeta\cdot\zeta) H_{ab}=\zeta_a D_b+\zeta_b D_a,\qquad
+           D_b=H_{bj}\zeta^j-\tfrac12\zeta_b\tr_\eta H,
+\]
+where the dot and raising are Minkowskian.
+If $\zeta$ is non-null the tensor is pure gauge, of
+the form $H_{ab}=\zeta_a v_b+v_a\zeta_b$.
+If $\zeta$ is null then $D=0$. Subtract a pure gauge
+part so that the remainder $H_0$ has zero time row
+and column. This is possible since $\zeta_0\ne0$.
+The equation then gives a trace-free tensor on the
+two-dimensional spatial plane perpendicular to the
+spatial frequency, with zero other components.
+In the non-null case use $H_0=0$.
+
+On the pure gauge part $C^a{}_{bc}=\zeta_b\zeta_c v^a$,
+so $\lin_\zeta$ and $B$ vanish. In the null case
+$C(H_0)^a{}_{ae}=0$ and
+$\zeta_a C(H_0)^a{}_{bc}=0$ at symbol level, so
+the cross terms in $B$ vanish as well. Direct
+contraction gives
+\[
+      -\BB(\zeta\otimes H)_{bd}
+              =\tfrac14\zeta_b\zeta_d|H_0|^2 .
+\]
+On this kernel the $00$ entry is thus comparable
+above and below with $|\lin_\zeta H|^2$.
+For the lower bound on the curvature symbol in the null
+case use its $0j0k$ components, which on $H_0$ equal
+$-\zeta_0^2(H_0)_{jk}/2$, with $\zeta_0^2=1/2$.
+
+For clarity on passing from these exact kernel statements,
+use a unitary Fourier transform and consider separately
+the real and imaginary parts $H$ of
+$|\xi|\wh W_i(\xi)$. Push $|H|^2\dd\xi$ to the
+compact pair of unit spheres by
+$(\xi/|\xi|,H/|H|)$, dropping the zero terms.
+Take a weak limit of the sum of these two measures.
+The total masses are bounded. Equation \eqref{loc}
+and $W_i\to0$ in $L^2$ give concentration on
+$\linr_\zeta H=0$ in these normalized variables.
+Indeed the factor $|\xi|^2/(1+|\xi|^2)$ in the
+squared negative norm can be replaced by one here
+with error bounded by $C\|W_i\|_2^2$. The same applies
+to the symbol of $\lin$. By Plancherel, the integral
+of $-\BB$ is obtained from this measure, since all
+first derivative factors have the same imaginary unit.
+This proves \eqref{detect} by the symbol comparisons
+on every further limit. It also proves the assertion
+about the positive cone by testing the tensor against
+linear functionals nonnegative on the indicated squares.
+
+\section{Isolation at the tip}
+
+If $\beta\le0$, we already have $U=0$, $T=0$,
+which proves \eqref{result}. Suppose henceforth that
+$\beta>0$. On $\K_{d,b}$ weak convergence gives
+$\lin U=0$. We need this on the whole cone, since
+\eqref{detect} only controls the defect beyond $U$.
+
+\begin{lem}\label{linear}
+If $U\in H^1_{\rm loc}(\K_b)$, $\linr_\eta U=0$,
+and $Z=\lin U$ vanishes in $\K_{d,b}$, then $Z=0$.
+\end{lem}
+
+\begin{proof}
+Extend $Z$ by zero to the full half-space $t<0$.
+There is a margin of vanishing on every compact time
+slab. The linearized Bianchi equations there are
+\[
+        \partial_{[a} Z_{bc]de}=0,\qquad
+        \partial^a Z_{abde}=0 .
+\]
+They hold before extension by the formula for linear
+curvature and zero Ricci, and after extension by the
+margin. For each fixed $d,e$ these are the Maxwell
+equations for the first pair. On every compact time
+interval in $t<0$ the components belong to
+$L^2_t H^{-1}_x(\R^3)$. Indeed every component having
+a purely spatial pair can be written using one exterior
+spatial derivative of first derivatives of $U$, by
+pair symmetry and \eqref{raw}. The remaining $0j0k$
+components are sums of spatial components by zero
+Ricci. One can insert spatial cutoffs in the margin
+on bounded time slabs.
+
+The Maxwell evolution gives a continuous $H^{-1}_x$
+representative extending to $t=0$, with conserved
+sum of squared $H^{-1}_x$ norms of the electric and
+magnetic parts. For example, take the spatial Fourier
+transform. The curl evolution for these two vectors
+has a skew-Hermitian generator for each spatial frequency.
+Multiplying by the inverse propagator gives a constant
+by the distributional equation, first on bounded
+frequency sets. This proves the assertions by unitarity
+with the Fourier weight $(1+|\xi|^2)^{-1}$.
+The value at zero has support contained in $\{0\}$.
+No nonzero distribution with that support belongs to
+$H^{-1}(\R^3)$, since its Fourier transform would be
+a nonzero polynomial. Conservation proves the lemma.
+\end{proof}
+
+Now $T$ also vanishes in the outer annulus by
+\eqref{detect}. Its support is contained in
+$|x|\le d(-t)$, so extending by zero again gives
+ordinary flat conservation on $t<0$. Spatially
+integrating the time current gives
+\begin{equation}\label{constant}
+                 \int_{\R^3} T_{00}=c\,\dd t
+                       \qquad\text{as measures in time},
+                    \qquad c\ge0 .
+\end{equation}
+Indeed apply \eqref{div} to tests of time with a
+spatial cutoff equal to one on the support over the
+test interval. The resulting one-dimensional measure
+has derivative zero.
+
+Take a compact set containing the support of $T$
+over $-1\le t\le-1/2$ in its relative interior
+in $\K_b$, with generous fixed margins. Call it $K$.
+On $sK$ for dyadic $0<s\le1$ the original estimate
+\eqref{en} gives
+\[
+       \|\partial U_i\|_{L^2(sK)}
+           \le C_K s^{1+\beta}
+\]
+for all sufficiently large $i$, since
+$g_i(s z)=g_{i+k}(z)$ if $s=2^{-k}$.
+The same bound holds for $U$ by lower semicontinuity.
+Thus the mass in \eqref{constant} on
+$[-s,-s/2]$ is at most $C_K s^{2+2\beta}$,
+using a cutoff supported in $sK$ in \eqref{stress}.
+Since the mass equals $c s/2$, this forces $c=0$.
+By \eqref{detect}, $T=0$ and $\phi\lin V_i\to0$
+in $\hneg$ for every cutoff. Lemma~\ref{linear}
+gives \eqref{result} on the subsequence. This argument
+applies to every initial subsequence, proving
+Theorem~\ref{one}.\hfill$\square$
+
+\section{Varying scales and interpretation}
+
+\begin{cor}\label{variable}
+Replace $\rho_i$ by an arbitrary positive sequence in
+Theorem~\ref{one}, imposing the outer annulus condition.
+Then \eqref{result} holds at least along a common subsequence
+for all test functions. In particular, in
+\eqref{support}--\eqref{inside} one can use any two
+sequences $a_i,h_i\to0$ of positive numbers, with
+$\rho_i=a_i/\sqrt{h_i}$. It is impossible to have
+\eqref{impossible} at all sufficiently small dyadic
+scales. The same holds with the corresponding lower bound
+for the projected norm in \eqref{low} at any fixed $A$.
+\end{cor}
+
+\begin{proof}
+If some subsequence of $\rho_i$ is bounded away from
+zero, the argument for $\beta\le0$ works on it.
+Otherwise $\rho_i\to0$. Select an infinite subsequence
+of indices $i$ with $\sup_{j\ge i}\rho_j\le2\rho_i$,
+by taking successive approximate tail maxima. The only
+change to the rest of the proof is the estimate on $sK$,
+now $C_K s$ for the gradient norm. The estimate
+$c s/2\le C_K s^2$ still proves vanishing.
+\end{proof}
+
+\paragraph{What the annulus tests.}
+The proof compares the physical polarizations of the
+linearized Riemann tensor in $\hneg$ to the quadratic
+energy carried by the metric derivatives. The angular
+variables can vary freely in the cone. The hypothesis
+for $\beta>0$ rules out supply of energy through its
+outer annulus at that order. Even without this hypothesis,
+the proof gives the local conserved measure
+\eqref{stress}--\eqref{detect} and the linearized vacuum
+field $U$. Both can come from outside. For example a
+smooth wave at a regular point can have a nonzero
+linearized curvature at the corresponding second order
+of a Taylor expansion, with nonzero outer annulus tests.
+
+\paragraph{Resolution and pure gauge.}
+A lower estimate for $|\partial g|$ alone is no
+substitute for the curvature test. For example choose
+a smooth bump $f$ and use locally the spatial coordinate
+change in flat space
+\[
+   (t,x)\mapsto (t,x^1+a h f((t+x^3)/h),x^2,x^3).
+\]
+The metric derivative can have size $a/h$ in the
+layer and the curvature is identically zero. Also,
+a curvature norm with the correct power of $h$ may
+be entirely at frequencies larger than $1/h$ by a
+factor tending to infinity. In that case the conclusion
+\eqref{low} is compatible with that norm. These two
+effects should be distinguished when using the test on
+intermittent profiles.
+
+The theorem is local to the original vacuum region.
+It does not show that a general weak extension has the
+concentration or outer annulus property, or that all
+its curvature is resolved at any given thickness.
+Nor does it give a genericity argument for the
+asymptotically flat data in \cite{target}.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Bur} G.~A.~Burnett, The high-frequency limit in
+general relativity, J.\ Math.\ Phys.\ \textbf{30} (1989),
+90--96.
+\bibitem{GW} S.~R.~Green and R.~M.~Wald, A new framework
+for analyzing the effects of small scale inhomogeneities
+in cosmology, \href{https://arxiv.org/abs/1011.4920}{arXiv:1011.4920}.
+\bibitem{HL} C.~Huneau and J.~Luk, Burnett's conjecture
+in generalized wave coordinates,
+\href{https://arxiv.org/abs/2403.03470}{arXiv:2403.03470}.
+\bibitem{target} Strong cosmic censorship in four-dimensional
+vacuum gravity, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\end{thebibliography}
+\end{document}
