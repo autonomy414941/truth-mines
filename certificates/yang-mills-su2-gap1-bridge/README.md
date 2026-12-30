@@ -294,3 +294,33 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    and uniform dipole/gradient contraction `||grad G_L(d_mu phi)||_2^2 <= ||phi||_2^2` (`all L >= 2`),
    and certifying volume-uniform (`all L >= 28`) sub-Gaussian Green-Ward decay `< 0.037` (`b = 2500`)
    and `< 0.00014` (`b = 6000`) at the `Seed(r_*)` threshold `0.01981` on `L_0 = 28` sheet probes.
+32. **`su2-forest-contact-factorization-and-noncactus-2k3-sv-140`**: Exact rational certificate for
+   acyclic forest-contact factorization of pure-degree-2 multi-sheet Haar moments (`Foil S79-A1a`,
+   certifying exact vanishing of connected cumulants on 16-face `6+10` L-corner and 22-face `6+10+6`
+   3-sheet forest contacts vs the sharp minimal `16`-face `6+10` shared 4-cycle contact `kappa = +16`),
+   `Foil S79-A1b` (`42`-face `10+14+18` pairwise face-disjoint odd cluster on `(Z/5Z)^4` with `E_6 = 0,
+   E_4 = 13` whose vertex corner multigraph at `v_0 = (1,1,1,1)` is the 2-connected non-cactus doubled
+   triangle `2 K_3` of nullity `4 >= 2`, producing fractional connected cumulant `kappa = +2816/9 != 0`
+   via `6j` denominator `3^2 = 9`), exact minimum face count `>= 26 > 20`, and 4D Klarner (`50^k`) SV
+   negative (`< 0.000055`) and derivative (`< 0.001350`, `> 27x` margin inside `0.03568`) bounds across
+   `[0, 1.40]`.
+33. **`su2-complex-fisher-zerofree-disk-and-first-quadrant-cube-zero`**: Exact rational certificate
+   proving a uniform complex Fisher-zero-free disk `{|z| <= 3/4}` across all `L >= 4` via simultaneous
+   all-spin complex Bessel majorization `|u_m(z)| <= u_m(1)` (`|2 I_1(z)/z| >= 2 - A_0(9/64) > 0.928`),
+   discharging the left-collar zero count (`Q_left = 0` for `r <= 3/5`) and cutting `240` harmonic-measure
+   steps (`2^240 > 1.76e72` factor gain) at `r = 1/10 < pi/12` on coprime consecutive pairs `(14, 15)`
+   (`gcd = 1` vs `gcd(14, 16) = 2`, `Foil S79-A2a`), paired with an exact rational `Q(i)` Rouche +
+   Taylor remainder proof (`Foil S79-A2b`, `rouche_ratio < 0.67 < 1`) that the 6-face 3-cube partition
+   function `Z_cube(z) = sum_{d>=1} d^2 (2 I_d(z)/z)^6` has a simple Fisher zero strictly in the open
+   first quadrant inside `|z - z_0| < 1/50000` around `z_0 = 1.78084758 + 2.71716985 i` (`Re z_* > 7/4,
+   Im z_* > 27/10`), refuting naive Lee-Yang imaginary-axis zero localization.
+34. **`su2-coforest-replica-cancellation-and-spinwave-seed-dichotomy`**: Exact rational certificate
+   proving two-sided `(3|Lambda| - 3)` co-forest cancellation of both extensive bulk `48 b L^4` and
+   one-loop `36 L^4 ln b` divergences in the replica free-energy shift `D_{2L}(b)` (reducing the `ln b`
+   coefficient at `L = 14` from unpeeled `5531907/4` `Foil S79-A3a` to exact constant `21/4`, with
+   certified single-plaquette domination `2 I_1(b)/b < e^b / b^(3/2)` at `b in {10, 50}`), and establishing
+   the all-`L >= 14` (`2L >= 28`) massless vs massive spin-wave replica dichotomy: massless 4D `U(1)`
+   (`> 12 e^(-pi) > 0.518 > 26 * 0.01981`) and free 3-color spin waves (`> 36 e^(-pi) > 1.555 > 78 *
+   0.01981`, `Foil S79-A3b`) strictly violate `Seed(r_*)`, whereas massive 3-color modes at physical
+   crossover scale `M = L m_lat = 12` satisfy `D_{2L} < 0.0100 < 0.01981` (`> 2x` margin) uniformly
+   across all `L >= 14`.
