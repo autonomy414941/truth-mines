@@ -11,6 +11,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexU
 public import TruthMines.Results.CmNumberFieldBsdRegulator.RealPeriodBaseAndCmAutomorphisms
 
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FixedPointCorrection
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteCocycle
 
 /-!
 # `F_CM`-Orbit Basis Extraction and Cartan-Field Bashmakov–Sah Isolation Over `GK L`
@@ -601,12 +602,7 @@ theorem bashmakov_sah_cm_target_exists_nf
     have h1 : (ellLvl ℓ n) • Point.map (g : GQ).toAlgHom ((D i).divPt (ellLvl ℓ n)) =
         (ellLvl ℓ n) • (D i).divPt (ellLvl ℓ n) := by
       rw [← map_nsmul, (D i).nsmul_divPt, point_map_toQbarPointNF L A B g (B_pts i)]
-    have hsub_add : Point.map (g : GQ).toAlgHom ((D i).divPt (ellLvl ℓ n)) =
-        (Point.map (g : GQ).toAlgHom ((D i).divPt (ellLvl ℓ n)) - (D i).divPt (ellLvl ℓ n)) +
-          (D i).divPt (ellLvl ℓ n) := by abel
-    have h2 := congrArg (fun X ↦ (ellLvl ℓ n) • X) hsub_add
-    rw [nsmul_add, h1] at h2
-    exact add_right_cancel (h2.symm.trans (zero_add _).symm)
+    rw [nsmul_sub, h1, sub_self]
   let kumVec : ∀ (n : ℕ), GK L → Fin R_CM → (Fin 2 → ZMod (ellLvl ℓ n)) :=
     fun n g i ↦
       (Ψ_an n).symm ⟨Point.map (W' := E.toAffine) (g : GQ).toAlgHom ((D i).divPt (ellLvl ℓ n)) -
@@ -622,85 +618,38 @@ theorem bashmakov_sah_cm_target_exists_nf
     intro n h hh T hT
     exact galoisTorsionRep_fix_torsion (Ψ_an n) (h : GQ) dvd_rfl hh T hT
   have hH_desc : ∀ {k m : ℕ}, k ≤ m → ∀ {g : GK L}, g ∈ H_sub m → g ∈ H_sub k := by
-    intro k m hkm
-    induction m, hkm using Nat.le_induction with
-    | base => exact fun hg ↦ hg
-    | succ m _ ihm =>
-      intro g hg
-      apply ihm
-      change galoisTorsionRep (Ψ_an m) (g : GQ) = 1
-      apply Units.ext
-      rw [← hrep_compat (g : GQ) m]
-      have hm1 : (galoisTorsionRep (Ψ_an (m + 1)) (g : GQ)).val = 1 :=
-        congrArg Units.val (hg : galoisTorsionRep (Ψ_an (m + 1)) (g : GQ) = 1)
-      rw [hm1]
-      ext a' b'
-      let φ := ZMod.castHom (ellLvl_dvd_succ ℓ m) (ZMod (ellLvl ℓ m))
-      change φ ((1 : Matrix (Fin 2) (Fin 2) _) a' b') = (1 : Matrix (Fin 2) (Fin 2) _) a' b'
-      by_cases hab : a' = b'
-      · subst hab; simp
-      · simp [Matrix.one_apply_ne hab]
+    intro k m hkm g hg
+    exact galoisTorsionRep_eq_one_of_level_le Ψ_an (g : GQ)
+      (hrep_compat (g : GQ)) hkm hg
   have hH_le_0 : ∀ (n : ℕ) {h : GK L}, h ∈ H_sub n → h ∈ H_sub 0 :=
     fun n _ hh ↦ hH_desc (Nat.zero_le n) hh
   have hkumVec_cocycle : ∀ (n : ℕ) (g₁' g₂' : GK L) (i : Fin R_CM),
       kumVec n (g₁' * g₂') i =
         kumVec n g₁' i +
           (galoisTorsionRep (Ψ_an n) (g₁' : GQ)).val.mulVec (kumVec n g₂' i) := by
-    intro n g₁' g₂' i
-    apply (Ψ_an n).injective
-    apply Subtype.ext
-    rw [map_add, AddSubgroup.coe_add]
-    have hact : Point.map (W' := E.toAffine) ((g₁' * g₂' : GK L) : GQ).toAlgHom
-        ((D i).divPt (ellLvl ℓ n)) =
-        Point.map (g₁' : GQ).toAlgHom
-          (Point.map (g₂' : GQ).toAlgHom ((D i).divPt (ellLvl ℓ n))) := by
-      set P₀ := (D i).divPt (ellLvl ℓ n)
-      cases P₀ with
-      | zero =>
-        change Point.map ((g₁' * g₂' : GK L) : GQ).toAlgHom 0 =
-          Point.map (g₁' : GQ).toAlgHom (Point.map (g₂' : GQ).toAlgHom 0)
-        rw [Point.map_zero, Point.map_zero, Point.map_zero]
-      | some x y hns =>
-        rw [Point.map_some, Point.map_some, Point.map_some]; rfl
-    have hmv : Point.map (g₁' : GQ).toAlgHom (Ψ_an n (kumVec n g₂' i)).1 =
-        (Ψ_an n ((galoisTorsionRep (Ψ_an n) (g₁' : GQ)).val.mulVec (kumVec n g₂' i))).1 :=
-      (galoisTorsionRep_mulVec_iff (Ψ_an n) (g₁' : GQ) (kumVec n g₂' i) _).mp rfl
-    have h1 := hkumVec_spec n (g₁' * g₂') i
-    rw [hact, hkumVec_spec n g₂' i, map_add, hkumVec_spec n g₁' i, hmv] at h1
-    calc (Ψ_an n (kumVec n (g₁' * g₂') i)).1
-        = ((D i).divPt (ellLvl ℓ n) + (Ψ_an n (kumVec n (g₁' * g₂') i)).1) -
-            (D i).divPt (ellLvl ℓ n) := by abel
-      _ = ((D i).divPt (ellLvl ℓ n) + (Ψ_an n (kumVec n g₁' i)).1 +
-            (Ψ_an n ((galoisTorsionRep (Ψ_an n) (g₁' : GQ)).val.mulVec (kumVec n g₂' i))).1) -
-            (D i).divPt (ellLvl ℓ n) := by rw [← h1]
-      _ = _ := by abel
+    intro n g h i
+    exact finiteKummerVector_mul (GK L).subtype (Ψ_an n)
+      ((D i).divPt (ellLvl ℓ n)) (fun x ↦ kumVec n x i)
+      (fun x ↦ hkumVec_spec n x i) g h
   have hkumVec_H_add : ∀ (n : ℕ) {h₁ : GK L} (h₂ : GK L), h₁ ∈ H_sub n →
       kumVec n (h₁ * h₂) = kumVec n h₁ + kumVec n h₂ := by
     intro n h₁ h₂ hh₁
-    ext i j
-    have hc := hkumVec_cocycle n h₁ h₂ i
-    have hr1 : (galoisTorsionRep (Ψ_an n) (h₁ : GQ)).val = 1 :=
-      congrArg Units.val (hh₁ : galoisTorsionRep (Ψ_an n) (h₁ : GQ) = 1)
-    rw [hr1, Matrix.one_mulVec] at hc
-    exact congrFun hc j
+    exact finiteKummerVectors_kernel_add (GK L).subtype (Ψ_an n) (kumVec n)
+      (hkumVec_cocycle n) h₂ hh₁
   have hkumVec_one : ∀ n : ℕ, kumVec n 1 = 0 := by
     intro n
-    have h := hkumVec_H_add n 1 (H_sub n).one_mem
-    rw [mul_one] at h
-    exact add_right_cancel (h.symm.trans (zero_add _).symm)
+    exact finiteKummerVectors_one (GK L).subtype (Ψ_an n) (kumVec n) (hkumVec_cocycle n)
   have hkumVec_H_pow : ∀ (n : ℕ) {h : GK L}, h ∈ H_sub n → ∀ m : ℕ,
       kumVec n (h ^ m) = m • kumVec n h := by
     intro n h hh m
-    induction m with
-    | zero => rw [pow_zero, zero_nsmul, hkumVec_one]
-    | succ m ihm => rw [pow_succ', hkumVec_H_add n (h ^ m) hh, ihm, succ_nsmul']
+    exact finiteKummerVectors_kernel_pow (GK L).subtype (Ψ_an n) (kumVec n)
+      (hkumVec_cocycle n) hh m
   have hkumVec_compat : ∀ (n : ℕ) (g : GK L) (i : Fin R_CM) (j : Fin 2),
       (kumVec (n + 1) g i j).cast = kumVec n g i j := by
     intro n g i j
     have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
     have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
       Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)
-    have hhi := congrArg (fun P ↦ ℓ • P) (hkumVec_spec (n + 1) g i)
     have hdiv_lo : ℓ • (D i).divPt (ellLvl ℓ (n + 1)) = (D i).divPt (ellLvl ℓ n) := by
       have h1 := (D i).div_nsmul_divPt hdvd
       rwa [hquot] at h1
@@ -709,13 +658,10 @@ theorem bashmakov_sah_cm_target_exists_nf
       have h1 := D₀.div_nsmul_torsionHom hdvd (kumVec (n + 1) g i)
       rw [hquot] at h1
       rwa [hΨ_apply (n + 1), hΨ_apply n]
-    rw [← map_nsmul, nsmul_add, hdiv_lo, htors_lo, hkumVec_spec n g i] at hhi
-    have heq_pt : (Ψ_an n (kumVec n g i)).1 =
-        (Ψ_an n (fun b ↦ (kumVec (n + 1) g i b).cast)).1 :=
-      add_left_cancel hhi
-    have heq_vec : kumVec n g i = fun b ↦ (kumVec (n + 1) g i b).cast :=
-      (Ψ_an n).injective (Subtype.ext heq_pt)
-    exact (congrFun heq_vec j).symm
+    exact finiteKummerVector_cast_of_nsmul (Ψ_an n) (Ψ_an (n + 1)) (g : GQ)
+      ((D i).divPt (ellLvl ℓ n)) ((D i).divPt (ellLvl ℓ (n + 1)))
+      (kumVec n g i) (kumVec (n + 1) g i)
+      (hkumVec_spec n g i) (hkumVec_spec (n + 1) g i) ℓ hdiv_lo htors_lo j
   have hsurj_level0 : ∀ n : ℕ,
       ∀ target : Fin R_CM → (Fin 2 → ZMod ℓ), ∃ h ∈ H_sub n, kumVec 0 h = target := by
     intro n
