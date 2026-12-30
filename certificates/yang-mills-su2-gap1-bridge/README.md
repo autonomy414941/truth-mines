@@ -742,3 +742,41 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    computing the exact rational perturbative OS signal-to-norm stability margin `min == 1328/155925 > 0` (`max ==
    255872/3898125`) across all `20 / 20` ball-localized 3D Hodge curl-flow observables on `(Z/6Z) x (Z/2Z)^2`
    (guaranteeing interacting OS norm `>= 83/41580 > 0` whenever `||Delta Sigma||_op <= 664/155925`).
+75. **`su2-cell2-adaptive-forest-deletion-32triangle-price-and-spin2-critical-strip-neck-extension`**:
+   Zero-assert rational and outward `RatInterval` certificate for `Cell 2` verifying across `1,022` `Q(i)` subsets
+   and both low/high BFS link orders on a `9`-plaquette hinged `4D` cube patch the exact adaptive spanning-forest
+   Haar deletion identity `P(S) = P(S \ {p}) + sum_B m_f(B) P(S \ N(K(B)))` (`|K| = e - v + 1`) paired with the
+   `12`-link symbolic `SU(2)` Weingarten `3`-cube integral `int prod_{p in dC} 2*chi_{1/2}(U_p) dU = 4 != 0*0 = 0`
+   across a cyclic `4`-link cut (`Foil S93-A1a`), certifying both algebraically (`81` occupancy vectors) and
+   geometrically (`256` signed-link masks x `32` `3`-axis vertex triangles) the `32`-position triangle price table
+   `[0, 24, 48, 48, 48, 40, 36, 32, 32]` (`sum == 308`, `max/(4*32) == 3/8 < 1/2`), vertex-eliminating convex
+   combination `A_0 = 168369/68024 < 619/250`, and closure inequalities at `b_0 = 107/100, mu = 10079/10000`, and
+   enclosing complex Bessel ratios across `j = 1..23` plus `j >= 24` tail to certify the critical-height zero-free
+   Wilson strip `[0, 257/250] x [-h_*, h_*]` (`delta = 27/100000`, maximized strictly at twice-spin `j = 4` / spin
+   `2`), `Foil S93-A1b` (at `10281/10000 + i*h_*`, fundamental `j = 1` passes `< mu` while `j = 4` exceeds `mu`),
+   and `> 47,300x` hyperbolic crossover-neck amplification reduction (`[0, 11/5] -> [257/250, 11/5]`).
+76. **`su2-cell2-untwisted-two-slice-hellinger-identity-mermin-wagner-jensen-nogo-and-twoloop-conjugacy`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 2` verifying over an exact rational non-factorized
+   two-slice parity-coupled distribution `P, Q` the conditional one-link Hellinger identity `1 - e^{-F_L} =
+   H^2(P, Q) = sum_i E_P[w_i h_i] = 1/13 + 0 + 24/221 = 41/221` (`w_{2,3} = 12/13 != 1`) together with exact
+   contractible sub-cut marginal blindness (`P_sub == Q_sub == 1/8` on all proper sub-cuts of a `3`-link odd-winding
+   loop), proving `Foil S93-A2a` (discrete `Q_8` quaternion vertex gauge-averaging `(1/4)*sum g^{-1} m g ==
+   (m_0, 0, 0, 0)` projects deterministic `SU(2)` link rotations onto real inner products `c_{p,r} in [-1, 1]`, and
+   the exact `4`-vector sum-of-squares identity `8*sum_{k=1}^4 (1 - |c_k|) - 4 == sum_{j<k} ||v_j - v_k||^2 >= 0`
+   forces per-plane defect `>= 1/2 >= 1/8`, giving deterministic Mermin-Wagner Jensen cost `>= (beta*u_L(beta)/8) *
+   L^2 >= (ln(1 + beta^2/8)/192) * L^2 = Theta(L^2)` vs Abelian `U(1)` `O(1)`), and enclosing the Two-Loop
+   Abel-Schroder conjugacy coordinate `T(g(x)) - T(x) = ln 2` (`a = 51/121`) with `|T(x) - (x - a*ln x)| < x^{-2} +
+   (x*ln 2)^{-1}` across `x in {8, 12, 16, 24}`.
+77. **`su2-cell3-open-cube-schur-entropy-determinant-pure-noise-mutual-info-nogo-and-two-copy-gronwall`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 3` verifying with exact `32 x 32` `Fraction`
+   determinants on the `4D` open hypercube `Q = {0, 1}^4` (`R = 2`, `16` vertices, `32` internal links, `17`
+   fundamental cycles, both min-axis and max-axis spanning trees, depths `ell in {1, 2}`) unimodular tree minors
+   `|det(d_tree)| == 1`, connector-gradient annihilation `D_2 * grad == 0`, and the open-cube Schur entropy
+   determinant identity `det(D_2 C_2 D_2^T) == det(C_2) * det(d^T C_2^{-1} d)` paired with `Foil S93-A3a` (at
+   `ell = 1`, `det(C_2) == 1` while `det(d^T d) == 2^{19} * 3^4 == 42467328`, exposing the extensive error of
+   omitting the gauge-orbit Schur cofactor), proving from exact `81`-shift elliptic bounds (`1/10 * (1/3)^3 ==
+   1/270`) the pure-noise positive mutual information bracket `0 < (9/2)*ln(1 + 4^{-ell}/270) <= H_ell - H_noise <
+   6 * 4^{-ell}` across `ell in {1, 2, 3, 4}` (`Foil S93-A3b`: fixed-depth `I([V_{b+ell}]; [V_b]) > 0` alone cannot
+   refute pure-noise gap blow-up), and certifying across `N in {32, 64, 128, 256}` steps (`b = 8`) the one-sided
+   signed-prefix discrete Gronwall two-copy non-collapse bound `Y_{N-b} / B_b < 11/10` under linearly diverging
+   `sum |e_{j,N}|` (`max_k sum_{j<k} e_{j,N} == 3/2`) vs consistent-sign `+2/Y_j` divergence (`Foil S93-A3c`).

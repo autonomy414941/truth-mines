@@ -2345,5 +2345,98 @@
     "ball_signal_norm_min": "1328/155925",
     "ball_signal_norm_max": "255872/3898125",
     "ball_perturbed_os_floor": "83/41580"
+  },
+  "cell2_adaptive_forest_and_spin2_strip": {
+    "patch_face_count": 9,
+    "bfs_identity_checks": 1022,
+    "cube_6face_su2_integral": "4",
+    "triangle_price_maxima_table": [
+      0,
+      24,
+      48,
+      48,
+      48,
+      40,
+      36,
+      32,
+      32
+    ],
+    "triangle_price_maxima_sum": 308,
+    "b0_ordinary": "107/100",
+    "y0_ordinary": "104884/100000",
+    "c0_discounted": "15985/1000000",
+    "i0_discounted": "20069/1000000",
+    "cube_discount_a": "47/50",
+    "cube_weight_floor_w": "148/100000",
+    "deletion_ratio_d": "99816/100000",
+    "log_slope_s": "10063/10000",
+    "envelope_multiplier_mu": "10079/10000",
+    "convex_a0_exact": "168369/68024",
+    "convex_a0_cap": "619/250",
+    "critical_strip_re_max": "257/250",
+    "critical_strip_rate_delta": "27/100000",
+    "critical_strip_maximizer_twice_spin": 4,
+    "foil_corner_re": "10281/10000",
+    "neck_b0": "11/5",
+    "neck_half_width": "3/20",
+    "shortened_neck_span": "293/250",
+    "neck_amplification_reduction_floor": "47300"
+  },
+  "cell2_hellinger_mw_and_conjugacy": {
+    "hellinger_global_h2": "41/221",
+    "hellinger_stage_contributions": [
+      "1/13",
+      "0",
+      "24/221"
+    ],
+    "hellinger_nontrivial_weight_w23": "12/13",
+    "mw_plane_defect_sos_floor": "1/2",
+    "mw_jensen_l2_coeff_floor": "1/8",
+    "mw_test_betas": [
+      "1",
+      "2",
+      "4",
+      "8"
+    ],
+    "mw_test_boxes": [
+      16,
+      32,
+      64
+    ],
+    "twoloop_a": "51/121",
+    "conjugacy_test_xs": [
+      "8",
+      "12",
+      "16",
+      "24"
+    ],
+    "conjugacy_orbit_steps": 40
+  },
+  "cell3_schur_entropy_and_gronwall": {
+    "open_cube_side": 2,
+    "open_cube_vertices": 16,
+    "open_cube_internal_edges": 32,
+    "open_cube_cycles": 17,
+    "open_cube_l1_cov_det": "1",
+    "open_cube_l1_laplacian_det": "42467328",
+    "mutual_info_depths": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "mutual_info_lower_denom": 270,
+    "mutual_info_upper_prefactor": "6",
+    "gronwall_step_a": "1/4",
+    "gronwall_step_z": "1/8",
+    "gronwall_target_b": 8,
+    "gronwall_osc_amp": "3/2",
+    "gronwall_test_ns": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "gronwall_ratio_cap": "11/10"
   }
 }

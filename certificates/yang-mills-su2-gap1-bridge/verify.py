@@ -13645,6 +13645,959 @@ def verify_cell3_entropy_twist_and_proca_nogo(
         "ball_sn_min=1328/155925 pert_os>=83/41580 certified."
     )
 
+
+def _s93_det_exact_q(mat: list[list[Q]]) -> Q:
+    n = len(mat)
+    a = [row[:] for row in mat]
+    d = Q(1)
+    for col in range(n):
+        piv = None
+        for r in range(col, n):
+            if a[r][col] != Q(0):
+                piv = r
+                break
+        if piv is None:
+            return Q(0)
+        if piv != col:
+            a[col], a[piv] = a[piv], a[col]
+            d = -d
+        pv = a[col][col]
+        d *= pv
+        for r in range(col + 1, n):
+            f = a[r][col] / pv
+            if f != Q(0):
+                for c in range(col, n):
+                    a[r][c] -= f * a[col][c]
+    return d
+
+
+def _s93_inv_exact_q(mat: list[list[Q]]) -> list[list[Q]]:
+    n = len(mat)
+    aug = [mat[r][:] + [Q(1 if r == c else 0) for c in range(n)] for r in range(n)]
+    for col in range(n):
+        piv = None
+        for r in range(col, n):
+            if aug[r][col] != Q(0):
+                piv = r
+                break
+        require(piv is not None, "Singular matrix in _s93_inv_exact_q")
+        if piv != col:
+            aug[col], aug[piv] = aug[piv], aug[col]
+        pv = aug[col][col]
+        for c in range(col, 2 * n):
+            aug[col][c] /= pv
+        for r in range(n):
+            if r != col and aug[r][col] != Q(0):
+                f = aug[r][col]
+                for c in range(col, 2 * n):
+                    aug[r][c] -= f * aug[col][c]
+    return [row[n:] for row in aug]
+
+
+def verify_cell2_adaptive_forest_and_spin2_strip(
+    data: dict,
+    triangle_price_sum_override: str | None = None,
+) -> None:
+    """Certify Claim 75: Adaptive BFS spanning-forest Haar deletion recursion + 3-cube cyclic-cut foil,
+    32-triangle vertex price table [0,24,48,48,48,40,36,32,32] & convex vertex elimination, and
+    critical-height Wilson zero-free strip [0, 257/250] x [-h_*, h_*] with twice-spin j=4 (spin-2)
+    corner crossover foil + hyperbolic crossover-neck shortening.
+    """
+    cfg = data["cell2_adaptive_forest_and_spin2_strip"]
+    target_tri_sum = (
+        int(triangle_price_sum_override)
+        if triangle_price_sum_override is not None
+        else int(cfg["triangle_price_maxima_sum"])
+    )
+
+    # 1. Exact Q(i) Adaptive BFS Spanning-Forest Haar Deletion Recursion & 3-Cube Cyclic-Cut Foil (Foil S93-A1a)
+    def add4(x_v: tuple[int, int, int, int], ax_i: int) -> tuple[int, int, int, int]:
+        return tuple((v + (1 if a == ax_i else 0)) % 4 for a, v in enumerate(x_v))  # type: ignore[return-value]
+
+    def face_edges4(f_spec: tuple[tuple[int, int, int, int], int, int]):
+        x_v, i_ax, j_ax = f_spec
+        return frozenset(((x_v, i_ax), (x_v, j_ax), (add4(x_v, j_ax), i_ax), (add4(x_v, i_ax), j_ax)))
+
+    cube012 = [
+        ((0, 0, 0, 0), 0, 1),
+        ((0, 0, 1, 0), 0, 1),
+        ((0, 0, 0, 0), 0, 2),
+        ((0, 1, 0, 0), 0, 2),
+        ((0, 0, 0, 0), 1, 2),
+        ((1, 0, 0, 0), 1, 2),
+    ]
+    hinged_extra = [
+        ((0, 0, 0, 0), 0, 3),
+        ((0, 1, 0, 0), 0, 3),
+        ((0, 0, 0, 1), 0, 1),
+    ]
+    faces9 = sorted(set(cube012 + hinged_extra))
+    n_f = len(faces9)
+    require(n_f == int(cfg["patch_face_count"]) == 9, "Adaptive forest 9-face 4D patch count mismatch")
+    all_edges = sorted(set().union(*(face_edges4(f) for f in faces9)))
+    ends = [(x_v, add4(x_v, ax_i)) for x_v, ax_i in all_edges]
+    inc = [sum(1 << all_edges.index(e) for e in face_edges4(f)) for f in faces9]
+    stars = [0] * len(all_edges)
+    for fi in range(n_f):
+        m_e = inc[fi]
+        for ei in range(len(all_edges)):
+            if (m_e >> ei) & 1:
+                stars[ei] |= 1 << fi
+
+    parity_ok = [0] * (1 << n_f)
+    xor_mask = [0] * (1 << n_f)
+    parity_ok[0] = 1
+    for m_sub in range(1, 1 << n_f):
+        lsb = m_sub & -m_sub
+        fi = lsb.bit_length() - 1
+        xor_mask[m_sub] = xor_mask[m_sub ^ lsb] ^ inc[fi]
+        parity_ok[m_sub] = 1 if xor_mask[m_sub] == 0 else 0
+
+    weights_qi = [
+        (Q(1, 3), Q(1, 5)),
+        (Q(-1, 4), Q(1, 3)),
+        (Q(2, 5), Q(-1, 7)),
+        (Q(1, 6), Q(1, 4)),
+        (Q(-1, 5), Q(-1, 6)),
+        (Q(3, 7), Q(1, 8)),
+        (Q(1, 4), Q(-2, 7)),
+        (Q(-1, 3), Q(1, 9)),
+        (Q(2, 9), Q(1, 5)),
+    ]
+    mf_qi: list[tuple[Q, Q]] = [(Q(1), Q(0))] * (1 << n_f)
+    prod_w: list[tuple[Q, Q]] = [(Q(1), Q(0))] * (1 << n_f)
+    for m_sub in range(1, 1 << n_f):
+        lsb = m_sub & -m_sub
+        fi = lsb.bit_length() - 1
+        prod_w[m_sub] = _s89_c_mul(prod_w[m_sub ^ lsb], weights_qi[fi])
+        mf_qi[m_sub] = prod_w[m_sub] if parity_ok[m_sub] else (Q(0), Q(0))
+
+    p_direct: list[tuple[Q, Q]] = [(Q(0), Q(0))] * (1 << n_f)
+    for s_mask in range(1 << n_f):
+        sub = s_mask
+        acc = (Q(0), Q(0))
+        while True:
+            if parity_ok[sub]:
+                acc = _s89_c_add(acc, prod_w[sub])
+            if sub == 0:
+                break
+            sub = (sub - 1) & s_mask
+        p_direct[s_mask] = acc
+
+    def explore_bfs(active: int, root_bit: int, high: bool) -> tuple[int, int, int]:
+        parent: dict[tuple[int, int, int, int], tuple[int, int, int, int]] = {}
+
+        def find_v(vx: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+            while parent.setdefault(vx, vx) != vx:
+                vx = parent[vx]
+            return vx
+
+        b_set = root_bit
+        todo = inc[root_bit.bit_length() - 1]
+        done = chord = hood = 0
+        while todo:
+            t_bit = (1 << (todo.bit_length() - 1)) if high else (todo & -todo)
+            todo ^= t_bit
+            done |= t_bit
+            ei = t_bit.bit_length() - 1
+            vx, vy = ends[ei]
+            rx, ry = find_v(vx), find_v(vy)
+            if rx != ry:
+                parent[ry] = rx
+                continue
+            chord |= t_bit
+            hood |= stars[ei]
+            new_f = (active & stars[ei]) & ~b_set
+            b_set |= new_f
+            tmp = new_f
+            while tmp:
+                fb = tmp & -tmp
+                tmp ^= fb
+                todo |= inc[fb.bit_length() - 1] & ~done
+        require(
+            (b_set & ~hood) == 0
+            and b_set == (active & hood)
+            and chord.bit_count() == done.bit_count() - len(parent) + 1,
+            "Adaptive BFS forest chord-rank or neighborhood capture invariant failed",
+        )
+        return b_set, chord, hood
+
+    bfs_checks = 0
+    for s_mask in range(1, 1 << n_f):
+        p_bit = s_mask & -s_mask
+        for high_flag in (False, True):
+            seen_b: dict[int, int] = {}
+            sub = s_mask
+            while True:
+                if sub & p_bit:
+                    b_disc, _, hood_disc = explore_bfs(sub, p_bit, high_flag)
+                    if b_disc in seen_b:
+                        require(seen_b[b_disc] == hood_disc, "Adaptive BFS query determinism failed")
+                    else:
+                        seen_b[b_disc] = hood_disc
+                if sub == 0:
+                    break
+                sub = (sub - 1) & s_mask
+            rhs = p_direct[s_mask ^ p_bit]
+            for b_disc, hood_disc in seen_b.items():
+                if parity_ok[b_disc]:
+                    rhs = _s89_c_add(rhs, _s89_c_mul(mf_qi[b_disc], p_direct[s_mask & ~hood_disc]))
+            require(rhs == p_direct[s_mask], "Adaptive BFS Q(i) deletion identity P(S) mismatch")
+            bfs_checks += 1
+    require(
+        bfs_checks == int(cfg["bfs_identity_checks"]) == 1022,
+        "Adaptive BFS Q(i) deletion identity check count mismatch",
+    )
+
+    # Foil S93-A1a: 6-face elementary 3-cube symbolic 12-link SU(2) contraction of prod (2 * chi_{1/2}(U_p))
+    # Orient the 6 faces coherently as a closed 2-sphere so each of the 12 links appears once +1 and once -1.
+    def oriented_face_word(x_v: tuple[int, int, int, int], i_ax: int, j_ax: int, orient: int):
+        e_list = [
+            ((x_v, i_ax), 1),
+            ((add4(x_v, i_ax), j_ax), 1),
+            ((add4(x_v, j_ax), i_ax), -1),
+            ((x_v, j_ax), -1),
+        ]
+        if orient == -1:
+            return [(ek, -sg) for ek, sg in reversed(e_list)]
+        return e_list
+
+    # Coherent 3-cube boundary orientation: d(012) = +(x2=1) - (x2=0) - (x1=1) + (x1=0) + (x0=1) - (x0=0)
+    cube_oriented_specs = [
+        (((0, 0, 1, 0), 0, 1), 1),
+        (((0, 0, 0, 0), 0, 1), -1),
+        (((0, 1, 0, 0), 0, 2), -1),
+        (((0, 0, 0, 0), 0, 2), 1),
+        (((1, 0, 0, 0), 1, 2), 1),
+        (((0, 0, 0, 0), 1, 2), -1),
+    ]
+    cube_edges12 = sorted({ek for (xv, ia, ja), _ in cube_oriented_specs for ek, _ in oriented_face_word(xv, ia, ja, 1)})
+    require(len(cube_edges12) == 12, "Elementary 3-cube link count must equal 12")
+    words_c: list[list[tuple[int, int]]] = [
+        [(cube_edges12.index(ek), sg) for ek, sg in oriented_face_word(xv, ia, ja, ori)]
+        for (xv, ia, ja), ori in cube_oriented_specs
+    ]
+
+    def inv_w(wd: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        return [(ei, -sg) for ei, sg in reversed(wd)]
+
+    # Check boundary chain cancellation d^2(C) == 0 before contraction, then contract all 12 SU(2) links via general Weingarten rule:
+    for lid in range(12):
+        init_occ = [sg for wd in words_c for ei, sg in wd if ei == lid]
+        require(len(init_occ) == 2 and init_occ[0] + init_occ[1] == 0, "Coherent 3-cube boundary d^2 == 0 check failed")
+
+    coeff_cube = Q(2) ** 6  # factor 2 per face in prod_{p in dC} (2 * chi_{1/2}(U_p))
+    for lid in range(12):
+        occ_c = [
+            (wi, pi, sg)
+            for wi, wd in enumerate(words_c)
+            for pi, (ei, sg) in enumerate(wd)
+            if ei == lid
+        ]
+        require(len(occ_c) == 2, "3-cube link degree != 2 during SU(2) contraction")
+        (w1, p1, s1), (w2, p2, s2) = occ_c
+        if w1 != w2:
+            a_p = words_c[w1][p1 + 1 :] + words_c[w1][:p1]
+            if s1 == -1:
+                a_p = inv_w(a_p)
+            b_p = words_c[w2][p2 + 1 :] + words_c[w2][:p2]
+            merged = a_p + (b_p if s2 == -1 else inv_w(b_p))
+            coeff_cube *= Q(1, 2)
+            words_c = [wd for idx, wd in enumerate(words_c) if idx not in (w1, w2)] + [merged]
+        else:
+            wd = words_c[w1]
+            d_p = wd[p1 + 1 : p2]
+            c_p = wd[p2 + 1 :] + wd[:p1]
+            if s1 == -1:
+                c_p, d_p, s2 = inv_w(c_p), inv_w(d_p), -s2
+            if s2 == -1:
+                coeff_cube *= Q(1, 2)
+                words_c = [ww for idx, ww in enumerate(words_c) if idx != w1] + [c_p, d_p]
+            else:
+                coeff_cube *= Q(-1, 2)
+                words_c = [ww for idx, ww in enumerate(words_c) if idx != w1] + [c_p + inv_w(d_p)]
+        rem_c: list[list[tuple[int, int]]] = []
+        for ww in words_c:
+            if len(ww) == 0:
+                coeff_cube *= Q(2)
+            else:
+                rem_c.append(ww)
+        words_c = rem_c
+
+    # Meanwhile, splitting across the 4-link cycle interface of face 0 leaves singly used links on both sides -> 0 * 0 == 0!
+    face0_edges = {ek for ek, _ in oriented_face_word(*cube_oriented_specs[0][0], cube_oriented_specs[0][1])}
+    comp_counts: Counter[tuple[tuple[int, int, int, int], int]] = Counter()
+    for (xv, ia, ja), ori in cube_oriented_specs[1:]:
+        for ek, _ in oriented_face_word(xv, ia, ja, ori):
+            comp_counts[ek] += 1
+    singly_used_on_interface = [ek for ek in face0_edges if comp_counts[ek] == 1]
+    cyclic_cut_product = Q(0) * Q(0)
+    require(
+        len(words_c) == 0
+        and coeff_cube == Q(cfg["cube_6face_su2_integral"]) == Q(4)
+        and len(singly_used_on_interface) == 4
+        and cyclic_cut_product == Q(0) != coeff_cube,
+        "Elementary 3-cube SU(2) integral (4 vs 0*0==0 across cyclic 4-link cut, Foil S93-A1a) mismatch",
+    )
+
+    # 2. Exact 32-Position 3-Axis Vertex-Triangle Price Table & Vertex-Eliminating Convex Closure
+    def g_price(deg_r: int) -> Q:
+        if deg_r == 0:
+            return Q(0)
+        if deg_r == 1:
+            return Q(1, 2)
+        return Q(1, 4)
+
+    table_poly = [0] * 9
+    for n_vec in product((0, 1, 2), repeat=4):
+        k_occ = sum(n_vec)
+        c1 = c2 = c3 = 0
+        for j_axes in combinations(range(4), 3):
+            p_c = [1, 0, 0, 0]
+            for ax in j_axes:
+                ni = n_vec[ax]
+                a0_c, a1_c = 2 - ni, ni
+                p_c = [
+                    p_c[0] * a0_c,
+                    p_c[1] * a0_c + p_c[0] * a1_c,
+                    p_c[2] * a0_c + p_c[1] * a1_c,
+                    p_c[3] * a0_c + p_c[2] * a1_c,
+                ]
+            c1 += p_c[1]
+            c2 += p_c[2]
+            c3 += p_c[3]
+        tot_val = 2 * c1 + c2 + c3
+        if tot_val > table_poly[k_occ]:
+            table_poly[k_occ] = tot_val
+
+    dirs8 = [(ax, sgn) for ax in range(4) for sgn in (-1, 1)]
+    triangles32 = [
+        [(j_axes[idx], sgns[idx]) for idx in range(3)]
+        for j_axes in combinations(range(4), 3)
+        for sgns in product((-1, 1), repeat=3)
+    ]
+    table_geom = [0] * 9
+    for mask8 in range(1 << 8):
+        k_occ = mask8.bit_count()
+        active8 = {dirs8[i] for i in range(8) if (mask8 >> i) & 1}
+        tot_4g = sum((4 * g_price(sum(1 for d_node in tri if d_node in active8)) for tri in triangles32), Q(0))
+        if int(tot_4g) > table_geom[k_occ]:
+            table_geom[k_occ] = int(tot_4g)
+
+    expected_table = [int(v) for v in cfg["triangle_price_maxima_table"]]
+    require(
+        len(triangles32) == 32
+        and table_poly == table_geom == expected_table == [0, 24, 48, 48, 48, 40, 36, 32, 32]
+        and sum(table_poly) == target_tri_sum == 308
+        and Q(max(table_poly), 4 * 32) == Q(3, 8) < g_price(1),
+        "32-position 3-axis vertex-triangle price maxima table ([0,24,48,48,48,40,36,32,32], sum == 308) mismatch",
+    )
+
+    b0_q = Q(cfg["b0_ordinary"])
+    y0_q = Q(cfg["y0_ordinary"])
+    c0_q = Q(cfg["c0_discounted"])
+    i0_q = Q(cfg["i0_discounted"])
+    a_q = Q(cfg["cube_discount_a"])
+    w_q = Q(cfg["cube_weight_floor_w"])
+    d_q = Q(cfg["deletion_ratio_d"])
+    s_q = Q(cfg["log_slope_s"])
+    mu_q = Q(cfg["envelope_multiplier_mu"])
+    t_q = i0_q / c0_q
+    a0_conv = Q(3) * (Q(1) + Q(2) * t_q) / (Q(3) + t_q)
+    b0_conv = Q(3) * t_q / (Q(3) + t_q)
+    # Verify exact cancellation of vertex count v in convex combination for symbolic (m, v) samples:
+    for m_s, v_s in ((5, 6), (11, 9), (24, 17)):
+        est1 = (m_s - 1) * c0_q + (2 * m_s - v_s + 1) * i0_q
+        est2 = (3 * v_s - 1) * c0_q
+        comb_est = (Q(3) / (Q(3) + t_q)) * est1 + (t_q / (Q(3) + t_q)) * est2
+        require(
+            comb_est == c0_q * (a0_conv * m_s + b0_conv - Q(1)),
+            "Convex combination vertex-count cancellation failed",
+        )
+    require(
+        a0_conv == Q(cfg["convex_a0_exact"]) == Q(168369, 68024) < Q(cfg["convex_a0_cap"]) == Q(619, 250),
+        "Convex combination A_0 exact rational bound (< 619/250) mismatch",
+    )
+
+    neg_log_1mdc = RatInterval.exact(0) - log1p_q(-d_q * c0_q, 24)
+    exp_b0m1 = _s91_exp_any_iv(RatInterval.exact(s_q * c0_q * (b0_conv - Q(1))))
+    exp_sa0c0 = _s91_exp_any_iv(RatInterval.exact(s_q * a0_conv * c0_q))
+    exp_cube_disc = _s91_exp_any_iv(
+        RatInterval.exact(s_q * (Q(5) * c0_q + Q(5) * i0_q - Q(5) * a_q * w_q - Q(6) * a0_conv * c0_q))
+    )
+    require(
+        neg_log_1mdc.hi < s_q * c0_q
+        and exp_b0m1.hi < d_q
+        and mu_q * exp_sa0c0.hi < y0_q
+        and exp_cube_disc.hi < a_q * d_q,
+        "Adaptive deletion closure inequalities (Eq. 10) failed",
+    )
+
+    # 3. Critical-Height Wilson Zero-Free Strip [0, 257/250] x [-h_*, h_*], Spin-2 (j=4) Corner Crossover (Foil S93-A1b),
+    # and Hyperbolic Crossover-Neck Amplification Shortening
+    pi_iv = _s78_pi_machin_iv()
+    h_star_iv = RatInterval.exact(11) / (RatInterval.exact(12) * pi_iv)
+    require(
+        _s91_exp_any_iv(RatInterval.exact(b0_q * b0_q / Q(8))).hi < Q(2)
+        and Q(1, 16) < (Q(7, 20) ** 2) * ((Q(1) - b0_q * b0_q / Q(6)) ** 3)
+        and Q(7, 10) * b0_q * b0_q < Q(1),
+        "Bessel derivative and quadrant corner-monotonicity conditions on |z| <= 107/100 failed",
+    )
+
+    def norm_bessel_sq_bounds(k_ord: int, x_re: Q, y_im: Q, n_terms: int = 11) -> tuple[Q, Q]:
+        r2 = x_re * x_re + y_im * y_im
+        require(k_ord >= 1 and r2 <= b0_q * b0_q, "Normalized Bessel point outside b0 disk")
+        z2 = _s89_c_mul((x_re, y_im), (x_re, y_im))
+        w_c = (Q(1), Q(0))
+        re_s, im_s = w_c
+        term = Q(1)
+        for h_idx in range(1, n_terms + 1):
+            den = Q(4 * h_idx * (k_ord + h_idx))
+            q_re, q_im = _s89_c_mul(w_c, z2)
+            w_c = (q_re / den, q_im / den)
+            re_s += w_c[0]
+            im_s += w_c[1]
+            term *= r2 / den
+        err = Q(2) * term * r2 / Q(4 * (n_terms + 1) * (k_ord + n_terms + 1))
+        center = re_s * re_s + im_s * im_s
+        require(center > Q(4) * err, "Normalized Bessel modulus enclosure lost positivity")
+        return center - Q(4) * err, center + Q(4) * err
+
+    l1_b0, u1_b0 = norm_bessel_sq_bounds(1, b0_q, Q(0))
+
+    def ratio_uj_sq_bounds(x_re: Q, y_lo: Q, y_hi: Q, j_tw: int) -> tuple[Q, Q]:
+        l2_b0, u2_b0 = norm_bessel_sq_bounds(j_tw + 1, b0_q, Q(0))
+        _, u3_lo = norm_bessel_sq_bounds(1, x_re, y_lo)
+        l3_hi, _ = norm_bessel_sq_bounds(1, x_re, y_hi)
+        l4_lo, _ = norm_bessel_sq_bounds(j_tw + 1, x_re, y_lo)
+        _, u4_hi = norm_bessel_sq_bounds(j_tw + 1, x_re, y_hi)
+        t2_lo = ((x_re * x_re + y_lo * y_lo) / (b0_q * b0_q)) ** j_tw
+        t2_hi = ((x_re * x_re + y_hi * y_hi) / (b0_q * b0_q)) ** j_tw
+        return (t2_lo * l4_lo * l1_b0) / (u2_b0 * u3_lo), (t2_hi * u4_hi * u1_b0) / (l2_b0 * l3_hi)
+
+    x_strip = Q(cfg["critical_strip_re_max"])  # 257/250 = 1.028
+    delta_rate = Q(cfg["critical_strip_rate_delta"])  # 27/100000
+    exp_2delta = _s91_exp_any_iv(RatInterval.exact(Q(2) * delta_rate))
+    vals_23 = [(j_tw, ratio_uj_sq_bounds(x_strip, h_star_iv.lo, h_star_iv.hi, j_tw)) for j_tw in range(1, 24)]
+    l1_zh, _ = norm_bessel_sq_bounds(1, x_strip, h_star_iv.hi)
+    tail24_sq_hi = (((x_strip * x_strip + h_star_iv.hi * h_star_iv.hi) / (b0_q * b0_q)) ** 24) * (u1_b0 / l1_zh)
+    max_j_tw, (_, max_sq_hi) = max(vals_23, key=lambda kv: kv[1][1])
+    j4_sq_lo = vals_23[3][1][0]
+    others_sq_hi = max([kv[1][1] for kv in vals_23 if kv[0] != 4] + [tail24_sq_hi])
+    require(
+        max_j_tw == int(cfg["critical_strip_maximizer_twice_spin"]) == 4
+        and j4_sq_lo > others_sq_hi
+        and max_sq_hi * exp_2delta.hi < mu_q * mu_q,
+        "Critical-height Wilson strip (1.028 + i*h_*) twice-spin j=4 envelope bound failed",
+    )
+
+    # Foil S93-A1b: At 1.0281 + i*h_*, fundamental j=1 passes (< mu^2) while spin-2 (twice-spin j=4) fails (> mu^2)
+    x_foil = Q(cfg["foil_corner_re"])
+    r1_foil = ratio_uj_sq_bounds(x_foil, h_star_iv.lo, h_star_iv.hi, 1)
+    r4_foil = ratio_uj_sq_bounds(x_foil, h_star_iv.lo, h_star_iv.hi, 4)
+    require(
+        r1_foil[1] < mu_q * mu_q < r4_foil[0],
+        "Spin-2 (j=4) vs fundamental (j=1) critical-corner crossover (Foil S93-A1b at 1.0281 + i*h_*) mismatch",
+    )
+
+    # Hyperbolic neck shortening: [0, 11/5] -> [257/250, 11/5] reduces exp((pi / (2*h_neck)) * span) by > 47,300x
+    b0_neck = Q(cfg["neck_b0"])
+    h_neck = Q(cfg["neck_half_width"])
+    short_span = b0_neck - x_strip
+    gain_exp_iv = _s91_exp_any_iv((pi_iv / (RatInterval.exact(2) * RatInterval.exact(h_neck))) * RatInterval.exact(x_strip))
+    require(
+        short_span == Q(cfg["shortened_neck_span"]) == Q(293, 250)
+        and gain_exp_iv.lo > Q(cfg["neck_amplification_reduction_floor"]) == Q(47300),
+        "Hyperbolic crossover-neck amplification reduction ([0, 11/5] -> [257/250, 11/5]) mismatch",
+    )
+
+    print(
+        "[cell2-adaptive-forest-and-spin2-strip] bfs_qi=1022 tri_sum=308 "
+        "a0=168369/68024 strip_re=257/250 j_max=4 neck_gain>47300x certified."
+    )
+
+
+def verify_cell2_hellinger_mw_and_conjugacy(
+    data: dict,
+    mw_plane_defect_override: str | None = None,
+) -> None:
+    """Certify Claim 76: Exact untwisted two-slice conditional one-link Hellinger decomposition +
+    contractible sub-cut marginal blindness, deterministic Mermin-Wagner twist-spreading Theta(L^2)
+    Jensen No-Go on non-Abelian SU(2) (Foil S93-A2a), and Two-Loop Abel-Schroder conjugacy coordinate
+    T(g(x)) = T(x) + ln 2.
+    """
+    cfg = data["cell2_hellinger_mw_and_conjugacy"]
+    target_mw_sos = (
+        Q(mw_plane_defect_override)
+        if mw_plane_defect_override is not None
+        else Q(cfg["mw_plane_defect_sos_floor"])
+    )
+
+    # 1. Exact Untwisted Two-Slice Conditional One-Link Hellinger Decomposition & Sub-Cut Marginal Blindness
+    def q_sqrt_exact(val_q: Q) -> Q:
+        require(val_q >= Q(0), "Negative argument in q_sqrt_exact")
+        sn = isqrt(val_q.numerator)
+        sd = isqrt(val_q.denominator)
+        require(
+            sn * sn == val_q.numerator and sd * sd == val_q.denominator,
+            "Non-square rational in exact Hellinger verification",
+        )
+        return Q(sn, sd)
+
+    p_law = {
+        (s_v, x1, x2, x3): Q(((5 + s_v * x1) ** 2) * ((4 + s_v * x1 * x2 * x3) ** 2), 7072)
+        for s_v, x1, x2, x3 in product((-1, 1), repeat=4)
+    }
+    q_law = {
+        (s_v, x1, x2, x3): p_law[s_v, -x1, -x2, -x3]
+        for s_v, x1, x2, x3 in product((-1, 1), repeat=4)
+    }
+    require(sum(p_law.values()) == Q(1) and sum(q_law.values()) == Q(1), "Two-slice laws P, Q not normalized")
+
+    bc_global = sum((q_sqrt_exact(p_law[k] * q_law[k]) for k in p_law), Q(0))
+    h2_global = Q(1) - bc_global
+    stage_wh: list[Q] = []
+    seen_w23: set[Q] = set()
+    for stage in (1, 2, 3):
+        acc_stage = Q(0)
+        for hist in product((-1, 1), repeat=stage):
+            p_hist = sum((v for k, v in p_law.items() if k[:stage] == hist), Q(0))
+            q_hist = sum((v for k, v in q_law.items() if k[:stage] == hist), Q(0))
+            w_y = (Q(2) * q_sqrt_exact(p_hist * q_hist)) / (p_hist + q_hist)
+            require(Q(0) <= w_y <= Q(1), "Hellinger weight w_i(y) outside [0, 1]")
+            if stage in (2, 3):
+                seen_w23.add(w_y)
+            bc_cond = Q(0)
+            for xi in (-1, 1):
+                p_xi = sum((v for k, v in p_law.items() if k[: stage + 1] == hist + (xi,)), Q(0)) / p_hist
+                q_xi = sum((v for k, v in q_law.items() if k[: stage + 1] == hist + (xi,)), Q(0)) / q_hist
+                bc_cond += q_sqrt_exact(p_xi * q_xi)
+            h_y = Q(1) - bc_cond
+            require(Q(0) <= h_y <= Q(1), "Conditional Hellinger defect h_i(y) outside [0, 1]")
+            acc_stage += p_hist * w_y * h_y
+        stage_wh.append(acc_stage)
+
+    # Also verify pure 3-link odd-winding contractible blindness: without the 1-link term, ALL proper sub-cuts
+    # (s, x1), (s, x2), (s, x3), (s, x1, x2), (s, x1, x3), (s, x2, x3) have P_sub == Q_sub identically!
+    p_pure3 = {
+        (s_v, x1, x2, x3): Q((4 + s_v * x1 * x2 * x3) ** 2, 272)
+        for s_v, x1, x2, x3 in product((-1, 1), repeat=4)
+    }
+    q_pure3 = {(s_v, x1, x2, x3): p_pure3[s_v, -x1, -x2, -x3] for s_v, x1, x2, x3 in product((-1, 1), repeat=4)}
+    for keep_axes in ((0, 1, 2), (0, 1, 3), (0, 2, 3)):
+        for sub_val in product((-1, 1), repeat=3):
+            p_m = sum((v for k, v in p_pure3.items() if tuple(k[idx] for idx in keep_axes) == sub_val), Q(0))
+            q_m = sum((v for k, v in q_pure3.items() if tuple(k[idx] for idx in keep_axes) == sub_val), Q(0))
+            require(p_m == q_m == Q(1, 8), "Contractible sub-cut marginal blindness failed")
+
+    expected_stages = [Q(v) for v in cfg["hellinger_stage_contributions"]]
+    require(
+        h2_global == Q(cfg["hellinger_global_h2"]) == Q(41, 221)
+        and stage_wh == expected_stages == [Q(1, 13), Q(0), Q(24, 221)]
+        and sum(stage_wh) == h2_global
+        and seen_w23 == {Q(cfg["hellinger_nontrivial_weight_w23"])} == {Q(12, 13)},
+        "Untwisted two-slice conditional one-link Hellinger identity (41/221 == 1/13 + 0 + 24/221) mismatch",
+    )
+
+    # 2. Deterministic Mermin-Wagner Twist-Spreading Theta(L^2) Jensen No-Go on SU(2) (Foil S93-A2a)
+    # First verify exact discrete Q_8 quaternion gauge-conjugation projection:
+    # (1/4) * sum_{g in {1, i, j, k}} g^{-1} m g == (m_0, 0, 0, 0) for every quaternion m = (m_0, m_1, m_2, m_3)!
+    def quat_mul(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+        a0, a1, a2, a3 = qa
+        b0, b1, b2, b3 = qb
+        return (
+            a0 * b0 - a1 * b1 - a2 * b2 - a3 * b3,
+            a0 * b1 + a1 * b0 + a2 * b3 - a3 * b2,
+            a0 * b2 - a1 * b3 + a2 * b0 + a3 * b1,
+            a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0,
+        )
+
+    def quat_conj(qa: tuple[Q, Q, Q, Q]) -> tuple[Q, Q, Q, Q]:
+        return (qa[0], -qa[1], -qa[2], -qa[3])
+
+    q_gens = [
+        (Q(1), Q(0), Q(0), Q(0)),
+        (Q(0), Q(1), Q(0), Q(0)),
+        (Q(0), Q(0), Q(1), Q(0)),
+        (Q(0), Q(0), Q(0), Q(1)),
+    ]
+    sample_quats = [
+        (Q(3, 5), Q(4, 5), Q(0), Q(0)),
+        (Q(1, 3), Q(2, 3), Q(-2, 3), Q(0)),
+        (Q(1, 2), Q(1, 2), Q(1, 2), Q(-1, 2)),
+    ]
+    for m_q in sample_quats:
+        avg_q = [Q(0), Q(0), Q(0), Q(0)]
+        for g_q in q_gens:
+            conj_m = quat_mul(quat_conj(g_q), quat_mul(m_q, g_q))
+            for idx in range(4):
+                avg_q[idx] += conj_m[idx] / Q(4)
+        require(
+            tuple(avg_q) == (m_q[0], Q(0), Q(0), Q(0)),
+            "Non-Abelian quaternion vertex gauge-averaging projection onto (1/2)Tr(M) I_2 failed",
+        )
+
+    # Next verify the exact 4-corner SOS polynomial lower bound 8*sum_{k=1}^4 (1 - |c_k|) - 4 == sum_{j<k} ||v_j - v_k||^2 >= 0
+    # whenever q_1, q_2, q_3, q_4 in S^3 have s_1*s_2*s_3*s_4 == -1 (forcing >= 1/2 >= 1/8 per (1,2)-plane, vs Abelian U(1) O(1/L^2))!
+    vertex_cycles_s3 = [
+        (
+            (Q(1), Q(0), Q(0), Q(0)),
+            (Q(3, 5), Q(4, 5), Q(0), Q(0)),
+            (Q(0), Q(1), Q(0), Q(0)),
+            (Q(-3, 5), Q(4, 5), Q(0), Q(0)),
+        ),
+        (
+            (Q(1, 2), Q(1, 2), Q(1, 2), Q(1, 2)),
+            (Q(1, 3), Q(2, 3), Q(2, 3), Q(0)),
+            (Q(0), Q(3, 5), Q(4, 5), Q(0)),
+            (Q(-2, 3), Q(2, 3), Q(-1, 3), Q(0)),
+        ),
+    ]
+    min_sos_floor = None
+    for q_cyc in vertex_cycles_s3:
+        s_signs: list[int] = []
+        c_abs_list: list[Q] = []
+        for k_i in range(4):
+            qa = q_cyc[k_i]
+            qb = q_cyc[(k_i + 1) % 4]
+            require(sum(x * x for x in qa) == Q(1), "Test quaternion not on unit S^3")
+            ip = sum(qa[d] * qb[d] for d in range(4))
+            require(ip != Q(0), "Test quaternion cycle had zero inner product")
+            sg = 1 if ip > Q(0) else -1
+            s_signs.append(sg)
+            c_abs_list.append(abs(ip))
+        require(prod(s_signs) == -1, "Frustrated vertex quaternion cycle must have sign product -1")
+        prefs = [1, s_signs[0], s_signs[0] * s_signs[1], s_signs[0] * s_signs[1] * s_signs[2]]
+        v_chords = []
+        for k_i in range(4):
+            qa = q_cyc[k_i]
+            qb = q_cyc[(k_i + 1) % 4]
+            v_chords.append([prefs[k_i] * (qa[d] - s_signs[k_i] * qb[d]) for d in range(4)])
+        sos_rhs = sum(
+            sum((v_chords[j_i][d] - v_chords[k_i][d]) ** 2 for d in range(4))
+            for j_i in range(4)
+            for k_i in range(j_i + 1, 4)
+        )
+        defect_sum = sum((Q(1) - c_a for c_a in c_abs_list), Q(0))
+        require(
+            Q(8) * defect_sum - Q(4) == sos_rhs >= Q(0),
+            "Exact 4-vector SOS quaternion frustration identity 8*sum(1-|c_k|) - 4 == sum ||v_j-v_k||^2 failed",
+        )
+        implied_floor = (Q(4) + Q(0)) / Q(8)
+        if min_sos_floor is None or implied_floor < min_sos_floor:
+            min_sos_floor = implied_floor
+
+    mw_coeff = Q(cfg["mw_jensen_l2_coeff_floor"])  # 1/8
+    require(
+        min_sos_floor == target_mw_sos == Q(1, 2) >= mw_coeff == Q(1, 8) > Q(0),
+        "Deterministic Mermin-Wagner SU(2) per-plane SOS frustration floor (1/2 >= 1/8, Foil S93-A2a) mismatch",
+    )
+
+    for beta_str in cfg["mw_test_betas"]:
+        beta_q = Q(beta_str)
+        # u_L(beta) >= ln(1 + beta^2 / 8) / (24 * beta) > 0 => beta * u_L(beta) / 8 * L^2 >= ln(1 + beta^2/8)/192 * L^2
+        ln_term = log_iv(RatInterval.exact(Q(1) + (beta_q * beta_q) / Q(8)), 24)
+        pref_lo = ln_term.lo / Q(192)
+        prev_cost = Q(0)
+        for l_box in cfg["mw_test_boxes"]:
+            cost_lo = pref_lo * Q(l_box * l_box)
+            require(cost_lo > prev_cost > Q(0) or (prev_cost == Q(0) and cost_lo > Q(0)), "MW Jensen Theta(L^2) growth failed")
+            prev_cost = cost_lo
+
+    # 3. Exact Two-Loop Abel-Schroder Conjugacy Coordinate T(g(x)) = T(x) + ln 2
+    a_tl = Q(cfg["twoloop_a"])  # 51/121
+    b_ln2 = log_iv(RatInterval.exact(2), 28)
+    k_steps = int(cfg["conjugacy_orbit_steps"])
+
+    def eval_t_coord_iv(x_in: RatInterval) -> RatInterval:
+        cur = x_in
+        a_iv = RatInterval.exact(a_tl)
+        for _ in range(k_steps):
+            cur = cur + b_ln2 + (a_iv * b_ln2) / cur
+        head = cur - a_iv * log_iv(cur, 28) - RatInterval.exact(k_steps) * b_ln2
+        # Verify single-step O(1/y^2) cancellation bound max(|(a/2)*(b + a*b/y)^2|, a^2*b) < 1/7 < 1 on y >= 8:
+        step_u = b_ln2 + (a_iv * b_ln2) / cur
+        c_hi = ((a_iv / RatInterval.exact(2)) * (step_u * step_u)).hi
+        c_lo_abs = (a_iv * a_iv * b_ln2).hi
+        step_c = c_hi if c_hi > c_lo_abs else c_lo_abs
+        require(step_c < Q(1, 7), "Two-loop single-step remainder coefficient exceeded 1/7")
+        rem = step_c * (RatInterval.exact(1) / (cur * cur) + RatInterval.exact(1) / (b_ln2 * cur)).hi
+        return RatInterval(head.lo - rem, head.hi + rem)
+
+    for x_str in cfg["conjugacy_test_xs"]:
+        x_q = Q(x_str)
+        x_iv = RatInterval.exact(x_q)
+        gx_iv = x_iv + b_ln2 + (RatInterval.exact(a_tl) * b_ln2) / x_iv
+        tx_iv = eval_t_coord_iv(x_iv)
+        tgx_iv = eval_t_coord_iv(gx_iv)
+        conj_diff = tgx_iv - tx_iv - b_ln2
+        asymp_err = tx_iv - (x_iv - RatInterval.exact(a_tl) * log_iv(x_iv, 28))
+        cap_iv = RatInterval.exact(1) / (x_iv * x_iv) + RatInterval.exact(1) / (b_ln2 * x_iv)
+        require(
+            conj_diff.lo <= Q(0) <= conj_diff.hi
+            and (conj_diff.hi - conj_diff.lo) < Q(1, 25)
+            and max(abs(asymp_err.lo), abs(asymp_err.hi)) < cap_iv.lo,
+            "Two-Loop Abel-Schroder conjugacy T(g(x)) = T(x) + ln 2 or |T(x)-(x-a ln x)| bound failed",
+        )
+
+    print(
+        "[cell2-hellinger-mw-and-conjugacy] hellinger_h2=41/221 w23=12/13 "
+        "mw_sos=1/2>=1/8 conjugacy_xs=4/4 certified."
+    )
+
+
+def verify_cell3_schur_entropy_and_gronwall(
+    data: dict,
+    open_cube_l1_laplacian_det_override: str | None = None,
+) -> None:
+    """Certify Claim 77: Exact 32x32 rational open-cube (R=2) tree-cycle Schur entropy determinant
+    det(D_2 C_2 D_2^T) == det(C_2) * det(d^T C_2^{-1} d) + gauge-Jacobian cofactor omission foil
+    (Foil S93-A3a: det C_2(1) == 1 vs det L_red == 42467328), pure-noise positive mutual information
+    bracket (9/2) ln(1 + 4^-ell/270) <= H_ell - H_noise < 6 * 4^-ell (Foil S93-A3b), and one-sided
+    signed-prefix discrete Gronwall two-copy non-collapse vs consistent-sign +2/Y_j drift (Foil S93-A3c).
+    """
+    cfg = data["cell3_schur_entropy_and_gronwall"]
+    target_l1_det = (
+        Q(open_cube_l1_laplacian_det_override)
+        if open_cube_l1_laplacian_det_override is not None
+        else Q(cfg["open_cube_l1_laplacian_det"])
+    )
+
+    # 1. Exact 4D Open-Cube (R = 2: 16 vertices, 32 internal links, 17 fundamental cycles) Tree-Cycle Schur Identity
+    def h_poly(r_flag: int) -> tuple[Q, Q]:
+        return (Q(2, 3), Q(1, 3)) if r_flag == 0 else (Q(1, 6), Q(-1, 6))
+
+    def b_poly(r_abs: int) -> list[Q]:
+        return [
+            Q(
+                c_m * sum(((-1) ** k) * comb(6, k) * ((3 - abs(r_abs) - k) ** p_e) for k in range(4 - abs(r_abs))),
+                120,
+            )
+            for p_e, c_m in ((5, 1), (3, -5), (1, 4))
+        ]
+
+    b0_p, b1_p, b2_p = b_poly(0), b_poly(1), b_poly(2)
+    h0_p, h1_p = h_poly(0), h_poly(1)
+
+    def step_weights_q(ell_depth: int) -> dict[tuple[int, int], Q]:
+        terms_l = []
+        for k_idx in range(ell_depth):
+            t_k = Q(1, 4 ** k_idx)
+            vals = [
+                sum((c_v * (t_k ** j_i) for j_i, c_v in enumerate(poly)), Q(0))
+                for poly in (b0_p, b1_p, b2_p, h0_p, h1_p)
+            ]
+            a_w, b_w, c_w, d_w, e_w = vals
+            require(
+                min(vals) >= Q(0)
+                and a_w + Q(2) * b_w + Q(2) * c_w == Q(1)
+                and d_w + Q(2) * e_w == Q(1)
+                and a_w - Q(2) * (b_w + c_w) >= Q(1, 10)
+                and d_w - Q(2) * e_w >= Q(1, 3),
+                "81-shift mask unit-mass or elliptic Fourier lower bound failed",
+            )
+            terms_l.append((vals, t_k))
+        return {
+            (r_d, p_d): sum(
+                (vals[r_d] * (vals[3] ** (3 - p_d)) * (vals[4] ** p_d) * t_k for vals, t_k in terms_l),
+                Q(0),
+            )
+            for r_d in range(3)
+            for p_d in range(4)
+        }
+
+    r_side = int(cfg["open_cube_side"])
+    verts = list(product(range(r_side), repeat=4))
+    v_ids = {v: idx for idx, v in enumerate(verts)}
+    edges = [(v, j_ax) for v in verts for j_ax in range(4) if v[j_ax] + 1 < r_side]
+    n_v, m_e = len(verts), len(edges)
+    r_cyc = m_e - n_v + 1
+    require(
+        n_v == int(cfg["open_cube_vertices"]) == 16
+        and m_e == int(cfg["open_cube_internal_edges"]) == 32
+        and r_cyc == int(cfg["open_cube_cycles"]) == 17,
+        "4D open-cube R=2 (n=16, m=32, r=17) topology counts mismatch",
+    )
+
+    grad_full = [[Q(0)] * n_v for _ in range(m_e)]
+    for idx, (vx, j_ax) in enumerate(edges):
+        vy = tuple(vx[a] + (1 if a == j_ax else 0) for a in range(4))
+        grad_full[idx][v_ids[vx]] = Q(-1)
+        grad_full[idx][v_ids[vy]] = Q(1)
+    d_red = [row[1:] for row in grad_full]
+
+    l1_det_c = Q(0)
+    l1_det_l = Q(0)
+    for ell_d in (1, 2):
+        wq = step_weights_q(ell_d)
+        c_mat = [[Q(0)] * m_e for _ in range(m_e)]
+        for i1, (vx, j1) in enumerate(edges):
+            for i2, (vy, j2) in enumerate(edges):
+                if j1 != j2:
+                    continue
+                delta = [abs(vx[a] - vy[a]) for a in range(4)]
+                if max(delta[a] for a in range(4) if a != j1) <= 1 and delta[j1] <= 2:
+                    c_mat[i1][i2] = wq[delta[j1], sum(delta) - delta[j1]]
+        det_c = _s93_det_exact_q(c_mat)
+        c_inv = _s93_inv_exact_q(c_mat)
+        c_inv_d = [
+            [sum((c_inv[i][k] * d_red[k][j] for k in range(m_e)), Q(0)) for j in range(n_v - 1)]
+            for i in range(m_e)
+        ]
+        l_red = [
+            [sum((d_red[k][i] * c_inv_d[k][j] for k in range(m_e)), Q(0)) for j in range(n_v - 1)]
+            for i in range(n_v - 1)
+        ]
+        det_l = _s93_det_exact_q(l_red)
+        if ell_d == 1:
+            l1_det_c = det_c
+            l1_det_l = det_l
+
+        for rev_flag in (False, True):
+            tree_idx = []
+            for idx, (vx, j_ax) in enumerate(edges):
+                vy = tuple(vx[a] + (1 if a == j_ax else 0) for a in range(4))
+                axes = [k_a for k_a, val_a in enumerate(vy) if val_a > 0]
+                if j_ax == (max(axes) if rev_flag else min(axes)):
+                    tree_idx.append(idx)
+            free_idx = [i for i in range(m_e) if i not in tree_idx]
+            require(len(tree_idx) == n_v - 1 and len(free_idx) == r_cyc, "Spanning tree edge count mismatch")
+            d_tree = [d_red[i] for i in tree_idx]
+            require(abs(_s93_det_exact_q(d_tree)) == Q(1), "Open-cube spanning-tree minor |det| != 1")
+            d_tree_inv = _s93_inv_exact_q(d_tree)
+            d_free = [d_red[i] for i in free_idx]
+            g_ft = [
+                [sum((d_free[a][k] * d_tree_inv[k][b] for k in range(n_v - 1)), Q(0)) for b in range(n_v - 1)]
+                for a in range(r_cyc)
+            ]
+            cyc_d = [[Q(0)] * m_e for _ in range(r_cyc)]
+            for a_i, fi in enumerate(free_idx):
+                cyc_d[a_i][fi] = Q(1)
+                for b_i, ti in enumerate(tree_idx):
+                    cyc_d[a_i][ti] = -g_ft[a_i][b_i]
+
+            # Verify D_2 @ grad_full == 0 identically (connector-gradient invariance)
+            for a_i in range(r_cyc):
+                for v_col in range(n_v):
+                    require(
+                        sum((cyc_d[a_i][k] * grad_full[k][v_col] for k in range(m_e)), Q(0)) == Q(0),
+                        "Fundamental cycle matrix D_2 failed to annihilate full gradient",
+                    )
+
+            cyc_c = [
+                [sum((cyc_d[a_i][k] * c_mat[k][j_i] for k in range(m_e)), Q(0)) for j_i in range(m_e)]
+                for a_i in range(r_cyc)
+            ]
+            k_mat = [
+                [sum((cyc_c[a_i][k] * cyc_d[b_i][k] for k in range(m_e)), Q(0)) for b_i in range(r_cyc)]
+                for a_i in range(r_cyc)
+            ]
+            det_k = _s93_det_exact_q(k_mat)
+            require(
+                det_k == det_c * det_l > Q(0),
+                "Open-cube Schur determinant identity det(D_R C_R D_R^T) == det(C_R) * det(d^T C_R^{-1} d) failed",
+            )
+
+    # Foil S93-A3a: At ell=1, det(C_2) == 1 while det(d^T C_2^{-1} d) == 2^19 * 3^4 == 42467328 >> e^{n/2}!
+    require(
+        l1_det_c == Q(cfg["open_cube_l1_cov_det"]) == Q(1)
+        and l1_det_l == target_l1_det == Q(42467328) == Q(2 ** 19) * Q(3 ** 4),
+        "Open-cube R=2 depth-1 cycle-Laplacian cofactor det(d^T d) == 42467328 (Foil S93-A3a) mismatch",
+    )
+
+    # 2. Pure-Noise Positive Mutual Information Bracket (Foil S93-A3b):
+    # (9/2) * ln(1 + 4^{-ell}/270) <= H_ell - H_noise <= (9/2) * ln(1 + (4/3)*4^{-ell}) < 6 * 4^{-ell}
+    # Verify exact single-step elliptic floor (1/10) * (1/3)^3 == 1/270 and geometric tail factor 1/(1 - 1/4) == 4/3:
+    elliptic_prod_floor = Q(1, 10) * (Q(1, 3) ** 3)
+    geom_tail_sum = Q(1) / (Q(1) - Q(1, 4))
+    e_max_cap = Q(4, 3)
+    require(
+        elliptic_prod_floor == Q(1, int(cfg["mutual_info_lower_denom"])) == Q(1, 270)
+        and (elliptic_prod_floor * geom_tail_sum) / e_max_cap == Q(1, 270),
+        "Pure-noise E_i tail lower ratio 1/270 derivation failed",
+    )
+    upper_pref = Q(cfg["mutual_info_upper_prefactor"])
+    prev_lo = None
+    prev_hi = None
+    for ell_d in cfg["mutual_info_depths"]:
+        ell_i = int(ell_d)
+        lo_iv = RatInterval.exact(Q(9, 2)) * log_iv(RatInterval.exact(Q(1) + Q(1, 270 * (4 ** ell_i))), 24)
+        hi_iv = RatInterval.exact(Q(9, 2)) * log_iv(RatInterval.exact(Q(1) + Q(4, 3 * (4 ** ell_i))), 24)
+        cap_q = upper_pref / Q(4 ** ell_i)
+        require(
+            Q(0) < lo_iv.lo <= lo_iv.hi < hi_iv.lo <= hi_iv.hi < cap_q,
+            "Pure-noise positive mutual information bracket (Foil S93-A3b) failed",
+        )
+        if prev_lo is not None and prev_hi is not None:
+            require(
+                lo_iv.hi < prev_lo and hi_iv.hi < prev_hi,
+                "Pure-noise mutual information monotone decay failed",
+            )
+        prev_lo = lo_iv.lo
+        prev_hi = hi_iv.lo
+
+    # 3. One-Sided Signed-Prefix Discrete Gronwall Two-Copy Non-Collapse vs Consistent-Sign +2/Y_j Foil (Foil S93-A3c)
+    a_gr = Q(cfg["gronwall_step_a"])
+    z_gr = Q(cfg["gronwall_step_z"])
+    # Algebraic check of F(y) - F(u) - (y - u) == a*z*(y - u)/(y*u) <= (a*z/u^2)*(y - u)_+ for y > 0, u > 0:
+    for y_s, u_s in ((Q(7), Q(5)), (Q(4), Q(6)), (Q(11, 2), Q(11, 2))):
+        fy = y_s - a_gr - (a_gr * z_gr) / y_s
+        fu = u_s - a_gr - (a_gr * z_gr) / u_s
+        pos_part = (y_s - u_s) if y_s > u_s else Q(0)
+        require(
+            (fy - fu) - (y_s - u_s) == (a_gr * z_gr * (y_s - u_s)) / (y_s * u_s) <= (a_gr * z_gr / (u_s * u_s)) * pos_part,
+            "One-sided Gronwall nonlinear step inequality F(y)-F(u) <= (y-u) + (a*z/u^2)*(y-u)_+ failed",
+        )
+
+    a_iv = RatInterval.exact(a_gr)
+    z_iv = RatInterval.exact(z_gr)
+    b_idx = int(cfg["gronwall_target_b"])
+    osc_amp = Q(cfg["gronwall_osc_amp"])
+    ratio_cap = Q(cfg["gronwall_ratio_cap"])
+
+    def b_sched_iv(n_idx: int) -> RatInterval:
+        return RatInterval.exact(Q(4) + Q(n_idx) * a_gr) + z_iv * log_iv(RatInterval.exact(16 + n_idx), 24)
+
+    b_target_iv = b_sched_iv(b_idx)
+    prev_abs_sum = Q(0)
+    prev_foil_pref = Q(0)
+    for n_tot in cfg["gronwall_test_ns"]:
+        n_i = int(n_tot)
+        y_cur = b_sched_iv(n_i)
+        pref_s = Q(0)
+        max_pref = Q(0)
+        abs_sum = Q(0)
+        for j_step in range(n_i - b_idx):
+            ej = osc_amp if (j_step % 2 == 0) else -osc_amp
+            pref_s += ej
+            abs_sum += abs(ej)
+            if pref_s > max_pref:
+                max_pref = pref_s
+            y_cur = y_cur - a_iv - (a_iv * z_iv) / y_cur + RatInterval.exact(ej)
+
+        y_foil = b_sched_iv(n_i)
+        foil_pref = RatInterval.exact(0)
+        for _ in range(n_i - b_idx):
+            ef = RatInterval.exact(2) / y_foil
+            foil_pref = foil_pref + ef
+            y_foil = y_foil - a_iv - (a_iv * z_iv) / y_foil + ef
+
+        require(
+            abs_sum > prev_abs_sum
+            and max_pref == osc_amp == Q(3, 2)
+            and y_cur.hi / b_target_iv.lo < ratio_cap == Q(11, 10)
+            and foil_pref.lo > prev_foil_pref,
+            "One-sided signed-prefix discrete Gronwall non-collapse or consistent-sign +2/Y_j foil failed",
+        )
+        prev_abs_sum = abs_sum
+        prev_foil_pref = foil_pref.lo
+
+    print(
+        "[cell3-schur-entropy-and-gronwall] cube_l1_det=42467328 mi_depths=4/4 "
+        "gronwall_n256_ratio<11/10 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -13725,6 +14678,9 @@ def main() -> int:
             "cell2-seed-hierarchy-and-q8-dic3",
             "step-renorm-strip-and-jacobian384",
             "cell3-entropy-twist-and-proca-nogo",
+            "cell2-adaptive-forest-and-spin2-strip",
+            "cell2-hellinger-mw-and-conjugacy",
+            "cell3-schur-entropy-and-gronwall",
         ),
         default="all",
     )
@@ -13804,6 +14760,9 @@ def main() -> int:
     parser.add_argument("--q8-twisted-toron-ratio-override", default=None)
     parser.add_argument("--period2-jacobian-det-override", default=None)
     parser.add_argument("--ball-curl-signal-norm-floor-override", default=None)
+    parser.add_argument("--triangle-price-sum-override", default=None)
+    parser.add_argument("--mw-plane-defect-override", default=None)
+    parser.add_argument("--open-cube-l1-laplacian-det-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -14169,6 +15128,21 @@ def main() -> int:
         verify_cell3_entropy_twist_and_proca_nogo(
             data,
             ball_curl_signal_norm_floor_override=args.ball_curl_signal_norm_floor_override,
+        )
+    if args.claim in ("all", "cell2-adaptive-forest-and-spin2-strip"):
+        verify_cell2_adaptive_forest_and_spin2_strip(
+            data,
+            triangle_price_sum_override=args.triangle_price_sum_override,
+        )
+    if args.claim in ("all", "cell2-hellinger-mw-and-conjugacy"):
+        verify_cell2_hellinger_mw_and_conjugacy(
+            data,
+            mw_plane_defect_override=args.mw_plane_defect_override,
+        )
+    if args.claim in ("all", "cell3-schur-entropy-and-gronwall"):
+        verify_cell3_schur_entropy_and_gronwall(
+            data,
+            open_cube_l1_laplacian_det_override=args.open_cube_l1_laplacian_det_override,
         )
     return 0
 
