@@ -121,6 +121,102 @@ def threshold_pairs():
     return count
 
 
+def erased_slices(U, generators):
+    """Identity and neighbor tests, including every off-diagonal matrix element."""
+    count = 0
+    for held in range(32):
+        h = held.bit_count()
+        if h not in (1, 2):
+            continue
+        left = [n for n in range(32) if n & held == n]
+        right = [n for n in range(32) if not n & held]
+        # Clean a representative of logical X off all held inputs.
+        group = [(31, 0)]
+        for p, q in generators:
+            group += [(x ^ p, z ^ q) for x, z in group]
+        x, z = next((x, z) for x, z in group if not (x | z) & held)
+        for j in range(32):
+            assert abs(dot(pauli(x, z, U[j]), U[j ^ 1])) == 16
+        for s, a, b, u, v in product(range(16), range(2), range(2), left, left):
+            gram = sum(U[2*s+a][u | k] * U[2*s+b][v | k] for k in right)
+            assert gram == (16 >> h)*(u == v)*(a == b)
+            count += 1
+    return count
+
+
+def filtered(col, pairs, r):
+    """(P + r(I-P)) on a whole group, P the product of Bell projectors."""
+    result = {k: r*h for k, h in col.items()}
+    for k, h in col.items():
+        if any(k[i] != k[j] for i, j in pairs):
+            continue
+        delta = (1-r)*h / 2**len(pairs)
+        for outcome in product(range(2), repeat=len(pairs)):
+            word = list(k)
+            for (i, j), a in zip(pairs, outcome, strict=True):
+                word[i] = word[j] = a
+            key = tuple(word)
+            result[key] = result.get(key, F(0)) + delta
+    return {k: v for k, v in result.items() if v}
+
+
+def inner(x, y, flag=None):
+    return sum((a * y.get(k, 0) for k, a in x.items()
+                if flag is None or (k[0] & 1) == flag), F(0))
+
+
+def edge_columns(U):
+    """Full 14-qubit raw kernel, all represented columns.
+
+    Key (y,x,h0,h1,w,r,l,t) consists of five decoder outputs y, three
+    untested inputs x, two other decoder inputs h0,h1, an arbitrary
+    witness w, the Choi pair r,l of the tested link and a zero t.
+    The local group is (w,h0). The edge group is (t,l) and (r,h1).
+    """
+    base = []
+    for w in range(2):
+        col = {}
+        for y, x, a, b, r in product(range(32), range(8), range(2), range(2), range(2)):
+            value = U[y][a | (b << 1) | (x << 2)]
+            if value:
+                col[y, x, a, b, w, r, r, 0] = F(value)
+        base.append(col)
+    assert all(inner(base[a], base[b]) == 1024*(a == b)
+               for a, b in product(range(2), repeat=2))
+    local, edge = ((4, 2),), ((7, 6), (5, 3))
+    for rv, re, a in ((F(1, 16), F(1, 512), F(1)), (F(13), F(1, 8), F(1)),
+                      (F(2, 3), F(5), F(7, 3)), (F(1, 8), F(11), F(17))):
+        dressed = []
+        for col in base:
+            f = filtered(filtered(col, local, rv), edge, re)
+            assert f == filtered(filtered(col, edge, re), local, rv)
+            g = {k: h*a**(k[0] & 1) for k, h in f.items()}
+            # Inverse sandwich returns precisely the two raw columns.
+            x = {k: h/a**(k[0] & 1) for k, h in g.items()}
+            assert filtered(filtered(x, edge, 1/re), local, 1/rv) == col
+            dressed.append(g)
+        M = [[inner(x, y) for y in dressed] for x in dressed]
+        assert M[0][0]*M[1][1] > M[0][1]**2
+        for x, y in product(dressed, repeat=2):
+            assert inner(x, y, 0)*(1+a*a) == inner(x, y)
+    print("14-qubit edge, both open-witness columns, 4 pairs of independent scales")
+
+
+def many_words():
+    from math import comb
+    for s in (1, 2, 3, 8, 16, 32, 64, 128, 256, 1024):
+        a = F(3, 2)
+        assert (1+a*a)**s >= 2**s
+        # At fixed syndrome the erased transition matrices tensor,
+        # so the weight table is the only remaining dependence.
+        k = s//4
+        fair = sum(F(comb(s, j), 2**s) for j in range(k+1))
+        tilted = sum(comb(s, j)*a**(2*j) for j in range(k+1))/(1+a*a)**s
+        assert tilted <= fair
+        assert fair**4 <= F(16, 27)**s  # exact Chernoff bound for 1/4
+    print("OR and threshold checks through 1,024 reports per site")
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
@@ -132,6 +228,9 @@ def main():
     print("All 16 syndromes, 5 retained share choices, 160 decoder row pairs")
     print(f"{entries} dressed Gram entries, {threshold_pairs()} threshold comparisons")
     print("Vertex plus twice the output projector strictly exceeds I/4")
+    print(erased_slices(U, g), "inverse-decoder erasure matrix elements")
+    edge_columns(U)
+    many_words()
 
 
 if __name__ == "__main__":
