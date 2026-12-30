@@ -18,7 +18,7 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-variable {l : ℕ} {G : Op (Fin l)} {s t : Fin l → Bool} {μ ρ : ℝ}
+variable {α : Type} [Fintype α] {G : Op α} {s t : α → Bool} {μ ρ : ℝ}
 
 
 private theorem diagonal_bound {m r a : ℕ} (K : Finset (Fin (r+1)))
@@ -44,7 +44,7 @@ private theorem diagonal_bound {m r a : ℕ} (K : Finset (Fin (r+1)))
           exact single_le_sum (f := fun y => ∑ z, ‖u (0,x,y,z)‖^2)
             (fun _ _ => sum_nonneg fun _ _ => sq_nonneg _) (mem_univ x)
 
-public theorem chart_bound (hc : openChart G s μ) {v : Fin l → ℂ} (hv : G *ᵥ v = 0) :
+public theorem chart_bound (hc : openChart G s μ) {v : α → ℂ} (hv : G *ᵥ v = 0) :
     sector s v ≤ μ * vectorNormSq v := by
   obtain ⟨m,r,a,K,U,hd,hn,hb,hr⟩ := hc
   obtain ⟨he,hs⟩ := hr v hv

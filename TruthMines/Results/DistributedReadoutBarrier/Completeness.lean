@@ -12,15 +12,16 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 namespace TruthMines.Results.DistributedReadoutBarrier
 noncomputable section
 
-variable {l : ℕ} {G : Op (Fin l)} {s t : Fin l → Bool} {μ ρ : ℝ}
+variable {l : ℕ} {μ ρ : ℝ}
 
 
-private theorem norm_self (v : Fin l → ℂ) : (overlap v v).re = vectorNormSq v := by
+public theorem norm_self {α : Type} [Fintype α] (v : α → ℂ) : (overlap v v).re = vectorNormSq v := by
   unfold overlap dotProduct vectorNormSq
   simp only [Pi.star_apply, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow,
     Complex.re_sum, Complex.ofReal_re]
 
-private theorem energy_proj (hh : G.IsHermitian) (hp : G * G = G) (v : Fin l → ℂ) :
+public theorem energy_proj {α : Type} [Fintype α] {G : Op α}
+    (hh : G.IsHermitian) (hp : G * G = G) (v : α → ℂ) :
     energy G v = vectorNormSq (G *ᵥ v) ∧
     vectorNormSq (v - G *ᵥ v) = vectorNormSq v - energy G v := by
   have e : G *ᵥ (v - G *ᵥ v) = 0 := by

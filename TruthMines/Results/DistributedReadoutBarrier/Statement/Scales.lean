@@ -45,12 +45,12 @@ def Network.scaleTest (W : Network n b d c q) (H : Op (Space b d c q))
     (∀ x, G *ᵥ W.raw x = 0) ∧ (∀ v, H *ᵥ W.decorate 1 v = 0 ↔ G *ᵥ v = 0) ∧
     P.freeAt i W G τ ∧ Q.freeAt j W G τ ∧ ∀ x, P.flatAfter Q i j (W.raw x))
 
-variable {l : ℕ}
+variable {l : ℕ} {α : Type} [Fintype α]
 
-def sector (s : Fin l → Bool) (v : Fin l → ℂ) : ℝ :=
+def sector (s : α → Bool) (v : α → ℂ) : ℝ :=
   ∑ p, if s p then ‖v p‖^2 else 0
 
-def both (s t : Fin l → Bool) : Fin l → Bool := fun p => s p && t p
+def both (s t : α → Bool) : α → Bool := fun p => s p && t p
 
 /-- Coordinates for a set of contracted players. The output Hilbert space
 has dimensions (m+1) × (r+1) × (r+1) × a. The first index labels other
@@ -65,8 +65,8 @@ def atBond {m r a : ℕ} (u : OpenIndex m r a → ℂ) (i : Fin (m+1)) : ℝ :=
 the interior labels and support of the clean outgoing code refer to raw
 kernel vectors. A single-site chart and a joint chart may use different
 uncontracted dimensions. -/
-def openChart (G : Op (Fin l)) (s : Fin l → Bool) (μ : ℝ) : Prop :=
-  ∃ (m r a : ℕ) (K : Finset (Fin (r+1))) (U : Matrix (OpenIndex m r a) (Fin l) ℂ),
+def openChart (G : Op α) (s : α → Bool) (μ : ℝ) : Prop :=
+  ∃ (m r a : ℕ) (K : Finset (Fin (r+1))) (U : Matrix (OpenIndex m r a) α ℂ),
     (K.card : ℝ) ≤ μ * (r+1 : ℝ) * (m+1 : ℝ) ∧
     (∀ v, vectorNormSq (U *ᵥ v) = vectorNormSq v) ∧
     (∀ v, (r+1 : ℝ) * sector s v =
@@ -75,7 +75,7 @@ def openChart (G : Op (Fin l)) (s : Fin l → Bool) (μ : ℝ) : Prop :=
       (∀ i j, atBond (U *ᵥ v) i = atBond (U *ᵥ v) j) ∧
       ∀ x ∉ K, ∀ y z, (U *ᵥ v) (0,x,y,z) = 0
 
-def attenuation (ρ : ℝ) (s t : Fin l → Bool) (v : Fin l → ℂ) : Fin l → ℂ :=
+def attenuation (ρ : ℝ) (s t : α → Bool) (v : α → ℂ) : α → ℂ :=
   fun p => (if s p then (1 : ℂ) else (ρ : ℂ)) *
     (if t p then (1 : ℂ) else (ρ : ℂ)) * v p
 
