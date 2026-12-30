@@ -18001,8 +18001,12 @@ def _load_frontier_foils4():
     import importlib.util
     import pathlib
     try:
-        from ym_redteam_frontier_foils4 import run_frontier_foils_98 as _f98, run_frontier_foils_99 as _f99
-        return _f98, _f99
+        from ym_redteam_frontier_foils4 import (
+            run_frontier_foils_98 as _f98,
+            run_frontier_foils_99 as _f99,
+            run_frontier_foils_100 as _f100,
+        )
+        return _f98, _f99, _f100
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -18010,10 +18014,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100
 
 
-run_frontier_foils_98, run_frontier_foils_99 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19720,8 +19724,24 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 99 suite assertion failed")
 
+    foil100 = run_frontier_foils_100()
+    if not (
+        foil100["rt507_lxxiii_to_lxxviii_below_chord_one_angle_law_and_parallel_pin"]["unconditional_s_max_and_d_max"] == ["2491/5000", "8/5"]
+        and foil100["rt507_lxxiii_to_lxxviii_below_chord_one_angle_law_and_parallel_pin"]["cube_identities_and_hodge_hinges"] == [324, 1944]
+        and foil100["rt507_lxxiii_to_lxxviii_below_chord_one_angle_law_and_parallel_pin"]["green3d_checks_and_parallel_kato_lt"] == [23, "99222/100000"]
+        and foil100["rt508_pass15_all_amplitude_reducible_closure_and_plucker_sitewise_2color"]["reducible_monopole_partitions_and_len4_cubes_plaqs"] == [29, 80, 309]
+        and foil100["rt508_pass15_all_amplitude_reducible_closure_and_plucker_sitewise_2color"]["plucker_sitewise_2col_full_and_half_mchord_gt"] == ["1441/2500", "6769/10000"]
+        and foil100["rt509_cubic_block_influence_obstruction_z2_sewing_and_4e1a_statement_audit"]["betti1_mod_2_3_5_7_twisted_vs_control"] == [[1, 0, 0, 0], [1, 1, 1, 1]]
+        and foil100["rt509_cubic_block_influence_obstruction_z2_sewing_and_4e1a_statement_audit"]["hold_4e1a_statement_lean_off_main"] is True
+        and foil100["rt510_signed_replica_xxxi_perimeter_and_xxxiv_gaussian_thermal_tails"]["coherent_charge_vacfail_and_dyadic_counts"] == [15, 42, 36, 1936]
+        and foil100["rt511_signed_replica_xxxii_superlinear_blnb_nonentry_and_xxxiii_three_values"]["closed_open_spectral_comparisons"] == 3240
+        and foil100["rt512_sec86_claims53_to_55_strip_bridge_30face_wigner_6j_and_allspin_diagonal_flip"]["min_cyclic_c3_faces_and_c333"] == [30, "-5832/25"]
+        and foil100["rt513_and_rt514_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 100 suite assertion failed")
+
     return {
-        "status": "ALL_99_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_100_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19822,12 +19842,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt_audit": foil97,
         "foil98_lxix_m086_pass13_repairs_sr26_27_and_sec83_audit": foil98,
         "foil99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85_audit": foil99,
+        "foil100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86_audit": foil100,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil99-only" in sys.argv[1:]:
+    if "--foil100-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_100_VERIFIED", "foil100": run_frontier_foils_100()}, indent=2))
+    elif "--foil99-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_99_VERIFIED", "foil99": run_frontier_foils_99()}, indent=2))
     elif "--foil98-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_98_VERIFIED", "foil98": run_frontier_foils_98()}, indent=2))

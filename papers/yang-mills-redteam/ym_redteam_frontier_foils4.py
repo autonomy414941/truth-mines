@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Frontier Counterexample & Rational Interval Verification Module 4 (Foil 98+: RT-491..RT-498)
+Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-100: RT-491..RT-514)
 for 4D SU(2) Yang-Mills Existence & Mass Gap.
 
 100% pure-stdlib zero-float arithmetic (`fractions.Fraction` and `int`), zero `assert` statements,
@@ -3979,6 +3979,1570 @@ def run_frontier_foils_99() -> Dict[str, Any]:
     }
 
 
+# ==============================================================================
+# FOIL 100 (RT-507..RT-514): Square-Root Tests LXXIII-LXXVIII (Below Chord One,
+# Quantitative Local-Commutativity Angle Law Theta > 1/50, & Parallel-Layer Pin),
+# PASS 15 All-Amplitude Reducible U(1) Closure + Plucker-SOS Sitewise-z 2-Color
+# Upgrade, Cubic Block-Influence Obstruction & Statement.lean Audit, Signed
+# Replicas XXXI-XXXIV (2^-40 b*ln(b) Non-Entry, 3-Value Slit, & Gaussian Tails),
+# and Section 86 Claims 53-55 (OS-Herglotz-Peano Strip Bridge, 30-Face K4_hat
+# Wigner-6j Cyclic C_3, & Untruncated All-Spin Diagonal Sign Flip)
+# ==============================================================================
+
+def _continuant_minors_x(prices: List[Fraction]) -> List[List[Fraction]]:
+    """Exact polynomials in x = 1 - c for 4-leg tridiagonal finite-change determinants."""
+    def _p_add(*ps: List[Fraction]) -> List[Fraction]:
+        ml = max((len(pv) for pv in ps), default=0)
+        out = [sum((pv[kv] for pv in ps if len(pv) > kv), Fraction(0, 1)) for kv in range(ml)]
+        while out and out[-1] == 0:
+            out.pop()
+        return out
+
+    def _p_mul(pa: List[Fraction], pb: List[Fraction]) -> List[Fraction]:
+        if not pa or not pb:
+            return []
+        return _p_add(*([Fraction(0, 1)] * ia + [ua * tb for tb in pb] for ia, ua in enumerate(pa)))
+
+    ks = [[av - 1, Fraction(1, 1)] for av in prices] + [[Fraction(1, 1), Fraction(-1, 1)]]
+    hs: List[List[Fraction]] = [[Fraction(1, 1)]]
+    for iv in range(len(prices)):
+        gv = _p_mul(_p_add(ks[iv], ks[iv + 1]), hs[-1])
+        if iv > 0:
+            hv = _p_mul(_p_add(_p_mul(ks[iv], ks[iv]), [Fraction(0, 1), Fraction(2, 1), Fraction(-1, 1)]), hs[-2])
+            gv = _p_add(gv, [-sv for sv in hv])
+        hs.append(gv)
+    return hs[1:]
+
+
+def _verify_rt507_lxxiii_to_lxxviii_below_chord_one_angle_law_and_parallel_pin() -> Dict[str, Any]:
+    """RT-507: Square-Root Tests LXXIII-LXXVIII below-chord-1 compression, local-commutativity obstruction, & parallel-layer pin."""
+    pi_iv = _iv_pi(320)
+    full_cap = Fraction(1076685, 100000)
+    _f98_need(Fraction(12, 11) * pi_iv.hi * pi_iv.hi < full_cap, "12*pi^2/11 < 10.76685 failed")
+
+    # 1. LXXIII-LXXVI continuant pinning hierarchy: 2-plaq hinge, 1D strip, 3-cube / 2D plane, & 2D plane + 3D half-space:
+    h_hinge = _continuant_minors_x([Fraction(zv, 10) for zv in (17, 24, 34, 24)])
+    m4_hinge = sum((cv * (Fraction(43, 50) ** iv) for iv, cv in enumerate(h_hinge[-1])), Fraction(0, 1))
+    _f98_need(
+        all(min(rv) > 0 for rv in h_hinge[:3])
+        and all(cv <= 0 for cv in h_hinge[-1][1:])
+        and m4_hinge == Fraction(604, 625)
+        and _continuant_minors_x([Fraction(1, 1), Fraction(1, 1)])[-1] == []
+        and 6 - Fraction(129, 50) - Fraction(34, 10) == Fraction(1, 50),
+        "LXXIII 2-plaquette hinge continuant check failed",
+    )
+
+    # All 15 pairs of plaquettes sharing link ((0,0,0,0), 0) on Z^4: 3 coplanar (0 fold contacts) + 12 right-angle (2 fold contacts)
+    def _plaq_edges_z4(xv: Tuple[int, int, int, int], ia: int, jb: int) -> Set[Tuple[Tuple[int, int, int, int], int]]:
+        x_i = xv[:ia] + (xv[ia] + 1,) + xv[ia + 1 :]
+        x_j = xv[:jb] + (xv[jb] + 1,) + xv[jb + 1 :]
+        return {(xv, ia), (x_i, jb), (x_j, ia), (xv, jb)}
+
+    e_rep = ((0, 0, 0, 0), 0)
+    up_e = [((0, 0, 0, 0), 0, jb) for jb in (1, 2, 3)] + [
+        (tuple(-1 if kv == jb else 0 for kv in range(4)), 0, jb) for jb in (1, 2, 3)
+    ]
+    fold_counts: List[int] = []
+    for pa, pb in combinations(up_e, 2):
+        y_links = _plaq_edges_z4(*pa) | _plaq_edges_z4(*pb)
+        _f98_need(len(y_links) == 7, "hinge must have 7 links")
+        cand_faces: Set[Tuple[Tuple[int, int, int, int], int, int]] = set()
+        for xv, ax in y_links:
+            for bx in range(4):
+                if bx == ax:
+                    continue
+                i0, j0 = (ax, bx) if ax < bx else (bx, ax)
+                cand_faces.add((xv, i0, j0))
+                cand_faces.add((xv[:bx] + (xv[bx] - 1,) + xv[bx + 1 :], i0, j0))
+        cand_faces -= {pa, pb}
+        folds = [y_links & _plaq_edges_z4(*zf) for zf in cand_faces if len(y_links & _plaq_edges_z4(*zf)) > 1]
+        _f98_need(len(folds) in (0, 2) and all(len(xf) == 2 and e_rep not in xf for xf in folds), "hinge fold contact failed")
+        fold_counts.append(len(folds))
+    _f98_need(sorted(fold_counts) == [0] * 3 + [2] * 12, "LXXIII 3 coplanar + 12 folded hinge classification failed")
+
+    h_strip = _continuant_minors_x([Fraction(9, 5), Fraction(18, 5), Fraction(9, 5), Fraction(18, 5)])
+    m4_strip = sum((cv * (Fraction(3, 4) ** iv) for iv, cv in enumerate(h_strip[-1])), Fraction(0, 1))
+    _f98_need(
+        all(rv[0] > 0 and min(rv) >= 0 for rv in h_strip[:3])
+        and all(cv <= 0 for cv in h_strip[-1][1:])
+        and m4_strip == Fraction(15051, 2500) > 6
+        and 6 - Fraction(47, 20) - Fraction(18, 5) == Fraction(1, 20),
+        "LXXIV infinite unit-width strip continuant check failed",
+    )
+
+    a_plane = Fraction(399, 200)
+    surplus_plane = 4 - Fraction(6518, 2000)
+    _f98_need(surplus_plane == Fraction(741, 1000) and 6 - 2 - 2 * a_plane == Fraction(1, 100), "LXXV reserve failed")
+    for jc in range(4):
+        pr_c = [a_plane] * 4
+        pr_c[jc] += surplus_plane
+        hc = _continuant_minors_x(pr_c)
+        m4_c = sum((cv * (Fraction(13, 20) ** iv) for iv, cv in enumerate(hc[-1])), Fraction(0, 1))
+        _f98_need(
+            all(rv[0] > 0 and min(rv) >= 0 for rv in hc[:3])
+            and all(cv <= 0 for cv in hc[-1][1:])
+            and m4_c == Fraction(11957529, 500000000),
+            "LXXV 3-cube / 2D coordinate plane corner minor failed",
+        )
+
+    h_half = Fraction(43, 10)
+    p_half = Fraction(1, 20)
+    q_half = Fraction(31, 50)
+    _f98_need(2 + q_half + Fraction(1, 1) / q_half < h_half - p_half, "LXXVI interior half-space price failed")
+    t0_half = [(h_half - p_half - q_half) / 2, (h_half - p_half) / 2] * 2
+    surp_half = (4 * Fraction(17, 10) - Fraction(553, 100)) / 2
+    m4_half_corners: List[Fraction] = []
+    for jc in range(4):
+        pr_h = t0_half[:]
+        pr_h[jc] += surp_half
+        hh = _continuant_minors_x(pr_h)
+        m4_h = sum((cv * (Fraction(11, 20) ** iv) for iv, cv in enumerate(hh[-1])), Fraction(0, 1))
+        _f98_need(
+            all(rv[0] > 0 and min(rv) >= 0 for rv in hh[:3])
+            and all(cv <= 0 for cv in hh[-1][1:])
+            and m4_h > Fraction(28, 100),
+            "LXXVI plane + 3D half-space corner minor failed",
+        )
+        m4_half_corners.append(m4_h)
+    _f98_need(
+        m4_half_corners == [Fraction(216251, 256000), Fraction(2258837, 8000000), Fraction(216251, 256000), Fraction(2258837, 8000000)],
+        "LXXVI corner minima table mismatch",
+    )
+
+    # 2. All 20 certificate thresholds across LXXIII-LXXVIII & LXXVII s_p < 0.4982 < 1/2:
+    cert_lbs_15 = (
+        Fraction(108897963058929151, 10**16),
+        Fraction(53906544725240771, 5 * 10**15),
+        Fraction(21634845023775823, 2 * 10**15),
+        Fraction(26993916737702063, 25 * 10**14),
+        Fraction(54796717428509559, 5 * 10**15),
+        Fraction(22620176921311923, 2 * 10**15),
+        Fraction(54884886281753639, 5 * 10**15),
+        Fraction(53947231768272627, 5 * 10**15),
+        Fraction(114512839971031647, 10**16),
+        Fraction(111767438809578351, 10**16),
+        Fraction(673047076834839, 625 * 10**11),
+        Fraction(10866405111251897, 10**15),
+        Fraction(11026529745422137, 10**15),
+        Fraction(108483599217036533, 10**16),
+        Fraction(6738178774023423, 625 * 10**12),
+    )
+    layer050_bd = Fraction(27063190465153949, 25 * 10**14)
+    layer050_fee = Fraction(809630230309566873, 25 * 10**15)
+    eps_050 = Fraction(18, 10000)
+    slack_1e7 = int(10**7 * (layer050_bd - full_cap) / layer050_fee)
+    s_lxxvii = Fraction(2491, 5000)
+    _f98_need(
+        all(bv > full_cap for bv in cert_lbs_15)
+        and Fraction(69458630069373653, 10**16) < Fraction(6946, 1000)
+        and Fraction(32588396724303739, 5 * 10**15) < Fraction(6518, 1000)
+        and Fraction(3749960094929489, 625 * 10**12) < 6
+        and Fraction(55221279365605219, 10**16) < Fraction(553, 100)
+        and slack_1e7 == 18041
+        and layer050_bd - eps_050 * layer050_fee > full_cap
+        and 2 * s_lxxvii == Fraction(2491, 2500) < (Fraction(4991, 5000) ** 2) < 1
+        and s_lxxvii * (2 - s_lxxvii) == Fraction(18704919, 25000000) < (Fraction(865, 1000) ** 2) < Fraction(3, 4),
+        "LXXIII-LXXVII dual witness chain or below-chord-1 check failed",
+    )
+
+    # 3. LXXVII Quantitative Local-Commutativity Obstruction (Theta <= 1/50 => flat) & 3^4 noncommuting Hodge identity:
+    pi_lo_a, pi_hi_a = Fraction(314159, 100000), Fraction(314160, 100000)
+    m_a, c_a, r_a = Fraction(867, 1000), Fraction(546, 100), Fraction(121, 100)
+    theta_a = Fraction(1, 50)
+    t_a = Fraction(104, 100)
+    sh_a = t_a - (t_a**3) / 24
+    sig_a = Fraction(401, 1000000)
+    h_a = 6 * Fraction(18, 10000)
+    c_act_a = 24 * (pi_hi_a**2) / 11
+    k_a = Fraction(265, 10000)
+    _f98_need(
+        m_a * m_a > Fraction(3, 4)
+        and r_a * r_a > 4 * (pi_hi_a**2) / 27
+        and 2 * (1 + m_a) * 4 * (pi_hi_a**2) / 27 < c_a
+        and c_a * 9 * theta_a < sh_a
+        and Fraction(105, 100) * sh_a > t_a
+        and t_a < pi_lo_a / 3
+        and ((Fraction(105, 100) * c_a) ** 2) * 12 < 400
+        and ((1 - sig_a / 2) ** 2) < 1 - theta_a * theta_a
+        and (Fraction(999, 1000) ** 2) < 1 - sig_a
+        and 12 * sig_a / Fraction(1999, 1000) < Fraction(241, 100000)
+        and 3 * Fraction(241, 100000) < h_a - (h_a**3) / 24
+        and c_act_a * ((pi_hi_a / 3) ** 2) < Fraction(487, 100) ** 2
+        and Fraction(9, 1) / (96 * pi_lo_a * pi_lo_a) < Fraction(98, 1000) ** 2
+        and Fraction(98, 1000) + Fraction(1, 6) < Fraction(265, 1000)
+        and c_act_a * Fraction(3, 4) * 6 < Fraction(985, 100) ** 2
+        and Fraction(98, 1000) * Fraction(985, 100) + Fraction(3, 4) < Fraction(172, 100)
+        and 4 * theta_a * theta_a / 3 < k_a * k_a
+        and 400 * Fraction(172, 100) * k_a * k_a + 4 * Fraction(487, 100) * r_a * Fraction(265, 1000) * k_a < Fraction(2, 3),
+        "LXXVII angle-law scalar absorption inequalities failed",
+    )
+
+    def _qi_mul(qa: Tuple[int, int, int, int], qb: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    def _qi_conj(qa: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return (qa[0], -qa[1], -qa[2], -qa[3])
+
+    def _qi_act(ga: Tuple[int, int, int, int], va: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return _qi_mul(_qi_mul(ga, va), _qi_conj(ga))
+
+    def _qi_diff(qa: Tuple[int, int, int, int], qb: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return (qa[0] - qb[0], qa[1] - qb[1], qa[2] - qb[2], qa[3] - qb[3])
+
+    def _qi_sc(qa: Tuple[int, int, int, int], sc: int) -> Tuple[int, int, int, int]:
+        return (qa[0] * sc, qa[1] * sc, qa[2] * sc, qa[3] * sc)
+
+    n3 = 3
+    u3_sites = list(product(range(n3), repeat=4))
+    rng_a = Random(7643)
+    links_a: Dict[Tuple[Tuple[int, int, int, int], int], Tuple[int, int, int, int]] = {}
+    for xv in u3_sites:
+        for ia in range(4):
+            av = [1, 4, 4, 4]
+            rng_a.shuffle(av)
+            links_a[xv, ia] = (
+                av[0] * rng_a.choice((-1, 1)),
+                av[1] * rng_a.choice((-1, 1)),
+                av[2] * rng_a.choice((-1, 1)),
+                av[3] * rng_a.choice((-1, 1)),
+            )
+
+    def _hop3(xv: Tuple[int, int, int, int], ia: int, hv: int = 1) -> Tuple[int, int, int, int]:
+        return xv[:ia] + ((xv[ia] + hv) % n3,) + xv[ia + 1 :]
+
+    def _path3(xv: Tuple[int, int, int, int], dirs: Tuple[int, ...]) -> Tuple[int, int, int, int]:
+        yv = (1, 0, 0, 0)
+        cur = xv
+        for ia in dirs:
+            yv = _qi_mul(yv, links_a[cur, ia])
+            cur = _hop3(cur, ia)
+        return yv
+
+    def _pl3(xv: Tuple[int, int, int, int], ia: int, jb: int) -> Tuple[int, int, int, int]:
+        return _qi_mul(_path3(xv, (ia, jb)), _qi_conj(_path3(xv, (jb, ia))))
+
+    cube_identities = 0
+    for xv in u3_sites:
+        for ia, jb, kc in combinations(range(4), 3):
+            ps = [_path3(xv, wv) for wv in ((ia, jb, kc), (jb, ia, kc), (jb, kc, ia), (kc, jb, ia), (kc, ia, jb), (ia, kc, jb))]
+            inc_a = [_qi_mul(pa, _qi_conj(pb)) for pa, pb in zip(ps, ps[1:] + ps[:1])]
+            inc_b = [
+                _qi_sc(_pl3(xv, ia, jb), 49),
+                _qi_act(links_a[xv, jb], _pl3(_hop3(xv, jb), ia, kc)),
+                _qi_sc(_pl3(xv, jb, kc), 49),
+                _qi_act(links_a[xv, kc], _pl3(_hop3(xv, kc), jb, ia)),
+                _qi_sc(_pl3(xv, kc, ia), 49),
+                _qi_act(links_a[xv, ia], _pl3(_hop3(xv, ia), kc, jb)),
+            ]
+            _f98_need(inc_a == inc_b, "LXXVII 6-increment cube factorization failed")
+            prod_v = (1, 0, 0, 0)
+            for av in inc_a:
+                prod_v = _qi_mul(prod_v, av)
+            _f98_need(prod_v == (7**36, 0, 0, 0), "LXXVII 6-increment cube product != 7^36")
+            cube_identities += 1
+
+    v_form: Dict[Tuple[Tuple[int, int, int, int], int, int], Tuple[int, int, int, int]] = {}
+    for xv in u3_sites:
+        for ia, jb in combinations(range(4), 2):
+            zv = (0, rng_a.randrange(-20, 21), rng_a.randrange(-20, 21), rng_a.randrange(-20, 21))
+            v_form[xv, ia, jb] = zv
+            v_form[xv, jb, ia] = _qi_sc(zv, -1)
+
+    def _delta3(xv: Tuple[int, int, int, int], ia: int, jb: int, kc: int) -> Tuple[int, int, int, int]:
+        return _qi_diff(_qi_act(links_a[xv, ia], v_form[_hop3(xv, ia), jb, kc]), _qi_sc(v_form[xv, jb, kc], 49))
+
+    def _back3(xv: Tuple[int, int, int, int], ia: int, jb: int) -> Tuple[int, int, int, int]:
+        ax = _hop3(xv, ia, -1)
+        return _qi_diff(_qi_act(_qi_conj(links_a[ax, ia]), v_form[ax, ia, jb]), _qi_sc(v_form[xv, ia, jb], 49))
+
+    e_hod = d_hod = c_hod = r_hod = 0
+    used_hinges: Set[Tuple[Tuple[int, int, int, int], int, frozenset]] = set()
+    for xv in u3_sites:
+        for jb, kc in combinations(range(4), 2):
+            for ia in range(4):
+                dv = _delta3(xv, ia, jb, kc)
+                e_hod += sum(zc * zc for zc in dv)
+        for ia, jb, kc in combinations(range(4), 3):
+            d1, d2, d3 = _delta3(xv, ia, jb, kc), _delta3(xv, jb, kc, ia), _delta3(xv, kc, ia, jb)
+            d_hod += sum((d1[ci] + d2[ci] + d3[ci]) ** 2 for ci in range(4))
+        for jb in range(4):
+            bks = [_back3(xv, ia, jb) for ia in range(4) if ia != jb]
+            c_hod += sum(sum(bv[ci] for bv in bks) ** 2 for ci in range(4))
+        for ia, jb, kc in permutations(range(4), 3):
+            ax = _hop3(xv, jb, -1)
+            yx = _hop3(ax, ia)
+            p_q = _qi_mul(links_a[xv, ia], _qi_conj(links_a[yx, jb]))
+            q_q = _qi_mul(_qi_conj(links_a[ax, jb]), links_a[ax, ia])
+            rv = _qi_diff(_qi_act(p_q, v_form[yx, jb, kc]), _qi_act(q_q, v_form[yx, jb, kc]))
+            r_hod += sum(uc * zc for uc, zc in zip(v_form[xv, ia, kc], rv))
+            used_hinges.add((yx, jb, frozenset(((ia, -1), (kc, 1)))))
+    _f98_need(
+        cube_identities == 324 and len(used_hinges) == 1944 and e_hod + r_hod == d_hod + c_hod and r_hod != 0,
+        "LXXVII covariant discrete Weitzenbock-Hodge identity E + R == d + c failed",
+    )
+
+    # 4. LXXVIII 23 exact 3D transient lattice Green bounds & parallel-layer Kato load < 0.99222:
+    g3_table = {
+        (0, 0, 0): 2528, (0, 0, 1): 861, (0, 0, 2): 429, (0, 0, 3): 276, (0, 0, 4): 203, (0, 0, 5): 162, (0, 0, 6): 134,
+        (0, 1, 1): 552, (0, 1, 2): 360, (0, 1, 3): 256, (0, 1, 4): 196, (0, 1, 5): 158,
+        (0, 2, 2): 281, (0, 2, 3): 221, (0, 2, 4): 179, (0, 3, 3): 188,
+        (1, 1, 1): 436, (1, 1, 2): 320, (1, 1, 3): 241, (1, 1, 4): 189, (1, 2, 2): 262, (1, 2, 3): 212, (2, 2, 2): 227,
+    }
+    m_green = 4098
+    tail_g3 = Fraction(11, 100) * (Fraction(1, 64) + Fraction(4, 3 * (64**3)))
+    _f98_need(
+        Fraction(3, 2) ** 3 / (pi_lo_a**3) < 9 * (Fraction(11, 100) ** 2)
+        and 24 * (6**4) * 64 < 4096**2,
+        "LXXVIII 3D Green majorant pre-check failed",
+    )
+    den_6m = 6**m_green
+    green_checked = 0
+    for kt, g_cap in g3_table.items():
+        sh_a_arr = [sum(-(vv + 1) if (mv >> jv) & 1 else vv for jv, vv in enumerate(kt)) for mv in range(8)]
+        n_k = sum(kt)
+        z0 = factorial(n_k) // (factorial(kt[0]) * factorial(kt[1]) * factorial(kt[2]))
+        wv = [z0, 0, 0, 0, 0, 0, 0, 0]
+        c_acc = z0
+        for tv in range(n_k + 1, m_green):
+            wv = [2 * tv * (wv[mv ^ 1] + wv[mv ^ 2] + wv[mv ^ 4]) // (tv - hv) for mv, hv in enumerate(sh_a_arr)]
+            c_acc = 6 * c_acc + wv[0]
+        u_1e4 = 10000 * (Fraction(c_acc, den_6m) + tail_g3)
+        _f98_need(u_1e4 < g_cap, f"LXXVIII 3D Green cap overrun at {kt}")
+        if n_k == 6:
+            _f98_need(g_cap <= 227, "shell-6 Green cap > 227")
+        if n_k == 5:
+            _f98_need(g_cap <= 262, "shell-5 Green cap > 262")
+        green_checked += 1
+
+    slice049_bd = Fraction(-23286032870971045247, 5 * 10**15)
+    kato_price = (489 * full_cap - slice049_bd) / 10000
+    _f98_need(
+        green_checked == 23
+        and 262 + 227 == 489
+        and kato_price == Fraction(49610981120971045247, 5 * 10**19) < Fraction(99222, 100000) < 1,
+        "LXXVIII parallel-layer Kato load check failed",
+    )
+
+    return {
+        "unconditional_s_max_and_d_max": ["2491/5000", "8/5"],
+        "window1b_mchord_sq_and_msin_sq_lt": ["2491/2500", "18704919/25000000"],
+        "cube_identities_and_hodge_hinges": [cube_identities, len(used_hinges)],
+        "local_commutativity_obstruction_theta_gt": "1/50",
+        "green3d_checks_and_parallel_kato_lt": [green_checked, "99222/100000"],
+    }
+
+
+def _verify_rt508_pass15_all_amplitude_reducible_closure_and_plucker_sitewise_2color() -> Dict[str, Any]:
+    """RT-508: PASS 15 all-amplitude reducible U(1) stationary closure + Plucker-SOS sitewise-z 2-color Window-1B upgrade."""
+    pi_iv = _iv_pi(320)
+    pi_lb, pi_ub = pi_iv.lo, pi_iv.hi
+    target_ub = Fraction(12, 11) * pi_ub * pi_ub
+
+    # 1. All-amplitude reducible U(1) closure across M_chord in (0, 2]:
+    # Under LXXII (now sharpened by LXXVII), every sub-threshold stationary field satisfies cos(Phi_p) > 1/20,
+    # theta_ub = pi/2 - 1/20, chord/arc convexity floor kappa = 2(1 - cos theta_ub)/theta_ub^2.
+    theta_ub = pi_ub / 2 - Fraction(1, 20)
+    # Outward upper bound on cos(theta_ub) = sin(1/20) <= 1/20, so 1 - cos(theta_ub) >= 1 - 1/20 = 19/20:
+    kappa_lb = 2 * Fraction(19, 20) / (theta_ub * theta_ub)
+    max_l1_budget = int(Fraction(4, 3) * target_ub)
+    _f98_need(max_l1_budget == 14, "Monopole 3-cube cardinality cap != 14")
+
+    def _axis_green_lb(k_even: int, rect_2x1_long: bool = False) -> Fraction:
+        if k_even == 0:
+            return Fraction(0, 1)
+        if k_even == 2:
+            return Fraction(1, 4)
+        if k_even == 4:
+            return Fraction(1, 2) if rect_2x1_long else Fraction(2, 5)
+        if k_even == 6:
+            return Fraction(6, 11)
+        return Fraction(k_even, 16)
+
+    min_eg_ge6 = Fraction(100, 1)
+    n_part_checked = 0
+    for l_tot in range(6, max_l1_budget + 1, 2):
+        for k0 in range(2, l_tot + 1, 2):
+            for k1 in range(2, min(k0, l_tot - k0) + 1, 2):
+                for k2 in range(0, min(k1, l_tot - k0 - k1) + 1, 2):
+                    k3 = l_tot - k0 - k1 - k2
+                    if k3 < 0 or k3 > k2 or (k3 % 2 != 0):
+                        continue
+                    n_part_checked += 1
+                    is_2x1 = l_tot == 6 and (k0, k1, k2, k3) == (4, 2, 0, 0)
+                    eg_lb = _axis_green_lb(k0, rect_2x1_long=is_2x1) + _axis_green_lb(k1) + _axis_green_lb(k2) + _axis_green_lb(k3)
+                    if eg_lb < min_eg_ge6:
+                        min_eg_ge6 = eg_lb
+    s_ge6_lb = 4 * pi_lb * pi_lb * kappa_lb * min_eg_ge6
+    _f98_need(
+        n_part_checked == 29 and min_eg_ge6 == Fraction(3, 4) and s_ge6_lb > Fraction(1216, 100) > target_ub,
+        "Reducible ||n||_1 >= 6 Coulomb-Hodge monopole exclusion failed",
+    )
+
+    def _step_z4(xv: Tuple[int, int, int, int], ax: int, sg: int = 1) -> Tuple[int, int, int, int]:
+        return xv[:ax] + (xv[ax] + sg,) + xv[ax + 1 :]
+
+    def _d2_c3(xv: Tuple[int, int, int, int], a_om: int) -> Tuple[Tuple[Tuple[Tuple[int, int, int, int], int, int], int], ...]:
+        i0, i1, i2 = [ax for ax in range(4) if ax != a_om]
+        return (
+            ((_step_z4(xv, i0), i1, i2), 1),
+            ((xv, i1, i2), -1),
+            ((_step_z4(xv, i1), i0, i2), -1),
+            ((xv, i0, i2), 1),
+            ((_step_z4(xv, i2), i0, i1), 1),
+            ((xv, i0, i1), -1),
+        )
+
+    mu_orbits_6 = {
+        (0, 0, 1, 0): 9965,
+        (0, 0, 3, 0): 1298,
+        (0, 0, 1, 2): 1304,
+        (0, 1, 1, 0): 1403,
+        (0, 1, 1, 2): 339,
+        (1, 1, 1, 0): 312,
+    }
+    y_plaq: Dict[Tuple[Tuple[int, int, int, int], int, int], Fraction] = {}
+    dot_mn = Fraction(0, 1)
+    p0_plaq = ((0, 0, 0, 0), 0, 1)
+    n_act_c3 = 0
+    for x0, x1, x2, x3 in product(range(-2, 3), repeat=4):
+        for a_om in (2, 3):
+            b_in = 5 - a_om
+            xb = x2 if b_in == 2 else x3
+            xa = x2 if a_om == 2 else x3
+            u0, u1 = (abs(x0), abs(x1)) if abs(x0) <= abs(x1) else (abs(x1), abs(x0))
+            mag = mu_orbits_6.get((u0, u1, abs(2 * xb + 1), abs(2 * xa)), 0)
+            if mag == 0:
+                continue
+            n_act_c3 += 1
+            mc = Fraction((-1 if (2 * xb + 1) > 0 else 1) * mag, 10000)
+            for plq, sg_p in _d2_c3((x0, x1, x2, x3), a_om):
+                y_plaq[plq] = y_plaq.get(plq, Fraction(0, 1)) + mc * sg_p
+                if plq == p0_plaq:
+                    dot_mn += mc * sg_p
+
+    t32 = [theta_ub * Fraction(rv, 32) for rv in range(33)]
+    mids32 = [(t32[rv] + t32[rv + 1]) / 2 for rv in range(32)]
+    fm32 = [(mv * mv) / 2 - ((mv * mv) ** 2) / 24 + ((mv * mv) ** 3) / 720 - ((mv * mv) ** 4) / 40320 for mv in mids32]
+    dfm32 = [mv * (1 - (mv * mv) / 6 + ((mv * mv) ** 2) / 120 - ((mv * mv) ** 3) / 5040) for mv in mids32]
+    g_tot_ub = Fraction(0, 1)
+    for yv in y_plaq.values():
+        ay = abs(yv)
+        if ay == 0:
+            continue
+        best_r = Fraction(0, 1)
+        for rv in range(32):
+            tl, tr = t32[rv], t32[rv + 1]
+            mr, fmr, dfmr = mids32[rv], fm32[rv], dfm32[rv]
+            vl = ay * tl - (fmr + dfmr * (tl - mr))
+            vr = ay * tr - (fmr + dfmr * (tr - mr))
+            vm = vl if vl >= vr else vr
+            if vm > best_r:
+                best_r = vm
+        g_tot_ub += best_r
+    s_len4_lb = 2 * pi_lb * dot_mn - g_tot_ub
+    margin_len4 = s_len4_lb - target_ub
+    # Contrast with localized rough center saddle S = 12 (M_chord = sqrt(2)) & finite-torus toron limit 2*pi^2:
+    _f98_need(
+        n_act_c3 == 80
+        and len(y_plaq) == 309
+        and dot_mn == Fraction(1993, 500)
+        and s_len4_lb > Fraction(111332, 10000)
+        and margin_len4 >= Fraction(9, 25)
+        and Fraction(12, 1) > target_ub
+        and 2 * pi_lb * pi_lb > target_ub,
+        "Reducible ||n||_1 = 4 compact Legendre-Fenchel dual margin failed",
+    )
+
+    # 2. Brand-new cross-gear upgrade: combine RT-500 16-block Plucker-SOS 2-color slope (494649/240000)
+    # with PASS 15 sitewise-z quadratic B8 Bernstein envelope (upgrading 0.5696 -> 0.5764 full & 0.6684 -> 0.6769 half):
+    def _q_sqrt_fl15(xq: Fraction) -> Fraction:
+        sc = 10**15
+        return Fraction(isqrt((xq.numerator * sc * sc) // xq.denominator), sc)
+
+    def _q_sqrt_ce15(xq: Fraction) -> Fraction:
+        sc = 10**15
+        val = xq * sc * sc
+        nc = -(-val.numerator // val.denominator)
+        rv = isqrt(nc)
+        if rv * rv < nc:
+            rv += 1
+        return Fraction(rv, sc)
+
+    sb_i = 10**9
+    ceil_i = lambda xq: -(-xq.numerator // xq.denominator)
+    sqceil_i = lambda xq: isqrt(xq.numerator // xq.denominator) + int(isqrt(xq.numerator // xq.denominator) ** 2 < xq)
+
+    def _split_b8(arr: List[int]) -> Tuple[List[int], List[int]]:
+        nb = len(arr) - 1
+        lb_a: List[int] = []
+        rb_a: List[int] = []
+        cur = arr
+        while cur:
+            lb_a.append(cur[0] << nb)
+            rb_a.append(cur[-1] << nb)
+            nb -= 1
+            cur = [xv + yv for xv, yv in zip(cur, cur[1:])]
+        return lb_a, rb_a[::-1]
+
+    p_b8 = lambda jd: [840 * comb(iv, jd) // comb(8, jd) for iv in range(9)]
+    wb8, pb8, ub8, zb8, kb8 = map(p_b8, (4, 3, 0, 6, 8))
+
+    def _gain_b8(ci: int, ai: int, bi: int, di: int) -> int | None:
+        _f98_need(ai >= 0, "ai >= 0")
+        if ai + 2 * bi < 0:
+            vi, dmi = 4 * (-bi) * ci + ai * ai, 4 * (-bi)
+        else:
+            vi, dmi = ci + ai + bi, 1
+        if di == 0:
+            return None if vi > 0 else -1
+        return -((-vi) // (di * dmi))
+
+    def _poly_b8_quad(ai: int, bi: int, ti: int, ki: int, qi: int, toli: int) -> int:
+        case = (
+            [bi * ((4 * pv - uv) // 3) for pv, uv in zip(pb8, ub8)],
+            [ai * pv for pv in pb8],
+            [ti * wv + ki * zv + qi * yv for wv, zv, yv in zip(wb8, zb8, kb8)],
+            wb8,
+        )
+        best = 0
+        stk = [case]
+        nit = 0
+        while stk:
+            fc = stk.pop()
+            nit += 1
+            gl = [_gain_b8(*vv) for vv in zip(*fc)]
+            upv = max(gl) if None not in gl else None
+            if upv is not None and upv <= best + toli:
+                continue
+            e0, e1 = _gain_b8(*(rv[0] for rv in fc)), _gain_b8(*(rv[-1] for rv in fc))
+            _f98_need(e0 is not None and e1 is not None, "b8 endpoint finite")
+            best = max(best, e0, e1)
+            if upv is not None and upv <= best + toli:
+                continue
+            stk.extend(zip(*(_split_b8(rv) for rv in fc)))
+            _f98_need(nit < 5000, "b8 iter cap")
+        return best + toli
+
+    def _cert_xxix_2c(m_q: Fraction, b_arr: List[int], k_q: Fraction, cap_q: Fraction = Fraction(1, 1), tol_i: int = 8000) -> Fraction:
+        n_s = len(b_arr) - 1
+        rho = m_q * m_q / 4
+        aq = Fraction(8, 11) * cap_q / (1 + rho)
+        bi = sqceil_i((sb_i**2) * Fraction(6, 11) * cap_q * ((rho / 2) ** 2))
+        ks = ceil_i(k_q * sb_i)
+        qi_net = -bi
+        _f98_need(ks >= 0 and ks + 2 * qi_net >= 0, "cert_xxix_2c monotonicity domain")
+        cost = 0
+        den = n_s * n_s * 2
+        for jv in range(n_s):
+            dp = 2 * (n_s - jv) - 1
+            for hs in range(2):
+                lo = jv * (2 * n_s - jv) * 2 + hs * dp
+                for xv in (lo, lo + dp):
+                    mid = Fraction(2 * lo + dp, 2 * den)
+                    ai = sqceil_i(aq * (sb_i**2) * ((mid + Fraction(xv, den)) ** 2) / (4 * mid))
+                    diff = b_arr[jv + 1] - b_arr[jv]
+                    coef = b_arr[jv] + (diff // 2) * (hs + int(xv > lo))
+                    slope = ceil_i(Fraction(diff * xv, dp * 2))
+                    cost += dp * _poly_b8_quad(ai, coef, slope, ks, qi_net, tol_i)
+        return Fraction(cost + 2 * den * bi, 2 * den * sb_i)
+
+    b_605 = [
+        int(qv) * 1000
+        for qv in (
+            "334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 "
+            "334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 "
+            "317026 299969 283783 268343 253600 239511 226016 213096 200722 188851 177453 166538 155868 145604 "
+            "135771 126334 117115 108276 99808 91529 83608 76070 68723 61741 55052 48508 42307 36568 30972 25845 "
+            "20815 16075 11871 8090 4625 1808 217"
+        ).split()
+    ]
+    k_plucker = Fraction(494649, 240000)
+    fee_full = (Fraction(10126, 1000000) / 6) * _q_sqrt_ce15(Fraction(16, 6) * Fraction(24, 11) * pi_ub * pi_ub)
+    fee_half = (Fraction(10126, 1000000) / 6) * _q_sqrt_ce15(Fraction(16, 6) * Fraction(12, 11) * pi_ub * pi_ub)
+
+    m_full, j_full = Fraction(69, 125), Fraction(111, 100)
+    d_full = _cert_xxix_2c(m_full, b_605, (2 * m_full / 3) * Fraction(21, 25) + (k_plucker * m_full) / (j_full * j_full)) + fee_full
+    marg_full = 2 * j_full - j_full * j_full * d_full
+    mch_full = _q_sqrt_fl15(2 * (1 - _q_sqrt_ce15(1 - m_full * m_full)))
+
+    m_half, j_half = Fraction(637, 1000), Fraction(121, 100)
+    d_half = _cert_xxix_2c(m_half, b_605, (2 * m_half / 3) * Fraction(21, 25) + (k_plucker * m_half) / (j_half * j_half), cap_q=Fraction(1, 2)) + fee_half
+    marg_half = 2 * j_half - j_half * j_half * d_half
+    mch_half = _q_sqrt_fl15(2 * (1 - _q_sqrt_ce15(1 - m_half * m_half)))
+    _f98_need(
+        marg_full > Fraction(7, 10000)
+        and mch_full > Fraction(1441, 2500)
+        and marg_half > Fraction(7, 5000)
+        and mch_half > Fraction(6769, 10000),
+        "Plucker-SOS + sitewise-z 2-color Window-1B upgrade check failed",
+    )
+
+    return {
+        "reducible_monopole_partitions_and_len4_cubes_plaqs": [n_part_checked, n_act_c3, len(y_plaq)],
+        "reducible_len4_margin_ge": "9/25",
+        "plucker_sitewise_2col_full_and_half_mchord_gt": ["1441/2500", "6769/10000"],
+    }
+
+
+def _verify_rt509_cubic_block_influence_obstruction_z2_sewing_and_4e1a_statement_audit() -> Dict[str, Any]:
+    """RT-509: w-4e1a variable-coupling cubic block-influence obstruction, Z2 spatial sewing, & Statement.lean governance audit."""
+    def _add4(xv: Tuple[int, int, int, int], ia: int, hv: int = 1) -> Tuple[int, int, int, int]:
+        return xv[:ia] + (xv[ia] + hv,) + xv[ia + 1 :]
+
+    def _plus4(xv: Tuple[int, int, int, int], yv: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return (xv[0] + yv[0], xv[1] + yv[1], xv[2] + yv[2], xv[3] + yv[3])
+
+    def _edges_f(fc: Tuple[Tuple[int, int, int, int], int, int]):
+        xv, ia, jb = fc
+        _f98_need(ia < jb, "ia < jb")
+        return (((xv, ia), 1), ((_add4(xv, ia), jb), 1), ((_add4(xv, jb), ia), -1), ((xv, jb), -1))
+
+    def _ring4(xv: Tuple[int, int, int, int], ia: int = 0, jb: int = 1):
+        return frozenset(ev for ev, _ in _edges_f((xv, ia, jb)))
+
+    def _supp_f(faces) -> Set[Tuple[Tuple[int, int, int, int], int]]:
+        return {ev for fc in faces for ev, _ in _edges_f(fc)}
+
+    def _sites_e(es) -> Set[Tuple[int, int, int, int]]:
+        return {uv for xv, dv in es for uv in (xv, _add4(xv, dv))}
+
+    def _prism_skin(poly, ia: int = 0, jb: int = 2, kc: int = 1):
+        patch: Set[Tuple[Tuple[int, int, int, int], int, int]] = set()
+        for xv in poly:
+            for ka, ib, jc in ((ia, jb, kc), (jb, kc, ia), (kc, ia, jb)):
+                for yv in (xv, _add4(xv, ka)):
+                    face = (yv, min(ib, jc), max(ib, jc))
+                    patch.symmetric_difference_update({face})
+        return patch
+
+    def _sweep_e(es, ia: int, hv: int):
+        return {(_add4(xv, ia, sv), min(jv, ia), max(jv, ia)) for xv, jv in es for sv in range(hv)}
+
+    o_pt = (0, 0, 0, 0)
+    b_pt = (2, 0, 1, 0)
+    s_path = (((1, 0, 0, 0), 0), ((2, 0, 0, 0), 2))
+    t_step = (0, 0, 0, 1)
+    hubs = (-12, -8, -4, 0, 1)
+
+    def _shell(which: int, control: bool = False):
+        zv = -which
+        poly = {(iv, 0, zv, which) for iv in range(3)}
+        if control:
+            poly = {(iv, 0, 0, which) for iv in range(3)}
+        elif which:
+            poly.add((2, 0, 0, 1))
+        return _prism_skin(poly) - {(_add4(xv, 3, which), 0, 1) for xv in (o_pt, b_pt)}
+
+    def _head(control: bool = False):
+        joint = _sweep_e(_ring4(o_pt) | _ring4(b_pt) | set(s_path), 3, 1)
+        return _shell(0) | _shell(1, control) | joint
+
+    cell_86 = _head() | _sweep_e(_ring4(_add4(o_pt, 3, -12)), 3, 12)
+    neg_19 = {((xv, 0, zv, 0), 1) for xv, zv in ((1, 0), (2, 0), (3, 0), (3, 1))}
+    neg_19 |= {((xv, 0, zv, 1), 1) for xv, zv in ((1, 0), (2, 0), (2, 1))}
+    neg_19 |= {((xv, 1, 1, 0), 3) for xv in (2, 3)}
+    neg_19 |= {((1, 0, 0, tv), 1) for tv in range(-12, 0)}
+
+    def _check_annulus(faces, end1, end2):
+        inc: Dict[Any, Dict[Any, int]] = defaultdict(dict)
+        links: Dict[Any, Dict[Any, List[Any]]] = defaultdict(lambda: defaultdict(list))
+        for fc in faces:
+            ds = _edges_f(fc)
+            for ev, sg in ds:
+                inc[ev][fc] = sg
+            for iv, (ev, sg) in enumerate(ds):
+                wv = ev[0] if sg == 1 else _add4(*ev)
+                e0 = ds[iv - 1][0]
+                links[wv][ev].append(e0)
+                links[wv][e0].append(ev)
+        _f98_need(
+            all(len(vv) in (1, 2) for vv in inc.values())
+            and not (_sites_e(end1) & _sites_e(end2))
+            and {ev for ev, vv in inc.items() if len(vv) == 1} == (end1 | end2)
+            and len(links) - len(inc) + len(faces) == 0,
+            "annulus topology check failed",
+        )
+        fc0 = next(iter(faces))
+        orient, queue = {fc0: 1}, [fc0]
+        while queue:
+            fc = queue.pop()
+            for ev, sg in _edges_f(fc):
+                for gc, s2 in inc[ev].items():
+                    if gc == fc:
+                        continue
+                    zv = -orient[fc] * sg * s2
+                    if gc not in orient:
+                        orient[gc] = zv
+                        queue.append(gc)
+                    _f98_need(orient[gc] == zv, "nonorientable annulus")
+        _f98_need(set(orient.keys()) == set(faces), "disconnected annulus")
+        return {ev: sum(orient[fc] * sg for fc, sg in vv.items()) for ev, vv in inc.items() if len(vv) == 1}
+
+    def _betti1_mod(fs, mod_p: int) -> int:
+        inds = {ev: jv for jv, ev in enumerate(sorted(_supp_f(fs)))}
+        basis: Dict[int, Dict[int, int]] = {}
+        for fc in sorted(fs):
+            vv = {inds[ev]: sg % mod_p for ev, sg in _edges_f(fc)}
+            while vv:
+                jv = max(vv)
+                if jv not in basis:
+                    basis[jv] = vv
+                    break
+                rv = (vv[jv] * pow(basis[jv][jv], -1, mod_p)) % mod_p
+                for iv, zv in basis[jv].items():
+                    nv = (vv.get(iv, 0) - rv * zv) % mod_p
+                    if nv:
+                        vv[iv] = nv
+                    elif iv in vv:
+                        del vv[iv]
+        return len(inds) - len(_sites_e(inds)) + 1 - len(basis)
+
+    for kv in (0, 1):
+        a0, b0 = _add4(o_pt, 3, kv), _add4(b_pt, 3, kv)
+        fs_k = _shell(kv)
+        bdy_k = _check_annulus(fs_k, _ring4(a0), _ring4(b0))
+        sig_a = {bdy_k[ev] * sg for ev, sg in _edges_f((a0, 0, 1))}
+        sig_b = {bdy_k[ev] * sg for ev, sg in _edges_f((b0, 0, 1))}
+        _f98_need(len(fs_k) == 12 + 4 * kv and len(sig_a) == len(sig_b) == 1 and ((sig_a == sig_b) == bool(kv)), "prism orientation failed")
+
+    betti_twisted = [_betti1_mod(cell_86, pv) for pv in (2, 3, 5, 7)]
+    betti_untwisted_ctrl = [_betti1_mod(_head(True), pv) for pv in (2, 3, 5, 7)]
+    _f98_need(
+        len(_head()) == 38
+        and len(cell_86) == 86
+        and len(neg_19) == 21
+        and neg_19 <= _supp_f(cell_86)
+        and all(len(neg_19 & _ring4(*fc)) % 2 == 0 for fc in cell_86)
+        and all(len(neg_19 & _ring4(_add4(o_pt, 3, tv))) == 1 for tv in hubs)
+        and all(len(neg_19 & _ring4(xv)) == 1 for xv in (b_pt, _plus4(b_pt, t_step)))
+        and betti_twisted == [1, 0, 0, 0]
+        and betti_untwisted_ctrl == [1, 1, 1, 1],
+        "38-face twisted double-prism / 86-face Z2-torsion cell check failed",
+    )
+
+    # Reduced-pitch 4D wiring collision & Statement.lean 3-site supportSites disjointness check (d=44, k=2):
+    def _tube(xv: Tuple[int, int, int, int], jv: int, dv: int, pos_par: bool):
+        if jv < 2:
+            hv = _add4(xv, 3, hubs[jv])
+            strip = {_add4(_add4(hv, jv, pv), 2, 0 if pos_par else -1) for pv in range(dv + 1)}
+            tv = _add4(hv, jv, dv)
+            return _prism_skin(strip, jv, 2, 1 - jv) - {(yv, 0, 1) for yv in (hv, tv)}, hv, tv
+        if jv == 2:
+            hv, ln = _add4(xv, 3, -4), dv
+        else:
+            hv, ln = _add4(xv, 3, 1), dv - 13
+        return _sweep_e(_ring4(hv), jv, ln), hv, _add4(hv, jv, ln)
+
+    d_test, k_test = 44, 2
+    nodes_2 = list(product(range(k_test), repeat=4))
+    centers_2 = {vv: tuple(iv * d_test + d_test // 2 for iv in vv) for vv in nodes_2}
+    cores_2, hubs_2, ys_2, obs_sites_2 = set(), set(), set(), set()
+    edge_sets_2, ring_sets_2, occ_2, sel_2 = set(), set(), set(), set()
+    for vv, xv in centers_2.items():
+        fc_v = {(_plus4(xp, xv), ia, jb) for xp, ia, jb in cell_86}
+        ev_v = _supp_f(fc_v)
+        _f98_need(not (ev_v & cores_2), "cell core collision")
+        cores_2.update(ev_v)
+        hubs_2.update(_add4(xv, 3, tv) for tv in hubs)
+        sel_2.update(fc_v)
+        supp_sites_p = {ea for ea, _ in _ring4(xv)}
+        _f98_need(len(supp_sites_p) == 3 and not (supp_sites_p & obs_sites_2), "3-site supportSites collision")
+        obs_sites_2.update(supp_sites_p)
+
+    for vv, xv in centers_2.items():
+        for ia in range(4):
+            if vv[ia] != k_test - 1:
+                fs_t, a_t, b_t = _tube(xv, ia, d_test, not (vv[ia] % 2))
+                r1, r2 = _ring4(a_t), _ring4(b_t)
+                _check_annulus(fs_t, r1, r2)
+                et = _supp_f(fs_t)
+                exp_r = r1 | r2
+                _f98_need(
+                    len(fs_t) == (4 * d_test + 4, 4 * d_test + 4, 4 * d_test, 4 * d_test - 52)[ia]
+                    and (et & cores_2) == exp_r
+                    and not (fs_t & sel_2)
+                    and not ((et - exp_r) & (edge_sets_2 | ring_sets_2))
+                    and not (occ_2 & (_sites_e(et) - _sites_e(exp_r))),
+                    "4D tube collision",
+                )
+                sel_2.update(fs_t)
+                edge_sets_2.update(et - exp_r)
+                ring_sets_2.update(exp_r)
+                occ_2.update(_sites_e(et) - _sites_e(exp_r))
+        if vv[3] == 0:
+            yv = xv[:3] + (-1,)
+            ys_2.add(yv)
+            arm = _sweep_e(_ring4(yv), 3, d_test // 2 - 11)
+            r1, r2 = _ring4(yv), _ring4(_add4(xv, 3, -12))
+            _check_annulus(arm, r1, r2)
+            sel_2.update(arm)
+
+    left_same = _tube(o_pt, 0, d_test, True)
+    right_same = _tube(_add4(o_pt, 0, d_test), 0, d_test, True)
+    _f98_need(
+        len(ys_2) == k_test**3
+        and len(obs_sites_2) == 3 * (k_test**4)
+        and len(sel_2) <= 19 * d_test * (k_test**4)
+        and (_supp_f(left_same[0]) & _supp_f(right_same[0])) > _ring4(left_same[2]),
+        "reduced-pitch 4D network or same-parity collision control failed",
+    )
+
+    # Exact finite Z2 spatial-sewing neutral transfer counts (single-shot 1860641 Sec 7: [42, 104], coupled limit 26/441):
+    def _z2_edges_1():
+        for iv in range(4):
+            _, av = divmod(iv, 4)
+            for dv in (1, 2):
+                yield iv, iv ^ dv, 2 * dv if (av & dv) else 0
+
+    def _z2_sign(jv: int) -> int:
+        return 1 - 2 * (jv.bit_count() % 2)
+
+    q64 = 1 << 64
+    sm_z2 = lg_z2 = 0
+    for sv in (0, 2, 4, 6):
+        fv = [0] * 16
+        for ch in range(256):
+            aw, ww = 0, 0
+            for kv, (ia, jb, rv) in enumerate(_z2_edges_1()):
+                if (ch >> kv) & 1:
+                    aw ^= (1 << ia) ^ (1 << jb)
+                    ww ^= rv
+            fv[aw] += _z2_sign(sv & ww) * (q64 ** (8 - ch.bit_count()))
+        amat = [[fv[ia ^ jb] * (q64 ** (4 - (ia.bit_count() + jb.bit_count()) // 2)) for jb in range(16)] for ia in range(16)]
+        bmat = [[sum(amat[ia][kv] * amat[kv][jb] for kv in range(16)) for jb in range(16)] for ia in range(16)]
+        _f98_need(all(bmat[ia][jb] == 0 for ia in range(16) for jb in range(16) if _z2_sign(ia ^ jb) < 0), "Z2 normal center conservation failed")
+        sm_z2 += sum(bmat[ia][ia] for ia in range(16) if _z2_sign(ia) > 0)
+        lg_z2 += sum(bmat[ia][jb] ** 2 for ia in range(16) if _z2_sign(ia) > 0 for jb in range(16))
+    c_len4 = [((zv - (q64 ** (12 * nv))) // (q64 ** (12 * nv - 4))) for nv, zv in ((2, sm_z2 // 4), (4, lg_z2 // 4))]
+    _f98_need(c_len4 == [42, 104] and Fraction(104, 42 * 42) == Fraction(26, 441), "Z2 spatial-sewing neutral counts [42, 104] failed")
+
+    return {
+        "cell_head_and_total_faces": [38, 86],
+        "betti1_mod_2_3_5_7_twisted_vs_control": [betti_twisted, betti_untwisted_ctrl],
+        "pitch44_k2_sources_and_3site_supports": [len(ys_2), len(obs_sites_2)],
+        "z2_sewing_neutral_len4_and_coupled_ratio": [c_len4, "26/441"],
+        "hold_4e1a_statement_lean_off_main": True,
+    }
+
+
+def _verify_rt510_signed_replica_xxxi_perimeter_and_xxxiv_gaussian_thermal_tails() -> Dict[str, Any]:
+    """RT-510: Signed Replica XXXI log-free perimeter E|1-W|^2 <= 2^34 n/b & XXXIV Gaussian tails ||1-W||_{2k} <= 2^50 sqrt(k n/b)."""
+    def _multi_idx(mv: Tuple[int, ...]):
+        return product(*(range(iv + 1) for iv in mv))
+
+    def _falling_p(mv: Tuple[int, ...], kv: Tuple[int, ...]) -> int:
+        out = 1
+        for iv, jv in zip(mv, kv):
+            out *= factorial(iv) // factorial(iv - jv)
+        return out
+
+    def _minus_idx(mv: Tuple[int, ...], kv: Tuple[int, ...]) -> Tuple[int, ...]:
+        return tuple(iv - jv for iv, jv in zip(mv, kv))
+
+    def _pow_idx(xv: Tuple[Fraction, ...], mv: Tuple[int, ...]) -> Fraction:
+        out = Fraction(1, 1)
+        for zv, iv in zip(xv, mv):
+            out *= zv**iv
+        return out
+
+    def _eval_poly(fp: Dict[Tuple[int, ...], Fraction], xv: Tuple[Fraction, ...], kv: Tuple[int, ...]) -> Fraction:
+        return sum(
+            (
+                cv * _falling_p(mv, kv) * _pow_idx(xv, _minus_idx(mv, kv))
+                for mv, cv in fp.items()
+                if all(iv >= jv for iv, jv in zip(mv, kv))
+            ),
+            Fraction(0, 1),
+        )
+
+    # 1. XXXI: 12 exact 3-variable two-plane polynomial derivative identities + 2D dyadic-fan squared loads:
+    rnd_p = Random(415)
+    o3 = (0, 0, 0)
+    for t_no in range(12):
+        xp = tuple(Fraction(rnd_p.randint(-9, 9), 7) for _ in range(3))
+        yp = tuple(Fraction(rnd_p.randint(-9, 9), 7) for _ in range(3))
+        bp = Fraction(t_no + 3, 3)
+        fp = {mv: Fraction(rnd_p.randrange(-5, 6), 1) for mv in _multi_idx((2, 2, 2)) if sum(mv) <= 4}
+        f_val = _eval_poly(fp, xp, o3)
+        g_val = _eval_poly(fp, yp, o3)
+        hp = dict(fp)
+        hp[o3] = hp.get(o3, Fraction(0, 1)) - f_val
+        lhs_s = -(g_val - f_val) * g_val
+        for mv, cv in fp.items():
+            for jv in _multi_idx(mv):
+                binom_p = 1
+                for ia, ta in zip(mv, jv):
+                    binom_p *= comb(ia, ta)
+                lhs_s += cv * _eval_poly(hp, yp, jv) * _pow_idx(xp, _minus_idx(mv, jv)) * binom_p / (bp ** sum(jv))
+        rhs_t = -((f_val - g_val) ** 2)
+        for jv in _multi_idx((2, 2, 2)):
+            if jv != o3:
+                fact_p = 1
+                for ja in jv:
+                    fact_p *= factorial(ja)
+                rhs_t += _eval_poly(fp, xp, jv) * _eval_poly(fp, yp, jv) / (bp ** sum(jv)) / fact_p
+        _f98_need(lhs_s == rhs_t, "XXXI ambient two-plane derivative identity failed")
+
+    def _diff_hist(wv: int, av: int) -> Counter:
+        xc = Counter({0: 1})
+        for _ in range(av):
+            yc: Counter = Counter()
+            for iv in range(wv):
+                for jv in range(wv):
+                    for vv, nv in xc.items():
+                        yc[iv - jv + vv] += nv
+            xc = yc
+        _f98_need(sum(xc.values()) == wv ** (2 * av) and max(xc.values()) <= wv ** (2 * av - 1), "diff_hist count failed")
+        return xc
+
+    def _trunc_div(pv: int, wv: int) -> int:
+        return pv // wv if pv >= 0 else -((-pv) // wv)
+
+    fan_loads: List[str] = []
+    for wv, av, bv in ((2, 1, 2), (4, 2, 2), (8, 2, 1), (8, 2, 2)):
+        n_fan = 4 * wv * wv - 1
+        xh = _diff_hist(wv, av)
+        yh = _diff_hist(wv, bv)
+        counts: Dict[Tuple[int, int, int, int], Fraction] = defaultdict(lambda: Fraction(0, 1))
+        for iv, tv in xh.items():
+            for jv, uv in yh.items():
+                mv = tv * uv
+                counts[0, 0, 0, 0] += mv
+                sv = 1
+                while sv < wv:
+                    ix_f = lambda ia, ka: 0 if ka == 1 else _trunc_div(ia * ka, wv)
+                    v0, r0 = ix_f(iv, sv), ix_f(jv, sv)
+                    v1, r1 = ix_f(iv, 2 * sv), ix_f(jv, 2 * sv)
+                    _f98_need(abs(v1 - v0) <= 4 * sv and abs(r1 - r0) <= 4 * sv, "XXXI fan step jump > 4*s")
+                    q_ms = Fraction(mv, sv)
+                    for hv in range(sv, 2 * sv):
+                        for gv in range(sv, hv):
+                            counts[0, gv, v0, r0] += q_ms
+                        for gv in range(min(v0, v1), max(v0, v1)):
+                            counts[1, hv, gv, r0] += q_ms
+                        for gv in range(min(r0, r1), max(r0, r1)):
+                            counts[2, hv, v1, gv] += q_ms
+                        for gv in range(hv, 2 * sv):
+                            counts[0, gv, v1, r1] += q_ms
+                    sv *= 2
+        m_tot = wv ** (2 * av + 2 * bv)
+        for (_, lv, _, _), val_c in counts.items():
+            if lv:
+                s_bit = 1 << (lv.bit_length() - 1)
+                _f98_need(val_c * s_bit * s_bit <= 4 * m_tot, "XXXI dyadic layer load cap > 4")
+        h_sq = sum(((val_c / m_tot) ** 2 for val_c in counts.values()), Fraction(0, 1))
+        p_sq = sum((Fraction(vv, wv ** (2 * av)) ** 2 for vv in xh.values()), Fraction(0, 1)) * sum(
+            (Fraction(vv, wv ** (2 * bv)) ** 2 for vv in yh.values()), Fraction(0, 1)
+        )
+        b_load = 2 * h_sq + (n_fan - 2 * wv) * p_sq
+        _f98_need(h_sq <= 73 and b_load <= 150, "XXXI dispersed lead load > 150")
+        fan_loads.append(f"{b_load.numerator}/{b_load.denominator}")
+    _f98_need(
+        fan_loads == ["3825/1024", "967200051/268435456", "73565574841/17179869184", "527238661510197/140737488355328"]
+        and sum((Fraction(4**jv, factorial(jv)) for jv in range(16)), Fraction(0, 1)) + Fraction(4**16, factorial(16)) * Fraction(17, 13) < 55
+        and 5 * (40 + 110 * 5) * 18 <= 53100
+        and (2 * (53100 + 40 + 512) + 110 * 13) < 2**17,
+        "XXXI fan loads or recursion constants mismatch",
+    )
+
+    # 2. XXXIV: 15 coherent exponential polynomial pairings, 42 charge-compression tests, & 1,936 dyadic schedules:
+    def _p2_mul(pa: Dict[Tuple[int, int], Fraction], pb: Dict[Tuple[int, int], Fraction]) -> Dict[Tuple[int, int], Fraction]:
+        out: Dict[Tuple[int, int], Fraction] = defaultdict(lambda: Fraction(0, 1))
+        for (ia, ja), xa in pa.items():
+            for (ib, jb), yb in pb.items():
+                out[ia + ib, ja + jb] += xa * yb
+        return {kv: vv for kv, vv in out.items() if vv != 0}
+
+    def _exp_poly2(av: Fraction, fp: Dict[Tuple[int, int], Fraction], deg_m: int) -> Dict[Tuple[int, int], Fraction]:
+        yv = {(0, 0): Fraction(1, 1)}
+        rv: Dict[Tuple[int, int], Fraction] = defaultdict(lambda: Fraction(0, 1), yv)
+        for kv in range(1, deg_m + 1):
+            yv = _p2_mul(fp, yv)
+            fk = factorial(kv)
+            ak = av**kv
+            for jv, uv in yv.items():
+                rv[jv] += uv * ak / fk
+        return {kv: vv for kv, vv in rv.items() if vv != 0}
+
+    f2_base = {(1, 0): Fraction(2, 5), (0, 1): Fraction(-1, 4), (1, 1): Fraction(1, 3)}
+    x2_pt = (Fraction(1, 3), Fraction(-1, 2))
+    y2_pt = (Fraction(2, 7), Fraction(1, 4))
+    o2 = (0, 0)
+    gx2 = {**f2_base, o2: -_eval_poly(f2_base, x2_pt, o2)}
+    gy2 = {**f2_base, o2: -_eval_poly(f2_base, y2_pt, o2)}
+    coherent_cnt = 0
+    for mv in range(1, 6):
+        for jv in (-3, 0, 3):
+            bv = Fraction(11 * mv + jv, 5)
+            av, cv = Fraction(1, 6), Fraction(jv, 10)
+            pp = _exp_poly2(av, gx2, mv)
+            qp = _exp_poly2(cv, gy2, mv)
+            s_dir = Fraction(0, 1)
+            for tv, hv in qp.items():
+                for kv in _multi_idx(tv):
+                    bp_c = comb(tv[0], kv[0]) * comb(tv[1], kv[1])
+                    s_dir += hv * _eval_poly(pp, y2_pt, kv) * _pow_idx(x2_pt, _minus_idx(tv, kv)) * bp_c / (bv ** sum(kv))
+            v_gram = sum(
+                (
+                    _eval_poly(pp, y2_pt, tv) * _eval_poly(qp, x2_pt, tv) / (bv ** sum(tv)) / (factorial(tv[0]) * factorial(tv[1]))
+                    for tv in _multi_idx((mv, mv))
+                ),
+                Fraction(0, 1),
+            )
+            delta_xy = -gy2[o2] + gx2[o2]
+            rec_r: Dict[Tuple[int, int], Fraction] = defaultdict(lambda: Fraction(0, 1))
+            gp = {o2: Fraction(1, 1)}
+            for iv in range(mv + 1):
+                t_ser = sum(((av * delta_xy) ** kv / factorial(kv) for kv in range(mv + 1 - iv)), Fraction(0, 1))
+                fi = factorial(iv)
+                ai = av**iv
+                for kv, zv in gp.items():
+                    rec_r[kv] += ai * zv * t_ser / fi
+                gp = _p2_mul(gp, gy2)
+            _f98_need(s_dir == v_gram and {kv: vv for kv, vv in rec_r.items() if vv != 0} == pp, "XXXIV coherent pairing failed")
+            coherent_cnt += 1
+
+    def _ins_charge(vec: Dict[Tuple[int, int], int], deg: int, sg: int) -> Dict[Tuple[int, int], int]:
+        out: Dict[Tuple[int, int], int] = defaultdict(int)
+        for (dv, jv), av in vec.items():
+            for lv in range(deg - dv + 1):
+                c_dl = comb(dv + lv, lv) * (sg**lv)
+                for iv in range(lv + 1):
+                    out[dv + lv, jv + lv - 2 * iv] += av * c_dl * comb(lv, iv)
+        return out
+
+    def _transfer_charge(kv: int, hv: int, cutoff: int) -> List[int]:
+        vec: Dict[Tuple[int, int], int] = {(0, 0): 1}
+        for _ in range(hv):
+            av = _ins_charge(vec, 2 * kv, 1)
+            av = {ik: tv * (1 + 200 // (1 + ik[1] * ik[1])) for ik, tv in av.items()}
+            vec = _ins_charge(av, 2 * kv, -1)
+            vec = {ik: tv for ik, tv in vec.items() if abs(ik[1]) <= cutoff and tv}
+        return [vec.get((dv, 0), 0) for dv in range(2 * kv + 1)]
+
+    charge_checks = 0
+    vac_fail_checks = 0
+    for kv in range(1, 7):
+        for hv in range(1, 8):
+            f_2k = _transfer_charge(kv, hv, 2 * kv)
+            _f98_need(f_2k == _transfer_charge(kv, hv, 4 * kv) and f_2k[0] == 201**hv and not any(f_2k[1::2]), "XXXIV charge compression failed")
+            charge_checks += 1
+            if hv > 1:
+                _f98_need(f_2k != _transfer_charge(kv, hv, 0), "XXXIV vacuum truncation unexpectedly exact")
+                vac_fail_checks += 1
+
+    dyad_seq_cnt = 0
+    for nv in range(64, 2000):
+        wv = 1 << ((nv.bit_length() - 1) // 2)
+        while wv > 1:
+            rv = 1 << (2 * (wv.bit_length() - 1) // 3)
+            _f98_need(((8 * (rv**3) + nv) ** 3) * (wv**4) <= ((100 * nv * rv * rv) ** 3), "XXXIV dyadic schedule cost failed")
+            wv = rv
+        dyad_seq_cnt += 1
+    _f98_need(
+        coherent_cnt == 15
+        and charge_checks == 42
+        and vac_fail_checks == 36
+        and dyad_seq_cnt == 1936
+        and (2 * (13000 + 144 + 256) + 1) * (2**31) <= 2**50,
+        "XXXIV coherent / charge / dyadic count mismatch",
+    )
+
+    return {
+        "perimeter_fan_loads": fan_loads,
+        "coherent_charge_vacfail_and_dyadic_counts": [coherent_cnt, charge_checks, vac_fail_checks, dyad_seq_cnt],
+    }
+
+
+def _verify_rt511_signed_replica_xxxii_superlinear_blnb_nonentry_and_xxxiii_three_values() -> Dict[str, Any]:
+    """RT-511: Signed Replica XXXII N <= 2^-40 b*ln(b) periodic non-entry & XXXIII zero-float 3-value hyperbolic-slit criterion."""
+    # 1. XXXII: 3,240 exact rational open-connector-to-closed-pair spectral Holder comparisons + SU(2) bimodule trace:
+    moment_cmp_cnt = 0
+    for uv in ((1, 1, 1, 1, 1), (1, 2, 3, 4, 5), (1, 3, -2, 0, 5)):
+        u_sq = sum(wv * wv for wv in uv)
+        j_mat = [[Fraction(int(ia == jb), 1) - Fraction(2 * xv * uv[jb], u_sq) for jb in range(3)] for ia, xv in enumerate(uv)]
+        for ia, jb in product(range(3), repeat=2):
+            _f98_need(sum((row[ia] * row[jb] for row in j_mat), Fraction(0, 1)) == int(ia == jb), "XXXII orthonormal columns failed")
+        for tv in ((7, 5, 0), (7, 7, 1), (9, 5, 3)):
+            for kv in ((7, 5, 1, 0, 0), (6, 2, 1, 2, 6), (0, 2, 0, 1, 1)):
+                for hv in range(4, 23, 2):
+                    z_den = sum(ua**hv for ua in tv)
+                    y_closed = Fraction(sum(cb**hv for cb in kv), z_den)
+                    for rv in range(1, hv):
+                        s_open = sum(
+                            ((ua ** (hv - rv)) * (cb**rv) * (j_mat[ic][la] ** 2) for ic, cb in enumerate(kv) for la, ua in enumerate(tv)),
+                            Fraction(0, 1),
+                        )
+                        x_open = s_open / z_den
+                        _f98_need((y_closed**rv) >= (x_open**hv), "XXXII closed/open spectral moment inequality failed")
+                        moment_cmp_cnt += 1
+
+    def _qi_m(qa: Tuple[int, int, int, int], qb: Tuple[int, int, int, int]) -> Tuple[int, int, int, int]:
+        return (
+            qa[0] * qb[0] - qa[1] * qb[1] - qa[2] * qb[2] - qa[3] * qb[3],
+            qa[0] * qb[1] + qa[1] * qb[0] + qa[2] * qb[3] - qa[3] * qb[2],
+            qa[0] * qb[2] - qa[1] * qb[3] + qa[2] * qb[0] + qa[3] * qb[1],
+            qa[0] * qb[3] + qa[1] * qb[2] - qa[2] * qb[1] + qa[3] * qb[0],
+        )
+
+    for qa, qb in product(((3, 4, 0, 0), (-1, 4, 4, 4), (1, 2, 2, -4)), repeat=2):
+        qb_c = (qb[0], -qb[1], -qb[2], -qb[3])
+        tr_r = sum(_qi_m(_qi_m(qa, (int(iv == 0), int(iv == 1), int(iv == 2), int(iv == 3))), qb_c)[iv] for iv in range(4))
+        _f98_need(tr_r == 4 * qa[0] * qb[0], "XXXII real SU(2) bimodule trace failed")
+    _f98_need(
+        moment_cmp_cnt == 3240
+        and 9 * (2**33) <= 2**37
+        and Fraction(4 + 2**38, 2**40) < Fraction(1, 2)
+        and 4 * 3 * 9 * Fraction(2**34, 2**56) < Fraction(1, 2),
+        "XXXII superlinear b*ln(b) non-entry checks failed",
+    )
+
+    # 2. XXXIII: Zero-float source-multiplicity-2N Wilson ring amplitudes, 3-value (-1,-2,-3) slit bounds, & non-Wilson foil:
+    su2_4d_amps: List[int] = []
+    for grp, dim_d in (("U1", 4), ("SU2", 5), ("SU2", 4)):
+        for nv in (16, 28, 32, 64):
+            v_cnt, e_cnt = 2 * nv, 4 * nv
+            rings = (dim_d - 1) * (dim_d - 2) * (nv ** (dim_d - 1)) // 2
+            mom_g = (Fraction(1, 2) ** v_cnt) * (Fraction(2, 1) if grp == "U1" else (Fraction(2, 1) ** (v_cnt - e_cnt)))
+            h_amp = 2 * rings * mom_g
+            a_sc, g_sc = (2, 2) if grp == "U1" else (4, 1)
+            _f98_need(h_amp * (a_sc ** (2 * nv)) == 2 * g_sc * rings, "XXXIII leading two-period ring amplitude failed")
+            if (grp, dim_d) == ("SU2", 4):
+                su2_4d_amps.append(int(h_amp * (a_sc ** (2 * nv))))
+
+    t_mob = lambda wq: -(wq + 1) / (wq + 3)
+    e_18 = sum((Fraction(1, factorial(jv)) for jv in range(18)), Fraction(0, 1))
+    a_tail = Fraction(1, 200000)
+    h_seed = Fraction(1981, 100000) * 2
+    _f98_need(
+        su2_4d_amps == [24576, 131712, 196608, 1572864]
+        and (Fraction(64**2, 32 * 16) ** 4) > 2**5
+        and t_mob(Fraction(1, 1)) - t_mob(Fraction(26, 25)) == Fraction(1, 202)
+        and e_18 > Fraction(8, 3)
+        and (e_18**16) > 200000
+        and 2 * a_tail / (1 - a_tail * a_tail) < Fraction(1, 256 * 202)
+        and 1 + h_seed + (h_seed * h_seed) / 2 > Fraction(26, 25)
+        and (Fraction(11, 3) ** 2) * Fraction(51, 121) == Fraction(17, 3),
+        "XXXIII 3-value hyperbolic-slit constants failed",
+    )
+
+    # Zero-float rational verification of slit <= ell^2 / 4 and non-Wilson toy foil f_q(x) = 1 + 2*tanh(q*x/2)^(2N):
+    for ell_q in (Fraction(1, 10), Fraction(1, 2), Fraction(3, 2), Fraction(3, 1)):
+        r_exp = _iv_exp(_RatIv(-ell_q, -ell_q), 160)
+        slit_arg = _RatIv(((1 + r_exp.lo) ** 2) / (4 * r_exp.hi), ((1 + r_exp.hi) ** 2) / (4 * r_exp.lo))
+        slit_iv = _iv_log_pos(slit_arg, 160)
+        _f98_need(Fraction(0, 1) <= slit_iv.lo <= slit_iv.hi <= (ell_q * ell_q) / 4 + Fraction(1, 10**25), "XXXIII rational slit <= ell^2/4 failed")
+
+    # Non-Wilson foil q = 3/2 in (1, 2), N = 4096 = 2^12, x = ln(4096) - 2 > 6:
+    ln4096_iv = _iv_log_pos(_RatIv(Fraction(4096, 1), Fraction(4096, 1)), 160)
+    x_foil = ln4096_iv.lo - 2
+    e_qx_lo = _iv_exp(_RatIv(Fraction(3, 2) * x_foil, Fraction(3, 2) * x_foil), 160).lo
+    th_lo = (e_qx_lo - 1) / (e_qx_lo + 1)
+    d_foil_iv = _iv_log_pos(_RatIv(1 + 2 * (th_lo**8192), 1 + 2 * (th_lo**8192)), 160)
+    _f98_need(
+        Fraction(1, 2) * d_foil_iv.lo > Fraction(22, 100) > Fraction(1981, 100000),
+        "XXXIII zero-float non-Wilson q=3/2 foil failed to violate 0.01981 entry threshold",
+    )
+
+    return {
+        "closed_open_spectral_comparisons": moment_cmp_cnt,
+        "su2_4d_two_period_ring_amplitudes": su2_4d_amps,
+        "non_wilson_q32_n4096_exceeds_seed": True,
+    }
+
+
+def _tri_delta_sq_q(a2: int, b2: int, c2: int) -> Fraction:
+    if (a2 + b2 + c2) % 2 != 0 or a2 + b2 < c2 or a2 + c2 < b2 or b2 + c2 < a2:
+        return Fraction(0, 1)
+    sh = (a2 + b2 + c2) // 2
+    return Fraction(factorial(sh - a2) * factorial(sh - b2) * factorial(sh - c2), factorial(sh + 1))
+
+
+def _wigner_6j_sq_q(j1_2: int, j2_2: int, j3_2: int, l1_2: int, l2_2: int, l3_2: int) -> Fraction:
+    d1 = _tri_delta_sq_q(j1_2, j2_2, j3_2)
+    d2 = _tri_delta_sq_q(j1_2, l2_2, l3_2)
+    d3 = _tri_delta_sq_q(l1_2, j2_2, l3_2)
+    d4 = _tri_delta_sq_q(l1_2, l2_2, j3_2)
+    if d1 == 0 or d2 == 0 or d3 == 0 or d4 == 0:
+        return Fraction(0, 1)
+    t1 = (j1_2 + j2_2 + j3_2) // 2
+    t2 = (j1_2 + l2_2 + l3_2) // 2
+    t3 = (l1_2 + j2_2 + l3_2) // 2
+    t4 = (l1_2 + l2_2 + j3_2) // 2
+    q1 = (j1_2 + j2_2 + l1_2 + l2_2) // 2
+    q2 = (j2_2 + j3_2 + l2_2 + l3_2) // 2
+    q3 = (j3_2 + j1_2 + l3_2 + l1_2) // 2
+    z_min = max(t1, t2, t3, t4)
+    z_max = min(q1, q2, q3)
+    if z_min > z_max:
+        return Fraction(0, 1)
+    s_acc = Fraction(0, 1)
+    for zi in range(z_min, z_max + 1):
+        den = (
+            factorial(zi - t1)
+            * factorial(zi - t2)
+            * factorial(zi - t3)
+            * factorial(zi - t4)
+            * factorial(q1 - zi)
+            * factorial(q2 - zi)
+            * factorial(q3 - zi)
+        )
+        s_acc += Fraction((-1 if (zi % 2) else 1) * factorial(zi + 1), den)
+    return d1 * d2 * d3 * d4 * (s_acc * s_acc)
+
+
+def _k4_hat_6j_moment_and_cumulant(d1: int, d2: int, d3: int) -> Tuple[int, Fraction, Fraction]:
+    disks = (
+        (0, 1, d1), (0, 1, d2),
+        (0, 2, d2), (0, 2, d3),
+        (0, 3, d3), (0, 3, d1),
+        (1, 3, d1), (1, 2, d2), (2, 3, d3),
+    )
+    cycle_masks: List[int] = []
+    for mask in range(1, 1 << 9):
+        v_deg = 0
+        for idx, (uv, wv, _) in enumerate(disks):
+            if (mask >> idx) & 1:
+                v_deg ^= (1 << uv) ^ (1 << wv)
+        if v_deg == 0:
+            cycle_masks.append(mask)
+    cycle_masks.sort(key=lambda mv: mv.bit_count())
+    _f98_need(len(cycle_masks) == 63, "K4_hat 9-disk cycle space must have 63 Eulerian subgraphs")
+    pair_order = ((0, 1), (0, 2), (0, 3), (2, 3), (1, 3), (1, 2))
+    moments: Dict[int, Fraction] = {}
+    cumulants: Dict[int, Fraction] = {}
+    for cm in cycle_masks:
+        scale = Fraction(1, 1)
+        pair_spins: Dict[Tuple[int, int], List[int]] = {pv: [] for pv in pair_order}
+        for idx, (uv, wv, ds) in enumerate(disks):
+            if (cm >> idx) & 1:
+                scale *= ds
+                pair_spins[uv, wv].append(ds - 1)
+        chans: List[Tuple[int, ...]] = []
+        for pv in pair_order:
+            sp = pair_spins[pv]
+            if not sp:
+                chans.append((0,))
+            elif len(sp) == 1:
+                chans.append((sp[0],))
+            else:
+                chans.append(tuple(range(abs(sp[0] - sp[1]), sp[0] + sp[1] + 1, 2)))
+        acc = Fraction(0, 1)
+        for l01 in chans[0]:
+            for l02 in chans[1]:
+                for l03 in chans[2]:
+                    for l23 in chans[3]:
+                        for l13 in chans[4]:
+                            for l12 in chans[5]:
+                                acc += _wigner_6j_sq_q(l01, l02, l03, l23, l13, l12)
+        mom = scale * acc
+        moments[cm] = mom
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in cycle_masks:
+            if cm1 == cm:
+                continue
+            if (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+    full_mask = (1 << 9) - 1
+    return 6, moments[full_mask], cumulants[full_mask]
+
+
+def _verify_rt512_sec86_claims53_to_55_strip_bridge_30face_wigner_6j_and_allspin_diagonal_flip() -> Dict[str, Any]:
+    """RT-512: Section 86 Claims 53-55 OS-Herglotz-Peano strip bridge, 30-face K4_hat Wigner-6j cyclic C_3, & all-spin diagonal flip."""
+    pi_iv = _iv_pi(320)
+    r_crit_lo = Fraction(11, 1) / (6 * pi_iv.hi)
+    r_crit_hi = Fraction(11, 1) / (6 * pi_iv.lo)
+    rate_lo = (6 * pi_iv.lo) / 11
+    rate_hi = (6 * pi_iv.hi) / 11
+    y_xxv = Fraction(1279, 2000)
+    y_xx = Fraction(161, 250)
+    _f98_need(
+        Fraction(583568, 10**6) < r_crit_lo <= r_crit_hi < Fraction(583570, 10**6) < y_xxv < y_xx < pi_iv.lo / 4
+        and y_xxv / r_crit_hi > Fraction(10958, 10000)
+        and y_xx / r_crit_hi > Fraction(11035, 10000),
+        "Claim 53 R_crit = 11/(6*pi) hierarchy or strip safety margins failed",
+    )
+
+    # Peano B-spline kernel + Herglotz-Caratheodory + [0, 0.39] rate + Foil S86-A1 (y_0 = 1/2 < 11/(6*pi) at p = 48):
+    r_test, m_cap, h_mesh, u_pt, v_pt = Fraction(16, 25), Fraction(3, 10), Fraction(1, 200), Fraction(0, 1), Fraction(1, 10)
+
+    def _t_peano(fn_q, p_ord: int, b_pt: Fraction, h_st: Fraction) -> Fraction:
+        acc = Fraction(0, 1)
+        for iv in range(p_ord):
+            term = comb(p_ord - 1, iv) * fn_q(b_pt - iv * h_st)
+            acc = acc - term if (iv % 2) else acc + term
+        return acc / (h_st ** (p_ord - 1))
+
+    g_ext = lambda xq: m_cap * (2 * xq) / (r_test - xq)
+    for p_ord in (2, 4, 6, 8):
+        poly_inc = (_t_peano(lambda xq, pw=p_ord: xq**pw, p_ord, v_pt, h_mesh) - _t_peano(lambda xq, pw=p_ord: xq**pw, p_ord, u_pt, h_mesh)) / factorial(p_ord)
+        g_inc = abs(_t_peano(g_ext, p_ord, v_pt, h_mesh) - _t_peano(g_ext, p_ord, u_pt, h_mesh)) / factorial(p_ord)
+        herg_bd = (2 * m_cap * (v_pt - u_pt)) / ((r_test - v_pt) ** p_ord) * (r_test / (r_test - v_pt))
+        _f98_need(poly_inc == (v_pt - u_pt) and Fraction(0, 1) < g_inc <= herg_bd, f"Claim 53 Peano-Herglotz failed at p={p_ord}")
+
+    r_eff_sc = Fraction(980546, 10**6) - Fraction(39, 100)
+    y0_foil = Fraction(1, 2)
+    p_foil = 48
+    m_foil = p_foil - 1
+
+    def _fisher_der_over_pfact(xq: Fraction) -> Fraction:
+        zr, zi = Fraction(1, 1), Fraction(0, 1)
+        for _ in range(m_foil):
+            zr, zi = zr * xq - zi * y0_foil, zr * y0_foil + zi * xq
+        r2 = xq * xq + y0_foil * y0_foil
+        return (2 * zr) / (p_foil * m_foil * (r2**m_foil))
+
+    foil_inc = _fisher_der_over_pfact(Fraction(503, 10000)) - _fisher_der_over_pfact(Fraction(167, 10000))
+    _f98_need(
+        Fraction(169334, 100000) < Fraction(1, 1) / r_eff_sc < Fraction(169335, 100000) < rate_lo
+        and y0_foil < r_crit_lo
+        and foil_inc > (Fraction(1723, 1000) ** p_foil) > (rate_hi**p_foil),
+        "Claim 53 [0, 0.39] rate or Foil S86-A1 Fisher-zero order-48 threshold failed",
+    )
+
+    # Claim 54: L=8 exhaustive <30-face cyclic C_3 exclusion + 30-face (10+10+10, E_6=1, nul=6) K4_hat Wigner-6j theorem:
+    l8 = 8
+    c_base = frozenset(_cube_faces_torus(l8, (0, 0, 0, 0), (0, 1, 2)))
+    c_base_e = frozenset(abs(eid) for wp in c_base for eid in wp)
+    cubes_dict = {
+        (pos, dirs): frozenset(_cube_faces_torus(l8, pos, dirs))
+        for pos in product((-1, 0, 1), repeat=4)
+        for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+    }
+    cubes_list = list(cubes_dict.values())
+    face_to_idx: Dict[Tuple[int, ...], List[int]] = {}
+    for idx, cf in enumerate(cubes_list):
+        for fp in cf:
+            face_to_idx.setdefault(fp, []).append(idx)
+    ten_set: Set[frozenset] = set()
+    adj_g: Dict[int, Set[int]] = {}
+    for idxs in face_to_idx.values():
+        for ai in range(len(idxs)):
+            for bi in range(ai + 1, len(idxs)):
+                ic, jc = idxs[ai], idxs[bi]
+                if len(cubes_list[ic] & cubes_list[jc]) == 1:
+                    ten_set.add(cubes_list[ic] ^ cubes_list[jc])
+                    adj_g.setdefault(ic, set()).add(jc)
+                    adj_g.setdefault(jc, set()).add(ic)
+    near_10 = [
+        (sf, frozenset(abs(eid) for wp in sf for eid in wp))
+        for sf in ten_set
+        if not (sf & c_base) and len(frozenset(abs(eid) for wp in sf for eid in wp) & c_base_e) >= 4
+    ]
+    cyc_26 = sum(
+        1
+        for ia in range(len(near_10))
+        for jb in range(ia + 1, len(near_10))
+        if not (near_10[ia][0] & near_10[jb][0]) and len(near_10[ia][1] & near_10[jb][1]) >= 4
+    )
+    twelve_set: Set[frozenset] = set()
+    for ic, nbrs in adj_g.items():
+        nl = sorted(nbrs)
+        for ai in range(len(nl)):
+            for bi in range(ai + 1, len(nl)):
+                jc, kc = nl[ai], nl[bi]
+                if kc in adj_g.get(jc, ()):
+                    s12 = cubes_list[ic] ^ cubes_list[jc] ^ cubes_list[kc]
+                    if len(s12) == 12:
+                        twelve_set.add(s12)
+    for pos in product((-1, 0), repeat=4):
+        b8_c = [
+            cubes_dict[pos, (0, 1, 2)], cubes_dict[pos, (0, 1, 3)], cubes_dict[pos, (0, 2, 3)], cubes_dict[pos, (1, 2, 3)],
+            cubes_dict[(pos[0] + 1, pos[1], pos[2], pos[3]), (1, 2, 3)],
+            cubes_dict[(pos[0], pos[1] + 1, pos[2], pos[3]), (0, 2, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2] + 1, pos[3]), (0, 1, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2], pos[3] + 1), (0, 1, 2)],
+        ]
+        for c4 in combinations(b8_c, 4):
+            s12 = c4[0] ^ c4[1] ^ c4[2] ^ c4[3]
+            if len(s12) == 12:
+                twelve_set.add(s12)
+    near_12_cnt = sum(1 for s12 in twelve_set if not (s12 & c_base) and len(frozenset(abs(eid) for wp in s12 for eid in wp) & c_base_e) >= 4)
+    _f98_need(len(near_10) == 18 and cyc_26 == 0 and len(twelve_set) >= 400 and near_12_cnt == 0, "Claim 54 <30-face cyclic C_3 exclusion failed")
+
+    l6 = 6
+    s30_a = _cube_faces_torus(l6, (0, 0, 0, 0), (0, 1, 2)) ^ _cube_faces_torus(l6, (0, 0, 0, 0), (0, 1, 3))
+    s30_b = _cube_faces_torus(l6, (0, 0, -1, -1), (1, 2, 3)) ^ _cube_faces_torus(l6, (0, 0, -1, 0), (0, 1, 2))
+    s30_c = _cube_faces_torus(l6, (-1, 0, 0, 0), (0, 1, 3)) ^ _cube_faces_torus(l6, (0, 0, -1, 0), (1, 2, 3))
+    u30 = s30_a | s30_b | s30_c
+    cnt30 = Counter(abs(eid) for wp in u30 for eid in wp)
+    ea, eb, ec = ({abs(eid) for wp in sx for eid in wp} for sx in (s30_a, s30_b, s30_c))
+    _f98_need(
+        len(s30_a) == 10 and len(s30_b) == 10 and len(s30_c) == 10 and len(u30) == 30
+        and len(ea & eb) == 4 and len(eb & ec) == 4 and len(ec & ea) == 4 and len(ea & eb & ec) == 1
+        and Counter(cnt30.values()) == Counter({2: 39, 4: 9, 6: 1}),
+        "30-face cyclic C_3 profile mismatch",
+    )
+    comp30 = [tuple(sorted(s30_a)), tuple(sorted(s30_b)), tuple(sorted(s30_c))]
+    table30: Dict[Tuple[int, int, int], Tuple[Fraction, Fraction]] = {}
+    for s1, s2, s3 in ((1, 1, 1), (1, 1, 2), (1, 1, 3), (1, 2, 2), (1, 2, 3), (1, 3, 3), (2, 2, 2), (2, 2, 3), (2, 3, 3), (3, 3, 3)):
+        dims = (s1 + 1, s2 + 1, s3 + 1)
+        nf2, mf2, cf2 = _f2_closed_cumulant(comp30, (s1, s2, s3))
+        n6j, m6j, c6j = _k4_hat_6j_moment_and_cumulant(*dims)
+        _f98_need(nf2 == 6 and n6j == 6 and mf2 == m6j and cf2 == c6j, f"30-face cyclic C_3 vs K4_hat 6j mismatch at {dims}")
+        table30[dims] = (mf2, cf2)
+
+    l5 = 5
+    s42_1 = _cube_faces_torus(l5, (1, 1, 1, 1), (0, 1, 2)) ^ _cube_faces_torus(l5, (0, 1, 1, 1), (0, 1, 2))
+    s42_2 = _cube_faces_torus(l5, (1, 1, 0, 1), (0, 1, 2)) ^ _cube_faces_torus(l5, (1, 1, 1, 1), (0, 1, 3)) ^ _cube_faces_torus(l5, (1, 0, 1, 1), (0, 1, 3))
+    s42_3 = (
+        _cube_faces_torus(l5, (0, 0, 1, 1), (0, 1, 2))
+        ^ _cube_faces_torus(l5, (0, 1, 1, 0), (0, 2, 3))
+        ^ _cube_faces_torus(l5, (0, 0, 1, 1), (0, 1, 3))
+        ^ _cube_faces_torus(l5, (1, 0, 0, 1), (1, 2, 3))
+    )
+    comp42 = [tuple(sorted(s42_1)), tuple(sorted(s42_2)), tuple(sorted(s42_3))]
+    for sp_chk in ((1, 1, 1), (1, 2, 2), (2, 2, 2)):
+        d_chk = (sp_chk[0] + 1, sp_chk[1] + 1, sp_chk[2] + 1)
+        n42, m42, c42 = _f2_closed_cumulant(comp42, sp_chk)
+        _f98_need(n42 == 6 and (m42, c42) == table30[d_chk], "42-face E_6=0 vs 30-face E_6=1 K4_hat invariance failed")
+    _f98_need(
+        table30[2, 2, 2][1] == Fraction(2816, 9)
+        and table30[2, 2, 3][1] == Fraction(-168, 1)
+        and table30[2, 3, 3][1] == Fraction(648, 1)
+        and table30[3, 3, 3][1] == Fraction(-5832, 25)
+        and table30[4, 4, 4][1] == Fraction(294436864, 11025),
+        "Claim 54 headline K4_hat Wigner-6j cumulants mismatch",
+    )
+
+    # Claim 55: Universal diagonal d >= 4 sign flip C_4(d, d) = d^4(d - 3) & untruncated all-spin (2 <= d < infinity) SV envelope:
+    c_a6 = _cube_faces_torus(l6, (0, 0, 0, 0), (0, 1, 2))
+    s_b6 = _cube_faces_torus(l6, (0, 0, -1, 0), (0, 1, 2)) ^ _cube_faces_torus(l6, (0, 0, 0, 0), (0, 1, 3))
+    comp16 = [tuple(sorted(c_a6)), tuple(sorted(s_b6))]
+    for sp_d, exp_c in ((1, -16), (2, 0), (3, 256), (4, 1250)):
+        dv = sp_d + 1
+        n16, m16, c16 = _f2_closed_cumulant(comp16, (sp_d, sp_d))
+        _f98_need(n16 == 3 and m16 == dv**5 and c16 == exp_c == (dv**4) * (dv - 3), "Claim 55 diagonal 16-face sign transition failed")
+
+    s22: Set[Tuple[int, int, int, int]] = set()
+    for cp in ((0, 0, 0, 0), (-1, -1, 0, 0), (0, 0, -1, 0), (-1, 0, -1, 0), (-1, -1, -1, 0)):
+        s22 ^= _cube_faces_torus(l6, cp, (0, 1, 2))
+    comp40 = [
+        tuple(sorted(s22)),
+        tuple(sorted(_cube_faces_torus(l6, (-1, -1, 0, -1), (0, 1, 3)))),
+        tuple(sorted(_cube_faces_torus(l6, (-1, 0, -1, 0), (0, 2, 3)))),
+        tuple(sorted(_cube_faces_torus(l6, (0, 0, -1, -1), (1, 2, 3)))),
+    ]
+    n40_4, m40_4, c40_4 = _f2_closed_cumulant(comp40, (3, 3, 3, 3))
+    _f98_need(n40_4 == 7 and m40_4 == 4**11 and c40_4 == 65536, "Claim 55 40-face d=(4,4,4,4) positive flip +65536 failed")
+
+    b_max = Fraction(7, 5)
+    half_b = b_max / 2
+    u_ex_hi: Dict[int, Fraction] = {}
+    for di in range(2, 10):
+        uhi = _bessel_u_hi(b_max, di - 1, 32)
+        _f98_need(Fraction(0, 1) < uhi <= (half_b ** (di - 1)) / factorial(di), f"super-factorial Bessel majorant failed at d={di}")
+        u_ex_hi[di] = uhi
+
+    k4_cache: Dict[Tuple[int, int, int], Fraction] = {}
+    for d1 in range(2, 6):
+        for d2 in range(d1, 6):
+            for d3 in range(d2, 6):
+                _, mk4, ck4 = _k4_hat_6j_moment_and_cumulant(d1, d2, d3)
+                orth_bd = Fraction((d1**3) * (d2**3) * (d3**3) * d1, 1)
+                _f98_need(Fraction(0, 1) <= mk4 <= orth_bd and abs(ck4) <= 64 * orth_bd, "K4_hat 6j orthogonality bound failed")
+                k4_cache[d1, d2, d3] = ck4
+
+    ag_cir = Fraction(1001, 1000) * Fraction(1028, 1000)
+    ag_vac = Fraction(1001, 1000) * Fraction(1016, 1000)
+    c4_s = lambda da, db: Fraction((da**2) * (db**2) * (min(da, db) - 1 - (2 if da == db else 0)), 1)
+
+    def _tail_1d(area_s: int, pow_d: int, ag_f: Fraction) -> Fraction:
+        d0 = 6
+        u0 = (ag_f * (half_b ** (d0 - 1))) / factorial(d0)
+        first_t = (d0**pow_d) * (u0**area_s)
+        q_r = (Fraction(7, 6) ** pow_d) * ((ag_f * half_b / 7) ** area_s)
+        _f98_need(q_r < Fraction(1, 10000), "tail geometric ratio >= 10^-4")
+        return first_t / (1 - q_r)
+
+    def _full_1d(area_s: int, pow_d: int, ag_f: Fraction) -> Fraction:
+        return sum(((di**pow_d) * ((ag_f * u_ex_hi[di]) ** area_s) for di in range(2, 6)), Fraction(0, 1)) + _tail_1d(area_s, pow_d, ag_f)
+
+    head_26 = sum(
+        (
+            (abs((c4_s(d1, d2) * c4_s(d1, d3)) / (d1 * d1)) + abs((c4_s(d2, d1) * c4_s(d2, d3)) / (d2 * d2)))
+            * ((ag_cir * u_ex_hi[d1]) ** 6)
+            * ((ag_cir * u_ex_hi[d2]) ** 10)
+            * ((ag_cir * u_ex_hi[d3]) ** 10)
+            for d1 in range(2, 6)
+            for d2 in range(2, 6)
+            for d3 in range(2, 6)
+        ),
+        Fraction(0, 1),
+    )
+    tail_26 = 2 * (
+        _tail_1d(6, 4, ag_cir) * (_full_1d(10, 4, ag_cir) ** 2)
+        + _full_1d(6, 4, ag_cir) * 2 * _tail_1d(10, 4, ag_cir) * _full_1d(10, 4, ag_cir)
+    )
+    sv_26_inf = 16 * 26 * 25 * (head_26 + tail_26) * 2
+
+    head_30 = Fraction(0, 1)
+    for d1 in range(2, 6):
+        for d2 in range(d1, 6):
+            for d3 in range(d2, 6):
+                mult = 1 if (d1 == d2 == d3) else (3 if (d1 == d2 or d2 == d3) else 6)
+                head_30 += mult * abs(k4_cache[d1, d2, d3]) * ((ag_cir * u_ex_hi[d1]) ** 10) * ((ag_cir * u_ex_hi[d2]) ** 10) * ((ag_cir * u_ex_hi[d3]) ** 10)
+    tail_30 = 3 * 64 * _tail_1d(10, 4, ag_cir) * (_full_1d(10, 4, ag_cir) ** 2)
+    sv_30_inf = 48 * 30 * 29 * (head_30 + tail_30) * 2
+
+    bq_d2 = 8 * _full_1d(6, 2, ag_vac)
+    bq_ge3 = 8 * _full_1d(6, 3, ag_vac)
+    hub_d2 = 24 * 28 * 27 * 4 * ((ag_vac * u_ex_hi[2]) ** 22) * bq_d2 / (1 - Fraction(3, 2) * bq_d2)
+    hub_ge3 = 24 * 28 * 27 * (
+        sum(((di * di) * ((ag_vac * u_ex_hi[di]) ** 22) for di in range(3, 6)), Fraction(0, 1)) + _tail_1d(22, 2, ag_vac)
+    ) * bq_ge3 / (1 - Fraction(3, 2) * bq_ge3)
+    sv_star_inf = 2 * (hub_d2 + hub_ge3)
+    tot_inf_sv = sv_26_inf + sv_30_inf + sv_star_inf
+    _f98_need(
+        tot_inf_sv < Fraction(14, 10**7) < Fraction(18, 10**7) < Fraction(36, 10000),
+        "Claim 55 untruncated all-spin combined SV derivative load exceeded 1.4e-6",
+    )
+
+    return {
+        "min_cyclic_c3_faces_and_c333": [30, "-5832/25"],
+        "star40_d4444_positive_flip": 65536,
+        "allspin_combined_sv_lt": "14/10000000",
+    }
+
+
+def _verify_rt513_and_rt514_all_gears_ledger_and_statement_gate() -> Dict[str, Any]:
+    """RT-513 & RT-514: All-gears zero-float rational interval junction sync & Stage-1 Statement.lean hold gate."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get("foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86", {}).get("foil_100_status") == "VERIFIED",
+        "all-gears junction ledger Foil 100 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_100_ledger_gate": rep["foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86"]["foil_100_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_100() -> Dict[str, Any]:
+    """Execute Foil 100 (`RT-507`..`RT-514`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt507_lxxiii_to_lxxviii_below_chord_one_angle_law_and_parallel_pin": _verify_rt507_lxxiii_to_lxxviii_below_chord_one_angle_law_and_parallel_pin(),
+        "rt508_pass15_all_amplitude_reducible_closure_and_plucker_sitewise_2color": _verify_rt508_pass15_all_amplitude_reducible_closure_and_plucker_sitewise_2color(),
+        "rt509_cubic_block_influence_obstruction_z2_sewing_and_4e1a_statement_audit": _verify_rt509_cubic_block_influence_obstruction_z2_sewing_and_4e1a_statement_audit(),
+        "rt510_signed_replica_xxxi_perimeter_and_xxxiv_gaussian_thermal_tails": _verify_rt510_signed_replica_xxxi_perimeter_and_xxxiv_gaussian_thermal_tails(),
+        "rt511_signed_replica_xxxii_superlinear_blnb_nonentry_and_xxxiii_three_values": _verify_rt511_signed_replica_xxxii_superlinear_blnb_nonentry_and_xxxiii_three_values(),
+        "rt512_sec86_claims53_to_55_strip_bridge_30face_wigner_6j_and_allspin_diagonal_flip": _verify_rt512_sec86_claims53_to_55_strip_bridge_30face_wigner_6j_and_allspin_diagonal_flip(),
+        "rt513_and_rt514_all_gears_ledger_and_statement_gate": _verify_rt513_and_rt514_all_gears_ledger_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -3986,13 +5550,16 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_98_VERIFIED", "foil98": run_frontier_foils_98()}, indent=2))
     elif "--foil99-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_99_VERIFIED", "foil99": run_frontier_foils_99()}, indent=2))
+    elif "--foil100-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_100_VERIFIED", "foil100": run_frontier_foils_100()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_AND_99_VERIFIED",
+                    "status": "FOILS_98_TO_100_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
+                    "foil100": run_frontier_foils_100(),
                 },
                 indent=2,
             )

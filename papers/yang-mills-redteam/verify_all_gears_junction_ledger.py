@@ -4620,6 +4620,151 @@ def verify_foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85() -> Dic
         ],
     }
 
+
+def verify_foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86() -> Dict[str, object]:
+    """Certify Foil 100 (RT-507..RT-514) zero-float rational/integer junction gates across Gears 1, 2, and 3."""
+    from math import factorial
+
+    pi_iv = rat_pi()
+    full_cap = Fraction(1076685, 100000)
+    _f86_need(
+        Fraction(12, 11) * pi_iv.hi * pi_iv.hi < full_cap,
+        "Foil 100 critical Wilson action 12*pi^2/11 < 10.76685 check failed",
+    )
+
+    # 1. Square-Root Tests LXXIII-LXXVIII (s_p < 0.4982 < 1/2, D_e < 1.60, Theta > 1/50, parallel-layer Kato load < 0.99222):
+    lxxiii_to_lxxvii_lbs = (
+        Fraction(108897963058929151, 10**16),         # price275
+        Fraction(53906544725240771, 5 * 10**15),      # price258
+        Fraction(21634845023775823, 2 * 10**15),      # price090
+        Fraction(26993916737702063, 25 * 10**14),     # price086
+        Fraction(54796717428509559, 5 * 10**15),      # turned075
+        Fraction(22620176921311923, 2 * 10**15),      # turned235
+        Fraction(54884886281753639, 5 * 10**15),      # plane070
+        Fraction(53947231768272627, 5 * 10**15),      # plane065
+        Fraction(114512839971031647, 10**16),         # plane220
+        Fraction(111767438809578351, 10**16),         # plane200
+        Fraction(673047076834839, 625 * 10**11),      # lower060
+        Fraction(10866405111251897, 10**15),          # lower055
+        Fraction(11026529745422137, 10**15),          # lower185
+        Fraction(108483599217036533, 10**16),         # lower170
+        Fraction(6738178774023423, 625 * 10**12),     # layer160
+    )
+    turned_sum_ub = Fraction(69458630069373653, 10**16)
+    plane_sum_ub = Fraction(32588396724303739, 5 * 10**15)
+    lower600_ub = Fraction(3749960094929489, 625 * 10**12)
+    lower553_ub = Fraction(55221279365605219, 10**16)
+    layer050_bd = Fraction(27063190465153949, 25 * 10**14)
+    layer050_fee = Fraction(809630230309566873, 25 * 10**15)
+    eps_050 = Fraction(18, 10000)
+    slice049_bd = Fraction(-23286032870971045247, 5 * 10**15)
+    kato_parallel_price = (489 * full_cap - slice049_bd) / 10000
+    s_lxxvii = Fraction(2491, 5000)
+    mchord_sq_1b = 2 * s_lxxvii
+    msin_sq_1b = s_lxxvii * (2 - s_lxxvii)
+    m4_hinge = Fraction(17591, 1250) - Fraction(59, 5) * Fraction(43, 50) - 4 * (Fraction(43, 50) ** 2)
+    m4_strip = Fraction(11544, 625) - Fraction(68, 5) * Fraction(3, 4) - 4 * (Fraction(3, 4) ** 2)
+    theta_obst = Fraction(1, 50)
+    k_obst = Fraction(265, 10000)
+    _f86_need(
+        len(lxxiii_to_lxxvii_lbs) == 15
+        and all(bv > full_cap for bv in lxxiii_to_lxxvii_lbs)
+        and turned_sum_ub < Fraction(6946, 1000)
+        and plane_sum_ub < Fraction(6518, 1000)
+        and lower600_ub < 6
+        and lower553_ub < Fraction(553, 100)
+        and layer050_bd - eps_050 * layer050_fee > full_cap
+        and mchord_sq_1b == Fraction(2491, 2500) < (Fraction(4991, 5000) ** 2) < 1
+        and msin_sq_1b == Fraction(18704919, 25000000) < (Fraction(865, 1000) ** 2) < Fraction(3, 4)
+        and m4_hinge == Fraction(604, 625) > 0
+        and m4_strip == Fraction(15051, 2500) > 6
+        and 4 * (theta_obst**2) / 3 < k_obst * k_obst
+        and 400 * Fraction(172, 100) * (k_obst**2) + 4 * Fraction(487, 100) * Fraction(121, 100) * Fraction(265, 1000) * k_obst < Fraction(2, 3)
+        and kato_parallel_price == Fraction(49610981120971045247, 5 * 10**19) < Fraction(99222, 100000) < 1,
+        "Foil 100 LXXIII-LXXVIII below-chord-1, local-commutativity obstruction, or parallel-layer Kato load check failed",
+    )
+
+    # 2. PASS 15 all-amplitude reducible U(1) closure + Plucker-SOS sitewise-z 2-color Window-1B upgrade + w-4e1a block obstruction:
+    k_plucker_2c = Fraction(494649, 240000)
+    k_true_2c = Fraction(1762, 843)
+    d_pitch = 2**26
+    b_block = 2**80
+    b_small = 2**224
+    cap_n = 2**64
+    u_wall = Fraction(1, 2**50)
+    geom_wall = 16 * 324 * 5 * u_wall
+    p_wall = 648 * 5 * u_wall / (1 - geom_wall)
+    err_wall = p_wall + 3 * u_wall
+    mean_cell = (1 - err_wall) * Fraction(127, 128) - err_wall
+    tv_bud = Fraction(2, 2**69)
+    _f86_need(
+        k_plucker_2c < k_true_2c
+        and int(Fraction(4, 3) * Fraction(12, 11) * pi_iv.hi * pi_iv.hi) == 14
+        and 24 * 19 * d_pitch * (2**69) <= d_pitch**4
+        and Fraction(1, 2**17) - Fraction(1, 2**26) - Fraction(2**15, b_block) - Fraction(48, d_pitch) > Fraction(1, 2**18)
+        and p_wall < Fraction(1, 10**10)
+        and mean_cell > Fraction(99, 100)
+        and mean_cell - 2 * tv_bud / (1 - tv_bud) > Fraction(9, 10)
+        and 4 * ((2 * d_pitch) ** 7) == 2**191
+        and 5 * (28 + 6 * 64) * (cap_n**3) * 4096 <= b_small,
+        "Foil 100 PASS 15 reducible U(1) / Plucker-SOS 2-color / cubic block-influence obstruction check failed",
+    )
+
+    # 3. Signed Replicas XXXI-XXXIV (log-free perimeter 2^34 n/b, superlinear N <= 2^-40 b*ln(b) non-entry, 3-value criterion, Gaussian tails):
+    t_mob = lambda wq: -(wq + 1) / (wq + 3)
+    h_seed = Fraction(1981, 100000) * 2
+    _f86_need(
+        Fraction(527238661510197, 140737488355328) <= 150
+        and 5 * (40 + 110 * 5) * 18 <= 53100
+        and (2 * (53100 + 40 + 512) + 110 * 13) < 2**17
+        and Fraction(4 + 2**38, 2**40) < Fraction(1, 2)
+        and 4 * 3 * 9 * Fraction(2**34, 2**56) < Fraction(1, 2)
+        and t_mob(Fraction(1, 1)) - t_mob(Fraction(26, 25)) == Fraction(1, 202)
+        and 1 + h_seed + (h_seed * h_seed) / 2 > Fraction(26, 25)
+        and (Fraction(11, 3) ** 2) * Fraction(51, 121) == Fraction(17, 3)
+        and (2 * (13000 + 144 + 256) + 1) * (2**31) <= 2**50,
+        "Foil 100 Signed Replica XXXI-XXXIV perimeter, b*ln(b) non-entry, 3-value, or Gaussian-tail constant failed",
+    )
+
+    # 4. Section 86 Claims 53-55 (OS-Herglotz-Peano strip bridge R_crit = 11/(6*pi), 30-face K4_hat 6j cyclic C_3, all-spin diagonal flip):
+    r_crit_lo = Fraction(11, 1) / (6 * pi_iv.hi)
+    r_crit_hi = Fraction(11, 1) / (6 * pi_iv.lo)
+    rate_lo = (6 * pi_iv.lo) / 11
+    rate_hi = (6 * pi_iv.hi) / 11
+    r_eff_sc = Fraction(980546, 10**6) - Fraction(39, 100)
+    diag_c4 = [((dv**4) * (dv - 3)) for dv in (2, 3, 4, 5)]
+    star40_d4 = ((diag_c4[2]) ** 3) // (4**4)
+    _f86_need(
+        Fraction(583568, 10**6) < r_crit_lo <= r_crit_hi < Fraction(583570, 10**6) < Fraction(1279, 2000) < Fraction(161, 250) < pi_iv.lo / 4
+        and Fraction(1, 1) / r_eff_sc < rate_lo
+        and Fraction(1723, 1000) > rate_hi
+        and diag_c4 == [-16, 0, 256, 1250]
+        and star40_d4 == 65536
+        and all((Fraction(7, 10) ** (dv - 1)) / factorial(dv) > 0 for dv in range(2, 10)),
+        "Foil 100 Section 86 R_crit strip bridge or all-spin diagonal sign flip check failed",
+    )
+
+    return {
+        "foil_100_status": "VERIFIED",
+        "lxxiii_to_lxxviii_below_chord_one_and_parallel_pin": [
+            "20-cert chain => s_p < 2491/5000 = 0.4982 < 1/2 (M_chord < sqrt(0.9964) < 0.9982, M_sin < 0.8650), D_e < 8/5, C_p < 5.53",
+            "Hodge angle law Theta > 1/50 for every nonflat field; pins 2-plaq hinge, 1D strip, 3-cube/2D plane (+half-space), & all parallel links (Kato < 0.99222)",
+        ],
+        "pass15_reducible_closure_plucker_2c_and_block_audit": [
+            "all-amplitude reducible U(1) closure on Z^4 across M_chord in (0,2] (29 >=6-cube Green + 6-int len-4 Fenchel dual S > 11.1332 > 12*pi^2/11)",
+            "Plucker-SOS + sitewise-z upgrades 2-col 1B to M_chord > 0.5764 (full) & > 0.6769 (half); variable-J_p cubic block obstruction Q_n^{01} >= 2^-191 n^3 audited & held off main",
+        ],
+        "replica_xxxi_to_xxxiv": [
+            "XXXI log-free perimeter E|1-W|^2 <= 2^34 n/b & XXXIV Gaussian tails ||1-W||_{2k} <= 2^50 sqrt(k n/b) (42 charge checks, 1936 dyadic schedules)",
+            "XXXII closed winding pairs push periodic non-entry past linear b to N <= 2^-40 b*ln(b); XXXIII meromorphic (-1,-2,-3) hyperbolic-slit entry criterion",
+        ],
+        "sec86_strip_bridge_30face_6j_and_allspin": [
+            "Sec 86.1 OS-Herglotz-Peano bridge R_crit = 11/(6*pi) < 0.6395 < 0.644 (1.0958x/1.1035x margins, [0,0.39] rate < 1.6934 < 6*pi/11 vs y_0=1/2 foil > 1.723)",
+            "Sec 86.2-3 sharp 30-face (10+10+10, E_6=1, nul=6) K4_hat Wigner-6j cyclic C_3 ((3,3,3)->-5832/25) & C_4(d,d)=d^4(d-3) all-spin SV < 1.40e-6 << 0.00360",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -4676,6 +4821,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f99_audit = verify_foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85()
     if f99_audit["foil_99_status"] != "VERIFIED":
         raise RuntimeError("Foil 99 zero-float audit check failed")
+    f100_audit = verify_foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86()
+    if f100_audit["foil_100_status"] != "VERIFIED":
+        raise RuntimeError("Foil 100 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -4699,6 +4847,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt": f97_audit,
         "foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83": f98_audit,
         "foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85": f99_audit,
+        "foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86": f100_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -4724,22 +4873,23 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f97 = ledger["foil_97_lxv_lxvi_m082_pass12_xxiv_xxv_sec82_and_vacancy_tilt"]
     f98 = ledger["foil_98_lxix_086_pass13_repairs_sr26_27_and_sec83"]
     f99 = ledger["foil_99_lxxii_hemisphere_pass14_plucker_sr28_30_and_sec84_85"]
+    f100 = ledger["foil_100_lxxviii_parallel_pin_reducible_closure_cubic_block_sr31_34_and_sec86"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `.05020` turn kernel, `Sec 84-85` `26`-face `E_6>=1` | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f99['sec84_85_kernel_pinch_and_26face'][1]}` | `.05020` unpaid SV der >20 suffices; multi-pinch `<2.09e-8`, `26`-face `<1.10e-6` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XXVIII-XXX` (`b^(1-o(1))` & high-pass) + `Sec 84` | `D_{{2L}} <= 26 D_L^2`, `{f99['replica_xxviii_to_xxx'][0]}`, `{f99['sec84_85_kernel_pinch_and_26face'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; `XXX` `{f99['replica_xxviii_to_xxx'][1]}` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `.05020` turn kernel, `Sec 86` `30`-face `K4_hat` & all-spin | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f100['sec86_strip_bridge_30face_6j_and_allspin'][1]}` | `.05020` unpaid SV der >20 suffices; all-spin `26+30+star` `<1.40e-6 << .00360` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XXXI-XXXIV` (`2^-40 b*ln(b)` & 3-value) + `Sec 86.1` | `D_{{2L}} <= 26 D_L^2`, `{f100['replica_xxxi_to_xxxiv'][1]}`, `{f100['sec86_strip_bridge_30face_6j_and_allspin'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; `{f100['replica_xxxi_to_xxxiv'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
-        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / `XXIV-XXVII` pressure & dispersed loops |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `LXXII` **`s_max < 19/20, D_max < 3`**; `1A` `rho > 0.6133`; `1B` `> 0.3873` | `{f99['lxx_to_lxxii_positive_hemisphere'][0]}`; `{f99['pass14_plucker_repair_and_rho6133'][0]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, sqrt(1.9))`; `{f99['pass14_plucker_repair_and_rho6133'][1]}` |",
+        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Variable-`J_p` cubic block `Q_n^{{01}} >= 2^-191 n^3` refutes diluted shortcut only |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXIX` **`m <= 0.086`**; `LXXVII-LXXVIII` **`s_p < 0.4982, D_e < 1.60, Theta > 1/50`**; reducible `U(1)` closed | `{f100['lxxiii_to_lxxviii_below_chord_one_and_parallel_pin'][0]}`; `{f100['pass15_reducible_closure_plucker_2c_and_block_audit'][0]}` | `1A`: `(0.0860, 0.3195], rho > 0.6133`; `1B`: `(0.3195, sqrt(0.9964))`; `{f100['pass15_reducible_closure_plucker_2c_and_block_audit'][1]}` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
