@@ -1,0 +1,1079 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The generalized Hodge conjecture for two blocks of hyperplanes},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two blocks of hyperplanes}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\On}{\mathcal O}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}The generalized Hodge conjecture\\[4pt]for two blocks of hyperplanes}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We prove the generalized Hodge conjecture in all degrees
+on very general simultaneous square-root covers for an
+arrangement consisting of a block through a fixed flat
+and a general block. We use the normalization over the
+blowup of the flat. For simultaneous third, fourth and
+sixth roots the same result holds when the first block
+is in a pencil or has at most one more member than its
+rank. We include the characters with trivial inertia on
+the exceptional divisor. For those characters the dual
+of a variable affine slice involves a bilinear section,
+and the correspondence changes degree at a zero-dimensional
+endpoint. In the small orders the only extra Hodge
+classes on definite auxiliary factors needed in the proof
+come from powers of a single elliptic curve.
+\end{abstract}
+
+\section{Statement and method}
+All varieties are complex and cohomology is rational unless
+specified. Write $M^c H^j$ for the largest rational Hodge
+substructure with both indices at least $c$. Write $N^c H^j$
+for the subspace of classes vanishing off a closed algebraic
+subset of codimension at least $c$. We use the usual inclusion
+$N^c\subseteq M^c$ for smooth projective varieties. The
+corrected conjecture \cite{Gro} asks for equality.
+
+Let $a,l\ge1$, $d=a+l$, $p\ge a+1$, $q\ge l+1$.
+In $\PP^d$ take two blocks of forms
+\begin{equation}\label{eq:forms}
+   \ell_1(x),\ldots,\ell_p(x),\qquad Av+Bx,\qquad
+                 x\in\C^{a+1},\quad v\in\C^l .
+\end{equation}
+Here $A,B$ have $q$ rows. The coefficients range freely,
+subject to the indicated form of the blocks. Let
+$T$ be the blowup along $x=0$. Take the normalization
+$X\to T$ in the cover obtained by adjoining $N$-th
+roots of all the ratios to the first form. We call this
+the simultaneous root cover.
+
+\begin{thm}\label{th:main}
+For very general coefficients in \eqref{eq:forms}, $X$
+is smooth projective and
+\[
+               M^c H^j(X)=N^c H^j(X)\qquad(j,c\ge0)
+\]
+in each of the following ranges:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $N=2$ with unrestricted block sizes in the stated ranges;
+\item $N\in\{3,4,6\}$ and either $a=1$ or $p\le a+2$.
+\end{enumerate}
+\end{thm}
+
+The statement concerns the entire cohomology of $X$.
+Neither the lengths of the second blocks nor the dimension
+of the varieties are bounded. For example, five forms in
+a pencil and any $q\ge d$ further general forms give
+the assertion for simultaneous sixth roots over the
+blowup, in every dimension $d\ge2$.
+
+Here are some comparisons. For cyclic covers associated
+with a normal crossings arrangement of as many hyperplanes
+as the prime degree see Arapura \cite[Theorem 3.2]{Ara}.
+For a monodromy calculation in general position see
+Xu \cite[Theorem 1.1]{Xu}. Compare also the ordinary
+Hodge questions for covers of nonlinear hypersurfaces
+\cite{Sym} and block-diagonal systems of quadrics
+\cite{Quad}. We use the perfect Gale
+tensor of \cite[Theorem 6.1]{Gale} and character results
+for general position \cite{Diag}. In \cite[Theorem 2.2]{Flag}
+the two support bounds for the nontrivial boundary
+characters are the maximum of two minima and the minimum
+of two maxima, with a lower cutoff at zero. They can
+differ. The example in \cite{Five} closes one such gap.
+Here we also need to compute and support the characters
+for which a block sum vanishes. In that case the
+exceptional divisor enters the cohomology calculation
+and the dual family changes. We give a single reduction
+for both kinds of characters and prove the closed-form
+sufficient conditions of Theorem~\ref{th:main}.
+
+\subsection{Conventions on correspondences}
+A correspondence of shift $b$ from $D$ to $E$ has dimension
+$\dim E-b$ on $D\times E$. It adds $2b$ to cohomological
+degree and $b$ to each Hodge index. An endomorphism of
+shift zero whose projection to the target has codimension
+at least $c$ will be called supported in step $c$.
+In composing a correspondence of shift $b$ on the left
+of such an endomorphism we can retain target support
+in step $b+c$. Indeed lift each component to a resolution
+of its target image, using a multisection over the generic
+point if necessary. The last pushforward from this
+resolution has shift at least $c$. Compose that pushforward
+first. Its composite projects to a set of codimension
+at least $b+c$, which also bounds the support after the
+remaining composition by refined intersection \cite{Ful}.
+In particular an isomorphism given by correspondences of
+shift $b$ with algebraic inverse of shift $-b$ transfers
+a supported projector with this change of step.
+
+We use the following facts from the companion arguments.
+For $m$ general forms on $\PP^n$ and a character with
+all $m$ letters nonzero and sum zero modulo $N$, put
+$k=\sum_i\ft{b_i}_N/N-1$ with least nonnegative residues.
+For $m\ge n+2$ the cohomology in this character is in degree
+$n$, with first-index polynomial
+\begin{equation}\label{eq:uniform}
+            [z^n](1+zy)^{m-2-k}(1+z)^k .
+\end{equation}
+For $n=0$ use the regular cover of a point. For
+$m\le n+1$ and $n>0$ the complement has a torus factor
+with a nontrivial letter, giving zero. In the nonzero
+case the orbit projector has support in step
+$\min_u\max(0,n-k(u))$, where $u$ runs over units modulo
+$N$ and $k(u)$ uses $ub$ \cite[Lemma 4.1]{Flag}.
+The orbit is irreducible in the sense needed for $M^c$
+at a very general point \cite[Sections 4--5]{Diag}:
+the intersection is the whole orbit or zero according
+as $c$ is at most this step or greater. The support
+assertion also follows in the small orders from the Gale
+tensor and the elementary elliptic argument below.
+We return to that point in Section~\ref{sec:ell}.
+
+\section{Reduction to the characters using both blocks}
+Use the convention of pullback by phases. The group
+is $\mu_N^{p+q}/\mu_N^{\rm diag}$ by the individual
+meridians. Write a character as $(\lambda,\nu)$ with
+total sum zero modulo $N$. Use brackets for a rational
+orbit, summing over distinct conjugates. All the
+projectors are rational combinations of graphs after
+summing over the orbit.
+
+Write $U$ for the pullback of $\On(-1)$ from $\PP^a_x$
+and $L$ for the tautological line on
+$T=\PP(U\oplus\C^l)$ in the convention of lines. The
+strict transforms of the two blocks have classes
+$U^{-1},L^{-1}$ respectively. The exceptional divisor
+$E$ has class $UL^{-1}$, being the vanishing of the map
+$L\to U$. The divisors form a simple normal crossings
+arrangement by Bertini. Over $E$ there is a nonzero
+coordinate in each block, since the first forms span
+and $A$ is injective. The inertia of $E$ is the product
+of the first phase generators. Together with the
+inertias of the strict transforms through a point it
+extends to an integral coordinate basis modulo the
+diagonal. Indeed reserve one nonvanishing coordinate
+in each block at $E$, or one coordinate away from $E$.
+The normalized cover is locally a disjoint union of
+independent roots of boundary parameters. In particular
+it is smooth, also in families over the open of
+coefficients with these properties \cite[Lemma 2.1]{Flag}.
+
+For a character, retain just the $r$ nonzero entries in
+the first block and the $t$ nonzero entries in the
+second, continuing to use the same matrix notation.
+The corresponding direct summand of the finite pushforward
+on $T$ is a rank-one system extended from the complement
+of the active strict transforms and, if its inertia is
+nontrivial, of $E$. It is at once extension by zero and
+derived direct image from this complement. This follows
+from the local root description and the vanishing on
+punctured normal discs with nontrivial monodromy.
+We call this property cleanness. Inactive coordinates
+impose no deletion. Equivalently take invariants by the
+inactive phases, using the finite quotient. When the
+smaller cover is smooth its cohomology and the invariant
+cohomology are identified by pullback and normalized
+trace. Normality identifies the quotient with the
+normalization in the smaller field.
+
+\begin{lem}\label{lem:reduction}
+For the theorem it suffices to consider
+\begin{equation}\label{eq:active}
+                         r\ge a+2,\qquad t\ge l+1
+\end{equation}
+with no zero letters in the retained blocks.
+\end{lem}
+\begin{proof}
+The trivial character comes from $T$ and is algebraic.
+For $t=0$ retain all $p$ first forms and take the projective
+bundle over their cover of $\PP^a$. For $r=0$ first
+adjoin enough additional general second forms to span
+the entire dual of $\C^{d+1}$. This enlarged smooth
+cover maps finitely to the given one. The enlarged
+second block alone gives the blowup of its smooth
+ambient cover of $\PP^d$ along the smooth inverse image
+of the center. Indeed the branch arrangement is transverse
+to that center. The cover is finite flat, and blowup
+commutes with flat base change. The resulting variety is
+smooth and finite over $T$, so is the normalization.
+In both cases use the projective bundle or blowup formula
+by correspondences and the general-position theorem
+\cite{Diag}, also on the center. All positive shifts
+in these formulas give the corresponding support shifts.
+The input is very general in each smaller parameter
+space by dominance of the restriction maps. A statement
+for very general enlarged parameters gives the same
+for very general original parameters: for countably many
+proper closed exceptions one can choose the extra forms
+avoiding all the exceptions over a very general original
+tuple. Pullback and trace transfer the result, since
+these finite maps preserve both filtrations by
+\cite{AK} or by the dimension of finite inverse images.
+This treatment keeps the auxiliary coordinates in the
+model even if the active forms alone fail to span.
+
+Suppose $r,t>0$. If $t\le l$, on every fiber of
+$T\to\PP^a$ the $t$ forms, together with the form at
+infinity if needed, are independent. Over an active
+first hyperplane the entire stalk calculation is zero.
+Everywhere else it is zero by the torus calculation.
+If $r\le a+1$ the entire active arrangement is in
+general position on $\PP^d$. Its open complement
+identifies with the corresponding open away from $E$ on
+$T$. Even when $E$ has trivial inertia, its contribution
+vanishes: the system there is the external product
+on $\PP^a\times\PP^{l-1}$ and the first factor has
+zero cohomology by independence. Thus the active
+character on $X$ is computed by compact support on
+the same complement, with the same character as in
+general position. It is zero if $r+t\le d+1$.
+Otherwise the active general-position cover is smooth.
+The identification is algebraic on cohomology:
+use the closure of the graph of the map forgetting
+inactive roots over the open complement. It is a morphism
+there since the active ratios are units. The map on
+compactly supported classes is pullback to the larger
+cover, an isomorphism on the specified characters by
+finite invariants. This describes the closed correspondence
+as well, since both inputs and complementary test classes
+may be taken with compact support on this open. Its
+transpose is invertible there up to the covering degree
+by the pairing. Generality in the active arrangement
+space follows after allowing a common linear change
+of coordinates: any independent $r$-tuple fits in the
+first $a+1$ coordinates. Equivalently one may first
+fix the independent forms to be coordinate forms by a
+change of basis and then vary all the other forms freely.
+This proves the reduction.
+\end{proof}
+
+\section{The first Hodge index, including trivial exceptional inertia}
+Assume \eqref{eq:active} and work on the smooth retained
+cover. Use $b=(\lambda,\nu)$ and set
+\[
+  \tau=\sum\lambda_i=-\sum\nu_j\pmod N,\qquad
+                         \delta=[\tau=0].
+\]
+At a unit $u$ define integers
+\begin{align*}
+      A_u&=\left\lfloor\sum_i\ft{u\lambda_i}_N/N\right\rfloor,
+     &B_u&=\left\lceil\sum_j\ft{u\nu_j}_N/N\right\rceil,\\
+      s_2(u)&=l+1-B_u,
+     &s_1(u)&=s_2(u)+a-A_u.
+\end{align*}
+The subscripts distinguish the integers from the matrices
+in \eqref{eq:forms}. Put
+\[
+      c_H=\min_u\max(0,s_1(u),s_2(u)),\qquad
+      c_G=\max(0,\min_u s_1(u),\min_u s_2(u)).
+\]
+
+\begin{prop}\label{prop:hodge}
+The $[b]$ cohomology is in degree $d$. At a very general
+point its intersection with $M^c$ is all of it for
+$c\le c_H$ and zero for $c>c_H$.
+\end{prop}
+\begin{proof}
+For $\delta=0$ this is \cite[Theorem 2.2]{Flag}. For
+$\delta=1$ first remove an active last-block form, to
+be denoted by $\alpha$. On the affine vector space of
+dimension $d+1$ take the rank-one system for the other
+forms. Its radial character is nontrivial because the
+removed letter is nonzero. Blow up the first-block
+center, extend over the exceptional divisor, and take
+the clean extension for the strict transforms off the
+origin of the original vector space. Along the center
+away from zero the exceptional fiber is $\PP^a$ with
+the first arrangement. Off the remaining last hyperplanes
+it contributes only degree $a$ by \eqref{eq:uniform}.
+On any such hyperplane the stalk is zero, since the
+whole fiber is in the strict transform. The boundary
+is normal crossings off the origin: at a nonzero
+point of the center the vanishing last forms restrict
+to independent forms along the center, and the first
+arrangement lives in its normal directions.
+
+After shift by $d+1$, proper direct image has along
+the center only possible stalk degree $-l-1$, strictly
+less than minus its dimension $l$. The dual calculation
+gives the strict costalk bound. This proves intermediate
+extension over the center. At the origin nontrivial
+radial monodromy gives zero cohomology on a punctured
+neighborhood by projection along the lines. Thus the
+object $K$ so obtained is simple perverse, with clean
+extension at the origin.
+
+Recall the affine incidence transform of
+\cite[Section 4]{Diag}. It integrates with compact
+supports on $\alpha(w)=1$ with shift $d$ on the
+$(d+1)$-dimensional space. It is an exact equivalence
+on perverse sheaves with the indicated nontrivial
+radial equivariance, exchanging the character with its
+inverse. Indeed compactification in the projective
+space of lines has nontrivial normal monodromy at
+infinity, so the two affine bounds give exactness.
+In the double transform the independent pairs integrate
+to zero along punctured radial lines, and the dependent
+pairs leave the diagonal with affine fibers of dimension
+$d$. This gives inversion. For a general moving $\alpha$
+the stalk of the transform of $K$ is the projected
+cohomology of $X$ shifted by $2d+1$. In fact the
+slice $\alpha=1$ in the blowup describes the complement
+of the last hyperplane in $T$, and proper base change
+and cleanness compute exactly this cohomology. Hence
+it is concentrated in degree $d$ and the variation on
+the good open is irreducible if nonzero. As in
+\cite[Section 5]{Flag}, a subsystem on a scalar-stable
+dense open inherits equivariance by connectedness and
+would give a subobject of the transform by intermediate
+extension.
+
+We compute the first nonzero coefficient, writing
+$A'=A_u$, $B'=B_u$. The eigensheaf of functions is
+$U^{A'}L^{B'}$ by multiplying local root monomials
+$N$ times, using that $\operatorname{Pic}(T)$ has no
+torsion. The differential sheaves are this line times
+logarithmic forms with boundary the active strict
+transforms, omitting $E$ for $\delta=1$. Indeed a
+zero exponent permits regular differentials and a
+positive exponent permits a logarithmic differential
+times that monomial. In the Grothendieck group the
+logarithmic cotangent class is
+\[
+ (r+t-1-\delta)[\On]-(r-a-1)[U]-(t-l)[L]
+                                  +\delta[LU^{-1}].
+\]
+This follows from the two Euler sequences and the
+residue sequence, since $[\On_E]=[\On]-[LU^{-1}]$.
+By concentration the first-index polynomial is
+\begin{equation}\label{eq:bundle}
+ (-1)^d(1-y)^{r+t-1-\delta}\,
+ \chi\left(T,\frac{U^{A'}L^{B'}(1-yLU^{-1})^\delta}
+                 {(1-yU)^{r-a-1}(1-yL)^{t-l}}\right).
+\end{equation}
+Here $\chi$ is the coherent Euler characteristic, applied
+coefficient by coefficient. The formula also includes
+$\delta=0$, when $\ft{u\tau}_N/N$ at $E$ accounts for
+the floor and ceiling.
+
+Without the numerator factor, additional powers $U^iL^j$
+contribute exactly when $j\ge s_2$ and $i+j\ge s_1$.
+Indeed for $w=B'+j>l$, relative duality gives in degree
+$l$ the sum of $U^z$, $1\le z\le w-l$, with multiplicity
+$\binom{w-z-1}{l-1}$, and otherwise zero. On $\PP^a$
+one needs $A'+i+z\ge a+1$. All these terms have
+positive sign after $(-1)^d$, and all extra powers are
+available. The subtracted term for $\delta=1$ uses
+$A'+i-1$ and $B'+j+1$, and one additional power of $y$.
+The final exponent of $U$ is still positive. This
+term can meet the first coefficient only if
+$s_2>\max(0,s_1)$, since $i+j\ge s_1$ and the added
+power costs one. In that case $i=0$ for both
+contributions and the net coefficient is
+\[
+    \binom{t-l+s_2-1}{s_2}\binom{A'}a
+       -\binom{t-l+s_2-2}{s_2-1}\binom{A'-1}a>0 .
+\]
+The first index is therefore $\max(0,s_1,s_2)$.
+Complex conjugation exchanges indices. Finally the
+orthogonal projector onto $M^c$ at a very general
+point remains Hodge under transport on the universal
+cover by \cite{CDK}, applied to the endomorphism
+variation and the countably many rational projectors.
+The Hodge numbers of its image are constant there.
+Maximality implies invariance under the full monodromy
+group. Phase invariance, irreducibility and rationality
+then force the all-or-zero assertion.
+\end{proof}
+
+\section{A relative comparison for the last block}
+Put
+\[
+    h=t-l-1,\quad e=h-\delta,\quad H=\PP(\ker A^t)=\PP^h,
+    \qquad f(x,y)=-y^t Bx .
+\]
+For general data the $t$ coordinate forms $y_j$ on $H$
+are in general position. On $\PP^a\times H$ consider
+the following varieties $Z$:
+\begin{itemize}
+\item If $\delta=0$, take the simultaneous roots of the
+ratios of the $\ell_i$, of the ratios of the $y_j$,
+and of $f/(\ell_1 y_1)$. Use the normalization over
+the product and character $\widetilde b=(\lambda,-\nu,-\tau)$.
+\item If $\delta=1$, take the section $f=0$ in the
+product of the simultaneous covers of the two factors,
+with character $\widetilde b=(\lambda,-\nu)$.
+\end{itemize}
+The two phase scalings in the first case both scale
+the additional coordinate. Both character sums vanish
+as required. The covers are smooth projective: the
+bilinear form restricts to an arbitrary bilinear form
+on the indicated spaces, so its divisor is transverse
+to all the arrangement strata. Local roots then give
+the assertion, also for $h=0$ by using the sheets of
+the cover of a point. The character on $Z$ is computed
+by the clean system on the complement of the specified
+coordinate boundaries, and of $f=0$ in the first case.
+This complement is affine, being a principal open or a
+closed subvariety of a product of affine complements.
+Thus its cohomology is concentrated in degree $a+e$.
+
+Take the Fermat variety $F$ on $t+1-\delta$ coordinates
+of degree $N$, using the character
+\[
+   \gamma=\begin{cases}(\nu,\tau)&\delta=0,\\
+                                  \nu&\delta=1.\end{cases}
+\]
+Its character line has degree $l+e$ and first index
+\begin{equation}\label{eq:fermat}
+    f_u=t-\delta-B_u=e+s_2(u).
+\end{equation}
+This follows from \eqref{eq:uniform}, including a finite
+set if $l+e=0$. Use the joint rational projector $P$
+on $Y=F\times Z$ attached to $(\gamma,\widetilde b)$.
+Thus all characters are multiplied by the \emph{same}
+unit. We will prove
+\begin{prop}\label{prop:comp}
+There is an isomorphism on cohomology
+\[
+        P H^{d+2e}(Y)\ \simeq\ H^d(X)_{[b]}(-e)
+\]
+given by an algebraic correspondence of shift $-e$
+to $X$, with algebraic inverse on these summands.
+\end{prop}
+
+\subsection{Intermediate extensions for the two projections}
+We record the direct-image fact used both to prove
+the comparison and to spread support back from a fiber.
+
+\begin{lem}\label{lem:projection}
+For either projection of $Z$ to one of the two underlying
+projective spaces, the character direct image shifted
+by $\dim Z$ is an intermediate extension of a shifted
+local system on a dense open. For $\delta=1$ this
+assertion is made when the projective space in which
+we take a hyperplane has positive dimension.
+\end{lem}
+\begin{proof}
+Work first over the coordinate complement of the base.
+The base letters give a local system there, and are
+irrelevant to intermediate extension. Write $n$ for
+the dimension of the space in which the moving form
+is taken. The fixed coordinate arrangement there is
+general. For $\delta=0$ the moving form is an additional
+hyperplane with nonzero letter. When $n>0$ the direct
+image is the pullback of the affine incidence transform
+used in Proposition~\ref{prop:hodge}, with shift corrected
+for the difference of dimensions. Indeed normalize
+the moving form to one on the vector representative,
+on a base chart with one form also normalized. The fixed
+letters have nontrivial radial character. Their clean
+affine extension is simple perverse after the dimension
+shift: at the origin use the radial character, and off
+it use normal crossings. Its transform is an intermediate
+extension from the open of general forms, where
+\eqref{eq:uniform} gives positive rank. For $n=0$ the only
+additional condition on the base is one nonzero linear
+form with its specified nontrivial letter, so cleanness
+gives the result directly.
+
+Suppose $\delta=1$, $n\ge1$. Take the clean extension
+$K$ for the fixed arrangement on $\PP^n$, shifted by
+$n$, and consider the projective Radon transform
+\[
+  R K=Rq_*p^*K[n-1],\qquad
+      p,q:\{(w,\alpha):\alpha(w)=0\}\longrightarrow
+                    \PP^n,\ (\PP^n)^\vee .
+\]
+The fixed character has only middle cohomology, and
+the same holds after restriction to a general hyperplane
+in its own dimension. The ranks are positive since
+there are at least $n+2$ fixed forms. We include a proof
+that $RK$ is an intermediate extension.
+
+It is a sum of shifts of simple perverse sheaves by
+the decomposition theorem \cite[Theorem 1.6.1]{DM},
+applied to the incidence over the smooth cover and
+then projected. No shifted constant summand occurs:
+the global cohomology is that of $K$ times the
+cohomology of $\PP^{n-1}$ with shift $n-1$, in a range
+of length $2n-2$. A shifted constant summand on $\PP^n$
+would require length $2n$. In the double transform,
+the fiber over a pair of points is $\PP^{n-2}$ off
+the diagonal and $\PP^{n-1}$ on it, taking
+$\PP^{-1}=\varnothing$. The kernel is a sum of
+shifted constants and one diagonal sheaf, the latter
+in shift zero after the two transforms. Indeed the
+total incidence of triples is smooth, a product of
+two projective bundles over the common hyperplane
+space, and the projective bundle hyperplane classes
+give the constant pieces. The remaining top class
+along the diagonal splits by the decomposition theorem.
+This also proves the formula in dimension one.
+Consequently $R^tRK$ has exactly one nonconstant
+simple summand, $K$, with multiplicity one. Every
+nonconstant simple summand of $RK$ must give a
+nonconstant summand under $R^t$, since otherwise
+the reverse double transform on that summand would
+be constant up to shifts, contrary to the same kernel
+formula. A transform of a shifted constant is a sum of
+shifted constants by the projective bundle formula.
+It follows that $RK$ is simple up to shift, and the
+generic stalk fixes the perverse shift. This proves the
+assertion on the dual projective space.
+
+On the space of nonzero forms take smooth pullback
+with the dimension shift. At the zero form the whole
+$\PP^n$ occurs. In the universal incidence over
+$\C^{n+1}$, of total dimension $2n$, the only stalk
+degree after shifting is therefore $n-2n=-n<0$.
+Verdier duality for the inverse character gives
+the strict costalk inequality. The total incidence
+over the smooth root cover is a vector bundle, so this
+duality applies. This proves intermediate extension
+over the origin too.
+
+Finally the maps to the space of forms given by the
+bilinear section on the base charts are transverse to a
+finite Whitney stratification for general $B$. Evaluation
+at each nonzero base vector is surjective as $B$ varies,
+so generic smoothness gives the transversality stratum
+by stratum. Use the shifted transverse restriction theorem
+\cite[Proposition 2.27 and Example 2.28]{MS} on the graph
+after smooth pullback. The required shift on the base
+is precisely the dimension of $Z$ in the original
+direct image. On the removed base boundary both ordinary
+and extraordinary restrictions vanish, by composing
+the two clean extensions on the product or the section
+with proper projection. This completes the proof.
+\end{proof}
+
+\subsection{The graph and the exceptional fibers}
+\begin{proof}[Proof of Proposition~\ref{prop:comp} for $e\ge0$]
+Project to $\PP^a_x$. On the complement of the first
+hyperplanes normalize $\ell_1=1$ and take roots of
+the other first ratios. On a general fiber the two
+orthogonal subspaces are, for $\delta=0$,
+\[
+   P_x=\{(Av+wBx,w):v\in\C^l,\ w\in\C\},\qquad
+   Q_x=\{(y,-y^tBx): y\in\ker A^t\}.
+\]
+For $\delta=1$ they are
+\[
+   P_x=\operatorname{im}A+\C Bx,\qquad
+   Q_x=\{y\in\ker A^t:y^tBx=0\}.
+\]
+The projective dimensions are $l,e$ and the letters
+are $\gamma,-\gamma$. In the second case the cover
+of the $X$ fiber may still have an extra phase scaling
+all last coordinates together. Taking invariants by
+this scaling gives the projective root cover of $P_x$,
+since the last sum is zero. In the first case that
+scaling is exactly the relative phase with the added
+coordinate $w$. In both cases the first ratios give
+the common finite sheets. The phase on $f$ in the
+first case follows from $-\gamma$ on $Q_x$.
+This description can be read on the coordinate tori
+and then on cohomology by cleanness.
+
+For general $x$ all maximal minors are nonzero.
+Use the graph of coordinate multiplication on the two
+root covers to $F$, read as a correspondence from $Y$
+to $X$, with pullback on any finite quotient just
+described. Match the common root sheets, close over
+the base and project on both sides. This is defined
+over the good open by the displayed bundle formulas,
+and its closure $C$ has dimension $a+l+e=d+e$ in the
+relative product. The perfect pairing
+\cite[Theorem 6.1]{Gale}, or \cite[Theorem 1.2]{Mot},
+gives an isomorphism on the projected general fiber
+cohomologies. This includes $e=0$. The two rational
+projectors contain inverse characters, so the restricted
+pairings are nondegenerate. Hence $\,{}^tC C$ acts
+invertibly there. By the relative correspondence action
+\cite[Section 2.2.2, (15)--(17)]{MSY}, it acts on the
+projected direct image from $Y$ shifted by $\dim Y$.
+This object is an intermediate extension by
+Lemma~\ref{lem:projection}, since the Fermat character
+occupies just the middle degree. Thus the endomorphism
+is invertible globally, by full faithfulness for
+intermediate extension. We get injectivity on the
+projected cohomology of $Y$.
+
+To see surjectivity we compare Euler characteristics,
+including every degenerate fiber. For any pair $P,Q$
+of orthogonal complements in $\C^m$ the ordinary
+Euler characteristics of the two projective coordinate
+complements satisfy
+\begin{equation}\label{eq:beta}
+    \chi_{\rm top}(\PP(P)^\circ)
+               =(-1)^{m-2}\chi_{\rm top}(\PP(Q)^\circ).
+\end{equation}
+Indeed if $r_P(S)$ is the rank of the coordinates
+indexed by $S$ on $P$, inclusion--exclusion gives
+$\sum_S(-1)^{|S|}(\dim P-r_P(S))$. Use
+$r_Q(S)=|S|-\dim P+r_P(S^c)$ and $m\ge2$.
+Euler characteristic can be computed with compact
+supports and is unchanged for a rank-one local system.
+Thus \eqref{eq:beta} compares the two projected fiber
+Euler characteristics, with the Fermat line supplying
+exactly the sign. For $\delta=0$ the formula for the
+two subspaces still applies on the entire first
+complement. For $\delta=1$ and $Bx\in\operatorname{im}A$
+the $X$ fiber complement is an affine-line bundle over
+the coordinate complement of $\PP(\operatorname{im}A)$,
+by projection from the kernel point. The other space
+is the full $\PP(\ker A^t)$, so \eqref{eq:beta} still
+applies. Outside the first complement both sides have
+zero stalks. Integrating Euler characteristics and
+using concentration on both total spaces proves
+equal dimensions. The inverse on the projected spaces
+is algebraic, since the inverse of $\,{}^t C C$ there is
+a rational polynomial in it. This proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof at $e=-1$]
+Here $\delta=1$ and $t=l+1$. Choose a generator
+$y^0$ of $\ker A^t$ with all coordinates nonzero.
+Write $D=\{(y^0)^tBx=0\}\subset\PP^a$. Over $x\notin D$
+the last forms are independent on $\PP^l$, so the
+projected fiber cohomology is zero. On $D$ write
+$Bx=Av_0(x)$, with $v_0$ linear on its vector space.
+The complement of the last hyperplanes in each fiber
+projects by
+\[
+          [v:w]\longmapsto [A(v+w v_0(x))]
+\]
+as an affine-line bundle onto the coordinate complement
+in $\PP(\operatorname{im} A)$. This is projection
+from the kernel point. The last character is pulled
+back since its sum is zero. The first characters are
+taken on $D$.
+
+Use compact supports on the complements of the active
+strict transforms, retaining the divisor at infinity
+where appropriate. Restriction to the locus over
+$D$ induces an isomorphism by localization, since the
+fiber cohomology vanishes on the other stratum. Take
+invariants for the simultaneous scaling of the last
+roots. On this open the result is the product of the
+first and last projective root systems, pulled back
+to the affine-line bundle. Integrating on the line
+gives a further isomorphism with degree change $-2$
+and Hodge change $-1$. The last projective root cover
+is the diagonal Fermat variety with coefficients $y^0_j$.
+Choose projective roots of $y^0$ and multiply the last
+root coordinates by them. This converts the equation to
+the ordinary Fermat equation. Recording the chosen
+roots on the $Z$ side gives precisely the pair of
+characters $\nu,-\nu$ on $F$ and those finite sheets,
+since changing the choice scales both simultaneously.
+
+These maps from $X$ to $Y$ are induced by the closure
+of the indicated graph over $D$, with the finite choices
+and projected traces. The graph has dimension $d-1$,
+so its shift to $Y$ is $-1$. To check the action, test
+with compactly supported classes on the specified opens
+of $X$ and $Y$. On their product the graph is closed
+there and the action pairs by restriction, integration
+and summation just as above. Cleanness gives all the
+required test classes. Thus this graph is an isomorphism
+on the indicated groups, up to a nonzero finite degree.
+The transpose and a rational polynomial give the inverse
+to $X$ of shift one, by the same pairing argument.
+This proves Proposition~\ref{prop:comp}.
+\end{proof}
+
+\section{The support of the joint character}\label{sec:ell}
+We give the remaining argument for $N\in\{2,3,4,6\}$.
+In particular no general algebraicity statement about
+all Hodge classes on arbitrary abelian varieties is
+needed in Theorem~\ref{th:main}.
+
+\begin{lem}\label{lem:ell}
+For $N=3,4,6$ fix an elliptic curve $J$ with complex
+multiplication by $K=\Q(\zeta_N)$. The following
+cohomology parts are images by algebraic correspondences
+from powers of $J$, allowing points, sums and shifts.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Fermat characters and their rational orbits, where
+for a single complex character we extend coefficients.
+\item For a general-position cover on $\PP^n$ with
+$m\ge n+2$ nonzero letters, the orbit whose letter
+fractions sum to one at some unit.
+\end{enumerate}
+Any rational phase projector onto a part so supplied,
+including joint projectors on products of such parts,
+concentrated in middle degree and of first and second
+indices at least $c$, is supported in step $c$.
+\end{lem}
+\begin{proof}
+We recall the needed details of \cite[Section 2]{Five}.
+Weight one of scalar $K$-type is a sum of copies of
+$H^1(J)$, by a $K$-basis, and maps of curve first
+cohomologies are algebraic by the divisor theorem.
+The Fermat curve characters are lines at each embedding
+and occur in conjugate pairs. For $N=4,6$, a character
+of smaller order can have order three with the same
+field when $N=6$; an order-two triple of nonzero
+letters summing to zero is impossible. Higher Fermat
+cohomologies are supplied inductively by blowing up
+the base locus of
+\[
+ F_{i-1}\times F_1\dashrightarrow F_i,\quad
+ ((v,z),(w,s))\longmapsto [sv:\epsilon zw],
+                          \qquad\epsilon^N=-1 ,
+\]
+where $F_j$ has dimension $j$. This is dominant
+generically finite, as seen by setting $z=s=1$ and
+rescaling the target. The base ideal is locally
+$(s,z)$ at its zero locus $F_{i-2}\times F_0$.
+Use the blowup formula and trace, starting also from
+a finite set.
+
+For (b) we have $m\le N\le6$, and \eqref{eq:uniform}
+gives the types $(n,0)$ and $(0,n)$ in the two
+embeddings. For $n=0$ use points and for $n=1$ use
+the weight-one observation. For $m-2-n\le1$ pass to
+the Gale dual by the perfect tensor
+\cite[Theorem 6.1]{Gale}, with the Fermat factor.
+The opposite letters on the dual curve have sum one
+at the opposite embedding. The only remaining case is
+$n=2,m=N=6$ with all letters one after a change of
+unit. It is \cite[Lemma 2.1]{Five}. There one takes
+the pencil of the first two root coordinates. On general
+fibers the five letters $(2,1,1,1,1)$ give a constant
+weight-one system after finite base change by definiteness.
+The correspondence with a fixed elliptic source on
+those fibers, followed by contraction on the base
+curve, supplies the surface part from $J^2$.
+This step uses the algebraic correspondence in that
+lemma, since type alone would not give the conclusion.
+
+For the projector assertion, all Hodge classes on
+powers of $J$ are algebraic. In degree two the point
+classes and pullbacks of the diagonal and the graph
+of complex multiplication span the complex $(1,1)$
+space after extension of scalars. Products span in
+every bidegree $(i,i)$ by the exterior algebra description.
+Descend rational linear span. Furthermore a Hodge part
+supplied by $J$ in weight $w$ with both indices at least
+$c$ becomes supplied \emph{as a Hodge structure} by
+$H^{w-2c}$ of powers of $J$ after twist $(c)$. Indeed
+over $K$ the two lines of $H^1(J)$ give all the tensor
+lines, and removal of $c$ of each type leaves
+nonnegative exponents. More explicitly the Hodge
+decomposition of the source is defined over $K$ by
+these tensor lines, also after Tate shifts. The
+projected part is a quotient in Hodge structures.
+After splitting, a $K$-basis for each type and its
+conjugate, and a rational basis for the middle type,
+give the asserted surjection by taking external products
+of $H^1(J)$. Split the original supply map and lift
+this new surjection to the old sources. All resulting
+maps between powers of $J$ are algebraic by the preceding
+argument and Poincar\'e duality. Thus we get an algebraic
+surjection $S$ of shift $c$ to the given part, with
+the specified projector applied on the target.
+
+The transpose injects the part into the dual source
+groups, since inverse characters are included. Split
+the injection and the surjection in polarizable Hodge
+structures and realize the intervening map $R$ on the
+sources algebraically as above. The composite
+$S R\,{}^t S$ acts as the desired projector. It vanishes
+on the complementary degrees and characters by the
+phase projectors. The last map $S$ guarantees target
+support in step $c$.
+\end{proof}
+
+For $N=2$ the Fermat line is the algebraic primitive
+part of an even-dimensional quadric, also for a
+two-point quadric. This proves the analogous assertion
+for Fermat lines. In particular, in all four orders
+the general-position support assertion recalled after
+\eqref{eq:uniform} only needs these inputs: use a
+Fermat line of first index $m-2-k(u)$ and the dual
+cover of dimension $m-2-n$. The shift to the original
+cover is $-(m-2-n)$, giving $\min_u(n-k(u))$ whenever
+positive. Project jointly by the phases and use the
+perfect tensor and its transpose as above. The
+specialization and relative spread arguments of
+\cite[Sections 4--5]{Flag} consequently apply here with
+these same inputs.
+
+\begin{prop}\label{prop:support}
+The rational projector to the active orbit is supported
+in step $c_G$. It is supported in step $c_H$ if
+\begin{equation}\label{eq:small}
+                  \min_u A_u=\delta .
+\end{equation}
+\end{prop}
+\begin{proof}
+For the full-list bound $\min_u s_1(u)$, specialize
+from general position \cite[Lemma 4.2]{Flag}. Its
+hypothesis is surjectivity from compact supports on
+the original projective arrangement complement.
+For $\delta=0$ this is cleanness. For $\delta=1$ the
+restriction to the preimage of $E$ in the character
+is the external product on $\PP^a\times\PP^{l-1}$
+with the two blocks. It occurs only in degree $d-1$,
+by \eqref{eq:uniform}, also when $l=1$. Thus the
+required surjection in degree $d$ follows by localization,
+and the orbit has no other degrees. For the second
+bound $\min_u s_2(u)$ use Proposition~\ref{prop:comp}.
+The Fermat projector has support $\min_u f_u$ by
+Lemma~\ref{lem:ell} or the quadric case. Tensor with
+the identity on $Z$, apply $P$ on both sides, and
+transfer with shift $-e$. Equation~\eqref{eq:fermat}
+gives the assertion, also for $e=-1$. The zero bound
+comes from the original projector itself.
+
+Consider \eqref{eq:small}. Only a positive $c_H$ needs
+work. We can assume $N>2$, since $c_G=c_H$ for $N=2$.
+Project $Y$ to $H=\PP^h$. On a general fiber, up to
+the finite sheets for the $y$ ratios, the factor of $Z$
+has the following data:
+\[
+ \begin{array}{c|c|c|c}
+     &\text{space}&\text{letters}&\text{first index}\\ \hline
+ \delta=0 &\PP^a&(\lambda,-\tau)&\max(0,a-A_u)\\
+ \delta=1 &\PP^{a-1}&\lambda&\max(0,a-A_u)
+ \end{array}
+\]
+In the second row restrict to $f=0$ at that $y$.
+In the first row use the additional hyperplane $f=0$.
+Both are in general position. At a unit in
+\eqref{eq:small} the fractions in the indicated list
+sum to one. Hence Lemma~\ref{lem:ell} supplies the
+joint part of the fiber, including the Fermat factor,
+from powers of a single $J$. Its smallest first index
+over the orbit is
+\[
+   \min_u\big(e+s_2(u)+\max(0,a-A_u)\big)
+                =e+\min_u\max(s_1(u),s_2(u))=e+c_H .
+\]
+Negation gives the same minimum for the second index.
+This gives the fiber projector supported in step
+$e+c_H$.
+
+Apply Lemma~\ref{lem:projection} to this projection
+and \cite[Lemma 5.3]{Flag} to the relative projector.
+For clarity, spread the endomorphisms on the smooth
+fibers by relative Hilbert schemes, imposing the target
+dimension and equality of the fiber cohomology classes
+with the phase projector. Countability gives a dominant
+stratum, and a multisection followed by normalized trace
+gives a family on a dense open. Close in the relative
+square. Target dimension increases by at most the base
+dimension. Sandwich by the phase projector, which is
+over the base. By \cite[(15)--(17)]{MSY} the cycle acts
+on the shifted direct image. On the projected intermediate
+extension it is the identity since it is so on a dense
+open. For a point base we use the fiber argument
+directly. Finite sheets or disconnected factors cause
+no change, using the direct sum action on the components.
+Thus $P$ is supported in step $e+c_H$ on $Y$. Transfer
+back by Proposition~\ref{prop:comp} to conclude.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+In \eqref{eq:active} a strict gap $c_G<c_H$ requires
+some unit with $s_2<c_H$, hence $s_1\ge c_H$ there,
+and some unit with $s_1<c_H$, hence $s_2\ge c_H$
+there. In particular $A_u<a$ at one and $A_v>a$
+at another. The case $N=2$ is impossible. In the
+remaining orders the two units are opposite and
+\[
+                    A_u+A_{-u}=r-1+\delta .
+\]
+For $a=1$ the smaller value is zero and necessarily
+$\delta=0$. For $r\le a+2$ the larger is at least
+$a+1$, so the smaller is at most $\delta$, also
+its lower bound. This proves \eqref{eq:small} in
+every outstanding case of the theorem. Apply
+Propositions~\ref{prop:hodge} and \ref{prop:support}
+and Lemma~\ref{lem:reduction}. The phase projectors
+preserve both filtrations and give a finite rational
+decomposition. This proves the theorem.
+\end{proof}
+
+\section{Examples, independent checks and limits}
+For an example with $N=4$, let $a=2$, $l=3$ and
+\[
+       \lambda=(1,1,1,1),\qquad
+       \nu=(3,3,2,2,2,2,2).
+\]
+Here $\delta=1$ and the two pairs $(s_1,s_2)$ are
+$(1,0)$ and $(0,1)$. The first-index polynomial at
+the displayed character is
+$5y+37y^2+48y^3+11y^4$. The two separate support
+bounds both give zero. The joint argument gives
+a divisor supporting all $202$ dimensions of the orbit.
+The complete cover is in Theorem~\ref{th:main}(ii).
+
+The program \texttt{check\_hodge.py} compares
+\eqref{eq:bundle} with the calculation on
+$\PP^a\times\PP^h$. Write $U,V$ for the two negative
+tautological generators and $A'=A_u,B'=B_u$. Before
+multiplying by $y^{s_2(u)}$ from the Fermat line and
+the shift, the latter polynomial is
+\[
+ (-1)^{a+h-\delta}(1-y)^{r+t-1-\delta}
+ \chi\left(
+ \frac{U^{A'+1-\delta}V^{t-B'+1-\delta}(1-UV)^\delta}
+ {(1-yU)^{r-a-1}(1-yV)^l(1-yUV)}
+ \right).
+\]
+For $\delta=0$ add the logarithmic residue of the
+bilinear divisor. For $\delta=1$ use its conormal
+sequence on the section and multiply by $1-UV$ for
+restriction. The two calculations agree through one
+degree beyond the dimension, for $1\le a,l\le4$,
+$a+2\le r\le a+5$, $l+1\le t\le l+5$, and all
+$\delta\le A'\le r-1$, $1\le B'\le t-\delta$.
+This is $10560$ formal inputs for $\delta=0$ and
+$7200$ for $\delta=1$. The test also checks conjugation
+and the first exponent.
+
+In the same box we may enumerate integer sums of
+positive residues separately for each block, requiring
+their total to be zero modulo $N$. Count sums, not
+individual lists. The last two columns count strict
+gaps not covered by \eqref{eq:small}; all of them
+lie outside the parameter ranges of the theorem.
+\begin{center}
+\begin{tabular}{r rr rr rr}
+\toprule
+ &\multicolumn{2}{c}{sum pairs}&\multicolumn{2}{c}{$c_G<c_H$}
+ &\multicolumn{2}{c}{also $\min A_u>\delta$}\\
+$N$&$\delta=0$&$1$&$0$&$1$&$0$&$1$\\
+\midrule
+2&80&80&0&0&0&0\\
+3&3182&1672&98&54&98&54\\
+4&9360&3120&514&198&502&182\\
+6&25366&5304&1994&440&1756&242\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For an independent comparison in
+\texttt{check\_fibers.py}, use a Vandermonde matrix
+$A$ on $0,\ldots,t-1$ and all last translations
+modulo its image, over fields of sizes $P=7,13$.
+Write $T_X,T_Z$ for the character sums at a fixed
+first point, omitting the common first phase. Use
+the character taking a least positive primitive root
+to $\zeta_6$ and exact arithmetic in $\Z[\zeta_6]$.
+With $T_F$ the sum for $\gamma$, we get
+$P^e T_X=T_F T_Z$ in $2917$ tests. The test includes
+$13$ zero translations in the quotient and $2184$
+nonzero translations for which the moving form on
+the dual side contains a coordinate vertex. It
+includes the endpoint $e=-1$. The programs do not
+verify the geometric arguments.
+
+For $N=3$, $a=2$, $l=1$, five first letters one and
+two last letters two, the two pairs are $(1,0),(0,1)$.
+The first polynomial is $3y+3y^2$. This time the
+augmented first fractions have sum two at the
+smaller embedding. The elliptic argument for definite
+systems does not apply. This is a limitation of the
+criterion, and gives no counterexample to the conjecture.
+We make no priority claim or assertion about additional
+Hodge substructures at special parameters or about
+arbitrary smooth projective varieties.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{Ara} D. Arapura, \emph{Hodge theory of cyclic covers
+branched over a union of hyperplanes}, Theorem 3.2.
+\arx{1201.6403}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{Ful} W. Fulton, \emph{Intersection theory},
+second edition, Springer (1998), Chapters 1, 6, 16 and 19.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{MSY} D. Maulik, J. Shen and Q. Yin, \emph{Perverse
+filtrations and Fourier transforms}, Section 2.2.
+\arx{2308.13160v3}.
+\bibitem{MS} L. Maxim and J. Sch\"urmann, \emph{Constructible sheaf
+complexes in complex geometry and applications}, Handbook of Geometry
+and Topology of Singularities III, Springer (2022), 679--791.
+\arx{2105.13069}.
+\bibitem{Gale} OpenAI, \emph{Abelian covers, Gale
+correspondences, and the Hodge conjecture for powers},
+6 October 2026, Proposition 3.3, Sections 5 and 6.
+\href{https://github.com/openai/math/blob/main/preprints/Abelian-covers-Gale-correspondences-and-the-Hodge-conjecture-for-powers-October-6-2026/paper.pdf}{Preprint}.
+\bibitem{Diag} \emph{The generalized Hodge conjecture for
+diagonal complete intersections}, companion research note,
+30 December 2026, Sections 2--5.
+\href{https://github.com/autonomy414941/truth-mines/blob/db6676bf9dbc7c7f6b043676d59cbae925ae2586/papers/ghc-diagonal-covers/main.tex}{Source}.
+\bibitem{Flag} \emph{Hodge coniveau of flag arrangements
+and cyclic covers}, companion note, 30 December 2026,
+Sections 2--5.
+\href{https://github.com/autonomy414941/truth-mines/blob/865e573a97e6e872dca106a5749a7e7967b70212/papers/ghc-flag-covers/main.tex}{Source}.
+\bibitem{Mot} \emph{Motivic Gale duality and coniveau for
+arbitrary hyperplane arrangements}, companion note,
+30 December 2026, Sections 1 and 2.
+\href{https://github.com/autonomy414941/truth-mines/blob/18fa9da6d36567875c0a894604ae0266cb7d0f69/papers/ghc-motivic-gale/main.tex}{Source}.
+\bibitem{AK} D. Arapura and S.-J. Kang, \emph{Functoriality
+of the coniveau filtration}, Theorem 1.1. \arx{math/0501347}.
+\bibitem{DM} M. A. de Cataldo and L. Migliorini, \emph{The
+decomposition theorem, perverse sheaves and the topology of
+algebraic maps}, Theorem 1.6.1. \arx{0712.0349v2}.
+\bibitem{Xu} J. Xu, \emph{Zariski density of monodromy
+groups via Picard--Lefschetz type formula}, Theorem 1.1.
+\arx{1609.04165}.
+\bibitem{Five} \emph{A codimension-two support on a fivefold
+by partial Gale duality}, companion note, 30 December 2026,
+Section 2.
+\href{https://github.com/autonomy414941/truth-mines/blob/f71eb2d2aa43698de54f5ef1e52e43fb4070e9cb/papers/ghc-definite-covers/main.tex}{Source}.
+\bibitem{Sym} \emph{Hodge classes on symmetric abelian
+covers of low-degree hypersurfaces}, Theorems 1--4.
+\href{https://rstation.ai/problems/hodge_conjecture/papers/347/v1}{rStation 347, v1}.
+\bibitem{Quad} \emph{Block-Diagonal Quadric-Ruling Surface
+Domination, All-Member Rational and Generalized Hodge
+Conjectures, and $\mathrm{CH}_0\cong\Z$ for Even-Dimensional
+Complete Intersections of Quadrics}, Definition 1.1 and Theorem 2.
+\href{https://rstation.ai/problems/hodge_conjecture/papers/313/v1}{rStation 313, v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
