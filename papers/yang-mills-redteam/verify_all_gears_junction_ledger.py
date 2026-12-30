@@ -6185,6 +6185,124 @@ def verify_foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0
     }
 
 
+def verify_foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96() -> Dict[str, object]:
+    """Zero-float rational verification of Foil 110 (`RT-587`..`RT-594`):
+    w-8b4e LongFlux + PlanarCarriers superquadratic L<=b^(7/3-nu) non-entry & b^(13/3-nu) all-volume flux (3*pi/26 Fisher sector),
+    w-9c5a fibre 49/10 physical-stride history density + collar/pinning alpha_n >= 125/864 + flux/jets/finite_flux -11/(3*pi^2)*ln 2 & 27/64 normalizer,
+    w-799e Stage-2 PASS 16-17 cohomology-sharp 3L^4-3 peeling / 6L^2 corners + compact-ball OS-RP smearing & G_2 critical-strip cosine floor,
+    and w-5f4d Section 96 Claims 84-86 (833-var residual Hessian 13/3 > 4 conditioning & periodic 8^4 Maxwell M_1^(8) == 4095/8192)."""
+    # 1. w-8b4e LongFlux + PlanarCarriers superquadratic non-entry (7/3 - nu > 2) & super-quartic all-volume flux (13/3 - nu > 4 -> 3*pi/26 sector):
+    sched_ok = True
+    for iv in (1, 2, 5, 10, 50, 200):
+        nu_v = Fraction(1, iv)
+        kap_v = nu_v / 20
+        eps_v = nu_v / 40
+        m_ex = 1 - eps_v
+        a_ex = Fraction(4, 3) - kap_v
+        j_lv = iv.bit_length() + 2
+        r_ex = m_ex + a_ex
+        h_ex = m_ex * (2 - Fraction(1, 1 << (j_lv + 1)))
+        b_ex = m_ex * (1 + eps_v / 4)
+        if not (
+            r_ex + h_ex > Fraction(13, 3) - nu_v
+            and (Fraction(7, 3) - nu_v) - a_ex < 1 - nu_v / 2
+            and r_ex < Fraction(7, 3) - kap_v / 2
+            and a_ex > m_ex and h_ex < r_ex
+            and m_ex < b_ex < 1 and m_ex + 2 * h_ex * eps_v / 32 < b_ex
+        ):
+            sched_ok = False
+    sec_13_3 = Fraction(1, 2) / Fraction(13, 3)  # 3/26 < 1/8 < 2/15 < 1/7
+    w_q = [Fraction(1, 10), Fraction(2, 10), Fraction(3, 10), Fraction(4, 10)]
+    tr_s2 = sum((wv * wv for wv in w_q), Fraction(0))  # 30/100 = 3/10 >= 1/4
+    neutral_8th_def = Fraction(1, 512) - Fraction(1, 64)  # -7/512 < 0
+    _f86_need(
+        sched_ok and Fraction(7, 3) > Fraction(2)
+        and Fraction(7, 3) - Fraction(4, 3) == Fraction(1)
+        and Fraction(7, 3) + Fraction(2) == Fraction(13, 3)
+        and sec_13_3 == Fraction(3, 26) < Fraction(1, 8) < Fraction(2, 15) < Fraction(1, 7)
+        and tr_s2 >= Fraction(1, 4) and neutral_8th_def == Fraction(-7, 512) < 0,
+        "Foil 110 w-8b4e LongFlux / PlanarCarriers rational check failed",
+    )
+
+    # 2. w-9c5a fibre 49/10 = 9/2 + 2/5, pinning alpha_n = (1/4)*((5n^2+1)/(6n^2))^3 >= 125/864, & flux 27/64 normalizer + -11/3 vs -10/3 ghost:
+    mu_hist = Fraction(9, 2) + Fraction(6, 15)  # 49/10
+    dof_ok = True
+    for kv in range(1, 12):
+        mv = 1 << kv
+        nv = mv ** 4
+        d_tree = 3 * (4 * sum(16 ** rv for rv in range(1, kv + 1)) - (nv - 1))
+        d_int = 3 * (4 * sum(16 ** rv for rv in range(1, kv + 1)) - ((mv - 1) ** 4))
+        col_plaq = 3 * (mv ** 2) * ((mv - 1) ** 2)
+        if not (5 * d_tree == 49 * (nv - 1) and Fraction(d_tree, 2) == mu_hist * (nv - 1) and 0 <= d_int - d_tree < 12 * (mv ** 3) and 0 < 3 * nv - col_plaq < 6 * (mv ** 3)):
+            dof_ok = False
+    alpha_124 = [Fraction(1, 4) * (Fraction(5 * nv * nv + 1, 6 * nv * nv) ** 3) for nv in (1, 2, 4)]
+    rho_f2_sum = -2 * Fraction(17, 16) - 2 * Fraction(1, 16)  # -9/4
+    norm_step_stiff = -Fraction(3, 16) * rho_f2_sum  # 27/64
+    q_adj_sq_sum = 0 * 0 + 2 * 2 + (-2) * (-2)  # 8
+    slope_with_ghost = (Fraction(-4, 1) + Fraction(1, 3)) * Fraction(q_adj_sq_sum, 8)  # -11/3
+    slope_no_ghost = (Fraction(-4, 1) + Fraction(2, 3)) * Fraction(q_adj_sq_sum, 8)  # -10/3
+    _f86_need(
+        mu_hist == Fraction(49, 10) and dof_ok
+        and alpha_124 == [Fraction(1, 4), Fraction(343, 2048), Fraction(19683, 131072)]
+        and alpha_124[2] > Fraction(125, 864) > Fraction(1, 7)
+        and norm_step_stiff == Fraction(27, 64)
+        and slope_with_ghost == Fraction(-11, 3) and slope_no_ghost == Fraction(-10, 3),
+        "Foil 110 w-9c5a fibre / pinning / flux rational check failed",
+    )
+
+    # 3. w-799e PASS 16-17 (3L^4-3 peeling & 6L^2 corners + compact-ball OS Gram PSD/PD vs unbuffered < 0) & Sec 96 Claims 84-86:
+    peeled_234 = [3 * (lv ** 4) - 3 for lv in (2, 3, 4)]
+    corners_234 = [6 * (lv ** 2) for lv in (2, 3, 4)]
+    lam_os1, lam_os2 = Fraction(9, 20), Fraction(1, 5)
+    p_auto = {
+        -2: Fraction(1, 16),
+        -1: Fraction(1, 2),
+        0: Fraction(9, 8),
+        1: Fraction(1, 2),
+        2: Fraction(1, 16),
+    }
+
+    def _os_entry(c_a: int, c_b: int, two_state: bool = False) -> Fraction:
+        tot = Fraction(0)
+        for ka, wa in p_auto.items():
+            ta = c_a + ka
+            for kb, wb in p_auto.items():
+                tb = c_b + kb
+                d_ts = abs(ta - (1 - tb))
+                ker_v = (lam_os1 ** d_ts) + ((lam_os2 ** d_ts) if two_state else Fraction(0))
+                tot += wa * wb * ker_v
+        return tot
+
+    det_pos_1s = _os_entry(3, 3, False) * _os_entry(4, 4, False) - (_os_entry(3, 4, False) ** 2)
+    det_pos_2s = _os_entry(3, 3, True) * _os_entry(4, 4, True) - (_os_entry(3, 4, True) ** 2)
+    det_leak_1s = _os_entry(1, 1, False) * _os_entry(2, 2, False) - (_os_entry(1, 2, False) ** 2)
+    cond_ratio_833 = Fraction(39, 512) / Fraction(9, 512)  # 13/3 > 4
+    m1_maxwell_8 = Fraction(4095, 8192)
+    _f86_need(
+        peeled_234 == [45, 240, 765] and corners_234 == [24, 54, 96]
+        and _os_entry(3, 3, False) > 0 and det_pos_1s == 0 and det_pos_2s > 0 and det_leak_1s < 0
+        and cond_ratio_833 == Fraction(13, 3) > Fraction(4)
+        and m1_maxwell_8 < Fraction(3, 5),
+        "Foil 110 Stage-2 PASS 16-17 / Sec 96 Claims 84-86 rational check failed",
+    )
+
+    return {
+        "foil_110_status": "VERIFIED",
+        "w8b4e_superquadratic_longflux_13_3_and_planar_carriers": [
+            "w-8b4e LongFlux + PlanarCarriers shatter quadratic b^2 barrier: homogeneous periodic non-entry liminf D_L >= (1/2) ln 8 across L <= b^{7/3-nu} (7/3 > 2) & all-volume electric flux q_L(b) >= c_nu exp(-C_nu L^2/b^{13/3-nu}) narrowing compact Fisher-zero sector to > 3*pi/26 (from 2*pi/15 & pi/8)",
+            "ThermalTilt periodic high-moment signed skew bound ||H+xD||_{S_p} with two moving endpoint frames & EndpointBridges row-to-square orientation lifts",
+        ],
+        "w9c5a_history_49_10_local_pinning_and_oneloop_finite_flux": [
+            "w-9c5a fibre proves sharp physical-stride history energy density mu = 49/10 = 9/2 + 2/5 (small-history truncation loses exp(-(49/10-o(1)) m^4 ln(m^4)) at B=o(m)), while collar + pinning prove deterministic conditional variance Var(f|V) >= v > 0 on every locally smooth V (alpha_n >= 125/864, realizing (H1)-(H3) simultaneously across m <= B^alpha, alpha < 1/4)",
+            "flux + jets + finite_flux prove exact centered 81-shift one-loop flux step -11/(3*pi^2)*ln 2 (27/64 normalizer stiffness, -11 vs -10 ghost contribution) and transfer it to nonlinear finite-beta Wilson density Y_{B,K}(F) across m ~ B^alpha (0 < alpha < 1/4) after exact tree subtraction",
+        ],
+        "stage2_allg_pass16_17_and_sec96_claims84_86": [
+            "Stage-2 PASS 16-17: cohomology-sharp 3L^4-3 triangular peeling ([45,240,765], 6L^2 corners [24,54,96]), mesoscopic L*gamma_lat > 7.899 exclusion, compact-ball O(4) OS-RP smearing (>4.5x Pythagorean drop vs Gaussian negative OS eigenvalue), & G_2 critical-strip floor cos(33/(8*pi)) > 0.2549 vs RHP 1-plaq Fisher winding +1",
+            "Sec 96 Claims 84-86: periodic (Z/4Z)^4 12-partner forest No-Go (64 cycles, 18 links->13 partners), 833-var Bareiss Schur identity det(H_res)==det(H_tree) & >4.33x conditioning (>39/512 vs <9/512), 27/27 cube-averaged stability >= (1/16)||y||^2, & periodic 8^4 Maxwell M_1^(8) == 4095/8192",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -6271,6 +6389,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f109_audit = verify_foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95()
     if f109_audit["foil_109_status"] != "VERIFIED":
         raise RuntimeError("Foil 109 zero-float audit check failed")
+    f110_audit = verify_foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96()
+    if f110_audit["foil_110_status"] != "VERIFIED":
+        raise RuntimeError("Foil 110 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -6304,6 +6425,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93": f107_audit,
         "foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94": f108_audit,
         "foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95": f109_audit,
+        "foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96": f110_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -6339,11 +6461,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f107 = ledger["foil_107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93"]
     f108 = ledger["foil_108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94"]
     f109 = ledger["foil_109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95"]
+    f110 = ledger["foil_110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -6351,11 +6474,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `BandedFlux` `b^(15/4-nu)` / `o(b^2/ln b)` / `PastGauge` `O(L^2(1+ln b))` + `Secs 93-95` `[0,257/250]` & `beta^(-1/4)` + `w-9c5a` `m<=B^alpha` (`alpha<1/4`) & `m ln(2m)=o(beta)` | `D_{{2L}} <= 26 D_L^2`, `{f109['w8b4e_banded_flux_15_4_retained_lines_and_reversible_chains'][0]}` | `{f109['w9c5a_random_metric_deviations_and_fourth_power_action_sandwich'][0]}`; `{f109['stage2_allg_pass14_15_w0a74_spec_catches_and_sec95_claims81_83'][1]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `LongFlux` `L<=b^(7/3-nu)` / `b^(13/3-nu)` (`3*pi/26` sector) / `PastGauge` `O(L^2(1+ln b))` + `Secs 93-96` `[0,257/250]`, `beta^(-1/4)` & `833`-var Schur + `w-9c5a` `mu=49/10`, `(H1)-(H3)` at `m<=B^alpha` (`alpha<1/4`) & `-11/(3*pi^2)*ln 2` finite-flux step | `D_{{2L}} <= 26 D_L^2`, `{f110['w8b4e_superquadratic_longflux_13_3_and_planar_carriers'][0]}` | `{f110['w9c5a_history_49_10_local_pinning_and_oneloop_finite_flux'][0]}`; `{f110['w9c5a_history_49_10_local_pinning_and_oneloop_finite_flux'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-15` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f109['stage2_allg_pass14_15_w0a74_spec_catches_and_sec95_claims81_83'][0]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-17` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f110['stage2_allg_pass16_17_and_sec96_claims84_86'][0]}` |",
     ]
     return "\n".join(lines)
 

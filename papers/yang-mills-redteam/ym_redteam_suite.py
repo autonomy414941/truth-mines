@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-109 (`RT-1`..`RT-586`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-110 (`RT-1`..`RT-594`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17892,8 +17892,9 @@ def _load_frontier_foils4():
             run_frontier_foils_107 as _f107,
             run_frontier_foils_108 as _f108,
             run_frontier_foils_109 as _f109,
+            run_frontier_foils_110 as _f110,
         )
-        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108, _f109
+        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105, _f106, _f107, _f108, _f109, _f110
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17901,10 +17902,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108, mod.run_frontier_foils_109
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105, mod.run_frontier_foils_106, mod.run_frontier_foils_107, mod.run_frontier_foils_108, mod.run_frontier_foils_109, mod.run_frontier_foils_110
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108, run_frontier_foils_109 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105, run_frontier_foils_106, run_frontier_foils_107, run_frontier_foils_108, run_frontier_foils_109, run_frontier_foils_110 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -18726,10 +18727,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f38_123 == [40, 1]
     assert f38_124[0] < 6.80 < f38_124[1] and f38_124[2] < 2.5e-5
 
-    # Foil 39: Coupled link-field outer exits audit & Step A b>=36 / Step B b>=29,123,660 sharpening (RT-125),
-    # 1.00151 periodic crossing & 16,145 K_{4,4} bipartite vertex forests (RT-126), Migdal-Witten all-spin
-    # pivotstrip cumulant 2.076686 < 4.001 & Rayleigh Bessel-zero open books (RT-127), and Step B b=42 collar
-    # annulus anatomy + non-disseminated whole-layer vs 4D-localized reset entropy check (RT-128):
+    # Foil 39 (RT-125..RT-128):
     f39_125 = foil39["rt125_stepA36_stepB29_123_660"]
     f39_126 = foil39["rt126_per100151_and_k44_forests"]
     f39_127 = foil39["rt127_pivotstrip_cum_and_rayleigh_c246"]
@@ -18741,10 +18739,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f39_127["rayleigh_openbook_c2_c4_c6"] == [4, -16, 320]
     assert f39_128[0] < 0.5180 and f39_128[1] < 0.6130 and 0.84 < f39_128[2] < 0.87 and f39_128[3] < -1100.0
 
-    # Foil 40: Thm 21.1 rational audit & 21-face 4D Clifford-torus + meridian-disk A_21 counterexample + repair (RT-129),
-    # Thm 21.2 non-Abelian left-translation transverse-plaquette & 2-axis foil (RT-130), all-C>=2 (1,3)-seam tree
-    # contraction (< 2.42 * 0.520^{C-2} < 4.001) vs 4-wing open-book kappa_4 = -16.00 (RT-131), and 4D-localized
-    # non-disseminated curved-V Pair-Step outer-exit certificate Step B b>=820 / Step A b>=5387 (RT-132):
+    # Foil 40 (RT-129..RT-132):
     f40_129 = foil40["rt129_mp21_bessel_and_A21_clifford_counterexample"]
     f40_130 = foil40["rt130_thm21_2_nonabelian_transverse_plaq_foil"]
     f40_131 = foil40["rt131_allC_tree_seam_contraction_and_4wing_openbook"]
@@ -18759,11 +18754,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f40_132["nonabelian_euclid_iso_verified"] is True
     assert f40_132["stepB_K4D_Elin_bstar"][2] < 825.0 and f40_132["stepA_K4D_Elin_bstar"][2] < 5400.0
 
-    # Foil 41: Thm 23.2 b=1.41 m=21 A_21 budget-overflow catch & Universal Asymmetric Popoviciu Half-Range repair
-    # Y_Pop(1.41) < 6.39 (RT-133), analytic GKS-II proof + non-subgroup foil for Thm 22.1 & Thm 23.1 factorization +
-    # d=1..8 derived-series commutator crossing > 4.001 at d=6..8 (RT-134), Gear 2 universal factorized plaquette
-    # identity + M_B singular values sqrt(2)+-1 + D^3(||G||^2)=0 + Neumann dual-norm bound (RT-135), and 15^4 4D
-    # Dirichlet Green trace floor 139.5 vs rho=0.30 reset + 5x5 quaternion Gram SOS corner rank<=4 PSD proof (RT-136):
+    # Foil 41 (RT-133..RT-136):
     f41_133 = foil41["rt133_thm23_2_b141_m21_overflow_and_popoviciu_repair"]
     f41_134 = foil41["rt134_gks2_convexity_and_thm23_1_commutator_law"]
     f41_135 = foil41["rt135_gear2_factorized_plaq_skew_sv_and_neumann_dual"]
@@ -18786,10 +18777,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f41_136["abelian_10767_div_1000_vs_12pi2_div_11"][0] > f41_136["abelian_10767_div_1000_vs_12pi2_div_11"][1]
     assert f41_136["gram5_min_eig_and_max_abs_det"][0] > -1e-12 and f41_136["gram5_min_eig_and_max_abs_det"][1] < 1e-11
 
-    # Foil 42: All-C>=2 Midpoint-Centered Cumulant Theorem & Thm 24.1 stopping-set + AE/MP upgrade (RT-137),
-    # odd-side 4-torus m=9 foil + Universal Tree-Bridge Cumulant Factorization + 6-wing Z^4 open book & infinite
-    # open-book chain B_N (RT-138), curved-V non-diagonal coupled (u_e | g_v, g_{v'}) conditional domination on
-    # Step B (RT-139), and 81/256 Z^4 Sobolev sharpening + exact all-xi quaternion plaquette Hessian identity (RT-140):
+    # Foil 42 (RT-137..RT-140):
     f42_137 = foil42["rt137_midpoint_cumulant_and_thm24_1_upgrade"]
     f42_138 = foil42["rt138_tree_bridge_cumulant_6wing_and_openbook_chain"]
     f42_139 = foil42["rt139_curved_v_coupled_ug_restoration"]
@@ -19714,8 +19702,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 109 suite assertion failed")
 
+    foil110 = run_frontier_foils_110()
+    if not (
+        foil110["rt587_w8b4e_superquadratic_longflux_13_3_planar_carriers_and_thermal_tilt"]["allvol_flux_exp_and_sector_pi_coeff"] == ["13/3", "3/26"]
+        and foil110["rt588_w9c5a_history_49_10_local_pinning_and_oneloop_finite_flux"]["history_mu_and_pinning_alpha_inf"] == ["49/10", "125/864"]
+        and foil110["rt589_stage2_allg_pass16_17_cohom_peeling_and_compact_ball_os"]["peeled_3L4_minus_3_and_6L2_corners"] == [[45, 240, 765], [24, 54, 96]]
+        and foil110["rt590_sec96_claims84_86_periodic_forest_nogo_833var_schur_and_maxwell_l8"]["cube_avg_27_and_maxwell_m1_8"] == [27, "4095/8192"]
+        and foil110["rt591_to_rt594_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 110 suite assertion failed")
+
     return {
-        "status": "ALL_109_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_110_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19826,12 +19824,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil107_complex_attenuation_hidden_zeros_product_transport_treeflux_threetenths_mi_and_sec93_audit": foil107,
         "foil108_pastgauge_ln_removal_curvature_metric_allg_purity_kramers_and_sec94_audit": foil108,
         "foil109_banded_flux_15_4_retained_lines_fourth_power_sandwich_allg_0pp_and_sec95_audit": foil109,
+        "foil110_superquadratic_longflux_13_3_history_49_10_pinning_oneloop_flux_allg_17_and_sec96_audit": foil110,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil109-only" in sys.argv[1:]:
+    if "--foil110-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_110_VERIFIED", "foil110": run_frontier_foils_110()}, indent=2))
+    elif "--foil109-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_109_VERIFIED", "foil109": run_frontier_foils_109()}, indent=2))
     elif "--foil108-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_108_VERIFIED", "foil108": run_frontier_foils_108()}, indent=2))
