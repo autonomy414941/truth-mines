@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.HybridDensity.Residue
 
 /-! # The averaged ratio estimate with both scales free -/
@@ -7,6 +8,8 @@ public import TruthMines.Results.HybridDensity.Residue
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly)
 
 open HybridDensity Complex MeasureTheory DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

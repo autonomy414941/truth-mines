@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HybridDensity.Vertical
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-! # Riesz inversion on a neighborhood crossing real part one -/
@@ -8,6 +9,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly smoothIntegrand smooth_right)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im vertical_pole intBound norm_vertical_le)
 
 open HybridDensity Complex Finset MeasureTheory
 open TruthMines.Core.NumberTheory.Analytic

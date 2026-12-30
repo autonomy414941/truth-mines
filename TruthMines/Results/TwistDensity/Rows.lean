@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistDensity.Block
 
 /-! # Reindexing a translated sample by its variable characters -/
@@ -7,6 +8,8 @@ public import TruthMines.Results.TwistDensity.Block
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open HybridDensity Finset Complex
 open TruthMines.Core.NumberTheory.Analytic

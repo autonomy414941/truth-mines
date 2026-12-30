@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.PairShift
 
 /-! # The correlation bound with the ordinate kernel -/
@@ -8,10 +10,12 @@ public import TruthMines.Results.CuspidalDensity.PairShift
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound intBound_nonneg norm_vertical_le)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

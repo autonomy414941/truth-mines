@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Reflection
 public import TruthMines.Results.HybridDensity.Jensen
 
@@ -10,6 +11,8 @@ public import TruthMines.Results.HybridDensity.Jensen
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im height_add)
 
 open Complex Finset
 open scoped ComplexConjugate

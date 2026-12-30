@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.Riesz
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Inversion
 public import TruthMines.Results.TwistClusters.Vector
 public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
@@ -9,7 +11,9 @@ public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 namespace TruthMines.Results.TwistClusters
 
-open HybridDensity Complex Finset MeasureTheory
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intWeight intWeight_integrable intBound intBound_nonneg)
+
+open Complex Finset MeasureTheory
 open scoped Classical
 
 /-! # Uniform integration of the averaged kernel in Euclidean norm -/

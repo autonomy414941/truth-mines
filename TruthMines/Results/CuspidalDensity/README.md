@@ -87,7 +87,5 @@ arbitrarily close to one.
 * `Absorb`, `Exponents` and `Lengths` absorb both off-diagonal
   contributions and optimize the two lengths.
 
-The Mellin, vertical-integration and elementary first-moment lemmas from
-`HybridDensity.Polynomials`, `HybridDensity.Vertical` and
-`HybridDensity.FirstMoment` are reused. The argument has no dependency
+The shared Core [Riesz polynomials](../../Core/NumberTheory/Analytic/DirichletZeros/Ingham/RieszPolynomials.lean) and [vertical-contour bounds](../../Core/NumberTheory/Analytic/DirichletAFE/VerticalContourBounds.lean), together with the existing elementary first-moment lemmas from `HybridDensity.FirstMoment`, are reused. The argument has no dependency
 on Dirichlet GRH.

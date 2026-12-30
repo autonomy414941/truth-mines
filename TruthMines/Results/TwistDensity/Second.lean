@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistDensity.Cost
 public import TruthMines.Results.TwistDensity.Rows
 
@@ -8,6 +9,8 @@ public import TruthMines.Results.TwistDensity.Rows
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open HybridDensity Finset
 open scoped Classical

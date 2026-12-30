@@ -1,7 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.CuspidalDensity.Inverse
-public import TruthMines.Results.HybridDensity.Polynomials
 
 /-! # Regrouping by integral size for Mellin inversion -/
 
@@ -9,10 +9,11 @@ public import TruthMines.Results.HybridDensity.Polynomials
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_vanish poly smoothIntegrand smooth_right)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

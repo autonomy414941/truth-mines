@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.HybridDensity.Series
 public import TruthMines.Results.HybridDensity.Smoothing
 import Mathlib.Algebra.Order.Ring.Pow
@@ -15,6 +16,8 @@ end of the band, where its weight is small.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_vanish poly)
 
 open Complex Finset
 

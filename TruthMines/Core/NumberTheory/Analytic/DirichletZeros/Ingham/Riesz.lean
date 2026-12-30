@@ -20,6 +20,35 @@ namespace TruthMines.Core.NumberTheory.Analytic
 open Complex Finset Filter MeasureTheory Set
 open scoped Nat
 
+namespace RieszPolynomial
+
+noncomputable def cutoff (k : ℕ) (Y : ℝ) (n : ℕ) : ℝ := max (1 - (n : ℝ) / Y) 0 ^ k
+
+theorem cutoff_nonneg (k : ℕ) (Y : ℝ) (n : ℕ) : 0 ≤ cutoff k Y n :=
+  pow_nonneg (le_max_right _ _) _
+
+theorem cutoff_le_one (k : ℕ) {Y : ℝ} (hY : 0 ≤ Y) (n : ℕ) : cutoff k Y n ≤ 1 :=
+  pow_le_one₀ (le_max_right _ _) (max_le (sub_le_self _ (by positivity)) zero_le_one)
+
+theorem cutoff_vanish {k : ℕ} (hk : 1 ≤ k) {Y : ℝ} (hY : 0 < Y) {n : ℕ}
+    (hn : Y ≤ n) : cutoff k Y n = 0 := by
+  rw [cutoff, max_eq_right (sub_nonpos.mpr ((one_le_div hY).mpr hn)), zero_pow (by omega)]
+
+theorem shift_series {a : ℕ → ℂ} {s w f : ℂ} (h : LSeriesHasSum a (s + w) f) :
+    LSeriesHasSum (fun n => a n * (n : ℂ) ^ (-s)) w f := by
+  have he (n : ℕ) :
+      LSeries.term (fun m => a m * (m : ℂ) ^ (-s)) w n = LSeries.term a (s + w) n := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    simp only [LSeries.term_of_ne_zero hn, div_eq_mul_inv, ← cpow_neg]
+    rw [neg_add, cpow_add _ _ (by exact_mod_cast hn : (n : ℂ) ≠ 0)]
+    ring
+  change HasSum (LSeries.term (fun n => a n * (n : ℂ) ^ (-s)) w) _
+  rw [funext he]
+  exact h
+
+end RieszPolynomial
+
 /-- The Riesz kernel, with its simple pole at zero removed. -/
 noncomputable def rieszNumerator (k : ℕ) (z : ℂ) : ℂ :=
   k ! / ∏ j ∈ range k, (z + (j:ℂ) + 1)
@@ -42,25 +71,84 @@ theorem differentiableOn_rieszNumerator (k:ℕ) :
     change -1<z.re at hz
     linarith
 
-/-- The denominator factors are uniformly bounded below on a fixed
-strip, yielding arbitrary power decay as the smoothing order grows. -/
+theorem riesz_at_zero (k : ℕ) : rieszNumerator k 0 = 1 := by
+  unfold rieszNumerator
+  simp only [zero_add, ← Nat.cast_one (R := ℂ), ← Nat.cast_add, ← Nat.cast_prod,
+    prod_range_add_one_eq_factorial]
+  rw [Nat.cast_one]
+  exact div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k) : (k ! : ℂ) ≠ 0)
+
+/-- Explicit numerator bound for the fixed wide strip Re z ≥ -7/8. -/
+noncomputable def rieszBound (k : ℕ) : ℝ := (k ! : ℝ) * 16 ^ k
+
+theorem rieszBound_pos (k : ℕ) : 0 < rieszBound k := by unfold rieszBound; positivity
+
+/-- Riesz decay with an adjustable margin to the first negative pole. -/
+theorem norm_riesz_margin (k : ℕ) {K : ℝ} (hK : 2 ≤ K) {z : ℂ}
+    (hz : 2 / K ≤ 1 + z.re) :
+    ‖rieszNumerator k z‖ ≤ (k ! : ℝ) * K ^ k / (1 + |z.im|) ^ k := by
+  have hk : 0 < K := by linarith
+  have hl (j : ℕ) : (1 + |z.im|) / K ≤ ‖z + (j : ℂ) + 1‖ := by
+    have h1 := Complex.re_le_norm (z + (j : ℂ) + 1)
+    have h2 := Complex.abs_im_le_norm (z + (j : ℂ) + 1)
+    simp only [add_re, natCast_re, one_re, add_im, natCast_im, add_zero, one_im] at h1 h2
+    have hn : 2 / K ≤ ‖z + (j:ℂ) + 1‖ := by linarith [Nat.cast_nonneg (α := ℝ) j]
+    rw [div_le_iff₀ hk] at hn ⊢
+    linarith [mul_le_mul_of_nonneg_left hK (norm_nonneg (z+(j:ℂ)+1))]
+  have hprod : ((1 + |z.im|) / K) ^ k ≤ ∏ j ∈ range k, ‖z + (j : ℂ) + 1‖ :=
+    (by simp only [prod_const, card_range] : ((1 + |z.im|) / K) ^ k =
+      ∏ _j ∈ range k, ((1 + |z.im|) / K)).trans_le
+      (prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => hl j))
+  rw [rieszNumerator, norm_div, Complex.norm_natCast, norm_prod,
+    ← div_div_eq_mul_div, ← div_pow]
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
+
+/-- Fixed bound on the wider closed strip Re z ≥ -7/8. -/
+theorem norm_riesz_wide (k : ℕ) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
+    ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ k := by
+  exact norm_riesz_margin k (K := 16) (by norm_num) (by linarith)
+
+/-- Any smaller decay exponent on the fixed wide strip Re z ≥ -7/8. -/
+theorem riesz_decay {k l : ℕ} (h : l ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
+    ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ l := by
+  refine (norm_riesz_wide k hz).trans ?_
+  exact div_le_div_of_nonneg_left (rieszBound_pos _).le (by positivity)
+    (pow_le_pow_right₀ (by simp) h)
+
+/-- Adjustable-margin decay with any exponent up to the smoothing order. -/
+theorem norm_riesz_margin_decay {k l : ℕ} {K : ℝ} (hK : 2 ≤ K) (hl : l ≤ k)
+    {z : ℂ} (hz : 2 / K ≤ 1 + z.re) :
+    ‖rieszNumerator k z‖ ≤ (k ! : ℝ) * K ^ k / (1 + |z.im|) ^ l := by
+  have hK0 : 0 ≤ K := by linarith
+  refine (norm_riesz_margin k hK hz).trans ?_
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+    (pow_le_pow_right₀ (by simp) hl)
+
+/-- The adjustable Riesz numerator estimate absorbs polynomial ordinate growth
+when at least two powers of smoothing are left. -/
+theorem norm_riesz_margin_product {k m : ℕ} {K : ℝ} (hK : 2 ≤ K) (hk : m + 2 ≤ k)
+    {z : ℂ} (hz : 2 / K ≤ 1 + z.re) {f : ℂ} {B : ℝ} (hB : 0 ≤ B)
+    (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
+    ‖f * rieszNumerator k z‖ ≤ B * ((k ! : ℝ) * K ^ k) / (1 + |z.im|) ^ 2 := by
+  have hK0 : 0 ≤ K := by linarith
+  rw [norm_mul]
+  refine (mul_le_mul hf (norm_riesz_margin_decay hK hk hz) (norm_nonneg _)
+    (by positivity)).trans (le_of_eq ?_)
+  rw [pow_add]
+  have ht : 0 < 1 + |z.im| := by positivity
+  field_simp
+
+/-- Product bound on the fixed wide strip Re z ≥ -7/8. -/
+theorem norm_kernel_product {k m : ℕ} (hk : m + 2 ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re)
+    {f : ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
+    ‖f * rieszNumerator k z‖ ≤ B * rieszBound k / (1 + |z.im|) ^ 2 :=
+  norm_riesz_margin_product (K := 16) (by norm_num) hk (by linarith) hB hf
+
+/-- The original fixed-strip Riesz bound, as a specialization of the
+adjustable-margin estimate. -/
 theorem norm_rieszNumerator_le (k:ℕ) {z:ℂ} (hz:-3/4≤z.re) :
-    ‖rieszNumerator k z‖≤(k !:ℝ)*8^k/(1+|z.im|)^k := by
-  have hp (j:ℕ) : (1+|z.im|)/8≤‖z+(j:ℂ)+1‖ := by
-    have h1 := Complex.re_le_norm (z+(j:ℂ)+1)
-    have h2 := Complex.abs_im_le_norm (z+(j:ℂ)+1)
-    simp only [add_re,natCast_re,one_re,add_im,natCast_im,add_zero,one_im] at h1 h2
-    have hj : (0:ℝ)≤j := Nat.cast_nonneg _
-    linarith [abs_nonneg z.im]
-  have hprod : ((1+|z.im|)/8)^k≤∏ j∈range k,‖z+(j:ℂ)+1‖ := by
-    calc
-      _ = ∏ _j∈range k,((1+|z.im|)/8) := by simp only [Finset.prod_const,Finset.card_range]
-      _ ≤ _ := Finset.prod_le_prod₀ (fun _ _=>by positivity) (fun j _=>hp j)
-  rw [rieszNumerator,norm_div,Complex.norm_natCast,norm_prod]
-  calc
-    _ ≤ (k !:ℝ)/((1+|z.im|)/8)^k := by
-      exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
-    _ = _ := by rw [div_pow,div_div_eq_mul_div]
+    ‖rieszNumerator k z‖≤(k !:ℝ)*8^k/(1+|z.im|)^k :=
+  norm_riesz_margin k (K := 8) (by norm_num) (by linarith)
 
 private theorem rieszMellinKernel_succ_mul (k:ℕ) {z:ℂ} (hz:0<z.re) :
     z*rieszMellinKernel (k+1) z=(k+1:ℂ)*(rieszMellinKernel k z-rieszMellinKernel (k+1) z) := by

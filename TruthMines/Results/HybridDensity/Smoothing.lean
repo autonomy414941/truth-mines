@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HybridDensity.Vertical
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -14,6 +15,9 @@ No approximation to a dual polynomial is needed.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly smoothIntegrand smooth_right)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im line_translate height_add intBound intBound_nonneg sum_norm_vertical_le)
 
 open Complex Finset MeasureTheory Set
 open TruthMines.Core.NumberTheory.Analytic

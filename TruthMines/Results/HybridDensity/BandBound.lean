@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.BandShift
 
 /-! # Uniform two-term estimate for the Riesz band of a character -/
@@ -7,6 +9,9 @@ public import TruthMines.Results.HybridDensity.BandShift
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound norm_vertical_le)
 
 open Complex MeasureTheory Filter Set Topology DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

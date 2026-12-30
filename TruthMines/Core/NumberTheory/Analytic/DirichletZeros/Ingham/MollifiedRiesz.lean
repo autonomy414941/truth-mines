@@ -25,7 +25,7 @@ the Möbius coefficients for indices up to X. -/
 noncomputable def mollifiedRieszTail {q:ℕ} (χ:DirichletCharacter ℂ q)
     (X:ℕ) (Y:ℝ) (k:ℕ) (s:ℂ) : ℂ :=
   ∑ n∈Ioc X ⌊Y⌋₊, χ (n:ZMod q)*mollifiedCoefficient X n*(n:ℂ)^(-s)*
-    ((max (1-(n:ℝ)/Y) 0)^k:ℝ)
+    RieszPolynomial.cutoff k Y n
 
 private noncomputable def shiftedCoeff {q:ℕ} (χ:DirichletCharacter ℂ q) (X:ℕ) (ρ:ℂ) (n:ℕ) : ℂ :=
   χ (n:ZMod q)*mollifiedCoefficient X n*(n:ℂ)^(-ρ)
@@ -33,40 +33,27 @@ private noncomputable def shiftedCoeff {q:ℕ} (χ:DirichletCharacter ℂ q) (X:
 private theorem hasSum_shiftedCoeff {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q)
     (X:ℕ) {ρ w:ℂ} (h:1<(ρ+w).re) :
     LSeriesHasSum (shiftedCoeff χ X ρ) w (LFunction χ (ρ+w)*moebiusMollifier χ X (ρ+w)) := by
-  have he (n:ℕ) : LSeries.term (shiftedCoeff χ X ρ) w n=
-      LSeries.term (fun n:ℕ=>χ (n:ZMod q)*mollifiedCoefficient X n) (ρ+w) n := by
-    rcases eq_or_ne n 0 with rfl|hn
-    · simp
-    · simp only [LSeries.term_of_ne_zero hn,shiftedCoeff,div_eq_mul_inv,← cpow_neg]
-      rw [neg_add,cpow_add _ _ (by exact_mod_cast hn : (n:ℂ)≠0)]
-      ring
-  have hm := hasSum_mollifiedLFunction χ X h
-  change HasSum (LSeries.term (shiftedCoeff χ X ρ) w) _
-  rw [funext he]
-  exact hm
+  exact RieszPolynomial.shift_series (s := ρ) (w := w) (hasSum_mollifiedLFunction χ X h)
 
 private theorem shiftedCoeff_zero {q:ℕ} (χ:DirichletCharacter ℂ q) (X:ℕ) (ρ:ℂ) :
     shiftedCoeff χ X ρ 0=0 := by simp [shiftedCoeff]
 
 private theorem hasSum_shiftedRiesz {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q)
     {X:ℕ} (hX:1≤X) {Y:ℝ} (hY:1≤Y) {k:ℕ} (hk:1≤k) (ρ:ℂ) :
-    HasSum (fun n:ℕ=>shiftedCoeff χ X ρ n*((max (1-(n:ℝ)/Y) 0)^k:ℝ))
+    HasSum (fun n:ℕ=>shiftedCoeff χ X ρ n*RieszPolynomial.cutoff k Y n)
       (((1-1/Y)^k:ℝ)+mollifiedRieszTail χ X Y k ρ) := by
   let K := Icc 1 ⌊Y⌋₊
   have hfin (n:ℕ) (hn:n∉K) :
-      shiftedCoeff χ X ρ n*((max (1-(n:ℝ)/Y) 0)^k:ℝ)=0 := by
+      shiftedCoeff χ X ρ n*RieszPolynomial.cutoff k Y n=0 := by
     rcases eq_or_ne n 0 with rfl|hn0
     · simp [shiftedCoeff_zero]
     · have hnY : ⌊Y⌋₊<n := by
         by_contra! h
         exact hn (mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr hn0,h⟩)
       have he : Y<n := (Nat.floor_lt (by linarith : 0≤Y)).mp hnY
-      have hw : 1-(n:ℝ)/Y≤0 := by
-        rw [sub_nonpos,le_div_iff₀ (by linarith : 0<Y),one_mul]
-        exact he.le
-      simp [max_eq_right hw,zero_pow (by omega : k≠0)]
-  have h : HasSum (fun n:ℕ=>shiftedCoeff χ X ρ n*((max (1-(n:ℝ)/Y) 0)^k:ℝ))
-      (∑ n∈K,shiftedCoeff χ X ρ n*((max (1-(n:ℝ)/Y) 0)^k:ℝ)) :=
+      rw [RieszPolynomial.cutoff_vanish hk (by linarith) he.le, ofReal_zero, mul_zero]
+  have h : HasSum (fun n:ℕ=>shiftedCoeff χ X ρ n*RieszPolynomial.cutoff k Y n)
+      (∑ n∈K,shiftedCoeff χ X ρ n*RieszPolynomial.cutoff k Y n) :=
     hasSum_sum_of_ne_finset_zero hfin
   have h1 : (1:ℕ)∈K := mem_Icc.mpr ⟨le_rfl,Nat.le_floor (by exact_mod_cast hY)⟩
   have hsplit : K.erase 1 = Ioc X ⌊Y⌋₊ ∪ ((K.erase 1).filter (fun n=>n≤X)) := by
@@ -78,18 +65,18 @@ private theorem hasSum_shiftedRiesz {q:ℕ} [NeZero q] (χ:DirichletCharacter �
     intro n hn h
     exact (not_le_of_gt (mem_Ioc.mp hn).1) (mem_filter.mp h).2
   have hsumzero : ∑ n∈(K.erase 1).filter (fun n=>n≤X),
-      shiftedCoeff χ X ρ n*((max (1-(n:ℝ)/Y) 0)^k:ℝ)=0 := by
+      shiftedCoeff χ X ρ n*RieszPolynomial.cutoff k Y n=0 := by
     apply Finset.sum_eq_zero
     intro n hn
     have hnx := mem_filter.mp hn
     have hn1 := mem_erase.mp hnx.1
     have hn2 : 1<n := by have := (mem_Icc.mp hn1.2).1; omega
     simp [shiftedCoeff,mollifiedCoefficient_small hn2 hnx.2]
-  have hone : shiftedCoeff χ X ρ 1*((max (1-(1:ℕ)/Y) 0)^k:ℝ)=((1-1/Y)^k:ℝ) := by
+  have hone : shiftedCoeff χ X ρ 1*RieszPolynomial.cutoff k Y 1=((1-1/Y)^k:ℝ) := by
     have hw : 0≤1-1/Y := by rw [sub_nonneg,div_le_iff₀ (by linarith : 0<Y),one_mul]; exact hY
     have hw' : 0≤1-Y⁻¹ := by simpa [one_div] using hw
-    simp [shiftedCoeff,mollifiedCoefficient_one hX,max_eq_left hw']
-  have he : ∑ n∈K,shiftedCoeff χ X ρ n*((max (1-(n:ℝ)/Y) 0)^k:ℝ)=
+    simp [shiftedCoeff,mollifiedCoefficient_one hX,RieszPolynomial.cutoff,max_eq_left hw']
+  have he : ∑ n∈K,shiftedCoeff χ X ρ n*RieszPolynomial.cutoff k Y n=
       ((1-1/Y)^k:ℝ)+mollifiedRieszTail χ X Y k ρ := by
     rw [← Finset.sum_erase_add _ _ h1,hsplit,Finset.sum_union hd,hsumzero,add_zero,hone,add_comm]
     rfl
