@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.DigitIndependence.Scale
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.Basic
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Approximants
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
 
 /-!
 # Rational points of linear logarithmic height
@@ -16,9 +19,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.DigitIndependence
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory Arith Transcendence Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 open scoped Classical
@@ -46,7 +49,7 @@ theorem value_add (h : Moderate x) (h' : Moderate y) : value (x+y) = value x + v
   exact Rat.cast_add ..
 
 theorem value_sub (h : Moderate x) (h' : Moderate y) : value (x-y) = value x - value y := by
-  rw [value_def (moderate_sub h h'), value_def h, value_def h', ← map_sub]
+  rw [value_def (Moderate.sub h h'), value_def h, value_def h', ← map_sub]
   congr 1
   ext n
   exact Rat.cast_sub ..
@@ -107,11 +110,50 @@ theorem value_eq_zero (h : Moderate x) : value x = 0 ↔ atScale x = 0 := by
   · exact fun hz => Small.vanish fun _ => (value_small h).mpr ⟨h,fun hn => (hn hz).elim⟩
 
 theorem value_eq (h : Moderate x) (h' : Moderate y) : value x = value y ↔ atScale x = atScale y := by
-  rw [← sub_eq_zero,← value_sub h h',value_eq_zero (moderate_sub h h'), map_sub,sub_eq_zero]
+  rw [← sub_eq_zero,← value_sub h h',value_eq_zero (Moderate.sub h h'), map_sub,sub_eq_zero]
 
 theorem value_real (h : Moderate x) (z : ℝ) : value x = real z ↔ allOrders (algebraMap ℚ ℝ) z x := by
   rw [value_def h,real,RingHom.comp_apply,takeSeq_eq,allOrders,and_iff_right h]
   simp only [eq_ratCast]
   rfl
 
-end TruthMines.DigitIndependence
+theorem value_smul {u : ℕ → ℚ} (hu : Moderate u) (a : ℚ) :
+    value (a • u) = a • value u := by
+  change value ((fun _ => a) * u) = _
+  rw [value_mul (Moderate.const _) hu,value_const,Rat.smul_def]
+
+theorem value_inv {u : ℕ → ℚ} (h : Moderate u) : value u⁻¹ = (value u)⁻¹ := by
+  have hi : Moderate u⁻¹ := Moderate.inv h
+  by_cases hn : atScale u = 0
+  · rw [(value_eq_zero h).mpr hn,inv_zero,value_eq_zero hi]
+    rw [← map_zero atScale]
+    apply atScale_eq.mpr
+    filter_upwards [atScale_eq.mp (hn.trans (map_zero _).symm)] with n he
+    simp [he]
+  have h0 := mt (value_eq_zero h).mp hn
+  apply mul_left_cancel₀ h0
+  rw [mul_inv_cancel₀ h0, ← value_mul h hi,← value_one,
+    value_eq (h.mul hi) (show Moderate (1 : ℕ → ℚ) from Moderate.const 1)]
+  apply atScale_eq.mpr
+  filter_upwards [ne_along hn] with n he
+  simp [he]
+
+/-- All rational blocks of linear logarithmic height on the sampling scales. -/
+def blocks : IntermediateField ℚ Limit where
+  carrier := {x | ∃ u : ℕ → ℚ, Moderate u ∧ value u = x}
+  zero_mem' := ⟨0,Moderate.const 0,value_zero⟩
+  one_mem' := ⟨1,Moderate.const 1,value_one⟩
+  add_mem' := by
+    rintro x y ⟨u,hu,rfl⟩ ⟨v,hv,rfl⟩
+    exact ⟨_,hu.add hv,value_add hu hv⟩
+  mul_mem' := by
+    rintro x y ⟨u,hu,rfl⟩ ⟨v,hv,rfl⟩
+    exact ⟨_,hu.mul hv,value_mul hu hv⟩
+  inv_mem' := by
+    rintro x ⟨u,hu,rfl⟩
+    exact ⟨_,Moderate.inv hu,value_inv hu⟩
+  algebraMap_mem' a := by rw [eq_ratCast]; exact ⟨_,Moderate.const a,value_const a⟩
+
+theorem mem_blocks {z : Limit} : z ∈ blocks ↔ ∃ u : ℕ → ℚ, Moderate u ∧ value u = z := Iff.rfl
+
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue

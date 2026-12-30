@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Intersection
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Approximants
 
 /-!
 # Approximants in a completion
@@ -27,14 +28,6 @@ variable {K A B E : Type} [Field K] [NumberField K] [Sampling] [Fintype A] [Fint
   {x : A → ℕ → K} {y : B → ℕ → K} {u t : ℕ → ℕ → K}
   {v w : Place K} {p q : ℝ × ℝ} {a : ℕ → K}
 
-/-- Arbitrarily precise approximations with a varying outer index. -/
-def approximates (σ : K →+* E) (z : E) (u : ℕ → ℕ → K) :=
-  ∀ r : ℝ, ∀ᶠ j in atTop, ∀ᶠ n in along, ‖σ (u j n) - z‖ ≤ scale r n
-
-/-- All precisions with one moderate sequence. -/
-def allOrders (σ : K →+* E) (z : E) (a : ℕ → K) :=
-  Moderate a ∧ ∀ r : ℝ, ∀ᶠ n in along, ‖σ (a n) - z‖ ≤ scale r n
-
 private theorem close_sub {r : ℝ} (hv : ∀ a, v.abv a = ‖σ a‖)
     {x y : ℕ → K} (hm : Moderate x) (hm' : Moderate y)
     (hx : ∀ᶠ n in along, ‖σ (x n) - z‖ ≤ scale (r-2) n)
@@ -47,8 +40,8 @@ private theorem close_sub {r : ℝ} (hv : ∀ a, v.abv a = ‖σ a‖)
     rw [two_mul] at h₃
     rw [norm_sub_rev] at h₂
     exact (norm_sub_le_norm_sub_add_norm_sub _ z _).trans (h₃.trans' (add_le_add h₁ h₂))
-  refine ⟨moderate_sub hm hm',fun hn => ?_⟩
-  have h := rate_le_of_tiny (moderate_sub hm hm') ht hn
+  refine ⟨Moderate.sub hm hm',fun hn => ?_⟩
+  have h := rate_le_of_tiny (Moderate.sub hm hm') ht hn
   linarith
 
 theorem limit_point (hv : ∀ a, v.abv a = ‖σ a‖)

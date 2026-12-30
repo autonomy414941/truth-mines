@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Branches
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalPadic
 
 /-!
 # Rational starting points
