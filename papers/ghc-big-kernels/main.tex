@@ -1,0 +1,875 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=24mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Big divisors with one-dimensional Lefschetz kernel},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Big divisors and Lefschetz kernels}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\Alg}{\mathrm{Alg}}
+\newcommand{\disc}{\operatorname{disc}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Big divisors with one-dimensional\\[4pt]Lefschetz kernel}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+Lie Fu asked whether the complementary-degree kernel
+of cup product with a big class has geometric coniveau
+at least one. He proved this under the Lefschetz
+standard conjecture. We prove the converse over
+$\C$, even using only big integral divisors with a
+one-dimensional kernel. One can require a very ample
+power to pair nontrivially with the line, a simple
+determinant zero, and full mixed ranks in all lower
+degrees. More precisely, every individual inverse
+Lefschetz image of an algebraic class is realized,
+up to scaling and addition of an algebraic class,
+by such a line after a restriction and two blowups.
+The construction reflects every support step. The
+number of blowup centers is bounded in terms of
+the degree alone. These results give equivalent
+open problems.
+\end{abstract}
+
+\section{The kernel test}
+
+All varieties are smooth, connected and projective
+over $\C$ unless specified. Cohomology is singular
+cohomology with $\Q$ coefficients. Put
+$\Alg^k(X)=\cl(\mathrm{CH}^k(X)_\Q)$ and let $N^c$
+denote geometric coniveau, the classes becoming zero
+off a closed algebraic subset of codimension at least
+$c$. By resolution of supports,
+$N^k H^{2k}=\Alg^k$. Let $M^c$ denote the largest
+rational Hodge substructure with indices at least $c$.
+
+For an $n$-fold $W$ and $0\le m\le n$, put
+\[
+    K_\gamma(W)=\ker\big(\gamma\cup-:
+        H^m(W)\longrightarrow H^{2n-m}(W)\big),
+        \qquad \gamma\in H^{2(n-m)}(W).
+\]
+Following Fu \cite[Definition 3.1]{Fu}, call $\gamma$
+big if a positive integral multiple is the sum of an
+ample power and an effective cycle class. In the
+divisor case this agrees with bigness by Kodaira's
+lemma. Fu proves $K_\gamma\subseteq M^1$ for big
+$\gamma$ and asks for $K_\gamma\subseteq N^1$
+\cite[Lemma 3.3 and Conjecture 3.4]{Fu}. Thus the
+question tests an instance of Grothendieck's corrected
+generalized Hodge conjecture \cite{Gro,Voisin}.
+
+Let $\Bsc$ denote the Lefschetz standard conjecture
+for all such varieties, that the inverse hard Lefschetz
+maps are induced by algebraic correspondences. For a
+$(2k+1)$-fold $W$ use the determinant polynomial
+\[
+  \disc_W(d)=\det\bigg(\int_W d\,x_i x_j\bigg)_{i,j}
+        \quad\text{on }\NS(W)_\Q,
+\]
+in any basis of $H^{2k}(W)$. Here $K_D$ for an
+integral divisor $D$ uses $m=2k$ and $\gamma=[D]$.
+
+\begin{thm}\label{t:main}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Bsc$ holds.
+\item For every big $\gamma$ as above,
+      $K_\gamma\subseteq N^1$.
+\item For every $k\ge2$ and every big integral
+      divisor $D$ on a $(2k+1)$-fold $W$ with
+      $\dim K_D=1$, one has $K_D\subseteq N^1$.
+\item The assertion in \textup{(iii)} holds for the
+      divisors satisfying all the following extra
+      conditions.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The zero of $\disc_W$ at $[D]$ is simple.
+      There is a very ample class $e$ such that for
+      $0\ne r\in K_D$,
+      \[
+       \int_W e^{k+1}r\ne0,\qquad
+       \int_W e\,r^2<0.
+      \]
+\item One may take the same $e$ so that, for all
+      $0\le j<2k$,
+      \[
+      D e^{2k-j}:H^j(W)\longrightarrow
+                      H^{4k+2-j}(W)
+         \quad\text{is an isomorphism}.
+      \]
+\item There is a blowup $q:W\to Y$ at a disjoint
+      union of $k$-planes in a very ample embedding
+      $h$ of $Y$, with exceptional divisors $E_i$,
+      such that $D$ is a positive multiple of
+      \begin{equation}\label{e:div}
+          d=q^*h+\sum_{i=1}^{n_k} x_i E_i,\qquad
+          x_i\in\Q,\qquad 0<|x_i-1|<\eta_k .
+      \end{equation}
+      Here $\eta_k>0$ can be prescribed arbitrarily,
+      and $n_k$ is a fixed positive integer depending
+      only on $k$, specified in Section~\ref{s:count}.
+      The planes are fibers of one projective bundle
+      divisor on $Y$, with normal bundle in $Y$
+      equal to $\cO^{\oplus k}\oplus\cO(-1)$.
+\end{enumerate}
+\end{enumerate}
+In \textup{(iv)} one may replace $N^1$ by any
+$N^{c(k)}$, $1\le c(k)\le k$, in particular by
+algebraicity. For the latter versions one can also
+omit \textup{(b)} and \textup{(c)}.
+\end{thm}
+
+The moving and fixed parts in \eqref{e:div} really
+separate. After clearing denominators and in every
+positive multiple, the exceptional sum is exactly the
+fixed part. Indeed a section away from the centers
+extends over them on the smooth $Y$ by codimension.
+Conversely all pulled back sections times the fixed
+section occur, and the pullback system is free.
+In particular the section ring is that of a very
+ample divisor on $Y$. The kernels in the theorem
+need not come from the exceptional summands in the
+blowup formula.
+
+\begin{thm}[Realization of one class]\label{t:one}
+Let $X$ have dimension $2k+s$, where $k\ge2$, $s\ge1$.
+Let $H$ be very ample and let $\alpha\in\Alg^{k+s}(X)$.
+Write $w$ for the unique solution of $H^s w=\alpha$.
+There exist
+\begin{equation}\label{e:chain}
+  X \ \xleftarrow{\ \iota\ }\ X_0\
+     \xleftarrow{\ \pi\ }\ Y\
+     \xleftarrow{\ q\ }\ W
+\end{equation}
+and $D$ satisfying all the conditions of
+Theorem~\ref{t:main}\textup{(iv)} such that
+\[
+ K_D=\Q r,\qquad
+ r=\mu\,q^*\pi^*\iota^* w+u,\qquad
+       0\ne\mu\in\Q,\quad u\in\Alg^k(W).
+\]
+Here $\iota$ is a smooth complete intersection of
+$s-1$ divisors of the same arbitrarily large degree
+for $H$, and $\pi$ blows up one smooth connected
+$k$-fold. For every $1\le c\le k$ one has
+\begin{equation}\label{e:all}
+   K_D\subseteq N^c H^{2k}(W)
+       \quad\Longleftrightarrow\quad
+   w\in N^c H^{2k}(X).
+\end{equation}
+Moreover $\rho(W)=\rho(X)+1+n_k$ and the maps
+in \eqref{e:chain} identify fundamental groups.
+For $s=1$ there is no cut and $W$ is birational to $X$.
+\end{thm}
+
+Every line in Theorem~\ref{t:main}\textup{(iii)}
+has type $(k,k)$ since it is a rational Hodge
+structure of rank one. The issue is whether there
+is any proper support. In Theorem~\ref{t:one} the
+support test is for the prescribed class itself,
+including when the class was given as a difference
+of effective cycles. We use the plane construction
+of \cite{Powers} and the exceptional matrices in
+\cite{Disc,Rad}, with an explicit solution on the
+first blowup to keep all the support steps.
+
+\section{A smooth center and a restriction through it}
+
+We spell out a connected version of the smoothing
+argument of Kleiman \cite[Theorem 5.8]{Kle},
+cf.\ \cite[Section 0.2]{BV}.
+
+\begin{lem}\label{l:sm}
+In the setting of Theorem~\ref{t:one}, put $p=k+s$.
+There exists a smooth connected $k$-fold $Z\subset X$
+with
+\[
+                   [Z]=a_1\alpha+a_2 H^p,\qquad
+             a_1\in\Q^\times,\quad a_2\in\Q .
+\]
+\end{lem}
+\begin{proof}
+Clear denominators and take a signed sum of
+structure sheaves of codimension-$p$ subvarieties
+representing the resulting cycle. Its class in
+$K_0(X)$ has Chern character zero in indices below
+$p$ and a nonzero scalar multiple of $\alpha$ in
+index $p$, by the leading term formula for the
+Chern character \cite[Chapters 15, 18]{Fulton}.
+Write it as $[B]-[C]$ for vector bundles. Embed $C$
+as a subbundle in a sum of copies of $\cO_X(bH)$
+by generating its twisted dual. Adding that sum to
+the virtual class gives an actual bundle $F$, the
+sum of $B$ and the cokernel, of rank $l\ge p$ after
+enlarging the sum. Twist by $\cO_X(tH)$ for $t$
+sufficiently large. The Chern character in indices
+below $p$ still consists of multiples of hyperplane
+powers. In index $p$ only a hyperplane power was
+added to the original term. Newton's identities
+give
+\[
+              c_p(F(tH))=a_1\alpha+a_2 H^p,
+\]
+since the coefficient of $\mathrm{ch}_p$ in $c_p$
+is $(-1)^{p-1}(p-1)!$.
+
+Take $l-p+1$ general sections of $F(tH)$. The
+locus where the space of relations has dimension
+at least two is empty. Indeed evaluation is
+surjective, and the corresponding matrix locus
+has codimension $2(p+1)>\dim X$ when it is
+nonempty. Thus the incidence of a point with a
+projective relation, on $X\times\PP^{l-p}$, maps
+isomorphically onto the degeneracy locus. Locally
+one can solve for the relation by an invertible
+minor. The incidence is the zero scheme of a
+general section of the generated rank-$l$ bundle
+$F(tH)\ox\cO(1)$. It is smooth of expected
+dimension $k$ if nonempty. Pushing forward the
+top Chern class gives $c_p(F(tH))$.
+
+For connectedness use its Koszul resolution. For
+$1\le i\le l$ the term in position $-i$ is
+\[
+       (\wedge^i F^\vee)(-itH)\ox\cO(-i).
+\]
+Its cohomology vanishes below degree $\dim X+l-p=k+l$
+by Serre duality, Serre vanishing for sufficiently
+large $t$, the cohomology of projective space and
+K\"unneth. Thus no negative-position term contributes
+to total degrees $-1,0$, and the global functions
+of the zero scheme are $\C$. This proves nonemptiness
+and connectedness.
+\end{proof}
+
+Take $s-1$ very general divisors in $|aH|$ through
+$Z$, with $a$ large, and denote their intersection by
+$X_0$. When $s=1$ use $X_0=X$. Write
+$H_0=\iota^*H$, $[Z]_0$ for the class on $X_0$.
+
+\begin{lem}\label{l:cut}
+The variety $X_0$ is smooth, and $\iota^*$ induces
+an isomorphism on $H^{2k}$ strict for all $N^c$.
+Moreover
+\begin{equation}\label{e:cut}
+ w_0=H_0^{-1}[Z]_0
+     =a^{1-s}\iota^*(a_1 w+a_2 H^k).
+\end{equation}
+\end{lem}
+\begin{proof}
+Use $a$ large enough that the ideal sheaf twisted
+by $aH$ is generated and the system on $\Bl_Z X$
+after removing the exceptional divisor is very ample.
+The $s-1$ normal differentials are independent all
+along $Z$ for general sections, since failure at any
+fixed point has codimension
+$p-(s-1)+1=k+2>\dim Z$. Bertini applies off $Z$.
+The same argument applies to every initial segment.
+By the local coordinates given by the equations
+and the remaining generators for the smooth center,
+the complete intersection of the strict transforms
+is $\Bl_Z X_0$. Equivalently, on every exceptional
+fiber the equations cut independent hyperplanes,
+and the local blowup charts give the assertion also
+on schemes.
+
+Weak Lefschetz gives the isomorphism on $H^{2k}$.
+On the blowups we can apply strictness of restriction
+to very general hyperplanes in a very ample embedding
+\cite[Theorem 1.1]{Strict}. In detail, if $\iota^*v$
+has step $c$, pull it to $\Bl_Z X_0$. It is the
+restriction of the pullback of $v$ on $\Bl_Z X$,
+so the latter has step $c$ by successive very general
+restriction. Pushing down shows $v\in N^c$. The
+other direction follows by pullback
+\cite{AK}. This use of strictness allows the
+support to vary with the equations. At each cut use
+the embedding induced by the ambient hyperplanes,
+choosing the equations successively generic over a
+countable field of definition with the preceding
+equations adjoined.
+
+Finally $\iota_*$ in degree $2k+2$ is an isomorphism
+by duality, and sends $[Z]_0$ to $[Z]$. Applying
+$\iota_*$ to $H_0$ times the right side of
+\eqref{e:cut} gives $[Z]$ by the projection formula.
+\end{proof}
+
+\section{The inverse image of a fiber}
+
+Put $\pi:Y=\Bl_Z X_0\to X_0$ and let
+$i:J\hookrightarrow Y$, $p_J:J\to Z$ be the
+exceptional divisor and its projection. We use
+lines for the projective bundle of the normal
+bundle $N=N_{Z/X_0}$ of rank $k+1$ and write
+$\xi=c_1(\cO_J(1))$. For an integer $b\gg0$ take
+\[
+                 h=b\pi^* H_0-J,\qquad
+          L=h|_J=B+\xi,\qquad B=b H_0|_Z,
+\]
+omitting pullbacks from $Z$. This $h$ is very ample.
+For any fiber $P$ of $p_J$, we have
+$h|_P=\cO(1)$ in divisor notation, and
+\[
+             N_{P/Y}=\cO^{\oplus k}\oplus\cO(-1)
+\]
+by the normal sequence and $H^1(P,\cO(1))=0$.
+Define $z\in H^{2k}(Y)$ by
+\[
+                  h z=[P]=i_*p_J^*[\mathrm{pt}],
+      \qquad \lambda(v)=\int_P v .
+\]
+Here $[P]$ is independent of the fiber by
+connectedness of $Z$.
+
+\begin{prop}\label{p:z}
+Set
+\[
+  \sigma=\int_Z\sum_{j=0}^k c_j(N)(-B)^{k-j},
+             \qquad \tau=\int_Z w_0|_Z .
+\]
+Then
+\begin{equation}\label{e:beta}
+ \beta:=\lambda(z)=\frac{1}{\sigma-\tau/b}\ne0,
+ \qquad z-\frac{\beta}{b}\pi^*w_0\ \in\ \Alg^k(Y).
+\end{equation}
+In particular $\beta^{-1}$ has leading term
+$(-b)^k\deg_{H_0} Z$ as $b$ increases.
+\end{prop}
+
+\begin{proof}
+Let $o=[\mathrm{pt}]$ on $Z$. Since
+$i^*i_*=-\xi$ and $B o=0$,
+\[
+                     L(i^*z+p_J^*o)=0.
+\]
+Over the cohomology ring of $Z$ use the monic
+polynomial $P_N(T)=\sum_{j=0}^{k+1} c_j(N)T^{k+1-j}$.
+One has $P_N(-B)=0$ by dimension and $P_N(\xi)=0$
+by the projective bundle formula. Put
+\[
+              C(T)=\frac{P_N(T)-P_N(-B)}{T+B}.
+\]
+Its leading coefficient is one, its constant
+coefficient is $\sigma o$ by polynomial division,
+and $C(\xi)$ is killed by $L$. It spans the kernel
+in degree $2k$. Indeed after removing the top
+coefficient by subtracting a scalar multiple of
+$C(\xi)$, a polynomial of degree less than $k$
+killed by $\xi+B$ is zero, by independence through
+power $k$. Thus
+\begin{equation}\label{e:restrict}
+               i^*z+p_J^*o=\beta C(\xi)
+\end{equation}
+where the coefficient is read off by integration
+over a fiber.
+
+Write $z=\pi^*v+i_*u'$ in the blowup decomposition,
+using powers $0,\ldots,k-1$ of $\xi$ for $u'$.
+Then $i^*z=p_J^*(v|_Z)-\xi u'$, so all coefficients
+of $u'$ are algebraic by \eqref{e:restrict}, and
+its top coefficient is $-\beta$. Push $h z=[P]$
+to $X_0$. The right side goes to zero and
+$p_{J*}(L u')=-\beta$, so
+\[
+                    b H_0 v-\beta[Z]_0=0 .
+\]
+Hence $v=(\beta/b) w_0$. The constant coefficient
+of \eqref{e:restrict} now gives
+$\beta\tau/b+1=\beta\sigma$, proving both assertions.
+\end{proof}
+
+\section{How many fibers suffice?}\label{s:count}
+
+We give the rational parameter argument in detail.
+Allowing the number of fibers to depend on the
+rational target makes it much easier, as noted below.
+The uniform argument is related to the Waring problem
+for rational functions in \cite{IL}. We need values
+from a prescribed neighborhood of a pole.
+
+\begin{lem}\label{l:poly}
+Let $P\in\Q[T]$ be nonconstant, of degree at most $k$,
+and $I$ any nonempty real open interval. For an integer
+$M_k$ depending only on $k$, sums of $M_k$ values
+$P(y_i)$, $y_i\in I\cap\Q$, contain all rationals
+in some open interval.
+\end{lem}
+\begin{proof}
+Use normalized area on the unit sphere $S^4\subset
+\R^5$ and the probability measure
+$(1+u_1)\,d\omega(u)$. All its polynomial moments
+are rational. For area measure the odd-coordinate
+moments vanish and the moment of $\prod_i u_i^{2a_i}$
+is
+\[
+         \frac{\prod_i(2a_i-1)!!}
+              {5\cdot7\cdots (5+2\sum_i a_i-2)},
+\]
+with empty products equal to one, by integrating
+a standard Gaussian in polar coordinates.
+
+Fix once and for all a finite quadrature of degree
+$k$ for this measure, with rational points $u_j$
+and positive rational weights. Here is an existence
+proof. Map the sphere to the vector of all monomials
+of degrees at most $k$. The moment vector is in
+the relative interior of the convex hull of the
+image, since any supporting affine functional
+vanishing on average vanishes everywhere by full
+support. The images of rational unit vectors are
+dense by stereographic projection. Their convex
+hull contains that relative interior, as one sees
+by approximating the vertices of a small simplex
+about the given point by finite convex combinations.
+Use a minimal finite convex expression for the
+moment vector. Its vertices are affinely independent,
+so the weights are rational by linear algebra.
+Clear denominators, and use repetitions to obtain
+$M_k$ equally weighted evaluations. No distinctness
+of the nodes is needed.
+
+Choose rational $c,\delta$, $\delta>0$, with
+$[c-\delta,c+\delta]\subset I$ and $P$ strictly
+monotone there. For any unit vector $v$, the sum
+over these nodes with repetitions is
+\[
+ \sum_j P(c+\delta\,u_j\cdot v)
+   =M_k\int_{S^4}P(c+\delta\,u\cdot v)
+                     (1+u_1)\,d\omega(u)
+   =A+B v_1 .
+\]
+Indeed the vector integral with weight $u$ is
+parallel to $v$ by rotations, and its component
+along $v$ is independent of $v$ and nonzero by
+strict monotonicity and reflection. Also $A,B$ are
+rational, by evaluating at $v=\pm e_1$. Every
+rational in $(-1,1)$ occurs as the first coordinate
+of a rational unit vector by the four-square theorem
+applied after clearing square denominators. This
+proves the claim.
+\end{proof}
+
+\begin{prop}\label{p:sum}
+Put $F(x)=x^{k+1}/(x-1)$, $k\ge2$. For every
+$\eta>0$ and every $z_0\in\Q$ there exist exactly
+$n_k=2M_k+2$ positive rationals $x_i$ with
+$0<|x_i-1|<\min(\eta,1/k)$ such that
+\[
+                            \sum_i F(x_i)=z_0 .
+\]
+For $k=2,3$ one may instead take $n_k=10$.
+\end{prop}
+\begin{proof}
+The polynomial
+\[
+ P(y)=F(1+y)+F(1-y)
+    =2\sum_{j=0}^{\lfloor k/2\rfloor}
+                  \binom{k+1}{2j+1}y^{2j}
+\]
+is nonconstant. Apply Lemma~\ref{l:poly} on
+$(0,\min(\eta,1/k))$. Near the pole the two
+allowed branches of $F$ contain opposite tails
+of the real line. The sum of two such real values,
+one from each side, ranges over all of $\R$.
+Approximating their arguments by rationals leaves
+a rational remainder inside the open interval in
+the lemma. This gives the required number of terms.
+
+For $k=2,3$ the polynomial is a constant plus a
+positive multiple of $y^2$. Sums of four such values
+already contain the rationals in an open interval.
+Indeed any sufficiently small positive rational
+is a sum of four nonzero rational squares. A first
+representation exists by the four-square theorem.
+Rational points on that sphere are then dense by
+projection from a rational point, so one can avoid
+the coordinate hyperplanes.
+\end{proof}
+
+\begin{rem}\label{r:fast}
+Without a uniform bound or a neighborhood condition,
+only two arguments are needed, with repetitions.
+One has $F(2)=2^{k+1}$ and $F(1/m)=-1/(m^k(m-1))$
+for integers $m\ge2$. Subtract copies of the first
+until the remainder is strictly negative, and take
+$m$ a multiple of its denominator. The remainder
+is a positive integral multiple of the second.
+\end{rem}
+
+\section{A simple degeneracy on the second blowup}
+
+Choose the parameters in Proposition~\ref{p:sum}
+for $z_0=1/\beta$ and $\eta=\eta_k$. Take distinct
+fibers $P_i$ of $p_J$, one for each parameter, and
+form the blowup and divisor \eqref{e:div}. The
+number of distinct choices of parameters used is
+irrelevant to the disjointness of the centers.
+
+\begin{prop}\label{p:r}
+For $D$ a positive integral clearing of $d$ one has
+\[
+ K_D=\Q r,\qquad
+     r-q^*z\in\Alg^k(W),\qquad
+     \int_W (q^*h)^{k+1}r=1 .
+\]
+Moreover $\int_W E_i r^2>0$ for every $i$, and
+$\int_W q^*h\,r^2<0$.
+\end{prop}
+\begin{proof}
+The kernel is the radical of the form
+$Q_d(u,v)=\int_W d u v$ on $H^{2k}(W)$.
+At one exceptional divisor $i':E\hookrightarrow W$
+put $u=h|_P$ pulled back from the center, and
+$\zeta=c_1(\cO_E(1))$. All new summands there have
+basis
+\[
+                 y_j=i'_*(\zeta^{j-1}u^{k-j}),
+                          \qquad 1\le j\le k.
+\]
+For its parameter $x$, $i'^*d=u-x\zeta$, and
+$\zeta^{k+j}$ pushes to $u^j$ over $P$ since
+$c(N_{P/Y})=1-u$. Lower powers push to zero.
+Using $i'^* i'_*=-\zeta$, we get the base block
+$Q_h$, cross entries and exceptional block
+\[
+ \begin{split}
+ Q_d(q^*v,y_j)&=-x\lambda(v)\mathbf 1_{j=k},\\
+ C_x(j,l)&=-\mathbf 1_{j+l\ge k+1}
+                         +x\mathbf 1_{j+l\ge k}.
+ \end{split}
+\]
+Distinct exceptional blocks are orthogonal.
+Subtracting row $j+1$ from row $j$ in increasing
+order for $j<k$ leaves reversed triangular equations
+on columns $1,\ldots,k-1$ with unit diagonal.
+The last row is constant $x-1$. Thus $C_x$ is
+invertible and
+\[
+       (C_x^{-1}e_k)_j=
+       \begin{cases}-x^{j-1}&j<k,\\
+                      x^{k-1}/(x-1)&j=k .
+       \end{cases}
+\]
+Here $e_k$ is the last coordinate vector.
+The form on the base after eliminating the
+exceptional coordinates is therefore
+\[
+                    Q_h-\Big(\sum_i F(x_i)\Big)
+                                           \lambda^2 .
+\]
+As $Q_h(z,-)=\lambda$ and $\lambda(z)=\beta\ne0$,
+its radical is exactly $\Q z$. Lift $z$ by adding
+in block $i$ the coefficients $x_i\beta C_{x_i}^{-1}e_k$.
+The result $r$ has only algebraic corrections and
+$q_*r=z$, so
+$\int_W (q^*h)^{k+1}r=\int_P h^k=1$.
+
+Differentiate the pairing of this lift with itself
+in $x_i$, keeping $z$ fixed and always using the
+displayed coefficients. At the chosen point the
+derivatives of the lift pair to zero because $r$
+is in the radical. Hence
+\[
+       \int_W E_i r^2=-\beta^2 F'(x_i)>0,\qquad
+        F'(x)=\frac{x^k(kx-k-1)}{(x-1)^2}.
+\]
+The inequality uses $0<x_i<1+1/k$. Since
+$\int_W d r^2=0$, the last assertion follows.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{t:one}]
+The determinant vanishes simply, since in a basis
+starting with $r$ its directional derivative along
+$E_i$ is the nonzero derivative on the radical times
+the nonzero determinant on a complement.
+For a small positive rational $\delta$ take
+$e_\delta=q^*h-\delta\sum E_i$ and scale it to a
+very ample $e$. Both conditions on integrals with
+$e$ follow from Proposition~\ref{p:r} by continuity.
+
+We recall the lower-degree rank argument of
+\cite[Lemma 5.2]{Rad}. The base block for
+$d\,e_\delta^{2k-j}$ tends to the nonsingular
+Lefschetz pairing for $h^{2k+1-j}$. In odd degree
+there are no exceptional summands. In even degree
+$j=2l=2k-2p<2k$, the new basis at one center is
+$i'_*(\zeta^{a-1}u^{l-a})$, $1\le a\le l$.
+Scale it by $\delta^{a-k/2}$. The cross entries
+before scaling are $O(\delta^{k-a})$, by counting
+the powers of $\zeta$ needed for integration.
+Thus after scaling they tend to zero. The exceptional
+entry at $a,c$ before scaling is
+\[
+   -\int_E \zeta^{a+c-1}u^{2l-a-c}
+                         (u-x\zeta)(u+\delta\zeta)^{2p}.
+\]
+After scaling, only the $-x\zeta$ term with
+$\delta$-exponent $k-a-c$ can give a nonzero
+limit, again by integration over $P$. This yields
+$x\binom{2p}{k-a-c}$, with the usual zero convention.
+Reversing columns gives, up to $x$, the matrix
+$\binom{2p}{p-1+c-a}$. Its determinant is positive.
+Indeed it counts disjoint paths from consecutive
+heights to their translates by $p-1$, with $2p$
+time steps rising by zero or one. In the determinant
+expansion cancel collisions by exchanging tails at
+the first collision with a fixed tie rule. Disjoint
+paths preserve order and one can use the same rises
+for all paths. Thus small $\delta$ works in all
+degrees at once.
+
+Now combine \eqref{e:cut}, \eqref{e:beta} and
+Proposition~\ref{p:r}. Pullback preserves coniveau,
+and on each blowup pushing back is a left inverse
+that preserves it. All the corrections are algebraic,
+so Lemma~\ref{l:cut} gives \eqref{e:all}. Finally
+Lefschetz for smooth ample sections preserves
+the fundamental group and $H^2$ with its Hodge
+structure here. Blowup in a smooth connected
+center of codimension at least two leaves the
+fundamental group unchanged and adds one divisor
+class. This gives the stated invariants.
+\end{proof}
+
+\begin{ex}[The fixed locus need not support the kernel]\label{x:fixed}
+Take $X_0=\PP^5$, $Z=\PP^2$ linear,
+$Y=\Bl_Z X_0$ and $h=2\pi^*H_0-J$, which is very
+ample by the graph of the linear projection from $Z$
+and the Segre embedding. In the basis
+\[
+        \pi^*H_0^2,\quad i_*(H_0|_Z),\quad i_*\xi
+\]
+one has
+\[
+      Q_h=\begin{pmatrix}2&0&1\\0&-1&1\\1&1&0\end{pmatrix},
+       \qquad z=(1,-2,-2),\quad \beta=2.
+\]
+Indeed $c(N)=(1+H_0|_Z)^3$ and the functional of
+the plane fiber is $(0,0,-1)$. Blow up three fibers
+with parameters
+\[
+               x_1=10/17,\quad x_2=15/17,\quad x_3=24/17.
+\]
+Then $F(x_1)+F(x_2)+F(x_3)=1/2$ and all three
+arguments are in $(1/2,3/2)$. Thus
+$D=17q^*h+10E_1+15E_2+24E_3$ has a simple kernel
+line as in Proposition~\ref{p:r}, with additional
+coordinates $(-2x_i,2x_i^2/(x_i-1))$ in each block.
+Its generator restricts to the square of the
+hyperplane class on $\PP^5\setminus\PP^2$, nonzero
+by purity in codimension three. Consequently
+even the union of the fixed part of every $|mD|$,
+$m>0$, with the strict transform of $J$ does not
+support this kernel. The generator is algebraic.
+This disproves a strengthening specifying the support,
+and is consistent with Fu's conjecture.
+\end{ex}
+
+\section{From support to algebraic inverses}
+
+We include the induction for the converse, as it
+is important here that the test asks only for a
+divisorial support.
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+The implication \textup{(i)} to \textup{(ii)}
+is Fu's theorem \cite[Theorem 4.11]{Fu}. The
+next two implications specialize the hypotheses.
+
+In the presence of $\Bsc$ the condition
+$\int_W e^{k+1}r\ne0$ in \textup{(iv)} already
+implies algebraicity of the kernel line. Indeed
+$T=(e\cup-)^{-1}(D\cup-)$ is an algebraic
+correspondence on $H^{2k}$, self-adjoint for
+$Q_e$. Its adjugate is a polynomial in $T$
+with rational coefficients. Since $T$ has corank
+one, the kernel of its adjugate is $\im T$ and
+the image is $K_D$. Now $e^k$ is outside $\im T$
+by the displayed nonvanishing, so the adjugate
+applied to $e^k$ gives a nonzero algebraic generator.
+This also proves the asserted strengthened forward
+implications.
+
+Assume \textup{(iv)}. Theorem~\ref{t:one} gives, for
+every $d$-fold $X$, very ample $H$, $1\le k\le d/2$,
+\begin{equation}\label{e:first}
+   \Phi_X^{-1}\Alg^{d-k}(X)\subseteq N^1 H^{2k}(X),
+               \qquad \Phi_X=H^{d-2k}\cup- .
+\end{equation}
+For $d=2k$ this is immediate, and for $k=1$ it is
+Lefschetz $(1,1)$. We recall the argument from
+\cite{Powers} upgrading \eqref{e:first} to algebraicity.
+
+Induct on $k$ starting with degree zero. Use
+$Q_X(x,y)=\int_X x\,\Phi_X y$. Its restriction
+to $\Alg^k$ is nondegenerate. Indeed the Lefschetz
+decomposition $v=v_0+H v_1$ with $v_0$ primitive
+preserves algebraicity by the lower-degree assertion
+applied to
+\[
+             H^{d-2k+2}v_1=H^{d-2k+1}v .
+\]
+Thus the assertion follows on the two orthogonal
+summands from the primitive Hodge--Riemann
+relations and induction. The restriction to $N^1$
+is also nondegenerate, since it contains the whole
+$H H^{2k-2}$ and its primitive part is a Hodge
+substructure.
+
+For $v$ in the left side of \eqref{e:first},
+subtract an algebraic class so that $v\perp\Alg^k$.
+For each proper morphism $f:T\to X$ with $T$
+smooth projective of dimension $d-a$, $1\le a\le k$,
+the adjoint of $f_*:H^{2k-2a}(T)\to H^{2k}(X)$ is
+\[
+         f^\dagger v=\Phi_T^{-1} f^*\Phi_X v,
+       \qquad \Phi_T=H_T^{d-2k+a}\cup-
+\]
+for any very ample $H_T$. This is the projection
+formula. It is an algebraic class by induction
+and is orthogonal to all the algebraic classes in
+that degree. It is therefore zero. Such pushforwards
+span $N^1$ by resolution of supports and purity
+\cite{Del,Voisin}. Thus $v\perp N^1$, forcing $v=0$
+by \eqref{e:first}. This proves algebraicity in
+every degree in question.
+
+Finally this universal assertion on classes implies
+$\Bsc$ by the classical square argument
+\cite{Ara,Powers}. To recall it, on a primitive
+string of length $w+1$ write
+\[
+       \Lambda(H^j u)=j(w-j+1)H^{j-1}u
+                     \quad (1\le j\le w),\qquad
+       \Lambda(u)=0 .
+\]
+The algebraic Lefschetz decomposition just proved,
+using inverse hard Lefschetz first above the middle,
+makes $\Lambda$ preserve algebraic classes also on
+the square with the sum polarization. There its
+formula is $\Lambda\otimes1+1\otimes\Lambda$ by
+the commutator with raising. Uniqueness follows
+because a degree $-2$ difference commuting with
+raising kills every primitive vector by hard
+Lefschetz. The operator is self-adjoint for
+Poincar\'e duality by primitive orthogonality and
+the symmetry in $j,w-j+1$. Applying half the
+lowering operator on the square to the diagonal
+therefore gives an algebraic correspondence
+acting by $\Lambda$ on $X$. On $H^{d+t}$ the
+operator $H^t\Lambda^t$ is invertible by the
+string formula, with inverse a rational polynomial
+in it. Composing this inverse on the left with
+$\Lambda^t$ realizes the inverse of $H^t$.
+Replacing an ample polarization by a very ample
+multiple only changes scalar factors.
+\end{proof}
+
+\begin{rem}
+A big class can have a kernel for elementary
+geometric reasons. For example a pullback from a
+contraction may annihilate exceptional classes.
+Here every nonzero element of the constructed line
+has nonzero pushforward to the variety before the
+last blowup. The support question on the source
+$X$ survives in this pushforward. Neither $\Bsc$
+nor the universal support condition has been proved.
+\end{rem}
+
+\paragraph{Reproducible examples.}
+The accompanying \texttt{check\_kernels.py} uses
+rational arithmetic. It checks $432$ first-blowup
+forms using Segre coefficients, $207$ pairs of
+rational arguments, $68$ weighted sphere evaluations
+and $70$ second-blowup matrices. In
+Example~\ref{x:fixed} it verifies a nonzero principal
+cofactor and the kernel vector
+\[
+ (1,-2,-2,\,-20/17,-200/119,\,-30/17,-225/17,\,
+         -48/17,1152/119).
+\]
+The general statements use the proofs above.
+
+\begingroup\small
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{0pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{Ara} D. Arapura, \emph{Motivation for Hodge cycles},
+Section 4. \arx{math/0501348}.
+\bibitem{BV} O. Benoist and C. Voisin,
+\emph{On the smoothability problem with rational coefficients},
+Section 0.2. \arx{2405.12620}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Fu} L. Fu, \emph{On the coniveau of certain sub-Hodge structures},
+Math. Res. Lett. 19 (2012), 1097--1116.
+\doilink{10.4310/MRL.2012.v19.n5.a11}, \arx{1204.2165}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory},
+2nd ed., Springer, 1998, Chapters 6, 14, 15 and 18.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{IL} B.-H. Im and M. Larsen,
+\emph{Waring's problem for rational functions in one variable},
+Proposition 2.5, Theorems 3.1 and 4.1. \arx{1801.06770}.
+\bibitem{Kle} S. L. Kleiman,
+\emph{Geometry on Grassmannians and applications to splitting
+bundles and smoothing cycles}, Publ. Math. IH\'ES 36
+(1969), 281--297.
+\href{https://www.numdam.org/item/PMIHES_1969__36__281_0/}{Theorem 5.8}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau and a Picard number two test}, companion research note,
+\texttt{papers/ghc-rational-tests}.
+\bibitem{Powers} \emph{Divisor powers and the Lefschetz
+standard conjecture}, companion research note,
+\texttt{papers/ghc-divisor-powers}.
+\bibitem{Disc} \emph{Discriminants of coniveau and the
+Lefschetz standard conjecture}, companion research
+note, \texttt{papers/ghc-coniveau-discriminants}.
+\bibitem{Rad} \emph{A common radical at every positive
+coniveau step}, companion research note,
+\texttt{papers/ghc-universal-radical}.
+\end{thebibliography}
+\endgroup
+\end{document}
