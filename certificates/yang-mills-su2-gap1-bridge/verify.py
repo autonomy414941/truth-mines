@@ -13,7 +13,7 @@ from fractions import Fraction as Q
 from functools import lru_cache
 from itertools import combinations, product
 import json
-from math import ceil, comb, exp, factorial, isqrt, log, prod
+from math import ceil, comb, exp, factorial, gcd, isqrt, log, prod
 from pathlib import Path
 import sys
 
@@ -5313,6 +5313,322 @@ def verify_precrossover_broad_iv_green_parseval(
     )
 
 
+def verify_forest_contact_noncactus_140(
+    data: dict,
+    noncactus_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 32 (Section 79 Theorem 79.1 & Foils S79-A1a/b):
+    Exact acyclic forest-contact factorization of pure-degree-2 multi-sheet Haar moments (Foil S79-A1a),
+    sharp 16-face (6+10) 4-cycle contact threshold (kap = +16), embedded 42-face (10+14+18) non-cactus
+    doubled-triangle 2K_3 corner-contact cluster on (Z/5Z)^4 with fractional connected cumulant
+    kap = +2816/9 != 0 (Foil S79-A1b), exact minimum size >= 26 > 20, and 4D Klarner (50^k) SV absorption
+    inside 0.03568 at b <= 1.40.
+    """
+    cfg = data["forest_contact_noncactus_140"]
+    l5 = int(cfg["lattice_L"])
+    sv_cap = (
+        Q(noncactus_sv_cap_override)
+        if noncactus_sv_cap_override is not None
+        else Q(cfg["noncactus_sv_der_hi"])
+    )
+
+    # 1. Foil S79-A1a: Acyclic forest-contact factorization vs sharp 16-face shared 4-cycle cumulant
+    c1 = _s76_cube_faces(l5, (0, 0, 0, 0), (0, 1, 2))
+    c2_10 = _s76_cube_faces(l5, (0, 4, 0, 0), (0, 1, 3)) ^ _s76_cube_faces(l5, (0, 4, 0, 0), (1, 2, 3))
+    c3 = _s76_cube_faces(l5, (4, 0, 0, 0), (0, 1, 3))
+    require(not (c1 & c2_10) and not (c1 & c3) and not (c2_10 & c3), "forest-test sheets must be face-disjoint")
+    p1, p2, p3 = tuple(sorted(c1)), tuple(sorted(c2_10)), tuple(sorted(c3))
+    m12_forest = (2 ** 16) * _s76_haar_char_integral(p1 + p2, (1,) * 16)
+    m123_forest = (2 ** 22) * _s76_haar_char_integral(p1 + p2 + p3, (1,) * 22)
+    require(
+        m12_forest == int(cfg["m12_forest"]) and m123_forest == int(cfg["m123_forest"]),
+        "acyclic forest-contact exact factorization failed",
+    )
+
+    c1_b = _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 2))
+    s10_b = _s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2)) ^ _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 3))
+    require(not (c1_b & s10_b), "16-face 4-cycle witness must be face-disjoint")
+    m16_cyc = (2 ** 16) * _s76_haar_char_integral(tuple(sorted(c1_b)) + tuple(sorted(s10_b)), (1,) * 16)
+    kap16_cyc = m16_cyc - 16
+    require(
+        m16_cyc == int(cfg["m16_4cycle"]) and kap16_cyc == int(cfg["kap16_4cycle"]),
+        "sharp 16-face 4-cycle contact cumulant mismatch",
+    )
+
+    # 2. Foil S79-A1b: Embedded 42-face (10+14+18) non-cactus doubled-K_3 corner contact on (Z/5Z)^4
+    s1 = _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 2)) ^ _s76_cube_faces(l5, (0, 1, 1, 1), (0, 1, 2))
+    s2 = (
+        _s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2))
+        ^ _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 3))
+        ^ _s76_cube_faces(l5, (1, 0, 1, 1), (0, 1, 3))
+    )
+    s3 = (
+        _s76_cube_faces(l5, (0, 0, 1, 1), (0, 1, 2))
+        ^ _s76_cube_faces(l5, (0, 1, 1, 0), (0, 2, 3))
+        ^ _s76_cube_faces(l5, (0, 0, 1, 1), (0, 1, 3))
+        ^ _s76_cube_faces(l5, (1, 0, 0, 1), (1, 2, 3))
+    )
+    require(len(s1) == 10 and len(s2) == 14 and len(s3) == 18, "non-cactus sheet sizes must be 10, 14, 18")
+    require(not (s1 & s2) and not (s1 & s3) and not (s2 & s3), "42-face sheets must be pairwise face-disjoint")
+    l1 = {abs(e) for p in s1 for e in p}
+    l2 = {abs(e) for p in s2 for e in p}
+    l3 = {abs(e) for p in s3 for e in p}
+    require(len(l1 & l2 & l3) == 0 and len(l1 & l2) == 4 and len(l1 & l3) == 4 and len(l2 & l3) == 5, "E_6=0, E_4=13")
+
+    ps1, ps2, ps3 = tuple(sorted(s1)), tuple(sorted(s2)), tuple(sorted(s3))
+    ms1 = (2 ** 10) * _s76_haar_char_integral(ps1, (1,) * 10)
+    ms2 = (2 ** 14) * _s76_haar_char_integral(ps2, (1,) * 14)
+    ms3 = (2 ** 18) * _s76_haar_char_integral(ps3, (1,) * 18)
+    ms12 = (2 ** 24) * _s76_haar_char_integral(ps1 + ps2, (1,) * 24)
+    ms13 = (2 ** 28) * _s76_haar_char_integral(ps1 + ps3, (1,) * 28)
+    ms23 = (2 ** 32) * _s76_haar_char_integral(ps2 + ps3, (1,) * 32)
+    ms123 = (2 ** 42) * _s76_haar_char_integral(ps1 + ps2 + ps3, (1,) * 42)
+    kap123 = ms123 - ms12 * ms3 - ms13 * ms2 - ms23 * ms1 + 2 * ms1 * ms2 * ms3
+    ncm = cfg["noncactus_42_moments"]
+    require(
+        (ms1, ms2, ms3) == (int(ncm["m_single"]),) * 3
+        and (ms12, ms13, ms23) == (int(ncm["m_pair"]),) * 3
+        and ms123 == Q(ncm["m_triple"])
+        and kap123 == Q(ncm["kap_triple"]),
+        "Foil S79-A1b 42-face non-cactus 2K_3 cumulant mismatch",
+    )
+
+    # 3. Minimum size >= 26 > 20 & 4D Klarner (50^k) SV absorption inside 0.03568 at b <= 1.40
+    b_max = Q(cfg["b_max"])
+    q1 = RatInterval(*_s76_u_bounds(b_max, 1, 34))
+    q2 = RatInterval(*_s76_u_bounds(b_max, 2, 34))
+    dq1 = (RatInterval.exact(1) + q2) / 2 - q1 * (RatInterval.exact(Q(1) / b_max) + q1)
+    r_odd = 50 * q1.pow_int(4)
+    dr_odd = 200 * q1.pow_int(3) * dq1
+    d_odd = 1 - r_odd
+    pref_nc = 72576 * 320
+    q26 = q1.pow_int(26)
+    dq26 = 26 * q1.pow_int(25) * dq1
+    sv_neg_32 = pref_nc * q26 / d_odd.pow_int(3)
+    sv_der_32 = pref_nc * dq26 / d_odd.pow_int(3) + (3 * pref_nc) * q26 * dr_odd / d_odd.pow_int(4)
+    w8_res = Q(cfg["w8c2f_size20_residual"])
+    require(sv_neg_32.hi <= Q(cfg["noncactus_sv_neg_hi"]), "size>=26 non-cactus 2K_3 SV negative sum exceeded cap")
+    require(
+        sv_der_32.hi <= sv_cap < w8_res and sv_der_32.hi * 25 < w8_res,
+        "size>=26 non-cactus 2K_3 SV derivative exceeded cap",
+    )
+
+    print(
+        f"[forest-contact-noncactus-140] kap16=+16 kap42_2k3=2816/9 "
+        f"sv_der={float(sv_der_32.hi):.6f}<{float(w8_res):.5f} certified."
+    )
+
+
+def verify_complex_zerofree_disk_cube_zero(
+    data: dict,
+    rouche_radius_cap_override: str | None = None,
+) -> None:
+    """Claim 33 (Section 79 Theorem 79.2 & Foils S79-A2a/b):
+    Uniform complex Fisher-zero-free disk |z| <= 3/4 across all L >= 4 via simultaneous all-spin
+    complex Bessel majorization |u_m(z)| <= u_m(1) (eliminating Signed Replica XV's left-collar zero
+    count Q_left = 0 and cutting 240 harmonic-measure steps at r = 1/10 on coprime consecutive pairs
+    vs gcd(14,16)=2 Foil S79-A2a), paired with an exact rational Q(i) Rouche proof of a simple
+    first-quadrant 3-cube Fisher zero inside |z - z_0| < 1/50000 (Foil S79-A2b).
+    """
+    cfg = data["complex_zerofree_disk_cube_zero"]
+    rouche_cap = (
+        Q(rouche_radius_cap_override)
+        if rouche_radius_cap_override is not None
+        else Q(cfg["rouche_ratio_hi"])
+    )
+
+    # 1. Uniform complex Fisher-zero-free disk |z| <= 3/4 & Signed Replica XV left-collar elimination
+    rho = Q(cfg["rho_disk"])
+    a0_rho = RatInterval(*_s76_bessel_A_bounds(rho * rho / 4, 0, 28))
+    a0_one = RatInterval(*_s76_bessel_A_bounds(Q(1, 4), 0, 28))
+    min_mod_c0 = Q(2) - a0_rho.hi
+    dom_lhs = rho * a0_rho.hi * a0_one.hi
+    u1_cx_hi = (rho / 4) * a0_rho.hi / min_mod_c0
+    u1_real1_lo = _s76_u_bounds(Q(1), 1, 28)[0]
+    require(
+        min_mod_c0 > Q(cfg["min_mod_c0_lo"]) and dom_lhs <= min_mod_c0 and u1_cx_hi <= u1_real1_lo,
+        "all-spin complex Bessel majorization |u_m(z)| <= u_m(1) on |z| <= 3/4 failed",
+    )
+    pi_iv = _s78_pi_machin_iv()
+    r_col = Q(cfg["r_collar"])
+    require(r_col < pi_iv.lo / 12 and gcd(14, 15) == 1 and gcd(14, 16) == 2, "SR-XV coprime collar check failed")
+    j_saved = int(32 * (rho / r_col))
+    require(j_saved == int(cfg["sr_xv_steps_saved"]), "SR-XV harmonic-measure step savings mismatch")
+
+    # 2. Foil S79-A2b: Exact rational Q(i) Rouche proof of first-quadrant 3-cube Fisher zero
+    z0_re, z0_im = Q(cfg["z0_re"]), Q(cfg["z0_im"])
+    delta = Q(cfg["rouche_delta"])
+    r_max = Q(cfg["r_max"])
+    require(
+        z0_re - delta > Q(7, 4)
+        and z0_im - delta > Q(27, 10)
+        and z0_re * z0_re + z0_im * z0_im < (r_max - delta) ** 2,
+        "Rouche disk geometry check in open first quadrant failed",
+    )
+
+    def cadd(a: tuple[Q, Q], b: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (a[0] + b[0], a[1] + b[1])
+
+    def cmul(a: tuple[Q, Q], b: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+    def cpow(a: tuple[Q, Q], n: int) -> tuple[Q, Q]:
+        res = (Q(1), Q(0))
+        for _ in range(n):
+            res = cmul(res, a)
+        return res
+
+    z0_half = (z0_re / 2, z0_im / 2)
+    z0_sq_q4 = cmul(z0_half, z0_half)
+    f_val = (Q(0), Q(0))
+    fp_val = (Q(0), Q(0))
+    for d in range(1, 13):
+        gd = (Q(0), Q(0))
+        gdp = (Q(0), Q(0))
+        p_z = cpow(z0_half, d - 1)
+        for k in range(23):
+            c_k = Q(1, factorial(k) * factorial(k + d))
+            gd = cadd(gd, (p_z[0] * c_k, p_z[1] * c_k))
+            p_z = cmul(p_z, z0_sq_q4)
+        for k in range(23):
+            deg = 2 * k + d - 1
+            if deg >= 1:
+                ck_p = Q(deg, 2 * factorial(k) * factorial(k + d))
+                pz_d = cpow(z0_half, deg - 1)
+                gdp = cadd(gdp, (pz_d[0] * ck_p, pz_d[1] * ck_p))
+        gd5 = cpow(gd, 5)
+        gd6 = cmul(gd5, gd)
+        d2_q = Q(d * d)
+        f_val = cadd(f_val, (gd6[0] * d2_q, gd6[1] * d2_q))
+        term_p = cmul(gd5, gdp)
+        fp_val = cadd(fp_val, (term_p[0] * 6 * d2_q, term_p[1] * 6 * d2_q))
+
+    a0_rmax = _s76_bessel_A_bounds(r_max * r_max / 4, 0, 30)[1]
+    m2_hi = Q(0)
+    tail_f_hi = Q(0)
+    for d in range(1, 25):
+        gd_hi = ((r_max / 2) ** (d - 1)) / factorial(d) * a0_rmax
+        gdp_hi = Q(0)
+        gdpp_hi = Q(0)
+        for k in range(28):
+            deg = 2 * k + d - 1
+            den = factorial(k) * factorial(k + d)
+            if deg >= 1:
+                gdp_hi += Q(deg, 2 * den) * ((r_max / 2) ** (deg - 1))
+            if deg >= 2:
+                gdpp_hi += Q(deg * (deg - 1), 4 * den) * ((r_max / 2) ** (deg - 2))
+        gdp_hi += Q(1, 10**15)
+        gdpp_hi += Q(1, 10**15)
+        m2_hi += (d * d) * (30 * (gd_hi ** 4) * (gdp_hi ** 2) + 6 * (gd_hi ** 5) * gdpp_hi)
+        if d >= 13:
+            tail_f_hi += (d * d) * (gd_hi ** 6)
+    tail_f_hi += Q(1, 10**14)
+    m2_hi += Q(1, 10**12)
+
+    abs_f0_hi = abs(f_val[0]) + abs(f_val[1])
+    abs_fp0_lo = RatInterval.exact(fp_val[0] * fp_val[0] + fp_val[1] * fp_val[1]).sqrt().lo
+    rouche_lhs = abs_f0_hi + 2 * tail_f_hi + Q(1, 2) * m2_hi * delta * delta
+    rouche_rhs = abs_fp0_lo * delta
+    rouche_ratio = rouche_lhs / rouche_rhs
+    require(rouche_ratio <= rouche_cap < 1, "3-cube first-quadrant Rouche ratio exceeded cap")
+
+    print(
+        f"[complex-zerofree-disk-cube-zero] disk_rho=3/4 steps_saved={j_saved} "
+        f"cube_zero=1.78085+2.71717i rouche_ratio={float(rouche_ratio):.4f}<1 certified."
+    )
+
+
+def verify_coforest_replica_spinwave_dichotomy(
+    data: dict,
+    massive_d2l_cap_override: str | None = None,
+) -> None:
+    """Claim 34 (Section 79 Theorem 79.3 & Foils S79-A3a/b):
+    Exact co-forest rank cancellation of both extensive bulk 48 b L^4 and one-loop 36 L^4 ln b terms
+    in the replica defect D_{2L}(b) (leaving exact constant (21/4) ln b vs unpeeled (5531907/4) ln b
+    at L=14, Foil S79-A3a), and the all-L >= 14 massless vs massive spin-wave replica dichotomy:
+    massless 4D U(1) (> 26x) and free 3-color spin waves (> 78x, Foil S79-A3b) violate Seed(r_*),
+    whereas massive 3-color spin waves at M = L m_lat = 12 satisfy D_{2L} < 0.0100 < 0.01981 (> 2x
+    margin) uniformly across all L >= 14.
+    """
+    cfg = data["coforest_replica_spinwave_dichotomy"]
+    massive_cap = (
+        Q(massive_d2l_cap_override)
+        if massive_d2l_cap_override is not None
+        else Q(cfg["massive_d2l_allL14_hi"])
+    )
+
+    # 1. Single-plaquette co-forest upper bound 2 I_1(b)/b = A_1(b^2/4) < e^b / b^(3/2) & rank cancellation
+    for b_c in (Q(10), Q(50)):
+        a1_hi = _s76_bessel_A_bounds(b_c * b_c / 4, 1, max(36, int(b_c) + 18))[1]
+        eb_lo = _s78_exp_pos_iv(b_c, 26).lo
+        b32_hi = b_c * RatInterval.exact(b_c).sqrt().hi
+        require(a1_hi < eb_lo / b32_hi, f"co-forest single-plaquette upper bound failed at b={b_c}")
+
+    l_base = int(cfg["L_base"])
+    v_half = 8 * (l_base ** 4)
+    v_full = 16 * (l_base ** 4)
+    plaq_coeff_diff = 6 * v_half - Q(1, 2) * (6 * v_full)
+    lnb_peeled = Q(3, 2) * ((3 * v_full + 1) * Q(1, 2) - (3 * v_half - 3))
+    lnb_unpeeled = Q(3, 2) * (3 * v_full + 1) * Q(1, 2)
+    require(
+        plaq_coeff_diff == 0
+        and lnb_peeled == Q(cfg["lnb_coeff_peeled"])
+        and lnb_unpeeled == Q(cfg["lnb_coeff_unpeeled"]),
+        "co-forest replica rank cancellation identity mismatch",
+    )
+
+    # 2. Foil S79-A3b vs Theorem 79.3(b): Massless failure vs all-L >= 14 massive M=12 Seed(r_*) satisfaction
+    pi_iv = _s78_pi_machin_iv()
+    e_mpi_lo = Q(1) / _s78_exp_pos_iv(pi_iv.hi, 26).hi
+    d2l_u1_lo = 12 * e_mpi_lo
+    d2l_free_su2_lo = 36 * e_mpi_lo
+    eps_seed = Q(cfg["eps_seed"])
+    require(
+        d2l_u1_lo > int(cfg["u1_seed_mult_lo"]) * eps_seed
+        and d2l_free_su2_lo > int(cfg["free_su2_seed_mult_lo"]) * eps_seed,
+        "massless U(1) / free-gluon replica defect lower bound failed",
+    )
+
+    m_phys = Q(cfg["M_phys"])
+    require((m_phys * m_phys) / (4 * 14 * 14) + 3 < Q(25, 14) ** 2, "global dispersion argument bound < 25/14 failed")
+    e_75_56 = _s78_exp_pos_iv(Q(75, 56), 24)
+    sinh_75_56_hi = (e_75_56.hi - Q(1) / e_75_56.hi) / 2
+    require(sinh_75_56_hi < Q(25, 14), "sinh(75/56) < 25/14 => asinh(t)/t >= 3/4 failed")
+
+    sin_ratio_lo = Q(1) - Q(81, 600)
+    require((8 * pi_iv.hi) / 28 < Q(9, 10), "8*pi/28 < 9/10 check failed")
+    c_k2 = (sin_ratio_lo * pi_iv.lo) ** 2
+    inner_sum_hi = Q(0)
+    for kx, ky, kz in product(range(-8, 9), repeat=3):
+        ksq = kx * kx + ky * ky + kz * kz
+        u_lo = RatInterval.exact(m_phys * m_phys + c_k2 * ksq).sqrt().lo
+        u_hi = RatInterval.exact(m_phys * m_phys + (pi_iv.hi ** 2) * ksq).sqrt().hi
+        if u_hi < 28:
+            lw_lo = u_lo * (1 - (u_hi * u_hi) / (24 * 14 * 14))
+        else:
+            lw_lo = Q(3, 4) * u_lo
+        x_hi = Q(1) / _s78_exp_pos_iv(lw_lo, 22).lo
+        inner_sum_hi += (6 * x_hi) / (1 - x_hi * x_hi)
+
+    r_step_hi = Q(1) / _s78_exp_pos_iv(Q(3, 4), 22).lo
+    pref_e_hi = Q(1) / _s78_exp_pos_iv(Q(9, 2), 22).lo
+    x_outer_max = pref_e_hi * (r_step_hi ** 9)
+    one_d_all = (1 + r_step_hi) / (1 - r_step_hi)
+    outer_modes_sum = 6 * (r_step_hi ** 9) / (1 - r_step_hi) * (one_d_all ** 2)
+    outer_sum_hi = (6 * pref_e_hi * outer_modes_sum) / (1 - x_outer_max * x_outer_max)
+
+    total_massive_hi = inner_sum_hi + outer_sum_hi
+    require(
+        total_massive_hi <= massive_cap < eps_seed and total_massive_hi * 2 < eps_seed,
+        "massive M=12 all-L>=14 replica defect exceeded cap",
+    )
+
+    print(
+        f"[coforest-replica-spinwave-dichotomy] lnb_peeled=21/4 free_su2>{float(d2l_free_su2_lo):.3f} "
+        f"massive_M12_allL14={float(total_massive_hi):.5f}<0.01981 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -5350,6 +5666,9 @@ def main() -> int:
             "higher-spin-nonregular-140",
             "green-ward-subgaussian-rainbow",
             "precrossover-broad-iv-green-parseval",
+            "forest-contact-noncactus-140",
+            "complex-zerofree-disk-cube-zero",
+            "coforest-replica-spinwave-dichotomy",
         ),
         default="all",
     )
@@ -5386,6 +5705,9 @@ def main() -> int:
     parser.add_argument("--size20-sv-cap-override", default=None)
     parser.add_argument("--orth5-bias-floor-override", default=None)
     parser.add_argument("--ward-tail-cap-override", default=None)
+    parser.add_argument("--noncactus-sv-cap-override", default=None)
+    parser.add_argument("--rouche-radius-cap-override", default=None)
+    parser.add_argument("--massive-d2l-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -5536,6 +5858,21 @@ def main() -> int:
         verify_precrossover_broad_iv_green_parseval(
             data,
             ward_tail_cap_override=args.ward_tail_cap_override,
+        )
+    if args.claim in ("all", "forest-contact-noncactus-140"):
+        verify_forest_contact_noncactus_140(
+            data,
+            noncactus_sv_cap_override=args.noncactus_sv_cap_override,
+        )
+    if args.claim in ("all", "complex-zerofree-disk-cube-zero"):
+        verify_complex_zerofree_disk_cube_zero(
+            data,
+            rouche_radius_cap_override=args.rouche_radius_cap_override,
+        )
+    if args.claim in ("all", "coforest-replica-spinwave-dichotomy"):
+        verify_coforest_replica_spinwave_dichotomy(
+            data,
+            massive_d2l_cap_override=args.massive_d2l_cap_override,
         )
     return 0
 

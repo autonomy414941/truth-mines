@@ -1228,5 +1228,43 @@
     "eps_seed": "1981/100000",
     "ward_tail_b2500_hi": "37/1000",
     "ward_tail_b6000_hi": "14/100000"
+  },
+  "forest_contact_noncactus_140": {
+    "lattice_L": 5,
+    "b_max": "7/5",
+    "m12_forest": 16,
+    "m123_forest": 64,
+    "m16_4cycle": 32,
+    "kap16_4cycle": 16,
+    "noncactus_42_moments": {
+      "m_single": 4,
+      "m_pair": 32,
+      "m_triple": "5120/9",
+      "kap_triple": "2816/9"
+    },
+    "noncactus_sv_neg_hi": "0.000055",
+    "noncactus_sv_der_hi": "0.001350",
+    "w8c2f_size20_residual": "0.03568"
+  },
+  "complex_zerofree_disk_cube_zero": {
+    "rho_disk": "3/4",
+    "min_mod_c0_lo": "928/1000",
+    "r_collar": "1/10",
+    "sr_xv_steps_saved": 240,
+    "z0_re": "178084758/100000000",
+    "z0_im": "271716985/100000000",
+    "rouche_delta": "1/50000",
+    "r_max": "33/10",
+    "rouche_ratio_hi": "67/100"
+  },
+  "coforest_replica_spinwave_dichotomy": {
+    "L_base": 14,
+    "lnb_coeff_peeled": "21/4",
+    "lnb_coeff_unpeeled": "5531907/4",
+    "eps_seed": "1981/100000",
+    "u1_seed_mult_lo": 26,
+    "free_su2_seed_mult_lo": 78,
+    "M_phys": "12",
+    "massive_d2l_allL14_hi": "1/100"
   }
 }
