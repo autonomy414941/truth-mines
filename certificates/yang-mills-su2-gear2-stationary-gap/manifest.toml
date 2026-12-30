@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "5199c0142a318dd16bb2915c63bfa24d025b90374272f9f2825adbb5a9328d74"
+sha256 = "5508753a3061e0b3a4d246ce74dce0025edd11988fd796b315fa88eb53379d8a"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -226,7 +226,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2dc37215d5796cc11ed9b58840eb0d5eec8636cb242f169738abf1fb527af2c3"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
 
 [[claims.checks]]
 name = "verify-pass12-joint-color-site-laplacian-and-window1b"
@@ -242,3 +242,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: JointColorSite LXIII universal m=31/200 Yukawa-Kwong refutation margin check failed"]
+
+[[claims]]
+id = "su2-gear2-shared-edge-cubic-audit-and-clover-cubic-decoupling"
+summary = "Certify PolyZ optimal shared-edge scaling q_* = a + delta*sqrt(a), exact Fraction monochromatic lower pins for Square-Root Test LXV (a0=0 > 90133/10^6, 17-mode > 73755/10^6) & non-Abelian rational SU(2) torus cubic / homogeneous degree-2 signed-quadratic / LXVIII U-weighted linear shared-edge cancellations, infinite-Z^4 B_4-orbit Yukawa-Kwong scalar ceiling refutations of LXV (m = 4/25 = 0.1600), combined LXV+LXVII+LXVIII all-c two-gradient bounds (m = 17/100 = 0.1700), idealized eps_edge = 0 joint bounds (m = 1/5 = 0.2000), and idealized eps_edge = 0 + LXVII+LXVIII all-c bounds (m = 23/100 = 0.2300) + LXVI 9-row cascade (< 0.26242453), 72-variable PolyZ 16-sign clover-fluctuation cubic decoupling identity (192 terms) + 256-site chiral clover audit, and 8-point Hybrid Directional/Isotropic Color-Triple curve M_CT^hyb(rho) (0 -> 0.27730 .. 0.6257 -> 0.08205 .. 0.6685 -> 0.06850)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "2b4512351f566b9964bda500338cd96fee2f2ce42eec477c0a61807f2b7b6ac3"
+
+[[claims.checks]]
+name = "verify-pass13-shared-edge-cubic-and-clover-decoupling"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass13-shared-edge-cubic-and-clover-decoupling"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 13] PolyZ q_*=(sqrt(a)+delta)^2", "LXV+LXVII+LXVIII all-c m=17/100 +0.008565", "72-var PolyZ clover-fluctuation cubic decoupling (192 terms)", "0.6257->0.08205"]
+
+[[claims.checks]]
+name = "reject-inflated-ideal-joint-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass13-shared-edge-cubic-and-clover-decoupling", "--ideal-joint-margin-override", "0.0080"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Idealized eps=0 joint opposite-triangle m=1/5 Yukawa-Kwong refutation margin check failed"]

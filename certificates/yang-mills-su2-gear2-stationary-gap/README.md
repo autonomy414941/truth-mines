@@ -136,3 +136,28 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      across `M_chord in [44/125, sqrt(3.14))` (`0.3520` ratio `1.004133 > 1`, `0.3600` ratio `1.012587 > 1`;
      `99.41%` of Window `1B`) and even at zero cone fee (`eps = 0`) across `M_chord in [46/125, sqrt(3.14))`
      (`0.3680` ratio `1.003684 > 1`, `0.3760` ratio `1.012365 > 1`).
+10. **`su2-gear2-shared-edge-cubic-audit-and-clover-cubic-decoupling`**:
+    - Proves over `Z` (`PolyZ`) the closed-form optimal shared-edge scaling `q_*(a, delta) = a + delta*sqrt(a)`
+      attaining `min_{q > a/2} K_edge(q; a, delta) = (sqrt(a) + delta)^2`, certifies exact `Fraction`
+      monochromatic shared-edge lower pins for `Square-Root Test LXV` (`eps_{box,*} > 90133/10^6` without
+      cubic credit; `eps_{LXV,1-col}(f=0) > 71515/10^6` and `eps_{LXV,1-col}(17-mode) > 73755/10^6` with
+      `LXV` cubic credit), and verifies in pure `Fraction` on a non-Abelian rational `SU(2)` torus
+      `L = (3, 3, 2, 2)` (`36` sites, `144` edges) shared-edge adjoint invariance of `F_{is}, W_{is}` and
+      three exact zero-sum cancellations: `LXV` odd-cubic `sum_x Z_x^cub == 0`, homogeneous degree-2
+      signed-quadratic `sum_x Z_x^quad == 0`, and `LXVIII` `U`-weighted linear shared-edge credit.
+    - Certifies via exact `B_4`-orbit `Fraction` arithmetic on `1,365` sorted orbits (`4,368` orbit-pair
+      edges) of `[-11, 11]^4 subset Z^4` that screened Yukawa-Kwong profiles refute `LXV` (`eps = 0.093, q = 3/4`)
+      at `m = 4/25 = 0.1600` (`+0.001310 >= 13/10^4`), refute the combined `LXV + LXVII + LXVIII` two-gradient
+      scalar system simultaneously across all `c in [0, 33/20]` at `m = 17/100 = 0.1700` (`+0.008565 >= 17/2000`),
+      refute even the idealized `eps_edge = 0, q = q_*` joint opposite-triangle ceiling at `m = 1/5 = 0.2000`
+      (`+0.003971 >= 39/10000`), and refute the idealized `eps_edge = 0 + LXVII + LXVIII` all-`c` ceiling at
+      `m = 23/100 = 0.2300` (`+0.014072 >= 7/500`), alongside `PolyZ` + `Fraction` verification of `LXVI`'s
+      paired-Jensen constant `gamma = 71/10`, `T_0''(D)` Polya-positive convexity, and 9-row rational cascade
+      `c_final < 26242453/10^8 < 0.263`.
+    - Proves over `Z` (`PolyZ`, `72` unconstrained variables, `192` cubic terms) the exact 16-sign
+      clover-fluctuation cubic decoupling identity `E_sigma sum_{i<j<k} det(V_{jk}, V_{ki}, V_{ij}) == 4(det w^+ - det w^-) - sum det(A, u, u) - sum det(f, u, u) + sum det(f, f, f)`
+      (zero `|A|^2 Delta`, `A*u*f`, `A*f^2`, and `u^3` terms, directly connecting `LXI` §1 and `LXVII` §2's
+      `B_x = I_x / 4`), certifies on the infinite-`Z^4` `256`-site `XXXVII_rat(d = 23)` 4-cube exact sitewise
+      `H_+ + H_- + (|u|^2 + |f|^2) == H_x^sine` (`84.43%` in `(u, f)`, `I(H_+) + I(H_-) = 1.069630 < 1.07`),
+      and certifies the 8-point Hybrid Directional/Isotropic all-`k` Color-Triple curve `M_CT^hyb(rho)`
+      (`0 -> 0.27730 .. 0.6257 -> 0.08205 .. 0.6685 -> 0.06850`).
