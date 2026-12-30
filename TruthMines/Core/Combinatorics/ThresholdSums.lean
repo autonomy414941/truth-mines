@@ -20,7 +20,7 @@ gain on its whole interval adds the lengths of those intervals.
 public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.Combinatorics.ThresholdSums
 
 open Finset
 open scoped Classical
@@ -79,4 +79,4 @@ theorem total_gain (D : ℕ) (b e : J → ℝ) (u : I → ℝ) (a c : ℝ)
     Sum.elim_inr, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, sum_sub_distrib] at hs
   linarith
 
-end TruthMines.Cobham
+end TruthMines.Core.Combinatorics.ThresholdSums

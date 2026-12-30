@@ -144,8 +144,8 @@ $q=\sum f(b_k)p_k$ tends to a nonzero limit.
    scale, while the triangle inequality bounds the right side by
    $r+n$. One witness per failure suffices since the index sets are
    finite.
-3. Restriction to a column basis costs at most a [factor $D$](RelativeRank.lean)
-   in rank. A [minimum-weight basis](RowSelection.lean) of the
+3. Restriction to a column basis costs at most a [factor $D$](../../Core/LinearAlgebra/GreedyBasis/Threshold.lean)
+   in rank. A [minimum-weight basis](../../Core/LinearAlgebra/GreedyBasis/Threshold.lean) of the
    combined rows simultaneously spans all rows up to each threshold
    using its elements up to that threshold. Comparing the counts
    at every threshold gives a saving of at least $l(w-3)n/D$

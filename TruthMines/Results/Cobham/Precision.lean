@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.Cobham.Restrictions
-public import TruthMines.Results.Cobham.RowSelection
+import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
+import TruthMines.Core.NumberTheory.Transcendence.Shared.PrecisionBounds
 
 /-!
 # A uniform bound on precision
@@ -17,6 +18,8 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
+open Core.LinearAlgebra.ThresholdBasis (rows row_selection)
+open Core.NumberTheory.Transcendence.PrecisionBounds (cancel_dimension)
 open Filter Module
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
@@ -43,24 +46,6 @@ private theorem mixed_upper {v : J → ℕ → K} (hi : LinearIndependent K (atS
       | inr i => exact hM i k
     exact (basis_upper hi hx a ht hv _ hm h).mono fun _ hn _ => hn
   · exact Eventually.of_forall fun _ h' => (h h').elim
-
-omit [Sampling] in
-theorem cancel_dimension {m d a n : ℕ} (hm : 0 < m) (hn : 0 < n) (hd : d ≤ a * (2 * m))
-    {D H w h C : ℝ} (hD : 0 ≤ D) (hH : 0 ≤ H) (hh : h ≤ H * n)
-    (hgain : m * (w * n - C * n) ≤ D * (2 * d * h + n)) :
-    w ≤ C + D * (4 * a * H + 1) := by
-  have hd' : (d : ℝ) ≤ a * (2 * (m : ℝ)) := by exact_mod_cast hd
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  have hb : 2 * d * h + n ≤ (4 * a * H + 1) * (m * (n : ℝ)) := by
-    calc
-      _ ≤ 2 * (a * (2 * (m : ℝ))) * (H * n) + m * n :=
-        add_le_add ((mul_le_mul_of_nonneg_left hh (by positivity)).trans
-          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hd' (by norm_num))
-            (by positivity))) (le_mul_of_one_le_left hn'.le hm')
-      _ = _ := by ring
-  apply le_of_mul_le_mul_right _ (show (0 : ℝ) < m * (n : ℝ) by positivity)
-  linarith only [hgain, mul_le_mul_of_nonneg_left hb hD]
 
 theorem precision_bound_of_restrictions [Nonempty I]
     {u : I → ℕ → K}

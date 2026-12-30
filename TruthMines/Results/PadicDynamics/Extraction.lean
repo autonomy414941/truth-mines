@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Projection
+import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
+import TruthMines.Core.NumberTheory.Transcendence.Shared.PrecisionBounds
 
 /-!
 # Uniform accuracy of coefficient extraction
@@ -19,6 +21,8 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Cobham Filter Real
+open Core.LinearAlgebra.ThresholdBasis (rows row_selection)
+open Core.NumberTheory.Transcendence.PrecisionBounds (cancel_dimension)
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Fintype A] [Sampling]
