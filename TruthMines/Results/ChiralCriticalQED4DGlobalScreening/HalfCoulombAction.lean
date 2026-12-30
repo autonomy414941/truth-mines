@@ -29,9 +29,10 @@ variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 /-- Positive label of the initial boundary slice. -/
 def firstHalfTime (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM : 2 ≤ M) :
     PosSliceTime (L α) M :=
-  ⟨1,by have h : (1 : ZMod (L α)).val = 1 := ZMod.val_natCast_of_lt (by omega)
-        rw [h]
-        omega⟩
+  ⟨1,by
+    let _ : Fact (1 < L α) := ⟨by omega⟩
+    rw [ZMod.val_one]
+    omega⟩
 
 /-- Positive label of the opposite boundary slice. -/
 def lastHalfTime (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM : 2 ≤ M) :
@@ -199,7 +200,6 @@ theorem halfCoulomb_maxwellAction (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM :
     rw [← Equiv.sum_comp (axialSliceTimeEquiv α M hL hM)
       (fun t ↦ transverseDifferenceEnergy α (q.1 t).val (q.1 (t+1)).val),
       Fintype.sum_sum_type,Fintype.sum_sum_type]
-    change _ = _
     simp only [q,axialSliceTimeEquiv,Equiv.ofBijective_apply,axialSliceTimeMap,Sum.elim_inl,Sum.elim_inr,
       halfSpatialDifference_pos,halfSpatialDifference_neg,halfSpatialDifference_cross,boundaryDifferenceEnergy]
   have hgrad : (∑ t, axialGradientEnergy α (q.2.1 t).val) =

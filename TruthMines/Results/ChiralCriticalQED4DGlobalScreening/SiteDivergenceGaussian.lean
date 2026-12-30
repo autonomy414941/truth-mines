@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.CoulombGaugeMeasure
-import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.GaussianModes
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.GaussianModes
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

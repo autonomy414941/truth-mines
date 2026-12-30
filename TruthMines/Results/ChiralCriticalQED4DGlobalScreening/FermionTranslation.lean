@@ -33,6 +33,7 @@ variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 def shiftComplexLinks (α : Fin 4) (U : Link4D L → ℂ) : Link4D L → ℂ :=
   fun p ↦ U (shiftSite p.1 α,p.2)
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem shiftSite_forward_iff (α μ : Fin 4) (x y : Site4D L) :
     shiftSite y α = shiftSite (shiftSite x α) μ ↔ y = shiftSite x μ := by
   rw [shiftSite_comm x α μ]
@@ -57,9 +58,11 @@ directions after the translated direction. -/
 def staggeredSuffixPhase (α : Fin 4) (x : Site4D L) : ℂ :=
   siteParity (Finset.univ.filter (α < ·)) x
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem staggeredSuffixPhase_unit (α : Fin 4) (x : Site4D L) :
     star (staggeredSuffixPhase α x) * staggeredSuffixPhase α x = 1 := by
   unfold staggeredSuffixPhase
+  change (starRingEnd ℂ) (↑(siteParity _ x) : ℂ) * _ = _
   rw [Complex.conj_ofReal]
   exact_mod_cast siteParity_sq (Finset.univ.filter (α < ·)) x
 
@@ -68,8 +71,9 @@ private theorem staggeredSuffixPhase_shift (hEven : ∀ μ, 2 ∣ L μ)
     star (staggeredSuffixPhase α x) * staggeredSuffixPhase α (shiftSite x μ) =
       if α < μ then (-1 : ℂ) else 1 := by
   unfold staggeredSuffixPhase
-  rw [Complex.conj_ofReal,siteParity_shift hEven,Finset.mem_filter]
-  simp only [Finset.mem_univ,true_and]
+  change (starRingEnd ℂ) (↑(siteParity _ x) : ℂ) * _ = _
+  rw [Complex.conj_ofReal,siteParity_shift hEven]
+  simp only [Finset.mem_filter,Finset.mem_univ,true_and]
   by_cases h : α < μ
   · rw [ite_eq_left h, ite_eq_left h]
     push_cast
@@ -98,14 +102,22 @@ theorem staggeredLinkMatrix_shift_det (hEven : ∀ μ, 2 ∣ L μ)
     change staggeredLinkMatrix m (sitePhaseLinks (staggeredSuffixPhase α) (shiftComplexLinks α U)) x y =
       staggeredLinkMatrix m U (shiftSite x α) (shiftSite y α)
     unfold staggeredLinkMatrix
-    simp only [e.injective.eq_iff, shiftSite_forward_iff, staggeredEta_shift_direction hEven]
+    have hdiag : (shiftSite x α = shiftSite y α) ↔ x = y :=
+      (noncompactShiftEquiv α).injective.eq_iff
+    simp only [hdiag,shiftSite_forward_iff, staggeredEta_shift_direction hEven]
     congr 2
-    refine Finset.sum_congr rfl fun μ _ ↦ ?_
+    refine Finset.sum_congr rfl fun (μ : Fin 4) _ ↦ ?_
     rw [staggeredPhase_shiftLinks hEven,staggeredPhase_shiftLinks hEven]
     by_cases h : α < μ
-    · simp only [h,ite_true,Complex.ofReal_neg,neg_one_mul,star_neg,ite_neg]
-      ring
-    · simp [h]
+    · simp only [h,ite_true,Complex.ofReal_neg,neg_one_mul,star_neg]
+      by_cases h₁ : y=shiftSite x μ
+      · by_cases h₂ : x=shiftSite y μ
+        · simp only [ite_eq_left h₁,ite_eq_left h₂]; ring
+        · simp only [ite_eq_left h₁,ite_eq_right h₂,sub_zero]; ring
+      · by_cases h₂ : x=shiftSite y μ
+        · simp only [ite_eq_right h₁,ite_eq_left h₂,zero_sub]; ring
+        · simp only [ite_eq_right h₁,ite_eq_right h₂,sub_self,mul_zero]
+    · simp only [h,ite_false,one_mul]
   have hd := congrArg Matrix.det h
   rw [staggeredLinkMatrix_det_phase m _ (staggeredSuffixPhase_unit α),Matrix.det_submatrix_equiv_self] at hd
   exact hd
@@ -129,11 +141,13 @@ theorem staggeredDiracMatrix_det_periodicHalfShift (hL : 1 < L 0) (m e₀ : ℝ)
 def shiftRealLinks (α : Fin 4) (A : NoncompactGaugeConfig L) : NoncompactGaugeConfig L :=
   fun p ↦ A (shiftSite p.1 α,p.2)
 
+omit [∀ μ, NeZero (L μ)] in
 theorem shiftRealLinks_harmonicAngleShift (α μ : Fin 4) (e₀ θ : ℝ)
     (A : NoncompactGaugeConfig L) :
     shiftRealLinks α A + harmonicAngleShift μ e₀ θ =
       shiftRealLinks α (A+harmonicAngleShift μ e₀ θ) := rfl
 
+omit [∀ μ, NeZero (L μ)] in
 theorem periodicLinks_shiftRealLinks (α : Fin 4) (e₀ : ℝ) (A : NoncompactGaugeConfig L) :
     periodicLinks e₀ (shiftRealLinks α A) = shiftComplexLinks α (periodicLinks e₀ A) := rfl
 
@@ -151,6 +165,7 @@ theorem staggeredFermionWeight_shift (hL : 1 < L 0) (hEven : ∀ μ, 2 ∣ L μ)
   rw [staggeredDiracMatrix_det_periodicHalfShift hL _ _ he, staggeredDiracMatrix_det_periodicHalfShift hL _ _ he,
     shiftRealLinks_harmonicAngleShift,periodicLinks_shiftRealLinks,staggeredLinkMatrix_shift_det hEven]
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem translateRealLinks_step (a : Site4D L) (A : NoncompactGaugeConfig L) (α : Fin 4) :
     translateRealLinks (shiftSite a α) A = shiftRealLinks α (translateRealLinks a A) := by
   funext p

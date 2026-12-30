@@ -110,8 +110,10 @@ def sliceDataToCoulomb (α : Fin 4) (M : ℕ) :
     funext p
     change sliceLinkField α M (r • d) p = r * sliceLinkField α M d p
     by_cases hp : p.2 = α
-    · simp only [sliceLinkField, hp, dite_true, Prod.fst_smul, Prod.snd_smul, Pi.smul_apply,
-        Submodule.coe_smul, smul_eq_mul]
+    · simp only [sliceLinkField,hp,dite_true]
+      change r * (d.2.1 (p.1 α)).val ((axisSliceEquiv α p.1).2) +
+        (r*d.2.2) * twoCutPulse α M p.1 =
+        r * ((d.2.1 (p.1 α)).val ((axisSliceEquiv α p.1).2) + d.2.2 * twoCutPulse α M p.1)
       ring
     · simp [sliceLinkField,hp]
 
@@ -125,7 +127,7 @@ theorem coulombScalar_sliceDataToCoulomb (α : Fin 4) (M : ℕ) (d : CoulombSlic
     siteSum L (twoCutPulse α M) = _
   rw [sliceLinkField_axialSum, mul_div_cancel_right₀ _ (twoCutPulse_pos_sum α M).ne']
 
-private theorem coulombAxialDeviation_meanZero (α : Fin 4) (M : ℕ)
+theorem coulombAxialDeviation_meanZero (α : Fin 4) (M : ℕ)
     (B : twoCutCoulomb (L := L) α M) (t : ZMod (L α)) :
     (fun u : TransverseSite L α ↦ B.val ((axisSliceEquiv α).symm (t,u),α) -
       coulombScalar α M B * twoCutPulse α M ((axisSliceEquiv α).symm (t,u))) ∈

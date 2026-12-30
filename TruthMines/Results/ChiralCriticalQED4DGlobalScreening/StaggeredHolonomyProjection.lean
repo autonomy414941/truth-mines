@@ -37,25 +37,28 @@ theorem crossingHolonomyLinks_nonCrossing (α : Fin 4) (M : ℕ) (U : Link4D L �
     (p : Link4D L) (hp : ¬ AxisCrossingLink α M p) :
     crossingHolonomyLinks α M U θ p = U p := by simp [crossingHolonomyLinks, hp]
 
-/-- A hop contained in the positive site half never uses a crossing
-link. -/
+/-- An actual hop between two positive sites is a strict positive link. -/
+theorem positiveNeighbor_posLink (α : Fin 4) (M : ℕ) (hL : L α = 2 * M) (hM : 2 ≤ M)
+    (x y : PosAxisSite (L := L) α M) (μ : Fin 4) (h : y.1 = shiftSite x.1 μ) :
+    AxisPosLink α M (x.1,μ) := by
+  by_cases hμ : μ=α
+  · subst μ
+    have hx := x.property
+    have hy := y.property
+    unfold AxisPosSite at hx hy
+    rw [h,positive_axis_shift_val α M hL hM x] at hy
+    simp only [AxisPosLink,ite_true]
+    omega
+  · simpa [AxisPosLink,hμ,AxisPosSite] using x.property
+
 theorem positiveNeighbor_nonCrossing (α : Fin 4) (M : ℕ) (hL : L α = 2 * M) (hM : 2 ≤ M)
     (x y : PosAxisSite (L := L) α M) (μ : Fin 4) (h : y.1 = shiftSite x.1 μ) :
-    ¬ AxisCrossingLink α M (x.1, μ) := by
-  intro hc
-  obtain ⟨hμ, hv⟩ := hc
-  change μ = α at hμ
-  change (x.1 α).val = 0 ∨ (x.1 α).val = M at hv
-  subst μ
-  have hx := x.property
-  have hy := y.property
-  unfold AxisPosSite at hx hy
-  rw [h, positive_axis_shift_val α M hL hM x] at hy
-  omega
+    ¬ AxisCrossingLink α M (x.1, μ) :=
+  axisPosLink_not_crossing α M _ (positiveNeighbor_posLink α M hL hM x y μ h)
 
-theorem staggeredPositiveBlock_congr_nonCrossing (α : Fin 4) (M : ℕ)
+theorem staggeredPositiveBlock_congr_positive (α : Fin 4) (M : ℕ)
     (hL : L α = 2 * M) (hM : 2 ≤ M) (m : ℝ) (U V : Link4D L → ℂ)
-    (hUV : ∀ p, ¬ AxisCrossingLink α M p → U p = V p) :
+    (hUV : ∀ p, AxisPosLink α M p → U p = V p) :
     staggeredPositiveBlock α M m U = staggeredPositiveBlock α M m V := by
   ext x y
   change staggeredLinkMatrix m U x.1 y.1 = staggeredLinkMatrix m V x.1 y.1
@@ -66,15 +69,22 @@ theorem staggeredPositiveBlock_congr_nonCrossing (α : Fin 4) (M : ℕ)
       if y.1 = shiftSite x.1 μ then V (x.1, μ) else 0 := by
     by_cases h : y.1 = shiftSite x.1 μ
     · simp only [ite_eq_left h]
-      exact hUV _ (positiveNeighbor_nonCrossing α M hL hM x y μ h)
+      exact hUV _ (positiveNeighbor_posLink α M hL hM x y μ h)
     · simp [h]
   have hb : (if x.1 = shiftSite y.1 μ then star (U (y.1, μ)) else 0) =
       if x.1 = shiftSite y.1 μ then star (V (y.1, μ)) else 0 := by
     by_cases h : x.1 = shiftSite y.1 μ
     · simp only [ite_eq_left h]
-      rw [hUV _ (positiveNeighbor_nonCrossing α M hL hM y x μ h)]
+      rw [hUV _ (positiveNeighbor_posLink α M hL hM y x μ h)]
     · simp [h]
   rw [hf, hb]
+
+theorem staggeredPositiveBlock_congr_nonCrossing (α : Fin 4) (M : ℕ)
+    (hL : L α = 2 * M) (hM : 2 ≤ M) (m : ℝ) (U V : Link4D L → ℂ)
+    (hUV : ∀ p, ¬ AxisCrossingLink α M p → U p = V p) :
+    staggeredPositiveBlock α M m U = staggeredPositiveBlock α M m V :=
+  staggeredPositiveBlock_congr_positive α M hL hM m U V
+    (fun p hp ↦ hUV p (axisPosLink_not_crossing α M p hp))
 
 theorem staggeredPositiveBlock_holonomy (α : Fin 4) (M : ℕ)
     (hL : L α = 2 * M) (hM : 2 ≤ M) (m : ℝ) (U : Link4D L → ℂ) (θ : ℝ) :

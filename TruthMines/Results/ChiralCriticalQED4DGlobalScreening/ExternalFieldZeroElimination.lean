@@ -46,13 +46,15 @@ theorem zeroCurvatureCount_gauge (h : NoncompactGaugeConfig L) (χ : Site4D L �
 def translateRealLinks (a : Site4D L) (h : NoncompactGaugeConfig L) : NoncompactGaugeConfig L :=
   fun p ↦ h (p.1+a,p.2)
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem shiftSite_add_site (x a : Site4D L) (μ : Fin 4) :
     shiftSite x μ + a = shiftSite (x+a) μ := by
   funext ν
   by_cases h : ν = μ
-  · subst ν; simp [shiftSite,add_assoc,add_comm (1 : ZMod (L ν)),add_left_comm]
+  · subst ν; simp [shiftSite,add_assoc,add_comm (1 : ZMod (L μ))]
   · simp [shiftSite,h]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem fieldStrength_translateRealLinks (a : Site4D L) (h : NoncompactGaugeConfig L)
     (μ ν : Fin 4) (x : Site4D L) :
     fieldStrength (translateRealLinks a h) μ ν x = fieldStrength h μ ν (x+a) := by
@@ -188,10 +190,13 @@ theorem shiftedPartition_maximum_domination (K : Fin 4 → ℕ) (hK : ∀ α, 1 
         (hCS μ) h' hhmax hhzero _ hc with hF | hzero
       · simpa [h',fieldStrength_translateRealLinks] using hF
       · exact (hz (hzero h)).elim
-    obtain ⟨c,χ,hflatEq⟩ := flat_eq_harmonic_add_gradient h hflat
+    have hflatEq := flat_eq_harmonic_add_gradient h hflat
     have hzero : Z h = Z 0 := by
-      rw [hflatEq,hZgauge]
-      simpa using hZharmonic 0 c
+      calc
+        Z h = Z (harmonicEmbedding L (harmonicMean L h) +
+            gaugeGradient (gaugePotential L h : Site4D L → ℝ)) := congrArg Z hflatEq
+        _ = Z (harmonicEmbedding L (harmonicMean L h)) := hZgauge _ _
+        _ = Z 0 := by simpa using hZharmonic 0 (harmonicMean L h)
     intro g
     rw [← hzero]
     exact hmax g

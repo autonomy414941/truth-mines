@@ -93,9 +93,9 @@ theorem wilsonCrossD_holonomy (α : Fin 4) (M : ℕ) (hL : L α = 2 * M) (hM : 2
     halfAnglePhase θ
   split_ifs <;> ring
 
-theorem wilsonPositiveBlock_congr_nonCrossing (α : Fin 4) (M : ℕ)
+theorem wilsonPositiveBlock_congr_positive (α : Fin 4) (M : ℕ)
     (hL : L α = 2 * M) (hM : 2 ≤ M) (κ : ℝ) (U V : Link4D L → ℂ)
-    (hUV : ∀ p, ¬ AxisCrossingLink α M p → U p = V p) :
+    (hUV : ∀ p, AxisPosLink α M p → U p = V p) :
     wilsonPositiveBlock α M κ U = wilsonPositiveBlock α M κ V := by
   ext p q
   change wilsonSpinMatrix (axisGamma α) κ U (p.1.1,p.2) (q.1.1,q.2) =
@@ -106,14 +106,21 @@ theorem wilsonPositiveBlock_congr_nonCrossing (α : Fin 4) (M : ℕ)
   have hf : (if q.1.1 = shiftSite p.1.1 μ then U (p.1.1, μ) * (1 + axisGamma α μ) p.2 q.2 else 0) =
       if q.1.1 = shiftSite p.1.1 μ then V (p.1.1, μ) * (1 + axisGamma α μ) p.2 q.2 else 0 := by
     by_cases h : q.1.1 = shiftSite p.1.1 μ
-    · rw [ite_eq_left h, ite_eq_left h, hUV _ (positiveNeighbor_nonCrossing α M hL hM p.1 q.1 μ h)]
+    · rw [ite_eq_left h, ite_eq_left h, hUV _ (positiveNeighbor_posLink α M hL hM p.1 q.1 μ h)]
     · simp [h]
   have hb : (if p.1.1 = shiftSite q.1.1 μ then star (U (q.1.1, μ)) * (1 - axisGamma α μ) p.2 q.2 else 0) =
       if p.1.1 = shiftSite q.1.1 μ then star (V (q.1.1, μ)) * (1 - axisGamma α μ) p.2 q.2 else 0 := by
     by_cases h : p.1.1 = shiftSite q.1.1 μ
-    · rw [ite_eq_left h, ite_eq_left h, hUV _ (positiveNeighbor_nonCrossing α M hL hM q.1 p.1 μ h)]
+    · rw [ite_eq_left h, ite_eq_left h, hUV _ (positiveNeighbor_posLink α M hL hM q.1 p.1 μ h)]
     · simp [h]
   rw [hf, hb]
+
+theorem wilsonPositiveBlock_congr_nonCrossing (α : Fin 4) (M : ℕ)
+    (hL : L α = 2 * M) (hM : 2 ≤ M) (κ : ℝ) (U V : Link4D L → ℂ)
+    (hUV : ∀ p, ¬ AxisCrossingLink α M p → U p = V p) :
+    wilsonPositiveBlock α M κ U = wilsonPositiveBlock α M κ V :=
+  wilsonPositiveBlock_congr_positive α M hL hM κ U V
+    (fun p hp ↦ hUV p (axisPosLink_not_crossing α M p hp))
 
 theorem wilsonPositiveBlock_holonomy (α : Fin 4) (M : ℕ)
     (hL : L α = 2 * M) (hM : 2 ≤ M) (κ : ℝ) (U : Link4D L → ℂ) (θ : ℝ) :

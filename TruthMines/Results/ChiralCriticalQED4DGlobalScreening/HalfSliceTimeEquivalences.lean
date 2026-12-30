@@ -71,7 +71,7 @@ private theorem negTime_val (α : Fin 4) (t : ZMod (L α)) (h : 0 < t.val) :
   exact ZMod.val_neg_of_ne_zero t
 
 theorem axialSliceTimeMap_bijective (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM : 2 ≤ M) :
-    Function.Bijective (axialSliceTimeMap α M) := by
+    Function.Bijective (axialSliceTimeMap (L := L) α M) := by
   have hvalM : (M : ZMod (L α)).val = M := ZMod.val_natCast_of_lt (by omega)
   have hneg (t : PosInternalTime (L α) M) : (-t.val).val = L α-t.val.val :=
     negTime_val α t.val (by have := t.property; omega)
@@ -86,8 +86,17 @@ theorem axialSliceTimeMap_bijective (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM
       have := x.property
       have := y.property
       omega
-    · cases y <;> have he' := congrArg ZMod.val he <;>
-        simp [axialSliceTimeMap,hvalM] at he' <;> have := x.property <;> omega
+    · cases y
+      · have he' := congrArg ZMod.val he
+        change x.val.val=(0 : ZMod (L α)).val at he'
+        rw [ZMod.val_zero] at he'
+        have hx := x.property
+        omega
+      · have he' := congrArg ZMod.val he
+        change x.val.val=(M : ZMod (L α)).val at he'
+        rw [hvalM] at he'
+        have hx := x.property
+        omega
     · have he' := congrArg ZMod.val he
       change (-x.val).val = y.val.val at he'
       rw [hneg] at he'
@@ -96,12 +105,39 @@ theorem axialSliceTimeMap_bijective (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM
       omega
     · have hxy : -x.val = -y.val := he
       exact congrArg Sum.inl (congrArg Sum.inr (Subtype.ext (neg_injective hxy)))
-    · cases y <;> have he' := congrArg ZMod.val he <;>
-        simp [axialSliceTimeMap,hvalM,hneg] at he' <;> have := x.property <;> omega
-    · cases x <;> have he' := congrArg ZMod.val he <;>
-        simp [axialSliceTimeMap,hvalM] at he' <;> have := y.property <;> omega
-    · cases x <;> have he' := congrArg ZMod.val he <;>
-        simp [axialSliceTimeMap,hvalM,hneg] at he' <;> have := y.property <;> omega
+    · cases y
+      · have he' := congrArg ZMod.val he
+        change (-x.val).val=(0 : ZMod (L α)).val at he'
+        rw [hneg,ZMod.val_zero] at he'
+        have hx := x.property
+        omega
+      · have he' := congrArg ZMod.val he
+        change (-x.val).val=(M : ZMod (L α)).val at he'
+        rw [hneg,hvalM] at he'
+        have hx := x.property
+        omega
+    · cases x
+      · have he' := congrArg ZMod.val he
+        change (0 : ZMod (L α)).val=y.val.val at he'
+        rw [ZMod.val_zero] at he'
+        have hy := y.property
+        omega
+      · have he' := congrArg ZMod.val he
+        change (M : ZMod (L α)).val=y.val.val at he'
+        rw [hvalM] at he'
+        have hy := y.property
+        omega
+    · cases x
+      · have he' := congrArg ZMod.val he
+        change (0 : ZMod (L α)).val=(-y.val).val at he'
+        rw [ZMod.val_zero,hneg] at he'
+        have hy := y.property
+        omega
+      · have he' := congrArg ZMod.val he
+        change (M : ZMod (L α)).val=(-y.val).val at he'
+        rw [hvalM,hneg] at he'
+        have hy := y.property
+        omega
     · cases x <;> cases y
       · rfl
       · have he' := congrArg ZMod.val he

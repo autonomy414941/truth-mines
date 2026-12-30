@@ -35,10 +35,11 @@ private theorem insertNth_add_harmonicCoordShift (i : Fin (n+1)) (a d : ℝ)
     (b : Fin n → ℝ) :
     i.insertNth a b + harmonicCoordShift i d = i.insertNth (a+d) b := by
   funext j
-  refine i.forall_iff_succAbove.mpr ⟨?_,?_⟩ j
+  refine Fin.succAboveCases i (α := fun j ↦
+    (i.insertNth a b : Fin (n+1) → ℝ) j+harmonicCoordShift i d j=
+      (i.insertNth (a+d) b : Fin (n+1) → ℝ) j) ?_ (fun k ↦ ?_) j
   · simp [harmonicCoordShift]
-  · intro j
-    simp [harmonicCoordShift,Fin.succAbove_ne]
+  · simp [harmonicCoordShift,Fin.succAbove_ne]
 
 private theorem integral_Ico_periodic_shift (T d : ℝ) (hT : 0 < T)
     (f : ℝ → ℝ) (hf : Function.Periodic f T) :
@@ -60,7 +61,7 @@ theorem harmonicBox_integral_single_shift (T : Fin (n+1) → ℝ)
   let μ (j : Fin (n+1)) := (volume : Measure ℝ).restrict (Ico 0 (T j))
   have (j : Fin (n+1)) : IsFiniteMeasure (μ j) := ⟨by
     rw [show μ j Set.univ = (volume : Measure ℝ) (Ico 0 (T j)) by
-      exact Measure.restrict_apply_univ]
+      exact Measure.restrict_apply_univ _]
     rw [Real.volume_Ico]
     exact ENNReal.ofReal_lt_top⟩
   rw [MeasureTheory.volume_pi,Measure.restrict_pi_pi]
@@ -85,6 +86,7 @@ theorem harmonicBox_integral_single_shift (T : Fin (n+1) → ℝ)
   filter_upwards [] with b
   have hp : Function.Periodic (fun a : ℝ ↦ f (i.insertNth a b)) (T i) := by
     intro a
+    change f (i.insertNth (a+T i) b) = f (i.insertNth a b)
     rw [← insertNth_add_harmonicCoordShift,hper]
   change (∫ a in Ico 0 (T i), f (i.insertNth a b+harmonicCoordShift i d)) =
     ∫ a in Ico 0 (T i), f (i.insertNth a b)
@@ -107,7 +109,9 @@ theorem harmonicBox_integral_shift (T : Fin (n+1) → ℝ)
       (∫ x in Set.pi Set.univ (fun i ↦ Ico (0:ℝ) (T i)), f (x+v s)) =
         ∫ x in Set.pi Set.univ (fun i ↦ Ico (0:ℝ) (T i)), f x := by
     induction s using Finset.induction_on with
-    | empty => simp [v]
+    | empty =>
+      have hv : v ∅ = 0 := by funext j; simp [v]
+      rw [hv]; simp
     | @insert i s hi ih =>
       have he : v (insert i s) = v s+harmonicCoordShift i (c i) := by
         funext j

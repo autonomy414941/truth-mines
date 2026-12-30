@@ -4,7 +4,7 @@ module
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.ExternalPartitionMaximum
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.WilsonChiralDeterminant
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.StaggeredDeterminant
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.Tactic.FunProp
@@ -40,6 +40,7 @@ def boltzmannFiniteMeasure (μ : Measure Ω) (w : Ω → ℝ) (hw : ∀ x, 0 ≤
     rw [withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ]
     exact (hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall hw)).mp hi.2⟩⟩
 
+omit [Nonempty Ω] in
 theorem boltzmannFiniteMeasure_mass (μ : Measure Ω) (w : Ω → ℝ)
     (hw : ∀ x, 0 ≤ w x) (hi : Integrable w μ) :
     ((boltzmannFiniteMeasure μ w hw hi : FiniteMeasure Ω) : Measure Ω).real Set.univ =
@@ -82,6 +83,7 @@ end Density
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
+omit [∀ μ, NeZero (L μ)] in
 /-- The frozen periodic embedding into the full, unbounded plaquette
 configuration space is continuous in the product topology. -/
 theorem continuous_torusPlaquetteConfigZ4 :
@@ -124,7 +126,7 @@ theorem freeWeight_mul_integrableOn (e₀ ξ : ℝ) (he : 0 < e₀) (hξ : 0 < �
   have hi := freeWeight_integrableOn (L := L) e₀ ξ he hξ
   have hf := continuous_freeMaxwellBoltzmannWeight (L := L) ξ
   refine (hi.mul_const C).mono' (hf.mul hW).aestronglyMeasurable (Filter.Eventually.of_forall fun A ↦ ?_)
-  rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (Real.exp_nonneg _)]
+  rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (show 0 ≤ freeMaxwellBoltzmannWeight L ξ A from Real.exp_nonneg _)]
   exact mul_le_mul_of_nonneg_left (hC A) (Real.exp_nonneg _)
 
 theorem wilsonBoltzmannWeight_integrableOn (nf : ℕ) (κ e₀ ξ : ℝ) (he : 0 < e₀) (hξ : 0 < ξ) :

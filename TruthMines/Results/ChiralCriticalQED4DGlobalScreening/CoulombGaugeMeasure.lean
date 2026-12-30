@@ -126,8 +126,10 @@ theorem coulombDivergence_lintegral (α : Fin 4) (M : ℕ) (e₀ : ℝ)
     ((continuous_maxwellAction (L := L)).comp continuous_subtype_val).neg).measurable.ennreal_ofReal.mul hBf
   have hg : Measurable g := by
     unfold g divergenceWeight
+    apply Measurable.ennreal_ofReal
     apply Continuous.measurable
-    fun_prop
+    exact Real.continuous_exp.comp ((continuous_const.mul
+      (continuous_finsetSum _ fun x _ ↦ ((continuous_apply x).comp continuous_subtype_val).pow 2)).neg)
   have he (z : CoulombDivergenceSpace L α M) :
       ENNReal.ofReal (freeMaxwellBoltzmannWeight L ξ (coulombDivergenceChart α M z)) *
         H (coulombDivergenceChart α M z) = f z.1 * g z.2 := by

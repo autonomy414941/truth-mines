@@ -94,7 +94,8 @@ def halfCoulombSliceEquiv (α : Fin 4) (M : ℕ) (hL : L α = 2*M) (hM : 2 ≤ M
     · apply Prod.ext
       · funext t
         obtain ⟨s,rfl⟩ := (axialSliceTimeEquiv α M hL hM).surjective t
-        rcases s with (s|s)|s <;> simp [halvesToSliceData,neg_add]
+        rcases s with (s|s)|s <;> simp [halvesToSliceData]
+        exact add_comm _ _
       · rfl
   map_smul' r d := by
     apply Prod.ext

@@ -2,8 +2,9 @@
 module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.Statement
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.Tight
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.Tight
+import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FunProp

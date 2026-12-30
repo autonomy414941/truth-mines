@@ -24,7 +24,7 @@ noncomputable section
 namespace TruthMines.Results.ChiralCriticalQED4DGlobalScreening
 
 open Matrix Finset
-open scoped Matrix Matrix.Norms.L2Operator
+open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
 open TruthMines.Core.MeasureTheory.GaugeTheory
 
 section MatrixBounds
@@ -38,8 +38,8 @@ theorem det_norm_le_operatorNorm_pow (A : Matrix n n ℂ) :
   let G := Aᴴ*A
   let hG : G.PosSemidef := Matrix.posSemidef_conjTranspose_mul_self A
   let ev := hG.isHermitian.eigenvalues
-  have hλ (i : n) : 0 ≤ ev i := hG.eigenvalues_nonneg i
-  have hλb (i : n) : ev i ≤ ‖A‖*‖A‖ := by
+  have hev (i : n) : 0 ≤ ev i := hG.eigenvalues_nonneg i
+  have hevb (i : n) : ev i ≤ ‖A‖*‖A‖ := by
     have h := spectrum.norm_le_norm_of_mem (hG.isHermitian.eigenvalues_mem_spectrum_real i)
     change ‖ev i‖ ≤ ‖Aᴴ*A‖ at h
     rw [Real.norm_eq_abs,abs_of_nonneg (hev i),Matrix.l2_opNorm_conjTranspose_mul_self] at h
@@ -47,12 +47,14 @@ theorem det_norm_le_operatorNorm_pow (A : Matrix n n ℂ) :
   have hsq : ‖A.det‖^2 ≤ (‖A‖ ^ Fintype.card n)^2 := by
     calc
       _ = ‖G.det‖ := by
-        simp [G,Matrix.det_mul,Matrix.det_conjTranspose,norm_mul,pow_two]
+        simp [G,Matrix.det_mul,Matrix.det_conjTranspose,pow_two]
       _ = ∏ i, ev i := by
         rw [hG.isHermitian.det_eq_prod_eigenvalues,norm_prod]
-        exact Finset.prod_congr rfl fun i _ ↦ by rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hev i)]
+        refine Finset.prod_congr rfl fun i _ ↦ ?_
+        change ‖(ev i : ℂ)‖=ev i
+        rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hev i)]
       _ ≤ ∏ _i : n, (‖A‖*‖A‖) :=
-        Finset.prod_le_prod (fun i _ ↦ hev i) (fun i _ ↦ hλb i)
+        Finset.prod_le_prod₀ (fun i _ ↦ hev i) (fun i _ ↦ hevb i)
       _ = _ := by simp [mul_pow,pow_two]
   exact (sq_le_sq₀ (norm_nonneg A.det) (pow_nonneg (norm_nonneg A) _)).mp hsq
 
@@ -61,7 +63,7 @@ identity. This uses the actual inverse and not a spectral assumption
 on a nonnormal matrix. -/
 theorem one_sub_det_norm_lower (A : Matrix n n ℂ) (hA : ‖A‖ < 1) :
     (1-‖A‖) ^ Fintype.card n ≤ ‖(1-A).det‖ := by
-  let B : Matrix n n ℂ := (1-A)⁻¹ʳ
+  let B : Matrix n n ℂ := Ring.inverse (1-A)
   have hB : ‖B‖ ≤ (1-‖A‖)⁻¹ := by
     have h := tsum_geometric_le_of_norm_lt_one A hA
     rw [geom_series_eq_inverse A hA,norm_one,sub_self,zero_add] at h
@@ -77,8 +79,9 @@ theorem one_sub_det_norm_lower (A : Matrix n n ℂ) (hA : ‖A‖ < 1) :
     exact (det_norm_le_operatorNorm_pow B).trans
       (pow_le_pow_left₀ (norm_nonneg _) hB _)
   have hd : 1 ≤ ‖(1-A).det‖ * ((1-‖A‖)^Fintype.card n)⁻¹ := by
-    rw [← hn]
-    exact mul_le_mul_of_nonneg_left hBd (norm_nonneg _)
+    calc
+      1 = ‖(1-A).det‖*‖B.det‖ := hn.symm
+      _ ≤ _ := mul_le_mul_of_nonneg_left hBd (norm_nonneg _)
   have hp : 0 < (1-‖A‖)^Fintype.card n := pow_pos (sub_pos.mpr hA) _
   rwa [← div_eq_mul_inv,le_div_iff₀ hp,one_mul] at hd
 
@@ -103,7 +106,7 @@ theorem wilsonLinkMatrix_det_norm_lower (κ : ℝ) (U : Link4D L → ℂ)
   let A := (κ : ℂ) • wilsonHopping U
   have hA : ‖A‖ ≤ 8*|κ| := by
     dsimp [A]
-    rw [norm_smul,Complex.norm_real,Real.norm_eq_abs]
+    rw [norm_smul,Real.norm_eq_abs]
     nlinarith [mul_le_mul_of_nonneg_left (wilsonHopping_norm_le U hU) (abs_nonneg κ)]
   have hAl : ‖A‖<1 := by linarith
   have h := one_sub_det_norm_lower A hAl

@@ -31,6 +31,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem continuous_wilsonLinkMatrix (κ : ℝ) :
     Continuous (wilsonLinkMatrix (L := L) κ) := by
   apply continuous_pi
@@ -38,8 +39,22 @@ theorem continuous_wilsonLinkMatrix (κ : ℝ) :
   apply continuous_pi
   intro q
   unfold wilsonLinkMatrix
-  fun_prop
+  refine continuous_const.sub (continuous_const.mul ?_)
+  apply continuous_finsetSum
+  intro μ _
+  apply Continuous.add
+  · by_cases h : q.1=shiftSite p.1 μ
+    · simp only [h,ite_true]
+      exact (continuous_apply (p.1,μ)).mul continuous_const
+    · simp only [h,ite_false]
+      exact continuous_const
+  · by_cases h : p.1=shiftSite q.1 μ
+    · simp only [h,ite_true]
+      exact (continuous_star.comp (continuous_apply (q.1,μ))).mul continuous_const
+    · simp only [h,ite_false]
+      exact continuous_const
 
+omit [∀ μ, NeZero (L μ)] in
 theorem continuous_staggeredLinkMatrix (m : ℝ) :
     Continuous (staggeredLinkMatrix (L := L) m) := by
   apply continuous_pi
@@ -47,8 +62,19 @@ theorem continuous_staggeredLinkMatrix (m : ℝ) :
   apply continuous_pi
   intro q
   unfold staggeredLinkMatrix
-  fun_prop
+  refine continuous_const.add (continuous_const.mul ?_)
+  apply continuous_finsetSum
+  intro μ _
+  apply continuous_const.mul
+  apply Continuous.sub
+  · by_cases h : q=shiftSite p μ
+    · simp only [h,ite_true]; exact continuous_apply (p,μ)
+    · simp only [h,ite_false]; exact continuous_const
+  · by_cases h : p=shiftSite q μ
+    · simp only [h,ite_true]; exact continuous_star.comp (continuous_apply (q,μ))
+    · simp only [h,ite_false]; exact continuous_const
 
+omit [∀ μ, NeZero (L μ)] in
 theorem continuous_antiperiodicLinks (e₀ : ℝ) :
     Continuous (antiperiodicLinks (L := L) e₀) := by
   apply continuous_pi
@@ -60,13 +86,17 @@ theorem continuous_wilsonFermionWeight (nf : ℕ) (κ e₀ : ℝ) :
     Continuous (wilsonFermionWeight (L := L) nf κ e₀) := by
   have hD := (continuous_wilsonLinkMatrix (L := L) κ).matrix_det
   have h := Complex.continuous_re.comp ((hD.comp (continuous_antiperiodicLinks e₀)).pow nf)
-  simpa only [Function.comp_def,wilsonFermionWeight,wilsonDiracMatrix_eq_linkMatrix] using h
+  change Continuous (fun A : NoncompactGaugeConfig L ↦ ((wilsonDiracMatrix L κ e₀ A).det^nf).re)
+  simp_rw [wilsonDiracMatrix_eq_linkMatrix]
+  exact h
 
 theorem continuous_staggeredFermionWeight (nf : ℕ) (m e₀ : ℝ) :
     Continuous (staggeredFermionWeight (L := L) nf m e₀) := by
   have hD := (continuous_staggeredLinkMatrix (L := L) m).matrix_det
   have h := Complex.continuous_re.comp ((hD.comp (continuous_antiperiodicLinks e₀)).pow nf)
-  simpa only [Function.comp_def,staggeredFermionWeight,staggeredDiracMatrix_eq_linkMatrix] using h
+  change Continuous (fun A : NoncompactGaugeConfig L ↦ ((staggeredDiracMatrix L m e₀ A).det^nf).re)
+  simp_rw [staggeredDiracMatrix_eq_linkMatrix]
+  exact h
 
 /-- Genuine compact phase space of all unit link values. -/
 def unitLinkSpace (L : Fin 4 → ℕ) : Set (Link4D L → ℂ) :=
@@ -77,8 +107,9 @@ theorem unitLinkSpace_compact (L : Fin 4 → ℕ) : IsCompact (unitLinkSpace L) 
 
 theorem unitLinkSpace_nonempty (L : Fin 4 → ℕ) : (unitLinkSpace L).Nonempty := by
   refine ⟨fun _ ↦ 1,?_⟩
-  simp [unitLinkSpace,Metric.mem_sphere]
+  simp [unitLinkSpace]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem antiperiodicLinks_mem_unitLinkSpace (e₀ : ℝ) (A : NoncompactGaugeConfig L) :
     antiperiodicLinks e₀ A ∈ unitLinkSpace L := by
   intro p _
@@ -89,6 +120,7 @@ theorem antiperiodicLinks_mem_unitLinkSpace (e₀ : ℝ) (A : NoncompactGaugeCon
   unfold antiperiodicSign
   split_ifs <;> norm_num
 
+omit [∀ μ, NeZero (L μ)] in
 /-- The genuine compact phase space provides a uniform finite bound
 for every continuous scalar function of the unit link values. -/
 theorem unitLinkSpace_continuous_bound (f : (Link4D L → ℂ) → ℝ) (hf : Continuous f) :
@@ -143,8 +175,11 @@ theorem shiftedFermionIntegral_periodic (e₀ ξ : ℝ) (W : NoncompactGaugeConf
   have hh : A + (fun p ↦ h p + (2 * Real.pi/e₀) * (k p : ℝ)) =
       fun p ↦ (A+h) p + (2 * Real.pi/e₀) * (k p : ℝ) := by
     funext p; simp only [Pi.add_apply]; ring
+  change freeMaxwellBoltzmannWeight L ξ A * W (A+fun p ↦ h p+2*Real.pi/e₀*(k p : ℝ)) =
+    freeMaxwellBoltzmannWeight L ξ A * W (A+h)
   rw [hh,hW]
 
+omit [∀ μ, NeZero (L μ)] in
 /-- Existence of an exact global maximum from continuity and genuine
 integer periodicity on the original link field. -/
 theorem exists_globalMax_of_linkPeriod

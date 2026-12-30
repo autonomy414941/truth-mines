@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.CoulombSliceProduct
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.CoulombCrossingEnergy
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.RealLinkReflectionGeometry
 import Mathlib.Tactic.Ring
 
 /-!
@@ -102,7 +103,7 @@ theorem sliceLinkField_axialEnergy (α : Fin 4) (M : ℕ) (d : CoulombSliceData 
   have h := axialCurvature_slice_square_split α t (sliceLinkField α M d)
     (sliceLinkField_spatialDivergence α M d)
   simp_rw [sum_axialSliceWeight α t] at h
-  simp_rw [← Finset.sum_subtype (Finset.univ.erase α) (p := fun μ ↦ μ ≠ α) (by simp)] at h
+  simp_rw [Finset.sum_subtype (Finset.univ.erase α) (p := fun μ ↦ μ ≠ α) (by simp)] at h
   simp_rw [axisDifference_sliceLinkField, axialGradient_sliceLinkField] at h
   rw [h]
   unfold transverseDifferenceEnergy axialGradientEnergy
@@ -142,7 +143,7 @@ theorem sliceLinkField_maxwellAction (α : Fin 4) (M : ℕ) (d : CoulombSliceDat
         transverseDifferenceEnergy α (d.1 t).val (d.1 (t+1)).val +
         axialGradientEnergy α (d.2.1 t).val) := by
   rw [maxwellAction_split_axis α]
-  simp_rw [sum_axis_slice α, ← Finset.sum_subtype (Finset.univ.erase α)
+  simp_rw [sum_axis_slice α, Finset.sum_subtype (Finset.univ.erase α)
     (p := fun μ ↦ μ ≠ α) (by simp)]
   simp_rw [fieldStrength_sliceLinkField_transverse, Finset.mul_sum]
   -- Group the normalized axial energy at one time before applying
@@ -153,6 +154,7 @@ theorem sliceLinkField_maxwellAction (α : Fin 4) (M : ℕ) (d : CoulombSliceDat
   simp_rw [Finset.mul_sum] at hAx
   simp_rw [hAx]
   rw [Finset.sum_add_distrib]
+  simp_rw [Finset.mul_sum]
   ring
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening

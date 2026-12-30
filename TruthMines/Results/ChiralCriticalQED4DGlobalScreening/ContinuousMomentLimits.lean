@@ -27,7 +27,7 @@ noncomputable section
 namespace TruthMines.Results.ChiralCriticalQED4DGlobalScreening
 
 open MeasureTheory Filter Topology
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal BoundedContinuousFunction
 
 variable {Ω : Type*} [MeasurableSpace Ω] [TopologicalSpace Ω]
   [OpensMeasurableSpace Ω] [HasOuterApproxClosed Ω]
@@ -79,6 +79,7 @@ theorem secondMoment_lintegral_limit
     (fun G hG ↦ ProbabilityMeasure.le_liminf_measure_open_of_tendsto hμ hG)
   exact hPort.trans (Filter.liminf_le_of_frequently_le' (Filter.Eventually.of_forall hC).frequently)
 
+omit [HasOuterApproxClosed Ω] in
 /-- A finite second moment yields both the required first moment
 integrability and the real second-moment bound. -/
 private theorem integrable_of_secondMoment (μ : ProbabilityMeasure Ω)
@@ -99,6 +100,7 @@ private theorem integrable_of_secondMoment (μ : ProbabilityMeasure Ω)
       (hf.pow 2).aestronglyMeasurable]
     exact ENNReal.toReal_le_of_le_ofReal (by positivity) (by simpa using hC)
 
+omit [HasOuterApproxClosed Ω] in
 /-- Explicit uniform truncation error for the original integral. -/
 theorem integral_clip_error (μ : ProbabilityMeasure Ω) (f : Ω → ℝ) (hf : Continuous f)
     (C : NNReal) (hC : (∫⁻ x, ENNReal.ofReal (f x^2) ∂(μ : Measure Ω)) ≤ (C : ℝ≥0∞))

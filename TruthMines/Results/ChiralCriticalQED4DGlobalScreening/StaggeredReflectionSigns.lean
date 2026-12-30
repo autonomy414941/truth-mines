@@ -26,11 +26,21 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
 omit [∀ μ, NeZero (L μ)] in
-theorem staggeredEta_sq (x : Site4D L) (μ : Fin 4) :
-    staggeredEta x μ * staggeredEta x μ = 1 := by
-  unfold staggeredEta
+/-- The parity of a site on any specified subset of directions. -/
+def siteParity (s : Finset (Fin 4)) (x : Site4D L) : ℝ :=
+  (-1 : ℝ) ^ (∑ ν ∈ s, (x ν).val)
+
+omit [∀ μ, NeZero (L μ)] in
+theorem siteParity_sq (s : Finset (Fin 4)) (x : Site4D L) :
+    siteParity s x * siteParity s x = 1 := by
+  unfold siteParity
   rw [← pow_add, ← two_mul, pow_mul]
   norm_num
+
+omit [∀ μ, NeZero (L μ)] in
+theorem staggeredEta_sq (x : Site4D L) (μ : Fin 4) :
+    staggeredEta x μ * staggeredEta x μ = 1 :=
+  siteParity_sq (Finset.univ.filter (· < μ)) x
 
 private theorem negOnePow_val_shift (hL : ∀ μ, 2 ∣ L μ) (α : Fin 4) (x : Site4D L) :
     (-1 : ℝ) ^ ((shiftSite x α) α).val = -(-1 : ℝ) ^ (x α).val := by
@@ -68,31 +78,45 @@ private theorem negOnePow_val_reflect (hL : ∀ μ, 2 ∣ L μ) (α : Fin 4) (x 
     _ = -((-1 : ℝ) ^ (x α).val) := by rw [← mul_assoc, hprod]; ring
 
 omit [∀ μ, NeZero (L μ)] in
-private theorem staggeredEta_update_parity (α μ : Fin 4) (x : Site4D L) (z : ZMod (L α))
+private theorem siteParity_update_parity (s : Finset (Fin 4)) (α : Fin 4)
+    (x : Site4D L) (z : ZMod (L α))
     (hz : (-1 : ℝ) ^ z.val = -(-1 : ℝ) ^ (x α).val) :
-    staggeredEta (Function.update x α z) μ =
-      if α < μ then -staggeredEta x μ else staggeredEta x μ := by
-  unfold staggeredEta
-  let s : Finset (Fin 4) := Finset.univ.filter (· < μ)
-  by_cases h : α < μ
+    siteParity s (Function.update x α z) =
+      if α ∈ s then -siteParity s x else siteParity s x := by
+  unfold siteParity
+  by_cases h : α ∈ s
   · rw [ite_eq_left h]
-    have ha : α ∈ s := by simpa [s] using h
     have hsum (y : Site4D L) :
         (∑ ν ∈ s, (y ν).val) = (∑ ν ∈ s.erase α, (y ν).val) + (y α).val :=
-      (Finset.sum_erase_add _ _ ha).symm
+      (Finset.sum_erase_add _ _ h).symm
     have heq : (∑ ν ∈ s.erase α, ((Function.update x α z) ν).val) =
         ∑ ν ∈ s.erase α, (x ν).val := by
       refine Finset.sum_congr rfl fun ν hν ↦ ?_
       simp [(Finset.mem_erase.mp hν).1]
-    change (-1 : ℝ) ^ (∑ ν ∈ s, ((Function.update x α z) ν).val) =
-      -(-1 : ℝ) ^ (∑ ν ∈ s, (x ν).val)
     rw [hsum, hsum, heq, Function.update_self, pow_add, pow_add, hz]
     ring
   · rw [ite_eq_right h]
     congr 1
     refine Finset.sum_congr rfl fun ν hν ↦ ?_
-    have hn : ν ≠ α := fun he ↦ h (he ▸ (Finset.mem_filter.mp hν).2)
+    have hn : ν ≠ α := fun he ↦ h (he ▸ hν)
     simp [hn]
+
+omit [∀ μ, NeZero (L μ)] in
+private theorem staggeredEta_update_parity (α μ : Fin 4) (x : Site4D L) (z : ZMod (L α))
+    (hz : (-1 : ℝ) ^ z.val = -(-1 : ℝ) ^ (x α).val) :
+    staggeredEta (Function.update x α z) μ =
+      if α < μ then -staggeredEta x μ else staggeredEta x μ := by
+  simpa [siteParity,staggeredEta] using
+    siteParity_update_parity (Finset.univ.filter (· < μ)) α x z hz
+
+/-- The parity update for a genuine forward coordinate shift. -/
+theorem siteParity_shift (hL : ∀ μ, 2 ∣ L μ)
+    (s : Finset (Fin 4)) (α : Fin 4) (x : Site4D L) :
+    siteParity s (shiftSite x α) =
+      if α ∈ s then -siteParity s x else siteParity s x := by
+  change siteParity s (Function.update x α (x α + 1)) = _
+  apply siteParity_update_parity
+  simpa [shiftSite] using negOnePow_val_shift hL α x
 
 /-- Forward shift in any direction, including the periodic wrap. -/
 theorem staggeredEta_shift_direction (hL : ∀ μ, 2 ∣ L μ) (α μ : Fin 4) (x : Site4D L) :

@@ -38,6 +38,7 @@ def transverseShift (α : Fin 4) (z : TransverseSite L α) (μ : TransverseDirec
 def transverseUnshift (α : Fin 4) (z : TransverseSite L α) (μ : TransverseDirection α) :
     TransverseSite L α := Function.update z μ (z μ - 1)
 
+omit [∀ μ, NeZero (L μ)] in
 theorem sliceSite_shift_transverse (α : Fin 4) (t : ZMod (L α))
     (z : TransverseSite L α) (μ : TransverseDirection α) :
     shiftSite ((axisSliceEquiv α).symm (t,z)) μ.val =
@@ -53,10 +54,14 @@ theorem sliceSite_shift_transverse (α : Fin 4) (t : ZMod (L α))
     by_cases h : j = μ
     · have h' : ν = μ.val := congrArg Subtype.val h
       subst ν
-      simp [shiftSite, transverseShift, axisSliceEquiv_transverse]
+      change Function.update ((axisSliceEquiv α).symm (t,z)) μ.val
+          (((axisSliceEquiv α).symm (t,z)) μ.val+1) μ.val =
+        Function.update z μ (z μ+1) μ
+      rw [Function.update_self,Function.update_self,axisSliceEquiv_transverse]
     · have h' : j.val ≠ μ.val := fun he ↦ h (Subtype.ext he)
       simp [shiftSite, h', transverseShift, h, axisSliceEquiv_transverse]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem sliceSite_unshift_transverse (α : Fin 4) (t : ZMod (L α))
     (z : TransverseSite L α) (μ : TransverseDirection α) :
     unshiftSite ((axisSliceEquiv α).symm (t,z)) μ.val =
@@ -72,10 +77,14 @@ theorem sliceSite_unshift_transverse (α : Fin 4) (t : ZMod (L α))
     by_cases h : j = μ
     · have h' : ν = μ.val := congrArg Subtype.val h
       subst ν
-      simp [unshiftSite, transverseUnshift, axisSliceEquiv_transverse]
+      change Function.update ((axisSliceEquiv α).symm (t,z)) μ.val
+          (((axisSliceEquiv α).symm (t,z)) μ.val-1) μ.val =
+        Function.update z μ (z μ-1) μ
+      rw [Function.update_self,Function.update_self,axisSliceEquiv_transverse]
     · have h' : j.val ≠ μ.val := fun he ↦ h (Subtype.ext he)
       simp [unshiftSite, h', transverseUnshift, h, axisSliceEquiv_transverse]
 
+omit [∀ μ, NeZero (L μ)] in
 theorem sliceSite_shift_axis (α : Fin 4) (t : ZMod (L α)) (z : TransverseSite L α) :
     shiftSite ((axisSliceEquiv α).symm (t,z)) α = (axisSliceEquiv α).symm (t+1,z) := by
   ext ν
@@ -86,6 +95,7 @@ theorem sliceSite_shift_axis (α : Fin 4) (t : ZMod (L α)) (z : TransverseSite 
       (axisSliceEquiv α).symm (t+1,z) j.val
     simp [shiftSite, j.property, axisSliceEquiv_transverse]
 
+omit [∀ μ, NeZero (L μ)] in
 private theorem sliceSite_update_axis (α : Fin 4) (s t : ZMod (L α)) (z : TransverseSite L α) :
     Function.update ((axisSliceEquiv α).symm (s,z)) α t = (axisSliceEquiv α).symm (t,z) := by
   ext ν
@@ -141,6 +151,7 @@ transverse links of a given time slice. -/
 def spatialSlice (α : Fin 4) (t : ZMod (L α)) (A : NoncompactGaugeConfig L) :
     SpatialSliceField L α := fun p ↦ A ((axisSliceEquiv α).symm (t,p.1),p.2.val)
 
+omit [∀ μ, NeZero (L μ)] in
 theorem transverseDivergence_spatialSlice (α : Fin 4) (t : ZMod (L α))
     (A : NoncompactGaugeConfig L) (z : TransverseSite L α) :
     transverseDivergence α (spatialSlice α t A) z =
@@ -148,7 +159,7 @@ theorem transverseDivergence_spatialSlice (α : Fin 4) (t : ZMod (L α))
   change (∑ μ : TransverseDirection α, (A ((axisSliceEquiv α).symm (t,z),μ.val) -
     A ((axisSliceEquiv α).symm (t,transverseUnshift α z μ), μ.val))) =
     ∑ μ ∈ Finset.univ.erase α, bwdDiff μ (fun x ↦ A (x,μ)) ((axisSliceEquiv α).symm (t,z))
-  rw [← Finset.sum_subtype (Finset.univ.erase α) (p := fun μ ↦ μ ≠ α) (by simp)]
+  rw [Finset.sum_subtype (Finset.univ.erase α) (p := fun μ ↦ μ ≠ α) (by simp)]
   refine Finset.sum_congr rfl fun μ _ ↦ ?_
   rw [← sliceSite_unshift_transverse]
   rfl

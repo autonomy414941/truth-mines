@@ -39,8 +39,8 @@ theorem sliceLinkField_eraseScalar (α : Fin 4) (M : ℕ) (d : CoulombSliceData 
       if AxisCrossingLink α M p then d.2.2 else 0 := by
   by_cases hμ : p.2 = α
   · by_cases hc : (p.1 α).val = 0 ∨ (p.1 α).val = M
-    · simp [sliceLinkField,eraseCoulombScalar,AxisCrossingLink,twoCutPulse,hμ,hc]
-    · simp [sliceLinkField,eraseCoulombScalar,AxisCrossingLink,twoCutPulse,hμ,hc]
+    · simp [sliceLinkField,eraseCoulombScalar,AxisCrossingLink,twoCutPulse,hμ]
+    · simp [sliceLinkField,eraseCoulombScalar,AxisCrossingLink,twoCutPulse,hμ]
   · simp [sliceLinkField,eraseCoulombScalar,AxisCrossingLink,hμ]
 
 /-- Relating the previous angle projection to the actual gauge field:
@@ -74,7 +74,6 @@ theorem sliceLinkField_axisMean (α : Fin 4) (M : ℕ) (hL : L α = 2 * M) (hM :
   have hn : (Fintype.card (TransverseSite L α) : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   have hN : (L α : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne (L α)
   field_simp
-  ring
 
 theorem sliceLinkField_transverseMean_erase (α : Fin 4) (M : ℕ) (d : CoulombSliceData L α)
     (μ : Fin 4) (hμ : μ ≠ α) :
@@ -109,7 +108,8 @@ theorem sliceLinkField_zeroModeDomain (α : Fin 4) (M : ℕ) (hL : L α = 2 * M)
       rw [div_lt_iff₀ hN]
       have hcancel : 2 * Real.pi / (e₀ * (L α : ℝ)) * (L α : ℝ) = 2 * (Real.pi / e₀) := by
         field_simp [he.ne', hN.ne']
-      rw [hcancel, mul_lt_mul_left two_pos]
+      rw [hcancel]
+      constructor <;> intro hh <;> linarith
     rw [hupper, div_nonneg_iff]
     exact ⟨fun ⟨h,h'⟩ ↦ ⟨by rcases h with h | h <;> linarith,h'⟩,
       fun ⟨h,h'⟩ ↦ ⟨Or.inl ⟨by linarith,hN.le⟩,h'⟩⟩
