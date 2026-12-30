@@ -2214,31 +2214,66 @@
   "cell2_hyperbolic_neck_and_rp2": {
     "rp2_cubes": [
       [
-        [0, 0, 0, 0],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
         0
       ],
       [
-        [0, 1, 0, 0],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
         1
       ],
       [
-        [0, 1, 0, 0],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
         2
       ],
       [
-        [1, 0, 0, 0],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
         2
       ],
       [
-        [1, 1, 0, 0],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
         2
       ],
       [
-        [0, 0, 0, 0],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
         3
       ],
       [
-        [1, 0, 0, 0],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
         3
       ]
     ],
@@ -2519,5 +2554,77 @@
     "attenuation_max_level": 6,
     "innovation_l2_d2_cap_k1": "135/512",
     "innovation_l2_asymptotic_limit": "22/135"
+  },
+  "cell2_past_gauge_and_balanced_renyi": {
+    "contraction_q": "17/32",
+    "smallness_threshold": "1/1024",
+    "single_pass_foil_sq_floor": "2",
+    "schedule_j_list": [
+      3,
+      8,
+      12,
+      24,
+      48,
+      96
+    ],
+    "cyclic_slice_sizes": [
+      25,
+      32,
+      48,
+      53,
+      75
+    ],
+    "root_box_side": 8,
+    "renyi_orders": [
+      1,
+      2,
+      3
+    ]
+  },
+  "cell3_curvature_corrected_gradient": {
+    "curvature_metric_lambda": "-4/3",
+    "stencil_dimensions": [
+      2,
+      3,
+      4
+    ],
+    "autocorr_longitudinal": "3/16",
+    "autocorr_transverse": "1/8",
+    "asymptotic_uncorrected_rate": "3/16",
+    "asymptotic_corrected_rate": "-5/16",
+    "asymptotic_wrong_sign_rate": "11/16",
+    "magnetic_coarse_period": 8,
+    "magnetic_profile_c": "1/16",
+    "magnetic_uncorrected_gain_floor": "17/100",
+    "magnetic_corrected_dissipation_cap": "-1/40",
+    "magnetic_wrong_sign_gain_floor": "38/100"
+  },
+  "cell3_lacunary_drift_and_ordered_peierls": {
+    "lacunary_symbol_lag1": "7/8",
+    "lacunary_symbol_lag2": "-3/4",
+    "lacunary_symbol_lag3": "-1/8",
+    "c_infty_lo": "-1373/1000",
+    "c_infty_hi": "-1371/1000",
+    "even_ancestor_heights": [
+      2,
+      4,
+      8,
+      16,
+      30
+    ],
+    "harmonic_4096_floor": "44/5",
+    "sparse_cell_sizes": [
+      8,
+      32,
+      256
+    ],
+    "restart_j_list": [
+      1,
+      3,
+      5,
+      10,
+      19,
+      55
+    ]
   }
 }

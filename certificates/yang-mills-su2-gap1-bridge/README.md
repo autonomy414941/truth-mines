@@ -817,3 +817,36 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `540 d^{12} - d^2*(2d^2+1)^3*(11d^4+5d^2+4) == 452 d^{12} - 172 d^{10} - 158 d^8 - 89 d^6 - 29 d^4 - 4 d^2 >= 0`
    strict monotone white-noise row `l_2`-attenuation `d^2 * ||S_1^k||_{row,2}^2 <= 135/512` (`k >= 1`, asymptotic limit
    `22/135`) vs row `l_1` growth `2^k`.
+81. **`su2-cell2-past-dependent-projective-gauge-sequential-inversion-and-balanced-renyi-mixture`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 2` verifying over `SU(2)(Q)` the past-dependent delayed
+   projective Cayley-quaternion frame interpolation (`parents` temporal lag `x_0 - 2m`, exterior slice `-4M`), exact
+   antipodal `[I, -I]` pole cancellation, `Z_2` link-sign gauge invariance `d(h_x(U), h_x(eta*U))^2 == 0`, and strict
+   past causal dependency `max t_used == t - 1 < t` vs undelayed future-access `t_used >= 0` (`Foil S95-A1a`), proving
+   exact slice-by-slice sequential triangular inversion `B == U` and conjugation-invariant squared displacement vs
+   single-pass output-frame inversion failure `max ||W_wrong - U||^2 > 2` (`Foil S95-A1b`), certifying the sharp SOS
+   contraction recurrence `q = 17/32` (`32*q + 11 == 28 < 32`, `2*q^2 == 289/512 < 1`, `8*q^4 == 83521/131072 < 1`,
+   `1/(1 - q*sqrt(2)) < 5`, clipped root-box cuts `<= 3*a^2` and cyclic seams `<= 2*L/B`), and certifying exact
+   partition-function-free balanced two-sided Renyi mixture normalization `sum G/Z == 1`, `H >= e^{-F}*B`, and
+   `E_nu[H^{-s}] <= e^{sF}*E_nu[B^{-s}]`, `E_nu[H^{1+s}] <= e^{-sF}*E_mu[A^{-s}]` across `s in {1, 2, 3}`.
+82. **`su2-cell3-curvature-corrected-gradient-metric-four-thirds-cancellation-and-magnetic-landau-foil`**:
+   Zero-assert rational, `Q(i)`, cyclotomic `Q[X]/(X^{16}+1)`, and `RatInterval` certificate for `Cell 3` verifying
+   across dimensions `d in {2, 3, 4}` (`9`, `27`, and `81` shifts) exact parity-class equidistribution (`4/2^d` for
+   translated `2x2` faces and `1/2^d` for signed connector-difference strips), even-lag autocorrelations `3/16 + 1/8 =
+   5/16`, and unique first-order curvature cancellation `-(4 + 3*lambda) == 0` at `lambda = -4/3` in `M_X(b) = ||b||^2 -
+   (4/3)*R_X(b)`, certifying bit-for-bit over `Q(i)` (`6x6 -> 3x3`, zero square roots via `Y^2 = m/conj(m)`) nonlinear
+   centered pullback gauge equivariance and vertical adjoint identity `<G_U f, pull_raw(U,b)> == <G_Y f_even, b>`, and
+   certifying symbolically in `Q[X]/(X^{16}+1)` on the periodic `16x16 -> 8x8` constant-flux magnetic torus (`256`
+   quantized seam/interior plaquettes `== X^1`, exact `G_Y^* b == 0` and `G_F^* ((DP_F)^* b) == 0`) that the uncorrected
+   norm suffers first-order Landau growth `gain/v > 17/100 > 0` (`Foil S95-A2a`), `lambda = -4/3` achieves strict
+   dissipation `corr/v < -1/40 < 0`, and wrong-sign `lambda = +4/3` amplifies growth `> 38/100` (`Foil S95-A2b`).
+83. **`su2-cell3-lacunary-quadratic-drift-symbol-rank-ancestor-dilution-and-restarted-peierls-exponent`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 3` verifying by exact `9`-shift path enumeration the
+   lacunary quadratic phase symbol `{1: 7/8, 2: -3/4, 3: -1/8}` (`b(lambda) = sin(lambda)*(1 - (3/2)*cos(lambda) -
+   (1/2)*cos^2(lambda))`), exact period-`4` zero drift `c_4 == 0`, and outward `RatInterval` series-plus-tail enclosure
+   `-1373/1000 < c_infty < -1371/1000 < 1 - sqrt(2) < 0` (`Foil S95-A3a`: sharp `O(1)` pathwise drift under `eta =
+   O(K^{-1/2})`), certifying ordered-rank ancestor dilution `2^{-j/2} * (16^j)^{1/8} == 1` (`sum < 4*r^{-1/8}`) vs naive
+   `r^{-1/2}` explosion `2^{3j/2}` (`Foil S95-A3b`), borderline `r^{-1/4}` harmonic divergence `H_{4096} > 44/5`, and
+   sparse-site cell-average factor-`k` underestimation (`Foil S95-A3c`, repaired by cell log-sum-exp + entropy Jensen),
+   and certifying across `48/48` dyadic `(m, R)` schedules optimal energy-restart `x = min(m, R^{1/3})` (`x^4 <= x*R`,
+   `(x*R)^3 >= (1/8)*min((R*m)^3, R^4)`) together with the smooth constant-flux mixed-scale rectangle packing cap
+   `<= min(R*m, R^{4/3})` (`Foil S95-A3d`).

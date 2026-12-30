@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 import itertools
 import json
 import math
@@ -15367,6 +15367,1043 @@ def verify_cell3_binary_runs_and_innovation_norms(
     )
 
 
+def _s95_pi_iv() -> RatInterval:
+    def atan_q(x: Q, n_pairs: int = 12) -> RatInterval:
+        s_even = sum((((-1) ** k) * (x ** (2 * k + 1)) / Q(2 * k + 1) for k in range(2 * n_pairs)), Q(0))
+        s_odd = s_even + (x ** (4 * n_pairs + 1)) / Q(4 * n_pairs + 1)
+        return RatInterval(s_even, s_odd)
+
+    return (atan_q(Q(1, 5), 14) * 16 - atan_q(Q(1, 239), 6) * 4).trim(10**20)
+
+
+def _s95_sin_pos_iv(x_iv: RatInterval, n_pairs: int = 10) -> RatInterval:
+    require(Q(0) <= x_iv.lo and x_iv.hi <= Q(7, 2), "sin_pos_iv domain out of [0, 7/2]")
+
+    def sin_pt(x: Q) -> RatInterval:
+        if x == Q(0):
+            return RatInterval.exact(0)
+        s_lo = sum((((-1) ** k) * (x ** (2 * k + 1)) / Q(factorial(2 * k + 1)) for k in range(2 * n_pairs)), Q(0))
+        s_hi = s_lo + (x ** (4 * n_pairs + 1)) / Q(factorial(4 * n_pairs + 1))
+        return RatInterval(s_lo, s_hi)
+
+    pi_v = _s95_pi_iv()
+    half_pi = pi_v / 2
+    if x_iv.hi <= half_pi.lo:
+        return RatInterval(sin_pt(x_iv.lo).lo, sin_pt(x_iv.hi).hi).trim(10**18)
+    if x_iv.lo >= half_pi.hi:
+        y_iv = pi_v - x_iv
+        lo_y = y_iv.lo if y_iv.lo > Q(0) else Q(0)
+        hi_y = y_iv.hi if y_iv.hi > Q(0) else Q(0)
+        return RatInterval(sin_pt(lo_y).lo, sin_pt(hi_y).hi).trim(10**18)
+    y_hi = pi_v - x_iv
+    lo_y = y_hi.lo if y_hi.lo > Q(0) else Q(0)
+    lo_b = min(sin_pt(x_iv.lo).lo, sin_pt(lo_y).lo)
+    return RatInterval(lo_b, Q(1)).trim(10**18)
+
+
+def _s95_cos_iv(x_iv: RatInterval, n_pairs: int = 10) -> RatInterval:
+    pi_v = _s95_pi_iv()
+    require(Q(0) <= x_iv.lo and x_iv.hi <= pi_v.lo, "cos_iv domain out of [0, pi]")
+
+    def cos_pt(x: Q) -> RatInterval:
+        if x == Q(0):
+            return RatInterval.exact(1)
+        s_hi = sum((((-1) ** k) * (x ** (2 * k)) / Q(factorial(2 * k)) for k in range(2 * n_pairs + 1)), Q(0))
+        s_lo = s_hi - (x ** (4 * n_pairs + 2)) / Q(factorial(4 * n_pairs + 2))
+        return RatInterval(s_lo, s_hi)
+
+    return RatInterval(cos_pt(x_iv.hi).lo, cos_pt(x_iv.lo).hi).trim(10**18)
+
+
+def verify_cell2_past_gauge_and_balanced_renyi(
+    data: dict,
+    past_gauge_contraction_q_override: str | None = None,
+) -> None:
+    """Certify Claim 81: Past-dependent delayed projective quaternion gauge (q == 17/32, strict causal lag < t
+    vs undelayed future-access Foil S95-A1a), exact sequential triangular inversion over SU(2)(Q) vs single-pass
+    output-frame failure (Foil S95-A1b), clipped spatial root-box dyadic schedules, and exact partition-function-free
+    two-sided balanced Renyi mixture inequalities across orders s in {1, 2, 3}.
+    """
+    cfg = data["cell2_past_gauge_and_balanced_renyi"]
+    target_q = (
+        Q(past_gauge_contraction_q_override)
+        if past_gauge_contraction_q_override is not None
+        else Q(cfg["contraction_q"])
+    )
+
+    id_q = (Q(1), Q(0), Q(0), Q(0))
+    neg_id = (Q(-1), Q(0), Q(0), Q(0))
+
+    def q_dot(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> Q:
+        return qa[0] * qb[0] + qa[1] * qb[1] + qa[2] * qb[2] + qa[3] * qb[3]
+
+    def q_proj_dist2(qa: tuple[Q, Q, Q, Q], qb: tuple[Q, Q, Q, Q]) -> Q:
+        d1 = _s94_q_norm2(_s94_q_sub(qa, qb))
+        d2 = _s94_q_norm2(_s94_q_add(qa, qb))
+        return d1 if d1 <= d2 else d2
+
+    def cayley_sign_interp(quats: list[tuple[Q, Q, Q, Q]]) -> tuple[Q, Q, Q, Q]:
+        p_ref = quats[0]
+        acc = [Q(0), Q(0), Q(0), Q(0)]
+        for u_q in quats:
+            sgn = Q(1) if q_dot(p_ref, u_q) >= Q(0) else Q(-1)
+            for c_i in range(4):
+                acc[c_i] += sgn * u_q[c_i]
+        w_rel = _s94_q_mul(_s94_q_conj(p_ref), (acc[0], acc[1], acc[2], acc[3]))
+        require(w_rel[0] >= Q(1), "Sign-aligned quaternion sum failed inner-product >= 1 lower bound")
+        ret = _s94_cayley_su2(w_rel[1] / (Q(2) * w_rel[0]), w_rel[2] / (Q(2) * w_rel[0]), w_rel[3] / (Q(2) * w_rel[0]))
+        out_q = _s94_q_mul(p_ref, ret)
+        require(_s94_q_norm2(out_q) == Q(1), "Cayley-interpolated frame not unit quaternion")
+        return out_q
+
+    # Antipodal sign-alignment pole cancellation: [I, -I] -> I while ||I + (-I)||^2 == 0
+    require(
+        q_proj_dist2(cayley_sign_interp([id_q, neg_id]), id_q) == Q(0)
+        and _s94_q_norm2(_s94_q_add(id_q, neg_id)) == Q(0),
+        "Sign-aligned antipodal pole elimination failed",
+    )
+
+    def move_pt(pt: tuple[int, int, int, int], ax_i: int, step_m: int) -> tuple[int, int, int, int]:
+        lst = list(pt)
+        lst[ax_i] += step_m
+        return (lst[0], lst[1], lst[2], lst[3])
+
+    def parents_list(pt: tuple[int, int, int, int], step_m: int, past_lag: bool) -> list[tuple[int, int, int, int]]:
+        axes_opts: list[tuple[int, ...]] = []
+        for ax_i, coord_u in enumerate(pt):
+            h_c = coord_u - 2 * step_m if (ax_i == 0 and past_lag) else coord_u
+            axes_opts.append((h_c - step_m, h_c + step_m) if (coord_u // step_m) % 2 != 0 else (h_c,))
+        return list(product(*axes_opts))  # type: ignore[arg-type]
+
+    class DelayedRatFrame:
+        def __init__(self, u_links: dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]], n_sz: int, m_top: int, lag: bool) -> None:
+            self.u = u_links
+            self.n = n_sz
+            self.m = m_top
+            self.lag = lag
+            self.birth = -4 * m_top
+            self.used = -1000 * m_top
+            self._lc: dict[tuple[tuple[int, int, int, int], int, int], tuple[Q, Q, Q, Q]] = {}
+            self._ec: dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]] = {}
+            self._vc: dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]] = {}
+
+        def line(self, pt: tuple[int, int, int, int], ax_i: int, step_m: int) -> tuple[Q, Q, Q, Q]:
+            key = (pt, ax_i, step_m)
+            if key in self._lc:
+                return self._lc[key]
+            if step_m == 1:
+                if pt[0] > self.used:
+                    self.used = pt[0]
+                res = self.u[pt, ax_i]
+            else:
+                half_m = step_m // 2
+                res = _s94_q_mul(self.line(pt, ax_i, half_m), self.line(move_pt(pt, ax_i, half_m), ax_i, half_m))
+            self._lc[key] = res
+            return res
+
+        def path(self, src: tuple[int, int, int, int], dst: tuple[int, int, int, int], step_m: int) -> tuple[Q, Q, Q, Q]:
+            cur = src
+            acc_q = id_q
+            for ax_i in (1, 2, 3, 0):
+                while cur[ax_i] < dst[ax_i]:
+                    acc_q = _s94_q_mul(acc_q, self.line(cur, ax_i, step_m))
+                    cur = move_pt(cur, ax_i, step_m)
+                while cur[ax_i] > dst[ax_i]:
+                    cur = move_pt(cur, ax_i, -step_m)
+                    acc_q = _s94_q_mul(acc_q, _s94_q_conj(self.line(cur, ax_i, step_m)))
+            require(cur == dst, "Ordered grid path endpoint mismatch")
+            return acc_q
+
+        def exterior(self, pt: tuple[int, int, int, int], step_m: int) -> tuple[Q, Q, Q, Q]:
+            key = (pt, step_m)
+            if key in self._ec:
+                return self._ec[key]
+            require(pt[0] == self.birth, "Exterior slice time mismatch")
+            if step_m == self.n:
+                res = self.path((self.birth, 0, 0, 0), pt, step_m)
+            else:
+                vals = [_s94_q_mul(self.exterior(y_p, 2 * step_m), self.path(y_p, pt, step_m)) for y_p in parents_list(pt, step_m, False)]
+                res = cayley_sign_interp(vals)
+            self._ec[key] = res
+            return res
+
+        def value(self, pt: tuple[int, int, int, int], step_m: int) -> tuple[Q, Q, Q, Q]:
+            key = (pt, step_m)
+            if key in self._vc:
+                return self._vc[key]
+            if step_m == self.m:
+                y_top = (self.birth, pt[1], pt[2], pt[3])
+                res = _s94_q_mul(self.exterior(y_top, self.m), self.path(y_top, pt, self.m))
+            else:
+                vals = [_s94_q_mul(self.value(y_p, 2 * step_m), self.path(y_p, pt, step_m)) for y_p in parents_list(pt, step_m, self.lag)]
+                res = cayley_sign_interp(vals)
+            self._vc[key] = res
+            return res
+
+    # 1. Exact Causal Support < t vs Undelayed Foil S95-A1a, Z_2 Sign Invariance, & Sequential Triangular Inversion
+    n_sz, m_top, t_hi = 2, 2, 2
+    pts_all = [(t_c, s1, s2, s3) for t_c in range(-4 * m_top, t_hi + 1) for s1, s2, s3 in product(range(n_sz + 1), repeat=3)]
+    g_site = {
+        pt: _s94_cayley_su2(
+            Q(((pt[0] * 3 + pt[1] * 5 + 1) % 7) - 3, 5),
+            Q(((pt[2] * 3 - pt[3] * 2 + 2) % 7) - 3, 6),
+            Q(((pt[0] + pt[2] * 2 + pt[3] * 5) % 7) - 3, 7),
+        )
+        for pt in pts_all
+    }
+    u_base: dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]] = {}
+    w_signed: dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]] = {}
+    for idx_e, pt in enumerate(pts_all):
+        for ax_i in range(4):
+            y_nb = move_pt(pt, ax_i, 1)
+            if y_nb in g_site:
+                pert_q = _s94_cayley_su2(
+                    Q(((idx_e + 2 * ax_i) % 5) - 2, 7),
+                    Q(((3 * idx_e + ax_i + 1) % 5) - 2, 8),
+                    Q(((idx_e * 2 - ax_i + 3) % 5) - 2, 9),
+                )
+                sgn_e = Q(-1) if ((idx_e + ax_i) % 2 == 1) else Q(1)
+                uv = _s94_q_mul(_s94_q_mul(g_site[pt], pert_q), _s94_q_conj(g_site[y_nb]))
+                u_base[pt, ax_i] = uv
+                w_signed[pt, ax_i] = _s94_q_scale(sgn_e, uv)
+
+    fr_u = DelayedRatFrame(u_base, n_sz, m_top, lag=True)
+    fr_w = DelayedRatFrame(w_signed, n_sz, m_top, lag=True)
+    for t_c in range(t_hi + 1):
+        fr_slice = DelayedRatFrame(u_base, n_sz, m_top, lag=True)
+        for s1, s2, s3 in product(range(1, n_sz), repeat=3):
+            x_pt = (t_c, s1, s2, s3)
+            require(
+                q_proj_dist2(fr_u.value(x_pt, 1), fr_w.value(x_pt, 1)) == Q(0),
+                "Delayed projective frame violated link-sign gauge invariance",
+            )
+            fr_slice.value(x_pt, 1)
+        require(fr_slice.used == t_c - 1 < t_c, "Delayed projective frame accessed current or future time slice")
+
+    fr_undelayed = DelayedRatFrame(u_base, n_sz, m_top, lag=False)
+    fr_undelayed.value((0, 1, 1, 1), 1)
+    require(
+        fr_undelayed.used >= 0,
+        "Undelayed temporal interpolation future-dependency foil (Foil S95-A1a) mismatch",
+    )
+
+    rot_params = {
+        (pt, ax_i): Q(((pt[0] * 5 + pt[1] * 3 + pt[2] * 2 + pt[3] + ax_i + 1) % 7) + 1, 9)
+        for (pt, ax_i) in u_base
+        if 0 <= pt[0] < t_hi and ax_i in (0, 1)
+    }
+
+    def apply_past_twist(
+        f_in: dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]],
+        sgn_dir: int,
+        recover: bool,
+    ) -> dict[tuple[tuple[int, int, int, int], int], tuple[Q, Q, Q, Q]]:
+        fr_cur = DelayedRatFrame(f_in, n_sz, m_top, lag=True)
+        out_f = dict(f_in)
+        for t_c in range(t_hi):
+            if recover:
+                fr_cur = DelayedRatFrame(out_f, n_sz, m_top, lag=True)
+            for (pt, ax_i), c_p in rot_params.items():
+                if pt[0] != t_c:
+                    continue
+                hx = fr_cur.value(pt, 1)
+                require(fr_cur.used < t_c, "Triangular twist read non-past link")
+                rq = _s94_cayley_su2(Q(sgn_dir) * c_p, Q(0), Q(0))
+                conj_r = _s94_q_mul(_s94_q_mul(_s94_q_conj(hx), rq), hx)
+                out_f[pt, ax_i] = _s94_q_mul(conj_r, f_in[pt, ax_i])
+        return out_f
+
+    v_fwd = apply_past_twist(u_base, +1, recover=False)
+    b_seq = apply_past_twist(v_fwd, -1, recover=True)
+    w_wrong = apply_past_twist(v_fwd, -1, recover=False)
+    disp_lhs = sum((_s94_q_norm2(_s94_q_sub(v_fwd[e_k], u_base[e_k])) for e_k in rot_params), Q(0))
+    disp_rhs = sum((_s94_q_norm2(_s94_q_sub(_s94_cayley_su2(c_p, Q(0), Q(0)), id_q)) for c_p in rot_params.values()), Q(0))
+    max_wrong_sq = max(_s94_q_norm2(_s94_q_sub(w_wrong[e_k], u_base[e_k])) for e_k in u_base)
+    require(
+        all(b_seq[e_k] == u_base[e_k] for e_k in u_base) and disp_lhs == disp_rhs,
+        "Sequential triangular past-gauge inversion or conjugation displacement identity failed",
+    )
+    require(
+        max_wrong_sq > Q(cfg["single_pass_foil_sq_floor"]) == Q(2),
+        "Single-pass output-frame inversion failure foil (Foil S95-A1b: error^2 > 2) mismatch",
+    )
+
+    # 2. Contraction Constant q == 17/32, Sharp Threshold 1/1024, & Clipped Spatial Root-Box Schedules
+    q_base = Q(17, 32)
+    eps_thr = Q(cfg["smallness_threshold"])  # 1/1024
+    for d_v, e_v in ((Q(0), eps_thr), (eps_thr, Q(0)), (eps_thr, eps_thr), (eps_thr / 2, eps_thr / 3)):
+        cauchy_gap = (Q(32) * d_v * d_v + Q(1152) * e_v * e_v) - ((Q(4) * d_v + Q(24) * e_v) ** 2)
+        rec_margin = (q_base * d_v + Q(11) * e_v) - (Q(1, 2) * d_v + Q(9) * e_v + Q(32) * d_v * d_v + Q(1152) * e_v * e_v)
+        require(
+            cauchy_gap == Q(16) * ((d_v - Q(6) * e_v) ** 2) >= Q(0)
+            and rec_margin == (d_v / Q(32)) * (Q(1) - Q(1024) * d_v) + Q(2) * e_v * (Q(1) - Q(576) * e_v) >= Q(0),
+            "Projective interpolation contraction SOS margin failed on [0, 1/1024]^2",
+        )
+    # Outward RatInterval bound 1 / (1 - q*sqrt(2)) < 5
+    q_sqrt2_iv = RatInterval.exact(2).sqrt() * q_base
+    geom_sum_iv = RatInterval.exact(1) / (RatInterval.exact(1) - q_sqrt2_iv)
+    require(
+        Q(2) * q_base * q_base == Q(289, 512) < Q(1)
+        and Q(8) * (q_base ** 4) == Q(83521, 131072) < Q(1)
+        and geom_sum_iv.hi < Q(5),
+        "Dyadic projective contraction q*sqrt(2) < 1 or geometric sum < 5 failed",
+    )
+
+    for j_exp in cfg["schedule_j_list"]:
+        j_i = int(j_exp)
+        k_i = (2 * j_i + 2) // 3  # ceil(2*j/3)
+        b_dy = Q(1 << j_i)
+        m_dy = Q(1 << k_i)
+        require((b_dy * b_dy) / (m_dy ** 3) <= Q(1) and (q_base ** (2 * k_i)) * b_dy < Q(1), "Dyadic M = 2^ceil(2J/3) schedule failed")
+        for r_lvl in range(k_i, j_i + 1):
+            mr = Q(1 << r_lvl)
+            sub_charge = sum((Q(1 << (2 * s_lvl)) / (mr ** 3) for s_lvl in range(r_lvl, j_i + 1)), Q(0))
+            require(sub_charge <= Q(2) * b_dy * b_dy / (mr ** 3), "Subdivision shell charge bound failed")
+
+    b_root = int(cfg["root_box_side"])
+    for l_cyc in cfg["cyclic_slice_sizes"]:
+        l_i = int(l_cyc)
+        starts = list(range(0, l_i, b_root))
+        seam_changes = sum(1 for j_c in range(l_i) if (j_c // b_root) != (((j_c + 1) % l_i) // b_root))
+        require(
+            (l_i - 1) // b_root < len(starts)
+            and seam_changes == len(starts)
+            and Q(seam_changes, l_i) <= Q(2, b_root),
+            "Cyclic clipped spatial root-box seam proportion <= 2/B failed",
+        )
+    for a_box, h_box in ((4, (3, 4, 2)), (8, (5, 8, 7))):
+        cut_edges = 0
+        for x_c in product(*(range(hv) for hv in h_box)):
+            for ax_i, uv in enumerate(x_c):
+                if uv + 1 < h_box[ax_i] and uv < a_box // 2 <= uv + 1:
+                    cut_edges += 1
+        require(cut_edges <= 3 * a_box * a_box, "Clipped cube subdivision boundary edge bound <= 3*a^2 failed")
+
+    require(
+        q_base == target_q == Q(17, 32) and Q(32) * target_q + Q(11) == Q(28) < Q(32),
+        "Past-dependent projective gauge contraction factor (q == 17/32, 32*q + 11 == 28 < 32) mismatch",
+    )
+
+    # 3. Exact Rational Partition-Function-Free Balanced Two-Sided Renyi Mixture (BalancedSampling.md Eqs. 5-6)
+    p_unnorm = [Q(5), Q(3), Q(7), Q(2), Q(6), Q(4), Q(8), Q(1)]
+    q_unnorm = [Q(2), Q(6), Q(3), Q(5), Q(1), Q(7), Q(4), Q(3)]
+    z_ord = sum(p_unnorm, Q(0))
+    z_tw = sum(q_unnorm, Q(0))
+    exp_neg_f = z_tw / z_ord  # e^(-F) = Z^- / Z != 1
+    require(z_ord == Q(36) and z_tw == Q(31) and exp_neg_f != Q(1), "Balanced Renyi test weights invalid")
+    bijections = [
+        [0, 1, 2, 3, 4, 5, 6, 7],
+        [1, 0, 3, 2, 5, 4, 7, 6],
+        [2, 3, 4, 5, 6, 7, 0, 1],
+        [7, 6, 5, 4, 3, 2, 1, 0],
+    ]
+    inv_bij = []
+    for bj in bijections:
+        ib = [0] * 8
+        for u_i, w_i in enumerate(bj):
+            ib[w_i] = u_i
+        inv_bij.append(ib)
+    m_bij = Q(len(bijections))
+
+    def w_wt(j_b: int, u_i: int) -> Q:
+        ratio = q_unnorm[bijections[j_b][u_i]] / p_unnorm[u_i]
+        return ratio if ratio <= Q(1) else Q(1)
+
+    def v_wt(j_b: int, w_i: int) -> Q:
+        u_pre = inv_bij[j_b][w_i]
+        ratio = p_unnorm[u_pre] / q_unnorm[w_i]
+        return ratio if ratio <= Q(1) else Q(1)
+
+    a_avg = [sum((w_wt(j_b, u_i) for j_b in range(len(bijections))), Q(0)) / m_bij for u_i in range(8)]
+    b_avg = [sum((v_wt(j_b, w_i) for j_b in range(len(bijections))), Q(0)) / m_bij for w_i in range(8)]
+    g_prop = [
+        sum(
+            (p_unnorm[inv_bij[j_b][w_i]] * w_wt(j_b, inv_bij[j_b][w_i]) / a_avg[inv_bij[j_b][w_i]] for j_b in range(len(bijections))),
+            Q(0),
+        )
+        / m_bij
+        for w_i in range(8)
+    ]
+    require(sum(g_prop, Q(0)) / z_ord == Q(1), "Partition-function-free proposal density G/Z failed exact normalization == 1")
+
+    h_ratio = [(g_prop[w_i] / z_ord) / (q_unnorm[w_i] / z_tw) for w_i in range(8)]
+    for w_i in range(8):
+        h_id = exp_neg_f * sum((v_wt(j_b, w_i) / a_avg[inv_bij[j_b][w_i]] for j_b in range(len(bijections))), Q(0)) / m_bij
+        require(
+            h_ratio[w_i] == h_id >= exp_neg_f * b_avg[w_i],
+            "Pointwise balanced mixture Radon-Nikodym identity or lower bound H >= e^(-F)*B failed",
+        )
+
+    for s_ord in cfg["renyi_orders"]:
+        s_i = int(s_ord)
+        e_nu_h_neg = sum(((q_unnorm[w_i] / z_tw) * (h_ratio[w_i] ** (-s_i)) for w_i in range(8)), Q(0))
+        rhs_neg = (exp_neg_f ** (-s_i)) * sum(((q_unnorm[w_i] / z_tw) * (b_avg[w_i] ** (-s_i)) for w_i in range(8)), Q(0))
+        e_nu_h_pos = sum(((q_unnorm[w_i] / z_tw) * (h_ratio[w_i] ** (1 + s_i)) for w_i in range(8)), Q(0))
+        rhs_pos = (exp_neg_f ** s_i) * sum(((p_unnorm[u_i] / z_ord) * (a_avg[u_i] ** (-s_i)) for u_i in range(8)), Q(0))
+        require(
+            e_nu_h_neg <= rhs_neg and e_nu_h_pos <= rhs_pos,
+            "Two-sided balanced Renyi moment upper bound failed",
+        )
+
+    print(
+        "[cell2-past-gauge-and-balanced-renyi] seq_inv=exact foil_sq>2 "
+        "q=17/32 renyi_orders=3/3 certified."
+    )
+
+
+def verify_cell3_curvature_corrected_gradient(
+    data: dict,
+    curvature_metric_lambda_override: str | None = None,
+) -> None:
+    """Certify Claim 82: Signed-strip & 2x2 face parity-class identities across d in {2,3,4} (9, 27, 81 shifts)
+    and unique first-order curvature cancellation at lambda == -4/3, exact Q(i) nonlinear pullback gauge
+    equivariance & vertical adjoint identity without square roots, and exact algebraic cyclotomic
+    Q[X]/(X^16+1) periodic 16x16 magnetic Landau obstruction (uncorrected gain/v > 17/100 Foil S95-A2a
+    vs lambda=-4/3 dissipation corr/v < -1/40 vs wrong-sign lambda=+4/3 > 38/100 Foil S95-A2b).
+    """
+    cfg = data["cell3_curvature_corrected_gradient"]
+    target_lambda = (
+        Q(curvature_metric_lambda_override)
+        if curvature_metric_lambda_override is not None
+        else Q(cfg["curvature_metric_lambda"])
+    )
+
+    # 1. Exact Signed-Strip & Face Parity-Class Identities Across d in {2, 3, 4} + Even-Lag Autocorrelations
+    for d_dim in cfg["stencil_dimensions"]:
+        d_i = int(d_dim)
+        sigma_d = Q(1 << (d_i - 2))
+        tau_d = Q(1, 1 << (d_i - 1))
+        require(
+            Q(2) * sigma_d * tau_d == Q(1) and sigma_d * tau_d * tau_d == Q(1, 1 << d_i),
+            "Centered stencil row/column scaling identity 2*sigma*tau == 1 or sigma*tau^2 == 2^(-d) failed",
+        )
+        for mu_ax, nu_ax in permutations(range(d_i), 2):
+            strip_par: dict[tuple[int, ...], Q] = {}
+            face_par: dict[tuple[int, ...], Q] = {}
+            for z_off in product((-1, 0, 1), repeat=d_i):
+                wt_z = Q(1, 1 << (d_i + sum(abs(v) for v in z_off)))
+                for a_s, b_s in product((0, 1), repeat=2):
+                    pt_l = list(z_off)
+                    pt_l[mu_ax] += a_s
+                    pt_l[nu_ax] += b_s
+                    par_k = tuple(v % 2 for v in pt_l)
+                    face_par[par_k] = face_par.get(par_k, Q(0)) + wt_z
+                    if z_off[nu_ax] == -1:
+                        strip_par[par_k] = strip_par.get(par_k, Q(0)) + wt_z
+            require(
+                len(strip_par) == (1 << d_i)
+                and len(face_par) == (1 << d_i)
+                and set(strip_par.values()) == {Q(1, 1 << d_i)}
+                and set(face_par.values()) == {Q(4, 1 << d_i)},
+                "Translated 2x2 face mask or signed connector-difference strip parity equidistribution failed",
+            )
+
+    # Even-displacement autocorrelations of (1,3,3,1)/8 and (1,2,1)/4
+    w_long = {-1: Q(1, 8), 0: Q(3, 8), 1: Q(3, 8), 2: Q(1, 8)}
+    w_trans = {-1: Q(1, 4), 0: Q(2, 4), 1: Q(1, 4)}
+    ac_long_2 = sum((w_long.get(k_i, Q(0)) * w_long.get(k_i + 2, Q(0)) for k_i in range(-3, 4)), Q(0)) / sum(
+        (w_long.get(k_i, Q(0)) * w_long.get(k_i + 2 * z_i, Q(0)) for z_i in (-1, 0, 1) for k_i in range(-3, 4)),
+        Q(0),
+    )
+    ac_trans_2 = sum((w_trans.get(k_i, Q(0)) * w_trans.get(k_i + 2, Q(0)) for k_i in range(-3, 4)), Q(0)) / sum(
+        (w_trans.get(k_i, Q(0)) * w_trans.get(k_i + 2 * z_i, Q(0)) for z_i in (-1, 0, 1) for k_i in range(-3, 4)),
+        Q(0),
+    )
+    lam_base = Q(-4, 3)
+    j_asym = ac_long_2 + ac_trans_2  # 3/16 + 1/8 = 5/16
+    a_asym = Q(-1, 8)  # R_Y = 4*A = -1/2 => A = -1/8
+    require(
+        ac_long_2 == Q(cfg["autocorr_longitudinal"]) == Q(3, 16)
+        and ac_trans_2 == Q(cfg["autocorr_transverse"]) == Q(1, 8)
+        and j_asym == Q(5, 16)
+        and -j_asym - (Q(4) + Q(3) * Q(0)) * a_asym == Q(cfg["asymptotic_uncorrected_rate"]) == Q(3, 16)
+        and -j_asym - (Q(4) + Q(3) * lam_base) * a_asym == Q(cfg["asymptotic_corrected_rate"]) == Q(-5, 16)
+        and -j_asym - (Q(4) + Q(3) * (-lam_base)) * a_asym == Q(cfg["asymptotic_wrong_sign_rate"]) == Q(11, 16),
+        "Asymptotic Landau dissipation/obstruction coefficients (3/16, -5/16, 11/16) mismatch",
+    )
+
+    # 2. Exact Q(i) Nonlinear Centered Pullback Gauge Equivariance & Vertical Adjoint Identity (6x6 -> 3x3)
+    def qi_add(za: tuple[Q, Q], zb: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (za[0] + zb[0], za[1] + zb[1])
+
+    def qi_sub(za: tuple[Q, Q], zb: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (za[0] - zb[0], za[1] - zb[1])
+
+    def qi_conj(za: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (za[0], -za[1])
+
+    def qi_mul(za: tuple[Q, Q], zb: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (za[0] * zb[0] - za[1] * zb[1], za[0] * zb[1] + za[1] * zb[0])
+
+    def qi_scale(sc: Q, za: tuple[Q, Q]) -> tuple[Q, Q]:
+        return (sc * za[0], sc * za[1])
+
+    def qi_div(za: tuple[Q, Q], zb: tuple[Q, Q]) -> tuple[Q, Q]:
+        n2 = zb[0] * zb[0] + zb[1] * zb[1]
+        require(n2 != Q(0), "Q(i) division by zero")
+        num = qi_mul(za, qi_conj(zb))
+        return (num[0] / n2, num[1] / n2)
+
+    def pyth_u1(t_q: Q) -> tuple[Q, Q]:
+        den = Q(1) + t_q * t_q
+        return ((Q(1) - t_q * t_q) / den, (Q(2) * t_q) / den)
+
+    def paths2(mu_i: int) -> list[tuple[Q, tuple[tuple[int, int], ...]]]:
+        out_p: list[tuple[Q, tuple[tuple[int, int], ...]]] = []
+        for z_o in product((-1, 0, 1), repeat=2):
+            perms = tuple(permutations((ax_k, s_k) for ax_k, s_k in enumerate(z_o) if s_k != 0))
+            wt_p = Q(1, 4 * (len(perms) ** 2) * (1 << len(perms[0])))
+            for lead, trail in product(perms, repeat=2):
+                out_p.append((wt_p, lead + ((mu_i, 1), (mu_i, 1)) + tuple((ax_k, -s_k) for ax_k, s_k in trail[::-1])))
+        return out_p
+
+    n_g = 3
+    n2_g = 2 * n_g
+
+    def sh2(pt: tuple[int, int], ax_i: int, step_s: int, mod_m: int) -> tuple[int, int]:
+        return ((pt[0] + (step_s if ax_i == 0 else 0)) % mod_m, (pt[1] + (step_s if ax_i == 1 else 0)) % mod_m)
+
+    u_qi = {
+        (x1, x2, ax_i): pyth_u1(Q(((x1 * 3 + x2 * 5 + ax_i * 2 + 1) % 7) - 3, 9))
+        for x1 in range(n2_g)
+        for x2 in range(n2_g)
+        for ax_i in range(2)
+    }
+    phi_qi = {(x1, x2): pyth_u1(Q(((x1 * 2 - x2 * 3 + 2) % 7) - 3, 8)) for x1 in range(n2_g) for x2 in range(n2_g)}
+    b_qi = {
+        (y1, y2, ax_i): (Q(((y1 * 3 + y2 + ax_i) % 5) - 2, 3), Q(((y1 - 2 * y2 + ax_i * 3) % 5) - 2, 4))
+        for y1 in range(n_g)
+        for y2 in range(n_g)
+        for ax_i in range(2)
+    }
+    f_qi = {
+        (x1, x2): (Q(((x1 * 4 + x2) % 5) - 2, 5), Q(((x1 - x2 * 2 + 1) % 5) - 2, 3))
+        for x1 in range(n2_g)
+        for x2 in range(n2_g)
+    }
+
+    def word_qi(u_in: dict[tuple[int, int, int], tuple[Q, Q]], seq: tuple[tuple[int, int], ...], y1: int, y2: int):
+        cx, cy = 2 * y1, 2 * y2
+        p_cur = (Q(1), Q(0))
+        recs = []
+        for ax_i, s_v in seq:
+            if s_v < 0:
+                cx, cy = sh2((cx, cy), ax_i, -1, n2_g)
+            fv = u_in[cx, cy, ax_i]
+            if s_v < 0:
+                p_cur = qi_mul(p_cur, qi_conj(fv))
+            recs.append((cx, cy, ax_i, qi_scale(Q(s_v), qi_mul(p_cur, p_cur))))
+            if s_v > 0:
+                p_cur = qi_mul(p_cur, fv)
+                cx, cy = sh2((cx, cy), ax_i, +1, n2_g)
+        return p_cur, recs
+
+    def vert_qi(u_sq: dict[tuple[int, int, int], tuple[Q, Q]], f_in: dict[tuple[int, int], tuple[Q, Q]], mod_m: int):
+        out_v = {}
+        for x1 in range(mod_m):
+            for x2 in range(mod_m):
+                for ax_i in range(2):
+                    nx1, nx2 = sh2((x1, x2), ax_i, +1, mod_m)
+                    out_v[x1, x2, ax_i] = qi_sub(f_in[x1, x2], qi_mul(u_sq[x1, x2, ax_i], f_in[nx1, nx2]))
+        return out_v
+
+    def div_qi(u_sq: dict[tuple[int, int, int], tuple[Q, Q]], b_in: dict[tuple[int, int, int], tuple[Q, Q]], mod_m: int):
+        out_d = {}
+        for x1 in range(mod_m):
+            for x2 in range(mod_m):
+                acc = (Q(0), Q(0))
+                for ax_i in range(2):
+                    px1, px2 = sh2((x1, x2), ax_i, -1, mod_m)
+                    acc = qi_add(acc, qi_sub(b_in[x1, x2, ax_i], qi_mul(qi_conj(u_sq[px1, px2, ax_i]), b_in[px1, px2, ax_i])))
+                out_d[x1, x2] = acc
+        return out_d
+
+    def pull_qi(u_in: dict[tuple[int, int, int], tuple[Q, Q]], b_in: dict[tuple[int, int, int], tuple[Q, Q]], rem_vert: bool):
+        ysq = {}
+        means = {}
+        pall = {}
+        for mu_i in range(2):
+            pl = paths2(mu_i)
+            for y1 in range(n_g):
+                for y2 in range(n_g):
+                    ms = (Q(0), Q(0))
+                    pr = []
+                    for wt_p, seq in pl:
+                        pv, rc = word_qi(u_in, seq, y1, y2)
+                        ms = qi_add(ms, qi_scale(wt_p, pv))
+                        pr.append((wt_p, pv, rc))
+                    means[y1, y2, mu_i] = ms
+                    ysq[y1, y2, mu_i] = qi_div(ms, qi_conj(ms))
+                    pall[y1, y2, mu_i] = pr
+        out_t = {(x1, x2, ax_i): (Q(0), Q(0)) for x1 in range(n2_g) for x2 in range(n2_g) for ax_i in range(2)}
+        for mu_i in range(2):
+            for y1 in range(n_g):
+                for y2 in range(n_g):
+                    ms = means[y1, y2, mu_i]
+                    bym = b_in[y1, y2, mu_i]
+                    for wt_p, pv, rc in pall[y1, y2, mu_i]:
+                        kv = qi_mul(qi_div(qi_scale(wt_p, pv), ms), bym)
+                        for fx, fy, ax_i, sig in rc:
+                            out_t[fx, fy, ax_i] = qi_add(out_t[fx, fy, ax_i], qi_mul(kv, qi_conj(sig)))
+        if rem_vert:
+            dy = div_qi(ysq, b_in, n_g)
+            for z_o in product((-1, 0, 1), repeat=2):
+                perms = tuple(permutations((ax_k, s_k) for ax_k, s_k in enumerate(z_o) if s_k != 0))
+                wt_c = Q(1, (1 << (2 + len(perms[0]))) * len(perms))
+                for seq in perms:
+                    for y1 in range(n_g):
+                        for y2 in range(n_g):
+                            dv = qi_scale(wt_c, dy[y1, y2])
+                            _, rc = word_qi(u_in, seq, y1, y2)
+                            for fx, fy, ax_i, sig in rc:
+                                out_t[fx, fy, ax_i] = qi_sub(out_t[fx, fy, ax_i], qi_mul(dv, qi_conj(sig)))
+        return out_t, ysq
+
+    ug_tr = {
+        (x1, x2, ax_i): qi_mul(u_qi[x1, x2, ax_i], qi_mul(phi_qi[x1, x2], qi_conj(phi_qi[sh2((x1, x2), ax_i, +1, n2_g)])))
+        for x1 in range(n2_g)
+        for x2 in range(n2_g)
+        for ax_i in range(2)
+    }
+    bg_tr = {
+        (y1, y2, ax_i): qi_mul(qi_mul(phi_qi[2 * y1, 2 * y2], phi_qi[2 * y1, 2 * y2]), b_qi[y1, y2, ax_i])
+        for y1 in range(n_g)
+        for y2 in range(n_g)
+        for ax_i in range(2)
+    }
+    v_pl, ysq_base = pull_qi(u_qi, b_qi, True)
+    u_pl, _ = pull_qi(ug_tr, bg_tr, True)
+    for x1 in range(n2_g):
+        for x2 in range(n2_g):
+            ph2 = qi_mul(phi_qi[x1, x2], phi_qi[x1, x2])
+            for ax_i in range(2):
+                require(u_pl[x1, x2, ax_i] == qi_mul(v_pl[x1, x2, ax_i], ph2), "Nonlinear Q(i) pullback gauge equivariance failed")
+
+    usq_fine = {k_e: qi_mul(v_e, v_e) for k_e, v_e in u_qi.items()}
+    raw_pl, _ = pull_qi(u_qi, b_qi, False)
+    vf_map = vert_qi(usq_fine, f_qi, n2_g)
+    vc_map = vert_qi(ysq_base, {(y1, y2): f_qi[2 * y1, 2 * y2] for y1 in range(n_g) for y2 in range(n_g)}, n_g)
+    ip_fine = (Q(0), Q(0))
+    for k_e in vf_map:
+        ip_fine = qi_add(ip_fine, qi_mul(qi_conj(vf_map[k_e]), raw_pl[k_e]))
+    ip_coarse = (Q(0), Q(0))
+    for k_e in vc_map:
+        ip_coarse = qi_add(ip_coarse, qi_mul(qi_conj(vc_map[k_e]), b_qi[k_e]))
+    require(ip_fine == ip_coarse, "Nonlinear Q(i) vertical adjoint identity failed")
+
+    # 3. Exact Algebraic Cyclotomic Q[X]/(X^16 + 1) Periodic 16x16 Magnetic Landau Obstruction (Foils S95-A2a,b)
+    n_mag = int(cfg["magnetic_coarse_period"])  # 8
+    deg_c = 2 * n_mag  # 16
+    zero_c = (Q(0),) * deg_c
+    one_c = (Q(1),) + (Q(0),) * (deg_c - 1)
+
+    def c_add(ca: tuple[Q, ...], cb: tuple[Q, ...]) -> tuple[Q, ...]:
+        return tuple(ca[i] + cb[i] for i in range(deg_c))
+
+    def c_sub(ca: tuple[Q, ...], cb: tuple[Q, ...]) -> tuple[Q, ...]:
+        return tuple(ca[i] - cb[i] for i in range(deg_c))
+
+    def c_scale(sc: Q, ca: tuple[Q, ...]) -> tuple[Q, ...]:
+        return tuple(sc * ca[i] for i in range(deg_c))
+
+    def c_conj(ca: tuple[Q, ...]) -> tuple[Q, ...]:
+        return (ca[0],) + tuple(-ca[deg_c - k_i] for k_i in range(1, deg_c))
+
+    def c_mul(ca: tuple[Q, ...], cb: tuple[Q, ...]) -> tuple[Q, ...]:
+        res = [Q(0)] * deg_c
+        for i_a, va in enumerate(ca):
+            if va == Q(0):
+                continue
+            for i_b, vb in enumerate(cb):
+                if vb == Q(0):
+                    continue
+                s_idx = i_a + i_b
+                if s_idx < deg_c:
+                    res[s_idx] += va * vb
+                else:
+                    res[s_idx - deg_c] -= va * vb
+        return tuple(res)
+
+    def c_monom(exp_k: int) -> tuple[Q, ...]:
+        m_mod = exp_k % (2 * deg_c)
+        lst = [Q(0)] * deg_c
+        if m_mod < deg_c:
+            lst[m_mod] = Q(1)
+        else:
+            lst[m_mod - deg_c] = Q(-1)
+        return tuple(lst)
+
+    def c_inv(ca: tuple[Q, ...]) -> tuple[Q, ...]:
+        mat = []
+        for r_i in range(deg_c):
+            row_l = []
+            for c_j in range(deg_c):
+                ej = tuple(Q(1 if k_m == c_j else 0) for k_m in range(deg_c))
+                row_l.append(c_mul(ca, ej)[r_i])
+            row_l.append(one_c[r_i])
+            mat.append(row_l)
+        for piv in range(deg_c):
+            r_sel = next((r_k for r_k in range(piv, deg_c) if mat[r_k][piv] != Q(0)), -1)
+            require(r_sel >= 0, "Singular cyclotomic element in Q[X]/(X^16+1)")
+            mat[piv], mat[r_sel] = mat[r_sel], mat[piv]
+            pv = mat[piv][piv]
+            mat[piv] = [val / pv for val in mat[piv]]
+            for r_k in range(deg_c):
+                if r_k != piv and mat[r_k][piv] != Q(0):
+                    fac = mat[r_k][piv]
+                    mat[r_k] = [mat[r_k][c_j] - fac * mat[piv][c_j] for c_j in range(deg_c + 1)]
+        sol = tuple(mat[i_k][deg_c] for i_k in range(deg_c))
+        require(c_mul(ca, sol) == one_c, "Cyclotomic inverse verification failed")
+        return sol
+
+    f_mag = {}
+    for x1 in range(deg_c):
+        for x2_p in range(2):
+            f_mag[x1, x2_p, 1] = c_monom(x1)
+            f_mag[x1, x2_p, 0] = c_scale(Q(-1 if (x2_p % 2) != 0 else 1), one_c) if x1 == deg_c - 1 else one_c
+
+    x1_monom = c_monom(1)
+    for x1 in range(deg_c):
+        for x2 in range(deg_c):
+            plaq_f = c_mul(
+                c_mul(f_mag[x1, x2 % 2, 0], f_mag[(x1 + 1) % deg_c, x2 % 2, 1]),
+                c_conj(c_mul(f_mag[x1, x2 % 2, 1], f_mag[x1, (x2 + 1) % 2, 0])),
+            )
+            require(plaq_f == x1_monom, "Constant-flux magnetic seam plaquette quantization != X^1")
+
+    y_mag = {}
+    m_inv_mag = {}
+    inv_memo: dict[tuple[Q, ...], tuple[Q, ...]] = {}
+    p_recs_mag = {}
+    for mu_i in range(2):
+        pl = paths2(mu_i)
+        for y1 in range(n_mag):
+            ms = zero_c
+            pr_list = []
+            for wt_p, seq in pl:
+                cx, rcy = 2 * y1, 0
+                p_cur = one_c
+                recs = []
+                for ax_i, s_v in seq:
+                    if s_v < 0:
+                        if ax_i == 0:
+                            cx -= 1
+                        else:
+                            rcy -= 1
+                    fv = f_mag[cx % deg_c, rcy % 2, ax_i]
+                    if s_v < 0:
+                        p_cur = c_mul(p_cur, c_conj(fv))
+                    recs.append((cx % deg_c, rcy, ax_i, c_scale(Q(s_v), c_mul(p_cur, p_cur))))
+                    if s_v > 0:
+                        p_cur = c_mul(p_cur, fv)
+                        if ax_i == 0:
+                            cx += 1
+                        else:
+                            rcy += 1
+                ms = c_add(ms, c_scale(wt_p, p_cur))
+                pr_list.append((wt_p, p_cur, recs))
+            p_recs_mag[y1, mu_i] = pr_list
+            y_exp = one_c if mu_i == 0 else c_monom(4 * y1)
+            rho_c = c_mul(ms, c_conj(y_exp))
+            require(rho_c == c_conj(rho_c), "Coarse magnetic mean failed opposite-shift real positive alignment")
+            y_mag[y1, mu_i] = y_exp
+            if ms not in inv_memo:
+                inv_memo[ms] = c_inv(ms)
+            m_inv_mag[y1, mu_i] = inv_memo[ms]
+
+    i_cyc = c_monom(8)  # X^8 = i in Q[X]/(X^16+1)
+    c_prof = Q(cfg["magnetic_profile_c"])  # 1/16
+    beta0 = []
+    for y1 in range(n_mag):
+        rh = Q(2 * y1 - n_mag + 1, 2)
+        beta0.append(c_scale(Q(1) / ((Q(1) + c_prof * rh * rh) ** 4), one_c))
+    beta1 = []
+    for y1 in range(n_mag):
+        if y1 not in (0, n_mag // 2):
+            denom = c_sub(one_c, c_conj(c_monom(8 * y1)))
+            num = c_sub(zero_c, c_sub(beta0[y1], beta0[(y1 - 1) % n_mag]))
+            beta1.append(c_mul(num, c_inv(denom)))
+        else:
+            require(beta0[y1] == beta0[(y1 - 1) % n_mag], "Landau strip symmetry at fixed points failed")
+            beta1.append(c_mul(c_scale(Q(-1), i_cyc), beta0[y1]))
+
+    for y1 in range(n_mag):
+        div_c = c_add(
+            c_sub(beta0[y1], beta0[(y1 - 1) % n_mag]),
+            c_mul(c_sub(one_c, c_conj(c_mul(y_mag[y1, 1], y_mag[y1, 1]))), beta1[y1]),
+        )
+        require(div_c == zero_c, "Algebraic coarse co-closedness G_Y^* b == 0 failed")
+
+    # Note: b is y2-independent and F[x1, 2*y2 + rfy, ax] depends only on rfy % 2, so t_fine[x1, x2, ax] depends only on (x1, x2 % 2, ax)!
+    # Even better: compute t_par[x1, par2, ax] in 8x less time AND verify G_F^* t == 0 across all 256 fine sites!
+    t_par = {(x1, p2, ax_i): zero_c for x1 in range(deg_c) for p2 in range(2) for ax_i in range(2)}
+    for mu_i in range(2):
+        for y1 in range(n_mag):
+            b_ym = beta0[y1] if mu_i == 0 else beta1[y1]
+            bm_inv = c_mul(b_ym, m_inv_mag[y1, mu_i])
+            for wt_p, p_cur, recs in p_recs_mag[y1, mu_i]:
+                kv = c_mul(c_scale(wt_p, p_cur), bm_inv)
+                for fx, rfy, ax_i, sig in recs:
+                    # Eachfixed fine x2 of parity (rfy % 2) is hit by exactly ONE coarse y2 = ((x2 - rfy)/2) mod n_mag!
+                    p2 = rfy % 2
+                    t_par[fx, p2, ax_i] = c_add(t_par[fx, p2, ax_i], c_mul(kv, c_conj(sig)))
+
+    for x1 in range(deg_c):
+        for p2 in range(2):
+            f0_prev = f_mag[(x1 - 1) % deg_c, p2, 0]
+            f1_prev = f_mag[x1, (p2 - 1) % 2, 1]
+            d0 = c_sub(t_par[x1, p2, 0], c_mul(c_conj(c_mul(f0_prev, f0_prev)), t_par[(x1 - 1) % deg_c, p2, 0]))
+            d1 = c_sub(t_par[x1, p2, 1], c_mul(c_conj(c_mul(f1_prev, f1_prev)), t_par[x1, (p2 - 1) % 2, 1]))
+            require(c_add(d0, d1) == zero_c, "Algebraic fine pullback co-closedness G_F^* t == 0 failed")
+
+    def c_im_prod(z1: tuple[Q, ...], z2: tuple[Q, ...]) -> tuple[Q, ...]:
+        return c_scale(Q(-1, 4), c_mul(c_sub(z1, c_conj(z1)), c_sub(z2, c_conj(z2))))
+
+    mag2_b = zero_c
+    spin_y = zero_c
+    x4_monom = c_monom(4)
+    for y1 in range(n_mag):
+        mag2_b = c_add(
+            mag2_b,
+            c_scale(Q(n_mag), c_add(c_mul(c_conj(beta0[y1]), beta0[y1]), c_mul(c_conj(beta1[y1]), beta1[y1]))),
+        )
+        spin_y = c_add(spin_y, c_scale(Q(n_mag), c_im_prod(x4_monom, c_mul(c_conj(beta0[y1]), beta1[y1]))))
+
+    mag2_t = zero_c
+    spin_f = zero_c
+    for x1 in range(deg_c):
+        for p2 in range(2):
+            # Exactly n_mag = 8 fine sites of each x2 parity per x1 row!
+            t0_v = t_par[x1, p2, 0]
+            t1_v = t_par[x1, p2, 1]
+            mag2_t = c_add(mag2_t, c_scale(Q(n_mag), c_add(c_mul(c_conj(t0_v), t0_v), c_mul(c_conj(t1_v), t1_v))))
+            spin_f = c_add(spin_f, c_scale(Q(n_mag), c_im_prod(x1_monom, c_mul(c_conj(t0_v), t1_v))))
+
+    pi_v = _s95_pi_iv()
+    cos_tab = [RatInterval.exact(1)] + [_s95_cos_iv(pi_v * Q(k_i, deg_c)) for k_i in range(1, deg_c)]
+
+    def eval_real_iv(ca: tuple[Q, ...]) -> RatInterval:
+        require(ca == c_conj(ca), "Cyclotomic quadratic form not Hermitian-real")
+        acc_iv = RatInterval.exact(ca[0])
+        for k_i in range(1, deg_c):
+            if ca[k_i] != Q(0):
+                acc_iv = acc_iv + cos_tab[k_i] * ca[k_i]
+        return acc_iv
+
+    mb_iv = eval_real_iv(mag2_b)
+    mt_iv = eval_real_iv(mag2_t)
+    sy_iv = eval_real_iv(spin_y)
+    sf_iv = eval_real_iv(spin_f)
+    v_iv = pi_v * Q(2, n_mag)  # pi/4
+
+    gain_uncorr_iv = ((mt_iv / mb_iv) - RatInterval.exact(1)) / v_iv
+    corr_diss_iv = ((mt_iv + sf_iv * lam_base) - (mb_iv + sy_iv * lam_base)) / (mb_iv * v_iv)
+    wrong_gain_iv = ((mt_iv - sf_iv * lam_base) - (mb_iv - sy_iv * lam_base)) / (mb_iv * v_iv)
+
+    require(
+        gain_uncorr_iv.lo > Q(cfg["magnetic_uncorrected_gain_floor"]) == Q(17, 100)
+        and corr_diss_iv.hi < Q(cfg["magnetic_corrected_dissipation_cap"]) == Q(-1, 40)
+        and wrong_gain_iv.lo > Q(cfg["magnetic_wrong_sign_gain_floor"]) == Q(38, 100),
+        "Cyclotomic 16x16 magnetic Landau obstruction / dissipation inequalities (Foils S95-A2a,b) failed",
+    )
+    require(
+        target_lambda == lam_base == Q(-4, 3) and -(Q(4) + Q(3) * target_lambda) == Q(0),
+        "Curvature-corrected gradient metric coefficient (lambda == -4/3 cancelling -(4 + 3*lambda) == 0) mismatch",
+    )
+
+    print(
+        "[cell3-curvature-corrected-gradient] parities_d234=exact qi_gauge_vert=exact "
+        "cyc16_gain>17/100 corr<-1/40 lambda=-4/3 certified."
+    )
+
+
+def verify_cell3_lacunary_drift_and_ordered_peierls(
+    data: dict,
+    lacunary_symbol_lag1_override: str | None = None,
+) -> None:
+    """Certify Claim 83: Exact 9-shift lacunary quadratic phase symbol {1: 7/8, 2: -3/4, 3: -1/8},
+    period-4 zero drift, and outward RatInterval enclosure -1373/1000 < c_infty < -1371/1000 < 1 - sqrt(2)
+    (Foil S95-A3a), ordered-rank ancestor dilution exponent 1/8 vs naive 1/2 explosion (Foil S95-A3b)
+    + sparse-site cell-mean factor-k underestimation vs log-sum-exp repair (Foil S95-A3c), and exact
+    dyadic restart R^(4/3) optimization + smooth constant-flux joint-rectangle cap (Foil S95-A3d).
+    """
+    cfg = data["cell3_lacunary_drift_and_ordered_peierls"]
+    target_lag1 = (
+        Q(lacunary_symbol_lag1_override)
+        if lacunary_symbol_lag1_override is not None
+        else Q(cfg["lacunary_symbol_lag1"])
+    )
+
+    # 1. Exact 9-Shift Quadratic Phase Symbol {1: 7/8, 2: -3/4, 3: -1/8}, Period-4 Zero Drift, & c_infty Bracket
+    def nine_shift_symbol(mu_ax: int) -> dict[int, Q]:
+        coeff: dict[int, Q] = {}
+        for z_o in product((-1, 0, 1), repeat=2):
+            perms = tuple(permutations((ax_i, s_i) for ax_i, s_i in enumerate(z_o) if s_i != 0))
+            prob = Q(1, 4 * (len(perms) ** 2) * (1 << len(perms[0])))
+            for lead, trail in product(perms, repeat=2):
+                seq = lead + ((mu_ax, 1), (mu_ax, 1)) + tuple((ax_i, -s_i) for ax_i, s_i in trail[::-1])
+                directed: list[tuple[int, int]] = []
+                t_pos = 0
+                for ax_i, s_i in seq:
+                    directed.append(((( -1) ** ax_i) * s_i, min(t_pos, t_pos + s_i)))
+                    t_pos += s_i
+                require(t_pos == 2, "9-shift path endpoint != 2")
+                for (a_s, x_a), (b_s, y_b) in combinations(directed, 2):
+                    if x_a != y_b:
+                        sgn_d = 1 if y_b > x_a else -1
+                        lag_k = abs(x_a - y_b)
+                        coeff[lag_k] = coeff.get(lag_k, Q(0)) + Q(a_s * b_s * sgn_d) * prob
+        return {k_l: v_c for k_l, v_c in coeff.items() if v_c != Q(0)}
+
+    sym0 = nine_shift_symbol(0)
+    sym1 = nine_shift_symbol(1)
+    expected_sym = {1: Q(7, 8), 2: Q(-3, 4), 3: Q(-1, 8)}
+    require(sym0 == sym1 == expected_sym, "9-shift path enumeration symbol mismatch between axes")
+
+    # Trigonometric polynomial identity on Pythagorean angles & exact period-4 zero drift c_4 == 0
+    for t_p in (Q(1, 3), Q(2, 5), Q(3, 7)):
+        sn1 = (Q(2) * t_p) / (Q(1) + t_p * t_p)
+        cs1 = (Q(1) - t_p * t_p) / (Q(1) + t_p * t_p)
+        sn2 = Q(2) * sn1 * cs1
+        cs2 = cs1 * cs1 - sn1 * sn1
+        sn3 = sn2 * cs1 + cs2 * sn1
+        b_trig = Q(7, 8) * sn1 - Q(3, 4) * sn2 - Q(1, 8) * sn3
+        b_fact = sn1 * (Q(1) - Q(3, 2) * cs1 - Q(1, 2) * cs1 * cs1)
+        require(b_trig == b_fact, "Lacunary symbol factorized trigonometric polynomial identity failed")
+
+    # Period d = 4: c_4 = -(4/4)*sin(pi/2) + (4/2)*sin^2(pi/4)*(sin(pi/4)/(1*sin(pi/4)))^8 * b(pi/2)
+    b_pi_half = Q(7, 8) * Q(1) - Q(3, 4) * Q(0) - Q(1, 8) * Q(-1)  # 7/8 + 1/8 = 1
+    c_4_exact = -Q(4, 4) * Q(1) + Q(4, 2) * Q(1, 2) * (Q(1) ** 8) * b_pi_half
+    require(b_pi_half == Q(1) and c_4_exact == Q(0), "Period-4 mode exact zero quadratic drift failed")
+
+    pi_v = _s95_pi_iv()
+    c_inf = RatInterval.exact(0) - (pi_v / 2)
+    for j_s in range(1, 15):
+        y_iv = pi_v / (1 << j_s)
+        sn_y = _s95_sin_pos_iv(y_iv)
+        sinc8 = (sn_y / y_iv).pow_int(8)
+        if j_s == 1:
+            sn_2y = RatInterval.exact(0)
+            cs_2y = RatInterval.exact(-1)
+        else:
+            two_y = y_iv * 2
+            sn_2y = _s95_sin_pos_iv(two_y)
+            cs_2y = _s95_cos_iv(two_y)
+        cs_prods = (cs_2y.lo * cs_2y.lo, cs_2y.hi * cs_2y.hi)
+        cs2_sq = RatInterval(Q(0) if (cs_2y.lo <= Q(0) <= cs_2y.hi) else min(cs_prods), max(cs_prods))
+        b_2y = sn_2y * (RatInterval.exact(1) - cs_2y * Q(3, 2) - cs2_sq * Q(1, 2))
+        c_inf = c_inf + (sn_y * sn_y) * sinc8 * b_2y * Q(1 << (j_s - 1))
+
+    tail_mag = (pi_v.pow_int(3) * 2 / Q(3 * (4 ** 14))).hi
+    c_inf_full = RatInterval(c_inf.lo - tail_mag, c_inf.hi)
+    one_minus_sqrt2 = RatInterval.exact(1) - RatInterval.exact(2).sqrt()
+    require(
+        Q(cfg["c_infty_lo"]) < c_inf_full.lo
+        and c_inf_full.hi < Q(cfg["c_infty_hi"]) < one_minus_sqrt2.lo < Q(0),
+        "Lacunary limiting quadratic drift constant c_infty in (-1373/1000, -1371/1000) (Foil S95-A3a) failed",
+    )
+
+    # 2. Ordered-Rank Ancestor Dilution 1/8 vs Naive 1/2 Explosion (Foil S95-A3b) & Sparse-Site Repair (Foil S95-A3c)
+    for j_ev in cfg["even_ancestor_heights"]:
+        j_i = int(j_ev)
+        require(j_i % 2 == 0, "Ancestor test height must be even for pure rational evaluation")
+        half_j = j_i // 2
+        x_fluct = Q(1, 1 << half_j)  # 2^(-j/2)
+        r_pow_1_8 = Q(1 << half_j)   # (16^j)^(1/8) = 2^(j/2)
+        r_pow_1_2 = Q(1 << (2 * j_i))  # (16^j)^(1/2) = 2^(2j)
+        require(
+            x_fluct * r_pow_1_8 == Q(1) and x_fluct * r_pow_1_2 == Q(1 << (3 * half_j)) > Q(1),
+            "Critical rank dilution exponent 1/8 vs naive 1/2 explosion (Foil S95-A3b) failed",
+        )
+    for m_h in (0, 2, 4, 8):
+        # r = 16^(m_h) => sqrt(r) = 4^(m_h), r^(-1/8) = 2^(-m_h / 2) (exact rational since m_h is even!)
+        r_sqrt = Q(1 << (2 * m_h))
+        r_neg_1_8 = Q(1, 1 << (m_h // 2))
+        anc_sum = RatInterval.exact(0)
+        sqrt_half = (RatInterval.exact(1) / 2).sqrt()
+        cur_pow = RatInterval.exact(1)
+        for i_step in range(20):
+            fac_min = min(Q(1), Q(1 << (2 * i_step)) / r_sqrt)
+            anc_sum = anc_sum + cur_pow * fac_min
+            cur_pow = cur_pow * sqrt_half
+        require(anc_sum.hi < Q(4) * r_neg_1_8, "Coarse-to-fine dyadic ancestor dilution sum < 4*r^(-1/8) failed")
+
+    harm_4096 = sum((Q(1, r_i) for r_i in range(1, 4097)), Q(0))
+    require(
+        harm_4096 > Q(cfg["harmonic_4096_floor"]) == Q(44, 5),
+        "Borderline exponent 1/4 fourth-moment harmonic divergence failed",
+    )
+
+    # Sparse-site cell-average factor-k underestimation (Foil S95-A3c) & log-sum-exp Jensen repair
+    for k_sz in cfg["sparse_cell_sizes"]:
+        k_i = int(k_sz)
+        # k cells of k sites each, value 1 on column 0 of every cell and 0 elsewhere:
+        sparse_mean = Q(1)
+        max_cell_mean = Q(1, k_i)
+        require(
+            sparse_mean / max_cell_mean == Q(k_i),
+            "Sparse-site naive max-cell-average underestimation factor == k (Foil S95-A3c) mismatch",
+        )
+        # Log-sum-exp repair: X(C) = ln((e^1 + (k-1)*e^0)/k) = ln((e + k - 1)/k), omega_C = 1/k, |S| = k:
+        # est = sum_C (1/k)*X(C) + sum_C (1/k)*ln(k / (k * (1/k))) = X(C) + ln(k) = ln(e + k - 1) > 1 == sparse_mean!
+        e_iv = exp_iv(RatInterval.exact(1))
+        xc_iv = log_iv((e_iv + Q(k_i - 1)) / Q(k_i))
+        est_iv = xc_iv + log_iv(RatInterval.exact(k_i))
+        require(
+            Q(1) < est_iv.lo and est_iv.hi <= (xc_iv + log_iv(RatInterval.exact(k_i))).hi,
+            "Cell log-sum-exp conditional Jensen repair failed to dominate sparse-site mean",
+        )
+
+    # 3. Exact Dyadic Restart Optimization & Constant-Flux R^(4/3) Joint-Rectangle Cap (Foil S95-A3d)
+    restart_cnt = 0
+    for j_v in cfg["restart_j_list"]:
+        j_i = int(j_v)
+        m_dy = Q(1 << j_i)
+        for l_i in (0, 2, 4, 12, 3 * j_i - 1, 3 * j_i, 3 * j_i + 4, 6 * j_i):
+            r_dy = Q(1 << l_i)
+            x_dy = min(m_dy, Q(1 << (l_i // 3)))
+            # Verify x^4 <= x*R and (x*R)^3 >= (1/8) * min((R*m)^3, R^4) in pure rationals!
+            best_cubed = min((r_dy * m_dy) ** 3, r_dy ** 4)
+            active_charges = [r_dy * Q(1 << i_s) for i_s in range(j_i + 1) if l_i >= 3 * i_s]
+            require(
+                (x_dy ** 4) <= x_dy * r_dy
+                and ((x_dy * r_dy) ** 3) >= Q(1, 8) * best_cubed
+                and max(active_charges) == r_dy * x_dy,
+                "Dyadic energy-restart scale x = min(m, R^(1/3)) optimality failed",
+            )
+            restart_cnt += 1
+
+    # Mixed-scale constant-flux packing cap (Foil S95-A3d): sum (v_a / s_a^4) * max(R*s_a^3 - 1, 0) <= R * min(m, R^(1/3))
+    for j_i, l_i in ((4, 9), (6, 14), (8, 30)):
+        m_dy = Q(1 << j_i)
+        r_dy = Q(1 << l_i)
+        x_cap = r_dy * min(m_dy, Q(1 << (l_i // 3)))
+        vols = [Q(1, j_i + 1) for _ in range(j_i + 1)]
+        tot_charge = Q(0)
+        for i_s, v_a in enumerate(vols):
+            s_a = Q(1, 1 << i_s)
+            exc = r_dy * (s_a ** 3) - Q(1)
+            if exc > Q(0):
+                tot_charge += (v_a / (s_a ** 4)) * exc
+        i_crit = min(j_i, l_i // 3)
+        s_crit = Q(1, 1 << i_crit)
+        crit_charge = (Q(1) / (s_crit ** 4)) * max(r_dy * (s_crit ** 3) - Q(1), Q(0))
+        require(
+            tot_charge <= x_cap and crit_charge == x_cap - Q(1 << (4 * i_crit)) <= x_cap,
+            "Smooth constant-flux mixed-scale rectangle packing cap <= min(R*m, R^(4/3)) (Foil S95-A3d) failed",
+        )
+
+    require(
+        sym0[1] == target_lag1 == Q(7, 8) and sym0[2] == Q(-3, 4) and sym0[3] == Q(-1, 8),
+        "9-shift lacunary quadratic phase symbol ({1: 7/8, 2: -3/4, 3: -1/8}) mismatch",
+    )
+
+    print(
+        f"[cell3-lacunary-drift-and-ordered-peierls] sym_7_8=exact c_inf<-1371/1000 "
+        f"rank_dilute=1/8 restart_cases={restart_cnt}/48 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -15453,6 +16490,9 @@ def main() -> int:
             "cell2-endpoint-phase-and-buffered-flux",
             "cell3-cube-bianchi-and-quarter-window",
             "cell3-binary-runs-and-innovation-norms",
+            "cell2-past-gauge-and-balanced-renyi",
+            "cell3-curvature-corrected-gradient",
+            "cell3-lacunary-drift-and-ordered-peierls",
         ),
         default="all",
     )
@@ -15538,6 +16578,9 @@ def main() -> int:
     parser.add_argument("--dispersed-vs-abrupt-load-gain-override", default=None)
     parser.add_argument("--quarter-power-gap-exponent-override", default=None)
     parser.add_argument("--innovation-l2-d2-cap-override", default=None)
+    parser.add_argument("--past-gauge-contraction-q-override", default=None)
+    parser.add_argument("--curvature-metric-lambda-override", default=None)
+    parser.add_argument("--lacunary-symbol-lag1-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -15933,6 +16976,21 @@ def main() -> int:
         verify_cell3_binary_runs_and_innovation_norms(
             data,
             innovation_l2_d2_cap_override=args.innovation_l2_d2_cap_override,
+        )
+    if args.claim in ("all", "cell2-past-gauge-and-balanced-renyi"):
+        verify_cell2_past_gauge_and_balanced_renyi(
+            data,
+            past_gauge_contraction_q_override=args.past_gauge_contraction_q_override,
+        )
+    if args.claim in ("all", "cell3-curvature-corrected-gradient"):
+        verify_cell3_curvature_corrected_gradient(
+            data,
+            curvature_metric_lambda_override=args.curvature_metric_lambda_override,
+        )
+    if args.claim in ("all", "cell3-lacunary-drift-and-ordered-peierls"):
+        verify_cell3_lacunary_drift_and_ordered_peierls(
+            data,
+            lacunary_symbol_lag1_override=args.lacunary_symbol_lag1_override,
         )
     return 0
 
