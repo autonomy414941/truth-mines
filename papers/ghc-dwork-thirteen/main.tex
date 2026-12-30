@@ -1,0 +1,779 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Surface supports on the degree-thirteen Dwork pencil},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Surface supports in degree thirteen}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\fracp}[1]{\{#1\}}
+\newcommand{\satspan}{\operatorname{sat}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\HHHodge}{\mathsf H}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Surface supports on the degree-thirteen\\[4pt]Dwork pencil}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+For a very general degree-thirteen Dwork hypersurface we
+obtain the corrected generalized Hodge conjecture outside
+forty out of $2657$ character types. On these forty the
+support is short by at most one step. In particular there is
+equality at every step except possibly three and four.
+The argument uses a criterion for coniveau one on products
+of curves with fixed product parameter. In a toric family
+of surfaces we exclude new interior points after passing to
+a cyclic cover, including all relevant partial sums in the
+Koszul resolution.
+\end{abstract}
+
+\section{Bounds in degree thirteen}
+Write
+\[
+ X_\psi=\{\textstyle\sum_{i=1}^{13} x_i^{13}
+                =13\psi\prod_{i=1}^{13}x_i\}
+             \subset\PP^{12}_\C,\qquad \psi^{13}\ne 1,\qquad
+ P=H^{11}(X_\psi,\Q).
+\]
+Here $P$ is all primitive. Denote by $M^c$ the largest
+rational sub-Hodge structure with both indices at least
+$c$, and by $N^c$ the subspace of classes supported on
+closed algebraic subsets of codimension at least $c$.
+The corrected generalized Hodge conjecture \cite{Gro} asks
+whether the inclusion $N^c\subset M^c$ is equality.
+
+\begin{thm}\label{th:main}
+For very general $\psi$, the dimensions of $M^c P$ and
+lower bounds for $\dim N^c P$ are as follows. The last
+column bounds $\dim(M^c P/N^c P)$.
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$c$ & $\dim M^cP$ & Supported dimension & Possible difference\\
+\midrule
+0&$8\,230\,246\,567\,620$&$8\,230\,246\,567\,620$&0\\
+1&$8\,230\,246\,567\,608$&$8\,230\,246\,567\,608$&0\\
+2&$8\,229\,741\,669\,864$&$8\,229\,741\,669\,864$&0\\
+3&$8\,053\,521\,109\,920$&$8\,051\,472\,823\,680$&$2\,048\,286\,240$\\
+4&$4\,699\,238\,544\,000$&$4\,563\,022\,464\,000$&$136\,216\,080\,000$\\
+5&$180\,583\,603\,200$&$180\,583\,603\,200$&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $M^cP\subset N^{c-1}P$ for every $c\ge1$.
+The supported dimensions are attained as lower bounds at
+every smooth parameter. In all other cohomological degrees
+one has equality by weak and hard Lefschetz.
+\end{thm}
+
+The results use the geometric comparison of \cite{FS},
+based on Zheng \cite{Z}, and the product rule of \cite{Pack}.
+The deepest nonzero step is also covered by \cite{Triple}.
+We first prove a support criterion in any prime denominator.
+Its new use here concerns six curves and a three-dimensional
+base. The precise set of exceptions to our argument is
+specified by an integer algorithm in the last section.
+Neither a positive difference in the table nor a failed
+certificate gives a counterexample to the conjecture.
+
+\section{Passing from surfaces to middle cohomology}
+
+Let a list $L$ consist of $d\ge4$ pairs $(a_i/p,b_i/p)$
+in $\QZ$, with $p$ prime and $a_i\ne b_i\bmod p$.
+On the product of $d$ Fermat curves use
+\[
+  U_i^p+V_i^p=1,\qquad X_i=U_i^p,\quad Y_i=V_i^p,
+               \qquad\prod X_i=t.
+\]
+Use the smooth projective model of the general product fiber
+in \cite[Section 2]{Pack}, denoted by $W_t$, with action of
+$\mu_p^{2d}$. Write $\pi_L$ for projection to its character
+given by $(a_i,b_i-a_i)$ on each pair of scalings. The
+corresponding cyclic quotient on the finite \'etale open is
+\begin{equation}\label{eq:quot}
+  Z_t:\quad X_i+Y_i=1,\qquad \prod X_i=t,\qquad
+      w^p=\prod X_i^{a_i}Y_i^{b_i-a_i}.
+\end{equation}
+Indeed $w=\prod U_i^{a_i}V_i^{b_i-a_i}$ is a generator
+for the quotient by the kernel of the character. This
+statement on torsors does not require connectedness upstairs.
+
+\begin{lem}\label{lem:surface}
+Let $Z$ be smooth projective of pure dimension $b+2$ with
+an action of a finite group, $e$ a rational group algebra
+idempotent. Suppose there is an invariant rational map to
+a variety of dimension $b$, dominant on each component.
+Assume that $e$ kills $H^{2,0}$ of smooth projective models
+of general fibers. Then
+\[
+                 e H^{b+2}(Z,\Q)\subset N^1 H^{b+2}(Z,\Q).
+\]
+\end{lem}
+
+\begin{proof}
+Resolve equivariantly and restrict to a smooth projective
+family $f:Z_U\to U$ over a smooth affine open. Support in
+codimension one here suffices, since we can close supports
+and add the complement, then descend through the birational
+map. Use Leray with rational coefficients. The spectral
+sequence degenerates at $E_2$ by hard Lefschetz for an
+invariant relatively ample class $h$ and Deligne's criterion
+\cite[Proposition 2.1]{DL}. As a smooth affine complex
+$b$-fold, $U$ has the homotopy type of a CW complex of
+dimension at most $b$, by affine Morse theory. Thus the only
+graded pieces in total degree $b+2$ have the form
+\[
+           H^{b+2-j}(U,e R^j f_*\Q),\qquad j=2,3,4
+\]
+with negative base degrees interpreted as zero. We may
+shrink to a smaller smooth affine open in advance.
+
+First consider $j=2$. The indicated system has type $(1,1)$
+since $e$ is rational. After shrinking and a finite \'etale
+cover it has a basis of relative divisor classes. Indeed on
+a very general fiber choose a rational basis by Lefschetz
+$(1,1)$, writing each divisor as a rational linear combination
+of effective ones. Take the corresponding tuple in products
+of relative Hilbert schemes, in the open of relative Cartier
+divisors. The countable collection of components allows us
+to take a component dominating the base, since the closures
+of the images of all nondominant components were avoided.
+On a connected dominating stratum the projected classes
+stay a basis by flatness of the Chern classes. Take a
+multisection there and normalize over a smaller affine open.
+
+Over the cover, products of these projected divisors with
+classes pulled back from degree $b$ on the base lift the
+entire graded piece, by multiplicativity. Trace divided
+by the degree gives supported lifts on $Z_U$. Indeed the
+finite \'etale trace respects the filtration and recovers
+each downstairs class after pullback. The image of a divisor
+under a finite map still has positive codimension. For $j=3,4$
+use the respective isomorphisms of local systems
+\[
+               h:R^1\to R^3,\qquad h^2:R^0\to R^4 .
+\]
+Leray degeneration in lower total degrees lets us lift the
+preimages to the corresponding filtration levels. Cup product
+with $h$ or $h^2$ then gives supported lifts. The filtration
+is finite, so successive subtraction of these lifts proves
+the assertion. Group projection takes a support to a finite
+union of translates. This proof also covers disconnected
+smooth fibers.
+\end{proof}
+
+We apply the lemma to a smooth projective equivariant model of
+\eqref{eq:quot}, with $e$ equal to one minus the deck average.
+It remains to find invariant rational maps with the required
+property on the surfaces. Holomorphic two-forms on smooth
+projective surfaces are birationally invariant, also under
+the finite group action.
+
+\section{A lattice criterion}
+Use endpoint coordinates for characters of the ambient
+$2d$-torus. In this convention
+\[
+        (a_1,b_1,\ldots,a_d,b_d)
+            \longmapsto \prod_i X_i^{a_i}Y_i^{b_i-a_i}
+\]
+is a unimodular change of coordinates. Write $v$ for the
+row of endpoints of $L$ and $T=(1,\ldots,1)$ for the product
+character. Let $H$ be an integral $(d-2)\times 2d$ matrix
+with first row $T$. Write $H_K,v_K$ for restrictions to
+the pairs in $K\subset\{1,\ldots,d\}$ and $r_K=\rk_\Q H_K$.
+Consider these three rank tests:
+\begin{align}
+  \rk_{\mathbf F_p}\binom{H}{v}&=d-1,\label{eq:r1}\\
+                 r_K&\ge |K|-2 \quad\text{for all }K,\label{eq:r2}\\
+  \rk_{\mathbf F_p}\binom{H_K}{v_K}
+               &=|K|+1 \quad\text{if }K\ne\varnothing,\ r_K=|K|.
+                                                    \label{eq:r3}
+\end{align}
+For the full sum test apply the map
+\[
+            \beta:(a_i,b_i)_i\longmapsto
+                          (a_i,b_i-a_i,-b_i)_i
+\]
+to each row. Set $w_0=\beta(v)^\tr$ and let $C$ have the
+$\beta$-images of the rows of $H$ as columns. The test is
+\begin{equation}\label{eq:full}
+\begin{gathered}
+  \text{There are no }m\in\{1,\ldots,p-1\},\ q\in\R^{d-2}
+                     \text{ such that in }\fracp{mw_0/p+Cq}\\
+  \text{every entry is positive and each successive triple
+  has sum one.}
+\end{gathered}
+\end{equation}
+Fractional parts are taken coordinate by coordinate. The
+triples here are the $d$ disjoint triples of $\beta$.
+
+\begin{thm}\label{th:toric}
+Under \eqref{eq:r1}--\eqref{eq:full}, at very general $t$,
+\[
+          \pi_L H^{d-1}(W_t,\C)
+                 \subset (N^1 H^{d-1}(W_t,\Q))_\C .
+\]
+\end{thm}
+
+\begin{proof}
+On $Z_t$ use the monomials of the other $d-3$ rows of $H$
+as base coordinates. We work first with all $d-2$ monomial
+values general, including $t$. Their common level in
+the ambient torus is a finite disjoint union of translates
+of a torus with character lattice
+\[
+ M=\Z^{2d}/\satspan(\text{rows of }H),
+\]
+where saturation means intersection of the rational span
+with the integral lattice. By \eqref{eq:r1} the image
+$\bar v$ of $v$ in $M$ is nonzero modulo $p$. Indeed the
+row lattice is already saturated at $p$ by a maximal minor
+prime to $p$. On each translate, adjoining $w$ in
+\eqref{eq:quot} therefore gives an isogeny of tori with
+larger character lattice
+\[
+                  M'=M+\Z\bar v/p\subset M_\Q .
+\]
+The deck group fixes the monomial values and preserves
+each such piece.
+
+\subsection*{Existence and compactification of the surfaces}
+Project the triangles of the trinomials $X_i+Y_i=1$ to
+$M_\R$. In endpoint coordinates triangle $i$ has vertices
+$(0,0),(1,1),(0,1)$ in pair $i$, with zeros elsewhere.
+Call the projections $\Delta_i$ and put
+$\Delta_J=\sum_{i\in J}\Delta_i$. For $K$ complementary to
+$J$, the space of relations supported on $J$ has dimension
+$d-2-r_K$, so
+\[
+        \dim\Delta_J=2|J|-d+2+r_K\ \ge\ |J|.
+\]
+The same formulas hold in $M'_\R$.
+
+In particular a general system of these trinomials has a
+nonempty intersection in the torus of dimension two.
+Here are details of nonemptiness. From the linear spans of
+the $\Delta_i$ we can choose one independent vector per
+span. This follows by induction. When a nonempty proper
+subfamily has sum of dimension equal to its size, solve
+there first, then pass to the quotient by its span. Otherwise
+choose any nonzero vector for the last span and quotient by
+its line. The displayed inequalities persist in either
+quotient. In the incidence variety of points and coefficients,
+prescribe the identity as common zero. The differentials can
+be any such independent representatives, by adjusting the
+constant coefficients to make the values zero. Thus projection
+to coefficients is dominant by the submersion criterion.
+The assertion for general nonzero coefficients follows.
+
+Take a smooth projective toric refinement $B$ for the normal
+fan of the full sum in lattice $M$, and a smooth projective
+toric refinement $B'$ over $B$ in lattice $M'$, referring to
+the lattices of characters. The map $g:B'\to B$ is proper
+generically finite of degree $p$. The triangle divisors
+$E_i$ on $B$ pull back to the triangle divisors on $B'$.
+The three sections of each trinomial generate the line
+bundle, since a vertex minimizes throughout each cone.
+Bertini applied successively on the two compactifications
+and on all orbits gives smooth complete intersections with
+no components in the boundary. The expected dimension holds
+on each orbit where the intersection is nonempty.
+
+This general-coefficient argument applies also to general
+monomial values for the fixed equations $X_i+Y_i=1$.
+Indeed translate in the ambient $2d$-torus to normalize the
+two nonconstant coefficients of each trinomial independently
+after normalizing its constant. Translations on a component
+lift across the isogeny and extend on the compactifications.
+Using first the saturated monomial lattice to index connected
+translates, the good translates thus contain a dense open.
+The map from this parameter torus to the original monomial
+values is finite surjective, so all translates over general
+values work at once. This proves dominance for the surface
+fibration. For fixed general $t$, $Z_t$ is irreducible on
+its torus open since the branch order at $X_i=1$ is nonzero
+modulo $p$ on $\prod X_i=t$. In compactifying the rational
+map no component of a general surface fiber is lost, by
+dimension on the boundary.
+
+\subsection*{Koszul terms for the nontrivial characters}
+In the Koszul resolution upstairs, possible contributions
+to $H^2(\cO)$ are
+\[
+        H^{|J|+2}\left(B',g^*\cO_B(-E_J)\right),
+           \qquad E_J=\sum_{i\in J} E_i.
+\]
+Here the linearizations are pulled back, since the equations
+are pulled back. The negative nef calculation
+\cite[Theorem 2.5]{BB} gives zero unless
+$\dim\Delta_J=|J|+2$, or equivalently $r_K=|K|$.
+In the remaining cases the dimension is the number of
+lattice points in $\relint\Delta_J$ in $M'$. The corresponding
+dimension on $B$ uses $M$.
+
+We show there are no new points in these relative interiors.
+Any new point lifts to $z+mv/p$ modulo the real row span
+of $H$, with $z\in\Z^{2d}$ and $1\le m<p$. It is the image
+of a point strictly inside each selected triangle and zero
+on omitted pairs, since linear images commute with relative
+interior for polytopes. If $K$ is nonempty, it follows that
+\[
+            pz_K+mv_K\in\Span_\R(\text{rows of }H_K).
+\]
+The augmented matrix with this last row has rank $r_K$
+over $\Q$ and therefore rank at most $r_K$ after reduction
+modulo $p$. This contradicts \eqref{eq:r3} when $r_K=|K|$.
+If $K$ is empty, in each pair strict interior means
+$0<a<b<1$ in endpoint coordinates. For a real lift modulo
+the integral lattice it is possible to arrange this exactly
+when the fractional parts of $a,b-a,-b$ are positive and
+sum to one. Thus \eqref{eq:full} excludes this case as well.
+
+All contributing terms upstairs and downstairs therefore
+have equal dimension. Pullback on each is injective. For
+any line bundle this follows by pairing with complementary
+cohomology via Serre duality, pulling back the dual class
+using $g^*K_B\to K_{B'}$, and integration with degree $p$.
+Thus the deck action is trivial on each of the indicated
+upstairs terms. The spectral sequence is equivariant, so
+one minus the average kills $H^2(\cO)$ of the compactified
+surface, and by conjugation $H^{2,0}$.
+
+Lemma~\ref{lem:surface} with $b=d-3$ now gives support in
+codimension one on the nontrivial deck part of $H^{d-1}$
+of the cyclic quotient. Push a class in the indicated
+projection upstairs on $W_t$ to that model by the closed
+graph of the quotient, then pull back on the common finite
+\'etale open. There the composite is the sum over the kernel
+of the character, a nonzero multiple of that class. To use
+graphs one may shrink the open so that the finite map and
+the graph agree over the entire target open, since the
+boundary has smaller dimension. The pushed class is in the
+nontrivial deck part by equivariance. Its vanishing on a
+dense open gives vanishing on a dense open of $W_t$.
+This proves the theorem.
+\end{proof}
+
+\section{An exact full sum test}
+We give details to make the strict inequalities in
+\eqref{eq:full} decidable by a short integer calculation,
+without an a priori bound on the lifts $z$. Let $r=d-2$.
+Choose any $r$ row indices $I$ of $C$ in increasing order,
+with $C_I$ invertible. Form the integers and integral arrays
+\[
+   A=|\det C_I|,\qquad U=A C C_I^{-1},\qquad
+   F=A w_0-U(w_0)_I .
+\]
+Let $G$ be the subgroup generated by the columns of $U$ in
+$(\Z/A)^{3d}$. For each $h\in G$ and $1\le m<p$, start with
+the least nonnegative residues
+\[
+                      l_i=(mF_i+p h_i)\bmod(pA).
+\]
+At an entry $l_i=0$ inspect the first nonzero entry of
+row $i$ of $U$. Keep zero for positive sign and use $pA$
+for negative sign. Discard the choice if the row is zero
+and $l_i=0$. Call a choice successful if the resulting
+integers in every triple sum to $pA$.
+
+\begin{lem}\label{lem:vertex}
+Condition \eqref{eq:full} holds exactly when there is no
+successful choice of $I,h,m$.
+\end{lem}
+\begin{proof}
+Suppose the forbidden strict inequalities hold. Fix $m$
+and the vector $z$ of integral floors of $mw_0/p+Cq$ at a
+solution. Each triple of $z$ sums to $-1$. For small
+$\epsilon>0$ consider the closed inequalities
+\[
+                  mw_0/p+Cq-z\ \ge\ e(\epsilon),
+                \qquad e_i(\epsilon)=\epsilon^i
+                  \quad(1\le i\le3d).
+\]
+The feasible set is nonempty and compact. Each triple on
+the left sums to one, bounding its entries, and $C$ has
+full column rank. At a vertex choose $r$ independent active
+constraints $I$. Along a sequence tending to zero take $I$
+constant. At this vertex,
+\[
+      A(mw_0/p+Cq)=mF/p+U z_I+U e_I(\epsilon).
+\]
+The fractional parts, multiplied by $pA$, are the indicated
+residues adjusted at zero by the leading sign, plus
+$p U e_I(\epsilon)$. The triple sums of the perturbations
+are zero. Since $U z_I\bmod A$ is in $G$, this gives a
+successful choice.
+
+Conversely take a successful choice, write
+$h=U z_I\bmod A$ with $z_I$ integral and put
+\[
+             q=C_I^{-1}\bigl(z_I-m(w_0)_I/p+e_I(\epsilon)\bigr).
+\]
+For all sufficiently small positive $\epsilon$ the same
+leading sign rule makes every fractional part strictly
+between zero and one. The corrected integer sums and the
+vanishing of the perturbation sums give the required equality
+in every triple. This is a forbidden solution, as desired.
+\end{proof}
+
+\section{Certificates in degree thirteen}
+
+\subsection*{Character types}
+A character of the product-one diagonal subgroup modulo
+scalars is an ordered tuple $b$ of thirteen letters of
+$\mathbf F_{13}$ of sum zero, modulo common translation.
+Write $A_j$ for its multiplicities and $D_j=A_j-1$.
+The eigenspace $P_b$ has dimension $s=\#\{j:A_j=0\}$
+and we omit $s=0$. We group by permutations of the positions,
+translations and unit multiplication. A type consists of
+such an orbit. In particular it includes all the Galois
+conjugates of each of its coefficient spaces.
+
+By \cite[Section 2]{FS}, at a very general parameter the type
+occurs in $M^c$ exactly through the step
+\begin{equation}\label{eq:hod}
+          c(D)=\min_{\substack{u\in\mathbf F_{13}^*\\A_j=0}}
+             \left(\frac1{13}\sum_i A_i\ft{u(i-j)}_{13}-1\right),
+\end{equation}
+where angles mean least nonnegative residues. The Hodge
+numbers follow from the Fermat residue basis. For the
+maximal rational substructure one uses irreducibility on
+the disjoint union over $t=\psi^{-13}$ before restriction
+to a single component, as in that reference. If $o(D)$
+is the number of distinct affine images of $D$, the total
+dimension for its type is
+\begin{equation}\label{eq:dim}
+                       s\cdot\frac{13!\,o(D)}{13\prod_i A_i!}.
+\end{equation}
+Indeed positions are distinguished and common translation
+acts freely on the ordered tuples.
+
+\subsection*{Additive rules}
+Regard $D$ as $\sum_j D_j[j/13]$ in $\Z[\QZ]$.
+For a list of pairs let its end difference be the sum
+of first entries minus the sum of second entries, as formal
+letters. A list of $d$ pairs with nonzero increments
+(second minus first) stable as a multiset under negation,
+and with coniveau at least $a$ on the projected middle
+cohomology of its product fiber, is assigned cost $d/2-a$.
+When $a>0$ require nonzero end difference. Proposition 2.2
+of \cite{Pack} states that if $D$ is a sum of such end
+differences of total cost $k\le6$, the corresponding $P_b$
+has support in codimension $6-k$ at every smooth parameter.
+Cancellations of letters between the lists are allowed.
+
+Here are the three families used in the computation.
+\begin{enumerate}[label=(\roman*)]
+\item
+For any two distinct multisets of size two with equal sums
+modulo thirteen, take their formal difference. Pair the
+initial and final letters in any order. There are no common
+letters and the increments are opposite. The cost is one.
+\item
+For a three-element set $R$, let $S=\{\sum R-2x:x\in R\}$
+and require $S\cap R=\varnothing$. Take either sign of
+$R-S$. These have cost one using four curves with an extra
+step of support \cite[Theorem 1.1]{Triple}.
+\item
+Take the nineteen lists of six pairs with their three
+auxiliary rows in \texttt{SURFACES} of the accompanying
+\texttt{check\_thirteen.py}. Theorem~\ref{th:toric} applies
+by the integer tests below. The increments occur in opposite
+pairs and the differences are nonzero, giving cost two.
+We include all signed affine images. Unit multiplication is
+Galois conjugation, translation tensors with a character of
+the product parameter, and exchanging all pairs of endpoints
+realizes change of sign. For the last assertion inversion
+of each $X_i$ in \eqref{eq:quot} and inversion of $w$ up to
+a constant interchange $a_i,b_i$ and replace $t$ by $1/t$.
+The support on the nontrivial deck part is unchanged.
+\end{enumerate}
+
+As an example, the first list in (iii) and its auxiliary
+rows are
+\[
+\begin{array}{r|rrrrrrrrrrrr}
+ v &0&1&0&5&0&12&1&4&1&9&11&8\\
+ \hline
+ &0&0&0&0&1&1&0&0&0&0&1&1\\
+ &0&0&0&0&0&0&0&1&0&-1&0&-1\\
+ &0&0&0&1&0&0&0&0&0&0&0&0
+\end{array}
+\]
+with the all-ones row understood. Thus the six increments
+are $1,5,-1,3,-5,-3$. The full sum check for this list has
+$3948$ choices of $I,h,m$. In particular the intermediate
+fibration can involve products and quotients of different
+$Y_i$, quite apart from fixing the product of the $X_i$.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The finite part of the proof is given by the included
+integer verifier. We describe the enumeration and the
+checks. There are $546$ lists of jumps from (i) after
+removing duplicates and $416$ from (ii). For (iii) check
+\eqref{eq:r1}--\eqref{eq:r3} by elimination and use
+Lemma~\ref{lem:vertex} for \eqref{eq:full}. In total there
+are $134\,400$ choices of $I,h,m$ and none succeeds.
+The signed affine closure gives $5928$ lists of jumps.
+
+Enumerate nondecreasing lists with the initial two entries
+zero and total divisible by thirteen. Keep those whose
+jump vector is lexicographically greatest in its affine
+orbit. These include every type since a repeated letter
+of largest multiplicity can be placed at zero. Compute
+\eqref{eq:hod} and \eqref{eq:dim} directly. At cost
+$k=6-c(D)$ first try sums from (i),(ii). For speed, store
+the centered cumulative sums of jumps in each unit order
+up to reversal. They are additive, integral by the equal
+sum condition, and for the two families every entry has
+absolute value at most one, checked directly. With $k$
+terms left, a coordinate of absolute value $k$ forces
+the next sign, and one of absolute value $k-1$ for $k>1$
+excludes the opposite sign. The last term is found by
+lookup. This is the only use of this pruning rule.
+
+For types still lacking a certificate try (iii) at $k=2$
+and (iii) with a term from (i) or (ii) at $k=3$.
+For the remaining types use cost $k+1$ from (i),(ii).
+Recheck every success independently by exact summation of
+the jump vectors and costs. The results, grouped by
+\emph{exact} Hodge step, are
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$c(D)$ & First two families & Using (iii) & One step short\\
+\midrule
+0 & 1&0&0\\
+1 &58&0&0\\
+2 &656&0&0\\
+3 &1455&6&9\\
+4 &412&19&31\\
+5 &10&0&0\\
+\midrule
+Total &2592&25&40\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program prints the forty remaining multiplicity vectors
+in order of letters $0$ through $12$. In passing to dimensions
+the sum at step zero is independently checked against
+$(12^{13}-12)/13$. Summing \eqref{eq:dim} for all types
+with Hodge step or certified support step at least $c$ gives
+the stated numbers. Since every type attains at least its
+Hodge step minus one, the claimed subspace inclusion also
+follows.
+\end{proof}
+
+This is a research proof with an exact finite calculation.
+The calculation does not formally verify the geometric inputs.
+
+\clearpage
+\subsection*{Forty types left by these certificates}
+Here a word gives the thirteen multiplicities $A_0,\ldots,A_{12}$
+in that order. These representatives specify exactly the types
+for which we use cost $7-c(D)$ in the proof. All lower steps for
+each such type have the predicted supports.
+\begin{center}\small
+\begin{tabular}{rlrlrlrl}
+\toprule
+$c$ & Word & $c$ & Word & $c$ & Word & $c$ & Word\\
+\midrule
+3&\texttt{6200120000011}&4&\texttt{4210011020110}&4&\texttt{3310011020200}&4&\texttt{3220020021010}\\
+3&\texttt{6200111000020}&4&\texttt{4202100002101}&4&\texttt{3302100002110}&4&\texttt{3211200110020}\\
+3&\texttt{5301100100020}&4&\texttt{4201200101011}&4&\texttt{3302001101110}&4&\texttt{3210220010020}\\
+3&\texttt{5300120000020}&4&\texttt{4201111000120}&4&\texttt{3301200011110}&4&\texttt{3210200002012}\\
+3&\texttt{5300102000200}&4&\texttt{3311100010201}&4&\texttt{3301101020200}&4&\texttt{3210200001202}\\
+3&\texttt{5300020020100}&4&\texttt{3311001100210}&4&\texttt{3221010020020}&4&\texttt{3202200102010}\\
+3&\texttt{4402000100020}&4&\texttt{3310200011101}&4&\texttt{3221002001020}&4&\texttt{3202010010202}\\
+3&\texttt{4400200011100}&4&\texttt{3310111000120}&4&\texttt{3220120000120}&4&\texttt{3201220100020}\\
+3&\texttt{3303000100030}&4&\texttt{3310102000210}&4&\texttt{3220102002001}&4&\texttt{2222100200020}\\
+4&\texttt{4211100001201}&4&\texttt{3310020020110}&4&\texttt{3220021010020}&4&\texttt{2222100020200}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begingroup\small\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{4pt}
+\bibitem{BB} V. Batyrev and L. Borisov, \emph{On Calabi--Yau
+complete intersections in toric varieties}, Theorem 2.5.
+\arx{alg-geom/9412017}.
+\bibitem{DL} P. Deligne, \emph{Th\'eor\`eme de Lefschetz et
+crit\`eres de d\'eg\'en\'erescence de suites spectrales},
+Publ. Math. IH\'ES 35 (1968), 107--126.
+\href{https://www.numdam.org/item/PMIHES_1968__35__107_0/}{Proposition 2.1}.
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{Triple} \emph{Rank-three Dwork summands and empty
+four-simplices}, companion research note,
+\texttt{papers/ghc-dwork-rank-three}.
+\bibitem{Pack} \emph{Packing triples for geometric coniveau
+on Dwork hypersurfaces}, companion research note,
+\texttt{papers/ghc-dwork-triple-packing}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
