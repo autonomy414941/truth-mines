@@ -40,7 +40,7 @@ def exterior (ν : ℝ) : Set E := {x | 1 < rho ν x}
 /-- Pole-free global Cartesian ingoing Eddington–Finkelstein form of the
 centrifugally balanced rotating 5D Emparan–Reall S¹ × S² black ring (0 < ν < 1),
 smooth across the S¹ × S² horizon `rho ν x = 1`, both S²-axes `u1 = 0`, and
-the S¹-ring axis `u2 = 0`, and O(|x|⁻²)-asymptotic to diag(-1, 1, 1, 1, 1). -/
+the S¹-ring axis `u2 = 0`, and O(|x_sp|⁻²)-asymptotic to diag(-1, 1, 1, 1, 1). -/
 def reference (ν : ℝ) : MetricField := fun x i j =>
   let u₁ := u1 x
   let u₂ := u2 x
