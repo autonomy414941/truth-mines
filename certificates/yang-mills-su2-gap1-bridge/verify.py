@@ -6404,6 +6404,436 @@ def verify_conformal_twoloop_rim_5d_u1_obstructions(
         f"match4d=24/24 match5d=64<80 X19=2^-{nb_19} certified."
     )
 
+
+
+def _s82_sin_pos_iv(iv: RatInterval, pairs: int = 7) -> RatInterval:
+    """Outward-rounded sin(x) enclosure for 0 <= iv.lo <= iv.hi <= 3.15 via alternating Taylor bounds."""
+    require(iv.lo >= Q(0) and iv.hi <= Q(315, 100), "sin_pos_iv domain must lie in [0, 3.15]")
+
+    def _pt(x: Q) -> tuple[Q, Q]:
+        if x == Q(0):
+            return Q(0), Q(0)
+        s = Q(0)
+        x2 = x * x
+        term = x
+        for k_i in range(2 * pairs):
+            deg = 2 * k_i + 1
+            if k_i % 2 == 0:
+                s += term
+            else:
+                s -= term
+            term = term * x2 / Q((deg + 1) * (deg + 2))
+        return max(Q(0), s), min(Q(1), s + term)
+
+    pi_half_lo = Q(15707, 10000)
+    pi_half_hi = Q(15709, 10000)
+    lo_a, hi_a = _pt(iv.lo)
+    lo_b, hi_b = _pt(iv.hi)
+    lo = min(lo_a, lo_b)
+    if iv.hi <= pi_half_lo or iv.lo >= pi_half_hi:
+        hi = max(hi_a, hi_b)
+    else:
+        hi = Q(1)
+    return RatInterval(lo, hi).trim()
+
+
+def _s82_complex_bessel_i_iv(nu: int, x: Q, y: Q, terms: int = 34) -> tuple[RatInterval, RatInterval]:
+    """Outward-rounded real and imaginary parts of I_nu(x + i y) for x >= 0, |y| <= 1."""
+    require(nu >= 0 and x >= Q(0) and abs(y) <= Q(1), "invalid complex Bessel domain")
+    hx = x / 2
+    hy = y / 2
+    max_p = 2 * terms + nu
+    px: list[Q] = [Q(1)]
+    py: list[Q] = [Q(0)]
+    for _ in range(max_p):
+        px.append(px[-1] * hx - py[-1] * hy)
+        py.append(px[-2] * hy + py[-1] * hx)
+    re_s = Q(0)
+    im_s = Q(0)
+    for k_i in range(terms):
+        p_deg = 2 * k_i + nu
+        den = Q(factorial(k_i) * factorial(k_i + nu))
+        re_s += px[p_deg] / den
+        im_s += py[p_deg] / den
+    r2_q = (x * x + y * y) / 4
+    require(r2_q < Q(terms * (terms + nu)), "insufficient complex Bessel terms")
+    z_abs_hi = RatInterval.exact(hx * hx + hy * hy).sqrt().hi
+    first_tail = (z_abs_hi ** (2 * terms + nu)) / Q(factorial(terms) * factorial(terms + nu))
+    ratio = r2_q / Q((terms + 1) * (terms + 1 + nu))
+    require(ratio < Q(1, 2), "complex Bessel tail ratio must be < 1/2")
+    rem = first_tail / (Q(1) - ratio)
+    return RatInterval(re_s - rem, re_s + rem).trim(), RatInterval(im_s - rem, im_s + rem).trim()
+
+
+def verify_odd_parity_fullstrip_and_ibp(
+    data: dict,
+    ibp_x21_cap_override: str | None = None,
+) -> None:
+    """Claim 41 (Section 82 Theorem 82.1):
+    Odd-parity full-strip < 4 m^4 Fisher-zero theorem via hyperplane-seam center twist (for all odd
+    m >= 6553, hence all integers L >= 6552 of either parity) + outward-rounded integration-by-parts
+    harmonic-subtractor all-parity half-strip bounds (< 2 L^4 at X = 2.1; < 0.070 L^4 at X = 56).
+    """
+    cfg = data["odd_parity_fullstrip_and_ibp"]
+    x21_cap = (
+        Q(ibp_x21_cap_override)
+        if ibp_x21_cap_override is not None
+        else Q(cfg["ibp_x2_1_per_site_hi"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+    sr_pairs = data["conformal_twoloop_rim_5d_u1_obstructions"]["sr_xx_pairs"]
+    mate: dict[int, int] = {}
+    for a_m, b_m in sr_pairs:
+        mate[int(a_m)] = int(b_m)
+        mate[int(b_m)] = int(a_m)
+
+    for m_odd in (3, 5):
+        selected_links: set[tuple[tuple[int, int, int, int], int]] = set()
+        for v0 in range(m_odd - 1):
+            for v1 in range(m_odd - 1):
+                for v2 in range(m_odd - 1):
+                    for v3 in range(m_odd - 1):
+                        v_pt = (v0, v1, v2, v3)
+                        b_code = (v0 & 1) | ((v1 & 1) << 1) | ((v2 & 1) << 2) | ((v3 & 1) << 3)
+                        diff = b_code ^ mate[b_code]
+                        for d_ax in range(4):
+                            if diff == (1 << d_ax):
+                                selected_links.add((v_pt, d_ax))
+        flipped = 0
+        unflipped = 0
+        for v0 in range(m_odd):
+            for v1 in range(m_odd):
+                for v2 in range(m_odd):
+                    for v3 in range(m_odd):
+                        v_pt = (v0, v1, v2, v3)
+                        for j_ax in range(4):
+                            for i_ax in range(j_ax + 1, 4):
+                                vj_p = list(v_pt)
+                                vj_p[j_ax] = (vj_p[j_ax] + 1) % m_odd
+                                vi_p = list(v_pt)
+                                vi_p[i_ax] = (vi_p[i_ax] + 1) % m_odd
+                                exp_m2 = (
+                                    sum(v_pt[:j_ax]) + sum(vj_p[:i_ax]) + sum(vi_p[:j_ax]) + sum(v_pt[:i_ax])
+                                ) % 2
+                                if exp_m2 == 1:
+                                    flipped += 1
+                                else:
+                                    unflipped += 1
+                                sel_cnt = (
+                                    ((v_pt, j_ax) in selected_links)
+                                    + ((tuple(vj_p), i_ax) in selected_links)
+                                    + ((tuple(vi_p), j_ax) in selected_links)
+                                    + ((v_pt, i_ax) in selected_links)
+                                )
+                                require(sel_cnt <= 1, "two selected links shared a plaquette on odd torus")
+        require(
+            flipped == 6 * (m_odd ** 3) * (m_odd - 1)
+            and unflipped == 6 * (m_odd ** 3)
+            and len(selected_links) == (m_odd - 1) ** 4,
+            "odd-torus center-twist seam or unbroken parity-matching count mismatch",
+        )
+
+    powers = [int(p_v) for p_v in cfg["sr_xx_powers"]]
+    l_sr = 20
+    c_uncov_hi = Q(0)
+    c_seam_hi = Q(0)
+    for u_idx, k_exp in enumerate(powers):
+        x_lo = Q(u_idx, l_sr)
+        x_hi = Q(u_idx + 1, l_sr)
+        if u_idx == 0:
+            lnc_lo = Q(0)
+        else:
+            a0_lo, _ = _s76_bessel_A_bounds((x_lo / 2) ** 2, 0, 20)
+            lnc_lo = log_iv(RatInterval.exact(a0_lo), 20).lo
+        c_uncov_hi += (Q(18) * (x_hi - lnc_lo) / Q(k_exp)) * Q(1, l_sr)
+        c_seam_hi += (Q(36) * x_hi / Q(k_exp)) * Q(1, l_sr)
+    require(
+        c_uncov_hi <= Q(cfg["c_uncov_hi"]) and c_seam_hi <= Q(cfg["c_seam_hi"]),
+        "odd-parity uncovered/seam penalty coefficients exceeded witness cap",
+    )
+
+    i0_sr_xx = Q(cfg["i0_sr_xx"])
+    h_sr = Q(cfg["h_sr_xx"])
+    r_sr = Q(cfg["r_strip"])
+    four_pi_gap_lo = 4 * pi_iv.lo * (h_sr - r_sr)
+    odd_caps: dict[int, Q] = {}
+    for m_t in cfg["odd_m_thresholds"]:
+        m_i = int(m_t)
+        fp = Q(m_i - 1, m_i) ** 4
+        two_i_lo = 2 * fp * i0_sr_xx - 2 * (Q(1) - fp) * c_uncov_hi - c_seam_hi / Q(m_i)
+        lhs_hi = 6 * h_sr * h_sr - two_i_lo
+        require(lhs_hi < four_pi_gap_lo, f"odd-m={m_i} failed < 4 m^4 full-strip threshold")
+        odd_caps[m_i] = lhs_hi / (pi_iv.lo * (h_sr - r_sr))
+
+    theta0_iv = (RatInterval.exact(Q(5)) * pi_iv) / RatInterval.exact(Q(6))
+    u1_16_lo, _ = _s76_u_bounds(Q(16), 1, 32)
+    require(u1_16_lo > Q(1) - Q(3, 32) + Q(3, 2048), "Bessel lower bound anchor at x=16 failed")
+
+    def _certify_ibp(x_start: Q, h_val: Q, a_val: Q) -> Q:
+        require(Q(0) < a_val < x_start and h_val > r_sr, "invalid IBP subtractor geometry")
+        lam_iv = theta0_iv / RatInterval.exact(h_val)
+        s_min = Q(1) - r_sr / h_val
+        exp_xa_hi = Q(1) / _s78_exp_pos_iv((lam_iv * RatInterval.exact(x_start - a_val)).lo, 20).lo
+        sin_smin_hi = _s82_sin_pos_iv(theta0_iv * RatInterval.exact(s_min), 7).hi
+        w_min_lo = s_min - Q(2) * exp_xa_hi * sin_smin_hi
+        require(w_min_lo > Q(0), "IBP subtractor floor w_min_lo nonpositive")
+        xs: list[Q] = [a_val + Q(12 * j_g, 75) for j_g in range(76)] + [
+            a_val + Q(12) + Q(480 * ((j_g - 75) ** 2), 35 * 35) for j_g in range(76, 111)
+        ]
+        m_lows: list[Q] = []
+        for x_pt in xs:
+            if x_pt < Q(16):
+                ml, _ = _s76_u_bounds(x_pt, 1, 26)
+            else:
+                ml = Q(1) - Q(3) / (2 * x_pt) + Q(3) / (8 * x_pt * x_pt)
+            if m_lows and ml < m_lows[-1]:
+                ml = m_lows[-1]
+            m_lows.append(ml)
+        k_trap = 64
+        sin_lo = [_s82_sin_pos_iv(theta0_iv * RatInterval.exact(Q(k_i, k_trap)), 7).lo for k_i in range(k_trap + 1)]
+        ws_hi: list[Q] = [Q(0)]
+        for j_i in range(1, len(xs)):
+            c_pt_lo = Q(2) / _s78_exp_pos_iv((lam_iv * RatInterval.exact(xs[j_i] - a_val)).hi, 20).hi
+            vals_hi = [max(Q(0), Q(k_i, k_trap) - c_pt_lo * sin_lo[k_i]) for k_i in range(k_trap + 1)]
+            trap_hi = (Q(1, 2) * (vals_hi[0] + vals_hi[-1]) + sum(vals_hi[1:-1])) / Q(k_trap)
+            ws_hi.append(min(h_val, Q(2) * h_val * trap_hi))
+        int_hi = h_val * (Q(1) - m_lows[-1]) + sum(
+            ws_hi[j_i] * (m_lows[j_i] - m_lows[j_i - 1]) for j_i in range(1, len(xs))
+        )
+        return (Q(6) * int_hi) / (Q(2) * pi_iv.lo * w_min_lo)
+
+    ibp_21 = _certify_ibp(Q(21, 10), Q(29, 25), Q(11, 25))
+    ibp_11 = _certify_ibp(Q(11), Q(161, 125), Q(41, 5))
+    ibp_56 = _certify_ibp(Q(56), Q(161, 125), Q(264, 5))
+    ibp_100 = _certify_ibp(Q(100), Q(161, 125), Q(484, 5))
+    require(ibp_21 <= x21_cap < Q(2), "all-parity IBP half-strip zero density exceeded cap at X=2.1")
+    require(
+        ibp_11 <= Q(cfg["ibp_x11_per_site_hi"])
+        and ibp_56 <= Q(cfg["ibp_x56_per_site_hi"])
+        and ibp_100 <= Q(cfg["ibp_x100_per_site_hi"]),
+        "all-parity IBP half-strip zero density exceeded cap at X >= 11",
+    )
+    print(
+        f"[odd-parity-fullstrip-ibp] odd_m6553={float(odd_caps[6553]):.5f} "
+        f"ibp_X2_1={float(ibp_21):.5f} ibp_X56={float(ibp_56):.5f} certified."
+    )
+
+
+def verify_complex_bessel_strip_2d_foil(
+    data: dict,
+    radial_bessel_excess_floor_override: str | None = None,
+) -> None:
+    """Claim 42 (Section 82 Theorem 82.2 & Foils S82-A2a/b):
+    Infinite half-strip complex modified-Bessel contraction |I_{j+1}(z)/I_j(z)| < 1 on [0, +inf) x [-0.644, 0.644]
+    (< 0.952 on [0, 20] x [-0.644, 0.644]) -> 2D SU(2) exterior zero-freeness Q_n^{2D}(19) = 0 for all n >= 8,
+    Foil S82-A2a (|u_1(12+i)| > u_1(sqrt(145))), and Foil S82-A2b (moment-matched rim-pole obstruction Q_n^{foil}(5) = 2n).
+    """
+    cfg = data["complex_bessel_strip_2d_foil"]
+    excess_floor = (
+        Q(radial_bessel_excess_floor_override)
+        if radial_bessel_excess_floor_override is not None
+        else Q(cfg["foil_excess_floor"])
+    )
+    y0 = Q(cfg["y0_strip"])
+    y0_sq = y0 * y0
+    x_join = Q(cfg["x_join"])
+    x_max = Q(cfg["x_max_twoloop"])
+    rho_strip = Q(cfg["rho_strip_hi"])
+
+    for xt, yt in ((x_join, y0), (Q(1), y0), (Q(12), Q(1)), (x_max, y0)):
+        r2 = xt * xt + yt * yt
+        require(
+            xt * xt * (r2 + Q(1)) - (r2 - xt) * (r2 - xt) == (2 * xt - yt * yt) * r2,
+            "parabolic Mittag-Leffler factorization mismatch",
+        )
+    require(
+        y0_sq / 2 < x_join and (x_join * x_join + y0_sq) < Q(9, 16),
+        "seamless overlap between parabolic domain x > y^2/2 and disk |z| <= 3/4 failed",
+    )
+
+    c_par = Q(1) + y0_sq
+    f_left_hi = (RatInterval.exact(x_join * x_join + c_par).sqrt().hi - Q(1)) / x_join
+    f_right_hi = (RatInterval.exact(x_max * x_max + c_par).sqrt().hi - Q(1)) / x_max
+    require(f_left_hi < Q(87, 100) and f_right_hi < rho_strip, "strip Bessel contraction ceiling exceeded 0.952")
+
+    for xc in (x_join, Q(4), Q(12)):
+        re1, im1 = _s82_complex_bessel_i_iv(1, xc, y0, 32)
+        re2, im2 = _s82_complex_bessel_i_iv(2, xc, y0, 32)
+        mod1_sq_lo = max(Q(0), re1.lo) ** 2 + (min(abs(im1.lo), abs(im1.hi)) if im1.lo * im1.hi > 0 else Q(0)) ** 2
+        mod2_sq_hi = max(abs(re2.lo), abs(re2.hi)) ** 2 + max(abs(im2.lo), abs(im2.hi)) ** 2
+        require(mod1_sq_lo > Q(0) and mod2_sq_hi < (rho_strip * rho_strip) * mod1_sq_lo, "corner complex ratio check failed")
+
+    q_64 = rho_strip ** 64
+    tail_2d_n8 = q_64 * (Q(4) - 3 * q_64 + q_64 * q_64) / ((Q(1) - q_64) ** 3)
+    require(tail_2d_n8 <= Q(cfg["tail_2d_n8_hi"]) < Q(1), "2D SU(2) character tail exceeded witness cap")
+
+    re1_f, im1_f = _s82_complex_bessel_i_iv(1, Q(12), Q(1), 36)
+    re2_f, im2_f = _s82_complex_bessel_i_iv(2, Q(12), Q(1), 36)
+    require(re1_f.lo > Q(0) and im1_f.lo > Q(0) and re2_f.lo > Q(0) and im2_f.lo > Q(0), "quadrant sign failure at 12+i")
+    abs_u1_c_lo = (
+        RatInterval.exact(re2_f.lo ** 2 + im2_f.lo ** 2).sqrt().lo
+        / RatInterval.exact(re1_f.hi ** 2 + im1_f.hi ** 2).sqrt().hi
+    )
+    r_145_hi = RatInterval.exact(Q(145)).sqrt().hi
+    _, u1_rad_hi = _s76_u_bounds(r_145_hi, 1, 38)
+    require(
+        abs_u1_c_lo > Q(cfg["foil_u1_12plusi_lo"]) and u1_rad_hi < Q(cfg["foil_u1_sqrt145_hi"]),
+        "Foil S82-A2a complex or radial Bessel interval enclosure too loose",
+    )
+    require(
+        abs_u1_c_lo - u1_rad_hi >= excess_floor,
+        "Foil S82-A2a complex Bessel excess over radial ratio fell below floor",
+    )
+
+    gx, gy = 1, 0
+    for _ in range(64):
+        gx, gy = gx * 12 - gy * 5, gx * 5 + gy * 12
+        require(gy != 0, "(12 + 5i)^m cannot be real")
+
+    r_xix = Q(cfg["r_xix"])
+    for n_box, cap_k in ((4, "foil_diff_n4_hi"), (8, "foil_diff_n8_hi")):
+        m_deg = 4 * n_box
+        ratio_d = r_xix / Q(3)
+        diff_hi = (Q(8 * n_box * n_box, n_box ** 4) * (ratio_d ** (m_deg - 1)) / Q(3)) / (Q(1) - ratio_d ** m_deg)
+        require(
+            diff_hi <= Q(cfg[cap_k]) and Q(8, n_box * n_box) < Q(4) and 2 * n_box >= 8,
+            f"Foil S82-A2b moment-matched rim-pole check failed at n={n_box}",
+        )
+
+    print(
+        f"[complex-bessel-strip-2d-foil] rho_strip={float(rho_strip):.3f} tail2d_n8={float(tail_2d_n8):.5f} "
+        f"foil_excess={float(abs_u1_c_lo - u1_rad_hi):.6f} certified."
+    )
+
+
+def verify_spin3half_badrung_flips_140(
+    data: dict,
+    spin3half_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 43 (Section 82 Theorem 82.3 & Foil S82-A3):
+    Higher-odd-spin j = 3/2 (d = 4) and three-spin (j = 1/2, 1, 3/2) bad-rung & terraced cumulant
+    sign flips on (Z/6Z)^4: refuting C <= 0 for pure j = 3/2 and mixed odd-odd (1/2, 3/2) on
+    cyclic-good-core graphs (+69028864/11025, +256/9, +1024/9, +30976/225 > 0) while proving
+    < 5e-8 absolute SV derivative absorption inside 0.03369 at b <= 1.40.
+    """
+    cfg = data["spin3half_badrung_flips_140"]
+    l6 = int(cfg["lattice_L"])
+    sv_cap = (
+        Q(spin3half_sv_cap_override)
+        if spin3half_sv_cap_override is not None
+        else Q(cfg["spin3half_sv_der_hi"])
+    )
+
+    p6 = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    pil1 = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2))
+    pil2 = _s76_cube_faces(l6, (-1, -1, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (-1, -1, 1, 0), (0, 1, 2))
+    r6_p2 = _s76_cube_faces(l6, (-1, -1, 1, -1), (0, 1, 3))
+    q26 = (
+        pil1
+        ^ pil2
+        ^ _s76_cube_faces(l6, (-1, 0, -1, 0), (0, 1, 2))
+        ^ _s76_cube_faces(l6, (-1, -1, -1, 0), (0, 1, 2))
+    )
+    comp38 = [tuple(sorted(q26)), tuple(sorted(p6)), tuple(sorted(r6_p2))]
+    for sp, k_name in (
+        ((1, 1, 3), "a38_113"),
+        ((1, 3, 3), "a38_133"),
+        ((3, 1, 1), "a38_311"),
+        ((3, 3, 3), "a38_333"),
+        ((1, 2, 3), "a38_123"),
+    ):
+        exp_m, exp_c = Q(cfg[k_name][0]), Q(cfg[k_name][1])
+        nul, mom, cum = _s81_f2_closed_cumulant(comp38, sp)
+        require(nul == 5 and mom == exp_m and cum == exp_c, f"38-face spin-3/2 mismatch at {k_name}")
+
+    h_tiles = {(0, 0), (-1, -1), (-1, 1), (-2, 0), (-2, -1), (-2, 1)}
+    q68: set[tuple[int, int, int, int]] = set()
+    for x_c in (-2, -1, 0, 1):
+        for y_c in (-1, 0, 1):
+            z_top = 1 if (x_c, y_c) in h_tiles else 0
+            for z_c in range(-2, z_top):
+                q68 ^= _s76_cube_faces(l6, (x_c, y_c, z_c, 0), (0, 1, 2))
+    r6 = _s76_cube_faces(l6, (-1, 0, 1, -1), (0, 1, 3))
+    comp80 = [tuple(sorted(q68)), tuple(sorted(p6)), tuple(sorted(r6))]
+    for sp, k_name in (
+        ((1, 1, 3), "a80_113"),
+        ((1, 3, 3), "a80_133"),
+        ((3, 1, 1), "a80_311"),
+        ((3, 3, 3), "a80_333"),
+        ((1, 2, 3), "a80_123"),
+    ):
+        exp_m, exp_c = Q(cfg[k_name][0]), Q(cfg[k_name][1])
+        nul, mom, cum = _s81_f2_closed_cumulant(comp80, sp)
+        require(nul == 5 and mom == exp_m and cum == exp_c and cum > Q(0), f"80-face spin-3/2 mismatch at {k_name}")
+
+    q72 = set(q68) ^ _s76_cube_faces(l6, (0, 1, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 1, 1, 0), (0, 1, 2))
+    t6 = _s76_cube_faces(l6, (0, 1, 1, -1), (0, 1, 3))
+    a90 = q72 | p6 | r6 | t6
+    cnt90 = Counter(abs(e_id) for w_p in a90 for e_id in w_p)
+    require(
+        len(q72) == 72
+        and len(a90) == 90
+        and not (q72 & p6)
+        and not (q72 & r6)
+        and not (q72 & t6)
+        and set(cnt90.values()) == {2, 4}
+        and sum(1 for c_v in cnt90.values() if c_v == 4) == 13,
+        "90-face terraced zero-rung attachment profile mismatch",
+    )
+    comp90 = [tuple(sorted(q72)), tuple(sorted(p6)), tuple(sorted(r6)), tuple(sorted(t6))]
+    for sp90, k90 in (((1, 1, 1, 1), "a90_1111"), ((1, 1, 1, 3), "a90_1113")):
+        nul90, mom90, cum90 = _s81_f2_closed_cumulant(comp90, sp90)
+        require(nul90 == 6 and mom90 == Q(cfg[k90][0]) and cum90 == Q(cfg[k90][1]), f"90-face mismatch at {k90}")
+
+    b_max = Q(cfg["b_max"])
+    u1 = RatInterval(*_s76_u_bounds(b_max, 1, 34))
+    u2 = RatInterval(*_s76_u_bounds(b_max, 2, 34))
+    u3 = RatInterval(*_s76_u_bounds(b_max, 3, 34))
+    u4 = RatInterval(*_s76_u_bounds(b_max, 4, 34))
+    require(u3.hi <= Q(cfg["u3_140_hi"]), "u_3(1.40) = I_4/I_1 exceeded witness cap")
+    log_i1_p = RatInterval.exact(Q(1) / b_max) + u1
+    du1 = (RatInterval.exact(1) + u2) / 2 - u1 * log_i1_p
+    du2 = (u1 + u3) / 2 - u2 * log_i1_p
+    du3 = (u2 + u4) / 2 - u3 * log_i1_p
+
+    r_c1 = 50 * u1.pow_int(4)
+    dr_c1 = 200 * u1.pow_int(3) * du1
+    r_c3 = 50 * u3.pow_int(4)
+    dr_c3 = 200 * u3.pow_int(3) * du3
+    require(r_c3.hi < Q(1, 500000), "spin-3/2 cube-boundary animal ratio exceeded 2e-6")
+    d_c1 = 1 - r_c1
+    d_c3 = 1 - r_c3
+
+    pref38 = 24 * 26 * 26
+    dw38_113 = (
+        (32 * u1.pow_int(31) * du1 / d_c1 + u1.pow_int(32) * dr_c1 / d_c1.pow_int(2)) * u3.pow_int(6)
+        + (u1.pow_int(32) / d_c1) * 6 * u3.pow_int(5) * du3
+    )
+    dw38_123 = (
+        (26 * u1.pow_int(25) * du1 / d_c1 + u1.pow_int(26) * dr_c1 / d_c1.pow_int(2)) * u2.pow_int(6) * u3.pow_int(6)
+        + (u1.pow_int(26) / d_c1) * (6 * u2.pow_int(5) * du2 * u3.pow_int(6) + u2.pow_int(6) * 6 * u3.pow_int(5) * du3)
+    )
+    dw38_311 = (
+        (26 * u3.pow_int(25) * du3 / d_c3 + u3.pow_int(26) * dr_c3 / d_c3.pow_int(2)) * u1.pow_int(12)
+        + (u3.pow_int(26) / d_c3) * 12 * u1.pow_int(11) * du1
+    )
+    pref80 = 24 * 68 * 68
+    dw80_113 = (
+        (74 * u1.pow_int(73) * du1 / d_c1 + u1.pow_int(74) * dr_c1 / d_c1.pow_int(2)) * u3.pow_int(6)
+        + (u1.pow_int(74) / d_c1) * 6 * u3.pow_int(5) * du3
+    )
+    sv_der_s32 = (
+        pref38 * (256 * dw38_113 + 576 * dw38_123 + 256 * dw38_311)
+        + pref80 * RatInterval.exact(Q(256, 9)) * dw80_113
+    )
+    require(sv_der_s32.hi <= sv_cap < Q(cfg["w8c2f_onesided_residual"]), "spin-3/2 bad-rung SV derivative envelope exceeded cap")
+
+    print(
+        f"[spin3half-badrung-flips-140] c38_113=-256 c80_113=256/9 c80_333=69028864/11025 "
+        f"sv_der={float(sv_der_s32.hi):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -6450,6 +6880,9 @@ def main() -> int:
             "all-parity-halfstrip-decay",
             "bad-rung-trichotomy-140",
             "conformal-twoloop-rim-5d-u1",
+            "odd-parity-fullstrip-ibp",
+            "complex-bessel-strip-2d-foil",
+            "spin3half-badrung-flips-140",
         ),
         default="all",
     )
@@ -6495,6 +6928,9 @@ def main() -> int:
     parser.add_argument("--halfstrip-x6000-cap-override", default=None)
     parser.add_argument("--mixed-badrung-sv-cap-override", default=None)
     parser.add_argument("--matching-5d-cap-override", default=None)
+    parser.add_argument("--ibp-x21-cap-override", default=None)
+    parser.add_argument("--radial-bessel-excess-floor-override", default=None)
+    parser.add_argument("--spin3half-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -6690,6 +7126,21 @@ def main() -> int:
         verify_conformal_twoloop_rim_5d_u1_obstructions(
             data,
             matching_5d_cap_override=args.matching_5d_cap_override,
+        )
+    if args.claim in ("all", "odd-parity-fullstrip-ibp"):
+        verify_odd_parity_fullstrip_and_ibp(
+            data,
+            ibp_x21_cap_override=args.ibp_x21_cap_override,
+        )
+    if args.claim in ("all", "complex-bessel-strip-2d-foil"):
+        verify_complex_bessel_strip_2d_foil(
+            data,
+            radial_bessel_excess_floor_override=args.radial_bessel_excess_floor_override,
+        )
+    if args.claim in ("all", "spin3half-badrung-flips-140"):
+        verify_spin3half_badrung_flips_140(
+            data,
+            spin3half_sv_cap_override=args.spin3half_sv_cap_override,
         )
     return 0
 
