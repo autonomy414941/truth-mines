@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.PadicDynamics.Coefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.GermBasis
+public import TruthMines.Core.Analysis.ExponentialGap
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -23,7 +25,8 @@ namespace TruthMines.PadicDynamics
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core Core.NumberTheory Arith Cobham Filter Real
+open Core Core.NumberTheory Arith Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K I : Type} [Field K] [NumberField K] [Sampling] [Fintype I]

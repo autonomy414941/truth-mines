@@ -21,6 +21,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.IndependentBases
 
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 open Core.NumberTheory.Transcendence.CurvePeriods
@@ -103,7 +104,7 @@ theorem escapes_grid (D : ℕ) (hx : X ∈ shifts K) (hy : Y ∈ shifts K)
     · linear_combination rate v X * hh.2 - rate w X * hh.1
   have hs := (affineIndependent_iff_linearIndependent_vsub K _ (corner D)).mp
     ((independent_rates hM hi).affineIndependent K)
-  apply Cobham.escapes (x := fun (i : Index D) => M i.val - M (corner D))
+  apply TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.escapes (x := fun (i : Index D) => M i.val - M (corner D))
   simpa only [Function.comp_def,map_sub,vsub_eq_sub] using hs
 
 end Grid

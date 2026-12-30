@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.NumberTheory.MixedRadix
 public import TruthMines.Results.CyclicTripleBasis.NonlinearSums
 public import Mathlib.Data.Sym.Card
 
@@ -12,6 +13,8 @@ is sufficient.
 -/
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory.MixedRadix
 
 namespace TruthMines.Results.CyclicTripleBasis.Encoding
 

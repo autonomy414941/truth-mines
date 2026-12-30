@@ -17,6 +17,7 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Filter Real Finset
 open scoped Classical Topology
 
@@ -26,7 +27,7 @@ variable {K T : Type} [Field K] [NumberField K] [Sampling] {α : K}
 theorem prefix_moderate (α : K) (f : ℤ → K) (hd : (Set.range d).Finite) (A : ℕ) :
     Moderate (fun n => chunk α f d 0 (A*n)) := by
   obtain ⟨C,hC,-,-,h⟩ := chunk_height α f hd
-  refine ⟨C*A+1,by positivity,.of_forall fun n => ?_⟩
+  refine moderate_iff.mpr ⟨C*A+1,by positivity,.of_forall fun n => ?_⟩
   apply (h _ _).trans
   rw [Nat.cast_mul,← mul_assoc,add_mul]
   exact le_add_of_nonneg_right (by positivity)

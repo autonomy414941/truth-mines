@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.MixedSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open TruthMines.WeakSlicing
 open Finset

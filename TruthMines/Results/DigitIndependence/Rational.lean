@@ -19,17 +19,18 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 open scoped Classical
 
 variable [Sampling] {x y : ℕ → ℚ} {r : ℝ}
 
 theorem mild_rat (h : Moderate x) : samplingScale.Mild (fun n => (x n : ℝ)) := by
-  let c := rate realPlace x + 1
-  have hc : x ∈ slower realPlace c := ⟨h,fun _ => lt_add_one _⟩
-  refine ⟨c,samplingScale.big_of_eventually ?_⟩
-  filter_upwards [tiny_of_below hc] with n hn
-  rw [real_abv,eq_ratCast,neg_mul,neg_neg] at hn
-  exact hn
+  have hc : samplingScale.Mild (fun n => (x n : ℂ)) :=
+    ExpScale.HeightO.mild (Rat.castHom ℂ) h
+  apply (samplingScale.mild_norm).mp
+  exact hc.norm.congr fun n => by
+    rw [Complex.norm_ratCast, Real.norm_eq_abs]
 
 /-- Only the values on moderate sequences enter the argument. -/
 def value (x : ℕ → ℚ) : Limit :=

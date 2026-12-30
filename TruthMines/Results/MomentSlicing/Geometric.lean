@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 
 open Finset
 

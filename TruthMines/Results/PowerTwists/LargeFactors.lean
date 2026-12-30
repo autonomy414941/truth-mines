@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.PowerTwists.HeightRange
 public import TruthMines.Results.RationalTwists.Transport
+public import TruthMines.Results.RationalTwists.Sizes
 
 /-!
 # The radical estimate for the large power factors

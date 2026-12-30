@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.IntersectionEmbedding.Sections
+public import Mathlib.Combinatorics.SetFamily.Shatter
+import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # Realizing a table on selected coordinates
@@ -13,7 +14,7 @@ can be made positive everywhere by flipping some of the extra coordinates.
 
 namespace TruthMines.Results.ExtremalEmbedding
 
-open Finset IntersectionEmbedding
+open Finset TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 variable {R X Y : Type}
 

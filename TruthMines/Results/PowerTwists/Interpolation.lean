@@ -19,8 +19,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {m : ℕ} {A B H z y l β δ : ℝ}
 
 lemma interpolation_room (hm : 0 < m) (h : 1 < (m:ℝ)*(1-β)) :

@@ -16,13 +16,13 @@ noncomputable section
 
 namespace TruthMines.CramerWold
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 
 namespace Sharp
 
-open TruthMines.Core.ProbabilityMixtures
+open TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {d : ℕ} {u v e : Space d} {s q t : ℝ}
 

@@ -69,7 +69,7 @@ lemma missing_of_surplus (hn : 2 ≤ n) (hp : p ∈ selected L (retained f n T L
   obtain ⟨hr,hh,_,_,v,hv,hv'⟩ := candidate_info hq
   rw [← hq'] at hv'
   refine ⟨y,hy,v,hv,hw.1,hw.2.1,q,hr,hh,⟨_,Int.natAbs_ne_zero.mp
-    (IntegralTwists.free_ne_zero hd),he,hv'⟩,?_⟩
+    (TruthMines.Core.NumberTheory.PowerFree.free_ne_zero hd),he,hv'⟩,?_⟩
   intro M hm h
   exact hk ⟨v,hv,M,hm,(earlier_iff f hn (factor_pos hy) (factor_pos hv) hw.1.1 hd he).mpr
     ⟨q,h,hr,hh,hlt,hv'⟩⟩

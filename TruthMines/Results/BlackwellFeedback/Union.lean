@@ -73,7 +73,7 @@ theorem finish {C : Type} [Fintype C] [Nonempty C] [NeZero (3*m)]
       have hh := card_union_add_card_inter a.val b.val
       rw [h,size,size] at hh
       omega
-    exact ⟨_,_,extend (Talk.done (id : Source m → _) id) (Nat.zero_le _),
+    exact ⟨_,_,Talk.extend (Talk.done (id : Source m → _) id) (Nat.zero_le _),
       fun a b hh ↦ (he a b hh).elim⟩
 
 theorem construct {C : Type} [Fintype C] [Nonempty C] [NeZero (3*m)]
@@ -82,7 +82,7 @@ theorem construct {C : Type} [Fintype C] [Nonempty C] [NeZero (3*m)]
       Fintype.card (Source m) * (m.choose i)^(L+1) < Fintype.card C ^ L) :
     Exact (Source m) (3*m+(k+4*t)) := by
   choose f g ht he using fun w : Word Bool (3*m) ↦ finish hc hr hv hd (zeros w)
-  exact Exact.of_on ⟨_,_,cascade silence silence f g ht,
+  exact Exact.of_on ⟨_,_,Talk.cascade silence silence f g ht,
     fun a b _ ↦ he _ a b (zeros_output a b).symm⟩
 
 

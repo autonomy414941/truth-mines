@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Mathlib.RingTheory.RamificationInertia.Basic
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.FieldUniformSubexponentialAbc
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
 
 /-!
 # Height & Siegel-Conductor Base Change, Multipunctured `ℙ¹`, Thue–Mahler Equations, and Monic Polynomial Discriminants
@@ -52,6 +53,8 @@ polynomials of prescribed discriminant over arbitrary algebraic number fields `K
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod prod_root_diffs_eq_sign_mul_discr)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
@@ -433,32 +436,6 @@ lemma absoluteLogHeight_natCast_le {K : Type*} [Field K] [NumberField K] (m : �
   have hsum := absoluteLogHeight_finset_sum_le (Finset.range m) (fun _ => (1 : K))
   simpa only [Finset.card_range, absoluteLogHeight_one, Finset.sum_const_zero, add_zero] using hsum
 
-lemma multiset_map_prod_eq_finset_prod {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ a ∈ s.toFinset, f a := by
-  change (s.map f).prod = (s.toFinset.val.map f).prod
-  rw [Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hs]
-
-lemma multiset_toFinset_card_of_nodup {α : Type*} [DecidableEq α]
-    {s : Multiset α} (hs : s.Nodup) :
-    s.toFinset.card = s.card := by
-  change Multiset.card s.toFinset.val = Multiset.card s
-  rw [Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hs]
-
-lemma multiset_erase_toFinset_of_nodup {α : Type*} [DecidableEq α]
-    {s : Multiset α} (hs : s.Nodup) (a : α) :
-    (s.erase a).toFinset = s.toFinset.erase a := by
-  ext x
-  simp only [Multiset.mem_toFinset, Finset.mem_erase]
-  by_cases hxa : x = a
-  · subst hxa
-    have hcnt : Multiset.count x (s.erase x) = 0 := by
-      have hle : Multiset.count x s ≤ 1 := Multiset.nodup_iff_count_le_one.mp hs x
-      rw [Multiset.count_erase_self]
-      omega
-    simp [Multiset.count_eq_zero.mp hcnt]
-  · simp [hxa, Multiset.mem_erase_of_ne hxa]
-
 lemma finitePlace_finset_sum_le {K ι : Type*} [Field K] [NumberField K]
     (v : FinitePlace K) (I : Finset ι) (f : ι → K) {B : ℝ} (hB : 0 ≤ B)
     (hf : ∀ i ∈ I, v (f i) ≤ B) :
@@ -586,7 +563,7 @@ theorem multipunctured_p1_siegel_subexponential
   have hnodup : D_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := D_L.roots.toFinset
   have hcard_R : R.card = D.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hcard3 : 3 ≤ R.card := by omega
   obtain ⟨T, hTR, hT_card⟩ := Finset.le_card_iff_exists_subset_card.mp hcard3
   obtain ⟨α₁, α₂, α₃, h12, h13, h23, hT_eq⟩ := Finset.card_eq_three.mp hT_card
@@ -744,7 +721,7 @@ lemma homogenizeEval_eq_leadingCoeff_mul_prod_roots {L : Type*} [Field L]
   let R : Finset L := F.roots.toFinset
   have hcard : R.card = F.natDegree := by
     dsimp only [R]
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots]
   by_cases hy : y = 0
   · subst hy
     have hrhs : F.leadingCoeff * ∏ a ∈ R, (x - a * 0) = F.leadingCoeff * x ^ F.natDegree := by
@@ -1247,7 +1224,7 @@ theorem thue_mahler_subexponential_bound
   have hnodup : F_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := F_L.roots.toFinset
   have hcard_R : R.card = F.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hcard3 : 3 ≤ R.card := by omega
   let S_F : Finset (FinitePlace K) := polyCoeffBadPlaces F
   let n_K : ℝ := (Module.finrank ℚ K : ℝ)
@@ -1445,7 +1422,7 @@ theorem thue_mahler_projective_sunit_subexponential_bound
   have hnodup : F_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := F_L.roots.toFinset
   have hcard_R : R.card = F.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hcard3 : 3 ≤ R.card := by omega
   obtain ⟨T, hTR, hT_card⟩ := Finset.le_card_iff_exists_subset_card.mp hcard3
   obtain ⟨α₁, α₂, α₃, h12, h13, h23, hT_eq⟩ := Finset.card_eq_three.mp hT_card
@@ -1591,49 +1568,6 @@ Improves Győry–Le Fourn (*Acta Arithmetica* 214, 2024, Theorem 3.1, p. 320) f
 dependence on `siegelLogConductor S` to sub-exponential `exp (C * subexpPsi W)` with explicit
 polynomial dependence on `|discr L|` across all splitting fields `[L : ℚ] ≤ d_max`. -/
 
-/-- Exact root-difference product formula for the discriminant of a monic separable polynomial
-splitting over `L`:
-`∏ α ∈ R, ∏ β ∈ R.erase α, (α - β) = (-1) ^ (m * (m - 1) / 2) * algebraMap K L P.discr`. -/
-lemma prod_root_diffs_eq_sign_mul_discr
-    {K L : Type*} [Field K] [Field L] [Algebra K L]
-    {P : K[X]} (hmon : P.Monic) (hsep : P.Separable) (hdeg1 : 1 ≤ P.natDegree)
-    (hsp : (P.map (algebraMap K L)).Splits) :
-    let φ := algebraMap K L
-    let P_L := P.map φ
-    let R := P_L.roots.toFinset
-    let m := P.natDegree
-    (∏ α ∈ R, ∏ β ∈ R.erase α, (α - β)) =
-      (-1 : L) ^ (m * (m - 1) / 2) * φ P.discr := by
-  intro φ P_L R m
-  have hdeg_pos : 0 < P.degree := Polynomial.natDegree_pos_iff_degree_pos.mp hdeg1
-  have hres_K := Polynomial.resultant_deriv hdeg_pos
-  change Polynomial.resultant P P.derivative m (m - 1) =
-    (-1 : K) ^ (m * (m - 1) / 2) * P.leadingCoeff * P.discr at hres_K
-  rw [hmon.leadingCoeff, mul_one] at hres_K
-  have hmap_res :
-      Polynomial.resultant P_L P_L.derivative m (m - 1) =
-        (-1 : L) ^ (m * (m - 1) / 2) * φ P.discr := by
-    have hderiv_map : P_L.derivative = P.derivative.map φ := Polynomial.derivative_map P φ
-    dsimp only [P_L] at hderiv_map ⊢
-    rw [hderiv_map, Polynomial.resultant_map_map, hres_K, map_mul, map_pow, map_neg, map_one]
-  have hm_L : P_L.natDegree = m := P.natDegree_map_eq_of_injective φ.injective
-  have hmon_L : P_L.Monic := hmon.map φ
-  have hnodup : P_L.roots.Nodup := Polynomial.nodup_roots hsep.map
-  have hderiv_deg : P_L.derivative.natDegree ≤ m - 1 := by
-    have h := Polynomial.natDegree_derivative_le P_L
-    omega
-  have hres_L := Polynomial.resultant_eq_prod_eval P_L P_L.derivative (m - 1) hderiv_deg hsp
-  rw [hm_L, hmon_L.leadingCoeff, one_pow, one_mul,
-    multiset_map_prod_eq_finset_prod hnodup] at hres_L
-  have hinner :
-      (∏ α ∈ R, P_L.derivative.eval α) = ∏ α ∈ R, ∏ β ∈ R.erase α, (α - β) := by
-    refine Finset.prod_congr rfl fun α hα => ?_
-    have hα_mem : α ∈ P_L.roots := Multiset.mem_toFinset.mp hα
-    rw [hsp.eval_root_derivative hmon_L hα_mem,
-      multiset_map_prod_eq_finset_prod (hnodup.erase α),
-      multiset_erase_toFinset_of_nodup hnodup α]
-  rw [← hinner, ← hres_L, hmap_res]
-
 /-- **Field-Uniform Monic Polynomial Discriminant Sub-Exponential Root-Difference &
 Trace-Centered Height Theorem**:
 For every degree bound `d_max : ℕ`, every number field `K` and extension `L` with
@@ -1679,7 +1613,7 @@ theorem monic_polynomial_discriminant_field_uniform_in_splitting_field (d_max : 
   have hnodup : P_L.roots.Nodup := Polynomial.nodup_roots hsep.map
   have hcard_R : R.card = m := by
     dsimp only [R, P_L, m]
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hm_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hm_L]
   let S_δ : Finset (FinitePlace K) := S ∪ sUnitSupport P.discr hdiscr0
   let S_L : Finset (FinitePlace L) := liftFinitePlaceSet L S_δ
   have hsub_S : S ⊆ S_δ := Finset.subset_union_left

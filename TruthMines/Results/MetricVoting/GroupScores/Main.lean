@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MetricVoting.GroupScores.GridChecks
-import TruthMines.Results.PPWEigenvalueSumConjecture3D.BrouwerFixedPoint5D
+import TruthMines.Core.Topology.BrouwerFixedPoint
 import TruthMines.Results.MetricVoting.GroupScores.Metric
 
 /-!
@@ -16,7 +16,7 @@ computational proof are in `certificates/randomized-metric-distortion`.
 
 namespace TruthMines.MetricVoting.GroupScores
 
-open TruthMines.PPWEigenvalueSumConjecture3D
+open TruthMines.Core.Topology.BrouwerFixedPoint
 open scoped Classical
 
 private theorem fixed_points (C : Type) [Fintype C] : CubeFP C := by

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.FractionalIdeal.Operations
 public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
 
 /-!
 # Fixed-Kummer Descent and Sub-Exponential Siegel Bounds for Hyperelliptic and Superelliptic Curves
@@ -36,6 +37,8 @@ superelliptic curves over arbitrary algebraic number fields `K`:
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
 
 namespace TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
@@ -507,7 +510,7 @@ theorem kummerMaxField_roots_and_nth_root {L : Type*} [Field L] [NumberField L]
     Polynomial.natDegree_X_pow_sub_C (n := N) (r := (1 : M))
   have hcard_U : U_N.card = N := by
     dsimp only [U_N]
-    rw [multiset_toFinset_card_of_nodup hnodup_1, ← hsp_1.natDegree_eq_card_roots, hdeg_1]
+    rw [Multiset.toFinset_card_of_nodup hnodup_1, ← hsp_1.natDegree_eq_card_roots, hdeg_1]
   have h1_mem : (1 : M) ∈ U_N := by
     dsimp only [U_N]
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hmon_1_sep.1.ne_zero]
@@ -764,7 +767,7 @@ lemma isDivisibleOutside_cubic_factor_of_sq_eq_eval {L : Type*} [Field L] [Numbe
   let R : Finset L := f_L.roots.toFinset
   have hcard_R : R.card = 3 := by
     dsimp only [R]
-    rw [multiset_toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg3]
+    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg3]
   have heval : f_L.eval x_L = f_L.leadingCoeff * ∏ γ ∈ R, (x_L - γ) := by
     rw [hsp.eval_eq_prod_roots x_L, multiset_map_prod_eq_finset_prod hnodup]
   obtain ⟨hxa, _, _⟩ :=
@@ -899,7 +902,7 @@ theorem superelliptic_siegel_subexponential
   have hnodup_L : f_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := f_L.roots.toFinset
   have hcard_R : R.card = f.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup_L, ← hsp_L.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup_L, ← hsp_L.natDegree_eq_card_roots, hdeg_L]
   obtain ⟨T₂, hT₂R, hT₂_card⟩ :=
     Finset.le_card_iff_exists_subset_card.mp (show 2 ≤ R.card by omega)
   obtain ⟨α₁, α₂, hα12, hT₂_eq⟩ := Finset.card_eq_two.mp hT₂_card
@@ -1608,7 +1611,7 @@ theorem short_hyperelliptic_siegel_subexponential
   have hnodup_L : f_L.roots.Nodup := Polynomial.nodup_roots hsep_L
   let R : Finset L := f_L.roots.toFinset
   have hcard_R : R.card = f.natDegree := by
-    rw [multiset_toFinset_card_of_nodup hnodup_L, ← hsp_L.natDegree_eq_card_roots, hdeg_L]
+    rw [Multiset.toFinset_card_of_nodup hnodup_L, ← hsp_L.natDegree_eq_card_roots, hdeg_L]
   let S_bad : Finset (FinitePlace L) := splitPolyBadPlaces f_L
   let M := KummerMaxField 2 S_bad
   let φ_M : L →+* M := algebraMap L M

@@ -15,9 +15,9 @@ noncomputable section
 
 namespace TruthMines.WeakSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open TruthMines.Core.TransportDual Finset
+open TruthMines.Core.Analysis.TransportDual Finset
 
 /-- An admissible charge. The normalized costs must be bounded by the budget.
 In odd codimension the sum over the geometric scales must also fit. -/

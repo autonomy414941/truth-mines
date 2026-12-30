@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Representation
+public import TruthMines.Results.RationalTwists.Support
 
 /-!
 # Prime support with the denominator included

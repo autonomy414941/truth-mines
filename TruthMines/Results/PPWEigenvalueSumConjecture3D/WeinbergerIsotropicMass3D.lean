@@ -12,7 +12,7 @@ public import Mathlib.Topology.MetricSpace.Sequences
 public import Mathlib.Topology.Order.Compact
 public import TruthMines.Results.PPWEigenvalueSumConjecture3D.RayleighRitz3D
 public import TruthMines.Results.PPWEigenvalueSumConjecture3D.SphericalBesselQuotient3D
-public import TruthMines.Results.PPWEigenvalueSumConjecture3D.BrouwerFixedPoint5D
+import TruthMines.Core.Topology.BrouwerFixedPoint
 
 /-!
 # 3D Weinberger Centering, 5D Spectrahedral Fixed Point, and $SO(3)$ Diagonalization
@@ -52,6 +52,7 @@ set_option autoImplicit false
 open scoped BigOperators Matrix Topology Real
 open Filter MeasureTheory Set ContinuousLinearMap
 open TruthMines.ThreeDimDirichletEigenvalueRatios
+open TruthMines.Core.Topology.BrouwerFixedPoint (brouwer_fixed_point_box)
 
 namespace TruthMines.PPWEigenvalueSumConjecture3D
 

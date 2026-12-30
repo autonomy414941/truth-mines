@@ -19,8 +19,6 @@ noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (Exact exact_signed exists_exact free_ne_zero)
-
 def extraction (a : ℕ) :=
   if h : a ≠ 0 then (exists_exact h (by decide : 2 ≠ 0)).choose else 1
 

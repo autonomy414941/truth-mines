@@ -22,6 +22,7 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Filter Real Finset
 open scoped Classical Topology
 
@@ -32,7 +33,7 @@ variable {K : IntermediateField ℚ ℂ} [NumberField K] [Sampling]
 
 private theorem generated {x : ℕ → K} (h : Moderate x) :
     ∃ v, Generated v ∧ v =ᶠ[along] fun n => K.val (x n) := by
-  obtain ⟨B,hB,h⟩ := h
+  obtain ⟨B,hB,h⟩ := moderate_iff.mp h
   exact generate K.val hB.le h
 
 theorem Comparison.expands (H : Comparison d) (hd : (Set.range d).Finite)

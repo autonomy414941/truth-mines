@@ -5,6 +5,8 @@ public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.E
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.GermCoordinates
 public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 public import Mathlib.Order.Filter.Germ.Basic
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.SamplingScale
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.HeightScale
 
 /-!
 # Sequences over a number field
@@ -18,18 +20,19 @@ irrelevant along the chosen ultrafilter.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Transcendence.CurvePeriods
+open TruthMines.Core.NumberTheory Arith Transcendence.CurvePeriods
 open Filter
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
 variable {K I : Type} [Field K] [Sampling]
 
-def atScale : (ℕ → K) →+* Germ along K := Germ.coeRingHom along
+abbrev atScale : (ℕ → K) →+* Germ along K := Germ.coeRingHom along
 
 @[simp] theorem atScale_smul (c : K) (x : ℕ → K) :
     atScale (c • x) = c • atScale x := rfl
@@ -42,29 +45,30 @@ theorem escapes [Fintype I] {x : I → ℕ → K} (hx : LinearIndependent K (atS
   TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.GermCoordinates.escape_germs (fun n i => x i n) hx
 
 theorem scale_tendsto : Tendsto (fun n : ℕ => (n : ℝ)) along atTop :=
-  tendsto_natCast_atTop_atTop.mono_left along_le
+  samplingScale.tendsto
 
 variable [NumberField K] {x y : ℕ → K}
 
-/-- Linear logarithmic height along the sampling scales. -/
-def Moderate (x : ℕ → K) : Prop :=
-  ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, height (x n) ≤ B * n
+/-- The shared linear-height predicate at the selected sampling scale. -/
+abbrev Moderate (x : ℕ → K) : Prop := samplingScale.HeightO x
 
-theorem Moderate.mul (hx : Moderate x) (hy : Moderate y) : Moderate (x * y) := by
-  obtain ⟨B,hB,hx⟩ := hx
-  obtain ⟨C,hC,hy⟩ := hy
-  refine ⟨B+C, add_pos hB hC, ?_⟩
-  filter_upwards [hx,hy] with n hn hm
-  rw [Pi.mul_apply, add_mul]
-  exact (height_mul_le ..).trans (add_le_add hn hm)
+/-- The original explicit positive height bound, in the canonical scale. -/
+theorem moderate_iff : Moderate x ↔
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, height (x n) ≤ B * n :=
+  samplingScale.heightO_iff
 
-theorem Moderate.const (x : K) : Moderate (fun _ => x) := by
-  refine ⟨1,zero_lt_one,?_⟩
-  simpa only [one_mul] using scale_tendsto.eventually (eventually_ge_atTop (height x))
+theorem Moderate.mul (hx : Moderate x) (hy : Moderate y) : Moderate (x * y) :=
+  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.mul hx hy
+
+theorem Moderate.add (hx : Moderate x) (hy : Moderate y) : Moderate (x + y) :=
+  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.add hx hy
+
+theorem Moderate.const (x : K) : Moderate (fun _ => x) :=
+  samplingScale.heightO_const x
 
 theorem height_sum [Fintype I] {x : I → ℕ → K} (h : ∀ i, Moderate (x i)) :
     ∃ B : ℝ, 0 < B ∧ ∀ᶠ n in along, (∑ i, height (x i n)) ≤ B * n := by
-  choose B hB hb using h
+  choose B hB hb using fun i => moderate_iff.mp (h i)
   have hp := Finset.sum_nonneg (s := Finset.univ) fun i _ => (hB i).le
   refine ⟨(∑ i, B i) + 1,add_pos_of_nonneg_of_pos hp zero_lt_one, ?_⟩
   filter_upwards [eventually_all.mpr hb] with n hn
@@ -94,4 +98,4 @@ theorem common_marks [Finite I] {u : I → ℕ → K} (hu : ∀ i, u i ∈ shift
     have h' : w ∉ hf.toFinset := hv
     exact (not_not.mp (mt hf.mem_toFinset.mpr h')) i n
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

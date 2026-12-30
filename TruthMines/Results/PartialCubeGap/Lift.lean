@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.PartialCubeGap.Projection
 public import TruthMines.Results.PartialCubeGap.Seed
-public import TruthMines.Results.ExtremalEmbedding.Reduction
+public import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # An unrestricted set of labels adds to the completion cost
@@ -17,26 +17,9 @@ such an edge. The final projection is an extremal extension of the seed.
 
 namespace TruthMines.Results.PartialCubeGap
 
-open Finset SignedBall AmpleObstruction ExtremalEmbedding
-open scoped FinsetFamily
+open Finset SignedBall AmpleObstruction TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 variable {W : Type} [DecidableEq W] {D : Finset (Finset W)} {i : W}
-
-private theorem has_edge (hd : D.card = D.shatterer.card) {x y : Finset W}
-    (hx : x ∈ D) (hy : y ∈ D) (hi : i ∈ x) (hn : i ∉ y) : (edges i D).Nonempty := by
-  have eq : (𝓓 i D).shatterer = D.shatterer := by
-    apply eq_of_subset_of_card_le (shatterer_compress_subset_shatterer i D)
-    rw [← hd, ← Down.card_compression i D]
-    exact card_le_card_shatterer _
-  have hs : {i} ∈ D.shatterer := by
-    apply mem_shatterer.mpr
-    intro t ht
-    rcases subset_singleton_iff.mp ht with rfl | rfl
-    · exact ⟨y,hy,by simp [hn]⟩
-    exact ⟨x,hx,inter_eq_left.mpr (singleton_subset_iff.mpr hi)⟩
-  rw [← eq] at hs
-  obtain ⟨u,hu,hu'⟩ := (mem_shatterer.mp hs).exists_superset
-  exact ⟨u,mem_filter.mpr ⟨hu, singleton_subset_iff.mp hu'⟩⟩
 
 def FreeSeed (D : Finset (Finset W)) (e : Bit ↪ W) (s : Finset W) : Prop :=
   ∀ b ∈ seed, ∀ z : Finset W, ∃ t ∈ D,
@@ -64,7 +47,7 @@ private theorem strip (hd : D.card = D.shatterer.card) (hi : i ∉ s)
     obtain ⟨a,-,rfl⟩ := mem_map.mp he
     exact (hyb a).trans (hxb a).symm
   have fx : x ∈ face D Tᶜ x := mem_face.mpr ⟨hx,fun _ _ => Iff.rfl⟩
-  obtain ⟨t,ht⟩ := has_edge (section_extremal hd _ _) fx fy xi yi
+  obtain ⟨t,ht⟩ := edges_nonempty (section_extremal hd _ _) fx fy xi yi
   obtain ⟨hit,h₁,h₂⟩ := mem_edges.mp ht
   obtain ⟨htD,hagree⟩ := mem_face.mp h₁
   refine ⟨t, mem_edges.mpr ⟨hit,htD,(mem_face.mp h₂).1⟩, fun a => ?_, fun j hj => ?_⟩

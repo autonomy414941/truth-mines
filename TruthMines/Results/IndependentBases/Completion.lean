@@ -17,7 +17,8 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling] [Fintype A]
@@ -31,16 +32,11 @@ theorem slow_mul (hx : x ∈ slower v (r - rate v y)) (hy : Moderate y) :
   exact lt_sub_iff_add_lt.mp (hx.2 (left_ne_zero_of_mul h))
 
 theorem moderate_sub (hx : Moderate x) (hy : Moderate y) : Moderate (x - y) := by
-  have hn : Moderate (-y) := by
-    simpa only [← Pi.one_def, ← Pi.neg_def, neg_mul, one_mul] using
-      (Moderate.const (-1 : K)).mul hy
   rw [sub_eq_add_neg]
-  exact hx.add hn
+  exact hx.add (TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.neg hy)
 
-theorem moderate_inv (hx : Moderate x) : Moderate x⁻¹ := by
-  obtain ⟨B,hB,h⟩ := hx
-  refine ⟨B,hB,?_⟩
-  simpa only [Pi.inv_apply,height_inv] using h
+theorem moderate_inv (hx : Moderate x) : Moderate x⁻¹ :=
+  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.inv hx
 
 theorem moderate_sum {a : A → ℕ → K} (ha : ∀ i, Moderate (a i)) :
     Moderate (∑ i, a i) := by

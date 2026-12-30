@@ -18,6 +18,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+
 open Core.NumberTheory Arith Transcendence.CurvePeriods
 open Filter Module
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)

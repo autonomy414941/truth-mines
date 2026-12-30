@@ -22,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.Core.OrthogonalHaar TruthMines.Core.MeasureTheory.WeakMoment
+open TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.MeasureTheory.WeakMoment
 open scoped RealInnerProductSpace
 
 section DistanceDefs

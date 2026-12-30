@@ -17,13 +17,13 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 
 
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing
 
 variable {d : ℕ} [NeZero d] {p q M D B : ℝ} {μ ν : Measure (Space d)}
   [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]

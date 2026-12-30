@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Restrictions
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Restrictions
 import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
 import TruthMines.Core.NumberTheory.Transcendence.Shared.PrecisionBounds
 
@@ -15,11 +15,11 @@ dimension. Cancelling it gives a bound independent of the shifts.
 public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
-open Core.NumberTheory Arith Transcendence.CurvePeriods
+open TruthMines.Core.NumberTheory Arith Transcendence.CurvePeriods
 open Core.LinearAlgebra.ThresholdBasis (rows row_selection)
-open Core.NumberTheory.Transcendence.PrecisionBounds (cancel_dimension)
+open TruthMines.Core.NumberTheory.Transcendence.PrecisionBounds (cancel_dimension)
 open Filter Module
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
@@ -106,4 +106,4 @@ theorem precision_bound [Nonempty I]
   exact precision_bound_of_restrictions hv' hx a ht hv hd hH hh U M hM hU
     (independent_restrictions hu hi M f v p hp he) hsmall
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

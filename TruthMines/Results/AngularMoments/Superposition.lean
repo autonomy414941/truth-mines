@@ -17,11 +17,11 @@ namespace TruthMines.AngularMoments
 
 open TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.EvenSlicing hiding shift
-open TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold hiding radius
-open TruthMines.Core.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open Finset
 open TruthMines.MixedSlicing TruthMines.FourierCritical
 open scoped ContDiff

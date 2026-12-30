@@ -22,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
+open TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual
 open scoped InnerProductSpace
 
 variable {d : ℕ}

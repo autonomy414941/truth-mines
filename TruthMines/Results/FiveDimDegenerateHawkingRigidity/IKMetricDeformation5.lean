@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLieVariation
 
 /-!
 Coordinate proof specialized to five spacetime dimensions, adapting the
@@ -38,7 +39,7 @@ def covDerivSym2_5 (g : Sym2Field5) (P : Sym2Field5) (x : Vec5) (α μ ν : Fin 
   (∑ lam : Fin 5, christoffel5 g x lam α ν * P x μ lam)
 
 /-- `(1, 2)` tensor Lie derivative `(ℒ_Z Γ)^σ_{μν}(x)` of the Levi-Civita connection `christoffel5 g`
-along a vector field `Z` (Yano 1957, Ch. III, eq. (4.4)). -/
+along a vector field `Z` (Yano 1957, Ch. I, §4). -/
 def lieDerivChristoffel5 (Z : VecField5) (g : Sym2Field5) (x : Vec5) (σ μ ν : Fin 5) : ℝ :=
   (∑ α : Fin 5, Z x α * pderiv5 α (fun z => christoffel5 g z σ μ ν) x) -
   (∑ α : Fin 5, christoffel5 g x α μ ν * pderiv5 α (fun z => Z z σ) x) +
@@ -95,19 +96,8 @@ lemma christoffel5_symm {U : Set Vec5} (hOpen : IsOpen U) {g : Sym2Field5}
 lemma lieDerivMetric5_symm {U : Set Vec5} (hOpen : IsOpen U) {g : Sym2Field5} {Z : VecField5}
     (hSymm : ∀ z ∈ U, (g z).IsSymm) {x : Vec5} (hx : x ∈ U) (μ ν : Fin 5) :
     lieDerivMetric5 Z g x μ ν = lieDerivMetric5 Z g x ν μ := by
-  have hgs : ∀ a b : Fin 5, g x a b = g x b a := fun a b => by
-    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm x hx) b) a
-  unfold lieDerivMetric5
-  have h1 : (∑ σ : Fin 5, Z x σ * pderiv5 σ (fun z => g z μ ν) x) =
-      ∑ σ : Fin 5, Z x σ * pderiv5 σ (fun z => g z ν μ) x := by
-    refine Finset.sum_congr rfl fun σ _ => by rw [pderiv5_metric_symm hOpen hSymm hx σ μ ν]
-  have h2 : (∑ σ : Fin 5, g x σ ν * pderiv5 μ (fun z => Z z σ) x) =
-      ∑ σ : Fin 5, g x ν σ * pderiv5 μ (fun z => Z z σ) x := by
-    refine Finset.sum_congr rfl fun σ _ => by rw [hgs σ ν]
-  have h3 : (∑ σ : Fin 5, g x μ σ * pderiv5 ν (fun z => Z z σ) x) =
-      ∑ σ : Fin 5, g x σ μ * pderiv5 ν (fun z => Z z σ) x := by
-    refine Finset.sum_congr rfl fun σ _ => by rw [hgs μ σ]
-  linarith
+  exact Coordinate.lieMetric_symm basisVec5 (Z := fun z i => Z z i) hOpen hSymm hx μ ν
+
 
 lemma sum_metric_mul_christoffel5 {U : Set Vec5} {g : Sym2Field5}
     (hdet : ∀ z ∈ U, (g z).det ≠ 0) {x : Vec5} (hx : x ∈ U) (τ μ ν : Fin 5) :
@@ -117,7 +107,7 @@ lemma sum_metric_mul_christoffel5 {U : Set Vec5} {g : Sym2Field5}
   exact Coordinate.lower_christoffel pderiv5 (g := g) (x := x) (hdet x hx) τ μ ν
 
 /-- **Exact 5D Yano–Palatini Christoffel Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.6); Ionescu–Klainerman `arXiv:1108.3575`, §2):
+(Ionescu–Klainerman, `arXiv:1108.3575v1`, Lemma 2.2):
 For any smooth symmetric nonsingular 5D metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Γ)^σ_{μν} = (1/2) g^{στ} (∇_μ (ℒ_Z g)_{ντ} + ∇_ν (ℒ_Z g)_{μτ} - ∇_τ (ℒ_Z g)_{μν})`. -/
 theorem lieDerivChristoffel5_eq_palatini
@@ -132,210 +122,12 @@ theorem lieDerivChristoffel5_eq_palatini
         (covDerivSym2_5 g (lieDerivMetric5 Z g) x μ ν τ +
          covDerivSym2_5 g (lieDerivMetric5 Z g) x ν μ τ -
          covDerivSym2_5 g (lieDerivMetric5 Z g) x τ μ ν) := by
-  have hZ_coord := smoothComponent5 hZ
-  have hgs : ∀ a b : Fin 5, g x a b = g x b a := fun a b => by
-    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm x hx) b) a
-  have hgd (a b : Fin 5) := differentiableComponent5 hOpen hx (hg a b)
-  have hpgd (c a b : Fin 5) := differentiablePartial5 hOpen hx (hg a b) c
-  have hZd (a : Fin 5) := differentiableComponent5 hOpen hx (hZ_coord a)
-  have hpZd (c a : Fin 5) := differentiablePartial5 hOpen hx (hZ_coord a) c
-  have hΓd (s a b : Fin 5) := differentiableComponent5 hOpen hx (contDiffOn_christoffel5 hOpen hg hdet s a b)
-  have hlow : ∀ τ : Fin 5,
-      ∑ ρ : Fin 5, g x τ ρ * lieDerivChristoffel5 Z g x ρ μ ν =
-        (1 / 2 : ℝ) *
-          (covDerivSym2_5 g (lieDerivMetric5 Z g) x μ ν τ +
-           covDerivSym2_5 g (lieDerivMetric5 Z g) x ν μ τ -
-           covDerivSym2_5 g (lieDerivMetric5 Z g) x τ μ ν) := by
-    intro τ
-    have hd_low : ∀ α : Fin 5,
-        ∑ ρ : Fin 5, g x τ ρ * pderiv5 α (fun z => christoffel5 g z ρ μ ν) x =
-          (1 / 2 : ℝ) * (pderiv5 α (pderiv5 μ (fun z => g z ν τ)) x +
-            pderiv5 α (pderiv5 ν (fun z => g z μ τ)) x -
-            pderiv5 α (pderiv5 τ (fun z => g z μ ν)) x) -
-          ∑ ρ : Fin 5, pderiv5 α (fun z => g z τ ρ) x * christoffel5 g x ρ μ ν := by
-      intro α
-      have hev : (fun z => ∑ ρ : Fin 5, g z τ ρ * christoffel5 g z ρ μ ν) =ᶠ[nhds x]
-          fun z => (1 / 2 : ℝ) * (pderiv5 μ (fun w => g w ν τ) z +
-            pderiv5 ν (fun w => g w μ τ) z - pderiv5 τ (fun w => g w μ ν) z) := by
-        filter_upwards [hOpen.mem_nhds hx] with z hz
-        exact sum_metric_mul_christoffel5 hdet hz τ μ ν
-      have h1 := pderiv5_congr_nhds hev α
-      rw [pderiv5_sum univ (f := fun ρ z => g z τ ρ * christoffel5 g z ρ μ ν)
-        (fun ρ _ => (hgd τ ρ).fun_mul (hΓd ρ μ ν)) α] at h1
-      have h1L : (∑ ρ : Fin 5, pderiv5 α (fun z => g z τ ρ * christoffel5 g z ρ μ ν) x) =
-          (∑ ρ : Fin 5, pderiv5 α (fun z => g z τ ρ) x * christoffel5 g x ρ μ ν) +
-          (∑ ρ : Fin 5, g x τ ρ * pderiv5 α (fun z => christoffel5 g z ρ μ ν) x) := by
-        rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun ρ _ => pderiv5_mul (hgd τ ρ) (hΓd ρ μ ν) α
-      have h1R : pderiv5 α (fun z => (1 / 2 : ℝ) * (pderiv5 μ (fun w => g w ν τ) z +
-            pderiv5 ν (fun w => g w μ τ) z - pderiv5 τ (fun w => g w μ ν) z)) x =
-          (1 / 2 : ℝ) * (pderiv5 α (pderiv5 μ (fun z => g z ν τ)) x +
-            pderiv5 α (pderiv5 ν (fun z => g z μ τ)) x -
-            pderiv5 α (pderiv5 τ (fun z => g z μ ν)) x) := by
-        rw [pderiv5_const_mul (1 / 2 : ℝ) (((hpgd μ ν τ).fun_add (hpgd ν μ τ)).fun_sub (hpgd τ μ ν)) α,
-            pderiv5_sub ((hpgd μ ν τ).fun_add (hpgd ν μ τ)) (hpgd τ μ ν) α,
-            pderiv5_add (hpgd μ ν τ) (hpgd ν μ τ) α]
-      linarith
-    have hd_pi : ∀ c a b : Fin 5,
-        pderiv5 c (fun z => lieDerivMetric5 Z g z a b) x =
-          (∑ α : Fin 5, (pderiv5 c (fun z => Z z α) x * pderiv5 α (fun z => g z a b) x +
-            Z x α * pderiv5 c (pderiv5 α (fun z => g z a b)) x)) +
-          (∑ α : Fin 5, (pderiv5 c (fun z => g z α b) x * pderiv5 a (fun z => Z z α) x +
-            g x α b * pderiv5 c (pderiv5 a (fun z => Z z α)) x)) +
-          (∑ α : Fin 5, (pderiv5 c (fun z => g z a α) x * pderiv5 b (fun z => Z z α) x +
-            g x a α * pderiv5 c (pderiv5 b (fun z => Z z α)) x)) := by
-      intro c a b
-      unfold lieDerivMetric5
-      have hs1 : DifferentiableAt ℝ (fun z => ∑ σ : Fin 5, Z z σ * pderiv5 σ (fun w => g w a b) z) x :=
-        DifferentiableAt.fun_sum fun σ _ => (hZd σ).fun_mul (hpgd σ a b)
-      have hs2 : DifferentiableAt ℝ (fun z => ∑ σ : Fin 5, g z σ b * pderiv5 a (fun w => Z w σ) z) x :=
-        DifferentiableAt.fun_sum fun σ _ => (hgd σ b).fun_mul (hpZd a σ)
-      have hs3 : DifferentiableAt ℝ (fun z => ∑ σ : Fin 5, g z a σ * pderiv5 b (fun w => Z w σ) z) x :=
-        DifferentiableAt.fun_sum fun σ _ => (hgd a σ).fun_mul (hpZd b σ)
-      rw [pderiv5_add (hs1.fun_add hs2) hs3 c, pderiv5_add hs1 hs2 c,
-          pderiv5_sum univ (f := fun σ z => Z z σ * pderiv5 σ (fun w => g w a b) z)
-            (fun σ _ => (hZd σ).fun_mul (hpgd σ a b)) c,
-          pderiv5_sum univ (f := fun σ z => g z σ b * pderiv5 a (fun w => Z w σ) z)
-            (fun σ _ => (hgd σ b).fun_mul (hpZd a σ)) c,
-          pderiv5_sum univ (f := fun σ z => g z a σ * pderiv5 b (fun w => Z w σ) z)
-            (fun σ _ => (hgd a σ).fun_mul (hpZd b σ)) c]
-      congr 1
-      · congr 1
-        · refine Finset.sum_congr rfl fun σ _ => pderiv5_mul (hZd σ) (hpgd σ a b) c
-        · refine Finset.sum_congr rfl fun σ _ => pderiv5_mul (hgd σ b) (hpZd a σ) c
-      · refine Finset.sum_congr rfl fun σ _ => pderiv5_mul (hgd a σ) (hpZd b σ) c
-    have hΓpi_cancel :
-        (∑ lam : Fin 5, christoffel5 g x lam μ ν * lieDerivMetric5 Z g x lam τ) +
-        (∑ lam : Fin 5, christoffel5 g x lam μ τ * lieDerivMetric5 Z g x ν lam) +
-        (∑ lam : Fin 5, christoffel5 g x lam ν μ * lieDerivMetric5 Z g x lam τ) +
-        (∑ lam : Fin 5, christoffel5 g x lam ν τ * lieDerivMetric5 Z g x μ lam) -
-        (∑ lam : Fin 5, christoffel5 g x lam τ μ * lieDerivMetric5 Z g x lam ν) -
-        (∑ lam : Fin 5, christoffel5 g x lam τ ν * lieDerivMetric5 Z g x μ lam) =
-        2 * ∑ ρ : Fin 5, christoffel5 g x ρ μ ν * lieDerivMetric5 Z g x τ ρ := by
-      simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun lam _ => ?_
-      rw [christoffel5_symm hOpen hSymm hx lam ν μ,
-          christoffel5_symm hOpen hSymm hx lam τ μ,
-          christoffel5_symm hOpen hSymm hx lam τ ν,
-          lieDerivMetric5_symm hOpen hSymm hx lam τ,
-          lieDerivMetric5_symm hOpen hSymm hx ν lam]
-      ring
-    have hLHS :
-        ∑ ρ : Fin 5, g x τ ρ * lieDerivChristoffel5 Z g x ρ μ ν =
-          (∑ α : Fin 5, Z x α * ((1 / 2 : ℝ) * (pderiv5 α (pderiv5 μ (fun z => g z ν τ)) x +
-            pderiv5 α (pderiv5 ν (fun z => g z μ τ)) x -
-            pderiv5 α (pderiv5 τ (fun z => g z μ ν)) x))) -
-          (∑ α : Fin 5, ∑ ρ : Fin 5, Z x α * pderiv5 α (fun z => g z τ ρ) x * christoffel5 g x ρ μ ν) -
-          (∑ ρ : Fin 5, ∑ α : Fin 5, g x τ ρ * christoffel5 g x α μ ν * pderiv5 α (fun z => Z z ρ) x) +
-          (∑ α : Fin 5, ((1 / 2 : ℝ) * (pderiv5 α (fun z => g z ν τ) x +
-            pderiv5 ν (fun z => g z α τ) x - pderiv5 τ (fun z => g z α ν) x)) *
-            pderiv5 μ (fun z => Z z α) x) +
-          (∑ α : Fin 5, ((1 / 2 : ℝ) * (pderiv5 μ (fun z => g z α τ) x +
-            pderiv5 α (fun z => g z μ τ) x - pderiv5 τ (fun z => g z μ α) x)) *
-            pderiv5 ν (fun z => Z z α) x) +
-          (∑ α : Fin 5, g x τ α * pderiv5 μ (pderiv5 ν (fun z => Z z α)) x) := by
-      unfold lieDerivChristoffel5
-      have hdist : ∑ ρ : Fin 5, g x τ ρ *
-            ((∑ α : Fin 5, Z x α * pderiv5 α (fun z => christoffel5 g z ρ μ ν) x) -
-             (∑ α : Fin 5, christoffel5 g x α μ ν * pderiv5 α (fun z => Z z ρ) x) +
-             (∑ α : Fin 5, christoffel5 g x ρ α ν * pderiv5 μ (fun z => Z z α) x) +
-             (∑ α : Fin 5, christoffel5 g x ρ μ α * pderiv5 ν (fun z => Z z α) x) +
-             pderiv5 μ (pderiv5 ν (fun z => Z z ρ)) x) =
-          (∑ α : Fin 5, Z x α * (∑ ρ : Fin 5, g x τ ρ * pderiv5 α (fun z => christoffel5 g z ρ μ ν) x)) -
-          (∑ ρ : Fin 5, ∑ α : Fin 5, g x τ ρ * christoffel5 g x α μ ν * pderiv5 α (fun z => Z z ρ) x) +
-          (∑ α : Fin 5, (∑ ρ : Fin 5, g x τ ρ * christoffel5 g x ρ α ν) * pderiv5 μ (fun z => Z z α) x) +
-          (∑ α : Fin 5, (∑ ρ : Fin 5, g x τ ρ * christoffel5 g x ρ μ α) * pderiv5 ν (fun z => Z z α) x) +
-          (∑ α : Fin 5, g x τ α * pderiv5 μ (pderiv5 ν (fun z => Z z α)) x) := by
-        simp only [Fin.sum_univ_five]; ring
-      rw [hdist]
-      simp_rw [hd_low, sum_metric_mul_christoffel5 hdet hx]
-      simp only [Fin.sum_univ_five]; ring
-    have hRHS :
-        (1 / 2 : ℝ) *
-          (covDerivSym2_5 g (lieDerivMetric5 Z g) x μ ν τ +
-           covDerivSym2_5 g (lieDerivMetric5 Z g) x ν μ τ -
-           covDerivSym2_5 g (lieDerivMetric5 Z g) x τ μ ν) =
-        (1 / 2 : ℝ) * (pderiv5 μ (fun z => lieDerivMetric5 Z g z ν τ) x +
-          pderiv5 ν (fun z => lieDerivMetric5 Z g z μ τ) x -
-          pderiv5 τ (fun z => lieDerivMetric5 Z g z μ ν) x) -
-        ∑ ρ : Fin 5, christoffel5 g x ρ μ ν * lieDerivMetric5 Z g x τ ρ := by
-      unfold covDerivSym2_5
-      linarith [hΓpi_cancel]
-    have hΓpi_expand :
-        ∑ ρ : Fin 5, christoffel5 g x ρ μ ν * lieDerivMetric5 Z g x τ ρ =
-          (∑ α : Fin 5, ∑ ρ : Fin 5, Z x α * pderiv5 α (fun z => g z τ ρ) x * christoffel5 g x ρ μ ν) +
-          (∑ α : Fin 5, ((1 / 2 : ℝ) * (pderiv5 μ (fun z => g z ν α) x +
-            pderiv5 ν (fun z => g z μ α) x - pderiv5 α (fun z => g z μ ν) x)) *
-            pderiv5 τ (fun z => Z z α) x) +
-          (∑ ρ : Fin 5, ∑ α : Fin 5, g x τ ρ * christoffel5 g x α μ ν * pderiv5 α (fun z => Z z ρ) x) := by
-      unfold lieDerivMetric5
-      have h1 : ∑ ρ : Fin 5, christoffel5 g x ρ μ ν *
-            ((∑ α : Fin 5, Z x α * pderiv5 α (fun z => g z τ ρ) x) +
-             (∑ α : Fin 5, g x α ρ * pderiv5 τ (fun z => Z z α) x) +
-             (∑ α : Fin 5, g x τ α * pderiv5 ρ (fun z => Z z α) x)) =
-          (∑ α : Fin 5, ∑ ρ : Fin 5, Z x α * pderiv5 α (fun z => g z τ ρ) x * christoffel5 g x ρ μ ν) +
-          (∑ α : Fin 5, (∑ ρ : Fin 5, g x α ρ * christoffel5 g x ρ μ ν) * pderiv5 τ (fun z => Z z α) x) +
-          (∑ ρ : Fin 5, ∑ α : Fin 5, g x τ ρ * christoffel5 g x α μ ν * pderiv5 α (fun z => Z z ρ) x) := by
-        simp only [Fin.sum_univ_five]; ring
-      rw [h1]
-      simp_rw [sum_metric_mul_christoffel5 hdet hx]
-    rw [hLHS, hRHS, hΓpi_expand, hd_pi μ ν τ, hd_pi ν μ τ, hd_pi τ μ ν]
-    have hdiff_zero :
-        ((∑ α : Fin 5, Z x α * ((1 / 2 : ℝ) * (pderiv5 α (pderiv5 μ (fun z => g z ν τ)) x +
-            pderiv5 α (pderiv5 ν (fun z => g z μ τ)) x -
-            pderiv5 α (pderiv5 τ (fun z => g z μ ν)) x))) +
-         (∑ α : Fin 5, ((1 / 2 : ℝ) * (pderiv5 α (fun z => g z ν τ) x +
-            pderiv5 ν (fun z => g z α τ) x - pderiv5 τ (fun z => g z α ν) x)) *
-            pderiv5 μ (fun z => Z z α) x) +
-         (∑ α : Fin 5, ((1 / 2 : ℝ) * (pderiv5 μ (fun z => g z α τ) x +
-            pderiv5 α (fun z => g z μ τ) x - pderiv5 τ (fun z => g z μ α) x)) *
-            pderiv5 ν (fun z => Z z α) x) +
-         (∑ α : Fin 5, g x τ α * pderiv5 μ (pderiv5 ν (fun z => Z z α)) x) +
-         (∑ α : Fin 5, ((1 / 2 : ℝ) * (pderiv5 μ (fun z => g z ν α) x +
-            pderiv5 ν (fun z => g z μ α) x - pderiv5 α (fun z => g z μ ν) x)) *
-            pderiv5 τ (fun z => Z z α) x)) -
-        ((1 / 2 : ℝ) * (
-          ((∑ α : Fin 5, (pderiv5 μ (fun z => Z z α) x * pderiv5 α (fun z => g z ν τ) x +
-            Z x α * pderiv5 μ (pderiv5 α (fun z => g z ν τ)) x)) +
-           (∑ α : Fin 5, (pderiv5 μ (fun z => g z α τ) x * pderiv5 ν (fun z => Z z α) x +
-            g x α τ * pderiv5 μ (pderiv5 ν (fun z => Z z α)) x)) +
-           (∑ α : Fin 5, (pderiv5 μ (fun z => g z ν α) x * pderiv5 τ (fun z => Z z α) x +
-            g x ν α * pderiv5 μ (pderiv5 τ (fun z => Z z α)) x))) +
-          ((∑ α : Fin 5, (pderiv5 ν (fun z => Z z α) x * pderiv5 α (fun z => g z μ τ) x +
-            Z x α * pderiv5 ν (pderiv5 α (fun z => g z μ τ)) x)) +
-           (∑ α : Fin 5, (pderiv5 ν (fun z => g z α τ) x * pderiv5 μ (fun z => Z z α) x +
-            g x α τ * pderiv5 ν (pderiv5 μ (fun z => Z z α)) x)) +
-           (∑ α : Fin 5, (pderiv5 ν (fun z => g z μ α) x * pderiv5 τ (fun z => Z z α) x +
-            g x μ α * pderiv5 ν (pderiv5 τ (fun z => Z z α)) x))) -
-          ((∑ α : Fin 5, (pderiv5 τ (fun z => Z z α) x * pderiv5 α (fun z => g z μ ν) x +
-            Z x α * pderiv5 τ (pderiv5 α (fun z => g z μ ν)) x)) +
-           (∑ α : Fin 5, (pderiv5 τ (fun z => g z α ν) x * pderiv5 μ (fun z => Z z α) x +
-            g x α ν * pderiv5 τ (pderiv5 μ (fun z => Z z α)) x)) +
-           (∑ α : Fin 5, (pderiv5 τ (fun z => g z μ α) x * pderiv5 ν (fun z => Z z α) x +
-            g x μ α * pderiv5 τ (pderiv5 ν (fun z => Z z α)) x))))) = 0 := by
-      simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
-      rw [← Finset.sum_sub_distrib]
-      convert Finset.sum_const_zero with α _
-      rw [pderiv5_comm hOpen (hg ν τ) hx μ α,
-          pderiv5_comm hOpen (hg μ τ) hx ν α,
-          pderiv5_comm hOpen (hg μ ν) hx τ α,
-          pderiv5_comm hOpen (hZ_coord α) hx ν μ,
-          pderiv5_comm hOpen (hZ_coord α) hx τ μ,
-          pderiv5_comm hOpen (hZ_coord α) hx τ ν,
-          hgs α τ, hgs α ν, hgs μ α,
-          pderiv5_metric_symm hOpen hSymm hx τ α ν,
-          pderiv5_metric_symm hOpen hSymm hx τ μ α,
-          pderiv5_metric_symm hOpen hSymm hx μ ν α,
-          pderiv5_metric_symm hOpen hSymm hx ν μ α]
-      ring
-    linarith [hdiff_zero]
-  rw [raise_lower (hdet x hx) (fun ρ => lieDerivChristoffel5 Z g x ρ μ ν) σ]
-  simp_rw [hlow]
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun τ _ => by ring
+  exact Coordinate.lieConnection_eq_palatini basisVec5 (Z := fun z i => Z z i)
+    hOpen hg (smoothComponent5 hZ) hSymm hdet hx σ μ ν
+
 
 /-- **Exact 5D Yano Curvature Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.9); Ionescu–Klainerman `arXiv:1108.3575`, §2, eq. (2.9)):
+(Yano 1957, Ch. I, §4, equations (4.12)–(4.14), with zero torsion):
 For any smooth symmetric nonsingular 5D metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Riem)^σ_{ρμν} = ∇_μ (ℒ_Z Γ)^σ_{νρ} - ∇_ν (ℒ_Z Γ)^σ_{μρ}`. -/
 theorem lieDerivRiemann5_eq_covDeriv_lieDerivChristoffel5
@@ -348,119 +140,11 @@ theorem lieDerivRiemann5_eq_covDeriv_lieDerivChristoffel5
     lieDerivRiemann5 Z g x σ ρ μ ν =
       covDeriv12_5 g (lieDerivChristoffel5 Z g) x μ σ ν ρ -
       covDeriv12_5 g (lieDerivChristoffel5 Z g) x ν σ μ ρ := by
-  have hZ_coord := smoothComponent5 hZ
-  have hΓ_sm := contDiffOn_christoffel5 hOpen hg hdet
-  have hZd (a : Fin 5) := differentiableComponent5 hOpen hx (hZ_coord a)
-  have hpZd (c a : Fin 5) := differentiablePartial5 hOpen hx (hZ_coord a) c
-  have hppZd : ∀ d c a : Fin 5, DifferentiableAt ℝ (pderiv5 d (pderiv5 c (fun z => Z z a))) x :=
-    fun d c a =>
-      ((contDiffOn_pderiv5_of_isOpen hOpen
-        (contDiffOn_pderiv5_of_isOpen hOpen (hZ_coord a) c) d).contDiffAt
-          (hOpen.mem_nhds hx)).differentiableAt (by simp)
-  have hΓd (s a b : Fin 5) := differentiableComponent5 hOpen hx (hΓ_sm s a b)
-  have hpΓd : ∀ c s a b : Fin 5, DifferentiableAt ℝ (pderiv5 c (fun z => christoffel5 g z s a b)) x :=
-    fun c s a b =>
-      ((contDiffOn_pderiv5_of_isOpen hOpen (hΓ_sm s a b) c).contDiffAt
-        (hOpen.mem_nhds hx)).differentiableAt (by simp)
-  have hd_riem : ∀ α : Fin 5,
-      pderiv5 α (fun z => riemann5 g z σ ρ μ ν) x =
-        pderiv5 α (pderiv5 μ (fun z => christoffel5 g z σ ν ρ)) x -
-        pderiv5 α (pderiv5 ν (fun z => christoffel5 g z σ μ ρ)) x +
-        ∑ lam : Fin 5,
-          ((pderiv5 α (fun z => christoffel5 g z σ μ lam) x * christoffel5 g x lam ν ρ +
-            christoffel5 g x σ μ lam * pderiv5 α (fun z => christoffel5 g z lam ν ρ) x) -
-           (pderiv5 α (fun z => christoffel5 g z σ ν lam) x * christoffel5 g x lam μ ρ +
-            christoffel5 g x σ ν lam * pderiv5 α (fun z => christoffel5 g z lam μ ρ) x)) := by
-    intro α
-    unfold riemann5 Coordinate.riemann
-    have hq : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5,
-        (christoffel5 g z σ μ lam * christoffel5 g z lam ν ρ -
-         christoffel5 g z σ ν lam * christoffel5 g z lam μ ρ)) x :=
-      DifferentiableAt.fun_sum fun lam _ =>
-        ((hΓd σ μ lam).fun_mul (hΓd lam ν ρ)).fun_sub ((hΓd σ ν lam).fun_mul (hΓd lam μ ρ))
-    rw [pderiv5_add ((hpΓd μ σ ν ρ).fun_sub (hpΓd ν σ μ ρ)) hq α,
-        pderiv5_sub (hpΓd μ σ ν ρ) (hpΓd ν σ μ ρ) α,
-        pderiv5_sum univ (f := fun lam z =>
-          christoffel5 g z σ μ lam * christoffel5 g z lam ν ρ -
-          christoffel5 g z σ ν lam * christoffel5 g z lam μ ρ)
-          (fun lam _ => ((hΓd σ μ lam).fun_mul (hΓd lam ν ρ)).fun_sub
-            ((hΓd σ ν lam).fun_mul (hΓd lam μ ρ))) α]
-    congr 1
-    refine Finset.sum_congr rfl fun lam _ => ?_
-    rw [pderiv5_sub ((hΓd σ μ lam).fun_mul (hΓd lam ν ρ)) ((hΓd σ ν lam).fun_mul (hΓd lam μ ρ)) α,
-        pderiv5_mul (hΓd σ μ lam) (hΓd lam ν ρ) α,
-        pderiv5_mul (hΓd σ ν lam) (hΓd lam μ ρ) α]
-  have hd_B : ∀ c a b : Fin 5,
-      pderiv5 c (fun z => lieDerivChristoffel5 Z g z σ a b) x =
-        (∑ α : Fin 5, (pderiv5 c (fun z => Z z α) x * pderiv5 α (fun z => christoffel5 g z σ a b) x +
-          Z x α * pderiv5 c (pderiv5 α (fun z => christoffel5 g z σ a b)) x)) -
-        (∑ α : Fin 5, (pderiv5 c (fun z => christoffel5 g z α a b) x * pderiv5 α (fun z => Z z σ) x +
-          christoffel5 g x α a b * pderiv5 c (pderiv5 α (fun z => Z z σ)) x)) +
-        (∑ α : Fin 5, (pderiv5 c (fun z => christoffel5 g z σ α b) x * pderiv5 a (fun z => Z z α) x +
-          christoffel5 g x σ α b * pderiv5 c (pderiv5 a (fun z => Z z α)) x)) +
-        (∑ α : Fin 5, (pderiv5 c (fun z => christoffel5 g z σ a α) x * pderiv5 b (fun z => Z z α) x +
-          christoffel5 g x σ a α * pderiv5 c (pderiv5 b (fun z => Z z α)) x)) +
-        pderiv5 c (pderiv5 a (pderiv5 b (fun z => Z z σ))) x := by
-    intro c a b
-    unfold lieDerivChristoffel5
-    have ht1 : DifferentiableAt ℝ (fun z => ∑ α : Fin 5, Z z α * pderiv5 α (fun w => christoffel5 g w σ a b) z) x :=
-      DifferentiableAt.fun_sum fun α _ => (hZd α).fun_mul (hpΓd α σ a b)
-    have ht2 : DifferentiableAt ℝ (fun z => ∑ α : Fin 5, christoffel5 g z α a b * pderiv5 α (fun w => Z w σ) z) x :=
-      DifferentiableAt.fun_sum fun α _ => (hΓd α a b).fun_mul (hpZd α σ)
-    have ht3 : DifferentiableAt ℝ (fun z => ∑ α : Fin 5, christoffel5 g z σ α b * pderiv5 a (fun w => Z w α) z) x :=
-      DifferentiableAt.fun_sum fun α _ => (hΓd σ α b).fun_mul (hpZd a α)
-    have ht5 : DifferentiableAt ℝ (fun z => ∑ α : Fin 5, christoffel5 g z σ a α * pderiv5 b (fun w => Z w α) z) x :=
-      DifferentiableAt.fun_sum fun α _ => (hΓd σ a α).fun_mul (hpZd b α)
-    rw [pderiv5_add (((ht1.fun_sub ht2).fun_add ht3).fun_add ht5) (hppZd a b σ) c,
-        pderiv5_add ((ht1.fun_sub ht2).fun_add ht3) ht5 c,
-        pderiv5_add (ht1.fun_sub ht2) ht3 c,
-        pderiv5_sub ht1 ht2 c,
-        pderiv5_sum univ (f := fun α z => Z z α * pderiv5 α (fun w => christoffel5 g w σ a b) z)
-          (fun α _ => (hZd α).fun_mul (hpΓd α σ a b)) c,
-        pderiv5_sum univ (f := fun α z => christoffel5 g z α a b * pderiv5 α (fun w => Z w σ) z)
-          (fun α _ => (hΓd α a b).fun_mul (hpZd α σ)) c,
-        pderiv5_sum univ (f := fun α z => christoffel5 g z σ α b * pderiv5 a (fun w => Z w α) z)
-          (fun α _ => (hΓd σ α b).fun_mul (hpZd a α)) c,
-        pderiv5_sum univ (f := fun α z => christoffel5 g z σ a α * pderiv5 b (fun w => Z w α) z)
-          (fun α _ => (hΓd σ a α).fun_mul (hpZd b α)) c]
-    congr 1
-    congr 1
-    · congr 1
-      · congr 1
-        · refine Finset.sum_congr rfl fun α _ => pderiv5_mul (hZd α) (hpΓd α σ a b) c
-        · refine Finset.sum_congr rfl fun α _ => pderiv5_mul (hΓd α a b) (hpZd α σ) c
-      · refine Finset.sum_congr rfl fun α _ => pderiv5_mul (hΓd σ α b) (hpZd a α) c
-    · refine Finset.sum_congr rfl fun α _ => pderiv5_mul (hΓd σ a α) (hpZd b α) c
-  unfold covDeriv12_5
-  have htor :
-      (∑ lam : Fin 5, christoffel5 g x lam μ ν * lieDerivChristoffel5 Z g x σ lam ρ) =
-      (∑ lam : Fin 5, christoffel5 g x lam ν μ * lieDerivChristoffel5 Z g x σ lam ρ) := by
-    refine Finset.sum_congr rfl fun lam _ => by
-      rw [christoffel5_symm hOpen hSymm hx lam μ ν]
-  rw [htor, hd_B μ ν ρ, hd_B ν μ ρ]
-  unfold lieDerivRiemann5
-  simp_rw [hd_riem]
-  unfold lieDerivChristoffel5 riemann5 Coordinate.riemann
-  have h3rd :
-      pderiv5 μ (pderiv5 ν (pderiv5 ρ (fun z => Z z σ))) x =
-      pderiv5 ν (pderiv5 μ (pderiv5 ρ (fun z => Z z σ))) x :=
-    pderiv5_comm hOpen (contDiffOn_pderiv5_of_isOpen hOpen (hZ_coord σ) ρ) hx μ ν
-  rw [h3rd]
-  have hΓ_comm_μ : ∀ α : Fin 5,
-      pderiv5 μ (pderiv5 α (fun z => christoffel5 g z σ ν ρ)) x =
-      pderiv5 α (pderiv5 μ (fun z => christoffel5 g z σ ν ρ)) x :=
-    fun α => pderiv5_comm hOpen (hΓ_sm σ ν ρ) hx μ α
-  have hΓ_comm_ν : ∀ α : Fin 5,
-      pderiv5 ν (pderiv5 α (fun z => christoffel5 g z σ μ ρ)) x =
-      pderiv5 α (pderiv5 ν (fun z => christoffel5 g z σ μ ρ)) x :=
-    fun α => pderiv5_comm hOpen (hΓ_sm σ μ ρ) hx ν α
-  have hZ_comm_νμ : ∀ α : Fin 5,
-      pderiv5 ν (pderiv5 μ (fun z => Z z α)) x =
-      pderiv5 μ (pderiv5 ν (fun z => Z z α)) x :=
-    fun α => pderiv5_comm hOpen (hZ_coord α) hx ν μ
-  simp_rw [hΓ_comm_μ, hΓ_comm_ν, hZ_comm_νμ]
-  simp only [Fin.sum_univ_five]
-  ring
+  have h := Coordinate.lieCurvature_eq_covariant_lieConnection basisVec5
+    (Z := fun z i => Z z i) hOpen hg (smoothComponent5 hZ) hSymm hdet hx σ ρ μ ν
+  rw [Coordinate.coordinateCovariant12_components, Coordinate.coordinateCovariant12_components] at h
+  exact h
+
 
 /-! ### 8. Exact 5D Differential Second Bianchi Identity and Transverse Null-Geodesic Transport ODE System -/
 

@@ -311,7 +311,7 @@ theorem creutzSample_entries (n : S₂) {u : ℝ} (hu₀ : -1 ≤ u) (hu₁ : u 
   have hx : ‖x‖ < 1 := by rw [hxnorm]; nlinarith
   have ha2 : a ^ 2 = 1 - ‖x‖ ^ 2 := Real.sq_sqrt (by nlinarith [norm_nonneg x])
   have hxsum : (x.ofLp 0) ^ 2 + (x.ofLp 1) ^ 2 + (x.ofLp 2) ^ 2 = ‖x‖ ^ 2 := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
   have hval : (su2OfUnitBall x).1 =
       !![(a : ℂ) + Complex.I * (x.ofLp 2 : ℂ), (x.ofLp 1 : ℂ) + Complex.I * (x.ofLp 0 : ℂ);
         -(x.ofLp 1 : ℂ) + Complex.I * (x.ofLp 0 : ℂ), (a : ℂ) - Complex.I * (x.ofLp 2 : ℂ)] := by

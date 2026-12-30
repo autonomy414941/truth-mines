@@ -127,7 +127,7 @@ noncomputable def su2OfUnitBall (u : EuclideanSpace ℝ (Fin 3)) : SUN 2 :=
       refine quatMat_mem_SUN_of_normSq_eq_one ?_
       have hu2 : ‖u‖ ^ 2 < 1 := by nlinarith [norm_nonneg u]
       have hsum : (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2 + (u.ofLp 2) ^ 2 = ‖u‖ ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
       rw [quatNormSq_eq]
       change (Real.sqrt (1 - ‖u‖ ^ 2)) ^ 2 + (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2 + (u.ofLp 2) ^ 2 = 1
       rw [Real.sq_sqrt (by linarith)]
@@ -215,7 +215,7 @@ theorem su2GeodesicMidpoint_sq_su2OfUnitBall
   have hlt : ‖u‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hu
   have hu2_lt : ‖u‖ ^ 2 < 1 := by nlinarith [norm_nonneg u]
   have hsum : (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2 + (u.ofLp 2) ^ 2 = ‖u‖ ^ 2 := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
   set u₀ : ℝ := Real.sqrt (1 - ‖u‖ ^ 2)
   have hu₀_pos : 0 < u₀ := Real.sqrt_pos.mpr (by linarith)
   have hu₀_sq : u₀ ^ 2 = 1 - ‖u‖ ^ 2 := Real.sq_sqrt (by linarith)
@@ -273,7 +273,7 @@ private theorem norm_quatVecOfSU2 (g : SUN 2) :
     ‖quatVecOfSU2 g‖ = 1 := by
   have hdet_g : g.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
   have hsqC : ((‖quatVecOfSU2 g‖ ^ 2 : ℝ) : ℂ) = 1 := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum]
     change (quatNormSq (quatOfMat g.1) : ℂ) = 1
     rw [← det_quatMat, quatMat_quatOfMat_su2, hdet_g]
   have hsq : ‖quatVecOfSU2 g‖ ^ 2 = 1 := by exact_mod_cast hsqC
@@ -291,7 +291,7 @@ private noncomputable def su2RadialProj (q : EuclideanSpace ℝ (Fin 4)) : SUN 2
         rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_nonneg (norm_nonneg q),
           inv_mul_cancel₀ (norm_ne_zero_iff.mpr h)]
       change ∑ i : Fin 4, ((‖q‖⁻¹ • q).ofLp i) ^ 2 = 1
-      rw [← TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, hnorm, one_pow])⟩
+      rw [← TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, hnorm, one_pow])⟩
 
 private theorem measurable_su2RadialProj : Measurable su2RadialProj := by
   let U0 : Set (EuclideanSpace ℝ (Fin 4)) := {0}ᶜ
@@ -832,7 +832,7 @@ private theorem su2RadialProj_polarSqMap {p : Fin 4 → ℝ} (hp : p ∈ polarSq
   have hp0_pos : 0 < p 0 := hp.1
   have hq_norm : ‖q‖ = p 0 := by
     have hsq : ‖q‖ ^ 2 = (p 0) ^ 2 := by
-      rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum]
+      rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum]
       exact quatNormSq_polarSqMap hp
     nlinarith [norm_nonneg q]
   have hq_ne : q ≠ 0 := by
@@ -840,7 +840,7 @@ private theorem su2RadialProj_polarSqMap {p : Fin 4 → ℝ} (hp : p ∈ polarSq
     have : ‖q‖ = 0 := by rw [h0, norm_zero]
     linarith
   have hu_norm_sq : ‖u‖ ^ 2 = polarSqRad p := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+    rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
     simp [u, Fin.tail, polarSqRad]
   have hu_lt : ‖u‖ < 1 := by
     have : ‖u‖ ^ 2 < 1 ^ 2 := by rw [hu_norm_sq, one_pow]; exact hp.2.2
@@ -926,10 +926,10 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
     · intro hlt
       have : ‖(WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))‖ ^ 2 < 1 := by
         nlinarith [norm_nonneg (WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))]
-      rwa [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum] at this
+      rwa [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum] at this
     · intro hlt
       have hsq : ‖(WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))‖ ^ 2 < 1 ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, one_pow]; exact hlt
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, one_pow]; exact hlt
       nlinarith [norm_nonneg (WithLp.toLp 2 q : EuclideanSpace ℝ (Fin 4))]
   let fFlat : (Fin 4 → ℝ) → SUN 2 := fun q => su2RadialProj (WithLp.toLp 2 q)
   have hfFlat_meas : Measurable fFlat :=
@@ -1059,13 +1059,13 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
     constructor
     · intro hlt
       have hsq : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ ^ 2 < 1 ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three, one_pow]
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three, one_pow]
         linarith
       nlinarith [norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))]
     · intro hlt
       have hsq : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ ^ 2 < 1 := by
         nlinarith [norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))]
-      rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three] at hsq
+      rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three] at hsq
       linarith
   let hU : EuclideanSpace ℝ (Fin 3) → ℝ≥0∞ := fun u =>
     ENNReal.ofReal (Real.sqrt (1 - ‖u‖ ^ 2)) * S.indicator 1 ((su2OfUnitBall u) ^ 2)
@@ -1081,7 +1081,7 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
       intro v
       have hn : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3))‖ ^ 2 =
           (v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2 := by
-        rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+        rw [TruthMines.Core.MeasureTheory.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
       by_cases hv : v ∈ B3_flat
       · have hu : (WithLp.toLp 2 v : EuclideanSpace ℝ (Fin 3)) ∈ B3 := by
           rwa [hB3_pre] at hv

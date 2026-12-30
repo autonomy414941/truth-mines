@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtractionDefs
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Int.Interval
@@ -24,10 +24,6 @@ open scoped Classical Topology
 noncomputable section
 
 namespace IntegralTwists
-
-/-- The inclusion-exclusion series for the exact extraction density. -/
-def mass (F : ℤ[X]) (k y : ℕ) : ℝ :=
-  ∑' s : Finset Nat.Primes, (-1 : ℝ)^#s * frequency F k (y * modulus s)
 
 /-- Root height, using the degree of F. -/
 def ht (F : ℤ[X]) (d : ℤ) := |(d : ℝ)|^((F.natDegree : ℝ)⁻¹)

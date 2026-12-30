@@ -2,7 +2,7 @@
 
 The Results entry points in `TruthMines.Results.Cobham` are [Statement.lean](Statement.lean) and [Solution.lean](Solution.lean).
 
-The shared [escaping germ coordinates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/GermCoordinates.lean) and [single-place linear-form estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Projective/SinglePlaceForms.lean) supply the general avoidance and adelic gain arguments.
+The shared [escaping germ coordinates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/GermCoordinates.lean) and [single-place linear-form estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Projective/SinglePlaceForms.lean) supply the general avoidance and adelic gain arguments. The actual shared [shifted-block tables and uniform precision](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/README.md) are used here and by the other existing digit, algebraic-base and p-adic orbit proofs.
 
 Let $\sigma$ be a substitution on a finite alphabet, $a$ a starting
 letter and $d$ an infinite sequence of nonnegative integers. Suppose
@@ -131,14 +131,14 @@ $q=\sum f(b_k)p_k$ tends to a nonzero limit.
    $\dim W_{m+1}\le 2\dim W_m$. Take a monomial basis $u_i$ of
    $W_m$ and a basis $v_j$ of $\sum_a x_a W_{m+1}$ from the
    generating products. Their sizes $l,d$ satisfy $d\le 2|A|l$,
-   where $A$ indexes the table. [Multiplication](Tables.lean) by
+   where $A$ indexes the table. [Multiplication](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/Tables.lean) by
    each $p_k$ gives a matrix over $K$ between these bases. The
    combination $M$ with coefficients $b_k$ satisfies
    $Mv=(\sum b_k p_k)u$ and $f(M)v=qu$.
 2. Write $e_j$ and $s_i$ for the weighted logarithms at the chosen
    embedding of $v_j$ and $u_i$. Give coordinate rows weight $e_j$
    and rows of $M$ weight $s_i-wn$. At threshold $r$ the rows with
-   $s_i-wn\le r<s_i-3n$ are [independent over $K$](Restrictions.lean)
+   $s_i-wn\le r<s_i-3n$ are [independent over $K$](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/Restrictions.lean)
    on columns $e_j>r$. Otherwise a fixed nonzero combination would,
    after projection, express $q\sum c_i u_i$ using only columns of
    weight at most $r$. The one-form subspace theorem for the units
@@ -153,14 +153,14 @@ $q=\sum f(b_k)p_k$ tends to a nonzero limit.
    at every threshold gives a saving of at least $l(w-3)n/D$
    against $\sum e_j$.
 4. Germ independence makes the vectors escape every fixed proper
-   $K$-subspace. The [projective subspace theorem](Adelic.lean)
+   $K$-subspace. The [projective subspace theorem](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/Adelic.lean)
    for the entire chosen basis bounds this saving by
    $2d\sum_a h(x_a(n))+n$. Outside the marked places all shifts
    have absolute value one, so one can charge the projective
    contribution to the distinct table entries. There are finitely
    many possible bases at each requested precision.
 
-[Cancel $l$](Precision.lean) to obtain $w\le 3+D(4|A|H+1)$.
+[Cancel $l$](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/Precision.lean) to obtain $w\le 3+D(4|A|H+1)$.
 The right side is fixed before requesting the precision. This
 contradiction proves [independence](Independence.lean).
 [Passing to fractions](Disjoint.lean) gives disjointness of the

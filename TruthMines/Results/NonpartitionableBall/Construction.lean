@@ -16,7 +16,7 @@ namespace TruthMines.Results.NonpartitionableBall
 
 open Finset
 
-open IntersectionEmbedding ExtremalEmbedding
+open TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 variable {X : Type} [DecidableEq X] {C : Finset (Finset X)}
 
@@ -47,7 +47,7 @@ theorem constructible_generated (hc : C.card = C.shatterer.card) (hne : C.Nonemp
         exact fun ha => hy' (mem_edges.mp (ha hy)).1
       have h₀ := ih _ hp (fixed_sections hc i).1 ⟨x, mem_filter.mpr ⟨hx, hx'⟩⟩ s
       have h₁ := ih _ hn (fixed_sections hc i).2 ⟨y, mem_filter.mpr ⟨hy, hy'⟩⟩ s
-      have h₂ := ih _ he (extremal_edges hc i) (varies hc hx hy hx' hy') (s.erase i)
+      have h₂ := ih _ he (extremal_edges hc i) (edges_nonempty hc hx hy hx' hy') (s.erase i)
       have hs : s.card = (s.erase i).card + 1 := (card_erase_add_one hi).symm
       rw [divide s C i, hs]
       rw [hs] at h₀ h₁

@@ -3,12 +3,14 @@ module
 public import TruthMines.Results.FixedOrderBases.Array
 public import TruthMines.Results.CyclicTripleBasis.Exponential
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import TruthMines.Results.CyclicTripleBasis.Residues
-public import TruthMines.Results.CyclicTripleBasis.Radix
+import Mathlib.Data.ZMod.QuotientRing
+public import TruthMines.Core.NumberTheory.MixedRadix
 
 /-! # The mixed-radix block and its prime rows -/
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory.MixedRadix
 
 open Finset TruthMines.Results.CyclicTripleBasis
 
@@ -57,11 +59,14 @@ lemma radix_pos (l : Fin (L + 1)) : 0 < E.radix l := by
   omega
 
 lemma cyclic (hr : 2 ≤ R) : Nonempty (E.G ≃+ ZMod E.Q) := by
-  apply rows_cyclic_with E.M E.p (fun j => (E.prime j).1.pos)
-    (fun i j h => (E.prime i).coprime (E.prime j) (E.p.injective.ne h))
-  intro i
-  exact (Nat.Coprime.prod_right (fun l _ =>
-    (E.prime i).coprime_pred (E.prime (.inl (.inl l))) hr)).symm
+  have hc : Pairwise fun i j => (E.p i).Coprime (E.p j) :=
+    fun i j h => (E.prime i).coprime (E.prime j) (E.p.injective.ne h)
+  have hn (i : _) : E.M.Coprime (E.p i) :=
+    (Nat.Coprime.prod_right (fun l _ =>
+      (E.prime i).coprime_pred (E.prime (.inl (.inl l))) hr)).symm
+  have hh : E.M.Coprime (∏ i, E.p i) := Nat.Coprime.prod_right (fun i _ => hn i)
+  exact ⟨((AddEquiv.refl _).prodCongr (ZMod.prodEquivPi E.p hc).symm.toAddEquiv).trans
+    (ZMod.chineseRemainder hh).symm.toAddEquiv⟩
 
 def rows (x : E.Data) : (i : PrimeIndex J L K) → ZMod (E.p i)
   | .inl t => x.2.2 t

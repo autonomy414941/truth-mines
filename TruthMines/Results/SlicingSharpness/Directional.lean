@@ -16,10 +16,10 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 
-open TruthMines.Core.RadialDecay
+open TruthMines.Core.Analysis.RadialDecay
 
 variable {d : ℕ} [NeZero d] (V : Submodule ℝ (Space d)) (g : Orth d)
   (p : Probe d) {R h : ℝ}
@@ -56,7 +56,7 @@ lemma contrast_cap (hR : 0 < R) (hh : 0 < h) (m : ℕ) (x : Space d) :
     |contrast V p g R h (2*m) x| ≤ directionalCost d m * cap m (h/R) (tilt V g) * h := by
   have he := div_pos hh hR
   have ht := tilt_nn V g
-  rw [directionalCost,TruthMines.Core.RadialDecay.cap,← div_eq_mul_inv,← div_pow]
+  rw [directionalCost,TruthMines.Core.Analysis.RadialDecay.cap,← div_eq_mul_inv,← div_pow]
   rcases le_total (tilt V g) (h/R) with hl | hl
   · refine (contrast_near V g p R hh ..).trans (le_mul_of_one_le_left hh.le (one_le_pow₀ ?_))
     rw [le_div_iff₀ (by positivity)]

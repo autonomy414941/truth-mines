@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.BlackwellFeedback.Exact
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+public import TruthMines.Results.BlackwellFeedback.Statement
 
 /-!
 # Constant-weight silence sets

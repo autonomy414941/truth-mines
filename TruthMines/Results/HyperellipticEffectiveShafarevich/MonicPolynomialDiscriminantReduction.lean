@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.EffectiveHyperellipticShafarevich
 
 /-!
@@ -51,6 +52,7 @@ open NumberField Polynomial MeasureTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 open TruthMines.SzpiroAndEffectiveShafarevich
+open TruthMines.Core (absoluteLogHeight_le_of_forall_finitePlace_le_one infinitePlace_natCast_le)
 
 namespace TruthMines.HyperellipticEffectiveShafarevich
 

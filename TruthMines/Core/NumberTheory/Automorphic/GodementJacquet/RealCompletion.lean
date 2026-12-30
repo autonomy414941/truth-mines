@@ -153,7 +153,7 @@ theorem realPlaceHaar_eq_entry_determinant_density (n : ℕ) (hw : w.IsReal) :
   rw [Measure.map_smul _ e.symm.measurable.aemeasurable]
   congr 1
   change ((realGLAddMeasure n).withDensity (realGLDensity (n := n))).map e.symm = _
-  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e.symm _ (realGLDensity_measurable n)]
+  rw [TruthMines.Core.MeasureTheory.MeasureTransport.map_withDensity_equiv e.symm _ (realGLDensity_measurable n)]
   have h := realPlaceAddMeasure_transport n hw
   change (realGLAddMeasure n).map e.symm = _ at h
   rw [h]

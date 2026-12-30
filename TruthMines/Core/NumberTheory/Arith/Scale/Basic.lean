@@ -5,9 +5,11 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
+public import Mathlib.Algebra.Algebra.Subalgebra.Tower
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Order.Filter.Ultrafilter.Basic
-public import TruthMines.Core.NumberTheory.Transcendence.Shared.ExpScale
+public import TruthMines.Core.NumberTheory.Arith.Scale.Natural
+public import TruthMines.Core.NumberTheory.Transcendence.Arith.Scale.Residue
 
 /-!
 ## Sequence fields at a given scale (P4)
@@ -142,12 +144,9 @@ namespace Transcendence.ExpScale
 
 variable {ι : Type*} (s : ExpScale ι)
 
-/-- The subring of moderate sequences. -/
-def mildRing : Subalgebra qbar (ι → ℂ) where
-  carrier := {x | s.Mild x}
-  algebraMap_mem' a := s.mild_const (a : ℂ)
-  add_mem' := Mild.add
-  mul_mem' := Mild.mul
+/-- The moderate complex-sequence algebra, with scalars restricted to algebraic numbers. -/
+def mildRing : Subalgebra qbar (ι → ℂ) :=
+  (s.mildAlgebra ℂ).restrictScalars qbar
 
 lemma mem_mildRing (x : ι → ℂ) : x ∈ s.mildRing ↔ s.Mild x := Iff.rfl
 
@@ -199,12 +198,6 @@ namespace Arith
 section Given
 
 variable (u : Ultrafilter ℕ) {h : ℕ → ℕ} (t : Tendsto h u atTop)
-
-/-- Exponential scale with real parameter the sequence of naturals. -/
-def natScale (_t : Tendsto h u atTop) : ExpScale ℕ :=
-  ⟨u, _, tendsto_natCast_atTop_atTop.comp _t⟩
-
-lemma natScale_B (n) : (natScale u t).B n = h n := rfl
 
 lemma mild_natScale {x : ℕ → ℂ} :
     (natScale u t).Mild x ↔ ScaleModerate h u x := by

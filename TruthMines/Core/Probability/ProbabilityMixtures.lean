@@ -13,7 +13,7 @@ noncomputable section
 open MeasureTheory
 open scoped ENNReal
 
-namespace TruthMines.Core.ProbabilityMixtures
+namespace TruthMines.Core.Probability.ProbabilityMixtures
 
 variable {A : Type*} [MeasurableSpace A]
 
@@ -32,4 +32,4 @@ lemma half_integral_of_integrable {P Q : Measure A} {f : A → ℝ}
   simp only [smul_eq_mul, ENNReal.toReal_inv, ENNReal.toReal_ofNat]
   ring
 
-end TruthMines.Core.ProbabilityMixtures
+end TruthMines.Core.Probability.ProbabilityMixtures

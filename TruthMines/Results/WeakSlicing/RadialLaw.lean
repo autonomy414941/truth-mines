@@ -16,9 +16,9 @@ noncomputable section
 
 namespace TruthMines.WeakSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar
 
-open Finset TruthMines.Core.TransportDual
+open Finset TruthMines.Core.Analysis.TransportDual
 
 abbrev Band (r : ℝ) := ↥(Icc (0:ℝ) (r^2))
 

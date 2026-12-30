@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.SphericalCoupling
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual
 
 open TruthMines.SphericalSlicing
 

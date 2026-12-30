@@ -20,7 +20,7 @@ namespace TruthMines.EvenSlicing
 
 open TruthMines.Core.Analysis.SlicedTransport
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
 
 variable {d : ℕ}

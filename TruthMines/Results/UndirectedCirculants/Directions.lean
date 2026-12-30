@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Data.ZMod.QuotientRing
 public import TruthMines.Results.UndirectedCirculants.Offsets
 
 
@@ -28,7 +29,7 @@ private theorem realize (d : Fin t → Pos k → ℤ)
     (h : ∀ (f : Pos k ↪ Fin t) (y : Pos k → ℤ), ∃ x : Pos k → ℤ,
       (∀ i, 2 * |x i| < W) ∧ ∀ j, (m j : ℤ) ∣ (columns d f *ᵥ x) j - y j) :
     Spread (k+1) t (∏ i, m i) W := by
-  obtain ⟨e⟩ := rows_cyclic m hm hc
+  let e := (ZMod.prodEquivPi m hc).symm.toAddEquiv
   have : ∀ i, NeZero (m i) := fun i => ⟨(hm i).ne'⟩
   let a : Pos k ≃ Fin (k+1) := Fintype.equivFinOfCardEq (by simp [Pos])
   let v (i : Fin t) (u : Fin W) : (j : Pos k) → ZMod (m j) :=

@@ -15,8 +15,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {ι : Type} [Fintype ι] {c w : ι → ℕ} {α β : ℝ}
 
 private lemma choose_gap (h : Optimum c w α) (hl : α < β) :

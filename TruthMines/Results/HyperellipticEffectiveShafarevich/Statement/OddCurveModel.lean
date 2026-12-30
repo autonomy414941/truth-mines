@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.SplittingField.Construction
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
+public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
 
 set_option autoImplicit false
 
@@ -21,18 +22,9 @@ open scoped Classical Finset BigOperators NumberField Polynomial
 open NumberField Polynomial
 open TruthMines.Core
 
-namespace TruthMines.HyperellipticEffectiveShafarevich
+open TruthMines.Core.Algebra.Polynomial (multiset_map_prod_eq_finset_prod)
 
-private lemma multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommMonoid β]
-    {s : Multiset α} (hs : s.Nodup) (f : α → β) :
-    (s.map f).prod = ∏ x ∈ s.toFinset, f x := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a t ih =>
-    obtain ⟨ha_not, ht_nodup⟩ := Multiset.nodup_cons.mp hs
-    have ha_not_fin : a ∉ t.toFinset := by simpa using ha_not
-    rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
-      Finset.prod_insert ha_not_fin, ih ht_nodup]
+namespace TruthMines.HyperellipticEffectiveShafarevich
 
 private lemma finset_prod_comp_poly {R ι : Type*} [CommSemiring R]
     (s : Finset ι) (f : ι → R[X]) (q : R[X]) :
@@ -103,7 +95,7 @@ lemma affineScalePoly_map_eq_prod_roots {F L : Type*} [Field F] [Field L] [Algeb
     rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp.natDegree_eq_card_roots, hdeg_L]
   have hfL_prod : f.map φ = ∏ α ∈ R, (X - C α) := by
     have h1 := hsp.eq_prod_roots_of_monic hmon_L
-    rw [multiset_map_prod_of_nodup hnodup] at h1
+    rw [multiset_map_prod_eq_finset_prod hnodup] at h1
     exact h1
   have haL : φ a ≠ 0 := (map_ne_zero φ).mpr ha
   rw [affineScalePoly_map]

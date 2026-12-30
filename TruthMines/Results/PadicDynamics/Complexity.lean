@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open BetaExpansions (Key)
 open scoped Classical
 
@@ -81,7 +82,7 @@ theorem large_complexity (H : Orbit v r t d y)
   apply impossible H hy hm (x := x)
   · intro a
     have := hC.nonneg
-    refine ⟨(3 + (B+1 : ℝ)) * C + 1, by positivity, ?_⟩
+    refine moderate_iff.mpr ⟨(3 + (B+1 : ℝ)) * C + 1, by positivity, ?_⟩
     filter_upwards [hS] with n hn
     rw [add_mul _ 1, one_mul]
     exact (hz n hn a).trans (le_add_of_nonneg_right (Nat.cast_nonneg _))

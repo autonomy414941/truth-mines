@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.NonpartitionableBall.Signed
-public import TruthMines.Results.ExtremalEmbedding.Reduction
+public import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # Which faces belong to both halves?
@@ -17,25 +17,9 @@ namespace TruthMines.Results.NonpartitionableBall
 
 open Finset
 
-open IntersectionEmbedding ExtremalEmbedding
-open scoped FinsetFamily
+open TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 variable {X : Type} [DecidableEq X] {C : Finset (Finset X)} {s x y : Finset X} {i : X}
-
-theorem varies (hc : C.card = C.shatterer.card) (hx : x ∈ C) (hy : y ∈ C)
-    (hi : i ∈ x) (hj : i ∉ y) : (edges i C).Nonempty := by
-  have he : (𝓓 i C).shatterer = C.shatterer := by
-    refine eq_of_subset_of_card_le (shatterer_compress_subset_shatterer i C) ?_
-    rw [← hc, ← Down.card_compression i C]
-    exact card_le_card_shatterer _
-  have hs : {i} ∈ (𝓓 i C).shatterer := by
-    rw [he, mem_shatterer]
-    intro t ht
-    rcases subset_singleton_iff.mp ht with rfl | rfl
-    · exact ⟨y, hy, by simp [hj]⟩
-    exact ⟨x, hx, by simp [hi]⟩
-  obtain ⟨w, hw, hwi⟩ := (mem_shatterer.mp hs).exists_superset
-  exact ⟨w, mem_filter.mpr ⟨hw, singleton_subset_iff.mp hwi⟩⟩
 
 private theorem fixed_face (hc : C.card = C.shatterer.card) (s : Finset X)
     (u : Finset (X × Bool)) :
@@ -66,7 +50,7 @@ theorem common_faces (hc : C.card = C.shatterer.card) (s : Finset X) (i : X) :
   · rintro ⟨⟨x, hx, hux⟩, ⟨y, hy, huy⟩⟩
     obtain ⟨hx, hi⟩ := mem_filter.mp hx
     obtain ⟨hy, hj⟩ := mem_filter.mp hy
-    obtain ⟨z, hz⟩ := varies (fixed_face hc s u)
+    obtain ⟨z, hz⟩ := edges_nonempty (fixed_face hc s u)
       (mem_filter.mpr ⟨hx, hux⟩) (mem_filter.mpr ⟨hy, huy⟩) hi hj
     obtain ⟨hi', hz, hw⟩ := mem_edges.mp hz
     refine ⟨z, mem_edges.mpr ⟨hi', (mem_filter.mp hz).1, (mem_filter.mp hw).1⟩, ?_⟩

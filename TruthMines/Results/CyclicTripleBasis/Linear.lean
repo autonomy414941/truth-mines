@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.CyclicTripleBasis.Accuracy
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import TruthMines.Results.CyclicTripleBasis.Residues
+import Mathlib.Data.ZMod.QuotientRing
 public import TruthMines.Results.CyclicTripleBasis.LinearImages
 
 /-! # Private linear blocks -/
@@ -35,8 +35,8 @@ private theorem linear_block {d : T → Col} (hd : Independent d)
       (fun j _ => (hp j).below.le)
   have hn := s.npos
   have hq : 0 < q := lt_of_lt_of_le (by positivity) hsmall
-  obtain ⟨e⟩ := rows_cyclic p (fun i => (hp i).1.pos)
-    (fun i j h => (hp i).coprime (hp j) (p.injective.ne h))
+  let e := (ZMod.prodEquivPi p
+    (fun i j h => (hp i).coprime (hp j) (p.injective.ne h))).symm.toAddEquiv
   let A := linPoint (N := s.N) p d
   let B : Block T := ⟨q, Fin s.N, inferInstance, hq, ⟨⟨0, hn⟩⟩,
     by simpa using hsmall, fun i u => e (A i u)⟩

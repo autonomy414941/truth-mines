@@ -29,7 +29,7 @@ namespace TruthMines.Results.RadoLatticeCovering
 open MeasureTheory Set Finset
 open scoped Matrix BigOperators
 
-export TruthMines.Core.OrthogonalHaar (
+export TruthMines.Core.MeasureTheory.OrthogonalHaar (
   Orth instCompactSpaceOrth instIsTopologicalGroupOrth instMeasurableSpaceOrth
   instBorelSpaceOrth orthUniv orthHaar orthHaar_univ
   instIsProbabilityMeasureOrthHaar instIsMulLeftInvariantOrthHaar orthApply orthApply_coord

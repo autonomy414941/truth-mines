@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Results.SzpiroAndEffectiveShafarevich.WeierstrassMinimalDiscriminantAndModel
 public import TruthMines.Core.NumberTheory.MinkowskiFractionalIdealAndCovering
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.ThreeRootSplittingAndProjectiveInvariants
 
@@ -46,6 +45,7 @@ open scoped Classical Finset BigOperators NumberField nonZeroDivisors Polynomial
 open NumberField Polynomial MeasureTheory
 open TruthMines.NumberFieldSubexponentialAbc
 open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
+open TruthMines.Core
 open TruthMines.SzpiroAndEffectiveShafarevich
 
 namespace TruthMines.HyperellipticEffectiveShafarevich

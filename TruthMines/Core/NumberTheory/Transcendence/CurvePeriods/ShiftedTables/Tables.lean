@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.Cobham.ShiftSpace
-public import TruthMines.Results.Cobham.GermBasis
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.ShiftSpace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.GermBasis
 
 /-!
 # Multiplication tables on two bases
@@ -14,7 +14,7 @@ The two dimensions have bounded ratio independently of the precision.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open Filter Module
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
@@ -135,4 +135,4 @@ theorem make_table [Fintype D] (x : A → ℕ → K) (hx : ∃ a, x a = 1)
   obtain ⟨T,_⟩ := make_table_over le_rfl x hx p hp
   exact ⟨T⟩
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

@@ -20,8 +20,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {ι : Type} [Fintype ι] {c w : ι → ℕ} {α : ℝ}
 
 private lemma budget_codes (j : ι) (hj : j ∈ maxima c w α) (n : ℕ) :

@@ -44,7 +44,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity)
 * **Five-cycle kernels**: [Pentagon](Combinatorics/Pentagon.lean) (native five-cycle coordinates), [PentagonKernel](Combinatorics/PentagonKernel.lean) (positive and signed matrix bounds).
 * **Extremal, hypergraphs & complexes**: [AhlswedeKatona](Combinatorics/AhlswedeKatona.lean), [ChvatalHanson](Combinatorics/ChvatalHanson.lean), [OrderStatisticTuran](Combinatorics/OrderStatisticTuran.lean), [SimplicialComplex](Combinatorics/SimplicialComplex.lean) (Frohmader constructibility), [StanleyDecomposition](Combinatorics/StanleyDecomposition.lean)
-* **Set families**: [CancellativeFamily](Combinatorics/CancellativeFamily.lean) (one-sided cancellation and coordinate slices).
+* **Set families**: [CancellativeFamily](Combinatorics/CancellativeFamily.lean) (one-sided cancellation and coordinate slices), [ExtremalSetFamily](Combinatorics/ExtremalSetFamily.lean) (extremal sections, coordinate extensions and directional VC-dimension decrement).
 * **Concentration, shattering & binomials**: [LovaszLocalLemma](Combinatorics/LovaszLocalLemma.lean), [Talagrand](Combinatorics/Talagrand.lean), [AntipodalShattering](Combinatorics/AntipodalShattering.lean) (Cover VC bound), [BinomialMode](Combinatorics/BinomialMode.lean), [CentralBinomialBound](Combinatorics/CentralBinomialBound.lean)
 * **Words, Ramsey & packing**: [Words/](Combinatorics/Words) (Rauzy markings, subword complexity), [VanDerWaerden/](Combinatorics/VanDerWaerden) (cyclic bit-windows, Hales–Jewett), [DifferencePacking](Combinatorics/DifferencePacking.lean) (DTS / OOC bitmask verifier), [FiniteRelationPacking](Combinatorics/FiniteRelationPacking.lean) (cross-packing bound and representative covers)
 
@@ -87,7 +87,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### InformationTheory
 
 * [Quantum/](InformationTheory/Quantum/README.md) — density operators, partial trace, Choi–Kraus–Stinespring CPTP, Lieb concavity, SSA, Holevo, and PPT separability / positive-map decomposability (`Separability/`: Peres–Horodecki–Størmer $2 \otimes 2$, Woronowicz $2 \otimes 3$ / $3 \otimes 2$, Yang–Leung–Tang $3 \otimes 3$)
-* **Entropy & channels**: [FiniteEntropy](InformationTheory/FiniteEntropy.lean), [FiniteConditional](InformationTheory/FiniteConditional.lean) (posterior, conditional expectations, conditional bit entropy), [BinaryEntropy](InformationTheory/BinaryEntropy.lean) (Pinsker), [SubsetEntropy](InformationTheory/SubsetEntropy.lean), [BinaryAdder](InformationTheory/BinaryAdder.lean), [BinaryMultiplyingChannel](InformationTheory/BinaryMultiplyingChannel.lean), [DyadicLog](InformationTheory/DyadicLog.lean) (pure-kernel $\exp/\log$)
+* **Entropy & channels**: [FiniteEntropy](InformationTheory/FiniteEntropy.lean), [FiniteConditional](InformationTheory/FiniteConditional.lean) (posterior, conditional expectations, conditional bit entropy), [BinaryEntropy](InformationTheory/BinaryEntropy.lean) (Pinsker), [SubsetEntropy](InformationTheory/SubsetEntropy.lean), [BinaryAdder](InformationTheory/BinaryAdder.lean), [BinaryMultiplyingChannel](InformationTheory/BinaryMultiplyingChannel.lean), [exact and promised exchanges](InformationTheory/BinaryMultiplyingChannel/Exact.lean), [DyadicLog](InformationTheory/DyadicLog.lean) (pure-kernel $\exp/\log$)
 * **Packing, subset sums & averages**: [ExponentialPacking](InformationTheory/ExponentialPacking.lean), [SubsetSumFourier](InformationTheory/SubsetSumFourier.lean), [SubsetSumPacking](InformationTheory/SubsetSumPacking.lean), [UniformExpectation](InformationTheory/UniformExpectation.lean) (Mathlib `Finset.expect`; the existing real `avg` spelling is scoped notation, with `Fintype.expect_eq_sum_div_card` providing the explicit sum/division formula), [UniformAverage](InformationTheory/UniformAverage.lean) (Chernoff typicality)
 
 ### LinearAlgebra
@@ -152,6 +152,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Topology
 
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
+* [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 

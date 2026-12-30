@@ -17,7 +17,8 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A B : Type} [Field K] [NumberField K] [Sampling] [Fintype A] [Fintype B]
@@ -27,8 +28,8 @@ variable {K A B : Type} [Field K] [NumberField K] [Sampling] [Fintype A] [Fintyp
 theorem uses.moderate (hm : ∀ i, Moderate (x i)) (hu : uses v w p x u) (j : ℕ) :
     Moderate (u j) := by
   obtain ⟨c,hc,he⟩ := hu
-  obtain ⟨H,hH,h⟩ := moderate_form hm hc j
-  refine ⟨H,hH,?_⟩
+  obtain ⟨H,hH,h⟩ := moderate_iff.mp (moderate_form hm hc j)
+  refine moderate_iff.mpr ⟨H,hH,?_⟩
   filter_upwards [h,atScale_eq.mp (he j)] with n hn he'
   rwa [he']
 

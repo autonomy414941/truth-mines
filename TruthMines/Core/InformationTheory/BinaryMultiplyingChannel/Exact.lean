@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Results.BlackwellFeedback.Statement
 public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-!
@@ -15,17 +14,17 @@ across stages. A public word can select the continuation protocol.
 
 noncomputable section
 
-namespace TruthMines.BMC.Feedback
+namespace TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
-open Finset Filter Real
 open scoped Classical
-open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {A B C D X Y : Type} {k l m n : ℕ}
 
+/-- Exact mutual exchange of two private messages from the same alphabet. -/
 def Exact (A : Type) (n : ℕ) :=
   Talk n (fun _ b : A ↦ b) (fun a _ : A ↦ a)
 
+/-- Exact mutual exchange on all pairs satisfying a promise. -/
 def On (E : A → A → Prop) (n : ℕ) :=
   ∃ f g : A → A → A, Talk n f g ∧ ∀ a b, E a b → f a b = b ∧ g a b = a
 
@@ -58,18 +57,19 @@ theorem Exact.relabel [Nonempty B] (h : Exact A n) (u : B ↪ A) : Exact B n := 
   have hv : ∀ b, v (u b) = b := Function.leftInverse_invFun u.injective
   simpa only [Exact,hv] using (Talk.pre h u u).post (fun _ ↦ v) (fun _ ↦ v)
 
-theorem bits (n : ℕ) : Exact (Word Bool n) (2*n) := by
+theorem Exact.bits (n : ℕ) : Exact (Word Bool n) (2*n) := by
   let yes := fun _ : Word Bool n ↦ fun _ : Fin n ↦ true
   have hh := (talk_word n id yes).parallel (talk_word n yes id)
   rw [two_mul]
   simpa [Exact,yes] using hh.post (fun _ z ↦ z.2) (fun _ z ↦ z.1)
 
-theorem small [Fintype A] [Nonempty A] (h : Fintype.card A ≤ 2^n) : Exact A (2*n) := by
+theorem Exact.small [Fintype A] [Nonempty A] (h : Fintype.card A ≤ 2^n) : Exact A (2*n) := by
   obtain ⟨u⟩ := Function.Embedding.nonempty_of_card_le (α := A) (β := Word Bool n)
     (by simpa [Word] using h)
-  exact (bits n).relabel u
+  exact (Exact.bits n).relabel u
 
-theorem extend {f : A → B → C} {g : A → B → D} (h : Talk k f g) (hk : k ≤ n) :
+/-- Pad an adaptive protocol with unused channel uses. -/
+theorem Talk.extend {f : A → B → C} {g : A → B → D} (h : Talk k f g) (hk : k ≤ n) :
     Talk n f g := by
   induction hk with
   | refl => exact h
@@ -77,32 +77,31 @@ theorem extend {f : A → B → C} {g : A → B → D} (h : Talk k f g) (hk : k 
 
 theorem On.mono {E : A → A → Prop} (h : On E k) (hk : k ≤ n) : On E n := by
   obtain ⟨f,g,ht,he⟩ := h
-  exact ⟨f,g,extend ht hk,he⟩
+  exact ⟨f,g,Talk.extend ht hk,he⟩
 
-
-theorem cascade (u v : A → Word Bool n) (f g : Word Bool n → A → A → B)
+/-- Announce a public binary AND word and select a fixed-length continuation. -/
+theorem Talk.cascade (u v : A → Word Bool n) (f g : Word Bool n → A → A → B)
     (h : ∀ w, Talk k (f w) (g w)) :
-    Talk (n+k) (fun a b ↦ f (output (u a) (v b)) a b) (fun a b ↦ g (output (u a) (v b)) a b) := by
+    Talk (n+k) (fun a b ↦ f (fun i ↦ u a i && v b i) a b) (fun a b ↦ g (fun i ↦ u a i && v b i) a b) := by
   induction n with
   | zero =>
     rw [zero_add]
     let w : Word Bool 0 := Fin.elim0
-    simp only [show ∀ a b, output (u a) (v b) = w from fun _ _ ↦ Subsingleton.elim ..]
+    simp only [show ∀ a b, (fun i ↦ u a i && v b i) = w from fun _ _ ↦ Subsingleton.elim ..]
     exact h w
   | succ n ih =>
     let w (s : Bool) (a b : A) := Fin.cons (α := fun _ ↦ Bool) s
-      (output (fun i : Fin n ↦ u a i.succ) (fun i ↦ v b i.succ))
+      (fun i : Fin n ↦ u a i.succ && v b i.succ)
     have ht (s : Bool) :
         Talk (n+k) (fun a b ↦ f (w s a b) a b) (fun a b ↦ g (w s a b) a b) :=
       ih (fun a i ↦ u a i.succ) (fun b i ↦ v b i.succ)
         (fun z ↦ f (Fin.cons (α := fun _ ↦ Bool) s z))
         (fun z ↦ g (Fin.cons (α := fun _ ↦ Bool) s z)) (fun _ ↦ h _)
-    have he (a b : A) : w (u a 0 && v b 0) a b = output (u a) (v b) := by
+    have he (a b : A) : w (u a 0 && v b 0) a b = (fun i ↦ u a i && v b i) := by
       funext i
-      cases i using Fin.cases <;> simp [w,output]
+      cases i using Fin.cases <;> simp [w]
     rw [Nat.succ_add]
     simpa only [he] using Talk.send (fun a ↦ u a 0) (fun b ↦ v b 0)
       (fun s a b ↦ f (w s a b) a b) (fun s a b ↦ g (w s a b) a b) ht
 
-
-end TruthMines.BMC.Feedback
+end TruthMines.Core.InformationTheory.BinaryMultiplyingChannel

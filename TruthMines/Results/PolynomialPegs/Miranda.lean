@@ -1,10 +1,12 @@
 module
 
-public import TruthMines.Results.PPWEigenvalueSumConjecture3D.BrouwerFixedPoint5D
+public import TruthMines.Core.Topology.BrouwerFixedPoint
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 @[expose] public noncomputable section
 namespace TruthMines.PolynomialPegs
-open TruthMines.PPWEigenvalueSumConjecture3D
+open TruthMines.Core.Topology.BrouwerFixedPoint
 variable {ι : Type} [Fintype ι]
 
 /-- Arbitrarily indexed cube with both signs prescribed on opposite faces. -/

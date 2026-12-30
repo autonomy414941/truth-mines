@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling]
@@ -31,7 +32,7 @@ private theorem tiles (H : Orbit v r t d y) (T : Tiles d W D M) :
   let j (a : A) (n : ℕ) := sInf (S a n)
   refine ⟨fun a n => part r t d (j a n) (W a n).length,fun a => ?_,fun a n i hi => ?_⟩
   · obtain ⟨C,hC,-,hb⟩ := H.budget
-    refine ⟨C*M+1,by positivity,?_⟩
+    refine moderate_iff.mpr ⟨C*M+1,by positivity,?_⟩
     filter_upwards [T.bound] with n hn
     refine (hb (j a n) (W a n).length).1.trans ?_
     rw [add_mul, mul_assoc]
@@ -54,8 +55,8 @@ private theorem entrances (H : Orbit v r t d y) (τ : ℕ → ℕ) :
     · exact hi.2.2.trans hj.2.2.symm
   choose P Q hp hq hu using fun n => short H hC (he n)
   have hn := hC.nonneg
-  refine ⟨P,Q,⟨C+1,by positivity,.of_forall fun n => ?_⟩,
-    ⟨3*C+1,by positivity,.of_forall fun n => ?_⟩,fun n j hj => ?_⟩
+  refine ⟨P,Q,moderate_iff.mpr ⟨C+1,by positivity,.of_forall fun n => ?_⟩,
+    moderate_iff.mpr ⟨3*C+1,by positivity,.of_forall fun n => ?_⟩,fun n j hj => ?_⟩
   · rw [add_mul]
     exact (hp n).trans (le_add_of_nonneg_right (by positivity))
   · rw [add_mul]

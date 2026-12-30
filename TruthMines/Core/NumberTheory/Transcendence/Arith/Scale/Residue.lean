@@ -22,13 +22,14 @@ namespace TruthMines.Core.NumberTheory.Transcendence.ExpScale
 
 variable {ι : Type*} (s : ExpScale ι) (K : Type*) [NormedField K]
 
-def mildRing : Subalgebra K (ι → K) where
+/-- The algebra of moderate sequences over the underlying normed field. -/
+def mildAlgebra : Subalgebra K (ι → K) where
   carrier := {x | s.Mild x}
   algebraMap_mem' a := s.mild_const a
   add_mem' := Mild.add
   mul_mem' := Mild.mul
 
-def tinyIdeal : Ideal (s.mildRing K) where
+def tinyIdeal : Ideal (s.mildAlgebra K) where
   carrier := {x | s.Tiny x.val}
   zero_mem' := s.tiny_zero
   add_mem' := Tiny.add
@@ -38,7 +39,7 @@ instance tinyIdeal_maximal : (s.tinyIdeal K).IsMaximal := by
   refine Ideal.isMaximal_iff.mpr ⟨mt (s.tiny_const (1 : K)).mp one_ne_zero, ?_⟩
   intro J x h hx hx'
   obtain ⟨hne, hmi⟩ := s.not_tiny_iff_inv.mp (show ¬s.Tiny x.val from hx)
-  let y : s.mildRing K := ⟨_, hmi⟩
+  let y : s.mildAlgebra K := ⟨_, hmi⟩
   have hxy : 1 - y * x ∈ s.tinyIdeal K :=
     s.tiny_zero.congr' (hne.mono fun i hi ↦ by
       change 0 = 1 - (x.val i)⁻¹ * x.val i
@@ -46,16 +47,16 @@ instance tinyIdeal_maximal : (s.tinyIdeal K).IsMaximal := by
   exact (J.sub_mem_iff_left (J.mul_mem_left _ hx')).mp (h hxy)
 
 /-- Residue field for the exponential scale. -/
-def Residue := ↥(s.mildRing K) ⧸ s.tinyIdeal K
+def Residue := ↥(s.mildAlgebra K) ⧸ s.tinyIdeal K
 
 instance : Field (s.Residue K) := Ideal.Quotient.field _
 
-def residue : s.mildRing K →+* s.Residue K := Ideal.Quotient.mk _
+def residue : s.mildAlgebra K →+* s.Residue K := Ideal.Quotient.mk _
 
 theorem residue_surjective : Function.Surjective (s.residue K) :=
   Ideal.Quotient.mk_surjective
 
-theorem residue_eq_zero (x : s.mildRing K) : s.residue K x = 0 ↔ s.Tiny x.val :=
+theorem residue_eq_zero (x : s.mildAlgebra K) : s.residue K x = 0 ↔ s.Tiny x.val :=
   Ideal.Quotient.eq_zero_iff_mem
 
 end TruthMines.Core.NumberTheory.Transcendence.ExpScale

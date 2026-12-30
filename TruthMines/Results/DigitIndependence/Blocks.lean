@@ -15,6 +15,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable [Sampling] {x : Limit} {u : ℕ → ℚ} {w : Place ℚ} {c : ℝ}
@@ -89,7 +90,7 @@ def allSums : Subalgebra ℚ Limit where
 theorem generated_all : Generated allSums (shifts ℚ) := by
   refine ⟨le_rfl,fun {x} => ?_⟩
   change InBand realPlace (fun _ _ => True) x ↔ ∃ u ∈ coeff ℚ, value u = x
-  simp only [InBand,band,coeff,and_true]
+  simp only [InBand,band,coeff,coeffOn,and_true]
   rfl
 
 theorem InBand.all {P : ℝ → ℝ → Prop} (h : InBand w P x) : x ∈ allSums := by

@@ -19,7 +19,7 @@ open TruthMines.Core.Analysis.SlicedTransport
 
 open Finset
 
-open TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 namespace Slice
 

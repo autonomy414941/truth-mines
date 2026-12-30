@@ -42,7 +42,7 @@ theorem multiplicity (hm : 0 < m) (hF : F.Monic)
   apply uniform_fibres f R (fun _ _ hp => hp.2.1) hP (L := L)
   intro d u hu
   by_contra hz
-  have hd := Nat.pos_of_ne_zero (IntegralTwists.free_ne_zero (hu ⟨0,hk⟩).2.2.1)
+  have hd := Nat.pos_of_ne_zero (TruthMines.Core.NumberTheory.PowerFree.free_ne_zero (hu ⟨0,hk⟩).2.2.1)
   have he (i : Fin k) := coverValue_good f (hu i).1
   have hj := hC ℚ (coverValue f ∘ u) hz (fun i => (he i).1) (fun i => (he i).2)
   choose a ha hs hl using fun i => hL d (u i) (hu i).2.2.1 (hu i).2.2.2

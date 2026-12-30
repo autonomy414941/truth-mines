@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Transfer
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Transfer
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -21,7 +21,8 @@ namespace TruthMines.BetaExpansions
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Cobham Filter Real
+open Core.NumberTheory Arith Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] [Sampling] {α : K}
@@ -41,7 +42,7 @@ theorem powers_le : powers α ≤ shifts K := fun _ h => h.1
 
 theorem mem_powers (hα : α ≠ 0) {k : ℕ → ℕ} {B : ℕ}
     (hk : ∀ᶠ n in along, k n ≤ B * n) : (fun n => α ^ k n) ∈ powers α := by
-  refine ⟨⟨⟨B * height α + 1, by have := height_nonneg α; positivity, ?_⟩,
+  refine ⟨⟨moderate_iff.mpr ⟨B * height α + 1, by have := height_nonneg α; positivity, ?_⟩,
     fun _ => pow_ne_zero _ hα, ?_⟩, fun n => ⟨k n,rfl⟩⟩
   · filter_upwards [hk] with n hn
     rw [height_pow]

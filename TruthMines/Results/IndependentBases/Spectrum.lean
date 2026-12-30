@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IndependentBases.Rates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
 public import TruthMines.Results.PadicDynamics.Support
 
 /-!
@@ -18,7 +18,8 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable {K I : Type} [Field K] [NumberField K] [Sampling] [Fintype I]

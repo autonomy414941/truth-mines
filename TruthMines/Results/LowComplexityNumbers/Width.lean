@@ -18,7 +18,8 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith IndependentBases PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Core.LinearAlgebra.ThresholdBasis (width_gain)
 open scoped Classical
 
@@ -69,7 +70,7 @@ private theorem narrow (w : Place K) (hH : 0 < H) (hh : Budget x H)
 
 theorem short_relation (w v : Place K) (hH : 0 < H) (hh : Budget x H)
     (hd : 0 ≤ d) (hd' : 8 * Fintype.card A * H + 2 < w.weight * d)
-    (h : ¬ PadicDynamics.Free x) :
+    (h : ¬ TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Free x) :
     ∃ (r : ℝ) (c : A → ℕ → K),
       (∀ a, c a ∈ band v w (fun _ b => r < b ∧ b ≤ r+d)) ∧
         atScale (∑ a, x a * c a) = 0 ∧ ∃ a, atScale (c a) ≠ 0 := by

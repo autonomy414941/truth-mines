@@ -20,6 +20,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.LowComplexityNumbers
 
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 open scoped Classical
 
 open Core.Combinatorics.Words
@@ -49,7 +51,7 @@ private theorem at_filter (ha : ∀ j, 1 < a j) (hi : ∀ j, j ≠ i → Indepen
 
 private theorem sum_val [Sampling] (y : I → MildSeq) (n : ℕ) :
     (∑ j, y j).val n = ∑ j, (y j).val n := by
-  let v := (samplingScale.mildRing ℝ).val
+  let v := (samplingScale.mildAlgebra ℝ).val
   change v (∑ j, y j) n = _
   rw [map_sum,Finset.sum_apply]
   rfl
@@ -72,9 +74,9 @@ theorem noncancellation (ha : ∀ j, 1 < a j) (hi : ∀ j, j ≠ i → Independe
   choose! r d he ht hn using hU'
   have hr (j : I) := (show ∀ᶠ n in along, n ∈ U from hU).mono fun n hu => he n hu j
   have hm (j) : Moderate (fun n => r n j) :=
-    ⟨1,one_pos,by simpa using (hr j).mono fun _ hh => hh.1⟩
+    moderate_iff.mpr ⟨1,one_pos,by simpa using (hr j).mono fun _ hh => hh.1⟩
   have hm' (j) : Moderate (fun n => d n j) :=
-    ⟨1,one_pos,by simpa using (hr j).mono fun _ hh => hh.2.1⟩
+    moderate_iff.mpr ⟨1,one_pos,by simpa using (hr j).mono fun _ hh => hh.2.1⟩
   let y (j : I) : MildSeq := ⟨_,mild_rat (hm' j)⟩ *
     (algebraMap ℝ MildSeq (x j) - ⟨_,mild_rat (hm j)⟩)
   have hy (j) : takeSeq (y j) =

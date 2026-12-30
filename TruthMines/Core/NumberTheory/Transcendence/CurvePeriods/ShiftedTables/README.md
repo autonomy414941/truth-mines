@@ -1,0 +1,41 @@
+# Sampled shifted-block tables and curve-period precision
+
+The established shifted-table construction from Cobham's proof is shared
+by the existing BetaExpansions, BetaDistance, IndependentBases,
+PadicDynamics, DigitIndependence and LowComplexityNumbers proofs. It is
+independent of the problem-specific morphism, digit or orbit vocabulary.
+
+The canonical free-natural-ultrafilter exponential scale is
+[`ExpScale.samplingScale`](../../Shared/SamplingScale.lean).
+[`Moderate`](Sequences.lean) is the actual shared `ExpScale.HeightO`
+specialized to that scale; `moderate_iff` gives exactly the original
+positive eventual linear-height bound. The existing native height-growth
+operations supply addition, multiplication, constants, negation and
+inversion, without separate estimates in the Result packages.
+The sampling specialization uses the existing lightweight natural-sequence
+constructor [`Arith.natScale`](../../../Arith/Scale/Natural.lean). The generic
+moderate sequence algebra and the algebraic-number scalar restriction
+can now be imported together without the former declaration collision.
+
+* [Sequences](Sequences.lean): sampling germs, S-unit shifts, common marks
+  and finite total height bounds.
+* [ShiftSpace](ShiftSpace.lean) and [GermBasis](GermBasis.lean): shifted
+  submodules, finite shift extraction, independent germ bases and stable
+  product rank using the shared [polynomial-growth lemma](../../../../Analysis/PolynomialGrowth.lean).
+* [Coefficients](Coefficients.lean): coefficient spans of multiplicative shift
+  families and freeness over sampling germs, using the native algebra adjoin.
+* [LocalRates](LocalRates.lean): local exponential precision, sampled
+  logarithmic rates and their strict submodule filtration.
+* [Tables](Tables.lean): actual multiplication tables with bounded rank
+  ratio and finite shifts.
+* [Adelic](Adelic.lean) and [Restrictions](Restrictions.lean): the
+  single-place bounds and independence of threshold restrictions.
+* [Precision](Precision.lean) and [Transfer](Transfer.lean): uniform
+  precision and the existing `relation_bound` via an actual projection
+  of period coefficients.
+
+The final relation theorem is unchanged: fixed blocks of linear height,
+one unit block and shifted approximants with a nonzero projected limit
+give the established height- and rank-controlled exponential precision
+bound. No new transcendence claim is made here. The problem-specific
+Statement and Solution entry points remain in their Results packages.

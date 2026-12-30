@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.SphericalCoupling
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
+open TruthMines.EvenSlicing TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.Core.Analysis.TransportDual
 
 def spanWeight (t : ℝ) := 1 + |t|
 

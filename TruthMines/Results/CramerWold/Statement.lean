@@ -22,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.CramerWold
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
 
 variable {d : ℕ}

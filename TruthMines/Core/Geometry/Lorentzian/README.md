@@ -20,6 +20,8 @@
 
 * [CoordinateMixedTensorPullback.lean](CoordinateMixedTensorPullback.lean) shares the genuine coordinate Jacobian intertwining of a mixed tensor with one upper index and arbitrarily many finite lower slots, and its full covariant derivative. The inverse form is derived using the nonsingular Jacobian implied by the metric pullback. The 5D degenerate Hawking rigidity and the 4D rotating degenerate Hawking rigidity packages use the same proof, with the latter's original native covariant derivatives at ranks (1,0) through (1,4).
 
+* [CoordinateLieVariation.lean](CoordinateLieVariation.lean) proves the Yano–Palatini identity for the Lie variation of the Levi-Civita connection and the corresponding Riemann Lie variation as its covariant exterior derivative. The formulas are valid for arbitrary finite coordinate index types and use the existing coordinate two-tensor and mixed-tensor derivatives. The original four-dimensional rotating and five-dimensional degenerate Hawking-rigidity proofs call the common identities, preserving their native public types. See Yano, *The Theory of Lie Derivatives and Its Applications* (1957), Ch. I, §4, equations (4.12)–(4.14) with zero torsion for curvature, and Ionescu–Klainerman ([arXiv:1108.3575v1](https://arxiv.org/abs/1108.3575v1), Lemma 2.2) for the connection variation.
+
 ## Intrinsic curvature and the vacuum Ricci tensor
 
 

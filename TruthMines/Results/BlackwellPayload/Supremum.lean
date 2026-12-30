@@ -19,6 +19,7 @@ open Finset Filter Real
 open scoped Classical
 
 open Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 def rates := {r : ℝ | ∃ l a : ℕ, 0 < l ∧ 0 < a ∧ r*l ≤ log a ∧ Exact (Fin a) l}
 
