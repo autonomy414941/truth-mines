@@ -1,0 +1,743 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Torsion and a maximal shift estimate from continuity},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Torsion and a maximal shift estimate\\[3pt] from continuity\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Vacuum on one side of a double-null face in four dimensions\par}
+\bigskip
+
+\noindent
+We derive two estimates in a continuous double-null chart, with
+no first derivative bounds at the face. The first controls
+the square integral of one torsion all the way to the end of
+the chart. The second controls the displacement of the shift
+divided by the square root of the remaining depth, with the
+supremum taken before the angular integral. Both are uniform
+on interior outgoing hypersurfaces.
+
+The proof begins with an exact square in the two null
+structure equations for the incoming expansion and the
+angular curvature density. It controls a torsion corrected
+by the angular gradient of affine depth. The correction
+can be removed using an angular elliptic equation for
+increments of this depth. In that estimate the variation
+of conformal scale cannot be discarded. We use the same
+curvature current to pay for it.
+
+\section{Statement and elementary bounds}
+
+Let $x$ range over a planar disk and $u$ over an open interval.
+Consider a smooth vacuum metric
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),\qquad v<0 ,
+\]
+with coefficients continuous up to the face $v=0$. Assume
+$a>0$ and $\gamma$ positive definite including at the face.
+Throughout the paper allow margins in $u,x$ and at the bottom
+of the $v$ interval. Put
+\[
+ N=\partial_u+b,\quad L=a^{-1}\partial_v,\quad
+ \chi=\tfrac12\partial_v\gamma,\quad H=\chi/a,\quad
+ K=\tfrac12(\partial_u+\mathcal L_b)\gamma ,
+\]
+\[
+ \theta=\tr H,\quad \kappa=\tr K,\quad \Theta=a\theta,\quad
+ \xi=\tfrac12(d_x\log a-a^{-1}\gamma(\partial_v b,\cdot)),
+ \quad \nu=d_x\log a-\xi .
+\]
+Angular contractions and tensor norms use $\gamma$ unless
+indicated. Write $b_0$ for the limiting shift. The orientation
+is that both $L$ and $N$ are future pointing.
+
+\begin{thm}\label{main}
+For each compact angular disk $D$ and all sufficiently small
+$d>0$ one has, uniformly on compact interior $u$ intervals,
+\begin{equation}\label{mainest}
+ \int_D\int_{-d}^0|\xi|^2\dv\dx
+          +\int_D\sup_{-d\le v<0}\frac{|b(v)-b_0|^2}{|v|}\dx\le C .
+\end{equation}
+At each such $u$,
+\begin{equation}\label{little}
+               b(v)-b_0=o(\sqrt{|v|})
+                      \quad\text{for almost every }x .
+\end{equation}
+In particular the second integral in \eqref{mainest} tends
+to zero for fixed $u$, and also after integration over $u$.
+\end{thm}
+
+There is no bound assumed on $N\log a$, $K$, $\partial_v b$
+or any angular derivative. The individual term $d_x\log a$
+or the other torsion $\nu$ need not be bounded in $L^2$ by
+this argument. The example in \cite[Section 7]{Ang} explains
+the distinction between the torsions. Our proof uses smooth
+identities only inside the original product. It assumes no
+extension solving the field equations.
+
+Use $\sigma=\sqrt{\det\gamma}$ and $M=\sigma\gamma^{-1}$
+as angular densities. In particular $\operatorname{div} W$
+for a vector density denotes $\partial_i W^i$, while the
+divergence of an angular tensor for the metric is denoted by
+$\Div_\gamma$. With $\mathcal K$ the Gauss curvature, the
+identities we need are
+\begin{align}
+ N(\kappa/a)&=-|K|^2/a,&
+                     \partial_v\theta&=-|\chi|^2/a,          \label{ray}\\
+ \partial_v(\sigma\kappa)&=
+         a\sigma(\Div_\gamma\nu+|\nu|^2-\mathcal K),&
+                     \partial_v\sigma&=\sigma\Theta,          \label{tr}\\
+ \partial_v\xi&=\Div_\gamma\chi-d_x\Theta+\Theta\nu .
+                                                    &&       \label{mom}
+\end{align}
+These conventions are those of \cite[Section 2]{Ang}, with
+$p=\xi$, $q=\nu$ there. They follow from the double-null
+equations of \cite[Section 5]{Kn}. All the remaining
+estimates will be at a fixed $u$. Incoming Raychaudhuri and
+the two-sided margins give
+\begin{equation}\label{kap}
+                  |\kappa|\le C .
+\end{equation}
+Indeed $|K|^2\ge \kappa^2/2$ and both forward and backward
+segments have a fixed available length since $b$ is bounded.
+Outgoing Raychaudhuri gives $\theta\le C$. By monotonicity
+and continuity of $\log\sigma$,
+\begin{equation}\label{tail}
+ \sup_{u,x}\int_{-d}^0(|\theta|+|v||\chi|^2)\dv=o(1),
+                 \qquad |v|\sup_{u,x}|\theta(v)|=o(1).
+\end{equation}
+Use the interval from $v$ to zero to bound the negative
+part of $\theta(v)$ and integrate by parts in \eqref{ray}
+for the weighted square integral.
+
+\section{Completing the square}
+
+Fix $v_b<z<0$, with $z$ to tend later to zero. In this
+section primes denote $\partial_v$. Put
+\[
+ F(v)=-\int_v^z a(s)\dd s,\quad P=d_x F,\quad
+ X=\xi-H P,\quad D=\sigma\mathcal K-\operatorname{div}(M\xi),
+ \quad D_F=D+\operatorname{div}(M\theta P).
+\]
+Here $H$ and $\chi$ act on covectors by raising their second
+index. In an expression like $M\chi$ they act before $M$.
+The vector $\bar b=b-P^\sharp$ satisfies
+\begin{equation}\label{shift}
+                      \bar b'=-2a X^\sharp .
+\end{equation}
+This uses $P'=d_x a=2a\xi+\gamma(b',\cdot)$.
+
+\begin{lem}\label{square}
+With these conventions define the angular density
+\[
+   B=\sigma\kappa-\operatorname{div}(MP)
+                           +\tfrac12\sigma\theta |P|^2+F D_F .
+\]
+Then
+\begin{align}
+     D_F'&=\operatorname{div}(2M\chi X),                 \label{DF}\\
+     B'&=\operatorname{div}\big(2M(F\chi-a\Id)X\big)
+                                           +\sigma a |X|^2 . \label{B}
+\end{align}
+\end{lem}
+\begin{proof}
+The variation of the Gauss curvature density in two dimensions
+is $\operatorname{div}(M(\Div_\gamma\chi-d_x\Theta))$.
+Indeed the contraction with the Ricci curvature in the
+scalar curvature variation cancels the area variation.
+Use \eqref{mom}, $M'=M(\Theta\Id-2\chi)$ and
+$\nu+\xi=d_x\log a$ to get
+\[
+ D'=\operatorname{div}(-M'\xi-M\Theta\nu)
+         =\operatorname{div}(2M\chi\xi-M\theta P').
+\]
+In two dimensions Cayley--Hamilton and \eqref{ray} give
+\begin{equation}\label{ch}
+               (M\theta)'=-2 M\chi^2/a .
+\end{equation}
+This proves \eqref{DF}. Also \eqref{tr} becomes
+\[
+      (\sigma\kappa)'=\operatorname{div}(\sigma b')
+                                    -aD+\sigma a|\xi|^2 ,
+\]
+since $a(\nu-\xi)=\gamma(b',\cdot)$. Subtract
+$\operatorname{div}((MP)')$ and replace $D$ by
+$D_F-\operatorname{div}(M\theta P)$. The new vector density is
+$\sigma b'-(MP)'+aM\theta P=-2a M X$ and the extra scalar
+term is $-\sigma\theta\langle d_xa,P\rangle$.
+The derivative of the quadratic term in $B$ cancels this
+last term and contributes $-\sigma|\chi P|^2/a$ by \eqref{ch}.
+Finally $(F D_F)'$ cancels $-aD_F$ and gives
+$F\operatorname{div}(2M\chi X)$. Putting the factor $F$
+inside this divergence costs $-2\sigma\langle P,\chi X\rangle$.
+Thus the remaining bulk term divided by $\sigma$ is
+\[
+       a|\xi|^2-|\chi P|^2/a-2\langle P,\chi X\rangle=a|X|^2 .
+\]
+\end{proof}
+
+\begin{lem}\label{initial}
+One may fix $v_b<0$ sufficiently late so that on an inner disk,
+uniformly in $u,z$,
+\[
+              \int E\dx\le C_b,\qquad E(x)=\int_{v_b}^z|X|^2\dv .
+\]
+\end{lem}
+\begin{proof}
+Write $d_b=|v_b|$. By \eqref{shift}, for $t=z-v$,
+\begin{equation}\label{P}
+          |P(v)|\le C\big(|b(v)-b(z)|+\sqrt{t E(x)}\big).
+\end{equation}
+Integrate \eqref{B} from $v_b$ to $z$ against $\eta^2(x)$
+for a compact smooth cutoff. We have $B(z)=\sigma_z\kappa_z$.
+The vector in \eqref{B} integrated in $v$ has norm bounded
+by $C\sqrt{d_b E}$, by Cauchy--Schwarz and
+$\int_{v_b}^z t^2|\chi|^2\dv\le C d_b$ from \eqref{tail}.
+At $v_b$ write $D_F=D_b+\operatorname{div}(M_b\theta_b P_b)$,
+where $D_b$ is the smooth initial value of $D$, independent
+of $z$. Integrate its divergence term against $\eta^2 F_b$.
+The only quadratic cost at the bottom is bounded by
+\[
+       C\int \eta^2 |\theta_b|\,|P_b|^2\dx
+              \le C_b+C d_b\|\theta_b\|_\infty\int\eta^2 E\dx .
+\]
+The remaining linear terms, including the derivative of
+the cutoff times $P_b$, cost
+$C_{b,\eta}(1+(\int\eta^2 E\dx)^{1/2})$ by \eqref{P}.
+Together with \eqref{kap}, these estimates give the claim
+after absorption, choosing $d_b$ small by \eqref{tail}.
+All constants allowed to depend on the initial level use
+smoothness there on a compact set.
+\end{proof}
+
+\section{An angular estimate above a fixed gradient threshold}
+
+All norms in this section may use the original planar
+coordinates. The metric $\gamma$ at one fixed level is
+uniformly close to the identity, after a constant normalization
+near a face label and an initial reduction of the product.
+A finite cover suffices in Theorem~\ref{main}. This closeness
+is needed only for fixed exponents.
+
+\begin{lem}\label{ell}
+Suppose that on a disk of radius $C_0\rho$ the smooth
+metric has curvature density
+\[
+         \sigma\mathcal K = f_b+\operatorname{div}\mathcal R ,
+                     \qquad \rho^2\|f_b\|_\infty\le1 .
+\]
+Let $G$ be a scalar of oscillation at most $C_1\rho^2$
+satisfying
+\begin{equation}\label{ell0}
+ \operatorname{div}(M d_x G)
+      = f_0+\operatorname{div} W+f+c\cdot d_x G,\qquad
+                                       |f_0|\le C_1 .
+\end{equation}
+There are fixed constants $C_0,C$ such that
+\begin{equation}\label{excess}
+ \int_{B_\rho} (|d_x G|-C\rho)_+^2\dx
+   \le C\int_{B_{C_0\rho}}
+       \left(|W|^2+\rho^2 |f|+\rho^4(|c|^2+|\mathcal R|^2)\right)\dx .
+\end{equation}
+Here the disks have the same centre. The bounds depend
+only on the metric comparability and closeness and on $C_1$.
+\end{lem}
+\begin{proof}
+Scale the domain by $\rho$, remove a constant from $G$ and
+divide it by $\rho^2$. The rescaled terms replacing
+$W,f,c,\mathcal R$ are $W/\rho,f,\rho c,\rho\mathcal R$,
+and the curvature density acquires $\rho^2$. Thus it
+suffices to work at unit scale with $G$ bounded. We use
+a fixed number of nested disks with margins.
+
+Use principal isothermal coordinates $w=\Psi(x)$, cutting
+off the Beltrami coefficient on the larger disk. Both maps
+have first derivatives bounded in $L^{12}$ and are uniformly
+close to the identity in position on the fixed disks.
+For clarity, the coefficient before cutoff is
+\[
+ \frac{\gamma_{11}-\gamma_{22}+2\mathrm i\gamma_{12}}
+      {\gamma_{11}+\gamma_{22}+2\sqrt{\det\gamma}} .
+\]
+For small sup norm the usual formula
+$\Psi=\Id+\mathcal C f_*$,
+$f_*=\lambda(1+\mathfrak B f_*)$ with coefficient $\lambda$,
+Cauchy transform $\mathcal C$ and Beurling transform
+$\mathfrak B$ gives the stated estimates by Neumann
+inversion on $L^{12}$ and the integrable local dual power
+of the Cauchy kernel. The principal solution and inverse
+Beltrami theorem are classical \cite{AIM}. The inverse
+coefficient has the same sup norm and support in a fixed
+bounded set. The isothermal identity is
+$\gamma=e^{2\omega}|d\Psi|^2$, with
+\[
+             e^{2\omega(\Psi)} J_\Psi=\sigma .
+\]
+In particular $\|\omega\|_{L^1(dw)}\le C$ by the Jacobian
+bound and $J_\Psi|\log J_\Psi|\le C(1+J_\Psi^2)$.
+Both singular values of $D\Psi$ are comparable to
+$\sqrt{J_\Psi}$. Thus $L^2$ norms of vector densities
+transformed by $D\Psi/J_\Psi$ are comparable in the two
+coordinates. Scalar densities preserve $L^1$ and bounded
+ones become bounded in $L^3(dw)$ by the inverse Jacobian
+bound. Dirichlet integrals are comparable.
+
+In these coordinates $-\Delta\omega$ is the transformed
+curvature density. On a fixed intermediate disk solve for
+the two contributions with zero boundary values. The
+solution for $f_b$ is bounded by its transformed $L^3$
+norm. The contribution of $\mathcal R$ has $H^1$ norm
+bounded by $C\|\mathcal R\|_2$. If this last norm is at
+most one, the harmonic remainder has bounded $L^1$ and
+therefore is bounded on a smaller disk. Consequently,
+for a fixed sufficiently large $C_2$,
+\begin{equation}\label{conf}
+             |\{w:|\omega(w)|>C_2\}|\le C\|\mathcal R\|_2^2
+\end{equation}
+on that disk. For norm larger than one this bound is
+automatic. We use here the measure in $w$.
+
+It remains to control the Euclidean gradient of the
+transformed $G$, denoted by $g$ temporarily. Its equation is
+\[
+          \Delta g=f_0^*+\operatorname{div} W^*+f^*
+                                      +c^*\cdot d_w g ,
+\]
+with stars denoting the preceding density transformations.
+Put $D_*^2=\|W^*\|_2^2+\|f^*\|_1+\|c^*\|_2^2$.
+By multiplying against $g$ with a squared interior cutoff
+and using boundedness of $g$, one has
+$\|d_w g\|_2^2\le C(1+D_*^2)$ on an intermediate disk.
+If $D_*\ge1$ this suffices. Otherwise write $g=g_0+e$ on
+a further disk, with
+\[
+ \Delta g_0=f_0^*,\qquad
+ \Delta e=\operatorname{div}W^*+f^*+c^*\cdot d_w g,
+                 \qquad \|e\|_2\le C D_* .
+\]
+For example restrict the sources for $e$ to an intermediate
+disk and use the logarithmic fundamental solution on the plane.
+Its gradient is locally $L^1$ for the vector term, and the
+kernel itself locally $L^2$ for the scalar $L^1$ terms.
+The bound for the drift source uses the just obtained
+Dirichlet integral. Now $g_0$ and its gradient are bounded
+on a smaller disk by the interior estimate with $L^3$
+right side. In particular $e$ is bounded there.
+Test its equation with $\psi^2 e$ for an interior cutoff.
+The part $c^*\cdot d_w e$ costs at most
+$C\|c^*\|_2\|\psi d_w e\|_2$ and the part
+$c^*\cdot d_w g_0$ costs $C\|c^*\|_2\|e\|_2$.
+The other terms give the ordinary energy bound, so that
+$\|\psi d_w e\|_2^2\le C D_*^2$. These computations can be
+made with smooth localized sources, or in the interior where
+all the original functions are smooth.
+
+After pullback, the error gradient still has squared integral
+at most $C D_*^2$. The gradient of $g_0\circ\Psi$ is bounded
+by $C\sqrt{J_\Psi}$. Where this exceeds a sufficiently high
+fixed constant, its squared integral in $x$ is bounded by
+$C$ times the left side of \eqref{conf}, because $\sigma$
+is uniformly comparable to one. This proves \eqref{excess}.
+\end{proof}
+
+\section{Equation for a short increment}
+
+We return to the product at fixed $u$. Take $v_b$ as in
+Lemma~\ref{initial}, and use inner disks on which its
+estimate is available with margins. Define
+\begin{align}
+ Z(v)&=M_b\theta_b P_b+\int_{v_b}^v2M\chi X\dd s,\nonumber\\
+ \mathcal R(v)&=Z(v)+M(\xi-\theta P).
+                                                    \label{curv}
+\end{align}
+Then $D_F=D_b+\operatorname{div}Z$ and
+$\sigma\mathcal K=D_b+\operatorname{div}\mathcal R$.
+For each angular point one has
+\begin{align}
+ \int_{v_b}^z |Z|^2\dv&\le C_b(1+E),                      \label{z1}\\
+ \int_{v_b}^z |\mathcal R|^2\dv
+     &\le C_b(1+E)+C\int_{v_b}^z|\chi|^2|P|^2\dv .          \label{z2}
+\end{align}
+Indeed, with $t=z-v$, Cauchy--Schwarz bounds the square
+of the integral in $Z$ by
+\[
+       C\int_{v_b}^z t|\chi|^2\dv\,
+                  \int_{v_b}^v |X(s)|^2/(z-s)\dd s .
+\]
+Integrate in $v$ and interchange order. The bottom term
+uses \eqref{P}. The second estimate then follows by
+$\xi=X+HP$.
+
+Use a band $I_h=\{h\le z-v\le2h\}$ inside $[v_b,z]$. On
+a subinterval $I=[v_1,v_2]$ of length $e>0$ let
+\[
+ C_I=\int_I|\chi|^2\dv,\qquad E_I=\int_I |X|^2\dv,\qquad
+ Q_h=\sup_{I_h}|P|,\quad T_h=\sup_{I_h}|\theta|,\quad
+               \alpha_h=h(T_h+C_{I_h}) .
+\]
+These are functions of $x$. For the dyadic bands of width
+at most $h_0$, with $z$ sufficiently close to zero, we have
+\begin{equation}\label{alpha}
+                 \sup_x\sum_{h\le h_0}\alpha_h=o(1)
+                                   \quad(h_0\downarrow0),
+\end{equation}
+uniformly for $|z|\le h_0$. This follows from \eqref{tail}
+by monotonicity for the $\theta$ term, using the next
+smaller band for the negative part. Choose $h_0$ small
+enough that $\alpha_h\le1$.
+
+Write $G=F_1-F_2$ with subscripts now denoting $v_1,v_2$.
+Then $|G|\le Ce$ and $d_x G=P_1-P_2$. With
+$Z_{12}=\int_I 2 M\chi X\dv$, the following is the
+difference of \eqref{B} at the ends of $I$,
+\begin{align}
+ \operatorname{div}(M_1 d_xG)
+   ={}&\sigma_1\kappa_1-\sigma_2\kappa_2
+      +\operatorname{div}((M_2-M_1)P_2)
+      +\tfrac12(\sigma_1\theta_1|P_1|^2-\sigma_2\theta_2|P_2|^2)
+       \nonumber\\
+     &+G(D_b+\operatorname{div}Z_1)-F_2\operatorname{div}Z_{12}
+       +\operatorname{div}\int_I 2M(F\chi-a\Id)X\dv
+       +\int_I \sigma a|X|^2\dv .                         \label{dif}
+\end{align}
+The squared norms in the first line refer to their respective
+metrics. Combining the two terms containing $Z_{12}$ inside
+divergences replaces $F$ by $F-F_2$ in the integral. Formula
+\eqref{dif} has form \eqref{ell0}, with
+\begin{align}
+ |f_0|&\le C,\qquad
+ |W|^2\le C\big(e C_I Q_h^2+e^2 |Z_1|^2+e E_I\big), \label{coef}\\
+ |f|&\le C(C_I Q_h^2+E_I),\qquad
+ |c|\le C(T_h Q_h+|Z_1|).                              \label{coef2}
+\end{align}
+Here take $h_0\|D_b\|_\infty\le 1$. For the vector estimate
+use $|M_2-M_1|\le C\sqrt{eC_I}$, $|F-F_2|\le Ce$ and
+$eC_I\le1$. The scalar $P_2\cdot Z_{12}$ costs at most
+$C Q_h\sqrt{C_I E_I}$. For the quadratic difference,
+the matrix $\sigma\theta\gamma^{-1}=M\theta$ changes by
+at most $C C_I$ by \eqref{ch}. The difference in the two
+covectors is exactly the gradient of $G$, giving the drift
+in \eqref{coef2}. This is the second use of the matrix
+identity \eqref{ch}.
+
+\section{From an increment to every point of the band}
+
+Take concentric angular disks $B_r\Subset B_s$ in a fixed
+inner disk. Write $\delta=s-r\le1$. Suppose $h\le c_0\delta^2$
+for a sufficiently small fixed $c_0$. Cover $B_r$ by disks
+of radius $\sqrt e$ with bounded overlap of their $C_0$
+enlargements inside $B_s$. Lemma~\ref{ell} at level $v_1$
+and \eqref{coef}--\eqref{coef2} give
+\begin{align}
+ &\int_{B_r}(|P_1-P_2|-C\sqrt e)_+^2\dx \nonumber\\
+ &\quad\le C\int_{B_s}\left[
+       e(C_I Q_h^2+E_I)+e^2\big(T_h^2 Q_h^2+
+                    |Z_1|^2+|\mathcal R_1|^2\big)\right]\dx . \label{link}
+\end{align}
+Write
+\[
+   L_h=\frac{1}{\sqrt h}\sup_{v,w\in I_h}|P(v)-P(w)|,\qquad
+   U_h=\alpha_h Q_h^2/h,\quad
+   V_h=\int_{I_h}(|X|^2+|Z|^2+|\mathcal R|^2)\dv .
+\]
+We claim that for a fixed constant $C_2$,
+\begin{equation}\label{max}
+          \int_{B_r}(L_h-C_2)_+^2\dx
+                          \le C\int_{B_s}(U_h+V_h)\dx .
+\end{equation}
+
+For a uniform random origin in the interval of length $h$,
+use at stage $j$ the lattice of spacing $e=2^{-j}h$ with
+this origin, intersected with the interval. Ignore the null
+set of origins for which an endpoint belongs to a lattice.
+The grids are nested, beginning with one point at $j=0$.
+At stage $j\ge1$ link each new point to an old neighbour
+at distance $e$, choosing one inside the interval. These
+links are disjoint except possibly for endpoints, and no
+node is used more than twice at a stage. At each $x$, the
+oscillation is bounded by twice the sum over $j$ of the
+largest linked difference, by density and continuity for
+fixed $z<0$. The thresholds $C\sqrt e$ sum to $C'\sqrt h$.
+For the excess over them use the maximum bounded by the
+square root of the sum of squares at the given stage.
+Sum \eqref{link} over the links, divide by $h$ and take
+expectation. The result is bounded by
+\begin{equation}\label{stage}
+                   C 2^{-j}\int_{B_s} (U_h+V_h)\dx .
+\end{equation}
+Indeed the $C_I,E_I$ terms add on disjoint intervals.
+The term in $T_h^2$ uses
+$h T_h^2\le T_h$ and the bound $h/e$ on the number of
+links. For either of $|Z_1|^2,|\mathcal R_1|^2$
+the expected sum over the grid is at most $2/e$ times
+its band integral. This explains the need for the second
+power of $e$ on these terms. The triangle inequality in
+$L^2$ of angle and random origin now sums $2^{-j/2}$,
+proving \eqref{max}. The origin is used only to estimate
+the integral of the same full oscillation for every grid.
+
+\section{Absorption through the whole tail}
+
+Fix a sufficiently small $h_0$, take $|z|<h_0$ and let
+$h=h_0 2^{-n}$ for $n=0,1,\ldots$. Reduce $h_0$ so that
+$z-2h_0>v_b$. For any disk in our family define
+\[
+                       M(r)=\int_{B_r}\sum_h U_h\dx .
+\]
+It is finite for each $z<0$ on the largest closed disk by
+smoothness and $P(z)=0$. We need a bound independent of $z$.
+First,
+\begin{equation}\label{vb}
+                    \int_{B_s}\sum_h V_h\dx\le C_b'+C M(s).
+\end{equation}
+This follows by Lemma~\ref{initial}, \eqref{z1} and \eqref{z2},
+since on a whole band $\int_{I_h}|\chi|^2 |P|^2\dv\le U_h$.
+On the portion with $z-v\ge2h_0$, use \eqref{P} and
+\eqref{tail}, at cost depending on $h_0$ as well as $v_b$.
+The constant multiplying $M(s)$ is independent of both.
+
+Let $h_*$ be the largest of these widths with
+$h_*\le c_0\delta^2$. If $h_0$ itself satisfies this
+condition take $h_*=h_0$. On the omitted bands, since
+$Q_h^2\le C(1+hE)$ by \eqref{P}, we have
+\begin{equation}\label{early}
+             \int_{B_r}\sum_{h>h_*} U_h\dx\le C_b'(1+\delta^{-2})
+\end{equation}
+by \eqref{alpha}. On the retained bands telescope to $P(z)=0$,
+using a componentwise fixed angular frame,
+\[
+       \frac{Q_h}{\sqrt h}
+                 \le\sum_{i\ge0}2^{-i/2} L_{2^{-i}h}
+                 \le C+C\left(\sum_{j:\,h_j\le h_*}
+                              (L_{h_j}-C_2)_+^2\right)^{1/2}.
+\]
+Here $h_j=h_0 2^{-j}$. With
+$\epsilon_*=\sup_x\sum_{h\le h_0}\alpha_h$, this gives
+by \eqref{max}, \eqref{early} and \eqref{vb}
+\[
+           M(r)\le C_b'(1+\delta^{-2})+C\epsilon_* M(s).
+\]
+The constant $C$ is independent of $h_0$. In particular
+the high threshold term in \eqref{max} was paid using
+\emph{pointwise} summability of the weights before angular
+integration. We did not sum their angular suprema.
+Choose $h_0$ so $C\epsilon_*<1/8$. Iterate on radii increasing
+to a fixed larger radius with successive gaps halved,
+using finiteness there for fixed $z$. This gives the required
+uniform bound on $M(r)$ on each inner disk.
+
+We have proved uniformly in $u$ and $z$ on smaller disks
+\[
+  \int\int_{v_b}^z\left(|X|^2+|\chi|^2|P|^2+|\xi|^2\right)
+                    \dv\dx\le C_b' .
+\]
+For the last term use $\xi=X+HP$. Also \eqref{max} and
+\eqref{vb}, with the above telescoping, show that
+$\int\sup_{0<z-v\le h_*}|P(v)|^2/(z-v)\dx$ is bounded
+uniformly for a fixed $h_*>0$ on inner disks.
+Equation \eqref{shift} now implies
+\begin{equation}\label{maxb}
+       \int\sup_{0<z-v\le h_*}
+                  \frac{|b(v)-b(z)|^2}{z-v}\dx\le C .
+\end{equation}
+Indeed the integral of $X$ from $v$ to $z$ costs at most
+$\sqrt{(z-v) E}$. Take the increasing domain limit for
+$\xi$. For \eqref{maxb} first take finite collections of
+fixed negative levels strictly above $-h_*$ in the
+supremum, let $z\uparrow0$ and then exhaust a countable
+dense set. By continuity this proves \eqref{mainest}.
+
+\section{A vanishing normalized shift}
+
+We give details of the limiting argument for \eqref{little},
+as a uniform bound for the maximal function alone does not
+imply this conclusion. Fix $u$. On an inner disk and for fixed
+negative levels $v$, put
+\[
+       F^0(v)=-\int_v^0 a(s)\dd s .
+\]
+The gradients $P(v)$ defined with upper endpoint $z$ converge
+in angular $L^2$ to $P^0(v)=d_x F^0(v)$. Indeed the
+difference of two primitives is constant in the lower
+level and has gradient given by $P(z_1)$ with upper
+level $z_2$ for $z_1<z_2$. Its $L^2$ norm is bounded by
+$C\sqrt{z_2-z_1}$ by the uniform maximal bound for $P$
+in the preceding section. Thus $P^0(v)$ has a representative
+continuous in $v<0$ at almost every $x$ by fixing one level
+and using the smooth increments. On compact negative
+intervals the difference of $P$ and $P^0$ tends to zero
+in $L^2_x$ of the supremum in $v$ by the same observation.
+Pass to a subsequence for a.e.\ convergence on all such
+intervals. In particular the uniform bounds pass by Fatou
+to the limiting functions $P^0,X^0,Z^0,\mathcal R^0$,
+as do the sums of $U_h,V_h$ on bands with upper limit zero
+in place of $z$. For a fixed band its endpoints in the
+approximants differ by $z$ from the limiting ones, and
+the convergence just stated applies. We also have
+$P^0(v)\to0$ a.e.\ as $v\uparrow0$ by the maximal bound.
+
+To improve the threshold in \eqref{max}, fix
+$0<\lambda<1$ and apply Lemma~\ref{ell} in disks of radius
+$\rho=\lambda\sqrt e$. Since $G=-\int_{v_1}^{v_2}a\dv$
+is independent of $z$, its oscillation on the enlarged disk
+is at most $\rho^2$ for sufficiently small $e$ by uniform
+continuity of $a$. The constant $C$ in the threshold
+$C\rho$ can be chosen independently of $\lambda$. The
+right side of \eqref{link} still suffices, with bounded
+overlap, since $\rho^2\le e$. It follows on sufficiently
+small bands that \eqref{max} holds with $C_2\lambda$ in
+place of $C_2$. Apply the estimates first with $z<0$ and
+pass to the limit just described. In particular, for each
+$\lambda$,
+\[
+        \int_{B_r}\sum_{h\text{ small}}
+                       (L_h^0-C_2\lambda)_+^2\dx<\infty .
+\]
+One can also see this directly by Fatou on the left and
+the uniform bound on the sum of the right sides at $z<0$.
+Taking countably many $\lambda\downarrow0$ gives $L_h^0\to0$
+a.e. Telescoping again gives $P^0(v)=o(\sqrt{|v|})$ a.e.
+Finally \eqref{shift} holds on compact negative intervals
+for these representatives, by taking differences or
+differentiating the smooth increments. Pass to the endpoint
+using $X^0\in L^2$, $P^0\to0$ and continuity of $b$.
+The integral of $X^0$ on a tail is $o(\sqrt{|v|})$ a.e.,
+which proves \eqref{little}. The final assertions of
+Theorem~\ref{main} follow by dominated convergence using
+\eqref{mainest} and its uniformity in $u$.
+
+\section{An optical consequence}
+
+\begin{cor}\label{attach}
+Suppose $Y$ is a smooth open isometric embedding of the
+original product into a four-dimensional spacetime with a
+$\W$ Lorentz metric and extends continuously and injectively
+to a closed half-box about an interior label. Under just the
+coefficient and vacuum assumptions of Theorem~\ref{main},
+in a compact temporal target chart on a smaller half-box
+about that label we have
+\[
+  \int\left((1+|K|^2)\frac{Lt}{Nt}
+               +\frac{|H|^2}{(Lt)^2}\right)\du\dx\dv<\infty ,
+\]
+where $t$ denotes chart time pulled back by $Y$. For almost
+every label, $dY$ and its inverse are bounded to the face
+along the outgoing ray and $\int^0 |H|^2\dv<\infty$.
+\end{cor}
+
+\begin{proof}
+Use the incoming speed argument of \cite[Section 6]{I}.
+It requires $\xi\in L^2$, the uniform incoming integral of
+$|K|^2$ and compact containment with a time gap between the
+ends of the incoming segments. The first follows from
+Theorem~\ref{main}, the second by \eqref{ray} and \eqref{kap},
+and the third by continuous injective attachment as in case
+2 there. The variables used on each segment are
+$a/(Nt)$ and $a\,d_x t/(Nt)$. In their transport equations
+the derivatives of the lapse cancel. This proves the first
+term of the asserted estimate.
+
+For the outgoing velocity argument of \cite[Section 2]{S}
+let $B_0=b-b_0$. We need
+\[
+ \int |B_0(-s)|^2\du\dx\le Cs,\qquad
+ \int \left(\int_{-s}^0 |\chi||B_0|\dv\right)^2\du\dx=o(s).
+\]
+The first follows from \eqref{mainest}. For the second even
+$\int|\chi|^2 |B_0|^2\dv\du\dx$ is finite by multiplying
+the pointwise supremum in \eqref{mainest} by the uniform
+weighted integral in \eqref{tail}. Use Cauchy--Schwarz and
+absolute continuity. These are exactly the needed bounds
+for the angular slope after subtraction of $B_0^\flat$.
+Now apply \cite[Section 8]{I} and
+\cite[Sections 2--5]{S}. The only incoming terms are
+controlled by $\kappa$ and the integrable square of
+$(1+|K|)\sqrt{Lt/Nt}$. No estimate on the lapse derivative
+or on $\partial_v b$ is involved. This proves the corollary.
+\end{proof}
+
+There is no vacuum hypothesis on the added side.
+The corollary concerns an attachment of the stated kind. The tail estimate concerns angular integrals
+on fixed disks. By itself it does not control the displacement
+of the incoming flow between two arbitrary nearby levels
+in every shrinking tube. It does not imply the existence of
+a suitable double-null region in a general maximal development.
+
+\begin{thebibliography}{9}
+\bibitem{Ang} \emph{Torsion in a thin double-null region},
+companion calculations in \texttt{angular.tex}.
+\bibitem{I} \emph{Optical energy without a pointwise incoming
+shear bound}, \texttt{incoming.tex}.
+\bibitem{S} \emph{An optical obstruction with continuous shift},
+\texttt{shiftfree.tex}.
+\bibitem{AIM} K. Astala, T. Iwaniec and G. Martin.
+\emph{Elliptic Partial Differential Equations and Quasiconformal
+Mappings in the Plane}. Princeton, 2009.
+\bibitem{Kn} OpenAI. \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime}.
+\href{https://doi.org/10.83295/42jj-ered}{Preprint, 2026}.
+\end{thebibliography}
+\end{document}
