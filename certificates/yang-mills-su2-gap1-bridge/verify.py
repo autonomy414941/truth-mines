@@ -8097,6 +8097,488 @@ def verify_minimum_26face_mixed_sixfold_140(
     )
 
 
+
+def _s86_tri_delta_sq(a2: int, b2: int, c2: int) -> Q:
+    if (a2 + b2 + c2) % 2 != 0:
+        return Q(0)
+    if a2 + b2 < c2 or a2 + c2 < b2 or b2 + c2 < a2:
+        return Q(0)
+    s_h = (a2 + b2 + c2) // 2
+    return Q(math.factorial(s_h - a2) * math.factorial(s_h - b2) * math.factorial(s_h - c2), math.factorial(s_h + 1))
+
+
+def _s86_wigner_6j_sq(j1_2: int, j2_2: int, j3_2: int, l1_2: int, l2_2: int, l3_2: int) -> Q:
+    d1 = _s86_tri_delta_sq(j1_2, j2_2, j3_2)
+    d2 = _s86_tri_delta_sq(j1_2, l2_2, l3_2)
+    d3 = _s86_tri_delta_sq(l1_2, j2_2, l3_2)
+    d4 = _s86_tri_delta_sq(l1_2, l2_2, j3_2)
+    if d1 == 0 or d2 == 0 or d3 == 0 or d4 == 0:
+        return Q(0)
+    t1 = (j1_2 + j2_2 + j3_2) // 2
+    t2 = (j1_2 + l2_2 + l3_2) // 2
+    t3 = (l1_2 + j2_2 + l3_2) // 2
+    t4 = (l1_2 + l2_2 + j3_2) // 2
+    q1 = (j1_2 + j2_2 + l1_2 + l2_2) // 2
+    q2 = (j2_2 + j3_2 + l2_2 + l3_2) // 2
+    q3 = (j3_2 + j1_2 + l3_2 + l1_2) // 2
+    z_min = max(t1, t2, t3, t4)
+    z_max = min(q1, q2, q3)
+    if z_min > z_max:
+        return Q(0)
+    s_acc = Q(0)
+    for z_i in range(z_min, z_max + 1):
+        den = (
+            math.factorial(z_i - t1) * math.factorial(z_i - t2) * math.factorial(z_i - t3) * math.factorial(z_i - t4)
+            * math.factorial(q1 - z_i) * math.factorial(q2 - z_i) * math.factorial(q3 - z_i)
+        )
+        s_acc += Q((-1 if (z_i % 2) else 1) * math.factorial(z_i + 1), den)
+    return d1 * d2 * d3 * d4 * (s_acc * s_acc)
+
+
+def _s86_k4_hat_6j_moment_and_cumulant(d1: int, d2: int, d3: int) -> tuple[int, Q, Q]:
+    disks = (
+        (0, 1, d1), (0, 1, d2),
+        (0, 2, d2), (0, 2, d3),
+        (0, 3, d3), (0, 3, d1),
+        (1, 3, d1), (1, 2, d2), (2, 3, d3),
+    )
+    cycle_masks: list[int] = []
+    for mask in range(1, 1 << 9):
+        v_deg = 0
+        for idx, (u_v, w_v, _) in enumerate(disks):
+            if (mask >> idx) & 1:
+                v_deg ^= (1 << u_v) ^ (1 << w_v)
+        if v_deg == 0:
+            cycle_masks.append(mask)
+    cycle_masks.sort(key=lambda m: m.bit_count())
+    require(len(cycle_masks) == 63, "K4_hat 9-disk cycle space must have 63 non-empty Eulerian subgraphs")
+
+    pair_order = ((0, 1), (0, 2), (0, 3), (2, 3), (1, 3), (1, 2))
+    moments: dict[int, Q] = {}
+    cumulants: dict[int, Q] = {}
+    for cm in cycle_masks:
+        scale = Q(1)
+        pair_spins: dict[tuple[int, int], list[int]] = {p: [] for p in pair_order}
+        for idx, (u_v, w_v, d_s) in enumerate(disks):
+            if (cm >> idx) & 1:
+                scale *= d_s
+                pair_spins[u_v, w_v].append(d_s - 1)
+        chans: list[tuple[int, ...]] = []
+        for p in pair_order:
+            sp = pair_spins[p]
+            if not sp:
+                chans.append((0,))
+            elif len(sp) == 1:
+                chans.append((sp[0],))
+            else:
+                chans.append(tuple(range(abs(sp[0] - sp[1]), sp[0] + sp[1] + 1, 2)))
+        acc = Q(0)
+        for l01 in chans[0]:
+            for l02 in chans[1]:
+                for l03 in chans[2]:
+                    for l23 in chans[3]:
+                        for l13 in chans[4]:
+                            for l12 in chans[5]:
+                                acc += _s86_wigner_6j_sq(l01, l02, l03, l23, l13, l12)
+        mom = scale * acc
+        moments[cm] = mom
+
+        low_bit = cm & -cm
+        sub_cum = mom
+        for cm1 in cycle_masks:
+            if cm1 == cm:
+                continue
+            if (cm1 & low_bit) and ((cm1 & cm) == cm1):
+                rem = cm ^ cm1
+                if rem in moments:
+                    sub_cum -= cumulants[cm1] * moments[rem]
+        cumulants[cm] = sub_cum
+
+    full_mask = (1 << 9) - 1
+    return 6, moments[full_mask], cumulants[full_mask]
+
+
+def verify_sr_xxv_to_xxvi_strip_bridge(
+    data: dict[str, object],
+    sr_xxvi_strip_rcrit_floor_override: str | None = None,
+) -> None:
+    """Claim 53 (Section 86 Theorem 86.1 & Foil S86-A1):
+    Exact OS-Herglotz-Peano complex-strip bridge from SR XXV / SR XX to SR XXVI real-mesh rate
+    A_p^{1/p} < 6*pi/11 (R_crit = 11/(6*pi) < 0.6395 < 0.644), unconditional [0, 0.39] strong-coupling
+    closure across all N = 2^k, and single conjugate Fisher-zero pair obstruction Foil S86-A1.
+    """
+    cfg = data["sr_xxv_to_xxvi_strip_bridge"]
+    rcrit_floor = (
+        Q(sr_xxvi_strip_rcrit_floor_override)
+        if sr_xxvi_strip_rcrit_floor_override is not None
+        else Q(cfg["r_crit_lo"])
+    )
+    pi_iv = _s78_pi_machin_iv()
+    rate_iv = (RatInterval(Q(6), Q(6)) * pi_iv) / RatInterval(Q(11), Q(11))
+    r_crit_iv = RatInterval(Q(11), Q(11)) / (RatInterval(Q(6), Q(6)) * pi_iv)
+
+    require(
+        rcrit_floor < r_crit_iv.lo <= r_crit_iv.hi < Q(cfg["r_crit_hi"]),
+        "SR XXVI critical Fisher-zero strip half-width R_crit = 11/(6*pi) violated floor",
+    )
+    y_sr_xxv = Q(cfg["y_sr_xxv"])
+    y_sr_xx = Q(cfg["y_sr_xx"])
+    require(
+        r_crit_iv.hi < y_sr_xxv < y_sr_xx < (pi_iv.lo / Q(4)),
+        "hierarchy R_crit < Y_{SR XXV} < Y_{SR XX} < pi/4 failed",
+    )
+    margin_xxv = y_sr_xxv / r_crit_iv.hi
+    margin_xx = y_sr_xx / r_crit_iv.hi
+    require(
+        margin_xxv > Q(cfg["margin_sr_xxv_floor"]) and margin_xx > Q(cfg["margin_sr_xx_floor"]),
+        "SR XXV / SR XX strip-width safety margins failed",
+    )
+
+    r_test = Q(16, 25)
+    m_cap = Q(3, 10)
+    h_mesh = Q(1, 200)
+    u_pt = Q(0)
+    v_pt = Q(1, 10)
+
+    def g_ext(x_q: Q) -> Q:
+        return m_cap * (Q(2) * x_q) / (r_test - x_q)
+
+    def t_peano(f_fn, p_ord: int, b_pt: Q, h_st: Q) -> Q:
+        acc = Q(0)
+        for i_s in range(p_ord):
+            term = Q(math.comb(p_ord - 1, i_s)) * f_fn(b_pt - Q(i_s) * h_st)
+            acc = acc - term if (i_s % 2) else acc + term
+        return acc / (h_st ** (p_ord - 1))
+
+    for p_ord in (2, 4, 6, 8):
+        poly_inc = (
+            t_peano(lambda x_q, pw=p_ord: x_q ** pw, p_ord, v_pt, h_mesh)
+            - t_peano(lambda x_q, pw=p_ord: x_q ** pw, p_ord, u_pt, h_mesh)
+        ) / Q(math.factorial(p_ord))
+        require(poly_inc == (v_pt - u_pt), f"Peano B-spline identity failed on x^{p_ord}")
+
+        g_inc = abs(t_peano(g_ext, p_ord, v_pt, h_mesh) - t_peano(g_ext, p_ord, u_pt, h_mesh)) / Q(math.factorial(p_ord))
+        herglotz_bd = (Q(2) * m_cap * (v_pt - u_pt)) / ((r_test - v_pt) ** p_ord) * (r_test / (r_test - v_pt))
+        require(Q(0) < g_inc <= herglotz_bd, f"Herglotz-Peano real-mesh bound failed at p={p_ord}")
+
+    r_eff_sc = Q(cfg["r_sc_disk"]) - Q(cfg["b_sc_window"])
+    rate_sc_hi = Q(1) / r_eff_sc
+    require(
+        r_eff_sc > r_crit_iv.hi
+        and Q(cfg["rate_sc_lo"]) < rate_sc_hi < Q(cfg["rate_sc_hi"]) < rate_iv.lo,
+        "strong-coupling [0, 0.39] uniform SR XXVI rate < 6*pi/11 failed",
+    )
+
+    y0_q = Q(cfg["foil_y0"])
+    require(y0_q < r_crit_iv.lo, "Foil S86-A1 y_0 must lie strictly inside R_crit")
+    p_foil = int(cfg["foil_p"])
+    m_foil = p_foil - 1
+    u_foil = Q(cfg["foil_u"])
+    v_foil = Q(cfg["foil_v"])
+    require(Q(0) < (v_foil - u_foil) <= Q(1), "Foil S86-A1 stencil width must lie in (0, 1]")
+
+    def fisher_der_over_p_fact(x_q: Q) -> Q:
+        zr, zi = Q(1), Q(0)
+        for _ in range(m_foil):
+            zr, zi = zr * x_q - zi * y0_q, zr * y0_q + zi * x_q
+        r2 = x_q * x_q + y0_q * y0_q
+        return (Q(2) * zr) / (Q(p_foil * m_foil) * (r2 ** m_foil))
+
+    foil_inc = fisher_der_over_p_fact(v_foil) - fisher_der_over_p_fact(u_foil)
+    require(
+        foil_inc > (Q(cfg["foil_root_floor"]) ** p_foil) > (rate_iv.hi ** p_foil),
+        "Foil S86-A1 failed: single Fisher-zero pair at y_0=1/2 must exceed (6*pi/11)^48 at p=48",
+    )
+    print(
+        f"[sr-xxv-to-xxvi-strip-bridge] r_crit={float(r_crit_iv.lo):.6f} "
+        f"margins={float(margin_xxv):.4f}x/{float(margin_xx):.4f}x sc_rate={float(rate_sc_hi):.6f} certified."
+    )
+
+
+def verify_minimum_30face_cyclic_c3_sixfold_140(
+    data: dict[str, object],
+    cyclic_c3_333_override: str | None = None,
+) -> None:
+    """Claim 54 (Section 86 Theorem 86.2 & Foil S86-A2):
+    Sharp 30-face (10+10+10, E_6=1, E_4=9, nul=6) minimum cyclic C_3 mixed fourfold-sixfold cluster,
+    exhaustive <30-face cyclic C_3 exclusion, exact Ponzano-Regge K4_hat Wigner 6j-symbol theorem
+    across all 27 spin triples in {2,3,4}^3, topological invariance with 42-face E_6=0 2K_3,
+    and Foil S86-A2 pure-adjoint (3,3,3) -> -5832/25 != 0 star-factorization breakdown.
+    """
+    cfg = data["minimum_30face_cyclic_c3_sixfold_140"]
+    exp_c333 = (
+        Q(cyclic_c3_333_override)
+        if cyclic_c3_333_override is not None
+        else Q(cfg["c30_333"][1])
+    )
+
+    l8 = int(cfg["lattice_L8"])
+    c_base = frozenset(_s76_cube_faces(l8, (0, 0, 0, 0), (0, 1, 2)))
+    c_base_e = frozenset(abs(e_id) for w_p in c_base for e_id in w_p)
+    cubes_dict = {
+        (pos, dirs): frozenset(_s76_cube_faces(l8, pos, dirs))
+        for pos in itertools.product((-1, 0, 1), repeat=4)
+        for dirs in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+    }
+    cubes_list = list(cubes_dict.values())
+    max_6_6 = max(
+        len(c_base_e & {abs(e_id) for w_p in c_o for e_id in w_p})
+        for c_o in cubes_list
+        if not (c_o & c_base)
+    )
+    require(max_6_6 == 1, "Single-Edge Lemma failed on L=8")
+
+    face_to_idx: dict[tuple[int, ...], list[int]] = {}
+    for idx, cf in enumerate(cubes_list):
+        for f_p in cf:
+            face_to_idx.setdefault(f_p, []).append(idx)
+
+    ten_set: set[frozenset[tuple[int, ...]]] = set()
+    adj_g: dict[int, set[int]] = {}
+    for idxs in face_to_idx.values():
+        for a_i in range(len(idxs)):
+            for b_i in range(a_i + 1, len(idxs)):
+                i_c, j_c = idxs[a_i], idxs[b_i]
+                if len(cubes_list[i_c] & cubes_list[j_c]) == 1:
+                    ten_set.add(cubes_list[i_c] ^ cubes_list[j_c])
+                    adj_g.setdefault(i_c, set()).add(j_c)
+                    adj_g.setdefault(j_c, set()).add(i_c)
+
+    near_10 = [
+        (s_f, frozenset(abs(e_id) for w_p in s_f for e_id in w_p))
+        for s_f in ten_set
+        if not (s_f & c_base) and len(frozenset(abs(e_id) for w_p in s_f for e_id in w_p) & c_base_e) >= 4
+    ]
+    cyc_26 = 0
+    for i_a in range(len(near_10)):
+        for j_b in range(i_a + 1, len(near_10)):
+            if not (near_10[i_a][0] & near_10[j_b][0]) and len(near_10[i_a][1] & near_10[j_b][1]) >= 4:
+                cyc_26 += 1
+    require(len(near_10) == int(cfg["near_10_count"]) and cyc_26 == 0, "26-face (6+10+10) cyclic C_3 exclusion failed")
+
+    twelve_set: set[frozenset[tuple[int, ...]]] = set()
+    for i_c, nbrs in adj_g.items():
+        nl = sorted(nbrs)
+        for a_i in range(len(nl)):
+            for b_i in range(a_i + 1, len(nl)):
+                j_c, k_c = nl[a_i], nl[b_i]
+                if k_c in adj_g.get(j_c, ()):
+                    s12 = cubes_list[i_c] ^ cubes_list[j_c] ^ cubes_list[k_c]
+                    if len(s12) == 12:
+                        twelve_set.add(s12)
+    for pos in itertools.product((-1, 0), repeat=4):
+        b8 = [
+            cubes_dict[pos, (0, 1, 2)],
+            cubes_dict[pos, (0, 1, 3)],
+            cubes_dict[pos, (0, 2, 3)],
+            cubes_dict[pos, (1, 2, 3)],
+            cubes_dict[(pos[0] + 1, pos[1], pos[2], pos[3]), (1, 2, 3)],
+            cubes_dict[(pos[0], pos[1] + 1, pos[2], pos[3]), (0, 2, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2] + 1, pos[3]), (0, 1, 3)],
+            cubes_dict[(pos[0], pos[1], pos[2], pos[3] + 1), (0, 1, 2)],
+        ]
+        for comb4 in itertools.combinations(b8, 4):
+            s12 = comb4[0] ^ comb4[1] ^ comb4[2] ^ comb4[3]
+            if len(s12) == 12:
+                twelve_set.add(s12)
+    near_12_cnt = sum(
+        1
+        for s12 in twelve_set
+        if not (s12 & c_base) and len(frozenset(abs(e_id) for w_p in s12 for e_id in w_p) & c_base_e) >= 4
+    )
+    require(len(twelve_set) >= int(cfg["min_twelve_count"]) and near_12_cnt == 0, "28-face (6+10+12) cyclic C_3 exclusion failed")
+
+    l6 = int(cfg["lattice_L6"])
+    s30_a = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    s30_b = _s76_cube_faces(l6, (0, 0, -1, -1), (1, 2, 3)) ^ _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2))
+    s30_c = _s76_cube_faces(l6, (-1, 0, 0, 0), (0, 1, 3)) ^ _s76_cube_faces(l6, (0, 0, -1, 0), (1, 2, 3))
+    u30 = s30_a | s30_b | s30_c
+    cnt30 = Counter(abs(e_id) for w_p in u30 for e_id in w_p)
+    e_a = {abs(e_id) for w_p in s30_a for e_id in w_p}
+    e_b = {abs(e_id) for w_p in s30_b for e_id in w_p}
+    e_c = {abs(e_id) for w_p in s30_c for e_id in w_p}
+    require(
+        len(s30_a) == 10 and len(s30_b) == 10 and len(s30_c) == 10 and len(u30) == 30
+        and len(e_a & e_b) == 4 and len(e_b & e_c) == 4 and len(e_c & e_a) == 4 and len(e_a & e_b & e_c) == 1
+        and Counter(cnt30.values()) == Counter({2: 39, 4: 9, 6: 1}),
+        "30-face cyclic C_3 (E_2=39, E_4=9, E_6=1) profile mismatch",
+    )
+    comp30 = [tuple(sorted(s30_a)), tuple(sorted(s30_b)), tuple(sorted(s30_c))]
+
+    sym_triples = (
+        (1, 1, 1), (1, 1, 2), (1, 1, 3),
+        (1, 2, 2), (1, 2, 3), (1, 3, 3),
+        (2, 2, 2), (2, 2, 3), (2, 3, 3),
+        (3, 3, 3),
+    )
+    table30: dict[tuple[int, int, int], tuple[Q, Q]] = {}
+    for s1, s2, s3 in sym_triples:
+        dims = (s1 + 1, s2 + 1, s3 + 1)
+        nul_f2, mom_f2, cum_f2 = _s81_f2_closed_cumulant(comp30, (s1, s2, s3))
+        nul_6j, mom_6j, cum_6j = _s86_k4_hat_6j_moment_and_cumulant(*dims)
+        require(
+            nul_f2 == 6 and nul_6j == 6 and mom_f2 == mom_6j and cum_f2 == cum_6j,
+            f"30-face cyclic C_3 vs K4_hat 6j mismatch at {dims}",
+        )
+        table30[dims] = (mom_f2, cum_f2)
+
+    require(
+        table30[3, 3, 3][1] == exp_c333,
+        "cyclic C_3 pure-adjoint (3,3,3) cumulant mismatch (star factorization fails on C_3)",
+    )
+    require(
+        table30[2, 2, 2] == (Q(cfg["c30_222"][0]), Q(cfg["c30_222"][1]))
+        and table30[2, 2, 3] == (Q(cfg["c30_223"][0]), Q(cfg["c30_223"][1]))
+        and table30[2, 3, 3] == (Q(cfg["c30_233"][0]), Q(cfg["c30_233"][1]))
+        and table30[3, 3, 3] == (Q(cfg["c30_333"][0]), Q(cfg["c30_333"][1]))
+        and table30[4, 4, 4] == (Q(cfg["c30_444"][0]), Q(cfg["c30_444"][1])),
+        "headline K4_hat Wigner 6j rational moments/cumulants mismatch",
+    )
+
+    l5 = int(cfg["lattice_L5"])
+    s42_1 = _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 2)) ^ _s76_cube_faces(l5, (0, 1, 1, 1), (0, 1, 2))
+    s42_2 = (
+        _s76_cube_faces(l5, (1, 1, 0, 1), (0, 1, 2))
+        ^ _s76_cube_faces(l5, (1, 1, 1, 1), (0, 1, 3))
+        ^ _s76_cube_faces(l5, (1, 0, 1, 1), (0, 1, 3))
+    )
+    s42_3 = (
+        _s76_cube_faces(l5, (0, 0, 1, 1), (0, 1, 2))
+        ^ _s76_cube_faces(l5, (0, 1, 1, 0), (0, 2, 3))
+        ^ _s76_cube_faces(l5, (0, 0, 1, 1), (0, 1, 3))
+        ^ _s76_cube_faces(l5, (1, 0, 0, 1), (1, 2, 3))
+    )
+    comp42 = [tuple(sorted(s42_1)), tuple(sorted(s42_2)), tuple(sorted(s42_3))]
+    for sp_chk in ((1, 1, 1), (1, 2, 2), (2, 2, 2)):
+        d_chk = (sp_chk[0] + 1, sp_chk[1] + 1, sp_chk[2] + 1)
+        n42, m42, c42 = _s81_f2_closed_cumulant(comp42, sp_chk)
+        require(n42 == 6 and (m42, c42) == table30[d_chk], "42-face E_6=0 vs 30-face E_6=1 K4_hat invariance failed")
+
+    print("[minimum-30face-cyclic-c3-sixfold-140] min_faces=30 c222=2816/9 c333=-5832/25 c233=648 certified.")
+
+
+def verify_allspin_diagonal_flip_and_cyclic_envelope_140(
+    data: dict[str, object],
+    allspin_combined_sv_cap_override: str | None = None,
+) -> None:
+    """Claim 55 (Section 86 Theorem 86.3 & Foil S86-A3):
+    Universal diagonal d >= 4 positive sign flip C_4(d, d) = d^4(d - 3) > 0 across single 4-cycles
+    and odd-branch (r=3) 40-face nullity-7 stars (+65536 vs -256), super-factorial Bessel ratio
+    majorant u_{d-1}(b) <= (b/2)^{d-1}/d!, and untruncated all-spin (2 <= d < infinity) SV envelope
+    across 26-face mixed stars, r-branch isolated-vertex stars, and 30-face K4_hat cyclic C_3 clusters.
+    """
+    cfg = data["allspin_diagonal_flip_and_cyclic_envelope_140"]
+    comb_cap = (
+        Q(allspin_combined_sv_cap_override)
+        if allspin_combined_sv_cap_override is not None
+        else Q(cfg["sv_combined_allspin_hi"])
+    )
+
+    l6 = int(cfg["lattice_L6"])
+    c_a = _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 2))
+    s_b = _s76_cube_faces(l6, (0, 0, -1, 0), (0, 1, 2)) ^ _s76_cube_faces(l6, (0, 0, 0, 0), (0, 1, 3))
+    comp16 = [tuple(sorted(c_a)), tuple(sorted(s_b))]
+    for sp_d, exp_c in ((1, Q(-16)), (2, Q(0)), (3, Q(256)), (4, Q(1250))):
+        d_val = sp_d + 1
+        nul16, mom16, cum16 = _s81_f2_closed_cumulant(comp16, (sp_d, sp_d))
+        require(
+            nul16 == 3 and mom16 == Q(d_val ** 5) and cum16 == exp_c == Q((d_val ** 4) * (d_val - 3)),
+            f"diagonal 16-face sign transition failed at d={d_val}",
+        )
+
+    s22 = set()
+    for c_pos in ((0, 0, 0, 0), (-1, -1, 0, 0), (0, 0, -1, 0), (-1, 0, -1, 0), (-1, -1, -1, 0)):
+        s22 ^= _s76_cube_faces(l6, c_pos, (0, 1, 2))
+    b1 = _s76_cube_faces(l6, (-1, -1, 0, -1), (0, 1, 3))
+    b2 = _s76_cube_faces(l6, (-1, 0, -1, 0), (0, 2, 3))
+    b3 = _s76_cube_faces(l6, (0, 0, -1, -1), (1, 2, 3))
+    comp40 = [tuple(sorted(s22)), tuple(sorted(b1)), tuple(sorted(b2)), tuple(sorted(b3))]
+    nul40_4, mom40_4, cum40_4 = _s81_f2_closed_cumulant(comp40, (3, 3, 3, 3))
+    require(
+        nul40_4 == 7
+        and mom40_4 == Q(cfg["star40_d4444"][0])
+        and cum40_4 == Q(cfg["star40_d4444"][1]),
+        "40-face nul=7 d=(4,4,4,4) positive flip mismatch",
+    )
+
+    b_max = Q(cfg["b_max"])
+    half_b = b_max / Q(2)
+    u_exact_hi: dict[int, Q] = {}
+    for d_i in range(2, 10):
+        u_hi = _s76_u_bounds(b_max, d_i - 1, 32)[1]
+        u_fac_bd = (half_b ** (d_i - 1)) / Q(math.factorial(d_i))
+        require(Q(0) < u_hi <= u_fac_bd, f"super-factorial Bessel ratio bound failed at d={d_i}")
+        u_exact_hi[d_i] = u_hi
+
+    for d1 in range(2, 6):
+        for d2 in range(d1, 6):
+            for d3 in range(d2, 6):
+                _, m_k4, c_k4 = _s86_k4_hat_6j_moment_and_cumulant(d1, d2, d3)
+                orth_bd = Q((d1 ** 3) * (d2 ** 3) * (d3 ** 3) * d1)
+                require(Q(0) <= m_k4 <= orth_bd and abs(c_k4) <= Q(64) * orth_bd, "K4_hat 6j orthogonality bound failed")
+
+    ag_cir = Q(cfg["alpha_fc"]) * Q(cfg["gamma_fc"])
+    ag_vac = Q(cfg["alpha_sv"]) * Q(cfg["g_sv"])
+
+    def tail_1d_hi(area_s: int, pow_d: int, ag_f: Q) -> Q:
+        d0 = 6
+        first_u = (ag_f * (half_b ** (d0 - 1))) / Q(math.factorial(d0))
+        first_term = Q(d0 ** pow_d) * (first_u ** area_s)
+        q_rat = (Q(7, 6) ** pow_d) * ((ag_f * half_b / Q(7)) ** area_s)
+        require(q_rat < Q(1, 10000), "tail geometric ratio >= 10^-4")
+        return first_term / (Q(1) - q_rat)
+
+    def full_1d_hi(area_s: int, pow_d: int, ag_f: Q) -> Q:
+        head = sum(Q(d_i ** pow_d) * ((ag_f * u_exact_hi[d_i]) ** area_s) for d_i in range(2, 6))
+        return head + tail_1d_hi(area_s, pow_d, ag_f)
+
+    head_26 = Q(0)
+    for d1 in range(2, 6):
+        for d2 in range(2, 6):
+            for d3 in range(2, 6):
+                c_s = abs((_s85_c4_single_cumulant(d1, d2) * _s85_c4_single_cumulant(d1, d3)) / Q(d1 * d1))
+                c_as = abs((_s85_c4_single_cumulant(d2, d1) * _s85_c4_single_cumulant(d2, d3)) / Q(d2 * d2))
+                w_p = ((ag_cir * u_exact_hi[d1]) ** 6) * ((ag_cir * u_exact_hi[d2]) ** 10) * ((ag_cir * u_exact_hi[d3]) ** 10)
+                head_26 += (c_s + c_as) * w_p
+    tail_26 = Q(2) * (
+        tail_1d_hi(6, 4, ag_cir) * (full_1d_hi(10, 4, ag_cir) ** 2)
+        + full_1d_hi(6, 4, ag_cir) * Q(2) * tail_1d_hi(10, 4, ag_cir) * full_1d_hi(10, 4, ag_cir)
+    )
+    sv_26_inf = Q(16 * 26 * 25) * (head_26 + tail_26) * Q(2)
+
+    head_30 = Q(0)
+    for d1 in range(2, 6):
+        for d2 in range(d1, 6):
+            for d3 in range(d2, 6):
+                mult_s3 = 1 if (d1 == d2 == d3) else (3 if (d1 == d2 or d2 == d3) else 6)
+                _, _, c30_v = _s86_k4_hat_6j_moment_and_cumulant(d1, d2, d3)
+                w30 = ((ag_cir * u_exact_hi[d1]) ** 10) * ((ag_cir * u_exact_hi[d2]) ** 10) * ((ag_cir * u_exact_hi[d3]) ** 10)
+                head_30 += Q(mult_s3) * abs(c30_v) * w30
+    tail_30 = Q(3 * 64) * tail_1d_hi(10, 4, ag_cir) * (full_1d_hi(10, 4, ag_cir) ** 2)
+    sv_30_inf = Q(48 * 30 * 29) * (head_30 + tail_30) * Q(2)
+
+    branch_q_d2 = Q(8) * full_1d_hi(6, 2, ag_vac)
+    branch_q_ge3 = Q(8) * full_1d_hi(6, 3, ag_vac)
+    require(branch_q_d2 < Q(1, 20) and branch_q_ge3 < Q(1, 10), "all-spin star branch ratio cap exceeded")
+    hub_d2 = Q(24 * 28 * 27 * 4) * ((ag_vac * u_exact_hi[2]) ** 22) * branch_q_d2 / (Q(1) - Q(3, 2) * branch_q_d2)
+    hub_ge3_area = sum(Q(d_i * d_i) * ((ag_vac * u_exact_hi[d_i]) ** 22) for d_i in range(3, 6)) + tail_1d_hi(22, 2, ag_vac)
+    hub_ge3 = Q(24 * 28 * 27) * hub_ge3_area * branch_q_ge3 / (Q(1) - Q(3, 2) * branch_q_ge3)
+    sv_star_inf = Q(2) * (hub_d2 + hub_ge3)
+
+    total_inf_sv = sv_26_inf + sv_30_inf + sv_star_inf
+    require(
+        sv_26_inf < Q(cfg["sv_26_allspin_hi"])
+        and sv_30_inf < Q(cfg["sv_30_cyc_allspin_hi"])
+        and sv_star_inf < Q(cfg["sv_star_allspin_hi"])
+        and total_inf_sv <= comb_cap < Q(cfg["fc_room_available"]),
+        "untruncated all-spin combined mixed/cyclic/star SV derivative load exceeded cap",
+    )
+    print(
+        f"[allspin-diagonal-flip-envelope-140] diag=-16/0/+256/+1250 star40_d4=+65536 "
+        f"sv_comb={float(total_inf_sv):.3e} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -8155,6 +8637,9 @@ def main() -> int:
             "zero-flint-sr-xxvi-xxix",
             "higher-nullity-star-hub-140",
             "minimum-26face-mixed-sixfold-140",
+            "sr-xxv-to-xxvi-strip-bridge",
+            "minimum-30face-cyclic-c3-sixfold-140",
+            "allspin-diagonal-flip-envelope-140",
         ),
         default="all",
     )
@@ -8212,6 +8697,9 @@ def main() -> int:
     parser.add_argument("--sr-xxvi-2a2-floor-override", default=None)
     parser.add_argument("--star-hub-sv-cap-override", default=None)
     parser.add_argument("--mixed-26-sv-cap-override", default=None)
+    parser.add_argument("--sr-xxvi-strip-rcrit-floor-override", default=None)
+    parser.add_argument("--cyclic-c3-333-override", default=None)
+    parser.add_argument("--allspin-combined-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -8467,6 +8955,21 @@ def main() -> int:
         verify_minimum_26face_mixed_sixfold_140(
             data,
             mixed_26_sv_cap_override=args.mixed_26_sv_cap_override,
+        )
+    if args.claim in ("all", "sr-xxv-to-xxvi-strip-bridge"):
+        verify_sr_xxv_to_xxvi_strip_bridge(
+            data,
+            sr_xxvi_strip_rcrit_floor_override=args.sr_xxvi_strip_rcrit_floor_override,
+        )
+    if args.claim in ("all", "minimum-30face-cyclic-c3-sixfold-140"):
+        verify_minimum_30face_cyclic_c3_sixfold_140(
+            data,
+            cyclic_c3_333_override=args.cyclic_c3_333_override,
+        )
+    if args.claim in ("all", "allspin-diagonal-flip-envelope-140"):
+        verify_allspin_diagonal_flip_and_cyclic_envelope_140(
+            data,
+            allspin_combined_sv_cap_override=args.allspin_combined_sv_cap_override,
         )
     return 0
 

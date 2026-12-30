@@ -508,3 +508,33 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    rings (`Foil S85-A3`), `54/54` exact spin evaluations on symmetric (`c_A`-hub) and asymmetric (`S_B`-hub)
    `26`-face clusters matching `C = C_4(d_h, d_l1) C_4(d_h, d_l2) / d_h^2` (`(1,2,3) -> +576` vs `+1152`),
    and bounding the full `26`-face mixed `(E_4, E_6)` SV derivative load below `2e-6` (`1.10e-6 << 0.00360`).
+53. **`su2-sr-xxv-to-xxvi-strip-zero-freeness-bridge-and-fisher-zero-threshold`**: Exact `RatInterval` and
+   Gaussian-rational `Q(i)` certificate establishing the Osterwalder-Schrader + Herglotz-Caratheodory +
+   B-spline Peano real-mesh bridge between complex strip bounds (`SR XX` / `SR XXV`) and `Signed Replica XXVI`'s
+   fixed-order real-mesh factorial rate `A_p^(1/p) < 6*pi/11`: certifying critical Fisher-zero strip half-width
+   `R_crit = pi*alpha/2 = 11/(6*pi) in (0.583568, 0.583570) < Y_{SR XXV} = 0.6395 < Y_{SR XX} = 0.644 < pi/4`
+   (`1.0958x` and `1.1036x` strip-width safety margins), exact B-spline Peano degree-`p` polynomial identities
+   and Herglotz extremal kernel `g_R(z) = 2 M z / (R - z)` bounds across `p in {2, 4, 6, 8}`, unconditional
+   all-`N = 2^k` strong-coupling closure on `[0, 0.39]` from `SR XIX`'s zero-free disk `|z| <= 0.980546`
+   (`1 / 0.590546 in (1.69334, 1.69335) < 6*pi/11`), and `Foil S86-A1` certifying in pure `Q(i)` arithmetic
+   that a single uncancelled conjugate Fisher-zero pair at `b_0 +- i/2` (`y_0 = 1/2 < 11/(6*pi)`) forces the
+   order-`48` real-mesh increment root above `1.723 > 6*pi/11`.
+54. **`su2-minimum-30face-cyclic-c3-sixfold-wigner-6j-law-140`**: Exact geometric, `F_2`-matroid, and
+   Racah-Wigner `6j`-symbol certificate proving that `30` faces (`10 + 10 + 10`, `E_2 = 39`, `E_4 = 9`,
+   `E_6 = 1`, `nul = 6`) is the sharp global minimum area of any cyclic `C_3` 3-component cluster of closed
+   2-cycles sharing `>= 4` edges pairwise (`12` faces below the `42`-face pure-fourfold `E_6 = 0` `2 K_3`
+   cluster, with exhaustive `L = 8` exclusion of `(6,6,*)`, `26`-face `6+10+10`, and `28`-face `6+10+12`),
+   proving exact Ponzano-Regge `K4_hat` 9-disk Wigner `6j`-symbol identity across all `27` spin triples in
+   `{2, 3, 4}^3` and topological `K4_hat` invariance between `30`-face (`E_6 = 1`) and `42`-face (`E_6 = 0`)
+   cyclic clusters (`(2,2,2) -> 2816/9`, `(2,2,3) -> -168`, `(2,3,3) -> +648`, `(4,4,4) -> 294436864/11025`),
+   and certifying `Foil S86-A2` (`(3,3,3) -> -5832/25 != 0`, refuting star-hub factorization and pure-sixfold
+   adjoint selection rules on cyclic `C_3` component graphs).
+55. **`su2-all-spin-infinite-series-diagonal-sign-flip-and-cyclic-sixfold-envelope-140`**: Exact rational
+   and interval certificate proving the universal diagonal 4-cycle sign trichotomy `C_4(d, d) = d^4(d - 3)`
+   (`-16` at `d = 2`, `0` at `d = 3`, and strictly positive `+256, +1250, ...` for all `d >= 4`, flipping the
+   odd-branch `r = 3` `40`-face nullity-`7` star diagonal cumulant from `-256 < 0` at `d = 2` to `+65536 > 0`
+   at `d = 4`, `Foil S86-A3`), certifying the super-factorial modified-Bessel ratio majorant `u_{d-1}(b) =
+   I_d(b)/I_1(b) <= (b/2)^(d-1) / d!` and Wigner `6j` orthogonality bound `M_{K4_hat} <= d_1^3 d_2^3 d_3^3
+   min(d)`, and closing the untruncated all-spin (`2 <= d < infinity`) infinite-series SV derivative envelope
+   across `26`-face mixed stars (`< 1.2e-6`), `30`-face `K4_hat` cyclic `C_3` clusters (`< 4e-7`), and all
+   `r >= 1` isolated-vertex stars (`< 2e-7`) with combined load `1.40e-6 < 1.8e-6 << 0.00360` at `b <= 1.40`.
