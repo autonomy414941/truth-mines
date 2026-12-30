@@ -20,8 +20,9 @@ variable {α : Type} [Fintype α] {G : Op α} {s k m : ℕ} {ε : ℝ}
   {D : Contact α}
 
 
-public theorem paired_lower (he : 0 < ε) (C : Fin m → Contact α) (p : Fin m → ℝ)
-    (hc : ∀ i, (C i).valid ∧ (C i).small ε) (hp : ∀ i, 0 ≤ p i)
+public theorem paired_from_bound (ε : ℝ) (C : Fin m → Contact α) (p : Fin m → ℝ)
+    (hc : ∀ i v, (1-ε) * vectorNormSq v ≤ energy (C i).prop v + energy (C i).output v)
+    (hp : ∀ i, 0 ≤ p i)
     (hn : ∑ i, p i = 1) (v : α → ℂ) :
     (1-ε)/2 * vectorNormSq v ≤ energy (paired C p) v := by
   rw [paired, energy_weighted]
@@ -31,8 +32,14 @@ public theorem paired_lower (he : 0 < ε) (C : Fin m → Contact α) (p : Fin m 
   apply sum_le_sum
   intro i _
   rw [output_pair_energy]
-  exact mul_le_mul_of_nonneg_left (contact_bound he (hc i).1 (hc i).2 v)
+  exact mul_le_mul_of_nonneg_left (hc i v)
     (div_nonneg (hp i) (by norm_num))
+
+public theorem paired_lower (he : 0 < ε) (C : Fin m → Contact α) (p : Fin m → ℝ)
+    (hc : ∀ i, (C i).valid ∧ (C i).small ε) (hp : ∀ i, 0 ≤ p i)
+    (hn : ∑ i, p i = 1) (v : α → ℂ) :
+    (1-ε)/2 * vectorNormSq v ≤ energy (paired C p) v :=
+  paired_from_bound ε C p (fun i => contact_bound he (hc i).1 (hc i).2) hp hn v
 
 public theorem paired_upper (C : Fin m → Contact α) (p : Fin m → ℝ)
     (hc : ∀ i, (C i).prop.IsHermitian ∧ (C i).prop * (C i).prop = (C i).prop)

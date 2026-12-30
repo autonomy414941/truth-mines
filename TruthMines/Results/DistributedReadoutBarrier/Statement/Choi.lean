@@ -83,10 +83,27 @@ def ChoiTest.flips (D : ChoiTest α) : Prop :=
       (∀ y, D.label (π y) = b ↔ D.label y = a) ∧
       ∀ y h x, D.gate (π y) (h,x) = ω y * ∑ z, A x z * D.gate y (h,z)
 
-def ChoiTest.valid (D : ChoiTest α) : Prop :=
+def ChoiTest.form (D : ChoiTest α) : Prop :=
   0 < D.h ∧ 0 < D.i ∧ D.gateᴴ * D.gate = 1 ∧ D.gate * D.gateᴴ = 1 ∧
   D.rest.IsHermitian ∧ D.rest * D.rest = D.rest ∧
-  (∃ F, F * D.inverse = 1) ∧ (∀ y, D.tilt y ≠ 0) ∧ D.flips
+  (∃ F, F * D.inverse = 1) ∧ (∀ y, D.tilt y ≠ 0)
+
+/-- Inverse decoding on a public symbol and fixed residual output index. -/
+def ChoiTest.reverse (D : ChoiTest α) (y : Fin D.o) : Fin D.h × Fin D.i → ℂ :=
+  fun p => star (D.gate y p)
+
+/-- Each fixed syndrome and work string gives a code correcting erasure of
+the protected h register. No Pauli normal form is required. -/
+def ChoiTest.erases (D : ChoiTest α) : Prop :=
+  ∃ (q : ℕ) (out : Fin D.s × Fin q ≃ Fin D.o),
+    (∀ a z, D.label (out (a,z)) = a) ∧
+    ∀ (z : Fin q) (P : Op (Fin D.h)), ∃ c : ℂ, ∀ a b : Fin D.s,
+      overlap (D.reverse (out (a,z)))
+        (inflate (Equiv.refl (Fin D.h × Fin D.i)) P *ᵥ D.reverse (out (b,z))) =
+        if a = b then c else 0
+
+def ChoiTest.valid (D : ChoiTest α) : Prop :=
+  D.form ∧ (D.flips ∨ D.erases)
 
 def ChoiTest.light (D : ChoiTest α) (ε : ℝ) : Prop :=
   (∑ j ∈ D.pass, ‖D.tilt j‖^2) ≤ ε^2 * ∑ j, ‖D.tilt j‖^2

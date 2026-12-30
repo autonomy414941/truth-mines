@@ -39,7 +39,7 @@ private theorem column_value (D : ChoiTest α) (c : Fin D.t → ℂ)
     (D.J *ᵥ c) (D.loc.symm ((h,z),y,x)) = D.gate y (h,x) * c z := by
   simp [ChoiTest.J, Matrix.mulVec, dotProduct, ite_mul]
 
-public theorem boundary_expansion (hD : D.valid) {u : α → ℂ}
+public theorem boundary_expansion (hD : D.form) {u : α → ℂ}
     (hu : rowProjector D.pre *ᵥ u = 0) :
     ∃ b : Fin D.h → (Fin D.h × Fin D.t) → ℂ,
       ∀ y z x, u (D.loc.symm (z,y,x)) = ∑ h, b h z * D.gate y (h,x) := by
@@ -56,10 +56,10 @@ public theorem boundary_expansion (hD : D.valid) {u : α → ℂ}
   rw [sum_mul]
   exact sum_congr rfl fun r _ => by rw [column_value]; ring
 
-public theorem tilted_boundary (hD : D.valid) (v : α → ℂ) :
+public theorem tilted_boundary (hD : D.form) (v : α → ℂ) :
     D.parent *ᵥ v = 0 ↔ ∃ u, rowProjector D.pre *ᵥ u = 0 ∧
       v = fun x => D.tilt (D.word x) * u x := by
-  obtain ⟨_,_,_,_,_,_,_,ha,_⟩ := hD
+  obtain ⟨_,_,_,_,_,_,_,ha⟩ := hD
   rw [ChoiTest.parent, row_kernel, ← Matrix.mulVec_mulVec]
   constructor
   · intro h

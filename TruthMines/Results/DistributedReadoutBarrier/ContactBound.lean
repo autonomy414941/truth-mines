@@ -44,13 +44,15 @@ public theorem output_energy (D : Contact α) (v : α → ℂ) :
   · simp
   · rw [one_mul, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
 
-public theorem contact_bound (he : 0 < ε) (hD : D.valid) (hs : D.small ε) (v : α → ℂ) :
+public theorem contact_from_kernel (he : 0 < ε) (hD : D.prop.IsHermitian)
+    (hp : D.prop * D.prop = D.prop)
+    (cover : ∀ u, D.prop *ᵥ u = 0 → goodMass D u ≤ ε^2 * vectorNormSq u) (v : α → ℂ) :
     (1-ε) * vectorNormSq v ≤ energy D.prop v + energy D.output v := by
   let u := v - D.prop *ᵥ v
   have hz : D.prop *ᵥ u = 0 := by
     unfold u
-    rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec, hD.2.1, sub_self]
-  have hn := sub_nonneg.mpr (kernel_pass hD hs hz)
+    rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec, hp, sub_self]
+  have hn := sub_nonneg.mpr (cover u hz)
   have hl : 0 ≤ ε*(1+ε)*(vectorNormSq (v-u) + energy D.output v -
       (1-ε)*vectorNormSq v) := by
     apply hn.trans
@@ -63,8 +65,12 @@ public theorem contact_bound (he : 0 < ε) (hD : D.valid) (hs : D.small ε) (v :
     rw [Pi.sub_apply]
     exact pointwise he (v i) (u i) (D.word i ∈ D.pass)
   have eq : v - u = D.prop *ᵥ v := sub_sub_cancel _ _
-  rw [eq, ← (energy_proj hD.1 hD.2.1 v).1] at hl
+  rw [eq, ← (energy_proj hD hp v).1] at hl
   exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hl (by positivity))
+
+public theorem contact_bound (he : 0 < ε) (hD : D.valid) (hs : D.small ε) (v : α → ℂ) :
+    (1-ε) * vectorNormSq v ≤ energy D.prop v + energy D.output v :=
+  contact_from_kernel he hD.1 hD.2.1 (fun _ hv => kernel_pass hD hs hv) v
 
 public theorem output_pair_energy (D : Contact α) (v : α → ℂ) :
     energy (D.prop + D.output) v = energy D.prop v + energy D.output v := by

@@ -66,17 +66,16 @@ public theorem mass_partition (D : Contact α) (u : α → ℂ) (S : Finset (Fin
 @[expose] public def goodMass (D : Contact α) (v : α → ℂ) : ℝ :=
   ∑ x, if D.word x ∈ D.pass then ‖v x‖^2 else 0
 
-public theorem kernel_pass (hD : D.valid) (hs : D.small ε)
-    {v : α → ℂ} (hv : D.prop *ᵥ v = 0) :
-    goodMass D v ≤ ε^2 * vectorNormSq v := by
-  obtain ⟨u,hu,rfl⟩ := (hD.2.2.2.2.2.2.1 v).mp hv
-  let z := vertexFilter D.clean D.relative u
+public theorem pass_of_flat (hs : D.small ε) (z : α → ℂ)
+    (equal : ∀ y y', symbolMass D z y = symbolMass D z y') :
+    goodMass D (fun x => D.tilt (D.word x) * z x) ≤
+      ε^2 * vectorNormSq (fun x => D.tilt (D.word x) * z x) := by
   let x := ∑ y, symbolMass D z y
   have hf (y : Fin D.symbols) : symbolMass D z y = x / D.symbols := by
     have hn : (D.symbols:ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt (Nat.zero_lt_of_lt y.isLt))
     apply (eq_div_iff hn).mpr
     have he : x = ∑ _t : Fin D.symbols, symbolMass D z y :=
-      sum_congr rfl fun t _ => word_equal hD hu t y
+      sum_congr rfl fun t _ => equal t y
     rw [he, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_comm]
   have hx : 0 ≤ x := sum_nonneg fun _ _ => sum_nonneg fun _ _ => by
     split
@@ -92,6 +91,12 @@ public theorem kernel_pass (hD : D.valid) (hs : D.small ε)
   unfold goodMass vectorNormSq
   rw [hc D.pass, htot, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right hs (by positivity)
+
+public theorem kernel_pass (hD : D.valid) (hs : D.small ε)
+    {v : α → ℂ} (hv : D.prop *ᵥ v = 0) :
+    goodMass D v ≤ ε^2 * vectorNormSq v := by
+  obtain ⟨u,hu,rfl⟩ := (hD.2.2.2.2.2.2.1 v).mp hv
+  exact pass_of_flat hs _ (word_equal hD hu)
 
 end
 end TruthMines.Results.DistributedReadoutBarrier

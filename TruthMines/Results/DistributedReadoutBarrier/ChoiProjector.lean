@@ -66,7 +66,7 @@ private theorem columns (D : ChoiTest α) (hU : D.gateᴴ * D.gate = 1) :
     · simp [ChoiTest.J, Matrix.conjTranspose_apply, ha]
 
 omit [DecidableEq α] in
-public theorem raw_projection (hD : D.valid) :
+public theorem raw_projection (hD : D.form) :
     D.raw.IsHermitian ∧ D.raw * D.raw = D.raw := by
   obtain ⟨hh,hi,hU,_,hR,hR',_⟩ := hD
   have nn : (D.h * D.i : ℂ) ≠ 0 := mul_ne_zero (by exact_mod_cast hh.ne') (by exact_mod_cast hi.ne')
@@ -85,7 +85,7 @@ public theorem raw_projection (hD : D.valid) :
     unfold a
     rw [smul_smul, smul_smul, mul_assoc, inv_mul_cancel₀ nn, mul_one]
 
-public theorem sandwich (hD : D.valid) :
+public theorem sandwich (hD : D.form) :
     (D.pre * D.removeTilt)ᴴ * (D.pre * D.removeTilt) =
       D.filteredᴴ * (1-D.raw) * D.filtered := by
   obtain ⟨hh,hp⟩ := raw_projection hD

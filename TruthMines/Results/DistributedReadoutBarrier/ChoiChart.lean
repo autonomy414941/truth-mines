@@ -33,11 +33,10 @@ private theorem isometry {i : ℕ} (A : Op (Fin i)) (ha : Aᴴ * A = 1) (u : Fin
     Matrix.one_mulVec]
 
 omit [Fintype α] [DecidableEq α] in
-private theorem terminal_of_gate (hD : D.valid) (a b : Fin D.s) (hab : a ≠ b) :
+private theorem terminal_of_gate (hf : D.flips) (a b : Fin D.s) (hab : a ≠ b) :
     ∃ T : Terminal D.o D.i D.h, T.covariant 2 ∧
       (∀ y, T.count y = distinguish a b (D.label y)) ∧
       ∀ y h x, T.U y h x = D.gate y (h,x) := by
-  obtain ⟨_,_,_,_,_,_,_,_,hf⟩ := hD
   obtain ⟨π,ω,A,hA,hω,ha,hb,hu⟩ := hf a b hab
   let T : Terminal D.o D.i D.h := ⟨fun y => distinguish a b (D.label y),
     fun y h x => D.gate y (h,x),π,ω,A⟩
@@ -53,9 +52,9 @@ private theorem terminal_of_gate (hD : D.valid) (a b : Fin D.s) (hab : a ≠ b) 
     funext x
     exact hu y h x
 
-public theorem gate_chart (hD : D.valid) (a b : Fin D.s) (hab : a ≠ b) :
+public theorem gate_chart (hD : D.form) (hf : D.flips) (a b : Fin D.s) (hab : a ≠ b) :
     terminalChart (rowProjector D.pre) (fun p => distinguish a b (D.word p)) 2 id := by
-  obtain ⟨T,ht,hw,hU⟩ := terminal_of_gate hD a b hab
+  obtain ⟨T,ht,hw,hU⟩ := terminal_of_gate hf a b hab
   let B : Matrix (Packed D) α ℂ := Matrix.of fun p x => if unpack D p = x then 1 else 0
   have hap (v : α → ℂ) (p : Packed D) : (B *ᵥ v) p = v (unpack D p) := by
     simp [B, Matrix.mulVec, dotProduct, ite_mul]
@@ -81,13 +80,13 @@ public theorem gate_chart (hD : D.valid) (a b : Fin D.s) (hab : a ≠ b) :
 @[expose] public def ChoiTest.contact (D : ChoiTest α) : Contact α :=
   ⟨D.s, D.word, D.pass, D.tilt, D.parent, rowProjector D.pre, fun _ => true, 1⟩
 
-public theorem choi_valid (hD : D.valid) : D.contact.valid := by
-  have hn := hD.2.2.2.2.2.2.2.1
+public theorem choi_valid (hD : D.form) (hf : D.flips) : D.contact.valid := by
+  have hn := hD.2.2.2.2.2.2.2
   refine ⟨row_herm _,row_idem _,row_herm _,row_idem _,one_pos,hn,?_,?_⟩
   · intro v
     simpa only [ChoiTest.contact, vertexFilter, ite_true] using tilted_boundary hD v
   · intro y z hyz
-    have h := gate_chart hD y z hyz
+    have h := gate_chart hD hf y z hyz
     exact ⟨h,h⟩
 
 end
