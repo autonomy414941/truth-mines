@@ -439,6 +439,59 @@ def Claim.unramifiedSpan : Prop :=
         (∀ j, PairRootTest p j (momentRoot k j H)) ∧
         (c ≠ 0 → ∀ j, PairOrder p j (k + 1) (momentLayer k j H)))
 
+/-! ### Sharp degree threshold for products of local factors -/
+
+/-- The polynomial is an arbitrary finite product. Only the degree of
+each individual factor is bounded. The empty product is allowed. -/
+def BoundedProduct {p : ℕ} [Fact p.Prime] (R : ℕ) (P : Polynomial ℤ_[p]) : Prop :=
+  ∃ n : ℕ, ∃ a : Fin n → Polynomial ℤ_[p], P = ∏ i, a i ∧
+    ∀ i, (a i).natDegree ≤ R ∧ (a i).eval 0 = 1
+
+def quotientPair {S : Type} [CommRing S] {p : ℕ} [Fact p.Prime]
+    (ι : ℤ_[p] →+* S) (P Q : Polynomial ℤ_[p]) (z t : S) : S × S :=
+  (P.eval₂ ι (z * t) * Q.eval₂ ι t, Q.eval₂ ι (z * t) * P.eval₂ ι t)
+
+def quotientLayer {p : ℕ} [Fact p.Prime] (j : ℕ) (P Q : Polynomial ℤ_[p]) :
+    Block p j × Block p j :=
+  let ι := (AdjoinRoot.of (cyclotomic p (Coeff p j))).comp
+    (algebraMap ℤ_[p] (Coeff p j))
+  quotientPair ι P Q (centralRoot p j) (cyclicGenerator p j)
+
+def quotientRoot {p : ℕ} [Fact p.Prime] (j : ℕ) (P Q : Polynomial ℤ_[p]) :
+    RootBlock p j × RootBlock p j :=
+  let ι := (AdjoinRoot.of (cyclotomic p (RootRing p j))).comp
+    (AdjoinRoot.of (cyclotomic (p ^ j) ℤ_[p]))
+  quotientPair ι P Q (formalRoot p j) (scalarRoot p j)
+
+/-- A vector on unit indices, realized at depth k+1 with all individual
+root tests and integral lifts through k. Only the direction z,t is used. -/
+def DegreeRealized {p k : ℕ} [Fact p.Prime] (R : ℕ) (c : Layer p k) : Prop :=
+  (∀ i : ZMod (p ^ k), p ∣ i.val → c.coeff i = 0) ∧
+  ∃ P Q : Polynomial ℤ_[p], BoundedProduct R P ∧ BoundedProduct R Q ∧
+    (∀ j, PairRootTest p j (quotientRoot j P Q)) ∧
+    (∀ j, j ≤ k →
+      let u := quotientLayer j P Q
+      RegularPair u ∧ ∃ b : Block p j,
+        (1 + (p : Block p j) * (centralRoot p j - 1) * b) * u.2 ^ p = u.1 ^ p) ∧
+    (let u := quotientLayer (k + 1) P Q
+     RegularPair u ∧ ∃ b : Block p (k + 1),
+       (1 + momentCorrection c +
+         (p : Block p (k + 1)) * (centralRoot p (k + 1) - 1) * b) * u.2 ^ p = u.1 ^ p)
+
+/-- The least individual degree that realizes every permitted moment vector. -/
+def Claim.degreeThreshold : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ k R : ℕ, 0 < k →
+    (∀ c : Layer p k, (∀ i : ZMod (p ^ k), p ∣ i.val → c.coeff i = 0) →
+      (∑ i ∈ Finset.range (p ^ k), (i : ZMod p) * c.coeff (i : ZMod (p ^ k))) = 0 →
+      DegreeRealized R c) ↔ max 1 ((p - 1) * p ^ (k - 1) - 2) ≤ R
+
+/-- Count the whole degree filtration from p^(k-1) up to and beyond saturation. -/
+def Claim.degreeRange : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ k R : ℕ, 0 < k → p ^ (k - 1) ≤ R →
+    let m := p ^ (k - 1)
+    let d := min R ((p - 1) * m - 2)
+    Nat.card {c : Layer p k // DegreeRealized R c} = p ^ (m - m / p + d - d / p)
+
 end
 
 end TruthMines.Results.HeisenbergEulerDescent
