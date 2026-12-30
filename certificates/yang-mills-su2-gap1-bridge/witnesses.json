@@ -2293,5 +2293,57 @@
       16,
       32
     ]
+  },
+  "cell2_seed_hierarchy_and_q8_dic3": {
+    "seed_d_threshold": "1981/100000",
+    "forbidden_q_lower": "50293/1000000000",
+    "forbidden_f_lower": "100586/1000000000",
+    "forbidden_f_upper": "40425/1000000",
+    "halftime_d0_cap": "1/100",
+    "halftime_q_cap": "13/4000",
+    "rp_onebox_u_threshold": "37/100000",
+    "rp_replica_u_multiplier": 8,
+    "q8_order": 8,
+    "q8_untwisted_torons": 736,
+    "q8_twisted_torons": 96,
+    "q8_toron_ratio": "3/23",
+    "dic3_order": 12,
+    "dic3_untwisted_torons": 2016,
+    "dic3_twisted_torons": 0
+  },
+  "step_renorm_strip_and_jacobian384": {
+    "gamma_matched": "16/3",
+    "terminal_b0": "10",
+    "step_delta": "1/4",
+    "dispersion_c2_cap": "1/2",
+    "renorm_pole_prod_cap": "3/40",
+    "renorm_t_prod_cap": "1/200",
+    "octave_depths": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "chebyshev_degree": 32,
+    "pi_rational_cap": "22/7",
+    "gamma_step1_lo": "994/100",
+    "gamma_step2_hi": "981/100",
+    "shortest_path_pairs_81": 10473,
+    "jacobian_row_entry": "1/2",
+    "period2_jacobian_det": 384
+  },
+  "cell3_entropy_twist_and_proca_nogo": {
+    "proca_box_radii": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "proca_tv_sq_r32_cap": "1/100000000000000000000",
+    "proca_gap_r32_floor": "128",
+    "ball_face_count": 20,
+    "ball_signal_norm_min": "1328/155925",
+    "ball_signal_norm_max": "255872/3898125",
+    "ball_perturbed_os_floor": "83/41580"
   }
 }

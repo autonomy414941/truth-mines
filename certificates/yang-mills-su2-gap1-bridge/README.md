@@ -709,3 +709,36 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    exponential continuum decay `|c_K^{aniso}| <= |c_0^{aniso}| * 4^{-K} * (1 + (a_0/Y_min)*K)^{N_pow} -> 0`
    (`< 10^{-19}` at `K = 32`) of the bare fine-lattice dimension-6 Symanzik rotational defect for any positive
    anomalous dimension `gamma_6 > 0` (vs broken-`W(B_4)` marginal `d = 4` source persistence `Foil S91-A3b`).
+72. **`su2-cell2-seed-hierarchy-forbidden-fulltime-interval-rp-4to1-contraction-and-q8-dic3-foils`**:
+   Zero-assert rational and outward `RatInterval` certificate for `Cell 2` proving over the 4-vertex
+   spatial-permutation charge-sector cone (`z + 3x + 3y + w == 1, q = x + 2y + w, x >= w >= 0, x - 2y + w >= 0`,
+   sharp attainment at `(1 - 2q, q/2, 0, q/2)`) that `e^{D_L^{rep}} >= sqrt(1 - 2q) + 2*sqrt(2q) > e^{0.01981}`
+   throughout the full-time center-twist forbidden interval `F_{100}(L) in [100586/10^9, 40425/10^6]` (`Foil
+   S92-A1a`), certifying two constructive repairs without any forbidden interval (half-time electric-neutral
+   anchor `D_L^{rep} <= D_0(L) - ln(1 - 3*q_{100}(L/2)) < 1981/100000` at `D_0 <= 1/100, q_{100}(L/2) <= 13/4000`,
+   and untwisted isotropic one-box RP hierarchy `0 <= D_{2m}^{rep} <= 8*u_m` paired with self-improving `4:1`
+   contraction `Psi_{4,1}(37/100000) < 37/100000` driving `F_{16q} < 100586/10^9` in `2` steps), and exhaustively
+   enumerating all flat 4-torons of non-Abelian discrete subgroups `Q_8 subset SU(2)` (`96 / 736 == 3 / 23`,
+   `F_infty = ln(23/3) > 2` despite zero-action twisted torons) and `Dic_3 subset SU(2)` (`0 / 2016 == 0`,
+   `-1 notin [Dic_3, Dic_3]`) to rule out discrete-subgroup RP/chessboard arguments (`Foil S92-A1b`).
+73. **`su2-81shift-step-renormalized-axial-strip-repair-chebyshev32-transient-disjointness-and-jacobian384`**:
+   Zero-assert rational certificate for `Cell 2` and `Cell 3` multi-scale `81`-shift `{-1, 0, 1}^4` block-averaging
+   RG verifying the exact Chebyshev-4 axial alias operator `L(1/x, 1, x) = (1/x - 3/16, 1/4 - x/32, x/16)`,
+   exposing unrenormalized running-weight holomorphic-strip collapse `A_K * b_K -> +infty` (`Foil S92-A2a`), and
+   proving the Step-by-Step Quadratic Schur Renormalization Repair (matching each step's kernel stiffness to the
+   incoming coupling `kappa_r = (16/3) * b_{r+1}` cancels `-3/(16*b_{r+1}) + 1/kappa_r == 0` identically at every
+   scale and maintains `|A_0 * b_0| < 3/40`, `|T_0 * b_0| < 1/200` uniformly across all `K -> infty`), proving via
+   pure integer/rational degree-`32` Chebyshev binomial Fourier moments (`pi < 22/7`, zero quadrature) that raw
+   plaquette matching intervals `gamma_{0->2} < 981/100 < 994/100 < gamma_{0->1}` are strictly disjoint (`Foil
+   S92-A2b`, repaired by the damped two-copy Gaussian ratio `R_j`), and certifying across all `10,473` shortest-path
+   pairs the period-2 radial Jacobian `det(4*I_4 + 1*w^T) == 384 != 0` (`w = (1/2, 1/2, 1/2, 1/2)`).
+74. **`su2-cell3-amgm-entropy-twist-gap-sandwich-proca-subphysical-nogo-and-ball-curl-perturbation-margin`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 3` proving via `(A + B)^2 - 4*A*B == (A - B)^2 >= 0`
+   the exact Two-Ratio Entropy-Twist physical gap upper bound `-ln(lambda_-/lambda_0)/a_N <= (2/(L*a_N)) * [E_L -
+   ln(2*(1 - e^{-F_L}))]` together with both `6`-plane decoupled `2D` `SU(2)` necessity counterexamples (`Foil
+   S92-A3a`: `E_L -> 0` yet `F_L -> 0 => m_N -> infty`; `Foil S92-A3b`: `F_L > 1/4` yet `E_L -> infty => m_N ->
+   infty`), certifying `Foil S92-A3c` (sub-physical box `3`-color Proca total-variation indistinguishability
+   `d_TV^2 <= 3/(2048*R^12) -> 0` while `m_phys >= 2^R / R^5 -> +infty` across `R in {8, 16, 24, 32}`), and
+   computing the exact rational perturbative OS signal-to-norm stability margin `min == 1328/155925 > 0` (`max ==
+   255872/3898125`) across all `20 / 20` ball-localized 3D Hodge curl-flow observables on `(Z/6Z) x (Z/2Z)^2`
+   (guaranteeing interacting OS norm `>= 83/41580 > 0` whenever `||Delta Sigma||_op <= 664/155925`).

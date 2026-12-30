@@ -9,15 +9,15 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "94a01fa44ec72556e3cb03ca444a66fa009993590034d6fbef4cc07cf372c031"
+sha256 = "a436651a5fd7d79d00b7954f3fb9e7095a487ec01d5c584dad86c28e370586e3"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-shortbox-1195651"
@@ -41,11 +41,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-aspect-klein-bottle"
@@ -77,11 +77,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-schatten-staircase"
@@ -105,11 +105,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-pure-lean-ward-f1-f2"
@@ -133,11 +133,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-multicomponent-mixed-140"
@@ -161,11 +161,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-mayer-vietoris-cuprank-140"
@@ -189,11 +189,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-two-torus-os-clustering"
@@ -217,11 +217,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-anisotropic-cylinder-ward"
@@ -245,11 +245,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-mixed-parity-torus-140"
@@ -273,11 +273,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-polycube-ward-staircase"
@@ -301,11 +301,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sharp-schur-dobrushin"
@@ -329,11 +329,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-nondisjoint-flaps-spin2-140"
@@ -357,11 +357,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-purity-gronwall-short-aspect"
@@ -385,11 +385,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-harmonic-gaussian-wick-140"
@@ -413,11 +413,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-contact-tree-mixed-140"
@@ -441,11 +441,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-canonical-cell2-junction"
@@ -469,11 +469,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-helical-nonseparating-140"
@@ -497,11 +497,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-branched-odd-theta-140"
@@ -525,11 +525,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-zero-flint-theorem10-prime"
@@ -553,11 +553,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-higher-nullity-crossing-140"
@@ -581,11 +581,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-zero-flint-sr-ix-x"
@@ -609,11 +609,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-rainbow-halmos-z2-ward"
@@ -637,11 +637,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-irregular-multicrossing-140"
@@ -665,11 +665,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-decimation-cutlink-blocks"
@@ -693,11 +693,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-bianchi-coforest-equator"
@@ -721,11 +721,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-nonunit-double-crossing-140"
@@ -749,11 +749,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-rainbow-conditional-kl-ward"
@@ -777,11 +777,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-so3-adjoint-antipodal-chernoff"
@@ -805,11 +805,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-higher-spin-nonregular-140"
@@ -833,11 +833,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-green-ward-subgaussian-rainbow"
@@ -861,11 +861,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-precrossover-broad-iv-green-parseval"
@@ -889,11 +889,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-forest-contact-noncactus-140"
@@ -917,11 +917,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-complex-zerofree-disk-cube-zero"
@@ -945,11 +945,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-coforest-replica-spinwave-dichotomy"
@@ -973,11 +973,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-defect-shifted-jensen-collar"
@@ -1001,11 +1001,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-mixed-fourcycle-noncactus-140"
@@ -1029,11 +1029,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sr-xix-buffered-collar-rp-foil"
@@ -1057,11 +1057,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-all-parity-halfstrip-decay"
@@ -1085,11 +1085,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-bad-rung-trichotomy-140"
@@ -1113,11 +1113,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-conformal-twoloop-rim-5d-u1"
@@ -1141,11 +1141,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-odd-parity-fullstrip-ibp"
@@ -1169,11 +1169,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-complex-bessel-strip-2d-foil"
@@ -1197,11 +1197,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-spin3half-badrung-flips-140"
@@ -1225,11 +1225,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sr-xxv-strip-contour-equiv"
@@ -1253,11 +1253,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-unpaid-tree-isolated-140"
@@ -1281,11 +1281,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sextic-multiclass-fourcycle-140"
@@ -1308,11 +1308,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sr-xxv-real-signed-kernel"
@@ -1336,11 +1336,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-multipinch-handle-invariance-140"
@@ -1364,11 +1364,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sixfold-allspin-fusion-140"
@@ -1391,11 +1391,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-zero-flint-sr-xxvi-xxix"
@@ -1419,11 +1419,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-higher-nullity-star-hub-140"
@@ -1447,11 +1447,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-minimum-26face-mixed-sixfold-140"
@@ -1475,11 +1475,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sr-xxv-to-xxvi-strip-bridge"
@@ -1503,11 +1503,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-minimum-30face-cyclic-c3-sixfold-140"
@@ -1531,11 +1531,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-allspin-diagonal-flip-envelope-140"
@@ -1559,11 +1559,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-zero-float-sr-xxxiii-xxx-xxxii"
@@ -1587,11 +1587,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-minimum-40face-c4-ring-140"
@@ -1615,11 +1615,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-eightfold-exclusion-40face-tadpole-140"
@@ -1643,11 +1643,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-zero-assert-sr-xxxiv-xxxv-collar"
@@ -1671,11 +1671,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-minimum-44face-bicyclic-diamond-140"
@@ -1699,11 +1699,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-minimum-52face-complete-k4-140"
@@ -1727,11 +1727,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-sr-xxxiii-crossover-and-u1-maxwell-foil"
@@ -1755,11 +1755,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-exact-schur-shell-coarse-and-2to1-kink"
@@ -1783,11 +1783,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-block-4d-fixed-point-and-orbit-rigidity"
@@ -1811,11 +1811,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-cell3-noncollapse-pythagorean-so4"
@@ -1839,11 +1839,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-wb4-81shift-bessel-chebyshev6"
@@ -1867,11 +1867,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-cell2-ir-anchor-and-peierls-floor"
@@ -1895,11 +1895,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-cell3-ball-curl-flow-and-total-variance"
@@ -1923,11 +1923,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-symanzik-normal-form-bianchi-dim6"
@@ -1951,11 +1951,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-cell2-hyperbolic-neck-and-rp2"
@@ -1979,11 +1979,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bd941f95fe1d370088d15a8b2de0758a24d0e8255f5e275a9bb5e21ac4a861e0"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "92b1328196ce86aa4ae760a74f1a5e3160a7750098d35a015c01f021c7679bd0"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
 
 [[claims.checks]]
 name = "verify-cell3-anomalous-symanzik-vs-blockspin-nogo"
@@ -1999,3 +1999,87 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "cell
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Macroscopic hypercubic block-spin continuum Pythagorean (5,0,0,0) vs (3,4,0,0) SO(4) anisotropy No-Go (Foil S91-A3a) mismatch"]
+
+[[claims]]
+id = "su2-cell2-seed-hierarchy-forbidden-fulltime-interval-rp-4to1-contraction-and-q8-dic3-foils"
+summary = "Certify over the 4-vertex charge-sector cone (sharp attainment at (1-2q, q/2, 0, q/2)) that e^(D_L^rep) >= sqrt(1-2q) + 2*sqrt(2q) > e^0.01981 across the full-time center-twist forbidden interval F_100(L) in [100586/10^9, 40425/10^6] (Foil S92-A1a), prove both constructive Seed(r_*) repairs (half-time electric-neutral D_0 <= 1/100, q_100(L/2) <= 13/4000 and untwisted isotropic one-box RP hierarchy 0 <= D_2m^rep <= 8*u_m with self-improving 4:1 contraction Psi_(4,1)(37/100000) < 37/100000), and exhaustively enumerate all flat 4-torons of non-Abelian Q_8 (96/736 == 3/23, F_infty = ln(23/3) > 2) and Dic_3 (0/2016 == 0) inside SU(2) (Foil S92-A1b)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
+
+[[claims.checks]]
+name = "verify-cell2-seed-hierarchy-and-q8-dic3"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "cell2-seed-hierarchy-and-q8-dic3"]
+timeout_seconds = 120
+expect_stdout_contains = ["[cell2-seed-hierarchy-and-q8-dic3] forb_f_lo=100586/10^9 psi41<37/100000 q8=96/736=3/23 dic3=0/2016 certified."]
+
+[[claims.checks]]
+name = "reject-equalized-q8-twisted-toron-ratio"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "cell2-seed-hierarchy-and-q8-dic3", "--q8-twisted-toron-ratio-override", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Non-Abelian Q_8 / Dic_3 discrete subgroup 4-toron ratio (96/736 == 3/23, Dic_3 == 0/2016, Foil S92-A1b) mismatch"]
+
+[[claims]]
+id = "su2-81shift-step-renormalized-axial-strip-repair-chebyshev32-transient-disjointness-and-jacobian384"
+summary = "Certify the Chebyshev-4 axial alias operator L(1/x, 1, x) = (1/x - 3/16, 1/4 - x/32, x/16), expose unrenormalized running-weight holomorphic-strip collapse A_K*b_K -> +infty (Foil S92-A2a), and prove the Step-by-Step Quadratic Schur Renormalization Repair (incoming matching kappa_r = (16/3)*b_(r+1) keeps |A_0*b_0| < 3/40, |T_0*b_0| < 1/200 uniformly across all K -> infty), certify via degree-32 Chebyshev binomial Fourier moments (pi < 22/7, zero quadrature) raw-plaquette transient disjointness gamma_(0->2) < 9.81 < 9.94 < gamma_(0->1) (Foil S92-A2b) + damped two-copy ratio R_j, and certify across all 10,473 shortest-path pairs det(4*I_4 + 1*w^T) == 384 != 0."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
+
+[[claims.checks]]
+name = "verify-step-renorm-strip-and-jacobian384"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "step-renorm-strip-and-jacobian384"]
+timeout_seconds = 120
+expect_stdout_contains = ["[step-renorm-strip-and-jacobian384] ren_pole<3/40 gamma2<9.81<9.94<gamma1 pairs=10473 det=384 certified."]
+
+[[claims.checks]]
+name = "reject-singular-period2-radial-jacobian"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "step-renorm-strip-and-jacobian384", "--period2-jacobian-det-override", "0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 81-shift 10,473-pair period-2 radial Jacobian det(4 I_4 + 1 w^T) == 384 mismatch"]
+
+[[claims]]
+id = "su2-cell3-amgm-entropy-twist-gap-sandwich-proca-subphysical-nogo-and-ball-curl-perturbation-margin"
+summary = "Certify via AM-GM ((A+B)^2 - 4*A*B == (A-B)^2 >= 0) the exact Two-Ratio Entropy-Twist physical gap upper bound -ln(lambda_-/lambda_0)/a_N <= (2/(L*a_N))*[E_L - ln(2*(1 - e^(-F_L)))] paired with both 6-plane 2D SU(2) necessity counterexamples (Foils S92-A3a/b), certify sub-physical 3-color Proca total-variation indistinguishability d_TV^2 <= 3/(2048*R^12) -> 0 vs m_phys >= 2^R/R^5 -> +infty across R in {8, 16, 24, 32} (Foil S92-A3c), and certify the exact perturbative OS signal-to-norm stability margin min == 1328/155925 > 0 (interacting OS norm >= 83/41580 > 0) across all 20/20 ball-localized 3D Hodge curl-flow observables on (Z/6Z)x(Z/2Z)^2."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "7c76e7f8db03ac9a6d4ab74bcd39ab05f7f0e4acce82f1e84fa6d7408161eb23"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "ef06448e273527b9b7e8d6bda594b3d1e5fd18dcdefd6cd9898ac060e1069080"
+
+[[claims.checks]]
+name = "verify-cell3-entropy-twist-and-proca-nogo"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "cell3-entropy-twist-and-proca-nogo"]
+timeout_seconds = 120
+expect_stdout_contains = ["[cell3-entropy-twist-and-proca-nogo] amgm=3/3 proca_r32_gap>=128 ball_sn_min=1328/155925 pert_os>=83/41580 certified."]
+
+[[claims.checks]]
+name = "reject-overstated-ball-curl-signal-norm-floor"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "cell3-entropy-twist-and-proca-nogo", "--ball-curl-signal-norm-floor-override", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Ball-localized curl-flow perturbative OS signal-to-norm stability floor (min == 1328/155925 > 0) mismatch"]

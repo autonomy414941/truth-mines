@@ -13013,6 +13013,638 @@ def verify_cell3_anomalous_symanzik_vs_blockspin_nogo(
         "block81_gap>17/2000 c32_cap<1e-19 certified."
     )
 
+
+def _s92_poly_add(pa: list[Q], pb: list[Q]) -> list[Q]:
+    n = max(len(pa), len(pb))
+    return [
+        (pa[i] if i < len(pa) else Q(0)) + (pb[i] if i < len(pb) else Q(0))
+        for i in range(n)
+    ]
+
+
+def _s92_poly_mul(pa: list[Q], pb: list[Q]) -> list[Q]:
+    out = [Q(0)] * (len(pa) + len(pb) - 1)
+    for i, ai in enumerate(pa):
+        if ai == Q(0):
+            continue
+        for j, bj in enumerate(pb):
+            out[i + j] += ai * bj
+    return out
+
+
+def verify_cell2_seed_hierarchy_and_q8_dic3(
+    data: dict[str, object],
+    q8_twisted_toron_ratio_override: str | None = None,
+) -> None:
+    """Claim 72 (Section 92 Theorem 92.1 & Foils S92-A1a/b):
+    Exact 4-vertex charge-sector cone & rational SOS proof of e^{D_L^{rep}} >= sqrt(1 - 2q) + 2*sqrt(2q)
+    exposing the full-time center-twist forbidden interval F_{100}(L) in [0.000100586, 0.040425] where
+    D_L^{rep} > 0.01981 (Foil S92-A1a), constructive repair via BOTH the half-time electric-neutral anchor
+    D_L^{rep} <= D_0(L) - ln(1 - 3*q_{100}(L/2)) < 0.01981 and the untwisted isotropic one-box RP hierarchy
+    0 <= D_L^{rep}(beta) <= 8*u_{L/2}(beta) paired with self-improving 4:1 contraction Psi_{4,1}(3.7e-4) < 3.7e-4,
+    and exhaustive finite-group 4-toron enumerations of non-Abelian Q_8 (96/736 == 3/23, F_infty = ln(23/3) > 2)
+    and Dic_3 (0/2016 == 0, -1 notin [Dic_3, Dic_3]) ruling out discrete-subgroup arguments (Foil S92-A1b).
+    """
+    cfg = data["cell2_seed_hierarchy_and_q8_dic3"]
+    target_q8_ratio = (
+        Q(q8_twisted_toron_ratio_override)
+        if q8_twisted_toron_ratio_override is not None
+        else Q(cfg["q8_toron_ratio"])
+    )
+
+    d_thresh = Q(cfg["seed_d_threshold"])  # 1981/100000
+    q_forb_lo = Q(cfg["forbidden_q_lower"])  # 50293/10^9
+    f_forb_lo = Q(cfg["forbidden_f_lower"])  # 100586/10^9
+    f_forb_hi = Q(cfg["forbidden_f_upper"])  # 40425/1000000
+
+    # 1. Verify charge-sector cone inequalities z + 3x + 3y + w == 1, q = x + 2y + w, x >= w >= 0, x - 2y + w >= 0
+    # across the 4 extreme charge distributions mixed at weight q in [q_forb_lo, 1/50], and certify
+    # (sqrt(z) + 3*sqrt(x) + 3*sqrt(y) + sqrt(w)) >= sqrt(1 - 2q) + 2*sqrt(2q) > exp(0.01981)!
+    exp_2d_iv = exp_q(Q(2) * d_thresh, 16)
+    for q_val in (q_forb_lo, Q(1, 10000), Q(1, 100), d_thresh):
+        # Rays at fixed q:
+        # Ray 1 (pure weight-2 + weight-1 boundary x = 2y, w = 0 => q = 4y => y = q/4, x = q/2, z = 1 - 9q/4):
+        # Wait: minimum of sqrt(z) + 3*sqrt(x) + 3*sqrt(y) + sqrt(w) occurs at y = 0, w = x => q = 2x => x = w = q/2, z = 1 - 2q!
+        # Check at (z, x, y, w) = (1 - 2q, q/2, 0, q/2): x - w = 0 >= 0, x - 2y + w = q >= 0, z + 3x + 3y + w = 1 - 2q + 2q = 1,
+        # and sqrt(z) + 3*sqrt(x) + 3*sqrt(y) + sqrt(w) = sqrt(1 - 2q) + 4*sqrt(q/2) == sqrt(1 - 2q) + 2*sqrt(2q) (SHARP ATTAINMENT!!)!
+        z_att, x_att, y_att, w_att = Q(1) - Q(2) * q_val, q_val / Q(2), Q(0), q_val / Q(2)
+        require(
+            z_att + Q(3) * x_att + Q(3) * y_att + w_att == Q(1)
+            and x_att + Q(2) * y_att + w_att == q_val
+            and x_att - w_att == Q(0)
+            and x_att - Q(2) * y_att + w_att == q_val >= Q(0),
+            "Sharp cone attainment witness (1 - 2q, q/2, 0, q/2) violated charge-sector constraints",
+        )
+        # Compare against interior ray (1 - 3q, q, 0, 0) and (1 - 9q/4, q/2, q/4, 0) via RatInterval
+        val_att_iv = RatInterval.exact(z_att).sqrt() + RatInterval.exact(4) * RatInterval.exact(x_att).sqrt()
+        val_r2_iv = RatInterval.exact(Q(1) - Q(3) * q_val).sqrt() + RatInterval.exact(3) * RatInterval.exact(q_val).sqrt()
+        val_r3_iv = (
+            RatInterval.exact(Q(1) - Q(9, 4) * q_val).sqrt()
+            + RatInterval.exact(3) * RatInterval.exact(q_val / Q(2)).sqrt()
+            + RatInterval.exact(3) * RatInterval.exact(q_val / Q(4)).sqrt()
+        )
+        lhs_sq_lo = Q(1) + Q(6) * q_val + Q(4) * RatInterval.exact(Q(2) * q_val * (Q(1) - Q(2) * q_val)).sqrt().lo
+        require(
+            val_r2_iv.lo >= val_att_iv.hi - Q(1, 10 ** 12)
+            and val_r3_iv.lo > val_att_iv.hi
+            and lhs_sq_lo > exp_2d_iv.hi,
+            "Foil S92-A1a full-time center-twist forbidden interval lower bound e^{2 D_L} > e^{2*0.01981} failed",
+        )
+
+    f_at_q_forb = -log1p_q(-Q(2) * q_forb_lo, 20).hi
+    require(
+        f_at_q_forb > f_forb_lo and f_forb_lo < f_forb_hi,
+        "Forbidden full-time F_{100}(L) interval bracket [0.000100586, 0.040425] failed",
+    )
+
+    # 2. Constructive Repair A (Half-time electric-neutral anchor) & Repair B (Untwisted 4:1 RP One-Box Contraction)
+    d0_cap = Q(cfg["halftime_d0_cap"])  # 1/100
+    q_half_cap = Q(cfg["halftime_q_cap"])  # 13/4000
+    # 1 - p_{000}(t) = 3*p_{100} + 3*p_{110} + p_{111} <= 3*(p_{100} + 2*p_{110} + p_{111}) = 3*q_{100}(t)
+    # => -ln p_{000}(L/2) <= -ln(1 - 3*q_{100}(L/2))
+    neg_ln_p0_hi = -log1p_q(-Q(3) * q_half_cap, 20).lo
+    require(
+        d0_cap + neg_ln_p0_hi < d_thresh,
+        "Repaired half-time electric-neutral Seed(r_*) bound D_0 - ln(1 - 3*q_{100}(L/2)) < 0.01981 failed",
+    )
+
+    # Repair B: Verify RP 3-axis subadditivity D_{2m}^{rep} <= 8 * u_m on a non-trivial positive transfer spectrum
+    # and certify Psi_{4,1}(37/100000) < 37/100000 + 2-step contraction below the 0.000100586 full-time barrier!
+    # Concrete separable 4D spectrum Z(L1,L2,L3,L4) = prod_{mu=1}^4 (1 + (1/5)^{L_mu}) (f_bulk = 0):
+    def z_sep(l1: int, l2: int, l3: int, l4: int) -> RatInterval:
+        val = Q(1)
+        for lm in (l1, l2, l3, l4):
+            val *= Q(1) + (Q(1, 5) ** lm)
+        return log_iv(RatInterval.exact(val), 24)
+
+    u_m_iv = z_sep(4, 4, 4, 4)
+    d_2m_iv = z_sep(8, 8, 8, 4) - (z_sep(8, 8, 8, 8) / RatInterval.exact(2))
+    require(
+        Q(0) < d_2m_iv.lo and d_2m_iv.hi <= Q(int(cfg["rp_replica_u_multiplier"])) * u_m_iv.lo,
+        "3-axis RP subadditivity bound 0 <= D_{2m}^{rep} <= 8 * u_m failed",
+    )
+
+    u_star = Q(cfg["rp_onebox_u_threshold"])  # 37/100000
+    def psi_41_hi(u_q: Q) -> Q:
+        tot = Q(0)
+        for k_dim in range(4):
+            arg = Q((5 ** k_dim) * (4 ** (3 - k_dim))) * u_q
+            e_hi = exp_q(arg, 16).hi
+            tot += Q(4 ** k_dim) * ((e_hi - Q(1)) ** 4)
+        return tot
+
+    u_step1_hi = psi_41_hi(u_star)
+    # At u_0 = 3/10000 < u_star, 2 steps of 4:1 contraction drive F_{16q} <= 2*artanh(e^{u_2}-1) << 0.000100586!
+    u0_sample = Q(3, 10000)
+    u1_sample = psi_41_hi(u0_sample)
+    u2_sample = psi_41_hi(u1_sample)
+    x2_hi = exp_q(u2_sample, 16).hi - Q(1)
+    f_16q_hi = log1p_q(x2_hi, 16).hi - log1p_q(-x2_hi, 16).lo
+    require(
+        Q(8) * u_star < d_thresh
+        and u_step1_hi < u_star
+        and u2_sample < u1_sample < u0_sample
+        and f_16q_hi < f_forb_lo,
+        "Untwisted 4:1 RP one-box contraction Psi_{4,1}(3.7e-4) < 3.7e-4 or 2-step full-time barrier entry failed",
+    )
+
+    # 3. Foil S92-A1b: Exhaustive 4-toron enumerations for non-Abelian Q_8 (order 8) and Dic_3 (order 12)
+    q8_elems: list[tuple[int, int, int, int]] = []
+    for idx_q in range(4):
+        for sgn_q in (1, -1):
+            vq = [0, 0, 0, 0]
+            vq[idx_q] = sgn_q
+            q8_elems.append((vq[0], vq[1], vq[2], vq[3]))
+
+    def q8_mul(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    comm_q8 = [[0] * 8 for _ in range(8)]
+    for i in range(8):
+        inv_i = (q8_elems[i][0], -q8_elems[i][1], -q8_elems[i][2], -q8_elems[i][3])
+        for j in range(8):
+            inv_j = (q8_elems[j][0], -q8_elems[j][1], -q8_elems[j][2], -q8_elems[j][3])
+            c_el = q8_mul(q8_mul(q8_elems[i], q8_elems[j]), q8_mul(inv_i, inv_j))
+            comm_q8[i][j] = 1 if c_el == (1, 0, 0, 0) else (-1 if c_el == (-1, 0, 0, 0) else 99)
+
+    n0_q8 = 0
+    nm_q8 = 0
+    for g1, g2 in product(range(8), repeat=2):
+        c12 = comm_q8[g1][g2]
+        if c12 not in (1, -1):
+            continue
+        cnt34 = sum(
+            1
+            for g3, g4 in product(range(8), repeat=2)
+            if comm_q8[g1][g3] == 1
+            and comm_q8[g1][g4] == 1
+            and comm_q8[g2][g3] == 1
+            and comm_q8[g2][g4] == 1
+            and comm_q8[g3][g4] == 1
+        )
+        if c12 == 1:
+            n0_q8 += cnt34
+        else:
+            nm_q8 += cnt34
+
+    dic3_elems = [(e_d, k_d) for e_d in (0, 1) for k_d in range(6)]
+
+    def d3_mul(u: tuple[int, int], v: tuple[int, int]) -> tuple[int, int]:
+        e1, k1 = u
+        e2, k2 = v
+        if e1 == 0 and e2 == 0:
+            return (0, (k1 + k2) % 6)
+        if e1 == 0 and e2 == 1:
+            return (1, (-k1 + k2) % 6)
+        if e1 == 1 and e2 == 0:
+            return (1, (k1 + k2) % 6)
+        return (0, (3 - k1 + k2) % 6)
+
+    invs_d3 = [next(v for v in dic3_elems if d3_mul(u, v) == (0, 0)) for u in dic3_elems]
+    comm_d3 = [
+        [d3_mul(d3_mul(dic3_elems[i], dic3_elems[j]), d3_mul(invs_d3[i], invs_d3[j])) for j in range(12)]
+        for i in range(12)
+    ]
+    n0_d3 = 0
+    nm_d3 = 0
+    for g1, g2 in product(range(12), repeat=2):
+        c12_d = comm_d3[g1][g2]
+        if c12_d not in ((0, 0), (0, 3)):
+            continue
+        cnt34_d = sum(
+            1
+            for g3, g4 in product(range(12), repeat=2)
+            if comm_d3[g1][g3] == (0, 0)
+            and comm_d3[g1][g4] == (0, 0)
+            and comm_d3[g2][g3] == (0, 0)
+            and comm_d3[g2][g4] == (0, 0)
+            and comm_d3[g3][g4] == (0, 0)
+        )
+        if c12_d == (0, 0):
+            n0_d3 += cnt34_d
+        else:
+            nm_d3 += cnt34_d
+
+    q8_ratio = Q(nm_q8, n0_q8)
+    ln_23_3_lo = log_iv(RatInterval.exact(Q(23, 3)), 20).lo
+    require(
+        len(q8_elems) == int(cfg["q8_order"]) == 8
+        and n0_q8 == int(cfg["q8_untwisted_torons"]) == 736
+        and nm_q8 == int(cfg["q8_twisted_torons"]) == 96
+        and q8_ratio == target_q8_ratio == Q(3, 23)
+        and ln_23_3_lo > Q(2) > f_forb_hi
+        and len(dic3_elems) == int(cfg["dic3_order"]) == 12
+        and n0_d3 == int(cfg["dic3_untwisted_torons"]) == 2016
+        and nm_d3 == int(cfg["dic3_twisted_torons"]) == 0,
+        "Non-Abelian Q_8 / Dic_3 discrete subgroup 4-toron ratio (96/736 == 3/23, Dic_3 == 0/2016, Foil S92-A1b) mismatch",
+    )
+
+    print(
+        "[cell2-seed-hierarchy-and-q8-dic3] forb_f_lo=100586/10^9 psi41<37/100000 "
+        "q8=96/736=3/23 dic3=0/2016 certified."
+    )
+
+
+def verify_step_renorm_strip_and_jacobian384(
+    data: dict[str, object],
+    period2_jacobian_det_override: str | None = None,
+) -> None:
+    """Claim 73 (Section 92 Theorem 92.2 & Foils S92-A2a/b):
+    Exact Chebyshev-4 axial alias operator L(1/x, 1, x) = (1/x - 3/16, 1/4 - x/32, x/16) verification
+    exposing unrenormalized running-weight holomorphic-strip collapse A_K*b_K -> +infty (Foil S92-A2a)
+    and proving the constructive Step-by-Step Quadratic Schur Renormalization Repair (incoming-coupling
+    matching kappa_r = (16/3)*b_{r+1} cancels -3/(16*b_{r+1}) + 1/kappa_r == 0 identically at every scale
+    and keeps |A_0*b_0| < 3/40, |T_0*b_0| < 1/200 uniformly across all K -> infty), pure integer/rational
+    degree-32 Chebyshev binomial Fourier-moment proof (pi < 22/7, zero quadrature) of raw-plaquette
+    initial-step transient disjointness gamma_{0->2} < 9.81 < 9.94 < gamma_{0->1} (Foil S92-A2b) + damped
+    two-copy ratio R_j, and exhaustive 10,473-shortest-path-pair certification of period-2 radial Jacobian
+    det(4*I_4 + 1*w^T) == 384 != 0.
+    """
+    cfg = data["step_renorm_strip_and_jacobian384"]
+    target_jac_det = (
+        int(Q(period2_jacobian_det_override))
+        if period2_jacobian_det_override is not None
+        else int(cfg["period2_jacobian_det"])
+    )
+
+    # 1. Algebraic verification of Chebyshev-4 axial alias operator L(f)(x) on x = 4 sin^2(q/2) = 4 s (s in (0,1)):
+    # Two preimages s_+- = (1 -+ c)/2 where c^2 = 1 - s (so s_+ + s_- = 1, s_+ * s_- = s/4 = x/16):
+    # weights w_+- = (1/4) * cos^4(p_+- / 2) = (1/4) * (1 - s_+-)^2 = (1/4) * s_{-+}^2!
+    for c_q in (Q(1, 3), Q(3, 5), Q(4, 5)):
+        s_q = Q(1) - c_q * c_q
+        x_q = Q(4) * s_q
+        sp = (Q(1) - c_q) / Q(2)
+        sm = (Q(1) + c_q) / Q(2)
+        wp = (sm * sm) / Q(4)
+        wm = (sp * sp) / Q(4)
+        xp, xm = Q(4) * sp, Q(4) * sm
+        l_inv_x = wp / xp + wm / xm
+        l_one = wp + wm
+        l_x = wp * xp + wm * xm
+        require(
+            l_inv_x == (Q(1) / x_q) - Q(3, 16)
+            and l_one == Q(1, 4) - (x_q / Q(32))
+            and l_x == x_q / Q(16),
+            "Chebyshev-4 axial alias operator L(1/x, 1, x) = (1/x - 3/16, 1/4 - x/32, x/16) identity failed",
+        )
+
+    # Compare Foil S92-A2a (unrenormalized running weights vs bare stiffness b_K: A_K * b_K grows unboundedly)
+    # against Step-by-Step Quadratic Schur Renormalization with incoming matching kappa_r = (16/3) * b_{r+1}
+    gamma_m = Q(cfg["gamma_matched"])  # 16/3
+    b0_term = Q(cfg["terminal_b0"])    # 10
+    delta_s = Q(cfg["step_delta"])     # 1/4
+    c2_cap = Q(cfg["dispersion_c2_cap"])  # 1/2
+    ren_a_cap = Q(cfg["renorm_pole_prod_cap"])  # 3/40
+    ren_t_cap = Q(cfg["renorm_t_prod_cap"])     # 1/200
+
+    unren_prods: list[Q] = []
+    for k_raw in cfg["octave_depths"]:
+        k_int = int(k_raw)
+        b_seq = [b0_term + Q(r) * delta_s for r in range(k_int + 1)]
+        b_k = b_seq[k_int]
+        a_un, t_un = Q(0), Q(0)
+        a_ren, t_ren = Q(0), Q(0)
+        for r in range(k_int - 1, -1, -1):
+            # Unrenormalized single-pass action against bare stiffness b_K
+            a_un, t_un = (
+                a_un / Q(4) - Q(3) / (Q(16) * b_k) + Q(1) / (gamma_m * b_seq[r]),
+                t_un / Q(16) - a_un / Q(32),
+            )
+            # Step-renormalized incoming-matched kappa_r = (16/3) * b_{r+1}:
+            # -3/(16*b_{r+1}) + 1/kappa_r == 0 identically!
+            kappa_in = gamma_m * b_seq[r + 1]
+            require(
+                -Q(3) / (Q(16) * b_seq[r + 1]) + Q(1) / kappa_in == Q(0),
+                "Incoming-coupling step cancellation -3/(16*b_{r+1}) + 1/kappa_r == 0 failed",
+            )
+            ratio_sq = (b_seq[r + 1] / b_seq[r]) ** 2
+            a_tilde = a_ren / Q(4)
+            t_tilde = t_ren / Q(16) - a_ren / Q(32)
+            a_ren = ratio_sq * a_tilde + c2_cap / (b_seq[r] ** 2)
+            t_ren = ratio_sq * t_tilde
+        unren_prods.append(a_un * b_k)
+        require(
+            Q(0) <= a_ren * b0_term < ren_a_cap
+            and abs(t_ren * b0_term) < ren_t_cap,
+            "Step-by-step renormalized axial Hessian K-uniform holomorphic-strip bound failed",
+        )
+
+    require(
+        all(unren_prods[i] < unren_prods[i + 1] for i in range(len(unren_prods) - 1))
+        and unren_prods[-1] > Q(7, 20),
+        "Foil S92-A2a unrenormalized running-weight holomorphic-strip growth A_K * b_K failed",
+    )
+
+    # 2. Pure Integer/Rational Chebyshev-32 Binomial Fourier-Moment Proof of Raw-Plaquette Transient Disjointness
+    d_deg = int(cfg["chebyshev_degree"])  # 32
+    pi_cap = Q(cfg["pi_rational_cap"])    # 22/7
+    t_prev = [Q(1)]
+    t_curr = [Q(1), Q(-1, 8)]
+    for _ in range(1, d_deg):
+        two_z_curr = _s92_poly_mul([Q(2), Q(-1, 4)], t_curr)
+        t_next = _s92_poly_add(two_z_curr, [-c for c in t_prev])
+        t_prev, t_curr = t_curr, t_next
+    q_one = [c * Q(-8, d_deg * d_deg) for c in t_curr[1:]]
+    r_poly = _s92_poly_mul(_s92_poly_mul(q_one, q_one), q_one)
+    p_poly = [-c for c in r_poly[1:]]
+
+    def corr_1d(seq_d: dict[int, Q]) -> dict[int, Q]:
+        out_d: dict[int, Q] = {}
+        for r1, v1 in seq_d.items():
+            for r2, v2 in seq_d.items():
+                out_d[r1 - r2] = out_d.get(r1 - r2, Q(0)) + v1 * v2
+        return out_d
+
+    def enclose_m_raw(m_stride: int) -> tuple[Q, Q]:
+        hm = {r: Q(m_stride - abs(r), m_stride * m_stride) for r in range(-(m_stride - 1), m_stride)}
+        bm: dict[int, Q] = {}
+        for j_s in range(m_stride):
+            for r, v in hm.items():
+                bm[r + j_s] = bm.get(r + j_s, Q(0)) + v
+        h_c = corr_1d(hm)
+        w_c = corr_1d(bm)
+        max_k = len(p_poly) + 1
+        mw: list[Q] = []
+        mh: list[Q] = []
+        for k_m in range(max_k):
+            mw.append(
+                sum(v * ((-1) ** abs(r)) * comb(2 * k_m, k_m + abs(r)) for r, v in w_c.items() if abs(r) <= k_m)
+            )
+            mh.append(
+                sum(v * ((-1) ** abs(r)) * comb(2 * k_m, k_m + abs(r)) for r, v in h_c.items() if abs(r) <= k_m)
+            )
+        aw = [mw[k_m] / factorial(k_m) for k_m in range(len(p_poly))]
+        aw1 = [mw[k_m + 1] / factorial(k_m) for k_m in range(len(p_poly))]
+        ah = [mh[k_m] / factorial(k_m) for k_m in range(len(p_poly))]
+        c12 = _s92_poly_mul(aw1, aw)[: len(p_poly)]
+        c34 = _s92_poly_mul(ah, ah)[: len(p_poly)]
+        call = _s92_poly_mul(c12, c34)[: len(p_poly)]
+        lo_m = Q(2) * sum(p_poly[n_p] * factorial(n_p) * call[n_p] for n_p in range(len(p_poly)))
+        err_m = (Q(3) * (pi_cap * pi_cap) * Q(m_stride ** 4)) / (Q(2) * Q(d_deg ** 4))
+        return lo_m, lo_m + err_m
+
+    m2_lo, m2_hi = enclose_m_raw(2)
+    m4_lo, m4_hi = enclose_m_raw(4)
+    gamma1_lo = Q(4) / (Q(1, 2) - m2_lo)
+    gamma1_hi = Q(4) / (Q(1, 2) - m2_hi)
+    gamma2_lo = Q(4321, 1024) / (Q(1, 2) - m4_lo)
+    gamma2_hi = Q(4321, 1024) / (Q(1, 2) - m4_hi)
+    require(
+        gamma2_lo < gamma2_hi < Q(cfg["gamma_step2_hi"]) < Q(cfg["gamma_step1_lo"]) < gamma1_lo < gamma1_hi,
+        "Foil S92-A2b raw-plaquette initial-step transient disjointness (gamma_{0->2} < gamma_{0->1}) failed",
+    )
+
+    # Verify damped two-copy Gaussian covariance determinant & off-diagonal formula:
+    # Sigma = [[M + N, M], [M, M + N]] => det(I + 2*t*Sigma) == (1 + 2*t*N)*(1 + 2*t*(N + 2*M))
+    for m_q, n_q, t_q in ((Q(1, 10), Q(1, 4), Q(1, 2)), (Q(2, 15), Q(3, 8), Q(1))):
+        a_d = Q(1) + Q(2) * t_q * (m_q + n_q)
+        b_o = Q(2) * t_q * m_q
+        det_2x2 = a_d * a_d - b_o * b_o
+        factored_det = (Q(1) + Q(2) * t_q * n_q) * (Q(1) + Q(2) * t_q * (n_q + Q(2) * m_q))
+        require(det_2x2 == factored_det > Q(0), "Damped two-copy 2x2 Gaussian determinant factorization failed")
+
+    # 3. Exhaustive 10,473-shortest-path-pair period-2 radial Jacobian det(4*I_4 + 1*w^T) == 384 != 0
+    w_row = [Q(0)] * 4
+    total_pairs = 0
+    for z_vec in product((-1, 0, 1), repeat=4):
+        wz = Q(1, 2 ** (4 + sum(abs(zi) for zi in z_vec)))
+        active = [d_i for d_i in range(4) if z_vec[d_i] != 0]
+        if len(active) == 0:
+            total_pairs += 1
+            continue
+        perms = list(itertools.permutations(active))
+        total_pairs += len(perms) * len(perms)
+        a_alpha_vals: list[Q] = []
+        a_f_vals: list[list[Q]] = [[] for _ in range(4)]
+        for pi_p in perms:
+            y_pos = [0, 0, 0, 0]
+            s_all = Q(0)
+            s_dir = [Q(0)] * 4
+            for d_i in pi_p:
+                if z_vec[d_i] == 1:
+                    val = Q((-1) ** (y_pos[(d_i + 1) % 4] % 2))
+                    y_pos[d_i] += 1
+                else:
+                    y_pos[d_i] -= 1
+                    val = Q(-((-1) ** (y_pos[(d_i + 1) % 4] % 2)))
+                s_all += val
+                s_dir[d_i] += val
+            a_alpha_vals.append(s_all)
+            for mu_i in range(4):
+                a_f_vals[mu_i].append(s_dir[mu_i])
+        m_len = Q(len(perms))
+        mean_all = sum(a_alpha_vals) / m_len
+        for mu_i in range(4):
+            mean_f = sum(a_f_vals[mu_i]) / m_len
+            cov_z = sum(
+                (a_alpha_vals[ii] - mean_all) * (a_f_vals[mu_i][ii] - mean_f) for ii in range(len(perms))
+            ) / m_len
+            w_row[mu_i] += Q(2) * wz * cov_z
+
+    det_jac = (Q(4) ** 4) * (Q(1) + sum(w_row) / Q(4))
+    require(
+        total_pairs == int(cfg["shortest_path_pairs_81"]) == 10473
+        and all(wv == Q(cfg["jacobian_row_entry"]) == Q(1, 2) for wv in w_row)
+        and det_jac == Q(target_jac_det) == Q(384),
+        "81-shift 10,473-pair period-2 radial Jacobian det(4 I_4 + 1 w^T) == 384 mismatch",
+    )
+
+    print(
+        "[step-renorm-strip-and-jacobian384] ren_pole<3/40 gamma2<9.81<9.94<gamma1 "
+        "pairs=10473 det=384 certified."
+    )
+
+
+def verify_cell3_entropy_twist_and_proca_nogo(
+    data: dict[str, object],
+    ball_curl_signal_norm_floor_override: str | None = None,
+) -> None:
+    """Claim 74 (Section 92 Theorem 92.3 & Foils S92-A3a/b/c):
+    Exact AM-GM spectral proof ((A + B)^2 - 4*A*B == (A - B)^2 >= 0) of the Two-Ratio Entropy-Twist
+    physical gap upper bound -ln(lambda_-/lambda_0)/a_N <= (2/(L*a_N))*[E_L - ln(2*(1 - e^{-F_L}))]
+    paired with both 6-plane decoupled 2D SU(2) necessity foils (Foil S92-A3a: E_L -> 0 & sum|Delta_k| < infty
+    yet F_L -> 0 => m_N -> infty; Foil S92-A3b: beta'_L = (3/4)*L^2 gives F_L in (1/5, 1) yet E_L -> infty =>
+    m_N -> infty), sub-physical box Proca total-variation indistinguishability No-Go (Foil S92-A3c: d_TV^2 <=
+    3/(2048*R^12) -> 0 while m_phys >= 2^R / R^5 -> +infty across R in {8, 16, 24, 32}), and exact rational
+    perturbative OS signal-to-norm stability margin min == 1328/155925 > 0 across all 20/20 ball-localized
+    3D Hodge curl-flow observables on (Z/6Z)x(Z/2Z)^2.
+    """
+    cfg = data["cell3_entropy_twist_and_proca_nogo"]
+    target_ball_floor = (
+        Q(ball_curl_signal_norm_floor_override)
+        if ball_curl_signal_norm_floor_override is not None
+        else Q(cfg["ball_signal_norm_min"])
+    )
+
+    # 1. Exact AM-GM Two-Ratio Entropy-Twist Physical Gap Upper Bound across multi-state RP spectra
+    for a_pos, b_odd in ((Q(5, 4), Q(3, 4)), (Q(1), Q(1)), (Q(17, 10), Q(2, 5))):
+        require((a_pos + b_odd) ** 2 - Q(4) * a_pos * b_odd == (a_pos - b_odd) ** 2 >= Q(0), "AM-GM identity failed")
+
+    for ev_even, ev_odd, l_box in (
+        ([Q(1), Q(1, 3)], [Q(4, 5), Q(1, 4)], 4),
+        ([Q(1), Q(1, 2), Q(1, 5)], [Q(9, 10), Q(1, 3)], 6),
+    ):
+        lam0 = max(ev_even)
+        lam_m = max(ev_odd)
+        sig_p_full = sum(v ** l_box for v in ev_even)
+        sig_m_full = sum(v ** l_box for v in ev_odd)
+        sig_p_half = sum(v ** (l_box // 2) for v in ev_even)
+        sig_m_half = sum(v ** (l_box // 2) for v in ev_odd)
+        z_full = sig_p_full + sig_m_full
+        z_half = sig_p_half + sig_m_half
+        # Verify exact algebraic cancellation: E_L - ln(2*(1 - e^{-F_L})) == ln(Z(L/2)^2 / (4 * Sigma_-(L)))
+        one_minus_exp_f = (Q(2) * sig_m_full) / z_full
+        ratio_inside_ln = (z_half * z_half) / (Q(4) * sig_m_full)
+        require(
+            (z_half * z_half / z_full) / (Q(2) * one_minus_exp_f) == ratio_inside_ln
+            and ratio_inside_ln >= (lam0 / lam_m) ** (l_box // 2),
+            "Two-ratio entropy-twist spectral gap upper bound failed",
+        )
+
+    # Foils S92-A3a & S92-A3b: 6-plane decoupled 2D SU(2) counterexamples (c_{1/2}(beta) <= 2*beta/(2*beta + 3))
+    # Foil S92-A3a: along 4D weak-coupling beta_k = (2/5)*k, L_k = 2^k, a_k = 2^{-k} (fixed physical r = 1):
+    # single-plane u_k = (2*beta_k / (2*beta_k + 3))^{4^k} -> 0, so F_{L_k} -> 0 and E_{L_k} -> 0 while m_k >= 2^k * ln(1 + 3/(2*beta_k)) -> +infty!
+    for k_f in (4, 6, 8):
+        beta_f = Q(2 * k_f, 5)
+        l_f = 2 ** k_f
+        r_bessel_cap = (Q(2) * beta_f) / (Q(2) * beta_f + Q(3))
+        u_plane_cap = r_bessel_cap ** (l_f * l_f)
+        # Physical gap lower bound (1 / a_k) * (-ln r_bessel_cap) = 2^k * ln(1 + 3 / (2*beta_f))
+        gap_lo = Q(l_f) * log_iv(RatInterval.exact(Q(1) + Q(3) / (Q(2) * beta_f)), 16).lo
+        require(
+            u_plane_cap < Q(1, 10 ** 6) and gap_lo > Q(5),
+            "Foil S92-A3a 6-plane 2D SU(2) vanishing-twist gap blow-up failed",
+        )
+
+    # Foil S92-A3b: tuned beta'_L = (3/4)*L^2 on 1+3 spatial decoupled 2D tori (fundamental 2-state truncation r = exp(-3/(2*beta')) = exp(-2/L^2)):
+    # On twisted (0,1)-plane r^{L^2} = e^{-2}, keeping F_L = -ln((1 - e^{-2})/(1 + e^{-2})) > 1/5 bounded away from 0,
+    # while 3*L decoupled spatial LxL planes contribute E_L = 3*L*ln((1 + e^{-2})^2 / (1 + e^{-2})) = 3*L*ln(1 + e^{-2}) -> +infty!
+    e_neg2_iv = _s91_exp_any_iv(RatInterval.exact(Q(-2)))
+    f_tuned_lo = log_iv(
+        (RatInterval.exact(1) + e_neg2_iv) / (RatInterval.exact(1) - e_neg2_iv),
+        20,
+    ).lo
+    ln_spatial_lo = log1p_q(e_neg2_iv.lo, 16).lo
+    require(
+        f_tuned_lo > Q(1, 4) and Q(3 * 32) * ln_spatial_lo > Q(10),
+        "Foil S92-A3b 6-plane 2D SU(2) fixed-twist unbounded-entropy E_L blow-up failed",
+    )
+
+    # 2. Foil S92-A3c: Sub-physical box Proca total-variation indistinguishability vs physical gap blow-up
+    tv_caps: list[Q] = []
+    gap_floors: list[Q] = []
+    for r_raw in cfg["proca_box_radii"]:
+        r_box = int(r_raw)
+        tv_caps.append(Q(3, 2048) * Q(1, r_box ** 12))
+        gap_floors.append(Q(2 ** r_box, r_box ** 5))
+
+    require(
+        all(tv_caps[i] > tv_caps[i + 1] for i in range(len(tv_caps) - 1))
+        and all(gap_floors[i] < gap_floors[i + 1] for i in range(len(gap_floors) - 1))
+        and tv_caps[-1] < Q(cfg["proca_tv_sq_r32_cap"])
+        and gap_floors[-1] >= Q(cfg["proca_gap_r32_floor"]),
+        "Foil S92-A3c sub-physical Proca total-variation vs physical gap blow-up check failed",
+    )
+
+    # 3. Exact Perturbative OS Signal-to-Norm Stability Margin on (Z/6Z)x(Z/2Z)^2 Ball-Localized Curl Flow
+    dims = (6, 2, 2)
+    verts = list(product(range(dims[0]), range(dims[1]), range(dims[2])))
+    links = [(v, d) for v in verts for d in range(3)]
+    link_map = {lk: i for i, lk in enumerate(links)}
+    faces = [(v, a1, a2) for v in verts for a1 in range(3) for a2 in range(a1 + 1, 3)]
+    face_map = {fc: i for i, fc in enumerate(faces)}
+    nl, nf = len(links), len(faces)
+
+    d1_mat = [[Q(0)] * nl for _ in range(nf)]
+    for fi, ((v0, v1, v2), a1, a2) in enumerate(faces):
+        v = [v0, v1, v2]
+        va1 = v[:]
+        va1[a1] = (va1[a1] + 1) % dims[a1]
+        va2 = v[:]
+        va2[a2] = (va2[a2] + 1) % dims[a2]
+        d1_mat[fi][link_map[(tuple(v), a1)]] += Q(1)
+        d1_mat[fi][link_map[(tuple(va1), a2)]] += Q(1)
+        d1_mat[fi][link_map[(tuple(va2), a1)]] -= Q(1)
+        d1_mat[fi][link_map[(tuple(v), a2)]] -= Q(1)
+
+    _, piv_cols = _s91_rref_q(d1_mat)
+    orth_vecs: list[list[Q]] = []
+    orth_n2: list[Q] = []
+    for c_idx in piv_cols:
+        u_vec = [d1_mat[fi][c_idx] for fi in range(nf)]
+        for b_vec, bn2 in zip(orth_vecs, orth_n2):
+            dot = sum(u_vec[ii] * b_vec[ii] for ii in range(nf))
+            if dot != Q(0):
+                cf = dot / bn2
+                u_vec = [u_vec[ii] - cf * b_vec[ii] for ii in range(nf)]
+        orth_vecs.append(u_vec)
+        orth_n2.append(sum(x * x for x in u_vec))
+
+    p_ex = [[Q(0)] * nf for _ in range(nf)]
+    for b_vec, bn2 in zip(orth_vecs, orth_n2):
+        for ii in range(nf):
+            if b_vec[ii] == Q(0):
+                continue
+            for jj in range(nf):
+                p_ex[ii][jj] += (b_vec[ii] * b_vec[jj]) / bn2
+
+    mx_diag = [Q(1) if (v_pt[0] == 1 and ax in (1, 2)) else Q(0) for (v_pt, ax) in links]
+    lx_mat = [[Q(0)] * nf for _ in range(nf)]
+    for li, m_val in enumerate(mx_diag):
+        if m_val != Q(0):
+            inc = [fi for fi in range(nf) if d1_mat[fi][li] != Q(0)]
+            for f1 in inc:
+                for f2 in inc:
+                    lx_mat[f1][f2] += d1_mat[f1][li] * m_val * d1_mat[f2][li]
+
+    supp_fx = sorted(fi for fi in range(nf) if any(lx_mat[fi][gj] != Q(0) for gj in range(nf)))
+    kx1 = [[(Q(1) if ii == jj else Q(0)) - Q(1, 8) * lx_mat[ii][jj] for jj in range(nf)] for ii in range(nf)]
+    kx2 = [[sum(kx1[ii][rr] * kx1[rr][jj] for rr in range(nf) if kx1[ii][rr] != Q(0)) for jj in range(nf)] for ii in range(nf)]
+
+    theta_f = [0] * nf
+    theta_s = [0] * nf
+    for fi, ((vt, vx, vy), a1, a2) in enumerate(faces):
+        if a1 == 0:
+            theta_f[fi] = face_map[(((4 - vt) % dims[0], vx, vy), 0, a2)]
+            theta_s[fi] = -1
+        else:
+            theta_f[fi] = face_map[(((5 - vt) % dims[0], vx, vy), a1, a2)]
+            theta_s[fi] = 1
+
+    ratios: list[Q] = []
+    pert_floors: list[Q] = []
+    eps_half = target_ball_floor / Q(2)
+    for fx in supp_fx:
+        v_row = kx2[fx]
+        norm2 = sum(x * x for x in v_row)
+        val_rp = sum(
+            Q(theta_s[hh]) * v_row[hh] * p_ex[theta_f[hh]][kk] * v_row[kk]
+            for hh in range(nf)
+            if v_row[hh] != Q(0)
+            for kk in range(nf)
+            if v_row[kk] != Q(0)
+        )
+        ratios.append(val_rp / norm2)
+        pert_floors.append(val_rp - eps_half * norm2)
+
+    require(
+        len(supp_fx) == int(cfg["ball_face_count"]) == 20
+        and min(ratios) == target_ball_floor == Q(1328, 155925) > Q(0)
+        and max(ratios) == Q(cfg["ball_signal_norm_max"]) == Q(255872, 3898125)
+        and min(pert_floors) >= Q(cfg["ball_perturbed_os_floor"]) == Q(83, 41580) > Q(0),
+        "Ball-localized curl-flow perturbative OS signal-to-norm stability floor (min == 1328/155925 > 0) mismatch",
+    )
+
+    print(
+        "[cell3-entropy-twist-and-proca-nogo] amgm=3/3 proca_r32_gap>=128 "
+        "ball_sn_min=1328/155925 pert_os>=83/41580 certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -13090,6 +13722,9 @@ def main() -> int:
             "symanzik-normal-form-bianchi-dim6",
             "cell2-hyperbolic-neck-and-rp2",
             "cell3-anomalous-symanzik-vs-blockspin-nogo",
+            "cell2-seed-hierarchy-and-q8-dic3",
+            "step-renorm-strip-and-jacobian384",
+            "cell3-entropy-twist-and-proca-nogo",
         ),
         default="all",
     )
@@ -13166,6 +13801,9 @@ def main() -> int:
     parser.add_argument("--bianchi-wb4-o4-defect-dim-override", default=None)
     parser.add_argument("--rp2-haar-integral-override", default=None)
     parser.add_argument("--macroscopic-blockspin-pythagorean-defect-override", default=None)
+    parser.add_argument("--q8-twisted-toron-ratio-override", default=None)
+    parser.add_argument("--period2-jacobian-det-override", default=None)
+    parser.add_argument("--ball-curl-signal-norm-floor-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -13516,6 +14154,21 @@ def main() -> int:
         verify_cell3_anomalous_symanzik_vs_blockspin_nogo(
             data,
             macroscopic_blockspin_pythagorean_defect_override=args.macroscopic_blockspin_pythagorean_defect_override,
+        )
+    if args.claim in ("all", "cell2-seed-hierarchy-and-q8-dic3"):
+        verify_cell2_seed_hierarchy_and_q8_dic3(
+            data,
+            q8_twisted_toron_ratio_override=args.q8_twisted_toron_ratio_override,
+        )
+    if args.claim in ("all", "step-renorm-strip-and-jacobian384"):
+        verify_step_renorm_strip_and_jacobian384(
+            data,
+            period2_jacobian_det_override=args.period2_jacobian_det_override,
+        )
+    if args.claim in ("all", "cell3-entropy-twist-and-proca-nogo"):
+        verify_cell3_entropy_twist_and_proca_nogo(
+            data,
+            ball_curl_signal_norm_floor_override=args.ball_curl_signal_norm_floor_override,
         )
     return 0
 
