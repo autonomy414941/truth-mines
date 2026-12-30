@@ -1,0 +1,4 @@
+quartic fourfold [21, 141, 21] pair degree 91 q = 2^127-1
+coefficient moduli [25, 49, 547, 191] M 127984325 uniform perturbation < 1/100
+normalized slopes via denominators -1 0 1 irreducible pair action and one independent inversion
+184-dimensional matrix control: fixed ranks [1, 2] product traces 4564/25 4536/25
