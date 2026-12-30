@@ -2,7 +2,7 @@ module
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Choi
-public import TruthMines.Results.DistributedReadoutBarrier.Statement.Boundary
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Clock
 
 /-!
 # Distributed readout barriers
@@ -12,6 +12,7 @@ messages, open terminal decoders and the spectral effect of sign changes at
 arbitrary positive filter scales. Coded returns are compared by distance.
 Encoded outgoing programs are covered without a return trip, even when
 each receiver retains all output registers. Opposite phase choices give
-a quadratic energy estimate for any finite list of vectors. The proof files are
-independent of this entry point.
+a quadratic energy estimate for any finite list of vectors. A folded clock
+shows sharp order for the protected-state obstruction. The proof files
+are independent of this entry point.
 -/
