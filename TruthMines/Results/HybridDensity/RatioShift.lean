@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.ZetaScale
 public import TruthMines.Results.HybridDensity.WeightSeries
 
@@ -13,6 +15,9 @@ only residue left in the band is at the pole of the numerator.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly poly_band smoothIntegrand smooth_right)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (vertical_pole)
 
 open HybridDensity Complex MeasureTheory Filter Set Topology DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

@@ -14,6 +14,8 @@ degree cost.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions.System
 
 open MahlerPeriods Filter

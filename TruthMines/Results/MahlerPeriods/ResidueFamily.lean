@@ -13,6 +13,8 @@ Products allow independent choices of residues to be used together.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Module

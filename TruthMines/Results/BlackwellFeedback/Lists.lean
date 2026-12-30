@@ -1,6 +1,11 @@
 module
 
 public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # A deterministic coloring with uniformly short lists
@@ -17,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Feedback
 
-open Finset Filter Real
+open Finset
 open scoped Classical
 
 variable {A C I : Type} [Fintype A] [Fintype C] [Fintype I]

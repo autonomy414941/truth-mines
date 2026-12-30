@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Charge
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp
@@ -15,7 +16,7 @@ sum of the r-th powers of their weights contracts when r > 1. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ} {r : ℝ} {s t : Finset (Vec n)} {f g : Vec n → ℝ}

@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianF11
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 noncomputable section
 

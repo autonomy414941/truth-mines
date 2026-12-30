@@ -14,6 +14,10 @@ single relation.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence
@@ -22,7 +26,7 @@ variable [Sampling] {F : IntermediateField ℚ ℂ} {s t : Set ℂ} {a b : ℂ}
 
 /-- One list of coordinates and one residue family work simultaneously. -/
 def JointAction (F : IntermediateField ℚ ℂ) (s : Set ℂ) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
+  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, LinearHeight (x i)) ∧
     ∃ (C : ℝ) (d : ℕ), 0 ≤ C ∧ ∀ W, ∃ R : ResidueFamily C,
       ∀ a ∈ s, Acts F x R W d 1 (fun _ => a)
 

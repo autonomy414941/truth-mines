@@ -11,6 +11,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-- Tolerant Tverberg partitionability is upward-monotone under inclusion of point sets. -/
 theorem hasTolerantTverbergPartition_mono {dim parts tol : ℕ}
     {sub pts : Finset (Fin dim → ℝ)} (hSub : sub ⊆ pts)

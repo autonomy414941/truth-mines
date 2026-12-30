@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.FourRendezvous.Fibers
 public import TruthMines.Results.FourRendezvous.PriceControl
 public import TruthMines.Results.TripleRendezvous.Solution
+public import TruthMines.Core.Automata.SubsetReset.Avoidance
 
 /-!
 # Short words with marked outputs
@@ -14,7 +15,7 @@ member of a fast triple excludes at least one of the other members.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Results.TripleRendezvous TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
@@ -22,10 +23,8 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {T h B : ℕ} {u : List α} {v : Q → List α} {F : Finset Q} {x : Q}
 
 lemma small_joint (hs : A.IsSynchronizing) (h : NoFour A T) (ht : time A F ≤ T) :
-    F.card ≤ 3 := by
-  obtain ⟨w,z,hw,hz⟩ := realize hs F
-  refine le_trans (card_le_card ?_) (h w (hw.le.trans ht) z)
-  exact fun q hq => mem_filter.mpr ⟨mem_univ _,hz _ hq⟩
+    F.card ≤ 3 :=
+  FiberBound.card_le (B := 3) h hs ht
 
 lemma tripled_omits (h : NoFour A T) (ht : u.length+B ≤ T)
     (hx : 3 ≤ #{q | A.eval q u = x}) (y : Q) (hy : y ∈ A.mergeNeighbors B x) :

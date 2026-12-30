@@ -96,7 +96,8 @@ theorem mean_pieces {Ω I : Type} [Fintype Ω] [Nonempty Ω] [Fintype I] (f : Ω
   simp_rw [← mul_assoc,mass_portion,mass_avg]
   exact Fintype.sum_fiberwise f a
 
-theorem avg_inst {Δ : Type} {s₁ s₂ : Fintype Δ} (g : Δ → ℝ) : @avg Δ s₁ g = @avg Δ s₂ g := by
+theorem avg_inst {Δ : Type} {s₁ s₂ : Fintype Δ} (g : Δ → ℝ) :
+    Finset.expect (@Finset.univ Δ s₁) g = Finset.expect (@Finset.univ Δ s₂) g := by
   rw [Subsingleton.elim s₁ s₂]
 
 theorem stage (e : S → R → Bool) (f : S → J → A) (u : S → Bool) (v : R → A → Bool)

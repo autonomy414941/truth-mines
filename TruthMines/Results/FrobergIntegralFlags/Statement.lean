@@ -22,7 +22,7 @@ and their simultaneous principal open sets over `ℤ`:
 
 namespace TruthMines.Results.FrobergIntegralFlags
 
-open TruthMines.Core.ArtinianMinorEngine MvPolynomial Module Matrix
+open TruthMines.Core.Algebra.ArtinianMinorEngine MvPolynomial Module Matrix
 open scoped Matrix
 
 universe u

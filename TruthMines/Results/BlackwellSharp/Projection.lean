@@ -58,7 +58,7 @@ theorem uniform_count (h : ∀ u v, count ρ u = count ρ v) : Uniform ρ := by
   have hs := portion_sum ρ
   simp only [he,sum_const,card_univ,nsmul_eq_mul] at hs
   intro g
-  rw [← show avg (g ∘ ρ) = avg (fun w ↦ g (ρ w)) from rfl,← portion_average,avg]
+  rw [← show avg (g ∘ ρ) = avg (fun w ↦ g (ρ w)) from rfl,← portion_average,Fintype.expect_eq_sum_div_card]
   simp_rw [he,← mul_sum]
   rw [eq_div_iff (mass_pos Γ).ne']
   change z * (∑ i, g i) * (Fintype.card Γ:ℝ) = _

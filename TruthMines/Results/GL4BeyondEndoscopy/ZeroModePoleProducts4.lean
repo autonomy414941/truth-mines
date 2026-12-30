@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.ZeroModeVerticalGrowth4
 public import TruthMines.Results.GL4BeyondEndoscopy.ZeroFrequencyCentralCoefficients4
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # Canonical analytic pole products for the exact arithmetic mean -/
 
@@ -11,10 +12,11 @@ set_option autoImplicit false
 
 open Set Complex Filter MeasureTheory Polynomial
 open scoped Classical BigOperators Topology
-open TruthMines.Results.HigherRankBeyondEndoscopy
 open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 def intermediateAbscissae4 : Finset ℝ := {1/2,1/3,1/4}
 
@@ -40,7 +42,7 @@ theorem zetaRegularNumerator4_differentiableOn (p k : ℕ) (hp : p.Prime) :
     differentiable_zetaMulSubOne.differentiableAt.comp w (by fun_prop)
   have hQ : DifferentiableAt ℂ (fun z : ℂ=>qBinom k 3 ((p:ℂ)^(-z))) w := by
     simp_rw [←eval_qBinomPoly]
-    apply (qBinomPoly k 3).differentiable.differentiableAt.comp w
+    apply (qBinomPoly ℂ k 3).differentiable.differentiableAt.comp w
     exact differentiableAt_id.neg.const_cpow (Or.inl (Nat.cast_ne_zero.mpr hp.ne_zero))
   have h2 := hd 2 (by decide)
   have h3 := hd 3 (by decide)

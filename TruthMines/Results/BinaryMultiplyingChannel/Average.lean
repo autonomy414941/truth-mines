@@ -1,11 +1,15 @@
 module
 
 public import TruthMines.Core.InformationTheory.UniformAverage
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
 
 /-!
 # Finite uniform averages for binary multiplying channel coding
 
-Reuses `avg`, `ind`, linearity/product identities, and weak-law concentration `typical` from
+Reuses Mathlib uniform expectation, event indicators, and weak-law concentration `typical` from
 `TruthMines.Core.InformationTheory.UniformAverage`.
 -/
 
@@ -19,14 +23,9 @@ open Finset TruthMines.Core.InformationTheory.UniformAverage
 
 variable {α : Type} [Fintype α]
 
-theorem avg_sum {ι : Type} (s : Finset ι) (f : ι → α → ℝ) :
-    avg (fun x ↦ ∑ i ∈ s, f i x) = ∑ i ∈ s, avg (f i) := by
-  simp only [avg, sum_div]
-  rw [sum_comm]
-
 theorem avg_ind_eq (p : α → Prop) [DecidablePred p] :
     avg (fun a ↦ ind (p a)) = (#{a | p a} : ℝ) / Fintype.card α := by
-  unfold avg
+  rw [Fintype.expect_eq_sum_div_card]
   congr 1
   rw [← sum_boole]
   exact sum_congr rfl fun i _ ↦ by by_cases h : p i <;> simp [h]

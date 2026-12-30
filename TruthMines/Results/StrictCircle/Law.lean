@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Edges
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -13,20 +14,20 @@ the entropy of the hidden letters. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
-abbrev Vec (n : ℕ) := Word Site n
+abbrev Vec (n : ℕ) := (Fin n → Site)
 
 variable {n : ℕ}
 
-def fstW (v : Word View n) (u : Word Hidden n) : Vec n := fun i => left (v i) (u i).1
-def sndW (v : Word View n) (u : Word Hidden n) : Vec n := fun i => right (v i) (u i).2
+def fstW (v : (Fin n → View)) (u : (Fin n → Hidden)) : Vec n := fun i => left (v i) (u i).1
+def sndW (v : (Fin n → View)) (u : (Fin n → Hidden)) : Vec n := fun i => right (v i) (u i).2
 
-def draw (f : Vec n → Vec n → ℝ) (v : Word View n) (u : Word Hidden n) :=
+def draw (f : Vec n → Vec n → ℝ) (v : (Fin n → View)) (u : (Fin n → Hidden)) :=
   f (fstW v u) (sndW v u)
 
-def law (f : Vec n → Vec n → ℝ) := av fun v => av (draw f v)
+def law (f : Vec n → Vec n → ℝ) := Finset.expect univ fun v => Finset.expect univ (draw f v)
 
 def slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) :=
   univ.filter fun x => ins i a x ∈ s
@@ -34,13 +35,13 @@ def slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) :=
 theorem bit_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) (x : Vec n) :
     bit s (ins i a x) = bit (slice s i a) x := by simp [bit,slice]
 
-theorem mass_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) : av (mass ∘ slice s i) = mass s := by
+theorem mass_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) : Finset.expect univ (mass ∘ slice s i) = mass s := by
   simp only [Function.comp_def,mass_av]
   rw [av_ins' i (bit s)]
   simp_rw [bit_slice]
 
 theorem draw_ins (f : Vec (n+1) → Vec (n+1) → ℝ) (i : Fin (n+1))
-    (v : Word View n) (u : Word Hidden n) (w : View) (t : Hidden) :
+    (v : (Fin n → View)) (u : (Fin n → Hidden)) (w : View) (t : Hidden) :
     draw f (ins i w v) (ins i t u) =
       f (ins i (left w t.1) (fstW v u)) (ins i (right w t.2) (sndW v u)) := by
   unfold draw fstW sndW
@@ -49,48 +50,48 @@ theorem draw_ins (f : Vec (n+1) → Vec (n+1) → ℝ) (i : Fin (n+1))
 theorem law_ins (f : Vec (n+1) → Vec (n+1) → ℝ) (i : Fin (n+1)) :
     law f = walk (fun a b => law fun x y => f (ins i a x) (ins i b y)) := by
   rw [← walk_expose,law,av_ins' i]
-  apply av_congr
-  intro w
+  apply Finset.expect_congr rfl
+  intro w _
   unfold expose law
-  rw [av_swap (fun (t : Hidden) v => av (draw (fun x y => f (ins i (left w t.1) x)
+  rw [Finset.expect_comm _ _ (fun (t : Hidden) v => Finset.expect univ (draw (fun x y => f (ins i (left w t.1) x)
     (ins i (right w t.2) y)) v))]
-  apply av_congr
-  intro v
+  apply Finset.expect_congr rfl
+  intro v _
   rw [av_ins' i]
-  exact av_congr fun t => av_congr fun u => draw_ins f i v u w t
+  exact Finset.expect_congr rfl fun t _ => Finset.expect_congr rfl fun u _ => draw_ins f i v u w t
 
 theorem law_zero (f : Vec 0 → Vec 0 → ℝ) : law f = f Fin.elim0 Fin.elim0 := by
   rw [law,av_zero_word,av_zero_word,draw,Subsingleton.elim (fstW _ _) Fin.elim0,
     Subsingleton.elim (sndW _ _) Fin.elim0]
 
 theorem law_le {f g : Vec n → Vec n → ℝ} (p : ∀ x y, f x y ≤ g x y) : law f ≤ law g :=
-  av_le fun _ => av_le fun _ => p _ _
+  Finset.expect_le_expect (s := univ) fun _ _ => Finset.expect_le_expect (s := univ) fun _ _ => p _ _
 
 theorem law_nonneg {f : Vec n → Vec n → ℝ} (p : ∀ x y, 0 ≤ f x y) : 0 ≤ law f :=
-  av_nonneg fun _ => av_nonneg fun _ => p _ _
+  Finset.expect_nonneg (s := univ) fun _ _ => Finset.expect_nonneg (s := univ) fun _ _ => p _ _
 
 theorem law_add (f g : Vec n → Vec n → ℝ) :
     law (fun x y => f x y + g x y) = law f + law g := by
   unfold law draw
-  simp only [av_add]
+  simp only [Finset.expect_add_distrib]
 
-theorem law_first (f : Vec n → ℝ) : law (fun x _ => f x) = av f := by
+theorem law_first (f : Vec n → ℝ) : law (fun x _ => f x) = Finset.expect univ f := by
   induction n with
   | zero => rw [law_zero,av_zero_word]
   | succ n ih =>
     rw [law_ins _ 0,av_ins' 0]
     simp_rw [ih]
     unfold walk outMean
-    simp only [av_const]
+    simp only [Fintype.expect_const]
 
-theorem law_second (f : Vec n → ℝ) : law (fun _ y => f y) = av f := by
+theorem law_second (f : Vec n → ℝ) : law (fun _ y => f y) = Finset.expect univ f := by
   induction n with
   | zero => rw [law_zero,av_zero_word]
   | succ n ih =>
     rw [law_ins _ 0,av_ins' 0,walk_swap]
     simp_rw [ih]
     unfold walk outMean
-    simp only [av_const]
+    simp only [Fintype.expect_const]
 
 def joint (s t : Finset (Vec n)) := law fun x y => bit s x * bit t y
 

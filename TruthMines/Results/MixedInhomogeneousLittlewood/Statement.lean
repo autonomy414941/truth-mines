@@ -4,16 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 public import Mathlib.Algebra.Order.Round
 public import Mathlib.Data.Finset.Max
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Topology.Instances.Real.Lemmas
 
+open TruthMines.Core.Geometry.UnitCircleDistance
+
 /-!
 # Definitions and Claims for the Mixed Inhomogeneous Littlewood Conjecture
 
-Declares `distInt`, `IsDividingSeq`, `divIndices`, `maxDivisor`, `pseudoAbs`, and the two
+Uses the shared unit-circle distance `distInt` and declares `IsDividingSeq`, `divIndices`, `maxDivisor`, `pseudoAbs`, and the two
 settled headline claims resolving Conjecture 3.1 of Sam Chow and Owen Jones (`arXiv:2610.15809v1`,
 Section 3.2) and establishing the exact `1 / 4` supremum for the two-sided mixed inhomogeneous
 Littlewood constant.
@@ -24,10 +27,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace TruthMines.Results.MixedInhomogeneousLittlewood
-
-/-- Distance from a real number `x` to the nearest integer `‖x‖ = min_{m ∈ ℤ} |x - m|`. -/
-noncomputable def distInt (x : ℝ) : ℝ :=
-  |x - (round x : ℝ)|
 
 /-- A sequence `d : ℕ → ℕ` is a **dividing sequence** (`𝒟 = (d_ℓ)` in Chow and Jones,
 `arXiv:2610.15809v1`, Section 3.2) if it consists of strictly increasing positive integers

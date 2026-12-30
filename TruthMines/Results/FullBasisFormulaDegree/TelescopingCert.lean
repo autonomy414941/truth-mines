@@ -27,7 +27,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.FullBasisFormulaDegree
 
 open MvPolynomial Finset Classical
-open TruthMines.Core.ProbabilisticPolynomials
+open TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-! ### Exact binomial odd-majority amplification -/
 

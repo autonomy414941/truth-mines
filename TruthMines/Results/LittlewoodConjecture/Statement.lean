@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Nat.Fib.Basic
@@ -7,6 +8,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.LiminfLimsup
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 /-!
 # Statement: Littlewood's Conjecture, the Uniform Littlewood Constant, and the Multiplicative Dirichlet Spectrum
@@ -19,15 +22,11 @@ and Schleischitz's multiplicative Dirichlet spectrum `𝕊_UL`.
 
 namespace TruthMines.LittlewoodConjecture
 
-/-- Distance from `x : ℝ` to the nearest integer: `‖x‖ = |x - round x|`. -/
-noncomputable def nearestIntDist (x : ℝ) : ℝ :=
-  |x - (round x : ℝ)|
-
 /-- A pair of real numbers `(x, y)` satisfies Littlewood's conjecture if
 `liminf_{q → ∞} q · ‖q x‖ · ‖q y‖ = 0`, expressed equivalently in elementary `ε`–`N` form. -/
 def LittlewoodPair (x y : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ q : ℕ,
-    N ≤ q ∧ 1 ≤ q ∧ (q : ℝ) * nearestIntDist ((q : ℝ) * x) * nearestIntDist ((q : ℝ) * y) < ε
+    N ≤ q ∧ 1 ≤ q ∧ (q : ℝ) * distInt ((q : ℝ) * x) * distInt ((q : ℝ) * y) < ε
 
 /-- **Littlewood's Conjecture (c. 1930)**:
 For every pair of real numbers `x, y ∈ ℝ`, `liminf_{q → ∞} q · ‖q x‖ · ‖q y‖ = 0`. -/
@@ -39,7 +38,7 @@ def LittlewoodStatement : Prop :=
 noncomputable def uniformLittlewoodMinNat (N : ℕ) (x y : ℝ) : ℝ :=
   if hN : 1 ≤ N then
     (Finset.Icc 1 N).inf' (Finset.nonempty_Icc.mpr hN)
-      (fun q => nearestIntDist ((q : ℝ) * x) * nearestIntDist ((q : ℝ) * y))
+      (fun q => distInt ((q : ℝ) * x) * distInt ((q : ℝ) * y))
   else 0
 
 /-- Finite-scale uniform Littlewood functional

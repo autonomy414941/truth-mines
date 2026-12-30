@@ -16,6 +16,7 @@ exceptional projections together give a strict exponential saving. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d n a b q : ℕ} {f : Input d a n → Output d b n}
@@ -40,7 +41,7 @@ theorem token_nonneg (f : Input d a n → Output d b n) (x y : Input d a n) :
 
 theorem marked_entry (hf : Reflects f) (x y : Input d a n) :
     tokenTerm f x y ≤ weight f x * markedTest f x y * weight f y := by
-  simp only [tokenTerm, markedTest, submatrix_apply, embed, blocked_apply, of_apply, tensor]
+  simp only [tokenTerm, markedTest, submatrix_apply, embed, blocked_apply, of_apply, tensor_apply]
   split
   next hc =>
     rw [ite_eq_left (hf x y hc).1]
@@ -68,14 +69,14 @@ theorem marked_bound (hd : 0 < d) (hf : Reflects f) :
     (form_row (sparse_symm f) (sparse_nonneg f) (sparse_row f hd) _))
   exact sum_le_sum fun x _ => sum_le_sum fun y _ => marked_entry hf x y
 
-def rate (d : ℕ) : ℝ := width d * row beta
+def rate (d : ℕ) : ℝ := width d * rowWeight beta
 
 theorem rate_pos (hd : 0 < d) : 0 < rate d :=
-  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (row_pos beta_pos.le)
+  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (rowWeight_pos beta_pos.le)
 
 theorem saving (hd : 100 ≤ d) : 2*price d*(101/100) ≤ 99/100*rate d := by
   have he : (100 : ℝ) ≤ d := by exact_mod_cast hd
-  rw [price, rate, width, row, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ 2*d)]
+  rw [price, rate, width, rowWeight, Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ 2*d)]
   push_cast
   nlinarith [mul_nonneg (sub_nonneg.mpr beta_lb.le) (show (0 : ℝ) ≤ 2*d-1 by linarith)]
 

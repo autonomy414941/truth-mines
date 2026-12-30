@@ -14,6 +14,8 @@ complex can then contain a word generator.
 
 namespace TruthMines.Results.StanleyPowers
 
+open TruthMines.Core.Combinatorics.BlockExpansion
+
 open Finset StanleyIdeal Core.Combinatorics
 open scoped Classical
 

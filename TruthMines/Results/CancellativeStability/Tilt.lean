@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CancellativeStability.Remainder
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Two estimates for the asymmetric part

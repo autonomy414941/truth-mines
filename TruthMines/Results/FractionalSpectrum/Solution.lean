@@ -21,6 +21,7 @@ noncomputable section
 open scoped Classical Matrix
 open Finset Matrix
 
+open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
 open TruthMines.Results.GraphSpectrum TruthMines.Results.LexicographicSpectrum

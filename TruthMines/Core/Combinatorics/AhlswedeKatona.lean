@@ -34,7 +34,7 @@ induced-cherry deficits on finite simple graphs:
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ExtremalGraphTheory
+namespace TruthMines.Core.Combinatorics.ExtremalGraphTheory
 
 open Finset
 open scoped Classical
@@ -750,4 +750,4 @@ theorem sum_degree_sq_le_ahlswedeKatona.{u} {V : Type u} [Fintype V] [DecidableE
 end GraphSwitchAndInduction
 
 
-end TruthMines.Core.ExtremalGraphTheory
+end TruthMines.Core.Combinatorics.ExtremalGraphTheory

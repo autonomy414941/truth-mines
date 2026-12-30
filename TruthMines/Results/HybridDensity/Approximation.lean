@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Product
 public import TruthMines.Results.HybridDensity.Parameters
 public import TruthMines.Results.HybridDensity.EdgeShift
@@ -10,6 +12,9 @@ public import TruthMines.Results.HybridDensity.Scale
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff poly)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (intBound intBound_nonneg)
 
 open HybridDensity Complex Filter
 open scoped Topology

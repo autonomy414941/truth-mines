@@ -13,7 +13,7 @@ In both cases double markers suffice for the joint charge.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 

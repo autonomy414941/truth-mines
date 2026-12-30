@@ -14,6 +14,8 @@ degree budget, and the multiplicity allowed for positions by just one.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence
@@ -61,6 +63,9 @@ theorem Acts.sampled {W : ℝ} (h : Acts F x R W d 1 (fun _ => a))
   refine ⟨p,hp,?_⟩
   have ha : v * (fun _ => a) = a • v := by ext; simp [mul_comm]
   change sample w p = a • sample w v
-  rw [← map_smul, ← ha, ← he, map_add, sample_eq_zero.mpr ht, add_zero]
+  rw [← map_smul, ← ha]
+  apply sample_eq.mpr
+  rw [← he, sub_add_eq_sub_sub, sub_self, zero_sub]
+  exact (growth (-w)).neg_mem ht
 
 end TruthMines.MahlerPeriods

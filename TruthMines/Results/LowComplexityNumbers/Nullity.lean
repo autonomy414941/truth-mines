@@ -14,9 +14,11 @@ at least half that latter dimension is lost to relations.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 open Module

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Transfer
 public import TruthMines.Results.HybridDensity.Growth
 
@@ -8,6 +9,8 @@ public import TruthMines.Results.HybridDensity.Growth
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (height_add)
 
 open HybridDensity Complex ArithmeticFunction
 

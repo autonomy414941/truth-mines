@@ -34,7 +34,7 @@ Universal first-principles lower bounds on scope and sum-of-lengths for Differen
 set_option autoImplicit false
 
 open scoped BigOperators
-open TruthMines.DifferencePacking
+open TruthMines.Core.Combinatorics.DifferencePacking
 
 namespace TruthMines.Results.DifferenceTriangleSets
 

@@ -1,8 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerSpectralGap.Statement
 public import TruthMines.Results.LonelyRunnerSpectralGap.SupercriticalWeightSurplus
 public import Mathlib.Analysis.Real.Pi.Bounds
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 

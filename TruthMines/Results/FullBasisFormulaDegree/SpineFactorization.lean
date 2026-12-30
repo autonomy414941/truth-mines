@@ -50,7 +50,7 @@ set_option linter.unusedSimpArgs false
 namespace TruthMines.Results.FullBasisFormulaDegree
 
 open MvPolynomial Finset Classical
-open TruthMines.Core.ProbabilisticPolynomials
+open TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-! ### Unary evaluation helpers and degenerate-gate pruning -/
 

@@ -14,20 +14,13 @@ filtered degree to evaluate at an exponentially small parameter.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter Topology FormalMultilinearSeries
 
 variable {ι : Type} {x : ι → ℕ → ℚ} {t : ℕ → ℂ} {f : ℂ → ℂ}
-
-theorem growth.tendsto_zero [Sampling] (ht : t ∈ growth (-1)) : Tendsto t along (𝓝 0) := by
-  obtain ⟨c, _, hc⟩ := ht
-  have he : Tendsto (scale (-1)) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp (tendsto_natCast_atTop_atTop.const_mul_atTop_of_neg (by norm_num))
-  rw [tendsto_zero_iff_norm_tendsto_zero]
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (by simpa using ((he.mono_left along_le).const_mul c))
-    (Eventually.of_forall fun _ => norm_nonneg _) hc
 
 private theorem remainder_growth [Sampling] {p : FormalMultilinearSeries ℂ ℂ ℂ}
     (hf : HasFPowerSeriesAt f p 0) (ht : t ∈ growth (-1)) (N : ℕ) :

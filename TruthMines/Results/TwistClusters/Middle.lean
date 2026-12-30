@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Absorb
 public import TruthMines.Results.TwistClusters.Envelope
 public import TruthMines.Results.TwistClusters.Gap
@@ -7,6 +8,8 @@ public import TruthMines.Results.TwistClusters.Gap
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line_parts)
 
 open HybridDensity Complex Finset MeasureTheory
 open scoped Classical

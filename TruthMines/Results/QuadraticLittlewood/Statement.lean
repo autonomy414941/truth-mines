@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.Real.Cardinality
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import TruthMines.Results.LittlewoodConjecture.Statement
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 public import TruthMines.Results.ContinuedFractions.Statement
 
 /-!
@@ -19,17 +19,17 @@ non-quadratic eventually-recurrent badly approximable numbers.
 
 namespace TruthMines.QuadraticLittlewood
 
-open TruthMines.LittlewoodConjecture TruthMines.ContinuedFractions
+open TruthMines.Core.Geometry.UnitCircleDistance TruthMines.ContinuedFractions
 
 /-- A real number `α` is badly approximable (`α ∈ Bad`) if `inf_{q ≥ 1} q · ‖q α‖ > 0`. -/
 def IsBadlyApproximable (α : ℝ) : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∀ q : ℕ, 1 ≤ q → c ≤ (q : ℝ) * nearestIntDist ((q : ℝ) * α)
+  ∃ c : ℝ, 0 < c ∧ ∀ q : ℕ, 1 ≤ q → c ≤ (q : ℝ) * distInt ((q : ℝ) * α)
 
 /-- A pair `(α, β)` achieves the optimal quadratic simultaneous Littlewood rate:
 `liminf_{q → ∞} q² · ‖q α‖ · ‖q β‖ < +∞`. -/
 def QuadraticLittlewoodBounded (α β : ℝ) : Prop :=
   ∃ C : ℝ, ∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
-    (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) ≤ C
+    (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) ≤ C
 
 /-- Iterates of the Gauss map `T(x) = x⁻¹ - ⌊x⁻¹⌋` starting from `x₀`. -/
 noncomputable def gaussX (x₀ : ℝ) : ℕ → ℝ
@@ -59,7 +59,7 @@ end TruthMines.QuadraticLittlewood
 namespace TruthMines.Results.QuadraticLittlewood
 
 open Cardinal
-open TruthMines.LittlewoodConjecture TruthMines.ContinuedFractions
+open TruthMines.Core.Geometry.UnitCircleDistance TruthMines.ContinuedFractions
 open TruthMines.QuadraticLittlewood
 
 def Claim.question2_eventuallyRecurrent_continuum : Prop :=
@@ -73,7 +73,7 @@ def Claim.question2_eventuallyRecurrent_continuum : Prop :=
         ¬ IsRationalHomographyOf α β ∧
         QuadraticLittlewoodBounded α β ∧
         (∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
-          (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) ≤
+          (q : ℝ) ^ 2 * distInt ((q : ℝ) * α) * distInt ((q : ℝ) * β) ≤
             8 * ((word (gaussD (α - (⌊α⌋ : ℝ))) 0 c 0 0 : ℝ) ^ 2))} = continuum
 
 def Claim.question2_affirmative_of_eventuallyRecurrentCF : Prop :=

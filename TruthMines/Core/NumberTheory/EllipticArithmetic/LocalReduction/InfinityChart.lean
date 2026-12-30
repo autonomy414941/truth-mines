@@ -1,10 +1,12 @@
 module
 public import TruthMines.Core.NumberTheory.Arith.Local.Basic
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.InfinityCoordinates
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import Mathlib.Topology.Algebra.Valued.NormedValued
+import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.UltrametricUnits
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.MetricSpace.Contracting
@@ -33,6 +35,7 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 open WeierstrassCurve Filter Set Metric
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve (norm_one_sub_eq_one_of_lt_one)
 open TruthMines.Core.NumberTheory.Arith.Local
   (integers mem_integers residue_eq_zero_iff_norm isUnit_iff_norm)
 open scoped Topology Classical
@@ -46,16 +49,6 @@ structure NormIntegral (W : WeierstrassCurve K) : Prop where
   norm_a₄ : ‖W.a₄‖ ≤ 1
   norm_a₆ : ‖W.a₆‖ ≤ 1
 
-def fwLin (W : WeierstrassCurve K) (t : K) : K := W.a₁ * t + W.a₂ * t^2
-
-def fwQuad (W : WeierstrassCurve K) (t : K) : K := W.a₃ + W.a₄ * t
-
-def fw (W : WeierstrassCurve K) (t w : K) : K :=
-  t^3 + fwLin W t * w + fwQuad W t * w^2 + W.a₆ * w^3
-
-def fwJacobian (W : WeierstrassCurve K) (t w : K) : K :=
-  1 - (fwLin W t + 2 * fwQuad W t * w + 3 * W.a₆ * w^2)
-
 omit [CompleteSpace K] in
 theorem add_norm_bound {x y : K} {r : ℝ} (hx : ‖x‖ ≤ r) (hy : ‖y‖ ≤ r) :
     ‖x + y‖ ≤ r :=
@@ -65,17 +58,6 @@ omit [CompleteSpace K] in
 private theorem add_norm_lt {x y : K} {r : ℝ} (hx : ‖x‖ < r) (hy : ‖y‖ < r) :
     ‖x + y‖ < r :=
   (IsUltrametricDist.norm_add_le_max x y).trans_lt (max_lt hx hy)
-
-omit [CompleteSpace K] in
-private theorem norm_one_sub_of_small {x : K} (hx : ‖x‖ < 1) : ‖1 - x‖ = 1 := by
-  have h₀ : ‖(1 : K)‖ ≤ (1 : ℝ) := by simp
-  have h₁ : ‖1 - x‖ ≤ (1 : ℝ) := by
-    rw [sub_eq_add_neg]
-    exact add_norm_bound h₀ ((norm_neg _).trans_le hx.le)
-  refine le_antisymm h₁ (le_of_not_gt fun hlt ↦ ?_)
-  have h : ‖(1 : K) - x + x‖ < 1 := add_norm_lt hlt hx
-  rw [sub_add_cancel, norm_one] at h
-  exact (lt_irrefl (1 : ℝ)) h
 
 omit [CompleteSpace K] in
 private theorem norm_fwLin_le (W : WeierstrassCurve K) (hW : NormIntegral W) {t : K}
@@ -99,7 +81,7 @@ omit [CompleteSpace K] in
 coefficient is a unit throughout the entire open unit bidisc. -/
 theorem formalJacobian_norm (W : WeierstrassCurve K) (hW : NormIntegral W)
     {t w : K} (ht : ‖t‖ < 1) (hw : ‖w‖ < 1) : ‖fwJacobian W t w‖ = 1 := by
-  apply norm_one_sub_of_small
+  apply norm_one_sub_eq_one_of_lt_one
   refine add_norm_lt (add_norm_lt ((norm_fwLin_le W hW ht.le).trans_lt ht) ?_) ?_
   · rw [norm_mul, norm_mul]
     have htwo : ‖(2 : K)‖ ≤ 1 := by simpa using IsUltrametricDist.norm_natCast_le_one K 2
@@ -126,7 +108,7 @@ private theorem formalW_norm (W : WeierstrassCurve K) (hW : NormIntegral W) {t w
   have heq : (1 - (fwLin W t + fwQuad W t * w + W.a₆ * w^2)) * w = t^3 := by
     unfold fw at hq
     linear_combination -hq
-  rw [← norm_pow, ← heq, norm_mul, norm_one_sub_of_small hsmall, one_mul]
+  rw [← norm_pow, ← heq, norm_mul, norm_one_sub_eq_one_of_lt_one hsmall, one_mul]
 
 omit [CompleteSpace K] in
 theorem norm_sq_gap {x y : K} {R : ℝ} (hx : ‖x‖ ≤ R) (hy : ‖y‖ ≤ R) :
@@ -241,38 +223,6 @@ theorem reduces_infinity_affine_iff {x y : K} :
 def nativeReducesInfinity (W : WeierstrassCurve K) : W.toAffine.Point → Prop
   | .zero => True
   | .some x y _ => ∃ u : K, ‖u*x‖ < 1 ∧ ‖u*y‖ = 1 ∧ ‖u‖ < 1
-
-def nativeZ (W : WeierstrassCurve K) : W.toAffine.Point → K
-  | .zero => 0
-  | .some x y _ => -(x / y)
-
-def nativeW (W : WeierstrassCurve K) : W.toAffine.Point → K
-  | .zero => 0
-  | .some _ y _ => -(y⁻¹)
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-/-- The ordinary projective chart at infinity rewrites the affine
-Weierstrass equation as the fixed-point equation in its coordinates. -/
-theorem nativeEquation_chart_iff (W : WeierstrassCurve K) {t w : K} (hw : w ≠ 0) :
-    W.toAffine.Equation (t/w) (-(w⁻¹)) ↔ fw W t w = w := by
-  rw [Affine.equation_iff']
-  have hmul : w^3 * ((-(w⁻¹))^2 + W.a₁*(t/w)*(-(w⁻¹)) + W.a₃*(-(w⁻¹)) -
-      ((t/w)^3 + W.a₂*(t/w)^2 + W.a₄*(t/w)+ W.a₆)) = w - fw W t w := by
-    unfold fw fwLin fwQuad
-    field_simp [hw]; ring
-  constructor
-  · intro h
-    have hh : w - fw W t w = 0 := by rw [← hmul,h,mul_zero]
-    exact (sub_eq_zero.mp hh).symm
-  · intro h
-    exact (mul_eq_zero.mp (by rw [hmul,h,sub_self])).resolve_left (pow_ne_zero 3 hw)
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem infinity_coords_recover {x y : K} (hy : y ≠ 0) :
-    (-(x/y))/(-(y⁻¹))=x ∧ -((-(y⁻¹))⁻¹)=y := by
-  constructor
-  · field_simp [hy]
-  · simp
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem nativeChart_small_fixed (W : WeierstrassCurve K) {P : W.toAffine.Point}
@@ -442,19 +392,6 @@ private theorem formalDifferential_compat (W : WeierstrassCurve K)
     linear_combination htan
 
 
-private def fwDifferenceDenom (W : WeierstrassCurve K) (t u v : K) : K :=
-  1 - (fwLin W t + fwQuad W t * (u+v) + W.a₆ * (u^2+u*v+v^2))
-
-private def fwDifferenceNumer (W : WeierstrassCurve K) (s t u : K) : K :=
-  s^2 + s*t + t^2 + W.a₁*u + W.a₂*(s+t)*u + W.a₄*u^2
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem fwDifference_eq (W : WeierstrassCurve K) {s t u v : K}
-    (hu : fw W s u = u) (hv : fw W t v = v) :
-    (u-v) * fwDifferenceDenom W t u v = (s-t) * fwDifferenceNumer W s t u := by
-  unfold fwDifferenceDenom fwDifferenceNumer fw fwLin fwQuad at *
-  linear_combination -hu + hv
-
 omit [IsUltrametricDist K] [CompleteSpace K] in
 private theorem norm_mul_lt_one_of_small {x y : K} (hx : ‖x‖ < 1) (hy : ‖y‖ < 1) :
     ‖x*y‖ < 1 := by
@@ -471,7 +408,7 @@ omit [CompleteSpace K] in
 private theorem fwDifferenceDenom_norm (W : WeierstrassCurve K) (hW : NormIntegral W)
     {t u v : K} (ht : ‖t‖ < 1) (hu : ‖u‖ < 1) (hv : ‖v‖ < 1) :
     ‖fwDifferenceDenom W t u v‖ = 1 := by
-  apply norm_one_sub_of_small
+  apply norm_one_sub_eq_one_of_lt_one
   refine add_norm_lt (add_norm_lt ((norm_fwLin_le W hW ht.le).trans_lt ht) ?_) ?_
   · rw [norm_mul]
     exact (mul_le_of_le_one_left (norm_nonneg _) (norm_fwQuad_le W hW ht.le)).trans_lt

@@ -100,7 +100,7 @@ lemma cMetricInChart4_form_field4
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  dsimp [cMetricInChart4]
+  dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
   ring
 
 lemma contMDiff_and_velocity_of_chartCurve4

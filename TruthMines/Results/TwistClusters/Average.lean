@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.HybridDensity.Vertical
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -8,7 +8,9 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 namespace TruthMines.Results.TwistClusters
 
-open HybridDensity Complex Finset MeasureTheory
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re)
+
+open Complex Finset MeasureTheory
 open scoped Classical
 
 /-! # Logarithmic averaging on the scale of the distance to the pole

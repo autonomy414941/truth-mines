@@ -19,7 +19,7 @@ tuple. The minimum-degree argument works in any nontrivial algebra.
 public section
 noncomputable section
 
-namespace TruthMines.Core.PolynomialCircuit
+namespace TruthMines.Core.Algebra.PolynomialCircuit
 
 open MvPolynomial
 
@@ -65,4 +65,4 @@ theorem equation {x : I → A} (h : ¬ AlgebraicIndependent K x)
     exact hp (by rw [← hq,hz,map_zero])
   exact hm _ ⟨he,occurs hi⟩ (degree_drop (occurs hi))
 
-end TruthMines.Core.PolynomialCircuit
+end TruthMines.Core.Algebra.PolynomialCircuit

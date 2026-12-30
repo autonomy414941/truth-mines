@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.ContinuedFractions.Centered
 public import TruthMines.Results.ContinuedFractions.Contraction
-public import TruthMines.Results.MahlerPeriods.CoordinateArithmetic
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.LinearHeight
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -15,6 +16,10 @@ most exponential in n, uniformly in the starting point.
 
 @[expose] public section
 noncomputable section
+
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.ContinuedFractions
 
@@ -30,7 +35,7 @@ theorem zoom_ge (n : ℕ) : 1 ≤ zoom n := by
   unfold zoom
   exact_mod_cast two.step_pos n
 
-theorem zoom_controlled : Controlled zoom := by
+theorem zoom_controlled : LinearHeight zoom := by
   unfold zoom
   simpa only [Radix.clock, inv_inv] using two.controlled.inv
 
@@ -66,19 +71,19 @@ theorem size (i n k : ℕ) (hn : 1 ≤ n) (hk : k ≤ H*window n) :
   exact hk.trans ((Nat.mul_le_mul_left H hw).trans_eq (by ring))
 
 theorem product_controlled (i k : ℕ → ℕ) (hk : ∀ n, k n ≤ H*window n) (r s : Fin 2) :
-    Controlled fun n => product d (i n) (k n) r s := by
-  apply Controlled.of_int (p := fun n => word d (i n) (k n) r s) (cost_nonneg b H)
+    LinearHeight fun n => product d (i n) (k n) r s := by
+  apply LinearHeight.of_int (p := fun n => word d (i n) (k n) r s) (cost_nonneg b H)
   filter_upwards [eventually_ge_atTop 1] with n hn
   rw [Int.norm_eq_abs, abs_of_nonneg (by exact_mod_cast hd.nonneg ..)]
   exact le_trans (by exact_mod_cast hd.entry_le (i n) (k n) r s) (hd.size _ _ _ hn (hk n))
 
 theorem normalized_controlled (i k : ℕ → ℕ) (hk : ∀ n, k n ≤ H*window n) (r s : Fin 2) :
-    Controlled fun n => normalized d (i n) (k n) r s := by
+    LinearHeight fun n => normalized d (i n) (k n) r s := by
   simp only [norm_entry]
   exact (hd.product_controlled i k hk r s).div (hd.product_controlled i k hk 0 0)
 
 theorem center_controlled (i : ℕ → ℕ) :
-    Controlled fun n => center d (i n) (window n) :=
+    LinearHeight fun n => center d (i n) (window n) :=
   hd.normalized_controlled (H := 1) i window (by simp) 1 0
 
 end Alphabet

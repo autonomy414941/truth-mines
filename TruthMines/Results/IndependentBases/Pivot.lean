@@ -15,10 +15,10 @@ noncomputable section
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 namespace Grid
 

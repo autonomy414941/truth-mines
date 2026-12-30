@@ -16,7 +16,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianElliptic
 
-open JacobianConjecture JacobianIntermediate
+open JacobianIntermediate
 
 variable {K : Type*} [Field K]
 

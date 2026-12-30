@@ -12,7 +12,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 def nativeRadialTensor5 (S : CompactT2HorizonShell3) (x : Vec5) : IKTensor5 0 :=
   fun k _ => S.radialDir5 x k

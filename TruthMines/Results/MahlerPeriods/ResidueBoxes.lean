@@ -14,6 +14,8 @@ bound is independent of the side of this box.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter Finset

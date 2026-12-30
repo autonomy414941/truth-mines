@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.TransitiveReset.Neighbors
+public import Mathlib.Tactic.Positivity
 
 /-!
 # A linear rendezvous bound at fixed defect and multiplicity
@@ -13,7 +14,7 @@ what keeps the next defect small.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
 
@@ -27,7 +28,7 @@ private lemma many (h : Transitive A) (hs : A.IsSynchronizing)
   have : Nonempty Q := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨x⟩ := ‹Nonempty Q›
   have hh : row A s x ⊆ shortRow A s (Fintype.card Q*s) x := fun _ hy => shorten hle hy
-  exact Nat.not_succ_le_self s ((h.degree hs x hn).trans ((card_le_card hh).trans (hle x)))
+  exact Nat.not_succ_le_self s ((Transitive.degree h hs x hn).trans ((card_le_card hh).trans (hle x)))
 
 private lemma extend (h : Transitive A) (hs : A.IsSynchronizing) (hd : Defect A d)
     (hn : (d+3)*s ≤ Fintype.card Q) (hp : 0 < s) {w : List α} {y : Q}

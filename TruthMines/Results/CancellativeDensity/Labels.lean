@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.CancellativeDensity.Matrix
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Counting binary parity checks

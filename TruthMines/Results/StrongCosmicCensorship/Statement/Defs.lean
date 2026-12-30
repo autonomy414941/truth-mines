@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetric
+
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import TruthMines.Results.BlackHoleUniqueness.Statement.Geometry
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
@@ -66,15 +68,9 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 /-- A continuous symmetric nondegenerate covariant `(0, 2)` metric of Lorentzian index one
 `(-, +, +, +)` on a smooth four-manifold `M_ext`. This is the exact `C⁰` counterpart of
 `TruthMines.Core.Geometry.Lorentzian.LorentzianMetric I₄ M_ext`. -/
-structure ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] where
-  form : (x : M_ext) → TangentSpace I₄ x →L[ℝ] TangentSpace I₄ x →L[ℝ] ℝ
-  continuous_form :
-    Continuous (fun x ↦ TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x (form x))
-  symmetric : ∀ (x : M_ext) (u v : TangentSpace I₄ x), form x u v = form x v u
-  nondegenerate : ∀ x : M_ext, Function.Injective (form x)
-  index_one : ∀ x : M_ext, ∃ t : TangentSpace I₄ x, form x t t = -1 ∧
-    ∀ u : TangentSpace I₄ x, form x t u = 0 → u ≠ 0 → 0 < form x u u
+abbrev ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] :=
+  ContinuousLorentzianMetric I₄ M_ext
 
 
 /-- Coordinate matrix components `g̃_{μν}(y)` of a continuous Lorentzian metric in a smooth chart
@@ -82,9 +78,8 @@ structure ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
 def cMetricInChart4 {M_ext : Type*} [TopologicalSpace M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext)
-    (c : OpenPartialHomeomorph M_ext Vec4) : Sym2Field4 := fun y i j =>
-  let x := c.symm y
-  g_ext.form x (AtlasChart.field c (basisVec4 i) x) (AtlasChart.field c (basisVec4 j) x)
+    (c : OpenPartialHomeomorph M_ext Vec4) : Sym2Field4 :=
+  g_ext.chartComponents c basisVec4
 
 
 /-- Distributional `W^{1,p}_{loc}` regularity of a continuous Lorentzian metric `g_ext` across
@@ -117,18 +112,13 @@ structure TimeOrientation4 {M : Type*} [TopologicalSpace M]
 
 /-- Proper `C⁰` Lorentzian extension `ι : (M, g) ↪ (M_ext, g_ext)` into a connected Hausdorff
 smooth four-manifold `M_ext` (imposing no symmetry and no field equation on `(M_ext, g_ext)`). -/
-structure IsProperC0Extension4 {M : Type*} [TopologicalSpace M]
+abbrev IsProperC0Extension4 {M : Type*} [TopologicalSpace M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     (g : LorentzianMetric I₄ M)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Prop where
-  smooth_emb : ContMDiff I₄ I₄ ∞ ι
-  injective : Function.Injective ι
-  isOpenMap : IsOpenMap ι
-  proper_range : Set.range ι ≠ Set.univ
-  isometry : ∀ (x : M) (u v : TangentSpace I₄ x),
-    g_ext.form (ι x) (mfderiv I₄ I₄ ι x u) (mfderiv I₄ I₄ ι x v) = g.form x u v
+    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Prop :=
+  IsProperC0Extension g g_ext ι
 
 
 /-- Proper `C⁰ ∩ W^{1,p}_{loc}` Lorentzian extension `ι : (M, g) ↪ (M_ext, g_ext)`. -/

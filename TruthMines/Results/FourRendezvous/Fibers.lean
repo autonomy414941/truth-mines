@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.FourRendezvous.Rectangles
 public import TruthMines.Core.Automata.ReachablePairs.Basic
+public import TruthMines.Core.Automata.SubsetReset.NoTriple
 
 /-!
 # Rectangles from the sizes of fibers
@@ -18,6 +19,8 @@ are nonempty, and at least one has sum of side lengths at least `2n/3`.
 open Finset TruthMines.Core.Automata
 open scoped Classical
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.FourRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -25,7 +28,7 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
 
 /-- No four distinct inputs have the same output through time `T`. -/
 def NoFour (A : Automaton Q α) (T : ℕ) :=
-  ∀ w : List α, w.length ≤ T → ∀ y : Q, #{x | A.eval x w = y} ≤ 3
+  FiberBound A T 3
 
 private def layer (A : Automaton Q α) (w : List α) (i : ℕ) :=
   univ.filter (fun y => i ≤ #{x | A.eval x w = y})

@@ -14,6 +14,8 @@ endpoints would identify their intervals and hence the words.
 
 namespace TruthMines.Results.StanleyIdeal
 
+open TruthMines.Core.Combinatorics.BlockExpansion
+
 open Finset
 
 open Core.Combinatorics

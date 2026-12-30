@@ -1,7 +1,10 @@
 module
 
-public import TruthMines.Results.LacunarySeries.Subspace
-public import TruthMines.Results.MahlerPeriods.Growth
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Escape
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.GermCoordinates
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+public import Mathlib.Order.Filter.Germ.Basic
 
 /-!
 # Sequences over a number field
@@ -17,8 +20,11 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods LacunarySeries Filter
+open Filter
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
 variable {K I : Type} [Field K] [Sampling]
@@ -32,27 +38,8 @@ theorem atScale_eq {x y : ℕ → K} : atScale x = atScale y ↔ x =ᶠ[along] y
   Germ.coe_eq
 
 theorem escapes [Fintype I] {x : I → ℕ → K} (hx : LinearIndependent K (atScale ∘ x)) :
-    Escapes K (fun n i => x i n) along := by
-  intro W hW
-  apply (Ultrafilter.eventually_not (f := Sampling.filter)).mpr
-  intro h
-  obtain ⟨f, hf, hker⟩ := W.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hW)
-  let e := Pi.basisFun K I
-  have he (v : I → K) : ∑ i, f (e i) * v i = f v := by
-    conv_rhs => rw [← e.sum_repr v, map_sum]
-    simp only [map_smul, e, Pi.basisFun_repr, smul_eq_mul, mul_comm]
-  have hz : atScale (∑ i, f (e i) • x i) = atScale 0 := by
-    apply atScale_eq.mpr
-    filter_upwards [h] with n hn
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    exact (he (fun i => x i n)).trans (LinearMap.mem_ker.mp (hker hn))
-  simp only [map_sum, atScale_smul, map_zero] at hz
-  have hzero := Fintype.linearIndependent_iff.mp hx (fun i => f (e i)) hz
-  apply hf
-  apply LinearMap.ext
-  intro v
-  rw [← he]
-  simp [hzero]
+    Escapes K (fun n i => x i n) along :=
+  TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.GermCoordinates.escape_germs (fun n i => x i n) hx
 
 theorem scale_tendsto : Tendsto (fun n : ℕ => (n : ℝ)) along atTop :=
   tendsto_natCast_atTop_atTop.mono_left along_le

@@ -1,16 +1,14 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
-public import Mathlib.Algebra.Algebra.Hom.Rat
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 
 /-!
 # Functorial maps on integral short Weierstrass models
 
 A field homomorphism preserves the actual nonsingular affine point
-group of an integral short Weierstrass model. In characteristic zero
-the maps are the native Mathlib point maps on the rational base-changed
-curve, transported to the concrete short models. They preserve the
+group of an integral short Weierstrass model. The maps are the native Mathlib field-induced point maps,
+transported to the concrete short models. They preserve the
 affine coordinates, are injective, and respect identity and composition.
 -/
 
@@ -32,54 +30,37 @@ theorem shortNonsingular_map {F₁ F₂ : Type*} [Field F₁] [Field F₂] {A B 
     (f := f) f.injective x y).mpr hns
 
 /-- Functorial group homomorphism on short Weierstrass points induced by any ring homomorphism
-`f : F₁ →+* F₂` between characteristic-zero fields. -/
-def mapShortPointRingHom {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
+`f : F₁ →+* F₂` between fields. -/
+def mapShortPointRingHom {F₁ F₂ : Type*} [Field F₁] [DecidableEq F₁]
+    [Field F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
     (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Point →+
       (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine.Point :=
   (affineCurveEqPointEquiv (by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-      Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₂ =
+    ext <;> simp [shortWeierstrassCurve] :
+      ((shortWeierstrassCurve (A : F₁) (B : F₁)).map f).toAffine =
         (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine)).toAddMonoidHom.comp
-    ((Affine.Point.map (W' := (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine) f.toRatAlgHom).comp
-      (affineCurveEqPointEquiv (by
-        ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-          Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-            (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine)).symm.toAddMonoidHom)
+    (ringHomPointMap (shortWeierstrassCurve (A : F₁) (B : F₁)) f)
 
-theorem mapShortPointRingHom_some {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) (x y : F₁)
+theorem mapShortPointRingHom_some {F₁ F₂ : Type*} [Field F₁] [DecidableEq F₁]
+    [Field F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) (x y : F₁)
     (hns : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Nonsingular x y) :
     mapShortPointRingHom A B f (Point.some x y hns) =
       Point.some (f x) (f y) (shortNonsingular_map f hns) := by
-  have h1 : (affineCurveEqPointEquiv (by
-      ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-        Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-          (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine)).symm (Point.some x y hns) =
-      Point.some x y (by
-        have h : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-            (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine := by
-          ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
-        rwa [h]) := rfl
   dsimp only [mapShortPointRingHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
-  rw [h1, Affine.Point.map_some]
+  rw [ringHomPointMap_some]
   rfl
 
-theorem mapShortPointRingHom_injective {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
+theorem mapShortPointRingHom_injective {F₁ F₂ : Type*} [Field F₁] [DecidableEq F₁]
+    [Field F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
     Function.Injective (mapShortPointRingHom A B f) := by
-  have e₁ : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-      (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine := by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
-  have e₂ : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₂ =
+  have hW : ((shortWeierstrassCurve (A : F₁) (B : F₁)).map f).toAffine =
       (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine := by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
-  exact (affineCurveEqPointEquiv e₂).injective.comp
-    ((Point.map_injective (W' := (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine)
-      f.toRatAlgHom).comp (affineCurveEqPointEquiv e₁).symm.injective)
+    ext <;> simp [shortWeierstrassCurve]
+  exact (affineCurveEqPointEquiv hW).injective.comp
+    (ringHomPointMap_injective (shortWeierstrassCurve (A : F₁) (B : F₁)) f)
 
 theorem mapShortPointRingHom_id
-    {F : Type*} [Field F] [CharZero F] [DecidableEq F]
+    {F : Type*} [Field F] [DecidableEq F]
     (A B : ℤ) (P : (shortWeierstrassCurve (A : F) (B : F)).toAffine.Point) :
     mapShortPointRingHom A B (RingHom.id F) P = P := by
   cases P with
@@ -87,8 +68,8 @@ theorem mapShortPointRingHom_id
   | @some x y hns => exact mapShortPointRingHom_some A B (RingHom.id F) x y hns
 
 theorem mapShortPointRingHom_comp
-    {F₁ F₂ F₃ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] [Field F₃] [CharZero F₃] [DecidableEq F₃]
+    {F₁ F₂ F₃ : Type*} [Field F₁] [DecidableEq F₁]
+    [Field F₂] [DecidableEq F₂] [Field F₃] [DecidableEq F₃]
     (A B : ℤ) (f : F₁ →+* F₂) (g : F₂ →+* F₃)
     (P : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Point) :
     mapShortPointRingHom A B (g.comp f) P =

@@ -1,8 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.F5KernelAndG2
 public import TruthMines.Results.LonelyRunnerCodimensionFour.FourRunners
 public import TruthMines.Results.LonelyRunnerCodimensionFour.F5ShiftScale
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -36,7 +40,7 @@ restated as Conjecture 1.1 in Trakulthongchai, `arXiv:2611.38398v1`, 2026) at co
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 
@@ -644,10 +648,8 @@ private lemma saturated_kernel_basis_four {n : ℕ} (hn7 : 7 ≤ n)
 
 private lemma fifth_le_distInt_mul_fifth {m : ℕ} (hm1 : 1 ≤ m) (hm4 : m ≤ 4) :
     (1 : ℝ) / 5 ≤ distInt ((m : ℝ) * (1 / 5 : ℝ)) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   interval_cases m <;>
     (push_cast; rw [h01 (by norm_num) (by norm_num)]; norm_num)
 
@@ -1348,7 +1350,7 @@ lemma exists_fifth_point_of_charMatrix_four {n : ℕ} (hn7 : 7 ≤ n)
         have h4 : ((y a).val : ℝ) ≤ 4 := by exact_mod_cast (by omega : (y a).val ≤ 4)
         set u : ℝ := ((y a).val : ℝ) / 5
         have hfl : ⌊u⌋ = 0 := Int.floor_eq_iff.mpr ⟨by dsimp [u]; linarith, by dsimp [u]; linarith⟩
-        unfold distInt; rw [Int.fract, hfl]; simp
+        simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
         constructor <;> (dsimp [u]; linarith)
     · intro i
       have hi := hrows3 (e3.symm i)
@@ -1487,7 +1489,7 @@ private lemma min_one_to_four_le_fifth (t : ℝ) :
        1 / 5 < distInt (3 * t) ∧ 1 / 5 < distInt (4 * t)) := by
   rintro ⟨h1, h2, h3, h4⟩
   let f : ℝ := Int.fract t
-  have hd1 : distInt t = min f (1 - f) := rfl
+  have hd1 : distInt t = min f (1 - f) := distInt_eq_fract t
   rw [hd1, lt_min_iff] at h1
   have hfl1 : 1 / 5 < f := h1.1
   have hfl2 : f < 4 / 5 := by linarith [h1.2]

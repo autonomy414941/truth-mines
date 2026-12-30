@@ -10,7 +10,7 @@ open TruthMines.Core.Geometry.Lorentzian
 open scoped BigOperators ContDiff
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 /-- Unweighted radial directional covariant derivative on the actual field
 represented by a tag of the IK transport hierarchy. -/

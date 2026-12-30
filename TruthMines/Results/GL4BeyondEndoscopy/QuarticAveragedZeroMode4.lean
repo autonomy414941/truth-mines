@@ -5,6 +5,7 @@ public import TruthMines.Results.GL4BeyondEndoscopy.RationalReducedCount4
 public import TruthMines.Results.GL4BeyondEndoscopy.CoefficientPeriodicity4
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Rational
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # True arithmetic zero-mode average for the frozen quartic tests
 
@@ -22,6 +23,8 @@ open TruthMines.Core.NumberTheory
 open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 local notation "A" => 𝓞 ℚ
 

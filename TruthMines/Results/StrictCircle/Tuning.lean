@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.SmallSet
 public import TruthMines.Results.StrictCircle.Witness
 import Mathlib.Tactic.FieldSimp
@@ -14,7 +15,7 @@ both for small ordinary pair counts and for the derivative argument. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
 structure Tuning (k : ℕ) (r c : ℝ) : Prop where

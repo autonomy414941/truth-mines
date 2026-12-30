@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianIntermediate
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
 open JacobianDoubleGap (Sharp sharp_exact sharp_one)
 
 noncomputable section

@@ -5,6 +5,7 @@ public import TruthMines.Results.GL4BeyondEndoscopy.DualPositiveZeroModeShift4
 public import TruthMines.Results.GL4BeyondEndoscopy.FiniteRectangleResidue4
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import Mathlib.Topology.MetricSpace.Thickening
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # Analytic regularization of the genuine dual integrand near its central pole -/
 
@@ -14,9 +15,10 @@ set_option autoImplicit false
 open Set Filter MeasureTheory Complex
 open scoped Classical BigOperators Topology
 open TruthMines.Results.BeyondEndoscopySymPower
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 def dualIndentationDomain4 (α : ℝ) : Set ℂ :=
   {z | -1<z.re ∧ z.re<1/4 ∧ -(3:ℝ)/4< -1/2+(1-α)*z.re ∧
@@ -95,7 +97,7 @@ theorem dualCentralFactor4_differentiableOn (f : RealGL4→ℂ) (hf : IsAdmissib
     differentiable_zetaMulSubOne.differentiableAt.comp z (by fun_prop)
   have hQ : DifferentiableAt ℂ (fun u : ℂ=>qBinom k 3 ((p:ℂ)^(-u))) z := by
     simp_rw [←eval_qBinomPoly]
-    apply (qBinomPoly k 3).differentiable.differentiableAt.comp z
+    apply (qBinomPoly ℂ k 3).differentiable.differentiableAt.comp z
     exact differentiableAt_id.neg.const_cpow (Or.inl (Nat.cast_ne_zero.mpr hp.ne_zero))
   have h2 := hZ 2 (by decide)
   have h3 := hZ 3 (by decide)

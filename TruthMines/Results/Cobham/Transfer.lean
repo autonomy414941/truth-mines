@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.Cobham.Precision
 public import TruthMines.Results.Cobham.Tables
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # Projecting a prospective period relation
@@ -16,10 +17,13 @@ on the exponent.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods Filter Module Real
+open Filter Module Real
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical Topology
 
 variable {K A D : Type} [Field K] [NumberField K] [Algebra K ℂ]
@@ -30,7 +34,7 @@ def embed (s : ℕ → K) (n : ℕ) := algebraMap K ℂ (s n)
 
 omit [Sampling] in
 theorem map_period (c : K) : algebraMap K ℂ c ∈ PeriodComplex :=
-  LacunarySeries.mem_coeffField (b := none) (algebraMap K ℂ) c
+  TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms.mem_coeffField (b := none) (algebraMap K ℂ) c
 
 namespace Table
 

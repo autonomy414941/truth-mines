@@ -42,7 +42,7 @@ pure-`Init` kernel verifier (`SixTorusKZVerifier.lean`) to real subtorus geometr
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators Matrix
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 

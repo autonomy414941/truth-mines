@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.JacobianConjecture.JosephCentralTheorem
+public import TruthMines.Core.Algebra.Polynomial.Wronskian
 public import Mathlib.Algebra.Polynomial.Degree.TrailingDegree
 
 
@@ -65,7 +65,7 @@ theorem Linked.powers {a b : ℕ} (h : Linked (a : ℤ) (b : ℤ) f g)
         rw [derivative_times_power, derivative_times_power]
         linear_combination (f ^ b * g ^ a) * h
       _ = _ := by ring
-  obtain ⟨c, hc⟩ := JacobianConjecture.eq_C_mul_of_derivative_wronskian
+  obtain ⟨c, hc⟩ := TruthMines.Core.Algebra.Polynomial.Wronskian.eq_C_mul_of_derivative_wronskian
     (pow_ne_zero b hf) hw
   refine ⟨c, ?_, hc⟩
   intro h0

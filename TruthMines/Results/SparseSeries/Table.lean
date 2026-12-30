@@ -14,6 +14,8 @@ and table may be chosen after the lower cutoff is given.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
@@ -55,7 +57,7 @@ variable {L p : ℕ} {s : Scaling K (charge α L)}
 theorem Expansion.joint [IsGalois ℚ K] [Fintype ι]
     (he : Expansion σ α z (cutoff I L p) g v)
     (hF : σ.fieldRange ≤ F) (hL : 0 < L) (hp : 0 < p) (h : Clocks σ α s L p F x)
-    (hx : ∀ i, Controlled (x i)) (hg : g ∈ generators F x) (hv : ∀ i, v i ∈ generators F x) :
+    (hx : ∀ i, LinearHeight (x i)) (hg : g ∈ generators F x) (hv : ∀ i, v i ∈ generators F x) :
     JointAction F {z} := by
   refine ⟨ι, inferInstance, x, hx, charge α L + log s.B, 1,
     add_nonneg (charge_nonneg ..) (log_natCast_nonneg _), fun w => ?_⟩

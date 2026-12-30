@@ -17,18 +17,18 @@ inequality with exceptional outcomes (Bruhn–Joos 2018, Theorem 9; Hurley–de 
 * `talagrandF A ω`: dual quadratic convex-hull discrepancy of `ω` from `A ⊆ Π i : ι, Ω i`,
   formulated directly over finite convex weights on `A` (bypassing Hahn–Banach / Sion minimax).
 * `talagrand_convex_distance_mgf`: for every nonempty `A ⊆ Π i : ι, Ω i`,
-  `unifExpect (fun ω => exp (talagrandF A ω / 4)) ≤ |Π i, Ω i| / |A|`.
+  `Finset.expect Finset.univ (fun ω => exp (talagrandF A ω / 4)) ≤ |Π i, Ω i| / |A|`.
 * `HasUpwardCertificates X exc s c`: upward `(s, c)`-certificate condition outside an exceptional
   event `exc`.
 * `unifProb_abs_sub_expect_ge_le_of_upwardCertificates`: two-sided concentration bound around
-  `unifExpect X` under `HasUpwardCertificates`.
+  `Finset.expect Finset.univ X` under `HasUpwardCertificates`.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ProbabilisticCombinatorics
+namespace TruthMines.Core.Combinatorics.ProbabilisticCombinatorics
 
 open Finset
 open scoped Classical
@@ -331,7 +331,7 @@ theorem talagrand_convex_distance_mgf :
       {Ω : ι → Type*} [∀ i, Fintype (Ω i)] [∀ i, Nonempty (Ω i)],
       Fintype.card ι = n →
       ∀ (A : Finset (Π i : ι, Ω i)), A.Nonempty →
-        unifExpect (fun ω => Real.exp (talagrandF A ω / 4)) ≤
+        Finset.expect Finset.univ (fun ω => Real.exp (talagrandF A ω / 4)) ≤
           (Fintype.card (Π i : ι, Ω i) : ℝ) / (A.card : ℝ)
   | 0, ι, _, _, Ω, _, _, hcard0, A, hA => by
     have hEmpty : IsEmpty ι := Fintype.card_eq_zero_iff.mp hcard0
@@ -356,11 +356,11 @@ theorem talagrand_convex_distance_mgf :
       linarith [talagrandF_nonneg A ω]
     apply le_of_eq
     calc
-      unifExpect (fun ω : Π i : ι, Ω i => Real.exp (talagrandF A ω / 4))
-          = unifExpect (fun _ : Π i : ι, Ω i => (1 : ℝ)) := by
-            apply unifExpect_congr
-            intro ω; simp [hf0 ω]
-      _ = 1 := unifExpect_const 1
+      Finset.expect Finset.univ (fun ω : Π i : ι, Ω i => Real.exp (talagrandF A ω / 4))
+          = Finset.expect Finset.univ (fun _ : Π i : ι, Ω i => (1 : ℝ)) := by
+            apply Finset.expect_congr rfl
+            intro ω _; simp [hf0 ω]
+      _ = 1 := Fintype.expect_const 1
       _ = (Fintype.card (Π i : ι, Ω i) : ℝ) / (A.card : ℝ) := by
             rw [hcard_pi, hA_card]; norm_num
   | n + 1, ι, _, _, Ω, _, _, hcard_succ, A, hA => by
@@ -642,7 +642,7 @@ theorem talagrand_convex_distance_mgf :
           (mul_le_mul_of_nonneg_left (le_of_lt hltS) hθ0)
       linarith
     -- Now apply the induction hypothesis on `ι'` (`card ι' = n`):
-    have ihB : unifExpect (fun u : Π j : ι', Ω' j => Real.exp (talagrandF B u / 4)) ≤
+    have ihB : Finset.expect Finset.univ (fun u : Π j : ι', Ω' j => Real.exp (talagrandF B u / 4)) ≤
         (Fintype.card (Π j : ι', Ω' j) : ℝ) / (B.card : ℝ) :=
       talagrand_convex_distance_mgf n hcard_ι' B hB_nonempty
     let cU : ℝ := (Fintype.card (Π j : ι', Ω' j) : ℝ)
@@ -661,7 +661,7 @@ theorem talagrand_convex_distance_mgf :
         have hrx1 : rx ≤ 1 :=
           (div_le_one hB_pos).mpr (Nat.cast_le.mpr (Finset.card_le_card (hslice_sub x)))
         rcases exists_theta_talagrand_step hrx0 hrx1 with ⟨θ, hθ0, hθ1, hθ_bound⟩
-        have ihS : unifExpect (fun u : Π j : ι', Ω' j => Real.exp (talagrandF (slice x) u / 4)) ≤
+        have ihS : Finset.expect Finset.univ (fun u : Π j : ι', Ω' j => Real.exp (talagrandF (slice x) u / 4)) ≤
             cU / ((slice x).card : ℝ) :=
           talagrand_convex_distance_mgf n hcard_ι' (slice x) hSx
         have hpoint : ∀ u : Π j : ι', Ω' j,
@@ -699,9 +699,9 @@ theorem talagrand_convex_distance_mgf :
             _ ≤ _ := mul_le_mul_of_nonneg_left hhold (le_of_lt (Real.exp_pos _))
         have hdiv_cU : ((∑ u, Real.exp (talagrandF B u / 4)) ^ (1 - θ) *
             (∑ u, Real.exp (talagrandF (slice x) u / 4)) ^ θ) / cU =
-            (unifExpect (fun u => Real.exp (talagrandF B u / 4))) ^ (1 - θ) *
-              (unifExpect (fun u => Real.exp (talagrandF (slice x) u / 4))) ^ θ := by
-          unfold unifExpect
+            (Finset.expect Finset.univ (fun u => Real.exp (talagrandF B u / 4))) ^ (1 - θ) *
+              (Finset.expect Finset.univ (fun u => Real.exp (talagrandF (slice x) u / 4))) ^ θ := by
+          simp only [Fintype.expect_eq_sum_div_card]
           change _ / cU = (_ / cU) ^ (1 - θ) * (_ / cU) ^ θ
           rw [Real.div_rpow (Finset.sum_nonneg fun u _ => le_of_lt (Real.exp_pos _)) (le_of_lt hcU_pos),
             Real.div_rpow (Finset.sum_nonneg fun u _ => le_of_lt (Real.exp_pos _)) (le_of_lt hcU_pos)]
@@ -709,13 +709,13 @@ theorem talagrand_convex_distance_mgf :
             rw [← Real.rpow_add hcU_pos]; simp
           rw [div_mul_div_comm, hcU_pow]
         have hrpow_ih :
-            (unifExpect (fun u => Real.exp (talagrandF B u / 4))) ^ (1 - θ) *
-              (unifExpect (fun u => Real.exp (talagrandF (slice x) u / 4))) ^ θ ≤
+            (Finset.expect Finset.univ (fun u => Real.exp (talagrandF B u / 4))) ^ (1 - θ) *
+              (Finset.expect Finset.univ (fun u => Real.exp (talagrandF (slice x) u / 4))) ^ θ ≤
             (cU / (B.card : ℝ)) ^ (1 - θ) * (cU / ((slice x).card : ℝ)) ^ θ := by
           exact mul_le_mul
-            (Real.rpow_le_rpow (unifExpect_nonneg fun _ => le_of_lt (Real.exp_pos _)) ihB (sub_nonneg.mpr hθ1))
-            (Real.rpow_le_rpow (unifExpect_nonneg fun _ => le_of_lt (Real.exp_pos _)) ihS hθ0)
-            (Real.rpow_nonneg (unifExpect_nonneg fun _ => le_of_lt (Real.exp_pos _)) _)
+            (Real.rpow_le_rpow (Finset.expect_nonneg fun _ _ => le_of_lt (Real.exp_pos _)) ihB (sub_nonneg.mpr hθ1))
+            (Real.rpow_le_rpow (Finset.expect_nonneg fun _ _ => le_of_lt (Real.exp_pos _)) ihS hθ0)
+            (Real.rpow_nonneg (Finset.expect_nonneg fun _ _ => le_of_lt (Real.exp_pos _)) _)
             (Real.rpow_nonneg (by positivity) _)
         have halg_rx : (cU / (B.card : ℝ)) ^ (1 - θ) * (cU / ((slice x).card : ℝ)) ^ θ =
             (cU / (B.card : ℝ)) * rx ^ (-θ) := by
@@ -734,8 +734,8 @@ theorem talagrand_convex_distance_mgf :
                 rw [← mul_div_assoc]
                 exact div_le_div_of_nonneg_right hsum_le (le_of_lt hcU_pos)
           _ = Real.exp ((1 - θ) ^ 2 / 4) *
-                ((unifExpect (fun u => Real.exp (talagrandF B u / 4))) ^ (1 - θ) *
-                  (unifExpect (fun u => Real.exp (talagrandF (slice x) u / 4))) ^ θ) := by
+                ((Finset.expect Finset.univ (fun u => Real.exp (talagrandF B u / 4))) ^ (1 - θ) *
+                  (Finset.expect Finset.univ (fun u => Real.exp (talagrandF (slice x) u / 4))) ^ θ) := by
                 rw [hdiv_cU]
           _ ≤ Real.exp ((1 - θ) ^ 2 / 4) *
                 ((cU / (B.card : ℝ)) * rx ^ (-θ)) := by
@@ -757,11 +757,11 @@ theorem talagrand_convex_distance_mgf :
               ≤ (Real.exp (1 / 4) * ∑ u, Real.exp (talagrandF B u / 4)) / cU := by
                 rw [Finset.mul_sum]
                 exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun u _ => hpoint u) (le_of_lt hcU_pos)
-          _ = Real.exp (1 / 4) * unifExpect (fun u => Real.exp (talagrandF B u / 4)) := by
-                unfold unifExpect; change _ = Real.exp (1 / 4) * (_ / cU); ring
+          _ = Real.exp (1 / 4) * Finset.expect Finset.univ (fun u => Real.exp (talagrandF B u / 4)) := by
+                simp only [Fintype.expect_eq_sum_div_card]; change _ = Real.exp (1 / 4) * (_ / cU); ring
           _ ≤ 2 * (cU / (B.card : ℝ)) :=
                 mul_le_mul exp_quarter_le_two ihB
-                  (unifExpect_nonneg fun _ => le_of_lt (Real.exp_pos _)) (by norm_num)
+                  (Finset.expect_nonneg fun _ _ => le_of_lt (Real.exp_pos _)) (by norm_num)
           _ = (cU / (B.card : ℝ)) * 2 := mul_comm _ _
     -- Now average `hslice_bound x` over `x : Ω₀`:
     have hcard_tot : (Fintype.card (Π i : ι, Ω i) : ℝ) = cU * c₀ := by
@@ -769,9 +769,9 @@ theorem talagrand_convex_distance_mgf :
         rw [Fintype.card_congr e, Fintype.card_prod]
       unfold cU c₀; exact_mod_cast hc
     have hexp_rewrite :
-        unifExpect (fun ω : Π i : ι, Ω i => Real.exp (talagrandF A ω / 4)) =
+        Finset.expect Finset.univ (fun ω : Π i : ι, Ω i => Real.exp (talagrandF A ω / 4)) =
           (∑ x : Ω₀, (∑ u : Π j : ι', Ω' j, Real.exp (talagrandF A (e.symm (u, x)) / 4)) / cU) / c₀ := by
-      unfold unifExpect
+      simp only [Fintype.expect_eq_sum_div_card]
       rw [hcard_tot, ← e.symm.sum_comp, Fintype.sum_prod_type_right]
       simp_rw [div_eq_mul_inv]
       rw [← Finset.sum_mul]
@@ -784,7 +784,7 @@ theorem talagrand_convex_distance_mgf :
       have : 1 - (2 - q) * q = (1 - q) ^ 2 := by ring
       nlinarith [sq_nonneg (1 - q)]
     calc
-      unifExpect (fun ω : Π i : ι, Ω i => Real.exp (talagrandF A ω / 4))
+      Finset.expect Finset.univ (fun ω : Π i : ι, Ω i => Real.exp (talagrandF A ω / 4))
           = (∑ x : Ω₀, (∑ u, Real.exp (talagrandF A (e.symm (u, x)) / 4)) / cU) / c₀ :=
             hexp_rewrite
       _ ≤ (∑ x : Ω₀, (cU / (B.card : ℝ)) * (2 - ((slice x).card : ℝ) / (B.card : ℝ))) / c₀ :=
@@ -910,18 +910,18 @@ theorem unifProb_upward_product_le {X : (Π i : ι, Ω i) → ℝ}
     let target : ℝ := Real.exp (u ^ 2 / (4 * c ^ 2 * (s : ℝ)))
     have hmarkov :
         target * unifProb (fun ω => ¬ exc ω ∧ b + u ≤ X ω) ≤
-          unifExpect (fun ω => Real.exp (talagrandF A ω / 4)) := by
+          Finset.expect Finset.univ (fun ω => Real.exp (talagrandF A ω / 4)) := by
       calc
         target * unifProb (fun ω => ¬ exc ω ∧ b + u ≤ X ω)
-            = unifExpect (fun ω => target * if ¬ exc ω ∧ b + u ≤ X ω then 1 else 0) := by
+            = Finset.expect Finset.univ (fun ω => target * if ¬ exc ω ∧ b + u ≤ X ω then 1 else 0) := by
               unfold unifProb
-              rw [← unifExpect_smul]
-              apply unifExpect_congr
-              intro ω
+              rw [Finset.mul_expect]
+              apply Finset.expect_congr rfl
+              intro ω _
               by_cases h1 : exc ω <;> by_cases h2 : b + u ≤ X ω <;> simp [h1, h2]
-        _ ≤ unifExpect (fun ω => Real.exp (talagrandF A ω / 4)) := by
-              apply unifExpect_mono
-              intro ω
+        _ ≤ Finset.expect Finset.univ (fun ω => Real.exp (talagrandF A ω / 4)) := by
+              apply Finset.expect_le_expect
+              intro ω _
               split_ifs with h
               · rw [mul_one]
                 unfold target
@@ -938,7 +938,7 @@ theorem unifProb_upward_product_le {X : (Π i : ι, Ω i) → ℝ}
         target * (unifProb (fun ω => ¬ exc ω ∧ b + u ≤ X ω) *
           unifProb (fun ω => ¬ exc ω ∧ X ω ≤ b)) ≤ 1 := by
       have hA_ne : (A.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt hA.card_pos)
-      have hpi_ne : (Fintype.card (Π i : ι, Ω i) : ℝ) ≠ 0 := ne_of_gt card_pi_pos_real
+      have hpi_ne : (Fintype.card (Π i : ι, Ω i) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt Fintype.card_pos)
       calc
         target * (unifProb (fun ω => ¬ exc ω ∧ b + u ≤ X ω) *
             unifProb (fun ω => ¬ exc ω ∧ X ω ≤ b))
@@ -1110,7 +1110,7 @@ theorem unifProb_abs_sub_expect_ge_le_of_upwardCertificates
     (hcert : HasUpwardCertificates X exc s c)
     (hexc : unifProb exc ≤ 1 / 4)
     (hslack : M * (8 * Real.exp (-(t ^ 2 / (64 * c ^ 2 * (s : ℝ)))) + 2 * unifProb exc) ≤ t / 4) :
-    unifProb (fun ω => t ≤ |X ω - unifExpect X|) ≤
+    unifProb (fun ω => t ≤ |X ω - Finset.expect Finset.univ X|) ≤
       8 * Real.exp (-(t ^ 2 / (16 * c ^ 2 * (s : ℝ)))) + 2 * unifProb exc := by
   rcases exists_sample_median X with ⟨b, hbV, hb_le, hb_ge⟩
   rcases Finset.mem_image.mp hbV with ⟨ω_b, -, rfl⟩
@@ -1130,16 +1130,16 @@ theorem unifProb_abs_sub_expect_ge_le_of_upwardCertificates
     hcert hexc hb_le hb_ge
   have hexp64 : (t / 4) ^ 2 / (4 * c ^ 2 * (s : ℝ)) = t ^ 2 / (64 * c ^ 2 * (s : ℝ)) := by ring
   rw [hexp64] at hmed_tail4
-  have hmean_diff : |unifExpect X - X ω_b| ≤ t / 2 := by
+  have hmean_diff : |Finset.expect Finset.univ X - X ω_b| ≤ t / 2 := by
     calc
-      |unifExpect X - X ω_b|
-          = |unifExpect (fun ω => X ω - X ω_b)| := by
-            rw [unifExpect_sub, unifExpect_const]
-      _ ≤ unifExpect (fun ω => |X ω - X ω_b|) := abs_unifExpect_le _
-      _ ≤ unifExpect (fun ω => t / 4 + M * if t / 4 ≤ |X ω - X ω_b| then 1 else 0) :=
-            unifExpect_mono hpoint_mean
+      |Finset.expect Finset.univ X - X ω_b|
+          = |Finset.expect Finset.univ (fun ω => X ω - X ω_b)| := by
+            rw [Finset.expect_sub_distrib, Fintype.expect_const]
+      _ ≤ Finset.expect Finset.univ (fun ω => |X ω - X ω_b|) := Finset.abs_expect_le Finset.univ _
+      _ ≤ Finset.expect Finset.univ (fun ω => t / 4 + M * if t / 4 ≤ |X ω - X ω_b| then 1 else 0) :=
+            Finset.expect_le_expect (fun ω _ => hpoint_mean ω)
       _ = t / 4 + M * unifProb (fun ω => t / 4 ≤ |X ω - X ω_b|) := by
-            rw [unifExpect_add, unifExpect_const, unifExpect_smul, unifExpect_indicator]
+            rw [Finset.expect_add_distrib, Fintype.expect_const, ← Finset.mul_expect, expect_indicator]
       _ ≤ t / 4 + M * (8 * Real.exp (-(t ^ 2 / (64 * c ^ 2 * (s : ℝ)))) + 2 * unifProb exc) :=
             add_le_add_right (mul_le_mul_of_nonneg_left hmed_tail4 hM_nn) _
       _ ≤ t / 2 := by linarith
@@ -1149,12 +1149,12 @@ theorem unifProb_abs_sub_expect_ge_le_of_upwardCertificates
   have hexp16 : (t / 2) ^ 2 / (4 * c ^ 2 * (s : ℝ)) = t ^ 2 / (16 * c ^ 2 * (s : ℝ)) := by ring
   rw [hexp16] at hmed_tail2
   refine le_trans (unifProb_mono fun ω h => ?_) hmed_tail2
-  have htri : |X ω - unifExpect X| ≤ |X ω - X ω_b| + |unifExpect X - X ω_b| := by
-    have : X ω - unifExpect X = (X ω - X ω_b) - (unifExpect X - X ω_b) := by ring
+  have htri : |X ω - Finset.expect Finset.univ X| ≤ |X ω - X ω_b| + |Finset.expect Finset.univ X - X ω_b| := by
+    have : X ω - Finset.expect Finset.univ X = (X ω - X ω_b) - (Finset.expect Finset.univ X - X ω_b) := by ring
     rw [this]
     exact abs_sub _ _
   linarith
 
 end UpwardCertificates
 
-end TruthMines.Core.ProbabilisticCombinatorics
+end TruthMines.Core.Combinatorics.ProbabilisticCombinatorics

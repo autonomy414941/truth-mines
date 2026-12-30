@@ -30,7 +30,7 @@ namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
-open TruthMines.StrongCosmicCensorship hiding ContinuousLorentzianMetric4 Vec3
+open TruthMines.StrongCosmicCensorship hiding ContinuousLorentzianMetric4 IsProperC0Extension4 Vec3
   joinTimeSpatial4 spatialProj4
 
 local notation "I₄" => 𝓘(ℝ, Vec4)

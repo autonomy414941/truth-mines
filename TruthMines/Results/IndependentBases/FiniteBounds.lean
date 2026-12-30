@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Pivot
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Finite places of the monomial square
@@ -14,10 +15,12 @@ noncomputable section
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
+open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 namespace Grid
 
@@ -76,7 +79,7 @@ private theorem charge {F : ℝ} (hF : 0 < F) (hD : 0 < D)
   let c := if i = origin hD then log (realPlace.abv (monomial x y (corner D))) else 0
   have hw : (infinity S).val.weight * log F ≤ vector S m (infinity S) + c := by
     have hh := log_le_log hF he
-    simp only [vector,Place.rat_weight,one_mul,infinity,c,m]
+    simp only [vector,localSize,Place.rat_weight,one_mul,infinity,c,m]
     by_cases hi : i = origin hD
     · simpa only [hi,ite_true,origin_value,map_one,log_one,zero_add] using hh
     · simpa only [ite_eq_right hi,add_zero] using hh
@@ -87,7 +90,7 @@ private theorem charge {F : ℝ} (hF : 0 < F) (hD : 0 < D)
     have hv := (Finset.mem_erase.mp hv').1
     obtain ⟨p,hp,hvp⟩ := prime_of_not_real (show v.val ≠ realPlace from
       fun ht => hv (Subtype.ext ht))
-    rw [sub_nonpos,vector,vector,hvp,Place.rat_weight,one_mul,one_mul]
+    rw [sub_nonpos,vector,vector,localSize,localSize,hvp,Place.rat_weight,one_mul,one_mul]
     exact log_le_log (AbsoluteValue.pos _ hne) (finite_bound (hx p) (hy p) i)
   rw [Finset.sum_sub_distrib,hm.sum,sub_zero] at hh
   change _ - vector S z _ + (∑ v, vector S z v) ≤ c

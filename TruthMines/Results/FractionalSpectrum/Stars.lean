@@ -13,6 +13,7 @@ families, even a set meeting all members must contain the common token. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d : ℕ}

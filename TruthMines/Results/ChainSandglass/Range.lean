@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.ChainSandglass.Cut
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Continuous range of the two weight sums

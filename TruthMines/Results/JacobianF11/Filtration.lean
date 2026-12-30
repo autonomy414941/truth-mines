@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
-public import TruthMines.Results.JacobianConjecture.LaurentWeightedAlgebra
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentWeightedAlgebra
 
 
 /-!
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianF11
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY
+open TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 noncomputable section
 

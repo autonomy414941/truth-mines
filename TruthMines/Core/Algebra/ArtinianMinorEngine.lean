@@ -27,7 +27,7 @@ trees and rank arguments. The row and column encodings depend on the monomial ke
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.ArtinianMinorEngine
+namespace TruthMines.Core.Algebra.ArtinianMinorEngine
 
 open MvPolynomial Module
 open scoped BigOperators Matrix
@@ -648,4 +648,4 @@ theorem finrank_eq_span_of_macaulayMap {K : Type*} [Field K] {n r j e : ℕ} (hj
 
 end
 
-end TruthMines.Core.ArtinianMinorEngine
+end TruthMines.Core.Algebra.ArtinianMinorEngine

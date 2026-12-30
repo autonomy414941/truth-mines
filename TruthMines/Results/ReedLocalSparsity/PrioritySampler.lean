@@ -57,8 +57,8 @@ namespace TruthMines.Results.ReedLocalSparsity
 
 open Finset
 open scoped Classical
-open TruthMines.Core.ProbabilisticCombinatorics
-open TruthMines.Core.ExtremalGraphTheory
+open TruthMines.Core.Combinatorics.ProbabilisticCombinatorics
+open TruthMines.Core.Combinatorics.ExtremalGraphTheory
 
 private lemma mul_le_one_of_le_one {a b : ℝ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
     a * b ≤ 1 := by
@@ -106,12 +106,13 @@ lemma inIndepSet_not_adj {W : Type*} (H : SimpleGraph W) {k Q : ℕ}
 /-- Locality of `inIndepSet H ω v`: depends only on `insert v (H.neighborFinset v)`. -/
 lemma inIndepSet_dependsOnCoords {W : Type*} [Fintype W] [DecidableEq W]
     (H : SimpleGraph W) [DecidableRel H.Adj] {k Q : ℕ} (v : W) :
-    DependsOnCoords (insert v (H.neighborFinset v))
-      (fun ω : PrioritySpace W k Q => inIndepSet H ω v) := by
+    DependsOn (fun ω : PrioritySpace W k Q => inIndepSet H ω v)
+      (insert v (H.neighborFinset v) : Finset W) := by
   intro ω₁ ω₂ hω
   have hv : ω₁ v = ω₂ v := hω v (Finset.mem_insert_self v _)
   have hN : ∀ u : W, H.Adj v u → ω₁ u = ω₂ u := fun u hadj =>
     hω u (Finset.mem_insert_of_mem ((H.mem_neighborFinset v u).mpr hadj))
+  apply propext
   dsimp only
   unfold inIndepSet isAct prio
   rw [hv]
@@ -154,18 +155,11 @@ private lemma ind_pos_le_bonferroni3 (m : ℕ) :
 /-- Ordered-sum Bonferroni inequality for `indepNhbdNonempty H r`:
 since `inIndepSet H ω` is an independent set, every pair/triple of distinct elements in
 `N_H(r) ∩ I(H, ω)` is automatically pairwise non-adjacent in `H`. -/
-private lemma unifExpect_ite_eq_unifProb {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {Ω : ι → Type*} [∀ i, Fintype (Ω i)]
-    (E : (Π i : ι, Ω i) → Prop) [∀ ω, Decidable (E ω)] :
-    unifExpect (fun ω => if E ω then (1 : ℝ) else 0) = unifProb E :=
-  unifExpect_congr fun ω => by
-    by_cases h : E ω <;> simp [h]
-
 lemma unifProb_indepNhbdNonempty_le_bonferroni {W : Type*} [Fintype W] [DecidableEq W]
     (H : SimpleGraph W) [DecidableRel H.Adj] {k Q : ℕ} (r : W) :
     let Nr := H.neighborFinset r
     unifProb (fun ω : PrioritySpace W k Q => indepNhbdNonempty H r ω) ≤
-      unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) -
+      Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) -
       (1 / 2 : ℝ) * ∑ u ∈ Nr, ∑ v ∈ Nr,
         (if u ≠ v ∧ ¬ H.Adj u v then (1 : ℝ) else 0) *
           unifProb (fun ω : PrioritySpace W k Q => inIndepSet H ω u ∧ inIndepSet H ω v) +
@@ -355,25 +349,26 @@ lemma unifProb_indepNhbdNonempty_le_bonferroni {W : Type*} [Fintype W] [Decidabl
                 ring
     rw [hlhs, hm1, hpair, htriple]
     linarith [ind_pos_le_bonferroni3 m]
-  have hexp := unifExpect_mono hpoint
-  rw [unifExpect_ite_eq_unifProb] at hexp
+  have hexp := Finset.expect_le_expect (s := (Finset.univ : Finset (PrioritySpace W k Q)))
+    (fun ω _ => hpoint ω)
+  rw [expect_indicator] at hexp
   refine le_trans hexp (le_of_eq ?_)
-  rw [unifExpect_add, unifExpect_sub, unifExpect_smul, unifExpect_smul]
+  rw [Finset.expect_add_distrib, Finset.expect_sub_distrib, ← Finset.mul_expect, ← Finset.mul_expect]
   congr 1
   · congr 2
-    rw [unifExpect_sum]
+    rw [Finset.expect_sum_comm]
     refine Finset.sum_congr rfl fun u _ => ?_
-    rw [unifExpect_sum]
+    rw [Finset.expect_sum_comm]
     refine Finset.sum_congr rfl fun v _ => ?_
-    rw [unifExpect_smul, unifExpect_ite_eq_unifProb]
+    rw [← Finset.mul_expect, expect_indicator]
   · congr 1
-    rw [unifExpect_sum]
+    rw [Finset.expect_sum_comm]
     refine Finset.sum_congr rfl fun u _ => ?_
-    rw [unifExpect_sum]
+    rw [Finset.expect_sum_comm]
     refine Finset.sum_congr rfl fun v _ => ?_
-    rw [unifExpect_sum]
+    rw [Finset.expect_sum_comm]
     refine Finset.sum_congr rfl fun w _ => ?_
-    rw [unifExpect_smul, unifExpect_ite_eq_unifProb]
+    rw [← Finset.mul_expect, expect_indicator]
 
 end PriorityModel
 
@@ -386,7 +381,7 @@ lemma unifProb_comp_inj {α β Ω₀ : Type*} [Fintype α] [DecidableEq α]
     (f : α → β) (hf : Function.Injective f) (E : (α → Ω₀) → Prop) :
     unifProb (fun ω : β → Ω₀ => E (fun a => ω (f a))) = unifProb E := by
   let S : Finset β := Finset.univ.image f
-  let eS := piSplitEquiv (Ω := fun _ : β => Ω₀) S
+  let eS := Equiv.piEquivPiSubtypeProd (fun i => i ∈ S) (fun _ : β => Ω₀)
   let eα : {b : β // b ∈ S} ≃ α :=
     Equiv.symm (Equiv.ofBijective (fun a : α => ⟨f a, Finset.mem_image_of_mem f (Finset.mem_univ a)⟩)
       ⟨fun a₁ a₂ h => hf (congrArg Subtype.val h), fun ⟨b, hb⟩ => by
@@ -398,7 +393,7 @@ lemma unifProb_comp_inj {α β Ω₀ : Type*} [Fintype α] [DecidableEq α]
     have hfun : (fun a => (eS.symm (u, v)) (f a)) = eU u := by
       funext a
       have hmem : f a ∈ S := Finset.mem_image_of_mem f (Finset.mem_univ a)
-      simp only [eS, piSplitEquiv, Equiv.coe_fn_symm_mk, dite_eq_left hmem]
+      simp only [eS, Equiv.piEquivPiSubtypeProd, Equiv.coe_fn_symm_mk, dite_eq_left hmem]
       exact rfl
     rw [hfun]
   let cU : ℝ := (Fintype.card (α → Ω₀) : ℝ)
@@ -429,7 +424,8 @@ lemma unifProb_comp_inj {α β Ω₀ : Type*} [Fintype α] [DecidableEq α]
     simp_rw [hinner, ← Finset.sum_mul]
     rw [Equiv.sum_comp eU (fun ω' => if E ω' then (1 : ℝ) else 0)]
   have hcV_ne : cV ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt Fintype.card_pos)
-  unfold unifProb unifExpect
+  unfold unifProb
+  simp only [Fintype.expect_eq_sum_div_card]
   rw [hcard, hsum, mul_div_mul_right _ _ hcV_ne]
 
 /-- Bijection invariance of `unifProb`: if `Ψ : Ω₁ ≃ Ω₂` is an equivalence of finite product
@@ -441,14 +437,15 @@ lemma unifProb_le_of_bijective_imp {ι₁ ι₂ : Type*}
     {E : (Π i : ι₁, Ω₁ i) → Prop} {F : (Π j : ι₂, Ω₂ j) → Prop}
     (himp : ∀ ω, E ω → F (Ψ ω)) :
     unifProb E ≤ unifProb F := by
-  unfold unifProb unifExpect
-  rw [← Fintype.card_congr Ψ]
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  rw [← Ψ.sum_comp (fun ω => if F ω then (1 : ℝ) else 0)]
-  refine Finset.sum_le_sum fun ω _ => ?_
-  by_cases hE : E ω
-  · simp [hE, himp ω hE]
-  · by_cases hF : F (Ψ ω) <;> simp [hE, hF]
+  unfold unifProb
+  calc
+    _ ≤ Finset.expect Finset.univ (fun ω => if F (Ψ ω) then (1 : ℝ) else 0) := by
+      apply Finset.expect_le_expect
+      intro ω _
+      by_cases hE : E ω
+      · simp [hE, himp ω hE]
+      · by_cases hF : F (Ψ ω) <;> simp [hE, hF]
+    _ = _ := Fintype.expect_equiv Ψ _ _ (fun _ => rfl)
 
 /-- Exact independence across a `Finset` of distinct single-coordinate events. -/
 lemma unifProb_forall_singleton {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -465,13 +462,14 @@ lemma unifProb_forall_singleton {ι : Type*} [Fintype ι] [DecidableEq ι]
       apply unifProb_congr
       intro ω
       simp
-    have hdep1 : DependsOnCoords ({a} : Finset ι) (fun ω : Π i : ι, Ω i => P a (ω a)) := by
+    have hdep1 : DependsOn (fun ω : Π i : ι, Ω i => P a (ω a)) (({a} : Finset ι) : Set ι) := by
       intro ω₁ ω₂ h
       dsimp only
       rw [h a (Finset.mem_singleton_self a)]
-    have hdep2 : DependsOnCoords S (fun ω : Π i : ι, Ω i => ∀ i ∈ S, P i (ω i)) := by
+    have hdep2 : DependsOn (fun ω : Π i : ι, Ω i => ∀ i ∈ S, P i (ω i)) (S : Set ι) := by
       intro ω₁ ω₂ h
       dsimp only
+      apply propext
       exact forall₂_congr fun i hi => by rw [h i hi]
     have hdisj : Disjoint ({a} : Finset ι) S := Finset.disjoint_singleton_left.mpr ha
     rw [heq, unifProb_and_eq_mul_of_disjoint hdep1 hdep2 hdisj, ih, Finset.prod_cons]
@@ -482,7 +480,7 @@ lemma unifProb_coord_pred {ι : Type*} [Fintype ι] [DecidableEq ι]
     (i : ι) (P : Ω i → Prop) [DecidablePred P] :
     unifProb (fun ω : Π j : ι, Ω j => P (ω i)) =
       ((Finset.univ.filter P).card : ℝ) / (Fintype.card (Ω i) : ℝ) := by
-  let e := piSplitEquiv (Ω := Ω) ({i} : Finset ι)
+  let e := Equiv.piEquivPiSubtypeProd (fun j => j ∈ ({i} : Finset ι)) Ω
   let e1 : (Π j : {j // j ∈ ({i} : Finset ι)}, Ω j.1) ≃ Ω i :=
     { toFun := fun u => u ⟨i, Finset.mem_singleton_self i⟩
       invFun := fun x j => (Finset.mem_singleton.mp j.2).symm ▸ x
@@ -494,7 +492,7 @@ lemma unifProb_coord_pred {ι : Type*} [Fintype ι] [DecidableEq ι]
       right_inv := fun _ => rfl }
   have hval : ∀ u v, P ((e.symm (u, v)) i) ↔ P (e1 u) := by
     intro u v
-    simp [e, e1, piSplitEquiv]
+    simp [e, e1, Equiv.piEquivPiSubtypeProd]
   let cV : ℝ := (Fintype.card (Π j : {j // j ∉ ({i} : Finset ι)}, Ω j.1) : ℝ)
   have hcard : (Fintype.card (Π j : ι, Ω j) : ℝ) = (Fintype.card (Ω i) : ℝ) * cV := by
     have hc : Fintype.card (Π j : ι, Ω j) =
@@ -520,7 +518,8 @@ lemma unifProb_coord_pred {ι : Type*} [Fintype ι] [DecidableEq ι]
     simp_rw [hinner, ← Finset.sum_mul]
     rw [Equiv.sum_comp e1 (fun x => if P x then (1 : ℝ) else 0), Finset.sum_boole]
   have hcV_ne : cV ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt Fintype.card_pos)
-  unfold unifProb unifExpect
+  unfold unifProb
+  simp only [Fintype.expect_eq_sum_div_card]
   have hsum' : (∑ ω : Π j : ι, Ω j,
       @ite ℝ (P (ω i)) (Classical.propDecidable (P (ω i))) 1 0) =
       ((Finset.univ.filter P).card : ℝ) * cV := by
@@ -543,9 +542,9 @@ lemma unifProb_disjoint_biUnion {ι α : Type*} [Fintype ι] [DecidableEq ι]
     (hdisj : ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ∀ ω, ¬ (E a ω ∧ E b ω)) :
     unifProb (fun ω => ∃ a ∈ s, E a ω) = ∑ a ∈ s, unifProb (E a) := by
   unfold unifProb
-  rw [← unifExpect_sum]
-  apply unifExpect_congr
-  intro ω
+  rw [← Finset.expect_sum_comm]
+  apply Finset.expect_congr rfl
+  intro ω _
   by_cases hex : ∃ a ∈ s, E a ω
   · rcases hex with ⟨a₀, ha₀, hEa₀⟩
     rw [ite_eq_left ⟨a₀, ha₀, hEa₀⟩, ← Finset.add_sum_erase s _ ha₀, ite_eq_left hEa₀]
@@ -1813,12 +1812,12 @@ theorem single_vertex_inIndepSet_prob_eq {W : Type*} [Fintype W] [DecidableEq W]
   congr 1
   exact sum_fin_sub_eq_sum_range_succ Q (fun x => (1 - x / ((k : ℝ) * (Q : ℝ))) ^ H.degree v)
 
-/-- On any `Δ`-regular simple graph `H`, `unifExpect (indepNhbdCount H r)` depends only on
+/-- On any `Δ`-regular simple graph `H`, `Finset.expect Finset.univ (indepNhbdCount H r)` depends only on
 `(Δ, k, Q)` and is therefore preserved identically under Claim 2.3 reductions. -/
 lemma unifExpect_indepNhbdCount_regular {W : Type*} [Fintype W] [DecidableEq W]
     {Δ k Q : ℕ} (hk : 0 < k) (hQ : 0 < Q)
     (H : SimpleGraph W) [DecidableRel H.Adj] (r : W) (hreg : H.IsRegularOfDegree Δ) :
-    unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) =
+    Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) =
       (Δ : ℝ) * ((1 / ((k : ℝ) * (Q : ℝ))) *
         ∑ i ∈ Finset.range Q, (1 - ((i : ℝ) + 1) / ((k : ℝ) * (Q : ℝ))) ^ Δ) := by
   have hcount : ∀ ω : PrioritySpace W k Q,
@@ -1827,13 +1826,13 @@ lemma unifExpect_indepNhbdCount_regular {W : Type*} [Fintype W] [DecidableEq W]
     intro ω
     unfold indepNhbdCount
     rw [Finset.sum_boole]
-  rw [unifExpect_congr hcount, unifExpect_sum]
+  rw [Finset.expect_congr rfl (fun ω _ => hcount ω), Finset.expect_sum_comm]
   have hterm : ∀ v ∈ H.neighborFinset r,
-      unifExpect (fun ω : PrioritySpace W k Q => if inIndepSet H ω v then (1 : ℝ) else 0) =
+      Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => if inIndepSet H ω v then (1 : ℝ) else 0) =
         (1 / ((k : ℝ) * (Q : ℝ))) *
           ∑ i ∈ Finset.range Q, (1 - ((i : ℝ) + 1) / ((k : ℝ) * (Q : ℝ))) ^ Δ := by
     intro v _
-    rw [unifExpect_ite_eq_unifProb, single_vertex_inIndepSet_prob_eq H hk hQ v, hreg v]
+    rw [expect_indicator, single_vertex_inIndepSet_prob_eq H hk hQ v, hreg v]
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, SimpleGraph.card_neighborFinset_eq_degree,
     hreg r, nsmul_eq_mul]
 
@@ -1842,8 +1841,8 @@ lemma unifExpect_indepNhbdCount_regular_eq {W₁ W₂ : Type*}
     {Δ k Q : ℕ} (hk : 0 < k) (hQ : 0 < Q)
     (H₁ : SimpleGraph W₁) [DecidableRel H₁.Adj] (r₁ : W₁) (hreg₁ : H₁.IsRegularOfDegree Δ)
     (H₂ : SimpleGraph W₂) [DecidableRel H₂.Adj] (r₂ : W₂) (hreg₂ : H₂.IsRegularOfDegree Δ) :
-    unifExpect (fun ω : PrioritySpace W₁ k Q => indepNhbdCount H₁ r₁ ω) =
-      unifExpect (fun ω : PrioritySpace W₂ k Q => indepNhbdCount H₂ r₂ ω) := by
+    Finset.expect Finset.univ (fun ω : PrioritySpace W₁ k Q => indepNhbdCount H₁ r₁ ω) =
+      Finset.expect Finset.univ (fun ω : PrioritySpace W₂ k Q => indepNhbdCount H₂ r₂ ω) := by
   rw [unifExpect_indepNhbdCount_regular hk hQ H₁ r₁ hreg₁,
       unifExpect_indepNhbdCount_regular hk hQ H₂ r₂ hreg₂]
 
@@ -5020,7 +5019,7 @@ private lemma triple_sum_le_pair_kernel
 `NoOutsideCommonNeighbor H r` whose neighborhood `H[N_H(r)]` has at most
 `(1 - σ) * Δ * (Δ - 1) / 2` edges (`σ ∈ [0, 1]`), for `k ≥ 4`, `Q ≥ 4` with `2 * γ ≤ Q`
 (`γ = Δ / k`),
-`unifProb (indepNhbdNonempty H r) ≤ unifExpect (indepNhbdCount H r) - prioSaving σ + err`,
+`unifProb (indepNhbdNonempty H r) ≤ Finset.expect Finset.univ (indepNhbdCount H r) - prioSaving σ + err`,
 where `err = 4 * γ² / Δ + 3 * γ / Q + 2 * exp(-γ / 3) + 4 * γ / Δ + γ³ / (2 * Q) + 6 / Δ`. -/
 theorem indepNhbdNonempty_le_expect_sub_prioSaving_of_noOutside
     {W : Type*} [Fintype W] [DecidableEq W]
@@ -5033,7 +5032,7 @@ theorem indepNhbdNonempty_le_expect_sub_prioSaving_of_noOutside
     (h2γQ : 2 * ((Δ : ℝ) / (k : ℝ)) ≤ (Q : ℝ)) :
     let γ : ℝ := (Δ : ℝ) / (k : ℝ)
     unifProb (fun ω : PrioritySpace W k Q => indepNhbdNonempty H r ω) ≤
-      unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) -
+      Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) -
         prioSaving σ +
         (4 * γ ^ 2 / (Δ : ℝ) + 3 * γ / (Q : ℝ) + 2 * Real.exp (-(γ / 3)) +
           4 * γ / (Δ : ℝ) + γ ^ 3 / (2 * (Q : ℝ)) + 6 / (Δ : ℝ)) := by
@@ -5095,7 +5094,7 @@ theorem indepNhbdNonempty_le_expect_sub_prioSaving_of_noOutside
   have hbonf := unifProb_indepNhbdNonempty_le_bonferroni (k := k) (Q := Q) H r
   dsimp only at hbonf
   change unifProb (fun ω : PrioritySpace W k Q => indepNhbdNonempty H r ω) ≤
-      unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) -
+      Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) -
       (1 / 2 : ℝ) * ∑ u ∈ Nr, ∑ v ∈ Nr, _ +
       (1 / 6 : ℝ) * ∑ u ∈ Nr, ∑ v ∈ Nr, ∑ w ∈ Nr, _ at hbonf
   -- Rewrite sums over `Nr` as sums over `Vr`:
@@ -5279,11 +5278,11 @@ theorem priority_indep_nhbd_ratio_le_uniform {ι : ℝ} (hι : 0 < ι) :
           (((H.induce (H.neighborSet r)).edgeFinset.card : ℕ) : ℝ) ≤
             (1 - σ) * ((Δ : ℝ) * ((Δ : ℝ) - 1) / 2) →
           (1 - Real.exp (-((Δ : ℝ) / (k : ℝ)))) / 2 ≤
-            unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) ∧
-          unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) ≤ 1 ∧
+            Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) ∧
+          Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω) ≤ 1 ∧
           unifProb (fun ω : PrioritySpace W k Q => indepNhbdNonempty H r ω) ≤
             (1 - prioSaving σ + ι) *
-              unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω)) := by
+              Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω)) := by
   let γ₀ : ℝ := max 6 (24 / ι)
   have hγ₀_ge6 : 6 ≤ γ₀ := le_max_left _ _
   have hγ₀_ge_ι : 24 / ι ≤ γ₀ := le_max_right _ _
@@ -5361,7 +5360,7 @@ theorem priority_indep_nhbd_ratio_le_uniform {ι : ℝ} (hι : 0 < ι) :
     linarith
   refine ⟨hsingle_part, ?_⟩
   intro r hsparse
-  set E_r : ℝ := unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω)
+  set E_r : ℝ := Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H r ω)
   have hEr_sum : E_r = ∑ v ∈ H.neighborFinset r,
       unifProb (fun ω : PrioritySpace W k Q => inIndepSet H ω v) := by
     dsimp only [E_r]; unfold indepNhbdCount
@@ -5369,7 +5368,7 @@ theorem priority_indep_nhbd_ratio_le_uniform {ι : ℝ} (hι : 0 < ι) :
         (((H.neighborFinset r).filter (fun v => inIndepSet H ω v)).card : ℝ) =
           ∑ v ∈ H.neighborFinset r, if inIndepSet H ω v then 1 else 0 :=
       fun _ => by rw [Finset.sum_boole]
-    rw [unifExpect_congr hc, unifExpect_sum]
+    rw [Finset.expect_congr rfl (fun ω _ => hc ω), Finset.expect_sum_comm]
     rfl
   have hNr_card : (H.neighborFinset r).card = Δ := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg r]
@@ -5420,7 +5419,7 @@ theorem priority_indep_nhbd_ratio_le_uniform {ι : ℝ} (hι : 0 < ι) :
   rcases exists_noOutsideCommonNeighbor_regular (by omega : 0 < k) hQ_pos H r hreg with
     ⟨m, H₀, inst₀, r₀, hreg₀, hno₀, hedge₀, hprob_le₀⟩
   let _ : DecidableRel H₀.Adj := inst₀
-  have hEr_eq₀ : E_r = unifExpect (fun ω : PrioritySpace (Fin m) k Q => indepNhbdCount H₀ r₀ ω) :=
+  have hEr_eq₀ : E_r = Finset.expect Finset.univ (fun ω : PrioritySpace (Fin m) k Q => indepNhbdCount H₀ r₀ ω) :=
     unifExpect_indepNhbdCount_regular_eq (by omega) hQ_pos H r hreg H₀ r₀ hreg₀
   have hsparse₀ : (((H₀.induce (H₀.neighborSet r₀)).edgeFinset.card : ℕ) : ℝ) ≤
       (1 - σ) * ((Δ : ℝ) * ((Δ : ℝ) - 1) / 2) := by

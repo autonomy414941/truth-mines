@@ -16,9 +16,11 @@ the possible translations range over a short interval.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 variable [Sampling] {A : Type} [Fintype A] {x : A → ℕ → ℚ} {w : Place ℚ}

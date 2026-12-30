@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.WellCoveredProductPowers
 
-open TruthMines.WellCoveredGraphs
+open TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 /-- Finite-graph vertex eccentricity `max_{v} dist(u, v)`. -/
 noncomputable def graphEcc {V : Type*} [Fintype V] (G : SimpleGraph V) (u : V) : ℕ :=

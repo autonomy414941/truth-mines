@@ -17,6 +17,8 @@ over those choices bounds the next increment using slightly longer words.
 
 open TruthMines.Core.Automata Finset
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous.Pricing
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -56,7 +58,7 @@ private lemma cost_le_gains (F : Finset Q) (w : List α) :
   induction w with
   | nil => simp [gains]
   | cons a w ih =>
-    rw [gains, ← List.singleton_append, pull_append]
+    rw [gains, ← List.singleton_append, Automaton.preimage_append]
     unfold rise
     linarith [le_max_left (p.cost (A.preimage (A.preimage F w) [a]) - p.cost (A.preimage F w)) 0]
 
@@ -76,7 +78,7 @@ lemma account (F : Finset Q) (u w : List α) :
   have h₁ := p.cost_le_gains F (u ++ w)
   have h₂ := (p.cost_le_gains F w).trans (add_le_add le_rfl (p.gains_mono F u w))
   unfold drop
-  rw [← pull_append, add_max]
+  rw [← Automaton.preimage_append, add_max]
   exact max_le (by linarith) (by linarith)
 
 /-- A positive increment is possible only at a high-degree pair. -/
@@ -170,7 +172,7 @@ lemma large_gross (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
   obtain ⟨F, hF, _⟩ := opt.covers x
   obtain ⟨u, hu, he⟩ := avoid_cell hs hc hn h ht (opt.valid _ hF).2
   have hdrop := opt.drops hs h (u := u) (w := []) (by simp; omega)
-  simp only [pull_nil, List.append_nil] at hdrop
+  simp only [Automaton.preimage_nil, List.append_nil] at hdrop
   have hsingle := single_le_sum (f := fun S => p.drop S u)
     (fun S _ => p.drop_nonneg S u) hF
   refine ⟨u, hu, le_trans ?_ (hsingle.trans hdrop)⟩

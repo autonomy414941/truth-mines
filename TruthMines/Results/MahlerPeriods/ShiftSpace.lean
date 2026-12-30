@@ -13,6 +13,8 @@ Only the list of bases and the ordinary degree budget must be fixed.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter

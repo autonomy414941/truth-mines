@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Expansion
 public import TruthMines.Results.LacunarySeries.Interpolation
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # From expansions to algebraic independence
@@ -16,6 +17,8 @@ relation over this larger coefficient ring.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

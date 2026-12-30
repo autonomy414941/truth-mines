@@ -26,7 +26,7 @@ bound. Helly's theorem then supplies a common centre for all points.
 open scoped BigOperators RealInnerProductSpace
 open Classical
 
-namespace TruthMines.Jung
+namespace TruthMines.Core.Geometry.Jung
 
 variable {d : ℕ}
 
@@ -310,4 +310,4 @@ theorem jungs_theorem (d : ℕ) [NeZero d] (S : Set (EuclideanSpace ℝ (Fin d))
   rw [Metric.mem_closedBall, dist_comm]
   exact hx_ball.trans h_rad_le
 
-end TruthMines.Jung
+end TruthMines.Core.Geometry.Jung

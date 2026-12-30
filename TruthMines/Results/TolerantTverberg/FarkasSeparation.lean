@@ -28,6 +28,8 @@ set_option autoImplicit false
 
 namespace TruthMines.TolerantTverberg
 
+open TruthMines.Core.Geometry.TolerantTverberg
+
 /-- An affine functional `pt ↦ ∑ coord, coeff coord * pt coord + offset` on `ℝ^dim`. -/
 structure AffineFunctional (dim : ℕ) where
   coeff : Fin dim → ℝ

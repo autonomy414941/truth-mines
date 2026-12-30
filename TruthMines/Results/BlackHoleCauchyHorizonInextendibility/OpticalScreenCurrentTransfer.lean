@@ -4,7 +4,6 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.TidalShea
 public import TruthMines.Results.AsymptoticallyKasnerInextendibility.LocalBoxDiamond
 public import TruthMines.Results.BlackHoleUniqueness.Defs
 import TruthMines.Results.StrongCosmicCensorship.ShiftedCurvatureLp
-import TruthMines.Results.StrongCosmicCensorship.BoundaryChart
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Function.Jacobian
@@ -198,7 +197,7 @@ lemma underGraph_metric_smooth_and_coercive
     have hev : (fun z => cMetricInChart4 g_ext B.c z μ ν) =ᶠ[𝓝 w]
         (fun z => metricInChart4 g.toPseudoRiemannianMetric cp z μ ν) := by
       filter_upwards [cp.open_target.mem_nhds hw_cp] with z hz
-      dsimp [metricInChart4, cMetricInChart4]
+      dsimp [metricInChart4, cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
       have hz_src : cp.symm z ∈ cp.source := cp.map_target hz
       have hsymm := pullbackChart4_symm_ι hc0 B.c B.hc_atlas q₀ hz
       have hmf1 := mfderiv_ι_field_pullbackChart4 hc0 B.c B.hc_atlas q₀ hz_src (basisVec4 μ)

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Placement
+public import TruthMines.Core.Automata.PermutationWords.Placement.Average
 
 /-!
 # Additive weights in the permutation placement argument
@@ -13,9 +13,9 @@ independent of the number of states.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Results.SubcubicSynchronization
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {s t : Finset (Finset Q)} {F : Finset Q} {M L r C : ℕ}
@@ -50,7 +50,7 @@ lemma nonneg_credits (t : Finset (Finset Q)) (g : Q → ℕ) (I : Finset Q) :
     0 ≤ credits t g I :=
   sum_nonneg (fun _ _ => mul_nonneg (by positivity) (credit_nonneg ..))
 
-namespace Groups
+namespace WeightedCosts
 
 variable (H : Groups A F t s M L)
 include H
@@ -108,5 +108,5 @@ lemma weighted_costs [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
   exact mul_le_mul_of_nonneg_left
     ((H.initial_costs G hc (univ.erase x) 1 hr).small I hi hl) (by positivity)
 
-end Groups
-end TruthMines.Results.TransitiveReset
+end WeightedCosts
+end TruthMines.Results.SubcubicSynchronization

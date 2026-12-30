@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Sample
 public import TruthMines.Results.HybridDensity.Detector
 
@@ -13,6 +15,9 @@ values of the mollified function at the zeros.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_nonneg poly)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im line_parts)
 
 open Complex Finset
 

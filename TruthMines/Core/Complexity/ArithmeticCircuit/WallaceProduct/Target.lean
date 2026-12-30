@@ -16,7 +16,7 @@ translation to another gate basis is part of this statement.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.WallaceProduct
 open Brent BinaryAddition
-open TruthMines.Core.ProbabilisticPolynomials (bit)
+open TruthMines.Core.Probability.ProbabilisticPolynomials (bit)
 
 /-- A wide native word reads out the full unsigned product, not its
 truncation to either input width. -/

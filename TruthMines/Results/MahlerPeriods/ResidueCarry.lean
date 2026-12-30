@@ -14,6 +14,8 @@ modulo 2n.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter Finset

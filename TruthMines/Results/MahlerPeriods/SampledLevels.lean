@@ -13,6 +13,8 @@ coordinates satisfy arbitrary polynomial relations along the ultrafilter.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Module Core.NumberTheory.Transcendence

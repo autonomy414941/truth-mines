@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.LacunarySeries.Analytic
 public import TruthMines.Results.LacunarySeries.Independence
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # Ordinary derivatives at separate algebraic points
@@ -16,6 +17,8 @@ public section
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

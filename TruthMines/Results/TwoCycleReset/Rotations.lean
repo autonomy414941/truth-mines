@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.TwoCycleReset.Cycles
 public import TruthMines.Results.TwoCycleReset.Profile
-public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import TruthMines.Core.Automata.LetterCycles.Flow
 
 /-!
 # Rotation averages for two cycles
@@ -16,6 +16,8 @@ both cycles with no least common multiple in the length bound.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
+
+open TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.TwoCycleReset
 
@@ -36,15 +38,6 @@ abbrev grid (X Y : Finset Q) := range #X ×ˢ range #Y
 def block (Q : Type*) [Fintype Q] (c : α) (u : List α) (r : ℕ × ℕ) :=
   u ++ List.replicate (Fintype.card Q + (r.1+r.2)) c
 
-def land (A : Automaton Q α) (c : α) (u : List α) (x : Q) :=
-  turn A c (A.eval x u) (Fintype.card Q)
-
-/-- Count inputs from X whose image is on Y after the initial part. -/
-def flow (A : Automaton Q α) (c : α) (X Y : Finset Q) (u : List α) :=
-  #(X.filter fun x => land A c u x ∈ Y)
-
-def density (X F : Finset Q) : ℚ := (#(X ∩ F) : ℚ) / #X
-
 omit [DecidableEq Q] in
 lemma block_len {u : List α} (hu : u.length ≤ Fintype.card Q)
     {r : ℕ × ℕ} (hr : r ∈ grid X Y) (c : α) :
@@ -62,22 +55,6 @@ lemma eval_block (A : Automaton Q α) (c : α) (u : List α) (x : Q) (i j : ℕ)
   unfold land
   rw [← turn_add]
   simp only [turn,block,Automaton.eval_append]
-
-omit [Fintype Q] in
-lemma card_meet (X F : Finset Q) :
-    (#(X ∩ F) : ℚ) = ∑ x ∈ X, if x ∈ F then (1:ℚ) else 0 := by
-  rw [← sum_filter,filter_mem_eq_inter]
-  simp
-
-omit [Fintype Q] in
-lemma Cycle.indicator (H : Cycle A c X) {x : Q} (hx : x ∈ X) (F : Finset Q) (j : ℕ) :
-    (∑ i ∈ range #X, if turn A c x (i+j) ∈ F then (1:ℚ) else 0) =
-      #X * density X F := by
-  have hp := card_pos.mpr H.nonempty
-  simp_rw [Nat.add_comm _ j,turn_add]
-  rw [H.sum_turn (H.turn_mem hx j) (fun y => if y ∈ F then (1:ℚ) else 0),← card_meet]
-  unfold density
-  field_simp
 
 lemma Pair.grid_pos (P : Pair A c X Y) : 0 < #(grid X Y) := by
   simp only [grid,card_product,card_range]

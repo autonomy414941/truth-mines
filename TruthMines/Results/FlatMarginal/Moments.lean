@@ -23,12 +23,12 @@ variable {η c : ℝ}
 
 variable {v : E → I → ℂ} {B : I → I → Op R}
 
-def diagonal (B : I → I → Op R) : Op R := meanOp fun i => B i i
+def diagonal (B : I → I → Op R) : Op R := Finset.expect Finset.univ fun i => B i i
 
 theorem meanOp_coord (P : E → Op R) (x : Vec R) (i : R) :
-    meanOp P x i = avgC fun a => P a x i := by
+    Finset.expect Finset.univ P x i = Finset.expect Finset.univ fun a => P a x i := by
   rw [meanOp_apply, PiLp.smul_apply, vec_sum]
-  rfl
+  rw [smul_eq_mul, Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
 
 theorem output_coord (B : I → I → Op R) (u : I → ℂ) (x : Vec R) (k : R) :
     output B u x k = eval u (fun i j => B i j x k) := by
@@ -36,7 +36,7 @@ theorem output_coord (B : I → I → Op R) (u : I → ℂ) (x : Vec R) (k : R) 
     smul_eq_mul, eval]
 
 theorem Ensemble.first (hv : Ensemble v η) (B : I → I → Op R) :
-    meanOp (fun a => output B (v a)) = diagonal B := by
+    Finset.expect Finset.univ (fun a => output B (v a)) = diagonal B := by
   apply LinearMap.ext
   intro x
   apply PiLp.ext
@@ -45,15 +45,15 @@ theorem Ensemble.first (hv : Ensemble v η) (B : I → I → Op R) :
   exact hv.mean _
 
 theorem Ensemble.second (hv : Ensemble v η) (B : I → I → Op R) (x : Vec R) :
-    avg (fun a => ‖output B (v a) x‖^2) ≤
-      (1 - η) * ‖diagonal B x‖^2 + η * avg (fun j => ∑ i, ‖B i j x‖^2) := by
+    Finset.expect Finset.univ (fun a => ‖output B (v a) x‖^2) ≤
+      (1 - η) * ‖diagonal B x‖^2 + η * Finset.expect Finset.univ (fun j => ∑ i, ‖B i j x‖^2) := by
   simp only [EuclideanSpace.norm_sq_eq, output_coord, diagonal, meanOp_coord]
-  rw [avg_sum]
+  rw [Finset.expect_sum_comm]
   apply le_trans (sum_le_sum fun k _ => hv.moment (fun i j => B i j x k))
   rw [sum_add_distrib, ← mul_sum, ← mul_sum]
   have he : ∀ j, (∑ k, ∑ i, ‖B i j x k‖^2) = ∑ i, ∑ k, ‖B i j x k‖^2 :=
     fun _ => sum_comm
-  rw [← avg_sum]
+  rw [← Finset.expect_sum_comm]
   simp only [he, le_refl]
 
 theorem output_inner (B : I → I → Op R) (u : I → ℂ) (x y : Vec R) :
@@ -89,8 +89,8 @@ theorem Private.marginal {T : I → I → Op (S × J)} (hp : Private T c)
   refine ⟨?_,hZ x⟩
   rw [← hv.first]
   simp only [meanOp_re]
-  rw [← avg_sum]
-  simp only [hr, avg_const]
+  rw [← Finset.expect_sum_comm]
+  simp only [hr, Fintype.expect_const]
 
 
 end TruthMines.Results.FlatMarginal

@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.TotalColoringIndependentBlowups
 
-open TruthMines.Core.BipartiteListColoring
+open TruthMines.Core.Combinatorics.BipartiteListColoring
 
 open SimpleGraph Finset
 

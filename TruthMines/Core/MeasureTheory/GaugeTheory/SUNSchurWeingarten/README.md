@@ -52,9 +52,9 @@ irreducible highest-weight decomposition.
 | `Moments.lean` | `balanced_projection` identifies the existing compact Haar invariant projection with this Gram projection; `balanced_haar_weingarten` evaluates the balanced integral |
 | `WeingartenFunction.lean` | `weingartenMatrix_eq_inverse` for `k ≤ N`, `weingartenMatrix_eq_function`, `weingarten_conj` (class function), and `balanced_haar_weingarten_function` (scalar permutation-sum formula) |
 
-The construction reuses Core's existing `MatrixApprox.piKronecker` and
-`TPower.tmat` (including the multiplication, identity, adjoint, scalar and
-diagonal laws), Mathlib's ordinary matrix algebra, permutation matrices,
+The construction reuses Core's existing `MatrixApprox.piKronecker`,
+the neutral `LinearAlgebra.TensorPower.tmat` (entry, identity and scalar laws),
+and the additional multiplication, adjoint and diagonal laws, Mathlib's ordinary matrix algebra, permutation matrices,
 same-cycle relation, Hermitian spectral calculus and Euclidean representation
 machinery, and Core's existing compact-group tensor/conjugate representation
 operations and `matrixRep_starProjection`. No alternative gauge-group or Haar definition is introduced. The

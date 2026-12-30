@@ -10,7 +10,7 @@ import Mathlib.Algebra.GroupWithZero.Action.End
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
-import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteInflation
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousTransgression
 
 /-!
 # Finite-layer control theorem for `p`-primary elliptic Selmer groups
@@ -65,7 +65,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 
-open Filter CategoryTheory groupCohomology
+open Filter _root_.CategoryTheory groupCohomology
 open scoped Classical Topology WeierstrassCurve.Affine
 open WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory
@@ -108,238 +108,60 @@ private theorem injective_nativeRestriction_of_subsingleton (A : Rep ℤ G)
   rw [Subsingleton.elim z 0, map_zero] at hz
   exact sub_eq_zero.mp hz.symm
 
-/-- Transgression 2-cocycle injection from
-`nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range`
-into `(G ⧸ N) × (G ⧸ N) → A.quotientToInvariants N`. -/
-private theorem exists_injective_transgression (A : Rep ℤ G)
+/-- The native five-term sequence embeds the restriction cokernel into
+degree-two quotient cohomology. Choosing its existing continuous cocycle
+representatives gives the cochain injection used in finite-layer control. -/
+private theorem exists_injective_transgression [CompactSpace G] [T2Space G]
+    [ZeroDimensionalSpace G] (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (N : Subgroup G) [N.Normal] (hN : IsOpen (N : Set G)) :
     ∃ Φ : (nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range) →
         ((G ⧸ N) × (G ⧸ N) → A.quotientToInvariants N),
       Function.Injective Φ := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  have : DiscreteTopology (G ⧸ N) := QuotientGroup.discreteTopology_iff.mpr hN
-  let sec : G ⧸ N → G := Cohomology.MixedGauge.sectionRep N
-  have hsec_one : sec 1 = 1 := Cohomology.MixedGauge.sectionRep_one N
-  have hsec_mk (q : G ⧸ N) : QuotientGroup.mk (s := N) (sec q) = q :=
-    Cohomology.MixedGauge.quotientMap_sectionRep N q
-  let npart : G → N := Cohomology.MixedGauge.componentN N
-  have hnpart_mul (g : G) : (npart g).val * sec (QuotientGroup.mk (s := N) g) = g :=
-    Cohomology.MixedGauge.componentN_mul_sectionRep N g
-  have hnpart_of_mem (n : N) : npart n.val = n := by
-    have h1 := Cohomology.MixedGauge.componentN_mul_N N n (Cohomology.MixedGauge.sectionRep N 1)
-    rw [Cohomology.MixedGauge.componentN_sectionRep, mul_one,
-      Cohomology.MixedGauge.sectionRep_one, mul_one] at h1
-    exact h1
-  have hmk_lc : IsLocallyConstant (fun g : G => QuotientGroup.mk (s := N) g) := by
-    rw [IsLocallyConstant.iff_continuous]
-    exact QuotientGroup.continuous_mk
-  have hnpart_cont : Continuous npart :=
-    Continuous.subtype_mk
-      (continuous_id.mul
-        (((continuous_of_discreteTopology (f := sec)).comp QuotientGroup.continuous_mk).inv)) _
-  let rep (ξ : nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range) :
-      nativeRestrictionInvariants A N := Quotient.out ξ
-  have hz_ex (ξ : nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range) :
-      ∃ z : cocycles₁ (Rep.res N.subtype A), IsLocallyConstant (z : N → A) ∧
-        H1π (Rep.res N.subtype A) z =
-          (discreteH1Comparison (Rep.res N.subtype A) hAN (rep ξ).val).val :=
-    (mem_continuousClasses_iff _ _).mp
-      (discreteH1Comparison (Rep.res N.subtype A) hAN (rep ξ).val).prop
-  let z_of (ξ) : cocycles₁ (Rep.res N.subtype A) := Classical.choose (hz_ex ξ)
-  have hz_lc (ξ) : IsLocallyConstant (z_of ξ : N → A) := (Classical.choose_spec (hz_ex ξ)).1
-  have hz_cls (ξ) : H1π (Rep.res N.subtype A) (z_of ξ) =
-      (discreteH1Comparison (Rep.res N.subtype A) hAN (rep ξ).val).val :=
-    (Classical.choose_spec (hz_ex ξ)).2
-  have hb_ex (ξ) (q : G ⧸ N) :
-      ∃ b : A, ∀ n : N,
-        A.ρ (sec q) ((z_of ξ) (conjGroupHom N (sec q) n)) - (z_of ξ) n =
-          A.ρ n.val b - b := by
-    have hfix : nativeConjMap A N (sec q) (rep ξ).val = (rep ξ).val := (rep ξ).prop (sec q)
-    have hm : discreteH1Comparison _ hAN (nativeConjMap A N (sec q) (rep ξ).val) =
-        mapContinuous (conjGroupHom N (sec q) : N →* N)
-          (conjGroupHom N (sec q)).continuous_toFun (conjCoeffHom A N (sec q))
-          (discreteH1Comparison _ hAN (rep ξ).val) :=
-      discreteH1Comparison_map (conjGroupHom N (sec q)) (conjCoeffHom A N (sec q))
-        hAN hAN (rep ξ).val
-    have heq : (groupCohomology.map (conjGroupHom N (sec q) : N →* N)
-        (conjCoeffHom A N (sec q)) 1)
-        ((discreteH1Comparison (Rep.res N.subtype A) hAN (rep ξ).val).val) =
-      (discreteH1Comparison (Rep.res N.subtype A) hAN (rep ξ).val).val := by
-      have hm' := congrArg Subtype.val hm
-      rw [hfix] at hm'
-      exact hm'.symm
-    rw [← hz_cls ξ, H1π_comp_map_apply, H1π_eq_iff] at heq
-    obtain ⟨b, hb⟩ := heq
-    exact ⟨b, fun n => (congrFun hb n).symm⟩
-  let b_of (ξ) (q : G ⧸ N) : A :=
-    if q = 1 then 0 else Classical.choose (hb_ex ξ q)
-  have hb_one (ξ) : b_of ξ 1 = 0 := by simp [b_of]
-  have hb_spec (ξ) (q : G ⧸ N) (n : N) :
-      A.ρ (sec q) ((z_of ξ) (conjGroupHom N (sec q) n)) - (z_of ξ) n =
-        A.ρ n.val (b_of ξ q) - b_of ξ q := by
-    dsimp [b_of]
-    split_ifs with hq
-    · subst hq
-      rw [hsec_one, map_one, Module.End.one_apply, map_zero, sub_zero, conjGroupHom_one, sub_self]
-    · exact Classical.choose_spec (hb_ex ξ q) n
-  let Z_of (ξ) (g : G) : A :=
-    A.ρ (npart g).val (b_of ξ (QuotientGroup.mk (s := N) g)) + (z_of ξ) (npart g)
-  have hZ_on_N (ξ) (n : N) : Z_of ξ n.val = (z_of ξ) n := by
-    dsimp [Z_of]
-    have hmk : QuotientGroup.mk (s := N) n.val = 1 := (QuotientGroup.eq_one_iff n.val).mpr n.prop
-    rw [hmk, hb_one ξ, map_zero, zero_add, hnpart_of_mem n]
-  have hZ_lc (ξ) : IsLocallyConstant (Z_of ξ) := by
-    rw [IsLocallyConstant.iff_eventually_eq]
-    intro g₀
-    let q₀ : G ⧸ N := QuotientGroup.mk (s := N) g₀
-    have hq_ev : ∀ᶠ g : G in 𝓝 g₀, QuotientGroup.mk (s := N) g = q₀ :=
-      hmk_lc.eventually_eq g₀
-    have hb_ev : ∀ᶠ g : G in 𝓝 g₀, A.ρ (npart g).val (b_of ξ q₀) =
-        A.ρ (npart g₀).val (b_of ξ q₀) :=
-      ((hA (b_of ξ q₀)).comp_continuous
-        (continuous_subtype_val.comp hnpart_cont)).eventually_eq g₀
-    have hz_ev : ∀ᶠ g : G in 𝓝 g₀, (z_of ξ) (npart g) = (z_of ξ) (npart g₀) :=
-      ((hz_lc ξ).comp_continuous hnpart_cont).eventually_eq g₀
-    filter_upwards [hq_ev, hb_ev, hz_ev] with g hq hb hz
-    dsimp [Z_of]
-    rw [hq, hb, hz]
-  let : DistribMulAction G A := DistribMulAction.compHom A A.ρ
-  let c_of (ξ) : G × G → A := Cohomology.CochainDescent.delta (- Z_of ξ)
-  have hc_of (ξ) : IsCocycle₂ (c_of ξ) :=
-    Cohomology.CochainDescent.delta_isCocycle (G := G) (A := A) (- Z_of ξ)
-  have hL (ξ) (n : N) (g : G) : c_of ξ (n.val, g) = 0 := by
-    have hZ_ng : Z_of ξ (n.val * g) = A.ρ n.val (Z_of ξ g) + Z_of ξ n.val := by
-      change A.ρ (npart (n.val * g)).val (b_of ξ (QuotientGroup.mk (s := N) (n.val * g))) +
-          (z_of ξ) (npart (n.val * g)) =
-        A.ρ n.val (A.ρ (npart g).val (b_of ξ (QuotientGroup.mk (s := N) g)) +
-          (z_of ξ) (npart g)) + Z_of ξ n.val
-      have hmk_ng : QuotientGroup.mk (s := N) (n.val * g) = QuotientGroup.mk (s := N) g :=
-        Cohomology.MixedGauge.quotientMap_mul_N N n g
-      have hnp_ng : npart (n.val * g) = n * npart g :=
-        Cohomology.MixedGauge.componentN_mul_N N n g
-      rw [hmk_ng, hnp_ng, hZ_on_N ξ n,
-        (mem_cocycles₁_iff (z_of ξ)).mp (z_of ξ).prop n (npart g)]
-      have hρc : (Rep.res N.subtype A).ρ n ((z_of ξ) (npart g)) =
-          A.ρ n.val ((z_of ξ) (npart g)) := rfl
-      have hmul_val : A.ρ (n * npart g).val = A.ρ n.val * A.ρ (npart g).val :=
-        A.ρ.map_mul n.val (npart g).val
-      rw [hρc, hmul_val, Module.End.mul_apply, map_add]
-      abel
-    change A.ρ n.val (- Z_of ξ g) - (- Z_of ξ (n.val * g)) + (- Z_of ξ n.val) = 0
-    rw [map_neg, hZ_ng]
-    abel
-  have hR_sec (ξ) (q : G ⧸ N) (n : N) : c_of ξ (sec q, n.val) = 0 := by
-    let s := sec q
-    let n' : N := ⟨s * n.val * s⁻¹, by
-      simpa using Subgroup.Normal.conj_mem' ‹_› n.val n.prop s⁻¹⟩
-    have hsn : s * n.val = n'.val * s := by dsimp [n']; group
-    have hconj : conjGroupHom N s n' = n := by
-      ext
-      rw [conjGroupHom_coe]
-      dsimp [n']
-      group
-    have hZ_s : Z_of ξ s = b_of ξ q := by
-      change A.ρ (npart (sec q)).val (b_of ξ (QuotientGroup.mk (s := N) (sec q))) +
-          (z_of ξ) (npart (sec q)) = b_of ξ q
-      have hnp_s : npart (sec q) = 1 := Cohomology.MixedGauge.componentN_sectionRep N q
-      rw [hnp_s, hsec_mk q, cocycles₁_map_one, add_zero]
-      change A.ρ (1 : G) (b_of ξ q) = b_of ξ q
-      rw [map_one, Module.End.one_apply]
-    have hZ_sn : Z_of ξ (s * n.val) = A.ρ n'.val (b_of ξ q) + (z_of ξ) n' := by
-      rw [hsn]
-      change A.ρ (npart (n'.val * sec q)).val
-          (b_of ξ (QuotientGroup.mk (s := N) (n'.val * sec q))) +
-          (z_of ξ) (npart (n'.val * sec q)) = _
-      have hmk_ns : QuotientGroup.mk (s := N) (n'.val * sec q) = q :=
-        (Cohomology.MixedGauge.quotientMap_mul_N N n' (sec q)).trans (hsec_mk q)
-      have hnp_ns : npart (n'.val * sec q) = n' := by
-        rw [show npart (n'.val * sec q) = n' * npart (sec q) from
-          Cohomology.MixedGauge.componentN_mul_N N n' (sec q),
-          show npart (sec q) = 1 from Cohomology.MixedGauge.componentN_sectionRep N q, mul_one]
-      rw [hmk_ns, hnp_ns]
-    have hb' := hb_spec ξ q n'
-    rw [hconj] at hb'
-    change A.ρ s (- Z_of ξ n.val) - (- Z_of ξ (s * n.val)) + (- Z_of ξ s) = 0
-    rw [map_neg, hZ_on_N ξ n, hZ_sn, hZ_s]
-    calc - A.ρ s ((z_of ξ) n) - (- (A.ρ n'.val (b_of ξ q) + (z_of ξ) n')) + (- b_of ξ q)
-        = (A.ρ n'.val (b_of ξ q) - b_of ξ q) - (A.ρ s ((z_of ξ) n) - (z_of ξ) n') := by abel
-      _ = 0 := sub_eq_zero.mpr hb'.symm
-  have hR (ξ) (g : G) (n : N) : c_of ξ (g, n.val) = 0 := by
-    let q := QuotientGroup.mk (s := N) g
-    let t := npart g
-    have hh := hc_of ξ t.val (sec q) n.val
-    rw [hL ξ t (sec q), hL ξ t (sec q * n.val), hR_sec ξ q n,
-      add_zero, smul_zero, add_zero, hnpart_mul g] at hh
-    exact hh
-  have hdesc (ξ) :=
-    Cohomology.QuotientDescent.mixed_zero_quotient_factor N (c_of ξ) (hc_of ξ) (hL ξ) (hR ξ)
-  let d_of (ξ) : (G ⧸ N) × (G ⧸ N) → A := (hdesc ξ).choose
-  have hd_fact (ξ) : ∀ g h : G,
-      d_of ξ (Cohomology.MixedGauge.quotientMap N g, Cohomology.MixedGauge.quotientMap N h) =
-        c_of ξ (g, h) :=
-    (hdesc ξ).choose_spec.1
-  have hd_fix (ξ) : ∀ (n : N) (x y : G ⧸ N), A.ρ n.val (d_of ξ (x, y)) = d_of ξ (x, y) :=
-    (hdesc ξ).choose_spec.2.1
-  let Φ (ξ : nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range)
-      (qq : (G ⧸ N) × (G ⧸ N)) : A.quotientToInvariants N :=
-    ⟨d_of ξ qq, fun n => hd_fix ξ n qq.1 qq.2⟩
-  refine ⟨Φ, fun ξ₁ ξ₂ hΦ => ?_⟩
-  let W : G → A := fun g => Z_of ξ₁ g - Z_of ξ₂ g
-  have hW_coc : W ∈ cocycles₁ A := by
-    rw [mem_cocycles₁_iff]
-    intro g₁ g₂
-    have hC_eq : c_of ξ₁ (g₁, g₂) = c_of ξ₂ (g₁, g₂) := by
-      rw [← hd_fact ξ₁ g₁ g₂, ← hd_fact ξ₂ g₁ g₂]
-      exact congrArg Subtype.val (congrFun hΦ
-        (Cohomology.MixedGauge.quotientMap N g₁, Cohomology.MixedGauge.quotientMap N g₂))
-    change A.ρ g₁ (- Z_of ξ₁ g₂) - (- Z_of ξ₁ (g₁ * g₂)) + (- Z_of ξ₁ g₁) =
-      A.ρ g₁ (- Z_of ξ₂ g₂) - (- Z_of ξ₂ (g₁ * g₂)) + (- Z_of ξ₂ g₁) at hC_eq
-    rw [map_neg, map_neg] at hC_eq
-    dsimp [W]
-    rw [map_sub]
-    apply sub_eq_zero.mp
-    calc (Z_of ξ₁ (g₁ * g₂) - Z_of ξ₂ (g₁ * g₂)) -
-          (A.ρ g₁ (Z_of ξ₁ g₂) - A.ρ g₁ (Z_of ξ₂ g₂) + (Z_of ξ₁ g₁ - Z_of ξ₂ g₁))
-        = (- A.ρ g₁ (Z_of ξ₁ g₂) - (- Z_of ξ₁ (g₁ * g₂)) + (- Z_of ξ₁ g₁)) -
-          (- A.ρ g₁ (Z_of ξ₂ g₂) - (- Z_of ξ₂ (g₁ * g₂)) + (- Z_of ξ₂ g₁)) := by abel
-      _ = 0 := sub_eq_zero.mpr hC_eq
-  have hW_lc : IsLocallyConstant W := (hZ_lc ξ₁).sub (hZ_lc ξ₂)
-  let cW : continuousClasses A := ⟨H1π A ⟨W, hW_coc⟩, ⟨W, hW_coc⟩, hW_lc, rfl⟩
-  let y : nativeH1 A := (discreteH1Comparison A hA).symm cW
-  have hy_res : nativeRestriction A N y = (rep ξ₁).val - (rep ξ₂).val := by
-    apply (discreteH1Comparison (Rep.res N.subtype A) hAN).injective
-    apply Subtype.ext
-    have hres : discreteH1Comparison _ hAN (nativeRestriction A N y) =
-        mapContinuous N.subtype continuous_subtype_val (𝟙 (Rep.res N.subtype A))
-          (discreteH1Comparison A hA y) :=
-      discreteH1Comparison_map ⟨N.subtype, continuous_subtype_val⟩
-        (𝟙 (Rep.res N.subtype A)) hA hAN y
-    rw [congrArg Subtype.val hres]
-    change (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A)) 1)
-        ((discreteH1Comparison A hA y).val) =
-      (discreteH1Comparison (Rep.res N.subtype A) hAN ((rep ξ₁).val - (rep ξ₂).val)).val
-    have hy_val : (discreteH1Comparison A hA y).val = H1π A ⟨W, hW_coc⟩ := by
-      dsimp [y]
-      rw [LinearEquiv.apply_symm_apply]
-    rw [hy_val, H1π_comp_map_apply, map_sub, Submodule.coe_sub, ← hz_cls ξ₁, ← hz_cls ξ₂,
-      ← map_sub]
+  letI : IsClosed (N : Set G) := N.isClosed_of_isOpen hN
+  let C := nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range
+  let rep (ξ : C) : nativeRestrictionInvariants A N := Quotient.out ξ
+  let t := Cohomology.nativeTransgression A N hA
+  have hex : Function.Exact (nativeRestrictionToInvariants A hA N) t :=
+    (Cohomology.native_five_term_exact N A hA).2.2.1
+  have ht (ξ η : C) (h : t (rep ξ) = t (rep η)) : ξ = η := by
+    have hz : t (rep ξ - rep η) = 0 := by rw [map_sub, h, sub_self]
+    have hmem : rep ξ - rep η ∈ (nativeRestrictionToInvariants A hA N).range :=
+      (hex _).mp hz
+    have hmk := QuotientAddGroup.eq_iff_sub_mem.mpr hmem
+    exact (Quotient.out_eq ξ).symm.trans (hmk.trans (Quotient.out_eq η))
+  let Q := G ⧸ N
+  let B := A.quotientToInvariants N
+  let hB : ∀ x : B, IsLocallyConstant (fun q : Q => B.ρ q x) :=
+    quotient_orbit_locallyConstant A N hA
+  have hrep (ξ : C) :=
+    Cohomology.ContinuousRepresentability.nativeTwoClass_surjective
+      (discreteTopRep B) hB (t (rep ξ))
+  let r (ξ : C) : Q → Q → B := Classical.choose (hrep ξ)
+  let hr (ξ : C) : IsLocallyConstant (fun p : Q × Q => r ξ p.1 p.2) :=
+    Classical.choose (Classical.choose_spec (hrep ξ))
+  let hc (ξ : C) : ∀ g h k : Q,
+      B.ρ g (r ξ h k) - r ξ (g*h) k + r ξ g (h*k) - r ξ g h = 0 :=
+    Classical.choose (Classical.choose_spec (Classical.choose_spec (hrep ξ)))
+  have hclass (ξ : C) :
+      Cohomology.ContinuousCocycles.nativeTwoClass (discreteTopRep B)
+        (r ξ) (hr ξ) hB (hc ξ) = t (rep ξ) :=
+    Classical.choose_spec (Classical.choose_spec (Classical.choose_spec (hrep ξ)))
+  have sameClass (ξ η : C) (h : r ξ = r η) :
+      Cohomology.ContinuousCocycles.nativeTwoClass (discreteTopRep B)
+        (r ξ) (hr ξ) hB (hc ξ) =
+      Cohomology.ContinuousCocycles.nativeTwoClass (discreteTopRep B)
+        (r η) (hr η) hB (hc η) := by
     congr 1
-    ext n
-    change Z_of ξ₁ n.val - Z_of ξ₂ n.val = (z_of ξ₁) n - (z_of ξ₂) n
-    rw [hZ_on_N ξ₁ n, hZ_on_N ξ₂ n]
-  have hmem : rep ξ₁ - rep ξ₂ ∈ (nativeRestrictionToInvariants A hA N).range :=
-    ⟨y, Subtype.ext hy_res⟩
-  have hmk_eq : QuotientAddGroup.mk (s := (nativeRestrictionToInvariants A hA N).range) (rep ξ₁) =
-      QuotientAddGroup.mk (rep ξ₂) :=
-    QuotientAddGroup.eq_iff_sub_mem.mpr hmem
-  have hout₁ : QuotientAddGroup.mk (s := (nativeRestrictionToInvariants A hA N).range) (rep ξ₁) =
-      ξ₁ := Quotient.out_eq ξ₁
-  have hout₂ : QuotientAddGroup.mk (s := (nativeRestrictionToInvariants A hA N).range) (rep ξ₂) =
-      ξ₂ := Quotient.out_eq ξ₂
-  exact hout₁.symm.trans (hmk_eq.trans hout₂)
+  refine ⟨fun ξ p => r ξ p.1 p.2, fun ξ η h => ht ξ η ?_⟩
+  have he : r ξ = r η := by
+    funext g k
+    exact congrFun h (g,k)
+  rw [← hclass ξ, ← hclass η]
+  exact sameClass ξ η he
 
-private theorem finite_coker_nativeRestrictionToInvariants [CompactSpace G] (A : Rep ℤ G)
+private theorem finite_coker_nativeRestrictionToInvariants [CompactSpace G] [T2Space G]
+    [ZeroDimensionalSpace G] (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (N : Subgroup G) [N.Normal] (hN : IsOpen (N : Set G))
     [Finite (A.quotientToInvariants N)] :
@@ -348,7 +170,8 @@ private theorem finite_coker_nativeRestrictionToInvariants [CompactSpace G] (A :
   obtain ⟨Φ, hΦ⟩ := exists_injective_transgression A hA N hN
   exact Finite.of_injective Φ hΦ
 
-private theorem surjective_nativeRestrictionToInvariants_of_subsingleton (A : Rep ℤ G)
+private theorem surjective_nativeRestrictionToInvariants_of_subsingleton [CompactSpace G]
+    [T2Space G] [ZeroDimensionalSpace G] (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (N : Subgroup G) [N.Normal] (hN : IsOpen (N : Set G))
     [Subsingleton (A.quotientToInvariants N)] :

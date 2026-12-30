@@ -14,12 +14,12 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 lemma frameTensor_mul5 {n : ℕ} (A B : Matrix (Fin 5) (Fin 5) ℝ)
     (T : Fin 5→(Fin n→Fin 5)→ℝ) :
     frameTensor (A*B) T=frameTensor B (frameTensor A T) := by
-  unfold frameTensor
+  unfold frameTensor mixedPull
   rw [Matrix.mul_inv_rev,vectorPush_matrix_mul,lowerPull_matrix_mul,
     vectorPush_lowerPull_comm A⁻¹ B]
 
@@ -91,7 +91,7 @@ def nativeTensorRotation5 {n : ℕ} (a b : ℝ) (T : Fin 5→(Fin n→Fin 5)→�
 
 lemma nativeTensorRotation_frame5 {n : ℕ} (a b : ℝ) (T : Fin 5→(Fin n→Fin 5)→ℝ) :
     nativeTensorRotation5 a b T=frameTensor ((rotT2Matrix5 a b)⁻¹) T := by
-  unfold nativeTensorRotation5 frameTensor
+  unfold nativeTensorRotation5 frameTensor mixedPull
   rw [rotT2Matrix5_inverse5,rotT2Matrix5_inverse5,neg_neg,neg_neg]
 
 lemma nativeStationaryBoostedTensor_translate5 {n : ℕ}

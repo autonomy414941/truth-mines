@@ -13,7 +13,7 @@ blocks, with the identity always permitted.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.Results.BoundedCycleReset
 

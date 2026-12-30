@@ -63,7 +63,7 @@ Detailed catalog and public entry-point map for `TruthMines/Core/NumberTheory/`.
 
 ## Public Entry-Point Map for Large Adapted Upstream Libraries (Apache-2.0)
 
-The nine subtrees below adapt upstream Lean number-theory libraries (see [../NOTICE](../NOTICE) for full attributions, revisions, and license boundaries; `Arith/` also contains a small number of MIT extension modules). Rather than scanning internal proof files, import directly from these public entry points:
+The nine subtrees below adapt upstream Lean number-theory libraries (see [../NOTICE](../NOTICE) for full attributions, revisions, and license boundaries; `Arith/` also contains MIT extension modules, and `Transcendence/ExponentialApproximation.lean` is MIT). Rather than scanning internal proof files, import directly from these public entry points:
 
 | Subtree | Primary Importable Entry Points & Headline Results |
 | --- | --- |

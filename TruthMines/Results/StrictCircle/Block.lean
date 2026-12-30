@@ -14,7 +14,7 @@ neighbors inject into a product of three-letter input neighborhoods. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum Real
+open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum Real
 namespace TruthMines.Results.StrictCircle
 
 variable {n : ℕ} {I : Type}

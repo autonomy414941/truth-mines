@@ -169,7 +169,7 @@ theorem iterated_sunflower_bound (hD : 4 ≤ D) (h3 : IsThreeUniform F)
   rw [← Nat.mul_assoc, Nat.mul_comm F.card]
   exact hc.trans (Nat.mul_le_mul_right _ hcard)
 
-open TruthMines.Core.ChvatalHanson
+open TruthMines.Core.Combinatorics.ChvatalHanson
 
 private lemma degree_bounds (hD : 4 ≤ D) :
     D * D ≤ sunflowerH D ∧ sunflowerH D ≤ D * D + D ∧

@@ -22,7 +22,7 @@ the formal power series identity in `raw_tail`.
 
 namespace TruthMines.Results.FrobergIntegralFlags
 
-open TruthMines.Core.ArtinianMinorEngine MvPolynomial
+open TruthMines.Core.Algebra.ArtinianMinorEngine MvPolynomial
 
 local notation "U" => frobergUntruncatedCoeff
 local notation "P" => frobergPredictedHilbert

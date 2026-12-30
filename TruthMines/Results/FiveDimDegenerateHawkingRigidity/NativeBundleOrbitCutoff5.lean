@@ -10,7 +10,7 @@ open scoped ContDiff Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive UnadaptedReslicing
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive UnadaptedReslicing
 
 /-- Actual cutoff extension in any mixed tensor rank. A cutoff that
 vanishes near the singular hypersurface makes the localized stationary

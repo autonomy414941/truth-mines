@@ -50,7 +50,7 @@ set_option autoImplicit false
 namespace TruthMines.Results.SunflowerBounds
 
 open scoped BigOperators
-open TruthMines.Core.ChvatalHanson
+open TruthMines.Core.Combinatorics.ChvatalHanson
 
 /-! ## Section 1: Core Definitions and Three-Obstruction Characterization -/
 

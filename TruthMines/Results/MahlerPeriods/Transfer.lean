@@ -20,6 +20,10 @@ does not increase the height or the required precision.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods
 
 open Module Core.NumberTheory.Transcendence
@@ -72,7 +76,7 @@ private theorem lower_steps (hsub : ProductBound E) (hstep : RankStep F E C y)
 
 omit [Fintype I] in
 private theorem transfer (hsub : ProductBound E) (hstep : RankStep F E C y)
-    (hx : ∀ i, Controlled (x i))
+    (hx : ∀ i, LinearHeight (x i))
     (hA : 0 ≤ A)
     (ha : ∀ W, ∃ R : ResidueFamily A, ∀ i, Acts F x R W d 1 (fun _ => y i)) : False := by
   classical
@@ -112,13 +116,13 @@ private theorem transfer (hsub : ProductBound E) (hstep : RankStep F E C y)
     4 * C * Fintype.card (Box ι L) * boxRank R x D r by ring] at hle
   exact (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self _) hp).not_ge hle
 
-theorem digit_actions (hx : ∀ i, Controlled (x i))
+theorem digit_actions (hx : ∀ i, LinearHeight (x i))
     (ha : ∀ i, ShiftApprox F B x d (y i)) :
-    ∃ (ι' : Type) (_ : Fintype ι') (z : ι' → ℕ → ℚ), (∀ i, Controlled (z i)) ∧
+    ∃ (ι' : Type) (_ : Fintype ι') (z : ι' → ℕ → ℚ), (∀ i, LinearHeight (z i)) ∧
       ∀ W, ∃ R : ResidueFamily (∑ b ∈ B, b.cost), ∀ i, Acts F z R W d 1 (fun _ => y i) := by
   classical
   let z : ι ⊕ B → ℕ → ℚ := Sum.elim x (fun b => b.val.clock)
-  have hz : ∀ i, Controlled (z i) := by
+  have hz : ∀ i, LinearHeight (z i) := by
     rintro (i | b)
     · exact hx i
     · exact b.val.controlled
@@ -148,7 +152,7 @@ private theorem finite_span {R L V : Type} [Field R] [Field L] [AddCommGroup V]
 /-- Linear independence over the algebraic numbers persists over the
 field of iterated curve periods for simultaneous approximations of bounded
 filtered degree with arbitrary shifts in finitely many bases. -/
-theorem independent_of_approximates (hx : ∀ i, Controlled (x i))
+theorem independent_of_approximates (hx : ∀ i, LinearHeight (x i))
     (ha : ∀ i, ShiftApprox qbar B x d (y i)) (hy : LinearIndependent qbar y) :
     LinearIndependent Curves.periodField y := by
   refine Fintype.linearIndependent_iff.mpr fun c he => ?_
@@ -163,7 +167,7 @@ theorem independent_of_approximates (hx : ∀ i, Controlled (x i))
   exact ⟨finite_span V, by simpa only [one_mul] using rank_increment hy hc he U V h⟩
 
 theorem independent_of_actions [Module.Finite ℚ F]
-    [CharZero E] (hsub : ProductBound E) (hx : ∀ i, Controlled (x i))
+    [CharZero E] (hsub : ProductBound E) (hx : ∀ i, LinearHeight (x i))
     (hA : 0 ≤ A) (ha : ∀ W, ∃ R : ResidueFamily A, ∀ i, Acts F x R W d 1 (fun _ => y i))
     (hy : LinearIndependent qbar y) : LinearIndependent E y := by
   refine Fintype.linearIndependent_iff.mpr fun c he => ?_
@@ -185,7 +189,7 @@ theorem independent_of_actions [Module.Finite ℚ F]
 works for every Archimedean product bound, including fields that omit
 algebraic numbers. -/
 theorem independent_of_finite_approximates [Module.Finite ℚ F]
-    [CharZero E] (hsub : ProductBound E) (hx : ∀ i, Controlled (x i))
+    [CharZero E] (hsub : ProductBound E) (hx : ∀ i, LinearHeight (x i))
     (ha : ∀ i, ShiftApprox F B x d (y i)) (hy : LinearIndependent qbar y) :
     LinearIndependent E y := by
   obtain ⟨ι', fi, z, hz, hm⟩ := digit_actions hx ha

@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFive.FiveRunners
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ exceptional non-product plane `(Y, 6Y, X - 2Y, X - Y, X, X + Y, 2X - Y)` of Yi, 
 namespace TruthMines.LonelyRunnerCodimensionFive
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open TruthMines.LonelyRunnerCodimensionFour
 

@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.OrbitReset.Grouping
 public import TruthMines.Results.OrbitReset.Means
-public import TruthMines.Results.SubcubicSynchronization.Means
 
 /-!
 # Approximating an additive cost by short permutation words
@@ -14,7 +13,7 @@ and desired time saving enter the cutoff.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
 namespace TruthMines.Results.OrbitReset
 

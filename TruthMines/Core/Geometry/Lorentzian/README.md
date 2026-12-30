@@ -2,6 +2,8 @@
 
 [Basic.lean](Basic.lean) defines smooth nondegenerate metrics, including index-one Lorentzian metrics, on Mathlib's tangent bundle. It is also the starting point for the existing Bel–Robinson files.
 
+[ContinuousMetric.lean](ContinuousMetric.lean) is the corresponding continuous index-one metric and proper open isometric extension on the actual tangent bundle. [ContinuousMetricPointwise.lean](ContinuousMetricPointwise.lean) reuses the existing causal-cone and signed-observer-frame theorems on the constant tangent form at a point; it does not assume the extension metric is smooth. [ContinuousMetricChart.lean](ContinuousMetricChart.lean) proves continuity of genuine chart entries and constructs the maximal-atlas pullback chart of the proper extension, with the actual differential of the embedding transporting coordinate fields. The four-dimensional StrongCosmicCensorship and AsymptoticallyKasnerInextendibility packages use these same definitions and proofs.
+
 ## Intrinsic connections and chart components
 
 * [LeviCivitaChart.lean](LeviCivitaChart.lean) defines compatibility via the derivative of the metric pairing. It proves the Koszul identity and uniqueness of a compatible torsion-free Mathlib connection on differentiable fields. The local pairing test also compares two candidate values without requiring globally defined connections.
@@ -15,6 +17,8 @@
 
 * [CoordinateCalculus.lean](CoordinateCalculus.lean), [CoordinateCurvature.lean](CoordinateCurvature.lean), and [CoordinatePullback.lean](CoordinatePullback.lean) provide the finite-coordinate metric connection, curvature, and connection transformation law.
 * [CoordinateCurvaturePullback.lean](CoordinateCurvaturePullback.lean) extends the shared [coordinate Levi-Civita pullback law](CoordinatePullback.lean) with the finite-coordinate Riemann intertwining identity, Ricci pullback and smoothness, and dense-chart transfer of Ricci-flatness for arbitrary finite coordinate frames and nondegenerate metrics. Both five-dimensional Hawking-rigidity results call this same MIT proof directly; the result-specific coordinate definitions and witnesses stay in their packages.
+
+* [CoordinateMixedTensorPullback.lean](CoordinateMixedTensorPullback.lean) shares the genuine coordinate Jacobian intertwining of a mixed tensor with one upper index and arbitrarily many finite lower slots, and its full covariant derivative. The inverse form is derived using the nonsingular Jacobian implied by the metric pullback. The 5D degenerate Hawking rigidity and the 4D rotating degenerate Hawking rigidity packages use the same proof, with the latter's original native covariant derivatives at ranks (1,0) through (1,4).
 
 ## Intrinsic curvature and the vacuum Ricci tensor
 

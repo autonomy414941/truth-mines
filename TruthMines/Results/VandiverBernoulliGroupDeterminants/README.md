@@ -34,14 +34,15 @@ advancing the Section 4 and Section 9 theory of:
      $p + 3 + 2 r(\mathcal{I}_{\text{unit}}) \le \lfloor (7p + 3)/4 \rfloor - s$
      (`full_tail_exponent_le_coupled_raabe`).
 
-3. **`AugmentationMatchedTransfer.lean`** — *Universal Augmentation-Matched Block-Circulant
-   Transfer*:
+3. **`AugmentationMatchedTransfer.lean`** — *Higher-rank full tails from the shared Core transfer*:
    - For any finite additive group $G$, any odd prime $p$, and any $v_1 : G \to \mathbb{Z}$ with
      augmentation matched to the group order ($\sum_{g \in G} v_1(g) = |G|$), constructs the
      explicit block-circulant transfer vector `transferVec p v₁ k : G × ZMod p → ℤ` satisfying
      $$\Theta_{G \times C_p}(\mathrm{transferVec}\ p\ v_1\ k) = k \cdot p^2 \cdot \Theta_G(v_1)^p$$
-     for all $k \in \mathbb{Z}$ (`groupDet_transferVec_eq`) while preserving augmentation matching
-     $\sum_x \mathrm{transferVec}\ p\ v_1\ 1\ x = |G \times C_p|$ at $k = 1$ (`sum_transferVec_one`).
+     for all $k \in \mathbb{Z}$ (Core `det_circulant_transferVec_eq`) while preserving augmentation matching
+     $\sum_x \mathrm{transferVec}\ p\ v_1\ 1\ x = |G \times C_p|$ at $k = 1$ (`sum_transferVec_one`). Both are in
+     [Core/GroupTheory/AugmentationTransfer](../../Core/GroupTheory/AugmentationTransfer.lean),
+     using the native `Matrix.circulant` and the existing shared Fourier API.
    - Iterating from a rank-$2$ witness $\sum v_2 = p^2$, $\Theta_{C_p^2}(v_2) = p^{e_2}$ yields
      $$p^{p^{n-2} e_2 + 2 \frac{p^{n-2} - 1}{p - 1}} \mathbb{Z} \subseteq S(C_p^n)$$
      for every rank $n \ge 3$ (`higherRank_full_tail_from_rank2_witness`).

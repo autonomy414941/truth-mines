@@ -14,9 +14,11 @@ negligible distance of the first tile's end.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open MahlerPeriods Filter
+open Filter
 open scoped Classical
 
 variable {A : Type} {W : A → ℕ → List ℤ} {d : ℕ → ℤ} [Sampling]

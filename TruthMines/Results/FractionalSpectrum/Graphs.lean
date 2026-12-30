@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.LexicographicSpectrum.Contexts
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
@@ -16,13 +17,8 @@ Edges in all graphs stand for distinguishability.
 
 open scoped Classical
 open Finset TruthMines.Results.GraphSpectrum TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
-
-abbrev Site := Fin 5
-abbrev Near (a b : Site) : Prop := a + 1 = b ∨ b + 1 = a
-
-theorem near_ne : ∀ a b, Near a b → a ≠ b := by decide
-theorem no_triangle : ∀ a b c, Near a b → Near b c → Near c a → False := by decide
 
 def pentagon : Graph where
   V := Site

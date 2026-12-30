@@ -16,9 +16,11 @@ the shifts and the sizes of the gaps may depend on the precision.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.PadicDynamics
 
-open Core Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling] [Fintype A]

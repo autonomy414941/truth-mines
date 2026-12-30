@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Balanced
+public import TruthMines.Core.Automata.MassBalance.Mass
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -18,6 +18,8 @@ masses.
 @[expose] public section
 
 open Matrix Finset TruthMines.Core.Automata
+
+open TruthMines.Core.Automata.MassBalance
 
 namespace TruthMines.Results.SubcubicSynchronization
 

@@ -14,7 +14,7 @@ The chosen tests are pointwise nested across levels.
 
 open MeasureTheory Set
 
-namespace TruthMines.Core.NeymanPearson
+namespace TruthMines.Core.Probability.NeymanPearson
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -314,4 +314,4 @@ theorem ThresholdTest.power_eq_oracle {Q : Measure Ω} [IsProbabilityMeasure Q] 
   exact T.optimal (likelihood_integrable P Q) hφ.1 (fun x => (hφ.2.1 x).1)
     (fun x => (hφ.2.1 x).2) hφ.2.2
 
-end TruthMines.Core.NeymanPearson
+end TruthMines.Core.Probability.NeymanPearson

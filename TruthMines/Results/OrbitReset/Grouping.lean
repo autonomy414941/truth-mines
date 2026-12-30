@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Partition
+public import TruthMines.Core.Automata.PermutationWords.Placement.Partition
 
 /-!
 # Grouping labels without transitivity
@@ -13,7 +13,7 @@ otherwise the parts in it could have been merged.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
 namespace TruthMines.Results.OrbitReset
 

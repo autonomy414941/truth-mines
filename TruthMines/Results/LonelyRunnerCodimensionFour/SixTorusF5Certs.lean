@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.CodimensionFourCollapse
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -26,7 +30,7 @@ for any proper no-free-coordinate `2`-dimensional subtorus `U ⊆ (ℝ/ℤ)^6` s
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 
@@ -88,16 +92,14 @@ lemma fifth_le_distInt_of_isGoodZ5 (α : ℝ) (z : ZMod 5)
   have hw0 : 0 ≤ w := by dsimp [w]; linarith
   have hw1 : w < 1 := by dsimp [w]; linarith
   have hfl : ⌊w⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using hw0, by simpa using hw1⟩
-  unfold distInt; rw [Int.fract, hfl]
+  simp only [distInt_eq_fract]; rw [Int.fract, hfl]
   simp only [Int.cast_zero, sub_zero, le_min_iff]
   dsimp [w]; constructor <;> linarith
 
 lemma fifth_le_distInt_zmod5_div5_6 {z : ZMod 5} (hz : z ≠ 0) :
     (1 : ℝ) / 5 ≤ distInt ((z.val : ℝ) / 5) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   fin_cases z
   · exact False.elim (hz rfl)
   all_goals
@@ -881,7 +883,7 @@ lemma hasShiftScale3x2_of_two_z0 (R : Fin 3 → Fin 2 → ZMod 5)
     rw [hℓ0] at hd_zero
     have hzR : (m : ℝ) * 0 + (((0 * 1 : ℕ) : ℝ) / 5) = 0 := by push_cast; ring
     rw [hzR] at hd_zero
-    have hd00 : distInt 0 = 0 := by unfold distInt; simp
+    have hd00 : distInt 0 = 0 := by simp only [distInt_eq_fract]; simp
     rw [hd00] at hd_zero; linarith
   rcases exists_hit_two_good_6 (R 2 0) (R 2 1 * y1)
       (qMod5_6 ((m : ℝ) * γ₀)) (qMod5_6 ((m : ℝ) * β 2)) h20 with

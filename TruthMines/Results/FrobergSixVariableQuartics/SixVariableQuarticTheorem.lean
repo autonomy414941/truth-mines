@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.FrobergSixVariableQuartics
 
-open TruthMines.Core.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine
 
 open MvPolynomial Module
 

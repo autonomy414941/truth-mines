@@ -122,7 +122,7 @@ lemma koenig_regular_decomp :
         (∀ v, ∑ u, R u v = D) →
         ∃ e : Fin D → (γ ≃ δ),
           ∀ u v, (Finset.univ.filter (fun k : Fin D => e k u = v)).card = R u v :=
-  @TruthMines.Core.koenig_regular_decomp
+  @TruthMines.Core.LinearAlgebra.koenig_regular_decomp
 
 /-- **T1 (König Bipartite Matrix Edge-Colouring)**: any nonnegative integer matrix `M : α → β → ℕ`
 with all row sums `≤ D` and all column sums `≤ D` decomposes into `D` partial `0-1` matchings. -/

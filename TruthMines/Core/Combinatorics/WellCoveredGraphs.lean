@@ -32,7 +32,7 @@ Foundational graph-theoretic definitions and certificate lemmas shared across
 
 set_option autoImplicit false
 
-namespace TruthMines.WellCoveredGraphs
+namespace TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 section Regions
 
@@ -387,4 +387,4 @@ def HasWellCoveredPowers (H : SimpleGraph W) : Prop :=
 
 end Powers
 
-end TruthMines.WellCoveredGraphs
+end TruthMines.Core.Combinatorics.WellCoveredGraphs

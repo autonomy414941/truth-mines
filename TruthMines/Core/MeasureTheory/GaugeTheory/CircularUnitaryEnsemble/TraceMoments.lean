@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.WeingartenFunction
 public import TruthMines.Core.MeasureTheory.GaugeTheory.UnitaryHaar
 public import TruthMines.Core.LinearAlgebra.UnitarySpectrum
@@ -29,6 +30,7 @@ open scoped Matrix BigOperators Kronecker
 open Matrix Finset MeasureTheory
 open TruthMines.Core
 open TruthMines.Core.NumberTheory.Transcendence.TPower
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble
 
 open SUNSchurWeingarten

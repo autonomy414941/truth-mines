@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HybridDensity.Vertical
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.CharacterDisc
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
@@ -17,6 +18,9 @@ samples have different ordinates but the same primitive character.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly poly_band smoothIntegrand smooth_right)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (vertical_pole)
 
 open Complex MeasureTheory Filter Set Topology DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

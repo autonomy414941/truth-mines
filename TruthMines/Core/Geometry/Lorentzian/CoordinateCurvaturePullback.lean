@@ -2,6 +2,8 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -85,17 +87,11 @@ lemma smooth_jacobian_entry (e : ι → E) (π : ι → E →L[ℝ] ℝ)
   exact (((π k).contDiff.comp_contDiffOn hf).fderiv_of_isOpen hu (by simp)).clm_apply
     contDiffOn_const
 
-lemma partialAlong_comp [Fintype ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
-    (hframe : ∀ u, u = ∑ i, π i u • e i)
-    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
-    {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
-    {φ : E → ℝ} (hφ : ContDiffOn ℝ ∞ φ V)
-    {x : E} (hx : x ∈ U) (c : ι) :
+lemma partialAlong_comp_at [Fintype ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    (hframe : ∀ u, u = ∑ i, π i u • e i) {F : E → E} {φ : E → ℝ} {x : E}
+    (hF : DifferentiableAt ℝ F x) (hy : DifferentiableAt ℝ φ (F x)) (c : ι) :
     Coordinate.partialAlong e c (fun z => φ (F z)) x =
       ∑ m, Coordinate.jacobian e π F x m c * Coordinate.partialAlong e m φ (F x) := by
-  have hF : DifferentiableAt ℝ F x := (hf.contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
-  have hy : DifferentiableAt ℝ φ (F x) :=
-    (hφ.contDiffAt (hv.mem_nhds (hm hx))).differentiableAt (by simp)
   unfold Coordinate.partialAlong
   change fderiv ℝ (φ ∘ F) x (e c) = _
   rw [fderiv_comp x hy hF, ContinuousLinearMap.comp_apply, hframe (fderiv ℝ F x (e c)), map_sum]
@@ -105,22 +101,53 @@ lemma partialAlong_comp [Fintype ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ
   rw [map_smul, he]
   rfl
 
-/-- **Finite-Coordinate Riemann Tensor Pullback Identity**:
-under `g(z) = J(z)ᵀ G(F(z)) J(z)`, `J(x)` intertwines `Coordinate.riemann` of `g` and `G` without
-requiring an inverse map `F⁻¹`. -/
-theorem riemann_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+lemma partialAlong_comp [Fintype ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
     (hframe : ∀ u, u = ∑ i, π i u • e i)
     {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
     {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
-    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ ∞ (fun y => G y i j) V)
+    {φ : E → ℝ} (hφ : ContDiffOn ℝ ∞ φ V)
+    {x : E} (hx : x ∈ U) (c : ι) :
+    Coordinate.partialAlong e c (fun z => φ (F z)) x =
+      ∑ m, Coordinate.jacobian e π F x m c * Coordinate.partialAlong e m φ (F x) :=
+  partialAlong_comp_at e π hframe
+    ((hf.contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp))
+    ((hφ.contDiffAt (hv.mem_nhds (hm hx))).differentiableAt (by simp)) c
+
+private lemma jacobian_entry_c2_at (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    {F : E → E} {x : E} (hf : ContDiffAt ℝ 3 F x) (k b : ι) :
+    ContDiffAt ℝ 2 (fun z => Coordinate.jacobian e π F z k b) x := by
+  unfold Coordinate.jacobian Coordinate.partialAlong
+  exact (((π k).contDiff.contDiffAt.comp x hf).fderiv_right (m := 2) (by norm_num)).clm_apply
+    contDiffAt_const
+
+theorem christoffel_c1_at [Fintype ι] [DecidableEq ι] (e : ι → E)
+    {G : E → Matrix ι ι ℝ} {x : E}
+    (hG : ∀ a b, ContDiffAt ℝ 2 (fun y => G y a b) x) (hn : (G x).det ≠ 0)
+    (a i j : ι) :
+    ContDiffAt ℝ 1 (fun z => Coordinate.christoffel (Coordinate.partialAlong e) G z a i j) x := by
+  have hp (k r s : ι) : ContDiffAt ℝ 1 (Coordinate.partialAlong e k (fun y => G y r s)) x :=
+    ((hG r s).fderiv_right (m := 1) (by norm_num)).clm_apply contDiffAt_const
+  have hi (r s : ι) : ContDiffAt ℝ 1 (fun y => (G y)⁻¹ r s) x :=
+    TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_inv_entry
+      (fun p q => (hG p q).of_le (by norm_num)) hn r s
+  exact contDiffAt_const.mul (ContDiffAt.sum fun k _ =>
+    (hi a k).mul (((hp i j k).add (hp j i k)).sub (hp k i j)))
+
+/-- **Finite-Coordinate Riemann Tensor Pullback Identity**:
+under `g(z) = J(z)ᵀ G(F(z)) J(z)`, `J(x)` intertwines `Coordinate.riemann` of `g` and `G` without
+requiring an inverse map `F⁻¹`. -/
+theorem riemann_pullback_c3 [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    (hframe : ∀ u, u = ∑ i, π i u • e i)
+    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
+    {F : E → E} (hf : ContDiffOn ℝ 3 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ 2 (fun y => G y i j) V)
     (hs : ∀ y ∈ V, (G y).IsSymm)
     {g : E → Matrix ι ι ℝ}
-    (hg : ∀ i j, ContDiffOn ℝ ∞ (fun z => g z i j) U)
+    (hg : ∀ i j, ContDiffOn ℝ 2 (fun z => g z i j) U)
     (hpb : ∀ z ∈ U, g z = (Coordinate.jacobian e π F z).transpose * G (F z) *
       Coordinate.jacobian e π F z)
-    (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
-    (hdet_G : ∀ y ∈ V, (G y).det ≠ 0)
-    {x : E} (hx : x ∈ U) (k b c a : ι) :
+    {x : E} (hx : x ∈ U) (hdet_g : (g x).det ≠ 0)
+    (hdet_G : (G (F x)).det ≠ 0) (k b c a : ι) :
     (∑ s, Coordinate.jacobian e π F x k s *
       Coordinate.riemann (Coordinate.partialAlong e)
         (Coordinate.christoffel (Coordinate.partialAlong e) g) x s b c a) =
@@ -134,18 +161,30 @@ theorem riemann_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι �
   set J := Coordinate.jacobian e π F
   set Γg := Coordinate.christoffel D g
   set ΓG := Coordinate.christoffel D G
-  have hJ_sm : ∀ m r : ι, ContDiffOn ℝ ∞ (fun z => J z m r) U :=
-    fun m r => smooth_jacobian_entry e π hu hf m r
-  have hΓg_sm : ∀ r p q : ι, ContDiffOn ℝ ∞ (fun z => Γg z r p q) U :=
-    fun r p q => Coordinate.smooth_christoffel e hu hg hdet_g r p q
-  have hΓG_sm : ∀ r p q : ι, ContDiffOn ℝ ∞ (fun y => ΓG y r p q) V :=
-    fun r p q => Coordinate.smooth_christoffel e hv hG hdet_G r p q
+  have hF_at : ContDiffAt ℝ 3 F x := hf.contDiffAt (hu.mem_nhds hx)
+  have hF_diff := hF_at.differentiableAt (by norm_num)
+  have hg_at (i j : ι) := (hg i j).contDiffAt (hu.mem_nhds hx)
+  have hG_at (i j : ι) := (hG i j).contDiffAt (hv.mem_nhds (hm hx))
+  have hJ_sm : ∀ m r : ι, ContDiffAt ℝ 2 (fun z => J z m r) x :=
+    fun m r => jacobian_entry_c2_at e π hF_at m r
+  have hΓg_sm : ∀ r p q : ι, ContDiffAt ℝ 1 (fun z => Γg z r p q) x :=
+    fun r p q => christoffel_c1_at e hg_at hdet_g r p q
+  have hΓG_sm : ∀ r p q : ι, ContDiffAt ℝ 1 (fun y => ΓG y r p q) (F x) :=
+    fun r p q => christoffel_c1_at e hG_at hdet_G r p q
   have hJ_diff : ∀ m r : ι, DifferentiableAt ℝ (fun z => J z m r) x := fun m r =>
-    ((hJ_sm m r).contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
+    (hJ_sm m r).differentiableAt (by norm_num)
   have hΓg_diff : ∀ r p q : ι, DifferentiableAt ℝ (fun z => Γg z r p q) x := fun r p q =>
-    ((hΓg_sm r p q).contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
+    (hΓg_sm r p q).differentiableAt one_ne_zero
   have hΓGF_diff : ∀ r p q : ι, DifferentiableAt ℝ (fun z => ΓG (F z) r p q) x := fun r p q =>
-    (((hΓG_sm r p q).comp hf hm).contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
+    ((hΓG_sm r p q).differentiableAt one_ne_zero).comp x hF_diff
+  have hdetg_ev : ∀ᶠ z in 𝓝 x, (g z).det ≠ 0 :=
+    (TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_det hg_at).continuousAt.eventually_ne hdet_g
+  have hdetG_ev : ∀ᶠ z in 𝓝 x, (G (F z)).det ≠ 0 :=
+    hF_at.continuousAt.eventually
+      ((TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_det hG_at).continuousAt.eventually_ne hdet_G)
+  have hf2 : ContDiffOn ℝ 2 F U := hf.of_le (by norm_num)
+  have hGdiff (i j : ι) : DifferentiableOn ℝ (fun y => G y i j) V :=
+    (hG i j).differentiableOn (by norm_num)
   have hd2 : ∀ u₁ u₂ : ι,
       D u₁ (D u₂ (fun z => J z k b)) x =
         (∑ s, (D u₁ (fun z => J z k s) x * Γg x s u₂ b +
@@ -158,9 +197,9 @@ theorem riemann_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι �
     have hev : D u₂ (fun z => J z k b) =ᶠ[𝓝 x]
         fun z => (∑ s, J z k s * Γg z s u₂ b) -
           ∑ i, ∑ q, ΓG (F z) k i q * J z i u₂ * J z q b := by
-      filter_upwards [hu.mem_nhds hx] with z hz
-      exact Coordinate.christoffel_pullback e π hframe hu hv hf hm hG hs hpb hz
-        (hdet_g z hz) (hdet_G (F z) (hm hz)) k u₂ b
+      filter_upwards [hu.mem_nhds hx,hdetg_ev,hdetG_ev] with z hz hdg hdG
+      exact Coordinate.christoffel_pullback_c2 e π hframe hu hv hf2 hm hGdiff hs hpb hz
+        hdg hdG k u₂ b
     have hcongr : D u₁ (D u₂ (fun z => J z k b)) x =
         D u₁ (fun z => (∑ s, J z k s * Γg z s u₂ b) -
           ∑ i, ∑ q, ΓG (F z) k i q * J z i u₂ * J z q b) x :=
@@ -188,22 +227,22 @@ theorem riemann_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι �
       refine Finset.sum_congr rfl fun q _ => ?_
       rw [partialAlong_mul e ((hΓGF_diff k i q).fun_mul (hJ_diff i u₂)) (hJ_diff q b) u₁,
           partialAlong_mul e (hΓGF_diff k i q) (hJ_diff i u₂) u₁,
-          partialAlong_comp e π hframe hu hv hf hm (hΓG_sm k i q) hx u₁]
+          partialAlong_comp_at e π hframe hF_diff ((hΓG_sm k i q).differentiableAt one_ne_zero) u₁]
       change _ = ((∑ p, J x p u₁ * D p (fun y => ΓG y k i q) (F x)) * J x i u₂ * J x q b +
         ΓG (F x) k i q * D u₁ (fun z => J z i u₂) x * J x q b +
         ΓG (F x) k i q * J x i u₂ * D u₁ (fun z => J z q b) x)
       ring
   have hcomm_J : D c (D a (fun z => J z k b)) x = D a (D c (fun z => J z k b)) x :=
-    Coordinate.partial_comm e hu (hJ_sm k b) hx c a
+    Coordinate.partial_comm_at e (hJ_sm k b) c a
   have hJ_symm : ∀ m u₁ u₂ : ι,
       D u₁ (fun z => J z m u₂) x = D u₂ (fun z => J z m u₁) x :=
-    fun m u₁ u₂ => Coordinate.partial_comm e hu ((π m).contDiff.comp_contDiffOn hf) hx u₁ u₂
+    fun m u₁ u₂ => Coordinate.partial_comm_at e ((π m).contDiff.contDiffAt.comp x (hF_at.of_le (by norm_num))) u₁ u₂
   have hpb_x : ∀ m u₁ u₂ : ι,
       D u₁ (fun z => J z m u₂) x =
         (∑ r, J x m r * Γg x r u₁ u₂) -
         ∑ p, ∑ q, ΓG (F x) m p q * J x p u₁ * J x q u₂ :=
-    fun m u₁ u₂ => Coordinate.christoffel_pullback e π hframe hu hv hf hm hG hs hpb hx
-      (hdet_g x hx) (hdet_G (F x) (hm hx)) m u₁ u₂
+    fun m u₁ u₂ => Coordinate.christoffel_pullback_c2 e π hframe hu hv hf2 hm hGdiff hs hpb hx
+      hdet_g hdet_G m u₁ u₂
   have hzero : D c (D a (fun z => J z k b)) x - D a (D c (fun z => J z k b)) x = 0 :=
     sub_eq_zero.mpr hcomm_J
   rw [hd2 c a, hd2 a c] at hzero
@@ -312,10 +351,8 @@ theorem riemann_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι �
   simp only [Finset.sum_add_distrib] at hzero
   linear_combination hzero + hT3_eq - hA1 + hA2 + hR_g - hR_G + hD_G1 - hD_G2
 
-/-- **Finite-Coordinate Ricci Tensor Pullback Identity**:
-whenever `g(z) = J(z)ᵀ G(F(z)) J(z)` with `det(g(x)) ≠ 0` and `det(G(F(x))) ≠ 0`,
-`ricci_g(x) = J(x)ᵀ ricci_G(F(x)) J(x)`. -/
-theorem ricci_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+/-- Smooth specialization, retaining the original interface. -/
+theorem riemann_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
     (hframe : ∀ u, u = ∑ i, π i u • e i)
     {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
     {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
@@ -327,7 +364,107 @@ theorem ricci_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι →
       Coordinate.jacobian e π F z)
     (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
     (hdet_G : ∀ y ∈ V, (G y).det ≠ 0)
-    {x : E} (hx : x ∈ U) (b a : ι) :
+    {x : E} (hx : x ∈ U) (k b c a : ι) :
+    (∑ s, Coordinate.jacobian e π F x k s *
+      Coordinate.riemann (Coordinate.partialAlong e)
+        (Coordinate.christoffel (Coordinate.partialAlong e) g) x s b c a) =
+      ∑ p, ∑ i, ∑ q,
+        Coordinate.jacobian e π F x p c *
+        Coordinate.jacobian e π F x i a *
+        Coordinate.jacobian e π F x q b *
+          Coordinate.riemann (Coordinate.partialAlong e)
+            (Coordinate.christoffel (Coordinate.partialAlong e) G) (F x) k q p i :=
+  riemann_pullback_c3 e π hframe hu hv (hf.of_le (by simp)) hm
+    (fun i j => (hG i j).of_le (by simp)) hs (fun i j => (hg i j).of_le (by simp))
+    hpb hx (hdet_g x hx) (hdet_G (F x) (hm hx)) k b c a
+
+
+/-- A C³ coordinate map and C² tensor give a C² coordinate pullback. -/
+theorem pullback_contDiffOn_c2 [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    {U V : Set E} (hu : IsOpen U) {F : E → E} (hf : ContDiffOn ℝ 3 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ 2 (fun y => G y i j) V) (a b : ι) :
+    ContDiffOn ℝ 2 (fun z => ((Coordinate.jacobian e π F z).transpose * G (F z) *
+      Coordinate.jacobian e π F z) a b) U := by
+  let J := Coordinate.jacobian e π F
+  have hJ (i j : ι) : ContDiffOn ℝ 2 (fun z => J z i j) U :=
+    fun z hz => (jacobian_entry_c2_at e π (hf.contDiffAt (hu.mem_nhds hz)) i j).contDiffWithinAt
+  have hh : (fun z => ((J z).transpose * G (F z) * J z) a b) =
+      fun z => ∑ i, ∑ j, G (F z) i j * J z i a * J z j b :=
+    funext fun z => Coordinate.pullback_entry (G (F z)) (J z) a b
+  change ContDiffOn ℝ 2 (fun z => ((J z).transpose * G (F z) * J z) a b) U
+  rw [hh]
+  exact ContDiffOn.sum fun i _ => ContDiffOn.sum fun j _ =>
+    (((hG i j).comp (hf.of_le (by norm_num)) hm).mul (hJ i a)).mul (hJ j b)
+
+/-- The finite-regularity intertwining law in its equivalent
+inverse-Jacobian form. -/
+theorem riemann_pullback_inverse_c3 [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    (hframe : ∀ u, u = ∑ i, π i u • e i)
+    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
+    {F : E → E} (hf : ContDiffOn ℝ 3 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ 2 (fun y => G y i j) V)
+    (hs : ∀ y ∈ V, (G y).IsSymm)
+    {g : E → Matrix ι ι ℝ}
+    (hg : ∀ i j, ContDiffOn ℝ 2 (fun z => g z i j) U)
+    (hpb : ∀ z ∈ U, g z = (Coordinate.jacobian e π F z).transpose * G (F z) *
+      Coordinate.jacobian e π F z)
+    {x : E} (hx : x ∈ U) (hdet_g : (g x).det ≠ 0) (hdet_G : (G (F x)).det ≠ 0)
+    (r b c a : ι) :
+    Coordinate.riemann (Coordinate.partialAlong e)
+        (Coordinate.christoffel (Coordinate.partialAlong e) g) x r b c a =
+      ∑ k, (Coordinate.jacobian e π F x)⁻¹ r k * ∑ q, ∑ p, ∑ i,
+        Coordinate.riemann (Coordinate.partialAlong e)
+          (Coordinate.christoffel (Coordinate.partialAlong e) G) (F x) k q p i *
+          Coordinate.jacobian e π F x q b * Coordinate.jacobian e π F x p c *
+          Coordinate.jacobian e π F x i a := by
+  set D := Coordinate.partialAlong e
+  set J := Coordinate.jacobian e π F x
+  let Rg := Coordinate.riemann D (Coordinate.christoffel D g) x
+  let RG := Coordinate.riemann D (Coordinate.christoffel D G) (F x)
+  have hdetJ : J.det ≠ 0 := by
+    have hd := congrArg Matrix.det (hpb x hx)
+    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose] at hd
+    intro hz
+    apply hdet_g
+    rw [hd]; change J.det * _ * J.det = 0; rw [hz]; ring
+  have hJi_J : J⁻¹ * J = 1 :=
+    Matrix.nonsing_inv_mul J (isUnit_iff_ne_zero.mpr hdetJ)
+  have hriem (k : ι) : (∑ s, J k s * Rg s b c a) =
+      ∑ p, ∑ i, ∑ q, J p c * J i a * J q b * RG k q p i :=
+    riemann_pullback_c3 e π hframe hu hv hf hm hG hs hg hpb hx hdet_g hdet_G k b c a
+  change Rg r b c a = ∑ k, J⁻¹ r k * ∑ q, ∑ p, ∑ i, RG k q p i * J q b * J p c * J i a
+  have h1 : Rg r b c a = ∑ s, (J⁻¹ * J) r s * Rg s b c a := by
+    rw [hJi_J]; simp [Matrix.one_apply]
+  rw [h1]
+  simp_rw [Matrix.mul_apply, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have h2 : (∑ s, J⁻¹ r k * J k s * Rg s b c a) = J⁻¹ r k * ∑ s, J k s * Rg s b c a := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun s _ => by ring
+  rw [h2,hriem k]
+  congr 1
+  trans ∑ p, ∑ q, ∑ i, J p c * J i a * J q b * RG k q p i
+  · exact Finset.sum_congr rfl fun p _ => Finset.sum_comm
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun p _ =>
+    Finset.sum_congr rfl fun i _ => by ring
+
+/-- **Finite-Coordinate Ricci Tensor Pullback Identity**:
+whenever `g(z) = J(z)ᵀ G(F(z)) J(z)` with `det(g(x)) ≠ 0` and `det(G(F(x))) ≠ 0`,
+`ricci_g(x) = J(x)ᵀ ricci_G(F(x)) J(x)`. -/
+theorem ricci_pullback_c3 [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    (hframe : ∀ u, u = ∑ i, π i u • e i)
+    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
+    {F : E → E} (hf : ContDiffOn ℝ 3 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ 2 (fun y => G y i j) V)
+    (hs : ∀ y ∈ V, (G y).IsSymm)
+    {g : E → Matrix ι ι ℝ}
+    (hg : ∀ i j, ContDiffOn ℝ 2 (fun z => g z i j) U)
+    (hpb : ∀ z ∈ U, g z = (Coordinate.jacobian e π F z).transpose * G (F z) *
+      Coordinate.jacobian e π F z)
+    {x : E} (hx : x ∈ U) (hdet_g : (g x).det ≠ 0)
+    (hdet_G : (G (F x)).det ≠ 0) (b a : ι) :
     Coordinate.ricci
         (Coordinate.riemann (Coordinate.partialAlong e)
           (Coordinate.christoffel (Coordinate.partialAlong e) g)) x b a =
@@ -343,32 +480,27 @@ theorem ricci_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι →
     have hd := congrArg Matrix.det (hpb x hx)
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose] at hd
     intro hz
-    apply hdet_g x hx
+    apply hdet_g
     rw [hd]; change J.det * _ * J.det = 0; rw [hz]; ring
-  have hJi_J : J⁻¹ * J = 1 :=
-    Matrix.nonsing_inv_mul J (isUnit_iff_ne_zero.mpr hdetJ)
   have hJ_Ji : J * J⁻¹ = 1 :=
     Matrix.mul_nonsing_inv J (isUnit_iff_ne_zero.mpr hdetJ)
   let Rg := Coordinate.riemann D (Coordinate.christoffel D g) x
   let RG := Coordinate.riemann D (Coordinate.christoffel D G) (F x)
-  have hriem : ∀ k c : ι,
-      (∑ s, J k s * Rg s b c a) =
-        ∑ p, ∑ i, ∑ q, J p c * J i a * J q b * RG k q p i :=
-    fun k c => riemann_pullback e π hframe hu hv hf hm hG hs hg hpb hdet_g hdet_G hx k b c a
   have hstep : ∀ c : ι,
       Rg c b c a =
         ∑ k, J⁻¹ c k * (∑ p, ∑ i, ∑ q, J p c * J i a * J q b * RG k q p i) := by
     intro c
-    have h1 : Rg c b c a = ∑ s, (J⁻¹ * J) c s * Rg s b c a := by
-      rw [hJi_J]; simp [Matrix.one_apply]
-    rw [h1]
-    simp_rw [Matrix.mul_apply, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    have h2 : (∑ s, J⁻¹ c k * J k s * Rg s b c a) = J⁻¹ c k * ∑ s, J k s * Rg s b c a := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun s _ => by ring
-    rw [h2, hriem k c]
+    calc
+      _ = ∑ k, J⁻¹ c k * ∑ q, ∑ p, ∑ i, RG k q p i * J q b * J p c * J i a :=
+        riemann_pullback_inverse_c3 e π hframe hu hv hf hm hG hs hg hpb hx hdet_g hdet_G c b c a
+      _ = _ := by
+        refine Finset.sum_congr rfl fun k _ => ?_
+        congr 1
+        trans ∑ p, ∑ q, ∑ i, RG k q p i * J q b * J p c * J i a
+        · exact Finset.sum_comm
+        refine Finset.sum_congr rfl fun p _ => ?_
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun q _ => by ring
   unfold Coordinate.ricci
   change (∑ c, Rg c b c a) = ∑ q, ∑ i, (∑ p, RG p q p i) * J q b * J i a
   simp_rw [hstep]
@@ -416,6 +548,33 @@ theorem ricci_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι →
     rw [hpk k]; ring
   · simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
+/-- Smooth specialization, retaining the original interface. -/
+theorem ricci_pullback [Fintype ι] [DecidableEq ι] (e : ι → E) (π : ι → E →L[ℝ] ℝ)
+    (hframe : ∀ u, u = ∑ i, π i u • e i)
+    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
+    {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ ∞ (fun y => G y i j) V)
+    (hs : ∀ y ∈ V, (G y).IsSymm)
+    {g : E → Matrix ι ι ℝ}
+    (hg : ∀ i j, ContDiffOn ℝ ∞ (fun z => g z i j) U)
+    (hpb : ∀ z ∈ U, g z = (Coordinate.jacobian e π F z).transpose * G (F z) *
+      Coordinate.jacobian e π F z)
+    (hdet_g : ∀ z ∈ U, (g z).det ≠ 0)
+    (hdet_G : ∀ y ∈ V, (G y).det ≠ 0)
+    {x : E} (hx : x ∈ U) (b a : ι) :
+    Coordinate.ricci
+        (Coordinate.riemann (Coordinate.partialAlong e)
+          (Coordinate.christoffel (Coordinate.partialAlong e) g)) x b a =
+      ∑ q, ∑ i,
+        Coordinate.ricci
+          (Coordinate.riemann (Coordinate.partialAlong e)
+            (Coordinate.christoffel (Coordinate.partialAlong e) G)) (F x) q i *
+          Coordinate.jacobian e π F x q b *
+          Coordinate.jacobian e π F x i a :=
+  ricci_pullback_c3 e π hframe hu hv (hf.of_le (by simp)) hm
+    (fun i j => (hG i j).of_le (by simp)) hs (fun i j => (hg i j).of_le (by simp))
+    hpb hx (hdet_g x hx) (hdet_G (F x) (hm hx)) b a
+
 end GenericPullback
 
 section DenseCharts
@@ -423,26 +582,36 @@ section DenseCharts
 variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [Fintype ι] [DecidableEq ι]
 
-/-- Smoothness of the coordinate Ricci curvature on any open set where `G` is `C^∞` and nonsingular. -/
+/-- Smoothness of a coordinate Riemann component on a smooth
+nonsingular metric domain. -/
+theorem smooth_riemann (e : ι → E) {Ω : Set E} (hOpen : IsOpen Ω)
+    {G : E → Matrix ι ι ℝ}
+    (hG : ∀ μ ν : ι, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => G x μ ν) Ω)
+    (hdet : ∀ x ∈ Ω, (G x).det ≠ 0) (σ ρ μ ν : ι) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => Coordinate.riemann (Coordinate.partialAlong e)
+      (Coordinate.christoffel (Coordinate.partialAlong e) G) x σ ρ μ ν) Ω := by
+  have hΓ : ∀ r a b : ι, ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun x => Coordinate.christoffel (Coordinate.partialAlong e) G x r a b) Ω :=
+    fun r a b => Coordinate.smooth_christoffel e hOpen hG hdet r a b
+  have hdΓ : ∀ c r a b : ι,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => Coordinate.partialAlong e c
+        (fun y => Coordinate.christoffel (Coordinate.partialAlong e) G y r a b) x) Ω :=
+    fun c r a b =>
+      ((hΓ r a b).fderiv_of_isOpen hOpen (by simp)).clm_apply contDiffOn_const
+  unfold Coordinate.riemann
+  refine (((hdΓ μ σ ν ρ).sub (hdΓ ν σ μ ρ)).add ?_)
+  exact ContDiffOn.sum fun lam _ =>
+    ((hΓ σ μ lam).mul (hΓ lam ν ρ)).sub ((hΓ σ ν lam).mul (hΓ lam μ ρ))
+
+/-- Smoothness of the coordinate Ricci curvature on any open set where the metric is smooth and nonsingular. -/
 theorem smooth_ricci (e : ι → E) {Ω : Set E} (hOpen : IsOpen Ω)
     {G : E → Matrix ι ι ℝ}
     (hG : ∀ μ ν : ι, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => G x μ ν) Ω)
     (hdet : ∀ x ∈ Ω, (G x).det ≠ 0) (μ ν : ι) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => Coordinate.ricci (Coordinate.riemann (Coordinate.partialAlong e)
       (Coordinate.christoffel (Coordinate.partialAlong e) G)) x μ ν) Ω := by
-  have hΓ : ∀ σ a b : ι, ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun x => Coordinate.christoffel (Coordinate.partialAlong e) G x σ a b) Ω :=
-    fun σ a b => Coordinate.smooth_christoffel e hOpen hG hdet σ a b
-  have hdΓ : ∀ c σ a b : ι,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => Coordinate.partialAlong e c
-        (fun y => Coordinate.christoffel (Coordinate.partialAlong e) G y σ a b) x) Ω :=
-    fun c σ a b =>
-      ((hΓ σ a b).fderiv_of_isOpen hOpen (by simp)).clm_apply contDiffOn_const
-  unfold Coordinate.ricci Coordinate.riemann
-  refine ContDiffOn.sum fun σ _ => ?_
-  refine (((hdΓ σ σ ν μ).sub (hdΓ ν σ σ μ)).add ?_)
-  exact ContDiffOn.sum fun lam _ =>
-    ((hΓ σ σ lam).mul (hΓ lam ν μ)).sub ((hΓ σ ν lam).mul (hΓ lam σ μ))
+  unfold Coordinate.ricci
+  exact ContDiffOn.sum fun σ _ => smooth_riemann e hOpen hG hdet σ μ σ ν
 
 /-- A smooth symmetric nonsingular metric on an open domain is Ricci-flat if its
 pullback under a smooth chart map with dense image is nonsingular and Ricci-flat.

@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.UltrametricUnits
+
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -78,13 +80,6 @@ theorem twelve_mul_tateA6Coeff (n : ℕ) :
 section UltrametricHelpers
 
 variable {K : Type*} [NormedField K] [IsUltrametricDist K]
-
-/-- The unit difference of an element of norm less than one has norm one. -/
-theorem norm_one_sub_eq_one_of_lt_one {v : K} (hv : ‖v‖ < 1) :
-    ‖(1 : K) - v‖ = 1 := by
-  have h : ‖-v‖ < ‖(1 : K)‖ := by simpa only [norm_neg, norm_one] using hv
-  simpa only [sub_eq_add_neg, norm_one] using
-    (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h.ne').trans (max_eq_left h.le)
 
 /-- For `‖q‖ < 1` and `n ≥ 1`, `‖1 - q ^ n‖ = 1` and `1 - q ^ n ≠ 0`. -/
 theorem norm_one_sub_pow_eq_one {q : K} (hq : ‖q‖ < 1) {n : ℕ} (hn : 1 ≤ n) :

@@ -16,7 +16,7 @@ This accounts for relations of all orders without constructing a resolution.
 
 namespace TruthMines.Results.FrobergIntegralFlags
 
-open TruthMines.Core.ArtinianMinorEngine MvPolynomial Module
+open TruthMines.Core.Algebra.ArtinianMinorEngine MvPolynomial Module
 
 noncomputable section
 

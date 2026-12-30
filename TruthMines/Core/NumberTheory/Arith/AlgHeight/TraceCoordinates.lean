@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
-public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.LinearHeight
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import Mathlib.RingTheory.Trace.Basic
 
@@ -21,10 +20,6 @@ namespace TruthMines.Core.NumberTheory.Arith
 
 open Filter Real Finset Module TruthMines.Core.NumberTheory.Transcendence
 open scoped Classical NumberField
-
-/-- At most linear growth of absolute logarithmic height. -/
-def LinearHeight {K : Type} [Field K] [CharZero K] (u : ℕ → K) : Prop :=
-  ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ n in atTop, height (u n) ≤ B * n
 
 section Trace
 

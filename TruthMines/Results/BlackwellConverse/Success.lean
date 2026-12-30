@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellConverse.Protocols
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Exponential converse from the three bounds
@@ -46,7 +47,7 @@ private theorem credit_avg (hw : 0 ≤ w) (hw' : w ≤ 1) {g : A → A} {x y : A
       exact mul_le_mul_of_nonneg_left (convexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _)
         hw (sub_nonneg.mpr hw') (by ring)) hn.le
     · simp
-  unfold avg
+  rw [Fintype.expect_eq_sum_div_card]
   rw [div_le_iff₀ hn, one_mul]
   apply (sum_le_sum (s := univ) (fun a _ ↦ h a)).trans
   rw [← mul_sum, sum_add_distrib, ← mul_sum, ← mul_sum]
@@ -74,7 +75,7 @@ private theorem average_moment {S : Ledger A B} {T : Ledger B A}
   have hb : (0 : ℝ) < Fintype.card B := by exact_mod_cast Fintype.card_pos
   have h := hm () ()
   simp [group] at h
-  simp only [avg, exp_sub, ← sum_div]
+  simp only [Fintype.expect_eq_sum_div_card, exp_sub, ← sum_div]
   rw [div_le_iff₀ ha, div_le_iff₀ hb, div_le_iff₀ (exp_pos _), one_mul]
   exact h
 

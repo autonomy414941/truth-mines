@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
 
 /-!
 # Pullback law for a finite-coordinate Levi-Civita connection
@@ -92,8 +94,8 @@ theorem pullback_entry (G J : Matrix ι ι ℝ) (a b : ι) :
 
 private theorem partial_pullback_entry (hframe : ∀ u, u = ∑ i, π i u • e i)
     {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
-    {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
-    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ ∞ (fun y => G y i j) V)
+    {F : E → E} (hf : ContDiffOn ℝ 2 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, DifferentiableOn ℝ (fun y => G y i j) V)
     {g : E → Matrix ι ι ℝ}
     (hpb : ∀ x ∈ U, g x = (jacobian e π F x).transpose * G (F x) * jacobian e π F x)
     {x : E} (hx : x ∈ U) (a b c : ι) :
@@ -103,16 +105,16 @@ private theorem partial_pullback_entry (hframe : ∀ u, u = ∑ i, π i u • e 
         G (F x) j k * partialAlong e a (fun z => J z j b) x * J x k c +
         G (F x) j k * J x j b * partialAlong e a (fun z => J z k c) x) := by
   intro J
-  have hF := (hf.contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
+  have hF := (hf.contDiffAt (hu.mem_nhds hx)).differentiableAt (by norm_num)
   have hJ (i m : ι) : DifferentiableAt ℝ (fun z => J z i m) x := by
     have hs := (((π i).contDiff.comp_contDiffOn hf).fderiv_of_isOpen hu
-      (m := ∞) (by simp)).clm_apply (contDiffOn_const (c := e m))
-    exact (hs.contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
+      (m := 1) (by norm_num)).clm_apply (contDiffOn_const (c := e m))
+    exact (hs.contDiffAt (hu.mem_nhds hx)).differentiableAt (by norm_num)
   have hGF (j k : ι) : DifferentiableAt ℝ (fun z => G (F z) j k) x :=
-    (((hG j k).comp hf hm).contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
+    ((hG j k).differentiableAt (hv.mem_nhds (hm hx))).comp x hF
   have hcomp (j k : ι) : fderiv ℝ (fun z => G (F z) j k) x (e a) =
       ∑ i, J x i a * partialAlong e i (fun y => G y j k) (F x) := by
-    have hy := ((hG j k).contDiffAt (hv.mem_nhds (hm hx))).differentiableAt (by simp)
+    have hy := (hG j k).differentiableAt (hv.mem_nhds (hm hx))
     change fderiv ℝ ((fun y => G y j k) ∘ F) x (e a) = _
     rw [fderiv_comp x hy hF, ContinuousLinearMap.comp_apply, hframe (fderiv ℝ F x (e a)), map_sum]
     refine sum_congr rfl fun i _ => ?_
@@ -136,15 +138,29 @@ private theorem partial_pullback_entry (hframe : ∀ u, u = ∑ i, π i u • e 
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, hcomp, partialAlong]
   ring
 
+omit [Fintype ι] in
+/-- Equality of second directional derivatives needs only C²
+regularity at the evaluation point. -/
+theorem partial_comm_at {f : E → ℝ} {x : E} (h : ContDiffAt ℝ 2 f x) (a b : ι) :
+    partialAlong e a (partialAlong e b f) x = partialAlong e b (partialAlong e a f) x := by
+  have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
+    (h.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hp (i j : ι) : partialAlong e i (partialAlong e j f) x =
+      fderiv ℝ (fderiv ℝ f) x (e i) (e j) := by
+    have hcomp := (ContinuousLinearMap.apply ℝ ℝ (e j)).hasFDerivAt.comp x hd.hasFDerivAt
+    exact congr_arg (fun L => L (e i)) hcomp.fderiv
+  rw [hp, hp]
+  exact h.isSymmSndFDerivAt (by norm_num) (e a) (e b)
+
 variable [DecidableEq ι]
 
 /-- Transformation of a Levi-Civita connection for a smooth local pullback metric.
 The reconstruction hypothesis expresses a tangent vector in the coordinate frame.
 Only nonsingularity at the two points is required. -/
-theorem christoffel_pullback (hframe : ∀ u, u = ∑ i, π i u • e i)
+theorem christoffel_pullback_c2 (hframe : ∀ u, u = ∑ i, π i u • e i)
     {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
-    {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
-    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ ∞ (fun y => G y i j) V)
+    {F : E → E} (hf : ContDiffOn ℝ 2 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, DifferentiableOn ℝ (fun y => G y i j) V)
     (hs : ∀ y ∈ V, (G y).IsSymm) {g : E → Matrix ι ι ℝ}
     (hpb : ∀ x ∈ U, g x = (jacobian e π F x).transpose * G (F x) * jacobian e π F x)
     {x : E} (hx : x ∈ U) (hn : (g x).det ≠ 0) (hN : (G (F x)).det ≠ 0) (k a b : ι) :
@@ -162,7 +178,7 @@ theorem christoffel_pullback (hframe : ∀ u, u = ∑ i, π i u • e i)
     suffices W i j = W j i by unfold T; rw [this]
     funext l
     have hH : H l i j = H l j i :=
-      partial_comm e hu ((π l).contDiff.comp_contDiffOn hf) hx i j
+      partial_comm_at e (((π l).contDiff.comp_contDiffOn hf).contDiffAt (hu.mem_nhds hx)) i j
     unfold W acceleration
     rw [hH, Finset.sum_comm]
     congr 1
@@ -191,5 +207,57 @@ theorem christoffel_pullback (hframe : ∀ u, u = ∑ i, π i u • e i)
   have heq := Matrix.mulVec_injective_iff_isUnit.mpr
     ((Matrix.isUnit_iff_isUnit_det A).mpr (isUnit_iff_ne_zero.mpr hA)) hpair
   exact eq_sub_of_add_eq (congr_fun heq k).symm
+
+
+/-- Smooth specialization of the finite-regularity pullback law. -/
+theorem christoffel_pullback (hframe : ∀ u, u = ∑ i, π i u • e i)
+    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
+    {F : E → E} (hf : ContDiffOn ℝ ∞ F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, ContDiffOn ℝ ∞ (fun y => G y i j) V)
+    (hs : ∀ y ∈ V, (G y).IsSymm) {g : E → Matrix ι ι ℝ}
+    (hpb : ∀ x ∈ U, g x = (jacobian e π F x).transpose * G (F x) * jacobian e π F x)
+    {x : E} (hx : x ∈ U) (hn : (g x).det ≠ 0) (hN : (G (F x)).det ≠ 0) (k a b : ι) :
+    let J := jacobian e π F
+    partialAlong e a (fun z => J z k b) x =
+      (∑ r, J x k r * christoffel (partialAlong e) g x r a b) -
+      ∑ i, ∑ j, christoffel (partialAlong e) G (F x) k i j * J x i a * J x j b :=
+  christoffel_pullback_c2 e π hframe hu hv (hf.of_le (by simp)) hm
+    (fun i j => (hG i j).differentiableOn (by simp)) hs hpb hx hn hN k a b
+
+
+/-- The same finite-regularity law solved for the source connection,
+using the nonsingular Jacobian at the point. -/
+theorem christoffel_pullback_inverse_c2 (hframe : ∀ u, u = ∑ i, π i u • e i)
+    {U V : Set E} (hu : IsOpen U) (hv : IsOpen V)
+    {F : E → E} (hf : ContDiffOn ℝ 2 F U) (hm : MapsTo F U V)
+    {G : E → Matrix ι ι ℝ} (hG : ∀ i j, DifferentiableOn ℝ (fun y => G y i j) V)
+    (hs : ∀ y ∈ V, (G y).IsSymm) {g : E → Matrix ι ι ℝ}
+    (hpb : ∀ x ∈ U, g x = (jacobian e π F x).transpose * G (F x) * jacobian e π F x)
+    {x : E} (hx : x ∈ U) (hn : (g x).det ≠ 0) (hN : (G (F x)).det ≠ 0)
+    (hJ : (jacobian e π F x).det ≠ 0) (c a b : ι) :
+    christoffel (partialAlong e) g x c a b =
+      ∑ k, (jacobian e π F x)⁻¹ c k *
+        ((∑ p, ∑ q, christoffel (partialAlong e) G (F x) k p q *
+          jacobian e π F x p a * jacobian e π F x q b) +
+         partialAlong e a (partialAlong e b (fun z => π k (F z))) x) := by
+  let J := jacobian e π F x
+  let v : ι → ℝ := fun r => christoffel (partialAlong e) g x r a b
+  let w : ι → ℝ := fun k =>
+    (∑ p, ∑ q, christoffel (partialAlong e) G (F x) k p q * J p a * J q b) +
+      partialAlong e a (partialAlong e b (fun z => π k (F z))) x
+  have heq : J.mulVec v = w := by
+    funext k
+    have ht := christoffel_pullback_c2 e π hframe hu hv hf hm hG hs hpb hx hn hN k a b
+    change (∑ r, J k r * v r) = w k
+    change partialAlong e a (partialAlong e b (fun z => π k (F z))) x =
+      (∑ r, J k r * v r) -
+        ∑ p, ∑ q, christoffel (partialAlong e) G (F x) k p q * J p a * J q b at ht
+    change _ = (∑ p, ∑ q, christoffel (partialAlong e) G (F x) k p q * J p a * J q b) +
+      partialAlong e a (partialAlong e b (fun z => π k (F z))) x
+    linarith
+  have hvw := congrArg (fun t => J⁻¹.mulVec t) heq
+  rw [Matrix.mulVec_mulVec,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hJ),
+    Matrix.one_mulVec] at hvw
+  exact congrFun hvw c
 
 end TruthMines.Core.Geometry.Lorentzian.Coordinate

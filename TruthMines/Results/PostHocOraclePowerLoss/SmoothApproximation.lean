@@ -13,7 +13,7 @@ open scoped Topology ContDiff
 
 namespace TruthMines.Results.PostHocOraclePowerLoss
 
-open TruthMines.Core.NeymanPearson
+open TruthMines.Core.Probability.NeymanPearson
 
 private noncomputable def smoothPrefix (n : ℕ) (j x : ℝ) : ℝ :=
   Real.sigmoid (((n : ℝ) + 1) * (j - x))

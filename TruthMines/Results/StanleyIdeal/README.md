@@ -67,8 +67,8 @@ block of copies in $W$, put $c=|W|-|V|$, and write $F(u)$ for the
 vertices whose blocks are full in $u$. The complex
 $B=\{u:F(u)\in K\}$ is constructible of rank $c+d$. For a simplex,
 one must omit a copy from each block outside the simplex.
-[`avoid_constructible`](Avoid.lean) splits on a possible omission.
-[Expansion](Expansion.lean) then lifts constructible gluings.
+[`avoid_constructible`](../../Core/Combinatorics/SimplicialComplex/BlockExpansion.lean) splits on a possible omission.
+[Expansion](../../Core/Combinatorics/SimplicialComplex/BlockExpansion.lean) then lifts constructible gluings.
 
 Index words $w$ by the nonfaces $S$ of $K$, using an alphabet of size
 one more than their number. Label the copies in each block by all

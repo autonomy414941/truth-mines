@@ -13,7 +13,6 @@ on growth from the initial value of the third charge.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
 
 namespace TruthMines.Results.FourRendezvous.Cover
 

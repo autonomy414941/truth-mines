@@ -1,6 +1,6 @@
 # Shifted and Lacunary Lonely Runner Bounds (`TruthMines.Results.LonelyRunnerShiftedLacunary`)
 
-Machine-checked advances on the **Lonely Runner Conjecture** and **Wills' Shifted Lonely Runner Problem** (`distInt (v_i * t + s_i) ≥ δ` uniformly across arbitrary real phase shifts `s_i ∈ ℝ`, where general shifted LRC fails at `k = 5` for speeds `(1, 2, 3, 4, 5)` by Criado–Santos 2026), built directly on `TruthMines.Results.LonelyRunnerSpectralGap.Defs.distInt`.
+Machine-checked advances on the **Lonely Runner Conjecture** and **Wills' Shifted Lonely Runner Problem** (`distInt (v_i * t + s_i) ≥ δ` uniformly across arbitrary real phase shifts `s_i ∈ ℝ`, where general shifted LRC fails at `k = 5` for speeds `(1, 2, 3, 4, 5)` by Criado–Santos 2026), built directly on the native unit-circle distance in [`TruthMines.Core.Geometry.UnitCircleDistance`](../../Core/Geometry/UnitCircleDistance.lean).
 
 Every theorem in this directory strictly improves the best published or preprinted constant in its regime.
 

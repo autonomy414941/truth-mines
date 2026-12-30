@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.RatioShift
 
 /-! # A power saving after subtraction of the complex residue -/
@@ -7,6 +9,9 @@ public import TruthMines.Results.HybridDensity.RatioShift
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band poly)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intBound norm_vertical_le)
 
 open HybridDensity Complex DirichletCharacter
 open TruthMines.Core.NumberTheory.Analytic

@@ -13,6 +13,8 @@ by the amount needed to pay for growth of the ordinary generators.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Submodule

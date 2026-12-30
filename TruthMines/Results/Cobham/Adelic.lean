@@ -1,6 +1,9 @@
 module
 
 public import TruthMines.Results.Cobham.Sequences
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Spec
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # The cost of testing a basis of shifted blocks
@@ -16,8 +19,13 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods LacunarySeries Filter Real
+open Filter Real
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
 variable (K : Type) [Field K] [NumberField K] [Algebra K ℂ]
@@ -51,14 +59,6 @@ private theorem proj_bound [Nonempty J] {v : J → ℕ → K}
   refine ⟨B,hB,?_⟩
   filter_upwards [h, (escapes hi).eventually_ne] with n hn hn'
   exact (projHt_le_heights hn').trans hn
-
-/-- The weighted logarithm at any place, with the same convention at zero as `Real.log`. -/
-def localSize (v : Place K) (x : K) := v.weight * log (v.abv x)
-
-omit [Algebra K ℂ] [Sampling] in
-theorem localSize_mul (v : Place K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    localSize v (x * y) = localSize v x + localSize v y := by
-  simp only [localSize, map_mul, log_mul (v.abv.pos hx).ne' (v.abv.pos hy).ne', mul_add]
 
 omit [Algebra K ℂ] in
 theorem common_marks_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K) :

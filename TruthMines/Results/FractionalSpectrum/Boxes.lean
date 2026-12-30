@@ -14,6 +14,7 @@ of these sets have small preimages. -/
 
 open scoped Classical Matrix
 open Finset Matrix
+open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
 variable {d n a b : ℕ}
@@ -31,7 +32,7 @@ private theorem prob_pos (y t : Y d) : 0 ≤ prob y t :=
 
 private theorem prob_near {y t : Y d} (h : prob y t ≠ 0) : Near y.1 t.1 := by
   by_contra hn
-  simp [prob,layer,neighbors,hn] at h
+  simp [prob,layer,neighbors, SimpleGraph.adjMatrix_apply,hn] at h
 
 private theorem half_average (hd : 0 < d) (y z : Y d) :
     kernel d (1/2) y z = ∑ t, prob y t * (if z = y ∨ z = t then 1 else 0) := by
@@ -98,12 +99,12 @@ theorem half_row (hd : 3 ≤ d) {f : Input d a n → Output d b n} (hf : Reflect
 
 theorem output_bound (hd : 3 ≤ d) {f : Input d a n → Output d b n} (hf : Reflects f)
     {z : ℝ} (hz : 1/2 ≤ z) (hz' : z ≤ beta) :
-    total (sample f z) ≤ vol d a n * (width d * row z)^n := by
+    total (sample f z) ≤ vol d a n * (width d * rowWeight z)^n := by
   have h : total (sample f (1/2)) ≤ vol d a n * (2*(width d : ℝ))^n := by
     simpa only [total, vol, card_univ, nsmul_eq_mul] using
       sum_le_card_nsmul univ _ _ (fun x _ => half_row hd hf x)
   apply le_of_mul_le_mul_left _ (by positivity : (0 : ℝ) < 2^n)
-  have hr := row_pos (by linarith : 0 ≤ z)
+  have hr := rowWeight_pos (by linarith : 0 ≤ z)
   refine (sample_order (by omega) f hz hz').trans
     ((mul_le_mul_of_nonneg_left h (pow_nonneg hr.le _)).trans (le_of_eq ?_))
   simp only [mul_pow]

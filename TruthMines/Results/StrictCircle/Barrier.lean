@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Rates
 public import TruthMines.Results.StrictCircle.Fractions
 import Mathlib.Tactic.FieldSimp
@@ -13,7 +14,7 @@ including auxiliary copies on both sides. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum
 namespace TruthMines.Results.StrictCircle
 
 variable {n a b p q : ℕ}
@@ -29,7 +30,7 @@ theorem conversion :
   refine ⟨ρ,hp,hρ,?_⟩
   rintro p q n a b hpq ⟨f,hf⟩
   let tag (x : Fin a × Vec n) : Fin b := (f x).1
-  let image (x : Fin a × Vec n) : Word (Fin p) n := (f x).2
+  let image (x : Fin a × Vec n) : (Fin n → (Fin p)) := (f x).2
   let S (i : Fin b) : Type := {x // tag x = i}
   have bound (i : Fin b) : (Fintype.card (S i) : ℝ) ≤ (5*ρ)^n := by
     refine h (S i) n {

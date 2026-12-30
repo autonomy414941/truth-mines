@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LowComplexityNumbers.Windows
+import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
 public import TruthMines.Results.LowComplexityNumbers.Nullity
 public import TruthMines.Results.IndependentBases.Spectrum
 
@@ -14,9 +14,12 @@ It depends on the number of blocks and the sum of their heights.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.LinearAlgebra.ThresholdBasis (width_gain)
 open scoped Classical
 
 open Module

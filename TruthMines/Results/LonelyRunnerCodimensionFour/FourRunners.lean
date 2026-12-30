@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.SubtorusSpectra
 public import Mathlib.Algebra.Field.ZMod
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -30,17 +34,10 @@ maximum-slope coalescing and the resulting codimension-`≤ 3` subtorus bound:
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 1: Universal `20`-Point Mod-`5` Shift-Scale Lemma -/
-
-private lemma distInt_of_mem_Ico {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
-    distInt x = min x (1 - x) := by
-  have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-  have hfr : Int.fract x = x := by rw [Int.fract, hfl]; simp
-  unfold distInt
-  rw [hfr]
 
 private lemma fifth_le_distInt_div5_add_fract {M : ZMod 5}
     (hM : M = 1 ∨ M = 2 ∨ M = 3) {f : ℝ} (hf0 : 0 ≤ f) (hf1 : f < 1) :
@@ -52,7 +49,7 @@ private lemma fifth_le_distInt_div5_add_fract {M : ZMod 5}
     rcases hM with rfl | rfl | rfl <;> simp only [h1, h2, h3] <;> norm_num
   have hlo : 0 ≤ ((M.val : ℝ) + f) / 5 := by linarith
   have hhi : ((M.val : ℝ) + f) / 5 < 1 := by linarith
-  rw [distInt_of_mem_Ico hlo hhi]
+  rw [distInt_of_mem_Ico_zero_one hlo hhi]
   exact le_min (by linarith) (by linarith)
 
 private lemma distInt_mod5_decomp (x : ℝ) (m ℓ r : ℕ) :
@@ -492,7 +489,7 @@ private lemma fifth_le_distInt_nat_div5 {u : ℕ} (hu : ¬ 5 ∣ u) :
   have hr_pos : 1 ≤ r := Nat.pos_of_ne_zero hr_ne
   change (1 : ℝ) / 5 ≤ distInt ((r : ℝ) / 5)
   interval_cases r <;>
-    · rw [distInt_of_mem_Ico (by norm_num) (by norm_num)]; norm_num
+    · rw [distInt_of_mem_Ico_zero_one (by norm_num) (by norm_num)]; norm_num
 
 private lemma lrc4_zero_mul5 {u₁ u₂ u₃ u₄ : ℕ}
     (h1 : ¬ 5 ∣ u₁) (h2 : ¬ 5 ∣ u₂) (h3 : ¬ 5 ∣ u₃) (h4 : ¬ 5 ∣ u₄) :

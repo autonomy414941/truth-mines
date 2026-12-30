@@ -13,6 +13,8 @@ to the small parameter space, so the ordinary degree cost is zero.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods Submodule

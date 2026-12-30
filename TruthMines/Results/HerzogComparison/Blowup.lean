@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.HerzogComparison.Removal
-public import TruthMines.Results.StanleyIdeal.Expansion
+public import TruthMines.Core.Combinatorics.SimplicialComplex.BlockExpansion
 
 /-!
 # Lifting a partition to blocks of variables
@@ -15,7 +15,9 @@ filter. Each exclusion costs at most one unit in the top size.
 
 namespace TruthMines.Results.HerzogComparison
 
-open Finset StanleyIdeal
+open TruthMines.Core.Combinatorics.BlockExpansion
+
+open Finset
 
 variable {V W : Type} [Fintype V] [Fintype W]
 

@@ -42,9 +42,10 @@ theorem cardinal_bound (talk : Talk n f g) (he : ∀ a b, f a b = b ∧ g a b = 
     (mul_nonneg (mass_nonneg (Nat.cast_nonneg (α := ℝ) (Fintype.card A)))
       (mass_nonneg (Nat.cast_nonneg (Fintype.card B)))) (pow_nonneg base_pos.le n)
   refine (pow_le_pow_left₀ hn hh 2).trans (hc.trans ?_)
-  apply mul_le_mul (budget_total hl (fun a b ↦ (he a b).1)) _ (by positivity) (by positivity)
-  rw [sum_comm]
-  exact budget_total hr (fun b a ↦ (he a b).2)
+  refine mul_le_mul (budget_total hl (fun a b ↦ (he a b).1)) ?_ ?_ (Nat.cast_nonneg _)
+  · rw [sum_comm]
+    exact budget_total hr (fun b a ↦ (he a b).2)
+  · exact sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- The rounding to 0.623 uses one integer comparison. -/
 private theorem log_base : -(8/9 : ℝ) * log base ≤ 0.623 * log 2 := by

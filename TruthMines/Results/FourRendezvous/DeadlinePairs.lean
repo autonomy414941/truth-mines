@@ -15,7 +15,6 @@ in the presence of the remaining vertex on the witnessing word.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
 
 namespace TruthMines.Results.FourRendezvous.Cover
 

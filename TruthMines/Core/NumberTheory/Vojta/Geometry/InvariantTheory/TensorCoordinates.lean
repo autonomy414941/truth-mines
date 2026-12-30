@@ -4,6 +4,7 @@
 -- Omit lemmas outside the relative Jacobian proof.
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory.Matrices
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.TensorPower
 
@@ -16,6 +17,7 @@ Preliminaries for the tensor certificate proof.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.LinearAlgebra.TensorPower
 namespace TruthMines.Core.NumberTheory.Vojta.Geometry.InvariantTheory
 
 open Matrix Module TruthMines.Core.LinearAlgebra.GeneralLinear TruthMines.Core.NumberTheory.Transcendence.MatrixApprox

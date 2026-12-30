@@ -30,7 +30,7 @@ Self-contained proofs for arbitrary finite bipartite multigraphs `(E, src : E �
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.BipartiteListColoring
+namespace TruthMines.Core.Combinatorics.BipartiteListColoring
 
 open Finset
 
@@ -241,7 +241,7 @@ theorem konig_bipartite_edge_coloring {E A B : Type*} [Fintype E] [DecidableEq E
         exact hex (dst e) h.2
       simp [hzero]
   obtain ⟨M, hMge, hMrow, hMcol⟩ := exists_regular_matrix_ge M₀ hrow₀ hcol₀
-  obtain ⟨σ, hσ_cnt⟩ := koenig_regular_decomp D rfl M hMrow hMcol
+  obtain ⟨σ, hσ_cnt⟩ := LinearAlgebra.koenig_regular_decomp D rfl M hMrow hMcol
   let colorsAt : Fin N → Fin N → Finset (Fin D) := fun i j =>
     Finset.univ.filter (fun c : Fin D => σ c i = j)
   have hcard_le : ∀ i j : Fin N,
@@ -677,4 +677,4 @@ theorem galvin_bipartite_list_edge_coloring {E A B C : Type*} [Fintype E] [Decid
 
 end GaleShapleyAndGalvin
 
-end TruthMines.Core.BipartiteListColoring
+end TruthMines.Core.Combinatorics.BipartiteListColoring

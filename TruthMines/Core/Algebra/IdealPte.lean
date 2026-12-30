@@ -20,7 +20,7 @@ Neither direction of this computation needs a nonzero constant.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.IdealPte
+namespace TruthMines.Core.Algebra.IdealPte
 
 open Polynomial Finset
 
@@ -179,4 +179,4 @@ theorem next_moment_of_const_diff {R : Type*} [CommRing R] {n : ℕ}
   rw [hx, hy, H x, H y, hsum, ← hc, pow_succ]
   ring
 
-end TruthMines.Core.IdealPte
+end TruthMines.Core.Algebra.IdealPte

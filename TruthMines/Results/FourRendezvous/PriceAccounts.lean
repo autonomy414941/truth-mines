@@ -14,7 +14,6 @@ other accounts rise in the same step.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
@@ -113,7 +112,7 @@ lemma cost_le (A : Automaton Q α) (F : Finset Q) (w : List α) :
   induction w with
   | nil => simp [gains]
   | cons a w ih =>
-    rw [gains, ← List.singleton_append, pull_append]
+    rw [gains, ← List.singleton_append, Automaton.preimage_append]
     linarith only [ih,(c.one_step A (A.preimage F w) a (p := c.cost)
       (Or.inr (Or.inr (Or.inr rfl)))).1]
 
@@ -126,10 +125,10 @@ lemma account (A : Automaton Q α) {p : Finset Q → ℝ} (hp : c.Account p)
     induction u with
     | nil => simpa using c.cost_le A F w
     | cons a u ih =>
-      rw [List.cons_append,gains,← List.singleton_append,pull_append]
+      rw [List.cons_append,gains,← List.singleton_append,Automaton.preimage_append]
       linarith only [ih,(c.one_step A (A.preimage F (u++w)) a hp).2]
   unfold drop
-  rw [← pull_append, add_max]
+  rw [← Automaton.preimage_append, add_max]
   exact max_le (by linarith only [h]) (by simpa using c.cost_le A F (u++w))
 
 end Charges

@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerMixedThresholds.Defs
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -25,7 +29,7 @@ Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 21:
 namespace TruthMines.LonelyRunnerMixedThresholds
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 
 private lemma nondiv_mul_of_lt {M s : ℕ} (hM : 1 ≤ M) (hs_pos : 0 < s) (hs_le : s ≤ M) :
     ¬ ((2 * M + 1) ∣ s * M) := by
@@ -98,12 +102,16 @@ private lemma refutation_on_1_2_2Mp1 {k M : ℕ} (hk : 3 ≤ k) (hM : 3 ≤ M) {
   let f : ℝ := Int.fract t
   have htf : t = (n : ℝ) + f := (Int.floor_add_fract t).symm
   have hf_lo : (M : ℝ) / (2 * (M : ℝ) + 1) ≤ f := by
-    have hdist0 : distInt t ≤ f := min_le_left _ _
+    have hdist0 : distInt t ≤ f := by
+      rw [distInt_eq_fract]
+      exact min_le_left _ _
     rw [one_mul] at h0
     exact le_trans h0 hdist0
   have hf_hi : f ≤ ((M : ℝ) + 1) / (2 * (M : ℝ) + 1) := by
     rw [one_mul] at h0
-    have hdist0 : distInt t ≤ 1 - f := min_le_right _ _
+    have hdist0 : distInt t ≤ 1 - f := by
+      rw [distInt_eq_fract]
+      exact min_le_right _ _
     have : (M : ℝ) / (2 * (M : ℝ) + 1) ≤ 1 - f := le_trans h0 hdist0
     have hsum : 1 - (M : ℝ) / (2 * (M : ℝ) + 1) = ((M : ℝ) + 1) / (2 * (M : ℝ) + 1) := by
       field_simp [hq_pos.ne']

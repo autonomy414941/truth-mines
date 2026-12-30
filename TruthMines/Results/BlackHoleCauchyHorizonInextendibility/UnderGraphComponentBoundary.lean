@@ -42,75 +42,8 @@ lemma timelike_causal_same_cone_neg
     (ht : g.form x t t < 0) (hv₁ : g.form x v₁ v₁ < 0) (hv₂ : g.form x v₂ v₂ ≤ 0)
     (htv₁ : g.form x t v₁ < 0) (htv₂ : g.form x t v₂ < 0) :
     g.form x v₁ v₂ < 0 := by
-  let α : ℝ := g.form x t v₁ / g.form x t t
-  let β : ℝ := g.form x t v₂ / g.form x t t
-  have hα_pos : 0 < α := div_pos_of_neg_of_neg htv₁ ht
-  have hβ_pos : 0 < β := div_pos_of_neg_of_neg htv₂ ht
-  let w₁ : TangentSpace I₄ x := v₁ - α • t
-  let w₂ : TangentSpace I₄ x := v₂ - β • t
-  have horth₁ : g.form x t w₁ = 0 := by
-    dsimp [w₁, α]; simp [smul_eq_mul, div_mul_cancel₀ _ ht.ne]
-  have horth₂ : g.form x t w₂ = 0 := by
-    dsimp [w₂, β]; simp [smul_eq_mul, div_mul_cancel₀ _ ht.ne]
-  let g_c0 : ContinuousLorentzianMetric4 M :=
-    { form := g.form
-      continuous_form := g.smooth_form.continuous
-      symmetric := g.symmetric
-      nondegenerate := g.nondegenerate
-      index_one := g.index_one }
-  have hperp_nn : ∀ w : TangentSpace I₄ x, g.form x t w = 0 → 0 ≤ g.form x w w := by
-    intro w hw
-    by_cases hw0 : w = 0
-    · simp [hw0]
-    · exact (continuousMetric_positive_perpendicular g_c0 ht hw0 hw).le
-  have hw₁_eq : g.form x v₁ v₁ = g.form x w₁ w₁ + α ^ 2 * g.form x t t := by
-    have hv : v₁ = w₁ + α • t := by simp [w₁]
-    conv_lhs => rw [hv]
-    simp [horth₁, g.symmetric x w₁ t, smul_eq_mul]; ring
-  have hw₂_eq : g.form x v₂ v₂ = g.form x w₂ w₂ + β ^ 2 * g.form x t t := by
-    have hv : v₂ = w₂ + β • t := by simp [w₂]
-    conv_lhs => rw [hv]
-    simp [horth₂, g.symmetric x w₂ t, smul_eq_mul]; ring
-  have hprod_eq : g.form x v₁ v₂ = g.form x w₁ w₂ + α * β * g.form x t t := by
-    have hv1 : v₁ = w₁ + α • t := by simp [w₁]
-    have hv2 : v₂ = w₂ + β • t := by simp [w₂]
-    conv_lhs => rw [hv1, hv2]
-    simp [horth₁, horth₂, g.symmetric x w₁ t, smul_eq_mul]; ring
-  have hw₁_lt : g.form x w₁ w₁ < α ^ 2 * (-g.form x t t) := by linarith [hv₁, hw₁_eq]
-  have hw₂_le : g.form x w₂ w₂ ≤ β ^ 2 * (-g.form x t t) := by linarith [hv₂, hw₂_eq]
-  have hw₁_nn : 0 ≤ g.form x w₁ w₁ := hperp_nn w₁ horth₁
-  have hw₂_nn : 0 ≤ g.form x w₂ w₂ := hperp_nn w₂ horth₂
-  -- Cauchy-Schwarz: g(w₁, w₂) ≤ α * β * (-g(t, t)) with strict inequality since g(w₁, w₁) < α²(-g(t,t))
-  have horth_comb : g.form x t (β • w₁ - α • w₂) = 0 := by
-    simp [horth₁, horth₂, smul_eq_mul]
-  have hcomb_nn : 0 ≤ g.form x (β • w₁ - α • w₂) (β • w₁ - α • w₂) :=
-    hperp_nn _ horth_comb
-  have hcomb_exp : g.form x (β • w₁ - α • w₂) (β • w₁ - α • w₂) =
-      β ^ 2 * g.form x w₁ w₁ - 2 * α * β * g.form x w₁ w₂ + α ^ 2 * g.form x w₂ w₂ := by
-    simp [g.symmetric x w₂ w₁, smul_eq_mul]; ring
-  rw [hcomb_exp] at hcomb_nn
-  have h1 : β ^ 2 * g.form x w₁ w₁ < α ^ 2 * β ^ 2 * (-g.form x t t) := by
-    have hb2 : 0 < β ^ 2 := sq_pos_of_pos hβ_pos
-    nlinarith [hw₁_lt, hb2]
-  have h2 : α ^ 2 * g.form x w₂ w₂ ≤ α ^ 2 * β ^ 2 * (-g.form x t t) := by
-    have ha2 : 0 ≤ α ^ 2 := sq_nonneg α
-    nlinarith [hw₂_le, ha2]
-  have h3 : 2 * α * β * g.form x w₁ w₂ < 2 * α ^ 2 * β ^ 2 * (-g.form x t t) := by
-    linarith [hcomb_nn, h1, h2]
-  have hab_pos : 0 < 2 * α * β := by positivity
-  have hcs : g.form x w₁ w₂ < α * β * (-g.form x t t) := by
-    nlinarith [h3, hab_pos]
-  linarith [hprod_eq, hcs]
-
-private def toSCMetric4
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) :
-    TruthMines.StrongCosmicCensorship.ContinuousLorentzianMetric4 M_ext where
-  form := g_ext.form
-  continuous_form := g_ext.continuous_form
-  symmetric := g_ext.symmetric
-  nondegenerate := g_ext.nondegenerate
-  index_one := g_ext.index_one
+  have hv₂_ne : v₂ ≠ 0 := fun h => by simp [h] at htv₂
+  exact g.pair_neg_of_future ht hv₁ htv₁ ⟨hv₂, htv₂.le⟩ hv₂_ne
 
 private def toSCTimeOrient4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -127,28 +60,12 @@ private lemma joinTimeSpatial4_toSC_eq (t : ℝ) (x : Vec3) :
   · rfl
   · fin_cases i <;> rfl
 
-private lemma toSCProperC0
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M}
-    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
-    (hc0 : IsProperC0Extension4 g g_ext ι) :
-    TruthMines.StrongCosmicCensorship.IsProperC0Extension4 g (toSCMetric4 g_ext) ι where
-  smooth_emb := hc0.smooth_emb
-  injective := hc0.injective
-  isOpenMap := hc0.isOpenMap
-  proper_range := hc0.proper_range
-  isometry := hc0.isometry
-
 private lemma cMetricInChart4_toSC_eq
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext) (c : OpenPartialHomeomorph M_ext Vec4)
     (y : Vec4) (a b : Fin 4) :
-    TruthMines.StrongCosmicCensorship.cMetricInChart4 (toSCMetric4 g_ext) c y a b =
-      cMetricInChart4 g_ext c y a b := by
-  dsimp [TruthMines.StrongCosmicCensorship.cMetricInChart4, cMetricInChart4, toSCMetric4]
-  rw [← basisVec4_eq_bhu a, ← basisVec4_eq_bhu b]
+    TruthMines.StrongCosmicCensorship.cMetricInChart4 g_ext c y a b =
+      cMetricInChart4 g_ext c y a b := rfl
 
 private lemma minkowskiInvMat4_eq_minkowskiMat4 (a b : Fin 4) :
     TruthMines.StrongCosmicCensorship.minkowskiInvMat4 a b = minkowskiMat4 a b := by
@@ -212,7 +129,6 @@ lemma exists_component_underGraphBoundaryChart4
   rcases hp_ext with ⟨hp_not_range, γ, U_ext, s₀, u₂, hγ_smooth, hγ1, hU_open, hp_U,
     hs₀, hu₂_lt, hγ_time, hγ_fut, hγ_in_U, hcomp_sub⟩
   have h_diam := hasCompactCausalDiamonds4_of_globallyHyperbolic h_gh
-  have hc0_sc := toSCProperC0 hc0
   obtain ⟨c_al, hc_al, ε₀, R₁, σ_γ, hε₀_pos, hR₁_pos, hdisj_U, hp1_src, hc1_zero,
       hcyl_target, _, hM_near, hσ_cd, hσ_0, hσ_deriv_pos, hσ_range, hσ_axis⟩ :=
     exists_alignedNearlyMinkowskiChart4 g_ext hγ_smooth (hγ_time 1 ⟨zero_le_one, le_rfl⟩)
@@ -241,7 +157,7 @@ lemma exists_component_underGraphBoundaryChart4
   have hball_target : Metric.ball (0 : Vec4) R_ball ⊆ c_al.target :=
     hball_sub_cyl.trans hcyl_target
   have hM_near_sc : ∀ y ∈ Metric.ball (0 : Vec4) R_ball, ∀ a b : Fin 4,
-      |TruthMines.StrongCosmicCensorship.cMetricInChart4 (toSCMetric4 g_ext) c_al y a b -
+      |TruthMines.StrongCosmicCensorship.cMetricInChart4 g_ext c_al y a b -
         TruthMines.StrongCosmicCensorship.minkowskiInvMat4 a b| ≤ 1 / 500 := by
     intro y hy a b
     rw [cMetricInChart4_toSC_eq, minkowskiInvMat4_eq_minkowskiMat4]
@@ -342,7 +258,7 @@ lemma exists_component_underGraphBoundaryChart4
       hstem_ex (-4 * h₀) ⟨le_rfl, by linarith⟩
     obtain ⟨x_top, _, hx_top_src, hc_top, _⟩ :=
       hstem_ex t_top ⟨by dsimp [t_top, gap]; linarith [norm_nonneg z'], ht_top_neg⟩
-    have hT_anc_sc : (toSCMetric4 g_ext).form (ι x_anc)
+    have hT_anc_sc : g_ext.form (ι x_anc)
         (mfderiv I₄ I₄ ι x_anc ((toSCTimeOrient4 T).vec x_anc))
         (AtlasChart.field c_al (TruthMines.BlackHoleUniqueness.basisVec4 0) (ι x_anc)) < 0 := by
       rw [← basisVec4_eq_bhu 0]; exact hT_anc
@@ -385,7 +301,7 @@ lemma exists_component_underGraphBoundaryChart4
       refine ⟨by rw [joinTimeSpatial4_zero, abs_lt]; exact ⟨by linarith, by linarith⟩,
         by rw [spatialProj4_joinTimeSpatial4]; linarith⟩
     have hall := TruthMines.StrongCosmicCensorship.linear_cone_homotopy_mem_range4
-      hc0_sc h_diam hc_al hR_ball_pos hball_target hM_near_sc
+      hc0 h_diam hc_al hR_ball_pos hball_target hM_near_sc
       hx_anc_src hx_top_src hT_anc_sc hβ₀_smooth hα₁_smooth
       (by rw [hβ₀_0, hc_anc]) (by rw [hβ₀_1, hc_top])
       (by rw [hα₁_0, hσ₀, hc_anc]) (by rw [hα₁_1, hσ₂, hc_top])
@@ -396,7 +312,7 @@ lemma exists_component_underGraphBoundaryChart4
   -- Step B: cone comparison between vertical segments
   obtain ⟨x_base, _, hx_base_src, hc_base, hT_base⟩ :=
     hstem_ex (-h₀) ⟨by linarith, by linarith⟩
-  have hT_base_sc : (toSCMetric4 g_ext).form (ι x_base)
+  have hT_base_sc : g_ext.form (ι x_base)
       (mfderiv I₄ I₄ ι x_base ((toSCTimeOrient4 T).vec x_base))
       (AtlasChart.field c_al (TruthMines.BlackHoleUniqueness.basisVec4 0) (ι x_base)) < 0 := by
     rw [← basisVec4_eq_bhu 0]; exact hT_base
@@ -528,7 +444,7 @@ lemma exists_component_underGraphBoundaryChart4
       refine ⟨by rw [joinTimeSpatial4_zero, abs_lt]; exact ⟨by linarith, by linarith⟩,
         by rw [spatialProj4_joinTimeSpatial4]; linarith⟩
     have hall := TruthMines.StrongCosmicCensorship.linear_cone_homotopy_mem_range4
-      hc0_sc h_diam hc_al hR_ball_pos hball_target hM_near_sc
+      hc0 h_diam hc_al hR_ball_pos hball_target hM_near_sc
       hx_base_src hx_Thi_src hT_base_sc hβ₀_smooth hα₁_smooth
       (by rw [hβ₀_0, hσ_b0, hc_base]) (by rw [hβ₀_1, hσ_b2, hc_x_Thi])
       (by rw [hα₁_0, hσ_a0, hc_base]) (by rw [hα₁_1, hσ_a2, hc_x_Thi])

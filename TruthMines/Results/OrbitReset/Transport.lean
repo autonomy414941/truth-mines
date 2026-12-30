@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.OrbitReset.Means
-public import TruthMines.Results.SubcubicSynchronization.Rigidity
 public import TruthMines.Core.Automata.Krylov
 
 /-!
@@ -19,8 +18,7 @@ positive in at most as many steps as there are colors.
 
 @[expose] public section
 
-open Finset TruthMines.Results.TransitiveReset
-open TruthMines.Results.SubcubicSynchronization TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.OrbitReset
 
@@ -126,17 +124,15 @@ private lemma Tests.positive_aux (ho : Classifies (forward A) o) (hc : A.IsStron
       exact hz.not_ge (he ▸ (sum_nonpos (fun x _ => hn x)))
     obtain ⟨x,a,hx,he⟩ := exit_edge hc hx hp
     let p := A.pushMap [a] (fun y => h (o y))
-    have hn (y) : 0 ≤ p y := sum_nonneg (fun _ _ => hh _)
+    have hn (y) : 0 ≤ p y := A.pushMap_nonneg (fun x => hh (o x)) [a] y
     let g (i) := h i + mean o p i
     have hl (i) : h i ≤ g i := le_add_of_nonneg_right (mean_nonneg hn o i)
     have hs : missing g ⊂ missing h := by
       refine ⟨fun i hi => mem_filter.mpr ⟨mem_univ _,fun hi' =>
         (mem_filter.mp hi).2 (hi'.trans_le (hl _))⟩,?_⟩
       intro hsub
-      have hpos : 0 < p (A.step x a) := by
-        apply hx.trans_le
-        apply single_le_sum (f := fun y => h (o y)) (fun _ _ => hh _)
-        exact mem_filter.mpr ⟨mem_univ _,rfl⟩
+      have hpos : 0 < p (A.step x a) :=
+        hx.trans_le (A.le_pushMap (fun y => hh (o y)) [a] x)
       exact (mem_filter.mp (hsub (mem_filter.mpr ⟨mem_univ _,he⟩))).2
         (add_pos_of_nonneg_of_pos (hh _) (mean_pos hn hpos o))
     refine ih (h := g) (z := z+z) ?_ (add_pos hz hz) (fun i => (hh i).trans (hl i))

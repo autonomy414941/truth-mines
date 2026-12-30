@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Reflection
 import Mathlib.Analysis.PSeries
 
@@ -14,6 +15,8 @@ the real conductor exponent without rounding it to an integer.
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.HybridDensity.LogFree
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im height_add)
 
 open HybridDensity Complex
 open scoped ComplexConjugate

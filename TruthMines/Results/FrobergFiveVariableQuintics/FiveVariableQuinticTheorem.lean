@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine
 
 open MvPolynomial Module
 

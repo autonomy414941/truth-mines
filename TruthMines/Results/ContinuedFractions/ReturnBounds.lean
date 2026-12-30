@@ -14,6 +14,8 @@ bound uses the repeated block.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open MahlerPeriods Core.Combinatorics.Words

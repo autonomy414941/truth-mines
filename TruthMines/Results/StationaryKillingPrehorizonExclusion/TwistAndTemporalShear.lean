@@ -5,11 +5,13 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import TruthMines.Results.DegenerateErgoregionKillingExtension.Calculus4
 public import TruthMines.Results.DegenerateErgoregionKillingExtension.TwistPotentialAndCircularity4
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.ClosedQuasiHorizonExclusion
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Ernst Twist 1-Form, Kostant Wave Equation, and Null-Frame Twist Algebra
 
-1. Transports `ricci4_pullback_on`, `kostant_killing_second_covDeriv4`, `twistDualVec4`,
+1. Uses the shared coordinate Ricci pullback directly on `Vec4`, and transports
+   `kostant_killing_second_covDeriv4`, `twistDualVec4`,
    `twistOneForm4`, `pderiv4_twistOneForm4_comm_of_vacuum`, and `sum_leviCivita4_mul_four_eq_det`
    to `Vec4 = EuclideanSpace ℝ (Fin 4)`.
 2. Establishes the 4D pure-vacuum stationary Killing wave equation
@@ -271,44 +273,20 @@ lemma ricci4_pullback_on_e4 {Φ : Vec4 → Vec4} {g : Sym2Field4} {U V : Set Vec
     ricci4 (pullbackSym2_4 Φ g) x i j =
       ∑ p : Fin 4, ∑ q : Fin 4,
         ricci4 g (Φ x) p q * jacobianMat4 Φ x p i * jacobianMat4 Φ x q j := by
-  let Φ_leg : LegVec4 → LegVec4 := fun y => toLeg4 (Φ (toLeg4.symm y))
-  have hU_leg : IsOpen (toLeg4 '' U) := toLeg4.toHomeomorph.isOpenMap U hU
-  have hV_leg : IsOpen (toLeg4 '' V) := toLeg4.toHomeomorph.isOpenMap V hV
-  have hmaps_leg : MapsTo Φ_leg (toLeg4 '' U) (toLeg4 '' V) := by
-    rintro y ⟨z, hz, rfl⟩; dsimp [Φ_leg]; rw [toLeg4.symm_apply_apply]
-    exact ⟨Φ z, hmaps hz, rfl⟩
-  have hΦ_leg : ContDiffOn ℝ 3 Φ_leg (toLeg4 '' U) := by
-    have hpre : ∀ y ∈ toLeg4 '' U, toLeg4.symm y ∈ U := by
-      rintro y ⟨z, hz, rfl⟩; simpa using hz
-    exact ((toLeg4.contDiff.comp_contDiffOn
-      (hΦ.comp toLeg4.symm.contDiff.contDiffOn hpre)).of_le (by simp))
-  have hg_leg : ∀ p q : Fin 4, ContDiffOn ℝ 2 (fun y => toLegMetric4 g y p q) (toLeg4 '' V) := by
-    intro p q
-    have hpre : ∀ y ∈ toLeg4 '' V, toLeg4.symm y ∈ V := by
-      rintro y ⟨z, hz, rfl⟩; simpa using hz
-    exact ((hg p q).comp toLeg4.symm.contDiff.contDiffOn hpre).of_le (by simp)
-  have hsymm_leg : ∀ y ∈ toLeg4 '' V, (toLegMetric4 g y).IsSymm := by
-    rintro y ⟨z, hz, rfl⟩; dsimp [toLegMetric4]; rw [toLeg4.symm_apply_apply]; exact hg_symm z hz
-  have hjac_eq :
-      TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg (toLeg4 x) =
-        jacobianMat4 Φ x := by
-    ext m a; exact leg_pderiv4_comp a (fun z => Φ z m) x
-  have hJ_leg : IsUnit
-      (TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg (toLeg4 x)).det := by
-    rwa [hjac_eq]
-  have hG_leg : IsUnit (toLegMetric4 g (Φ_leg (toLeg4 x))).det := by
-    dsimp [toLegMetric4, Φ_leg]; rw [toLeg4.symm_apply_apply, toLeg4.symm_apply_apply]; exact hG
-  have h1 := TruthMines.DegenerateErgoregionKillingExtension.ricci4_pullback_on
-    hU_leg hV_leg hmaps_leg hΦ_leg hg_leg hsymm_leg ⟨x, hx, rfl⟩ hJ_leg hG_leg i j
-  have hpb_fn : TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4
-      Φ_leg (toLegMetric4 g) = toLegMetric4 (pullbackSym2_4 Φ g) := by
-    funext y; simpa [toLegMetric4, Φ_leg] using leg_pullbackSym2_4_eq Φ g (toLeg4.symm y)
-  rw [hpb_fn, leg_ricci4_eq, hjac_eq] at h1
-  rw [h1]
-  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-  have hΦx : Φ_leg (toLeg4 x) = toLeg4 (Φ x) := by
-    dsimp [Φ_leg]; rw [toLeg4.symm_apply_apply]
-  rw [hΦx, leg_ricci4_eq]
+  have hΦ3 : ContDiffOn ℝ 3 Φ U := hΦ.of_le (by simp)
+  have hg2 (a b : Fin 4) : ContDiffOn ℝ 2 (fun w => g w a b) V :=
+    (hg a b).of_le (by simp)
+  have hJ' : (jacobianMat4 Φ x).det ≠ 0 := isUnit_iff_ne_zero.mp hJ
+  have hG' : (g (Φ x)).det ≠ 0 := isUnit_iff_ne_zero.mp hG
+  have hdet : (pullbackSym2_4 Φ g x).det ≠ 0 := by
+    simp only [pullbackSym2_4, Matrix.det_mul, Matrix.det_transpose]
+    exact mul_ne_zero (mul_ne_zero hJ' hG') hJ'
+  have hpbg : ∀ a b : Fin 4, ContDiffOn ℝ 2 (fun w => pullbackSym2_4 Φ g w a b) U :=
+    TruthMines.Core.Geometry.Lorentzian.Coordinate.pullback_contDiffOn_c2
+      basisVec4 (EuclideanSpace.proj (𝕜 := ℝ)) hU hΦ3 hmaps hg2
+  exact TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci_pullback_c3
+    basisVec4 (EuclideanSpace.proj (𝕜 := ℝ)) vec4_eq_sum_basis
+    hU hV hΦ3 hmaps hg2 hg_symm hpbg (fun _ _ => rfl) hx hdet hG' i j
 
 /-- Kostant Killing second covariant-derivative identity on `Vec4`:
 `D_u F_{ab} = ∑_s R_{baus} X^s` for `F_{ab} = covDerivCovec4 g X x a b`. -/

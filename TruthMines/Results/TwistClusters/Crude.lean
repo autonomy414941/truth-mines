@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Mollifier
 public import TruthMines.Results.TwistClusters.Sieve
 public import TruthMines.Results.HybridDensity.Reflection
@@ -7,6 +8,8 @@ public import TruthMines.Results.HybridDensity.Reflection
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (height_add)
 
 open HybridDensity Complex Finset MeasureTheory
 open scoped Classical

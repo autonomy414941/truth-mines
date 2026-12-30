@@ -1798,7 +1798,7 @@ theorem qbarToComplexPoint_toQbarPointNF (L : IntermediateField ℚ ℂ) [Number
               (shortWeierstrassCurve (A : L) (B : L)).toAffine := by
             ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
           rwa [h]) := rfl
-    rw [h1, Point.map_some, Point.map_some, affineEqPointEquiv_some]
+    rw [h1, Point.map_some, Point.map_some]
     rfl
 
 theorem point_map_toQbarPointNF (L : IntermediateField ℚ ℂ) [NumberField L] (A B : ℤ)

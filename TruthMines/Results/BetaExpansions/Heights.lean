@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.BetaExpansions.Local
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.ABC.HeightBounds
 
 /-!
 # Logarithmic height of remainders
@@ -12,10 +14,14 @@ at a place has disappeared from the bound except for a constant.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
+
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith Transcendence.CurvePeriods MahlerPeriods
-open LacunarySeries Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
+open Core.NumberTheory Arith Transcendence.CurvePeriods
+open Filter Real
 open scoped Classical Topology
 
 variable {K : Type} [Field K] [NumberField K] [Algebra K ℂ] [Sampling]
@@ -34,7 +40,9 @@ theorem HasPrefixes.height_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α�
   have hn₁ : (1 : ℝ) ≤ n := by exact_mod_cast hn'
   have he (v : Place K) (hv : v ∉ S) : log (max (v.abv (remainder α f d Z i)) 1) = 0 := by
     rw [max_eq_right (hS v hv _), log_one]
-  rw [← (height_mean _).eq, S.mean_eq_sum he, Marks.mass, Finset.sum_mul, ← Finset.sum_add_distrib]
+  have hm := ABC.hasMean_height_div (remainder α f d Z i) 1
+  simp only [map_one, div_one] at hm
+  rw [← hm.eq, S.mean_eq_sum he, Marks.mass, Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun v _ => ?_
   rw [← mul_add, ← log_mul (zero_lt_one.trans_le (hc v)).ne' (zero_lt_one.trans_le hn₁).ne']
   refine mul_le_mul_of_nonneg_left (v.val.log_max_le

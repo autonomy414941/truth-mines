@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.RamanujanTauPrimeValuesAndAbcBounds.Statement
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 public import Mathlib.Algebra.Polynomial.BigOperators
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Data.ZMod.Basic
@@ -23,6 +24,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Polynomial
 open Polynomial
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 @[expose] public section
 
@@ -123,63 +125,37 @@ lemma qFactorialPoly_ne_zero (m : ℕ) : qFactorialPoly m ≠ 0 := by
     rw [qFactorialPoly_succ]
     exact mul_ne_zero ih (one_sub_X_pow_ne_zero (by omega))
 
-/-- Gaussian `q`-binomial polynomial `[n choose k]_X` in `ℤ[X]`. -/
-noncomputable def qBinomPoly : ℕ → ℕ → ℤ[X]
-  | 0, 0 => 1
-  | 0, _ + 1 => 0
-  | _ + 1, 0 => 1
-  | n + 1, k + 1 => (X : ℤ[X]) ^ (k + 1) * qBinomPoly n (k + 1) + qBinomPoly n k
-
-lemma qBinomPoly_zero_right (n : ℕ) : qBinomPoly n 0 = 1 := by
-  cases n <;> rfl
-
-lemma qBinomPoly_of_gt {n k : ℕ} (h : n < k) : qBinomPoly n k = 0 := by
-  induction n generalizing k with
-  | zero =>
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-    rfl
-  | succ n ih =>
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-    simp only [qBinomPoly]
-    rw [ih (by omega), ih (by omega), mul_zero, add_zero]
-
-lemma qBinomPoly_self (n : ℕ) : qBinomPoly n n = 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    simp only [qBinomPoly, qBinomPoly_of_gt (Nat.lt_succ_self n), mul_zero, zero_add, ih]
-
 /-- Denominator-free `q`-factorial characterization `[n choose k]_X · (q; q)_k (q; q)_{n-k} = (q; q)_n`. -/
 theorem qFactorialPoly_mul_qBinomPoly {n k : ℕ} (hk : k ≤ n) :
-    qFactorialPoly k * qFactorialPoly (n - k) * qBinomPoly n k = qFactorialPoly n := by
+    qFactorialPoly k * qFactorialPoly (n - k) * gaussianBinomialPoly ℤ n k = qFactorialPoly n := by
   induction n generalizing k with
   | zero =>
     have hk0 : k = 0 := by omega
     subst hk0
-    simp [qFactorialPoly_zero, qBinomPoly]
+    simp [qFactorialPoly_zero]
   | succ n ih =>
     rcases eq_or_lt_of_le (Nat.zero_le k) with h0 | hkpos
     · subst h0
-      simp [qFactorialPoly_zero, qBinomPoly_zero_right]
+      simp [qFactorialPoly_zero, gaussianBinomialPoly_zero_right]
     · rcases eq_or_lt_of_le hk with rfl | hklt
-      · simp [qFactorialPoly_zero, qBinomPoly_self]
+      · simp [qFactorialPoly_zero, gaussianBinomialPoly_self]
       · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
         have hjn : j + 1 ≤ n := by omega
         have hsub : n + 1 - (j + 1) = (n - (j + 1)) + 1 := by omega
         have hsub2 : n - j = (n - (j + 1)) + 1 := by omega
-        simp only [qBinomPoly]
+        rw [gaussianBinomialPoly_succ_succ]
         rw [mul_add]
         have hterm1 :
             qFactorialPoly (j + 1) * qFactorialPoly (n + 1 - (j + 1)) *
-                ((X : ℤ[X]) ^ (j + 1) * qBinomPoly n (j + 1)) =
+                ((X : ℤ[X]) ^ (j + 1) * gaussianBinomialPoly ℤ n (j + 1)) =
               (X : ℤ[X]) ^ (j + 1) * (1 - (X : ℤ[X]) ^ (n - j)) *
-                (qFactorialPoly (j + 1) * qFactorialPoly (n - (j + 1)) * qBinomPoly n (j + 1)) := by
+                (qFactorialPoly (j + 1) * qFactorialPoly (n - (j + 1)) * gaussianBinomialPoly ℤ n (j + 1)) := by
           rw [hsub, qFactorialPoly_succ (n - (j + 1)), ← hsub2]
           ring
         have hterm2 :
-            qFactorialPoly (j + 1) * qFactorialPoly (n + 1 - (j + 1)) * qBinomPoly n j =
+            qFactorialPoly (j + 1) * qFactorialPoly (n + 1 - (j + 1)) * gaussianBinomialPoly ℤ n j =
               (1 - (X : ℤ[X]) ^ (j + 1)) *
-                (qFactorialPoly j * qFactorialPoly (n - j) * qBinomPoly n j) := by
+                (qFactorialPoly j * qFactorialPoly (n - j) * gaussianBinomialPoly ℤ n j) := by
           rw [qFactorialPoly_succ j, show n + 1 - (j + 1) = n - j by omega]
           ring
         rw [hterm1, hterm2, ih hjn, ih (by omega : j ≤ n), qFactorialPoly_succ n]
@@ -192,7 +168,7 @@ theorem qFactorialPoly_mul_qBinomPoly {n k : ℕ} (hk : k ≤ n) :
               rw [← pow_add, hexp, mul_comm]
 
 lemma qBinomPoly_symm {n k : ℕ} (hk : k ≤ n) :
-    qBinomPoly n (n - k) = qBinomPoly n k := by
+    gaussianBinomialPoly ℤ n (n - k) = gaussianBinomialPoly ℤ n k := by
   have h1 := qFactorialPoly_mul_qBinomPoly (n := n) (k := n - k) (Nat.sub_le n k)
   rw [Nat.sub_sub_self hk] at h1
   have h2 := qFactorialPoly_mul_qBinomPoly hk
@@ -200,10 +176,10 @@ lemma qBinomPoly_symm {n k : ℕ} (hk : k ≤ n) :
     mul_ne_zero (qFactorialPoly_ne_zero k) (qFactorialPoly_ne_zero (n - k))
   apply mul_left_cancel₀ hnz
   calc
-    qFactorialPoly k * qFactorialPoly (n - k) * qBinomPoly n (n - k)
-        = qFactorialPoly (n - k) * qFactorialPoly k * qBinomPoly n (n - k) := by ring
+    qFactorialPoly k * qFactorialPoly (n - k) * gaussianBinomialPoly ℤ n (n - k)
+        = qFactorialPoly (n - k) * qFactorialPoly k * gaussianBinomialPoly ℤ n (n - k) := by ring
     _ = qFactorialPoly n := h1
-    _ = qFactorialPoly k * qFactorialPoly (n - k) * qBinomPoly n k := h2.symm
+    _ = qFactorialPoly k * qFactorialPoly (n - k) * gaussianBinomialPoly ℤ n k := h2.symm
 
 /-! ## Modular `X^M`-congruences for `q`-factorial products -/
 
@@ -238,30 +214,30 @@ private lemma qFactorialPoly_split {a b : ℕ} (hab : a ≤ b) :
 
 /-- Key `q`-binomial stabilization: `(q; q)_N [2N choose N + j]_q ≡ 1 (mod X^{N - j + 1})`. -/
 lemma pow_dvd_qFactorialPoly_mul_central_qBinom {N j : ℕ} (hj : j ≤ N) :
-    (X : ℤ[X]) ^ (N - j + 1) ∣ (qFactorialPoly N * qBinomPoly (2 * N) (N + j) - 1) := by
+    (X : ℤ[X]) ^ (N - j + 1) ∣ (qFactorialPoly N * gaussianBinomialPoly ℤ (2 * N) (N + j) - 1) := by
   have hmain := qFactorialPoly_mul_qBinomPoly (n := 2 * N) (k := N + j) (by omega)
   rw [show 2 * N - (N + j) = N - j by omega] at hmain
   have hsplit2N := qFactorialPoly_split (a := N + j) (b := 2 * N) (by omega)
   have hcancel :
-      qFactorialPoly (N - j) * qBinomPoly (2 * N) (N + j) =
+      qFactorialPoly (N - j) * gaussianBinomialPoly ℤ (2 * N) (N + j) =
         ∏ i ∈ Finset.Icc (N + j + 1) (2 * N), (1 - (X : ℤ[X]) ^ i) := by
     apply mul_left_cancel₀ (qFactorialPoly_ne_zero (N + j))
     calc
-      qFactorialPoly (N + j) * (qFactorialPoly (N - j) * qBinomPoly (2 * N) (N + j))
-          = qFactorialPoly (N + j) * qFactorialPoly (N - j) * qBinomPoly (2 * N) (N + j) := by
+      qFactorialPoly (N + j) * (qFactorialPoly (N - j) * gaussianBinomialPoly ℤ (2 * N) (N + j))
+          = qFactorialPoly (N + j) * qFactorialPoly (N - j) * gaussianBinomialPoly ℤ (2 * N) (N + j) := by
               ring
       _ = qFactorialPoly (2 * N) := hmain
       _ = qFactorialPoly (N + j) *
             ∏ i ∈ Finset.Icc (N + j + 1) (2 * N), (1 - (X : ℤ[X]) ^ i) := hsplit2N
   have hsplitN := qFactorialPoly_split (a := N - j) (b := N) (by omega)
   have hprod :
-      qFactorialPoly N * qBinomPoly (2 * N) (N + j) =
+      qFactorialPoly N * gaussianBinomialPoly ℤ (2 * N) (N + j) =
         (∏ m ∈ Finset.Icc (N - j + 1) N, (1 - (X : ℤ[X]) ^ m)) *
           (∏ i ∈ Finset.Icc (N + j + 1) (2 * N), (1 - (X : ℤ[X]) ^ i)) := by
     calc
-      qFactorialPoly N * qBinomPoly (2 * N) (N + j)
+      qFactorialPoly N * gaussianBinomialPoly ℤ (2 * N) (N + j)
           = (∏ m ∈ Finset.Icc (N - j + 1) N, (1 - (X : ℤ[X]) ^ m)) *
-              (qFactorialPoly (N - j) * qBinomPoly (2 * N) (N + j)) := by
+              (qFactorialPoly (N - j) * gaussianBinomialPoly ℤ (2 * N) (N + j)) := by
             rw [hsplitN]; ring
       _ = (∏ m ∈ Finset.Icc (N - j + 1) N, (1 - (X : ℤ[X]) ^ m)) *
             (∏ i ∈ Finset.Icc (N + j + 1) (2 * N), (1 - (X : ℤ[X]) ^ i)) := by
@@ -287,23 +263,23 @@ theorem cauchy_qBinom_prod (n : ℕ) :
     ∏ i ∈ Finset.range n, ((X : (ℤ[X])[X]) - C ((X : ℤ[X]) ^ i)) =
       ∑ k ∈ Finset.range (n + 1),
         C (((-1 : ℤ[X]) ^ (n - k)) * ((X : ℤ[X]) ^ ((n - k) * (n - k - 1) / 2)) *
-          qBinomPoly n k) * (X : (ℤ[X])[X]) ^ k := by
+          gaussianBinomialPoly ℤ n k) * (X : (ℤ[X])[X]) ^ k := by
   induction n with
   | zero =>
-    simp [qBinomPoly]
+    simp
   | succ n ih =>
     rw [Finset.prod_range_succ, ih, Finset.sum_mul]
     have hsplit :
         ∑ k ∈ Finset.range (n + 1),
             C (((-1 : ℤ[X]) ^ (n - k)) * ((X : ℤ[X]) ^ ((n - k) * (n - k - 1) / 2)) *
-              qBinomPoly n k) * (X : (ℤ[X])[X]) ^ k *
+              gaussianBinomialPoly ℤ n k) * (X : (ℤ[X])[X]) ^ k *
               ((X : (ℤ[X])[X]) - C ((X : ℤ[X]) ^ n)) =
           (∑ k ∈ Finset.range (n + 1),
             C (((-1 : ℤ[X]) ^ (n - k)) * ((X : ℤ[X]) ^ ((n - k) * (n - k - 1) / 2)) *
-              qBinomPoly n k) * (X : (ℤ[X])[X]) ^ (k + 1)) -
+              gaussianBinomialPoly ℤ n k) * (X : (ℤ[X])[X]) ^ (k + 1)) -
           (∑ k ∈ Finset.range (n + 1),
             C (((-1 : ℤ[X]) ^ (n - k)) * ((X : ℤ[X]) ^ ((n - k) * (n - k - 1) / 2 + n)) *
-              qBinomPoly n k) * (X : (ℤ[X])[X]) ^ k) := by
+              gaussianBinomialPoly ℤ n k) * (X : (ℤ[X])[X]) ^ k) := by
       rw [← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       rw [pow_add (X : ℤ[X]) ((n - k) * (n - k - 1) / 2) n]
@@ -313,37 +289,37 @@ theorem cauchy_qBinom_prod (n : ℕ) :
     rw [Finset.sum_range_succ _ n]
     have htop1 :
         C (((-1 : ℤ[X]) ^ (n - n)) * ((X : ℤ[X]) ^ ((n - n) * (n - n - 1) / 2)) *
-          qBinomPoly n n) * (X : (ℤ[X])[X]) ^ (n + 1) =
+          gaussianBinomialPoly ℤ n n) * (X : (ℤ[X])[X]) ^ (n + 1) =
         C (((-1 : ℤ[X]) ^ (n + 1 - (n + 1))) *
           ((X : ℤ[X]) ^ ((n + 1 - (n + 1)) * (n + 1 - (n + 1) - 1) / 2)) *
-          qBinomPoly (n + 1) (n + 1)) * (X : (ℤ[X])[X]) ^ (n + 1) := by
-      simp [qBinomPoly_self]
+          gaussianBinomialPoly ℤ (n + 1) (n + 1)) * (X : (ℤ[X])[X]) ^ (n + 1) := by
+      simp [gaussianBinomialPoly_self]
     rw [htop1]
     rw [Finset.sum_range_succ' (fun k ↦
       C (((-1 : ℤ[X]) ^ (n - k)) * ((X : ℤ[X]) ^ ((n - k) * (n - k - 1) / 2 + n)) *
-        qBinomPoly n k) * (X : (ℤ[X])[X]) ^ k) n]
+        gaussianBinomialPoly ℤ n k) * (X : (ℤ[X])[X]) ^ k) n]
     have hbot :
         - (C (((-1 : ℤ[X]) ^ (n - 0)) * ((X : ℤ[X]) ^ ((n - 0) * (n - 0 - 1) / 2 + n)) *
-            qBinomPoly n 0) * (X : (ℤ[X])[X]) ^ 0) =
+            gaussianBinomialPoly ℤ n 0) * (X : (ℤ[X])[X]) ^ 0) =
         C (((-1 : ℤ[X]) ^ (n + 1 - 0)) *
           ((X : ℤ[X]) ^ ((n + 1 - 0) * (n + 1 - 0 - 1) / 2)) *
-          qBinomPoly (n + 1) 0) * (X : (ℤ[X])[X]) ^ 0 := by
+          gaussianBinomialPoly ℤ (n + 1) 0) * (X : (ℤ[X])[X]) ^ 0 := by
       have htri := (tri_succ n).symm
-      simp only [Nat.sub_zero, Nat.add_sub_cancel, htri, qBinomPoly_zero_right, pow_zero, mul_one,
+      simp only [Nat.sub_zero, Nat.add_sub_cancel, htri, gaussianBinomialPoly_zero_right, pow_zero, mul_one,
         pow_succ (-1 : ℤ[X]) n, map_mul, map_neg, map_one]
       ring
     have hmid :
         (∑ j ∈ Finset.range n,
           C (((-1 : ℤ[X]) ^ (n - j)) * ((X : ℤ[X]) ^ ((n - j) * (n - j - 1) / 2)) *
-            qBinomPoly n j) * (X : (ℤ[X])[X]) ^ (j + 1)) -
+            gaussianBinomialPoly ℤ n j) * (X : (ℤ[X])[X]) ^ (j + 1)) -
         (∑ j ∈ Finset.range n,
           C (((-1 : ℤ[X]) ^ (n - (j + 1))) *
             ((X : ℤ[X]) ^ ((n - (j + 1)) * (n - (j + 1) - 1) / 2 + n)) *
-            qBinomPoly n (j + 1)) * (X : (ℤ[X])[X]) ^ (j + 1)) =
+            gaussianBinomialPoly ℤ n (j + 1)) * (X : (ℤ[X])[X]) ^ (j + 1)) =
         ∑ j ∈ Finset.range n,
           C (((-1 : ℤ[X]) ^ (n + 1 - (j + 1))) *
             ((X : ℤ[X]) ^ ((n + 1 - (j + 1)) * (n + 1 - (j + 1) - 1) / 2)) *
-            qBinomPoly (n + 1) (j + 1)) * (X : (ℤ[X])[X]) ^ (j + 1) := by
+            gaussianBinomialPoly ℤ (n + 1) (j + 1)) * (X : (ℤ[X])[X]) ^ (j + 1) := by
       rw [← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun j hj ↦ ?_
       have hjlt : j < n := Finset.mem_range.mp hj
@@ -359,34 +335,34 @@ theorem cauchy_qBinom_prod (n : ℕ) :
         rw [hnj, Nat.add_sub_cancel, tri_succ m]
         omega
       rw [hsub1, hsign, hexp, pow_add (X : ℤ[X]) ((n - j) * (n - j - 1) / 2) (j + 1)]
-      simp only [qBinomPoly, map_add, map_mul, map_neg]
+      simp only [gaussianBinomialPoly_succ_succ, map_add, map_mul, map_neg]
       ring
     rw [Finset.sum_range_succ' _ (n + 1), Finset.sum_range_succ _ n]
     calc
       (∑ x ∈ Finset.range n,
           C (((-1 : ℤ[X]) ^ (n - x)) * ((X : ℤ[X]) ^ ((n - x) * (n - x - 1) / 2)) *
-            qBinomPoly n x) * (X : (ℤ[X])[X]) ^ (x + 1)) +
+            gaussianBinomialPoly ℤ n x) * (X : (ℤ[X])[X]) ^ (x + 1)) +
           C (((-1 : ℤ[X]) ^ (n + 1 - (n + 1))) *
             ((X : ℤ[X]) ^ ((n + 1 - (n + 1)) * (n + 1 - (n + 1) - 1) / 2)) *
-            qBinomPoly (n + 1) (n + 1)) * (X : (ℤ[X])[X]) ^ (n + 1) -
+            gaussianBinomialPoly ℤ (n + 1) (n + 1)) * (X : (ℤ[X])[X]) ^ (n + 1) -
         ((∑ k ∈ Finset.range n,
             C (((-1 : ℤ[X]) ^ (n - (k + 1))) *
               ((X : ℤ[X]) ^ ((n - (k + 1)) * (n - (k + 1) - 1) / 2 + n)) *
-              qBinomPoly n (k + 1)) * (X : (ℤ[X])[X]) ^ (k + 1)) +
+              gaussianBinomialPoly ℤ n (k + 1)) * (X : (ℤ[X])[X]) ^ (k + 1)) +
           C (((-1 : ℤ[X]) ^ (n - 0)) * ((X : ℤ[X]) ^ ((n - 0) * (n - 0 - 1) / 2 + n)) *
-            qBinomPoly n 0) * (X : (ℤ[X])[X]) ^ 0)
+            gaussianBinomialPoly ℤ n 0) * (X : (ℤ[X])[X]) ^ 0)
         = ((∑ x ∈ Finset.range n,
             C (((-1 : ℤ[X]) ^ (n - x)) * ((X : ℤ[X]) ^ ((n - x) * (n - x - 1) / 2)) *
-              qBinomPoly n x) * (X : (ℤ[X])[X]) ^ (x + 1)) -
+              gaussianBinomialPoly ℤ n x) * (X : (ℤ[X])[X]) ^ (x + 1)) -
           (∑ k ∈ Finset.range n,
             C (((-1 : ℤ[X]) ^ (n - (k + 1))) *
               ((X : ℤ[X]) ^ ((n - (k + 1)) * (n - (k + 1) - 1) / 2 + n)) *
-              qBinomPoly n (k + 1)) * (X : (ℤ[X])[X]) ^ (k + 1))) +
+              gaussianBinomialPoly ℤ n (k + 1)) * (X : (ℤ[X])[X]) ^ (k + 1))) +
           C (((-1 : ℤ[X]) ^ (n + 1 - (n + 1))) *
             ((X : ℤ[X]) ^ ((n + 1 - (n + 1)) * (n + 1 - (n + 1) - 1) / 2)) *
-            qBinomPoly (n + 1) (n + 1)) * (X : (ℤ[X])[X]) ^ (n + 1) +
+            gaussianBinomialPoly ℤ (n + 1) (n + 1)) * (X : (ℤ[X])[X]) ^ (n + 1) +
           (- (C (((-1 : ℤ[X]) ^ (n - 0)) * ((X : ℤ[X]) ^ ((n - 0) * (n - 0 - 1) / 2 + n)) *
-            qBinomPoly n 0) * (X : (ℤ[X])[X]) ^ 0)) := by ring
+            gaussianBinomialPoly ℤ n 0) * (X : (ℤ[X])[X]) ^ 0)) := by ring
       _ = _ := by rw [hmid, hbot]
 
 /-- Finite Jacobi Triple Product in `(ℤ[X])[X]`:
@@ -397,7 +373,7 @@ theorem finite_jacobi_triple_prod (N : ℕ) :
         (∏ j ∈ Finset.range N, ((X : (ℤ[X])[X]) - C ((X : ℤ[X]) ^ j))) =
       ∑ k ∈ Finset.range (2 * N + 1),
         C (((-1 : ℤ[X]) ^ (k + N)) * ((X : ℤ[X]) ^ (triShift N k)) *
-          qBinomPoly (2 * N) k) * (X : (ℤ[X])[X]) ^ k := by
+          gaussianBinomialPoly ℤ (2 * N) k) * (X : (ℤ[X])[X]) ^ k := by
   have hcauchy := congrArg
     (fun P : (ℤ[X])[X] ↦ P.comp (C ((X : ℤ[X]) ^ N) * (X : (ℤ[X])[X])))
     (cauchy_qBinom_prod (2 * N))
@@ -464,12 +440,12 @@ theorem finite_jacobi_triple_prod (N : ℕ) :
   have hrhs :
       ∑ k ∈ Finset.range (2 * N + 1),
           C (((-1 : ℤ[X]) ^ (2 * N - k)) * ((X : ℤ[X]) ^ ((2 * N - k) * (2 * N - k - 1) / 2)) *
-            qBinomPoly (2 * N) k) *
+            gaussianBinomialPoly ℤ (2 * N) k) *
             (C ((X : ℤ[X]) ^ N) * (X : (ℤ[X])[X])) ^ k =
         C (((-1 : ℤ[X]) ^ N) * ((X : ℤ[X]) ^ (N * N + N * (N - 1) / 2))) *
           ∑ k ∈ Finset.range (2 * N + 1),
             C (((-1 : ℤ[X]) ^ (k + N)) * ((X : ℤ[X]) ^ (triShift N k)) *
-              qBinomPoly (2 * N) k) * (X : (ℤ[X])[X]) ^ k := by
+              gaussianBinomialPoly ℤ (2 * N) k) * (X : (ℤ[X])[X]) ^ k := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun k hk ↦ ?_
     have hkle : k ≤ 2 * N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -486,22 +462,22 @@ theorem finite_jacobi_triple_prod (N : ℕ) :
       exact hparity
     calc
       C (((-1 : ℤ[X]) ^ (2 * N - k)) * ((X : ℤ[X]) ^ ((2 * N - k) * (2 * N - k - 1) / 2)) *
-          qBinomPoly (2 * N) k) *
+          gaussianBinomialPoly ℤ (2 * N) k) *
           (C ((X : ℤ[X]) ^ (N * k)) * (X : (ℤ[X])[X]) ^ k)
         = C (((-1 : ℤ[X]) ^ (2 * N - k)) *
             ((X : ℤ[X]) ^ ((2 * N - k) * (2 * N - k - 1) / 2 + N * k)) *
-            qBinomPoly (2 * N) k) * (X : (ℤ[X])[X]) ^ k := by
+            gaussianBinomialPoly ℤ (2 * N) k) * (X : (ℤ[X])[X]) ^ k := by
             rw [pow_add]; simp only [map_mul]; ring
       _ = C (((-1 : ℤ[X]) ^ N) * ((X : ℤ[X]) ^ (N * N + N * (N - 1) / 2))) *
             (C (((-1 : ℤ[X]) ^ (k + N)) * ((X : ℤ[X]) ^ (triShift N k)) *
-              qBinomPoly (2 * N) k) * (X : (ℤ[X])[X]) ^ k) := by
+              gaussianBinomialPoly ℤ (2 * N) k) * (X : (ℤ[X])[X]) ^ k) := by
             have hC_split :
                 (C (((-1 : ℤ[X]) ^ (2 * N - k)) *
                   ((X : ℤ[X]) ^ ((2 * N - k) * (2 * N - k - 1) / 2 + N * k)) *
-                  qBinomPoly (2 * N) k) : (ℤ[X])[X]) =
+                  gaussianBinomialPoly ℤ (2 * N) k) : (ℤ[X])[X]) =
                 C (((-1 : ℤ[X]) ^ N) * ((X : ℤ[X]) ^ (N * N + N * (N - 1) / 2))) *
                   C (((-1 : ℤ[X]) ^ (k + N)) * ((X : ℤ[X]) ^ (triShift N k)) *
-                    qBinomPoly (2 * N) k) := by
+                    gaussianBinomialPoly ℤ (2 * N) k) := by
               rw [hexp, hsign, pow_add (X : ℤ[X]), ← map_mul]
               exact congrArg C (by ring)
             rw [hC_split, mul_assoc]
@@ -607,7 +583,7 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
       qFactorialPoly N *
         ∑ k ∈ Finset.range (2 * N + 1),
           (k : ℤ[X]) * (((-1 : ℤ[X]) ^ (k + N)) * ((X : ℤ[X]) ^ (triShift N k)) *
-            qBinomPoly (2 * N) k)
+            gaussianBinomialPoly ℤ (2 * N) k)
     set T_jac : ℤ[X] :=
       ∑ j ∈ Finset.range N,
         C (((-1 : ℤ) ^ j) * (2 * (j : ℤ) + 1)) * (X : ℤ[X]) ^ (j * (j + 1) / 2)
@@ -620,12 +596,12 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
       rw [show 2 * N = N + N by ring, Finset.sum_range_add]
       rw [← Finset.sum_range_reflect (fun k ↦
         qFactorialPoly N * ((k : ℤ[X]) * (((-1 : ℤ[X]) ^ (k + N)) *
-          ((X : ℤ[X]) ^ (triShift N k)) * qBinomPoly (N + N) k))) N]
+          ((X : ℤ[X]) ^ (triShift N k)) * gaussianBinomialPoly ℤ (N + N) k))) N]
       have htop_dvd :
           (X : ℤ[X]) ^ N ∣
             qFactorialPoly N * (((N + N : ℕ) : ℤ[X]) *
               (((-1 : ℤ[X]) ^ ((N + N) + N)) * ((X : ℤ[X]) ^ (triShift N (N + N))) *
-                qBinomPoly (N + N) (N + N))) := by
+                gaussianBinomialPoly ℤ (N + N) (N + N))) := by
         have htri_ge : N ≤ triShift N (N + N) := by
           unfold triShift
           rw [ite_eq_left_iff.mpr fun h ↦ absurd (by omega : N ≤ N + N) h]
@@ -639,7 +615,7 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
           pow_dvd_pow (X : ℤ[X]) htri_ge
         rcases hdvdX with ⟨R, hR⟩
         refine ⟨qFactorialPoly N * (((N + N : ℕ) : ℤ[X]) *
-          (((-1 : ℤ[X]) ^ ((N + N) + N)) * R * qBinomPoly (N + N) (N + N))), ?_⟩
+          (((-1 : ℤ[X]) ^ ((N + N) + N)) * R * gaussianBinomialPoly ℤ (N + N) (N + N))), ?_⟩
         rw [hR]; ring
       have hpair_dvd :
           (X : ℤ[X]) ^ N ∣
@@ -647,12 +623,12 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
                 qFactorialPoly N * (((N - 1 - j : ℕ) : ℤ[X]) *
                   (((-1 : ℤ[X]) ^ ((N - 1 - j) + N)) *
                     ((X : ℤ[X]) ^ (triShift N (N - 1 - j))) *
-                    qBinomPoly (N + N) (N - 1 - j)))) +
+                    gaussianBinomialPoly ℤ (N + N) (N - 1 - j)))) +
               (∑ j ∈ Finset.range N,
                 qFactorialPoly N * (((N + j : ℕ) : ℤ[X]) *
                   (((-1 : ℤ[X]) ^ ((N + j) + N)) *
                     ((X : ℤ[X]) ^ (triShift N (N + j))) *
-                    qBinomPoly (N + N) (N + j)))) - T_jac) := by
+                    gaussianBinomialPoly ℤ (N + N) (N + j)))) - T_jac) := by
         dsimp [T_jac]
         rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
         refine Finset.dvd_sum fun j hj ↦ ?_
@@ -666,7 +642,7 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
           unfold triShift
           rw [ite_eq_left_iff.mpr fun h ↦ absurd (by omega : N ≤ N + j) h]
           rw [show N + j - N = j by omega]
-        have hsymm : qBinomPoly (N + N) (N - 1 - j) = qBinomPoly (2 * N) (N + (j + 1)) := by
+        have hsymm : gaussianBinomialPoly ℤ (N + N) (N - 1 - j) = gaussianBinomialPoly ℤ (2 * N) (N + (j + 1)) := by
           rw [show N + N = 2 * N by ring, ← qBinomPoly_symm (by omega : N - 1 - j ≤ 2 * N)]
           congr 1; omega
         have hsign1 : (-1 : ℤ[X]) ^ ((N - 1 - j) + N) = - ((-1 : ℤ[X]) ^ j) := by
@@ -700,8 +676,8 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
             omega
           omega
         have hge_b : N ≤ j * (j + 1) / 2 + (N - j + 1) := by omega
-        set Qa : ℤ[X] := qFactorialPoly N * qBinomPoly (2 * N) (N + (j + 1))
-        set Qb : ℤ[X] := qFactorialPoly N * qBinomPoly (2 * N) (N + j)
+        set Qa : ℤ[X] := qFactorialPoly N * gaussianBinomialPoly ℤ (2 * N) (N + (j + 1))
+        set Qb : ℤ[X] := qFactorialPoly N * gaussianBinomialPoly ℤ (2 * N) (N + j)
         have hXa : (X : ℤ[X]) ^ N ∣ (X : ℤ[X]) ^ (j * (j + 1) / 2) * (Qa - 1) := by
           refine dvd_trans (pow_dvd_pow (X : ℤ[X]) hge_a) ?_
           rw [pow_add]
@@ -728,10 +704,10 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
         have hid :
             qFactorialPoly N * (((N - 1 - j : ℕ) : ℤ[X]) *
                 (- (-1 : ℤ[X]) ^ j * (X : ℤ[X]) ^ (j * (j + 1) / 2) *
-                  qBinomPoly (2 * N) (N + (j + 1)))) +
+                  gaussianBinomialPoly ℤ (2 * N) (N + (j + 1)))) +
               qFactorialPoly N * (((N + j : ℕ) : ℤ[X]) *
                 ((-1 : ℤ[X]) ^ j * (X : ℤ[X]) ^ (j * (j + 1) / 2) *
-                  qBinomPoly (2 * N) (N + j))) -
+                  gaussianBinomialPoly ℤ (2 * N) (N + j))) -
               C (((-1 : ℤ) ^ j) * (2 * (j : ℤ) + 1)) * (X : ℤ[X]) ^ (j * (j + 1) / 2) =
             (((N + j : ℕ) : ℤ[X]) * (-1 : ℤ[X]) ^ j) *
                 ((X : ℤ[X]) ^ (j * (j + 1) / 2) * (Qb - 1)) -
@@ -747,28 +723,28 @@ theorem jacobi_cube_mod_X_pow (N : ℕ) :
               qFactorialPoly N * (((N - 1 - x : ℕ) : ℤ[X]) *
                 (((-1 : ℤ[X]) ^ ((N - 1 - x) + N)) *
                   ((X : ℤ[X]) ^ (triShift N (N - 1 - x))) *
-                  qBinomPoly (N + N) (N - 1 - x))) +
+                  gaussianBinomialPoly ℤ (N + N) (N - 1 - x))) +
             ∑ x ∈ Finset.range N,
               qFactorialPoly N * (((N + x : ℕ) : ℤ[X]) *
                 (((-1 : ℤ[X]) ^ ((N + x) + N)) *
                   ((X : ℤ[X]) ^ (triShift N (N + x))) *
-                  qBinomPoly (N + N) (N + x)))) +
+                  gaussianBinomialPoly ℤ (N + N) (N + x)))) +
             qFactorialPoly N * (((N + N : ℕ) : ℤ[X]) *
               (((-1 : ℤ[X]) ^ ((N + N) + N)) * ((X : ℤ[X]) ^ (triShift N (N + N))) *
-                qBinomPoly (N + N) (N + N))) - T_jac =
+                gaussianBinomialPoly ℤ (N + N) (N + N))) - T_jac =
           ((∑ x ∈ Finset.range N,
               qFactorialPoly N * (((N - 1 - x : ℕ) : ℤ[X]) *
                 (((-1 : ℤ[X]) ^ ((N - 1 - x) + N)) *
                   ((X : ℤ[X]) ^ (triShift N (N - 1 - x))) *
-                  qBinomPoly (N + N) (N - 1 - x))) +
+                  gaussianBinomialPoly ℤ (N + N) (N - 1 - x))) +
             ∑ x ∈ Finset.range N,
               qFactorialPoly N * (((N + x : ℕ) : ℤ[X]) *
                 (((-1 : ℤ[X]) ^ ((N + x) + N)) *
                   ((X : ℤ[X]) ^ (triShift N (N + x))) *
-                  qBinomPoly (N + N) (N + x)))) - T_jac) +
+                  gaussianBinomialPoly ℤ (N + N) (N + x)))) - T_jac) +
             qFactorialPoly N * (((N + N : ℕ) : ℤ[X]) *
               (((-1 : ℤ[X]) ^ ((N + N) + N)) * ((X : ℤ[X]) ^ (triShift N (N + N))) *
-                qBinomPoly (N + N) (N + N))) := by ring
+                gaussianBinomialPoly ℤ (N + N) (N + N))) := by ring
       rw [hsum_eq]
       exact dvd_add hpair_dvd htop_dvd
     rw [hmul']

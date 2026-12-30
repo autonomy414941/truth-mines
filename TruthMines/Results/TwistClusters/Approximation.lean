@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Kernel
 public import TruthMines.Results.TwistClusters.Mean
 public import TruthMines.Results.TwistClusters.Mollifier
@@ -7,6 +9,9 @@ public import TruthMines.Results.TwistClusters.Mollifier
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff cutoff_nonneg cutoff_le_one)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open HybridDensity Complex Finset MeasureTheory
 open scoped Classical

@@ -69,7 +69,7 @@ private theorem profile_term (ha : 0 < a) (hbc : a*b ≤ (a+1)*c) (hd : 1 ≤ d)
       rw [Nat.choose_succ_succ, Nat.mul_add, Nat.add_mul, Nat.mul_add, add_comm]
       exact Nat.add_le_add (ih _ _ _ hj) h
 
-open TruthMines.Core.BinomialMode
+open TruthMines.Core.Combinatorics.BinomialMode
 
 private theorem mode_le {u v n m : ℕ} (hv : 0 < v) (hm : m = (n+1)*u/(u+v)) : m ≤ n := by
   rw [hm]

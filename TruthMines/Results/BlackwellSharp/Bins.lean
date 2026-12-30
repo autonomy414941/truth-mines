@@ -40,7 +40,7 @@ def load (w : J → ℝ) (s : Finset J) (f : J → I) (i : I) :=
 omit [Nonempty I] in
 private theorem load_avg (w : J → ℝ) (s : Finset J) (f : J → I) :
     avg (load w s f) = (∑ z ∈ s, w z) / mass I := by
-  rw [avg]
+  rw [Fintype.expect_eq_sum_div_card]
   unfold load
   rw [sum_comm]
   simp [ind,mass]

@@ -1,0 +1,922 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Spectral-Gap Upper Bounds for the Shifted-EPR Parent Hamiltonian on Concatenated CSS Circuits},
+  pdfauthor={}
+]{hyperref}
+
+\newcommand{\lcode}[1]{{\upshape\nolinkurl{#1}}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\!\langle #2 \rvert}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Maj}{\operatorname{MAJ}_3}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Hpar}{H_{\mathrm{parent}}}
+\newcommand{\Hresc}{H_{\mathrm{resc}}}
+\newcommand{\Hin}{H_{\mathrm{in}}}
+\newcommand{\Hprop}{H_{\mathrm{prop}}}
+\newcommand{\Ucmr}{U_{\mathrm{cmr}}}
+\newcommand{\Rmag}{R_{\mathrm{mag}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Spectral-Gap Upper Bounds for the Shifted-EPR Parent Hamiltonian on Concatenated CSS Circuits}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\small\raggedright
+\textbf{Authorship and Verification Disclosure.}
+No human author is claimed for this work (\texttt{no-human-author-claimed}).
+Toru Tanaka serves as accountable sponsor and does not claim authorship or independent human mathematical verification (\texttt{humanUnderstanding: none}).
+The Lean~4 formalization and manuscript were generated with AI assistance (Gemini) and subjected to independent cross-vendor automated review (OpenAI Codex and Muse).
+Theorem~\ref{thm:main} and the quantitative bounds entering its proof are machine-checked in Lean~4 (\texttt{v4.35.0}, Mathlib revision \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}) at pinned repository commit \lcode{1b8b94bba437f7b744b2e5f3c5823de45ada2d3c} (package tree \lcode{ed9dd97a603d78abcad75539f09b49f06e355763}), using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Section~\ref{sec:formalization} identifies the principal verified declarations and supporting proof components.
+Literature comparisons (Section~\ref{sec:prior-work}), asymptotic contextual remarks (Remarks~\ref{rem:abn-comparison}--\ref{rem:scope}), and explanatory generalizations beyond the cited Lean statements are not separately formalized.
+}%
+}
+
+\vspace{1.2em}
+
+\begin{abstract}
+Anshu, Breuckmann, and Nguyen (STOC~2024; full version \texttt{arXiv:2309.16475v2}) introduced a shifted-EPR tensor-network circuit-to-Hamiltonian construction whose unnormalized parent Hamiltonian $\Hpar$ has spectral gap lower bounded by $\delta^{8k(D+1)}/\operatorname{poly}(nD)$ for depth-$D$ circuits of $k$-qubit gates on $n$ wires and injectivity parameter $\delta \in (0,1]$.
+For two-qubit gates ($k=2$), $n = 2^D$, and a polynomial vanishing schedule $\delta(D) = \Theta(D^{-\kappa})$ with $\kappa > 1/2$, this lower bound decays as $\exp(-\Theta_\kappa(D\log D))$.
+We prove that the $D\log D$ order in the exponent is realized by an explicit family of depth-$D$, two-qubit circuits on $n = 2^D$ wires built from concatenated $[[27^L, 1]]$ Shor CSS blocks of exact $X$-distance $3^L$ and $Z$-distance at least $9^L$, equipped with a non-Clifford transversal controlled reflection.
+Specifically, we construct a single circuit family $W(D,L)$ and a single state-valued map $\delta \mapsto \psi(D,L,\delta)$ of unit-norm selected-block logical-phase histories in the shifted-EPR Bell basis—whose selected block $b_0$ and coset sign $s$ are fixed independently of $\delta$ and of any asymptotic schedule—such that for every $L \ge 1$, $29L+6 < D$, and $0 < \delta \le 1$ satisfying $27 D \delta^2 \le 1/144$:
+(i) $\psi(D,L,\delta)$ is strictly orthogonal to the entire $2^{R\cdot 27^L}$-dimensional degenerate ground space $\ker(\Hpar)$ (including arbitrary entangled witnesses); and
+(ii) for $H = \Hpar$ and for every individually kernel-exact positive-contraction check rescaling $H = \Hresc$ (in particular per-check orthogonal range projectors), the smallest strictly positive eigenvalue satisfies
+\[
+  \lambda_{\min>0}(H) \;\le\; 4\,(3645\,D\,\delta^2)^L \;\le\; 4\left(\frac{15}{16}\right)^{\!L}.
+\]
+Specializing the same family to the macroscopic concatenation level $L = \lfloor D/32 \rfloor$, for every $C_0 > 0$, $\kappa > 1/2$, and schedule $0 < \delta(D) \le C_0 D^{-\kappa}$ there exists $D_1 \ge 65$ such that for all $D \ge D_1$,
+\[
+  \lambda_{\min>0}(H) \;\le\; \exp\!\left(-\frac{2\kappa - 1}{1024}\,D\log D\right)
+\]
+for both $H = \Hpar$ and every individually kernel-exact positive-contraction rescaling $H = \Hresc$.
+The proof combines displaced-coset linearity of the recursive Shor sign decoder, exact common-suffix cancellation across the non-Clifford layers, single-wire memory localization onto the $27^L$ data wires of one block, and a width-independent spacetime-disjoint ancestor-rectangle percolation bound.
+Theorem~\ref{thm:main} and the quantitative bounds in its proof are formally verified in Lean~4; contextual remarks and literature comparisons are unformalized.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 81P68, 81P73, 81Q10, 68Q15, 03B35.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Background and Motivation}
+
+Circuit-to-Hamiltonian constructions translate quantum computation into the ground-state physics of local Hamiltonians and underpin $\mathrm{QMA}$-completeness and programs toward the Quantum PCP conjecture.
+Anshu, Breuckmann, and Nguyen~\cite{anshu2024circuit} (hereafter ABN24; all section, definition, theorem, and claim numbers below refer to the full version \texttt{arXiv:2309.16475v2}) introduced a tensor-network circuit-to-Hamiltonian mapping that avoids the Feynman--Kitaev clock register by encoding a depth-$D$ quantum circuit $W = W_{D-1}\cdots W_0$ on $n$ qubits into a $(2D+1)n$-qubit projected entangled-pair state (PEPS) deformed by an injectivity parameter $\delta \in (0,1]$.
+Its frustration-free parent Hamiltonian $\Hpar = \Hin + \Hprop$ (ABN24, Definition~2.2) consists of $2$-qubit initialization checks on the $a$ ancilla wires and $8$-qubit bulk ($6$-qubit final-layer) gate-propagation checks sandwiched by local inverse deformations $\Lambda(\delta)$.
+
+For any depth-$D$ circuit whose gates and input checks have locality $k$, ABN24 Theorem~4.16 proves a general spectral-gap lower bound
+\begin{equation}
+  \label{eq:abn-lower}
+  \gamma(\Hpar) \;\ge\; \frac{\delta^{8k(D+1)}}{\operatorname{poly}(nD)}.
+\end{equation}
+For two-qubit gates ($k=2$), this reads $\delta^{16(D+1)}/\operatorname{poly}(nD)$.
+ABN24 Theorem~4.3 establishes output soundness in the vanishing-injectivity regime $\delta = O(D^{-0.51})$ for logarithmic-depth circuits ($D = O(\log n)$); more generally, for $n = 2^D$ and a two-sided polynomial schedule $\delta(D) = \Theta(D^{-\kappa})$ with $\kappa > 1/2$, the lower bound~\eqref{eq:abn-lower} scales as $\exp(-16\kappa D\log D - O(D))$ (absorbing $\operatorname{poly}(nD) = \exp(O(D))$ into the $O(D)$ term).
+In ABN24 Section~6.1, Claim~6.1 uses an available lower bound $\gamma$ on the parent spectral gap to weight the output-decision penalty when assembling the total decision Hamiltonian.
+A basic structural question is therefore whether the super-polynomial decay $\exp(-\Theta(D\log D))$ in~\eqref{eq:abn-lower} is merely an artifact of the general lower-bound proof, or whether the original shifted-EPR parent Hamiltonian itself exhibits a strictly positive eigenvalue decaying at the same $D\log D$ order—even on genuine growing-distance concatenated quantum error-correcting circuits with non-Clifford gates, and even after arbitrary per-check positive-contraction rescalings (such as replacing every raw check by its orthogonal range projector).
+
+We answer this question affirmatively by proving an unconditional, explicit, machine-checked upper bound on the smallest strictly positive eigenvalue $\lambda_{\min>0}(\Hpar)$ (and simultaneously on $\lambda_{\min>0}(\Hresc)$ for every individually kernel-exact positive-contraction rescaling $\Hresc$), applicable across the full class of schedules $0 < \delta(D) \le C_0 D^{-\kappa}$ with $\kappa > 1/2$.
+
+\subsection{Main Theorem}
+
+Let $\mathcal{H}_{n,D} = (\C^2)^{\otimes (2D+1)n}$ be the shifted-EPR tensor-network Hilbert space on $D$ bulk layers of $n$ two-qubit Bell locations together with an $n$-qubit output column (formalized in Section~\ref{sec:parent}).
+For a finite-dimensional positive semidefinite Hermitian matrix $H$ with nontrivial kernel $\ker(H) \neq \{0\}$ and nonempty positive spectrum, we write $\lambda_{\min>0}(H)$ for the smallest strictly positive eigenvalue of $H$ (so proving $\lambda_{\min>0}(H) \le B$ means exhibiting both a unit vector $\varphi \in \ker(H)$—equivalently $\bra{\varphi} H \ket{\varphi} = 0$ by positive semidefiniteness—and a strictly positive eigenvalue $\lambda \in (0, B]$ of $H$).
+Given a positive semidefinite check $h$, an \emph{individually kernel-exact positive-contraction rescaling} of $h$ is any Hermitian matrix $h_{\mathrm{resc}}$ satisfying $0 \le h_{\mathrm{resc}} \le I$ and $\ker(h_{\mathrm{resc}}) = \ker(h)$; this class contains both the raw ABN24 check $h$ (for $0 < \delta \le 1$) and its orthogonal range projector $\Pi_{\operatorname{im}(h)}$.
+
+\begin{theorem}[Concatenated-Circuit Spectral-Gap Upper Bound]
+\label{thm:main}
+There exist an explicit family of block-encoded depth-$D$ two-qubit circuit pairs $W(D,L) = (W_{\mathrm{NO}}(D,L), W_{\mathrm{YES}}(D,L))$ on $n = 2^D$ wires (defined for all $D, L \in \N$ with $29L + 6 < D$) and an explicit state-valued map $\delta \mapsto \psi(D,L,\delta) \in \mathcal{H}_{2^D, D}$—fixed before quantifying over $\delta$ or any asymptotic schedule, with selected block $b_0$ and coset sign $s$ independent of $\delta$—with the following properties.
+
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item \textbf{Concrete concatenated CSS circuit and non-Clifford coupling.}
+  For every $D, L \in \N$ with $29L + 6 < D$, the circuit pair $W(D,L)$ partitions the $n = 2^D$ wires into $R = 2^{D-(6L+4)}$ disjoint blocks of width $M = 2^{6L+4}$, with $m = 27^L$ code qubits per block, $a = R(M - m) < 2^D$ ancilla wires, $2^D - a = Rm$ witness wires, and exact parent term count $\min(a, 2^D) + D \cdot 2^{D-1} = a + D \cdot 2^{D-1}$.
+  Every layer of both instances $W_{\mathrm{NO}}(D,L)$ and $W_{\mathrm{YES}}(D,L)$ is a full two-qubit wire partition acting strictly within blocks, using a $[[27^L, 1]]$ CSS code $C_L$ of exact $X$-distance $d_X = 3^L$ (with an explicit weight-$3^L$ logical-$X$ representative) and $Z$-distance $d_Z \ge 9^L$.
+  The YES and NO circuits share the same skeleton at all layers $\ell \neq 6L+3$:
+  \begin{itemize}[leftmargin=1.5em]
+    \item Layers $0$ through $6L$ encode each block's data register into $\ket{+_L(C_L)}$ while leaving witness registers untouched;
+    \item Layer $\ell_{\mathrm{mem}} = 6L+1$ is an idle memory slice ($U = I$ on every gate);
+    \item Layer $6L+2$ applies the transversal non-Clifford controlled magic reflection
+    \[
+      \Ucmr = \ketbra{0}{0} \otimes I + \ketbra{1}{1} \otimes \frac{X+Y}{\sqrt{2}}
+    \]
+    coupling each block's data wire $i$ to its witness wire $i$ (where $\Ucmr$ is proven not to belong to the two-qubit Clifford group);
+    \item Layer $6L+3$ repeats $\Ucmr$ on $W_{\mathrm{NO}}$ (canceling layer $6L+2$ identically on all block-product data/witness states) and applies $I$ on $W_{\mathrm{YES}}$;
+    \item Layers $6L+4$ through $D-1$ coherently decode $\ket{\pm_L(C_L)}$ onto dedicated archive and accumulator wires, yielding exact noiseless $0$-readout on $W_{\mathrm{NO}}$ for every computational-basis witness and magic-eigenstate-controlled $\sigma$-readout ($\sigma \in \{0,1\}$) on $W_{\mathrm{YES}}$.
+  \end{itemize}
+  \textup{(The spectral bounds in \textup{(b)}--\textup{(c)} require $L \ge 1$.)}
+
+  \item \textbf{Pointwise selected-phase energy and positive spectral-gap upper bound.}
+  For all $L \ge 1$, $29L+6 < D$, and $0 < \delta \le 1$ satisfying $27 D \delta^2 \le 1/144$ \textup{(note that $27D\delta^2 \le 1/144$ with $D > 35$ already implies $\delta \le 1$)}, let $\Hpar = \Hpar(W_{\mathrm{NO}}(D,L), a, \delta)$ be the unnormalized ABN24 parent Hamiltonian of $W_{\mathrm{NO}}(D,L)$.
+  Then $\psi = \psi(D,L,\delta)$ is a unit-norm selected-block displaced-coset phase history inserted at layer $6L+1$ (Definition~\ref{def:selected-phase}), strictly orthogonal to the entire kernel $\ker(\Hpar)$, and satisfies
+  \begin{equation}
+    \label{eq:pointwise-energy}
+    \bra{\psi} \Hpar \ket{\psi} \;\le\; 4\,(3645\,D\,\delta^2)^L \;\le\; 4\left(\frac{15}{16}\right)^{\!L},
+  \end{equation}
+  and simultaneously $\bra{\psi} \Hresc \ket{\psi} \le 4\,(3645\,D\,\delta^2)^L$ for every individually kernel-exact positive-contraction rescaling $\Hresc$ of $\Hpar$.
+  Moreover, $\Hpar$ and every such $\Hresc$ are positive semidefinite with nontrivial kernel and admit a strictly positive eigenvalue satisfying
+  \begin{align}
+    \label{eq:pointwise-gap}
+    \lambda_{\min>0}(\Hpar) &\;\le\; 4\,(3645\,D\,\delta^2)^L \;\le\; 4\left(\frac{15}{16}\right)^{\!L}, \nonumber\\
+    \lambda_{\min>0}(\Hresc) &\;\le\; 4\,(3645\,D\,\delta^2)^L \;\le\; 4\left(\frac{15}{16}\right)^{\!L}.
+  \end{align}
+
+  \item \textbf{Macroscopic $D\log D$ decay under vanishing polynomial schedules.}
+  For every $C_0 > 0$, every $\kappa > 1/2$, and every schedule $\delta : \N \to \R$ satisfying $0 < \delta(D) \le C_0 D^{-\kappa}$ for all $D \ge 1$, there exists $D_1 \ge 65$ such that for every $D \ge D_1$, setting $L = \lfloor D/32 \rfloor$ satisfies $29L+6 < D$ and yields, for the very same circuit $W(D, \lfloor D/32 \rfloor)$ and history state $\psi(D, \lfloor D/32 \rfloor, \delta(D))$,
+  \begin{equation}
+    \label{eq:macro-gap}
+    \bra{\psi} H \ket{\psi} \;\le\; \exp\!\left(-\frac{2\kappa - 1}{1024}\,D\log D\right)
+    \quad\text{and}\quad
+    \lambda_{\min>0}(H) \;\le\; \exp\!\left(-\frac{2\kappa - 1}{1024}\,D\log D\right)
+  \end{equation}
+  for both $H = \Hpar$ and every individually kernel-exact positive-contraction rescaling $H = \Hresc$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Comparison with ABN24 Theorem~4.16; unformalized]
+\label{rem:abn-comparison}
+For two-qubit gates ($k=2$), $n = 2^D$, and a two-sided polynomial schedule $\delta(D) = \Theta(D^{-\kappa})$ with $\kappa > 1/2$, the ABN24 lower bound~\eqref{eq:abn-lower} scales as $\exp(-16\kappa D\log D - O(D))$, while~\eqref{eq:macro-gap} gives an upper bound $\exp(-((2\kappa-1)/1024)\,D\log D)$.
+Thus Theorem~\ref{thm:main} establishes tightness of the $D\log D$ \emph{order} in the exponent of~\eqref{eq:abn-lower}, though not of the leading constant ($16\kappa$ versus $(2\kappa-1)/1024$).
+In terms of the single-block width $M = 2^{6L+4}$, the pointwise bound~\eqref{eq:pointwise-gap} reads $4(3645 D\delta^2)^{(\log_2 M - 4)/6}$ without counting other blocks as a resource; at $L = \lfloor D/32 \rfloor$ we have $D = \Theta(\log M)$, so the gap decays at least as fast as $M^{-\Omega(\log\log M)}$ (and $n^{-\Omega(\log\log n)}$).
+In particular, $\Hpar$ cannot admit a uniformly inverse-polynomial spectral gap in $n$ across these encoded circuits under vanishing polynomial injectivity.
+\end{remark}
+
+\begin{remark}[Inverse-polynomial-in-$n$ injectivity; unformalized]
+\label{rem:inv-poly-n}
+Substituting $\delta(D) = n^{-c} = 2^{-cD}$ for any fixed $c > 0$ into the pointwise bound~\eqref{eq:pointwise-gap} at the macroscopic level $L = \lfloor D/32 \rfloor$ gives
+\[
+  \log\!\left(4(3645 D \delta^2)^L\right) \;=\; \log 4 + L\bigl(\log(3645 D) - 2c D\log 2\bigr) \;=\; -\Omega(D^2),
+\]
+producing a positive spectral-gap upper bound of order $2^{-\Omega((\log n)^2)}$ relevant to the inverse-polynomial-in-$n$ injectivity discussion in ABN24 Section~6.1.
+\end{remark}
+
+\begin{remark}[Scope boundaries; unformalized]
+\label{rem:scope}
+Theorem~\ref{thm:main} concerns the original unnormalized NO-layer parent Hamiltonian $\Hpar$ and its individual per-check positive-contraction rescalings in the vanishing-injectivity regime ($27 D\delta^2 \le 1/144$).
+It does not address:
+(1) constant-injectivity parent Hamiltonians;
+(2) the grouped vertex-and-edge perturbation checks of Bafna, Nguyen, and Zhang~\cite[Section~8.2]{bafna2026gap}, which lie outside the class of individual per-check rescalings considered here;
+(3) the total decision Hamiltonian $\Hpar + \gamma H_{\mathrm{out}}$ or arbitrary fault-tolerant verifier compilers; or
+(4) the Quantum PCP conjecture.
+\end{remark}
+
+\subsection{Proof Overview and Relation to Prior Work}
+\label{sec:prior-work}
+
+The proof of Theorem~\ref{thm:main} proceeds in four steps.
+First, we construct an explicit family of concatenated $[[27^L, 1]]$ CSS codes (an outer length-$3^L$ phase-repetition code concatenated with the $L$-fold concatenated $[[9,1,3]]$ Shor code~\cite{shor1995scheme}) together with full wire-partitioned encoding, idle memory, transversal non-Clifford controlled magic reflection, and zero-ancilla $\Maj$ decoding circuits using the five-gate Toffoli decomposition of Barenco et al.~\cite[Lemma~6.1]{barenco1995elementary}.
+Second, we define the excited state $\psi(D,L,\delta)$ by inserting a single diagonal logical-coset sign operator $D_s$ acting solely on the $27^L$ data wires of one selected block $b_0$ at the idle memory layer $\ell_{\mathrm{mem}} = 6L+1$, leaving all Bell weights and all other layers unchanged.
+Exact orthogonality to the entire $2^{Rm}$-dimensional degenerate kernel of $\Hpar$ is proved without invoking any Clifford property on the non-Clifford layers $6L+2$ and $6L+3$: in the Bell-basis expansion of $\braket{\Phi}{\psi}$, the identical unitary suffixes after layer $6L+1$ cancel identically, while the purely Clifford prefix before layer $6L+1$ transports every bulk Bell-Pauli trajectory to a single Pauli displacement on which $D_s$ flips the logical phase of block $b_0$ from $\ket{+_L}$ to $\ket{-_L}$.
+Third, every initialization check and every non-memory propagation check annihilates $\psi$ identically; at layer $\ell_{\mathrm{mem}}$, pairing each data wire with a dedicated dummy wire ensures that each gate touches at most one data wire of block $b_0$, and comparing $\psi$ against a pair-excluded kernel vector bounds each of the $27^L$ active check expectations—for $\Hpar$ and for every individually kernel-exact positive-contraction rescaling $\Hresc$—by four times the probability that zeroing that single data wire alters the recursive Shor coset sign.
+Fourth, a single leaf can be pivotal for the recursive sign decoder only if, at every ancestor level along its root-to-leaf path, the two off-path repetition siblings decode to distinct values.
+Assigning time-resolved spacetime rectangles of cardinality at most $9D$ to every node of the $9$-ary Shor tree yields pairwise spacetime-disjoint ancestor pivot regions; recursive fault-tree percolation then gives a width-independent per-gate probability bound $(135 D\delta^2)^L$, and summing over the $27^L$ data wires gives $4(3645 D\delta^2)^L$.
+
+\paragraph{Relation to prior work.}
+The classical ancestor-disagreement mechanism for recursive majority appears in the proof of Theorem~1.4(2b) of Berger, Kenyon, Mossel, and Peres~\cite[Section~3]{berger2005glauber} for Glauber dynamics on trees.
+Their Markov-chain relaxation bound does not apply directly to the quantum parent Hamiltonian $\Hpar$, especially in the presence of non-Clifford gates where an intervening Pauli error is conjugated outside the Pauli group; here the displaced CSS coset-phase identity, spacetime-disjoint Bell-fault rectangles, common-suffix cancellation, and kernel-exact operator comparison furnish the quantum transfer without postulating a classical stochastic-matrix equivalence.
+Verstraete, Wolf, P\'erez-Garc\'ia, and Cirac~\cite{verstraete2006criticality} established classical Gibbs-state correspondences for PEPS, and Rozm\'an, Moln\'ar, and Schuch~\cite{rozman2026lower} proved lower bounds on spectral gaps of matrix-product-state parent Hamiltonians; neither yields the present upper bound for the shifted-EPR circuit-to-Hamiltonian mapping.
+Bausch and Crosson~\cite{bausch2018analysis} analyzed spectral-gap and endpoint-overlap limitations of modified Feynman--Kitaev clock Hamiltonians and unitary-labeled graphs rather than shifted-EPR PEPS parents.
+Recent work on adversarial fault tolerance by Breuckmann, Golowich, and Vazirani~\cite{breuckmann2026fault} and Gay and Granha Jeronimo~\cite{gay2026fault}—under distinct fault-tolerance models and architectural assumptions (in particular, \cite{gay2026fault} assumes encoded inputs, ideal final decoding, and free noiseless classical computation)—together with the combinatorial-soundness gap amplification of Bafna, Nguyen, and Zhang~\cite{bafna2026gap}, investigates fault-tolerance and grouped-check constructions complementary to the unnormalized individual-check spectral-gap obstruction proved here.
+Finally, a companion formalization in the same repository (\lcode{TruthMines.Results.ABN24SuperpolynomialBarrier}) establishes an output-soundness energy-density barrier on unencoded witness-free GHZ fan-out circuits; its single-block per-gate estimate (\lcode{expVal_abnGatePropTerm_final_blockFlipState_le} in \lcode{RotatedBellEnergy}) yields $8(6D\,2^k\delta^2)^{B-2}$ for any final-layer identity gate under $1 \le k$, $k+2 \le D$, $B \ge 2$, $0 < \delta \le 1$, and $6D\,2^k\delta^2 \le 1$, with $B = \lfloor(k-3)/4\rfloor$ instantiated in \lcode{UniformCircuitBarrier}.
+For a two-sided polynomial schedule $\delta(D) = \Theta(D^{-\kappa})$, that condition itself forces $k = O(\log D)$ and hence $B = O(\log D)$, preventing a macroscopic $D\log D$ unnormalized gap exponent.
+Replacing width-dependent union bounds by the width-independent ancestor-rectangle percolation estimate overcomes this obstacle and allows $L = \Theta(D)$.
+
+\section{Shifted-EPR Parent Hamiltonian and Kernel-Exact Rescalings}
+\label{sec:parent}
+
+We recall the exact operator definitions of ABN24~\cite[Sections~2.1--2.4, Claim~2.1, Definition~2.2, and Figure~4]{anshu2024circuit} and establish the kernel characterization and operator comparison inequality needed for both $\Hpar$ and its rescalings.
+
+\subsection{Registers, Bell Basis, and Parent Checks}
+
+Fix $n, D \in \N$ with $D > 0$.
+The shifted-EPR Hilbert space is $\mathcal{H}_{n,D} = \mathcal{H}_{\mathrm{bulk}} \otimes \mathcal{H}_{\mathrm{out}}$, with computational basis indexed by $\mathrm{ABNSystem}(n,D) = \Ftwo^{[D]\times [n]\times [2]} \times \Ftwo^{[n]}$, where $[m] = \{0, \dots, m-1\}$.
+Let $\mathcal{P} = \{I, X, XZ, Z\}$ be the four real Bell labels, with orthonormal two-qubit Bell vectors
+\[
+  \ket{\Phi_I} = \frac{\ket{00}+\ket{11}}{\sqrt{2}},\quad
+  \ket{\Phi_X} = \frac{\ket{01}+\ket{10}}{\sqrt{2}},\quad
+  \ket{\Phi_{XZ}} = \frac{\ket{10}-\ket{01}}{\sqrt{2}},\quad
+  \ket{\Phi_Z} = \frac{\ket{00}-\ket{11}}{\sqrt{2}}.
+\]
+Here $XZ$ is a Bell label whose associated propagation matrix in our convention is $P_{XZ} = Z^1 X^1 = ZX = -XZ = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} = iY$, while $P_I = I$, $P_X = X$, and $P_Z = Z$.
+Thus every $P_p = Z^{z(p)} X^{x(p)}$ is real and unitary (with $P_{XZ}$ anti-Hermitian), satisfies $\ket{\Phi_p} = (I \otimes P_p)\ket{\Phi_I}$—in particular $\ket{\Phi_{XZ}} = \frac{1}{\sqrt{2}}(\ket{0}\otimes(-\ket{1}) + \ket{1}\otimes\ket{0}) = \frac{\ket{10}-\ket{01}}{\sqrt{2}}$—and obeys $\sqrt{2}\,\braket{y, x}{\Phi_p} = (P_p)_{x,y}$.
+Relative to the $I \otimes XZ$ convention in ABN24, both $\ket{\Phi_{XZ}}$ and $P_{XZ}$ acquire a minus sign, leaving their joint tensor-network history contribution unchanged.
+For each bulk location $(\ell, j) \in [D] \times [n]$ and deformation parameter $\delta \in \R$, the local inverse deformation operator is
+\[
+  \Lambda_{\ell,j}(\delta) \;=\; \delta\,\ketbra{\Phi_I}{\Phi_I}_{\ell,j} + \sum_{p \in \{X,XZ,Z\}} \ketbra{\Phi_p}{\Phi_p}_{\ell,j},
+\]
+acting as identity on all other qubits.
+
+A \emph{two-qubit gate} $g = (j_1, j_2, U)$ on $[n]$ consists of distinct wires $j_1 \neq j_2 \in [n]$ and a $4\times 4$ unitary matrix $U \in U(4)$.
+A circuit layer $G$ is a \emph{wire-partition layer} if every gate $g \in G$ is unitary and every wire $w \in [n]$ appears in $\{g.j_1, g.j_2\}$ for exactly one $g \in G$.
+For a depth-$D$ circuit specified by wire-partition layers $G_0, \dots, G_{D-1}$ and an ancilla count $a \in \N$, the parent Hamiltonian is
+\begin{equation}
+  \label{eq:hparent-def}
+  \Hpar \;=\; \Hin + \Hprop \;=\; \sum_{\substack{j \in [n] \\ j < a}} h_j^{\mathrm{in}} + \sum_{\ell=0}^{D-1} \sum_{g \in G_\ell} h_{\ell,g},
+\end{equation}
+where:
+\begin{itemize}[leftmargin=1.5em]
+  \item Each initialization check ($j < a$) is $h_j^{\mathrm{in}} = \Lambda_{0,j}(\delta)\,(\ketbra{1}{1}_{(0,j,0)} \otimes I)\,\Lambda_{0,j}(\delta)$;
+  \item For a bulk gate $g = (j_1, j_2, U) \in G_\ell$ with $\ell + 1 < D$, letting $\ell' = \ell + 1$, the $8$-qubit propagation check is
+  \[
+    h_{\ell,g} \;=\; \Lambda_{\ell,j_1}\Lambda_{\ell,j_2}\Lambda_{\ell',j_1}\Lambda_{\ell',j_2}\,\bigl(I - \ketbra{\Phi_U}{\Phi_U}\bigr)\,\Lambda_{\ell,j_1}\Lambda_{\ell,j_2}\Lambda_{\ell',j_1}\Lambda_{\ell',j_2},
+  \]
+  where $\ket{\Phi_U} = \frac{1}{2}\sum_{a,b,c,d \in \Ftwo} U_{(c,d),(a,b)}\,\ket{a,b}_{(\ell,j_1,1),(\ell,j_2,1)} \otimes \ket{c,d}_{(\ell',j_1,0),(\ell',j_2,0)}$ is the normalized Choi state of $U$;
+  \item For a final-layer gate $g \in G_{D-1}$, the $6$-qubit propagation check couples the half-EPR qubits $(D-1, j_1, 1), (D-1, j_2, 1)$ directly to the output column qubits $j_1, j_2$:
+  \[
+    h_{D-1,g} \;=\; \Lambda_{D-1,j_1}\Lambda_{D-1,j_2}\,\bigl(I - \ketbra{\Phi_U}{\Phi_U}\bigr)\,\Lambda_{D-1,j_1}\Lambda_{D-1,j_2}.
+  \]
+\end{itemize}
+For wire-partition layers on $n = 2^D$ wires, each layer has $2^{D-1}$ gates, so the exact number of local checks in $\Hpar$ is $\min(a, n) + D \cdot 2^{D-1}$.
+
+\subsection{Kernel Characterization and Positive-Contraction Rescalings}
+
+Given a family of layer unitaries $W_0, \dots, W_{D-1} \in U(2^n)$, a Bell assignment $P : [D] \times [n] \to \mathcal{P}$, and an initial vector $\xi \in (\C^2)^{\otimes n}$, define the noisy prefix states $F_W(P, t, \xi)$ recursively by $F_W(P, 0, \xi) = \xi$ and
+\begin{equation}
+  \label{eq:noisy-prefix}
+  F_W(P, \ell+1, \xi) \;=\; W_\ell\,U_{\mathrm{Pauli}}\bigl(P(\ell, \cdot)\bigr)\,F_W(P, \ell, \xi),
+\end{equation}
+where $U_{\mathrm{Pauli}}(q) = \bigotimes_{j \in [n]} P_{q(j)}$ is the unitary real Pauli-labelled string (with $P_{XZ} = ZX = iY$) corresponding to $q : [n] \to \mathcal{P}$.
+Writing $|P| = |\{(\ell,j) : P(\ell,j) \neq I\}|$ for the Bell error weight and
+\begin{equation}
+  \label{eq:bell-weight}
+  w_\delta(P) \;=\; \frac{\delta^{|P|}}{(1 + 3\delta^2)^{Dn/2}},
+\end{equation}
+the shifted-EPR PEPS vector (normalized whenever $\xi$ is a unit vector, since $\|\Psi(W, \delta, \xi)\|_2 = \|\xi\|_2$) is
+\begin{equation}
+  \label{eq:peps-state}
+  \ket{\Psi(W, \delta, \xi)} \;=\; \sum_{P : [D]\times [n] \to \mathcal{P}} w_\delta(P)\,\ket{\Phi_P}_{\mathrm{bulk}} \otimes \ket{F_W(P, D, \xi)}_{\mathrm{out}},
+\end{equation}
+where $\ket{\Phi_P}_{\mathrm{bulk}} = \bigotimes_{\ell,j} \ket{\Phi_{P(\ell,j)}}$.
+Note that $\sum_P w_\delta(P)^2 = 1$, so $w_\delta(P)^2$ defines the exact product probability distribution $\mathbb{P}_\delta$ on $\mathcal{P}^{[D]\times [n]}$ in which each location independently takes label $I$ with probability $(1+3\delta^2)^{-1}$ and each non-identity label $p \in \{X, XZ, Z\}$ with probability $\delta^2(1+3\delta^2)^{-1}$.
+An initial vector $\xi \in (\C^2)^{\otimes n}$ is \emph{$a$-valid} if $\xi(x) = 0$ whenever $x_j = 1$ for some $j \in [n]$ with $j < a$.
+
+\begin{definition}[Individually Kernel-Exact Positive-Contraction Rescaling]
+\label{def:rescaling}
+A Hermitian operator $H_{\mathrm{resc}}$ is an \emph{individually kernel-exact positive-contraction rescaling} of a Hermitian check $H$ if
+\[
+  0 \;\le\; \bra{\Phi} H_{\mathrm{resc}} \ket{\Phi} \;\le\; \|\Phi\|_2^2 \quad\text{for all }\Phi,
+  \qquad\text{and}\qquad
+  \ker(H_{\mathrm{resc}}) = \ker(H).
+\]
+Given choices $h^{\mathrm{in,resc}}_j$ ($j \in [n]$, $j < a$) and $h^{\mathrm{resc}}_{\ell,g}$ ($\ell \in [D]$, $g \in G_\ell$) satisfying this condition for $h_j^{\mathrm{in}}$ and $h_{\ell,g}$ respectively, the rescaled parent Hamiltonian is
+\[
+  \Hresc \;=\; \sum_{\substack{j \in [n] \\ j < a}} h^{\mathrm{in,resc}}_j + \sum_{\ell=0}^{D-1} \sum_{g \in G_\ell} h^{\mathrm{resc}}_{\ell,g}.
+\]
+\end{definition}
+
+\begin{proposition}[Kernel Characterization and Rescaling Comparison]
+\label{prop:kernel-rescaling}
+Let $G_0, \dots, G_{D-1}$ be wire-partition layers with layer unitaries $W_\ell = \prod_{g \in G_\ell} U_g$, and let $\delta > 0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \textbf{Exact ground-space kernel.} A vector $\Phi \in \mathcal{H}_{n,D}$ satisfies $\bra{\Phi}\Hpar\ket{\Phi} = 0$ if and only if $\Phi = \ket{\Psi(W, \delta, \xi)}$ for some $a$-valid $\xi \in (\C^2)^{\otimes n}$.
+  The same characterization holds for every individually kernel-exact positive-contraction rescaling $\Hresc$: $\Hresc \ge 0$ and $\ker(\Hresc) = \ker(\Hpar)$.
+  \item \textbf{Self-rescaling of raw checks.} If $0 < \delta \le 1$, then every raw initialization check $h_j^{\mathrm{in}}$ and every raw propagation check $h_{\ell,g}$ is itself an individually kernel-exact positive-contraction rescaling of itself.
+  \item \textbf{Kernel-comparator energy inequality.} If $H_{\mathrm{resc}}$ is an individually kernel-exact positive-contraction rescaling of $H$ and $H\Psi_0 = 0$, then for every vector $\Psi$,
+  \begin{equation}
+    \label{eq:kernel-comparison}
+    \bra{\Psi} H_{\mathrm{resc}} \ket{\Psi} \;\le\; \|\Psi - \Psi_0\|_2^2.
+  \end{equation}
+  \item \textbf{Local check annihilation for custom layer schedules.} Let $V_0, \dots, V_{D-1} \in U(2^n)$ be any layer unitaries and $\xi$ be any initial vector.
+  If $\xi$ is $a$-valid, then $h_j^{\mathrm{in}}\ket{\Psi(V, \delta, \xi)} = 0$ for all $j \in [n]$ with $j < a$.
+  If at layer $\ell$ the unitary $V_\ell$ factors as $V_\ell = R \cdot U_g$ where $R$ acts as identity on the wire pair $\{g.j_1, g.j_2\}$, then $h_{\ell,g}\ket{\Psi(V, \delta, \xi)} = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (iii), since $\ker(H_{\mathrm{resc}}) = \ker(H)$, we have $H_{\mathrm{resc}}\Psi_0 = 0$, and Hermiticity gives $\bra{\Psi_0} H_{\mathrm{resc}} \ket{\Psi} = 0$.
+Hence $\bra{\Psi} H_{\mathrm{resc}} \ket{\Psi} = \bra{\Psi - \Psi_0} H_{\mathrm{resc}} \ket{\Psi - \Psi_0} \le \|\Psi - \Psi_0\|_2^2$ by the contraction bound.
+For (ii), since $0 < \delta \le 1$, the eigenvalues of $\Lambda_{\ell,j}(\delta)$ lie in $\{\delta, 1\} \subseteq (0,1]$, so $\|\Lambda_{\ell,j}(\delta)\|_{\mathrm{op}} \le 1$; as $P_1$ and $I - \ketbra{\Phi_U}{\Phi_U}$ are orthogonal projections, each raw check $h = \Lambda P \Lambda$ satisfies $0 \le h \le I$.
+For (iv), expanding $\ket{\Psi(V, \delta, \xi)}$ in the Bell basis, the local inverse deformation $\Lambda(\delta)$ cancels the relative $\delta$-factors between $\ket{\Phi_I}$ and $\ket{\Phi_p}$ ($p \neq I$), reducing the check condition on $\ket{\Psi(V, \delta, \xi)}$ directly to the corresponding undeformed teleportation identity: $\ketbra{1}{1}_{(0,j,0)}$ vanishes when $\xi$ is supported on $x_j = 0$, and $I - \ketbra{\Phi_U}{\Phi_U}$ vanishes whenever $V_\ell$ acts as $U_g$ on $\{g.j_1, g.j_2\}$ while leaving the remaining wires uncoupled from $\{g.j_1, g.j_2\}$.
+For (i), since $\Hpar$ and $\Hresc$ are sums of positive semidefinite checks where corresponding raw and rescaled checks have the same kernel, $\bra{\Phi}\Hpar\ket{\Phi} = 0$ (or $\bra{\Phi}\Hresc\ket{\Phi} = 0$) holds iff every raw check $h_j^{\mathrm{in}}$ and $h_{\ell,g}$ annihilates $\Phi$.
+Consider the global deformation operator $A = \prod_{\ell=0}^{D-1}\prod_{j=0}^{n-1} \Lambda_{\ell,j}(\delta)$, which is Hermitian and invertible for $\delta > 0$, and set $\widetilde{\Phi} = A\Phi$.
+Because $\Lambda_{\ell,j}(\delta)$ commutes with every operator supported off $(\ell, j)$, each raw check annihilates $\Phi$ iff the corresponding undeformed projector annihilates $\widetilde{\Phi}$: $(\ketbra{1}{1}_{(0,j,0)} \otimes I)\widetilde{\Phi} = 0$ for all $j \in [n]$ with $j < a$, and $(I - \ketbra{\Phi_{U_g}}{\Phi_{U_g}})\widetilde{\Phi} = 0$ for all $\ell \in [D]$ and $g \in G_\ell$.
+By the wire-partition property, the gate Choi projectors act on pairwise disjoint qubit registers (coupling layer-$\ell$ right half-EPR qubits to layer-$(\ell+1)$ left half-EPR qubits, and layer-$(D-1)$ right half-EPR qubits to the output column), leaving only the $n$ initial half-EPR qubits $\{(0, j, 0)\}_{j \in [n]}$ free.
+Hence their joint kernel consists precisely of states $\widetilde{\Phi} = \ket{\eta}_{\{(0,j,0)\}} \otimes \bigotimes_{\ell, g} \ket{\Phi_{U_g}}$, where the initialization checks force $\eta$ to be $a$-valid.
+Expanding $\widetilde{\Phi}$ in the bulk Bell basis $\{\ket{\Phi_P}\}$ and applying $A^{-1}$ multiplies each Bell component $P$ by $\delta^{|P|}$ up to an overall scalar, recovering $\Phi = \ket{\Psi(W, \delta, \xi)}$ with $a$-valid initial vector $\xi$ (equivalently recovered from the $P \equiv I$ output slice via $\xi = (1+3\delta^2)^{Dn/2}\,W_0^\dagger \cdots W_{D-1}^\dagger (\bra{\Phi_{\mathbf{I}}} \otimes I)\Phi$; formalized in \lcode{exists_initValid_of_expVal_abnHParent_eq_zero}).
+\end{proof}
+
+\section{The Concatenated Shor CSS Code and Non-Clifford Verifier Circuit}
+\label{sec:circuit}
+
+\subsection{The Macroscopic \texorpdfstring{$[[27^L, 1]]$}{[[27\textasciicircum L, 1]]} Concatenated Shor CSS Code}
+
+A $[[m,1]]$ CSS code $C = (C_X^\perp, C_Z^\perp, \bar{x}, \bar{z})$ is specified by linear subspaces $C_X^\perp, C_Z^\perp \subseteq \Ftwo^m$ with $C_X^\perp \perp C_Z^\perp$ under the modulo-$2$ inner product, together with logical representatives $\bar{x} \in (C_Z^\perp)^\perp \setminus C_X^\perp$ and $\bar{z} \in (C_X^\perp)^\perp \setminus C_Z^\perp$ satisfying $\bar{x} \cdot \bar{z} = 1$ and $(C_Z^\perp)^\perp = C_X^\perp \sqcup (\bar{x} + C_X^\perp)$.
+Its $X$- and $Z$-distances are
+\[
+  d_X(C) = \min\{\wt(c) : c \in (C_Z^\perp)^\perp \setminus C_X^\perp\},
+  \qquad
+  d_Z(C) = \min\{\wt(w) : w \in (C_X^\perp)^\perp \setminus C_Z^\perp\}.
+\]
+The logical computational-basis and dual-basis codewords are
+\begin{align*}
+  \ket{0_L(C)} &= |C_X^\perp|^{-1/2} \sum_{y \in C_X^\perp} \ket{y},
+  \qquad
+  \ket{1_L(C)} = |C_X^\perp|^{-1/2} \sum_{y + \bar{x} \in C_X^\perp} \ket{y}, \\
+  \ket{\chi_z(C)} &= \frac{\ket{0_L(C)} + (-1)^z \ket{1_L(C)}}{\sqrt{2}} \quad (z \in \Ftwo),
+\end{align*}
+so that $\ket{+_L(C)} = \ket{\chi_0(C)}$ and $\ket{-_L(C)} = \ket{\chi_1(C)}$.
+Given an outer $[[m_1, 1]]$ CSS code $C_1$ with distances $(d_{X,1}, d_{Z,1})$ and an inner $[[m_2, 1]]$ CSS code $C_2$ with distances $(d_{X,2}, d_{Z,2})$, their concatenation $C_1 \circ C_2$ is a $[[m_1 m_2, 1]]$ CSS code with distances at least $(d_{X,1} d_{X,2}, d_{Z,1} d_{Z,2})$.
+
+We build our macroscopic family $C_L$ in two steps:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item \textbf{Iterated Shor code $C_{\mathrm{Shor}}^{\circ L}$.}
+  Let $C_{\mathrm{Shor}}$ be the $[[9,1,3]]$ Shor code~\cite{shor1995scheme} obtained by concatenating the outer $3$-qubit phase-repetition code with the inner $3$-qubit bit-repetition code ($d_X = d_Z = 3$).
+  Define $C_{\mathrm{Shor}}^{\circ 0}$ as the trivial $[[1,1,1]]$ code and $C_{\mathrm{Shor}}^{\circ (r+1)} = C_{\mathrm{Shor}} \circ C_{\mathrm{Shor}}^{\circ r}$ on $9^{r+1}$ qubits, giving $d_X \ge 3^L$ and $d_Z \ge 3^L$ together with an explicit weight-$3^L$ logical-$X$ representative (hence exact $d_X = 3^L$).
+  \item \textbf{Outer phase-repetition concatenation $C_L$.}
+  Let $C_{\mathrm{rep}}(L)$ be the flat $[[3^L, 1]]$ phase-repetition code with $C_X^\perp = \{u \in \Ftwo^{3^L} : \sum_a u_a = 0\}$, $C_Z^\perp = \{0\}$, and $\bar{x} = \bar{z} = \mathbf{1}$ (which has exact $d_X = 1$ and $d_Z = 3^L$, since $3^L$ is odd).
+  Define
+  \[
+    C_L \;=\; C_{\mathrm{rep}}(L) \circ C_{\mathrm{Shor}}^{\circ L}
+  \]
+  on $m = 3^L \cdot 9^L = 27^L$ qubits.
+  By multiplicativity of CSS concatenation distances, $C_L$ has $d_X(C_L) \ge 3^L$ and $d_Z(C_L) \ge 9^L$; moreover, lifting a weight-$3^L$ logical-$X$ representative of $C_{\mathrm{Shor}}^{\circ L}$ into a single branch yields an explicit logical-$X$ representative of weight $3^L$, so $d_X(C_L) = 3^L$ exactly.
+\end{enumerate}
+
+The $Z$-basis coset structure of $C_{\mathrm{Shor}}^{\circ L}$ is governed by the recursive Boolean parity-of-three-majorities decoder $f_L : \Ftwo^{9^L} \to \Ftwo$.
+For a bitstring $x \in \Ftwo^{9^{r+1}}$ and $(a,b) \in [3] \times [3]$, denote by $x^{(a,b)} \in \Ftwo^{9^r}$ its $(3a+b)$-th contiguous length-$9^r$ sub-block.
+Define $f_0(x) = x_0$ and, for $r \ge 0$,
+\begin{equation}
+  \label{eq:shor-sign}
+  f_{r+1}(x) \;=\; \sum_{a=0}^{2} \Maj\!\bigl(f_r(x^{(a,0)}),\, f_r(x^{(a,1)}),\, f_r(x^{(a,2)})\bigr) \pmod{2}.
+\end{equation}
+Similarly, define the recursive $Z$-codeword subspace $\mathcal{C}_Z(L) \subseteq \Ftwo^{9^L}$ by $\mathcal{C}_Z(0) = \Ftwo$ and
+\[
+  c \in \mathcal{C}_Z(r+1) \iff \forall a,b \in [3],\; c^{(a,b)} \in \mathcal{C}_Z(r) \text{ and } f_r(c^{(a,b)}) = f_r(c^{(a,0)}).
+\]
+One checks inductively that $\mathcal{C}_Z(L) = (C_{\mathrm{Shor}}^{\circ L}.C_Z^\perp)^\perp$ and that $f_L(c) = c \cdot \bar{z} = \sum_{i \in [9^L]} c_i \pmod{2}$ on $\mathcal{C}_Z(L)$.
+
+\begin{lemma}[Exact Displaced-Coset Linearity and Logical Phase Flip]
+\label{lem:coset-linearity}
+For every $L \in \N$, every $c \in \mathcal{C}_Z(L)$, and every arbitrary error word $e \in \Ftwo^{9^L}$ (with no restriction on the Hamming weight of $e$),
+\begin{equation}
+  \label{eq:coset-add}
+  f_L(c + e) \;=\; f_L(c) + f_L(e) \pmod{2}.
+\end{equation}
+Consequently, for all $c, e \in \Ftwo^{9^L}$,
+\begin{equation}
+  \label{eq:coset-phase-flip}
+  (-1)^{f_L(c+e)}\,\braket{c}{+_L(C_{\mathrm{Shor}}^{\circ L})} \;=\; (-1)^{f_L(e)}\,\braket{c}{-_L(C_{\mathrm{Shor}}^{\circ L})}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We prove~\eqref{eq:coset-add} by induction on $L$.
+For $L = 0$ the statement is $(c_0 + e_0) = c_0 + e_0$.
+For $L = r+1$, let $c \in \mathcal{C}_Z(r+1)$ and $e \in \Ftwo^{9^{r+1}}$.
+By the induction hypothesis on each sub-block $(a,b)$ and the repetition condition $f_r(c^{(a,b)}) = u_a := f_r(c^{(a,0)})$,
+\[
+  f_r\bigl((c+e)^{(a,b)}\bigr) = u_a + f_r(e^{(a,b)}).
+\]
+Since the ternary Boolean majority gate is affine under simultaneous bit-flips, $\Maj(u_a + \alpha, u_a + \beta, u_a + \gamma) = u_a + \Maj(\alpha, \beta, \gamma) = \Maj(u_a, u_a, u_a) + \Maj(\alpha, \beta, \gamma)$.
+Summing over $a \in \{0,1,2\}$ mod~$2$ yields $f_{r+1}(c+e) = f_{r+1}(c) + f_{r+1}(e)$.
+
+For~\eqref{eq:coset-phase-flip}, if $c \notin \mathcal{C}_Z(L)$ then both $\braket{c}{+_L}$ and $\braket{c}{-_L}$ vanish.
+If $c \in \mathcal{C}_Z(L)$, then $c \in C_X^\perp$ iff $f_L(c) = 0$ and $c + \bar{x} \in C_X^\perp$ iff $f_L(c) = 1$, whence $(-1)^{f_L(c)}\braket{c}{+_L} = \braket{c}{-_L}$.
+Multiplying by $(-1)^{f_L(e)}$ and applying~\eqref{eq:coset-add} gives~\eqref{eq:coset-phase-flip}.
+\end{proof}
+
+\subsection{Wire Layout and Eight-Stage Circuit Schedule}
+
+Fix $D, L \in \N$ with $29L + 6 < D$.
+Set the intra-block wire count $M = 2^{6L+4} = 16 \cdot 64^L$, the block count $R = 2^{D-(6L+4)}$ (so $RM = 2^D = n$), the code length $m = 27^L \le 64^L$, and the ancilla count per block $A_{\mathrm{blk}} = M - m$, giving global ancilla count $a = R A_{\mathrm{blk}}$ and witness count $2^D - a = Rm$.
+Within each block $b \in [R]$, the following disjoint functional regions are reserved among the $M$ local wires, with all remaining wires serving as identity-padded ancillas:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Data wires} $[0, 27^L) \subseteq [0, 64^L)$, indexed by $(\mathrm{br}, i) \in [3^L] \times [9^L]$; the wire $(\mathrm{br}, 0)$ is the \emph{root wire} of branch $\mathrm{br}$, and $(0, 0)$ also serves as the block's accumulator wire $\mathrm{acc}_b$;
+  \item \emph{Dedicated dummy wires} $[64^L, 64^L + 27^L)$, providing a private partner for every data wire during single-qubit Hadamard layers and the idle memory layer;
+  \item \emph{Archive wires} $[2\cdot 64^L, 2\cdot 64^L + 3^L)$, storing a copy of all $3^L$ decoded branch roots;
+  \item \emph{Witness wires} $[A_{\mathrm{blk}}, M)$, indexed by $(\mathrm{br}, i) \in [3^L] \times [9^L]$ and mapped globally to indices $\ge a$.
+\end{itemize}
+
+The non-Clifford two-qubit interaction is the controlled magic reflection $\Ucmr = \ketbra{0}{0} \otimes I + \ketbra{1}{1} \otimes \Rmag$, where $\Rmag = \frac{X+Y}{\sqrt{2}} = T X T^\dagger = \frac{1}{\sqrt{2}}\begin{pmatrix} 0 & 1-i \\ 1+i & 0 \end{pmatrix}$.
+Notice that $\Rmag$ is Hermitian and unitary ($\Rmag^2 = I$) and satisfies $\Rmag X \Rmag = Y$; hence $\Ucmr$ is also Hermitian and unitary ($\Ucmr^2 = I$).
+Furthermore, $\Ucmr$ is strictly non-Clifford: conjugating $I \otimes X$ gives
+\[
+  A \;:=\; \Ucmr (I \otimes X) \Ucmr^\dagger \;=\; \ketbra{0}{0} \otimes X + \ketbra{1}{1} \otimes Y,
+\]
+whose matrix entries satisfy $\bra{00} A \ket{01} = 1$ and $\bra{10} A \ket{11} = -i$.
+If $A = c\,(q_1 \otimes q_2)$ for single-qubit Paulis $q_1, q_2 \in \{I, X, Y, Z\}$ and $c \in U(1)$, then $(q_2)_{0,1} \neq 0$ (otherwise $\bra{00} A \ket{01} = 0 \neq 1$), so the ratio $\bra{10} A \ket{11} / \bra{00} A \ket{01} = (q_1)_{1,1}/(q_1)_{0,0}$ must equal $-i$, which is impossible because $(q_1)_{1,1}/(q_1)_{0,0} = 1$ for $q_1 = I$, $-1$ for $q_1 = Z$, and $(q_1)_{0,0} = 0$ for $q_1 \in \{X, Y\}$.
+The single-qubit eigenstates of $\Rmag$ with eigenvalues $+1$ ($\sigma=0$) and $-1$ ($\sigma=1$) are
+\[
+  \ket{\mu_\sigma} \;=\; \frac{1}{\sqrt{2}}\,\ket{0} + (-1)^\sigma\,\frac{1+i}{2}\,\ket{1}.
+\]
+
+Each block executes the identical eight-stage wire-partition schedule summarized in Table~\ref{tab:schedule}.
+At each encoding level $\mathrm{lv} \in \{0,\dots,L-1\}$ (stride $9^{L-1-\mathrm{lv}}$), every active $9$-wire frame $(w_0,\dots,w_8)$ applies six Clifford layers:
+\begin{align*}
+  &\text{(0) } H_{w_0}, \qquad
+   \text{(1) } \mathrm{CNOT}_{w_0 \to w_3}, \qquad
+   \text{(2) } \mathrm{CNOT}_{w_0 \to w_6}, \qquad
+   \text{(3) } H_{w_0,w_3,w_6}, \\
+  &\text{(4) } \mathrm{CNOT}_{w_0\to w_1,\, w_3\to w_4,\, w_6\to w_7}, \qquad
+   \text{(5) } \mathrm{CNOT}_{w_0\to w_2,\, w_3\to w_5,\, w_6\to w_8},
+\end{align*}
+with every single-qubit Hadamard implemented as $H \otimes I$ paired with that data wire's dedicated dummy wire, and all remaining wires paired into identity gates.
+At the memory slice $\ell_{\mathrm{mem}} = 6L+1$, every data wire $i$ is paired with its dedicated dummy wire by a two-qubit identity gate $I$.
+In Stage~5, each of the $L$ decoding levels applies $16$ layers—a $15$-layer zero-ancilla coherent $\Maj$ decoder (two $7$-layer reversible majority networks, each built from two $\mathrm{CNOT}$s and the five-gate controlled-square-root Toffoli decomposition of Barenco et al.~\cite[Lemma~6.1]{barenco1995elementary}, separated by a Hadamard transition layer on $(w_0, w_3, w_6)$) followed by $H_{w_0}$—for $16L$ layers, followed by one final Hadamard layer on the $3^L$ branch roots ($16L+1$ layers in total).
+Concretely, each $7$-layer zero-ancilla majority network realizes the reversible permutation
+\[
+  (a, b, c) \;\longmapsto\; \bigl(a \oplus (a \oplus b)(a \oplus c),\; a \oplus b,\; a \oplus c\bigr),
+\]
+whose first output is $\Maj(a, b, c)$ and which uncomputes repeated triples cleanly via $\ket{uuu} \mapsto \ket{u00}$ without leaving entangled garbage bits.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}cll>{\raggedright\arraybackslash}p{8.3cm}@{}}
+\toprule
+Stage & Layer range $t$ & Depth & Gate action per block (all other wires padded with $I$) \\
+\midrule
+1a & $t = 0$ & $1$ & $H \otimes I$ on each of the $3^L$ branch roots with dummy partners \\
+1b & $1 \le t \le 6L$ & $6L$ & $L$ levels of $6$-step Clifford Shor encoder ($H \otimes I$ and $\mathrm{CNOT}$) \\
+2 & $t = 6L+1$ & $1$ & Idle memory slice: $I$ on every (data, dummy) pair and all other pairs \\
+3 & $t = 6L+2$ & $1$ & Transversal non-Clifford $\Ucmr$ on $(\mathrm{data}_i, \mathrm{wit}_i)$ for $i \in [27^L]$ \\
+4 & $t = 6L+3$ & $1$ & Switch: $I$ on $W_{\mathrm{YES}}$; repeated $\Ucmr$ on $W_{\mathrm{NO}}$ (cancels Stage~3) \\
+5 & $6L+4 \le t \le 22L+4$ & $16L+1$ & $L$ levels of $16$-layer zero-ancilla $\Maj$ Shor decoder + $1$ final $H$ on roots \\
+6 & $t = 22L+5$ & $1$ & Parallel $\mathrm{CNOT}$ copy from the $3^L$ decoded branch roots to archive wires \\
+7 & $22L+6 \le t \le 29L+5$ & $7L$ & Zero-ancilla recursive majority tree $\operatorname{MAJTree}_L$ reducing the $3^L$ branch roots onto $\mathrm{acc}_b$ \\
+8 & $29L+6 \le t < D$ & $D-29L-6$ & Trailing identity padding ($U = I$, including final layer $D-1$) \\
+\bottomrule
+\end{tabular}
+\caption{Eight-stage wire-partition schedule of $W_{\mathrm{NO}}(D,L)$ and $W_{\mathrm{YES}}(D,L)$ for $29L+6 < D$.}
+\label{tab:schedule}
+\end{table}
+
+\begin{proposition}[Noiseless Action of $W_{\mathrm{NO}}$ and $W_{\mathrm{YES}}$]
+\label{prop:noiseless-circuit}
+For every $D, L \in \N$ with $29L+6 < D$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item Stages~1a--1b map $\bigotimes_b (\ket{0^m}_{\mathrm{data}} \otimes \ket{\omega_b}_{\mathrm{wit}}) \otimes \ket{0}_{\mathrm{rest}}$ to $\bigotimes_b (\ket{+_L(C_L)}_{\mathrm{data}} \otimes \ket{\omega_b}_{\mathrm{wit}}) \otimes \ket{0}_{\mathrm{rest}}$ for arbitrary witness states $\omega_b$.
+  \item On $W_{\mathrm{NO}}$, Stages~2--4 act as the identity on all block-product data/witness states (by $\Ucmr^2 = I$), and Stages~5--8 decode $\bigotimes_b (\ket{\chi_{z_b}(C_L)}_{\mathrm{data}} \otimes \ket{w_b}_{\mathrm{wit}}) \otimes \ket{0}_{\mathrm{rest}}$ to a computational basis state with $\mathrm{acc}_b = z_b$, $\mathrm{rep}_{b,\mathrm{br}} = z_b$, and unchanged witness $w_b$.
+  In particular, the full circuit $W_{\mathrm{NO}}$ outputs $\mathrm{acc}_b = \mathrm{rep}_{b,\mathrm{br}} = 0$ on every computational-basis witness.
+  \item On $W_{\mathrm{YES}}$, initializing all witness wires to $\ket{\mu_\sigma}^{\otimes Rm}$ ($\sigma \in \{0,1\}$) yields a unit output state supported strictly on basis strings satisfying $\mathrm{acc}_b = \sigma$ and $\mathrm{rep}_{b,\mathrm{br}} = \sigma$ for all blocks $b$ and branches $\mathrm{br}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) follows inductively from the $6$-step Shor encoder mapping $\ket{\pm}\ket{0^8} \mapsto \ket{\pm_L(C_{\mathrm{Shor}})}$, applied in parallel across all $3^L$ branches after Stage~1a prepares $\ket{+}^{\otimes 3^L}$ (formalized in \lcode{ConcatNoiselessEvolution} and \lcode{ConcatGlobalEvolution}).
+Part~(ii) uses $\Ucmr^2 = I$ for Stages~2--4 and exact zero-ancilla coherent $\Maj$ decoding at each of the $L$ levels in Stage~5 (using $\ket{uuu} \mapsto \ket{u00}$ to uncompute all non-root data wires cleanly to $\ket{0}$), followed by the final Hadamard mapping $\ket{+} \mapsto \ket{0}$ and $\ket{-} \mapsto \ket{1}$.
+Because $\mathrm{acc}_b$ reuses branch~$0$'s root wire, Stage~6 copies all $3^L$ decoded branch roots onto the disjoint archive wires $\mathrm{rep}_{b,\mathrm{br}}$ \emph{before} Stage~7 applies the recursive majority tree $\operatorname{MAJTree}_L$ onto $\mathrm{acc}_b$.
+For (iii), on witness $\ket{\mu_\sigma}^{\otimes m}$, the transversal gate $\Ucmr^{\otimes m}$ applies the diagonal phase $\prod_{\mathrm{br}\in[3^L]}\prod_{i\in[9^L]} (-1)^{\sigma c_{\mathrm{br},i}}$ to each block data basis ket $\ket{c} = \bigotimes_{\mathrm{br}}\ket{c_{\mathrm{br}}}$.
+On every branch codeword $c_{\mathrm{br}} \in \mathcal{C}_Z(L)$ we have $\sum_{i \in [9^L]} c_{\mathrm{br},i} = f_L(c_{\mathrm{br}}) \pmod{2}$, so for $\sigma = 1$ this product flips every branch from $\ket{+_L(C_{\mathrm{Shor}}^{\circ L})}$ to $\ket{-_L(C_{\mathrm{Shor}}^{\circ L})}$, while for $\sigma = 0$ it acts trivially; Stages~5--7 then decode $\sigma$ onto every archive and accumulator wire.
+\end{proof}
+
+\section{Selected-Block Coset-Cut Excitation, Orthogonality, and Localization}
+\label{sec:excitation}
+
+Throughout this section fix $D, L \in \N$ with $29L+6 < D$, set $\ell_{\mathrm{mem}} = 6L+1$, and fix a single selected block $b_0 \in [R]$ (concretely $b_0 = 0$).
+
+\subsection{The Selected-Block Displaced-Coset Phase History}
+
+\begin{definition}[Selected-Block Coset Sign and History State]
+\label{def:selected-phase}
+Define the unit-modulus sign function $s : \Ftwo^{2^D} \to \{\pm 1\} \subset \C$ depending solely on the $m = 27^L$ data wires of block $b_0$ by
+\begin{equation}
+  \label{eq:cut-sign}
+  s(x) \;=\; \prod_{\mathrm{br} \in [3^L]} (-1)^{f_L\left(x|_{b_0, \mathrm{br}}\right)},
+\end{equation}
+where $x|_{b_0, \mathrm{br}} \in \Ftwo^{9^L}$ denotes the restriction of $x$ to the $9^L$ data wires of branch $\mathrm{br}$ in block $b_0$.
+Let $W^{(s)}$ be the modified layer-unitary schedule obtained from $W_{\mathrm{NO}}$ by replacing only the idle memory layer $W_{\ell_{\mathrm{mem}}} = I$ with the diagonal unitary $D_s = \operatorname{diag}(s)$:
+\[
+  W^{(s)}_\ell \;=\;
+  \begin{cases}
+    \operatorname{diag}(s), & \ell = 6L+1, \\
+    W_{\mathrm{NO},\ell}, & \ell \neq 6L+1.
+  \end{cases}
+\]
+For every $\delta \in \R$, define the \emph{selected-phase history state}
+\begin{equation}
+  \label{eq:psi-def}
+  \ket{\psi_\delta} \;=\; \ket{\Psi\bigl(W^{(s)}, \delta, \ket{0^{2^D}}\bigr)} \;=\; \sum_{P : [D]\times [2^D] \to \mathcal{P}} w_\delta(P)\,\ket{\Phi_P}_{\mathrm{bulk}} \otimes \ket{F_{W^{(s)}}(P, D, \ket{0^{2^D}})}_{\mathrm{out}}.
+\end{equation}
+\end{definition}
+
+Because every $W^{(s)}_\ell$ is unitary, each output vector $F_{W^{(s)}}(P, D, \ket{0^{2^D}})$ has unit norm, and since $\sum_P w_\delta(P)^2 = 1$, $\ket{\psi_\delta}$ is a unit vector for every $\delta \in \R$.
+Note that $b_0$ and $s$ depend only on $(D, L)$, never on $\delta$.
+
+\subsection{Exact Orthogonality to the Entire Ground-Space Kernel}
+
+Let $\ket{\mathrm{Enc}(z)}$ denote the noiseless encoded state with logical phase $\ket{+_L(C_L)}$ on blocks $b$ where $z_b = 0$, $\ket{-_L(C_L)}$ on blocks $b$ where $z_b = 1$, witness $\ket{0^{Rm}}$, and $\ket{0}$ on all other ancillas.
+Write $\mathbf{0}$ for the all-zero vector and $e_{b_0} \in \Ftwo^R$ for the indicator of block $b_0$.
+Since $\ket{\pm_L(C_L)} = \bigotimes_{\mathrm{br} \in [3^L]} \ket{\pm_L(C_{\mathrm{Shor}}^{\circ L})}$, applying Lemma~\ref{lem:coset-linearity} factor-by-factor across $\mathrm{br} \in [3^L]$ yields the global displaced-coset phase identity: for all $x, e \in \Ftwo^{2^D}$,
+\begin{equation}
+  \label{eq:global-displaced}
+  s(x + e)\,\braket{x}{\mathrm{Enc}(\mathbf{0})} \;=\; s(e)\,\braket{x}{\mathrm{Enc}(e_{b_0})}.
+\end{equation}
+
+\begin{proposition}[Full-Kernel Orthogonality]
+\label{prop:orthogonality}
+For every $\delta > 0$ and every $\Phi \in \mathcal{H}_{2^D, D}$ satisfying $\bra{\Phi}\Hpar\ket{\Phi} = 0$, we have $\braket{\Phi}{\psi_\delta} = 0$.
+The same holds for every $\Phi$ with $\bra{\Phi}\Hresc\ket{\Phi} = 0$ under any individually kernel-exact positive-contraction rescaling $\Hresc$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:kernel-rescaling}(i), any zero-energy vector $\Phi$ of $\Hpar$ (or $\Hresc$) has the form $\Phi = \ket{\Psi(W_{\mathrm{NO}}, \delta, \xi)}$ for some $a$-valid initial vector $\xi \in (\C^2)^{\otimes 2^D}$ (which may carry an arbitrary entangled witness across all $Rm$ witness qubits).
+Since the bulk Bell vectors $\{\ket{\Phi_P}\}$ are orthonormal,
+\begin{equation}
+  \label{eq:inner-bell-sum}
+  \braket{\Phi}{\psi_\delta} \;=\; \sum_{P} w_\delta(P)^2\,\braket{F_{W_{\mathrm{NO}}}(P, D, \xi)}{F_{W^{(s)}}(P, D, \ket{0^{2^D}})}.
+\end{equation}
+We show that every single summand vanishes.
+Fix $P : [D] \times [2^D] \to \mathcal{P}$.
+For all layers $\ell \ge 6L+2$, the schedules $W_{\mathrm{NO}}$ and $W^{(s)}$ coincide and consist of unitary operators (including the non-Clifford controlled reflections at layers $6L+2$ and $6L+3$).
+Since each step multiplies both branches on the left by the same unitary $W_{\mathrm{NO},\ell}\,U_{\mathrm{Pauli}}(P(\ell,\cdot))$, unitarity cancels the entire suffix $\ell = 6L+2, \dots, D-1$:
+\[
+  \braket{F_{W_{\mathrm{NO}}}(P, D, \xi)}{F_{W^{(s)}}(P, D, \ket{0^{2^D}})}
+  \;=\; \braket{F_{W_{\mathrm{NO}}}(P, 6L+2, \xi)}{F_{W^{(s)}}(P, 6L+2, \ket{0^{2^D}})}.
+\]
+Now every gate in layers $0, \dots, 6L+1$ belongs to $\{H \otimes I, \mathrm{CNOT}, I\}$, which is purely Clifford, and $W_{\mathrm{NO}, 6L+1} = I$.
+Propagating each layer's Bell-Pauli operator $U_{\mathrm{Pauli}}(P(\ell,\cdot))$ forward through the subsequent Clifford layers yields a single Pauli label string $Q_P : [2^D] \to \mathcal{P}$ and a unit-modulus scalar $c_P \in U(1)$ (both independent of the initial vector) such that for every $v \in (\C^2)^{\otimes 2^D}$,
+\[
+  F_{W_{\mathrm{NO}}}(P, 6L+2, v) \;=\; c_P\,U_{\mathrm{Pauli}}(Q_P)\,W_{\mathrm{pre}}\,v,
+\]
+where $W_{\mathrm{pre}} = W_{\mathrm{NO}, 6L}\cdots W_{\mathrm{NO}, 0}$ is the noiseless encoding prefix.
+By definition of $W^{(s)}$ at layer $6L+1$,
+\[
+  F_{W^{(s)}}(P, 6L+2, \ket{0^{2^D}}) \;=\; D_s\,F_{W_{\mathrm{NO}}}(P, 6L+2, \ket{0^{2^D}})
+  \;=\; c_P\,D_s\,U_{\mathrm{Pauli}}(Q_P)\,\ket{\mathrm{Enc}(\mathbf{0})},
+\]
+using $W_{\mathrm{pre}}\ket{0^{2^D}} = \ket{\mathrm{Enc}(\mathbf{0})}$.
+Let $e_P \in \Ftwo^{2^D}$ be the $X$-bit vector of $Q_P$, i.e., $(e_P)_j = x(Q_P(j))$.
+Because $U_{\mathrm{Pauli}}(Q_P)$ shifts computational basis coordinates by $e_P$ with diagonal $Z$-signs, equation~\eqref{eq:global-displaced} immediately implies the intertwining identity
+\[
+  D_s\,U_{\mathrm{Pauli}}(Q_P)\,\ket{\mathrm{Enc}(\mathbf{0})} \;=\; s(e_P)\,U_{\mathrm{Pauli}}(Q_P)\,\ket{\mathrm{Enc}(e_{b_0})}.
+\]
+Substituting into the inner product at layer $6L+2$, the unitaries $U_{\mathrm{Pauli}}(Q_P)$ and $W_{\mathrm{pre}}$ cancel, giving
+\begin{align*}
+  \braket{F_{W_{\mathrm{NO}}}(P, 6L+2, \xi)}{F_{W^{(s)}}(P, 6L+2, \ket{0^{2^D}})}
+  &\;=\; |c_P|^2\,s(e_P)\,\braket{W_{\mathrm{pre}}\xi}{\mathrm{Enc}(e_{b_0})} \\
+  &\;=\; s(e_P)\,\braket{\xi}{W_{\mathrm{pre}}^\dagger \mathrm{Enc}(e_{b_0})}.
+\end{align*}
+Finally, $W_{\mathrm{pre}}^\dagger \ket{\mathrm{Enc}(e_{b_0})}$ is the computational basis ket $\ket{y_{b_0}}$ having bit $1$ on every branch-root data wire of block $b_0$ (since Stage~1a applies $H$ to those roots, mapping $\ket{1} \mapsto \ket{-}$, and Stage~1b encodes $\ket{-} \mapsto \ket{-_L}$).
+Every branch-root data wire has global index $< a$, so $a$-validity of $\xi$ forces $\xi(y_{b_0}) = 0$, hence $\braket{\xi}{y_{b_0}} = 0$.
+Every term in~\eqref{eq:inner-bell-sum} vanishes, so $\braket{\Phi}{\psi_\delta} = 0$.
+\end{proof}
+
+\subsection{Single-Wire Memory Localization and Pair-Exclusion Comparison}
+
+For any pair of wires $u, v \in [2^D]$ and bitstring $x \in \Ftwo^{2^D}$, let $\operatorname{zero}_{u,v}(x) \in \Ftwo^{2^D}$ be the bitstring obtained from $x$ by setting coordinates $u$ and $v$ to $0$ and leaving all other coordinates unchanged.
+For a memory-layer gate $g = (j_1, j_2, I) \in G_{\ell_{\mathrm{mem}}}$, define the \emph{bad sign-disagreement event} $\mathcal{B}_g \subseteq \mathcal{P}^{[D]\times [2^D]}$ by
+\begin{equation}
+  \label{eq:bad-event}
+  \mathcal{B}_g \;=\; \bigl\{ P : \exists\, x \in \Ftwo^{2^D},\; F_{W_{\mathrm{NO}}}(P, 6L+2, \ket{0^{2^D}})(x) \neq 0 \text{ and } s(x) \neq s(\operatorname{zero}_{j_1,j_2}(x)) \bigr\}.
+\end{equation}
+
+\begin{proposition}[Single-Block Memory Localization]
+\label{prop:memory-localization}
+Let $\delta > 0$, and let $\Hresc$ be any individually kernel-exact positive-contraction rescaling of $\Hpar$ (including $\Hpar$ itself when $0 < \delta \le 1$).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item Every initialization check ($j < a$) and every non-memory propagation check ($\ell \neq 6L+1$) satisfies $\bra{\psi_\delta} h^{\mathrm{in,resc}}_j \ket{\psi_\delta} = 0$ and $\bra{\psi_\delta} h^{\mathrm{resc}}_{\ell,g} \ket{\psi_\delta} = 0$.
+  \item Every memory-layer gate $g \in G_{6L+1}$ satisfies
+  \begin{equation}
+    \label{eq:single-gate-energy}
+    \bra{\psi_\delta} h^{\mathrm{resc}}_{6L+1, g} \ket{\psi_\delta} \;\le\; 4\,\mathbb{P}_\delta(\mathcal{B}_g).
+  \end{equation}
+  \item If $g \in G_{6L+1}$ touches no data wire of block $b_0$, then $\mathcal{B}_g = \emptyset$ and $\bra{\psi_\delta} h^{\mathrm{resc}}_{6L+1, g} \ket{\psi_\delta} = 0$.
+  If $g$ touches a data wire $i$ of block $b_0$, then $g$ pairs that single data wire with its dedicated dummy wire (touching no other data wire of any block), and there are exactly $m = 27^L$ such gates in $G_{6L+1}$.
+  Consequently, if $\mathbb{P}_\delta(\mathcal{B}_g) \le B_0$ for every $g \in G_{6L+1}$ touching a data wire of block $b_0$, then
+  \begin{equation}
+    \label{eq:total-energy-sum}
+    \bra{\psi_\delta} \Hresc \ket{\psi_\delta} \;\le\; 27^L \cdot 4 B_0.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), since $\ket{0^{2^D}}$ is $a$-valid and $W^{(s)}_\ell = W_{\mathrm{NO},\ell}$ for every $\ell \neq 6L+1$ (which factors as $R \cdot U_g$ for every $g \in G_\ell$ by the wire-partition property), Proposition~\ref{prop:kernel-rescaling}(iv) shows that $h_j^{\mathrm{in}}\ket{\psi_\delta} = 0$ and $h_{\ell,g}\ket{\psi_\delta} = 0$ for all $\ell \neq 6L+1$; kernel exactness gives zero expectation under $h^{\mathrm{in,resc}}_j$ and $h^{\mathrm{resc}}_{\ell,g}$.
+
+For (ii), fix $g = (j_1, j_2, I) \in G_{6L+1}$ and define the pair-excluded unitary schedule $V^{(g)}$ agreeing with $W^{(s)}$ at all layers $\ell \neq 6L+1$ and taking $V^{(g)}_{6L+1} = \operatorname{diag}(x \mapsto s(\operatorname{zero}_{j_1,j_2}(x)))$.
+Because $s(\operatorname{zero}_{j_1,j_2}(x))$ does not depend on $(x_{j_1}, x_{j_2})$, the diagonal unitary $V^{(g)}_{6L+1}$ acts as identity on $\{j_1, j_2\}$ and equals $V^{(g)}_{6L+1} \cdot I = V^{(g)}_{6L+1} \cdot U_g$.
+By Proposition~\ref{prop:kernel-rescaling}(iv), the vector $\ket{\Psi_0^{(g)}} = \ket{\Psi(V^{(g)}, \delta, \ket{0^{2^D}})}$ lies in $\ker(h_{6L+1, g})$, so Proposition~\ref{prop:kernel-rescaling}(iii) yields
+\[
+  \bra{\psi_\delta} h^{\mathrm{resc}}_{6L+1, g} \ket{\psi_\delta}
+  \;\le\; \|\psi_\delta - \Psi_0^{(g)}\|_2^2
+  \;=\; \sum_P w_\delta(P)^2\,\bigl\|F_{W^{(s)}}(P, D, \ket{0^{2^D}}) - F_{V^{(g)}}(P, D, \ket{0^{2^D}})\bigr\|_2^2.
+\]
+If $P \notin \mathcal{B}_g$, then $s(x) = s(\operatorname{zero}_{j_1,j_2}(x))$ for every $x$ in the support of $F_{W_{\mathrm{NO}}}(P, 6L+2, \ket{0^{2^D}})$, so $F_{W^{(s)}}(P, 6L+2, \ket{0^{2^D}}) = F_{V^{(g)}}(P, 6L+2, \ket{0^{2^D}})$; since all subsequent layers coincide, the $P$-th term vanishes.
+If $P \in \mathcal{B}_g$, both output vectors are unit vectors, so $\|u - v\|_2^2 \le 2\|u\|_2^2 + 2\|v\|_2^2 = 4$.
+Summing over $P$ gives~\eqref{eq:single-gate-energy}.
+
+For (iii), by definition of Stage~2 (Table~\ref{tab:schedule}), each data wire $(b, i)$ is paired with its dedicated dummy wire by an identity gate in $G_{6L+1}$, and the wire-partition property ensures no other gate touches that data wire.
+Since $s(x)$ depends only on the $27^L$ data wires of block $b_0$, zeroing the two wires of a gate touching none of them leaves $s(x)$ unchanged, so $\mathcal{B}_g = \emptyset$.
+Summing~\eqref{eq:single-gate-energy} over the exactly $27^L$ gates touching a data wire of block $b_0$ yields~\eqref{eq:total-energy-sum}.
+\end{proof}
+
+\section{Width-Independent Pivotal-Path Estimate and Spectral-Gap Assembly}
+\label{sec:pivotal}
+
+\subsection{Deterministic Pivotal-Path Implication}
+
+Identify a leaf of the $9$-ary depth-$L$ Shor tree with a path $t = ((a_0, b_0'), \dots, (a_{L-1}, b_{L-1}')) \in ([3]\times [3])^L$, which addresses the physical index $\operatorname{idx}(t) \in [9^L]$ in base~$9$ via digit $3a_j + b_j'$ at level $j$.
+For a bitstring $x \in \Ftwo^{9^r}$ and a leaf $t \in ([3]\times [3])^r$, we say that $t$ is a \emph{pivotal path} in $x$ (recursively: always true for $r=0$, and for $r+1$ with head $(a, b')$ and tail $t'$) if:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item the two off-path repetition siblings $b'_1, b'_2 \in [3] \setminus \{b'\}$ in row $a$ decode to distinct values, $f_r(x^{(a, b'_1)}) \neq f_r(x^{(a, b'_2)})$; and
+  \item $t'$ is a pivotal path in the on-path sub-block $x^{(a, b')}$.
+\end{enumerate}
+
+\begin{lemma}[Deterministic Pivotal Path and Coset Invariance]
+\label{lem:pivotal-path}
+Let $r \in \N$ and $t \in ([3]\times [3])^r$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item If $x, y \in \Ftwo^{9^r}$ agree on all coordinates $i \neq \operatorname{idx}(t)$ and $f_r(x) \neq f_r(y)$, then $t$ is a pivotal path in $x$.
+  \item For every $c \in \mathcal{C}_Z(r)$ and every $e \in \Ftwo^{9^r}$, if $t$ is a pivotal path in $c + e$, then $t$ is a pivotal path in $e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), we induct on $r$.
+For $r = 0$ there is nothing to show.
+For $r+1$ with head $(a, b')$ and tail $t'$, every sub-block $(c, d) \neq (a, b')$ satisfies $x^{(c,d)} = y^{(c,d)}$.
+Hence all rows $c \neq a$ have identical $\Maj$ outputs in $x$ and $y$, so $f_{r+1}(x) \neq f_{r+1}(y)$ forces
+\[
+  \Maj\!\bigl(f_r(x^{(a,0)}), f_r(x^{(a,1)}), f_r(x^{(a,2)})\bigr)
+  \;\neq\;
+  \Maj\!\bigl(f_r(y^{(a,0)}), f_r(y^{(a,1)}), f_r(y^{(a,2)})\bigr).
+\]
+A three-bit majority changes under flipping coordinate $b'$ only if that input itself changes ($f_r(x^{(a,b')}) \neq f_r(y^{(a,b')})$) and the two unchanged inputs $b'_1, b'_2 \neq b'$ disagree ($f_r(x^{(a, b'_1)}) \neq f_r(x^{(a, b'_2)})$).
+The former gives the induction hypothesis for $t'$ on $x^{(a,b')}$ and $y^{(a,b')}$; the latter gives the ancestor disagreement at level $0$.
+
+For (ii), we again induct on $r$.
+If $c \in \mathcal{C}_Z(r+1)$, then for each $k \in [3]$, Lemma~\ref{lem:coset-linearity} gives $f_r((c+e)^{(a,k)}) = f_r(c^{(a,0)}) + f_r(e^{(a,k)})$, where the constant $f_r(c^{(a,0)})$ is identical for $k = b'_1$ and $k = b'_2$.
+Thus $f_r((c+e)^{(a,b'_1)}) \neq f_r((c+e)^{(a,b'_2)})$ implies $f_r(e^{(a,b'_1)}) \neq f_r(e^{(a,b'_2)})$, and the induction hypothesis applies to $c^{(a,b')} \in \mathcal{C}_Z(r)$.
+\end{proof}
+
+Now consider any memory gate $g = (j_1, j_2, I) \in G_{6L+1}$ touching a data wire $(b_0, \mathrm{br}, \operatorname{idx}(t))$ of block $b_0$, and suppose $P \in \mathcal{B}_g$.
+By Proposition~\ref{prop:memory-localization}(iii), $j_1$ is that single data wire and $j_2$ is its dummy wire, so $\operatorname{zero}_{j_1, j_2}(x)$ differs from $x$ on block $b_0$'s data wires at most at the single leaf $(\mathrm{br}, \operatorname{idx}(t))$.
+In particular, all other $3^L - 1$ branch factors $(-1)^{f_L(x|_{b_0,\mathrm{br}'})} \in \{\pm 1\}$ ($\mathrm{br}' \neq \mathrm{br}$) in~\eqref{eq:cut-sign} are unchanged and nonzero, so $s(x) \neq s(\operatorname{zero}_{j_1, j_2}(x))$ forces $f_L(x|_{b_0, \mathrm{br}}) \neq f_L(\operatorname{zero}_{j_1, j_2}(x)|_{b_0, \mathrm{br}})$.
+Lemma~\ref{lem:pivotal-path}(i) therefore implies that $t$ is a pivotal path in $x|_{b_0, \mathrm{br}}$.
+On the other hand, since $F_{W_{\mathrm{NO}}}(P, 6L+2, \ket{0^{2^D}})(x) \neq 0$ and the prefix up to layer $6L+1$ is Clifford, $x + e_P$ lies in the support of $\ket{\mathrm{Enc}(\mathbf{0})}$, so $(x + e_P)|_{b_0, \mathrm{br}} \in \mathcal{C}_Z(L)$.
+Writing $x|_{b_0, \mathrm{br}} = (x + e_P)|_{b_0, \mathrm{br}} + e_P|_{b_0, \mathrm{br}}$, Lemma~\ref{lem:pivotal-path}(ii) implies that $t$ is a pivotal path in the physical accumulated $X$-error mask $e_P|_{b_0, \mathrm{br}}$ itself.
+
+\subsection{Spacetime-Disjoint Ancestor Rectangles and Fault-Tree Percolation}
+
+To bound the probability that a fixed leaf $t$ is a pivotal path in $e_P|_{b_0, \mathrm{br}}$, we select pairwise disjoint spacetime regions inside $[D] \times [2^D]$ arranged as a $9$-ary tree of fault rectangles sufficient for the deterministic decoding implication below (omitting irrelevant times such as layer~$0$ on the branch root and trailing padding).
+A key structural point is that each physical representative wire of a $9$-child frame is reused as the $0$-child representative of deeper frames.
+We resolve this by assigning spacetime locations—rather than sets of physical wires—according to active time windows:
+\begin{itemize}[leftmargin=1.5em]
+  \item For each internal level $j \in \{0, \dots, L-1\}$ and frame prefix $p \in [9^j]$, the local spacetime region $S_{j,p} \subseteq [D] \times [2^D]$ consists of the pairs $(t', w_k)$ ($k \in [9]$, where $w_k$ is the $k$-th representative data wire of frame $(j,p)$ at stride $9^{L-1-j}$) such that $t'$ belongs to either:
+  \begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+    \item the $6$-step encoder window $[1+6j,\, 1+6(j+1))$ (and, for newly activated nonzero children $k \neq 0$, also the pre-activation idle window $[0,\, 1+6j)$), or
+    \item the corresponding $16$-step decoder window $[6L+4+16(L-1-j),\, 6L+4+16(L-1-j)+16)$.
+  \end{enumerate}
+  Since $S_{j,p}$ involves at most $9$ physical wires across at most $D$ time steps, $|S_{j,p}| \le 9D$.
+  \item For each leaf $i \in [9^L]$, the leaf spacetime region $S_{\mathrm{leaf}, i}$ consists of its data wire at times $t' \in [6L+1, 6L+4)$ together with its witness wire at times $t' \in [0, 6L+4)$, so $|S_{\mathrm{leaf}, i}| \le 2D \le 9D$.
+\end{itemize}
+
+This yields a full $9$-ary tree $T_{b_0, \mathrm{br}}$ of height $L$ in which every node has local cardinality $\le 9D$ and every parent region is disjoint from all descendant regions, while distinct sibling subtrees occupy disjoint ranges of physical wires (hence disjoint spacetime regions).
+Indeed, if a wire $w_k$ of level $j$ is reused at a deeper level $j' > j$, base-$9$ arithmetic forces it to be the $0$-child ($k' = 0$) at level $j'$, which does not claim the pre-activation window $[0, 1+6j')$ and whose active encoder/decoder intervals are strictly disjoint from those of level $j$.
+
+Given a fault indicator $F : [D] \times [2^D] \to \{\mathrm{true}, \mathrm{false}\}$ (specifically $F(\mathrm{loc}) \iff P(\mathrm{loc}) \neq I$), call a subtree $T$ of $T_{b_0,\mathrm{br}}$ \emph{bad} if:
+\begin{itemize}[leftmargin=1.5em]
+  \item $T$ is a leaf with region $S$ and $\exists\,\mathrm{loc} \in S,\; F(\mathrm{loc})$; or
+  \item $T$ is an internal node with local region $S$ and children $C_0, \dots, C_8$, and either $\exists\,\mathrm{loc} \in S,\; F(\mathrm{loc})$ or at least two distinct children $C_i, C_j$ ($i \neq j$) are bad.
+\end{itemize}
+
+\begin{proposition}[Width-Independent Pivotal-Path Probability Bound]
+\label{prop:pivotal-bound}
+Fix a block $b_0$, a branch $\mathrm{br} \in [3^L]$, and a leaf $t \in ([3]\times [3])^L$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item \textbf{Deterministic decoding of good subtrees.}
+  For any Bell configuration $P$, if a subtree $T(j,p)$ of height $r = L - j$ is not bad, then the recursive Shor sign of its accumulated $X$-error mask at layer $6L+1$ equals the incoming root $X$-bit entering that subtree at time $1+6j$, regardless of the inherited $Z$-bit or faults outside $T(j,p)$.
+  \item \textbf{Ancestor pivot-event containment.}
+  Consequently, if $t$ is a pivotal path in $e_P|_{b_0, \mathrm{br}}$, then at every ancestor level $j \in \{0, \dots, L-1\}$ along $t$ (with frame $(j, p_j)$ and on-path child $(a_j, b'_j)$), the \emph{ancestor pivot event} $\mathcal{E}_j(t)$ holds: either $S_{j,p_j}$ contains a non-$I$ Bell label, or at least one of the two off-path repetition-sibling subtrees $C_{3a_j + ((b'_j + 1) \bmod 3)}$ and $C_{3a_j + ((b'_j + 2) \bmod 3)}$ is bad.
+  \item \textbf{Product probability bound.}
+  If $27 D \delta^2 \le 1/144$, then every subtree of $T_{b_0, \mathrm{br}}$ is bad with probability at most $2(27 D\delta^2)$, each $\mathcal{E}_j(t)$ has probability at most $5(27 D\delta^2) = 135 D\delta^2$, and by spacetime disjointness of the $L$ ancestor pivot footprints,
+  \begin{equation}
+    \label{eq:pivotal-prob}
+    \mathbb{P}_\delta\bigl(t \text{ is a pivotal path in } e_P|_{b_0, \mathrm{br}}\bigr)
+    \;\le\; \mathbb{P}_\delta\!\left(\bigcap_{j=0}^{L-1} \mathcal{E}_j(t)\right)
+    \;\le\; (135\,D\,\delta^2)^L.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), we induct on the subtree height $r = L - j$.
+At $r = 0$ (leaf $i$), $T$ not being bad implies $P(\ell_{\mathrm{mem}}, \mathrm{data}_i) = I$, and since layer $\ell_{\mathrm{mem}}$ is identity, the $X$-bit after layer $6L+1$ equals the incoming $X$-bit at time $1+6L = 6L+1$.
+At height $r+1$, $T(j,p)$ not being bad means $S_{j,p}$ is completely fault-free and at most one of its $9$ children is bad.
+Because the $8$ nonzero children are untouched by all encoder gates before time $1+6j$ and their pre-activation idle windows belong to $S_{j,p}$, they enter frame $(j,p)$ with label $I$, while the $0$-child enters with some arbitrary Bell label $q \in \mathcal{P}$.
+Direct evaluation of the $6$-step Clifford Shor encoder on $(q, I, I, I, I, I, I, I, I)$ (formalized in \lcode{EncoderFrameUpdate} and \lcode{EncoderCleanFrame}) shows that after step~$5$, the outgoing $X$-bits of the $9$ children are $x(q)$ on row $0$ ($k \in \{0,1,2\}$) and $0$ on rows $1,2$ ($k \in \{3,\dots,8\}$), independently of $z(q)$.
+By the induction hypothesis, every good child $(a, c)$ decodes to $x(q)$ if $a = 0$ and $0$ if $a \in \{1,2\}$.
+Since at most one of the $9$ children is bad, in every row $a \in \{0,1,2\}$ at least two of the three repetition siblings are good, so $\Maj$ outputs $x(q)$ for $a=0$ and $0$ for $a \in \{1,2\}$; summing over $a$ mod~$2$ recovers $x(q)$.
+
+For (ii), suppose $t$ is a pivotal path in $e_P|_{b_0, \mathrm{br}}$ and fix an ancestor level $j$ with on-path child $(a_j, b'_j)$.
+If $\mathcal{E}_j(t)$ failed, then $S_{j, p_j}$ would be fault-free and both off-path repetition siblings $(a_j, (b'_j+1) \bmod 3)$ and $(a_j, (b'_j+2) \bmod 3)$ would be good subtrees.
+By the clean-frame calculation and (i), both siblings would decode to the same value ($x(q)$ if $a_j = 0$, or $0$ if $a_j \neq 0$), contradicting the pivotal-path requirement that they decode to distinct values.
+
+For (iii), set $p = 3(9D)\delta^2 = 27 D \delta^2 \le 1/144$.
+Under $\mathbb{P}_\delta$, any single location has $\mathbb{P}_\delta(P(\mathrm{loc}) \neq I) = \frac{3\delta^2}{1+3\delta^2} \le 3\delta^2$, so by the union bound any region $S$ with $|S| \le 9D$ satisfies $\mathbb{P}_\delta(\exists\,\mathrm{loc}\in S,\,P(\mathrm{loc})\neq I) \le p$.
+We prove by induction on height $r$ that $\mathbb{P}_\delta(T \text{ is bad}) \le 2p$ for every subtree $T$.
+For a leaf, the probability is at most $p \le 2p$.
+For an internal node $T$ with local region $S$ and $9$ pairwise spacetime-disjoint child subtrees $C_0, \dots, C_8$, each bad event depends only on its own spacetime locations, so by independence and the union bound over all $\binom{9}{2} = 36$ pairs of children,
+\[
+  \mathbb{P}_\delta(T \text{ is bad}) \;\le\; p + 36\,(2p)^2 \;=\; p(1 + 144p) \;\le\; 2p,
+\]
+since $144p \le 1$.
+Therefore, at every ancestor level $j$, the union bound gives
+\[
+  \mathbb{P}_\delta(\mathcal{E}_j(t)) \;\le\; p + 2p + 2p \;=\; 5p \;=\; 135\,D\,\delta^2.
+\]
+Finally, the spacetime footprint of $\mathcal{E}_j(t)$ is
+\[
+  R_j(t) \;=\; S_{j,p_j} \cup \operatorname{locs}\!\bigl(C_{3a_j+((b'_j+1)\bmod 3)}\bigr) \cup \operatorname{locs}\!\bigl(C_{3a_j+((b'_j+2)\bmod 3)}\bigr),
+\]
+which is disjoint from the entire on-path child subtree $\operatorname{locs}(C_{3a_j+b'_j})$ containing $R_{j'}(t)$ for all $j' > j$.
+Hence $R_0(t), \dots, R_{L-1}(t)$ are pairwise disjoint subsets of $[D] \times [2^D]$.
+Because $\mathbb{P}_\delta$ is a product measure over $[D] \times [2^D]$, the events $\mathcal{E}_0(t), \dots, \mathcal{E}_{L-1}(t)$ are mutually independent, yielding~\eqref{eq:pivotal-prob}.
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}}{1.1}}
+
+We first record the elementary finite-dimensional spectral extraction lemma.
+
+\begin{lemma}[Positive Eigenvalue Extraction]
+\label{lem:spectral-extraction}
+Let $H$ be a finite-dimensional positive semidefinite Hermitian matrix, and let $\psi$ be a unit vector orthogonal to $\ker(H)$ such that $\bra{\psi} H \ket{\psi} \le B$.
+Then $H$ possesses a strictly positive eigenvalue $\lambda \in (0, B]$.
+\end{lemma}
+
+\begin{proof}
+Diagonalize $H = U \operatorname{diag}(\eta_1, \dots, \eta_N) U^\dagger$ with $\eta_i \ge 0$, and set $y = U^\dagger \psi$, so $\sum_i |y_i|^2 = 1$ and $\sum_i \eta_i |y_i|^2 = \bra{\psi} H \ket{\psi} \le B$.
+For every index $i$ with $\eta_i = 0$, the eigenvector $v_i = U e_i$ satisfies $\bra{v_i} H \ket{v_i} = 0$, hence $y_i = \braket{v_i}{\psi} = 0$ by orthogonality of $\psi$ to $\ker(H)$.
+Since $\sum_i |y_i|^2 = 1$, there exists at least one index $j$ with $y_j \neq 0$, which forces $\eta_j > 0$.
+If $\eta_i > B$ held for every $i$ with $\eta_i > 0$, then we would have $\eta_i |y_i|^2 \ge B |y_i|^2$ for all $i$ with strict inequality at $i = j$, yielding $\sum_i \eta_i |y_i|^2 > B \sum_i |y_i|^2 = B$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(a) is established by the CSS code construction of Section~\ref{sec:circuit} and Proposition~\ref{prop:noiseless-circuit}.
+
+For part~(b), fix $L \ge 1$, $29L+6 < D$, and $0 < \delta \le 1$ with $27 D \delta^2 \le 1/144$.
+Let $\Hresc$ be any individually kernel-exact positive-contraction rescaling of $\Hpar$ (which includes $\Hpar$ itself by Proposition~\ref{prop:kernel-rescaling}(ii)).
+By Proposition~\ref{prop:orthogonality}, the unit vector $\psi = \psi(D,L,\delta)$ is orthogonal to $\ker(\Hpar) = \ker(\Hresc)$.
+For every memory gate $g \in G_{6L+1}$ touching a data wire $(b_0, \mathrm{br}, \operatorname{idx}(t))$ of block $b_0$, Section~\ref{sec:pivotal} and Proposition~\ref{prop:pivotal-bound}(iii) give
+\[
+  \mathbb{P}_\delta(\mathcal{B}_g) \;\le\; (135\,D\,\delta^2)^L.
+\]
+Substituting $B_0 = (135 D\delta^2)^L$ into Proposition~\ref{prop:memory-localization}(iii) yields
+\[
+  \bra{\psi} \Hresc \ket{\psi} \;\le\; 27^L \cdot 4\,(135\,D\,\delta^2)^L \;=\; 4\,(3645\,D\,\delta^2)^L.
+\]
+Because $27 D\delta^2 \le 1/144$, we have $3645 D\delta^2 = 135(27 D\delta^2) \le 135/144 = 15/16$, whence $4(3645 D\delta^2)^L \le 4(15/16)^L$.
+Moreover, the zero-witness PEPS state $\varphi = \ket{\Psi(W_{\mathrm{NO}}, \delta, \ket{0^{2^D}})}$ is a unit vector in $\ker(\Hpar) = \ker(\Hresc)$ by Proposition~\ref{prop:kernel-rescaling}(i), and $\Hpar, \Hresc$ are positive semidefinite.
+Applying Lemma~\ref{lem:spectral-extraction} to $\Hpar$ and $\Hresc$ yields~\eqref{eq:pointwise-gap}.
+
+For part~(c), let $C_0 > 0$, $\kappa > 1/2$, and $0 < \delta(D) \le C_0 D^{-\kappa}$ for all $D \ge 1$.
+Set $\gamma = 2\kappa - 1 > 0$, $c = \gamma/8 > 0$, and $A = 10^5(1 + C_0^2)$.
+Choose $N_0 \ge 2$ such that $A D^{-c} \le 1$ for all $D \ge N_0$, and define $D_1 = \max(N_0, 65)$.
+Fix any $D \ge D_1$ and set $L = \lfloor D/32 \rfloor$.
+Since $D \ge 65$, we have $L \ge 2 \ge 1$, $29L + 6 \le \frac{29}{32}D + 6 < D$, and $D \le 64L$ (as $64L \ge 2D - 62 > D$).
+Let $q = D \delta(D)^2$.
+Then $q \le C_0^2 D^{-\gamma}$.
+Since $D \ge 2$ and $-\gamma \le -c$,
+\[
+  q \;\le\; C_0^2 D^{-c} \;\le\; \frac{A}{10^5}\,D^{-c} \;\le\; 10^{-5}.
+\]
+In particular, $\delta(D)^2 \le q \le 10^{-5} \le 1$ (so $\delta(D) \le 1$) and $27 q \le 27 \cdot 10^{-5} \le 1/144$, so part~(b) applies to $(D, L, \delta(D))$.
+Furthermore, since $-\gamma + 2c = -\frac{3}{4}\gamma \le -c$ and $14580\,C_0^2 \le A$,
+\[
+  14580\,q \;\le\; 14580\,C_0^2\,D^{-\gamma} \;=\; 14580\,C_0^2\,D^{-\gamma+2c}\,D^{-2c} \;\le\; A\,D^{-c}\,D^{-2c} \;\le\; D^{-2c}.
+\]
+Because $L \ge 1$, we have $4 \le 4^L$, and therefore
+\[
+  4\,(3645\,q)^L \;\le\; (14580\,q)^L \;\le\; D^{-2cL} \;=\; \exp(-2cL\log D) \;\le\; \exp(-cL\log D).
+\]
+Finally, since $L \ge D/64$ and $\log D \ge 0$, we have $cL = \frac{2\kappa-1}{8} L \ge \frac{2\kappa-1}{512} D \ge \frac{2\kappa-1}{1024} D$, so
+\[
+  4\,(3645\,D\,\delta(D)^2)^L \;\le\; \exp\!\left(-\frac{2\kappa-1}{1024}\,D\log D\right),
+\]
+establishing~\eqref{eq:macro-gap} from part~(b).
+\end{proof}
+
+\FloatBarrier
+\section{Lean~4 Formalization and Verification Audit}
+\label{sec:formalization}
+
+\subsection{Artifact Provenance and Build Verification}
+
+The entire proof of Theorem~\ref{thm:main} is formalized in Lean~4 inside the Truth Mines repository, pinned to commit \lcode{1b8b94bba437f7b744b2e5f3c5823de45ada2d3c}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Repository snapshot:} \url{https://github.com/tomato414941/truth-mines/tree/1b8b94bba437f7b744b2e5f3c5823de45ada2d3c/TruthMines/Results/ConcatenatedFaultTolerantVerifierBarrier}
+  \item \textbf{Package directory Git tree:} \lcode{ed9dd97a603d78abcad75539f09b49f06e355763}
+  \item \textbf{Toolchain and Mathlib:} \lcode{leanprover/lean4:v4.35.0}, Mathlib revision \lcode{56a005855ea17e0b0958f73ec801ae140b0a1679}
+  \item \textbf{Exported theorem:} \lcode{TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.abn24_concatenated_parent_gap_upper_bound} of type \lcode{Claim.abn24_concatenated_parent_gap_upper_bound}
+  \item \textbf{Transitive Truth Mines closure:} $49$ modules ($32{,}777$ lines, counting trailing lines without a final newline): $35$ modules ($18{,}418$ lines) in \lcode{ConcatenatedFaultTolerantVerifierBarrier}, $7$ modules ($10{,}212$ lines) in \lcode{ABN24SuperpolynomialBarrier} (supplying the shared definitions of the ABN24 shifted-EPR registers, Bell basis, and parent Hamiltonian $\Hpar$), $5$ modules ($2{,}591$ lines) in \lcode{Core.InformationTheory}, $1$ module ($1{,}397$ lines) in \lcode{Core.LinearAlgebra}, and $1$ module ($159$ lines) in \lcode{Core.OperatorTheory}.
+\end{itemize}
+
+The formalization is reproduced from a clean detached checkout at the pinned commit by running
+\begin{center}
+  \texttt{lake build} \lcode{TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Solution}
+\end{center}
+followed by \texttt{\#check} and \texttt{\#print axioms} on \lcode{TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.abn24_concatenated_parent_gap_upper_bound}, which succeeds cleanly and reports exclusively the three standard Lean~4 axioms:
+\[
+  [\texttt{propext},\; \texttt{Classical.choice},\; \texttt{Quot.sound}].
+\]
+A static audit across all $49$ modules ($32{,}777$ lines) in the transitive closure confirms zero code occurrences of \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{unsafe}.
+
+\subsection{Module Inventory and Theorem Correspondence}
+
+Table~\ref{tab:modules} organizes all $35$ package modules (totaling $18{,}418$ lines) into eight architectural layers, and Table~\ref{tab:correspondence} maps the principal results in Sections~\ref{sec:intro}--\ref{sec:pivotal} to their primary Lean~4 declarations and supporting proof components.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}rr>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Layer & Files & Lines & Modules (under \lcode{ConcatenatedFaultTolerantVerifierBarrier}) \\
+\midrule
+Public specification \& entrypoint & 2 & 373 & \lcode{Statement}, \lcode{Solution} \\
+CSS code \& unitary decoder & 3 & 3{,}587 & \lcode{UnitaryMajorityDecoder}, \lcode{ConcatShorBridge}, \lcode{ConcatShorCSSCode} \\
+Block circuit \& noiseless evolution & 5 & 5{,}777 & \lcode{ConcatBlockCircuit}, \lcode{ConcatNoiselessEvolution}, \lcode{ConcatStageProofs}, \lcode{ConcatGlobalEvolution}, \lcode{MagicInitialization} \\
+Deformed PEPS kernel \& rescaling & 1 & 4{,}167 & \lcode{DeformedKernelAndEnergy} \\
+Clifford prefix \& frame Pauli transport & 8 & 1{,}266 & \lcode{CliffordPrefix}, \lcode{CliffordIntertwining}, \lcode{CliffordEvolution}, \lcode{EncoderPauliLocality}, \lcode{EncoderFrameActions}, \lcode{EncoderFrameUpdate}, \lcode{EncoderPreactivation}, \lcode{EncoderCleanFrame} \\
+Selected coset cut \& orthogonality & 4 & 868 & \lcode{CutStates}, \lcode{CutCoset}, \lcode{CutOrthogonality}, \lcode{CutEnergyBridge} \\
+Spacetime rectangles \& pivotal paths & 9 & 1{,}644 & \lcode{RectangleProbability}, \lcode{RectangleGeometry}, \lcode{RectangleTree}, \lcode{CutPivotalPath}, \lcode{SubtreeSignCorrectness}, \lcode{PhysicalPivotalPath}, \lcode{CutSupportPath}, \lcode{PivotalProbability}, \lcode{MemorySingleWire} \\
+Uniform energy \& spectral assembly & 3 & 736 & \lcode{UniformCutEnergy}, \lcode{UniformParameters}, \lcode{SpectralAssembly} \\
+\midrule
+\textbf{Total} & \textbf{35} & \textbf{18{,}418} & \\
+\bottomrule
+\end{tabular}
+\caption{Complete 35-module inventory of the \lcode{ConcatenatedFaultTolerantVerifierBarrier} package.}
+\label{tab:modules}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Manuscript item & Primary Lean~4 declaration(s) & Module \\
+\midrule
+Theorem~\ref{thm:main} & \lcode{abn24_concatenated_parent_gap_upper_bound}, \lcode{concatenatedSpectralBarrier} & \lcode{Solution}, \lcode{SpectralAssembly} \\
+Proposition~\ref{prop:kernel-rescaling} & \lcode{exists_initValid_of_expVal_abnHParent_eq_zero}, \lcode{expVal_abnHParent_abnPEPSVec_eq_zero}, \lcode{abnRescaledHParent_nonneg_and_ker}, \lcode{expVal_rescaled_valid_history_zero} (private), \lcode{isKernelNormOneRescaled_self_abnSingleInTerm}, \lcode{isKernelNormOneRescaled_self_abnGatePropTerm}, \lcode{expVal_le_norm_sub_sq_of_isKernelNormOneRescaled}, \lcode{abnSingleInTerm_mulVec_abnCustomPEPSVec_eq_zero}, \lcode{abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero} & \lcode{DeformedKernelAndEnergy}, \lcode{SpectralAssembly} \\
+Lemma~\ref{lem:coset-linearity} & \lcode{concatShorSign_add_of_isConcatShorCZ}, \lcode{concatShorSign_displaced_phase} (private), \lcode{ftConcatCutSignOne_displaced_phase} & \lcode{ConcatShorBridge}, \lcode{CutCoset} \\
+Non-Cliffordness of $\Ucmr$ & \lcode{not_isTwoQubitClifford_ctrlMagicReflMat} & \lcode{ConcatShorBridge} \\
+Proposition~\ref{prop:noiseless-circuit} & \lcode{actualEncodedSpectralCircuit} & \lcode{SpectralAssembly}, \lcode{ConcatGlobalEvolution} \\
+Proposition~\ref{prop:orthogonality} & \lcode{ftConcatSignedPsi_one_orthogonal}, \lcode{abnRescaledHParent_nonneg_and_ker} & \lcode{CutOrthogonality}, \lcode{DeformedKernelAndEnergy} \\
+Proposition~\ref{prop:memory-localization} & \lcode{expVal_ftConcatSigned_init_rescaled_zero}, \lcode{expVal_ftConcatSigned_nonmemory_rescaled_zero}, \lcode{expVal_ftConcatSigned_memory_rescaled_le}, \lcode{exists_mem_memory_dataGate}, \lcode{memoryGate_single_data}, \lcode{expVal_ftConcatOneCut_rescaled_le}, \lcode{expVal_ftConcatOneCut_parent_le} & \lcode{CutEnergyBridge}, \lcode{MemorySingleWire}, \lcode{UniformCutEnergy} \\
+Lemma~\ref{lem:pivotal-path} & \lcode{ShorLeaf.pivotalPath_of_sign_ne}, \lcode{ShorLeaf.pivotalPath_of_coset}, \lcode{preCut_pivotalPath_errorMask} & \lcode{CutPivotalPath}, \lcode{CutSupportPath} \\
+Proposition~\ref{prop:pivotal-bound} & \lcode{frameTree_separated}, \lcode{FaultRectangle.bad_bellWeight_le}, \lcode{FaultRectangle.pivotRegion_disjoint}, \lcode{subtreeSign_of_good}, \lcode{physical_pivotalPath_event}, \lcode{FaultRectangle.pivotPath_bellWeight_le}, \lcode{memoryGate_one_badSign_bellWeight_le} & \lcode{RectangleTree}, \lcode{RectangleProbability}, \lcode{PivotalProbability}, \lcode{SubtreeSignCorrectness}, \lcode{PhysicalPivotalPath}, \lcode{MemorySingleWire} \\
+Lemma~\ref{lem:spectral-extraction} & \lcode{eigenvalue_le_of_orthogonal_unit} & \lcode{SpectralAssembly} \\
+Macroscopic scaling & \lcode{uniformDepthBounds}, \lcode{actualEncodedSpectralCircuit_local_spectrum}, \lcode{concatenatedSpectralBarrier} & \lcode{UniformParameters}, \lcode{SpectralAssembly} \\
+\bottomrule
+\end{tabular}
+\caption{Principal Lean~4 declarations and supporting proof components corresponding to Sections~\ref{sec:intro}--\ref{sec:pivotal}.}
+\label{tab:correspondence}
+\end{table}
+
+\subsection{Statement-Fidelity Audit}
+
+To verify what the formal claim \lcode{Claim.abn24_concatenated_parent_gap_upper_bound} requires directly in \lcode{Statement.lean}, we highlight five structural properties:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+  \item \textbf{Quantifier order.} Both the circuit family $W$ (returning \lcode{EncodedSpectralCircuit} for every $(D,L)$ with $29L+6 < D$) and the state-valued map $\psi$ (returning an \lcode{ABNVec} vector for each $\delta \in \R$) are existentially quantified at the outermost level, \emph{before} quantifying over $\delta$ in part~(b) or over $(C_0, \kappa, \delta)$ in part~(c).
+  In the proof, \lcode{actualSelectedPhaseState} fixes $b_0 = 0$ and the recursive coset sign $s$ independently of $\delta$.
+  \item \textbf{Authentic ABN24 parent checks.} The operator \lcode{abnHParent} is imported directly from \lcode{ABN24SuperpolynomialBarrier.Statement}, where every bulk propagation term is the exact $8$-qubit operator $\Lambda^{\otimes 4}(I - \ketbra{\Phi_U}{\Phi_U})\Lambda^{\otimes 4}$, every final-layer term is the $6$-qubit operator $\Lambda^{\otimes 2}(I - \ketbra{\Phi_U}{\Phi_U})\Lambda^{\otimes 2}$, and every layer satisfies \lcode{IsWirePartitionLayer} (forbidding omitted idle wires or overlapping gates).
+  \item \textbf{True positive eigenvalue.} The predicate \lcode{HasPositiveEigenvalueLE} applied to $(H, B)$ requires a unit zero-energy witness $\varphi$ with \lcode{expVal} equal to $0$, a proof of \lcode{Matrix.PosSemidef} for $H$, and an eigenvalue index $j$ satisfying $0 < \eta_j \le B$ for \lcode{Matrix.IsHermitian.eigenvalues}.
+  \item \textbf{Explicit Bell-basis test state.} The predicate \lcode{SelectedPhaseExcitation} is an existential specification requiring a block $b_0$, a unit-modulus sign $s$ depending only on block $b_0$'s data wires, and Bell-branch vectors satisfying~\eqref{eq:global-displaced} and~\eqref{eq:psi-def}, while \lcode{actualSelectedPhaseState} in \lcode{SpectralAssembly} supplies the concrete choice $b_0 = 0$ and the recursive Shor coset sign~\eqref{eq:cut-sign}.
+  \item \textbf{Formalized versus unformalized boundary.} Every bound in Theorem~\ref{thm:main} (both pointwise and macroscopic, for $\Hpar$ and all $\Hresc$) is formally proven by \lcode{abn24_concatenated_parent_gap_upper_bound}.
+  Note that \lcode{expVal_ftConcatOneCut_rescaled_le} directly proves the instantiated bound $27^L \cdot 4(135D\delta^2)^L$ under $27D\delta^2 \le 1/144$; the abstract $B_0$-formulation~\eqref{eq:total-energy-sum} in Proposition~\ref{prop:memory-localization}(iii) is an explanatory presentation of the same $27^L$-gate summation.
+  Remarks~\ref{rem:abn-comparison}, \ref{rem:inv-poly-n}, and~\ref{rem:scope}, together with the literature comparisons in Section~\ref{sec:prior-work}, provide unformalized mathematical context.
+\end{enumerate}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

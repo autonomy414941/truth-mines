@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods Core.Combinatorics.Words Cobham
+open Core.NumberTheory.Transcendence.CurvePeriods Core.Combinatorics.Words Cobham
   Filter
 open scoped Classical Topology
 

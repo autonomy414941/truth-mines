@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFive.FiveRunnersBase
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -20,7 +24,7 @@ Completes the self-contained proof of the five-runner Lonely Runner Theorem (`LR
 namespace TruthMines.LonelyRunnerCodimensionFive
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open TruthMines.LonelyRunnerCodimensionFour
 
@@ -150,7 +154,7 @@ private lemma renault_prop_4_1_mid_third {v : Fin 5 → ℕ}
         rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rw [h1, h2] <;> decide
       set ya := Int.fract (t * (v a : ℝ))
       have hya_le : ya ≤ 1 / 6 ∨ 5 / 6 ≤ ya := by
-        unfold distInt at hle
+        simp only [distInt_eq_fract] at hle
         rcases min_choice ya (1 - ya) with hm | hm
         · left; linarith
         · right; linarith
@@ -1177,8 +1181,9 @@ private lemma exists_active_five_sixths_of_max {v : Fin 5 → ℕ} (hv : ∀ i, 
           (1 / 6 - Int.fract (s * (v 0 : ℝ))) / 2 := by field_simp [ne_of_gt hv0_pos]
       rwa [hrew] at h
     have hmul_pos : 0 < δ * (v 0 : ℝ) := mul_pos hδ_pos hv0_pos
-    have hd_s : distInt (s * (v 0 : ℝ)) = Int.fract (s * (v 0 : ℝ)) :=
-      min_eq_left (by linarith)
+    have hd_s : distInt (s * (v 0 : ℝ)) = Int.fract (s * (v 0 : ℝ)) := by
+      rw [distInt_eq_fract]
+      exact min_eq_left (by linarith)
     have heq : (s + δ) * (v 0 : ℝ) =
         (Int.fract (s * (v 0 : ℝ)) + δ * (v 0 : ℝ)) + (⌊s * (v 0 : ℝ)⌋ : ℝ) := by
       linarith [Int.floor_add_fract (s * (v 0 : ℝ)), add_mul s δ (v 0 : ℝ)]
@@ -1186,6 +1191,7 @@ private lemma exists_active_five_sixths_of_max {v : Fin 5 → ℕ} (hv : ∀ i, 
     set u0 := Int.fract (s * (v 0 : ℝ)) + δ * (v 0 : ℝ)
     have hfl : ⌊u0⌋ = 0 := Int.floor_eq_iff.mpr ⟨by dsimp [u0]; push_cast; linarith, by dsimp [u0]; push_cast; linarith⟩
     have hfu0 : Int.fract u0 = u0 := by rw [Int.fract, hfl]; simp
+    simp only [distInt_eq_fract]
     change Int.fract (s * (v 0 : ℝ)) < min (Int.fract u0) (1 - Int.fract u0)
     rw [hfu0]
     exact lt_min (by dsimp [u0]; linarith) (by dsimp [u0]; linarith)
@@ -1259,7 +1265,7 @@ private lemma exists_renault_maximizer {v : Fin 5 → ℕ} (hv : ∀ i, 0 < v i)
           linarith [add_mul t₁ δ (v 0 : ℝ)]
         rw [heq, distInt_add_int]
         have hfl : ⌊δ * (v 0 : ℝ)⌋ = 0 := Int.floor_eq_iff.mpr ⟨by push_cast; linarith, by push_cast; linarith⟩
-        unfold distInt; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero]
+        simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero]
         exact lt_min hmul_pos (by linarith)
   rcases hex_pos with ⟨t₂, ht₂_tail, ht₂_pos⟩
   have hT_ne : T.Nonempty :=
@@ -1325,7 +1331,9 @@ private lemma maximizer_contra_mul {v : Fin 5 → ℕ}
     {m : ℕ} (hm2 : 2 ≤ m) (hm5 : m ≤ 5)
     (hs0_eq : distInt (s * (v 0 : ℝ)) = distInt ((m : ℝ) * (t₀ * (v 0 : ℝ)))) : False := by
   set y0 := Int.fract (t₀ * (v 0 : ℝ))
-  have hd0 : distInt (t₀ * (v 0 : ℝ)) = y0 := min_eq_left (by linarith)
+  have hd0 : distInt (t₀ * (v 0 : ℝ)) = y0 := by
+    rw [distInt_eq_fract]
+    exact min_eq_left (by linarith)
   have hm2R : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm2
   have hm5R : (m : ℝ) ≤ 5 := by exact_mod_cast hm5
   have hmy_pos : 0 < (m : ℝ) * y0 := by nlinarith
@@ -1341,7 +1349,7 @@ private lemma maximizer_contra_mul {v : Fin 5 → ℕ}
     have hs0_val : distInt (s * (v 0 : ℝ)) = (m : ℝ) * y0 := by
       rw [hds]
       have hfl : ⌊(m : ℝ) * y0⌋ = 0 := Int.floor_eq_iff.mpr ⟨by push_cast; linarith, by push_cast; linarith⟩
-      unfold distInt; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero]
+      simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero]
       exact min_eq_left (by linarith)
     have hle := hmax s hs_tail
     rw [hs0_val, hd0] at hle
@@ -1365,7 +1373,7 @@ private lemma maximizer_contra_shift {v : Fin 5 → ℕ} (hv : ∀ i, 0 < v i)
       dsimp [s]; rw [hk]; push_cast; ring
     rw [heq, Int.fract_add_intCast]
   have hs0_dist : distInt (s * (v 0 : ℝ)) = distInt (t₀ * (v 0 : ℝ)) := by
-    unfold distInt; rw [hs0_fr]
+    simp only [distInt_eq_fract]; rw [hs0_fr]
   have hs_tail : SafeTail v s := by
     intro j
     by_cases hjj : j = j₀

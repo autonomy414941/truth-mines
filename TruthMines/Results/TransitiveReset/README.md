@@ -63,7 +63,7 @@ We need two different ways of handling several points simultaneously.
 
 ### Building one large fiber
 
-[Letters.lean](Letters.lean), [Neighbors.lean](Neighbors.lean) and
+[LetterCosts.lean](LetterCosts.lean), [Neighbors.lean](Neighbors.lean) and
 [Fiber.lean](Fiber.lean) count singular letters separately from total
 length. For $s\ge0$, let $N_s(x)$ consist of all $y$ which can be merged
 with $x$ using at most $s$ singular letters. Include $x$ itself. A
@@ -112,14 +112,14 @@ by at most $K^2$.
    $a'$ as a function of $a$ and take $K+1$ successive intervals.
    With $a'\ge (ar)^2$, the union of overlapping small sets (orbit
    size at most $an$) stays small. Thus the maximal small sets partition
-   $F$. See [Orbits](Orbits.lean), [Gap](Gap.lean) and [Partition](Partition.lean).
+   $F$. See [Orbits](../../Core/Automata/PermutationWords/Orbits.lean), [Gap](../../Core/Automata/PermutationWords/Placement/Gap.lean) and [Partition](../../Core/Automata/PermutationWords/Placement/Partition.lean).
 2. **Maintain a table of costs.** Use as supports all subsets containing
    a part. Put $f_I(V)=C|V\setminus S|$ on a part $I$ at position
    $V\in\Omega_I$ and zero on larger supports. Each part is credited
    its mean $c_I=C|I|(n-|S|)/n$ and other supports get zero credit.
    Each cost is in $[0,B]$ with total mass at most $nU$ per support,
    initially $U=Ba$. Track a lower bound $b\le B$ for the sum on
-   every word within a remaining time budget. See [Average](Average.lean).
+   every word within a remaining time budget. See [Average](../../Core/Automata/PermutationWords/Placement/Average.lean).
 3. **Smooth.** Average each cost with its translate by the same word
    of length at most $nU$ whenever the sum of squared changes over all
    supports and positions exceeds $P=4KBDU^2$. This uses up at most
@@ -127,7 +127,7 @@ by at most $K^2$.
    ball. Each operation decreases the sum of squares by a quarter of
    that squared change. The initial sum of squares is at most $KBnU$.
    After fewer than $\lfloor n/(DU)\rfloor+1$ operations no such word
-   exists. See [Costs](Costs.lean).
+   exists. See [Costs](../../Core/Automata/PermutationWords/Placement/Costs.lean).
 4. **Eliminate a smallest support $I$.** At most $nU$ positions have
    cost above $c_I+1$. They cannot fill the orbit by the mean bound for
    small supports and the orbit size for the others. From each such
@@ -142,14 +142,14 @@ by at most $K^2$.
    The removed term now costs at most $c_I+1$ and each other rise is at
    most one, since $I\cup J$ is a remaining strict superset. This gives
    the new lower bound $b-c_I-K$ and mass allowance
-   $n(U+KUPB)$. See [Exceptions](Exceptions.lean) and
-   [Elimination](Elimination.lean).
+   $n(U+KUPB)$. See [Exceptions](../../Core/Automata/PermutationWords/Placement/Exceptions.lean) and
+   [Elimination](../../Core/Automata/PermutationWords/Placement/Elimination.lean).
 5. **Account for the budgets.** Take $a'$ large enough to cover the
    multiplier $U$ after $K$ iterations, and $n$ at least $D$ times
    the largest cutoff multiplier. Each smoothing and elimination
    together cost at most $\lfloor 3n^2/D\rfloor$ letters, so the total
    fits. The empty table forces $b_{\rm initial}\le\sum c_I+K^2$,
-   the desired contradiction. See [Iteration](Iteration.lean) and
+   the desired contradiction. See [Iteration](../../Core/Automata/PermutationWords/Placement/Iteration.lean) and
    [Placement](Placement.lean).
 
 ### Resetting

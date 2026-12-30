@@ -5,22 +5,21 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dimension.LinearMap
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.StdBasis
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.Pushforward
 
 /-!
-# Rational Pushforward Operators and Krylov Variation Stabilization on Finite Automata
+# Rational Krylov Variation Stabilization on Finite Automata
 
 Shared rational linear-algebraic machinery for complete deterministic finite automata:
 - `indicatorVec`: rational `0`/`1` indicator vector of a state subset `S ⊆ Q`.
-- `Automaton.pushMap`: linear pushforward operator `P_w : (Q → ℚ) →ₗ[ℚ] (Q → ℚ)` along a word `w`,
-  together with functoriality (`pushMap_nil`, `pushMap_append`), positivity (`pushMap_nonneg`),
-  pushforward-preimage duality (`sum_pushMap_eq_sum_preimage`, `sum_univ_pushMap`), and indicator
-  transport under subset-injective or resetting words.
+- The rational specialization of the shared `Automaton.pushMap` from
+  `Pushforward`, with indicator transport under subset-injective or resetting words.
 - `Automaton.variations`: the rational Krylov difference-variation filtration
   `span_ℚ {P_w p - p : |w| ≤ k}`, dimension growth before stabilization (`orbit_growth`),
   full-orbit spanning within length `|Q|` (`mem_short_variations`), subspace stabilization for
   subset transversals (`subspace_stabilization_obstruction`), and preimage-sum propagation from
-  short words to arbitrary words (`sum_preimage_eq_of_short`).
+  short words to arbitrary words (`sum_preimage_eq_of_short`) and the weighted intermediate-mass
+  obstruction (`weighted_variation`).
 -/
 
 @[expose] public section
@@ -39,63 +38,6 @@ def indicatorVec (S : Finset Q) : Q → ℚ :=
   fun q => if q ∈ S then 1 else 0
 
 namespace Automaton
-
-/-- Linear pushforward operator `P_w : (Q → ℚ) →ₗ[ℚ] (Q → ℚ)` induced by `A.eval · w`. -/
-def pushMap (A : Automaton Q α) (w : List α) : (Q → ℚ) →ₗ[ℚ] (Q → ℚ) where
-  toFun z dst := ∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), z src
-  map_add' zL zR := by
-    ext dst
-    simp [Finset.sum_add_distrib]
-  map_smul' scalar z := by
-    ext dst
-    simp [smul_eq_mul, Finset.mul_sum]
-
-@[simp]
-lemma pushMap_nil (A : Automaton Q α) (z : Q → ℚ) :
-    A.pushMap [] z = z := by
-  ext dst
-  change (∑ src ∈ Finset.univ.filter (fun p : Q => p = dst), z src) = z dst
-  rw [Finset.sum_eq_single dst]
-  · intro other hMem hNe
-    exact absurd (Finset.mem_filter.mp hMem).2 hNe
-  · intro hNotIn
-    simp at hNotIn
-
-lemma pushMap_append (A : Automaton Q α) (firstWord secondWord : List α) (z : Q → ℚ) :
-    A.pushMap (firstWord ++ secondWord) z = A.pushMap secondWord (A.pushMap firstWord z) := by
-  ext finalDst
-  change (∑ src ∈ Finset.univ.filter (fun p => A.eval p (firstWord ++ secondWord) = finalDst),
-      z src) =
-    ∑ mid ∈ Finset.univ.filter (fun m => A.eval m secondWord = finalDst),
-      ∑ src ∈ Finset.univ.filter (fun p => A.eval p firstWord = mid), z src
-  rw [← Finset.sum_biUnion]
-  · refine Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext src
-    simp [Automaton.eval_append]
-  · intro midA _ midB _ hNe
-    change Disjoint _ _
-    rw [Finset.disjoint_left]
-    intro src hInA hInB
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hInA hInB
-    exact hNe (hInA.symm.trans hInB)
-
-lemma pushMap_nonneg (A : Automaton Q α) {p : Q → ℚ} (hp : ∀ x, 0 ≤ p x)
-    (w : List α) (y : Q) :
-    0 ≤ A.pushMap w p y :=
-  Finset.sum_nonneg fun x _ => hp x
-
-/-- Pushforward-preimage duality: summing `A.pushMap w p` over `F` equals summing `p` over
-`A.preimage F w`. -/
-lemma sum_pushMap_eq_sum_preimage (A : Automaton Q α) (p : Q → ℚ) (w : List α) (F : Finset Q) :
-    ∑ y ∈ F, A.pushMap w p y = ∑ x ∈ A.preimage F w, p x := by
-  simp only [pushMap, LinearMap.coe_mk, AddHom.coe_mk, preimage, Finset.sum_filter]
-  rw [Finset.sum_comm]
-  simp
-
-/-- Total mass conservation under `A.pushMap w`. -/
-lemma sum_univ_pushMap (A : Automaton Q α) (w : List α) (p : Q → ℚ) :
-    ∑ y : Q, A.pushMap w p y = ∑ x : Q, p x :=
-  Finset.sum_fiberwise Finset.univ (fun x => A.eval x w) p
 
 lemma pushMap_indicatorVec_of_card_eq (A : Automaton Q α) (S : Finset Q) (w : List α)
     (hCard : (A.image S w).card = S.card) :
@@ -244,6 +186,22 @@ lemma sum_preimage_eq_of_short (A : Automaton Q α) (p : Q → ℚ) (F : Finset 
     | smul c u _ hu => simp [← Finset.mul_sum, hu]
   simpa only [Pi.sub_apply, Finset.sum_sub_distrib, A.sum_pushMap_eq_sum_preimage,
     hBase, sub_eq_zero] using hSpan _ (A.mem_short_variations p w)
+
+/-- A rational row cannot give the same intermediate mass on all
+short preimages of a test in a synchronizing automaton. -/
+lemma weighted_variation (A : Automaton Q α) {F : Finset Q} (hs : A.IsSynchronizing) (p : Q → ℚ) {v : ℚ}
+    (hv : 0 < v) (hv' : v < ∑ x, p x)
+    (h : ∀ u : List α, u.length ≤ Fintype.card Q →
+      ∑ x ∈ A.preimage F u, p x = v) : False := by
+  obtain ⟨w,y,hw⟩ := hs
+  have hw' := A.sum_preimage_eq_of_short p F h w
+  by_cases hy : y ∈ F
+  · have hf : A.preimage F w = univ := by ext; simp [hw,hy]
+    rw [hf] at hw'
+    exact hv'.ne hw'.symm
+  have hf : A.preimage F w = ∅ := by ext; simp [hw,hy]
+  rw [hf,sum_empty] at hw'
+  exact hv.ne hw'
 
 end Automaton
 
