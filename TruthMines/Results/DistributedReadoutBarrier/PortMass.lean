@@ -36,7 +36,7 @@ private theorem sum_cells (P : Port d) (i : Fin b) (f : Labels b d) (v : Vec b d
   intro j _
   rw [sum_ite_eq]
 
-private theorem total_cells (P : Port d) (i : Fin b) (f : Labels b d) (v : Vec b d c q) :
+public theorem total_cells (P : Port d) (i : Fin b) (f : Labels b d) (v : Vec b d c q) :
     ∑ a, P.cellMass i f v a = ∑ j : Letter d, massAt v (update f i j) := by
   rw [sum_cells]
   simp only [mem_univ, ite_true]
@@ -44,7 +44,7 @@ private theorem total_cells (P : Port d) (i : Fin b) (f : Labels b d) (v : Vec b
   rw [sum_comm (s := (univ : Finset (Letter d)))]
   exact sum_congr rfl fun z _ => P.isometry (slice i f v z)
 
-private theorem kept_cells (P : Port d) (i : Fin b) (f : Labels b d) (v : Vec b d c q) :
+public theorem kept_cells (P : Port d) (i : Fin b) (f : Labels b d) (v : Vec b d c q) :
     ∑ a ∈ P.kept, P.cellMass i f v a =
       ∑ j : Letter d, massAt (P.retain i v) (update f i j) := by
   rw [sum_cells]
