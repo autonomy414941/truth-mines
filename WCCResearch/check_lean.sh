@@ -31,7 +31,8 @@ modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDelta
   DefiningJets DomainTopology ShapeSpace ShapeCuts FrontTransfer NativeWitness AllReferences
   BorelWitness ResidualReports LetterTrials RectangleTrials CertificateGame SingleSample
   LocalTests MovingChoices ContinuousReports ContinuousCertificates
-  TraceBudget ProperTimeExcess DurationLimits ConeVolume Reception PointConeDensity)
+  TraceBudget ProperTimeExcess DurationLimits ConeVolume Reception PointConeDensity
+  TerminalDistance TerminalContinuity ClockBudget)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -258,6 +259,28 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms Flow.ConeProfile.mean_decreases
 #print axioms Flow.ConeProfile.mean_tends
 #print axioms Flow.density_limit
+#print axioms Flow.TimeBound.dist_bdd
+#print axioms Flow.TimeBound.le_remaining
+#print axioms Flow.TimeBound.remaining_nonneg
+#print axioms Flow.TimeBound.remaining_bdd
+#print axioms Flow.TimeBound.gap_le
+#print axioms Flow.TimeBound.gap_nonneg
+#print axioms Flow.TimeBound.concat_remaining
+#print axioms Flow.TimeBound.remaining_gap
+#print axioms Flow.TimeBound.gap_self
+#print axioms Flow.TimeBound.gap_eq_inf_diff
+#print axioms Flow.TimeBound.gap_reverse
+#print axioms Flow.TimeBound.gap_inclusions
+#print axioms Flow.TimeBound.gap_saturation
+#print axioms Flow.simultaneous_interiors
+#print axioms Flow.moving_tests
+#print axioms Flow.moving_upper_limits
+#print axioms Flow.inverse_cube_tangent
+#print axioms Flow.inverse_cube_budget
+#print axioms Flow.clock_denominator
+#print axioms Flow.clock_inverse_cube
+#print axioms Flow.small_clock_bound
+#print axioms Flow.slack_budget
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
