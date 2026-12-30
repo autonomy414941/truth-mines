@@ -3,6 +3,7 @@ public import TruthMines.Results.DistributedReadoutBarrier.Statement.Widths
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Odds
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Choi
 public import TruthMines.Results.DistributedReadoutBarrier.Statement.Trade
+public import TruthMines.Results.DistributedReadoutBarrier.Statement.Cross
 
 /-!
 # Distributed readout barriers
@@ -16,5 +17,6 @@ a quadratic energy estimate for any finite list of vectors. A folded clock
 shows sharp order for the protected-state obstruction. Vanishing mixed moments
 also give a finite bound for a sign change across a propagation path. The optimal
 strength tradeoff is attained by explicit finite quadratic forms.
+The two-layer comparison is a separate statement with a manuscript proof.
 The proof files are independent of this entry point.
 -/
