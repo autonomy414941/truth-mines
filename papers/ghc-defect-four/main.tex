@@ -1,0 +1,1159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Defect four in Dwork support criteria},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Defect four in Dwork support criteria}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Hloc}{\mathcal H}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cLocus}{\mathcal C}
+\newcommand{\bdelta}{\boldsymbol\delta}
+\newcommand{\bP}{\mathbf P}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\imA}{\operatorname{im}}
+\newcommand{\Jacb}{\operatorname{Jac}}
+\newcommand{\grad}{\nabla}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gm}{\mathbf G_m}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\EndL}{\mathsf D}
+\newcommand{\dt}{\mathsf d}
+\newcommand{\Van}{\mathsf V}
+\newcommand{\Endzero}{L_0}
+\newcommand{\Endinf}{L_\infty}
+\newcommand{\tri}{\mathsf t}
+\newcommand{\topline}{\mathfrak l}
+\newcommand{\I}{\mathsf I}
+\newcommand{\QZ}{\Q/\Z}
+\newcommand{\PPone}{\PP^1}
+\newcommand{\Cyc}{\mathsf C}
+\newcommand{\G}{\mathsf G}
+\newcommand{\ft}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\Fp}{\mathbf F_p}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSU}{\mathrm{PSU}}
+\newcommand{\PSp}{\mathrm{PSp}}
+\newcommand{\AG}{\mathfrak A}
+\newcommand{\SG}{\mathfrak S}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\trp}{\mathcal P}
+\newcommand{\suppc}{\nu}
+\newcommand{\sal}{\mathsf s}
+\newcommand{\hgt}{\mathrm{ht}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Defect four in Dwork support criteria}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+
+\begin{abstract}
+We classify the characters of Dwork pencils in prime degrees
+at least thirteen that admit the finite local system
+construction of geometric support with at most four
+nonzero interior exponents. At rank four the answer is a
+pair-sum or a midpoint condition. In higher rank there is
+exactly one type, coming from quadratic residues modulo
+thirteen. The proof allows arbitrary group orders and auxiliary
+exponents. In degree thirteen we find the exact minimum for
+each character of generic Hodge level at most three. The
+known geometric supports there go strictly beyond this method.
+\end{abstract}
+
+\section{Results}
+For $p\ge13$ prime and $\psi^p\ne1$, put
+\[
+      X_\psi=\{\textstyle\sum_{i=1}^p x_i^p
+                    =p\psi\prod_{i=1}^p x_i\}\subset\PP^{p-1}_\C,
+      \qquad P=H^{p-2}_{\prim}(X_\psi,\Q).
+\]
+Use the product-one diagonal group modulo scalars. Its characters
+are words of $p$ letters in $\Fp$ of sum zero up to translation.
+Write $1+D_i$ for the multiplicities. Put
+\[
+ D=\sum D_i[i]=\sum_{r\in R}[r]-\sum_{s\in S}[s],
+             \qquad |R|=|S|=s(D)
+\]
+using disjoint multisets, so $S$ has distinct letters.
+Their sums agree modulo $p$. The complex eigenspace in $P_\C$
+has dimension $s(D)$, called the rank. We consider nonzero
+$D$, so $s(D)\ge2$. Identify the index $i$ with
+$\zeta^i$ for $\zeta=\exp(2\pi i/p)$.
+
+On the multiplicative line with finitely many further points
+removed, use a local system with finite monodromy. Require the
+spectrum of inertia at zero minus that of \emph{inverse}
+inertia at infinity to be $D$ in the free group of lists on
+all roots of unity. Require also that all nonidentity
+eigenvalues of the further inertias, combined with multiplicity,
+be stable under inversion. Their number is the \emph{defect}.
+Write $\delta(D)$ for its minimum. A common scalar change on
+the two end spectra can be undone by a finite Kummer twist.
+The determinant relation shows that the multiplicity of $-1$
+among the interior eigenvalues is even, hence $\delta(D)$ is
+even.
+
+\begin{thm}\label{th:main}
+For primes $p\ge13$ one has $\delta(D)\le4$ exactly in the
+following cases.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $s(D)=2$ or $3$.
+\item $s(D)=4$, and at least one of the following holds.
+\begin{itemize}
+\item Some two letters of $R$ have the same sum as two of $S$.
+\item There are two disjoint triples, each consisting of two
+letters of one sign and their midpoint in the other sign.
+\end{itemize}
+Disjointness is on copies, including the midpoints. The
+two triples need not have the same orientation.
+\item $p=13$ and $D_i=\pm\big(\frac{i-a}{13}\big)$ for some
+$a\in\mathbf F_{13}$, using the Legendre symbol and a common
+choice of sign.
+\end{enumerate}
+The minimum is two at rank two, four in the other cases on
+the list, and six for every rank-four character off the list.
+\end{thm}
+
+For instance $R=(3,5,5,7)$ and $S=(0,1,2,4)$ modulo thirteen
+pass the midpoint test without equal pair sums.
+The triples are exhibited below. Replacing $R$ by $(3,5,6,6)$
+gives minimum six at the same Hodge level.
+
+\subsection{Geometric meaning}
+For $u\in\Fp^*$ and $j\in\Fp$ put
+\[
+ W(u,j)=\frac1p\sum_i D_i\ft{u(i-j)}_p,\qquad
+           h(D)=\max_{u,j}|W(u,j)|,
+\]
+where $\ft{\cdot}_p$ is the least nonnegative residue.
+The entries are integral. They are the centered cumulative sums
+in the unit orders, just before the jump at $j$. A maximum
+occurs before a negative jump. Including the reversed orders
+supplies the opposite extremes.
+
+Let $N^c$ mean geometric support in codimension at least $c$,
+and $M^c$ denote the largest rational Hodge substructure with
+both indices at least $c$. Grothendieck's form of the conjecture
+\cite{Gro} is $N^c=M^c$. We recall the following inputs from
+\cite[Theorem 1.2 and Sections 2, 6]{FS}, using \cite{Katz,Z}.
+\begin{itemize}
+\item At a very general parameter the rational character orbit
+has Hodge level $2h(D)-1$ and last Hodge step
+$(p-1)/2-h(D)$.
+\item A system of defect $d\le p-1$ gives geometric support
+through step $(p-1-d)/2$ at every smooth member. At general
+parameters the comparison uses algebraic correspondences
+from varieties of dimension $d-1$.
+\end{itemize}
+Thus Theorem~\ref{th:main} describes exactly the reach of
+this criterion from dimension at most three. In particular,
+for rank four the generic Hodge step is attained by the
+criterion unless $h(D)=2$ and both tests fail. Indeed the
+doubling bound \cite[Proposition 3.1]{Triple} gives
+$s(D)\le3$ when $h(D)=1$, and $\delta(D)\le6$ at rank four.
+We use no implication from failure of the criterion to failure
+of the conjecture.
+
+\begin{cor}\label{cor:thirteen}
+In degree thirteen the exact minima in the top two Hodge steps
+are as follows. Types are taken modulo permutations,
+translations and multiplication by units. Dimensions count
+all characters including multiplicity of the eigenspaces.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$h$ & Hodge step & $\delta$ & Types & Dimension\\
+\midrule
+1 & 5 & 2 & 6 & $105\,859\,353\,600$\\
+1 & 5 & 4 & 4 & $74\,724\,249\,600$\\
+2 & 4 & 4 & 211 & $2\,751\,435\,086\,400$\\
+2 & 4 & 6 & 251 & $1\,767\,219\,854\,400$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Of the $251$ types in the last row, $220$ already have
+geometric support through step four by \cite{Thirteen}.
+\end{cor}
+
+In particular the word of multiplicities
+$\mathtt{3201220100020}$ of \cite{Split} has $\delta=6$.
+The minimum stays six on all odd multiples of thirteen
+when the jump list is transferred by the same fractions.
+This conclusion concerns only finite systems.
+
+\section{Constructions and elementary obstructions}
+
+\subsection{The upper bounds}
+An ordered pair of distinct roots $x,y$ contributes
+$[x]-[y]$ with sole interior eigenvalue $y/x$ by a
+one-dimensional system. One can take direct sums and reverse
+a contribution by taking the opposite end pair, inverting
+its interior operator. Indeed each single change from $A$
+to $B=AC$ gives the triple $(A,C,B^{-1})$ with product one.
+An arbitrary system can also be written as a sum of such
+changes, as explained below.
+
+Equal pair sums give two inverse ratios. At rank four the
+complementary pair sums are then equal too. In general write
+$R=(r_i)$, $S=(s_i)$, $y_0=0$,
+$y_i=y_{i-1}+s_i-r_i$. Split each change through the letter
+$r_i-y_{i-1}=s_i-y_i$ and omit trivial changes. The increments
+$-y_{i-1},y_i$ pair globally, since $y_{s(D)}=0$. This gives
+defect at most $2s(D)-2$. The exact assertion for defect two
+is \cite[Theorem 1.1]{Two}. The quadratic list in (iii) has
+defect at most four by the finite Weil construction in
+\cite{QR}, using a projective involution.
+
+For a midpoint $m=(a+b)/2$ use the difference
+\begin{equation}\label{eq:swap}
+    [\zeta^a]+[\zeta^b]-[\zeta^m]-[-\zeta^m]
+\end{equation}
+with interior eigenvalue $-1$. Take the diagonal matrix with
+entries $\zeta^a,\zeta^b$ and multiply by the transposition
+matrix. These generate a finite monomial group. Negation of
+the list is allowed. Thus two disjoint midpoint triples cost
+two, leaving four terms to be supplied.
+If both triples have their two letters in $R$, the remaining
+positive roots are the two $-\zeta^m$ and the negative roots
+are the two unused letters of $S$ in $p$-th roots. The two
+ratios are inverse since the two sums of indices agree.
+The reverse case follows by swapping the signs.
+If the orientations differ, pair the two unused letters
+of opposite signs together and the two extra roots of
+opposite signs together. Again the two ratios are inverse
+by the product relation, and the disjointness of $R,S$
+ensures nontriviality. This proves sufficiency.
+
+For the first example above take $3,5$ with midpoint $4$
+and $0,1$ with midpoint $7$, leaving $5,2$. In the second
+example the pair sums in $R$ are $8,9,11,12$, and the two
+tests can be checked directly.
+
+\subsection{Separating the interior operators}
+From now on suppose $\delta=4$, $s(D)\ge4$ and the pair-sum
+test at rank four, if applicable, fails. Take oriented loops
+giving the operator at zero, then the interior operators in
+order, their total product being the inverse operator at
+infinity. For each interior operator $C$ and preceding product
+$A$, put $B=AC$. The differences of spectra telescope. Decompose
+each pair for its own finite group $\langle A,B\rangle$ into
+irreducible constituents. Keep the active ones, those of
+positive cost $k=\rk(I-C)$. Their costs sum to four. Each
+can be used separately by the triple construction. In particular
+we retain the interior eigenvalues including their multiplicities.
+This step permits scalar, imprimitive and primitive contributions
+in the same system.
+
+Here is also a direct proof of $h(D)\le2$ for these systems.
+In each unit order extend the unit to an automorphism of
+a common cyclotomic field and then of $\overline{\Q}$.
+Finite group representations may be realized over
+$\overline{\Q}$. After each automorphism make them unitary.
+Split each interior operator into rank-one changes by
+diagonalization. For one such change with eigenvalue
+$e^{2\pi i t}$, $0<t<1$, the new eigenvalues interlace
+the old ones, after cancellation, and advance a total of
+$t$ turns. Indeed on the span of the projections of its
+moving line to the old eigenspaces, the old angles $a_i$
+are distinct with positive weights $w_i$ summing to one.
+By the rank-one determinant formula the new angles solve
+\[
+           \sum_i w_i\cot\pi(x-a_i)=\cot\pi t .
+\]
+There is one in each intervening open arc by monotonicity,
+and the determinant gives the total advance. On the orthogonal
+complement the operators agree. Thus at a cut avoiding all
+the finitely many roots the old fractional sum minus the new
+one plus $t$ is zero or one, according as a moving arc
+does not or does cross the cut. Summing, the total of the
+$t$ is two by inversion stability. This proves
+$0\le W+2\le4$, including the values just before jumps by
+a one-sided limit.
+
+\begin{lem}\label{lem:wide}
+The minimum norm $\sum_i |D_i-c|$ over $c\in\R$ is
+$\min(2s(D),p)$. Also, after subtraction of \emph{any}
+constant there are at least six nonzero indices.
+\end{lem}
+\begin{proof}
+A median can only be $0$ or $-1$, since at most half the
+indices have positive jumps. This gives the norm formula.
+
+For the second assertion first exclude $p-5$ copies of $-1$.
+Otherwise at most five multiplicities $1+D_i$ are positive.
+Each is at most five by $|W|\le2$, so $p\le25$.
+For $p=13,17,19,23$ every set of five positions leaves
+at least five consecutive unused positions in some affine
+order. To check this, include the occupied positions in a
+set of five, normalize two of its members to $0,1$, and
+for each $2\le i<j<k<p$ put $U=\{0,1,i,j,k\}$.
+Direct enumeration gives
+\[
+           \min_{a\in U,\ u\ne0}\max_{z\in U}
+                     \ft{u(z-a)}_p\le p-6
+\]
+in each case. See \texttt{gap\_test} in the included code.
+The five consecutive drops contradict $|W|\le2$.
+A positive jump repeated $p-5$ times is impossible since
+it would need at least that many negative positions.
+
+It remains to exclude at most five nonzero positions of $D$.
+The only possibility is rank four with all positive letters
+the same. Translate them to zero. Since the jump there is
+four, $W(u,0)=-2$ for every unit $u$. Thus
+$\sum_{s\in S}\ft{us}_p=2p$. Here is a short calculation
+forcing opposite pairs in $S$. Multiply by $\zeta^u$ and
+sum over $u\ne0$, using
+$\sum_{j=1}^{p-1} j z^j=-p/(1-z)$ at nonidentity $p$-th
+roots. With $a_s$ the representative in $[1,p-1]$
+of $s^{-1}$, this gives
+\[
+                 \sum_{s\in S}\frac{1}{1-\zeta^{a_s}}=2.
+\]
+Multiply by $-(\zeta-1)$ and put $T=\zeta-1$.
+Modulo $p$ one may compare coefficients up to degree two
+since $\Phi_p(1+T)=T^{p-1}$ over $\Fp$. The denominators
+after cancellation are units there, and
+\[
+        \frac{T}{(1+T)^a-1}
+           \equiv \frac1a-\frac{a-1}{2a}T+
+                        \frac{a^2-1}{12a}T^2\pmod{T^3}.
+\]
+Using $\sum s=0$ the quadratic coefficient gives
+$\sum 1/s=0$ in $\Fp$. The polynomial of roots $S$ is
+therefore even, so equal pair sums do occur, contrary to
+our assumption.
+\end{proof}
+
+\section{Two projections of the spectra}
+Use normalized field trace to $\Q(\zeta)$, representing
+the result by a rational vector of coefficients of $\zeta^i$.
+The ambiguity is a constant vector. Each root projects to
+zero if its $p$-part has order greater than $p$, and
+\[
+      \zeta^i\xi\longmapsto\frac{\mu(m)}{\varphi(m)}\zeta^i,
+                 \qquad m=\ord(\xi),\quad p\nmid m ,
+\]
+by averaging the primitive $m$-th roots. In particular each
+root costs at most one in $\ell^1$ norm, with equality
+only for $\pm\zeta^i$.
+
+We use both the projection of the ordinary trace difference
+and the same projection after taking the $p$-parts of all
+eigenvalues. Call these the ordinary and primary projections.
+Both totals represent $D$. For the primary version, power
+both operators by an integer fixing $p$-power roots and
+killing the prime-to-$p$ parts of all roots in question.
+The rank bound on the original pair need not persist under
+this operation.
+
+\subsection{Imprimitive pairs}
+
+\begin{lem}\label{lem:imp}
+An irreducible imprimitive pair of cost $k\le4$ has ordinary
+projection of norm at most $2k$ in some representative. Equality
+in the estimate by fixed blocks below requires $k=1$ with two
+lines, the two ends having spectra of the form
+\[
+                \{x,y\},\quad\{z,-z\},\qquad
+                     z^2=xy,\qquad x,y\in\{\pm\zeta^i\}.
+\]
+Either order is possible. The moving eigenvalue is $-1$.
+\end{lem}
+\begin{proof}
+Take a minimal system of blocks, meaning minimal block
+dimension $e$, on $t>1$ blocks. Denote the permutations of
+$A,B,C$ by $\alpha,\beta,\gamma$. If $\gamma$ is trivial,
+$\alpha=\beta$ is a full cycle and both traces vanish.
+Otherwise put $l=t-\#\mathrm{cycles}(\gamma)$.
+As in \cite[Proposition 3.1]{Typical},
+\[
+   el\le k,\qquad
+   \#\mathrm{cycles}(\alpha)+\#\mathrm{cycles}(\beta)\le l+2.
+\]
+Indeed fixed vectors on a cycle are determined by one block.
+Splitting $\alpha\gamma\beta^{-1}=1$ minimally into
+transpositions gives at least $t-1$ cycle joins by
+transitivity, and hence at least as many splits.
+
+Only fixed blocks contribute to the ordinary trace. If
+$l\ge2$, at most $l+1<2l$ blocks in all are fixed since
+some cycle has length greater than one. If $l=1$, one of
+$\alpha,\beta$ is a full cycle and the other has two cycles.
+So there are at most two fixed blocks and equality in the
+norm bound requires $t=2$, $k=e$. The operator $C$
+interchanges the blocks with fixed space of dimension $e$.
+It is the plain swap in suitable bases since the round trip
+is identity. The block diagonal end has blocks $U,V$.
+Every eigenvalue there is $\pm\zeta^i$ and there is no
+cancellation after projection.
+
+The stabilizer on one block is generated by $U,V$, since
+the whole group is generated by the diagonal end and the swap.
+It acts irreducibly and primitively by minimality and
+transport of subspaces. In dimensions $2,3,4$ every finite
+primitive projective group has order prime to $p$ by the
+classical classifications in $\PGL_2$ and
+\cite[Remark 2.6]{Y}, \cite[Section 4, Diagrams 5--8]{Four}.
+Consequently all eigenvalues of $U$ have a common $p$-part,
+and both signs cannot occur by equality. Thus $U$ is scalar
+and likewise $V$, forcing $e=1$. This gives the assertion.
+\end{proof}
+
+\subsection{Primitive pairs of small cost}
+
+\begin{lem}\label{lem:small}
+For an irreducible primitive pair in dimension $a>1$ and of
+cost $k\le2$, the ordinary projection has a representative
+of norm strictly less than $2k$. When $k=1$ its primary
+projection uses at most two indices.
+\end{lem}
+
+Here and below we use the following structural facts, recording
+the arguments also for costs three and four. All projective
+actions can be lifted to finite groups by taking determinant-one
+lifts. Scalar changes do not affect eigenspace dimensions.
+\begin{enumerate}
+\item In an invariant tensor splitting of dimensions $u,v>1$,
+the projective actions are primitive and irreducible and
+$C$ in each factor is nonscalar. A scalar would give a cyclic
+projective action generated by the ends. The fixed dimension
+of $C$ is at most $(u-1)(v-1)+1$ by pairing the multiplicities
+of inverse eigenvalues, majorized by $(u-1,1)$ and $(v-1,1)$.
+Thus $u+v-2\le k\le4$, so $u,v\le4$.
+\item In the tensor-induced case, suppose $m>1$ factors of
+dimension $u>1$ are permuted transitively. The stabilizer
+on each is again primitive and irreducible, by transporting
+and tensoring any proper invariant subspace or block system.
+If $C$ does not permute, a nonscalar component costs at
+least $u^{m-1}$ in rank. Otherwise the cycle trace formula
+\cite[Lemma 2.25]{Age} gives $u^m-2k\le|\Tr C|\le u^{m-1}$.
+In particular $u,m\le4$. In both tensor cases all projective
+orders are prime to $p$ by the small-dimensional classifications
+above, taking powers to remove permutations. When $k\le2$
+these tensor dimensions $a$ are at most eight.
+\item In the remaining case the group satisfies hypothesis (S)
+of Guralnick--Tiep \cite[Section 2]{GT}. By Proposition 2.8
+and its proof there, it is of extraspecial normalizer type
+or almost quasisimple with irreducible normal quasisimple
+subgroup $L$, after possible scalar enlargement.
+In the former case $a=\ell^r$ and there is a projective
+normal elementary abelian subgroup of order $a^2$ with
+nondegenerate commutator pairing. The normalizer modulo
+this subgroup embeds projectively in $\Sp_{2r}(\ell)$,
+and
+\[
+                  a-2k\le|\Tr C|\le a/\sqrt{\ell}.
+\]
+Indeed the lifts give an endomorphism basis permuted up
+to phases. At most $a^2/\ell$ lines are fixed unless
+the permutation is trivial, in which case the phases sum
+to zero for a nonscalar. An action fixing every line is
+given by conjugation by a lift, by nondegeneracy. See
+\cite[Section 3]{Typical}. Here $C$ cannot be scalar,
+since the projective end group would be cyclic.
+It follows that $\ell\le11$. For $k\le2$ the only
+dimensions allowed by the bound are $2,3,4,5,8,9$, and the
+projective orders are prime to $p$ by the symplectic group
+orders.
+\end{enumerate}
+
+\begin{proof}[Proof of Lemma~\ref{lem:small}]
+For the almost quasisimple case in dimension $a\ge4$ use
+\cite[Theorem 3.8 and Table I]{Age}. Indeed $C$ or $C^{-1}$
+has age at most one since the two ages sum to $k$.
+Minimal age under rescaling is positive for a nonscalar.
+Apart from the deleted permutation series, every row
+has $a\le10$ and $|\Aut(L/Z(L))|$ has no prime divisor
+greater than eleven. Dimensions two and three were covered
+by the small-dimensional classifications.
+
+In each case with projective order prime to $p$ and $a<p$,
+each of $A,B$ has a constant $p$-part on its spectrum.
+If $k<a$, $C$ has a fixed vector, so its eigenvalues all
+have order prime to $p$. Determinants give equality of
+the two constant $p$-parts since $a<p$. The primary
+difference vanishes, and the ordinary projection uses
+at most one index. Its coefficient has magnitude
+strictly less than $2k$. In fact for every field conjugate
+\begin{equation}\label{eq:strict}
+               |\Tr A-\Tr B|<2k .
+\end{equation}
+Use an invariant Hermitian form and diagonalize $C$.
+Equality would require every moving eigenvalue to be
+$-1$ and each moving basis vector to have diagonal entry
+of $A$ of modulus one, giving a common invariant line.
+The argument holds after conjugation of the field since
+irreducibility and rank are preserved. Averaging preserves
+the strict bound. If $k=a$ each end trace separately uses
+at most one index and has all conjugates of magnitude
+less than $a$ since neither end is scalar.
+
+For the deleted permutation series only $\AG_m$ with
+$m\ge p$ needs further consideration. The ends are scalar
+multiples of permutation actions on the deleted space by
+$\Aut(\AG_m)=\SG_m$ and Schur's lemma. In the unscaled
+action for $C$ the eigenspace giving the fixed vectors
+has dimension at least $m-3$. Since nonidentity eigenvalues
+of a permutation have multiplicity at most $m/2$, that
+eigenvalue is one. Thus the scalars on the ends agree,
+and their traces are that scalar times integers. This
+property persists under common powering. Each projection
+uses at most one index, and \eqref{eq:strict} proves
+the estimate.
+\end{proof}
+
+\begin{lem}\label{lem:one}
+For any pair of cost one the primary projection is supported,
+in some representative, on at most three indices.
+\end{lem}
+\begin{proof}
+Only one irreducible constituent contributes. The assertion
+in dimension one is immediate, and Lemma~\ref{lem:small}
+applies in the primitive case. In the imprimitive case of
+Lemma~\ref{lem:imp}, if $l=1$ then $e=1$. There are at most
+three cycles altogether. The eigenvalues of a monomial
+cycle of length $b$ form a coset of the $b$-th roots.
+Their $p$-parts either agree or sum to zero. If $l=0$,
+the two operators have the same full cycle of blocks and
+differ on a single transition by rank one. If $p\mid t$
+both primary traces vanish. Otherwise the $p$-parts on each
+end are $t$ copies of those of a round trip, raised to the
+inverse of $t$ on the $p$-power roots in question. The
+round trips are a pair of cost one on a block, generating
+a finite group as restrictions of $A^t,B^t$. Induction
+on dimension and the unit permutation of primary indices
+give the assertion.
+\end{proof}
+
+\begin{lem}\label{lem:normal}
+Suppose an irreducible normal subgroup $T$ of the group
+(possibly enlarged by scalars) has character values in a
+cyclotomic field of conductor prime to $p$. The primary
+projection uses at most two indices.
+\end{lem}
+\begin{proof}
+As in \cite[Lemma 4.1]{Two}, choose a Galois automorphism
+$\sigma$ acting on $p$-power roots by exponent $u$ primitive
+modulo $p^2$, hence at every level, acting trivially on
+roots of order prime to $p$. Conjugate the transformed
+representation to agree with the original on $T$ by equality
+of characters. Each powered end $g$ of $p$-power order now
+differs from its transform by a scalar by Schur's lemma,
+since they induce the same automorphism of $T$. Writing
+the transformed matrix as $\xi g$, choose a $p$-power
+root $\beta$ with $\beta^{u-1}=\xi$. The trace of $g/\beta$
+is fixed by $\sigma$, hence rational. Each end thus contributes
+at most one index.
+\end{proof}
+
+\section{Primitive pairs of costs three and four}
+
+A pair covered by Lemma~\ref{lem:normal} cannot have cost
+three or four in the proposed sum. The remaining cost is
+at most one, so by Lemma~\ref{lem:one} the primary total
+would use at most five indices, contrary to
+Lemma~\ref{lem:wide}. The same applies when all projective
+orders are prime to $p$, as the two primary spectra are
+then scalar. This eliminates the tensor cases.
+In the extraspecial normalizer case take for $T$ all
+lifts of the projective elementary abelian subgroup with
+each lift of order dividing $\ell$ if $\ell$ is odd, or
+dividing four if $\ell=2$. These form a group by the
+commutator relations and act irreducibly since the lifts
+span the endomorphisms. The trace field lies in
+$\Q(\mu_\ell)$ or $\Q(i)$. The bound $\ell\le11$ suffices.
+
+It remains to treat a quasisimple $L$, with $S_0=L/Z(L)$
+simple and the projective group between $S_0$ and
+$\Aut(S_0)$. We give the details of the reduction because
+the age theorem used for small costs need not apply here.
+
+\subsection{Alternating groups}
+If $S_0=\AG_m$ with $m<p$ the character on $L$ has conductor
+prime to $p$ (the covering kernel has prime factors at most
+three). Take $m\ge p\ge13$. Ordinary representations extending
+to $\SG_m$ have rational character. For any other ordinary
+representation consider the self-conjugate partition of $m$
+giving the two constituents on $\AG_m$. Its degree on
+$\SG_m$ is greater than $128$. Indeed if the first row has
+length at least six the diagram contains $(6,1^5)$, if five
+it contains $(5,2,1^3)$, and if four it contains $(4,3,3,1)$
+by size and symmetry. A shorter first row is impossible.
+The three degrees are $252,448,1188$ by the hook formula,
+and tableaux extend to a larger diagram. Thus $a>64$.
+
+Here is the contradiction from the transposition sum as in
+\cite[Proposition 3.1]{Typical}. Choose a three-cycle whose
+commutator with $C$ is noncentral. Its permutation moves
+at most six points, and its matrix differs from the identity
+by rank at most $2k$. Commuting it with a double transposition
+on one moved point and three fixed points gives a three-cycle
+of rank cost at most $4k$. All three-cycles have this bound,
+and all double transpositions have rank cost at most $8k$.
+The real trace on both classes is positive since $a>64$.
+Their classes are nonsplit, so this holds in the full
+symmetric-group representation. The sum of transpositions
+acts by zero there by centrality and invariance under sign
+twist. Its square has positive trace since every product
+is either the identity or one of these two classes,
+a contradiction.
+
+In a spin representation $a\ge2^{\lfloor m/2\rfloor-1}\ge32$
+as recalled in the proof of \cite[Proposition 3.4]{Age}.
+Again commute with a lift of a three-cycle. The resulting
+noncentral commutator is in a copy of $2\AG_6$, and has
+absolute trace at most $a/2$ by the restriction argument in
+\cite[Lemma 2.23]{Age}. But the rank cost is at most eight,
+giving real trace at least $a-16$. Equality throughout
+would require an involution outside the center.
+Involutions of $\AG_6$ are double transpositions, lifting
+to order four in the double cover.
+
+\subsection{Reduction for the other simple groups}
+Take $x\in L$ with $h=[C,x]$ noncentral in $L$, possible
+by faithfulness of the projective conjugation action.
+Write $\chi$ for the character on $L$ and
+$\Delta(h)=a-|\chi(h)|$. Then
+\begin{equation}\label{eq:comm}
+          \rk(I-h)\le8,\qquad \Delta(h)\le16,
+                             \qquad a\le320.
+\end{equation}
+Indeed the rank is at most $2k$, and the degree bound
+follows from \cite[Proposition 2.22(i)]{Age}.
+We use the reductions of \cite[Sections 3.3--3.5]{Age}.
+Their inequalities (5), (6) are $\Delta(h)<18.224$
+and $a\le364$, both consequences of \eqref{eq:comm}.
+We do not assume their stronger estimate $\Delta(C)<4.556$.
+
+\begin{itemize}
+\item For linear groups of dimension at least three,
+Section 3.3.1 there excludes all outside the small list
+of Section 3.5 except $\PSL_4(5)$ by (5), (6), the
+character degrees and bounds on $\Delta(h)$. We include
+$\PSL_4(5)$ in the table computation. For unitary groups
+Section 3.3.2 excludes all outside that list, including
+the two characters of degree $273$ for $\PSU_4(5)$ with
+$\Delta(h)\ge250$.
+\item For the symplectic groups Section 3.3.3 there leaves
+in addition to the small list only $\PSp_4(7)$ with Weil
+characters, $\PSp_8(3)$ with Weil characters and $\Sp_{10}(2)$.
+The first has order prime to every $p\ge13$, as does its
+double cover. In the second case the Weil character on
+$\Sp_8(3)$ is fixed under the required Galois action. Indeed
+the full Weil action extends the irreducible action of the
+extraspecial group of exponent three as in the proof of
+\cite[Lemma 3.6]{Age}. After identifying the Galois transforms
+on this normal subgroup by its character, the actions on
+$\Sp_8(3)$ differ by a linear character by Schur's lemma,
+hence agree by perfectness. The two constituents of degrees
+$40,41$ are then separately fixed. We include the last group
+in the computation.
+\item For orthogonal groups use Section 3.3.4 there,
+including the bounds $a\ge620$ or $\Delta(h)\ge189$
+outside the small cases. In Section 3.3.5 for $\PSL_2(q)$,
+$q\ge37$, the ratio bound $|\chi(h)|/a<0.2$ gives $a<20$.
+Thus only $q=37$ could remain, with a Weil character,
+not fixed by the outer automorphism. Then $C$ is in $L$
+up to a scalar, and the same ratio bound contradicts
+$\Delta(C)\le8$ since $a\ge18$, writing $\Delta$ also
+for degree minus absolute trace on the larger group.
+\item Section 3.4 there reduces the exceptional groups of
+Lie type by degree and the character bounds on $G_2(7)$ and
+$\prescript{3}{}{D}_4(3)$. Of the sporadic groups the six
+exclusions at the start of Section 3.5 use degree alone.
+\end{itemize}
+
+\subsection{Exact small-group calculation}
+For each remaining simple group use the ordinary table of
+the universal cover \cite{Atlas,CT}. The irreducible
+characters include those factoring through smaller covers.
+For each of degree $2\le a\le320$ with a prime at least
+thirteen dividing its field conductor, compute
+\[
+               b(v)=a-\max_\lambda\dim\ker(v-\lambda)
+\]
+on all nonscalar classes and keep the character if its minimum
+is at most eight, as required by \eqref{eq:comm}. Here
+\emph{field conductor} is the conductor of the field generated
+by all character values. The tables with characters surviving
+these tests are listed below, omitting repeats of the same
+degree with identical data. The last column gives the orders
+in the cover at which $b(v)\le4$.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Cover & Conductor & $a$ & Minimum $b$ & Orders\\
+\midrule
+\texttt{2.L2(13)} &13&6,7 &3,3&3,4,6\\
+\texttt{L2(16)} &17&15&7&--\\
+\texttt{2.L2(17)} &17&8,9&4,4&4\\
+\texttt{2.L2(19)} &19&9,10&4,5&4 for $a=9$\\
+\texttt{2.L2(23)} &23&11,12&5,6&--\\
+\texttt{2.L2(29)} &29&14,15&7,7&--\\
+\texttt{2.L2(31)} &31&15,16&7,8&--\\
+\texttt{L3(3)} &13&16&8&--\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The file \texttt{screen.g} performs this calculation in GAP
+4.14.0 with CTblLib 1.3.9. It uses the multiplier in the
+extension information to select the cover. Of the $72$ entries
+before the order filter (including a repeated isomorphism
+type), $50$ require covering tables. The others have no
+prime at least thirteen dividing the simple order, nor the
+cover order by the standard multiplier list. Eigenspace
+dimensions are computed by cyclic character restriction.
+
+For $\PSL_2(16)$ and $\PSL_3(3)$ the multipliers are trivial
+and outer groups cyclic of orders four and two, respectively.
+An outer stabilizer of the character would contain the
+subgroup of order two, giving an extension to the corresponding
+index-two overgroup. A character invariant under a cyclic
+quotient extends by rescaling an intertwiner to realize the
+power relation. But the two extension tables
+\texttt{L2(16).2} and \texttt{L3(3).2} have no irreducible
+character of degrees $15,16$ respectively, also checked in
+the file. Thus $C$ would lie in the simple group up to scalar,
+contradicting the minima above.
+
+\subsection{The prime linear groups}
+The remaining rows have $S_0=\PSL_2(p)$,
+$a=(p\pm1)/2$. The spectra of an order-$p$ unipotent lift
+are either the nonzero squares or the nonsquares in $p$-th
+roots, with one extra $1$ if $a=(p+1)/2$. Indeed the diagonal
+torus acts on the unipotent subgroup by squares, and the
+dimension allows just one nontrivial orbit. The outer
+automorphism exchanges the two orbits, so it does not stabilize
+the character. Thus both ends and $C$ are images from
+$\SL_2(p)$ up to scalars. The table shows that only
+$p=13,17,19$ can remain, and cost three requires $p=13$
+and a projective involution. For $17,19$ even cost four
+requires a projective involution. For $13$ the entries with
+$b=3$ have order four in the cover.
+
+Suppose first that $k=4$. There are no other contributions.
+Take the primary spectra. Each is either scalar or the above
+unipotent spectrum times a $p$-power root, since the only
+projective orders divisible by $p$ are $p$. The scalar
+factors agree since the two determinants agree, the listed
+unipotent spectra have product one, and $p\nmid a$.
+One scalar spectrum and one nonscalar would give a jump
+of magnitude at least $(p-1)/2$, impossible as all jumps
+have magnitude at most four. Thus the two unipotent
+classes must be opposite and the list must be a translate
+of the quadratic list up to sign.
+
+For $p=17,19$ this is impossible. Their fixed lines in
+$\Fp^2$ must be distinct since otherwise the product giving
+$C$ is projectively unipotent or trivial. In bases of
+determinant one with these two lines as axes, the order-$p$
+lifts are
+\[
+       \begin{pmatrix}1&0\\ a_0&1\end{pmatrix},
+       \qquad\begin{pmatrix}1&-b_0\\0&1\end{pmatrix},
+       \qquad b_0/a_0\ \text{nonsquare}.
+\]
+The minus sign accounts for conjugation by the determinant-one
+matrix interchanging the axes. The inverse of the first times
+the second has trace $2+a_0b_0$. A projective involution
+requires zero trace, but $-2$ is a square at both primes.
+
+Finally suppose $k=3$, $p=13$. A last cost-one change is
+available. Its ordinary projection has norm at most two
+and a representative on at most two indices by
+Lemmas~\ref{lem:imp}, \ref{lem:small} and their proofs
+(or directly in dimension one).
+If neither of the two ends of the cost-three pair is
+projectively unipotent of order thirteen, their primary
+spectra are scalar and the two primary projections together
+use at most five indices by Lemma~\ref{lem:one}, impossible.
+For a nontrivial projective element of order prime to
+thirteen the absolute trace on our representation is at
+most one, also for all conjugates, verified on the two
+degrees by \texttt{screen.g}. Neither end can be projectively
+trivial by irreducibility.
+
+If there is just one unipotent end, its ordinary projection
+is a single signed multiple of the indicated six or seven
+unit entries, all with the same sign and with coefficient
+of magnitude at most one. The other end contributes at
+most one index and norm one, so the total has a
+representative on at most ten indices of norm at most ten.
+It must equal $D$, as at a zero index the constant difference
+is integral and a nonzero such difference gives norm at
+least thirteen by summing coefficients. But one sign has
+mass at most three, impossible.
+
+For two unipotent ends write them as scalar multiples of
+images of the order-thirteen lifts. Their ratio of scalar
+factors is $\pm i$ for $a=6$ and $-1$ for $a=7$.
+Indeed the product in the cover giving $C$ has order four
+and square $-I$. The center acts by $-1$ in degree six and
+trivially in degree seven, as is also read off the character
+table. The fixed space is nonzero, and in degree seven
+the matrix of the cover has determinant one whereas
+$\det C=-1$. In either case the two $p$-parts of the scalar
+factors agree. If the classes agree, the primary difference
+vanishes, leaving only the cost-one term, impossible.
+
+In degree six, one of the two scalar factors has order
+divisible by four. Its ordinary projection on the unipotent
+list vanishes. The previous one-sign argument again applies.
+In degree seven and for opposite classes the ordinary
+projection, up to a common scalar projection and shift,
+comes from the \emph{sum} of the two lists. This is the
+complete grid plus a single central entry. The complete
+grid has zero trace, so the pair here costs at most one
+in coefficient norm, a contradiction even with the extra
+cost-one term. This finishes the primitive analysis.
+
+\section{The equality case and the midpoint condition}
+
+Outside the quadratic case just obtained, all active pairs
+have ordinary projection of norm at most $2k$ in the chosen
+representatives. By Lemma~\ref{lem:wide}, $s(D)=4$ and
+equality holds in every norm bound. The total representative
+equals $D$ since zero is its unique minimizing shift.
+There is no cancellation of projected coefficients anywhere.
+By Lemmas~\ref{lem:imp} and \ref{lem:small}, the four
+contributions each have cost one. They are precisely of
+the following two forms, writing the actual spectra.
+\begin{enumerate}
+\item A line $[x]-[y]$, with $x,y$ signed $p$-th roots
+and interior eigenvalue $y/x$.
+\item A double cover
+$\pm([x]+[y]-[z]-[-z])$ with $x,y$ signed $p$-th roots,
+$z^2=xy$ and interior eigenvalue $-1$.
+\end{enumerate}
+Each projects to a pair of unit signed terms on the grid,
+using the two displayed $x,y$ and ignoring $z,-z$. The
+eight terms are exactly the given copies in $R,S$.
+We show that absence of equal pair sums forces two
+disjoint midpoint triples.
+
+Call a projected pair pure if both terms belong to the
+same side, and mixed otherwise. There are $l$ pure pairs
+of each sign with $l=0,1,2$. Consider now actual coefficients
+on the disjoint translated grid $-\mu_p$, which must cancel
+exactly. A displayed $x$ or $y$ on this grid gives a
+\emph{singleton}, with sign negative for a copy in $R$
+and positive for a copy in $S$. Thus two singletons can
+never cancel, because $R,S$ are disjoint.
+
+A pure pair on a line contributes one singleton. A pure
+double cover gives one entry on $-\mu_p$ at its midpoint
+from $z,-z$, called a center. There are two possibilities.
+\begin{itemize}
+\item A pure double cover with both $x,y$ on $\mu_p$
+contributes only its center there, negative for an $R$ pair
+and positive for an $S$ pair. Let $g$ count these covers.
+\item With both $x,y$ on $-\mu_p$ it contributes two singletons
+and one center of the opposite sign to them. Let $b$ count
+these covers.
+\end{itemize}
+Let $f$ count the pure lines, so $g+b+f=2l$. Let $w$ be
+the number of singletons from mixed pairs. A mixed line
+gives zero or two. A mixed double cover gives one, and
+its $z,-z$ are in $\pm i\mu_p$, so such covers must occur
+in even number by cancellation there. Thus $w$ is even.
+
+Pair up opposite actual terms at each position of $-\mu_p$.
+A match of a center of the first kind to a singleton gives
+a midpoint triple. Distinct such matches use disjoint copies,
+since the first kind contributes no singleton. There are
+at least
+\[
+                 \max(g-b,\ b+f+w)
+\]
+such matches. Indeed two centers of the first kind could
+cancel only by equal pair sums across the two sides, excluded.
+At most $b$ of them can therefore avoid a singleton. Also,
+of the $2b+f+w$ singletons at most $b$ can go to centers
+of the second kind.
+
+For $l=2$ this maximum is at least two, since $b+f\le1$
+would give $g-b\ge2$. For $l=1$ it suffices that $w>0$.
+If $w=0$, all mixed pairs are lines between actual $p$-th
+roots. Their nontrivial ratios in $\mu_p$ must pair among
+themselves, as every pure pair gives an interior eigenvalue
+in $-\mu_p$. This gives equal pair sums. The same argument
+applies for $l=0$, where $w=0$ is forced by absence of
+centers. This completes the proof of Theorem~\ref{th:main}.
+
+\section{Numerical consequences}
+
+Here are rank-four counts up to affine equivalence.
+The pair and midpoint columns are disjoint, assigning priority
+to equal pair sums. The third column of counts at $h=2$
+gives failure of both tests. The last column is at $h=3$.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$p$ & Total & Pair & Midpoint only & Neither, $h=2$ & $h=3$\\
+\midrule
+13 &199&177&5&8&9\\
+17 &996&771&72&80&73\\
+19 &1908&1376&170&198&164\\
+23 &5720&3608&591&912&609\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}[Proof of Corollary~\ref{cor:thirteen} and verification of the counts]
+The file \texttt{check\_four.py} enumerates all possible
+$S$ by normalizing two points to $0,1$ and keeping the
+lexicographically least normalized representative. For $R$
+list all multisets on the complement, with final entry
+specified by the sum condition, and retain the least
+under the affine stabilizer of $S$. Test $h$ at each
+$s\in S$ in each order, taking just maxima. The midpoint
+test marks each triple by a mask on eight copies and
+checks disjointness of two masks. This gives the rank-four
+table.
+
+For $p=13$ and $h\le2$ at most seven positions are negative
+by the five-position check in Lemma~\ref{lem:wide}. We
+obtain these counts of types with the stated minimum or
+lower bound by Theorem~\ref{th:main}.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$h$ & Rank & $\delta=2$ & $\delta=4$ & $\delta\ge6$\\
+\midrule
+1&2&6&0&0\\
+1&3&0&4&0\\
+2&3&0&28&0\\
+2&4&0&182&8\\
+2&5&0&0&204\\
+2&6&0&1&39\\
+\bottomrule
+\end{tabular}
+\end{center}
+To certify all last-column minima, form a set $U$ of $547$
+jump vectors from equal-sum pairs, allowing repetition
+and zero. Form $V$ from $U-U$, adding all signed affine
+transforms of the rank-three lists, rank-four successes
+and the quadratic list modulo thirteen. It has $75\,323$
+elements. Every element of $V$ has defect at most four
+by the constructions, which work also for the reversed
+lists. For every last-column $D$ the program finds $u\in U$
+with $D-u\in V$. Thus the minimum is exactly six. In
+particular for $\mathtt{3201220100020}$ use the terms
+\[
+ (0,0,1,4,5,11)\longrightarrow(2,6,8,10,12,9)
+\]
+in the displayed order. The increments pair, and rank six
+with a repeated positive letter excludes the quadratic list.
+
+For each type, sum the dimensions
+\[
+      \frac{13!\,s(D)\,|\operatorname{Aff}(D)|}
+                 {13\prod_i(1+D_i)!},
+\]
+where the affine orbit counts distinct jump vectors.
+Indeed permutations of the multiplicity word give the
+multinomial factor, and simultaneous translation acts
+freely on the ordered words. The resulting total at
+$h\le2$ is $4\,699\,238\,544\,000$, agreeing with
+\cite{Thirteen}. The $31$ types left one step short
+in that paper at $h=2$ all have rank five or six, and
+none is the quadratic list, by inspection of their words
+and their affine orbits. Thus exactly $251-31=220$ in
+the last row of Corollary~\ref{cor:thirteen} are covered
+by those proofs.
+\end{proof}
+
+The classification concerns the finite local system criterion
+alone. For the thirty-one remaining degree-thirteen types it
+rules out reaching the predicted step by that criterion, while
+leaving open geometric support through other constructions.
+The arithmetic and character checks are separate from the
+geometric inputs and do not constitute formal verification.
+
+\begingroup\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{Four} J. Avila, G. Ortiz and S. Troncoso,
+\emph{Invariant smooth quartic surfaces by all finite primitive
+groups of $\PGL_4(\C)$}, \arx{2211.13273}.
+\bibitem{CT} T. Breuer, \emph{The GAP Character Table Library},
+version 1.3.9 (2024), used with GAP 4.14.0.
+\href{https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/}{CTblLib}.
+\bibitem{Atlas} J. H. Conway, R. T. Curtis, S. P. Norton,
+R. A. Parker and R. A. Wilson, \emph{Atlas of finite groups},
+Oxford University Press (1985).
+\bibitem{Gro} A. Grothendieck, \emph{Hodge's general conjecture
+is false for trivial reasons}, Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{GT} R. M. Guralnick and P. H. Tiep,
+\emph{Symmetric powers and a problem of Koll\'ar and Larsen},
+\arx{0810.0853}.
+\bibitem{Age} R. M. Guralnick and P. H. Tiep,
+\emph{A problem of Koll\'ar and Larsen on finite linear groups
+and crepant resolutions}, \arx{1009.2535}.
+\bibitem{Katz} N. M. Katz, \emph{Another look at the Dwork family},
+in Algebra, Arithmetic, and Geometry, vol. II, Progr. Math. 270
+(2009), 89--126.
+\bibitem{Y} Y. Yoshida, \emph{Projective plane curves whose
+automorphism groups are simple and primitive}, \arx{2008.13427}.
+\bibitem{FS} \emph{Geometric coniveau on Dwork hypersurfaces
+via finite local systems}, companion research note,
+\texttt{papers/ghc-dwork-support}.
+\bibitem{QR} \emph{Geometric coniveau for quadratic residues
+in Dwork pencils}, companion research note,
+\texttt{papers/ghc-quadratic-residue-support}.
+\bibitem{Typical} \emph{Support on a typical Dwork summand
+and the cost of finite monodromy}, companion research note,
+\texttt{papers/ghc-typical-dwork-support}.
+\bibitem{Triple} \emph{Rank-three Dwork summands and empty
+four-simplices}, companion research note,
+\texttt{papers/ghc-dwork-rank-three}.
+\bibitem{Thirteen} \emph{Surface supports on the degree-thirteen
+Dwork pencil}, companion research note,
+\texttt{papers/ghc-dwork-thirteen}.
+\bibitem{Two} \emph{Defect two in Dwork support criteria},
+companion research note, \texttt{papers/ghc-defect-two}.
+\bibitem{Split} \emph{A splitting obstruction for Dwork supports
+with rational auxiliary letters}, companion research note,
+\texttt{papers/ghc-dwork-jump-splitting}.
+\bibitem{Z} D. Zheng, \emph{On the Kimura--O'Sullivan, Hodge and
+Voisin conjectures for Dwork hypersurfaces}, preprint.
+\href{https://hexagonmath.org/abs/2612.04681v1}{Hexagon 2612.04681v1}.
+\end{thebibliography}
+\endgroup
+\end{document}
