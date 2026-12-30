@@ -1,0 +1,8 @@
+p=19, t=2, sign=-1
+000015 T 15/19,0 det -1,0 boundary -106,0 torsion orders [2] norm squarefree True
+000114 T -9/19,13/19 det 0,-1 boundary -88,31 torsion orders [] norm squarefree True
+000123 T -6/19,-4/19 det 5/19,16/19 boundary -73,-112 torsion orders [] norm squarefree True
+000255 T 4/19,-13/19 det -1,1 boundary -57,-31 torsion orders [] norm squarefree True
+000345 T -10/19,4/19 det 21/19,-16/19 boundary -185,112 torsion orders [] norm squarefree True
+all 1296 characters recover #X = 79200 surface or cubic sectors = 1670
+invariant block: tr, tr2, det, a, b = 64/361 174146/130321 1 -297/361 -12550/6859
