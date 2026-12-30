@@ -35,9 +35,11 @@ A close precedent is [Yates, *Rigidity and easy-axis selection in a frustrated s
 
 The coordinate order is $x,y,z,t$. Put
 \[
- H=2^{96},\qquad \lambda=2^{-1024},\qquad
- a=(0,1,-1,-1,1,0),\quad c=(-2,1/2,1/2,1/2,1/2,-2),\quad q_z=a_z\mathbf i+c_z\mathbf j
- \quad (0\le z\le5).
+ \begin{gathered}
+ H=2^{96},\quad \lambda=2^{-1024},\quad
+ q_z=a_z\mathbf i+c_z\mathbf j\quad (0\le z\le5),\\
+ a=(0,1,-1,-1,1,0),\qquad c=(-2,1/2,1/2,1/2,1/2,-2).
+ \end{gathered}
 \]
 Extend $q$ by reflection at 0 and 5. It has period 5, is even about zero and is symmetric across the bond between 2 and 3. On the face $t=0$ put identity on the $z$ links. On all positive $x,y$ links $e$ based at $(x,y,z,0)$ put
 \[
@@ -333,7 +335,7 @@ Together with (36), this shows that two prescribed bottom readings $s_e d_e\lang
 
 ## 7. Homogeneous cubes and distant local covariances
 
-Take $N$ also at least $8(n+1)$ and place $B_n$ with its bottom face on the bottom of the slab and no spatial wrapping. Use the coordinates $0,\ldots,n$ in each direction. For a positive $x$ edge $e$ in the bottom central patch, both its endpoints having $x,y,z\in[n/4,3n/4]$, put
+Take $N$ also at least $8(n+1)$, choose the middle depth $m=N$ and place $B_n$ with its bottom face on the bottom of the slab and no spatial wrapping. Use the coordinates $0,\ldots,n$ in each direction. For a positive $x$ edge $e$ in the bottom central patch, both its endpoints having $x,y,z\in[n/4,3n/4]$, put
 \[
  f_e=s_e d_e\langle\mathbf k,P_{e,p}\rangle ,
 \]
@@ -380,8 +382,8 @@ It follows that
 \]
 Here $m!\ge(m/e)^m$ and $e<3$. For fixed $b$ and all sufficiently large $n$, the last term is less than $(2048\,b n^3)^{-1}$. Thus $\gamma\le108\log(2048\,b n^3)/m$ for these data. The estimate does not require any gap hypothesis on periodic volumes.
 
-There are also two Gibbs measures on the half-space with the **same** fixed bottom face (21). To see this take the slabs of §6 with $N$ tending to infinity, and condition respectively on a positive or a negative sign of the far average $G$ of §7. Each event has probability $1/2$ by the involution and absolute continuity. Every fixed bottom reading has signed conditional expectation greater than $1/4$ by the good-pair estimate, since the two links forming $G$ can be taken on the same tile, and both have its sign when good. Lift periodically in the spatial directions and take weak subsequential limits on the countable product of compact link spaces. In any fixed finite set the conditioning is eventually exterior and the homogeneous conditional kernels stabilize. On continuous cylinder functions they are continuous by compactness and strictly positive normalization. Their integral identities pass to the limit and determine the Gibbs equations by uniqueness of measures. The separated first-layer means persist. This is surface order with frozen links at $t=0$. No multiple full-space vacuum states are asserted.
+There are also two Gibbs measures on the half-space with the **same** fixed bottom face (21). To see this take the slabs of §6 with $m=N$ tending to infinity, and condition respectively on a positive or a negative sign of the far average $G$ of §7. Each event has probability $1/2$ by the involution and absolute continuity. Every fixed bottom reading has signed conditional expectation greater than $1/4$ by the good-pair estimate, since the two links forming $G$ can be taken on the same tile, and both have its sign when good. Lift periodically in the spatial directions and take weak subsequential limits on the countable product of compact link spaces. In any fixed finite set the conditioning is eventually exterior and the homogeneous conditional kernels stabilize. On continuous cylinder functions they are continuous by compactness and strictly positive normalization. Their integral identities pass to the limit and determine the Gibbs equations by uniqueness of measures. The separated first-layer means persist. This is surface order with frozen links at $t=0$. No multiple full-space vacuum states are asserted.
 
 ## 9. Verification boundary
 
-The construction needs only the stated four-dimensional Haar integrals and the explicit fixed face. The constants were chosen to permit direct rational checks. The depth and threshold are not practical simulation sizes. The proof uses the full size analytically. The [companion checker](verify_homogeneous.py) tests the reflection signs, sharing factors, negative controls, contour and energy margins, and the closed statement specifies ordinary cube integrals. The [numerical Hessian tests](diagnose_response.py) are diagnostics, without use as a premise of the argument. The [conditional replica calculation](fixed-wall-replicas.md) takes the third tangential axis as Euclidean time and applies (36) to fixed spatial walls.
+The construction needs only the stated four-dimensional Haar integrals and the explicit fixed face. The constants were chosen to permit direct rational checks. The depth and threshold are not practical simulation sizes. The proof uses the full size analytically. The [companion checker](verify_homogeneous.py) tests the reflection signs, sharing factors, negative controls, contour and energy margins, and the closed statement specifies ordinary cube integrals. The [numerical Hessian tests](diagnose_response.py) are diagnostics, without use as a premise of the argument. The [conditional replica calculation](fixed-wall-replicas.md) takes the third tangential axis as Euclidean time and applies (36) to fixed spatial walls. The [elementary plaquette extension](plaquette-traces.md) shows that ordinary gauge-invariant action densities already violate uniform exponential decay.

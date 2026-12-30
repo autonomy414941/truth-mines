@@ -208,13 +208,13 @@ The first inequality is (15) and the choice of the unbiased sign. Sending $k$ to
 
 Consider the $4L$ torus. Use the projected $h_*$ of §4 or, for the ordinary law, choose $h_*$ with $\mathbb E f_0=0$ by (16). For the projected law use the genuine positive joint measure of the eight twisted integrals, normalized by their sum. The twists can be placed at the far edge of either half when testing the other half, by a center change of variables on a whole collection of time slices. In particular every purely spatial plaquette trace is unchanged by moving the time seam.
 
-For an event $\mathcal E$ involving spatial plaquette traces in one $2L$ half and its boundary cuts, let $T_\mathcal E$ be the kernel of that half with the event inserted. Then $0\le T_\mathcal E\le T$, and Cauchy–Schwarz and (17) give
+For an event $\mathcal E$ involving spatial plaquette traces in one $2L$ half and its boundary cuts, let $T_{\mathcal E}$ be the kernel of that half with the event inserted. Then $0\le T_{\mathcal E}\le T$, and Cauchy–Schwarz and (17) give
 \[
- \Pr_0(\mathcal E)=\frac{\langle T_\mathcal E,PT\rangle_{HS}}{\|PT\|_{HS}^2}
+ \Pr_0(\mathcal E)=\frac{\langle T_{\mathcal E},PT\rangle_{HS}}{\|PT\|_{HS}^2}
  \ \le\ \sqrt{8\Pr(\mathcal E)} .
  \tag{18}
 \]
-Indeed $\|T_\mathcal E\|_{HS}^2\le\langle T_\mathcal E,T\rangle_{HS}$. The argument for the second half uses transposition of the other kernel. This estimate concerns a single half and does not assert a bounded full-volume likelihood ratio for twisted and untwisted laws.
+Indeed $\|T_{\mathcal E}\|_{HS}^2\le\langle T_{\mathcal E},T\rangle_{HS}$. The argument for the second half uses transposition of the other kernel. This estimate concerns a single half and does not assert a bounded full-volume likelihood ratio for twisted and untwisted laws.
 
 Let $S_v=s(A_0)$ at each tile and $\overline S=M^{-1}\sum_v S_v$. In the ordinary law
 \[

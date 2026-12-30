@@ -32,7 +32,7 @@ The cubic bound alone holds already for $b\ge 2^{80}$ and $n\ge 2^{26}$. The con
 \]
 Thus one may fix the coupling pattern and the reference boundary **before** summing influences. All strengths can even be strictly positive. The distance between a source and a target may be macroscopic.
 
-These conclusions concern the robust finite-block criterion with arbitrary plaquette interpolation. They leave the homogeneous-boundary criterion at $J_p=b$ and the ordinary periodic seed undecided. In particular no lower bound on the unmodified periodic replica excess follows. The proof also yields coexistence for a periodic diluted Wilson action and a version with only order $n^2$ exceptional plaquettes, given below.
+These conclusions concern the robust finite-block criterion with arbitrary plaquette interpolation. They leave the normalized full-space block test at $J_p=b$ and the ordinary periodic seed undecided. In particular no lower bound on the unmodified periodic replica excess follows. The proof also yields coexistence for a periodic diluted Wilson action and a version with only order $n^2$ exceptional plaquettes, given below.
 
 ## 1. A cylinder and its uniform estimates
 

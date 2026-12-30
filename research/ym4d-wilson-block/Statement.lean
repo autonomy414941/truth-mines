@@ -14,7 +14,8 @@ site-block density omits faces that are constant under resampling. The homogeneo
 fixed-boundary density retains every positive face contained in the closed cube.
 
 The first three claims concern variable plaquette strengths. The last one
-concerns homogeneous cubes and tori with prescribed links. None of the claims
+concerns homogeneous cubes and tori with prescribed links, including the
+gauge-invariant covariance of two actual elementary Wilson plaquettes. None of the claims
 asserts a lower bound on the unmodified periodic replica excess.
 -/
 
@@ -293,6 +294,29 @@ def Cube.obstruction (P : Cube.Pinned) : Prop :=
       1 / (1024 * b * (n : ℝ)^3) <
         |Cube.cov b δ (Cube.staple e p h) (Cube.staple u q k)|
 
+/-- Keep every bottom link of the pin except the prescribed test link.
+The value substituted there is still an element of SU(2). -/
+def Cube.matchesExcept (P : Cube.Pinned) (e : Edge n) (η : Field n) : Prop :=
+  ∀ u ∈ Cube.bottom n, u ≠ e →
+    η u = P (Cube.index ((u.1 0).val - 1)) (Cube.index ((u.1 1).val - 1))
+      (Cube.index ((u.1 2).val - 1)) u.2
+
+/-- The actual elementary plaquette traces violate uniform exponential
+decay. The same bottom face works in the finite-change and covariance tests. -/
+def Cube.plaquetteObstruction (P : Cube.Pinned) : Prop :=
+  ∀ b : ℝ, 2^32768 ≤ b → ∀ n : ℕ, 16 ≤ n →
+    ∀ e : Edge n, Cube.middle e →
+    ∃ (u : Edge n) (p q : Face n) (η ξ δ : Field n),
+      u ∈ Cube.boundary n ∧ u ∉ Cube.bottom n ∧ Cube.apart e u ∧
+      p ∈ Cube.faces n ∧ e ∈ plaquetteEdgeSet p ∧ p.1.2.2 = 3 ∧
+      q ∈ Cube.faces n ∧ u ∈ plaquetteEdgeSet q ∧
+      Cube.matchesExcept P e η ∧ Cube.matchesExcept P e ξ ∧ Cube.matchesExcept P e δ ∧
+      η e = ξ e ∧ ξ e = δ e ∧
+      Real.exp (-2*b) / 2^24 <
+        |Cube.mean b η (reading p) - Cube.mean b ξ (reading p)| ∧
+      Real.exp (-4*b) / (2^44 * (n : ℝ)^3) <
+        |Cube.cov b δ (reading p) (reading q)|
+
 namespace Wall
 
 /-- Time is the old third tangential direction. The third spatial direction
@@ -336,9 +360,9 @@ def obstruction (P : Cube.Pinned) : Prop :=
 
 end Wall
 
-/-- One periodic assignment witnesses both the homogeneous cube covariance
-obstruction and the three fixed-wall replica comparisons. -/
+/-- One periodic assignment witnesses the staple and plaquette tests
+on homogeneous cubes, and the three fixed-wall replica comparisons. -/
 def Claim.homogeneousBoundaryObstruction : Prop :=
-  ∃ P : Cube.Pinned, Cube.obstruction P ∧ Wall.obstruction P
+  ∃ P : Cube.Pinned, Cube.obstruction P ∧ Cube.plaquetteObstruction P ∧ Wall.obstruction P
 
 end TruthMines.Results.YangMills4DBlockInfluence
