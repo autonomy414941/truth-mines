@@ -9,7 +9,7 @@ public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.NumberTheory.Harmonic.Bounds
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
+public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 
 /-!
 # Complex Second-Order Euler–Maclaurin Representation and Vertical Bounds for $\zeta(s)$
@@ -36,25 +36,25 @@ noncomputable section
 
 /-! ## 1. Local bounds on the pole-cleared numerator -/
 
-/-- On any closed ball `‖z‖ ≤ R` around `0` (`s = 1 + z`), `zetaMulSubOne (1 + z)` is uniformly
+/-- On any closed ball `‖z‖ ≤ R` around `0` (`s = 1 + z`), `riemannZeta₁ (1 + z)` is uniformly
 bounded and Lipschitz at `z = 0`. -/
-theorem exists_zetaMulSubOne_ball_bounds (R : ℝ) (hR : 0 < R) :
+theorem exists_riemannZeta₁_ball_bounds (R : ℝ) (hR : 0 < R) :
     ∃ M L : ℝ, 1 ≤ M ∧ 0 < L ∧
       ∀ z : ℂ, ‖z‖ ≤ R →
-        ‖zetaMulSubOne (1 + z)‖ ≤ M ∧ ‖zetaMulSubOne (1 + z) - 1‖ ≤ L * ‖z‖ := by
+        ‖riemannZeta₁ (1 + z)‖ ≤ M ∧ ‖riemannZeta₁ (1 + z) - 1‖ ≤ L * ‖z‖ := by
   let B : Set ℂ := Metric.closedBall (1 : ℂ) R
   have hB_comp : IsCompact B := isCompact_closedBall (1 : ℂ) R
   have hB_conv : Convex ℝ B := convex_closedBall (1 : ℂ) R
   have hB_nonempty : B.Nonempty := ⟨1, Metric.mem_closedBall_self hR.le⟩
   obtain ⟨w₀, _, hw₀⟩ := hB_comp.exists_isMaxOn hB_nonempty
-    (continuous_norm.comp continuous_zetaMulSubOne).continuousOn
-  have h_an : AnalyticOnNhd ℂ zetaMulSubOne Set.univ :=
-    analyticOnNhd_univ_iff_differentiable.mpr differentiable_zetaMulSubOne
-  have hderiv_cont : Continuous (deriv zetaMulSubOne) :=
+    (continuous_norm.comp differentiable_riemannZeta₁.continuous).continuousOn
+  have h_an : AnalyticOnNhd ℂ riemannZeta₁ Set.univ :=
+    analyticOnNhd_univ_iff_differentiable.mpr differentiable_riemannZeta₁
+  have hderiv_cont : Continuous (deriv riemannZeta₁) :=
     continuousOn_univ.mp h_an.deriv.continuousOn
   obtain ⟨w₁, _, hw₁⟩ := hB_comp.exists_isMaxOn hB_nonempty
     (continuous_norm.comp hderiv_cont).continuousOn
-  refine ⟨max 1 ‖zetaMulSubOne w₀‖, max 1 ‖deriv zetaMulSubOne w₁‖,
+  refine ⟨max 1 ‖riemannZeta₁ w₀‖, max 1 ‖deriv riemannZeta₁ w₁‖,
     le_max_left _ _, lt_of_lt_of_le zero_lt_one (le_max_left _ _), ?_⟩
   intro z hz
   have hmem : 1 + z ∈ B := by
@@ -63,10 +63,10 @@ theorem exists_zetaMulSubOne_ball_bounds (R : ℝ) (hR : 0 < R) :
   have hmem1 : (1 : ℂ) ∈ B := Metric.mem_closedBall_self hR.le
   refine ⟨le_trans (hw₀ hmem) (le_max_right _ _), ?_⟩
   have hmvt := hB_conv.norm_image_sub_le_of_norm_deriv_le
-    (fun w _ => differentiable_zetaMulSubOne w)
-    (fun w hw => le_trans (hw₁ hw) (le_max_right 1 ‖deriv zetaMulSubOne w₁‖))
+    (fun w _ => differentiable_riemannZeta₁ w)
+    (fun w hw => le_trans (hw₁ hw) (le_max_right 1 ‖deriv riemannZeta₁ w₁‖))
     hmem1 hmem
-  simpa [zetaMulSubOne_one] using hmvt
+  simpa [riemannZeta₁_one] using hmvt
 
 /-! ## 2. Complex Second-Order Trapezoid Euler–Maclaurin Representation of $\zeta(s)$ -/
 
@@ -327,7 +327,7 @@ lemma differentiableOn_tsum_trapezoidTerm :
     exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
   exact (hdiffU.differentiableAt (hU_open.mem_nhds hσ_lt)).differentiableWithinAt
 
-/-! ## 3. Global Trapezoid Identity on `{-1 < s.re}`, Cutoff Formula, and Value at `s = 1` -/
+/-! ## 3. Global Trapezoid Identity on `{-1 < s.re}`, and Cutoff Formula -/
 
 /-- Partial-sum telescoping of `trapezoidStep_eq` over `0 ≤ n < M`. -/
 private lemma trapezoid_partial_sum_eq (M : ℕ) {s : ℂ} (hs : s ≠ 1) :
@@ -347,8 +347,8 @@ private lemma trapezoid_partial_sum_eq (M : ℕ) {s : ℂ} (hs : s ≠ 1) :
     linear_combination -hstep
 
 /-- Pole-cleared second-order Euler–Maclaurin identity on `{1 < s.re}`. -/
-private lemma zetaMulSubOne_eq_trapezoid_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
-    zetaMulSubOne s =
+private lemma riemannZeta₁_eq_trapezoid_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
+    riemannZeta₁ s =
       1 + (s - 1) / 2 +
         (s * (s + 1) * (s - 1) / 2) * ∑' n : ℕ, trapezoidTerm n s := by
   have hs_ne : s ≠ 1 := by
@@ -358,7 +358,7 @@ private lemma zetaMulSubOne_eq_trapezoid_of_one_lt_re {s : ℂ} (hs : 1 < s.re) 
       riemannZeta s =
         (1 : ℂ) / (s - 1) + (1 : ℂ) / 2 +
           (s * (s + 1) / 2) * ∑' n : ℕ, trapezoidTerm n s by
-    rw [zetaMulSubOne_eq_of_ne hs_ne, hzeta]
+    rw [((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hs_ne)).mp (riemannZeta_eq_inv_sub_mul hs_ne)).symm, hzeta]
     field_simp [hsub_ne]
   have htsum_zeta : HasSum (fun n : ℕ => (1 : ℂ) / ((n : ℂ) + 1) ^ s) (riemannZeta s) := by
     have hsumm : Summable (fun n : ℕ => (1 : ℂ) / ((n : ℂ) + 1) ^ s) := by
@@ -421,8 +421,8 @@ private lemma zetaMulSubOne_eq_trapezoid_of_one_lt_re {s : ℂ} (hs : 1 < s.re) 
   simpa using hlim
 
 /-- Pole-cleared second-order Euler–Maclaurin identity on the entire half-plane `{-1 < s.re}`. -/
-theorem zetaMulSubOne_eq_trapezoid {s : ℂ} (hs : -1 < s.re) :
-    zetaMulSubOne s =
+theorem riemannZeta₁_eq_trapezoid {s : ℂ} (hs : -1 < s.re) :
+    riemannZeta₁ s =
       1 + (s - 1) / 2 +
         (s * (s + 1) * (s - 1) / 2) * ∑' n : ℕ, trapezoidTerm n s := by
   let U : Set ℂ := {w : ℂ | -1 < w.re}
@@ -442,17 +442,17 @@ theorem zetaMulSubOne_eq_trapezoid {s : ℂ} (hs : -1 < s.re) :
       linarith
   let R : ℂ → ℂ := fun w =>
     1 + (w - 1) / 2 + (w * (w + 1) * (w - 1) / 2) * ∑' n : ℕ, trapezoidTerm n w
-  have hL_an : AnalyticOnNhd ℂ zetaMulSubOne U :=
-    (differentiable_zetaMulSubOne.differentiableOn).analyticOnNhd hU_open
+  have hL_an : AnalyticOnNhd ℂ riemannZeta₁ U :=
+    (differentiable_riemannZeta₁.differentiableOn).analyticOnNhd hU_open
   have hR_diff : DifferentiableOn ℂ R U := by
     refine DifferentiableOn.add (by fun_prop) (DifferentiableOn.mul (by fun_prop) ?_)
     exact differentiableOn_tsum_trapezoidTerm
   have hR_an : AnalyticOnNhd ℂ R U := hR_diff.analyticOnNhd hU_open
   have h2_mem : (2 : ℂ) ∈ U := by change (-1 : ℝ) < (2 : ℂ).re; norm_num
-  have hev : zetaMulSubOne =ᶠ[𝓝 (2 : ℂ)] R := by
+  have hev : riemannZeta₁ =ᶠ[𝓝 (2 : ℂ)] R := by
     have hopen1 : {w : ℂ | 1 < w.re} ∈ 𝓝 (2 : ℂ) :=
       (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by norm_num)
-    exact eventuallyEq_of_mem hopen1 (fun w hw => zetaMulSubOne_eq_trapezoid_of_one_lt_re hw)
+    exact eventuallyEq_of_mem hopen1 (fun w hw => riemannZeta₁_eq_trapezoid_of_one_lt_re hw)
   exact hL_an.eqOn_of_preconnected_of_eventuallyEq hR_an hU_conv.isPreconnected h2_mem hev hs
 
 /-- Second-order Euler–Maclaurin representation of `riemannZeta s` for `-1 < s.re` and `s ≠ 1`. -/
@@ -460,7 +460,7 @@ theorem riemannZeta_eq_trapezoid_one {s : ℂ} (hs : -1 < s.re) (hne : s ≠ 1) 
     riemannZeta s =
       (1 : ℂ) / (s - 1) + (1 : ℂ) / 2 +
         (s * (s + 1) / 2) * ∑' n : ℕ, trapezoidTerm n s := by
-  rw [riemannZeta_eq_zetaMulSubOne_div hne, zetaMulSubOne_eq_trapezoid hs]
+  rw [((riemannZeta_eq_inv_sub_mul hne).trans inv_mul_eq_div), riemannZeta₁_eq_trapezoid hs]
   have hsub : s - 1 ≠ 0 := sub_ne_zero.mpr hne
   field_simp [hsub]
 
@@ -484,7 +484,7 @@ theorem riemannZeta_eq_trapezoid_cutoff (N : ℕ) (hN : 1 ≤ N) {s : ℂ}
   rw [hNcastC] at hpart
   linear_combination -hpart
 
-/-! ## 3. Quantitative Tail and Vertical Growth Bounds for $\zeta(s)$ -/
+/-! ## 4. Quantitative Tail and Vertical Growth Bounds for $\zeta(s)$ -/
 
 /-- Explicit telescoping upper bound on the cutoff-$N$ (`2 ≤ N`) Euler–Maclaurin tail on
 `{0 ≤ s.re}` (and even `{-1 < s.re}` when `s.re ≥ 0`). -/

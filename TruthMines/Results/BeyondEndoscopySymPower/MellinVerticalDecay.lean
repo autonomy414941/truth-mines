@@ -17,6 +17,7 @@ public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import TruthMines.Results.BeyondEndoscopySymPower.LaurentDichotomy
 public import TruthMines.Results.BeyondEndoscopySymPower.Statement
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 
 /-!
 # Completed Zeta Quotient $U(w)$, Entire Angle-Split Kernel $D_x(w)$, and Exponential Vertical Decay
@@ -44,9 +45,8 @@ namespace TruthMines.Results.BeyondEndoscopySymPower
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology Interval ComplexConjugate
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
-open TruthMines.Core.NumberTheory.Analytic (continuous_zetaMulSubOne norm_trapezoidTerm_le
-  poleFreeLFunction_ne_zero_of_one_le_re trapezoidTerm zetaMulSubOne zetaMulSubOne_eq_of_ne
-  zetaMulSubOne_eq_trapezoid zetaMulSubOne_one)
+open TruthMines.Core.NumberTheory.Analytic (poleFreeLFunction_modOne_eq_riemannZeta₁
+  norm_trapezoidTerm_le poleFreeLFunction_ne_zero_of_one_le_re trapezoidTerm riemannZeta₁_eq_trapezoid)
 
 noncomputable section
 
@@ -326,8 +326,8 @@ theorem exists_riemannZeta_vertical_strip_bound (a b : ℝ) (_hab : a ≤ b) :
       calc (1 : ℝ) ≤ |z.im| := hz_im
         _ = |(z - 1).im| := by simp
         _ ≤ ‖z - 1‖ := Complex.abs_im_le_norm (z - 1)
-    have htrap := zetaMulSubOne_eq_trapezoid (s := z) (by linarith)
-    rw [zetaMulSubOne_eq_of_ne hz_ne1] at htrap
+    have htrap := riemannZeta₁_eq_trapezoid (s := z) (by linarith)
+    rw [((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hz_ne1)).mp (riemannZeta_eq_inv_sub_mul hz_ne1)).symm] at htrap
     have hterm_le : ∀ n : ℕ,
         ‖trapezoidTerm n z‖ ≤ ((1 : ℝ) / 6) * (((n : ℝ) + 1) ^ (-(3 : ℝ) / 2)) := by
       intro n
@@ -477,25 +477,26 @@ theorem exists_riemannZeta_vertical_strip_bound (a b : ℝ) (_hab : a ≤ b) :
       _ ≤ C_tot * ((1 + |s.im|) ^ M_tot) :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
-/-- Classical de la Vallée Poussin polynomial vertical bound on `‖(zetaMulSubOne s)⁻¹‖` for
+/-- Classical de la Vallée Poussin polynomial vertical bound on `‖(riemannZeta₁ s)⁻¹‖` for
 `1 ≤ Re(s) ≤ 6` (using `DirichletCharacter.norm_LFunction_product_ge_one` with shift
 `ε = c₀ (1 + |Im s|)⁻ᴬ`). -/
-lemma exists_inv_zetaMulSubOne_vertical_bound :
+lemma exists_inv_riemannZeta₁_vertical_bound :
     ∃ (C M : ℝ), 0 < C ∧ 0 ≤ M ∧
       ∀ s : ℂ, (1 : ℝ) ≤ s.re → s.re ≤ 6 →
-        ‖(zetaMulSubOne s)⁻¹‖ ≤ C * ((1 + |s.im|) ^ M) := by
+        ‖(riemannZeta₁ s)⁻¹‖ ≤ C * ((1 + |s.im|) ^ M) := by
   let K_box : Set ℂ := Metric.closedBall (0 : ℂ) 10 ∩ {s : ℂ | (1 : ℝ) ≤ s.re}
   have hK_compact : IsCompact K_box :=
     (isCompact_closedBall (0 : ℂ) 10).inter_right (isClosed_le continuous_const continuous_re)
-  have hZ_ne : ∀ s ∈ K_box, zetaMulSubOne s ≠ 0 := by
+  have hZ_ne : ∀ s ∈ K_box, riemannZeta₁ s ≠ 0 := by
     intro s hs
+    rw [← poleFreeLFunction_modOne_eq_riemannZeta₁]
     exact poleFreeLFunction_ne_zero_of_one_le_re (1 : DirichletCharacter ℂ 1) hs.2
-  have hZinv_cont : ContinuousOn (fun s : ℂ => (zetaMulSubOne s)⁻¹) K_box :=
-    continuous_zetaMulSubOne.continuousOn.inv₀ hZ_ne
+  have hZinv_cont : ContinuousOn (fun s : ℂ => (riemannZeta₁ s)⁻¹) K_box :=
+    differentiable_riemannZeta₁.continuous.continuousOn.inv₀ hZ_ne
   obtain ⟨s_max, _, hs_max⟩ :=
     hK_compact.exists_isMaxOn ⟨(1 : ℂ), by simp [K_box]⟩ hZinv_cont.norm
-  let M_box : ℝ := ‖(zetaMulSubOne s_max)⁻¹‖ + 2
-  have h_ge2 : ∀ s : ℂ, 2 ≤ s.re → (1 : ℝ) / 2 ≤ ‖zetaMulSubOne s‖ := by
+  let M_box : ℝ := ‖(riemannZeta₁ s_max)⁻¹‖ + 2
+  have h_ge2 : ∀ s : ℂ, 2 ≤ s.re → (1 : ℝ) / 2 ≤ ‖riemannZeta₁ s‖ := by
     intro s hs2
     have hs1 : 1 < s.re := by linarith
     have hs_ne1 : s ≠ 1 := by intro h; rw [h] at hs1; simp at hs1
@@ -528,7 +529,7 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
       rw [norm_mul, norm_one] at this
       nlinarith [norm_nonneg (DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) s)]
     rw [DirichletCharacter.LFunction_modOne_eq] at hL
-    rw [zetaMulSubOne_eq_of_ne hs_ne1, norm_mul]
+    rw [((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hs_ne1)).mp (riemannZeta_eq_inv_sub_mul hs_ne1)).symm, norm_mul]
     have h1 : 1 ≤ ‖s - 1‖ := by
       have := Complex.re_le_norm (s - 1)
       simp only [sub_re, one_re] at this; linarith
@@ -580,7 +581,7 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
       calc ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
         _ ≤ 6 + 2 := by linarith
         _ ≤ 10 := by norm_num
-    calc ‖(zetaMulSubOne s)⁻¹‖ ≤ ‖(zetaMulSubOne s_max)⁻¹‖ := hs_max hs_mem
+    calc ‖(riemannZeta₁ s)⁻¹‖ ≤ ‖(riemannZeta₁ s_max)⁻¹‖ := hs_max hs_mem
       _ ≤ M_box * 1 := by dsimp [M_box]; linarith
       _ ≤ (max M_box (c_low⁻¹)) * ((1 + |s.im|) ^ M_exp) :=
           mul_le_mul (le_max_left _ _) hrpow_ge1 zero_le_one
@@ -589,12 +590,12 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
     by_cases hs2 : 2 ≤ s.re
     · rw [norm_inv]
       have hlo := h_ge2 s hs2
-      have hinv : (‖zetaMulSubOne s‖)⁻¹ ≤ 2 := by
+      have hinv : (‖riemannZeta₁ s‖)⁻¹ ≤ 2 := by
         rw [inv_le_comm₀ (lt_of_lt_of_le (by norm_num) hlo) (by norm_num)]; linarith
       have hM_ge2 : (2 : ℝ) ≤ max M_box (c_low⁻¹) :=
-        le_trans (by dsimp [M_box]; linarith [norm_nonneg ((zetaMulSubOne s_max)⁻¹)])
+        le_trans (by dsimp [M_box]; linarith [norm_nonneg ((riemannZeta₁ s_max)⁻¹)])
           (le_max_left _ _)
-      calc (‖zetaMulSubOne s‖)⁻¹ ≤ 2 * 1 := by linarith
+      calc (‖riemannZeta₁ s‖)⁻¹ ≤ 2 * 1 := by linarith
         _ ≤ (max M_box (c_low⁻¹)) * ((1 + |s.im|) ^ M_exp) :=
             mul_le_mul hM_ge2 hrpow_ge1 zero_le_one (by linarith)
     · push Not at hs2
@@ -862,7 +863,8 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
                     dsimp [M_exp, A]; linarith [hN_ge1]
           have htri := norm_sub_norm_le (riemannZeta s_ε) (riemannZeta s)
           linarith
-      rw [norm_inv, zetaMulSubOne_eq_of_ne hs_ne1, norm_mul]
+      rw [norm_inv, ((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hs_ne1)).mp
+            (riemannZeta_eq_inv_sub_mul hs_ne1)).symm, norm_mul]
       have hZ_lo : c_low * ((1 + |s.im|) ^ (-M_exp)) ≤ ‖s - 1‖ * ‖riemannZeta s‖ := by
         calc c_low * ((1 + |s.im|) ^ (-M_exp))
             = 1 * (c_low * ((1 + |s.im|) ^ (-M_exp))) := (one_mul _).symm
@@ -899,7 +901,7 @@ theorem exists_U_mellin_vertical_exp_decay :
   obtain ⟨C_Gden, _, M_Gden, hCGden_pos, _, hMGden_nonneg, hG_den⟩ :=
     exists_gamma_strip_exp_bounds (a := (1 / 2 : ℝ)) (b := 3) (by norm_num) (by norm_num)
   obtain ⟨C_Pinv, M_Pinv, hCPinv_pos, hMPinv_nonneg, hP_inv⟩ :=
-    exists_inv_zetaMulSubOne_vertical_bound
+    exists_inv_riemannZeta₁_vertical_bound
   let C_num : ℝ := 500 * C_Gnum * C_Znum * ((4 : ℝ) ^ (M_Gnum + M_Znum))
   let C_den_inv : ℝ := 4 * (Real.pi ^ (3 : ℝ)) * (C_Gden⁻¹) * C_Pinv *
     ((2 : ℝ) ^ (M_Gden + M_Pinv))
@@ -1032,17 +1034,17 @@ theorem exists_U_mellin_vertical_exp_decay :
           C_den_inv * ((1 + |w.im|) ^ (M_Gden + M_Pinv)) * Real.exp ((Real.pi / 2) * |w.im|) := by
       have hxi_eq :
           xiEntire z₂ =
-            (-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * zetaMulSubOne z₂ := by
+            (-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * riemannZeta₁ z₂ := by
         rw [xiEntire_eq_mul_riemannZeta_of_re_pos (by linarith) hz₂_ne1, Gammaℝ_def,
-          zetaMulSubOne_eq_of_ne hz₂_ne1]
+          ((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hz₂_ne1)).mp (riemannZeta_eq_inv_sub_mul hz₂_ne1)).symm]
         ring
       rw [hxi_eq]
-      have hmul_inv : ((-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * zetaMulSubOne z₂)⁻¹ =
-          (zetaMulSubOne z₂)⁻¹ * (Gamma (z₂ / 2))⁻¹ * ((Real.pi : ℂ) ^ (-z₂ / 2))⁻¹ * (-z₂)⁻¹ := by
+      have hmul_inv : ((-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * riemannZeta₁ z₂)⁻¹ =
+          (riemannZeta₁ z₂)⁻¹ * (Gamma (z₂ / 2))⁻¹ * ((Real.pi : ℂ) ^ (-z₂ / 2))⁻¹ * (-z₂)⁻¹ := by
         rw [mul_inv, mul_inv, mul_inv]; ring
       rw [hmul_inv, norm_mul, norm_mul, norm_mul]
       have hP_le :
-          ‖(zetaMulSubOne z₂)⁻¹‖ ≤
+          ‖(riemannZeta₁ z₂)⁻¹‖ ≤
             C_Pinv * ((2 : ℝ) ^ M_Pinv) * ((1 + |w.im|) ^ M_Pinv) := by
         have hp := hP_inv z₂ hz₂_re_lo hz₂_re_hi
         rw [hz₂_im] at hp
@@ -1092,7 +1094,7 @@ theorem exists_U_mellin_vertical_exp_decay :
             _ = |z₂.im| := hz₂_im.symm
             _ ≤ ‖z₂‖ := Complex.abs_im_le_norm z₂
         exact inv_le_one_of_one_le₀ this
-      calc ‖(zetaMulSubOne z₂)⁻¹‖ *
+      calc ‖(riemannZeta₁ z₂)⁻¹‖ *
             ‖(Gamma (z₂ / 2))⁻¹‖ * ‖((Real.pi : ℂ) ^ (-z₂ / 2))⁻¹‖ * ‖(-z₂)⁻¹‖
           ≤ (C_Pinv * ((2 : ℝ) ^ M_Pinv) * ((1 + |w.im|) ^ M_Pinv)) *
               ((C_Gden⁻¹) * ((2 : ℝ) ^ M_Gden) * ((1 + |w.im|) ^ M_Gden) *

@@ -75,6 +75,10 @@ profiles, nor the complete trace with nonzero Poisson frequencies.
   `MellinVerticalDecay.lean`, and `MellinSplitKernel.lean` establish
   the genuine Mellin contour representations, continuation, shell
   summability and bounds, not an assumed representation of the series.
+* `ZetaVerticalBounds.lean` retains the package-specific trapezoid sums at
+  the pole and the wider strip bound. The common estimates now use Mathlib's
+  `riemannZeta₁`; the conductor-one identity is the bridge to the Core
+  Dirichlet growth theorem.
 * `LaurentDichotomy.lean` proves the meromorphic Laurent-limit bridges and
   Mellin asymptotics. `ArchimedeanBounds.lean` proves the actual even
   kernel's quadratic vanishing with strictly negative second coefficient
