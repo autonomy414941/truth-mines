@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
+sha256 = "2978ca2fae50edc1f8c822817be574560e217fc29edb4614808368482488f04a"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -178,7 +178,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
@@ -202,7 +202,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass11-site-flow-ceiling-and-vertex-star-gram"
@@ -226,7 +226,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass12-joint-color-site-laplacian-and-window1b"
@@ -250,7 +250,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass13-shared-edge-cubic-and-clover-decoupling"
@@ -274,7 +274,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass14-window1b-chiral-split-and-lxix-086-audit"
@@ -298,11 +298,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
+sha256 = "2978ca2fae50edc1f8c822817be574560e217fc29edb4614808368482488f04a"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass15-reducible-closure-and-lxx-lxxii-audit"
@@ -326,11 +326,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
+sha256 = "2978ca2fae50edc1f8c822817be574560e217fc29edb4614808368482488f04a"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass16-holonomy-irreducibility-anglelaw-and-pinning"
@@ -354,11 +354,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
+sha256 = "2978ca2fae50edc1f8c822817be574560e217fc29edb4614808368482488f04a"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass17-all-amplitude-2color-and-lxxix-lxxxvi"
@@ -382,11 +382,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "829194c6234a1a1ae0210a343503e5b63cdc2988be98f490e1b38c8c5768aa29"
+sha256 = "2978ca2fae50edc1f8c822817be574560e217fc29edb4614808368482488f04a"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "fbad97a0d41b2ef915a92770d93f3de19ace52613032aef9ad64c8d9aac52cd1"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
 
 [[claims.checks]]
 name = "verify-pass18-acute-products-5plane-hinge-and-3layer-slab"
@@ -402,3 +402,32 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Sharpened AcuteProducts 5-plane hinge Theta >"]
+
+[[claims]]
+id = "su2-gear2-quarter-xciii-4face-hinge-ade-5layer-pinning-and-xcii-2color-3color"
+summary = "Certify TwoStates XCII & Quarter XCIII (s_p < 1/4, D_e < 9/10, C_p < 83/25, Window-1B M_chord < 1/sqrt(2) < 0.70711, (Ad P + (Ad P)^T)/2 >= (1/8) I_3) with two-stage zero-trigonometry PolyZ Chebyshev 2/3/4-face floors Re(P_1 P_2) > 1/8, Re(P_1 P_2 P_3) > -9/16, Re(P_1 P_2 P_3 P_4) > -31/32 > -1 vs sharp 5-face rational SU(2)(Q) central foil == -1, exact kink-optimal mu = 10/9 divergence ||delta F||_2^2 <= (17/324) E upgrading Z^4 non-Abelian hinge floors to sqrt(W(U)) > (1/14) B(U) and Theta(U) > 63/1000 > 1/16, Perron-Frobenius / Smith-Dynkin ADE classification {A_1..A_5, D_4} of pinned multi-plane subgraphs (175x 2-square 7/8, shattering A_4 tetralayer and pinning A_5 5-layer pentalayer & D_4 4-plane T-star at load 97/56 < 1.75080 vs Rayleigh-AM-GM obstructions A_6 263/146 & D_5 107/58) plus all 8-of-8 half-plane 3D-wing fans [4q]^4 at q = 2/5 (shattering RT-524's 8-fan barrier), and 1559/1000 < 39/25 153-syzygy Plucker-SOS (2-color form <= 1559/2625 * 2 E(f)) + self-contained pure-stdlib TwoStates XCII replay (14,641 d^2 W + 80^4 Fourier + 19,088 two-state Bernstein cells -> 2-color wedge > +0.37925 * 2 c_* R, Window-1B 3-color all-chirality M_chord > 0.3842 & alpha = 0 M_chord > 0.4033 > 2/5)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "README.md"
+sha256 = "2978ca2fae50edc1f8c822817be574560e217fc29edb4614808368482488f04a"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "038e24ab1112fb7ffb883f4e31b8a433c7cb5914e26fd5f6aa365f5d0137b223"
+
+[[claims.checks]]
+name = "verify-pass19-quarter-xciii-ade-5layer-and-xcii-synthesis"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass19-quarter-xciii-ade-5layer-and-xcii-synthesis"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 19] Quarter XCIII below-1/sqrt(2)", "Re(P1..P4)>-31/32 vs sharp 5-face SU(2)(Q) == -1", "Theta>0.0630>1/16", "Perron-Frobenius ADE ('A4', 'A5', 'D4')", "8-of-8 half-plane fans (M4=14977143/1953125000)", "1559/1000<39/25 Plucker SOS (form<=1559/2625*2E(f))", "alpha=0 M_chord>0.4033>2/5"]
+
+[[claims.checks]]
+name = "reject-overreached-quarter-theta-floor"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass19-quarter-xciii-ade-5layer-and-xcii-synthesis", "--quarter-theta-override", "0.0650"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Sharpened Quarter XCIII hinge Theta >"]
+

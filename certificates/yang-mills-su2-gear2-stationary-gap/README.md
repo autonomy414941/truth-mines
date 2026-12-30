@@ -317,3 +317,34 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
       `I_{2-slab}` (`63/250`)** and **3-Layer Thick 2D-Plane Slab `I_{3-slab}` + 4D Bent L-Triad `I_{L-triad}`
       (`q_1 = 7/5, 1/25` per leg)** against sharp `N = 4` Tetralayer (`759/500 < 8/5 < 195/112`) and
       free-vertical-bridge (`249/200` leg budget) obstructions.
+16. **`su2-gear2-quarter-xciii-4face-hinge-ade-5layer-pinning-and-xcii-2color-3color`**:
+    - Certifies `TwoStates XCII` (`C_p < 18/5 = 3.60, D_e < 24/25 = 0.96 < 1, H_x < 1.475946, H_C < 2.004448`) and
+      `Quarter XCIII` (`s_p < 1/4 = 0.25, C_p < 83/25 = 3.32, D_e < 9/10 = 0.90`), collapsing Window `1B` strictly
+      below chord `1/sqrt(2)` (`M_chord(U) < 1/sqrt(2) < 0.70711`, `M_sin(U) < sqrt(7)/4 < 0.66144`), raising
+      single-plaquette adjoint accretivity `3.397x` to `(Ad P_p + (Ad P_p)^T)/2 >= (1/8) I_3 > 0`, and proving
+      via two-stage zero-trigonometry `PolyZ` composition (`|P Q|^2 == |P|^2 |Q|^2` + Cauchy-Schwarz SOS) across
+      **any** `2, 3, or 4` oriented transported squares that `Re(P_1 P_2) > 1/8 = T_2(3/4)`,
+      `Re(P_1 P_2 P_3) > -9/16 = T_3(3/4)`, and **`Re(P_1 P_2 P_3 P_4) > -31/32 = T_4(3/4) > -1`** (no 4-face circuit
+      can reach `-I_2 in SU(2)`, sharp against an explicit 5-face rational `SU(2)(Q)` foil `Q_1..Q_4 = (4 + 3 i)/5`,
+      `Q_5 = (527 + 336 i)/625` with `s_r <= 1/5 < 1/4` and `Q_1 Q_2 Q_3 Q_4 Q_5 == -1`).
+    - Proves at the exact kink multiplier `mu = 10/9` on `{0 <= t_j <= 1/4, sum t_j <= 9/20}` that
+      `||delta F||_2^2 <= (17/324) E < 0.05247 E` (`1 - div = 307/324 > 0.94753`, `-68.1%` below `SignHinge LXXXII`),
+      upgrading global `Z^4` non-Abelian hinge floors to **`sqrt(W(U)) > (1/14) B(U)` (`+40.3%`)** and
+      **`Theta(U) > 63/1000 = 0.0630 > 1/16` (`+40.6%` vs `LXXXII`, `3.15x` `LXXVII`)**; brackets the critical
+      `XCIII` 4-leg PSD transverse load inside `(4377/2500, 87541/50000) = (1.75080, 1.75082)` to establish the
+      **exact Perron-Frobenius / Smith-Dynkin ADE classification `{A_1, A_2, A_3, A_4, A_5, D_4}`** of pinned
+      multi-plane subgraphs `G_perp x Z^2` (`175x` 2-square coercivity `7/8`, shattering `[PASS 18]`'s `A_4`
+      tetralayer barrier and pinning the `A_5` 5-layer pentalayer & `D_4` 4-plane T-star at load `97/56 < 1.75080`,
+      vs integer Rayleigh-AM-GM obstructions `A_6: 263/146 > 1.8013`, `D_5: 107/58 > 1.8448`, `K_{1,4}: 2`, `C_4: 2`),
+      and shatters `Foil 102` `RT-524`'s 8-fan barrier (`s_crit in (0.2707, 0.2708)`) by pinning **all 8 of the 8
+      normal half-plane 3D-wing fans `[4q]^4`** at `q = 2/5` (`eps_leg = 37/500, M_4 = 14977143/1953125000 > 0`).
+    - Certifies via 16-block rational `LDL^T` (`136` pivots) with denominator-`100` integer multipliers on all `153`
+      Walsh-even Plucker syzygies that **`2 Z(c_1, c_2)/u_x^4 <= 1559/1000 = 1.5590 < 39/25`** (3-color
+      `<= 1559/750 < 52/25`), tightening all-amplitude sitewise 2-color form bounds to **`<= (1559/2625)(2 E(f)) < 0.59391(2 E(f))`**
+      (vertices) and `<= (185521/300000)(2 E(f))` (4-cubes) with `5/3`-FK remainder `(941/750) sum H_x |f_x|^2`;
+      replays `TwoStates XCII` in 100% pure-stdlib integer/Fraction arithmetic (`14,641` degree-10 tensor Bernstein
+      `l d^2 W <= 34/15` checks, `n = 80` grid `||(0.30 + P - W)_+||_2 < 0.023356`, and `8,952 + 10,136` degree-`(8,10,2)`
+      two-state radial Bernstein cells certifying `E(sqrt(u))/(c_* R) > 1.12857` on vertices and `> 1.10364` on 4-cubes)
+      to **more than double** `[PASS 17]`'s all-amplitude 2-color leading-wedge margin to **`> (1517/4000)(2 c_* R) = +0.37925(2 c_* R)`**,
+      and extends **Window-`1B` 3-color leading-wedge positivity** to **`m_sin = 0.3770` (`M_chord > 0.3841`)** across
+      all chiralities and **past `M_chord = 2/5` to `m_sin = 0.3950` (`M_chord > 0.4032 > 2/5`)** for balanced chirality `alpha = 0`.
