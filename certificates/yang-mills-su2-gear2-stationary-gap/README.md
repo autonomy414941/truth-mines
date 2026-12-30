@@ -75,3 +75,21 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      across all of `Z^4` that `Square-Root Test XLIX` Eq. (7)-(8) satisfies `(-B_drop) / slack >= 5`
      (`5.3855`, ruling out form-slack absorption without `R` or the completed kinetic square) while
      `(-B_drop) / (R + slack) < 1/4` (`0.2206`) when `R` is retained.
+7. **`su2-gear2-localized-shared-edge-socp-and-harmonic-section-walsh-sos`**:
+   - Certifies the off-shell single-cube localized Kato `4 x 4` Gram PSD inequality
+     `K_loc(c) H(z) I_4 - M(z) P M(z)^T >= 0` (`K_loc(c) = (2/3)(1 + m_c/2 + m_c^2/8)`, `m_c = max_{p subset c} ell_p`)
+     across all `15` principal minors on `256` deterministic rational `SU(2)` 4-cube corners (restoring
+     the full `2*pi^2` small-scale scaling cost of `Square-Root Tests LI & LIII` at every global chord
+     cap `m in (0, 2]`), proves over `Z` (`PolyZ`) the closed-form optimal vector-current multiplier
+     gain `P_eff(beta_*) - P_eff(2) == (3 K - 2)^2 / ((2 K - 1)(9 K - 4)) > 0` (`beta_*(K) = K / (1 - K)`),
+     and certifies an infinite-`Z^4` zero-float `9`-site diamond SOCP dual refutation witness (`8` active
+     SOCP quadratic-over-linear sites, `16 * surplus_loc > 16 * surplus_glob >= 17/20 > 0`) against the
+     un-cutoff rational profile `ell_p = (639/2000)(1 + |p|^2/8)^(-3)` (`S_def < 98/10 < 12*pi^2/11`).
+   - Proves over `Z` (`PolyZ`, `364` degree-4 monomials in `16` real variables) the exact Walsh-Wedge
+     quartic sum-of-squares identity `16(sum_{i=1}^4 |A_i|^2)^2 - 3 sum_{1<=i<j<=4} |A_i - A_j|^4 >= 0`
+     (attained at `(3, -1, -1, -1) e_1`), sharpening `Square-Root Test LV` Eq. (5) from `c_0 <= sqrt(3) m`
+     to `c_0 <= (2/sqrt(3)) m` (exact `2/3` cut), verifies on `(3, 2, 2, 2)` the exact sign-expectation
+     coupling `Y >= (1/2) c_0 N J` that retains `-(3/4) Y` in `LV` Eq. (4) as a `1 + (3/8) c_0 N s`
+     denominator, and certifies across `5` rational regimes (`x_* in {3/10, 11/35, 1/2, 17/20, 1}`,
+     `4,096` `isqrt` subintervals of `t in [0, 1]`) strict chord-cap separation where `LV` Eq. (5)-(6)
+     fails (`sup RHS_LV^2 > 1`) while Theorem 15(a)-(b) excludes (`sup RHS_Thm15^2 < 1`).

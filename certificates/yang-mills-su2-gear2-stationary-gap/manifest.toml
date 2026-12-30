@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, and Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits, and single-cube localized LI/LIII shared-edge SOCP + LIV/LV Walsh-Wedge harmonic-section upgrades)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "280031545163bcf04f6ea0d0d7cdf702d3ce3722524ca9cd9da7fda739f0397c"
+sha256 = "d2c20c9742d4cbefb19485c5781e6cbc7c918342f7b2883d5b5e8300e47a1185"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -154,7 +154,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
 
 [[claims.checks]]
 name = "verify-pass9-smooth-picone-xlix-and-window1b"
@@ -170,3 +170,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: XLIX form-slack obstruction ratio check failed"]
+
+[[claims]]
+id = "su2-gear2-localized-shared-edge-socp-and-harmonic-section-walsh-sos"
+summary = "Certify off-shell single-cube localized Kato 4x4 Gram PSD across 256 rational SU(2) corners & optimal beta_*(K) PolyZ SOS for Square-Root Tests LI/LIII, infinite-Z^4 9-site diamond SOCP dual refutation witness at m = 639/2000, exact 16-variable degree-4 Walsh-Wedge quartic PolyZ SOS (c_0 <= (2/sqrt(3))m), and retained -(3/4)Y coupling + 5-regime 4096-interval rational separation for Square-Root Tests LIV-LV."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3cc247d72a2a8893a81198a2f8b0a19a21af55a6452b529b68a9cc2858cb8d1b"
+
+[[claims.checks]]
+name = "verify-pass10-localized-socp-and-harmonic-walsh-sos"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass10-localized-socp-and-harmonic-walsh-sos"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 10] Single-cube localized Kato 4x4 PSD (256 corners)", "16-var Walsh-Wedge quartic PolyZ SOS (364 terms, c_0<=(2/sqrt(3))m)", "Thm15_sup<="]
+
+[[claims.checks]]
+name = "reject-inflated-socp-dual-surplus"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass10-localized-socp-and-harmonic-walsh-sos", "--socp-dual-surplus-override", "0.9000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Shared-edge 9-site diamond SOCP dual surplus check failed"]

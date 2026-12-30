@@ -49,12 +49,20 @@ Executes 6 self-contained passes:
            Verifier (0.3195 & 0.605) + Quadratic-in-tau Extension of Square-Root Test XXXII into Window 1B
            (All-k M_chord <= 0.3436; 2-Color det=0 through M_chord <= 0.9273), & Exact Pythagorean
            Rational Fourth-Order Pointwise Obstruction (+5/108 * eps^4 > 0) for Square-Root Test XXXIV.
+  [PASS 9] (`pass9-smooth-picone-xlix-and-window1b`) Pade-Reciprocal Picone-Kato PolyZ SOS Identities,
+           XXXIX 625-Coeff Bernstein & Directional Color-Triple Upgrades (0.27720, 0.20300), Window-1B
+           Sharp-Cube & XLVII Full-Chord 0.3340 Bounds, & XLIX Rational XXXVII(a=23) Z^4 Form-Slack Audit.
+  [PASS 10] (`pass10-localized-socp-and-harmonic-walsh-sos`) Off-Shell Single-Cube Localized Kato 4x4
+            Gram PSD (256 corners) & Optimal Vector Multiplier beta_*(K) PolyZ SOS for Square-Root Tests
+            LI/LIII, Infinite-Z^4 9-Site Diamond SOCP Dual Refutation Witness at m=639/2000, Exact 16-Var
+            Degree-4 Walsh-Wedge Quartic PolyZ SOS (c_0 <= (2/sqrt(3))m), & Retained -(3/4)Y Coupling +
+            5-Regime 4096-Interval Rational Separation for Square-Root Tests LIV-LV.
 """
 from __future__ import annotations
 
 import argparse
 from fractions import Fraction
-from itertools import combinations, combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, permutations, product
 import math
 import subprocess
 import sys
@@ -3026,6 +3034,531 @@ def verify_pass9_smooth_picone_xlix_audit_and_window1b_reach(
     )
 
 
+def verify_pass10_localized_socp_and_harmonic_walsh_sos(
+    pi_lb: Fraction,
+    pi_ub: Fraction,
+    socp_dual_surplus_floor: Fraction = Fraction(17, 20),
+) -> None:
+    """[PASS 10] Theorems 14-15:
+      (14A) Off-shell single-cube localized Kato 4x4 Gram PSD inequality
+            K_loc(c) H(z) I_4 - M(z) P M(z)^T >= 0 across 256 deterministic rational SU(2) 4-cube corners;
+      (14B) PolyZ optimal vector-current multiplier identity P_eff(beta_*) - P_eff(2) == (3K-2)^2/((2K-1)(9K-4));
+      (14C) Infinite-Z^4 zero-float 9-site diamond SOCP dual refutation certificate on un-cutoff rational
+            profile ell_p = (639/2000)*(1 + |p|^2/8)^(-3) (S_def^{7d21} < 12*pi^2/11, 8 active SOCP sites);
+      (15A) Exact 16-variable degree-4 integer-polynomial Walsh-Wedge quartic SOS identity (364 monomials)
+            proving sharp universal constant c_0 <= (2/sqrt(3))*m (exact 2/3 cut of LV Eq. (5)'s sqrt(3)*m);
+      (15B) Exact sign-expectation Y >= (1/2) c_0 N J identity on (3,2,2,2) + 5-regime 4096-interval
+            rational separation table where LV Eq. (5)-(6) fails (> 1) while Theorem 15(a)-(b) excludes (< 1).
+    """
+    t0 = time.time()
+
+    # Basic exact rational quaternion helpers:
+    def qmul(a: tuple[Fraction, ...], b: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return (
+            a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+            a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+            a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+            a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0],
+        )
+
+    def qinv(a: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def qadd(a: tuple[Fraction, ...], b: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return tuple(x + y for x, y in zip(a, b))
+
+    def qsub(a: tuple[Fraction, ...], b: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        return tuple(x - y for x, y in zip(a, b))
+
+    def qsc(c: Fraction | int, a: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
+        fc = Fraction(c)
+        return tuple(fc * x for x in a)
+
+    def vdot(a: tuple[Fraction, ...], b: tuple[Fraction, ...]) -> Fraction:
+        return sum((x * y for x, y in zip(a, b)), Fraction(0, 1))
+
+    def vsq(a: tuple[Fraction, ...]) -> Fraction:
+        return vdot(a, a)
+
+    def ceil_sqrt_q(val: Fraction, scale_den: int = 10 ** 12) -> Fraction:
+        must(val >= 0, "ceil_sqrt_q negative input")
+        if val == 0:
+            return Fraction(0, 1)
+        num_s = (val.numerator * scale_den * scale_den + val.denominator - 1) // val.denominator
+        r = math.isqrt(num_s)
+        if r * r < num_s:
+            r += 1
+        out = Fraction(r, scale_den)
+        must(out * out >= val, "ceil_sqrt_q postcondition failed")
+        return out
+
+    def floor_sqrt_q(val: Fraction, scale_den: int = 10 ** 12) -> Fraction:
+        must(val >= 0, "floor_sqrt_q negative input")
+        r = math.isqrt((val.numerator * scale_den * scale_den) // val.denominator)
+        out = Fraction(r, scale_den)
+        must(out * out <= val, "floor_sqrt_q postcondition failed")
+        return out
+
+    # --- 14A: Single-Cube Localized Kato 4x4 Gram PSD across 16 deterministic rational 4-cubes (256 corners) ---
+    def det_sym(mat: list[list[Fraction]]) -> Fraction:
+        n = len(mat)
+        if n == 1:
+            return mat[0][0]
+        if n == 2:
+            return mat[0][0]*mat[1][1] - mat[0][1]*mat[1][0]
+        if n == 3:
+            a0, b0, c0 = mat[0]
+            d0, e0, f0 = mat[1]
+            g0, h0, k0 = mat[2]
+            return a0*(e0*k0 - f0*h0) - b0*(d0*k0 - f0*g0) + c0*(d0*h0 - e0*g0)
+        ans = Fraction(0, 1)
+        for j in range(4):
+            sub_m = [[mat[r][col] for col in range(4) if col != j] for r in range(1, 4)]
+            ans += ((-1) ** j) * mat[0][j] * det_sym(sub_m)
+        return ans
+
+    I4 = (0, 1, 2, 3)
+    signs4 = list(product((-1, 1), repeat=4))
+    pairs4 = list(combinations(I4, 2))
+    triples4 = list(combinations(I4, 3))
+
+    def flip_s(s: tuple[int, ...], d: int) -> tuple[int, ...]:
+        return s[:d] + (-s[d],) + s[d + 1:]
+
+    def face_c(E_c: dict[tuple[tuple[int, ...], int], tuple[Fraction, ...]], s: tuple[int, ...], i: int, j: int) -> tuple[Fraction, ...]:
+        p1 = qmul(E_c[s, i], E_c[flip_s(s, i), j])
+        p2 = qmul(E_c[s, j], E_c[flip_s(s, j), i])
+        return qmul(p1, qinv(p2))
+
+    def path3_c(
+        E_c: dict[tuple[tuple[int, ...], int], tuple[Fraction, ...]],
+        s: tuple[int, ...],
+        i: int,
+        j: int,
+        k_ax: int,
+    ) -> tuple[Fraction, ...]:
+        si = flip_s(s, i)
+        sij = flip_s(si, j)
+        return qmul(qmul(E_c[s, i], E_c[si, j]), E_c[sij, k_ax])
+
+    lcg = 20261230
+    def next_int(lo: int, hi: int) -> int:
+        nonlocal lcg
+        lcg = (1103515245 * lcg + 12345) & 0x7FFFFFFF
+        return lo + (lcg % (hi - lo + 1))
+
+    checked_corners = 0
+    den_choices = (2, 3, 5, 8, 13, 21)
+    k_loc_vals: list[Fraction] = []
+    for cube_idx in range(16):
+        U_cube: dict[tuple[tuple[int, ...], int], tuple[Fraction, ...]] = {}
+        d_scale = den_choices[cube_idx % len(den_choices)] + (10 if cube_idx >= 12 else 0)
+        for xv in product((0, 1), repeat=4):
+            for i in I4:
+                if xv[i] == 0:
+                    v3 = (Fraction(next_int(-3, 3)), Fraction(next_int(-3, 3)), Fraction(next_int(-3, 3)))
+                    kv = vsq(v3)
+                    dd = Fraction(d_scale + next_int(0, 3))
+                    uq = qsc(Fraction(1, 1) / (dd * dd + kv), (dd * dd - kv, 2 * dd * v3[0], 2 * dd * v3[1], 2 * dd * v3[2]))
+                    must(vsq(uq) == 1, "unit quaternion check failed")
+                    U_cube[xv, i] = uq
+
+        E_c: dict[tuple[tuple[int, ...], int], tuple[Fraction, ...]] = {}
+        for s in signs4:
+            xv = tuple((1 - s[d]) // 2 for d in I4)
+            for i in I4:
+                if s[i] > 0:
+                    E_c[s, i] = U_cube[xv, i]
+                else:
+                    E_c[s, i] = qinv(U_cube[xv[:i] + (0,) + xv[i + 1:], i])
+
+        max_ell2 = max(2 * (1 - face_c(E_c, s, j, k_ax)[0]) for s in signs4 for j, k_ax in pairs4)
+        m_c = ceil_sqrt_q(max_ell2)
+        K_loc = Fraction(2, 3) * (1 + m_c / 2 + m_c * m_c / 8)
+        k_loc_vals.append(K_loc)
+
+        for s in signs4:
+            H_z = sum((2 * (1 - face_c(E_c, s, j, k_ax)[0]) for j, k_ax in pairs4), Fraction(0, 1))
+            MPMt = [[Fraction(0, 1) for _ in range(4)] for _ in range(4)]
+            for j in I4:
+                slots = [i for i in I4 if i != j]
+                ws = [qsc(s[i] * s[j], face_c(E_c, s, i, j)[1:]) for i in slots]
+                for r_idx, ir in enumerate(slots):
+                    MPMt[ir][ir] += Fraction(2, 3) * vsq(ws[r_idx])
+                    for q_idx, iq in enumerate(slots):
+                        if r_idx != q_idx:
+                            MPMt[ir][iq] -= Fraction(1, 3) * vdot(ws[r_idx], ws[q_idx])
+            for tv in triples4:
+                i0, j0, k0 = tv
+                cyc = ((i0, j0, k0), (j0, k0, i0), (k0, i0, j0))
+                A_t = {ia: qsub(path3_c(E_c, s, ja, ka, ia), path3_c(E_c, s, ka, ja, ia)) for ia, ja, ka in cyc}
+                slots = list(tv)
+                ws4 = [qsc(s[ia], A_t[ia]) for ia in slots]
+                for r_idx, ir in enumerate(slots):
+                    MPMt[ir][ir] += Fraction(2, 3) * vsq(ws4[r_idx])
+                    for q_idx, iq in enumerate(slots):
+                        if r_idx != q_idx:
+                            MPMt[ir][iq] -= Fraction(1, 3) * vdot(ws4[r_idx], ws4[q_idx])
+            diff_mat = [[(K_loc * H_z if r == c else Fraction(0, 1)) - MPMt[r][c] for c in range(4)] for r in range(4)]
+            for k_sz in (1, 2, 3, 4):
+                for idxs in combinations(range(4), k_sz):
+                    sub_m = [[diff_mat[r][c] for c in idxs] for r in idxs]
+                    must(det_sym(sub_m) >= 0, f"Single-cube K_loc PSD minor failed at cube {cube_idx}, corner {s}, minor {idxs}")
+            checked_corners += 1
+    must(checked_corners == 256 and min(k_loc_vals) < max(k_loc_vals), "K_loc corner count / spatial variation check failed")
+
+    # --- 14B: PolyZ Optimal Vector-Current Multiplier Identity ---
+    K_var = PolyZ.var("K")
+    poly_opt_num = K_var * (9 * K_var - 4) - 4 * (2 * K_var - 1)
+    poly_opt_sos = (3 * K_var - 2) * (3 * K_var - 2)
+    must((poly_opt_num - poly_opt_sos).is_zero(), "Optimal vector multiplier PolyZ SOS identity failed")
+    for m_test in (Fraction(639, 2000), Fraction(859, 2500)):
+        Km = Fraction(2, 3) * (1 + m_test / 2 + m_test * m_test / 8)
+        beta_star = Km / (1 - Km)
+        p_max_star = 2 * (1 - Km) / (2 * Km - 1)
+        p_eff_star = beta_star * p_max_star / 2
+        p_eff_two = Fraction(4, 1) / (9 * Km - 4)
+        must(
+            p_eff_star == Km / (2 * Km - 1) and p_eff_star - p_eff_two == ((3 * Km - 2) ** 2) / ((2 * Km - 1) * (9 * Km - 4)) > 0,
+            "Optimal vector multiplier Fraction identity failed",
+        )
+
+    # --- 14C: Infinite-Z^4 Zero-Float 9-Site Diamond SOCP Dual Refutation Witness at m = 639/2000 ---
+    m_cap = Fraction(639, 2000)
+    r0_sq = Fraction(8, 1)
+    lip_sq = (1 - m_cap * m_cap / 2) ** 2
+    K_glob = Fraction(2, 3) * (1 + m_cap / 2 + m_cap * m_cap / 8)
+
+    # Rigorous pure-Fraction infinite-Z^4 action upper bound < 12*pi_lb^2/11:
+    # |p|^2 = k_p + 1/2 with k_p = n1(n1+1) + n2(n2+1) + n3^2 + n4^2 in Z_{>=0}.
+    # Exact sum over k_p <= 64 (covering all plaquettes inside |n_d| <= 8) + unit-cube integral tail for k_p >= 65 (|y| >= 7):
+    K_cut = 144
+    c_pr = [0] * (K_cut + 1)
+    c_sq = [0] * (K_cut + 1)
+    for n in range(-14, 15):
+        vp = n * (n + 1)
+        if 0 <= vp <= K_cut:
+            c_pr[vp] += 1
+        vs = n * n
+        if 0 <= vs <= K_cut:
+            c_sq[vs] += 1
+    c_pr2 = [0] * (K_cut + 1)
+    c_sq2 = [0] * (K_cut + 1)
+    for a_k in range(K_cut + 1):
+        if c_pr[a_k]:
+            for b_k in range(K_cut + 1 - a_k):
+                c_pr2[a_k + b_k] += c_pr[a_k] * c_pr[b_k]
+        if c_sq[a_k]:
+            for b_k in range(K_cut + 1 - a_k):
+                c_sq2[a_k + b_k] += c_sq[a_k] * c_sq[b_k]
+    mult_k = [0] * (K_cut + 1)
+    for a_k in range(K_cut + 1):
+        if c_pr2[a_k]:
+            for b_k in range(K_cut + 1 - a_k):
+                mult_k[a_k + b_k] += c_pr2[a_k] * c_sq2[b_k]
+    act_core = Fraction(0, 1)
+    for k_p in range(K_cut + 1):
+        ell_k = m_cap * (Fraction(16, 17 + 2 * k_p) ** 3)
+        act_core += 3 * mult_k[k_p] * (ell_k * ell_k)
+    # Tail k_p >= 145 => |p| = sqrt(k_p + 1/2) >= sqrt(145.5) > 12 => unit 4-cube around p lies in {|y| >= 11},
+    # and |p| >= |y| - 1 >= (11/12)|y|? Wait: for |y| >= 11, |y| - 1 >= (10/11)|y|!
+    # So 1 + |p|^2/8 > (100/(8*121))|y|^2 = (25/242)|y|^2 => 3*m^2*(242/25)^6 * 2*pi_ub^2 * (1/(8*11^8)):
+    act_tail_ub = Fraction(3, 4) * (pi_ub * pi_ub) * (m_cap * m_cap) * Fraction(242 ** 6, (25 ** 6) * (11 ** 8))
+    act_z4_ub = act_core + act_tail_ub
+    target_lb = Fraction(12, 11) * (pi_lb * pi_lb)
+    must(
+        Fraction(96, 10) < act_core < act_z4_ub < Fraction(98, 10) < target_lb,
+        f"Infinite-Z^4 rational profile action upper-bound check failed: core={float(act_core):.4f}, ub={float(act_z4_ub):.4f}",
+    )
+
+    pair_map4: dict[tuple[int, int], int] = {}
+    for idx_p, (ja, ka) in enumerate(pairs4):
+        pair_map4[(ja, ka)] = idx_p
+        pair_map4[(ka, ja)] = idx_p
+
+    def corner_plaqs_q(kv: tuple[int, ...]) -> list[Fraction]:
+        cv = [kd // 2 for kd in kv]
+        vv = [(kd + 1) // 2 for kd in kv]
+        out_l: list[Fraction] = []
+        for ja, ka in pairs4:
+            r2 = (Fraction(cv[ja]) + Fraction(1, 2)) ** 2 + (Fraction(cv[ka]) + Fraction(1, 2)) ** 2 + sum(
+                (Fraction(vv[d]) ** 2 for d in I4 if d not in (ja, ka)),
+                Fraction(0, 1),
+            )
+            out_l.append(m_cap / ((1 + r2 / r0_sq) ** 3))
+        return out_l
+
+    hm_cache: dict[tuple[int, ...], tuple[list[Fraction], list[Fraction], Fraction, list[Fraction]]] = {}
+    def eval_hm_q(kv: tuple[int, ...]) -> tuple[list[Fraction], list[Fraction], Fraction, list[Fraction]]:
+        if kv not in hm_cache:
+            ells = corner_plaqs_q(kv)
+            ys = [e * e / 2 for e in ells]
+            Hv = sum((e * e for e in ells), Fraction(0, 1))
+            Hiv = [
+                Hv - sum((ys[idx_p] ** 2 for idx_p, (ja, ka) in enumerate(pairs4) if i in (ja, ka)), Fraction(0, 1))
+                for i in I4
+            ]
+            hm_cache[kv] = (ells, ys, Hv, Hiv)
+        return hm_cache[kv]
+
+    def step_hm(kv: tuple[int, ...], d: int, delta: int) -> tuple[int, ...]:
+        return kv[:d] + (kv[d] + delta,) + kv[d + 1:]
+
+    def step_S_hm(kv: tuple[int, ...], d: int) -> tuple[int, ...]:
+        return kv[:d] + (kv[d] ^ 1,) + kv[d + 1:]
+
+    def step_F_hm(kv: tuple[int, ...], d: int) -> tuple[int, ...]:
+        nd = kv[d] - 1 if (kv[d] % 2 == 0) else kv[d] + 1
+        return kv[:d] + (nd,) + kv[d + 1:]
+
+    def eval_l_edge_q(kv: tuple[int, ...], i: int) -> Fraction:
+        e0 = eval_hm_q(kv)[0]
+        e1 = eval_hm_q(step_hm(kv, i, 1))[0]
+        if kv[i] % 2 == 0:
+            return sum(((e1[idx_p] - e0[idx_p]) ** 2 for idx_p, (ja, ka) in enumerate(pairs4) if i not in (ja, ka)), Fraction(0, 1))
+        return lip_sq * sum(((e1[idx_p] - e0[idx_p]) ** 2 for idx_p, (ja, ka) in enumerate(pairs4) if i in (ja, ka)), Fraction(0, 1))
+
+    def eval_C_plus_q(kv: tuple[int, ...]) -> Fraction:
+        def term_at(kw: tuple[int, ...], ia: int, ja: int, ka: int) -> Fraction:
+            _, ys_w, _, _ = eval_hm_q(kw)
+            _, ys_Sj, _, _ = eval_hm_q(step_S_hm(kw, ja))
+            ells_Sk, _, _, _ = eval_hm_q(step_S_hm(kw, ka))
+            yi = ys_w[pair_map4[(ja, ka)]]
+            yj = ys_w[pair_map4[(ia, ka)]]
+            yj_S = ys_Sj[pair_map4[(ia, ka)]]
+            p3 = ells_Sk[pair_map4[(ja, ka)]] * ells_Sk[pair_map4[(ia, ka)]] * ells_Sk[pair_map4[(ia, ja)]]
+            return yi * (yj + yj_S) + p3
+
+        tot_c = Fraction(0, 1)
+        for tv in triples4:
+            for ia, ja, ka in permutations(tv):
+                tot_c += term_at(kv, ia, ja, ka) + term_at(step_F_hm(kv, ia), ia, ja, ka)
+        return tot_c
+
+    k_star = (-1, -1, -1, -1)
+    all_sites = {
+        (k_star[0] + d0, k_star[1] + d1, k_star[2] + d2, k_star[3] + d3)
+        for d0 in range(-3, 4) for d1 in range(-3, 4) for d2 in range(-3, 4) for d3 in range(-3, 4)
+        if abs(d0) + abs(d1) + abs(d2) + abs(d3) <= 4
+    }
+    nbrs1 = {step_hm(k_star, j, s_d) for j in I4 for s_d in (-1, 1)}
+    eta_d = {kv: (Fraction(2, 1) if kv == k_star else (Fraction(1, 1) if kv in nbrs1 else Fraction(0, 1))) for kv in all_sites}
+    eps_soc = Fraction(1, 20)
+    chi_val = Fraction(1, 8)
+    chi_d = {kv: (chi_val if kv in nbrs1 else Fraction(0, 1)) for kv in all_sites}
+    a_d: dict[tuple[tuple[int, ...], int], Fraction] = {}
+    for kv in all_sites:
+        for i in I4:
+            de = eta_d.get(step_hm(kv, i, 1), Fraction(0, 1)) - eta_d.get(step_hm(kv, i, -1), Fraction(0, 1))
+            if kv in nbrs1 and de != 0:
+                a_d[(kv, i)] = de + (eps_soc if de < 0 else -eps_soc)
+            else:
+                a_d[(kv, i)] = de
+
+    rhs_glob = Fraction(0, 1)
+    rhs_loc = Fraction(0, 1)
+    lhs_C = Fraction(0, 1)
+    active_soc = 0
+    for kv in sorted(all_sites):
+        if sum(abs(kv[d] - k_star[d]) for d in I4) > 3:
+            continue
+        if eta_d[kv] > 0:
+            lhs_C += eta_d[kv] * eval_C_plus_q(kv)
+        _, _, H_kv, Hi_kv = eval_hm_q(kv)
+        num_soc = Fraction(0, 1)
+        for i in I4:
+            kp = step_hm(kv, i, 1)
+            km = step_hm(kv, i, -1)
+            da = a_d.get((kp, i), Fraction(0, 1)) - a_d.get((km, i), Fraction(0, 1))
+            tH = -Fraction(1, 2) * Hi_kv[i] * da
+            rhs_glob += tH
+            rhs_loc += tH
+            de = eta_d.get(kp, Fraction(0, 1)) - eta_d.get(km, Fraction(0, 1))
+            num_soc += (de - a_d.get((kv, i), Fraction(0, 1))) ** 2
+            p_e = (
+                eta_d.get(kv, Fraction(0, 1))
+                + eta_d.get(kp, Fraction(0, 1))
+                - chi_d.get(kv, Fraction(0, 1))
+                - chi_d.get(kp, Fraction(0, 1))
+                + Fraction(1, 2) * (a_d.get((kp, i), Fraction(0, 1)) - a_d.get((kv, i), Fraction(0, 1)))
+            )
+            must(p_e >= 0, f"LI Eq. (9) edge positivity violated at {kv}, axis {i}")
+            if p_e > 0:
+                le = eval_l_edge_q(kv, i)
+                rhs_glob += p_e * le
+                rhs_loc += p_e * le
+        if num_soc > 0:
+            active_soc += 1
+            must(chi_d[kv] > 0, "Zero chi with positive SOCP numerator")
+            c_vec = [kd // 2 for kd in kv]
+            m_c_kv = max(max(eval_hm_q((2 * c_vec[0] + b0, 2 * c_vec[1] + b1, 2 * c_vec[2] + b2, 2 * c_vec[3] + b3))[0])
+                         for b0, b1, b2, b3 in product((0, 1), repeat=4))
+            K_loc_kv = Fraction(2, 3) * (1 + m_c_kv / 2 + m_c_kv * m_c_kv / 8)
+            rhs_glob -= (K_glob * H_kv / (4 * chi_d[kv])) * num_soc
+            rhs_loc -= (K_loc_kv * H_kv / (4 * chi_d[kv])) * num_soc
+
+    surp_glob_16 = rhs_glob - lhs_C
+    surp_loc_16 = rhs_loc - lhs_C
+    must(active_soc == 8 and surp_loc_16 > surp_glob_16, "9-site diamond localized SOCP gain check failed")
+    must(
+        surp_glob_16 >= socp_dual_surplus_floor,
+        f"Shared-edge 9-site diamond SOCP dual surplus check failed: {float(surp_glob_16):.6f} < {float(socp_dual_surplus_floor):.6f}",
+    )
+
+    # --- 15A: Exact 16-Variable Degree-4 Walsh-Wedge Quartic SOS Identity over Z ---
+    A_vars = [[PolyZ.var(f"a{i}_{al}") for al in range(4)] for i in range(4)]
+    sum_n2 = PolyZ()
+    for i in range(4):
+        for al in range(4):
+            sum_n2 = sum_n2 + (A_vars[i][al] * A_vars[i][al])
+    lhs_16 = 16 * (16 * (sum_n2 * sum_n2))
+    for i, j in pairs4:
+        d2_ij = PolyZ()
+        for al in range(4):
+            dc = A_vars[i][al] - A_vars[j][al]
+            d2_ij = d2_ij + (dc * dc)
+        lhs_16 = lhs_16 - 48 * (d2_ij * d2_ij)
+
+    walsh_rows = ((1, 1, 1, 1), (1, 1, -1, -1), (1, -1, 1, -1), (1, -1, -1, 1))
+    W_v = [
+        [
+            s0 * A_vars[0][al] + s1 * A_vars[1][al] + s2 * A_vars[2][al] + s3 * A_vars[3][al]
+            for al in range(4)
+        ]
+        for s0, s1, s2, s3 in walsh_rows
+    ]
+    Mv, Uv, Vv, Wv = W_v
+    M2 = sum((c * c for c in Mv), PolyZ())
+    U2 = sum((c * c for c in Uv), PolyZ())
+    V2 = sum((c * c for c in Vv), PolyZ())
+    W2 = sum((c * c for c in Wv), PolyZ())
+
+    rhs_sos = 16 * (M2 * M2)
+    for Xv in (Uv, Vv, Wv):
+        for al in range(4):
+            for be in range(4):
+                p_ab = Mv[al] * Xv[be]
+                rhs_sos = rhs_sos + 32 * (p_ab * p_ab)
+    for P2, Q2 in ((U2, V2), (V2, W2), (W2, U2)):
+        diff_pq = P2 - Q2
+        rhs_sos = rhs_sos + 2 * (diff_pq * diff_pq)
+    for Pv, Qv in ((Uv, Vv), (Vv, Wv), (Wv, Uv)):
+        for al, be in pairs4:
+            w_ab = Pv[al] * Qv[be] - Pv[be] * Qv[al]
+            rhs_sos = rhs_sos + 24 * (w_ab * w_ab)
+
+    must(len(lhs_16.terms) == 364 and (lhs_16 - rhs_sos).is_zero(), "16-variable Walsh-Wedge quartic PolyZ SOS identity failed")
+    # Attainment witness (3, -1, -1, -1) e_1 -> ratio == 16/3:
+    att_A = ((Fraction(3), Fraction(0), Fraction(0), Fraction(0)),) + ((Fraction(-1), Fraction(0), Fraction(0), Fraction(0)),) * 3
+    att_n2 = sum((vsq(v) for v in att_A), Fraction(0, 1))
+    att_d4 = sum((vsq(qsub(att_A[i], att_A[j])) ** 2 for i, j in pairs4), Fraction(0, 1))
+    must(3 * att_d4 == 16 * (att_n2 ** 2), "Walsh-Wedge 16/3 attainment check failed")
+
+    # --- 15B: Exact Sign-Expectation Y >= (1/2) c_0 N J Identity on (3,2,2,2) & 5-Regime 4096-Interval Separation ---
+    L_box = (3, 2, 2, 2)
+    lat = list(product(*(range(n_l) for n_l in L_box)))
+    dirs8 = [1, 2, 3, 4, -1, -2, -3, -4]
+    def nb_box(xv: tuple[int, ...], a_d: int) -> tuple[int, ...]:
+        ia = abs(a_d) - 1
+        return xv[:ia] + ((xv[ia] + (1 if a_d > 0 else -1)) % L_box[ia],) + xv[ia + 1:]
+
+    U_lat: dict[tuple[tuple[int, ...], int], tuple[Fraction, ...]] = {}
+    for xv in lat:
+        for a_d in (1, 2, 3, 4):
+            v3 = (Fraction(next_int(-3, 3)), Fraction(next_int(-3, 3)), Fraction(next_int(-3, 3)))
+            kv = vsq(v3)
+            dd = Fraction(next_int(1, 4))
+            U_lat[xv, a_d] = qsc(Fraction(1, 1) / (dd * dd + kv), (dd * dd - kv, 2 * dd * v3[0], 2 * dd * v3[1], 2 * dd * v3[2]))
+    for xv in lat:
+        for a_d in (1, 2, 3, 4):
+            U_lat[xv, -a_d] = qinv(U_lat[nb_box(xv, -a_d), a_d])
+    psi_lat = {xv: tuple(Fraction(next_int(-3, 3)) for _ in range(4)) for xv in lat}
+    A_lat = {(xv, a_d): qsub(qmul(U_lat[xv, a_d], psi_lat[nb_box(xv, a_d)]), psi_lat[xv]) for xv in lat for a_d in dirs8}
+
+    def plaq_y(xv: tuple[int, ...], a_d: int, b_d: int) -> Fraction:
+        if abs(a_d) == abs(b_d):
+            return Fraction(0, 1)
+        p1 = qmul(U_lat[xv, a_d], U_lat[nb_box(xv, a_d), b_d])
+        p2 = qmul(U_lat[xv, b_d], U_lat[nb_box(xv, b_d), a_d])
+        return 1 - qmul(p1, qinv(p2))[0]
+
+    Y_dir = Fraction(1, 4) * sum(
+        (plaq_y(xv, a_d, b_d) * vsq(A_lat[xv, b_d]) for xv in lat for a_d in dirs8 for b_d in dirs8),
+        Fraction(0, 1),
+    )
+    Y_corner = Fraction(0, 1)
+    c0_num_lat = Fraction(0, 1)
+    for xv in lat:
+        for sg in signs4:
+            adirs = [sg[i] * (i + 1) for i in I4]
+            for i, j in pairs4:
+                yij = plaq_y(xv, adirs[i], adirs[j])
+                Y_corner += yij * (vsq(A_lat[xv, adirs[i]]) + vsq(A_lat[xv, adirs[j]])) / 16
+                c0_num_lat += yij * vsq(qsub(A_lat[xv, adirs[i]], A_lat[xv, adirs[j]])) / 16
+    must(Y_dir > 0 and Y_dir == Y_corner and c0_num_lat <= 2 * Y_dir, "Harmonic-section Y >= (1/2) c0*N*J identity failed")
+
+    # 5-regime 4096-subinterval rigorous rational separation of Theorem 15(a)-(b) vs LV Eq. (5)-(6):
+    a_sq = Fraction(9, 44)
+    sqrt3_lo = floor_sqrt_q(Fraction(3, 1), 10 ** 16)
+    two_over_sqrt3_hi = ceil_sqrt_q(Fraction(4, 3), 10 ** 16)
+
+    def pressure_hi(t_q: Fraction) -> Fraction:
+        return ceil_sqrt_q(1 - Fraction(2, 3) * t_q, 10 ** 16) + ceil_sqrt_q(Fraction(1, 3) * t_q, 10 ** 16)
+
+    def lv6_lower_bound(x_s: Fraction, m_q: Fraction, e_q: Fraction) -> Fraction:
+        c0_lo = sqrt3_lo * m_q
+        best_lb = Fraction(0, 1)
+        for k_g in range(65):
+            t0_q = Fraction(k_g, 64)
+            p_lo = floor_sqrt_q(1 - Fraction(2, 3) * t0_q, 10 ** 16) + floor_sqrt_q(Fraction(1, 3) * t0_q, 10 ** 16)
+            u1_lo = floor_sqrt_q(Fraction(3, 2) * (1 - x_s) + x_s * p_lo * p_lo, 10 ** 16) + c0_lo
+            v_lo = (Fraction(15, 8) - Fraction(3, 4) * t0_q + e_q) * u1_lo
+            best_lb = max(best_lb, a_sq * v_lo * v_lo)
+        return best_lb
+
+    def thm15_upper_bound(x_s: Fraction, m_q: Fraction, e_q: Fraction, n_grid: int = 4096) -> Fraction:
+        c0_hi = two_over_sqrt3_hi * m_q
+        ans_ub = Fraction(0, 1)
+        half = Fraction(1, 2)
+        for idx_g in range(n_grid):
+            t_lo = Fraction(idx_g, n_grid)
+            t_hi = Fraction(idx_g + 1, n_grid)
+            t_p = half if (t_lo <= half <= t_hi) else (t_hi if t_hi < half else t_lo)
+            p_hi = pressure_hi(t_p)
+            rad_hi = ceil_sqrt_q(Fraction(3, 2) * (1 - x_s) + x_s * p_hi * p_hi, 10 ** 16)
+            v_hi = (Fraction(15, 8) - Fraction(3, 4) * t_lo + e_q) * rad_hi + (Fraction(3, 2) - Fraction(3, 4) * t_lo + e_q) * c0_hi
+            ans_ub = max(ans_ub, a_sq * v_hi * v_hi)
+        return ans_ub
+
+    sep_regimes = (
+        (Fraction(3, 10), Fraction(1, 200), Fraction(1, 400)),
+        (Fraction(11, 35), Fraction(1, 200), Fraction(1, 200)),
+        (Fraction(1, 2), Fraction(1, 50), Fraction(1, 50)),
+        (Fraction(17, 20), Fraction(1, 50), Fraction(11, 200)),
+        (Fraction(1, 1), Fraction(1, 20), Fraction(9, 200)),
+    )
+    max_thm15_ub = Fraction(0, 1)
+    min_lv6_lb = Fraction(10, 1)
+    for x_s, e_q, m_q in sep_regimes:
+        lb_old = lv6_lower_bound(x_s, m_q, e_q)
+        ub_new = thm15_upper_bound(x_s, m_q, e_q)
+        must(
+            lb_old > 1 and ub_new < 1,
+            f"Theorem 15 separation failed at x*={x_s}, e={e_q}, m={m_q}: LV_lb={float(lb_old):.6f}, Thm15_ub={float(ub_new):.6f}",
+        )
+        max_thm15_ub = max(max_thm15_ub, ub_new)
+        min_lv6_lb = min(min_lv6_lb, lb_old)
+
+    print(
+        f"[PASS 10] Single-cube localized Kato 4x4 PSD ({checked_corners} corners) & optimal beta_*(K) PolyZ SOS, "
+        f"infinite-Z^4 9-site diamond SOCP dual witness at m=639/2000 (S_def<={float(act_z4_ub):.4f}<12*pi^2/11, "
+        f"16*surplus_loc={float(surp_loc_16):.6f}>{float(surp_glob_16):.6f}>={float(socp_dual_surplus_floor):.4f}), "
+        f"16-var Walsh-Wedge quartic PolyZ SOS (364 terms, c_0<=(2/sqrt(3))m) & 5-regime 4096-cell LV separation "
+        f"(LV_sup>={float(min_lv6_lb):.6f}>1 vs Thm15_sup<={float(max_thm15_ub):.6f}<1) certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -3035,6 +3568,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass7-polar-schur-kato-audit", "--schur-polar-cap-override", "0.1500"], "Schur witness polar ratio cap check failed"),
         (["--claim", "pass8-window1b-xxxii-and-xxxiv-audit", "--xxxii-3385-margin-override", "0.0050"], "Window 1B XXXII quadratic-tau margin check failed"),
         (["--claim", "pass9-smooth-picone-xlix-and-window1b", "--xlix-slack-ratio-override", "6.0"], "XLIX form-slack obstruction ratio check failed"),
+        (["--claim", "pass10-localized-socp-and-harmonic-walsh-sos", "--socp-dual-surplus-override", "0.9000"], "Shared-edge 9-site diamond SOCP dual surplus check failed"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -3064,6 +3598,7 @@ def main() -> None:
             "pass7-polar-schur-kato-audit",
             "pass8-window1b-xxxii-and-xxxiv-audit",
             "pass9-smooth-picone-xlix-and-window1b",
+            "pass10-localized-socp-and-harmonic-walsh-sos",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -3072,6 +3607,7 @@ def main() -> None:
     parser.add_argument("--schur-polar-cap-override", type=Fraction, default=Fraction(4, 25))
     parser.add_argument("--xxxii-3385-margin-override", type=Fraction, default=Fraction(2, 10000))
     parser.add_argument("--xlix-slack-ratio-override", type=Fraction, default=Fraction(5, 1))
+    parser.add_argument("--socp-dual-surplus-override", type=Fraction, default=Fraction(17, 20))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -3099,8 +3635,10 @@ def main() -> None:
         verify_pass8_window1b_xxxii_and_xxxiv_audit(xxxii_3385_margin_floor=args.xxxii_3385_margin_override)
     if args.claim in ("all", "pass9-smooth-picone-xlix-and-window1b"):
         verify_pass9_smooth_picone_xlix_audit_and_window1b_reach(pi_ub, c_gn_ub, xlix_slack_ratio_floor=args.xlix_slack_ratio_override)
+    if args.claim in ("all", "pass10-localized-socp-and-harmonic-walsh-sos"):
+        verify_pass10_localized_socp_and_harmonic_walsh_sos(pi_lb, pi_ub, socp_dual_surplus_floor=args.socp_dual_surplus_override)
     if args.claim == "all":
-        print(f"[ALL 9 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 10 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":
