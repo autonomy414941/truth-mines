@@ -66,7 +66,7 @@ private theorem many_candidates (hf : Simple F) (hn : F.natDegree ≤ n) (hu : n
     have hg : regular f p := ⟨hr,hm⟩
     have hne := Int.natAbs_ne_zero.mpr (nonzero_form f hn hu hg)
     let y := extraction (form F n p).natAbs
-    have hy : 0 < y ∧ IntegralTwists.Exact 2 y (form F n p).natAbs := extraction_spec hne
+    have hy : 0 < y ∧ TruthMines.Core.NumberTheory.PowerFree.Exact 2 y (form F n p).natAbs := extraction_spec hne
     have hb := h X hX p hr hh' y hy.1
     have hl : ht p ≤ 1*X := by
       rw [one_mul]

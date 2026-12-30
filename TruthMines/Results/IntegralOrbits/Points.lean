@@ -22,7 +22,7 @@ noncomputable section
 namespace IntegralOrbits
 
 open ThreeOrbits (substitution)
-open IntegralTwists (box mem_box exists_exact exact_signed)
+open IntegralTwists (box mem_box)
 open RationalTwists (form bin prim)
 
 def base (g : ℕ) := (36*last g)^(2*g+1)

@@ -19,8 +19,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {a b α : ℝ} {k : ℕ}
 
 private lemma bracket (ha : 0 < a) (hb : 1 < b) (hα : 0 < α) (k : ℕ) :

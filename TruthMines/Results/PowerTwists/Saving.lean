@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Budget
+public import TruthMines.Results.RationalTwists.LogHeight
 
 /-!
 # Distributing the cost of the common twist

@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.IntegralTwists.Statement
-public import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtractionDefs
+import Mathlib.Data.Nat.Squarefree
+import Mathlib.RingTheory.Coprime.Lemmas
 
 /-!
 # Extracting the full power from a polynomial value
@@ -12,16 +13,12 @@ the primes dividing the prescribed factor are still included in the sieve.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset
 open scoped Classical Topology
 
 noncomputable section
 
-namespace IntegralTwists
-
-/-- The nonzero integer of absolute value `a` has maximal k-th power divisor `y^k`. -/
-def Exact (k y a : ℕ) : Prop :=
-  a ≠ 0 ∧ y^k ∣ a ∧ ∀ p : Nat.Primes, ¬(y*p.val)^k ∣ a
+namespace TruthMines.Core.NumberTheory.PowerFree
 
 lemma free_ne_zero {k a : ℕ} (h : Free k a) : a ≠ 0 := by
   rintro rfl
@@ -60,12 +57,14 @@ lemma exists_exact {a k : ℕ} (ha : a ≠ 0) (hk : k ≠ 0) :
 
 private lemma modulus_dvd_iff (s : Finset Nat.Primes) (k b : ℕ) :
     modulus s ^ k ∣ b ↔ ∀ p ∈ s, p.val^k ∣ b := by
-  induction s using Finset.induction_on with
-  | empty => simp [modulus]
-  | @insert p s hp ih =>
-    rw [modulus_insert hp, mul_pow, forall_mem_insert, ← ih]
-    exact ⟨fun h => ⟨(dvd_mul_right ..).trans h, (dvd_mul_left ..).trans h⟩,
-      fun h => ((modulus_coprime hp).pow k k).mul_dvd_of_dvd_of_dvd h.1 h.2⟩
+  rw [modulus, ← Finset.prod_pow]
+  refine ⟨fun h p hp => (Finset.dvd_prod_of_mem _ hp).trans h, ?_⟩
+  intro h
+  refine Finset.prod_dvd_of_isRelPrime ?_ h
+  intro p _ q _ hpq
+  exact Nat.coprime_iff_isRelPrime.mp
+    (((Nat.coprime_primes p.property q.property).mpr
+      (fun he => hpq (Subtype.ext he))).pow k k)
 
 private lemma sieve_value {k b : ℕ} (hk : k ≠ 0) (hb : b ≠ 0) :
     HasSum (fun s : Finset Nat.Primes =>
@@ -91,10 +90,6 @@ private lemma sieve_value {k b : ℕ} (hk : k ≠ 0) (hb : b ≠ 0) :
   split
   · rename_i h; rw [h]; simp
   · exact (zero_pow (card_ne_zero.mpr (nonempty_iff_ne_empty.mpr ‹_›))).symm
-
-/-- Number of extractions of a given size on [0,N). -/
-def extracted (F : ℤ[X]) (k N y : ℕ) :=
-  #((range N).filter (fun n => Exact k y (value F n)))
 
 private lemma sieve_hit (F : ℤ[X]) {k y : ℕ} (hk : k ≠ 0) (hy : 0 < y) (i : ℕ) :
     HasSum (fun s : Finset Nat.Primes => (-1 : ℝ)^#s * hit F k (y*modulus s) i)
@@ -130,4 +125,29 @@ lemma sieve_mass {F : ℤ[X]} {k y : ℕ} (hs : Summable (frequency F k)) (hy : 
   simpa only [Function.comp_def, abs_mul, abs_neg_one_pow, one_mul] using
     (hs.comp_injective (index_injective hy)).abs
 
-end IntegralTwists
+/-! ## Maximal square factor -/
+
+variable {y v a : ℕ}
+
+/-- Every square dividing the integer value has its root dividing the exact square factor. -/
+lemma square_divides (hy : 0 < y) (ha : Exact 2 y a) (hv : v^2 ∣ a) : v ∣ y := by
+  obtain ⟨b,rfl⟩ := ha.2.1
+  have hb := ha.1
+  have hb' : b ≠ 0 := right_ne_zero_of_mul hb
+  have hv' : v ≠ 0 := by
+    rintro rfl
+    simp only [zero_pow (by decide : 2 ≠ 0),zero_dvd_iff] at hv
+    exact hb hv
+  have hf : Squarefree b := (free_two b).mp ((exact_mul hy).mp ha)
+  apply (Nat.factorization_le_iff_dvd hv' hy.ne').mp
+  intro l
+  have h := (Nat.factorization_le_iff_dvd (pow_ne_zero _ hv') hb).mpr hv l
+  have hh := hf.natFactorization_le_one l
+  rw [Nat.factorization_mul (by positivity) hb',Nat.factorization_pow,Nat.factorization_pow] at h
+  simp only [Finsupp.add_apply,Finsupp.smul_apply,smul_eq_mul] at h
+  omega
+
+lemma exact_unique (hy : 0 < y) (hv : 0 < v) (ha : Exact 2 y a) (hb : Exact 2 v a) : y = v :=
+  Nat.dvd_antisymm (square_divides hv hb ha.2.1) (square_divides hy ha hb.2.1)
+
+end TruthMines.Core.NumberTheory.PowerFree

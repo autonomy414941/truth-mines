@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Denominator
+public import Mathlib.Data.Nat.Factorization.Basic
 
 /-!
 # Grouping primes in the denominator
@@ -18,8 +19,6 @@ open scoped Classical Topology
 noncomputable section
 
 namespace PowerTwists
-
-open RationalTwists
 
 variable {m : ℕ}
 

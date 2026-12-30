@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PowerTwists.Slots
+public import TruthMines.Results.RationalTwists.Binary
 
 /-!
 # Recovering squarefree parameters

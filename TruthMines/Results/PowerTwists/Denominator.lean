@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.PowerTwists.Statement
-public import TruthMines.Results.PowerTwists.Classes
 
 /-!
 # Denominator exponents
@@ -19,8 +18,6 @@ open scoped Classical Topology
 noncomputable section
 
 namespace PowerTwists
-
-open RationalTwists
 
 variable {m : ℕ}
 

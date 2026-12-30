@@ -15,8 +15,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 private lemma sum_losses (l : ℕ) {q : ℝ} (hq : 0 < q) (hq' : q < 1) :
     Summable (fun n : ℕ => (2*(n:ℝ)+1)^l * q^n) := by
   have hh := (summable_nat_add_iff 1).mpr

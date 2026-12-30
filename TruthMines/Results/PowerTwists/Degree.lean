@@ -18,8 +18,6 @@ noncomputable section
 
 namespace PowerTwists
 
-open RationalTwists
-
 variable {m r : ℕ}
 
 private lemma first_slot (hr : 0 < r) (i : Fin m) :

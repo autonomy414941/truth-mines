@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.RationalTwists.PolynomialTests
-public import TruthMines.Results.IntegralTwists.Extraction
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtraction
 
 /-!
 # Local tests for a primitive point and its exact square factor
@@ -21,29 +21,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (Exact exact_mul)
-
-variable {F : ℤ[X]} {n y v a : ℕ} {p q : Point}
-
-lemma square_divides (hy : 0 < y) (ha : Exact 2 y a) (hv : v^2 ∣ a) : v ∣ y := by
-  obtain ⟨b,rfl⟩ := ha.2.1
-  have hb := ha.1
-  have hb' : b ≠ 0 := right_ne_zero_of_mul hb
-  have hv' : v ≠ 0 := by
-    rintro rfl
-    simp only [zero_pow (by decide : 2 ≠ 0),zero_dvd_iff] at hv
-    exact hb hv
-  have hf := (exact_mul hy).mp ha
-  apply (Nat.factorization_prime_le_iff_dvd hv' hy.ne').mp
-  intro l hl
-  have h := (Nat.factorization_le_iff_dvd (pow_ne_zero _ hv') hb).mpr hv l
-  have hh : ¬2 ≤ b.factorization l := mt (hl.pow_dvd_iff_le_factorization hb').mpr (hf ⟨l,hl⟩)
-  rw [Nat.factorization_mul (by positivity) hb',Nat.factorization_pow,Nat.factorization_pow] at h
-  simp only [Finsupp.add_apply,Finsupp.smul_apply,smul_eq_mul] at h
-  omega
-
-lemma exact_unique (hy : 0 < y) (hv : 0 < v) (ha : Exact 2 y a) (hb : Exact 2 v a) : y = v :=
-  Nat.dvd_antisymm (square_divides hv hb ha.2.1) (square_divides hy ha hb.2.1)
+variable {F : ℤ[X]} {n y : ℕ} {p q : Point}
 
 def noCommon (T : ℕ) (p : Point) :=
   ¬∃ g ∈ Icc 2 T, (g : ℤ) ∣ p.1 ∧ (g : ℤ) ∣ p.2

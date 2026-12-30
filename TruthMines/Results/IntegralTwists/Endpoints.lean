@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.IntegralTwists.Extraction
+public import TruthMines.Results.IntegralTwists.Statement
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtraction
 
 /-!
 # Discrepancies with arbitrary endpoints

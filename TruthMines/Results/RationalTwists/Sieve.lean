@@ -22,8 +22,6 @@ noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (Exact)
-
 variable {F : ℤ[X]} (f : Pullback F) {n T y : ℕ} {S : Finset Move} {L X : ℝ} {p : Point}
 
 def witness (n : ℕ) (L X : ℝ) (y : ℕ) (p : Point) :=

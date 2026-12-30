@@ -20,9 +20,9 @@ noncomputable section
 
 namespace ThreeOrbits
 
-open TruthMines.Core.NumberTheory.PowerFree (free_two Free)
-open IntegralTwists (exact_signed box mem_box)
-open RationalTwists (twists exact_unique)
+open TruthMines.Core.NumberTheory.PowerFree (free_two Free exact_signed exact_unique)
+open IntegralTwists (box mem_box)
+open RationalTwists (twists)
 
 lemma substitution_related {F : ℤ[X]} {x z : ℚ} (h : substitution F x z) :
     related F x z := by

@@ -19,8 +19,6 @@ noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (Exact exact_signed)
-
 variable {F : ℤ[X]} (f : Pullback F) {n y v : ℕ} {p q : Point} {M : Move} {X L : ℝ}
 
 def earlier (n y v : ℕ) (L : ℝ) (M : Move) (X : ℝ) (p : Point) :=
