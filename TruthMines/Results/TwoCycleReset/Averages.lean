@@ -16,6 +16,8 @@ variation lemma then forces an extremal value of the score.
 
 open Finset TruthMines.Core.Automata
 
+open TruthMines.Core.Automata.LetterCycles
+
 namespace TruthMines.Results.TwoCycleReset
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}

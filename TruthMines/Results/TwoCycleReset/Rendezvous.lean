@@ -16,6 +16,8 @@ ordinary extension on that cycle.
 
 open Finset TruthMines.Core.Automata
 
+open TruthMines.Core.Automata.LetterCycles
+
 namespace TruthMines.Results.TwoCycleReset
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -59,7 +61,7 @@ theorem Pair.rendezvous (P : Pair A c X Y) (hs : A.IsSynchronizing)
   obtain ⟨i,j,⟨w,y,hw,hi,_⟩,h⟩ := (P.profiles B hs).grow H h₁ h₂ hk hd
   exact ⟨w,y,hw,by omega⟩
 
-lemma Cycle.improve (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q) ∈ X)
+private lemma cycle_improve (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q) ∈ X)
     (hs : A.IsSynchronizing) (hF : 0 < #(X ∩ F)) (hx : #(X ∩ F) < #X) :
     ∃ z : List α, z.length ≤ 4 * Fintype.card Q ∧
       #(X ∩ F) < #(X ∩ A.preimage F z) := by
@@ -93,7 +95,7 @@ lemma Cycle.improve (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q) �
   unfold g at hh
   exact_mod_cast hh
 
-lemma Cycle.rendezvous (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q) ∈ X)
+lemma cycle_rendezvous (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q) ∈ X)
     (hs : A.IsSynchronizing) (hx : s < #X) :
     ∃ (w : List α) (y : Q), w.length ≤ 4 * Fintype.card Q * s ∧
       s < #(X ∩ A.preimage {y} w) := by
@@ -106,7 +108,7 @@ lemma Cycle.rendezvous (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q)
     rw [Nat.mul_succ]
     by_cases h' : s+1 < #(X ∩ A.preimage {y} w)
     · exact ⟨w,y,by omega,h'⟩
-    obtain ⟨z,hz,he'⟩ := H.improve (F := A.preimage {y} w) h hs (by omega) (by omega)
+    obtain ⟨z,hz,he'⟩ := cycle_improve H (F := A.preimage {y} w) h hs (by omega) (by omega)
     exact ⟨z++w,y,by rw [List.length_append]; omega,by rw [Automaton.preimage_append]; omega⟩
 
 end TruthMines.Results.TwoCycleReset

@@ -14,7 +14,7 @@ Acting on scaled densities gives exactly the rotation average.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.BoundedCycleReset
 

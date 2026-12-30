@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.BoundedCycleReset.Rendezvous
-public import TruthMines.Results.TwoCycleReset.Compression
+public import TruthMines.Core.Automata.LetterCycles.Basic
+public import TruthMines.Core.Automata.Compression
 
 /-!
 # Compressing an arbitrary large subset
@@ -13,7 +14,7 @@ specific cycle and rotate to get a collision.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.BoundedCycleReset
 

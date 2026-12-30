@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TwoCycleReset.Cycles
+public import TruthMines.Core.Automata.LetterCycles.Basic
 public import TruthMines.Results.BoundedCycleReset.Statement
 
 /-!
@@ -13,7 +13,7 @@ nonempty forward-invariant sets counts cycles, including fixed points.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
 
 namespace TruthMines.Results.BoundedCycleReset
 

@@ -18,7 +18,8 @@ Shared rational linear-algebraic machinery for complete deterministic finite aut
   `span_ℚ {P_w p - p : |w| ≤ k}`, dimension growth before stabilization (`orbit_growth`),
   full-orbit spanning within length `|Q|` (`mem_short_variations`), subspace stabilization for
   subset transversals (`subspace_stabilization_obstruction`), and preimage-sum propagation from
-  short words to arbitrary words (`sum_preimage_eq_of_short`).
+  short words to arbitrary words (`sum_preimage_eq_of_short`) and the weighted intermediate-mass
+  obstruction (`weighted_variation`).
 -/
 
 @[expose] public section
@@ -185,6 +186,22 @@ lemma sum_preimage_eq_of_short (A : Automaton Q α) (p : Q → ℚ) (F : Finset 
     | smul c u _ hu => simp [← Finset.mul_sum, hu]
   simpa only [Pi.sub_apply, Finset.sum_sub_distrib, A.sum_pushMap_eq_sum_preimage,
     hBase, sub_eq_zero] using hSpan _ (A.mem_short_variations p w)
+
+/-- A rational row cannot give the same intermediate mass on all
+short preimages of a test in a synchronizing automaton. -/
+lemma weighted_variation (A : Automaton Q α) {F : Finset Q} (hs : A.IsSynchronizing) (p : Q → ℚ) {v : ℚ}
+    (hv : 0 < v) (hv' : v < ∑ x, p x)
+    (h : ∀ u : List α, u.length ≤ Fintype.card Q →
+      ∑ x ∈ A.preimage F u, p x = v) : False := by
+  obtain ⟨w,y,hw⟩ := hs
+  have hw' := A.sum_preimage_eq_of_short p F h w
+  by_cases hy : y ∈ F
+  · have hf : A.preimage F w = univ := by ext; simp [hw,hy]
+    rw [hf] at hw'
+    exact hv'.ne hw'.symm
+  have hf : A.preimage F w = ∅ := by ext; simp [hw,hy]
+  rw [hf,sum_empty] at hw'
+  exact hv.ne hw'
 
 end Automaton
 
