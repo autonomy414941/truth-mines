@@ -450,3 +450,33 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    density inequality `4e + 2e_6 <= 4(h + k) + (15/8)n`, all `60` external single-link 3-cubes (`5` per edge
    with occupancy gain `824/5 > 160` at `x = 1.27`), and sixfold SV derivative load `< 1e-16` (`> 3.6e13x`
    inside `0.00360`).
+47. **`su2-sr-xxv-real-signed-kernel-criterion-and-pole-obstruction`**: Outward-rounded rational-interval
+   certificate establishing a purely real signed-kernel quadratic criterion `I_k^real` on `[-2k, 2k]^2`
+   for `Signed Replica XXV`'s fixed-physical-side mean-logarithm bounds (`Seed(r_*)`): proving exact
+   Parseval factor-of-`2` domination `int_{-2k}^{2k} |G_k(v + i*pi/2)|^2 dv <= 2 I_k^real` across all
+   degree-`51` Fourier modes (`a_0 > 0.0368`), sharp global fractional-power control `log^+(x) <=
+   (3/(4e)) x^(4/3)` with `(3/2, 3)`-Holder constant `3 * 2^(1/3) / (2e) in (0.69525, 0.69526)` (`L_k <=
+   sqrt(8 k I_k^real)`, `B_k^loc <= 2 sqrt(I_k^real)`, and `int ell_k(v)/sqrt(1+|v|) dv < 0.69526
+   (I_k^real)^(2/3)`), critical Watson-Macdonald `K_{i*omega}(2*sqrt(m_*))` exponent cancellation
+   `cosh(pi*omega) exp(-pi*|omega|) <= 1` (`I_k^real < 0.15 << 2k` at `k = 48`), and `Foil S84-A1`
+   showing interior-strip poles (`theta_0 = pi/4`) amplify mode `51` by `> 2100x`.
+48. **`su2-3d-minimum-pinch-handle-and-multipinch-invariance-140`**: Exhaustive 3D polycube and exact
+   rational `F_2`-closed matroid certificate closing all higher-order multi-pinch isolated-vertex
+   non-circuits inside the `0.05020` turning-vacancy budget at `b <= 1.40`: enumerating all `1 + 3 +
+   15 + 86 + 534 = 639` canonical connected 3D polycubes (`|P| <= 5`) to prove zero pinched polycubes
+   (`E_4 >= 1`) exist for `|P| <= 4` and every `|P| = 5` pinched polycube (`24` orientations) has `22`
+   faces (`+16` faces over a `6`-face cube, `E_4 = 1`, `nul = 1`), certifying exact pinch-handle Haar
+   and `F_2`-matroid invariance on the `44`-face two-isolated-vertex double-pinched 4-cycle cluster
+   (`E_4 = 6`, `nul = 3`: `(1,1) -> -16`, `(1,2) -> +36`, `(2,1) -> +36`, `(2,2) -> 0`, `(1,3) -> +64`),
+   and bounding the entire all-order `r`-pinch (`r >= 1`) geometric series below `5e-7` (`2.08e-8 <<
+   0.05020`, per-pinch damping `< 1e-6`).
+49. **`su2-sixfold-fourcycle-allspin-fusion-law-and-adjoint-trichotomy-140`**: Exact rational
+   representation-theoretic and binary-matroid certificate giving the universal closed-form moment and
+   cumulant formulas across ALL spins `(d_1, d_2, d_3) in Z_{>=2}^3` on the `48`-face (`6+10+32`)
+   pure-sixfold 4-cycle `A_48^(6)` (`E_6 = 4`, `E_4 = 0`, `nul = 4`): verifying `27/27` exact identity
+   on `(Z/6Z)^4` for `d_i in {2, 3, 4}` (`M = d_1^2 d_2^2 dim Inv(End V_{d_1} x End V_{d_2} x End V_{d_3})`,
+   `C = d_1^2 d_2^2 N_3^int` for `d_1 != d_2` and `d^4(N_3^int - 4(min(d,d_3)-1))` for `d_1 = d_2 = d`),
+   proving the infinite-lattice sign trichotomy across `[2..16]^3 = 3,375` triples (`C < 0` ONLY at
+   `(2,2,2) -> -48` and `(2,2,d_3>=3) -> -32`; `C = 0` ONLY at `(3,3,2) -> 0` and `(3,3,3) -> 0`;
+   `C > 0` everywhere else with `(3,3,4) -> +243` and `(3,3,d_3>=5) -> +324`), and bounding the
+   convergent all-spin infinite series SV load below `2e-16` (`7.11e-17 << 0.00360`).
