@@ -1,0 +1,401 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={The angular derivative of a parallel frame based near the face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+The angular derivative of a parallel frame\\[3pt] based near the face\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+An angular quadratic form and vacuum transport\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\Dg}{\mathscr D}
+\newcommand{\tfS}{\mathcal S}
+\newcommand{\wh}{\widehat}
+\newcommand{\dvG}{\,\mathrm{dvol}_g}
+\newcommand{\sM}{\mathsf M}
+\newcommand{\eps}{\epsilon}
+
+\noindent
+Moving the initial data of a parallel frame to a level very
+near a null boundary creates a new angular derivative.
+Here we control that derivative uniformly in the level.
+One ingredient is a bound on a quadratic form with an
+angular gradient on the right. It is useful that the coefficient
+of that gradient is proportional to the depth. No field
+equation is required at the limiting surface.
+
+\section{Statement}
+
+Use the smooth vacuum metric and notation of \cite{P},
+\[
+ g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),\quad
+      L=\p_v/a,\ N=\p_u+b,\ K=\tfrac12\mathcal L_N\gamma,
+       \quad H=\p_v\gamma/(2a),
+\]
+where the Lie derivative is in the angular slots.
+Work on a product, $x$ in a planar disk and $v<0$,
+with continuous coefficients through the face $v=0$ and
+$a,\gamma$ positive there. Use compact margins in $u,x$.
+The only additional hypothesis in the estimates up to
+and including Theorem~\ref{reg} is
+\begin{equation}\label{ass}
+    \sum_j c_j<\infty,\qquad
+ c_j=d_j\sup_{u,x,v\in I_j}|H|,\quad
+ I_j=[-2d_j,-d_j],\qquad d_j=d_0\,2^{-j} .
+\end{equation}
+Here the supremum is over the working label box and the
+indicated levels. An ordinary angular orthonormal frame
+$E_i$ satisfies $\p_v E_i=-aH^\sharp E_i$ from smooth
+interior data. Choose any sufficiently late level $v_c<0$
+and take $r_i$ satisfying
+\[
+        Lr_i=\nu_i,\qquad r_i(v_c)=0,\qquad
+    \xi=(d_x a-\gamma(\p_v b,\cdot))/(2a),\quad
+                               \nu=d_x\log a-\xi .
+\]
+We only use $v\le v_c$. The ordinary derivative
+$\Dg_i r_j=E_i r_j$ acts on components as scalars.
+Set $\theta=\tr H$, $\kappa=\tr K$, $A=N\log a$,
+$\alpha=\xi-Hr$, $P=A-2\xi\cdot r+H(r,r)$.
+For $e_i=E_i-r_i L$, $T=N-r_iE_i+|r|^2 L/2$ put
+\[
+ M_{ij}=g(\nabla_{e_i}T,e_j),\quad S=\wh{\sym M},\qquad
+                         G_0=P+\tr M.
+\]
+A hat removes the angular trace. Put $z=J\omega-\xi$
+for the angular connection $\omega_i=g(\nabla_{E_i}E_1,E_2)$
+and the positive quarter turn $J$.
+
+\begin{thm}\label{reg}
+Fix $v_b<0$ sufficiently late, independent of $v_c$.
+On every smaller label box $Q$ the following hold with
+uniform constants, using Lebesgue measure $\du\dx$:
+\begin{align}
+ \sup_{v_b\le v\le v_c}\norm{\Dg r(v)}_{L^2(Q)}
+ +\norm{\sup_{v_b\le v\le v_c}|S(v)|}_{L^2(Q)}
+ +\norm{\sup_{v_b\le v\le v_c}|G_0(v)|}_{L^1(Q)}&\le C ,
+                                                        \label{main}\\
+ \int_Q\sup_{v_b\le v\le v_c}
+         \left(\frac{|r|^2}{|v|}+|v|\,|z|^2\right)\du\dx&\le C .
+                                                        \label{max}
+\end{align}
+The supremum on the first term of \eqref{main} is outside
+the norm, in contrast with the last two.
+\end{thm}
+
+\section{A bound on the angular quadratic form}
+
+Use $\sigma=\sqrt{\det\gamma}$, $\sM=\sigma\gamma^{-1}$
+and the following affine primitive, with angular components
+in the $E_i$ frame unless otherwise indicated:
+\[
+ F(v)=-\int_v^0 a\dv,\qquad B=d_x F,\quad
+            X_1=\xi-HB,\qquad E_s=\int_{-s}^0 |X_1|^2\dv .
+\]
+In this section $b$ in a depth bound denotes a small positive
+number independent of the shift. Write $s=-v$ and subscripts $[s]$ indicate
+values at $v=-s$. The vector density
+\[
+              \calR=\sM(z+\theta B)
+\]
+is written in angular coordinates, using the angular
+covector in parentheses in those coordinates.
+By \cite[Section 1]{F} and \cite[Section 2]{Frame},
+\[
+    \p_v\calR=2a\sM H X_1,\qquad
+   E_b+\sup_{0<s\le b}(|B_{[s]}|^2/s+s|\calR_{[s]}|^2)
+                        \in L^1_{\rm loc}(\du\dx)
+\]
+for small $b>0$. Indeed $\Div(\sM z)=\sigma\mathcal K-
+\Div(\sM\xi)$, with $\mathcal K$ angular Gauss curvature.
+Thus this choice is exactly the density primitive there
+with initial vector density $\sM z$ at an interior level.
+$B$ can be used with continuous increments in negative $v$
+at almost every label, with its angular derivative
+interpretation obtained by the limit of interior upper
+endpoints in \cite{F}. The bound for $z$ in \eqref{max}
+follows already, since $s\sup|\theta_{[s]}|$ is bounded.
+In scalar frame components,
+\[
+        B'_i=(d_xa)_i-a(HB)_i,\qquad
+  r(v)=B(v)-B(v_c)+\int_v^{v_c}a X_1\dv ,
+\]
+where a prime denotes $\p_v$. This proves the rest of
+\eqref{max}.
+
+For angular tests $f$ with compact label support put
+\[
+            T_s(f)=\norm f_2^2+s\norm{d_x f}_2^2 .
+\]
+All norms without a domain in what follows are on the
+fixed larger label box. We claim for $0<s\le b$ small
+\begin{align}
+ \int f^2\left(E_s+\frac{|B_{[s]}|^2}s+s|z_{[s]}|^2
+             +\int_{-s}^0|\xi|^2\dv\right)\du\dx
+                        &\le C T_s(f),                     \label{form}\\
+ \int f^2 |r_{[s]}|^2\du\dx &\le C s T_s(f)
+                             \qquad(s\ge |v_c|).           \label{r}
+\end{align}
+No longitudinal derivative of $f$ occurs.
+
+Here are details tracking dependence on the starting depth.
+By the fixed-level inequality of \cite[Section 4]{F},
+\[
+      L_s^2:=\int f^2(E_s+|B_{[s]}|^2/s)\du\dx
+          \le C T_s(f)+C s\norm{f\calR_{[s]}}_2^2 .
+\]
+The constants here need only the uniform coefficient bounds,
+the incoming focusing bound for $\kappa$ and smallness of
+$s|\theta|$ at late levels. We use a smooth bounded $f$
+first. Take a sufficiently small fixed dyadic $b$ and let
+$D_s=\sup_{s\le l\le b} L_l/\sqrt{T_l(f)}$ for a nonzero
+test. This number is finite for each $s>0$ by the local
+integrability above. On a band of depth $d_j$ between $s$
+and $b$,
+\[
+      \norm{f\int_{I_j}|H||X_1|\dv}_2
+                   \le C c_j L_{2d_j}/\sqrt{d_j} .
+\]
+If the band is cut short at $s$, use the same right side.
+Since $T_l(f)/l$ is nonincreasing in $l$, for $s\le l\le b$
+we have
+\begin{align*}
+ \frac{\sqrt l\norm{f\calR_{[l]}}_2}{\sqrt{T_l(f)}}
+   &\le C_b+
+      C\left(b\sup|\theta_{[b]}|+\sum_{2d_j\le b}c_j\right)D_s .
+\end{align*}
+The first term covers the smooth $z$ on $-b$, the second
+includes the initial $\theta B$. Choose $b$ small and absorb
+in the estimate for $D_s$. This proves the first two terms
+in \eqref{form} as well as the form bound for $s|\calR|^2$.
+Using $s|\theta_{[s]}|\le C$ gives the $z$ term. For $\xi$
+use $\xi=X_1+HB$ and
+\[
+       \int_{-s}^0 \sup_{u,x}|H|^2\norm{f B}^2_2\dv
+          \le C T_s(f)\int_{-s}^0 |v|\sup_{u,x}|H|^2\dv .
+\]
+The last integral is finite by \eqref{ass}. Formula
+\eqref{r} now follows from the expression for $r$.
+The bounds extend by approximation to tests of finite
+$T_s$, compactly supported in the label margins.
+
+\section{Uniform derivative and the transported quantities}
+
+Fix a smooth compact label cutoff $\eta$ equal to one on
+$Q$. Write $R=\eta r$. Constants from cutoff derivatives
+will not depend on the late endpoints. Set
+\[
+       D_*=\sup_{v_b\le v\le v_c}\norm{\Dg R(v)}_2 .
+\]
+This is finite before uniform estimates, by smoothness.
+Apply \eqref{form} and \eqref{r} to the two components
+of $R(v)$ with this $v$ fixed. Since $\norm{R(v)}_2^2\le
+C|v|$ by \eqref{max} on the cutoff support, we obtain
+\begin{align}
+ \norm{|z||R|}_2+\frac{\norm{|r||R|}_2}{s}
+                            &\le C(1+D_*) ,                 \label{prod}\\
+ \int |R(v)|^2\int_{-s}^0|\xi(w)|^2\dd w\,\du\dx
+                            &\le C s(1+D_*^2) .             \label{pair}
+\end{align}
+For $I_j$ of depth $d$ the second bound also holds with the
+whole band in the inner integral and $s$ replaced by $2d$ on
+the right whenever $v$ is in that band. We will need
+smallness of the coefficient in the first term involving $z$
+in \eqref{prod}. More precisely,
+\begin{equation}\label{small}
+       \norm{|z||R|}_2\le C_\epsilon+\epsilon D_*
+\end{equation}
+for all sufficiently late $v_b$ and $v_b\le v\le v_c$.
+Indeed in the preceding estimate for $\calR$, now with the
+already established bound $D_s\le C$, start the transport
+at a fixed dyadic depth $b'$ much smaller than $b$.
+The coefficient of $\sqrt{T_s(f)}$ in the bound for
+$\sqrt s\norm{fz}_2$ is then at most
+\[
+ C\left(b'\sup|\theta_{[b']}|+\sum_{2d_j\le b'}c_j
+                       +s\sup|\theta_{[s]}|\right),
+\]
+apart from $C_{b'}\sqrt s\norm f_2$ from the initial
+smooth $z$. This tends uniformly to zero with $b'$ for
+$s\le b'$. Apply with $f$ a component of $R$ and divide
+by $\sqrt s$. The constants in \eqref{form} are those
+already fixed before choosing $b'$.
+
+The exact transport and fixed-level derivative identities
+of \cite[Theorem 1]{P} give
+\begin{align*}
+ |\p_v S|&\le C|H||M|,\\
+ |M|&\le C\left(|K|+|\Dg r|+(|\xi|+|z|)|r|+|H||r|^2\right),\\
+ \tfS r&=\wh K-S-\wh{(z+\theta r/2)\odot r},
+       \qquad \tfS r=\wh{\sym\Dg r}.
+\end{align*}
+Here $\odot$ denotes the symmetric product. Incoming
+Raychaudhuri and the two-sided margins give
+$\sup_v\norm{\eta K(v)}_2\le C$. Indeed
+$N(\kappa/a)=-|K|^2/a$ and $|\kappa|\le C$. Integration
+along incoming lines followed by integration in their
+angular starting labels suffices, since the angular
+Jacobian with area density has logarithmic derivative
+$\kappa$.
+
+On a band $I_j$ intersected with $[v_b,v_c]$, all but the
+$|\xi||r|$ term in the bound for $M$ give
+\[
+  \norm{\int_{I_j}|H|\big(|\eta K|+|\eta\Dg r|+|z||R|
+                                 +|H||r||R|\big)\dv}_2
+                 \le C (c_j+c_j^2)(1+D_*)
+\]
+by \eqref{prod} and the product rule. For the omitted term,
+Cauchy--Schwarz in $v$ and then \eqref{pair} with $2d$
+give
+\begin{align*}
+ \norm{\int_{I_j} |H|\,|\xi|\,|R|\dv}_2^2
+ &\le C\frac{c_j^2}{d^2}
+  \int_{I_j}\int |R(v)|^2
+            \left(\int_{-2d}^0|\xi|^2\dd w\right)\du\dx\dv\\
+ &\le C c_j^2(1+D_*^2).
+\end{align*}
+The integrals involving $R$ are always restricted to
+$[v_b,v_c]$. In particular, choosing $v_b$ sufficiently
+late and dyadic, for any prescribed $\epsilon>0$ we have
+\begin{equation}\label{hm}
+        \norm{\int_{v_b}^{v_c}|H||\eta M|\dv}_2
+                          \le \epsilon(1+D_*) .
+\end{equation}
+At $v_c$ the two components of $r$ are identically zero,
+hence $M=K$. Thus
+$\norm{\sup_v|\eta S(v)|}_2\le C+\epsilon D_*$.
+
+To close the estimate, the equality
+\[
+         \int|\Dg R|^2\dd A_\gamma
+             =2\int|\tfS R|^2\dd A_\gamma
+\]
+holds at each fixed $u,v$, since the difference of the
+integrands with area is twice $d_xR_1\wedge d_xR_2$.
+Using the fixed-level identity for $\tfS r$ with
+\eqref{prod}, \eqref{small} and $s\sup|\theta|\to0$
+therefore gives $D_*\le C_\epsilon+C\epsilon D_*$ after
+taking $v_b$ sufficiently late. Constants multiplying
+$\epsilon$ are independent of the chosen late levels.
+This proves uniform bounds for the first two terms of
+\eqref{main}.
+
+At $v_b$ the formulas for $P,M$ give a uniform label
+$L^1$ bound on $G_0$. Indeed $r$ and $\Dg r$ are bounded
+in label $L^2$ there and the original coefficients at that
+fixed interior level are smooth. Also
+\[
+       \int_{v_b}^{v_c}\int_Q |\alpha|^2\du\dx\dv
+            \le C\int_{v_b}^{v_c}
+                \left(\norm{\xi}_2^2+|v|\sup_{u,x}|H|^2\right)\dv
+            \le C ,
+\]
+using \eqref{max}, \eqref{ass} and \cite{Sq} on a slightly
+larger interior label box for the $\xi$ norm. Now use
+$LG_0=-|\alpha|^2-H:M$ and \eqref{hm}. This completes
+the proof of Theorem~\ref{reg}.
+
+\section{Pointwise comparison when one direction is controlled}
+
+\begin{cor}\label{transfer}
+Suppose in addition that the parallel connection along
+$\p_{x^1}$ obeys the envelope hypothesis of
+\cite[Theorem 3]{P}. With $r$ still based at $v_c$ there
+is an envelope $B_1(v)$ independent of $v_c$ and a
+nonnegative function $J_c$ of the labels with
+$\norm{J_c}_{L^2(Q)}\le C$ such that
+\[
+ |r|\le C,\qquad |H|+|\xi|+|z|+|A|\le B_1,\qquad
+                            |M|\le B_1+J_c .
+\]
+\end{cor}
+\begin{proof}
+Use $\bar r(v_b)=0$ and $L\bar r_i=\nu_i$.
+Theorem 3 of \cite{P} gives the middle bound and
+bounds $\bar r$ uniformly and $\bar M$ by an envelope.
+Now $r=\bar r+r(v_b)$ as scalar component functions.
+The ordinary derivatives in $x$ of $r(v_b)$ are uniformly
+in label $L^2$ by Theorem~\ref{reg} and uniform ellipticity.
+Thus $\Dg(r-\bar r)$ is bounded at every $v$ by a common
+label function of this class. In the formula for $M$
+the only further changes come from the angular connection
+and from the algebraic terms involving $H,\xi,r,\bar r$.
+These have envelopes as asserted.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{P} \emph{Two transported connection coefficients
+at a compressed exit}, \texttt{parallelclock.tex}.
+\bibitem{Sq} \emph{Torsion and a maximal shift estimate from
+continuity}, \texttt{squareflow.tex}.
+\bibitem{F} \emph{A comparison between two null cuts},
+\texttt{twofaces.tex}.
+\bibitem{Frame} \emph{A controlled connection remainder on every
+angular graph}, \texttt{screenprimitive.tex}.
+\end{thebibliography}
+\end{document}

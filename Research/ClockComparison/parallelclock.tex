@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Two transported connection coefficients at a compressed exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Two transported connection coefficients\\[3pt] at a compressed exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Vacuum on the original side and a change of angular frame\par}
+\bigskip
+
+\newcommand{\p}{\partial}
+\newcommand{\HH}{\mathbb T}
+\newcommand{\dvG}{\,\mathrm{dvol}_g}
+\newcommand{\tfS}{\mathcal S}
+\newcommand{\tb}{\mathcal B}
+\newcommand{\om}{\omega}
+\newcommand{\Dg}{\mathscr D}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\Rm}{\operatorname{Rm}}
+
+\noindent
+The angular derivative of a null hypersurface in a second
+time coordinate involves large terms from the first chart.
+Transporting all four frame vectors along the outgoing rays
+has a benefit beyond the usual curvature formula. A vacuum
+identity eliminates the two most singular curvature components
+from the transport equations for three particular coefficients.
+On a moving time section the same three coefficients give
+the trace and the two trace-free symmetric components of
+an ordinary derivative of a pair of scalar functions. We
+keep track of the angular rotation term in this comparison.
+
+\section{The frames}
+
+Work with the smooth vacuum product
+\[
+  g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),\qquad
+  L=a^{-1}\p_v,\quad N=\p_u+b,
+\]\[
+  K=(\p_u+\mathcal L_b)\gamma/2,\qquad H=\p_v\gamma/(2a).
+\]
+Set $\sigma=\sqrt{\det\gamma}$, $\theta=\tr H$,
+$\kappa=\tr K$,
+\[
+  A=N\log a,\qquad
+   \xi=(d_x a-\gamma(\p_v b,\cdot))/(2a),\qquad
+   \nu=d_x\log a-\xi .
+\]
+Both null fields are future directed with $g(N,L)=-1$.
+Let $E_i$, $i=1,2$, be an oriented angular orthonormal
+frame with $\p_v E_i=-a H^\sharp E_i$ in components.
+Write $J$ for positive rotation by a right angle and
+$\omega_i=g(\nabla_{E_i}E_1,E_2)$, $z=J\omega-\xi$
+as in \cite{Frame}. All angular tensors in frame formulas
+are in these two components. Take any pair $r_i$ with
+\begin{equation}\label{parallel}
+                        L r_i=\nu_i .
+\end{equation}
+The following is a fully parallel frame along $L$,
+\[
+ L,\qquad e_i=E_i-r_i L,\qquad
+             T=N-r_i E_i+\tfrac12 |r|^2 L .
+\]
+Indeed $\nabla_L L=0$, $\nabla_L E_i=\nu_i L$ and
+$\nabla_LN=\nu_i E_i$. Repeated angular indices are summed.
+Define the scalar, pair and matrix
+\[
+  P=g(\nabla_T L,T),\qquad
+  \alpha_i=g(\nabla_{e_i}L,T),\qquad
+  M_{ij}=g(\nabla_{e_i} T,e_j).
+\]
+The letter $M$ here denotes a connection matrix. Put
+$m=\tr M$, $S=\widehat{\sym M}$, with a hat removing
+the two-dimensional trace. Also use $G_0=P+m$.
+
+\begin{thm}\label{trans}
+The following identities hold with the first index of
+$M$ the differentiating slot,
+\begin{align}
+ P&=A-2\xi\cdot r+H(r,r),\qquad \alpha=\xi-Hr,              \label{P}\\
+ M_{ij}&=K_{ij}-D_i r_j+\alpha_i r_j+\tfrac12|r|^2H_{ij},  \label{M}\\
+ L G_0&=-|\alpha|^2-H:M,\qquad
+                L S=-\widehat{\sym(HM)} .                  \label{evol}
+\end{align}
+Here $D$ is the angular covariant derivative at fixed $u,v$.
+With $\Dg_i r_j=E_i(r_j)$ and
+$\tfS r=\widehat{\sym\Dg r}$,
+\begin{equation}\label{K}
+ S=\widehat K-\tfS r-
+             \widehat{(z+\tfrac12\theta r)\odot r},
+ \qquad v\odot w=\tfrac12(vw^t+wv^t).
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Use $\nabla_N L=\xi_i E_i-A L$ and
+$\nabla_{E_i}L=H_{ij}E_j-\xi_i L$ to obtain \eqref{P}.
+As $\nabla_L T=0$, calculate $\nabla_{E_i}T$ in
+\eqref{M} instead. Projection against $E_j$ gives
+$K_{ij}-D_i r_j+|r|^2 H_{ij}/2$ and projection against
+$-r_j L$ gives $r_j\alpha_i$.
+Now $D r=\Dg r+\omega\otimes Jr$ and
+$\widehat{\omega\odot Jr}=\widehat{(z+\xi)\odot r}$.
+For symmetric two by two $H$,
+\[
+    \widehat{(Hr)\odot r}
+       =\tfrac12 |r|^2\widehat H+
+                          \tfrac12\theta\,\widehat{r\otimes r}.
+\]
+This proves \eqref{K}.
+
+Take $\Rm(X,Y)=[\nabla_X,\nabla_Y]-\nabla_{[X,Y]}$
+and write $\Rm(X,Y,Z,W)=g(\Rm(X,Y)Z,W)$.
+The two brackets needed for transport are
+\[
+         [L,T]=P L-\alpha_i e_i,\qquad
+         [L,e_i]=\alpha_i L-H_{ij}e_j .
+\]
+Differentiating in the parallel frame gives
+\[
+       LP=\Rm(L,T,L,T)-|\alpha|^2,\qquad
+       L M_{ij}=\Rm(L,e_i,T,e_j)-H_{il} M_{lj}.
+\]
+The curvature matrix in the second formula has trace
+$-\Rm(L,T,L,T)$ by $\Ric(L,T)=0$.
+Its trace-free symmetric part vanishes by
+$\widehat{\Ric(e_i,e_j)}=0$, since the all-screen
+contraction is a multiple of the identity in two dimensions.
+This proves \eqref{evol}.
+\end{proof}
+
+\section{Clock sections}
+
+Use a smooth open isometric embedding into a temporal chart
+of a Lorentzian metric $G$ of class $\W$. The image is open,
+and the metric there is smooth. We use compact margins except
+at the limiting surface and both time form and time vector
+uniformly timelike. Put
+\[
+ X=-\nabla t,\quad \mu=-g^{-1}(dt,dt),\qquad
+ h=Nt,\quad k=Lt,\quad Z_i=(E_i t)/k,\quad p_i=Z_i-r_i
+\]
+for the pulled back time $t$. Write $\HH=\nabla^2t$ and
+$g_*=1+|\p G|$ in target coordinates, evaluated along the
+embedding. On the cut $u,t$ constant, the tangent basis is
+\[
+    e_i'=e_i-p_i L=E_i-Z_i L .
+\]
+These vectors have uniformly bounded target components by
+the spacelike slice condition. Denote the second null normal
+by $Q=T-p_i e_i+|p|^2 L/2$. We have
+\[
+   X=k Q+\frac{\mu}{2k}L,\qquad
+        K^t_{ij}=g(\nabla_{e'_i}Q,e'_j)
+            =-\frac1k\HH(e'_i,e'_j)-\frac{\mu}{2k^2}H_{ij} .
+\]
+Use $\Dg^t_i p_j=e_i' p_j$ on the scalar components,
+$\tb^t p=\tr\Dg^t p$, $\tfS^t p=\widehat{\sym\Dg^t p}$
+and $\kappa^t=\tr K^t$.
+
+\begin{thm}\label{clock}
+We have
+\begin{align}
+ \tfS^t p &= S-\widehat{K^t}
+   -\widehat{\big(z+\theta r+\tfrac12\theta p\big)\odot p},
+                                                          \label{tfhit}\\
+ \frac{X\log k}{k}
+   &=\tb^t p-G_0-(z+\theta r)\cdot p
+       -\tfrac12\theta |p|^2+\kappa^t
+                         +\frac{\HH(X,L)}{k^2}.              \label{tracehit}
+\end{align}
+In particular the component derivative is taken at fixed
+$t,u$, with no undifferentiated factor $a$ multiplying it
+when $k\,\dvG$ is converted to cut variables. No derivative
+of the lapse occurs in the error terms of these two formulas.
+\end{thm}
+
+\begin{proof}
+Write $D^t$ for covariant differentiation in the cut.
+Differentiating $Q$ and using parallel transport along
+$L$ gives
+\[
+ K^t_{ij}=M_{ij}-(D^t_i p)_j+
+                       \alpha_i p_j-\tfrac12 |p|^2 H_{ij}.
+\]
+For instance, the change of connection from
+$g(\nabla_{e_i}e_l,e_j)$ to $g(\nabla_{e'_i}e'_l,e'_j)$
+is $p_j H_{il}-p_l H_{ij}$. In the original angular
+frame the connection form on this cut is
+$\omega^t=\omega-HJ Z$, by the same calculation.
+Consequently
+\[
+    J\omega^t=\alpha-Hp+z+\theta(r+p),\qquad
+              D^t p=\Dg^t p+\omega^t\otimes Jp .
+\]
+The trace-free component follows by the two-plane identities
+in the proof of Theorem~\ref{trans}. For the trace we get
+\[
+ \tb^t p = m+2\alpha\cdot p-H(p,p)
+           +(z+\theta r)\cdot p+\tfrac12\theta |p|^2-\kappa^t .
+\]
+Finally
+\[
+      \frac{X\log k}{k}
+          =-g(\nabla_Q L,Q)+\frac{\HH(X,L)}{k^2}
+          =-P+2\alpha\cdot p-H(p,p)+\frac{\HH(X,L)}{k^2}
+\]
+since $\nabla_L L=0$ and $dt=-g(X,\cdot)$. This proves
+\eqref{tracehit}.
+\end{proof}
+
+\section{Control from one angular direction}
+
+For the rest of the paper assume $x$ runs in a planar
+disk, $v_b\le v<0$, and the product is continuous up to
+$v=0$ with $a,\gamma$ strictly positive there. Take
+compact margins in $u,x$. Shrink boxes when needed.
+For $d_j=2^{-j}d_0$ use bands $I_j=[-2d_j,-d_j]$
+starting with $v_b=-2d_0$. We call a nonnegative
+function $B(v)$ an envelope if $B\ge 1$ and
+\[
+             \sum_{j\ge0}d_j\sup_{I_j} B<\infty .
+\]
+Bounds on compact interior levels are understood. Envelopes
+are integrable. Moreover $1+\int_{v_b}^v B^2\dv$ is bounded
+by another envelope. In fact its band numbers are bounded by
+\[
+       d_j+C\sum_{i\le j}2^{i-j}(d_i\sup_{I_i} B)^2 .
+\]
+These definitions are unchanged up to constants by starting
+at a different level.
+
+Consider any smooth normalized null frame along $L$
+parallel transported from smooth interior data, with $L$
+as its first null vector. For an angular vector $D$, let
+$\Omega_D$ denote the matrix of spacetime connection
+coefficients of that frame in direction $D$. One can
+take the frame in Section 1. Changing parallel frames
+initially by a smooth Lorentz transformation adds to the
+bound for $\Omega_{\p_{x^1}}$ at most a fixed factor
+and a fixed constant, since the change of frame in components
+is independent of $v$.
+
+\begin{thm}\label{profile}
+Suppose
+\begin{equation}\label{hyp}
+                |\Omega_{\p_{x^1}}|\le B(v)
+\end{equation}
+for an envelope. In the frame of Section 1 with $r(v_b)=0$
+one has $|r|\le C$ and, for a possibly larger envelope $B_1$,
+\[
+   |H|+|\alpha|+|\xi|+|\omega|+|z|+|M|+|P|+|A|
+                     \le B_1(v).
+\]
+In particular both angular directions in the fully parallel
+frame have such a connection bound. These estimates do
+not require control of the derivative of $\Omega_{\p_{x^1}}$.
+\end{thm}
+
+\begin{proof}
+Take the unit direction $D$ of $\p_{x^1}$, uniformly
+comparable in size with $\p_{x^1}$. Write $B$ also for
+a constant multiple plus a constant as necessary.
+First $|H(D,\cdot)|\le B$ by \eqref{hyp} and hence
+$|H|\le C(B+|\theta|)$ by the two-dimensional trace.
+Outgoing focusing gives $\theta'=-a|H|^2$, with
+prime denoting $\p_v$. Area continuity and
+$(\log\sigma)'=a\theta$ give a uniform bound on
+$\int|\theta|\dv$ on each ray, by monotonicity and
+the bounded initial value. Consequently
+\[
+ |\theta(v)|\le C\left(1+\int_{v_b}^v B^2\dv\right)
+\]
+by Gronwall with coefficient $C|\theta|$. This proves
+the required estimate for $H$.
+
+Set $Z_0=z+\theta r$ in this proof only. The projected
+connection $\omega^\parallel_i=g(\nabla_{E_i}e_1,e_2)$
+of the parallel frame satisfies
+\[
+   \omega^\parallel=\omega-HJr,\qquad
+              J\omega^\parallel=\alpha+Z_0 .
+\]
+As both $\alpha(D)$ and $\omega^\parallel(D)$ occur
+in the controlled direction, $|\alpha|\le C(B+|Z_0|)$.
+For scalar frame components the equation of \cite[Section 2]{Pair}
+gives
+\begin{align*}
+ z'&=a(H-\theta\Id)z+a(2H-\theta\Id)\xi-\theta r',\\
+ Z_0'&=a(H-\theta\Id)Z_0+a(2H-\theta\Id)\alpha .
+\end{align*}
+The second line follows from focusing and
+$2H^2-2\theta H+(\theta^2-|H|^2)\Id=0$.
+Gronwall now bounds $Z_0$ by $C(1+\int_{v_b}^v |H|B\dv)$
+using the uniform integrability of $|H|$. This has an
+envelope, as does $\alpha$.
+
+For $b^*_i=\gamma(b,E_i)$ one has
+$(b^*)'=aH b^*+a(\nu-\xi)$. It follows that
+\[
+                 (r-b^*)'=a\alpha+aH(r-b^*) .
+\]
+Thus $r$ is bounded since $b$ is bounded. This gives
+the remaining angular bounds for $\xi,z,\omega$.
+The row $M(D,\cdot)$ is controlled by \eqref{hyp}.
+Knowing a row along any unit direction and the two
+entries of the trace-free symmetric part determines a
+two by two matrix, with uniform inverse estimate. Thus
+$|M|\le C(B+|S|)$. Using \eqref{evol}, first for $S$
+by Gronwall and then for $G_0$ by integration, gives
+envelopes for both. Now $P=G_0-m$ and \eqref{P} give
+the result.
+\end{proof}
+
+These bounds refer to the initial frame specified in
+Theorem~\ref{profile}. Translating the parallel frame by
+new initial data depending on a late level can introduce
+large angular derivatives. We treat that issue separately
+in \cite{Fixed}.
+
+\begin{thebibliography}{9}
+\bibitem{Frame} \emph{A controlled connection remainder on every
+angular graph}, \texttt{screenprimitive.tex}.
+\bibitem{Pair} \emph{Parallel frame equations for the incoming
+shear and the lapse}, \texttt{angularpair.tex}.
+\bibitem{Fixed} \emph{The angular derivative of a parallel
+frame based near the face}, \texttt{lateframe.tex}.
+\end{thebibliography}
+\end{document}
