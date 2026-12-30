@@ -37,7 +37,7 @@ theorem finiteLatticeFourier_ofReal_re (f : Site4D L→ℂ) (q : Site4D L) :
   have h : (fun x : Site4D L ↦ ((f x).re:ℂ))=
       fun x ↦ (2:ℂ)⁻¹*(f x+star (f x)) := by
     funext x
-    apply Complex.ext <;> norm_num [Complex.mul_re,Complex.mul_im,Complex.inv_re,Complex.inv_im] <;> ring
+    apply Complex.ext <;> norm_num [Complex.mul_re,Complex.mul_im,Complex.inv_re,Complex.inv_im]; ring
   rw [h,finiteLatticeFourier_const_mul]
   change _=(2:ℂ)⁻¹*_
   rw [show (fun x ↦ f x+star (f x))=f+(fun x ↦ star (f x)) from rfl,
@@ -50,7 +50,7 @@ theorem finiteLatticeFourier_ofReal_im (f : Site4D L→ℂ) (q : Site4D L) :
       fun x ↦ (-Complex.I/2)*(f x-star (f x)) := by
     funext x
     apply Complex.ext <;>
-      norm_num [div_eq_mul_inv,Complex.mul_re,Complex.mul_im,Complex.inv_re,Complex.inv_im] <;> ring
+      norm_num [div_eq_mul_inv,Complex.mul_re,Complex.mul_im,Complex.inv_re,Complex.inv_im]; ring
   rw [h,finiteLatticeFourier_const_mul]
   rw [show (fun x ↦ f x-star (f x))=f-(fun x ↦ star (f x)) from rfl,
     finiteLatticeFourier_sub,finiteLatticeFourier_star]
