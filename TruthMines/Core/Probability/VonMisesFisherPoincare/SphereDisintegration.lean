@@ -162,7 +162,9 @@ theorem exists_polarSphere_latitude (n : ℕ) (x : Metric.sphere (0 : E (Fin (n 
     have h := norm_sq_splitCoord (n + 1) x.1
     rw [hx,one_pow] at h
     have hsin := Real.sin_nonneg_of_nonneg_of_le_pi hθ.1 hθ.2
-    nlinarith [Real.sin_sq_add_cos_sq θ,norm_nonneg z]
+    apply (sq_eq_sq₀ (norm_nonneg z) hsin).mp
+    rw [← hcos] at h
+    exact (by linarith [Real.sin_sq_add_cos_sq θ] : ‖z‖ ^ 2 = Real.sin θ ^ 2)
   obtain ⟨y,hy,hyz⟩ : ∃ y : E (Fin (n + 1)), ‖y‖ = 1 ∧ ‖z‖ • y = z := by
     by_cases hz : z = 0
     · exact ⟨e0 (n+1),norm_e0 _,by simp [hz]⟩
@@ -193,9 +195,14 @@ theorem integral_uniformSphere_polar (n : ℕ)
   have hx (x : Metric.sphere (0 : E (Fin (n+2))) 1) :
       (∫ g, F (blockSphereAct g x) ∂μ) = A (sphereLatitude n x) := by
     obtain ⟨y,hy⟩ := exists_polarSphere_latitude n x
-    simp only [← hy,blockSphereAct_polarSphere]
-    exact integral_orthSphereAct
-      (hF.comp ((continuous_polarSphere (n+1)).comp (continuous_const.prodMk continuous_id))) y
+    calc
+      _ = ∫ g, F (polarSphere (n+1) (sphereLatitude n x) (orthSphereAct g y)) ∂μ := by
+        apply integral_congr_ae
+        exact ae_of_all _ fun g => congrArg F
+          ((congrArg (blockSphereAct g) hy.symm).trans
+            (blockSphereAct_polarSphere (n+1) g (sphereLatitude n x) y))
+      _ = _ := integral_orthSphereAct
+        (hF.comp ((continuous_polarSphere (n+1)).comp (continuous_const.prodMk continuous_id))) y
   have hinv (g : Orth (n+1)) :
       (∫ x, F (blockSphereAct g x) ∂ν) = ∫ x, F x ∂ν := by
     let R := blockOrthogonal (orthToLinearIsometryEquiv g)
