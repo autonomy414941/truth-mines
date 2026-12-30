@@ -1,0 +1,714 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Causal opening at a continuous vacuum null face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Causal opening at a continuous\\[3pt] vacuum null face\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Comparing the generators without differentiating the shift in the estimates\par}
+\bigskip
+
+\noindent
+Consider a continuous double-null chart on the smooth vacuum side
+of a null face. Assume bounded deformation of the incoming screen
+and bounded incoming derivative of the lapse. We prove asymptotically
+sharp interior and exterior bounds for light propagation in thin
+rectangles, including arbitrarily large ratios of the two null
+lengths. There is no bound on any derivative of the shift. The
+angular dimension two enters in a rigidity estimate for the
+relative motion of two families of generators.
+
+A direct comparison of shifts in coordinates would cost their
+modulus of continuity times the long length. On highly eccentric
+rectangles this could be much larger than the aperture of the light
+cone. Instead we first bound an average using the difference of two
+conservation laws. The resulting estimate has a borderline power.
+The two families move by almost isometries for a common metric.
+In conformal coordinates their relative displacement is almost
+holomorphic. Applying the mean value principle on a larger disk
+gives the extra power needed to sum errors over all finer scales.
+
+\section{Geometry and results}
+
+Use local products in $(u,v,x)$, with $x$ in a planar disk and
+$v<0$. The metric
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu)
+\]
+is smooth vacuum in the interior, continuous and nondegenerate
+up to $v=0$, with $a>0$ and $\gamma$ positive definite there as
+well. Let
+\[
+ N=\partial_u+b,\quad L=a^{-1}\partial_v,\quad
+ K=\tfrac12(\partial_u+\mathcal L_b)\gamma,\quad
+ \chi=\tfrac12\partial_v\gamma,\quad H=\chi/a,
+ \qquad |K|+|N\log a|\le C.
+\]
+Both null fields are future directed. Use compactly contained
+label domains and allow margins in the coordinates. All estimates
+are local and uniform there. Write
+$\Phi_r(q,p)x$ for angular transport by $N$ from $u=p$ to $u=q$
+at fixed $v=r$. We also use this notation for $r=0$.
+
+\begin{thm}\label{cones}
+Consider $I=[p,p+l]$ and $[r,r+d]\subset[-2h,-h]$, $l,d>0$.
+As $l,h\to0$ with no restriction on $d/h$ other than the
+inclusion, the following hold uniformly. Normalize $\gamma$ at
+the initial point $(p,r,x)$ to $I_2$, by a constant linear change,
+and write $a_*$ for the lapse there.
+\begin{enumerate}
+\item The endpoints of future causal paths from $(p,r,x)$ to
+the opposite corner in $(u,v)$ lie in the angular disk
+\[
+ \left|x'-\Phi_r(p+l,p)x\right|
+                   \le (1+o(1))\sqrt{2a_*ld}.
+\]
+\item The endpoints of future piecewise smooth timelike paths
+contain the corresponding open disk with factor $1-o(1)$.
+For each fixed fraction below one these paths may be taken with
+$u$ affine in $v$ and proper length at least $c\sqrt{ld}$, with
+$c>0$ depending on that fraction and the coefficient bounds.
+\item In these statements the centre can equivalently be computed
+at any level of $[r,r+d]$. If $d/h$ is bounded below by a positive
+constant one can use the flow on the face.
+\end{enumerate}
+All paths here are local to the product.
+\end{thm}
+
+\begin{cor}\label{tail}
+A future causal path tending to an interior label $(u_*,x_*)$
+at $v=0$ satisfies along its tail
+\[
+ |x-\Phi_0(u,u_*)x_*|\le C\sqrt{|v|(u_*-u)}.
+\]
+The same upper bound with a uniform constant applies over any
+segment, using the flow at its initial level and the square root
+of the product of the changes in $u,v$.
+\end{cor}
+
+The argument needs only the two scalar vacuum identities below.
+We give the proof in the normalization needed for time comparison
+with a second continuous spacetime. The $\partial_v$ and angular
+derivatives of the shift occur in interior identities with no
+regularity assumed for them at the face.
+
+\section{Averaging on tubes}
+
+Use angular divergence and norms for $\gamma$, with area density
+$\sigma=\sqrt{\det\gamma}$, expansions
+$\theta=\tr H,\ \kappa=\tr K$ and covector
+\[
+ \xi=(d_x a-\gamma(\partial_v b,\cdot))/(2a).
+\]
+The Raychaudhuri and cross expansion equations are
+\begin{equation}\label{vac}
+ \partial_v\theta=-|\chi|^2/a,\qquad
+ N\theta+(\kappa+N\log a)\theta
+         =\Div\xi+|\xi|^2-\mathcal K ,
+\end{equation}
+where $\mathcal K$ is the angular Gauss curvature. See the
+derivation in \cite[Section 6]{C} or the null system in
+\cite[Section 5]{Kn}. The density satisfies
+\[
+ \partial_v\log\sigma=a\theta,\quad
+ \partial_u\sigma+\partial_i(\sigma b^i)=\kappa\sigma.
+\]
+Since $\theta$ is nonincreasing and bounded above, continuity
+of $\log\sigma$ implies
+\[
+ \sup_{u,x}\int_{-2h}^0|\theta|\dv=o(1).
+\]
+Consequently there is $\alpha=\alpha(h)\to0$ such that on the band
+\begin{equation}\label{ray}
+ h\sup|\theta|+h\sup_{u,x}\int_{-2h}^{-h}|\chi|^2\dv\le\alpha.
+\end{equation}
+For the negative part of $\theta$ use the following interval
+through zero. For the second term then integrate \eqref{vac}.
+In particular the variations of $\gamma$ and $\sigma$ on a
+subinterval of length $d$ are bounded respectively by
+$C\sqrt{\alpha d/h}$ and $C\alpha d/h$.
+
+For $r<0$ transport pulls $\gamma$ back to a metric with
+$u$ derivative equal to the pullback of $2K$. It follows by
+comparison that the flows and inverses are uniformly Lipschitz
+in the angles. This does not require a bound on the coordinate
+derivative of $b$. The flow at zero exists uniquely with the
+same estimates. Indeed any solution of the limiting ordinary
+differential equation, pulled back along the smooth flow at
+$r<0$, moves with speed at most $C\|b_r-b_0\|_\infty$.
+Here and below a level subscript denotes evaluation, not a
+derivative. Existence follows also by compactness.
+
+For an interval $I$ of length $l$, a tube of radius $R$ at
+level $s$ consists of the flow along $N_s$ of an initial
+angular disk of radius $R$. Disk radii may be multiplied by
+fixed constants when taking estimates. Measures in the next
+estimates are the coordinate measures. One can equivalently
+use $\sigma$.
+
+\begin{lem}\label{torsion}
+For each $s\in[-2h,-h]$, uniformly on these tubes,
+\begin{equation}\label{xi}
+ \int_{\mathrm{tube}(s)}|\xi_s|^2\du\dx
+                         \le C\left(\frac{\alpha}{h} R^2+l\right).
+\end{equation}
+Moreover for each $\epsilon>0$ one can replace the last term
+by $\epsilon l$, with the first constant then depending on
+$\epsilon$, for $R,l$ sufficiently small.
+\end{lem}
+\begin{proof}
+Enlarge the tube by a fixed factor and use the transported
+initial angles. Normalize on its centre and scale the disk
+to unit size, removing the fixed factor from the metric.
+The resulting metric $m$ is uniformly close to $I_2$, with
+$|\partial_u m|\le C$. The closeness can be as small as
+prescribed by continuity at the initial cut and the deformation
+bound. We recall the cutoff details to explain the dependence
+in the second assertion.
+
+Extend the Beltrami coefficient of $m$ by a smooth cutoff
+which equals one on the middle three quarters of the disk and
+vanishes near its boundary. The principal solution of the
+Beltrami equation is
+\[
+ \Psi(z)=z+\mathcal C f,\qquad
+ f=\mu(1+\mathfrak B f),
+\]
+where $\mathcal C$ denotes the Cauchy transform and
+$\mathfrak B$ the Beurling transform. Here
+$\mu=(m_{11}-m_{22}+2\mathrm i m_{12})/
+(m_{11}+m_{22}+2\sqrt{\det m})$ before extension.
+We use the classical principal solution theorem and boundedness
+of $\mathfrak B$ on $L^p$, $1<p<\infty$ \cite{AIM}. For any
+fixed finite list of exponents above two, smallness permits
+Neumann inversion. In particular
+\[
+ \|D\Psi-I_2\|_p+\|\Psi-\Id\|_\infty\le C_p\|\mu\|_\infty,\qquad
+ \|\partial_u\Psi\|_\infty\le C .
+\]
+Indeed $f,\partial_u f$ are supported on the disk, the differentiated
+equation gives $\|\partial_u f\|_p\le C$, and the Cauchy kernel is
+locally in the dual space. The inverse has the same spatial
+estimates on bounded sets by the inverse Beltrami equation.
+All maps are smooth diffeomorphisms for the interior data here.
+
+Take $\phi=\psi(\Psi)$ with $\psi$ a smooth cutoff on a disk
+inside the half disk. It is one on a small concentric disk, large
+enough for the original tube by the choice of enlargement. Its
+angular Dirichlet integral is that of $\psi$. In two dimensions
+this can be as small as prescribed by a logarithmic transition
+and sufficiently large fixed enlargement. The cutoff has
+$|N_s\phi|\le C_\psi$. Writing $m=e^{2\omega}|d\Psi|^2$ on
+the relevant part of the disk gives
+\[
+ \int\phi^2\mathcal K\,\sigma\dx=-\int \omega\Delta(\psi^2)
+                                                     \dd^2\Psi .
+\]
+Here the curvature integral is scale invariant and the omitted
+constant in the conformal factor integrates to zero. The $L^1$
+norm of $\omega$ in the new coordinates tends to zero with
+$\|m-I_2\|_\infty$. Indeed
+$2\omega\circ\Psi=\log\sqrt{\det m}-\log J_\Psi$ and
+$J_\Psi\to1$ in $L^2$, giving
+$\int J_\Psi|\log J_\Psi|\to0$ on this fixed set.
+
+Test the second identity in \eqref{vac} with $\phi^2\sigma$.
+The longitudinal terms integrate by parts using the density
+identity and cost $C_\psi R^2\alpha/h$, including the two
+endpoint terms. The divergence costs half the localized
+$\xi$ integral plus a fixed multiple of $l\int|d\psi|^2$.
+First choose the cutoff and then the closeness of $m$ to
+$I_2$. This proves both estimates.
+\end{proof}
+
+
+\section{The difference of two shifts}
+
+Put $J=[r,r+d]\subset[-2h,-h]$. Centre a tube at the flow of
+$x_0$ at the level $r$ from the left endpoint $p$ of $I$. Suppose
+temporarily that
+\begin{equation}\label{stay}
+ |\Phi_s(u,p)x_0-\Phi_r(u,p)x_0|\le R
+           \qquad(u\in I,\ s\in J).
+\end{equation}
+Take a smooth weight $\phi\in[0,1]$ transported by $N_r$ with
+initial support in the disk of radius $2R$ and equal to one
+on the disk of radius $R$, with $|d_x\phi|\le C\sqrt\phi/R$.
+All angular derivatives in estimates for scalar fields can
+use coordinate norms. For levels $w,z$ write $D_{zw}=b_z-b_w$.
+
+\begin{lem}\label{shift}
+Under \eqref{stay}, for $l,h,R$ small,
+\begin{equation}\label{M}
+ M:=\sup_{\substack{w,z\in J\\ w<z}}
+       \frac1{z-w}\int\phi|D_{zw}|^2\du\dx
+       \ \le C\left((\alpha d/h+l)R^2+ld\right).
+\end{equation}
+The supremum includes all subintervals with the same weight.
+\end{lem}
+\begin{proof}
+It is finite by interior smoothness. For a pair $w<z$ write
+$e=z-w$, $D_s=D_{sw}$, and
+$F=\int_w^z a_s\dd s$. We have exactly
+\begin{align}
+ d_x F&=\gamma_z(D_z,\cdot)
+          +2\int_w^z(a_s\xi_s-\chi_s(D_s,\cdot))\dd s,\label{F1}\\
+ N_w F&=\int_w^z N_s a_s\dd s-\tfrac12|D_z|^2_{\gamma_z}
+          +\int_w^z\big(\chi_s(D_s,D_s)-2a_s\xi_s(D_s)\big)\dd s.
+                                                            \label{F2}
+\end{align}
+Indeed $d_x a_s=\gamma_s(\partial_s b_s,\cdot)+2a_s\xi_s$.
+In the second line apply $N_w=N_s-D_s$ at each level.
+In particular no derivative of $\gamma$ in the angles occurs.
+
+By uniform spatial Lipschitz bounds and \eqref{stay} the
+support lies in a fixed enlargement of the corresponding
+tube at every level in $J$. Thus by Lemma~\ref{torsion}
+\[
+ G_J:=\int_J\int_{\supp\phi}|\xi_s|^2\du\dx\dd s
+             \le C((\alpha d/h)R^2+ld).
+\]
+Here and for the rest of this proof write $\int$ for integration
+over $u,x$ on the fixed longitudinal interval. We use the estimate
+\begin{equation}\label{frac}
+ \int\phi\left(\frac1e\int_w^z|D_s|^4\dd s\right)^{1/2}\le C eM .
+\end{equation}
+Indeed scale $[w,z]$ to $[0,1]$. By the one-dimensional fractional
+Sobolev embedding $H^{1/3}\subset L^4$, the left side is controlled
+by the integrated squared $L^2$ norm and difference seminorm.
+The first is bounded by $eM$, and the second is at most
+$eM\int_0^1\int_0^1|t-t'|^{-2/3}\dd t\dd t'$.
+This step avoids any endpoint maximal inequality.
+
+Put $\delta=\sqrt{\alpha d/h}$. By \eqref{ray}, Cauchy--Schwarz
+and \eqref{frac},
+\[
+ \int\phi\int_w^z |\chi_s||D_s|^2\dd s\le C\delta e M,\qquad
+ \int\phi |D_z|\int_w^z |\chi_s||D_s|\dd s\le C\delta e M .
+\]
+For the second bound use also $2|D_z||D_s|\le|D_z|^2+|D_s|^2$.
+The analogous integrals of $|\xi_s|$ times $|D_s|$ or $|D_z|$
+cost at most $C e\sqrt{M G_J}$. In particular
+\begin{equation}\label{nfcost}
+ \int\phi|N_w F|\le C e(l R^2+M+\sqrt{M G_J}).
+\end{equation}
+
+The cancellation giving the power of $l$ in \eqref{M} is to
+integrate $F$ against the difference of the two longitudinal
+currents. With $m=\sigma_z-\sigma_w$ this gives
+\begin{align*}
+ \int\phi\sigma_z d_x F(D_z)
+   &=\left[\int\phi m F\dx\right]_{p}^{p+l}
+       -\int\phi m N_w F-\int\phi F(\kappa_z\sigma_z-\kappa_w\sigma_w)\\
+   &\hspace{1cm}-\int F\big(m N_w\phi+\sigma_z d_x\phi(D_z)\big).
+\end{align*}
+Here $|m|\le C\delta^2$, $|F|\le C e$ and
+$|N_w\phi|\le C\sqrt{\phi}\,|D_{wr}|/R$. Consequently the
+last integral costs at most $C e\sqrt{ld M}$. The other terms
+cost at most
+\[
+ C e\big((\delta^2+l)R^2+\delta^2(M+\sqrt{M G_J})\big)
+\]
+by \eqref{nfcost}. By \eqref{F1} the left side is at least
+$c\int\phi|D_z|^2-C e(\delta M+\sqrt{M G_J})$.
+Divide by $e$, take the supremum and absorb for small $\delta$,
+using Young's inequality for the square roots. This proves
+\eqref{M}.
+\end{proof}
+
+\section{From an integral to a summable power}
+
+\begin{lem}\label{move}
+In the notation of Theorem~\ref{cones}, for every $s\in J$,
+\[
+ |\Phi_s(p+l,p)x_0-\Phi_r(p+l,p)x_0|
+        \le C\sqrt{ld}\left(l+\sqrt{\alpha d/h}\right)^{1/8}.
+\]
+The bound holds also on reversed longitudinal intervals, with
+the same interpretation of $l$ as a length.
+\end{lem}
+\begin{proof}
+Set
+\[
+ \eta=l+\sqrt{\alpha d/h},\qquad r_*=\sqrt{ld},\qquad
+ R=r_*\,\eta^{-1/4}.
+\]
+Then $R\le l^{1/4}\sqrt d$. All required margins hold. At each
+$q\in I$ compare the flows by the map
+$F_q=\Phi_s(p,q)\circ\Phi_r(q,p)$ on the initial disk.
+Differentiation in $q$ costs at most
+$C|D_{sr}(q,\Phi_r(q,p)x)|$ on a label $x$. Cauchy--Schwarz,
+bounded Jacobians and \eqref{M} show
+\begin{equation}\label{move2}
+ \int_{B_R(x_0)}|F_q(x)-x|^2\dx
+         \le Cld M\le C R^4\eta .
+\end{equation}
+Initially this uses \eqref{stay}. For its justification restrict
+to the longest initial subinterval on which \eqref{stay} holds
+for every $s\in J$. The same calculation there, using the original
+$R$ and upper bound $l$, gives \eqref{move2}. The uniform Lipschitz
+bound turns this into $|F_q(x_0)-x_0|=o(R)$, uniformly in $s$.
+Composing with $\Phi_s(q,p)$ precludes a first contact.
+This proves \eqref{stay}. The crude bound from Lipschitz
+interpolation alone would only be of order $r_*$.
+
+Fix $q$. Put $m=\gamma(p,r,\cdot)$ on the initial disk.
+The map $F_q$ is an almost isometry in the tensor sense
+\begin{equation}\label{dist}
+          (1-C\eta)m\le F_q^*m\le (1+C\eta)m .
+\end{equation}
+In fact each transport distorts its own end metrics by
+$\exp(O(l))$. At either end the metrics at the two levels
+differ by $O(\sqrt{\alpha d/h})$ by \eqref{ray}.
+Only comparisons at identical angular points are used.
+
+Scale the initial coordinates by $R$, centre at $x_0$ and use
+a fixed linear normalization for the central metric. We keep
+a fixed disk inside the scaled domain and replace $F_q,m$ by
+the scaled objects, dropping the constant factor in $m$.
+Write $F=F_q$. Then $\|F-\Id\|_2\le C\eta^{1/2}$ and $F$ is
+uniformly close to the identity on smaller disks. Take
+isothermal coordinates $\Psi$ for $m$ as in Lemma~\ref{torsion}
+with the required exponents up through $32$. On a fixed smaller
+disk around $\Psi(0)$ put $P=\Psi F\Psi^{-1}$. Both coordinate
+maps are uniformly H\"older of exponent $\lambda=15/16$.
+By change of variables,
+\[
+ \|P-\Id\|_1\le C\int |F-\Id|^\lambda J_\Psi
+                      \le C\eta^{\lambda/2}.
+\]
+Also $\|DP\|_4\le C$. Indeed apply H\"older to the chain
+rule, using $DF$ and its inverse uniformly bounded and the
+higher $L^p$ estimates on both coordinate maps. For example
+the fourth power has integral bounded by a constant times
+\[
+        \int |D\Psi(F(x))|^4 |D\Psi^{-1}(\Psi(x))|^4 J_\Psi(x)\dx ,
+\]
+where the second factor is in $L^2(J_\Psi\dx)$ and the first
+is in the same space by the $L^{16}$ bound and $J_\Psi\in L^2$.
+The conformal factors in \eqref{dist} disappear from the
+ratio of singular values. The map preserves orientation, so
+$\|\bar\partial P\|_4\le C\eta$.
+
+Subtract from $P-\Id$ the Cauchy transform of $\bar\partial P$
+cut off to this disk. The subtracted term has supremum at most
+$C\eta$, and the remainder is holomorphic on a smaller disk.
+Its value at the centre is bounded by its $L^1$ norm times a
+fixed constant. Hence $|P(\Psi(0))-\Psi(0)|\le C\eta^{\lambda/2}$.
+Returning to the original coordinates gives
+\[
+ |F_q(x_0)-x_0|\le C R\eta^{\lambda^2/2}
+                         \le C r_*\eta^{1/8}.
+\]
+This suffices since $\lambda^2/2-1/4>1/8$. The proof for
+reversed transport uses the same estimates, taking the
+weight from the other end in Lemma~\ref{shift}.
+\end{proof}
+
+In particular, telescope from a level $v=-h$ through the
+levels $-h/2,-h/4,\ldots$ to obtain
+\begin{equation}\label{zero}
+ \left|\Phi_v(p+l,p)x-\Phi_0(p+l,p)x\right|
+     \le C\sqrt{l h}\left(l+\sup_{0<d\le h}\sqrt{\alpha(d)}\right)^{1/8}.
+\end{equation}
+Convergence follows from the geometric series in the square root
+of each band length. We will use both the small factor and the
+weaker uniform bound.
+
+\section{Paths and distance comparison}
+
+We prove a quantitative version of the outer assertion. Consider
+an absolutely continuous path with monotone $v$ in the band, allow
+either sign of the increments in $u$, and set $l$ equal to the
+total variation of $u$, $d$ to that of $v$. Write
+$B=\int|\dot x-b\dot u|$ in coordinates normalized at the start
+of the path. For small $l,h,B$ the following bound holds, with
+$u_1,u_2$ denoting the two longitudinal endpoints and $r$ the
+first level:
+\begin{equation}\label{outer}
+ |x_2-\Phi_r(u_2,u_1)x_1|\le
+       (1+o(1))B+C\sqrt{ld}\big(l+\sqrt{\alpha d/h}\big)^{1/8}.
+\end{equation}
+The first error tends to zero as $l,h,B\to0$.
+In the case of zero variation of either parameter this follows
+directly by transporting or by the triangle inequality.
+
+For the proof take distances between the two angular endpoints
+of a comparison at the metric of its \emph{final} cut. Distances
+are intrinsic on a slightly larger disk. All points compared and
+short paths for the distances stay in a fixed interior subdisk,
+by the elementary bound $|x(t)-x_1|\le C l+B$ and the corresponding
+bound for transports. If necessary take infima on nested disks
+with a fixed margin. Write $E(I')$ for the distance of the
+actual endpoint from the prediction by transport at the first
+level on a subpath $I'$.
+
+Bisect recursively by the sum of the two variations normalized
+by the total variations, inserting no parameter mass on constant
+parts. Equivalently one can add a third summand equal to the
+normalized variation of the path parameter itself. We use this
+last option so every mesh tends to zero. At level $n$ both
+variations $l',d'$ on $I'$ are at most $3\cdot2^{-n}$ times
+their respective totals. For its two children $I_a,I_b$ we have
+\begin{equation}\label{split}
+ E(I')\le E(I_b)+e^{C\eta'} E(I_a)
+             +C\sqrt{l'd'}(\eta')^{1/8},
+      \qquad \eta'=l'+\sqrt{\alpha d'/h}.
+\end{equation}
+Indeed in the second part one can change the transport level
+from the middle to the initial level by Lemma~\ref{move}.
+The error at the middle is carried by the initial-level transport
+using $K$ and changing between the metrics at the three levels
+by \eqref{ray}. This explains why the multiplier is
+$\exp(C\eta')$ even if no spatial derivative of a metric
+coefficient is controlled. The two initial-level motions
+compose exactly, including for changes of sign in $u$.
+
+Along every descending chain $\sum\eta'\le C(l+\sqrt{\alpha d/h})$.
+At each depth $\sum\sqrt{l'd'}\le\sqrt{ld}$. Thus the total cost
+of the last terms in \eqref{split}, including the multipliers,
+is bounded by the last term of \eqref{outer}, with a larger
+constant. On very fine subpaths the remaining sum of distances
+is at most $(1+o(1))B$ in the limit. To see this on a fixed
+interior band use uniform continuity to replace $b$ by its
+initial value on each subpath and on its prediction. The sum
+of the errors tends to zero times $l$. All the metrics on the
+needed small disks are within $o(1)$ of the normalized one by
+continuity. The bounded product of multipliers tends to one as
+$l,h\to0$. This proves \eqref{outer}.
+
+On future causal paths $u,v$ are nondecreasing and
+$|\dot x-b\dot u|_\gamma^2\le 2a\dot u\dot v$. Apply
+Cauchy--Schwarz to obtain the claimed exterior bound. For a
+segment through multiple bands, split at successive halvings
+of the distance to zero. In each piece the same bound with
+a fixed constant applies relative to the face flow by
+\eqref{zero}, with the band's width in place of $d$.
+Measure the errors in coordinates transported on the face.
+Their sum is bounded by Cauchy--Schwarz using the total change
+in $u$ and the sum of the band widths. If the change in $v$
+is smaller than half its initial distance to zero one can
+instead use the single band containing the segment, with
+transport at its first level. This proves Corollary~\ref{tail}.
+
+\section{Filling the cone}
+
+We supply the interior bound, keeping all angular controls in
+physical coordinates. Put $u=p+l\tau,\ v=r+d\tau$,
+$0\le\tau\le1$. Choose $c<\sqrt{2a_*}$ with a fixed positive
+relative margin, and use paths
+\[
+          \dot x=l b(u,v,x)+w,\qquad |w|\le m=c\sqrt{ld}.
+\]
+These have proper speed bounded below by a positive constant
+times $\sqrt{ld}$ when $l,h$ are sufficiently small. Piecewise
+smooth controls suffice. The exterior estimate \eqref{outer}
+applies with $B\le m\Delta\tau$ on each subinterval.
+
+We estimate the angular area reachable from a point by these
+controls, in either direction. Write $\mathcal A(\tau)$ for
+the reachable set at elapsed parameter $\tau$, using strict
+control bound for convenience, and
+$M(\tau)=\int_{\mathcal A(\tau)}\sigma\dx$. In positive time
+the set is open by varying the controls on a short final interval.
+Uniformly, for $0\le\tau\le1$,
+\begin{equation}\label{area}
+             M(\tau)^{1/2}\ge (1-o(1))\sqrt\pi\,m\tau.
+\end{equation}
+For zero control, transport over a time step $\epsilon$ multiplies
+the area density, including the Jacobian, by at least
+$\exp(-C(l+\alpha d/h)\epsilon)$. Indeed the rate is
+$\pm(l\kappa+d a\theta)$ by the density equations.
+On a fixed interior rectangle the drift is smooth. From each
+point the reachable set in that step contains a disk of radius
+$m\epsilon(1-O(\epsilon))$ about the zero-control endpoint.
+Add a linear displacement to the zero-control path and compensate
+for the difference of the drifts, using the spatial Lipschitz
+constant on this fixed rectangle. The implicit constant here
+can depend on the rectangle.
+
+The planar Brunn--Minkowski inequality for adding that disk
+increases the square root of coordinate area by at least
+$\sqrt\pi\,m\epsilon(1-O(\epsilon))$. For weighted area use
+the lower bound of $\sigma$ on the \emph{added} area only,
+and use $\sigma=1+o(1)$ to compare the square root of the
+initial area in this increment. Thus
+\[
+ M(\tau+\epsilon)^{1/2}\ge
+ e^{-C(l+\alpha d/h)\epsilon}M(\tau)^{1/2}
+   +(1-o(1))\sqrt\pi\,m\epsilon(1-O(\epsilon)).
+\]
+Here $o(1)$ is uniform with the size of the rectangle.
+Use the disk itself for a first step from the singleton.
+Iterating equal steps and then sending the mesh to zero
+proves \eqref{area}. This argument needs no uniform bound
+on spatial derivatives of the drift.
+
+At elapsed parameter $1/2$ the outer estimate puts the reachable
+set inside a disk of radius $m/2+o(\sqrt{ld})$ about the
+corresponding transported centre. By \eqref{area} the missing
+area in that disk is $o(ld)$. Apply this both forwards from the
+initial point and backwards from the proposed terminal point.
+Distances between centres can be calculated by transporting
+at the common first level, up to errors $o(\sqrt{ld})$ by
+Lemma~\ref{move}. Transport at that level distorts small
+Euclidean distances by a factor $1+o(1)$ by the metric and
+deformation bounds. If the terminal offset is at most a fixed
+fraction below $m$, the two disks at the middle overlap in
+area at least a fixed positive multiple of $ld$. Their reachable
+sets must therefore meet. Concatenation proves the assertion.
+Letting the two fixed margins be arbitrarily small gives the
+factor stated in Theorem~\ref{cones}. Changing the centre uses
+Lemma~\ref{move} and \eqref{zero} as indicated there.
+
+\section{Two consequences for later use}
+
+We record two details that are useful in comparing charts.
+First, when the control radius $m$ is a fixed multiple of
+$\sqrt{ld}$, the reachable set at time $\tau$ contains the disk
+of radius $m\tau/2$ about the first-level transport and lies
+in the disk of radius $2m\tau$ there. The same assertion applies
+when restarting from any intermediate point, with the appropriate
+elapsed time and initial level. This follows from the preceding
+proof on each subinterval, and holds for small $l,h$ uniformly
+in the length of the subinterval.
+
+\begin{lem}\label{chain}
+At any time $\tau>0$, each reachable point can be connected to
+the endpoint of the zero-control path inside the reachable set
+by a piecewise linear angular path of length at most $C m\tau$.
+In the statement for strict controls take piecewise smooth
+controls with strict bound, including at their one-sided limits.
+\end{lem}
+\begin{proof}
+Keep the given control up to a time $s<\tau$ and then continue
+with zero control. Denote the resulting endpoint by $P(s)$.
+The reachable set contains a disk of radius $m(\tau-s)/3$ about
+$P(s)$, by the interior estimate and \eqref{outer} for zero
+control. Compare $P(s)$ and $P(s+\epsilon(\tau-s))$ by common
+transport from time $s$, with a control on the initial fraction
+$\epsilon$ for the second point. By \eqref{outer} their distance
+is at most $(2\epsilon+o(1))m(\tau-s)$. Take $\epsilon$ a fixed
+small number. Join these points by chords and iterate towards
+$\tau$. Their lengths are summable with bound $Cm\tau$.
+The limit is the original endpoint by smooth dependence on
+this fixed rectangle. It is an interior point, so one can
+finish by one final chord in a disk about it.
+\end{proof}
+
+Second, on any fixed compact longitudinal interval, any fixed
+$D>0$ and any tubes $T_h$ of angular radius $D\sqrt h$ about
+the face flow, one has
+\begin{equation}\label{tiny}
+ \int_{-2h}^0\int_{T_h}|\xi|^2\du\dx\dv=o(h),\quad
+ \sup_{-2h\le s\le0}\int_{T_h}|b_s-b_0|^2\du\dx\le C h^2 .
+\end{equation}
+Indeed subdivide the longitudinal interval into fixed smaller
+pieces. By \eqref{zero} and uniform Lipschitz bounds the tubes
+lie in tubes of radius $C_D\sqrt h$ about the flows at each
+level, with uniform constant also for the subpieces. Apply the
+second assertion in Lemma~\ref{torsion}, taking the subpieces
+sufficiently short for a given tolerance.
+When integrating the proof of \eqref{xi} over $-2h<v<0$,
+keep the endpoint terms and the other $\theta$ terms as
+integrals of $|\theta|$. Their supports are in a fixed
+enlargement of $T_h$ independent of $v$, including on the
+endpoint disks. Their total cost is $o_\epsilon(h)$ by the
+uniform integral tail of $|\theta|$. The remaining cost is
+$O(\epsilon h)$ and the tolerance is arbitrary.
+
+For the second estimate apply Lemma~\ref{shift} successively
+on bands of widths $h'\le h$ using radii $C_D\sqrt h$,
+large enough for \eqref{stay} and the plateau by \eqref{zero}.
+On each band $M\le C h$, so the $L^2(T_h)$ cost of a difference
+of shifts there is at most $C\sqrt{h'h}$. Sum over dyadic bands.
+The same proof and \eqref{frac} show
+\begin{equation}\label{b4}
+ \int_{T_h}\left(\frac1{h'}\int_{-2h'}^{-h'}
+                       |b_s-b_0|^4\dd s\right)^{1/2}\du\dx
+                   \le C h h'\qquad(0<h'\le h).
+\end{equation}
+Indeed first subtract the shift at one end of the band,
+then telescope from that end. On a fixed compact label box
+the analogous upper bounds in \eqref{tiny} for the shift
+and \eqref{b4} are $Ch$ and $Ch'$ respectively, by using
+fixed radii and a finite cover.
+
+The results concern the source geometry only. In particular
+the comparison does not assert uniqueness of the attachment
+of a boundary label in another spacetime.
+
+\begin{thebibliography}{9}
+\bibitem{AIM} K. Astala, T. Iwaniec and G. Martin.
+\emph{Elliptic Partial Differential Equations and Quasiconformal
+Mappings in the Plane}. Princeton, 2009.
+\bibitem{C} \emph{A power gap at weak null exits}.
+Companion calculations in \texttt{celestial.tex}.
+\bibitem{Kn} OpenAI. \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime}.
+\href{https://doi.org/10.83295/42jj-ered}{Preprint, 2026}.
+\end{thebibliography}
+\end{document}
