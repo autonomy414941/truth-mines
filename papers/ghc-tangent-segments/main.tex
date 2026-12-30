@@ -1,0 +1,949 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=24mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={An isolated Hodge-Riemann singularity and the generalized Hodge conjecture},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An isolated Hodge--Riemann singularity}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\Bsc}{\mathrm{B}}
+\newcommand{\st}{\preceq}
+\newcommand{\Om}{\Omega}
+\newcommand{\Prim}{\operatorname{Prim}}
+\newcommand{\prr}{\operatorname{pr}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}An isolated Hodge--Riemann singularity\\[4pt]and the generalized Hodge conjecture}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+
+\begin{abstract}
+Consider two strictly strongly positive classes
+satisfying the cohomological Hodge--Riemann
+relations with a common polarization. Assume
+that even in the triangle with the corresponding
+ample power, the relations hold everywhere
+except at the midpoint of the opposite edge.
+We prove that support in codimension $c$ of
+the midpoint kernel, with a quantitative bound
+on the classes, is equivalent to the generalized
+Hodge conjecture for each fixed $c\ge2$.
+The endpoints can be exchanged by an involution
+and differ by the difference of two ample powers.
+The singularity is quadratic in all kernel
+directions. We also determine an exact rank
+threshold for positive semidefiniteness
+in the product construction. In even degree the
+obstruction comes from pairing degree zero against
+twice the prescribed degree.
+\end{abstract}
+
+\section{A midpoint test}
+
+Use rational singular cohomology on smooth
+connected complex projective varieties. Write
+$N^a$ for classes supported on closed algebraic
+subsets of codimension at least $a$, and $M^a$
+for the largest rational sub-Hodge structure with
+both indices at least $a$. The generalized Hodge
+conjecture means $N^a=M^a$ in all degrees and
+steps \cite{Gro,Voisin}.
+
+Let $L$ be a K\"ahler form representing a very
+ample class on a $D$-fold $Y$. Write $L^{[k]}=L^k/k!$.
+Use $A\st B$ for pointwise strong positivity of
+$B-A$, the cone of nonnegative sums of products
+of forms $\sqrt{-1}\,\eta\wedge\bar\eta$ with
+$\eta$ of type $(1,0)$ \cite{DELV}.
+Fix $c\ge2$, $2c\le j<D$, and put
+\[
+                s=D-j,\qquad \delta=D^{1/2-c}.
+\]
+For a real closed $(s,s)$-form $\theta$ use the
+Hodge--Riemann relations through $j$ with respect
+to $L$. These require the isomorphisms
+\[
+       [\theta]L^{j-h}:H^h(Y)\longrightarrow H^{2D-h}(Y)
+                                \qquad (0\le h\le j)
+\]
+and positive definiteness of
+\begin{equation}\label{e:phase}
+   \sqrt{-1}^{\,p-q}(-1)^{h(h-1)/2}
+           \int_Y \theta L^{j-h} x\bar y
+\end{equation}
+on the $(p,q)$-part, $p+q=h$, of
+$\ker([\theta]L^{j-h+1}\cup-)$.
+
+Consider a triangle of forms with vertices
+$L^{[s]},\theta_+,\theta_-$, having rational
+cohomology classes. Put $\Om=(\theta_++\theta_-)/2$.
+We make the following requirements.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For both endpoints
+\[
+      (1-\delta)L^{[s]}\st\theta_\pm\st(1+\delta)L^{[s]},
+                     \qquad L\wedge(\Om-L^{[s]})=0 .
+\]
+\item Hodge--Riemann holds throughout the closed
+triangle except at $\Om$, where the degree $j$
+cup kernel $K$ is nonzero. On
+$\Om+t(\theta_+-\theta_-)$ the determinant
+of this map has order exactly $2\dim K$ at $0$.
+\item There is an algebraic involution preserving $L$,
+exchanging the endpoints and acting as $-1$
+on $K$. Moreover
+\[
+                     \theta_\pm=\Psi+H_\pm^{[s]}
+\]
+with $\Psi$ a common strictly strongly positive
+form and $H_\pm$ K\"ahler forms in rational ample
+classes exchanged by the involution.
+\end{enumerate}
+Here strict strong positivity means domination
+of some positive multiple of the corresponding
+K\"ahler power. The triangle is required to
+be nondegenerate even in cohomology.
+
+\begin{thm}\label{t:main}
+In all these tests, $K\subseteq M^c H^j(Y)$.
+For any fixed $c\ge2$, requiring
+\begin{equation}\label{e:target}
+                         K\subseteq N^c H^j(Y)
+\end{equation}
+universally is equivalent to the generalized
+Hodge conjecture.
+For kernel lines it is equivalent to the ordinary
+rational Hodge conjecture. For kernel lines pairing
+nontrivially with a complementary algebraic class,
+with $[\Psi]$ big in the sense of Fu \cite{Fu},
+it is equivalent to the Lefschetz standard
+conjecture $\Bsc$ over $\C$.
+
+It suffices to use harmonic forms and
+\begin{equation}\label{e:Y}
+          Y=X^N\times B^{c-1},\quad B=(\PP^1)^N,
+          \qquad j=m+2(c-1),\quad 2\le m\le d=\dim X ,
+\end{equation}
+with even $N$ arbitrarily large and the sum
+polarization. For the generalized conjecture
+one may also require $m$ odd.
+\end{thm}
+
+Here $\Bsc$ says that inverse hard Lefschetz
+is induced by algebraic correspondences, and
+a rational class is big if a positive integer
+multiple is an ample power plus an effective
+cycle class. The three support assertions remain
+open. The issue is whether the singular space
+has geometric support even in this restricted
+form of the test in \cite{Positive}.
+
+\paragraph{Context.}
+A segment between Hodge--Riemann classes can
+lose the relations in its interior.
+Ross--Toma \cite[Remark 9.3]{RT} give an
+ample-square pencil with two changes of signature
+on an abelian fourfold. We prescribe a kernel
+at a single point with no change of signature
+across it. We vary by the difference of two
+ample powers while allowing a common positive
+summand. The tests are cohomological, compare
+\cite{DN2,LZ}. For a transverse singularity and
+a construction on rational blowups see
+\cite{Boundary}.
+
+\section{Producing a quadratic singularity}\label{s:tangent}
+
+Write $\Prim^a$ for the ordinary primitive space
+in degree $a$ for the specified sum polarization.
+All primitive spaces outside the range from zero
+to the dimension are zero. We first describe the
+local argument without product assumptions.
+
+\begin{lem}\label{l:schur}
+Suppose $\Om=L^{[s]}+\Delta$, $L\wedge\Delta=0$,
+and the form \eqref{e:phase} for $\Om$ in degree $j$
+is positive semidefinite on each type of $\Prim^j$,
+with kernel $K$. Suppose $\Gamma$ is a real closed
+$(s,s)$-form and there is an injection
+$J:K\to\Prim^{j-2}$ lowering both Hodge indices by
+one, defined over the reals, such that
+\begin{equation}\label{e:lift}
+                        [\Gamma]x=L^{[s+1]}Jx
+                                   \qquad(x\in K).
+\end{equation}
+Then $L^{[s]}+u\Delta+t\Gamma$ satisfies
+Hodge--Riemann for $0\le u\le1$, $|t|$ sufficiently
+small, except at $(1,0)$ if $K\ne0$. At $u=1$
+the determinant in degree $j$ vanishes to order
+$2\dim K$ in $t$.
+\end{lem}
+\begin{proof}
+All lower pairings at $t=0$ are the ordinary ones
+up to positive constants. In degree $j$ the
+primitive space is constant at $t=0$. The form on
+$LH^{j-2}$ is unchanged and nondegenerate, so $K$
+is the full radical at $(1,0)$ and ordinary
+Hodge--Riemann applies along $u<1$ by linearity on
+the fixed primitive spaces. Away from $(1,0)$ on
+this compact interval we use openness. More precisely,
+this works on any compact subinterval avoiding $1$
+and for every lower degree on $[0,1]$.
+
+Fix a type in degree $j$. Let $F_0,F_1,C$ denote
+the Hermitian forms \eqref{e:phase} for
+$L^{[s]},\Om,\Gamma$ on the entire type. Split
+off the part of $K$ in this type using the
+$F_0$-orthogonal complement. Write $K$ also
+for this part. On setting $W=LJ/(s+1)$, we have
+\[
+                 C(x,y)=F_1(Wx,y)\qquad(x\in K)
+\]
+by \eqref{e:lift} and $L\wedge\Delta=0$. The image
+of $W$ is in the chosen complement, and $F_1$
+is negative definite there on $W K$. Indeed
+$F_1$ on $L\Prim^{j-2}$ is the negative of a
+positive multiple of the primitive form one step
+below, by the phase change.
+In particular $C|_{K\times K}=0$.
+
+Write $D(u,t)$ for the block on the complement
+and $C_{12},C_{21}$ for the cross blocks. Near
+$(1,0)$ the former is nonsingular. The Schur
+complement on $K$ is
+\[
+             (1-u)F_0|_K-t^2 C_{12}D(u,t)^{-1}C_{21}.
+\]
+The coefficient of $t^2$ at $(1,0)$ is
+$-W^* F_1 W$ on $K$, positive definite.
+Both coefficients therefore remain positive
+definite nearby. This proves nonsingularity
+and gives the exact order on each type, hence
+also on the whole space. The primitive signs
+follow by continuity along the path from $u=0$
+to the desired $u$ with $t$ fixed and small.
+Indeed the primitive spaces are orthogonal
+complements of the Lefschetz images and vary
+continuously by nondegeneracy below $j$.
+\end{proof}
+
+Now let $Y=Z\times B$, with $Z$ an $n$-fold,
+$G$ its polarization and $g=\sum_i h_i$ the sum
+of unit area forms on $B=(\PP^1)^N$ for even $N\ge4$.
+Write $L=G+g$, $j=m'+2$ with $m'\le n$, and
+\[
+  \sigma_i=\begin{cases}1 & i\le N/2,\\-1&i>N/2,\end{cases}
+          \qquad R=\sum_i\sigma_i h_i .
+\]
+Use identical forms on the lines, and let the
+involution exchange the halves of $B$.
+
+\begin{prop}\label{p:direction}
+Suppose the midpoint in Lemma~\ref{l:schur} is
+invariant and strictly strongly positive,
+with $K=V R\ne0$ with $V\subseteq\Prim^{m'}(Z)$.
+One can take
+$\Gamma=P_+^{[s]}-P_-^{[s]}$ for rational ample
+polarizations
+\[
+                P_\pm=G+a g\pm bR,\qquad
+                a>b>0,\qquad N(a^2-b^2)=(N-2)a.
+\]
+In particular one obtains property \textup{(3)}
+of the midpoint test along an arbitrarily short
+segment. When $[\Om]$ is big, $[\Psi]$ can also
+be taken big.
+\end{prop}
+\begin{proof}
+Take $b=a/2$, $a=4(N-2)/(3N)$ for example.
+The coefficient of $h_1\cdots h_N$ in
+$R(ag+bR)^{[N-1]}$ is
+$-Nb(a^2-b^2)^{N/2-1}$. The coefficient of
+the monomial missing $h_i$ in
+$R(ag+bR)^{[N-2]}$ is
+\[
+   (a^2-b^2)^{N/2-2}
+       \big(-(N-2)ab+\sigma_i((N-1)b^2-a^2)\big).
+\]
+For the latter, multiply $\prod_{l\ne i}(a+b\sigma_l)$
+by $\sum_{l\ne i}\sigma_l/(a+b\sigma_l)$.
+After subtraction with $b$ replaced by $-b$
+the two coefficients agree by the displayed
+equation for $a,b$. Denote their common
+difference by $\lambda\ne0$.
+For $v\in V$ only these two terms survive in
+$\Gamma\,vR$ since $G^{n-m'+1}v=0$.
+They give
+\[
+                  [\Gamma]vR=\lambda L^{[s+1]}v.
+\]
+Here $s=n-m'+N-2$ and a negative divided
+power is read as zero. Pullback of $v$ to $Y$
+is primitive for $L$, so $J(vR)=\lambda v$ works.
+
+Take small rational $\rho>0$ and put
+\[
+     H_\pm=\rho P_\pm,\qquad
+     \Psi=\Om-\tfrac12(H_+^{[s]}+H_-^{[s]}),\qquad
+     \theta_\pm=\Om\pm\tfrac12\rho^s\Gamma .
+\]
+When $\Om$ is strictly strongly positive, so is
+$\Psi$ for small $\rho$. In the big case subtracting
+a sufficiently small rational multiple of the
+indicated algebraic class preserves bigness by
+absorption into the ample power
+\cite[Lemma 3.2]{Flags}. The involution fixes
+$\Om,L$, exchanges the endpoints and negates $K$.
+When $K\ne0$, \eqref{e:lift} implies $[\Gamma]\ne0$
+by hard Lefschetz. It is anti-invariant, whereas
+$[\Om-L^{[s]}]$ is invariant and nonzero.
+The triangle is therefore nondegenerate.
+\end{proof}
+
+\section{The symmetric midpoint}
+
+For \eqref{e:Y} put $k=c-1$, so that $D=N(d+k)$.
+We now construct $\Om$. Use the same very ample
+K\"ahler form $\omega$ on the $X$ factors and
+write $\nu=\omega^{[d]}$, $w=\int_X\nu$.
+Use $L=\sum_i\omega_i+\sum_{\ell=1}^k g_\ell$.
+Let
+\[
+   0\ne U\subseteq \Prim^m(X)\cap M^1 H^m(X)
+\]
+be a rational sub-Hodge structure, $r=\dim U$.
+Let $Q$ be the pairing with $\omega^{[d-m]}$ and
+$P$ its orthogonal projector onto $U$. It exists
+by Hodge--Riemann. Define $\Theta$ by duality in
+$H^{2d-m}(X)^{\otimes2}$ and set
+\begin{align}
+ \int_{X^2}\Theta\,\prr_1^*x\,\prr_2^*y
+       &= Q(Px,Py) \qquad (x,y\in H^m(X)),   \label{e:tensor}\\
+       \Delta_X&=-\frac{w}{N-1}
+                   \sum_{i<l}\Theta_{il}\prod_{b\ne i,l}\nu_b .
+                                                        \label{e:core}
+\end{align}
+Use the harmonic representative throughout.
+The product orientation in \eqref{e:tensor}
+fixes the convention for odd $m$ as well.
+
+On each $B$ use $R$ of Section~\ref{s:tangent}
+and set
+\begin{equation}\label{e:line}
+     \Xi=\sum_{i<l}A_{il}\prod_{b\ne i,l}h_b,\qquad
+     A_{il}=
+       \begin{cases}
+         -1/(N-2)&\sigma_i=\sigma_l,\ i\ne l,\\
+          1/N&\sigma_i\ne\sigma_l,\\
+          0&i=l.
+       \end{cases}
+\end{equation}
+Use subscripts on $\Xi,R$ for the groups of lines.
+Our midpoint is
+\begin{equation}\label{e:mid}
+         \Om=L^{[s]}+\Delta,\qquad
+         \Delta=\Delta_X\prod_{\ell=1}^k\Xi_\ell.
+\end{equation}
+In \cite[Section 5]{Positive} an additional
+parameter in each $A$ was used to avoid accidental
+singularities. Here the fixed matrix minimizes
+a different obstruction to Hodge--Riemann.
+
+\begin{prop}\label{p:size}
+These forms are harmonic with rational cohomology
+classes. Wedge by any $\omega_i$ or $g_\ell$
+annihilates $\Delta$. For some $C_0$ depending
+only on $X,\omega,U$,
+\[
+   -\eta L^{[s]}\st\Delta\st\eta L^{[s]},
+       \qquad \eta=\frac{C_0}{(N-1)(N-2)^k}.
+\]
+If $U=\Q v$ and $\omega^{[d-m]}v$ is algebraic,
+then $[\Om]$ is big for $N$ sufficiently large.
+\end{prop}
+\begin{proof}
+These are the estimates of
+\cite[Proposition 4.1, Sections 5--6]{Positive}.
+To recall the argument, $\Theta$ is rational of
+Hodge type, a tensor of complementary primitive
+classes, that is, classes in $\omega^{[d-m]}U$.
+On each of the two factors both indices are
+at most $d-1$. Thus in the Hermitian matrix
+description on exterior powers, $\Theta_{il}$
+times the remaining volumes touches only
+monomials of complementary degree $m$ meeting
+both factors $i,l$. Different pairs have disjoint
+such spaces. The identity on this mixed space is
+interior to the cone generated by rank-one forms
+from decomposable vectors in it
+\cite[Lemma 3.1]{Positive}. This gives the bound
+$C_0/(N-1)$ on $X^N$, using compactness on a
+single pair and the divided-power normalization.
+Wedging by $\omega_i$ kills each term by
+primitivity or top degree. On $B$, $A$ has zero
+row sums, and $|A_{il}|\le1/(N-2)$. Hence
+$g\Xi=0$ and $\Xi$ has the indicated two-sided
+bound relative to $g^{[N-2]}$. Multiply the
+bounds using the sum of products of equal
+or opposite signs. The relevant product of
+divided powers has coefficient one in $L^{[s]}$.
+Harmonicity follows from the product metric.
+
+For an algebraic complementary class
+$\beta=\omega^{[d-m]}v$ on a line, $m$ is even
+and $\Theta=\beta\boxtimes\beta/Q(v,v)$.
+Small rational multiples of either sign of $\beta$
+can be absorbed in $\omega^{[d-m/2]}$ in the
+cone of effective rational classes. Multiplying
+this estimate on a pair gives a fixed bound
+there. These pair terms again use distinct
+multidegrees in the ample power, now missing
+$m/2$ factors of the polarization at each of
+$i,l$. The bounds on $B$ hold in the same cone,
+so a positive multiple of the full ample power
+can be subtracted while retaining effectivity,
+as asserted.
+\end{proof}
+
+To state the exact sign result, let
+\[
+  K_U=\left\{\Big(\sum_i\prr_i^*v\Big)R_1\cdots R_k
+                                          \ \middle|\ v\in U\right\}.
+\]
+This is a copy of $U(-k)$ and is primitive for $L$.
+For $m=2p$ put
+\begin{equation}\label{e:rho}
+              \rho_N(r,p)=
+              \frac{rN}{2(N-1)}
+                 \left(\frac{N-1}{2(N-2)}\right)^p .
+\end{equation}
+
+\begin{thm}\label{t:rank}
+For every sufficiently large even $N$, the
+degree $j$ primitive forms \eqref{e:phase} for
+\eqref{e:mid} are positive semidefinite with
+radical exactly $K_U$ if any of the following holds.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $m$ is odd.
+\item $m=2p$ and $p>k$.
+\item $m=2p$, $p\le k$ and $r<2^{p+1}$.
+\end{enumerate}
+For $m=2p$, $p\le k$ and $r\ge2^{p+1}$,
+positive semidefiniteness fails for every even
+$N\ge4$. The squared norm of the obstructing
+cross pairing in the ordinary primitive metrics
+is \eqref{e:rho}.
+\end{thm}
+
+\section{Norms of all blocks}\label{s:blocks}
+
+Give each primitive Hodge component its
+positive Hermitian metric with the ordinary
+divided-power pairing and the phase
+\eqref{e:phase}. Make different types orthogonal.
+For tensors primitive in each factor use the
+product metrics. They agree with the ordinary
+primitive metric on their product in the total
+degree. Indeed top-degree integration selects
+the individual divided powers with coefficient
+one. The exterior reordering sign between the
+factors cancels the difference of the degree
+phases. Tensors of distinct primitive multidegrees
+are orthogonal, including against Lefschetz
+multiples on the separate factors as long as the
+total degree is fixed. The primitive degrees in a
+nonzero pairing must coincide factor by factor,
+leaving no room for any additional powers
+\cite[Lemma 4.2]{Positive}.
+
+Since $\Delta$ is killed by each polarization,
+its pairing vanishes against any tensor with a
+positive Lefschetz power on one of the $X$ or $B$
+factors. Thus it suffices to study tensors
+primitive separately. Their orthogonal complement
+in the full primitive part is unaffected.
+We use the ordinary metric to measure the norm
+of a perturbation pairing, identifying one argument
+with the dual. In products these norms multiply.
+More explicitly one may first use bilinear cup
+pairings without phase, with complex Hilbert norms
+on both sides. Conjugating the second argument
+and multiplying by a phase on each type do not
+change the norm. Signs from moving the different
+groups past each other are fixed by their degrees.
+
+\subsection*{The projective lines}
+On a group $B$ the two primitive degrees in a
+nonzero perturbation pairing sum to $4$ and are
+even. On $\Prim^2(B)$ the ordinary unphased
+form is $-I$ on the zero-sum space, in the basis
+of the $h_i$ on $H^2(B)$. Pairing by $\Xi$ is $A$.
+The relative operator is $-A$, with eigenvalue
+one on $R$ and $-1/(N-2)$ on its orthogonal
+complement in $\Prim^2(B)$.
+
+In degrees zero and four the cross pairing is
+the functional $z\mapsto\int_B\Xi z$ on
+$\Prim^4(B)$, as the constant class has norm one.
+Identify a degree-four element with the vector
+$(z_{il})_{i<l}$ of coefficients on $h_i h_l$.
+The primitive condition is zero row sums in
+the associated symmetric matrix with zero diagonal.
+Indeed this is orthogonality to $gH^2(B)$ in
+the monomial metric, the lowering operator being
+the transpose of multiplication by $g$. Equivalently,
+the coefficients of $g^{[N-3]}z$ are the total
+sum minus each row sum. On this subspace the
+ordinary polarization metric is the monomial
+metric, since the sum of entries disjoint from
+$\{i,l\}$ is $z_{il}$ by the zero row sums.
+Consequently the squared norm of the cross pairing
+is
+\begin{equation}\label{e:l}
+                 \mu_N=\sum_{i<l} A_{il}^2
+                         =\frac{N-1}{2(N-2)}<1.
+\end{equation}
+This is the least possible value for a symmetric
+zero-diagonal matrix with row sums zero and
+$A\sigma=-\sigma$. Indeed the remaining $N-2$
+eigenvalues sum to one, so their squares sum
+to at least $1/(N-2)$. Equality forces the given
+matrix, and the left side is half the sum of all
+the eigenvalue squares.
+
+\subsection*{The copies of the original variety}
+On $X^N$ let $T_a$ denote the pairing with
+$\Delta_X$ between tensors primitive on the
+individual copies with total degrees $a$ and
+$2m-a$. The positive degrees of both tensors
+must be confined to two copies $i,l$ and add
+to $m$ on each. We record all possibilities.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item At $a=m$ the pure copies of $\Prim^m(X)$
+have ordinary pairing $w^{N-1}Q$ per copy before
+the phase. On $U^N$ the relative perturbation
+has off-diagonal entries $-1/(N-1)$ and zero
+diagonal, by \eqref{e:tensor}. Thus it acts by
+$-1$ on the diagonal and $1/(N-1)$ on its
+multiplicity complement. On copies of $U^\perp$
+it is zero. The mixed tensors on each fixed pair
+have perturbation norm $O(1/(N-1))$. Indeed
+their ordinary squared norms have factor $w^{N-2}$
+and the pairing has factor $w^{N-1}/(N-1)$
+times a fixed matrix. Different mixed pairs do
+not interact. In particular $\|T_m\|=1$ for all
+large $N$.
+\item For $0<a<m$ one has
+$\|T_a\|=O((N-1)^{-1/2})$. To check uniformity,
+the degree $2m-a$ input must use two copies.
+For a fixed pair it meets only the degree $a$
+spaces on the same pair or on its two individual
+copies. Between these spaces the norm is at most
+$C/(N-1)$ by the same fixed-pair computation,
+allowing an extra fixed volume factor when one
+copy has degree zero. In the matrix of blocks,
+a row for a pair on the larger side meets at most
+three such blocks, grouping all positive degree
+splits on a given pair. Each column on the
+smaller side occurs in at most $N-1$ rows.
+Squaring the norm of each row output and using
+Cauchy--Schwarz, then summing, gives the claim.
+The transposed pairings have the same bounds.
+\item At $a=0$ the constant class has squared
+norm $w^N$. On the other side only degrees
+$(m,m)$ on a pair contribute, with metric factor
+$w^{N-2}$. In the unitary metrics on these
+two primitives the bilinear functional $Q(P-,P-)$
+has squared norm $r$ on their tensor product.
+Indeed conjugation and the phase identify its
+matrix with a rank $r$ orthogonal projection
+up to isometries. One pair therefore contributes
+$r/(N-1)^2$ to the squared norm after including
+the volume factors. The pairs are orthogonal, so
+\begin{equation}\label{e:zero}
+              \|T_0\|^2=\binom{N}{2}\frac{r}{(N-1)^2}
+                        =\frac{rN}{2(N-1)} .
+\end{equation}
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{t:rank}]
+Index a primitive summand by degrees
+$(a;i_1,\ldots,i_k)$, grouping all the tensors
+on $X^N$ of total degree $a$. The total is
+$j=m+2k$. Its only possible partner under the
+perturbation has degrees
+\[
+                    (2m-a;4-i_1,\ldots,4-i_k).
+\]
+If the indices are different, there is just
+an off-diagonal block and its Hermitian adjoint
+after taking phases. The ordinary metric is
+the identity in orthonormal coordinates. Thus
+the perturbed form is positive definite for
+cross norm less than one and has a negative
+direction for norm greater than one.
+
+The self-paired index has $a=m$ and all $i_\ell=2$.
+On the product of the $R_\ell$ directions the
+relative perturbation is that of \textup{(i)}.
+On every other joint eigenspace its norm is
+at most $1/(N-2)$ for large $N$. The full radical
+here is exactly $K_U$. If the indices differ but
+$a=m$, at least one line group contributes
+$\sqrt{\mu_N}<1$, so the cross norm is less than
+one for large $N$. For $0<a<2m$, $a\ne m$,
+use \textup{(ii)} and the line bounds.
+
+There remains $a=0$ paired with $2m$.
+This requires $m=2p$ and the number of indices
+$i_\ell=4$ to exceed the number of zeros by
+$p$. Thus $p\le k$. The largest squared norm
+is $\|T_0\|^2\mu_N^p$, attained with $p$ groups
+of degree four and all remaining groups in
+the $R_\ell$ directions. This is \eqref{e:rho}.
+It tends to $r/2^{p+1}$ strictly from above.
+The stated alternatives follow. Since these
+are Hermitian pairings orthogonal by total Hodge
+type, a negative direction always gives one
+in a single type.
+\end{proof}
+
+\section{A necessary bound without the product formula}
+
+The obstruction in \eqref{e:rho} applies even
+when the different pairs on $X^N$ and the
+different line groups enter in a correlated way.
+We give the precise restriction on multidegrees.
+
+\begin{prop}\label{p:necessary}
+Let $m=2p$, $1\le p\le k$. Replace $\Delta$ in
+\eqref{e:mid} by any real Hodge class $\Delta'$
+of the following K\"unneth degrees, allowing sums.
+\begin{itemize}
+\item Two copies of $X$ have degree $2d-m$
+each and the rest have top degree.
+\item Every $B$ has degree $2N-4$ and
+$g_\ell\Delta'=0$ for each $\ell$.
+\end{itemize}
+Suppose $L^{[s]}+\Delta'$ kills $K_U$. If its
+pairings \eqref{e:phase} on ordinary primitives
+of degree $j$ are positive semidefinite then
+$\rho_N(r,p)\le1$.
+\end{prop}
+\begin{proof}
+Choose a homogeneous orthonormal basis $e_a$
+of $U_\C$ and the $Q$-dual basis $f_a$.
+Thus $f_a$ is the conjugate of $e_a$ times
+the primitive phase for its type. The inverse
+tensor $\sum_a e_a\otimes f_a$ is symmetric
+since $m$ is even. Put
+\[
+              F=\sum_a\sum_{i\ne l} e_{a,i} f_{a,l}
+                               \quad\text{on }X^N.
+\]
+This has type $(m,m)$, and in the primitive
+metric
+\[
+                   \|F\|^2=4\binom N2 r\,w^{N-2}.
+\]
+Indeed each unordered pair carries twice the
+inverse tensor. Pair the kernel elements from
+$e_a$ against those from $f_a$ and sum. The
+ordinary term has absolute value
+$rN w^{N-1}N^k$ since $\int_B R^2g^{[N-2]}=-N$.
+The same-copy terms are invisible to $\Delta'$
+by multidegree. Hence
+\begin{equation}\label{e:eq}
+          \left|\int_Y\Delta' F\prod_{\ell=1}^k R_\ell^2\right|
+                        = rNw^{N-1}N^k .
+\end{equation}
+
+Let $S$ be the ordinary primitive projection
+of $R^2$ on $B$. Its coefficients in the
+degree-four monomial basis are
+$2\sigma_i\sigma_l+2/(N-1)$, by making the
+row sums zero. Thus
+\[
+       \|S\|^2=\frac{2N^2(N-2)}{N-1}
+                     =N^2/\mu_N,\qquad \|R\|^2=N .
+\]
+Take the following two ordinary primitive vectors
+of degree $j$, both of middle type,
+\[
+       x=\prod_{\ell=1}^p S_\ell\prod_{\ell>p} R_\ell ,
+                \qquad y= F\prod_{\ell>p} R_\ell .
+\]
+They are orthogonal in the ordinary metric,
+and $\Delta'$ gives zero on both diagonal entries
+by multidegree. The absolute cross pairing is
+\eqref{e:eq}, since $S-R^2$ is a $g$-multiple.
+By positive semidefiniteness its square cannot
+exceed
+\[
+        \|x\|^2\|y\|^2
+            = w^N(N^2/\mu_N)^p N^{k-p}
+                     \cdot 4\binom N2 r\,w^{N-2} N^{k-p}.
+\]
+Division gives $\rho_N(r,p)\le1$.
+\end{proof}
+
+\begin{ex}\label{ex:failure}
+For $c=2$, $m=2$, let $X=(\PP^1)^5$ with
+the sum polarization and take all of
+$\Prim^2(X)$ as $U$, so $r=4$. Then
+$\rho_N(4,1)=N/(N-2)$. Along
+$L^{[s]}+u\Delta$ there is an extra singularity at
+\[
+                         u=\sqrt{(N-2)/N}<1
+\]
+before the designed one at $1$. In fact the
+off-diagonal block between degrees zero and
+four on $X^N$ has rank one, so the two affected
+eigenvalues relative to the ordinary metric
+are $1\pm u\sqrt{N/(N-2)}$. The mixed blocks of
+total degree two on $X^N$ require odd cohomology
+and are absent. The other primitive directions
+are controlled by the eigenvalues in Section~\ref{s:blocks}.
+The kernel at $1$ is exactly $K_U$.
+
+Even the two-sided pointwise bound of the
+midpoint test holds for all even $N\ge200$.
+Indeed $w=1$ and the coefficients of $\Theta$
+on the monomials missing one line on each
+of a pair are $-\delta_{ab}+1/5$, by orthogonal
+projection to the zero-sum subspace. The relative
+bound is at most $4/(5(N-1)(N-2))\le(6N)^{-3/2}$.
+Thus the Hodge--Riemann requirement on the
+triangle is substantive. Here all cohomology
+is algebraic and there is no failure of
+geometric coniveau.
+\end{ex}
+
+\section{Supports and the three equivalences}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+The quantitative bound in \cite[Proposition 2.1]{Positive}
+applies at the midpoint. Recall that $L\wedge\Delta=0$
+makes every kernel class primitive. If there is a
+nonzero type $(a,b)$ in the kernel, $1\le a\le b$,
+then
+\[
+                       1\le\delta\left(\binom{D-b}a-1\right).
+\]
+Indeed decompose $L^{[s]}-\Delta/\delta$ pointwise
+into complementary volumes to complex $j$-planes
+with nonnegative coefficients. The weighted sum
+of the squared norms of restrictions of a
+$(0,b)$-form is $\binom{D-b}{a}$ times its
+squared norm by wedging with $L^{[a]}$. Restricting
+the holomorphic slot is contractive. On a $j$-plane
+the absolute top pairing of the restricted
+$(a,b)$-form with its conjugate is bounded by
+its squared norm. Apply this to a harmonic
+primitive representative and use the primitive
+star formula for the original divided power.
+The displayed inequality follows by integration.
+It excludes $a<c$ since
+$\delta\binom D{c-1}\le D^{-1/2}$. Outer types
+are excluded by strict positivity. Rationality
+therefore gives $K\subseteq M^c$.
+
+Consequently the generalized conjecture gives
+\eqref{e:target}. For lines the ordinary conjecture
+suffices, since a rational Hodge line has middle
+type. For the big case $[\Om]$ is algebraic.
+Under $\Bsc$ the endomorphism
+$(L^{[s]})^{-1}[\Om]$ on $H^j(Y)$ is then
+induced by an algebraic correspondence. It is
+self-adjoint for the ordinary unphased pairing.
+The given complementary class maps by
+$(L^{[s]})^{-1}$ to an algebraic vector outside
+its image. Applying the adjugate, a rational
+polynomial in the endomorphism, gives an
+algebraic generator of its kernel line.
+This proves all forward implications.
+
+Conversely, take $U$ as in Section 3, with $m$
+odd or $r=1$. Choose $N$ large enough for
+Theorem~\ref{t:rank} and so that $\eta<\delta/2$
+in Proposition~\ref{p:size}. The ordinary primitive
+form for $\Om$ is semidefinite with radical $K_U$.
+Use the last $B$ in Proposition~\ref{p:direction}.
+The diagonal sums multiplied by the other $R_\ell$
+are primitive on the preceding product.
+Lemma~\ref{l:schur} gives the entire required
+triangle, taking $\rho$ sufficiently small.
+The two-sided bounds persist since $L^{[s]}$
+is interior to the strongly positive cone
+pointwise and $Y$ is compact. The forms remain
+harmonic as products of powers of the separate
+polarizations or products of harmonic forms on
+different factors. The identification of kernels
+reflects all shifted support steps:
+\begin{equation}\label{e:recover}
+       \Big(\sum_i\prr_i^*v\Big)\prod_{\ell=1}^k R_\ell
+                  \in N^{a+k}
+              \quad\Longleftrightarrow\quad v\in N^a .
+\end{equation}
+The implication to the left uses the products
+of divisors. To recover $v$, multiply on each
+$B$ by all but the first point class and integrate
+over it, losing at most one support step. Then
+restrict to one copy of $X$, fixing the other
+coordinates. Use functoriality of coniveau with
+the degree shifts \cite{AK}.
+
+Apply \eqref{e:target} and \eqref{e:recover}
+first to $U=\Prim^m(X)\cap M^1$ in odd degrees.
+All other Lefschetz summands in $M^1$ are
+hyperplane multiples, and above the middle all
+classes are such multiples. Thus $M^1=N^1$ in
+odd degrees universally. For an even degree take
+a very general elliptic curve $E$ relative to $X$.
+If $v\in M^1 H^m(X)$ then
+$v\otimes H^1(E)\subseteq M^1=N^1$ on $X\times E$.
+The elliptic specialization lemma
+\cite[Lemma 3.1]{NoriTest}, compare \cite{HenC},
+gives $v\in N^1$. To recall the argument, spread
+a common proper support over a finite cover of a
+pencil degenerating to an irreducible nodal cubic.
+Away from a proper subset of $X$, compact cycles
+times a small circle around one branch of the node
+miss the limiting support and the nearby support
+in the smoothing annulus. This circle is nonzero
+in homology of the nearby smooth cubic. Pairing
+against its dual therefore gives vanishing of $v$
+off a proper subset. Now the usual degree induction
+\cite[Lemma 3]{HenH} gives every step. Namely
+lift $M^a$ through Gysin maps from resolutions
+of proper supports by a Hodge splitting. The
+untwisted components on sources of codimension
+$e$ lie in $M^{a-e}$ in smaller degree, with the
+full space used when $a\le e$. Induction gives the
+desired support after pushforward.
+
+For the line test use $U=\Q v$ for each primitive
+rational Hodge class of positive codimension in
+degrees through the middle. By \eqref{e:recover}
+one obtains proper support. Again hyperplane
+multiples already have such support. Lifting
+through resolutions as above yields rational
+Hodge classes of smaller codimension, proving
+algebraicity by induction.
+
+For the big test use the same lines whenever
+$\omega^{[d-m]}v$ is algebraic. Propositions
+\ref{p:size} and \ref{p:direction} supply bigness.
+The complementary class is $\omega^{[d-m]}v$ on
+the first $X$, point classes on all remaining $X$
+and all but the first point class on each $B$.
+The pairing is $Q(v,v)\ne0$. We obtain proper
+support for every primitive inverse Lefschetz
+image of an algebraic class in positive codimension.
+This implies $\Bsc$ by the adjoint induction
+in \cite[Section 6, equation (12) and following]{Positive}.
+There one first proves preservation of algebraicity
+by inverse hard Lefschetz on classes, using the
+lower-codimension adjoints to the Gysin sources
+of $N^1$. Applying the resulting lowering
+operation to the diagonal on a square then gives
+the inverse correspondences. This completes the proof.
+\end{proof}
+
+\paragraph{Independent finite checks.}
+The accompanying \texttt{check\_tangencies.py}
+uses the entire monomial matrices, with exact
+symmetric elimination. Take $N=4$, $c=2$, $m=2$,
+$X=(\PP^1)^d$ and $U=\Prim^2(X)$. The unphased
+inertias (positive, negative, zero) at the midpoint
+in degree four are
+\[
+\begin{array}{c|ccc}
+ d&2&3&5\\ \hline
+ \rho_4(d-1,1)&1/2&1&2\\
+ \text{matrix size}&66&120&276\\
+ \text{inertia}&(54,11,1)&(102,15,3)&(248,24,4).
+\end{array}
+\]
+For $d=2$ the program also checks \eqref{e:lift}
+and the inertias at $\Om\pm\Gamma/512$ in every
+nonempty degree through four. For $d=3$ the
+equality case at this finite $N$ contributes an
+extra kernel line. These are checks of the block
+analysis. The finite examples need not meet the
+asymptotic pinching requirement.
+
+\begingroup\small
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{1pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{DELV} O. Debarre, L. Ein, R. Lazarsfeld and C. Voisin,
+\emph{Pseudoeffective and nef classes on abelian varieties},
+Definition 1.1. \arx{1003.3183}.
+\bibitem{DN2} T.-C. Dinh and V.-A. Nguy\^en,
+\emph{On the Lefschetz and Hodge--Riemann theorems},
+Theorem 1.1. \arx{1005.2679}.
+\bibitem{Fu} L. Fu, \emph{On the coniveau of certain sub-Hodge structures},
+Math. Res. Lett. 19 (2012), 1097--1116.
+\doilink{10.4310/MRL.2012.v19.n5.a11}, \arx{1204.2165}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{LZ} E. Li and W. Zheng,
+\emph{Hodge--Riemann relations for nef bundles},
+Definition 1.1 and Theorem 1.6. \arx{2610.37650v3}.
+\bibitem{RT} J. Ross and M. Toma,
+\emph{Hodge--Riemann bilinear relations for Schur classes
+of ample vector bundles}, Ann. Sci. \'Ec. Norm. Sup\'er.
+56 (2023), 197--241. See Remark 9.3 in \arx{1905.13636v3}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Positive} \emph{Positive forms and the
+generalized Hodge conjecture}, companion research
+note, \texttt{papers/ghc-positive-kernels}.
+\bibitem{Flags} \emph{Coniveau of positive kernels
+on rational blowups}, companion research note,
+\texttt{papers/ghc-exceptional-kernels}.
+\bibitem{Boundary} \emph{Coniveau at a transverse Hodge--Riemann
+boundary}, companion research note, \texttt{papers/ghc-lefschetz-boundary}.
+\bibitem{NoriTest} \emph{Generic restriction kernels and a diagonal test for coniveau},
+companion research note, \texttt{papers/ghc-nori-kernels}.
+\end{thebibliography}
+\endgroup
+\end{document}
