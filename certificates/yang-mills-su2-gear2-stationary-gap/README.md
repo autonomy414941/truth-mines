@@ -55,3 +55,23 @@ for Stage-1 Exit Cell 1 (`Gear 2` / Bridge B: classical `Z^4` stationary `SU(2)`
      (`eps_k = 6k/(k^2 - 1)`, `KG_0 = WG_0 = 0`, all 9 star amplitudes in `Q_{>0}`) that `Square-Root
      Test XXXIV`'s moving-midpoint site density satisfies `(-p_4 - s + corr - tr)(0) / eps_k^4 > +5/108 > 0`,
      proving a fourth-order pointwise site-density obstruction requiring inter-star divergence pairing.
+6. **`su2-gear2-smooth-picone-xlix-audit-and-window1b-reach`**:
+   - Proves over `Z` (`PolyZ`) the `c_Kato = 3/2` ground-state discriminant factorization and exact
+     Pade-reciprocal SOS identity `(8 r^3 - 3 r^2 + 1)(4 r^2 - 5 r + 7) - 3 r(r^2 + 1)(7 r^2 - 5 r + 4) == (r - 1)^4(11 r + 7)`
+     for `tau_*(r) = r(7 r^2 - 5 r + 4)/(4 r^2 - 5 r + 7)` (`tau_*(r) tau_*(1/r) == 1`, `16(4 r^2 - 5 r + 7) == (8 r - 5)^2 + 87 > 0`),
+     verified across `XLII-XLIII`'s ratio-`2.32` cliff (`r_min = 25/58 < 1/2`) and against the off-shell
+     Abelian `c_Kato = 2/3` deficit on a discrete 4D radial profile.
+   - Certifies `Square-Root Test XXXIX`'s 625-coefficient tensor Bernstein directional gain (`63` zeros,
+     `562` positive integers) and `||(4/25 - W)_+||_2 < 0.010126`, upgrades unconditional all-`k`
+     Color-Triple exclusions to `rho = 0 -> M_chord <= 0.27720` and `rho <= 1/4 -> 0.20300`, extends
+     `XXXIX` sharp-cube scalar excess into Window `1B` (`0.3340` unchiral `+0.00048`; minority-chiral
+     `0.5000` `+0.04067` and `0.5200` `+0.00476`), and certifies `Square-Root Test XLVII`'s full-chord
+     Riccati form bound up to `M_chord = 0.3340` (`a_1 = 0.9995, d = 0.14, A(2)/k^2 > 1.0928 > 12/11`,
+     `3,097` integer Bernstein nodes).
+   - Proves over `Z` (`PolyZ`) 4D exterior-algebra Clifford-Hodge cancellation `|i_d F|^2 + |d ^ F|^2 == |d|^2 |F|^2`,
+     `XLV` Eq. (9)'s single-active-slot odd-cubic trace kernel `K(r) == (r - 1)^3(4 r^2 + 7 r + 1)/(2 r(r^4 + r^3 + 1))`
+     (`< 0` on `(0, 1)`, negative symmetric mean at `1 +- 1/10`), and Karamata global superharmonicity of
+     `(S(x) + 8)^-1` on `Z^4` (`7680 > 0`), certifying on the exact rational 32-link `XXXVII(a = 23)` cube
+     across all of `Z^4` that `Square-Root Test XLIX` Eq. (7)-(8) satisfies `(-B_drop) / slack >= 5`
+     (`5.3855`, ruling out form-slack absorption without `R` or the completed kinetic square) while
+     `(-B_drop) / (R + slack) < 1/4` (`0.2206`) when `R` is retained.

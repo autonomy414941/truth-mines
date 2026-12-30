@@ -2369,6 +2369,663 @@ def verify_pass8_window1b_xxxii_and_xxxiv_audit(
     )
 
 
+def verify_pass9_smooth_picone_xlix_audit_and_window1b_reach(
+    pi_ub: Fraction,
+    c_gn_ub: Fraction,
+    xlix_slack_ratio_floor: Fraction = Fraction(5, 1),
+) -> None:
+    """Certify Pade-reciprocal ground-state Picone-Kato PolyZ SOS identities & c_Kato=3/2 dichotomy (Thm 11),
+    XXXIX 625-coeff tensor Bernstein + directional massive-Green Color-Triple (0.27720, 0.20300) + Window-1B
+    sharp-cube (0.3340 unchiral, 0.5200 minority-chiral) + XLVII full-chord 0.3340 Bernstein form bound (Thm 12),
+    and XLV/XLIX Clifford-Hodge cancellation, odd-cubic trace kernel K(r), & rational XXXVII(a=23) audit (Thm 13)."""
+    t0 = time.time()
+
+    # 1. Theorem 11: Exact Pade-reciprocal ground-state Picone-Kato PolyZ identities & c_Kato = 3/2 threshold:
+    r_v = PolyZ.var("r")
+    p_disc = (8 * (r_v ** 3) - 3 * (r_v ** 2) + 1) * ((r_v ** 3) - 3 * r_v + 8) - 9 * r_v * (((r_v ** 2) + 1) ** 2)
+    p_disc_rhs = 4 * ((r_v - 1) ** 4) * (2 * r_v + 1) * (r_v + 2)
+    must((p_disc - p_disc_rhs).is_zero(), "PolyZ c_Kato=3/2 discriminant factorization failed")
+
+    p_pade = (8 * (r_v ** 3) - 3 * (r_v ** 2) + 1) * (4 * (r_v ** 2) - 5 * r_v + 7) - 3 * r_v * ((r_v ** 2) + 1) * (
+        7 * (r_v ** 2) - 5 * r_v + 4
+    )
+    p_pade_rhs = ((r_v - 1) ** 4) * (11 * r_v + 7)
+    p_den_sos = 16 * (4 * (r_v ** 2) - 5 * r_v + 7) - ((8 * r_v - 5) ** 2 + 87)
+    must((p_pade - p_pade_rhs).is_zero() and p_den_sos.is_zero(), "PolyZ Pade-reciprocal SOS factorization failed")
+
+    tau_star = lambda rq: rq * (7 * rq * rq - 5 * rq + 4) / (4 * rq * rq - 5 * rq + 7)
+    phi_cliff = {}
+    u_cliff = {}
+    for xc in product(range(-1, 2), repeat=4):
+        sh = sum(abs(c) for c in xc)
+        phi_cliff[xc] = Fraction(58, 25) if sh == 0 else (Fraction(31, 20) if (sh == 1 and xc[0] != 1) else Fraction(1, 1))
+        u_cliff[xc] = Fraction(3, 5) if sh == 0 else (Fraction(2, 5) if sh == 1 else Fraction(1, 10))
+    get_pc = lambda xc: phi_cliff.get(xc, Fraction(1, 1))
+    get_uc = lambda xc: u_cliff.get(xc, Fraction(0, 1))
+
+    lhs_32 = lhs_0 = rhs_sos = Fraction(0, 1)
+    min_rc = Fraction(10, 1)
+    for xc in product(range(-2, 3), repeat=4):
+        px, ux = get_pc(xc), get_uc(xc)
+        ex = Fraction(1, 1) / (px * px)
+        lap_p = sum(2 * px - get_pc(xc[:i] + (xc[i] + 1,) + xc[i + 1:]) - get_pc(xc[:i] + (xc[i] - 1,) + xc[i + 1:]) for i in range(4))
+        tgt = 2 * ux * ux * lap_p / (px ** 3)
+        lhs_32 -= tgt
+        lhs_0 -= tgt
+        for i in range(4):
+            for d_s in (-1, 1):
+                yc = xc[:i] + (xc[i] + d_s,) + xc[i + 1:]
+                py, uy = get_pc(yc), get_uc(yc)
+                ey = Fraction(1, 1) / (py * py)
+                rq = py / px
+                if rq < min_rc:
+                    min_rc = rq
+                rhs_sos += (ux * ux / (px * px)) * (((rq - 1) ** 4) * (11 * rq + 7)) / (4 * rq * rq * (4 * rq * rq - 5 * rq + 7))
+                if xc < yc:
+                    du = uy - ux
+                    du2 = uy * uy - ux * ux
+                    lhs_32 += Fraction(3, 4) * (ex + ey) * du * du + Fraction(1, 2) * (ey - ex) * du2
+                    lhs_0 += Fraction(1, 2) * (ey - ex) * du2
+                    ts = tau_star(rq)
+                    must(ts > 0 and ts * tau_star(Fraction(1, 1) / rq) == 1, "Pade-reciprocal tau_*(r) reciprocity failed")
+                    rhs_sos += Fraction(3, 4) * (ex + ey) * (ts * ux * ux - 2 * ux * uy + uy * uy / ts)
+    must(min_rc == Fraction(25, 58) < Fraction(1, 2) and lhs_32 == rhs_sos > 0 and lhs_0 < 0, "Cliff Pade-reciprocal SOS check failed")
+
+    gp_rad = lambda xc: 1 + Fraction(6, 2 + sum(c * c for c in xc))
+    gu_rad = lambda xc: Fraction(1, (1 + sum(c * c for c in xc)) ** 2) if max(abs(c) for c in xc) <= 2 else Fraction(0, 1)
+    l32_rad = l23_rad = Fraction(0, 1)
+    for xc in product(range(-3, 4), repeat=4):
+        px, ux = gp_rad(xc), gu_rad(xc)
+        ex = Fraction(1, 1) / (px * px)
+        lap_r = sum(2 * px - gp_rad(xc[:i] + (xc[i] + 1,) + xc[i + 1:]) - gp_rad(xc[:i] + (xc[i] - 1,) + xc[i + 1:]) for i in range(4))
+        t_r = 2 * ux * ux * lap_r / (px ** 3)
+        l32_rad -= t_r
+        l23_rad -= t_r
+        for i in range(4):
+            for d_s in (-1, 1):
+                yc = xc[:i] + (xc[i] + d_s,) + xc[i + 1:]
+                if max(abs(c) for c in yc) <= 3 and xc < yc:
+                    ey = Fraction(1, 1) / (gp_rad(yc) ** 2)
+                    uy = gu_rad(yc)
+                    l32_rad += Fraction(3, 4) * (ex + ey) * ((uy - ux) ** 2) + Fraction(1, 2) * (ey - ex) * (uy * uy - ux * ux)
+                    l23_rad += Fraction(1, 3) * (ex + ey) * ((uy - ux) ** 2) + Fraction(1, 2) * (ey - ex) * (uy * uy - ux * ux)
+    must(l32_rad > 0 and l23_rad < 0, "Discrete radial c_Kato=2/3 off-shell deficit vs c_Kato=3/2 positivity failed")
+
+    # 2. Theorem 12: XXXIX 625-coeff tensor Bernstein + cone ||(4/25 - W)_+||_2 < 0.010126, Color-Triple upgrades, & Window-1B reach:
+    X625 = list(product(range(5), repeat=4))
+    base625 = [0] * len(X625)
+    idx625 = lambda a, b, c, d: 125 * a + 25 * b + 5 * c + d
+
+    def mul1d(pa: list[int], pb: list[int]) -> list[int]:
+        out = [0] * (len(pa) + len(pb) - 1)
+        for ia, va in enumerate(pa):
+            for ib, vb in enumerate(pb):
+                out[ia + ib] += va * vb
+        return out
+
+    def append625(gain_c: int, facs: list[list[int]]) -> None:
+        for ev in product(*(range(len(fa)) for fa in facs)):
+            must(max(ev) <= 4, "625 degree > 4")
+            base625[idx625(*ev)] += gain_c * math.prod(fa[jv] for fa, jv in zip(facs, ev))
+
+    def times4x(facs: list[list[int]], axes_ids: list[int]) -> list[list[int]]:
+        res = facs.copy()
+        for jv in axes_ids:
+            res[jv] = [0] + [4 * yv for yv in res[jv]]
+        return res
+
+    for ia in range(4):
+        d_fac = [([0, 12, -8] if ja == ia else [15, -15, 2]) for ja in range(4)]
+        for ja in range(4):
+            append625(-180 * (3 ** 8), times4x(d_fac, [ja]))
+            for ka in range(4):
+                append625(30 * (3 ** 8), times4x(d_fac, [ja, ka]))
+        for ja, ka in combinations(range(4), 2):
+            append625(-30 * (3 ** 8), times4x(d_fac, [ja, ka]))
+            for aa in range(4):
+                append625(-(3 ** 8), times4x(d_fac, [aa, ja, ka]))
+    a_sq_1d = mul1d([3, -2], [3, -2])
+    for ja, ka in product(range(4), repeat=2):
+        append625(180 * 3 * (15 ** 3), times4x([a_sq_1d] * 4, [ja, ka]))
+    for dim_a in range(4):
+        nxt = base625.copy()
+        for ev in X625:
+            gv = ev[dim_a]
+            nxt[idx625(*ev)] = sum(math.comb(4 - jv, gv - jv) * base625[idx625(*(ev[:dim_a] + (jv,) + ev[dim_a + 1:]))] for jv in range(gv + 1))
+        base625 = nxt
+    must(min(base625) == 0 and base625.count(0) == 63, "XXXIX 625-coeff tensor Bernstein directional gain check failed")
+
+    T_dir = Fraction(4, 25)
+    Xc = [T_dir, 2 * T_dir - 1, T_dir]
+    Yc = [Fraction(0, 1), Fraction(2, 15), Fraction(2, 15)]
+    integ_c = lambda lv: sum(Fraction(((-1) ** jv) * math.comb(3 + jv, 3) * 2, (2 * (lv + jv) + 3) * (2 ** (2 * (lv + jv) + 3))) for jv in range(15))
+    D_cone = sum(
+        (Fraction(4, 3) * Xc[ia] * Xc[ja] - Fraction(32, 15) * Xc[ia] * Yc[ja] + Fraction(32, 35) * Yc[ia] * Yc[ja])
+        * (integ_c(ia + ja) + Fraction(5, 8) * integ_c(ia + ja + 1))
+        for ia, ja in product(range(3), repeat=2)
+    )
+    up_cone = 8 * D_cone / (Fraction("3.14159") ** 3)
+    must(Fraction(1, 1) / (1 - Fraction(1, 4)) <= (1 + Fraction(5, 32)) ** 2 and up_cone < Fraction("0.010126") ** 2, "XXXIX cone L2 norm check failed")
+
+    # Directional massive-Green Color-Triple upgrades (rho=0 -> 0.27720, rho<=1/4 -> 0.20300):
+    def cbrt_ceil_p9(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        qv = (xq.numerator * (sc ** 3) + xq.denominator - 1) // xq.denominator
+        rv = int(round(float(qv) ** (1.0 / 3.0)))
+        while (rv - 1) > 0 and (rv - 1) ** 3 >= qv:
+            rv -= 1
+        while rv ** 3 < qv:
+            rv += 1
+        must((rv - 1) ** 3 < qv <= rv ** 3, "cbrt_ceil_p9")
+        return Fraction(rv, sc)
+
+    def cbrt_floor_p9(xq: Fraction, sc: int = 10 ** 12) -> Fraction:
+        qv = (xq.numerator * (sc ** 3)) // xq.denominator
+        rv = int(round(float(qv) ** (1.0 / 3.0)))
+        while (rv + 1) ** 3 <= qv:
+            rv += 1
+        while rv ** 3 > qv:
+            rv -= 1
+        must(rv ** 3 <= qv < (rv + 1) ** 3, "cbrt_floor_p9")
+        return Fraction(rv, sc)
+
+    N_ub_p9 = frac_sqrt_ceil(2 * Fraction(12, 11) * pi_ub * pi_ub)
+    inv_rt6_p9 = frac_sqrt_ceil(Fraction(1, 6))
+    for rho_q, mq, alq in (
+        (Fraction(0, 1), Fraction(693, 2500), Fraction(32, 100)),
+        (Fraction(1, 4), Fraction(203, 1000), Fraction(34, 100)),
+    ):
+        if rho_q == 0:
+            c_lb = c_ub = Fraction(1, 1)
+        else:
+            lo_c, hi_c = 0, 10 ** 8
+            while hi_c - lo_c > 1:
+                md_c = (lo_c + hi_c) // 2
+                cm_q = Fraction(md_c, 10 ** 8)
+                if ((1 - cm_q) ** 2) * (1 + 2 * cm_q) >= rho_q * rho_q:
+                    lo_c = md_c
+                else:
+                    hi_c = md_c
+            c_lb, c_ub = Fraction(lo_c, 10 ** 8), Fraction(hi_c, 10 ** 8)
+            must(((1 - c_lb) ** 2) * (1 + 2 * c_lb) >= rho_q * rho_q >= ((1 - c_ub) ** 2) * (1 + 2 * c_ub), "c(1/4) bracket")
+        t2 = 1 - Fraction(1, 4) * mq * mq
+        t_lb, t_ub = frac_sqrt_floor(t2), frac_sqrt_ceil(t2)
+        mt = mq / t_lb
+        must(4 * c_lb * c_lb >= mt * mt * (1 + 2 * c_lb), "Directional Color-Triple monotonicity")
+        pref = 8 * rho_q + 12 * c_ub * mt + 4 * mq / (t2 * t_lb)
+        b_ub = pref * inv_rt6_p9
+        bu_ub = pref * mq * t_ub
+        dir_rem = (Fraction(21, 25) * bu_ub + Fraction("0.010126") * b_ub * N_ub_p9) / 6
+        rhs_dir = ((1 + alq) / (3 * cbrt_floor_p9(alq))) * cbrt_ceil_p9((2 * b_ub * c_gn_ub * N_ub_p9) ** 2) + (1 + alq) * dir_rem
+        must(rhs_dir < 1, f"Directional Color-Triple check failed at rho={rho_q}, m={mq}")
+
+    # Window-1B XXXIX sharp-cube reflected-price scalar excess at strict T = 4/25 (0.3340 unchiral, 0.5200 minority-chiral):
+    S_b = 10 ** 9
+    ceil_i = lambda xq: -(-xq.numerator // xq.denominator)
+    sqceil_i = lambda xq: math.isqrt(xq.numerator // xq.denominator) + int(math.isqrt(xq.numerator // xq.denominator) ** 2 < xq)
+
+    def split_b8(arr: list[int]) -> tuple[list[int], list[int]]:
+        nb = len(arr) - 1
+        Lb: list[int] = []
+        Rb: list[int] = []
+        cur = arr
+        while cur:
+            Lb.append(cur[0] << nb)
+            Rb.append(cur[-1] << nb)
+            nb -= 1
+            cur = [xv + yv for xv, yv in zip(cur, cur[1:])]
+        return Lb, Rb[::-1]
+
+    p_b8 = lambda jd: [840 * math.comb(iv, jd) // math.comb(8, jd) for iv in range(9)]
+    Wb8, Pb8, Ub8, Zb8, Kb8 = map(p_b8, (4, 3, 0, 6, 8))
+
+    def gain_b8(Ci: int, Ai: int, Bi: int, Di: int) -> int | None:
+        must(Ai >= 0, "Ai >= 0")
+        if Ai + 2 * Bi < 0:
+            vi, dmi = 4 * (-Bi) * Ci + Ai * Ai, 4 * (-Bi)
+        else:
+            vi, dmi = Ci + Ai + Bi, 1
+        if Di == 0:
+            return None if vi > 0 else -1
+        return -((-vi) // (Di * dmi))
+
+    def poly_b8(ai: int, bi: int, ti: int, ki: int, li: int, toli: int) -> int:
+        case = (
+            [bi * ((4 * pv - uv) // 3) for pv, uv in zip(Pb8, Ub8)],
+            [ai * pv for pv in Pb8],
+            [ti * wv + ki * zv - li * yv for wv, zv, yv in zip(Wb8, Zb8, Kb8)],
+            Wb8,
+        )
+        best = 0
+        stk = [case]
+        nit = 0
+        while stk:
+            fc = stk.pop()
+            nit += 1
+            gl = [gain_b8(*vv) for vv in zip(*fc)]
+            upv = max(gl) if None not in gl else None
+            if upv is not None and upv <= best + toli:
+                continue
+            e0, e1 = gain_b8(*(rv[0] for rv in fc)), gain_b8(*(rv[-1] for rv in fc))
+            must(e0 is not None and e1 is not None, "b8 endpoint finite")
+            best = max(best, e0, e1)
+            if upv is not None and upv <= best + toli:
+                continue
+            stk.extend(zip(*(split_b8(rv) for rv in fc)))
+            must(nit < 5000, "b8 iter cap")
+        return best + toli
+
+    b_45_p9 = [int(q) * 1000 for q in "601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 601192 570572 541890 514922 489578 465633 442926 421403 400946 381448 362847 345076 328070 311773 296137 281129 266738 252920 239636 226850 214309 202242 190608 179371 168558 158170 147964 138133 128679 119583 110649 102088 93888 85854 78193 70689 63572 56741 50150 43712 37902 32043 26652 21390 16606 12362 8244 4713 1842 221".split()]
+    b_605_p9 = [int(q) * 1000 for q in "334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 334978 317026 299969 283783 268343 253600 239511 226016 213096 200722 188851 177453 166538 155868 145604 135771 126334 117115 108276 99808 91529 83608 76070 68723 61741 55052 48508 42307 36568 30972 25845 20815 16075 11871 8090 4625 1808 217".split()]
+
+    xxxix_gains = []
+    for mcs, ch_half, js, ba, g_floor in (
+        ("0.3340", False, "59/50", b_45_p9, Fraction(4, 10000)),
+        ("0.5000", True, "27/20", b_605_p9, Fraction(406, 10000)),
+        ("0.5200", True, "34/25", b_605_p9, Fraction(47, 10000)),
+    ):
+        mc = Fraction(mcs)
+        Jq = Fraction(js)
+        pq = mc / 2
+        m_ub = frac_sqrt_ceil(mc * mc * (1 - mc * mc / 4))
+        m_lb = frac_sqrt_floor(mc * mc * (1 - mc * mc / 4))
+        aq_s = m_ub / 2
+        bq_s = Fraction(math.ceil(float(mc / (m_lb * (1 - pq)) - 1 - aq_s) * 1000000) + 2, 1000000)
+        must(2 * pq <= m_lb * (1 - pq) * (1 + aq_s + bq_s), "XXXIX series majorant check")
+        cap_q = Fraction(12, 11) if ch_half else Fraction(24, 11)
+        A_num = Fraction(4, 11) if ch_half else Fraction(8, 11)
+        B_num = Fraction(3, 11) if ch_half else Fraction(6, 11)
+        fee_q = frac_sqrt_ceil((Fraction("0.010126") ** 2) * Fraction(16, 6) * cap_q * (Fraction("3.14160") ** 2) * ((1 + aq_s + bq_s) ** 2) / 36)
+        rho_s = (m_lb * m_lb) / 4
+        aq_r = A_num / (1 + rho_s)
+        Bi_s = sqceil_i((S_b ** 2) * B_num * ((rho_s / 2) ** 2))
+        ks_s = ceil_i(S_b * (Fraction(2, 3) * m_ub * Fraction(21, 25) + aq_s / (Jq * Jq)))
+        qs_s = ceil_i(S_b * bq_s / (Jq * Jq)) - Bi_s
+        must(ks_s > 0 and qs_s > 0, "XXXIX positive radial prices")
+        ns_b = len(ba) - 1
+        den_b = ns_b * ns_b * 2
+        cost_b = 0
+        for jv in range(ns_b):
+            dp = 2 * (ns_b - jv) - 1
+            for hv in range(2):
+                lo_v = jv * (2 * ns_b - jv) * 2 + hv * dp
+                for xv in (lo_v, lo_v + dp):
+                    mid_v = Fraction(2 * lo_v + dp, 2 * den_b)
+                    ai_v = sqceil_i(aq_r * (S_b ** 2) * ((mid_v + Fraction(xv, den_b)) ** 2) / (4 * mid_v))
+                    df_v = ba[jv + 1] - ba[jv]
+                    cf_v = ba[jv] + (df_v // 2) * (hv + int(xv > lo_v))
+                    sl_v = ceil_i(Fraction(df_v * xv, dp * 2))
+                    cost_b += dp * poly_b8(ai_v, cf_v, sl_v, ks_s, -qs_s, 12000)
+        D_ub = Fraction(cost_b + 2 * den_b * Bi_s, 2 * den_b * S_b) + fee_q
+        gain_v = 2 * Jq - 1 - Jq * Jq * D_ub
+        must(gain_v >= g_floor, f"XXXIX Window-1B sharp-cube gain check failed at {mcs}")
+        xxxix_gains.append((mcs, float(gain_v)))
+
+    # Window-1B extension of Square-Root Test XLVII full-chord Riccati form bound to M_chord = 0.3340 (a_1 = 0.9995, d = 0.14):
+    def fibers3(sh: list[int], ia: int) -> list[range]:
+        av = math.prod(sh[ia + 1 :])
+        bv = math.prod(sh[:ia])
+        return [range(kv * sh[ia] * av + rv, (kv + 1) * sh[ia] * av, av) for kv in range(bv) for rv in range(av)]
+
+    class PolyQ3(dict):
+        def __init__(self, cv):
+            super().__init__(cv if isinstance(cv, dict) else {(0, 0, 0): Fraction(cv)})
+
+        def __add__(self, ob):
+            out = PolyQ3(self)
+            for kv, vv in PolyQ3(ob).items():
+                out[kv] = out.get(kv, Fraction(0, 1)) + vv
+            return PolyQ3({kv: vv for kv, vv in out.items() if vv})
+
+        def __neg__(self):
+            return PolyQ3({kv: -vv for kv, vv in self.items()})
+
+        def __sub__(self, ob):
+            return self + (-ob)
+
+        def __rsub__(self, ob):
+            return (-self) + ob
+
+        def __mul__(self, ob):
+            out: dict[tuple[int, int, int], Fraction] = {}
+            for (i1, j1, k1), r1 in self.items():
+                for (i2, j2, k2), r2 in PolyQ3(ob).items():
+                    ek = (i1 + i2, j1 + j2, k1 + k2)
+                    out[ek] = out.get(ek, Fraction(0, 1)) + r1 * r2
+            return PolyQ3({kv: vv for kv, vv in out.items() if vv})
+
+        __radd__ = __add__
+        __rmul__ = __mul__
+
+        def __pow__(self, nv: int):
+            out = PolyQ3(1)
+            for _ in range(nv):
+                out = out * self
+            return out
+
+    def bern3(pq: PolyQ3) -> tuple[list[int], list[int]]:
+        emin = [min(col) for col in zip(*pq)]
+        sh = [max(col) - yv + 1 for col, yv in zip(zip(*pq), emin)]
+        den3 = math.lcm(*(rv.denominator for rv in pq.values()))
+        zv = [int(pq.get(tuple(av), Fraction(0, 1)) * den3) for av in product(*(range(kv, kv + rv) for kv, rv in zip(emin, sh)))]
+        for ia, nv in enumerate(sh):
+            mv = math.lcm(*(math.comb(nv - 1, jv) for jv in range(nv)))
+            Amat = [[math.comb(jv, hv) * mv // math.comb(nv - 1, hv) for hv in range(jv + 1)] for jv in range(nv)]
+            for ix in fibers3(sh, ia):
+                row = [zv[hv] for hv in ix]
+                for hv, arow in zip(ix, Amat):
+                    zv[hv] = sum(bv * cv for bv, cv in zip(arow, row))
+        return zv, sh
+
+    def halves3(zv: list[int], lines: list[range]) -> tuple[list[int], list[int]]:
+        la = [0] * len(zv)
+        rb = la.copy()
+        for ix in lines:
+            row = [zv[kv] for kv in ix]
+            for i1, j1 in zip(ix, reversed(ix)):
+                la[i1] = row[0] << (len(row) - 1)
+                rb[j1] = row[-1] << (len(row) - 1)
+                row = [xv + yv for xv, yv in zip(row, row[1:])]
+        return la, rb
+
+    def cert3(pq: PolyQ3) -> int:
+        zv, sh = bern3(pq)
+        lines = [fibers3(sh, ia) for ia in range(3)]
+        stk = [(zv, 0, 0)]
+        ct = 0
+        crn = [(i1 * sh[1] + j1) * sh[2] + k1 for i1, j1, k1 in product(*((0, tv - 1) for tv in sh))]
+        while stk:
+            zv, ia, dv = stk.pop()
+            ct += 1
+            if min(zv) >= 0:
+                continue
+            must(min(zv[jv] for jv in crn) >= 0 and dv <= 70 and ct <= 100000, "XLVII cert3 corner/depth failed")
+            for hv in halves3(zv, lines[ia]):
+                stk.append((hv, (ia + 1) % 3, dv + 1))
+        return ct
+
+    def either3(p1: PolyQ3, p2: PolyQ3) -> int:
+        z1, s1 = bern3(p1)
+        z2, s2 = bern3(p2)
+        l1 = [fibers3(s1, ia) for ia in range(3)]
+        l2 = [fibers3(s2, ia) for ia in range(3)]
+        crn_fn = lambda sh: [(i1 * sh[1] + j1) * sh[2] + k1 for i1, j1, k1 in product(*((0, tv - 1) for tv in sh))]
+        cpairs = list(zip(crn_fn(s1), crn_fn(s2)))
+        stk = [(z1, z2, 0, 0)]
+        ct = 0
+        while stk:
+            z1, z2, ia, dv = stk.pop()
+            ct += 1
+            if min(z1) >= 0 or min(z2) >= 0:
+                continue
+            must(not any(z1[h1] < 0 and z2[h2] < 0 for h1, h2 in cpairs) and dv <= 70 and ct <= 150000, "XLVII either3 failed")
+            for x1, x2 in zip(halves3(z1, l1[ia]), halves3(z2, l2[ia])):
+                stk.append((x1, x2, (ia + 1) % 3, dv + 1))
+        return ct
+
+    m_xlvii = Fraction("0.3340")
+    d_xlvii = Fraction("0.14")
+    eta_xlvii = Fraction("0.9995")
+    fee_xlvii = Fraction("0.01515")
+    must(
+        (Fraction("0.010126") ** 2) / 36 * Fraction(16, 6) * Fraction(24, 11) * (Fraction("3.14160") ** 2) * ((1 + m_xlvii / 2) ** 2)
+        < fee_xlvii ** 2,
+        "XLVII fee bound at M=0.3340 failed",
+    )
+    g0_c = eta_xlvii - fee_xlvii
+    g1_c = 4 * m_xlvii * d_xlvii
+    g2_c = g0_c / (1 + m_xlvii / 2)
+    gn_c = g2_c - g1_c
+    must(gn_c > 0, "XLVII gn_c > 0")
+    coeff_xlvii = [
+        (0, 75, 599490, -224999, 37492, -2038, -562, 141),
+        (75, 116, 409604, 134180, -3585, -115609, 172460, -87626),
+        (116, 125, 509600, 4933, 22454, -88356, 115427, -53225),
+        (125, 132, 510852, -13306, -825, -15, -28, 4),
+        (132, 139, 496694, -15095, -984, -122, 16, -11),
+        (139, 145, 480511, -14934, -1005, -92, -16, 2),
+        (145, 152, 464480, -20152, -1840, -228, -11, -3),
+        (152, 160, 442197, -26650, -13733, 21583, -8924, -2089),
+        (160, 168, 412488, -33533, -8414, -178, -52, 19),
+        (168, 175, 370365, -44732, -6117, -3137, 4221, -2125),
+        (175, 185, 318499, -85539, -18695, 4288, -3566, 1229),
+        (185, 195, 216252, -118123, -14524, -1221, -601, 64),
+        (195, 200),
+    ]
+    tp3, sp3, wp3 = (PolyQ3({ev: 1}) for ev in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    cost_xlvii = Fraction(0, 1)
+    nodes_xlvii = 0
+    for lv, rv, *cv in coeff_xlvii:
+        qp = Fraction(lv, 100) + Fraction(rv - lv, 100) * tp3
+        gp = qp * (2 - qp)
+        hp = 4 * qp - Fraction(2, 3) * (qp ** 2) + Fraction(1, 18) * (qp ** 3)
+        dhp = 4 - Fraction(4, 3) * qp + Fraction(1, 6) * (qp ** 2)
+        Bp = Fraction(9, 20) * (1 + qp) * (qp ** 2) * ((2 - qp) ** 3)
+        dBp = Fraction(9, 20) * ((1 + qp) * qp * ((2 - qp) ** 2) * (4 - 5 * qp) + (qp ** 2) * ((2 - qp) ** 3))
+        ap = (sum(Fraction(vv, 100000) * (tp3 ** iv) for iv, vv in enumerate(cv)) * (tp3 if lv == 0 else 1)) if cv else (dBp + Fraction("8.70") * gp)
+        cost_xlvii += Fraction(rv - lv, 100) * sum(vv / (i1 + 1) for (i1, _, _), vv in ap.items())
+        mp_p = hp * (ap - dBp)
+        cr_p = hp * dBp + Bp * dhp
+        nodes_xlvii += cert3(mp_p) + cert3(mp_p + cr_p)
+
+        def chk_xlvii(vp: PolyQ3, yp: PolyQ3, zp: PolyQ3, up: PolyQ3) -> int:
+            Gp = mp_p + yp * cr_p
+            Tp = (hp ** 3) * (vp ** 2) + (gp * Gp + 2 * hp * yp * Bp) * (up ** 2)
+            Rp = gn_c * hp * Gp * vp * up
+            return either3(Tp * (g0_c - g1_c * zp * (1 + m_xlvii * zp)) - Rp * (1 + m_xlvii * zp), Tp * (g2_c - g1_c * zp) - Rp)
+
+        if cv:
+            nodes_xlvii += chk_xlvii(sp3, wp3, sp3 * wp3, PolyQ3(1)) + chk_xlvii(PolyQ3(1), wp3 * sp3, wp3, sp3)
+        else:
+            nodes_xlvii += cert3(-cr_p) + cert3(4 * hp - Fraction("8.70") * qp) + chk_xlvii(4 * (2 - qp) * sp3, wp3, 4 * (2 - qp) * sp3 * wp3, PolyQ3(1))
+    low_xlvii = cost_xlvii * (gn_c ** 2) * Fraction(3, 8)
+    must(low_xlvii > Fraction("1.0928") > Fraction(12, 11), "XLVII Window-1B M=0.3340 Riccati integral check failed")
+
+    # 3. Theorem 13: 4D Clifford-Hodge quadratic cancellation, XLV single-slot odd-cubic kernel K(r), & XLIX rational XXXVII(a=23) audit:
+    d_vars = [PolyZ.var(f"d{ia}") for ia in range(4)]
+    f_vars: dict[tuple[int, int], PolyZ] = {}
+    for ia, ja in combinations(range(4), 2):
+        pv = PolyZ.var(f"f{ia}{ja}")
+        f_vars[(ia, ja)] = pv
+        f_vars[(ja, ia)] = -pv
+    in_sq = sum((sum(d_vars[ia] * f_vars[(ia, ja)] for ia in range(4) if ia != ja) ** 2) for ja in range(4))
+    tr_sq = sum(
+        ((d_vars[i0] * f_vars[(j0, k0)] + d_vars[j0] * f_vars[(k0, i0)] + d_vars[k0] * f_vars[(i0, j0)]) ** 2)
+        for i0, j0, k0 in combinations(range(4), 3)
+    )
+    tot_df = sum((dv ** 2) for dv in d_vars) * sum((f_vars[p] ** 2) for p in combinations(range(4), 2))
+    must((in_sq + tr_sq - tot_df).is_zero(), "PolyZ 4D Clifford-Hodge quadratic trace cancellation failed")
+
+    p_kr = 4 * ((r_v - 1) ** 2) * ((r_v ** 2) + r_v + 1) * ((r_v ** 4) + (r_v ** 3) + 1) - (((r_v ** 2) - 1) ** 2) * (
+        (2 * (r_v ** 2) - r_v + 2) ** 2
+    )
+    p_kr_rhs = ((r_v ** 2) * ((r_v - 1) ** 3)) * (4 * (r_v ** 2) + 7 * r_v + 1)
+    must((p_kr - p_kr_rhs).is_zero(), "PolyZ XLV single-slot odd-cubic kernel K(r) factorization failed")
+    K_fn = lambda rq: ((rq - 1) ** 3) * (4 * rq * rq + 7 * rq + 1) / (2 * rq * ((rq ** 4) + (rq ** 3) + 1))
+    must(K_fn(Fraction(9, 10)) < 0 and (K_fn(Fraction(11, 10)) + K_fn(Fraction(9, 10))) / 2 < -Fraction(4, 10000), "K(r) negativity failed")
+
+    S_v = PolyZ.var("S")
+    p_kar = (2 * S_v + 56) * ((S_v ** 2) + 8 * S_v + 192) - 2 * (S_v + 12) * (S_v + 8) * (S_v + 16)
+    must((p_kar - PolyZ.const(7680)).is_zero(), "PolyZ Karamata global superharmonic identity for (S+8)^-1 failed")
+
+    # Exact rational 32-link XXXVII(a_pyth=23) on all of Z^4 for Square-Root Test XLIX Eq. (7)-(8):
+    T_m23: dict[tuple[int, int], tuple[Fraction, Fraction, Fraction]] = {}
+    for hv in range(3):
+        jv, kv = (hv + 1) % 3, (hv + 2) % 3
+        fv = tuple(Fraction(int(rv == hv), 1) for rv in range(3))
+        T_m23[(hv, 3)] = T_m23[(jv, kv)] = fv  # type: ignore[assignment]
+        T_m23[(3, hv)] = T_m23[(kv, jv)] = (-fv[0], -fv[1], -fv[2])
+
+    qmul_q = lambda a, b: (
+        a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+        a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+        a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+        a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+    )
+    qinv_q = lambda a: (a[0], -a[1], -a[2], -a[3])
+    qadd_q = lambda a, b: tuple(xv + yv for xv, yv in zip(a, b))
+    qsub_q = lambda a, b: tuple(xv - yv for xv, yv in zip(a, b))
+    qsc_q = lambda cv, a: tuple(cv * xv for xv in a)
+    qdot_q = lambda a, b: sum(xv * yv for xv, yv in zip(a, b))
+
+    U_23: dict[tuple[tuple[int, ...], int], tuple[Fraction, Fraction, Fraction, Fraction]] = {}
+    for sg in product((1, -1), repeat=4):
+        vx = tuple(1 + (1 - sg[zv]) // 2 for zv in range(4))
+        for ia in range(4):
+            if sg[ia] == 1:
+                imv = [sum(Fraction(sg[ia] * sg[ja], 1) * T_m23[(ja, ia)][cc] for ja in range(4) if ja != ia) for cc in range(3)]
+                qv = (Fraction(263, 266), imv[0] * Fraction(23, 266), imv[1] * Fraction(23, 266), imv[2] * Fraction(23, 266))
+                must(qdot_q(qv, qv) == 1, "Exact unit SU(2;Q) quaternion on XXXVII(a=23)")
+                U_23[(vx, ia)] = qv
+
+    ID_23 = (Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1))
+    get_E23 = lambda vp, sg, ia: U_23.get((vp, ia), ID_23) if sg[ia] == 1 else qinv_q(U_23.get((vp[:ia] + (vp[ia] - 1,) + vp[ia + 1:], ia), ID_23))
+    step_23 = lambda vp, ia, dv: vp[:ia] + (vp[ia] + dv,) + vp[ia + 1:]
+    flip_23 = lambda sg, ia: sg[:ia] + (-sg[ia],) + sg[ia + 1:]
+    S_23 = lambda vp, sg, ia: (step_23(vp, ia, sg[ia]), flip_23(sg, ia))
+    axes_23 = lambda tv: ((tv[0], tv[1], tv[2]), (tv[1], tv[2], tv[0]), (tv[2], tv[0], tv[1]))
+
+    def face_23(vp, sg, ia, ja):
+        vi, si = S_23(vp, sg, ia)
+        vj, sj = S_23(vp, sg, ja)
+        return qmul_q(qmul_q(get_E23(vp, sg, ia), get_E23(vi, si, ja)), qinv_q(qmul_q(get_E23(vp, sg, ja), get_E23(vj, sj, ia))))
+
+    def path3_23(vp, sg, ia, ja, ka):
+        vi, si = S_23(vp, sg, ia)
+        vij, sij = S_23(vi, si, ja)
+        return qmul_q(qmul_q(get_E23(vp, sg, ia), get_E23(vi, si, ja)), get_E23(vij, sij, ka))
+
+    def diff_23(vp, sg, ja, ka):
+        vj, sj = S_23(vp, sg, ja)
+        vjk, sjk = S_23(vj, sj, ka)
+        return qsub_q(qmul_q(get_E23(vj, sj, ja), get_E23(vp, sg, ka)), qmul_q(get_E23(vj, sj, ka), get_E23(vjk, sjk, ja)))
+
+    Ux2_0 = sum(2 * (1 - face_23((1, 1, 1, 1), sg, ia, ja)[0]) for sg in product((-1, 1), repeat=4) for ia, ja in combinations(range(4), 2)) / 16
+    Ux2_1 = sum(2 * (1 - face_23((0, 1, 1, 1), sg, ia, ja)[0]) for sg in product((-1, 1), repeat=4) for ia, ja in combinations(range(4), 2)) / 16
+    Ux2_2 = sum(2 * (1 - face_23((0, 0, 1, 1), sg, ia, ja)[0]) for sg in product((-1, 1), repeat=4) for ia, ja in combinations(range(4), 2)) / 16
+    must(Ux2_0 == Fraction(66879333, 312900721) and Ux2_1 == Fraction(9, 532) and Ux2_2 == 0, "XXXVII(a=23) exact B_4 orbit Ux2")
+    sum_yp_23 = (16 * Ux2_0 + 64 * Ux2_1) / 2
+    must(sum_yp_23 < Fraction(12, 11) * (Fraction("3.14159") ** 2), "XXXVII(a=23) inside 12*pi^2/11 action budget")
+
+    M0_23 = Fraction("0.324")
+    a_23 = Fraction("0.990")
+    k1_23, k0_23 = Fraction(3227, 250), Fraction(19, 500)
+    Phi0_23 = 1 + k1_23 / 12 + k0_23
+    Phi1_23 = 1 + k1_23 / 20
+    L0_23 = 4 * (k0_23 + k1_23 / 30)
+    L1_23 = Fraction(2, 63) * k1_23 - k0_23
+    lam0_ub, lam0_lb = frac_sqrt_ceil(Ux2_0 / 6), frac_sqrt_floor(Ux2_0 / 6)
+    lam1_ub, lam1_lb = frac_sqrt_ceil(Ux2_1 / 6), frac_sqrt_floor(Ux2_1 / 6)
+    V0_ub = 4 * lam0_ub * (1 + min(lam0_ub, M0_23 / 2))
+    V1_ub = 4 * lam1_ub * (1 + min(lam1_ub, M0_23 / 2))
+    V0_lb = 4 * lam0_lb * (1 + min(lam0_lb, M0_23 / 2))
+    V1_lb = 4 * lam1_lb * (1 + min(lam1_lb, M0_23 / 2))
+    must(L0_23 / Phi0_23 >= V0_ub / a_23 and L1_23 / Phi1_23 >= V1_ub / a_23, "Global supersolution (L Phi)/Phi >= V/0.990 on Z^4")
+
+    phi_fn23 = lambda vp: 1 + k1_23 / Fraction(sum((2 * vp[mv] - 3) ** 2 for mv in range(4)) + 8, 1) + (
+        k0_23 if sum((2 * vp[mv] - 3) ** 2 for mv in range(4)) == 4 else Fraction(0, 1)
+    )
+
+    def site_xlix_23(vp: tuple[int, ...]) -> tuple[Fraction, Fraction]:
+        et = Fraction(1, 1) / (phi_fn23(vp) ** 2)
+        Bs = Fraction(0, 1)
+        Cs = Fraction(0, 1)
+        for sg in product((-1, 1), repeat=4):
+            rv = [phi_fn23(step_23(vp, ia, sg[ia])) / phi_fn23(vp) for ia in range(4)]
+            zv = [1 - Fraction(1, 1) / (wv * wv) for wv in rv]
+            for ja in range(4):
+                ns_l = []
+                ds_l = []
+                for ia in range(4):
+                    if ia == ja:
+                        continue
+                    af = face_23(vp, sg, ia, ja)
+                    af1 = face_23(vp, flip_23(sg, ia), ia, ja)
+                    Xl = qsc_q(Fraction(sg[ja], 1), af[1:])
+                    Yl = qsc_q(Fraction(-sg[ja], 1), af1[1:])
+                    Ml = qsc_q(Fraction(1, 2), qadd_q(Xl, Yl))
+                    el, epl = 1 - af[0], 1 - af1[0]
+                    pv = rv[ia]
+                    tr = (pv * pv - 1) * (2 * pv * pv - pv + 2) / (pv ** 3)
+                    wr = ((pv - 1) ** 2) * (pv * pv + pv + 1) / (pv ** 3)
+                    dr = (pv + Fraction(1, 1) / (pv ** 3)) / 2
+                    if Ml == (0, 0, 0) and el == 0:
+                        Nl = (Fraction(0, 1), Fraction(0, 1), Fraction(0, 1))
+                    else:
+                        bf = (el + epl) / (2 - el - epl)
+                        Ql = qsc_q(4 * (pv - 1) * bf, Ml)
+                        Nl = qsc_q(Fraction(1, 1) / (2 * dr), qadd_q(qsc_q(tr, Ml), Ql))
+                        Bs += et * (2 * wr * (qdot_q(Ml, Ml) + el * el) - dr * qdot_q(Nl, Nl)) / 16
+                    ns_l.append(Nl)
+                    ds_l.append(dr)
+                Sg = sum(Fraction(1, 1) / dr for dr in ds_l)
+                Lg = tuple(-sum(nv[cc] for nv in ns_l) for cc in range(3))
+                if Lg != (0, 0, 0):
+                    Bs += et * qdot_q(Lg, Lg) / Sg / 16
+            for tv in combinations(range(4), 3):
+                tau0 = qmul_q(qmul_q(diff_23(vp, sg, tv[0], tv[1]), diff_23(vp, sg, tv[1], tv[2])), diff_23(vp, sg, tv[2], tv[0]))[0]
+                Ys = {ia: 1 - face_23(vp, sg, ja, ka)[0] for ia, ja, ka in axes_23(tv)}
+                As = {ia: qsub_q(path3_23(vp, sg, ja, ka, ia), path3_23(vp, sg, ka, ja, ia)) for ia, ja, ka in axes_23(tv)}
+                Rs = {ia: qsub_q(path3_23(vp, sg, ia, ja, ka), path3_23(vp, sg, ia, ka, ja)) for ia, ja, ka in axes_23(tv)}
+                sQ = {}
+                for ia, ja, ka in axes_23(tv):
+                    Cs += (8 * Ys[ia] * Ys[ja] - 4 * tau0) / 16
+                    vi, si = S_23(vp, sg, ia)
+                    vji, sji = S_23(vi, si, ja)
+                    Psi = qmul_q(qinv_q(qmul_q(diff_23(vi, si, ja, ka), diff_23(vi, si, ka, ia))), get_E23(vji, sji, ka))
+                    vik, _ = S_23(vi, si, ka)
+                    Hf = (Fraction(1, 1) / (phi_fn23(vi) ** 2) - Fraction(1, 1) / (phi_fn23(vik) ** 2)) / et
+                    Mk = qsc_q(Fraction(1, 2), qadd_q(As[ka], Rs[ka]))
+                    sQ[ka] = qsub_q(qsc_q(zv[ka] * (Ys[ia] + Ys[ja]), Mk), qsc_q(2 * Hf, Psi))
+                ns_t = []
+                ds_t = []
+                for ia, ja, ka in axes_23(tv):
+                    Ml = qsc_q(Fraction(1, 2), qadd_q(Rs[ia], As[ia]))
+                    Ql = sQ[ia]
+                    pv = rv[ia]
+                    tr = (pv * pv - 1) * (2 * pv * pv - pv + 2) / (pv ** 3)
+                    wr = ((pv - 1) ** 2) * (pv * pv + pv + 1) / (pv ** 3)
+                    dr = (pv + Fraction(1, 1) / (pv ** 3)) / 2
+                    Nl = qsc_q(Fraction(1, 1) / (2 * dr), qadd_q(qsc_q(tr, Ml), Ql))
+                    if Ml != (0, 0, 0, 0) or Nl != (0, 0, 0, 0):
+                        Bs += et * (2 * wr * qdot_q(Ml, Ml) - dr * qdot_q(Nl, Nl)) / 16
+                    ns_t.append(Nl)
+                    ds_t.append(dr)
+                Sg = sum(Fraction(1, 1) / dr for dr in ds_t)
+                Lg = tuple(-sum(nv[cc] for nv in ns_t) for cc in range(4))
+                if Lg != (0, 0, 0, 0):
+                    Bs += et * qdot_q(Lg, Lg) / Sg / 16
+        return Bs, Cs
+
+    must(site_xlix_23((0, 0, 0, 1)) == (0, 0) and site_xlix_23((-1, 1, 1, 1)) == (0, 0), "XLIX support outside O_0..O_2")
+    B_23 = Fraction(0, 1)
+    C0_23 = Fraction(0, 1)
+    for mult_o, rep_o in ((16, (1, 1, 1, 1)), (64, (0, 1, 1, 1)), (96, (0, 0, 1, 1))):
+        bo, co = site_xlix_23(rep_o)
+        B_23 += mult_o * bo
+        C0_23 += mult_o * co / (phi_fn23(rep_o) ** 2)
+    T_ub_23 = 16 * 2 * Ux2_0 * V0_ub / (Phi0_23 ** 2) + 64 * 2 * Ux2_1 * V1_ub / (Phi1_23 ** 2)
+    T_lb_23 = 16 * 2 * Ux2_0 * V0_lb / (Phi0_23 ** 2) + 64 * 2 * Ux2_1 * V1_lb / (Phi1_23 ** 2)
+    R_lb_23 = T_lb_23 - C0_23
+    slack_ub_23 = (Fraction(1, 1) / a_23 - 1) * T_ub_23
+    ratio_slack = (-B_23) / slack_ub_23
+    ratio_with_R = (-B_23) / (R_lb_23 + slack_ub_23)
+    must(
+        ratio_slack >= xlix_slack_ratio_floor,
+        f"XLIX form-slack obstruction ratio check failed: {float(ratio_slack):.4f} < {float(xlix_slack_ratio_floor):.4f}",
+    )
+    must(ratio_with_R < Fraction(1, 4), "XLIX retained-R compensation ratio check failed")
+
+    print(
+        f"[PASS 9] Pade-reciprocal Picone-Kato PolyZ SOS (r_min=25/58<1/2, c_Kato=3/2 vs 2/3), "
+        f"XXXIX 625-coeff Bernstein & directional Color-Triple (0->0.27720, 1/4->0.20300), "
+        f"Window-1B sharp-cube (0.3340->{xxxix_gains[0][1]:+.5f}, chiral 0.5200->{xxxix_gains[2][1]:+.5f}) "
+        f"& XLVII full-chord M=0.3340 (A(2)/k^2={float(low_xlvii):.6f}>12/11, {nodes_xlvii} nodes), "
+        f"& XLIX rational XXXVII(a=23) Z^4 audit (-B_drop/slack={float(ratio_slack):.4f}>={float(xlix_slack_ratio_floor):.1f}, "
+        f"-B_drop/(R+slack)={float(ratio_with_R):.4f}<0.25) certified ({time.time() - t0:.2f}s)",
+        flush=True,
+    )
+
+
 def run_negative_self_tests() -> None:
     """Self-test verifying that genuinely tampered bounds fail with non-zero exit and ArithmeticError."""
     cases = [
@@ -2377,6 +3034,7 @@ def run_negative_self_tests() -> None:
         (["--claim", "pass6-chiral-kato-thooft", "--thooft-margin-override", "1.1500"], "Minority-chiral 't Hooft quartic margin failed"),
         (["--claim", "pass7-polar-schur-kato-audit", "--schur-polar-cap-override", "0.1500"], "Schur witness polar ratio cap check failed"),
         (["--claim", "pass8-window1b-xxxii-and-xxxiv-audit", "--xxxii-3385-margin-override", "0.0050"], "Window 1B XXXII quadratic-tau margin check failed"),
+        (["--claim", "pass9-smooth-picone-xlix-and-window1b", "--xlix-slack-ratio-override", "6.0"], "XLIX form-slack obstruction ratio check failed"),
     ]
     for extra_args, expected_err in cases:
         proc = subprocess.run(
@@ -2405,6 +3063,7 @@ def main() -> None:
             "pass6-chiral-kato-thooft",
             "pass7-polar-schur-kato-audit",
             "pass8-window1b-xxxii-and-xxxiv-audit",
+            "pass9-smooth-picone-xlix-and-window1b",
         ),
     )
     parser.add_argument("--csob-cap-override", type=Fraction, default=Fraction(257, 1000))
@@ -2412,6 +3071,7 @@ def main() -> None:
     parser.add_argument("--thooft-margin-override", type=Fraction, default=Fraction(109, 100))
     parser.add_argument("--schur-polar-cap-override", type=Fraction, default=Fraction(4, 25))
     parser.add_argument("--xxxii-3385-margin-override", type=Fraction, default=Fraction(2, 10000))
+    parser.add_argument("--xlix-slack-ratio-override", type=Fraction, default=Fraction(5, 1))
     parser.add_argument("--negative-test", action="store_true")
     args = parser.parse_args()
 
@@ -2437,8 +3097,10 @@ def main() -> None:
         verify_pass7_polar_schur_kato_and_cap_audit(pi_ub, c_gn_ub, schur_polar_cap=args.schur_polar_cap_override)
     if args.claim in ("all", "pass8-window1b-xxxii-and-xxxiv-audit"):
         verify_pass8_window1b_xxxii_and_xxxiv_audit(xxxii_3385_margin_floor=args.xxxii_3385_margin_override)
+    if args.claim in ("all", "pass9-smooth-picone-xlix-and-window1b"):
+        verify_pass9_smooth_picone_xlix_audit_and_window1b_reach(pi_ub, c_gn_ub, xlix_slack_ratio_floor=args.xlix_slack_ratio_override)
     if args.claim == "all":
-        print(f"[ALL 8 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
+        print(f"[ALL 9 PASSES SUCCEEDED in {time.time() - t_all:.2f}s]", flush=True)
 
 
 if __name__ == "__main__":

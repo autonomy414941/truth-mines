@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gear2-stationary-gap"
-description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, and Window-1B quadratic-tau XXXII + XXXIV moving-midpoint audits)."
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, flint-free Polar-Schur-Kato-Hodge audits, Window-1B quadratic-tau XXXII + XXXIV audits, and Pade-reciprocal Picone-Kato + XXXIX/XLVII Window-1B + XLIX audits)."
 
 [[claims]]
 id = "su2-gear2-riesz-sobolev-and-cup-repair"
@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "9e1c66ab400a656e240dffbd3460a2cb18ae4feefa29fe9e95669c91c0177f89"
+sha256 = "280031545163bcf04f6ea0d0d7cdf702d3ce3722524ca9cd9da7fda739f0397c"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "f4569d75d3aa0a510229dae5fb7bc0e971e2cb71ae6dc986fdf7601bc5839bbe"
+sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
 
 [[claims.checks]]
 name = "verify-pass1-riesz-sobolev"
@@ -44,7 +44,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "f4569d75d3aa0a510229dae5fb7bc0e971e2cb71ae6dc986fdf7601bc5839bbe"
+sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
 
 [[claims.checks]]
 name = "verify-pass3-lane-emden"
@@ -75,7 +75,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "f4569d75d3aa0a510229dae5fb7bc0e971e2cb71ae6dc986fdf7601bc5839bbe"
+sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
 
 [[claims.checks]]
 name = "verify-pass5-quadratic-green"
@@ -106,7 +106,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "f4569d75d3aa0a510229dae5fb7bc0e971e2cb71ae6dc986fdf7601bc5839bbe"
+sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
 
 [[claims.checks]]
 name = "verify-pass7-polar-schur-kato-audit"
@@ -130,7 +130,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "f4569d75d3aa0a510229dae5fb7bc0e971e2cb71ae6dc986fdf7601bc5839bbe"
+sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
 
 [[claims.checks]]
 name = "verify-pass8-window1b-xxxii-and-xxxiv-audit"
@@ -146,3 +146,27 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Window 1B XXXII quadratic-tau margin check failed"]
+
+[[claims]]
+id = "su2-gear2-smooth-picone-xlix-audit-and-window1b-reach"
+summary = "Certify Pade-reciprocal ground-state Picone-Kato PolyZ SOS identities across ratio > 2, XXXIX 625-coeff tensor Bernstein & directional Color-Triple upgrades (0.27720, 0.20300), Window-1B sharp-cube (0.3340 unchiral, 0.5200 minority-chiral) & XLVII full-chord 0.3340 Bernstein form bound, and XLV/XLIX Clifford-Hodge cancellation, odd-cubic trace kernel K(r), & rational XXXVII(a=23) Z^4 form-slack audit."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "12d72d36c27bc369a4b33a47d73ca59d2fef969ca7e65a8532864255605a8ddc"
+
+[[claims.checks]]
+name = "verify-pass9-smooth-picone-xlix-and-window1b"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass9-smooth-picone-xlix-and-window1b"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 9] Pade-reciprocal Picone-Kato PolyZ SOS", "XLVII full-chord M=0.3340", "-B_drop/slack=5.3855>=5.0"]
+
+[[claims.checks]]
+name = "reject-inflated-xlix-form-slack-ratio"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass9-smooth-picone-xlix-and-window1b", "--xlix-slack-ratio-override", "6.0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: XLIX form-slack obstruction ratio check failed"]
