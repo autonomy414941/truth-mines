@@ -1,10 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
+
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Topology.Basic
-public import TruthMines.Results.LonelyRunnerSpectralGap.Statement
 
+open TruthMines.Core.Geometry.UnitCircleDistance
 set_option autoImplicit false
 
 /-!
@@ -17,7 +19,7 @@ Public definitions and claim statements for `TruthMines.Results.LonelyRunnerMixe
 
 namespace TruthMines.LonelyRunnerMixedThresholds
 
-open TruthMines.LonelyRunnerSpectralGap
+
 
 /-- A threshold vector `d : Fin k → ℝ` lies in `(0, 1 / 2]^k` (strictly off all coordinate
 hyperplanes `d i = 0`, matching Jensen, `arXiv:2605.27941v1`, Definitions 1–2). -/
@@ -87,7 +89,7 @@ def mixedLonelinessNotFinitelyDetermined : Prop :=
   ∀ k : ℕ, 3 ≤ k → ∀ F : Finset (Fin k → ℕ),
     ∃ d : Fin k → ℝ, IsValidThresholdVec d ∧
       (∀ s ∈ F, IsDistinctPosSpeeds s →
-        ∃ t : ℝ, ∀ i : Fin k, d i ≤ TruthMines.LonelyRunnerSpectralGap.distInt ((s i : ℝ) * t)) ∧
+        ∃ t : ℝ, ∀ i : Fin k, d i ≤ distInt ((s i : ℝ) * t)) ∧
       d ∉ mixedLonelinessParamSpace k
 
 end TruthMines.Results.LonelyRunnerMixedThresholds.Claim

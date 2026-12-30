@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusKZLinearAlgebra
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ This module establishes the continuous and discrete geometry-of-numbers soundnes
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators Matrix
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 4A: Signed Permutation Matrices, `GL_2(ℤ)` Invariance, & Kernel Non-Emptiness -/
@@ -1196,22 +1200,8 @@ lemma ValidGram.lifted_cauchy_schwarz {d : ℕ}
 
 lemma distInt_eq_of_abs_sub_le_half {x : ℝ} {z : ℤ} (h : |x - (z : ℝ)| ≤ 1 / 2) :
     distInt x = |x - (z : ℝ)| := by
-  apply le_antisymm (distInt_le_abs_sub_int x z)
-  rcases exists_abs_sub_int_eq_distInt x with ⟨z', hz'⟩
-  by_cases hzz : z' = z
-  · subst hzz; exact le_of_eq hz'
-  · have hdiff1 : (1 : ℝ) ≤ |(z : ℝ) - (z' : ℝ)| := by
-      have hnz : z - z' ≠ 0 := sub_ne_zero.mpr (Ne.symm hzz)
-      have h1 : (1 : ℤ) ≤ |z - z'| := Int.one_le_abs hnz
-      have h2 : ((1 : ℤ) : ℝ) ≤ ((|z - z'| : ℤ) : ℝ) := by exact_mod_cast h1
-      simpa [Int.cast_abs, Int.cast_sub] using h2
-    have htri : |(z : ℝ) - (z' : ℝ)| ≤ |x - (z : ℝ)| + |x - (z' : ℝ)| := by
-      calc
-        |(z : ℝ) - (z' : ℝ)| = |(x - (z' : ℝ)) - (x - (z : ℝ))| := by ring_nf
-        _ ≤ |x - (z' : ℝ)| + |x - (z : ℝ)| := abs_sub _ _
-        _ = |x - (z : ℝ)| + |x - (z' : ℝ)| := add_comm _ _
-    rw [hz'] at htri
-    linarith
+  rw [← distInt_sub_int x z]
+  exact (AddCircle.norm_coe_eq_abs_iff (1 : ℝ) (by norm_num)).mpr (by simpa using h)
 
 /-- Exact rational torus distance formula: for `Q ≥ 1` and `N : ℤ`, if `rem = intModNat N Q`
 and `d = min(rem, Q - rem)`, then `distInt (N / Q) = d / Q`. -/
@@ -1255,20 +1245,6 @@ lemma distInt_int_div_nat (N : ℤ) {Q : ℕ} (hQ : 1 ≤ Q) :
       have h2R : (2 : ℝ) * ((Q - rem : ℕ) : ℝ) ≤ (Q : ℝ) := by exact_mod_cast h2
       linarith
     rw [distInt_eq_of_abs_sub_le_half hhalf, habs]
-
-lemma distInt_add_int (x : ℝ) (z : ℤ) : distInt (x + (z : ℝ)) = distInt x := by
-  apply le_antisymm
-  · rcases exists_abs_sub_int_eq_distInt x with ⟨k, hk⟩
-    calc
-      distInt (x + (z : ℝ)) ≤ |(x + (z : ℝ)) - ((k + z : ℤ) : ℝ)| :=
-        distInt_le_abs_sub_int _ (k + z)
-      _ = |x - (k : ℝ)| := by push_cast; ring_nf
-      _ = distInt x := hk
-  · rcases exists_abs_sub_int_eq_distInt (x + (z : ℝ)) with ⟨k, hk⟩
-    calc
-      distInt x ≤ |x - ((k - z : ℤ) : ℝ)| := distInt_le_abs_sub_int x (k - z)
-      _ = |(x + (z : ℝ)) - (k : ℝ)| := by push_cast; ring_nf
-      _ = distInt (x + (z : ℝ)) := hk
 
 /-- Torus triangle bridge: if `u_perm = A * B` and `η = θ - Aᵀ *ᵥ φ - z` satisfies
 `|b_j ⬝ᵥ η| ≤ distInt (b_j ⬝ᵥ θ) - 1 / 5` for every column `b_j` of `B`, then

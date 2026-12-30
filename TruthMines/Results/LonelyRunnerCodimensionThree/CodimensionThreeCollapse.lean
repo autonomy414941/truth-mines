@@ -1,8 +1,13 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.SubtorusSpectra
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Algebra.BigOperators.Fin
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -35,7 +40,7 @@ restated as Conjecture 1.1 in Trakulthongchai, `arXiv:2611.38398v1`, 2026):
 namespace TruthMines.LonelyRunnerCodimensionThree
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap Module
+open Module
 
 /-! ### Section 1: Interval Integer-Hit Helpers and Basis-Aligned Projection Dichotomy -/
 
@@ -47,7 +52,7 @@ lemma quarter_le_distInt_of_mem_Icc {t : ℝ} (ht1 : 1 / 4 ≤ t) (ht2 : t ≤ 3
   · have hfl : ⌊t⌋ = 0 := Int.floor_eq_iff.mpr ⟨by norm_num; linarith, by norm_num; linarith⟩
     have hfr : Int.fract t = t := by
       rw [Int.fract, hfl]; simp
-    unfold distInt
+    simp only [distInt_eq_fract]
     rw [hfr]
     exact le_min ht1 (by linarith)
 
@@ -1603,7 +1608,7 @@ private lemma min_one_two_three_le_quarter (t : ℝ) :
   let f : ℝ := Int.fract t
   have hf0 : 0 ≤ f := Int.fract_nonneg t
   have hf1 : f < 1 := Int.fract_lt_one t
-  have hd1 : distInt t = min f (1 - f) := rfl
+  have hd1 : distInt t = min f (1 - f) := distInt_eq_fract t
   rw [hd1, lt_min_iff] at h1
   have hfl1 : 1 / 4 < f := h1.1
   have hfl2 : f < 3 / 4 := by linarith [h1.2]
@@ -2006,7 +2011,7 @@ theorem no_free_coord_five_subtorus_eq_two_ninths :
         rw [← distInt_sub_int a m]
         set v := a - (m : ℝ)
         have hfl : ⌊v⌋ = 0 := Int.floor_eq_iff.mpr ⟨by norm_num; linarith, by norm_num; linarith⟩
-        unfold distInt
+        simp only [distInt_eq_fract]
         rw [Int.fract, hfl]; simp; constructor <;> linarith
       fin_cases j
       · exact hdist_val (2 / 9) 0 (by norm_num) (by norm_num)
@@ -2049,10 +2054,10 @@ theorem no_free_coord_five_subtorus_eq_two_ninths :
     let x : ℝ := Int.fract X
     let y : ℝ := Int.fract Y
     have hx_bounds : 2 / 9 < x ∧ x < 7 / 9 := by
-      have h : 2 / 9 < min x (1 - x) := hdX
+      have h : 2 / 9 < min x (1 - x) := by simpa only [distInt_eq_fract] using hdX
       rw [lt_min_iff] at h; exact ⟨h.1, by linarith⟩
     have hy_bounds : 2 / 9 < y ∧ y < 7 / 9 := by
-      have h : 2 / 9 < min y (1 - y) := hdY
+      have h : 2 / 9 < min y (1 - y) := by simpa only [distInt_eq_fract] using hdY
       rw [lt_min_iff] at h; exact ⟨h.1, by linarith⟩
     have hxy_f : 2 / 9 < distInt (x + y) := by
       have : X + Y = (x + y) + ((⌊X⌋ + ⌊Y⌋ : ℤ) : ℝ) := by
@@ -2229,7 +2234,7 @@ lemma lonelyRunnerSpectrum_mono_succ (k : ℕ) {n : ℕ} (hn : 0 < n) :
         · have hj_eq : j = Fin.last n := Fin.ext (by simp [Fin.last]; omega)
           dsimp [y]; rw [hj_eq, Fin.snoc_last (α := fun _ ↦ ℝ)]
           have hhalf : distInt (1 / 2 : ℝ) = 1 / 2 := by
-            unfold distInt
+            simp only [distInt_eq_fract]
             have hfl : ⌊(1 / 2 : ℝ)⌋ = 0 :=
               Int.floor_eq_iff.mpr ⟨by norm_num, by norm_num⟩
             rw [Int.fract, hfl]; norm_num
@@ -2450,7 +2455,7 @@ lemma drop_free_coordinate_of_hasFreeCoordinate {k n : ℕ} (hn : 0 < n)
       · subst hj
         dsimp [x]; rw [Fin.insertNth_apply_same (α := fun _ ↦ ℝ)]
         have hhalf : distInt (1 / 2 : ℝ) = 1 / 2 := by
-          unfold distInt
+          simp only [distInt_eq_fract]
           have hfl : ⌊(1 / 2 : ℝ)⌋ = 0 := Int.floor_eq_iff.mpr ⟨by norm_num, by norm_num⟩
           rw [Int.fract, hfl]; norm_num
         rw [hhalf]

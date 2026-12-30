@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusKZSoundness
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -17,7 +21,7 @@ sublattice (`checkSublat4`, `checkSublat3`), and Depth `0 → 1` root-exhaustion
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators Matrix
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩

@@ -1,9 +1,13 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.CodimensionFourCollapse
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusF5Structure
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusKZEngine
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusCertAll
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -42,7 +46,7 @@ with the `n ≥ 7` codimension-four collapse theorem (`CodimensionFourCollapse.l
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators Matrix
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 1: Five-Runner Dirichlet Subtorus `T_{(1, 2, 3, 4, 5)} ⊆ (ℝ/ℤ)^5` (`D = 1 / 3`) -/
@@ -55,12 +59,6 @@ def dirichletFiveGenerators : Fin 1 → Fin 5 → ℤ :=
 /-- The `1`-dimensional Dirichlet five-runner subtorus `T_{(1, 2, 3, 4, 5)} ⊆ (ℝ/ℤ)^5`. -/
 def dirichletFiveSubtorus : Set (Fin 5 → ℝ) :=
   subtorusFromGenerators dirichletFiveGenerators
-
-private lemma distInt_of_mem_Ico_six {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
-    distInt x = min x (1 - x) := by
-  unfold distInt
-  have hfr : Int.fract x = x := Int.fract_eq_iff.mpr ⟨h0, h1, ⟨0, by push_cast; ring⟩⟩
-  rw [hfr]
 
 private lemma not_all_five_mul_gt_sixth_half {r : ℝ} (hlo : 1 / 6 < r) (hhi : r ≤ 1 / 2)
     (hd2 : 1 / 6 < distInt (2 * r))
@@ -125,7 +123,7 @@ private lemma not_all_five_mul_gt_sixth (t : ℝ)
     have h4 := hd_r 4; push_cast at h4; simpa [h4] using hd4
   have hr5 : 1 / 6 < distInt (5 * r) := by
     have h5 := hd_r 5; push_cast at h5; simpa [h5] using hd5
-  rw [distInt_of_mem_Ico_six (Int.fract_nonneg t) (Int.fract_lt_one t)] at hr1
+  rw [distInt_of_mem_Ico_zero_one (Int.fract_nonneg t) (Int.fract_lt_one t)] at hr1
   have hr_lo : 1 / 6 < r := lt_of_lt_of_le hr1 (min_le_left _ _)
   have hr_hi : r < 5 / 6 := by
     have h := lt_of_lt_of_le hr1 (min_le_right _ _)
@@ -177,7 +175,7 @@ lemma subtorusMaxLoneliness_dirichletFiveSubtorus :
     refine ⟨![1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6], ⟨![1 / 6], 0, fun i ↦ ?_⟩, fun i ↦ ?_⟩
     · fin_cases i <;> norm_num [dirichletFiveGenerators]
     · fin_cases i <;>
-        (dsimp; rw [distInt_of_mem_Ico_six (by norm_num) (by norm_num)]; norm_num)
+        (dsimp; rw [distInt_of_mem_Ico_zero_one (by norm_num) (by norm_num)]; norm_num)
   have hle : subtorusMaxLoneliness dirichletFiveSubtorus ≤ 1 / 6 := by
     rcases exists_mem_attains_loneliness_and_centerDist dirichletFiveGenerators with
       ⟨x₀, hx₀, hml_eq, _, _, _⟩

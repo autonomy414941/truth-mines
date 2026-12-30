@@ -113,7 +113,8 @@ Proposition 21.2 of `arXiv:2610.40694v3` (which gives an exponential measure low
 
 | File | Contents |
 | --- | --- |
-| `Defs.lean` | `distInt`, `goodTimesOpen`, `MaxLonelinessAtMost`, `IsOddSignedRelation`, `NoOddSignedRelation`, `IsDissociated`, `fastest_runner_spectral_gap`, `signed_relation_even_card_ge_4` |
+| [Core: `UnitCircleDistance.lean`](../../Core/Geometry/UnitCircleDistance.lean) | Native `UnitAddCircle` norm (`distInt`) and common distance identities |
+| `Defs.lean` | `goodTimesOpen`, `MaxLonelinessAtMost`, `IsOddSignedRelation`, `NoOddSignedRelation`, `IsDissociated`, `fastest_runner_spectral_gap`, `signed_relation_even_card_ge_4` |
 | `TrigIntegrals.lean` | `[0, 1]` cosine orthogonality, Lebesgue measure bridge, real-cosine product formula on `Fin m → Fin 3`, `rieszPoly_eq_sum_cos`, and master `integral_asymmetricMinorant_ge` |
 | `SupercriticalWeightSurplus.lean` | `cubicGapPoly`, `cubicGap_good_times_measure_bound` (with `2^{-k}`), `weightSurplus_tan_sq_sub_one` (`Θ(k^{-3})`), `weightSurplusLonelinessThreshold_sub_baseline_bounds` (`Θ(k^{-7/2})`), and `dyadicLacunarySpeeds` (`(1 - 2 · 2^{-h})^k ≤ exp(-k δ)`) |
 | `FejerFastestRunner.lean` | Fejér kernel identity, `fejer_fastest_runner_weight_elimination`, `lrc_threshold_odd_signed_relation` (`k ≥ 8`), `fastest_runner_odd_relation_count_ge`, and `barely_lonely_odd_signed_relation` (`k ≥ 10` via exact rational SOS) |

@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.F5Masks
 public import TruthMines.Results.LonelyRunnerCodimensionFour.FourRunners
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -26,7 +30,7 @@ no-free-coordinate collapse (`n ≥ 7`) when the saturated integer kernel `ker_�
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 1: `ZMod 5` Good-Coset Arithmetic and Bitmask Lifting Lemmas -/
@@ -124,7 +128,7 @@ private lemma fifth_le_distInt_of_isGood123 (α : ℝ) (z : ZMod 5)
   have hw0 : 0 ≤ w := by dsimp [w]; linarith
   have hw1 : w < 1 := by dsimp [w]; linarith
   have hfl : ⌊w⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using hw0, by simpa using hw1⟩
-  unfold distInt
+  simp only [distInt_eq_fract]
   rw [Int.fract, hfl]
   simp only [Int.cast_zero, sub_zero, le_min_iff]
   dsimp [w]
@@ -132,10 +136,8 @@ private lemma fifth_le_distInt_of_isGood123 (α : ℝ) (z : ZMod 5)
 
 private lemma fifth_le_distInt_zmod5_div5 {z : ZMod 5} (hz : z ≠ 0) :
     (1 : ℝ) / 5 ≤ distInt ((z.val : ℝ) / 5) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   fin_cases z
   · exact False.elim (hz rfl)
   all_goals
@@ -1329,7 +1331,7 @@ private lemma solve_two_e1_three (γ₀ : ℝ) (β : Fin 3 → ℝ) (R : Fin 3 �
     rw [h0] at hd0
     have hz : (m : ℝ) * 0 + (((0 * 1 : ℕ) : ℝ) / 5) = 0 := by push_cast; ring
     rw [hz] at hd0
-    have hd0_val : distInt 0 = 0 := by unfold distInt; simp
+    have hd0_val : distInt 0 = 0 := by simp only [distInt_eq_fract]; simp
     rw [hd0_val] at hd0
     linarith
   let y1 : ZMod 5 := (ℓ : ZMod 5)

@@ -1,7 +1,13 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import Mathlib.Data.Set.Card
 public import TruthMines.Results.LonelyRunnerShiftedLacunary.NonDyadicLacunaryMeasure
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -33,7 +39,7 @@ under their **exact per-dyadic-block multiplicity hypothesis**
 namespace TruthMines.LonelyRunnerShiftedLacunary
 
 open scoped BigOperators
-open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
+open MeasureTheory Set
 
 /-! ### Base-`8` Multi-Cut Nested-Interval Engine for `C = 1` (`δ = 3 / 125`) -/
 

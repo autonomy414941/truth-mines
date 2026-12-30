@@ -1,8 +1,11 @@
 module
 
-public import TruthMines.Results.LonelyRunnerSpectralGap.Defs
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Nat.GCD.BigOperators
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -22,103 +25,9 @@ We also establish exact periodicity, symmetry, half-shift duality
 
 namespace TruthMines.LonelyRunnerCodimensionThree
 
-open TruthMines.LonelyRunnerSpectralGap
 
-/-! ### Periodicity, symmetry, half-shift duality, and modular fraction bounds for `distInt` -/
 
-lemma distInt_add_int (x : ℝ) (z : ℤ) : distInt (x + (z : ℝ)) = distInt x := by
-  apply le_antisymm
-  · rw [le_distInt_iff_forall_int]
-    intro w
-    have h := distInt_le_abs_sub_int (x + (z : ℝ)) (w + z)
-    have heq : |(x + (z : ℝ)) - ((w + z : ℤ) : ℝ)| = |x - (w : ℝ)| := by
-      push_cast; ring_nf
-    rwa [heq] at h
-  · rw [le_distInt_iff_forall_int]
-    intro w
-    have h := distInt_le_abs_sub_int x (w - z)
-    have heq : |x - ((w - z : ℤ) : ℝ)| = |(x + (z : ℝ)) - (w : ℝ)| := by
-      push_cast; ring_nf
-    rwa [heq] at h
-
-lemma distInt_sub_int (x : ℝ) (z : ℤ) : distInt (x - (z : ℝ)) = distInt x := by
-  have heq : x - (z : ℝ) = x + ((-z : ℤ) : ℝ) := by push_cast; ring
-  rw [heq, distInt_add_int]
-
-lemma distInt_int_cast (z : ℤ) : distInt (z : ℝ) = 0 := by
-  have heq : (z : ℝ) = 0 + (z : ℝ) := by ring
-  rw [heq, distInt_add_int]
-  unfold distInt
-  rw [Int.fract_zero]
-  norm_num
-
-lemma distInt_neg (x : ℝ) : distInt (-x) = distInt x := by
-  apply le_antisymm
-  · rw [le_distInt_iff_forall_int]
-    intro z
-    have h := distInt_le_abs_sub_int (-x) (-z)
-    have heq : |-x - ((-z : ℤ) : ℝ)| = |x - (z : ℝ)| := by
-      push_cast
-      rw [← abs_neg]
-      ring_nf
-    rwa [heq] at h
-  · rw [le_distInt_iff_forall_int]
-    intro z
-    have h := distInt_le_abs_sub_int x (-z)
-    have heq : |x - ((-z : ℤ) : ℝ)| = |-x - (z : ℝ)| := by
-      push_cast
-      rw [← abs_neg]
-      ring_nf
-    rwa [heq] at h
-
-lemma distInt_sub_half (x : ℝ) : distInt (x - 1 / 2) = 1 / 2 - distInt x := by
-  have hper : distInt (x - 1 / 2) = distInt (Int.fract x - 1 / 2) := by
-    have heq : x - 1 / 2 = (Int.fract x - 1 / 2) + (⌊x⌋ : ℝ) := by
-      linarith [Int.floor_add_fract x]
-    rw [heq, distInt_add_int]
-  rw [hper]
-  have hf0 : 0 ≤ Int.fract x := Int.fract_nonneg x
-  have hf1 : Int.fract x < 1 := Int.fract_lt_one x
-  by_cases hlt : Int.fract x < 1 / 2
-  · have hdx : distInt x = Int.fract x := min_eq_left (by linarith)
-    have hsh : distInt (Int.fract x - 1 / 2) = distInt (Int.fract x + 1 / 2) := by
-      have heq : Int.fract x - 1 / 2 = (Int.fract x + 1 / 2) - ((1 : ℤ) : ℝ) := by
-        push_cast; ring
-      rw [heq, distInt_sub_int]
-    rw [hsh, hdx]
-    unfold distInt
-    have hfr : Int.fract (Int.fract x + 1 / 2) = Int.fract x + 1 / 2 :=
-      Int.fract_eq_iff.mpr ⟨by linarith, by linarith, ⟨0, by push_cast; ring⟩⟩
-    rw [hfr, min_eq_right (by linarith)]
-    ring
-  · have hge : 1 / 2 ≤ Int.fract x := not_lt.mp hlt
-    have hdx : distInt x = 1 - Int.fract x := min_eq_right (by linarith)
-    rw [hdx]
-    unfold distInt
-    have hfr : Int.fract (Int.fract x - 1 / 2) = Int.fract x - 1 / 2 :=
-      Int.fract_eq_iff.mpr ⟨by linarith, by linarith, ⟨0, by push_cast; ring⟩⟩
-    rw [hfr, min_eq_left (by linarith)]
-    ring
-
-lemma distInt_add_half (x : ℝ) : distInt (x + 1 / 2) = 1 / 2 - distInt x := by
-  have heq : x + 1 / 2 = (x - 1 / 2) + ((1 : ℤ) : ℝ) := by push_cast; ring
-  rw [heq, distInt_add_int, distInt_sub_half]
-
-lemma distInt_pos_iff_not_int (x : ℝ) : 0 < distInt x ↔ ¬ ∃ z : ℤ, x = (z : ℝ) := by
-  constructor
-  · rintro hpos ⟨z, rfl⟩
-    rw [distInt_int_cast] at hpos
-    exact lt_irrefl 0 hpos
-  · intro hnot
-    have hf_pos : 0 < Int.fract x := by
-      rcases lt_or_eq_of_le (Int.fract_nonneg x) with h | h
-      · exact h
-      · exfalso
-        apply hnot
-        refine ⟨⌊x⌋, ?_⟩
-        linarith [Int.floor_add_fract x, h]
-    unfold distInt
-    exact lt_min hf_pos (by linarith [Int.fract_lt_one x])
+/-! ### Modular fraction bounds for the shared unit-circle norm -/
 
 /-- Exact modular criterion for `c / d ≤ distInt (a / q)`: if `r = a % q` satisfies
 `c * q ≤ d * r` and `d * r ≤ (d - c) * q`, then `c / d ≤ distInt (a / q)`. -/
@@ -141,7 +50,7 @@ lemma div_le_distInt_div_of_emod {a q c d : ℤ} (hq : 0 < q) (hd : 0 < d)
     refine ⟨div_nonneg (by exact_mod_cast hr0) (le_of_lt hqr), ?_, ⟨0, by push_cast; ring⟩⟩
     rw [div_lt_one hqr]
     exact_mod_cast hr1
-  unfold distInt
+  simp only [distInt_eq_fract]
   rw [hfr]
   have hloR : (c : ℝ) * (q : ℝ) ≤ (d : ℝ) * ((a % q : ℤ) : ℝ) := by exact_mod_cast hlo
   have hhiR : (d : ℝ) * ((a % q : ℤ) : ℝ) ≤ ((d - c : ℤ) : ℝ) * (q : ℝ) := by exact_mod_cast hhi

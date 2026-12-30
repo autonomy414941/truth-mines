@@ -1,9 +1,13 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerSpectralGap.Statement
 public import TruthMines.Results.LonelyRunnerSpectralGap.Defs
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Data.Fin.Tuple.Basic
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 

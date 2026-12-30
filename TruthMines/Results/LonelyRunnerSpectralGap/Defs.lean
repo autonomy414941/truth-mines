@@ -1,9 +1,13 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerSpectralGap.Statement
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -34,82 +38,7 @@ namespace TruthMines.LonelyRunnerSpectralGap
 open scoped BigOperators
 open MeasureTheory Set
 
-/-! ### Distance to the nearest integer and trigonometric characterizations -/
-
-lemma distInt_nonneg (x : ℝ) : 0 ≤ distInt x := by
-  unfold distInt
-  exact le_min (Int.fract_nonneg x) (by linarith [Int.fract_lt_one x])
-
-lemma distInt_le_half (x : ℝ) : distInt x ≤ 1 / 2 := by
-  unfold distInt
-  by_cases h : Int.fract x ≤ 1 / 2
-  · exact le_trans (min_le_left _ _) h
-  · exact le_trans (min_le_right _ _) (by linarith)
-
-lemma distInt_le_abs_sub_int (x : ℝ) (z : ℤ) : distInt x ≤ |x - (z : ℝ)| := by
-  unfold distInt
-  have hx : x = (⌊x⌋ : ℝ) + Int.fract x := (Int.floor_add_fract x).symm
-  have hf0 : 0 ≤ Int.fract x := Int.fract_nonneg x
-  have hf1 : Int.fract x < 1 := Int.fract_lt_one x
-  by_cases hz : z ≤ ⌊x⌋
-  · have hzf : (z : ℝ) ≤ (⌊x⌋ : ℝ) := by exact_mod_cast hz
-    have hdiff : Int.fract x ≤ x - (z : ℝ) := by linarith
-    exact le_trans (min_le_left _ _) (le_trans hdiff (le_abs_self _))
-  · have hz' : ⌊x⌋ < z := not_le.mp hz
-    have hz1 : ⌊x⌋ + 1 ≤ z := by omega
-    have hzf : (⌊x⌋ : ℝ) + 1 ≤ (z : ℝ) := by exact_mod_cast hz1
-    have hdiff : 1 - Int.fract x ≤ (z : ℝ) - x := by linarith
-    have habs : (z : ℝ) - x ≤ |x - (z : ℝ)| := by
-      rw [← abs_neg, neg_sub]
-      exact le_abs_self _
-    exact le_trans (min_le_right _ _) (le_trans hdiff habs)
-
-lemma exists_abs_sub_int_eq_distInt (x : ℝ) : ∃ z : ℤ, |x - (z : ℝ)| = distInt x := by
-  unfold distInt
-  have hx : x = (⌊x⌋ : ℝ) + Int.fract x := (Int.floor_add_fract x).symm
-  have hf0 : 0 ≤ Int.fract x := Int.fract_nonneg x
-  have hf1 : Int.fract x < 1 := Int.fract_lt_one x
-  by_cases h : Int.fract x ≤ 1 - Int.fract x
-  · refine ⟨⌊x⌋, ?_⟩
-    rw [min_eq_left h]
-    have hsub : x - (⌊x⌋ : ℝ) = Int.fract x := by linarith
-    rw [hsub, abs_of_nonneg hf0]
-  · refine ⟨⌊x⌋ + 1, ?_⟩
-    rw [min_eq_right (le_of_lt (not_le.mp h)), Int.cast_add, Int.cast_one]
-    have hsub : x - ((⌊x⌋ : ℝ) + 1) = -(1 - Int.fract x) := by linarith
-    rw [hsub, abs_neg, abs_of_nonneg (by linarith)]
-
-lemma le_distInt_iff_forall_int {δ x : ℝ} :
-    δ ≤ distInt x ↔ ∀ z : ℤ, δ ≤ |x - (z : ℝ)| := by
-  constructor
-  · intro h z
-    exact le_trans h (distInt_le_abs_sub_int x z)
-  · intro h
-    rcases exists_abs_sub_int_eq_distInt x with ⟨z, hz⟩
-    rw [← hz]
-    exact h z
-
-lemma abs_distInt_sub_distInt_le (x y : ℝ) : |distInt x - distInt y| ≤ |x - y| := by
-  rw [abs_sub_le_iff]
-  constructor
-  · rcases exists_abs_sub_int_eq_distInt y with ⟨z, hz⟩
-    have h1 : distInt x ≤ |x - (z : ℝ)| := distInt_le_abs_sub_int x z
-    have h2 : |x - (z : ℝ)| ≤ |x - y| + |y - (z : ℝ)| := by
-      simpa [sub_add_sub_cancel] using abs_add_le (x - y) (y - (z : ℝ))
-    linarith
-  · rcases exists_abs_sub_int_eq_distInt x with ⟨z, hz⟩
-    have h1 : distInt y ≤ |y - (z : ℝ)| := distInt_le_abs_sub_int y z
-    have h2 : |y - (z : ℝ)| ≤ |y - x| + |x - (z : ℝ)| := by
-      simpa [sub_add_sub_cancel] using abs_add_le (y - x) (x - (z : ℝ))
-    rw [abs_sub_comm x y]
-    linarith
-
-lemma continuous_distInt : Continuous distInt := by
-  rw [Metric.continuous_iff]
-  intro x ε hε
-  refine ⟨ε, hε, fun y hy ↦ ?_⟩
-  rw [Real.dist_eq] at hy ⊢
-  exact lt_of_le_of_lt (abs_distInt_sub_distInt_le y x) hy
+/-! ### Trigonometric characterizations of the shared unit-circle norm -/
 
 lemma sin_sq_pi_eq_sin_sq_pi_distInt (x : ℝ) :
     Real.sin (Real.pi * x) ^ 2 = Real.sin (Real.pi * distInt x) ^ 2 := by

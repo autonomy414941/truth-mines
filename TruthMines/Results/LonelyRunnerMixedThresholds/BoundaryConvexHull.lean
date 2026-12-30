@@ -1,8 +1,14 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Constructions
 public import TruthMines.Results.LonelyRunnerMixedThresholds.Defs
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -29,7 +35,7 @@ thresholds in the Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Se
 namespace TruthMines.LonelyRunnerMixedThresholds
 
 open scoped BigOperators
-open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
+open MeasureTheory Set
 
 /-! ### Single-interval width lemma and periodic-grid Bézout lemma -/
 
@@ -84,31 +90,18 @@ private lemma periodic_grid_bezout_witness {a0 b0 g s3 : ℕ} {d1 d2 d3 t0 : ℝ
       _ = r * 1 := by rw [hbez]
       _ = r := mul_one r
   let t : ℝ := (t0 + (k : ℝ)) / (g : ℝ)
-  have hdist_add_int : ∀ (x : ℝ) (z : ℤ), distInt (x + (z : ℝ)) = distInt x := by
-    intro x z
-    apply le_antisymm
-    · rw [le_distInt_iff_forall_int]
-      intro w
-      have := distInt_le_abs_sub_int (x + (z : ℝ)) (w + z)
-      have hsub : x + (z : ℝ) - ((w + z : ℤ) : ℝ) = x - (w : ℝ) := by push_cast; ring
-      rwa [hsub] at this
-    · rw [le_distInt_iff_forall_int]
-      intro w
-      have := distInt_le_abs_sub_int x (w - z)
-      have hsub : x - ((w - z : ℤ) : ℝ) = x + (z : ℝ) - (w : ℝ) := by push_cast; ring
-      rwa [hsub] at this
   refine ⟨t, ?_, ?_, ?_⟩
   · have hmul : ((g * a0 : ℕ) : ℝ) * t = (a0 : ℝ) * t0 + ((a0 : ℤ) * k : ℤ) := by
       dsimp [t]
       push_cast
       field_simp [hg_pos.ne']
-    rw [hmul, hdist_add_int]
+    rw [hmul, distInt_add_int]
     exact ht0_1
   · have hmul : ((g * b0 : ℕ) : ℝ) * t = (b0 : ℝ) * t0 + ((b0 : ℤ) * k : ℤ) := by
       dsimp [t]
       push_cast
       field_simp [hg_pos.ne']
-    rw [hmul, hdist_add_int]
+    rw [hmul, distInt_add_int]
     exact ht0_2
   · have hrel_r : (s3 : ℝ) * (k : ℝ) = (g : ℝ) * (m : ℝ) + (r : ℝ) := by
       have : ((s3 : ℤ) * k - (g : ℤ) * m : ℝ) = (r : ℝ) := by exact_mod_cast hrel
@@ -1258,10 +1251,8 @@ private lemma refutation_on_1_2_5 {x y z : ℝ}
   let n : ℤ := ⌊t⌋
   let f : ℝ := Int.fract t
   have htf : t = (n : ℝ) + f := (Int.floor_add_fract t).symm
-  have hf_lo : x ≤ f := le_trans h0 (min_le_left _ _)
-  have hf_hi : f ≤ 1 - x := by
-    have := le_trans h0 (min_le_right _ _)
-    linarith
+  have hf_lo : x ≤ f := (distInt_ge_iff t x).mp h0 |>.1
+  have hf_hi : f ≤ 1 - x := (distInt_ge_iff t x).mp h0 |>.2
   have h2_mid : y ≤ |(2 : ℝ) * t - ((2 * n + 1 : ℤ) : ℝ)| :=
     (le_distInt_iff_forall_int.mp h1) (2 * n + 1)
   have h2f : |(2 : ℝ) * t - ((2 * n + 1 : ℤ) : ℝ)| = |2 * f - 1| := by

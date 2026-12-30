@@ -1,8 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFive.G2SixExtension
 public import TruthMines.Results.LonelyRunnerCodimensionFive.F5CodimFiveS0
 public import TruthMines.Results.LonelyRunnerCodimensionFive.F5CodimFiveSolvers
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -35,7 +39,7 @@ restated as Conjecture 1.1 in Trakulthongchai, `arXiv:2611.38398v1`, 2026) at co
 namespace TruthMines.LonelyRunnerCodimensionFive
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open TruthMines.LonelyRunnerCodimensionFour
 open Module

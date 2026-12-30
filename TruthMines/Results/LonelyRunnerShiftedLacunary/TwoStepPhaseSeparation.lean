@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.LonelyRunnerSpectralGap.Defs
+public import TruthMines.Core.Geometry.UnitCircleDistance
+public import Mathlib.Tactic.LinearCombination
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -25,7 +28,7 @@ whenever the scaled midpoint separation has sufficient torus distance from `ℤ`
 
 namespace TruthMines.LonelyRunnerShiftedLacunary
 
-open Set TruthMines.LonelyRunnerSpectralGap
+open Set
 
 /-! ### Nested closed intervals and `distInt` periodicity -/
 
@@ -47,51 +50,6 @@ lemma nested_closed_intervals_nonempty {a b : ℕ → ℝ}
   refine ⟨sSup (Set.range a), fun n ↦ ⟨le_csSup hbdd ⟨n, rfl⟩, ?_⟩⟩
   exact csSup_le hne (by rintro _ ⟨m, rfl⟩; exact hcross m n)
 
-/-- Every point in `[m + δ, m + 1 - δ]` has distance at least `δ` from `ℤ`. -/
-lemma distInt_ge_of_mem_Icc_int {m : ℤ} {δ u : ℝ}
-    (h1 : (m : ℝ) + δ ≤ u) (h2 : u ≤ (m : ℝ) + 1 - δ) :
-    δ ≤ distInt u := by
-  rw [le_distInt_iff_forall_int]
-  intro z
-  by_cases hzm : z ≤ m
-  · have hzr : (z : ℝ) ≤ (m : ℝ) := by exact_mod_cast hzm
-    exact le_trans (by linarith) (le_abs_self (u - (z : ℝ)))
-  · have hmz : m + 1 ≤ z := by omega
-    have hzr : (m : ℝ) + 1 ≤ (z : ℝ) := by exact_mod_cast hmz
-    rw [abs_sub_comm]
-    exact le_trans (by linarith) (le_abs_self ((z : ℝ) - u))
-
-/-- Characterization of `δ ≤ distInt u` by the floor interval `[⌊u⌋ + δ, ⌊u⌋ + 1 - δ]`. -/
-lemma le_distInt_iff_exists_int_Icc {δ u : ℝ} :
-    δ ≤ distInt u ↔ ∃ m : ℤ, (m : ℝ) + δ ≤ u ∧ u ≤ (m : ℝ) + 1 - δ := by
-  constructor
-  · intro h
-    unfold distInt at h
-    have hf : (⌊u⌋ : ℝ) + Int.fract u = u := Int.floor_add_fract u
-    refine ⟨⌊u⌋, ?_, ?_⟩
-    · linarith [le_trans h (min_le_left _ _)]
-    · linarith [le_trans h (min_le_right _ _)]
-  · rintro ⟨m, h1, h2⟩
-    exact distInt_ge_of_mem_Icc_int h1 h2
-
-/-- Integer-translation invariance of `distInt`. -/
-lemma distInt_sub_int (x : ℝ) (z : ℤ) : distInt (x - (z : ℝ)) = distInt x := by
-  apply le_antisymm
-  · rcases exists_abs_sub_int_eq_distInt x with ⟨k, hk⟩
-    have hle := distInt_le_abs_sub_int (x - (z : ℝ)) (k - z)
-    have heq : x - (z : ℝ) - ((k - z : ℤ) : ℝ) = x - (k : ℝ) := by
-      push_cast
-      ring
-    rw [heq, hk] at hle
-    exact hle
-  · rcases exists_abs_sub_int_eq_distInt (x - (z : ℝ)) with ⟨k, hk⟩
-    have hle := distInt_le_abs_sub_int x (k + z)
-    have heq : x - ((k + z : ℤ) : ℝ) = x - (z : ℝ) - (k : ℝ) := by
-      push_cast
-      ring
-    rw [heq, hk] at hle
-    exact hle
-
 /-- Replacing `t : ℝ` by `Int.fract t ∈ [0, 1)` preserves `distInt ((v : ℝ) * t + s)` for every
 integer speed `v : ℤ` and arbitrary real shift `s : ℝ`. -/
 lemma distInt_int_mul_fract_add (v : ℤ) (t s : ℝ) :
@@ -102,16 +60,18 @@ lemma distInt_int_mul_fract_add (v : ℤ) (t s : ℝ) :
     ring
   rw [hdecomp, distInt_sub_int]
 
-/-- Exact evaluation of `distInt x` on `[0, 1)`. -/
-lemma distInt_of_mem_Ico_zero_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    distInt x = min x (1 - x) := by
-  unfold distInt
-  rw [Int.fract_eq_iff.mpr ⟨hx0, hx1, 0, by ring⟩]
+lemma le_distInt_iff_exists_int_Icc {δ u : ℝ} :
+    δ ≤ distInt u ↔ ∃ m : ℤ, (m : ℝ) + δ ≤ u ∧ u ≤ (m : ℝ) + 1 - δ := by
+  constructor
+  · intro h
+    exact ⟨⌊u⌋,(le_distInt_iff_floor_Icc.mp h).1,(le_distInt_iff_floor_Icc.mp h).2⟩
+  · rintro ⟨m,h1,h2⟩
+    exact distInt_ge_of_Icc m h1 h2
 
 /-- Exact evaluation of `distInt x` on `[1, 2)`. -/
 lemma distInt_of_mem_Ico_one_two {x : ℝ} (hx1 : 1 ≤ x) (hx2 : x < 2) :
     distInt x = min (x - 1) (2 - x) := by
-  unfold distInt
+  simp only [distInt_eq_fract]
   have hf : Int.fract x = x - 1 :=
     Int.fract_eq_iff.mpr ⟨by linarith, by linarith, 1, by push_cast; ring⟩
   rw [hf]
@@ -143,11 +103,11 @@ lemma good_subinterval_or_obstruction {δ A B T : ℝ}
   by_cases hleft : (m : ℝ) + δ ≤ A
   · left
     refine ⟨A, A + T, le_rfl, by linarith, by ring, fun u hu ↦ ?_⟩
-    exact distInt_ge_of_mem_Icc_int (by linarith [hu.1]) (by linarith [hu.2])
+    exact distInt_ge_of_Icc _ (by linarith [hu.1]) (by linarith [hu.2])
   · by_cases hright : (m : ℝ) + δ + T ≤ B
     · left
       refine ⟨(m : ℝ) + δ, (m : ℝ) + δ + T, by linarith, hright, by ring, fun u hu ↦ ?_⟩
-      exact distInt_ge_of_mem_Icc_int hu.1 (by linarith [hu.2])
+      exact distInt_ge_of_Icc _ hu.1 (by linarith [hu.2])
     · right
       exact ⟨m, by linarith, hm_lt⟩
 
@@ -182,9 +142,9 @@ lemma two_good_pieces_of_obstruction {δ A B T : ℝ} {m : ℤ}
     have hhigh : u ≤ ((m - 1 : ℤ) : ℝ) + 1 - δ := by
       rw [Int.cast_sub, Int.cast_one]
       linarith [hu.2]
-    exact distInt_ge_of_mem_Icc_int hlow hhigh
+    exact distInt_ge_of_Icc _ hlow hhigh
   · intro u hu
-    exact distInt_ge_of_mem_Icc_int hu.1 (by linarith [hu.2])
+    exact distInt_ge_of_Icc _ hu.1 (by linarith [hu.2])
 
 /-- **Two-Interval Phase-Separation Lemma**: if `[A₁, B₁]` and `[A₂, B₂]` both have length at least
 `T` (`T ≤ 1 - 2 δ`) and their midpoint difference `M = (A₂ + B₂)/2 - (A₁ + B₁)/2` satisfies

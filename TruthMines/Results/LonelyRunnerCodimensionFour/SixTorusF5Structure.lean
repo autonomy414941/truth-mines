@@ -1,6 +1,10 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusF5Certs
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ for any proper no-free-coordinate `2`-dimensional subtorus `U ⊆ (ℝ/ℤ)^6` s
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 
@@ -46,10 +50,8 @@ private lemma fin6_eq_6 (x : Fin 6) : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x 
 
 private lemma fifth_le_distInt_mul_fifth_6 {m : ℕ} (hm1 : 1 ≤ m) (hm4 : m ≤ 4) :
     (1 : ℝ) / 5 ≤ distInt ((m : ℝ) * (1 / 5 : ℝ)) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   interval_cases m <;>
     (push_cast; rw [h01 (by norm_num) (by norm_num)]; norm_num)
 
