@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.JacobianDegreeColumn.Reduced
+public import TruthMines.Results.JacobianConjecture.JosephCentralTheorem
 public import TruthMines.Results.JacobianDegreeColumn.Euler
 public import TruthMines.Results.JacobianF11.Visible
 

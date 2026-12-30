@@ -21,6 +21,9 @@ the existing planar Jacobian result packages.
   coefficient, composition, weight-preservation and Jacobian chain-rule
   identities, directly shared by the existing JacobianF11 and other packages.
 
+The shared univariate core is [Wronskian](../Wronskian.lean), giving scalar
+proportionality for zero Wronskians and the Euler–Wronskian UFD divisibility theorem.
+
 The generic algebra uses the original Mathlib-backed types and proof
 implementations. Problem-specific polygon regions, the Joseph and
 central-theorem results, special coordinate-cut and normal-form corollaries,
