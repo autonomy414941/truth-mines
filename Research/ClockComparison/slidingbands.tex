@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A sliding range for the curvature transport},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 30 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A sliding range for the curvature transport\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Accumulation in a first-exit strip with summable RMS shear\par}
+\bigskip
+
+\newcommand{\dm}{\,\mathrm d m}
+\newcommand{\eps}{\epsilon}
+\newcommand{\p}{\partial}
+\newcommand{\wh}{\widehat}
+\noindent
+The inverse-moment argument for repeated visits to a
+target chart used a logarithmic factor on the dyadic
+shear bounds. We remove that factor. The point is that
+the test needs to be bounded at zero for each fixed
+truncation. It need not be comparable to a stopped power
+with a uniform comparison constant. This permits a range
+of curvature transport bands of fixed length at all
+scales below the truncation, the length depending on
+the truncation itself.
+
+\section{Result}
+
+Let a smooth globally hyperbolic spacetime $M$ contain
+a smooth four-dimensional vacuum product
+\[
+  g=-2a\,du\,dv+\gamma(dx-b\,du,dx-b\,du),\qquad
+        L=\p_v/a,\qquad N=\p_u+b ,
+\]
+with $x$ in a planar disk, $u$ in an interval, $v<0$,
+both null fields future directed, coefficients continuous
+through $v=0$ with $a,\gamma$ positive. Use a neighbourhood
+of an interior label $(u_*,x_*)$ with margins. Put
+\[
+    H=\p_v\gamma/(2a),\qquad K=(\p_u+\mathcal L_b)\gamma/2,
+             \qquad \sigma=\sqrt{\det\gamma}.
+\]
+Let $0$ as subscript denote face values, and suppose
+\begin{align}
+  \p_u\sigma_0+\Div(\sigma_0 b_0)&=\sigma_0\kappa_0,
+                           \qquad \kappa_0\le-c<0,            \label{strict}\\
+  \sum_{j\ge0}\left(d_j\int_{-2d_j}^{-d_j}
+                \sup_{u,x}|\wh H|^2\dv\right)^{1/2}&<\infty,
+                             \qquad d_j=2^{-j}d_0 .         \label{ass}
+\end{align}
+Here $\wh H$ is the trace-free part, $d_0>0$ sufficiently
+small, and \eqref{strict} is in distributions with the
+bounded weak face expansion given by incoming focusing.
+
+\begin{thm}\label{main}
+Consider a smooth open isometric embedding of $M$ into
+a four-dimensional $\W$ Lorentzian target. In a temporal
+coordinate box with uniformly timelike time verticals,
+let the strip $t<f(z)$ belong to the image, with $f$
+continuous, its graph outside the image and increasing
+time future directed. Suppose a sequence
+\[
+             (u_i,x_i,v_i)\longrightarrow(u_*,x_*,0)
+\]
+has images in the strip converging to a graph point
+inside the box. Then arbitrarily near that label there
+is an open patch of rays of increasing $v$ with endpoints
+in the target. On a smaller product up to the face the
+following holds for a temporal coordinate $t'$ near
+these endpoints, pulled back to the source,
+\[
+              \int\left((1+|K|^2)\frac{Lt'}{Nt'}
+                 +\frac{|H|^2}{(Lt')^2}\right)\du\dx\dv<\infty .
+\]
+On almost every ray of this patch the coordinate
+differential and its inverse are bounded with ray-dependent
+constants and $\int^0 |H|^2\dv$ is finite.
+\end{thm}
+
+\begin{cor}
+Suppose in addition that $|H|^2$ has divergent ray integral
+on a positive-measure set of labels in each open subbox.
+Then no such accumulation is possible. In particular one
+can take
+\[
+           |\wh H|\le C f_p(-v),\qquad
+         f_p(s)=s^{-1}\log(1/s)^{-p},\quad p>1 ,
+\]
+and require $|H|\ge c_B f_p(-v)$ on a fraction at least
+$\delta_B>0$ of each open subbox $B$ at all sufficiently
+late levels depending on $B$.
+\end{cor}
+\begin{proof}
+The profile gives \eqref{ass} by comparison to
+$\sum_j(1+j)^{-p}$. In a box of almost everywhere
+finite ray integrals restrict to a set where the integrals
+are uniformly bounded and the omitted fraction is less
+than $\delta_B/2$. Integration in the reverse order gives
+a contradiction since $\int_0 f_p^2=\infty$ near zero.
+The lower-bound sets need not be the same at different
+levels.
+\end{proof}
+
+This result uses no achronality assumption on individual
+product levels, no finite count of visits and no field
+equation on the added side. It addresses accumulation
+through a regular double-null face. It does not settle
+whether all relevant ends of generic vacuum developments
+are of this kind.
+
+\section{Where the stronger assumption occurred}
+
+We replace the proof in \cite[Section 4]{Mh} of
+\[
+                  \int w s^{-\alpha}
+                    (1+|p|^2/s)\dm<\infty,\qquad 0<\alpha<1 .
+                                                               \tag{1}
+\]
+Here $p$ is now the angular gradient of the affine depth
+$S=\int_{-s}^0 a\dv$ on a hit of the target time $\tau$,
+$s=-v$ at that hit, and $\dm=\du\dx\dd\tau$ counts hits
+with multiplicity. Initially $w$ is the rank weight
+in \cite{Mh}. After the count bound the same estimates
+apply with ordinary squared cutoffs. They apply also to
+the localized weights of \cite{Vo}. Write
+\[
+           c_j=\left(d_j\int_{-2d_j}^{-d_j}
+                           \sup_{u,x}|H|^2\dv\right)^{1/2}.
+\]
+By \cite[Section 1]{Sh}, $\sum c_j<\infty$ and
+$\sum_j d_j\sup_{d_j\le s\le2d_j}|\theta_{[s]}|<\infty$,
+where $\theta=\tr H$ and $[s]$ indicates $v=-s$.
+All the other uses of decay in the proof of
+\cite[Theorem 1]{Vo} require at most this much.
+
+Recall the notation of \cite{Mh,F}. In particular the
+primitive $\calR$ obeys $\p_v\calR=2a M_1 H X$,
+where $M_1=\sigma\gamma^{-1}$, $X=\xi-H P$,
+$\xi=(d_x a-\gamma(\p_v b,\cdot))/(2a)$ and
+$P=-d_x\int_v^0 a\dv$. We have
+\begin{align}
+  E_l&=\int_{-l}^0\sigma a|X|^2\dv,\qquad
+             \int f^2 E_l\du\dx\le C\int(f^2+l|d_x f|^2)\du\dx ,
+                                                              \label{form}\\
+  \int \sup_{0<l\le l_0} l|\calR_{[l]}|^2\dx&\le C
+                    \qquad\text{uniformly in }u .            \label{max}
+\end{align}
+The fixed-level form \eqref{form} uses only $\sum c_j<\infty$
+as in \cite{Late,Sh}. We need a refinement of
+\eqref{max} at individual levels. On a band $i$ the
+integral of $|\p_v\calR|$ is at most
+$C c_i\sqrt{E_{2d_i}/d_i}$ by Cauchy--Schwarz. Since
+$\int E_{2d_i}\dx$ is bounded uniformly in $u,i$ on a
+slightly smaller box by \cite{F}, this gives
+\begin{equation}\label{ell}
+        \sqrt{d_i}\norm{\calR_{[d_i]}}_{L^2(\dx)}
+            \le C b_i,\qquad
+      b_i=2^{-i/2}+\sum_{k=0}^i 2^{(k-i)/2} c_k,\qquad
+                  \sum_i b_i<\infty .
+\end{equation}
+The initial band is covered by \eqref{max}. The uniformity
+in $u$ allows the count bound in \cite{Mh} to be used even
+when that bound is integrable only in $u,\tau$.
+
+\section{A moving start of transport}
+
+Fix $\alpha\in(0,1)$, and $\gamma_*,\eta>0$ with
+$\alpha+\max(\gamma_*,\eta)<1$. Take $m$ large, with
+truncation depth $d_m$. We specify $\beta=-S\lambda'/\lambda$
+in the graph identity of \cite[Section 4]{Mh}. The test
+equals $\lambda=S^{-\alpha}$ down to $d_m$.
+On the band $d_j\le S\le 2d_j$ use the starting index
+\[
+            i(j)=I+(j-m)_+,\qquad
+            a_{j,m}= b_{i(j)}
+                +\sum_{i=i(j)-1}^{j+C_0}c_i
+                +\sup_{\text{band }j} S|\theta_{[s]}|
+                +2^{-\gamma_*j} .
+\]
+Here $C_0$ covers the fixed shift between the indices
+of $s$ and $S$, and $I$ is a sufficiently late fixed
+integer. Work on $j\ge J=I+C_0+4$, $m>J$. In particular
+the starting depth $d_{i(j)}$ is earlier than the hit.
+For fixed $D$ as large as desired we will arrange, on
+this range,
+\begin{align}
+  D a_{j,m}&\le\inf_{\text{band }j}\beta,\qquad
+                  \beta\le\alpha,\qquad
+        D a_{j,m}\le C\inf_{\text{adjacent bands}}\beta ,
+                                                               \label{beta}\\
+      \int_0^{d_m}\beta(S)\frac{\dd S}{S}
+                   &\le C+\eta m\log 2 .                     \label{tail}
+\end{align}
+Only existing adjacent bands are used at the outer end.
+
+Indeed on all these bands $\sup_j a_{j,m}$ is arbitrarily
+small uniformly in $m$ for large $I$. On the tail $j>m$,
+\[
+   \sum_{j>m} a_{j,m}
+    \le \sum_{i\ge I}b_i+
+          (m+C_0+2)\sum_{i\ge I-1}c_i
+       +\sum_{j>m}\left(\sup_{\text{band }j}
+                  S|\theta_{[s]}|+2^{-\gamma_*j}\right).
+\]
+Each shear band occurs in at most $m+C_0+2$ of the
+sliding windows. Thus the coefficient of $m$ can be
+made arbitrarily small. On each tail band dominate
+$D a_{j,m}$ and the two adjacent prescriptions by a
+fixed multiple of $D$ times a sum over a fixed number of
+neighbours. A smooth partition of unity in $\log_2 S$
+gives a smooth majorant, paying only a fixed constant
+in the supremum and sum. Choose $I$ large after $D$.
+Keep $\beta=\alpha$ on $S\ge d_m$ and interpolate
+smoothly from this value on the first tail band,
+staying above the prescribed lower bounds. This costs
+at most a fixed constant in \eqref{tail}.
+
+Consequently $\lambda$ is bounded for fixed $m$ and
+\begin{equation}\label{lambda}
+    \lambda\le S^{-\alpha},\qquad
+    \lambda\le C 2^{(\alpha+\eta)m},\qquad
+    \lambda(S)\longrightarrow S^{-\alpha}
+                \quad\text{at each fixed } S>0.
+\end{equation}
+We use no uniform bound by $C\max(S,d_m)^{-\alpha}$.
+On any fixed number of neighbouring bands the values of
+$\lambda$ have bounded ratio since $\beta\le\alpha$.
+
+\section{The curvature cost and the clock error}
+
+For any $\eps>0$, taking $D$ large and then $I$ large,
+we have uniformly in $m$
+\begin{equation}\label{curv}
+  \int w\lambda\frac{s}{\beta}|\calR_{[s]}|^2\dm
+      \le C_\eps+\eps\int w\lambda
+                  \left(1+\beta\frac{|p|^2}{S}\right)\dm .
+\end{equation}
+As in \cite{Mh} fixed outer bands can be placed in
+$C_\eps$. Put $\lambda_j=\lambda(d_j)$ and
+$\beta_j^-=\inf_{\text{band }j}\beta$.
+The initial value on band $j$ is $\calR_{[d_{i(j)}]}$.
+Its contribution to the left side is bounded by
+\[
+           C\lambda_j 2^{i(j)-j}\frac{b_{i(j)}^2}{\beta_j^-}
+\]
+by \eqref{ell}, since the sum of rank weights is bounded.
+For ordinary cutoffs use the count bound as described
+after \eqref{ell}. For $j\le m$ the displayed quantity
+is bounded by $C_I 2^{-(1-\alpha)j}$. For $j>m$ it is at
+most
+\[
+                C_I\,2^{-(1-\alpha-\eta)m}\ b_{i(j)}
+\]
+by \eqref{beta} and \eqref{lambda}. Since $i(j)$ advances
+by one on every tail band, this is summable uniformly in
+$m$. This is the reason for retaining $b_i$ in \eqref{ell}.
+
+For transport after the initial value use
+$f^2=\sum_{\rm hits} w\chi_j(S)^2$ at each time,
+with $\chi_j$ equal to one on the band, supported on
+$[d_j/2,4d_j]$, derivative bounded by $C/d_j$. The
+contribution of the integral of $|\p_v\calR|$ on band $i$
+multiplied by $f$ has $L^2(\du\dx\dd\tau)$ norm at most
+\[
+            C c_i\big(d_j^{-1/2}\norm f_2+\norm{d_x f}_2\big)
+\]
+by \eqref{form} and $i\le j+C_0$. Sum over $i$ and use
+the bound on the gradient of the norm defining $f$ as in
+\cite{Mh}. The remaining contribution on band $j$ is
+therefore bounded by
+\[
+  C\lambda_j\frac{a_{j,m}^2}{\beta_j^-}
+    \int_{d_j/2<S<4d_j}
+             \left(w+d_j+w |p|^2/S\right)\dm .
+\]
+Now $a_{j,m}^2/\beta_j^-\le C\beta/D^2$ on this enlarged
+range, by \eqref{beta}. The term containing $d_j$ is
+summable by \eqref{lambda} and finite total hit measure
+on the relevant support. This proves \eqref{curv}.
+We also have
+\[
+                      \int\lambda s/\beta\dm\le C
+\]
+on the same ranges since $\alpha+\gamma_*<1$.
+
+For the error $\D=R^2+R g_*$ the time estimate in
+\cite[Section 3]{Mh} gives, for every $\eps>0$,
+\[
+   \int_{s<r} w\D\dm
+       \le\eps\int_{s<r}w\dm+C_\eps r .
+\]
+Replacing $s$ by $S$ on the left and using $S\asymp s$
+on the right gives the corresponding bound with $S<Cr$
+in the mass integral. Integrate this estimate against
+$-\lambda'(r)\dd r$ and include the constant at the
+outer endpoint. Because $\lambda(S/C)\le C'\lambda(S)$
+for fixed $C\ge1$ and
+$\int_0^{r_0}r(-\lambda'(r))\dd r\le\int_0^{r_0} r^{-\alpha}\dd r$,
+the result is
+\[
+                 \int w\lambda\D\dm
+                  \le C'\eps\int w\lambda\dm+C_\eps' .
+\]
+Outer transition bands again cost a fixed constant.
+This integration against the derivative avoids summing
+a constant weight over an arbitrarily long tail.
+
+\section{Passage to the limit}
+
+At fixed $m$, $\lambda$ is bounded and the sum of the
+band suprema of $\beta$ is finite by construction.
+Thus the rising cutoff at zero in \cite[Section 4]{Mh}
+can be removed at fixed $m$, using
+$\int_{S<r}w|p|^2\dm=o(r)$ there. No uniformity in $m$
+is used for that removal. In the normalized identity,
+the coefficient of the angular square is positive
+with the required lower bound since $\beta$ dominates
+$S|\theta_{[s]}|$ by \eqref{beta}. The remaining costs
+after using the squares and the strict sign are exactly
+those estimated in the preceding section. Absorption
+therefore gives
+\[
+           \int w\lambda(1+E_s+\beta|p|^2/S)\dm\le C
+\]
+independently of $m$. Fatou gives (1), as $\beta=\alpha$
+eventually at every positive depth. The constant for
+the ordinary cutoffs on single graphs in
+\cite[Section 4]{Vo} remains uniform. The new estimates
+depend on the source band numbers, the measure and
+count bounds and the cutoff margins. They use no rate
+of decay of the angular or temporal error on a chosen
+graph.
+
+This establishes the replacement of (1) for the full
+range \eqref{ass}. Angular continuation and differentiation
+of sums in \cite{Mh}, the opening and critical two-cut
+argument in \cite{Pa}, and the vertical order argument
+of \cite{Vo} then apply without change. The two prior
+exit criteria invoked there are \cite{Lc} using
+\eqref{strict} alone for a fixed ray endpoint and
+\cite{Sh} using \eqref{ass} alone for a smooth timelike
+crossing. This proves Theorem~\ref{main}.
+
+\begin{thebibliography}{9}
+\bibitem{Mh} \emph{Counting passages near a contracting null
+face}, \texttt{multihits.tex}.
+\bibitem{Pa} \emph{Opening a family of passages from one
+accumulation point}, \texttt{passages.tex}.
+\bibitem{Vo} \emph{Vertical order at a first exit},
+\texttt{verticalorder.tex}.
+\bibitem{Sh} \emph{An optical criterion using just the
+outgoing deformation}, \texttt{shearonly.tex}.
+\bibitem{F} \emph{A comparison between two cuts of a vacuum
+null hypersurface}, \texttt{twofaces.tex}.
+\bibitem{Late} \emph{The angular derivative of a parallel
+frame based near the face}, \texttt{lateframe.tex}.
+\bibitem{Lc} \emph{One ray at a contracting face},
+\texttt{layerclock.tex}.
+\end{thebibliography}
+\end{document}
