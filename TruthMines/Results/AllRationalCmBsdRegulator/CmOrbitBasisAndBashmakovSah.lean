@@ -15,6 +15,8 @@ public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FixedPointCorrection
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteCocycle
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteImage
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # General-Norm `(t_tr, q_norm)` CM Orbit-Basis Extraction and Inert-Prime Cartan Bashmakov–Sah Isolation
@@ -471,9 +473,6 @@ theorem bashmakov_sah_gen_cm_target_exists_nf
     intro n h₁ h₂ hh₁
     exact finiteKummerVectors_kernel_add (GK L).subtype (Ψ_an n) (kumVec n)
       (hkumVec_cocycle n) h₂ hh₁
-  have hkumVec_one : ∀ n : ℕ, kumVec n 1 = 0 := by
-    intro n
-    exact finiteKummerVectors_one (GK L).subtype (Ψ_an n) (kumVec n) (hkumVec_cocycle n)
   have hkumVec_H_pow : ∀ (n : ℕ) {h : GK L}, h ∈ H_sub n → ∀ m : ℕ,
       kumVec n (h ^ m) = m • kumVec n h := by
     intro n h hh m
@@ -501,42 +500,22 @@ theorem bashmakov_sah_gen_cm_target_exists_nf
       ∀ target : Fin R_CM → (Fin 2 → ZMod ℓ), ∃ h ∈ H_sub n, kumVec 0 h = target := by
     intro n
     let W_n : Submodule (ZMod ℓ) (Fin R_CM → Fin 2 → ZMod ℓ) :=
-      { carrier := kumVec 0 '' (H_sub n : Set (GK L))
-        zero_mem' := ⟨1, (H_sub n).one_mem, hkumVec_one 0⟩
-        add_mem' := by
-          rintro _ _ ⟨h₁, hh₁, rfl⟩ ⟨h₂, hh₂, rfl⟩
-          exact ⟨h₁ * h₂, (H_sub n).mul_mem hh₁ hh₂,
-            hkumVec_H_add 0 h₂ (hH_le_0 n hh₁)⟩
-        smul_mem' := by
-          rintro c _ ⟨h, hh, rfl⟩
-          refine ⟨h ^ c.val, (H_sub n).pow_mem hh c.val, ?_⟩
-          rw [hkumVec_H_pow 0 (hH_le_0 n hh) c.val]
-          ext i j
-          simp [Pi.smul_apply, smul_eq_mul, nsmul_eq_mul] }
+      finiteKummerImage (GK L).subtype (Ψ_an 0) (kumVec 0)
+        (hkumVec_cocycle 0) (H_sub n) (fun hh ↦ hH_le_0 n hh)
     have hW_J₀ : ∀ {w : Fin R_CM → Fin 2 → ZMod ℓ}, w ∈ W_n →
         (fun i ↦ J₀.mulVec (w i)) ∈ W_n := by
       rintro _ ⟨h, hh, rfl⟩
-      have hconj_mem : σ_ns * h * σ_ns⁻¹ ∈ H_sub n := by
-        change galoisTorsionRep (Ψ_an n) (((σ_ns * h * σ_ns⁻¹ : GK L) : GQ)) = 1
-        rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_mul, map_inv]
-        have hh1 : galoisTorsionRep (Ψ_an n) (h : GQ) = 1 := hh
-        rw [hh1, mul_one, mul_inv_cancel]
+      have hconj_mem : σ_ns * h * σ_ns⁻¹ ∈ H_sub n :=
+        (MonoidHom.normal_ker ((galoisTorsionRep (Ψ_an n)).comp (GK L).subtype)).conj_mem h hh σ_ns
       have hconj_W : (fun i ↦ (c_ns • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) + d_ns • J₀).mulVec
           (kumVec 0 h i)) ∈ W_n := by
         refine ⟨σ_ns * h * σ_ns⁻¹, hconj_mem, ?_⟩
-        ext i j
-        have hc1 := hkumVec_cocycle 0 (σ_ns * h) (σ_ns⁻¹) i
-        have hc2 := hkumVec_cocycle 0 σ_ns h i
-        have hh0 : (galoisTorsionRep (Ψ_an 0) (h : GQ)).val = 1 :=
-          congrArg Units.val (hH_le_0 n hh : galoisTorsionRep (Ψ_an 0) (h : GQ) = 1)
-        have hc_inv := hkumVec_cocycle 0 σ_ns (σ_ns⁻¹) i
-        rw [mul_inv_cancel, hkumVec_one 0] at hc_inv
-        have hsum0 : kumVec 0 σ_ns i +
-            (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.mulVec (kumVec 0 (σ_ns⁻¹) i) = 0 :=
-          hc_inv.symm
-        rw [Subgroup.coe_mul, map_mul, Units.val_mul, hh0, Matrix.mul_one, hc2,
-          add_right_comm, hsum0, zero_add, hσ_ns_rep] at hc1
-        exact congrFun hc1 j
+        have hc := finiteKummerVectors_conj (GK L).subtype (Ψ_an 0) (kumVec 0)
+          (hkumVec_cocycle 0) σ_ns (hH_le_0 n hh)
+        change kumVec 0 (σ_ns * h * σ_ns⁻¹) = fun i ↦
+          (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.mulVec (kumVec 0 h i) at hc
+        rw [hσ_ns_rep] at hc
+        exact hc
       have hw_mem : kumVec 0 h ∈ W_n := ⟨h, hh, rfl⟩
       have hlin := W_n.smul_mem d_ns⁻¹ (W_n.sub_mem hconj_W (W_n.smul_mem c_ns hw_mem))
       have heq_fn :
@@ -556,24 +535,11 @@ theorem bashmakov_sah_gen_cm_target_exists_nf
       have hmem : target ∈ W_n := by rw [htop]; exact Submodule.mem_top
       exact hmem
     by_contra hne_top
-    have hnt : Nontrivial ((Fin R_CM → Fin 2 → ZMod ℓ) ⧸ W_n) :=
-      Submodule.Quotient.nontrivial_iff.mpr hne_top
-    obtain ⟨x_q, hx_q⟩ := exists_ne (0 : (Fin R_CM → Fin 2 → ZMod ℓ) ⧸ W_n)
-    let b_q := Module.Free.chooseBasis (ZMod ℓ) ((Fin R_CM → Fin 2 → ZMod ℓ) ⧸ W_n)
-    have hrepr_ne0 : b_q.repr x_q ≠ 0 := fun h0 ↦
-      hx_q (b_q.repr.injective (h0.trans (map_zero _).symm))
-    obtain ⟨idx, hidx⟩ := Finsupp.ne_iff.mp hrepr_ne0
-    let φ_quot : ((Fin R_CM → Fin 2 → ZMod ℓ) ⧸ W_n) →ₗ[ZMod ℓ] ZMod ℓ :=
-      (Finsupp.lapply idx).comp b_q.repr.toLinearMap
-    let φ_lin : (Fin R_CM → Fin 2 → ZMod ℓ) →ₗ[ZMod ℓ] ZMod ℓ := φ_quot.comp (Submodule.mkQ W_n)
-    obtain ⟨v₀, hv₀_mk⟩ := Submodule.Quotient.mk_surjective W_n x_q
-    have hφ_v₀ : φ_lin v₀ ≠ 0 := by
-      change (b_q.repr (Submodule.Quotient.mk v₀)) idx ≠ 0
-      rw [hv₀_mk]; exact hidx
-    have hφ_W : ∀ w ∈ W_n, φ_lin w = 0 := by
-      intro w hw
-      change φ_quot (Submodule.Quotient.mk w) = 0
-      rw [(Submodule.Quotient.mk_eq_zero W_n).mpr hw, map_zero]
+    obtain ⟨φ_lin, hφ_ne, hφ_le⟩ :=
+      Submodule.exists_le_ker_of_lt_top W_n (lt_top_iff_ne_top.mpr hne_top)
+    obtain ⟨v₀, hv₀⟩ := DFunLike.ne_iff.mp hφ_ne
+    have hφ_v₀ : φ_lin v₀ ≠ 0 := by simpa using hv₀
+    have hφ_W : ∀ w ∈ W_n, φ_lin w = 0 := fun w hw ↦ hφ_le hw
     have h10_ne : J₀ 1 0 ≠ 0 := genCmMat_zmod_entry10_ne_zero hJ_inert hJ₀_quad
     let e₀ : Fin 2 → ZMod ℓ := ![1, 0]
     let e₁ : Fin 2 → ZMod ℓ := J₀.mulVec e₀
