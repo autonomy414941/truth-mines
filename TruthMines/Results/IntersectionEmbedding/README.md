@@ -102,7 +102,7 @@ to the full row backwards. Order the zeros by their deletion times.
 On the $m$ columns above, the row just after the winning deletion realizes
 the full trace minus the winner. Thus all one-point deletions occur.
 [Paths.lean](Paths.lean) proves this directly with integer priorities.
-[Sections.lean](Sections.lean) shows that equality with the shatterer
+[ExtremalSetFamily.lean](../../Core/Combinatorics/ExtremalSetFamily.lean) shows that equality with the shatterer
 also suffices for enlargement. Equality passes to sections, and a section
 between a row and a minimal strict extension contains just two rows.
 Consequently these rows differ in exactly one coordinate.

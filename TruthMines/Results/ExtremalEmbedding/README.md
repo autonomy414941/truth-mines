@@ -53,7 +53,7 @@ The base $k=0$ uses a single positive entry. The step rests on two facts.
   Flipping preserves extremality and VC dimension
   ([Traces.lean](Traces.lean)). Grow each row to the full row by
   successive single-coordinate insertions, possible by
-  [Sections.lean](../IntersectionEmbedding/Sections.lean).
+  [ExtremalSetFamily.lean](../../Core/Combinatorics/ExtremalSetFamily.lean).
   Apply the first fact to the induced insertion orders. When inserting
   $i$ on a selected row, the ones of its copy are still present and
   none of its zeros have been inserted. Thus the **upper endpoints**
@@ -66,7 +66,7 @@ so it preserves extremality by Pajor's inequality. Fixed sections inherit
 extremality. Every set shattered by the upper endpoints avoids $i$ and
 can be enlarged by $i$ in the original family by using both endpoints.
 Since the edge family is nonempty, its VC dimension is strictly smaller
-([Reduction.lean](Reduction.lean)). Induction now gives the lower bound
+([ExtremalSetFamily.lean](../../Core/Combinatorics/ExtremalSetFamily.lean)). Induction now gives the lower bound
 $k+1$ in [Induction.lean](Induction.lean).
 
 ## Forcing one direction

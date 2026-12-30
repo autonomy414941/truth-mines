@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SignedBall.Coverage
+public import TruthMines.Results.NonpartitionableBall.Signed
 public import Mathlib.Data.Finset.Interval
 
 /-!

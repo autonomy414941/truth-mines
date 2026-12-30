@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.IntersectionEmbedding.Statement
-import TruthMines.Results.IntersectionEmbedding.Sections
+import TruthMines.Results.IntersectionEmbedding.Paths
+import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # No dimension bound for intersection-closed extremal extensions
@@ -16,7 +17,7 @@ intersection closure of the extension.
 
 namespace TruthMines.Results.IntersectionEmbedding
 
-open Finset
+open Finset TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 private theorem oriented_bound {X : Type} [DecidableEq X] [Fintype X] {D : Finset (Finset X)}
     (hu : univ ∈ D) (he : ∅ ∈ D) (hs : ∀ i : X, {i} ∈ D)
@@ -54,7 +55,7 @@ public theorem exists_unbounded_extension_cost : Claim.exists_unbounded_extensio
   intro k
   obtain ⟨Y, hY, hdec, C, hC, hu, he, hs, hvc, h⟩ := exists_stars (k + k)
   refine ⟨Y, hY, hdec, C, hC, hu, hvc, fun E hsub hE F hF => ?_⟩
-  have hg := hE.elim id fun e => canGrow_of_extremal e (hsub hu)
+  have hg := hE.elim id fun e => grow_of_extremal e (hsub hu)
   obtain ⟨b, hb, hd⟩ := h E hsub hg
   have hl := oriented_bound (hsub hu) (hsub he) (fun i => hsub (hs i)) hd F hF
   omega

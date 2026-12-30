@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.ExtremalEmbedding.Pivot
-public import TruthMines.Results.ExtremalEmbedding.Reduction
+import TruthMines.Results.IntersectionEmbedding.Paths
+import TruthMines.Core.Combinatorics.ExtremalSetFamily
 public import TruthMines.Results.ExtremalEmbedding.Traces
 
 /-!
@@ -17,7 +18,7 @@ the choice of orientation possible at the next step.
 
 namespace TruthMines.Results.ExtremalEmbedding
 
-open Finset IntersectionEmbedding
+open Finset IntersectionEmbedding TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 variable {R X : Type} {Z : R → X → Prop}
 
@@ -88,7 +89,7 @@ theorem exists_obstruction (k : ℕ) :
     obtain ⟨u, hu, hfull⟩ := h none
     have hA : Realizes D f A := fun t => h (some t)
     obtain ⟨E, he, hu', hext, hvc⟩ := orient hA hd hu fun y => (hfull y).mpr trivial
-    obtain ⟨i, g, hg⟩ := hstep f E he (canGrow_of_extremal hext hu')
+    obtain ⟨i, g, hg⟩ := hstep f E he (grow_of_extremal hext hu')
     obtain ⟨t, ht, _⟩ := hg r₀
     exact (Nat.succ_le_succ (lower g _ hg (extremal_edges hext i))).trans
       ((vcDim_edges_lt ⟨t, ht⟩).trans_le hvc)
