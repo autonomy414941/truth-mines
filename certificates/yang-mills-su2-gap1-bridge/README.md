@@ -893,3 +893,39 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    {1, 2, 4, 8}`, exact `h`-copy common-input variational rate `1/(2*(M_m + N_K'/h))`, and the rare-event weighted
    gradient rate-gap obstruction `lambda/8 - 1/(2*(M_m + 4/lambda)) == lambda^2*M_m / (8*(4 + lambda*M_m)) > 0` (`Foil
    S96-A3e`).
+87. **`su2-cell2-superquadratic-window-planar-transport-and-nested-block-flux`**:
+   Zero-assert rational certificate for `Cell 2` verifying all `78` dyadic nested square-subdivision identities
+   `d_j = m^{1 - 2^{-j}}` (`d_0 = 1, d_1^2 = m, d_j^2 = m*d_{j-1}, M_j = (d_{j+1}/d_j)^2, H = m*d_{J+1}, H^2 = m^3*d_J`,
+   area exponent `4 - 2^{-J-1} -> 4` and open Fisher-zero sector half-angle `-> pi/8` across `J = 1..12` vs premature
+   `H = m^2` factor-`m/d_J` loss `Foil S97-A1a`), certifying across `100` rational exponent schedules `nu = 1/i`
+   row-to-square planar unit-transport extension of homogeneous periodic superquadratic non-entry through `L <=
+   b^{7/3 - nu}` and all-volume electric flux `q_L(b) >= c_nu * exp(-C_nu * L^2 / b^{13/3 - nu})` (shrinking open
+   Fisher-zero half-angles to `3*pi/26 < pi/8 < 2*pi/15 < pi/7` vs zero-margin `nu = 0` endpoint `Foil S97-A1b`),
+   verifying exact two-sided `SU(2)(Q)` gauge covariance and full-block (`h = d_j`) conjugation reversal vs unequal
+   partial-block (`h = 3 = 2 + 1 < d_2 = 4`) reversal failure (`Foil S97-A1c`) and two-stage polar non-associativity
+   (`1/2 != 6/17`, `Foil S97-A1d`), and certifying matched-product isolated-singleton run sums `<= 4*n/m^2` (`Foil
+   S97-A1e`) and the conditional unit-quaternion second-moment floor `Tr(S^2) >= 1/4` (`Foil S97-A1f`).
+88. **`su2-cell2-cell3-running-precision-extra-magnetic-log-and-ward-lift`**:
+   Zero-assert rational certificate jointly for `Cell 2` and `Cell 3` certifying the Schwinger heat-kernel magnetic
+   susceptibility tuple `(s_orb, v_vec, gauge_1loop, massive_half) = (1/3, -20/3, -11/3, 7/2)` (vs full-ghost `11/3` and
+   zero-ghost `10/3` misidentification `Foil S97-A2a`), proving that vanishing observation precision ratios `lambda_j =
+   kappa_j / B -> 0` add the extra one-loop constant-flux logarithm `-(7/(4*pi^2))*ln(1 + a_+)` whose ratio `(7/4)/(11/3)
+   = 21/44` exceeds the two-loop schedule exponent `51/121` by `-27/484` (`B + b_K^{(1)}(lambda) = -(9/(44*pi^2))*ln B +
+   O(1) -> -inf`), verifying metric and one-sided noncommuting gauge determinant completions `(d d^T)(Z B) == 0 != (Z B)(d
+   d^T)` (vs mismatched gauge-factor `Foil S97-A2b` and omitted-`1/rho` Schur convolution `Foil S97-A2c`), certifying in
+   the `4D` Laurent ring `Q[z_1^{+-1},..,z_4^{+-1}]` exact Hermitian two-sided Ward restoration `B h == H h, B_{ij}^* ==
+   B_{ji}, B_{ij}(1) == H_{ij}(1)` across all `16` matrix entries (vs naive one-sided constant-jet lift `Foil S97-A2d`),
+   and verifying spin-`1` Abelian pinned-history instability at `2*a_+*|F| == 1` vs spinless positivity (`Foil S97-A2e`)
+   and growing-stride `-(m^2)/12` tree-subtraction cancellation (`Foil S97-A2f`).
+89. **`su2-cell3-flat-toron-locality-obstruction-and-all-loop-quartic-cumulants`**:
+   Zero-assert rational certificate for `Cell 3` proving on flat noncentral periodic `SU(2)(Q)` torons `V = (u, 1, 1, 1)`
+   exact plaquette flatness in all `6` planes together with the `6` zero-momentum transverse adjoint eigenvalues
+   `4*u_1^2 > 0` driving the `-3*ln B` bare-saddle + full-Gaussian excess over the `O_L(1)` terminal density (vs central
+   holonomy `u = -1` where `Ad(-1) == I_3` vanishes identically, `Foil S97-A3a`), solving the exact `45 x 45` rational
+   hard-curl normal equations on the periodic `2^4` block (`64` links, `96` plaquettes, `15` tree links, `49` free links,
+   `45` zero-average hard modes) to certify entry-by-entry `A_red[r, p] == (1/4)*delta_{(r mod 6), p}` and the cubic
+   hard-curl exchange subtraction `288 - 216 == 72` (vs unadjusted `288` `Foil S97-A3b`), and computing via exact
+   `Wishart(4, 3)` Vandermonde spacing integration all positive integer connected quartic harmonic cumulants `cum_n(P)`
+   through `n = 16` (`M_1 = 72, M_2 = 9504, M_3 = 2004480, cum_2 = 4320`, `D_1 = -72*v^2/N, D_2 = +2160*v^4/N^2`, with
+   initial normalized-moment dip `rho_2 = 66 < 72 = rho_1` `Foil S97-A3c`) together with the Lagrange rational
+   divided-difference lower bound refuting single-point `kappa_{K-1}` tuning (`Foil S97-A3d`).

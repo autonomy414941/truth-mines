@@ -2696,5 +2696,34 @@
       4,
       16
     ]
+  },
+  "cell2_superquadratic_flux_and_nested_blocks": {
+    "superquadratic_window_exponent": "7/3",
+    "planar_carrier_length_exponent": "4/3",
+    "all_volume_flux_exponent": "13/3",
+    "fisher_sector_half_angle_over_pi": "3/26",
+    "nested_hierarchy_max_j": 12,
+    "expected_nested_scale_identities": 78,
+    "schedule_sample_count": 100,
+    "matched_product_scales": [
+      8,
+      16,
+      32
+    ]
+  },
+  "cell2_cell3_extra_magnetic_log_and_ward_lift": {
+    "twoloop_loglog_ratio": "51/121",
+    "extra_magnetic_ratio": "21/44",
+    "twoloop_relative_deficit": "-27/484",
+    "net_stiffness_pi2_coeff": "-9/44"
+  },
+  "cell3_flat_toron_and_quartic_harmonic_obstructions": {
+    "toron_cayley_param": "1/3",
+    "toron_test_volume": 16,
+    "toron_terminal_kappa": "1/10",
+    "unadjusted_quartic_wick": "288",
+    "hard_curl_cubic_exchange_subtraction": "216",
+    "adjusted_quartic_m1": "72",
+    "wishart_cumulant_max_order": 16
   }
 }

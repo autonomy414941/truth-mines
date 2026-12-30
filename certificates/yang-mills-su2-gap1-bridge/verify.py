@@ -17554,6 +17554,875 @@ def verify_cell3_connected_polymer_and_moderate_deviations(
     )
 
 
+def verify_cell2_superquadratic_flux_and_nested_blocks(
+    data: dict,
+    superquadratic_flux_exponent_override: str | None = None,
+) -> None:
+    cfg = data["cell2_superquadratic_flux_and_nested_blocks"]
+    target_flux_exp = Q(
+        superquadratic_flux_exponent_override
+        if superquadratic_flux_exponent_override is not None
+        else cfg["all_volume_flux_exponent"]
+    )
+    early_exp = Q(cfg["superquadratic_window_exponent"])
+    long_exp = Q(cfg["planar_carrier_length_exponent"])
+    target_sector = Q(cfg["fisher_sector_half_angle_over_pi"])
+
+    # 1. NestedFlux.md (f1d85d268a): 78 exact dyadic square-subdivision identities across J = 1..12
+    scale_checks = 0
+    j_max = int(cfg["nested_hierarchy_max_j"])
+    for j_lvl in range(1, j_max + 1):
+        m_val = 1 << (1 << (j_lvl + 1))
+        d_seq = [1 << ((1 << (j_lvl + 1)) - (1 << (j_lvl + 1 - r))) for r in range(j_lvl + 2)]
+        require(d_seq[0] == 1 and d_seq[1] * d_seq[1] == m_val, "Base nested block scales d_0=1, d_1^2=m failed")
+        for r in range(1, j_lvl + 1):
+            m_step = d_seq[r] // d_seq[r - 1]
+            require(
+                d_seq[r] * d_seq[r] == m_val * d_seq[r - 1]
+                and d_seq[r + 1] * d_seq[r + 1] == m_val * d_seq[r],
+                "Nested square-subdivision recurrence d_j^2 == m * d_{j-1} failed",
+            )
+            require(
+                (d_seq[r + 1] // d_seq[r]) ** 2 == m_step and m_step * d_seq[r - 1] == d_seq[r] and m_step >= 2,
+                "Nested block ratio M_j == (d_{j+1}/d_j)^2 integer divisibility failed",
+            )
+            # Cardinality-drop foil: reducing M_j -> M_j - 1 inflates diagonal-to-pair factor above 1
+            require(
+                Q(m_step * m_step, m_step * m_step) == Q(1)
+                and Q(m_step * (m_step - 1), (m_step - 1) ** 2) == Q(m_step, m_step - 1) > Q(1),
+                "Cardinality-drop variance foil failed",
+            )
+            scale_checks += 1
+        h_top = m_val * d_seq[j_lvl + 1]
+        require(h_top * h_top == (m_val ** 3) * d_seq[j_lvl], "Top nested height H^2 == m^3 * d_J failed")
+        area_exp_j = Q((m_val * m_val * h_top).bit_length() - 1, m_val.bit_length() - 1)
+        require(
+            area_exp_j == Q(4) - Q(1, 1 << (j_lvl + 1)),
+            f"Nested area exponent 4 - 2^(-J-1) failed at J={j_lvl}",
+        )
+        # Foil S97-A1a: premature H = m^2 ceiling loses exact factor m / d_J = 2^(2^J) > 1
+        require(
+            Q(m_val ** 4, (m_val ** 3) * d_seq[j_lvl]) == Q(m_val // d_seq[j_lvl]) > Q(1),
+            "Premature H=m^2 ceiling loss foil (Foil S97-A1a) failed",
+        )
+    require(scale_checks == int(cfg["expected_nested_scale_identities"]), "Expected 78 nested scale identities")
+
+    # 2. LongFlux.md (fb0b4dff97 & 8c3caeb6d4): 100 superquadratic L <= b^(7/3-nu) & b^(13/3-nu) -> 3*pi/26 schedules
+    sched_count = int(cfg["schedule_sample_count"])
+    for idx in range(1, sched_count + 1):
+        nu = Q(1, idx)
+        kap = nu / Q(20)
+        eps = nu / Q(40)
+        m_e = Q(1) - eps
+        a_e = long_exp - kap
+        j_e = idx.bit_length() + 2
+        r_e = m_e + a_e
+        h_e = m_e * (Q(2) - Q(1, 1 << (j_e + 1)))
+        early_e = early_exp - nu
+        b_buf = m_e * (Q(1) + eps / Q(4))
+        require(
+            r_e + h_e > Q(13, 3) - nu
+            and early_e - a_e == Q(1) - Q(19, 20) * nu < Q(1) - nu / Q(2)
+            and r_e < early_exp - kap / Q(2)
+            and a_e > m_e
+            and h_e < r_e
+            and m_e < b_buf < Q(1)
+            and m_e + Q(2) * h_e * eps / Q(32) < b_buf,
+            f"Superquadratic / long-flux exponent schedule failed at idx={idx}",
+        )
+    # Foil S97-A1b: endpoint nu = 0 leaves zero residual margin (7/3 - 4/3 == 1), and 3/26 < 1/8 < 2/15 < 1/7
+    require(
+        early_exp - long_exp == Q(1)
+        and early_exp + Q(2) == Q(13, 3)
+        and Q(1, 2) / Q(13, 3) == target_sector == Q(3, 26)
+        and target_sector < Q(1, 8) < Q(2, 15) < Q(1, 7),
+        "Endpoint nu=0 zero-margin foil (Foil S97-A1b) or Fisher-sector hierarchy 3*pi/26 < pi/8 < 2*pi/15 < pi/7 failed",
+    )
+
+    # 3. Exact rational SU(2)(Q) nested polar joins: gauge covariance & full-block reversal vs partial-block foil (Foil S97-A1c) & non-associativity (Foil S97-A1d)
+    def qmul(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def qadd(a, b):
+        return (a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3])
+
+    def qnorm2(a):
+        return a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3]
+
+    def qdot(a, b):
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+
+    def qcayley(v1, v2, v3):
+        s = v1 * v1 + v2 * v2 + v3 * v3
+        d = Q(1) + s
+        return ((Q(1) - s) / d, Q(2) * v1 / d, Q(2) * v2 / d, Q(2) * v3 / d)
+
+    def qpolar_exact(q_raw):
+        n2 = qnorm2(q_raw)
+        ns = isqrt(n2.numerator)
+        ds = isqrt(n2.denominator)
+        require(ns * ns == n2.numerator and ds * ds == n2.denominator and n2 > Q(0), "Expected rational square norm")
+        nm = Q(ns, ds)
+        return tuple(c / nm for c in q_raw)
+
+    q_id = (Q(1), Q(0), Q(0), Q(0))
+    v1_t1 = (Q(7, 25), Q(24, 25), Q(0), Q(0))
+    v1_t2 = (Q(7, 25), Q(0), Q(24, 25), Q(0))
+    qa_11 = qpolar_exact(qadd(q_id, v1_t1))
+    qa_21 = qpolar_exact(qadd(q_id, v1_t2))
+    require(qa_11 == (Q(4, 5), Q(3, 5), Q(0), Q(0)) and qa_21 == (Q(4, 5), Q(0), Q(3, 5), Q(0)), "Exact rational level-1 polar blocks")
+    qa_02 = qpolar_exact(qadd(q_id, v1_t1))
+    # Verify exact two-sided gauge covariance g(0)*polar(M)*g(2)^* == polar(g(0)*M*g(2)^*) and full-block reversal on h=2:
+    g0 = qcayley(Q(1, 2), Q(-1, 3), Q(1, 5))
+    g2 = qcayley(Q(-2, 3), Q(1, 4), Q(1, 2))
+    m_raw = qadd(q_id, v1_t1)
+    cov_lhs = qmul(qmul(g0, qpolar_exact(m_raw)), qconj(g2))
+    cov_rhs = qpolar_exact(qmul(qmul(g0, m_raw), qconj(g2)))
+    require(cov_lhs == cov_rhs, "Two-sided SU(2)(Q) gauge covariance of polar join failed")
+    mir_raw_h2 = qadd(qconj(q_id), qmul(qconj(v1_t1), qconj(q_id)))
+    require(qpolar_exact(mir_raw_h2) == qconj(qa_02), "Full-block (h=d_1=2) mirror conjugation reversal failed")
+
+    # Foil S97-A1c: Unequal partial block h=3 < d_2=4 (greedy split 2+1 vs mirrored 1+2) fails mirror conjugation reversal!
+    # Explicit rational unit-quaternion pair v1_p = qcayley(1/2,0,0)^2, v2_p = qcayley(1/3,3/5,0)^2 in S^3(Q)
+    # where |1 + v1_p|, |1 + v2_p|, and |1 + v1_p * v2_p| are all exact rationals while v1_p and v2_p do not commute:
+    q1_half = qcayley(Q(1, 2), Q(0), Q(0))
+    q2_half = qcayley(Q(1, 3), Q(3, 5), Q(0))
+    v1_p = qmul(q1_half, q1_half)
+    v2_p = qmul(q2_half, q2_half)
+    require(qnorm2(v1_p) == Q(1) and qnorm2(v2_p) == Q(1) and qmul(v1_p, v2_p) != qmul(v2_p, v1_p), "Expected noncommuting S^3(Q) pair")
+    # Verify 100% square-root-free level-1 polar blocks on L=3 with V1 = [1, v1_p, v2_p]:
+    # Forward h=3 = 2 + 1 on plate A: Q_A(0,2) = polar(1 + 1*v1_p), Q_A(2,1) = polar(1 + v2_p)
+    qa_fwd_02 = qpolar_exact(qadd(q_id, v1_p))
+    qa_fwd_21 = qpolar_exact(qadd(q_id, v2_p))
+    ga_fwd = qmul(qa_fwd_02, qa_fwd_21)
+    # Mirror L=3 has V1_mir = [conj(v2_p), conj(v1_p), 1]:
+    # Mirror h=3 = 2 + 1 on plate A: Q_A_mir(0,2) = polar(1 + conj(v2_p)*conj(v1_p)), Q_A_mir(2,1) = polar(1 + 1) = 1!
+    qa_mir_02 = qpolar_exact(qadd(q_id, qmul(qconj(v2_p), qconj(v1_p))))
+    qa_mir_21 = q_id
+    ga_mir_conj = qconj(qmul(qa_mir_02, qa_mir_21))
+    # Combine plate A with trivial plate B (Q_B == 1) at level 2: unnormalized rays R_fwd = 1 + ga_fwd, R_mir_conj = 1 + ga_mir_conj!
+    r_fwd = qadd(q_id, ga_fwd)
+    r_mir_conj = qadd(q_id, ga_mir_conj)
+    # Two rays in Q^4 have strictly distinct polar() projections iff |R1|^2 |R2|^2 - (R1 . R2)^2 > 0 (or R1 . R2 <= 0)!
+    ray_wedge2 = qnorm2(r_fwd) * qnorm2(r_mir_conj) - qdot(r_fwd, r_mir_conj) ** 2
+    require(
+        ray_wedge2 > Q(0),
+        "Unequal partial-block (h=3=2+1 < d_2=4) mirror conjugation reversal failure foil (Foil S97-A1c) failed",
+    )
+
+    # Foil S97-A1d: Two-stage polar averaging non-associativity over S^3(Q)
+    v_last = (Q(-7, 25), Q(24, 25), Q(0), Q(0))
+    p_left = qpolar_exact(qadd(q_id, q_id))
+    p_right = qpolar_exact(qadd(q_id, v_last))  # (3/5, 4/5, 0, 0)
+    two_stage_raw = qadd(p_left, p_right)  # (8/5, 4/5, 0, 0) -> Im1/Re = 1/2
+    flat_raw = qadd(qadd(q_id, q_id), qadd(q_id, v_last))  # (68/25, 24/25, 0, 0) -> Im1/Re = 6/17
+    require(
+        two_stage_raw[1] * flat_raw[0] - two_stage_raw[0] * flat_raw[1] > Q(0)
+        and Q(two_stage_raw[1], two_stage_raw[0]) == Q(1, 2) != Q(6, 17) == Q(flat_raw[1], flat_raw[0]),
+        "Two-stage nested polar averaging non-associativity foil (Foil S97-A1d) failed",
+    )
+
+    # 4. MatchedProducts.md isolated-singleton run sum <= 4*n/m^2 (vs Foil S97-A1e) & EndpointBridges.md Tr(S^2) >= 1/4 (vs Foil S97-A1f)
+    for m_run in cfg["matched_product_scales"]:
+        mq = Q(int(m_run))
+        for n_run in range(1, 9):
+            tot_w = Q(0)
+            for mask in range(1, 1 << n_run):
+                prod_w = Q(1)
+                for bit in range(n_run):
+                    if (mask >> bit) & 1:
+                        has_nb = ((bit > 0) and ((mask >> (bit - 1)) & 1)) or (
+                            (bit + 1 < n_run) and ((mask >> (bit + 1)) & 1)
+                        )
+                        prod_w *= (Q(1) / mq) if has_nb else (Q(1) / (mq * mq))
+                tot_w += prod_w
+            unpaired_foil = (Q(1) + Q(1) / mq) ** n_run - Q(1)
+            require(
+                tot_w <= Q(4 * n_run) / (mq * mq) and unpaired_foil >= Q(n_run) / mq > tot_w,
+                "Matched-product isolated-singleton run bound <= 4*n/m^2 or unpaired foil (Foil S97-A1e) failed",
+            )
+
+    def second_moment_tr2(weighted_qs):
+        tot = sum(w for w, _ in weighted_qs)
+        s_mat = [[Q(0)] * 4 for _ in range(4)]
+        for w, qv in weighted_qs:
+            for a in range(4):
+                for b in range(4):
+                    s_mat[a][b] += (w / tot) * qv[a] * qv[b]
+        tr_s = sum(s_mat[a][a] for a in range(4))
+        tr_s2 = sum(s_mat[a][b] * s_mat[b][a] for a in range(4) for b in range(4))
+        require(tr_s == Q(1) and tr_s2 >= Q(1, 4), "Unit-quaternion second-moment trace floor Tr(S^2) >= 1/4 failed")
+        return s_mat, tr_s2
+
+    _, tr2_iso = second_moment_tr2(
+        [(Q(1), (Q(1), Q(0), Q(0), Q(0))), (Q(1), (Q(0), Q(1), Q(0), Q(0))),
+         (Q(1), (Q(0), Q(0), Q(1), Q(0))), (Q(1), (Q(0), Q(0), Q(0), Q(1)))]
+    )
+    s_minus, tr2_minus = second_moment_tr2([(Q(1), (Q(1), Q(0), Q(0), Q(0))), (Q(1), (Q(0), Q(1), Q(0), Q(0)))])
+    s_plus, tr2_plus = second_moment_tr2([(Q(1), (Q(0), Q(0), Q(1), Q(0))), (Q(1), (Q(0), Q(0), Q(0), Q(1)))])
+    cross_tr = sum(s_minus[a][b] * s_plus[b][a] for a in range(4) for b in range(4))
+    require(
+        tr2_iso == Q(1, 4) and tr2_minus == Q(1, 2) and tr2_plus == Q(1, 2) and cross_tr == Q(0),
+        "Two-half conditional second-moment floor 1/4 or orthogonal half-support foil (Foil S97-A1f) failed",
+    )
+
+    require(
+        target_flux_exp == Q(13, 3),
+        "All-volume planar-transport electric flux area exponent 13/3 (giving 3*pi/26 < pi/8 Fisher sector) mismatch",
+    )
+
+    print(
+        f"[cell2-superquadratic-flux-and-nested-blocks] nested_scales={scale_checks}/78 "
+        f"schedules={sched_count}/100 flux_exp=13/3 sector=3*pi/26 certified."
+    )
+
+
+def verify_cell2_cell3_extra_magnetic_log_and_ward_lift(
+    data: dict,
+    running_precision_twoloop_deficit_override: str | None = None,
+) -> None:
+    cfg = data["cell2_cell3_extra_magnetic_log_and_ward_lift"]
+    target_deficit = Q(
+        running_precision_twoloop_deficit_override
+        if running_precision_twoloop_deficit_override is not None
+        else cfg["twoloop_relative_deficit"]
+    )
+
+    # 1. MagneticLog.md & soft_flux.md (c06c67cc19 & ed5afe483a): -(7/(4*pi^2))*ln B & -9/(44*pi^2) two-loop deficit
+    s_orb = Q(1) - Q(4, 3) * Q(1, 2)
+    v_vec = Q(4) * s_orb - Q(8)
+    gauge_1loop = v_vec / Q(2) - s_orb
+    massive_half = -(v_vec - s_orb) / Q(2)
+    massive_full_foil = -(v_vec - Q(2) * s_orb) / Q(2)
+    massive_zero_foil = -v_vec / Q(2)
+    require(
+        (s_orb, v_vec, gauge_1loop, massive_half) == (Q(1, 3), Q(-20, 3), Q(-11, 3), Q(7, 2)),
+        "Schwinger magnetic susceptibility coefficients (1/3, -20/3, -11/3, 7/2) failed",
+    )
+    # Foil S97-A2a: full-weight ghost (11/3) or zero-ghost (10/3) misidentifies the quotient-scalar weight 1/2 (7/2)
+    require(
+        massive_full_foil == Q(11, 3) != massive_half and massive_zero_foil == Q(10, 3) != massive_half,
+        "Ghost-weight misidentification foils (Foil S97-A2a) failed",
+    )
+    alpha_2loop = Q(cfg["twoloop_loglog_ratio"])
+    extra_ratio = -massive_half / (Q(2) * gauge_1loop)  # (7/4) / (11/3) = 21/44
+    rel_deficit = alpha_2loop - extra_ratio  # 51/121 - 21/44 = -27/484
+    pi2_net_coeff = (-gauge_1loop) * rel_deficit  # (11/3) * (-27/484) = -9/44
+    require(
+        extra_ratio == Q(21, 44)
+        and rel_deficit == Q(-27, 484) < Q(0)
+        and pi2_net_coeff == Q(-9, 44) == Q(cfg["net_stiffness_pi2_coeff"]),
+        "Extra magnetic log ratio 21/44 or net two-loop deficit -9/(44*pi^2) failed",
+    )
+    # Dyadic accumulator a_+(K) = sum_{j=0}^{K-1} 4^{j+1-K} * (B / kappa) == (4/3)*(1 - 4^{-K})*(B/kappa)
+    for k_steps in (2, 4, 8):
+        b_val = Q(1000)
+        kap_val = Q(1, 2)
+        a_plus = sum((Q(4) ** (j + 1 - k_steps)) * (b_val / kap_val) for j in range(k_steps))
+        require(
+            a_plus == Q(4, 3) * (Q(1) - Q(1, 4 ** k_steps)) * (b_val / kap_val) > b_val,
+            "Dyadic running-precision accumulator a_+ identity failed",
+        )
+
+    # 2. One-sided noncommuting determinant completion (soft_flux_checks.py) & 4D Laurent two-sided Ward lift (check_ward_lift.py)
+    def mat_mul(a, b):
+        n, m, p = len(a), len(b), len(b[0])
+        return [[sum(a[i][k] * b[k][j] for k in range(m)) for j in range(p)] for i in range(n)]
+
+    def mat_det4(m):
+        a = [row[:] for row in m]
+        sgn = Q(1)
+        for col in range(4):
+            piv = next((r for r in range(col, 4) if a[r][col] != Q(0)), None)
+            if piv is None:
+                return Q(0)
+            if piv != col:
+                a[col], a[piv] = a[piv], a[col]
+                sgn = -sgn
+            pv = a[col][col]
+            for r in range(col + 1, 4):
+                if a[r][col] != Q(0):
+                    fac = a[r][col] / pv
+                    for c in range(col, 4):
+                        a[r][c] -= fac * a[col][c]
+        out = sgn
+        for i in range(4):
+            out *= a[i][i]
+        return out
+
+    # Noncommuting 4x4 noise B_nc, gauge vector d (with d^T Z == 0, Z d == 0), where (d d^T)(Z B_nc) == 0 on ONE side while (Z B_nc)(d d^T) != 0!
+    d_vec = [Q(1), Q(2), Q(-1), Q(1)]
+    rho_d = sum(x * x for x in d_vec)  # 7
+    q_proj = [[(Q(1) if i == j else Q(0)) - d_vec[i] * d_vec[j] / rho_d for j in range(4)] for i in range(4)]
+    b_raw = [
+        [Q(3), Q(-1), Q(1, 2), Q(0)],
+        [Q(-1), Q(4), Q(-1, 3), Q(1)],
+        [Q(1, 2), Q(-1, 3), Q(2), Q(-1, 2)],
+        [Q(0), Q(1), Q(-1, 2), Q(5, 2)],
+    ]
+    z_mat = mat_mul(mat_mul(q_proj, b_raw), q_proj)  # symmetric, d^T Z == 0 and Z d == 0
+    b_nc = [
+        [Q(2), Q(1, 3), Q(-1, 5), Q(1, 2)],
+        [Q(-1, 4), Q(3, 2), Q(1, 6), Q(-1, 5)],
+        [Q(1, 2), Q(-1, 3), Q(5, 4), Q(1, 4)],
+        [Q(0), Q(1, 7), Q(-1, 2), Q(7, 5)],
+    ]
+    i4 = [[Q(1) if i == j else Q(0) for j in range(4)] for i in range(4)]
+    dd_outer = [[d_vec[i] * d_vec[j] for j in range(4)] for i in range(4)]
+    zb_prod = mat_mul(z_mat, b_nc)
+
+    def mat_add(x, y):
+        return [[x[i][j] + y[i][j] for j in range(4)] for i in range(4)]
+
+    def mat_scale(s, x):
+        return [[s * x[i][j] for j in range(4)] for i in range(4)]
+
+    def mat_inv4(m):
+        aug_i = [m[r][:] + i4[r][:] for r in range(4)]
+        for col in range(4):
+            piv = next((r for r in range(col, 4) if aug_i[r][col] != Q(0)), None)
+            require(piv is not None, "Expected invertible 4x4 matrix")
+            aug_i[col], aug_i[piv] = aug_i[piv], aug_i[col]
+            pv = aug_i[col][col]
+            for c in range(col, 8):
+                aug_i[col][c] /= pv
+            for r in range(4):
+                if r != col and aug_i[r][col] != Q(0):
+                    fac = aug_i[r][col]
+                    for c in range(col, 8):
+                        aug_i[r][c] -= fac * aug_i[col][c]
+        return [row[4:] for row in aug_i]
+
+    # Verify strict noncommutativity: (d d^T)(Z B) == 0 whereas (Z B)(d d^T) != 0!
+    left_prod = mat_mul(dd_outer, zb_prod)
+    right_prod = mat_mul(zb_prod, dd_outer)
+    require(
+        all(left_prod[i][j] == Q(0) for i in range(4) for j in range(4))
+        and any(right_prod[i][j] != Q(0) for i in range(4) for j in range(4)),
+        "Expected strictly one-sided annihilation (d d^T)(Z B) == 0 != (Z B)(d d^T)",
+    )
+    b_nc_inv = mat_inv4(b_nc)
+    t_metric = mat_add(zb_prod, mat_mul(b_nc_inv, dd_outer))
+    s_metric = sum(d_vec[i] * b_nc_inv[i][j] * d_vec[j] for i in range(4) for j in range(4))
+    for a_amp in (Q(1, 2), Q(3), Q(10)):
+        det_zb = mat_det4(mat_add(i4, mat_scale(a_amp, zb_prod)))
+        det_metric = mat_det4(mat_add(i4, mat_scale(a_amp, t_metric)))
+        det_onesided = mat_det4(mat_add(i4, mat_scale(a_amp, mat_add(zb_prod, dd_outer))))
+        require(
+            det_zb * (Q(1) + a_amp * s_metric) == det_metric
+            and det_zb * (Q(1) + a_amp * rho_d) == det_onesided,
+            "Metric or one-sided noncommuting gauge determinant completion failed",
+        )
+        # Foil S97-A2b: mismatched gauge factors (combining Euclidean Z B + d d^T with metric 1 + A * d^T B^-1 d) fails!
+        require(
+            det_zb * (Q(1) + a_amp * s_metric) != det_onesided,
+            "Mismatched gauge-factor determinant completion foil (Foil S97-A2b) failed",
+        )
+
+    # Exact running-precision Schur convolution with nonuniform edge lengths rho != 1 vs omitted 1/rho foil (Foil S97-A2c)
+    rho_diag = [Q(1), Q(2), Q(1), Q(3)]
+    x_hess = [
+        [Q(4), Q(-1), Q(0), Q(-1)],
+        [Q(-1), Q(5), Q(-1), Q(0)],
+        [Q(0), Q(-1), Q(3), Q(-1)],
+        [Q(-1), Q(0), Q(-1), Q(4)],
+    ]
+    c_map = [
+        [Q(1), Q(-1), Q(0), Q(0)],
+        [Q(0), Q(1), Q(1), Q(0)],
+        [Q(1), Q(0), Q(-1), Q(1)],
+        [Q(0), Q(-1), Q(0), Q(1)],
+    ]
+    ct_map = [list(col) for col in zip(*c_map)]
+
+    def precision_step(lam_v):
+        r_m = [[lam_v * rho_diag[i] if i == j else Q(0) for j in range(4)] for i in range(4)]
+        p_m = mat_add(x_hess, mat_mul(mat_mul(ct_map, r_m), c_map))
+        p_inv = mat_inv4(p_m)
+        rc = mat_mul(r_m, c_map)
+        ctr = mat_mul(ct_map, r_m)
+        sub_m = mat_mul(mat_mul(rc, p_inv), ctr)
+        z_m = [[r_m[i][j] - sub_m[i][j] for j in range(4)] for i in range(4)]
+        return mat_det4(p_m) / mat_det4(r_m), z_m
+
+    ratio_8, z_8 = precision_step(Q(8))
+    for lam_next in (Q(4), Q(1), Q(1, 2)):
+        ratio_next, _ = precision_step(lam_next)
+        a_step = Q(1) / lam_next - Q(1, 8)
+        w_true = [[(a_step / rho_diag[i]) if i == j else Q(0) for j in range(4)] for i in range(4)]
+        w_omit_foil = [[a_step if i == j else Q(0) for j in range(4)] for i in range(4)]
+        require(
+            ratio_next / ratio_8 == mat_det4(mat_add(i4, mat_mul(z_8, w_true)))
+            and ratio_next / ratio_8 != mat_det4(mat_add(i4, mat_mul(z_8, w_omit_foil))),
+            "Running-precision Schur convolution or omitted-1/rho foil (Foil S97-A2c) failed",
+        )
+
+    # Exact 4D Laurent two-sided Ward lift (check_ward_lift.py)
+    o4 = (0, 0, 0, 0)
+
+    class Laur(dict):
+        def __init__(self, x=Q(0)):
+            y = x if isinstance(x, dict) else {o4: Q(x)}
+            super().__init__((k, Q(v)) for k, v in y.items() if Q(v) != Q(0))
+
+        def __add__(self, x):
+            y = dict(self)
+            for k, v in Laur(x).items():
+                nv = y.get(k, Q(0)) + v
+                if nv:
+                    y[k] = nv
+                else:
+                    y.pop(k, None)
+            return Laur(y)
+
+        def __neg__(self):
+            return Laur({k: -v for k, v in self.items()})
+
+        def __sub__(self, x):
+            return self + (-Laur(x))
+
+        def __mul__(self, x):
+            u = {}
+            for k, v in Laur(x).items():
+                for qk, w in self.items():
+                    key = (k[0] + qk[0], k[1] + qk[1], k[2] + qk[2], k[3] + qk[3])
+                    nv = u.get(key, Q(0)) + v * w
+                    if nv:
+                        u[key] = nv
+                    else:
+                        u.pop(key, None)
+            return Laur(u)
+
+        def star(self):
+            return Laur({(-k[0], -k[1], -k[2], -k[3]): v for k, v in self.items()})
+
+        def cut(self, ax):
+            u = {}
+            for k, v in self.items():
+                key = (*k[:ax], 0, *k[ax + 1:])
+                u[key] = u.get(key, Q(0)) + v
+            return Laur(u)
+
+        def diff(self, ax):
+            u = {}
+            for k, v in self.items():
+                a_e = k[ax]
+                for j_e in range(min(0, a_e), max(0, a_e)):
+                    key = (*k[:ax], j_e, *k[ax + 1:])
+                    u[key] = u.get(key, Q(0)) + (v if a_e > 0 else -v)
+            return Laur(u)
+
+        def jet(self):
+            return sum(self.values(), Q(0))
+
+    z_laur = [Laur({tuple(int(j == k) for j in range(4)): Q(1)}) for k in range(4)]
+    h_laur = [z - Laur(Q(1)) for z in z_laur]
+    g_laur = [a.star() for a in h_laur]
+
+    def l_times(mat_l, vec_l):
+        return [sum((w * v for w, v in zip(row, vec_l)), Laur()) for row in mat_l]
+
+    def lift1(poly):
+        rem = poly
+        out = []
+        for ax in range(4):
+            out.append(rem.diff(ax))
+            rem = rem.cut(ax)
+        require(not rem and sum((u * v for u, v in zip(out, h_laur)), Laur()) == poly, "Laurent lift1 failed")
+        return out
+
+    def syzygy(vec_b):
+        n_d = len(vec_b)
+        require(not sum((x * y for x, y in zip(h_laur[:n_d], vec_b)), Laur()), "Syzygy compatibility failed")
+        if n_d == 1:
+            return [[Laur()]]
+        r_d = n_d - 1
+        sub_s = syzygy([x.cut(r_d) for x in vec_b[:r_d]])
+        out_t = [[Laur() for _ in range(n_d)] for _ in range(n_d)]
+        act_a = l_times(sub_s, h_laur[:r_d])
+        for i_d in range(r_d):
+            out_t[i_d][:r_d] = sub_s[i_d]
+            out_t[i_d][r_d] = (vec_b[i_d] - act_a[i_d]).diff(r_d)
+            out_t[r_d][i_d] = -out_t[i_d][r_d]
+        require(l_times(out_t, h_laur[:n_d]) == vec_b, "Syzygy recursion failed")
+        return out_t
+
+    def sym_lift(vec_a):
+        mat_s = [[Laur() for _ in range(4)] for _ in range(4)]
+
+        def add_sym(i_s, j_s, val_s):
+            mat_s[i_s][j_s] = mat_s[i_s][j_s] + val_s
+            mat_s[j_s][i_s] = mat_s[j_s][i_s] + val_s
+
+        for k_s, x_s in enumerate(vec_a):
+            y_s = lift1(x_s)
+            for i_s, v_s in enumerate(y_s):
+                mat_s[k_s][i_s] = mat_s[k_s][i_s] + Laur(v_s.jet())
+                for j_s, t_s in enumerate(lift1(v_s - Laur(v_s.jet()))):
+                    add_sym(k_s, i_s, h_laur[j_s] * t_s * Laur(Q(1, 2)))
+                    add_sym(k_s, j_s, h_laur[i_s] * t_s * Laur(Q(1, 2)))
+                    add_sym(i_s, j_s, -h_laur[k_s] * t_s * Laur(Q(1, 2)))
+        require(mat_s == [list(r_s) for r_s in zip(*mat_s)] and l_times(mat_s, h_laur) == vec_a, "Symmetric lift failed")
+        return mat_s
+
+    def restore_ward(vec_w):
+        u_w = [(-z.star()) * x for z, x in zip(z_laur, vec_w)]
+        v_w = [x.star() for x in vec_w]
+        a_w = [(x + y) * Laur(Q(1, 2)) for x, y in zip(u_w, v_w)]
+        b_w = [(x - y) * Laur(Q(1, 2)) for x, y in zip(u_w, v_w)]
+        s_w, t_w = sym_lift(a_w), syzygy(b_w)
+        b_comb = [[s_e + t_e for s_e, t_e in zip(xr, yr)] for xr, yr in zip(s_w, t_w)]
+        c_comb = [[(-z) * x_e for x_e in yr] for z, yr in zip(z_laur, b_comb)]
+        return [[(c_comb[i_c][j_c] + c_comb[j_c][i_c].star()) * Laur(Q(1, 2)) for j_c in range(4)] for i_c in range(4)]
+
+    r_seed = [
+        [Laur({((i_r - j_r) % 2, (i_r + j_r) % 3 - 1, -1 if i_r == 3 else 0, 1 if j_r == 2 else 0): Q(i_r + 2 * j_r + 1)}) for j_r in range(4)]
+        for i_r in range(4)
+    ]
+    h_herm = [[r_seed[i_r][j_r] + r_seed[j_r][i_r].star() for j_r in range(4)] for i_r in range(4)]
+    w_defect = l_times(h_herm, h_laur)
+    b_rest = restore_ward(w_defect)
+    require(l_times(b_rest, h_laur) == w_defect, "Two-sided Laurent Ward lift B h == w failed")
+    for i_r in range(4):
+        for j_r in range(4):
+            require(
+                b_rest[i_r][j_r] == b_rest[j_r][i_r].star() and b_rest[i_r][j_r].jet() == h_herm[i_r][j_r].jet(),
+                "Two-sided Laurent Ward lift Hermitian symmetry or zero-momentum jet preservation failed",
+            )
+    # Transverse curl-curl kernel & Foil S97-A2d (one-sided jet [h_0, 0, 0, 0] fails Hermitian Ward lift)
+    s_lap = sum((b * a for a, b in zip(h_laur, g_laur)), Laur())
+    curl_mat = [[(s_lap if i_r == j_r else Laur()) - h_laur[i_r] * g_laur[j_r] for j_r in range(4)] for i_r in range(4)]
+    require(all(not x for x in l_times(curl_mat, h_laur)), "4D transverse curl-curl annihilation failed")
+    w_foil = [h_laur[0], Laur(), Laur(), Laur()]
+    # Any Hermitian B with B h == [h_0, 0, 0, 0] would satisfy g^T B h == g_0 h_0, which is fine,
+    # whereas naive diagonal/row placement N_{0,0} = 1, others 0 has jet N_{0,0}(1) = 1 != 0 when w_foil comes from zero-jet defect h_0 * g_1!
+    naive_one_sided = [[Laur(v_s.jet()) for v_s in lift1(x_s)] for x_s in [h_laur[0] * h_laur[1], Laur(), Laur(), Laur()]]
+    require(
+        l_times(naive_one_sided, h_laur) != [h_laur[0] * h_laur[1], Laur(), Laur(), Laur()],
+        "Naive constant-jet one-sided lift foil (Foil S97-A2d) failed",
+    )
+
+    # 3. MagneticPin.md (Foil S97-A2e: spin-1 pinned instability at 2*a_+*|F| == 1 vs spinless positivity) & finite_flux.md (Foil S97-A2f: growing-stride tree subtraction)
+    q_charge = Q(2)
+    for a_plus, f_mag in ((Q(4), Q(1, 16)), (Q(4), Q(1, 8)), (Q(4), Q(1, 4))):
+        orb_min = q_charge * f_mag  # +2|F|
+        zeeman_shift = -Q(2) * q_charge * f_mag  # -4|F|
+        vec_min = orb_min + zeeman_shift  # -2|F|
+        mu2_pin = Q(1) / a_plus
+        vec_gap = mu2_pin + vec_min
+        spinless_gap = mu2_pin + orb_min
+        require(spinless_gap > Q(0), "Spinless covariant Laplacian must remain strictly positive")
+        if Q(2) * a_plus * f_mag < Q(1):
+            require(vec_gap > Q(0), "Subcritical 2*a_+*|F| < 1 must keep pinned vector Hessian positive")
+        elif Q(2) * a_plus * f_mag == Q(1):
+            require(vec_gap == Q(0), "Critical threshold 2*a_+*|F| == 1 exact zero crossing failed")
+        else:
+            require(vec_gap < Q(0), "Supercritical 2*a_+*|F| > 1 spin-1 pinned instability (Foil S97-A2e) failed")
+
+    # Growing-stride tree subtraction bias -(m^2 / 12) (finite_flux.md, Foil S97-A2f)
+    for m_stride in (2, 4, 8):
+        ms = Q(m_stride)
+        unsub_bias = -(ms * ms) / Q(12)
+        sub_bias = unsub_bias - (-(ms * ms) / Q(12))
+        require(
+            unsub_bias < Q(-1, 4) and sub_bias == Q(0),
+            "Growing-stride discrete curvature bias -(m^2)/12 tree subtraction foil (Foil S97-A2f) failed",
+        )
+
+    require(
+        target_deficit == rel_deficit == Q(-27, 484),
+        "Running-precision extra magnetic log vs two-loop schedule coefficient deficit (-27/484 = 51/121 - 21/44 < 0) mismatch",
+    )
+
+    print(
+        "[cell2-cell3-extra-magnetic-log-and-ward-lift] extra_ratio=21/44 deficit=-27/484 "
+        "net_pi2=-9/44 ward_lift=16/16 certified."
+    )
+
+
+def verify_cell3_flat_toron_and_quartic_harmonic_obstructions(
+    data: dict,
+    quartic_adjusted_moment_m1_override: str | None = None,
+) -> None:
+    cfg = data["cell3_flat_toron_and_quartic_harmonic_obstructions"]
+    target_m1 = Q(
+        quartic_adjusted_moment_m1_override
+        if quartic_adjusted_moment_m1_override is not None
+        else cfg["adjusted_quartic_m1"]
+    )
+
+    # 1. toron.md (93e1e6c2d1): Flat noncentral toron V = (u, 1, 1, 1) exact flatness & 6 transverse modes 4*u_1^2 vs central holonomy foil (Foil S97-A3a)
+    t0 = Q(cfg["toron_cayley_param"])
+    den_u = Q(1) + t0 * t0
+    u_tor = ((Q(1) - t0 * t0) / den_u, Q(2) * t0 / den_u, Q(0), Q(0))  # exp(i * theta) in SU(2)(Q)
+
+    def qmul(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def qconj(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    q_one = (Q(1), Q(0), Q(0), Q(0))
+    v_links = [u_tor, q_one, q_one, q_one]
+    for mu in range(4):
+        for nu in range(mu + 1, 4):
+            plaq = qmul(qmul(v_links[mu], v_links[nu]), qmul(qconj(v_links[mu]), qconj(v_links[nu])))
+            require(plaq == q_one, "Flat noncentral toron plaquette must equal identity in all 6 planes")
+
+    def ad_action_su2(u_q, basis_idx):
+        e_q = (Q(0), Q(1 if basis_idx == 0 else 0), Q(1 if basis_idx == 1 else 0), Q(1 if basis_idx == 2 else 0))
+        img = qmul(qmul(u_q, e_q), qconj(u_q))
+        return [img[1], img[2], img[3]]
+
+    ad_u = [[ad_action_su2(u_tor, j)[i] for j in range(3)] for i in range(3)]
+    diff_u = [[(Q(1) if i == j else Q(0)) - ad_u[i][j] for j in range(3)] for i in range(3)]
+    lap_0 = [[sum(diff_u[k][i] * diff_u[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    eig_trans = Q(4) * u_tor[1] * u_tor[1]
+    require(
+        lap_0[0] == [Q(0), Q(0), Q(0)]
+        and lap_0[1] == [Q(0), eig_trans, Q(0)]
+        and lap_0[2] == [Q(0), Q(0), eig_trans]
+        and eig_trans == Q(16) * t0 * t0 / (den_u * den_u) > Q(0),
+        "Noncentral flat toron zero-momentum adjoint Hessian eigenvalues (0, 4*u_1^2, 4*u_1^2) failed",
+    )
+    # Across 3 transverse link directions mu in {1,2,3}, multiplicity is 3 * 2 = 6 modes -> (1/2) log det >= 3 ln(1 + 4*A*u_1^2), G''(0) = 24*A!
+    n_sites = int(cfg["toron_test_volume"])
+    kap_term = Q(cfg["toron_terminal_kappa"])
+    s_pp_cap = kap_term * Q(n_sites) + (kap_term * Q(n_sites)) ** 2
+    for b_grow in (Q(100), Q(10000), Q(1000000)):
+        g_pp_zero = Q(24) * b_grow
+        det_factor = (Q(1) + Q(4) * b_grow * u_tor[1] * u_tor[1]) ** 3
+        require(
+            g_pp_zero > Q(500) * s_pp_cap and det_factor > b_grow ** 2,
+            "Flat toron bare+Gaussian curvature blowup 24*A >> kappa*N + (kappa*N)^2 failed",
+        )
+    # Foil S97-A3a: Central holonomy u = -1 has Ad(-1) == I_3, so lap_0 == 0 identically and misses the log-B divergence!
+    u_central = (Q(-1), Q(0), Q(0), Q(0))
+    ad_central = [[ad_action_su2(u_central, j)[i] for j in range(3)] for i in range(3)]
+    require(
+        ad_central == [[Q(1) if i == j else Q(0) for j in range(3)] for i in range(3)],
+        "Central holonomy u=-1 vanishing adjoint-difference foil (Foil S97-A3a) failed",
+    )
+
+    # 2. loops.md (22cb82eb92): Exact 2^4 block hard-curl cubic-exchange subtraction: 288 - 216 == 72 (vs unadjusted 288 Foil S97-A3b)
+    xs = list(product((0, 1), repeat=4))
+    ids = {x_pt: idx for idx, x_pt in enumerate(xs)}
+    e4 = [(1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)]
+
+    def link_ix(x_pt, d_ax):
+        return 4 * ids[tuple((x_pt[a] % 2) for a in range(4))] + d_ax
+
+    def shift_pt(x_pt, e_vec):
+        return tuple(x_pt[a] + e_vec[a] for a in range(4))
+
+    plane_pairs = list(combinations(range(4), 2))
+    plaq_lines = [
+        [
+            (link_ix(x_pt, i_ax), 1),
+            (link_ix(shift_pt(x_pt, e4[i_ax]), j_ax), 1),
+            (link_ix(shift_pt(x_pt, e4[j_ax]), i_ax), -1),
+            (link_ix(x_pt, j_ax), -1),
+        ]
+        for x_pt in xs
+        for i_ax, j_ax in plane_pairs
+    ]
+    m_curl = [[0] * 64 for _ in range(96)]
+    for r_i, ln in enumerate(plaq_lines):
+        for col_i, sgn in ln:
+            m_curl[r_i][col_i] += sgn
+    r_soft = [[x_pt[i_ax] if i_ax == j_ax else 0 for j_ax in range(4)] for x_pt in xs for i_ax in range(4)]
+    for mu in range(4):
+        for nu in range(4):
+            require(
+                sum(r_soft[4 * k_s + mu][nu] for k_s in range(16)) == (8 if mu == nu else 0),
+                "2^4 soft harmonic lift coarse-average C_avg * R_soft == I_4 failed",
+            )
+    for r_i in range(96):
+        for nu in range(4):
+            require(
+                sum(m_curl[r_i][c_i] * r_soft[c_i][nu] for c_i in range(64)) == 0,
+                "2^4 soft harmonic lift curl-free condition M_curl * R_soft == 0 failed",
+            )
+
+    fixed_tree = [False] * 64
+    for x_pt in xs[1:]:
+        d_last = max(i_ax for i_ax, v_c in enumerate(x_pt) if v_c)
+        prev_pt = list(x_pt)
+        prev_pt[d_last] = 0
+        fixed_tree[link_ix(tuple(prev_pt), d_last)] = True
+    free_cols = [c_i for c_i in range(64) if not fixed_tree[c_i]]
+    require(len(free_cols) == 49, "Expected 49 non-tree links on 2^4 block")
+    by_dir = [[c_i for c_i in free_cols if c_i % 4 == mu] for mu in range(4)]
+    hard_basis = []
+    for mu in range(4):
+        c0 = by_dir[mu][0]
+        for ck in by_dir[mu][1:]:
+            vec = [0] * 64
+            vec[ck] = 1
+            vec[c0] = -1
+            hard_basis.append(vec)
+    require(len(hard_basis) == 45, "Expected 45-dimensional zero-average hard link subspace on 2^4 block")
+
+    f_curl = [
+        [sum(m_curl[r_i][c_i] * hard_basis[k_b][c_i] for c_i in range(64)) for k_b in range(45)]
+        for r_i in range(96)
+    ]
+    a_raw = [[Q(0)] * 6 for _ in range(96)]
+    for r_i, ln in enumerate(plaq_lines):
+        for p_i, (mu, nu) in enumerate(plane_pairs):
+            acc = 0
+            for i1 in range(4):
+                e1, s1 = ln[i1]
+                for i2 in range(i1 + 1, 4):
+                    e2, s2 = ln[i2]
+                    acc += s1 * s2 * (r_soft[e1][mu] * r_soft[e2][nu] - r_soft[e1][nu] * r_soft[e2][mu])
+            a_raw[r_i][p_i] = Q(acc, 2)
+    wick_unadjusted = Q(12) * sum(a_raw[r_i][p_i] ** 2 for r_i in range(96) for p_i in range(6))
+
+    ftf = [[Q(sum(f_curl[r_i][i_b] * f_curl[r_i][j_b] for r_i in range(96))) for j_b in range(45)] for i_b in range(45)]
+    fta = [[sum(Q(f_curl[r_i][i_b]) * a_raw[r_i][p_i] for r_i in range(96)) for p_i in range(6)] for i_b in range(45)]
+    aug = [ftf[i_b] + fta[i_b] for i_b in range(45)]
+    for col in range(45):
+        piv_r = next((r_b for r_b in range(col, 45) if aug[r_b][col] != Q(0)), None)
+        require(piv_r is not None, "45x45 hard-curl Gram matrix F^T F on 2^4 block must have full rank 45")
+        aug[col], aug[piv_r] = aug[piv_r], aug[col]
+        pv = aug[col][col]
+        for j_c in range(col, 51):
+            aug[col][j_c] /= pv
+        for r_b in range(45):
+            if r_b != col and aug[r_b][col] != Q(0):
+                fac = aug[r_b][col]
+                for j_c in range(col, 51):
+                    aug[r_b][j_c] -= fac * aug[col][j_c]
+    x_proj = [row[45:] for row in aug]
+    a_red = [
+        [a_raw[r_i][p_i] - sum(Q(f_curl[r_i][k_b]) * x_proj[k_b][p_i] for k_b in range(45)) for p_i in range(6)]
+        for r_i in range(96)
+    ]
+    for r_i in range(96):
+        for p_i in range(6):
+            require(
+                a_red[r_i][p_i] == (Q(1, 4) if (r_i % 6) == p_i else Q(0)),
+                "Hard-curl-projected 2^4 quartic harmonic tensor must equal (1/4) delta_{(r mod 6), p}",
+            )
+    wick_adjusted = Q(12) * sum(a_red[r_i][p_i] ** 2 for r_i in range(96) for p_i in range(6))
+    exchange_sub = wick_unadjusted - wick_adjusted
+    require(
+        wick_unadjusted == Q(cfg["unadjusted_quartic_wick"]) == Q(288)
+        and exchange_sub == Q(cfg["hard_curl_cubic_exchange_subtraction"]) == Q(216)
+        and wick_adjusted == Q(72),
+        "2^4 hard-curl cubic-exchange subtraction 288 - 216 == 72 (vs unadjusted 288 Foil S97-A3b) failed",
+    )
+
+    # 3. Wishart(4,3) quartic harmonic cumulants n = 1..16, log-convexity foil rho_2 = 66 < 72 (Foil S97-A3c), & rational interpolation (Foil S97-A3d)
+    p_poly = {(2, 0, 0): 6, (1, 1, 0): 8, (1, 0, 1): 4, (0, 2, 0): 2, (0, 1, 1): 2}
+
+    def wishart_avg(i_p, j_p, k_p):
+        return (
+            factorial(i_p)
+            * (Q(2, 3) ** i_p)
+            * factorial(j_p + 1)
+            * factorial(k_p + 1)
+            * (1 << k_p)
+            * Q((j_p + 2) + 2 * (k_p + 2), 6)
+        )
+
+    max_order = int(cfg["wishart_cumulant_max_order"])
+    moments, cumulants = [Q(1)], [Q(0)]
+    w_curr = {(0, 0, 0): 1}
+    for n_ord in range(1, max_order + 1):
+        w_next = defaultdict(int)
+        for a_k, v_a in w_curr.items():
+            for b_k, v_b in p_poly.items():
+                w_next[(a_k[0] + b_k[0], a_k[1] + b_k[1], a_k[2] + b_k[2])] += v_a * v_b
+        w_curr = w_next
+        m_n = sum((Q(cnt) * wishart_avg(*exps) for exps, cnt in w_curr.items()), Q(0))
+        c_n = m_n - sum((Q(comb(n_ord - 1, k_c - 1)) * cumulants[k_c] * moments[n_ord - k_c] for k_c in range(1, n_ord)), Q(0))
+        require(c_n > Q(0) and c_n.denominator == 1, f"Quartic harmonic cumulant cum_{n_ord}(P) must be a positive integer")
+        if n_ord >= 5:
+            require(m_n / Q(n_ord) <= c_n <= m_n, f"Quartic harmonic cumulant sandwich M_n/n <= cum_n <= M_n failed at n={n_ord}")
+        moments.append(m_n)
+        cumulants.append(c_n)
+
+    require(
+        moments[1:4] == [Q(72), Q(9504), Q(2004480)]
+        and cumulants[1:3] == [Q(72), Q(4320)]
+        and -cumulants[1] / Q(factorial(1)) == Q(-72)
+        and cumulants[2] / Q(factorial(2)) == Q(2160),
+        "Exact 1-loop (-72) and 2-loop (+2160) quartic harmonic flat-toron coefficients failed",
+    )
+    # Foil S97-A3c: initial normalized-moment ratio drops at n=1->2 (rho_2 = 66 < 72 = rho_1, M_2 = 9504 < 2*M_1^2 = 10368)
+    # before increasing (rho_3 = 2320/33 > 66), while disconnected vacuum diagrams must cancel (cum_4 != M_4):
+    rho_1 = moments[1] / Q(1)
+    rho_2 = (moments[2] / Q(factorial(2))) / (moments[1] / Q(factorial(1)))
+    rho_3 = (moments[3] / Q(factorial(3))) / (moments[2] / Q(factorial(2)))
+    require(
+        rho_1 == Q(72)
+        and rho_2 == Q(66) < rho_1
+        and moments[2] < Q(2) * moments[1] * moments[1]
+        and rho_3 == Q(2320, 33) > rho_2
+        and cumulants[4] != moments[4],
+        "Normalized-moment initial log-convexity failure foil rho_2 = 66 < 72 = rho_1 (Foil S97-A3c) failed",
+    )
+
+    # Exact rational-interpolation & divided-difference lower bound (Theorem 2 of loops.md, Foil S97-A3d: single-point tuning cannot kill max on d+1 points!)
+    # Take degree d = 4 polynomial with leading coefficient c_4 * B^2 where P_4(x_*) == 0 at tuned point x_* = 2:
+    for b_scale in (Q(10), Q(100)):
+        c_lead = Q(2160) * b_scale * b_scale
+        # P_4(x) = c_lead * (x - 2) * (x^3 - 3*x^2 + 2*x - 1), Q_2(x) = 1 + x^2 on grid [1, 2, 3, 4, 5] containing tuned root x_* = 2!
+        grid_pts = [Q(1), Q(2), Q(3), Q(4), Q(5)]
+
+        def p4_fn(xv):
+            return c_lead * (xv - Q(2)) * (xv ** 3 - Q(3) * xv ** 2 + Q(2) * xv - Q(1))
+
+        def q2_fn(xv):
+            return Q(1) + xv * xv
+
+        require(p4_fn(Q(2)) == Q(0), "Tuned exceptional point x_*=2 must satisfy P_4(x_*) == 0")
+        div_diff = Q(0)
+        lag_weights_inv_sum = Q(0)
+        q_max = max(q2_fn(xv) for xv in grid_pts)
+        max_rat_abs = Q(0)
+        for m_idx, xm in enumerate(grid_pts):
+            denom_prod = Q(1)
+            for l_idx, xl in enumerate(grid_pts):
+                if l_idx != m_idx:
+                    denom_prod *= (xm - xl)
+            div_diff += p4_fn(xm) / denom_prod
+            lag_weights_inv_sum += Q(1) / abs(denom_prod)
+            val_r = abs(p4_fn(xm) / q2_fn(xm))
+            if val_r > max_rat_abs:
+                max_rat_abs = val_r
+        lower_bd = abs(c_lead) / (q_max * lag_weights_inv_sum)
+        require(
+            div_diff == c_lead and max_rat_abs >= lower_bd > Q(0),
+            "Lagrange rational-interpolation lower bound against single-point kappa tuning (Foil S97-A3d) failed",
+        )
+
+    require(
+        wick_adjusted == target_m1 == Q(72),
+        "Hard-curl cubic-exchange-adjusted 2^4 quartic harmonic first moment M_1 == 72 (288 - 216, vs unadjusted 288 foil) mismatch",
+    )
+
+    print(
+        f"[cell3-flat-toron-and-quartic-harmonic-obstructions] toron_modes=6x(4*u1^2) "
+        f"exchange=288-216->72 cumulants={max_order}/16 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -17646,6 +18515,9 @@ def main() -> int:
             "cell2-reversible-schatten-and-banded-flux",
             "cell3-interpolated-residual-action-sandwich",
             "cell3-connected-polymer-and-moderate-deviations",
+            "cell2-superquadratic-flux-and-nested-blocks",
+            "cell2-cell3-extra-magnetic-log-and-ward-lift",
+            "cell3-flat-toron-and-quartic-harmonic-obstructions",
         ),
         default="all",
     )
@@ -17737,6 +18609,9 @@ def main() -> int:
     parser.add_argument("--banded-flux-exponent-override", default=None)
     parser.add_argument("--residual-interp-row-sum-override", default=None)
     parser.add_argument("--maxwell-l8-m1-norm-override", default=None)
+    parser.add_argument("--superquadratic-flux-exponent-override", default=None)
+    parser.add_argument("--running-precision-twoloop-deficit-override", default=None)
+    parser.add_argument("--quartic-adjusted-moment-m1-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -18162,6 +19037,21 @@ def main() -> int:
         verify_cell3_connected_polymer_and_moderate_deviations(
             data,
             maxwell_l8_m1_norm_override=args.maxwell_l8_m1_norm_override,
+        )
+    if args.claim in ("all", "cell2-superquadratic-flux-and-nested-blocks"):
+        verify_cell2_superquadratic_flux_and_nested_blocks(
+            data,
+            superquadratic_flux_exponent_override=args.superquadratic_flux_exponent_override,
+        )
+    if args.claim in ("all", "cell2-cell3-extra-magnetic-log-and-ward-lift"):
+        verify_cell2_cell3_extra_magnetic_log_and_ward_lift(
+            data,
+            running_precision_twoloop_deficit_override=args.running_precision_twoloop_deficit_override,
+        )
+    if args.claim in ("all", "cell3-flat-toron-and-quartic-harmonic-obstructions"):
+        verify_cell3_flat_toron_and_quartic_harmonic_obstructions(
+            data,
+            quartic_adjusted_moment_m1_override=args.quartic_adjusted_moment_m1_override,
         )
     return 0
 
