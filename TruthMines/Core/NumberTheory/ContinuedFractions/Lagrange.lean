@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
-public import TruthMines.Results.ContinuedFractions.Forms
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Forms
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Tails
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -17,7 +17,7 @@ rational polynomial of degree at most two.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+namespace TruthMines.Core.NumberTheory.ContinuedFractions
 
 variable {b : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 
@@ -41,17 +41,7 @@ namespace Expansion
 variable (hx : Expansion d x) (hd : Alphabet d b)
 include hx
 
-theorem positive (i : ℕ) : 0 < x i :=
-  lt_of_le_of_ne (hx.range i).1 (fun h => by have := hx.step i; simp [← h] at this)
-
 include hd
-
-theorem lt_one (i : ℕ) : x i < 1 := by
-  apply lt_of_le_of_ne (hx.range i).2
-  intro h
-  have he := hx.step i
-  rw [h, one_mul] at he
-  linarith only [he, hx.positive (i+1), (show (1 : ℝ) ≤ d i by exact_mod_cast (hd i).1)]
 
 private theorem next_eq {i j : ℕ} (h : x i = x j) :
     d i = d j ∧ x (i+1) = x (j+1) := by
@@ -74,19 +64,19 @@ theorem nonquadratic_of_not_periodic (h : ¬ UltimatelyPeriodic d) : Nonquadrati
     have hh (k : ℕ) : x (i+k) = x (j+k) := by
       induction k with
       | zero => exact he
-      | succ k ih => exact (hx.next_eq hd ih).2
+      | succ k ih => exact ((next_eq hx) hd ih).2
     rcases lt_trichotomy i j with hl | hl | hl
-    · exact (h ⟨i,j,hl,fun k => (hx.next_eq hd (hh k)).1⟩).elim
+    · exact (h ⟨i,j,hl,fun k => ((next_eq hx) hd (hh k)).1⟩).elim
     · exact hl
-    · exact (h ⟨j,i,hl,fun k => (hx.next_eq hd (hh k).symm).1⟩).elim
+    · exact (h ⟨j,i,hl,fun k => ((next_eq hx) hd (hh k).symm).1⟩).elim
   apply of_integral
   intro a s t he
   by_contra hn
-  exact Set.infinite_range_of_injective hi (hx.finite_of_quadratic hd he hn)
+  exact Set.infinite_range_of_injective hi ((TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.finite_of_quadratic hx) hd he hn)
 
 theorem not_periodic (h : Nonquadratic (x 0)) : ¬ UltimatelyPeriodic d := by
   rintro ⟨i,j,hij,he⟩
-  have hl : ContinuedFractions.tail d i = ContinuedFractions.tail d j := funext he
+  have hl : TruthMines.Core.NumberTheory.ContinuedFractions.tail d i = TruthMines.Core.NumberTheory.ContinuedFractions.tail d j := funext he
   have hx' := hx.tail i
   rw [hl] at hx'
   have hv : x i = x j := congrFun (hx'.unique (hd.tail j) (hx.tail j)) 0
@@ -106,6 +96,6 @@ theorem nonquadratic_iff (hd : Alphabet d b) :
     Nonquadratic (value d) ↔ ¬ UltimatelyPeriodic d := by
   obtain ⟨x,hx⟩ := hd.exists_expansion
   rw [hx.value_eq hd]
-  exact ⟨hx.not_periodic hd, hx.nonquadratic_of_not_periodic hd⟩
+  exact ⟨(TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.not_periodic hx) hd, (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.nonquadratic_of_not_periodic hx) hd⟩
 
-end TruthMines.ContinuedFractions
+end TruthMines.Core.NumberTheory.ContinuedFractions

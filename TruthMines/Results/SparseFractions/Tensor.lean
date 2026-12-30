@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Continuants
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Continuants
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 

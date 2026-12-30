@@ -18,6 +18,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods
 
@@ -74,7 +75,7 @@ private theorem read_path [Fintype T]
     apply Eventually.of_forall
     intro n
     rw [state, Complex.norm_real, Real.norm_eq_abs, scale_zero]
-    exact hx.centered_bound hd (zoom_ge n) (hd.zoom_sq ..)
+    exact (TruthMines.ContinuedFractions.Expansion.centered_bound hx) hd (zoom_ge n) (TruthMines.ContinuedFractions.Alphabet.zoom_sq hd ..)
   intro j
   obtain ⟨t, h⟩ := Ultrafilter.eventually_exists_iff.mp (ha.mono fun n hn => hn j)
   have he := h.mono fun n hn => Jump.equation hd hx hn (zoom_ge n)
@@ -103,7 +104,7 @@ theorem action_of_path [Fintype T] (F : IntermediateField ℚ ℂ)
     (Sum.elim (fun j => (P j).clock) (fun u => Series.term (J u.1) u.2.1 u.2.2)))
   have hv : ∀ j, LinearHeight (v j) := by
     rintro (_|_|j|⟨j,t,s⟩)
-    · exact hd.center_controlled (fun _ => 0)
+    · exact (TruthMines.ContinuedFractions.Alphabet.center_controlled hd) (fun _ => 0)
     · exact two.controlled
     · exact (P j).controlled
     · exact Series.term_controlled hd (J j) t s

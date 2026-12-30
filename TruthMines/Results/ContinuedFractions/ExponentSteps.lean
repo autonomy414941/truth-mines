@@ -14,6 +14,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions.TraceScale
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Finset
 

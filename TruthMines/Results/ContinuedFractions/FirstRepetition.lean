@@ -15,6 +15,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence.CurvePeriods
 
@@ -73,16 +74,15 @@ private theorem no_returns (H : ℕ) :
       (0 < i n → d (i n-1) ≠ d (j n-1)) :=
     eventually_iff_exists_mem.mpr ⟨S,hS,hij⟩
   by_cases hi : Tendsto i along atTop
-  · apply hx.no_moving hd hp hq hi (j := j) (H := H)
+  · apply TruthMines.ContinuedFractions.Expansion.no_moving (j := j) (H := H) hx hd hp hq hi
     · filter_upwards [hr] with n hn
       exact ⟨(Nat.le_add_right ..).trans hn.1.1, hn.1.2⟩
     · filter_upwards [hr, hi.eventually (eventually_gt_atTop 0)] with n hn hm
       exact hn.2 hm
   obtain ⟨k,hk⟩ := fixed hi
-  apply (hx.tail k).no_prefix (hd.tail k)
-    (by simpa [ContinuedFractions.tail] using hx.period hp k)
-    (by simpa [ContinuedFractions.tail] using hx.nonquadratic hq k)
-    (j := fun n => j n - k) (H := H)
+  apply TruthMines.ContinuedFractions.Expansion.no_prefix (j := fun n => j n - k) (H := H) (hx.tail k) (hd.tail k)
+    (by simpa [TruthMines.Core.NumberTheory.ContinuedFractions.tail] using TruthMines.ContinuedFractions.Expansion.period hx hp k)
+    (by simpa [TruthMines.Core.NumberTheory.ContinuedFractions.tail] using hx.nonquadratic hq k)
   filter_upwards [hr,hk] with n hn hm
   obtain ⟨⟨h₁,h₂,h₃⟩,_⟩ := hn
   refine ⟨by omega, by omega, ?_⟩
@@ -95,7 +95,7 @@ theorem first_repetition (C : ℕ) :
     refine tendsto_atTop.mpr fun k => ?_
     filter_upwards [eventually_ge_atTop (16*(k+1))] with n hn
     omega
-  filter_upwards [ht.eventually (hx.no_returns hd hp hq (C*4+1)), eventually_ge_atTop 16]
+  filter_upwards [ht.eventually ((no_returns hx) hd hp hq (C*4+1)), eventually_ge_atTop 16]
     with n hn hn' i j hij hj he
   obtain ⟨k,hk,hk',hh⟩ := spread (n := window (n/16-1)) he hij (by unfold window; omega)
   apply hn i k hk _ hh
@@ -105,7 +105,7 @@ theorem first_repetition (C : ℕ) :
 
 theorem complexity_growth :
     Tendsto (fun n : ℕ => (words d n : ℝ) / n) atTop atTop :=
-  complexity_of_first_repetition hd.finite (hx.first_repetition hd hp hq)
+  complexity_of_first_repetition hd.finite ((TruthMines.ContinuedFractions.Expansion.first_repetition hx) hd hp hq)
 
 end Expansion
 end TruthMines.ContinuedFractions

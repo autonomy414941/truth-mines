@@ -20,7 +20,7 @@ open scoped Polynomial
 open scoped Classical Topology
 open TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.NumberTheory.Transcendence TruthMines.MahlerPeriods
 
 theorem dyadic_gap (n : ℕ) : gap dyadic n = 2 ^ n := by

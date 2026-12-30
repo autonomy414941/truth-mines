@@ -15,6 +15,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open MahlerPeriods Filter Matrix
 
@@ -59,12 +60,12 @@ variable {d : ℕ → ℤ} {b H : ℕ} (hd : Alphabet d b) (J : Series d H)
 include hd
 
 private theorem norm_height : BoundedHeight fun n => (J n).N :=
-  hd.normalized_controlled _ _ (fun n => (J n).upper)
+  (TruthMines.ContinuedFractions.Alphabet.normalized_controlled hd) _ _ (fun n => (J n).upper)
 
 private theorem piece_height (t : Part) : BoundedHeight fun n => (J n).piece t := by
   have hm : BoundedHeight fun n => (J n).run.period.full := by
     simp only [Jump.full]
-    exact hd.product_controlled _ _ (fun n => (J n).run.upper)
+    exact (TruthMines.ContinuedFractions.Alphabet.product_controlled hd) _ _ (fun n => (J n).run.upper)
   have ht : LinearHeight fun n => (J n).run.period.invDen := (traces hd J).controlled
   have hn := norm_height hd J
   have he := (hm.adj.mul hn).smul ht
@@ -79,8 +80,8 @@ private theorem piece_height (t : Part) : BoundedHeight fun n => (J n).piece t :
 def term (t : Part) (s : Slot) (n : ℕ) := (J n).entry (zoom n) t s
 
 theorem term_controlled (t : Part) (s : Slot) : LinearHeight (term J t s) := by
-  have hc : LinearHeight fun n => (J n).c := hd.center_controlled _
-  have hc' : LinearHeight fun n => (J n).c' := hd.center_controlled _
+  have hc : LinearHeight fun n => (J n).c := (TruthMines.ContinuedFractions.Alphabet.center_controlled hd) _
+  have hc' : LinearHeight fun n => (J n).c' := (TruthMines.ContinuedFractions.Alphabet.center_controlled hd) _
   have hD : LinearHeight fun n => (J n).divisor :=
     (LinearHeight.const 1).add (((norm_height hd J) 0 1).mul hc')
   have hp := piece_height hd J t
@@ -95,7 +96,7 @@ theorem term_controlled (t : Part) (s : Slot) : LinearHeight (term J t s) := by
 theorem term_small [Sampling] (t : Part) (s : Slot) :
     complexify (term J t s) ∈ growth (-1) := by
   refine ⟨60, by norm_num, Eventually.of_forall fun n => ?_⟩
-  have h := (J n).entry_bound hd (zoom_ge n) (hd.zoom_sq _ _) t s
+  have h := (J n).entry_bound hd (zoom_ge n) ((TruthMines.ContinuedFractions.Alphabet.zoom_sq hd) _ _) t s
   have he : |(term J t s n : ℝ)| ≤ 60 / (two.step n : ℝ) := by
     have h' := (Rat.cast_le (K := ℝ)).mpr h
     simpa [term, zoom] using h'

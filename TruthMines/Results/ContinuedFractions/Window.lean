@@ -22,6 +22,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open MahlerPeriods Filter
 
@@ -75,16 +76,16 @@ theorem product_controlled (i k : ℕ → ℕ) (hk : ∀ n, k n ≤ H*window n) 
   apply LinearHeight.of_int (p := fun n => word d (i n) (k n) r s) (cost_nonneg b H)
   filter_upwards [eventually_ge_atTop 1] with n hn
   rw [Int.norm_eq_abs, abs_of_nonneg (by exact_mod_cast hd.nonneg ..)]
-  exact le_trans (by exact_mod_cast hd.entry_le (i n) (k n) r s) (hd.size _ _ _ hn (hk n))
+  exact le_trans (by exact_mod_cast hd.entry_le (i n) (k n) r s) ((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn (hk n))
 
 theorem normalized_controlled (i k : ℕ → ℕ) (hk : ∀ n, k n ≤ H*window n) (r s : Fin 2) :
     LinearHeight fun n => normalized d (i n) (k n) r s := by
   simp only [norm_entry]
-  exact (hd.product_controlled i k hk r s).div (hd.product_controlled i k hk 0 0)
+  exact ((TruthMines.ContinuedFractions.Alphabet.product_controlled hd) i k hk r s).div ((TruthMines.ContinuedFractions.Alphabet.product_controlled hd) i k hk 0 0)
 
 theorem center_controlled (i : ℕ → ℕ) :
     LinearHeight fun n => center d (i n) (window n) :=
-  hd.normalized_controlled (H := 1) i window (by simp) 1 0
+  TruthMines.ContinuedFractions.Alphabet.normalized_controlled (H := 1) hd i window (by simp) 1 0
 
 end Alphabet
 
@@ -96,21 +97,21 @@ variable (hd : Alphabet d b) (J : Series d H)
 
 def traces : TraceScale where
   period n := (J n).run.period
-  cost := Alphabet.cost b 4 + 1
-  nonneg := add_nonneg (Alphabet.cost_nonneg ..) zero_le_one
+  cost := TruthMines.ContinuedFractions.Alphabet.cost b 4 + 1
+  nonneg := add_nonneg (TruthMines.ContinuedFractions.Alphabet.cost_nonneg ..) zero_le_one
   upper := by
-    filter_upwards [eventually_ge_atTop 1, absorb (lt_add_one (Alphabet.cost b 4)) 2] with n hn he
+    filter_upwards [eventually_ge_atTop 1, absorb (lt_add_one (TruthMines.ContinuedFractions.Alphabet.cost b 4)) 2] with n hn he
     rw [Int.norm_eq_abs, abs_of_pos (by exact_mod_cast (J n).run.period.den_pos),
       TracePeriod.den, TracePeriod.tr, (J n).run.full]
     refine le_trans ?_ he
     refine le_trans (b := (2 : ℝ)*word d (J n).start (J n).run.length 0 0)
       (by exact_mod_cast hd.trace_le ..) ?_
-    exact mul_le_mul_of_nonneg_left (hd.size _ _ _ hn (J n).run.upper) (by norm_num)
+    exact mul_le_mul_of_nonneg_left ((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn (J n).run.upper) (by norm_num)
   lower := by
     apply Eventually.of_forall
     intro n
     have hu := (le_self_pow₀ (zoom_ge n) (by decide : 2 ≠ 0)).trans
-      (hd.zoom_sq (J n).start n)
+      ((TruthMines.ContinuedFractions.Alphabet.zoom_sq hd) (J n).start n)
     have hv : q d (J n).start (window n) ≤ q d (J n).start (J n).run.length := by
       unfold q product
       simp only [liftMat_apply]

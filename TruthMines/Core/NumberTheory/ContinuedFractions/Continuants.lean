@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
-public import TruthMines.Results.ContinuedFractions.TracePeriod
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 import Mathlib.Tactic.FinCases
 
@@ -15,7 +14,7 @@ second column (q',p'), the previous convergent in the same order.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+namespace TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.Combinatorics.Words
 
@@ -163,4 +162,4 @@ theorem trace_mono (i : ℕ) (hk : 0 < k) (hkl : k ≤ l) :
 
 end Alphabet
 
-end TruthMines.ContinuedFractions
+end TruthMines.Core.NumberTheory.ContinuedFractions

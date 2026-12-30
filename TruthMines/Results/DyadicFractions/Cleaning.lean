@@ -20,7 +20,7 @@ open Filter Finset
 open scoped Polynomial
 open scoped Classical Topology
 
-open TruthMines.ContinuedFractions TruthMines.SparseFractions Matrix
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions Matrix
 
 variable {J K : Type} [Fintype J] [Field K]
 

@@ -21,6 +21,7 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix MahlerPeriods Core.Combinatorics.Words
 
@@ -56,7 +57,7 @@ theorem Q_one (i : ℕ) : 1 ≤ Q d i := by
   rw [Q]
   exact_mod_cast hd.one_le 0 i
 
-theorem Q_pos (i : ℕ) : 0 < Q d i := zero_lt_one.trans_le (hd.Q_one i)
+theorem Q_pos (i : ℕ) : 0 < Q d i := zero_lt_one.trans_le ((TruthMines.ContinuedFractions.Alphabet.Q_one hd) i)
 
 theorem Q_mono (h : i ≤ j) : Q d i ≤ Q d j := by
   unfold Q
@@ -64,9 +65,9 @@ theorem Q_mono (h : i ≤ j) : Q d i ≤ Q d j := by
 
 theorem Q_large (h : window n ≤ i) : scale 1 n ≤ Q d i := by
   apply (two.step_ge n).trans
-  apply le_trans _ (hd.Q_mono h)
+  apply le_trans _ ((TruthMines.ContinuedFractions.Alphabet.Q_mono hd) h)
   rw [Q_eq]
-  have h' := (le_self_pow₀ (zoom_ge n) (by decide : 2 ≠ 0)).trans (hd.zoom_sq 0 n)
+  have h' := (le_self_pow₀ (zoom_ge n) (by decide : 2 ≠ 0)).trans ((TruthMines.ContinuedFractions.Alphabet.zoom_sq hd) 0 n)
   unfold zoom at h'
   exact_mod_cast h'
 
@@ -83,7 +84,7 @@ theorem ret_trace (h : i ≤ j) : (ret d i j).trace ≠ 0 := by
 theorem adj_entry (i : ℕ) (u s : Fin 2) :
     |((word d 0 i).adjugate u s : ℝ)| ≤ Q d i := by
   rw [adjugate_fin_two]
-  fin_cases u <;> fin_cases s <;> simp <;> exact hd.Q_entry ..
+  fin_cases u <;> fin_cases s <;> simp <;> exact TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..
 
 theorem ret_size (i j : ℕ) (r s : Fin 2) :
     |(ret d i j r s : ℝ)| ≤ 2 * Q d j * Q d i := by
@@ -91,8 +92,8 @@ theorem ret_size (i j : ℕ) (r s : Fin 2) :
     two_mul, add_mul]
   apply (abs_add_le ..).trans
   rw [abs_mul, abs_mul]
-  exact add_le_add (mul_le_mul (hd.Q_entry ..) (hd.adj_entry ..) (abs_nonneg _) (hd.Q_pos ..).le)
-    (mul_le_mul (hd.Q_entry ..) (hd.adj_entry ..) (abs_nonneg _) (hd.Q_pos ..).le)
+  exact add_le_add (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) (TruthMines.ContinuedFractions.Alphabet.adj_entry hd ..) (abs_nonneg _) (TruthMines.ContinuedFractions.Alphabet.Q_pos hd ..).le)
+    (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) (TruthMines.ContinuedFractions.Alphabet.adj_entry hd ..) (abs_nonneg _) (TruthMines.ContinuedFractions.Alphabet.Q_pos hd ..).le)
 
 end Alphabet
 
@@ -117,8 +118,8 @@ theorem ret_error (i j : ℕ) :
       x 0 * ((ret d i j 1 1 : ℝ) - x 0 * ret d i j 0 1) =
       gap d (x 0) i * gap d (x 0) j * (x i - x j) := by
   simp only [ret_left, ret_right]
-  have hi := hx.gap_eq i
-  have hj := hx.gap_eq j
+  have hi := (TruthMines.ContinuedFractions.Expansion.gap_eq hx) i
+  have hj := (TruthMines.ContinuedFractions.Expansion.gap_eq hx) j
   unfold gap at *
   linear_combination ((word d 0 j 1 1 : ℝ)-x 0*word d 0 j 0 1)*hi -
     ((word d 0 i 1 1 : ℝ)-x 0*word d 0 i 0 1)*hj

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SparseFractions.Statement
 public import TruthMines.Results.SparseFractions.Quadratic
-public import TruthMines.Results.ContinuedFractions.Tails
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Tails
 public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
 
 /-!
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 

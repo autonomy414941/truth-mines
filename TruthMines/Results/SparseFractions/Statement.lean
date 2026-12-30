@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
 public import TruthMines.Results.MahlerPeriods.Statement
 public import TruthMines.Results.EFunctions.Statement
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 
 /-!
 # Statement: Algebraic independence for sparse continued fractions
@@ -21,7 +21,7 @@ noncomputable section
 
 namespace TruthMines.SparseFractions
 
-open Filter TruthMines.ContinuedFractions
+open Filter TruthMines.Core.NumberTheory.ContinuedFractions
 
 /-- Strictly increasing positions, with consecutive ratios tending to
 infinity. The denominator is incremented so that position zero is allowed. -/
@@ -43,7 +43,7 @@ end TruthMines.SparseFractions
 namespace TruthMines.Results.SparseFractions
 
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.ContinuedFractions
+open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.SparseFractions
 
 def Claim.independent_iff : Prop :=
@@ -60,7 +60,7 @@ def Claim.one_iff : Prop :=
 def Claim.over_of_linear : Prop :=
   ∀ {I : Type} {d : I → ℕ → ℤ} {K : IntermediateField qbar ℂ},
     ProductField K → (∀ i, ∃ b, Alphabet (d i) b) →
-    (∀ i, ContinuedFractions.LinearComplexity (d i)) →
+    (∀ i, TruthMines.Core.NumberTheory.ContinuedFractions.LinearComplexity (d i)) →
     (AlgebraicIndependent K.acl (fun i => (value (d i) : ℂ)) ↔
       AlgebraicIndependent ℚ (fun i => value (d i)))
 

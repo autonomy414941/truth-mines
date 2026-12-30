@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Normalized
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Normalized
 public import TruthMines.Results.ContinuedFractions.Transitions
+public import TruthMines.Results.ContinuedFractions.Splitting
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -15,6 +16,7 @@ O(1/q) entrywise, with q the continuant of the common prefix.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix
 
