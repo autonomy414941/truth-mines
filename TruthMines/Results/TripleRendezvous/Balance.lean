@@ -18,6 +18,8 @@ changes very little even after the time available is tripled.
 open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 open Finset
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}

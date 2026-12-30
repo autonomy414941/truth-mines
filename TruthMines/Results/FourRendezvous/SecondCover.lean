@@ -15,7 +15,7 @@ it as a preimage, restoring a long interval of protection.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 namespace TruthMines.Results.FourRendezvous.Cover
 
 namespace Scale
@@ -98,7 +98,7 @@ lemma second_cover [Nonempty Q] (hs : A.IsSynchronizing) (hc : A.IsStronglyConne
     (fun r hr => (hF' r (by omega)).1)
   refine ⟨F,u,hmerge,?_,hu.mono (by omega)⟩
   intro r hr
-  rw [← he,← pull_append]
+  rw [← he,← Automaton.preimage_append]
   exact hm _ (by rw [List.length_append]; omega)
 
 end TruthMines.Results.FourRendezvous.Cover

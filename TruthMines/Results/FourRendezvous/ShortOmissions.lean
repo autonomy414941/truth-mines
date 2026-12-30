@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FourRendezvous.Markers
+public import TruthMines.Core.Automata.SubsetReset.Avoidance
 
 /-!
 # Obtaining short omissions from an unavoidable cell
@@ -16,7 +17,7 @@ the point to any prescribed state.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Results.TripleRendezvous TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
@@ -101,7 +102,7 @@ lemma short_omissions (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
   · obtain ⟨r,w,y,hr,hw,hy⟩ := single_survivor hs hc hn hm (by omega) he
     choose v hv he' using steer_survivor hc hm hH hu hr hw hy
     exact ⟨v,fun x => ⟨hv x,he' x⟩⟩
-  unfold NoTriple at he
+  unfold NoTriple FiberBound at he
   push Not at he
   obtain ⟨w,hw,z,hz⟩ := he
   choose v hv hv' using tripled_at hc hz

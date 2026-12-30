@@ -146,7 +146,7 @@ By the imbalance bound a heavy cell is mandatory through $H$.
 [ShortOmissions.lean](ShortOmissions.lean) reduces $h$ to $4n$.
 If a triple is already available in $2n$ letters, steer it.
 Otherwise every singleton is avoidable within $2n$ letters by
-[Cells.lean](../TripleRendezvous/Cells.lean). Some preimage of
+[Avoidance.lean](../../Core/Automata/SubsetReset/Avoidance.lean). Some preimage of
 the mandatory cell through $n$ letters has size at most two, since
 a constant size of three would persist by linear span stabilization
 and contradict a reset. Avoid one point if necessary, leaving just

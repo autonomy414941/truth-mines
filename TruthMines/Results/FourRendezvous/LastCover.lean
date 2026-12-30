@@ -14,7 +14,6 @@ allowing `128 N^17` doublings in the price.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
 namespace TruthMines.Results.FourRendezvous.Cover
 
 namespace Scale

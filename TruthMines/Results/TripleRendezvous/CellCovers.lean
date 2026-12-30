@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.TripleRendezvous.PairPrices
+public import TruthMines.Core.Automata.SubsetReset.Avoidance
 
 /-!
 # Minimum-cost covers
@@ -15,6 +16,8 @@ since it then costs exactly as much as its two singletons.
 @[expose] public section
 
 open TruthMines.Core.Automata Finset
+
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.TripleRendezvous.Pricing
 
@@ -114,7 +117,7 @@ lemma card (hn : 0 < Fintype.card Q) : C.card ≤ Fintype.card Q := by
 lemma small_pull (hs : A.IsSynchronizing) (h : NoTriple A T)
     {w : List α} (hw : B + w.length ≤ T) {F : Finset Q} (hF : F ∈ C) :
     (A.preimage F w).card ≤ 2 :=
-  card_le_two hs h ((time_pull hs _ _).trans ((Nat.add_le_add_right (opt.valid F hF).2 _).trans hw))
+  FiberBound.card_le (B := 2) h hs ((time_pull hs _ _).trans ((Nat.add_le_add_right (opt.valid F hF).2 _).trans hw))
 
 /-- Split any inadmissible preimage into singletons. Empty preimages
 contribute no new cells. -/

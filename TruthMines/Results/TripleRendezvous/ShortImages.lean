@@ -25,6 +25,8 @@ open Finset
 
 open scoped Classical
 
+open TruthMines.Core.Automata.SubsetReset
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
@@ -96,62 +98,6 @@ lemma missed_bound {f m : Q → Q}
   simpa [hd, mul_comm] using sum_le_card_nsmul D (fun y => (F y).card) 2 (fun y _ => h y)
 
 variable {A : Automaton Q α} {v : List α} {x : Q} {T : ℕ}
-
-/-- Two distinct inputs have this output. -/
-def Doubled (A : Automaton Q α) (v : List α) (x : Q) : Prop :=
-  ∃ p q, p ≠ q ∧ A.eval p v = x ∧ A.eval q v = x
-
-omit [Fintype Q] [DecidableEq Q] in
-lemma Doubled.append (hx : Doubled A v x) (u : List α) :
-    Doubled A (v ++ u) (A.eval x u) := by
-  obtain ⟨p, q, hpq, hp, hq⟩ := hx
-  exact ⟨p, q, hpq, by rw [A.eval_append, hp], by rw [A.eval_append, hq]⟩
-
-lemma Doubled.mem_image (hx : Doubled A v x) : x ∈ A.image univ v := by
-  obtain ⟨p, _, _, hp, _⟩ := hx
-  exact A.mem_image.mpr ⟨p, mem_univ _, hp⟩
-
-lemma NoTriple.no_third (h : NoTriple A T) (hx : Doubled A v x)
-    {t : ℕ} (ht : v.length + t ≤ T) {y : Q} (hy : y ∈ A.image univ v) :
-    ¬ A.AreMergedWithin t x y := by
-  rintro ⟨hne, w, hw, he⟩
-  obtain ⟨p, q, hpq, hp, hq⟩ := hx
-  obtain ⟨z, _, hz⟩ := A.mem_image.mp hy
-  have hsub : insert z {p, q} ⊆ univ.filter (fun a => A.eval a (v ++ w) = A.eval y w) := by
-    intro a ha
-    simp only [mem_insert, mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl <;> simp [A.eval_append, hz, hp, hq, he]
-  have hz' : z ∉ ({p, q} : Finset Q) := by
-    simp only [mem_insert, mem_singleton]
-    rintro (rfl | rfl) <;> apply hne
-    · exact hp.symm.trans hz
-    · exact hq.symm.trans hz
-  have hc := (card_le_card hsub).trans (h (v ++ w) (by rw [List.length_append]; omega) _)
-  rw [card_insert_of_notMem hz', card_pair hpq] at hc
-  omega
-
-lemma exists_doubled [Nonempty Q] (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintype.card Q)
-    {L : ℕ} (hL : 1 ≤ L)
-    (hc : #(A.image univ v) + A.maxCorankAtLength L = Fintype.card Q) :
-    ∃ x, Doubled A v x := by
-  have hpos : 0 < A.maxCorankAtLength L := by
-    by_contra! hzero
-    have hi (a : α) : Function.Injective fun q => A.step q a := by
-      have hle := A.corank_le_maxCorankAtLength (w := [a]) hL
-      have hcard := card_le_univ (A.image univ [a])
-      have he : #(A.image univ [a]) = #(univ : Finset Q) := by rw [card_univ]; omega
-      exact fun _ _ h => card_image_iff.mp he (mem_univ _) (mem_univ _) h
-    have hinj (w : List α) : Function.Injective fun q => A.eval q w := by
-      induction w with
-      | nil => exact Function.injective_id
-      | cons a w ih => exact ih.comp (hi a)
-    obtain ⟨w, q, hw⟩ := hsync
-    obtain ⟨p, _, z, _, hpz⟩ := one_lt_card.mp
-      (show 1 < #(univ : Finset Q) by rw [card_univ]; omega)
-    exact hpz (hinj w ((hw p).trans (hw z).symm))
-  have hlt : #(A.image univ v) < #(univ : Finset Q) := by rw [card_univ]; omega
-  obtain ⟨p, _, q, _, hpq, he⟩ := exists_ne_map_eq_of_card_image_lt hlt
-  exact ⟨_, p, q, hpq, he, rfl⟩
 
 /-- If the maximum corank grows by only `r`, all the short extensions meet almost
 every fiber, and all their vertices have small internal degree. -/

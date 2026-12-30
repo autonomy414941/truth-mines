@@ -37,7 +37,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Automata
 
-* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [PermutationWords/](Automata/PermutationWords/README.md) (permutation subalphabets, subset orbits, and inverse words), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [LetterCycles/](Automata/LetterCycles/README.md) (closed sets, cycles, rotation, flow), [Pushforward](Automata/Pushforward.lean) (finite semiring-linear pushforward), [MassBalance/](Automata/MassBalance/README.md) (shared slow-set mass balance and reset bound), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
+* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [PermutationWords/](Automata/PermutationWords/README.md) (permutation subalphabets, subset orbits, and inverse words), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [LetterCycles/](Automata/LetterCycles/README.md) (closed sets, cycles, rotation, flow), [SubsetReset/](Automata/SubsetReset/README.md) (subset merging time, fiber caps and avoidance), [Pushforward](Automata/Pushforward.lean) (finite semiring-linear pushforward), [MassBalance/](Automata/MassBalance/README.md) (shared slow-set mass balance and reset bound), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
 
 ### Combinatorics
 

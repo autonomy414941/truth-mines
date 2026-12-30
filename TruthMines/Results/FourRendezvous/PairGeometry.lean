@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.Cells
+public import TruthMines.Core.Automata.SubsetReset.Basic
 
 /-!
 # Pair times inside a cell
@@ -14,7 +14,7 @@ minimum pair or a singleton.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
@@ -132,7 +132,7 @@ lemma miss (hs : A.IsSynchronizing) (hc : F.card ≤ 3) (hx : x ∈ F) {w : List
     time A (F.erase x) ≤ far A F := by
   have he : (F.erase x).card ≤ 2 := by rw [card_erase_of_mem hx]; omega
   have hmem (z : Q) (hz : z ∈ A.preimage F w) : A.eval z w ∈ F.erase x :=
-    mem_erase.mpr ⟨fun h => hm (A.mem_image.mpr ⟨_,mem_univ _,h⟩), A.mem_preimage.mp hz⟩
+    A.mem_preimage.mp (preimage_subset_erase_of_miss hm hz)
   refine ⟨near_pull_small A w ((card_le_card ?_).trans he),
     (time_mono hs ?_).trans (time_pull hs _ _),small_time hs (erase_subset _ _) he⟩
   · intro y hy
