@@ -81,6 +81,24 @@ public theorem flux_le (a t b x y : ℝ) (ha : 0 ≤ sin a) (hb : 0 ≤ sin (a+t
   unfold flux
   linarith only [hw, remove_mode a t b x y]
 
+/-- This form of the endpoint remainder is independent of the increment. -/
+public def potential (b a x : ℝ) := h a (x-b*cos a) - b * ((x+(x-b*cos a))*sin a)
+
+public theorem flux_factor (t b a x : ℝ) : flux t b a x = sin t * potential b a x := by
+  unfold flux potential
+  ring
+
+public theorem potential_zero (b a x : ℝ) (hz : sin a = 0) : potential b a x = 0 := by
+  simp [potential,h,hz]
+
+public theorem flux_equal (a t b : ℝ) :
+    sin t * (potential b (a+t) (b*cos (a+t)) - potential b a (b*cos a)) =
+      (b*cos (a+t)-b*cos a)^2 - (1-cos t)*((b*cos a)^2+(b*cos (a+t))^2) := by
+  have hm := remove_mode a t b (b*cos a) (b*cos (a+t))
+  simp only [potential,h,sub_self,zero_pow (by decide : (2:ℕ) ≠ 0),mul_zero,
+    zero_sub,add_zero]
+  linarith only [hm]
+
 end Band
 
 end
