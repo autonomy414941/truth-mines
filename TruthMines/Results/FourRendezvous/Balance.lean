@@ -2,8 +2,8 @@ module
 
 public import TruthMines.Results.FourRendezvous.Fibers
 public import TruthMines.Results.FourRendezvous.PairBounds
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
-public import TruthMines.Results.TripleRendezvous.Plateau
+public import TruthMines.Core.Automata.ReachablePairs.NoTripleBound
+public import TruthMines.Core.Automata.SubsetReset.HallPlateau
 
 /-!
 # Balancing the time of the first triple against the remaining time
@@ -20,9 +20,9 @@ In both cases `18(j+t) ≤ 4n²`, up to the stated errors.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 
-open TruthMines.Core.Automata.SubsetReset
+open TruthMines.Core.Automata.SubsetReset TruthMines.Core.Automata.SubsetReset.Hall
 
 namespace TruthMines.Results.FourRendezvous
 

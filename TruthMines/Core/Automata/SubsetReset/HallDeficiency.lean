@@ -26,7 +26,7 @@ open Finset
 
 open TruthMines.Core.Automata.SubsetReset
 
-namespace TruthMines.Results.TripleRendezvous
+namespace TruthMines.Core.Automata.SubsetReset.Hall
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α)
 
@@ -208,4 +208,4 @@ lemma tight_matching {s : ℕ} (f : Q → Q ⊕ Fin s) (hf : Function.Injective 
   intro x
   exact eq_sub_iff_add_eq.mp (heq x (mem_univ x))
 
-end TruthMines.Results.TripleRendezvous
+end TruthMines.Core.Automata.SubsetReset.Hall

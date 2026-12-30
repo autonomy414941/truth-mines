@@ -18,5 +18,15 @@ and SetRendezvous, not a new rendezvous bound.
   for any finite fiber cap, plus its positive fiber witness shared by SetRendezvous. The original sharp numerical sink
   estimates remain in their respective Results.
 
-Existing specialized prices, cell covers, and quantitative
-rendezvous proofs stay in their original packages.
+## Hall deficiency
+
+- [HallDeficiency](HallDeficiency.lean): the native rational feasible
+  mass constraints on the merge graph, Hall's finite matching theorem,
+  optimal feasible mass and common tight equations.
+- [HallPlateau](HallPlateau.lean): the dimension bound on a constant
+  deficiency interval and `high_corank_bound` for any starting length.
+  Both TripleRendezvous and FourRendezvous use this existing theorem
+  alongside the [low-corank estimate](../ReachablePairs/NoTripleBound.lean).
+
+Existing specialized prices, cell covers, and the final balancing of
+rendezvous estimates stay in their original packages.
