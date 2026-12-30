@@ -98,7 +98,7 @@ For the excluded class replace $g$ throughout the two prescriptions by $\kappa g
 
 ## 3. One fixed field for all layers
 
-Write $Q_1=30097$, $Q_2=38083$, $C_0=Q_1 Q_2$, $A=1+535 C_0$ and $B_0=1+C_0^{11}A$. Then $v_2(A)=v_3(B_0)=1$, $B_0$ is odd, and $A,B_0$ are units at 23. Write $\zeta=\zeta_{11}$. Choose $c\in\mathbb Z[\zeta]$ by these fixed Chinese remainder conditions at split rational primes.
+Write $Q_1=30097$, $Q_2=38083$, $C_0=Q_1Q_2\cdot127601\cdot1163119$, $A=1+33 C_0$ and $B_0=1+C_0^{11}A$. Then $v_2(A)=v_3(B_0)=1$, $B_0$ is odd, and $A,B_0$ are units at 23. Write $\zeta=\zeta_{11}$. Choose $c\in\mathbb Z[\zeta]$ by these fixed Chinese remainder conditions at split rational primes.
 
 * At $Q_i$ take primitive generators $g_1=10,g_2=3$ of the residue multiplicative groups. Put $r_i=g_i^{(Q_i-1)/11}$. Impose $c\equiv g_i$ at $\zeta\mapsto r_i$, and $c\equiv1$ at all the other primes over $Q_i$.
 * Use the identical rule at $127601$ and $1163119$ with primitive generators 6 and 3 respectively. These additional conditions give the same fixed tower in [Theorem 7](symmetric-powers.md).
@@ -123,7 +123,7 @@ $$
 
 ## 4. Explicit level two
 
-The prescribed radicals also work **at the two original primes** $Q_i$. At every place over either, the first two radicals split by Hensel lifting and $C\equiv1$ since $C_0\equiv0$. The last radical is unramified. Its arithmetic Frobenius is $z$ at $\zeta\mapsto r_i$ and trivial at $\zeta\mapsto r_i^{-1}$. Use these two places for $v_i,w_i$. The motive is unramified there too. At these rational primes the data modulo $11^3$ are
+The prescribed radicals split as required **at all four primes dividing $C_0$**. At every place over any of them, the first two radicals split by Hensel lifting and $C\equiv1$ since $C_0\equiv0$. The last radical is unramified. For $Q_i$ its arithmetic Frobenius is $z$ at $\zeta\mapsto r_i$ and trivial at $\zeta\mapsto r_i^{-1}$. Use these two places for $v_i,w_i$. The motive is unramified there too. At these rational primes the data modulo $11^3$ are
 
 | $Q$ | $Q\bmod1331$ | $\tau(Q)\bmod1331$ | roots of $Y^2-\tau(Q)Y+Q^{11}$ | $Q^{38}\bmod191$ | $r_i$ |
 |---|---|---|---|---|---|

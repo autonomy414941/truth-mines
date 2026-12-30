@@ -15,8 +15,9 @@ public import Mathlib.Tactic.Ring
 Finite integral determinant claims. The first uses coefficient arrays for
 the shift representation of an extraspecial group. The second tests the
 actual degree-18 polynomial at 7 in all representations of H × C_(3^N).
-The remaining claims concern the odd-prime span and a prime-order Sylow
-counterexample. The field and motive constructions are in the accompanying notes.
+Further claims give the odd-prime span, a prime-order Sylow counterexample,
+propagation, and exact orders for the unramified Euler quotients. The field
+and motive constructions are in the accompanying notes.
 -/
 
 @[expose] public section
@@ -270,6 +271,122 @@ def QuotientLift (a : ℤ_[3]) : Prop :=
 subgroups. Even the quotient of order three detects the missing class. -/
 def Claim.primeSylow : Prop :=
   ∀ a : ℤ_[3], (3 : ℤ_[3]) ∣ a + 1 → AbelianLifts a ∧ ¬ QuotientLift a
+
+/-! ### Simultaneous root tests, propagation and unramified Euler corrections -/
+
+/-- Cyclotomic integers for the independent scalar specialization. -/
+abbrev RootRing (p k : ℕ) [Fact p.Prime] :=
+  AdjoinRoot (cyclotomic (p ^ k) ℤ_[p])
+
+/-- Adjoin the central root separately, even when k is positive. -/
+abbrev RootBlock (p k : ℕ) [Fact p.Prime] :=
+  AdjoinRoot (cyclotomic p (RootRing p k))
+
+def scalarRoot (p k : ℕ) [Fact p.Prime] : RootBlock p k :=
+  AdjoinRoot.of (cyclotomic p (RootRing p k)) (AdjoinRoot.root (cyclotomic (p ^ k) ℤ_[p]))
+
+def formalRoot (p k : ℕ) [Fact p.Prime] : RootBlock p k :=
+  AdjoinRoot.root (cyclotomic p (RootRing p k))
+
+def cyclicGenerator (p j : ℕ) [Fact p.Prime] : Block p j :=
+  AdjoinRoot.of (cyclotomic p (Coeff p j)) (AddMonoidAlgebra.single 1 1)
+
+/-- Send the t-coordinate to a primitive root of order p^k. Used only at k ≤ j. -/
+def specialize {p j : ℕ} [Fact p.Prime] (k : ℕ) (u : Coeff p j) : RootBlock p k :=
+  let ι := (AdjoinRoot.of (cyclotomic p (RootRing p k))).comp
+    (AdjoinRoot.of (cyclotomic (p ^ k) ℤ_[p]))
+  u.coeff.sum fun i c => ι c * scalarRoot p k ^ i.val
+
+def specializedShift {p r j : ℕ} [Fact p.Prime] (k : ℕ) (f : Coefficients p r j) :
+    Matrix (Vec p r) (Vec p r) (RootBlock p k) :=
+  fun u v => ∑ b : Vec p r, ∑ c : ZMod p,
+    specialize k (f (u - v) b c) * formalRoot p k ^ (c - ∑ i, b i * v i).val
+
+/-- A single normalized integral element realizing all the specified
+coordinates up to level j after taking the p^a power. -/
+def FamilyLift (p r : ℕ) [Fact p.Prime] (s : ∀ k : ℕ, RootBlock p k) (j a : ℕ) : Prop :=
+  ∃ f : Coefficients p r j, Normalized f ∧
+    ∀ k : ℕ, k ≤ j → (specializedShift k f).det = s k ^ (p ^ a)
+
+/-- For arbitrary families with separate integral lifts, either all layers
+lift or the order grows by p at every layer from the first failure. -/
+def Claim.propagation : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ r : ℕ, 0 < r →
+    ∀ s : (∀ k : ℕ, RootBlock p k),
+    (∀ k, ∃ b : RootBlock p k,
+      s k = 1 + (p : RootBlock p k) ^ r * (formalRoot p k - 1) * b) →
+    (∀ j, FamilyLift p r s j 0) ∨
+      ∃ N : ℕ, 0 < N ∧ ∀ j a : ℕ, FamilyLift p r s j a ↔ j < N + a
+
+/-- Exact p-adic valuation by unit factorization. -/
+def ExactVal {p : ℕ} [Fact p.Prime] (a : ℕ) (x : ℤ_[p]) : Prop :=
+  ∃ u : ℤ_[p]ˣ, x = (p : ℤ_[p]) ^ a * u.val
+
+/-- Numerator and denominator of the paired eigenvalue quotient before
+the multiplicity p of the nonlinear Heisenberg representation. -/
+def linearPair {R : Type} [CommRing R] (α β z t : R) : R × R :=
+  ((1 - α * z * t) * (1 - β * t), (1 - α * t) * (1 - β * z * t))
+
+def centralPair {p : ℕ} [Fact p.Prime] (j : ℕ) (α β : ℤ_[p]) : Block p j × Block p j :=
+  let ι := (AdjoinRoot.of (cyclotomic p (Coeff p j))).comp
+    (algebraMap ℤ_[p] (Coeff p j))
+  linearPair (ι α) (ι β) (centralRoot p j) (cyclicGenerator p j)
+
+def scalarPair {p : ℕ} [Fact p.Prime] (j : ℕ) (α β : ℤ_[p]) :
+    RootBlock p j × RootBlock p j :=
+  let ι := (AdjoinRoot.of (cyclotomic p (RootRing p j))).comp
+    (AdjoinRoot.of (cyclotomic (p ^ j) ℤ_[p]))
+  linearPair (ι α) (ι β) (formalRoot p j) (scalarRoot p j)
+
+/-- Demand a non-zero-divisor on each side before clearing denominators. -/
+def RegularPair {R : Type} [CommRing R] (u : R × R) : Prop :=
+  Function.Injective (fun x => u.1 * x) ∧ Function.Injective (fun x => u.2 * x)
+
+def PairOrder (p j N : ℕ) [Fact p.Prime] (u : Block p j × Block p j) : Prop :=
+  RegularPair u ∧
+    (∀ a : ℕ, (∃ f : Coefficients p 1 j, Normalized f ∧
+      (shiftMatrix f).det * u.2 ^ (p ^ (a + 1)) = u.1 ^ (p ^ (a + 1))) ↔ j < N + a) ∧
+    (j = N → ∃ b : Block p j, (1 + (centralRoot p j - 1) * b) * u.2 ^ p = u.1 ^ p)
+
+def PairRootTest (p j : ℕ) [Fact p.Prime] (u : RootBlock p j × RootBlock p j) : Prop :=
+  RegularPair u ∧ ∃ b : RootBlock p j,
+    (1 + (p : RootBlock p j) * (formalRoot p j - 1) * b) * u.2 ^ p = u.1 ^ p
+
+/-- The local unramified eigenvalue calculation, for arbitrarily deep failure. -/
+def Claim.unramifiedOrder : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], 2 < p → ∀ N : ℕ, 2 ≤ N → ∀ α β : ℤ_[p],
+    ExactVal 1 (1 - α) → ExactVal 1 (1 - β) → ExactVal N (β - α) →
+    ∀ j : ℕ, PairOrder p j N (centralPair j α β) ∧ PairRootTest p j (scalarPair j α β)
+
+/-- Traces of powers from the integral Frobenius polynomial of the modular form. -/
+def powerTrace (q : ℕ) (τ : ℤ) : ℕ → ℤ
+  | 0 => 2
+  | 1 => τ
+  | k + 2 => τ * powerTrace q τ (k + 1) - (q : ℤ) ^ 11 * powerTrace q τ k
+
+/-- For odd d, group the eigenvalues with indices r and d-r.
+Clearing denominators introduces only a scalar that cancels in the quotient. -/
+def symPoly {R : Type} [CommRing R] (q : ℕ) (τ : ℤ) (d : ℕ) (n : ℤ) (X : R) : R :=
+  let A := (q : R) ^ n.toNat
+  let B := (q : R) ^ (-n).toNat * X
+  ∏ r ∈ Finset.range ((d + 1) / 2),
+    (A ^ 2 - (q : R) ^ (11 * r) * (powerTrace q τ (d - 2 * r) : R) * A * B +
+      (q : R) ^ (11 * d) * B ^ 2)
+
+/-- A pair of imprimitive inverse Euler products, in a common cyclic coordinate. -/
+def symPair {R : Type} [CommRing R] (d : ℕ) (n : ℤ) (e : ℕ) (z t : R) : R × R :=
+  let P₁ := symPoly (R := R) 127601 3537507424097822678729947602 d n
+  let P₂ := symPoly (R := R) 1163119 (-1808957821715535033766095605170480) d n
+  (P₁ (z * t) * P₂ (t ^ e), P₁ t * P₂ (z * t ^ e))
+
+/-- The same two primes and the same tower work for every integer twist
+of all five symmetric powers. The exponent e is fixed by Frobenius. -/
+def Claim.symmetricTower : Prop :=
+  letI : Fact (Nat.Prime 11) := ⟨by decide⟩
+  ∀ j : ℕ, ∃ e : ℕ, e < 11 ^ j ∧ Nat.ModEq (11 ^ (j + 1)) (127601 ^ e) 1163119 ∧
+    ∀ d : ℕ, d ∈ ({1, 3, 5, 7, 9} : Finset ℕ) → ∀ n : ℤ,
+      PairOrder 11 j 2 (symPair d n e (centralRoot 11 j) (cyclicGenerator 11 j)) ∧
+      PairRootTest 11 j (symPair d n e (formalRoot 11 j) (scalarRoot 11 j))
 
 end
 
