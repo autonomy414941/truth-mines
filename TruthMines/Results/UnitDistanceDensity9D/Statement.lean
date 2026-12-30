@@ -26,47 +26,47 @@ of `Ω₁₁`, the closed-form two-Bessel-root constant `besselDualOpt`, and the
 namespace TruthMines.Results.UnitDistanceDensity9D
 
 open MeasureTheory Filter Topology Set
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-- Nine-dimensional Euclidean space `ℝ⁹` equipped with the `L²` norm. -/
 abbrev Space9 : Type := Space 9
 
 /-- The closed centered cube `[-L / 2, L / 2]⁹` of side length `L` in `ℝ⁹`. -/
 abbrev centeredCube (L : ℝ) : Set Space9 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 9 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 9 L
 
 /-- A subset `A ⊆ ℝ⁹` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space9) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Normalized volume fraction of `A` inside the centered cube `[-L / 2, L / 2]⁹`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space9) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]⁹) / L⁹`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space9) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ⁹`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 9
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 9
 
 /-- The supreme centered-cube upper density `m₁(ℝ⁹)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ⁹`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 9
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 9
 
 /-- A proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ⁹`: every color
 fiber `c ⁻¹' {i}` is Lebesgue-measurable (`NullMeasurableSet · volume`) and no monochromatic pair
 lies at Euclidean distance `1`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space9 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
 
 /-- The measurable chromatic number `χ_m(ℝ⁹)` of nine-dimensional Euclidean space, defined as
 `sInf {k : ℕ | ∃ c : Space9 → Fin k, IsMeasurableUnitDistanceColoring k c}`. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 9
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 9
 
 noncomputable section
 
@@ -92,7 +92,7 @@ def omega11 (x : ℝ) : ℝ :=
   else 945 * ((105 - 45 * x ^ 2 + x ^ 4) * Real.sin x - (105 * x - 10 * x ^ 3) * Real.cos x) / x ^ 9
 
 abbrev PlanarHypermetricCut : Type :=
-  TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut
+  TruthMines.Core.Geometry.TorusSpectralDual.PlanarHypermetricCut
 
 def PlanarHypermetricCut.coeff (C : PlanarHypermetricCut) (i j : Fin C.arity) : ℝ :=
   if i = j then ((C.b i : ℝ) ^ 2 - (C.b i : ℝ)) / 2

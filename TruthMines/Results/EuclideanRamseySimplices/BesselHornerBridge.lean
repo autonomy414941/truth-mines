@@ -27,9 +27,9 @@ namespace TruthMines.Results.EuclideanRamseySimplices
 
 noncomputable section
 
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.SphericalBesselChecker
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Verification.SphericalBesselChecker
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-- Real-valued positive nested Horner polynomial `1 + (ζ / d₀) * (1 + (ζ / d₁) * ...)`. -/
 def posHornerReal (ζ : ℝ) : List Nat → ℝ

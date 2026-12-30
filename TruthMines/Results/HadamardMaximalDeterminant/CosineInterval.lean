@@ -22,7 +22,7 @@ set_option relaxedAutoImplicit false
 namespace TruthMines.Results.HadamardMaximalDeterminant
 
 open scoped BigOperators
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-! ### Balanced Binary-Tree Kernel Combinators -/
 

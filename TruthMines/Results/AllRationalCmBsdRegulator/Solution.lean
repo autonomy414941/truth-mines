@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.ShortFinitePlaceFormalDisk
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
@@ -40,6 +41,8 @@ rational CM `j`-invariants over arbitrary algebraic number fields `K`:
 noncomputable section
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 

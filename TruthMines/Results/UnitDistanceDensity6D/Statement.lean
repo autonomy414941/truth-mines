@@ -20,44 +20,44 @@ namespace TruthMines.UnitDistanceDensity6D
 open MeasureTheory
 
 /-- Six-dimensional Euclidean space `ℝ⁶` equipped with the `L²` norm. -/
-abbrev Space6 : Type := TruthMines.Core.EuclideanPeriodization.Space 6
+abbrev Space6 : Type := TruthMines.Core.Geometry.EuclideanPeriodization.Space 6
 
 /-- The closed centered cube `[-L / 2, L / 2]⁶` of side length `L` in `ℝ⁶`. -/
 abbrev centeredCube (L : ℝ) : Set Space6 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 6 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 6 L
 
 /-- A subset `A ⊆ ℝ⁶` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space6) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Normalized volume fraction of `A` inside the centered cube `[-L / 2, L / 2]⁶`. -/
 noncomputable abbrev cubeDensityAt (A : Set Space6) (L : ℝ) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.cubeDensityAt A L
+  TruthMines.Core.Geometry.EuclideanPeriodization.cubeDensityAt A L
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]⁶) / L⁶`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space6) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The set of centered-cube upper densities of all Lebesgue-measurable unit-distance-avoiding
 subsets of `ℝ⁶`. -/
 abbrev unitDistanceDensitySet : Set ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceDensitySet 6
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceDensitySet 6
 
 /-- The supreme centered-cube upper density `m₁(ℝ⁶)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ⁶`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 6
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 6
 
 /-- A proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ⁶`: every color
 fiber `c ⁻¹' {i}` is Lebesgue-measurable (`NullMeasurableSet · volume`) and no monochromatic pair
 lies at Euclidean distance `1`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space6 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
 
 /-- The measurable chromatic number `χ_m(ℝ⁶)` of six-dimensional Euclidean space, defined as
 `sInf {k : ℕ | ∃ c : Space6 → Fin k, IsMeasurableUnitDistanceColoring k c}`. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 6
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 6
 
 /-- **Unconditional `911 / 50000 = 0.01822` Upper Bound on `m₁(ℝ⁶)`**:
 The supremum `unitDistanceSupremeDensity` of centered-cube upper densities over all

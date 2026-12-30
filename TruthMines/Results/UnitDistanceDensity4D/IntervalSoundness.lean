@@ -28,33 +28,33 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
-open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+open TruthMines.Core.Verification.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
 
 noncomputable section
 
 /-! ## Section 1: Fixed-Point Trigonometric Horner Soundness (`evalSinCosNat4`) -/
 
-private def toSinCosVal4 (sc : TruthMines.KernelFixedPoint.SinCosVal) : SinCosVal4 :=
+private def toSinCosVal4 (sc : TruthMines.Core.Verification.KernelFixedPoint.SinCosVal) : SinCosVal4 :=
   ⟨sc.ok, ⟨sc.sinNeg, sc.sinMag⟩, ⟨sc.cosNeg, sc.cosMag⟩⟩
 
 private theorem evalSinCosNat4_eq_toSinCosVal4 (rHi tNum : Nat) :
     evalSinCosNat4 rHi tNum =
-      toSinCosVal4 (TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum) := rfl
+      toSinCosVal4 (TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum) := rfl
 
-private theorem toSinCosVal4_ok (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+private theorem toSinCosVal4_ok (sc : TruthMines.Core.Verification.KernelFixedPoint.SinCosVal) :
     (toSinCosVal4 sc).ok = sc.ok := rfl
 
-private theorem toSinCosVal4_sinMag (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+private theorem toSinCosVal4_sinMag (sc : TruthMines.Core.Verification.KernelFixedPoint.SinCosVal) :
     (toSinCosVal4 sc).sinVal.mag = sc.sinMag := rfl
 
-private theorem toSinCosVal4_cosMag (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+private theorem toSinCosVal4_cosMag (sc : TruthMines.Core.Verification.KernelFixedPoint.SinCosVal) :
     (toSinCosVal4 sc).cosVal.mag = sc.cosMag := rfl
 
-private theorem toSinCosVal4_sinVal (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+private theorem toSinCosVal4_sinVal (sc : TruthMines.Core.Verification.KernelFixedPoint.SinCosVal) :
     (toSinCosVal4 sc).sinVal = sSigned (!sc.sinNeg) sc.sinMag := by
   unfold toSinCosVal4 sSigned; rw [Bool.not_not]
 
-private theorem toSinCosVal4_cosVal (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+private theorem toSinCosVal4_cosVal (sc : TruthMines.Core.Verification.KernelFixedPoint.SinCosVal) :
     (toSinCosVal4 sc).cosVal = sSigned (!sc.cosNeg) sc.cosMag := by
   unfold toSinCosVal4 sSigned; rw [Bool.not_not]
 
@@ -71,9 +71,9 @@ theorem evalSinCosNat4_sound {rHi tNum : Nat} {r : ℝ}
   dsimp only
   have ht' : tNum ≤ 26213 * T_GRID := ht.trans (by unfold T_TAIL_NUM T_GRID; omega)
   have hgrid1 : 1 ≤ T_GRID := by unfold T_GRID; omega
-  have hok' : (TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum).ok = true := by
+  have hok' : (TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum).ok = true := by
     rwa [evalSinCosNat4_eq_toSinCosVal4, toSinCosVal4_ok] at hok
-  rcases TruthMines.KernelFixedPoint.evalSinCosNat_sound hgrid1 hr_lo hr_hi ht' hok' with
+  rcases TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat_sound hgrid1 hr_lo hr_hi ht' hok' with
     ⟨h1, h2, h3, h4⟩
   have hgrid256 : (T_GRID : ℝ) = 256 := by unfold T_GRID; norm_num
   rw [hgrid256] at h3 h4

@@ -29,12 +29,12 @@ set_option autoImplicit false
 namespace TruthMines.Results.UnitDistanceDensity8D
 
 
-export TruthMines.Core.BesselFixedPoint (
+export TruthMines.Core.Verification.BesselFixedPoint (
   B_SER SER_TO_LO HANKEL_AMP_HI evalPosHorner evalSeriesUW
   j0EvenDens j0OddDens om4EvenDens om4OddDens om6EvenDens om6OddDens om8EvenDens om8OddDens
 )
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sSigned sNeg sAdd sMul sMulNat sTdivNat sEq sGeNat
@@ -42,7 +42,7 @@ export TruthMines.KernelFixedPoint (
   SinCosVal evalFromU evalFromQ
 )
 
-export TruthMines.Core.SphericalBesselChecker (
+export TruthMines.Core.Verification.SphericalBesselChecker (
   RawPlanarCut RationalRadius checkRationalRadius checkAllRadii countUnitRadii
   checkCutPairDist checkCutRowGeom checkCutMatGeom checkSinglePlanarCut checkAllPlanarCuts
   twoCoeffSInt cutRowSum cutMatSum allCutsSumAt checkRadiiAggregation sumAlpha
@@ -50,7 +50,7 @@ export TruthMines.Core.SphericalBesselChecker (
 
 /-- Specialize `evalSinCosNat` to the 8D dyadic grid `T_GRID = 1024`. -/
 def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
-  TruthMines.KernelFixedPoint.evalSinCosNat 1024 rHi t0Num
+  TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat 1024 rHi t0Num
 
 /-- Common denominator `10^12` for rational dual multipliers `(B, c8, c6, c4, w_C)`. -/
 def W_DEN : Nat := 1000000000000

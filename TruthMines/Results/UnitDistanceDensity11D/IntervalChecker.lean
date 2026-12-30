@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity11D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sSigned sNeg sAdd sMul sMulNat sTdivNat sEq sGeNat
@@ -40,7 +40,7 @@ export TruthMines.KernelFixedPoint (
   SinCosVal evalFromU evalFromQ
 )
 
-export TruthMines.Core.SphericalBesselChecker (
+export TruthMines.Core.Verification.SphericalBesselChecker (
   RawPlanarCut RationalRadius checkRationalRadius checkAllRadii countUnitRadii
   checkCutPairDist checkCutRowGeom checkCutMatGeom checkSinglePlanarCut checkAllPlanarCuts
   twoCoeffSInt cutRowSum cutMatSum allCutsSumAt checkRadiiAggregation sumAlpha
@@ -170,7 +170,7 @@ def checkGlobalCert11D (cert : GlobalCert11D) : Bool :=
 /-! ### Fixed-Point Trigonometric, Spherical-Bessel, and Midpoint Interval Verifier -/
 
 @[inline] def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
-  TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi t0Num
+  TruthMines.Core.Verification.KernelFixedPoint.evalSinCosNat T_GRID rHi t0Num
 
 /-- Degree-10 `Nat` Horner evaluation of `(B_LO * omega5 y, B_LO * omega7 y)` for `0 ≤ y < 2`
 using `u = ⌊B_LO * y²⌋ ≤ 4 * B_LO`. -/

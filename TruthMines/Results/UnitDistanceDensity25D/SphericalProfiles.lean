@@ -27,10 +27,10 @@ namespace TruthMines.UnitDistanceDensity25D
 
 noncomputable section
 
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselIntervalSoundness
-open TruthMines.Core.SphericalBesselChecker (omEvenDensFrom omOddDensFrom)
-open TruthMines.Core.SphericalBesselHorner
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.BesselIntervalSoundness
+open TruthMines.Core.Verification.SphericalBesselChecker (omEvenDensFrom omOddDensFrom)
+open TruthMines.Core.Verification.SphericalBesselHorner
 open TruthMines.UnitDistanceDensity23D
   (sphericalOmega_21_eq sphericalOmega_23_eq)
 

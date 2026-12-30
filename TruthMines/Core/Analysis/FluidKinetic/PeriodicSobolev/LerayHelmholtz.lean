@@ -46,7 +46,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory
 
 /-- Vector-valued periodic Sobolev Hilbert space `H^s(𝕋^d)^d` with `ℓ²` component norm

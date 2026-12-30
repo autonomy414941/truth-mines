@@ -23,10 +23,10 @@ namespace TruthMines.Results.UnitDistanceDensity7D
 noncomputable section
 
 open MeasureTheory Set
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalOmega sphericalOmega_zero abs_sphericalOmega_le_one hasDerivAt_sphericalOmega_scale
     wallisIntegral wallisIntegral_one wallisIntegral_succ_succ)
-open TruthMines.Core.SphericalBesselProfiles
+open TruthMines.Core.Geometry.SphericalBesselProfiles
 
 /-- Five-dimensional spherical Fourier profile `Ω₅(x) = 3 (sin x - x cos x) / x³` (`Ω₅(0) = 1`). -/
 def omega5 (x : ℝ) : ℝ :=
@@ -85,7 +85,7 @@ theorem abs_omega7_le_one (x : ℝ) : |omega7 x| ≤ 1 := by
   rw [omega7_eq_sphericalOmega]; exact abs_sphericalOmega_le_one 7 x
 
 theorem abs_sinc_le_inv {x : ℝ} (hx : 0 < x) : |Real.sinc x| ≤ 1 / x :=
-  TruthMines.Core.SphericalBesselProfiles.abs_sinc_le_inv hx
+  TruthMines.Core.Geometry.SphericalBesselProfiles.abs_sinc_le_inv hx
 
 theorem abs_omega5_le_tail {x : ℝ} (hx : 0 < x) :
     |omega5 x| ≤ 3 * (x + 1) / x ^ 3 := by
@@ -99,7 +99,7 @@ theorem abs_omega7_le_tail {x : ℝ} (hx : 0 < x) :
 
 theorem hasDerivAt_sinc_ne_zero {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt Real.sinc ((Real.cos x - Real.sinc x) / x) x :=
-  TruthMines.Core.SphericalBesselProfiles.hasDerivAt_sinc_ne_zero hx
+  TruthMines.Core.Geometry.SphericalBesselProfiles.hasDerivAt_sinc_ne_zero hx
 
 theorem hasDerivAt_omega5_ne_zero {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt omega5 (3 * (Real.sinc x - omega5 x) / x) x := by
@@ -114,7 +114,7 @@ theorem hasDerivAt_omega7_ne_zero {x : ℝ} (hx : x ≠ 0) :
 theorem hasDerivAt_sinc_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => Real.sinc (s * t))
       ((Real.cos (ρ * t) - Real.sinc (ρ * t)) / ρ) ρ :=
-  TruthMines.Core.SphericalBesselProfiles.hasDerivAt_sinc_scale t hρ
+  TruthMines.Core.Geometry.SphericalBesselProfiles.hasDerivAt_sinc_scale t hρ
 
 theorem hasDerivAt_omega5_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     HasDerivAt (fun s : ℝ => omega5 (s * t))
@@ -137,7 +137,7 @@ theorem hasDerivAt_omega7_scale (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
 theorem abs_sinc_taylor1_sub_le {y₀ : ℝ} (hy₀ : y₀ ≠ 0) (y : ℝ) :
     |Real.sinc y - Real.sinc y₀ - ((Real.cos y₀ - Real.sinc y₀) / y₀) * (y - y₀)| ≤
       (y - y₀) ^ 2 / 6 :=
-  TruthMines.Core.SphericalBesselProfiles.abs_sinc_taylor1_sub_le hy₀ y
+  TruthMines.Core.Geometry.SphericalBesselProfiles.abs_sinc_taylor1_sub_le hy₀ y
 
 theorem abs_omega5_taylor1_sub_le {y₀ : ℝ} (hy₀ : y₀ ≠ 0) (y : ℝ) :
     |omega5 y - omega5 y₀ - (3 * (Real.sinc y₀ - omega5 y₀) / y₀) * (y - y₀)| ≤

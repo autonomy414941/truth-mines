@@ -33,8 +33,8 @@ namespace TruthMines.Results.UnitDistanceDensity8D
 noncomputable section
 
 open MeasureTheory Set Filter Topology
-open TruthMines.Core.BesselKernels
-open TruthMines.Core.BesselEnvelopes
+open TruthMines.Core.Analysis.BesselKernels
+open TruthMines.Core.Analysis.BesselEnvelopes
 
 /-! ## Section 1: Definitions of `omega6`, `omega8`, and Their Derivatives -/
 
@@ -1153,7 +1153,7 @@ theorem abs_taylor1_of_deriv2_le {f f' f'' : ℝ → ℝ} {y_lo y₀ y M : ℝ}
     (hdf' : ∀ z : ℝ, y_lo ≤ z → HasDerivAt f' (f'' z) z)
     (hbnd : ∀ z : ℝ, y_lo ≤ z → |f'' z| ≤ M) :
     |f y - (f y₀ + f' y₀ * (y - y₀))| ≤ (M / 2) * (y - y₀) ^ 2 := by
-  have h := TruthMines.Core.SphericalBesselProfiles.abs_taylor1_of_deriv2_le
+  have h := TruthMines.Core.Geometry.SphericalBesselProfiles.abs_taylor1_of_deriv2_le
     hy₀ hy hdf hdf' hbnd
   rwa [sub_add_eq_sub_sub]
 

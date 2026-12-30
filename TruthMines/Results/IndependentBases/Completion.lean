@@ -31,21 +31,6 @@ theorem slow_mul (hx : x ∈ slower v (r - rate v y)) (hy : Moderate y) :
   rw [map_mul] at h
   exact lt_sub_iff_add_lt.mp (hx.2 (left_ne_zero_of_mul h))
 
-theorem moderate_sub (hx : Moderate x) (hy : Moderate y) : Moderate (x - y) := by
-  rw [sub_eq_add_neg]
-  exact hx.add (TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.neg hy)
-
-theorem moderate_inv (hx : Moderate x) : Moderate x⁻¹ :=
-  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.inv hx
-
-theorem moderate_sum {a : A → ℕ → K} (ha : ∀ i, Moderate (a i)) :
-    Moderate (∑ i, a i) := by
-  suffices ∀ s : Finset A, Moderate (∑ i ∈ s, a i) from this _
-  intro s
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact Moderate.const 0
-  | insert i s hi ih => rw [Finset.sum_insert hi]; exact (ha i).add ih
-
 def negligible (v : Place K) (u : ℕ → ℕ → K) :=
   ∀ r : ℝ, ∀ᶠ j in atTop, u j ∈ slower v r
 
@@ -72,7 +57,7 @@ theorem coherent.congr (h : coherent v u) (hm : ∀ j, Moderate (t j))
   intro r
   filter_upwards [h r] with j hj
   filter_upwards [hj] with k hk
-  exact slow_congr hk (moderate_sub (hm j) (hm k))
+  exact slow_congr hk (Moderate.sub (hm j) (hm k))
     (by rw [map_sub,map_sub,he,he])
 
 theorem negligible.congr (h : negligible v u) (hm : ∀ j, Moderate (t j))
@@ -82,7 +67,7 @@ theorem negligible.congr (h : negligible v u) (hm : ∀ j, Moderate (t j))
 theorem from_product (hm : ∀ j, Moderate (u j)) (hx : Moderate x) (hn : atScale x ≠ 0)
     (he : ∀ j, atScale (u j * x) = atScale (t j))
     (h : negligible v t) : negligible v u := by
-  refine (h.mul (moderate_inv hx)).congr hm (fun j => ?_)
+  refine (h.mul (Moderate.inv hx)).congr hm (fun j => ?_)
   rw [map_mul, ← he j, ← map_mul]
   apply atScale_eq.mpr
   filter_upwards [ne_along hn] with n hn'
@@ -92,9 +77,9 @@ theorem stabilizes.from_product (hm : ∀ j, Moderate (u j)) (hx : Moderate x)
     (hn : atScale x ≠ 0) (he : ∀ j, atScale (u j * x) = atScale (t j))
     (h : stabilizes v t) : stabilizes v u := by
   obtain ⟨y,hy,h⟩ := h
-  refine ⟨y * x⁻¹,hy.mul (moderate_inv hx), IndependentBases.from_product
+  refine ⟨y * x⁻¹,hy.mul (Moderate.inv hx), IndependentBases.from_product
     (fun j => ?_) hx hn ?_ h⟩
-  · exact moderate_sub (hm j) (hy.mul (moderate_inv hx))
+  · exact Moderate.sub (hm j) (hy.mul (Moderate.inv hx))
   · intro j
     rw [sub_mul, map_sub, he j, map_sub]
     congr 1
@@ -106,7 +91,7 @@ theorem stabilizes.sum {a : A → ℕ → K} (ha : ∀ i, Moderate (a i))
     {c : ℕ → A → ℕ → K} (hc : ∀ i, stabilizes v (fun j => c j i)) :
     stabilizes v (fun j => ∑ i, a i * c j i) := by
   choose z hz he using hc
-  refine ⟨_, moderate_sum (fun i => (ha i).mul (hz i)), fun r => ?_⟩
+  refine ⟨_, Moderate.sum (fun i => (ha i).mul (hz i)), fun r => ?_⟩
   filter_upwards [eventually_all.mpr (fun i => (he i).mul (ha i) r)] with j hj
   rw [← Finset.sum_sub_distrib]
   refine Submodule.sum_mem _ (fun i _ => ?_)

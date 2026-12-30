@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity22D
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 open TruthMines.UnitDistanceDensity24D
 
 def cert22DGlobal : GlobalCert22D where

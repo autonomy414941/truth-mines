@@ -24,7 +24,7 @@ and `TruthMines.RadoLatticeCovering`.
 
 set_option autoImplicit false
 
-namespace TruthMines.QuaternionRotation
+namespace TruthMines.Core.Geometry.QuaternionRotation
 
 open MeasureTheory Set
 
@@ -885,4 +885,4 @@ theorem volume_b4_cap_eq (a w : EuclideanSpace ℝ (Fin 3)) (ha : ‖a‖ = 1) (
     ring
   rw [hratio]
 
-end TruthMines.QuaternionRotation
+end TruthMines.Core.Geometry.QuaternionRotation

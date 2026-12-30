@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.EuclideanRamseySimplices
 
-open MeasureTheory TruthMines.Core.EuclideanPeriodization
+open MeasureTheory TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-- A configuration `f : Fin k → ℝ^d` is a unit regular `k`-simplex if every pair of distinct
 vertices lies at Euclidean distance `1`. -/

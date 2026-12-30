@@ -26,35 +26,35 @@ set_option autoImplicit false
 namespace TruthMines.Results.UnitDistanceDensity13D
 
 open MeasureTheory Set
-open TruthMines.Core.EuclideanPeriodization
+open TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-- Thirteen-dimensional Euclidean space `ℝ¹³` equipped with the `L²` norm. -/
 abbrev Space13 : Type := Space 13
 
 /-- The closed centered cube `[-L / 2, L / 2]¹³` of side length `L` in `ℝ¹³`. -/
 abbrev centeredCube (L : ℝ) : Set Space13 :=
-  TruthMines.Core.EuclideanPeriodization.centeredCube 13 L
+  TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 13 L
 
 /-- A subset `A ⊆ ℝ¹³` avoids unit distances if no two points of `A` lie at Euclidean distance `1`. -/
 abbrev IsUnitDistanceAvoiding (A : Set Space13) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsUnitDistanceAvoiding A
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsUnitDistanceAvoiding A
 
 /-- Centered-cube upper density `d̄(A) = limsup_{L → ∞} vol(A ∩ [-L/2, L/2]¹³) / L¹³`. -/
 noncomputable abbrev upperCubeDensity (A : Set Space13) : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.upperCubeDensity A
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity A
 
 /-- The supreme centered-cube upper density `m₁(ℝ¹³)` over all Lebesgue-measurable
 unit-distance-avoiding sets `A ⊆ ℝ¹³`. -/
 noncomputable abbrev unitDistanceSupremeDensity : ℝ :=
-  TruthMines.Core.EuclideanPeriodization.unitDistanceSupremeDensity 13
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity 13
 
 /-- A proper Lebesgue-measurable `k`-coloring of the unit-distance graph of `ℝ¹³`. -/
 abbrev IsMeasurableUnitDistanceColoring (k : ℕ) (c : Space13 → Fin k) : Prop :=
-  TruthMines.Core.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
+  TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring k c
 
 /-- The measurable chromatic number `χ_m(ℝ¹³)` of thirteen-dimensional Euclidean space. -/
 noncomputable abbrev measurableChromaticNumber : ℕ :=
-  TruthMines.Core.EuclideanPeriodization.measurableChromaticNumber 13
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 13
 
 noncomputable section
 
@@ -91,7 +91,7 @@ def omega15 (x : ℝ) : ℝ :=
 
 /-- An integer hypermetric cut supported on a finite planar configuration. -/
 abbrev PlanarHypermetricCut : Type :=
-  TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut
+  TruthMines.Core.Geometry.TorusSpectralDual.PlanarHypermetricCut
 
 /-- Pairwise quadratic matrix entry `Q_{i, j}` of the hypermetric cut `(1/2) * S * (S - 1)`. -/
 def PlanarHypermetricCut.coeff (C : PlanarHypermetricCut) (i j : Fin C.arity) : ℝ :=

@@ -430,7 +430,7 @@ theorem kdotPartsFast_spec (ga gb : ℕ)
     let parts := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl ga gb
     (parts.1 : ℤ) - (parts.2 : ℤ) = M2 ga gb := by
   unfold kdotPartsFast kdotPartsCanon
-  simp only [TruthMines.PureKernelStream.forceNatK_eq]
+  simp only [TruthMines.Core.Verification.PureKernelStream.forceNatK_eq]
   by_cases ha0 : ga = 0
   · subst ha0; simp [M2_zero_left]
   · by_cases hb0 : gb = 0
@@ -1492,7 +1492,7 @@ private lemma checkTightLeaf_extract
       ((parts.1 : ℤ) - (parts.2 : ℤ))) ≤ (TARGET_NUM : ℤ) := by
   unfold checkTightLeaf at hchk
   dsimp only at hchk
-  simp only [TruthMines.PureKernelStream.forceNatK_eq, nat_add_eq, nat_mul_eq, nat_div_eq,
+  simp only [TruthMines.Core.Verification.PureKernelStream.forceNatK_eq, nat_add_eq, nat_mul_eq, nat_div_eq,
     nat_mod_eq, Nat.ble_eq] at hchk
   have hleZ := Int.ofNat_le.mpr hchk
   have hf0 : ∀ f : Fin 8, getQ3Faces facesT (c f) % 512 =
@@ -1581,7 +1581,7 @@ theorem checkTightLeaf_sound {m4 : ℕ}
   exact hchkZ
 
 private lemma step_pair (d : Bool) (n : ℕ) (f : ℕ → Bool) {m : ℕ} (h : n = m) :
-    TruthMines.PureKernelStream.forceNatK d n f = f m := by
+    TruthMines.Core.Verification.PureKernelStream.forceNatK d n f = f m := by
   subst h; rfl
 
 private lemma step_if_false {c : Bool} {e : Bool} (hc : c = false) :

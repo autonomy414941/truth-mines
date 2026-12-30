@@ -41,13 +41,13 @@ of `sphericalOmega d` (`d ≥ 2`) and explicit odd-dimensional trigonometric pro
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.SphericalBesselProfiles
+namespace TruthMines.Core.Geometry.SphericalBesselProfiles
 
 noncomputable section
 
 open MeasureTheory Set Filter Topology
-open TruthMines.Core.EuclideanPeriodization
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.EuclideanPeriodization
+open TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-! ## Section 1: Bochner Positive Semidefiniteness -/
 
@@ -867,4 +867,4 @@ theorem abs_sphericalOmega_11_le_tail {x : ℝ} (hx : 0 < x) :
 
 end
 
-end TruthMines.Core.SphericalBesselProfiles
+end TruthMines.Core.Geometry.SphericalBesselProfiles

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.PadicDynamics.Lattice
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
 import TruthMines.Core.NumberTheory.Arith.AlgHeight.Int
 
 /-!

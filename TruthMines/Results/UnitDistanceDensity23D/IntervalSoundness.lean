@@ -33,10 +33,10 @@ namespace TruthMines.UnitDistanceDensity23D
 noncomputable section
 
 open MeasureTheory
-open TruthMines.KernelFixedPoint
-open TruthMines.Core.TorusSpectralDual
-open TruthMines.Core.SphericalRotationalAverage
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.KernelFixedPoint
+open TruthMines.Core.Geometry.TorusSpectralDual
+open TruthMines.Core.Geometry.SphericalRotationalAverage
+open TruthMines.Core.Verification.BesselIntervalSoundness
 
 private theorem abs_sum11_le (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 : ℝ) :
     |x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11| ≤

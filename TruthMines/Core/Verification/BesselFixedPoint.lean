@@ -8,9 +8,9 @@ public import TruthMines.Core.Verification.KernelFixedPoint
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.BesselFixedPoint
+namespace TruthMines.Core.Verification.BesselFixedPoint
 
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 /-- High-precision internal scale `2^60` for positive even/odd Bessel series evaluation on `[0, 16)`. -/
 def B_SER : Nat := 1152921504606846976
@@ -45,6 +45,6 @@ def evalSeriesUW (nuPlus1 : Nat) (evenDens oddDens : List Nat) (u w : Nat) : SIn
   if Nat.ble od ev then sOfNat (Nat.div (Nat.sub ev od) SER_TO_LO)
   else ⟨true, Nat.div (Nat.sub od ev) SER_TO_LO⟩
 
-end TruthMines.Core.BesselFixedPoint
+end TruthMines.Core.Verification.BesselFixedPoint
 
 end

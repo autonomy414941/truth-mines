@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
-public import TruthMines.Results.DigitIndependence.Rational
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 /-!
 # Rescaling an exceptionally small positive error

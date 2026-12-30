@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity6D
 
-export TruthMines.KernelFixedPoint (
+export TruthMines.Core.Verification.KernelFixedPoint (
   B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
   SInt cdivNat minNat
   sZero sOfNat sSigned sNeg sAdd sMul sMulNat sTdivNat sEq sGeNat
@@ -53,12 +53,12 @@ def T_GRID : Nat := 1024
 def T_TAIL_MAX : Nat := 2048
 def T_TAIL_MAX_NUM : Nat := 2097152
 
-export TruthMines.Core.BesselFixedPoint (
+export TruthMines.Core.Verification.BesselFixedPoint (
   B_SER SER_TO_LO HANKEL_AMP_HI evalPosHorner evalSeriesUW
   j0EvenDens j0OddDens om4EvenDens om4OddDens om6EvenDens om6OddDens
 )
 
-export TruthMines.Core.SphericalBesselChecker (
+export TruthMines.Core.Verification.SphericalBesselChecker (
   RawPlanarCut RationalRadius checkRationalRadius checkAllRadii countUnitRadii
   checkCutPairDist checkCutRowGeom checkCutMatGeom checkSinglePlanarCut checkAllPlanarCuts
   twoCoeffSInt cutRowSum cutMatSum allCutsSumAt checkRadiiAggregation sumAlpha

@@ -19,46 +19,46 @@ open TruthMines.UnitDistanceDensity14D (omega14 abs_omega14_sub_series_le)
 open TruthMines.UnitDistanceDensity16D (omega16 abs_omega16_sub_series_le)
 open TruthMines.UnitDistanceDensity18D (omega18 abs_omega18_sub_series_le)
 open TruthMines.UnitDistanceDensity20D (omega20 abs_omega20_sub_series_le)
-open TruthMines.Core.BesselIntervalSoundness
+open TruthMines.Core.Verification.BesselIntervalSoundness
   (realPosHorner allGeOne allGeOne_sound realPosHorner_nonneg realPosHorner_mono evenDenList
    oddDenList besselTerm posHorner_pair_eq_series factNat factNat_eq)
 
 open TruthMines.UnitDistanceDensity4D
-open TruthMines.KernelFixedPoint
+open TruthMines.Core.Verification.KernelFixedPoint
 
 noncomputable section
 
 /-- Upper bound on `B_SER * realPosHorner ζ ds - evalPosHorner w ds` for `0 ≤ ζ ≤ 160000`
-and `0 ≤ B_SER * ζ - w ≤ 810`, specialized from `TruthMines.Core.SphericalBesselHorner.errPosHorner`. -/
+and `0 ≤ B_SER * ζ - w ≤ 810`, specialized from `TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner`. -/
 abbrev errPosHorner : List Nat → ℝ :=
-  TruthMines.Core.SphericalBesselHorner.errPosHorner 160000 810
+  TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner 160000 810
 
 /-- Fast pure-`Nat` ceiling envelope on `realPosHorner 160000 ds`, specialized from `Core`. -/
 abbrev rphUbNat : List Nat → Nat :=
-  TruthMines.Core.SphericalBesselChecker.rphUbNat 160000
+  TruthMines.Core.Verification.SphericalBesselChecker.rphUbNat 160000
 
 /-- Fast pure-`Nat` ceiling envelope on `errPosHorner ds`, specialized from `Core`. -/
 abbrev errUbNat : List Nat → Nat :=
-  TruthMines.Core.SphericalBesselChecker.errUbNat 160000 810
+  TruthMines.Core.Verification.SphericalBesselChecker.errUbNat 160000 810
 
 theorem errPosHorner_nonneg (ds : List Nat) : 0 ≤ errPosHorner ds :=
-  TruthMines.Core.SphericalBesselHorner.errPosHorner_nonneg (by norm_num) (by norm_num) ds
+  TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner_nonneg (by norm_num) (by norm_num) ds
 
 private theorem realPosHorner_le_rphUbNat (ds : List Nat) (hds : ∀ d ∈ ds, 1 ≤ d) :
     realPosHorner 160000 ds ≤ (rphUbNat ds : ℝ) := by
-  simpa using TruthMines.Core.SphericalBesselHorner.realPosHorner_le_rphUbNat 160000 ds hds
+  simpa using TruthMines.Core.Verification.SphericalBesselHorner.realPosHorner_le_rphUbNat 160000 ds hds
 
 private theorem errPosHorner_le_errUbNat (ds : List Nat) (hds : ∀ d ∈ ds, 1 ≤ d) :
     errPosHorner ds ≤ (errUbNat ds : ℝ) := by
   simpa [errPosHorner] using
-    TruthMines.Core.SphericalBesselHorner.errPosHorner_le_errUbNat 160000 810 ds hds
+    TruthMines.Core.Verification.SphericalBesselHorner.errPosHorner_le_errUbNat 160000 810 ds hds
 
 theorem evalPosHorner_sound {w : Nat} {ζ : ℝ} (hζ0 : 0 ≤ ζ) (hζ : ζ ≤ 160000)
     (hw_hi : (w : ℝ) ≤ (B_SER : ℝ) * ζ) (hw_lo : (B_SER : ℝ) * ζ - (w : ℝ) ≤ 810)
     (ds : List Nat) (hds : ∀ d ∈ ds, 1 ≤ d) :
     (evalPosHorner w ds : ℝ) ≤ (B_SER : ℝ) * realPosHorner ζ ds ∧
     (B_SER : ℝ) * realPosHorner ζ ds - (evalPosHorner w ds : ℝ) ≤ errPosHorner ds := by
-  exact TruthMines.Core.SphericalBesselHorner.evalPosHorner_sound
+  exact TruthMines.Core.Verification.SphericalBesselHorner.evalPosHorner_sound
     hζ0 hζ (by norm_num : (0 : ℝ) ≤ 810) hw_hi hw_lo ds hds
 
 theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
@@ -74,7 +74,7 @@ theorem evalSeriesUW_sound {nuPlus1 u w : Nat} (hnu : 1 ≤ nuPlus1)
             (realPosHorner 160000 oddDens + 400 * errPosHorner oddDens) / (nuPlus1 : ℝ)) /
           (SER_TO_EVAL : ℝ) := by
   have hz2 : z ^ 2 ≤ 160000 := by nlinarith
-  exact TruthMines.Core.SphericalBesselHorner.evalSeriesUW_sound
+  exact TruthMines.Core.Verification.SphericalBesselHorner.evalSeriesUW_sound
     hnu hz0 hz hz2 (by norm_num : (0 : ℝ) ≤ 810) hu_hi hu_lo hw_hi hw_lo
     evenDens oddDens heven hodd
 

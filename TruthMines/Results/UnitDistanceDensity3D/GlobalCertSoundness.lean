@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.UnitDistanceDensity3D
 
-open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+open TruthMines.Core.Verification.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
 
 @[simp] theorem factNat_eq (k : Nat) : factNat k = k.factorial := by
   induction k with
@@ -580,7 +580,7 @@ theorem norm_sq_natTripleToSpace3_sub {divisor : Nat} (hdiv : 1 ≤ divisor)
       (sqDistNatPt a b : ℝ) / (divisor : ℝ) := by
   have hdivR : (0 : ℝ) < (divisor : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero (by omega))
   have hsq_div : (Real.sqrt (divisor : ℝ)) ^ 2 = (divisor : ℝ) := Real.sq_sqrt hdivR.le
-  rw [← real_inner_self_eq_norm_sq, TruthMines.QuaternionRotation.inner_eq_three]
+  rw [← real_inner_self_eq_norm_sq, TruthMines.Core.Geometry.QuaternionRotation.inner_eq_three]
   have hc0 : (natTripleToSpace3 divisor b - natTripleToSpace3 divisor a) 0 =
       (b.1 : ℝ) / Real.sqrt (divisor : ℝ) - (a.1 : ℝ) / Real.sqrt (divisor : ℝ) := rfl
   have hc1 : (natTripleToSpace3 divisor b - natTripleToSpace3 divisor a) 1 =

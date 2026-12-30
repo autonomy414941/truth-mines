@@ -20,7 +20,7 @@ namespace TruthMines.UnitDistanceDensity24D
 noncomputable section
 
 open MeasureTheory Set Topology TruthMines.Core
-open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.Geometry.SphericalRotationalAverage
   (sphericalCapTheta sphericalCapFrac integral_sin_pow_add_two wallisIntegral)
 
 abbrev Space23 : Type := EuclideanSpace ℝ (Fin 23)
@@ -36,13 +36,13 @@ def basisSecond : Space24 := EuclideanSpace.single 1 (1 : ℝ)
 @[simp] theorem e1_one : basisSecond 1 = 1 := by simp [basisSecond]
 
 theorem norm_basisFirst : ‖basisFirst‖ = 1 :=
-  SphericalRotationalAverage.norm_basisFirst 23
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_basisFirst 23
 
 theorem norm_basisSecond : ‖basisSecond‖ = 1 :=
-  SphericalRotationalAverage.norm_basisSecond 22
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_basisSecond 22
 
 theorem inner_basisFirst (y : Space24) : inner ℝ basisFirst y = y 0 :=
-  SphericalRotationalAverage.inner_basisFirst 23 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.inner_basisFirst 23 y
 
 theorem inner_basisSecond (y : Space24) : inner ℝ basisSecond y = y 1 := by
   simp [basisSecond, EuclideanSpace.inner_single_left]
@@ -53,61 +53,61 @@ def negIsometry24 : Space24 ≃ₗᵢ[ℝ] Space24 :=
 @[simp] theorem negIsometry24_apply (y : Space24) : negIsometry24 y = -y := rfl
 
 def splitCoord24 (y : Space24) : ℝ × Space23 :=
-  SphericalRotationalAverage.splitCoord 23 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.splitCoord 23 y
 
 theorem norm_sq_splitCoord24 (y : Space24) :
     ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitCoord24 y).2‖ ^ 2 :=
-  SphericalRotationalAverage.norm_sq_splitCoord 23 y
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_sq_splitCoord 23 y
 
 theorem continuous_splitCoord24 : Continuous splitCoord24 :=
-  SphericalRotationalAverage.continuous_splitCoord 23
+  TruthMines.Core.Geometry.SphericalRotationalAverage.continuous_splitCoord 23
 
 theorem volume_preserving_splitCoord24 :
     MeasurePreserving splitCoord24 (volume : Measure Space24)
       ((volume : Measure ℝ).prod (volume : Measure Space23)) :=
-  SphericalRotationalAverage.volume_preserving_splitCoord 23
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_preserving_splitCoord 23
 
 def householderLinearMap (w : Space24) : Space24 →ₗ[ℝ] Space24 :=
-  SphericalRotationalAverage.householderLinearMap w
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderLinearMap w
 
 theorem householderLinearMap_apply (w v : Space24) :
     householderLinearMap w v = v - ((2 * inner ℝ w v) / ‖w‖ ^ 2) • w :=
-  SphericalRotationalAverage.householderLinearMap_apply w v
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderLinearMap_apply w v
 
 theorem householder_norm (w : Space24) (hw : w ≠ 0) (v : Space24) :
     ‖householderLinearMap w v‖ = ‖v‖ :=
-  SphericalRotationalAverage.householder_norm w hw v
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householder_norm w hw v
 
 theorem householder_involutive (w : Space24) (hw : w ≠ 0) :
     Function.Involutive (householderLinearMap w) :=
-  SphericalRotationalAverage.householder_involutive w hw
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householder_involutive w hw
 
 def householderEquiv (w : Space24) (hw : w ≠ 0) : Space24 ≃ₗᵢ[ℝ] Space24 :=
-  SphericalRotationalAverage.householderEquiv w hw
+  TruthMines.Core.Geometry.SphericalRotationalAverage.householderEquiv w hw
 
 theorem exists_linearIsometryEquiv_unit_to_basisFirst {a : Space24} (ha : ‖a‖ = 1) :
     ∃ U : Space24 ≃ₗᵢ[ℝ] Space24, U a = basisFirst :=
-  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_basisFirst
+  TruthMines.Core.Geometry.SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_basisFirst
 
 theorem exists_linearIsometryEquiv_unit_to_unit {a b : Space24} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
     ∃ U : Space24 ≃ₗᵢ[ℝ] Space24, U a = b :=
-  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
+  TruthMines.Core.Geometry.SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
 
 def b24Ball : Set Space24 :=
-  SphericalRotationalAverage.puncturedUnitBall 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.puncturedUnitBall 24
 
 theorem measurableSet_b24Ball : MeasurableSet b24Ball :=
-  SphericalRotationalAverage.measurableSet_puncturedUnitBall 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_puncturedUnitBall 24
 
 theorem volume_b24Ball_eq :
     volume b24Ball = volume (Metric.closedBall (0 : Space24) 1) :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 24)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 24)
 
 theorem volume_b24Ball_lt_top : volume b24Ball < ⊤ :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 24
 
 theorem volume_b24Ball_toReal_pos : 0 < (volume b24Ball).toReal :=
-  SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 24)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 24)
 
 /-! ## Explicit cap and ball volumes -/
 
@@ -119,10 +119,10 @@ private theorem wallisIntegral_22 : wallisIntegral 22 = 88179 * Real.pi / 524288
   ring
 
 private theorem omega24_eq_sphericalOmega :
-    omega24 = SphericalRotationalAverage.sphericalOmega 24 := by
+    omega24 = TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega 24 := by
   funext x
   rw [omega24_eq_integral]
-  unfold SphericalRotationalAverage.sphericalOmega
+  unfold TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalOmega
   norm_num [wallisIntegral_22]
 
 /-- Fraction of the sphere above the cut at height `c`. -/
@@ -152,7 +152,7 @@ theorem capTheta24_eq_sphericalCapTheta : capTheta24 = sphericalCapTheta 22 := b
 theorem hasDerivAt_capTheta24 (θ : ℝ) :
     HasDerivAt capTheta24 ((524288 / (88179 * Real.pi)) * (Real.sin θ) ^ 22) θ := by
   rw [capTheta24_eq_sphericalCapTheta]
-  refine (SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 22 θ).congr_deriv ?_
+  refine (TruthMines.Core.Geometry.SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 22 θ).congr_deriv ?_
   rw [wallisIntegral_22]
   ring
 
@@ -192,14 +192,14 @@ theorem capFrac24_eq_sphericalCapFrac {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1)
 
 theorem capFrac24_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capFrac24 c := by
   rw [capFrac24_eq_sphericalCapFrac hc1 hc2]
-  exact SphericalRotationalAverage.sphericalCapFrac_nonneg 24
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.sphericalCapFrac_nonneg 24
 
 theorem volume_closedBall_23 :
     volume (Metric.closedBall (0 : Space24) 1) =
       ENNReal.ofReal (676039 * Real.pi / 4194304) * volume (Metric.ball (0 : Space23) 1) := by
-  have h := SphericalRotationalAverage.volume_closedBall_succ_succ 22
+  have h := TruthMines.Core.Geometry.SphericalRotationalAverage.volume_closedBall_succ_succ 22
   have hw : wallisIntegral (22 + 2) = 676039 * Real.pi / 4194304 := by
-    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_22]
+    rw [TruthMines.Core.Geometry.SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_22]
     norm_num
     ring
   rw [hw] at h
@@ -209,81 +209,81 @@ theorem volume_b24_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {y : Space24 | y ∈ b24Ball ∧ c ≤ y 0 / ‖y‖} =
       ENNReal.ofReal (capFrac24 c) * volume b24Ball := by
   rw [capFrac24_eq_sphericalCapFrac hc1.le hc2]
-  exact SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 22 hc1 hc2
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 22 hc1 hc2
 
 theorem volume_b24_cap_eq (a : Space24) (ha : ‖a‖ = 1) {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
     volume {y : Space24 | y ∈ b24Ball ∧ c ≤ inner ℝ a y / ‖y‖} =
       ENNReal.ofReal (capFrac24 c) * volume b24Ball := by
   rw [capFrac24_eq_sphericalCapFrac hc1.le hc2]
-  exact SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 24) a ha hc1 hc2
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 24) a ha hc1 hc2
 
 theorem setIntegral_b24_cos_unit (ξ : Space24) :
     (∫ y in b24Ball, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) =
       omega24 ‖ξ‖ * (volume b24Ball).toReal := by
   rw [omega24_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 24) ξ
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 24) ξ
 
 /-! ## Isometric planar frame -/
 
 def orthoProjPerp (y z : Space24) : Space24 :=
-  SphericalRotationalAverage.orthoProjPerp y z
+  TruthMines.Core.Geometry.SphericalRotationalAverage.orthoProjPerp y z
 
 def rotDomain : Set (Space24 × Space24) :=
-  SphericalRotationalAverage.rotDomain 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotDomain 24
 
 def rotUnitFirst (p : Space24 × Space24) : Space24 :=
-  SphericalRotationalAverage.rotUnitFirst p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitFirst p
 
 def rotUnitSecond (p : Space24 × Space24) : Space24 :=
-  SphericalRotationalAverage.rotUnitSecond p
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnitSecond p
 
 def rot2D (p : Space24 × Space24) (x0 x1 : ℝ) : Space24 :=
   x0 • rotUnitFirst p + x1 • rotUnitSecond p
 
 theorem measurable_orthoProjPerp : Measurable (fun p : Space24 × Space24 => orthoProjPerp p.1 p.2) :=
-  SphericalRotationalAverage.measurable_orthoProjPerp 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_orthoProjPerp 24
 
 theorem measurableSet_rotDomain : MeasurableSet rotDomain :=
-  SphericalRotationalAverage.measurableSet_rotDomain 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurableSet_rotDomain 24
 
 theorem measurable_rot2D (x0 x1 : ℝ) : Measurable (fun p : Space24 × Space24 => rot2D p x0 x1) :=
-  SphericalRotationalAverage.measurable_rot2D 24 x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.measurable_rot2D 24 x0 x1
 
 theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ :=
-  SphericalRotationalAverage.volume_rotDomain_lt_top 24
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_lt_top 24
 
 theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal :=
-  SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 24)
+  TruthMines.Core.Geometry.SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 24)
 
 theorem rotUnit_orthonormal {p : Space24 × Space24} (hp : p ∈ rotDomain) :
     ‖rotUnitFirst p‖ = 1 ∧ ‖rotUnitSecond p‖ = 1 ∧ inner ℝ (rotUnitFirst p) (rotUnitSecond p) = 0 :=
-  SphericalRotationalAverage.rotUnit_orthonormal hp
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rotUnit_orthonormal hp
 
 theorem norm_rot2D {p : Space24 × Space24} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
     ‖rot2D p x0 x1‖ = Real.sqrt (x0 ^ 2 + x1 ^ 2) :=
-  SphericalRotationalAverage.norm_rot2D hp x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.norm_rot2D hp x0 x1
 
 theorem dist_rot2D {p : Space24 × Space24} (hp : p ∈ rotDomain) (a0 a1 b0 b1 : ℝ) :
     dist (rot2D p a0 a1) (rot2D p b0 b1) = Real.sqrt ((a0 - b0) ^ 2 + (a1 - b1) ^ 2) :=
-  SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
 
 theorem orthoProjPerp_map (U : Space24 ≃ₗᵢ[ℝ] Space24) (y z : Space24) :
     orthoProjPerp (U y) (U z) = U (orthoProjPerp y z) :=
-  SphericalRotationalAverage.orthoProjPerp_map U y z
+  TruthMines.Core.Geometry.SphericalRotationalAverage.orthoProjPerp_map U y z
 
 theorem rot2D_map (U : Space24 ≃ₗᵢ[ℝ] Space24) (p : Space24 × Space24) (x0 x1 : ℝ) :
     rot2D (U p.1, U p.2) x0 x1 = U (rot2D p x0 x1) :=
-  SphericalRotationalAverage.rot2D_map U p x0 x1
+  TruthMines.Core.Geometry.SphericalRotationalAverage.rot2D_map U p x0 x1
 
 theorem preimage_prod_rotDomain (U : Space24 ≃ₗᵢ[ℝ] Space24) :
     (Prod.map U U) ⁻¹' rotDomain = rotDomain :=
-  SphericalRotationalAverage.preimage_prod_rotDomain U
+  TruthMines.Core.Geometry.SphericalRotationalAverage.preimage_prod_rotDomain U
 
 theorem setIntegral_rotDomain_cos_inner (ξ : Space24) (x0 x1 : ℝ) :
     (∫ p in rotDomain, Real.cos (inner ℝ ξ (rot2D p x0 x1))) =
       omega24 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
   rw [omega24_eq_sphericalOmega]
-  exact SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 24) ξ x0 x1
+  exact TruthMines.Core.Geometry.SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 24) ξ x0 x1
 
 end
 
