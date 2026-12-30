@@ -1,0 +1,1000 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Prescribed linear sections and the specialization of supports},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Prescribed sections and supports}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\rat}{\mathrm{rat}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\primh}{\mathrm{prim}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Soff}{S^{\mathrm{off}}}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\HHH}{\mathcal H}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm t}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\tR}{\mathcal R}
+\newcommand{\Lift}{\mathsf{T}}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\HL}{\mathrm{HL}}
+\newcommand{\pH}{\mathrm P}
+\newcommand{\Griff}{\operatorname{Griff}}
+\newcommand{\Gys}{\operatorname{Gys}}
+\newcommand{\HHom}{\operatorname{Hom}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\bld}{\mathbf d}
+\newcommand{\blm}{\mathbf m}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\imr}{\mathcal J}
+\newcommand{\sL}{\mathscr L}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\A}{\mathbf A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\BN}{\mathcal B}
+\newcommand{\Gras}{\operatorname{Gr}}
+\newcommand{\bL}{\mathbf x}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\br}{\operatorname{rank}}
+\newcommand{\ordr}{\operatorname{ord}}
+\newcommand{\oc}{\operatorname{codim}}
+\newcommand{\Halg}{H^{\mathrm{alg}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\satur}{\mathrm{sat}}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\en}{\operatorname{end}}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\JJ}{\mathscr J}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\HOM}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\kr}{\operatorname{corank}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\is}{\mathrm{is}}
+\newcommand{\sat}{\mathrm{sat}}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\htop}{\mathsf h}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Prescribed linear sections\\[4pt]and the specialization of supports}\\[8pt]
+{\small 30 December 2026}
+\end{center}
+
+\begin{abstract}
+Fix an arbitrary hypersurface $C$ on a linear
+subspace $L$ of codimension $r$ in projective
+space, assuming a smooth hypersurface $X$ cuts
+out $C$. In middle degree the summand of $X$
+supported on $C$ is a twist of the invariant part
+of a smooth codimension $r$ section $Y$ of $C$.
+For very general $X$ with $C$ fixed we identify
+the geometric coniveau filtration on this summand
+exactly, also after tensoring with a fixed variety.
+One direction uses a restriction theorem and the
+other contracts $C$ to the cone over $Y$ while $X$
+stays smooth. We compute the complementary monodromy
+and give a support criterion for the generalized
+Hodge conjecture. No hypothesis of isolated
+singularities or of a cone structure on $C$ is needed.
+\end{abstract}
+
+\section{The fixed linear section}
+
+Use rational Betti cohomology over $\C$. For a smooth
+projective variety we write $N^b$ for support in
+codimension at least $b$, $M^b$ for the largest
+rational Hodge substructure having both indices
+at least $b$, and $\GHC$ for their equality in
+all degrees and steps \cite{Gro}. We use the whole
+space in nonpositive steps. On any indicated
+substructure of cohomology the filtration is by
+intersection, including on products via K\"unneth.
+
+Let $n\ge4$, $d\ge3$, $m=n-1$ and
+$1\le r\le m/2$. Put $\mu=m-2r$ and
+$c=\lfloor n/d\rfloor$. Fix a linear subspace
+$L=\PP^{n-r}$ of $\PP^n$ and a nonzero homogeneous
+equation $G$ of degree $d$ on $L$. Set $C=V(G)\subset L$.
+Assume
+\begin{equation}\label{e:sing}
+                   \dim\Sing C\le r-1 .
+\end{equation}
+The empty locus is allowed. Write $\mathcal B_C$
+for the family of smooth degree $d$ hypersurfaces
+$X$ in $\PP^n$ cutting out $C$ scheme-theoretically
+on $L$, normalizing the restricted equation to $G$.
+
+Condition \eqref{e:sing} is equivalent to nonemptiness
+of $\mathcal B_C$. Indeed choose coordinates $y$
+normal to $L$. The equations are
+\[
+             F=G+\sum_{i=1}^r y_i A_i,\qquad \deg A_i=d-1,
+\]
+where a linear projection defines the written
+extension of $G$. On $\Sing C$ the normal derivatives
+$A_i|_{\Sing C}$ must have no common zero. They are
+arbitrary restrictions of degree $d-1$ forms, so this
+is possible precisely under \eqref{e:sing}. Elsewhere
+on $L$ there is no smoothness condition to add, and
+Bertini gives smoothness off $L$ for general choices.
+In particular $C$ is reduced, since $\dim C=m-r\ge r$.
+
+Let $\widetilde C$ be a projective resolution, the
+disjoint union for several components, isomorphic
+over the smooth locus. Write $f:\widetilde C\to X$
+for the natural map. Cut $C$ by a general linear
+subspace of codimension $r$ in $L$ to obtain a smooth
+degree $d$ hypersurface $Y$ of dimension $\mu$,
+missing $\Sing C$. Write $i:Y\hookrightarrow\widetilde C$.
+Consider
+\begin{align}
+    B_C&=\im\big(f_*:H^\mu(\widetilde C)\to H^m(X)\big),
+       & S_C&=\im\big(i^*:H^\mu(\widetilde C)\to H^\mu(Y)\big).
+                                                       \label{e:spaces}
+\end{align}
+The first space is exactly the kernel of restriction
+to $X\setminus C$ by Deligne's support theorem
+\cite[Corollary 8.2.8]{Del}. The second is the
+invariant part for the smooth linear cuts as proved
+below. Use $P_X,P_Y$ for primitive middle cohomology,
+with reduced $H^0$ if $\mu=0$.
+
+\begin{thm}\label{t:comparison}
+For every $X\in\mathcal B_C$ the formula
+\begin{equation}\label{e:D}
+           D:B_C\longrightarrow S_C(-r),\qquad
+                       f_*u\longmapsto i^*u
+\end{equation}
+gives a Hodge isomorphism. It identifies the ambient
+parts and the primitive parts. Fix a smooth projective
+variety $T$ and take $Y$ very general relative to
+$T,\widetilde C$. For $X$ very general in $\mathcal B_C$
+relative to $T$ one has for all $j,b$ and either
+$\mathcal F=M$ or $\mathcal F=N$
+\begin{equation}\label{e:N}
+     (1\otimes D)\mathcal F^b(H^j(T)\otimes B_C)
+         = \big(\mathcal F^{b-r}(H^j(T)\otimes S_C)\big)(-r).
+\end{equation}
+For $\mathcal F=M$ there is no very general
+qualification beyond the smooth cut avoiding the
+singularities. For $N$ the inclusion from right
+to left holds for every such $X$ with the very
+general cut. The same assertions hold after
+intersecting with the primitive summands.
+\end{thm}
+
+\begin{thm}\label{t:residual}
+Write $P_X=K\oplus R$ with $K=B_C\cap P_X$ and
+$R$ its orthogonal complement in $P_X$.
+The Zariski monodromy of $\mathcal B_C$ on $R$
+is the full symplectic or orthogonal group according
+to the parity of $m$. For very general $X$, $R$ is
+simple with first Hodge index $c$. In particular
+in every step $b>c$, \eqref{e:N} for $T$ a point
+computes both filtrations of the full middle
+group from $S_C$.
+
+If $\GHC(T\times Y)$ holds for a very general cut
+and $R\subset N^cH^m(X)$, then $\GHC(T\times X)$ holds
+for $X$ very general relative to $T$ in $\mathcal B_C$.
+The support hypothesis on $R$ is automatic for $c=0$
+and also when
+\begin{equation}\label{e:plane}
+        c\ge1,\qquad c(n-c)+c+1\ge\binom{d+c}{c}.
+\end{equation}
+\end{thm}
+
+In particular for $\mu\le2$ and $T$ a point, this
+proves the full conjecture for very general members
+of \emph{every} such prescribed-section family in
+the indicated numerical range. For comparison, in
+the cone case \cite{Cone} the copy of $P_Y$ is split
+by an explicit Chow correspondence. Here $S_C$ can
+be smaller. The proof of \eqref{e:N} does not assume
+an algebraic projector onto $S_C$.
+
+\section{A contraction with smooth ambient fibers}\label{s:contract}
+
+Choose coordinates $x,z$ on $L$ of sizes $r,\mu+2$
+so the cut defining $Y$ is $x=0$. Put
+\[
+  C_t=\{y=0,\ G(tx,z)=0\},\qquad
+  X_t=\left\{G(tx,z)+\sum_{i=1}^r y_i A_i(x,y,z)=0\right\}.
+\]
+For $t\ne0$ the map $[x:z]\mapsto[x:tz]$ identifies
+$C$ with $C_t$. The limit $C_0$ is the cone with
+vertex $V=\{y=z=0\}$ over $Y$.
+Choose the forms $A_i$ general so $X_1$ and $X_0$
+are both smooth. These are two nonempty open
+conditions in the same irreducible space by
+\eqref{e:sing} and the smoothness of $Y$.
+After removing finitely many other $t$ we obtain
+a smooth projective family $\mathcal X\to B$
+over a connected open of the affine line containing
+$0,1$. Write $\Psi:H^\mu(Y)\to H^m(X_0)$ for the
+cone correspondence and $\Theta$ for its transpose.
+
+\begin{lem}\label{l:special}
+Parallel transport in this family takes $f_*u$
+on $X_1$ to $\Psi i^*u$ on $X_0$ for every
+$u\in H^\mu(\widetilde C)$, independently of the
+path in $B$.
+\end{lem}
+\begin{proof}
+On $\widetilde C\times B$ the rational map to
+$\mathcal X$ given by $([x:z],t)\mapsto([x:0:tz],t)$
+has base ideal that of $Y\times\{0\}$.
+In fact the ideal is generated locally by the
+coordinates $x_i$ and $t$ near that smooth center,
+and elsewhere the system has no base points.
+Let $P$ be the blow-up at the center. It is smooth
+and the rational map extends to a proper morphism
+$g:P\to\mathcal X$. The equations on $t\ne0$
+show that the image lies in the indicated family,
+including at $0$. Let $u_P$ be the pullback of
+$u$ from $\widetilde C$.
+
+The central fiber of $P$ is the sum with multiplicity
+one of the strict transform $\Bl_Y\widetilde C$
+and the exceptional divisor
+\[
+        \PP_Y\big(\cO_Y(1)^{\oplus r}\oplus\cO_Y\big).
+\]
+Indeed the $x_i$ cut $Y$ transversely in the
+smooth part of $C$. The strict transform maps to $V$,
+as is seen away from the center. On the exceptional
+divisor a normal direction $[a:s]$ maps to
+$[a:0:sz]$ over $[z]\in Y$, in local trivializations.
+Twisting the bundle by $\cO_Y(-1)$ identifies this
+with the resolved cone over $Y$.
+
+Now $g_*u_P\in H^m(\mathcal X)$ restricts to the
+stated classes. To compute the restriction at
+zero, cap with the fundamental class and intersect
+with the parameter divisor. Its pullback on $P$
+is the displayed sum of components. Proper pushforward
+commutes with this intersection and with capping
+by the class $u_P$ before restriction, by the Thom
+class description of the divisor Gysin map. Equivalently,
+on the smooth total spaces take the supported first
+Chern class of the parameter divisor and use the
+projection formula. The strict transform contributes
+zero because its resulting homology class maps via
+$H_m(V)=0$. On the exceptional divisor the restriction
+of $u_P$ is pulled back from $i^*u$ on $Y$.
+Thus its contribution is $\Psi i^*u$. At $1$
+the restriction is $f_*u$ by the ordinary smooth
+fiber calculation. Restrictions of a global class
+give a flat section, proving independence of path.
+\end{proof}
+
+By \cite[Proposition 2.1]{Cone},
+\begin{equation}\label{e:square}
+     \Theta\Psi=(1-d)^r\pi_{\rm prim}^Y+\pi_{\rm amb}^Y .
+\end{equation}
+Here $\pi_{\rm amb}^Y$ is the sum of the projectors
+$\frac1d h^{\mu-a}\times h^a$, where $h$ is the
+hyperplane of $Y$, and $\pi_{\rm prim}^Y$ is the
+complement. In particular $\Psi$ is injective
+with algebraic left inverse of degree $-2r$, and it
+identifies the ambient line if present. On primitive
+middle classes its pairing is $(1-d)^r$ times the
+pairing on $Y$.
+
+\begin{proof}[Proof of the isomorphism in Theorem~\ref{t:comparison}]
+Lemma~\ref{l:special} and \eqref{e:square} identify
+the two kernels in \eqref{e:spaces} at $X_1$.
+For a variable $X$ in $\mathcal B_C$ the classes
+$f_*u$ are flat, since the map from $\widetilde C$
+is given by a fixed family of morphisms into the
+smooth family. The kernel is therefore the same
+for every $X$. This proves that \eqref{e:D} is
+well-defined and bijective. It is a Hodge isomorphism
+because the two maps in \eqref{e:spaces} are Hodge
+maps with the specified twists. We do not use a
+Hodge identification of the full cohomologies under
+transport from $1$ to $0$.
+
+For even $m$ the class on $\widetilde C$ given by
+the $\mu/2$ power of the hyperplane maps to the
+ambient middle powers on $X$ and $Y$, since $C$
+is a linear section. Orthogonality and
+\eqref{e:square} show that primitive summands
+correspond. In odd degree there is no ambient
+middle class. This proves the Hodge part of
+\eqref{e:N} as well.
+\end{proof}
+
+\section{The two directions for geometric support}\label{s:geometry}
+
+We use two properties of $N$. First, an algebraic
+correspondence of degree $2e$ increases the support
+step by at least $e$ for either sign of $e$.
+This follows by moving the correspondence properly
+against a support times the target and then projecting.
+Second, an invariant class supported on a very
+general fiber of a smooth projective family remains
+supported after transport, with the same bound,
+on all smooth fibers. We recall the argument to
+specify the direction used here.
+
+\begin{lem}\label{l:transport}
+In a smooth projective family $p:\mathcal D\to S$
+over a smooth connected algebraic base, parallel
+transport from a very general $s$ to an arbitrary
+$s'$ along any path sends $N^bH^k(D_s)$ into
+$N^b H^k(D_{s'})$.
+\end{lem}
+\begin{proof}
+Use countably many projective relative Hilbert
+schemes for the supports. For each, stratify the
+parameter scheme so the pairs consisting of fiber
+and closed subset are locally topologically trivial,
+using proper stratification. On a stratum the
+restriction kernel is a sub-local system. Discard
+from $S$ the closures of the images of nondominating
+strata. For each remaining stratum one can further
+restrict the base to a dense open over which the
+map from the stratum is a locally trivial topological
+fibration by algebraic stratification. Make all
+these countably many restrictions at the starting
+point.
+
+Given a support at such a point, lift paths within
+the corresponding dense open starting at its Hilbert
+point. Its transported subset supports the transported
+class. Loops in the full base can be represented by
+loops in the open. To reach an arbitrary endpoint,
+take a final arc entering it inside a simply connected
+trivializing ball, with the rest in the dense open.
+A sequence of supports along this arc has a limit
+in the relative Hilbert scheme by properness after
+passing to a subsequence. Any compact cycle in
+the complement of the limit stays in the complements
+along the subsequence by closedness of the universal
+subset. Thus it pairs trivially with the transported
+class, proving support at the endpoint. The dimension
+bound is unchanged. This works for every initial
+class and path, including all monodromy translates.
+\end{proof}
+
+We will also use the restriction theorem
+\cite[Theorem 1.1]{Res}. If a finite linear system
+generates a vector bundle on a smooth projective
+variety $D$ and has a nonempty smooth general
+zero locus $J$ of the expected codimension, then
+for very general $J$ the restriction $i_J^*$ satisfies
+\begin{equation}\label{e:strict}
+           i_J^*N^aH^k(D)=i_J^*H^k(D)\cap N^a H^k(J).
+\end{equation}
+For clarity, we explain why it applies also to
+the pulled-back system on $T\times\widetilde C$.
+
+\begin{lem}\label{l:cuts}
+The space $S_C$ is the invariant part of $H^\mu(Y)$
+under monodromy of the smooth cuts. For a very
+general cut $Y$, \eqref{e:strict} holds for
+$T\times Y\subset T\times\widetilde C$ in every
+degree and step.
+\end{lem}
+\begin{proof}
+Use ordered $r$-tuples of hyperplanes on $L$,
+parametrized up to one common scalar. On
+$\widetilde C$ they generate the direct sum of
+$r$ copies of the pulled-back hyperplane line bundle.
+The universal incidence over the full parameter
+space is the projectivization of the kernel of
+the evaluation onto that bundle. It is smooth
+projective. The projective bundle formula shows
+that its image on a smooth fiber over the parameter
+space is just the restriction from $\widetilde C$,
+since the additional hyperplane class comes from
+the parameter space. Global invariant cycles
+give the first assertion. Equivalently the system
+may be parametrized by subspaces, since the map
+from independent ordered equations has connected
+fibers and is locally trivial.
+The same vector bundle and generating system
+pull back to the product with $T$ and give
+$T\times Y$ for general parameters. Apply
+\eqref{e:strict}, separately to components if
+needed. Each component of the resolution has
+a nonempty cut of the expected dimension since
+$m-r\ge r$. The very general assertion descends
+to the Grassmannian by local triviality of the
+parameter map and the fact that the assertion
+depends only on the cut.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{e:N} for $N$]
+Take first a class
+$\beta\in N^{b-r} H^{j+\mu}(T\times Y)$ lying in
+$H^j(T)\otimes S_C$. It is a restriction from the
+product with $\widetilde C$. By Lemma~\ref{l:cuts}
+it lifts to a class $\gamma$ in the same support
+step there. It is important that this lift need
+not have a prescribed K\"unneth component.
+Push it to $T\times X$ by $1\times f$, increasing
+the step by $r$, and project to middle degree on
+$X$. We claim the result is exactly
+$(1\otimes D^{-1})\beta$.
+
+To see this, decompose $\gamma$ as a vector in
+the K\"unneth decomposition. For every component
+of $\widetilde C$-degree different from $\mu$ the
+restriction to $Y$ vanishes. Such a component
+could still push to ambient classes in $X$.
+These are removed by the algebraic middle
+projector on $X$, the diagonal minus all ambient
+projectors in degrees other than $m$. The
+remaining component has degree $\mu$ before
+pushforward and gives exactly the required class
+by \eqref{e:D}. Thus the claim is valid after this
+middle projection, which preserves support. This
+proves the right-to-left inclusion for all $X$.
+
+For the other direction let
+$\alpha\in N^bH^{j+m}(T\times X)$ lie in
+$H^j(T)\otimes B_C$ at a very general point of
+$\mathcal B_C$. Write it as the pushforward
+of $u\in H^j(T)\otimes H^\mu(\widetilde C)$.
+By Lemma~\ref{l:transport} it is supported in
+the same step on every smooth member with $C$
+fixed, using that same $u$. The support can be
+chosen within one of the relative Hilbert schemes
+for the initial support, by the proof of the lemma.
+
+For the family of Section~\ref{s:contract}, every
+$X_t$ for $t\ne0$ is transformed to a member of
+$\mathcal B_C$ by the coordinate change
+$[x:y:z]\mapsto[x:ty:tz]$, pulling the equation
+back and dividing by $t^d$. This change takes
+$C$ to $C_t$ as in the contraction. Thus on
+$T\times X_t$ the corresponding pushforward of
+$u$ has step at least $b$. These classes are
+restrictions of one global class by the construction
+of Lemma~\ref{l:special} with $T$ adjoined.
+Take a limiting support as $t\to0$ as in the
+proof of Lemma~\ref{l:transport}. The Hilbert
+polynomial stays fixed using a product polarization,
+since the changes of coordinates are linear.
+We obtain
+\[
+               (1\otimes\Psi)(1\otimes i^*)u
+                    \in N^b H^{j+m}(T\times X_0).
+\]
+Apply the degree $-2r$ left inverse from
+\eqref{e:square}. It follows that
+$(1\otimes i^*)u$ has support step at least $b-r$
+on $T\times Y$. This is exactly the left-to-right
+inclusion. The primitive assertions follow from
+the ambient projectors.
+\end{proof}
+
+\begin{rem}
+The use of Lemma~\ref{l:transport} is on the family
+with $C$ fixed. The contraction curve itself need
+not have a very general starting point for a
+theorem about that curve. On its punctured part
+the uniform Hilbert polynomial comes from the
+larger family. Nor do we lift a limiting support
+from the cone to nearby fibers. The reverse
+direction uses \eqref{e:strict} on the resolution.
+\end{rem}
+
+\section{Monodromy with an arbitrary fixed equation}
+
+\begin{proof}[Proof of Theorem~\ref{t:residual}]
+Let $\Sigma$ be the reduced singular locus of $C$.
+Fix general restrictions $a_i=A_i|_\Sigma$ with no
+common zero, in the image spaces of sections on $L$.
+These data are well-defined on the equations since
+they are their normal derivatives on $\Sigma$.
+Use no extra conditions if $\Sigma$ is empty.
+Let $B_a$ be the full affine parameter space of
+normalized equations with those data, of dimension
+$h$, including the singular members. The universal
+hypersurface $\mathcal D$ over $B_a$ is smooth.
+At points over $C$ this follows from the fixed
+smoothness along $L$. Elsewhere one can vary the
+value by a term in $y_i^2 S_{d-2}$ for some $y_i$
+nonzero, with $S$ the homogeneous polynomial ring.
+
+\paragraph{Fixed part.}
+Deleting $C\times B_a$ from $\mathcal D$ gives an
+affine bundle over $\PP^n\setminus L$, since the
+free parameters are subject to one surjective
+affine linear equation at each point. The latter
+base is a vector bundle over $\PP^{r-1}$.
+Consequently the open complement has zero $H^m$,
+since $m\ge2r$. By Borel--Moore localization
+\[
+        H_m(C)\simeq H_{m+2h}^{\rm BM}(C\times B_a)
+          \longrightarrow H^m(\mathcal D)
+\]
+is onto. Restrict to a smooth fiber. This gives
+just the map from the homology of $C$ to that of
+the fiber followed by duality, by the product
+description over $C$. Its image is $B_C$ by
+localization on the fiber. Global invariant cycles
+over the smooth open give the same image for
+invariants: take a smooth projective compactification
+of the smooth total $\mathcal D$ and restrict.
+Conversely all of $B_C$ is fixed.
+
+\paragraph{One discriminant.}
+Every singular point lies outside $L$. As in
+\cite[Lemma 4.2]{Cone}, the incidence of an equation
+and a marked singular point there is an affine
+bundle over the point space. The value and first
+derivatives are arbitrary by $y_i^2 S_{d-2}$ since
+$d\ge3$. Hence it is irreducible of dimension
+$h-1$ and projects properly to $B_a$.
+
+Here is the one-node verification with the new
+base condition. Initially allow the tuples $a$ to
+vary. Mark $p=[0:e_1:0]$, using coordinates as in
+Section~\ref{s:contract}, and impose a double point.
+The variations $y_1^{d-2}$ times quadrics in the
+other coordinates give the arbitrary quadratic
+part. Independently of imposing the double point,
+terms $y_i$ times forms of degree $d-1$ in $x,z$
+map onto the spaces of restrictions on $\Sigma$.
+Thus open conditions of an invertible Hessian and
+no common zero on $\Sigma$ meet in the irreducible
+affine space of solutions. Off $L\cup\{p\}$ the
+linear system imposing the double point is base
+point free, since $y_i$ times a $(d-1)$-st power
+of a linear form through $p$ can be used. Apply
+Bertini, including the fixed term in the system
+and normalizing its coefficient. This gives a
+member with just one node.
+
+The one-node condition is open there by the local
+critical point description and properness. The
+total incidence with the tuple variable is
+irreducible and dominates the tuple space by the
+same first jet assertion for fixed $a$. Hence
+for a general tuple the condition holds on an
+open dense subset of its incidence. It follows
+that the discriminant is an irreducible hypersurface
+and its general meridian is a Picard--Lefschetz
+transformation. The smoothing parameter is
+submersive since the value at the node is free.
+
+\paragraph{The residual group.}
+The Hodge numbers of $B_C$ are bounded individually
+by those of $H^\mu(Y)(-r)$, with the ambient
+summands corresponding. By the coefficient comparison
+of \cite[Lemma 4.1]{Cone}, $R$ has first index $c$,
+and in even dimension also the type with second
+index $c+1$. Explicitly the coefficient for $P_X$
+at index $j$ in $(1+u+\cdots+u^{d-2})^{n+1}$ is at
+exponent $(j+1)d-n-1$. That for $P_Y(-r)$ uses
+power $n+1-2r$ and exponent smaller by $r(d-2)$.
+Whenever the first is positive it is strictly
+greater than the second by the central coefficient
+of the remaining $2r$ factors. Thus $R$ has
+indefinite form and rank at least three when $m$
+is even.
+
+As in \cite[Section 4]{Cone}, meridians of the
+one discriminant generate up to conjugacy since
+$B_a$ is affine space. The vanishing cycles form
+a single orbit up to sign, lying in $R$ and
+spanning it by the fixed part calculation. These
+statements imply absolute irreducibility by
+Picard--Lefschetz: any nonzero subrepresentation
+pairs nontrivially with some vanishing cycle,
+hence contains it and all its translates. The
+two algebraic group lemmas of \cite[Section 4.4]{Weil}
+give the full classical group, with a finite
+alternative in even dimension. This alternative
+would force the form to be definite by averaging
+and absolute irreducibility. We have therefore
+obtained the full group already on the smooth
+open in $B_a$, hence also on $\mathcal B_C$.
+
+\paragraph{Hodge steps.}
+At a very general point every rational Hodge
+projector in $R$ commutes with connected monodromy
+by the theorem on Hodge loci \cite{CDK}, so $R$
+is simple. More explicitly a Hodge projector
+there extends as a flat Hodge tensor over a finite
+cover of a dense open by considering components
+of the space of integral Hodge classes after
+clearing denominators. Its monodromy stabilizer
+has finite index. The identity component of the
+classical group acts absolutely irreducibly here.
+This also gives
+\[
+       M^b(H^j(T)\otimes R)=M^{b-c}H^j(T)\otimes R
+\]
+by the same argument on the tensor product. The
+commutant consists of operators on $H^j(T)$ tensored
+with the identity, and Hodge indices of tensor
+products add. For $T$ a point and $b>c$ only
+$B_C$ can contribute to either step.
+
+If $\GHC(T\times Y)$ holds then it implies
+$\GHC(T)$ using projection and a point of $Y$.
+On the tensor product with $B_C$, equality follows
+from Theorem~\ref{t:comparison}. On the tensor
+product with $R$ it follows from the displayed
+formula, the assumed support and exterior products.
+All other summands are ambient on $X$. This uses
+only the direct sum for Hodge structures to split
+a Hodge step, and proves support on each summand
+before taking the sum. Under \eqref{e:plane}
+the entire middle cohomology has support step $c$
+by Shimada's theorem and specialization, as proved
+in \cite[Corollary 6.1]{Cone}. The case $c=0$
+requires no support construction.
+\end{proof}
+
+\section{A sharp rank bound for linear supports}\label{s:rank}
+
+There is a sharp bound already for a \emph{single}
+smooth $X$. It also describes when the entire
+cohomology of the cut occurs. Put
+\[
+       p(d,\mu)=
+       \frac{(d-1)^{\mu+2}+(-1)^\mu(d-1)}{d},
+\]
+the primitive middle Betti number of the smooth cut,
+by the hypersurface Euler characteristic and weak
+Lefschetz.
+
+\begin{thm}\label{t:max}
+For every $X\in\mathcal B_C$,
+$H_m(C)\to H_m(X)$ is injective, and
+\begin{equation}\label{e:bound}
+    \dim H_m(C)-\mathbf 1_{2\mid m}
+            =\dim K\le p(d,\mu)<\dim P_X .
+\end{equation}
+For $\mu\ge1$ equality in the weak inequality holds
+exactly when $C$ is the cone with vertex a linear
+$(r-1)$-plane over a smooth hypersurface of dimension
+$\mu$. For $\mu=0$ equality holds exactly when $C$
+is the union of $d$ distinct hyperplanes in $L$.
+\end{thm}
+
+\begin{proof}
+For general $X$ in the family, $X\setminus C$ is
+a general hyperplane section of $\PP^n\setminus L$
+in the locally closed embedding given by $G$ and
+the products $y_i M$ with $M$ of degree $d-1$.
+The ratios with $y_i^d$ recover all affine
+coordinates on $y_i\ne0$, giving the embedding
+by closed graphs on these charts. Hence by
+Hamm--L\^e \cite[Theorem 1.1.3]{HL},
+\[
+ H_{m+1}^{\rm BM}(X\setminus C)
+   \simeq H^{m-1}(X\setminus C)
+   \simeq H^{m-1}(\PP^n\setminus L)=0 ,
+\]
+the last equality since $m-1>2r-2$.
+Localization gives injectivity, which persists
+on the connected smooth family since maps from
+the homology of the fixed $C$ are locally constant.
+This last claim also follows by trivializing the
+smooth family differentiably and using the resulting
+homotopies on $C$. Theorem~\ref{t:comparison}
+and the coefficient comparison for $R$ prove the
+bound. For $\mu=0$, $H_m(C)$ is top homology and
+counts the irreducible components. Since $C$ is
+reduced of degree $d$, this gives the stated case.
+
+Assume $\mu\ge1$. A cone as in the statement gives
+equality by \eqref{e:square}. For the converse,
+equality implies that all of $H^\mu(Y)$ comes from
+$\widetilde C$ and in particular that its linear
+section monodromy is trivial. Take a general
+codimension $r-1$ linear cut $C'$ of $C$ (take $C$
+itself for $r=1$). This is a hypersurface of
+dimension $\mu+1\ge2$ with at most isolated
+singularities by Bertini and \eqref{e:sing}.
+It is integral, since two hypersurface components
+would meet in positive dimension. All the middle
+cohomology of a general smooth hyperplane section
+of $C'$ still comes from $\widetilde C$.
+In particular its monodromy is trivial on varying
+this last hyperplane: use general flags for the
+initial cut, then vary the last hyperplane through
+the open of transverse sections avoiding the
+singular points. We take the first cuts transverse
+to a stratification so the singularities of $C'$
+are precisely the points cut from $\Sing C$.
+
+Suppose the dual of $C'$ is a hypersurface. A general
+tangent hyperplane meets $C'$ in a hypersurface with
+just one ordinary double point and misses $\Sing C'$.
+Indeed, by projective biduality \cite[Section 1.2]{Tev} the general contact
+is a single smooth point, the Gauss map has full
+differential rank there in characteristic zero, and
+the dual cannot be a hyperplane corresponding to a
+singular point. The differential rank means the
+second fundamental form is nondegenerate. A
+transverse pencil therefore gives a one-node
+smoothing. We verify below that its vanishing
+cycle is nonzero. Picard--Lefschetz would then give
+nontrivial monodromy, a contradiction.
+
+Thus the dual is defective, meaning that its
+codimension exceeds one. The closure of the
+general contact locus is a positive-dimensional
+linear space by biduality. On it the gradient
+of a defining polynomial is proportional to a
+fixed covector, so its entries are multiples of
+one nonzero degree $d-1$ form. Its zero locus
+is singular on $C'$. As the singular points are
+finite, the contact space must be a line through
+a singular point. These lines sweep out a dense
+subset of $C'$. Since there are only finitely
+many singular points and $C'$ is irreducible, the
+lines through one fixed point sweep out a dense
+subset. Hence $C'$ is a cone with that vertex.
+Its base is smooth, since a singular point on
+the base would give a singular line. Thus $C'$
+has just one singular point.
+
+If $r=1$ this proves the assertion. Otherwise
+the top-dimensional reduced part of $\Sing C$
+has dimension $r-1$ and degree one: a general
+cut of codimension $r-1$ meets it in just one
+point and is transverse there. Thus this part
+is a linear space $V=\PP^{r-1}$. For a general
+$p\in V$ the restriction of $G$ to a general
+linear subspace of codimension $r-1$ through
+$p$ is a cone equation with vertex $p$. Indeed
+the incidence of such a subspace with a point of
+$V$ is irreducible and maps birationally to the
+Grassmannian by the general one-point intersection.
+Consequently the directional derivative
+$\partial_p G$, using a vector representing $p$,
+vanishes on all such general subspaces. They
+sweep a dense subset of $L$, so $\partial_p G=0$
+identically. Linearity gives the same for all
+$p\in V$. The equation therefore depends only
+on the quotient coordinates. Its base is smooth
+by \eqref{e:sing}, as claimed.
+\end{proof}
+
+\begin{lem}\label{l:node}
+A one-node transverse smoothing of degree $d\ge3$
+hypersurfaces of dimension $\mu\ge1$ has nonzero
+vanishing cycle in the smooth projective fiber.
+\end{lem}
+\begin{proof}
+For even $\mu$ the self-intersection is $\pm2$.
+For odd $\mu$ put $k=(\mu+1)/2$. On the ambient
+$\PP^{\mu+1}$ take a rational top form with denominator
+the $k$-th power of the equation and numerator
+a polynomial times the standard homogeneous volume
+form. The polynomial degree is
+$kd-\mu-2\ge0$. Choose the polynomial nonzero
+at the node.
+
+Near the node the parametric Morse lemma gives
+coordinates $u_1,\ldots,u_{2k}$ and parameter $t$
+so the denominator is $(\sum u_i^2-t)^k$ up to
+a unit. Write the numerator including the unit
+as $a(u,t)\,du_1\cdots du_{2k}$ with $a(0,0)\ne0$.
+For real positive small $t$ take the real vanishing
+sphere. On nearby levels $s=\sum u_i^2$, integration
+of the simple Gelfand--Leray form of the numerator
+over the sphere gives
+\[
+                   s^{k-1}\big(c\,a(0,t)+O(s)\big),
+                       \qquad c\ne0 .
+\]
+This is holomorphic in $s,t$ by the substitution
+$u=\sqrt{s}\,v$ and cancellation of odd terms
+under spherical integration. Integrating the original
+rational form over a tube of the vanishing sphere
+therefore gives $2\pi\sqrt{-1}$ times the
+$(k-1)$-st derivative in $s$ at $s=t$, divided by
+$(k-1)!$. Its limit is nonzero. A zero homology
+class in the smooth fiber would give a zero tube
+class in the projective complement, impossible.
+\end{proof}
+
+\begin{cor}\label{c:iso}
+For a degree $d\ge3$ hypersurface $C$ of dimension
+$l\ge2$ with isolated singularities, the defect
+\[
+                  b_{l+1}(C)-b_{l-1}(C)
+\]
+is at most $p(d,l-1)$. Equality holds exactly for
+a projective cone over a smooth hypersurface.
+\end{cor}
+\begin{proof}
+Use $r=1$, $m=l+1$, choosing a smooth extension
+by \eqref{e:sing}. Now $b_{l-1}(C)=\mathbf 1_{2\mid m}$
+by weak Lefschetz, so the claim is Theorem~\ref{t:max}.
+\end{proof}
+This is a maximum statement. Positive defect at a
+single singularity does not force a cone, as seen
+for example in \cite{JS}.
+
+\begin{cor}\label{c:fullspan}
+If $P_X$ is simple then no nonzero primitive middle
+class on $X$ is supported in a proper linear
+subspace. Even for support on a finite union of
+closed subsets each lying in a proper linear
+subspace, the same vanishing holds. In particular
+this applies to very general smooth hypersurfaces.
+\end{cor}
+\begin{proof}
+Enlarge each proper linear subspace to a hyperplane.
+Its section is a nonzero equation since a smooth
+degree $d$ hypersurface here is integral. The singular
+set of the section is finite by necessity in
+\eqref{e:sing}. The image from the hyperplane section
+in $P_X$ is a Hodge substructure and cannot be the
+full space by the strict rank inequality in
+Theorem~\ref{t:max}. Thus it vanishes. For a finite
+union apply the support theorem \cite{Del}: the
+kernel is the sum of images from resolutions of
+the components. The last assertion follows by
+classical Picard--Lefschetz monodromy and the Hodge
+locus theorem, as recalled in \cite[Section 6]{Abs}.
+\end{proof}
+
+This concerns the span of the closed support.
+A cylinder uses a family of smaller cycles whose
+individual linear spans can move. The conclusion
+does not require those individual spans to equal
+the full projective space.
+
+\section{Examples and checks}
+
+Here are numerical upper bounds for the primitive
+part carried by a prescribed linear section. In the
+last column we indicate whether the sufficient
+condition \eqref{e:plane} applies. The bounds are
+attained by the cones, or by the unions in the
+case $\mu=0$.
+\[
+ \begin{array}{rrrrrrc}
+ \toprule
+ n&d&r&\mu&c&p(d,\mu)&\text{plane test}\\
+ \midrule
+ 10&5&4&1&2&12&\text{no}\\
+ 11&5&4&2&2&52&\text{yes}\\
+ 12&5&5&1&2&12&\text{yes}\\
+ 13&5&6&0&2&4&\text{yes}\\
+ 18&3&6&5&6&42&\text{no}\\
+ \bottomrule
+ \end{array}
+\]
+In particular fix any quintic sixfold in $\PP^7$
+singular in dimension at most three. It occurs
+as the prescribed section of a smooth quintic
+in $\PP^{11}$. For a very general such extension,
+the full generalized Hodge conjecture follows from
+Theorem~\ref{t:residual} and the theorem for surfaces
+(Lefschetz $(1,1)$ and hard Lefschetz).
+The analogous quintic example in $\PP^{12}$ allows
+a singular set of dimension four on the prescribed
+sixfold. In both examples the fixed part can have
+nontrivial geometric coniveau beyond the natural
+step two.
+
+The file \texttt{check\_prescribed.py} checks the
+table and the sharp rank comparison. It also tests
+the contraction on homogeneous equations, including
+the exceptional chart, and the derivative criterion
+for a cone vertex. The computations concern the
+algebraic identities and integer bounds. General
+geometric coniveau on the residual part outside
+the indicated range remains open.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\bibitem{Res} \emph{Weak Lefschetz for geometric coniveau
+and a Picard number two test}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/34a8180d9b61004e4599e0444e56979b421b33a3/papers/ghc-rational-tests}{29 December 2026}.
+\bibitem{Cone} \emph{Cone sections, monodromy and
+geometric coniveau}, companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/a8bf2c9c0a5ac7a947c7645c893655d4e25dce74/papers/ghc-cone-sections}{30 December 2026}.
+\bibitem{Abs}
+\emph{Absolute forms, Hodge loci and the span of cycles},
+companion research note,
+\href{https://github.com/autonomy414941/truth-mines/tree/2dae8ef7e16442e154281593a33b2ef1e08eb555/papers/ghc-absolute-cylinders}{30 December 2026}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506.
+\bibitem{Weil} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252.
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Section 4.4}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HL} H. A. Hamm and L\^e D\~ung Tr\'ang,
+\emph{Lefschetz theorems on quasi-projective varieties},
+Bull. Soc. Math. France 113 (1985), 123--142.
+\href{https://www.numdam.org/item/BSMF_1985__113__123_0/}{Theorem 1.1.3}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{JS} S.-J. Jung and M. Saito,
+\emph{Defect of projective hypersurfaces with isolated
+singularities}. \arx{2512.23522}.
+\bibitem{Tev} E. Tevelev, \emph{Projectively dual varieties},
+Section 1.2. \arx{math/0112028}.
+\end{thebibliography}
+\end{document}
