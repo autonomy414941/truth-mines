@@ -1,0 +1,15 @@
+F_a smooth over Q; critical-value multiplicities [(0, 1), (1, 10), (2, 40), (3, 80), (4, 80), (5, 32)]
+global determinant class 143, vanishing class 286, quadric class -138
+p=11 unique node, #X(F_p)=17865, unit-vanishing=+1 ratio=-1 target=+1
+p=13 unique node, #X(F_p)=24961, unit-vanishing=+1 ratio=-1 target=-1
+p=11 transverse cuts with L=(1,1,1,1,u): ratio +1: 2   -1: 4
+p=13 transverse cuts with L=(1,1,1,1,u): ratio +1: 5   -1: 3
+p=17 transverse cuts with L=(1,1,1,1,u): ratio +1: 5   -1: 7
+p=19 transverse cuts with L=(1,1,1,1,u): ratio +1: 7   -1: 7
+p=23 transverse cuts with L=(1,1,1,1,u): ratio +1: 11   -1: 7
+p=29 transverse cuts with L=(1,1,1,1,u): ratio +1: 12   -1: 12
+p=31 transverse cuts with L=(1,1,1,1,u): ratio +1: 14   -1: 12
+p=37 transverse cuts with L=(1,1,1,1,u): ratio +1: 17   -1: 15
+p=41 transverse cuts with L=(1,1,1,1,u): ratio +1: 17   -1: 19
+critical algebra determinants verified: 24 matrices of size 243
+Two sign exclusions coexist with a geometric quadric line.
