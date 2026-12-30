@@ -1,0 +1,43 @@
+d 3 n 4 D 22 5/32:4 2/33:2 before planes [0, 20] pass
+d 3 n 6 D 86 5/128:8 89/129:2 before planes [0, 84] pass
+d 3 n 10 D 1366 5/2048:32 5/2049:2 before planes [0, 1364] pass
+d 3 n 12 D 5462 5/8192:64 5465/8193:2 before planes [0, 5460] pass
+d 3 n 16 D 87382 5/131072:256 43697/131073:2 before planes [0, 87380] pass
+d 3 n 18 D 349526 5/524288:512 17/524289:2 before planes [0, 349524] pass
+d 3 n 22 D 5592406 5/8388608:2048 5/8388609:2 before planes [0, 5592404] pass
+d 4 n 4 D 183 2/243:4 185/244:1 before planes [0] pass
+d 4 n 6 D 1641 2/2187:8 549/2188:1 before planes [0] pass
+d 4 n 10 D 132861 2/177147:32 44289/177148:2 113033/177148:1 before planes [0] pass
+d 4 n 12 D 1195743 2/1594323:64 1195745/1594324:1 before planes [0] pass
+d 6 n 4 D 2605 2/3125:4 2087/3126:1 before planes [0] pass
+d 6 n 6 D 65105 2/78125:8 52985/78126:2 77231/78126:1 before planes [0] pass
+d 8 n 4 D 14707 3/16807:4 13389/16808:2 10333/16808:1 before planes [0] pass
+d 8 n 6 D 720601 3/823543:8 615853/823544:2 528397/823544:1 before planes [0] pass
+d 8 n 8 D 35309407 3/40353607:16 23461405/40353608:2 33784421/40353608:1 before planes [0] pass
+d 10 n 4 D 53145 2/59049:32 23627/59050:2 14179/59050:1 before planes [0] pass
+d 12 n 4 D 147631 2/161051:4 147641/161052:1 before planes [0] pass
+d 12 n 6 D 17863241 2/19487171:8 17/19487172:1 before planes [0] pass
+d 14 n 4 D 344773 2/371293:4 233873/371294:2 368889/371294:1 before planes [0] pass
+d 14 n 6 D 58266481 2/62748517:8 6712023/62748518:1 before planes [0] pass
+d 20 n 4 D 2352295 2/2476099:4 157577/2476100:2 738377/2476100:1 before planes [0] pass
+d 32 n 4 D 27734491 3/28629151:4 9055717/28629152:2 13027141/28629152:1 before planes [0] pass
+d 5 n 4 D 820 5/1024:32 252/1025:3 before planes [0, 560, 800] NEGATIVE CONTROL
+d 3 n 4 Jacobi triples 462 opposite pairs 231 permutation signs 20
+d 3 n 6 Jacobi triples 7310 opposite pairs 3655 permutation signs 84
+d 3 n 8 Jacobi triples 116622 opposite pairs 58311 permutation signs 324
+d 4 n 4 Jacobi triples 33306 opposite pairs 16653 permutation signs 162
+d 3 n 4 p 5 unique node t 2 torus counts [204, 206, 204, 205] primitive traces [-25, None, -25, 0]
+d 3 n 4 p 7 unique node t 2 torus counts [1167, 1076, 1106, 1090, 1141, 1085] primitive traces [56, None, -21, -21, 14, -42]
+d 3 n 4 p 13 unique node t 4 torus counts [19241, 19137, 19137, 19045, 19241, 19046, 19327, 18846, 19046, 19136, 19249, 19240] primitive traces [156, 52, 52, None, 156, -39, 130, -351, -39, -117, 52, -13]
+d 4 n 4 p 5 unique node t 3 torus counts [191, 201, 221, 206] primitive traces [-20, -10, None, -5]
+d 4 n 4 p 7 unique node t 2 torus counts [1086, 1111, 1062, 1160, 1111, 1135] primitive traces [-49, None, -49, 49, 0, 0]
+d 4 n 4 p 11 unique node t 2 torus counts [9103, 9103, 9103, 8982, 8982, 9224, 8982, 8982, 9345, 9103] primitive traces [0, None, 0, -121, -121, 121, -121, -121, 242, 0]
+d 4 n 4 p 13 unique node t 3 torus counts [18910, 19271, 19167, 19115, 19170, 19102, 19011, 19196, 19336, 18946, 19180, 19287] primitive traces [-273, 130, None, -26, -13, -39, -130, 13, 195, -195, 39, 104]
+d 5 n 4 p 7 unique node t 1 torus counts [1160, 1111, 1078, 1062, 1176, 1078] primitive traces [None, 0, -49, -49, 49, -49]
+d 5 n 4 p 11 unique node t 10 torus counts [9180, 9140, 8975, 9100, 9150, 9020, 9080, 9230, 9050, 8984] primitive traces [0, 66, 0, 0, 0, -154, -44, 231, 0, None]
+d 5 n 4 p 13 unique node t 6 torus counts [19310, 19141, 19141, 19366, 18972, 19310, 19310, 18972, 18972, 19028, 19141, 19028] primitive traces [169, 0, 0, 169, -169, None, 169, -169, -169, -169, 0, -169]
+d 6 n 4 p 7 unique node t 2 torus counts [1146, 1101, 1086, 1110, 1116, 1106] primitive traces [27, None, -33, -9, -3, -13]
+d 6 n 4 p 11 unique node t 9 torus counts [9151, 8970, 9091, 8970, 9091, 9091, 9212, 9091, 9212, 9030] primitive traces [0, -121, 0, -121, 0, 0, 121, 0, None, -121]
+d 6 n 4 p 13 unique node t 5 torus counts [19247, 19230, 19366, 19151, 19076, 18990, 19302, 19180, 19021, 18911, 19152, 19065] primitive traces [92, 75, 211, -4, None, -165, 147, 25, -134, -244, -3, -90]
+d 8 n 4 p 5 unique node t 2 torus counts [191, 201, 221, 206] primitive traces [-20, None, 10, -5]
+d 8 n 4 p 13 unique node t 12 torus counts [19220, 19129, 19103, 19220, 18882, 19532, 19116, 19090, 19090, 19038, 19181, 19090] primitive traces [65, -26, -52, 65, -273, 377, -39, -65, -65, -117, 26, None]
