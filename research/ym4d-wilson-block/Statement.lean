@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath.Kernel
 
 /-!
@@ -10,7 +12,7 @@ and normalized product Haar. The four links with the same tail are one Hamming s
 The side n cube sits two lattice units inside a padded torus so no local interaction
 wraps across the block. Only faces incident on variable links enter the density.
 
-These claims concern robustness to changing individual strengths. Neither claim
+These claims concern robustness to changing individual strengths. No claim
 asserts an obstruction for constant homogeneous strengths.
 -/
 
@@ -111,5 +113,107 @@ and b. The bound uses the full block-volume normalization. -/
 def Claim.cubicBlockObstruction : Prop :=
   ∀ b : ℝ, 2^224 ≤ b → ∀ n : ℕ, 2 ≤ n →
     max 2 ((n : ℝ)^3 / 2^191) ≤ binaryQ n b
+
+namespace Sheet
+
+/-- Four colors encode b, the positive floor, one and a tunable cap strength.
+Only the first sixteen values in each of x and y can have a non-bulk color.
+Each z,t period has 32 sites. -/
+abbrev Pattern := (Fin 4 → ℕ) → Fin 4 → Fin 4 → Fin 4
+
+def color (P : Pattern) (x : Fin 4 → ℤ) (i j : Fin 4) : Fin 4 :=
+  if 0 ≤ x 0 ∧ x 0 < 16 ∧ 0 ≤ x 1 ∧ x 1 < 16 then
+    P (fun a => (x a % 32).toNat) i j
+  else 0
+
+def caps (P : Pattern) : Prop :=
+  ∀ (x : Fin 4 → ℤ) (i j : Fin 4), i < j →
+    (color P x i j = 3 ↔
+      i = 0 ∧ j = 1 ∧ x 0 = 8 ∧ x 1 = 8 ∧ x 2 % 16 = 8 ∧ x 3 % 16 = 8)
+
+def coupling (b h : ℝ) (c : Fin 4) : ℝ :=
+  if c = 0 then b else if c = 1 then 1 / 2^24 else if c = 2 then 1 else h
+
+def localStrengths (P : Pattern) (b h : ℝ) (d : Fin 4 → ℤ) (p : Face n) : ℝ :=
+  coupling b h (color P (fun a => ((p.1.1 a).val : ℤ) + d a) p.1.2.1 p.1.2.2)
+
+def influence (P : Pattern) (b h : ℝ) (y : Site n) : ℝ :=
+  sSup {r : ℝ | ∃ (d : Fin 4 → ℤ) (η ξ : Field n),
+    (∀ e : Edge n, e.1 ≠ y → η e = ξ e) ∧
+    r = cost (localStrengths P b h d) η ξ}
+
+def blockQ (P : Pattern) (b h : ℝ) (n : ℕ) : ℝ :=
+  (∑ y ∈ exteriorSites n, influence P b h y) / (n : ℝ)^4
+
+def shape (L m : ℕ) (i : Fin 4) : ℕ := if i = 3 then m else L
+
+instance shape_ne (L m : ℕ) [NeZero L] [NeZero m] (i : Fin 4) :
+    NeZero (shape L m i) := by
+  unfold shape
+  split <;> infer_instance
+
+abbrev Twist := Fin 4 → Bool
+
+def twists : Finset Twist := Finset.univ.filter fun g => g 3 = false
+
+variable {L m : ℕ} [NeZero L] [NeZero m]
+
+def plaquetteColor (P : Pattern) (p : Plaquette4D (shape L m)) : Fin 4 :=
+  color P (fun a => ((p.1.1 a).val : ℤ)) p.1.2.1 p.1.2.2
+
+/-- Electric twist on temporal faces at the joint spatial and temporal seam. -/
+def flux (g : Twist) (p : Plaquette4D (shape L m)) : ℝ :=
+  if p.1.2.2 = 3 ∧ g p.1.2.1 = true ∧
+    (p.1.1 p.1.2.1).val + 1 = L ∧ (p.1.1 3).val + 1 = m then -1 else 1
+
+def defect (g : Twist) (U : GaugeConfig 2 (shape L m)) (p : Plaquette4D (shape L m)) : ℝ :=
+  1 - flux g p * (1 - WilsonPolymer.plaquetteActionDefect U p)
+
+def twisted (P : Pattern) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] (g : Twist) : ℝ :=
+  ∫ U : GaugeConfig 2 (shape L m), Real.exp (-(∑ p : Plaquette4D (shape L m),
+    coupling b h (plaquetteColor P p) * defect g U p)) ∂(configHaar 2 (shape L m))
+
+def Z (P : Pattern) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  twisted P b h L m (fun _ => false)
+
+def Z₀ (P : Pattern) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  (∑ g ∈ twists, twisted P b h L m g) / 8
+
+def replica (P : Pattern) (b h : ℝ) (k : ℕ) [NeZero k] : Prop :=
+  let c := 2 - 48 * Real.exp (-b / 2^37)
+  c * Z P b h (16*k) (16*k) ≤ (Z P b h (16*k) (8*k))^2 ∧
+  c * Z₀ P b h (16*k) (64*k) ≤ (Z₀ P b h (16*k) (32*k))^2
+
+def complexStrength (b : ℝ) (h : ℂ) (c : Fin 4) : ℂ :=
+  if c = 3 then h else (coupling b 0 c : ℂ)
+
+def twistedComplex (P : Pattern) (b : ℝ) (L m : ℕ) [NeZero L] [NeZero m]
+    (g : Twist) (h : ℂ) : ℂ :=
+  ∫ U : GaugeConfig 2 (shape L m), Complex.exp (-(∑ p : Plaquette4D (shape L m),
+    complexStrength b h (plaquetteColor P p) * (defect g U p : ℂ))) ∂(configHaar 2 (shape L m))
+
+def partition (P : Pattern) (b : ℝ) (L m : ℕ) [NeZero L] [NeZero m]
+    (projected : Bool) (h : ℂ) : ℂ :=
+  if projected then (∑ g ∈ twists, twistedComplex P b L m g h) / 8
+  else twistedComplex P b L m (fun _ => false) h
+
+def pinch (P : Pattern) (b h : ℝ) (k : ℕ) [NeZero k] (projected : Bool) : Prop :=
+  let F := partition P b (16*k) (64*k) projected
+  ∃ z : ℂ, ‖(4 * (k : ℂ)^2) * (z - (h : ℂ)) - Complex.I * (Real.pi : ℂ) / 2‖ < 1 / 2^14 ∧
+    F z = 0 ∧ deriv F z ≠ 0 ∧ partition P b (16*k) (32*k) projected z ≠ 0
+
+end Sheet
+
+open Sheet
+
+/-- One fixed four-color pattern for all bulk strengths and sizes.
+The common calibration for the two replica inequalities also centers a projected zero.
+The ordinary zero can use a different calibration. -/
+def Claim.positiveSheet : Prop :=
+  ∃ P : Pattern, caps P ∧ ∀ b : ℝ, 2^80 ≤ b →
+    (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ ∀ n : ℕ, 1 ≤ n → 1 ≤ blockQ P b h n) ∧
+    ∀ j : ℕ, 6 ≤ j →
+      (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ replica P b h (2^j) ∧ pinch P b h (2^j) true) ∧
+      (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ pinch P b h (2^j) false)
 
 end TruthMines.Results.YangMills4DBlockInfluence
