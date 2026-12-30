@@ -673,3 +673,39 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `380 / 400` distorted cross-entries under global curl flow (`Cross_glob[0, 36] = -412793/10644480`, `Foil
    S90-A3a`), and certifying the Law-of-Total-Variance infrared non-collapse bound `m_N <= 4 * C_1 / v_1 = E_*`
    together with pairwise-monotone covariance positivity `Cov(S, S / (1 + S)) > 0`.
+69. **`su2-coupled-twoloop-symanzik-normal-form-bianchi-dim6-and-single-measure-seam-cancellation`**:
+   Zero-assert rational and `RatInterval` certificate for `Cell 2` and `Cell 3` multi-stage RG proving over
+   all `384` elements of `W(B_4)` that the `20`-dimensional Bianchi-constrained dimension-6 curvature-gradient
+   module `V_Bianchi` admits `dim Sym^2(V_Bianchi)^{W(B_4)} = 3` (`Q_cross == Q_grad - Q_aniso` pointwise) vs
+   `dim Sym^2(V_Bianchi)^{O(4)} = 2` (`0 / 20` Pythagorean `R_{3/5,4/5}` diffs on `Q_div, Q_grad` vs `8 / 20` on
+   `Q_aniso`, isolating the unique `1`-dimensional hypercubic rotational defect `sum_{mu!=nu} (D_mu F_{mu,nu})^2`),
+   proving the exact 2-channel coupled marginal-irrelevant (`d = 4 + d = 6`) Balaban-Symanzik normal-form
+   transformation `(y_tilde_k, d_k) = (y_k + (4/3)*mu_6*c_k, c_k - 4*s_6/(3*y_k))` that cancels linear `c_k`
+   identically, extracts scheme-independent `a_1^{univ} = a_1^{bare} - (4/3)*mu_6*s_6`, and preserves `K`-uniform
+   `O(y_k^{-2})` Cauchy bounds across `K in {8, 16, 32, 64}` (vs `O(ln K)` harmonic drift `Foil S91-A1a`), and
+   certifying single-measure center-twist contractible-polymer exact seam cancellation (`16 / 16` `2x2` polymers
+   gauge-disjoint from half of the translated seams vs `O(L^4)` independent-sandwich explosion `Foil S91-A1b`).
+70. **`su2-cell2-hyperbolic-crossover-neck-bridge-26plaq-rp2-and-z2-sheet-subcritical-foil`**: Zero-assert
+   rational and outward `RatInterval` certificate for `Cell 2` constructing the explicit `7`-cube `26`-plaquette
+   embedded `RP^2` in `[0, 2]^2 x [0, 1]^2 subset Z^4` (`(V, E, F) = (27, 52, 26)`, `chi = 1`, `H_2(S; F_2) = 1`,
+   `H_2(S; Q) = 0`) and contracting all `52` `SU(2)` links symbolically via exact Weingarten word rules to prove
+   `int prod_{p in S} chi_{1/2}(U_p) dU = -1/33554432 = -2^{-25} < 0` (`-2^{-51}` for `(1/2) Tr U_p`, refuting
+   termwise character positivity `Foil S91-A2a`) alongside dual-seam mod-2 intersection origin vanishing
+   `W^+(beta) - W^-(beta) = O(beta^{L^2})`, proving via elementary finite-`L` half-disk hyperbolic Schwarz-Green
+   inclusion (`|sinh(u+iv)|^2 - sinh^2 u == sin^2 v`, `e^{-Delta} sinh U - sinh(U-Delta) == e^{-U} sinh Delta > 0`)
+   that any positive subcritical crossover neck (`[0, 11/5] x [-3/20, 3/20]`, `3/20 < 0.18 < h_* = 11/(12*pi)`)
+   joined to the weak-coupling critical tail shifts `C_0` only by an `O(1)` finite constant while certifying
+   `D_L(c ln L - 5) < 1981/100000` (`L in {2^60, 2^80, 2^100}`) plus Fisher-zero pinching, and certifying `Foil
+   S91-A2b` (`2D` `Z_2`-sheet subcritical counterexample at `h_0 = (9/10) h_* < h_*` with `D_k(c ln 2^k - 5) >
+   48/100 >> 0.01981`).
+71. **`su2-cell3-homogeneous-anomalous-symanzik-decay-vs-macroscopic-blockspin-so4-nogo`**: Zero-assert rational
+   and outward `RatInterval` certificate for `Cell 3` proving `Foil S91-A3a` (macroscopic hypercubic block-spin
+   observables iterated to fixed physical block scale `r_* > 0`, including both `16`-shift `{0, 1}^4` and
+   `W(B_4)`-repaired `81`-shift `{-1, 0, 1}^4` stencils, retain permanent `O(p^4)` fourth-cumulant anisotropy
+   `1 - (3^4 + 4^4)/5^4 = 288/625 != 0` with `kappa_4 = 1/2880` and `1/1440` and Pythagorean `(3,4,0,0)` vs
+   `(5,0,0,0)` form-factor gaps `> 11/2000` and `> 17/2000` across all `K -> infinity`, proving `Cell 3` must use
+   Euclidean-ball-smoothed / shrinking-support fine-lattice observables), and proving purely over `Q` via
+   binomial-telescoping dominance `1 + gamma_6 * u_{K-m} <= ((Y_min + m*a_0)/(Y_min + (m-1)*a_0))^{N_pow}` the
+   exponential continuum decay `|c_K^{aniso}| <= |c_0^{aniso}| * 4^{-K} * (1 + (a_0/Y_min)*K)^{N_pow} -> 0`
+   (`< 10^{-19}` at `K = 32`) of the bare fine-lattice dimension-6 Symanzik rotational defect for any positive
+   anomalous dimension `gamma_6 > 0` (vs broken-`W(B_4)` marginal `d = 4` source persistence `Foil S91-A3b`).

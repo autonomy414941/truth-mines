@@ -2190,5 +2190,108 @@
     "rp_positive_count": 20,
     "rp_min_value": "83/20790",
     "rp_max_value": "1999/41580"
+  },
+  "symanzik_normal_form_bianchi_dim6": {
+    "ambient_grad_dim": 24,
+    "bianchi_eq_count": 4,
+    "v_bianchi_dim": 20,
+    "wb4_group_order": 384,
+    "wb4_quadratic_inv_dim": 3,
+    "o4_quadratic_inv_dim": 2,
+    "hypercubic_dim6_defect_dim": 1,
+    "q_aniso_pythagorean_diffs": 8,
+    "normal_form_shift_coeff": "4/3",
+    "octave_counts": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "torus_4x4_plaquettes": 16,
+    "torus_4x4_seam_plaquettes": 4,
+    "torus_4x4_off_seam_plaquettes": 12
+  },
+  "cell2_hyperbolic_neck_and_rp2": {
+    "rp2_cubes": [
+      [
+        [0, 0, 0, 0],
+        0
+      ],
+      [
+        [0, 1, 0, 0],
+        1
+      ],
+      [
+        [0, 1, 0, 0],
+        2
+      ],
+      [
+        [1, 0, 0, 0],
+        2
+      ],
+      [
+        [1, 1, 0, 0],
+        2
+      ],
+      [
+        [0, 0, 0, 0],
+        3
+      ],
+      [
+        [1, 0, 0, 0],
+        3
+      ]
+    ],
+    "rp2_vertices": 27,
+    "rp2_edges": 52,
+    "rp2_faces": 26,
+    "rp2_euler_char": 1,
+    "rp2_f2_h2_dim": 1,
+    "rp2_q_h2_dim": 0,
+    "rp2_spin_half_char_integral": "-1/33554432",
+    "rp2_wilson_half_trace_integral": "-1/2251799813685248",
+    "neck_b0": "11/5",
+    "neck_half_width": "3/20",
+    "bound_m": "2",
+    "shift_c0": "5",
+    "margin_a": "1",
+    "seed_d_threshold": "1981/100000",
+    "tail_l_dyadic_powers": [
+      60,
+      80,
+      100
+    ],
+    "subcritical_width_ratio": "9/10",
+    "subcritical_dyadic_powers": [
+      220,
+      240,
+      260
+    ],
+    "subcritical_d_floor": "48/100"
+  },
+  "cell3_anomalous_symanzik_vs_blockspin_nogo": {
+    "pythagorean_norm_sq": 25,
+    "axis_fourth_moment": 625,
+    "pythagorean_fourth_moment": 337,
+    "relative_fourth_moment_defect": "288/625",
+    "cumulant_4_16shift": "1/2880",
+    "cumulant_4_81shift": "1/1440",
+    "macroscopic_r_star": "1/2",
+    "block16_anisotropy_floor": "11/2000",
+    "block81_anisotropy_floor": "17/2000",
+    "dyadic_refinements": [
+      4,
+      8,
+      12
+    ],
+    "y_min": "25",
+    "a0_step": "3/50",
+    "gamma6_test": "1/5",
+    "n_pow": 4,
+    "anomalous_octaves": [
+      8,
+      16,
+      32
+    ]
   }
 }

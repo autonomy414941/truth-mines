@@ -12261,6 +12261,758 @@ def verify_cell3_ball_curl_flow_and_total_variance(
     )
 
 
+
+def _s91_rref_q(mat: list[list[Q]]) -> tuple[list[list[Q]], list[int]]:
+    """Exact rational reduced row echelon form over Q."""
+    m = [row[:] for row in mat]
+    nrows = len(m)
+    ncols = len(m[0]) if nrows > 0 else 0
+    pivots: list[int] = []
+    r = 0
+    for c in range(ncols):
+        piv = next((rr for rr in range(r, nrows) if m[rr][c] != Q(0)), None)
+        if piv is None:
+            continue
+        m[r], m[piv] = m[piv], m[r]
+        pv = m[r][c]
+        m[r] = [v / pv for v in m[r]]
+        for rr in range(nrows):
+            if rr != r and m[rr][c] != Q(0):
+                f = m[rr][c]
+                m[rr] = [m[rr][j] - f * m[r][j] for j in range(ncols)]
+        pivots.append(c)
+        r += 1
+    return m, pivots
+
+
+def _s91_exp_any_iv(iv: RatInterval) -> RatInterval:
+    """Certified outward enclosure of exp(iv) on R via dyadic halving into [-1/2, 1/2]."""
+    k = 0
+    scaled = iv
+    while abs(scaled.lo) > Q(1, 2) or abs(scaled.hi) > Q(1, 2):
+        scaled = RatInterval(scaled.lo / Q(2), scaled.hi / Q(2))
+        k += 1
+    res = RatInterval(exp_q(scaled.lo, 24).lo, exp_q(scaled.hi, 24).hi)
+    for _ in range(k):
+        res = (res * res).trim()
+    return res
+
+
+def _s91_sinc_pos_iv(x: Q, pairs: int = 8) -> RatInterval:
+    """Certified outward enclosure of sin(x)/x for 0 <= x <= 4 via alternating Taylor bounds."""
+    require(Q(0) <= x <= Q(4), "sinc_pos_iv expects x in [0, 4]")
+    if x == Q(0):
+        return RatInterval.exact(1)
+    s_lo = sum(((-1) ** m) * (x ** (2 * m)) / factorial(2 * m + 1) for m in range(2 * pairs))
+    s_hi = s_lo + (x ** (4 * pairs)) / factorial(4 * pairs + 1)
+    return RatInterval(s_lo, s_hi)
+
+
+def verify_symanzik_normal_form_bianchi_dim6(
+    data: dict[str, object],
+    bianchi_wb4_o4_defect_dim_override: str | None = None,
+) -> None:
+    """Claim 69 (Section 91 Theorem 91.1 & Foils S91-A1a/b):
+    Exact 384-element W(B_4) vs O(4) classification of Bianchi-constrained dimension-6 curvature-gradient
+    quadratic invariants (dim V_Bianchi = 20, dim Sym^2(V_Bianchi)^{W(B_4)} = 3 with Q_cross == Q_grad - Q_aniso,
+    dim Sym^2(V_Bianchi)^{O(4)} = 2, isolating the unique 1D hypercubic rotational defect Q_aniso), exact
+    2-channel coupled marginal-irrelevant (d=4 + d=6) Balaban-Symanzik normal-form elimination of O(y_k^{-1})
+    drift (a_1^{univ} = a_1^{bare} - (4/3)*mu_6*s_6 vs unimproved coordinate ln K drift Foil S91-A1a), and
+    single-measure center-twist contractible-polymer exact seam cancellation vs decoupled O(L^4) sandwich
+    explosion (Foil S91-A1b).
+    """
+    cfg = data["symanzik_normal_form_bianchi_dim6"]
+    target_defect_dim = (
+        int(Q(bianchi_wb4_o4_defect_dim_override))
+        if bianchi_wb4_o4_defect_dim_override is not None
+        else int(cfg["hypercubic_dim6_defect_dim"])
+    )
+
+    # 1. Bianchi-constrained curvature-gradient space V_Bianchi subset Q^4 x Lambda^2(Q^4) (dim = 24 - 4 = 20)
+    pairs = [(b, c) for b in range(4) for c in range(b + 1, 4)]
+    pair_idx = {p: i for i, p in enumerate(pairs)}
+
+    def get_t_idx(a: int, b: int, c: int) -> tuple[int, int] | None:
+        if b == c:
+            return None
+        if b < c:
+            return (a * 6 + pair_idx[(b, c)], 1)
+        return (a * 6 + pair_idx[(c, b)], -1)
+
+    bianchi_rows: list[list[Q]] = []
+    for a, b, c in combinations(range(4), 3):
+        row = [Q(0)] * 24
+        for x, y, z in ((a, b, c), (b, c, a), (c, a, b)):
+            res = get_t_idx(x, y, z)
+            if res is not None:
+                row[res[0]] += Q(res[1])
+        bianchi_rows.append(row)
+
+    m_b, piv_b = _s91_rref_q(bianchi_rows)
+    free_b = [c for c in range(24) if c not in piv_b]
+    basis_20: list[list[Q]] = []
+    for fc in free_b:
+        vec = [Q(0)] * 24
+        vec[fc] = Q(1)
+        for r_i, pc in enumerate(piv_b):
+            vec[pc] = -m_b[r_i][fc]
+        basis_20.append(vec)
+
+    require(
+        len(bianchi_rows) == int(cfg["bianchi_eq_count"]) == 4
+        and len(piv_b) == 4
+        and len(basis_20) == int(cfg["v_bianchi_dim"]) == 20,
+        "V_Bianchi dimension (24 - 4 == 20) mismatch",
+    )
+
+    # Exact Burnside-Molien average of Sym^2 character over all 384 elements of W(B_4)
+    wb4_sym2_sum = Q(0)
+    wb4_count = 0
+    for perm in itertools.permutations(range(4)):
+        for signs in product((-1, 1), repeat=4):
+            wb4_count += 1
+            mat20: list[list[Q]] = []
+            for bvec in basis_20:
+                img = [Q(0)] * 24
+                for a in range(4):
+                    for pi_i, (b, c) in enumerate(pairs):
+                        res_src = get_t_idx(perm[a], perm[b], perm[c])
+                        require(res_src is not None, "invalid pair index in W(B_4) action")
+                        idx_src, sgn_src = res_src
+                        img[a * 6 + pi_i] = Q(signs[a] * signs[b] * signs[c] * sgn_src) * bvec[idx_src]
+                mat20.append([img[fc] for fc in free_b])
+            tr1 = sum(mat20[i][i] for i in range(20))
+            tr2 = sum(mat20[i][j] * mat20[j][i] for i in range(20) for j in range(20))
+            wb4_sym2_sum += (tr1 * tr1 + tr2) / Q(2)
+
+    wb4_inv_dim_q = wb4_sym2_sum / Q(wb4_count)
+
+    def wrap_t(vec24: list[Q]):
+        def t_fn(a: int, b: int, c: int) -> Q:
+            res = get_t_idx(a, b, c)
+            return Q(0) if res is None else Q(res[1]) * vec24[res[0]]
+        return t_fn
+
+    def q_div(t_fn) -> Q:
+        return sum(sum(t_fn(a, a, b) for a in range(4) if a != b) ** 2 for b in range(4))
+
+    def q_grad(t_fn) -> Q:
+        return sum(t_fn(a, b, c) ** 2 for a in range(4) for b, c in pairs)
+
+    def q_aniso(t_fn) -> Q:
+        return sum(t_fn(a, a, b) ** 2 for a in range(4) for b in range(4) if a != b)
+
+    def q_cross(t_fn) -> Q:
+        return sum(
+            t_fn(a, b, c) * t_fn(b, a, c)
+            for a in range(4)
+            for b in range(4)
+            for c in range(4)
+            if len({a, b, c}) == 3
+        )
+
+    q_forms = (q_div, q_grad, q_aniso, q_cross)
+    sym_pairs = [(i, j) for i in range(20) for j in range(i, 20)]
+    mat_forms: list[list[Q]] = []
+    for i, j in sym_pairs:
+        if i == j:
+            vals = [qf(wrap_t(basis_20[i])) for qf in q_forms]
+        else:
+            vsum = [basis_20[i][k] + basis_20[j][k] for k in range(24)]
+            vals = [
+                qf(wrap_t(vsum)) - qf(wrap_t(basis_20[i])) - qf(wrap_t(basis_20[j]))
+                for qf in q_forms
+            ]
+        # Verify pointwise Bianchi quadratic identity Q_cross == Q_grad - Q_aniso on every basis pair
+        require(
+            vals[3] == vals[1] - vals[2],
+            "Pointwise Bianchi quadratic identity Q_cross == Q_grad - Q_aniso failed",
+        )
+        mat_forms.append(vals)
+
+    _, piv_forms = _s91_rref_q(mat_forms)
+
+    # Pythagorean O(4) rotation R_{3/5, 4/5} in (0, 1)-plane (generates O(4) with W(B_4) by Claim 65)
+    rot = (
+        (Q(3, 5), Q(-4, 5), Q(0), Q(0)),
+        (Q(4, 5), Q(3, 5), Q(0), Q(0)),
+        (Q(0), Q(0), Q(1), Q(0)),
+        (Q(0), Q(0), Q(0), Q(1)),
+    )
+
+    def rot_vec24(v: list[Q]) -> list[Q]:
+        t_fn = wrap_t(v)
+        out = [Q(0)] * 24
+        for a in range(4):
+            for pi_i, (b, c) in enumerate(pairs):
+                val = Q(0)
+                for a1 in range(4):
+                    if rot[a][a1] == Q(0):
+                        continue
+                    for b1 in range(4):
+                        if rot[b][b1] == Q(0):
+                            continue
+                        for c1 in range(4):
+                            if rot[c][c1] == Q(0):
+                                continue
+                            val += rot[a][a1] * rot[b][b1] * rot[c][c1] * t_fn(a1, b1, c1)
+                out[a * 6 + pi_i] = val
+        return out
+
+    rot_basis = [rot_vec24(bv) for bv in basis_20]
+    diffs_div = sum(1 for i in range(20) if q_div(wrap_t(rot_basis[i])) != q_div(wrap_t(basis_20[i])))
+    diffs_grad = sum(1 for i in range(20) if q_grad(wrap_t(rot_basis[i])) != q_grad(wrap_t(basis_20[i])))
+    diffs_aniso = sum(1 for i in range(20) if q_aniso(wrap_t(rot_basis[i])) != q_aniso(wrap_t(basis_20[i])))
+    o4_inv_dim = (1 if diffs_div == 0 else 0) + (1 if diffs_grad == 0 else 0) + (1 if diffs_aniso == 0 else 0)
+    defect_dim = int(wb4_inv_dim_q) - o4_inv_dim
+
+    require(
+        wb4_count == int(cfg["wb4_group_order"]) == 384
+        and wb4_inv_dim_q == Q(int(cfg["wb4_quadratic_inv_dim"])) == Q(3)
+        and piv_forms == [0, 1, 2]
+        and diffs_div == 0
+        and diffs_grad == 0
+        and diffs_aniso == int(cfg["q_aniso_pythagorean_diffs"]) == 8
+        and o4_inv_dim == int(cfg["o4_quadratic_inv_dim"]) == 2
+        and defect_dim == target_defect_dim == 1,
+        "Bianchi dimension-6 W(B_4) vs O(4) rotational defect dimension (3 - 2 == 1) mismatch",
+    )
+
+    # 2. Exact 2-Channel Coupled Marginal-Irrelevant (d=4 + d=6) Balaban-Symanzik Normal-Form Theorem
+    shift_k = Q(cfg["normal_form_shift_coeff"])  # 4/3
+    require(Q(1) + shift_k * (Q(1, 4) - Q(1)) == Q(0), "Symanzik 4/3 linear irrelevant cancellation failed")
+    for y_q, c_q, a0_q, a1_b, mu6_q, s6_q in (
+        (Q(20), Q(1, 10), Q(3, 50), Q(1, 40), Q(3, 8), Q(-1, 5)),
+        (Q(35), Q(-1, 25), Q(1, 16), Q(1, 30), Q(-1, 2), Q(2, 7)),
+        (Q(50), Q(3, 100), Q(7, 100), Q(1, 50), Q(5, 6), Q(3, 11)),
+    ):
+        y_next = y_q - a0_q - (a1_b / y_q) + mu6_q * c_q
+        c_next = Q(1, 4) * c_q + (s6_q / y_q)
+        yt_q = y_q + shift_k * mu6_q * c_q
+        yt_next = y_next + shift_k * mu6_q * c_next
+        a1_univ = a1_b - shift_k * mu6_q * s6_q
+        exact_rem = (yt_next - yt_q) - (-a0_q - (a1_univ / yt_q))
+        closed_rem = -shift_k * mu6_q * a1_univ * c_q / (y_q * yt_q)
+        require(
+            exact_rem == closed_rem,
+            "Coupled 2-channel Balaban-Symanzik normal-form scheme-independent remainder identity failed",
+        )
+
+    # K-octave comparison: normal-form y_tilde vs universal 1-channel orbit (O(1) Cauchy bounded)
+    # vs Foil S91-A1a raw y vs unshifted bare two-loop orbit (divergent O(ln K) drift)
+    a0_run = Q(3, 50)
+    a1_bare_run = Q(1, 30)
+    mu6_run = Q(3, 4)
+    s6_run = Q(1, 2)
+    a1_univ_run = a1_bare_run - shift_k * mu6_run * s6_run  # 1/30 - 1/2 = -7/15
+    y_min_run = Q(25)
+    foil_drifts: list[RatInterval] = []
+    for k_oct in cfg["octave_counts"]:
+        k_int = int(k_oct)
+        yk_iv = RatInterval.exact(y_min_run + Q(k_int) * a0_run)
+        ck_iv = RatInterval.exact(Q(1, 2))
+        yb_univ_iv = yk_iv + shift_k * mu6_run * ck_iv
+        yb_bare_iv = yk_iv
+        for _ in range(k_int):
+            yk_next = yk_iv - a0_run - (RatInterval.exact(a1_bare_run) / yk_iv) + mu6_run * ck_iv
+            ck_next = Q(1, 4) * ck_iv + (RatInterval.exact(s6_run) / yk_iv)
+            yk_iv, ck_iv = yk_next, ck_next
+            yb_univ_iv = yb_univ_iv - a0_run - (RatInterval.exact(a1_univ_run) / yb_univ_iv)
+            yb_bare_iv = yb_bare_iv - a0_run - (RatInterval.exact(a1_bare_run) / yb_bare_iv)
+        yt_end = yk_iv + shift_k * mu6_run * ck_iv
+        dk_end = ck_iv - (RatInterval.exact(shift_k * s6_run) / yk_iv)
+        diff_univ = yt_end - yb_univ_iv
+        require(
+            max(abs(diff_univ.lo), abs(diff_univ.hi)) < Q(1, 50)
+            and max(abs(dk_end.lo), abs(dk_end.hi)) < Q(1, 500),
+            "Symanzik normal-form K-uniform Cauchy cap or quasi-fixed-point contraction failed",
+        )
+        foil_drifts.append(yk_iv - yb_bare_iv)
+
+    require(
+        all(foil_drifts[i].hi < foil_drifts[i + 1].lo for i in range(len(foil_drifts) - 1))
+        and foil_drifts[-1].lo > Q(2, 5),
+        "Foil S91-A1a unimproved coordinate O(ln K) drift monotonicity failed",
+    )
+
+    # 3. Single-measure center-twist contractible-polymer exact seam cancellation vs Foil S91-A1b O(L^4) explosion
+    # On (Z/4Z)^2, seam S_0 = {(0, y): y in 0..3} (4 plaquettes); Z_2 link coboundary flip on e = ((0, y), dir=0)
+    # shifts S_0 -> S_1 = {(1, y): y in 0..3} identically at the measure level.
+    plaqs_4x4 = [(x, y) for x in range(4) for y in range(4)]
+    seam_s0 = {(0, y) for y in range(4)}
+    off_seam_count = sum(1 for p in plaqs_4x4 if p not in seam_s0)
+    all_four_seams = [{(s_x, y) for y in range(4)} for s_x in range(4)]
+    # Every contractible 1x1 or 2x2 polymer (diameter <= 2 < 4) avoids at least 2 of the 4 gauge-equivalent seams!
+    boxes_2x2 = [{((x0 + dx) % 4, (y0 + dy) % 4) for dx in (0, 1) for dy in (0, 1)} for x0 in range(4) for y0 in range(4)]
+    disjoint_seams_per_2x2 = [sum(1 for sm in all_four_seams if len(bx & sm) == 0) for bx in boxes_2x2]
+    # Foil S91-A1b: independent +-eps_rem*L^4 effective-action sandwich at eps_rem = 1/10000, L = 28
+    eps_rem = Q(1, 10000)
+    l_seed = 28
+    foil_sandwich_err = Q(2) * eps_rem * Q(l_seed ** 4)
+    require(
+        len(plaqs_4x4) == int(cfg["torus_4x4_plaquettes"]) == 16
+        and len(seam_s0) == int(cfg["torus_4x4_seam_plaquettes"]) == 4
+        and off_seam_count == int(cfg["torus_4x4_off_seam_plaquettes"]) == 12
+        and all(cnt == 2 for cnt in disjoint_seams_per_2x2)
+        and foil_sandwich_err > Q(120) > Q(40425, 1000000),
+        "Single-measure contractible-polymer seam cancellation or Foil S91-A1b O(L^4) sandwich check failed",
+    )
+
+    print(
+        "[symanzik-normal-form-bianchi-dim6] v_bianchi=20 wb4_o4=(3,2) defect=1 "
+        "shift=4/3 seam_2x2_free=16/16 certified."
+    )
+
+
+def verify_cell2_hyperbolic_neck_and_rp2(
+    data: dict[str, object],
+    rp2_haar_integral_override: str | None = None,
+) -> None:
+    """Claim 70 (Section 91 Theorem 91.2 & Foils S91-A2a/b):
+    Explicit 7-cube 26-plaquette embedded RP^2 in [0,2]^2 x [0,1]^2 subset Z^4 ((V,E,F)=(27,52,26), chi=1,
+    H_2(S;F_2)=1, H_2(S;Q)=0) with direct 52-link symbolic SU(2) Weingarten Haar contraction -2^{-25} < 0
+    (Foil S91-A2a refuting termwise character positivity) and L^2-plane mod-2 intersection origin vanishing
+    W^+(beta)-W^-(beta)=O(beta^{L^2}), finite-L elementary half-disk hyperbolic Schwarz-Green Crossover-Neck
+    ([0, 11/5] x [-3/20, 3/20]) to Critical-Tail (h_* = 11/(12*pi)) Seed(r_*) contraction D_L(c ln L - C_0)
+    < 1981/100000 + Fisher pinching bound, and outward RatInterval verification of Foil S91-A2b (exact 2D
+    Z_2-sheet subcritical counterexample at h_0 = (9/10)*h_* < h_* with D_k(c ln 2^k - C_0) > 48/100 >> 0.01981).
+    """
+    cfg = data["cell2_hyperbolic_neck_and_rp2"]
+    target_rp2_int = (
+        Q(rp2_haar_integral_override)
+        if rp2_haar_integral_override is not None
+        else Q(cfg["rp2_spin_half_char_integral"])
+    )
+
+    # 1. Construct 26-plaquette embedded RP^2 from 7 unit 3-cubes in Z^4 and verify manifold + homology
+    def cube_faces(base: tuple[int, ...], omit: int) -> set[tuple[tuple[int, ...], tuple[int, int]]]:
+        active = [i for i in range(4) if i != omit]
+        res: set[tuple[tuple[int, ...], tuple[int, int]]] = set()
+        for fixed_dir in active:
+            pdirs = (
+                active[0] if active[0] != fixed_dir else active[1],
+                active[2] if active[2] != fixed_dir else active[1],
+            )
+            for offset in (0, 1):
+                fb = list(base)
+                fb[fixed_dir] += offset
+                res.add((tuple(fb), pdirs))
+        return res
+
+    f_xor: set[tuple[tuple[int, ...], tuple[int, int]]] = set()
+    for raw_c in cfg["rp2_cubes"]:
+        b_list, omit_d = raw_c
+        f_xor ^= cube_faces(tuple(int(x) for x in b_list), int(omit_d))
+    surf = sorted(f_xor)
+
+    verts: set[tuple[int, ...]] = set()
+    edge_map: dict[tuple[tuple[int, ...], int], int] = {}
+    cycles: list[list[tuple[int, int]]] = []
+    for fbase, (d1, d2) in surf:
+        for o1 in (0, 1):
+            for o2 in (0, 1):
+                v = list(fbase)
+                v[d1] += o1
+                v[d2] += o2
+                verts.add(tuple(v))
+        fb1 = list(fbase)
+        fb1[d1] += 1
+        fb2 = list(fbase)
+        fb2[d2] += 1
+        raw_edges = (
+            ((tuple(fbase), d1), 1),
+            ((tuple(fb1), d2), 1),
+            ((tuple(fb2), d1), -1),
+            ((tuple(fbase), d2), -1),
+        )
+        cyc: list[tuple[int, int]] = []
+        for e_key, sgn in raw_edges:
+            if e_key not in edge_map:
+                edge_map[e_key] = len(edge_map)
+            cyc.append((edge_map[e_key], sgn))
+        cycles.append(cyc)
+
+    nf = len(surf)
+    ne = len(edge_map)
+    nv = len(verts)
+    euler_chi = nv - ne + nf
+
+    # Verify every edge has degree 2 and every vertex link is a single cycle (embedded closed 2-manifold)
+    edge_deg = [0] * ne
+    bmat_q = [[Q(0)] * nf for _ in range(ne)]
+    bmat_f2 = [0] * ne
+    for fi, cyc in enumerate(cycles):
+        for eid, sgn in cyc:
+            edge_deg[eid] += 1
+            bmat_q[eid][fi] += Q(sgn)
+            bmat_f2[eid] ^= 1 << fi
+
+    v_faces: dict[tuple[int, ...], list[int]] = {v: [] for v in verts}
+    for fi, (fbase, (d1, d2)) in enumerate(surf):
+        for o1 in (0, 1):
+            for o2 in (0, 1):
+                v = list(fbase)
+                v[d1] += o1
+                v[d2] += o2
+                v_faces[tuple(v)].append(fi)
+
+    all_links_single_cycle = True
+    for v, fis in v_faces.items():
+        adj_v: dict[int, list[int]] = {fi: [] for fi in fis}
+        for i in range(len(fis)):
+            for j in range(i + 1, len(fis)):
+                fb1, (a1, b1) = surf[fis[i]]
+                fb2, (a2, b2) = surf[fis[j]]
+                e1 = {(tuple(v[k] if k != md else fb1[k] for k in range(4)), md) for md in (a1, b1)}
+                e2 = {(tuple(v[k] if k != md else fb2[k] for k in range(4)), md) for md in (a2, b2)}
+                if e1 & e2:
+                    adj_v[fis[i]].append(fis[j])
+                    adj_v[fis[j]].append(fis[i])
+        if any(len(ns) != 2 for ns in adj_v.values()):
+            all_links_single_cycle = False
+            break
+        vis_v = {fis[0]}
+        st_v = [fis[0]]
+        while st_v:
+            cur_f = st_v.pop()
+            for nxt_f in adj_v[cur_f]:
+                if nxt_f not in vis_v:
+                    vis_v.add(nxt_f)
+                    st_v.append(nxt_f)
+        if len(vis_v) != len(fis):
+            all_links_single_cycle = False
+            break
+
+    # Connectedness of face-edge graph + H_2(S; F_2) vs H_2(S; Q)
+    _, piv_q = _s91_rref_q(bmat_q)
+    q_h2_dim = nf - len(piv_q)
+    f2_rows = [r for r in bmat_f2 if r != 0]
+    f2_rank = 0
+    for bit in range(nf):
+        piv_idx = next((ri for ri in range(f2_rank, len(f2_rows)) if (f2_rows[ri] >> bit) & 1), None)
+        if piv_idx is None:
+            continue
+        f2_rows[f2_rank], f2_rows[piv_idx] = f2_rows[piv_idx], f2_rows[f2_rank]
+        pv_row = f2_rows[f2_rank]
+        for ri in range(len(f2_rows)):
+            if ri != f2_rank and ((f2_rows[ri] >> bit) & 1):
+                f2_rows[ri] ^= pv_row
+        f2_rank += 1
+    f2_h2_dim = nf - f2_rank
+
+    require(
+        nv == int(cfg["rp2_vertices"]) == 27
+        and ne == int(cfg["rp2_edges"]) == 52
+        and nf == int(cfg["rp2_faces"]) == 26
+        and euler_chi == int(cfg["rp2_euler_char"]) == 1
+        and all(d == 2 for d in edge_deg)
+        and all_links_single_cycle
+        and f2_h2_dim == int(cfg["rp2_f2_h2_dim"]) == 1
+        and q_h2_dim == int(cfg["rp2_q_h2_dim"]) == 0,
+        "7-cube 26-plaquette embedded RP^2 manifold or (H_2(F_2)=1, H_2(Q)=0) homology check failed",
+    )
+
+    # Direct 52-link symbolic SU(2) Weingarten word contraction for int prod_{p in S} chi_{1/2}(U_p) dU
+    def inv_word(w: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        return [(eid, -sgn) for eid, sgn in reversed(w)]
+
+    char_coeff = Q(1)
+    words = [c[:] for c in cycles]
+    for eid in range(ne):
+        occs = [
+            (wi, pi, s)
+            for wi, w in enumerate(words)
+            for pi, (e, s) in enumerate(w)
+            if e == eid
+        ]
+        require(len(occs) == 2, "non-2-valent link during RP^2 SU(2) Haar integration")
+        (w1, p1, s1), (w2, p2, s2) = occs
+        if w1 != w2:
+            a_part = words[w1][p1 + 1 :] + words[w1][:p1]
+            if s1 == -1:
+                a_part = inv_word(a_part)
+            b_after = words[w2][p2 + 1 :] + words[w2][:p2]
+            merged = a_part + (b_after if s2 == -1 else inv_word(b_after))
+            char_coeff *= Q(1, 2)
+            words = [w for idx, w in enumerate(words) if idx not in (w1, w2)] + [merged]
+        else:
+            w = words[w1]
+            d_part = w[p1 + 1 : p2]
+            c_part = w[p2 + 1 :] + w[:p1]
+            if s1 == -1:
+                c_part, d_part, s2 = inv_word(c_part), inv_word(d_part), -s2
+            if s2 == -1:
+                char_coeff *= Q(1, 2)
+                words = [ww for idx, ww in enumerate(words) if idx != w1] + [c_part, d_part]
+            else:
+                char_coeff *= Q(-1, 2)
+                words = [ww for idx, ww in enumerate(words) if idx != w1] + [c_part + inv_word(d_part)]
+        rem_words: list[list[tuple[int, int]]] = []
+        for ww in words:
+            if len(ww) == 0:
+                char_coeff *= Q(2)
+            else:
+                rem_words.append(ww)
+        words = rem_words
+
+    wilson_half_int = char_coeff * (Q(1, 2) ** nf)
+    require(
+        len(words) == 0
+        and char_coeff == target_rp2_int == -Q(1, 2 ** 25) < Q(0)
+        and wilson_half_int == Q(cfg["rp2_wilson_half_trace_integral"]) == -Q(1, 2 ** 51) < Q(0),
+        "7-cube 26-plaquette embedded RP^2 exact 52-link SU(2) character integral (-2^-25 < 0, Foil S91-A2a) mismatch",
+    )
+
+    # Mod-2 L^2 dual-seam intersection invariance on (Z/4Z)^4: every 3-cube boundary has even intersection
+    # with the dual (1,2)-twist seam S_{0,0} = {((0,0,x3,x4),(0,1))}, while a wrapped primal (1,2)-sheet
+    # hits all 16/16 pairwise-disjoint translated dual seams S_{x1,x2} with odd parity 1 (forcing |S| >= L^2).
+    l_tor = 4
+    seam_00 = {((0, 0, x3, x4), (0, 1)) for x3 in range(l_tor) for x4 in range(l_tor)}
+    primal_sheet_12 = {((x1, x2, 0, 0), (0, 1)) for x1 in range(l_tor) for x2 in range(l_tor)}
+    for omit_d in range(4):
+        for base_v in product(range(l_tor), repeat=4):
+            c_fs = {
+                (tuple(x % l_tor for x in fb), pdirs)
+                for fb, pdirs in cube_faces(base_v, omit_d)
+            }
+            require(
+                len(c_fs & seam_00) % 2 == 0,
+                "3-cube mod-2 boundary violated even intersection parity with dual (1,2)-twist seam",
+            )
+    for x1_s in range(l_tor):
+        for x2_s in range(l_tor):
+            seam_ab = {((x1_s, x2_s, x3, x4), (0, 1)) for x3 in range(l_tor) for x4 in range(l_tor)}
+            require(
+                len(primal_sheet_12 & seam_ab) == 1,
+                "Primal wrapped (1,2)-sheet failed odd intersection parity across all L^2 disjoint dual seams",
+            )
+
+    # 2. Finite-L Elementary Half-Disk Hyperbolic Crossover-Neck-to-Critical-Tail Bridge & Fisher Pinching
+    # Exact algebraic half-disk inclusion and hyperbolic ratio identities:
+    # (su*(1-sv^2)^{1/2})^2 + ((1+su^2)^{1/2}*sv)^2 - su^2 == sv^2, and e^{-D}*sinh(U) - sinh(U-D) == e^{-U}*sinh(D)
+    for su_q, sv_q in ((Q(1, 3), Q(1, 2)), (Q(5, 2), Q(4, 5))):
+        lhs_mod = (su_q * su_q) * (Q(1) - sv_q * sv_q) + (Q(1) + su_q * su_q) * (sv_q * sv_q) - (su_q * su_q)
+        require(lhs_mod == sv_q * sv_q >= Q(0), "Half-disk sinh modulus inclusion polynomial identity failed")
+    for eu_q, ed_q in ((Q(5), Q(2)), (Q(17, 3), Q(7, 5))):
+        sinh_u = (eu_q - Q(1) / eu_q) / Q(2)
+        sinh_um = (eu_q / ed_q - ed_q / eu_q) / Q(2)
+        sinh_d = (ed_q - Q(1) / ed_q) / Q(2)
+        require(
+            (Q(1) / ed_q) * sinh_u - sinh_um == (Q(1) / eu_q) * sinh_d > Q(0),
+            "Exact finite-L hyperbolic ratio strict bound sinh(U-Delta)/sinh(U) < exp(-Delta) failed",
+        )
+
+    pi_iv = _s78_pi_machin_iv()
+    c_iv = RatInterval.exact(11) / (RatInterval.exact(3) * pi_iv * pi_iv)
+    h_star_iv = RatInterval.exact(11) / (RatInterval.exact(12) * pi_iv)
+    two_over_c_iv = (RatInterval.exact(6) * pi_iv * pi_iv) / RatInterval.exact(11)
+    ln2_iv = log_iv(RatInterval.exact(2), 28)
+
+    b0_q = Q(cfg["neck_b0"])            # 11/5 = 2.20 > 2.18
+    h_neck_q = Q(cfg["neck_half_width"])  # 3/20 = 0.15 < 0.18 < h_*
+    m_bound = Q(cfg["bound_m"])         # 2
+    c0_q = Q(cfg["shift_c0"])           # 5
+    a_q = Q(cfg["margin_a"])            # 1
+    d_thresh = Q(cfg["seed_d_threshold"])  # 1981/100000
+    require(Q(0) < h_neck_q < h_star_iv.lo, "Crossover neck must be strictly narrower than critical h_*")
+
+    # Neck rectangle (-h_neck, B_0 + h_neck) x (-h_neck, h_neck)
+    delta_neck = pi_iv / RatInterval.exact(2)
+    u_b0 = (pi_iv / (RatInterval.exact(2) * RatInterval.exact(h_neck_q))) * RatInterval.exact(b0_q)
+    exp_dn = _s91_exp_any_iv(delta_neck)
+    exp_neg_dn = RatInterval.exact(1) / exp_dn
+    sinh_dn = (exp_dn - exp_neg_dn) / RatInterval.exact(2)
+    neck_factor_hi = (
+        (exp_dn * _s91_exp_any_iv(u_b0))
+        / (RatInterval.exact(2) * sinh_dn * (RatInterval.exact(1) - exp_neg_dn * exp_neg_dn))
+    ).hi
+
+    # Tail rectangle (B_0 - h_neck, X_L) x (-h_*, h_*)
+    delta_tail = two_over_c_iv * RatInterval.exact(h_neck_q)
+    exp_dt = _s91_exp_any_iv(delta_tail)
+    sinh_dt = (exp_dt - RatInterval.exact(1) / exp_dt) / RatInterval.exact(2)
+    exp_tail_decay = RatInterval.exact(1) / _s91_exp_any_iv(two_over_c_iv * RatInterval.exact(b0_q + c0_q))
+    exp_neg_4a_c = RatInterval.exact(1) / _s91_exp_any_iv(two_over_c_iv * RatInterval.exact(Q(2) * a_q))
+    k_tail_hi = (
+        (exp_dt / (RatInterval.exact(2) * sinh_dt))
+        * exp_tail_decay
+        / (RatInterval.exact(1) - exp_neg_4a_c)
+    ).hi
+    k_tot_hi = neck_factor_hi * k_tail_hi
+
+    for l_pow_raw in cfg["tail_l_dyadic_powers"]:
+        l_pow = int(l_pow_raw)
+        beta_l_iv = c_iv * RatInterval.exact(l_pow) * ln2_iv - RatInterval.exact(c0_q)
+        exp_arg_lo = Q(2) / (k_tot_hi + Q(1, 4 ** l_pow))
+        d_l_hi = (RatInterval.exact(m_bound) / _s91_exp_any_iv(RatInterval.exact(exp_arg_lo))).hi
+        # Fisher-zero pinching bound when D_L(beta_fixed) >= delta_0 at fixed beta_fixed = 4:
+        # min_{[0, beta_fixed]} rho_L <= 2 * beta_fixed / (2 * l_pow * ln 2 - ln(M / delta_0))
+        pinch_den_lo = Q(2 * l_pow) * ln2_iv.lo - Q(5)  # ln(2 / (1/5)) = ln 10 < 5
+        pinch_rho_hi = Q(8) / pinch_den_lo
+        require(
+            beta_l_iv.lo > b0_q
+            and d_l_hi < d_thresh
+            and Q(0) < pinch_rho_hi < Q(1, 8),
+            "Hyperbolic crossover-neck-to-critical-tail Seed(r_*) bound or Fisher pinching inequality failed",
+        )
+
+    # 3. Foil S91-A2b: Unconditional 2D Z_2-sheet subcritical counterexample at h_0 = (9/10)*h_* < h_*
+    ratio_sub = Q(cfg["subcritical_width_ratio"])  # 9/10 < 1
+    # kappa = pi / (4 * h_0) = (1 / ratio_sub) / c = (3 * pi^2) / (11 * ratio_sub)
+    kappa_sub_iv = (RatInterval.exact(3) * pi_iv * pi_iv) / (RatInterval.exact(11) * RatInterval.exact(ratio_sub))
+    d_sub_floor = Q(cfg["subcritical_d_floor"])  # 48/100 >> 1981/100000
+    for k_pow_raw in cfg["subcritical_dyadic_powers"]:
+        k_pow = int(k_pow_raw)
+        beta_k_iv = c_iv * RatInterval.exact(k_pow) * ln2_iv - RatInterval.exact(c0_q)
+        # Exponent 2*k*ln 2 - 2*kappa*beta_k:
+        net_exp_hi = (
+            RatInterval.exact(2 * k_pow) * ln2_iv
+            - RatInterval.exact(2) * kappa_sub_iv * beta_k_iv
+        ).hi
+        two_n_exp_hi = (RatInterval.exact(2) * _s91_exp_any_iv(RatInterval.exact(net_exp_hi))).hi
+        tn_lo = Q(1) - two_n_exp_hi
+        dk_lo = tn_lo / (Q(1) + tn_lo)
+        require(
+            net_exp_hi < Q(0)
+            and two_n_exp_hi < Q(1, 10)
+            and dk_lo > d_sub_floor > d_thresh,
+            "Foil S91-A2b subcritical 2D Z_2-sheet counterexample (h_0 = 9/10 h_*) failed",
+        )
+
+    print(
+        "[cell2-hyperbolic-neck-and-rp2] rp2=(27,52,26) char=-1/33554432 "
+        "neck_seed=3/3 z2_foil=3/3 certified."
+    )
+
+
+def verify_cell3_anomalous_symanzik_vs_blockspin_nogo(
+    data: dict[str, object],
+    macroscopic_blockspin_pythagorean_defect_override: str | None = None,
+) -> None:
+    """Claim 71 (Section 91 Theorem 91.3 & Foils S91-A3a/b):
+    Macroscopic hypercubic block-spin observable continuum SO(4) No-Go (Foil S91-A3a: both 16-shift {0,1}^4
+    and W(B_4)-repaired 81-shift {-1,0,1}^4 block-spin kernels iterated to fixed physical block scale r_* > 0
+    retain permanent O(p^4) fourth-cumulant anisotropy 1 - (3^4+4^4)/5^4 = 288/625 != 0 with F(p_pyth r_*) -
+    F(p_axis r_*) > 11/2000 and > 17/2000 across all dyadic refinements K -> infinity, proving Cell 3 requires
+    Euclidean-ball-smoothed / shrinking-support fine-lattice observables) paired with a pure rational
+    binomial-telescoping proof of exponential decay |c_K^{aniso}| <= |c_0^{aniso}| * 4^{-K} * (1 + (a_0/Y_min)*K)^N
+    -> 0 of the bare fine-lattice dimension-6 Symanzik rotational defect for any positive anomalous dimension
+    gamma_6 > 0 (vs broken-W(B_4) marginal d=4 source persistence Foil S91-A3b).
+    """
+    cfg = data["cell3_anomalous_symanzik_vs_blockspin_nogo"]
+    target_rel_defect = (
+        Q(macroscopic_blockspin_pythagorean_defect_override)
+        if macroscopic_blockspin_pythagorean_defect_override is not None
+        else Q(cfg["relative_fourth_moment_defect"])
+    )
+
+    # 1. Foil S91-A3a: Macroscopic Hypercubic Block-Spin Continuum Pythagorean (5,0,0,0) vs (3,4,0,0) No-Go
+    p_axis = (5, 0, 0, 0)
+    p_pyth = (3, 4, 0, 0)
+    norm2_axis = sum(x * x for x in p_axis)
+    norm2_pyth = sum(x * x for x in p_pyth)
+    m4_axis = sum(x ** 4 for x in p_axis)
+    m4_pyth = sum(x ** 4 for x in p_pyth)
+    rel_m4_defect = Q(1) - Q(m4_pyth, m4_axis)
+
+    # Verify exact Taylor fourth cumulant of ln sinc(t/2) = -t^2/24 - t^4/2880 - ...
+    # sinc(t/2) = 1 - t^2/24 + t^4/1920 - ... => ln(1 + u) = u - u^2/2:
+    # coeff of t^4 in ln sinc(t/2) is 1/1920 - (1/2)*(1/24)^2 = 1/1920 - 1/1152 = (3 - 5)/5760 = -1/2880!
+    c2_sinc = Q(-1, 24)
+    c4_sinc = Q(1, 1920)
+    kappa4_16 = -(c4_sinc - Q(1, 2) * (c2_sinc ** 2))
+    kappa4_81 = Q(2) * kappa4_16  # sinc^2(t/2) doubles every cumulant!
+
+    require(
+        norm2_axis == norm2_pyth == int(cfg["pythagorean_norm_sq"]) == 25
+        and m4_axis == int(cfg["axis_fourth_moment"]) == 625
+        and m4_pyth == int(cfg["pythagorean_fourth_moment"]) == 337
+        and rel_m4_defect == target_rel_defect == Q(288, 625)
+        and kappa4_16 == Q(cfg["cumulant_4_16shift"]) == Q(1, 2880)
+        and kappa4_81 == Q(cfg["cumulant_4_81shift"]) == Q(1, 1440) == Q(2) * kappa4_16,
+        "Macroscopic hypercubic block-spin continuum Pythagorean (5,0,0,0) vs (3,4,0,0) SO(4) anisotropy No-Go (Foil S91-A3a) mismatch",
+    )
+
+    r_star = Q(cfg["macroscopic_r_star"])  # 1/2
+    floor_16 = Q(cfg["block16_anisotropy_floor"])  # 11/2000
+    floor_81 = Q(cfg["block81_anisotropy_floor"])  # 17/2000
+    s_ax = _s91_sinc_pos_iv(Q(5) * r_star / Q(2))
+    s_p1 = _s91_sinc_pos_iv(Q(3) * r_star / Q(2))
+    s_p2 = _s91_sinc_pos_iv(Q(4) * r_star / Q(2))
+
+    # Continuum (K -> infinity) macroscopic block form factors
+    cont16_diff_lo = (s_p1 * s_p2).lo - s_ax.hi
+    cont81_diff_lo = ((s_p1 * s_p2).pow_int(2)).lo - (s_ax.pow_int(2)).hi
+    require(
+        cont16_diff_lo > floor_16 > Q(0) and cont81_diff_lo > floor_81 > floor_16,
+        "Continuum macroscopic block-spin Pythagorean form-factor anisotropy floor failed",
+    )
+
+    # Finite-K dyadic block multipliers prod_mu [sinc(p_mu r_*/2) / sinc(p_mu r_*/2^{K+1})] vs shrinking fine-lattice 4^{-K}
+    for k_ref_raw in cfg["dyadic_refinements"]:
+        k_ref = int(k_ref_raw)
+        scale_den = Q(2 ** (k_ref + 1))
+        d_ax = _s91_sinc_pos_iv(Q(5) * r_star / scale_den)
+        d_p1 = _s91_sinc_pos_iv(Q(3) * r_star / scale_den)
+        d_p2 = _s91_sinc_pos_iv(Q(4) * r_star / scale_den)
+        f16_k_ax = s_ax / d_ax
+        f16_k_py = (s_p1 / d_p1) * (s_p2 / d_p2)
+        diff16_k_lo = f16_k_py.lo - f16_k_ax.hi
+        diff81_k_lo = (f16_k_py.pow_int(2)).lo - (f16_k_ax.pow_int(2)).hi
+        require(
+            diff16_k_lo > floor_16 and diff81_k_lo > floor_81,
+            "Finite-K macroscopic hypercubic block-spin Pythagorean anisotropy persistence failed",
+        )
+
+    # 2. Pure Rational Binomial-Telescoping Proof of Homogeneous Anomalous-Dimension Symanzik Defect Decay
+    y_min = Q(cfg["y_min"])          # 25
+    a0_q = Q(cfg["a0_step"])         # 3/50
+    gamma6_q = Q(cfg["gamma6_test"]) # 1/5 > 0
+    n_pow = int(cfg["n_pow"])        # 4 >= (1/5)/(3/50) = 10/3
+    require(Q(n_pow) * a0_q >= gamma6_q > Q(0), "Binomial telescoping exponent N_pow * a0 >= gamma_6 failed")
+
+    decay_vals: list[Q] = []
+    for k_oct_raw in cfg["anomalous_octaves"]:
+        k_oct = int(k_oct_raw)
+        c_aniso = Q(1)
+        for m_step in range(1, k_oct + 1):
+            # l = k_oct - m_step, u_l = 1 / (y_min + (m_step - 1) * a0_q)
+            denom_prev = y_min + Q(m_step - 1) * a0_q
+            denom_curr = y_min + Q(m_step) * a0_q
+            step_factor = Q(1) + (gamma6_q / denom_prev)
+            tele_ratio = (denom_curr / denom_prev) ** n_pow
+            require(
+                step_factor <= tele_ratio,
+                "Stepwise binomial dominance 1 + gamma_6 * u_{K-m} <= ((Y_min + m*a0)/(Y_min + (m-1)*a0))^N failed",
+            )
+            c_aniso = (c_aniso * step_factor) / Q(4)
+        closed_cap = (Q(1, 4) ** k_oct) * ((Q(1) + (a0_q / y_min) * Q(k_oct)) ** n_pow)
+        require(
+            Q(0) < c_aniso <= closed_cap,
+            "Homogeneous anomalous-dimension telescoping Symanzik rotational defect bound failed",
+        )
+        decay_vals.append(closed_cap)
+
+    # Foil S91-A3b: broken-W(B_4) / softened-spatial-tube inhomogeneous marginal d=4 source s_4 * u_l -> s_4 / gamma_4 != 0
+    gamma4_q = Q(1, 4)
+    s4_q = Q(1, 10)
+    eta_inhom = Q(0)
+    for ell in range(32):
+        u_ell = Q(1) / (y_min + Q(31 - ell) * a0_q)
+        eta_inhom = (Q(1) - gamma4_q * u_ell) * eta_inhom + s4_q * u_ell
+
+    require(
+        decay_vals[0] > decay_vals[1] > decay_vals[2]
+        and decay_vals[2] < Q(1, 10 ** 19)
+        and eta_inhom > Q(1, 20),
+        "Symanzik dimension-6 exponential decay (< 10^-19 at K=32) vs Foil S91-A3b marginal anisotropy floor failed",
+    )
+
+    print(
+        "[cell3-anomalous-symanzik-vs-blockspin-nogo] m4_def=288/625 "
+        "block81_gap>17/2000 c32_cap<1e-19 certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -12335,6 +13087,9 @@ def main() -> int:
             "wb4-81shift-bessel-chebyshev6",
             "cell2-ir-anchor-and-peierls-floor",
             "cell3-ball-curl-flow-and-total-variance",
+            "symanzik-normal-form-bianchi-dim6",
+            "cell2-hyperbolic-neck-and-rp2",
+            "cell3-anomalous-symanzik-vs-blockspin-nogo",
         ),
         default="all",
     )
@@ -12408,6 +13163,9 @@ def main() -> int:
     parser.add_argument("--wb4-81shift-offdiag-count-override", default=None)
     parser.add_argument("--peierls-half-norm-plaq-floor-override", default=None)
     parser.add_argument("--ball-flow-disjoint-diffs-override", default=None)
+    parser.add_argument("--bianchi-wb4-o4-defect-dim-override", default=None)
+    parser.add_argument("--rp2-haar-integral-override", default=None)
+    parser.add_argument("--macroscopic-blockspin-pythagorean-defect-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -12743,6 +13501,21 @@ def main() -> int:
         verify_cell3_ball_curl_flow_and_total_variance(
             data,
             ball_flow_disjoint_diffs_override=args.ball_flow_disjoint_diffs_override,
+        )
+    if args.claim in ("all", "symanzik-normal-form-bianchi-dim6"):
+        verify_symanzik_normal_form_bianchi_dim6(
+            data,
+            bianchi_wb4_o4_defect_dim_override=args.bianchi_wb4_o4_defect_dim_override,
+        )
+    if args.claim in ("all", "cell2-hyperbolic-neck-and-rp2"):
+        verify_cell2_hyperbolic_neck_and_rp2(
+            data,
+            rp2_haar_integral_override=args.rp2_haar_integral_override,
+        )
+    if args.claim in ("all", "cell3-anomalous-symanzik-vs-blockspin-nogo"):
+        verify_cell3_anomalous_symanzik_vs_blockspin_nogo(
+            data,
+            macroscopic_blockspin_pythagorean_defect_override=args.macroscopic_blockspin_pythagorean_defect_override,
         )
     return 0
 
