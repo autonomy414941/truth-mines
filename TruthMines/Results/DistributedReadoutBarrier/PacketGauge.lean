@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.DistributedReadoutBarrier.PacketKernel
-public import TruthMines.Results.DistributedReadoutBarrier.SharpAngle
+public import TruthMines.Results.DistributedReadoutBarrier.ReflectionCompare
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -45,29 +45,8 @@ public theorem conjugate_bound (h : R.valid) {L M : Op α} (hL : L.IsHermitian)
     (hl : L * L = L) (hM : M.IsHermitian) (hm : M * M = M) (hd : 0 ≤ δ)
     (close : ∀ u, L *ᵥ u = 0 → ∃ v, M *ᵥ v = 0 ∧
       vectorNormSq (R.unitary *ᵥ u - v) ≤ δ^2 * vectorNormSq u) (x : α → ℂ) :
-    energy M (R.unitary *ᵥ x) ≤ energy L x + δ * vectorNormSq x := by
-  let B := R.unitary * M * R.unitary
-  have hh : B.IsHermitian := by
-    unfold Matrix.IsHermitian B
-    simp [Matrix.conjTranspose_mul,(herm h).eq,hM.eq, Matrix.mul_assoc]
-  have hi : B * B = B := by
-    unfold B
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc _ R.unitary R.unitary,
-      involution h, mul_one, Matrix.mul_assoc R.unitary M M, hm]
-  have he : energy M (R.unitary *ᵥ x) = energy B x := by
-    unfold energy overlap B
-    rw [Matrix.star_mulVec, (herm h).eq, ← Matrix.dotProduct_mulVec,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-  rw [he]
-  apply SharpAngle.compare hL hl hh hi hd _ x
-  intro u hu
-  obtain ⟨v,hv,hc⟩ := close u hu
-  refine ⟨R.unitary *ᵥ v, ?_, ?_⟩
-  · unfold B
-    rw [← Matrix.mulVec_mulVec, unitary_twice h, ← Matrix.mulVec_mulVec,
-      hv, Matrix.mulVec_zero]
-  · rw [← unitary_norm h (_-_), Matrix.mulVec_sub, unitary_twice h]
-    exact hc
+    energy M (R.unitary *ᵥ x) ≤ energy L x + δ * vectorNormSq x :=
+  SharpAngle.conjugate_bound (herm h) (involution h) hL hl hM hm hd close x
 
 public theorem term_change (h : R.valid) {L M : Op α} (hr : R.relates L M δ)
     (x : α → ℂ) :
