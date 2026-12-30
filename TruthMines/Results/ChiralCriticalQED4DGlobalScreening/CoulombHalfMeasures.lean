@@ -4,6 +4,13 @@ module
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.HalfHarmonicRegulatorFactor
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.CoulombGaugeMeasure
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Genuine product Haar coordinates and the original harmonic domain
@@ -18,6 +25,8 @@ are strictly positive and finite.
 @[expose] public section
 noncomputable section
 namespace TruthMines.Results.ChiralCriticalQED4DGlobalScreening
+
+set_option backward.isDefEq.respectTransparency false
 
 open Finset MeasureTheory
 open scoped NNReal ENNReal
@@ -34,6 +43,9 @@ instance halfPairHaar_isAddHaar (α : Fin 4) (M : ℕ)
     (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M))) :
     Measure.IsAddHaarMeasure (halfPairHaar α M b) := by
   unfold halfPairHaar
+  have : Measure.IsAddHaarMeasure (halfModeHaar α M b) := halfModeHaar_isHaar α M b
+  have : MeasurableAdd (CoulombHalfData L α M) := ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable, fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
+  have : SigmaFinite (halfModeHaar α M b) := by infer_instance
   infer_instance
 
 def crossingPairHaar (α : Fin 4)
@@ -45,6 +57,9 @@ instance crossingPairHaar_isAddHaar (α : Fin 4)
     (b : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α)) :
     Measure.IsAddHaarMeasure (crossingPairHaar α b) := by
   unfold crossingPairHaar
+  have : ∀ _j : Bool, Measure.IsAddHaarMeasure (crossingHaar α b) := fun _ ↦ crossingHaar_isHaar α b
+  have : ∀ _j : Bool, MeasurableAdd (TransverseZeroMean L α) := fun _ ↦ ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable, fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
+  have : ∀ _j : Bool, SigmaFinite (crossingHaar α b) := fun _ ↦ inferInstance
   infer_instance
 
 def fullHalfProductHaar (α : Fin 4) (M : ℕ)
@@ -58,7 +73,18 @@ instance fullHalfProductHaar_isAddHaar (α : Fin 4) (M : ℕ)
     (c : OrthonormalBasis (CrossingModeIndex L α) ℝ (transverseEuclideanZeroMean L α)) :
     Measure.IsAddHaarMeasure (fullHalfProductHaar α M b c) := by
   unfold fullHalfProductHaar
-  infer_instance
+  have : Measure.IsAddHaarMeasure (halfPairHaar α M b) := halfPairHaar_isAddHaar α M b
+  have : Measure.IsAddHaarMeasure (crossingPairHaar α c) := crossingPairHaar_isAddHaar α c
+  have : MeasurableAdd (CoulombHalfPair L α M) := ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable, fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
+  have : SigmaFinite (crossingPairHaar α c) := by infer_instance
+  have : MeasurableAdd (Bool → TransverseZeroMean L α) := ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable, fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
+  have : Measure.IsAddHaarMeasure ((crossingPairHaar α c).prod (volume : Measure ℝ)) := by
+    exact Measure.prod.instIsAddHaarMeasure _ _
+  have : SigmaFinite ((crossingPairHaar α c).prod (volume : Measure ℝ)) := by infer_instance
+  have : MeasurableAdd ((Bool → TransverseZeroMean L α) × ℝ) :=
+    ⟨fun c ↦ ((continuous_const : Continuous fun _ ↦ c).add continuous_id).measurable,
+      fun c ↦ (continuous_id.add (continuous_const : Continuous fun _ ↦ c)).measurable⟩
+  exact Measure.prod.instIsAddHaarMeasure _ _
 
 instance fullHalfProduct_borel (α : Fin 4) (M : ℕ) : BorelSpace (CoulombHalfProduct L α M) := by
   unfold CoulombHalfProduct
@@ -77,29 +103,32 @@ instance fullHalfCoulombHaar_isAddHaar (α : Fin 4) (M : ℕ) (hL : L α=2*M) (h
     Measure.IsAddHaarMeasure (fullHalfCoulombHaar α M hL hM b c) :=
   Measure.MapLinearEquiv.isAddHaarMeasure _ (halfCoulombEquiv α M hL hM)
 
+instance halfPairBorel (α : Fin 4) (M : ℕ) : BorelSpace (CoulombHalfPair L α M) := by
+  unfold CoulombHalfPair
+  exact Prod.borelSpace
+
+instance harmonicResidualBorel (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) :
+    BorelSpace ((halfPairMean (L := L) α M hL hM).ker) :=
+  Subtype.borelSpace _
+
+instance harmonicSplitBorel (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) :
+    BorelSpace ((TransverseDirection α → ℝ) × ((halfPairMean (L := L) α M hL hM).ker)) := by
+  have : ∀ _ : TransverseDirection α, BorelSpace ℝ := fun _ ↦ inferInstance
+  exact Prod.borelSpace
+
+instance harmonicResidualProper (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) :
+    ProperSpace ((halfPairMean (L := L) α M hL hM).ker) :=
+  FiniteDimensional.proper ℝ ((halfPairMean (L := L) α M hL hM).ker)
+
 def harmonicResidualHaar (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) :
-    Measure ((halfPairMean (L := L) α M hL hM).ker) :=
-  (Module.finBasis ℝ ((halfPairMean (L := L) α M hL hM).ker)).addHaar
+    Measure ((halfPairMean (L := L) α M hL hM).ker) := by
+  letI : Module.Free ℝ ((halfPairMean (L := L) α M hL hM).ker) := Module.Free.of_divisionRing ℝ ((halfPairMean (L := L) α M hL hM).ker)
+  exact (Module.finBasis ℝ ((halfPairMean (L := L) α M hL hM).ker)).addHaar
 
 instance harmonicResidualHaar_isAddHaar (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M) :
     Measure.IsAddHaarMeasure (harmonicResidualHaar (L := L) α M hL hM) := by
   unfold harmonicResidualHaar
   infer_instance
-
-/-- The Haar factor for the common transverse harmonic splitting
-is finite and strictly positive. -/
-theorem halfPairHaar_split (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM : 2≤M)
-    (b : OrthonormalBasis (HalfModeIndex L α M) ℝ (EuclideanSpace ℝ (HalfModeIndex L α M))) :
-    ∃ c : NNReal, 0<c ∧
-      Measure.map (halfPairMeanEquiv α M hL hM) (halfPairHaar α M b) =
-        c • (volume : Measure (TransverseDirection α → ℝ)).prod (harmonicResidualHaar α M hL hM) := by
-  let μ := Measure.map (halfPairMeanEquiv α M hL hM) (halfPairHaar α M b)
-  let ν := (volume : Measure (TransverseDirection α → ℝ)).prod (harmonicResidualHaar α M hL hM)
-  have : Measure.IsAddHaarMeasure μ :=
-    Measure.MapLinearEquiv.isAddHaarMeasure _ (halfPairMeanEquiv α M hL hM)
-  have : Measure.IsAddHaarMeasure ν := by dsimp [ν]; infer_instance
-  exact ⟨Measure.addHaarScalarFactor μ ν,Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure μ ν,
-    Measure.isAddLeftInvariant_eq_smul μ ν⟩
 
 /-- The original transverse harmonic box in the physical real link
 means, not the larger full-angle box. -/
@@ -115,9 +144,10 @@ theorem fullHalfCoulombLinks_domain (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM :
   rw [sliceLinkField_zeroModeDomain α M hL hM e₀ he]
   have hs : (halvesToSliceData α M hL hM (d,(v,s))).2.2=s := rfl
   rw [hs,and_comm]
-  congr 1
   constructor
-  · intro h μ _
+  · rintro ⟨h,hs'⟩
+    refine ⟨?_,hs'⟩
+    intro μ _
     have hh := h μ.val μ.property
     change harmonicMean L (sliceLinkField α M (eraseCoulombScalar α
       (halvesToSliceData α M hL hM (d,(v,s))))) μ.val ∈ _ at hh
@@ -130,7 +160,9 @@ theorem fullHalfCoulombLinks_domain (α : Fin 4) (M : ℕ) (hL : L α=2*M) (hM :
         (∑ x : Site4D L, sliceLinkField α M (halvesToSliceData α M hL hM (d,0)) (x,μ.val)) / _
       simp [eraseCoulombScalar,sliceLinkField,halvesToSliceData,μ.property]
     rwa [heq] at hh
-  · intro h μ hμ
+  · rintro ⟨h,hs'⟩
+    refine ⟨?_,hs'⟩
+    intro μ hμ
     let j : TransverseDirection α := ⟨μ,hμ⟩
     have hh := h j (Set.mem_univ _)
     change harmonicMean L (sliceLinkField α M (halvesToSliceData α M hL hM (d,0))) μ ∈ _ at hh

@@ -29,7 +29,7 @@ theorem normalizedInterval_probability (T : ℝ) (hT : 0<T) :
     IsProbabilityMeasure (normalizedInterval T) := by
   refine ⟨?_⟩
   rw [normalizedInterval,Measure.smul_apply,Measure.restrict_apply MeasurableSet.univ,
-    Set.univ_inter,Real.volume_Ico,sub_zero,← ENNReal.ofReal_mul (inv_nonneg.mpr hT.le),
+    Set.univ_inter,Real.volume_Ico,sub_zero,smul_eq_mul,← ENNReal.ofReal_mul (inv_nonneg.mpr hT.le),
     inv_mul_cancel₀ hT.ne',ENNReal.ofReal_one]
 
 theorem normalizedInterval_eq_fullAngleMeasure :
@@ -46,11 +46,12 @@ theorem normalizedInterval_multiple (T : ℝ) (hT : 0<T) (m : ℕ) (hm : 0<m)
   rw [integral_Ico_eq_integral_Ioc,← intervalIntegral.integral_of_le hTm.le,
     integral_Ico_eq_integral_Ioc,← intervalIntegral.integral_of_le hT.le]
   have h := hp.intervalIntegral_add_zsmul_eq (m:ℤ) 0 (fun x y ↦ hf.intervalIntegrable x y)
-  simp only [zero_add, zsmul_eq_mul, Int.cast_natCast,Int.cast_ofNat,Int.ofNat_eq_coe] at h
+  simp only [zero_add, zsmul_eq_mul, Int.cast_natCast] at h
   change (∫ x in (0:ℝ)..((m:ℝ)*T), f x) = (m:ℂ)*(∫ x in (0:ℝ)..T, f x) at h
   rw [h,Complex.real_smul,Complex.real_smul]
   push_cast
-  field_simp [hT.ne',hmR.ne']
+  have hmC : (m:ℂ)≠0 := by exact_mod_cast hm.ne'
+  field_simp [hT.ne',hmR.ne',hmC]
 
 variable {n : ℕ}
 
@@ -105,7 +106,8 @@ theorem normalizedBox_single_multiple (T : Fin (n+1) → ℝ) (hT : ∀ i, 0<T i
     apply continuous_pi
     intro j
     refine Fin.succAboveCases i ?_ (fun k ↦ ?_) j
-    · simpa using continuous_id
+    · simp only [Fin.insertNth_apply_same]
+      fun_prop
     · simpa using (continuous_const : Continuous fun _ : ℝ ↦ b k)
 
 /-- Replace every interval by its own positive integer multiple. -/

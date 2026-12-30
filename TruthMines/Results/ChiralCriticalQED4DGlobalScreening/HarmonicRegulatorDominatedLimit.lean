@@ -23,26 +23,28 @@ open scoped Topology ENNReal
 open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {ι Ω : Type*} [Fintype ι]
-  [TopologicalSpace Ω] [MeasurableSpace Ω] [OpensMeasurableSpace Ω]
+  [TopologicalSpace Ω] [FirstCountableTopology Ω] [MeasurableSpace Ω] [OpensMeasurableSpace Ω]
 
+omit [MeasurableSpace Ω] [OpensMeasurableSpace Ω] in
 private theorem continuous_innerAverage (ν : Measure (ι → ℝ)) [IsFiniteMeasure ν]
     (f : Ω → (ι → ℝ) → ℂ) (hf : Continuous (Function.uncurry f))
     (C : ℝ) (hC : ∀ z θ, ‖f z θ‖≤C) :
     Continuous (fun z ↦ ∫ θ, f z θ ∂ν) := by
   apply continuous_of_dominated (bound := fun _ ↦ C)
   · intro z
-    exact (hf.comp (continuous_const.prod_mk continuous_id)).aestronglyMeasurable
+    exact (hf.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
   · intro z
     exact Filter.Eventually.of_forall (hC z)
   · exact integrable_const _
-  · exact Filter.Eventually.of_forall fun θ ↦ hf.comp (continuous_id.prod_mk continuous_const)
+  · exact Filter.Eventually.of_forall fun θ ↦ hf.comp (continuous_id.prodMk continuous_const)
 
+omit [FirstCountableTopology Ω] [MeasurableSpace Ω] [OpensMeasurableSpace Ω] in
 private theorem norm_innerAverage_le (ν : Measure (ι → ℝ)) [IsProbabilityMeasure ν]
     (f : Ω → (ι → ℝ) → ℂ) (hf : Continuous (Function.uncurry f))
     (C : ℝ) (hC : ∀ z θ, ‖f z θ‖≤C) (z : Ω) :
     ‖∫ θ, f z θ ∂ν‖≤C := by
   have hi : Integrable (f z) ν :=
-    Integrable.of_bound (hf.comp (continuous_const.prod_mk continuous_id)).aestronglyMeasurable C
+    Integrable.of_bound (hf.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable C
       (Filter.Eventually.of_forall (hC z))
   calc
     _ ≤ ∫ θ, ‖f z θ‖ ∂ν := norm_integral_le_integral_norm _
@@ -56,7 +58,7 @@ theorem harmonicRegulator_dominated_limit
     (r : Ω → ℝ) (hr : Continuous r) (hr0 : ∀ z, 0≤r z)
     (f : Ω → (ι → ℝ) → ℂ) (hf : Continuous (Function.uncurry f))
     (hpoly : ∀ z, f z ∈ harmonicPolynomialSpace (ι := ι))
-    (C : ℝ) (hC0 : 0≤C) (hC : ∀ z θ, ‖f z θ‖≤C) :
+    (C : ℝ) (_hC0 : 0≤C) (hC : ∀ z θ, ‖f z θ‖≤C) :
     Tendsto (fun n : ℕ ↦ ∫ z, (Real.exp (-r z/((n+1:ℕ):ℝ)) : ℂ) *
         (∫ θ, f z θ ∂spreadingModeMeasure a n) ∂μ) atTop
       (𝓝 (∫ z, ∫ θ, f z θ ∂fullAngleProduct ι ∂μ)) := by

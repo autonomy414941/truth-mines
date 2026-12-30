@@ -26,7 +26,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
-private theorem map_restrict_withDensity_equiv {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+theorem map_restrict_withDensity_equiv {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (T : X ≃ᵐ Y) (μ : Measure X) (D : Set Y) (hD : MeasurableSet D) (f : Y → ℝ≥0∞) :
     Measure.map T ((μ.restrict (T ⁻¹' D)).withDensity (f ∘ T)) =
       ((Measure.map T μ).restrict D).withDensity f := by

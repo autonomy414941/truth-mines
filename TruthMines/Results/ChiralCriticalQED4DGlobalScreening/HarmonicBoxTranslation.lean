@@ -41,8 +41,10 @@ private theorem insertNth_add_harmonicCoordShift (i : Fin (n+1)) (a d : ℝ)
   · simp [harmonicCoordShift]
   · simp [harmonicCoordShift,Fin.succAbove_ne]
 
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+
 private theorem integral_Ico_periodic_shift (T d : ℝ) (hT : 0 < T)
-    (f : ℝ → ℝ) (hf : Function.Periodic f T) :
+    (f : ℝ → E) (hf : Function.Periodic f T) :
     (∫ x in Ico 0 T, f (x+d)) = ∫ x in Ico 0 T, f x := by
   simp only [integral_Ico_eq_integral_Ioc, ← intervalIntegral.integral_of_le hT.le]
   rw [intervalIntegral.integral_comp_add_right]
@@ -52,7 +54,7 @@ private theorem integral_Ico_periodic_shift (T d : ℝ) (hT : 0 < T)
 Lebesgue product. Integrability follows from actual boundedness on
 a finite-volume box. -/
 theorem harmonicBox_integral_single_shift (T : Fin (n+1) → ℝ)
-    (hT : ∀ i, 0 < T i) (f : (Fin (n+1) → ℝ) → ℝ)
+    (hT : ∀ i, 0 < T i) (f : (Fin (n+1) → ℝ) → E)
     (hf : Continuous f) (C : ℝ) (hC : ∀ x, ‖f x‖ ≤ C)
     (i : Fin (n+1)) (hper : ∀ x, f (x+harmonicCoordShift i (T i))=f x) (d : ℝ) :
     (∫ x in Set.pi Set.univ (fun i ↦ Ico (0:ℝ) (T i)),
@@ -96,7 +98,7 @@ theorem harmonicBox_integral_single_shift (T : Fin (n+1) → ℝ)
 /-- Simultaneous arbitrary real translations of all harmonic
 coordinates, using only their individual genuine periods. -/
 theorem harmonicBox_integral_shift (T : Fin (n+1) → ℝ)
-    (hT : ∀ i, 0 < T i) (f : (Fin (n+1) → ℝ) → ℝ)
+    (hT : ∀ i, 0 < T i) (f : (Fin (n+1) → ℝ) → E)
     (hf : Continuous f) (C : ℝ) (hC : ∀ x, ‖f x‖ ≤ C)
     (hper : ∀ i x, f (x+harmonicCoordShift i (T i))=f x)
     (c : Fin (n+1) → ℝ) :
