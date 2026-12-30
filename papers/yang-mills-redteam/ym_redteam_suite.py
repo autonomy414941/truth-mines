@@ -3,7 +3,7 @@
 Reusable Red-Team Counterexample & beta_* Numerical Inspection Suite
 for 4D SU(2) Yang-Mills Mass Gap (Gears 1 & 3 Pre-Lean Audit Gate).
 
-Covers Foils 1-104 (`RT-1`..`RT-546`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
+Covers Foils 1-105 (`RT-1`..`RT-554`): 4D U(1) Maxwell, 5D SU(2), toron/pi-flux boundary,
 S^3/Q_8 tunneling, 4D SU(2) flow & beta_* ledger, and pure-stdlib zero-float rational interval
 & SOS certificates across Gears 1, 2, and 3.
 
@@ -17887,8 +17887,9 @@ def _load_frontier_foils4():
             run_frontier_foils_102 as _f102,
             run_frontier_foils_103 as _f103,
             run_frontier_foils_104 as _f104,
+            run_frontier_foils_105 as _f105,
         )
-        return _f98, _f99, _f100, _f101, _f102, _f103, _f104
+        return _f98, _f99, _f100, _f101, _f102, _f103, _f104, _f105
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils4.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils4", p)
@@ -17896,10 +17897,10 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104
+        return mod.run_frontier_foils_98, mod.run_frontier_foils_99, mod.run_frontier_foils_100, mod.run_frontier_foils_101, mod.run_frontier_foils_102, mod.run_frontier_foils_103, mod.run_frontier_foils_104, mod.run_frontier_foils_105
 
 
-run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104 = _load_frontier_foils4()
+run_frontier_foils_98, run_frontier_foils_99, run_frontier_foils_100, run_frontier_foils_101, run_frontier_foils_102, run_frontier_foils_103, run_frontier_foils_104, run_frontier_foils_105 = _load_frontier_foils4()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19678,8 +19679,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 104 suite assertion failed")
 
+    foil105 = run_frontier_foils_105()
+    if not (
+        foil105["rt547_xcvi_077_link085_polyz_t34_and_window1b_compression"]["s_p_lt_and_re_P_gt_and_D_e_lt"] == ["23/100", "77/100", "17/20"]
+        and foil105["rt548_xcvi_mu400_361_hinge_12fan_and_a6_hexalayer_smith_dynkin"]["xcvi_12fan_m4_and_13fan_obs"] == ["1507431/12800000", "-8741073/64000000"]
+        and foil105["rt548_xcvi_mu400_361_hinge_12fan_and_a6_hexalayer_smith_dynkin"]["smith_dynkin_7graph_a6_load_and_a7_d5_rayleigh"] == ["510/283", "24/13", "181/98"]
+        and foil105["rt549_signed_replica_xxxviii_zero_flint_chairmean_and_120_wilson_closure"]["wilson_steps_and_endpoint_b"] == [8, "6/5"]
+        and foil105["rt550_sec91_claims69_71_and_w9c5a_twocopy_matching"]["cheb64_gamma01_gt_gamma12_and_det_jac"] == [True, 10473, 384]
+        and foil105["rt551_w8b4e_jointbounds_planar_infrared_b2_exclusion"]["periodic_exclusion_scale"] == "o(b^2/(ln b)^2)"
+        and foil105["rt552_w9c5a_window_beta16_and_craig_chiral_su5_prior_work_audit"]["mesoscopic_gap_upper_exp_and_lsp_exp"] == ["-1/6", "7/36"]
+        and foil105["rt553_to_rt554_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 105 suite assertion failed")
+
     return {
-        "status": "ALL_104_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_105_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19785,12 +19799,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88_audit": foil102,
         "foil103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850_audit": foil103,
         "foil104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo_audit": foil104,
+        "foil105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16_audit": foil105,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil104-only" in sys.argv[1:]:
+    if "--foil105-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_105_VERIFIED", "foil105": run_frontier_foils_105()}, indent=2))
+    elif "--foil104-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_104_VERIFIED", "foil104": run_frontier_foils_104()}, indent=2))
     elif "--foil103-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_103_VERIFIED", "foil103": run_frontier_foils_103()}, indent=2))

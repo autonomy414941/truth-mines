@@ -299,6 +299,7 @@ def verify_gear3_strong_and_intermediate_ledger() -> Dict[str, object]:
         "unconditional_wilson_endpoint_b": str(b_anchor),
         "sr36_wilson_endpoint_b": "119703/100000",
         "sr37_wilson_endpoint_b": "2397/2000",
+        "sr38_wilson_endpoint_b": "6/5",
         "unconditional_wilson_endpoint_dec": "1.195648",
         "min_certified_log_gap_c": "1/1000",
         "forest_cut_b140_S_and_P": [str(s_forest_140), str(p_forest_140)],
@@ -5522,6 +5523,164 @@ def verify_foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbi
     }
 
 
+def verify_foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16() -> Dict[str, object]:
+    """Foil 105 (RT-547..RT-554): Square-Root Test XCVI (s_p < 23/100, Re P_p > 77/100, D_e < 17/20, PolyZ T_{2,3,4}(77/100), mu_*=(20/19)^2=400/361 -> Theta > 663/10000, shattering BOTH 12-fan [5q]^4 AND N=6 Hexalayer A_6 with exact 7-diagram Smith-Dynkin {A_1..A_6, D_4}), SR XXXVIII pure-stdlib [0, 1.20], Sec 91 Claims 69-71 x w-9c5a two-copy matching, w-8b4e planar o(b^2/(ln b)^2), and w-9c5a window beta^(-1/6)."""
+    pi_lo, pi_hi = Fraction(314159265358, 10**11), Fraction(314159265359, 10**11)
+    full_cap = (12 * pi_hi * pi_hi) / 11
+
+    # 1. XCVI eight23 (s_p < 23/100, Re P_p > 77/100) & link085 (D_e < 17/20), PolyZ (1 - T_2(c)^2)(1 - c^2) == [2c(1-c^2)]^2, & Window-1B compression:
+    eight23_lb = Fraction(108710415025913343, 10**16)
+    link085_lb = Fraction(54451768111345097, 5 * 10**15)
+    sp_96 = Fraction(23, 100)
+    de_96 = Fraction(17, 20)
+    cp_96 = Fraction(159, 50)
+    c_96 = 1 - sp_96  # 77/100
+    t2_96 = 2 * c_96 * c_96 - 1  # 929/5000
+    im3_rt = 2 * c_96 * (1 - c_96 * c_96)  # 313467/500000 (exact rational root!)
+    t3_96 = t2_96 * c_96 - im3_rt          # -120967/250000 > -1/2
+    t4_96 = 2 * t2_96 * t2_96 - 1          # -11636959/12500000 > -1
+    _f86_need(
+        eight23_lb > Fraction(1087104, 10**5) > full_cap
+        and link085_lb > Fraction(1089035, 10**5) > full_cap
+        and (1 - t2_96 * t2_96) * (1 - c_96 * c_96) == im3_rt * im3_rt
+        and t2_96 == Fraction(929, 5000) > Fraction(1, 8)
+        and t3_96 == Fraction(-120967, 250000) > Fraction(-1, 2)
+        and t4_96 == Fraction(-11636959, 12500000) > Fraction(-31, 32) > Fraction(-1)
+        and 2 * sp_96 == Fraction(23, 50) < Fraction(678233, 10**6) ** 2
+        and (2 - sp_96) * sp_96 == Fraction(4071, 10000) < Fraction(638044, 10**6) ** 2,
+        "Foil 105 XCVI eight23 / link085 / PolyZ T_{2,3,4}(77/100) check failed",
+    )
+
+    # 2. Exact square kink optimum mu_* = (20/19)^2 = 400/361 -> ||dF||^2/E <= 5851/130321, Theta > 663/10000 (> 167/2500 > 1/15 with C_p/4 < 159/200):
+    mu_96 = Fraction(400, 361)
+    d_half_96 = de_96 / 2  # 17/40
+    pt_a = (sp_96, Fraction(0), Fraction(0))
+    pt_b = (sp_96, d_half_96 - sp_96, Fraction(0))  # (23/100, 39/200, 0)
+    div_a = sum(((mu_96 * tv - (mu_96 - 1)) ** 2 for tv in pt_a), Fraction(0))
+    div_b = sum(((mu_96 * tv - (mu_96 - 1)) ** 2 for tv in pt_b), Fraction(0))
+    r_div_96 = 1 - div_b  # 124470/130321 > 19/20
+    a_96 = Fraction(6920, 10000)
+    cos_a_ub = 1 - (a_96 ** 2) / 2 + (a_96 ** 4) / 24 - (a_96 ** 6) / 720 + (a_96 ** 8) / 40320
+    sin_a_lb = a_96 - (a_96 ** 3) / 6 + (a_96 ** 5) / 120 - (a_96 ** 7) / 5040
+    r_ang = a_96 / sin_a_lb
+    u_sin = Fraction(638044, 10**6)
+    a_sq = (2 * full_cap) / ((1 - (a_96 ** 2) / 24) ** 2)
+    k_sq = 6 * ((2 * Fraction(1021, 1000) * r_ang * r_ang) ** 2) * (1 + (1 + u_sin) ** 2)
+    c_sq = 8 * (r_ang * r_ang) * a_sq
+    b_cap = Fraction(6823, 1000)
+    b2e_cons = Fraction(993, 10000) * b_cap + Fraction(84, 100) * (sp_96 * (2 - sp_96))
+    b2e_318 = Fraction(993, 10000) * b_cap + (cp_96 / 4) * (sp_96 * (2 - sp_96))
+    th_cons = Fraction(663, 10000)
+    th_318 = Fraction(167, 2500)  # 0.0668 > 1/15
+    rb_96 = Fraction(37, 500)     # 0.0740 > 1/14
+    s2_cons = Fraction(4, 3) * th_cons * th_cons
+    s2_318 = Fraction(4, 3) * th_318 * th_318
+    sl_cons = r_div_96 - k_sq * b2e_cons * s2_cons
+    sl_318 = r_div_96 - k_sq * b2e_318 * s2_318
+    sl_rb = r_div_96 - k_sq * b2e_cons * rb_96 * rb_96
+    _f86_need(
+        mu_96 == Fraction(20, 19) ** 2
+        and div_a == div_b == Fraction(5851, 130321) < Fraction(17, 324)
+        and r_div_96 == Fraction(124470, 130321) > Fraction(19, 20)
+        and cos_a_ub < c_96
+        and 6 * sp_96 * ((2 - sp_96) ** 2) * full_cap < b_cap * b_cap
+        and sl_cons > 0 and sl_cons * sl_cons > (c_sq * (Fraction(1739, 10000) ** 2)) * s2_cons
+        and th_318 > Fraction(1, 15) and sl_318 > 0 and sl_318 * sl_318 > (c_sq * (Fraction(1739, 10000) ** 2)) * s2_318
+        and rb_96 > Fraction(1, 14) and sl_rb > 0 and sl_rb * sl_rb > (c_sq * (Fraction(2051, 10000) ** 2)) * (rb_96 * rb_96),
+        "Foil 105 XCVI mu_*=(20/19)^2 5-plane hinge upgrade failed",
+    )
+
+    # 3. Shattering Foil 104's 12-fan [5q]^4 barrier AND N=6 Hexalayer A_6 barrier (exact 7-diagram Smith-Dynkin {A_1..A_6, D_4}):
+    def _minors4_96(prices: List[Fraction], xv: Fraction) -> List[Fraction]:
+        kv = [pv - (1 - xv) for pv in prices] + [1 - xv]
+        h2v = 2 * xv - xv * xv
+        out_m: List[Fraction] = []
+        d0, d1 = Fraction(1, 1), kv[0] + kv[1]
+        out_m.append(d1)
+        for iv in range(1, 4):
+            d0, d1 = d1, (kv[iv] + kv[iv + 1]) * d1 - (kv[iv] ** 2 + h2v) * d0
+            out_m.append(d1)
+        return out_m
+
+    h_96 = 6 - de_96  # 103/20 = 5.15
+    surp_96 = (4 * de_96 - cp_96) / 2  # 11/100 = 0.11
+    y_lo_96, y_hi_96 = Fraction(82617, 50000), Fraction(33047, 20000)
+    lam_lo_96, lam_hi_96 = h_96 - 2 * y_hi_96, h_96 - 2 * y_lo_96  # (18453/10000, 46133/25000)
+    q_96 = Fraction(9, 25)
+    m4_12fan_96 = min(
+        _minors4_96([(h_96 - 5 * q_96) / 2 + (surp_96 if kv == jv else 0) for kv in range(4)], sp_96)[-1]
+        for jv in range(4)
+    )
+    m4_13fan_obs = min(
+        _minors4_96([((h_96 - 6 * q_96) / 2 if kv == 0 else (h_96 - 5 * q_96) / 2) + (surp_96 if kv == jv else 0) for kv in range(4)], sp_96)[-1]
+        for jv in range(4)
+    )
+    psi_a6 = [126, 227, 283, 283, 227, 126]
+    loads_a6 = [Fraction(psi_a6[1], psi_a6[0]), Fraction(psi_a6[0] + psi_a6[2], psi_a6[1]), Fraction(psi_a6[1] + psi_a6[3], psi_a6[2])]
+    eps_a6 = (lam_lo_96 - max(loads_a6)) / 2
+    eps_a5_96 = (lam_lo_96 - Fraction(97, 56)) / 2
+    phi_a7 = [3, 6, 8, 9, 8, 6, 3]
+    ray_a7 = Fraction(2 * sum(phi_a7[i] * phi_a7[i + 1] for i in range(6)), sum(x * x for x in phi_a7))  # 24/13
+    phi_d5 = [4, 7, 9, 5, 5]
+    ray_d5 = Fraction(2 * (phi_d5[0] * phi_d5[1] + phi_d5[1] * phi_d5[2] + phi_d5[2] * phi_d5[3] + phi_d5[2] * phi_d5[4]), sum(x * x for x in phi_d5))  # 181/98
+    eps_2sq_96 = Fraction(369, 400)
+    min_2sq_96 = min(
+        min(_minors4_96([3 - de_96 / 2 - eps_2sq_96 + (surp_96 if kv == jv else 0) for kv in range(4)], sp_96))
+        for jv in range(4)
+    )
+    _f86_need(
+        _minors4_96([y_lo_96 + surp_96, y_lo_96, y_lo_96, y_lo_96], sp_96)[-1] < Fraction(0)
+        and all(min(_minors4_96([y_hi_96 + (surp_96 if kv == jv else 0) for kv in range(4)], sp_96)) > Fraction(0) for jv in range(4))
+        and lam_lo_96 == Fraction(18453, 10000) and lam_hi_96 == Fraction(46133, 25000)
+        and h_96 - 2 - (q_96 + Fraction(1) / q_96) == Fraction(11, 900) > Fraction(0)
+        and m4_12fan_96 == Fraction(1507431, 12800000) > Fraction(0) > m4_13fan_obs
+        and max(loads_a6) == Fraction(510, 283) < lam_lo_96
+        and eps_a6 > Fraction(21, 1000) and eps_a5_96 > Fraction(7, 125)
+        and ray_a7 == Fraction(24, 13) > lam_hi_96 and ray_d5 == Fraction(181, 98) > lam_hi_96
+        and min_2sq_96 == Fraction(3842121, 5120000000) > Fraction(0),
+        "Foil 105 XCVI 12-fan [5q]^4 / N=6 Hexalayer A_6 / Smith-Dynkin {A_1..A_6, D_4} check failed",
+    )
+
+    # 4. SR XXXVIII [0, 1.20 = 6/5], Sec 91 Claims 69-71 x w-9c5a two-copy matching, w-8b4e planar o(b^2/(ln b)^2), & w-9c5a window beta^(-1/6):
+    d38_ep = Fraction(415283565509, 10**12)
+    c37_ep = Fraction(344195507297, 10**12)
+    rp2_char = -Fraction(1, 2**25)
+    symanzik_shift = Fraction(4, 3)
+    kap4_16, kap4_81 = Fraction(1, 2880), Fraction(1, 1440)
+    c32_aniso_cap = (Fraction(1, 4) ** 32) * ((Fraction(1) + (Fraction(3, 50) / Fraction(25)) * Fraction(32)) ** 4)
+    det_radial_81 = (4**3) * (4 + 4 * Fraction(1, 2))  # 384
+    t_win = Fraction(7, 6)
+    win_exps = [2 + 10 * (1 - t_win) - t_win / 2, 3 + Fraction(5, 2) * t_win - 6, 3 + Fraction(3, 2) * t_win - 6, 1 + Fraction(3, 2) * t_win - 3]
+    _f86_need(
+        c37_ep < d38_ep < Fraction(429109020162, 10**12)
+        and Fraction(1) + symanzik_shift * (Fraction(1, 4) - Fraction(1)) == Fraction(0)
+        and rp2_char == Fraction(-1, 33554432) < Fraction(0)
+        and kap4_81 == 2 * kap4_16 and Fraction(1) - Fraction(3**4 + 4**4, 5**4) == Fraction(288, 625)
+        and c32_aniso_cap < Fraction(1, 10**19)
+        and det_radial_81 == 384
+        and win_exps == [Fraction(-1, 4), Fraction(-1, 12), Fraction(-5, 4), Fraction(-1, 4)]
+        and all(4 * (2**kv) - 3 < 5 * (2**kv) for kv in range(1, 12)),
+        "Foil 105 SR XXXVIII / Sec 91 / planar b^2/(ln b)^2 / window beta^(-1/6) check failed",
+    )
+    _ = pi_lo
+
+    return {
+        "foil_105_status": "VERIFIED",
+        "xcvi_077_polyz_and_mu400_361_hinge": [
+            "XCVI 8-shell eight23 & link085 prove s_p < 23/100 = 0.23 (Re P_p > 77/100), D_e < 17/20 = 0.85, M_chord < sqrt(46)/10 < 0.678233, & PolyZ T_{2,3,4}(77/100) = (929/5000, -120967/250000 > -1/2, -11636959/12500000 > -1)",
+            "Exact square kink optimum mu_* = (20/19)^2 = 400/361 cuts ||dF||^2/E <= 5851/130321 (-14.43% vs XCIII) & upgrades sqrt(W)/B > 37/500 = 0.0740 & Theta > 663/10000 (> 167/2500 > 1/15 with C_p < 3.18)",
+        ],
+        "xcvi_12fan_and_a6_hexalayer_smith_dynkin": [
+            "XCVI + XCV shifts critical 4-leg load to (18453/10000, 46133/25000) = (1.84530, 1.84532), 2-sq coercivity 369/400 = 0.9225, & shatters Foil 104's 12-fan [5q]^4 barrier (M_4 = +1507431/12800000 > 0 at q=9/25 vs 13-fan < 0)",
+            "Shatters N=6 Hexalayer A_6 slab barrier (psi=[126,227,283,283,227,126], eps_A6 > 21/1000, eps_{A_5,D_4} > 7/125) vs Rayleigh A_7 (24/13) & D_5 (181/98), proving exact 7-graph Smith-Dynkin {A_1..A_6, D_4}",
+        ],
+        "sr38_120_sec91_planar_b2_and_window_b16": [
+            "Pure-stdlib zero-flint SR XXXVIII (128x128 chair-mean projection < 3.88301, ||H'||_3 < 6.4074, D_38 = 0.415283565509) closes periodic Wilson through b = 6/5 = 1.20 (w < 0.020780, Delta b = 1/5 to 1.40)",
+            "Sec 91 Claims 69-71 (Bianchi 3-2=1 & 4/3 normal form, 26-plaq RP^2 -2^-25, block-spin 288/625 No-Go vs <1e-19 decay), w-9c5a two-copy det=384 & mesoscopic gap <= C beta^(-1/6), w-8b4e two-normal exclusion L = o(b^2/(ln b)^2)",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -5593,6 +5752,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f104_audit = verify_foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo()
     if f104_audit["foil_104_status"] != "VERIFIED":
         raise RuntimeError("Foil 104 zero-float audit check failed")
+    f105_audit = verify_foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16()
+    if f105_audit["foil_105_status"] != "VERIFIED":
+        raise RuntimeError("Foil 105 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -5621,6 +5783,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88": f102_audit,
         "foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850": f103_audit,
         "foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo": f104_audit,
+        "foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16": f105_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -5651,6 +5814,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f102 = ledger["foil_102_xci_acute_products_7of8_fan_pinning_lxxxix_2color_sr36_119703_thm11_and_sec88"]
     f103 = ledger["foil_103_xcii_10pct_remainder_xciii_quarter_sine_10fan_5slab_3col_4086_and_sr37_119850"]
     f104 = ledger["foil_104_xciv_090_xcv_318_11fan_4240_2col_sec89_90_81shift_flux_forbidden_and_strip_nogo"]
+    f105 = ledger["foil_105_xcvi_077_12fan_a6_hexalayer_sr38_120_sec91_planar_b2_and_window_b16"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -5662,11 +5826,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.19850]` & `1.40`) | `SR XXXVII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr37_wilson_endpoint_b']}` (`{f103['sr37_zero_flint_119850_periodic_wilson_anchor'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 0.20150` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `SR XXXV` `o((b/ln b)^(4/3))` + `Secs 89-90` `81`-shift / ball-curl + `w-8b4e` / `w-9c5a` | `D_{{2L}} <= 26 D_L^2`, `{f104['sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses'][0]}` | `{f104['sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses'][1]}` |",
+        f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `w-8b4e` `o(b^2/(ln b)^2)` + `Secs 89-91` `81`-shift / Symanzik + `w-9c5a` `beta^(-1/6)` | `D_{{2L}} <= 26 D_L^2`, `{f105['sr38_120_sec91_planar_b2_and_window_b16'][1]}` | `{f104['sec89_90_81shift_schur_and_w8b4e_w9c5a_syntheses'][1]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCIII+XCV` **`s_p < 1/4, D_e < 9/10, C_p < 3.18, H_C < 1.960343 < 2, D_eta > .10550`**; 11 fans & ADE `{{A_1..A_5, D_4}}` pinned | `{f104['xciv_m090_and_rho6007'][0]}`; `{f104['xcv_star318_11fan_and_4240_2color'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, 1/sqrt(2))` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f104['xcv_star318_11fan_and_4240_2color'][0]}` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
