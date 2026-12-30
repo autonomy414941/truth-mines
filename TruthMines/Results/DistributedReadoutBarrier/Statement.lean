@@ -41,15 +41,20 @@ variable {n b d c q : ℕ}
 The branch at each label includes every discarded register. -/
 structure Network (n b d c q : ℕ) where
   row : Fin c → Row n
+  active : Finset (Fin c)
   noise : ℝ
   coeff : Labels b d → ℂ
   branch : Input n → Labels b d → Data c × Data q → ℂ
   hidden : Input n → Data c → Data q → ℂ
 
+/-- Inactive (padding) records always start at zero. Their row field is ignored. -/
+def Network.sent (W : Network n b d c q) (A : Instance n) (x : Input n) (i : Fin c) : Fin 2 :=
+  if i ∈ W.active then A.bit x (W.row i) else 0
+
 /-- Independent flips of copies of the measured parity outcomes. -/
 def Network.readAmp (W : Network n b d c q) (A : Instance n) (x : Input n)
     (y : Data c) : ℂ :=
-  ∏ i, (Real.sqrt (if y i = A.bit x (W.row i) then 1 - W.noise else W.noise) : ℂ)
+  ∏ i, (Real.sqrt (if y i = W.sent A x i then 1 - W.noise else W.noise) : ℂ)
 
 /-- Unitary branches and the fault-free action, prior to any output filter. -/
 def Network.realizes (W : Network n b d c q) (A : Instance n) : Prop :=
@@ -121,7 +126,7 @@ def Network.test (W : Network n b d c q) (H : Op (Space b d c q)) (ε : ℝ) : P
   effect H ∧ 0 ≤ ε ∧
   ((∃ (V : View b c q) (a : Bias c),
     V.supports H ∧ W.privateOn V.qubits ∧
-    8192 * (V.reads.image W.row).card ≤ n ∧ (∀ i, a i ≠ 0) ∧
+    8192 * ((V.reads ∩ W.active).image W.row).card ≤ n ∧ (∀ i, a i ≠ 0) ∧
     (∀ x, H *ᵥ W.history a x = 0) ∧ W.price V a ≤ ε) ∨
    (∀ v : Space b d c q → ℂ, (∀ p, p.2.1 ≠ 0 → v p = 0) → H *ᵥ v = 0))
 
