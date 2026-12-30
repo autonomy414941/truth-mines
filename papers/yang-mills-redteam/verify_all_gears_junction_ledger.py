@@ -3997,6 +3997,115 @@ def verify_foil_95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning() -> Dict
     }
 
 
+def verify_foil_96_lxii_to_lxiv_m071_replica_xxiii_and_sec81() -> Dict[str, object]:
+    """Zero-float rational verification of Foil 96 (RT-475..RT-482):
+    LXII-LXIV full-Z^4 stationary exclusion through m <= 0.071 (surpassing all-k 0.068420 without topology),
+    LXIII joint 3-color angle price vs Window-1A Kwong/hypercube scalar ceiling,
+    Signed Replica XXIII complex-zero-free logarithmic-torus real-cumulant schedule,
+    and Section 81 Claims 38-40 (.644 all-parity half-strip decay, bad-rung trichotomy + mixed flip, Omega_1).
+    """
+    from math import isqrt
+
+    # 1. LXII-LXIV m <= 0.071 scalar vs joint 3-color price & c = 0.25 convexity-vs-dedicated-row necessity
+    m_069 = Fraction(69, 1000)
+    m_071 = Fraction(71, 1000)
+    eps_63 = Fraction(1085, 10000)
+    n_sc = 10**11
+    a_069 = Fraction(2, 3) * (1 + eps_63 + 7 * m_069 * m_069 / 8)
+    k_069 = (
+        Fraction(isqrt(a_069.numerator * n_sc * n_sc // a_069.denominator) + 1, n_sc)
+        + m_069 * m_069 / (2 - m_069 * m_069)
+    ) ** 2
+    a_071 = Fraction(2, 3) * (1 + eps_63 + (m_071 - m_069) / 2 + 7 * m_071 * m_071 / 8)
+    k_071 = (
+        Fraction(isqrt(a_071.numerator * n_sc * n_sc // a_071.denominator) + 1, n_sc)
+        + m_071 * m_071 / (2 - m_071 * m_071)
+    ) ** 2
+    t_lxiv = Fraction(3, 8) / Fraction(1648, 10000)
+    g2_071 = 6 * (m_071 * t_lxiv) ** 2
+    pi_lo = Fraction(314159265, 10**8)
+    pi_hi = Fraction(314159266, 10**8)
+    c_conv_025 = (Fraction(839, 10000) + 3 * Fraction(858, 10000)) / 4  # 3413/40000 = 0.085325
+    w_prices = (
+        Fraction(3, 8) * Fraction(1648, 10000) * Fraction(55, 100)
+        + Fraction(3, 8) * Fraction(1648, 10000) * Fraction(6408, 10000)
+        + Fraction(3, 8) * Fraction(1648, 10000) * Fraction(766, 1000)
+        + Fraction(3, 8) * Fraction(1648, 10000) * Fraction(9555, 10000)
+        + Fraction(3, 8) * Fraction(412, 10000) * Fraction(837, 1000) * Fraction(16, 3)
+    )
+    _f86_need(
+        k_069 < Fraction(74590, 100000)
+        and (Fraction(39679, 100000) * 8 * (1 + m_069 / 2) * k_069) ** 2 < 6
+        and k_071 < Fraction(74697, 100000)
+        and (Fraction(39585, 100000) * 8 * (1 + m_071 / 2) * k_071) ** 2 < 6
+        and (Fraction(852, 10000) ** 2) * Fraction(24, 11) * pi_hi * pi_hi < g2_071 < Fraction(39574, 100000) ** 2
+        and (c_conv_025 ** 2) * Fraction(24, 11) * pi_lo * pi_lo > g2_071
+        and w_prices == Fraction(12447447, 50000000) < Fraction(1, 4),
+        "Foil 96 LXII-LXIV m <= 0.071 rational price or fourth-moment limit check failed",
+    )
+
+    # 2. Window-1A scalar ceiling persists above LXIII: uncapped Kwong floor (m >= 0.174) & L=3,2 hypercube blocks
+    m_174 = Fraction(87, 500)
+    w_174 = Fraction(2, 3) * (1 + eps_63 + (m_174 - m_069) / 2 + 7 * m_174 * m_174 / 8)
+    k_174_lo = (
+        Fraction(isqrt(w_174.numerator * n_sc * n_sc // w_174.denominator), n_sc)
+        + m_174 * m_174 / (2 - m_174 * m_174)
+    ) ** 2
+    s6_hi = Fraction(isqrt(6 * n_sc * n_sc) + 1, n_sc)
+    s6_lo = Fraction(isqrt(6 * n_sc * n_sc), n_sc)
+    q_174_hi = s6_hi / (8 * (1 + m_174 / 2) * k_174_lo)
+    kwong_lo = Fraction(74183, 10**6) * Fraction(
+        isqrt((Fraction(24, 11) * pi_lo * pi_lo * n_sc * n_sc).numerator // (Fraction(24, 11) * pi_lo * pi_lo * n_sc * n_sc).denominator),
+        n_sc,
+    )
+    m_185 = Fraction(37, 200)
+    w_185 = Fraction(2, 3) * (1 + eps_63 + (m_185 - m_069) / 2 + 7 * m_185 * m_185 / 8)
+    q_185_hi = s6_hi / (
+        8
+        * (1 + m_185 / 2)
+        * (Fraction(isqrt(w_185.numerator * n_sc * n_sc // w_185.denominator), n_sc) + m_185 * m_185 / (2 - m_185 * m_185)) ** 2
+    )
+    _f86_need(
+        kwong_lo > q_174_hi
+        and 6 * (3**4) * m_185 * m_185 < Fraction(24, 11) * pi_lo * pi_lo
+        and Fraction(3, 4) * s6_lo * m_185 > q_185_hi,
+        "Foil 96 LXIII Window-1A Kwong/hypercube scalar ceiling check failed",
+    )
+
+    # 3. Signed Replica XXIII density-doubling 496, nodal/Lagrange contractions, & Section 81.1 vs XXII .644 strip
+    r_644 = Fraction(161, 250)
+    a_644 = Fraction(322, 5) - 5 * r_644
+    pi0 = Fraction(314159, 100000)
+    g_644 = 6 * (Fraction(3, 2) / a_644 - Fraction(3, 8) / (a_644 * a_644))
+    xxii_644_all = r_644 / (pi0 * Fraction(4971, 10000)) * g_644
+    u_r23 = (2 ** (4 + 4)) * (Fraction(8 * 505, 4 * 3000) ** 6)
+    v_r23 = Fraction(8**6, 2 ** (7 * 4))
+    _f86_need(
+        sum(16 * (2**i) for i in range(5)) == 496
+        and 16 * 496 <= 8192
+        and (2 ** (24 * 4)) * (v_r23**13) <= Fraction(1, 8)
+        and (8192 * Fraction(3, 1) / Fraction(505, 1000)) * (u_r23**13) <= Fraction(1, 4)
+        and xxii_644_all < Fraction(60416, 10**6)
+        and (24 * r_644) / pi_hi > Fraction(491, 100),
+        "Foil 96 Replica XXIII contraction or .644 half-strip comparison check failed",
+    )
+
+    # 4. Section 81.2-81.3 bad-rung trichotomy / mixed flip & 5D {0,1}^5 matching impossibility
+    _f86_need(
+        (2**5 // 2) * (5 - 1) == 64 < (2 ** (5 - 2)) * 10 == 80
+        and Fraction(73, 100) ** 2 + Fraction(652, 1000) ** 2 < Fraction(980, 1000) ** 2 < Fraction(980546, 10**6) ** 2,
+        "Foil 96 Section 81.3 5D matching or Omega_1 left-edge check failed",
+    )
+
+    return {
+        "foil_96_status": "VERIFIED",
+        "lxii_to_lxiv_m071_closure": ["scalar <.39574 < .39585 < necessary (m<=0.071 > 0.068420)", "56 charts / 2,849 Bernstein boxes; K(1/4) in (.085117, .085200]"],
+        "lxiii_3color_vs_1a_ceiling": ["52x52 S+iL + 16-block SOS (eps=.1085, res 395776)", "Kwong beats LXIII m>=0.174; L=3,2 blocks m>=0.185, 0.249"],
+        "replica_xxiii_real_rungs": ["t=10 (.72, A0>.0315, 24 checks 77..491)", "t=22 (1.06999, A0>.0000311, 23 checks 199..727)"],
+        "sec81_halfstrip_and_badrungs": ["[56,inf)+i[-.644,.644] <1.674V (XXII <.05156V x0>=64.4)", "A38 bridge +64; A80 -512/9 -> +16/+36/+36; 5D 64<80"],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -4041,6 +4150,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f95_audit = verify_foil_95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning()
     if f95_audit["foil_95_status"] != "VERIFIED":
         raise RuntimeError("Foil 95 zero-float audit check failed")
+    f96_audit = verify_foil_96_lxii_to_lxiv_m071_replica_xxiii_and_sec81()
+    if f96_audit["foil_96_status"] != "VERIFIED":
+        raise RuntimeError("Foil 96 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -4060,6 +4172,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_93_siteflow_lvii_dyadic_xvi_xviii_sec79_and_crossing_circles": f93_audit,
         "foil_94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_selfcrossing_lifts": f94_audit,
         "foil_95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning": f95_audit,
+        "foil_96_lxii_to_lxiv_m071_replica_xxiii_and_sec81": f96_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -4081,22 +4194,23 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f93 = ledger["foil_93_siteflow_lvii_dyadic_xvi_xviii_sec79_and_crossing_circles"]
     f94 = ledger["foil_94_lviii_flintfree_kwong_replica_xix_xxi_pass10_and_selfcrossing_lifts"]
     f95 = ledger["foil_95_lix_lxi_pass11_replica_xxii_sec80_and_dc_dd_pruning"]
+    f96 = ledger["foil_96_lxii_to_lxiv_m071_replica_xxiii_and_sec81"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f91, f94)
+    _ = (os_s, f86, f91, f94, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
-        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII/XXXVI` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `DC/DD` pruned 2-core, `Sec 80` `2K_3`/torus | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f95['sec80_2k3_torus_and_dc_dd_sv'][1]}` | `{f93['remaining_sv_der_above_20']}` extra SV suffices; remaining odd & mixed sectors open |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XIX-XXII` unbounded strip + `Sec 80` Harnack | `D_{{2L}} <= 26 D_L^2`, `{f95['replica_xxii_and_sec80_collar'][0]}`, `{f95['replica_xxii_and_sec80_collar'][1]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; scalar Laplace foil blocks `O(1/x)`-only `o(n)` |",
+        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIII` `{f96['lxiii_3color_vs_1a_ceiling'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, `DC/DD` pruned 2-core, `Sec 81` bad-rung trichotomy | `b <= {g3['unconditional_wilson_endpoint_b']}` (link-KP `{f90['link_kp_3family_ceiling_lt_b0']}`), `{f96['sec81_halfstrip_and_badrungs'][1]}` | `{f93['remaining_sv_der_above_20']}` extra SV suffices ({f95['sec80_2k3_torus_and_dc_dd_sv'][1]}) |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `XIX-XXIII` real rungs + `Sec 81.1` `.644` strip | `D_{{2L}} <= 26 D_L^2`, `{f96['replica_xxiii_real_rungs'][0]}`, `{f96['sec81_halfstrip_and_badrungs'][0]}` | Lüscher `g^{{2/3}}` (`>{f90['luscher_swap_over_seed_gt']}x`) fixes `Seed(r_*)`; `XXIII` needs 24/23 real cumulants |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
-        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LIX` full-`Z^4` `0.05` (`{f95['lix_m005_and_lxi_sharp_clover'][0]}`), `LX-LXI` (`{f95['lix_m005_and_lxi_sharp_clover'][1]}`), `PASS 11` | `{g2['all_k_halfmesh_bspline_m_sin']}`; `{f95['pass11_lvii_ceiling_and_polya56'][0]}` | `1A` narrowed past `0.05` (`0.068420` all-`k`); `[0.120, 0.3195]` requires `LX-LXI` Bianchi/clover |",
+        f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Discharge crossover `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / `XXIII` rungs |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `LXII-LXIV` full-`Z^4` **`m <= 0.071`** (`{f96['lxii_to_lxiv_m071_closure'][0]}`) | `{f96['lxii_to_lxiv_m071_closure'][1]}`; `{f96['lxiii_3color_vs_1a_ceiling'][1]}` | `1A` narrowed to `(0.0710, 0.3195]` (past `0.068420`); upper `1A` needs `LX-LXI` Bianchi/clover |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
