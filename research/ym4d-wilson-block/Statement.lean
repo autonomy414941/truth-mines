@@ -13,7 +13,7 @@ Both cube conventions use a padded torus so no local interaction wraps. The
 site-block density omits faces that are constant under resampling. The homogeneous
 fixed-boundary density retains every positive face contained in the closed cube.
 
-The first three claims concern variable plaquette strengths. The last one
+The first four claims concern variable plaquette strengths. The last one
 concerns homogeneous cubes and tori with prescribed links, including the
 gauge-invariant covariance of two actual elementary Wilson plaquettes. None of the claims
 asserts a lower bound on the unmodified periodic replica excess.
@@ -218,6 +218,57 @@ def Claim.positiveSheet : Prop :=
     ∀ j : ℕ, 6 ≤ j →
       (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ replica P b h (2^j) ∧ pinch P b h (2^j) true) ∧
       (∃ h : ℝ, 1 / 64 ≤ h ∧ h ≤ 2 ∧ pinch P b h (2^j) false)
+
+namespace TwoStrength
+
+/-- Tie the cap and all neighboring faces to the same h.
+The auxiliary connector now has the full bulk strength. -/
+def soft (c : Fin 4) : Prop := c = 1 ∨ c = 3
+
+def value (b h : ℝ) (c : Fin 4) : ℝ := if soft c then h else b
+
+def strictlyInside (P : Pattern) : Prop :=
+  ∀ (x : Fin 4 → ℤ) (i j : Fin 4), i < j → soft (color P x i j) →
+    0 < x 0 ∧ x 0 < 15 ∧ 0 < x 1 ∧ x 1 < 15
+
+def localJ (P : Pattern) (b h : ℝ) (d : Fin 4 → ℤ) (p : Face n) : ℝ :=
+  value b h (color P (fun a => ((p.1.1 a).val : ℤ) + d a) p.1.2.1 p.1.2.2)
+
+def influenceAt (P : Pattern) (b h : ℝ) (y : Site n) : ℝ :=
+  sSup {r : ℝ | ∃ (d : Fin 4 → ℤ) (η ξ : Field n),
+    (∀ e : Edge n, e.1 ≠ y → η e = ξ e) ∧
+    r = cost (localJ P b h d) η ξ}
+
+def Q (P : Pattern) (b h : ℝ) (n : ℕ) : ℝ :=
+  (∑ y ∈ exteriorSites n, influenceAt P b h y) / (n : ℝ)^4
+
+def integral (P : Pattern) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] (g : Twist) : ℝ :=
+  ∫ U : GaugeConfig 2 (shape L m), Real.exp (-(∑ p : Plaquette4D (shape L m),
+    value b h (plaquetteColor P p) * defect g U p)) ∂(configHaar 2 (shape L m))
+
+def full (P : Pattern) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  integral P b h L m (fun _ => false)
+
+def neutral (P : Pattern) (b h : ℝ) (L m : ℕ) [NeZero L] [NeZero m] : ℝ :=
+  (∑ g ∈ twists, integral P b h L m g) / 8
+
+def ratios (P : Pattern) (b h : ℝ) (k : ℕ) [NeZero k] : Prop :=
+  let c := 2 - 48 * Real.exp (-b / 2^37)
+  c * full P b h (16*k) (16*k) ≤ (full P b h (16*k) (8*k))^2 ∧
+  c * neutral P b h (16*k) (64*k) ≤ (neutral P b h (16*k) (32*k))^2
+
+def inWindow (b h : ℝ) : Prop :=
+  Real.log b / 2^24 ≤ h ∧ h ≤ 2^24 * Real.log b ∧ 0 < h ∧ h < b
+
+end TwoStrength
+
+/-- One fixed exceptional set, with all its strengths tied to one number.
+Even the smaller of the two couplings grows without bound. -/
+def Claim.twoStrengthSheet : Prop :=
+  ∃ P : Pattern, caps P ∧ TwoStrength.strictlyInside P ∧ ∀ b : ℝ, 2^32768 ≤ b →
+    (∃ h : ℝ, TwoStrength.inWindow b h ∧ ∀ n : ℕ, 1 ≤ n → 1 ≤ TwoStrength.Q P b h n) ∧
+    ∀ j : ℕ, 6 ≤ j →
+      ∃ h : ℝ, TwoStrength.inWindow b h ∧ TwoStrength.ratios P b h (2^j)
 
 namespace Cube
 
