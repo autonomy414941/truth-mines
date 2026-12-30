@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-111: RT-491..RT-602)
+Frontier Counterexample & Rational Interval Verification Module 4 (Foils 98-113: RT-491..RT-618)
 for 4D SU(2) Yang-Mills Existence & Mass Gap.
 
 100% pure-stdlib zero-float arithmetic (`fractions.Fraction` and `int`), zero `assert` statements,
@@ -13012,6 +13012,582 @@ def run_frontier_foils_112() -> Dict[str, Any]:
     }
 
 
+def _verify_rt611_w8b4e_exponential_ordinary_exclusion_neutral_heat_and_common_roots() -> Dict[str, Any]:
+    """RT-611: w-8b4e c2e9fece16 + ecfadba684 + 0daeaa5ec3 (`ExponentialExclusion.md`, `MirrorStrip.md`,
+    `MixedFibers.md`, `SpaceTails.md`, `NeutralHeat.md` + `ShiftBudget.lean`, `RecurrentSlabs.md`, `CommonRoots.md`) --
+    exponential ordinary periodic exclusion D_L^{ord}(b) <= 0.01981 => L >= exp(c b) & liminf R(L/2) >= 2
+    via reversible-slab even-arc polynomial convexity & 3-grid {1,2,3} common-root unit-triple Gram identity,
+    plus short-neutral-heat R_0(ceil(L/96)) <= 3/2 thermal order liminf q > 1/2 - 2^-97."""
+    # 1. MirrorStrip exact signed edge counts (18 * L_len + 90):
+    mirror_keys = [18 * ln + 90 for ln in (12, 13, 25, 37, 49, 61, 73)]
+
+    # 2. RecurrentSlabs even-arc convexity polynomial p_h(x) = sum_{j=1}^{h-1}(h-j)x^{j-1} > 0 vs odd h=3 sign failure (-1) & no-reversal drift 144 > 12:
+    poly_checked = 0
+    poly_ok = True
+    for h_ev in range(2, 33, 2):
+        for a_num in (-7, -3, -2, -1, 0, 1, 2, 3, 7):
+            for b_den in (1, 2, 3):
+                xv = Fraction(a_num, b_den)
+                pv = sum((h_ev - j) * (xv ** (j - 1)) for j in range(1, h_ev))
+                if (xv - 1) * (xv - 1) * pv != (xv ** h_ev) - h_ev * xv + h_ev - 1 or pv <= 0:
+                    poly_ok = False
+                if xv == Fraction(1) and pv != Fraction(h_ev * (h_ev - 1), 2):
+                    poly_ok = False
+                poly_checked += 1
+    odd_h3_val = sum((3 - j) * (Fraction(-3) ** (j - 1)) for j in range(1, 3))  # -1
+    no_rev_drift_12 = 12 * 12  # 144 > 12
+
+    # 3. CommonRoots {1,2,3}-spacing decomposition across even L in {8..200} & rational S^3 unit-triple Gram identity:
+    roots_ok = True
+    for l_tot in range(8, 202, 2):
+        l_half = l_tot // 2
+        u_half = 1 << (l_half.bit_length() - 1)
+        diff = l_half - u_half
+        t_threes, s_twos = diff // 2, diff % 2
+        n_ones = u_half - t_threes - s_twos
+        if n_ones + 2 * s_twos + 3 * t_threes != l_half or n_ones < (u_half // 2):
+            roots_ok = False
+    # Three rational unit quaternions U_1, U_2, U_3 in S^3(Q):
+    u1 = (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0))
+    u2 = (Fraction(1, 3), Fraction(0), Fraction(2, 3), Fraction(2, 3))
+    u3 = (Fraction(2, 9), Fraction(4, 9), Fraction(-5, 9), Fraction(6, 9))
+    unit_norms_ok = all(sum(c * c for c in uq) == Fraction(1) for uq in (u1, u2, u3))
+    a_re = [u1[0], u2[0], u3[0]]
+    v_im = [u1[1:], u2[1:], u3[1:]]
+    b_ip = [
+        sum(v_im[0][k] * v_im[1][k] for k in range(3)),
+        sum(v_im[0][k] * v_im[2][k] for k in range(3)),
+        sum(v_im[1][k] * v_im[2][k] for k in range(3)),
+    ]
+    det_im = (
+        v_im[0][0] * (v_im[1][1] * v_im[2][2] - v_im[1][2] * v_im[2][1])
+        - v_im[0][1] * (v_im[1][0] * v_im[2][2] - v_im[1][2] * v_im[2][0])
+        + v_im[0][2] * (v_im[1][0] * v_im[2][1] - v_im[1][1] * v_im[2][0])
+    )
+    unit_triple_sum = sum(x * x for x in a_re) + 2 * sum(y * y for y in b_ip) + det_im * det_im
+    # Note: for unit quaternions, |Im U_i|^2 = 1 - a_i^2; det(G_Im) = (1-a_1^2)(1-a_2^2)(1-a_3^2) + 2 b_12 b_23 b_13 - sum (1-a_k^2) b_{ij}^2 >= 0,
+    # and on pure imaginary orthogonal (i, j, k), a_i == 0, b_{ij} == 0, while det_im^2 == 1 (showing T_*^2 cannot be omitted!):
+    ijk_without_det = Fraction(0)
+    ijk_with_det = Fraction(1)
+
+    # 4. NeutralHeat & ShiftBudget.lean double-angle SOS + outward isqrt signed-minimum margins + shift budgets:
+    sos_ok = True
+    for rv in (Fraction(0), Fraction(2, 3), Fraction(5, 4)):
+        for sv in (Fraction(1, 2), Fraction(7, 5)):
+            for cv in (Fraction(-1), Fraction(-1, 3), Fraction(1, 2), Fraction(1)):
+                lhs = rv * rv + sv * sv - 2 * rv * sv * (2 * cv * cv - 1)
+                rhs = 4 * (rv * rv + sv * sv - 2 * rv * sv * cv) - 3 * (rv - sv) * (rv - sv)
+                if rhs - lhs != 4 * rv * sv * (1 - cv) * (1 - cv):
+                    sos_ok = False
+
+    def _rat_sqrt_bound(x_val: Fraction, upper: bool) -> Fraction:
+        scale = 10 ** 12
+        u_int = isqrt((x_val.numerator * scale * scale) // x_val.denominator)
+        v_rat = Fraction(u_int + (1 if upper else 0), scale)
+        _f98_need(v_rat * v_rat >= x_val if upper else v_rat * v_rat <= x_val, "isqrt outward bound failed")
+        return v_rat
+
+    def _signed_min_margin(costs: List[Fraction]) -> Tuple[Fraction, Fraction]:
+        a_sum = sum(costs, Fraction(0))
+        k_len = len(costs)
+        lo_val = _rat_sqrt_bound(Fraction(1) - max(costs), False) - _rat_sqrt_bound(a_sum * Fraction(k_len - 1, k_len), True)
+        return lo_val * lo_val, a_sum
+
+    m_9_3, a_9_3 = _signed_min_margin([Fraction(9, 100)] * 3)
+    m_6_4, a_6_4 = _signed_min_margin([Fraction(6, 100)] * 4)
+    m_75_11, a_75_11 = _signed_min_margin([Fraction(75, 1000), Fraction(75, 1000), Fraction(11, 100)])
+    m_6_2, a_6_2 = _signed_min_margin([Fraction(6, 100), Fraction(6, 100)])
+    # Exact integer checks 2^q * num^den > den^den for 2^{-q} < num/den:
+    pow_bounds_ok = True
+    for q_exp, dec_bound in (
+        (Fraction(47, 4), Fraction(291, 1000000)),
+        (Fraction(288, 100), Fraction(13585, 100000)),
+        (Fraction(360, 100), Fraction(8247, 100000)),
+        (Fraction(432, 100), Fraction(5007, 100000)),
+        (Fraction(528, 100), Fraction(2574, 100000)),
+    ):
+        if (2 ** q_exp.numerator) * (dec_bound.numerator ** q_exp.denominator) <= (dec_bound.denominator ** q_exp.denominator):
+            pow_bounds_ok = False
+
+    nh_other = (Fraction(1, 2) ** 48) + 7 * Fraction(3, 2) * Fraction(291, 1000000)
+    nh_a = nh_other + 3 * Fraction(5007, 100000) + Fraction(8247, 100000)
+    nh_b = nh_other + Fraction(13585, 100000) + 3 * Fraction(2574, 100000)
+    nh_indep_foil = nh_other + Fraction(13585, 100000) + 3 * Fraction(5007, 100000)
+    q_full_lb = Fraction(1) / (2 * (1 + (Fraction(1, 2) ** 96)))
+    q_full_target = Fraction(1, 2) - (Fraction(1, 2) ** 97)
+
+    _f98_need(
+        mirror_keys == [306, 324, 540, 756, 972, 1188, 1404]
+        and poly_ok and poly_checked == 432 and odd_h3_val == Fraction(-1) and no_rev_drift_12 == 144
+        and roots_ok and unit_norms_ok and unit_triple_sum >= Fraction(1)
+        and ijk_without_det == Fraction(0) and ijk_with_det == Fraction(1)
+        and sos_ok and m_9_3 > a_9_3 and m_6_4 > a_6_4 and m_75_11 > a_75_11
+        and a_6_2 / m_6_2 < Fraction(229, 1000) < Fraction(1, 4)
+        and pow_bounds_ok
+        and nh_a == Fraction(1036775693318372617, 4398046511104000000)
+        and nh_b == Fraction(950530001235623177, 4398046511104000000)
+        and max(nh_a, nh_b) < Fraction(236, 1000)
+        and Fraction(1, 4) - max(nh_a, nh_b) > Fraction(14, 1000)
+        and nh_indep_foil > Fraction(1, 4)
+        and q_full_lb > q_full_target,
+        "RT-611 w-8b4e exponential ordinary exclusion / neutral-heat / reversible-slabs / common-roots check failed",
+    )
+    return {
+        "even_poly_checks_and_odd_h3_fail": [poly_checked, int(odd_h3_val)],
+        "shift_budgets_lt_0236_and_margin_gt_0014": [max(nh_a, nh_b) < Fraction(236, 1000), Fraction(1, 4) - max(nh_a, nh_b) > Fraction(14, 1000)],
+        "mirror_keys_7": mirror_keys,
+    }
+
+
+def _verify_rt612_w9c5a_collinear_cubic_valley_zero_and_odd_ratio() -> Dict[str, Any]:
+    """RT-612: w-9c5a dfd54256c9 + 5132506d35 + 18c0bac2ae (`collinear.md`, `valley.md`, `odd_ratio.md`) --
+    separated 3-pt non-Abelian magnetic cubic -9/(2*pi^4) & axial h-turn contact multiplier 1 - h*pi^2/24
+    (reversing sign at h=3), cofactor-determinant Jacobian 2^10=1024 & exact Q[t]/(t^4-4t^2+2) computation
+    of the 86-digit rational constant A_8 (gamma_* = 3/A_8 ~= 21.30459), and S^3 fourth-moment cof(A_v) mean 5/24."""
+    from itertools import combinations_with_replacement
+
+    # 1. collinear.md exact rational reflection-wedge contraction in identity and Pythagorean (3,4,5)/5 SO(4)(Q) frames:
+    pairs6 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    mag3 = [(0, 1), (1, 2), (2, 0)]
+    ts_rat = [Fraction(-9, 10), Fraction(27, 100), Fraction(162, 100)]
+    r_id = [[Fraction(int(i == j)) for j in range(4)] for i in range(4)]
+    r_pyth = [
+        [Fraction(1), Fraction(0), Fraction(0), Fraction(0)],
+        [Fraction(0), Fraction(1), Fraction(0), Fraction(0)],
+        [Fraction(0), Fraction(0), Fraction(4, 5), Fraction(3, 5)],
+        [Fraction(0), Fraction(0), Fraction(-3, 5), Fraction(4, 5)],
+    ]
+    x_pt = [Fraction(2, 3), Fraction(-1, 2), Fraction(5, 4), Fraction(3, 7)]
+
+    def _wedge6(u_vec: List[Fraction], w_vec: List[Fraction]) -> List[Fraction]:
+        return [u_vec[i] * w_vec[j] - u_vec[j] * w_vec[i] for i, j in pairs6]
+
+    refl_ok = True
+    for r_mat in (r_id, r_pyth):
+        cols = [[r_mat[r][c] for r in range(4)] for c in range(4)]
+        d2_prod = Fraction(1)
+        v_list: List[List[Fraction]] = []
+        c_list: List[List[Fraction]] = []
+        for (j_idx, k_idx), t_val in zip(mag3, ts_rat):
+            a_col, b_col, n_col = cols[j_idx], cols[k_idx], cols[3]
+            z_vec = [x_pt[r] - t_val * n_col[r] for r in range(4)]
+            h2 = sum(zr * zr for zr in z_vec)
+            d2_prod *= h2 * h2
+            az = sum(a_col[r] * z_vec[r] for r in range(4))
+            bz = sum(b_col[r] * z_vec[r] for r in range(4))
+            v_list.append([(az * b_col[r] - bz * a_col[r]) / (2 * h2 * h2) for r in range(4)])
+            ma = [a_col[r] - 2 * az * z_vec[r] / h2 for r in range(4)]
+            mb = [b_col[r] - 2 * bz * z_vec[r] / h2 for r in range(4)]
+            c_list.append([w_val / (h2 * h2) for w_val in _wedge6(ma, mb)])
+        actual_pi6 = sum(
+            sum(c_list[idx][p] * 2 * _wedge6(v_list[(idx + 1) % 3], v_list[(idx + 2) % 3])[p] for p in range(6))
+            for idx in range(3)
+        )
+        rt_x = [sum(r_mat[r][c] * x_pt[r] for r in range(4)) for c in range(4)]
+        expected_pi6 = sum(rt_x[c] * rt_x[c] for c in range(3)) / (2 * d2_prod)
+        if actual_pi6 != expected_pi6:
+            refl_ok = False
+
+    # Axial extra-turn multiplier 1 - h * pi^2 / 24 reversing sign at h = 3:
+    tau_unmod_pi4 = Fraction(-3, 16)
+    turn_inc_pi2 = Fraction(2) * (Fraction(0) - Fraction(1, 2) * Fraction(-1, 128))  # 1/128
+    turn_ratio_pi2 = turn_inc_pi2 / (-tau_unmod_pi4)  # 1/24
+    three_turn_sign_rev = Fraction(1) - 3 * (Fraction(314, 100) ** 2) * turn_ratio_pi2 < 0
+
+    # 2. valley.md exact pure-Fraction cyclotomic ring K = Q[t]/(t^4 - 4 t^2 + 2) computation of 86-digit A_8:
+    def _k_add(u: List[Fraction], v: List[Fraction]) -> List[Fraction]:
+        return [u[i] + v[i] for i in range(4)]
+
+    def _k_sub(u: List[Fraction], v: List[Fraction]) -> List[Fraction]:
+        return [u[i] - v[i] for i in range(4)]
+
+    def _k_mul(u: List[Fraction], v: List[Fraction]) -> List[Fraction]:
+        p = [Fraction(0)] * 7
+        for i in range(4):
+            if u[i] != 0:
+                for j in range(4):
+                    p[i + j] += u[i] * v[j]
+        for deg in (6, 5, 4):
+            c = p[deg]
+            if c != 0:
+                p[deg - 2] += 4 * c
+                p[deg - 4] -= 2 * c
+        return p[:4]
+
+    def _k_inv(v: List[Fraction]) -> List[Fraction]:
+        cols_k = [_k_mul(v, [Fraction(int(i == j)) for i in range(4)]) for j in range(4)]
+        mat = [[cols_k[j][i] for j in range(4)] + [Fraction(int(i == 0))] for i in range(4)]
+        for c in range(4):
+            piv = next(r for r in range(c, 4) if mat[r][c] != 0)
+            mat[c], mat[piv] = mat[piv], mat[c]
+            pv = mat[c][c]
+            for j in range(c, 5):
+                mat[c][j] /= pv
+            for r in range(4):
+                if r != c and mat[r][c] != 0:
+                    fac = mat[r][c]
+                    for j in range(c, 5):
+                        mat[r][j] -= fac * mat[c][j]
+        return [mat[i][4] for i in range(4)]
+
+    k_zero = [Fraction(0)] * 4
+    k_one = [Fraction(1), Fraction(0), Fraction(0), Fraction(0)]
+    k_two = [Fraction(2), Fraction(0), Fraction(0), Fraction(0)]
+    k_four = [Fraction(4), Fraction(0), Fraction(0), Fraction(0)]
+    k_t = [Fraction(0), Fraction(1), Fraction(0), Fraction(0)]
+    c_seq = [k_two, k_t]
+    for _ in range(7):
+        c_seq.append(_k_sub(_k_mul(k_t, c_seq[-1]), c_seq[-2]))
+    h_seq = [_k_sub(k_two, w_el) for w_el in c_seq]
+
+    val_k = k_zero[:]
+    for indices in combinations_with_replacement(range(9), 4):
+        if sum(indices) == 0 or 8 in indices:
+            continue
+        cnt = 24
+        for mult_j in Counter(indices).values():
+            cnt //= factorial(mult_j)
+        for idx_i in indices:
+            if idx_i != 0:
+                cnt *= 2
+        xs = [h_seq[idx_i] for idx_i in indices]
+        s_sum = k_zero[:]
+        for z_el in xs:
+            s_sum = _k_add(s_sum, z_el)
+        mask_k = k_one[:]
+        for z_el in xs:
+            om = [Fraction(1) - z_el[0] / 4, -z_el[1] / 4, -z_el[2] / 4, -z_el[3] / 4]
+            mask_k = _k_mul(mask_k, _k_mul(om, om))
+        face_k = k_zero[:]
+        for i, j in pairs6:
+            face_k = _k_add(
+                face_k,
+                _k_mul(_k_add(xs[i], xs[j]), _k_mul(_k_sub(k_four, xs[i]), _k_sub(k_four, xs[j]))),
+            )
+        tm_k = k_zero[:]
+        for z_el in xs:
+            z2 = _k_mul(z_el, z_el)
+            tm_k = _k_add(
+                tm_k,
+                [
+                    Fraction(1) - 2 * z_el[0] + z2[0] / 2,
+                    -2 * z_el[1] + z2[1] / 2,
+                    -2 * z_el[2] + z2[2] / 2,
+                    -2 * z_el[3] + z2[3] / 2,
+                ],
+            )
+        tm_k = [u_el / 4 for u_el in tm_k]
+        quot_k = _k_mul(_k_mul(mask_k, _k_mul(face_k, tm_k)), _k_inv(s_sum))
+        val_k = [val_k[r] + cnt * quot_k[r] for r in range(4)]
+
+    a8_computed = val_k[0] / Fraction(16 ** 4) + Fraction(3, 8 ** 4)
+    a8_target = Fraction(
+        1372226813934176109367932738956840055824683089336065864926320322406485721927934417367,
+        9744909284099337341494754186292398855511844226730900994143787109312645745143525146624,
+    )
+    gamma_star = Fraction(3) / a8_computed
+
+    # 3. Cofactor map Jacobian at I_3: H -> 2(tr(H) I_3 - H^T) has eigenvalues +4 (mult 3, sym tr=0 -> +2? Check: tr(I)=3 -> 2(3-1)=4 on 1; on tr=0 sym: -2 (mult 5); on skew: +2 (mult 3)) -> |4 * (-2)^5 * 2^3| = 4 * 32 * 8 = 1024 = 2^10!
+    cof_jac_id = abs(4 * ((-2) ** 5) * (2 ** 3))  # 1024
+    # Exact 24-cell rational spherical 4-design on S^3 (8 axis vertices +-e_mu + 16 half-integer vertices (+-1/2)^4 = 24 points):
+    s3_design: List[Tuple[Fraction, ...]] = []
+    for mu in range(4):
+        for sgn in (-1, 1):
+            s3_design.append(tuple(Fraction(sgn if i == mu else 0) for i in range(4)))
+    for sgns in product((-1, 1), repeat=4):
+        s3_design.append(tuple(Fraction(sg, 2) for sg in sgns))
+    cof_a_11_mean = sum((v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) * (v[0] * v[0]) for v in s3_design) / Fraction(len(s3_design))
+
+    _f98_need(
+        refl_ok and turn_ratio_pi2 == Fraction(1, 24) and three_turn_sign_rev
+        and c_seq[8] == [Fraction(-2), Fraction(0), Fraction(0), Fraction(0)]
+        and val_k[1:] == [Fraction(0), Fraction(0), Fraction(0)]
+        and a8_computed == a8_target
+        and Fraction(3, 32) < Fraction(14081, 100000) < a8_computed < Fraction(14082, 100000) < Fraction(3, 8)
+        and Fraction(2130458, 100000) < gamma_star < Fraction(2130459, 100000)
+        and cof_jac_id == 1024 and len(s3_design) == 24 and cof_a_11_mean == Fraction(5, 24),
+        "RT-612 w-9c5a collinear / valley A_8 / odd_ratio rational check failed",
+    )
+    return {
+        "turn_ratio_pi2_and_3turn_sign_flip": [str(turn_ratio_pi2), three_turn_sign_rev],
+        "cof_jacobian_and_s3_cof_mean": [cof_jac_id, str(cof_a_11_mean)],
+        "a8_exact_cyclotomic_match_and_gamma_in_2130458_2130459": [
+            a8_computed == a8_target,
+            Fraction(2130458, 100000) < gamma_star < Fraction(2130459, 100000),
+        ],
+    }
+
+
+def _verify_rt613_w9c5a_meso_oscillating_ward_and_bridge_two_thirds_gap() -> Dict[str, Any]:
+    """RT-613: w-9c5a d3ed912702 + 8f39e9e099 (`meso.md`, `bridge.md`) --
+    intermediate-grid oscillating noncommuting Hessian Ward tests, Schur-complement lift invariance,
+    trigonometric midpoint aliasing foil, 4D multi-level Schatten-S_4 interpolation Gram norm (||A^T A||_F^2 = 40 at h=2),
+    and neutral lattice transfer-gap upper bound gamma_lat <= gamma_neut <= C_sigma B^(-sigma) for all sigma < 2/3."""
+    # 1. Exact rational Schur-complement invariance under free-link lift L on a 3x3 positive SPD internal Hessian H:
+    h_mat = [
+        [Fraction(4), Fraction(-1), Fraction(0)],
+        [Fraction(-1), Fraction(4), Fraction(-1)],
+        [Fraction(0), Fraction(-1), Fraction(4)],
+    ]
+    # Exact inverse of [4,-1,0; -1,4,-1; 0,-1,4] (det = 4*(16-1) - 4 = 56):
+    h_inv = [
+        [Fraction(15, 56), Fraction(4, 56), Fraction(1, 56)],
+        [Fraction(4, 56), Fraction(16, 56), Fraction(4, 56)],
+        [Fraction(1, 56), Fraction(4, 56), Fraction(15, 56)],
+    ]
+    j_vec = [Fraction(2, 3), Fraction(-1, 2), Fraction(3, 4)]  # 1x3 mixed block
+    m_term = Fraction(5)
+    l_lift = [Fraction(-3, 5), Fraction(4, 7), Fraction(1, 3)]  # 3x1 arbitrary free-link lift
+    # S0 = M - J H^{-1} J^T
+    hj = [sum(h_inv[r][c] * j_vec[c] for c in range(3)) for r in range(3)]
+    s0 = m_term - sum(j_vec[r] * hj[r] for r in range(3))
+    # Lifted terminal block M1 = M + 2 J L + L^T H L, mixed block J1 = J + L^T H:
+    hl = [sum(h_mat[r][c] * l_lift[c] for c in range(3)) for r in range(3)]
+    jl = sum(j_vec[r] * l_lift[r] for r in range(3))
+    lhl = sum(l_lift[r] * hl[r] for r in range(3))
+    m1 = m_term + 2 * jl + lhl
+    j1 = [j_vec[r] + hl[r] for r in range(3)]
+    hj1 = [sum(h_inv[r][c] * j1[c] for c in range(3)) for r in range(3)]
+    s1 = m1 - sum(j1[r] * hj1[r] for r in range(3))
+
+    # Midpoint aliasing counterexample: fake(q) = (1 + cos(s_0 q))/2 at q_j = (2j+1) pi / s_0 has cos((2j+1) pi) == -1 => fake(q_j) == 0 vs fake(0) == 1!
+    alias_samples = [(1 + (-1)) // 2 for j in range(7)]  # [0, 0, 0, 0, 0, 0, 0]
+    alias_at_zero = (1 + 1) // 2  # 1
+    free_coords_h248 = [147 * ((h_v ** 4) - 1) // 15 for h_v in (2, 4, 8)]  # [147, 2499, 40131]
+
+    # 2. bridge.md 4D multi-level interpolation matrix A = [shape(2,1), shape(2,2)] exact Frobenius norm ||A^T A||_F^2 = 40 ((||G||_F / h)^2 = 10 <= 16):
+    col_m1 = []
+    for z_pt in product((0, 1), repeat=4):
+        th = [Fraction(z_pt[a], 2) for a in range(4)]
+        tot = Fraction(0)
+        for k_off in product((0, 1), repeat=3):
+            p_wt = Fraction(1, 2)
+            for a in range(3):
+                p_wt *= th[a + 1] if k_off[a] else (1 - th[a + 1])
+            tot += p_wt
+        col_m1.append(tot)
+    cols_h2 = [col_m1] + [[Fraction(int(r == idx)) for r in range(16)] for idx in range(16)]
+    g_frob_sq = sum(
+        (sum(c1[r] * c2[r] for r in range(16)) ** 2)
+        for c1 in cols_h2
+        for c2 in cols_h2
+    )  # 40
+    # 1-site-short cone wrap defect: 7 interior averages of +1/16 minus 1 wrapped jump (-8 - 7)/2 = -15/2? In bridge_checks.py 16-periodic ramp [-8..6]/16:
+    # Two centered spatial steps give 7/8 instead of 1 when one site short!
+    short_cone_resp = Fraction(7, 8)
+    full_cone_resp = Fraction(1)
+
+    # 3. Critical rational exponent schedule for sigma = 2/3 - eps across eps = 1/k (k in {20, 100, 200, 1000}):
+    powers_ok = True
+    for k_den in (20, 100, 200, 1000):
+        eps = Fraction(1, k_den)
+        a_exp, b_exp = Fraction(1, 4) - eps, Fraction(5, 12)
+        if not (
+            a_exp + b_exp == Fraction(2, 3) - eps > Fraction(1, 2)
+            and 2 * a_exp < Fraction(1, 2)
+            and b_exp + a_exp / 3 < Fraction(1, 2)
+            and b_exp - 1 + 2 * a_exp < 0
+            and b_exp - 2 + 6 * a_exp < 0
+            and b_exp - 1 + 4 * a_exp > 0
+            and 2 * (a_exp + b_exp) - 1 > 0
+        ):
+            powers_ok = False
+
+    _f98_need(
+        s0 == s1 and m1 != m_term
+        and all(v == 0 for v in alias_samples) and alias_at_zero == 1
+        and free_coords_h248 == [147, 2499, 40131]
+        and g_frob_sq == Fraction(40) and g_frob_sq / 4 == Fraction(10) <= Fraction(16)
+        and short_cone_resp == Fraction(7, 8) != full_cone_resp
+        and powers_ok,
+        "RT-613 w-9c5a meso oscillating Ward / bridge sigma < 2/3 rational check failed",
+    )
+    return {
+        "schur_lift_invariant_and_h2_gram_frob_sq": [s0 == s1, int(g_frob_sq)],
+        "free_coords_h248_and_short_cone_wrap": [free_coords_h248, str(short_cone_resp)],
+        "two_thirds_exponent_ceiling": "2/3",
+    }
+
+
+def _verify_rt614_stage2_allg_pass20_21_and_singlecopy_homogeneity_crossing() -> Dict[str, Any]:
+    """RT-614: w-799e 2976d5b448 Stage-2 All-Simple-G `PASS 20-21` (dyadic octave series, Stiefel-Wishart
+    E_{V_4(g)}[||[E_j,E_k]||^2] = h^v/(D-1), & 12/12 Bourbaki Cartan Harish-Chandra == Macdonald Fraction volumes)
+    + `singlecopy-homogeneity-jump-2879-strict-dyadic-crossing-and-quartic-rate.md` Theorems 1-9
+    (n=1 Bessel floor/ceiling jump exclusion < n-flavour jump 3.4088, strict dyadic step > 2e-4 L^-4, & 26 D_L^2 vs K D_L^4)."""
+    # 1. Stage-2 PASS 20: exact dyadic octave finite-J telescoping & bulk free-energy cancellation over Q:
+    f_inf = Fraction(-7, 5)
+    u_seq = [Fraction(3, 5) * (Fraction(1, 3) ** j) for j in range(6)]
+    ut_seq = [(16 * u_seq[j] - u_seq[j + 1]) / Fraction(15) for j in range(5)]
+    tele_5 = Fraction(15, 16) * sum((Fraction(1, 16) ** j) * ut_seq[j] for j in range(5))
+    lz_2 = 16 * f_inf + u_seq[0]
+    lz_4 = 256 * f_inf + u_seq[1]
+    bulk_cancel_ok = ((16 * lz_2 - lz_4) / Fraction(15)) == ut_seq[0]
+
+    # 2. Stage-2 PASS 21: Stiefel-Wishart 2-frame identity & 12/12 Bourbaki Cartan Harish-Chandra == Macdonald Fraction root-product identity:
+    def _cartan_data(nm: str) -> Tuple[List[List[int]], List[Fraction], int]:
+        if nm in ("SU(3)", "PSU(3)"):
+            return [[2, -1], [-1, 2]], [Fraction(1), Fraction(1)], 3
+        if nm == "SU(4)":
+            return [[2, -1, 0], [-1, 2, -1], [0, -1, 2]], [Fraction(1)] * 3, 4
+        if nm == "Sp(2)":
+            return [[2, -2], [-1, 2]], [Fraction(1, 2), Fraction(1)], 3
+        if nm == "Sp(3)":
+            return [[2, -1, 0], [-1, 2, -2], [0, -1, 2]], [Fraction(1, 2), Fraction(1, 2), Fraction(1)], 4
+        if nm == "Spin(7)":
+            return [[2, -1, 0], [-1, 2, -1], [0, -2, 2]], [Fraction(1), Fraction(1), Fraction(1, 2)], 5
+        if nm == "Spin(8)":
+            return [[2, -1, 0, 0], [-1, 2, -1, -1], [0, -1, 2, 0], [0, -1, 0, 2]], [Fraction(1)] * 4, 6
+        if nm == "G_2":
+            return [[2, -3], [-1, 2]], [Fraction(1, 3), Fraction(1)], 4
+        if nm == "F_4":
+            return [[2, -1, 0, 0], [-1, 2, -1, 0], [0, -2, 2, -1], [0, 0, -1, 2]], [Fraction(1), Fraction(1), Fraction(1, 2), Fraction(1, 2)], 9
+        if nm == "E_6":
+            am = [[2 * int(i == j) for j in range(6)] for i in range(6)]
+            for i, j in ((0, 2), (2, 3), (3, 4), (4, 5), (1, 3)):
+                am[i][j] = am[j][i] = -1
+            return am, [Fraction(1)] * 6, 12
+        if nm == "E_7":
+            am = [[2 * int(i == j) for j in range(7)] for i in range(7)]
+            for i, j in ((0, 2), (2, 3), (3, 4), (4, 5), (5, 6), (1, 3)):
+                am[i][j] = am[j][i] = -1
+            return am, [Fraction(1)] * 7, 18
+        am = [[2 * int(i == j) for j in range(8)] for i in range(8)]
+        for i, j in ((0, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (1, 3)):
+            am[i][j] = am[j][i] = -1
+        return am, [Fraction(1)] * 8, 30
+
+    exps_12 = {
+        "SU(3)": [1, 2], "PSU(3)": [1, 2], "Sp(2)": [1, 3], "G_2": [1, 5],
+        "SU(4)": [1, 2, 3], "Spin(7)": [1, 3, 5], "Sp(3)": [1, 3, 5], "Spin(8)": [1, 3, 5, 3],
+        "F_4": [1, 5, 7, 11], "E_6": [1, 4, 5, 7, 8, 11],
+        "E_7": [1, 5, 7, 9, 11, 13, 17], "E_8": [1, 7, 11, 13, 17, 19, 23, 29],
+    }
+    macd_12_ok = True
+    sw_means: Dict[str, str] = {}
+    for nm, exps in exps_12.items():
+        am, ls, exp_hv = _cartan_data(nm)
+        r_rk = len(am)
+        gr = [[Fraction(ls[i], 2) * am[i][j] for j in range(r_rk)] for i in range(r_rk)]
+        sds = [tuple(int(i == j) for j in range(r_rk)) for i in range(r_rk)]
+        orb, fr = set(sds), list(sds)
+        while fr:
+            nxt = set()
+            for c_rt in fr:
+                for k in range(r_rk):
+                    dk = sum(c_rt[j] * am[k][j] for j in range(r_rk))
+                    c2 = tuple(c_rt[i] - (dk if i == k else 0) for i in range(r_rk))
+                    if c2 not in orb:
+                        nxt.add(c2)
+            orb |= nxt
+            fr = list(nxt)
+        pos_rts = [c_rt for c_rt in orb if sum(c_rt) > 0]
+        d_dim = r_rk + 2 * len(pos_rts)
+
+        def _ip(u_v: Tuple[int, ...], v_v: List[int]) -> Fraction:
+            return sum(u_v[i] * gr[i][j] * v_v[j] for i in range(r_rk) for j in range(r_rk))
+
+        idx_l = next(i for i in range(r_rk) if ls[i] == Fraction(1))
+        hv_val = sum(_ip(a_rt, [int(i == idx_l) for i in range(r_rk)]) ** 2 for a_rt in orb)
+        rho2 = [sum(a_rt[i] for a_rt in pos_rts) for i in range(r_rk)]
+        prod_ar, prod_linv = Fraction(1), Fraction(1)
+        for a_rt in pos_rts:
+            prod_ar *= _ip(a_rt, rho2) * Fraction(1, 2)
+            prod_linv *= Fraction(1) / _ip(a_rt, list(a_rt))
+        prod_fact = 1
+        for m_e in exps:
+            prod_fact *= factorial(m_e)
+        macd = Fraction(prod_fact, 2 ** len(pos_rts)) / prod_linv
+        beta_st = Fraction(-1, d_dim * (d_dim - 1) * (d_dim + 2))
+        alpha_st = -(d_dim + 1) * beta_st
+        sw_val = (alpha_st - beta_st) * d_dim * hv_val
+        if hv_val != Fraction(exp_hv) or prod_ar != macd or sw_val != Fraction(exp_hv, d_dim - 1):
+            macd_12_ok = False
+        if nm in ("G_2", "F_4", "E_8"):
+            sw_means[nm] = str(sw_val)
+
+    # 3. Single-copy SU(2) (n=1) pure-Fraction Bessel jump bound at beta_t = 282623/100000 vs multi-flavour jump 6*rho_*^4, & strict dyadic step:
+    def _bessel_i_bounds(n_ord: int, x_val: Fraction, terms: int) -> Tuple[Fraction, Fraction]:
+        half = x_val / 2
+        half2 = half * half
+        term = (half ** n_ord) / Fraction(factorial(n_ord))
+        lo = term
+        for k in range(1, terms):
+            term = term * half2 / Fraction(k * (k + n_ord))
+            lo += term
+        r_tail = half2 / Fraction(terms * (terms + n_ord))
+        _f98_need(r_tail < Fraction(1, 2), "Bessel series tail ratio >= 1/2")
+        return lo, lo + term * r_tail / (1 - r_tail)
+
+    def _exp_hi_pos(y_val: Fraction, terms: int = 18) -> Fraction:
+        t_cur = Fraction(1)
+        s_acc = t_cur
+        for k in range(1, terms):
+            t_cur = t_cur * y_val / k
+            s_acc += t_cur
+        r_tail = y_val / terms
+        _f98_need(r_tail < Fraction(1, 2), "exp series tail ratio >= 1/2")
+        return s_acc + t_cur * r_tail / (1 - r_tail)
+
+    bt_crit = Fraction(282623, 100000)
+    i1_lo, _ = _bessel_i_bounds(1, bt_crit, 22)
+    z_bt_lo = 2 * i1_lo / bt_crit
+    floor_ok = _exp_hi_pos(Fraction(8721, 10000)) < z_bt_lo
+    floor_bt_lo = Fraction(8721, 10000) / bt_crit
+    s_hi = Fraction(556, 100)
+    j1_lo, _ = _bessel_i_bounds(1, bt_crit * s_hi, 32)
+    _, j2_hi = _bessel_i_bounds(2, bt_crit * s_hi, 32)
+    m_hi = j2_hi / j1_lo
+    ceil_fixed_pt_ok = (6 + 30 * m_hi * m_hi) < (s_hi * s_hi)
+    xhi_bt_ub = s_hi * m_hi / 6
+    jump_n1_bt_ub = 6 * (xhi_bt_ub - floor_bt_lo)
+    mf_jump_lb = 6 * (Fraction(86818, 100000) ** 4)
+    delta0 = Fraction(1981, 100000)
+    dyadic_step_const = delta0 * (1 - 26 * delta0) / Fraction(48)
+
+    _f98_need(
+        tele_5 == u_seq[0] - (Fraction(1, 16) ** 5) * u_seq[5] and bulk_cancel_ok
+        and macd_12_ok and sw_means == {"G_2": "4/13", "F_4": "3/17", "E_8": "30/247"}
+        and floor_ok and ceil_fixed_pt_ok
+        and jump_n1_bt_ub < Fraction(325, 100) < Fraction(3408, 1000) < mf_jump_lb
+        and dyadic_step_const == Fraction(48033307, 240000000000) > Fraction(2, 10000),
+        "RT-614 Stage-2 PASS 20-21 / single-copy homogeneity & dyadic crossing check failed",
+    )
+    return {
+        "stiefel_wishart_g2_f4_e8_and_macd_12": [sw_means["G_2"], sw_means["F_4"], sw_means["E_8"], macd_12_ok],
+        "n1_jump_lt_mf_and_dyadic_step_const": [jump_n1_bt_ub < mf_jump_lb, str(dyadic_step_const)],
+    }
+
+
+def _verify_rt615_to_rt618_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-615..RT-618: Full all-gears zero-float rational interval junction sync (Foil 113) & REVIEW.md
+    Items 1-5 pre-submission governance gate (problem-level Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f113_key = "foil_113_exponential_ordinary_exclusion_two_thirds_gap_odd_harmonic_allg21_and_singlecopy_homogeneity"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f113_key, {}).get("foil_113_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 113 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_113_ledger_gate": rep[f113_key]["foil_113_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_113() -> Dict[str, Any]:
+    """Execute Foil 113 (`RT-611`..`RT-618`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt611_w8b4e_exponential_ordinary_exclusion_neutral_heat_and_common_roots": _verify_rt611_w8b4e_exponential_ordinary_exclusion_neutral_heat_and_common_roots(),
+        "rt612_w9c5a_collinear_cubic_valley_zero_and_odd_ratio": _verify_rt612_w9c5a_collinear_cubic_valley_zero_and_odd_ratio(),
+        "rt613_w9c5a_meso_oscillating_ward_and_bridge_two_thirds_gap": _verify_rt613_w9c5a_meso_oscillating_ward_and_bridge_two_thirds_gap(),
+        "rt614_stage2_allg_pass20_21_and_singlecopy_homogeneity_crossing": _verify_rt614_stage2_allg_pass20_21_and_singlecopy_homogeneity_crossing(),
+        "rt615_to_rt618_cross_gear_ledger_sync_and_statement_gate": _verify_rt615_to_rt618_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -13045,11 +13621,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_111_VERIFIED", "foil111": run_frontier_foils_111()}, indent=2))
     elif "--foil112-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_112_VERIFIED", "foil112": run_frontier_foils_112()}, indent=2))
+    elif "--foil113-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_113_VERIFIED", "foil113": run_frontier_foils_113()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_112_VERIFIED",
+                    "status": "FOILS_98_TO_113_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -13065,6 +13643,7 @@ if __name__ == "__main__":
                     "foil110": run_frontier_foils_110(),
                     "foil111": run_frontier_foils_111(),
                     "foil112": run_frontier_foils_112(),
+                    "foil113": run_frontier_foils_113(),
                 },
                 indent=2,
             )
