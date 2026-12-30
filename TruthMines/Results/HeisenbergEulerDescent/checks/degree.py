@@ -155,11 +155,35 @@ class Trinomial:
         return y[0]
 
 
+def sharpness_check(A):
+    """Check the Artin-Schreier and separation steps in the local sharp bound."""
+    m = A.d
+    zero = (0,)*m
+    b = next(x for i in range(1, m) if A.trace(x := A.power(A.x, i)) != 0)
+    orbit = []
+    y = b
+    for i in range(m):
+        orbit.append(y)
+        y = A.power(y, P)
+    assert y == b
+    assert len({tuple(c*t % P for t in y)
+                for c in range(1, P) for y in orbit}) == (P-1)*m
+    # If w^p-w=b then the jth Frobenius sends w to w+shift[j].
+    shift = zero
+    for j in range(1, P*m+1):
+        shift = A.add(shift, orbit[(j-1) % m])
+        if j == m:
+            assert shift == (A.trace(b),)+(0,)*(m-1)
+        assert (shift == zero) == (j == P*m)
+    print(f"polynomial degree {(P-1)*m}: {(P-1)*m} separated residues, first return at {P*m}")
+
+
 def residue_check(d):
     assert prime(d) and d > P
     s = cyclic_field_prime(d)
     A = next(f for k in range(1, d) for a, b in product(range(1, P), repeat=2)
              if (f := Trinomial(d, k, a, b)).irreducible())
+    sharpness_check(A)
     orb = [A.x]
     for _ in range(d-1):
         orb.append(A.power(orb[-1], P))
