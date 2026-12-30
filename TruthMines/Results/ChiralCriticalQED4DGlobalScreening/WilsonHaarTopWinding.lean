@@ -4,6 +4,8 @@ module
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.CompactHaarBounds
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Wegner.PlanePeriods
 import Mathlib.Algebra.MonoidAlgebra.Support
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.LinearAlgebra.Matrix.Block
@@ -510,9 +512,10 @@ private theorem topWilson_degree (κ : ℝ) (p q : Site4D L × Fin 4) :
   exact degreeLE_mul (degreeLE_neg (degreeLE_const _ _))
     (degreeLE_add (by simpa using forwardEntry_degree 0 p q) (by simpa using forwardEntry_degree 1 p q))
 
-private theorem wilson_top_coeff (κ : ℝ) :
-    (wilsonFourierMatrix (L := L) κ).det.coeff topWindingFrequency =
-      (topWilsonFourier (L := L) κ).det.coeff topWindingFrequency := by
+private theorem wilson_high_coeff (κ : ℝ) (n : Link4D L → ℤ)
+    (hd : windingDegree (L := L) n = windingDegree (L := L) topWindingFrequency) :
+    (wilsonFourierMatrix (L := L) κ).det.coeff n =
+      (topWilsonFourier (L := L) κ).det.coeff n := by
   have hfull (p q : Site4D L × Fin 4) : degreeLE windingDegree 1 (wilsonFourierMatrix κ p q) := by
     rw [show wilsonFourierMatrix κ p q =
       (wilsonFourierMatrix κ p q-topWilsonFourier κ p q)+topWilsonFourier κ p q by ring]
@@ -520,10 +523,15 @@ private theorem wilson_top_coeff (κ : ℝ) :
       (topWilson_degree κ p q)
   have h := degreeLE_det_sub (wilsonFourierMatrix κ) (topWilsonFourier κ) hfull
     (topWilson_degree κ) (wilsonFourier_top_diff_degree κ)
-  have hz := h topWindingFrequency (by
-    rw [windingDegree_top, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat]
+  have hz := h n (by
+    rw [hd, windingDegree_top, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat]
     omega)
   simpa [sub_eq_zero] using hz
+
+private theorem wilson_top_coeff (κ : ℝ) :
+    (wilsonFourierMatrix (L := L) κ).det.coeff topWindingFrequency =
+      (topWilsonFourier (L := L) κ).det.coeff topWindingFrequency :=
+  wilson_high_coeff κ _ rfl
 
 private theorem forwardFourierSite_det (μ : Fin 4) :
     ∃ c : ℂ, c^2=1 ∧ (forwardFourierSite (L := L) μ).det = AddMonoidAlgebra.single (windingFrequency μ) c := by
@@ -603,5 +611,279 @@ theorem wilsonCompactHaarPartition_positive (hL : ∀ μ, 4 ≤ L μ) (Nf : ℕ)
       (wilsonCompactHaarPartition_topWinding_lower hL Nf κ)
 
 end Winding
+
+
+section FourierLine
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Integer degree along an actual angular direction. -/
+def angularDegree (v : ι → ℤ) : (ι → ℤ) →+ ℤ where
+  toFun m := ∑ i, m i * v i
+  map_zero' := by simp
+  map_add' m n := by simp [add_mul, Finset.sum_add_distrib]
+
+private theorem harmonicChar_norm (t : ℝ) (n : ℤ) : ‖harmonicCharacter t n‖=1 := by
+  simp [harmonicCharacter, Complex.norm_exp, Complex.mul_re, Complex.mul_im]
+
+private theorem harmonicChar_analyticAt (t : ℝ) (n : ℤ) :
+    AnalyticAt ℝ (fun s => harmonicCharacter s n) t := by
+  have hc : AnalyticAt ℂ (fun z : ℂ => Complex.exp ((n : ℂ)*Complex.I*z)) (t : ℂ) :=
+    (analyticAt_const.mul analyticAt_id).cexp'
+  exact hc.restrictScalars.comp (Complex.ofRealCLM.analyticAt t)
+
+private theorem linkFourierChar_line (m v : ι → ℤ) (θ : ι → ℝ) (t : ℝ) :
+    linkFourierChar m (fun i => θ i+(v i : ℝ)*t) =
+      linkFourierChar m θ * harmonicCharacter t (angularDegree v m) := by
+  unfold linkFourierChar boundaryCharacter harmonicCharacter angularDegree
+  rw [← Complex.exp_add]
+  congr 1
+  simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk]
+  push_cast
+  simp_rw [mul_add, Finset.sum_add_distrib, ← mul_assoc, ← Finset.sum_mul]
+  ring
+
+/-- A unique nonzero Fourier coefficient in the projected angular
+direction cannot vanish on any open interval along that line. -/
+theorem linkFourier_nonzero_on_line (p : LinkFourier ι) (m v : ι → ℤ)
+    (θ : ι → ℝ) (a b : ℝ) (hab : a<b) (hm : p.coeff m ≠ 0)
+    (hu : ∀ n ∈ p.coeff.support, angularDegree v n=angularDegree v m → n=m) :
+    ∃ t ∈ Ioo a b, linkFourierEval (fun i => θ i+(v i : ℝ)*t) p ≠ 0 := by
+  classical
+  let c := fun n : ι → ℤ => p.coeff n * linkFourierChar n θ
+  let g := fun t : ℝ => ∑ n ∈ p.coeff.support, c n * harmonicCharacter t (angularDegree v n)
+  have hg (t : ℝ) : linkFourierEval (fun i => θ i+(v i : ℝ)*t) p = g t := by
+    change harmonicPolynomialEval p (fun i => θ i+(v i : ℝ)*t) = _
+    rw [harmonicPolynomialEval_apply]
+    apply Finset.sum_congr rfl
+    intro n _
+    change p.coeff n * linkFourierChar n _ = _
+    rw [linkFourierChar_line]
+    unfold c
+    ring
+  have ha : AnalyticOnNhd ℝ g Set.univ := by
+    intro t _
+    exact Finset.analyticAt_fun_sum _ fun n _ => analyticAt_const.mul (harmonicChar_analyticAt t _)
+  have hproj (t : ℝ) :
+      g t * harmonicCharacter t (-angularDegree v m) =
+        ∑ n ∈ p.coeff.support, c n * harmonicCharacter t (angularDegree v n-angularDegree v m) := by
+    unfold g
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro n _
+    rw [sub_eq_add_neg, harmonicCharacter_add, mul_assoc]
+  have hI : (∫ t, g t * harmonicCharacter t (-angularDegree v m) ∂fullAngleMeasure) = c m := by
+    simp_rw [hproj]
+    rw [integral_finsetSum _]
+    · simp_rw [integral_const_mul,fullAngleMeasure_integral_harmonic,sub_eq_zero]
+      rw [Finset.sum_eq_single m]
+      · simp
+      · intro n hn hne
+        simp [show angularDegree v n ≠ angularDegree v m from fun he => hne (hu n hn he)]
+      · exact fun hn => (hn (Finsupp.mem_support_iff.mpr hm)).elim
+    · intro n _
+      have hc : Continuous (fun t => c n * harmonicCharacter t (angularDegree v n-angularDegree v m)) := by
+        unfold harmonicCharacter
+        fun_prop
+      exact Integrable.of_bound hc.aestronglyMeasurable ‖c n‖
+        (Filter.Eventually.of_forall fun t => by rw [norm_mul,harmonicChar_norm,mul_one])
+  by_contra! h
+  have hz : g =ᶠ[𝓝 ((a+b)/2)] 0 := by
+    filter_upwards [isOpen_Ioo.mem_nhds (show (a+b)/2 ∈ Ioo a b by constructor <;> linarith)] with t ht
+    exact (hg t).symm.trans (h t ht)
+  have hG := ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
+    (Set.mem_univ _) hz
+  have hcM : c m ≠ 0 := by
+    apply mul_ne_zero hm
+    have hn := linkFourierChar_norm m θ
+    exact fun h => by rw [h,norm_zero] at hn; norm_num at hn
+  apply hcM
+  rw [← hI]
+  have hgg (t : ℝ) : g t = 0 := hG (Set.mem_univ t)
+  simp [hgg]
+
+end FourierLine
+
+section FlatAngles
+
+variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+
+/-- The nonzero leading coefficient produces a flat field strictly
+inside the four open harmonic intervals. -/
+theorem linkFourier_exists_flatAngle (p : LinkFourier (Link4D L)) (m : Link4D L → ℤ)
+    (v : Fin 4 → ℤ) (hv : ∀ μ, 0 ≤ v μ ∧ v μ ≤ 1)
+    (hm : p.coeff m ≠ 0)
+    (hu : ∀ n ∈ p.coeff.support,
+      angularDegree (fun r : Link4D L => v r.2) n=angularDegree (fun r : Link4D L => v r.2) m → n=m) :
+    ∃ a : Fin 4 → ℝ, (∀ μ, 0<a μ ∧ a μ<2*Real.pi/(L μ:ℝ)) ∧
+      linkFourierEval (fun r : Link4D L => a r.2) p ≠ 0 := by
+  let δ : ℝ := Real.pi / (1+∑ μ : Fin 4, (L μ : ℝ))
+  have hd : 0 < δ := by unfold δ; positivity
+  obtain ⟨t,ht,hn⟩ := linkFourier_nonzero_on_line p m (fun r => v r.2)
+    (fun _ => δ) 0 δ hd hm hu
+  refine ⟨fun μ => δ+(v μ : ℝ)*t, ?_, hn⟩
+  intro μ
+  have hμ : 0 < (L μ : ℝ) := by exact_mod_cast NeZero.pos (L μ)
+  have hv0 : 0 ≤ (v μ : ℝ) := by exact_mod_cast (hv μ).1
+  have hv1 : (v μ : ℝ) ≤ 1 := by exact_mod_cast (hv μ).2
+  have hd2 : δ*2 < 2*Real.pi/(L μ : ℝ) := by
+    unfold δ
+    rw [div_mul_eq_mul_div, mul_comm Real.pi 2]
+    apply (div_lt_div_iff_of_pos_left (by positivity) (by positivity) hμ).2
+    linarith [Finset.single_le_sum (f := fun ν : Fin 4 => (L ν : ℝ))
+      (fun ν _ => by positivity) (Finset.mem_univ μ)]
+  constructor
+  · linarith [mul_nonneg hv0 ht.1.le]
+  · linarith [mul_le_mul_of_nonneg_right hv1 ht.1.le, ht.2, hd2]
+
+/-- A constant physical angle field satisfying the strict mean
+inequalities is in the actual open interior of the frozen domain. -/
+theorem flatAngle_mem_interior (e₀ : ℝ) (he : 0<e₀) (a : Fin 4 → ℝ)
+    (ha : ∀ μ, 0<a μ ∧ a μ<2*Real.pi/(L μ:ℝ)) :
+    (fun p : Link4D L => a p.2/e₀) ∈ interior (zeroModeDomain L e₀) := by
+  let g := fun μ : Fin 4 => fun A : NoncompactGaugeConfig L =>
+    (∑ x : Site4D L, A (x,μ)) / (Fintype.card (Site4D L) : ℝ)
+  let U := ⋂ μ, g μ ⁻¹' Ioo 0 (2*Real.pi/(e₀*(L μ:ℝ)))
+  have hU : IsOpen U := isOpen_iInter_of_finite fun μ =>
+    isOpen_Ioo.preimage (by unfold g; fun_prop)
+  have hsub : U ⊆ zeroModeDomain L e₀ := by
+    intro A hA
+    change ∀ μ, g μ A ∈ Ico 0 (2*Real.pi/(e₀*(L μ:ℝ)))
+    intro μ
+    exact Ioo_subset_Ico_self (Set.mem_iInter.mp hA μ)
+  apply interior_maximal hsub hU
+  apply Set.mem_iInter.mpr
+  intro μ
+  change g μ (fun p => a p.2/e₀) ∈ Set.Ioo 0 (2*Real.pi/(e₀*(L μ:ℝ)))
+  have hg : g μ (fun p => a p.2/e₀) = a μ/e₀ := by
+    unfold g
+    change (∑ _ : Site4D L, a μ/e₀) / (Fintype.card (Site4D L) : ℝ) = _
+    have hc : (Fintype.card (Site4D L) : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    field_simp [hc]
+  rw [hg]
+  have hμ : 0 < (L μ : ℝ) := by exact_mod_cast NeZero.pos (L μ)
+  refine ⟨div_pos (ha μ).1 he, ?_⟩
+  rw [div_lt_iff₀ he]
+  rw [show 2*Real.pi/(e₀*(L μ:ℝ))*e₀ = 2*Real.pi/(L μ:ℝ) by field_simp]
+  exact (ha μ).2
+
+theorem flatAngle_wilson_eq (κ e₀ : ℝ) (he : 0<e₀) (a : Fin 4 → ℝ) :
+    wilsonDiracMatrix L κ e₀ (fun p => a p.2/e₀) =
+      wilsonDiracMatrix L κ 1 (fun p => a p.2) := by
+  have h (x : Site4D L) (μ : Fin 4) :
+      linkU1 e₀ (fun p : Link4D L => a p.2/e₀) x μ =
+        linkU1 1 (fun p : Link4D L => a p.2) x μ := by
+    unfold linkU1
+    congr 2
+    field_simp
+  ext p q
+  simp [wilsonDiracMatrix,h]
+
+theorem flatAngle_staggered_eq (m e₀ : ℝ) (he : 0<e₀) (a : Fin 4 → ℝ) :
+    staggeredDiracMatrix L m e₀ (fun p => a p.2/e₀) =
+      staggeredDiracMatrix L m 1 (fun p => a p.2) := by
+  have h (x : Site4D L) (μ : Fin 4) :
+      linkU1 e₀ (fun p : Link4D L => a p.2/e₀) x μ =
+        linkU1 1 (fun p : Link4D L => a p.2) x μ := by
+    unfold linkU1
+    congr 2
+    field_simp
+  ext x y
+  simp [staggeredDiracMatrix,h]
+
+end FlatAngles
+
+
+section WilsonFlatWitness
+
+variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+
+private def wilsonAngularDirection (μ : Fin 4) : ℤ := if μ=0 ∨ μ=1 then 1 else 0
+
+private theorem wilsonAngularDegree_eq (m : Link4D L → ℤ) :
+    angularDegree (fun p : Link4D L => wilsonAngularDirection p.2) m = windingDegree m := by
+  unfold angularDegree windingDegree
+  simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk]
+  rw [Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro x _
+  simp [Fin.sum_univ_four, wilsonAngularDirection]
+
+private theorem topWilson_det_single (κ : ℝ) :
+    ∃ c : ℂ, (topWilsonFourier (L := L) κ).det =
+      AddMonoidAlgebra.single topWindingFrequency c := by
+  classical
+  obtain ⟨c₀,_,hd₀⟩ := forwardFourierSite_det (L := L) 0
+  obtain ⟨c₁,_,hd₁⟩ := forwardFourierSite_det (L := L) 1
+  rw [topWilsonFourier, Matrix.det_smul, spinTop_det, hd₀, hd₁]
+  have htwo : (2 : LinkFourier (Link4D L)) = AddMonoidAlgebra.single 0 (2 : ℂ) := rfl
+  have hk : -algebraMap ℂ (LinkFourier (Link4D L)) (κ : ℂ) =
+      AddMonoidAlgebra.single 0 (-(κ : ℂ)) := by rw [AddMonoidAlgebra.single_neg]; rfl
+  rw [htwo,hk]
+  simp only [AddMonoidAlgebra.single_pow, AddMonoidAlgebra.single_mul_single, nsmul_zero,
+    zero_add, two_nsmul, topWindingFrequency]
+  exact ⟨_,rfl⟩
+
+private theorem wilson_unique_high_freq (κ : ℝ) (n : Link4D L → ℤ)
+    (hn : n ∈ (wilsonFourierMatrix (L := L) κ).det.coeff.support)
+    (hd : windingDegree (L := L) n = windingDegree (L := L) topWindingFrequency) :
+    n=topWindingFrequency := by
+  obtain ⟨c,hc⟩ := topWilson_det_single (L := L) κ
+  have he := wilson_high_coeff (L := L) κ n hd
+  rw [hc] at he
+  by_contra hne
+  exact Finsupp.mem_support_iff.mp hn (he.trans (by simp [hne]))
+
+/-- The actual Wilson weight has a flat strictly positive point in
+the interior of the original harmonic domain. -/
+theorem exists_wilson_flat_interior_positive (Nf : ℕ) (κ e₀ : ℝ) (he : 0<e₀) :
+    ∃ a : Fin 4 → ℝ,
+      (fun p : Link4D L => a p.2/e₀) ∈ interior (zeroModeDomain L e₀) ∧
+      0 < ((wilsonDiracMatrix L κ e₀ (fun p => a p.2/e₀)).det^(2*Nf)).re := by
+  by_cases hκ : κ=0
+  · subst κ
+    let a := fun μ : Fin 4 => Real.pi/(L μ:ℝ)
+    have ha (μ : Fin 4) : 0<a μ ∧ a μ<2*Real.pi/(L μ:ℝ) := by
+      have hμ : 0 < (L μ:ℝ) := by exact_mod_cast NeZero.pos (L μ)
+      unfold a
+      constructor
+      · positivity
+      · exact div_lt_div_of_pos_right (by linarith [Real.pi_pos]) hμ
+    refine ⟨a,flatAngle_mem_interior e₀ he a ha,?_⟩
+    rw [show wilsonDiracMatrix L 0 e₀ (fun p => a p.2/e₀) = 1 by
+      apply Matrix.ext; intro p q; simp [wilsonDiracMatrix,Matrix.one_apply]]
+    simp
+  · let p := (wilsonFourierMatrix (L := L) κ).det
+    have hp : p.coeff topWindingFrequency ≠ 0 := by
+      have hn := wilson_top_coeff (L := L) κ
+      have hnorm := topWilsonCoeff_norm (L := L) κ
+      rw [← hn] at hnorm
+      have hh : 0 < ‖p.coeff topWindingFrequency‖ := by
+        change 0 < ‖(wilsonFourierMatrix κ).det.coeff topWindingFrequency‖
+        rw [hnorm]
+        positivity
+      exact fun h => by rw [h,norm_zero] at hh; exact (lt_irrefl 0 hh)
+    obtain ⟨a,ha,hn⟩ := linkFourier_exists_flatAngle p topWindingFrequency wilsonAngularDirection
+      (fun μ => by unfold wilsonAngularDirection; split <;> omega) hp
+      (fun n hn hd => wilson_unique_high_freq κ n hn (by simpa only [wilsonAngularDegree_eq] using hd))
+    refine ⟨a,flatAngle_mem_interior e₀ he a ha,?_⟩
+    rw [flatAngle_wilson_eq κ e₀ he, wilson_even_weight_norm]
+    have hd : (wilsonDiracMatrix L κ 1 (fun r => a r.2)).det ≠ 0 := by
+      unfold p at hn
+      rw [RingHom.map_det] at hn
+      change ((wilsonFourierMatrix κ).map (linkFourierEval (fun r => a r.2))).det ≠ 0 at hn
+      rw [wilsonFourierMatrix_eval, ← wilsonDiracMatrix_eq_linkMatrix] at hn
+      exact hn
+    positivity
+
+/-- The public existential form used by the physical partition. -/
+theorem exists_wilson_interior_positive (Nf : ℕ) (κ e₀ : ℝ) (he : 0<e₀) :
+    ∃ A ∈ interior (zeroModeDomain L e₀),
+      0 < ((wilsonDiracMatrix L κ e₀ A).det^(2*Nf)).re := by
+  obtain ⟨a,ha,hp⟩ := exists_wilson_flat_interior_positive Nf κ e₀ he (L := L)
+  exact ⟨fun p => a p.2/e₀,ha,hp⟩
+
+end WilsonFlatWitness
 
 end TruthMines.Results.ChiralCriticalQED4DGlobalScreening
