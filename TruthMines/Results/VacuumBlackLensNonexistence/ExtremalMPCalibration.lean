@@ -128,6 +128,14 @@ def f (R t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
      p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - t ^ 2) / (4 * p.Sig R t),
      (1 + t) / 2 * (R + p.B * p.L) + p.B ^ 2 * p.L ^ 2 * (1 + t) ^ 2 / (4 * p.Sig R t)]
 
+/-- Exact radial derivative `∂_R f(R, t)`. -/
+def fR (R t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  let s := p.Sig R t
+  let fR00 := (1 - t) / 2 - p.A ^ 2 * p.L ^ 2 * (1 - t) ^ 2 / (4 * s ^ 2)
+  let fR11 := (1 + t) / 2 - p.B ^ 2 * p.L ^ 2 * (1 + t) ^ 2 / (4 * s ^ 2)
+  let fR01 := -p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - t ^ 2) / (4 * s ^ 2)
+  !![fR00, fR01; fR01, fR11]
+
 /-- Exact angular derivative `∂_t f(R, t)`. -/
 def ft (R t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let s := p.Sig R t
@@ -451,6 +459,266 @@ theorem cont_P1 (R₀ : ℝ) :
   unfold P1 Sig Sig0 W
   fun_prop
 
+/-! ### Exact derivative compatibility for arbitrary unequal spins -/
+
+theorem Sig_hasDeriv_R (R t : ℝ) : HasDerivAt (fun u => p.Sig u t) 1 R := by
+  unfold Sig; simpa using (hasDerivAt_id R).add_const (p.Sig0 t)
+
+theorem Sig_hasDeriv_t (R t : ℝ) :
+    HasDerivAt (fun u => p.Sig R u) (p.L * (p.A - p.B) / 2) t := by
+  unfold Sig Sig0 W
+  have h1 : HasDerivAt (fun u : ℝ => p.A * (1 + u)) p.A t := by
+    simpa using ((hasDerivAt_id t).const_add 1).const_mul p.A
+  have h2 : HasDerivAt (fun u : ℝ => p.B * (1 - u)) (-p.B) t := by
+    simpa using ((hasDerivAt_id t).const_sub 1).const_mul p.B
+  have hW : HasDerivAt (fun u : ℝ => p.A * (1 + u) + p.B * (1 - u)) (p.A - p.B) t := by
+    simpa [sub_eq_add_neg] using h1.fun_add h2
+  convert ((hW.const_mul p.L).div_const 2).const_add R using 1
+
+theorem P_hasDeriv_R (R t : ℝ) : HasDerivAt (fun u => p.P u t) (p.PR R t) R := by
+  unfold P
+  have hA : HasDerivAt (fun u : ℝ => u + p.A * p.L) 1 R :=
+    (hasDerivAt_id R).add_const (p.A * p.L)
+  have hB : HasDerivAt (fun u : ℝ => u + p.B * p.L) 1 R :=
+    (hasDerivAt_id R).add_const (p.B * p.L)
+  have h1 := (hA.fun_mul hB).fun_mul (p.Sig_hasDeriv_R R t)
+  have h2 := ((hB.const_mul (p.A ^ 2 * (1 - t))).fun_add
+    (hA.const_mul (p.B ^ 2 * (1 + t)))).const_mul (p.L ^ 2 / 2)
+  convert h1.fun_add h2 using 1
+  unfold PR L; ring
+
+theorem P_hasDeriv_t (R t : ℝ) : HasDerivAt (fun u => p.P R u) (p.Pt R t) t := by
+  unfold P
+  have h1 := (p.Sig_hasDeriv_t R t).const_mul ((R + p.A * p.L) * (R + p.B * p.L))
+  have h2a : HasDerivAt (fun u : ℝ => p.A ^ 2 * (1 - u) * (R + p.B * p.L))
+      (-p.A ^ 2 * (R + p.B * p.L)) t := by
+    have h := (((hasDerivAt_id' t).const_sub 1).const_mul (p.A ^ 2)).mul_const (R + p.B * p.L)
+    convert h using 1; ring
+  have h2b : HasDerivAt (fun u : ℝ => p.B ^ 2 * (1 + u) * (R + p.A * p.L))
+      (p.B ^ 2 * (R + p.A * p.L)) t := by
+    have h := (((hasDerivAt_id' t).const_add 1).const_mul (p.B ^ 2)).mul_const (R + p.A * p.L)
+    convert h using 1; ring
+  have h2 := (h2a.fun_add h2b).const_mul (p.L ^ 2 / 2)
+  convert h1.fun_add h2 using 1
+  unfold Pt; ring
+
+theorem d_hasDeriv_R {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) :
+    HasDerivAt (fun u => p.d u t) (p.dR R t) R := by
+  unfold d dR
+  convert (p.Sig_hasDeriv_R R t).fun_div (p.P_hasDeriv_R R t) (p.P_pos hR ht).ne' using 1
+  ring
+
+theorem d_hasDeriv_t {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) :
+    HasDerivAt (fun u => p.d R u) (p.dt R t) t := by
+  unfold d dt
+  exact (p.Sig_hasDeriv_t R t).fun_div (p.P_hasDeriv_t R t) (p.P_pos hR ht).ne'
+
+theorem c_hasDeriv_R {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) (i : Fin 2) :
+    HasDerivAt (fun u => p.c u t i) (p.cR R t i) R := by
+  have hP := (p.P_pos hR ht).ne'
+  have hA := p.hA.ne'
+  have hB := p.hB.ne'
+  have hL := p.L_pos.ne'
+  fin_cases i
+  · change HasDerivAt (fun u => p.e₁ * p.cNum0 u t / (p.A * p.L ^ 2 * p.P u t))
+      (p.cR R t 0) R
+    have hnum : HasDerivAt (fun u => p.cNum0 u t) (-(p.Sig R t + (R + p.B * p.L))) R := by
+      unfold cNum0
+      have h1 := (((hasDerivAt_id' R).add_const (p.B * p.L)).neg).fun_mul (p.Sig_hasDeriv_R R t)
+      convert h1.add_const ((p.A - p.B) * p.L ^ 3 * (t + 1) / 2) using 1
+      simp only [Pi.neg_apply]; ring
+    have hdiv := (hnum.const_mul p.e₁).fun_div ((p.P_hasDeriv_R R t).const_mul (p.A * p.L ^ 2))
+      (mul_ne_zero (mul_ne_zero hA (pow_ne_zero 2 hL)) hP)
+    convert hdiv using 1
+    simp only [cR, Fin.isValue, Matrix.cons_val_zero]
+    field_simp [hA, hL, hP]
+  · change HasDerivAt (fun u => p.e₂ * p.cNum1 u t / (p.B * p.L ^ 2 * p.P u t))
+      (p.cR R t 1) R
+    have hnum : HasDerivAt (fun u => p.cNum1 u t) (-(p.Sig R t + (R + p.A * p.L))) R := by
+      unfold cNum1
+      have h1 := (((hasDerivAt_id' R).add_const (p.A * p.L)).neg).fun_mul (p.Sig_hasDeriv_R R t)
+      convert h1.add_const ((p.A - p.B) * p.L ^ 3 * (t - 1) / 2) using 1
+      simp only [Pi.neg_apply]; ring
+    have hdiv := (hnum.const_mul p.e₂).fun_div ((p.P_hasDeriv_R R t).const_mul (p.B * p.L ^ 2))
+      (mul_ne_zero (mul_ne_zero hB (pow_ne_zero 2 hL)) hP)
+    convert hdiv using 1
+    simp only [cR, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero]
+    field_simp [hB, hL, hP]
+
+theorem c_hasDeriv_t {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) (i : Fin 2) :
+    HasDerivAt (fun u => p.c R u i) (p.ct R t i) t := by
+  have hP := (p.P_pos hR ht).ne'
+  have hA := p.hA.ne'
+  have hB := p.hB.ne'
+  have hL := p.L_pos.ne'
+  fin_cases i
+  · change HasDerivAt (fun u => p.e₁ * p.cNum0 R u / (p.A * p.L ^ 2 * p.P R u))
+      (p.ct R t 0) t
+    have hnum : HasDerivAt (fun u => p.cNum0 R u)
+        (-(R + p.B * p.L) * (p.L * (p.A - p.B) / 2) + (p.A - p.B) * p.L ^ 3 / 2) t := by
+      unfold cNum0
+      have h1 := (p.Sig_hasDeriv_t R t).const_mul (-(R + p.B * p.L))
+      have h2 := (((hasDerivAt_id' t).add_const 1).const_mul ((p.A - p.B) * p.L ^ 3)).div_const 2
+      convert h1.fun_add h2 using 1; ring
+    have hdiv := (hnum.const_mul p.e₁).fun_div ((p.P_hasDeriv_t R t).const_mul (p.A * p.L ^ 2))
+      (mul_ne_zero (mul_ne_zero hA (pow_ne_zero 2 hL)) hP)
+    convert hdiv using 1
+    simp only [ct, Fin.isValue, Matrix.cons_val_zero]
+    field_simp [hA, hL, hP]
+  · change HasDerivAt (fun u => p.e₂ * p.cNum1 R u / (p.B * p.L ^ 2 * p.P R u))
+      (p.ct R t 1) t
+    have hnum : HasDerivAt (fun u => p.cNum1 R u)
+        (-(R + p.A * p.L) * (p.L * (p.A - p.B) / 2) + (p.A - p.B) * p.L ^ 3 / 2) t := by
+      unfold cNum1
+      have h1 := (p.Sig_hasDeriv_t R t).const_mul (-(R + p.A * p.L))
+      have h2 := (((hasDerivAt_id' t).sub_const 1).const_mul ((p.A - p.B) * p.L ^ 3)).div_const 2
+      convert h1.fun_add h2 using 1; ring
+    have hdiv := (hnum.const_mul p.e₂).fun_div ((p.P_hasDeriv_t R t).const_mul (p.B * p.L ^ 2))
+      (mul_ne_zero (mul_ne_zero hB (pow_ne_zero 2 hL)) hP)
+    convert hdiv using 1
+    simp only [ct, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero]
+    field_simp [hB, hL, hP]
+
+theorem f_hasDeriv_R {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) (i j : Fin 2) :
+    HasDerivAt (fun u => p.f u t i j) (p.fR R t i j) R := by
+  have hS := (p.Sig_pos hR ht).ne'
+  have h4S : 4 * p.Sig R t ≠ 0 := mul_ne_zero (by norm_num) hS
+  have hden := (p.Sig_hasDeriv_R R t).const_mul 4
+  fin_cases i <;> fin_cases j
+  · change HasDerivAt (fun u => (1 - t) / 2 * (u + p.A * p.L) +
+        p.A ^ 2 * p.L ^ 2 * (1 - t) ^ 2 / (4 * p.Sig u t)) (p.fR R t 0 0) R
+    have h1 := ((hasDerivAt_id' R).add_const (p.A * p.L)).const_mul ((1 - t) / 2)
+    have h2 := (hasDerivAt_const R (p.A ^ 2 * p.L ^ 2 * (1 - t) ^ 2)).fun_div hden h4S
+    convert h1.fun_add h2 using 1
+    simp only [fR, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero]
+    field_simp [hS]; ring
+  · change HasDerivAt (fun u =>
+        p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - t ^ 2) / (4 * p.Sig u t)) (p.fR R t 0 1) R
+    have h2 := (hasDerivAt_const R (p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - t ^ 2))).fun_div hden h4S
+    convert h2 using 1
+    simp only [fR, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp [hS]; ring
+  · change HasDerivAt (fun u =>
+        p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - t ^ 2) / (4 * p.Sig u t)) (p.fR R t 1 0) R
+    have h2 := (hasDerivAt_const R (p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - t ^ 2))).fun_div hden h4S
+    convert h2 using 1
+    simp only [fR, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp [hS]; ring
+  · change HasDerivAt (fun u => (1 + t) / 2 * (u + p.B * p.L) +
+        p.B ^ 2 * p.L ^ 2 * (1 + t) ^ 2 / (4 * p.Sig u t)) (p.fR R t 1 1) R
+    have h1 := ((hasDerivAt_id' R).add_const (p.B * p.L)).const_mul ((1 + t) / 2)
+    have h2 := (hasDerivAt_const R (p.B ^ 2 * p.L ^ 2 * (1 + t) ^ 2)).fun_div hden h4S
+    convert h1.fun_add h2 using 1
+    simp only [fR, Matrix.of_apply, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero]
+    field_simp [hS]; ring
+
+theorem f_hasDeriv_t {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) (i j : Fin 2) :
+    HasDerivAt (fun u => p.f R u i j) (p.ft R t i j) t := by
+  have hS := (p.Sig_pos hR ht).ne'
+  have h4S : 4 * p.Sig R t ≠ 0 := mul_ne_zero (by norm_num) hS
+  have hden := (p.Sig_hasDeriv_t R t).const_mul 4
+  fin_cases i <;> fin_cases j
+  · change HasDerivAt (fun u => (1 - u) / 2 * (R + p.A * p.L) +
+        p.A ^ 2 * p.L ^ 2 * (1 - u) ^ 2 / (4 * p.Sig R u)) (p.ft R t 0 0) t
+    have h1 := (((hasDerivAt_id' t).const_sub 1).div_const 2).mul_const (R + p.A * p.L)
+    have hsq : HasDerivAt (fun u : ℝ => (1 - u) ^ 2) (-2 * (1 - t)) t := by
+      convert (((hasDerivAt_id' t).const_sub 1).fun_pow 2) using 1
+      ring
+    have h2 := (hsq.const_mul (p.A ^ 2 * p.L ^ 2)).fun_div hden h4S
+    convert h1.fun_add h2 using 1
+    simp only [ft, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero]
+    field_simp [hS]; ring
+  · change HasDerivAt (fun u =>
+        p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - u ^ 2) / (4 * p.Sig R u)) (p.ft R t 0 1) t
+    have h1t : HasDerivAt (fun u : ℝ => 1 - u ^ 2) (-2 * t) t := by
+      convert ((hasDerivAt_pow 2 t).const_sub 1) using 1; ring
+    have h2 := (h1t.const_mul (p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2)).fun_div hden h4S
+    convert h2 using 1
+    simp only [ft, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp [hS]
+  · change HasDerivAt (fun u =>
+        p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 * (1 - u ^ 2) / (4 * p.Sig R u)) (p.ft R t 1 0) t
+    have h1t : HasDerivAt (fun u : ℝ => 1 - u ^ 2) (-2 * t) t := by
+      convert ((hasDerivAt_pow 2 t).const_sub 1) using 1; ring
+    have h2 := (h1t.const_mul (p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2)).fun_div hden h4S
+    convert h2 using 1
+    simp only [ft, Matrix.of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp [hS]
+  · change HasDerivAt (fun u => (1 + u) / 2 * (R + p.B * p.L) +
+        p.B ^ 2 * p.L ^ 2 * (1 + u) ^ 2 / (4 * p.Sig R u)) (p.ft R t 1 1) t
+    have h1 := (((hasDerivAt_id' t).const_add 1).div_const 2).mul_const (R + p.B * p.L)
+    have hsq : HasDerivAt (fun u : ℝ => (1 + u) ^ 2) (2 * (1 + t)) t := by
+      convert (((hasDerivAt_id' t).const_add 1).fun_pow 2) using 1
+      ring
+    have h2 := (hsq.const_mul (p.B ^ 2 * p.L ^ 2)).fun_div hden h4S
+    convert h1.fun_add h2 using 1
+    simp only [ft, Matrix.of_apply, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero]
+    field_simp [hS]
+
+theorem fLogR_mul {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) :
+    p.fLogR R t * p.f R t = R • p.fR R t := by
+  have hS := (p.Sig_pos hR ht).ne'
+  have hP := (p.P_pos hR ht).ne'
+  have he1 := p.he₁
+  have he2 := p.he₂
+  let s := p.Sig R t
+  let u0 := 1 / 2 - p.A ^ 2 * p.L ^ 2 * (1 - t) / (4 * s ^ 2)
+  let u1 := 1 / 2 - p.B ^ 2 * p.L ^ 2 * (1 + t) / (4 * s ^ 2)
+  let u2 := -p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 / (4 * s ^ 2)
+  let v0 := (R + p.A * p.L) / 2 + p.A ^ 2 * p.L ^ 2 * (1 - t) / (4 * s)
+  let v1 := (R + p.B * p.L) / 2 + p.B ^ 2 * p.L ^ 2 * (1 + t) / (4 * s)
+  let v2 := p.e₁ * p.e₂ * p.A * p.B * p.L ^ 2 / (4 * s)
+  have hdet_v : 4 * s * (v0 * v1 - (1 - t ^ 2) * v2 ^ 2) = p.P R t := by
+    dsimp only [v0, v1, v2, s]
+    field_simp [hS]
+    unfold P
+    have he12 : p.e₁ ^ 2 * p.e₂ ^ 2 = 1 := by rw [he1, he2, mul_one]
+    linear_combination -4 * p.A ^ 2 * p.B ^ 2 * p.L ^ 4 * (1 - t ^ 2) * he12
+  have hfac : (4 * s / p.P R t) * (v0 * v1 - (1 - t ^ 2) * v2 ^ 2) = 1 := by
+    rw [div_mul_eq_mul_div, hdet_v, div_self hP]
+  have hf_eq : p.f R t = !![(1 - t) * v0, (1 - t ^ 2) * v2; (1 - t ^ 2) * v2, (1 + t) * v1] := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp only [f, v0, v1, v2, s, Matrix.of_apply, Fin.reduceFinMk, Fin.isValue,
+        Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
+  have hfR_eq : p.fR R t = !![(1 - t) * u0, (1 - t ^ 2) * u2; (1 - t ^ 2) * u2, (1 + t) * u1] := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp only [fR, u0, u1, u2, s, Matrix.of_apply, Fin.reduceFinMk, Fin.isValue,
+        Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
+  have hM : !![u0 * v1 - (1 - t ^ 2) * u2 * v2, (1 - t) * (u2 * v0 - u0 * v2);
+      (1 + t) * (u2 * v1 - u1 * v2), u1 * v0 - (1 - t ^ 2) * u2 * v2] *
+      !![(1 - t) * v0, (1 - t ^ 2) * v2; (1 - t ^ 2) * v2, (1 + t) * v1] =
+      (v0 * v1 - (1 - t ^ 2) * v2 ^ 2) •
+        !![(1 - t) * u0, (1 - t ^ 2) * u2; (1 - t ^ 2) * u2, (1 + t) * u1] := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+        Matrix.of_apply, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+        ring
+  rw [hf_eq, hfR_eq]
+  change (R * (4 * s / p.P R t)) •
+      !![u0 * v1 - (1 - t ^ 2) * u2 * v2, (1 - t) * (u2 * v0 - u0 * v2);
+         (1 + t) * (u2 * v1 - u1 * v2), u1 * v0 - (1 - t ^ 2) * u2 * v2] * _ = _
+  rw [Matrix.smul_mul, hM, smul_smul, mul_assoc, hfac, mul_one]
+
+theorem fLogt_mul {R t : ℝ} (hR : 0 ≤ R) (ht : t ∈ Icc (-1 : ℝ) 1) :
+    p.fLogt R t * p.f R t = (1 - t ^ 2) • p.ft R t := by
+  have hP := (p.P_pos hR ht).ne'
+  have hdet : (4 * p.Sig R t / p.P R t) * (p.f R t).det = 1 - t ^ 2 := by
+    have ha := p.area_id hR ht
+    unfold d at ha
+    field_simp [hP] at ha ⊢
+    linarith
+  let F := p.f R t
+  let adjF : Matrix (Fin 2) (Fin 2) ℝ := !![F 1 1, -F 0 1; -F 0 1, F 0 0]
+  have hadj : adjF * F = F.det • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    have h10 : F 1 0 = F 0 1 := rfl
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [adjF, Matrix.mul_apply, Matrix.det_fin_two, Fin.sum_univ_two, h10] <;> ring
+  unfold fLogt
+  rw [Matrix.smul_mul, Matrix.mul_assoc]
+  change (4 * p.Sig R t / p.P R t) • (p.ft R t * (adjF * F)) = (1 - t ^ 2) • p.ft R t
+  rw [hadj, Matrix.mul_smul, Matrix.mul_one, smul_smul, hdet]
+
 /-- Explicit `ResolvedDegenerateCollar` for any 5D extremal Myers–Perry black hole
 with spin parameters `p : MPParams` on collar radius `R₀ > 0`. -/
 def collar (R₀ : ℝ) (hR₀ : 0 < R₀) : ResolvedDegenerateCollar where
@@ -459,6 +727,8 @@ def collar (R₀ : ℝ) (hR₀ : 0 < R₀) : ResolvedDegenerateCollar where
   Ω := p.Ω
   b := p.b
   f := p.f
+  fR := p.fR
+  ft := p.ft
   fLogR := p.fLogR
   fLogt := p.fLogt
   d := p.d
@@ -480,6 +750,22 @@ def collar (R₀ : ℝ) (hR₀ : 0 < R₀) : ResolvedDegenerateCollar where
     fin_cases i <;> fin_cases j <;>
       simp only [f, Matrix.of_apply] <;>
       fun_prop (disch := first | norm_num | (intro q hq; exact hS q hq))
+  fR_cont := by
+    have hSig_c := p.cont_Sig R₀
+    have hS2 : ∀ q ∈ Icc 0 R₀ ×ˢ Icc (-1 : ℝ) 1, 4 * p.Sig q.1 q.2 ^ 2 ≠ 0 := fun q hq =>
+      mul_ne_zero (by norm_num) (pow_ne_zero 2 (p.Sig_pos hq.1.1 hq.2).ne')
+    refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_
+    fin_cases i <;> fin_cases j <;>
+      simp only [fR, Matrix.of_apply] <;>
+      fun_prop (disch := first | norm_num | (intro q hq; exact hS2 q hq))
+  ft_cont := by
+    have hSig_c := p.cont_Sig R₀
+    have hS2 : ∀ q ∈ Icc 0 R₀ ×ˢ Icc (-1 : ℝ) 1, 4 * p.Sig q.1 q.2 ^ 2 ≠ 0 := fun q hq =>
+      mul_ne_zero (by norm_num) (pow_ne_zero 2 (p.Sig_pos hq.1.1 hq.2).ne')
+    refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_
+    fin_cases i <;> fin_cases j <;>
+      simp only [ft, Matrix.of_apply] <;>
+      fun_prop (disch := first | norm_num | (intro q hq; exact hS2 q hq))
   fLogR_cont := by
     have hSig_c := p.cont_Sig R₀
     have hP_c := p.cont_P R₀
@@ -578,6 +864,14 @@ def collar (R₀ : ℝ) (hR₀ : 0 < R₀) : ResolvedDegenerateCollar where
     fin_cases i <;>
       simp only [ratioSlope, Sfb0_0, Sfb0_1, Sfb1_0, Sfb1_1] <;>
       fun_prop (disch := first | exact hA_den | exact hB_den | (intro q hq; exact hden q hq))
+  d_hasDeriv_R := fun _ hR _ ht => p.d_hasDeriv_R hR.1.le (Ioo_subset_Icc_self ht)
+  d_hasDeriv_t := fun _ hR _ ht => p.d_hasDeriv_t hR.1.le (Ioo_subset_Icc_self ht)
+  c_hasDeriv_R := fun _ hR _ ht i => p.c_hasDeriv_R hR.1.le (Ioo_subset_Icc_self ht) i
+  c_hasDeriv_t := fun _ hR _ ht i => p.c_hasDeriv_t hR.1.le (Ioo_subset_Icc_self ht) i
+  f_hasDeriv_R := fun _ hR _ ht i j => p.f_hasDeriv_R hR.1.le (Ioo_subset_Icc_self ht) i j
+  f_hasDeriv_t := fun _ hR _ ht i j => p.f_hasDeriv_t hR.1.le (Ioo_subset_Icc_self ht) i j
+  fLogR_mul := fun _ hR _ ht => p.fLogR_mul hR.1.le (Ioo_subset_Icc_self ht)
+  fLogt_mul := fun _ hR _ ht => p.fLogt_mul hR.1.le (Ioo_subset_Icc_self ht)
 
 /-! ### Closed-form polar profile and exact Komar-flux integral -/
 
@@ -1008,24 +1302,63 @@ via the general `ResolvedDegenerateCollar.polarBounds_of_collar` theorem applied
 theorem equalSpinMP_polarBounds :
     ExtremeMP.field.PolarBounds ExtremeMP.generator ExtremeMP.profile := by
   let col := equalSpinMP.collar 1 one_pos
+  have hu : Continuous ExtremeMP.remainderU := by
+    unfold ExtremeMP.remainderU ExtremeMP.remainder ExtremeMP.cross
+      ExtremeMP.Angular.slope ExtremeMP.Angular.val
+    fun_prop
+  have hv : Continuous ExtremeMP.remainderV := by
+    unfold ExtremeMP.remainderV ExtremeMP.remainder ExtremeMP.cross
+      ExtremeMP.Angular.slope ExtremeMP.Angular.val
+    fun_prop
   have hPB : ExtremeMP.field.PolarBounds col.generator col.profile := by
-    refine col.polarBounds_of_collar ExtremeMP.field ?_ ?_
+    refine col.polarBounds_of_collar ExtremeMP.field ?_ ?_ ?_
     · intro p hp1 _
       have hrad : 0 < rad 0 p := rad_open 0 hp1
       exact ⟨(equalSpinMP_Ucollar 1 one_pos hrad).symm,
              (equalSpinMP_Vcollar 1 one_pos hrad).symm⟩
+    · intro p _ hrad_pos _ _
+      have hrad_cont : ContinuousAt (rad 0) p := by unfold rad; fun_prop
+      have hcs_cont : ContinuousAt (cs 0) p :=
+        (continuous_snd.sub continuous_const).continuousAt.div hrad_cont hrad_pos.ne'
+      have hsn_cont : ContinuousAt (sn 0) p :=
+        continuous_fst.continuousAt.div hrad_cont hrad_pos.ne'
+      have hH_cont : ContinuousAt (fun q : Plane => ExtremeMP.H (rad 0 q)) p := by
+        unfold ExtremeMP.H
+        exact continuousAt_const.div (hrad_cont.fun_add continuousAt_const) (by linarith)
+      have hparam_cont : ContinuousAt ExtremeMP.parameters p :=
+        hH_cont.prodMk (hcs_cont.prodMk hsn_cont)
+      have hP_cont : ContinuousAt
+          (fun q : Plane => Matrix.vecMulVec (ExtremeMP.profile (cs 0 q)) ExtremeMP.generator) p := by
+        have hprof_cont : Continuous ExtremeMP.profile := by
+          unfold ExtremeMP.profile; fun_prop
+        exact continuousAt_pi.mpr fun i => continuousAt_pi.mpr fun j =>
+          (((continuous_apply i).comp hprof_cont).continuousAt.comp hcs_cont).mul
+            continuousAt_const
+      have hU_eq : ExtremeMP.field.U = fun q =>
+          ExtremeMP.remainderU (ExtremeMP.parameters q) +
+            (2 * q.1 ^ 2 / rad 0 q ^ 3) •
+              Matrix.vecMulVec (ExtremeMP.profile (cs 0 q)) ExtremeMP.generator :=
+        funext fun q => by
+          have h := (ExtremeMP.residual q).1
+          exact eq_add_of_sub_eq h
+      have hV_eq : ExtremeMP.field.V = fun q =>
+          ExtremeMP.remainderV (ExtremeMP.parameters q) +
+            (2 * q.2 * q.1 / rad 0 q ^ 3) •
+              Matrix.vecMulVec (ExtremeMP.profile (cs 0 q)) ExtremeMP.generator :=
+        funext fun q => by
+          have h := (ExtremeMP.residual q).2
+          exact eq_add_of_sub_eq h
+      rw [hU_eq, hV_eq]
+      exact ⟨(hu.continuousAt.comp hparam_cont).add
+          (((continuousAt_const.mul (continuousAt_fst.pow 2)).div (hrad_cont.pow 3)
+            (pow_ne_zero 3 hrad_pos.ne')).smul hP_cont),
+        (hv.continuousAt.comp hparam_cont).add
+          ((((continuousAt_const.mul continuousAt_snd).mul continuousAt_fst).div (hrad_cont.pow 3)
+            (pow_ne_zero 3 hrad_pos.ne')).smul hP_cont)⟩
     · intro C
       let T := Icc (-1 : ℝ) 1
       have hc : IsCompact (Icc (0 : ℝ) 1 ×ˢ T ×ˢ T) :=
         isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
-      have hu : Continuous ExtremeMP.remainderU := by
-        unfold ExtremeMP.remainderU ExtremeMP.remainder ExtremeMP.cross
-          ExtremeMP.Angular.slope ExtremeMP.Angular.val
-        fun_prop
-      have hv : Continuous ExtremeMP.remainderV := by
-        unfold ExtremeMP.remainderV ExtremeMP.remainder ExtremeMP.cross
-          ExtremeMP.Angular.slope ExtremeMP.Angular.val
-        fun_prop
       obtain ⟨MU, hMU⟩ := hc.exists_bound_of_continuousOn hu.continuousOn
       obtain ⟨MV, hMV⟩ := hc.exists_bound_of_continuousOn hv.continuousOn
       refine ⟨max MU MV, fun p _ _ _ _ => ?_⟩

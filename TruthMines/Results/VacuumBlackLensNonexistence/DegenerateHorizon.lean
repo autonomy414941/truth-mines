@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
@@ -48,25 +49,6 @@ noncomputable section
 
 open Set Filter Topology Matrix
 open TruthMines.Core.Geometry.Lorentzian
-
-private lemma const_on_Icc_of_deriv_zero {a b : ℝ} {f : ℝ → ℝ}
-    (hcont : ContinuousOn f (Icc a b))
-    (hderiv : ∀ x ∈ Ioo a b, HasDerivAt f 0 x)
-    {x y : ℝ} (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) : f x = f y := by
-  rcases lt_trichotomy x y with hlt | rfl | hlt
-  · obtain ⟨c, _, hslope⟩ := exists_hasDerivAt_eq_slope f (fun _ => (0 : ℝ)) hlt
-      (hcont.mono (Icc_subset_Icc hx.1 hy.2))
-      (fun z hz => hderiv z ⟨lt_of_le_of_lt hx.1 hz.1, lt_of_lt_of_le hz.2 hy.2⟩)
-    have hne : y - x ≠ 0 := sub_ne_zero.mpr hlt.ne'
-    have h0 : f y - f x = 0 := (div_eq_zero_iff.mp hslope.symm).resolve_right hne
-    linarith
-  · rfl
-  · obtain ⟨c, _, hslope⟩ := exists_hasDerivAt_eq_slope f (fun _ => (0 : ℝ)) hlt
-      (hcont.mono (Icc_subset_Icc hy.1 hx.2))
-      (fun z hz => hderiv z ⟨lt_of_le_of_lt hy.1 hz.1, lt_of_lt_of_le hz.2 hx.2⟩)
-    have hne : x - y ≠ 0 := sub_ne_zero.mpr hlt.ne'
-    have h0 : f x - f y = 0 := (div_eq_zero_iff.mp hslope.symm).resolve_right hne
-    linarith
 
 /-! ## Five-dimensional circular coordinate frame `(v, r, σ, φ₁, φ₂)` -/
 
@@ -303,8 +285,16 @@ theorem frobenius_horizon_constancy {s0 s1 : ℝ} (hs : s0 ≤ s1)
       ring
     have hcont : ContinuousOn (fun x => Γ x * u x) (Icc s0 s1) :=
       fun t ht => (hzero t ht).continuousAt.continuousWithinAt
-    exact const_on_Icc_of_deriv_zero hcont (fun t ht => hzero t (Ioo_subset_Icc_self ht))
-      hsmem ⟨le_rfl, hs⟩
+    rcases eq_or_lt_of_le hs with rfl | hlt
+    · have : s = s0 := le_antisymm hsmem.2 hsmem.1
+      rw [this]
+    · obtain ⟨c, hc⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero isPreconnected_Ioo
+        (fun t ht => (hzero t (Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt)
+        (fun t ht => (hzero t (Ioo_subset_Icc_self ht)).deriv)
+      have hcl : EqOn (fun x => Γ x * u x) (fun _ => c) (Icc s0 s1) :=
+        Set.EqOn.of_subset_closure hc hcont continuousOn_const Ioo_subset_Icc_self
+          (by rw [closure_Ioo hlt.ne])
+      exact (hcl hsmem).trans (hcl ⟨le_rfl, hs⟩).symm
   exact ⟨const_of_ode D₀ hD_diff hD_eq, fun i => const_of_ode (fun t => a₀ t i) (ha_diff i) (ha_eq i)⟩
 
 /-! ## Pure-real algebraic kernel for the near-horizon Christoffel and Ricci formulas -/
@@ -1383,9 +1373,12 @@ theorem constancy_of_vacuum {M : NHMetric} {s0 s1 : ℝ} (h : M.VacuumHorizonDat
       (∀ σ ∈ Ioo s0 s1, deriv f σ = 0) →
       ∀ σ ∈ Icc s0 s1, f σ = f s0 := by
     intro f hcont hdiff hdz σ hσ
-    exact const_on_Icc_of_deriv_zero hcont
-      (fun t ht => by rw [← hdz t ht]; exact (hdiff t ht).hasDerivAt)
-      hσ ⟨le_rfl, h.lt.le⟩
+    obtain ⟨c, hc⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero isPreconnected_Ioo
+      (fun t ht => (hdiff t ht).differentiableWithinAt) hdz
+    have hcl : EqOn f (fun _ => c) (Icc s0 s1) :=
+      Set.EqOn.of_subset_closure hc hcont continuousOn_const Ioo_subset_Icc_self
+        (by rw [closure_Ioo h.lt.ne])
+    exact (hcl hσ).trans (hcl ⟨le_rfl, h.lt.le⟩).symm
   exact ⟨
     const_on M.k₁ h.k₁_cont (fun σ hσ => (h.smooth_open σ hσ).k₁_d) (fun σ hσ => (hk_deriv_zero σ hσ).1),
     const_on M.k₂ h.k₂_cont (fun σ hσ => (h.smooth_open σ hσ).k₂_d) (fun σ hσ => (hk_deriv_zero σ hσ).2),
@@ -1506,13 +1499,15 @@ theorem radial_coeff_neg_of_vacuum {M : NHMetric} {s0 s1 : ℝ}
       linarith
     have hDΓ'_zero : ∀ σ ∈ Icc s0 s1, M.detL σ * deriv M.Γ σ = 0 := by
       intro σ hσ
-      have hc := const_on_Icc_of_deriv_zero h.DΓ'_cont
+      obtain ⟨c, hc⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero isPreconnected_Ioo
         (fun t ht => by
           have hs := h.smooth_open t ht
-          rw [← hDΓ'_dz t ht]
-          exact (((hs.l₁₁_d.mul hs.l₂₂_d).sub (hs.l₁₂_d.pow 2)).mul hs.Γ_dd).hasDerivAt)
-        hσ ⟨le_rfl, h.lt.le⟩
-      exact hc.trans h.DΓ'_left
+          exact (((hs.l₁₁_d.mul hs.l₂₂_d).sub (hs.l₁₂_d.pow 2)).mul hs.Γ_dd).differentiableWithinAt)
+        hDΓ'_dz
+      have hcl : EqOn (fun t => M.detL t * deriv M.Γ t) (fun _ => c) (Icc s0 s1) :=
+        Set.EqOn.of_subset_closure hc h.DΓ'_cont continuousOn_const Ioo_subset_Icc_self
+          (by rw [closure_Ioo h.lt.ne])
+      exact ((hcl hσ).trans (hcl ⟨le_rfl, h.lt.le⟩).symm).trans h.DΓ'_left
     have hΓ'_zero : ∀ σ ∈ Ioo s0 s1, deriv M.Γ σ = 0 := fun σ hσ =>
       (mul_eq_zero.mp (hDΓ'_zero σ (Ioo_subset_Icc_self hσ))).resolve_left
         (h.smooth_open σ hσ).detL_pos.ne'
@@ -1673,15 +1668,17 @@ theorem radial_coeff_neg_of_vacuum {M : NHMetric} {s0 s1 : ℝ}
         (h.l₂₂_cont.mul continuousOn_const)
     have hmid : (s0 + s1) / 2 ∈ Ioo s0 s1 := ⟨by linarith [h.lt], by linarith [h.lt]⟩
     have hq_mid_zero : M.quadL v₁ v₂ ((s0 + s1) / 2) = 0 := by
-      have hc := const_on_Icc_of_deriv_zero hq_cont
+      obtain ⟨c, hc⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero isPreconnected_Ioo
         (fun t ht => by
           have hs := h.smooth_open t ht
-          rw [← hq_dz t ht]
           unfold quadL
           exact (((hs.l₁₁_d.mul_const _).add (((hs.l₁₂_d.const_mul 2).mul_const _).mul_const _)).add
-            (hs.l₂₂_d.mul_const _)).hasDerivAt)
-        (Ioo_subset_Icc_self hmid) ⟨le_rfl, h.lt.le⟩
-      exact hc.trans hv_pole
+            (hs.l₂₂_d.mul_const _)).differentiableWithinAt)
+        hq_dz
+      have hcl : EqOn (M.quadL v₁ v₂) (fun _ => c) (Icc s0 s1) :=
+        Set.EqOn.of_subset_closure hc hq_cont continuousOn_const Ioo_subset_Icc_self
+          (by rw [closure_Ioo h.lt.ne])
+      exact ((hcl (Ioo_subset_Icc_self hmid)).trans (hcl ⟨le_rfl, h.lt.le⟩).symm).trans hv_pole
     have hq_mid_pos := quadL_pos (h.l₁₁_pos _ hmid) (h.smooth_open _ hmid).detL_pos hv_nz
     linarith
 
