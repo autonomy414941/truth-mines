@@ -98,11 +98,14 @@ def angularMetric (g : MetricField) (z : E) : Matrix (Fin 3) (Fin 3) ℝ :=
 lemma angularMetric_form (g : MetricField) (z : E) (u v : Fin 3 → ℝ) :
     form (c.metric g z) (angularLift u) (angularLift v) =
       u ⬝ᵥ (c.angularMetric g z *ᵥ v) := by
-  simp [form, angularMetric, dotProduct, Matrix.mulVec, Fin.sum_univ_five,
-    Fin.sum_univ_three, angularLift, angularIndex, embed4] <;> ring
+  simp only [form, angularMetric, dotProduct, Matrix.mulVec, Fin.sum_univ_five,
+    Fin.sum_univ_three, show (2 : I) = angularIndex 0 from rfl,
+    show (3 : I) = angularIndex 1 from rfl, show (4 : I) = angularIndex 2 from rfl,
+    angularLift_zero, angularLift_one, angularLift_angular, mul_zero, zero_mul, zero_add, add_zero]
+  ring
 
-theorem angularMetric_posDef {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+theorem angularMetric_posDef {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) : (c.angularMetric g z).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
   refine ⟨?_, ?_⟩
@@ -120,27 +123,27 @@ lemma metric_time_time {z : E} (hz : z ∈ c.spacetimeDomain) (g : MetricField) 
   unfold metric
   rw [c.spacetimeInverse_fderiv_time hz, form_basis]
 
-lemma metric_horizon_time_time {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_horizon_time_time {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     c.metric g z 0 0 = 0 := by
   rw [c.metric_time_time hz]
   exact hg.horizon_null _ (c.inverse_horizon hz h0)
 
-lemma metric_horizon_time_angular {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_horizon_time_angular {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (a : Fin 3) :
     c.metric g z 0 (angularIndex a) = 0 := by
-  have h0' : e (angularIndex a) 0 = 0 := by simp [e, angularIndex, Pi.single_apply]
+  have h0' : e (angularIndex a) 0 = 0 := by simp [e, angularIndex]
   have h1' : e (angularIndex a) 1 = 0 := by
-    fin_cases a <;> simp [e, angularIndex, Pi.single_apply]
+    fin_cases a <;> simp [e, angularIndex]
   obtain ⟨w, hw, ht, _⟩ := c.inverse_fderiv_angular hz (e (angularIndex a)) h0' h1'
   unfold metric
   rw [c.spacetimeInverse_fderiv_time hz, hw]
   exact hg.horizon_orthog _ (c.inverse_horizon hz h0) w ht
 
-theorem metric_radial_time_time_deriv {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+theorem metric_radial_time_time_deriv {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     D 1 (fun y => c.metric g y 0 0) z =
       S.radialDeriv (fun y => g y 0 0) (c.spacetimeInverse z) := by
@@ -159,8 +162,8 @@ theorem metric_radial_time_time_deriv {Ω δ : ℝ} {g : MetricField} {Γ : E4 �
       (fderiv ℝ c.spacetimeInverse z) at h
   rw [h, ContinuousLinearMap.comp_apply, c.spacetimeInverse_fderiv_radial hz]
 
-theorem metric_horizon_radial_lapse_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+theorem metric_horizon_radial_lapse_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     D 1 (fun y => c.metric g y 0 0) z = 0 := by
   rw [c.metric_radial_time_time_deriv hg hz]
@@ -169,15 +172,17 @@ theorem metric_horizon_radial_lapse_zero {Ω δ : ℝ} {g : MetricField} {Γ : E
 /-- Literal initial inverse row: the Gaussian-null radial row of the
 metric is the first standard covector, so the inverse sends it back
 to the radial vector. -/
-lemma metric_inverse_time_column {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_inverse_time_column {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) : (c.metric g z)⁻¹ *ᵥ e 0 = e 1 := by
   have hG : (c.metric g z) *ᵥ e 1 = e 0 := by
     funext i
-    have hs := congrFun (congrFun (c.metric_symmetric hg hz) 1) i
-    simp only [Matrix.mulVec, dotProduct, e, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
-    rw [hs, c.metric_radial_row hg hz]
-    rfl
+    have hs : c.metric g z i 1 = c.metric g z 1 i :=
+      congrFun (congrFun (c.metric_symmetric hg hz) 1) i
+    simp only [Matrix.mulVec, dotProduct, e, Pi.single_apply, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [hs]
+    simpa only [e, Pi.single_apply] using c.metric_radial_row hg hz i
   rw [← hG, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr
     (c.metric_det_ne_zero hg hz)), Matrix.one_mulVec]
 

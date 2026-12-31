@@ -30,14 +30,14 @@ local notation "GNI" => TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncB
 def mixedMetric (g : MetricField) (z : E) : Fin 3 → ℝ :=
   fun a => c.metric g z 0 (angularIndex a)
 
-lemma angularMetric_symmetric {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma angularMetric_symmetric {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) : (c.angularMetric g z).IsSymm := by
   ext i j
   exact congrFun (congrFun (c.metric_symmetric hg hz) (angularIndex i)) (angularIndex j)
 
-lemma metric_eq_GN {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_eq_GN {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     c.metric g z = GN (c.metric g z 0 0) (c.mixedMetric g z) (c.angularMetric g z) := by
   have hs (i j : I) : c.metric g z i j = c.metric g z j i :=
@@ -54,8 +54,8 @@ lemma metric_eq_GN {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 →
     | exact hs _ _
     | rfl
 
-lemma metric_inverse_eq_GNI {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_inverse_eq_GNI {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     (c.metric g z)⁻¹ =
       GNI (c.metric g z 0 0) (c.mixedMetric g z) (c.angularMetric g z)⁻¹ := by
@@ -64,8 +64,8 @@ lemma metric_inverse_eq_GNI {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k
     (c.angularMetric_symmetric hg hz) (isUnit_iff_ne_zero.mp
       (Matrix.isUnit_iff_isUnit_det.mp (c.angularMetric_posDef hg hz).isUnit))
 
-lemma metric_inverse_horizon {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_inverse_horizon {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     (c.metric g z)⁻¹ = GNI 0 0 (c.angularMetric g z)⁻¹ := by
   have hb : c.mixedMetric g z = 0 := by
@@ -73,8 +73,8 @@ lemma metric_inverse_horizon {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {
     exact c.metric_horizon_time_angular hg hz h0 a
   rw [c.metric_inverse_eq_GNI hg hz, c.metric_horizon_time_time hg hz h0, hb]
 
-lemma metric_inverse_radial_radial {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_inverse_radial_radial {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     (c.metric g z)⁻¹ 1 1 = -c.metric g z 0 0 +
       ∑ a : Fin 3, c.mixedMetric g z a *
@@ -82,8 +82,8 @@ lemma metric_inverse_radial_radial {Ω δ : ℝ} {g : MetricField} {Γ : E4 → 
   rw [c.metric_inverse_eq_GNI hg hz]
   rfl
 
-lemma angularInverse_smooth {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (a b : Fin 3) :
+lemma angularInverse_smooth {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (a b : Fin 3) :
     ContDiffOn ℝ ∞ (fun z => (c.angularMetric g z)⁻¹ a b) c.spacetimeDomain :=
   TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv
     (fun i j => c.metric_smooth hg (angularIndex i) (angularIndex j))
@@ -93,9 +93,8 @@ lemma angularInverse_smooth {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k
 /-- The radial inverse coefficient has a double zero at the actual
 degenerate horizon. The first derivative uses the literal product
 rule and zero initial mixed components. -/
-lemma metric_inverse_radial_radial_deriv_zero {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_inverse_radial_radial_deriv_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     D 1 (fun y => (c.metric g y)⁻¹ 1 1) z = 0 := by
   let b := fun a : Fin 3 => fun y : E => c.mixedMetric g y a

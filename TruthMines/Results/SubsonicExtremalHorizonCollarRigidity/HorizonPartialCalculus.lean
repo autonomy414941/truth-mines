@@ -104,8 +104,8 @@ lemma hasDerivAt_generatorLine {f : E → ℝ}
     (c.generatorLine_mem hy v))).differentiableAt (by simp)
   exact hd.hasFDerivAt.comp_hasDerivAt v (c.generatorLine_hasDerivAt y v)
 
-lemma metric_generator_periodic {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ : Ω ≠ 0) {y : E4}
+lemma metric_generator_periodic {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0) {y : E4}
     (hy : y ∈ c.coord.target) (i j : I) :
     Function.Periodic (fun v => c.metric g (c.generatorLine y v) i j)
       (HorizonShell4.period Ω) := by
@@ -113,8 +113,8 @@ lemma metric_generator_periodic {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ
   have h := c.spacetimeInverse_periodic hg hΩ (c.generatorLine_mem hy v)
   exact congrFun (congrFun h i) j
 
-lemma metric_radial_deriv_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_radial_deriv_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (i j : I) :
     D i (fun y => c.metric g y 1 j) z = 0 ∧ D i (fun y => c.metric g y j 1) z = 0 := by
   constructor
@@ -125,9 +125,8 @@ lemma metric_radial_deriv_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ}
       congrFun (congrFun (c.metric_symmetric hg hy) 1) j]
     exact c.metric_radial_row hg hy j
 
-lemma metric_horizon_time_tangent_deriv_zero {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_horizon_time_tangent_deriv_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (hr : z 1 = 0) {i : I} (hi : i ≠ 1) :
     D i (fun y => c.metric g y 0 0) z = 0 ∧
       ∀ a : Fin 3, D i (fun y => c.metric g y 0 (angularIndex a)) z = 0 := by

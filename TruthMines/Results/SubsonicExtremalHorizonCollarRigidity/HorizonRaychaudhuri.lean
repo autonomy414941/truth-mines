@@ -39,25 +39,25 @@ def opticalMatrix (g : MetricField) (z : E) : Matrix (Fin 3) (Fin 3) ℝ :=
 def generatorExpansion (g : MetricField) (z : E) : ℝ :=
   ∑ i : I, c.Γc g z i i 0
 
-lemma connection_smooth {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (a i j : I) :
+lemma connection_smooth {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (a i j : I) :
     ContDiffOn ℝ ∞ (fun z => c.Γc g z a i j) c.spacetimeDomain :=
   Coordinate.smooth_christoffel e c.spacetimeDomain_open (c.metric_smooth hg)
     (fun _ h => c.metric_det_ne_zero hg h) a i j
 
-lemma expansion_smooth {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) :
+lemma expansion_smooth {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) :
     ContDiffOn ℝ ∞ (c.generatorExpansion g) c.spacetimeDomain :=
   ContDiffOn.sum fun i _ => c.connection_smooth hg i i 0
 
-lemma metric_deriv_symm {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_deriv_symm {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (a i j : I) :
     D a (fun y => c.metric g y i j) z = D a (fun y => c.metric g y j i) z :=
   Coordinate.partial_symm e c.spacetimeDomain_open (c.metric_symmetric hg) hz a i j
 
-lemma horizon_metric_lapse_derivatives {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_metric_lapse_derivatives {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (i : I) :
     D i (fun y => c.metric g y 0 0) z = 0 := by
   by_cases hi : i = 1
@@ -65,9 +65,8 @@ lemma horizon_metric_lapse_derivatives {Ω δ : ℝ} {g : MetricField} {Γ : E4 
     exact c.metric_horizon_radial_lapse_zero hg hz h0
   · exact (c.metric_horizon_time_tangent_deriv_zero hg hz h0 hi).1
 
-lemma horizon_metric_time_derivative {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ}
-    {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_metric_time_derivative {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (i : I) :
     D 0 (fun y => c.metric g y 0 i) z = 0 := by
   fin_cases i
@@ -78,9 +77,8 @@ lemma horizon_metric_time_derivative {Ω δ : ℝ} {g : MetricField} {Γ : E4 �
   · exact (c.metric_horizon_time_tangent_deriv_zero hg hz h0 (by decide : (0 : I) ≠ 1)).2 2
 
 /-- The actual generator is affine on the horizon. -/
-lemma horizon_connection_generator_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ}
-    {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_connection_generator_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (i : I) :
     c.Γc g z i 0 0 = 0 := by
   unfold Γc Coordinate.christoffel
@@ -88,18 +86,16 @@ lemma horizon_connection_generator_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4
     add_zero, sub_zero, mul_zero, Finset.sum_const_zero]
 
 /-- Inverse radial row at the horizon. -/
-lemma horizon_inverse_radial_row {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ}
-    {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_inverse_radial_row {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (i : I) :
     (c.metric g z)⁻¹ 1 i = (e i) 0 := by
   rw [c.metric_inverse_horizon hg hz h0]
   fin_cases i <;> simp [TruthMines.Results.FiveDimDegenerateHawkingRigidity.gncBlockInvMat5,
     e, Pi.single_apply, Fin.sum_univ_three]
 
-lemma horizon_connection_radial_time_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ}
-    {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_connection_radial_time_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (j : I) :
     c.Γc g z 1 0 j = 0 := by
   unfold Γc Coordinate.christoffel
@@ -109,9 +105,8 @@ lemma horizon_connection_radial_time_zero {Ω δ : ℝ} {g : MetricField} {Γ : 
     c.horizon_metric_lapse_derivatives hg hz h0,
     c.metric_deriv_symm hg hz 0 j 0, sub_self, mul_zero]
 
-lemma horizon_connection_time_radial_zero {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_connection_time_radial_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (j : I) :
     c.Γc g z 0 j 1 = 0 := by
   have hI : ∀ i : I, (c.metric g z)⁻¹ 0 i = (e i) 1 := by
@@ -125,9 +120,8 @@ lemma horizon_connection_time_radial_zero {Ω δ : ℝ} {g : MetricField}
     one_mul, zero_mul, add_zero, zero_add, c.metric_radial_deriv_zero hg hz j 1,
     c.metric_radial_deriv_zero hg hz 1 j, sub_zero, mul_zero]
 
-lemma horizon_connection_upper_angular {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ}
-    {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_connection_upper_angular {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) (a b : Fin 3) :
     c.Γc g z (angularIndex a) 0 (angularIndex b) = c.opticalMatrix g z a b := by
   have hI0 : (c.metric g z)⁻¹ (angularIndex a) 0 = 0 := by
@@ -159,9 +153,8 @@ all terms containing a derivative of the inverse multiply zero.
 The only remaining contribution is a mixed derivative of the lapse,
 which is zero by the zero surface gravity hypothesis on the whole
 horizon. -/
-lemma horizon_connection_radial_deriv_zero {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma horizon_connection_radial_deriv_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     D 1 (fun y => c.Γc g y 1 0 0) z = 0 := by
   let F := fun i : I => fun y : E =>
@@ -206,9 +199,8 @@ lemma horizon_connection_radial_deriv_zero {Ω δ : ℝ} {g : MetricField}
 
 /-- Native coordinate form of the affine vacuum Raychaudhuri identity
 on the derived radius-zero horizon. -/
-theorem horizon_expansion_derivative {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+theorem horizon_expansion_derivative {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     D 0 (c.generatorExpansion g) z =
       -Matrix.trace (c.opticalMatrix g z * c.opticalMatrix g z) := by
@@ -274,9 +266,8 @@ lemma D_periodic_translation {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f c.spacet
     HorizonShell4.vTranslationFlow_fderiv P z, ContinuousLinearMap.comp_id] at h
   exact DFunLike.congr_fun h (e i)
 
-lemma connection_periodic_translation {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ : Ω ≠ 0)
+lemma connection_periodic_translation {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0)
     {z : E} (hz : z ∈ c.spacetimeDomain) (a i j : I) :
     c.Γc g (HorizonShell4.vTranslationFlow (HorizonShell4.period Ω) z) a i j =
       c.Γc g z a i j := by
@@ -289,9 +280,8 @@ lemma connection_periodic_translation {Ω δ : ℝ} {g : MetricField}
   unfold Γc Coordinate.christoffel
   simp only [hG, hD]
 
-lemma angularTimeDerivative_hermitian {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma angularTimeDerivative_hermitian {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) : (c.angularTimeDerivative g z).IsHermitian := by
   ext i j
   simpa [Matrix.conjTranspose_apply, angularTimeDerivative] using
@@ -306,9 +296,8 @@ lemma optical_trace_eq (g : MetricField) (z : E) :
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.trace_smul]
   norm_num [smul_eq_mul]
 
-lemma optical_trace_nonneg_and_eq_zero {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma optical_trace_nonneg_and_eq_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     0 ≤ Matrix.trace (c.opticalMatrix g z * c.opticalMatrix g z) ∧
       (Matrix.trace (c.opticalMatrix g z * c.opticalMatrix g z) = 0 ↔
@@ -321,9 +310,8 @@ lemma optical_trace_nonneg_and_eq_zero {Ω δ : ℝ} {g : MetricField}
 
 /-- Actual zeroth-order angular horizon rigidity. No stationarity of
 the horizon metric is an additional entry assumption. -/
-theorem angularTimeDerivative_horizon_zero {Ω δ : ℝ} {g : MetricField}
-    {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ : Ω ≠ 0)
+theorem angularTimeDerivative_horizon_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0)
     {z : E} (hz : z ∈ c.spacetimeDomain) (h0 : z 1 = 0) :
     c.angularTimeDerivative g z = 0 := by
   let y := proj4 z

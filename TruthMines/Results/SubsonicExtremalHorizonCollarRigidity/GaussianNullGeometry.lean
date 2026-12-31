@@ -72,9 +72,9 @@ lemma dot4_eq_dotProduct (u v : E4) : dot4 u v = u ⬝ᵥ v := rfl
 zero time component by the Gaussian-null identity, and its spatial
 orthogonal-to-normal part must vanish by section positivity. The
 remaining radial component is detected by the time basis vector. -/
-theorem collar_form_nondegenerate
-    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {x : E}
+theorem collar_form_nondegenerate_base
+    {S : HorizonShell4} {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {x : E}
     (hx : x ∈ S.collar S.r₀) {u : E}
     (hu : ∀ v : E, form (g x) u v = 0) : u = 0 := by
   let n := S.gradR (proj4 x)
@@ -109,9 +109,9 @@ theorem collar_form_nondegenerate
     simpa [e] using h
   rw [hdecomp, hw, hc, embed4_zero_zero, zero_smul, zero_add]
 
-theorem collar_det_ne_zero
-    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {x : E}
+theorem collar_det_ne_zero_base
+    {S : HorizonShell4} {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {x : E}
     (hx : x ∈ S.collar S.r₀) : (g x).det ≠ 0 := by
   rw [← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det]
   apply Matrix.mulVec_injective_iff_isUnit.mp
@@ -119,7 +119,7 @@ theorem collar_det_ne_zero
   have he : (g x) *ᵥ (u - v) = 0 := by
     rw [Matrix.mulVec_sub, h, sub_self]
   apply sub_eq_zero.mp
-  apply collar_form_nondegenerate hg hx
+  apply collar_form_nondegenerate_base hg hx
   intro w
   rw [form_symm (hg.symmetric x hx), form_eq_dotProduct, he, dotProduct_zero]
 
@@ -186,19 +186,40 @@ end HorizonShell4
 /-- The stationary action sends the native Gaussian-null radial direction
 to the radial direction at the image. This follows from its metric
 isometry, time-covector preservation, and proved nondegeneracy. -/
-theorem stationaryFlow_push_radial
-    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (s : ℝ)
+theorem stationaryFlow_push_radial_base
+    {S : HorizonShell4} {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (s : ℝ)
     {x : E} (hx : x ∈ S.collar S.r₀) :
     fderiv ℝ (S.stationaryFlow Ω s) x (S.radialDir x) =
       S.radialDir (S.stationaryFlow Ω s x) := by
   let T := S.stationaryFlow Ω s
   have hTx : T x ∈ S.collar S.r₀ := S.stationaryFlow_mapsTo Ω s S.r₀ hx
   apply sub_eq_zero.mp
-  apply collar_form_nondegenerate hg hTx
+  apply collar_form_nondegenerate_base hg hTx
   intro v
   obtain ⟨u, rfl⟩ := S.stationaryFlow_fderiv_surjective Ω s S.r₀ hx v
   rw [form_sub_left, hg.stationary_isometry s x hx, hg.gaussian_null x hx,
     hg.gaussian_null (T x) hTx, S.stationaryFlow_fderiv_time Ω s S.r₀ hx u, sub_self]
+
+theorem collar_form_nondegenerate
+    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
+    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {x : E}
+    (hx : x ∈ S.collar S.r₀) {u : E}
+    (hu : ∀ v : E, form (g x) u v = 0) : u = 0 :=
+  collar_form_nondegenerate_base hg.toGaussianNullVacuumData4 hx hu
+
+theorem collar_det_ne_zero
+    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
+    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {x : E}
+    (hx : x ∈ S.collar S.r₀) : (g x).det ≠ 0 :=
+  collar_det_ne_zero_base hg.toGaussianNullVacuumData4 hx
+
+theorem stationaryFlow_push_radial
+    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
+    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (s : ℝ)
+    {x : E} (hx : x ∈ S.collar S.r₀) :
+    fderiv ℝ (S.stationaryFlow Ω s) x (S.radialDir x) =
+      S.radialDir (S.stationaryFlow Ω s x) :=
+  stationaryFlow_push_radial_base hg.toGaussianNullVacuumData4 s hx
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

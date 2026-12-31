@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.Statement
+public import TruthMines.Results.SubsonicExtremalHorizonCollarRigidity.EntryGeometry
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.Calculus.FDeriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -177,9 +177,9 @@ end HorizonShell4
 /-- The metric is genuinely periodic in the null-generator coordinate: the
 derivative of the stationary action at one full rotation is the identity,
 not merely an action with the same point value. -/
-theorem metric_periodic_translation
-    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hΩ : Ω ≠ 0) (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ)
+theorem metric_periodic_translation_base
+    {S : HorizonShell4} {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0)
     {x : E} (hx : x ∈ S.collar S.r₀) :
     g (HorizonShell4.vTranslationFlow (HorizonShell4.period Ω) x) = g x := by
   let P := HorizonShell4.period Ω
@@ -193,6 +193,13 @@ theorem metric_periodic_translation
   rw [hd, ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply,
     he.eq_of_nhds, form_basis, form_basis] at h
   exact h
+
+theorem metric_periodic_translation
+    {S : HorizonShell4} {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
+    (hΩ : Ω ≠ 0) (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ)
+    {x : E} (hx : x ∈ S.collar S.r₀) :
+    g (HorizonShell4.vTranslationFlow (HorizonShell4.period Ω) x) = g x :=
+  metric_periodic_translation_base hg.toGaussianNullVacuumData4 hΩ hx
 
 /-- Once rotation rigidity has been proved on a subcollar, the given
 stationary isometry yields the null-generator translations on that same

@@ -137,11 +137,17 @@ lemma spacetimeInverse_fderiv {z : E} (hz : z ∈ c.spacetimeDomain) (u : E) :
   let p : E →L[ℝ] ℝ := ContinuousLinearMap.proj 0
   have hpair := p.hasFDerivAt.prodMk (hs.hasFDerivAt.comp z proj4CLM.hasFDerivAt)
   have hh := (embed4CLM.hasFDerivAt.comp z hpair).fderiv
-  exact DFunLike.congr_fun hh u
+  have he : (⇑embed4CLM ∘ fun x : E => (p x, ((c.coord.symm : E4 → E4) ∘ proj4) x)) =
+      c.spacetimeInverse := by
+    funext x
+    simp [spacetimeInverse, p]
+  rw [he] at hh
+  simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply, embed4CLM_apply,
+    proj4CLM_apply, p, ContinuousLinearMap.proj_apply] using DFunLike.congr_fun hh u
 
 @[simp] lemma proj4_e_zero : proj4 (e 0) = 0 := by
   funext a
-  simp [proj4, e, Pi.single_apply, Fin.succ_ne_zero]
+  simp [proj4, e, Fin.succ_ne_zero]
 
 @[simp] lemma proj4_e_succ (a : I4) : proj4 (e a.succ) = e4 a := by
   funext b
@@ -151,7 +157,7 @@ lemma spacetimeInverse_fderiv_time {z : E} (hz : z ∈ c.spacetimeDomain) :
     fderiv ℝ c.spacetimeInverse z (e 0) = e 0 := by
   rw [c.spacetimeInverse_fderiv hz, proj4_e_zero, map_zero]
   funext i
-  refine Fin.cases ?_ (fun a => ?_) i <;> simp [e, Pi.single_apply, embed4]
+  refine Fin.cases ?_ (fun a => ?_) i <;> simp [e, embed4]
 
 lemma spacetimeInverse_fderiv_radial {z : E} (hz : z ∈ c.spacetimeDomain) :
     fderiv ℝ c.spacetimeInverse z (e 1) = S.radialDir (c.spacetimeInverse z) := by
@@ -177,8 +183,8 @@ def metric (g : MetricField) (z : E) : Matrix I I ℝ :=
   fun i j => form (g (c.spacetimeInverse z))
     (fderiv ℝ c.spacetimeInverse z (e i)) (fderiv ℝ c.spacetimeInverse z (e j))
 
-lemma metric_radial_row {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_radial_row {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (i : I) :
     c.metric g z 1 i = (e i) 0 := by
   unfold metric
@@ -186,15 +192,15 @@ lemma metric_radial_row {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E
     hg.gaussian_null _ (c.spacetimeInverse_mapsTo hz), c.spacetimeInverse_fderiv hz,
     embed4_zero_coord]
 
-lemma metric_symmetric {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_symmetric {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     (c.metric g z).IsSymm := by
   ext i j
   exact form_symm (hg.symmetric _ (c.spacetimeInverse_mapsTo hz)) _ _
 
-lemma spacetimeInverse_periodic {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ : Ω ≠ 0) {z : E}
+lemma spacetimeInverse_periodic {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (hΩ : Ω ≠ 0) {z : E}
     (hz : z ∈ c.spacetimeDomain) :
     c.metric g (HorizonShell4.vTranslationFlow (HorizonShell4.period Ω) z) = c.metric g z := by
   let P := HorizonShell4.period Ω
@@ -205,7 +211,7 @@ lemma spacetimeInverse_periodic {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ
     rwa [hp]
   have he : c.spacetimeInverse z' = HorizonShell4.vTranslationFlow P (c.spacetimeInverse z) := by
     simp [z', spacetimeInverse, HorizonShell4.vTranslationFlow]
-  have hg' := metric_periodic_translation hg hΩ (c.spacetimeInverse_mapsTo hz)
+  have hg' := metric_periodic_translation_base hg hΩ (c.spacetimeInverse_mapsTo hz)
   change c.metric g z' = c.metric g z
   ext i j
   unfold metric
@@ -264,15 +270,15 @@ lemma jacobian_spacetimeInverse_det_ne_zero {z : E} (hz : z ∈ c.spacetimeDomai
   rw [he, he] at h
   exact c.spacetimeInverse_fderiv_injective hz h
 
-lemma metric_det_ne_zero {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+lemma metric_det_ne_zero {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) : (c.metric g z).det ≠ 0 := by
   rw [c.metric_eq_pullback_matrix g hz, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
   exact mul_ne_zero (mul_ne_zero (c.jacobian_spacetimeInverse_det_ne_zero hz)
-    (collar_det_ne_zero hg (c.spacetimeInverse_mapsTo hz))) (c.jacobian_spacetimeInverse_det_ne_zero hz)
+    (collar_det_ne_zero_base hg (c.spacetimeInverse_mapsTo hz))) (c.jacobian_spacetimeInverse_det_ne_zero hz)
 
-lemma metric_smooth {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) (i j : I) :
+lemma metric_smooth {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) (i j : I) :
     ContDiffOn ℝ ∞ (fun z => c.metric g z i j) c.spacetimeDomain := by
   have hd : ∀ i j : I, ContDiffOn ℝ ∞
       (fun z => fderiv ℝ c.spacetimeInverse z (e i) j) c.spacetimeDomain := by
@@ -286,8 +292,8 @@ lemma metric_smooth {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 �
     (((hg.smooth a b).comp c.spacetimeInverse_smooth c.spacetimeInverse_mapsTo).mul (hd i a)).mul (hd j b)
 
 /-- The actual Ricci equation in each constructed normal chart. -/
-theorem metric_vacuum {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 → E4}
-    (hg : SubsonicExtremalCollarVacuum S Ω g Γ k δ) {z : E}
+theorem metric_vacuum {Ω : ℝ} {g : MetricField}
+    (hg : GaussianNullVacuumData4 S Ω g) {z : E}
     (hz : z ∈ c.spacetimeDomain) (i j : I) :
     TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
       (TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann D
@@ -297,13 +303,19 @@ theorem metric_vacuum {Ω δ : ℝ} {g : MetricField} {Γ : E4 → ℝ} {k : E4 
   have h := TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci_pullback e π hf
     c.spacetimeDomain_open (S.collar_isOpen S.r₀) c.spacetimeInverse_smooth
     c.spacetimeInverse_mapsTo hg.smooth hg.symmetric (c.metric_smooth hg)
-    (c.metric_eq_pullback_matrix g) (fun _ hx => c.metric_det_ne_zero hg hx)
-    (fun _ hx => collar_det_ne_zero hg hx) hz i j
+    (fun _ hx => c.metric_eq_pullback_matrix g hx) (fun _ hx => c.metric_det_ne_zero hg hx)
+    (fun _ hx => collar_det_ne_zero_base hg hx) hz i j
   change TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
       (TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann D
         (TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel D (c.metric g))) z i j = _ at h
   rw [h]
-  simp [D, hg.vacuum _ (c.spacetimeInverse_mapsTo hz)]
+  have hzero (q r : I) : TruthMines.Core.Geometry.Lorentzian.Coordinate.ricci
+      (TruthMines.Core.Geometry.Lorentzian.Coordinate.riemann
+        (TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong e)
+        (TruthMines.Core.Geometry.Lorentzian.Coordinate.christoffel
+          (TruthMines.Core.Geometry.Lorentzian.Coordinate.partialAlong e) g))
+      (c.spacetimeInverse z) q r = 0 := hg.vacuum _ (c.spacetimeInverse_mapsTo hz) q r
+  simp only [hzero, zero_mul, Finset.sum_const_zero]
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

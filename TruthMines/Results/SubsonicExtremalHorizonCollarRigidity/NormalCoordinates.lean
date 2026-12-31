@@ -167,12 +167,13 @@ lemma normalCoordinates_fderiv_radial (S : HorizonShell4) (j : I4) {X : E4}
   have hc := hf.hasFDerivAt.comp_hasDerivAt r (S.normalRay_hasDerivAt q r)
   have hd' : HasDerivAt (fun t : ℝ =>
       Fin.cases t (fun a : Fin 3 => q (j.succAbove a))) (e4 0) r := by
-    apply hasDerivAt_pi.mpr
-    intro a
-    refine Fin.cases ?_ (fun b => ?_) a
-    · simpa only [Fin.cases_zero, e4, Pi.single_eq_same, id_eq] using hasDerivAt_id r
-    · simpa [e4, Pi.single_apply] using
-        (hasDerivAt_const r (q (j.succAbove b)))
+    let b : E4 := Fin.cases 0 (fun a : Fin 3 => q (j.succAbove a))
+    have he : (fun t : ℝ => (Fin.cases t (fun a : Fin 3 => q (j.succAbove a)) : E4)) =
+        fun t : ℝ => b + t • e4 0 := by
+      funext t a
+      refine Fin.cases ?_ (fun d => ?_) a <;> simp [b, e4]
+    rw [he]
+    simpa only [id_eq, one_smul] using ((hasDerivAt_id r).smul_const (e4 0)).const_add b
   have he : (fun t => S.normalCoordinates j (S.normalRay t q)) =ᶠ[𝓝 r]
       (fun t => Fin.cases t (fun a : Fin 3 => q (j.succAbove a))) := by
     filter_upwards [isOpen_Ioo.mem_nhds (abs_lt.mp hr)] with t ht
