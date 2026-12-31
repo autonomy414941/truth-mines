@@ -279,12 +279,13 @@ theorem scalarConductivity_weakSolution_of_classical {a u : E n → ℝ}
   refine ⟨?_,?_,?_⟩
   · simp_rw [scalarConductivity_bilinearIntegrand]
     exact integrable_finsetSum _ fun i _ => hI i
-  · simp
+  · change Integrable (fun x : E n => (0:ℝ)*φ x) (volume.restrict U)
+    simp
   · unfold DivergenceEllipticOp.bilinearFormOn
     simp_rw [scalarConductivity_bilinearIntegrand]
     rw [integral_finsetSum _ (fun i _ => hI i)]
     simp_rw [hIBP]
-    rw [← Finset.sum_neg_distrib,← integral_finsetSum _ (fun i _ => hJ i),← Finset.sum_mul]
+    rw [Finset.sum_neg_distrib,← integral_finsetSum _ (fun i _ => hJ i),← Finset.sum_mul]
     have hz : (∫ x in U, conductivityDiv a u x*φ x) = 0 := by
       trans ∫ _ : E n in U, (0:ℝ)
       · apply setIntegral_congr_fun hU.measurableSet

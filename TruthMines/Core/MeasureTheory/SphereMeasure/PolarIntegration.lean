@@ -25,7 +25,7 @@ namespace TruthMines.Core.MeasureTheory.SphereMeasure
 variable {n : ℕ}
 
 abbrev UnitSphere (n : ℕ) := sphere (0 : (EuclideanSpace ℝ (Fin n))) 1
-abbrev surfaceMeasure (n : ℕ) : Measure (UnitSphere n) := (volume : Measure ((EuclideanSpace ℝ (Fin n)))).toSphere
+abbrev surfaceMeasure (n : ℕ) : Measure (UnitSphere n) := (volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
 
 /-- Sphere integral after the actual scaling parametrization x=rw,
 without the radial surface Jacobian factor. -/
@@ -40,17 +40,17 @@ def sphereSurfaceIntegral (f : (EuclideanSpace ℝ (Fin n)) → ℝ) (r : ℝ) :
 theorem integral_polar (hn : 0 < n) {f : (EuclideanSpace ℝ (Fin n)) → ℝ} (hf : Integrable f) :
     ∫ x, f x = ∫ r in Ioi (0:ℝ), r^(n-1) * sphereIntegral f r := by
   have : Nonempty (Fin n) := ⟨⟨0,hn⟩⟩
-  have : Nontrivial ((EuclideanSpace ℝ (Fin n))) := inferInstance
-  let e := homeomorphUnitSphereProd ((EuclideanSpace ℝ (Fin n)))
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := inferInstance
+  let e := homeomorphUnitSphereProd (EuclideanSpace ℝ (Fin n))
   let g : UnitSphere n × Ioi (0:ℝ) → ℝ := fun z => f (e.symm z).val
-  have he := (volume : Measure ((EuclideanSpace ℝ (Fin n)))).measurePreserving_homeomorphUnitSphereProd
-  rw [show Module.finrank ℝ ((EuclideanSpace ℝ (Fin n))) = n by simp [E]] at he
-  have hf' : Integrable (fun x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set ((EuclideanSpace ℝ (Fin n)))) => f x.val)
-      ((volume : Measure ((EuclideanSpace ℝ (Fin n)))).comap Subtype.val) :=
+  have he := (volume : Measure (EuclideanSpace ℝ (Fin n))).measurePreserving_homeomorphUnitSphereProd
+  rw [show Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) = n by simp] at he
+  have hf' : Integrable (fun x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set (EuclideanSpace ℝ (Fin n))) => f x.val)
+      ((volume : Measure (EuclideanSpace ℝ (Fin n))).comap Subtype.val) :=
     (integrableOn_iff_comap_subtypeVal (measurableSet_singleton _).compl).mp hf.integrableOn
   have he' : MeasurePreserving e (volume.comap Subtype.val)
       ((surfaceMeasure n).prod (.volumeIoiPow (n-1))) := he
-  have hcomp : g ∘ e = fun x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set ((EuclideanSpace ℝ (Fin n)))) => f x.val := by
+  have hcomp : g ∘ e = fun x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set (EuclideanSpace ℝ (Fin n))) => f x.val := by
     funext x
     simp [g]
   have hg : Integrable g ((surfaceMeasure n).prod (.volumeIoiPow (n-1))) := by
@@ -58,11 +58,11 @@ theorem integral_polar (hn : 0 < n) {f : (EuclideanSpace ℝ (Fin n)) → ℝ} (
     rw [hcomp]
     exact hf'
   calc
-    ∫ x, f x = ∫ x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set ((EuclideanSpace ℝ (Fin n)))), f x.val ∂(volume.comap Subtype.val) := by
+    ∫ x, f x = ∫ x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set (EuclideanSpace ℝ (Fin n))), f x.val ∂(volume.comap Subtype.val) := by
       rw [integral_subtype_comap (measurableSet_singleton _).compl f,restrict_compl_singleton]
     _ = ∫ z, g z ∂(surfaceMeasure n).prod (.volumeIoiPow (n-1)) := by
       have h := he'.integral_comp e.measurableEmbedding g
-      change (∫ x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set ((EuclideanSpace ℝ (Fin n)))), (g ∘ e) x ∂volume.comap Subtype.val) = _ at h
+      change (∫ x : ({(0:(EuclideanSpace ℝ (Fin n)))}ᶜ : Set (EuclideanSpace ℝ (Fin n))), (g ∘ e) x ∂volume.comap Subtype.val) = _ at h
       rw [hcomp] at h
       exact h
     _ = ∫ r : Ioi (0:ℝ), (∫ w : UnitSphere n, g (w,r) ∂surfaceMeasure n)
