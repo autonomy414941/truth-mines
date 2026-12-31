@@ -16,7 +16,7 @@ noncomputable section
 namespace TruthMines.EFunctions
 
 open PowerSeries Filter Finset
-open ExponentialSubspace (integers clear_den)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers clear_den)
 open scoped Nat
 
 def BoundedDen (u : ℕ → ℚ) (n : ℕ) (H : ℝ) : Prop :=

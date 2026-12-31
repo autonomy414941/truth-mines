@@ -10,6 +10,8 @@ noncomputable section
 
 namespace TruthMines.ExponentialSubspace
 
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
+
 open Module Finset Filter
 open scoped Nat
 

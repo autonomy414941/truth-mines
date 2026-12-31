@@ -10,7 +10,7 @@ noncomputable section
 namespace TruthMines.EFunctions
 
 open Matrix Finset Filter
-open ExponentialSubspace (integers clear_den)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers clear_den)
 
 variable {I L ι : Type} [Fintype I] [Fintype L] [Fintype ι] {g : Poly} {A : Matrix I I Poly}
     {f : L → Test I} {w : L → ℕ} {B : ℕ} {v : ι → I → ℚ} {M : ℝ}

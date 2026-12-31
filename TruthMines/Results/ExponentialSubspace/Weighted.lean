@@ -9,6 +9,8 @@ noncomputable section
 
 namespace TruthMines.ExponentialSubspace
 
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
+
 open Module Finset Filter
 
 variable {V J ι : Type} [AddCommGroup V] [Module ℚ V] [Fintype J] [Fintype ι]

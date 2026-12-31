@@ -10,7 +10,7 @@ noncomputable section
 namespace TruthMines.EFunctions
 
 open PowerSeries Filter Finset
-open ExponentialSubspace (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
 
 variable {I : Type} [Fintype I]
 

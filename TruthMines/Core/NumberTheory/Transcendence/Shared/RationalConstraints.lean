@@ -1,18 +1,28 @@
+-- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.ExponentialSubspace.Lattice
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.IntegerSiegel
+import Mathlib.Analysis.Normed.Group.Int
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
 
-/-! # Siegel's lemma for linearly growing dimensions -/
+/-!
+# Rational integer constraints and linearly growing Siegel systems
+
+The existing finite rational matrix reduction to the native integer Siegel bound.
+The row and column counts may grow linearly, with a uniform exponential bound.
+-/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ExponentialSubspace
+namespace TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints
 
-open Finset
-open TruthMines.Core.NumberTheory.Transcendence.Shared
+open Finset TruthMines.Core.NumberTheory.Transcendence.Shared
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers
 
 private lemma count_bound {u v : ℕ} (hu : u < v) {C : ℝ} (hC : 1 ≤ C) :
     ∃ B : ℝ, 1 ≤ B ∧ ∀ t : ℕ, 0 < t →
@@ -55,7 +65,7 @@ lemma small_solution {u v : ℕ} (hu : u < v) {C : ℝ} (hC : 1 ≤ C) :
   obtain ⟨B, hb, hB⟩ := count_bound hu hC
   refine ⟨B, hb, ?_⟩
   intro t ht I J _ _ hi hj a ha hc
-  choose z hz using fun i j => integers_iff.mp (ha i j)
+  choose z hz using fun i j => Subring.mem_bot.mp (ha i j)
   have hz' (i j) : |(z i j : ℝ)| ≤ C^t := by
     have he := hc i j
     rwa [← hz, Int.norm_cast_rat, Int.norm_eq_abs] at he
@@ -69,4 +79,4 @@ lemma small_solution {u v : ℕ} (hu : u < v) {C : ℝ} (hC : 1 ≤ C) :
   · simp_rw [← hz]
     exact_mod_cast hzx i
 
-end TruthMines.ExponentialSubspace
+end TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints
