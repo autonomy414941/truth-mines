@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AlpernRendezvous.GridDomination
-public import TruthMines.Results.KroneckerSDP.Solution
+public import TruthMines.Core.Verification.KroneckerPackingSoundness
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -886,14 +886,14 @@ private lemma cholesky_quad_lower
     simp_rw [← Finset.mul_sum, Finset.sum_add_distrib]
     have hLp : 0 ≤ ∑ i : Fin K, ∑ j : Fin K,
         (∑ k : Fin K, (Lp i k : ℝ) * (Lp j k : ℝ)) * ((u i + v i) * (u j + v j)) := by
-      have hgram := TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg (R := ℝ) Lp (fun i => u i + v i)
+      have hgram := TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg (R := ℝ) Lp (fun i => u i + v i)
       refine le_trans hgram (le_of_eq ?_)
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       push_cast
       ring
     have hLm : 0 ≤ ∑ i : Fin K, ∑ j : Fin K,
         (∑ k : Fin K, (Lm i k : ℝ) * (Lm j k : ℝ)) * ((u i - v i) * (u j - v j)) := by
-      have hgram := TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg (R := ℝ) Lm (fun i => u i - v i)
+      have hgram := TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg (R := ℝ) Lm (fun i => u i - v i)
       refine le_trans hgram (le_of_eq ?_)
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       push_cast

@@ -8,10 +8,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Subject layout**: Place shared modules in one of the approved subject directories enforced in `tools/check_submission.py` (the 24 Mathlib mathematical top-level domains plus 6 Truth Mines extensions: `Automata`, `Complexity`, `Distributed`, `GameTheory`, `OperatorTheory`, `Verification`).
 * **Existing home wins**: When a concept already has a `TruthMines/Core/` subtree, extend it in place rather than starting a parallel copy in another subject directory; relocate only via a Consolidation PR moving the whole subtree.
-* **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/Results/KroneckerSDP/` is a documented sibling package).
+* **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/`.
 * **Lean 4.35 `module` isolation**: Begin with `module`, use narrow `public import`s (never `import Mathlib`), and export via `@[expose] public section`.
 * **Dependency direction**: Never import problem-specific packages outside `TruthMines/Core/`.
-* **No compatibility shims**: Migrate callers directly instead of keeping re-export shims.
+* **No compatibility shims**: Migrate callers directly instead of keeping re-export shims. The existing frozen hypercube headline vocabulary and KroneckerSDP claim wrappers are documented in [Hypercube/README.md](Combinatorics/Hypercube/README.md); proof consumers use Core directly.
 * **Licensing**: MIT unless marked `Apache-2.0` or `mixed`; see [LICENSE](../../LICENSE), [NOTICE](NOTICE), and [LICENSE-APACHE](LICENSE-APACHE).
 
 ---
@@ -42,6 +42,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Combinatorics
 
 * **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity)
+* **Hypercubes**: [Hypercube/](Combinatorics/Hypercube/) (native graphs and oriented subcubes, graph masks and automorphisms, exact incidence and Gram averaging).
 * **Five-cycle kernels**: [Pentagon](Combinatorics/Pentagon.lean) (native five-cycle coordinates), [PentagonKernel](Combinatorics/PentagonKernel.lean) (positive and signed matrix bounds).
 * **Extremal, hypergraphs & complexes**: [AhlswedeKatona](Combinatorics/AhlswedeKatona.lean), [ChvatalHanson](Combinatorics/ChvatalHanson.lean), [OrderStatisticTuran](Combinatorics/OrderStatisticTuran.lean), [SimplicialComplex](Combinatorics/SimplicialComplex.lean) (Frohmader constructibility), [StanleyDecomposition](Combinatorics/StanleyDecomposition.lean)
 * **Set families**: [CancellativeFamily](Combinatorics/CancellativeFamily.lean) (one-sided cancellation and coordinate slices), [ExtremalSetFamily](Combinatorics/ExtremalSetFamily.lean) (extremal sections, coordinate extensions and directional VC-dimension decrement).
@@ -149,7 +150,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Fixed-point trig / Bessel & radial dual LP checkers (+ soundness)**: [KernelFixedPoint](Verification/KernelFixedPoint.lean) / [TrigHornerSoundness](Verification/TrigHornerSoundness.lean), [BesselFixedPoint](Verification/BesselFixedPoint.lean) / [BesselIntervalSoundness](Verification/BesselIntervalSoundness.lean), [SphericalBesselChecker](Verification/SphericalBesselChecker.lean) / [Horner](Verification/SphericalBesselHorner.lean) / [DualLP](Verification/SphericalDualLP.lean)
 * **Macaulay minor certificates**: [IndexedBinaryTree](Verification/IndexedBinaryTree.lean), [ColumnMinorChecker](Verification/ColumnMinorChecker.lean) / [Soundness](Verification/ColumnMinorSoundness.lean), [ExponentTuple](Verification/ExponentTuple.lean) / [Soundness](Verification/ExponentTupleSoundness.lean)
 * **Graph certificates**: [PureKernelGraphCert](Verification/PureKernelGraphCert.lean), [DegreeDiameterCertificate](Verification/DegreeDiameterCertificate.lean)
-* [../Results/KroneckerSDP/README.md](../Results/KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
+* **Hypercube and Gram certificates**: [HypercubeMask](Verification/HypercubeMask.lean), [HypercubeAutomorphismTables](Verification/HypercubeAutomorphismTables.lean), [HypercubeFlagChecks](Verification/HypercubeFlagChecks.lean) / [MaskSoundness](Verification/HypercubeMaskSoundness.lean), [KroneckerPacking](Verification/KroneckerPacking.lean) / [KroneckerPackingSoundness](Verification/KroneckerPackingSoundness.lean).
 
 ### Topology
 

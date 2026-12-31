@@ -3,11 +3,11 @@ module
 public import TruthMines.Results.HypercubeC6Turan.CertData
 
 /-!
-# Pure-Kernel `KroneckerSDP` Verification of `u₂` and Diagonal Bounds
+# Pure-Kernel `KroneckerPacking` Verification of `u₂` and Diagonal Bounds
 
 Verifies `M₂(a, b) ≤ u₂(a) + u₂(b)` and `M₂(a, a) ≤ D2_INT` over all 12,339 upper-triangular
 `(i ≤ j)` clean `Q₂ → Q₃` pairs (258 diagonal + 12,081 off-diagonal) of Types 0, 1, and 3 via
-`TruthMines.Results.KroneckerSDP.checkUpperRange`, plus nonnegativity of Type-2 `u₂` values.
+`TruthMines.Core.Verification.KroneckerPacking.checkUpperRange`, plus nonnegativity of Type-2 `u₂` values.
 -/
 
 set_option autoImplicit false
@@ -22,15 +22,15 @@ def u2RowsSingleEdge : List U2CheckRow := mkU2RowsGo f2CompactRows (u2Table.getD
 def u2RowsAdjacentPair : List U2CheckRow := mkU2RowsGo f2CompactRows (u2Table.getD 3 []) 203 0 56
 
 theorem cert_u2Bound_empty :
-    TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 122 u2RowsEmpty = true := by
+    TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 122 u2RowsEmpty = true := by
   decide +kernel
 
 theorem cert_u2Bound_singleEdge :
-    TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 80 u2RowsSingleEdge = true := by
+    TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 80 u2RowsSingleEdge = true := by
   decide +kernel
 
 theorem cert_u2Bound_adjacentPair :
-    TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 56 u2RowsAdjacentPair = true := by
+    TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 56 u2RowsAdjacentPair = true := by
   decide +kernel
 
 theorem cert_u2Nonneg_parallelPair :

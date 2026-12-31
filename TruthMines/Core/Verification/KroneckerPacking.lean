@@ -20,14 +20,14 @@ It provides:
   sharded `decide +kernel` verification.
 
 Soundness theorems linking these definitions to exact integer inner products and PSD quadratic
-forms live in `TruthMines.Results.KroneckerSDP.Sound`.
+forms live in `TruthMines.Core.Verification.KroneckerPackingSoundness`.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.KroneckerSDP
+namespace TruthMines.Core.Verification.KroneckerPacking
 
 /-- Parameters for compact radix-`cBase` row storage and radix-`rBase` Kronecker dot products. -/
 structure PackingSpec where
@@ -146,4 +146,11 @@ def checkListRangeGo {α : Type} (pred : α → Bool) (lo hi cur : Nat) : List �
 def checkListRange {α : Type} (pred : α → Bool) (lo hi : Nat) : List α → Bool :=
   checkListRangeGo pred lo hi 0
 
-end TruthMines.Results.KroneckerSDP
+/-- Soundness side-conditions on a `PackingSpec`. -/
+structure ValidSpec (spec : PackingSpec) : Prop where
+  dim_pos : 1 ≤ spec.dim
+  bias_lt : spec.bias < spec.cBase
+  radix_gt : spec.dim * spec.cBase * spec.cBase < spec.rBase
+  shift_eq : spec.shiftDiv = spec.rBase ^ (spec.dim - 1)
+
+end TruthMines.Core.Verification.KroneckerPacking

@@ -91,11 +91,11 @@ Our formalization consists of two independent halves built on the same continuou
    duality (`directedRendezvousValue_ge_of_cholesky_blocks`,
    `symmetricRendezvousValue_ge_of_cholesky_blocks`).
 4. `LowerCertData.lean` — Zero-Mathlib compact 20-bit $n = 9$ Cholesky data and pure-`Nat`
-   directed-line pair checker built on `TruthMines.Results.KroneckerSDP.Core`.
+   directed-line pair checker built on `TruthMines.Core.Verification.KroneckerPacking`.
 5. `LowerCertPrefixMMMM.lean` … `LowerCertPrefixPP.lean` (11 files) — Zero-Mathlib `decide +kernel`
-   shards verifying all 32,896 upper-triangular Cholesky pairs via `KroneckerSDP.checkUpperRange`.
+   shards verifying all 32,896 upper-triangular Cholesky pairs via `KroneckerPacking.checkUpperRange`.
 6. `KroneckerDot.lean` — Trajectory equivalence, block symmetry, and `checkPair_sound`, delegating
-   Kronecker substitution, Horner unpacker, and range-checker soundness to `TruthMines.Results.KroneckerSDP.Sound`.
+   Kronecker substitution, Horner unpacker, and range-checker soundness to `TruthMines.Core.Verification.KroneckerPackingSoundness`.
 7. `LowerCert.lean` — Assembles the 11 lower-bound shards into `lowerCert_hA` and `lowerCert_hC`.
 8. `MarkovianUpper.lean` — Infinite-product $n$-Markovian renewal upper bound
    (`symmetricRendezvousValue_le_markov`).

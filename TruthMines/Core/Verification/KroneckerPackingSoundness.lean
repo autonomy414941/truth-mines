@@ -8,13 +8,12 @@ public import Mathlib.Algebra.Order.Ring.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.KroneckerSDP.Statement.Core
-public import TruthMines.Results.KroneckerSDP.Statement.Spec
+public import TruthMines.Core.Verification.KroneckerPacking
 
 /-!
 # Soundness for Pure-Kernel Kronecker Cholesky and PSD Certificates
 
-This module proves soundness for `TruthMines.Results.KroneckerSDP.Core` using narrow Mathlib imports:
+This module proves soundness for `TruthMines.Core.Verification.KroneckerPacking` using narrow Mathlib imports:
 
 * `ValidSpec`: validity conditions on a `PackingSpec` (`1 ≤ dim`, `bias < cBase`,
   `dim * cBase * cBase < rBase`, and `shiftDiv = rBase ^ (dim - 1)`).
@@ -33,7 +32,7 @@ This module proves soundness for `TruthMines.Results.KroneckerSDP.Core` using na
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.KroneckerSDP.SoundImpl
+namespace TruthMines.Core.Verification.KroneckerPacking
 
 private lemma nat_add_eq (a b : ℕ) : Nat.add a b = a + b := rfl
 private lemma nat_sub_eq (a b : ℕ) : Nat.sub a b = a - b := rfl
@@ -223,10 +222,6 @@ lemma unpackEntry_add_bias (spec : PackingSpec) (compact len : ℕ) (k : Fin spe
   split_ifs
   · simp only [Int.ofNat_eq_natCast]; omega
   · omega
-
-lemma unpackEntry_add_bias_toNat (spec : PackingSpec) (compact len : ℕ) (k : Fin spec.dim) :
-    (unpackEntry spec compact len k + (spec.bias : ℤ)).toNat = unpackBiased spec compact len k.1 := by
-  rw [unpackEntry_add_bias, Int.toNat_natCast]
 
 private lemma unpackExtract_spec (cBase rBase len cur : ℕ) (rev : List ℕ) (qAcc sAcc : ℕ) :
     let res := unpackExtract cBase rBase len cur rev qAcc sAcc
@@ -563,6 +558,25 @@ theorem gram_quadForm_nonneg {R : Type*} [CommRing R] [LinearOrder R] [IsOrdered
   rw [hcast, gram_quadForm_eq]
   exact Finset.sum_nonneg fun k _ => sq_nonneg _
 
+/-- Summing every entry of a finite integer Gram matrix is nonnegative, the
+all-ones specialization of the exact Gram theorem. -/
+theorem gram_sum_nonneg {ι : Type*} [Fintype ι] {r : ℕ} (row : ι → Fin r → ℤ) :
+    0 ≤ ∑ a : ι, ∑ b : ι, ∑ k : Fin r, row a k * row b k := by
+  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  have heq :
+      (∑ a : ι, ∑ b : ι, ∑ k : Fin r, row a k * row b k) =
+        ∑ i : Fin (Fintype.card ι), ∑ j : Fin (Fintype.card ι),
+          (1 : ℤ) * (1 : ℤ) * (∑ k : Fin r, row (e.symm i) k * row (e.symm j) k) := by
+    rw [Fintype.sum_equiv e _ (fun i => ∑ b : ι, ∑ k : Fin r, row (e.symm i) k * row b k)
+      (fun a => by simp)]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Fintype.sum_equiv e _
+      (fun j => (1 : ℤ) * (1 : ℤ) * (∑ k : Fin r, row (e.symm i) k * row (e.symm j) k))
+      (fun b => by simp)]
+  rw [heq]
+  exact gram_quadForm_nonneg
+    (fun i k => row (e.symm i) k) (fun _ => (1 : ℤ))
+
 /-- Nonnegativity of a sum of `blocks` heterogeneous integer Gram quadratic forms. -/
 theorem block_gram_quadForm_nonneg {R : Type*} [CommRing R] [LinearOrder R] [IsOrderedRing R]
     {blocks : ℕ} {m r : Fin blocks → ℕ}
@@ -695,4 +709,4 @@ theorem checkListRange_sound {α : Type} (pred : α → Bool)
     pred (items[idx]'hlt) = true :=
   checkListRangeGo_sound pred lo hi 0 items hchk (by omega) (by omega) hlt
 
-end TruthMines.Results.KroneckerSDP.SoundImpl
+end TruthMines.Core.Verification.KroneckerPacking

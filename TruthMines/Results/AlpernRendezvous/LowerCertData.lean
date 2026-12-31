@@ -1,17 +1,17 @@
 module
 
-public import TruthMines.Results.KroneckerSDP.Statement.Core
+public import TruthMines.Core.Verification.KroneckerPacking
 
 /-!
 # Compact 20-Bit Exact Integer Cholesky Data and Pure-Kernel Checker (`n = 9`)
 
-This module imports only the zero-import `TruthMines.Results.KroneckerSDP.Core`, so each verification
+This module imports only the zero-import `TruthMines.Core.Verification.KroneckerPacking`, so each verification
 shard loads only Lean core and stays under ~2.5 GB MAXRSS under `decide +kernel`. It defines:
 
 * The exact integer parameters (`n = 9`, `K = 256`, `f = 4199 / 1000`, `B = 100000`,
   bias `2^19`, compact radix `2^20`, Kronecker radix `2^49`) bundled as `alpernSpec`.
 * The shifted trajectory evaluator (`trajOf`, `dirHalf`) and directed-line pair predicate
-  (`checkPair`) using `TruthMines.Results.KroneckerSDP.{unpackRow, kdotBiased}`.
+  (`checkPair`) using `TruthMines.Core.Verification.KroneckerPacking.{unpackRow, kdotBiased}`.
 * The compact 20-bit triangular lower-bound Cholesky factors `(L_+, L_-)`, partitioned by
   dyadic prefixes of `0..255`, and the decoded matrix entries `lowerCertLp`, `lowerCertLm`.
 
@@ -47,7 +47,7 @@ def R_BASE : Nat := 562949953421312
 def SHIFT_DIV : Nat := Nat.pow R_BASE 255
 
 /-- Kronecker packing specification for the `n = 9` directed-line lower-bound Cholesky factors. -/
-def alpernSpec : TruthMines.Results.KroneckerSDP.PackingSpec :=
+def alpernSpec : TruthMines.Core.Verification.KroneckerPacking.PackingSpec :=
   ⟨K_DIM, M_BIAS, C_BASE, R_BASE, SHIFT_DIV⟩
 
 /-- Target lower bound numerator `p = 4199`. -/
@@ -90,21 +90,21 @@ structure RowData where
   idx : Nat
   tr : List Nat
   ntr : List Nat
-  vp : TruthMines.Results.KroneckerSDP.PackedVec
-  vm : TruthMines.Results.KroneckerSDP.PackedVec
+  vp : TruthMines.Core.Verification.KroneckerPacking.PackedVec
+  vm : TruthMines.Core.Verification.KroneckerPacking.PackedVec
 
 def mkRow (i cp cm : Nat) : RowData :=
   let tr := trajOf i
   ⟨i, tr, tr.map (fun v => Nat.sub 22 v),
-    TruthMines.Results.KroneckerSDP.unpackRow alpernSpec cp (Nat.add i 1),
-    TruthMines.Results.KroneckerSDP.unpackRow alpernSpec cm (Nat.add i 1)⟩
+    TruthMines.Core.Verification.KroneckerPacking.unpackRow alpernSpec cp (Nat.add i 1),
+    TruthMines.Core.Verification.KroneckerPacking.unpackRow alpernSpec cm (Nat.add i 1)⟩
 
 def checkPair (lhs rhs : RowData) : Bool :=
   let same := Nat.beq lhs.idx rhs.idx
   let a4 := if same then 36 else Nat.add (dirHalf lhs.tr rhs.tr) (dirHalf rhs.tr lhs.tr)
   let c4 := Nat.add 2 (dirHalf rhs.ntr lhs.tr)
-  let gp := TruthMines.Results.KroneckerSDP.kdotBiased alpernSpec lhs.vp rhs.vp
-  let gm := TruthMines.Results.KroneckerSDP.kdotBiased alpernSpec lhs.vm rhs.vm
+  let gp := TruthMines.Core.Verification.KroneckerPacking.kdotBiased alpernSpec lhs.vp rhs.vp
+  let gm := TruthMines.Core.Verification.KroneckerPacking.kdotBiased alpernSpec lhs.vm rhs.vm
   let sp := Nat.add lhs.vp.sumBiased rhs.vp.sumBiased
   let sm := Nat.add lhs.vm.sumBiased rhs.vm.sumBiased
   let lhsA := Nat.add (Nat.add (Nat.mul TWO_Q (Nat.add gp gm)) TWO_Q_2KM2) (if same then 0 else B2_4P)
@@ -439,12 +439,12 @@ def allRows : List RowData := indexedRows 0 lowerCertCompactData
 
 /-- Exact integer lower-triangular Cholesky factor `L_+` (`n = 9`, `f = 4199 / 1000`, `B = 100000`). -/
 def lowerCertLp (i k : Fin 256) : Int :=
-  TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec
+  TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec
     (lowerCertCompactData.getD i.1 (0, 0)).1 (i.1 + 1) k
 
 /-- Exact integer lower-triangular Cholesky factor `L_-` (`n = 9`, `f = 4199 / 1000`, `B = 100000`). -/
 def lowerCertLm (i k : Fin 256) : Int :=
-  TruthMines.Results.KroneckerSDP.unpackEntry alpernSpec
+  TruthMines.Core.Verification.KroneckerPacking.unpackEntry alpernSpec
     (lowerCertCompactData.getD i.1 (0, 0)).2 (i.1 + 1) k
 
 end TruthMines.Results.AlpernRendezvous

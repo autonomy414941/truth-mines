@@ -34,6 +34,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC10Turan
 
+open TruthMines.Core.Combinatorics.Hypercube
+
 open TruthMines.Results.HypercubeC6Turan
 
 /-- Exact-constant finite-`n` upper bound: for every `n ≥ 4` and every `C₁₀`-free subgraph
