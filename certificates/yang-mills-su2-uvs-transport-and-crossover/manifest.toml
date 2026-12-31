@@ -9,11 +9,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-allscale-reflection-cone-and-two-regime-em-transport"
@@ -37,11 +37,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-perturbed-twoloop-rg-transport-and-shooting-surjectivity"
@@ -65,11 +65,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-br-higher-time-schatten-thresholds-ell4-ell8-ell16"
@@ -93,11 +93,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-br-intermediate-coupling-multiscale-box-crossover-150-to-2200"
@@ -121,11 +121,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-running-gaussian-scalar-reset-and-hybrid-polymer-bootstrap"
@@ -149,11 +149,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-4d-minkowski-unfilled-polymer-contraction-and-running-abel-energy"
@@ -177,11 +177,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-br-isotropic-seam-doubling-and-block-influence-finite-seed-bridge"
@@ -205,11 +205,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-twostep-bianchi-cochain-and-universal-unfilled-area-restoration"
@@ -233,11 +233,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-running-bernstein-reset-and-transient-twoloop-allg-shooting"
@@ -261,11 +261,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-br-ell16-monogenic-deg8-twisted-ihara-convexity-and-multibox-gates"
@@ -289,11 +289,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-stiffness-phase-transition-and-zero-grid-fluctuation-hessian"
@@ -317,11 +317,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-allm-diagonal-covariance-dim6-fp-and-first-principles-oneloop"
@@ -345,11 +345,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-br-running-action-crossover-pushforward-and-perturbation-bridge"
@@ -373,11 +373,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-uvs-zero-grid-combes-thomas-propagator-and-polymer-jet-induction"
@@ -401,11 +401,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-br-spatial-wilson-krylov-cylinder-bubble-cancellation"
@@ -429,11 +429,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "2a53f28d585a995a658ca6b8a66a9a33cf53093a156165d7ef608f76a2a53f52"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "349cf9c19fb78f8101ae4dffdefbe1db12e8932f4182be4050e8a360cc812004"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
 
 [[claims.checks]]
 name = "verify-su2-c3-4d-conformal-ursell3-dichotomy-pythagorean-ursell4-and-reflected-floor"
@@ -449,3 +449,86 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: Omitting beta_N in Z_N collapses 2-point renormalized cumulant"]
+[[claims]]
+id = "su2-uvs-tree49-combes-thomas-haar-logconcavity-and-coupled-allg-shooting"
+summary = "Prove analytically in zero floats and zero grid boxes via the constant 64x49 axial spanning-tree isometry T (T^T T == I_49, eliminating the gauge-fixing penalty) and zero-grid Laurent Gershgorin norms (||D_fib||_op <= 5, ||Q_fib||_op <= 13/8) that the 49-mode reduced fluctuation propagator obeys ||H_(49,kappa)^(-1)(x, y)||_op <= (4/3) exp(-||x - y||_inf / 104) and <= (4/3) exp(-||x - y||_1 / 220) across kappa in {16, 1552/93, 17} (slashing the 4D l^1 propagator sum by > 26x); prove exact Bernoulli Lie-group Haar-Jacobian log-concavity (c_2k in {-1/24, -1/2880, -1/181440, -1/9676800} < 0) and non-Gaussian quartic defect sandwich on ||ad_X||_op < 2*pi; and certify coupled 2-variable (beta^(m), eps_sf^(m)) dynamical 2-loop shooting surjectivity onto beta_*(G) = 5*dim(G) with eps_sf^(m) < 1/40 and IsOneLoopSlopeG convergence across all 18 compact simple Lie groups and N in {16, 64, 256}."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
+
+[[claims.checks]]
+name = "verify-su2-uvs-tree49-combes-thomas-haar-logconcavity-and-coupled-allg-shooting"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-tree49-combes-thomas-haar-logconcavity-and-coupled-allg-shooting"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-uvs-tree49-combes-thomas-haar-logconcavity-and-coupled-allg-shooting] tree49_ct=(mu_inf:1/104,mu_l1:1/220,l1_gain>26x) bernoulli_haar_logconcave=EXACT coupled_18G_shooting_N(16,64,256)_eps<1/40=PASS certified."]
+
+[[claims.checks]]
+name = "reject-positive-haar-jacobian-sign-flip-instability"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-uvs-tree49-combes-thomas-haar-logconcavity-and-coupled-allg-shooting", "--claim17-positive-haar-jacobian-sign-flip-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Positive Haar-Jacobian sign flip violated Lie-group Haar log-concavity"]
+
+[[claims]]
+id = "su2-br-plaquette-hypergraph-coloring-and-deep-krylov-box-decay"
+summary = "Prove sharp 6-color 1-factorization of the 4D lattice plaquette link-incidence hypergraph (chi == omega == 6 via orthogonal-plane parity pairing, partitioning all plaquettes into 6 pairwise link-disjoint mutually independent Haar sublayers) yielding the universal 6-way Holder polymer bound |z_beta(gamma)| <= ||eta_beta||_(L^6(G))^|gamma| with exact positive-term rational Bessel I_1 certification of ||eta_beta||_(L^6(SU(2))) < (3/4) ||eta_beta||_(L^inf(SU(2))); prove via bipartite Z_(4r)^3 girth-4 temporal-slice degree >= 2 that scaled open-cylinder Krylov depth k = 3r cancels every cluster with < 12r plaquettes identically; and certify complete non-Abelian Q_8 <= SU(2) intermediate-to-weak crossover closure X(3r; (4r)^3) <= 4569/10^6 across all 6 couplings q^2 in {9/25, 1/4, 4/25, 9/100, 1/25, 1/144} (beta in [1.02, 4.97]) uniformly on 8^3, 16^3, and 32^3 (even where small box 4^3 genuinely violates 4569/10^6 at intermediate coupling)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
+
+[[claims.checks]]
+name = "verify-su2-br-plaquette-hypergraph-coloring-and-deep-krylov-box-decay"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-plaquette-hypergraph-coloring-and-deep-krylov-box-decay"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-plaquette-hypergraph-coloring-and-deep-krylov-box-decay] plaq_6color_chi_eq_omega=6_EXACT su2_L6_bessel<3/4*Linf winding_min_plaqs=12r q8_deep_krylov_crossover_8_16_32_all6_betas<=4569e-6 certified."]
+
+[[claims.checks]]
+name = "reject-unscaled-fixed-krylov1-multislice-bubble-blowup"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-plaquette-hypergraph-coloring-and-deep-krylov-box-decay", "--claim18-unscaled-fixed-krylov1-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unscaled fixed Krylov-1 blew up multi-slice spatial bubbles"]
+
+[[claims]]
+id = "su2-c3-twotime-spectral-weight-floor-and-sym4-sym6-o4-rigidity"
+summary = "Prove the constructive two-time Osterwalder-Schrader Laplace-window concentration inequality mu_O([Delta, E_max]) >= exp(Delta * t1) * (c1 - C0 * exp(-E_max * (t1 - t0))) > 0 forcing strictly positive compact-window local vacuum spectral weight across all compact simple Lie groups whenever short-distance variance C_O(t0) <= C0 and physical intermediate-time connected correlation C_O(t1) >= c1 > 0 hold (explicitly separating physical localized states from delocalized finite-energy L^(-3)-overlap toron foils); and prove by exact rational Gaussian elimination on 35D Sym^4(R^4) and 84D Sym^6(R^4) that lattice hypercubic symmetry W(B_4) plus the single rational Pythagorean rotation R_(3/5) (angle arccos(3/5)) collapses both the 2D quartic and 3D sextic W(B_4)-invariant subspaces onto the unique 1D O(4)-invariant radial lines Q*||x||^4 and Q*||x||^6."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3db0c805a95591509a825553505025e5d25ff7f90ae634091f0fc0d25f66bb2f"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "485787ba45601ffd0ae34c430957899dfe8086922bc0f578681e72792fc46531"
+
+[[claims.checks]]
+name = "verify-su2-c3-twotime-spectral-weight-floor-and-sym4-sym6-o4-rigidity"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-c3-twotime-spectral-weight-floor-and-sym4-sym6-o4-rigidity"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-c3-twotime-spectral-weight-floor-and-sym4-sym6-o4-rigidity] twotime_laplace_spectral_floor_16G>0=PASS toron_L_inv3_foil_distinguished=EXACT sym4_35D_wb4_2_to_1=EXACT sym6_84D_wb4_3_to_1=EXACT certified."]
+
+[[claims.checks]]
+name = "reject-delocalized-toron-zero-local-overlap-collapse"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-c3-twotime-spectral-weight-floor-and-sym4-sym6-o4-rigidity", "--claim19-delocalized-toron-zero-local-overlap-override", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Delocalized toron L^-3 overlap collapsed local continuum spectral-weight floor"]

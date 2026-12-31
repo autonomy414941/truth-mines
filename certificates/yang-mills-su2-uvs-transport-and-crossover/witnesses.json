@@ -407,6 +407,235 @@
     ],
     "ursell4_conformal_per_dim": "231361/3417187500"
   },
+  "claim17_tree49_ct_haar_and_coupled_shooting": {
+    "bernoulli_haar_coeffs_expected": [
+      "-1/24",
+      "-1/2880",
+      "-1/181440",
+      "-1/9676800"
+    ],
+    "coupled_eps_ball_cap": "1/40",
+    "coupled_fb_coeff": "1/2",
+    "coupled_jet_coeff": "1/16",
+    "coupled_shooting_horizons": [
+      16,
+      64,
+      256
+    ],
+    "df_gershgorin_row_max": "24",
+    "df_op_cap": "5",
+    "kappas_checked": [
+      "16",
+      "1552/93",
+      "17"
+    ],
+    "l1_green_gain_ratio_min": "26",
+    "lie_groups_18": [
+      {
+        "dim": 3,
+        "h_dual": 2,
+        "name": "SU2"
+      },
+      {
+        "dim": 3,
+        "h_dual": 2,
+        "name": "SO3"
+      },
+      {
+        "dim": 8,
+        "h_dual": 3,
+        "name": "SU3"
+      },
+      {
+        "dim": 10,
+        "h_dual": 3,
+        "name": "Sp4"
+      },
+      {
+        "dim": 14,
+        "h_dual": 4,
+        "name": "G2"
+      },
+      {
+        "dim": 15,
+        "h_dual": 4,
+        "name": "SU4"
+      },
+      {
+        "dim": 21,
+        "h_dual": 4,
+        "name": "Sp6"
+      },
+      {
+        "dim": 21,
+        "h_dual": 5,
+        "name": "SO7"
+      },
+      {
+        "dim": 24,
+        "h_dual": 5,
+        "name": "SU5"
+      },
+      {
+        "dim": 36,
+        "h_dual": 5,
+        "name": "Sp8"
+      },
+      {
+        "dim": 28,
+        "h_dual": 6,
+        "name": "SO8"
+      },
+      {
+        "dim": 36,
+        "h_dual": 7,
+        "name": "SO9"
+      },
+      {
+        "dim": 45,
+        "h_dual": 8,
+        "name": "SO10"
+      },
+      {
+        "dim": 52,
+        "h_dual": 9,
+        "name": "F4"
+      },
+      {
+        "dim": 66,
+        "h_dual": 10,
+        "name": "SO12"
+      },
+      {
+        "dim": 78,
+        "h_dual": 12,
+        "name": "E6"
+      },
+      {
+        "dim": 133,
+        "h_dual": 18,
+        "name": "E7"
+      },
+      {
+        "dim": 248,
+        "h_dual": 30,
+        "name": "E8"
+      }
+    ],
+    "mu_inf_tree49": "1/104",
+    "mu_l1_old_64": "1/500",
+    "mu_l1_tree49": "1/220",
+    "perturbation_cap": "3/4",
+    "qf_gershgorin_row_max": "127163/49152",
+    "qf_op_cap": "13/8",
+    "small_field_ad_radii": [
+      "1/4",
+      "1/2",
+      "1",
+      "2"
+    ]
+  },
+  "claim18_plaquette_coloring_and_deep_krylov": {
+    "box_scales_r": [
+      {
+        "pow2_cells": 6,
+        "r": 1
+      },
+      {
+        "pow2_cells": 9,
+        "r": 2
+      },
+      {
+        "pow2_cells": 12,
+        "r": 4
+      },
+      {
+        "pow2_cells": 15,
+        "r": 8
+      }
+    ],
+    "chromatic_number_plaquette_hypergraph": 6,
+    "l6_vs_linf_ratio_cap": "3/4",
+    "q8_crossover_q_sq_list": [
+      "9/25",
+      "1/4",
+      "4/25",
+      "9/100",
+      "1/25",
+      "1/144"
+    ],
+    "q8_small_box_l4_fail_q_sq_list": [
+      "4/25",
+      "9/100",
+      "1/25"
+    ],
+    "schatten_threshold": "4569/1000000",
+    "su2_l6_bessel_betas": [
+      "1/10",
+      "1/5",
+      "3/10",
+      "1/2",
+      "4/5",
+      "1"
+    ],
+    "torus_test_side": 4
+  },
+  "claim19_twotime_spectral_weight_and_o4_rigidity": {
+    "laplace_window_cases": [
+      {
+        "C0": "4",
+        "E_max": "8",
+        "c1": "1/2",
+        "delta": "1",
+        "min_weight_floor": "1",
+        "t0": "1/2",
+        "t1": "1"
+      },
+      {
+        "C0": "12",
+        "E_max": "10",
+        "c1": "1/3",
+        "delta": "3/2",
+        "min_weight_floor": "1",
+        "t0": "1/2",
+        "t1": "1"
+      }
+    ],
+    "lie_dimensions_15": [
+      3,
+      8,
+      10,
+      14,
+      15,
+      21,
+      24,
+      28,
+      35,
+      36,
+      45,
+      52,
+      66,
+      78,
+      133,
+      248
+    ],
+    "pythagorean_cos": "3/5",
+    "pythagorean_sin": "4/5",
+    "sym4_dim": 35,
+    "sym4_o4_coeffs": [
+      1,
+      2
+    ],
+    "sym4_wb4_dim": 2,
+    "sym6_dim": 84,
+    "sym6_o4_coeffs": [
+      1,
+      3,
+      6
+    ],
+    "sym6_wb4_dim": 3,
+    "toron_foil_box_L": 16
+  },
   "claim1_allscale_cone_and_em": {
     "birth_surplus_coeff_su2": "3808/7740",
     "c1_diag": "771/4096",
