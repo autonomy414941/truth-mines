@@ -83,3 +83,26 @@ It does not provide this deterministic-quadratic-variation martingale
 characterization in the pinned Probability tree. We use those native
 APIs without duplicate probability structures or external dependencies.
 The existing Core does not contain this characterization.
+
+Closest external formalizations (public source descriptions and displayed
+theorem types checked 2026-12-31; not independently rebuilt):
+* [Degenne et al., *Formalization of Brownian motion in Lean*](https://arxiv.org/abs/2511.20118)
+  and the [BrownianMotion project](https://github.com/RemyDegenne/brownian-motion)
+  construct Brownian paths and develop stochastic integration. The
+  construction of a Brownian process with Gaussian laws is distinct
+  from deriving those laws from a martingale and its deterministic
+  partition variation. The native pinned Mathlib Brownian-motion
+  definitions already give the former.
+* [MathFinLib's Lévy characterization](https://formal-applied-math.github.io/mathfinlib/landmarks.html)
+  (`MathFinLib.LevyCharacterization.isFilteredPreBrownian_of_localMartingale`
+  and `isBrownianReal_of_isLocalBracket`) states the classical
+  continuous local-martingale specialization for clock t on
+  nonnegative time. In contrast, this Core chapter works directly
+  with Mathlib and literal mean-square deterministic partitions,
+  a general Lipschitz deterministic clock on a real interval, and
+  the stronger fourth-moment assumptions above. It derives conditional
+  restricted-measure laws without an external local-bracket or
+  stochastic-integral infrastructure. We do not claim priority
+  for the theorem or a stronger result than MathFinLib.
+
+No code or dependency from these external Apache-2.0 projects is used.
