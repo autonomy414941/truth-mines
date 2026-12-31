@@ -293,6 +293,7 @@ theorem scalarConductivity_weakSolution_of_classical {a u : E n → ℝ}
       trans ∫ _ : E n in U, (0:ℝ)
       · apply setIntegral_congr_fun hU.measurableSet
         intro x hx
+        change conductivityDiv a u x * φ x = 0
         rw [hpde x hx,zero_mul]
       · simp
     change -(∫ x in U, conductivityDiv a u x*φ x) = _
