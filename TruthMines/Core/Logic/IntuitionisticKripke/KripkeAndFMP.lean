@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Logic.IntuitionisticKripke.SyntaxAndHeyting
 public import Mathlib.Data.Finset.Basic
+import Mathlib.Order.Zorn
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Pi
@@ -44,8 +45,8 @@ over Mathlib `Preorder` and `PartialOrder` frames:
 Standard references:
 * S. Kripke, "Semantical analysis of intuitionistic logic I", in *Formal Systems and Recursive
   Functions* (North-Holland, 1965), pp. 92–130.
-* A. Chagrov and M. Zakharyaschev, *Modal Logic* (Oxford University Press, 1997), Ch. 2 (§2.5,
-  Thm. 2.41) & Ch. 5 (Thm. 5.23).
+* A. Chagrov and M. Zakharyaschev, *Modal Logic* (Oxford University Press, 1997), Ch. 2 (§2.5;
+  §2.8, Thm. 2.64) & Ch. 5 (Thm. 5.23).
 * A. S. Troelstra and D. van Dalen, *Constructivism in Mathematics*, Vol. I (North-Holland, 1988),
   Ch. 2, §5–§6.
 -/
@@ -890,7 +891,9 @@ def decidableFinitePosetValid {α : Type u} [DecidableEq α] (φ : IPCFormula α
         inferInstance)
     inferInstance
 
-/-- Computable decision procedure for `IPCProvable φ` via bounded finite poset search. -/
+/-- Computable decidability witness for `IPCProvable φ` via exhaustive bounded finite poset
+search over models of size at most `2 ^ (subformulas φ).card` (serving as a formal proof of
+decidability rather than a practical runtime solver). -/
 def decideIPC {α : Type u} [DecidableEq α] (φ : IPCFormula α) : Bool :=
   @decide (FinitePosetValid φ) (decidableFinitePosetValid φ)
 
@@ -1072,7 +1075,7 @@ theorem forces_right {W₁ W₂ : Type v} [Preorder W₁] [Preorder W₂] {α : 
 end GraftedWorld
 
 /-- **Disjunction Property of Intuitionistic Propositional Logic** (Gödel–Gentzen–Kleene /
-Harrop; proved via Kripke grafting, Chagrov & Zakharyaschev Thm. 2.41):
+Harrop; proved via Kripke grafting, Chagrov & Zakharyaschev §2.8, Thm. 2.64):
 if `⊢_IPC (φ ∨ ψ)` then `⊢_IPC φ` or `⊢_IPC ψ`. -/
 theorem disjunction_property {α : Type u} {φ ψ : IPCFormula α}
     (h : IPCProvable (φ.or ψ)) : IPCProvable φ ∨ IPCProvable ψ := by

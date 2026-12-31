@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.Logic.IntuitionisticKripke.KripkeAndFMP
 public import TruthMines.Core.Logic.ModalCompleteness.CanonicalModel
 public import Mathlib.Order.BooleanAlgebra.Basic
+import Mathlib.Order.Preorder.Finite
 
 set_option autoImplicit false
 
@@ -214,19 +215,6 @@ theorem forces_maximal_iff_evalBool {W : Type v} [PartialOrder W] {V : Persisten
       cases evalHeyting (fun a => @decide (V.val m a) (Classical.propDecidable _)) ψ <;>
       decide
 
-/-- Every element in a finite poset lies below a maximal element. -/
-private theorem exists_maximal_ge_of_finite {W : Type v} [PartialOrder W] [Finite W] (u : W) :
-    ∃ m : W, u ≤ m ∧ ∀ z : W, m ≤ z → z = m := by
-  classical
-  have : Fintype W := Fintype.ofFinite W
-  let s : Finset W := Finset.univ.filter (fun x => u ≤ x)
-  have hs : s.Nonempty := ⟨u, Finset.mem_filter.2 ⟨Finset.mem_univ u, le_rfl⟩⟩
-  rcases Finset.exists_maximal hs with ⟨m, hm, hmax⟩
-  refine ⟨m, (Finset.mem_filter.1 hm).2, fun z hmz => ?_⟩
-  have hz : z ∈ s :=
-    Finset.mem_filter.2 ⟨Finset.mem_univ z, le_trans (Finset.mem_filter.1 hm).2 hmz⟩
-  exact le_antisymm (hmax hz hmz) hmz
-
 /-- **Classical Propositional Completeness (Boolean Truth Tables)**: `⊢_CPC φ` iff `φ` is a
 classical tautology (`∀ v : α → Bool, evalHeyting v φ = true`). -/
 theorem cpcProvable_iff_validBool {φ : IPCFormula α} :
@@ -247,7 +235,11 @@ theorem cpcProvable_iff_validBool {φ : IPCFormula α} :
       rcases hall u hwu with ⟨v, huv, hfv⟩
       exact hu v huv hfv
     rcases hex with ⟨u, _, hnu⟩
-    rcases exists_maximal_ge_of_finite u with ⟨m, hum, hmax⟩
+    have : Fintype W := Fintype.ofFinite W
+    rcases Finset.exists_le_maximal (Finset.univ : Finset W) (Finset.mem_univ u) with
+      ⟨m, hum, hm⟩
+    have hmax : ∀ z : W, m ≤ z → z = m := fun z hmz =>
+      le_antisymm (hm.le_of_ge (Finset.mem_univ z) hmz) hmz
     have hnm : ¬ Forces V m φ := hnu m hum
     have htrue : evalHeyting (fun a => @decide (V.val m a) (Classical.propDecidable _)) φ = true :=
       hvalid _

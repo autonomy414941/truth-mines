@@ -3,9 +3,11 @@ module
 
 public import Mathlib.Order.Heyting.Basic
 public import Mathlib.Order.Heyting.Hom
-public import Mathlib.Order.Zorn
+public import Mathlib.Order.PrimeIdeal
+import Mathlib.Order.PrimeSeparator
 public import Mathlib.Topology.Sets.Opens
 public import Mathlib.Topology.Order.UpperLowerSetTopology
+public import TruthMines.Core.Order.PriestleyStoneDuality.PrimeIdeal
 
 set_option autoImplicit false
 
@@ -28,7 +30,7 @@ This module establishes the foundations of propositional intuitionistic logic (`
   completeness (`heyting_strong_completeness`, `ipcProvable_iff_validHeyting`).
 * The Prime Filter Representation Theorem for Heyting algebras (`primeFilterEmbedding`,
   `primeFilterEmbedding_injective`) into the Alexandroff / upper-set topology
-  `TopologicalSpace.Opens (Topology.WithUpperSet (PrimeFilter H))`.
+  `TopologicalSpace.Opens (Topology.WithUpperSet {F : Order.PFilter H // Order.PFilter.IsPrime F})`.
 * Topological semantics (`evalOpens`) and strong/weak Topological Soundness and Completeness
   (`topological_strong_completeness`, `ipcProvable_iff_validTop`).
 
@@ -686,168 +688,86 @@ theorem mem_himp_opens_withUpperSet {W : Type v} [Preorder W]
     intro z ⟨hxz, hzU⟩
     exact h z hxz hzU
 
-/-- A proper prime filter of a Heyting algebra `H`. -/
-@[ext]
-structure PrimeFilter (H : Type v) [HeytingAlgebra H] : Type v where
-  carrier : Set H
-  top_mem' : ⊤ ∈ carrier
-  bot_not_mem' : ⊥ ∉ carrier
-  inf_mem' : ∀ {a b}, a ∈ carrier → b ∈ carrier → a ⊓ b ∈ carrier
-  upward' : ∀ {a b}, a ≤ b → a ∈ carrier → b ∈ carrier
-  sup_mem' : ∀ {a b}, a ⊔ b ∈ carrier → a ∈ carrier ∨ b ∈ carrier
-
-namespace PrimeFilter
-
-variable {H : Type v} [HeytingAlgebra H]
-
-instance : SetLike (PrimeFilter H) H where
-  coe := PrimeFilter.carrier
-  coe_injective p q h := by cases p; cases q; congr
-
-instance : PartialOrder (PrimeFilter H) :=
-  PartialOrder.lift (fun P : PrimeFilter H => P.carrier) (fun p q h => by
-    cases p; cases q; congr)
-
-theorem le_iff_subset {P Q : PrimeFilter H} : P ≤ Q ↔ P.carrier ⊆ Q.carrier := Iff.rfl
-
-theorem top_mem (P : PrimeFilter H) : ⊤ ∈ P := P.top_mem'
-theorem bot_not_mem (P : PrimeFilter H) : ⊥ ∉ P := P.bot_not_mem'
-theorem inf_mem (P : PrimeFilter H) {a b : H} (ha : a ∈ P) (hb : b ∈ P) : a ⊓ b ∈ P :=
-  P.inf_mem' ha hb
-theorem upward (P : PrimeFilter H) {a b : H} (hab : a ≤ b) (ha : a ∈ P) : b ∈ P :=
-  P.upward' hab ha
-theorem sup_mem (P : PrimeFilter H) {a b : H} (h : a ⊔ b ∈ P) : a ∈ P ∨ b ∈ P :=
-  P.sup_mem' h
-
-end PrimeFilter
-
-/-- Prime Filter Extension Lemma (Birkhoff–Stone): in any Heyting algebra `H`, every filter
-`F : Set H` avoiding `b` extends to a prime filter `P` with `F ⊆ P` and `b ∉ P`. -/
-theorem exists_primeFilter_separating {H : Type v} [HeytingAlgebra H]
-    (F : Set H) (htop : ⊤ ∈ F)
-    (hinf : ∀ {x y}, x ∈ F → y ∈ F → x ⊓ y ∈ F)
-    (hup : ∀ {x y}, x ≤ y → x ∈ F → y ∈ F)
-    {b : H} (hb : b ∉ F) :
-    ∃ P : PrimeFilter H, F ⊆ P.carrier ∧ b ∉ P := by
-  let S : Set (Set H) :=
-    {G | ⊤ ∈ G ∧ (∀ x y, x ∈ G → y ∈ G → x ⊓ y ∈ G) ∧
-         (∀ x y, x ≤ y → x ∈ G → y ∈ G) ∧ b ∉ G}
-  have hFS : F ∈ S := ⟨htop, fun _ _ => hinf, fun _ _ => hup, hb⟩
-  have hchain : ∀ c ⊆ S, IsChain (· ⊆ ·) c → c.Nonempty → ∃ ub ∈ S, ∀ s ∈ c, s ⊆ ub := by
-    intro c hcS hch ⟨s₀, hs₀⟩
-    refine ⟨⋃₀ c, ⟨?_, ?_, ?_, ?_⟩, fun s hs => Set.subset_sUnion_of_mem hs⟩
-    · exact ⟨s₀, hs₀, (hcS hs₀).1⟩
-    · rintro x y ⟨s₁, hs₁, hx⟩ ⟨s₂, hs₂, hy⟩
-      rcases hch.total hs₁ hs₂ with h12 | h21
-      · exact ⟨s₂, hs₂, (hcS hs₂).2.1 x y (h12 hx) hy⟩
-      · exact ⟨s₁, hs₁, (hcS hs₁).2.1 x y hx (h21 hy)⟩
-    · rintro x y hxy ⟨s, hs, hx⟩
-      exact ⟨s, hs, (hcS hs).2.2.1 x y hxy hx⟩
-    · rintro ⟨s, hs, hbs⟩
-      exact (hcS hs).2.2.2 hbs
-  rcases zorn_subset_nonempty S hchain F hFS with ⟨M, hFM, hMax⟩
-  have hMS : M ∈ S := hMax.prop
-  have hbot : ⊥ ∉ M := fun hbot => hMS.2.2.2 (hMS.2.2.1 ⊥ b bot_le hbot)
-  have hsup : ∀ {x y : H}, x ⊔ y ∈ M → x ∈ M ∨ y ∈ M := by
-    intro x y hxy
-    by_contra hnot
-    push Not at hnot
-    rcases hnot with ⟨hx, hy⟩
-    let gen (z : H) : Set H := {w | ∃ m ∈ M, m ⊓ z ≤ w}
-    have hgen_filter : ∀ z : H,
-        ⊤ ∈ gen z ∧ (∀ u w, u ∈ gen z → w ∈ gen z → u ⊓ w ∈ gen z) ∧
-        (∀ u w, u ≤ w → u ∈ gen z → w ∈ gen z) ∧ M ⊆ gen z ∧ z ∈ gen z := by
-      intro z
-      refine ⟨⟨⊤, hMS.1, le_top⟩, ?_, ?_, ?_, ⟨⊤, hMS.1, inf_le_right⟩⟩
-      · rintro u w ⟨m₁, hm₁, h1⟩ ⟨m₂, hm₂, h2⟩
-        refine ⟨m₁ ⊓ m₂, hMS.2.1 m₁ m₂ hm₁ hm₂, le_inf ?_ ?_⟩
-        · exact le_trans (inf_le_inf_right z inf_le_left) h1
-        · exact le_trans (inf_le_inf_right z inf_le_right) h2
-      · rintro u w huw ⟨m, hm, h1⟩
-        exact ⟨m, hm, le_trans h1 huw⟩
-      · intro m hm
-        exact ⟨m, hm, inf_le_left⟩
-    have hb_in_gen : ∀ z : H, z ∉ M → b ∈ gen z := by
-      intro z hz
-      by_contra hbz
-      have hgz := hgen_filter z
-      have hgzS : gen z ∈ S := ⟨hgz.1, hgz.2.1, hgz.2.2.1, hbz⟩
-      have hsub : gen z ⊆ M := hMax.le_of_ge hgzS hgz.2.2.2.1
-      exact hz (hsub hgz.2.2.2.2)
-    rcases hb_in_gen x hx with ⟨m₁, hm₁, h1⟩
-    rcases hb_in_gen y hy with ⟨m₂, hm₂, h2⟩
-    have hm12 : m₁ ⊓ m₂ ∈ M := hMS.2.1 m₁ m₂ hm₁ hm₂
-    have hle : (m₁ ⊓ m₂) ⊓ (x ⊔ y) ≤ b := by
-      rw [inf_sup_left]
-      exact sup_le
-        (le_trans (inf_le_inf_right x inf_le_left) h1)
-        (le_trans (inf_le_inf_right y inf_le_right) h2)
-    exact hMS.2.2.2 (hMS.2.2.1 _ _ hle (hMS.2.1 _ _ hm12 hxy))
-  exact ⟨⟨M, hMS.1, hbot, fun hx hy => hMS.2.1 _ _ hx hy,
-    fun hxy hx => hMS.2.2.1 _ _ hxy hx, hsup⟩, hFM, hMS.2.2.2⟩
-
 /-- **Birkhoff–Stone Representation of Heyting Algebras**: the canonical Heyting algebra
 homomorphism from any Heyting algebra `H` into the open-set algebra of the Alexandroff
-upper-set topology on `PrimeFilter H`. -/
+upper-set topology on Mathlib's prime filters `{F : Order.PFilter H // Order.PFilter.IsPrime F}`,
+built directly on `TruthMines.Core.Order.PriestleyStoneDuality.PrimeIdeal`. -/
 def primeFilterEmbedding (H : Type v) [HeytingAlgebra H] :
-    HeytingHom H (TopologicalSpace.Opens (Topology.WithUpperSet (PrimeFilter H))) where
+    HeytingHom H
+      (TopologicalSpace.Opens
+        (Topology.WithUpperSet {F : Order.PFilter H // Order.PFilter.IsPrime F})) where
   toFun a :=
-    ⟨{P : Topology.WithUpperSet (PrimeFilter H) | a ∈ Topology.WithUpperSet.ofUpperSet P},
+    ⟨{P | a ∈ (Topology.WithUpperSet.ofUpperSet P).1},
       Topology.IsUpperSet.isOpen_iff_isUpperSet.2 fun _ _ hPQ ha =>
-        (PrimeFilter.le_iff_subset.1 (Topology.WithUpperSet.ofUpperSet_le_iff.2 hPQ)) ha⟩
+        (Topology.WithUpperSet.ofUpperSet_le_iff.2 hPQ) ha⟩
   map_sup' a b := by
     ext P
-    change a ⊔ b ∈ Topology.WithUpperSet.ofUpperSet P ↔
-      a ∈ Topology.WithUpperSet.ofUpperSet P ∨ b ∈ Topology.WithUpperSet.ofUpperSet P
-    exact ⟨fun h => (Topology.WithUpperSet.ofUpperSet P).sup_mem h,
-      fun h => h.elim
-        (fun ha => (Topology.WithUpperSet.ofUpperSet P).upward le_sup_left ha)
-        (fun hb => (Topology.WithUpperSet.ofUpperSet P).upward le_sup_right hb)⟩
+    change a ⊔ b ∈ (Topology.WithUpperSet.ofUpperSet P).1 ↔
+      a ∈ (Topology.WithUpperSet.ofUpperSet P).1 ∨ b ∈ (Topology.WithUpperSet.ofUpperSet P).1
+    constructor
+    · intro h
+      by_contra hnot
+      push Not at hnot
+      rcases (Topology.WithUpperSet.ofUpperSet P).2.compl_ideal.toIdeal.directed a hnot.1 b hnot.2 with
+        ⟨c, hc, hac, hbc⟩
+      exact hc ((Topology.WithUpperSet.ofUpperSet P).1.mem_of_le (sup_le hac hbc) h)
+    · intro h
+      exact h.elim
+        (fun ha => (Topology.WithUpperSet.ofUpperSet P).1.mem_of_le le_sup_left ha)
+        (fun hb => (Topology.WithUpperSet.ofUpperSet P).1.mem_of_le le_sup_right hb)
   map_inf' a b := by
     ext P
-    change a ⊓ b ∈ Topology.WithUpperSet.ofUpperSet P ↔
-      a ∈ Topology.WithUpperSet.ofUpperSet P ∧ b ∈ Topology.WithUpperSet.ofUpperSet P
-    exact ⟨fun h => ⟨(Topology.WithUpperSet.ofUpperSet P).upward inf_le_left h,
-        (Topology.WithUpperSet.ofUpperSet P).upward inf_le_right h⟩,
-      fun h => (Topology.WithUpperSet.ofUpperSet P).inf_mem h.1 h.2⟩
+    change a ⊓ b ∈ (Topology.WithUpperSet.ofUpperSet P).1 ↔
+      a ∈ (Topology.WithUpperSet.ofUpperSet P).1 ∧ b ∈ (Topology.WithUpperSet.ofUpperSet P).1
+    exact Order.PFilter.inf_mem_iff
   map_bot' := by
     ext P
-    change ⊥ ∈ Topology.WithUpperSet.ofUpperSet P ↔ False
-    exact ⟨(Topology.WithUpperSet.ofUpperSet P).bot_not_mem, False.elim⟩
+    change ⊥ ∈ (Topology.WithUpperSet.ofUpperSet P).1 ↔ False
+    refine ⟨fun hbot => ?_, False.elim⟩
+    rcases (Topology.WithUpperSet.ofUpperSet P).2.compl_ideal.toIdeal.nonempty with ⟨x, hx⟩
+    exact hx ((Topology.WithUpperSet.ofUpperSet P).1.mem_of_le bot_le hbot)
   map_himp' a b := by
     ext P
     simp only [SetLike.mem_coe, mem_himp_opens_withUpperSet]
-    change (a ⇨ b ∈ Topology.WithUpperSet.ofUpperSet P) ↔
-      ∀ Q : Topology.WithUpperSet (PrimeFilter H), P ≤ Q →
-        a ∈ Topology.WithUpperSet.ofUpperSet Q → b ∈ Topology.WithUpperSet.ofUpperSet Q
+    change (a ⇨ b ∈ (Topology.WithUpperSet.ofUpperSet P).1) ↔
+      ∀ Q : Topology.WithUpperSet {F : Order.PFilter H // Order.PFilter.IsPrime F}, P ≤ Q →
+        a ∈ (Topology.WithUpperSet.ofUpperSet Q).1 → b ∈ (Topology.WithUpperSet.ofUpperSet Q).1
     constructor
     · intro hab Q hPQ haQ
-      have habQ : a ⇨ b ∈ Topology.WithUpperSet.ofUpperSet Q :=
-        (PrimeFilter.le_iff_subset.1 (Topology.WithUpperSet.ofUpperSet_le_iff.2 hPQ)) hab
-      exact (Topology.WithUpperSet.ofUpperSet Q).upward himp_inf_le
-        ((Topology.WithUpperSet.ofUpperSet Q).inf_mem habQ haQ)
+      have habQ : a ⇨ b ∈ (Topology.WithUpperSet.ofUpperSet Q).1 :=
+        (Topology.WithUpperSet.ofUpperSet_le_iff.2 hPQ) hab
+      exact (Topology.WithUpperSet.ofUpperSet Q).1.mem_of_le himp_inf_le
+        ((Topology.WithUpperSet.ofUpperSet Q).1.inf_mem habQ haQ)
     · intro hall
       by_contra hnot
-      let P0 : PrimeFilter H := Topology.WithUpperSet.ofUpperSet P
-      let F : Set H := {w | ∃ p ∈ P0, p ⊓ a ≤ w}
-      have hbF : b ∉ F := by
-        rintro ⟨p, hp, hpa⟩
-        exact hnot (P0.upward (le_himp_iff.2 hpa) hp)
-      have htopF : ⊤ ∈ F := ⟨⊤, P0.top_mem, le_top⟩
-      have hinfF : ∀ {x y}, x ∈ F → y ∈ F → x ⊓ y ∈ F := by
-        rintro x y ⟨p₁, hp₁, h1⟩ ⟨p₂, hp₂, h2⟩
-        refine ⟨p₁ ⊓ p₂, P0.inf_mem hp₁ hp₂, le_inf ?_ ?_⟩
-        · exact le_trans (inf_le_inf_right a inf_le_left) h1
-        · exact le_trans (inf_le_inf_right a inf_le_right) h2
-      have hupF : ∀ {x y}, x ≤ y → x ∈ F → y ∈ F := by
-        rintro x y hxy ⟨p, hp, h1⟩
-        exact ⟨p, hp, le_trans h1 hxy⟩
-      rcases exists_primeFilter_separating F htopF hinfF hupF hbF with ⟨Q, hFQ, hbQ⟩
-      have hPQ : P ≤ Topology.WithUpperSet.toUpperSet Q :=
-        Topology.WithUpperSet.ofUpperSet_le_iff.1
-          (PrimeFilter.le_iff_subset.2 fun p hp => hFQ ⟨p, hp, inf_le_left⟩)
-      have haQ : a ∈ Q := hFQ ⟨⊤, P0.top_mem, inf_le_right⟩
-      exact hbQ (hall (Topology.WithUpperSet.toUpperSet Q) hPQ haQ)
+      let P0 : Order.PFilter H := (Topology.WithUpperSet.ofUpperSet P).1
+      let Fset : Set H := {w | ∃ p ∈ P0, p ⊓ a ≤ w}
+      have hF : Order.IsPFilter Fset := Order.IsPFilter.of_def
+        ⟨⊤, ⊤, Order.PFilter.top_mem, le_top⟩
+        (by
+          rintro x ⟨p₁, hp₁, h1⟩ y ⟨p₂, hp₂, h2⟩
+          refine ⟨(p₁ ⊓ p₂) ⊓ a, ⟨p₁ ⊓ p₂, P0.inf_mem hp₁ hp₂, le_rfl⟩, ?_, ?_⟩
+          · exact le_trans (inf_le_inf_right a inf_le_left) h1
+          · exact le_trans (inf_le_inf_right a inf_le_right) h2)
+        (by
+          rintro x y hxy ⟨p, hp, h1⟩
+          exact ⟨p, hp, le_trans h1 hxy⟩)
+      let F : Order.PFilter H := hF.toPFilter
+      have hdisj : Disjoint (Order.Ideal.principal b : Set H) (F : Set H) := by
+        rw [Set.disjoint_left]
+        rintro x hxb ⟨p, hp, hpa⟩
+        have hpb : p ⊓ a ≤ b := le_trans hpa (Order.Ideal.mem_principal.mp hxb)
+        exact hnot (P0.mem_of_le (le_himp_iff.2 hpb) hp)
+      obtain ⟨Q, hIQ, hFQ⟩ :=
+        TruthMines.Core.Order.PriestleyStoneDuality.exists_primePair_of_disjoint
+          (Order.Ideal.principal b) F hdisj
+      let Q' : {F : Order.PFilter H // Order.PFilter.IsPrime F} := ⟨Q.F, Q.F_isPrime⟩
+      have hPQ : P ≤ Topology.WithUpperSet.toUpperSet Q' :=
+        Topology.WithUpperSet.ofUpperSet_le_iff.1 fun p hp => hFQ ⟨p, hp, inf_le_left⟩
+      have haQ : a ∈ Q'.1 := hFQ ⟨⊤, Order.PFilter.top_mem, inf_le_right⟩
+      have hbI : b ∈ Q.I := hIQ (Order.Ideal.mem_principal.mpr le_rfl)
+      have hbNotF : b ∉ Q'.1 := Set.disjoint_left.mp Q.isCompl_I_F.disjoint hbI
+      exact hbNotF (hall (Topology.WithUpperSet.toUpperSet Q') hPQ haQ)
 
 /-- The Birkhoff–Stone embedding `primeFilterEmbedding H` is injective (hence an order
 embedding of `H` into the open-set Heyting algebra of an Alexandroff topological space). -/
@@ -857,14 +777,12 @@ theorem primeFilterEmbedding_injective (H : Type v) [HeytingAlgebra H] :
   have hle : ∀ x y : H, primeFilterEmbedding H x ≤ primeFilterEmbedding H y → x ≤ y := by
     intro x y hxy
     by_contra hnot
-    let F : Set H := {w | x ≤ w}
-    have htopF : ⊤ ∈ F := le_top
-    have hinfF : ∀ {u w}, u ∈ F → w ∈ F → u ⊓ w ∈ F := fun hu hw => le_inf hu hw
-    have hupF : ∀ {u w}, u ≤ w → u ∈ F → w ∈ F := fun huw hu => le_trans hu huw
-    have hyF : y ∉ F := hnot
-    rcases exists_primeFilter_separating F htopF hinfF hupF hyF with ⟨P, hFP, hyP⟩
-    have hxP : Topology.WithUpperSet.toUpperSet P ∈ primeFilterEmbedding H x := hFP le_rfl
-    exact hyP (hxy hxP)
+    obtain ⟨P, hxP, hyP⟩ :=
+      TruthMines.Core.Order.PriestleyStoneDuality.exists_primePair_of_not_le hnot
+    let P' : {F : Order.PFilter H // Order.PFilter.IsPrime F} := ⟨P.F, P.F_isPrime⟩
+    have hxmem : Topology.WithUpperSet.toUpperSet P' ∈ primeFilterEmbedding H x := hxP
+    have hymem : y ∈ P'.1 := hxy hxmem
+    exact Set.disjoint_left.mp P.isCompl_I_F.disjoint hyP hymem
   exact le_antisymm (hle a b (le_of_eq hab)) (hle b a (le_of_eq hab.symm))
 
 /-- Topological semantics of intuitionistic formulas in the open-set Heyting algebra
@@ -895,14 +813,14 @@ theorem topological_strong_completeness {α : Type u} {Γ : Set (IPCFormula α)}
     IPCDeduces Γ φ := by
   let H := LindenbaumAlg Γ
   let emb := primeFilterEmbedding H
-  let v : α → TopologicalSpace.Opens (Topology.WithUpperSet (PrimeFilter H)) :=
+  let v : α → TopologicalSpace.Opens (Topology.WithUpperSet {F : Order.PFilter H // Order.PFilter.IsPrime F}) :=
     fun a => emb (lindenbaumVal Γ a)
   have hΓ : ∀ ψ ∈ Γ, evalOpens v ψ = ⊤ := by
     intro ψ hψ
     have heq : evalOpens v ψ = emb (evalHeyting (lindenbaumVal Γ) ψ) :=
       (map_evalHeyting emb (lindenbaumVal Γ) ψ).symm
     rw [heq, evalHeyting_lindenbaumVal, (lindenbaumMk_eq_top_iff Γ ψ).2 (.hyp hψ), map_top]
-  have hφ := h (Topology.WithUpperSet (PrimeFilter H)) v hΓ
+  have hφ := h (Topology.WithUpperSet {F : Order.PFilter H // Order.PFilter.IsPrime F}) v hΓ
   have heq : evalOpens v φ = emb (lindenbaumMk Γ φ) := by
     rw [← evalHeyting_lindenbaumVal Γ φ]
     exact (map_evalHeyting emb (lindenbaumVal Γ) φ).symm
