@@ -1,6 +1,6 @@
 # Interior analyticity of analytic semilinear elliptic systems
 
-The principal theorem, `semilinear_laplace_analyticAt` in
+The finite-system entry point, `semilinear_laplace_analyticAt` in
 [`Semilinear.lean`](Semilinear.lean), proves the following classical
 interior regularity result.
 
@@ -18,8 +18,18 @@ representation), not a derivative-growth predicate in place of
 analyticity. `AnalyticOnNhd ℝ F V` with the actual jet image in
 $V$ suffices; the set $V$ need not itself be open.
 
+The same proof applies to any complete real normed-space codomain
+(`autonomous_semilinear_laplace_analyticAt`). The standard augmentation
+$\tilde u(x)=(u(x),x)$, whose added components have zero Laplacian,
+also gives the nonautonomous equation $\Delta u=F(x,u,Du)$ in
+`nonautonomous_semilinear_laplace_analyticAt`
+([Nonautonomous.lean](Nonautonomous.lean)), with analytic F on a
+neighborhood of its actual arguments.
+
 This is the constant-principal, first-order semilinear case of the
-classical analytic regularity theorem for elliptic systems. It does
+classical analytic regularity theorem for elliptic systems; the principal
+linearization is the identity Laplacian in each component, the domain is
+interior, and the solution is smooth. It does
 not claim analyticity for general variable-principal, fully nonlinear,
 or weak-solution/boundary problems.
 
@@ -30,12 +40,12 @@ or weak-solution/boundary problems.
   American Journal of Mathematics 80 (1958), 198–218,
   [doi:10.2307/2372830](https://doi.org/10.2307/2372830).
   See also Morrey, *Multiple Integrals in the Calculus of Variations*,
-  Springer (1966), §6.7, Theorem 6.7.6.
+  Springer (1966), §6.7, Theorem 6.7.6, p. 271 (interior analytic regularity).
 * S. Blatt, [*On the analyticity of solutions to non-linear elliptic
   partial differential equations*](https://arxiv.org/abs/2009.08762v2),
   Theorem 1.1, §2.1 (factorial derivatives), §2.5 (higher chain rule),
   and §§3.1–3.3 (Kato cutoff estimates and Cauchy majorants).
-  We use this proof architecture for the simpler constant-principal
+  Blatt treats a scalar equation; we use the proof architecture for the simpler constant-principal
   finite-system setting, retaining the Hölder norm instead of a
   high-order Sobolev algebra. No variable-principal elliptic estimates
   are needed.
@@ -82,6 +92,10 @@ actual Taylor multilinear series to the solution.
   `iteratedFDeriv_succ_apply_right`, symmetric second derivative,
   `ContDiffBump`, `FormalMultilinearSeries`, and
   `taylor_mean_remainder_bound` are used directly.
+* The existing general factorial-jet analyticity criterion is used from
+  [`Core.Analysis.AnalyticJetBounds`](../../AnalyticJetBounds.lean),
+  moved without changing its proof or old public theorem type from the
+  Euclidean analytic representative chapter.
 * The existing `Core.Analysis.HolderSpaces.BoundedHolder` and
   [Euclidean Schauder inverse](../Schauder/README.md) provide the
   whole-space shifted-Laplacian isomorphism. No replacement operator
@@ -108,6 +122,7 @@ actual Taylor multilinear series to the solution.
 | [CutoffBounds](CutoffBounds.lean) | `LocalizedJets.cutoffSecondBound` |
 | [EllipticStep](EllipticStep.lean) | `LocalizedJets.exists_weighted_elliptic_step` |
 | [AnalyticJetBounds](../../AnalyticJetBounds.lean) | Existing shared `analyticOnNhd_of_local_jet_bound` |
-| [Semilinear](Semilinear.lean) | `semilinear_laplace_analyticAt` |
+| [Semilinear](Semilinear.lean) | `autonomous_semilinear_laplace_analyticAt`, `semilinear_laplace_analyticAt` |
+| [Nonautonomous](Nonautonomous.lean) | `nonautonomous_semilinear_laplace_analyticAt` |
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).

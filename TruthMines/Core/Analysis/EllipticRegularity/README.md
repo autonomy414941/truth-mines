@@ -91,8 +91,8 @@ models, and actual cyclic alternating signed rays.
 ## Interior analytic regularity
 
 The [analyticity chapter](Analyticity/README.md) proves classical interior
-analytic regularity for smooth finite semilinear Euclidean Laplace systems
-with analytic first-order nonlinearities by a cutoff-weighted Schauder
+analytic regularity for smooth semilinear Euclidean Laplace systems
+with analytic first-order nonlinearities, including explicit base-point dependence by a cutoff-weighted Schauder
 recursion and a convergent Taylor majorant.
 
 ## License
