@@ -1,0 +1,11 @@
+R 2 multiplicities [2, 2, 1] dimension 21 remaining 0
+R 6 multiplicities [4, 5, 5] dimension 141 remaining 67
+R 10 multiplicities [2, 2, 1] dimension 21 remaining 0
+mod 101 trivial image 4 fourth bracket 4 pivots [0, 1, 2, 11] negative one 8 pivots [0, 1, 2, 3, 4, 5, 7, 8]
+mod 1009 trivial image 4 fourth bracket 4 pivots [0, 1, 2, 11] negative one 8 pivots [0, 1, 2, 3, 4, 5, 7, 8]
+mod 101 standard image 5 fourth bracket 4 pivots [0, 1, 2, 10] negative one 10 pivots [0, 1, 2, 3, 4, 5, 7, 8, 11, 16]
+mod 1009 standard image 5 fourth bracket 4 pivots [0, 1, 2, 10] negative one 10 pivots [0, 1, 2, 3, 4, 5, 7, 8, 11, 16]
+mod 101 two-row image 3 with second derivatives 5 [0, 1, 2, 4, 5]
+mod 1009 two-row image 3 with second derivatives 5 [0, 1, 2, 4, 5]
+mod 101 monic gcds in order 15 24 33 411 321 [[1], [100, 1], [2, 0, 1], [1], [1]]
+mod 1009 monic gcds in order 15 24 33 411 321 [[1], [1008, 1], [2, 0, 1], [1], [1]]
