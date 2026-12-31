@@ -14,4 +14,3 @@ These modules consolidate the existing general projection and normal rational cu
 The original `det_homMomentVec` interface retains its distinctness assumption for exact compatibility with the adopted lemma. For new applications without that assumption, `homMomentMatrix_eq_rectVandermonde` followed by Mathlib's `Matrix.det_projVandermonde` gives the unconditional native formula. The row-minor comparisons use `ArcMatrix.discriminant` and `ArcMatrix.minor_normalRationalCurve` directly.
 
 The application-specific six-point conic bridges remain in the result package.
-
