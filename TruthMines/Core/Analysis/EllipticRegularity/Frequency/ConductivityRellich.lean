@@ -129,6 +129,7 @@ theorem partialDeriv_radialDeriv {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (i 
       change partialDeriv i (fun y => (EuclideanSpace.proj (𝕜:=ℝ) j) y * partialDeriv j u y) x = _
       rw [partialDeriv_mul (EuclideanSpace.proj (𝕜:=ℝ) j).differentiableAt
         ((partialDeriv_smooth hu j).differentiable (by simp) x),partialDeriv_proj]
+      rfl
     · rw [Finset.sum_add_distrib]
       simp
   · intro j hj
@@ -201,10 +202,11 @@ theorem rellich_div {a u : E n → ℝ} (ha : ContDiff ℝ ∞ a) (hu : ContDiff
       (hd _ ((contDiff_const.mul (radialDeriv_smooth hu)).mul (ha.mul (partialDeriv_smooth hu i)))),
       partialDeriv_mul (hd _ (ha.mul (gradSq_smooth hu))) (EuclideanSpace.proj (𝕜:=ℝ) i).differentiableAt,
       partialDeriv_mul (hd _ ha) (hd _ (gradSq_smooth hu)),
-      partialDeriv_proj,if_pos rfl, partialDeriv_gradSq hu,
+      partialDeriv_proj,ite_eq_left rfl, partialDeriv_gradSq hu,
       partialDeriv_mul (hd _ (contDiff_const.mul (radialDeriv_smooth hu)))
         (hd _ (ha.mul (partialDeriv_smooth hu i))),
       partialDeriv_smul (hd _ (radialDeriv_smooth hu)),partialDeriv_radialDeriv hu]
+    rw [show (EuclideanSpace.proj (𝕜:=ℝ) i) x = x i by rfl]
     ring
   rw [coordDiv_eq_sum_partial ((rellichField_smooth ha hu).differentiable (by simp) x)]
   simp_rw [hpoint]

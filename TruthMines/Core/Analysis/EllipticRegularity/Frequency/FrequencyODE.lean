@@ -32,7 +32,7 @@ def frequency (h b : ℝ → ℝ) (r : ℝ) : ℝ := r * b r / h r
 /-- The exponentially corrected frequency is monotone under the actual
 Green and Rellich differential identities and coefficient-error bounds. -/
 theorem frequency_corrected_monotone
-    {R C : ℝ} (hC : 0 ≤ C) {h b c η ξ : ℝ → ℝ}
+    {R C : ℝ} (_hC : 0 ≤ C) {h b c η ξ : ℝ → ℝ}
     (hh : ∀ r ∈ Ioo (0:ℝ) R, 0 < h r)
     (hb : ∀ r ∈ Ioo (0:ℝ) R, 0 ≤ b r)
     (hh' : ∀ r ∈ Ioo (0:ℝ) R, HasDerivAt h (2*b r + η r) r)
@@ -98,7 +98,7 @@ theorem height_power_lower {R C : ℝ} (hR : 0 < R) (hC : 0 ≤ C)
       ((hasDerivAt_id r).pow (k+1)) (pow_ne_zero _ hr.1.ne')
     convert hd using 1
     · rfl
-    · simp only [id_eq,Pi.mul_apply,Pi.div_apply,Pi.pow_apply,mul_one,one_mul,
+    · simp only [id_eq,Pi.mul_apply,Pi.pow_apply,mul_one,
         Nat.add_sub_cancel]
       push_cast
       rw [pow_succ]
