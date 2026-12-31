@@ -77,7 +77,7 @@ theorem HBound.evalFixed {k:ℕ} {A:E→F [×k]→L[ℝ] G} {C:ℝ}
     HBound (fun x=>A x v) C := by
   have hp : ∏ i,‖v i‖≤1 := by
     calc
-      _ ≤ ∏ _i : Fin k,(1:ℝ) := Finset.prod_le_prod (fun i _=>norm_nonneg _) (fun i _=>hv i)
+      _ ≤ ∏ _i : Fin k,(1:ℝ) := Finset.prod_le_prod₀ (fun i _=>norm_nonneg _) (fun i _=>hv i)
       _ = _ := by simp
   refine ⟨h.1,fun x=>?_,fun x y=>?_⟩
   · exact ((A x).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hp).trans (h.2.1 x))
