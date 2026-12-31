@@ -277,7 +277,9 @@ theorem scalarConductivity_weakSolution_of_classical {a u : E n → ℝ}
     rw [hφ.integral_mul_partialDeriv_eq,hφ.integral_restrict_eq]
     exact hφ'.integral_mul_fderiv (μ:=volume) ((ha.mul (partialDeriv_smooth hu i)).of_le (by simp)) (stdBasis i)
   refine ⟨?_,?_,?_⟩
-  · simp_rw [scalarConductivity_bilinearIntegrand]
+  · rw [show (scalarConductivityOperator a).bilinearIntegrand u (fun i => partialDeriv i u) φ
+        (fun j => partialDeriv j φ) = fun x => ∑ i : Fin n, a x*partialDeriv i u x*partialDeriv i φ x from
+      funext fun x => scalarConductivity_bilinearIntegrand a u φ x]
     exact integrable_finsetSum _ fun i _ => hI i
   · change Integrable (fun x : E n => (0:ℝ)*φ x) (volume.restrict U)
     simp
@@ -285,7 +287,8 @@ theorem scalarConductivity_weakSolution_of_classical {a u : E n → ℝ}
     simp_rw [scalarConductivity_bilinearIntegrand]
     rw [integral_finsetSum _ (fun i _ => hI i)]
     simp_rw [hIBP]
-    rw [Finset.sum_neg_distrib,← integral_finsetSum _ (fun i _ => hJ i),← Finset.sum_mul]
+    rw [Finset.sum_neg_distrib,← integral_finsetSum _ (fun i _ => hJ i)]
+    simp_rw [← Finset.sum_mul]
     have hz : (∫ x in U, conductivityDiv a u x*φ x) = 0 := by
       trans ∫ _ : E n in U, (0:ℝ)
       · apply setIntegral_congr_fun hU.measurableSet
