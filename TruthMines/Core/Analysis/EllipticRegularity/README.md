@@ -78,6 +78,19 @@ It also proves the weighted radial product-sphere Schauder and Fredholm theorem 
 the actual even periodic Hölder spaces, for all nonnegative integer spherical weights,
 positive axis scale and nonnegative shift.
 
+## Strong unique continuation
+
+The [frequency chapter](Frequency/README.md) establishes the Garofalo--Lin
+scalar conductivity frequency method and strong unique continuation for smooth
+positive conductivity on open preconnected Euclidean domains.
+
+## Finite-order harmonic nodal models
+
+The [nodal chapter](Nodal/README.md) proves the nonzero homogeneous harmonic
+leading Taylor polynomial of a smooth scalar conductivity critical germ and
+its uniform spherical remainder, the planar and axially invariant angular
+models, and actual cyclic alternating signed rays.
+
 ## License
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).
