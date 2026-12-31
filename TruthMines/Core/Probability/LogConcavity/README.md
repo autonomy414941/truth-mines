@@ -35,22 +35,22 @@ variance inequality.
 * `LinearMetric.lean`: the exact linear-change-of-variables formula,
   including the determinant in the Boltzmann law, and
   `brascampLieb_uniform_metric`. If an invertible real continuous linear
-  map (A) satisfies
-  [
+  map $A$ satisfies
+  $$
     D^2 V(x)[v,v]\geq \rho\|Av\|^2,\qquad \rho>0,
-  ]
-  then for the actual normalized law (d\mu=Z^{-1}e^{-V}\,dx),
-  [
+  $$
+  then for the actual normalized law $d\mu=Z^{-1}e^{-V}\,dx$,
+  $$
     \operatorname{Var}_\mu(f)\leq
       \frac1\rho\int\|Df(x)\circ A^{-1}\|^2\,d\mu.
-  ]
-  The test (f) is (C^2) with bounded first and second derivatives;
-  the potential is (C^2). No assumed variance estimate, generator
+  $$
+  The test $f$ is $C^2$ with bounded first and second derivatives;
+  the potential is $C^2$. No assumed variance estimate, generator
   solvability, or exponential moment premise enters the conclusion.
 
 The last inequality is the fixed positive-definite stiffness version;
 in orthonormal coordinates its dual quadratic form is
-(\nabla f^T (A^T A)^{-1}\nabla f$. It is useful, for example, for a
+$\nabla f^T (A^T A)^{-1}\nabla f$. It is useful, for example, for a
 nonlinear, linear-subtracted score on the finite-dimensional transverse
 subspace of a massive gauge-field model. It does **not** assert the
 variable-pointwise inverse-Hessian Brascamp–Lieb inequality or a
@@ -65,12 +65,13 @@ positive continuous-input form, not the full arbitrary-measurable form.
   functions, and with an application to the diffusion equation,”
   *Journal of Functional Analysis* **22** (1976), 366–389,
   [doi:10.1016/0022-1236(76)90004-5](https://doi.org/10.1016/0022-1236(76)90004-5),
-  Theorem 3.3 (Prékopa–Leindler) and Theorem 4.1 (variance inequality).
+  (classical Prékopa–Leindler and variance inequalities).
 * S. G. Bobkov and M. Ledoux, “From Brunn–Minkowski to Brascamp–Lieb and
   to logarithmic Sobolev inequalities,” *Geometric and Functional
   Analysis* **10** (2000), 1028–1052,
   [doi:10.1007/PL00001645](https://doi.org/10.1007/PL00001645),
   [author copy](https://www.math.univ-toulouse.fr/~ledoux/BrunnMinkowski.pdf),
+  (1.1) (Prékopa–Leindler), (1.6) (uniform-curvature variance),
   §2, Proposition 2.1 and its interpolation argument (2.1–2.4);
   §3, (3.1), uniform quadratic convexity.
   The constant-curvature specialization here uses symmetric tilts and

@@ -13,7 +13,8 @@ The monotone rearrangement between two strictly positive continuous
 integrable densities is constructed from their cumulative integrals.
 The integral inequality follows by applying weighted arithmetic-geometric
 mean to the derivative of the interpolating transport. See Brascamp and
-Lieb, *J. Funct. Anal.* 22 (1976), 366–389, Theorem 3.3.
+Lieb, *J. Funct. Anal.* 22 (1976), 366–389; Bobkov and Ledoux,
+*Geom. Funct. Anal.* 10 (2000), equation (1.1).
 -/
 
 @[expose] public section
