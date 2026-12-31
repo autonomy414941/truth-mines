@@ -521,7 +521,7 @@ class LeanStaticCheckTest(unittest.TestCase):
         )
         self.assertEqual(cs.check_lean_static_text(results_proof, "TruthMines/Results/Demo/Basic.lean"), [])
 
-    def test_enforces_core_subject_allowlist_and_forward_only_namespace(self) -> None:
+    def test_enforces_core_subject_allowlist_and_namespace_rules(self) -> None:
         rogue = (
             "module\n"
             "namespace TruthMines.Core.Physics.Demo\n"
@@ -632,19 +632,156 @@ class LeanStaticCheckTest(unittest.TestCase):
         self.assertIn("`HaarAverage`", ns_findings[0].message)
         self.assertIn("`TruthMines.Core.MeasureTheory`", ns_findings[0].message)
 
-        # Prefix collision like `TruthMines.Core.AnalysisExtra` must still be rejected.
+        # Prefix collision like `TruthMines.Core.AnalysisExtra` must be rejected unconditionally
+        # (and emit a single finding without duplicates when `require_subject_namespace=True`).
         prefix_collision = (
             "module\n"
             "namespace TruthMines.Core.AnalysisExtra\n"
             "theorem ok : True := trivial\n"
             "end TruthMines.Core.AnalysisExtra\n"
         )
-        collision_findings = cs.check_lean_static_text(
-            prefix_collision,
-            "TruthMines/Core/Analysis/Collision.lean",
-            require_subject_namespace=True,
+        for req_new in (False, True):
+            collision_findings = cs.check_lean_static_text(
+                prefix_collision,
+                "TruthMines/Core/Analysis/Collision.lean",
+                require_subject_namespace=req_new,
+            )
+            self.assertEqual([(f.line, f.severity) for f in collision_findings], [(2, "error")])
+
+        # Any `TruthMines` / `TruthMines.*` namespace outside `TruthMines.Core.<Subject>` is
+        # rejected even on existing/modified files (`require_subject_namespace=False`).
+        bad_tm_cases = [
+            ("TruthMines/Core/Analysis/FlatCore.lean", "namespace TruthMines.Core", "`TruthMines.Core`"),
+            (
+                "TruthMines/Core/Combinatorics/RadoCovering.lean",
+                "namespace TruthMines.Core.RadoCovering",
+                "`TruthMines.Core.RadoCovering`",
+            ),
+            ("TruthMines/Core/Analysis/BareRoot.lean", "namespace TruthMines", "`TruthMines`"),
+            (
+                "TruthMines/Core/Combinatorics/TolerantTverberg.lean",
+                "namespace TruthMines.TolerantTverberg",
+                "`TruthMines.TolerantTverberg`",
+            ),
+            (
+                "TruthMines/Core/Analysis/Demo.lean",
+                "namespace TruthMines.Core.Algebra.Demo",
+                "`TruthMines.Core.Algebra.Demo`",
+            ),
+            (
+                "TruthMines/Core/Analysis/RootLegacy.lean",
+                "namespace _root_.TruthMines.Legacy",
+                "`TruthMines.Legacy`",
+            ),
+        ]
+        for rel_path, ns_decl, expected_token in bad_tm_cases:
+            ns_name = ns_decl.split()[1]
+            src = f"module\n{ns_decl}\ntheorem bad : True := trivial\nend {ns_name}\n"
+            for req_new in (False, True):
+                res = cs.check_lean_static_text(src, rel_path, require_subject_namespace=req_new)
+                self.assertEqual([(f.line, f.severity) for f in res], [(2, "error")], (rel_path, req_new))
+                self.assertIn(expected_token, res[0].message)
+
+        # Stacked invalid `TruthMines` chain is also rejected unconditionally.
+        stacked_bad = (
+            "module\n"
+            "namespace TruthMines\n"
+            "open Real\n"
+            "namespace Core.Algebra\n"
+            "theorem bad : True := trivial\n"
+            "end Core.Algebra\n"
+            "end TruthMines\n"
         )
-        self.assertEqual([(f.line, f.severity) for f in collision_findings], [(2, "error")])
+        for req_new in (False, True):
+            stacked_res = cs.check_lean_static_text(
+                stacked_bad,
+                "TruthMines/Core/Analysis/StackedBad.lean",
+                require_subject_namespace=req_new,
+            )
+            self.assertEqual([(f.line, f.severity) for f in stacked_res], [(2, "error")])
+
+        # `_root_.TruthMines.Core.<Subject>.*` is valid.
+        root_ok = (
+            "module\n"
+            "namespace _root_.TruthMines.Core.Analysis.Ok\n"
+            "theorem ok : True := trivial\n"
+            "end _root_.TruthMines.Core.Analysis.Ok\n"
+        )
+        for req_new in (False, True):
+            self.assertEqual(
+                cs.check_lean_static_text(
+                    root_ok,
+                    "TruthMines/Core/Analysis/RootOk.lean",
+                    require_subject_namespace=req_new,
+                ),
+                [],
+            )
+
+        # Intentional Mathlib dot-notation extension files pass on modify/sweep (`require_subject_namespace=False`)
+        # while still failing strict new-file enforcement (`require_subject_namespace=True`).
+        for mathlib_ns in ("Matrix", "AlgebraicGeometry"):
+            ext_src = (
+                "module\n"
+                f"namespace {mathlib_ns}\n"
+                "theorem helper : True := trivial\n"
+                f"end {mathlib_ns}\n"
+            )
+            self.assertEqual(
+                cs.check_lean_static_text(ext_src, "TruthMines/Core/NumberTheory/Ext.lean"),
+                [],
+            )
+            ext_new = cs.check_lean_static_text(
+                ext_src,
+                "TruthMines/Core/NumberTheory/Ext.lean",
+                require_subject_namespace=True,
+            )
+            self.assertEqual([(f.line, f.severity) for f in ext_new], [(2, "error")])
+
+        # Dual-namespace files (Mathlib dot-notation first, then `TruthMines.Core.<Subject>.*`)
+        # pass on modify/sweep, but regressing the second block is caught at its line.
+        dual_ok = (
+            "module\n"
+            "namespace Matrix\n"
+            "theorem helper : True := trivial\n"
+            "end Matrix\n"
+            "namespace TruthMines.Core.NumberTheory.MatrixApprox\n"
+            "theorem main : True := trivial\n"
+            "end TruthMines.Core.NumberTheory.MatrixApprox\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(dual_ok, "TruthMines/Core/NumberTheory/MatOp.lean"),
+            [],
+        )
+        dual_bad = (
+            "module\n"
+            "namespace Matrix\n"
+            "theorem helper : True := trivial\n"
+            "end Matrix\n"
+            "namespace TruthMines.Core.MatrixApprox\n"
+            "theorem main : True := trivial\n"
+            "end TruthMines.Core.MatrixApprox\n"
+        )
+        dual_bad_findings = cs.check_lean_static_text(dual_bad, "TruthMines/Core/NumberTheory/MatOp.lean")
+        self.assertEqual([(f.line, f.severity) for f in dual_bad_findings], [(5, "error")])
+        self.assertIn("`TruthMines.Core.MatrixApprox`", dual_bad_findings[0].message)
+
+        # A regressed second `TruthMines.*` block after a valid subject block is caught unconditionally.
+        second_block_bad = (
+            "module\n"
+            "namespace TruthMines.Core.Analysis.Good\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Analysis.Good\n"
+            "namespace TruthMines.Core.Algebra.Bad\n"
+            "theorem bad : True := trivial\n"
+            "end TruthMines.Core.Algebra.Bad\n"
+        )
+        for req_new in (False, True):
+            second_res = cs.check_lean_static_text(
+                second_block_bad,
+                "TruthMines/Core/Analysis/SecondBad.lean",
+                require_subject_namespace=req_new,
+            )
+            self.assertEqual([(f.line, f.severity) for f in second_res], [(5, "error")])
 
 
 class GitDiffAndCliTest(unittest.TestCase):
@@ -696,33 +833,85 @@ class GitDiffAndCliTest(unittest.TestCase):
         code_missing, _, _ = run_cli(["--root", str(self.root), "does-not-exist.py"])
         self.assertEqual(code_missing, 2)
 
-    def test_diff_enforces_core_namespace_only_for_newly_added_files(self) -> None:
+    def test_diff_enforces_core_namespace_on_modified_and_added_files(self) -> None:
         core_dir = self.root / "TruthMines" / "Core" / "Analysis"
         core_dir.mkdir(parents=True)
-        legacy = core_dir / "Legacy.lean"
-        legacy.write_text(
+        mathlib_ext = core_dir / "MatrixExt.lean"
+        mathlib_ext.write_text(
             "module\n"
-            "namespace LegacyOld\n"
-            "theorem old_ok : True := trivial\n"
-            "end LegacyOld\n",
+            "namespace Matrix\n"
+            "theorem ext_ok : True := trivial\n"
+            "end Matrix\n",
+            encoding="utf-8",
+        )
+        existing = core_dir / "Existing.lean"
+        existing.write_text(
+            "module\n"
+            "namespace TruthMines.Core.Analysis.Existing\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Analysis.Existing\n",
             encoding="utf-8",
         )
         subprocess.run(["git", "add", "."], cwd=self.root, check=True)
-        subprocess.run(["git", "commit", "-m", "Add legacy Core file"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "Add Core files"], cwd=self.root, check=True, capture_output=True)
 
-        # Modifying an existing legacy Core file with a mismatched namespace passes.
-        legacy.write_text(
+        # Explicit full-Core sweep passes when only valid subject and Mathlib extension files exist.
+        code_sweep_ok, out_sweep_ok, err_sweep_ok = run_cli(["--root", str(self.root), "TruthMines/Core", "--json"])
+        self.assertEqual(code_sweep_ok, 0, err_sweep_ok or out_sweep_ok)
+
+        # Modifying an existing intentional Mathlib dot-notation extension file passes.
+        mathlib_ext.write_text(
             "module\n"
-            "namespace LegacyOld\n"
-            "theorem old_ok : True := trivial\n"
-            "theorem old_ok2 : True := trivial\n"
-            "end LegacyOld\n",
+            "namespace Matrix\n"
+            "theorem ext_ok : True := trivial\n"
+            "theorem ext_ok2 : True := trivial\n"
+            "end Matrix\n",
             encoding="utf-8",
         )
         code_mod, out_mod, err_mod = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code_mod, 0, err_mod or out_mod)
 
-        # Adding a new Core file with a mismatched namespace fails (both untracked and staged/committed).
+        # Modifying an existing Core file to regress into flat Core, pre-Core, or wrong-subject
+        # `TruthMines.*` namespaces fails both `--diff` and explicit directory sweeps.
+        for bad_ns in (
+            "TruthMines.Core.FlatOld",
+            "TruthMines.LegacyOld",
+            "TruthMines.Core.Algebra.Wrong",
+        ):
+            existing.write_text(
+                "module\n"
+                f"namespace {bad_ns}\n"
+                "theorem ok : True := trivial\n"
+                f"end {bad_ns}\n",
+                encoding="utf-8",
+            )
+            code_bad_mod, out_bad_mod, err_bad_mod = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+            self.assertEqual(code_bad_mod, 1, err_bad_mod)
+            payload_bad_mod = json.loads(out_bad_mod)
+            self.assertEqual(
+                [(f["check"], f["path"], f["line"]) for f in payload_bad_mod["findings"]],
+                [("lean_static", "TruthMines/Core/Analysis/Existing.lean", 2)],
+            )
+            code_bad_sweep, out_bad_sweep, err_bad_sweep = run_cli(
+                ["--root", str(self.root), "TruthMines/Core", "--json"]
+            )
+            self.assertEqual(code_bad_sweep, 1, err_bad_sweep)
+            payload_bad_sweep = json.loads(out_bad_sweep)
+            self.assertEqual(
+                [(f["check"], f["path"], f["line"]) for f in payload_bad_sweep["findings"]],
+                [("lean_static", "TruthMines/Core/Analysis/Existing.lean", 2)],
+            )
+
+        # Restore `Existing.lean` to valid subject namespace before testing newly added files.
+        existing.write_text(
+            "module\n"
+            "namespace TruthMines.Core.Analysis.Existing\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Analysis.Existing\n",
+            encoding="utf-8",
+        )
+
+        # Adding a new Core file with a bare non-TruthMines namespace still fails (untracked and committed).
         added_bad = core_dir / "AddedBad.lean"
         added_bad.write_text(
             "module\n"

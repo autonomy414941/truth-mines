@@ -609,26 +609,44 @@ def _has_lean_module_header(stripped: str) -> bool:
     return False
 
 
-def _first_lean_namespace_prefix(stripped: str) -> tuple[int, str] | None:
-    """Return `(lineno, namespace_prefix)` for the first top-level `namespace` chain, or `None`."""
-    first_line: int | None = None
-    parts: list[str] = []
+def _matches_namespace_prefix(ns: str, prefix: str) -> bool:
+    return ns == prefix or ns.startswith(f"{prefix}.")
+
+
+def _lean_namespace_chains(stripped: str) -> list[tuple[int, str]]:
+    """Return `(lineno, namespace_prefix)` for each top-level or standalone `namespace` chain."""
+    chains: list[tuple[int, str]] = []
+    cur_line: int | None = None
+    cur_parts: list[str] = []
+
+    def _flush() -> None:
+        nonlocal cur_line, cur_parts
+        if cur_line is not None and cur_parts:
+            chains.append((cur_line, ".".join(cur_parts)))
+        cur_line = None
+        cur_parts = []
+
     for lineno, line in enumerate(stripped.splitlines(), start=1):
         if not line.strip():
             continue
         match = _LEAN_NAMESPACE_LINE_RE.match(line)
         if match is not None:
-            if first_line is None:
-                first_line = lineno
-            parts.append(match.group(1))
+            name = match.group(1)
+            if name.startswith("_root_."):
+                _flush()
+                cur_line = lineno
+                cur_parts = [name.removeprefix("_root_.")]
+            else:
+                if cur_line is None:
+                    cur_line = lineno
+                cur_parts.append(name)
             continue
-        if parts:
+        if cur_parts:
             if _LEAN_NS_STACK_ALLOW_RE.match(line):
                 continue
-            break
-    if first_line is None:
-        return None
-    return first_line, ".".join(parts)
+            _flush()
+    _flush()
+    return chains
 
 
 def check_lean_static_text(
@@ -773,12 +791,25 @@ def check_lean_static_text(
                         ),
                     )
                 )
-            elif require_subject_namespace:
-                ns_info = _first_lean_namespace_prefix(stripped)
+            else:
                 expected_prefix = f"TruthMines.Core.{subject}"
-                if ns_info is not None:
-                    ns_line, ns_prefix = ns_info
-                    if ns_prefix != expected_prefix and not ns_prefix.startswith(f"{expected_prefix}."):
+                for idx, (ns_line, ns_prefix) in enumerate(_lean_namespace_chains(stripped)):
+                    if _matches_namespace_prefix(ns_prefix, expected_prefix):
+                        continue
+                    if _matches_namespace_prefix(ns_prefix, "TruthMines"):
+                        findings.append(
+                            Finding(
+                                check="lean_static",
+                                severity="error",
+                                path=rel_path,
+                                line=ns_line,
+                                message=(
+                                    f"`TruthMines/Core/{subject}/` module declares namespace `{ns_prefix}`, "
+                                    f"expected `{expected_prefix}` or `{expected_prefix}.*`."
+                                ),
+                            )
+                        )
+                    elif require_subject_namespace and idx == 0:
                         findings.append(
                             Finding(
                                 check="lean_static",
