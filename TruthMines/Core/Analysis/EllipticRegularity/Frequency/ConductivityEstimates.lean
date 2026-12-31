@@ -125,7 +125,7 @@ theorem conductivity_frequency_monotone (hn : 2 ≤ n) {a u : E n → ℝ}
     rw [hGreen r hr] at hE
     exact nonneg_of_mul_nonneg_right hE (pow_pos hr.1 _)
   have heta r (hr : r ∈ Ioo (0:ℝ) R) : heightError a u r ≤ C*conductivityHeight a u r := by
-    unfold heightError conductivityHeight sphere_integrableegral
+    unfold heightError conductivityHeight sphereIntegral
     rw [← integral_const_mul]
     apply integral_mono (sphere_integrable ((normalDerivative_continuous ha r).mul ((radial_continuous hu.continuous r).pow 2)))
       (sphere_integrable (continuous_const.mul ((radial_continuous ha.continuous r).mul ((radial_continuous hu.continuous r).pow 2))))
