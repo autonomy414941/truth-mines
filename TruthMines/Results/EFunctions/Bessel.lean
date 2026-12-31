@@ -17,7 +17,7 @@ namespace TruthMines.EFunctions.Bessel
 
 open Finset PowerSeries
 open scoped Nat
-open ExponentialSubspace (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
 
 def series : Series :=
   mk fun n => if Even n then 1 / (((n/2)! : ℚ)^2) else 0

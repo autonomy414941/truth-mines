@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.EFunctions.Transport
-import TruthMines.Results.ExponentialSubspace.Growth
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-!
 # Products in the dual fundamental matrix
@@ -67,8 +67,15 @@ lemma rank_pos (D : ℕ) : 0 < finrank Poly (H.space D) := by
   exact ⟨⟨⟨1,ho⟩,0,fun h => one_ne_zero (congrArg Subtype.val h : (1 : Series) = 0)⟩⟩
 
 theorem step {u v : ℕ} (h : u < v) :
-    ∃ D : ℕ, u * finrank Poly (H.space (D+1)) < v * finrank Poly (H.space D) :=
-  ExponentialSubspace.small_step _ _ _ _ h (H.rank_pos _) H.rank_bound
+    ∃ D : ℕ, u * finrank Poly (H.space (D+1)) < v * finrank Poly (H.space D) := by
+  let a := fun n => finrank Poly (H.space n)
+  have huv : (u : ℝ) < v := by exact_mod_cast h
+  obtain ⟨D,hD⟩ := TruthMines.Core.Analysis.exists_slow_step
+    (g := fun n => (a n : ℝ)) (fun n => by exact_mod_cast H.rank_pos n)
+    (d := Fintype.card (α × α)) (fun n => by exact_mod_cast H.rank_bound n)
+    (C := (v : ℝ)) (δ := (v : ℝ) - u) (by positivity) (sub_pos.mpr huv) 1
+  have he : (u : ℝ) * a (D+1) < (v : ℝ) * a D := by nlinarith only [hD]
+  exact ⟨D, by exact_mod_cast he⟩
 
 lemma mul_mem {D : ℕ} {x : Series} (hx : x ∈ H.space D) (i j : α) :
     H.mat i j * x ∈ H.space (D+1) := by

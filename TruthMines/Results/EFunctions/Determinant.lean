@@ -16,7 +16,7 @@ noncomputable section
 namespace TruthMines.EFunctions
 
 open Matrix Finset Filter
-open ExponentialSubspace (integers integer_small)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers integer_small)
 open scoped Nat
 
 variable {s : ℕ} {M : Matrix (Fin s) (Fin s) ℚ} {T H : ℝ}
