@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Definitions
+public import TruthMines.Core.AlgebraicGeometry.Hodge.GradedPoincareDuality.Definitions
 
 /-!
 # Elementary Proof of Cattani's Mixed Hodge–Riemann Theorem on Convex Sets
@@ -51,7 +51,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.ConvexMixedHodgeRiemann
 
-open TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
+open TruthMines.Core.AlgebraicGeometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
 

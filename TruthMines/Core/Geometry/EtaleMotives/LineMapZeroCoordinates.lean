@@ -10,7 +10,7 @@ section differs from the actual map coefficient only by a unit. This
 removes all dependence on an identification A⊗A⁻¹≅O in zero schemes. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TensorProduct
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.SchemeLineInverse
 universe u
 variable {X : Scheme.{u}} {A B : X.Modules} (D : SchemeLineInverse A) (b : A ⟶ B)
@@ -29,11 +29,11 @@ theorem mapSection_restrict (U : X.Opens) :
 set_option maxHeartbeats 550000 in
 private theorem tensor_pure {A' B' L : X.Modules} (φ : A' ⟶ B') (V : X.Opens)
     (m : Γ(A',V)) (n : Γ(L,V)) :
-    let unit (P Q : X.Modules) := ((TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.moduleSheafifyAdj X.sheaf).unit.app (sectionTensor X.sheaf P Q)).app (op V)
+    let unit (P Q : X.Modules) := ((TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.moduleSheafifyAdj X.sheaf).unit.app (sectionTensor X.sheaf P Q)).app (op V)
     (sheafTensorMap X.sheaf φ (𝟙 L)).val.app (op V) (unit A' L (m ⊗ₜ[Γ(X,V)] n)) =
       unit B' L ((φ.app V m) ⊗ₜ[Γ(X,V)] n) := by
   let γ := sectionTensorMap X.sheaf φ (𝟙 L)
-  let η := (TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.moduleSheafifyAdj X.sheaf).unit
+  let η := (TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite.moduleSheafifyAdj X.sheaf).unit
   have H := congrArg (fun h ↦ (PresheafOfModules.Hom.app h (op V)) (m ⊗ₜ[Γ(X,V)] n)) (η.naturality γ)
   have he : γ.app (op V) (m ⊗ₜ[Γ(X,V)] n) = (φ.app V m) ⊗ₜ[Γ(X,V)] n :=
     ModuleCat.MonoidalCategory.tensorHom_tmul (R := Γ(X,V)) (φ.val.app (op V)) (𝟙 (L.val.obj (op V))) m n

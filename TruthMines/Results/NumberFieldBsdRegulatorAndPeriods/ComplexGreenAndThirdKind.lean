@@ -659,12 +659,12 @@ theorem exists_complex_kleinSigmaLog_height_bound
   let F : ℂ → ℝ := fun z ↦ |(1 / 2 : ℝ) * Real.log (G z)|
   have hF_cont : Continuous F :=
     continuous_abs.comp (continuous_const.mul (hG_cont.log fun z ↦ (hG_pos z).ne'))
-  have hF_per : ∀ z w, w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice
+  have hF_per : ∀ z w, w ∈ TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice
       (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) → F (z + w) = F z := by
     intro z w hw
     dsimp [F]
     rw [hG_per z w hw]
-  have hc := TruthMines.Core.Geometry.Hodge.isCompact_range_of_periodic_pairPeriodLattice
+  have hc := TruthMines.Core.AlgebraicGeometry.Hodge.isCompact_range_of_periodic_pairPeriodLattice
     (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ F hF_cont hF_per
   obtain ⟨B₀, hB₀⟩ := hc.bddAbove
   refine ⟨max B₀ 0, le_max_right _ _, fun z hz_not_lat ↦ ?_⟩

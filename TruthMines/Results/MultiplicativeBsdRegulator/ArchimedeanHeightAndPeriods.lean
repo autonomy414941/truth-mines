@@ -7,7 +7,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne
+public import TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.GenusOne
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecewise
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Cover
 public import TruthMines.Core.NumberTheory.Transcendence.Deep.Lisse.EtGalois
@@ -100,37 +100,37 @@ theorem shortIntegralA_ne_zero_and_B_ne_zero_of_mult (A B : ℤ)
 
 /-- Period lattice `Λ = ℤ ω₁ + ℤ ω₂ ⊂ ℂ`. -/
 def periodLattice (ω₁ : ℝ) (ω₂ : ℂ) : Set ℂ :=
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂ : Set ℂ)
+  (TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂ : Set ℂ)
 
 theorem zero_mem_periodLattice (ω₁ : ℝ) (ω₂ : ℂ) :
     (0 : ℂ) ∈ periodLattice ω₁ ω₂ :=
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).zero_mem
+  (TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).zero_mem
 
 theorem neg_mem_periodLattice {ω₁ : ℝ} {ω₂ z : ℂ} (hz : z ∈ periodLattice ω₁ ω₂) :
     -z ∈ periodLattice ω₁ ω₂ :=
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).neg_mem hz
+  (TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).neg_mem hz
 
 theorem add_mem_periodLattice {ω₁ : ℝ} {ω₂ z₁ z₂ : ℂ}
     (h₁ : z₁ ∈ periodLattice ω₁ ω₂) (h₂ : z₂ ∈ periodLattice ω₁ ω₂) :
     z₁ + z₂ ∈ periodLattice ω₁ ω₂ :=
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).add_mem h₁ h₂
+  (TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).add_mem h₁ h₂
 
 theorem sub_mem_periodLattice {ω₁ : ℝ} {ω₂ z₁ z₂ : ℂ}
     (h₁ : z₁ ∈ periodLattice ω₁ ω₂) (h₂ : z₂ ∈ periodLattice ω₁ ω₂) :
     z₁ - z₂ ∈ periodLattice ω₁ ω₂ :=
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).sub_mem h₁ h₂
+  (TruthMines.Core.AlgebraicGeometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂).sub_mem h₁ h₂
 
 /-- Fundamental characterization: for `ω₁ > 0`, `ω₂ = ω₁ * τ`, and `q = exp(2 π i τ)`,
 `z ∈ periodLattice ω₁ ω₂ ↔ ∃ m : ℤ, q ^ m * uParam ω₁ z = 1`. -/
 theorem mem_periodLattice_iff_pow_mul_uParam {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
     z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) ↔
       ∃ m : ℤ, (cexp (2 * Real.pi * I * (τ : ℂ))) ^ m * uParam ω₁ z = 1 := by
-  exact TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
+  exact TruthMines.Core.AlgebraicGeometry.Hodge.mem_pairPeriodLattice_iff_exp
     (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z
 
 theorem isClosed_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) :
     IsClosed (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) := by
-  exact TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice
+  exact TruthMines.Core.AlgebraicGeometry.Hodge.isClosed_pairPeriodLattice
     (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ
 
 /-- **Real Uniformization of Every Non-Zero Rational Double `S = 2 • R`**:
@@ -1501,7 +1501,7 @@ theorem isClosed_ellBadSet {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPla
 theorem countable_ellBadSet (ω₁ : ℝ) (τ : UpperHalfPlane) (z_S : ℂ) :
     (ellBadSet ω₁ τ z_S).Countable := by
   let Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hΛ : Λ.Countable := TruthMines.Core.Geometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
+  have hΛ : Λ.Countable := TruthMines.Core.AlgebraicGeometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
   have hsub2 : ((fun w : ℂ ↦ 2 * w) ⁻¹' Λ) ⊆ (fun v : ℂ ↦ v / 2) '' Λ :=
     fun w hw ↦ ⟨2 * w, hw, by ring⟩
   have hsub3 : ((fun w : ℂ ↦ w - z_S) ⁻¹' Λ) ⊆ (fun v : ℂ ↦ v + z_S) '' Λ :=

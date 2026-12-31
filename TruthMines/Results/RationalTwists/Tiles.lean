@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.RationalTwists.Area
 public import TruthMines.Results.RationalTwists.Tests
-public import TruthMines.Results.RationalTwists.Intervals
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormIntervals
 
 /-!
 # Disjoint cells with a fixed residue class
@@ -13,7 +13,7 @@ signs. Each cell has limiting density d²/m² in each residue class.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
@@ -41,7 +41,7 @@ private lemma mem_side (hm : 0 < m) (hd : 0 < d) (hx : 0 < X) (i a b : ℤ) :
 
 lemma mem_tile (hm : 0 < m) (hd : 0 < d) (hx : 0 < X) (i : Point × Point) (p : Point) :
     p ∈ tile m d X i ↔ location d (scaled X p) = i.1 ∧ congr m p i.2 := by
-  simp only [tile,mem_product,mem_side hm hd hx,congr,location,
+  simp only [tile,mem_product,mem_side hm hd hx,BinaryForms.congr,location,
     Prod.ext_iff,scaled,Prod.smul_fst,Prod.smul_snd,realPt,smul_eq_mul]
   tauto
 

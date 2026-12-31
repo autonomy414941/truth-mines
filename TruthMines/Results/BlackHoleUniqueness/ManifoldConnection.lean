@@ -32,6 +32,20 @@ local notation "I₄" => 𝓘(ℝ,Vec4)
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
 
 
+/-- The shared open-metric chart evaluation in the application's coordinate vocabulary. -/
+theorem metricOfComponents_chart4 (U : TopologicalSpace.Opens Vec4) (h : Sym2Field4)
+    (hs : ∀ i j : Fin 4, ContDiffOn ℝ ∞ (fun z => h z i j) U)
+    (hSym : ∀ z ∈ U, (h z).IsSymm) (hDet : ∀ z ∈ U, (h z).det ≠ 0)
+    (x : U) {z : Vec4} (hz : z ∈ U) :
+    metricInChart4 (OpenMetricRealization.metricOfComponents U h hs hSym hDet)
+      (chartAt Vec4 x) z = h z := by
+  ext i j
+  change AtlasChart.metricInChart
+    (OpenMetricRealization.metricOfComponents (n := 4) U h hs hSym hDet) (chartAt Vec4 x) z
+    (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) = h z i j
+  exact congrFun (congrFun
+    (OpenMetricRealization.metricOfComponents_chart (n := 4) U h hs hSym hDet x hz) i) j
+
 /-- True component of a geometric connection applied to two coordinate fields. -/
 def connectionComponent4 (cov : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
     (c : OpenPartialHomeomorph M Vec4) (x : M) (k i j : Fin 4) : ℝ :=

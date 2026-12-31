@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 public import TruthMines.Results.StrongCosmicCensorship.CauchyHorizonScreenCurrent
 public import TruthMines.Results.StrongCosmicCensorship.OneSidedCauchyHorizonVacuumKernel
 
@@ -61,7 +61,7 @@ open TruthMines.BlackHoleUniqueness
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldCurvature
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
@@ -1358,7 +1358,7 @@ def redshiftSzekeresVacuumCollar4 :
       field_simp [hV_pos.ne', he0_ne]
       rw [← Real.exp_add]; congr 1; ring
     dsimp [metricInChart4]
-    change matrixPair4 (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
+    change matrixPair (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
         (show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 i) x)
         (show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 j) x) =
       oneSidedDoubleNullMetricMat4 (omegaChRedshift z) (gammaChRedshift z) (fun _ => 0) i j
@@ -1441,17 +1441,17 @@ def redshiftSzekeresVacuumCollar4 :
     simp [basisVec4_apply]
   hE_orthonormal x _ := by
     obtain ⟨_, _, hf2, hf3⟩ := atlasField_redshiftCollarChart4_eq x
-    change matrixPair4 (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
+    change matrixPair (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
         (Real.exp (-redshiftSzekeresVacuumExpData4.f₁4 (x : Vec4)) •
           show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 2) x)
         (Real.exp (-redshiftSzekeresVacuumExpData4.f₁4 (x : Vec4)) •
           show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 2) x) = 1 ∧
-      matrixPair4 (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
+      matrixPair (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
         (Real.exp (-redshiftSzekeresVacuumExpData4.f₂4 (x : Vec4)) •
           show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 3) x)
         (Real.exp (-redshiftSzekeresVacuumExpData4.f₂4 (x : Vec4)) •
           show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 3) x) = 1 ∧
-      matrixPair4 (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
+      matrixPair (redshiftSzekeresVacuumExpData4.toDiag.field (x : Vec4))
         (Real.exp (-redshiftSzekeresVacuumExpData4.f₁4 (x : Vec4)) •
           show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 2) x)
         (Real.exp (-redshiftSzekeresVacuumExpData4.f₂4 (x : Vec4)) •
@@ -1745,7 +1745,7 @@ lemma omegaSpin4_redshiftCollar_zero
       redshiftSzekeresVacuumMetric4.form p w (H.E₂ p) = e₂_form p w := by
     intro w
     obtain ⟨_, _, _, hf3⟩ := atlasField_redshiftCollarChart4_eq p
-    change matrixPair4 (E.toDiag.field (p : Vec4)) (show Vec4 from w)
+    change matrixPair (E.toDiag.field (p : Vec4)) (show Vec4 from w)
       (Real.exp (-E.f₂4 (p : Vec4)) •
         show Vec4 from AtlasChart.field redshiftCollarChart4 (basisVec4 3) p) = _
     rw [hf3]

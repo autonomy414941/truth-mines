@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IntegralTwists.Statement
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 public import TruthMines.Results.ThreeOrbits.Statement
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -24,7 +24,7 @@ noncomputable section
 
 namespace IntegralOrbits
 
-open IntegralTwists (box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box)
 open ThreeOrbits (substitution)
 
 def chain (n : ℕ) : ℤ[X] := ∏ j ∈ range n, (X - C (2^j : ℤ))

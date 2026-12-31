@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.RationalTwists.Counting
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Limits after division by area
@@ -12,7 +13,7 @@ constants across stages is needed.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section

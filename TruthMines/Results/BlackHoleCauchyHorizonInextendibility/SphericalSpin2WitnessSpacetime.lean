@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalCollarChart
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalSpin2WitnessBase
@@ -28,7 +28,7 @@ open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
 
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 local notation "I₂" => 𝓘(ℝ, Vec2)
@@ -524,7 +524,7 @@ lemma formHalfWit_eq_sum_proj (w : Vec4) (v_eff : ℝ) :
 def gWit : LorentzianMetric I₄ MWit where
   form x := formHalfWit (x : Vec4) (rSpatial4 x - 2)
   smooth_form := by
-    apply open_smooth_bilinear shellOpenM
+    apply open_contMDiff_bilinear shellOpenM
     have heq : (fun x : MWit => formHalfWit (x : Vec4) (rSpatial4 x - 2)) =
         fun x : MWit => ∑ μ : Fin 4, ∑ ν : Fin 4,
           formHalfWit (x : Vec4) (rSpatial4 x - 2) (basisVec4 μ) (basisVec4 ν) •
@@ -1101,20 +1101,7 @@ def gExtWit : ContinuousLorentzianMetric4 MExtWit where
       exact hentry.smul contMDiff_const
     have hA : Continuous (fun x : MExtWit => formHalfWit (x : Vec4) (-|rSpatial4 (x : Vec4) - 2|)) :=
       contMDiff_zero_iff.mp hA0
-    rw [continuous_iff_continuousAt]
-    intro x₀
-    rw [FiberBundle.continuousAt_section (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x₀]
-    convert hA.continuousAt using 1
-    funext y
-    apply ContinuousLinearMap.ext
-    intro u
-    apply ContinuousLinearMap.ext
-    intro v
-    simp [ContinuousLinearMap.inCoordinates, hom_trivializationAt_apply,
-      open_triv_inv, Trivialization.linearMapAt_apply]
-    split_ifs with hc
-    · rfl
-    · exact False.elim (hc ⟨mem_chart_source Vec4 y, Set.mem_univ _⟩)
+    exact open_continuous_bilinear shellOpenExt hA
   symmetric x := formHalfWit_symm (x : Vec4) (-|rSpatial4 x - 2|)
   nondegenerate x :=
     formHalfWit_nondegenerate (rSpatial4_pos_of_mem_ext x.2)

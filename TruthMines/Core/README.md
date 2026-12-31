@@ -28,6 +28,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### AlgebraicGeometry
 
+* [Hodge/](AlgebraicGeometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](AlgebraicGeometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](AlgebraicGeometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](AlgebraicGeometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](AlgebraicGeometry/Hodge/HKR/DerivedAtiyahExponential.lean)
 * [Blowup/](AlgebraicGeometry/Blowup/README.md) — blowups of closed subschemes, functoriality, strict transforms, exceptional divisors, and normal cones
 * [DeRham/](AlgebraicGeometry/DeRham/README.md) — relative algebraic de Rham cohomology and Katz–Oda Gauss–Manin connections
 * **Quasi-coherent modules, descent & vector bundles**: [AffineOpenRestriction](AlgebraicGeometry/AffineOpenRestriction.lean), [AffineQuasicoherentComparison](AlgebraicGeometry/AffineQuasicoherentComparison.lean), [AffineQuasicoherentDescent](AlgebraicGeometry/AffineQuasicoherentDescent.lean) (faithfully flat descent on affine schemes), [SchemeModuleKernelSections](AlgebraicGeometry/SchemeModuleKernelSections.lean), [VectorBundle/](AlgebraicGeometry/VectorBundle) (symmetric algebras on affine frame charts)
@@ -37,6 +38,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * [ClosedOneForm/](AlgebraicTopology/ClosedOneForm/README.md) — Poincaré lemma for closed `1`-forms on star-shaped open sets in real normed spaces, subdivision line integration along continuous paths, homotopy invariance, fundamental-group period homomorphism (factoring through abelianization), and global exactness on simply connected smooth manifolds
 * [CoveringClassification/](AlgebraicTopology/CoveringClassification/README.md) — covering-space Galois classification, deck transformation group isomorphism `deck p ≃* (N(H) ⧸ H)ᵐᵒᵖ`, semilocally simply connected spaces, and universe-polymorphic subgroup/universal covers (Hatcher §1.3)
+* [Hurewicz/](AlgebraicTopology/Hurewicz/README.md) — Hurewicz's First Theorem for singular homology (`H₁(X; ℤ) ≅ π₁(X, x₀)^ab` for path-connected spaces) via explicit path 1-chains, universal abelianization factorization, and path-homotopy invariance and naturality (Hatcher Thm. 2A.1)
 * [SeifertVanKampen/](AlgebraicTopology/SeifertVanKampen/README.md) — universe-polymorphic Seifert–van Kampen universal pushout theorem, quotient-by-normal-closure and `Monoid.Coprod` free-product corollaries, and simple connectedness of spheres `S^n` (`n ≥ 2`) and punctured Euclidean spaces (Hatcher §1.1–1.2)
 
 ### Analysis
@@ -74,7 +76,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Hypercubes**: [Hypercube/](Combinatorics/Hypercube/) (native graphs and oriented subcubes, graph masks and automorphisms, exact incidence and Gram averaging).
 * **Five-cycle kernels**: [Pentagon](Combinatorics/Pentagon.lean) (native five-cycle coordinates), [PentagonKernel](Combinatorics/PentagonKernel.lean) (positive and signed matrix bounds).
 * **Extremal, hypergraphs & complexes**: [AhlswedeKatona](Combinatorics/AhlswedeKatona.lean), [ChvatalHanson](Combinatorics/ChvatalHanson.lean), [OrderStatisticTuran](Combinatorics/OrderStatisticTuran.lean), [SimplicialComplex](Combinatorics/SimplicialComplex.lean) / [SimplicialComplex/](Combinatorics/SimplicialComplex) (Frohmader constructibility and block expansion), [StanleyDecomposition](Combinatorics/StanleyDecomposition.lean)
-* **Set families & counting**: [CancellativeFamily](Combinatorics/CancellativeFamily.lean) (one-sided cancellation and coordinate slices), [ExtremalSetFamily](Combinatorics/ExtremalSetFamily.lean) (extremal sections, coordinate extensions and directional VC-dimension decrement), [FiniteRelationCounting](Combinatorics/FiniteRelationCounting.lean), [GaussianBinomial](Combinatorics/GaussianBinomial.lean), [ThresholdSums](Combinatorics/ThresholdSums.lean), [UniformIntegerCoupling/](Combinatorics/UniformIntegerCoupling/README.md) (bounded-simplex factorial-pairing coupling)
+* **Set families & counting**: [CancellativeFamily](Combinatorics/CancellativeFamily.lean) (one-sided cancellation and coordinate slices), [ExtremalSetFamily](Combinatorics/ExtremalSetFamily.lean) (extremal sections, coordinate extensions and directional VC-dimension decrement), [FiniteRelationCounting](Combinatorics/FiniteRelationCounting.lean), [PowerScaleCounting](Combinatorics/PowerScaleCounting.lean) (power-scale bracketing and factorial-normalized counting), [GaussianBinomial](Combinatorics/GaussianBinomial.lean), [ThresholdSums](Combinatorics/ThresholdSums.lean), [UniformIntegerCoupling/](Combinatorics/UniformIntegerCoupling/README.md) (bounded-simplex factorial-pairing coupling)
 * **Concentration, shattering & binomials**: [LovaszLocalLemma](Combinatorics/LovaszLocalLemma.lean), [Talagrand](Combinatorics/Talagrand.lean), [AntipodalShattering](Combinatorics/AntipodalShattering.lean) (Cover VC bound), [BinomialMode](Combinatorics/BinomialMode.lean), [CentralBinomialBound](Combinatorics/CentralBinomialBound.lean)
 * **Words, Ramsey & packing**: [Words/](Combinatorics/Words) (Rauzy markings, subword complexity), [VanDerWaerden/](Combinatorics/VanDerWaerden) (cyclic bit-windows, Hales–Jewett), [DifferencePacking](Combinatorics/DifferencePacking.lean) (DTS / OOC bitmask verifier), [FiniteRelationPacking](Combinatorics/FiniteRelationPacking.lean) (cross-packing bound and representative covers)
 
@@ -89,8 +91,13 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [SwitchingLemma/](Complexity/SwitchingLemma/README.md) — Håstad's switching lemma and $\mathrm{PARITY} \notin \mathrm{AC}^0$
 * [Threshold/](Complexity/Threshold/README.md) — threshold circuits, $\mathrm{TC}^0$, and $\mathrm{NC}^1$
 
+### Computability
+
+* [FriedbergMuchnik/](Computability/FriedbergMuchnik/README.md) — Kleene oracle computability (`OracleCode`), Turing reducibility and the Turing jump (`TuringJump`, strict jump separation), and the Friedberg–Muchnik theorem establishing Turing-incomparable c.e. sets via finite-injury priority (Soare Ch. III & VII)
+
 ### Distributed
 
+* [FLPImpossibility/](Distributed/FLPImpossibility/README.md) — Fischer–Lynch–Paterson (1985) impossibility of deterministic asynchronous binary consensus with one crash fault via bivalence, and the Pease–Shostak–Lamport / Fischer–Lynch–Merritt synchronous unauthenticated Byzantine agreement resilience lower bound ($n \ge 3f + 1$)
 * **Consensus & wait-free protocols**: [LinearizableObjects](Distributed/LinearizableObjects.lean) (`DLSA`), [SharedMemory](Distributed/SharedMemory.lean), [WaitFreeSystems](Distributed/WaitFreeSystems.lean) (Kőnig depth bounds, split configs)
 
 ### Dynamics
@@ -98,6 +105,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [CircleRotation/](Dynamics/CircleRotation/README.md) — Poincaré theory of orientation-preserving circle homeomorphisms on `AddCircle 1`: degree-`1` lifting, rotation number and $C^0$ continuity, rational periodic-orbit structure, and irrational semiconjugacy, unique minimal set, Cantor/circle dichotomy, and conjugacy (Katok–Hasselblatt Ch. 11)
 * [Ergodic/](Dynamics/Ergodic/README.md) — Garsia–Hopf maximal ergodic theorem, Birkhoff pointwise ergodic theorem (with conditional expectation onto `MeasurableSpace.invariants`), and $L^1$/`eLpNorm` mean ergodic convergence
 * [Sharkovsky/](Dynamics/Sharkovsky/README.md) — canonical Sharkovsky linear order on $\mathbb{N}_+$, interval Markov-graph periodic-orbit realization, Štefan's odd-period theorem, periodic-point half of Li–Yorke Period-3, and Sharkovsky's forcing theorem on $\mathbb{R}$ and $[a, b]$
+* [TopologicalDynamics/](Dynamics/TopologicalDynamics/README.md) — Birkhoff recurrence and minimal compact subsystems, the compact right-topological Ellis enveloping semigroup (idempotents, minimal left ideals, proximal pairs, Auslander–Ellis theorem), and the Furstenberg–Weiss topological multiple recurrence theorem (homeomorphism, minimal open-set, metric, and multiply-recurrent-point forms)
 
 ### FieldTheory
 
@@ -119,7 +127,6 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [ConstantRank/](Geometry/ConstantRank/README.md) — Constant Rank Theorem, immersion/submersion normal forms, Regular Level Set and Constant-Rank Level Set closed-embedding theorems, and Global Rank Theorem on Banach spaces and smooth manifolds (Lee GTM 218 Ch. 4–5)
 * [EtaleMotives/](Geometry/EtaleMotives/README.md) — Kummer exactness and field étale cohomology, finite étale Galois equivalence over arbitrary fields, native étale sites and jointly surjective covers, the full abelian Galois-module stalk equivalence and degree-zero invariants, functorial pro-étale adic cohomology and geometric Galois actions, native discrete/adic coefficient sheaf comparisons and localization, genuine geometric Tate sheaves and cyclotomic cohomology comparison, integral pro-étale Kummer exactness and geometric Galois-invariant connecting classes, actual first Chern classes additive for the existing sheaf tensor, integral Chow localization over fields, codimension grading on pure-dimensional schemes, integral Chow exterior products with scheme-theoretic multiplicities, and [flat pullback and affine-bundle surjectivity](Geometry/EtaleMotives/README.md#flat-pullback-and-affine-bundles)
 * [Frobenius/](Geometry/Frobenius/README.md) — Frobenius integrability theorem, flat coordinate charts, local integral manifolds, and connected, in-chart local slice uniqueness for involutive smooth rank-`k` distributions on Banach spaces and smooth manifolds (Lee GTM 218 Ch. 19)
-* [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](Geometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](Geometry/Hodge/HKR/DerivedAtiyahExponential.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean) (dimension-generic centered-cube density, measurable colorings, and compact-set periodization used by the 2D–25D unit-distance density results), [EuclideanUnitCube](Geometry/EuclideanUnitCube.lean) (unit cube Lebesgue volume and Fourier cell estimates)
 * [UnitCircleDistance](Geometry/UnitCircleDistance.lean) / [UnitCircleDistance/](Geometry/UnitCircleDistance) — native unit additive-circle norm in real coordinates, nearest-integer and fractional-part normal forms, interval separation and half-period identities
@@ -157,6 +164,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Logic
 
 * [GentzenCutElimination/](Logic/GentzenCutElimination/README.md) — Gentzen's cut-elimination theorem (`Hauptsatz`) for first-order classical logic with equality (`G3c=`), purely syntactic consistency, subformula property, Herbrand's theorem (prenex universal and existential forms, with equality), and Gödel–Gentzen cut-free completeness over Mathlib's `FirstOrder.Language`
+* [ModalCompleteness/](Logic/ModalCompleteness/README.md) — propositional modal Hilbert systems (`K`, `T`, `K4`, `S4`, `S5`, `GL`), Kripke semantics, Lindenbaum/canonical-model completeness, filtration and the finite model property, and Segerberg finite irreflexive-transitive completeness for Gödel–Löb provability logic `GL` (Blackburn–de Rijke–Venema Ch. 2 & 4; Boolos Ch. 5)
 
 ### MeasureTheory
 
@@ -168,6 +176,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### ModelTheory
 
 * [CraigInterpolation/](ModelTheory/CraigInterpolation/README.md) — Robinson's Joint Consistency Theorem, Craig's Interpolation Theorem for first-order sentences, and Beth's Definability Theorem (implicit implies explicit definability) via Henkin–Robinson model-theoretic amalgamation over Mathlib's `FirstOrder.Language` (Chang–Keisler §§2.2, 5.2; Hodges §6.6)
+* [OmittingTypes/](ModelTheory/OmittingTypes/README.md) — Extended Countable Omitting Types Theorem (Henkin–Orey), Vaught's characterization, uniqueness, and density-of-isolated-types existence theorem for countable atomic and prime models, and the 5-way Ryll-Nardzewski–Engeler–Svenonius theorem for $\aleph_0$-categoricity (Marker §§4.2 and 4.4)
+* [SaturatedAndVaught/](ModelTheory/SaturatedAndVaught/README.md) — Ehrenfeucht–Fraïssé theorem and countable back-and-forth isomorphism, countable elementary homogeneity, Tarski–Vaught elementary chains, uniqueness and countable-type existence criterion for countable saturated models, and Vaught's Never-Two theorem ($I(T, \aleph_0) \ne 2$, Marker §§2.4–2.5 & §§4.2–4.3)
 
 ### NumberTheory
 
@@ -181,8 +191,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
   Includes [number-field BSD comparison](NumberTheory/EllipticArithmetic/BSD/README.md): model invariance, quadratic Sha splitting, and degree-two isogeny height/regulator comparisons.
 * [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, crystalline fundamental exact sequences, admissible, Hodge–Tate, de Rham, crystalline and semistable representations (including the actual $B_{\mathrm{st}}$ with Frobenius and monodromy and the crystalline zero-monodromy criterion), continuous Galois Hilbert 90, torsion, integral and rational adic Kummer theory, all-degree localization of continuous cohomology for finite free adic lattices, and the native all-degree Milnor exact sequence and Mittag–Leffler comparison
 * [Sieve/BetaSieve/](NumberTheory/Sieve/BetaSieve/README.md) (MIT) — Rosser–Iwaniec upper/lower fundamental lemma, native weighted and linear-forms sieves
-* **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [MixedRadix](NumberTheory/MixedRadix.lean) (signed mixed-radix encoding into one cyclic group), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)
-* **Problem-extracted subtrees**: [AbcCounting/](NumberTheory/AbcCounting) *(mixed)*, [Campana/](NumberTheory/Campana), [ContinuedFractions/](NumberTheory/ContinuedFractions/README.md), [MahlerMeasure/](NumberTheory/MahlerMeasure), [PowerFree/](NumberTheory/PowerFree), [SurfaceSieve/](NumberTheory/SurfaceSieve), [TotallyPadic/](NumberTheory/TotallyPadic)
+* **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [MixedRadix](NumberTheory/MixedRadix.lean) (signed mixed-radix encoding into one cyclic group and fixed-base digit expansions), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)
+* **Problem-extracted subtrees**: [AbcCounting/](NumberTheory/AbcCounting) *(mixed)*, [Campana/](NumberTheory/Campana), [ContinuedFractions/](NumberTheory/ContinuedFractions/README.md), [MahlerMeasure/](NumberTheory/MahlerMeasure), [PowerFree/](NumberTheory/PowerFree/README.md) (power-free extraction, binary forms and finite counting), [SurfaceSieve/](NumberTheory/SurfaceSieve), [TotallyPadic/](NumberTheory/TotallyPadic)
 * **Adapted upstream libraries** *(Apache-2.0, see [NumberTheory/README.md](NumberTheory/README.md) & [NOTICE](NOTICE))*: [ABC/](NumberTheory/ABC), [Approximation/](NumberTheory/Approximation), [Arith/](NumberTheory/Arith) *(mixed)*, [ExplicitPrimeBounds/](NumberTheory/ExplicitPrimeBounds), [ExtendedRiemannHypothesis/](NumberTheory/ExtendedRiemannHypothesis), [Sieve/](NumberTheory/Sieve) *(mixed)*, [SingleFold/](NumberTheory/SingleFold), [Transcendence/](NumberTheory/Transcendence) *(mixed)*, [Vojta/](NumberTheory/Vojta)
 
 ### OperatorTheory
@@ -194,6 +204,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Order
 
+* [ContinuousDomains/](Order/ContinuousDomains/README.md) — way-below relation and continuous lattices, way-below interpolation, meet-continuity, Scott topology basis theorem, Hofmann–Mislove order isomorphism for sober spaces, and Scott's characterization of injective $T_0$-spaces (Gierz et al. Ch. I–II)
 * [PriestleyStoneDuality/](Order/PriestleyStoneDuality/README.md) — prime-pair / `Bool`-homomorphism bijections and separation, Priestley's representation theorem and categorical Priestley duality (`BddDistLatᵒᵖ ≌ PriestleyCat`), functorial Birkhoff duality (`FinBddDistLatᵒᵖ ≌ FinPartOrd`), and Stone's representation theorem & categorical Stone duality (`BoolAlgᵒᵖ ≌ Profinite`)
 
 ### Probability
@@ -213,6 +224,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [CompactBicommutant](RepresentationTheory/CompactBicommutant.lean) — auxiliary geometric argument giving nonzero irreducible summands for a separating compact integrated action in a unitary representation
 * [FiniteAdjoint/](RepresentationTheory/FiniteAdjoint/README.md) — native first group cohomology of the trace-zero adjoint representation of finite $\mathrm{SL}_2$
 * [FrobeniusKernel/](RepresentationTheory/FrobeniusKernel/README.md) — Frobenius's theorem (1901) on existence, normality, complementarity, and uniqueness of the Frobenius kernel of a finite Frobenius group, via Frobenius reciprocity, induced characters, and the Frobenius isometry lemma (Serre §8.5; Isaacs Ch. 7)
+* [MackeyClifford/](RepresentationTheory/MackeyClifford/README.md) — Mackey restriction–induction, intertwining, irreducibility, and tensor-product theorems, Clifford's theorem and Clifford correspondence, Schur's and Itô's degree divisibility theorems, and Wigner–Mackey little-group classification for finite semidirect products by normal abelian subgroups (Serre §§6.5, 7.3–7.4, 8.2; Isaacs Ch. 3 & 6)
 * [WeylCompleteReducibility/](RepresentationTheory/WeylCompleteReducibility/README.md) — Casimir endomorphism, Weyl's Complete Reducibility Theorem (`ComplementedLattice (LieSubmodule K L M)`), and Whitehead's First Lemma ($H^1(L, M) = 0$) for finite-dimensional representations of characteristic-zero semisimple Lie algebras (Humphreys GTM 9 §§6.2–6.3)
 
 ### RingTheory
@@ -230,6 +242,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [BorsukUlam/](Topology/BorsukUlam/README.md) — Freund–Todd combinatorial Tucker's lemma, arbitrary-dimensional and coordinate-free Borsuk–Ulam theorem, Lusternik–Schnirelmann closed/open antipodal cover theorems, and Stone–Tukey Ham Sandwich theorem for Borel measures, Lebesgue volumes, and finite point sets
 * [BrouwerDegree/](Topology/BrouwerDegree/README.md) — Brouwer topological degree on bounded open sets in $\mathbb{R}^n$ via the analytic Heinz integral method, all nine degree axioms, and applications including the Hairy Ball Theorem, antipodal degree, Brouwer no-retraction, Poincaré–Bohl, and coercive surjectivity
 * [InvarianceOfDomain/](Topology/InvarianceOfDomain/README.md) — Leray's product formula for Brouwer degree, Brouwer's Invariance of Domain and Invariance of Dimension (Euclidean, finite-dimensional normed spaces, and `ChartedSpace` manifolds), non-separation invariance, Jordan–Brouwer Separation Theorem, and Jordan Curve Theorem
+* [NagataSmirnov/](Topology/NagataSmirnov/README.md) — $\sigma$-locally finite bases, Nagata–Smirnov metrization theorem, Bing metrization theorem ($\sigma$-discrete bases), and Smirnov's local metrization theorem for paracompact Hausdorff spaces (Munkres §§40, 42; Engelking §§4.4, 5.4)
 * [SchauderFixedPoint/](Topology/SchauderFixedPoint/README.md) — nearest-point projection, finite-dimensional compact-convex Brouwer, Schauder ε-net projection, Mazur compactness, Schauder (1930) fixed-point theorems, and Schaefer / Leray–Schauder alternative
 * [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
 * [BrouwerFixedPoint](Topology/BrouwerFixedPoint.lean) — arbitrary finite-dimensional cube and box fixed points via the cubical Kuhn triangulation and Sperner parity.
@@ -245,4 +258,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`Computability`, `Condensed` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`Condensed` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs. The Hodge subtree now lives under `AlgebraicGeometry/`; `EtaleMotives/` remains under `Geometry/` pending its own Consolidation PR.

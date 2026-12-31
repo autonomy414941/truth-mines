@@ -10,7 +10,7 @@ Zariski site Picard group. No global trivialization of either line is
 assumed. The first Chow class is the difference of the two classes. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {X : Scheme.{u}} {A B : X.Modules}

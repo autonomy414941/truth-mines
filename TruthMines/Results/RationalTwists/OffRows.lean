@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.RationalTwists.Cells
-public import TruthMines.Results.RationalTwists.Sizes
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 
 /-!
 # Rational linear expressions for the third coordinate
@@ -13,14 +13,14 @@ use the same L-cell in (a,c), except on O_L(H) projected points.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (box mem_box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 def misses (S : Finset Row) (p : Point) (c : ℤ) := ∀ m ∈ S, (c : ℚ) ≠ row m p
 

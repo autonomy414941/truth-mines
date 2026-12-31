@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.IntegralTwists.Statement
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 public import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -28,7 +28,7 @@ noncomputable section
 
 namespace PowerTwists
 
-open IntegralTwists (box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box)
 
 /-- Signed m-free twists with a nontrivial affine rational point. -/
 def twists (F : ℤ[X]) (m : ℕ) (D : ℝ) : Finset ℤ :=

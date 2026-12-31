@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PowerFree.ExactExtractionDefs
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Int.Interval
@@ -18,7 +19,7 @@ error exponent, and the two headline claims:
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 open scoped Classical Topology
 
 noncomputable section
@@ -31,8 +32,6 @@ def ht (F : ℤ[X]) (d : ℤ) := |(d : ℝ)|^((F.natDegree : ℝ)⁻¹)
 def radius (F : ℤ[X]) := (ht F F.leadingCoeff)⁻¹
 
 def exponent (F : ℤ[X]) (k : ℕ) := (k : ℝ)/F.natDegree
-
-def box (M : ℝ) : Finset ℤ := Icc (-⌊M⌋) ⌊M⌋
 
 def Sign (k : ℕ) (u : ℤ) := u = 1 ∨ (Odd k ∧ u = -1)
 

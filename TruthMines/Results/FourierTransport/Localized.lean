@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
+open TruthMines.Core.Analysis.FourierTransport
+
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap

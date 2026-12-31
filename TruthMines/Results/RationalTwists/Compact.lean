@@ -13,14 +13,14 @@ The error divided by X² tends uniformly to zero as the mesh shrinks.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open IntegralTwists (box mem_box)
+open TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes (box mem_box)
 
 def selected (L : ℝ) (P : Test) (X : ℝ) := (square (L*X)).filter (P X)
 

@@ -18,7 +18,7 @@ set_option backward.isDefEq.respectTransparency false
 open Set Filter Bundle FiberBundle IsManifold
 open scoped ContDiff Manifold Topology
 namespace TruthMines.Core.Geometry.Lorentzian
-open TruthMines.Core.Geometry.Hodge SpacelikeMarking CurvatureOperator
+open TruthMines.Core.AlgebraicGeometry.Hodge SpacelikeMarking CurvatureOperator
 variable {X E H M : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
   [FiniteDimensional ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [FiniteDimensional ℝ E] [TopologicalSpace H] [ChartedSpace X H] [IsManifold 𝓘(ℝ,X) ∞ H]

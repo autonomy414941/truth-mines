@@ -19,7 +19,7 @@ open CategoryTheory Limits Opposite AlgebraicGeometry
 
 universe u
 noncomputable section
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 
 namespace TruthMines.Core.Geometry.EtaleMotives
 

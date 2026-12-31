@@ -19,7 +19,7 @@ open scoped ContDiff Manifold Topology
 open TruthMines.BlackHoleUniqueness TruthMines.Core.Geometry.Lorentzian
 open TruthMines.BlackHoleUniqueness.ManifoldConnection
 open TruthMines.BlackHoleUniqueness.ManifoldCurvature
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
 namespace TruthMines.VacuumTrappedSurfaces.CoordinateGaussian
 local notation "I₃" => 𝓘(ℝ,Vec3)
@@ -55,7 +55,7 @@ def restrictForm (N : TopologicalSpace.Opens (ℝ × S)) (B : (ℝ × S) → Bil
 
 theorem restrictForm_local (P : GaussianInitialPatch a) (N : TopologicalSpace.Opens (ℝ × S)) (hn : Nonempty N)
     (B : (ℝ × S) → Bilin) {q : N} (hq : q.val∈P.domain) (eq : B q.val = P.form q.val) :
-    restrictForm N B q = (matrixPair4 (P.h (P.restrictedChart N hn q))).bilinearComp
+    restrictForm N B q = (matrixPair (P.h (P.restrictedChart N hn q))).bilinearComp
       (mfderiv I₄ I₄ (P.restrictedChart N hn) q) (mfderiv I₄ I₄ (P.restrictedChart N hn) q) := by
   let C := productChart P.c
   let c := P.restrictedChart N hn
@@ -67,9 +67,9 @@ theorem restrictForm_local (P : GaussianInitialPatch a) (N : TopologicalSpace.Op
   rw [restrictForm,eq]
   apply ContinuousLinearMap.ext; intro v
   apply ContinuousLinearMap.ext; intro w
-  change matrixPair4 (P.h (C q.val)) (mfderiv I₄ I₄ C q.val (mfderiv I₄ I₄ (Subtype.val : N → ℝ × S) q v))
+  change matrixPair (P.h (C q.val)) (mfderiv I₄ I₄ C q.val (mfderiv I₄ I₄ (Subtype.val : N → ℝ × S) q v))
     (mfderiv I₄ I₄ C q.val (mfderiv I₄ I₄ (Subtype.val : N → ℝ × S) q w)) =
-    matrixPair4 (P.h (c q)) (mfderiv I₄ I₄ c q v) (mfderiv I₄ I₄ c q w)
+    matrixPair (P.h (c q)) (mfderiv I₄ I₄ c q v) (mfderiv I₄ I₄ c q w)
   rw [chain]
   rfl
 
@@ -80,7 +80,7 @@ theorem localPair_smooth {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] 
     (C c : OpenPartialHomeomorph M Vec4) (hC : C ∈ IsManifold.maximalAtlas I₄ ∞ M)
     (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M) {q : M} (qC : q∈C.source) (qc : q∈c.source)
     {h : Sym2Field4} {O : Set Vec4} (vac : SatisfiesEinsteinVacuum4 h O) (qO : C q∈O) (u v : Vec4) :
-    ContMDiffAt I₄ 𝓘(ℝ,ℝ) ∞ (fun p => matrixPair4 (h (C p))
+    ContMDiffAt I₄ 𝓘(ℝ,ℝ) ∞ (fun p => matrixPair (h (C p))
       (mfderiv I₄ I₄ C p (AtlasChart.field c u p)) (mfderiv I₄ I₄ C p (AtlasChart.field c v p))) q := by
   let F := fun y : Vec4 => C (c.symm y)
   have Csm := contMDiffAt_of_mem_maximalAtlas hC qC
@@ -97,10 +97,10 @@ theorem localPair_smooth {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] 
     apply contDiffAt_pi.2
     intro j
     exact (vac.smooth i j).contDiffAt (vac.isOpen_domain.mem_nhds qO)
-  have psm : ContDiffAt ℝ ∞ (fun z => matrixPair4 (h z)) (C q) := by
-    have L : ContDiff ℝ ∞ (matrixPair4 : (Fin 4 → Fin 4 → ℝ) → Bilin) := ContinuousLinearMap.contDiff _
+  have psm : ContDiffAt ℝ ∞ (fun z => matrixPair (h z)) (C q) := by
+    have L : ContDiff ℝ ∞ (matrixPair : (Fin 4 → Fin 4 → ℝ) → Bilin) := ContinuousLinearMap.contDiff _
     exact L.contDiffAt.comp _ hsm
-  have Hsm : ContMDiffAt I₄ 𝓘(ℝ,Bilin) ∞ (fun p => matrixPair4 (h (C p))) q :=
+  have Hsm : ContMDiffAt I₄ 𝓘(ℝ,Bilin) ∞ (fun p => matrixPair (h (C p))) q :=
     psm.contMDiffAt.comp q Csm
   have reg := (Hsm.clm_apply (Fs u)).clm_apply (Fs v)
   apply reg.congr_of_eventuallyEq
@@ -109,7 +109,7 @@ theorem localPair_smooth {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] 
 
 /-- A matrix pairing in an actual Lorentzian coordinate domain is symmetric. -/
 theorem matrixPair4_symm_of_vacuum {h : Sym2Field4} {O : Set Vec4} (vac : SatisfiesEinsteinVacuum4 h O)
-    {z : Vec4} (hz : z∈O) (u v : Vec4) : matrixPair4 (h z) u v = matrixPair4 (h z) v u := by
+    {z : Vec4} (hz : z∈O) (u v : Vec4) : matrixPair (h z) u v = matrixPair (h z) v u := by
   let U : TopologicalSpace.Opens Vec4 := ⟨O,vac.isOpen_domain⟩
   let G := lorentzianOfComponents U h vac.smooth vac.lorentzian
   exact G.symmetric ⟨z,hz⟩ u v
@@ -143,14 +143,14 @@ theorem metricGerm_of_local (P : GaussianInitialPatch a) (N : TopologicalSpace.O
   change G.form (C.symm z) (AtlasChart.field C (basisVec4 μ) (C.symm z))
     (AtlasChart.field C (basisVec4 ν) (C.symm z)) = _
   rw [hG,restrictForm_local P N hn B domZ eqZ]
-  change matrixPair4 (P.h (C (C.symm z)))
+  change matrixPair (P.h (C (C.symm z)))
     (mfderiv I₄ I₄ C (C.symm z) (AtlasChart.field C (basisVec4 μ) (C.symm z)))
     (mfderiv I₄ I₄ C (C.symm z) (AtlasChart.field C (basisVec4 ν) (C.symm z))) = _
   have push (k : Fin 4) : mfderiv I₄ I₄ C (C.symm z) (AtlasChart.field C (basisVec4 k) (C.symm z)) = basisVec4 k :=
     AtlasChart.push_field C hC _ (C.map_target zC)
   rw [C.right_inv zC]
-  exact (congrArg₂ (fun v w : Vec4 => matrixPair4 (P.h z) v w) (push μ) (push ν)).trans
-    (matrixPair4_on_basis (P.h z) μ ν)
+  exact (congrArg₂ (fun v w : Vec4 => matrixPair (P.h z) v w) (push μ) (push ν)).trans
+    (TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair_on_basisVec4 (P.h z) μ ν)
 
 /-- Construct the actual smooth Lorentzian metric with vanishing Ricci
 tensor from the compatible local representatives on the open whole slice. -/
@@ -195,7 +195,7 @@ theorem realize_glued_vacuum (P : S → GaussianInitialPatch a) (N : Topological
     have inv := AtlasChart.deriv_invertible C ((P i).restrictedChart_mem N hn) pC
     obtain ⟨t,tt,pt⟩ := matrix4_index_one _ ((P i).vacuum.lorentzian _ pO)
     obtain ⟨w,hw⟩ := inv.surjective t
-    have formula (u v : TangentSpace I₄ p) : R p u v = matrixPair4 ((P i).h (C p)) (J u) (J v) := by
+    have formula (u v : TangentSpace I₄ p) : R p u v = matrixPair ((P i).h (C p)) (J u) (J v) := by
       rw [show R p = _ from restrictForm_local (P i) N hn B ip eq.self_of_nhds]
       rfl
     refine ⟨w,by rw [formula,hw]; exact tt,?_⟩

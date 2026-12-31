@@ -9,7 +9,7 @@ Descent along a single simultaneous geometric flag tower gives the binomial
 formula for two arbitrary bundles, without a splitting hypothesis on the base. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory
-open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 open TensorChangeBase ProjectiveSpace
 universe u

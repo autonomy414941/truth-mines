@@ -17,7 +17,7 @@ open scoped ContDiff Manifold Topology
 open TruthMines.BlackHoleUniqueness TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
-open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
+open TruthMines.Core.Geometry.Lorentzian.OpenMetricRealization
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
 namespace TruthMines.VacuumTrappedSurfaces.CoordinateGaussian
 local notation "I₃" => 𝓘(ℝ,Vec3)
@@ -33,7 +33,7 @@ the product spacetime by pullback along its real atlas chart. -/
 def form (P : GaussianInitialPatch a) (z : ℝ × S) : Bilin :=
   let C := productChart P.c
   let J := mfderiv I₄ I₄ C z
-  (matrixPair4 (P.h (C z))).bilinearComp J J
+  (matrixPair (P.h (C z))).bilinearComp J J
 
 /-- The coordinate coincidence on overlaps is an actual ambient tensor
 germ equality, via the chain rule for the genuine manifold derivatives. -/
@@ -78,8 +78,8 @@ theorem form_agree (P Q : GaussianInitialPatch a) (s : S)
   have fz : F (C z) = D z := compos.self_of_nhds
   apply ContinuousLinearMap.ext; intro v
   apply ContinuousLinearMap.ext; intro w
-  change matrixPair4 (P.h (C z)) (mfderiv I₄ I₄ C z v) (mfderiv I₄ I₄ C z w) =
-    matrixPair4 (Q.h (D z)) (mfderiv I₄ I₄ D z v) (mfderiv I₄ I₄ D z w)
+  change matrixPair (P.h (C z)) (mfderiv I₄ I₄ C z v) (mfderiv I₄ I₄ C z w) =
+    matrixPair (Q.h (D z)) (mfderiv I₄ I₄ D z v) (mfderiv I₄ I₄ D z w)
   have pull := pullbackSym2_4_to_bilinForm4 (g₁ := P.h) (g₂ := Q.h) Dv eq.symm
     (mfderiv I₄ I₄ C z v) (mfderiv I₄ I₄ C z w)
   rw [←matrixPair4_eq_bilinForm4,←matrixPair4_eq_bilinForm4,chain,chain,fz] at pull

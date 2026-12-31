@@ -25,6 +25,11 @@ instance half_probability (P Q : Measure A) [IsProbabilityMeasure P] [IsProbabil
   simp [half]
   rw [← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by finiteness)]
 
+lemma ae_half {P Q : Measure A} {p : A → Prop}
+    (hp : ∀ᵐ x ∂P, p x) (hq : ∀ᵐ x ∂Q, p x) :
+    ∀ᵐ x ∂half P Q, p x :=
+  Measure.ae_smul_measure (ae_add_measure_iff.mpr ⟨hp,hq⟩) _
+
 lemma half_integral_of_integrable {P Q : Measure A} {f : A → ℝ}
     (hP : Integrable f P) (hQ : Integrable f Q) :
     (∫ x, f x ∂half P Q) = ((∫ x, f x ∂P) + (∫ x, f x ∂Q))/2 := by

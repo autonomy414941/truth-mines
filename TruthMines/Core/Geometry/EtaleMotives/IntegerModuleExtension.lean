@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.DiagramScalarAdjunction
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.DiagramScalarAdjunction
 public import Mathlib.Algebra.Module.ULift
 public import Mathlib.Algebra.Category.ModuleCat.Descent
 public import Mathlib.Algebra.Ring.ULift
@@ -19,7 +19,7 @@ site and coefficient universes.
 
 @[expose] public section
 open CategoryTheory CategoryTheory.Functor Limits Opposite Abelian
-open TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
+open TruthMines.Core.AlgebraicGeometry.Hodge.Hochschild.GlobalHKR
 universe u v w a b
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives

@@ -1,6 +1,6 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.RingedSitePicard
-public import TruthMines.Core.Geometry.Hodge.HKR.DenseModuleTensor
+public import TruthMines.Core.AlgebraicGeometry.Hodge.HKR.DenseModuleTensor
 public import Mathlib.Algebra.Group.TransferInstance
 
 /-!

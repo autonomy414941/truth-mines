@@ -53,7 +53,7 @@ age is one quarter of the real codimension.
 * The identity contributes invariant alternating forms. Rational two-forms
   are evaluated on integral one-cycles Λ. Real three-forms are written on V.
   For the constant-form comparison over ℂ see `torusDeRhamEquiv` in
-  `TruthMines.Core.Geometry.Hodge.ComplexTori.DeRham`. Affine pullbacks of
+  `TruthMines.Core.AlgebraicGeometry.Hodge.ComplexTori.DeRham`. Affine pullbacks of
   constant forms act through the linear part, so taking representatives
   commutes with the action. Extension of scalars preserves dimensions
   and commutes with the finite group average.
