@@ -19,6 +19,8 @@ itself and cannot descend through projected kernels.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset TruthMines.ArcMatrixKernelRigidity

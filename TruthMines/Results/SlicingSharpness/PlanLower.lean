@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SlicingSharpness.Holes
 public import TruthMines.Core.Analysis.TransportDual.DiracMixture
-public import TruthMines.Results.SlicingSharpness.CostLower
+public import TruthMines.Core.Analysis.TransportDual.BoundedSupport
 
 /-!
 # Every coupling pays on every radius
@@ -11,6 +11,7 @@ public import TruthMines.Results.SlicingSharpness.CostLower
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 open scoped ENNReal RealInnerProductSpace
 
 noncomputable section

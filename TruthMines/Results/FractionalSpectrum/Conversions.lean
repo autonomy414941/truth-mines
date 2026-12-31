@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FractionalSpectrum.Stars
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -11,12 +12,12 @@ independent sets. -/
 
 @[expose] public noncomputable section
 
-open scoped Classical Matrix
-open Finset Matrix
+open scoped Classical
+open Finset
 open TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.FractionalSpectrum
 
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 abbrev Input (d a n : ℕ) := Fin a × Word (X d) n
 abbrev Output (d b n : ℕ) := Fin b × Word (Y d) n

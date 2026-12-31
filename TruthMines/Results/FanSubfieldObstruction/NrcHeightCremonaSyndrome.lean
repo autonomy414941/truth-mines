@@ -14,6 +14,8 @@ identities after every scalar extension.
 -/
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 open Finset Matrix Polynomial TruthMines.ArcMatrixKernelRigidity
 open HeightCremona

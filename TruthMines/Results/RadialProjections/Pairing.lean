@@ -26,10 +26,7 @@ open Finset
 open scoped ContDiff
 
 open TruthMines.WeightedFourier
-open TruthMines.SlicingSharpness hiding axis
 open TruthMines.Zolotarev
-open TruthMines.Core.Probability.ProbabilityMixtures
-open TruthMines.SlicingSharpness renaming axis → along, noise → jitter, band → strata
 
 variable {d n p : ℕ} {q D s A H t : ℝ} {μ ν : Measure (Space d)} {W : Profile} {f : Space d → ℝ} {M r L : ℝ}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]

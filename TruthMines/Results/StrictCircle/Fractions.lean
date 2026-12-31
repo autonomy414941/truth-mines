@@ -15,7 +15,7 @@ site and its within-site offset. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.GraphSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.StrictCircle
 
 variable {p q : ℕ}

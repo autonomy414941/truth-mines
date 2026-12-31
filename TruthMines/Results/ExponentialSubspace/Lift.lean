@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.ExponentialSubspace.SplitSystem
 public import TruthMines.Results.ExponentialSubspace.Growth
+public import TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions
 
 /-! # Lifting an invertible matrix to rational tests on a differential system
 
@@ -17,24 +18,9 @@ noncomputable section
 namespace TruthMines.ExponentialSubspace
 
 open Matrix Module Finset
+open TruthMines.Core.NumberTheory.Transcendence.Fields.RationalExpressions (inverse_over)
 
 variable {ι J : Type} [Fintype ι] [Fintype J] {s r t : Finset ℂ}
-
-lemma inverse_over {E : IntermediateField ℚ ℂ} (M : Matrix ι ι ℂ) (hM : LinearIndependent ℂ M.row)
-    (hE : ∀ i j, M i j ∈ E) :
-    ∃ X : Matrix ι ι ℂ, (∀ i j, X i j ∈ E) ∧
-      ∀ x : ι → ℂ, X *ᵥ M *ᵥ x = x := by
-  classical
-  let f := algebraMap E ℂ
-  let N : Matrix ι ι E := Matrix.of fun i j => ⟨M i j, hE i j⟩
-  have he : f.mapMatrix N = M := rfl
-  have hd : IsUnit N.det := by
-    refine isUnit_iff_ne_zero.mpr ?_
-    intro hz
-    have hh := ((isUnit_iff_isUnit_det M).mp (linearIndependent_row_iff_isUnit.mp hM)).ne_zero
-    exact hh (by rw [← he, ← f.map_det N, hz, map_zero])
-  refine ⟨f.mapMatrix N⁻¹, fun i j => (N⁻¹ i j).property, fun x => ?_⟩
-  rw [mulVec_mulVec, ← he, ← map_mul, nonsing_inv_mul _ hd, map_one, one_mulVec]
 
 /-- After dividing by a common scalar the evaluations of these distributions
 recover the columns of the inverse. -/
@@ -42,7 +28,7 @@ lemma columns (M : Matrix ι ι ℂ) (hM : LinearIndependent ℂ M.row)
     (hE : ∀ i j, M i j ∈ exponentialField) :
     ∃ (a : ℂ) (s : Finset ℂ) (u : ι → ι → space s), a ≠ 0 ∧
       ∀ (x : ι → ℂ) (i : ι), (∑ l, (M *ᵥ x) l / a * (u l i).val Complex.exp) = x i := by
-  obtain ⟨X, hX, hx⟩ := inverse_over (E := exponentialField) M hM hE
+  obtain ⟨X, hX, hx⟩ := inverse_over (K := exponentialField) M hM hE
   obtain ⟨a, s, u, ha, hu, he⟩ := common_denominator
     (fun p : ι × ι => X p.1 p.2) (fun _ => hX _ _)
   refine ⟨a, s, fun l i => ⟨u (i,l), hu _⟩, ha, fun x i => ?_⟩

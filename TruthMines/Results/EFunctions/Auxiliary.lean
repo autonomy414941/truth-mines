@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.EFunctions.Minimal
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints
 public import TruthMines.Results.EFunctions.Arithmetic
 
 /-! # Auxiliary polynomials with small integral divided-power coefficients -/
@@ -12,7 +13,8 @@ namespace TruthMines.EFunctions
 
 open PowerSeries Finset
 open scoped Nat
-open ExponentialSubspace (integers small_solution)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalIntegers (integers)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.RationalConstraints (small_solution)
 
 variable {I L : Type} {N : ℕ}
 

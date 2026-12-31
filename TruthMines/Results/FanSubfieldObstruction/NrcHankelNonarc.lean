@@ -17,6 +17,8 @@ determinant on its diagonal cannot certify rank on the admissible locus.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix GlynnBoundary TruthMines.ArcMatrixKernelRigidity

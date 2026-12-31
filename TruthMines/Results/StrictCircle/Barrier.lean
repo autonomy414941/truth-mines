@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.Pentagon
+public import TruthMines.Core.Combinatorics.GraphSpectrum.GraphPowers
 public import TruthMines.Results.StrictCircle.Rates
 public import TruthMines.Results.StrictCircle.Fractions
 import Mathlib.Tactic.FieldSimp
@@ -14,7 +15,7 @@ including auxiliary copies on both sides. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum
+open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.StrictCircle
 
 variable {n a b p q : ℕ}
