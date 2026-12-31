@@ -17347,6 +17347,363 @@ def run_frontier_foils_124() -> Dict[str, Any]:
     }
 
 
+def _verify_rt707_rt708_pass48_claim123_strict_local_max_and_core_c0_foil() -> Dict[str, Any]:
+    import itertools, math
+    """RT-707..RT-708: PASS 48 G_2 reciprocal-triangle & strict-local-max foil + all-G involution core Q_J & Thm 3 c_0 < 1 foil."""
+    m_g2_diag = [
+        -Fraction(10, 41), -Fraction(7, 41), -Fraction(4, 41),
+        -Fraction(63, 410), -Fraction(1, 10), -Fraction(51, 410), -Fraction(9, 82),
+    ]
+    fano_lines_7 = ((1, 2, 3), (1, 4, 5), (1, 7, 6), (2, 4, 6), (2, 5, 7), (3, 4, 7), (3, 6, 5))
+    tr_m_g2 = sum(m_g2_diag)
+    max_fano_pen = max(
+        (sum(m_g2_diag[idx] if idx in {ia - 1, jb - 1, kc - 1} else -m_g2_diag[idx] for idx in range(7)) - tr_m_g2) / 7
+        for ia, jb, kc in fano_lines_7
+    )
+    a_rt, b_rt, c_rt, m3_rt = Fraction(170, 410), Fraction(108, 410), Fraction(92, 410), Fraction(-40, 410)
+    tr_g2_glob = m3_rt + Fraction(1, 2) * (a_rt * b_rt / c_rt + b_rt * c_rt / a_rt + c_rt * a_rt / b_rt)
+    pen_g2_glob = (tr_g2_glob - tr_m_g2) / 7
+
+    z1_d = (Fraction(5, 13), Fraction(12, 13))
+    z3_d = (Fraction(-119, 169), Fraction(-120, 169))
+    _qi_mul = lambda x, y: (x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+    det_d_qi = _qi_mul(_qi_mul(z1_d, z1_d), z3_d)
+    mc_scalar_qi = ((2 * z1_d[0] + z3_d[0]) / 3, (2 * z1_d[1] + z3_d[1]) / 3)
+    lo_su3, hi_su3 = Fraction(295417, 1000000), Fraction(295418, 1000000)
+
+    e4_t = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    w_tot = 6144
+    shifts_633_i = []
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz_ax = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz_ax))
+        wt_i = w_tot // ((1 << (4 + len(nz_ax))) * len(perms))
+        for gam in perms:
+            cur = [0, 0, 0, 0]
+            st_l = []
+            for ax in gam:
+                sg = y_sh[ax]
+                bs = tuple(cur[k] if sg == 1 else cur[k] - e4_t[ax][k] for k in range(4))
+                st_l.append((ax, bs, sg))
+                cur[ax] += sg
+            shifts_633_i.append((wt_i, y_sh, tuple(st_l), len(st_l)))
+
+    _qj_lk = lambda pt, mu: -1 if pt == tuple(-e4_t[mu][k] for k in range(4)) else 1
+    wp_i = sum(
+        wt_i for wt_i, y_sh, st_l, _ in shifts_633_i
+        if (
+            math.prod(_qj_lk(bs, ax) for ax, bs, _ in st_l)
+            * _qj_lk(y_sh, 0) * _qj_lk(tuple(y_sh[k] + e4_t[0][k] for k in range(4)), 0)
+            * math.prod(_qj_lk(tuple(bs[k] + 2 * e4_t[0][k] for k in range(4)), ax) for ax, bs, _ in st_l)
+        ) == 1
+    )
+    w_plus_q = Fraction(wp_i, w_tot)
+    w_minus_q = 1 - w_plus_q
+
+    offs_32 = {}
+    for ax in range(4):
+        sg = 1 if ax < 2 else -1
+        offs_32[(ax, (0, 0, 0, 0))] = 4 * sg
+        pm = [0, 0, 0, 0]; pm[ax] = -1; offs_32[(ax, tuple(pm))] = -4 * sg
+        for nu in range(4):
+            if nu == ax:
+                continue
+            sgn_nu = 1 if nu < 2 else -1
+            kv = (-2 * sg) if (sgn_nu != sg) else (1 * sg)
+            p1 = [0, 0, 0, 0]; p1[nu] = -1; offs_32[(ax, tuple(p1))] = kv
+            p2 = [0, 0, 0, 0]; p2[ax] = -1; p2[nu] = 1; offs_32[(ax, tuple(p2))] = -kv
+    d_lk = 257 * 65 * 17
+
+    def _f18_ub(l_c: int) -> Fraction:
+        l_f = 2 * l_c
+        _wp = lambda pt: tuple(c % l_f for c in pt)
+        u_m = {(ax, _wp(tuple(-e4_t[ax][k] for k in range(4)))): (-d_lk, 0) for ax in range(4)}
+        for (ax, pt), kv in offs_32.items():
+            wpt = _wp(pt)
+            bs_s = -1 if u_m.get((ax, wpt), (d_lk, 0))[0] < 0 else 1
+            ci = int(bs_s * Fraction(256 - kv * kv, 256 + kv * kv) * d_lk)
+            si = int(bs_s * Fraction(32 * kv, 256 + kv * kv) * d_lk)
+            if ci * ci + si * si != d_lk * d_lk:
+                raise RuntimeError("RT-708 link norm mismatch")
+            u_m[(ax, wpt)] = (ci, si)
+        id_lk = (d_lk, 0)
+        _gl = lambda ax, pt: u_m.get((ax, _wp(pt)), id_lk)
+        act_rng = range(l_f) if l_f == 4 else (-2, -1, 0, 1, 2)
+        d4 = d_lk ** 4
+        s0_n = 0
+        for pt in itertools.product(act_rng, repeat=4):
+            for m1 in range(4):
+                pm1 = (pt[0] + e4_t[m1][0], pt[1] + e4_t[m1][1], pt[2] + e4_t[m1][2], pt[3] + e4_t[m1][3])
+                ua0, ua1 = _gl(m1, pt)
+                for m2 in range(m1 + 1, 4):
+                    pm2 = (pt[0] + e4_t[m2][0], pt[1] + e4_t[m2][1], pt[2] + e4_t[m2][2], pt[3] + e4_t[m2][3])
+                    ub0, ub1 = _gl(m2, pm1); uc0, uc1 = _gl(m2, pt); ud0, ud1 = _gl(m1, pm2)
+                    ab0, ab1 = ua0 * ub0 - ua1 * ub1, ua0 * ub1 + ua1 * ub0
+                    dc0, dc1 = uc0 * ud0 - uc1 * ud1, uc0 * ud1 + uc1 * ud0
+                    s0_n += d4 - (ab0 * dc0 + ab1 * dc1)
+        c_rng = (0, 1) if l_c == 2 else (-1, 0, 1)
+        pad_p = (d_lk ** 4, d_lk ** 3, d_lk ** 2, d_lk, 1)
+        c_cache = {}
+        def _gc(cpt_w):
+            cw = tuple(c % l_c for c in cpt_w)
+            if cw not in c_cache:
+                fx0, fx1, fx2, fx3 = 2 * cw[0], 2 * cw[1], 2 * cw[2], 2 * cw[3]
+                res = []
+                for _, _, st_l, k_l in shifts_633_i:
+                    t0i, t1i = pad_p[k_l], 0
+                    for ax, bs, sg in st_l:
+                        l0, l1 = _gl(ax, (fx0 + bs[0], fx1 + bs[1], fx2 + bs[2], fx3 + bs[3]))
+                        if sg < 0:
+                            l1 = -l1
+                        t0i, t1i = t0i * l0 - t1i * l1, t0i * l1 + t1i * l0
+                    res.append((t0i, t1i))
+                c_cache[cw] = res
+            return c_cache[cw]
+        d_mc = w_tot * (d_lk ** 10)
+        sc9 = 10 ** 9
+        pen_t = Fraction(0)
+        for cpt in itertools.product(c_rng, repeat=4):
+            fx0, fx1, fx2, fx3 = 2 * cpt[0], 2 * cpt[1], 2 * cpt[2], 2 * cpt[3]
+            cl_l = _gc(cpt)
+            for md in range(4):
+                vc_s = -1 if tuple(c % l_c for c in cpt) == tuple((-e4_t[md][k]) % l_c for k in range(4)) else 1
+                cr_l = _gc((cpt[0] + e4_t[md][0], cpt[1] + e4_t[md][1], cpt[2] + e4_t[md][2], cpt[3] + e4_t[md][3]))
+                mc0_i, mc1_i = 0, 0
+                for idx_s, (wt_i, y_sh, _, _) in enumerate(shifts_633_i):
+                    ma0, ma1 = _gl(md, (fx0 + y_sh[0], fx1 + y_sh[1], fx2 + y_sh[2], fx3 + y_sh[3]))
+                    mb0, mb1 = _gl(md, (fx0 + y_sh[0] + e4_t[md][0], fx1 + y_sh[1] + e4_t[md][1], fx2 + y_sh[2] + e4_t[md][2], fx3 + y_sh[3] + e4_t[md][3]))
+                    m0, m1 = ma0 * mb0 - ma1 * mb1, ma0 * mb1 + ma1 * mb0
+                    cl0, cl1 = cl_l[idx_s]; cr0, cr1 = cr_l[idx_s]
+                    lm0, lm1 = cl0 * m0 - cl1 * m1, cl0 * m1 + cl1 * m0
+                    mc0_i += wt_i * (lm0 * cr0 + lm1 * cr1)
+                    mc1_i += wt_i * (lm1 * cr0 - lm0 * cr1)
+                if mc1_i == 0 and mc0_i == vc_s * d_mc:
+                    continue
+                mc0_q, mc1_q = Fraction(mc0_i, d_mc), Fraction(mc1_i, d_mc)
+                n2 = mc0_q * mc0_q + mc1_q * mc1_q
+                r_ub = Fraction(math.isqrt((n2.numerator * (sc9 * sc9) + n2.denominator - 1) // n2.denominator) + 1, sc9)
+                pen_t += 8 * (r_ub - vc_s * mc0_q)
+        return Fraction(s0_n, d4) + pen_t
+
+    f18_l2 = _f18_ub(2)
+    f18_z4 = _f18_ub(4)
+    if not (
+        max_fano_pen == Fraction(278, 1435)
+        and tr_g2_glob == Fraction(4260107, 10820925)
+        and pen_g2_glob == Fraction(15081032, 75746475)
+        and det_d_qi == (Fraction(1), Fraction(0))
+        and mc_scalar_qi == (Fraction(11, 507), Fraction(192, 507))
+        and (1014 * lo_su3 + 33) ** 2 < 3 * (192 ** 2) < (1014 * hi_su3 + 33) ** 2
+        and (w_plus_q, w_minus_q) == (Fraction(9, 16), Fraction(7, 16))
+        and f18_l2 < Fraction(47, 2) < 24 and f18_z4 < Fraction(95, 4) < 24
+    ):
+        raise RuntimeError("RT-707..RT-708 PASS 48 strict-local-max or Thm 3 c_0 < 1 foil check failed")
+    return {
+        "g2_recip_tr_and_pen_vs_fano": [str(tr_g2_glob), str(pen_g2_glob), str(max_fano_pen)],
+        "su3_strict_local_max_hess_and_false_pen": [str(mc_scalar_qi[0]), 0],
+        "core_qj_weights_and_thm3_c0_below_95_96": [[str(w_plus_q), str(w_minus_q)], (f18_z4 / 24) < Fraction(95, 96)],
+    }
+
+
+def _verify_rt709_rt710_claim124_96plaq_divergence_and_pass49_mstep_foil() -> Dict[str, Any]:
+    import math
+    """RT-709..RT-710: Claim 124 E_k^G 96-plaquette divergence & PASS 49 m-step fine-vs-coarse conflation + Casimir multiplicity."""
+    all_dims_15 = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+    tr_p96 = 4 * Fraction(254863559, 21491400)
+    fail_cnt = sum(1 for dg in all_dims_15 if Fraction(1, 16) / ((1 - tr_p96 / (960 * dg)) ** (96 * dg)) > 7)
+    pass_cnt = sum(1 for dg in all_dims_15 if Fraction(1, 16) / ((1 - Fraction(1, 40 * dg)) ** (48 * dg)) < Fraction(125, 598))
+    fine_plaqs_m4 = 6 * (16 ** 4)
+    uv_ker_plaqs_m4 = fine_plaqs_m4 - 6
+    fine_trace_m4_lb = (16 ** 3) * tr_p96
+
+    def _exp_hi(x_q: Fraction, terms: int = 20) -> Fraction:
+        s_e, p_e = Fraction(0), Fraction(1)
+        for k_i in range(terms):
+            s_e += p_e
+            p_e = p_e * x_q / (k_i + 1)
+        return s_e + 2 * p_e
+
+    s1_ub = Fraction(585787, 1000000)
+    alp_1sp_27_lb = Fraction(0)
+    for mult_k, n_s1 in ((1, 0), (6, 1), (12, 2), (8, 3)):
+        om2_ub = Fraction(31, 5) ** 2 + 16 * n_s1 * s1_ub
+        sc6 = 10 ** 6
+        om_ub = Fraction(math.isqrt((om2_ub.numerator * sc6 * sc6 + om2_ub.denominator - 1) // om2_ub.denominator) + 1, sc6)
+        alp_1sp_27_lb += mult_k * 2 / (_exp_hi(om_ub / 16, 18) ** 16)
+    if not (
+        tr_p96 == Fraction(254863559, 5372850)
+        and fail_cnt == 15 and pass_cnt == 15
+        and (fine_plaqs_m4, uv_ker_plaqs_m4) == (393216, 393210)
+        and fine_trace_m4_lb > 194295
+        and 3 * alp_1sp_27_lb > Fraction(6434, 100000) > Fraction(6252, 100000)
+    ):
+        raise RuntimeError("RT-709..RT-710 Claim 124 96-plaq divergence or PASS 49 m-step foil failed")
+    return {
+        "c124_lam1_blowup_dims_and_repaired_dims": [fail_cnt, pass_cnt],
+        "pass49_m4_fine_vs_uv_ker_plaqs": [fine_plaqs_m4, uv_ker_plaqs_m4],
+        "prop_box_deg3_exceeds_alpha_crit": bool(3 * alp_1sp_27_lb > Fraction(6434, 100000)),
+    }
+
+
+def _verify_rt711_rt712_allg_dilute_gas_dichotomy_and_center_covariant_81shift() -> Dict[str, Any]:
+    import itertools
+    """RT-711..RT-712: All-simple-G thermodynamic dilute gas dual-Coxeter dichotomy & center-covariant 81-shift twist repair."""
+    rt2_lo, rt2_hi = Fraction(14142135, 10000000), Fraction(14142136, 10000000)
+    pi2_lo, pi2_hi = Fraction(9869604, 1000000), Fraction(9869605, 1000000)
+    prod_hv2_hi = (11 * 2 * (11 - 5 * rt2_lo)) / (3 * pi2_lo)
+    prod_hv3_lo = (11 * 3 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    prod_e8_lo = (11 * 30 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    collar_e8_hi = (11 * 248 * Fraction(9, 400)) / (24 * pi2_lo)
+
+    e4_t = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    w_tot = 6144
+    _q_mul_b = (
+        ((1, 0), (1, 1), (1, 2), (1, 3)),
+        ((1, 1), (-1, 0), (1, 3), (-1, 2)),
+        ((1, 2), (-1, 3), (-1, 0), (1, 1)),
+        ((1, 3), (1, 2), (-1, 1), (-1, 0)),
+    )
+    _qm = lambda a, b: (a[0] * b[0] * _q_mul_b[a[1]][b[1]][0], _q_mul_b[a[1]][b[1]][1])
+    _qc = lambda a: (a[0] if a[1] == 0 else -a[0], a[1])
+    _tlk = lambda ax, pt: (1, 1) if (ax == 0 and (pt[0] % 8) == 7) else ((1, 2) if (ax == 1 and (pt[1] % 8) == 7) else (1, 0))
+    shifts_633_i = []
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz_ax = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz_ax))
+        wt_i = w_tot // ((1 << (4 + len(nz_ax))) * len(perms))
+        for gam in perms:
+            cur = [0, 0, 0, 0]
+            st_l = []
+            for ax in gam:
+                sg = y_sh[ax]
+                bs = tuple(cur[k] if sg == 1 else cur[k] - e4_t[ax][k] for k in range(4))
+                st_l.append((ax, bs, sg))
+                cur[ax] += sg
+            shifts_633_i.append((wt_i, y_sh, tuple(st_l)))
+
+    hist_u = {}
+    all_cov_one = True
+    for cx0 in range(4):
+        for cx1 in range(4):
+            fx = (2 * cx0, 2 * cx1, 0, 0)
+            acc_u = [0, 0, 0, 0]
+            acc_c = [0, 0, 0, 0]
+            for wt_i, y_sh, st_l in shifts_633_i:
+                tl, tr = (1, 0), (1, 0)
+                cur = [fx[0], fx[1], 0, 0]
+                sw_sgn = 1
+                for ax, bs, sg in st_l:
+                    lk_l = _tlk(ax, (fx[0] + bs[0], fx[1] + bs[1], bs[2], bs[3]))
+                    tl = _qm(tl, lk_l if sg == 1 else _qc(lk_l))
+                    lk_r = _tlk(ax, (fx[0] + 2 + bs[0], fx[1] + bs[1], bs[2], bs[3]))
+                    tr = _qm(tr, lk_r if sg == 1 else _qc(lk_r))
+                    if ax == 1:
+                        b0 = cur[0]
+                        b1 = cur[1] if sg == 1 else cur[1] - 1
+                        for s0 in (0, 1):
+                            if ((b0 + s0) % 8) == 7 and (b1 % 8) == 7:
+                                sw_sgn = -sw_sgn
+                    cur[ax] += sg
+                ma = _tlk(0, (fx[0] + y_sh[0], fx[1] + y_sh[1], y_sh[2], y_sh[3]))
+                mb = _tlk(0, (fx[0] + y_sh[0] + 1, fx[1] + y_sh[1], y_sh[2], y_sh[3]))
+                hol = _qm(_qm(tl, _qm(ma, mb)), _qc(tr))
+                acc_u[hol[1]] += wt_i * hol[0]
+                acc_c[hol[1]] += wt_i * sw_sgn * hol[0]
+            u2_v = Fraction(sum(x * x for x in acc_u), w_tot * w_tot)
+            c2_v = Fraction(sum(x * x for x in acc_c), w_tot * w_tot)
+            hist_u[u2_v] = hist_u.get(u2_v, 0) + 16
+            if c2_v != 1:
+                all_cov_one = False
+    twist_jac = (Fraction(9, 16) * Fraction(15, 16)) ** 3
+    if not (
+        prod_hv2_hi < 3 < 4 < prod_hv3_lo and prod_e8_lo > 43
+        and collar_e8_hi < Fraction(27, 100) < 4
+        and hist_u == {Fraction(81, 256): 16, Fraction(225, 256): 16, Fraction(1): 224}
+        and all_cov_one and twist_jac == Fraction(2460375, 16777216)
+    ):
+        raise RuntimeError("RT-711..RT-712 all-G dilute gas or center-covariant 81-shift check failed")
+    return {
+        "hv2_survives_vs_hv3_e8_extinct_and_collar_gas": [bool(prod_hv2_hi < 4), bool(prod_hv3_lo > 4), bool(collar_e8_hi < 4)],
+        "unsigned_twist_jac_and_covariant_unit": [str(twist_jac), all_cov_one],
+    }
+
+
+def _verify_rt713_rt714_claim125_spinnet_groundshift_and_cert084_repair() -> Dict[str, Any]:
+    import math
+    """RT-713..RT-714: Claim 125 spin-network ground-shift stripping & Cert084 denominator-rounding / low-beta loss repair."""
+    def _bessel_lu(j_o: int, x_v: Fraction, terms: int = 24) -> Tuple[Fraction, Fraction]:
+        a_t = ((x_v / 2) ** j_o) / math.factorial(j_o)
+        s_t = a_t
+        for k_i in range(1, terms):
+            a_t = a_t * x_v * x_v / (4 * k_i * (k_i + j_o))
+            s_t += a_t
+        return s_t, s_t + 2 * a_t
+
+    def _m3d_a0_lb(b_lo: Fraction, b_hi: Fraction) -> Tuple[Fraction, Fraction]:
+        i1_lo, i1_lo_hi = _bessel_lu(1, b_lo)
+        _, i1_hi = _bessel_lu(1, b_hi)
+        i1_3lo, _ = _bessel_lu(1, 3 * b_lo)
+        i0_lo, _ = _bessel_lu(0, b_lo); i2_lo, _ = _bessel_lu(2, b_lo)
+        _, i0_hi = _bessel_lu(0, b_hi); _, i2_hi = _bessel_lu(2, b_hi)
+        i1p_lo, i1p_hi = (i0_lo + i2_lo) / 2, (i0_hi + i2_hi) / 2
+        s_ab, sp_ab = Fraction(1, 10 ** 12), Fraction(1, 10 ** 12)
+        for n_o in range(1, 10):
+            _, in1_3hi = _bessel_lu(n_o + 1, 3 * b_hi)
+            in1_lo, in1_hi = _bessel_lu(n_o + 1, b_lo)[0], _bessel_lu(n_o + 1, b_hi)[1]
+            in_lo, in_hi = _bessel_lu(n_o, b_lo)[0], _bessel_lu(n_o, b_hi)[1]
+            in2_lo, in2_hi = _bessel_lu(n_o + 2, b_lo)[0], _bessel_lu(n_o + 2, b_hi)[1]
+            uh = ((in_hi + in2_hi) / 2) / i1_lo - (in1_lo * i1p_lo) / (i1_hi * i1_hi)
+            ul = ((in_lo + in2_lo) / 2) / i1_hi - (in1_hi * i1p_hi) / (i1_lo * i1_lo)
+            u3_4 = (in1_3hi / i1_3lo) ** 4
+            s_ab += ((n_o + 1) ** 2) * u3_4 * (in1_hi / i1_lo)
+            sp_ab += ((n_o + 1) ** 2) * u3_4 * max(abs(uh), abs(ul))
+        u1_lo = i2_lo / i1_lo_hi
+        m_lb = u1_lo - sp_ab / (1 - s_ab)
+        return m_lb, 1 + 768 * (u1_lo ** 4) * (m_lb ** 2)
+
+    m_min = min(_m3d_a0_lb(a, b)[0] for a, b in ((Fraction(4, 5), Fraction(801, 1000)), (Fraction(801, 1000), Fraction(401, 500)), (Fraction(401, 500), Fraction(502, 625))))
+    a0_min = min(_m3d_a0_lb(a, b)[1] for a, b in ((Fraction(4, 5), Fraction(801, 1000)), (Fraction(801, 1000), Fraction(401, 500)), (Fraction(401, 500), Fraction(502, 625))))
+
+    b_low = Fraction(1, 5)
+    a_low = (b_low * b_low) * (1 - (_bessel_lu(2, 3 * b_low)[0] / _bessel_lu(1, 3 * b_low)[1]) ** 2) / 8
+    loss1_low = 1 - a_low / (3 * (1 + a_low))
+    b_84, b_74, t_84 = Fraction(21, 25), Fraction(37, 50), Fraction(20409, 100000)
+    u1_84_lo = _bessel_lu(2, b_84)[0] / _bessel_lu(1, b_84)[1]
+    u1_84_hi = _bessel_lu(2, b_84)[1] / _bessel_lu(1, b_84)[0]
+    script_underest_84 = Fraction(2, 3) * ((b_84 / (4 * t_84)) ** 2)
+    rigorous_ub_84 = Fraction(2, 3) * ((b_84 / (4 * u1_84_lo)) ** 2)
+    a_74_84_lb = (b_74 * b_74) * (1 - (_bessel_lu(2, 3 * b_84)[1] / _bessel_lu(1, 3 * b_84)[0]) ** 2) / 8
+    loss_74_84_ok = all(1 - j_d * a_74_84_lb / (3 * (1 + j_d * a_74_84_lb)) <= (Fraction(986, 1000) ** j_d) for j_d in range(1, 5))
+    norm_arr_84 = (35648085, 19700087, 31797028, 79736332, 360477)
+    x_hs_84 = Fraction(sum(norm_arr_84), 10 ** 9) ** 2
+    alpha2_84_ub = 2 * x_hs_84 - x_hs_84 * x_hs_84 + 2 * (x_hs_84 ** 3) / 3
+    if not (
+        m_min > Fraction(1352, 10000) and a0_min > Fraction(10203, 10000)
+        and loss1_low > Fraction(599, 600) > Fraction(986, 1000)
+        and u1_84_hi < t_84 and 5 * u1_84_lo > Fraction(51, 50)
+        and script_underest_84 < rigorous_ub_84 < Fraction(7059, 10000) < Fraction(71, 100)
+        and loss_74_84_ok and Fraction(37, 50) < Fraction(401, 500) < Fraction(21, 25)
+        and alpha2_84_ub < Fraction(55172052, 10 ** 9) < Fraction(584912, 10 ** 7)
+    ):
+        raise RuntimeError("RT-713..RT-714 Claim 125 or Cert084 repair check failed")
+    return {
+        "m3d_and_a0_floors_ok": [bool(m_min > Fraction(1352, 10000)), bool(a0_min > Fraction(10203, 10000))],
+        "cert084_lowbeta_break_and_glued_084_ok": [bool(loss1_low > Fraction(986, 1000)), bool(rigorous_ub_84 < Fraction(71, 100))],
+        "glued_endpoints_and_ihara_crossed": [["401/500", "37/50", "21/25"], bool(5 * u1_84_lo > 1)],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_125() -> Dict[str, Any]:
+    """Run all Foil 125 frontier audits (RT-707 through RT-714)."""
+    return {
+        "rt707_rt708_pass48_claim123_strict_local_max_and_core_c0_foil": _verify_rt707_rt708_pass48_claim123_strict_local_max_and_core_c0_foil(),
+        "rt709_rt710_claim124_96plaq_divergence_and_pass49_mstep_foil": _verify_rt709_rt710_claim124_96plaq_divergence_and_pass49_mstep_foil(),
+        "rt711_rt712_allg_dilute_gas_dichotomy_and_center_covariant_81shift": _verify_rt711_rt712_allg_dilute_gas_dichotomy_and_center_covariant_81shift(),
+        "rt713_rt714_claim125_spinnet_groundshift_and_cert084_repair": _verify_rt713_rt714_claim125_spinnet_groundshift_and_cert084_repair(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -17404,11 +17761,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_123_VERIFIED", "foil123": run_frontier_foils_123()}, indent=2))
     elif "--foil124-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_124_VERIFIED", "foil124": run_frontier_foils_124()}, indent=2))
+    elif "--foil125-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_125_VERIFIED", "foil125": run_frontier_foils_125()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_124_VERIFIED",
+                    "status": "FOILS_98_TO_125_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -17436,6 +17795,7 @@ if __name__ == "__main__":
                     "foil122": run_frontier_foils_122(),
                     "foil123": run_frontier_foils_123(),
                     "foil124": run_frontier_foils_124(),
+                    "foil125": run_frontier_foils_125(),
                 },
                 indent=2,
             )

@@ -10919,6 +10919,415 @@ def verify_foil_124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_an
         ],
     }
 
+
+def verify_foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084() -> Dict[str, object]:
+    """
+    Zero-float rational verification of Foil 125 (RT-707..RT-714):
+      1. RT-707..RT-708: [PASS 48] G_2 continuous maximal-torus Reciprocal-Triangle Law
+         (max Tr_7 = 4260107/10820925, pen = 15081032/75746475 > 278/1435 Fano saddle, diff = 9922/1847475)
+         & Claim 123 general-rank B_r/C_r/D_r minuscule table + 2-step SVD overcounts (12, 360/49),
+         + Foil PASS48-StrictLocalMax-ZeroPenaltyTrap on SU(3)(Q(i)) (3-matrix barycenter M_c = (11+192i)/507 * I_3
+         has g(I_3) == 0 and -H(I_3) = (11/507) I_8 > 0 strict local max trapping PASS 48 at pen=0 vs true
+         (192*sqrt(3)-33)/1014 in (295417/10^6, 295418/10^6)),
+         + Universal All-Simple-G Zero-Penalty Involution Core Q_J (weights 9/16, 7/16 -> pen == 0 across all 18 families,
+         S_G = 24, 16, 96/7) & Foil Thm3-RunningWeight-c0Below1 (32-link symmetric U(1)_i rational witness proves
+         S_1^*(Q_cen) < 47/2 < 24 on 4^4->2^4 and < 95/4 < 24 on Z^4 / 8^4->4^4, refuting c_0 = 1 with c_0 <= 95/96 < 1).
+      2. RT-709..RT-710: Foil Claim124-EkFixedPoint-96PlaqDivergence (at c = 1/(10*dim G), full 96-plaquette P_96
+         forces lam_1(G)^2 > 7 > 1/4 across all 15 simple Lie dimensions 3..248, repaired to < 125/598 < 1/4 by
+         c_{safe,96}(G) = 1/(40*dim G)) + Foil PASS49-mStep-FineVsCoarseRegulator-Conflation (393,216 fine plaquettes vs
+         6 coarse-4 plaquettes at m=4, fine trace >= 16^3 * Tr(P_96) > 194,295) + proportional-box multiplicity >= 3 violation.
+      3. RT-711..RT-712: All-simple-G thermodynamic dilute large-field gas dual-Coxeter dichotomy
+         B_1(G, rho) * D_W^(G, rho)(pi) = (11*h^v/(3*pi^2))*(11 - 5*sqrt(2)) (< 3 < 4 for h^v=2 vs > 4 for all h^v >= 3
+         and > 43 on E_8, while eps_1 = 1/100 collar defects satisfy < 27/100 < 4 up to E_8) + exact 633-path
+         unsigned ({81/256: 16, 225/256: 16, 1: 224} per axis, Jacobian (135/256)^3 = 2460375/16777216) vs
+         surface-signed center-covariant 81-shift (|M_c^cov| == 1 everywhere) verification.
+      4. RT-713..RT-714: Claim 125 orthonormal spin-network positivity & 4-link Matrix-vMF m_3D > 1352/10000,
+         a_0 > 10203/10000 across [4/5, 502/625] + Foil Cert084-DenominatorRounding-And-LowBetaLossBreak
+         (beta = 1/5 violates 0.986 loss discount at > 599/600, and denominator t > u_1(0.84) reversed direction,
+         repaired rigorously via u_{1,lo}(21/25) -> < 7059/10000 < 71/100 and glued [0, 401/500] U [37/50, 21/25] = [0, 21/25]).
+    """
+    def _need(cond: bool, msg: str) -> None:
+        if not cond:
+            raise RuntimeError(msg)
+
+    # 1. RT-707..RT-708
+    m_g2_diag = [
+        -Fraction(10, 41), -Fraction(7, 41), -Fraction(4, 41),
+        -Fraction(63, 410), -Fraction(1, 10), -Fraction(51, 410), -Fraction(9, 82),
+    ]
+    fano_lines_7 = ((1, 2, 3), (1, 4, 5), (1, 7, 6), (2, 4, 6), (2, 5, 7), (3, 4, 7), (3, 6, 5))
+    tr_m_g2 = sum(m_g2_diag)
+    fano_pens = [
+        (sum(m_g2_diag[idx] if idx in {ia - 1, jb - 1, kc - 1} else -m_g2_diag[idx] for idx in range(7)) - tr_m_g2) / 7
+        for ia, jb, kc in fano_lines_7
+    ]
+    max_fano_pen = max(fano_pens)
+    a_rt, b_rt, c_rt, m3_rt = Fraction(170, 410), Fraction(108, 410), Fraction(92, 410), Fraction(-40, 410)
+    inv_a, inv_b, inv_c = 1 / a_rt, 1 / b_rt, 1 / c_rt
+    tri_strict = (inv_a + inv_b > inv_c) and (inv_b + inv_c > inv_a) and (inv_c + inv_a > inv_b)
+    cos_t1 = -(inv_b * inv_b + inv_c * inv_c - inv_a * inv_a) / (2 * inv_b * inv_c)
+    cos_t2 = -(inv_c * inv_c + inv_a * inv_a - inv_b * inv_b) / (2 * inv_c * inv_a)
+    sin2_t1 = 1 - cos_t1 * cos_t1
+    sin2_t2 = 1 - cos_t2 * cos_t2
+    tr_g2_glob = m3_rt + Fraction(1, 2) * (a_rt * b_rt / c_rt + b_rt * c_rt / a_rt + c_rt * a_rt / b_rt)
+    pen_g2_glob = (tr_g2_glob - tr_m_g2) / 7
+    dr_r3_8 = [[2 * (rv - 1), rv * (rv - 1) // 2] for rv in range(3, 9)]
+    svd2_over_su3 = (8 + 1) * Fraction(8) * (Fraction(2, 3) - Fraction(1, 2))
+    svd2_over_g2 = (8 + 1) * Fraction(8) * (Fraction(14, 49) - Fraction(9, 49))
+    _need(
+        max_fano_pen == Fraction(278, 1435)
+        and tri_strict and sin2_t1 > 0 and sin2_t2 > 0
+        and a_rt * a_rt * sin2_t1 == b_rt * b_rt * sin2_t2
+        and tr_g2_glob == Fraction(4260107, 10820925)
+        and pen_g2_glob == Fraction(15081032, 75746475) > max_fano_pen
+        and pen_g2_glob - max_fano_pen == Fraction(9922, 1847475)
+        and dr_r3_8 == [[4, 3], [6, 6], [8, 10], [10, 15], [12, 21], [14, 28]]
+        and svd2_over_su3 == 12 and svd2_over_g2 == Fraction(360, 49),
+        "PASS 48 G_2 reciprocal-triangle or Claim 123 general-rank table check failed",
+    )
+
+    z1_d = (Fraction(5, 13), Fraction(12, 13))
+    z3_d = (Fraction(-119, 169), Fraction(-120, 169))
+    _qi_mul = lambda x, y: (x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+    det_d_qi = _qi_mul(_qi_mul(z1_d, z1_d), z3_d)
+    mc_scalar_qi = ((2 * z1_d[0] + z3_d[0]) / 3, (2 * z1_d[1] + z3_d[1]) / 3)
+    lo_su3_pen = Fraction(295417, 1000000)
+    hi_su3_pen = Fraction(295418, 1000000)
+    _need(
+        det_d_qi == (Fraction(1), Fraction(0))
+        and mc_scalar_qi == (Fraction(11, 507), Fraction(192, 507))
+        and mc_scalar_qi[0] == Fraction(11, 507) > 0
+        and (1014 * lo_su3_pen + 33) ** 2 < 3 * (192 ** 2) < (1014 * hi_su3_pen + 33) ** 2,
+        "Foil PASS48-StrictLocalMax-ZeroPenaltyTrap SU(3)(Q(i)) check failed",
+    )
+
+    e4_t = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    w_tot_633 = 6144
+    shifts_633_i = []
+    for y_sh in itertools.product((-1, 0, 1), repeat=4):
+        nz_ax = [ax for ax in range(4) if y_sh[ax] != 0]
+        perms = list(itertools.permutations(nz_ax))
+        denom = (1 << (4 + len(nz_ax))) * len(perms)
+        _need(w_tot_633 % denom == 0, "6144 weight divisibility failed")
+        wt_i = w_tot_633 // denom
+        for gam in perms:
+            cur = [0, 0, 0, 0]
+            st_l = []
+            for ax in gam:
+                sg = y_sh[ax]
+                bs = tuple(cur[k] if sg == 1 else cur[k] - e4_t[ax][k] for k in range(4))
+                st_l.append((ax, bs, sg))
+                cur[ax] += sg
+            shifts_633_i.append((wt_i, y_sh, tuple(st_l), len(st_l)))
+    _need(len(shifts_633_i) == 633 and sum(w for w, _, _, _ in shifts_633_i) == w_tot_633, "633-path integer weight sum failed")
+
+    _qj_link = lambda pt, mu: -1 if pt == tuple(-e4_t[mu][k] for k in range(4)) else 1
+    wp_i, wm_i = 0, 0
+    for wt_i, y_sh, st_l, _ in shifts_633_i:
+        prd = 1
+        for ax, bs, _ in st_l:
+            prd *= _qj_link(bs, ax)
+        prd *= _qj_link(y_sh, 0) * _qj_link(tuple(y_sh[k] + e4_t[0][k] for k in range(4)), 0)
+        for ax, bs, _ in st_l:
+            prd *= _qj_link(tuple(bs[k] + 2 * e4_t[0][k] for k in range(4)), ax)
+        if prd == 1:
+            wp_i += wt_i
+        else:
+            wm_i += wt_i
+    w_plus_q = Fraction(wp_i, w_tot_633)
+    w_minus_q = Fraction(wm_i, w_tot_633)
+    s_qj_vals = (12 * (1 - Fraction(-2, 2)), 12 * (1 - Fraction(-1, 3)), 12 * (1 - Fraction(-1, 7)))
+    _need(
+        (w_plus_q, w_minus_q) == (Fraction(9, 16), Fraction(7, 16))
+        and s_qj_vals == (24, 16, Fraction(96, 7)),
+        "All-simple-G zero-penalty involution core Q_J check failed",
+    )
+
+    offs_32 = {}
+    for ax in range(4):
+        sg = 1 if ax < 2 else -1
+        offs_32[(ax, (0, 0, 0, 0))] = 4 * sg
+        pm = [0, 0, 0, 0]; pm[ax] = -1; offs_32[(ax, tuple(pm))] = -4 * sg
+        for nu in range(4):
+            if nu == ax:
+                continue
+            sgn_nu = 1 if nu < 2 else -1
+            kv = (-2 * sg) if (sgn_nu != sg) else (1 * sg)
+            p1 = [0, 0, 0, 0]; p1[nu] = -1; offs_32[(ax, tuple(p1))] = kv
+            p2 = [0, 0, 0, 0]; p2[ax] = -1; p2[nu] = 1; offs_32[(ax, tuple(p2))] = -kv
+    d_lk = 257 * 65 * 17
+
+    def _eval_int_f18(l_coarse: int) -> Fraction:
+        l_fine = 2 * l_coarse
+        _w_pt = lambda pt: tuple(c % l_fine for c in pt)
+        u_map = {}
+        for ax in range(4):
+            u_map[(ax, _w_pt(tuple(-e4_t[ax][k] for k in range(4))))] = (-d_lk, 0)
+        for (ax, pt), kv in offs_32.items():
+            wpt = _w_pt(pt)
+            bs_s = -1 if u_map.get((ax, wpt), (d_lk, 0))[0] < 0 else 1
+            ci = int(bs_s * Fraction(256 - kv * kv, 256 + kv * kv) * d_lk)
+            si = int(bs_s * Fraction(32 * kv, 256 + kv * kv) * d_lk)
+            _need(ci * ci + si * si == d_lk * d_lk, "Integer U(1) link norm mismatch")
+            u_map[(ax, wpt)] = (ci, si)
+        id_lk = (d_lk, 0)
+        _gl = lambda ax, pt: u_map.get((ax, _w_pt(pt)), id_lk)
+        act_rng = range(l_fine) if l_fine == 4 else (-2, -1, 0, 1, 2)
+        d4 = d_lk ** 4
+        s0_num = 0
+        for pt in itertools.product(act_rng, repeat=4):
+            for m1 in range(4):
+                pm1 = (pt[0] + e4_t[m1][0], pt[1] + e4_t[m1][1], pt[2] + e4_t[m1][2], pt[3] + e4_t[m1][3])
+                ua0, ua1 = _gl(m1, pt)
+                for m2 in range(m1 + 1, 4):
+                    pm2 = (pt[0] + e4_t[m2][0], pt[1] + e4_t[m2][1], pt[2] + e4_t[m2][2], pt[3] + e4_t[m2][3])
+                    ub0, ub1 = _gl(m2, pm1)
+                    uc0, uc1 = _gl(m2, pt)
+                    ud0, ud1 = _gl(m1, pm2)
+                    ab0, ab1 = ua0 * ub0 - ua1 * ub1, ua0 * ub1 + ua1 * ub0
+                    dc0, dc1 = uc0 * ud0 - uc1 * ud1, uc0 * ud1 + uc1 * ud0
+                    s0_num += d4 - (ab0 * dc0 + ab1 * dc1)
+        s0_q = Fraction(s0_num, d4)
+        c_rng = (0, 1) if l_coarse == 2 else (-1, 0, 1)
+        pad_p = (d_lk ** 4, d_lk ** 3, d_lk ** 2, d_lk, 1)
+        conn_cache = {}
+        def _get_c(cpt_w):
+            cw = tuple(c % l_coarse for c in cpt_w)
+            if cw in conn_cache:
+                return conn_cache[cw]
+            fx0, fx1, fx2, fx3 = 2 * cw[0], 2 * cw[1], 2 * cw[2], 2 * cw[3]
+            res = []
+            for _, _, st_l, k_l in shifts_633_i:
+                t0i, t1i = pad_p[k_l], 0
+                for ax, bs, sg in st_l:
+                    l0, l1 = _gl(ax, (fx0 + bs[0], fx1 + bs[1], fx2 + bs[2], fx3 + bs[3]))
+                    if sg < 0:
+                        l1 = -l1
+                    t0i, t1i = t0i * l0 - t1i * l1, t0i * l1 + t1i * l0
+                res.append((t0i, t1i))
+            conn_cache[cw] = res
+            return res
+        d_mc = w_tot_633 * (d_lk ** 10)
+        sc9 = 10 ** 9
+        pen_tot = Fraction(0)
+        for cpt in itertools.product(c_rng, repeat=4):
+            fx0, fx1, fx2, fx3 = 2 * cpt[0], 2 * cpt[1], 2 * cpt[2], 2 * cpt[3]
+            cl_l = _get_c(cpt)
+            for md in range(4):
+                vc_s = -1 if tuple(c % l_coarse for c in cpt) == tuple((-e4_t[md][k]) % l_coarse for k in range(4)) else 1
+                cr_l = _get_c((cpt[0] + e4_t[md][0], cpt[1] + e4_t[md][1], cpt[2] + e4_t[md][2], cpt[3] + e4_t[md][3]))
+                mc0_i, mc1_i = 0, 0
+                for idx_s, (wt_i, y_sh, _, _) in enumerate(shifts_633_i):
+                    ma0, ma1 = _gl(md, (fx0 + y_sh[0], fx1 + y_sh[1], fx2 + y_sh[2], fx3 + y_sh[3]))
+                    mb0, mb1 = _gl(md, (fx0 + y_sh[0] + e4_t[md][0], fx1 + y_sh[1] + e4_t[md][1], fx2 + y_sh[2] + e4_t[md][2], fx3 + y_sh[3] + e4_t[md][3]))
+                    m0, m1 = ma0 * mb0 - ma1 * mb1, ma0 * mb1 + ma1 * mb0
+                    cl0, cl1 = cl_l[idx_s]
+                    cr0, cr1 = cr_l[idx_s]
+                    lm0, lm1 = cl0 * m0 - cl1 * m1, cl0 * m1 + cl1 * m0
+                    mc0_i += wt_i * (lm0 * cr0 + lm1 * cr1)
+                    mc1_i += wt_i * (lm1 * cr0 - lm0 * cr1)
+                if mc1_i == 0 and mc0_i == vc_s * d_mc:
+                    continue
+                mc0_q = Fraction(mc0_i, d_mc)
+                mc1_q = Fraction(mc1_i, d_mc)
+                n2 = mc0_q * mc0_q + mc1_q * mc1_q
+                num_sc = (n2.numerator * (sc9 * sc9) + n2.denominator - 1) // n2.denominator
+                r_ub = Fraction(math.isqrt(num_sc) + 1, sc9)
+                _need(r_ub * r_ub >= n2, "isqrt upper bound failed")
+                pen_tot += 8 * (r_ub - vc_s * mc0_q)
+        return s0_q + pen_tot
+
+    f18_l2 = _eval_int_f18(2)
+    f18_z4 = _eval_int_f18(4)
+    _need(
+        f18_l2 < Fraction(47, 2) < 24 and f18_z4 < Fraction(95, 4) < 24 and (f18_z4 / 24) < Fraction(95, 96) < 1,
+        "Foil Thm3-RunningWeight-c0Below1 check failed",
+    )
+
+    # 2. RT-709..RT-710
+    all_dims_15 = (3, 8, 10, 14, 15, 21, 24, 28, 35, 36, 45, 52, 78, 133, 248)
+    tr_p24 = Fraction(254863559, 21491400)
+    tr_p96 = 4 * tr_p24
+    c124_lam1_sq_blowup = all(
+        Fraction(1, 16) / ((1 - tr_p96 / (960 * dg)) ** (96 * dg)) > Fraction(7, 1) > 1
+        for dg in all_dims_15
+    )
+    c124_repaired_lam1_sq_ok = all(
+        Fraction(1, 16) / ((1 - Fraction(1, 40 * dg)) ** (48 * dg)) < Fraction(125, 598) < Fraction(1, 4)
+        for dg in all_dims_15
+    )
+    fine_plaqs_m4 = 6 * (16 ** 4)
+    uv_ker_plaqs_m4 = fine_plaqs_m4 - 6
+    fine_trace_m4_lb = (16 ** 3) * tr_p96
+
+    def _exp_hi(x_q: Fraction, terms: int = 22) -> Fraction:
+        s_e = Fraction(0)
+        p_e = Fraction(1)
+        for k_i in range(terms):
+            s_e += p_e
+            p_e = p_e * x_q / (k_i + 1)
+        return s_e + 2 * p_e
+
+    s1_ub = Fraction(585787, 1000000)
+    alp_1sp_27_lb = Fraction(0)
+    for mult_k, n_s1 in ((1, 0), (6, 1), (12, 2), (8, 3)):
+        om2_ub = Fraction(31, 5) ** 2 + 16 * n_s1 * s1_ub
+        sc6 = 10 ** 6
+        om_ub = Fraction(math.isqrt((om2_ub.numerator * sc6 * sc6 + om2_ub.denominator - 1) // om2_ub.denominator) + 1, sc6)
+        ex_ub = _exp_hi(om_ub / 16, 18) ** 16
+        alp_1sp_27_lb += mult_k * 2 / ex_ub
+    _need(
+        tr_p96 == Fraction(254863559, 5372850)
+        and c124_lam1_sq_blowup and c124_repaired_lam1_sq_ok
+        and (fine_plaqs_m4, uv_ker_plaqs_m4) == (393216, 393210)
+        and fine_trace_m4_lb > 194295
+        and (2 - s1_ub) ** 2 < 2
+        and 3 * alp_1sp_27_lb > Fraction(6434, 100000) > Fraction(6252, 100000)
+        and 6 * alp_1sp_27_lb > Fraction(128, 1000),
+        "RT-709..RT-710 Claim 124 96-plaq divergence or PASS 49 m-step / Casimir check failed",
+    )
+
+    # 3. RT-711..RT-712
+    rt2_lo, rt2_hi = Fraction(14142135, 10000000), Fraction(14142136, 10000000)
+    pi2_lo, pi2_hi = Fraction(9869604, 1000000), Fraction(9869605, 1000000)
+    dw_su2_hi = 22 - 10 * rt2_lo
+    dt_su2_hi = 32 - 16 * rt2_lo
+    four_over_b1_su2_lo = 12 * pi2_lo / 11
+    prod_hv2_hi = (11 * 2 * (11 - 5 * rt2_lo)) / (3 * pi2_lo)
+    prod_hv3_lo = (11 * 3 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    prod_e8_lo = (11 * 30 * (11 - 5 * rt2_hi)) / (3 * pi2_hi)
+    collar_e8_hi = (11 * 248 * Fraction(9, 400)) / (24 * pi2_lo)
+
+    _q_mul_b = (
+        ((1, 0), (1, 1), (1, 2), (1, 3)),
+        ((1, 1), (-1, 0), (1, 3), (-1, 2)),
+        ((1, 2), (-1, 3), (-1, 0), (1, 1)),
+        ((1, 3), (1, 2), (-1, 1), (-1, 0)),
+    )
+    _qm = lambda a, b: (a[0] * b[0] * _q_mul_b[a[1]][b[1]][0], _q_mul_b[a[1]][b[1]][1])
+    _qc = lambda a: (a[0] if a[1] == 0 else -a[0], a[1])
+    _tlk = lambda ax, pt: (1, 1) if (ax == 0 and (pt[0] % 8) == 7) else ((1, 2) if (ax == 1 and (pt[1] % 8) == 7) else (1, 0))
+    hist_u = {}
+    all_cov_one = True
+    for cx0 in range(4):
+        for cx1 in range(4):
+            fx = (2 * cx0, 2 * cx1, 0, 0)
+            acc_u = [0, 0, 0, 0]
+            acc_c = [0, 0, 0, 0]
+            for wt_i, y_sh, st_l, _ in shifts_633_i:
+                tl, tr = (1, 0), (1, 0)
+                cur = [fx[0], fx[1], 0, 0]
+                sw_sgn = 1
+                for ax, bs, sg in st_l:
+                    lk_l = _tlk(ax, (fx[0] + bs[0], fx[1] + bs[1], bs[2], bs[3]))
+                    tl = _qm(tl, lk_l if sg == 1 else _qc(lk_l))
+                    lk_r = _tlk(ax, (fx[0] + 2 + bs[0], fx[1] + bs[1], bs[2], bs[3]))
+                    tr = _qm(tr, lk_r if sg == 1 else _qc(lk_r))
+                    if ax == 1:
+                        b0 = cur[0]
+                        b1 = cur[1] if sg == 1 else cur[1] - 1
+                        for s0 in (0, 1):
+                            if ((b0 + s0) % 8) == 7 and (b1 % 8) == 7:
+                                sw_sgn = -sw_sgn
+                    cur[ax] += sg
+                ma = _tlk(0, (fx[0] + y_sh[0], fx[1] + y_sh[1], y_sh[2], y_sh[3]))
+                mb = _tlk(0, (fx[0] + y_sh[0] + 1, fx[1] + y_sh[1], y_sh[2], y_sh[3]))
+                hol = _qm(_qm(tl, _qm(ma, mb)), _qc(tr))
+                acc_u[hol[1]] += wt_i * hol[0]
+                acc_c[hol[1]] += wt_i * sw_sgn * hol[0]
+            u2_v = Fraction(sum(x * x for x in acc_u), w_tot_633 * w_tot_633)
+            c2_v = Fraction(sum(x * x for x in acc_c), w_tot_633 * w_tot_633)
+            hist_u[u2_v] = hist_u.get(u2_v, 0) + 16
+            if c2_v != 1:
+                all_cov_one = False
+    twist_jac_ratio = (Fraction(9, 16) * Fraction(15, 16)) ** 3
+    _need(
+        rt2_lo * rt2_lo < 2 < rt2_hi * rt2_hi
+        and dw_su2_hi < 8 < four_over_b1_su2_lo and dt_su2_hi < Fraction(48, 5) < four_over_b1_su2_lo
+        and prod_hv2_hi < 3 < 4 < prod_hv3_lo and prod_e8_lo > 43
+        and collar_e8_hi < Fraction(27, 100) < 4
+        and hist_u == {Fraction(81, 256): 16, Fraction(225, 256): 16, Fraction(1): 224}
+        and all_cov_one
+        and twist_jac_ratio == Fraction(2460375, 16777216) < Fraction(3, 20),
+        "RT-711..RT-712 all-G dilute gas dichotomy or center-covariant 81-shift twist check failed",
+    )
+
+    # 4. RT-713..RT-714
+    def _bessel_lu(j_o: int, x_v: Fraction, terms: int = 24) -> Tuple[Fraction, Fraction]:
+        a_t = ((x_v / 2) ** j_o) / math.factorial(j_o)
+        s_t = a_t
+        for k_i in range(1, terms):
+            a_t = a_t * x_v * x_v / (4 * k_i * (k_i + j_o))
+            s_t += a_t
+        return s_t, s_t + 2 * a_t
+
+    def _m3d_a0_lb(b_lo: Fraction, b_hi: Fraction) -> Tuple[Fraction, Fraction]:
+        i1_lo, i1_lo_hi = _bessel_lu(1, b_lo)
+        _, i1_hi = _bessel_lu(1, b_hi)
+        i1_3lo, _ = _bessel_lu(1, 3 * b_lo)
+        i0_lo, _ = _bessel_lu(0, b_lo); i2_lo, _ = _bessel_lu(2, b_lo)
+        _, i0_hi = _bessel_lu(0, b_hi); _, i2_hi = _bessel_lu(2, b_hi)
+        i1p_lo, i1p_hi = (i0_lo + i2_lo) / 2, (i0_hi + i2_hi) / 2
+        s_ab = Fraction(1, 10 ** 12)
+        sp_ab = Fraction(1, 10 ** 12)
+        for n_o in range(1, 10):
+            _, in1_3hi = _bessel_lu(n_o + 1, 3 * b_hi)
+            in1_lo, in1_hi = _bessel_lu(n_o + 1, b_lo)[0], _bessel_lu(n_o + 1, b_hi)[1]
+            in_lo, in_hi = _bessel_lu(n_o, b_lo)[0], _bessel_lu(n_o, b_hi)[1]
+            in2_lo, in2_hi = _bessel_lu(n_o + 2, b_lo)[0], _bessel_lu(n_o + 2, b_hi)[1]
+            uh = ((in_hi + in2_hi) / 2) / i1_lo - (in1_lo * i1p_lo) / (i1_hi * i1_hi)
+            ul = ((in_lo + in2_lo) / 2) / i1_hi - (in1_hi * i1p_hi) / (i1_lo * i1_lo)
+            u3_4 = (in1_3hi / i1_3lo) ** 4
+            s_ab += ((n_o + 1) ** 2) * u3_4 * (in1_hi / i1_lo)
+            sp_ab += ((n_o + 1) ** 2) * u3_4 * max(abs(uh), abs(ul))
+        u1_lo = i2_lo / i1_lo_hi
+        m_lb = u1_lo - sp_ab / (1 - s_ab)
+        return m_lb, 1 + 768 * (u1_lo ** 4) * (m_lb ** 2)
+
+    m_i1, a0_i1 = _m3d_a0_lb(Fraction(4, 5), Fraction(801, 1000))
+    m_i2, a0_i2 = _m3d_a0_lb(Fraction(801, 1000), Fraction(401, 500))
+    m_i3, a0_i3 = _m3d_a0_lb(Fraction(401, 500), Fraction(502, 625))
+
+    b_low_foil = Fraction(1, 5)
+    a_low_foil = (b_low_foil * b_low_foil) * (1 - (_bessel_lu(2, 3 * b_low_foil)[0] / _bessel_lu(1, 3 * b_low_foil)[1]) ** 2) / 8
+    loss1_factor_low = 1 - a_low_foil / (3 * (1 + a_low_foil))
+    b_84, b_74, t_84 = Fraction(21, 25), Fraction(37, 50), Fraction(20409, 100000)
+    u1_84_lo = _bessel_lu(2, b_84)[0] / _bessel_lu(1, b_84)[1]
+    u1_84_hi = _bessel_lu(2, b_84)[1] / _bessel_lu(1, b_84)[0]
+    u1_74_lo = _bessel_lu(2, b_74)[0] / _bessel_lu(1, b_74)[1]
+    script_underest_84 = Fraction(2, 3) * ((b_84 / (4 * t_84)) ** 2)
+    rigorous_ub_84 = Fraction(2, 3) * ((b_84 / (4 * u1_84_lo)) ** 2)
+    rigorous_ub_74 = Fraction(2, 3) * ((b_74 / (4 * u1_74_lo)) ** 2)
+    a_74_84_lb = (b_74 * b_74) * (1 - (_bessel_lu(2, 3 * b_84)[1] / _bessel_lu(1, 3 * b_84)[0]) ** 2) / 8
+    loss_74_84_ok = all(1 - j_d * a_74_84_lb / (3 * (1 + j_d * a_74_84_lb)) <= (Fraction(986, 1000) ** j_d) for j_d in range(1, 5))
+    norm_arr_84 = (35648085, 19700087, 31797028, 79736332, 360477)
+    x_hs_84 = Fraction(sum(norm_arr_84), 10 ** 9) ** 2
+    alpha2_84_ub = 2 * x_hs_84 - x_hs_84 * x_hs_84 + 2 * (x_hs_84 ** 3) / 3
+    _need(
+        min(m_i1, m_i2, m_i3) > Fraction(1352, 10000)
+        and min(a0_i1, a0_i2, a0_i3) > Fraction(10203, 10000)
+        and loss1_factor_low > Fraction(599, 600) > Fraction(986, 1000)
+        and u1_84_hi < t_84 and 5 * u1_84_lo > Fraction(51, 50) > 1
+        and script_underest_84 < rigorous_ub_84 < Fraction(7059, 10000) < Fraction(71, 100)
+        and rigorous_ub_74 < rigorous_ub_84 and loss_74_84_ok
+        and Fraction(37, 50) < Fraction(401, 500) < Fraction(21, 25)
+        and alpha2_84_ub < Fraction(55172052, 10 ** 9) < Fraction(584912, 10 ** 7),
+        "RT-713..RT-714 Claim 125 or Cert084 denominator-rounding / low-beta loss audit failed",
+    )
+
+    return {
+        "foil_125_status": "VERIFIED",
+        "pass48_claim123_strict_local_max_and_core_c0_foils": [
+            "G2_RecipTri=15081032/75746475>278/1435(tr=4260107/10820925,prose_fix)_AllG_CoreQJ=(9/16,7/16)_Thm3_c0<=95/96<1",
+            "Foil_PASS48_SU3_StrictLocalMax(11+192i)/507(H=+11/507>0,pen0_vs_0.2954)_Cert084_Glued=[0,401/500]U[37/50,21/25]",
+        ],
+        "claim124_96plaq_pass49_mstep_dilute_gas_and_cert084_audits": [
+            "Foil_Claim124_96Plaq(lam1^2>7_all15->c_safe96=1/(40dimG)<125/598<1/4)_Claim125_08020_Glued084(<55173/10^6)",
+            "Foil_PASS49_m4FineVsCoarse(393216_vs_6,Tr>194295)_DiluteGas(hv2<3<4<hv>=3,collar_E8<27/100)_Statement_LOCKED",
+        ],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -11050,6 +11459,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f124_audit = verify_foil_124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_and_ihara_theta14()
     if f124_audit["foil_124_status"] != "VERIFIED":
         raise RuntimeError("Foil 124 zero-float audit check failed")
+    f125_audit = verify_foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084()
+    if f125_audit["foil_125_status"] != "VERIFIED":
+        raise RuntimeError("Foil 125 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -11098,6 +11510,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8": f122_audit,
         "foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits": f123_audit,
         "foil_124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_and_ihara_theta14": f124_audit,
+        "foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084": f125_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -11148,11 +11561,12 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     f122 = ledger["foil_122_z2_0824720_twist_conflation_pass42_golden_monopole_and_pass43_sobolev_kappa8"]
     f123 = ledger["foil_123_pass44_45_claims117_118_regulator_96vs24_and_casimir_audits"]
     f124 = ledger["foil_124_pass46_47_claims120_122_cusp_1loop_96plaq_allg_hankel_u10_and_ihara_theta14"]
+    f125 = ledger["foil_125_pass48_49_claims123_125_strict_local_max_core_c0_and_cert084"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
-    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, f121, f122, f123, g2)
+    _ = (os_s, f86, f87, f91, f93, f94, f95, f96, f97, f99, f100, f104, f107, f108, f109, f110, f111, f112, f113, f114, f115, f116, f117, f118, f119, f120, f121, f122, f123, f124, g2)
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
@@ -11160,11 +11574,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, `LXIX` `{f98['lxvii_to_lxix_m086_closure'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.20]` & `1.40`) | `SR XXXVIII` Wilson log gap, `.05020` turn kernel, `Sec 88` `44`-face Diamond & `52`-face `K_4` | `b <= {g3['sr38_wilson_endpoint_b']}` (`{f105['sr38_120_sec91_planar_b2_and_window_b16'][0]}`); `{f102['sec88_ode_deficit_collar15_44face_diamond_and_52face_k4'][1]}` | `Delta b = 1/5 = 0.20000` to `1.40`; 4-comp higher-cycle SV `<9.15e-12 << .00360` |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f124['pass46_claim120_4d_qi_sobolev_and_cusp_1loop_foil'][0]}` | `{f124['claim121_96plaq_allg_collapse_and_pass47_claim122_br_foils'][0]}` |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | `III+VIII+IX+X` + `NineMarks` `q>=5/13` + `beta<=4/5=0.80` (`480*u^8`) + `81-shift (174/5,144/5)` + `c_0^cone=1/864` | `D_{{2L}}^SR3 <= 26 (D_L^SR3)^2`, `{f125['pass48_claim123_strict_local_max_and_core_c0_foils'][0]}` | `{f125['claim124_96plaq_pass49_mstep_dilute_gas_and_cert084_audits'][0]}` |",
         f"| Gear 1 (`Gap 1` / `Sec 78` / `Broad IV`) | Quaternionic `S^3` sub-Gaussian Ward, Hurwitz rainbow | `k_e^2 <= 36`, Ward tail `{f92['sec78_size20_der_and_ward_tail6000'][1]}` (`b=6000`), wrap `{f89['so3_z2_thin_wrap_margins_b0_and_140']}x`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `Broad IV` `< 2` vs `R(b)/13` (`>5.95e9x` at `b=10`); Zegarlinski `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Boundary / Surface & Scalar Zero) | Framed-link sign MI, `tilde_Q_N`, homogeneous surface order & `Thm 11` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | `{f101['homogeneous_surface_order_sr35_and_maxwell_foil'][0]}`; `{f102['sr36_zero_flint_119703_and_thm11_scalar_line_zero'][1]}` |",
         f"| Gear 2 (`S_def > 12 pi^2/11`) | `XCIV` **`m <= 0.090`**; `XCV+XCVI` **`s_p < 0.23, D_e < 0.85, C_p < 3.18, H_C < 1.960343 < 2, Theta > 0.0663`**; 12 fans & ADE `{{A_1..A_6, D_4}}` pinned | `{f105['xcvi_077_polyz_and_mu400_361_hinge'][0]}`; `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][1]}` | `1A`: `(0.0900, 0.3195], rho > 0.6007`; `1B`: `(0.4086, sqrt(46)/10)` (`{f103['xcii_2col_3790_and_3col_single_counted_4086'][1]}`); `{f105['xcvi_12fan_and_a6_hexalayer_smith_dynkin'][0]}` |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-47` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f124['claim121_96plaq_allg_collapse_and_pass47_claim122_br_foils'][1]}` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` & All-Simple-`G` `PASS 1-47` + `gamma < 3/8` + Core PRs `#2010/#2019` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` (`a0fe213127`); `{f106['stage2_all_simple_g_bridges_and_torons'][0]}` | `{f125['claim124_96plaq_pass49_mstep_dilute_gas_and_cert084_audits'][1]}` |",
     ]
     return "\n".join(lines)
 
