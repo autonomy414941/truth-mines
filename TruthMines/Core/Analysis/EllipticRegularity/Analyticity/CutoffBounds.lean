@@ -82,7 +82,7 @@ theorem cutoffSecondBound (P:LocalizedJets ρ u g) (B:CutoffBounds ρ C)
       have h4'' := hv'.const_smul ((((n+1:ℕ):ℝ)+1)*((n+1:ℕ):ℝ))
       rw [Real.norm_of_nonneg (by positivity)] at h4''
       simp only [Nat.add_sub_cancel]
-      convert h4'' using 1 <;> ring
+      convert h4'' using 1; ring
   have hh := h123.add h4
   change HBound (cutoffSecondError ρ n (plainJet u n v) e d) _ at hh
   apply hh.mono
