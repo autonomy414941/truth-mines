@@ -65,19 +65,23 @@ theorem along2_pw_succ {ρ:E→ℝ} {f:E→F} (hρ:ContDiff ℝ ∞ ρ) (hf:Cont
   have hcc : ContDiff ℝ ∞ (fun x=>((n:ℝ)+1) • (along e ρ x • pw ρ n f x)) :=
     contDiff_const.smul hc
   rw [h1,along_add (pw_smooth hρ (along_smooth hf e) _) hcc,
-    along_pw hρ (along_smooth hf e),along_const_smul ((along_smooth hρ e).smul (pw_smooth hρ hf n)),
+    along_pw hρ (along_smooth hf e),along_const_smul hc,
     along_smul (along_smooth hρ e) (pw_smooth hρ hf n),along_pw hρ hf]
   funext x
   simp only [cutoffSecondError,Nat.cast_add,Nat.cast_one,Nat.add_sub_cancel]
   module
 
+omit [NormedSpace ℝ E] in
 theorem HBound.evalFixed {k:ℕ} {A:E→F [×k]→L[ℝ] G} {C:ℝ}
     (h:HBound A C) (v:Fin k→F) (hv:∀ i,‖v i‖≤1) :
     HBound (fun x=>A x v) C := by
-  have hp : ∏ i,‖v i‖≤1 := Finset.prod_le_one (fun i _=>hv i)
+  have hp : ∏ i,‖v i‖≤1 := by
+    calc
+      _ ≤ ∏ _i : Fin k,(1:ℝ) := Finset.prod_le_prod (fun i _=>norm_nonneg _) (fun i _=>hv i)
+      _ = _ := by simp
   refine ⟨h.1,fun x=>?_,fun x y=>?_⟩
   · exact ((A x).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hp).trans (h.2.1 x))
-  · rw [← ContinuousMultilinearMap.sub_apply]
+  · rw [← sub_apply]
     exact ((A x-A y).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hp).trans (h.2.2 x y))
 
 omit [NormedSpace ℝ E] in
