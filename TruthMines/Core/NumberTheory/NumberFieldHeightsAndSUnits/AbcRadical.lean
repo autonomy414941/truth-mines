@@ -14,7 +14,9 @@ open NumberField
 /-- Degree-normalized logarithmic radical `log rad_K(x, 1 - x, 1)` of an affine `abc` point
 `x ∈ K`, summing `log N_{K/ℚ}(𝔭)` over all nonzero prime ideals `𝔭` of `𝓞 K` at which `x` or
 `1 - x` fails to be a `𝔭`-adic unit, divided by `[K : ℚ]`. Over `ℚ`, for coprime `a + b = c` and
-`x = a / c`, this equals `∑_{p ∣ abc} log p = log rad(abc)`. -/
+`x = a / c`, this equals `∑_{p ∣ abc} log p = log rad(abc)`. At `x = 0, 1` the
+expression retains the totalized `finsum`; the finite-support interpretation below requires
+`x ≠ 0, 1`. -/
 noncomputable def logarithmicRadical {K : Type*} [Field K] [NumberField K] (x : K) : ℝ :=
   (∑ᶠ (v : IsDedekindDomain.HeightOneSpectrum (𝓞 K)),
     if v.valuation K x ≠ 1 ∨ v.valuation K (1 - x) ≠ 1 then
@@ -45,15 +47,12 @@ lemma heightOneSpectrum_valuation_eq_one_iff {K : Type*} [Field K] [NumberField 
 /-- Finite set of finite places of `K` at which `x` or `1 - x` fails to be a local unit. -/
 noncomputable def abcFinSupport {K : Type*} [Field K] [NumberField K]
     (x : K) (hx0 : x ≠ 0) (hx1 : x ≠ 1) : Finset (NumberField.FinitePlace K) :=
-  have h1x : 1 - x ≠ 0 := sub_ne_zero.mpr hx1.symm
-  ((NumberField.FinitePlace.hasFiniteMulSupport hx0).union
-    (NumberField.FinitePlace.hasFiniteMulSupport h1x)).toFinset
+  sUnitSupport x hx0 ∪ sUnitSupport (1 - x) (sub_ne_zero.mpr hx1.symm)
 
 lemma mem_abcFinSupport_iff {K : Type*} [Field K] [NumberField K]
     {x : K} (hx0 : x ≠ 0) (hx1 : x ≠ 1) (v : NumberField.FinitePlace K) :
     v ∈ abcFinSupport x hx0 hx1 ↔ v x ≠ 1 ∨ v (1 - x) ≠ 1 := by
-  unfold abcFinSupport
-  simp [Function.mem_mulSupport]
+  simp only [abcFinSupport, Finset.mem_union, mem_sUnitSupport_iff]
 
 /-- Expresses `[K : ℚ] * logarithmicRadical x` as an explicit finite sum over
 `abcFinSupport x hx0 hx1`. -/

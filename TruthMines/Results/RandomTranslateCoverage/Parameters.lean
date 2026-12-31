@@ -4,7 +4,6 @@ public import TruthMines.Results.RandomTranslateCoverage.Backward
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-public import TruthMines.Core.Analysis.SubexponentialGrowth
 
 /-!
 # Numerical bounds for the penalty, block sizes and relative error
@@ -16,8 +15,6 @@ to the random translate problem. The explicit estimates only need h ≥ 32.
 @[expose] public section
 
 open Real Finset
-
-open TruthMines.Core.Analysis.SubexponentialGrowth (exp_half_le_two)
 
 namespace TruthMines.Results.RandomTranslateCoverage
 
@@ -74,7 +71,10 @@ lemma total_error_bound {m : ℝ}
     _ ≤ exp C * 2 * (2 * (2 * exp C * h ^ 7) * tolerance C h +
         2 * exp C * h ^ 7 * (tolerance C h + 2 * tolerance C h)) := by
       gcongr
-      exact exp_half_le_two
+      have h := Real.exp_bound_div_one_sub_of_interval (x := (1 / 2 : ℝ))
+        (by norm_num) (by norm_num)
+      norm_num at h
+      exact h
     _ ≤ _ := by
       unfold tolerance
       field_simp

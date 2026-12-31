@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
+public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
 public import TruthMines.Core.Analysis.SubexponentialGrowth
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 

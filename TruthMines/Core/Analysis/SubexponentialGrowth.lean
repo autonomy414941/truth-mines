@@ -34,45 +34,38 @@ lemma log_le_sqrt_of_one_le {w : ℝ} (hw : 1 ≤ w) : Real.log w ≤ Real.sqrt 
   linarith
 
 lemma exp_half_le_two : Real.exp (1 / 2 : ℝ) ≤ 2 := by
-  have h1 : (1 / 2 : ℝ) ≤ Real.exp (-1 / 2 : ℝ) := by
-    have h := Real.add_one_le_exp (-1 / 2 : ℝ)
-    linarith
-  have hmul : (1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ) ≤ 1 := by
-    calc
-      (1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ)
-        ≤ Real.exp (-1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ) :=
-          mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
-      _ = 1 := by
-          rw [← Real.exp_add]
-          norm_num
-  linarith
+  have h := Real.exp_bound_div_one_sub_of_interval (x := (1 / 2 : ℝ))
+    (by norm_num) (by norm_num)
+  norm_num at h
+  exact h
 
 lemma self_le_exp (u : ℝ) : u ≤ Real.exp u := by
   linarith [Real.add_one_le_exp u]
+
+lemma log_16_ge_2 : (2 : ℝ) ≤ Real.log 16 := by
+  rw [Real.le_log_iff_exp_le (by norm_num)]
+  have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
+    rw [← Real.exp_nat_mul]; norm_num
+  rw [h4]
+  exact (pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4).trans (by norm_num)
+
+lemma half_le_log_log_of_16_le {W : ℝ} (hW : 16 ≤ W) :
+    (1 / 2 : ℝ) ≤ Real.log (Real.log W) := by
+  have hlog2 : (2 : ℝ) ≤ Real.log W :=
+    log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
+  rw [Real.le_log_iff_exp_le (by linarith)]
+  exact exp_half_le_two.trans hlog2
 
 /-- For every `W ≥ 16`, `2 ≤ W * Real.log (Real.log W) / Real.log W`. -/
 lemma two_le_W_mul_log_log_div_log {W : ℝ} (hW : 16 ≤ W) :
     2 ≤ W * Real.log (Real.log W) / Real.log W := by
   have hW1 : 1 ≤ W := by linarith
   have hW_pos : 0 < W := by linarith
-  have hexp2_le16 : Real.exp 2 ≤ 16 := by
-    have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
-      rw [← Real.exp_nat_mul]
-      norm_num
-    rw [h4]
-    calc
-      (Real.exp (1 / 2 : ℝ)) ^ 4 ≤ (2 : ℝ) ^ 4 :=
-        pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4
-      _ = 16 := by norm_num
-  have hlogW_ge2 : 2 ≤ Real.log W := by
-    rw [Real.le_log_iff_exp_le hW_pos]
-    exact hexp2_le16.trans hW
+  have hlogW_ge2 : 2 ≤ Real.log W :=
+    log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
   have hlogW_pos : 0 < Real.log W := by linarith
-  have hlog2_ge_half : (1 / 2 : ℝ) ≤ Real.log 2 := by
-    rw [Real.le_log_iff_exp_le (by norm_num)]
-    exact exp_half_le_two
   have hloglog_ge : (1 / 2 : ℝ) ≤ Real.log (Real.log W) :=
-    hlog2_ge_half.trans (Real.log_le_log (by norm_num) hlogW_ge2)
+    half_le_log_log_of_16_le hW
   have hdiv_ge4 : 4 ≤ W / Real.log W := by
     rw [le_div_iff₀ hlogW_pos]
     have h1 : Real.log W ≤ Real.sqrt W := log_le_sqrt_of_one_le hW1
@@ -92,20 +85,6 @@ lemma two_le_W_mul_log_log_div_log {W : ℝ} (hW : 16 ≤ W) :
     _ = W * Real.log (Real.log W) / Real.log W := by ring
 
 /-! ### Sub-Exponential Growth Function `subexpPsi W = W * log (log W) / log W` & Affine Shift -/
-
-lemma log_16_ge_2 : (2 : ℝ) ≤ Real.log 16 := by
-  rw [Real.le_log_iff_exp_le (by norm_num)]
-  have h4 : Real.exp 2 = (Real.exp (1 / 2 : ℝ)) ^ 4 := by
-    rw [← Real.exp_nat_mul]; norm_num
-  rw [h4]
-  exact (pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_two 4).trans (by norm_num)
-
-lemma half_le_log_log_of_16_le {W : ℝ} (hW : 16 ≤ W) :
-    (1 / 2 : ℝ) ≤ Real.log (Real.log W) := by
-  have hlog2 : (2 : ℝ) ≤ Real.log W :=
-    log_16_ge_2.trans (Real.log_le_log (by norm_num) hW)
-  rw [Real.le_log_iff_exp_le (by linarith)]
-  exact exp_half_le_two.trans hlog2
 
 lemma subexpPsi_ge_2 {W : ℝ} (hW : 16 ≤ W) : 2 ≤ subexpPsi W :=
   two_le_W_mul_log_log_div_log hW

@@ -58,7 +58,7 @@ open TruthMines.HyperellipticEffectiveShafarevich
 
 open TruthMines.Core.Algebra.Polynomial (prod_root_diffs_eq_sign_mul_discr)
 
-open TruthMines.Core.NumberTheory (logarithmicRadical logarithmicRadical_le_siegelLogConductor)
+open TruthMines.Core.NumberTheory
 
 namespace TruthMines.GeneralHyperellipticShafarevichAndBinaryForms
 
