@@ -98,8 +98,8 @@ Laplacian, not the variable-coefficient, boundary, compact-manifold or
 weighted radial sphere-product Fredholm theorems. Uniqueness is proved
 in the indicated bounded Hölder target space, not a separate regularity
 theorem for every bounded classical or distributional solution. Those
-stronger statements require separate comparisons. The weighted radial
-weighted angular case is treated independently below.
+stronger statements require separate comparisons. The weighted angular
+case is treated independently below.
 
 ## Weighted angular Schauder and nonnegative-shift Fredholm theorem
 
@@ -190,9 +190,11 @@ polynomials only. The headline Lean theorem concerns all functions
 in the actual even-periodic angular Hölder model; it does not assert
 a full-space Hölder isomorphism with functions on manifolds.
 
-The nonnegative shift regime is the natural positive resolvent
-of the nonpositive Laplacian and its unshifted, normalized Poisson
-problem. The negative spectral shifts and their nonconstant eigenspace
+The nonnegative shift regime is the natural positive-parameter
+resolvent of the nonpositive Laplacian and its unshifted, normalized
+Poisson problem. With our sign convention Lν = Δ − νI, the
+positive-shift inverse is the negative of the conventional resolvent
+(νI − Δ)⁻¹ (the convention used for the Euclidean resolvent above). The negative spectral shifts and their nonconstant eigenspace
 kernels are not covered. The direct angular proof establishes both
 endpoints of this regime without assuming the general compact theorem.
 The implementation reuses Mathlib's native
