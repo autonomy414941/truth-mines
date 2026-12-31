@@ -68,7 +68,7 @@ theorem along_pow {a:E→ℝ} (ha:ContDiff ℝ ∞ a) (e:E) (n:ℕ) :
   funext x
   unfold along
   rw [fderiv_fun_pow n (ha.differentiable (by simp) x)]
-  simp [smul_eq_mul,mul_comm,mul_left_comm,mul_assoc]
+  simp [smul_eq_mul,mul_assoc]
 
 theorem along_comm {f:E→F} (hf:ContDiff ℝ ∞ f) (e d:E) :
     along e (along d f) = along d (along e f) := by
@@ -77,8 +77,7 @@ theorem along_comm {f:E→F} (hf:ContDiff ℝ ∞ f) (e d:E) :
   have he := hf.contDiffAt (x:=x)
   have hs := he.isSymmSndFDerivAt (by simp)
   unfold along
-  rw [fderiv_clm_apply hd (differentiableAt_const d), fderiv_const]
-  rw [fderiv_clm_apply hd (differentiableAt_const e), fderiv_const]
+  rw [fderiv_clm_apply hd (differentiableAt_const d),fderiv_clm_apply hd (differentiableAt_const e)]
   simpa using hs e d
 
 theorem along_sum {ι:Type*} (s:Finset ι) {f:ι→E→F}
@@ -102,7 +101,7 @@ theorem laplace_along {f:EuclideanSpace ℝ (Fin d)→F}
     (hf:ContDiff ℝ ∞ f) :
     Δ f = fun x=>∑ i : Fin d, along (EuclideanSpace.basisFun (Fin d) ℝ i)
       (along (EuclideanSpace.basisFun (Fin d) ℝ i) f) x := by
-  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis (EuclideanSpace.basisFun (Fin d) ℝ)]
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f (EuclideanSpace.basisFun (Fin d) ℝ)]
   funext x
   apply Finset.sum_congr rfl
   intro i _
@@ -149,8 +148,9 @@ theorem compactJet_HBound {f:E→F} (hcomp:HasCompactSupport f)
   refine ⟨2*(D:ℝ),by linarith,fun j hj=>?_⟩
   have hb : ∀ x,‖iteratedFDeriv ℝ j f x‖≤(D:ℝ) := fun x=>
     (hbound j (by omega) x).trans hD
+  have hdj : Differentiable ℝ (iteratedFDeriv ℝ j f) := hf.differentiable_iteratedFDeriv (m:=j) (by simp)
   have hL : LipschitzWith D (iteratedFDeriv ℝ j f) := by
-    apply lipschitzWith_of_nnnorm_fderiv_le (𝕜:=ℝ) (hf.differentiable_iteratedFDeriv (m:=j) (by simp))
+    apply lipschitzWith_of_nnnorm_fderiv_le (𝕜:=ℝ) hdj
     intro x
     rw [← NNReal.coe_le_coe,coe_nnnorm,fderiv_iteratedFDeriv,Function.comp_apply,LinearIsometryEquiv.norm_map]
     exact (hbound (j+1) (by omega) x).trans hD
