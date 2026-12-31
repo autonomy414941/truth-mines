@@ -1,0 +1,363 @@
+schema_version = 1
+family = "yang-mills-uvs-bernstein-bianchi-and-0859-schatten3"
+description = "Constructive pure-stdlib zero-float certificates for 4D Yang-Mills: (1) all-simple-G all-momentum, all-scale 81-term rational Bernstein running-covariance coercivity D(p) C_m(p) D(p)^* <= (197/96) Pi_curl(p) (birth surplus >= 476/985 > 48/100 across all 18 compact simple Lie groups and 8-link Pythagorean running-weight Peierls bound c_0^G(8) <= 31655/32711 < 95/96 < 1), (2) physical-space compactly supported rational Bianchi 2-cochains on [-1,3]^2 x [-1,1]^2 (724 plaquettes, lattice-wide Schur frame norm ||X_tight||_op^2 < 801/500 vs Lemma 4 A_* = 112) and [-1,3]^4 (2,400 plaquettes, ||x_Q^sym||_2^2 < 7/50 < 1) with non-Abelian local tree-gauge Cayley BCH collar absorption, (3) zero-float 39-step time-extent-3 path contraction X_G(3;4^3) <= 4569/10^6 and zero-GKS-II 3D log-partition convexity plaquette floor m_3D(beta), (4) unconditional zero-float, zero-GKS-II isotropic 4D SU(2) bare-Wilson 8-sector Z_2^3 Walsh-Hadamard Schatten-3 all-sector mass-gap extension to (0, 859/1000 = 0.8590], (5) all-simple-G 4D spanning-tree Schur-Jensen & 3*L^4-3 leaf-link peeling partition sandwich, inversion-symmetrized (g, g^-1) PSD vMF contraction, strict zero-float z^(3/2) g_SU2(z) monotonicity (tightening Lemma 3 doubling constant from 59.43 to 48 + (9/2) ln 2 < 256/5), beta_0-uniform base scalar reset h_0^G(theta_0), and coarse-density coercivity criterion for all-scale (R), (6) 750-term degree-(5,4,4,4) rational Bernstein sharp O(4^-m) running-covariance fixed-point convergence ||D(p)(C_inf(p) - C_m(p))D(p)^*||_op <= (8/3) 4^-m and m-uniform all-18-G Gaussian scalar reset, (7) all-scale homogeneous Schatten-3k contraction X_G(3k;(4k)^3) <= 4569/10^6, monogenic Z[a]/(a^4-4*a^2+2) 8^3 twisted Bass-Ihara traces (electric-flux gap doubling d_min^(1) = 8), zero-GKS-II 3D 8^3 convexity floors up to beta = 23/10 = 2.30 (a_0(K_{8^3}) > 43.14), and direct unconditional isotropic 4D SU(2) 8^3 Schatten-6 closure, (8) 16-vertex multi-affine lower bound 1/hat_Delta(p) - tilde_D_mu(p) >= 31/512, stiffness-16 monotone running-action precision hardening via Kernel-Free Equivalence (F) (D(p) C_m^(16)(p) D(p)^* <= 1 * Pi_curl(p), theta_inf^(16)(G) >= 119/120 > 99/100 across all 18 compact simple Lie groups, O(4^-m) non-commutative Schur 1-loop fluctuation log-determinant stability <= 168 * 4^-m), and zero-box 11-term univariate rational Bernstein all-scale 49-mode fluctuation Hessian coercivity lambda_16(Hess_m^(16)(K)) >= lambda_16(Hess_0^(8)(K)) >= 1, (9) 96-sublayer x 16-plaquette neighborhood-disjoint 8^3 conditional-independence decomposition (0 conflicts), exhaustive 11,264 simple 6-cycle cubic-orbit Gram stripping and quaternion degree-8 multi-plaquette stripping extending unconditional zero-float 8^3 Schatten-6 closure to (0, 447/1000 = 0.447], plus zero-GKS-II Lemma (E3) 8^3 Perron floors lambda_0(K_{8^3}) >= 1 + 6144 u_1(beta)^6 (> 75.4701 at beta = 2.30, Schatten-6 norm budget > 30.7427) and Theorem D closed-form flux-box exclusions for L_0 in {1, 2, 3}, (10) ghost-free balanced 4-branch cell-tree Haar factorization (det_FP == 1, zero Gribov copies, zero alpha_gf), zero-box 49-link tree-gauge coercivity c_tree > 129/10000, Combes-Thomas decay, Weyl-root Haar concavity, unitary Leibniz remainders, truncated-ball half-integer loop cancellation, and explicit first-principles O(beta^-2) non-Gaussian polymer closure C_ng(G) across all 18 compact simple Lie groups, and (11) 48-sublayer x 32-plaquette BCC-staggered 0-conflict 8^3 d=8..16 stripping extending unconditional zero-float 8^3 Schatten-6 closure to (0, 12/25 = 0.480] plus 3D 2*R^3 - 2*R (1,008-plaquette) leaf-link peeling and Lieb-Thirring all-coupling tail transfer eliminating the 5*u_1(beta) = 1 Ihara pole up to beta = 23/10 = 2.30."
+
+[[claims]]
+id = "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
+summary = "Prove algebraically over Q[z_0^+-1,..,z_3^+-1] across all 633 paths of the 4D W(B_4)-symmetric 81-shift kernel (weight sum 6144) that P_tr(p) Q_sym(k) == (prod_{nu=0}^3 cos^2(k_nu/2)) P_tr(p) diag(1 + e^{i k_mu}) and Q_sym(k) f(k) == f(2k) (eliminating longitudinal-to-transverse leakage identically), establish 16-fiber denominator domination sum_a c_a s_a <= sum_a s_{a,eps} so hat_Delta(p) tilde_D_mu(p) <= 4 D_mu(p) <= 1, and certify via an exact 81-coefficient degree-(2,2,2,2) rational Bernstein expansion (all 81 coefficients >= 0, tight minimum 0 at u = (1,1,1,1)) that D(p) C_m(p) D(p)^* <= (197/96) Pi_curl(p) for all m >= 0 and all p in [-pi, pi]^4, giving all-m birth surplus theta_inf(G) >= 476/985 > 48/100 across all 15 simple Lie dimensions 3..248 plus c_0^G(8) <= 31655/32711 < 95/96 < 1."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-81term-bernstein-allm-allp-coercivity-197-96] laurent_av_factor=PASS bernstein_81_nonneg=PASS(min=0_at_2222,cap=197/96) theta_inf_all15>=476/985>48/100 peierls_c0_8<=31655/32711<95/96 certified."]
+
+[[claims.checks]]
+name = "reject-underestimated-bernstein-coercivity-cap-below-197-96"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-81term-bernstein-allm-allp-coercivity-197-96", "--tamper-bernstein-cap", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: All-momentum, all-scale 81-term rational Bernstein coercivity bound 197/96 - F(u) >= 0 failed"]
+
+[[claims]]
+id = "uvs-compact-rational-bianchi-cochain-and-local-collar-em"
+summary = "Construct via pure-integer fixed-point normal-equation CG and exact rational Poincare homotopy peeling two compactly supported rational Bianchi 2-cochains solving d_1^T x_Q == w_{P_0} with zero residual on all of Z^4: (a) tight convex-hull 724-plaquette x_Q^tight in C^2([-1,3]^2 x [-1,1]^2; Q) with ||x_Q^tight||_2^2 < 37/200 and lattice-wide Schur frame norm ||X_tight||_op^2 < 801/500 = 1.602 across all coarse plaquettes simultaneously (69.9x reduction below Lemma 4 A_* = 112 without global Fourier periodicity), and (b) symmetric 2,400-plaquette x_Q^sym in C^2([-1,3]^4; Q) with ||x_Q^sym||_2^2 < 7/50 = 0.14 < 1, together with Manhattan depth-6 local radial-tree gauge and rational Cayley BCH commutator collar control."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-uvs-compact-rational-bianchi-cochain-and-local-collar-em"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "uvs-compact-rational-bianchi-cochain-and-local-collar-em"]
+timeout_seconds = 60
+expect_stdout_contains = ["[uvs-compact-rational-bianchi-cochain-and-local-collar-em] tight_724=(rem:0,l2<37/200,schur<801/500_vs_112) sym_2400=(rem:0,l2<7/50,schur<291/100) tree_depth=6 cayley_bch_collar=PASS certified."]
+
+[[claims.checks]]
+name = "reject-unpeeled-inexact-bianchi-2cochain-residual"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "uvs-compact-rational-bianchi-cochain-and-local-collar-em", "--tamper-bianchi-peel", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Compactly supported Bianchi 2-cochain failed exact coboundary identity d_1^T x_Q == w_{P_0} on Z^4"]
+
+[[claims]]
+id = "su2-br-zero-float-time3-path-and-convexity-m3d-floor"
+summary = "Certify in pure-stdlib zero-float rational interval arithmetic (scale 10^24) the 39-step time-extent-3 aspect-extension path (3;4^3) -> (72;144^3) -> (144;288^3) proving X_G(3;4^3) <= 4569/10^6 => X_G(72;144^3) <= 111668553947/10^13 => X_G(144;288^3) <= 104390610691/10^13 < X_G(72;144^3) => m_G(beta) > 0, and establish zero-GKS-II 3D log-partition convexity plaquette lower bounds m_3D(beta) > 0.1912..0.2007 (a_0(K) > 1.0495..1.0696) across [1687/2000, 9/10] anchored at beta_ref = 39/50."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-zero-float-time3-path-and-convexity-m3d-floor"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-zero-float-time3-path-and-convexity-m3d-floor"]
+timeout_seconds = 60
+expect_stdout_contains = ["[su2-br-zero-float-time3-path-and-convexity-m3d-floor] path_3_4_to_72_144=(111668553947/10000000000000>104390610691/10000000000000) m3d_convexity_(0.8435..0.90)>(0.1912..0.2007) a0_(0.8435..0.90)>(1.0495..1.0696) certified."]
+
+[[claims.checks]]
+name = "reject-over-threshold-time3-initial-seed-5000e-6"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-zero-float-time3-path-and-convexity-m3d-floor", "--tamper-x3-seed", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Zero-float spatial extension step failed"]
+
+[[claims]]
+id = "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
+summary = "Prove unconditional zero-float, zero-GKS-II isotropic 4D SU(2) bare-Wilson all-sector exponential mass gap across [1687/2000 = 0.8435, 859/1000 = 0.8590] (extending the verified domain to (0, 859/1000 = 0.8590]) by decomposing Q K(beta) Q into 8 orthogonal Z_2^3 center-flip superselection sectors and certifying X(3;4^3) <= a_0(K)^-3 sum_{h in F_2^3} ||(Q K Q)^{(h)}||_2^3 < 4569/10^6 across [1687/2000, 17/20], [17/20, 343/400], and [343/400, 859/1000] (2800197/10^9, 4152205/10^9, 4460150/10^9 < 4569000/10^9)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure"]
+timeout_seconds = 300
+expect_stdout_contains = ["[su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure] interval=[1687/2000,859/1000] a0_1e6=[1049538, 1051705, 1054233] X3_1e9=[2800197, 4152205, 4460150]<4569000 certified."]
+
+[[claims.checks]]
+name = "reject-unsplit-hilbert-schmidt-cube-without-8sector-orthogonality"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-0859-8sector-walsh-schatten3-bare-wilson-closure", "--tamper-unsplit-sectors", "1"]
+timeout_seconds = 300
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unsplit or over-threshold Schatten-3 bound X(3;4^3) >= 4569/10^6 failed on [0.8435, 0.8590]"]
+
+[[claims]]
+id = "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
+summary = "Construct on 4D tori (Z/L Z)^4 (L >= 2) an explicit 3-level subset of (3*L^4 - 2*L^3 - 1) + (2*L^3 - L^2 - 1) + (L^2 - 1) == 3*L^4 - 3 plaquettes peeling sequentially to 0 via degree-1 leaf links alongside spanning-tree cotree incidence sum_p k_p == 6*(3*L^4 + 1), proving the all-simple-G non-perturbative partition sandwich Z_tilde(6*beta)^(3*L^4+1) <= Z_{L^4}^{G,+}(beta) <= Z_tilde(beta)^(3*L^4-3); establish Z_tilde(b, M_c) >= Z_tilde(b, I) for all M_c in conv(rho(G)) via Haar inversion symmetrization (g, g^-1) skew cancellation and PSD trace positivity; and prove strict zero-float monotonicity of z^(3/2) g_SU2(z) with global anchor g_SU2(1) > 83/200, cutting Lemma 3's doubling constant from 59.43 down to 48 + (9/2) ln 2 < 256/5 = 51.2 and proving beta_0-uniform base scalar reset h_0^{SU(2)}(48/100) < 57/5 plus the coarse-density coercivity criterion for all-scale (R)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling] peel_3L4m3=[45, 240, 765] cotree_6x3L4p1=PASS inv_psd_vmf=PASS g1>83/200 doub<256/5 h0_site<57/5 certified."]
+
+[[claims.checks]]
+name = "reject-overcomplete-nonpeelable-4d-plaquette-set-beyond-rank-d2"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-partition-sandwich-base-reset-and-strict-vmf-scaling", "--tamper-peel-extra", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 4D sequential leaf-link peeling set violated exact rank(d_2) = 3*L^4 - 3"]
+
+[[claims]]
+id = "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
+summary = "Certify via an exact 750-coefficient degree-(5,4,4,4) rational Bernstein expansion on [0,1]^4 (all 750 coefficients >= 0, min = 0, max = 3073/512) the sharp all-momentum 1-step running-covariance difference bound 0 <= 1/hat_Delta(p) - tilde_D_mu(p) <= 1/4 for all p in [-pi, pi]^4 \\ {0}, proving -(1/8) 4^-m P_tr(p) <= C_{m+1}^trans(p) - C_m^trans(p) <= (1/8) 4^-m P_tr(p), ||D(p)(C_inf(p) - C_m(p))D(p)^*||_op <= (8/3) 4^-m, and Parseval finite-torus 1-loop action trace convergence |G_{m+1}(L_m) - G_m(L_m)| <= (1/2) 4^-m (establishing Proposition 5's O(4^-m) RG transient rate), together with m-uniform finite-torus Gaussian scalar reset h_m^{Gauss,G}(theta_0) <= -(3 dim G / 2) ln(1 - (197/96) theta_0) across all 18 compact simple Lie groups up to theta_0 = 476/985."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset] bernstein_750_nonneg=PASS(min=0,max=3073/512,cap=1/4) step_op<=(1/8)*4^-m curv_fixpt<=(8/3)*4^-m trace_rate<=(1/2)*4^-m gauss_reset_all15=PASS certified."]
+
+[[claims.checks]]
+name = "reject-subquarter-1step-covariance-difference-cap-below-ir-tangent"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-allp-4minusm-covariance-convergence-and-gaussian-reset", "--tamper-step-diff-cap", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 750-term rational Bernstein 1-step running-covariance difference bound 1/hat_Delta - tilde_D_0 <= 1/4 failed"]
+
+[[claims]]
+id = "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
+summary = "Establish homogeneous scale invariance (T;R) -> (k*T;k*R) of one-axis Renyi-q trace-power extension and temporal lengthening, proving X_G(3k;(4k)^3) <= 4569/10^6 => m_G(beta) > 0 for all integers k >= 1 (upgrading X(6;8^3) and X(12;16^3) to 4569/10^6 alongside X(4;8^3) <= 2950/10^5 and X(5;8^3) <= 1222/10^5); compute exact zero-float 8^3 twisted Bass-Ihara traces over the monogenic ring Z[a]/(a^4 - 4*a^2 + 2) certifying electric-flux degree-gap doubling W_{8^3}^{(100)}(2,4,6) = (0,0,0), W_{8^3}^{(100)}(8) = 1024, d_min^(2) = 16, d_min^(3) = 24; certify zero-GKS-II 3D 8^3 convexity floors up to beta = 23/10 = 2.30 (m_3D(8^3) > 0.3605, a_0(K_{8^3}) > 43.14); and prove direct unconditional isotropic 4D SU(2) 8^3 Schatten-6 closure X(6;8^3) < 4569/10^6 across (0, 2/5 = 0.400] (1458892/10^9) plus all 7 odd electric-flux sectors across (0, 31/50 = 0.620] (39066/10^9)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6"]
+timeout_seconds = 120
+expect_stdout_contains = ["[su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6] scale_3k_4k<=4569e-6 w100_8=1024 a0_8cubed_(0.85..2.30)>(1.3902..43.14) X6_8cubed_040_1e9=1458892<4569000 odd_X6_062_1e9=39066 certified."]
+
+[[claims.checks]]
+name = "reject-unstripped-ell8-trace-sixth-power-without-k4-hs-stripping"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-monogenic-twisted-ihara-convexity-and-schatten6", "--tamper-ell8-no-k4-strip", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unstripped or over-threshold 8^3 Schatten-6 bound X(6;8^3) >= 4569/10^6 failed"]
+
+[[claims]]
+id = "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
+summary = "Certify via 16-vertex multi-affine evaluation on [0,1]^4 the global lower bound 1/hat_Delta(p) - tilde_D_mu(p) >= 31/512 (pairing with 1/4 from Claim 6), use Kernel-Free Equivalence (F) at flat point V^flat = 1 to select stiffness kappa = 16 (noise variance 1/(2*kappa) = 1/32 < 31/512) proving monotone running-action precision hardening D(p)^* D(p) <= H_m^(16)(p) <= H_{m+1}^(16)(p) <= 32 P_tr(p) and D(p) C_m^(16)(p) D(p)^* <= 1 * Pi_curl(p) for all m >= 0 (raising all-18-G birth surplus to theta_inf^(16)(G) >= 119/120 > 99/100 and bounding 1-loop fluctuation log-determinant steps by <= 168 * 4^-m via non-commutative Schur trace cancellation), and prove zero-box, zero-float all-scale 49-mode fluctuation Hessian coercivity lambda_16(Hess_m^(16)(K)) >= lambda_16(Hess_0^(8)(K)) >= 1 for all K in [-pi, pi]^4 via positive Shapley factorization pth_0(z) == (1 - z_0^-1) G_0(c) and 11 strictly positive degree-10 univariate rational Bernstein coefficients (min = 176062581/8388608 > 0)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian] multiaffine_16v>=31/512 stiff16_step in[-7/32,-15/512]*4^-m theta16>=119/120 bernstein11_min=176062581/8388608>0 lam16_allm>=1 logdet_step<=168*4^-m certified."]
+
+[[claims.checks]]
+name = "reject-soft-stiffness8-noise-violating-global-monotone-precision-hardening"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-stiff16-monotone-precision-and-zerobox-49mode-hessian", "--tamper-stiff-noise", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Stiffness noise variance failed global monotone precision hardening 1/(2*kappa) < 31/512"]
+
+[[claims]]
+id = "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
+summary = "Partition all 1,536 spatial plaquettes of 8^3 into 96 sublayers of 16 mutually link-neighborhood-disjoint plaquettes (0 conflicts, exact 16-fold 4-link cluster conditional independence with zero 2D cycle defect), combine exhaustive 11,264 simple 6-cycle cubic-orbit Gram stripping (3,072 dominoes + 6,144 L-bent + 2,048 cube-hexagons) with quaternion spin-network & 96-sublayer degree-8 multi-plaquette stripping and zero-GKS-II Lemma (E3) Perron floors lambda_0(K_{8^3}) >= 1 + 6144 u_1(beta)^6 to extend unconditional zero-float isotropic 4D SU(2) 8^3 Schatten-6 closure X(6;8^3) < 4569/10^6 to (0, 447/1000 = 0.447] (X6_1e9 = [1470, 244934, 4310526] < 4569000, cutting beta = 0.400 by 992x), and certify Lemma (E3) 8^3 crossover floors up to beta = 23/10 = 2.30 (lambda_0 > 75.4701 vs 43.14 from 3D convexity, Schatten-6 norm budget > 30.7427) plus Theorem D closed-form flux-box exclusions for L_0 in {1, 2, 3}."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover"]
+timeout_seconds = 120
+expect_stdout_contains = ["[su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover] sublayers=96x16(conflicts=0) c6=11264 X6_0447_1e9=[1470, 244934, 4310526]<4569000 lam0_8_230>75.4701 bud6_230>30.7427 flux_excl_L123=PASS certified."]
+
+[[claims.checks]]
+name = "reject-ell8-0447-schatten6-without-96sublayer-d6d8-stripping"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-96sublayer-plaquette-stripping-and-e3-crossover", "--tamper-ell8-no-d6d8-strip", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without d=6,8 96-sublayer stripping exceeded 4569/10^6 on (0, 0.447]"]
+
+[[claims]]
+id = "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
+summary = "Construct on each 2^4 fine hypercube cell Q_4 a balanced 4-branch 15-edge cell-internal spanning tree T_15 (branch sizes (3,4,4,4), unimodular p-independent M_T * M_T^-1 == I_15, exact compact-group Haar factorization Jacobian det_FP == 1 with zero Faddeev-Popov ghosts, zero Gribov copies, and zero auxiliary gauge-fixing parameter alpha_gf), prove zero-box 49-link tree-gauge Hessian coercivity H_{49,16}^tree(p) >= c_tree * I_49 (c_tree = 2449657403584/189749368072665 > 129/10000 for all m >= 0 and p in [-pi, pi]^4) and ghost-free Combes-Thomas spatial decay ||G_{49,16}^tree(x,y)||_op <= 155 * exp(-||x-y||_1 / 50000), certify Weyl-root Haar Jacobian Bernoulli concavity -h^vee/12 ||X||^2 - (h^vee)^2/180 ||X||^4 <= ln J_G(X) <= -h^vee/12 ||X||^2 <= 0 on ||ad_X||_op <= 3, exact 633-path binomial moments (E[L], E[L^3], E[L^4], E[L^6]) = (6, 288, 2200, 146560), truncated-ball xi -> -xi half-integer loop cancellation, and explicit first-principles O(beta^-2) non-Gaussian polymer closure C_ng(G) trapping the dimension-6 Kotecky-Preiss norm inside [0, 1/40] across all 18 compact simple Lie groups."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng] tree4=(3,4,4,4)(det_FP=1) c_tree>129/10000 ct_49<=155*e^-|x-y|/50000 haar_concave=PASS groups=18(SU2..E8,b_sf_SU2=7200825053669260306,b_sf_E8=16457286315445350617587868827836) kp_ball<1/40 certified."]
+
+[[claims.checks]]
+name = "reject-asymmetric-small-field-ball-breaking-half-integer-loop-cancellation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-ghostfree-tree-gauge-haar-concavity-and-explicit-cng", "--tamper-asymmetric-ball", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Asymmetric small-field ball failed xi -> -xi half-integer loop cancellation"]
+
+[[claims]]
+id = "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
+summary = "Upgrade 8^3 spatial plaquette conditioning to a closed-form 48-sublayer x 32-plaquette BCC-staggered 0-conflict decomposition, prove exact (A_4, A_6, core>=8) Bass-Ihara factorization and Boole-union d=8..16 multi-plaquette & (plaquette, 6/8-cycle) stripping extending unconditional zero-float isotropic 4D SU(2) 8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 from (0, 0.447] to (0, 12/25 = 0.480] (X6_1e9 = [202606, 3187954] < 4569000), and prove 3D 2*R^3 - 2*R sequential leaf-link peeling across R in {2, 4, 8} (peeling 1,008 / 1,536 plaquettes on 8^3) combined with all-coupling Bessel ratio log-convexity u_k(beta')/u_k(beta) >= (u_1(beta')/u_1(beta))^k and Lieb-Thirring trace domination to bound the infinite-degree spin-network tail ||Q_0 K_{>= d_0}(beta) Q_0||_6 < 10^-4 up to beta = 23/10 = 2.30 (d_0 = 4730), eliminating the 5*u_1(beta) = 1 Ihara pole obstruction across (0, 2.30]."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring"]
+timeout_seconds = 120
+expect_stdout_contains = ["[su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring] sublayers=48x32(conflicts=0) X6_0480_1e9=[202606, 3187954]<4569000 peel3d=[12, 120, 1008] lieb_thirring_230_d0_4730<1e-4 certified."]
+
+[[claims.checks]]
+name = "reject-ell8-0480-schatten6-without-48sublayer-d10d16-stripping"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-48sublayer-d16-stripping-and-peeled-lieb-thirring", "--tamper-no-d10d16-strip", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without 48-sublayer d=10..16 stripping exceeded 4569/10^6 on (0, 0.480]"]
+
+[[claims]]
+id = "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
+summary = "Construct the exact 4D dyadic multilinear cochain map (I_0, I_1, I_2) over Q satisfying R_0 o I_0 == I_coarse, d_0^fine o I_0 == I_1 o d_0^coarse (64 fine links), and d_1^fine o I_1 == I_2 o d_1^coarse (96 fine plaquettes, ||I_1||_inf = 1/2, ||I_2||_inf = 1/4), prove divergence-free blocking-interpolation mismatch d_0^{coarse,T} r_mu == 0 (297 links) and construct Poincare homotopy 2-cochains M_mu in C^2([-1,2]^4; Q) solving d_1^{coarse,T} M_mu == r_mu (supports [190,190,186,162], ||M_mu||_1 <= 29/32 < 1, ||M_mu||_2^2 < 1/20), prove ghost-free non-flat background coercivity H_{49,16,U_*(A)}^tree >= (1/2) c_tree I_49 > 129/20000 I_49 with exact unit Haar Jacobian det_FP(U_*(A)) == 1 across all 18 compact simple Lie groups (||Delta H||_op <= 2148 sqrt(2 h^vee) ||A||_inf), and certify the exact rational p=(pi,pi,pi,pi) oblique axial coordinate-tree gap audit (Rayleigh quotients 154/625 < 1/4 and 22454120/227910031 < 1/10)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity] cochain=(I0,I1,I2)_exact M_mu=[190,190,186,162](l1<=29/32,l2sq<1/20) nonflat_18G(det_FP=1,eta_SU2>=751/500000000,eta_E8>=387/1000000000) axial_pi_rq=(154/625,22454120/227910031)<1/10 certified."]
+
+[[claims.checks]]
+name = "reject-unpreconditioned-axial-tree-unit-gap-budget-at-pi"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-dyadic-cochain-nonflat-background-tree-coercivity", "--tamper-tree49-unit-gap", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Unpreconditioned axial coordinate-tree 49-link Hessian violated 1/4 gap budget at p=(pi,pi,pi,pi): 154/625 < 1/4"]
+
+[[claims]]
+id = "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
+summary = "Prove Turan Bessel submultiplicativity u_k(beta) < u_1(beta)^k via Chu-Vandermonde power-series positivity, partition all 11,264 simple 6-cycles on 8^3 (22 translation shapes, exact vertex-overlap degrees P4->(33,340), C6->(48,478), vert->(12,132)) into 204 zero-conflict sublayers, combine all-order 2-associated Stirling sublayer L^{2m} moments on 48 plaquette sublayers and 204 6-cycle sublayers with Mayer-Ursell-Penrose tree-graph fixed-point majorants to extend unconditional zero-float isotropic 4D SU(2) 8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 from (0, 0.480] to (0, 137/250 = 0.548] (X6_1e9 = [21582, 214784, 1329498, 3922549] < 4569000), and prove exact 2D 2x2 Migdal-Rusakov & vertical 4-site Clebsch-Gordan Schur integration plus 8^3 -> 2^3 (64-copy) spatial chessboard + Q_3 double-link tree-cotree contraction slashing crossover d_0 cutoffs (739->262 at 0.60, 1210->787 at 0.864, 2520->2164 at 1.50)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail"]
+timeout_seconds = 120
+expect_stdout_contains = ["[su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail] c6_sublayers=204(conflicts=0) X6_0548_1e9=[21582, 214784, 1329498, 3922549]<4569000 m24_zhat_060=349<=349 d0_chessboard=[262,537,787,2164]<1e-4 certified."]
+
+[[claims.checks]]
+name = "reject-ell8-0548-schatten6-without-allorder-cayley-stirling-gas"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0548-allorder-cayley-gas-and-chessboard-2cubed-tail", "--tamper-no-allorder-gas", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without all-order Cayley-Stirling gas factorization exceeded 4569/10^6 on (0, 0.548]"]
+
+[[claims]]
+id = "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
+summary = "Prove across all 16 Bloch corners p in {0, pi}^4 the exact cell-internal gauge-invariance and oblique propagator factorization Gamma_tree(p)^* H_{49,16}^tree(p) Gamma_tree(p) == H_{64,16}(p), evaluate exact Parseval L^2([-pi,pi]^4) norms ||Gamma_tree(p)^* delta_e||_2^2 in {2, 4, 6, 8} ({2:4, 4:20, 6:18, 8:7}) yielding max_{e in E_49} G_{ee}^tree <= 15/2 (cutting 1/c_tree ~ 77.46 by >10.3x) and sum_{e in E_49} (G_{ee}^tree)^2 <= 40275/32, prove skew-Hermitian cubic trace cancellation Re Tr_rho(Y_j^3) == 0 and Re Tr_rho(Y_i^2 Y_j) == 0 leaving only binom(L,3) commutator triples (c_3^base: 7552 -> 2112, Dynkin-index Frobenius submultiplicativity removing d_rho), and verify explicit rational positive-root Gram identities M_{Phi^+} == h^vee(G) I_r (quartic Weyl-root Haar bound <= (h^vee(G)/360)||X||^4), slashing first-principles beta_sf(G) by 9.01e5x (SU2) up to 3.12e12x (E8)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng"]
+timeout_seconds = 60
+expect_stdout_contains = ["[allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng] parseval_49={2:4,4:20,6:18,8:7}(G_ee<=15/2) c3_comm=2112 root_gram_18G=PASS b_sf_SU2=7988090844570 b_sf_E8=5276898001778209343 min_gain>9e5x certified."]
+
+[[claims.checks]]
+name = "reject-non-skew-hermitian-cubic-diagonal-trace"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "allg-uvs-parseval-tree-variance-commutator-cubic-and-sharp-cng", "--tamper-cubic-diag-trace", "1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Non-skew-Hermitian perturbation violated cubic diagonal trace cancellation Re Tr(Y_j^3) == 0"]
+
+[[claims]]
+id = "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
+summary = "Decompose all 4,590 rooted strictly-non-backtracking length-8 closed walks per site on 8^3 (6 winding + 3,312 simple 8-cycles + 960 figure-8s + 288 dominoes + 24 spin-1 plaquettes -> c_{8,0}[8] == 586,752), apply fast O_h-orbit spin-1/2 link conditioning in L^2(nu x nu) across all 105,984 simple 8-cycles (11 orbits, >=3 non-co-plaquette links each; 99.11% of 105,984^2 pairs conditioned on 6 links), 15,360 corner-sharing figure-8s, and 9,216 edge-sharing dominoes plus single-corner (P_4, C_6) SO(3) cancellation (192/340) to extend unconditional zero-float 4D SU(2) 8^3 Schatten-6 closure X(6; 8^3) < 4569/10^6 from (0, 0.548] to (0, 289/500 = 0.578], prove closed-form homologically optimal 2*R^3 - 2 == rank(partial_2^(3D)) sequential leaf-link peeling ([14, 126, 1022, 8190] on R=2,4,8,16) lowering Lieb-Thirring d_0 cutoffs to [894, 1182, 2476, 4669], and certify a zero-float Klarner roughening / Luscher femto-toron audit refuting unpinned thin-tube crossover proxies."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "fe14bf821f62dcf7cf839af4c7fff17d864dc35eefede44bc7a3133a82593725"
+
+[[claims.checks]]
+name = "verify-su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling"]
+timeout_seconds = 120
+expect_stdout_contains = ["[su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling] c8=105984(orbits=11) X6_0578_1e9=[305112, 991921, 2107267, 3334271, 4547640]<4569000 peel_opt=[14, 126, 1022, 8190] lt_d0=[894,1182,2476,4669]<1e-4 toron_20>7/5 certified."]
+
+[[claims.checks]]
+name = "reject-ell8-0578-schatten6-without-deg8-l2-conditioning"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "su2-br-ell8-0578-deg8-gram-conditioning-and-1022-peeling", "--tamper-no-deg8-l2-strip", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 8^3 Schatten-6 bound without degree-8 L^2(nu x nu) conditioning exceeded 4569/10^6 on (0, 0.578]"]
