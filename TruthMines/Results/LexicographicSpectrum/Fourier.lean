@@ -17,7 +17,7 @@ Across letters, any d Fourier rows are still independent by Vandermonde.
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 open Finset

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.LexicographicSpectrum.Statement
-public import TruthMines.Results.GraphSpectrum.Powers
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Powers
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 
@@ -17,7 +17,7 @@ can be represented by orthogonal vectors in just four dimensions.
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 namespace TruthMines.Results.LexicographicSpectrum
 
 open Finset

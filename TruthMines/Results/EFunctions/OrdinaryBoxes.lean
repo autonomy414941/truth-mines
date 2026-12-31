@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.EFunctions.LiftedValues
-public import TruthMines.Results.ExponentialSubspace.Main
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.DiscreteLinearForms
 
 /-!
 # Discrete boxes for matrices represented by solutions at ordinary points
@@ -21,7 +21,7 @@ variable {α ι : Type} [Fintype α] [Fintype ι] {g : Poly} {A : Matrix α α P
     {F : α → Series} {M : Matrix ι ι ℂ} {a : ℂ} {c : ι → ι → α → ℚ}
 
 theorem ordinary_boxes (hg : g.eval 1 ≠ 0) (hs : Solution g A F) (hf : ∀ i, Arithmetic (F i))
-    (hi : InverseSystem M F c a) : ExponentialSubspace.DiscreteBoxes M := by
+    (hi : InverseSystem M F c a) : TruthMines.Core.NumberTheory.Transcendence.Shared.DiscreteBoxes M := by
   classical
   intro b B hb
   obtain ⟨H⟩ := transport_exists hg A

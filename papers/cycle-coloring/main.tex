@@ -1,0 +1,1063 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Dihedral- and Color-Symmetric k-Dependent Proper q-Colorings of Cycles and the Mallows Cycle Analogue},
+  pdfauthor={},
+  pdfsubject={Probability Theory; Combinatorics; Formal Verification},
+  pdfkeywords={finitely dependent coloring, cycle coloring, Mallows permutation, noncommutative formal power series, q-binomial coefficient, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\rot}{\operatorname{rot}}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\cycTr}{\operatorname{cycTr}}
+\newcommand{\elog}{\operatorname{elog}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\expand}{\operatorname{expand}}
+\newcommand{\embed}{\operatorname{embed}}
+\newcommand{\trans}{\operatorname{trans}}
+\newcommand{\sh}{\operatorname{shift}}
+\newcommand{\bk}{\operatorname{back}}
+\newcommand{\dup}{\operatorname{dup}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\qbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_t}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sha}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Dihedral- and Color-Symmetric $k$-Dependent Proper $q$-Colorings of Cycles and the Mallows Cycle Analogue}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We affirmatively resolve the Mallows cycle-analogue problem posed by Holroyd, Hutchcroft, and Levy~(\emph{Electron.\ Commun.\ Probab.}\ \textbf{23} (2018), Paper No.~64, Section~6, Problem~1). Specifically, for every pair of integers $k \ge 1$ and $q \ge 3$ satisfying $2(k + 1) < q k$---covering $(k, q) \in \{(1, 5), (2, 4), (3, 3)\}$ and all larger $(k, q)$ in the Mallows regime---there exist a parameter $t \in (0, 1)$ solving the tuning equation
+\[
+  q\,t\,[k]_t = (1 + t)\,[k + 1]_t, \qquad [m]_t := \sum_{j=0}^{m-1} t^j,
+\]
+and a family of probability distributions $(p_n)_{n \ge 2}$ on proper $q$-colorings of the cycle graphs $C_n$ (for all $n \ge 2$, and in particular all $n \ge 3$) that is invariant under rotations, reflections (the dihedral action $\Aut(C_n)$ for $n \ge 3$, and $S_2$ for $n = 2$), and all permutations of the $q$ colors ($S_q$), is $k$-dependent, and has contiguous-interval marginals on every cycle $C_n$ (of length at most $n - k$, and jointly across disjoint intervals separated by cyclic gaps of length at least $k$) coinciding identically with the finite-interval Mallows coloring marginals $P^{\mathrm{col}}_{t, q}(w) = B_t(w) / Z(t, q, |w|)$ of Holroyd, Hutchcroft, and Levy~(\emph{Ann.\ Probab.}\ \textbf{48} (2020), 343--379). We also record the direct $k = 1$, $q \ge 5$ symmetric cycle-coloring construction.
+
+Rather than extending the necklace-insertion or Eden-growth processes of the $(1, 4)$ and $(2, 3)$ cases, our proof works in the noncommutative formal power series algebra $\R\langle\!\langle x_0, \dots, x_{q-1} \rangle\!\rangle$ and has three main algebraic ingredients: (i)~a $t$-skew derivation showing unconditionally for every $t \in (0, 1)$ that the normalized Mallows building-number series solves a canonical noncommutative functional equation, identifying its solution at the tuning root as a $t$-binomial degree rescaling of $P^{\mathrm{col}}_{t, q}$; (ii)~an off-diagonal $q \times q$ matrix conjugation proving that the cyclic trace of an associated Euler-logarithmic generating series $F$ is nonnegative, supported on proper cycles, and strictly positive in total mass for every $q \ge 3$, $t \in (0, 1)$, and $n \ge 2$; and (iii)~a fractional-linear untranslation on the wildcard-augmented alphabet $\{x_0, \dots, x_{q-1}, y\}$ coupled with a $k$-component Cauchy $t$-binomial shift operator that forces exact vanishing on every word containing $y^k$ and collapses the $k$-gap cyclic trace to $Z_{\mathrm{cyc}}(n)\,P^{\mathrm{col}}_{t, q}(u)$. The main theorems (in their gap-and-interval cylinder formulation) are machine-checked in Lean~4 without \code{sorry} or non-standard axioms.
+\end{abstract}
+
+\begin{tcolorbox}[colback=white,colframe=black!45,boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt]
+\small\raggedright
+\textbf{Authorship, Attribution, and Formalization Disclosure.}
+No human author is claimed for this work (\code{authorshipMode: no-human-author-claimed}, \code{humanUnderstanding: none}). Submitting contributor: Toru Tanaka. License: CC~BY~4.0.
+AI systems: Gemini (mathematical exposition, manuscript drafting, and verification); OpenAI Codex and Muse (independent pre-submission peer review and formalization audit).
+Machine-checked Lean~4 package \sha{TruthMines.Results.CycleColoring}~\cite{TruthMinesCycleColoring} ($14$ modules, $8{,}619$ lines, self-contained within the repository and importing only Mathlib) pinned at commit \sha{731ed09915667a16a95c412ef4e37808be57e1ea} (tree SHA \sha{756b02df13d6209465a9dd2ece69c68df257870f}, Lean~\code{v4.35.0}, Mathlib~\sha{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+\end{tcolorbox}
+
+% ==============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+% ==============================================================================
+
+A random vertex coloring $X = (X_v)_{v \in V(G)}$ of a graph $G$ is \emph{proper} if $X_u \neq X_v$ almost surely whenever $\{u, v\} \in E(G)$, and is \emph{$k$-dependent} if for every pair of vertex subsets $A, B \subseteq V(G)$ at graph distance strictly greater than $k$, the restrictions $(X_v)_{v \in A}$ and $(X_v)_{v \in B}$ are independent.
+Following Oded Schramm's proof that no stationary $1$-dependent proper $3$-coloring of $\Z$ exists, Holroyd and Liggett~\cite{HolroydLiggett2016} constructed stationary, reflection-invariant, color-permutation-symmetric $1$-dependent proper $4$-colorings and $2$-dependent proper $3$-colorings of $\Z$, and in~\cite{HolroydLiggett2015} constructed color-symmetric $1$-dependent proper $q$-colorings of $\Z$ for every $q \ge 4$.
+Subsequently, Holroyd, Hutchcroft, and Levy~\cite{HHL2020Mallows} introduced a unifying one-parameter family of stationary, reflection-invariant, $S_q$-color-symmetric proper $q$-colorings $P^{\mathrm{col}}_{t, q}$ of $\Z$ built from Mallows permutations with parameter $t \in (0, 1)$, proving that $P^{\mathrm{col}}_{t, q}$ is strictly $k$-dependent whenever $(k, q, t)$ satisfies
+\begin{equation}
+\label{eq:tuning}
+  q\,t\,[k]_t = (1 + t)\,[k + 1]_t, \qquad [m]_t := \sum_{j=0}^{m-1} t^j,
+\end{equation}
+which admits a root $t \in (0, 1)$ precisely when $2(k + 1) < q k$ (for $k \ge 1, q \ge 3$; see Lemma~\ref{lem:qanalogue}(3) and~\cite[Proposition~13]{HHL2020Mallows}).
+
+Passing from the infinite line $\Z$ to finite cycle graphs $C_n$ introduces a genuine global obstruction: a Mallows cycle analogue must simultaneously match the finite-interval marginals of the $\Z$-coloring $P^{\mathrm{col}}_{t, q}$ on every proper arc of length at most $n - k$ and remain nonnegative across the wrap-around boundary.
+In~\cite{HHL2018Cycle}, Holroyd, Hutchcroft, and Levy constructed $(1, 4)$ and $(2, 3)$ cycle colorings via a necklace-insertion procedure and an Eden growth model on a tree, obtaining for every $n \ge 3$ a dihedral- and color-symmetric $k$-dependent proper $q$-coloring of $C_n$ whose contiguous intervals of length at most $n - k$ agree in law with the $\Z$-colorings of~\cite{HolroydLiggett2016}.
+In Section~6, Problem~1 of~\cite{HHL2018Cycle} (p.~11; arXiv Section~6, Open Problem~(i), p.~13), they posed the following question:
+\begin{quote}
+\emph{For $(k, q) \in \{(1, 5), (2, 4), (3, 3)\}$ and for all larger $k$ and $q$, is there a color-symmetric $k$-dependent $q$-coloring of the $n$-cycle for all $n \ge 3$? In particular, is there an analogue of the colorings in~\cite{HHL2020Mallows} on the cycle?}
+\end{quote}
+Subsequent work in finitely dependent coloring has addressed different graph and symmetry regimes, including fully lattice-isometry-invariant $4$-colorings of $\Z^d$ ($d \ge 2$) for large dimension-dependent $k$~\cite{Holroyd2024Symmetrization} and finitely dependent colorings of bounded-degree graphs for large $q$~\cite{Timar2026Bounded}, while leaving the Mallows cycle-analogue problem on $C_n$ open.
+
+In this paper, we resolve the Mallows cycle-analogue problem affirmatively across the entire parameter regime $k \ge 1$, $q \ge 3$, $2(k + 1) < q k$, and for all cycle lengths $n \ge 2$ (in particular all $n \ge 3$).
+
+\subsection{Definitions and Main Theorems}
+
+Throughout, let $[q] := \{0, 1, \dots, q - 1\}$ denote the color alphabet of size $q$, and let $[q]^*$ denote the set of finite words over $[q]$, with empty word $\varepsilon$ and word length $|w|$. We write $[m]_t := \sum_{j=0}^{m-1} t^j$ for the $t$-integer (with $[0]_t = 0$, $[1]_t = 1$), $[n]_t! := \prod_{m=1}^n [m]_t$ for the $t$-factorial (with $[0]_t! = 1$), and $\qbinom{r}{s}$ for the Gaussian $t$-binomial coefficient defined recursively by $\qbinom{r}{0} = 1$, $\qbinom{r}{s} = 0$ for $s > r$, and
+\begin{equation}
+\label{eq:qbinom-pascal}
+  \qbinom{r + 1}{s + 1} = \qbinom{r}{s + 1} + t^{r - s}\qbinom{r}{s} \qquad (0 \le s \le r).
+\end{equation}
+
+\begin{definition}[Proper buildings and Mallows coloring marginals~\cite{HHL2020Mallows}]
+\label{def:mallows}
+Let $w = (w_0, \dots, w_{n-1}) \in [q]^n$ and let $\sigma \in S_n$ be a permutation of $\{0, \dots, n - 1\}$.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item The \emph{inversion count} of $\sigma$ is
+  \[
+    \inv(\sigma) := \bigl|\{(i, j) \in \{0, \dots, n - 1\}^2 : i < j \text{ and } \sigma(j) < \sigma(i)\}\bigr|.
+  \]
+  \item We say that $\sigma$ is a \emph{proper building} of $w$, written $\sigma \vdash w$, if for every threshold $m \in \{0, \dots, n - 1\}$ the subword obtained by retaining all positions $i$ with $\sigma(i) \le m$ in increasing order of $i$ has no two adjacent equal colors.
+  \item For $t \in \R$, the \emph{building number} of $w$ and the \emph{Mallows partition function} are the polynomials
+  \[
+    B_t(w) := \sum_{\sigma \in S_{|w|}} \ind[\sigma \vdash w]\, t^{\inv(\sigma)}, \qquad Z(t, q, n) := \sum_{w \in [q]^n} B_t(w).
+  \]
+  Whenever $t \ge 0$ and $Z(t, q, |w|) > 0$ (in particular, for every $q \ge 3$ and $t \in (0, 1)$ by Proposition~\ref{prop:line-kdep}(1)), we have $B_t(w) \ge 0$ and the \emph{finite-interval Mallows coloring marginal} is the probability distribution on $[q]^n$ given by
+  \[
+    P^{\mathrm{col}}_{t, q}(w) := \frac{B_t(w)}{Z(t, q, |w|)}.
+  \]
+\end{enumerate}
+\end{definition}
+
+For a cycle weight function $p : [q]^* \to \R$, a word of length $n \ge 2$ represents a coloring of the $n$-cycle $C_n$ (for $n = 2$, the single edge is read in both directions, so properness requires $w_0 \neq w_1$).
+Given a list of gap-and-interval pairs $\mathcal{B} = [(g_1, w_1), \dots, (g_r, w_r)]$ with $g_j \in \N$ and $w_j \in [q]^*$, its \emph{total cycle length} is $L(\mathcal{B}) := \sum_{j=1}^r (g_j + |w_j|)$, and its \emph{joint cyclic marginal} under $p$ is
+\[
+  M_p(\mathcal{B}) := \sum_{a_1 \in [q]^{g_1}} \cdots \sum_{a_r \in [q]^{g_r}} p(a_1 w_1 a_2 w_2 \cdots a_r w_r).
+\]
+Notice that when $g_j \ge k$ for every $j$, the observed intervals $w_1, \dots, w_r$ sit on $C_{L(\mathcal{B})}$ with cyclic gaps of at least $k$ unspecified vertices between every consecutive pair, so every pair of distinct intervals lies at graph distance strictly greater than $k$ on the cycle.
+
+\begin{definition}[Dihedral- and color-symmetric $k$-dependent cycle coloring family]
+\label{def:kcyclelaws}
+Let $k \in \N$ and let $p, c : [q]^* \to \R$. We say that $(p, c)$ is a \emph{dihedral- and color-symmetric $k$-dependent proper cycle coloring family} if:
+\begin{enumerate}[label=(\roman*), leftmargin=2.4em]
+  \item \emph{(Empty interval normalization.)} $c(\varepsilon) = 1$.
+  \item \emph{(Nonnegativity and total mass.)} $p(w) \ge 0$ for all $w \in [q]^*$, and $\sum_{w \in [q]^n} p(w) = 1$ for every $n \ge 2$.
+  \item \emph{(Dihedral invariance.)} $p(a w) = p(w a)$ and $p(w^{\mathrm{rev}}) = p(w)$ for all $a \in [q]$ and $w \in [q]^*$, where $w^{\mathrm{rev}}$ denotes the reversal of $w$.
+  \item \emph{(Properness.)} $p(a a w) = 0$ for all $a \in [q]$ and $w \in [q]^*$ (together with cyclic rotation invariance, this forbids equal colors on every edge of $C_n$, including the wrap-around edge).
+  \item \emph{(Color-permutation symmetry.)} $p(\pi \circ w) = p(w)$ for every permutation $\pi \in S_q$ and every $w \in [q]^*$.
+  \item \emph{($k$-dependent joint cylinder factorization.)} For every gap-and-interval list $\mathcal{B}$ of the form $[(g_1, w_1), \dots, (g_r, w_r)]$ with $g_j \ge k$ for all $j$ and $L(\mathcal{B}) \ge 2$,
+  \[
+    M_p(\mathcal{B}) = \prod_{j=1}^r c(w_j).
+  \]
+\end{enumerate}
+\end{definition}
+
+When $r = 1$ and $g_1 = n - |w| \ge k$, condition~(vi) states that the marginal law of any contiguous interval of length $|w| \le n - k$ on $C_n$ is identically $c(w)$. To deduce graph-distance $k$-dependence for arbitrary subsets $A, B \subseteq V(C_n)$ at graph distance strictly greater than $k$, assume both $A$ and $B$ are nonempty (otherwise independence is trivial). Start from the maximal contiguous arcs of $A \cup B$ on $C_n$ and absorb every intervening gap of length strictly less than $k$ into the adjacent arcs. Because $d_{C_n}(A, B) > k$, the two endpoints of any absorbed gap must belong to the same set ($A$ or $B$); hence each resulting merged arc meets only one of $A$ or $B$, and consecutive merged arcs are separated by cyclic gaps of length at least $k$. Applying condition~(vi) to these merged arcs factors their joint cylinder law into the product of the marginals of the $A$-arcs and the $B$-arcs, and summing out the colors of the absorbed filler vertices yields mutual independence of $(X_v)_{v \in A}$ and $(X_v)_{v \in B}$.
+
+\begin{theorem}[Mallows $k$-dependent cycle colorings]
+\label{thm:main-mallows}
+For all integers $k \ge 1$ and $q \ge 3$ satisfying $2(k + 1) < q k$, there exist $t \in (0, 1)$ solving the tuning equation~\eqref{eq:tuning},
+\[
+  q\,t\,[k]_t = (1 + t)\,[k + 1]_t,
+\]
+and a weight function $p : [q]^* \to \R$ such that $(p, P^{\mathrm{col}}_{t, q})$ is a dihedral- and color-symmetric $k$-dependent proper cycle coloring family in the sense of Definition~\ref{def:kcyclelaws}.
+\end{theorem}
+
+In particular, Theorem~\ref{thm:main-mallows} applies to the three minimal pairs $(k, q) \in \{(1, 5), (2, 4), (3, 3)\}$ and to every larger $(k, q)$ in the Mallows regime $2(k + 1) < q k$, across all cycle lengths $n \ge 2$ (hence all $n \ge 3$).
+We also record the direct $k = 1$, $q \ge 5$ family, which admits a streamlined proof without the $k$-gap Cauchy $t$-binomial machinery and whose interval marginals $c(w) = [w] C$ coincide with $P^{\mathrm{col}}_{t, q}(w)$ by Corollary~\ref{cor:cf-solves-mallows} (since $\varphi_{1, t}(n) = 1$).
+
+\begin{theorem}[Symmetric $1$-dependent cycle colorings for $q \ge 5$]
+\label{thm:main-one-dep}
+For every integer $q \ge 5$, there exist weight functions $p, c : [q]^* \to \R$ such that $(p, c)$ is a dihedral- and color-symmetric $1$-dependent proper cycle coloring family on all cycles $C_n$ ($n \ge 2$).
+\end{theorem}
+
+\begin{remark}[Non-strict versus strict $k$-dependence]
+\label{rem:strict}
+Following~\cite{HHL2018Cycle}, Definition~\ref{def:kcyclelaws} specifies \emph{non-strict} $k$-dependence: any $k$-dependent law is automatically $(k + 1)$-dependent, and no non-$(k-1)$-dependence clause is encoded inside Definition~\ref{def:kcyclelaws}. Thus, for literal non-strict $k$-dependence alone, the $(1, 4)$ and $(2, 3)$ laws of~\cite{HHL2018Cycle} already cover $(k, 4)$ ($k \ge 1$) and $(k, 3)$ ($k \ge 2$), while Theorem~\ref{thm:main-one-dep} covers $(k, q)$ for all $k \ge 1$ and $q \ge 5$.
+What Theorem~\ref{thm:main-mallows} newly establishes across the full regime $2(k + 1) < q k$ is the exact \emph{Mallows cycle analogue}: every contiguous interval marginal of length at most $n - k$ on $C_n$ coincides identically with $P^{\mathrm{col}}_{t, q}$.
+As an external consequence (not formalized in our Lean package), the $\Z$-law $P^{\mathrm{col}}_{t, q}$ at a tuning root of~\eqref{eq:tuning} is \emph{strictly} $k$-dependent: for $k = 1$ this is immediate because adjacent vertices never share a color ($P^{\mathrm{col}}_{t, q}(aa) = 0 \neq q^{-2}$), while for $k \ge 2$ it follows from~\cite[Proposition~13, Lemma~14, and Lemma~19]{HHL2020Mallows}, giving finite words $x, y \in [q]^*$ such that $\sum_{a \in [q]^{k-1}} P^{\mathrm{col}}_{t, q}(x a y) \neq P^{\mathrm{col}}_{t, q}(x)\, P^{\mathrm{col}}_{t, q}(y)$.
+Since Theorem~\ref{thm:main-mallows} equates all contiguous cycle marginals of length at most $n - k$ with $P^{\mathrm{col}}_{t, q}$, the resulting cycle coloring on $C_n$ is externally guaranteed to be strictly $k$-dependent on every sufficiently large cycle $n \ge |x| + |y| + 2k - 1$ (so the complementary arc has length at least $k$).
+\end{remark}
+
+\subsection{Proof Overview}
+
+Our construction proceeds in four self-contained stages.
+\begin{enumerate}[label=\textbf{Stage \arabic*.}, leftmargin=4.8em]
+  \item \emph{Mallows building recurrences and line $k$-dependence (Section~\ref{sec:mallows}).}
+  We establish the existence of the tuning root $t \in (0, 1)$, prove the constraint-graph characterization of $\sigma \vdash w$ and the deletion recurrences for $B_t(w)$~\cite[Lemma~15]{HHL2020Mallows}, deduce one-site consistency and positivity of $Z(t, q, n)$ for all $q \ge 3$ and $t \in (0, 1)$, derive the tuned partition formula~\cite[Lemma~17]{HHL2020Mallows}, and prove $k$-gap factorization of $P^{\mathrm{col}}_{t, q}$ on $\Z$~\cite[Proposition~18]{HHL2020Mallows}.
+  \item \emph{Noncommutative interval equation and skew-derivation identification (Section~\ref{sec:series}).}
+  In the noncommutative formal power series algebra $\R\langle\!\langle x_0, \dots, x_{q-1} \rangle\!\rangle$, we consider the canonical equation
+  \[
+    \bigl(\sigma_t(D C)\bigr)^{-1} = (D C)^{-1} + (1 - t) a \sum_{i \in [q]} (1 + x_i\,\sh(C))^{-1} x_i, \qquad [\varepsilon] C = 1,
+  \]
+  where $a = t / (1 + t)$ and $D(C) = (1 - t)^{-1}(C - \sh(C))$.
+  Introducing a $t$-skew derivation $L_t$ satisfying $L_t(fg) = L_t(f)\sigma_t(g) + f L_t(g)$, we prove unconditionally for \emph{every} $t \in (0, 1)$ that the normalized building-number series $C_{\mathrm{mal}}(w) = B_t(w) / ([|w|]_t!\,a^{-|w|}\,[|w|+1]_t)$ solves this equation. At a tuning root of~\eqref{eq:tuning}, uniqueness identifies $[w] C = \varphi_{k, t}(|w|)\,P^{\mathrm{col}}_{t, q}(w)$ with $\varphi_{k, t}(n) = [k]_t^{-(n+1)} \qbinom{n+k}{k-1}$.
+  \item \emph{Euler-log cyclic series and matrix-conjugation positivity (Section~\ref{sec:positivity}).}
+  From $C$ we form an Euler-logarithmic generating series $F$ whose cyclic trace $\cyc(F)$ is manifestly rotation-, reflection-, and $S_q$-invariant. Introducing an auxiliary $q \times q$ off-diagonal matrix $B$ of word series and conjugating $I - c B$ at $c = -1$ and $c = t^{-1}$, we prove for \emph{every} $q \ge 3$ and $t \in (0, 1)$ that
+  \[
+    \cyc(F)(w) = \sum_{m=0}^{|w|} \bigl(t^{-(m+1)} + (-1)^m\bigr)\,\cycTr\bigl(B^m \mathcal{E}(B)\bigr)(w).
+  \]
+  Because $B$ has nonnegative coefficients supported on proper paths and $t^{-(m+1)} + (-1)^m > 0$, this simultaneously proves nonnegativity, proper-cycle support, and strict positivity $Z_{\mathrm{cyc}}(n) := \sum_{w \in [q]^n} \cyc(F)(w) > 0$ for all $n \ge 2$.
+  \item \emph{Untranslation, Cauchy $t$-binomial $y^k$-vanishing, and cyclic $k$-gap factorization (Sections~\ref{sec:untrans}--\ref{sec:kgap}).}
+  Adjoining a wildcard letter $y$ (representing summation over $[q]$), we define the fractional-linear untranslation $\widehat{C} := (1 + \expand(C)\,y)^{-1}\expand(C)$.
+  When $k = 1$, the extra scalar correction in the untranslated equation vanishes identically ($q a = 1 + t$), immediately yielding Theorem~\ref{thm:main-one-dep}.
+  For $k \ge 2$, the correction term is nonzero ($q a - (1 + t) = -t [k - 1]_t / [k]_t < 0$), but the $t$-binomial profile $\varphi_{k, t}(n)$ satisfies a degree-$k$ reciprocal-polynomial recurrence. Lifting this recurrence to a $k$-component nilpotent shift operator on prefix-shifted Mallows series proves that $\widehat{C}$ vanishes identically on every word containing $y^k$ and satisfies single-block proportionality on $y^a u y^b$. Propagating these two invariants through the untranslated Euler-log trace identity yields $\sum_{a \in [q]^k} \cyc(F)(a u) = Z_{\mathrm{cyc}}(k + |u|)\,P^{\mathrm{col}}_{t, q}(u)$ for all $u \neq \varepsilon$, whence $p(w) := \cyc(F)(w) / Z_{\mathrm{cyc}}(|w|)$ satisfies Definition~\ref{def:kcyclelaws}.
+\end{enumerate}
+
+% ==============================================================================
+\section{Mallows Building Numbers and Line \texorpdfstring{$k$}{k}-Dependence}
+\label{sec:mallows}
+% ==============================================================================
+
+We first collect the combinatorial identities for $t$-integers, $t$-binomial coefficients, and Mallows building numbers needed later; our proofs follow the algebraic route of~\cite[Section~3]{HHL2020Mallows} in self-contained form.
+
+\begin{lemma}[Basic $t$-analogue identities and tuning root existence]
+\label{lem:qanalogue}
+Let $t \in \R$ and $m, r, s \in \N$.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item $[m + 1]_t = [m]_t + t^m = 1 + t\,[m]_t$, $[a + b]_t = [a]_t + t^a [b]_t$, and $[m]_t (1 - t) = 1 - t^m$.
+  \item For $s \le r$, $\qbinom{r}{s}\,[s]_t!\,[r - s]_t! = [r]_t!$. For $t > 0$ and $s \ge 1$, the dual Pascal identity holds for every $n \ge 0$:
+  \begin{equation}
+  \label{eq:dual-pascal}
+    \qbinom{n + 1 + s}{s} = \qbinom{n + s}{s - 1} + t^s \qbinom{n + s}{s}.
+  \end{equation}
+  \item For $k \ge 1$ and $q \ge 3$, there exists $t \in (0, 1)$ satisfying $q\,t\,[k]_t = (1 + t)\,[k + 1]_t$ if and only if $2(k + 1) < q k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is immediate from $[m]_t = \sum_{j=0}^{m-1} t^j$.
+In part~(2), $\qbinom{r}{s}[s]_t![r-s]_t! = [r]_t!$ follows by induction on $r$ from~\eqref{eq:qbinom-pascal} and $[d + 1 + s + 1]_t = [d + 1]_t + t^{d+1}[s + 1]_t$.
+For~\eqref{eq:dual-pascal}, multiply both sides by $[s]_t![n + 1]_t! > 0$ and apply $[s + (n + 1)]_t = [s]_t + t^s[n + 1]_t$: using $\qbinom{r}{s}[s]_t![r-s]_t! = [r]_t!$, the right-hand side equals $[n + s]_t!([s]_t + t^s[n + 1]_t) = [n + s]_t![n + 1 + s]_t = [n + 1 + s]_t!$.
+For part~(3), if $2(k + 1) < q k$, the polynomial $f(t) := q t [k]_t - (1 + t)[k + 1]_t$ is continuous on $[0, 1]$ with $f(0) = -1 < 0$ (since $k \ge 1$ gives $[k + 1]_0 = 1$) and $f(1) = q k - 2(k + 1) > 0$, so the intermediate value theorem produces $t \in (0, 1)$ with $f(t) = 0$. Conversely, if $t \in (0, 1)$ satisfies $f(t) = 0$, then rewriting $[k + 1]_t = 1 + t[k]_t = [k]_t + t^k$ gives $q = 2 + (1 + t^{k+1}) / \sum_{j=1}^k t^j$; by strict convexity of $j \mapsto t^j$, $t^j + t^{k+1-j} < 1 + t^{k+1}$ for each $1 \le j \le k$, so $\sum_{j=1}^k t^j < \frac{k}{2}(1 + t^{k+1})$ and hence $q > 2 + 2/k$, i.e., $2(k + 1) < q k$.
+\end{proof}
+
+Next, we reformulate $\sigma \vdash w$ in terms of pairwise constraints. Call $w : \{0, \dots, n - 1\} \to [q]$ a \emph{constraint coloring} of $\sigma \in S_n$ if whenever $0 \le i < j < n$ satisfy $\sigma(r) > \max(\sigma(i), \sigma(j))$ for every $i < r < j$, we have $w_i \neq w_j$.
+
+\begin{lemma}[Constraint-graph equivalence and building recurrences]
+\label{lem:building-rec}
+Let $w \in [q]^{n+1}$ ($n \ge 0$) and let $w_{\hat{\imath}} \in [q]^n$ (or $w_{\widehat{r}}$ for a compound index $r$) denote the word obtained by deleting position $i$ (respectively, position $r$).
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item For every $\sigma \in S_m$ and $v \in [q]^m$, $\sigma \vdash v$ if and only if $v$ is a constraint coloring of $\sigma$.
+  \item Writing ``$w$ proper'' to mean $w_j \neq w_{j+1}$ for all $0 \le j < n$,
+  \begin{align}
+  \label{eq:Brec1}
+    B_t(w) &= \ind[w \text{ proper}] \sum_{i=0}^n t^{n - i} B_t(w_{\hat{\imath}}), \\
+  \label{eq:Brec2}
+    B_t(w) &= \sum_{i=0}^n t^{n - i} B_t(w_{\hat{\imath}}) - (1 + t) \sum_{j=0}^{n-1} \ind[w_j = w_{j+1}]\, t^{n - 1 - j} B_t(w_{\widehat{j+1}}).
+  \end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Suppose $\sigma \vdash v$, and let $i < j$ satisfy $\sigma(r) > m := \max(\sigma(i), \sigma(j))$ for all $i < r < j$. Then in the subword retained at threshold $m$, positions $i$ and $j$ are both present and no index strictly between them is present, so $i$ and $j$ are adjacent and hence $v_i \neq v_j$. Conversely, if $v$ is a constraint coloring of $\sigma$ and $i < j$ appear adjacently at threshold $m$, then $\sigma(i), \sigma(j) \le m < \sigma(r)$ for every $i < r < j$, forcing $v_i \neq v_j$.
+
+(2)~Decompose $S_{n+1} \cong \{0, \dots, n\} \times S_n$ by recording $i_0 := \sigma^{-1}(n)$ and the order-isomorphic restriction $\tau \in S_n$ on $\{0, \dots, n\} \setminus \{i_0\}$.
+Any inversion of $\sigma$ either involves $i_0$ with some $j > i_0$ (yielding $n - i_0$ inversions because $\sigma(i_0) = n$ is maximal) or occurs between two indices distinct from $i_0$ (corresponding bijectively to inversions of $\tau$). Hence $\inv(\sigma) = (n - i_0) + \inv(\tau)$.
+Moreover, by~(1), $w$ is a constraint coloring of $\sigma$ if and only if $w$ is proper (covering pairs with $j = i + 1$) and $w_{\widehat{i_0}}$ is a constraint coloring of $\tau$ (for pairs with $j > i + 1$, neither endpoint can be $i_0$ since $n$ is maximal, while $i_0$ sitting strictly between $i$ and $j$ automatically satisfies $\sigma(i_0) > \max(\sigma(i), \sigma(j))$). Summing $t^{\inv(\sigma)}$ over $(i_0, \tau)$ gives~\eqref{eq:Brec1}.
+
+For~\eqref{eq:Brec2}, if $w$ is proper the duplicate sum vanishes and~\eqref{eq:Brec2} reduces to~\eqref{eq:Brec1}. If $w$ is improper, let $S := \{j \in \{0, \dots, n-1\} : w_j = w_{j+1}\} \neq \emptyset$. If $|S| \ge 2$, then for every $i \in \{0, \dots, n\}$ the word $w_{\hat{\imath}}$ remains improper (if $i$ avoids $\{j, j+1\}$ for some $j \in S$, that equal pair survives; otherwise $|S| = 2$ with $S = \{j, j+1\}$ and $i = j+1$, leaving $w_j = w_{j+2}$ adjacent), so both sums on the right-hand side of~\eqref{eq:Brec2} vanish identically. If $S = \{j_0\}$, then $w_{\hat{\imath}}$ is improper for all $i \notin \{j_0, j_0 + 1\}$, while $w_{\widehat{j_0}} = w_{\widehat{j_0 + 1}}$; hence the first sum equals $(t^{n - j_0} + t^{n - 1 - j_0}) B_t(w_{\widehat{j_0+1}}) = (1 + t) t^{n - 1 - j_0} B_t(w_{\widehat{j_0+1}})$, cancelling the second sum identically.
+\end{proof}
+
+\begin{proposition}[Consistency, partition positivity, and line $k$-dependence~\cite{HHL2020Mallows}]
+\label{prop:line-kdep}
+Let $q \ge 3$ and $t \in (0, 1)$.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item For every $w \in [q]^n$,
+  \[
+    \sum_{a \in [q]} B_t(w a) = \sum_{a \in [q]} B_t(a w) = \bigl(q\,[n + 1]_t - (1 + t)\,[n]_t\bigr) B_t(w).
+  \]
+  Consequently $Z(t, q, n + 1) = \bigl(q\,[n + 1]_t - (1 + t)\,[n]_t\bigr) Z(t, q, n) > 0$ for all $n \ge 0$, and $P^{\mathrm{col}}_{t, q}$ is consistent: $\sum_{a \in [q]} P^{\mathrm{col}}_{t, q}(w a) = \sum_{a \in [q]} P^{\mathrm{col}}_{t, q}(a w) = P^{\mathrm{col}}_{t, q}(w)$.
+  \item If in addition $k \ge 1$ and~\eqref{eq:tuning} holds, then for every $n \ge 0$,
+  \begin{equation}
+  \label{eq:Z-tuned}
+    Z(t, q, n) = [n]_t!\left(\frac{q}{[k + 1]_t}\right)^n \qbinom{k + n}{k},
+  \end{equation}
+  and for all words $x, y \in [q]^*$,
+  \begin{align}
+  \label{eq:B-kgap}
+    \sum_{a \in [q]^k} B_t(x a y) &= [k]_t!\left(\frac{q}{[k + 1]_t}\right)^k \qbinom{|x| + |y| + 2k}{|x| + k} B_t(x)\,B_t(y), \\
+  \label{eq:P-kgap}
+    \sum_{a \in [q]^k} P^{\mathrm{col}}_{t, q}(x a y) &= P^{\mathrm{col}}_{t, q}(x)\,P^{\mathrm{col}}_{t, q}(y).
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)~Both identities follow by strong induction on $|w| = n$ using~\eqref{eq:Brec2}. For the base case $w = \varepsilon$ ($n = 0$), $B_t(\varepsilon) = 1$ and $B_t(a) = 1$ for every $a \in [q]$, so both one-site sums equal $q = (q[1]_t - (1 + t)[0]_t) B_t(\varepsilon)$. Now assume $|w| = n \ge 1$ and $w$ is proper (the improper case is $0 = 0$). For $w a$, applying~\eqref{eq:Brec2} splits the deletion index into $i < n$ (contributing $t^{n-i} B_t(w_{\hat{\imath}} a)$) and $i = n$ (contributing $B_t(w)$), while the only possible duplicate is at the final pair $(w_{n-1}, a)$ (contributing $-(1 + t) B_t(w)$ when $a = w_{n-1}$). Summing over $a \in [q]$ and applying the induction hypothesis to $w_{\hat{\imath}}$ yields
+\begin{align*}
+  \sum_{a \in [q]} B_t(w a) &= \Bigl(q - (1 + t) + t\bigl(q\,[n]_t - (1 + t)\,[n - 1]_t\bigr)\Bigr) B_t(w) \\
+  &= \bigl(q\,[n+1]_t - (1 + t)\,[n]_t\bigr) B_t(w)
+\end{align*}
+by $[m + 1]_t = 1 + t [m]_t$. Similarly, for $a w$, deleting position $0$ contributes $t^n B_t(w)$, deleting $i + 1$ ($0 \le i < n$) contributes $t^{n-1-i} B_t(a w_{\hat{\imath}})$, and the only possible duplicate is at $(a, w_0)$ with weight $-(1 + t) t^{n-1} B_t(w)$; summing over $a \in [q]$ and applying the induction hypothesis gives
+\[
+  \sum_{a \in [q]} B_t(a w) = \Bigl(q t^n - (1 + t) t^{n-1} + q\,[n]_t - (1 + t)\,[n - 1]_t\Bigr) B_t(w) = \bigl(q\,[n+1]_t - (1 + t)\,[n]_t\bigr) B_t(w)
+\]
+by $[m + 1]_t = [m]_t + t^m$.
+Summing over $w \in [q]^n$ gives the recurrence for $Z(t, q, n + 1)$. Since $q \ge 3$ and $t \in (0, 1)$,
+\[
+  q\,[n + 1]_t - (1 + t)\,[n]_t \ge 3(1 + t[n]_t) - (1 + t)[n]_t = 3 + (2t - 1)[n]_t > 0,
+\]
+because if $2t \ge 1$ the second term is nonnegative, while if $2t < 1$ we have $(1 - 2t)[n]_t \le (1 - t)[n]_t = 1 - t^n < 1 < 3$. Hence $Z(t, q, n) > 0$ by induction from $Z(t, q, 0) = 1$, and dividing by $Z(t, q, n + 1)$ gives consistency of $P^{\mathrm{col}}_{t, q}$.
+
+(2)~Under~\eqref{eq:tuning}, multiplying the partition step factor by $[k + 1]_t$ yields
+\[
+  \bigl(q\,[n+1]_t - (1 + t)\,[n]_t\bigr)[k+1]_t = q\,[n+1]_t(1 + t[k]_t) - q\,t\,[k]_t [n]_t = q\bigl([n+1]_t + t^{n+1}[k]_t\bigr) = q\,[k + n + 1]_t,
+\]
+and Lemma~\ref{lem:qanalogue}(2) gives $\qbinom{k+n}{k}[k+n+1]_t = \qbinom{k+n+1}{k}[n+1]_t$, establishing~\eqref{eq:Z-tuned} by induction on $n$.
+
+For~\eqref{eq:B-kgap}, proceed by strong induction on $m + n = |x| + |y|$. When $x = \varepsilon$ or $y = \varepsilon$, consistency of $P^{\mathrm{col}}_{t, q}$ reduces~\eqref{eq:B-kgap} to the ratio $Z(t, q, k + L) / Z(t, q, L) = [k]_t!(q/[k+1]_t)^k \qbinom{L+2k}{k}$ from~\eqref{eq:Z-tuned}. When $x$ or $y$ is improper, both sides vanish. Assume now $m, n \ge 1$ and $x, y$ are proper. Applying~\eqref{eq:Brec2} to $x a y$ ($a \in [q]^k$) and summing over $a$:
+\begin{itemize}[leftmargin=1.8em]
+  \item deletions inside $a$ occur at $r \in \{0, \dots, k - 1\}$ with weight $t^{k - 1 + n - r}$; each sums to $q S_{k-1}$ where $S_{k-1} := \sum_{b \in [q]^{k-1}} B_t(x b y)$, giving total $q t^n [k]_t S_{k-1}$;
+  \item duplicates touching $a$ occur at the left boundary $x_{m-1} = a_0$ (weight $t^{k - 1 + n}$), at interior pairs $a_r = a_{r+1}$ for $0 \le r \le k - 2$ (total weight $t^n [k-1]_t$), and at the right boundary $a_{k-1} = y_0$ (weight $t^{n-1}$); each sums to $S_{k-1}$, giving total $-(1 + t) t^{n-1}(1 + t[k-1]_t + t^k) S_{k-1} = -(1 + t) t^{n-1} [k + 1]_t S_{k-1}$.
+\end{itemize}
+By~\eqref{eq:tuning}, $q t^n [k]_t - (1 + t) t^{n-1} [k + 1]_t = t^{n-1}(q t [k]_t - (1 + t)[k+1]_t) = 0$, so the entire $S_{k-1}$ contribution cancels identically. Only deletions inside $x$ and inside $y$ remain:
+\[
+  \sum_{a \in [q]^k} B_t(x a y) = t^{k + n} \sum_{i=0}^{m-1} t^{m - 1 - i} \sum_{a \in [q]^k} B_t(x_{\hat{\imath}} a y) + \sum_{j=0}^{n-1} t^{n - 1 - j} \sum_{a \in [q]^k} B_t(x a y_{\hat{\jmath}}).
+\]
+Applying the induction hypothesis to $x_{\hat{\imath}}$ and $y_{\hat{\jmath}}$, pulling out $B_t(x)$ and $B_t(y)$ via~\eqref{eq:Brec1}, and combining the two $t$-binomial coefficients via Pascal's recursion~\eqref{eq:qbinom-pascal},
+\[
+  \qbinom{m + n + 2k}{m + k} = \qbinom{m + n - 1 + 2k}{m + k} + t^{k + n} \qbinom{m - 1 + n + 2k}{m - 1 + k},
+\]
+yields~\eqref{eq:B-kgap}. Finally,~\eqref{eq:Z-tuned} and Lemma~\ref{lem:qanalogue}(2) verify
+\[
+  [k]_t!\left(\frac{q}{[k+1]_t}\right)^k \qbinom{m + n + 2k}{m + k}\, Z(t, q, m)\, Z(t, q, n) = Z(t, q, m + k + n),
+\]
+so dividing~\eqref{eq:B-kgap} by $Z(t, q, m + k + n)$ gives~\eqref{eq:P-kgap}.
+\end{proof}
+
+% ==============================================================================
+\section{Noncommutative Word Series and Skew-Derivation Identification}
+\label{sec:series}
+% ==============================================================================
+
+For any alphabet $\Sigma$, let $\R\langle\!\langle \Sigma \rangle\!\rangle$ be the noncommutative $\R$-algebra of formal power series $f : \Sigma^* \to \R$ with Cauchy concatenation product $[w](fg) = \sum_{uv = w} ([u] f)([v] g)$, unit $1 = \ind_{\varepsilon}$, and degree-$1$ letter generators $x_\alpha := \ind_{[\alpha]}$ ($\alpha \in \Sigma$). Every series $f$ with $[\varepsilon] f = 1$ admits a unique two-sided inverse $f^{-1}$ determined recursively by $[w] f^{-1} = -\sum_{uv = w,\, u \neq \varepsilon} ([u] f)([v] f^{-1})$ for $w \neq \varepsilon$.
+For $\rho \in \R$, the scaling endomorphism $\sigma_\rho$ acts by $[w](\sigma_\rho f) = \rho^{|w|} [w] f$; it is an $\R$-algebra homomorphism satisfying $\sigma_\rho(u^{-1}) = (\sigma_\rho u)^{-1}$ whenever $[\varepsilon] u = 1$.
+
+Fix $t \in (0, 1)$, and abbreviate
+\[
+  s := 1 - t > 0, \qquad a := \frac{t}{1 + t} > 0.
+\]
+Define linear operators on $\R\langle\!\langle \Sigma \rangle\!\rangle$ by
+\[
+  \sh(f) := t\,\sigma_t(f), \qquad \bk(f) := t^{-1}\sigma_{t^{-1}}(f), \qquad D(f) := s^{-1}\bigl(f - \sh(f)\bigr),
+\]
+so that $[w]\sh(f) = t^{|w|+1}[w] f$, $[w]\bk(f) = t^{-(|w|+1)}[w] f$, and $[w] D(f) = [|w| + 1]_t [w] f$.
+Notice that $[\varepsilon] D(f) = [\varepsilon] f$ and $\sh(f) - \sh^2(f) = s t\,\sigma_t(D f)$.
+
+Given a family of homogeneous degree-$1$ elements $X = (X_i)_{i \in [q]}$ in $\R\langle\!\langle \Sigma \rangle\!\rangle$ (meaning $[\varepsilon] X_i = 0$ and $\sigma_t(X_i) = t X_i$), write
+\[
+  \Theta(X_i, c) := (1 + X_i c)^{-1} X_i = X_i (1 + c X_i)^{-1}
+\]
+and consider the noncommutative functional equation for $C \in \R\langle\!\langle \Sigma \rangle\!\rangle$:
+\begin{equation}
+\label{eq:interval-eqn}
+  [\varepsilon] C = 1, \qquad \bigl(\sigma_t(D C)\bigr)^{-1} = (D C)^{-1} + s a \sum_{i \in [q]} \Theta\bigl(X_i, \sh(C)\bigr).
+\end{equation}
+
+\begin{lemma}[Existence and uniqueness on arbitrary alphabets]
+\label{lem:triangular}
+For every $t \in (0, 1)$, every alphabet $\Sigma$, and every homogeneous degree-$1$ family $X = (X_i)_{i \in [q]}$ in $\R\langle\!\langle \Sigma \rangle\!\rangle$, equation~\eqref{eq:interval-eqn} has a unique solution $C \in \R\langle\!\langle \Sigma \rangle\!\rangle$.
+\end{lemma}
+
+\begin{proof}
+Let $R(c) := (\sigma_t(D c))^{-1} - (D c)^{-1} - s a \sum_i \Theta(X_i, \sh(c))$. Clearly $[\varepsilon] R(c) = 0$ whenever $[\varepsilon] c = 1$.
+If $c$ and $d$ agree on all words of length strictly less than $n = |w| \ge 1$ with $[\varepsilon] c = [\varepsilon] d = 1$, then $\Theta(X_i, \sh(c))$ and $\Theta(X_i, \sh(d))$ have identical coefficient at $w$ (since $X_i$ has zero constant term, only words of length strictly less than $n$ enter), while $[w](D c)^{-1} - [w](D d)^{-1} = -([w] D c - [w] D d)$ and $[w](\sigma_t D c)^{-1} - [w](\sigma_t D d)^{-1} = -t^n([w] D c - [w] D d)$.
+Hence
+\[
+  [w] R(c) - [w] R(d) = (1 - t^n)\,[n + 1]_t\,\bigl([w] c - [w] d\bigr).
+\]
+Since $(1 - t^n)[n + 1]_t > 0$ for every $n \ge 1$, the system is strictly triangular in word length, yielding existence and uniqueness by degree-by-degree recursion.
+\end{proof}
+
+We now specialize to the color alphabet $\Sigma = [q]$ with $X_i = x_i$ and connect the unique solution $C$ of~\eqref{eq:interval-eqn} directly to the Mallows building numbers $B_t(w)$ for \emph{arbitrary} $t \in (0, 1)$. Define the normalized Mallows series $W_{\mathrm{mal}}, C_{\mathrm{mal}} \in \R\langle\!\langle [q] \rangle\!\rangle$ by
+\begin{equation}
+\label{eq:Wmal-Cmal}
+  [w] W_{\mathrm{mal}} := \frac{B_t(w)}{[|w|]_t!\,a^{-|w|}}, \qquad [w] C_{\mathrm{mal}} := \frac{[w] W_{\mathrm{mal}}}{[|w| + 1]_t},
+\end{equation}
+so that $[\varepsilon] W_{\mathrm{mal}} = [\varepsilon] C_{\mathrm{mal}} = 1$ and $D(C_{\mathrm{mal}}) = W_{\mathrm{mal}}$.
+
+To prove that $C_{\mathrm{mal}}$ solves~\eqref{eq:interval-eqn}, we introduce a $t$-skew derivation on $\R\langle\!\langle [q] \rangle\!\rangle$.
+For $c \in [q]$, let $\tau_c f$ denote the left tail series $[u](\tau_c f) := [c u] f$, which satisfies $\tau_c(fg) = ([\varepsilon] f)\,\tau_c g + (\tau_c f)\,g$.
+Define linear operators $\delta_t, \dup_t, \Psi_t, L_t : \R\langle\!\langle [q] \rangle\!\rangle \to \R\langle\!\langle [q] \rangle\!\rangle$ by setting $[\varepsilon](\delta_t f) = [\varepsilon](\dup_t f) = 0$ and, for every word $w$ of length $n + 1$,
+\begin{align*}
+  [w](\delta_t f) &:= \sum_{i=0}^n t^{n - i} [w_{\hat{\imath}}] f, \\
+  [w](\dup_t f) &:= \sum_{j=0}^{n-1} \ind[w_j = w_{j+1}]\, t^{n - 1 - j} [w_{\widehat{j+1}}] f, \\
+  \Psi_t(f) &:= f Y - \delta_t(f), \qquad Y := \sum_{i \in [q]} x_i, \\
+  L_t(f) &:= s a\,\Psi_t(f) + s t\,\dup_t(f).
+\end{align*}
+
+\begin{lemma}[Skew-derivation calculus]
+\label{lem:skew}
+The operator $L_t$ satisfies, for all $f, g \in \R\langle\!\langle [q] \rangle\!\rangle$ and all $i \in [q]$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item $L_t(1) = 0$ and $L_t(f g) = L_t(f)\,\sigma_t(g) + f\,L_t(g)$;
+  \item $L_t(x_i) = -s a t\, Y x_i + s t\, x_i^2$;
+  \item $t\,L_t(\sigma_t f) = \sigma_t(L_t f)$;
+  \item if $r : \N \to \R$ and $(r \odot f)$ denotes the degreewise rescaling $[u](r \odot f) := r(|u|)[u] f$, then $[w] L_t(r \odot f) = r(d)\,[w] L_t(f)$ for every word $w$ of length $d + 1$;
+  \item $L_t(W_{\mathrm{mal}}) = W_{\mathrm{mal}}(s a Y - 1) + \sigma_t(W_{\mathrm{mal}})$ and
+  \[
+    L_t\bigl(\sh(C_{\mathrm{mal}})\bigr) = s - s\,\sigma_t(W_{\mathrm{mal}}) + s a\,\sh(C_{\mathrm{mal}})\,Y.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Observe the left-tail identities: $\tau_c(\delta_t f) = \sigma_t f + \delta_t(\tau_c f)$, $\tau_c(\Psi_t f) = ([\varepsilon] f)\cdot 1 - \sigma_t f + \Psi_t(\tau_c f)$, and $\tau_c(\dup_t f) = x_c\,\sigma_t(\tau_c f) + \dup_t(\tau_c f)$.
+Each of $\Psi_t$ and $\dup_t$ therefore satisfies the twisted Leibniz rule $T(fg) = T(f)\sigma_t(g) + f T(g)$ by induction on word length via $\tau_c$, as well as $T(1) = 0$ and $t T(\sigma_t f) = \sigma_t(T f)$; taking the linear combination $L_t = s a\,\Psi_t + s t\,\dup_t$ proves~(1) and~(3).
+Part~(2) follows directly from $\Psi_t(x_i) = -t Y x_i$ and $\dup_t(x_i) = x_i^2$.
+Part~(4) holds because every term in $[w](f Y)$, $[w](\delta_t f)$, and $[w](\dup_t f)$ for $|w| = d + 1$ evaluates $f$ exclusively at words of length $d$.
+
+For~(5), rewrite~\eqref{eq:Brec2} in terms of $W_{\mathrm{mal}}$: for $|w| = n + 1$, dividing~\eqref{eq:Brec2} by $[n+1]_t!\,a^{-(n+1)}$ and using $(1 + t) a = t$ gives
+\[
+  [w] W_{\mathrm{mal}} = \frac{a\,[w](\delta_t W_{\mathrm{mal}}) - t\,[w](\dup_t W_{\mathrm{mal}})}{[n + 1]_t}.
+\]
+Multiplying by $1 - t^{n+1} = s [n + 1]_t$ yields $W_{\mathrm{mal}} - \sigma_t(W_{\mathrm{mal}}) = s a\,\delta_t(W_{\mathrm{mal}}) - s t\,\dup_t(W_{\mathrm{mal}})$, which rearranges immediately to $L_t(W_{\mathrm{mal}}) = W_{\mathrm{mal}}(s a Y - 1) + \sigma_t(W_{\mathrm{mal}})$.
+Finally, $\sh(C_{\mathrm{mal}}) = r \odot W_{\mathrm{mal}}$ with $r(d) = t^{d+1}/[d + 1]_t$; applying~(4) for $|w| = d + 1$ and using $1 - t^{d+1} = s [d + 1]_t$ gives
+\begin{align*}
+  [w] L_t\bigl(\sh(C_{\mathrm{mal}})\bigr)
+  &= \frac{t^{d+1}}{[d+1]_t}\Bigl(s a\,[w](W_{\mathrm{mal}} Y) - (1 - t^{d+1})[w] W_{\mathrm{mal}}\Bigr) \\
+  &= s a\,[w]\bigl(\sh(C_{\mathrm{mal}}) Y\bigr) - s\,[w](\sigma_t W_{\mathrm{mal}}),
+\end{align*}
+while at $w = \varepsilon$ both sides equal $0$ (since $s - s[\varepsilon] W_{\mathrm{mal}} = 0$).
+\end{proof}
+
+\begin{theorem}[Universal Mallows solution]
+\label{thm:solves-Cmal}
+For every $q \ge 1$ and every $t \in (0, 1)$, the series $C_{\mathrm{mal}}$ solves equation~\eqref{eq:interval-eqn} with $X_i = x_i$.
+\end{theorem}
+
+\begin{proof}
+Set $W := W_{\mathrm{mal}} = D(C_{\mathrm{mal}})$, $U := W^{-1}$, $S := \sh(C_{\mathrm{mal}})$, and $T_i := \Theta(x_i, S) = (1 + x_i S)^{-1} x_i$.
+Differentiating $W U = 1$ with $L_t$ via Lemma~\ref{lem:skew}(1),(5) gives
+\[
+  0 = \bigl(W(s a Y - 1) + \sigma_t W\bigr)\sigma_t U + W L_t(U) = W\bigl((s a Y - 1)\sigma_t U + L_t(U)\bigr) + 1,
+\]
+and multiplying on the left by $U$ yields $L_t(U) = (1 - s a Y)\sigma_t U - U$.
+Applying $\sigma_t$ and using $t L_t(\sigma_t U) = \sigma_t(L_t U)$ (Lemma~\ref{lem:skew}(3)) gives
+\[
+  L_t(\sigma_t U) = (t^{-1} - s a Y)\,\sigma_t^2 U - t^{-1}\sigma_t U,
+\]
+and subtracting the equation for $L_t(U)$ shows that $\sigma_t U - U$ satisfies the linear $L_t$-equation
+\begin{equation}
+\label{eq:Lt-linear}
+  L_t(Z) = (t^{-1} - s a Y)\,\sigma_t(Z) - Z.
+\end{equation}
+
+We claim that every $T_i$ satisfies the exact same equation~\eqref{eq:Lt-linear}.
+Set $A := 1 + x_i S$, so $A T_i = x_i$. Applying $\sigma_t$ gives $(1 + x_i \sh(S))\sigma_t T_i = t x_i$, whence $x_i \sh(S)\,\sigma_t T_i = t x_i - \sigma_t T_i$.
+Using Lemma~\ref{lem:skew}(1),(2),(5) on $A = 1 + x_i S$ yields
+\[
+  L_t(A) = (-s a Y x_i + s x_i^2)\sh(S) + x_i\bigl(s - s\sigma_t W + s a S Y\bigr).
+\]
+Multiplying on the right by $\sigma_t T_i$, substituting $x_i \sh(S)\,\sigma_t T_i = t x_i - \sigma_t T_i$, and rewriting $x_i \sigma_t W = A T_i \sigma_t W$ simplifies the product to
+\[
+  L_t(A)\,\sigma_t T_i = L_t(x_i) + s a\,A (Y \sigma_t T_i) - s\,A (T_i \sigma_t W \sigma_t T_i).
+\]
+Since $L_t(x_i) = L_t(A T_i) = L_t(A)\sigma_t T_i + A L_t(T_i)$, cancelling $L_t(x_i)$ and multiplying on the left by $A^{-1}$ produces
+\[
+  L_t(T_i) = -s a\,Y \sigma_t T_i + s\,T_i \sigma_t W \sigma_t T_i.
+\]
+Now $S - \sh(S) = s t\,\sigma_t W$, so $s x_i \sigma_t W = t^{-1} x_i (S - \sh(S)) = t^{-1}\bigl(A - (1 + x_i \sh(S))\bigr)$.
+Multiplying on the left by $A^{-1}$ and on the right by $\sigma_t T_i$ yields $s\,T_i \sigma_t W \sigma_t T_i = t^{-1} \sigma_t T_i - T_i$, proving that $T_i$ satisfies~\eqref{eq:Lt-linear}.
+
+Consequently, the residual $E := (\sigma_t U - U) - s a \sum_{i \in [q]} T_i$ satisfies~\eqref{eq:Lt-linear}.
+In degree $0$, $[\varepsilon] E = 0$. In degree $1$, $[j] W = a$ gives $[j] U = -a$, so $[j](\sigma_t U - U) = (1 - t) a = s a$, matching $s a \sum_i [j] T_i = s a$; thus $[j] E = 0$ for all $j \in [q]$.
+By induction on $n = |w|$, if $E$ vanishes on all words of length $d + 1$, then the definitions of $\delta_t$, $\dup_t$, and $\Psi_t$ (each of whose length-$(d + 2)$ coefficients reads $E$ solely at length $d + 1$) imply $[w] L_t(E) = 0$ for every word $w$ of length $d + 2$, while $[w](Y \sigma_t E) = 0$; hence~\eqref{eq:Lt-linear} reduces to
+\[
+  0 = [w]\bigl((t^{-1} - s a Y)\sigma_t E - E\bigr) = (t^{d+1} - 1)\,[w] E.
+\]
+Since $t \in (0, 1)$, $t^{d+1} - 1 \neq 0$, forcing $[w] E = 0$. Thus $E = 0$, completing the proof.
+\end{proof}
+
+\begin{corollary}[Mallows proportionality of the canonical solution]
+\label{cor:cf-solves-mallows}
+Suppose $k \ge 1$, $q \ge 3$, and $t \in (0, 1)$ satisfies the tuning equation~\eqref{eq:tuning}. Let $C$ be the unique solution of~\eqref{eq:interval-eqn} with $X_i = x_i$. Then for every $w \in [q]^*$,
+\begin{equation}
+\label{eq:C-phi-mallows}
+  [w] C = \varphi_{k, t}(|w|)\,P^{\mathrm{col}}_{t, q}(w), \qquad \varphi_{k, t}(n) := [k]_t^{-(n+1)}\qbinom{n + k}{k - 1}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:triangular} and Theorem~\ref{thm:solves-Cmal}, $C = C_{\mathrm{mal}}$.
+For $|w| = n$, comparing~\eqref{eq:Wmal-Cmal} with~\eqref{eq:Z-tuned} shows that~\eqref{eq:C-phi-mallows} is equivalent to
+\[
+  \frac{1}{[n]_t!\,a^{-n}\,[n+1]_t} = \frac{[k]_t^{-(n+1)} \qbinom{n+k}{k-1}}{[n]_t!\,(q/[k+1]_t)^n \qbinom{k+n}{k}}.
+\]
+The tuning equation~\eqref{eq:tuning} rearranges to $q / [k+1]_t = a^{-1} [k]_t^{-1}$, while Lemma~\ref{lem:qanalogue}(2) gives $\qbinom{k+n}{k}[k]_t = \qbinom{n+k}{k-1}[n+1]_t$. Substituting both identities yields equality.
+\end{proof}
+
+% ==============================================================================
+\section{Euler-Log Cyclic Series and Matrix-Conjugation Positivity}
+\label{sec:positivity}
+% ==============================================================================
+
+We now pass from interval weights to cyclic weights and prove unconditional positivity for all $q \ge 3$ and all $t \in (0, 1)$.
+
+\subsection{Euler-Logarithmic Cyclic Calculus}
+
+On $\R\langle\!\langle \Sigma \rangle\!\rangle$, define the \emph{Euler derivation} $\mathcal{E}(f)(w) := |w| [w] f$, which satisfies $\mathcal{E}(fg) = \mathcal{E}(f) g + f \mathcal{E}(g)$. For any unit $u$ with $[\varepsilon] u = 1$, define its \emph{Euler logarithm}
+\[
+  \elog(u) := u^{-1}\mathcal{E}(u),
+\]
+which satisfies $\elog(\sigma_\rho u) = \sigma_\rho(\elog u)$.
+For a word $w = w_0 \cdots w_{n-1}$, let $\rot^r(w)$ denote its $r$-th cyclic shift $w_r \cdots w_{n-1} w_0 \cdots w_{r-1}$, and define the \emph{cyclic trace} of $f \in \R\langle\!\langle \Sigma \rangle\!\rangle$ by
+\[
+  \cyc(f)(w) := \sum_{r=0}^{|w|-1} [\rot^r(w)] f \qquad (\cyc(f)(\varepsilon) := 0).
+\]
+By reindexing the split point of a product around the cycle, $\cyc(fg) = \cyc(gf)$ for all $f, g$. Consequently:
+\begin{itemize}[leftmargin=1.8em]
+  \item $\cyc(\elog(uv)) = \cyc(\elog u) + \cyc(\elog v)$ and $\cyc(\elog(u^{-1})) = -\cyc(\elog u)$ whenever $[\varepsilon] u = [\varepsilon] v = 1$;
+  \item $\cyc(\elog(1 - fg)) = \cyc(\elog(1 - gf))$ whenever $[\varepsilon] f = 0$ or $[\varepsilon] g = 0$: indeed, $(1 - fg)^{-1} f = f(1 - gf)^{-1}$, so the Leibniz rule for $\mathcal{E}$ and cyclicity of $\cyc$ give
+  \begin{align*}
+    \cyc\bigl(\elog(1 - fg)\bigr) &= -\cyc\bigl((1 - fg)^{-1}(\mathcal{E}(f) g + f \mathcal{E}(g))\bigr) \\
+    &= -\cyc\bigl(g(1 - fg)^{-1}\mathcal{E}(f) + (1 - gf)^{-1}\mathcal{E}(g) f\bigr) = \cyc\bigl(\elog(1 - gf)\bigr);
+  \end{align*}
+  \item for the word-reversal anti-automorphism $\rev(f)(w) := [w^{\mathrm{rev}}] f$, we have $\cyc(\rev(\elog u)) = \cyc(\elog(\rev u))$.
+\end{itemize}
+
+Given $t \in (0, 1)$ and the unique solution $C \in \R\langle\!\langle [q] \rangle\!\rangle$ of~\eqref{eq:interval-eqn} with $X_i = x_i$, define the \emph{cyclic generating series}
+\begin{equation}
+\label{eq:cyclicSeries}
+  F := \elog\bigl(\sigma_{t^{-1}}(D C)\bigr) - \elog\bigl(\sigma_t(D C)\bigr) - \sum_{i \in [q]} \Bigl(\elog(1 + x_i C) - \elog\bigl(1 + x_i \sh(C)\bigr)\Bigr).
+\end{equation}
+
+\begin{lemma}[Dihedral and color symmetries of $\cyc(F)$]
+\label{lem:F-sym}
+For every $t \in (0, 1)$, $\cyc(F)$ is invariant under cyclic rotations, word reversal, and every color permutation $\pi \in S_q$.
+\end{lemma}
+
+\begin{proof}
+Rotation invariance is built into $\cyc$.
+Every $\pi \in S_q$ induces an algebra automorphism of $\R\langle\!\langle [q] \rangle\!\rangle$ preserving~\eqref{eq:interval-eqn}; by Lemma~\ref{lem:triangular}, $\pi(C) = C$, hence $\pi(F) = F$ and $\cyc(F)(\pi \circ w) = \cyc(F)(w)$.
+Similarly, applying $\rev$ to~\eqref{eq:interval-eqn} uses $\rev(\Theta(x_i, \sh(C))) = x_i (1 + \sh(\rev C)\,x_i)^{-1} = \Theta(x_i, \sh(\rev C))$ to show that $\rev(C)$ also solves~\eqref{eq:interval-eqn}; by uniqueness, $\rev(C) = C$, so $\rev(D C) = D C$ and $\rev(1 + x_i C) = 1 + C x_i$. Since $\cyc(\elog(1 + C x_i)) = \cyc(\elog(1 + x_i C))$ (and likewise for $\sh(C)$), it follows that $\cyc(F)(w^{\mathrm{rev}}) = \cyc(\rev F)(w) = \cyc(F)(w)$.
+\end{proof}
+
+\subsection{Matrix-Conjugation Positivity}
+
+Let $\mathcal{M}_q := M_q(\R\langle\!\langle [q] \rangle\!\rangle)$ be the ring of $q \times q$ matrices over $\R\langle\!\langle [q] \rangle\!\rangle$, with degreewise Euler derivation $(\mathcal{E} M)_{ij} := \mathcal{E}(M_{ij})$ and cyclic matrix trace
+\[
+  \cycTr(M)(w) := \sum_{i \in [q]} \cyc(M_{ii})(w).
+\]
+As in the scalar case, $\cycTr(M N) = \cycTr(N M)$. Thus for any invertible pair $U V = V U = I$ in $\mathcal{M}_q$, setting $\elog(U) := V \mathcal{E}(U)$ yields $\cycTr(\elog(U_1 U_2)) = \cycTr(\elog U_1) + \cycTr(\elog U_2)$ and $\cycTr(\elog(G U G^{-1})) = \cycTr(\elog U)$.
+Moreover:
+\begin{itemize}[leftmargin=1.8em]
+  \item if $M \in \mathcal{M}_q$ has zero constant term ($[\varepsilon] M_{ij} = 0$ for all $i, j$), then $(I - M)^{-1} = \sum_{m \ge 0} M^m$ is well-defined degree by degree, and for any word $w$ of length $n$,
+  \begin{equation}
+  \label{eq:geom-elog}
+    \cycTr\bigl(\elog(I - M)\bigr)(w) = -\sum_{m=0}^n \cycTr\bigl(M^m \mathcal{E}(M)\bigr)(w);
+  \end{equation}
+  \item for any rank-one perturbation $R(\mathbf{u}) := I + \mathbf{u}\mathbf{1}^\top$ (i.e., $R(\mathbf{u})_{ij} = \delta_{ij} + u_i$) with $[\varepsilon] u_i = 0$, write $S := \sum_{r \in [q]} u_r$. Even in the noncommutative ring $\R\langle\!\langle [q] \rangle\!\rangle$, $R(\mathbf{u})$ has the explicit two-sided inverse $R(\mathbf{u})^{-1} = I - \mathbf{u}(1 + S)^{-1}\mathbf{1}^\top$ (componentwise $(R(\mathbf{u})^{-1})_{ij} = \delta_{ij} - u_i(1 + S)^{-1}$), because $(I + \mathbf{u}\mathbf{1}^\top)(I - \mathbf{u}(1 + S)^{-1}\mathbf{1}^\top) = I + \mathbf{u}(1 - (1 + S)^{-1} - S(1 + S)^{-1})\mathbf{1}^\top = I$ and symmetrically on the left. Computing the trace gives $\sum_i (R(\mathbf{u})^{-1}\mathcal{E} R(\mathbf{u}))_{ii} = \mathcal{E} S - S(1 + S)^{-1}\mathcal{E} S = (1 + S)^{-1}\mathcal{E} S = \elog(1 + S)$, and hence
+  \begin{equation}
+  \label{eq:rankone-elog}
+    \cycTr\bigl(\elog(I + \mathbf{u}\mathbf{1}^\top)\bigr)(w) = \cyc\Bigl(\elog\Bigl(1 + \sum_{r \in [q]} u_r\Bigr)\Bigr)(w).
+  \end{equation}
+\end{itemize}
+
+Set $Y_i := s a\,\Theta(x_i, \sh(C))\,D(C)$ for $i \in [q]$ and $Y_{\mathrm{tot}} := \sum_{i \in [q]} Y_i$. Note that $[\varepsilon] Y_i = 0$, $[c] Y_i = s a\,\ind[c = i]$, and multiplying~\eqref{eq:interval-eqn} on the right by $D(C)$ gives
+\begin{equation}
+\label{eq:sum-Y}
+  \bigl(\sigma_t(D C)\bigr)^{-1} D(C) = 1 + Y_{\mathrm{tot}}.
+\end{equation}
+Because $C - \sh(C) = s D(C)$ and $a^{-1} s a = s$, we also have the exact factorization
+\begin{equation}
+\label{eq:one-add-ainv-Y}
+  1 + a^{-1} Y_i = \bigl(1 + x_i \sh(C)\bigr)^{-1}(1 + x_i C).
+\end{equation}
+For each $i \in [q]$, the triangular equation $(1 + Y_i) g_i = \sigma_t(g_i)$ with $[\varepsilon] g_i = 1$ (diagonal $1 - t^n > 0$ for $n \ge 1$) admits a unique solution $g_i \in \R\langle\!\langle [q] \rangle\!\rangle$. Define the off-diagonal matrix $B \in \mathcal{M}_q$ by
+\begin{equation}
+\label{eq:B-def}
+  B_{ij} := \begin{cases} (\sigma_t g_i)^{-1} Y_i\,g_j & \text{if } i \neq j, \\ 0 & \text{if } i = j. \end{cases}
+\end{equation}
+
+\begin{lemma}[Recurrence, nonnegativity, and proper-path support of $B$]
+\label{lem:B-pos}
+For every $t \in (0, 1)$ and $i, j \in [q]$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item $\sigma_t(Y_i)\bigl(1 + Y_{\mathrm{tot}} - (1 + t) Y_i\bigr) = t\,Y_i$.
+  \item For $i \neq j$, $B$ satisfies the quadratic recurrence
+  \begin{equation}
+  \label{eq:B-rec}
+    t\,B_{ij} - \sigma_t(B_{ij}) = \sum_{m \in [q]} \sigma_t(B_{im})\, B_{mj},
+  \end{equation}
+  with $[\varepsilon] B_{ij} = 0$ and degree-$1$ seed $[c] B_{ij} = s a\,\ind[c = i]$.
+  \item Every coefficient $[w] B_{ij}$ is nonnegative, vanishes for $i = j$ by~\eqref{eq:B-def}, and for $i \neq j$ vanishes unless $w$ is a nonempty proper word whose first letter is $i$ and whose last letter is distinct from $j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Applying $\sigma_t$ to~\eqref{eq:one-add-ainv-Y} gives $1 + a^{-1} \sigma_t(Y_i) = (1 + x_i \sh^2(C))^{-1}(1 + x_i \sh(C))$, so its inverse is $J_i := (1 + x_i \sh(C))^{-1}(1 + x_i \sh^2(C))$.
+Using $\sh^2(C) = \sh(C) - s t\,\sigma_t(D C)$, $s t = (1 + t) s a$, and $\sigma_t(D C)(1 + Y_{\mathrm{tot}}) = D(C)$ from~\eqref{eq:sum-Y}, we compute
+\[
+  J_i (1 + Y_{\mathrm{tot}}) = \bigl(1 - s t\,\Theta(x_i, \sh(C))\sigma_t(D C)\bigr)(1 + Y_{\mathrm{tot}}) = 1 + Y_{\mathrm{tot}} - (1 + t) Y_i.
+\]
+Multiplying $(1 + a^{-1}\sigma_t(Y_i)) J_i = 1$ on the right by $1 + Y_{\mathrm{tot}}$ yields
+\[
+  \bigl(1 + Y_{\mathrm{tot}} - (1 + t) Y_i\bigr) + a^{-1}\sigma_t(Y_i)\bigl(1 + Y_{\mathrm{tot}} - (1 + t) Y_i\bigr) = 1 + Y_{\mathrm{tot}},
+\]
+and multiplying the difference by $a$ (with $a(1 + t) = t$) proves~(1).
+
+(2)~Set $g'_r := \sigma_t g_r$, $g''_r := \sigma_t^2 g_r$, and $Y'_r := \sigma_t Y_r$. From $(1 + Y_r) g_r = g'_r$ we have $g''_r = (1 + Y'_r) g'_r$, so $(g''_r)^{-1}(1 + Y'_r) = (g'_r)^{-1}$. For $m \notin \{i, j\}$, the intermediate $g'_m (g'_m)^{-1}$ cancels:
+\[
+  \sigma_t(B_{im}) B_{mj} = (g''_i)^{-1} Y'_i Y_m g_j.
+\]
+Summing over all $m \in [q]$ (the terms $m = i, j$ vanish because $B$ is off-diagonal) gives
+\[
+  \sum_{m \in [q]} \sigma_t(B_{im}) B_{mj} = (g''_i)^{-1} Y'_i (Y_{\mathrm{tot}} - Y_i - Y_j) g_j.
+\]
+Rewriting $Y_{\mathrm{tot}} - Y_i - Y_j = (1 + Y_{\mathrm{tot}} - (1 + t) Y_i) + t Y_i - (1 + Y_j)$ and substituting~(1) yields
+\[
+  Y'_i (Y_{\mathrm{tot}} - Y_i - Y_j) = t\,(1 + Y'_i) Y_i - Y'_i (1 + Y_j).
+\]
+Multiplying on the left by $(g''_i)^{-1}$ and on the right by $g_j$ turns the first term into $t (g'_i)^{-1} Y_i g_j = t B_{ij}$ and the second term (via $(1 + Y_j) g_j = g'_j$) into $(g''_i)^{-1} Y'_i g'_j = \sigma_t(B_{ij})$, establishing~\eqref{eq:B-rec}. The constant term $0$ and degree-$1$ seed $[c] B_{ij} = [c] Y_i = s a\,\ind[c = i]$ follow directly from~\eqref{eq:B-def}.
+
+(3)~Call a word $w$ a \emph{proper $(i, j)$-path} if $w$ is nonempty, starts with $i$, and the extended word $w j$ has no adjacent equal letters (i.e., $w$ is proper and ends with a letter distinct from $j$). Clearly the concatenation of a proper $(i, m)$-path and a proper $(m, j)$-path is a proper $(i, j)$-path.
+We prove~(3) by strong induction on $n = |w|$. For $n = 0$, $[\varepsilon] B_{ij} = 0$. For $n = 1$, $[c] B_{ij} = s a\,\ind[i \neq j \wedge c = i] \ge 0$, and when nonzero the word $[i]$ is a proper $(i, j)$-path. For $n \ge 2$ and $i \neq j$, taking coefficient $[w]$ of~\eqref{eq:B-rec} yields
+\[
+  (t - t^n)\,[w] B_{ij} = \sum_{m \in [q]} \sum_{r=1}^{n-1} t^r \bigl([w_{<r}] B_{im}\bigr)\bigl([w_{\ge r}] B_{mj}\bigr),
+\]
+where the $r = 0$ and $r = n$ terms vanish since $[\varepsilon] B = 0$. Because $t - t^n > 0$ for $n \ge 2$ and $t \in (0, 1)$, strong induction gives $[w] B_{ij} \ge 0$ and preserves the proper $(i, j)$-path property.
+\end{proof}
+
+\begin{theorem}[Trace expansion and unconditional positivity of $\cyc(F)$]
+\label{thm:positivity}
+For every $q \ge 3$, every $t \in (0, 1)$, and every word $w \in [q]^*$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item \emph{(Exact trace identity.)}
+  \begin{equation}
+  \label{eq:cycF-expansion}
+    \cyc(F)(w) = \sum_{m=0}^{|w|} \bigl(t^{-(m+1)} + (-1)^m\bigr)\,\cycTr\bigl(B^m \mathcal{E}(B)\bigr)(w).
+  \end{equation}
+  \item \emph{(Nonnegativity and proper-cycle support.)} $\cyc(F)(w) \ge 0$, and $\cyc(F)(i i v) = 0$ for all $i \in [q]$ and $v \in [q]^*$.
+  \item \emph{(Strict positivity of total mass.)} For every $n \ge 2$,
+  \[
+    Z_{\mathrm{cyc}}(n) := \sum_{w \in [q]^n} \cyc(F)(w) > 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)~Set $L := \diag(1 + Y_i)$ and $G := \diag(g_i)$ in $\mathcal{M}_q$. For any scalar $c \in \R$, using $(1 + Y_i) g_i = \sigma_t(g_i)$ on off-diagonal entries gives the exact matrix conjugation identity
+\begin{equation}
+\label{eq:conj-mat}
+  L G (I - c B) G^{-1} = \diag\bigl(1 + (1 + c) Y_i\bigr) - c\,\mathbf{Y}\mathbf{1}^\top,
+\end{equation}
+where $(\mathbf{Y}\mathbf{1}^\top)_{ij} = Y_i$.
+By cyclic additivity, conjugation invariance, and~\eqref{eq:geom-elog}, the cyclic Euler-log trace of the left-hand side of~\eqref{eq:conj-mat} at $w$ equals
+\[
+  \sum_{i \in [q]} \cyc\bigl(\elog(1 + Y_i)\bigr)(w) - \sum_{m=0}^{|w|} c^{m+1}\,\cycTr\bigl(B^m \mathcal{E}(B)\bigr)(w).
+\]
+We evaluate the right-hand side of~\eqref{eq:conj-mat} at two values of $c$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case A ($c = -1$).} Here $1 + c = 0$, so~\eqref{eq:conj-mat} equals $I + \mathbf{Y}\mathbf{1}^\top$. By~\eqref{eq:rankone-elog} and~\eqref{eq:sum-Y}, its cyclic Euler-log trace is $\cyc(\elog(1 + Y_{\mathrm{tot}}))(w) = \cyc(\elog(D C))(w) - \cyc(\elog(\sigma_t(D C)))(w)$.
+  \item \emph{Case B ($c = t^{-1}$).} Here $1 + c = 1 + t^{-1} = a^{-1}$, so~\eqref{eq:conj-mat} factors as $K (I + \mathbf{u}\mathbf{1}^\top)$ where $K := \diag(1 + a^{-1} Y_i)$ and $u_i := -(1 + a^{-1} Y_i)^{-1}(t^{-1} Y_i)$.
+  By~\eqref{eq:one-add-ainv-Y},
+  \[
+    \cycTr(\elog K)(w) = \sum_{i \in [q]} \Bigl(\cyc\bigl(\elog(1 + x_i C)\bigr)(w) - \cyc\bigl(\elog(1 + x_i \sh(C))\bigr)(w)\Bigr).
+  \]
+  Furthermore, substituting~\eqref{eq:one-add-ainv-Y} into $u_i$ gives $-u_i = s a\,t^{-1}\,\Theta(x_i, C)\,D(C)$. Applying $\sigma_{t^{-1}}$ to~\eqref{eq:interval-eqn} (using $\sigma_{t^{-1}}(\sh(C)) = t C$ and $\sigma_{t^{-1}}(x_i) = t^{-1} x_i$, so $\sigma_{t^{-1}}(\Theta(x_i, \sh(C))) = t^{-1}\Theta(x_i, C)$) yields
+  \[
+    (D C)^{-1} = \bigl(\sigma_{t^{-1}}(D C)\bigr)^{-1} + s a\,t^{-1} \sum_{i \in [q]} \Theta(x_i, C),
+  \]
+  and multiplying on the right by $D(C)$ shows $1 + \sum_i u_i = (\sigma_{t^{-1}}(D C))^{-1} D(C)$.
+  Hence, by~\eqref{eq:rankone-elog}, $\cycTr(\elog(I + \mathbf{u}\mathbf{1}^\top))(w) = \cyc(\elog(D C))(w) - \cyc(\elog(\sigma_{t^{-1}}(D C)))(w)$.
+\end{itemize}
+Subtracting Case~B from Case~A cancels $\sum_i \cyc(\elog(1 + Y_i))(w)$ and $\cyc(\elog(D C))(w)$ simultaneously and yields~\eqref{eq:cycF-expansion} (since $-(-1)^{m+1} = (-1)^m$).
+
+(2)~For every $m \ge 0$ and $t \in (0, 1)$, $t^{-(m+1)} > 1 \ge -(-1)^m$, so $t^{-(m+1)} + (-1)^m > 0$.
+By Lemma~\ref{lem:B-pos}(3), every entry of $B^m \mathcal{E}(B)$ has nonnegative coefficients supported on proper $(i, j)$-paths; in particular, every diagonal entry $(B^m \mathcal{E}(B))_{ii}$ is supported on proper $(i, i)$-paths, which are proper words whose first and last letters differ (hence remain proper under every cyclic rotation). Thus every term of~\eqref{eq:cycF-expansion} is nonnegative and vanishes on any word with an adjacent duplicate $i i v$.
+
+(3)~Let $n \ge 2$ and $q \ge 3$. Construct an explicit proper cyclic word $w^{(n)} \in [q]^n$: for even $n = 2r$, alternate $(0, 1, 0, 1, \dots, 0, 1)$; for odd $n = 2r + 3$, take $(0, 1, \dots, 0, 1, 2)$ (using the third color $2 < q$). In both cases $w^{(n)}_0 \neq w^{(n)}_{n-1}$ and $w^{(n)}_j \neq w^{(n)}_{j+1}$ for all $0 \le j < n - 1$.
+In~\eqref{eq:cycF-expansion}, the single $m = n - 1$ term satisfies
+\[
+  \cycTr\bigl(B^{n-1}\mathcal{E}(B)\bigr)(w^{(n)}) \ge [w^{(n)}]\bigl(B^{n-1}\mathcal{E}(B)\bigr)_{w^{(n)}_0, w^{(n)}_0} \ge \prod_{r=0}^{n-1} [w^{(n)}_r] B_{w^{(n)}_r, w^{(n)}_{r+1 \bmod n}} = (s a)^n > 0
+\]
+by Lemma~\ref{lem:B-pos}(2). Since all other summands in $Z_{\mathrm{cyc}}(n)$ are nonnegative, $Z_{\mathrm{cyc}}(n) \ge (t^{-n} + (-1)^{n-1})(s a)^n > 0$.
+\end{proof}
+
+% ==============================================================================
+\section{Fractional-Linear Untranslation and \texorpdfstring{$y^k$}{y\textasciicircum k}-Vanishing}
+\label{sec:untrans}
+% ==============================================================================
+
+To extract gap marginals from $\cyc(F)$, we adjoin a single wildcard letter $y$ to the color alphabet, forming $\widehat{\Sigma} := [q] \sqcup \{y\}$.
+Define two $\R$-algebra homomorphisms $\embed, \expand : \R\langle\!\langle [q] \rangle\!\rangle \to \R\langle\!\langle \widehat{\Sigma} \rangle\!\rangle$ by:
+\begin{itemize}[leftmargin=1.8em]
+  \item $\embed(f)$ agrees with $f$ on words in $[q]^*$ and vanishes on every word containing $y$;
+  \item $\expand(f)$ replaces each occurrence of $y$ by a sum over all colors in $[q]$: explicitly, for $w \in \widehat{\Sigma}^*$, $[w]\expand(f) = \sum_{v \in [q]^{|w|},\, v \prec w} [v] f$, where $v \prec w$ means $v_r = w_r$ whenever $w_r \in [q]$. In particular, $\expand(x_i) = x_i + y$, and $\expand$ commutes with $\sigma_\rho$, $\sh$, $\bk$, $D$, $\mathcal{E}$, $\elog$, and degreewise rescalings $r \odot (\cdot)$.
+\end{itemize}
+Because $\expand(x_i) = x_i + y$, applying $\expand$ to~\eqref{eq:interval-eqn} shows that $\expand(C)$ solves~\eqref{eq:interval-eqn} on $\widehat{\Sigma}$ with letter forms $X_i = x_i + y$.
+
+For series $z, e \in \R\langle\!\langle \widehat{\Sigma} \rangle\!\rangle$ with $[\varepsilon] z = 0$, define the \emph{fractional-linear translation}
+\[
+  \trans_z(e) := (1 - e z)^{-1} e = e (1 - z e)^{-1},
+\]
+which satisfies $\trans_z(e) = e + e z\,\trans_z(e)$, $[\varepsilon]\trans_z(e) = [\varepsilon] e$, and $\trans_z(\trans_{-z}(e)) = e$.
+We define the \emph{untranslated expanded interval series}
+\begin{equation}
+\label{eq:Chat-def}
+  \widehat{C} := \trans_{-y}\bigl(\expand(C)\bigr) = \bigl(1 + \expand(C)\,y\bigr)^{-1}\expand(C),
+\end{equation}
+so that $[\varepsilon]\widehat{C} = 1$, $\expand(C) = \trans_y(\widehat{C})$, and
+\begin{equation}
+\label{eq:Chat-sub}
+  \widehat{C} = \expand(C) - \expand(C)\,y\,\widehat{C}.
+\end{equation}
+
+\begin{proposition}[Untranslated functional equation]
+\label{prop:untranslate}
+Let $t \in (0, 1)$, let $C$ solve~\eqref{eq:interval-eqn} on $[q]$, and let $\widehat{C} = \trans_{-y}(\expand(C))$. Then
+\begin{equation}
+\label{eq:untrans-eqn}
+  \bigl(\sigma_t(D \widehat{C})\bigr)^{-1} - (D \widehat{C})^{-1} = s a \sum_{i \in [q]} \Theta\bigl(x_i, \sh(\widehat{C})\bigr) + s\bigl(q a - (1 + t)\bigr)\,\bigl(1 - y\,\sh(\widehat{C})\bigr)^{-1} y.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $c := \widehat{C}$, $E := \expand(C) = \trans_y(c)$, $B_1 := 1 - y\,\sh(c)$, and $B_2 := 1 - \sh(c)\,y$.
+Note that $\sh(E) = \trans_y(\sh(c))$, $D(E) = (1 - c y)^{-1} D(c)\,B_1^{-1}$, and hence
+\[
+  (D E)^{-1} = B_1\,(D c)^{-1}(1 - c y), \qquad \bigl(\sigma_t(D E)\bigr)^{-1} = \bigl(1 - y\,\sh^2(c)\bigr)\,\bigl(\sigma_t(D c)\bigr)^{-1} B_2.
+\]
+Substituting $1 - c y = B_2 - s D(c)\,y$ and $1 - y\,\sh^2(c) = B_1 + s t\,y\,\sigma_t(D c)$, and using $B_1 y = y B_2$, gives
+\begin{equation}
+\label{eq:left-corr}
+  \bigl(\sigma_t(D E)\bigr)^{-1} - (D E)^{-1} = B_1\Bigl(\bigl(\sigma_t(D c)\bigr)^{-1} - (D c)^{-1}\Bigr) B_2 + s(1 + t)\,y B_2.
+\end{equation}
+On the right-hand side, for any $x$ with $[\varepsilon] x = 0$ and any $d$, we have $1 + (x + y)\trans_y(d) = (1 + x d)(1 - y d)^{-1}$ and $x + y = x(1 - d y) + (1 + x d) y$. Multiplying on the left by $(1 - y d)(1 + x d)^{-1}$ yields
+\[
+  \Theta\bigl(x + y, \trans_y(d)\bigr) = (1 - y d)\,\Theta(x, d)\,(1 - d y) + y(1 - d y).
+\]
+Setting $d = \sh(c)$, $x = x_i$, multiplying by $s a$, and summing over $i \in [q]$ produces
+\begin{equation}
+\label{eq:right-corr}
+  s a \sum_{i \in [q]} \Theta\bigl(x_i + y, \sh(E)\bigr) = B_1 \Bigl(s a \sum_{i \in [q]} \Theta\bigl(x_i, \sh(c)\bigr)\Bigr) B_2 + s(q a)\,y B_2.
+\end{equation}
+Since $E = \expand(C)$ equates the left-hand sides of~\eqref{eq:left-corr} and~\eqref{eq:right-corr}, subtracting $s(1 + t)\,y B_2$ and multiplying on the left by $B_1^{-1}$ and on the right by $B_2^{-1}$ yields~\eqref{eq:untrans-eqn}.
+\end{proof}
+
+Notice that under the tuning equation~\eqref{eq:tuning}, $q a = [k + 1]_t / [k]_t$, and hence
+\[
+  q a - (1 + t) = \frac{[k + 1]_t - (1 + t)[k]_t}{[k]_t} = -\frac{t\,[k - 1]_t}{[k]_t}.
+\]
+When $k = 1$ and $q \ge 5$, this scalar vanishes identically ($q a = 1 + t$), so $\widehat{C}$ and $\embed(C)$ both solve~\eqref{eq:interval-eqn} with $X_i = x_i$ on $\widehat{\Sigma}$; by Lemma~\ref{lem:triangular}, $\widehat{C} = \embed(C)$ and $\expand(C) = \trans_y(\embed(C))$, immediately giving $1$-gap factorization.
+
+For $k \ge 2$, the correction coefficient $q a - (1 + t)$ is strictly negative, so $\widehat{C}$ does not vanish on every word containing a single $y$. Instead, $\widehat{C}$ satisfies two exact structural invariants: single-block proportionality and complete vanishing on every word containing $k$ consecutive wildcards $y^k$.
+
+\begin{proposition}[Single-block proportionality of $\widehat{C}$]
+\label{prop:Chat-single}
+Suppose $k \ge 1$, $q \ge 3$, and $t \in (0, 1)$ satisfies~\eqref{eq:tuning}. There exists a scalar function $\alpha_{\widehat{C}} : \N \times \N \times \N \to \R$ such that for all $a, b \in \N$ and all words $u \in [q]^*$,
+\begin{equation}
+\label{eq:Chat-single}
+  [y^a u y^b]\widehat{C} = \alpha_{\widehat{C}}(a, |u|, b)\,P^{\mathrm{col}}_{t, q}(u).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:cf-solves-mallows}, $\expand(C) = \varphi_{k, t} \odot \expand(P^{\mathrm{col}}_{t, q})$, where $P^{\mathrm{col}}_{t, q}$ is viewed as a series in $\R\langle\!\langle [q] \rangle\!\rangle$.
+By one-site consistency (Proposition~\ref{prop:line-kdep}(1)), prepending or appending any number of wildcards $y$ does not change the coefficient of $\expand(P^{\mathrm{col}}_{t, q})$:
+\[
+  [y^a u y^b]\expand(P^{\mathrm{col}}_{t, q}) = P^{\mathrm{col}}_{t, q}(u), \qquad [y^m]\expand(P^{\mathrm{col}}_{t, q}) = 1.
+\]
+Hence $[y^a u y^b]\expand(C) = \varphi_{k, t}(a + |u| + b)\,P^{\mathrm{col}}_{t, q}(u)$ and $[y^m]\expand(C) = \varphi_{k, t}(m)$.
+Define $\alpha_{\widehat{C}}(a, L, b)$ recursively in $a$ by
+\[
+  \alpha_{\widehat{C}}(a, L, b) := \varphi_{k, t}(a + L + b) - \sum_{m=0}^{a-1} \varphi_{k, t}(m)\,\alpha_{\widehat{C}}(a - 1 - m, L, b) - \sum_{r=0}^{b-1} \varphi_{k, t}(a + L + r)\,[y^{b-1-r}]\widehat{C}.
+\]
+We verify~\eqref{eq:Chat-single} by strong induction on $a$. Taking coefficient $[y^a u y^b]$ of~\eqref{eq:Chat-sub} gives
+\[
+  [y^a u y^b]\widehat{C} = \varphi_{k, t}(a + |u| + b)\,P^{\mathrm{col}}_{t, q}(u) - \sum_{j=0}^{a+|u|+b-1} \bigl[(y^a u y^b)_{<j}\bigr]\expand(C)\,\bigl[(y^a u y^b)_{\ge j}\bigr](y\,\widehat{C}).
+\]
+The factor $y\,\widehat{C}$ vanishes whenever the suffix $(y^a u y^b)_{\ge j}$ begins with a color letter in $[q]$, so all split points $a \le j < a + |u|$ contribute $0$. The splits $0 \le j < a$ contribute $\sum_{m=0}^{a-1} \varphi_{k, t}(m)\,[y^{a-1-m} u y^b]\widehat{C}$, and the splits $a + |u| \le j < a + |u| + b$ contribute $\sum_{r=0}^{b-1} \varphi_{k, t}(a + |u| + r)\,P^{\mathrm{col}}_{t, q}(u)\,[y^{b-1-r}]\widehat{C}$. Applying the induction hypothesis to the first sum yields~\eqref{eq:Chat-single}.
+\end{proof}
+
+We now prove the central vanishing theorem for $\widehat{C}$. Define the coefficients $\beta_s(n)$ ($s, n \in \N$) of the $t$-shifted polynomial $\prod_{j=0}^{s-1}(1 - t^j z / [k]_t)$ recursively by $\beta_0(n) = \ind[n = 0]$, $\beta_{s+1}(0) = 1$, and
+\[
+  \beta_{s+1}(n + 1) := \beta_s(n + 1) - \frac{t^s}{[k]_t}\,\beta_s(n),
+\]
+so that $\beta_s(n) = 0$ whenever $n > s$. Let $g_s(n) := [k]_t^{-n}\qbinom{n + s}{s}$.
+
+\begin{lemma}[Cauchy $t$-binomial inversion and degree-$k$ recurrence for $\varphi_{k, t}$]
+\label{lem:cauchy-tbinom}
+Let $k \ge 1$ and $t > 0$.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item For all $s, N \in \N$, $\sum_{r=0}^N \beta_{s+1}(r)\,g_s(N - r) = \ind[N = 0]$.
+  \item For every $m \in \N$, $\varphi_{k, t}(m) = g_{k-1}(m + 1)$ satisfies the order-$k$ linear recurrence
+  \begin{equation}
+  \label{eq:phi-rec}
+    \varphi_{k, t}(m) = -\beta_k(m + 1) - \sum_{r=0}^{m-1} \beta_k(r + 1)\,\varphi_{k, t}(m - 1 - r).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~Proceed by induction on $s$. For $s = 0$, $\beta_1(0) = 1$, $\beta_1(1) = -[k]_t^{-1}$, $\beta_1(r) = 0$ ($r \ge 2$), and $g_0(n) = [k]_t^{-n}$, giving $g_0(N) - [k]_t^{-1} g_0(N - 1) = 0$ for $N \ge 1$.
+For the step $s \to s + 1$, the dual Pascal identity~\eqref{eq:dual-pascal} divides by $[k]_t^{n+1}$ to give $g_{s+1}(n + 1) - (t^{s+1}/[k]_t) g_{s+1}(n) = g_s(n + 1)$. Substituting $\beta_{s+2}(r + 1) = \beta_{s+1}(r + 1) - (t^{s+1}/[k]_t) \beta_{s+1}(r)$ into the convolution for $N = m + 1$ and regrouping by $\beta_{s+1}(j)$ collapses the sum to $\sum_{j=0}^{m+1} \beta_{s+1}(j)\,g_s(m + 1 - j) = 0$ by the induction hypothesis.
+
+(2)~Set $s = k - 1$ and $N = m + 1 \ge 1$ in~(1), peel off the $r = 0$ term $g_{k-1}(m + 1) = \varphi_{k, t}(m)$ and the $r = m + 1$ term $\beta_k(m + 1)\,g_{k-1}(0) = \beta_k(m + 1)$, and reindex $r \mapsto r + 1$.
+\end{proof}
+
+\begin{theorem}[$y^k$-vanishing of $\widehat{C}$]
+\label{thm:Chat-vanish}
+Suppose $k \ge 1$, $q \ge 3$, and $t \in (0, 1)$ satisfies~\eqref{eq:tuning}. Then for all words $v_1, v_2 \in \widehat{\Sigma}^*$,
+\begin{equation}
+\label{eq:Chat-vanish}
+  [v_1 y^k v_2]\widehat{C} = 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $S : \R^k \to \R^k$ be the nilpotent left shift $(S v)_i := v_{i+1}$ for $0 \le i < k - 1$ and $(S v)_{k-1} := 0$, so that $S^k = 0$. Define the sequence of companion vectors $v^{(n)} \in \R^k$ ($n \in \N$) by
+\[
+  v^{(0)}_i := -\beta_k(i + 1), \qquad v^{(n+1)}_i := (S v^{(n)})_i - \beta_k(i + 1)\,v^{(n)}_0 \qquad (0 \le i < k).
+\]
+An immediate induction on $n$ (using $\beta_k(m) = 0$ for $m > k$) gives
+\[
+  v^{(n)}_i = -\beta_k(i + 1 + n) - \sum_{r=0}^{n-1} \beta_k(i + 1 + r)\,v^{(n - 1 - r)}_0.
+\]
+Setting $i = 0$ and comparing with~\eqref{eq:phi-rec} proves by strong induction that $v^{(n)}_0 = \varphi_{k, t}(n)$ for all $n \in \N$.
+
+For each prefix $x \in [q]^*$, let $P_x \in \R\langle\!\langle [q] \rangle\!\rangle$ denote the prefix-shifted Mallows series $[u] P_x := P^{\mathrm{col}}_{t, q}(x u)$.
+For $0 \le i < k$, define the companion series $E_i(x), V_i(x) \in \R\langle\!\langle \widehat{\Sigma} \rangle\!\rangle$ by
+\[
+  E_i(x) := \bigl(n \mapsto v^{(n)}_i\bigr) \odot \expand(P_x), \qquad V_i(x) := E_i(x) - E_i(x)\,y\,\widehat{C}.
+\]
+Because $v^{(n)}_0 = \varphi_{k, t}(n)$ and $P_\varepsilon = P^{\mathrm{col}}_{t, q}$, we have $E_0(\varepsilon) = \expand(C)$ and hence $V_0(\varepsilon) = \widehat{C}$ by~\eqref{eq:Chat-sub}.
+
+We establish three properties of the family $\{V_i(x)\}$:
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{Pure nilpotent shift at $x = \varepsilon$.} Since $[y u]\expand(P_\varepsilon) = [u]\expand(P_\varepsilon)$ by one-site consistency, the definition of $v^{(n+1)}_i$ yields $\tau_y(E_i(\varepsilon)) = (S E(\varepsilon))_i - \beta_k(i + 1)\,E_0(\varepsilon)$, while $[\varepsilon] E_i(\varepsilon) = -\beta_k(i + 1)$. Using $\tau_y(E_i(\varepsilon)\,y\,\widehat{C}) = ([\varepsilon] E_i(\varepsilon))\widehat{C} + \tau_y(E_i(\varepsilon))\,y\,\widehat{C}$ and $\widehat{C} = E_0(\varepsilon) - E_0(\varepsilon)\,y\,\widehat{C}$, the $\beta_k(i + 1)$ terms cancel identically:
+  \[
+    [y w] V_i(\varepsilon) = \bigl(S\,([w] V(\varepsilon))\bigr)_i \qquad \text{for all } w \in \widehat{\Sigma}^*.
+  \]
+  Iterating $k$ times yields $[y^k v_2] V_i(\varepsilon) = (S^k ([v_2] V(\varepsilon)))_i = 0$ for every $v_2 \in \widehat{\Sigma}^*$ and every $0 \le i < k$.
+
+  \item \emph{Base vanishing for every prefix $x \in [q]^*$.} For any $x \in [q]^*$ and $v \in \widehat{\Sigma}^*$, line $k$-dependence~\eqref{eq:P-kgap} and one-site consistency (for $m < k$) give
+  \begin{align*}
+    [y^k v]\expand(P_x) &= P^{\mathrm{col}}_{t, q}(x)\,[v]\expand(P_\varepsilon) = P^{\mathrm{col}}_{t, q}(x)\,[y^k v]\expand(P_\varepsilon), \\
+    [y^m]\expand(P_x) &= P^{\mathrm{col}}_{t, q}(x) = P^{\mathrm{col}}_{t, q}(x)\,[y^m]\expand(P_\varepsilon).
+  \end{align*}
+  Thus every prefix $u$ of $y^k v_2$ (including $y^k v_2$ itself) satisfies $[u] E_i(x) = P^{\mathrm{col}}_{t, q}(x)\,[u] E_i(\varepsilon)$. Expanding $V_i(x) = E_i(x) - E_i(x) y \widehat{C}$ at $y^k v_2$ therefore gives
+  \[
+    [y^k v_2] V_i(x) = P^{\mathrm{col}}_{t, q}(x)\,[y^k v_2] V_i(\varepsilon) = 0.
+  \]
+
+  \item \emph{Linear closure under left-prepending.} For any color $c \in [q]$, $\tau_{x_c}(\expand(P_x)) = \expand(P_{x c})$, so the recurrence for $v^{(n+1)}_i$ yields
+  \[
+    [x_c w] V_i(x) = \bigl(S\,([w] V(x c))\bigr)_i - \beta_k(i + 1)\,[w] V_0(x c).
+  \]
+  Similarly, $\tau_y(\expand(P_x)) = \sum_{c \in [q]} \expand(P_{x c})$ and $[\varepsilon] E_i(x) = -\beta_k(i + 1)\,P^{\mathrm{col}}_{t, q}(x)$ yield
+  \[
+    [y w] V_i(x) = \beta_k(i + 1)\,P^{\mathrm{col}}_{t, q}(x)\,[w] V_0(\varepsilon) + \sum_{c \in [q]} \Bigl(\bigl(S\,([w] V(x c))\bigr)_i - \beta_k(i + 1)\,[w] V_0(x c)\Bigr).
+  \]
+\end{enumerate}
+By induction on $|v_1|$, combining the base case~(b) ($v_1 = \varepsilon$) with the two linear recurrences in~(c) proves $[v_1 y^k v_2] V_i(x) = 0$ for all $v_1, v_2 \in \widehat{\Sigma}^*$, $x \in [q]^*$, and $0 \le i < k$. Setting $x = \varepsilon$ and $i = 0$ gives~\eqref{eq:Chat-vanish}.
+\end{proof}
+
+% ==============================================================================
+\section{Cyclic \texorpdfstring{$k$}{k}-Gap Trace Identity and Proof of the Main Theorems}
+\label{sec:kgap}
+% ==============================================================================
+
+We now substitute $\expand(C) = \trans_y(\widehat{C})$ into $\cyc(\expand(F))$ and evaluate it on the single-gap word $W = y^k u$ ($u \in [q]^*$, $u \neq \varepsilon$).
+First, expanding each wildcard $y$ by linearity of $\cyc$ and $\expand$ gives the direct bridge to cyclic gap sums:
+\begin{equation}
+\label{eq:cyc-expand-rep}
+  \cyc\bigl(\expand(F)\bigr)(y^g u) = \sum_{a \in [q]^g} \cyc(F)(a u) \qquad \text{for all } g \in \N,\, u \in [q]^*.
+\end{equation}
+
+\begin{lemma}[Translated cyclic trace identity]
+\label{lem:cyc-trans}
+Let $t \in (0, 1)$, let $C$ solve~\eqref{eq:interval-eqn} on $[q]$, and let $\widehat{C} = \trans_{-y}(\expand(C))$. For every word $W \in \widehat{\Sigma}^*$,
+\begin{align}
+\label{eq:cyc-trans}
+  \cyc\bigl(\expand(F)\bigr)(W)
+  &= \cyc\Bigl(\elog\bigl(\sigma_{t^{-1}}(D\widehat{C})\bigr) - \elog\bigl(\sigma_t(D\widehat{C})\bigr)\Bigr)(W) \nonumber\\
+  &\quad - \sum_{i \in [q]} \cyc\Bigl(\elog(1 + x_i \widehat{C}) - \elog\bigl(1 + x_i \sh(\widehat{C})\bigr)\Bigr)(W) \nonumber\\
+  &\quad - \cyc\Bigl(\elog\bigl(1 - y\,\bk(\widehat{C})\bigr)\Bigr)(W)
+         + (q - 1)\,\cyc\bigl(\elog(1 - y\widehat{C})\bigr)(W) \nonumber\\
+  &\quad - (q - 1)\,\cyc\Bigl(\elog\bigl(1 - y\,\sh(\widehat{C})\bigr)\Bigr)(W) \nonumber\\
+  &\quad + \cyc\Bigl(\elog\bigl(1 - y\,\sh^2(\widehat{C})\bigr)\Bigr)(W).
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Since $\expand$ is an algebra homomorphism commuting with $\sigma_\rho$, $\sh$, $D$, and $\elog$, and $\expand(C) = \trans_y(\widehat{C})$, we apply the product formulas from Proposition~\ref{prop:untranslate} to each term of~\eqref{eq:cyclicSeries}:
+\begin{itemize}[leftmargin=1.8em]
+  \item $D(\trans_y(\widehat{C})) = (1 - \widehat{C} y)^{-1} D(\widehat{C}) (1 - y\,\sh(\widehat{C}))^{-1}$; scaling by $t^{-1}$ gives $\sigma_{t^{-1}}(1 - \widehat{C} y) = 1 - \bk(\widehat{C}) y$ and $\sigma_{t^{-1}}(1 - y\,\sh(\widehat{C})) = 1 - y\widehat{C}$, while scaling by $t$ gives $\sigma_t(1 - \widehat{C} y) = 1 - \sh(\widehat{C}) y$ and $\sigma_t(1 - y\,\sh(\widehat{C})) = 1 - y\,\sh^2(\widehat{C})$;
+  \item $1 + (x_i + y)\trans_y(\widehat{C}) = (1 + x_i \widehat{C})(1 - y\widehat{C})^{-1}$, and similarly with $\sh(\widehat{C})$.
+\end{itemize}
+Taking $\cyc(\elog(\cdot))$, using cyclic additivity and $\cyc(\elog(1 - f y)) = \cyc(\elog(1 - y f))$, and collecting the $q$ copies of $\pm\cyc(\elog(1 - y\widehat{C}))$ and $\pm\cyc(\elog(1 - y\sh(\widehat{C})))$ yields~\eqref{eq:cyc-trans}.
+\end{proof}
+
+To evaluate each line of~\eqref{eq:cyc-trans} at $W = y^k u$ ($u \neq \varepsilon$), we introduce two closure classes on $\R\langle\!\langle \widehat{\Sigma} \rangle\!\rangle$:
+\begin{itemize}[leftmargin=1.8em]
+  \item $A$ is \emph{$y^k$-vanishing} if $[v_1 y^k v_2] A = 0$ for all $v_1, v_2 \in \widehat{\Sigma}^*$;
+  \item $A$ is \emph{single-block proportional} if there exists a scalar function $\alpha_A : \N^3 \to \R$ such that
+  \[
+    [y^a u y^b] A = \alpha_A(a, |u|, b)\,P^{\mathrm{col}}_{t, q}(u)
+  \]
+  for all $a, b \in \N$ and all nonempty $u \in [q]^*$.
+\end{itemize}
+By Theorem~\ref{thm:Chat-vanish} and Proposition~\ref{prop:Chat-single}, $\widehat{C}$ belongs to both classes, and both classes are manifestly closed under $\bk$, $\sh$, $D$, and $\mathcal{E}$.
+
+\begin{lemma}[Evaluation of the three term types on $W = y^k u$]
+\label{lem:three-traces}
+Suppose $k \ge 1$, $q \ge 3$, and $t \in (0, 1)$ satisfies~\eqref{eq:tuning}.
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item \emph{(Color-bracket vanishing.)} If $A$ is $y^k$-vanishing, then for every $i \in [q]$ and every $u \in [q]^*$,
+  \[
+    \cyc\bigl(\elog(1 + x_i A)\bigr)(y^k u) = 0.
+  \]
+  \item \emph{(Wildcard-bracket proportionality.)} If $A$ is single-block proportional, then there exists $\gamma : \N \to \R$ such that for every nonempty $u \in [q]^*$,
+  \[
+    \cyc\bigl(\elog(1 - y A)\bigr)(y^k u) = \gamma(|u|)\,P^{\mathrm{col}}_{t, q}(u).
+  \]
+  \item \emph{(Main $D\widehat{C}$ proportionality.)} There exists $\delta : \N \to \R$ such that for every nonempty $u \in [q]^*$,
+  \[
+    \cyc\bigl(\elog(D\widehat{C})\bigr)(y^k u) = \delta(|u|)\,P^{\mathrm{col}}_{t, q}(u).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recall the cyclic rotations of $W = y^k u$: for $0 \le r < k$, $\rot^r(W) = y^{k-r} u y^r$ (starting with $y$), while for $0 \le s < |u|$, $\rot^{k+s}(W) = u_{\ge s} y^k u_{< s}$ (starting with a color letter $x_c$ and containing $y^k$).
+
+(1)~Write $\elog(1 + x_i A) = H\,\mathcal{E}(x_i A)$ where $H := (1 + x_i A)^{-1} = 1 - x_i A H$.
+Observe that $[y z] H = 0$ and $[y z]\mathcal{E}(x_i A) = 0$ for all $z$, so $[y z](H\,\mathcal{E}(x_i A)) = 0$.
+Furthermore, if $X, Y$ are $y^k$-vanishing and $Y$ vanishes on words starting with $y$, then $X Y$ is $y^k$-vanishing (any split point inside $y^k$ leaves $Y$ starting with $y$, while splits before or after $y^k$ leave $y^k$ intact inside $Y$ or $X$). Applying this to $H = 1 - x_i A H$ inductively on $|v_1|$ shows that $H$ is $y^k$-vanishing, and hence $H\,\mathcal{E}(x_i A)$ is $y^k$-vanishing as well.
+Therefore every rotation $\rot^r(W)$ ($0 \le r < k$) starts with $y$ and gives $0$, while every rotation $\rot^{k+s}(W)$ ($0 \le s < |u|$) contains $y^k$ and gives $0$.
+
+(2)~Write $\elog(1 - y A) = -K\,\mathcal{E}(y A)$ where $K := (1 - y A)^{-1} = 1 + y A K$.
+Both $K$ and $\mathcal{E}(y A)$ vanish on every word starting with a color letter $x_c$, so every product $X Y$ of two such series also vanishes on words starting with $x_c$; in particular, every rotation $\rot^{k+s}(W)$ contributes $0$.
+Moreover, for fixed $a, b \in \N$ and nonempty $u \in [q]^*$, when computing $[y^a u y^b](X Y)$, if $X$ satisfies $[y^a u y^c] X = \alpha_X(a, |u|, c)\,P^{\mathrm{col}}_{t, q}(u)$ for $0 \le c \le b$, $Y$ satisfies $[y^{a-m} u y^b] Y = \alpha_Y(a - m, |u|, b)\,P^{\mathrm{col}}_{t, q}(u)$ for $0 \le m \le a$, and every interior split $1 \le d < |u|$ kills either $[y^a u_{<d}] X$ or $[u_{\ge d} y^b] Y$, then only splits inside $y^a$ or inside $y^b$ survive, yielding
+\begin{equation}
+\label{eq:sb-mul}
+  [y^a u y^b](X Y) = \left(\sum_{m=0}^a [y^m] X \cdot \alpha_Y(a - m, |u|, b) + \sum_{c=0}^b \alpha_X(a, |u|, c)\,[y^{b-c}] Y\right) P^{\mathrm{col}}_{t, q}(u).
+\end{equation}
+Since $[x_c z] K = 0$, strong induction on $a$ in $K = 1 + y A K$ shows that $K$ is single-block proportional; since $\mathcal{E}(y A)$ is also single-block proportional and vanishes on words starting with $x_c$, applying~\eqref{eq:sb-mul} to $\rot^r(W) = y^{k-r} u y^r$ ($0 \le r < k$) and summing over $r$ yields~(2).
+
+(3)~Let $U_0 := (D\widehat{C})^{-1}$, $E_0 := \mathcal{E}(D\widehat{C})$, $S_0 := \sh(\widehat{C})$, $K_0 := (1 - y S_0)^{-1}$, and $c_{\mathrm{corr}} := s(q a - (1 + t))$.
+By Proposition~\ref{prop:untranslate}, taking coefficient $[w]$ of~\eqref{eq:untrans-eqn} for any nonempty $w \in \widehat{\Sigma}^*$ gives
+\begin{equation}
+\label{eq:U0-cf}
+  [w] U_0 = (t^{|w|} - 1)^{-1}\left(s a \sum_{i \in [q]} [w]\Theta(x_i, S_0) + c_{\mathrm{corr}}\,[w](K_0 y)\right).
+\end{equation}
+Note that $K_0 y = y (1 - S_0 y)^{-1}$, so $K_0 y$ vanishes on every word starting with a color letter $x_c$, while $\Theta(x_i, S_0) = (1 + x_i S_0)^{-1} x_i = x_i (1 + S_0 x_i)^{-1}$ vanishes on every word starting with $y$ or ending with $y$, and is $y^k$-vanishing by the same argument as in~(1). Reading~\eqref{eq:U0-cf} directly yields four structural properties of $U_0$:
+\begin{itemize}[leftmargin=1.8em]
+  \item $[(x_c v_1) y^k v_2] U_0 = 0$ (both $\Theta(x_i, S_0)$ and $K_0 y$ vanish);
+  \item $[(x_c z) y] U_0 = 0$ (each $\Theta(x_i, S_0)$ ends in $x_i \neq y$, and $K_0 y$ starts with $y \neq x_c$);
+  \item $[(y z) x_c] U_0 = 0$ (each $\Theta(x_i, S_0)$ starts with $x_i \neq y$, and $K_0 y$ ends with $y \neq x_c$);
+  \item for $a \ge 1$ and nonempty $u \in [q]^*$, $[y^a u y^c] U_0 = \alpha_U(a, |u|, c)\,P^{\mathrm{col}}_{t, q}(u)$, where $\alpha_U(a, L, 0) = 0$ (by the third bullet) and $\alpha_U(a, L, c' + 1) = (t^{a + L + c' + 1} - 1)^{-1} c_{\mathrm{corr}}\,\alpha_{K_0}(a, L, c')$ (since $K_0$ is single-block proportional by~(2)).
+\end{itemize}
+Now evaluate $\cyc(U_0 E_0)(y^k u)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item On every rotation $\rot^{k+s}(W) = (x_c v_1) y^k v_2$ ($0 \le s < |u|$), every split point $m$ of $U_0 E_0$ either places $y^k$ inside the suffix of $E_0$ (which vanishes because $E_0$ is $y^k$-vanishing), cuts strictly inside $y^k$ (leaving the prefix of $U_0$ of the form $(x_c z) y$, which vanishes), or places $y^k$ inside the prefix of $U_0$ (leaving $(x_c v_1) y^k v'_2$, which vanishes). Thus every rotation $\rot^{k+s}(W)$ gives $0$.
+  \item On every rotation $\rot^r(W) = y^{k-r} u y^r$ ($0 \le r < k$), we have $k - r \ge 1$, and any interior split $1 \le d < |u|$ gives the prefix $y^{k-r} u_{<d}$ of the form $(y z) x_c$, on which $U_0$ vanishes. Because $U_0$ satisfies single-block proportionality at $a = k - r \ge 1$ and $E_0$ is single-block proportional at all $a \ge 0$, formula~\eqref{eq:sb-mul} applies verbatim to $U_0 E_0$ at $y^{k-r} u y^r$. Summing over $0 \le r < k$ yields~(3). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Cyclic $k$-gap marginal identity]
+\label{prop:sum-k-cyc}
+Suppose $k \ge 1$, $q \ge 3$, and $t \in (0, 1)$ satisfies~\eqref{eq:tuning}. Then for every nonempty word $u \in [q]^*$,
+\begin{equation}
+\label{eq:sum-k-cyc}
+  \sum_{a \in [q]^k} \cyc(F)(a u) = Z_{\mathrm{cyc}}(k + |u|)\,P^{\mathrm{col}}_{t, q}(u).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:cyc-expand-rep}, the left-hand side of~\eqref{eq:sum-k-cyc} equals $\cyc(\expand(F))(y^k u)$.
+Applying Lemma~\ref{lem:cyc-trans} at $W = y^k u$, every color-bracket term vanishes by Lemma~\ref{lem:three-traces}(1), each of the four wildcard-bracket terms yields a scalar multiple of $P^{\mathrm{col}}_{t, q}(u)$ depending only on $|u|$ by Lemma~\ref{lem:three-traces}(2), and since $\cyc(\elog(\sigma_\rho u))(W) = \rho^{|W|} \cyc(\elog u)(W)$, the first line equals $(t^{-(k+|u|)} - t^{k+|u|})\,\delta(|u|)\,P^{\mathrm{col}}_{t, q}(u)$ by Lemma~\ref{lem:three-traces}(3).
+Hence there exists $\mu : \N \to \R$ such that
+\[
+  \sum_{a \in [q]^k} \cyc(F)(a u) = \mu(|u|)\,P^{\mathrm{col}}_{t, q}(u) \qquad \text{for all nonempty } u \in [q]^*.
+\]
+For any $m \ge 1$, summing both sides over all $u \in [q]^m$ gives $Z_{\mathrm{cyc}}(k + m)$ on the left-hand side and $\mu(m) \sum_{u \in [q]^m} P^{\mathrm{col}}_{t, q}(u) = \mu(m)$ on the right-hand side (by Proposition~\ref{prop:line-kdep}(1)). Thus $\mu(m) = Z_{\mathrm{cyc}}(k + m)$, establishing~\eqref{eq:sum-k-cyc}.
+\end{proof}
+
+We now assemble the proof of both main theorems.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-mallows}]
+Given $k \ge 1$, $q \ge 3$ with $2(k + 1) < q k$, Lemma~\ref{lem:qanalogue}(3) provides $t \in (0, 1)$ solving~\eqref{eq:tuning}. Let $C$ be the unique solution of~\eqref{eq:interval-eqn} on $[q]$ (Lemma~\ref{lem:triangular}), let $F$ be the cyclic series~\eqref{eq:cyclicSeries}, and define $p : [q]^* \to \R$ by
+\[
+  p(w) := \begin{cases} \dfrac{\cyc(F)(w)}{Z_{\mathrm{cyc}}(|w|)} & \text{if } |w| \ge 2, \\[8pt] 0 & \text{if } |w| < 2. \end{cases}
+\]
+By Theorem~\ref{thm:positivity}, $Z_{\mathrm{cyc}}(n) > 0$ for all $n \ge 2$, $p(w) \ge 0$ for all $w$, $\sum_{w \in [q]^n} p(w) = 1$ for all $n \ge 2$, and $p(i i w) = 0$ for all $i, w$. Dihedral and $S_q$ invariance follow from Lemma~\ref{lem:F-sym}, and $P^{\mathrm{col}}_{t, q}(\varepsilon) = 1$.
+
+It remains to verify condition~(vi) of Definition~\ref{def:kcyclelaws}.
+First, for any $g \ge k$ and any word $v \in [q]^*$ with $g + |v| \ge 2$, we claim that
+\begin{equation}
+\label{eq:single-hole}
+  \sum_{a \in [q]^g} p(a v) = P^{\mathrm{col}}_{t, q}(v).
+\end{equation}
+If $v = \varepsilon$, then $g \ge 2$ and both sides equal $1$. If $v \neq \varepsilon$, we induct on $g \ge k$: the base case $g = k$ is Proposition~\ref{prop:sum-k-cyc} divided by $Z_{\mathrm{cyc}}(k + |v|) > 0$; for $g + 1$, cyclic rotation invariance $p(i b v) = p(b v i)$ and one-site consistency of $P^{\mathrm{col}}_{t, q}$ give
+\[
+  \sum_{i \in [q]} \sum_{b \in [q]^g} p(i b v) = \sum_{i \in [q]} \sum_{b \in [q]^g} p(b v i) = \sum_{i \in [q]} P^{\mathrm{col}}_{t, q}(v i) = P^{\mathrm{col}}_{t, q}(v).
+\]
+Second, by induction on $g \ge k$ using~\eqref{eq:P-kgap} and one-site consistency, $P^{\mathrm{col}}_{t, q}$ satisfies line $g$-gap factorization $\sum_{a \in [q]^g} P^{\mathrm{col}}_{t, q}(u a v) = P^{\mathrm{col}}_{t, q}(u)\,P^{\mathrm{col}}_{t, q}(v)$ for every $g \ge k$ and all $u, v \in [q]^*$.
+Finally, for any gap-and-interval list $\mathcal{B} = [(g_1, w_1), \dots, (g_r, w_r)]$ with $g_j \ge k$ for all $j$ and $L(\mathcal{B}) \ge 2$, we have $r \ge 1$. Commuting the outermost sum over $a_1 \in [q]^{g_1}$ inside the remaining gap sums $a_2, \dots, a_r$ and applying~\eqref{eq:single-hole} to each word $v = w_1 a_2 w_2 \cdots a_r w_r$ gives
+\begin{align*}
+  M_p(\mathcal{B})
+  &= \sum_{a_2 \in [q]^{g_2}} \cdots \sum_{a_r \in [q]^{g_r}} \sum_{a_1 \in [q]^{g_1}} p(a_1 w_1 a_2 w_2 \cdots a_r w_r) \\
+  &= \sum_{a_2 \in [q]^{g_2}} \cdots \sum_{a_r \in [q]^{g_r}} P^{\mathrm{col}}_{t, q}(w_1 a_2 w_2 \cdots a_r w_r).
+\end{align*}
+Applying line $g_j$-gap factorization successively for $j = 2, \dots, r$ collapses the right-hand side to $\prod_{j=1}^r P^{\mathrm{col}}_{t, q}(w_j)$, completing the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-one-dep}]
+For $q \ge 5$, taking $k = 1$ in Theorem~\ref{thm:main-mallows} satisfies $2(1 + 1) = 4 < q \cdot 1$, giving $t \in (0, 1)$ solving $q t = (1 + t)^2$ (explicitly $t = ((q - 2) - \sqrt{(q - 2)^2 - 4})/2$) and a dihedral- and color-symmetric $1$-dependent proper $q$-coloring family on all cycles $C_n$ ($n \ge 2$). In the direct $k = 1$ derivation (which avoids Section~\ref{sec:mallows} and Theorem~\ref{thm:Chat-vanish}), $q a = 1 + t$ kills the correction term in Proposition~\ref{prop:untranslate}, so $\widehat{C} = \embed(C)$ and Lemma~\ref{lem:cyc-trans} evaluated at $y u$ collapses directly to $\sum_{i \in [q]} \cyc(F)(i u) = M(|u| + 1)\,[u] C$, where
+\[
+  M(n) := n(1 - t^n)\bigl(t^{-n} + 2 + t^n - q\bigr) = n(1 - t^n)\,t^{-n}(1 - t^{n-1})(1 - t^{n+1}) > 0
+\]
+for every $n \ge 2$ (using $q = t^{-1} + 2 + t$). Defining $p(w) := \cyc(F)(w) / M(|w|)$ for $|w| \ge 2$ and $c(w) := [w] C$ yields the direct $1$-dependent family; moreover, since $\varphi_{1, t}(n) = 1$, Corollary~\ref{cor:cf-solves-mallows} identifies $c(w) = P^{\mathrm{col}}_{t, q}(w)$ and $M(n) = Z_{\mathrm{cyc}}(n)$.
+\end{proof}
+
+% ==============================================================================
+\section{Formalization in Lean~4}
+\label{sec:lean}
+% ==============================================================================
+
+The main theorems (Theorems~\ref{thm:main-mallows} and~\ref{thm:main-one-dep}, in their gap-and-interval cylinder formulation) have been formally verified in Lean~4 (toolchain \code{leanprover/lean4:v4.35.0}, Mathlib commit \sha{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the self-contained Lean package \code{TruthMines.Results.CycleColoring}~\cite{TruthMinesCycleColoring}, pinned at commit \sha{731ed09915667a16a95c412ef4e37808be57e1ea} (package tree SHA \sha{756b02df13d6209465a9dd2ece69c68df257870f}). The package consists of $14$ Lean modules totaling $8{,}619$ lines, with zero external dependencies on other \code{TruthMines} packages.
+
+\clearpage
+\subsection{Module Map and Theorem Correspondence}
+
+Table~\ref{tab:lean-map} maps the main mathematical definitions and results of Sections~\ref{sec:intro}--\ref{sec:kgap} to their exact public Lean~4 declarations; every listed identifier resolves verbatim under the common prefix \code{TruthMines.Results.CycleColoring}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.42\textwidth} @{}}
+\toprule
+\textbf{Paper Result} & \textbf{Module (Lines)} & \textbf{Public Lean~4 Declarations} \\
+\midrule
+Definitions~\ref{def:mallows}--\ref{def:kcyclelaws} & \code{Statement.lean} ($138$) & \code{IsProperBuilding}, \code{buildingNumber}, \code{mallowsPartition}, \code{mallowsColoring}, \code{kmarginal}, \code{KCycleLaws}, \code{CycleLaws} \\
+Noncommutative algebra & \code{Series.lean} ($133$), \code{Recursion.lean} ($212$) & \code{Series}, \code{Series.scale}, \code{Series.Agree}, \code{Series.Triangular.solve} \\
+Lemma~\ref{lem:triangular} & \code{Interval.lean} ($176$) & \code{Tuning.D}, \code{Tuning.Solves}, \code{Tuning.solve}, \code{Tuning.unique} \\
+Proposition~\ref{prop:untranslate} & \code{Translation.lean} ($215$) & \code{Tuning.trans}, \code{Tuning.untranslate_eqn} \\
+$\embed$, $\expand$, $k=1$ gap & \code{Substitution.lean} ($186$), \code{Gap.lean} ($133$) & \code{Series.embed}, \code{Series.expand}, \code{Tuning.expanded}, \code{Tuning.gap} \\
+Lemmas~\ref{lem:F-sym} \&~\ref{lem:cyc-trans} & \code{Cyclic.lean} ($839$) & \code{Series.elog}, \code{Series.cyc}, \code{Tuning.cyclicSeries}, \code{Tuning.cyc_cyclicSeries_reverse}, \code{Tuning.cyc_expand_cyclicSeries_trans} \\
+Lemma~\ref{lem:B-pos}, Thm.~\ref{thm:positivity} & \code{Positivity.lean} ($1{,}318$) & \code{Tuning.cyc_cyclicSeries_nonneg}, \code{Tuning.cyc_cyclicSeries_proper}, \code{Tuning.sum_cyc_cyclicSeries_pos} \\
+Lemmas~\ref{lem:qanalogue}--\ref{lem:building-rec} & \code{MallowsPerm.lean} ($965$) & \code{qBinom}, \code{exists_mallows_tuning}, \code{buildingNumber_rec}, \code{buildingNumber_rec_sub} \\
+Proposition~\ref{prop:line-kdep} & \code{MallowsBuilding.lean} ($1{,}276$) & \code{sum_mallowsColoring_snoc}, \code{mallowsPartition_tuned}, \code{sum_mallowsColoring_k_gap} \\
+Thm.~\ref{thm:solves-Cmal}, Cor.~\ref{cor:cf-solves-mallows}, Prop.~\ref{prop:Chat-single}, Thm.~\ref{thm:Chat-vanish} & \code{MallowsSeries.lean} ($1{,}791$) & \code{solves_Cmal}, \code{cf_solves_mallows}, \code{Chat_single_block}, \code{Chat_vanish_none_k} \\
+Lemma~\ref{lem:three-traces}, Prop.~\ref{prop:sum-k-cyc} & \code{KGap.lean} ($1{,}162$) & \code{sum_k_cyc_cyclicSeries_eq}, \code{mallows_k_cycle_laws} \\
+Theorems~\ref{thm:main-mallows}--\ref{thm:main-one-dep} & \code{Solution.lean} ($75$) & \code{mallows_k_dependent_cycles}, \code{one_dependent_cycles} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between mathematical results in this manuscript and public Lean~4 declarations in \code{TruthMines.Results.CycleColoring} ($14$ files, $8{,}619$ lines total).}
+\label{tab:lean-map}
+\end{table}
+
+\subsection{Verification, Axiom Audit, and Scope}
+
+At the pinned commit \sha{731ed09915667a16a95c412ef4e37808be57e1ea}, running \code{lake build TruthMines.Results.CycleColoring.Solution} completes cleanly with zero errors and zero warnings. Static inspection across all $14$ modules confirms zero occurrences of \code{sorry}, \code{admit}, custom \code{axiom}, \code{native_decide}, \code{@[extern]}, \code{implemented_by}, or \code{unsafe}. Running \texttt{\#check} and \texttt{\#print axioms} in the compiled environment confirms:
+\begin{itemize}[leftmargin=1.8em]
+  \item \code{mallows_k_dependent_cycles} has type \code{Claim.mallows_k_dependent_cycles} and uses only the standard Lean~4 axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound};
+  \item \code{one_dependent_cycles} has type \code{Claim.one_dependent_cycles} and uses only \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+\end{itemize}
+Three scope details are recorded explicitly. First, \code{KCycleLaws} corresponds literally to Definition~\ref{def:kcyclelaws} (and in \code{mallows_k_dependent_cycles} is instantiated with \code{c := mallowsColoring q t}), whereas the specialized $k = 1$ structure \code{CycleLaws} used in \code{one_dependent_cycles} encodes $1$-dependence via single-site gaps between blocks (with total mass $\sum_{w \in [q]^n} p(w) = 1$ for $n \ge 2$ deduced from the all-empty block list of length $n$). Second, the Lean package directly proves the gap-and-interval cylinder factorization of Definition~\ref{def:kcyclelaws}; the elementary cluster-merging deduction to arbitrary vertex subsets $A, B \subseteq V(C_n)$ at distance $> k$ is given in Section~\ref{sec:intro}. Third, as noted in Remark~\ref{rem:strict}, \code{KCycleLaws} encodes non-strict $k$-dependence; strict $k$-dependence on sufficiently large cycles $C_n$ is an external corollary combining Theorem~\ref{thm:main-mallows} with the $k = 1$ properness observation and~\cite[Proposition~13, Lemma~14, and Lemma~19]{HHL2020Mallows}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

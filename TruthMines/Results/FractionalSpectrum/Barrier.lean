@@ -16,7 +16,7 @@ open Finset Matrix
 open TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel
 namespace TruthMines.Results.FractionalSpectrum
 
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 variable {d n a b q m : ℕ} {u r : ℝ} {f : Input d a n → Output d b n}
 

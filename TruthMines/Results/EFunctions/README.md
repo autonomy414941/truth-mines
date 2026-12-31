@@ -197,7 +197,7 @@ Choosing $rN-Rc$ small relative to $RB-N$ leaves room for their
 height cost. In the box $|L_\ell(x)|\le t^{Rt(b_\ell-B)}$ the
 [cleared observations](Vanish.lean) are integers of absolute value
 less than one. Detection on the chosen stable space forces a fixed
-proper rational equation on $x$. Finally [rounding](../ExponentialSubspace/Rounding.lean)
+proper rational equation on $x$. Finally [rounding](../../Core/NumberTheory/Transcendence/Shared/DiscreteLinearForms.lean)
 uses finitely many boxes.
 
 ### Passing to the two applications

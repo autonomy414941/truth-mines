@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GraphSpectrum.Statement
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -14,7 +14,7 @@ Declares `lex`, `contexts`, `ctx`, `base`, and the headline theorems
 @[expose] public noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace TruthMines.Results.LexicographicSpectrum
 

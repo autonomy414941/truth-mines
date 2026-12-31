@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
+
 public import TruthMines.Results.LexicographicSpectrum.Statement
 
 /-!
@@ -10,7 +12,7 @@ Declares `Claim.fritz`, answering Fritz's Problem 6.8 (arXiv:1901.01090).
 
 @[expose] public noncomputable section
 
-open TruthMines.Results.GraphSpectrum TruthMines.Results.LexicographicSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum TruthMines.Results.LexicographicSpectrum
 
 namespace TruthMines.Results.FractionalSpectrum
 

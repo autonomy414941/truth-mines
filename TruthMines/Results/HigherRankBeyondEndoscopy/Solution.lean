@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalConvergence
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 

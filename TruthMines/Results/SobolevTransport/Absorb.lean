@@ -21,7 +21,6 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical
-open TruthMines.SlicingSharpness hiding band level
 open TruthMines.WeightedFourier
 
 variable {d : ℕ} {r x : ℝ} {μ ν : Measure (Space d)} [IsProbabilityMeasure μ]

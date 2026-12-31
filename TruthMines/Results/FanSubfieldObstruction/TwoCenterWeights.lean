@@ -11,6 +11,8 @@ The sign from reordering the row disappears because its exponent is even.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset TruthMines.ArcMatrixKernelRigidity

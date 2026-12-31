@@ -15,7 +15,7 @@ Answers Roberson's question (Fritz, arXiv:1901.01090, Problem 6.10).
 noncomputable section
 
 open scoped Classical
-open TruthMines.Results.GraphSpectrum
+open TruthMines.Core.Combinatorics.GraphSpectrum
 
 namespace TruthMines.Results.LexicographicSpectrum
 

@@ -1,14 +1,16 @@
 module
 
-public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 /-! A Cremona obstruction in coordinates relative to six arbitrary arc points. -/
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
+
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
-open Finset Matrix TruthMines.ArcMatrixKernelRigidity
+open Finset Matrix
 
 variable {K : Type*} [Field K]
 

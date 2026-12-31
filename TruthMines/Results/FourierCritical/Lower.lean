@@ -10,6 +10,7 @@ public import TruthMines.Results.FourierCritical.Dilution
 @[expose] public section
 
 open TruthMines.Core.MeasureTheory.WeakMoment
+open TruthMines.Core.Analysis.SlicedTransport.DyadicLayers
 
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
@@ -24,7 +25,7 @@ open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
-open Examples SlicingSharpness
+open Examples
 
 variable {p q : ℝ}
 
