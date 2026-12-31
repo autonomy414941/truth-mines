@@ -16,7 +16,7 @@ namespace TruthMines.Results.LargeAlphabetDeletion
 
 noncomputable section
 
-open Finset Real
+open TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 
 variable {q n : ℕ} {d : ℝ}
 
@@ -81,7 +81,6 @@ theorem long_skips (hd : 0 < d) (hd' : d < 1) {ε : ℝ} (he : 0 < ε) :
   · apply (mul_le_mul_iff_right₀ (show 0 < 2*d by positivity)).mp
     linarith only [mul_le_mul_of_nonneg_left h1 he.le,
       mul_le_mul_of_nonneg_right hB.le (prob_nonneg hd hd' a 1 x)]
-
 
 end
 

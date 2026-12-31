@@ -13,7 +13,9 @@ namespace TruthMines.Results.AverageTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
+open TruthMines.Core.InformationTheory.UniformAverage (ind)
 
 namespace Marker
 
@@ -39,7 +41,7 @@ lemma atypical {e : ℝ} (he : 0 < e) (hk : 0 < k) (n : ℕ) :
       unfold missBound
       exact add_le_add_right (mul_le_mul_of_nonneg_right
         (add_le_add_left (Nat.cast_le.mpr hu) _) (exp_pos _).le) _
-    simp only [F,h,false_and,prob,flag,ite_false,Experiment.point_const]
+    simp only [F,h,false_and,prob,ind,ite_false,Experiment.point_const]
     unfold missBound maskError scoreError
     positivity
   have h := prob_union _ _ _ hh

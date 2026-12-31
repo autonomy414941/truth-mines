@@ -11,9 +11,11 @@ import TruthMines.Results.MatrixTrace.Decoder
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.HyperTrace
 
-open Finset Real Filter LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace MatrixTrace CircularTrace
+open Finset Real Filter AverageTrace MatrixTrace CircularTrace
 open scoped ComplexConjugate Classical
 
 private lemma large_enough {p : Parameter} {d n R : ℕ} {S : ℝ}

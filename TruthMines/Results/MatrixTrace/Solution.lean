@@ -10,9 +10,11 @@ import TruthMines.Results.CircularTrace.Budget
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.MatrixTrace
 
-open Finset Real Filter LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace CircularTrace
+open Finset Real Filter AverageTrace CircularTrace
 open scoped Classical
 
 /-- For every fixed deletion probability in (0,1), at all sufficiently

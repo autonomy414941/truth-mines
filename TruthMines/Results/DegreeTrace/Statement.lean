@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
 /-!
 # Statements for a stretched-exponential lower bound for degree-sequence reconstruction
@@ -17,7 +15,8 @@ namespace TruthMines.Results.DegreeTrace
 
 noncomputable section
 
-open Real Filter RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 variable {n : ℕ}
 

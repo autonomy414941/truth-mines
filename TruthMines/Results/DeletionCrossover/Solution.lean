@@ -10,6 +10,8 @@ import TruthMines.Results.DeletionCrossover.Lower
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.DeletionChannel.Words
+
 namespace TruthMines.Results.DeletionCrossover
 
 open Finset Real LargeAlphabetDeletion Filter Topology

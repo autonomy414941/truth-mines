@@ -12,9 +12,9 @@ namespace TruthMines.Results.VariableTrace
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob channel
-open RepeatChannel hiding rate
-open Finset Real MultiTrace AverageTrace CircularTrace PopulationTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace CircularTrace PopulationTrace
+open TruthMines.Core.InformationTheory.DeletionChannel.Words hiding channel
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}

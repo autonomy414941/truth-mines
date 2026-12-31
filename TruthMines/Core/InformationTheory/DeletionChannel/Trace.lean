@@ -1,32 +1,75 @@
 module
 
-public import TruthMines.Results.AverageTrace.Statement
-public import TruthMines.Results.MultiTrace.Model
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Sampling
+public import TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 /-!
-# Binary strings and independent deletion traces
+# Independent deletion trace experiments
+
+The original common deletion probability and independently retained subsequence,
+including the fair binary source, event tests, binomial sample length and
+exact concatenation/length identities. No reconstruction bound enters this layer.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.AverageTrace
-
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
+namespace TruthMines.Core.InformationTheory.DeletionChannel.Trace
 
+open Finset Real TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Words
+
+structure Parameter where
+  d : ℝ
+  pos : 0 < d
+  lt : d < 1
+
+namespace Parameter
+variable (p : Parameter)
+
+def bit (b : Bool) : ℝ := if b then 1-p.d else p.d
+
+lemma bit_pos (b : Bool) : 0 < p.bit b := by
+  cases b
+  · exact p.pos
+  exact sub_pos.mpr p.lt
+
+lemma bit_sum : ∑ b : Bool, p.bit b = 1 := by simp [bit]
+
+end Parameter
+
+variable {q : ℕ}
+
+def letter (hq : 0 < q) := fair (Fin q) (by simpa)
+
+lemma letter_mass (hq : 0 < q) (a : Fin q) : (letter hq).mass a = (q:ℝ)⁻¹ := by
+  simp [letter,fair_mass]
+
+section
+variable {α : Type}
+
+abbrev Bits := Word 2
+abbrev Sym := Fin 2
+abbrev Test := Bits → ℝ
+
+def source := sample (letter (q := 2) (by decide))
+
+def selectBits : List Bool → List α → List α
+  | b::u, a::x => if b then a :: selectBits u x else selectBits u x
+  | _, _ => []
+
+def rate (p : Parameter) := 1 - p.d
+
+def toss (p : Parameter) := law p.bit (fun b => (p.bit_pos b).le) p.bit_sum
+
+/-- Each source position survives independently with probability 1 − d. -/
+def trace (p : Parameter) (x : List α) :=
+  push (sample (toss p) x.length) (fun u => selectBits u x)
+
+end
+
+section
 variable {α β : Type} {n : ℕ}
-
-def bounded (f : α → ℝ) := ∀ a, |f a| ≤ 1
-
-lemma abs_mean (P : Experiment α) {f : α → ℝ} {a : ℝ}
-    (h : ∀ x, 0 < P.mass x → |f x| ≤ a) : |P.E f| ≤ a := by
-  apply abs_le.mpr
-  constructor
-  · have := P.mono_mass (f := fun _ => -a) (g := f) fun x hx => (abs_le.mp (h x hx)).1
-    rwa [P.const] at this
-  have := P.mono_mass (f := f) (g := fun _ => a) fun x hx => (abs_le.mp (h x hx)).2
-  rwa [P.const] at this
 
 lemma source_len {x : Bits} (hx : 0 < (source n).mass x) : x.length = n := sample_len hx
 
@@ -92,7 +135,6 @@ lemma trace_le {x y : List α} (h : 0 < (trace p x).mass y) : y.length ≤ x.len
   obtain ⟨u,hu,rfl⟩ := from_push h
   rw [select_length (sample_len hu)]
   exact List.count_le_length.trans (sample_len hu).le
-
 end
 
-end TruthMines.Results.AverageTrace
+end TruthMines.Core.InformationTheory.DeletionChannel.Trace

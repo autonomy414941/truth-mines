@@ -9,9 +9,11 @@ import TruthMines.Results.AverageTrace.Reconstruction
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.AverageTrace
 
-open Real Filter MultiTrace
+open Real Filter
 
 /-- For every fixed deletion probability strictly between zero and one,
 and all sufficiently large n, a deterministic decoder recovers an iid fair

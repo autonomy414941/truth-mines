@@ -1,7 +1,11 @@
 module
 
-public import TruthMines.Results.LargeAlphabetDeletion.Statement
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Positivity
@@ -9,21 +13,50 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.GCongr
 
 /-!
-# The independent deletion channel on a finite alphabet
+# Finite words and the independent deletion kernel
 
-All logarithms are natural. We use the finite-block mutual information
-characterization of capacity. The output alphabet includes the empty trace.
+The finite alphabet consists of Fin q. The output includes the empty word.
+The actual recursive kernel admits a normalized, nonnegative finite average,
+with the original one-letter and length formulas.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.LargeAlphabetDeletion
-
 noncomputable section
+
+namespace TruthMines.Core.InformationTheory.DeletionChannel.Words
 
 open Finset Real
 
+abbrev Word (q : ℕ) := List (Fin q)
+
 variable {q n : ℕ} {d : ℝ}
+
+def extend (w : Finset (Word q)) : Finset (Word q) :=
+  (univ ×ˢ w).image (fun p : Fin q × Word q => p.1 :: p.2)
+
+/-- Words of length exactly n. -/
+def words (q : ℕ) : ℕ → Finset (Word q)
+  | 0 => {[]}
+  | n+1 => extend (words q n)
+
+/-- All possible trace lengths from 0 to n. -/
+def traces (q : ℕ) : ℕ → Finset (Word q)
+  | 0 => {[]}
+  | n+1 => insert [] (extend (traces q n))
+
+/-- Prepending a letter at the input either drops it (probability d),
+or retains it and requires the same letter at the head of the trace. -/
+def channel (d : ℝ) : Word q → Word q → ℝ
+  | [], [] => 1
+  | [], _ :: _ => 0
+  | _ :: x, [] => d * channel d x []
+  | a :: x, b :: y => d * channel d x (b :: y) +
+      if b = a then (1 - d) * channel d x y else 0
+
+/-- Expected value of a trace statistic for a fixed input. -/
+def avg (d : ℝ) (x : Word q) (f : Word q → ℝ) : ℝ :=
+  ∑ y ∈ traces q x.length, channel d x y * f y
 
 lemma extend_sum (w : Finset (Word q)) (f : Word q → ℝ) :
     ∑ y ∈ extend w, f y = ∑ a : Fin q, ∑ y ∈ w, f (a :: y) := by
@@ -74,8 +107,10 @@ lemma channel_nonneg (hd : 0 < d) (hd' : d < 1) (x y : Word q) :
     | nil => rw [channel]; exact mul_nonneg hd.le (ih [])
     | cons b y =>
       rw [channel]
-      exact add_nonneg (mul_nonneg hd.le (ih _))
-        (ite_nonneg (mul_nonneg hp.le (ih _)) le_rfl)
+      apply add_nonneg (mul_nonneg hd.le (ih _))
+      split
+      · exact mul_nonneg hp.le (ih _)
+      · exact le_rfl
 
 lemma channel_zero {x y : Word q} (h : x.length < y.length) :
     channel d x y = 0 := by
@@ -133,6 +168,4 @@ lemma avg_length (x : Word q) : avg d x (fun y => y.length) = (1-d)*x.length := 
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one, avg_add, avg_const, ih]
     ring
 
-end
-
-end TruthMines.Results.LargeAlphabetDeletion
+end TruthMines.Core.InformationTheory.DeletionChannel.Words

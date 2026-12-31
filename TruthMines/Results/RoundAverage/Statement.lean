@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Statement
-public import TruthMines.Results.MultiTrace.Statement
-public import TruthMines.Results.AverageTrace.Statement
+public import TruthMines.Core.InformationTheory.DeletionChannel.Trace
 public import TruthMines.Results.CircularTrace.Statement
 
 /-!
@@ -18,7 +16,8 @@ namespace TruthMines.Results.RoundAverage
 
 noncomputable section
 
-open Real Filter RepeatChannel MultiTrace AverageTrace CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Real Filter CircularTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment.Tests
 
 /-- Average failure to recover the input up to rotation for iid fair bits
 and independent circular traces. -/

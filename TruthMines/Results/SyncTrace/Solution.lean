@@ -11,9 +11,12 @@ import TruthMines.Results.SyncTrace.Tail
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+open TruthMines.Core.InformationTheory.UniformAverage (ind ind_nonneg ind_le_one)
+
 namespace TruthMines.Results.SyncTrace
 
-open Finset Real Filter LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open Finset Real Filter AverageTrace
 open scoped ComplexConjugate
 
 /-- For every fixed binary block channel with a common length law,
@@ -35,8 +38,8 @@ public theorem sync_trace_reconstruction : Claim.sync_trace_reconstruction := by
     hh.eventually (eventually_ge_atTop K)] with n hn he hf hu h₀ hl hK
   obtain ⟨decode,hd⟩ := hf.2 _ hn
   refine ⟨samples (log n),decode,hf.1,fun x hx => ?_⟩
-  have hb := D.batch_compare (F := fun u => flag (decode u ≠ x))
-    (fun _ => ⟨flag_pos _,flag_le _⟩) x (samples (log n)) n
+  have hb := D.batch_compare (F := fun u => ind (decode u ≠ x))
+    (fun _ => ⟨ind_nonneg _,ind_le_one _⟩) x (samples (log n)) n
   rw [hx] at hb
   exact hb.trans ((add_le_add (hd x hx)
     (BlockChannel.discard_le h₀ hl hu hf.1 hK (ht n))).trans he)

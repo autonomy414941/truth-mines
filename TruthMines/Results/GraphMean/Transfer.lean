@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Edges
-public import TruthMines.Results.AverageTrace.Unbiased
+public import TruthMines.Core.InformationTheory.DeletionChannel.TraceComplex
 
 /-!
 # How vertex deletion acts on the edge generating function
@@ -13,8 +13,7 @@ namespace TruthMines.Results.GraphMean
 
 noncomputable section
 
-open LargeAlphabetDeletion hiding prob
-open Finset Real RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace TruthMines.Core.InformationTheory.DeletionChannel.Words Finset Real
 open scoped ComplexConjugate
 
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}

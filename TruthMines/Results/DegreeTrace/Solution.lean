@@ -10,11 +10,11 @@ import TruthMines.Results.DegreeTrace.Scale
 
 noncomputable section
 
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace
+
 namespace TruthMines.Results.DegreeTrace
 
-open LargeAlphabetDeletion hiding prob
-open RepeatChannel hiding rate
-open Finset Real Filter MultiTrace AverageTrace
+open Finset Real Filter AverageTrace
 open scoped Nat
 
 /-- For every fixed deletion probability in (0,1), and every sufficiently

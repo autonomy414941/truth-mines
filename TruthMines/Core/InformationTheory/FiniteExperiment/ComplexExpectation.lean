@@ -1,29 +1,25 @@
 module
 
-public import TruthMines.Results.RepeatChannel.Expectation
+public import TruthMines.Core.InformationTheory.FiniteExperiment.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Module.Normalize
 
 /-!
-# Complex expectation and bounded real tests
+# Complex expectations and bounded real tests
 
-Share the existing complex expectation on RepeatChannel.Experiment.
-Its finite support need not have a finite ambient alphabet. The algebra
-and support-sensitive norm/congruence bounds work on the original
-experiment, and rotating a nonzero complex expectation gap gives a real
-test bounded everywhere by one with the exact scaled gap.
+The two real coordinates of the expectation give its complex law.
+A rotated and clipped test transfers a complex expectation gap to a real
+test bounded everywhere by one, using bounds on the support only.
 -/
 
 @[expose] public section
 
 noncomputable section
 
+namespace TruthMines.Core.InformationTheory.FiniteExperiment
+
 open Finset Real
 open scoped ComplexConjugate
-
-namespace TruthMines.Results.AverageTrace
-
-open RepeatChannel
 
 variable {α : Type}
 
@@ -122,4 +118,4 @@ lemma exists_real_test_of_cm_gap (P Q : Experiment α) {f : α → ℂ} {B : ℝ
     simp
   rw [he P hp,he Q hq,←mul_sub,←Complex.sub_re,←mul_sub,hz,Complex.ofReal_re]
 
-end TruthMines.Results.AverageTrace
+end TruthMines.Core.InformationTheory.FiniteExperiment

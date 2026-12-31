@@ -16,7 +16,7 @@ namespace TruthMines.Results.MatrixTrace
 
 noncomputable section
 
-open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
+open TruthMines.Core.InformationTheory.FiniteExperiment TruthMines.Core.InformationTheory.DeletionChannel.Trace Finset Real AverageTrace
 
 variable {ι κ : Type} {Γ : Grades κ}
 variable {D T r s : ℕ} {δ ε : ℝ} {α β γ z v : ℂ}
