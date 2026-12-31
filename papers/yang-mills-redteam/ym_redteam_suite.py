@@ -14050,32 +14050,7 @@ def run_foil42_midpoint_cumulant_treebridge_curved_ug_and_sobolev_audit() -> Dic
 
 
 def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_audit() -> Dict[str, object]:
-    """
-    Foil 43 (RT-141 through RT-144):
-      - RT-141: Pre-Lean audit of Claim 2 infinite-lattice Z^4 Kantorovich blueprint (boundary-jump
-        leakage ||phi0||_{D_Dir,B6}^2 - ||phi0||_{D_Neu,B6}^2 = 3.433429 > 0, omitted (1 - eps_ext/mu0)^{-3/2}
-        conversion, and 44.19x mu0^{-3/2} blowup in unprojected analytic K_flat) and exact repair via
-        compactly supported Dirichlet quasi-mode psi0 in C_c(B_5) (w0 = L_{Z^4} psi0 in C_c(B_6), exact
-        L_{Z^4}-orthogonal Pythagorean split, 2-cross-product flat cubic identity <d0 u_p, sum_{a<b} u_a x u_b>
-        == <d0 u_p, u_0 x u_1 + u_2 x u_3>, linear gauge fixing D^3(||G^lin||^2) == 0, mu_perp = 0.678763,
-        and certified h_NK_rig = 0.3895 < 0.40 < 1).
-      - RT-142: Species-equalized 4-link-word K_proj inscription (exploiting strict inequality 2 r_a + 2 r_u < Theta_4
-        to free r_g > Theta_4 / 4), exact pole-displacement cap Delta_pole(delta) <= 2 arcsin(2 delta / 3) < 1.34e-5
-        at delta <= 1e-5, and (47, 93) arbitrary-period cover profile (r_{g,min}(0) = 0.11999 < 0.136,
-        r_{g,min}(0.05) = 0.16999 < 0.180), closing 100% of Step A & Step B curved-V zero-annulus rows with full
-        inherited (.02 + 1e-5 b) potential in exact Fraction arithmetic.
-      - RT-143: Exact Fraction audit of Theorem 26.2(2) at b <= 1.41 (exposing true-q_141 divergence R = 1.004737 > 1
-        at 260C and R = 1.005047 > 1 at 283C from accidental q_140 substitution + .0009892 > .0008405 sheet-budget
-        overflow, plus super-exponential M_ker^*(r) ~ c 2^{r(r+1)/2} blowup), convergent budget-compliant true-q_141
-        r <= 2 canonical-tree repairs inside .0002869 free budget (360C single tier W = .0002465 and 346C+380C pair
-        W = .0002390), and the Block-Cut Tree Character-Bridge Cumulant Factorization Theorem replacing M_ker^*(sum r_l)
-        by prod_l M_ker^*(r_l) across arbitrary-nullity cacti/trees of blocks.
-      - RT-144: Sharp half-cube 3-quaternion lemma |Im(r_1 r_2 r_3) - sum_{i=1}^3 Im r_i| <= sqrt(3)(d_1+d_2+d_3),
-        sharp 3-cube SU(2) Bianchi constant |sum_{i=1}^6 Im r_i|^2 <= 18 sum_{i=1}^6 d_i^2 with explicit continuous
-        non-Abelian cone extremizer (cos alpha = sqrt(3) tan(theta/2), theta in (0, pi/3]), pure-analytic Theorem B
-        stationary action gap boost S(U) > 0.034018 > 1/30 (+22.2%), and Radial-Tree-Gauge global rank<=4 PSD Gram
-        locking across shells below d = 4.35.
-    """
+    """Foil 43 (RT-141..RT-144): Claim 2 compact-psi0 Kantorovich repair, species-equalized K_proj, true-q_141 block-cut factorization, and sharp-18 3-cube Bianchi bound."""
     from fractions import Fraction as Q
     from math import ceil, factorial, isqrt
     from functools import reduce
@@ -14525,37 +14500,7 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
     }
 
 def run_foil44_wilson_root_triad_gear3_nonempty_odd_fractional_stepB_and_permutohedron_c2_audit() -> Dict[str, object]:
-    """
-    Foil 44 (RT-145 through RT-148):
-      - RT-145: Independent pure-Python audit of the Wilson convolution square-root triad (all-angle limiting
-        action g(theta) & d = 2*pi/3 > pi/2 unequal-split midpoint-coercivity refutation, holomorphic subleading
-        coefficient A(c) = (2 - c^2)/(16 c^3) & kappa_t = 2t + 1 + sigma - (5/4 + 2*sigma)/t + O(t^-2) across
-        U(1) and SU(2), rigorous branch-and-bound angular-box enclosure for b >= 18.5 joint exits e^{-9.84|E|}
-        on both single-plane and two-inherited-plane diagonal tori, D_4 24-edge star moments 17/128 vs 15/128
-        & eta=24 all-depth Hessian floor 9/25), plus two structural obstruction foils: (A) extensive volume loss
-        in Z(V)/Z(1) >= exp(-kappa_b sum_e delta_e^2) obstructing global flat-denominator division on curved V != 1,
-        and (B) non-vanishing O(b F^4) non-Wilson remainder (-b f^4 / 16) and triangle-spectrum splitting between
-        equal-|F|^2 Abelian self-dual and non-Abelian orthogonal-color fields on K_{2,2,2,2}.
-      - RT-146: Gear 3 synthesis combining all-E integer-spin completion through b = 1.42 (.00822 / .00030 remaining
-        sheet budget at 1.40 / 1.41) with ordered-letter Haar bounds (3.44^{C-a-z} 2.18^a (.226)^{e-a}) and
-        48-face interlaced-word disk chain verification (E[tau(U)tau(V)tau(UVUV^-1U^-1V^-1)] = 5/48, sharp 3-copy
-        4 E[tau(U^3)^2] = 2, c(H_n)/q^m > 4(1.61258)^n), collapsing b = 1.41 MP(e-a>=12) spend >30,000x, lowering
-        MP coverage to e-a >= 7 (1.41) / e-a >= 5 (1.40), and closing the upgraded Nonempty-Odd (O != empty)
-        MP + ODD residual tiers strictly inside .00030 at b = 1.41 (.0002622) and .00822 at b = 1.40.
-      - RT-147: Pre-formalization catch of Theorem 28.2's unseparated all-S reset divisor (proving int_0^1 |R_t cap S^*| dt
-        = sum_{e in S^*} xi_e >= 2.502 > 1 on coherent transverse g-layers, reconciling with Theorem 27.3(1)'s
-        2c(1 - cos r_g) ceiling and certifying RT-142 k_u = 0 as the unconditional all-S theorem), direct sorted-interval
-        integration verification of 4D curved-V successive restoration, and exact Fraction certification of the
-        Undeleted-P Fractional-u Variational Closure on Step B (c = 2, lu = 1/2, lg = 3/5, xi_u = 0.567 < 1) strictly
-        beating k_u = 0 across all radii (295 -> 287, 1264 -> 1231, 6336 -> 6160, 9611 -> 9334 at da=0.010;
-        289 -> 282, 1240 -> 1209, 9414 -> 9153 at da=0.018) with +10.3% spherical 3-link Legendre gain at r_g = 1.05.
-      - RT-148: Gear 2 audit of universal 8x24 Bianchi-Stationarity orthogonal projection (2/3 Refined Kato) and
-        exact Permutohedron-Cap tightening of the simplicial Phillips-Stone second Chern cocycle: proves the exact
-        algebraic determinant identity det(I_2, e^{t_1 X} e^{t_3 Y}, d_1, d_3) == -sin(t_1|X|)sin(t_3|Y|)|X_hat x Y_hat|^2 |X||Y|,
-        Stokes cap-plus-2-tetrahedra decomposition into the 44-triangle closed truncated-octahedron 2-cycle and
-        LP-optimal 34-tetrahedron 192-cost 3-chain, and Jensen simplex chordal-variance denominator bound, pushing
-        zero-float Fraction |k(U)| >= 1 exclusion from M <= 1/10 = 0.1000 up to M <= 27/200 = 0.1350 (+82.25% in delta_0).
-    """
+    """Foil 44 (RT-145..RT-148): Wilson convolution square-root triad, Gear 3 b=1.41 nonempty-odd closure, fractional-u Step B, and permutohedron Phillips-Stone c_2 cap."""
     import random as _py_random
     from collections import defaultdict
     from fractions import Fraction as Q
@@ -15279,34 +15224,7 @@ def run_foil44_wilson_root_triad_gear3_nonempty_odd_fractional_stepB_and_permuto
 
 
 def run_foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition_and_claim2_agmon_audit() -> Dict[str, object]:
-    """Foil 45 (RT-149..RT-152):
-    - RT-149: Independent audit of Gear 1 5-note triality package (4x4 signed Hadamard 1-of-8 odd-star cancellation,
-      48-word Gram TT* <= I/4 & AA* <= I/12, 3/7 Schur curl floor, two-step 41/1152 sup norm eps > 0.4058; two-color
-      24x32 triangle-flip L = B B^T spectrum 0^7, 4^6, 6^8, 8^3 & 16-bin Bernstein c=1.93 certificate; 8-triangle
-      real-rooted PGF curvature cost .000225 / .002668 across shifted supports, Kirchhoff/Foster rooted K_{2,2,2,2}
-      Laplacian clarification eig(L_0)={4+-sqrt(10),6^3,8^2}, det=82944, Tr(L_0^-1)=25/12, and 2T binary-tetrahedral
-      noncentral corner diagnostic < 1), PLUS uncapped 96-link symbol floor upgrade (0.11575 -> 0.13048 at a=0.8403,
-      0.02047 -> 0.02647 at a=0.1411) and sharp 4x4 Gram global coercivity 4.313e-6 (b>=2.48, 1.38e9x) / 5.072e-5
-      (b>=18.5, 1.62e10x).
-    - RT-150: Independent zero-flint audit of Gear 3 new frontier notes & Thm 30.1/30.3 (18-cube 74-face [1,73]
-      multi-class circuit collapse to [()] under endpoint articulation & Whitehead 2-corner cuts, 7 rational intervals
-      b in [1.14,1.38], closed 2-chain n_i >= 6 odd-spin U_6(1.40/1.41) < 4.000000056 & All-E-free reserves; all 8
-      integer-4th-root diluted pressure x=1.13 rows + witness .003591145 > .003583 & periodic decoder; all 131,071
-      nonempty even subgraphs of K_{2,2,2,2} classified into 559 orbits with Spinor Gram == Wick pairing verified on
-      all 102 e<=9 orbits + complete K_{2,2,2,2} 85784150016/24^8; and 5 centered Schatten-6 two-copy geometric
-      interpolation rows through b <= 1.1421 with RT-11 < .009955).
-    - RT-151: Critical 4D SU(2) equipartition & coarse-collar entrance audit of retained-cut curved-background bounds
-      (exact (9 L^4 + 3)/(12 L^4) -> 3/4 = 0.75 nats/plaquette equipartition floor proving b*s(C) <= 0.02..0.05 nats
-      suffers 89.64%..99.79% single-plaquette thermal exit across c_eff in {1, 2, 6}, whereas P_exit <= e^-9.84
-      requires eps_req = 11.187 / 5.600 / 1.868 nats, pushing uniform-sup Step B outer-collar b_* out of [100,126]
-      above 1,300..3,900 unless fluctuation-subtracted or routed via unconditional Gear 1 joint-law bounds).
-    - RT-152: Pre-Lean audit & 2-zone finite-shell + discrete Agmon-Hardy completion of Claim 2 Z^4 Kantorovich
-      blueprint (verifying 3-layer psi_0 in C_c(B_4) => w_0 in C_c(B_5) subset C_c(B_6) split, chiral determinant
-      decoupling & 1-link adjoint cancellation, true equivariant ||V_ext||_D ~ 0.01001 < 0.015, catching scalar
-      Loomis-Whitney 0.9188 & Agmon-Hardy 1.0633 failure at R_core=5, and proving 3-line discrete Agmon-Hardy closure
-      outside R_cut=16 eps_ext(>=16) <= 0.1027 < 0.114 => h_NK_LW <= 0.963 < 1 and R_cut=20 eps_ext(>=20) <= 0.0657
-      => h_NK_LW <= 0.848 < 1 with zero continuum Sobolev or Bessel Green's function imports).
-    """
+    """Foil 45 (RT-149..RT-152): Gear 1 triality & 96-link floor, Gear 3 559-orbit K_{2,2,2,2} Wick pairing, 3/4 equipartition audit, and Claim 2 discrete Agmon-Hardy closure."""
     from fractions import Fraction as Q
     from collections import Counter, defaultdict
     from functools import lru_cache
@@ -17887,7 +17805,7 @@ def _load_frontier_foils4():
             raise ImportError("Unable to load ym_redteam_frontier_foils4.py")
         _mod4 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(_mod4)
-    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 118))
+    return tuple(getattr(_mod4, f"run_frontier_foils_{k}") for k in range(98, 119))
 
 
 (
@@ -17911,6 +17829,7 @@ def _load_frontier_foils4():
     run_frontier_foils_115,
     run_frontier_foils_116,
     run_frontier_foils_117,
+    run_frontier_foils_118,
 ) = _load_frontier_foils4()
 
 
@@ -19787,8 +19706,18 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 117 suite assertion failed")
 
+    foil118 = run_frontier_foils_118()
+    if not (
+        foil118["rt651_pass34_35_81shift_symbol_98_48_dom_and_616_levi"]["coupled_dom_and_levi_e8"] == [[98, 48], [616, 248, 120, 56]]
+        and foil118["rt652_slb_sla_prime_audit_and_residual_schur_17minor"]["bareiss_17_det_and_floor"] == [1629747327051, "6/2795"]
+        and foil118["rt653_claims108_110_symbolic_quartic_stokes_uv_gap_and_gronwall"]["sub_eps6_and_cap_m4"] == ["8555257/125000", "768/23"]
+        and foil118["rt654_stage2_allg_three_eighths_window_and_oneloop_parity"]["gamma_and_surf_and_barrier"] == ["3/8", "9/8", "1/2"]
+        and foil118["rt655_to_rt658_cross_gear_ledger_sync_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 118 suite assertion failed")
+
     return {
-        "status": "ALL_117_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_118_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19907,13 +19836,14 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil115_ninemarks_five_thirteenths_strip_floor_pick5_cell3_twoloop_poles_allg27_and_femto_running_audit": foil115,
         "foil116_shape_ranks_bulk_transfer_window_spec_audit_allg29_moduli_and_renyi2_005849_audit": foil116,
         "foil117_81shift_running_action_5plane_peierls_twisted_reflection_hodge_kunneth_and_br_handover_audit": foil117,
+        "foil118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window_audit": foil118,
     }
 
 
 if __name__ == "__main__":
     import sys
     _ran_single = False
-    for _k_f in range(117, 82, -1):
+    for _k_f in range(118, 82, -1):
         if f"--foil{_k_f}-only" in sys.argv[1:]:
             print(json.dumps({"status": f"FOIL_{_k_f}_VERIFIED", f"foil{_k_f}": globals()[f"run_frontier_foils_{_k_f}"]()}, indent=2))
             _ran_single = True

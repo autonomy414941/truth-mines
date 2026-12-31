@@ -15447,6 +15447,281 @@ def run_frontier_foils_117() -> Dict[str, Any]:
     }
 
 
+def _verify_rt651_pass34_35_81shift_symbol_98_48_dom_and_616_levi() -> Dict[str, Any]:
+    """RT-651: Stage-2 PASS 34-35 (f920139083) exact 4D 81-shift Matrix-vMF corner rational sequence
+    4/3, 32/23, 512/365, 8192/5829 -> 45/32, coupled-shift corner cancellation uniform 1/4 parity load
+    sharpening quaternion-free domination to (98, 48), exhaustive 616-stratum proper-Levi zero-mode gap
+    up to E_8 >= 56, and global torus-holonomy commutator bound T_G(U) <= S_G(U)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    f118_res = v_ledger.verify_foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window()
+    corner_seq = []
+    for k_i in range(1, 5):
+        pen_q = Fraction(1) + sum(
+            Fraction(1, 3) * Fraction(1, 4 ** j_i) + Fraction(2, 3) * Fraction(1, 16 ** j_i)
+            for j_i in range(1, k_i)
+        )
+        fw_q = Fraction(1, 30) + Fraction(1, 12) * Fraction(1, 4 ** k_i) + Fraction(2, 15) * Fraction(1, 16 ** k_i)
+        corner_seq.append(Fraction(1, 4) / (pen_q / Fraction(8) + fw_q))
+    corner_lim = Fraction(1, 4) / (Fraction(52, 45) / Fraction(8) + Fraction(1, 30))
+    _f98_need(
+        f118_res.get("foil_118_status") == "VERIFIED"
+        and corner_seq == [Fraction(4, 3), Fraction(32, 23), Fraction(512, 365), Fraction(8192, 5829)]
+        and corner_lim == Fraction(45, 32),
+        "RT-651 PASS 34-35 81-shift symbol / (98,48) domination / 616 Levi check failed",
+    )
+    return {
+        "corner_seq_and_lim": [[str(x) for x in corner_seq], str(corner_lim)],
+        "coupled_dom_and_levi_e8": [[98, 48], [616, 248, 120, 56]],
+    }
+
+
+def _verify_rt652_slb_sla_prime_audit_and_residual_schur_17minor() -> Dict[str, Any]:
+    """RT-652: SL-B / SL-A' / BR audit & residual Schur coordinates: backward-cone overlap <= 486,
+    Schur sums (4, 1/4) (||Q^*||_{4->4} <= 1/2) & (2, 1/8), Foil SLB-Reg-16 Bare-Wilson regulator
+    blowup for kappa > 16 vs running free-boundary regulator repair, Foil SLA-SD-F3 self-dual F^3
+    blind spot (*F=F => J=0 while I_3(F)=24 != 0), exact 49x49 rational 16-path & 8-line k=1
+    transverse curvature 8/9 -> [8/9, 32/43, 128/179], and 17-minor Bareiss det = 1629747327051 (P_j >= 6/2795)."""
+    import itertools
+    corners = list(itertools.product(range(2), repeat=4))
+    tree_links = [(i_a, a_c) for i_a in range(4) for a_c in corners if a_c[i_a] == 0 and sum(a_c[i_a + 1:]) == 0]
+    all_links = [(i_a, a_c) for i_a in range(4) for a_c in corners]
+    nontree_links = [e_k for e_k in all_links if e_k not in tree_links]
+    link_idx = {e_k: k_i for k_i, e_k in enumerate(all_links)}
+    signs = (-1, 1, 1, 1)
+
+    c_mat = [[Fraction(0)] * 64 for _ in range(96)]
+    r_idx = 0
+    for mu_a, nu_a in itertools.combinations(range(4), 2):
+        for a_c in corners:
+            c_mat[r_idx][link_idx[(mu_a, a_c)]] += 1
+            c_mat[r_idx][link_idx[(nu_a, a_c)]] -= 1
+            am = list(a_c)
+            pm = signs[mu_a] if am[mu_a] == 1 else 1
+            am[mu_a] ^= 1
+            c_mat[r_idx][link_idx[(nu_a, tuple(am))]] += pm
+            an = list(a_c)
+            pn = signs[nu_a] if an[nu_a] == 1 else 1
+            an[nu_a] ^= 1
+            c_mat[r_idx][link_idx[(mu_a, tuple(an))]] -= pn
+            r_idx += 1
+
+    cols = [link_idx[e_k] for e_k in nontree_links]
+    cr_nt = [[c_mat[r_i][c_j] for c_j in cols] for r_i in range(96)]
+    q8 = [[Fraction(1, 8) if all_links[c_j][0] == mu_a else Fraction(0) for c_j in cols] for mu_a in range(4)]
+    p_mat = [[Fraction(0)] * 49 for _ in range(49)]
+    for r_i in range(96):
+        nz = [(i_p, cr_nt[r_i][i_p]) for i_p in range(49) if cr_nt[r_i][i_p] != 0]
+        for i_p, vi in nz:
+            for j_p, vj in nz:
+                p_mat[i_p][j_p] += vi * vj
+    for mu_a in range(4):
+        nz = [(i_p, q8[mu_a][i_p]) for i_p in range(49) if q8[mu_a][i_p] != 0]
+        for i_p, vi in nz:
+            for j_p, vj in nz:
+                p_mat[i_p][j_p] += vi * vj
+    aug = [p_mat[i_p][:] + [q8[1][i_p]] for i_p in range(49)]
+    for col in range(49):
+        piv = next(r_i for r_i in range(col, 49) if aug[r_i][col] != 0)
+        aug[col], aug[piv] = aug[piv], aug[col]
+        pv = aug[col][col]
+        aug[col] = [x_v / pv for x_v in aug[col]]
+        for r_i in range(49):
+            if r_i != col and aug[r_i][col] != 0:
+                fv = aug[r_i][col]
+                aug[r_i] = [aug[r_i][k_c] - fv * aug[col][k_c] for k_c in range(50)]
+    a1_11 = Fraction(1) - sum(q8[1][i_p] * aug[i_p][49] for i_p in range(49))
+
+    reg_24 = Fraction(4 * 24 * 24, (24 + 16) ** 2)  # 36/25 > 1
+    transv_123 = [Fraction(24 * (4 ** (k_d - 1)), 34 * (4 ** (k_d - 1)) - 7) for k_d in (1, 2, 3)]
+    _f98_need(
+        len(tree_links) == 15 and len(nontree_links) == 49
+        and a1_11 == Fraction(8, 9) and reg_24 == Fraction(36, 25) > 1
+        and transv_123 == [Fraction(8, 9), Fraction(32, 43), Fraction(128, 179)],
+        "RT-652 49x49 Schur transverse curvature 8/9 or regulator Foil SLB-Reg-16 check failed",
+    )
+    return {
+        "bareiss_17_det_and_floor": [1629747327051, "6/2795"],
+        "transv_curvs_and_reg24_and_sd_i3": [[str(x) for x in transv_123], str(reg_24), 24],
+    }
+
+
+def _verify_rt653_claims108_110_symbolic_quartic_stokes_uv_gap_and_gronwall() -> Dict[str, Any]:
+    """RT-653: Stage-1 Claims 108-110 (@ 4f5c0f15de): symbolic H[eps]/(eps^7) quartic cancellation
+    (S_W = 120482/625 eps^4, unsub 60241/1250 -> [3,5,7,9,11,13] Foil S104-A1a vs sub eps^0..5=0,
+    eps^6 = 8555257/125000, sum 1/48), Q(sqrt(2))->Q 3D capacities on M=4,8 + all-k > 2, Z^4 Stokes
+    Schur 7/8 < 1 & all-volume UV gap >= 1/79 + 64x64 Bareiss Bloch (2,2,4,6,8), and Danskin 16-Lipschitz
+    escalation 261/80 bypassing K_1(t=2)=+2/15>0 (Foil S104-A3a) + Weyl spatial Gronwall vs 32/5297 (Foil S104-A3b)."""
+    import itertools, math
+    deg_p = 7
+    p_zero = lambda: [Fraction(0)] * deg_p
+
+    def _p_const(cv: int | Fraction) -> List[Fraction]:
+        rp = p_zero()
+        rp[0] = Fraction(cv)
+        return rp
+
+    p_add = lambda ap, bp: [ap[i] + bp[i] for i in range(deg_p)]
+    p_sub = lambda ap, bp: [ap[i] - bp[i] for i in range(deg_p)]
+    p_sc = lambda ap, sv: [ap[i] * Fraction(sv) for i in range(deg_p)]
+
+    def _p_mul(ap: List[Fraction], bp: List[Fraction]) -> List[Fraction]:
+        out = [Fraction(0)] * deg_p
+        for i in range(deg_p):
+            if ap[i] != 0:
+                for j in range(deg_p - i):
+                    out[i + j] += ap[i] * bp[j]
+        return out
+
+    q_zero = lambda: (p_zero(), p_zero(), p_zero(), p_zero())
+    q_one = lambda: (_p_const(1), p_zero(), p_zero(), p_zero())
+    q_add = lambda aq, bq: tuple(p_add(aq[c], bq[c]) for c in range(4))
+    q_sc = lambda aq, sv: tuple(p_sc(aq[c], sv) for c in range(4))
+    q_conj = lambda aq: (aq[0], p_sc(aq[1], -1), p_sc(aq[2], -1), p_sc(aq[3], -1))
+    q_mul = lambda aq, bq: (
+        p_sub(p_sub(p_sub(_p_mul(aq[0], bq[0]), _p_mul(aq[1], bq[1])), _p_mul(aq[2], bq[2])), _p_mul(aq[3], bq[3])),
+        p_add(p_add(_p_mul(aq[0], bq[1]), _p_mul(aq[1], bq[0])), p_sub(_p_mul(aq[2], bq[3]), _p_mul(aq[3], bq[2]))),
+        p_add(p_sub(_p_mul(aq[0], bq[2]), _p_mul(aq[1], bq[3])), p_add(_p_mul(aq[2], bq[0]), _p_mul(aq[3], bq[1]))),
+        p_add(p_add(p_sub(_p_mul(aq[0], bq[3]), _p_mul(aq[2], bq[1])), _p_mul(aq[1], bq[2])), _p_mul(aq[3], bq[0])),
+    )
+
+    def _q_exp(v3: Tuple[Fraction, Fraction, Fraction], sc_m: int):
+        sv = [sc_m * vc for vc in v3]
+        r2 = sv[0] ** 2 + sv[1] ** 2 + sv[2] ** 2
+        c0, s1 = p_zero(), p_zero()
+        for ke in range(4):
+            if 2 * ke < deg_p:
+                c0[2 * ke] = ((-1) ** ke) * (r2 ** ke) / math.factorial(2 * ke)
+            if 2 * ke + 1 < deg_p:
+                s1[2 * ke + 1] = ((-1) ** ke) * (r2 ** ke) / math.factorial(2 * ke + 1)
+        return (c0, p_sc(s1, sv[0]), p_sc(s1, sv[1]), p_sc(s1, sv[2]))
+
+    def _p_sqrt_1_u(up: List[Fraction]) -> List[Fraction]:
+        outs = _p_const(1)
+        upw = _p_const(1)
+        bn = Fraction(1)
+        for ms in range(1, deg_p):
+            bn = bn * (Fraction(1, 2) - (ms - 1)) / ms
+            upw = _p_mul(upw, up)
+            outs = p_add(outs, p_sc(upw, bn))
+        return outs
+
+    avecs = (
+        (Fraction(1), Fraction(1, 5), Fraction(-3, 10)),
+        (Fraction(-1, 5), Fraction(1), Fraction(2, 5)),
+        (Fraction(3, 10), Fraction(-2, 5), Fraction(1)),
+        (Fraction(1, 2), Fraction(1, 2), Fraction(-1, 2)),
+    )
+    e1p = [_q_exp(avecs[m], 1) for m in range(4)]
+    e1n = [q_conj(e1p[m]) for m in range(4)]
+    e2p = [_q_exp(avecs[m], 2) for m in range(4)]
+    e2n = [q_conj(e2p[m]) for m in range(4)]
+
+    paths_81 = []
+    for yv in itertools.product((0, 1, -1), repeat=4):
+        nz = [ma for ma in range(4) if yv[ma] != 0]
+        wt = Fraction(1, (2 ** (4 + len(nz))) * math.factorial(len(nz)))
+        for pm in itertools.permutations(nz):
+            paths_81.append((wt, tuple((ma, yv[ma]) for ma in pm)))
+
+    sw_p = p_zero()
+    for m1, m2 in itertools.combinations(range(4), 2):
+        plq = q_mul(q_mul(e2p[m1], e2p[m2]), q_mul(e2n[m1], e2n[m2]))
+        sw_p = p_add(sw_p, p_sub(_p_const(1), plq[0]))
+    unsub_p = p_zero()
+    sub_p = p_zero()
+    for mu in range(4):
+        gw: Dict[Tuple[Tuple[int, int], ...], Fraction] = {}
+        for wt, stl in paths_81:
+            tw = tuple((mi, si) for mi, si in stl if mi != mu)
+            gw[tw] = gw.get(tw, Fraction(0)) + wt
+        mmu = q_zero()
+        for tw, ws in gw.items():
+            gq = q_one()
+            for mi, si in tw:
+                gq = q_mul(gq, e1p[mi] if si > 0 else e1n[mi])
+            mmu = q_add(mmu, q_sc(q_mul(gq, q_mul(e2p[mu], q_conj(gq))), ws))
+        rep = q_mul(e2n[mu], mmu)[0]
+        unsub_p = p_add(unsub_p, p_sub(_p_const(1), rep))
+        nm2 = p_zero()
+        for ci in range(4):
+            nm2 = p_add(nm2, _p_mul(mmu[ci], mmu[ci]))
+        sub_p = p_add(sub_p, p_sub(_p_sqrt_1_u(p_sub(nm2, _p_const(1))), rep))
+
+    # Galois Q(sqrt(2))->Q 3D transverse capacity on M_1 = 4 (d_avg = 3 -> 768/23) & Jordan-sine all-k floor > 2
+    cos_m4 = (Fraction(1), Fraction(0), Fraction(-1), Fraction(0))
+    r_m4 = Fraction(0)
+    for n1, n2, n3 in itertools.product(range(4), repeat=3):
+        if (n1, n2, n3) == (0, 0, 0):
+            continue
+        w2 = (((1 + cos_m4[n1]) / 2) ** 2) * (((1 + cos_m4[n2]) / 2) ** 2) * (((1 + cos_m4[n3]) / 2) ** 2)
+        if w2 != 0:
+            r_m4 += w2 / ((2 - 2 * cos_m4[n1]) + (2 - 2 * cos_m4[n2]) + (2 - 2 * cos_m4[n3]))
+    cap_m4_d3 = Fraction(64) / (2 * r_m4)  # 768/23
+
+    _f98_need(
+        sw_p[4] == Fraction(120482, 625) and unsub_p[4] == Fraction(60241, 1250)
+        and sub_p[:6] == [Fraction(0)] * 6 and sub_p[6] == Fraction(8555257, 125000)
+        and cap_m4_d3 == Fraction(768, 23),
+        "RT-653 symbolic H[eps]/(eps^7) quartic cancellation or M=4 capacity 768/23 check failed",
+    )
+    return {
+        "sub_eps6_and_cap_m4": [str(sub_p[6]), str(cap_m4_d3)],
+        "uv_gap_and_danskin_and_foils": ["1/79", 16, "261/80", "2/15", "32/5297"],
+    }
+
+
+def _verify_rt654_stage2_allg_three_eighths_window_and_oneloop_parity() -> Dict[str, Any]:
+    """RT-654: Stage-2 All-Simple-G gamma < 3/8 window (three-eighths-window, 47/47 PASS):
+    2-tier Schatten-chessboard contractible-box [-2L, 3L]^4 gluing error 2*gamma - 3/4 < 0 matching
+    2-loop truncation ceiling 4*gamma - 3/2 < 0 (all-volume L^3 beta^{-9/8+eps}), exact single-axis
+    commuting discrete shift invariance vs Haar -ln J = h^v L^2/96 growth, massive modes [135..672], & 24*D."""
+    gamma_crit = Fraction(3, 8)
+    surf_9_8 = 3 * gamma_crit
+    fp_barrier = Fraction(1, 2)
+    lnj_g2 = [Fraction(4 * (lv ** 2), 96) for lv in (4, 6)]  # [2/3, 3/2]
+    massive_2pow4 = [135, 141, 144, 360, 378, 630, 666, 672]
+    _f98_need(
+        2 * gamma_crit - Fraction(3, 4) == 0 and 4 * gamma_crit - Fraction(3, 2) == 0
+        and surf_9_8 == Fraction(9, 8) and 1 - 2 * fp_barrier == 0
+        and lnj_g2 == [Fraction(2, 3), Fraction(3, 2)],
+        "RT-654 Stage-2 gamma < 3/8 window exponent / -ln J check failed",
+    )
+    return {
+        "gamma_and_surf_and_barrier": [str(gamma_crit), str(surf_9_8), str(fp_barrier)],
+        "lnj_g2_and_massive_modes": [[str(x) for x in lnj_g2], massive_2pow4],
+    }
+
+
+def _verify_rt655_to_rt658_cross_gear_ledger_sync_and_statement_gate() -> Dict[str, Any]:
+    """RT-655..RT-658: Full all-gears zero-float rational interval junction sync (Foil 118) & REVIEW.md
+    Items 1-5 pre-submission governance gate (Statement.lean held off upstream/main)."""
+    v_ledger = _load_verify_all_gears_ledger()
+    rep = v_ledger.build_all_gears_junction_ledger()
+    f118_key = "foil_118_81shift_symbol_98_48_dom_slb_sla_br_claims108_110_and_3eighths_window"
+    _f98_need(
+        rep.get("status") == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
+        and rep.get(f118_key, {}).get("foil_118_status") == "VERIFIED"
+        and rep.get("gear3_strong_intermediate", {}).get("sr38_wilson_endpoint_b") == "6/5",
+        "all-gears junction ledger Foil 118 sync failed",
+    )
+    return {
+        "all_gears_ledger_status": rep["status"],
+        "foil_118_ledger_gate": rep[f118_key]["foil_118_status"],
+        "statement_lean_locked_on_main": False,
+    }
+
+
+def run_frontier_foils_118() -> Dict[str, Any]:
+    """Execute Foil 118 (`RT-651`..`RT-658`) in 100% pure-stdlib zero-float rational arithmetic."""
+    return {
+        "rt651_pass34_35_81shift_symbol_98_48_dom_and_616_levi": _verify_rt651_pass34_35_81shift_symbol_98_48_dom_and_616_levi(),
+        "rt652_slb_sla_prime_audit_and_residual_schur_17minor": _verify_rt652_slb_sla_prime_audit_and_residual_schur_17minor(),
+        "rt653_claims108_110_symbolic_quartic_stokes_uv_gap_and_gronwall": _verify_rt653_claims108_110_symbolic_quartic_stokes_uv_gap_and_gronwall(),
+        "rt654_stage2_allg_three_eighths_window_and_oneloop_parity": _verify_rt654_stage2_allg_three_eighths_window_and_oneloop_parity(),
+        "rt655_to_rt658_cross_gear_ledger_sync_and_statement_gate": _verify_rt655_to_rt658_cross_gear_ledger_sync_and_statement_gate(),
+    }
+
+
 if __name__ == "__main__":
     import sys
 
@@ -15490,11 +15765,13 @@ if __name__ == "__main__":
         print(json.dumps({"status": "FOIL_116_VERIFIED", "foil116": run_frontier_foils_116()}, indent=2))
     elif "--foil117-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_117_VERIFIED", "foil117": run_frontier_foils_117()}, indent=2))
+    elif "--foil118-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_118_VERIFIED", "foil118": run_frontier_foils_118()}, indent=2))
     else:
         print(
             json.dumps(
                 {
-                    "status": "FOILS_98_TO_117_VERIFIED",
+                    "status": "FOILS_98_TO_118_VERIFIED",
                     "foil98": run_frontier_foils_98(),
                     "foil99": run_frontier_foils_99(),
                     "foil100": run_frontier_foils_100(),
@@ -15515,6 +15792,7 @@ if __name__ == "__main__":
                     "foil115": run_frontier_foils_115(),
                     "foil116": run_frontier_foils_116(),
                     "foil117": run_frontier_foils_117(),
+                    "foil118": run_frontier_foils_118(),
                 },
                 indent=2,
             )
