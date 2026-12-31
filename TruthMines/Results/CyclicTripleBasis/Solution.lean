@@ -15,7 +15,7 @@ public theorem sharp_triple_degree : Claim.sharp_triple_degree := by
   intro ε hε
   classical
   let u := 6 + ε / 2
-  obtain ⟨t, ht, h⟩ := choose_labels 3 (u := u) (by norm_num [u, Nat.factorial] <;> linarith)
+  obtain ⟨t, ht, h⟩ := choose_labels 3 (u := u) (by norm_num [u, Nat.factorial]; linarith)
   have : Nontrivial (Fin t) := Fin.nontrivial_iff_two_le.mpr (by omega)
   let g := Fintype.card (Triple (Fin t))
   have hg : g = t.choose 3 := by rw [show g = _ from card_triple, Fintype.card_fin]
