@@ -46,7 +46,7 @@ theorem quadraticPotential_tilt_eq_gaussianReal {ρ : ℝ} (hρ : 0 < ρ) :
   change Real.exp (-(ρ / 2 * x ^ 2)) / (∫ y, Real.exp (-(ρ / 2 * y ^ 2))) =
     (Real.sqrt (2 * Real.pi * (v : ℝ)))⁻¹ * Real.exp (-(x - 0) ^ 2 / (2 * (v : ℝ)))
   rw [hZ, sub_zero, hvc]
-  have he : -(x ^ 2) / (2 * ρ⁻¹) = -(ρ / 2 * x ^ 2) := by field_simp [hρ.ne']; ring
+  have he : -(x ^ 2) / (2 * ρ⁻¹) = -(ρ / 2 * x ^ 2) := by field_simp [hρ.ne']
   rw [he]
   ring
 
