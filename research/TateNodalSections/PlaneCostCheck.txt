@@ -1,0 +1,19 @@
+d 4 a 1 target 36 overlap by number of matchings [(4, 9), (6, 6)] minimum planes 6
+d 4 a 2 target 1296 overlap by number of matchings [(0, 648), (6, 1296), (8, 5832), (12, 1944), (16, 243), (24, 324), (36, 108)] minimum planes 36
+d 6 a 1 target 14400 overlap by number of matchings [(48, 600), (64, 225), (120, 120)] minimum planes 120
+d 8 a 1 target 25401600 overlap by number of matchings [(1152, 66150), (1440, 52920), (2304, 11025), (5040, 5040)] minimum planes 5040
+quartic prime 17 Q.P [(-1, 12), (0, 468), (1, 468), (2, 12)] Chow tests 960 six-plane square 18
+quartic prime 41 Q.P [(-1, 12), (0, 468), (1, 468), (2, 12)] Chow tests 960 six-plane square 18
+quartic prime 73 Q.P [(-1, 12), (0, 468), (1, 468), (2, 12)] Chow tests 960 six-plane square 18
+quartic prime 89 Q.P [(-1, 12), (0, 468), (1, 468), (2, 12)] Chow tests 960 six-plane square 18
+degree 4 r 2 Z degree 2 norm 9 Specht 5
+degree 4 r 5 Z degree 4 norm -324 Specht 462
+degree 6 r 4 Z degree 24 norm 2400 Specht 42
+degree 6 r 9 Z degree 576 norm -34560000 Specht 1662804
+degree 8 r 6 Z degree 720 norm 3175200 Specht 429
+degree 8 r 13 Z degree 518400 norm -80655160320000 Specht 13672405890
+contact d 4 m 3 p 17 orders 1..6 rank jumps 9 10
+contact d 4 m 6 p 41 orders 1..6 rank jumps 36 37
+contact d 6 m 5 p 13 orders 1..6 rank jumps 25 26
+contact d 8 m 7 p 17 orders 1..6 rank jumps 49 50
+contact d 10 m 9 p 41 orders 1..6 rank jumps 81 82
