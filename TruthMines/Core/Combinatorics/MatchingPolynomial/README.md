@@ -18,9 +18,11 @@ $$
 $$
 The second product in the matched-vertex normalization equivalently
 weights each edge uv by λₑ xᵤ xᵥ, because each matched vertex belongs
-to exactly one matched edge. The definitions work over any
+to exactly one matched edge. This product identity is proved in
+`matchingSum_eq_edgeProduct`. The definitions work over any
 commutative semiring and the complex half-plane theorem assumes
-nonnegative real edge weights. Restriction to a finite simple graph
+nonnegative real edge weights on all ambient edges of G (whether or
+not both endpoints lie in S). Restriction to a finite simple graph
 is equivalent to allowing a finite loopless multigraph by summing
 the weights of parallel edges; that reduction is not separately
 formalized here.
@@ -91,9 +93,13 @@ formalizations are Carles Marín's
 and the
 *[cslib-frontier Heilmann–Lieb module](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Combinatorics/Expander/GodsilAndStrictRamanujan/HeilmannLieb.html)*,
 which establish real-rootedness of the unweighted simple-graph
-matching polynomial; Marín's project also provides quantitative
-degree bounds, while the cited cslib-frontier module proves vertex
-deletion interlacing. These public scopes were checked, not
+matching polynomial; Marín's project also provides
+[quantitative degree bounds](https://karlesmarin.github.io/formalizations/docs/Formalizations/Reusable/Combinatorics.html#Formalizations.Reusable.matchingPoly_root_bound),
+while the cited cslib-frontier module proves vertex deletion interlacing.
+For unit edge weights the imaginary-axis root statement corresponds to
+real-rootedness of the usual signed matching polynomial by substituting
+the common monomer variable ix and removing the scalar i raised to
+the vertex count. These public scopes were checked, not
 independently rebuilt. Our classical
 weighted multivariate theorem makes no external priority or novelty
 claim and uses no external source code or dependencies.

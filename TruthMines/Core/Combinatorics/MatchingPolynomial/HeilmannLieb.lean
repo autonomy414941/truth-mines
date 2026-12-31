@@ -12,9 +12,9 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 For a finite graph with nonnegative edge weights, its complementary
 matching polynomial is nonzero when all monomer activities lie in the
 open right half-plane. The ratio to any one-vertex deletion also lies
-in that half-plane. The same statement with signs reversed holds on
-the open left half-plane; hence all roots for a common monomer variable
-are imaginary.
+in that half-plane. The signed version of the proof also gives
+nonvanishing on the open left half-plane; hence all roots for a common
+monomer variable are imaginary.
 
 See Heilmann–Lieb, *Commun. Math. Phys.* 25 (1972), Theorem 4.6 and
 Lemma 4.7; Choe–Oxley–Sokal–Wagner, *Adv. Appl. Math.* 32 (2004),
@@ -92,7 +92,8 @@ parts, the complementary matching sum, each vertex deletion
 and the matched-vertex normalization are nonzero; each actual
 deletion ratio has strictly positive real part.
 
-The hypotheses concern only genuine edges and vertices present in S.
+Nonnegativity of edge weights is assumed on all ambient graph edges;
+the strict real-part condition on the activities is required only on S.
 In particular, S can be the entire vertex set or any induced subgraph. -/
 theorem heilmannLieb_halfPlane {G : SimpleGraph V} (edgeWeight : Sym2 V → ℝ)
     (hw : ∀ e ∈ G.edgeSet, 0 ≤ edgeWeight e) (S : Finset V) (x : V → ℂ)

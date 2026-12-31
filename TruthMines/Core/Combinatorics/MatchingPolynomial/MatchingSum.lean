@@ -76,6 +76,41 @@ def matchingSum (G : SimpleGraph V) (S : Finset V)
   classical
   exact ∑ M ∈ matchingsOn G S, (∏ e ∈ M.edgeSet.toFinset, edgeWeight e) * ∏ v ∈ M.verts.toFinset, x v
 
+/-- The matched-vertex normalization is exactly the edge-product form
+of the matching polynomial: each edge contributes its weight times the
+product of the activities of its two endpoints. -/
+theorem matchingSum_eq_edgeProduct (G : SimpleGraph V) (S : Finset V)
+    (edgeWeight : Sym2 V → R) (x : V → R) :
+    matchingSum G S edgeWeight x =
+      ∑ M ∈ matchingsOn G S, ∏ e ∈ M.edgeSet.toFinset,
+        edgeWeight e * ∏ v ∈ e.toFinset, x v := by
+  classical
+  unfold matchingSum
+  apply Finset.sum_congr rfl
+  intro M hM
+  have hm := (mem_matchingsOn.mp hM).1
+  have hUnion : matchedVerts M = (matchedEdges M).biUnion Sym2.toFinset := by
+    ext v
+    simp only [mem_matchedVerts, Finset.mem_biUnion, mem_matchedEdges, Sym2.mem_toFinset]
+    constructor
+    · intro hv
+      obtain ⟨w, hw, _⟩ := hm hv
+      exact ⟨s(v,w), hw, Sym2.mem_mk_left _ _⟩
+    · rintro ⟨e, he, hv⟩
+      exact M.mem_verts_of_mem_edge he hv
+  have hDisj : (↑(matchedEdges M) : Set (Sym2 V)).PairwiseDisjoint Sym2.toFinset := by
+    intro e he f hf hne
+    apply Finset.disjoint_left.mpr
+    intro v hve hvf
+    obtain ⟨a, rfl⟩ := Sym2.mem_iff_exists.mp (Sym2.mem_toFinset.mp hve)
+    obtain ⟨b, rfl⟩ := Sym2.mem_iff_exists.mp (Sym2.mem_toFinset.mp hvf)
+    have ha : M.Adj v a := mem_matchedEdges.mp he
+    have hb : M.Adj v b := mem_matchedEdges.mp hf
+    exact hne (congrArg (fun w ↦ s(v,w)) (hm.eq_of_adj_left ha hb))
+  change (∏ e ∈ matchedEdges M, edgeWeight e) * (∏ v ∈ matchedVerts M, x v) =
+    ∏ e ∈ matchedEdges M, edgeWeight e * ∏ v ∈ e.toFinset, x v
+  rw [hUnion, Finset.prod_biUnion hDisj, Finset.prod_mul_distrib]
+
 @[simp] theorem complementaryMatchingSum_empty (G : SimpleGraph V)
     (edgeWeight : Sym2 V → R) (x : V → R) :
     complementaryMatchingSum G ∅ edgeWeight x = 1 := by
@@ -332,7 +367,8 @@ private theorem partition_sum {G : SimpleGraph V} {S : Finset V} {v : V}
 /-- Vertex deletion recurrence for the actual complementary matching sum.
 Every matching either leaves v unmatched or contains exactly one of
 the edges vw. No recurrence or nonvanishing is assumed in the definition. -/
-theorem complementaryMatchingSum_erase {G : SimpleGraph V} {S : Finset V} {v : V}
+theorem complementaryMatchingSum_erase {G : SimpleGraph V} [DecidableRel G.Adj]
+    {S : Finset V} {v : V}
     (hv : v ∈ S) (edgeWeight : Sym2 V → R) (x : V → R) :
     complementaryMatchingSum G S edgeWeight x =
       x v * complementaryMatchingSum G (S.erase v) edgeWeight x +
