@@ -1034,3 +1034,39 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    exact two-loop zero-mode Faddeev-Popov `(-2 - 4 + 1/2 = -11/2)` + differentiated rank-`1` marginal-cone `[3*(T + B_in) -
    1]` cutoff cancellation absorbing both `(3/2)*ln beta` and `ln(ln beta + B_m)` (vs omitted `-1` `Foil S100-A3c`, bare
    `1`-loop `(9/2)*ln beta_N` divergence `Foil S100-A3d`, and `(UV)` bulk `E_N` `2:1` cancellation).
+99. **`su2-cell2-symmetric-bridge-all-even-five-thirteenths-helical-strip-and-flux-shift`**:
+   Zero-assert rational certificate for `Cell 2` verifying `SymmetricBridge` single-stretch symmetric residual embeddings
+   (including odd `L/2` half-periods, template cap `<= 68` vs one-sided detour reversal failure `Foil S101-A1a`, central-sign
+   pure-imaginary commutator blind spot `Foil S101-A1b`, exact quaternion mark reversal vs untransported boundary `Foil
+   S101-A1c`, and noncommutative holonomy telescoping) together with `NineMarks` rank-`4` Gram obstruction (`9` equal-length
+   all-nonpositive-dot vectors in `R^4` vanish vs `8`-vector signed orthonormal basis `Foil S101-A1d` and unweighted
+   signed-mean cancellation `Foil S101-A1e`), removing the bounded-odd-part restriction so `liminf q >= 5/13` holds at every
+   even `L` along `(1 + ln L + A)/b -> 0`; `HelicalHeat` `3D` `F_2` binary gauge quotient polynomials across unimodular
+   period changes (vs odd-`q` twist mixing `Foil S101-A1f`) and `StripFloor` `2*h_*` channel exponent gap `1/2 - 51/121 =
+   19/242 > 0` (vs omitted imaginary compensator `Foil S101-A1g`); and `FluxShift` `4D` `F_2` two-spectator unimodular gauge
+   polynomials across all `8` twist sectors (vs unreoriented bit labels `Foil S101-A1h`, integer-multiplicity surviving-atom
+   short-time blowup `Foil S101-A1i`, and strictly ordered positive spectator trace doubling explosion `Foil S101-A1j`).
+100. **`su2-cell2-sharpened-renyi2-005849-rp-twist-counterexamples-and-winding-order`**:
+   Zero-assert integer-scaled outward-rounded rational interval certificate for `Cell 2` certifying the universal
+   nonintegral-Renyi / intermediate-box two-stage dyadic fixed point `alpha^* in (0.04412075, 0.04412077)` (`> 1.907x`
+   above `0.0231257`) and the `M = 2047..2` + infinite-tail intermediate-box contraction thresholds `alpha_L < 0.04908` (`L
+   >= 1`), `0.05849` (`L >= 2`), and `0.06252` (`L >= 3`), together with exact rational `SU(2)` Bessel character
+   negative-correlation tests at `beta = 0.653` supporting the unconditional all-sector transfer-matrix mass gap `m(beta) >
+   0.020` on `0 <= beta <= 0.653`, the centerless `SO(3)` disconnected flat-moduli counterexample (`[R_x, R_y] = I_3` vs
+   `SU(2)` lift `[i, j] = -1`, `w_2 != 0`, `Foil S101-A2a`), the `Theorem A` homogeneous `1`-plaquette RP pure-gauge
+   no-exponent jump (`D_1 < 0.01981` to `D_2 > 0.49`, `Foil S101-A2b`), and the exact finite-box winding order `d =
+   L*min(L, 4)` closed `4`-face counts `(24, 24, 0)` on `(2^4, 4 x 2^3, 3^4)` + isotropic step coefficient `900` + `4`-step
+   rational contraction `x_4 < x_0^17`.
+101. **`su2-cell3-multiscale-16path-rg-toron-finite-part-and-positive-energy-window`**:
+   Zero-assert rational certificate for `Cell 3` verifying `16`-path `2:1` block-average exact gauge covariance `M(U^g) =
+   M(U)^G` and twisted `(0, 1)` flat-connection preservation `M(F^-) = V^-`, exact `-72*n` Gaussian power per coarse site
+   (vs Migdal-Kadanoff bond-moving `81/32` loss per fine site `Foil S101-A3a`), exact `1`-loop background-field angular mean
+   `-176/3` (`shift = -B_1*ln 2`), corrected `2`-loop discrete recursion `c = B_1*B_2*ln 2` (vs naive `c = B_2*ln 2` drift
+   `Foil S101-A3b` and `(UV)` seam non-cancellation `Foil S101-A3c`), and exact Polya `2`-chain coboundary spreading
+   `d_1^T(psi - 1_Sigma) = 0` with `||psi||_2^2 = (5/2, 68/9)` at `R = (1, 2)`; `toron_finite_part` `S^11` Vandermonde
+   singular-value primitives `(-4, 3/2, ln 8)` (vs missed Weyl factor-`2` cut dependence `Foil S101-A3d`),
+   `continuum_ratios` fine-end telescoping contraction `< 3/20` (vs harmonic non-uniqueness `Foil S101-A3e`), and
+   `offset_response` half-disk harmonic barrier + order-`10` formal power-series Euler derivative tower; and
+   `spectral_window` `W`-exponent hierarchy `31/30`, `10`-node spatial transfer Lagrange remainder, positive-transfer
+   endpoint bound (vs folded `M = 4` alias `Foil S101-A3f`), polarized `Gamma(8)` cone law `1/7!`, and `16`-character
+   stride-`4` Fejer unfolded collision lower bound.

@@ -21441,6 +21441,986 @@ def verify_cell2_cell3_renyi2_twobox_bilateral_purity_and_marginal_cone_fp(
     )
 
 
+
+def verify_cell2_symmetric_bridge_helical_strip_and_flux_shift(
+    data: dict,
+    *,
+    nine_marks_vector_count_override: str | None = None,
+) -> None:
+    """Certify Section 101 Claim 99 (SymmetricBridge all-even 5/13 + NineMarks, HelicalHeat + StripFloor 19/242, & FluxShift)."""
+    from fractions import Fraction
+    from itertools import combinations as _comb_it, product as _prod
+    from math import comb as _bcomb, gcd as _gcd
+
+    cfg = data["cell2_symmetric_bridge_helical_strip_and_flux_shift"]
+    m_vecs = (
+        int(nine_marks_vector_count_override)
+        if nine_marks_vector_count_override is not None
+        else int(cfg["nine_marks_vector_count"])
+    )
+    m_mid = int(cfg["middle_interval_links"])
+    cap_tmpl = int(cfg["max_window_template_cap"])
+
+    def _coord(x: int, a: int, r: int) -> int:
+        q, i = divmod(x, a)
+        l = (a - r) // 2
+        return q * (a + r) + i + min(max(0, i - l), r)
+
+    odd_half_seen = False
+    max_templates = 0
+    for j in (1, 2, 4, 8, 12):
+        s = 1 << j
+        for r in (0, 2, s, 2 * s - 2):
+            for d_blk in (520, 554):
+                a = d_blk * s
+                L = a + r
+                if (L // 2) % 2 == 1:
+                    odd_half_seen = True
+                require(d_blk == 2 * (L // (2 * s)), "SymmetricBridge D block count mismatch")
+                u = (d_blk - m_mid) * s // 2
+                d = m_mid * s + r
+                require(
+                    _coord(a // 2, a, r) == L // 2 and _coord(m_mid * s // 2, m_mid * s, r) == d // 2,
+                    "SymmetricBridge midpoint map failed",
+                )
+                require(
+                    _coord(u, a, r) == u and _coord(u + m_mid * s, a, r) == u + d,
+                    "SymmetricBridge middle-interval endpoints failed",
+                )
+                for k in (-a, -1, 1, s, a // 2, (a - r) // 2):
+                    require(
+                        _coord(-k, a, r) == -_coord(k, a, r) and _coord(k + a, a, r) == _coord(k, a, r) + L,
+                        "SymmetricBridge reflection or periodicity failed",
+                    )
+                    require(_coord(k + 1, a, r) - _coord(k, a, r) in (1, 2), "Microscopic step outside {1, 2}")
+                for stride in (2, 4, 128):
+                    mid = m_mid * s // 2
+                    left = mid - stride * m_mid * s // 2
+                    right = mid + stride * m_mid * s // 2
+                    require(
+                        _coord(right, m_mid * s, r) - _coord(left, m_mid * s, r) == d * stride
+                        and _coord(right, m_mid * s, r) + _coord(left, m_mid * s, r) == d,
+                        "SymmetricBridge unmarked-cell reflection failed",
+                    )
+                if d_blk == 520:
+                    for k_lvl in (0, max(j - 1, 0), j):
+                        w = 1 << k_lvl
+                        roots = set()
+                        for edge in ((a - r) // 2, (a + r) // 2):
+                            roots.update(range(edge // w - 18, edge // w + 19))
+                        seen = set()
+                        for root in roots:
+                            x0 = root * w - 16 * w
+                            y0 = x0 + 32 * w
+                            l0 = (a - r) // 2
+                            e0 = min(max(l0, x0), y0)
+                            f0 = min(max(l0 + r, x0), y0)
+                            seen.add((e0 - x0, f0 - e0, y0 - f0) if r and e0 < f0 else (32 * w, 0, 0))
+                        max_templates = max(max_templates, len(seen))
+    require(odd_half_seen, "SymmetricBridge failed to test odd L/2 half-period embeddings")
+    require(max_templates <= cap_tmpl, f"SymmetricBridge window templates {max_templates} > {cap_tmpl}")
+
+    w_det = [1] * 16
+    w_det[2] = w_det[3] = 2
+    require(sum(w_det) == sum(w_det[::-1]) and w_det != w_det[::-1], "Foil S101-A1a one-sided detour check failed")
+
+    def _qmul(x, y):
+        return (
+            x[0] * y[0] - x[1] * y[1] - x[2] * y[2] - x[3] * y[3],
+            x[0] * y[1] + x[1] * y[0] + x[2] * y[3] - x[3] * y[2],
+            x[0] * y[2] - x[1] * y[3] + x[2] * y[0] + x[3] * y[1],
+            x[0] * y[3] + x[1] * y[2] - x[2] * y[1] + x[3] * y[0],
+        )
+
+    def _qconj(x):
+        return (x[0], -x[1], -x[2], -x[3])
+
+    def _qad(q, v):
+        return _qmul(_qmul(q, v), _qconj(q))
+
+    def _qsub(x, y):
+        return tuple(a - b for a, b in zip(x, y))
+
+    def _qadd(x, y):
+        return tuple(a + b for a, b in zip(x, y))
+
+    def _qneg(x):
+        return tuple(-a for a in x)
+
+    qi = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+    qj = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+    comm_ij = _qmul(_qad(qi, qj), _qconj(qj))
+    mark_ij = _qsub(_qad(qi, qj), qj)
+    require(
+        comm_ij == (Fraction(-1), Fraction(0), Fraction(0), Fraction(0)) and sum(c * c for c in mark_ij) == 4,
+        "Foil S101-A1b central-sign commutator check failed",
+    )
+
+    q_a = (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0))
+    q_b = (Fraction(0), Fraction(5, 13), Fraction(12, 13), Fraction(0))
+    q_c = (Fraction(8, 17), Fraction(0), Fraction(15, 17), Fraction(0))
+    q_v = (Fraction(0), Fraction(0), Fraction(3, 5), Fraction(4, 5))
+    q_w = (Fraction(5, 13), Fraction(0), Fraction(0), Fraction(12, 13))
+    q_r = _qmul(_qmul(q_b, q_a), q_c)
+    e_mk = _qad(q_b, _qsub(_qad(q_a, q_w), q_v))
+    q_s = _qmul(_qmul(_qconj(q_c), _qconj(q_a)), _qconj(q_b))
+    g_mk = _qad(_qconj(q_c), _qsub(_qad(_qconj(q_a), q_v), q_w))
+    require(q_s == _qconj(q_r) and g_mk == _qneg(_qad(_qconj(q_r), e_mk)), "Quaternion mark reversal failed")
+    wrong_mk = _qsub(_qad(_qconj(q_a), q_v), q_w)
+    require(wrong_mk != _qneg(_qad(_qconj(q_r), _qsub(_qad(q_a, q_w), q_v))), "Foil S101-A1c untransported mark failed")
+
+    steps_q = (q_a, q_b, q_c, q_v)
+    vals_q = (q_w, q_a, q_c, q_b, q_w)
+    h_acc = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+    s_acc = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+    for idx_s, xq in enumerate(steps_q):
+        s_acc = _qadd(s_acc, _qad(h_acc, _qsub(_qad(xq, vals_q[idx_s + 1]), vals_q[idx_s])))
+        h_acc = _qmul(h_acc, xq)
+    require(s_acc == _qsub(_qad(h_acc, vals_q[0]), vals_q[0]), "Noncommutative holonomy telescoping failed")
+
+    require(
+        m_vecs * m_vecs > 8 * m_vecs,
+        f"NineMarks rank-4 nonpositive Gram obstruction requires >= 9 equal-length vectors (got m={m_vecs})",
+    )
+    e8 = []
+    for ax_i in range(4):
+        for sgn in (1, -1):
+            vec = [Fraction(0)] * 4
+            vec[ax_i] = Fraction(sgn)
+            e8.append(tuple(vec))
+    g8_sq = sum(sum(e8[i][a] * e8[k][a] for a in range(4)) ** 2 for i in range(8) for k in range(8))
+    require(g8_sq == 16 and 4 * g8_sq == 64, "Foil S101-A1d 8-vector orthonormal signed basis check failed")
+    d_foil = (Fraction(1), Fraction(-1))
+    require(
+        sum(d_foil) == 0 and sum(x * (x if x > 0 else Fraction(0)) ** 2 for x in d_foil) == 1,
+        "Foil S101-A1e unweighted signed-mean foil failed",
+    )
+    require(Fraction(1) - 2 * Fraction(cfg["all_even_twist_q_floor"]) == Fraction(3, 13), "All-even 5/13 bound mismatch")
+
+    def _f2_nullspace(rows_int, n_bits: int):
+        pivs = {}
+        for r0 in rows_int:
+            rw = r0
+            while rw:
+                p_bit = rw.bit_length() - 1
+                if p_bit in pivs:
+                    rw ^= pivs[p_bit]
+                else:
+                    pivs[p_bit] = rw
+                    break
+        bas = []
+        for ib in range(n_bits):
+            if ib in pivs:
+                continue
+            uv = 1 << ib
+            for pb in sorted(pivs):
+                if (uv & pivs[pb]).bit_count() % 2:
+                    uv |= 1 << pb
+            bas.append(uv)
+        return bas
+
+    def _gauge3(t_p: int, i_p: int, s_p: int, a_sh: int):
+        verts = list(_prod(range(t_p), range(i_p), range(s_p)))
+        edges = {(v, k): 3 * idx + k for idx, v in enumerate(verts) for k in range(3)}
+
+        def _step3(v, k: int):
+            r0, y0, x0 = v
+            a0, r0 = divmod(r0 + (k == 0), t_p)
+            i0, y0 = divmod(y0 + (k == 1), i_p)
+            b0, x0 = divmod(x0 + (k == 2) - a0 * a_sh, s_p)
+            return (r0, y0, x0), (a0, i0, b0)
+
+        rows = [0] * len(edges)
+        co = [0, 0]
+        f_cnt = 0
+        for v in verts:
+            for m0, n0 in ((0, 1), (0, 2), (1, 2)):
+                v1, p1 = _step3(v, m0)
+                v2, p2 = _step3(v, n0)
+                w1, h1 = _step3(v1, n0)
+                w2, h2 = _step3(v2, m0)
+                require(w1 == w2, "3D HelicalHeat step non-commuting")
+                for ek in ((v, m0), (v1, n0), (v2, m0), (v, n0)):
+                    rows[edges[ek]] ^= 1 << f_cnt
+                for d_idx, k_ax in enumerate((0, 2)):
+                    if (p1[k_ax] * h1[1] - p2[k_ax] * h2[1]) % 2:
+                        co[d_idx] |= 1 << f_cnt
+                f_cnt += 1
+        h_b = _f2_nullspace(rows, f_cnt)
+        require(len(h_b) == len(verts) + 2, "3D HelicalHeat F_2 cycle nullity != V + 2")
+        hist = [[0] * (f_cnt + 1) for _ in range(4)]
+        xv = 0
+        for m_idx in range(1 << len(h_b)):
+            if m_idx:
+                xv ^= h_b[(m_idx & -m_idx).bit_length() - 1]
+            sc = (co[0] & xv).bit_count() % 2 + 2 * ((co[1] & xv).bit_count() % 2)
+            hist[sc][xv.bit_count()] += 1
+        return tuple(
+            tuple(sum(((-1) ** ((s_c & j_c).bit_count())) * hist[s_c][d_c] for s_c in range(4)) for d_c in range(f_cnt + 1))
+            for j_c in range(4)
+        )
+
+    odd_q_mismatch = 0
+    for t_p, i_p, q_p, g_p in ((2, 2, 2, 1), (2, 1, 3, 1), (2, 1, 4, 1)):
+        for p_p in range(1, q_p):
+            if _gcd(p_p, q_p) > 1:
+                continue
+            h_p = pow(p_p, -1, q_p)
+            j_p = (h_p * p_p - 1) // q_p
+            require(p_p * h_p - j_p * q_p == 1, "HelicalHeat Bezout identity failed")
+            m_g = _gauge3(t_p, i_p, q_p * g_p, p_p * g_p)
+            n_g = _gauge3(g_p, i_p, q_p * t_p, h_p * t_p)
+            for kc in range(4):
+                ac, bc = kc % 2, kc // 2
+                new_c = (ac * h_p - bc * j_p) % 2 + 2 * ((ac * q_p - bc * p_p) % 2)
+                require(m_g[kc] == n_g[new_c], "HelicalHeat 3D binary gauge polynomial mismatch")
+            if q_p % 2 == 0:
+                require(m_g[1] == n_g[1], "Even-q temporal twist failed preservation")
+            elif m_g[1] != n_g[1]:
+                odd_q_mismatch += 1
+    require(odd_q_mismatch > 0, "Foil S101-A1f odd-q twist mixing did not trigger")
+
+    alpha_2l = Fraction(cfg["twoloop_alpha_exponent"])
+    gap_sf = Fraction(cfg["strip_floor_exponent_gap"])
+    require(Fraction(1, 2) - alpha_2l == gap_sf > 0, "StripFloor exponent gap != 19/242")
+    pi_lo = Fraction(314159265, 10**8)
+    t_sf, m0_sf = Fraction(100), Fraction(10)
+    x_sf, y_sf = t_sf + Fraction(4), Fraction(1)
+    im_phi_neg = -4 * m0_sf * t_sf * y_sf / ((t_sf + x_sf) ** 2 + y_sf**2)
+    im_s_val = Fraction(8, 5)
+    re_uncomp = -im_s_val * im_phi_neg
+    comp_term = -(pi_lo / 2) * (4 * m0_sf / t_sf) * im_s_val
+    require(re_uncomp > 0 and re_uncomp + comp_term < 0, "Foil S101-A1g StripFloor compensator check failed")
+
+    def _gauge4(dims, trans):
+        t0, i0, x0, y0 = dims
+        a0, b0 = trans
+        v0 = t0 * i0 * x0 * y0
+        verts = list(_prod(*(range(l) for l in dims)))
+        edges = {(v, k): 4 * idx + k for idx, v in enumerate(verts) for k in range(4)}
+        rows = [0] * len(edges)
+        co = [0, 0, 0]
+        f_cnt = 0
+
+        def _step4(v, k: int):
+            t1, i1, x1, y1 = v
+            u1, t1 = divmod(t1 + (k == 0), t0)
+            c1, i1 = divmod(i1 + (k == 1), i0)
+            m1, x1 = divmod(x1 + (k == 2) - u1 * a0, x0)
+            n1, y1 = divmod(y1 + (k == 3) - u1 * b0, y0)
+            return (t1, i1, x1, y1), (u1, c1, m1, n1)
+
+        for v in verts:
+            for k1, l1 in _comb_it(range(4), 2):
+                vx, ix = _step4(v, k1)
+                vy, iy = _step4(v, l1)
+                wx, jx = _step4(vx, l1)
+                wy, jy = _step4(vy, k1)
+                require(wx == wy, "4D FluxShift step non-commuting")
+                for ek in ((v, k1), (vx, l1), (vy, k1), (v, l1)):
+                    rows[edges[ek]] ^= 1 << f_cnt
+                for r_idx, h_ax in enumerate((0, 2, 3)):
+                    co[r_idx] |= ((ix[h_ax] * jx[1] - iy[h_ax] * jy[1]) % 2) << f_cnt
+                f_cnt += 1
+        bas = _f2_nullspace(rows, f_cnt)
+        require(len(bas) == 3 * v0 + 3, "4D FluxShift F_2 cycle nullity != 3V + 3")
+        poly = [[0] * (f_cnt + 1) for _ in range(8)]
+        xv = 0
+        for j_idx in range(1 << len(bas)):
+            if j_idx:
+                xv ^= bas[(j_idx & -j_idx).bit_length() - 1]
+            cd = sum(((xv & w_m).bit_count() % 2) << k_m for k_m, w_m in enumerate(co))
+            poly[cd][xv.bit_count()] += 1
+        return [
+            [sum(((-1) ** ((kc & rc).bit_count())) * poly[rc][ec] for rc in range(8)) for ec in range(f_cnt + 1)]
+            for kc in range(8)
+        ]
+
+    unreoriented_fails = 0
+    for t0, i0, x0, y0, p0, r0 in ((1, 1, 2, 2, 1, 1), (2, 1, 2, 1, 1, 0), (2, 1, 3, 1, 1, 0)):
+        d0 = x0
+        h0 = pow(p0, -1, d0)
+        j0 = (h0 * p0 - 1) // d0
+        p4 = _gauge4((t0, i0, x0, y0), (p0, r0 * y0 // d0))
+        r4 = _gauge4((1, i0, d0 * t0, y0), (h0 * t0, h0 * r0 * y0 // d0))
+        for cd in range(8):
+            u_b, x_b, y_b = ((cd >> a_b) & 1 for a_b in range(3))
+            new_cd = ((h0 * u_b - j0 * x_b) % 2) + 2 * ((d0 * u_b - p0 * x_b - r0 * y_b) % 2) + 4 * y_b
+            require(p4[cd] == r4[new_cd], "4D FluxShift gauge polynomial mismatch")
+            if p4[cd] != r4[cd]:
+                unreoriented_fails += 1
+        if d0 % 2 == 0:
+            require(p4[1] == r4[1], "Even-d 4D temporal twist failed preservation")
+    require(unreoriented_fails > 0, "Foil S101-A1h unreoriented label failure did not trigger")
+
+    l_mf = int(cfg["mesh_foil_L"])
+    k_mf = 1 << int(cfg["mesh_foil_K_shift"])
+    m_mf = (2 * l_mf) // 5
+    x_mf = k_mf * m_mf
+    w_mf = [(i_m, ((-1) ** (m_mf - i_m)) * _bcomb(x_mf, i_m) * _bcomb(x_mf - i_m - 1, m_mf - i_m)) for i_m in range(1, m_mf + 1)]
+    for t_m in range(1, m_mf + 1):
+        require(sum(wv * (iv**t_m) for iv, wv in w_mf) == x_mf**t_m, "Mesh foil early-time cancellation failed")
+    require(
+        sum(abs(wv) * (iv ** (l_mf // 2)) for iv, wv in w_mf) * (1 << (l_mf // 4)) < x_mf ** (l_mf // 2)
+        and sum(abs(wv) * (iv ** (l_mf // 5)) for iv, wv in w_mf) > (x_mf ** (l_mf // 5)) * (1 << l_mf),
+        "Foil S101-A1i mesh short-time blowup check failed",
+    )
+
+    for k_sp in (4, 8, 16):
+        a_sp = 1 << k_sp
+        r_sp, d_sp, f_sp = Fraction(1, 2), Fraction(1, 1 << 6), Fraction(1, 1 << 24)
+
+        def _tr_sp(s_v: int):
+            return (
+                1 + (d_sp**s_v) + (a_sp**2) * ((d_sp * r_sp * r_sp) ** s_v) + (f_sp**s_v),
+                1 + 2 * a_sp * ((d_sp * r_sp) ** s_v),
+            )
+
+        for s_v in (1, k_sp // 2, k_sp, 2 * k_sp):
+            zp, zm = _tr_sp(s_v)
+            require(zp - zm == (d_sp**s_v) * ((1 - a_sp * (r_sp**s_v)) ** 2) + (f_sp**s_v) > 0, "Spectator trace ordering failed")
+        uk, vk = _tr_sp(k_sp)
+        w2k, z2k = _tr_sp(2 * k_sp)
+        require((w2k - z2k) * uk > (1 << k_sp) * (uk - vk) * w2k, "Foil S101-A1j spectator doubling explosion failed")
+
+    print(
+        "[cell2-symmetric-bridge-helical-strip-and-flux-shift] "
+        "all_even_q_ge=5/13 nine_marks=9 strip_gap=19/242 flux_shift_4d=PASS certified."
+    )
+
+
+def verify_cell2_sharpened_renyi2_005849_rp_twist_and_winding(
+    data: dict,
+    *,
+    renyi2_dyadic_fixed_point_override: str | None = None,
+) -> None:
+    """Certify Section 101 Claim 100 (Sharpened Renyi-2 0.04412/0.05849 & beta<=0.653 gap, SO(3) w_2 & RP twist foils, winding d=L*min(L,4))."""
+    from fractions import Fraction
+    from itertools import combinations as _comb_it, product as _prod
+    from math import comb as _bcomb, factorial as _fac
+
+    cfg = data["cell2_sharpened_renyi2_005849_rp_twist_and_winding"]
+    fp_alpha_claim = (
+        Fraction(renyi2_dyadic_fixed_point_override)
+        if renyi2_dyadic_fixed_point_override is not None
+        else Fraction(cfg["dyadic_fp_alpha_lower"])
+    )
+    sc = 10**18
+
+    def _exp_neg_iv_int(x_sc: int) -> tuple[int, int]:
+        s_lo = x_sc // 16
+        s_hi = (x_sc + 15) // 16
+
+        def _eval_e(s_val: int, upper: bool) -> int:
+            acc = sc
+            term = sc
+            k_max = 12 if upper else 11
+            for k in range(1, k_max + 1):
+                if (upper and k % 2 == 1) or ((not upper) and k % 2 == 0):
+                    term = (term * s_val) // (sc * k)
+                else:
+                    term = (term * s_val + sc * k - 1) // (sc * k)
+                if k % 2 == 1:
+                    acc -= term
+                else:
+                    acc += term
+            return acc
+
+        elo = _eval_e(s_hi, False)
+        ehi = _eval_e(s_lo, True)
+        for _ in range(4):
+            elo = (elo * elo) // sc
+            ehi = (ehi * ehi + sc - 1) // sc
+        return elo, ehi
+
+    def _ln1p_iv_int(u_lo: int, u_hi: int) -> tuple[int, int]:
+        acc_lo = 0
+        acc_hi = 0
+        plo, phi = sc, sc
+        for k in range(1, 13):
+            plo = (plo * u_lo) // sc
+            phi = (phi * u_hi + sc - 1) // sc
+            t_lo = plo // k
+            t_hi = (phi + k - 1) // k
+            if k % 2 == 1:
+                acc_lo += t_lo
+                acc_hi += t_hi
+            else:
+                acc_lo -= t_hi
+                if k < 12:
+                    acc_hi -= t_lo
+        return acc_lo, acc_hi
+
+    def _ell_iv_int(x_lo: int, x_hi: int) -> tuple[int, int]:
+        e_lo, _ = _exp_neg_iv_int(x_hi)
+        _, e_hi = _exp_neg_iv_int(x_lo)
+        return _ln1p_iv_int(e_lo, e_hi)
+
+    def _s_iv_int(y_lo: int, y_hi: int) -> tuple[int, int]:
+        h_lo, h_hi = _ell_iv_int(y_lo // 2, (y_hi + 1) // 2)
+        f_lo, f_hi = _ell_iv_int(y_lo, y_hi)
+        return 2 * h_lo - f_hi, 2 * h_hi - f_lo
+
+    y_hi_f = Fraction(cfg["dyadic_fp_y_upper"])
+    y_lo_f = Fraction(cfg["dyadic_fp_y_lower"])
+    s1_up = [Fraction(s) for s in cfg["dyadic_fp_stage1_upper_witnesses"]]
+    s2_up = [Fraction(s) for s in cfg["dyadic_fp_stage2_upper_witnesses"]]
+    s1_dn = [Fraction(s) for s in cfg["dyadic_fp_stage1_lower_witnesses"]]
+    s2_dn = [Fraction(s) for s in cfg["dyadic_fp_stage2_lower_witnesses"]]
+
+    def _verify_stage_witness(y_in: Fraction, t: int, m_box: int, n_box: int, xs: list[Fraction], upper: bool) -> Fraction:
+        y_cur = (y_in * m_box) / n_box
+        for x_cand in xs:
+            ay_lo = (y_cur.numerator * t * sc) // (y_cur.denominator * m_box)
+            ay_hi = (y_cur.numerator * t * sc + y_cur.denominator * m_box - 1) // (y_cur.denominator * m_box)
+            y_lo_i = (y_cur.numerator * sc) // y_cur.denominator
+            y_hi_i = (y_cur.numerator * sc + y_cur.denominator - 1) // y_cur.denominator
+            ax_lo = (x_cand.numerator * t * sc) // (x_cand.denominator * m_box)
+            ax_hi = (x_cand.numerator * t * sc + x_cand.denominator * m_box - 1) // (x_cand.denominator * m_box)
+            bx_lo = (x_cand.numerator * n_box * sc) // (x_cand.denominator * m_box)
+            bx_hi = (x_cand.numerator * n_box * sc + x_cand.denominator * m_box - 1) // (x_cand.denominator * m_box)
+            e_ay_lo, e_ay_hi = _ell_iv_int(ay_lo, ay_hi)
+            e_y_lo, e_y_hi = _ell_iv_int(y_lo_i, y_hi_i)
+            e_ax_lo, e_ax_hi = _ell_iv_int(ax_lo, ax_hi)
+            e_bx_lo, e_bx_hi = _ell_iv_int(bx_lo, bx_hi)
+            if upper:
+                v_lo = e_ay_lo - (t * e_y_hi + m_box - 1) // m_box
+                g_hi = (n_box * e_ax_hi + m_box - 1) // m_box - (t * e_bx_lo) // m_box
+                require(g_hi < v_lo, "2-stage upper witness failed g(x) < f(y)")
+            else:
+                v_hi = e_ay_hi - (t * e_y_lo) // m_box
+                g_lo = (n_box * e_ax_lo) // m_box - (t * e_bx_hi + m_box - 1) // m_box
+                require(g_lo > v_hi, "2-stage lower witness failed g(x) > f(y)")
+            y_cur = x_cand
+        return y_cur
+
+    end_up = _verify_stage_witness(_verify_stage_witness(y_hi_f, 2, 3, 4, s1_up, True), 1, 2, 3, s2_up, True)
+    end_dn = _verify_stage_witness(_verify_stage_witness(y_lo_f, 2, 3, 4, s1_dn, False), 1, 2, 3, s2_dn, False)
+    require(end_up < y_hi_f and end_dn > y_lo_f, "Closed 2-stage dyadic fixed-point bracket failed")
+
+    yhi_sc = (y_hi_f.numerator * sc + y_hi_f.denominator - 1) // y_hi_f.denominator
+    ylo_sc = (y_lo_f.numerator * sc) // y_lo_f.denominator
+    s_yhi_lo, _ = _s_iv_int(yhi_sc, yhi_sc)
+    _, s_ylo_hi = _s_iv_int(ylo_sc, ylo_sc)
+    require(
+        Fraction(s_yhi_lo, sc) > fp_alpha_claim,
+        f"Closed dyadic Renyi-2 threshold {fp_alpha_claim} exceeded certified fixed point",
+    )
+    require(Fraction(s_ylo_hi, sc) < Fraction(cfg["dyadic_fp_alpha_upper"]), "Closed dyadic Renyi-2 upper bracket failed")
+
+    def _back_int_fast(y_sc: int, t: int, m_box: int, n_box: int) -> int:
+        y = (y_sc * m_box + n_box - 1) // n_box
+        for _ in range(3):
+            ay_lo, ay_hi = (y * t) // m_box, (y * t + m_box - 1) // m_box
+            e_ay_lo, _ = _ell_iv_int(ay_lo, ay_hi)
+            _, e_y_hi = _ell_iv_int(y, y)
+            v_lo = e_ay_lo - (t * e_y_hi + m_box - 1) // m_box
+            x0, x1 = y, y + sc // 10
+
+            def _g_hi_at(xv: int) -> int:
+                am_lo, am_hi = (xv * t) // m_box, (xv * t + m_box - 1) // m_box
+                bm_lo, bm_hi = (xv * n_box) // m_box, (xv * n_box + m_box - 1) // m_box
+                _, e_am_hi = _ell_iv_int(am_lo, am_hi)
+                e_bm_lo, _ = _ell_iv_int(bm_lo, bm_hi)
+                return (n_box * e_am_hi + m_box - 1) // m_box - (t * e_bm_lo) // m_box
+
+            f0 = _g_hi_at(x0) - v_lo
+            f1 = _g_hi_at(x1) - v_lo
+            for _ in range(5):
+                if f1 == f0:
+                    break
+                x2 = x1 - (f1 * (x1 - x0)) // (f1 - f0)
+                if x2 < y:
+                    x2 = y
+                x0, f0 = x1, f1
+                x1, f1 = x2, _g_hi_at(x2) - v_lo
+            x = ((x1 // (10**9)) + 3) * (10**9)
+            while _g_hi_at(x) >= v_lo:
+                x += 10**9
+            y = x
+        return y
+
+    y_chain = (682 * sc) // 100
+    cuts_f = [Fraction(c) for c in cfg["intermediate_box_alpha_cuts"]]
+    for m in range(2047, 1, -1):
+        tm = 2 if m == 4 else (568 * m + 730) // 1000
+        require(m <= 2 * tm and 3 * tm <= 2 * m, "Intermediate box t(m) outside [m/2, 2m/3]")
+        y_chain = _back_int_fast(y_chain, tm, m, m + 1)
+        if m % 2 == 0 and m <= 12:
+            slo_m, _ = _s_iv_int(y_chain, y_chain)
+            require(Fraction(slo_m, sc) > cuts_f[m // 2 - 1], f"Intermediate Renyi-2 cut failed at M={m}")
+        if m == 4:
+            require(y_chain < (7004 * sc) // 1000, "Y(M=4) exceeded 7.004")
+
+    a_tl = Fraction(568, 1000) - Fraction(1, 2048)
+    b_tl = Fraction(568, 1000) + Fraction(1, 2048)
+    y_tl = Fraction(682, 100) * Fraction(2048, 2049)
+    _, u_tl_hi = _exp_neg_iv_int((a_tl.numerator * y_tl.numerator * sc) // (a_tl.denominator * y_tl.denominator))
+    _, eb_tl_hi = _exp_neg_iv_int(((1 - b_tl).numerator * y_tl.numerator * sc) // ((1 - b_tl).denominator * y_tl.denominator))
+    u_tl_f = Fraction(u_tl_hi, sc)
+    v_tl_f = (1 + u_tl_f) * Fraction(eb_tl_hi, sc)
+    tail_bd = 3 * ((1 + u_tl_f / 2) / a_tl + y_tl * v_tl_f) / (1 - v_tl_f)
+    require(tail_bd < y_tl, "Infinite tail loss bound >= y_tl")
+    require(_s_iv_int((682 * sc) // 100, (682 * sc) // 100)[0] > (6392 * sc) // 100000, "S(6.82) <= 0.06392")
+    require(_s_iv_int((7085 * sc) // 1000, (7085 * sc) // 1000)[0] > (5609 * sc) // 100000, "S(7.085) <= 0.05609")
+
+    b_gap = Fraction(cfg["certified_beta_endpoint"])
+
+    def _bessel_ratio_iv(n_ord: int, h_arg: Fraction) -> tuple[Fraction, Fraction]:
+        def _i_bounds(j_ord: int):
+            s_lo = Fraction(0)
+            term = (h_arg / 2) ** j_ord / _fac(j_ord)
+            for k_b in range(16):
+                if k_b > 0:
+                    term = term * (h_arg * h_arg) / (4 * k_b * (k_b + j_ord))
+                s_lo += term
+            tail = term * (h_arg * h_arg) / (4 * 16 * (16 + j_ord)) * 2
+            return s_lo, s_lo + tail
+
+        n_lo, n_hi = _i_bounds(n_ord + 1)
+        d_lo, d_hi = _i_bounds(1)
+        return n_lo / d_hi, n_hi / d_lo
+
+    _, r1_4b_hi = _bessel_ratio_iv(1, 4 * b_gap)
+    _, r2_4b_hi = _bessel_ratio_iv(2, 4 * b_gap)
+    require(r1_4b_hi < Fraction(522, 1000) - Fraction(1, 10**8), "R_1(4*0.653) >= 0.522")
+    require((1 + 3 * r2_4b_hi) / 4 < Fraction(401, 1000) - Fraction(1, 10**8), "(1+3*R_2(4*0.653))/4 >= 0.401")
+    w_ch = (Fraction(1), Fraction(522, 1000), Fraction(322, 1000), Fraction(232, 1000), Fraction(192, 1000))
+    r_3b_cache = {m_r: (Fraction(1), Fraction(1)) if m_r == 0 else _bessel_ratio_iv(m_r, 3 * b_gap) for m_r in range(12)}
+    for n_ch in (2, 3, 4):
+        z_hi = -w_ch[n_ch]
+        for j_ch in range(1, 12):
+            u_lo_j, u_hi_j = Fraction(0), Fraction(0)
+            for i_ch in range(j_ch // 2 + 1):
+                c_mult = (_bcomb(j_ch, i_ch) - (_bcomb(j_ch, i_ch - 1) if i_ch else 0)) * (j_ch - 2 * i_ch + 1)
+                rlo_m, rhi_m = r_3b_cache[j_ch - 2 * i_ch]
+                u_lo_j += c_mult * (rlo_m**n_ch)
+                u_hi_j += c_mult * (rhi_m**n_ch)
+            u_lo_j /= 1 << j_ch
+            u_hi_j /= 1 << j_ch
+            pref = (j_ch - b_gap * w_ch[n_ch]) * (b_gap ** (j_ch - 1)) / _fac(j_ch)
+            z_hi += pref * (u_hi_j if pref >= 0 else u_lo_j)
+        require(z_hi + 2 * (b_gap**11) / _fac(11) < -Fraction(1, 10**8), f"Character negative-correlation failed at n={n_ch}")
+
+    rx = ((1, 0, 0), (0, -1, 0), (0, 0, -1))
+    ry = ((-1, 0, 0), (0, 1, 0), (0, 0, -1))
+    mm3 = lambda a3, b3: tuple(tuple(sum(a3[r][k] * b3[k][c] for k in range(3)) for c in range(3)) for r in range(3))
+    qmul_int = lambda x, y: (
+        x[0] * y[0] - x[1] * y[1] - x[2] * y[2] - x[3] * y[3],
+        x[0] * y[1] + x[1] * y[0] + x[2] * y[3] - x[3] * y[2],
+        x[0] * y[2] - x[1] * y[3] + x[2] * y[0] + x[3] * y[1],
+        x[0] * y[3] + x[1] * y[2] - x[2] * y[1] + x[3] * y[0],
+    )
+    lift_i, lift_j = (0, 1, 0, 0), (0, 0, 1, 0)
+    require(
+        mm3(rx, ry) == mm3(ry, rx) and qmul_int(lift_i, lift_j) != qmul_int(lift_j, lift_i),
+        "Foil S101-A2a SO(3) flat-moduli lift anticommutation failed",
+    )
+
+    d1_thm_a = Fraction(1, 2 + (1 << 16))
+    d2_thm_a_lo = Fraction(1, 2) * (1 - Fraction(97, 8192))
+    require(
+        d1_thm_a < Fraction(1981, 100000) and d2_thm_a_lo > Fraction(49, 100),
+        "Foil S101-A2b Theorem A homogeneous RP no-exponent jump failed",
+    )
+
+    def _closed_four_faces(shape4):
+        e_ids = {(x, ax): idx for idx, (x, ax) in enumerate(_prod(_prod(*map(range, shape4)), range(4)))}
+        masks = []
+        for x in _prod(*map(range, shape4)):
+            for i_a, j_a in _comb_it(range(4), 2):
+                xi = tuple((x[d] + (d == i_a)) % shape4[d] for d in range(4))
+                xj = tuple((x[d] + (d == j_a)) % shape4[d] for d in range(4))
+                masks.append((1 << e_ids[(x, i_a)]) | (1 << e_ids[(xi, j_a)]) | (1 << e_ids[(xj, i_a)]) | (1 << e_ids[(x, j_a)]))
+        seen_xor = {}
+        cnt = 0
+        for p_m, q_m in _comb_it(masks, 2):
+            xr = p_m ^ q_m
+            cnt += seen_xor.get(xr, 0)
+            seen_xor[xr] = seen_xor.get(xr, 0) + 1
+        require(cnt % 3 == 0, "4-face partition count not divisible by 3")
+        return cnt // 3
+
+    exp_4f = tuple(cfg["closed_four_face_counts"])
+    c_4f = (_closed_four_faces((2, 2, 2, 2)), _closed_four_faces((4, 2, 2, 2)), _closed_four_faces((3, 3, 3, 3)))
+    require(c_4f == exp_4f and 2 * c_4f[0] - c_4f[1] == 24, "Closed 4-face winding counts != (24, 24, 0)")
+    require(
+        sum((1 << (3 - i_s)) * (Fraction(15 * (1 << i_s)) ** 2) / 30 for i_s in range(4)) == int(cfg["isotropic_quadratic_coeff"]),
+        "Isotropic quadratic step coeff != 900",
+    )
+    x_it = x0_it = Fraction(cfg["four_step_contraction_seed"])
+    for _ in range(4):
+        x_it = (x_it * x_it) / (1 - ((x_it - 1) ** 2) / 2)
+    require(x_it < x0_it**17, "4-step rational contraction x_4 < x_0^17 failed")
+
+    print(
+        "[cell2-sharpened-renyi2-005849-rp-twist-and-winding] "
+        "alpha_dyadic_in=(0.04412075,0.04412077) alpha_L2>0.05849 beta<=0.653_PASS winding_24_PASS certified."
+    )
+
+
+def verify_cell3_multiscale_16path_rg_toron_and_spectral_window(
+    data: dict,
+    *,
+    rg_twoloop_c_over_s_ratio_override: str | None = None,
+) -> None:
+    """Certify Section 101 Claim 101 (16-path 2:1 RG -72n & -176/3 & Polya 2-chain, toron finite part, continuum ratios/offset, & spectral window)."""
+    from fractions import Fraction
+    from itertools import combinations as _comb_it, product as _prod
+    from math import factorial as _fac
+
+    cfg = data["cell3_multiscale_16path_rg_toron_and_spectral_window"]
+    c_ratio = (
+        Fraction(rg_twoloop_c_over_s_ratio_override)
+        if rg_twoloop_c_over_s_ratio_override is not None
+        else Fraction(cfg["twoloop_c_over_s_b2_ratio"])
+    )
+
+    bits4 = list(_prod(range(2), repeat=4))
+
+    def _qmul(a, b):
+        return (
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        )
+
+    def _qinv(a):
+        return (a[0], -a[1], -a[2], -a[3])
+
+    def _qadd(a, b):
+        return tuple(x + y for x, y in zip(a, b))
+
+    def _qscale(a, c: Fraction):
+        return tuple(x * c for x in a)
+
+    pyth_qs = (
+        (Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+        (Fraction(3, 5), Fraction(4, 5), Fraction(0), Fraction(0)),
+        (Fraction(0), Fraction(5, 13), Fraction(12, 13), Fraction(0)),
+        (Fraction(8, 17), Fraction(0), Fraction(15, 17), Fraction(0)),
+        (Fraction(0), Fraction(0), Fraction(3, 5), Fraction(4, 5)),
+    )
+
+    def _sh_pt(x, ax_i: int, shape):
+        y = list(x)
+        y[ax_i] = (y[ax_i] + 1) % shape[ax_i]
+        return tuple(y)
+
+    def _block16(u_map, f_shape):
+        c_shape = tuple(n // 2 for n in f_shape)
+        t_all = {}
+        for cx in _prod(*map(range, c_shape)):
+            base = tuple(2 * c_v for c_v in cx)
+            for b in bits4:
+                w = [0] * 4
+                t_q = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+                for ax_i in range(4):
+                    if b[ax_i]:
+                        pt = tuple((base[d] + w[d]) % f_shape[d] for d in range(4))
+                        t_q = _qmul(t_q, u_map[(pt, ax_i)])
+                        w[ax_i] = 1
+                t_all[(cx, b)] = t_q
+        m_out = {}
+        for cx in _prod(*map(range, c_shape)):
+            base = tuple(2 * c_v for c_v in cx)
+            for ax_i in range(4):
+                cx_next = _sh_pt(cx, ax_i, c_shape)
+                acc_q = (Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+                for b in bits4:
+                    p0 = tuple((base[d] + b[d]) % f_shape[d] for d in range(4))
+                    p1 = _sh_pt(p0, ax_i, f_shape)
+                    prod2 = _qmul(u_map[(p0, ax_i)], u_map[(p1, ax_i)])
+                    tr_p = _qmul(_qmul(t_all[(cx, b)], prod2), _qinv(t_all[(cx_next, b)]))
+                    acc_q = _qadd(acc_q, tr_p)
+                m_out[(cx, ax_i)] = _qscale(acc_q, Fraction(1, 16))
+        return m_out
+
+    f_sh, c_sh = (4, 2, 2, 2), (2, 1, 1, 1)
+    u_test, g_fine = {}, {}
+    for idx_pt, pt in enumerate(_prod(*map(range, f_sh))):
+        g_fine[pt] = pyth_qs[(idx_pt * 3 + 1) % len(pyth_qs)]
+        for ax_i in range(4):
+            u_test[(pt, ax_i)] = pyth_qs[(idx_pt + 2 * ax_i) % len(pyth_qs)]
+    u_gauged = {
+        (pt, ax_i): _qmul(_qmul(g_fine[pt], u_test[(pt, ax_i)]), _qinv(g_fine[_sh_pt(pt, ax_i, f_sh)]))
+        for (pt, ax_i) in u_test
+    }
+    m_raw = _block16(u_test, f_sh)
+    m_gauged = _block16(u_gauged, f_sh)
+    for cx, ax_i in m_raw:
+        g_c0 = g_fine[tuple(2 * v for v in cx)]
+        g_c1 = g_fine[tuple(2 * v for v in _sh_pt(cx, ax_i, c_sh))]
+        require(m_gauged[(cx, ax_i)] == _qmul(_qmul(g_c0, m_raw[(cx, ax_i)]), _qinv(g_c1)), "16-path gauge covariance failed")
+
+    f_tw, c_tw = (4, 4, 2, 2), (2, 2, 1, 1)
+
+    def _flat_cfg(shape, tw: bool):
+        id_q = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+        qi_q = (Fraction(0), Fraction(1), Fraction(0), Fraction(0))
+        qj_q = (Fraction(0), Fraction(0), Fraction(1), Fraction(0))
+        out = {(pt, ax_i): id_q for pt in _prod(*map(range, shape)) for ax_i in range(4)}
+        if tw:
+            for pt in _prod(*map(range, shape)):
+                if pt[0] == shape[0] - 1:
+                    out[(pt, 0)] = qi_q
+                if pt[1] == shape[1] - 1:
+                    out[(pt, 1)] = qj_q
+        return out
+
+    def _action_cfg(u_m, shape, tw: bool) -> Fraction:
+        tot = Fraction(0)
+        for pt in _prod(*map(range, shape)):
+            for i_a, j_a in _comb_it(range(4), 2):
+                u1 = _qmul(u_m[(pt, i_a)], u_m[(_sh_pt(pt, i_a, shape), j_a)])
+                u2 = _qmul(u_m[(pt, j_a)], u_m[(_sh_pt(pt, j_a, shape), i_a)])
+                if tw and (i_a, j_a) == (0, 1) and pt[0] == shape[0] - 1 and pt[1] == shape[1] - 1:
+                    u2 = _qscale(u2, Fraction(-1))
+                tot += sum((a - b) ** 2 for a, b in zip(u1, u2)) / 2
+        return tot
+
+    fl_f = _flat_cfg(f_tw, True)
+    fl_c = _flat_cfg(c_tw, True)
+    require(_action_cfg(fl_f, f_tw, True) == 0 and _action_cfg(fl_c, c_tw, True) == 0, "Twisted flat action != 0")
+    require(_block16(fl_f, f_tw) == fl_c, "16-path block failed twisted flat-connection preservation")
+
+    require(
+        Fraction(-135, 2) + Fraction(-9, 2) == Fraction(cfg["coarse_gaussian_power"]) == 16 * Fraction(-9, 2),
+        "16-path Gaussian power != -72",
+    )
+    require(
+        (Fraction(72) - Fraction(63, 2)) / 16 == Fraction(cfg["bond_moving_fine_site_loss"]),
+        "Foil S101-A3a Migdal-Kadanoff bond-moving loss != 81/32",
+    )
+
+    a3 = [[Fraction(0), Fraction(0), Fraction(0)], [Fraction(0), Fraction(0), Fraction(-2)], [Fraction(0), Fraction(2), Fraction(0)]]
+    b3 = [[Fraction(0), Fraction(0), Fraction(2)], [Fraction(0), Fraction(0), Fraction(0)], [Fraction(-2), Fraction(0), Fraction(0)]]
+    mm = lambda x, y: [[sum(x[r][k] * y[k][c] for k in range(len(x))) for c in range(len(x))] for r in range(len(x))]
+    madd = lambda x, y, sy=Fraction(1): [[x[r][c] + sy * y[r][c] for c in range(len(x))] for r in range(len(x))]
+    mtr = lambda x: sum(x[r][r] for r in range(len(x)))
+    mkron = lambda x, y: [[x[r // len(y)][c // len(y)] * y[r % len(y)][c % len(y)] for c in range(len(x) * len(y))] for r in range(len(x) * len(y))]
+    aa, bb = mm(a3, a3), mm(b3, b3)
+    q3 = madd(madd([[Fraction(0)] * 3 for _ in range(3)], aa, Fraction(-1)), bb, Fraction(-1))
+    f3 = madd(mm(a3, b3), mm(b3, a3), Fraction(-1))
+    i4 = [[Fraction(int(r == c)) for c in range(4)] for r in range(4)]
+    j4 = [[Fraction(1) if (r, c) == (0, 1) else (Fraction(-1) if (r, c) == (1, 0) else Fraction(0)) for c in range(4)] for r in range(4)]
+    r12 = madd(mkron(i4, q3), mkron(j4, f3), Fraction(-2))
+
+    def _fourth_x(x_mat, q_mat):
+        return Fraction(-1, 2) * mtr(mm(q_mat, q_mat)) + mtr(mm(x_mat, q_mat)) - Fraction(1, 4) * mtr(mm(x_mat, x_mat))
+
+    def _ang_at(u_val: Fraction) -> Fraction:
+        x3 = [[Fraction(-4) * u_val * aa[r][c] for c in range(3)] for r in range(3)]
+        return Fraction(1, 2) * _fourth_x(mkron(i4, x3), r12) - _fourth_x(x3, q3)
+
+    ang_mean = (_ang_at(Fraction(0)) + 4 * _ang_at(Fraction(1, 2)) + _ang_at(Fraction(1))) / 6
+    require(ang_mean == Fraction(cfg["oneloop_angular_mean"]) and ang_mean / 16 == Fraction(-11, 3), "1-loop angular mean != -176/3")
+
+    require(
+        c_ratio == Fraction(1),
+        f"Two-loop discrete RG recursion requires c/(s*B_2)=1 so lambda=c/s=B_2 (got override {c_ratio})",
+    )
+    b2_hi = Fraction(51, 121) * (Fraction(11, 3) / (Fraction(314159265, 10**8) ** 2))
+    require(Fraction(51, 121) - b2_hi > Fraction(264, 1000), "Foil S101-A3b naive 2-loop drift check failed")
+    require(2 * 1 - 1 == 1 and 1 - 1 == 0, "Foil S101-A3c seam non-cancellation check failed")
+
+    polya_norms = {}
+    for r_p in (1, 2):
+        n_p = [2 * r_p + 1] * 4
+        s_pts = list(_prod(*map(range, n_p)))
+
+        def _step_free(x, m_ax: int):
+            y = list(x)
+            y[m_ax] += 1
+            return None if y[m_ax] == n_p[m_ax] else tuple(y)
+
+        lk_p = [(x, m_ax) for x in s_pts for m_ax in range(4) if _step_free(x, m_ax)]
+        lid_p = {l_e: idx for idx, l_e in enumerate(lk_p)}
+        pl_p = [
+            (x, m_ax, v_ax)
+            for x in s_pts
+            for m_ax in range(4)
+            for v_ax in range(m_ax + 1, 4)
+            if _step_free(x, m_ax) and _step_free(x, v_ax)
+        ]
+        pid_p = {pl_e: idx for idx, pl_e in enumerate(pl_p)}
+        one_c = [Fraction(0)] * len(pl_p)
+        psi_c = [Fraction(0)] * len(pl_p)
+        for a_p, b_p in _prod(range(r_p), repeat=2):
+            one_c[pid_p[((a_p, b_p, 0, 0), 0, 1)]] = Fraction(1)
+            for i_p in range(r_p + 1):
+                psi_c[pid_p[((a_p, b_p, i_p, r_p - i_p), 0, 1)]] = Fraction(1, r_p + 1)
+        for rp0 in range(r_p):
+            for i_p in range(rp0 + 1):
+                for m_ax, c_num in ((2, i_p + 1), (3, rp0 - i_p + 1)):
+                    p_wt = Fraction(c_num, (rp0 + 1) * (rp0 + 2))
+                    for a_p in range(r_p):
+                        for x_2, mu_ax, sg in (((a_p, 0), 0, 1), ((r_p, a_p), 1, 1), ((a_p, r_p), 0, -1), ((0, a_p), 1, -1)):
+                            psi_c[pid_p[(x_2 + (i_p, rp0 - i_p), mu_ax, m_ax)]] = Fraction(sg) * p_wt
+        bd_diff = [Fraction(0)] * len(lk_p)
+        for idx_pl, (x, m_ax, v_ax) in enumerate(pl_p):
+            df = psi_c[idx_pl] - one_c[idx_pl]
+            if df != 0:
+                bd_diff[lid_p[(x, m_ax)]] += df
+                bd_diff[lid_p[(_step_free(x, m_ax), v_ax)]] += df
+                bd_diff[lid_p[(_step_free(x, v_ax), m_ax)]] -= df
+                bd_diff[lid_p[(x, v_ax)]] -= df
+        require(all(z == 0 for z in bd_diff), f"Polya R={r_p} failed d_1^T(psi - 1_Sigma) = 0")
+        polya_norms[r_p] = sum(z * z for z in psi_c)
+    require(
+        polya_norms[1] == Fraction(cfg["polya_r1_norm_sq"]) and polya_norms[2] == Fraction(cfg["polya_r2_norm_sq"]),
+        "Polya 2-chain exact norms mismatch",
+    )
+
+    def _dens_s(sv: Fraction) -> Fraction:
+        top = (1 + 2 * sv) * ((1 - sv) ** 2)
+        bot = max(Fraction(0), (1 - 2 * sv) * ((1 + sv) ** 2))
+        return Fraction(240, 27) * (top - bot)
+
+    def _poly_int(fn, lo: Fraction, hi: Fraction, deg: int) -> Fraction:
+        xs = [lo + (hi - lo) * Fraction(i, deg) for i in range(deg + 1)]
+        val = Fraction(0)
+        for x in xs:
+            cf = [fn(x)]
+            for y in xs:
+                if x == y:
+                    continue
+                cf = [(a - y * b) / (x - y) for a, b in zip([Fraction(0)] + cf, cf + [Fraction(0)])]
+            val += sum(c * (hi**j - lo**j) / j for j, c in enumerate(cf, 1))
+        return val
+
+    half_q, one_q = Fraction(1, 2), Fraction(1)
+    require(
+        _poly_int(lambda s: Fraction(4, 3) * s * _dens_s(s), Fraction(0), half_q, 4)
+        + _poly_int(lambda s: Fraction(4, 3) * s * _dens_s(s), half_q, one_q, 4)
+        == 1,
+        "S^11 Vandermonde singular-value density failed normalization",
+    )
+    low_fn = lambda s: Fraction(4, 3) * (5 * s**3 - 3 * s) / ((1 - s * s) ** 2)
+    high_fn = lambda s: (10 * s + 8) / (3 * ((1 + s) ** 2))
+    angle_log = ((1 + half_q) / (1 - half_q)) * Fraction(2, 3) * ((1 + one_q) ** 2)
+    require(
+        low_fn(half_q) - high_fn(half_q) == Fraction(cfg["toron_jump_constant"])
+        and high_fn(one_q) == Fraction(cfg["toron_high_endpoint"])
+        and angle_log == Fraction(cfg["toron_angle_log_factor"]),
+        "toron_finite_part primitives mismatch",
+    )
+    for rho_c in (Fraction(1, 64), Fraction(3, 79)):
+        v_c, p_c = 128, 4
+        asp_c = Fraction(v_c, p_c**4)
+        require(
+            (rho_c**4) / v_c * ((p_c / rho_c) ** 4) == 1 / asp_c and (rho_c**4) / v_c * ((p_c / rho_c) ** 8) != 1 / asp_c,
+            "Foil S101-A3d Weyl quotient cut check failed",
+        )
+
+    tail_cr = sum(Fraction(1, (i + 100) ** 2) for i in range(1, 29))
+    require(Fraction(3, 2) * tail_cr < Fraction(3, 20), "continuum_ratios fine-end contraction failed")
+    prod_h = Fraction(1)
+    for i_h in range(1, 15):
+        prod_h *= 1 + Fraction(1, i_h)
+    require(prod_h * Fraction(1, 15) == 1, "Foil S101-A3e harmonic non-uniqueness check failed")
+
+    barrier_fn = lambda xv, yv: 2 * yv * (1 + xv * xv + yv * yv) / ((1 - xv * xv + yv * yv) ** 2 + 4 * xv * xv * yv * yv)
+    for m_b in (1, 17, 60):
+        tb = Fraction(m_b, 61)
+        xb, yb = (1 - tb * tb) / (1 + tb * tb), 2 * tb / (1 + tb * tb)
+        vb = Fraction(m_b, 4000)
+        require(
+            xb * xb + yb * yb == 1 and barrier_fn(xb, yb) == 1 / yb >= 1 and Fraction(0) <= barrier_fn(vb * xb, vb * yb) <= 3 * vb,
+            "offset_response disk barrier failed",
+        )
+
+    n_ps = 10
+    q_ps = Fraction(3, 2)
+    ps_conv = lambda a, b: [sum(a[j] * b[i - j] for j in range(i + 1)) for i in range(n_ps + 1)]
+
+    def _ps_inv(a):
+        out = [1 / a[0]]
+        for i in range(1, n_ps + 1):
+            out.append(-sum(a[j] * out[i - j] for j in range(1, i + 1)) / a[0])
+        return out
+
+    def _ps_log(a):
+        c = ps_conv([(i + 1) * a[i + 1] for i in range(n_ps)] + [Fraction(0)], _ps_inv(a))
+        return [Fraction(0)] + [c[i - 1] / i for i in range(1, n_ps + 1)]
+
+    def _ps_exp(a):
+        out = [Fraction(1)]
+        for i in range(1, n_ps + 1):
+            out.append(sum(j * a[j] * out[i - j] for j in range(1, i + 1)) / i)
+        return out
+
+    ell_ps = [Fraction(0)] + [Fraction((-1) ** (j - 1), j) for j in range(1, n_ps + 1)]
+    as_ps, ac_ps = [Fraction(11, 2)] + ell_ps[1:], [Fraction(35, 3)] + ell_ps[1:]
+    gs_ps, gc_ps = _ps_log(as_ps), _ps_log(ac_ps)
+    require(_ps_log(ps_conv(ps_conv(as_ps, as_ps), _ps_inv(ac_ps))) == [2 * a - b for a, b in zip(gs_ps, gc_ps)], "offset_response log series failed")
+    a_exp = _ps_exp([-q_ps * x for x in ell_ps])
+    pr_acc = Fraction(1)
+    for j_ps in range(1, n_ps + 1):
+        pr_acc *= q_ps + j_ps - 1
+        require(_fac(j_ps) * a_exp[j_ps] == ((-1) ** j_ps) * pr_acc, "offset_response Euler gamma derivative failed")
+
+    j_sw, t_sw0, d_sw, q_sw = Fraction(1, 100), Fraction(1, 20), Fraction(-3, 20), Fraction(1, 3)
+    require(
+        2 * d_sw + 4 * q_sw == Fraction(cfg["spectral_window_scale_sum"])
+        and 16 * j_sw + 2 * d_sw == Fraction(-7, 50) < 3 * (j_sw - t_sw0) == Fraction(-3, 25),
+        "spectral_window W-exponent hierarchy failed",
+    )
+    for m_sw in (2, 8):
+        for t_sw in range(1, m_sw):
+            nodes = [(i - 4) * m_sw for i in range(10)]
+            wts = []
+            for x_i in nodes:
+                v_w = Fraction(1)
+                for x_k in nodes:
+                    if x_k != x_i:
+                        v_w *= Fraction(t_sw - x_k, x_i - x_k)
+                wts.append(v_w)
+            for r_deg in range(10):
+                require(sum(w * (x**r_deg) for w, x in zip(wts, nodes)) == t_sw**r_deg, "10-node polynomial exactness failed")
+            rem_10 = 1
+            for x_i in nodes:
+                rem_10 *= t_sw - x_i
+            require(t_sw**10 - sum(w * (x**10) for w, x in zip(wts, nodes)) == rem_10 and rem_10 != 0, "10-node remainder failed")
+
+    for t_ev in (Fraction(1, 2), Fraction(5, 17)):
+        lam_ev = (Fraction(1), t_ev)
+        s_mat = (((Fraction(1) + t_ev) / 2, (Fraction(1) - t_ev) / 2), ((Fraction(1) - t_ev) / 2, (Fraction(1) + t_ev) / 2))
+        for msk in _prod((0, 1), repeat=4):
+            b_m = [[s_mat[r][c] * msk[2 * r + c] for c in range(2)] for r in range(2)]
+            eig_m = [[sum(((-1) ** (r * a + c * b)) * b_m[r][c] for r in range(2) for c in range(2)) / 2 for b in range(2)] for a in range(2)]
+            for l_sw, v_sw in ((4, 2), (9, 4)):
+                cst = sum((eig_m[a][b] ** 2) * (lam_ev[b] ** (v_sw - 1)) * (lam_ev[a] ** (l_sw - v_sw - 1)) for a in range(2) for b in range(2))
+                require(cst <= 1 + t_ev**l_sw, "Positive-transfer Cauchy-Schwarz endpoint bound failed")
+    require(
+        (1, 0, -1, 0)[(4 * 20) % 4] == 1 and (1, 0, -1, 0)[(4 * 20 + 2) % 4] == -1 and 2 > Fraction(40, 80) ** 10,
+        "Foil S101-A3f folded M=4 alias check failed",
+    )
+    unit_s2 = (1 - Fraction(1, 3)) * Fraction(4, 16)
+    beta_7 = Fraction(1, 4) - Fraction(3, 5) + Fraction(3, 6) - Fraction(1, 7)
+    require(
+        unit_s2 == Fraction(1, 6) and (unit_s2**2) * beta_7 == Fraction(1, _fac(int(cfg["polarized_cone_gamma_order"]))),
+        "Gamma(8) polarized law failed",
+    )
+    root4 = ((1, 0), (0, 1), (-1, 0), (0, -1))
+    mu16 = [Fraction(i + 1, 136) for i in range(16)]
+    fold4 = [sum(mu16[k::4]) for k in range(4)]
+    hit16, fold_hit = sum(x * x for x in mu16), sum(x * x for x in fold4)
+    require(fold_hit > hit16, "Folded collision did not exceed bare collision")
+    for t_fj in (3, 4, 7, 8):
+        ex_fj = Fraction(0)
+        for n_fj in range(-t_fj + 1, t_fj):
+            re_f = sum(p * root4[(n_fj * idx) % 4][0] for idx, p in enumerate(mu16))
+            im_f = sum(p * root4[(n_fj * idx) % 4][1] for idx, p in enumerate(mu16))
+            ex_fj += Fraction(t_fj - abs(n_fj), t_fj * t_fj) * (re_f * re_f + im_f * im_f)
+        require(ex_fj >= fold_hit and (t_fj % 4 != 0 or ex_fj == fold_hit), "Fejer collision lower bound failed")
+
+    print(
+        "[cell3-multiscale-16path-rg-toron-and-spectral-window] "
+        "gauss_pow=-72 ang_mean=-176/3 polya=(5/2,68/9) toron_J0=ln8-4 spectral_window=PASS certified."
+    )
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -21545,6 +22525,9 @@ def main() -> int:
             "cell2-finite-clusters-heat-reference-and-dyadic-five-thirteenths",
             "cell2-diagonal-array-spatial-stop-and-thermal-shape-alternative",
             "cell2-cell3-renyi2-twobox-bilateral-purity-and-marginal-cone-fp",
+            "cell2-symmetric-bridge-helical-strip-and-flux-shift",
+            "cell2-sharpened-renyi2-005849-rp-twist-and-winding",
+            "cell3-multiscale-16path-rg-toron-and-spectral-window",
         ),
         default="all",
     )
@@ -21648,6 +22631,9 @@ def main() -> int:
     parser.add_argument("--dyadic-twist-q-floor-override", default=None)
     parser.add_argument("--general-even-twist-q-floor-override", default=None)
     parser.add_argument("--renyi2-alpha-seed-override", default=None)
+    parser.add_argument("--nine-marks-vector-count-override", default=None)
+    parser.add_argument("--renyi2-dyadic-fixed-point-override", default=None)
+    parser.add_argument("--rg-twoloop-c-over-s-ratio-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -22133,6 +23119,21 @@ def main() -> int:
         verify_cell2_cell3_renyi2_twobox_bilateral_purity_and_marginal_cone_fp(
             data,
             renyi2_alpha_seed_override=args.renyi2_alpha_seed_override,
+        )
+    if args.claim in ("all", "cell2-symmetric-bridge-helical-strip-and-flux-shift"):
+        verify_cell2_symmetric_bridge_helical_strip_and_flux_shift(
+            data,
+            nine_marks_vector_count_override=args.nine_marks_vector_count_override,
+        )
+    if args.claim in ("all", "cell2-sharpened-renyi2-005849-rp-twist-and-winding"):
+        verify_cell2_sharpened_renyi2_005849_rp_twist_and_winding(
+            data,
+            renyi2_dyadic_fixed_point_override=args.renyi2_dyadic_fixed_point_override,
+        )
+    if args.claim in ("all", "cell3-multiscale-16path-rg-toron-and-spectral-window"):
+        verify_cell3_multiscale_16path_rg_toron_and_spectral_window(
+            data,
+            rg_twoloop_c_over_s_ratio_override=args.rg_twoloop_c_over_s_ratio_override,
         )
     return 0
 

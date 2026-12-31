@@ -2826,5 +2826,70 @@
     "strict_dyadic_step_coeff": "48033307/240000000000",
     "twoloop_zero_mode_fp_sum": "-11/2",
     "bare_oneloop_log_beta_coeff": "9/2"
+  },
+  "cell2_symmetric_bridge_helical_strip_and_flux_shift": {
+    "middle_interval_links": 256,
+    "max_window_template_cap": 68,
+    "nine_marks_vector_count": 9,
+    "all_even_twist_q_floor": "5/13",
+    "twoloop_alpha_exponent": "51/121",
+    "strip_floor_exponent_gap": "19/242",
+    "mesh_foil_L": 10,
+    "mesh_foil_K_shift": 14
+  },
+  "cell2_sharpened_renyi2_005849_rp_twist_and_winding": {
+    "dyadic_fp_y_lower": "75826429/10000000",
+    "dyadic_fp_y_upper": "75826431/10000000",
+    "dyadic_fp_stage1_upper_witnesses": [
+      "156804399807/25000000000",
+      "682913548631/100000000000",
+      "368215352863/50000000000"
+    ],
+    "dyadic_fp_stage2_upper_witnesses": [
+      "583991551153/100000000000",
+      "672470565593/100000000000",
+      "151652860789/20000000000"
+    ],
+    "dyadic_fp_stage1_lower_witnesses": [
+      "627217585029/100000000000",
+      "682913535041/100000000000",
+      "736430692611/100000000000"
+    ],
+    "dyadic_fp_stage2_lower_witnesses": [
+      "145997885737/25000000000",
+      "336235278847/50000000000",
+      "75826429623/10000000000"
+    ],
+    "dyadic_fp_alpha_lower": "4412075/100000000",
+    "dyadic_fp_alpha_upper": "4412077/100000000",
+    "intermediate_box_alpha_cuts": [
+      "4908/100000",
+      "5849/100000",
+      "6252/100000",
+      "6344/100000",
+      "6376/100000",
+      "6392/100000"
+    ],
+    "certified_beta_endpoint": "653/1000",
+    "closed_four_face_counts": [
+      24,
+      24,
+      0
+    ],
+    "isotropic_quadratic_coeff": 900,
+    "four_step_contraction_seed": "2537/2500"
+  },
+  "cell3_multiscale_16path_rg_toron_and_spectral_window": {
+    "coarse_gaussian_power": "-72",
+    "bond_moving_fine_site_loss": "81/32",
+    "oneloop_angular_mean": "-176/3",
+    "twoloop_c_over_s_b2_ratio": "1",
+    "polya_r1_norm_sq": "5/2",
+    "polya_r2_norm_sq": "68/9",
+    "toron_jump_constant": "-4",
+    "toron_high_endpoint": "3/2",
+    "toron_angle_log_factor": "8",
+    "spectral_window_scale_sum": "31/30",
+    "polarized_cone_gamma_order": 7
   }
 }
