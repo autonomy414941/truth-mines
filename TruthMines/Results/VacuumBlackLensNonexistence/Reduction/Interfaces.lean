@@ -4,6 +4,7 @@ public import TruthMines.Results.VacuumBlackLensNonexistence.Statement
 public import TruthMines.Results.VacuumBlackLensNonexistence.WeylMap.ExteriorBridge
 public import TruthMines.Results.VacuumBlackLensNonexistence.Bridges.HorizonEquivariant
 public import TruthMines.Results.VacuumBlackLensNonexistence.OrbitSpace.TorusQuotient
+public import TruthMines.Results.VacuumBlackLensNonexistence.DegenerateHorizonLimit
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -16,31 +17,37 @@ Defines the four modular, non-circular seam contracts connecting an arbitrary
 via the verified Wave B2/B3/B4 analytic and topological engines:
 
 1. `OrbitManifoldData S` (Seam C1):
-   Intrinsic 5D vacuum circularity (`S.vacuum` → local orthogonal block-diagonal circular charts
-   and an asymptotically circularized end diffeomorphism), smooth `U(1)²` orbit-space interior
-   `B_reg` (excluding finite exceptional stabilizers via `S.exterior_simplyConnected` and
-   `OrbitSpace/TorusQuotient`), Bochner slice charts at open axis rods and axis-axis corners
-   (`S.axis_corners_finite`), smooth proper meridian & pole-reflection structure on `S.H`, and
-   a `U(1)²`-equivariant homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor` via
+   Intrinsic 5D vacuum circularity (`S.vacuum` → local connected orthogonal block-diagonal
+   circular charts and an asymptotically circularized end diffeomorphism), smooth `U(1)²`
+   orbit-space interior `B_reg` (excluding finite exceptional stabilizers via
+   `S.exterior_simplyConnected` and `OrbitSpace/TorusQuotient`), circularized Bochner slice
+   charts at open axis rods and axis-axis corners (`S.axis_corners_finite`), smooth proper
+   meridian & pole-reflection structure on `S.H` (consistent with `S¹ × S²`, `S³`, and `L(p, q)`),
+   shared circular 5D Gaussian-null collar data `DegenerateCollarData` when `S.κ = 0`, and a
+   `U(1)²`-equivariant homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor` via
    `Bridges/HorizonEquivariant`.
 2. `GlobalWeylMapData S c1` (Seam C2):
    Global `q`-harmonic doubled area `y = 2 √(-det G)` on `c1.B_reg`, global smooth harmonic
-   conjugate `x` (`Bridges/PoincareHarmonic`), absence of interior critical points and properness
-   giving a global Hadamard diffeomorphism `B_reg ≃ₘ^∞ ℍ₊` (`Bridges/HadamardCovering`),
-   continuous extension `orbitMap : S.M → Plane` on `S.exterior`, open-rod `RodFactorization`
-   and `w.Chart e.endpoints` (`WeylMap/OpenRods`), canonical Weyl orientation
-   (`WeylMap.orientation_dichotomy` + `Bridges.torusGluedSpace_reflect_weyl`), and the interior,
-   pullback, Gram, generator, and equivariant horizon fields of `WeylReductionData` and
-   `B1WeylChartData`.
+   conjugate `x` (`Bridges/PoincareHarmonic`) with chart-consistent Hodge sign on every connected
+   `LocalCircularChart`, absence of interior critical points and properness giving a global
+   Hadamard diffeomorphism `B_reg ≃ₘ^∞ ℍ₊` (`Bridges/HadamardCovering`), continuous extension
+   `orbitMap : S.M → Plane` on `S.exterior`, open-rod `RodFactorization` and `w.Chart e.endpoints`
+   (`WeylMap/OpenRods`), canonical Weyl orientation (`WeylMap.orientation_dichotomy` +
+   `Bridges.torusGluedSpace_reflect_weyl`), nondegenerate horizon-pole Gram pullback
+   (`gram_pullback_horizon_poles`), signed axis-germ correspondence (`horizon_pole_sides`), and
+   the interior, pullback, Gram, generator, and equivariant horizon fields of `WeylReductionData`
+   and `B1WeylChartData`.
 3. `InfinityAndCornersData S c1 c2` (Seam C3):
    Differentiated 5D asymptotic flatness (`w.Asymptotic`, `lapseFar`) via
    `Asymptotics/AsymptoticClosure`, axis-axis corner regularity and smooth period ratios
    (`Corner`, `period`, `first`, `next`) via `CornerSlope.GeodesicCornerData`, local lapse
-   boundedness (`lapseBounded`), and the nondegenerate horizon package (`0 < S.κ`).
-4. `DegenerateHorizonData S c1 c2` (Seam C4):
-   When `S.κ = 0` (`e.h = 0`), Gaussian-null collar construction, harmonicity, and pole-even
-   regularity feeding `CollarInversion.end_to_end_B2_polarBounds_and_puncture` plus near-puncture
-   lapse control (`lapseSq ≤ 1/2`), discharging `HorizonPackage.degenerate`.
+   boundedness (`lapseBounded`), unconditional away-from-horizon current bounds
+   (`away_currentBound`, shared into Seam C4), and the nondegenerate horizon package (`0 < S.κ`).
+4. `DegenerateHorizonData S c1 c2 c3` (Seam C4):
+   When `S.κ = 0` (`e.h = 0`), consumes `c1.degCollar`, `c2.horizon_pole_sides`, and
+   `c3.away_currentBound` to prove `CollarHarmonicData` and `CollarPoleRegularity` feeding
+   `CollarInversion.end_to_end_B2_polarBounds_and_puncture`, together with near-puncture lapse
+   control (`lapseSq ≤ 1/2`), discharging `HorizonPackage.degenerate`.
 -/
 
 @[expose] public section
@@ -75,6 +82,14 @@ def circularChartMap (S : SmoothVacuumBlackHoleExterior) (σ : Plane → S.M)
     (v : Slot → ℝ) : S.M :=
   S.stationFlow (v (.inr 0))
     (S.axialFlow (v (.inr 1)) (v (.inr 2)) (σ (v (.inl 0), v (.inl 1))))
+
+/-- Five-dimensional Gaussian-null coordinate map built from a 2D transverse collar section
+`collarSec : ℝ → ℝ → S.M` and the commuting corotating horizon flow `K_H = T + Ω₁ Φ₁ + Ω₂ Φ₂`
+and `U(1)²` axial flows, with coordinates `x = ![v, l, s, φ₁, φ₂]`. -/
+def gaussianNullMap (S : SmoothVacuumBlackHoleExterior) (collarSec : ℝ → ℝ → S.M)
+    (x : Coord5) : S.M :=
+  S.stationFlow (x 0)
+    (S.axialFlow (S.Ω₁ * x 0 + x 3) (S.Ω₂ * x 0 + x 4) (collarSec (x 1) (x 2)))
 
 /-- Canonical linear equivalence identifying `Slot → ℝ` with `Coord5 = Fin 5 → ℝ`. -/
 def slotToCoord5 : (Slot → ℝ) ≃L[ℝ] Coord5 :=
@@ -128,7 +143,7 @@ theorem bridgesTorusGluedEquiv_act (v_L v_R : ℤ × ℤ) (θ₁ θ₂ : ℝ)
 
 /-! ## Supporting Geometric Chart Structures for Seam C1 -/
 
-/-- A smooth local 5D circular block-diagonal chart over an orbit-space chart on `B_reg`:
+/-- A smooth local 5D circular block-diagonal chart over a connected orbit-space chart on `B_reg`:
 `circularChartMap S sec` is a local diffeomorphism pulling back `S.g` to
 `WeylMap.blockMetric q (S.killingGram ∘ sec)`. -/
 structure LocalCircularChart (S : SmoothVacuumBlackHoleExterior)
@@ -136,6 +151,7 @@ structure LocalCircularChart (S : SmoothVacuumBlackHoleExterior)
     [IsManifold 𝓘(ℝ, Plane) ∞ B_reg] (proj : S.M → B_reg) where
   chart : OpenPartialHomeomorph B_reg Plane
   chart_mem : chart ∈ IsManifold.maximalAtlas 𝓘(ℝ, Plane) ∞ B_reg
+  chart_connected : IsConnected chart.target
   sec : Plane → S.M
   sec_smooth : ContMDiffOn 𝓘(ℝ, Plane) 𝓘(ℝ, Coord5) ∞ sec chart.target
   sec_mem : ∀ z ∈ chart.target, sec z ∈ regularExterior S
@@ -215,9 +231,11 @@ structure OpenAxisBochnerChart (S : SmoothVacuumBlackHoleExterior) (p₀ : S.M) 
       S.stationFlow (x 0) (S.axialFlow ((u.1 : ℝ) * x 1) ((u.2 : ℝ) * x 1) (map (x 2, x 3, x 4)))
     Function.Bijective (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) F5 ![0, 0, w.1, w.2.1, w.2.2])
 
-/-- Smooth `U(1)²`-equivariant 4D Bochner normal chart around an axis-axis corner
+/-- Smooth circularized `U(1)²`-equivariant 4D Bochner normal chart around an axis-axis corner
 `p₀ ∈ axisCorners S` (`Φ₁ = Φ₂ = 0`), with adjacent unimodular primitive rod directions
-`(vL, vR)` acting as standard `2π`-periodic rotations of the `(0, 1)` and `(2, 3)` planes. -/
+`(vL, vR)` acting as standard `2π`-periodic rotations of the `(0, 1)` and `(2, 3)` planes and
+all six mixed `(sym, base)` components vanishing along the `(p, q₀)` quadrant slice
+`w = ![p, 0, q₀, 0]` (mirroring `CircularEndChart.endMap_circular`). -/
 structure AxisCornerBochnerChart (S : SmoothVacuumBlackHoleExterior)
     (p₀ : S.M) (vL vR : ℤ × ℤ) where
   vL_prim : PrimitiveLatticeVec vL
@@ -246,11 +264,20 @@ structure AxisCornerBochnerChart (S : SmoothVacuumBlackHoleExterior)
   map_diffeo : ∀ w : Coord4, ‖w‖ < δ →
     let F5 : Coord5 → S.M := fun x => S.stationFlow (x 0) (map ![x 1, x 2, x 3, x 4])
     Function.Bijective (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) F5 ![0, w 0, w 1, w 2, w 3])
+  map_circular : ∀ p q₀ : ℝ, 0 ≤ p → 0 ≤ q₀ → ‖(![p, 0, q₀, 0] : Coord4)‖ < δ →
+    ∀ i ∈ ({0, 2, 4} : Finset (Fin 5)), ∀ j ∈ ({1, 3} : Finset (Fin 5)),
+      let F5 : Coord5 → S.M := fun x => S.stationFlow (x 0) (map ![x 1, x 2, x 3, x 4])
+      let x : Coord5 := ![0, p, 0, q₀, 0]
+      S.g.form (F5 x)
+        (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) F5 x (Pi.single i 1))
+        (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) F5 x (Pi.single j 1)) = 0
 
 /-- Smooth `U(1)²`-invariant proper meridian arclength `s : S.H → [0, L_H]` and smooth pole-even
 geodesic meridian section `γ_H : (-ε, L_H + ε) → S.H` on the compact 3D horizon cross-section
 `S.H`, providing canonical `s²`-even (at `0`) and `(L_H - s)²`-even (at `L_H`) regularity via
-`π`-rotation reflection in `S¹_{vL}` and `S¹_{vR}`. -/
+`π`-rotation reflection in `S¹_{vL}` and `S¹_{vR}`. Uses one-way pole-vanishing implications
+together with `s_open_regular`, remaining consistent for `S¹ × S²` (`vL = vR`), `S³`, and
+`L(p, q)`. -/
 structure HorizonMeridianData (S : SmoothVacuumBlackHoleExterior) (vL vR : ℤ × ℤ) where
   L_H : ℝ
   L_H_pos : 0 < L_H
@@ -263,9 +290,9 @@ structure HorizonMeridianData (S : SmoothVacuumBlackHoleExterior) (vL vR : ℤ �
   s_axial : ∀ (θ₁ θ₂ : ℝ) (q q' : S.H),
     S.axialFlow θ₁ θ₂ (S.horizonEmb q) = S.horizonEmb q' → s q' = s q
   s_pole_left : ∀ q : S.H,
-    s q = 0 ↔ (vL.1 : ℝ) • S.Φ₁ (S.horizonEmb q) + (vL.2 : ℝ) • S.Φ₂ (S.horizonEmb q) = 0
+    s q = 0 → (vL.1 : ℝ) • S.Φ₁ (S.horizonEmb q) + (vL.2 : ℝ) • S.Φ₂ (S.horizonEmb q) = 0
   s_pole_right : ∀ q : S.H,
-    s q = L_H ↔ (vR.1 : ℝ) • S.Φ₁ (S.horizonEmb q) + (vR.2 : ℝ) • S.Φ₂ (S.horizonEmb q) = 0
+    s q = L_H → (vR.1 : ℝ) • S.Φ₁ (S.horizonEmb q) + (vR.2 : ℝ) • S.Φ₂ (S.horizonEmb q) = 0
   s_open_regular : ∀ q : S.H, s q ∈ Set.Ioo 0 L_H →
     ∀ c : Fin 2 → ℝ, c 0 • S.Φ₁ (S.horizonEmb q) + c 1 • S.Φ₂ (S.horizonEmb q) = 0 → c = 0
   /-- Smooth extended meridian curve across both poles `s = 0` and `s = L_H`. -/
@@ -295,14 +322,114 @@ structure HorizonMeridianData (S : SmoothVacuumBlackHoleExterior) (vL vR : ℤ �
     S.axialFlow ((vR.1 : ℝ) * Real.pi) ((vR.2 : ℝ) * Real.pi) (S.horizonEmb (γ (L_H + t))) =
       S.horizonEmb (γ (L_H - t))
 
+/-- Smooth circular 5D Gaussian-null collar around a degenerate (`S.κ = 0`) horizon cross-section
+`S.H`, extending `hm : HorizonMeridianData S vL vR` transversely into `S.exterior` along
+past-directed null geodesics. Exposes `gn : SmoothGaussianNullCollar` (`gn.L = hm.L_H`) with
+`C^∞` smoothness and pole `π`-rotation parity across both poles `s = 0, hm.L_H`, together with
+the 5D equivariant coordinate map `gaussianNullMap S collarSec` pulling back `S.g` to
+`gn.metricGN` and `S.killingGram` to `corotatingGram`, exterior neighborhood coverage around
+every horizon point, and pole-axis compatibility with `S.sliceCollar`. Consumed by Seam C2
+(`S.κ = 0 → e.h = 0` and `horizon_limit`) and Seam C4 (`CollarHarmonicData`,
+`CollarPoleRegularity`, and `PolarBounds`). -/
+structure DegenerateCollarData (S : SmoothVacuumBlackHoleExterior) (vL vR : ℤ × ℤ)
+    (hm : HorizonMeridianData S vL vR) where
+  gn : SmoothGaussianNullCollar
+  gn_L : gn.L = hm.L_H
+  ε_l : ℝ
+  ε_l_pos : 0 < ε_l
+  /-- Smooth `C^∞` extension of the six Gaussian-null metric coefficients on an open rectangle
+  `(-ε_l, gn.l₀ + ε_l) × (-hm.ε, hm.L_H + hm.ε)` enclosing `[0, gn.l₀] × [0, hm.L_H]`. -/
+  F_smooth : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => gn.F p.1 p.2)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  hs_smooth : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => gn.hs p.1 p.2)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  a_smooth : ∀ i : Fin 2, ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => gn.a p.1 p.2 i)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  β_smooth : ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => gn.β p.1 p.2)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  C_smooth : ∀ i : Fin 2, ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => gn.C p.1 p.2 i)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  f_smooth : ∀ i j : Fin 2, ContDiffOn ℝ ∞ (fun p : ℝ × ℝ => gn.f p.1 p.2 i j)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  /-- Exact pole even/odd parity induced by `π`-rotation reflections in `S¹_{vL}` and `S¹_{vR}`. -/
+  gn_parity_left : ∀ l ∈ Set.Ioo (-ε_l) (gn.l₀ + ε_l), ∀ t, |t| < hm.ε →
+    gn.F l (-t) = gn.F l t ∧
+    gn.hs l (-t) = -gn.hs l t ∧
+    gn.a l (-t) = gn.a l t ∧
+    gn.β l (-t) = gn.β l t ∧
+    gn.C l (-t) = -gn.C l t ∧
+    gn.f l (-t) = gn.f l t
+  gn_parity_right : ∀ l ∈ Set.Ioo (-ε_l) (gn.l₀ + ε_l), ∀ t, |t| < hm.ε →
+    gn.F l (hm.L_H + t) = gn.F l (hm.L_H - t) ∧
+    gn.hs l (hm.L_H + t) = -gn.hs l (hm.L_H - t) ∧
+    gn.a l (hm.L_H + t) = gn.a l (hm.L_H - t) ∧
+    gn.β l (hm.L_H + t) = gn.β l (hm.L_H - t) ∧
+    gn.C l (hm.L_H + t) = -gn.C l (hm.L_H - t) ∧
+    gn.f l (hm.L_H + t) = gn.f l (hm.L_H - t)
+  f_kernel_left : ∀ l ∈ Set.Icc 0 gn.l₀, gn.f l 0 *ᵥ ![(vL.1 : ℝ), (vL.2 : ℝ)] = 0
+  f_kernel_right : ∀ l ∈ Set.Icc 0 gn.l₀, gn.f l hm.L_H *ᵥ ![(vR.1 : ℝ), (vR.2 : ℝ)] = 0
+  /-- Smooth 2D Gaussian-null collar section `(l, s) ↦ collarSec l s` extending `hm.γ`
+  transversely into `S.exterior` for `l > 0`. -/
+  collarSec : ℝ → ℝ → S.M
+  collarSec_smooth : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, Coord5) ∞
+    (fun p : ℝ × ℝ => collarSec p.1 p.2)
+    (Set.Ioo (-ε_l) (gn.l₀ + ε_l) ×ˢ Set.Ioo (-hm.ε) (hm.L_H + hm.ε))
+  collarSec_horizon : ∀ s ∈ Set.Ioo (-hm.ε) (hm.L_H + hm.ε),
+    collarSec 0 s = S.horizonEmb (hm.γ s)
+  collarSec_mem_exterior : ∀ l ∈ Set.Ioc 0 gn.l₀, ∀ s ∈ Set.Icc 0 hm.L_H,
+    collarSec l s ∈ S.exterior
+  collarSec_regular_iff : ∀ l ∈ Set.Ioc 0 gn.l₀, ∀ s ∈ Set.Icc 0 hm.L_H,
+    collarSec l s ∈ regularExterior S ↔ s ∈ Set.Ioo 0 hm.L_H
+  collarSec_reflect_left : ∀ l ∈ Set.Ioo (-ε_l) (gn.l₀ + ε_l), ∀ t, |t| < hm.ε →
+    S.axialFlow ((vL.1 : ℝ) * Real.pi) ((vL.2 : ℝ) * Real.pi) (collarSec l t) =
+      collarSec l (-t)
+  collarSec_reflect_right : ∀ l ∈ Set.Ioo (-ε_l) (gn.l₀ + ε_l), ∀ t, |t| < hm.ε →
+    S.axialFlow ((vR.1 : ℝ) * Real.pi) ((vR.2 : ℝ) * Real.pi) (collarSec l (hm.L_H + t)) =
+      collarSec l (hm.L_H - t)
+  collar_metric : ∀ l ∈ Set.Ioo (-ε_l) (gn.l₀ + ε_l), ∀ s ∈ Set.Ioo (-hm.ε) (hm.L_H + hm.ε),
+    ∀ (v φ₁ φ₂ : ℝ) (i j : Slot5),
+      let x : Coord5 := ![v, l, s, φ₁, φ₂]
+      S.g.form (gaussianNullMap S collarSec x)
+        (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) (gaussianNullMap S collarSec) x (Pi.single i 1))
+        (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) (gaussianNullMap S collarSec) x (Pi.single j 1)) =
+      gn.metricGN (l, s) i j
+  collar_diffeo : ∀ l ∈ Set.Ioo (-ε_l) (gn.l₀ + ε_l), ∀ s ∈ Set.Ioo 0 hm.L_H,
+    ∀ (v φ₁ φ₂ : ℝ),
+      Function.Bijective
+        (mfderiv 𝓘(ℝ, Coord5) 𝓘(ℝ, Coord5) (gaussianNullMap S collarSec) ![v, l, s, φ₁, φ₂])
+  collar_gram : ∀ l ∈ Set.Icc 0 gn.l₀, ∀ s ∈ Set.Icc 0 hm.L_H,
+    let BΩ : Mat := !![1, 0, 0; S.Ω₁, 1, 0; S.Ω₂, 0, 1]
+    BΩᵀ * S.killingGram (collarSec l s) * BΩ =
+      corotatingGram (fun i => l * gn.a l s i) (l ^ 2 * gn.D l s) (gn.f l s)
+  /-- Exterior neighborhood coverage around every horizon point `S.horizonEmb q` with radial
+  and meridian coordinate localization `(l, s) → (0⁺, hm.s q)`. -/
+  collar_nhds : ∀ q : S.H, ∀ δ_l : ℝ, 0 < δ_l → ∀ δ_s : ℝ, 0 < δ_s →
+    ∃ U : Set S.M, IsOpen U ∧ S.horizonEmb q ∈ U ∧
+      ∀ p ∈ U ∩ S.exterior,
+        ∃ l ∈ Set.Ioo 0 (min δ_l gn.l₀), ∃ s ∈ Set.Icc 0 hm.L_H,
+          |s - hm.s q| < δ_s ∧
+          ∃ t θ₁ θ₂ : ℝ, S.stationFlow t (S.axialFlow θ₁ θ₂ (collarSec l s)) = p
+  /-- Pole-axis orbit compatibility tying `S.sliceCollar` at `hm.γ 0` and `hm.γ hm.L_H` to the
+  Gaussian-null collar axes `{s = 0}` and `{s = hm.L_H}` as `ρ → 0⁺`. -/
+  sliceCollar_pole_left : ∀ δ_l : ℝ, 0 < δ_l →
+    ∃ ρ₀ : ℝ, 0 < ρ₀ ∧ ∀ ρ ∈ Set.Ioo 0 ρ₀,
+      ∃ l ∈ Set.Ioo 0 (min δ_l gn.l₀), ∃ t θ₁ θ₂ : ℝ,
+        S.stationFlow t (S.axialFlow θ₁ θ₂ (collarSec l 0)) =
+          S.sliceCollar.map (ρ, hm.γ 0)
+  sliceCollar_pole_right : ∀ δ_l : ℝ, 0 < δ_l →
+    ∃ ρ₀ : ℝ, 0 < ρ₀ ∧ ∀ ρ ∈ Set.Ioo 0 ρ₀,
+      ∃ l ∈ Set.Ioo 0 (min δ_l gn.l₀), ∃ t θ₁ θ₂ : ℝ,
+        S.stationFlow t (S.axialFlow θ₁ θ₂ (collarSec l hm.L_H)) =
+          S.sliceCollar.map (ρ, hm.γ hm.L_H)
+
 /-! ## Seam C1: Intrinsic Circularity, Smooth Orbit Space, Bochner Charts & Horizon Topology -/
 
 /-- **Seam C1 (`OrbitManifoldData S`)**:
 Intrinsic 5D vacuum circularity, smooth simply connected 2D orbit-space interior `B_reg`,
-asymptotically circularized end chart, Bochner slice charts at all open axis rods and axis-axis
-corners, finite rod chain combinatorics in `S`'s native `(Φ₁, Φ₂)` basis, smooth horizon
-meridian/pole data, and a `U(1)²`-equivariant homeomorphism
-`S.H ≃ₜ TorusGluedSpace vL_hor vR_hor`. -/
+asymptotically circularized end chart, circularized Bochner slice charts at all open axis rods
+and axis-axis corners, finite rod chain combinatorics in `S`'s native `(Φ₁, Φ₂)` basis, smooth
+horizon meridian/pole data, shared degenerate Gaussian-null collar data when `S.κ = 0`, and a
+`U(1)²`-equivariant homeomorphism `S.H ≃ₜ TorusGluedSpace vL_hor vR_hor`. -/
 structure OrbitManifoldData (S : SmoothVacuumBlackHoleExterior) where
   B_reg : Type
   [topB : TopologicalSpace B_reg]
@@ -333,6 +460,7 @@ structure OrbitManifoldData (S : SmoothVacuumBlackHoleExterior) where
       (torusGluedAct vL_hor vR_hor θ₁ θ₂ (horizonHomeoRaw q))) =
     S.axialFlow θ₁ θ₂ (S.horizonEmb q)
   horizonMeridian : HorizonMeridianData S vL_hor vR_hor
+  degCollar : S.κ = 0 → Nonempty (DegenerateCollarData S vL_hor vR_hor horizonMeridian)
   nLeft : ℕ
   nRight : ℕ
   rodLeft : Fin (nLeft + 1) → ℤ × ℤ
@@ -377,7 +505,8 @@ Constructs the global Weyl diffeomorphism `weylOnB : c1.B_reg ≃ₘ^∞ ℍ₊`
 extension `orbitMap : S.M → Plane` on `S.exterior`, the canonical Weyl field triple `w` and
 orientation-normalized rod pattern `e`, unimodular angular basis `basis ∈ {I₂, swap}` (with
 `timeScale = 1` matching `S.endChart_decay`), open-rod `RodFactorization` and `w.Chart e.endpoints`,
-5D vacuum pullback, equivariant horizon homeomorphism, and boundary correspondences for Seams C3/C4. -/
+5D vacuum pullback, equivariant horizon homeomorphism, nondegenerate horizon-pole Gram pullback,
+and signed boundary correspondences for Seams C3/C4. -/
 structure GlobalWeylMapData (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManifoldData S) where
   w : Weyl
   e : Pattern
@@ -400,6 +529,11 @@ structure GlobalWeylMapData (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManif
   gram_pullback : ∀ p ∈ S.exterior,
     w.g (orbitMap p) =
       (killingBasisMatrix 1 basis)ᵀ * S.killingGram p * killingBasisMatrix 1 basis
+  gram_pullback_horizon_poles : 0 < S.κ → ∀ q : S.H, ∀ x_H : ℝ,
+    (c1.horizonMeridian.s q = 0 ∨ c1.horizonMeridian.s q = c1.horizonMeridian.L_H) →
+    Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, x_H)) →
+    w.g (0, x_H) =
+      (killingBasisMatrix 1 basis)ᵀ * S.killingGram (S.horizonEmb q) * killingBasisMatrix 1 basis
   generator_eq :
     killingBasisMatrix 1 basis *ᵥ e.generator = ![1, S.Ω₁, S.Ω₂]
   /-- Global `C^∞` Weyl diffeomorphism on the regular orbit space `c1.B_reg ≃ₘ^∞ ℍ₊`. -/
@@ -412,15 +546,16 @@ structure GlobalWeylMapData (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManif
   A : Plane → ℝ
   A_smooth : ContDiffOn ℝ ∞ A {q : Plane | 0 < q.1}
   A_pos : ∀ q : Plane, 0 < q.1 → 0 < A q
-  /-- Local conformal pullback and Hodge-star relation on every circular chart of `c1.B_reg`. -/
-  hodge_on_chart : ∀ (c : LocalCircularChart S c1.B_reg c1.proj), ∀ z ∈ c.chart.target,
-    let y : Plane → ℝ := fun u => (weylOnB (c.chart.symm u)).1
-    let x : Plane → ℝ := fun u => (weylOnB (c.chart.symm u)).2
-    y z = WeylMap.doubledArea (fun u => S.killingGram (c.sec u)) z ∧
-    ((∀ a : Fin 2, WeylMap.partialP a x z = WeylMap.hodgeStar c.q y z a) ∨
-     (∀ a : Fin 2, WeylMap.partialP a x z = -WeylMap.hodgeStar c.q y z a)) ∧
-    (WeylMap.weylJacobian y x z)ᵀ * (A (y z, x z) • (1 : WeylMap.BaseMat)) *
-      WeylMap.weylJacobian y x z = c.q z
+  /-- Local conformal pullback and chart-consistent Hodge-star relation on every connected
+  circular chart of `c1.B_reg`. -/
+  hodge_on_chart : ∀ (c : LocalCircularChart S c1.B_reg c1.proj),
+    ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ∀ z ∈ c.chart.target,
+      let y : Plane → ℝ := fun u => (weylOnB (c.chart.symm u)).1
+      let x : Plane → ℝ := fun u => (weylOnB (c.chart.symm u)).2
+      y z = WeylMap.doubledArea (fun u => S.killingGram (c.sec u)) z ∧
+      (∀ a : Fin 2, WeylMap.partialP a x z = σ * WeylMap.hodgeStar c.q y z a) ∧
+      (WeylMap.weylJacobian y x z)ᵀ * (A (y z, x z) • (1 : WeylMap.BaseMat)) *
+        WeylMap.weylJacobian y x z = c.q z
   /-- Full `w.Chart e.endpoints` (interior and open boundary rods) and 5D vacuum pullback. -/
   chart : w.Chart e.endpoints
   pullback : ∃ (U : Set Plane) (q : Plane → WeylMap.BaseMat) (G : Plane → Mat)
@@ -492,6 +627,21 @@ structure GlobalWeylMapData (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManif
         Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, e.h))) ∧
       (∀ q : S.H, c1.horizonMeridian.s q = c1.horizonMeridian.L_H →
         Tendsto orbitMap (nhdsWithin (S.horizonEmb q) S.exterior) (nhds (0, 0))))
+  /-- Signed axis-germ correspondence along `S.sliceCollar` at the two horizon poles
+  `s = 0` (`hm.γ 0`) and `s = L_H` (`hm.γ L_H`), identifying which open Weyl axis ray
+  (`End.left.germ 0 = 𝓝[<] 0` vs `End.right.germ e.h = 𝓝[>] e.h`) each pole ray approaches as
+  `ρ → 0⁺`, uniquely fixing the signed axis orientation even when `e.h = 0`. -/
+  horizon_pole_sides :
+    (basis = 1 ∧
+      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ 0))).2)
+        (𝓝[>] 0) (End.left.germ 0) ∧
+      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ c1.horizonMeridian.L_H))).2)
+        (𝓝[>] 0) (End.right.germ e.h)) ∨
+    (basis = Bridges.angularSwapMat ∧
+      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ 0))).2)
+        (𝓝[>] 0) (End.right.germ e.h) ∧
+      Tendsto (fun ρ => (orbitMap (S.sliceCollar.map (ρ, c1.horizonMeridian.γ c1.horizonMeridian.L_H))).2)
+        (𝓝[>] 0) (End.left.germ 0))
 
 /-! ## Seam C3: Asymptotics at Infinity, Smooth Corners, Local Lapse & Nondegenerate Horizon -/
 
@@ -499,7 +649,8 @@ structure GlobalWeylMapData (S : SmoothVacuumBlackHoleExterior) (c1 : OrbitManif
 Discharges differentiated asymptotic flatness (`w.Asymptotic`, `lapseFar`) via
 `Asymptotics/AsymptoticClosure`, axis-axis corner regularity and smooth opening-angle period
 ratios (`fixed`, `outer`, `first`, `next`) via `CornerSlope.GeodesicCornerData`, local lapse
-boundedness (`lapseBounded`), and the nondegenerate horizon package (`0 < S.κ`). -/
+boundedness (`lapseBounded`), unconditional away-from-horizon current bounds
+(`away_currentBound`, shared into Seam C4), and the nondegenerate horizon package (`0 < S.κ`). -/
 structure InfinityAndCornersData (S : SmoothVacuumBlackHoleExterior)
     (c1 : OrbitManifoldData S) (c2 : GlobalWeylMapData S c1) : Prop where
   flat : c2.w.Asymptotic
@@ -515,6 +666,10 @@ structure InfinityAndCornersData (S : SmoothVacuumBlackHoleExterior)
     p.1 ≤ R → c2.w.lapseSq (Weyl.meridian c2.e.h p) ≤ B
   lapseFar : ∀ ε : ℝ, 0 < ε → ∃ R : ℝ, ∀ p : Plane, 0 < p.1 → p.2 ∈ Ioo (-1 : ℝ) 1 →
     R ≤ p.1 → c2.w.lapseSq (Weyl.meridian c2.e.h p) ≤ 1 + ε
+  away_currentBound : ∀ r_ext : ℝ, 0 < r_ext → ∀ C : ℝ, ∃ M : ℝ,
+    ∀ p : Plane, 0 ≤ p.1 → p.1 ≤ C → |p.2| ≤ C →
+      (∀ x_H ∈ Set.Icc 0 c2.e.h, r_ext < rad x_H p) →
+      ‖c2.w.U p‖ ≤ M ∧ ‖c2.w.V p‖ ≤ M
   nondeg_segment : 0 < S.κ → ∀ d : End,
     ContinuousAt (fun z => c2.w.g (0, z)) (d.height c2.e.h c2.e.h)
   nondeg_midCont : 0 < S.κ → ContinuousAt c2.w.g (0, c2.e.h / 2)
@@ -524,14 +679,15 @@ structure InfinityAndCornersData (S : SmoothVacuumBlackHoleExterior)
 
 /-! ## Seam C4: Degenerate Horizon (`κ = 0`) Gaussian-Null Collar & Polar Bounds -/
 
-/-- **Seam C4 (`DegenerateHorizonData S c1 c2`)**:
-In the degenerate surface-gravity regime (`S.κ = 0`, hence `c2.e.h = 0`), constructs the
-circular Gaussian-null collar and pole-even regularity data feeding
+/-- **Seam C4 (`DegenerateHorizonData S c1 c2 c3`)**:
+In the degenerate surface-gravity regime (`S.κ = 0`, hence `c2.e.h = 0` via `c2.degenerate_iff`),
+consumes `c1.degCollar`, `c2.horizon_pole_sides`, and `c3.away_currentBound` to build
+`CollarHarmonicData` and `CollarPoleRegularity` feeding
 `CollarInversion.end_to_end_B2_polarBounds_and_puncture`, together with near-puncture lapse
 control (`lapseSq ≤ 1/2`), discharging `HorizonPackage.degenerate`. -/
 structure DegenerateHorizonData (S : SmoothVacuumBlackHoleExterior)
-    (c1 : OrbitManifoldData S) (c2 : GlobalWeylMapData S c1) : Prop where
-  hzero : c2.e.h = 0
+    (c1 : OrbitManifoldData S) (c2 : GlobalWeylMapData S c1)
+    (c3 : InfinityAndCornersData S c1 c2) : Prop where
   puncture : ∀ d : End, ∃ G, Tendsto (fun z => c2.w.g (0, z)) (d.germ 0) (𝓝 G)
   polar : ∃ K, c2.w.PolarBounds c2.e.generator K
   horizonLapse : ∃ R : ℝ, 0 < R ∧ ∀ p : Plane, 0 < p.1 → p.2 ∈ Ioo (-1 : ℝ) 1 →

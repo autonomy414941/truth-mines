@@ -4,7 +4,7 @@ public import TruthMines.Results.VacuumBlackLensNonexistence.Reduction.Interface
 public import TruthMines.Results.VacuumBlackLensNonexistence.LensTopology
 
 /-!
-# Unconditional Assembly of the Four Wave C1 Seams
+# Assembly of the Four Wave C1 Seams
 
 Composes the four modular Wave C1 seam contracts (`OrbitManifoldData`, `GlobalWeylMapData`,
 `InfinityAndCornersData`, and `DegenerateHorizonData`) with `WeylMap.exterior_bridge` and
@@ -57,15 +57,16 @@ theorem asymptoticCornerData_of_seams {S : SmoothVacuumBlackHoleExterior}
   next := c3.next
 
 /-- Assemble `WeylMap.HorizonPackage c2.w c2.e` across both surface-gravity regimes
-(`S.κ > 0` via Seam C3, `S.κ = 0` via Seam C4). -/
+(`S.κ > 0` via Seam C3, `S.κ = 0` via Seam C4 consuming `c3`). -/
 theorem horizonPackage_of_seams {S : SmoothVacuumBlackHoleExterior}
     {c1 : OrbitManifoldData S} (c2 : GlobalWeylMapData S c1)
     (c3 : InfinityAndCornersData S c1 c2)
-    (hc4 : S.κ = 0 → Nonempty (DegenerateHorizonData S c1 c2)) :
+    (hc4 : S.κ = 0 → Nonempty (DegenerateHorizonData S c1 c2 c3)) :
     WeylMap.HorizonPackage c2.w c2.e := by
   rcases S.κ_nonneg.eq_or_lt with hκ0 | hκpos
   · obtain ⟨c4⟩ := hc4 hκ0.symm
-    exact WeylMap.HorizonPackage.degenerate c4.hzero c4.puncture c4.polar c4.horizonLapse
+    exact WeylMap.HorizonPackage.degenerate (c2.degenerate_iff.mpr hκ0.symm)
+      c4.puncture c4.polar c4.horizonLapse
   · have hhpos : 0 < c2.e.h :=
       lt_of_le_of_ne c2.length (fun h => hκpos.ne' (c2.degenerate_iff.mp h.symm))
     exact WeylMap.HorizonPackage.nondegenerate hhpos
@@ -76,7 +77,7 @@ theorem horizonPackage_of_seams {S : SmoothVacuumBlackHoleExterior}
 def weylReductionData_of_seams {S : SmoothVacuumBlackHoleExterior}
     {c1 : OrbitManifoldData S} (c2 : GlobalWeylMapData S c1)
     (c3 : InfinityAndCornersData S c1 c2)
-    (hc4 : S.κ = 0 → Nonempty (DegenerateHorizonData S c1 c2)) :
+    (hc4 : S.κ = 0 → Nonempty (DegenerateHorizonData S c1 c2 c3)) :
     WeylReductionData S c2.w c2.e where
   exterior := WeylMap.exterior_bridge
     (b1WeylChartData_of_seams c2 c3)
@@ -103,28 +104,28 @@ def weylReductionData_of_seams {S : SmoothVacuumBlackHoleExterior}
   horizonHomeo := c2.horizonHomeo
   horizon_equivariant := c2.horizon_equivariant
 
-/-- Unconditional manifold-to-Weyl reduction assembled from the four Wave C1 seams. -/
+/-- Conditional manifold-to-Weyl reduction assembled from the four Wave C1 seams. -/
 theorem weylReduction_of_seams
     (h1 : ∀ S : SmoothVacuumBlackHoleExterior, Nonempty (OrbitManifoldData S))
     (h2 : ∀ S (c1 : OrbitManifoldData S), Nonempty (GlobalWeylMapData S c1))
     (h3 : ∀ S c1 (c2 : GlobalWeylMapData S c1), Nonempty (InfinityAndCornersData S c1 c2))
-    (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1), S.κ = 0 →
-      Nonempty (DegenerateHorizonData S c1 c2)) :
+    (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1) (c3 : InfinityAndCornersData S c1 c2), S.κ = 0 →
+      Nonempty (DegenerateHorizonData S c1 c2 c3)) :
     ∀ S : SmoothVacuumBlackHoleExterior, ∃ w e, WeylReduction S w e := by
   intro S
   obtain ⟨c1⟩ := h1 S
   obtain ⟨c2⟩ := h2 S c1
   obtain ⟨c3⟩ := h3 S c1 c2
-  exact ⟨c2.w, c2.e, ⟨weylReductionData_of_seams c2 c3 (h4 S c1 c2)⟩⟩
+  exact ⟨c2.w, c2.e, ⟨weylReductionData_of_seams c2 c3 (h4 S c1 c2 c3)⟩⟩
 
-/-- Unconditional flagship black-lens non-existence theorem assembled from the four Wave C1
-seams via `weylReduction_of_seams` and `weylLensExclusion_proof`. -/
+/-- Flagship black-lens non-existence theorem assembled from the four Wave C1 seams via
+`weylReduction_of_seams` and `weylLensExclusion_proof`. -/
 theorem vacuumBlackLensNonexistence_of_seams
     (h1 : ∀ S : SmoothVacuumBlackHoleExterior, Nonempty (OrbitManifoldData S))
     (h2 : ∀ S (c1 : OrbitManifoldData S), Nonempty (GlobalWeylMapData S c1))
     (h3 : ∀ S c1 (c2 : GlobalWeylMapData S c1), Nonempty (InfinityAndCornersData S c1 c2))
-    (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1), S.κ = 0 →
-      Nonempty (DegenerateHorizonData S c1 c2)) :
+    (h4 : ∀ S c1 (c2 : GlobalWeylMapData S c1) (c3 : InfinityAndCornersData S c1 c2), S.κ = 0 →
+      Nonempty (DegenerateHorizonData S c1 c2 c3)) :
     Target.vacuumBlackLensNonexistence := by
   intro S
   obtain ⟨w, e, hred⟩ := weylReduction_of_seams h1 h2 h3 h4 S
