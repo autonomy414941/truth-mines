@@ -65,7 +65,9 @@ theorem semilinear_laplace_analyticAt
     intro x hx
     by_contra hno
     have hzero:χ x=0:=notMem_support.mp (fun h=>hno (subset_tsupport _ h))
-    exact hx (by rw [show ext x=χ x • (raw x-raw p) from rfl,hzero,zero_smul])
+    apply hx
+    rw [show ext x=χ x • (raw x-raw p) from rfl,hzero]
+    exact zero_smul ℝ (raw x-raw p)
   have hexts:ContDiff ℝ ∞ ext:=by
     rw [contDiff_iff_contDiffAt]
     intro x
@@ -76,7 +78,8 @@ theorem semilinear_laplace_analyticAt
         notMem_tsupport_iff_eventuallyEq.1 (fun hh=>hx (hsball (hχsub hh)).1)
       have he : ext=ᶠ[𝓝 x] fun _=>0 := by
         filter_upwards [hzero] with y hy
-        rw [show ext y=χ y • (raw y-raw p) from rfl,hy,zero_smul]
+        rw [show ext y=χ y • (raw y-raw p) from rfl,hy]
+        exact zero_smul ℝ (raw y-raw p)
       exact contDiffAt_const.congr_of_eventuallyEq he
   let g:=fun x=>raw p+ext x
   have hgs:ContDiff ℝ ∞ g:=contDiff_const.add hexts
@@ -93,7 +96,9 @@ theorem semilinear_laplace_analyticAt
       rw [show ext x=χ x • (raw x-raw p) by rfl,norm_smul,Real.norm_of_nonneg χ.nonneg]
       exact (mul_le_of_le_one_left (norm_nonneg _) χ.le_one).trans hy.le
     · have hzero:χ x=0:=notMem_support.mp (fun h=>hx (subset_tsupport _ h))
-      rw [show ext x=χ x • (raw x-raw p) from rfl,hzero,zero_smul,norm_zero]
+      rw [show ext x=χ x • (raw x-raw p) from rfl,hzero]
+      have hz : (0:ℝ) • (raw x-raw p)=0 := zero_smul ℝ _
+      rw [hz,norm_zero]
       exact hR.le
   obtain ⟨M,hM,hJ⟩:=compactJet_HBound hextc hexts 0
   have hExt : HBound ext M := by
