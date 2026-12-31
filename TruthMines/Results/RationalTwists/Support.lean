@@ -12,7 +12,7 @@ degree one power of the denominator is already in the binary form.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section

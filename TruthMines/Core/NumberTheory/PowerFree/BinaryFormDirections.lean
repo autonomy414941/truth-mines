@@ -1,23 +1,27 @@
 module
 
-public import TruthMines.Results.RationalTwists.Metric
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormMetrics
+public import TruthMines.Core.NumberTheory.PowerFree.MomentBounds
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.Topology.Algebra.Polynomial
+public import Mathlib.Tactic.FieldSimp
 
 /-!
-# Real directions of small values
+# Real small-value directions of binary forms
 
-Use a simple linear factor at each zero on the unit square boundary,
-including the root at infinity when the affine degree is odd.
-Compactness gives a single constant for a finite set of directions.
+The finite family of real transverse directions for a separable polynomial
+at its degree or one degree higher. The simple finite roots and the possible
+single root at infinity give the original compactness estimate.
 -/
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
-open scoped Classical Topology
-
 noncomputable section
 
-namespace RationalTwists
+namespace TruthMines.Core.NumberTheory.PowerFree.BinaryForms
+
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open scoped Classical Topology
 
 abbrev Direction := Option ℝ
 
@@ -132,4 +136,4 @@ theorem directions (hf : Simple F) (hn : F.natDegree ≤ n) (hu : n ≤ F.natDeg
   obtain ⟨r,K,hK,h⟩ := near_direction hf hn hu hn' hz
   exact ⟨_,mem_nhdsWithin_of_mem_nhds h,{r},K,hK,fun _ he => ⟨r,mem_singleton_self _,he⟩⟩
 
-end RationalTwists
+end TruthMines.Core.NumberTheory.PowerFree.BinaryForms

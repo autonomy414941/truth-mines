@@ -13,7 +13,7 @@ The count of signed twists is then twice the count of distinct labels.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 open scoped Classical Topology
 
 noncomputable section

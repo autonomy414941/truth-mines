@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.RationalTwists.Metric
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormMetrics
 public import TruthMines.Results.RationalTwists.Pullback
 
 /-!
@@ -12,7 +12,7 @@ the part of the affine chart where the ratio is very large.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.BinaryForms
 open scoped Classical Topology
 
 noncomputable section

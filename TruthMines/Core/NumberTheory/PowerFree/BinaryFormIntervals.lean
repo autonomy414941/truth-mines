@@ -1,20 +1,27 @@
 module
 
-public import TruthMines.Results.RationalTwists.Counting
-public import TruthMines.Results.RationalTwists.Residue
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormResidues
+public import TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Tactic.FieldSimp
 
 /-!
-# Counting an arithmetic progression in a half-open interval
+# Arithmetic progression intervals and binary residue bands
+
+Finite half-open real intervals restricted to an integral residue class,
+with cardinality error at most one and the primitive-coordinate box/band
+counting estimates used by the existing rational and power-twist proofs.
 -/
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
-open scoped Classical Topology
-
 noncomputable section
 
-namespace RationalTwists
+namespace TruthMines.Core.NumberTheory.PowerFree.BinaryForms
+
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree.FiniteCounting
+open scoped Classical Topology
 
 def segment (m : ℕ) (r : ℤ) (l u : ℝ) :=
   (Ico ⌈(l-r)/m⌉ ⌈(u-r)/m⌉).image (fun i => r + m*i)
@@ -77,4 +84,4 @@ lemma square_residue (hm : 0 < m) (r : Point) (hw : (m : ℝ) ≤ W) :
   rintro p ⟨⟨h₁,h₂⟩,hp⟩
   exact ⟨⟨h₁,(max_le_iff.mp hp).1⟩,h₂,(max_le_iff.mp hp).2⟩
 
-end RationalTwists
+end TruthMines.Core.NumberTheory.PowerFree.BinaryForms

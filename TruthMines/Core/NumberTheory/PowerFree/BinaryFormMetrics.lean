@@ -1,22 +1,30 @@
 module
 
-public import TruthMines.Results.RationalTwists.Binary
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryForms
+public import TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
+public import Mathlib.Analysis.Polynomial.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
-# Height comparison by compactness
+# Binary-form height and integer squares
 
-A nonconstant polynomial in the finite chart and the denominator
-power have no common zero on the unit square boundary.
+The sup-norm height of primitive integral coordinates, compact unit-sphere
+comparison for homogeneous values, and the finite integer square counts.
 -/
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
-open scoped Classical Topology
-
 noncomputable section
 
-namespace RationalTwists
+namespace TruthMines.Core.NumberTheory.PowerFree.BinaryForms
+
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
+open scoped Classical Topology
 
 def ht (p : Point) := max |(p.1 : ℝ)| |(p.2 : ℝ)|
 
@@ -39,7 +47,8 @@ lemma unit_pt {p : Point} (hp : 0 < ht p) :
 def poly (F : ℤ[X]) (n : ℕ) (u : ℝ × ℝ) := bin F n u.1 u.2
 
 lemma continuous_poly (F : ℤ[X]) (n : ℕ) : Continuous (poly F n) := by
-  unfold poly bin
+  unfold poly
+  simp only [bin_eq_sum]
   fun_prop
 
 lemma poly_scale (F : ℤ[X]) (n : ℕ) (t : ℝ) (u : ℝ × ℝ) :
@@ -96,4 +105,17 @@ theorem form_lower {F : ℤ[X]} (hn : 0 < F.natDegree) {D : ℤ} (hd : D ≠ 0) 
   rw [poly_real] at h
   exact h
 
-end RationalTwists
+def square (H : ℝ) := box H ×ˢ box H
+
+lemma mem_square {H : ℝ} {p : Point} : p ∈ square H ↔ ht p ≤ H := by
+  rw [square,mem_product,mem_box,mem_box,ht,max_le_iff]
+
+lemma box_bound {H : ℝ} (h : 1 ≤ H) : (#(box H) : ℝ) ≤ 3*H := by
+  linarith [card_box (by linarith : 0 ≤ H)]
+
+lemma square_bound {H : ℝ} (h : 1 ≤ H) : (#(square H) : ℝ) ≤ 9 * H^2 := by
+  rw [square,card_product,Nat.cast_mul]
+  have hb := box_bound h
+  exact (mul_le_mul hb hb (by positivity) (by linarith)).trans_eq (by ring)
+
+end TruthMines.Core.NumberTheory.PowerFree.BinaryForms

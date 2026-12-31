@@ -14,21 +14,12 @@ levels before solving the linear equation over the rationals.
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree TruthMines.Core.NumberTheory.PowerFree.IntegerBoxes
 open scoped Classical Topology
 
 noncomputable section
 
 namespace IntegralTwists
-
-lemma mem_box {m : ℤ} {M : ℝ} : m ∈ box M ↔ |(m : ℝ)| ≤ M := by
-  rw [box,mem_Icc,← abs_le,Int.le_floor,Int.cast_abs]
-
-lemma card_box {M : ℝ} (hm : 0 ≤ M) : (#(box M) : ℝ) ≤ 2*M+1 := by
-  have hp := Int.floor_nonneg.mpr hm
-  rw [box,Int.card_Icc,← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
-  push_cast
-  linarith [Int.floor_le M]
 
 variable {F : ℤ[X]} {k y v : ℕ} {S : Finset (ℤ × ℤ)} {P Q : ℤ} {M : ℝ}
 

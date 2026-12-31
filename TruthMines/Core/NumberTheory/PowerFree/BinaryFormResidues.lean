@@ -1,23 +1,25 @@
 module
 
-public import TruthMines.Results.RationalTwists.Metric
+public import TruthMines.Core.NumberTheory.PowerFree.BinaryFormMetrics
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Int.GCD
 
 /-!
-# Reduction and common divisors
+# Binary-form residue classes and primitive content
 
-Take one representative in a box of size twice the modulus, choosing
-a positive second coordinate even for the zero residue. Its common
-divisor is coprime to the modulus for every primitive input.
+Coordinatewise integral congruence and residue representatives, primitive
+content removal, divisibility of homogeneous values, and the original
+square-divisor residue reduction.
 -/
 
 @[expose] public section
 
-open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
-open scoped Classical Topology
-
 noncomputable section
 
-namespace RationalTwists
+namespace TruthMines.Core.NumberTheory.PowerFree.BinaryForms
+
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
+open scoped Classical Topology
 
 def congr (m : ℕ) (p q : Point) :=
   p.1 ≡ q.1 [ZMOD (m : ℤ)] ∧ p.2 ≡ q.2 [ZMOD (m : ℤ)]
@@ -100,4 +102,4 @@ lemma reduce_residue {F : ℤ[X]} {n y : ℕ} (hp : prim p) (hy : 0 < y)
   rw [form_multiple,Int.natAbs_mul,Int.natAbs_pow,Int.natAbs_natCast] at ht
   exact ((coprime_content hp hh).pow_right _).dvd_of_dvd_mul_left ht
 
-end RationalTwists
+end TruthMines.Core.NumberTheory.PowerFree.BinaryForms
