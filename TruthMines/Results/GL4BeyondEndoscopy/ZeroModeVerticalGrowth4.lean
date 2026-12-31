@@ -5,6 +5,7 @@ public import TruthMines.Results.GL4BeyondEndoscopy.AnalyticOrbitalMoments4
 public import TruthMines.Results.GL4BeyondEndoscopy.GaussianMultipoleShift4
 public import Mathlib.NumberTheory.LSeries.Dirichlet
 public import TruthMines.Core.Combinatorics.GaussianBinomial
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 
 /-! # Absolute vertical decay of the quartic arithmetic factors (including the reciprocal zeta factors) -/
 
@@ -15,9 +16,10 @@ open MeasureTheory Set Filter Complex
 open scoped Classical BigOperators Topology
 open ArithmeticFunction
 open scoped Moebius LSeries.notation
-open TruthMines.Results.BeyondEndoscopySymPower
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+open TruthMines.Core.NumberTheory.Analytic (norm_trapezoid_tail_le riemannZeta_eq_trapezoid_cutoff
+  trapezoidTerm)
 
 open TruthMines.Core.Combinatorics.GaussianBinomial
 

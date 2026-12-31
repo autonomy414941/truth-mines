@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Verification.SparseAffineForm
+
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Rat.Cast.Order
@@ -24,6 +26,8 @@ Both the continuous PDE side (`VariationalMoments.lean`) and the exact certifica
 set_option autoImplicit false
 
 open scoped BigOperators
+
+open TruthMines.Core.Verification
 
 namespace TruthMines.DirichletEigenvalueRatioBounds
 
@@ -99,109 +103,6 @@ def idxGxy (i j : ModeIdx) : Fin 29 :=
   have hbase : base ≤ 22 := pairBlockOffset_le i j
   ⟨base + 6, by omega⟩
 
-/-! ### Sparse 29-variable affine forms -/
-
-/-- Sparse affine form `const + ∑ (k, c) ∈ terms, c * v_k` over a coefficient type `F`. -/
-structure SparseForm (F : Type) where
-  const : F
-  terms : List (Fin 29 × F)
-  deriving Repr
-
-namespace SparseForm
-
-def zero {F : Type} [Zero F] : SparseForm F := ⟨0, []⟩
-
-def ofConst {F : Type} (c : F) : SparseForm F := ⟨c, []⟩
-
-def ofVar {F : Type} [Zero F] [One F] (k : Fin 29) : SparseForm F := ⟨0, [(k, 1)]⟩
-
-def add {F : Type} [Add F] (f g : SparseForm F) : SparseForm F :=
-  ⟨f.const + g.const, f.terms ++ g.terms⟩
-
-def smul {F : Type} [Mul F] (s : F) (f : SparseForm F) : SparseForm F :=
-  ⟨s * f.const, f.terms.map (fun p => (p.1, s * p.2))⟩
-
-def sub {F : Type} [Add F] [Neg F] [Mul F] [One F] (f g : SparseForm F) : SparseForm F :=
-  add f (smul (-1) g)
-
-def map {F G : Type} (φ : F → G) (f : SparseForm F) : SparseForm G :=
-  ⟨φ f.const, f.terms.map (fun p => (p.1, φ p.2))⟩
-
-/-- Evaluate a `SparseForm F` on a vector `v : Fin 29 → F`. -/
-def eval {F : Type} [Semiring F] (f : SparseForm F) (v : Fin 29 → F) : F :=
-  f.const + f.terms.foldr (fun p acc => p.2 * v p.1 + acc) 0
-
-@[simp]
-lemma eval_zero {F : Type} [Semiring F] (v : Fin 29 → F) :
-    (zero : SparseForm F).eval v = 0 := by
-  simp [zero, eval]
-
-@[simp]
-lemma eval_ofConst {F : Type} [Semiring F] (c : F) (v : Fin 29 → F) :
-    (ofConst c).eval v = c := by
-  simp [ofConst, eval]
-
-@[simp]
-lemma eval_ofVar {F : Type} [Semiring F] (k : Fin 29) (v : Fin 29 → F) :
-    (ofVar k : SparseForm F).eval v = v k := by
-  simp [ofVar, eval]
-
-private lemma foldr_append_terms {F : Type} [CommSemiring F]
-    (l1 l2 : List (Fin 29 × F)) (v : Fin 29 → F) :
-    (l1 ++ l2).foldr (fun p acc => p.2 * v p.1 + acc) 0 =
-      l1.foldr (fun p acc => p.2 * v p.1 + acc) 0 +
-        l2.foldr (fun p acc => p.2 * v p.1 + acc) 0 := by
-  induction l1 with
-  | nil => simp
-  | cons hd tl ih =>
-    simp only [List.cons_append, List.foldr_cons, ih]
-    ring
-
-@[simp]
-lemma eval_add {F : Type} [CommSemiring F] (f g : SparseForm F) (v : Fin 29 → F) :
-    (f.add g).eval v = f.eval v + g.eval v := by
-  unfold add eval
-  dsimp only
-  rw [foldr_append_terms]
-  ring
-
-private lemma foldr_map_smul {F : Type} [CommSemiring F]
-    (s : F) (l : List (Fin 29 × F)) (v : Fin 29 → F) :
-    (l.map (fun p => (p.1, s * p.2))).foldr (fun p acc => p.2 * v p.1 + acc) 0 =
-      s * l.foldr (fun p acc => p.2 * v p.1 + acc) 0 := by
-  induction l with
-  | nil => simp
-  | cons hd tl ih =>
-    simp only [List.map_cons, List.foldr_cons, ih]
-    ring
-
-@[simp]
-lemma eval_smul {F : Type} [CommSemiring F] (s : F) (f : SparseForm F) (v : Fin 29 → F) :
-    (f.smul s).eval v = s * f.eval v := by
-  unfold smul eval
-  dsimp only
-  rw [foldr_map_smul]
-  ring
-
-@[simp]
-lemma eval_sub {F : Type} [CommRing F] (f g : SparseForm F) (v : Fin 29 → F) :
-    (f.sub g).eval v = f.eval v - g.eval v := by
-  unfold sub
-  rw [eval_add, eval_smul]
-  ring
-
-lemma eval_map_ratCast (f : SparseForm ℚ) (v : Fin 29 → ℝ) :
-    (f.map (Rat.cast : ℚ → ℝ)).eval v =
-      (f.const : ℝ) + f.terms.foldr (fun p acc => (p.2 : ℝ) * v p.1 + acc) 0 := by
-  unfold map eval
-  dsimp only
-  congr 1
-  induction f.terms with
-  | nil => simp
-  | cons hd tl ih => simp [ih]
-
-end SparseForm
-
 /-! ### Cells and construction of $\mathcal{S}(x, t; C)$ -/
 
 /-- A rational parameter box $C = [p_{\mathrm{lo}}, p_{\mathrm{hi}}] \times [m_{\mathrm{lo}}, m_{\mathrm{hi}}]
@@ -229,11 +130,11 @@ def IsPSDMatrix (n : ℕ) (G : Fin n → Fin n → ℝ) : Prop :=
 
 /-- Bundle of affine forms defining $\mathcal{S}(x, t; C)$ over `F`. -/
 structure RelaxedSystemForms (F : Type) where
-  gram11 : Fin 11 → Fin 11 → SparseForm F
-  mixed3 : Fin 3 → Fin 3 → SparseForm F
-  grad2 : Fin 2 → Fin 2 → SparseForm F
-  equations : Fin 3 → SparseForm F
-  inequalities : List (SparseForm F)
+  gram11 : Fin 11 → Fin 11 → SparseAffineForm 29 F
+  mixed3 : Fin 3 → Fin 3 → SparseAffineForm 29 F
+  grad2 : Fin 2 → Fin 2 → SparseAffineForm 29 F
+  equations : Fin 3 → SparseAffineForm 29 F
+  inequalities : List (SparseAffineForm 29 F)
 
 def modeExp (beta : ℚ) (i : ModeIdx) : ℚ :=
   if i.val = 0 then 1 else beta
@@ -243,21 +144,21 @@ def traceFactor (beta : ℚ) (i j : ModeIdx) : ℚ :=
   let b := modeExp beta j
   a * b / (a + b - 1)
 
-def massForm {F : Type} [Field F] (i j : ModeIdx) : SparseForm F :=
-  if i = j then SparseForm.ofConst 1 else SparseForm.ofVar idxM
+def massForm {F : Type} [Field F] (i j : ModeIdx) : SparseAffineForm 29 F :=
+  if i = j then SparseAffineForm.ofConst 1 else SparseAffineForm.ofVar idxM
 
-def derivForm {F : Type} [Field F] (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) : SparseForm F :=
-  let xx : SparseForm F := SparseForm.ofVar (idxGxx i j)
+def derivForm {F : Type} [Field F] (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) : SparseAffineForm 29 F :=
+  let xx : SparseAffineForm 29 F := SparseAffineForm.ofVar (idxGxx i j)
   if a ≠ b then
-    SparseForm.ofVar (idxGxy i j)
+    SparseAffineForm.ofVar (idxGxy i j)
   else
     match a with
     | .xAxis => xx
-    | .yAxis => SparseForm.sub (SparseForm.smul ((traceFactor beta i j : ℚ) : F) (massForm i j)) xx
+    | .yAxis => SparseAffineForm.sub (SparseAffineForm.smul ((traceFactor beta i j : ℚ) : F) (massForm i j)) xx
 
-def chordForm {F : Type} [Field F] (lo hi : ℚ) (form : SparseForm F) : SparseForm F :=
-  SparseForm.sub (SparseForm.smul (((lo + hi : ℚ) : F)) form)
-    (SparseForm.ofConst (((lo * hi : ℚ) : F)))
+def chordForm {F : Type} [Field F] (lo hi : ℚ) (form : SparseAffineForm 29 F) : SparseAffineForm 29 F :=
+  SparseAffineForm.sub (SparseAffineForm.smul (((lo + hi : ℚ) : F)) form)
+    (SparseAffineForm.ofConst (((lo * hi : ℚ) : F)))
 
 /-- The eleven $L^2(\Omega)$ basis slots `[F_0, F_1, P_0^X, P_0^Y, P_1^X, P_1^Y, Q_0^X, Q_0^Y, Q_1^X, Q_1^Y, U]`. -/
 inductive GramSlot
@@ -281,42 +182,42 @@ def decodeGramSlot (r : Fin 11) : GramSlot :=
   | 9 => .Q ⟨1, by decide⟩ .yAxis
   | _ => .U
 
-def gramSlotForm {F : Type} [Field F] (beta : ℚ) (x : F) : GramSlot → GramSlot → SparseForm F
+def gramSlotForm {F : Type} [Field F] (beta : ℚ) (x : F) : GramSlot → GramSlot → SparseAffineForm 29 F
   | .F i, .F j => massForm i j
-  | .F i, .P j a | .P j a, .F i => SparseForm.ofVar (idxX1 i j a)
-  | .F _, .Q _ _ | .Q _ _, .F _ => SparseForm.zero
-  | .F i, .U | .U, .F i => if i.val = 0 then SparseForm.zero else SparseForm.ofVar idxC
-  | .P i a, .P j b => SparseForm.ofVar (idxX2 i j a b)
+  | .F i, .P j a | .P j a, .F i => SparseAffineForm.ofVar (idxX1 i j a)
+  | .F _, .Q _ _ | .Q _ _, .F _ => SparseAffineForm.zero
+  | .F i, .U | .U, .F i => if i.val = 0 then SparseAffineForm.zero else SparseAffineForm.ofVar idxC
+  | .P i a, .P j b => SparseAffineForm.ofVar (idxX2 i j a b)
   | .P i a, .Q j b | .Q j b, .P i a =>
       if a = b then
         let coeff : ℚ := -modeExp beta j / (modeExp beta i + modeExp beta j)
-        SparseForm.smul (coeff : F) (massForm i j)
+        SparseAffineForm.smul (coeff : F) (massForm i j)
       else
-        SparseForm.zero
-  | .P i a, .U | .U, .P i a => SparseForm.ofVar (idxR i a)
+        SparseAffineForm.zero
+  | .P i a, .U | .U, .P i a => SparseAffineForm.ofVar (idxR i a)
   | .Q i a, .Q j b => derivForm beta i j a b
   | .Q i a, .U | .U, .Q i a =>
       if i.val = 0 then
-        SparseForm.smul ((1 - x) / 2) (SparseForm.ofVar (idxR ⟨0, by decide⟩ a))
+        SparseAffineForm.smul ((1 - x) / 2) (SparseAffineForm.ofVar (idxR ⟨0, by decide⟩ a))
       else
-        SparseForm.smul (-1) (SparseForm.ofVar (idxH a))
-  | .U, .U => SparseForm.ofConst 1
+        SparseAffineForm.smul (-1) (SparseAffineForm.ofVar (idxH a))
+  | .U, .U => SparseAffineForm.ofConst 1
 
-def gram11Entry {F : Type} [Field F] (beta : ℚ) (x : F) (r s : Fin 11) : SparseForm F :=
+def gram11Entry {F : Type} [Field F] (beta : ℚ) (x : F) (r s : Fin 11) : SparseAffineForm 29 F :=
   gramSlotForm beta x (decodeGramSlot r) (decodeGramSlot s)
 
-def mixed3Entry {F : Type} [Field F] (r s : Fin 3) : SparseForm F :=
+def mixed3Entry {F : Type} [Field F] (r s : Fin 3) : SparseAffineForm 29 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
   match r.val, s.val with
-  | 0, 0 => SparseForm.ofVar idxM
-  | 0, 1 | 1, 0 => SparseForm.ofVar (idxX1 m0 m1 .xAxis)
-  | 0, _ | _, 0 => SparseForm.ofVar (idxX1 m0 m1 .yAxis)
-  | 1, 1 => SparseForm.ofVar (idxX2 m0 m1 .xAxis .xAxis)
-  | 1, _ | _, 1 => SparseForm.ofVar (idxX2 m0 m1 .xAxis .yAxis)
-  | _, _ => SparseForm.ofVar (idxX2 m0 m1 .yAxis .yAxis)
+  | 0, 0 => SparseAffineForm.ofVar idxM
+  | 0, 1 | 1, 0 => SparseAffineForm.ofVar (idxX1 m0 m1 .xAxis)
+  | 0, _ | _, 0 => SparseAffineForm.ofVar (idxX1 m0 m1 .yAxis)
+  | 1, 1 => SparseAffineForm.ofVar (idxX2 m0 m1 .xAxis .xAxis)
+  | 1, _ | _, 1 => SparseAffineForm.ofVar (idxX2 m0 m1 .xAxis .yAxis)
+  | _, _ => SparseAffineForm.ofVar (idxX2 m0 m1 .yAxis .yAxis)
 
-def grad2Entry {F : Type} [Field F] (beta : ℚ) (r s : Fin 2) : SparseForm F :=
+def grad2Entry {F : Type} [Field F] (beta : ℚ) (r s : Fin 2) : SparseAffineForm 29 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
   let axR := if r.val = 0 then FrameAxis.xAxis else FrameAxis.yAxis
@@ -324,20 +225,20 @@ def grad2Entry {F : Type} [Field F] (beta : ℚ) (r s : Fin 2) : SparseForm F :=
   derivForm beta m0 m1 axR axS
 
 def shiftedEnergyForm {F : Type} [Field F] (beta : ℚ) (w : ℚ × ℚ) (ax : FrameAxis) (shift : F) :
-    SparseForm F :=
+    SparseAffineForm 29 F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let term (i j : ModeIdx) (mult : ℚ) : SparseForm F :=
+  let term (i j : ModeIdx) (mult : ℚ) : SparseAffineForm 29 F :=
     let wi := if i.val = 0 then w.1 else w.2
     let wj := if j.val = 0 then w.1 else w.2
     let weight : ℚ := wi * wj * mult
     let fac : ℚ := traceFactor beta i j
     let cst : ℚ := 2 * fac / (modeExp beta i + modeExp beta j)
-    SparseForm.smul (weight : F)
-      (SparseForm.add
-        (SparseForm.smul ((fac : F) - shift) (SparseForm.ofVar (idxX2 i j ax ax)))
-        (SparseForm.smul (cst : F) (massForm i j)))
-  SparseForm.add (SparseForm.add (term m0 m0 1) (term m0 m1 2)) (term m1 m1 1)
+    SparseAffineForm.smul (weight : F)
+      (SparseAffineForm.add
+        (SparseAffineForm.smul ((fac : F) - shift) (SparseAffineForm.ofVar (idxX2 i j ax ax)))
+        (SparseAffineForm.smul (cst : F) (massForm i j)))
+  SparseAffineForm.add (SparseAffineForm.add (term m0 m0 1) (term m0 m1 2)) (term m1 m1 1)
 
 /-- Build all affine forms of $\mathcal{S}(x, t; C)$ in the exact order of `independent_verify.py`:
 inequalities are ordered `[Y, X, W, p_lo, p_hi, m_lo, m_hi, c_lo, c_hi]` for a bounded cell, and
@@ -347,47 +248,47 @@ def buildRelaxedSystem {F : Type} [Field F]
     RelaxedSystemForms F :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let pForm : SparseForm F :=
-    SparseForm.add
-      (SparseForm.smul (gamma.1 : F) (SparseForm.ofVar (idxR m0 .xAxis)))
-      (SparseForm.smul (gamma.2 : F) (SparseForm.ofVar (idxR m1 .xAxis)))
-  let mForm : SparseForm F := SparseForm.ofVar idxM
-  let cForm : SparseForm F := SparseForm.ofVar idxC
-  let eq0 : SparseForm F :=
-    SparseForm.add
-      (SparseForm.smul (alpha.1 : F) (SparseForm.ofVar (idxX1 m0 m0 .yAxis)))
-      (SparseForm.smul (alpha.2 : F) (SparseForm.ofVar (idxX1 m0 m1 .yAxis)))
-  let eq1 : SparseForm F :=
-    SparseForm.add
-      (SparseForm.smul (alpha.1 : F) (SparseForm.ofVar (idxR m0 .yAxis)))
-      (SparseForm.smul (alpha.2 : F) (SparseForm.ofVar (idxR m1 .yAxis)))
-  let eq2 : SparseForm F :=
-    SparseForm.add
-      (SparseForm.smul (gamma.1 : F) (SparseForm.ofVar (idxX1 m0 m0 .xAxis)))
-      (SparseForm.smul (gamma.2 : F) (SparseForm.ofVar (idxX1 m0 m1 .xAxis)))
-  let ineqY : SparseForm F := shiftedEnergyForm beta alpha .yAxis t
-  let ineqX : SparseForm F :=
+  let pForm : SparseAffineForm 29 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul (gamma.1 : F) (SparseAffineForm.ofVar (idxR m0 .xAxis)))
+      (SparseAffineForm.smul (gamma.2 : F) (SparseAffineForm.ofVar (idxR m1 .xAxis)))
+  let mForm : SparseAffineForm 29 F := SparseAffineForm.ofVar idxM
+  let cForm : SparseAffineForm 29 F := SparseAffineForm.ofVar idxC
+  let eq0 : SparseAffineForm 29 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul (alpha.1 : F) (SparseAffineForm.ofVar (idxX1 m0 m0 .yAxis)))
+      (SparseAffineForm.smul (alpha.2 : F) (SparseAffineForm.ofVar (idxX1 m0 m1 .yAxis)))
+  let eq1 : SparseAffineForm 29 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul (alpha.1 : F) (SparseAffineForm.ofVar (idxR m0 .yAxis)))
+      (SparseAffineForm.smul (alpha.2 : F) (SparseAffineForm.ofVar (idxR m1 .yAxis)))
+  let eq2 : SparseAffineForm 29 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.smul (gamma.1 : F) (SparseAffineForm.ofVar (idxX1 m0 m0 .xAxis)))
+      (SparseAffineForm.smul (gamma.2 : F) (SparseAffineForm.ofVar (idxX1 m0 m1 .xAxis)))
+  let ineqY : SparseAffineForm 29 F := shiftedEnergyForm beta alpha .yAxis t
+  let ineqX : SparseAffineForm 29 F :=
     match C.pHi with
     | none => shiftedEnergyForm beta gamma .xAxis x
     | some ph =>
-      SparseForm.add (shiftedEnergyForm beta gamma .xAxis t)
-        (SparseForm.smul (t - x) (chordForm C.pLo ph pForm))
-  let ineqW : SparseForm F :=
-    SparseForm.add
-      (SparseForm.add
-        (SparseForm.smul (t - 1) (chordForm C.mLo C.mHi mForm))
-        (SparseForm.smul (t - x) (chordForm C.cLo C.cHi cForm)))
-      (SparseForm.ofConst (((traceFactor beta m1 m1 : ℚ) : F) - t))
-  let ineqPlo : SparseForm F := SparseForm.sub pForm (SparseForm.ofConst (C.pLo : F))
-  let ineqMlo : SparseForm F := SparseForm.sub mForm (SparseForm.ofConst (C.mLo : F))
-  let ineqMhi : SparseForm F := SparseForm.sub (SparseForm.ofConst (C.mHi : F)) mForm
-  let ineqClo : SparseForm F := SparseForm.sub cForm (SparseForm.ofConst (C.cLo : F))
-  let ineqChi : SparseForm F := SparseForm.sub (SparseForm.ofConst (C.cHi : F)) cForm
-  let ineqList : List (SparseForm F) :=
+      SparseAffineForm.add (shiftedEnergyForm beta gamma .xAxis t)
+        (SparseAffineForm.smul (t - x) (chordForm C.pLo ph pForm))
+  let ineqW : SparseAffineForm 29 F :=
+    SparseAffineForm.add
+      (SparseAffineForm.add
+        (SparseAffineForm.smul (t - 1) (chordForm C.mLo C.mHi mForm))
+        (SparseAffineForm.smul (t - x) (chordForm C.cLo C.cHi cForm)))
+      (SparseAffineForm.ofConst (((traceFactor beta m1 m1 : ℚ) : F) - t))
+  let ineqPlo : SparseAffineForm 29 F := SparseAffineForm.sub pForm (SparseAffineForm.ofConst (C.pLo : F))
+  let ineqMlo : SparseAffineForm 29 F := SparseAffineForm.sub mForm (SparseAffineForm.ofConst (C.mLo : F))
+  let ineqMhi : SparseAffineForm 29 F := SparseAffineForm.sub (SparseAffineForm.ofConst (C.mHi : F)) mForm
+  let ineqClo : SparseAffineForm 29 F := SparseAffineForm.sub cForm (SparseAffineForm.ofConst (C.cLo : F))
+  let ineqChi : SparseAffineForm 29 F := SparseAffineForm.sub (SparseAffineForm.ofConst (C.cHi : F)) cForm
+  let ineqList : List (SparseAffineForm 29 F) :=
     match C.pHi with
     | none => [ineqY, ineqX, ineqW, ineqPlo, ineqMlo, ineqMhi, ineqClo, ineqChi]
     | some ph =>
-      let ineqPhi := SparseForm.sub (SparseForm.ofConst (ph : F)) pForm
+      let ineqPhi := SparseAffineForm.sub (SparseAffineForm.ofConst (ph : F)) pForm
       [ineqY, ineqX, ineqW, ineqPlo, ineqPhi, ineqMlo, ineqMhi, ineqClo, ineqChi]
   { gram11 := gram11Entry beta x
     mixed3 := mixed3Entry

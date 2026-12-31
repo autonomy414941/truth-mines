@@ -25,11 +25,17 @@ set_option autoImplicit false
 open scoped BigOperators
 open TruthMines.DirichletEigenvalueRatioBounds
 
+open TruthMines.Core.Verification
+
+open TruthMines.Core.Verification.MomentCertificateKernel
+
+open TruthMines.Core.Verification.SparseAffineFormScaling
+
 namespace TruthMines.ThreeDimDirichletEigenvalueRatios
 
 /-! ### Kernel-reducible `ℚ` builder `buildTransverseSystem3DQ` -/
 
-def derivForm3DQ (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) : SparseForm ℚ :=
+def derivForm3DQ (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) : SparseAffineForm 29 ℚ :=
   let xx := formVarQ (idxGxx i j)
   if a ≠ b then
     formVarQ (idxGxy i j)
@@ -53,7 +59,7 @@ lemma derivForm3DQ_eq (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) :
   · rfl
   · cases a <;> simp
 
-def gramSlotForm3DQ (beta : ℚ) (x : ℚ) : GramSlot → GramSlot → SparseForm ℚ
+def gramSlotForm3DQ (beta : ℚ) (x : ℚ) : GramSlot → GramSlot → SparseAffineForm 29 ℚ
   | .F i, .F j => massFormQ i j
   | .F i, .P j a | .P j a, .F i => formVarQ (idxX1 i j a)
   | .F _, .Q _ _ | .Q _ _, .F _ => formZeroQ
@@ -109,44 +115,44 @@ theorem buildTransverseSystem3DQ_eq
 
 @[simp]
 private lemma map_ratCast_zero3 (v : Fin 29 → ℝ) :
-    ((SparseForm.zero : SparseForm ℚ).map (Rat.cast : ℚ → ℝ)).eval v = 0 := by
-  simp [SparseForm.zero, SparseForm.map, SparseForm.eval]
+    ((SparseAffineForm.zero : SparseAffineForm 29 ℚ).map (Rat.cast : ℚ → ℝ)).eval v = 0 := by
+  simp [SparseAffineForm.zero, SparseAffineForm.map, SparseAffineForm.eval]
 
 @[simp]
 private lemma map_ratCast_ofConst3 (c : ℚ) (v : Fin 29 → ℝ) :
-    ((SparseForm.ofConst c).map (Rat.cast : ℚ → ℝ)).eval v = (c : ℝ) := by
-  simp [SparseForm.ofConst, SparseForm.map, SparseForm.eval]
+    ((SparseAffineForm.ofConst c).map (Rat.cast : ℚ → ℝ)).eval v = (c : ℝ) := by
+  simp [SparseAffineForm.ofConst, SparseAffineForm.map, SparseAffineForm.eval]
 
 @[simp]
 private lemma map_ratCast_ofVar3 (k : Fin 29) (v : Fin 29 → ℝ) :
-    ((SparseForm.ofVar k : SparseForm ℚ).map (Rat.cast : ℚ → ℝ)).eval v = v k := by
-  simp [SparseForm.ofVar, SparseForm.map, SparseForm.eval]
+    ((SparseAffineForm.ofVar k : SparseAffineForm 29 ℚ).map (Rat.cast : ℚ → ℝ)).eval v = v k := by
+  simp [SparseAffineForm.ofVar, SparseAffineForm.map, SparseAffineForm.eval]
 
 @[simp]
-private lemma map_ratCast_add3 (a b : SparseForm ℚ) (v : Fin 29 → ℝ) :
+private lemma map_ratCast_add3 (a b : SparseAffineForm 29 ℚ) (v : Fin 29 → ℝ) :
     ((a.add b).map (Rat.cast : ℚ → ℝ)).eval v =
       (a.map (Rat.cast : ℚ → ℝ)).eval v + (b.map (Rat.cast : ℚ → ℝ)).eval v := by
-  rw [SparseForm.eval_map_ratCast, SparseForm.eval_map_ratCast, SparseForm.eval_map_ratCast]
-  unfold SparseForm.add; dsimp only
+  rw [SparseAffineForm.eval_map_ratCast, SparseAffineForm.eval_map_ratCast, SparseAffineForm.eval_map_ratCast]
+  unfold SparseAffineForm.add; dsimp only
   induction a.terms with
   | nil => simp; ring
   | cons hd tl ih => simp at ih ⊢; linarith
 
 @[simp]
-private lemma map_ratCast_smul3 (s : ℚ) (a : SparseForm ℚ) (v : Fin 29 → ℝ) :
+private lemma map_ratCast_smul3 (s : ℚ) (a : SparseAffineForm 29 ℚ) (v : Fin 29 → ℝ) :
     ((a.smul s).map (Rat.cast : ℚ → ℝ)).eval v =
       (s : ℝ) * (a.map (Rat.cast : ℚ → ℝ)).eval v := by
-  rw [SparseForm.eval_map_ratCast, SparseForm.eval_map_ratCast]
-  unfold SparseForm.smul; dsimp only
+  rw [SparseAffineForm.eval_map_ratCast, SparseAffineForm.eval_map_ratCast]
+  unfold SparseAffineForm.smul; dsimp only
   induction a.terms with
   | nil => simp
   | cons hd tl ih => simp [List.map_cons] at ih ⊢; linarith
 
 @[simp]
-private lemma map_ratCast_sub3 (a b : SparseForm ℚ) (v : Fin 29 → ℝ) :
+private lemma map_ratCast_sub3 (a b : SparseAffineForm 29 ℚ) (v : Fin 29 → ℝ) :
     ((a.sub b).map (Rat.cast : ℚ → ℝ)).eval v =
       (a.map (Rat.cast : ℚ → ℝ)).eval v - (b.map (Rat.cast : ℚ → ℝ)).eval v := by
-  unfold SparseForm.sub
+  unfold SparseAffineForm.sub
   rw [map_ratCast_add3, map_ratCast_smul3]; simp; ring
 
 private lemma massForm_ratCast_eval3 (i j : ModeIdx) (v : Fin 29 → ℝ) :
@@ -187,7 +193,7 @@ private lemma gram11Entry3D_ratCast_eval (beta : ℚ) (x : ℚ) (r c : Fin 11) (
 private lemma mixed3Entry_ratCast_eval3 (r c : Fin 3) (v : Fin 29 → ℝ) :
     ((mixed3Entry (F := ℚ) r c).map (Rat.cast : ℚ → ℝ)).eval v =
       (mixed3Entry (F := ℝ) r c).eval v := by
-  fin_cases r <;> fin_cases c <;> simp only [mixed3Entry, map_ratCast_ofVar3, SparseForm.eval_ofVar]
+  fin_cases r <;> fin_cases c <;> simp only [mixed3Entry, map_ratCast_ofVar3, SparseAffineForm.eval_ofVar]
 
 private lemma grad2Entry3D_ratCast_eval (beta : ℚ) (r c : Fin 2) (v : Fin 29 → ℝ) :
     ((grad2Entry3D (F := ℚ) beta r c).map (Rat.cast : ℚ → ℝ)).eval v =
@@ -222,9 +228,9 @@ private lemma buildTransverseSystem3D_ineq_ratCast_eval
     (v : Fin 29 → ℝ)
     (hidx : idx < (buildTransverseSystem3D (F := ℚ) beta alpha gamma x t C).inequalities.length) :
     ((((buildTransverseSystem3D (F := ℚ) beta alpha gamma x t C).inequalities.getD idx
-        SparseForm.zero).map (Rat.cast : ℚ → ℝ)).eval v) =
+        SparseAffineForm.zero).map (Rat.cast : ℚ → ℝ)).eval v) =
       (((buildTransverseSystem3D (F := ℝ) beta alpha gamma (x : ℝ) (t : ℝ) C).inequalities.getD idx
-        SparseForm.zero).eval v) := by
+        SparseAffineForm.zero).eval v) := by
   rcases C with ⟨pLo, _ | ph, mLo, mHi, cLo, cHi⟩
   · dsimp only [buildTransverseSystem3D, buildRelaxedSystem] at hidx ⊢
     simp only [List.length_cons, List.length_nil] at hidx
@@ -259,7 +265,7 @@ private lemma shiftedEnergyForm_convex_eval3
       (1 - s) * (shiftedEnergyForm (F := ℝ) beta w ax τ0).eval v +
         s * (shiftedEnergyForm (F := ℝ) beta w ax τ1).eval v := by
   unfold shiftedEnergyForm; dsimp only
-  simp only [SparseForm.eval_add, SparseForm.eval_smul, SparseForm.eval_ofVar]
+  simp only [SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar]
   ring
 
 private lemma gram11Entry3D_convex_eval
@@ -280,31 +286,31 @@ private lemma gram11Entry3D_convex_eval
   | F i =>
     cases s2 with
     | F j => exact hmass i j
-    | P j b => simp only [gramSlotForm3D, SparseForm.eval_ofVar]; ring
-    | Q j b => simp only [gramSlotForm3D, SparseForm.eval_zero]; ring
+    | P j b => simp only [gramSlotForm3D, SparseAffineForm.eval_ofVar]; ring
+    | Q j b => simp only [gramSlotForm3D, SparseAffineForm.eval_zero]; ring
     | U =>
       simp only [gramSlotForm3D]; split_ifs <;>
-        simp only [SparseForm.eval_ofVar, SparseForm.eval_zero] <;> ring
+        simp only [SparseAffineForm.eval_ofVar, SparseAffineForm.eval_zero] <;> ring
   | P i a =>
     cases s2 <;> simp only [gramSlotForm3D] <;> (try split_ifs) <;>
-      simp only [SparseForm.eval_smul, SparseForm.eval_ofVar, SparseForm.eval_zero] <;> ring
+      simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_zero] <;> ring
   | Q i a =>
     cases s2 with
-    | F j => simp only [gramSlotForm3D, SparseForm.eval_zero]; ring
+    | F j => simp only [gramSlotForm3D, SparseAffineForm.eval_zero]; ring
     | P j b =>
       simp only [gramSlotForm3D]
       split_ifs
-      · simp only [SparseForm.eval_smul, massForm]
-        split_ifs <;> simp only [SparseForm.eval_ofConst, SparseForm.eval_ofVar] <;> ring
-      · simp only [SparseForm.eval_zero]; ring
+      · simp only [SparseAffineForm.eval_smul, massForm]
+        split_ifs <;> simp only [SparseAffineForm.eval_ofConst, SparseAffineForm.eval_ofVar] <;> ring
+      · simp only [SparseAffineForm.eval_zero]; ring
     | Q j b => exact hderiv i j a b
     | U =>
       simp only [gramSlotForm3D]; split_ifs <;>
-        simp only [SparseForm.eval_smul, SparseForm.eval_ofVar] <;> ring
+        simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar] <;> ring
   | U =>
     cases s2 <;> simp only [gramSlotForm3D] <;> (try split_ifs) <;>
-      simp only [SparseForm.eval_smul, SparseForm.eval_ofVar, SparseForm.eval_zero,
-        SparseForm.eval_ofConst] <;> ring
+      simp only [SparseAffineForm.eval_smul, SparseAffineForm.eval_ofVar, SparseAffineForm.eval_zero,
+        SparseAffineForm.eval_ofConst] <;> ring
 
 private lemma buildTransverseSystem3D_ineq_convex_eval
     (beta : ℚ) (alpha gamma : ℚ × ℚ) (x0 t0 x1 t1 s : ℝ) (C : RelaxedCell)
@@ -313,11 +319,11 @@ private lemma buildTransverseSystem3D_ineq_convex_eval
     let xs := (1 - s) * x0 + s * x1
     let ts := (1 - s) * t0 + s * t1
     (((buildTransverseSystem3D (F := ℝ) beta alpha gamma xs ts C).inequalities.getD idx
-        SparseForm.zero).eval v) =
+        SparseAffineForm.zero).eval v) =
       (1 - s) * (((buildTransverseSystem3D (F := ℝ) beta alpha gamma x0 t0 C).inequalities.getD idx
-        SparseForm.zero).eval v) +
+        SparseAffineForm.zero).eval v) +
       s * (((buildTransverseSystem3D (F := ℝ) beta alpha gamma x1 t1 C).inequalities.getD idx
-        SparseForm.zero).eval v) := by
+        SparseAffineForm.zero).eval v) := by
   intro xs ts
   rcases C with ⟨pLo, _ | ph, mLo, mHi, cLo, cHi⟩
   · dsimp only [buildTransverseSystem3D, buildRelaxedSystem] at hidx ⊢
@@ -327,7 +333,7 @@ private lemma buildTransverseSystem3D_ineq_convex_eval
     · exact shiftedEnergyForm_convex_eval3 beta alpha .yAxis t0 t1 s v
     · exact shiftedEnergyForm_convex_eval3 beta gamma .xAxis x0 x1 s v
     · dsimp only [getD_cons_succ, getD_cons_zero, xs, ts]
-      simp only [SparseForm.eval_add, SparseForm.eval_smul, SparseForm.eval_ofConst]; ring
+      simp only [SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofConst]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero]; ring
@@ -339,11 +345,11 @@ private lemma buildTransverseSystem3D_ineq_convex_eval
         idx = 0 ∨ idx = 1 ∨ idx = 2 ∨ idx = 3 ∨ idx = 4 ∨ idx = 5 ∨ idx = 6 ∨ idx = 7 ∨ idx = 8 := by omega
     · exact shiftedEnergyForm_convex_eval3 beta alpha .yAxis t0 t1 s v
     · dsimp only [getD_cons_succ, getD_cons_zero]
-      simp only [SparseForm.eval_add, SparseForm.eval_smul]
+      simp only [SparseAffineForm.eval_add, SparseAffineForm.eval_smul]
       rw [shiftedEnergyForm_convex_eval3 beta gamma .xAxis t0 t1 s v]
       dsimp only [xs, ts]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero, xs, ts]
-      simp only [SparseForm.eval_add, SparseForm.eval_smul, SparseForm.eval_ofConst]; ring
+      simp only [SparseAffineForm.eval_add, SparseAffineForm.eval_smul, SparseAffineForm.eval_ofConst]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero]; ring
     · dsimp only [getD_cons_succ, getD_cons_zero]; ring
@@ -378,7 +384,7 @@ def checkTransverseCellPairCert (beta : ℚ) (alpha gamma : ℚ × ℚ) (xLo tLo
       cp.hi.certScale cp.hi.nu sysHiI.inequalities
   | _, _ => false
 
-private lemma foldl_finRange_evalReal3 {n : Nat} (f : Fin n → Int × SparseForm Int)
+private lemma foldl_finRange_evalReal3 {n : Nat} (f : Fin n → Int × SparseAffineForm 29 Int)
     (v : Fin 29 → ℝ) (init : Acc30) :
     ((List.finRange n).foldl (fun a i => a.addScaledForm (f i).1 (f i).2) init).evalReal v =
       init.evalReal v +
@@ -399,23 +405,23 @@ private lemma foldl_finRange_evalReal3 {n : Nat} (f : Fin n → Int × SparseFor
   rw [hgen (List.finRange n) init, Fin.sum_univ_def]
 
 private lemma accumMatrixInt_evalReal3 (n : Nat) (acc : Acc30) (mRows : List (List Int))
-    (fRows : List (List (SparseForm Int))) (v : Fin 29 → ℝ) :
+    (fRows : List (List (SparseAffineForm 29 Int))) (v : Fin 29 → ℝ) :
     (accumMatrixInt n acc mRows fRows).evalReal v =
       acc.evalReal v +
         ∑ r : Fin n, ∑ c : Fin n,
           (matEntry mRows r.val c.val : ℝ) *
-            (((fRows.getD r.val []).getD c.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v := by
+            (((fRows.getD r.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v := by
   unfold accumMatrixInt
   have hgen :
       ∀ (rs : List (Fin n)) (a0 : Acc30),
         (rs.foldl (fun a r =>
           (List.finRange n).foldl (fun b c =>
             b.addScaledForm (matEntry mRows r.val c.val)
-              ((fRows.getD r.val []).getD c.val SparseForm.zero)) a) a0).evalReal v =
+              ((fRows.getD r.val []).getD c.val SparseAffineForm.zero)) a) a0).evalReal v =
         a0.evalReal v +
           (rs.map (fun r => ∑ c : Fin n,
             (matEntry mRows r.val c.val : ℝ) *
-              (((fRows.getD r.val []).getD c.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v)).sum := by
+              (((fRows.getD r.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v)).sum := by
     intro rs
     induction rs with
     | nil => intro a0; simp
@@ -424,7 +430,7 @@ private lemma accumMatrixInt_evalReal3 (n : Nat) (acc : Acc30) (mRows : List (Li
       simp only [List.foldl_cons, List.map_cons, List.sum_cons]
       rw [ih]
       have hrow := foldl_finRange_evalReal3
-        (fun c : Fin n => (matEntry mRows r.val c.val, (fRows.getD r.val []).getD c.val SparseForm.zero))
+        (fun c : Fin n => (matEntry mRows r.val c.val, (fRows.getD r.val []).getD c.val SparseAffineForm.zero))
         v a0
       dsimp only at hrow
       rw [hrow]
@@ -432,15 +438,15 @@ private lemma accumMatrixInt_evalReal3 (n : Nat) (acc : Acc30) (mRows : List (Li
   rw [hgen (List.finRange n) acc, Fin.sum_univ_def]
 
 private lemma accumListInt_evalReal3 (n : Nat) (acc : Acc30) (weights : List Int)
-    (forms : List (SparseForm Int)) (v : Fin 29 → ℝ) :
+    (forms : List (SparseAffineForm 29 Int)) (v : Fin 29 → ℝ) :
     (accumListInt n acc weights forms).evalReal v =
       acc.evalReal v +
         ∑ i : Fin n,
           (weights.getD i.val 0 : ℝ) *
-            ((forms.getD i.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v := by
+            ((forms.getD i.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v := by
   unfold accumListInt
   exact foldl_finRange_evalReal3
-    (fun i : Fin n => (weights.getD i.val 0, forms.getD i.val SparseForm.zero)) v acc
+    (fun i : Fin n => (weights.getD i.val 0, forms.getD i.val SparseAffineForm.zero)) v acc
 
 private lemma checkTransverseEndpointScaled_dual_neg
     {beta : ℚ} {alpha gamma : ℚ × ℚ} {x t : ℚ} {C : RelaxedCell}
@@ -507,7 +513,7 @@ private lemma checkTransverseEndpointScaled_dual_neg
                 accumMatrixInt_evalReal3, accumMatrixInt_evalReal3, Acc30.evalReal_zero, zero_add]
               have hb1 :
                   (∑ r : Fin 11, ∑ c : Fin 11, (matEntry cert.z1.mRows r.val c.val : ℝ) *
-                    (((g11.getD r.val []).getD c.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v) =
+                    (((g11.getD r.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * (∑ r : Fin 11, ∑ c : Fin 11, (matEntry cert.z1.mRows r.val c.val : ℝ) *
                     (sysR.gram11 r c).eval v) := by
                 rw [Finset.mul_sum]
@@ -520,7 +526,7 @@ private lemma checkTransverseEndpointScaled_dual_neg
                 ring
               have hb2 :
                   (∑ r : Fin 3, ∑ c : Fin 3, (matEntry cert.z2.mRows r.val c.val : ℝ) *
-                    (((m3.getD r.val []).getD c.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v) =
+                    (((m3.getD r.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * (∑ r : Fin 3, ∑ c : Fin 3, (matEntry cert.z2.mRows r.val c.val : ℝ) *
                     (sysR.mixed3 r c).eval v) := by
                 rw [Finset.mul_sum]
@@ -533,7 +539,7 @@ private lemma checkTransverseEndpointScaled_dual_neg
                 ring
               have hb3 :
                   (∑ r : Fin 2, ∑ c : Fin 2, (matEntry cert.z3.mRows r.val c.val : ℝ) *
-                    (((d2.getD r.val []).getD c.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v) =
+                    (((d2.getD r.val []).getD c.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * (∑ r : Fin 2, ∑ c : Fin 2, (matEntry cert.z3.mRows r.val c.val : ℝ) *
                     (sysR.grad2 r c).eval v) := by
                 rw [Finset.mul_sum]
@@ -546,7 +552,7 @@ private lemma checkTransverseEndpointScaled_dual_neg
                 ring
               have hbeq :
                   (∑ l : Fin 3, (cert.mu.getD l.val 0 : ℝ) *
-                    ((eqs.getD l.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v) =
+                    ((eqs.getD l.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * (∑ l : Fin 3, (cert.mu.getD l.val 0 : ℝ) * (sysR.equations l).eval v) := by
                 rw [Finset.mul_sum]
                 refine Finset.sum_congr rfl (fun l _ => ?_)
@@ -554,19 +560,19 @@ private lemma checkTransverseEndpointScaled_dual_neg
                   simp [l.isLt]
                 rw [scaleFormListExact_getD_sound _ eqs l.val v heqs hl_len]
                 have hget :
-                    ((List.finRange 3).map sysQ.equations).getD l.val SparseForm.zero =
+                    ((List.finRange 3).map sysQ.equations).getD l.val SparseAffineForm.zero =
                       sysQ.equations l := by
-                  rw [getD_map_eq sysQ.equations (List.finRange 3) l.val l SparseForm.zero
+                  rw [getD_map_eq sysQ.equations (List.finRange 3) l.val l SparseAffineForm.zero
                     (by simp [l.isLt]),
                     getD_finRange 3 l.val l l.isLt]
                 rw [hget, buildTransverseSystem3D_eq_ratCast_eval]
                 ring
               have hbineq :
                   (∑ i : Fin ineqs.length, (cert.nu.getD i.val 0 : ℝ) *
-                    ((ineqs.getD i.val SparseForm.zero).map (Int.cast : Int → ℝ)).eval v) =
+                    ((ineqs.getD i.val SparseAffineForm.zero).map (Int.cast : Int → ℝ)).eval v) =
                   (S : ℝ) * (∑ i : Fin sysR.inequalities.length,
                     (cert.nu.getD i.val 0 : ℝ) *
-                      (sysR.inequalities.getD i.val SparseForm.zero).eval v) := by
+                      (sysR.inequalities.getD i.val SparseAffineForm.zero).eval v) := by
                 rw [← Fin.sum_congr' _ hineq_len_I.symm, Finset.mul_sum]
                 refine Finset.sum_congr rfl (fun i _ => ?_)
                 have hiQ : i.val < sysQ.inequalities.length := lt_of_lt_of_eq i.isLt hineq_len_QR.symm
@@ -585,7 +591,7 @@ private lemma sharing_term_identity3
     (v : Fin 29 → ℝ)
     {sLo sHi : Int} (hsLo : (0 : ℝ) < (sLo : ℝ)) (hsHi : (0 : ℝ) < (sHi : ℝ))
     {S : Int} (hS : (0 : ℝ) < (S : ℝ))
-    {mLo mHi : Int} {qLoI qHiI : SparseForm Int}
+    {mLo mHi : Int} {qLoI qHiI : SparseAffineForm 29 Int}
     {q0 q1 qs : ℝ} {s : ℝ}
     (hq0 : ((qLoI.map (Int.cast : Int → ℝ)).eval v) = (S : ℝ) * q0)
     (hq1 : ((qHiI.map (Int.cast : Int → ℝ)).eval v) = (S : ℝ) * q1)
@@ -659,15 +665,15 @@ theorem checkTransverseCellPairCert_unsat_on_segment
         have h4 : (∑ l : Fin 3, (cp.lo.mu.getD l.val 0 : ℝ) * (syss.equations l).eval v) = 0 := by
           refine Finset.sum_eq_zero (fun l _ => ?_); rw [heqs_sat l, mul_zero]
         have h5 : 0 ≤ ∑ i : Fin syss.inequalities.length,
-            (cp.lo.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseForm.zero).eval v := by
+            (cp.lo.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseAffineForm.zero).eval v := by
           refine Finset.sum_nonneg (fun i _ => ?_)
           have hi_lo : i.val < sysLoI.inequalities.length := by
             rw [scaleSystemExact_ineq_length hscLo,
               buildTransverseSystem3D_ineq_length_eq beta alpha gamma xLo tLo xs ts cp.cell]
             exact i.isLt
           have hw_nn : (0 : ℝ) ≤ (cp.lo.nu.getD i.val 0 : ℝ) := by exact_mod_cast hnuLo i.val hi_lo
-          have hf_mem : syss.inequalities.getD i.val SparseForm.zero ∈ syss.inequalities :=
-            getD_mem_of_lt syss.inequalities i.val SparseForm.zero i.isLt
+          have hf_mem : syss.inequalities.getD i.val SparseAffineForm.zero ∈ syss.inequalities :=
+            getD_mem_of_lt syss.inequalities i.val SparseAffineForm.zero i.isLt
           exact mul_nonneg hw_nn (hineqs_sat _ hf_mem)
         linarith
       have hHi_syss_nn : 0 ≤ realDualEval cp.hi syss v := by
@@ -679,15 +685,15 @@ theorem checkTransverseCellPairCert_unsat_on_segment
         have h4 : (∑ l : Fin 3, (cp.hi.mu.getD l.val 0 : ℝ) * (syss.equations l).eval v) = 0 := by
           refine Finset.sum_eq_zero (fun l _ => ?_); rw [heqs_sat l, mul_zero]
         have h5 : 0 ≤ ∑ i : Fin syss.inequalities.length,
-            (cp.hi.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseForm.zero).eval v := by
+            (cp.hi.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseAffineForm.zero).eval v := by
           refine Finset.sum_nonneg (fun i _ => ?_)
           have hi_hi : i.val < sysHiI.inequalities.length := by
             rw [scaleSystemExact_ineq_length hscHi,
               buildTransverseSystem3D_ineq_length_eq beta alpha gamma xHi tHi xs ts cp.cell]
             exact i.isLt
           have hw_nn : (0 : ℝ) ≤ (cp.hi.nu.getD i.val 0 : ℝ) := by exact_mod_cast hnuHi i.val hi_hi
-          have hf_mem : syss.inequalities.getD i.val SparseForm.zero ∈ syss.inequalities :=
-            getD_mem_of_lt syss.inequalities i.val SparseForm.zero i.isLt
+          have hf_mem : syss.inequalities.getD i.val SparseAffineForm.zero ∈ syss.inequalities :=
+            getD_mem_of_lt syss.inequalities i.val SparseAffineForm.zero i.isLt
           exact mul_nonneg hw_nn (hineqs_sat _ hf_mem)
         linarith
       have hcomb_nn : 0 ≤ (1 - s) * realDualEval cp.lo syss v + s * realDualEval cp.hi syss v :=
@@ -795,13 +801,13 @@ theorem checkTransverseCellPairCert_unsat_on_segment
           (∑ i : Fin syss.inequalities.length,
             ((1 - s) * ((cp.lo.nu.getD i.val 0 : ℝ) / (cp.lo.certScale : ℝ)) +
               s * ((cp.hi.nu.getD i.val 0 : ℝ) / (cp.hi.certScale : ℝ))) *
-            (syss.inequalities.getD i.val SparseForm.zero).eval v) =
+            (syss.inequalities.getD i.val SparseAffineForm.zero).eval v) =
           (1 - s) * (∑ i : Fin sys0.inequalities.length,
             ((cp.lo.nu.getD i.val 0 : ℝ) / (cp.lo.certScale : ℝ)) *
-              (sys0.inequalities.getD i.val SparseForm.zero).eval v) +
+              (sys0.inequalities.getD i.val SparseAffineForm.zero).eval v) +
           s * (∑ i : Fin sys1.inequalities.length,
             ((cp.hi.nu.getD i.val 0 : ℝ) / (cp.hi.certScale : ℝ)) *
-              (sys1.inequalities.getD i.val SparseForm.zero).eval v) := by
+              (sys1.inequalities.getD i.val SparseAffineForm.zero).eval v) := by
         rw [← Fin.sum_congr' _ hineq_len0s.symm, ← Fin.sum_congr' _ hineq_len1s.symm]
         simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl (fun i _ => ?_)
@@ -872,13 +878,13 @@ theorem checkTransverseCellPairCert_unsat_on_segment
           refine Finset.sum_congr rfl (fun l _ => by ring)
         have hlinIn :
             (1 - s) * ((1 / (cp.lo.certScale : ℝ)) * ∑ i : Fin syss.inequalities.length,
-                (cp.lo.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseForm.zero).eval v) +
+                (cp.lo.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseAffineForm.zero).eval v) +
               s * ((1 / (cp.hi.certScale : ℝ)) * ∑ i : Fin syss.inequalities.length,
-                (cp.hi.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseForm.zero).eval v) =
+                (cp.hi.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseAffineForm.zero).eval v) =
             ∑ i : Fin syss.inequalities.length,
               ((1 - s) * ((cp.lo.nu.getD i.val 0 : ℝ) / (cp.lo.certScale : ℝ)) +
                 s * ((cp.hi.nu.getD i.val 0 : ℝ) / (cp.hi.certScale : ℝ))) *
-              (syss.inequalities.getD i.val SparseForm.zero).eval v := by
+              (syss.inequalities.getD i.val SparseAffineForm.zero).eval v := by
           simp_rw [Finset.mul_sum, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl (fun i _ => by ring)
         have hr0_11 :
@@ -929,17 +935,17 @@ theorem checkTransverseCellPairCert_unsat_on_segment
           simp_rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun l _ => by ring)
         have hr0_in :
             (1 / (cp.lo.certScale : ℝ)) * (∑ i : Fin sys0.inequalities.length,
-              (cp.lo.nu.getD i.val 0 : ℝ) * (sys0.inequalities.getD i.val SparseForm.zero).eval v) =
+              (cp.lo.nu.getD i.val 0 : ℝ) * (sys0.inequalities.getD i.val SparseAffineForm.zero).eval v) =
             ∑ i : Fin sys0.inequalities.length,
               ((cp.lo.nu.getD i.val 0 : ℝ) / (cp.lo.certScale : ℝ)) *
-                (sys0.inequalities.getD i.val SparseForm.zero).eval v := by
+                (sys0.inequalities.getD i.val SparseAffineForm.zero).eval v := by
           simp_rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
         have hr1_in :
             (1 / (cp.hi.certScale : ℝ)) * (∑ i : Fin sys1.inequalities.length,
-              (cp.hi.nu.getD i.val 0 : ℝ) * (sys1.inequalities.getD i.val SparseForm.zero).eval v) =
+              (cp.hi.nu.getD i.val 0 : ℝ) * (sys1.inequalities.getD i.val SparseAffineForm.zero).eval v) =
             ∑ i : Fin sys1.inequalities.length,
               ((cp.hi.nu.getD i.val 0 : ℝ) / (cp.hi.certScale : ℝ)) *
-                (sys1.inequalities.getD i.val SparseForm.zero).eval v := by
+                (sys1.inequalities.getD i.val SparseAffineForm.zero).eval v := by
           simp_rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun i _ => by ring)
         calc (1 - s) * realDualEval cp.lo syss v + s * realDualEval cp.hi syss v
             = ((1 - s) * ((1 / (cp.lo.certScale : ℝ)) * ∑ r : Fin 11, ∑ c : Fin 11,
@@ -959,9 +965,9 @@ theorem checkTransverseCellPairCert_unsat_on_segment
                 s * ((1 / (cp.hi.certScale : ℝ)) * ∑ l : Fin 3,
                   (cp.hi.mu.getD l.val 0 : ℝ) * (syss.equations l).eval v)) +
               ((1 - s) * ((1 / (cp.lo.certScale : ℝ)) * ∑ i : Fin syss.inequalities.length,
-                  (cp.lo.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseForm.zero).eval v) +
+                  (cp.lo.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseAffineForm.zero).eval v) +
                 s * ((1 / (cp.hi.certScale : ℝ)) * ∑ i : Fin syss.inequalities.length,
-                  (cp.hi.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseForm.zero).eval v)) := by
+                  (cp.hi.nu.getD i.val 0 : ℝ) * (syss.inequalities.getD i.val SparseAffineForm.zero).eval v)) := by
               unfold realDualEval; ring
           _ = (1 - s) * realDualEval cp.lo sys0 v + s * realDualEval cp.hi sys1 v := by
               rw [hlin11, hlin3, hlin2, hlinEq, hlinIn, hG11_eq, hM3_eq, hD2_eq, hEq_eq, hIneq_eq,
@@ -1053,7 +1059,7 @@ theorem certified_transverse_interval_excludes_all_cells
 /-! ### WHNF-forced `PreBaseBlocks` batch verification for `buildTransverseSystem3DQ` -/
 
 def buildTransverseCellIneqsQ (beta : ℚ) (alpha gamma : ℚ × ℚ) (x t : ℚ) (C : RelaxedCell) :
-    List (SparseForm ℚ) :=
+    List (SparseAffineForm 29 ℚ) :=
   (buildTransverseSystem3DQ beta alpha gamma x t C).inequalities
 
 def checkTransverseCellWithBaseB (I : IntervalSpec) (base : PreBaseBlocks)

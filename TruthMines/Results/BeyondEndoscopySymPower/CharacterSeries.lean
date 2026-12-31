@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopySymPower.BasicFunction
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.LSeries.Convolution
@@ -1505,11 +1505,11 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
       intro hzero
       rw [hzero, Complex.zero_re] at hge1
       linarith
-    let num : ℂ → ℂ := fun s_B => -(1 / 2 : ℂ) * zetaMulSubOne s_B * G s_B
+    let num : ℂ → ℂ := fun s_B => -(1 / 2 : ℂ) * riemannZeta₁ s_B * G s_B
     let F_unip : ℂ → ℂ := fun s_B => num s_B / (s_B - 1)
     have hnum_ana : AnalyticOnNhd ℂ num {s : ℂ | (1 : ℝ) / 2 < s.re} := by
-      have hzeta_ana : AnalyticOnNhd ℂ zetaMulSubOne {s : ℂ | (1 : ℝ) / 2 < s.re} :=
-        (differentiable_zetaMulSubOne.differentiableOn).analyticOnNhd
+      have hzeta_ana : AnalyticOnNhd ℂ riemannZeta₁ {s : ℂ | (1 : ℝ) / 2 < s.re} :=
+        (differentiable_riemannZeta₁.differentiableOn).analyticOnNhd
           (isOpen_lt continuous_const Complex.continuous_re)
       exact (analyticOnNhd_const.mul hzeta_ana).mul hG_ana
     have hden_ana : AnalyticOnNhd ℂ (fun s_B : ℂ => s_B - 1) {s : ℂ | (1 : ℝ) / 2 < s.re} :=
@@ -1521,7 +1521,7 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
       have hnum_at1 : AnalyticAt ℂ num 1 := hnum_ana 1 h1_mem
       have hnum1_ne : num 1 ≠ 0 := by
         dsimp [num]
-        rw [zetaMulSubOne_one, mul_one]
+        rw [riemannZeta₁_one, mul_one]
         exact mul_ne_zero (by norm_num) hG1_ne
       refine ⟨?_, ?_⟩
       · rw [meromorphicOrderAt_eq_int_iff (hF_mero 1 h1_mem)]
@@ -1571,7 +1571,7 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
         refine ⟨-(1 / 2 : ℝ) * (G 1).re, by linarith, ?_⟩
         have hnum1_eq : num 1 = ((-(1 / 2 : ℝ) * (G 1).re : ℝ) : ℂ) := by
           dsimp [num]
-          rw [zetaMulSubOne_one, mul_one, hG1_real]
+          rw [riemannZeta₁_one, mul_one, hG1_real]
           apply Complex.ext <;> simp
         rw [← hnum1_eq]
         refine (hnum_at1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
@@ -1622,7 +1622,7 @@ theorem exists_unipotentContinuation (k : ℕ) (hk : 1 ≤ k) :
         rw [hterm_eq]
       rw [hlseries_eq, LSeries_convolution' h1_sum hG_sum, LSeries_one_eq_riemannZeta hs]
       dsimp [F_unip, num, G]
-      rw [riemannZeta_eq_zetaMulSubOne_div hs_ne1]
+      rw [((riemannZeta_eq_inv_sub_mul hs_ne1).trans (inv_mul_eq_div _ _))]
       ring
   · have heven_false : ¬ Even k := Nat.not_even_iff_odd.mpr hodd
     have hsum_real : ∀ σ : ℝ, (1 : ℝ) / 2 < σ →

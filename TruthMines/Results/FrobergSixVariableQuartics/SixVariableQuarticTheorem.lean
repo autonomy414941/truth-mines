@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FrobergSixVariableQuartics.ArtinianMinorEngine
+public import TruthMines.Results.FrobergSixVariableQuartics.QuarticWitness
 public import TruthMines.Results.FrobergSixVariableQuartics.Quartic7And8Certificates
 public import TruthMines.Results.FrobergSixVariableQuartics.Quartic9To14Certificates
 public import TruthMines.Results.FrobergSixVariableQuartics.HighCountQuarticCertificates
@@ -10,9 +10,9 @@ public import TruthMines.Results.FrobergSixVariableQuartics.HighCountQuarticCert
 
 This module combines:
 1. The unconditional Koszul second-syzygy Fröberg lexicographic lower bound and endpoint
-   injectivity/surjectivity propagation (`GradedPolynomialHilbert.lean`),
+   injectivity/surjectivity propagation (`GradedBounds.lean`),
 2. The Artinian monomial quotient reduction, 24-bit packed `GF(2)` certificate soundness, and
-   universal Macaulay principal-Zariski-openness (`ArtinianMinorEngine.lean`), and
+   universal Macaulay principal-Zariski-openness (`QuarticWitness.lean`), and
 3. The 19 pure-kernel `decide`-verified `GF(2)` left-inverse certificates on the single nested
    120-form `{0, 1}` quartic sequence `quarticWitnessForms6Vars`
    (`Quartic7And8Certificates.lean`, `Quartic9To14Certificates.lean`,
@@ -31,14 +31,14 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.FrobergSixVariableQuartics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine TruthMines.Core.Verification.IndexedBinaryTree
 
 open MvPolynomial Module
 
 /-! ## Section 1: Polymorphic Endpoint & Koszul-Free Block Propagation Helpers -/
 
 private theorem card_artinian6_of_koszulFree {q : ℕ} (hq4 : 4 ≤ q) (hq7 : q ≤ 7) :
-    (partialArtinianExponents6 6 q).card =
+    (partialArtinianExponents 6 4 6 q).card =
       Nat.choose (q + 5) 5 - 6 * Nat.choose (q - 4 + 5) 5 := by
   rw [card_partialArtinianExponents6_eq_predicted (le_refl 6) q]
   have hcases : q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 := by omega
@@ -75,7 +75,7 @@ private theorem frobergUntruncatedCoeff_six_mono_r {r₁ r₂ j : ℕ}
 /-- Downward & prefix propagation of an injective minor certificate at `(s_max, q)` (`4 ≤ q ≤ 7`):
 certifying an `(s_max * Choose(q + 1, 5))`-minor in `A_q` with strict room
 `(6 + s_max) * Choose(q + 1, 5) < Choose(q + 5, 5)` forces `macaulayMap` injectivity and exact
-Fröberg upper bound `quotientHilbertFunc ≤ frobergPredictedHilbert` for every `s ≤ s_max` and every
+Fröberg upper bound `hilbert ≤ frobergPredictedHilbert` for every `s ≤ s_max` and every
 `4 ≤ j ≤ q`. -/
 theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2)
@@ -87,23 +87,23 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     (hcap_strict : (6 + s_max) * Nat.choose (q - 4 + 5) 5 < Nat.choose (q + 5) 5)
     (hcert : verifyMinorCert s_max q m_inj forms bTree bst cTree = true)
     {j : ℕ} (hj4 : 4 ≤ j) (hjq : j ≤ q) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) j ≤
+    hilbert (artinianWitnessForms K forms s) j ≤
       frobergPredictedHilbert 6 4 (6 + s) j := by
   have hF_max := artinianWitnessForms_isHomogeneous K forms s_max hforms
   have hub_max := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hforms hcert
   rw [card_artinian6_of_koszulFree hq4 hq7, hm_inj] at hub_max
   have hq_sum_max := quotientHilbertFunc_add_finrank (artinianWitnessForms K forms s_max) q
-  rw [idealHomogSubmodule_eq_range_macaulayMap _ hF_max q hq4] at hq_sum_max
+  rw [part_eq_range_macaulayMap _ hF_max q hq4] at hq_sum_max
   have hrn_max := LinearMap.finrank_range_add_finrank_ker (macaulayMap _ hF_max q hq4)
   rw [finrank_pi_homogSpace] at hrn_max
   have hadd_mul : (6 + s_max) * Nat.choose (q - 4 + 5) 5 =
       6 * Nat.choose (q - 4 + 5) 5 + s_max * Nat.choose (q - 4 + 5) 5 :=
     add_mul 6 s_max _
   have heq_max :
-      quotientHilbertFunc (artinianWitnessForms K forms s_max) q =
+      hilbert (artinianWitnessForms K forms s_max) q =
         Nat.choose (q + 5) 5 - (6 + s_max) * Nat.choose (q - 4 + 5) 5 := by
     omega
-  have hpos_max : 0 < quotientHilbertFunc (artinianWitnessForms K forms s_max) q := by
+  have hpos_max : 0 < hilbert (artinianWitnessForms K forms s_max) q := by
     omega
   have hinj_max : Function.Injective
       (macaulayMap (artinianWitnessForms K forms s_max) hF_max q hq4) :=
@@ -114,19 +114,19 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     fun i => artinianWitnessForms K forms s_max (Fin.castLE hr_le i)
   have hF' : ∀ i, (F' i).IsHomogeneous 4 := fun i => hF_max (Fin.castLE hr_le i)
   have hcast : F' = artinianWitnessForms K forms s := artinianWitnessForms_castLE K forms hs
-  have hpos_F'_q : 0 < quotientHilbertFunc F' q :=
+  have hpos_F'_q : 0 < hilbert F' q :=
     lt_of_lt_of_le hpos_max
-      (quotientHilbertFunc_prefix_ge hr_le (artinianWitnessForms K forms s_max) q)
+      (hilbert_prefix_ge (by decide) hr_le (artinianWitnessForms K forms s_max) q)
   have hexact_m : ∀ m, 4 ≤ m → m ≤ q →
-      quotientHilbertFunc F' m + (6 + s) * Nat.choose (m - 4 + 5) 5 =
+      hilbert F' m + (6 + s) * Nat.choose (m - 4 + 5) 5 =
         Nat.choose (m + 5) 5 := by
     intro m hm4 hmq
     have hinj_m : Function.Injective (macaulayMap F' hF' m hm4) :=
-      macaulayMap_injective_propagate hr_le hm4 hmq _ hF_max hinj_max
+      macaulayMap_injective_propagate (by decide) hr_le hm4 hmq _ hF_max hinj_max
     have hker0 : Module.finrank K (LinearMap.ker (macaulayMap F' hF' m hm4)) = 0 :=
       Submodule.finrank_eq_zero.mpr (LinearMap.ker_eq_bot.mpr hinj_m)
     have hqm := quotientHilbertFunc_add_finrank F' m
-    rw [idealHomogSubmodule_eq_range_macaulayMap F' hF' m hm4] at hqm
+    rw [part_eq_range_macaulayMap F' hF' m hm4] at hqm
     have hrnm := LinearMap.finrank_range_add_finrank_ker (macaulayMap F' hF' m hm4)
     rw [finrank_pi_homogSpace, hker0, add_zero] at hrnm
     omega
@@ -137,8 +137,8 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     · have hm4' : 4 ≤ m := Nat.not_lt.mp hm4
       have hmq : m ≤ q := le_trans hmj hjq
       have hm7 : m ≤ 7 := le_trans hmq hq7
-      have hne0 : quotientHilbertFunc F' m ≠ 0 := fun h0 => by
-        have hq0 := quotientHilbertFunc_eq_zero_of_ge F' h0 hmq
+      have hne0 : hilbert F' m ≠ 0 := fun h0 => by
+        have hq0 := hilbert_eq_zero_of_ge (by decide) F' h0 hmq
         omega
       have hsum_m := hexact_m m hm4' hmq
       rw [frobergUntruncatedCoeff_six_of_koszulFree (6 + s) hm4' hm7]
@@ -152,7 +152,7 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
   omega
 
 /-- Upward & extension propagation of a surjective minor certificate at `(s_min, q1)`:
-certifying an `|A_{q1}|`-minor at `s_min` forces `quotientHilbertFunc = 0` at degree `q1` for
+certifying an `|A_{q1}|`-minor at `s_min` forces `hilbert = 0` at degree `q1` for
 every `s ≥ s_min`. -/
 theorem quotientHilbertFunc_eq_zero_of_surj_cert {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2)
@@ -162,11 +162,11 @@ theorem quotientHilbertFunc_eq_zero_of_surj_cert {K : Type*} [Field K]
     (hs : s_min ≤ s)
     (hm_surj : frobergPredictedHilbert 6 4 6 q1 ≤ m_surj)
     (hcert : verifyMinorCert s_min q1 m_surj forms bTree bst cTree = true) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) q1 = 0 := by
+    hilbert (artinianWitnessForms K forms s) q1 = 0 := by
   have hub := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hforms hcert
   rw [card_partialArtinianExponents6_eq_predicted (le_refl 6) q1] at hub
-  have h0_min : quotientHilbertFunc (artinianWitnessForms K forms s_min) q1 = 0 := by omega
-  have hpre := quotientHilbertFunc_prefix_ge (Nat.add_le_add_left hs 6)
+  have h0_min : hilbert (artinianWitnessForms K forms s_min) q1 = 0 := by omega
+  have hpre := hilbert_prefix_ge (by decide) (Nat.add_le_add_left hs 6)
     (artinianWitnessForms K forms s) q1
   rw [artinianWitnessForms_castLE K forms hs, h0_min] at hpre
   omega
@@ -179,7 +179,7 @@ private theorem quotientHilbertFunc_le_predicted_of_deg_cert {K : Type*} [Field 
     (hforms : validQuarticForms forms = true)
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true)
     (hbound : frobergPredictedHilbert 6 4 6 j - m ≤ frobergPredictedHilbert 6 4 (6 + s) j) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) j ≤
+    hilbert (artinianWitnessForms K forms s) j ≤
       frobergPredictedHilbert 6 4 (6 + s) j := by
   have hub := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hforms hcert
   rw [card_partialArtinianExponents6_eq_predicted (le_refl 6) j] at hub
@@ -203,7 +203,7 @@ theorem artinianWitnessForms_eq_froberg_of_endpoint_block {K : Type*} [Field K]
     (hsurj : verifyMinorCert s_min (q + 1) m_surj forms bSurj bstSurj cSurj = true)
     (hnonpos : frobergUntruncatedCoeff 6 4 (6 + s) (q + 1) ≤ 0) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K forms s) j =
+      hilbert (artinianWitnessForms K forms s) j =
         frobergPredictedHilbert 6 4 (6 + s) j := by
   have hF := artinianWitnessForms_isHomogeneous K forms s hforms
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (by omega)
@@ -219,7 +219,7 @@ theorem artinianWitnessForms_eq_froberg_of_endpoint_block {K : Type*} [Field K]
 theorem artinianWitnessForms_7 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 1) j =
+      hilbert (artinianWitnessForms K quarticWitnessForms6Vars 1) j =
         frobergPredictedHilbert 6 4 7 j := by
   have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 1
     quarticWitnessForms6Vars_valid
@@ -245,7 +245,7 @@ theorem artinianWitnessForms_7 {K : Type*} [Field K]
 theorem artinianWitnessForms_8 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 2) j =
+      hilbert (artinianWitnessForms K quarticWitnessForms6Vars 2) j =
         frobergPredictedHilbert 6 4 8 j := by
   have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 2
     quarticWitnessForms6Vars_valid
@@ -269,7 +269,7 @@ theorem artinianWitnessForms_8 {K : Type*} [Field K]
 theorem artinianWitnessForms_9 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 3) j =
+      hilbert (artinianWitnessForms K quarticWitnessForms6Vars 3) j =
         frobergPredictedHilbert 6 4 9 j := by
   have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 3
     quarticWitnessForms6Vars_valid
@@ -291,7 +291,7 @@ theorem artinianWitnessForms_9 {K : Type*} [Field K]
 theorem artinianWitnessForms_10 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 4) j =
+      hilbert (artinianWitnessForms K quarticWitnessForms6Vars 4) j =
         frobergPredictedHilbert 6 4 10 j := by
   have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 4
     quarticWitnessForms6Vars_valid
@@ -314,7 +314,7 @@ Koszul-free endpoint blocks. -/
 theorem artinianWitnessForms_11_to_125 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) {s : ℕ} (hs5 : 5 ≤ s) (hs119 : s ≤ 119) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) j =
+      hilbert (artinianWitnessForms K quarticWitnessForms6Vars s) j =
         frobergPredictedHilbert 6 4 (6 + s) j := by
   by_cases hs8 : s ≤ 8
   · have hnp : frobergUntruncatedCoeff 6 4 (6 + s) 8 ≤ 0 := by
@@ -352,18 +352,18 @@ surjective certificate `quartics126Deg4SurjCert_ok`. -/
 theorem artinianWitnessForms_ge_126 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) {s : ℕ} (hs120 : 120 ≤ s) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) j =
+      hilbert (artinianWitnessForms K quarticWitnessForms6Vars s) j =
         frobergPredictedHilbert 6 4 (6 + s) j := by
   have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars s
     quarticWitnessForms6Vars_valid
-  have hq4 : quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) 4 = 0 :=
+  have hq4 : hilbert (artinianWitnessForms K quarticWitnessForms6Vars s) 4 = 0 :=
     quotientHilbertFunc_eq_zero_of_surj_cert hchar quarticWitnessForms6Vars_valid hs120 (by decide)
       quartics126Deg4SurjCert_ok
   intro j
   by_cases hj4 : j < 4
   · rw [quotientHilbertFunc_of_lt_four _ hF hj4, frobergPredictedHilbert_of_lt_four (6 + s) hj4]
   · have hj4' : 4 ≤ j := Nat.not_lt.mp hj4
-    rw [quotientHilbertFunc_eq_zero_of_ge _ hq4 hj4']
+    rw [hilbert_eq_zero_of_ge (by decide) _ hq4 hj4']
     have hc4 : frobergUntruncatedCoeff 6 4 (6 + s) 4 = 126 - ((6 + s : ℕ) : ℤ) := by
       unfold frobergUntruncatedCoeff
       have hdiv : 4 / 4 = 1 := rfl
@@ -405,19 +405,19 @@ over every field `K` of characteristic `0` or `2`, **every** `r`-prefix
 `j : ℕ`. -/
 theorem universalQuarticFlag6Vars_quotientHilbertFunc {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) (r j : ℕ) :
-    quotientHilbertFunc (fun i : Fin r => universalQuarticFlag6Vars K i.1) j =
+    hilbert (fun i : Fin r => universalQuarticFlag6Vars K i.1) j =
       frobergPredictedHilbert 6 4 r j := by
   by_cases hr6 : r ≤ 6
-  · have hpre : (fun i : Fin r => universalQuarticFlag6Vars K i.1) = pureFourthForms K r hr6 := by
+  · have hpre : (fun i : Fin r => universalQuarticFlag6Vars K i.1) = purePowerForms 6 4 K r hr6 := by
       funext i
       have hlt : i.1 < 6 := lt_of_lt_of_le i.2 hr6
-      simp [universalQuarticFlag6Vars, hlt, pureFourthForms]
-    rw [hpre, quotientHilbertFunc_pureFourthForms K hr6 j,
+      simp [universalQuarticFlag6Vars, hlt, purePowerForms]
+    rw [hpre, hilbert_purePowerForms 6 4 (by decide) K hr6 j,
       card_partialArtinianExponents6_eq_predicted hr6 j]
   · let s := r - 6
     have hadd : 6 + s = r := by omega
     have hwit_s : ∀ m : ℕ,
-        quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) m =
+        hilbert (artinianWitnessForms K quarticWitnessForms6Vars s) m =
           frobergPredictedHilbert 6 4 (6 + s) m := by
       by_cases hs120 : 120 ≤ s
       · exact artinianWitnessForms_ge_126 hchar hs120
@@ -437,14 +437,14 @@ theorem universalQuarticFlag6Vars_quotientHilbertFunc {K : Type*} [Field K]
       constructor
       · rintro ⟨i, rfl⟩; exact ⟨Fin.cast hadd.symm i, rfl⟩
       · rintro ⟨i, rfl⟩; exact ⟨Fin.cast hadd i, by simp⟩
-    have hsub : idealHomogSubmodule (F₀ ∘ Fin.cast hadd.symm) j = idealHomogSubmodule F₀ j := by
+    have hsub : part (F₀ ∘ Fin.cast hadd.symm) j = part F₀ j := by
       ext p
-      simp only [mem_idealHomogSubmodule, hrange]
+      simp only [mem_part, hrange]
     rw [hcast]
     have h1 := quotientHilbertFunc_add_finrank (F₀ ∘ Fin.cast hadd.symm) j
     have h2 := quotientHilbertFunc_add_finrank F₀ j
     rw [hsub] at h1
-    have hq_eq : quotientHilbertFunc (F₀ ∘ Fin.cast hadd.symm) j = quotientHilbertFunc F₀ j := by
+    have hq_eq : hilbert (F₀ ∘ Fin.cast hadd.symm) j = hilbert F₀ j := by
       omega
     rw [hq_eq, hwit_s j, hadd]
 
@@ -456,7 +456,7 @@ theorem exists_six_variable_quartic_froberg_witness {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) (r : ℕ) :
     ∃ F : Fin r → MvPolynomial (Fin 6) K,
       (∀ i, (F i).IsHomogeneous 4) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 6 4 r j :=
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j :=
   ⟨fun i => universalQuarticFlag6Vars K i.1,
    fun i => universalQuarticFlag6Vars_isHomogeneous K i.1,
    universalQuarticFlag6Vars_quotientHilbertFunc hchar r⟩
@@ -474,7 +474,7 @@ theorem froberg_conjecture_six_variable_quartics_zariski_open {K : Type*} [Field
       ∀ c : Fin r × QuarticMonomial → K,
         MvPolynomial.eval c P ≠ 0 →
         ∀ j : ℕ,
-          quotientHilbertFunc (quarticTupleOfCoeffs c) j =
+          hilbert (quarticTupleOfCoeffs c) j =
             frobergPredictedHilbert 6 4 r j := by
   obtain ⟨F₀, hF₀, hwit₀⟩ := exists_six_variable_quartic_froberg_witness (K := K) hchar r
   obtain ⟨P, hP_ne, _, hopen⟩ := zariski_open_froberg_of_witness hr F₀ hF₀ hwit₀

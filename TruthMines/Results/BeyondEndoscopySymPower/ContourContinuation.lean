@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import TruthMines.Core.Analysis.ContourShift
 public import TruthMines.Results.BeyondEndoscopySymPower.Statement
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
 public import TruthMines.Results.BeyondEndoscopySymPower.LaurentDichotomy
 public import TruthMines.Results.BeyondEndoscopySymPower.CharacterSeries
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinVerticalDecay
@@ -30,6 +30,7 @@ This module establishes:
 set_option autoImplicit false
 
 namespace TruthMines.Results.BeyondEndoscopySymPower
+open TruthMines.Core.NumberTheory.Analytic (norm_trapezoid_tail_le riemannZeta_eq_trapezoid_cutoff trapezoidTerm)
 
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology
@@ -1008,10 +1009,10 @@ def shiftedMellinContinuation (k : ℕ) (K : ℂ → ℂ) (σ₁ : ℝ) (s_B : �
 lemma meromorphicOn_riemannZeta_affine {c : ℂ} (hc : c ≠ 0) (U : Set ℂ) :
     MeromorphicOn (fun s : ℂ => riemannZeta (1 + c * (s - 1))) U := by
   intro s₀ _
-  let q : ℂ → ℂ := fun s => zetaMulSubOne (1 + c * (s - 1)) / (c * (s - 1))
+  let q : ℂ → ℂ := fun s => riemannZeta₁ (1 + c * (s - 1)) / (c * (s - 1))
   have hq : MeromorphicAt q s₀ := by
-    have hnum : AnalyticAt ℂ (fun s : ℂ => zetaMulSubOne (1 + c * (s - 1))) s₀ :=
-      (differentiable_zetaMulSubOne.comp (by fun_prop)).analyticAt s₀
+    have hnum : AnalyticAt ℂ (fun s : ℂ => riemannZeta₁ (1 + c * (s - 1))) s₀ :=
+      (differentiable_riemannZeta₁.comp (by fun_prop)).analyticAt s₀
     have hden : AnalyticAt ℂ (fun s : ℂ => c * (s - 1)) s₀ := by fun_prop
     exact hnum.meromorphicAt.div hden.meromorphicAt
   refine hq.congr ?_
@@ -1025,7 +1026,7 @@ lemma meromorphicOn_riemannZeta_affine {c : ℂ} (hc : c ≠ 0) (U : Set ℂ) :
     have hmul : c * (s - 1) = 0 := by linear_combination h
     exact sub_ne_zero.mpr hs ((mul_eq_zero.mp hmul).resolve_left hc)
   dsimp [q]
-  rw [riemannZeta_eq_zetaMulSubOne_div hne]
+  rw [((riemannZeta_eq_inv_sub_mul hne).trans (inv_mul_eq_div _ _))]
   congr 1; ring
 
 lemma meromorphicOn_riemannZeta (U : Set ℂ) : MeromorphicOn riemannZeta U := by
@@ -1086,7 +1087,7 @@ theorem verticalMellin_eq_shiftedMellinContinuation (k : ℕ) {K : ℂ → ℂ} 
   let w_pole : Fin (k + 1) → ℂ := fun j => (s_B - 1) / ((symShiftCoeff k j : ℝ) : ℂ)
   let H_loc : Fin (k + 1) → ℂ → ℂ := fun j w =>
     (-(1 / ((symShiftCoeff k j : ℝ) : ℂ))) * K w *
-      zetaMulSubOne (s_B - ((symShiftCoeff k j : ℝ) : ℂ) * w) *
+      riemannZeta₁ (s_B - ((symShiftCoeff k j : ℝ) : ℂ) * w) *
       ∏ l ∈ (symNonZeroIdx k).erase j,
         riemannZeta (s_B - ((symShiftCoeff k l : ℝ) : ℂ) * w)
   let ρ : Fin (k + 1) → ℂ := fun j => H_loc j (w_pole j)
@@ -1145,7 +1146,7 @@ theorem verticalMellin_eq_shiftedMellinContinuation (k : ℕ) {K : ℂ → ℂ} 
     have harg_j : s_B - ((symShiftCoeff k j : ℝ) : ℂ) *
         ((s_B - 1) / ((symShiftCoeff k j : ℝ) : ℂ)) = 1 := by
       field_simp [hm_ne]; ring
-    rw [harg_j, zetaMulSubOne_one, mul_one]
+    rw [harg_j, riemannZeta₁_one, mul_one]
     have hprod_eq :
         (∏ l ∈ (symNonZeroIdx k).erase j,
           riemannZeta (s_B - ((symShiftCoeff k l : ℝ) : ℂ) *
@@ -1197,8 +1198,8 @@ theorem verticalMellin_eq_shiftedMellinContinuation (k : ℕ) {K : ℂ → ℂ} 
     have hzeta_j₀ :
         riemannZeta (s_B - ((symShiftCoeff k j₀ : ℝ) : ℂ) * w) =
           (-(1 / ((symShiftCoeff k j₀ : ℝ) : ℂ))) *
-            zetaMulSubOne (s_B - ((symShiftCoeff k j₀ : ℝ) : ℂ) * w) / (w - w_pole j₀) := by
-      rw [riemannZeta_eq_zetaMulSubOne_div harg_ne1]
+            riemannZeta₁ (s_B - ((symShiftCoeff k j₀ : ℝ) : ℂ) * w) / (w - w_pole j₀) := by
+      rw [((riemannZeta_eq_inv_sub_mul harg_ne1).trans (inv_mul_eq_div _ _))]
       dsimp [w_pole]
       have hw_sub : w - (s_B - 1) / ((symShiftCoeff k j₀ : ℝ) : ℂ) ≠ 0 :=
         sub_ne_zero.mpr hw_ne
@@ -1326,7 +1327,7 @@ theorem verticalMellin_eq_shiftedMellinContinuation (k : ℕ) {K : ℂ → ℂ} 
         refine DifferentiableAt.differentiableWithinAt ?_
         dsimp [H_loc]
         refine (((differentiableAt_const _).mul (hK_an_UK z hz.1).differentiableAt).mul
-          ((differentiable_zetaMulSubOne.comp (by fun_prop)).differentiableAt)).mul ?_
+          ((differentiable_riemannZeta₁.comp (by fun_prop)).differentiableAt)).mul ?_
         refine DifferentiableAt.fun_finsetProd (fun l hl => ?_)
         have hl_ne_j₀ : l ≠ j₀ := (Finset.mem_erase.mp hl).1
         have hl_nz : l ∈ symNonZeroIdx k := (Finset.mem_erase.mp hl).2

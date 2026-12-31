@@ -67,13 +67,13 @@ characteristic `2`).
 
 | Module | Contents |
 |---|---|
-| [Core/Algebra/ArtinianMinorEngine.lean](../../Core/Algebra/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
-| `GradedPolynomialHilbert.lean` | Six-variable graded subspaces, Macaulay maps, injectivity/surjectivity propagation, and arbitrary-characteristic two-step Koszul lexicographic lower bound (`r ≥ 7`). |
-| `MinorCertChecker.lean` | `Mon6`, 24-bit base-16 packed monomial keys `packMon6`, `RowBST`, `ColTree`, `verifyMinorCert`, and the universal 120-form sparse `{0, 1}` quartic sequence `quarticWitnessForms6Vars` (`quarticWitnessForms6Vars_valid`). |
+| [Core graded/Artinian engine](../../Core/Algebra/ArtinianMinorEngine/README.md) | Shared graded Hilbert spaces, Macaulay and Koszul maps, pure-power projections, and projected-minor soundness. |
+| `GradedBounds.lean` | The fixed `n = 6, d = 4` numerical cutoff and characteristic-free lexicographic lower bound, using shared Core maps. |
+| `QuarticEncoding.lean` | Checked base-16 packed tuple payload and the unchanged universal quartic witness forms. Uses the [shared kernel checker](../../Core/Verification/ColumnMinorChecker.lean). |
 | `Quartic7And8Certificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `r ∈ {7, 8}` (`s ∈ {1, 2}`, degrees `8..11`, up to `546 × 546`). |
 | `Quartic9To14Certificates.lean` | 5 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `9 ≤ r ≤ 14` (`s ∈ [3..8]`, up to `580 × 580`, including `(8, 7, 448)` downward-propagated to `1 ≤ s ≤ 8, 4 ≤ j ≤ 7`). |
 | `HighCountQuarticCertificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates covering `15 ≤ r ≤ 125` across the remaining Koszul-free endpoint blocks plus `(120, 4, 120)` completing the universal nested flag at `r ≥ 126`. |
-| `ArtinianMinorEngine.lean` | Complete-intersection (`r ≤ 6`) and full-span (`r ≥ 126`) attainment in all characteristics, `ZMod 2 → ℤ → K` odd-determinant lifting soundness of `verifyMinorCert`, and Schur-complement principal-Zariski-openness (`zariski_open_froberg_of_witness`). |
+| `QuarticWitness.lean` | Complete-intersection (`r ≤ 6`) and full-span (`r ≥ 126`) attainment in all characteristics, `ZMod 2 → ℤ → K` odd-determinant lifting soundness of `verifyMinorCert`, and Schur-complement principal-Zariski-openness (`zariski_open_froberg_of_witness`). |
 | `SixVariableQuarticTheorem.lean` | Interval-block propagation, `universalQuarticFlag6Vars` prefix attainment for all `r : ℕ`, and Zariski-open main theorems. |
-| `Statement.lean` | Public definitions (`homogSubmodule`, `quotientHilbertFunc`, `frobergPredictedHilbert`, `QuarticMonomial`, `quarticOfCoeffs`, `attainsFrobergHilbert`) and settled `Claim.*` propositions. |
+| `Statement.lean` | Fixed coefficient vocabulary, `homogExponents6`, `HomogSpace`, `idealHomogSubmodule`, `quotientHilbertFunc`, `quarticTupleOfCoeffs`, and the two unchanged `Claim.*` propositions. |
 | `Solution.lean` | Exports machine-checked proofs for every `Claim.*` declaration in `Statement.lean`. |

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Rat.Lemmas
+public import TruthMines.Core.Verification.MomentCertificateKernel
 public import TruthMines.Results.DirichletEigenvalueRatioBounds.MomentCertificateEngine
 
 /-!
@@ -19,138 +20,11 @@ along with compact upper-triangular `diagDomPDWitness` constructors and list-app
 
 set_option autoImplicit false
 
+open TruthMines.Core.Verification
+open TruthMines.Core.Verification.SparseAffineFormScaling
+open TruthMines.Core.Verification.MomentCertificateKernel
+
 namespace TruthMines.DirichletEigenvalueRatioBounds
-
-/-! ### Kernel-reducible `ℚ` operations via `mkRat` -/
-
-def ratAdd (a b : ℚ) : ℚ :=
-  mkRat (a.num * (b.den : Int) + b.num * (a.den : Int)) (a.den * b.den)
-
-def ratSub (a b : ℚ) : ℚ :=
-  mkRat (a.num * (b.den : Int) - b.num * (a.den : Int)) (a.den * b.den)
-
-def ratMul (a b : ℚ) : ℚ :=
-  mkRat (a.num * b.num) (a.den * b.den)
-
-def ratNeg (a : ℚ) : ℚ :=
-  mkRat (-a.num) a.den
-
-def ratDiv (a b : ℚ) : ℚ :=
-  if b.num = 0 then Rat.ofInt 0
-  else if b.num < 0 then mkRat (-a.num * (b.den : Int)) (a.den * b.num.natAbs)
-  else mkRat (a.num * (b.den : Int)) (a.den * b.num.natAbs)
-
-@[simp]
-lemma ratAdd_eq (a b : ℚ) : ratAdd a b = a + b := by
-  unfold ratAdd
-  rw [Rat.mkRat_eq_div]
-  have ha : ((a.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast a.den_nz
-  have hb : ((b.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast b.den_nz
-  conv_rhs => rw [← Rat.num_div_den a, ← Rat.num_div_den b]
-  push_cast
-  field_simp [ha, hb]
-
-@[simp]
-lemma ratSub_eq (a b : ℚ) : ratSub a b = a - b := by
-  unfold ratSub
-  rw [Rat.mkRat_eq_div]
-  have ha : ((a.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast a.den_nz
-  have hb : ((b.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast b.den_nz
-  conv_rhs => rw [← Rat.num_div_den a, ← Rat.num_div_den b]
-  push_cast
-  field_simp [ha, hb]
-
-@[simp]
-lemma ratMul_eq (a b : ℚ) : ratMul a b = a * b := by
-  unfold ratMul
-  rw [Rat.mkRat_eq_div]
-  have ha : ((a.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast a.den_nz
-  have hb : ((b.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast b.den_nz
-  conv_rhs => rw [← Rat.num_div_den a, ← Rat.num_div_den b]
-  push_cast
-  field_simp [ha, hb]
-
-@[simp]
-lemma ratNeg_eq (a : ℚ) : ratNeg a = -a := by
-  unfold ratNeg
-  rw [Rat.mkRat_eq_div]
-  conv_rhs => rw [← Rat.num_div_den a]
-  push_cast
-  ring
-
-@[simp]
-lemma ratDiv_eq (a b : ℚ) : ratDiv a b = a / b := by
-  unfold ratDiv
-  have ha : ((a.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast a.den_nz
-  have hb_den : ((b.den : Nat) : ℚ) ≠ 0 := by exact_mod_cast b.den_nz
-  split_ifs with hb0 hbn
-  · have hb : b = 0 := (Rat.num_eq_zero).mp hb0
-    subst hb
-    simp [Rat.ofInt]
-  · rw [Rat.mkRat_eq_div]
-    have hnat : ((b.num.natAbs : Nat) : Int) = -b.num := Int.ofNat_natAbs_of_nonpos hbn.le
-    have hnat_q : ((b.num.natAbs : Nat) : ℚ) = -(b.num : ℚ) := by
-      rw [← Int.cast_natCast, hnat, Int.cast_neg]
-    have hb_num_q : (b.num : ℚ) ≠ 0 := by exact_mod_cast hb0
-    conv_rhs => rw [← Rat.num_div_den a, ← Rat.num_div_den b]
-    push_cast
-    rw [hnat_q]
-    field_simp [ha, hb_den, hb_num_q]
-  · rw [Rat.mkRat_eq_div]
-    have hpos : 0 ≤ b.num := le_of_not_gt hbn
-    have hnat : ((b.num.natAbs : Nat) : Int) = b.num := Int.natAbs_of_nonneg hpos
-    have hnat_q : ((b.num.natAbs : Nat) : ℚ) = (b.num : ℚ) := by
-      rw [← Int.cast_natCast, hnat]
-    have hb_num_q : (b.num : ℚ) ≠ 0 := by exact_mod_cast hb0
-    conv_rhs => rw [← Rat.num_div_den a, ← Rat.num_div_den b]
-    push_cast
-    rw [hnat_q]
-    field_simp [ha, hb_den, hb_num_q]
-
-@[simp]
-lemma ratOfInt_zero : Rat.ofInt 0 = (0 : ℚ) := rfl
-
-@[simp]
-lemma ratOfInt_one : Rat.ofInt 1 = (1 : ℚ) := rfl
-
-@[simp]
-lemma ratOfInt_2 : Rat.ofInt 2 = (2 : ℚ) := rfl
-
-@[simp]
-lemma ratOfInt_negOne : Rat.ofInt (-1) = (-1 : ℚ) := rfl
-
-/-! ### Kernel-reducible `SparseForm ℚ` combinators and `buildRelaxedSystemQ` -/
-
-def formZeroQ : SparseForm ℚ := { const := Rat.ofInt 0, terms := [] }
-
-def formConstQ (c : ℚ) : SparseForm ℚ := { const := c, terms := [] }
-
-def formVarQ (k : Fin 29) : SparseForm ℚ := { const := Rat.ofInt 0, terms := [(k, Rat.ofInt 1)] }
-
-def formAddQ (a b : SparseForm ℚ) : SparseForm ℚ :=
-  { const := ratAdd a.const b.const, terms := a.terms ++ b.terms }
-
-def formSmulQ (s : ℚ) (a : SparseForm ℚ) : SparseForm ℚ :=
-  { const := ratMul s a.const, terms := a.terms.map (fun p => (p.1, ratMul s p.2)) }
-
-def formSubQ (a b : SparseForm ℚ) : SparseForm ℚ :=
-  formAddQ a (formSmulQ (Rat.ofInt (-1)) b)
-
-@[simp] lemma formZeroQ_eq : formZeroQ = (SparseForm.zero : SparseForm ℚ) := rfl
-@[simp] lemma formConstQ_eq (c : ℚ) : formConstQ c = SparseForm.ofConst c := rfl
-@[simp] lemma formVarQ_eq (k : Fin 29) : formVarQ k = (SparseForm.ofVar k : SparseForm ℚ) := rfl
-
-@[simp]
-lemma formAddQ_eq (a b : SparseForm ℚ) : formAddQ a b = a.add b := by
-  simp [formAddQ, SparseForm.add]
-
-@[simp]
-lemma formSmulQ_eq (s : ℚ) (a : SparseForm ℚ) : formSmulQ s a = a.smul s := by
-  simp [formSmulQ, SparseForm.smul]
-
-@[simp]
-lemma formSubQ_eq (a b : SparseForm ℚ) : formSubQ a b = a.sub b := by
-  simp [formSubQ, SparseForm.sub]
 
 def modeExpQ (beta : ℚ) (i : ModeIdx) : ℚ :=
   if i.val = 0 then Rat.ofInt 1 else beta
@@ -168,14 +42,14 @@ def traceFactorQ (beta : ℚ) (i j : ModeIdx) : ℚ :=
 lemma traceFactorQ_eq (beta : ℚ) (i j : ModeIdx) : traceFactorQ beta i j = traceFactor beta i j := by
   simp [traceFactorQ, traceFactor]
 
-def massFormQ (i j : ModeIdx) : SparseForm ℚ :=
+def massFormQ (i j : ModeIdx) : SparseAffineForm 29 ℚ :=
   if i = j then formConstQ (Rat.ofInt 1) else formVarQ idxM
 
 @[simp]
 lemma massFormQ_eq (i j : ModeIdx) : massFormQ i j = massForm (F := ℚ) i j := by
   unfold massFormQ massForm; split_ifs <;> rfl
 
-def derivFormQ (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) : SparseForm ℚ :=
+def derivFormQ (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) : SparseAffineForm 29 ℚ :=
   let xx := formVarQ (idxGxx i j)
   if a ≠ b then
     formVarQ (idxGxy i j)
@@ -193,15 +67,15 @@ lemma derivFormQ_eq (beta : ℚ) (i j : ModeIdx) (a b : FrameAxis) :
   · rfl
   · cases a <;> simp
 
-def chordFormQ (lo hi : ℚ) (form : SparseForm ℚ) : SparseForm ℚ :=
+def chordFormQ (lo hi : ℚ) (form : SparseAffineForm 29 ℚ) : SparseAffineForm 29 ℚ :=
   formSubQ (formSmulQ (ratAdd lo hi) form) (formConstQ (ratMul lo hi))
 
 @[simp]
-lemma chordFormQ_eq (lo hi : ℚ) (form : SparseForm ℚ) :
+lemma chordFormQ_eq (lo hi : ℚ) (form : SparseAffineForm 29 ℚ) :
     chordFormQ lo hi form = chordForm (F := ℚ) lo hi form := by
   simp [chordFormQ, chordForm]
 
-def gramSlotFormQ (beta : ℚ) (x : ℚ) : GramSlot → GramSlot → SparseForm ℚ
+def gramSlotFormQ (beta : ℚ) (x : ℚ) : GramSlot → GramSlot → SparseAffineForm 29 ℚ
   | .F i, .F j => massFormQ i j
   | .F i, .P j a | .P j a, .F i => formVarQ (idxX1 i j a)
   | .F _, .Q _ _ | .Q _ _, .F _ => formZeroQ
@@ -227,10 +101,10 @@ lemma gramSlotFormQ_eq (beta x : ℚ) (s1 s2 : GramSlot) :
     gramSlotFormQ beta x s1 s2 = gramSlotForm (F := ℚ) beta x s1 s2 := by
   cases s1 <;> cases s2 <;> simp [gramSlotFormQ, gramSlotForm, neg_div]
 
-def shiftedEnergyFormQ (beta : ℚ) (w : ℚ × ℚ) (ax : FrameAxis) (shift : ℚ) : SparseForm ℚ :=
+def shiftedEnergyFormQ (beta : ℚ) (w : ℚ × ℚ) (ax : FrameAxis) (shift : ℚ) : SparseAffineForm 29 ℚ :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let term (i j : ModeIdx) (mult : ℚ) : SparseForm ℚ :=
+  let term (i j : ModeIdx) (mult : ℚ) : SparseAffineForm 29 ℚ :=
     let wi := if i.val = 0 then w.1 else w.2
     let wj := if j.val = 0 then w.1 else w.2
     let weight : ℚ := ratMul (ratMul wi wj) mult
@@ -254,43 +128,43 @@ def buildRelaxedSystemQ
     RelaxedSystemForms ℚ :=
   let m0 : ModeIdx := ⟨0, by decide⟩
   let m1 : ModeIdx := ⟨1, by decide⟩
-  let pForm : SparseForm ℚ :=
+  let pForm : SparseAffineForm 29 ℚ :=
     formAddQ
       (formSmulQ gamma.1 (formVarQ (idxR m0 .xAxis)))
       (formSmulQ gamma.2 (formVarQ (idxR m1 .xAxis)))
-  let mForm : SparseForm ℚ := formVarQ idxM
-  let cForm : SparseForm ℚ := formVarQ idxC
-  let eq0 : SparseForm ℚ :=
+  let mForm : SparseAffineForm 29 ℚ := formVarQ idxM
+  let cForm : SparseAffineForm 29 ℚ := formVarQ idxC
+  let eq0 : SparseAffineForm 29 ℚ :=
     formAddQ
       (formSmulQ alpha.1 (formVarQ (idxX1 m0 m0 .yAxis)))
       (formSmulQ alpha.2 (formVarQ (idxX1 m0 m1 .yAxis)))
-  let eq1 : SparseForm ℚ :=
+  let eq1 : SparseAffineForm 29 ℚ :=
     formAddQ
       (formSmulQ alpha.1 (formVarQ (idxR m0 .yAxis)))
       (formSmulQ alpha.2 (formVarQ (idxR m1 .yAxis)))
-  let eq2 : SparseForm ℚ :=
+  let eq2 : SparseAffineForm 29 ℚ :=
     formAddQ
       (formSmulQ gamma.1 (formVarQ (idxX1 m0 m0 .xAxis)))
       (formSmulQ gamma.2 (formVarQ (idxX1 m0 m1 .xAxis)))
-  let ineqY : SparseForm ℚ := shiftedEnergyFormQ beta alpha .yAxis t
-  let ineqX : SparseForm ℚ :=
+  let ineqY : SparseAffineForm 29 ℚ := shiftedEnergyFormQ beta alpha .yAxis t
+  let ineqX : SparseAffineForm 29 ℚ :=
     match C.pHi with
     | none => shiftedEnergyFormQ beta gamma .xAxis x
     | some ph =>
       formAddQ (shiftedEnergyFormQ beta gamma .xAxis t)
         (formSmulQ (ratSub t x) (chordFormQ C.pLo ph pForm))
-  let ineqW : SparseForm ℚ :=
+  let ineqW : SparseAffineForm 29 ℚ :=
     formAddQ
       (formAddQ
         (formSmulQ (ratSub t (Rat.ofInt 1)) (chordFormQ C.mLo C.mHi mForm))
         (formSmulQ (ratSub t x) (chordFormQ C.cLo C.cHi cForm)))
       (formConstQ (ratSub (traceFactorQ beta m1 m1) t))
-  let ineqPlo : SparseForm ℚ := formSubQ pForm (formConstQ C.pLo)
-  let ineqMlo : SparseForm ℚ := formSubQ mForm (formConstQ C.mLo)
-  let ineqMhi : SparseForm ℚ := formSubQ (formConstQ C.mHi) mForm
-  let ineqClo : SparseForm ℚ := formSubQ cForm (formConstQ C.cLo)
-  let ineqChi : SparseForm ℚ := formSubQ (formConstQ C.cHi) cForm
-  let ineqList : List (SparseForm ℚ) :=
+  let ineqPlo : SparseAffineForm 29 ℚ := formSubQ pForm (formConstQ C.pLo)
+  let ineqMlo : SparseAffineForm 29 ℚ := formSubQ mForm (formConstQ C.mLo)
+  let ineqMhi : SparseAffineForm 29 ℚ := formSubQ (formConstQ C.mHi) mForm
+  let ineqClo : SparseAffineForm 29 ℚ := formSubQ cForm (formConstQ C.cLo)
+  let ineqChi : SparseAffineForm 29 ℚ := formSubQ (formConstQ C.cHi) cForm
+  let ineqList : List (SparseAffineForm 29 ℚ) :=
     match C.pHi with
     | none => [ineqY, ineqX, ineqW, ineqPlo, ineqMlo, ineqMhi, ineqClo, ineqChi]
     | some ph =>
@@ -321,73 +195,6 @@ theorem buildRelaxedSystemQ_eq
   · funext i; fin_cases i <;> simp
   · cases C.pHi <;> simp
 
-/-! ### Pure `Bool` (proof-term-free) arithmetic comparisons and `StrictVal` WHNF forcing -/
-
-def natEqB (a b : Nat) : Bool := Nat.beq a b
-
-@[simp]
-lemma natEqB_eq (a b : Nat) : natEqB a b = (a == b) := by
-  apply Bool.eq_iff_iff.mpr
-  simp [natEqB, beq_iff_eq]
-
-def intEqB : Int → Int → Bool
-  | .ofNat a, .ofNat b => Nat.beq a b
-  | .negSucc a, .negSucc b => Nat.beq a b
-  | _, _ => false
-
-@[simp]
-lemma intEqB_eq (a b : Int) : intEqB a b = (a == b) := by
-  apply Bool.eq_iff_iff.mpr
-  cases a <;> cases b <;> simp [intEqB, beq_iff_eq]
-
-def intLeB : Int → Int → Bool
-  | .ofNat a, .ofNat b => Nat.ble a b
-  | .negSucc _, .ofNat _ => true
-  | .ofNat _, .negSucc _ => false
-  | .negSucc a, .negSucc b => Nat.ble b a
-
-@[simp]
-lemma intLeB_eq (a b : Int) : intLeB a b = decide (a ≤ b) := by
-  apply Bool.eq_iff_iff.mpr
-  cases a <;> cases b <;> simp [intLeB, Nat.ble_eq] <;> omega
-
-def intLtB (a b : Int) : Bool := intLeB (a + 1) b
-
-@[simp]
-lemma intLtB_eq (a b : Int) : intLtB a b = decide (a < b) := by
-  unfold intLtB
-  rw [intLeB_eq]
-  apply Bool.eq_iff_iff.mpr
-  simp
-  omega
-
-def ratLeB (a b : ℚ) : Bool :=
-  intLeB (a.num * (b.den : Int)) (b.num * (a.den : Int))
-
-@[simp]
-lemma ratLeB_eq (a b : ℚ) : ratLeB a b = decide (a ≤ b) := by
-  unfold ratLeB
-  rw [intLeB_eq]
-  apply Bool.eq_iff_iff.mpr
-  simp only [decide_eq_true_eq]
-  have ha : (0 : ℚ) < (a.den : ℚ) := by exact_mod_cast a.pos
-  have hb : (0 : ℚ) < (b.den : ℚ) := by exact_mod_cast b.pos
-  have hiff : (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) ↔
-      ((a.num : ℚ) * (b.den : ℚ) ≤ (b.num : ℚ) * (a.den : ℚ)) := by
-    exact_mod_cast Iff.rfl
-  rw [hiff]
-  conv_rhs => rw [← Rat.num_div_den a, ← Rat.num_div_den b]
-  rw [div_le_div_iff₀ ha hb]
-
-def ratLtB (a b : ℚ) : Bool := !ratLeB b a
-
-@[simp]
-lemma ratLtB_eq (a b : ℚ) : ratLtB a b = decide (a < b) := by
-  unfold ratLtB
-  rw [ratLeB_eq]
-  apply Bool.eq_iff_iff.mpr
-  simp [not_le]
-
 private lemma map_val_finRange : ∀ (n : Nat), (List.finRange n).map Fin.val = List.range n
   | 0 => rfl
   | n + 1 => by
@@ -411,111 +218,6 @@ private lemma fin_beq_eq_natEqB {n : Nat} (a b : Fin n) :
   apply Bool.eq_iff_iff.mpr
   simp [natEqB, beq_iff_eq, Fin.ext_iff]
 
-/-- Single-constructor inductive forcing `match eval* x with | ⟨v⟩ => ...` to reduce `eval* x` to
-WHNF (without structure eta) and pop its stack frames before continuing. -/
-inductive StrictVal (α : Type)
-  | mk : α → StrictVal α
-
-def forceIntStrict (x : Int) : StrictVal Int :=
-  match x with
-  | .ofNat n => if Nat.beq n 0 then ⟨.ofNat 0⟩ else ⟨.ofNat n⟩
-  | .negSucc n => if Nat.beq n 0 then ⟨.negSucc 0⟩ else ⟨.negSucc n⟩
-
-@[simp]
-lemma forceIntStrict_eq (x : Int) : forceIntStrict x = ⟨x⟩ := by
-  cases x with
-  | ofNat n =>
-    unfold forceIntStrict; dsimp only
-    cases h : Nat.beq n 0
-    · simp
-    · simp only [Nat.beq_eq] at h; subst h; simp
-  | negSucc n =>
-    unfold forceIntStrict; dsimp only
-    cases h : Nat.beq n 0
-    · simp
-    · simp only [Nat.beq_eq] at h; subst h; simp
-
-def forceRowStrict : List Int → StrictVal (List Int)
-  | [] => ⟨[]⟩
-  | x :: xs =>
-    match forceIntStrict x with
-    | ⟨x'⟩ =>
-      match forceRowStrict xs with
-      | ⟨xs'⟩ => ⟨x' :: xs'⟩
-
-@[simp]
-lemma forceRowStrict_eq (xs : List Int) : forceRowStrict xs = ⟨xs⟩ := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih => simp [forceRowStrict, ih]
-
-def forceMatStrict : List (List Int) → StrictVal (List (List Int))
-  | [] => ⟨[]⟩
-  | r :: rs =>
-    match forceRowStrict r with
-    | ⟨r'⟩ =>
-      match forceMatStrict rs with
-      | ⟨rs'⟩ => ⟨r' :: rs'⟩
-
-@[simp]
-lemma forceMatStrict_eq (rs : List (List Int)) : forceMatStrict rs = ⟨rs⟩ := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih => simp [forceMatStrict, ih]
-
-def forceTermsStrict : List (Fin 29 × Int) → StrictVal (List (Fin 29 × Int))
-  | [] => ⟨[]⟩
-  | (idx, v) :: ts =>
-    match forceIntStrict v with
-    | ⟨v'⟩ =>
-      match forceTermsStrict ts with
-      | ⟨ts'⟩ => ⟨(idx, v') :: ts'⟩
-
-@[simp]
-lemma forceTermsStrict_eq (ts : List (Fin 29 × Int)) : forceTermsStrict ts = ⟨ts⟩ := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih => rcases hd with ⟨idx, v⟩; simp [forceTermsStrict, ih]
-
-def forceFormStrict (f : SparseForm Int) : StrictVal (SparseForm Int) :=
-  match forceIntStrict f.const with
-  | ⟨c'⟩ =>
-    match forceTermsStrict f.terms with
-    | ⟨ts'⟩ => ⟨⟨c', ts'⟩⟩
-
-@[simp]
-lemma forceFormStrict_eq (f : SparseForm Int) : forceFormStrict f = ⟨f⟩ := by
-  rcases f with ⟨c, ts⟩; simp [forceFormStrict]
-
-def forceFormListStrict : List (SparseForm Int) → StrictVal (List (SparseForm Int))
-  | [] => ⟨[]⟩
-  | f :: fs =>
-    match forceFormStrict f with
-    | ⟨f'⟩ =>
-      match forceFormListStrict fs with
-      | ⟨fs'⟩ => ⟨f' :: fs'⟩
-
-@[simp]
-lemma forceFormListStrict_eq (fs : List (SparseForm Int)) : forceFormListStrict fs = ⟨fs⟩ := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih => simp [forceFormListStrict, ih]
-
-def forceFormMatStrict : List (List (SparseForm Int)) → StrictVal (List (List (SparseForm Int)))
-  | [] => ⟨[]⟩
-  | r :: rs =>
-    match forceFormListStrict r with
-    | ⟨r'⟩ =>
-      match forceFormMatStrict rs with
-      | ⟨rs'⟩ => ⟨r' :: rs'⟩
-
-@[simp]
-lemma forceFormMatStrict_eq (rs : List (List (SparseForm Int))) :
-    forceFormMatStrict rs = ⟨rs⟩ := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih => simp [forceFormMatStrict, ih]
-
 def forceEndpointCertStrict (ep : EndpointCert) : StrictVal EndpointCert :=
   match forceIntStrict ep.certScale,
         forceIntStrict ep.z1.shift, forceMatStrict ep.z1.mRows, forceMatStrict ep.z1.lRows,
@@ -531,149 +233,7 @@ lemma forceEndpointCertStrict_eq (ep : EndpointCert) :
   rcases ep with ⟨cs, ⟨s1, m1, l1⟩, ⟨s2, m2, l2⟩, ⟨s3, m3, l3⟩, mu, nu⟩
   simp [forceEndpointCertStrict]
 
-/-! ### Proof-free `(num, den)` pre-rational caching of cell-independent system blocks -/
-
-abbrev PreRat := Int × Int
-
-def toPreRat (q : ℚ) : PreRat := (q.num, (q.den : Int))
-
-def forcePreRat (q : ℚ) : StrictVal PreRat :=
-  match forceIntStrict q.num, forceIntStrict (q.den : Int) with
-  | ⟨n⟩, ⟨d⟩ => ⟨(n, d)⟩
-
-@[simp]
-lemma forcePreRat_eq (q : ℚ) : forcePreRat q = ⟨toPreRat q⟩ := by
-  simp [forcePreRat, toPreRat]
-
-def toPreTerms : List (Fin 29 × ℚ) → List (Fin 29 × PreRat)
-  | [] => []
-  | (k, q) :: ts => (k, toPreRat q) :: toPreTerms ts
-
-def forcePreTerms : List (Fin 29 × ℚ) → StrictVal (List (Fin 29 × PreRat))
-  | [] => ⟨[]⟩
-  | (k, q) :: ts =>
-    match forcePreRat q, forcePreTerms ts with
-    | ⟨p⟩, ⟨rest⟩ => ⟨(k, p) :: rest⟩
-
-@[simp]
-lemma forcePreTerms_eq (ts : List (Fin 29 × ℚ)) : forcePreTerms ts = ⟨toPreTerms ts⟩ := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih => rcases hd with ⟨k, q⟩; simp [forcePreTerms, toPreTerms, ih]
-
-def toPreForm (f : SparseForm ℚ) : SparseForm PreRat :=
-  ⟨toPreRat f.const, toPreTerms f.terms⟩
-
-def forcePreForm (f : SparseForm ℚ) : StrictVal (SparseForm PreRat) :=
-  match forcePreRat f.const, forcePreTerms f.terms with
-  | ⟨c⟩, ⟨ts⟩ => ⟨⟨c, ts⟩⟩
-
-@[simp]
-lemma forcePreForm_eq (f : SparseForm ℚ) : forcePreForm f = ⟨toPreForm f⟩ := by
-  rcases f with ⟨c, ts⟩; simp [forcePreForm, toPreForm]
-
-def forcePreFormList : List (SparseForm ℚ) → StrictVal (List (SparseForm PreRat))
-  | [] => ⟨[]⟩
-  | f :: fs =>
-    match forcePreForm f, forcePreFormList fs with
-    | ⟨p⟩, ⟨rest⟩ => ⟨p :: rest⟩
-
-@[simp]
-lemma forcePreFormList_eq (fs : List (SparseForm ℚ)) :
-    forcePreFormList fs = ⟨fs.map toPreForm⟩ := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih => simp [forcePreFormList, ih]
-
-def forcePreFormMat : List (List (SparseForm ℚ)) → StrictVal (List (List (SparseForm PreRat)))
-  | [] => ⟨[]⟩
-  | r :: rs =>
-    match forcePreFormList r, forcePreFormMat rs with
-    | ⟨pr⟩, ⟨prs⟩ => ⟨pr :: prs⟩
-
-@[simp]
-lemma forcePreFormMat_eq (rs : List (List (SparseForm ℚ))) :
-    forcePreFormMat rs = ⟨rs.map (List.map toPreForm)⟩ := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih => simp [forcePreFormMat, ih]
-
-def scalePreRatB (S : Int) (p : PreRat) : Option Int :=
-  if intEqB (Int.emod S p.2) (Int.ofNat 0) then
-    match forceIntStrict (Int.mul p.1 (Int.ediv S p.2)) with
-    | ⟨v⟩ => some v
-  else none
-
-@[simp]
-lemma scalePreRatB_toPreRat (S : Int) (q : ℚ) :
-    scalePreRatB S (toPreRat q) = scaleRatExact S q := by
-  unfold scalePreRatB toPreRat scaleRatExact
-  dsimp only
-  change (if intEqB (S % (q.den : Int)) 0 then
-      match forceIntStrict (q.num * (S / (q.den : Int))) with | ⟨v⟩ => some v
-    else none) = _
-  rw [intEqB_eq]
-  cases S % (q.den : Int) == 0 <;> simp
-
-def scalePreTermsB (S : Int) : List (Fin 29 × PreRat) → Option (List (Fin 29 × Int))
-  | [] => some []
-  | (k, p) :: rest =>
-    match scalePreRatB S p, scalePreTermsB S rest with
-    | some m, some rest' => some ((k, m) :: rest')
-    | _, _ => none
-
-@[simp]
-lemma scalePreTermsB_toPreTerms (S : Int) (ts : List (Fin 29 × ℚ)) :
-    scalePreTermsB S (toPreTerms ts) = scaleTermsExact S ts := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih =>
-    rcases hd with ⟨k, q⟩
-    unfold toPreTerms scalePreTermsB scaleTermsExact
-    rw [scalePreRatB_toPreRat, ih]
-    cases scaleRatExact S q <;> cases scaleTermsExact S tl <;> rfl
-
-def scalePreFormB (S : Int) (f : SparseForm PreRat) : Option (SparseForm Int) :=
-  match scalePreRatB S f.const, scalePreTermsB S f.terms with
-  | some c, some ts => some ⟨c, ts⟩
-  | _, _ => none
-
-@[simp]
-lemma scalePreFormB_toPreForm (S : Int) (f : SparseForm ℚ) :
-    scalePreFormB S (toPreForm f) = scaleFormExact S f := by
-  rcases f with ⟨c, ts⟩
-  unfold toPreForm scalePreFormB scaleFormExact
-  dsimp only
-  rw [scalePreRatB_toPreRat, scalePreTermsB_toPreTerms]
-  cases scaleRatExact S c <;> cases scaleTermsExact S ts <;> rfl
-
-def scalePreFormListB (S : Int) : List (SparseForm PreRat) → Option (List (SparseForm Int))
-  | [] => some []
-  | f :: fs =>
-    match scalePreFormB S f, scalePreFormListB S fs with
-    | some fi, some fsi => some (fi :: fsi)
-    | _, _ => none
-
-@[simp]
-lemma scalePreFormListB_map (S : Int) (fs : List (SparseForm ℚ)) :
-    scalePreFormListB S (fs.map toPreForm) = scaleFormListExact S fs := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih =>
-    simp only [List.map_cons]
-    unfold scalePreFormListB scaleFormListExact
-    rw [scalePreFormB_toPreForm, ih]
-    cases scaleFormExact S f <;> cases scaleFormListExact S fs <;> rfl
-
-def scalePreFormMatB (S : Int) :
-    List (List (SparseForm PreRat)) → Option (List (List (SparseForm Int)))
-  | [] => some []
-  | r :: rs =>
-    match scalePreFormListB S r, scalePreFormMatB S rs with
-    | some ri, some rsi => some (ri :: rsi)
-    | _, _ => none
-
-private lemma scalePreFormMatB_goRows (n : Nat) (S : Int) (B : Fin n → Fin n → SparseForm ℚ) :
+private lemma scalePreFormMatB_goRows (n : Nat) (S : Int) (B : Fin n → Fin n → SparseAffineForm 29 ℚ) :
     ∀ (rs : List (Fin n)),
       scalePreFormMatB S ((rs.map (fun r => (List.finRange n).map (fun c => B r c))).map
         (List.map toPreForm)) =
@@ -686,75 +246,11 @@ private lemma scalePreFormMatB_goRows (n : Nat) (S : Int) (B : Fin n → Fin n �
     cases scaleFormListExact S ((List.finRange n).map (fun c => B r c)) <;>
       cases scaleMatrixFormsExact.goRows n S B rs <;> rfl
 
-lemma scalePreFormMatB_eq (n : Nat) (S : Int) (B : Fin n → Fin n → SparseForm ℚ) :
+lemma scalePreFormMatB_eq (n : Nat) (S : Int) (B : Fin n → Fin n → SparseAffineForm 29 ℚ) :
     scalePreFormMatB S (((List.finRange n).map (fun r => (List.finRange n).map (fun c => B r c))).map
       (List.map toPreForm)) =
       scaleMatrixFormsExact n S B :=
   scalePreFormMatB_goRows n S B (List.finRange n)
-
-def scaleRatExactB (S : Int) (q : ℚ) : Option Int :=
-  let d : Int := Int.ofNat q.den
-  if intEqB (Int.emod S d) (Int.ofNat 0) then
-    match forceIntStrict (Int.mul q.num (Int.ediv S d)) with
-    | ⟨v⟩ => some v
-  else none
-
-@[simp]
-lemma scaleRatExactB_eq (S : Int) (q : ℚ) : scaleRatExactB S q = scaleRatExact S q := by
-  unfold scaleRatExactB scaleRatExact
-  dsimp only
-  change (if intEqB (S % (q.den : Int)) 0 = true then
-      match forceIntStrict (q.num * (S / (q.den : Int))) with | ⟨v⟩ => some v
-    else none) = _
-  rw [intEqB_eq]
-  cases S % (q.den : Int) == 0 <;> simp
-
-def scaleTermsExactB (S : Int) : List (Fin 29 × ℚ) → Option (List (Fin 29 × Int))
-  | [] => some []
-  | (k, q) :: rest =>
-    match scaleRatExactB S q, scaleTermsExactB S rest with
-    | some m, some rest' => some ((k, m) :: rest')
-    | _, _ => none
-
-@[simp]
-lemma scaleTermsExactB_eq (S : Int) (ts : List (Fin 29 × ℚ)) :
-    scaleTermsExactB S ts = scaleTermsExact S ts := by
-  induction ts with
-  | nil => rfl
-  | cons hd tl ih =>
-    rcases hd with ⟨k, q⟩
-    unfold scaleTermsExactB scaleTermsExact
-    rw [scaleRatExactB_eq, ih]
-    cases scaleRatExact S q <;> cases scaleTermsExact S tl <;> rfl
-
-def scaleFormExactB (S : Int) (f : SparseForm ℚ) : Option (SparseForm Int) :=
-  match scaleRatExactB S f.const, scaleTermsExactB S f.terms with
-  | some c, some ts => some ⟨c, ts⟩
-  | _, _ => none
-
-@[simp]
-lemma scaleFormExactB_eq (S : Int) (f : SparseForm ℚ) :
-    scaleFormExactB S f = scaleFormExact S f := by
-  unfold scaleFormExactB scaleFormExact
-  rw [scaleRatExactB_eq, scaleTermsExactB_eq]
-  cases scaleRatExact S f.const <;> cases scaleTermsExact S f.terms <;> rfl
-
-def scaleFormListExactB (S : Int) : List (SparseForm ℚ) → Option (List (SparseForm Int))
-  | [] => some []
-  | f :: fs =>
-    match scaleFormExactB S f, scaleFormListExactB S fs with
-    | some fi, some fsi => some (fi :: fsi)
-    | _, _ => none
-
-@[simp]
-lemma scaleFormListExactB_eq (S : Int) (fs : List (SparseForm ℚ)) :
-    scaleFormListExactB S fs = scaleFormListExact S fs := by
-  induction fs with
-  | nil => rfl
-  | cons f fs ih =>
-    unfold scaleFormListExactB scaleFormListExact
-    rw [scaleFormExactB_eq, ih]
-    cases scaleFormExact S f <;> cases scaleFormListExact S fs <;> rfl
 
 /-! ### Proof-free `Acc30` operations, zero-skipping accumulation, and list peeling -/
 
@@ -880,7 +376,7 @@ private lemma foldl_addVar_zero :
     simp only [List.foldl_cons, h0]
     exact foldl_addVar_zero ts a
 
-def addScaledFormStrict (a : Acc30) (w : Int) (f : SparseForm Int) : Acc30 :=
+def addScaledFormStrict (a : Acc30) (w : Int) (f : SparseAffineForm 29 Int) : Acc30 :=
   if intEqB w (Int.ofNat 0) then a
   else
     match f.terms with
@@ -894,7 +390,7 @@ def addScaledFormStrict (a : Acc30) (w : Int) (f : SparseForm Int) : Acc30 :=
            v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28⟩
 
 @[simp]
-lemma addScaledFormStrict_eq (a : Acc30) (w : Int) (f : SparseForm Int) :
+lemma addScaledFormStrict_eq (a : Acc30) (w : Int) (f : SparseAffineForm 29 Int) :
     addScaledFormStrict a w f = a.addScaledForm w f := by
   unfold addScaledFormStrict Acc30.addScaledForm
   change (if intEqB w 0 then a else _) = _
@@ -914,11 +410,11 @@ lemma addScaledFormStrict_eq (a : Acc30) (w : Int) (f : SparseForm Int) :
     simp only [↓reduceIte, zero_mul, hc0]
     exact (foldl_addVar_zero f.terms a).symm
 
-def ofFormStrict (f : SparseForm Int) : Acc30 :=
+def ofFormStrict (f : SparseAffineForm 29 Int) : Acc30 :=
   addScaledFormStrict Acc30.zero 1 f
 
 @[simp]
-lemma ofFormStrict_eq (f : SparseForm Int) : ofFormStrict f = Acc30.ofForm f := by
+lemma ofFormStrict_eq (f : SparseAffineForm 29 Int) : ofFormStrict f = Acc30.ofForm f := by
   simp [ofFormStrict, Acc30.ofForm]
 
 private lemma getD_zero_eq_headD {α : Type} (xs : List α) (d : α) :
@@ -929,10 +425,10 @@ private lemma getD_succ_eq_tail {α : Type} (xs : List α) (i : Nat) (d : α) :
     xs.getD (i + 1) d = xs.tail.getD i d := by
   cases xs <;> rfl
 
-def accumListPeel : Nat → Acc30 → List Int → List (SparseForm Int) → Acc30
+def accumListPeel : Nat → Acc30 → List Int → List (SparseAffineForm 29 Int) → Acc30
   | 0, acc, _, _ => acc
   | k + 1, acc, ws, fs =>
-    match addScaledFormStrict acc (ws.headD 0) (fs.headD SparseForm.zero) with
+    match addScaledFormStrict acc (ws.headD 0) (fs.headD SparseAffineForm.zero) with
     | ⟨c, v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14,
        v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28⟩ =>
       accumListPeel k
@@ -941,7 +437,7 @@ def accumListPeel : Nat → Acc30 → List Int → List (SparseForm Int) → Acc
         ws.tail fs.tail
 
 @[simp]
-lemma accumListPeel_eq (n : Nat) (acc : Acc30) (ws : List Int) (fs : List (SparseForm Int)) :
+lemma accumListPeel_eq (n : Nat) (acc : Acc30) (ws : List Int) (fs : List (SparseAffineForm 29 Int)) :
     accumListPeel n acc ws fs = accumListInt n acc ws fs := by
   unfold accumListInt
   induction n generalizing acc ws fs with
@@ -951,11 +447,11 @@ lemma accumListPeel_eq (n : Nat) (acc : Acc30) (ws : List Int) (fs : List (Spars
     rw [List.finRange_succ, List.foldl_cons, List.foldl_map]
     simp only [Fin.val_zero, Fin.val_succ, getD_zero_eq_headD, getD_succ_eq_tail,
       addScaledFormStrict_eq]
-    cases acc.addScaledForm (ws.headD 0) (fs.headD SparseForm.zero)
+    cases acc.addScaledForm (ws.headD 0) (fs.headD SparseAffineForm.zero)
     exact ih _ ws.tail fs.tail
 
 def accumMatrixPeel (cols : Nat) :
-    Nat → Acc30 → List (List Int) → List (List (SparseForm Int)) → Acc30
+    Nat → Acc30 → List (List Int) → List (List (SparseAffineForm 29 Int)) → Acc30
   | 0, acc, _, _ => acc
   | k + 1, acc, mRows, fRows =>
     match accumListPeel cols acc (mRows.headD []) (fRows.headD []) with
@@ -968,16 +464,16 @@ def accumMatrixPeel (cols : Nat) :
 
 @[simp]
 lemma accumMatrixPeel_eq (n : Nat) (acc : Acc30) (mRows : List (List Int))
-    (fRows : List (List (SparseForm Int))) :
+    (fRows : List (List (SparseAffineForm 29 Int))) :
     accumMatrixPeel n n acc mRows fRows = accumMatrixInt n acc mRows fRows := by
   unfold accumMatrixInt
   have hgen :
-      ∀ (rows : Nat) (a : Acc30) (ms : List (List Int)) (fs : List (List (SparseForm Int))),
+      ∀ (rows : Nat) (a : Acc30) (ms : List (List Int)) (fs : List (List (SparseAffineForm 29 Int))),
         accumMatrixPeel n rows a ms fs =
           (List.finRange rows).foldl (fun a0 r =>
             (List.finRange n).foldl (fun b c =>
               b.addScaledForm (matEntry ms r.val c.val)
-                ((fs.getD r.val []).getD c.val SparseForm.zero)) a0) a := by
+                ((fs.getD r.val []).getD c.val SparseAffineForm.zero)) a0) a := by
     intro rows
     induction rows with
     | zero => intros; rfl
@@ -990,7 +486,7 @@ lemma accumMatrixPeel_eq (n : Nat) (acc : Acc30) (mRows : List (List Int))
       simp only [Fin.val_zero, Fin.val_succ, getD_zero_eq_headD, getD_succ_eq_tail]
       cases (List.finRange n).foldl
         (fun b c => b.addScaledForm ((ms.headD []).getD c.val 0)
-          ((fs.headD []).getD c.val SparseForm.zero)) a
+          ((fs.headD []).getD c.val SparseAffineForm.zero)) a
       exact ih _ ms.tail fs.tail
   exact hgen n acc mRows fRows
 
@@ -1184,18 +680,18 @@ lemma checkEndpointScaledStrict_eq (cert : EndpointCert) (sysI : ScaledSystemInt
     accumMatrixPeel_eq, accumListPeel_eq, acc30AllVarsZeroB_eq]
 
 def checkListSharingPeel (sLo sHi : Int) :
-    Nat → List Int → List (SparseForm Int) → List Int → List (SparseForm Int) → Bool
+    Nat → List Int → List (SparseAffineForm 29 Int) → List Int → List (SparseAffineForm 29 Int) → Bool
   | 0, _, _, _, _ => true
   | k + 1, wLo, fLo, wHi, fHi =>
-    let qLo := fLo.headD SparseForm.zero
-    let qHi := fHi.headD SparseForm.zero
+    let qLo := fLo.headD SparseAffineForm.zero
+    let qHi := fHi.headD SparseAffineForm.zero
     (acc30EqB (ofFormStrict qLo) (ofFormStrict qHi) ||
       intEqB (Int.mul (wLo.headD (Int.ofNat 0)) sHi) (Int.mul (wHi.headD (Int.ofNat 0)) sLo)) &&
     checkListSharingPeel sLo sHi k wLo.tail fLo.tail wHi.tail fHi.tail
 
 @[simp]
-lemma checkListSharingPeel_eq (n : Nat) (sLo : Int) (wLo : List Int) (fLo : List (SparseForm Int))
-    (sHi : Int) (wHi : List Int) (fHi : List (SparseForm Int)) :
+lemma checkListSharingPeel_eq (n : Nat) (sLo : Int) (wLo : List Int) (fLo : List (SparseAffineForm 29 Int))
+    (sHi : Int) (wHi : List Int) (fHi : List (SparseAffineForm 29 Int)) :
     checkListSharingPeel sLo sHi n wLo fLo wHi fHi =
       checkListSharing n sLo wLo fLo sHi wHi fHi := by
   unfold checkListSharing
@@ -1210,8 +706,8 @@ lemma checkListSharingPeel_eq (n : Nat) (sLo : Int) (wLo : List Int) (fLo : List
     rfl
 
 def checkMatrixSharingPeel (cols : Nat) (sLo sHi : Int) :
-    Nat → List (List Int) → List (List (SparseForm Int)) →
-      List (List Int) → List (List (SparseForm Int)) → Bool
+    Nat → List (List Int) → List (List (SparseAffineForm 29 Int)) →
+      List (List Int) → List (List (SparseAffineForm 29 Int)) → Bool
   | 0, _, _, _, _ => true
   | k + 1, mLo, fLo, mHi, fHi =>
     checkListSharingPeel sLo sHi cols (mLo.headD []) (fLo.headD [])
@@ -1220,19 +716,19 @@ def checkMatrixSharingPeel (cols : Nat) (sLo sHi : Int) :
 
 @[simp]
 lemma checkMatrixSharingPeel_eq (n : Nat) (sLo : Int) (mLo : List (List Int))
-    (fLo : List (List (SparseForm Int)))
-    (sHi : Int) (mHi : List (List Int)) (fHi : List (List (SparseForm Int))) :
+    (fLo : List (List (SparseAffineForm 29 Int)))
+    (sHi : Int) (mHi : List (List Int)) (fHi : List (List (SparseAffineForm 29 Int))) :
     checkMatrixSharingPeel n sLo sHi n mLo fLo mHi fHi =
       checkMatrixSharing n sLo mLo fLo sHi mHi fHi := by
   unfold checkMatrixSharing
   have hgen :
-      ∀ (rows : Nat) (ms0 : List (List Int)) (fs0 : List (List (SparseForm Int)))
-        (ms1 : List (List Int)) (fs1 : List (List (SparseForm Int))),
+      ∀ (rows : Nat) (ms0 : List (List Int)) (fs0 : List (List (SparseAffineForm 29 Int)))
+        (ms1 : List (List Int)) (fs1 : List (List (SparseAffineForm 29 Int))),
         checkMatrixSharingPeel n sLo sHi rows ms0 fs0 ms1 fs1 =
           (List.finRange rows).all (fun r =>
             (List.finRange n).all (fun c =>
-              let qLo := (fs0.getD r.val []).getD c.val SparseForm.zero
-              let qHi := (fs1.getD r.val []).getD c.val SparseForm.zero
+              let qLo := (fs0.getD r.val []).getD c.val SparseAffineForm.zero
+              let qHi := (fs1.getD r.val []).getD c.val SparseAffineForm.zero
               (Acc30.ofForm qLo == Acc30.ofForm qHi) ||
                 (matEntry ms0 r.val c.val * sHi == matEntry ms1 r.val c.val * sLo))) := by
     intro rows
@@ -1325,18 +821,18 @@ lemma checkCoverTreeB_eq (cells : List RelaxedCell) (box : RelaxedCell) (tree : 
 
 /-- Precomputed `(num, den)` matrices for the cell-independent blocks on an `IntervalSpec`. -/
 structure PreBaseBlocks where
-  g11Lo : List (List (SparseForm PreRat))
-  g11Hi : List (List (SparseForm PreRat))
-  m3 : List (List (SparseForm PreRat))
-  d2 : List (List (SparseForm PreRat))
-  eqs : List (SparseForm PreRat)
+  g11Lo : List (List (SparseAffineForm 29 PreRat))
+  g11Hi : List (List (SparseAffineForm 29 PreRat))
+  m3 : List (List (SparseAffineForm 29 PreRat))
+  d2 : List (List (SparseAffineForm 29 PreRat))
+  eqs : List (SparseAffineForm 29 PreRat)
 
 def buildCellIneqsQ (beta : ℚ) (alpha gamma : ℚ × ℚ) (x t : ℚ) (C : RelaxedCell) :
-    List (SparseForm ℚ) :=
+    List (SparseAffineForm 29 ℚ) :=
   (buildRelaxedSystemQ beta alpha gamma x t C).inequalities
 
-def scaleSystemWithBaseB (S : Int) (g11 m3 d2 : List (List (SparseForm PreRat)))
-    (eqs : List (SparseForm PreRat)) (ineqsQ : List (SparseForm ℚ)) :
+def scaleSystemWithBaseB (S : Int) (g11 m3 d2 : List (List (SparseAffineForm 29 PreRat)))
+    (eqs : List (SparseAffineForm 29 PreRat)) (ineqsQ : List (SparseAffineForm 29 ℚ)) :
     Option ScaledSystemInt :=
   match scalePreFormMatB S g11,
         scalePreFormMatB S m3,

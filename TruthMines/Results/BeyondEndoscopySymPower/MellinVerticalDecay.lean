@@ -12,11 +12,12 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.ZetaValues
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaRatio
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaStripBounds
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
 public import TruthMines.Results.BeyondEndoscopySymPower.LaurentDichotomy
 public import TruthMines.Results.BeyondEndoscopySymPower.Statement
-public import TruthMines.Results.BeyondEndoscopySymPower.ZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RiemannZetaVerticalBounds
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RegularizedRiemannZeta
 
 /-!
 # Completed Zeta Quotient $U(w)$, Entire Angle-Split Kernel $D_x(w)$, and Exponential Vertical Decay
@@ -44,6 +45,8 @@ namespace TruthMines.Results.BeyondEndoscopySymPower
 open Complex Filter MeasureTheory Set
 open scoped BigOperators Topology Interval ComplexConjugate
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
+open TruthMines.Core.NumberTheory.Analytic (poleFreeLFunction_modOne_eq_riemannZeta₁
+  norm_trapezoidTerm_le poleFreeLFunction_ne_zero_of_one_le_re trapezoidTerm riemannZeta₁_eq_trapezoid)
 
 noncomputable section
 
@@ -297,159 +300,7 @@ theorem U_mellin_eq_explicit {w : ℂ} (hw : 0 < w.re) (hw4 : 4 * w ≠ 1) :
   rw [show Gamma ((w * 2 + 1) / 2) = Gamma (1 / 2 + w) by congr 1; ring]
   linear_combination (w * Gamma w * z4 * 16 - Gamma w * z4 * 4) * hG_inv
 
-/-! ## 3. Exact Critical-Line Gamma Norm & Polynomial Vertical Strip Bounds -/
-
-/-- Exact critical-line Gamma norm identity $\|\Gamma(1/2 + i t)\|^2 = \pi / \cosh(\pi t)$. -/
-lemma norm_sq_gamma_half_add_mul_I_eq (t : ℝ) :
-    ‖Gamma ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 = Real.pi / Real.cosh (Real.pi * t) := by
-  let z : ℂ := (1 / 2 : ℂ) + (t : ℂ) * I
-  have h1sub : 1 - z = conj z := by
-    dsimp [z]; apply Complex.ext <;> simp; norm_num
-  have href := Complex.Gamma_mul_Gamma_one_sub z
-  rw [h1sub, Complex.Gamma_conj, Complex.mul_conj'] at href
-  have hsin : Complex.sin ((Real.pi : ℂ) * z) = ((Real.cosh (Real.pi * t) : ℝ) : ℂ) := by
-    dsimp [z]
-    rw [show (Real.pi : ℂ) * ((1 / 2 : ℂ) + (t : ℂ) * I) =
-        ((Real.pi * t : ℝ) : ℂ) * I + (Real.pi : ℂ) / 2 by push_cast; ring]
-    rw [Complex.sin_add, Complex.sin_pi_div_two, Complex.cos_pi_div_two,
-      mul_zero, zero_add, mul_one, Complex.cos, Complex.ofReal_cosh, Complex.cosh]
-    have hi1 : (((Real.pi * t : ℝ) : ℂ) * I) * I = -((Real.pi * t : ℝ) : ℂ) := by
-      rw [mul_assoc, Complex.I_mul_I]; ring
-    have hi2 : (-(((Real.pi * t : ℝ) : ℂ) * I)) * I = ((Real.pi * t : ℝ) : ℂ) := by
-      rw [neg_mul, hi1, neg_neg]
-    rw [hi1, hi2, add_comm (Complex.exp (-((Real.pi * t : ℝ) : ℂ)))]
-  rw [hsin, ← Complex.ofReal_div, ← Complex.ofReal_pow] at href
-  exact Complex.ofReal_injective href
-
-lemma norm_sq_gamma_half_add_mul_I (t : ℝ) :
-    (Real.pi / 2) * Real.exp (-Real.pi * |t|) ≤
-        ‖Gamma ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ∧
-      ‖Gamma ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
-        (2 * Real.pi) * Real.exp (-Real.pi * |t|) := by
-  rw [norm_sq_gamma_half_add_mul_I_eq t]
-  have hcosh_pos : 0 < Real.cosh (Real.pi * t) := Real.cosh_pos _
-  have hcosh_ge : Real.exp (Real.pi * |t|) / 2 ≤ Real.cosh (Real.pi * t) := by
-    rw [Real.cosh_eq]
-    rcases le_or_gt 0 t with ht | ht
-    · rw [abs_of_nonneg ht]; linarith [Real.exp_pos (-(Real.pi * t))]
-    · rw [abs_of_neg ht, show -(Real.pi * t) = Real.pi * (-t) by ring]
-      linarith [Real.exp_pos (Real.pi * t)]
-  have hcosh_le : Real.cosh (Real.pi * t) ≤ 2 * Real.exp (Real.pi * |t|) := by
-    rw [Real.cosh_eq]
-    have h1 : Real.exp (Real.pi * t) ≤ Real.exp (Real.pi * |t|) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (le_abs_self t) Real.pi_pos.le)
-    have h2 : Real.exp (-(Real.pi * t)) ≤ Real.exp (Real.pi * |t|) := by
-      rw [show -(Real.pi * t) = Real.pi * (-t) by ring]
-      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (neg_le_abs t) Real.pi_pos.le)
-    linarith [Real.exp_pos (Real.pi * |t|)]
-  have hexp_inv : (Real.exp (Real.pi * |t|))⁻¹ = Real.exp (-Real.pi * |t|) := by
-    rw [← Real.exp_neg, neg_mul]
-  constructor
-  · calc (Real.pi / 2) * Real.exp (-Real.pi * |t|)
-        = Real.pi / (2 * Real.exp (Real.pi * |t|)) := by rw [← hexp_inv]; ring
-      _ ≤ Real.pi / Real.cosh (Real.pi * t) :=
-          div_le_div_of_nonneg_left Real.pi_pos.le hcosh_pos hcosh_le
-  · calc Real.pi / Real.cosh (Real.pi * t)
-        ≤ Real.pi / (Real.exp (Real.pi * |t|) / 2) :=
-          div_le_div_of_nonneg_left Real.pi_pos.le (by positivity) hcosh_ge
-      _ = (2 * Real.pi) * Real.exp (-Real.pi * |t|) := by rw [← hexp_inv]; ring
-
-/-- Uniform Gamma upper and lower vertical bounds on any positive real-part strip `[a, b]`. -/
-lemma exists_gamma_strip_exp_bounds {a b : ℝ} (ha : 0 < a) (_hab : a ≤ b) :
-    ∃ (C₁ C₂ M : ℝ), 0 < C₁ ∧ 0 < C₂ ∧ 0 ≤ M ∧
-      ∀ s : ℂ, a ≤ s.re → s.re ≤ b →
-        C₁ * ((1 + |s.im|) ^ (-M)) * Real.exp (-(Real.pi / 2) * |s.im|) ≤ ‖Gamma s‖ ∧
-        ‖Gamma s‖ ≤ C₂ * ((1 + |s.im|) ^ M) * Real.exp (-(Real.pi / 2) * |s.im|) := by
-  let a' : ℝ := min a (1 / 2)
-  let b' : ℝ := max b (1 / 2)
-  have ha'_pos : 0 < a' := lt_min ha (by norm_num)
-  have ha'b' : a' ≤ b' := (min_le_right _ _).trans (le_max_right _ _)
-  obtain ⟨C, hC, hrat⟩ := gamma_ratio_vertical_strip ha'_pos ha'b'
-  let M : ℝ := max (|a' - 1 / 2|) (|b' - 1 / 2|) + 1
-  have hM_nonneg : 0 ≤ M := by dsimp [M]; positivity
-  let K : ℝ := Real.exp (C * (b' - a'))
-  have hK_pos : 0 < K := Real.exp_pos _
-  refine ⟨Real.sqrt (Real.pi / 2) / K, Real.sqrt (2 * Real.pi) * K, M,
-    by positivity, by positivity, hM_nonneg, ?_⟩
-  intro s hsa hsb
-  have hs_eq : s = ((s.re : ℂ) + ((s.im : ℂ) * I)) := by apply Complex.ext <;> simp
-  have hsa' : a' ≤ s.re := (min_le_left _ _).trans hsa
-  have hsb' : s.re ≤ b' := hsb.trans (le_max_left _ _)
-  have hhalf_a' : a' ≤ (1 / 2 : ℝ) := min_le_right _ _
-  have hhalf_b' : (1 / 2 : ℝ) ≤ b' := le_max_right _ _
-  obtain ⟨hsq_lo, hsq_hi⟩ := norm_sq_gamma_half_add_mul_I s.im
-  let z_half : ℂ := (1 / 2 : ℂ) + (s.im : ℂ) * I
-  have hGhalf_ne : Gamma z_half ≠ 0 :=
-    Complex.Gamma_ne_zero_of_re_pos (by dsimp [z_half]; norm_num)
-  have hGs_ne : Gamma s ≠ 0 :=
-    Complex.Gamma_ne_zero_of_re_pos (lt_of_lt_of_le ha hsa)
-  have hhalf_hi : ‖Gamma z_half‖ ≤ Real.sqrt (2 * Real.pi) * Real.exp (-(Real.pi / 2) * |s.im|) := by
-    have h1 := Real.sqrt_le_sqrt hsq_hi
-    rw [Real.sqrt_sq (norm_nonneg _),
-      Real.sqrt_mul (by positivity : 0 ≤ 2 * Real.pi),
-      show Real.exp (-Real.pi * |s.im|) = (Real.exp (-(Real.pi / 2) * |s.im|)) ^ 2 by
-        rw [← Real.exp_nat_mul]; congr 1; ring,
-      Real.sqrt_sq (Real.exp_pos _).le] at h1
-    exact h1
-  have hhalf_lo : Real.sqrt (Real.pi / 2) * Real.exp (-(Real.pi / 2) * |s.im|) ≤ ‖Gamma z_half‖ := by
-    have h1 := Real.sqrt_le_sqrt hsq_lo
-    rw [Real.sqrt_sq (norm_nonneg _),
-      Real.sqrt_mul (by positivity : 0 ≤ Real.pi / 2),
-      show Real.exp (-Real.pi * |s.im|) = (Real.exp (-(Real.pi / 2) * |s.im|)) ^ 2 by
-        rw [← Real.exp_nat_mul]; congr 1; ring,
-      Real.sqrt_sq (Real.exp_pos _).le] at h1
-    exact h1
-  have h1y : 1 ≤ 1 + |s.im| := by linarith [abs_nonneg s.im]
-  have habs_diff : |s.re - 1 / 2| ≤ b' - a' := by rw [abs_le]; constructor <;> linarith
-  have habs_M : |s.re - 1 / 2| ≤ M := by
-    dsimp [M]
-    have h1 : s.re - 1 / 2 ≤ max (|a' - 1 / 2|) (|b' - 1 / 2|) :=
-      ((sub_le_sub_right hsb' _).trans (le_abs_self _)).trans (le_max_right _ _)
-    have h2 : -(s.re - 1 / 2) ≤ max (|a' - 1 / 2|) (|b' - 1 / 2|) := by
-      have : 1 / 2 - s.re ≤ |a' - 1 / 2| := by
-        rw [← abs_neg, neg_sub]; exact (sub_le_sub_left hsa' _).trans (le_abs_self _)
-      exact (by linarith : -(s.re - 1 / 2) ≤ |a' - 1 / 2|).trans (le_max_left _ _)
-    have hmax : |s.re - 1 / 2| ≤ max (|a' - 1 / 2|) (|b' - 1 / 2|) :=
-      abs_le.mpr ⟨by linarith, h1⟩
-    linarith
-  constructor
-  · have hr := hrat s.re (1 / 2) s.im 0 hsa' hsb' hhalf_a' hhalf_b'
-    simp only [add_zero, abs_zero, show ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) by norm_num] at hr
-    rw [← hs_eq, norm_div] at hr
-    have hexp_le : Real.exp (C * |1 / 2 - s.re|) ≤ K := by
-      dsimp [K]; rw [abs_sub_comm]
-      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left habs_diff hC.le)
-    have hrpow_le : (1 + |s.im|) ^ ((1 / 2 : ℝ) - s.re) ≤ (1 + |s.im|) ^ M :=
-      Real.rpow_le_rpow_of_exponent_le h1y ((le_abs_self _).trans (by rwa [abs_sub_comm]))
-    have hprod_le : ‖Gamma z_half‖ ≤ (K * (1 + |s.im|) ^ M) * ‖Gamma s‖ := by
-      have hdiv := (div_le_iff₀ (norm_pos_iff.mpr hGs_ne)).mp hr
-      refine hdiv.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-      exact mul_le_mul hexp_le hrpow_le (by positivity) (by positivity)
-    have hKM_pos : 0 < K * (1 + |s.im|) ^ M := by positivity
-    have hlo' : ‖Gamma z_half‖ / (K * (1 + |s.im|) ^ M) ≤ ‖Gamma s‖ :=
-      (div_le_iff₀ hKM_pos).mpr (by linarith)
-    refine le_trans ?_ hlo'
-    rw [Real.rpow_neg (by positivity)]
-    calc (Real.sqrt (Real.pi / 2) / K) * ((1 + |s.im|) ^ M)⁻¹ * Real.exp (-(Real.pi / 2) * |s.im|)
-        = (Real.sqrt (Real.pi / 2) * Real.exp (-(Real.pi / 2) * |s.im|)) / (K * (1 + |s.im|) ^ M) := by
-            field_simp [hK_pos.ne']
-      _ ≤ ‖Gamma z_half‖ / (K * (1 + |s.im|) ^ M) :=
-          div_le_div_of_nonneg_right hhalf_lo hKM_pos.le
-  · have hr := hrat (1 / 2) s.re s.im 0 hhalf_a' hhalf_b' hsa' hsb'
-    simp only [add_zero, abs_zero, show ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) by norm_num] at hr
-    rw [← hs_eq, norm_div] at hr
-    have hexp_le : Real.exp (C * |s.re - 1 / 2|) ≤ K := by
-      dsimp [K]; exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left habs_diff hC.le)
-    have hrpow_le : (1 + |s.im|) ^ (s.re - 1 / 2) ≤ (1 + |s.im|) ^ M :=
-      Real.rpow_le_rpow_of_exponent_le h1y ((le_abs_self _).trans habs_M)
-    have hdiv := (div_le_iff₀ (norm_pos_iff.mpr hGhalf_ne)).mp hr
-    calc ‖Gamma s‖
-        ≤ (Real.exp (C * |s.re - 1 / 2|) * (1 + |s.im|) ^ (s.re - 1 / 2)) * ‖Gamma z_half‖ := hdiv
-      _ ≤ (K * (1 + |s.im|) ^ M) * (Real.sqrt (2 * Real.pi) * Real.exp (-(Real.pi / 2) * |s.im|)) :=
-          mul_le_mul (mul_le_mul hexp_le hrpow_le (by positivity) hK_pos.le) hhalf_hi
-            (norm_nonneg _) (by positivity)
-      _ = (Real.sqrt (2 * Real.pi) * K) * ((1 + |s.im|) ^ M) * Real.exp (-(Real.pi / 2) * |s.im|) := by
-          ring
+/-! ## 3. Polynomial Vertical Strip Bounds -/
 
 /-- Uniform polynomial vertical bound on `riemannZeta s` on `[a, b]` for `|Im(s)| ≥ 1`. -/
 theorem exists_riemannZeta_vertical_strip_bound (a b : ℝ) (_hab : a ≤ b) :
@@ -475,8 +326,8 @@ theorem exists_riemannZeta_vertical_strip_bound (a b : ℝ) (_hab : a ≤ b) :
       calc (1 : ℝ) ≤ |z.im| := hz_im
         _ = |(z - 1).im| := by simp
         _ ≤ ‖z - 1‖ := Complex.abs_im_le_norm (z - 1)
-    have htrap := zetaMulSubOne_eq_trapezoid (s := z) (by linarith)
-    rw [zetaMulSubOne_eq_of_ne hz_ne1] at htrap
+    have htrap := riemannZeta₁_eq_trapezoid (s := z) (by linarith)
+    rw [((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hz_ne1)).mp (riemannZeta_eq_inv_sub_mul hz_ne1)).symm] at htrap
     have hterm_le : ∀ n : ℕ,
         ‖trapezoidTerm n z‖ ≤ ((1 : ℝ) / 6) * (((n : ℝ) + 1) ^ (-(3 : ℝ) / 2)) := by
       intro n
@@ -626,28 +477,26 @@ theorem exists_riemannZeta_vertical_strip_bound (a b : ℝ) (_hab : a ≤ b) :
       _ ≤ C_tot * ((1 + |s.im|) ^ M_tot) :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
-/-- Classical de la Vallée Poussin polynomial vertical bound on `‖(zetaMulSubOne s)⁻¹‖` for
+/-- Classical de la Vallée Poussin polynomial vertical bound on `‖(riemannZeta₁ s)⁻¹‖` for
 `1 ≤ Re(s) ≤ 6` (using `DirichletCharacter.norm_LFunction_product_ge_one` with shift
 `ε = c₀ (1 + |Im s|)⁻ᴬ`). -/
-lemma exists_inv_zetaMulSubOne_vertical_bound :
+lemma exists_inv_riemannZeta₁_vertical_bound :
     ∃ (C M : ℝ), 0 < C ∧ 0 ≤ M ∧
       ∀ s : ℂ, (1 : ℝ) ≤ s.re → s.re ≤ 6 →
-        ‖(zetaMulSubOne s)⁻¹‖ ≤ C * ((1 + |s.im|) ^ M) := by
+        ‖(riemannZeta₁ s)⁻¹‖ ≤ C * ((1 + |s.im|) ^ M) := by
   let K_box : Set ℂ := Metric.closedBall (0 : ℂ) 10 ∩ {s : ℂ | (1 : ℝ) ≤ s.re}
   have hK_compact : IsCompact K_box :=
     (isCompact_closedBall (0 : ℂ) 10).inter_right (isClosed_le continuous_const continuous_re)
-  have hZ_ne : ∀ s ∈ K_box, zetaMulSubOne s ≠ 0 := by
+  have hZ_ne : ∀ s ∈ K_box, riemannZeta₁ s ≠ 0 := by
     intro s hs
-    rcases eq_or_ne s 1 with rfl | hs1
-    · rw [zetaMulSubOne_one]; exact one_ne_zero
-    · rw [zetaMulSubOne_eq_of_ne hs1]
-      exact mul_ne_zero (sub_ne_zero.mpr hs1) (riemannZeta_ne_zero_of_one_le_re hs.2)
-  have hZinv_cont : ContinuousOn (fun s : ℂ => (zetaMulSubOne s)⁻¹) K_box :=
-    continuous_zetaMulSubOne.continuousOn.inv₀ hZ_ne
+    rw [← poleFreeLFunction_modOne_eq_riemannZeta₁]
+    exact poleFreeLFunction_ne_zero_of_one_le_re (1 : DirichletCharacter ℂ 1) hs.2
+  have hZinv_cont : ContinuousOn (fun s : ℂ => (riemannZeta₁ s)⁻¹) K_box :=
+    differentiable_riemannZeta₁.continuous.continuousOn.inv₀ hZ_ne
   obtain ⟨s_max, _, hs_max⟩ :=
     hK_compact.exists_isMaxOn ⟨(1 : ℂ), by simp [K_box]⟩ hZinv_cont.norm
-  let M_box : ℝ := ‖(zetaMulSubOne s_max)⁻¹‖ + 2
-  have h_ge2 : ∀ s : ℂ, 2 ≤ s.re → (1 : ℝ) / 2 ≤ ‖zetaMulSubOne s‖ := by
+  let M_box : ℝ := ‖(riemannZeta₁ s_max)⁻¹‖ + 2
+  have h_ge2 : ∀ s : ℂ, 2 ≤ s.re → (1 : ℝ) / 2 ≤ ‖riemannZeta₁ s‖ := by
     intro s hs2
     have hs1 : 1 < s.re := by linarith
     have hs_ne1 : s ≠ 1 := by intro h; rw [h] at hs1; simp at hs1
@@ -680,7 +529,7 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
       rw [norm_mul, norm_one] at this
       nlinarith [norm_nonneg (DirichletCharacter.LFunction (1 : DirichletCharacter ℂ 1) s)]
     rw [DirichletCharacter.LFunction_modOne_eq] at hL
-    rw [zetaMulSubOne_eq_of_ne hs_ne1, norm_mul]
+    rw [((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hs_ne1)).mp (riemannZeta_eq_inv_sub_mul hs_ne1)).symm, norm_mul]
     have h1 : 1 ≤ ‖s - 1‖ := by
       have := Complex.re_le_norm (s - 1)
       simp only [sub_re, one_re] at this; linarith
@@ -732,7 +581,7 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
       calc ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
         _ ≤ 6 + 2 := by linarith
         _ ≤ 10 := by norm_num
-    calc ‖(zetaMulSubOne s)⁻¹‖ ≤ ‖(zetaMulSubOne s_max)⁻¹‖ := hs_max hs_mem
+    calc ‖(riemannZeta₁ s)⁻¹‖ ≤ ‖(riemannZeta₁ s_max)⁻¹‖ := hs_max hs_mem
       _ ≤ M_box * 1 := by dsimp [M_box]; linarith
       _ ≤ (max M_box (c_low⁻¹)) * ((1 + |s.im|) ^ M_exp) :=
           mul_le_mul (le_max_left _ _) hrpow_ge1 zero_le_one
@@ -741,12 +590,12 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
     by_cases hs2 : 2 ≤ s.re
     · rw [norm_inv]
       have hlo := h_ge2 s hs2
-      have hinv : (‖zetaMulSubOne s‖)⁻¹ ≤ 2 := by
+      have hinv : (‖riemannZeta₁ s‖)⁻¹ ≤ 2 := by
         rw [inv_le_comm₀ (lt_of_lt_of_le (by norm_num) hlo) (by norm_num)]; linarith
       have hM_ge2 : (2 : ℝ) ≤ max M_box (c_low⁻¹) :=
-        le_trans (by dsimp [M_box]; linarith [norm_nonneg ((zetaMulSubOne s_max)⁻¹)])
+        le_trans (by dsimp [M_box]; linarith [norm_nonneg ((riemannZeta₁ s_max)⁻¹)])
           (le_max_left _ _)
-      calc (‖zetaMulSubOne s‖)⁻¹ ≤ 2 * 1 := by linarith
+      calc (‖riemannZeta₁ s‖)⁻¹ ≤ 2 * 1 := by linarith
         _ ≤ (max M_box (c_low⁻¹)) * ((1 + |s.im|) ^ M_exp) :=
             mul_le_mul hM_ge2 hrpow_ge1 zero_le_one (by linarith)
     · push Not at hs2
@@ -1014,7 +863,8 @@ lemma exists_inv_zetaMulSubOne_vertical_bound :
                     dsimp [M_exp, A]; linarith [hN_ge1]
           have htri := norm_sub_norm_le (riemannZeta s_ε) (riemannZeta s)
           linarith
-      rw [norm_inv, zetaMulSubOne_eq_of_ne hs_ne1, norm_mul]
+      rw [norm_inv, ((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hs_ne1)).mp
+            (riemannZeta_eq_inv_sub_mul hs_ne1)).symm, norm_mul]
       have hZ_lo : c_low * ((1 + |s.im|) ^ (-M_exp)) ≤ ‖s - 1‖ * ‖riemannZeta s‖ := by
         calc c_low * ((1 + |s.im|) ^ (-M_exp))
             = 1 * (c_low * ((1 + |s.im|) ^ (-M_exp))) := (one_mul _).symm
@@ -1051,7 +901,7 @@ theorem exists_U_mellin_vertical_exp_decay :
   obtain ⟨C_Gden, _, M_Gden, hCGden_pos, _, hMGden_nonneg, hG_den⟩ :=
     exists_gamma_strip_exp_bounds (a := (1 / 2 : ℝ)) (b := 3) (by norm_num) (by norm_num)
   obtain ⟨C_Pinv, M_Pinv, hCPinv_pos, hMPinv_nonneg, hP_inv⟩ :=
-    exists_inv_zetaMulSubOne_vertical_bound
+    exists_inv_riemannZeta₁_vertical_bound
   let C_num : ℝ := 500 * C_Gnum * C_Znum * ((4 : ℝ) ^ (M_Gnum + M_Znum))
   let C_den_inv : ℝ := 4 * (Real.pi ^ (3 : ℝ)) * (C_Gden⁻¹) * C_Pinv *
     ((2 : ℝ) ^ (M_Gden + M_Pinv))
@@ -1184,17 +1034,17 @@ theorem exists_U_mellin_vertical_exp_decay :
           C_den_inv * ((1 + |w.im|) ^ (M_Gden + M_Pinv)) * Real.exp ((Real.pi / 2) * |w.im|) := by
       have hxi_eq :
           xiEntire z₂ =
-            (-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * zetaMulSubOne z₂ := by
+            (-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * riemannZeta₁ z₂ := by
         rw [xiEntire_eq_mul_riemannZeta_of_re_pos (by linarith) hz₂_ne1, Gammaℝ_def,
-          zetaMulSubOne_eq_of_ne hz₂_ne1]
+          ((eq_inv_mul_iff_mul_eq₀ (sub_ne_zero.mpr hz₂_ne1)).mp (riemannZeta_eq_inv_sub_mul hz₂_ne1)).symm]
         ring
       rw [hxi_eq]
-      have hmul_inv : ((-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * zetaMulSubOne z₂)⁻¹ =
-          (zetaMulSubOne z₂)⁻¹ * (Gamma (z₂ / 2))⁻¹ * ((Real.pi : ℂ) ^ (-z₂ / 2))⁻¹ * (-z₂)⁻¹ := by
+      have hmul_inv : ((-z₂) * ((Real.pi : ℂ) ^ (-z₂ / 2)) * Gamma (z₂ / 2) * riemannZeta₁ z₂)⁻¹ =
+          (riemannZeta₁ z₂)⁻¹ * (Gamma (z₂ / 2))⁻¹ * ((Real.pi : ℂ) ^ (-z₂ / 2))⁻¹ * (-z₂)⁻¹ := by
         rw [mul_inv, mul_inv, mul_inv]; ring
       rw [hmul_inv, norm_mul, norm_mul, norm_mul]
       have hP_le :
-          ‖(zetaMulSubOne z₂)⁻¹‖ ≤
+          ‖(riemannZeta₁ z₂)⁻¹‖ ≤
             C_Pinv * ((2 : ℝ) ^ M_Pinv) * ((1 + |w.im|) ^ M_Pinv) := by
         have hp := hP_inv z₂ hz₂_re_lo hz₂_re_hi
         rw [hz₂_im] at hp
@@ -1244,7 +1094,7 @@ theorem exists_U_mellin_vertical_exp_decay :
             _ = |z₂.im| := hz₂_im.symm
             _ ≤ ‖z₂‖ := Complex.abs_im_le_norm z₂
         exact inv_le_one_of_one_le₀ this
-      calc ‖(zetaMulSubOne z₂)⁻¹‖ *
+      calc ‖(riemannZeta₁ z₂)⁻¹‖ *
             ‖(Gamma (z₂ / 2))⁻¹‖ * ‖((Real.pi : ℂ) ^ (-z₂ / 2))⁻¹‖ * ‖(-z₂)⁻¹‖
           ≤ (C_Pinv * ((2 : ℝ) ^ M_Pinv) * ((1 + |w.im|) ^ M_Pinv)) *
               ((C_Gden⁻¹) * ((2 : ℝ) ^ M_Gden) * ((1 + |w.im|) ^ M_Gden) *
