@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.ResolventCommutation
-public import TruthMines.Core.Analysis.EllipticRegularity.Schauder.HolderInclusion
+public import TruthMines.Core.Analysis.HolderSpaces.Inclusion
 
 /-! # The all-order Euclidean Schauder estimate
 
@@ -15,7 +15,7 @@ order in the whole-space bounded Hölder norm.
 set_option backward.isDefEq.respectTransparency false
 
 open Filter MeasureTheory Set
-open scoped NNReal Topology
+open scoped NNReal Topology ContDiff
 
 namespace TruthMines.Core.Analysis.EllipticRegularity.Schauder
 
@@ -36,7 +36,7 @@ def schauderBound (E : Type u) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     2 * heatMoment E 2 α * timeMoment lam (((α:ℝ)-2)/2) +
     2 * schauderHolderFactor E α
 
-private theorem schauderBound_terms {lam : ℝ} (hlam : 0 < lam)
+theorem schauderBound_terms {lam : ℝ} (hlam : 0 < lam)
     {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1) :
     0 ≤ schauderBound E lam α ∧ lam⁻¹ ≤ schauderBound E lam α ∧
     2 * heatMoment E 1 α * timeMoment lam (((α:ℝ)-1)/2) ≤ schauderBound E lam α ∧
@@ -146,7 +146,7 @@ theorem resolvent_bounded_data {lam : ℝ} (hlam : 0 < lam)
       exact fderiv_heatResolvent_input hlam hU1 (norm_nonneg U) (norm_nonneg U) U.norm_apply_le hD
     have hS : 0 ≤ schauderBound E lam α := (schauderBound_terms (E := E) hlam hα₀ hα₁).1
     refine ⟨?_, ?_, ?_⟩
-    · have he : ((m+1+2:ℕ):ℕ∞) = ((m+2:ℕ):ℕ∞)+1 := by exact_mod_cast (by omega : m+1+2 = m+2+1)
+    · have he : ((m+1+2:ℕ):ℕ∞ω) = ((m+2:ℕ):ℕ∞ω)+1 := by exact_mod_cast (by omega : m+1+2 = m+2+1)
       rw [he, contDiff_succ_iff_fderiv, hcomm]
       refine ⟨fun x => (heatResolvent_hasFDerivAt_input hlam hU1 (norm_nonneg U)
         (norm_nonneg U) U.norm_apply_le hD x).differentiableAt, ?_, h.1⟩

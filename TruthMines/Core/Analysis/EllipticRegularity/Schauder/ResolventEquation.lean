@@ -31,10 +31,11 @@ def laplaceTraceCLM : (E [×(2:ℕ)]→L[ℝ] F) →L[ℝ] F :=
   ∑ i : Fin (Module.finrank ℝ E), ContinuousMultilinearMap.apply ℝ
     (fun _ : Fin 2 => E) F ![(stdOrthonormalBasis ℝ E) i, (stdOrthonormalBasis ℝ E) i]
 
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
 theorem laplacian_eq_traceCLM (f : E → F) (x : E) :
     (Δ f) x = laplaceTraceCLM (iteratedFDeriv ℝ 2 f x) := by
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis f (stdOrthonormalBasis ℝ E)]
-  simp only [laplaceTraceCLM, ContinuousLinearMap.sum_apply, ContinuousMultilinearMap.apply_apply]
+  simp only [laplaceTraceCLM, sum_apply, ContinuousMultilinearMap.apply_apply]
 
 private theorem heatConvolve_tendsto_zero_time {f : E → F} (hf : Continuous f)
     {M : ℝ} (hM : 0 ≤ M) (hb : ∀ y, ‖f y‖ ≤ M)
@@ -52,6 +53,7 @@ private theorem heatConvolve_tendsto_zero_time {f : E → F} (hf : Continuous f)
   filter_upwards [self_mem_nhdsWithin] with t ht
   exact norm_heatConvolve_sub_le ht hf hM hb hα₁ hH x
 
+omit [CompleteSpace F] in
 private theorem weightedHeat_tendsto_atTop {lam : ℝ} (hlam : 0 < lam) {f : E → F}
     {M : ℝ} (hM : 0 ≤ M) (hb : ∀ y, ‖f y‖ ≤ M) (x : E) :
     Tendsto (fun t : ℝ => Real.exp (-lam*t) • heatConvolve t f x) atTop (𝓝 0) := by
@@ -62,6 +64,7 @@ private theorem weightedHeat_tendsto_atTop {lam : ℝ} (hlam : 0 < lam) {f : E �
     (by simpa using hlim.mul_const M)
   filter_upwards [Ioi_mem_atTop (0:ℝ)] with t ht
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+  rw [neg_mul]
   exact mul_le_mul_of_nonneg_left (norm_heatConvolve_le ht hM hb x) (Real.exp_pos _).le
 
 theorem heatResolvent_integrable {lam : ℝ} (hlam : 0 < lam) {f : E → F}
@@ -72,6 +75,7 @@ theorem heatResolvent_integrable {lam : ℝ} (hlam : 0 < lam) {f : E → F}
   apply ((timeMoment_integrable hlam (q := 0) (by norm_num)).mul_const M).mono'
     (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn.smul hc).aestronglyMeasurable measurableSet_Ioi)
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  change ‖Real.exp (-lam*t) • heatConvolve t f x‖ ≤ Real.exp (-lam*t)*t^(0:ℝ)*M
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, Real.rpow_zero, mul_one]
   exact mul_le_mul_of_nonneg_left (norm_heatConvolve_le ht hM hb x) (Real.exp_pos _).le
 
@@ -81,8 +85,9 @@ private theorem heatResolvent_laplacian_integrable {lam : ℝ} (hlam : 0 < lam) 
     IntegrableOn (fun t : ℝ => Real.exp (-lam*t) • (Δ (heatConvolve t f)) x) (Ioi 0) := by
   have hi := (laplaceTraceCLM (E := E) (F := F)).integrable_comp
     (resolventJet_integrable hlam hf hM hb hα₀ hα₁ hH 2 le_rfl x)
-  refine hi.congr_fun ?_ measurableSet_Ioi
-  intro t ht
+  apply Integrable.congr hi
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  change laplaceTraceCLM (Real.exp (-lam*t) • heatJet t 2 f x) = Real.exp (-lam*t) • (Δ (heatConvolve t f)) x
   rw [map_smul, laplacian_eq_traceCLM, iteratedFDeriv_heatConvolve ht hf hM hb]
 
 theorem laplacian_heatResolvent {lam : ℝ} (hlam : 0 < lam) {f : E → F}
@@ -96,6 +101,7 @@ theorem laplacian_heatResolvent {lam : ℝ} (hlam : 0 < lam) {f : E → F}
     (resolventJet_integrable hlam hf hM hb hα₀ hα₁ hH 2 le_rfl x)]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht
+  change laplaceTraceCLM (Real.exp (-lam*t) • heatJet t 2 f x) = Real.exp (-lam*t) • (Δ (heatConvolve t f)) x
   rw [map_smul, laplacian_eq_traceCLM, iteratedFDeriv_heatConvolve ht hf hM hb]
 
 /-- The actual right-inverse equation (lam−Δ)Rlam f=f, on positive classical
@@ -111,19 +117,22 @@ theorem heatResolvent_eq {lam : ℝ} (hlam : 0 < lam) {f : E → F}
   have hc : ContinuousWithinAt P (Ici 0) 0 := by
     have hh : Tendsto (fun t : ℝ => Real.exp (-lam*t) • heatConvolve t f x) (𝓝[Ioi 0] 0)
         (𝓝 (f x)) := by
-      have h := ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousAt.tendsto
-        .mono_left nhdsWithin_le_nhds).smul (heatConvolve_tendsto_zero_time hf hM hb hα₀ hα₁ hH x)
-      simpa using h
+      have hc0 : ContinuousAt (fun t : ℝ => Real.exp (-lam*t)) 0 := by fun_prop
+      have hc1 : Tendsto (fun t : ℝ => Real.exp (-lam*t)) (𝓝[Ioi 0] 0) (𝓝 1) := by
+        simpa only [mul_zero, Real.exp_zero] using hc0.tendsto.mono_left nhdsWithin_le_nhds
+      simpa only [one_smul] using hc1.smul (heatConvolve_tendsto_zero_time hf hM hb hα₀ hα₁ hH x)
     have h' : ContinuousWithinAt P (Ioi 0) 0 := by
       rw [ContinuousWithinAt, hP0]
-      exact hh.congr' (by filter_upwards [self_mem_nhdsWithin] with t ht; simp [P, ht])
+      exact hh.congr' (by filter_upwards [self_mem_nhdsWithin] with t ht; simp only [P, ite_eq_left (show 0 < t from ht)])
     convert h'.insert using 1
     ext z
     simp [le_iff_eq_or_lt]
   have hd : ∀ t ∈ Ioi 0, HasDerivAt P (Q t) t := by
     intro t ht
     have hE : HasDerivAt (fun s : ℝ => Real.exp (-lam*s)) (-lam*Real.exp (-lam*t)) t := by
-      convert ((hasDerivAt_id t).const_mul (-lam)).exp using 1 <;> ring
+      have hlin : HasDerivAt (fun s : ℝ => -lam*s) (-lam) t := by
+        simpa using (hasDerivAt_id t).const_mul (-lam)
+      convert hlin.exp using 1; ring
     have h := hE.smul (heatConvolve_hasDerivAt_time ht hf hM hb x)
     have h' : HasDerivAt (fun t => Real.exp (-lam*t) • heatConvolve t f x) (Q t) t := by
       convert h using 1
@@ -131,28 +140,40 @@ theorem heatResolvent_eq {lam : ℝ} (hlam : 0 < lam) {f : E → F}
       module
     apply h'.congr_of_eventuallyEq
     filter_upwards [Ioi_mem_nhds ht] with s hs
-    simp [P, hs]
+    simp only [P, ite_eq_left (show 0 < s from hs)]
   have hI := heatResolvent_integrable hlam hf hM hb x
   have hJ := heatResolvent_laplacian_integrable hlam hf hM hb hα₀ hα₁ hH x
   have hQ : IntegrableOn Q (Ioi 0) := by
-    have h' := hJ.sub (hI.const_smul lam)
-    refine h'.congr_fun ?_ measurableSet_Ioi
-    intro t ht
-    simp only [Q, smul_sub, smul_comm (Real.exp (-lam*t)) lam]
+    have h' := hJ.sub (Integrable.smul lam hI)
+    apply Integrable.congr h'
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    change Real.exp (-lam*t) • (Δ (heatConvolve t f)) x - lam • (Real.exp (-lam*t) • heatConvolve t f x) =
+      Real.exp (-lam*t) • ((Δ (heatConvolve t f)) x - lam • heatConvolve t f x)
+    rw [smul_sub, smul_comm lam (Real.exp (-lam*t))]
   have htop : Tendsto P atTop (𝓝 0) := by
     apply (weightedHeat_tendsto_atTop hlam hM hb x).congr'
     filter_upwards [Ioi_mem_atTop (0:ℝ)] with t ht
-    simp [P, ht]
+    simp only [P, ite_eq_left (show 0 < t from ht)]
   have h := integral_Ioi_of_hasDerivAt_of_tendsto hc hd hQ htop
   rw [hP0, zero_sub] at h
   have hei : (∫ t : ℝ in Ioi 0, Q t) =
     (Δ (heatResolvent lam f)) x - lam • heatResolvent lam f x := by
     rw [laplacian_heatResolvent hlam hf hM hb hα₀ hα₁ hH]
-    unfold heatResolvent Q
-    simp only [smul_sub, smul_comm (Real.exp (-lam*·)) lam]
-    rw [integral_sub hJ (hI.const_smul lam), integral_const_smul]
+    unfold heatResolvent
+    calc
+      _ = ∫ t : ℝ in Ioi 0, Real.exp (-lam*t) • (Δ (heatConvolve t f)) x - lam • (Real.exp (-lam*t) • heatConvolve t f x) := by
+        apply setIntegral_congr_fun measurableSet_Ioi
+        intro t ht
+        dsimp [Q]
+        rw [smul_sub, smul_comm lam (Real.exp (-lam*t))]
+      _ = _ := by
+        have hk : IntegrableOn (fun t : ℝ => lam • (Real.exp (-lam*t) • heatConvolve t f x)) (Ioi 0) :=
+          Integrable.smul lam hI
+        rw [integral_sub hJ hk, integral_smul]
   rw [hei] at h
-  exact (sub_eq_neg_comm.mp h).symm
+  calc
+    _ = -((Δ (heatResolvent lam f)) x - lam • heatResolvent lam f x) := (neg_sub _ _).symm
+    _ = f x := by rw [h, neg_neg]
 
 end TruthMines.Core.Analysis.EllipticRegularity.Schauder
 end

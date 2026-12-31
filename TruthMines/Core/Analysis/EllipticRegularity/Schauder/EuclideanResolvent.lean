@@ -15,6 +15,8 @@ and exact commutation of the resolvent with spatial derivatives.
 @[expose] public noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
+set_option synthInstance.maxHeartbeats 100000
+set_option maxHeartbeats 700000
 
 open MeasureTheory InnerProductSpace
 open scoped NNReal Topology Laplacian
@@ -65,49 +67,64 @@ theorem norm_heatResolventCLM_le {lam : ℝ} (hlam : 0 < lam) (hα₀ : 0 < α)
     ‖heatResolventCLM hlam hα₀ hα₁ U‖ ≤ schauderBound E lam α*‖U‖ :=
   norm_heatResolventHolder_le hlam hα₀ hα₁ U
 
+/-- A twice-applied derivative in one orthonormal-basis direction. -/
+def laplaceTerm (v : E) : BoundedHolder E F (m+2) α →L[ℝ] BoundedHolder E F m α :=
+  (BoundedHolder.directionalCLM (m := m) v).comp (BoundedHolder.directionalCLM (m := m+1) v)
+
 /-- The genuine Euclidean Laplacian as a bounded linear map of order two. -/
 def laplaceCLM : BoundedHolder E F (m+2) α →L[ℝ] BoundedHolder E F m α :=
-  ∑ i : Fin (Module.finrank ℝ E),
-    (BoundedHolder.directionalCLM ((stdOrthonormalBasis ℝ E) i)).comp
-      (BoundedHolder.directionalCLM ((stdOrthonormalBasis ℝ E) i))
+  ∑ i : Fin (Module.finrank ℝ E), laplaceTerm ((stdOrthonormalBasis ℝ E) i)
 
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+theorem laplaceCLM_sum (U : BoundedHolder E F (m+2) α) :
+    laplaceCLM U = ∑ i : Fin (Module.finrank ℝ E),
+      laplaceTerm ((stdOrthonormalBasis ℝ E) i) U := by
+  unfold laplaceCLM
+  exact sum_apply _ _ U
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+theorem laplaceTerm_apply (v : E) (U : BoundedHolder E F (m+2) α) (x : E) :
+    laplaceTerm v U x = iteratedFDeriv ℝ 2 (U : E → F) x ![v,v] := by
+  change BoundedHolder.directionalCLM v (BoundedHolder.directionalCLM v U) x = _
+  rw [BoundedHolder.directionalCLM_apply]
+  have he : (BoundedHolder.directionalCLM v U : E → F) =
+      (ContinuousLinearMap.apply ℝ F v) ∘ fderiv ℝ (U : E → F) :=
+    funext (BoundedHolder.directionalCLM_apply v U)
+  rw [he]
+  have hD : ContDiff ℝ 1 (fderiv ℝ (U : E → F)) :=
+    U.contDiff.fderiv_right (by exact_mod_cast (show 2 ≤ m+2 by omega))
+  have hd := (ContinuousLinearMap.apply ℝ F v).hasFDerivAt.comp x
+    ((hD.differentiable (by simp) x).hasFDerivAt)
+  rw [hd.fderiv]
+  change fderiv ℝ (fderiv ℝ (U : E → F)) x v v = _
+  rw [← bilinearIteratedFDerivTwo_eq_iteratedFDeriv]
+  rfl
+
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
 theorem laplaceCLM_apply (U : BoundedHolder E F (m+2) α) (x : E) :
     laplaceCLM U x = (Δ (U : E → F)) x := by
   let B := stdOrthonormalBasis ℝ E
-  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis (U : E → F) B]
-  change (∑ i, (BoundedHolder.directionalCLM (B i)).comp
-    (BoundedHolder.directionalCLM (B i))) U x = _
-  rw [ContinuousLinearMap.sum_apply]
-  rw [show (∑ i : Fin (Module.finrank ℝ E),
-      (BoundedHolder.directionalCLM (B i)).comp (BoundedHolder.directionalCLM (B i)) U) x =
-      ∑ i : Fin (Module.finrank ℝ E),
-      ((BoundedHolder.directionalCLM (B i)).comp (BoundedHolder.directionalCLM (B i)) U) x
-      from map_sum (BoundedHolder.evalCLM x) _ _]
-  apply Finset.sum_congr rfl
-  intro i hi
-  change BoundedHolder.directionalCLM (B i) (BoundedHolder.directionalCLM (B i) U) x = _
-  rw [BoundedHolder.directionalCLM_apply]
-  have he : (BoundedHolder.directionalCLM (B i) U : E → F) =
-      (ContinuousLinearMap.apply ℝ F (B i)) ∘ fderiv ℝ (U : E → F) :=
-    funext (BoundedHolder.directionalCLM_apply (B i) U)
-  rw [he]
-  have hD : ContDiff ℝ 1 (fderiv ℝ (U : E → F)) := U.contDiff.fderiv_right (by exact_mod_cast (show 2 ≤ m+2 by omega))
-  have hd := (ContinuousLinearMap.apply ℝ F (B i)).hasFDerivAt.comp x
-    ((hD.differentiable (by simp) x).hasFDerivAt)
-  rw [hd.fderiv]
-  change fderiv ℝ (fderiv ℝ (U : E → F)) x (B i) (B i) = _
-  rw [← bilinearIteratedFDerivTwo_eq_iteratedFDeriv]
-  rfl
+  rw [laplaceCLM_sum, laplacian_eq_iteratedFDeriv_orthonormalBasis (U : E → F) B]
+  change (BoundedHolder.evalCLM x) (∑ i : Fin (Module.finrank ℝ E), laplaceTerm (B i) U) = _
+  rw [map_sum]
+  simp only [BoundedHolder.evalCLM_apply, laplaceTerm_apply]
 
 /-- The shifted Laplacian, with the actual underlying pointwise action. -/
 def shiftedLaplaceCLM (lam : ℝ) (hα : α ≤ 1) :
     BoundedHolder E F (m+2) α →L[ℝ] BoundedHolder E F m α :=
-  lam • BoundedHolder.lowerCLM (by omega) hα - laplaceCLM
+  lam • BoundedHolder.lowerCLM (E := E) (F := F) (m := m+2) (n := m)
+    (by omega) hα - laplaceCLM
+
+omit [MeasurableSpace E] [BorelSpace E] [CompleteSpace F] in
+theorem shiftedLaplaceCLM_decomp (lam : ℝ) (hα : α ≤ 1)
+    (U : BoundedHolder E F (m+2) α) :
+    shiftedLaplaceCLM lam hα U = lam • BoundedHolder.lowerCLM (by omega : m ≤ m+2) hα U - laplaceCLM U := by
+  rfl
 
 theorem shiftedLaplaceCLM_apply (lam : ℝ) (hα : α ≤ 1)
     (U : BoundedHolder E F (m+2) α) (x : E) :
     shiftedLaplaceCLM lam hα U x = lam • U x - (Δ (U : E → F)) x := by
-  simp only [shiftedLaplaceCLM, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply]
+  rw [shiftedLaplaceCLM_decomp]
   change BoundedHolder.evalCLM x (lam • BoundedHolder.lowerCLM (by omega : m ≤ m+2) hα U - laplaceCLM U) = _
   rw [map_sub, map_smul, BoundedHolder.evalCLM_apply, BoundedHolder.evalCLM_apply,
     BoundedHolder.lowerCLM_apply, laplaceCLM_apply]
@@ -138,9 +155,13 @@ theorem heatResolvent_laplaceCLM {lam : ℝ} (hlam : 0 < lam) (hα₀ : 0 < α)
     (hα₁ : α < 1) (U : BoundedHolder E F (m+2) α) :
     laplaceCLM (heatResolventCLM hlam hα₀ hα₁ U) =
       heatResolventCLM hlam hα₀ hα₁ (laplaceCLM U) := by
-  unfold laplaceCLM
-  rw [ContinuousLinearMap.sum_apply, ContinuousLinearMap.sum_apply, map_sum]
-  simp only [ContinuousLinearMap.comp_apply, heatResolvent_directional hlam hα₀ hα₁]
+  rw [laplaceCLM_sum, laplaceCLM_sum, map_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  let v := (stdOrthonormalBasis ℝ E) i
+  change BoundedHolder.directionalCLM v (BoundedHolder.directionalCLM v (heatResolventCLM hlam hα₀ hα₁ U)) =
+    heatResolventCLM hlam hα₀ hα₁ (BoundedHolder.directionalCLM v (BoundedHolder.directionalCLM v U))
+  rw [heatResolvent_directional hlam hα₀ hα₁, heatResolvent_directional hlam hα₀ hα₁]
 
 /-- Right inverse: the heat transform solves the shifted Laplace equation. -/
 theorem shiftedLaplace_heatResolvent {lam : ℝ} (hlam : 0 < lam) (hα₀ : 0 < α)
@@ -158,11 +179,12 @@ silently discarded. -/
 theorem heatResolvent_shiftedLaplace {lam : ℝ} (hlam : 0 < lam) (hα₀ : 0 < α)
     (hα₁ : α < 1) (U : BoundedHolder E F (m+2) α) :
     heatResolventCLM hlam hα₀ hα₁ (shiftedLaplaceCLM lam hα₁.le U) = U := by
-  rw [shiftedLaplaceCLM, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
-    map_sub, map_smul, ← heatResolvent_laplaceCLM hlam hα₀ hα₁]
+  rw [shiftedLaplaceCLM_decomp, map_sub, map_smul, ← heatResolvent_laplaceCLM hlam hα₀ hα₁]
   apply BoundedHolder.ext
   intro x
-  change BoundedHolder.evalCLM x _ = U x
+  change BoundedHolder.evalCLM (m := m+2) (α := α) x
+    (lam • heatResolventCLM hlam hα₀ hα₁ (BoundedHolder.lowerCLM (by omega : m ≤ m+2) hα₁.le U) -
+      laplaceCLM (heatResolventCLM hlam hα₀ hα₁ U)) = U x
   rw [map_sub, map_smul, BoundedHolder.evalCLM_apply, BoundedHolder.evalCLM_apply,
     coe_heatResolventCLM, laplaceCLM_apply]
   have he : (BoundedHolder.lowerCLM (by omega : m ≤ m+2) hα₁.le U : E → F) = U :=

@@ -25,6 +25,7 @@ variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
 
+omit [CompleteSpace F] in
 theorem heatConvolve_translate (t : ℝ) (f : E → F) (x : E) :
     heatConvolve t f x = ∫ y : E, heatKernel t y • f (x-y) := by
   let g : E → F := fun y => heatKernel t (x-y) • f y
@@ -34,8 +35,9 @@ theorem heatConvolve_translate (t : ℝ) (f : E → F) (x : E) :
   funext y
   simp [g]
 
+omit [CompleteSpace F] in
 theorem heatConvolve_hasFDerivAt_input {t : ℝ} (ht : 0 < t)
-    {f : E → F} (hf : ContDiff ℝ 1 f) {M N : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N)
+    {f : E → F} (hf : ContDiff ℝ 1 f) {M N : ℝ} (_hM : 0 ≤ M) (_hN : 0 ≤ N)
     (hb : ∀ y, ‖f y‖ ≤ M) (hD : ∀ y, ‖fderiv ℝ f y‖ ≤ N) (x : E) :
     HasFDerivAt (heatConvolve t f) (heatConvolve t (fderiv ℝ f) x) x := by
   have hdf := hf.continuous_fderiv (by simp)
@@ -61,9 +63,15 @@ theorem heatConvolve_hasFDerivAt_input {t : ℝ} (ht : 0 < t)
     ((heatKernel_integrable ht).mul_const N)
     (Eventually.of_forall fun y z hz => by
       have h₁ := (hdiff (z-y)).hasFDerivAt.comp z ((hasFDerivAt_id z).sub_const y)
-      simpa only [Function.comp_def, ContinuousLinearMap.comp_id] using
-        h₁.const_smul (heatKernel t y))
-  simpa only [heatConvolve_translate] using h
+      have hh := h₁.const_smul (heatKernel t y)
+      change HasFDerivAt (fun x => heatKernel t y • f (x-y))
+        (heatKernel t y • (fderiv ℝ f (z-y)).comp (ContinuousLinearMap.id ℝ E)) z at hh
+      rw [ContinuousLinearMap.comp_id] at hh
+      exact hh)
+  have he : heatConvolve t f = fun z => ∫ y : E, heatKernel t y • f (z-y) :=
+    funext (heatConvolve_translate t f)
+  rw [he, heatConvolve_translate t (fderiv ℝ f) x]
+  exact h
 
 theorem heatResolvent_hasFDerivAt_input {lam : ℝ} (hlam : 0 < lam)
     {f : E → F} (hf : ContDiff ℝ 1 f) {M N : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N)
@@ -120,8 +128,10 @@ theorem heatResolvent_postcomp {lam : ℝ} (hlam : 0 < lam) (L : F →L[ℝ] G)
     (heatResolvent_integrable hlam hf hM hb x)]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht
+  change Real.exp (-lam*t) • heatConvolve t (L ∘ f) x = L (Real.exp (-lam*t) • heatConvolve t f x)
   rw [map_smul, heatConvolve_postcomp ht L hf hM hb]
 
+omit [CompleteSpace F] in
 theorem heatConvolve_add {t : ℝ} (ht : 0 < t) {f g : E → F}
     (hf : Continuous f) (hg : Continuous g) {M N : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N)
     (hb : ∀ y, ‖f y‖ ≤ M) (hc : ∀ y, ‖g y‖ ≤ N) (x : E) :
@@ -140,18 +150,20 @@ theorem heatResolvent_add {lam : ℝ} (hlam : 0 < lam) {f g : E → F}
     (heatResolvent_integrable hlam hg hN hc x)]
   apply setIntegral_congr_fun measurableSet_Ioi
   intro t ht
+  change Real.exp (-lam*t) • heatConvolve t (f+g) x = Real.exp (-lam*t) • heatConvolve t f x + Real.exp (-lam*t) • heatConvolve t g x
   rw [heatConvolve_add ht hf hg hM hN hb hc, smul_add]
 
+omit [CompleteSpace F] in
 theorem heatResolvent_smul (lam c : ℝ) (f : E → F) (x : E) :
     heatResolvent lam (c • f) x = c • heatResolvent lam f x := by
   have he (t : ℝ) : heatConvolve t (c • f) x = c • heatConvolve t f x := by
     unfold heatConvolve
-    rw [← integral_const_smul]
+    rw [← integral_smul]
     congr 1
     funext y
     exact smul_comm _ _ _
   unfold heatResolvent
-  rw [← integral_const_smul]
+  rw [← integral_smul]
   congr 1
   funext t
   rw [he, smul_comm]
