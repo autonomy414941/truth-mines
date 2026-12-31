@@ -5,6 +5,7 @@ public import TruthMines.Results.BlackRingRigidity.ToroidalBandTransport
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
+import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-! The fixed-center toroidal defining function at the actual ring
 horizon, and its explicit positive change of defining function.
@@ -74,7 +75,7 @@ theorem rho_sub_one_eq_fixed {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) (x : E) :
     linear_combination C^2*hff+R^2*hc+4*C^2*hw
   rw [hR',hD] at hN
   have hCancel : R^2*(rho ν x^2-1)=(s^2-1)*(R+2*C*w) := by
-    apply mul_left_cancel₀ (mul_ne_zero (pow_ne_zero _ hν.ne') (pow_ne_zero _ hC.ne'))
+    apply mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 2 hν.ne') (pow_ne_zero 2 hC.ne'))
     linear_combination hN
   have hρp : 0<rho ν x+1 := by linarith [rho_nonneg hν x]
   change rho ν x-1=(s-1)*((s+1)*(R+2*C*w)/(R^2*(rho ν x+1)))
@@ -97,23 +98,30 @@ def fixedDomain (ν : ℝ) : Set E := ringRegular ∩
   {x | 0<u2 x ∧ fixedMeridian ν x≠0}
 
 theorem fixedMeridian_cont (ν : ℝ) : Continuous (fixedMeridian ν) := by
+  have hw : Continuous (fun x : E=>Real.sqrt (u2 x)) := by unfold u2; fun_prop
   unfold fixedMeridian
-  fun_prop
+  apply (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3=>ℝ)).symm.continuous.comp
+  apply continuous_pi
+  intro i
+  fin_cases i
+  · exact continuous_apply 1
+  · exact continuous_apply 2
+  · exact hw.sub continuous_const
 
 theorem fixedDomain_open (ν : ℝ) : IsOpen (fixedDomain ν) :=
-  ringRegular_open.inter ((isOpen_lt continuous_const (by fun_prop : Continuous u2)).inter
+  ringRegular_open.inter ((isOpen_lt continuous_const (by unfold u2; fun_prop : Continuous u2)).inter
     (isOpen_ne_fun (fixedMeridian_cont ν) continuous_const))
 
 theorem fixedMeridian_cd (ν : ℝ) : ContDiffOn ℝ ∞ (fixedMeridian ν) (fixedDomain ν) := by
   have hw : ContDiffOn ℝ ∞ (fun x : E=>Real.sqrt (u2 x)) (fixedDomain ν) :=
-    (by fun_prop : ContDiffOn ℝ ∞ u2 (fixedDomain ν)).sqrt (fun _ hx=>hx.2.1.ne')
+    (by unfold u2; fun_prop : ContDiffOn ℝ ∞ u2 (fixedDomain ν)).sqrt (fun _ hx=>hx.2.1.ne')
   unfold fixedMeridian
   apply (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3=>ℝ)).symm.contDiff.comp_contDiffOn
   rw [contDiffOn_pi]
   intro i
   fin_cases i
-  · exact (contDiff_apply 1).contDiffOn
-  · exact (contDiff_apply 2).contDiffOn
+  · exact (by fun_prop : ContDiffOn ℝ ∞ (fun x : E=>x 1) (fixedDomain ν))
+  · exact (by fun_prop : ContDiffOn ℝ ∞ (fun x : E=>x 2) (fixedDomain ν))
   · exact hw.sub contDiffOn_const
 
 theorem fixedLevel_cd {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
@@ -122,8 +130,8 @@ theorem fixedLevel_cd {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
 
 theorem fixedFactor_cd {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
     ContDiffOn ℝ ∞ (fixedFactor ν) (fixedDomain ν) := by
-  have hu1 : ContDiffOn ℝ ∞ u1 (fixedDomain ν) := by fun_prop
-  have hu2 : ContDiffOn ℝ ∞ u2 (fixedDomain ν) := by fun_prop
+  have hu1 : ContDiffOn ℝ ∞ u1 (fixedDomain ν) := by unfold u1; fun_prop
+  have hu2 : ContDiffOn ℝ ∞ u2 (fixedDomain ν) := by unfold u2; fun_prop
   have hw := hu2.sqrt (fun _ hx=>hx.2.1.ne')
   have hR := (hu1.add hu2).add contDiffOn_const
   have hρ := (contDiffOn_rho hν).mono inter_subset_left

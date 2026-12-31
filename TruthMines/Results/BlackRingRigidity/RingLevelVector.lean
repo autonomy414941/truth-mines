@@ -89,7 +89,9 @@ theorem radial_level {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈levelDomain ν) :
     exact bandTransport_level hν ((validLevel_iff hν).mpr ht) x hv
   have hD := hd.deriv
   change deriv (fun t=>rho ν (bandTransport ν t x)) (rho ν x)=_ at hD
-  rw [he.deriv_eq,deriv_id'] at hD
+  rw [he.deriv_eq] at hD
+  change deriv id (rho ν x)=_ at hD
+  rw [deriv_id'] at hD
   have he' : radial ν x=∑ i,radial ν x i • e i := by
     ext j
     simp [e,Pi.single_apply,Finset.sum_apply]

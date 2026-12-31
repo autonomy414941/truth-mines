@@ -70,6 +70,7 @@ private theorem ricci_even_11_row0 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_11_row0_add0 hν hν1 hx]
   all_goals try rw [ricci_even_11_row0_add1 hν hν1 hx]
   all_goals try rw [ricci_even_11_row0_add2 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -114,6 +115,7 @@ private theorem ricci_even_11_row1 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   simp only [ricciEvenRow,Fin.sum_univ_five,← add_assoc]
   rw [ricci_even_11_row1_diff hν hν1 hx, ricci_even_11_row1_prod0 hν hν1 hx, ricci_even_11_row1_prod1 hν hν1 hx, ricci_even_11_row1_prod2 hν hν1 hx, ricci_even_11_row1_prod3 hν hν1 hx, ricci_even_11_row1_prod4 hν hν1 hx]
   all_goals try simp only [add_zero,zero_add]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -170,6 +172,7 @@ private theorem ricci_even_11_row2 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try simp only [add_zero,zero_add]
   all_goals try rw [ricci_even_11_row2_add1 hν hν1 hx]
   all_goals try rw [ricci_even_11_row2_add2 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -232,6 +235,7 @@ private theorem ricci_even_11_row3 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_11_row3_add1 hν hν1 hx]
   all_goals try rw [ricci_even_11_row3_add2 hν hν1 hx]
   all_goals try rw [ricci_even_11_row3_add3 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -294,6 +298,7 @@ private theorem ricci_even_11_row4 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_11_row4_add1 hν hν1 hx]
   all_goals try rw [ricci_even_11_row4_add2 hν hν1 hx]
   all_goals try rw [ricci_even_11_row4_add4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -321,6 +326,7 @@ theorem ricci_even_11 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_11_sum2 hν hν1 hx]
   all_goals try rw [ricci_even_11_sum3 hν hν1 hx]
   all_goals try rw [ricci_even_11_sum4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -382,6 +388,7 @@ private theorem ricci_even_12_row0 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_12_row0_add0 hν hν1 hx]
   all_goals try rw [ricci_even_12_row0_add1 hν hν1 hx]
   all_goals try rw [ricci_even_12_row0_add2 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -426,6 +433,7 @@ private theorem ricci_even_12_row1 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   simp only [ricciEvenRow,Fin.sum_univ_five,← add_assoc]
   rw [ricci_even_12_row1_diff hν hν1 hx, ricci_even_12_row1_prod0 hν hν1 hx, ricci_even_12_row1_prod1 hν hν1 hx, ricci_even_12_row1_prod2 hν hν1 hx, ricci_even_12_row1_prod3 hν hν1 hx, ricci_even_12_row1_prod4 hν hν1 hx]
   all_goals try simp only [add_zero,zero_add]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -470,6 +478,7 @@ private theorem ricci_even_12_row2 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   simp only [ricciEvenRow,Fin.sum_univ_five,← add_assoc]
   rw [ricci_even_12_row2_diff hν hν1 hx, ricci_even_12_row2_prod0 hν hν1 hx, ricci_even_12_row2_prod1 hν hν1 hx, ricci_even_12_row2_prod2 hν hν1 hx, ricci_even_12_row2_prod3 hν hν1 hx, ricci_even_12_row2_prod4 hν hν1 hx]
   all_goals try simp only [add_zero,zero_add]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -532,6 +541,7 @@ private theorem ricci_even_12_row3 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_12_row3_add1 hν hν1 hx]
   all_goals try rw [ricci_even_12_row3_add2 hν hν1 hx]
   all_goals try rw [ricci_even_12_row3_add3 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -600,6 +610,7 @@ private theorem ricci_even_12_row4 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_12_row4_add1 hν hν1 hx]
   all_goals try rw [ricci_even_12_row4_add2 hν hν1 hx]
   all_goals try rw [ricci_even_12_row4_add4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -621,6 +632,7 @@ theorem ricci_even_12 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try simp only [add_zero,zero_add]
   all_goals try rw [ricci_even_12_sum3 hν hν1 hx]
   all_goals try rw [ricci_even_12_sum4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -689,6 +701,7 @@ private theorem ricci_even_21_row0 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_21_row0_add1 hν hν1 hx]
   all_goals try rw [ricci_even_21_row0_add2 hν hν1 hx]
   all_goals try rw [ricci_even_21_row0_add4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -733,6 +746,7 @@ private theorem ricci_even_21_row1 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   simp only [ricciEvenRow,Fin.sum_univ_five,← add_assoc]
   rw [ricci_even_21_row1_diff hν hν1 hx, ricci_even_21_row1_prod0 hν hν1 hx, ricci_even_21_row1_prod1 hν hν1 hx, ricci_even_21_row1_prod2 hν hν1 hx, ricci_even_21_row1_prod3 hν hν1 hx, ricci_even_21_row1_prod4 hν hν1 hx]
   all_goals try simp only [add_zero,zero_add]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -777,6 +791,7 @@ private theorem ricci_even_21_row2 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   simp only [ricciEvenRow,Fin.sum_univ_five,← add_assoc]
   rw [ricci_even_21_row2_diff hν hν1 hx, ricci_even_21_row2_prod0 hν hν1 hx, ricci_even_21_row2_prod1 hν hν1 hx, ricci_even_21_row2_prod2 hν hν1 hx, ricci_even_21_row2_prod3 hν hν1 hx, ricci_even_21_row2_prod4 hν hν1 hx]
   all_goals try simp only [add_zero,zero_add]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -839,6 +854,7 @@ private theorem ricci_even_21_row3 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_21_row3_add1 hν hν1 hx]
   all_goals try rw [ricci_even_21_row3_add2 hν hν1 hx]
   all_goals try rw [ricci_even_21_row3_add3 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -901,6 +917,7 @@ private theorem ricci_even_21_row4 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_21_row4_add1 hν hν1 hx]
   all_goals try rw [ricci_even_21_row4_add2 hν hν1 hx]
   all_goals try rw [ricci_even_21_row4_add4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -922,6 +939,7 @@ theorem ricci_even_21 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try simp only [add_zero,zero_add]
   all_goals try rw [ricci_even_21_sum3 hν hν1 hx]
   all_goals try rw [ricci_even_21_sum4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -990,6 +1008,7 @@ private theorem ricci_even_22_row0 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_22_row0_add1 hν hν1 hx]
   all_goals try rw [ricci_even_22_row0_add2 hν hν1 hx]
   all_goals try rw [ricci_even_22_row0_add4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -1046,6 +1065,7 @@ private theorem ricci_even_22_row1 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try simp only [add_zero,zero_add]
   all_goals try rw [ricci_even_22_row1_add1 hν hν1 hx]
   all_goals try rw [ricci_even_22_row1_add2 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -1090,6 +1110,7 @@ private theorem ricci_even_22_row2 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   simp only [ricciEvenRow,Fin.sum_univ_five,← add_assoc]
   rw [ricci_even_22_row2_diff hν hν1 hx, ricci_even_22_row2_prod0 hν hν1 hx, ricci_even_22_row2_prod1 hν hν1 hx, ricci_even_22_row2_prod2 hν hν1 hx, ricci_even_22_row2_prod3 hν hν1 hx, ricci_even_22_row2_prod4 hν hν1 hx]
   all_goals try simp only [add_zero,zero_add]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -1152,6 +1173,7 @@ private theorem ricci_even_22_row3 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_22_row3_add1 hν hν1 hx]
   all_goals try rw [ricci_even_22_row3_add2 hν hν1 hx]
   all_goals try rw [ricci_even_22_row3_add3 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -1220,6 +1242,7 @@ private theorem ricci_even_22_row4 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_22_row4_add1 hν hν1 hx]
   all_goals try rw [ricci_even_22_row4_add2 hν hν1 hx]
   all_goals try rw [ricci_even_22_row4_add4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 
@@ -1247,6 +1270,7 @@ theorem ricci_even_22 {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : E}
   all_goals try rw [ricci_even_22_sum1 hν hν1 hx]
   all_goals try rw [ricci_even_22_sum3 hν hν1 hx]
   all_goals try rw [ricci_even_22_sum4 hν hν1 hx]
+  all_goals try simp only [← add_assoc]
   all_goals try rfl
 
 

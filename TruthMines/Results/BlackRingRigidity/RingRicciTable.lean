@@ -366,6 +366,10 @@ macro "ricci_arithmetic" v:ident X:ident hv:ident hv1:ident hb:ident : tactic =>
     have hF2n : ($v)*(($v)+2*($X) 2)+1≠0 := by
       rw [show ($v)*(($v)+2*($X) 2)+1=($v)^2+2*($v)*($X) 2+1 by ring]
       exact h.F2
+    have hF1b : ($v)^2+(2*($v)*($X) 1+1)≠0 := by
+      simpa only [← add_assoc] using h.F1
+    have hF2b : ($v)^2+(2*($v)*($X) 2+1)≠0 := by
+      simpa only [← add_assoc] using h.F2
     have hvx1r : 1+($X) 1*($v)≠0 := by simpa [mul_comm,add_comm] using h.vx1
     have hvx2r : 1+($X) 2*($v)≠0 := by simpa [mul_comm,add_comm] using h.vx2
     have hF1r : 1+($v)*($X) 1*2+($v)^2≠0 := by
@@ -379,10 +383,18 @@ macro "ricci_arithmetic" v:ident X:ident hv:ident hv1:ident hb:ident : tactic =>
     have hd' : ($X) 2-($X) 1≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp h.diff))
     all_goals try simp only [← sub_eq_add_neg,← add_assoc,div_eq_mul_inv,mul_inv,inv_inv,inv_neg,← inv_pow]
     all_goals field_simp [($hv).ne',h.oneMinusV,h.vMinusOne,h.onePlusV,h.vPlusOne,h.onePlusV2,h.v2PlusOne,
-      h.F1,h.F2,hF1n,hF2n,hF1r,hF2r,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
-    all_goals try field_simp [hF1n,hF2n,hF1r,hF2r,h.oneMinusV,h.onePlusV,h.onePlusV2,
+      h.F1,h.F2,hF1n,hF2n,hF1r,hF2r,hF1b,hF2b,h.x1m,h.x1p,h.x2m,h.x2p,h.vx1,h.vx2,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
+    all_goals try field_simp [hF1n,hF2n,hF1r,hF2r,hF1b,hF2b,h.oneMinusV,h.onePlusV,h.onePlusV2,
       h.x1m,h.x1p,h.x2m,h.x2p,hvx1r,hvx2r,h.diff,hx1,hx2,hd']
     all_goals ring
+    all_goals try (
+      have hP1 := pow_ne_zero 4 h.F1
+      have hP2 := pow_ne_zero 4 h.F2
+      ring_nf at hP1 hP2
+      field_simp [h.F1,h.F2,hF1n,hF2n,hF1b,hF2b,hF1r,hF2r,hP1,hP2,
+        hvx1r,hvx2r,h.vx1,h.vx2,h.oneMinusV,h.onePlusV,h.onePlusV2,
+        h.x1m,h.x1p,h.x2m,h.x2p,h.diff,hx1,hx2,hd']
+      ring)
   ))
 
 
