@@ -163,6 +163,7 @@ private theorem maxGridIncrement_four_integrable (hM : Martingale M F μ)
   filter_upwards [maxGridIncrement_bound_four hs ht hst hG n] with ω hh
   simpa only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (maxGridIncrement_nonneg M s t n ω) 4)] using hh
 
+omit [IsProbabilityMeasure μ] in
 private theorem maxGridIncrement_four_tendsto_zero (hM : Martingale M F μ)
     {G : Ω → ℝ} (hG4 : MemLp G 4 μ) {a b s t : ℝ}
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
@@ -219,6 +220,7 @@ private theorem quadraticVariation_square_mean (hM : Martingale M F μ)
   simp [d]
   ring
 
+omit [IsProbabilityMeasure μ] in
 private theorem fourth_sum_le_max_error (hM : Martingale M F μ)
     (h4 : ∀ t, MemLp (M t) 4 μ) {a b s t : ℝ}
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
