@@ -32,10 +32,10 @@ theorem exists_cutoffBounds {ρ:E→ℝ} (hρ:ContDiff ℝ ∞ ρ) (hc:HasCompac
   · have h0' : HBound (plainJet ρ 0 (fun _=>0)) C := h0
     rwa [plainJet_zero] at h0'
   · rw [hn e]
-    exact (hJ 1 (by omega)).evalFixed _ (fun i=>Fin.cases (by simpa using he) Fin.elim0 i)
+    exact (hJ 1 (by omega)).evalFixed _ (fun i=>Fin.cases (by simpa using he) (fun i=>Fin.elim0 i) i)
   · rw [hn e,along_plainJet hρ]
     exact (hJ 2 le_rfl).evalFixed _ (fun i=>Fin.cases (by simpa using hd)
-      (fun j=>Fin.cases (by simpa using he) Fin.elim0 j) i)
+      (fun j=>Fin.cases (by simpa using he) (fun i=>Fin.elim0 i) j) i)
 
 namespace LocalizedJets
 variable {ρ:E→ℝ} {u:E→F} {g:E→F×(E→L[ℝ]F)} {C:ℝ}
@@ -47,7 +47,7 @@ theorem cutoffFirstBound (P:LocalizedJets ρ u g) (B:CutoffBounds ρ C)
       (2*C*((n:ℝ)+1)*A) := by
   have h' := ((B.first e he).smul (P.fstBound h v hv)).const_smul ((n:ℝ)+1)
   rw [Real.norm_of_nonneg (by positivity)] at h'
-  convert h' using 1 <;> ring
+  convert h' using 1; ring
 
 /-- A single quadratic expression in the cutoff norm bounds the two-jet
 commutator, uniformly in the differentiated equation's order. -/
@@ -59,11 +59,11 @@ theorem cutoffSecondBound (P:LocalizedJets ρ u g) (B:CutoffBounds ρ C)
       (6*C^2*((n:ℝ)+1)*(a n+(n:ℝ)*a (n-1))) := by
   have h₁ : HBound (fun x=>along d ρ x • pw ρ n (along e (plainJet u n v)) x) (2*C*a n) := by
     rw [along_plainJet P.smooth_u]
-    exact P.maskedSndBound (h n le_rfl) (B.first d hd) (P.cutoffDerivative_zero d)
+    exact P.maskedSndBound (h n le_rfl) (B.first d hd) (fun x hx=>P.cutoffDerivative_zero d hx)
       _ (fun i=>Fin.cases (by simpa using he) (fun j=>by simpa using hv j) i)
   have h₂ : HBound (fun x=>along e ρ x • pw ρ n (along d (plainJet u n v)) x) (2*C*a n) := by
     rw [along_plainJet P.smooth_u]
-    exact P.maskedSndBound (h n le_rfl) (B.first e he) (P.cutoffDerivative_zero e)
+    exact P.maskedSndBound (h n le_rfl) (B.first e he) (fun x hx=>P.cutoffDerivative_zero e hx)
       _ (fun i=>Fin.cases (by simpa using hd) (fun j=>by simpa using hv j) i)
   have h₃ := (B.second e d he hd).smul (P.fstBound (h n le_rfl) v hv)
   have h123 := ((h₁.add h₂).add h₃).const_smul ((n:ℝ)+1)
@@ -92,9 +92,11 @@ theorem cutoffSecondBound (P:LocalizedJets ρ u g) (B:CutoffBounds ρ C)
   calc
     _ = ((n:ℝ)+1)*(6*C*a n+4*C*C*(n:ℝ)*a (n-1)) := by ring
     _ ≤ ((n:ℝ)+1)*(6*C^2*a n+6*C^2*(n:ℝ)*a (n-1)) := by
-      gcongr
-      · exact hC2
-      · nlinarith [sq_nonneg C]
+      apply mul_le_mul_of_nonneg_left _ hN
+      apply add_le_add
+      · exact mul_le_mul_of_nonneg_right (by linarith : 6*C≤6*C^2) (ha n)
+      · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+          (by nlinarith [sq_nonneg C] : 4*C*C≤6*C^2) (by positivity : 0≤(n:ℝ))) (ha (n-1))
     _ = _ := by ring
 
 end LocalizedJets
