@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.Pentagon
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Lexicographic
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.BigOperators

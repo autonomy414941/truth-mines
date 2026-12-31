@@ -65,6 +65,17 @@ def Eligible (G : Graph) : Prop :=
 
 end Graph
 
+/-- The lexicographic product, in the distinguishability convention. -/
+def lex (G H : Graph) : Graph where
+  V := G.V × H.V
+  D := {
+    Adj := fun x y => G.D.Adj x.1 y.1 ∨ (x.1 = y.1 ∧ H.D.Adj x.2 y.2)
+    symm := ⟨fun _ _ h => h.imp SimpleGraph.Adj.symm (fun p => ⟨p.1.symm, p.2.symm⟩)⟩
+    loopless := ⟨by
+      rintro x (h|⟨_,h⟩)
+      · exact h.ne rfl
+      · exact h.ne rfl⟩ }
+
 /-- Only values on the domain `P` are used or compared. -/
 structure Spectral (P : Graph → Prop) (f : Graph → ℝ) : Prop where
   nonneg : ∀ {G}, P G → 0 ≤ f G

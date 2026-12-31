@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Combinatorics.GraphSpectrum.Lexicographic
+public import TruthMines.Core.Combinatorics.GraphSpectrum.Definitions
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
