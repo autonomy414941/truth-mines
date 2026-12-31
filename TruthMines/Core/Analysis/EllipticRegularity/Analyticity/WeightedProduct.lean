@@ -92,25 +92,13 @@ theorem HBound.evalLinearFixed {L:E→F→L[ℝ] G} {C:ℝ} (h:HBound L C) (v:F)
   · rw [← sub_apply]
     exact ((L x-L y).le_opNorm v).trans ((mul_le_of_le_one_right (norm_nonneg _) hv).trans (h.2.2 x y))
 
-private theorem opNorm_le_of_unit {L:F→L[ℝ] G} {C:ℝ} (hC:0≤C) (h:∀ e,‖e‖≤1→‖L e‖≤C) :
-    ‖L‖≤C := by
-  apply L.opNorm_le_bound hC
-  intro e
-  by_cases he:e=0
-  · subst e; simp
-  have hp:0<‖e‖ := norm_pos_iff.2 he
-  have hn : ‖‖e‖⁻¹ • e‖≤1 := by rw [norm_smul,Real.norm_of_nonneg (by positivity),inv_mul_cancel₀ hp.ne']
-  have hh := h _ hn
-  rw [map_smul,norm_smul,Real.norm_of_nonneg (by positivity)] at hh
-  exact (div_le_iff₀ hp).1 (by simpa [div_eq_mul_inv,mul_comm] using hh)
-
 omit [NormedSpace ℝ E] in
 theorem HBound.ofLinearFixed {L:E→F→L[ℝ] G} {C:ℝ} (hC:0≤C)
     (h:∀ v:F,‖v‖≤1→HBound (fun x=>L x v) C) : HBound L C := by
-  refine ⟨hC,fun x=>opNorm_le_of_unit hC (fun v hv=>(h v hv).2.1 x),fun x y=>?_⟩
-  apply opNorm_le_of_unit (by positivity)
+  refine ⟨hC,fun x=>ContinuousLinearMap.opNorm_le_of_unit_norm hC (fun v hv=>(h v hv.le).2.1 x),fun x y=>?_⟩
+  apply ContinuousLinearMap.opNorm_le_of_unit_norm (by positivity)
   intro v hv
   rw [sub_apply]
-  exact (h v hv).2.2 x y
+  exact (h v hv.le).2.2 x y
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity

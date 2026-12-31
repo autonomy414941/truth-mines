@@ -29,7 +29,9 @@ variable {E F G H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
   [NormedAddCommGroup H] [NormedSpace ℝ H]
 
-/-- The two ordinary sup and Hölder bounds at a fixed, positive exponent. -/
+/-- The proof-local quantitative, order-zero form of the native bounded
+Hölder condition, with exponent one half. This is a norm-bound predicate,
+not a replacement for the native Hölder space. -/
 def HBound (f : E → F) (C : ℝ) : Prop :=
   0 ≤ C ∧ (∀ x, ‖f x‖ ≤ C) ∧
     ∀ x y, ‖f x-f y‖ ≤ C * dist x y ^ (halfHolder : ℝ)

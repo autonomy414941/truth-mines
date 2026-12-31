@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.AnalyticCoefficient
 public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 public import Mathlib.Analysis.Analytic.IteratedFDeriv
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -225,27 +226,6 @@ private theorem analyticMajorant_rec {A B C M : ℝ} {w : ℝ→ℝ}
   rw [geometricProfile_comp A B M hw h0]
   ring
 
-/-- At the center of an analytic germ, the actual scalar derivatives
-have a uniform factorial-geometric bound. -/
-theorem analytic_scalar_deriv_factorial {w : ℝ→ℝ} (hw : AnalyticAt ℝ w 0) :
-    ∃ K>0, ∃ D>0, ∀ n, ‖iteratedDeriv n w 0‖≤K*D^n*(n.factorial:ℝ) := by
-  obtain ⟨p,r,hp⟩ := hw
-  obtain ⟨s,hs0,hsr⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hp.r_pos
-  have hs : 0<s := by exact_mod_cast hs0
-  obtain ⟨K,hK,hcoeff⟩ := p.norm_le_div_pow_of_pos_of_lt_radius hs (hsr.trans_le hp.r_le)
-  refine ⟨K,hK,(s:ℝ)⁻¹,by positivity,fun n=>?_⟩
-  change ‖iteratedFDeriv ℝ n w 0 (fun _=>1)‖≤_
-  rw [hp.iteratedFDeriv_eq_sum_of_completeSpace]
-  calc
-    _ ≤ ∑ σ : Equiv.Perm (Fin n), ‖p n (fun _=>1)‖ := norm_sum_le _ _
-    _ ≤ ∑ _σ : Equiv.Perm (Fin n), ‖p n‖ := by
-      apply Finset.sum_le_sum
-      intro σ _
-      simp
-    _ = (n.factorial:ℝ)*‖p n‖ := by simp [nsmul_eq_mul,Fintype.card_perm]
-    _ ≤ (n.factorial:ℝ)*(K/(s:ℝ)^n) := mul_le_mul_of_nonneg_left (hcoeff n) (by positivity)
-    _ = _ := by rw [inv_pow,div_eq_mul_inv]; ring
-
 /-- A nonnegative factorial-bounded majorant for every lower-order
 semilinear cutoff recurrence. Its recurrence follows from the actual
 analytic generating function and the native Faà di Bruno identity. -/
@@ -269,7 +249,10 @@ theorem exists_ellipticMajorant {A B C M : ℝ} (hA : 0≤A) (hB : 0≤B) (hC : 
         have h1 := ih n (by omega)
         have h2 := ih (n-1) (by omega)
         positivity
-  obtain ⟨K,hK,D,hD,h⟩ := analytic_scalar_deriv_factorial hw
+  obtain ⟨R,hR,K,hK,D,hD,h⟩ := analyticAt_uniform_factorial hw
+  have h' (n : ℕ) : ‖iteratedDeriv n w 0‖≤K*D^n*(n.factorial:ℝ) := by
+    rw [←norm_iteratedFDeriv_eq_norm_iteratedDeriv]
+    exact (h 0 (Metric.mem_closedBall_self hR.le)).2 n
   exact ⟨a,ha0,ha,hrec,K,hK,D,hD,fun n=>(le_abs_self _).trans (by simpa [a,Real.norm_eq_abs] using h n)⟩
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity

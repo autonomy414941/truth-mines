@@ -50,19 +50,22 @@ and weight it by $\rho^n$.
 
 The commutator of $1-\Delta$ with $\rho^{n+1}$ contains the
 first and second derivatives of $\rho$, with the coefficients
-$n+1$ and (n$n+1$) including the zero-order case. The existing
+$n+1$ and $n(n+1)$ including the zero-order case. The existing
 whole-space resolvent provides the two-derivative bound for the
 compactly supported weighted test. Reassembling the actual value
 and gradient jets yields the recursion
 $$
-  a_{n+1}=C$n+1$
+  a_{n+1}=C(n+1)
   \bigl(B_n(a)+a_n+n a_{n-1}\bigr),
   \qquad a_0=M.
 $$
 Here $B_n$ is the nonnegative order-$n$ chain-rule polynomial,
 expressed via Mathlib's ordered finite partitions, with coefficient
 bound $A B^k k!$; the last summand is zero for $n=0$.
-The majorant is given separately by the derivatives of an explicit
+The nonnegative majorant sequence bounds the actual weighted jets by
+induction; it is not identified with their norms. The coefficient bound
+in the Bell polynomial doubles the geometric constant to absorb the
+Hölder product factor. The majorant is given separately by the derivatives of an explicit
 analytic scalar germ $w$ satisfying
 $$
   w=M+Ct\left(\frac{A}{1-B(w-M)}+w+tw\right).
@@ -104,7 +107,7 @@ actual Taylor multilinear series to the solution.
 | [LocalizedJets](LocalizedJets.lean) | `LocalizedJets.maskedSndBound`, `LocalizedJets.reassemble` |
 | [CutoffBounds](CutoffBounds.lean) | `LocalizedJets.cutoffSecondBound` |
 | [EllipticStep](EllipticStep.lean) | `LocalizedJets.exists_weighted_elliptic_step` |
-| [AnalyticTaylor](AnalyticTaylor.lean) | `analyticAt_of_factorial_bound` |
+| [AnalyticJetBounds](../../AnalyticJetBounds.lean) | Existing shared `analyticOnNhd_of_local_jet_bound` |
 | [Semilinear](Semilinear.lean) | `semilinear_laplace_analyticAt` |
 
 Released under the MIT License (`SPDX-License-Identifier: MIT`).

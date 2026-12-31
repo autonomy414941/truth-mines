@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.EllipticStep
-public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.AnalyticTaylor
+public import TruthMines.Core.Analysis.AnalyticJetBounds
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Tactic.Linarith
 
@@ -21,6 +21,34 @@ set_option autoImplicit false
 open Set Filter Metric Function
 open scoped NNReal ContDiff Laplacian Topology
 namespace TruthMines.Core.Analysis.EllipticRegularity.Analyticity
+
+section Norm
+variable {E F:Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+private theorem multilinear_norm_le_of_unit {n:ℕ} {T:E [×n]→L[ℝ] F} {C:ℝ}
+    (hC:0≤C) (h:∀ v:Fin n→E,(∀ i,‖v i‖≤1)→‖T v‖≤C) : ‖T‖≤C := by
+  apply ContinuousMultilinearMap.opNorm_le_bound hC
+  intro v
+  let w (i:Fin n) := ‖v i‖⁻¹ • v i
+  have hw : ∀ i,‖w i‖≤1 := by
+    intro i
+    by_cases hv:v i=0
+    · simp [w,hv]
+    · have hp:=norm_pos_iff.2 hv
+      rw [show w i=‖v i‖⁻¹ • v i by rfl,norm_smul,Real.norm_of_nonneg (by positivity),
+        inv_mul_cancel₀ hp.ne']
+  have hvec : v=fun i=>‖v i‖ • w i := by
+    funext i
+    by_cases hv:v i=0
+    · simp [w,hv]
+    · have hp:=norm_pos_iff.2 hv
+      simp [w,smul_smul,mul_inv_cancel₀ hp.ne']
+  nth_rw 1 [hvec]
+  rw [ContinuousMultilinearMap.map_smul_univ,norm_smul,Real.norm_of_nonneg (by positivity)]
+  exact (mul_le_mul_of_nonneg_left (h w hw) (by positivity)).trans_eq (mul_comm _ _)
+
+end Norm
 
 variable {d m:ℕ}
 local notation "X" => EuclideanSpace ℝ (Fin d)
@@ -158,7 +186,9 @@ theorem semilinear_laplace_analyticAt
     intro v hv
     have hh:=((P.fstBound (hall n) v hv).2.1 x).trans (hfac n)
     simpa [pw,plainJet,hρone] using hh
-  have hout:=analyticAt_of_factorial_bound hu₀ (p:=p) (R:=s/8) (by positivity) hC hQ hfinal
+  have hout := TruthMines.Core.Analysis.AnalyticJetBounds.analyticOnNhd_of_local_jet_bound
+    (U:=Metric.ball p (s/8)) Metric.isOpen_ball hu₀.contDiffOn hC.le hQ
+    (fun n x hx=>hfinal x hx n) p (Metric.mem_ball_self (by positivity))
   have he:u=ᶠ[𝓝 p]u₀:=by
     filter_upwards [Metric.ball_mem_nhds p (by positivity : 0<s/2)] with x hx
     exact (hu₀eq hx).symm
