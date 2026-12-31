@@ -1,12 +1,14 @@
 # Smooth compact-group actions: Bochner linearization
 
 The library gives the classical fixed-point linearization theorem for an
-arbitrary compact Lie group acting smoothly on a finite-dimensional real
-manifold without boundary. The meanings are those of native Mathlib
+arbitrary compact Lie group acting jointly smoothly on a finite-dimensional real
+manifold, using boundaryless charts directly in the model vector spaces. This
+is the smooth case, rather than the whole finite-regularity or continuous-group
+formulation of the classical theorem. The meanings are those of native Mathlib
 manifold charts, smooth group actions, Bochner-Haar integration, and
 manifold derivatives, not a prescribed linear local model.
 
-Reference: J. J. Duistermaat and J. A. C. Kolk, *Lie Groups*, §2.2,
+Reference: J. J. Duistermaat and J. A. C. Kolk, *Lie Groups*, Theorem 2.2.1,
 "Bochner's Linearization Theorem"; S. Bochner, *Compact Groups of
 Differentiable Transformations*, Ann. Math. 46 (1945), 372–381.
 

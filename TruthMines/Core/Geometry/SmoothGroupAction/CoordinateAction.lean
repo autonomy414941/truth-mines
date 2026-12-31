@@ -116,8 +116,8 @@ theorem contDiffOn_chartAction_section (p : M) (g : G) :
     (contMDiff_const.prodMk contMDiff_id).contMDiffOn
     (fun u hu => ⟨mem_univ g,hu⟩)
 
-/-- The derivative in the native chart, i.e. the actual tangent action in
-the standard identification of the tangent space with the model vector space. -/
+/-- The derivative in the native chart. When `p` is fixed by the group this
+is the actual tangent action, as established by `mfderiv_fixedPoint`. -/
 def fixedPointDerivative (p : M) (g : G) : E →L[ℝ] E :=
   fderiv ℝ (chartAction p g) (chartAt E p p)
 

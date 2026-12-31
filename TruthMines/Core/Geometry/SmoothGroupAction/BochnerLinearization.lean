@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.SmoothGroupAction.AveragedChart
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import TruthMines.Core.Geometry.ConstantRank.InverseFunction
 public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 
@@ -15,7 +15,7 @@ neighborhood equivariantly diffeomorphic to an invariant neighborhood of zero
 in its actual tangent representation. The coordinate map is normalized to
 have identity derivative in the native chart.
 
-Reference: Duistermaat and Kolk, *Lie Groups*, §2.2 ("Bochner's Linearization
+Reference: smooth compact-Lie-group case of Duistermaat and Kolk, *Lie Groups*, Theorem 2.2.1 ("Bochner's Linearization
 Theorem"); S. Bochner, "Compact Groups of Differentiable Transformations",
 *Annals of Mathematics* 46 (1945), 372–381.
 -/
@@ -90,9 +90,9 @@ theorem mfderiv_fixedPoint (p : M) (hfix : ∀ g : G, g • p = p) (g : G) :
   have hd : MDifferentiableAt (𝓘(ℝ,E)) (𝓘(ℝ,E)) (fun x : M => g • x) p :=
     (ContMDiffSMul.contMDiff_const_smul (I:=𝓘(ℝ,F)) (I':=𝓘(ℝ,E)) (n:=∞) g).mdifferentiable
       (by simp) p
-  rw [mfderiv,ite_eq_left hd]
+  rw [TruthMines.Core.Geometry.ConstantRank.mfderiv_eq_fderiv_writtenInExtChartAt hd]
   simp only [writtenInExtChartAt,hfix g,extChartAt_coe,extChartAt_coe_symm,
-    modelWithCornersSelf_coe,Function.id_comp,Set.range_id,fderivWithin_univ]
+    modelWithCornersSelf_coe,Function.id_comp]
   rfl
 
 omit [T2Space G] in
@@ -130,32 +130,18 @@ theorem bochner_linearization (p : M) (hfix : ∀ g : G, g • p = p) :
   have hzero : φ u₀ = 0 := averagedChart_at_fixed μ p hfix
   have hd : HasFDerivAt φ (ContinuousLinearMap.id ℝ E) u₀ :=
     hasFDerivAt_averagedChart_fixed (F:=F) μ p hfix
-  have hd' : HasFDerivAt φ (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E) u₀ := hd
-  let ψ := (hφ.contDiffAt (hU.mem_nhds hu₀)).toOpenPartialHomeomorph φ hd' (by simp)
-  have hψ₀ : u₀ ∈ ψ.source :=
-    (hφ.contDiffAt (hU.mem_nhds hu₀)).mem_toOpenPartialHomeomorph_source hd' (by simp)
-  let W := U ∩ {u : E | (fderiv ℝ φ u).IsInvertible}
-  have hW : IsOpen W :=
-    (hφ.continuousOn_fderiv_of_isOpen hU (by simp)).isOpen_inter_preimage hU
-      ContinuousLinearMap.isOpen_setOfPred_isInvertible
-  have hw₀ : u₀ ∈ W := by
-    refine ⟨hu₀,?_⟩
-    change (fderiv ℝ φ u₀).IsInvertible
+  have hnear : ∀ᶠ u in 𝓝 u₀, ContDiffAt ℝ ∞ φ u :=
+    Filter.eventually_of_mem (hU.mem_nhds hu₀) fun u hu => hφ.contDiffAt (hU.mem_nhds hu)
+  have hDinv : (fderiv ℝ φ u₀).IsInvertible := by
     rw [hd.fderiv]
     exact ContinuousLinearMap.isInvertible_equiv (f:=ContinuousLinearEquiv.refl ℝ E)
-  let ψ' := ψ.restrOpen W hW
-  have hψ'₀ : u₀ ∈ ψ'.source := ⟨hψ₀,hw₀⟩
-  have hforward : ContDiffOn ℝ ∞ ψ' ψ'.source :=
-    hφ.mono (fun u hu => hu.2.1)
-  have hinverse : ContDiffOn ℝ ∞ ψ'.symm ψ'.target := by
-    intro y hy
-    have hx : ψ'.symm y ∈ ψ'.source := ψ'.map_target hy
-    obtain ⟨L,hL⟩ := hx.2.2
-    have hcd : ContDiffAt ℝ ∞ φ (ψ'.symm y) := hφ.contDiffAt (hU.mem_nhds hx.2.1)
-    have hD : HasFDerivAt φ (L : E →L[ℝ] E) (ψ'.symm y) := by
-      rw [hL]
-      exact (hcd.differentiableAt (by simp)).hasFDerivAt
-    exact (ψ'.contDiffAt_symm hy hD hcd).contDiffWithinAt
+  obtain ⟨ψ,hψ₀,hψeq,hforψ,hinvψ⟩ :=
+    TruthMines.Core.Geometry.ConstantRank.exists_openPartialHomeomorph_contDiffOn
+      (by simp) hnear hDinv
+  let ψ' := ψ.restrOpen U hU
+  have hψ'₀ : u₀ ∈ ψ'.source := ⟨hψ₀,hu₀⟩
+  have hforward : ContDiffOn ℝ ∞ ψ' ψ'.source := hforψ.mono (fun _ h => h.1)
+  have hinverse : ContDiffOn ℝ ∞ ψ'.symm ψ'.target := hinvψ.mono (fun _ h => h.1)
   let c := chartAt E p
   let e₀ := c.trans ψ'
   have hp₀ : p ∈ e₀.source := ⟨mem_chart_source E p,hψ'₀⟩
@@ -183,20 +169,27 @@ theorem bochner_linearization (p : M) (hfix : ∀ g : G, g • p = p) :
   have heq (g : G) (x : M) (hx : x ∈ e.source) :
       e (g • x) = fixedPointDerivative (E:=E) p g (e x) := by
     have hxs : x ∈ e₀.source := hx.1
-    have hxu : c x ∈ U := hxs.2.2.1
+    have hxu : c x ∈ U := hxs.2.2
+    have hgs : g • x ∈ e₀.source := (hsource g hx).1
+    change ψ (c (g • x)) = fixedPointDerivative (E:=E) p g (ψ (c x))
+    rw [hψeq _ hgs.2.1,hψeq _ hxs.2.1]
     have he := averagedChart_equivariant (F:=F) μ p hfix g hxu
     rw [chartAction,c.left_inv hxs.1] at he
     exact he
-  refine ⟨e,hpe,hzero,hfor,hinv,hsource,?_,fun g x hx => heq g x hx,?_⟩
+  have hezero : e p = 0 := by
+    change ψ u₀ = 0
+    rw [hψeq _ hψ₀,hzero]
+  refine ⟨e,hpe,hezero,hfor,hinv,hsource,?_,fun g x hx => heq g x hx,?_⟩
   · intro g y hy
     have hx := e.map_target hy
     have hm := e.map_source (hsource g hx)
     rw [heq g (e.symm y) hx,e.right_inv hy] at hm
     exact hm
   · have he : (fun u => e (c.symm u)) =ᶠ[𝓝 u₀] φ := by
-      filter_upwards [c.open_target.mem_nhds (c.map_source (mem_chart_source E p))] with u hu
-      change φ (c (c.symm u)) = φ u
-      rw [c.right_inv hu]
+      filter_upwards [c.open_target.mem_nhds (c.map_source (mem_chart_source E p)),
+        ψ.open_source.mem_nhds hψ₀] with u hu hψu
+      change ψ (c (c.symm u)) = φ u
+      rw [c.right_inv hu,hψeq _ hψu]
     exact hd.congr_of_eventuallyEq he
 
 end TruthMines.Core.Geometry.SmoothGroupAction

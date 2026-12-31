@@ -37,7 +37,8 @@ left-Haar version is equivalent to averaging the inverse tangent action. -/
 def chartAverageIntegrand (p : M) (g : G) (u : E) : E :=
   fixedPointDerivative (E:=E) p g (chartAction p g⁻¹ u - chartAt E p p)
 
-/-- The actual averaged chart, normalized by a probability Haar measure. -/
+/-- The coordinate average against the given measure; for normalized left Haar
+measure it is the Bochner chart used in the linearization theorem. -/
 def averagedChart (μ : Measure G) (p : M) (u : E) : E :=
   ∫ g, chartAverageIntegrand p g u ∂μ
 
@@ -106,38 +107,13 @@ theorem smooth_averagedChart (p : M) (hfix : ∀ g : G, g • p = p) :
     ∀ (m : ℕ) (u : E), u ∈ chartActionDomain (E:=E) G p → ∀ w : Fin m → E,
       iteratedFDeriv ℝ m (averagedChart μ (E:=E) p) u w =
         ∫ g, iteratedFDeriv ℝ m (chartAverageIntegrand (E:=E) p g) u w ∂μ := by
-  let S := chartActionDomain (E:=E) G p
-  have hs : IsOpen S := chartActionDomain_open_of_smooth (F:=F) p
-  let J (u : E) (g : G) (m : ℕ) :=
-    iteratedFDeriv ℝ m (chartAverageIntegrand (E:=E) p g) u
-  have hcont (m : ℕ) : ContinuousOn (fun q : E × G => J q.1 q.2 m) (S ×ˢ univ) :=
-    continuousOn_averageJet (F:=F) p hfix m
-  refine TruthMines.Core.NumberTheory.Automorphic.Global.contDiffOn_integral_dominatedJets
-    hs (fun u g => chartAverageIntegrand (E:=E) p g u) J ?_ ?_ ?_ ?_
-  · intro u hu g
-    rfl
-  · intro m u hu g
-    have h := ((chartAverageIntegrand_smooth (F:=F) p g).contDiffAt
-      (hs.mem_nhds hu)).iteratedFDeriv_right (m:=1) (i:=m) (by simp)
-    have hd := (h.differentiableAt (by simp)).hasFDerivAt
-    rw [fderiv_iteratedFDeriv] at hd
-    exact hd
-  · intro m u hu
-    have hc : Continuous (fun g => J u g m) :=
-      (hcont m).comp_continuous (continuous_const.prodMk continuous_id)
-        (fun g => ⟨hu,mem_univ g⟩)
-    exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  · intro m u hu
-    obtain ⟨r,hr,hrsub⟩ := Metric.mem_nhds_iff.mp (hs.mem_nhds hu)
-    let D := Metric.closedBall u (r/2)
-    have hD : IsCompact D := isCompact_closedBall _ _
-    have hDs : D ⊆ S := fun v hv =>
-      hrsub (Metric.closedBall_subset_ball (by linarith) hv)
-    obtain ⟨C,hC⟩ := (hD.prod (isCompact_univ : IsCompact (univ : Set G))).exists_bound_of_continuousOn
-      ((hcont (m+1)).mono (prod_mono hDs Subset.rfl))
-    refine ⟨D,Metric.closedBall_mem_nhds _ (by positivity),hDs,fun _ => C,
-      integrable_const _,Eventually.of_forall fun g v hv => ?_⟩
-    exact hC (v,g) ⟨hv,mem_univ g⟩
+  exact TruthMines.Core.NumberTheory.Automorphic.Global.smooth_integral_of_continuous_partialJets
+    (chartActionDomain_open_of_smooth (F:=F) p)
+    (fun u g => chartAverageIntegrand (E:=E) p g u)
+    (chartAverageIntegrand_smooth (F:=F) p)
+    (continuousOn_averageJet (F:=F) p hfix)
+    (isCompact_univ : IsCompact (univ : Set G)) isClosed_univ
+    (fun _ _ _ hz => (hz (mem_univ _)).elim)
 
 omit [FiniteDimensional ℝ E] [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G] [CompactSpace G] [IsManifold (𝓘(ℝ,E)) ∞ M] [BorelSpace G] [IsProbabilityMeasure μ] in
 theorem averagedChart_at_fixed (p : M) (hfix : ∀ g : G, g • p = p) :

@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.SmoothGroupAction.CoordinateAction
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.CompactSmoothIntegral
 
 /-! # Continuous partial jets of a jointly smooth action -/
 
@@ -13,43 +13,6 @@ open Set Filter
 open scoped Manifold ContDiff Topology
 
 namespace TruthMines.Core.Geometry.SmoothGroupAction
-
-private theorem partialJet_product
-    {A B V : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
-    [NormedAddCommGroup B] [NormedSpace ℝ B] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {s : Set A} {t : Set B} (hs : IsOpen s) (ht : IsOpen t)
-    (f : A × B → V) (hf : ContDiffOn ℝ ∞ f (s ×ˢ t))
-    (m : ℕ) (x : A) (hx : x ∈ s) (z : B) (hz : z ∈ t) :
-    iteratedFDeriv ℝ m (fun a => f (a,z)) x =
-      (iteratedFDeriv ℝ m f (x,z)).compContinuousLinearMap
-        (fun _ => ContinuousLinearMap.inl ℝ A B) := by
-  let L := ContinuousLinearMap.inl ℝ A B
-  let W := (fun b : B => b + z) ⁻¹' t
-  let g (p : A × B) := f (p + (0,z))
-  have hW : IsOpen W := ht.preimage (continuous_id.add continuous_const)
-  have hg : ContDiffOn ℝ ∞ g (s ×ˢ W) :=
-    hf.comp (contDiff_id.add contDiff_const).contDiffOn
-      (fun p hp => ⟨by simpa using hp.1,hp.2⟩)
-  have hpre : L ⁻¹' (s ×ˢ W) = s := by
-    ext a
-    simp [L,W,hz]
-  have hL : L x ∈ s ×ˢ W := by
-    simp [L,W,hx,hz]
-  have h := L.iteratedFDerivWithin_comp_right hg (hs.prod hW).uniqueDiffOn
-    (show UniqueDiffOn ℝ (L ⁻¹' (s ×ˢ W)) from hpre.symm ▸ hs.uniqueDiffOn)
-    hL (i:=m) (by simp)
-  rw [hpre,iteratedFDerivWithin_of_isOpen m hs hx,
-    iteratedFDerivWithin_of_isOpen m (hs.prod hW) hL] at h
-  have he : g ∘ L = (fun a => f (a,z)) := by
-    funext a
-    change f ((a,0)+(0,z)) = f (a,z)
-    simp
-  have hgx : iteratedFDeriv ℝ m g (L x) = iteratedFDeriv ℝ m f (x,z) := by
-    rw [show g = (fun p => f (p+(0,z))) from rfl,iteratedFDeriv_comp_add_right]
-    congr
-    simp [L]
-  rw [he,hgx] at h
-  exact h
 
 variable {G M E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [Group G] [TopologicalSpace G]
@@ -111,7 +74,7 @@ theorem continuousOn_chartActionJet (p : M) (m : ℕ) :
     change iteratedFDeriv ℝ m (chartAction p z.2) z.1 =
       (iteratedFDeriv ℝ m f (z.1,c z.2)).compContinuousLinearMap (fun _ => L)
     rw [← he]
-    exact partialJet_product hU hV f hf m z.1 hz.1 (c z.2) (c.map_source hz.2)
+    exact TruthMines.Core.NumberTheory.Automorphic.Global.iteratedFDeriv_section_prod_open hU hV f hf m z.1 hz.1 (c z.2) (c.map_source hz.2)
   exact (hfinal.continuousAt ((hU.prod c.open_source).mem_nhds
     ⟨hq.1,mem_chart_source F q.2⟩)).continuousWithinAt
 
