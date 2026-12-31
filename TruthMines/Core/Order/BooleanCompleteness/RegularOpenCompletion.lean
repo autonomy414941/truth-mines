@@ -22,7 +22,9 @@ algebra (Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §1 Ex. 1.24 
 4.21; Sikorski, *Boolean Algebras*, §35):
 
 - `IsRegularOpen`, `RegularOpen X`: regular open subsets `interior (closure U) = U` of a
-  topological space `X`, equipped with their `CompleteBooleanAlgebra` instance.
+  topological space `X`, equipped with their `CompleteBooleanAlgebra` instance (complementing
+  Mathlib's `Heyting.Regular (TopologicalSpace.Opens X)`, which provides the finite Boolean
+  algebra of regular open sets without `CompleteBooleanAlgebra`).
 - `IsDenseMap`: order-density of a map `f : B → C` between orders with `⊥`; proved to imply
   preservation of all existing suprema and infima for injective Boolean homomorphisms
   (`IsDenseMap.isLUB_image`, `IsDenseMap.isGLB_image`).
@@ -41,16 +43,6 @@ algebra (Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §1 Ex. 1.24 
 open Set TopologicalSpace TruthMines.Core.Order.PriestleyStoneDuality
 
 universe u v w
-
-/-- Convert an order isomorphism between bounded lattices into a `BoundedLatticeHom`. -/
-def orderIsoToBoundedLatticeHom {α : Type u} {β : Type v}
-    [Lattice α] [BoundedOrder α] [Lattice β] [BoundedOrder β] (e : α ≃o β) :
-    BoundedLatticeHom α β where
-  toFun := e
-  map_sup' := map_sup e
-  map_inf' := map_inf e
-  map_top' := map_top e
-  map_bot' := map_bot e
 
 section RegularOpen
 
@@ -523,7 +515,8 @@ abbrev BooleanCompletion := RegularOpen (StoneSpec B)
 /-- The canonical Boolean homomorphism `B → BooleanCompletion B` embedding `B` into the regular
 open subsets of its Stone space `StoneSpec B`. -/
 noncomputable def toCompletion : BoundedLatticeHom B (BooleanCompletion B) :=
-  (clopensToRegularOpen (StoneSpec B)).comp (orderIsoToBoundedLatticeHom (stoneRepIso B))
+  (clopensToRegularOpen (StoneSpec B)).comp
+    (stoneRepIso B : BoundedLatticeHom B (Clopens (StoneSpec B)))
 
 theorem toCompletion_apply (a : B) :
     toCompletion B a = clopensToRegularOpen (StoneSpec B) (stoneRepIso B a) :=
@@ -819,7 +812,7 @@ theorem completionIso_unique {B : Type u} {C₁ : Type v} {C₂ : Type w}
     φ = completionIso he₁ hd₁ he₂ hd₂ := by
   ext x
   have hcomplete₂ : IsCompleteHom e₂ := fun _ _ h => hd₂.isLUB_image he₂ h
-  have hhom : orderIsoToBoundedLatticeHom φ = completionExtend he₁ hd₁ hcomplete₂ :=
+  have hhom : (φ : BoundedLatticeHom C₁ C₂) = completionExtend he₁ hd₁ hcomplete₂ :=
     completionExtend_unique he₁ hd₁ hcomplete₂ (fun S => by
       change φ (sSup S) = sSup (φ '' S)
       rw [φ.map_sSup S, sSup_image]) hφ

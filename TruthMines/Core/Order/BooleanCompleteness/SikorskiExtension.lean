@@ -193,6 +193,8 @@ theorem mem_adjoin_iff {A : BooleanSubalgebra B} {x y : B} :
   · rintro ⟨a₁, a₂, rfl⟩
     exact ⟨a₁.1, a₁.2, a₂.1, a₂.2, rfl⟩
 
+/-- Underlying value map for the one-step Sikorski extension on `adjoin A x`, obtained by choosing
+a decomposition `y = (a₁ ⊓ x) ⊔ (a₂ ⊓ xᶜ)` and evaluating `(f a₁ ⊓ c) ⊔ (f a₂ ⊓ cᶜ)`. -/
 noncomputable def extendSingleVal {A : BooleanSubalgebra B} (f : BoundedLatticeHom A C)
     (x : B) (c : C) (y : adjoin A x) : C :=
   let h : ∃ a₁ : A, ∃ a₂ : A, (y : B) = ((a₁ : B) ⊓ x) ⊔ ((a₂ : B) ⊓ xᶜ) :=

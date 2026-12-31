@@ -2,8 +2,10 @@
 module
 
 public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.MeasurableSpace.MeasurablyGenerated
 public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Order.Hom.BoundedLattice
+public import Mathlib.Order.SymmDiff
 public import Mathlib.Topology.Baire.Lemmas
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import TruthMines.Core.Order.BooleanCompleteness.RegularOpenCompletion
@@ -19,8 +21,7 @@ namespace TruthMines.Core.Order.BooleanCompleteness
 
 This module develops σ-complete Boolean algebras, σ-homomorphisms, σ-ideals and their quotients,
 and proves the **Loomis–Sikorski Representation Theorem** (L. H. Loomis, 1947; R. Sikorski, 1948;
-R. Sikorski, *Boolean Algebras*, 2nd ed., §29, Thm. 29.1; S. Koppelberg, *Handbook of Boolean
-Algebras*, Vol. 1, Ch. 1 §2):
+R. Sikorski, *Boolean Algebras*, 2nd ed., §29, Thm. 29.1):
 
 - `IsSigmaComplete B`: class asserting that every countable sequence `ℕ → B` has a least upper
   bound (hence also every countable family over any `[Countable ι]` has both a least upper bound
@@ -133,7 +134,7 @@ theorem IsSigmaComplete.of_orderIso {B : Type u} {C : Type v}
       rw [← e.apply_symm_apply u, e.le_iff_le]
       apply ha.2
       rintro _ ⟨n, rfl⟩
-      simpa [orderIsoToBoundedLatticeHom] using e.symm.monotone (hu ⟨n, rfl⟩)
+      simpa using e.symm.monotone (hu ⟨n, rfl⟩)
 
 /-- A **σ-homomorphism** (countably complete Boolean homomorphism) between Boolean algebras is a
 `BoundedLatticeHom` preserving all existing countable suprema (Sikorski, *Boolean Algebras*,
@@ -210,7 +211,7 @@ end SigmaBooleanHom
 def orderIsoToSigmaBooleanHom {B : Type u} {C : Type v}
     [BooleanAlgebra B] [BooleanAlgebra C] (e : B ≃o C) :
     SigmaBooleanHom B C where
-  toBoundedLatticeHom := orderIsoToBoundedLatticeHom e
+  toBoundedLatticeHom := (e : BoundedLatticeHom B C)
   map_isLUB_nat' f a h := by
     refine ⟨?_, ?_⟩
     · rintro _ ⟨n, rfl⟩
@@ -220,118 +221,31 @@ def orderIsoToSigmaBooleanHom {B : Type u} {C : Type v}
       rw [← e.apply_symm_apply u, e.le_iff_le]
       apply h.2
       rintro _ ⟨n, rfl⟩
-      simpa [orderIsoToBoundedLatticeHom] using e.symm.monotone (hu ⟨n, rfl⟩)
+      simpa using e.symm.monotone (hu ⟨n, rfl⟩)
 
 end SigmaCompleteBooleanAlgebra
 
 section MeasurableSubsets
 
-/-- The σ-complete Boolean algebra of measurable subsets of a measurable space `(X, m)`. -/
-structure MeasurableSubsets (X : Type u) (m : MeasurableSpace X) where
-  /-- The underlying subset of `X`. -/
-  carrier : Set X
-  /-- Measurability witness with respect to `m`. -/
-  measurableSet' : @MeasurableSet X m carrier
+/-- The σ-complete Boolean algebra of measurable subsets of a measurable space `X`, reusing
+Mathlib's `Subtype (MeasurableSet : Set X → Prop)` and `MeasurableSet.Subtype.instBooleanAlgebra`. -/
+abbrev MeasurableSubsets (X : Type u) [MeasurableSpace X] : Type u :=
+  Subtype (MeasurableSet : Set X → Prop)
 
 namespace MeasurableSubsets
 
-variable {X : Type u} {m : MeasurableSpace X}
+variable {X : Type u} [MeasurableSpace X]
 
-instance : SetLike (MeasurableSubsets X m) X where
-  coe := MeasurableSubsets.carrier
-  coe_injective s t h := by
-    cases s
-    cases t
-    congr
-
-@[ext]
-theorem ext {s t : MeasurableSubsets X m} (h : (s : Set X) = t) : s = t :=
-  SetLike.coe_injective h
-
-theorem measurableSet (s : MeasurableSubsets X m) : @MeasurableSet X m (s : Set X) :=
-  s.measurableSet'
-
-instance : BooleanAlgebra (MeasurableSubsets X m) where
-  le s t := (s : Set X) ⊆ t
-  le_refl _ := Set.Subset.rfl
-  le_trans _ _ _ := Set.Subset.trans
-  le_antisymm _ _ h₁ h₂ := ext (Set.Subset.antisymm h₁ h₂)
-  sup s t := ⟨(s : Set X) ∪ t, @MeasurableSet.union X m _ _ s.measurableSet t.measurableSet⟩
-  le_sup_left _ _ := Set.subset_union_left
-  le_sup_right _ _ := Set.subset_union_right
-  sup_le _ _ _ h₁ h₂ := Set.union_subset h₁ h₂
-  inf s t := ⟨(s : Set X) ∩ t, @MeasurableSet.inter X m _ _ s.measurableSet t.measurableSet⟩
-  inf_le_left _ _ := Set.inter_subset_left
-  inf_le_right _ _ := Set.inter_subset_right
-  le_inf _ _ _ h₁ h₂ := Set.subset_inter h₁ h₂
-  le_sup_inf s t u := by
-    intro x ⟨h1, h2⟩
-    rcases h1 with hs | ht
-    · exact Or.inl hs
-    · rcases h2 with hs | hu
-      · exact Or.inl hs
-      · exact Or.inr ⟨ht, hu⟩
-  top := ⟨Set.univ, @MeasurableSet.univ X m⟩
-  le_top _ := Set.subset_univ _
-  bot := ⟨∅, @MeasurableSet.empty X m⟩
-  bot_le _ := Set.empty_subset _
-  compl s := ⟨(s : Set X)ᶜ, MeasurableSet.compl (m := m) s.measurableSet⟩
-  sdiff s t := ⟨(s : Set X) \ t, MeasurableSet.diff (m := m) s.measurableSet t.measurableSet⟩
-  himp s t := ⟨(t : Set X) ∪ (s : Set X)ᶜ,
-    MeasurableSet.union (m := m) t.measurableSet (MeasurableSet.compl (m := m) s.measurableSet)⟩
-  inf_compl_le_bot s := by
-    intro x ⟨h1, h2⟩
-    exact h2 h1
-  top_le_sup_compl s := by
-    intro x _
-    exact Classical.em (x ∈ s)
-  sdiff_eq _ _ := rfl
-  himp_eq _ _ := rfl
+/-- Countable union of measurable subsets in `MeasurableSubsets X`. -/
+def iUnionNat (f : ℕ → MeasurableSubsets X) : MeasurableSubsets X :=
+  ⟨⋃ n, (f n : Set X), MeasurableSet.iUnion fun n => (f n).prop⟩
 
 @[simp]
-theorem coe_bot : ((⊥ : MeasurableSubsets X m) : Set X) = ∅ :=
+theorem coe_iUnionNat (f : ℕ → MeasurableSubsets X) :
+    ((iUnionNat f : MeasurableSubsets X) : Set X) = ⋃ n, (f n : Set X) :=
   rfl
 
-@[simp]
-theorem coe_top : ((⊤ : MeasurableSubsets X m) : Set X) = Set.univ :=
-  rfl
-
-@[simp]
-theorem coe_sup (s t : MeasurableSubsets X m) :
-    ((s ⊔ t : MeasurableSubsets X m) : Set X) = (s : Set X) ∪ t :=
-  rfl
-
-@[simp]
-theorem coe_inf (s t : MeasurableSubsets X m) :
-    ((s ⊓ t : MeasurableSubsets X m) : Set X) = (s : Set X) ∩ t :=
-  rfl
-
-@[simp]
-theorem coe_compl (s : MeasurableSubsets X m) :
-    ((sᶜ : MeasurableSubsets X m) : Set X) = (s : Set X)ᶜ :=
-  rfl
-
-@[simp]
-theorem coe_sdiff (s t : MeasurableSubsets X m) :
-    ((s \ t : MeasurableSubsets X m) : Set X) = (s : Set X) \ t :=
-  rfl
-
-@[simp]
-theorem coe_symmDiff (s t : MeasurableSubsets X m) :
-    ((symmDiff s t : MeasurableSubsets X m) : Set X) = symmDiff (s : Set X) (t : Set X) :=
-  rfl
-
-/-- Countable union of measurable subsets in `MeasurableSubsets X m`. -/
-def iUnionNat (f : ℕ → MeasurableSubsets X m) : MeasurableSubsets X m :=
-  ⟨⋃ n, (f n : Set X), @MeasurableSet.iUnion X ℕ m _ (fun n => (f n : Set X))
-    (fun n => (f n).measurableSet)⟩
-
-@[simp]
-theorem coe_iUnionNat (f : ℕ → MeasurableSubsets X m) :
-    ((iUnionNat f : MeasurableSubsets X m) : Set X) = ⋃ n, (f n : Set X) :=
-  rfl
-
-theorem isLUB_iUnionNat (f : ℕ → MeasurableSubsets X m) :
+theorem isLUB_iUnionNat (f : ℕ → MeasurableSubsets X) :
     IsLUB (Set.range f) (iUnionNat f) := by
   refine ⟨?_, ?_⟩
   · rintro _ ⟨n, rfl⟩
@@ -339,7 +253,7 @@ theorem isLUB_iUnionNat (f : ℕ → MeasurableSubsets X m) :
   · intro u hu
     exact Set.iUnion_subset fun n => hu ⟨n, rfl⟩
 
-instance : IsSigmaComplete (MeasurableSubsets X m) where
+instance : IsSigmaComplete (MeasurableSubsets X) where
   exists_isLUB_nat f := ⟨iUnionNat f, isLUB_iUnionNat f⟩
 
 end MeasurableSubsets
@@ -425,26 +339,13 @@ def mk (I : SigmaIdeal B) (a : B) : SigmaQuotient I :=
 theorem mk_eq_mk_iff {a b : B} : mk I a = mk I b ↔ symmDiff a b ∈ I :=
   Quotient.eq (r := I.setoid)
 
-theorem sdiff_triangle {a b c : B} : a \ c ≤ (a \ b) ⊔ (b \ c) := by
-  rw [_root_.sdiff_eq, _root_.sdiff_eq, _root_.sdiff_eq]
-  have h1 : a ⊓ cᶜ = (a ⊓ cᶜ ⊓ b) ⊔ (a ⊓ cᶜ ⊓ bᶜ) := by
-    rw [← inf_sup_left, sup_compl_eq_top, inf_top_eq]
-  rw [h1]
-  refine sup_le ?_ ?_
-  · calc
-      a ⊓ cᶜ ⊓ b ≤ b ⊓ cᶜ := (inf_le_inf_right _ inf_le_right).trans (by rw [inf_comm])
-      _ ≤ (a ⊓ bᶜ) ⊔ (b ⊓ cᶜ) := le_sup_right
-  · calc
-      a ⊓ cᶜ ⊓ bᶜ ≤ a ⊓ bᶜ := inf_le_inf_right _ inf_le_left
-      _ ≤ (a ⊓ bᶜ) ⊔ (b ⊓ cᶜ) := le_sup_left
-
 theorem sdiff_mem_of_equiv {a a' b b' : B}
     (ha : symmDiff a a' ∈ I) (hb : symmDiff b b' ∈ I) (hab : a \ b ∈ I) :
     a' \ b' ∈ I := by
   have h1 : a' \ a ∈ I := I.lower le_sup_right ha
   have h2 : b \ b' ∈ I := I.lower le_sup_left hb
   have hle : a' \ b' ≤ (a' \ a) ⊔ ((a \ b) ⊔ (b \ b')) :=
-    sdiff_triangle.trans (sup_le_sup_left sdiff_triangle _)
+    (sdiff_triangle a' a b').trans (sup_le_sup_left (sdiff_triangle a b b') _)
   exact I.lower hle (I.sup_mem h1 (I.sup_mem hab h2))
 
 theorem symmDiff_sup_le {a a' b b' : B} :
@@ -460,14 +361,10 @@ theorem symmDiff_sup_le {a a' b b' : B} :
     (h1.trans (sup_le (le_sup_left.trans le_sup_left) (le_sup_left.trans le_sup_right)))
     (h2.trans (sup_le (le_sup_right.trans le_sup_left) (le_sup_right.trans le_sup_right)))
 
-theorem symmDiff_compl_eq (a b : B) : symmDiff aᶜ bᶜ = symmDiff a b := by
-  rw [symmDiff_def, symmDiff_def, _root_.sdiff_eq, _root_.sdiff_eq, _root_.sdiff_eq, _root_.sdiff_eq,
-    compl_compl, compl_compl, inf_comm aᶜ b, inf_comm bᶜ a, sup_comm]
-
 theorem symmDiff_inf_le {a a' b b' : B} :
     symmDiff (a ⊓ b) (a' ⊓ b') ≤ symmDiff a a' ⊔ symmDiff b b' := by
-  rw [← symmDiff_compl_eq, compl_inf, compl_inf]
-  simpa [symmDiff_compl_eq] using (symmDiff_sup_le (a := aᶜ) (a' := a'ᶜ) (b := bᶜ) (b' := b'ᶜ))
+  rw [← compl_symmDiff_compl, compl_inf, compl_inf]
+  simpa [compl_symmDiff_compl] using (symmDiff_sup_le (a := aᶜ) (a' := a'ᶜ) (b := bᶜ) (b' := b'ᶜ))
 
 instance : BooleanAlgebra (SigmaQuotient I) where
   le := Quotient.lift₂ (fun a b => a \ b ∈ I) (fun _ _ _ _ ha hb =>
@@ -477,7 +374,7 @@ instance : BooleanAlgebra (SigmaQuotient I) where
     change a \ a ∈ I
     simpa [_root_.sdiff_self] using I.bot_mem
   le_trans := Quotient.ind fun a => Quotient.ind fun b => Quotient.ind fun c hab hbc =>
-    I.lower sdiff_triangle (I.sup_mem hab hbc)
+    I.lower (sdiff_triangle a b c) (I.sup_mem hab hbc)
   le_antisymm := Quotient.ind fun a => Quotient.ind fun b hab hba =>
     Quotient.sound (I.sup_mem hab hba)
   sup := Quotient.lift₂ (fun a b => mk I (a ⊔ b)) (fun _ _ _ _ ha hb =>
@@ -525,13 +422,13 @@ instance : BooleanAlgebra (SigmaQuotient I) where
   compl := Quotient.lift (fun a => mk I aᶜ) (fun a b h => by
     apply Quotient.sound
     change symmDiff aᶜ bᶜ ∈ I
-    rwa [symmDiff_compl_eq])
+    rwa [compl_symmDiff_compl])
   sdiff := Quotient.lift₂ (fun a b => mk I (a \ b)) (fun a₁ b₁ a₂ b₂ ha hb => by
     apply Quotient.sound
     change symmDiff (a₁ \ b₁) (a₂ \ b₂) ∈ I
     rw [_root_.sdiff_eq, _root_.sdiff_eq]
     have hb' : symmDiff b₁ᶜ b₂ᶜ ∈ I := by
-      rw [symmDiff_compl_eq]
+      rw [compl_symmDiff_compl]
       exact hb
     exact I.lower symmDiff_inf_le (I.sup_mem ha hb'))
   himp := Quotient.lift₂ (fun a b => mk I (a ⇨ b)) (fun a₁ b₁ a₂ b₂ ha hb => by
@@ -539,7 +436,7 @@ instance : BooleanAlgebra (SigmaQuotient I) where
     change symmDiff (a₁ ⇨ b₁) (a₂ ⇨ b₂) ∈ I
     rw [himp_eq, himp_eq]
     have ha' : symmDiff a₁ᶜ a₂ᶜ ∈ I := by
-      rw [symmDiff_compl_eq]
+      rw [compl_symmDiff_compl]
       exact ha
     exact I.lower symmDiff_sup_le (I.sup_mem hb ha'))
   inf_compl_le_bot := Quotient.ind fun a => by
@@ -684,18 +581,21 @@ def clopenSigmaAlgebra : MeasurableSpace (StoneSpec B) :=
 
 /-- The σ-complete Boolean algebra of measurable subsets of `(StoneSpec B, clopenSigmaAlgebra B)`.
 -/
-abbrev ClopenSigmaSubsets := MeasurableSubsets (StoneSpec B) (clopenSigmaAlgebra B)
+abbrev ClopenSigmaSubsets := @MeasurableSubsets (StoneSpec B) (clopenSigmaAlgebra B)
 
 /-- The σ-ideal of meagre sets inside `ClopenSigmaSubsets B`. -/
-def meagreSigmaIdeal : SigmaIdeal (ClopenSigmaSubsets B) where
-  carrier := { E : ClopenSigmaSubsets B | IsMeagre (E : Set (StoneSpec B)) }
-  bot_mem' := IsMeagre.empty
-  lower' hab hb := hb.mono hab
-  sup_nat_mem' f a hf ha := by
-    have heq : a = MeasurableSubsets.iUnionNat f :=
-      ha.unique (MeasurableSubsets.isLUB_iUnionNat f)
-    rw [heq]
-    exact isMeagre_iUnion hf
+noncomputable def meagreSigmaIdeal :
+    @SigmaIdeal (ClopenSigmaSubsets B)
+      (@MeasurableSet.Subtype.instBooleanAlgebra (StoneSpec B) (clopenSigmaAlgebra B)) :=
+  letI : MeasurableSpace (StoneSpec B) := clopenSigmaAlgebra B
+  { carrier := { E : ClopenSigmaSubsets B | IsMeagre (E : Set (StoneSpec B)) }
+    bot_mem' := IsMeagre.empty
+    lower' := fun hab hb => hb.mono hab
+    sup_nat_mem' := fun f a hf ha => by
+      have heq : a = MeasurableSubsets.iUnionNat f :=
+        ha.unique (MeasurableSubsets.isLUB_iUnionNat f)
+      rw [heq]
+      exact isMeagre_iUnion hf }
 
 /-- In a σ-complete Boolean algebra `B`, every set in the clopen-generated σ-algebra on
 `StoneSpec B` differs from a clopen set by a meagre set. -/
@@ -758,20 +658,25 @@ section LoomisSikorskiTheorem
 variable (B : Type u) [BooleanAlgebra B]
 
 /-- Canonical Boolean embedding `Clopens (StoneSpec B) → ClopenSigmaSubsets B`. -/
-def clopensToSigmaSubsets :
-    BoundedLatticeHom (Clopens (StoneSpec B)) (ClopenSigmaSubsets B) where
-  toFun U := ⟨U, MeasurableSpace.measurableSet_generateFrom U.isClopen⟩
-  map_sup' _ _ := rfl
-  map_inf' _ _ := rfl
-  map_top' := rfl
-  map_bot' := rfl
+noncomputable def clopensToSigmaSubsets :
+    @BoundedLatticeHom (Clopens (StoneSpec B)) (ClopenSigmaSubsets B) _
+      (@MeasurableSet.Subtype.instBooleanAlgebra (StoneSpec B) (clopenSigmaAlgebra B)).toLattice _
+      (@MeasurableSet.Subtype.instBooleanAlgebra (StoneSpec B) (clopenSigmaAlgebra B)).toBoundedOrder :=
+  letI : MeasurableSpace (StoneSpec B) := clopenSigmaAlgebra B
+  { toFun := fun U => ⟨U, MeasurableSpace.measurableSet_generateFrom U.isClopen⟩
+    map_sup' := fun _ _ => rfl
+    map_inf' := fun _ _ => rfl
+    map_top' := rfl
+    map_bot' := rfl }
 
 /-- Canonical Boolean homomorphism from `B` into the quotient of the clopen-generated σ-algebra on
 `StoneSpec B` modulo its σ-ideal of meagre sets. -/
 noncomputable def loomisSikorskiHom :
     BoundedLatticeHom B (SigmaQuotient (meagreSigmaIdeal B)) :=
+  letI : MeasurableSpace (StoneSpec B) := clopenSigmaAlgebra B
   (SigmaQuotient.mkHom (meagreSigmaIdeal B)).comp
-    ((clopensToSigmaSubsets B).comp (orderIsoToBoundedLatticeHom (stoneRepIso B)))
+    ((clopensToSigmaSubsets B).comp
+      (stoneRepIso B : BoundedLatticeHom B (Clopens (StoneSpec B))))
 
 theorem loomisSikorskiHom_le_iff {a b : B} :
     loomisSikorskiHom B a ≤ loomisSikorskiHom B b ↔ a ≤ b := by
@@ -781,7 +686,7 @@ theorem loomisSikorskiHom_le_iff {a b : B} :
       ((stoneRepIso B b : Clopens (StoneSpec B)) : Set (StoneSpec B))) =
       ((stoneRepIso B (a \ b) : Clopens (StoneSpec B)) : Set (StoneSpec B)) := by
     have hsdiff : stoneRepIso B (a \ b) = stoneRepIso B a \ stoneRepIso B b :=
-      map_sdiff' (orderIsoToBoundedLatticeHom (stoneRepIso B)) a b
+      map_sdiff' (stoneRepIso B) a b
     rw [hsdiff]
     rfl
   rw [hdiff, isMeagre_clopen_iff B, ← map_bot (stoneRepIso B),
@@ -797,7 +702,7 @@ theorem loomisSikorskiHom_surjective [IsSigmaComplete B] :
     Function.Surjective (loomisSikorskiHom B) := by
   intro q
   obtain ⟨E, rfl⟩ := SigmaQuotient.mkHom_surjective (meagreSigmaIdeal B) q
-  obtain ⟨U, hU⟩ := exists_clopen_symmDiff_isMeagre E.measurableSet
+  obtain ⟨U, hU⟩ := exists_clopen_symmDiff_isMeagre E.prop
   let b : B := (stoneRepIso B).symm U
   refine ⟨b, ?_⟩
   change SigmaQuotient.mk (meagreSigmaIdeal B)
@@ -811,7 +716,7 @@ theorem loomisSikorskiHom_surjective [IsSigmaComplete B] :
   exact hU
 
 /-- **Loomis–Sikorski Representation Theorem** (Loomis 1947; Sikorski 1948; Sikorski, *Boolean
-Algebras*, §29, Thm. 29.1; Koppelberg, *Handbook of Boolean Algebras*, Vol. 1, Ch. 1 §2): every
+Algebras*, §29, Thm. 29.1): every
 σ-complete Boolean algebra `B` is order-isomorphic (hence isomorphic as a σ-complete Boolean
 algebra, preserving all finite and countable operations) to the quotient of the clopen-generated
 σ-algebra on `StoneSpec B` modulo its σ-ideal of meagre sets. -/
@@ -837,8 +742,10 @@ noncomputable def loomisSikorskiSigmaInv [IsSigmaComplete B] :
 Boolean algebra `B : Type u` is σ-isomorphic to a quotient `Σ / I` of a σ-algebra of sets on a
 type `X : Type u` modulo a σ-ideal `I`. -/
 theorem loomis_sikorski_representation [IsSigmaComplete B] :
-    ∃ (X : Type u) (m : MeasurableSpace X) (I : SigmaIdeal (MeasurableSubsets X m)),
-      Nonempty (B ≃o SigmaQuotient I) :=
+    ∃ (X : Type u) (m : MeasurableSpace X),
+      letI := m
+      ∃ (I : SigmaIdeal (MeasurableSubsets X)),
+        Nonempty (B ≃o SigmaQuotient I) :=
   ⟨StoneSpec B, clopenSigmaAlgebra B, meagreSigmaIdeal B, ⟨loomisSikorskiIso B⟩⟩
 
 end LoomisSikorskiTheorem

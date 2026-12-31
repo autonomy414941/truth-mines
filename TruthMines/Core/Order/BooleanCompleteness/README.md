@@ -15,11 +15,12 @@ A reusable, universe-polymorphic Lean 4 formalization of the completeness, injec
 
 ## Reuse of `TruthMines/Core` and Mathlib
 
-This package builds directly on Mathlib and `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality` with zero duplication and no global orphan instances:
+This package builds directly on Mathlib and `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality` with no global orphan instances:
 
 - `TruthMines.Core.Order.PriestleyStoneDuality.StoneDuality` (`StoneSpec`, `stoneRepIso`, `PriestleySpec.isInducing_toFun`, and the compact Hausdorff structure on `StoneSpec B`).
-- `Mathlib.Order.CompleteBooleanAlgebra` (`CompleteBooleanAlgebra`, `inf_sSup_eq`, `sSup_inf_sSup`), `Mathlib.Order.Completion` (`DedekindCut`, `DedekindCut.factorEmbedding`), `Mathlib.Order.BooleanSubalgebra` (`BooleanSubalgebra`), `Mathlib.Order.Hom.BoundedLattice` (`BoundedLatticeHom`, `map_compl'`, `map_sdiff'`), and `Mathlib.Order.Zorn` (`zorn_le`).
-- `Mathlib.Topology.Baire.Lemmas` (`not_isMeagre_of_isOpen`, `IsMeagre`, `IsNowhereDense`), `Mathlib.Topology.Baire.LocallyCompactRegular` (`BaireSpace.of_t2Space_locallyCompactSpace`), `Mathlib.Topology.Sets.Closeds` (`TopologicalSpace.Clopens`), and `Mathlib.MeasureTheory.MeasurableSpace.Defs` (`MeasurableSpace`, `MeasurableSpace.generateFrom`, `MeasurableSpace.generateFrom_induction`).
+- `Mathlib.Order.CompleteBooleanAlgebra` (`CompleteBooleanAlgebra`, `inf_sSup_eq`, `sSup_inf_sSup`), `Mathlib.Order.Completion` (`DedekindCut`, `DedekindCut.factorEmbedding`), `Mathlib.Order.BooleanSubalgebra` (`BooleanSubalgebra`), `Mathlib.Order.Hom.BoundedLattice` (`BoundedLatticeHom`, `OrderIsoClass.toBoundedLatticeHomClass`, `map_compl'`, `map_sdiff'`), `Mathlib.Order.SymmDiff` (`compl_symmDiff_compl`), and `Mathlib.Order.Zorn` (`zorn_le`).
+- `Mathlib.Topology.Baire.Lemmas` (`not_isMeagre_of_isOpen`, `IsMeagre`, `IsNowhereDense`), `Mathlib.Topology.Baire.LocallyCompactRegular` (`BaireSpace.of_t2Space_locallyCompactSpace`), `Mathlib.Topology.Sets.Closeds` (`TopologicalSpace.Clopens`), and `Mathlib.MeasureTheory.MeasurableSpace.{Defs,MeasurablyGenerated}` (`MeasurableSpace`, `MeasurableSpace.generateFrom`, `MeasurableSpace.generateFrom_induction`, `Subtype (MeasurableSet : Set X → Prop)` and its `MeasurableSet.Subtype.instBooleanAlgebra`).
+- **Gap note**: Mathlib's `Heyting.Regular (TopologicalSpace.Opens X)` (`Mathlib.Order.Heyting.Regular`) supplies the finite `BooleanAlgebra` of regular open sets of a topological space, but does not provide `CompleteBooleanAlgebra` or the Stone-space Boolean completion, Sikorski's Extension Theorem, or the Loomis–Sikorski Representation Theorem.
 
 ## Modules
 
@@ -27,7 +28,7 @@ This package builds directly on Mathlib and `TruthMines.Core.Order.PriestleySton
 |---|---|
 | `RegularOpenCompletion.lean` | `IsRegularOpen`, `RegularOpen X` (`CompleteBooleanAlgebra`), `clopensToRegularOpen`, `IsDenseMap` and preservation of `IsLUB`/`IsGLB`, `exists_mem_stoneRepIso_subset_of_isOpen`, `BooleanCompletion`, `toCompletion`, universal property (`completionExtend`, `completionExtend_unique`), uniqueness (`completionIso`, `completionIso_unique`), and `completionEquivDedekindCut`. |
 | `SikorskiExtension.lean` | Single-element adjunction `adjoin A x` (`adjoin_eq_closure`), one-step extension `extendSingle` / `exists_extendSingle`, Zorn proof of Sikorski's Extension Theorem (`sikorski_extension_subalgebra`, `sikorski_extension`), retract completeness (`completeBooleanAlgebraOfRetract`), and injectivity characterization (`IsInjectiveBooleanAlgebra`, `isInjectiveBooleanAlgebra_iff_forall_exists_isLUB`). |
-| `LoomisSikorski.lean` | `IsSigmaComplete`, `cSupNat`, `cInfNat`, `SigmaBooleanHom`, `MeasurableSubsets X m`, `SigmaIdeal B`, `SigmaQuotient I` (`BooleanAlgebra`, `IsSigmaComplete`, `mkSigmaHom`), Baire category on `StoneSpec B` (`stoneSpec_baireSpace`, `isMeagre_clopen_iff`, `sdiff_iUnion_isNowhereDense_of_isLUB`), meagre approximation (`exists_clopen_symmDiff_isMeagre`), and the Loomis–Sikorski Representation Theorem (`loomisSikorskiIso`, `loomisSikorskiSigmaHom`, `loomisSikorskiSigmaInv`, `loomis_sikorski_representation`). |
+| `LoomisSikorski.lean` | `IsSigmaComplete`, `cSupNat`, `cInfNat`, `SigmaBooleanHom`, `MeasurableSubsets X`, `SigmaIdeal B`, `SigmaQuotient I` (`BooleanAlgebra`, `IsSigmaComplete`, `mkSigmaHom`), Baire category on `StoneSpec B` (`stoneSpec_baireSpace`, `isMeagre_clopen_iff`, `sdiff_iUnion_isNowhereDense_of_isLUB`), meagre approximation (`exists_clopen_symmDiff_isMeagre`), and the Loomis–Sikorski Representation Theorem (`loomisSikorskiIso`, `loomisSikorskiSigmaHom`, `loomisSikorskiSigmaInv`, `loomis_sikorski_representation`). |
 
 ## Key Declarations
 
@@ -40,7 +41,7 @@ This package builds directly on Mathlib and `TruthMines.Core.Order.PriestleySton
 | `sikorski_extension_subalgebra`, `sikorski_extension` | `SikorskiExtension` | Sikorski (1948); Koppelberg Vol. 1, Ch. 2 §5 Thm. 5.5; Halmos §33 | Sikorski's Extension Theorem for homomorphisms into complete Boolean algebras. |
 | `completeBooleanAlgebraOfRetract`, `isInjectiveBooleanAlgebra_iff_forall_exists_isLUB` | `SikorskiExtension` | Halmos §33; Koppelberg Vol. 1, Ch. 2 §5 Cor. 5.13 | Complete Boolean algebras are precisely the injective Boolean algebras. |
 | `SigmaIdeal`, `SigmaQuotient`, `SigmaQuotient.instIsSigmaComplete` | `LoomisSikorski` | Sikorski §21–22 | σ-ideals, Boolean quotients modulo σ-ideals, and inheritance of σ-completeness. |
-| `loomisSikorskiIso`, `loomisSikorskiSigmaHom`, `loomis_sikorski_representation` | `LoomisSikorski` | Loomis (1947); Sikorski (1948); Sikorski §29 Thm. 29.1; Koppelberg Vol. 1, Ch. 1 §2 | Loomis–Sikorski Representation Theorem: every σ-complete Boolean algebra is σ-isomorphic to a σ-algebra of sets modulo a σ-ideal. |
+| `loomisSikorskiIso`, `loomisSikorskiSigmaHom`, `loomis_sikorski_representation` | `LoomisSikorski` | Loomis (1947); Sikorski (1948); Sikorski §29 Thm. 29.1 | Loomis–Sikorski Representation Theorem: every σ-complete Boolean algebra is σ-isomorphic to a σ-algebra of sets modulo a σ-ideal. |
 
 ## References
 
@@ -49,7 +50,7 @@ This package builds directly on Mathlib and `TruthMines.Core.Order.PriestleySton
 - R. Sikorski, *A theorem on extension of homomorphisms*, Annales de la Société Polonaise de Mathématique 21 (1948), 332–335.
 - P. R. Halmos, *Lectures on Boolean Algebras* (Van Nostrand, 1963), §33.
 - R. Sikorski, *Boolean Algebras* (2nd ed., Springer, 1964), §§20–22, §29 (Thm. 29.1), §35.
-- S. Koppelberg, *Handbook of Boolean Algebras*, Vol. 1 (North-Holland, 1989), Ch. 1 §§1–2 & §4 (Thm. 4.17, 4.21), Ch. 2 §5 (Thm. 5.5, Cor. 5.13).
+- S. Koppelberg, *Handbook of Boolean Algebras*, Vol. 1 (North-Holland, 1989), Ch. 1 §1 & §4 (Thm. 4.17, 4.21), Ch. 2 §5 (Thm. 5.5, Cor. 5.13).
 
 ## License
 
