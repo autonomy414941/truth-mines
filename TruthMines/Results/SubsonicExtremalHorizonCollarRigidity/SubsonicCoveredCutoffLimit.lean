@@ -93,8 +93,6 @@ theorem covered_cutoff_to_lintegral {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
     have hn:0≤ᵐ[volume.restrict (U i)] (fun z=>Ephase z*G i z):=
       ae_of_all _ fun z=>mul_nonneg (sq_nonneg _) (hG0 i z)
     exact (ofReal_integral_eq_lintegral_ofReal hi hn).symm
-  have hR(i:Fin p.n):Rl i+Ru i=(A i).tailBoundaryEnergy Γ sgn α β ε T N:=rfl
-  have hRN:0≤∑ i:Fin p.n,Rl i+Ru i:=Finset.sum_nonneg fun i _=>add_nonneg (hRl0 i) (hRu0 i)
   have h:=ENNReal.ofReal_le_ofReal hreal
   change ENNReal.ofReal (∑ i:Fin p.n,X i)≤ENNReal.ofReal (C*(∑ i:Fin p.n,(Rl i+Ru i))) at h
   rw [ENNReal.ofReal_mul hC,Finset.sum_add_distrib,
@@ -114,7 +112,7 @@ theorem prepared_cover_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
   classical
   let η:=min (δ/8) (1/8)
   have hη:0<η:=lt_min (by linarith [hg.margin_pos]) (by norm_num)
-  choose B using fun i:Fin p.n=>(A i).exists_positiveCylinder hg hΩ
+  let B:=fun i:Fin p.n=>Classical.choice ((A i).exists_positiveCylinder hg hΩ)
   let A':=fun i=>(B i).asPreparedPiece
   obtain ⟨T₀,hT₀,L,hL,C,hC,he⟩:=p.covered_cutoff_estimate B hg hΩ hη (min_le_left _ _) (min_le_right _ _)
   choose Td hTd hdom using fun i:Fin p.n=>(A' i).tailRegion_logTail hg hΩ
@@ -129,7 +127,8 @@ theorem prepared_cover_time_zero {δ:ℝ} {Γ:E4→ℝ} {k:E4→E4}
       rw [div_mul_eq_mul_div,one_mul]
       apply (div_le_iff₀ (by positivity:0<4*(1+P))).2
       linarith
-    nlinarith [mul_nonneg hβ.le hP.le,mul_nonneg (mul_nonneg hβ.le hP.le) (sub_nonneg.mpr hh)]
+    have hp2:=pow_le_pow_left₀ (mul_nonneg hβ.le hP.le) hh 2
+    nlinarith only [hp2]
   obtain ⟨Ts,hTs,hslope⟩:=subsonicLogSlope_sequence_floor hβ hL
   let T:=T₀+Ts+(∑ i:Fin p.n,Td i)+(∑ i:Fin p.n,Tm i)
   have hsd:0≤∑ i:Fin p.n,Td i:=Finset.sum_nonneg fun i _=>hTd i

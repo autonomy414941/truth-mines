@@ -28,7 +28,7 @@ variable {S:HorizonShell4} (p:S.AngularPartition) {Ω:ℝ} {g:MetricField} {Γ:E
     {A₀:∀ i:Fin p.n,p.PreparedPiece (g:=g) Ω i}
     (B:∀ i:Fin p.n,(A₀ i).PositiveCylinder Γ)
 
-theorem covered_cutoff_estimate {δ η:ℝ} {k:E4→ℝ}
+theorem covered_cutoff_estimate {δ η:ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)
     (hη:0<η) (hηδ:η≤δ/8) (hη8:η≤1/8):
     ∃ T₀≥0,∃ L≥1,∃ C≥0,∀ T≥T₀,
@@ -134,16 +134,16 @@ theorem covered_cutoff_estimate {δ η:ℝ} {k:E4→ℝ}
   have hL0:0<L:=by linarith
   have hXsum:(∑ i:Fin p.n,Xχ i)≤C*((∑ i:Fin p.n,P i)/L+(∑ i:Fin p.n,Q i)/L^2+
       (∑ i:Fin p.n,U i)+(∑ i:Fin p.n,R i)):=by
-    rw [←Finset.sum_div,←Finset.sum_div,←Finset.sum_add_distrib,←Finset.sum_add_distrib,
+    rw [Finset.sum_div,Finset.sum_div,←Finset.sum_add_distrib,←Finset.sum_add_distrib,
       ←Finset.sum_add_distrib,Finset.mul_sum]
     exact Finset.sum_le_sum fun i _=>(hest i).2.2.1.trans (mul_le_mul_of_nonneg_right (hCi' i)
       (add_nonneg (add_nonneg (add_nonneg (div_nonneg (hP i) hL0.le)
         (div_nonneg (hQ i) (sq_nonneg _))) (hU i)) (hR i)))
   have hUsum:(∑ i:Fin p.n,Uχ i)≤(∑ i:Fin p.n,P i)/L^3:=by
-    rw [←Finset.sum_div]
+    rw [Finset.sum_div]
     exact Finset.sum_le_sum fun i _=>(hest i).2.2.2.1
   have hZsum:(∑ i:Fin p.n,Zχ i)≤(∑ i:Fin p.n,P i)/L^2:=by
-    rw [←Finset.sum_div]
+    rw [Finset.sum_div]
     exact Finset.sum_le_sum fun i _=>(hest i).2.2.2.2
   exact habs _ _ _ _ _ _ _ _ _
     (Finset.sum_nonneg fun i _=>hX i) (Finset.sum_nonneg fun i _=>hXχ i)

@@ -25,7 +25,7 @@ theorem smoothCollarRigidity : Claim.smoothCollarRigidity := by
   intro S Ω δ g Γ k hΩ hg
   classical
   obtain ⟨p⟩:=S.exists_angularPartition
-  choose A using fun i:Fin p.n=>p.exists_preparedPiece hg.toGaussianNullVacuumData4 hΩ i
+  let A:=fun i:Fin p.n=>Classical.choice (p.exists_preparedPiece hg.toGaussianNullVacuumData4 hΩ i)
   exact p.prepared_cover_time_zero A hg hΩ
 
 theorem extremalMyersPerryCollarRigidity : Claim.extremalMyersPerryCollarRigidity :=

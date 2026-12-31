@@ -89,11 +89,12 @@ theorem positive_local_coupled_estimates {δ η:ℝ} {k:E4→E4}
     simp only [sq_abs,mul_pow] at hsq
     have he:=cutoff_two_term_square |tailCutoff T N (z 1)| (boundaryIndicator T N z)
     rw [sq_abs,boundaryIndicator_square] at he
+    rw [mul_pow]
     exact hsq.trans (by
       calc
         _≤Cj^2*(2*((tailCutoff T N (z 1))^2+boundaryIndicator T N z)):=
           mul_le_mul_of_nonneg_left he (sq_nonneg _)
-        _=_:=by ring)
+        _=2*Cj^2*((tailCutoff T N (z 1))^2+boundaryIndicator T N z):=by ring)
   · refine ⟨Cc,by linarith,?_⟩
     intro sgn hs T N z hz hzP hy q
     have h:=hcomm sgn hs T N z hz hy (A.P.logVariation Γ sgn (.curv q.1 q.2))
