@@ -182,6 +182,7 @@ theorem evalMulti {k : ℕ} {A : E → F [×k]→L[ℝ] G} {v : Fin k → E → 
     rw [show A x (fun i=>v i x)-A y (fun i=>v i y) = (A x-A y) (fun i=>v i x)+(A y (fun i=>v i x)-A y (fun i=>v i y)) by simp]
     exact (norm_add_le _ _).trans ((add_le_add hα hβ).trans_eq (by dsimp [d]; ring))
 
+omit [NormedSpace ℝ E] in
 /-- Convert the pointwise bound into Mathlib's actual Hölder predicate. -/
 theorem holderWith (hf : HBound f C) : HolderWith ⟨C,hf.1⟩ halfHolder f := by
   apply (holderWith_iff_differenceQuotient_le _ _ _).2

@@ -70,7 +70,9 @@ private theorem geometricProfile_deriv (A B M : ℝ) (k : ℕ) :
   rw [he,one_zpow, mul_one,neg_pow]
   calc
     _ = A*(((-1:ℝ)^k)^2*(k.factorial:ℝ)*B^k) := by ring
-    _ = _ := by rw [← mul_pow, show (-1:ℝ)*(-1)=1 by norm_num,one_pow]; ring
+    _ = _ := by
+      have hs : ((-1:ℝ)^k)^2=1 := by rw [← pow_mul,Nat.mul_comm,pow_mul]; norm_num
+      rw [hs]; ring
 
 private theorem geometricProfile_comp (A B M : ℝ) {w : ℝ→ℝ}
     (hw : AnalyticAt ℝ w 0) (h0 : w 0=M) (n : ℕ) :
@@ -90,7 +92,8 @@ private theorem iteratedDeriv_monomial_mul {w : ℝ→ℝ} (hw : AnalyticAt ℝ 
     iteratedDeriv n (fun t => t^m*w t) 0 =
       if m≤n then (n.choose m:ℝ)*(m.factorial:ℝ)*iteratedDeriv (n-m) w 0 else 0 := by
   change iteratedDeriv n ((fun t:ℝ => t^m)*w) 0 = _
-  rw [iteratedDeriv_mul ((contDiff_id.pow m).contDiffAt) (hw.contDiffAt.of_le (by simp))]
+  have hp : ContDiffAt ℝ (n:ℕ∞ω) (fun t:ℝ=>t^m) 0 := by fun_prop
+  rw [iteratedDeriv_mul hp (hw.contDiffAt.of_le (by simp))]
   simp only [iteratedDeriv_fun_pow_zero]
   by_cases h : m≤n
   · rw [if_pos h,Finset.sum_eq_single m]
@@ -125,7 +128,7 @@ private theorem analyticMajorant_exists (A B C M : ℝ) :
   have hD : AnalyticAt ℝ D 0 := by dsimp [D]; fun_prop
   have hD0 : D 0=1 := by simp [D,b,a,d,e]
   have hs : AnalyticAt ℝ s 0 := by
-    exact analyticAt_rexp.comp (analyticAt_const.mul ((Real.analyticAt_log (by rw [hD0]; norm_num)).comp hD))
+    exact analyticAt_rexp.comp (analyticAt_const.mul ((analyticAt_log (by rw [hD0]; norm_num)).comp hD))
   have hb0 : b 0=1 := by simp [b,a,d]
   have hs0 : s 0=1 := by simp [s,hD0]
   have hv : AnalyticAt ℝ v 0 := (analyticAt_const.mul (hd.add he)).div (hb.add hs) (by rw [hb0,hs0]; norm_num)
@@ -133,17 +136,18 @@ private theorem analyticMajorant_exists (A B C M : ℝ) :
   have hw : AnalyticAt ℝ w 0 := analyticAt_const.add hv
   refine ⟨w,hw,by simp [w,hv0],?_⟩
   have hD0p : 0<D 0 := by rw [hD0]; norm_num
-  have hpos : ∀ᶠ t in 𝓝 (0:ℝ), 0<D t := hD.continuousAt.eventually (gt_mem_nhds hD0p)
+  have hpos : ∀ᶠ t in 𝓝 (0:ℝ), 0<D t := hD.continuousAt.eventually (lt_mem_nhds hD0p)
   have hden : ∀ᶠ t in 𝓝 (0:ℝ), b t+s t≠0 := (hb.add hs).continuousAt.eventually
     (isOpen_ne.mem_nhds (by change b 0+s 0≠0; rw [hb0,hs0]; norm_num))
   have hbv : AnalyticAt ℝ (fun t => 1-B*v t) 0 := by fun_prop
   have hden2 : ∀ᶠ t in 𝓝 (0:ℝ), 1-B*v t≠0 := hbv.continuousAt.eventually
-    (isOpen_ne.mem_nhds (by rw [hv0]; simp))
+    (isOpen_ne.mem_nhds (by change 1-B*v 0≠0; rw [hv0]; simp))
   filter_upwards [hpos,hden,hden2] with t hpt hdt hvnt
   have hs2 : (s t)^2=D t := by
     unfold s
     rw [← Real.exp_nat_mul]
     have hex : (2:ℝ)*((1/2:ℝ)*Real.log (D t))=Real.log (D t) := by ring
+    norm_num only [Nat.cast_ofNat]
     rw [hex,Real.exp_log hpt]
   have hmul : v t*(b t+s t)=2*(d t+e t) := (div_mul_cancel₀ _ hdt)
   have hquad : a t*B*v t^2-b t*v t+d t+e t=0 := by
@@ -198,8 +202,10 @@ private theorem analyticMajorant_rec {A B C M : ℝ} {w : ℝ→ℝ}
       _ = _ := by ring
   rw [he.iteratedDeriv_eq (n+1),iteratedDeriv_const_add (by omega : 0<n+1),iteratedDeriv_const_mul_field]
   change C * iteratedDeriv (n+1) (((fun t=>t*g t)+(fun t=>t*w t))+(fun t=>t^2*w t)) 0 = _
-  rw [iteratedDeriv_add ((h1.add h2).contDiffAt.of_le (by simp)) (h3.contDiffAt.of_le (by simp)),
-    iteratedDeriv_add (h1.contDiffAt.of_le (by simp)) (h2.contDiffAt.of_le (by simp))]
+  have h1' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*g t) 0 := h1.contDiffAt.of_le (by simp)
+  have h2' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t*w t) 0 := h2.contDiffAt.of_le (by simp)
+  have h3' : ContDiffAt ℝ ((n+1:ℕ):ℕ∞ω) (fun t=>t^2*w t) 0 := h3.contDiffAt.of_le (by simp)
+  rw [iteratedDeriv_add (h1'.add h2') h3',iteratedDeriv_add h1' h2']
   rw [iteratedDeriv_linear_mul hg,iteratedDeriv_linear_mul hw,iteratedDeriv_quadratic_mul hw]
   dsimp [g]
   rw [geometricProfile_comp A B M hw h0]
@@ -221,7 +227,7 @@ theorem analytic_scalar_deriv_factorial {w : ℝ→ℝ} (hw : AnalyticAt ℝ w 0
     _ ≤ ∑ _σ : Equiv.Perm (Fin n), ‖p n‖ := by
       apply Finset.sum_le_sum
       intro σ _
-      simp [(p n).le_opNorm (fun _=>1)]
+      simp
     _ = (n.factorial:ℝ)*‖p n‖ := by simp [nsmul_eq_mul,Fintype.card_perm]
     _ ≤ (n.factorial:ℝ)*(K/(s:ℝ)^n) := mul_le_mul_of_nonneg_left (hcoeff n) (by positivity)
     _ = _ := by rw [inv_pow,div_eq_mul_inv]; ring
