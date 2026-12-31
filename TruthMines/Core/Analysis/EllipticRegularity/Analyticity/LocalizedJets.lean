@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Analysis.EllipticRegularity.Analyticity.WeightedProduct
+import Mathlib.Analysis.Normed.Operator.Prod
 
 /-! # Localization of the genuine first-order system jets -/
 
@@ -17,7 +18,7 @@ variable {E F:Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- An ordinary smooth extension of the phase-space field, equal to the
 actual value and its derivative on the neighborhood of the cutoff support.
 No extension of the equation off that neighborhood is required. -/
-structure LocalizedJets (ρ:E→ℝ) (u:E→F) (g:E→F×(E→L[ℝ]F)) : Prop where
+structure LocalizedJets (ρ:E→ℝ) (u:E→F) (g:E→F×(E→L[ℝ]F)) where
   U : Set E
   open_U : IsOpen U
   support_sub : tsupport ρ⊆U
@@ -105,7 +106,7 @@ theorem reassemble (P:LocalizedJets ρ u g) {n:ℕ} (hn:0<n) {A:ℝ} (hA:0≤A)
     apply HBound.ofLinearFixed hA
     intro e he
     have hh := h₂ (Fin.snoc v e) (fun i=>Fin.lastCases (by simpa using he) (fun j=>by simpa using hv j) i)
-    have heq : (fun x=>pw ρ n (plainJet u (n+1) (Fin.snoc v e)) x)=
+    have heq : pw ρ n (plainJet u (n+1) (Fin.snoc v e))=
         fun x=>(weightedJet ρ g n v x).2 e := by
       funext x
       by_cases hx:x∈P.U
