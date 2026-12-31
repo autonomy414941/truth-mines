@@ -14,6 +14,8 @@ At `(p,r,e) = (3,4,2)` this gives the 11-point witness over GF(81).
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Polynomial TruthMines.ArcMatrixKernelRigidity

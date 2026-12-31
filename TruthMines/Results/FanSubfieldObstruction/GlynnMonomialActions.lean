@@ -12,6 +12,8 @@ This makes relabeling exact on the degree-two Chowdhury equations.
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity

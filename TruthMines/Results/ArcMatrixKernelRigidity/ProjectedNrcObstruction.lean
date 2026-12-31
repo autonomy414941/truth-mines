@@ -60,6 +60,8 @@ and proves three main theorems:
 
 @[expose] public section
 
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
+
 namespace TruthMines.ArcMatrixKernelRigidity
 
 open Finset Matrix Polynomial

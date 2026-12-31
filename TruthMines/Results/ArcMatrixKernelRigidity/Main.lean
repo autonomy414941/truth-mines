@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 public import TruthMines.Results.ArcMatrixKernelRigidity.ChowdhuryMatrix
 public import TruthMines.Results.ArcMatrixKernelRigidity.CoreBridge
 public import TruthMines.Results.ArcMatrixKernelRigidity.FormRelationKernel
@@ -60,6 +60,8 @@ Headline results:
 -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 namespace TruthMines.ArcMatrixKernelRigidity
 

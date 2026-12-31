@@ -10,26 +10,16 @@ set_option autoImplicit false
 /-!
 # Exact Bridge Between `TruthMines.ArcMatrixKernelRigidity` and `TruthMines.Core.LinearAlgebra.ArcMatrix`
 
-Connects the curried point-configuration predicates `IsArc`, `detRow`, and
+Connects the curried determinant and kernel predicates `detRow` and
 `InChowdhuryLeftKernel` used throughout `ArcMatrixKernelRigidity` and
-`FanSubfieldObstruction` to the shared matrix definitions `TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc`,
-`TruthMines.Core.LinearAlgebra.ArcMatrix.minor`, and `TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury` in
+`FanSubfieldObstruction` to the shared matrix definitions `TruthMines.Core.LinearAlgebra.ArcMatrix.minor` and
+`TruthMines.Core.LinearAlgebra.ArcMatrix.chowdhury` in
 `TruthMines/Core/LinearAlgebra/ArcMatrix.lean`.
 -/
 
 namespace TruthMines.ArcMatrixKernelRigidity
 
 open Finset Matrix
-
-/-- Curried `IsArc` agrees with `TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc` whenever `k ≤ m`. -/
-theorem isArc_iff_core_isArc {K : Type*} [Field K] {m k : ℕ}
-    (hkm : k ≤ m) (v : Fin m → Fin k → K) :
-    IsArc v ↔ TruthMines.Core.LinearAlgebra.ArcMatrix.IsArc (Matrix.of v) := by
-  constructor
-  · intro hv
-    exact ⟨hkm, fun i => hv i i.injective⟩
-  · rintro ⟨_, hv⟩ idx hidx
-    exact hv ⟨idx, hidx⟩
 
 /-- `detRow` on any `(r + 1)`-element row agrees identically with `TruthMines.Core.LinearAlgebra.ArcMatrix.minor`. -/
 theorem detRow_eq_core_minor {K : Type*} [Field K] {m r : ℕ}

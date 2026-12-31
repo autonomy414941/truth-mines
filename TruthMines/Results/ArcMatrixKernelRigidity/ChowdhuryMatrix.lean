@@ -11,7 +11,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.ArcMatrixKernelRigidity.ArcAndNrc
+public import TruthMines.Core.LinearAlgebra.ArcMatrix.NormalRationalCurves
 
 /-!
 # Chowdhury's Arc Matrix `M_v^{↑e}`, Universal Double-Projection, and Zero-Extension
@@ -36,6 +36,8 @@ and proves two universal structural theorems:
 -/
 
 @[expose] public section
+
+open TruthMines.Core.LinearAlgebra.ArcMatrix.ProjectiveArcs
 
 namespace TruthMines.ArcMatrixKernelRigidity
 
