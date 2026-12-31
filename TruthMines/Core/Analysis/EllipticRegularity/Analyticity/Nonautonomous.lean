@@ -44,7 +44,7 @@ theorem nonautonomous_semilinear_laplace_analyticAt
   let W:=A ⁻¹' V
   have hg:AnalyticOnNhd ℝ G W := by
     intro q hq
-    exact ((hF (A q) hq).comp A.analyticAt).prod analyticAt_const
+    exact ((hF (A q) hq).comp (A.analyticAt q)).prod analyticAt_const
   have harg (x:X) (hx:x∈U) : A (v x,fderiv ℝ v x)=(x,u x,fderiv ℝ u x) := by
     have hd := ((hu.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)).fderiv_prodMk differentiableAt_id
     unfold v
@@ -74,6 +74,6 @@ theorem nonautonomous_semilinear_laplace_analyticAt
     rw [harg]
     exact Prod.ext (hl.symm.trans (hEq x hx)) hr.symm
   have ha := autonomous_semilinear_laplace_analyticAt hU hv hg hvr hve hp
-  exact L.analyticAt.comp ha
+  exact (L.analyticAt (v p)).comp ha
 
 end TruthMines.Core.Analysis.EllipticRegularity.Analyticity
