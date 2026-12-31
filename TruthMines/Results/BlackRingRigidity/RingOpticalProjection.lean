@@ -82,8 +82,9 @@ theorem joint_cd {ν b : ℝ} (hν : 0<ν) (hb : validLevel ν b)
     ContDiffAt ℝ ∞ (fun z : ℝ×Vec5=>project ν z.1 z.2) (b,x) := by
   have hd : ContDiffAt ℝ ∞ (fun z : ℝ×Vec5=>(z.1,coords z.2)) (b,x) :=
     (contDiff_fst.prodMk (coords.contDiff.comp contDiff_snd)).contDiffAt
-  exact coords.symm.contDiff.contDiffAt.comp _ ((bandTransport_contDiffAt hν hb (coords x)
-    ((levelDomain_iff hν _).mp hx)).comp _ hd)
+  have hB : ContDiffAt ℝ ∞ (fun z : ℝ×E=>bandTransport ν z.1 z.2) (b,coords x) :=
+    bandTransport_contDiffAt hν hb (coords x) ((levelDomain_iff hν _).mp hx)
+  exact coords.symm.contDiff.contDiffAt.comp (b,x) (hB.comp (b,x) hd)
 
 theorem project_cd {ν b : ℝ} (hν : 0<ν) (hb : validLevel ν b)
     {x : Vec5} (hx : x∈domain ν) : ContDiffAt ℝ ∞ (project ν b) x := by
@@ -98,7 +99,7 @@ theorem project_tangent {ν : ℝ} (hν : 0<ν) {x X : Vec5} (hx : x∈domain ν
   have hP := (joint_cd hν hv hx).differentiableAt (by simp)
   have hR := ((level_cd hν).contDiffAt ((domain_open ν).mem_nhds hx)).differentiableAt (by simp)
   have hl := hR.hasFDerivAt.prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
-  have hc := (hasFDerivAt_const (𝕜:=ℝ) x (level ν x)).prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
+  have hc := (hasFDerivAt_const (𝕜:=ℝ) (level ν x) x).prodMk (hasFDerivAt_id (𝕜:=ℝ) x)
   have he : (fun y=>P (level ν y,y))=ᶠ[𝓝 x] id := by
     filter_upwards [(domain_open ν).mem_nhds hx] with y hy
     exact project_identity hν hy
@@ -110,7 +111,7 @@ theorem project_tangent {ν : ℝ} (hν : 0<ν) {x X : Vec5} (hx : x∈domain ν
   rw [hd,ContinuousLinearMap.comp_apply]
   have hh := DFunLike.congr_fun hi X
   simp only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.id_apply,ContinuousLinearMap.zero_apply,ht] at hh ⊢
+    ContinuousLinearMap.id_apply,_root_.zero_apply,ht] at hh ⊢
   exact hh.symm
 
 theorem min_tangent {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x X : Vec5} {u : Scalar}
@@ -128,7 +129,7 @@ theorem min_tangent {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x X : Vec5} {u : Scal
     ((project_cd hν hb hr).differentiableAt (by simp))] at hd
   have ht' : fderiv ℝ (project ν 1) x X=X := by
     simpa only [hx] using project_tangent hν hr ht
-  simpa only [ContinuousLinearMap.comp_apply,hp,ht',ContinuousLinearMap.zero_apply]
+  simpa only [ContinuousLinearMap.comp_apply,hp,ht',_root_.zero_apply]
     using DFunLike.congr_fun hd X
 
 def rate (ν : ℝ) (u : Scalar) (x : Vec5) : ℝ := fderiv ℝ u x (ray ν x)
@@ -140,7 +141,7 @@ theorem proportional {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x : Vec5} {u : Scala
   have hn := ray_level hν (horizon_mem hν hν1 hx)
   have ht : fderiv ℝ (level ν) x (basisVec5 i-cov (level ν) x i • ray ν x)=0 := by
     rw [map_sub,map_smul,hn,smul_eq_mul,mul_one]
-    rfl
+    exact sub_self _
   have he := min_tangent hν hν1 hx hu (fun y hy=>by rw [hz _ hy,hz _ hx]) ht
   rw [map_sub,map_smul,smul_eq_mul,mul_comm,sub_eq_zero] at he
   exact he

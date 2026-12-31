@@ -390,8 +390,12 @@ macro "ricci_arithmetic" v:ident X:ident hv:ident hv1:ident hb:ident : tactic =>
     all_goals try (
       have hP1 := pow_ne_zero 4 h.F1
       have hP2 := pow_ne_zero 4 h.F2
-      ring_nf at hP1 hP2
-      field_simp [h.F1,h.F2,hF1n,hF2n,hF1b,hF2b,hF1r,hF2r,hP1,hP2,
+      have hP13 := pow_ne_zero 3 h.F1
+      have hP23 := pow_ne_zero 3 h.F2
+      have hP12 := pow_ne_zero 2 h.F1
+      have hP22 := pow_ne_zero 2 h.F2
+      ring_nf at hP1 hP2 hP13 hP23 hP12 hP22
+      field_simp [h.F1,h.F2,hF1n,hF2n,hF1b,hF2b,hF1r,hF2r,hP1,hP2,hP13,hP23,hP12,hP22,
         hvx1r,hvx2r,h.vx1,h.vx2,h.oneMinusV,h.onePlusV,h.onePlusV2,
         h.x1m,h.x1p,h.x2m,h.x2p,h.diff,hx1,hx2,hd']
       ring)

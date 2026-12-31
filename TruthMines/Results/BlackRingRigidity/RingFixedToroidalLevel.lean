@@ -126,15 +126,17 @@ theorem fixedMeridian_cd (ν : ℝ) : ContDiffOn ℝ ∞ (fixedMeridian ν) (fix
 
 theorem fixedLevel_cd {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
     ContDiffOn ℝ ∞ (fixedLevel ν) (fixedDomain ν) :=
-  ((fixedMeridian_cd ν).norm (fun _ hx=>hx.2.2)).div_const _
+  ((fixedMeridian_cd ν).norm ℝ (fun _ hx=>hx.2.2)).div_const _
 
 theorem fixedFactor_cd {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) :
     ContDiffOn ℝ ∞ (fixedFactor ν) (fixedDomain ν) := by
   have hu1 : ContDiffOn ℝ ∞ u1 (fixedDomain ν) := by unfold u1; fun_prop
   have hu2 : ContDiffOn ℝ ∞ u2 (fixedDomain ν) := by unfold u2; fun_prop
   have hw := hu2.sqrt (fun _ hx=>hx.2.1.ne')
-  have hR := (hu1.add hu2).add contDiffOn_const
-  have hρ := (contDiffOn_rho hν).mono inter_subset_left
+  have hR : ContDiffOn ℝ ∞ (fun x : E=>u1 x+u2 x+1) (fixedDomain ν) :=
+    (hu1.add hu2).add contDiffOn_const
+  have hρ : ContDiffOn ℝ ∞ (rho ν) (fixedDomain ν) :=
+    (contDiffOn_rho hν).mono inter_subset_left
   unfold fixedFactor
   exact (((fixedLevel_cd hν hν1).add contDiffOn_const).mul
     (hR.add (contDiffOn_const.mul hw))).div ((hR.pow 2).mul (hρ.add contDiffOn_const))
