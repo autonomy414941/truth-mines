@@ -27,7 +27,7 @@ def normalDerivative (u : E n → ℝ) (r : ℝ) (w : UnitSphere n) : ℝ :=
   fderiv ℝ u (r • (w:E n)) w
 
 theorem unitSphere_norm (w : UnitSphere n) : ‖(w:E n)‖ = 1 := by
-  simpa [Metric.mem_sphere,dist_zero_right] using w.property
+  simpa only [Metric.mem_sphere,dist_zero_right] using w.property
 
 theorem unitSphere_sum_sq (w : UnitSphere n) : ∑ i : Fin n, ((w:E n) i)^2 = 1 := by
   have h := PiLp.norm_sq_eq_of_L2 (fun _ : Fin n => ℝ) (w:E n)
@@ -78,11 +78,11 @@ private theorem sphere_integrable {f : UnitSphere n → ℝ} (hf : Continuous f)
 
 private theorem radial_continuous {u : E n → ℝ} (hu : Continuous u) (r : ℝ) :
     Continuous (fun w : UnitSphere n => u (r • (w:E n))) :=
-  hu.comp (continuous_const.smul continuous_subtype_val)
+  hu.comp ((continuous_const : Continuous (fun _ : UnitSphere n => r)).smul continuous_subtype_val)
 
 private theorem normalDerivative_continuous {u : E n → ℝ} (hu : ContDiff ℝ ∞ u) (r : ℝ) :
     Continuous (normalDerivative u r) :=
-  ((hu.continuous_fderiv (by simp)).comp (continuous_const.smul continuous_subtype_val)).clm_apply
+  ((hu.continuous_fderiv (by simp)).comp ((continuous_const : Continuous (fun _ : UnitSphere n => r)).smul continuous_subtype_val)).clm_apply
     continuous_subtype_val
 
 private theorem ball_integrable {f : E n → ℝ} (hf : Continuous f) (r : ℝ) :
@@ -124,8 +124,11 @@ theorem conductivityHeight_deriv {a u : E n → ℝ} (ha : ContDiff ℝ ∞ a)
   have hdu := normalDerivative_continuous hu r
   unfold conductivityHeight conductivityFlux heightError
   convert h using 1
-  rw [← integral_const_mul,← integral_add (sphere_integrable (continuous_const.mul ((hc.mul hd).mul hdu)))
-    (sphere_integrable (hda.mul (hd.pow 2)))]
+  have hi : Integrable (fun w : UnitSphere n => 2*(a (r • (w:E n))*u (r • (w:E n))*normalDerivative u r w)) (surfaceMeasure n) :=
+    sphere_integrable (continuous_const.mul ((hc.mul hd).mul hdu))
+  have hj : Integrable (fun w : UnitSphere n => normalDerivative a r w * u (r • (w:E n))^2) (surfaceMeasure n) :=
+    sphere_integrable (hda.mul (hd.pow 2))
+  rw [← integral_const_mul,← integral_add hi hj]
   apply integral_congr_ae
   filter_upwards with w
   have hp := ((ha.differentiable (by simp) (r • (w:E n))).hasFDerivAt.mul
@@ -153,10 +156,11 @@ theorem conductivityRellich_integral (hn : 2 ≤ n) {a u : E n → ℝ}
       intro x hx
       rw [rellich_div ha hu,hpde x hx,mul_zero,sub_zero]
       ring
-    · rw [integral_add (ball_integrable (continuous_const.mul (ha.continuous.mul
-        (gradSq_smooth hu).continuous)) r) (ball_integrable
-        ((radialDeriv_smooth ha).continuous.mul (gradSq_smooth hu).continuous) r),
-        integral_const_mul]
+    · have hi : IntegrableOn (fun x => ((n:ℝ)-2)*(a x*gradSq u x)) (ball (0:E n) r) :=
+        ball_integrable (continuous_const.mul (ha.continuous.mul (gradSq_smooth hu).continuous)) r
+      have hj : IntegrableOn (fun x => radialDeriv a x*gradSq u x) (ball (0:E n) r) :=
+        ball_integrable ((radialDeriv_smooth ha).continuous.mul (gradSq_smooth hu).continuous) r
+      rw [integral_add hi hj,integral_const_mul]
       rfl
   have hright : sphereFlux (rellichField a u) r =
       r*sphereSurfaceIntegral (fun x => a x*gradSq u x) r -
@@ -177,21 +181,26 @@ theorem conductivityRellich_integral (hn : 2 ≤ n) {a u : E n → ℝ}
         · rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _; ring
         · rw [unitSphere_sum_sq,mul_one]
       rw [h1,radialDeriv_eq_directional]
-      congr 1
-      rw [normalDerivative,directional_eq_sum]
-      rw [show 2*r*(a (r • (w:E n))*(∑ i : Fin n,
-        (w:E n) i * partialDeriv i u (r • (w:E n)))^2) =
-          (2*(r*∑ i : Fin n,(w:E n) i * partialDeriv i u (r • (w:E n)))*
-            a (r • (w:E n))) * ∑ i : Fin n,(w:E n) i * partialDeriv i u (r • (w:E n)) by ring,
-        Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
+      have hs : ∑ i : Fin n, (2*(r*normalDerivative u r w))*
+          (a (r • (w:E n))*partialDeriv i u (r • (w:E n)))*(w:E n) i =
+          (2*(r*normalDerivative u r w)*a (r • (w:E n))) *
+            ∑ i : Fin n, (w:E n) i*partialDeriv i u (r • (w:E n)) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      rw [hs,← directional_eq_sum,← normalDerivative]
       ring
     simp_rw [hpoint]
-    rw [integral_sub (sphere_integrable (continuous_const.mul ((radial_continuous ha.continuous r).mul
-      (radial_continuous (gradSq_smooth hu).continuous r)))) (sphere_integrable (continuous_const.mul
-      ((radial_continuous ha.continuous r).mul ((normalDerivative_continuous hu r).pow 2)))),
-      integral_const_mul,integral_const_mul,show n=(n-1)+1 by omega,pow_succ]
+    have hi : Integrable (fun w : UnitSphere n => r*(a (r • (w:E n))*gradSq u (r • (w:E n)))) (surfaceMeasure n) :=
+      sphere_integrable (continuous_const.mul ((radial_continuous ha.continuous r).mul
+        (radial_continuous (gradSq_smooth hu).continuous r)))
+    have hj : Integrable (fun w : UnitSphere n => (2*r)*(a (r • (w:E n))*(normalDerivative u r w)^2)) (surfaceMeasure n) :=
+      sphere_integrable (continuous_const.mul ((radial_continuous ha.continuous r).mul
+        ((normalDerivative_continuous hu r).pow 2)))
+    rw [integral_sub hi hj,integral_const_mul,integral_const_mul]
+    have hpow : r^n = r^(n-1)*r := by conv_lhs => rw [show n=(n-1)+1 by omega,pow_succ]
+    rw [hpow]
     ring
   rw [hleft,hright] at hf
   linarith
@@ -209,19 +218,25 @@ theorem conductivityFlux_deriv (hn : 2 ≤ n) {a u : E n → ℝ}
   have hrel := conductivityRellich_integral hn ha hu hr.1 (hp r hr)
   have hd := (conductivityEnergy_deriv (by omega : 0 < n) ha hu hr.1).div
     ((hasDerivAt_id r).pow (n-1)) (pow_ne_zero _ hr.1.ne')
-  apply (show HasDerivAt (fun t => conductivityEnergy a u t / t^(n-1)) _ r from ?_).congr_of_eventuallyEq
-  · convert hd using 1
-    rw [hg] at hrel ⊢
-    obtain ⟨k,hk⟩ : ∃ k, n=k+2 := ⟨n-2,by omega⟩
-    subst n
-    simp only [Nat.add_sub_cancel_right] at *
-    push_cast at *
-    rw [pow_succ r (k+1)] at hrel ⊢
-    field_simp [hr.1.ne',pow_ne_zero k hr.1.ne']
-    nlinarith [hrel]
-  · filter_upwards [isOpen_Ioo.mem_nhds hr] with t ht
-    rw [conductivityEnergy_eq_flux (by omega : 0<n) ha hu ht.1 (hp t ht),
-      mul_div_cancel_left₀ _ (pow_ne_zero _ ht.1.ne')]
+  have hd' : HasDerivAt (fun t => conductivityEnergy a u t / t^(n-1))
+      (2*conductivitySurfaceEnergy a u r-conductivityFlux a u r/r+energyError a u r/r^n) r := by
+    convert hd using 1
+    simp only [id_eq,mul_one,Pi.pow_apply]
+    have hS : sphereSurfaceIntegral (fun x => a x*gradSq u x) r =
+        (((n:ℝ)-2)*conductivityEnergy a u r+2*r^n*conductivitySurfaceEnergy a u r+energyError a u r)/r :=
+      (eq_div_iff hr.1.ne').mpr (by nlinarith [hrel])
+    rw [hS,hg,show n-1-1=n-2 by omega,Nat.cast_sub (by omega : 1 ≤ n)]
+    norm_num
+    have hn1 : r^n = r^(n-1)*r := by conv_lhs => rw [show n=(n-1)+1 by omega,pow_succ]
+    have hn2 : r^(n-1) = r^(n-2)*r := by
+      conv_lhs => rw [show n-1=(n-2)+1 by omega,pow_succ]
+    rw [hn1,hn2]
+    field_simp [hr.1.ne',pow_ne_zero (n-2) hr.1.ne']
+    ring
+  apply hd'.congr_of_eventuallyEq
+  filter_upwards [isOpen_Ioo.mem_nhds hr] with t ht
+  rw [conductivityEnergy_eq_flux (by omega : 0<n) ha hu ht.1 (hp t ht),
+    mul_div_cancel_left₀ _ (pow_ne_zero _ ht.1.ne')]
 
 /-- Positive conductivity gives Cauchy--Schwarz for the actual radial flux. -/
 theorem conductivityFlux_cauchy (a u : E n → ℝ) (ha : ContDiff ℝ ∞ a) (hu : ContDiff ℝ ∞ u)
@@ -229,22 +244,25 @@ theorem conductivityFlux_cauchy (a u : E n → ℝ) (ha : ContDiff ℝ ∞ a) (h
     (hH : 0 < conductivityHeight a u r) :
     (conductivityFlux a u r)^2 ≤ conductivityHeight a u r * conductivitySurfaceEnergy a u r := by
   let v (w : UnitSphere n) := u (r • (w:E n))
-  let w := normalDerivative u r
+  let D := normalDerivative u r
   let A (w : UnitSphere n) := a (r • (w:E n))
   let t := conductivityFlux a u r / conductivityHeight a u r
   have hcA := radial_continuous ha.continuous r
   have hcv := radial_continuous hu.continuous r
   have hcw := normalDerivative_continuous hu r
   have hi := integral_nonneg (μ:=surfaceMeasure n)
-    (f:=fun w => A w * (t*v w-w w)^2) (fun w => mul_nonneg (hpos w) (sq_nonneg _))
-  have he : ∫ w : UnitSphere n, A w * (t*v w-w w)^2 ∂surfaceMeasure n =
+    (f:=fun w => A w * (t*v w-D w)^2) (fun w => mul_nonneg (hpos w) (sq_nonneg _))
+  have he : ∫ w : UnitSphere n, A w * (t*v w-D w)^2 ∂surfaceMeasure n =
       t^2*conductivityHeight a u r - 2*t*conductivityFlux a u r + conductivitySurfaceEnergy a u r := by
-    simp_rw [show ∀ w, A w * (t*v w-w w)^2 =
-      t^2*(A w*v w^2)- (2*t)*(A w*v w*w w) + A w*(w w)^2 from fun w => by ring]
-    rw [integral_add ((sphere_integrable (continuous_const.mul (hcA.mul (hcv.pow 2)))).sub
-      (sphere_integrable (continuous_const.mul ((hcA.mul hcv).mul hcw)))) (sphere_integrable (hcA.mul (hcw.pow 2))),
-      integral_sub (sphere_integrable (continuous_const.mul (hcA.mul (hcv.pow 2))))
-        (sphere_integrable (continuous_const.mul ((hcA.mul hcv).mul hcw))),integral_const_mul,integral_const_mul]
+    simp_rw [show ∀ w : UnitSphere n, A w * (t*v w-D w)^2 =
+      t^2*(A w*v w^2)- (2*t)*(A w*v w*D w) + A w*(D w)^2 from fun w => by ring]
+    have h1 : Integrable (fun w : UnitSphere n => t^2*(A w*v w^2)) (surfaceMeasure n) :=
+      sphere_integrable (continuous_const.mul (hcA.mul (hcv.pow 2)))
+    have h2 : Integrable (fun w : UnitSphere n => (2*t)*(A w*v w*D w)) (surfaceMeasure n) :=
+      sphere_integrable (continuous_const.mul ((hcA.mul hcv).mul hcw))
+    have h3 : Integrable (fun w : UnitSphere n => A w*(D w)^2) (surfaceMeasure n) :=
+      sphere_integrable (hcA.mul (hcw.pow 2))
+    rw [integral_add (h1.sub h2) h3,integral_sub h1 h2,integral_const_mul,integral_const_mul]
     rfl
   rw [he] at hi
   unfold t at hi
