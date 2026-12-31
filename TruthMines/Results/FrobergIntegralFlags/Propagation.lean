@@ -29,19 +29,6 @@ local notation "P" => frobergPredictedHilbert
 
 variable {n d : ℕ}
 
-private theorem raw_step (hd : 0 < d) (r j : ℕ) :
-    U n d (r + 1) j = U n d r j - if d ≤ j then U n d r (j - d) else 0 := by
-  simp only [← coeff_powerSeries_eq_frobergUntruncatedCoeff _ _ _ _ hd]
-  rw [pow_succ', mul_assoc, sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
-
-private theorem raw_zero (hd : 0 < d) (j : ℕ) : U n d 0 j = dim n j := by
-  rw [← coeff_powerSeries_eq_frobergUntruncatedCoeff _ _ _ _ hd, pow_zero,
-    one_mul, PowerSeries.coeff_mk]
-  rfl
-
-private theorem raw_low (r : ℕ) {j : ℕ} (hj : j < d) : U n d r j = dim n j := by
-  simp [frobergUntruncatedCoeff, Nat.div_eq_of_lt hj, dim]
-
 /-- At `r = n` the series is the polynomial `(1 + X + ... + X^(d-1))^n`. -/
 private theorem raw_tail (hn : 0 < n) (hd : 0 < d) {j : ℕ} (hj : n * (d - 1) < j) :
     U n d n j = 0 := by
@@ -76,7 +63,7 @@ private theorem raw_backwards (hd : 0 < d) {j p : ℕ}
     induction i using Nat.strong_induction_on with
     | h i rec =>
       have h' := ih i hi
-      rw [raw_step hd] at h'
+      rw [frobergUntruncatedCoeff_succ_r hd] at h'
       split_ifs at h' with hdi
       · have hsmall := (h (i-d) (by omega)).trans (rec (i-d) (by omega) (by omega))
         omega
@@ -159,9 +146,9 @@ theorem all_prefixes (hn : 0 < n) (hd : 0 < d) (plan : Plan n d T)
     · rw [hilbert_of_lt_degree hn (takeForms F r) (fun i => hF i.val) hj]
       have hpos : ∀ i ≤ j, 0 < U n d r i := by
         intro i hi
-        rw [raw_low _ (hi.trans_lt hj)]
+        rw [frobergUntruncatedCoeff_of_lt_degree _ (hi.trans_lt hj)]
         exact_mod_cast Nat.choose_pos (Nat.le_add_left (n - 1) i)
-      rw [frobergPredictedHilbert, ite_eq_left hpos, raw_low _ hj, Int.toNat_natCast]
+      rw [frobergPredictedHilbert, ite_eq_left hpos, frobergUntruncatedCoeff_of_lt_degree _ hj, Int.toNat_natCast]
     obtain ⟨p, hnn, hstop, hupper, hz⟩ := bounds hn hd plan ht (le_of_not_gt hj)
     by_cases hr : r ≤ p
     · let gap (k : ℕ) := (hilbert (takeForms F k) j : ℤ) - U n d k j
@@ -174,7 +161,7 @@ theorem all_prefixes (hn : 0 < n) (hd : 0 < d) (plan : Plan n d T)
           split <;> omega
         have hdrop := hilbert_step F hF k (le_of_not_gt hj)
         unfold gap
-        rw [raw_step hd, ite_eq_left (le_of_not_gt hj)]
+        rw [frobergUntruncatedCoeff_succ_r hd, ite_eq_left (le_of_not_gt hj)]
         omega
       have hmono : ∀ a b, a ≤ b → b ≤ p → gap a ≤ gap b := by
         intro a b hab hbp
@@ -185,7 +172,7 @@ theorem all_prefixes (hn : 0 < n) (hd : 0 < d) (plan : Plan n d T)
         have hlo := hmono 0 r (Nat.zero_le _) hr
         have hhi := hmono r p hr le_rfl
         unfold gap at hlo hhi
-        rw [hilbert_empty hn, raw_zero hd] at hlo
+        rw [hilbert_empty hn, frobergUntruncatedCoeff_zero hd] at hlo
         omega
       unfold frobergPredictedHilbert
       split_ifs with hpos

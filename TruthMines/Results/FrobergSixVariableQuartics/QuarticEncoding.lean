@@ -1,20 +1,13 @@
 module
 
-public import TruthMines.Core.Algebra.ArtinianMinorEngine
+public import TruthMines.Core.Verification.ExponentTuple
+public import TruthMines.Core.Verification.ColumnMinorChecker
 
-/-!
-# Pure-Kernel 24-Bit Packed Binary-Search-Tree `GF(2)` Minor Certificate Checker
+/-! # Quartic certificate payload encoding
 
-Uses the shared `BTree` with computable data structures (`Mon6`, `packMon6`, `RowBST`,
-`ColTree`), the universal 120-form sparse `{0, 1}` quartic sequence `quarticWitnessForms6Vars`, and
-the fast boolean verifier `verifyMinorCert` used to certify maximal nonsingular `GF(2)` square
-submatrices of Artinian-projected Macaulay multiplication matrices for quartic forms in six
-variables via pure-kernel `decide`.
-
-Packing each degree-`≤ 15` 6-variable exponent tuple `(a_0, ..., a_5)` (`a_i < 16`) into its
-base-`16` natural number `packMon6 m < 2^24` turns monomial multiplication into carry-free `Nat`
-addition `uKey + tKey` and reduces `RowBST.find?` to single-integer comparisons. Soundness and
-lifting to `MvPolynomial (Fin 6) K` are proved in `ArtinianMinorEngine.lean`.
+The common certificate trees and checker are in `Core.Verification.ColumnMinorChecker`.
+This file preserves the fixed literal layout and checked base-16 packed keys used by the existing
+6-variable, degree-4 certificate data.
 -/
 
 set_option autoImplicit false
@@ -23,7 +16,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.FrobergSixVariableQuartics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Verification.IndexedBinaryTree
 
 /-- Six-variable exponent tuple `(a_0, a_1, a_2, a_3, a_4, a_5)`. -/
 abbrev Mon6 := Nat × Nat × Nat × Nat × Nat × Nat
@@ -33,91 +26,69 @@ tuples with all coordinates `< 16`. -/
 def packMon6 (m : Mon6) : Nat :=
   ((((m.1 * 16 + m.2.1) * 16 + m.2.2.1) * 16 + m.2.2.2.1) * 16 + m.2.2.2.2.1) * 16 + m.2.2.2.2.2
 
-/-- Checks that `m` lies in the Artinian quotient basis `A_j` (`∀ i, m_i ≤ 3` and `∑ m_i = j`). -/
-def isArtinianDeg (j : Nat) (m : Mon6) : Bool :=
-  m.1 ≤ 3 && m.2.1 ≤ 3 && m.2.2.1 ≤ 3 && m.2.2.2.1 ≤ 3 &&
-  m.2.2.2.2.1 ≤ 3 && m.2.2.2.2.2 ≤ 3 &&
-  m.1 + m.2.1 + m.2.2.1 + m.2.2.2.1 + m.2.2.2.2.1 + m.2.2.2.2.2 == j
+abbrev isArtinianDeg (j : Nat) (m : Mon6) : Bool :=
+  TruthMines.Core.Verification.ExponentTuple.isArtinianDeg 5 4 j m
 
-/-- Checks that `m` has total degree `j`. -/
-def isHomogDeg (j : Nat) (m : Mon6) : Bool :=
-  m.1 + m.2.1 + m.2.2.1 + m.2.2.2.1 + m.2.2.2.2.1 + m.2.2.2.2.2 == j
+abbrev isHomogDeg (j : Nat) (m : Mon6) : Bool :=
+  TruthMines.Core.Verification.ExponentTuple.isHomogDeg 5 j m
 
-/-- Componentwise addition of exponent 6-tuples. -/
-def addMon6 (a b : Mon6) : Mon6 :=
-  (a.1 + b.1, a.2.1 + b.2.1, a.2.2.1 + b.2.2.1, a.2.2.2.1 + b.2.2.2.1,
-   a.2.2.2.2.1 + b.2.2.2.2.1, a.2.2.2.2.2 + b.2.2.2.2.2)
+abbrev addMon6 (a b : Mon6) : Mon6 := TruthMines.Core.Verification.ExponentTuple.add 5 a b
 
-/-- Balanced binary search tree mapping packed pivot row keys (in descending order) to `0..m-1`. -/
-inductive RowBST where
-  | empty : RowBST
-  | branch : Mon6 → Nat → Nat → RowBST → RowBST → RowBST
+abbrev RowBST := TruthMines.Core.Verification.ColumnMinorChecker.RowBST (Mon6 × Nat)
+abbrev ColTree := TruthMines.Core.Verification.ColumnMinorChecker.ColTree (Mon6 × Nat)
 
-/-- Looks up packed key `k` in a descending-key `RowBST`. -/
-def RowBST.find? (t : RowBST) (k : Nat) : Option Nat :=
-  match t with
-  | .empty => none
-  | .branch _ key idx l r =>
-    if k == key then some idx
-    else if key < k then l.find? k
-    else r.find? k
+namespace RowBST
 
-/-- Validates that a `RowBST` covers contiguous indices `[lo, hi)`, has `key == packMon6 mon`, is
-strictly descending in `key` within `(lower, upper)`, and every pivot row monomial belongs to `A_j`. -/
-def RowBST.validRange (j : Nat) (lo hi : Nat) (upper lower : Option Nat) : RowBST → Bool
-  | .empty => lo == hi
-  | .branch mon key idx l r =>
-    lo ≤ idx && idx < hi && key == packMon6 mon && isArtinianDeg j mon &&
-    (match upper with | none => true | some u => key < u) &&
-    (match lower with | none => true | some w => w < key) &&
-    l.validRange j lo idx upper (some key) &&
-    r.validRange j (idx + 1) hi (some key) lower
+abbrev empty : RowBST := TruthMines.Core.Verification.ColumnMinorChecker.RowBST.empty
+abbrev branch (mon : Mon6) (key : Nat) (idx : Nat) (l r : RowBST) : RowBST :=
+  TruthMines.Core.Verification.ColumnMinorChecker.RowBST.branch (mon, key) idx l r
 
-/-- Balanced tree of `m` selected Macaulay columns `(formIdx, multMon, multKey, colIdx, twoPowCol)`. -/
-inductive ColTree where
-  | leaf : Nat → Mon6 → Nat → Nat → Nat → ColTree
-  | node : ColTree → ColTree → ColTree
+abbrev find? (t : RowBST) (k : Nat) : Option Nat :=
+  TruthMines.Core.Verification.ColumnMinorChecker.RowBST.find? compare Prod.snd t k
 
-/-- Computes the `GF(2)` bitmask XOR of `bTree[r]` over all packed terms `(t, tKey)` of a form
-whose sum `uKey + tKey` matches a pivot row in `bst`. -/
-def xorFormTerms (bTree : BTree Nat) (bst : RowBST) (uKey : Nat) :
-    List (Mon6 × Nat) → Nat → Nat
-  | [], acc => acc
-  | p :: ts, acc =>
-    let next := match bst.find? (uKey + p.2) with
-      | none => acc
-      | some idx => acc ^^^ bTree.getD 0 idx
-    xorFormTerms bTree bst uKey ts next
+abbrev validRange (j lo hi : Nat) (upper lower : Option Nat) (t : RowBST) : Bool :=
+  TruthMines.Core.Verification.ColumnMinorChecker.RowBST.validRange compare Prod.snd (fun p => p.2 == packMon6 p.1 && isArtinianDeg j p.1) lo hi upper lower t
 
-/-- Traverses `ColTree`, grounding `(colIdx, 2^colIdx)` and `uKey == packMon6 u` at each leaf. -/
+abbrev atIdx (t : RowBST) (i : Nat) : Mon6 :=
+  (TruthMines.Core.Verification.ColumnMinorChecker.RowBST.atIdx ((0, 0, 0, 0, 0, 0), 0) t i).1
+
+end RowBST
+
+namespace ColTree
+
+abbrev leaf (fIdx : Nat) (u : Mon6) (uKey : Nat) (expIdx expPow2 : Nat) : ColTree :=
+  TruthMines.Core.Verification.ColumnMinorChecker.ColTree.leaf fIdx (u, uKey) expIdx expPow2
+
+abbrev node (l r : ColTree) : ColTree := TruthMines.Core.Verification.ColumnMinorChecker.ColTree.node l r
+
+abbrev toList (t : ColTree) : List (Nat × Mon6) :=
+  TruthMines.Core.Verification.ColumnMinorChecker.ColTree.toList Prod.fst t
+
+end ColTree
+
+abbrev xorFormTerms (bTree : BTree Nat) (bst : RowBST) (uKey : Nat)
+    (ts : List (Mon6 × Nat)) (acc : Nat) : Nat :=
+  TruthMines.Core.Verification.ColumnMinorChecker.xorTerms bTree (fun p => bst.find? (uKey + p.2)) ts acc
+
 def verifyColTree (s jSub : Nat) (forms : BTree (List (Mon6 × Nat)))
-    (bTree : BTree Nat) (bst : RowBST) (colIdx curPow2 : Nat) : ColTree → Option (Nat × Nat)
-  | .leaf fIdx u uKey expIdx expPow2 =>
-    if colIdx == expIdx && curPow2 == expPow2 && fIdx < s &&
-        uKey == packMon6 u && isHomogDeg jSub u then
-      let terms := forms.getD [] fIdx
-      if xorFormTerms bTree bst uKey terms 0 == expPow2 then
-        some (expIdx + 1, 2 * expPow2)
-      else none
-    else none
-  | .node l r =>
-    match verifyColTree s jSub forms bTree bst colIdx curPow2 l with
-    | none => none
-    | some (midIdx, midPow2) => verifyColTree s jSub forms bTree bst midIdx midPow2 r
+    (bTree : BTree Nat) (bst : RowBST) (colIdx curPow2 : Nat) (cTree : ColTree) :
+    Option (Nat × Nat) :=
+  TruthMines.Core.Verification.ColumnMinorChecker.verifyColTree (fun f p => f < s && p.2 == packMon6 p.1 && isHomogDeg jSub p.1)
+    (fun f p => xorFormTerms bTree bst p.2 (forms.getD [] f) 0) colIdx curPow2 cTree
 
-/-- Checks that every `(t, tKey)` in `forms` is homogeneous of degree `4` with `tKey == packMon6 t`. -/
+/-- Validate every precomputed term key and the degree-four condition. -/
 def validQuarticForms (forms : BTree (List (Mon6 × Nat))) : Bool :=
   forms.all (fun ts => ts.all (fun p => isHomogDeg 4 p.1 && p.2 == packMon6 p.1))
 
-/-- Fast certificate check for an `m × m` nonsingular `GF(2)` Macaulay submatrix at `(s, j)`
-(`4 ≤ j ≤ 15`), taking pre-validated `forms`. -/
+/-- Certificate check in degrees 4 through 15. The caller must separately
+validate `validQuarticForms forms = true`; the term keys and homogeneous
+quartic condition are checked there, not rechecked for every minor. -/
 def verifyMinorCert (s j m : Nat) (forms : BTree (List (Mon6 × Nat)))
     (bTree : BTree Nat) (bst : RowBST) (cTree : ColTree) : Bool :=
-  4 ≤ j && j ≤ 15 &&
-  bst.validRange j 0 m none none &&
-  match verifyColTree s (j - 4) forms bTree bst 0 1 cTree with
-  | none => false
-  | some (endIdx, _) => endIdx == m
+  TruthMines.Core.Verification.ColumnMinorChecker.verifyMinorCert m
+    (4 ≤ j && j ≤ 15) (bst.validRange j 0 m none none)
+    (fun f p => f < s && p.2 == packMon6 p.1 && isHomogDeg (j - 4) p.1)
+    (fun f p => xorFormTerms bTree bst p.2 (forms.getD [] f) 0) cTree
 
 /-- Universal sequence of 120 sparse `{0, 1}` quartics in `A_4` paired with their 24-bit packed keys. -/
 def quarticWitnessForms6Vars : BTree (List (Mon6 × Nat)) :=
