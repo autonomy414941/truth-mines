@@ -54,8 +54,8 @@ is smooth. It has at most $\lfloor n/c\rfloor$
 branches over a point, with transverse multiple points
 away from a controlled critical locus. For $c=1$ it can
 be taken in every sufficiently high power of any given
-ample linear system. We determine the minimum number
-of components if the bottom degree is included. In
+ample linear system. The same Gysin map realizes every deeper coniveau
+step. We determine the minimum number of components if the bottom degree is included. In
 middle degree the resulting restriction map on one
 smooth normalization measures the first-step defect of
 the generalized Hodge conjecture without any assumption
@@ -76,6 +76,12 @@ $g:D\to X$ for the composite,
 \begin{equation}\label{eq:one}
                   g_*H^{j-2c}(D)=N^cH^j(X)
                                   \qquad(2c<j\le 2n).
+\end{equation}
+In fact the same map works simultaneously in all
+deeper steps:
+\begin{equation}\label{eq:all}
+             g_*N^u H^{j-2c}(D)=N^{c+u}H^j(X)
+                      \qquad(j>2c,\ u\ge0).
 \end{equation}
 The normalization is finite and has the following
 properties. For $b\ge1$ and $s_1,\dots,s_b\ge0$, the
@@ -147,7 +153,7 @@ and an integral cycle class $\Gamma\in\CH^n(X\times T)$
 such that
 \[
  (\pr_X)_*\Gamma=0,\qquad
- \Gamma_* H^i(T)=N^c H^{i+2c}(X)\quad(0<i<2a).
+ \Gamma_* N^u H^i(T)=N^{c+u} H^{i+2c}(X)\quad(0<i<2a,\ u\ge0).
 \]
 The action is from $T$ to $X$. The zero in the first
 identity may be replaced by any prescribed integral
@@ -156,12 +162,17 @@ cycle class of codimension $c$.
 \begin{proof}
 By the rational coniveau theorem choose finitely many
 maps $f_i:T_i\to X$ from smooth connected projective
-$a$-folds whose pushforwards together supply these
-spaces. In detail, resolve the components of the
+$a$-folds whose pushforwards on $N^u$ together supply
+these spaces. In detail, resolve the components of the
 supports for finitely many generating classes and use
 the pure weight in homological localization. For a
 smaller source take a product with a projective space
-and integrate its top class. Include a smooth complete
+and integrate its top class. For a class in $N^{c+u}$
+the required projective-space dimension is at least
+$u$, so the product supplies input classes in $N^u$.
+We need only finitely many steps. We use throughout
+that correspondences of shift $v$ send $N^u$ into
+$N^{u+v}$, by moving against supports \cite{AK}. Include a smooth complete
 intersection of codimension $c$ if necessary to keep
 the list nonempty.
 
@@ -199,7 +210,11 @@ $\binom as$. For $q>1$ its eigenvalues are
 $1+(q-1)\binom as$ and $1-\binom as$. Both are nonzero
 because $0<s<a$. This proves \eqref{eq:combine}.
 At either endpoint the matrix on those lines would
-have rank one.
+have rank one. Moreover \eqref{eq:combine} is surjective
+on each step $N^u$: pullback preserves that step,
+and the square matrix just inverted preserves the
+direct sum of those steps. Its restriction is injective
+and hence invertible there by finite dimensionality.
 
 Let $\Gamma'$ be the sum of the graphs of $f_i p_i$.
 Its action is onto the desired spaces by
@@ -243,16 +258,17 @@ leading coefficient $\binom{\rk E}n$.
 
 \begin{lem}\label{lem:rank}
 For every sufficiently large integer $t$, the action of
-\eqref{eq:twist} is onto $N^cH^{i+2c}(X)$ from degree
-$i$ of $T$ whenever $0<i<2a$.
+\eqref{eq:twist} is onto $N^{c+u}H^{i+2c}(X)$ from
+$N^uH^i(T)$ for every $u\ge0$ and $0<i<2a$.
 \end{lem}
 \begin{proof}
 The action of any codimension-$n$ correspondence on
-this product lands in $N^c$, by its target projection
-dimension. For $B\Gamma+z H^n$ the rank condition
+this product has shift $c$, so lands in $N^{c+u}$
+on inputs from $N^u$. For $B\Gamma+z H^n$ the rank condition
 holds at $z=0$ by Lemma~\ref{lem:graph}, hence off
 a finite set of scalars by a nonzero maximal minor in
-each degree. Now use the nonconstant $P$.
+each degree and step with nonzero target. Now use
+the nonconstant $P$.
 \end{proof}
 
 We give the geometric details needed for the projection,
@@ -359,10 +375,11 @@ unions of first neighborhoods. Condition
 exterior power. Apply Lemmas~\ref{lem:rank} and
 \ref{lem:move}. For the resulting $D$, the action
 on $H^i(T)$ is pullback to $D$ followed by $g_*$.
-Its image contains the required subspace, and the
-whole image of $g_*$ is supported on $W=g(D)$.
-In top degree the pushforward is onto by duality
-with the map on constants. The finite birational
+Pullback preserves $N^u$ and $g_*$ raises the step
+by at least $c$. Thus its image from each $N^u$
+is exactly the required subspace. Put $W=g(D)$.
+In top degree the pushforward on point classes
+is onto, giving every nonzero step up to $c+a=n$. The finite birational
 map is the normalization since $D$ is smooth.
 This proves \eqref{eq:one} and all stated bounds.
 \end{proof}
@@ -530,7 +547,8 @@ positivity and slope conditions, then choose $z'$.
 For the variable pair $(s_1,s_2)$ these ranks
 are attained outside the zero set of a single
 nonzero polynomial $Q$ in two variables, by taking
-the product of a suitable minor in each degree.
+the product of suitable minors over the finitely many
+relevant degrees and steps.
 The evaluation at $(t,t)$ just served to prove
 nonvanishing of the polynomial. For a prescribed
 integer $d$ take
@@ -645,6 +663,25 @@ realizes all these lowest-weight groups at once.
 Here the weight on the limit is the direct limit of
 the weights on the opens.
 
+One can also iterate \eqref{eq:all}. For any fixed
+$j\ge3$, choose $D_1$ as in Theorem~\ref{th:degree}
+and repeat over the successive smooth normalizations
+$D_i$, starting with $D_0=X$. At each step one can
+prescribe a sufficiently large degree for any ample
+line bundle on the current variety. The composite
+from $D_i$ to $X$ then has
+\[
+  \operatorname{im}\big(H^{j-2i}(D_i)\longrightarrow H^j(X)\big)
+                       =N^iH^j(X),\qquad 2i<j .
+\]
+This follows by descending the input step successively
+through \eqref{eq:all}. At $2i=j$ one uses divisor
+classes on $D_{i-1}$ instead. In particular every
+rational cycle class of codimension $i\ge2$ on $X$
+is a pushforward from one fixed $D_1$ of a rational
+cycle class of codimension $i-1$. No claim about
+surjectivity modulo rational equivalence is needed.
+
 \subsection*{Why the dimension bound for divisors is sharp}
 If an integral ample divisor with smooth normalization
 has singular locus of dimension less than $n-2$, it is
@@ -684,6 +721,8 @@ general. No priority claim is made.
 
 \begingroup\small\raggedright
 \begin{thebibliography}{99}\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang, \emph{Functoriality
+of the coniveau filtration}, Theorem 1.1. \arx{math/0501347}.
 \bibitem{Bei} A. Beilinson, \emph{A remark on primitive
 cycles and Fourier--Radon transform}, Sections 1 and 5.
 \arx{1011.2446v2}.
