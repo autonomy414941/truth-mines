@@ -35,12 +35,15 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### AlgebraicTopology
 
+* [ClosedOneForm/](AlgebraicTopology/ClosedOneForm/README.md) — Poincaré lemma for closed `1`-forms on star-shaped open sets in real normed spaces, subdivision line integration along continuous paths, homotopy invariance, fundamental-group period homomorphism (factoring through abelianization), and global exactness on simply connected smooth manifolds
 * [CoveringClassification/](AlgebraicTopology/CoveringClassification/README.md) — covering-space Galois classification, deck transformation group isomorphism `deck p ≃* (N(H) ⧸ H)ᵐᵒᵖ`, semilocally simply connected spaces, and universe-polymorphic subgroup/universal covers (Hatcher §1.3)
 * [SeifertVanKampen/](AlgebraicTopology/SeifertVanKampen/README.md) — universe-polymorphic Seifert–van Kampen universal pushout theorem, quotient-by-normal-closure and `Monoid.Coprod` free-product corollaries, and simple connectedness of spheres `S^n` (`n ≥ 2`) and punctured Euclidean spaces (Hatcher §1.1–1.2)
 
 ### Analysis
 
+* [C0Semigroup/](Analysis/C0Semigroup/README.md) — strongly continuous ($C_0$) contraction semigroups on real/complex Banach spaces, infinitesimal generators (`LinearPMap.IsClosed`), Yosida approximations, and the Hille–Yosida and Lumer–Phillips generation theorems
 * [EllipticPDE/](Analysis/EllipticPDE/README.md) — Gilbarg–Trudinger Ch. 3 weak and strong maximum principles, comparison principle, Dirichlet uniqueness, global $C^0$ a priori estimate, and Hopf boundary-point lemma (with harmonic specializations)
+* [EllipticRegularity/](Analysis/EllipticRegularity/README.md) — domain Sobolev Hilbert spaces $H^1(U)$ and $H^1_0(U)$, local Sobolev membership $H^2_{\mathrm{loc}}(U)$, divergence-form elliptic operators, Gårding/Poincaré energy estimates, Lax–Milgram weak existence, Caccioppoli inequalities, Nirenberg difference quotients, and interior $H^2$ elliptic regularity (Evans Chs. 5–6; Gilbarg–Trudinger Chs. 7–8)
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
@@ -66,7 +69,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Combinatorics
 
-* **Flows, matchings & posets**: [MaxFlowMinCut/](Combinatorics/MaxFlowMinCut/README.md) (Edmonds–Karp shortest-augmenting-path termination, Ford–Fulkerson real and integral Max-Flow Min-Cut, König–Egerváry matching–vertex-cover duality, and Dilworth's & Mirsky's poset theorems)
+* **Matroids, flows, matchings & posets**: [MatroidIntersection/](Combinatorics/MatroidIntersection/README.md) (Edmonds's matroid intersection, matroid union, covering and base-packing theorems for finite-rank matroids, and Rado's independent transversal theorem directly on Mathlib's `Matroid`), [MaxFlowMinCut/](Combinatorics/MaxFlowMinCut/README.md) (Edmonds–Karp shortest-augmenting-path termination, Ford–Fulkerson real and integral Max-Flow Min-Cut, König–Egerváry matching–vertex-cover duality, and Dilworth's & Mirsky's poset theorems)
 * **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity), [GraphConstructions](Combinatorics/GraphConstructions.lean) (categorical products and generalized Mycielski graphs), [FractionalHaemers/](Combinatorics/FractionalHaemers/README.md) (complementary fractional Haemers representations and scalar descent)
 * **Hypercubes**: [Hypercube/](Combinatorics/Hypercube/) (native graphs and oriented subcubes, graph masks and automorphisms, exact incidence and Gram averaging).
 * **Five-cycle kernels**: [Pentagon](Combinatorics/Pentagon.lean) (native five-cycle coordinates), [PentagonKernel](Combinatorics/PentagonKernel.lean) (positive and signed matrix bounds).
@@ -92,6 +95,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Dynamics
 
+* [CircleRotation/](Dynamics/CircleRotation/README.md) — Poincaré theory of orientation-preserving circle homeomorphisms on `AddCircle 1`: degree-`1` lifting, rotation number and $C^0$ continuity, rational periodic-orbit structure, and irrational semiconjugacy, unique minimal set, Cantor/circle dichotomy, and conjugacy (Katok–Hasselblatt Ch. 11)
 * [Ergodic/](Dynamics/Ergodic/README.md) — Garsia–Hopf maximal ergodic theorem, Birkhoff pointwise ergodic theorem (with conditional expectation onto `MeasurableSpace.invariants`), and $L^1$/`eLpNorm` mean ergodic convergence
 * [Sharkovsky/](Dynamics/Sharkovsky/README.md) — canonical Sharkovsky linear order on $\mathbb{N}_+$, interval Markov-graph periodic-orbit realization, Štefan's odd-period theorem, periodic-point half of Li–Yorke Period-3, and Sharkovsky's forcing theorem on $\mathbb{R}$ and $[a, b]$
 
@@ -111,6 +115,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * [CommutingFlows/](Geometry/CommutingFlows/README.md) — dynamic Lie derivative along smooth flows, flow-invariant vector fields, commuting local/global flows iff `[V, W] = 0`, and simultaneous local rectification of `k` linearly independent commuting vector fields on Banach spaces and smooth manifolds (Lee GTM 218 Ch. 9; Banach global-flow layer integrated in [Lorentzian/ManifoldFlow/GlobalFlow.lean](Geometry/Lorentzian/ManifoldFlow/GlobalFlow.lean))
 * [EtaleMotives/](Geometry/EtaleMotives/README.md) — Kummer exactness and field étale cohomology, finite étale Galois equivalence over arbitrary fields, native étale sites and jointly surjective covers, the full abelian Galois-module stalk equivalence and degree-zero invariants, functorial pro-étale adic cohomology and geometric Galois actions, native discrete/adic coefficient sheaf comparisons and localization, genuine geometric Tate sheaves and cyclotomic cohomology comparison, integral pro-étale Kummer exactness and geometric Galois-invariant connecting classes, actual first Chern classes additive for the existing sheaf tensor, integral Chow localization over fields, codimension grading on pure-dimensional schemes, integral Chow exterior products with scheme-theoretic multiplicities, and [flat pullback and affine-bundle surjectivity](Geometry/EtaleMotives/README.md#flat-pullback-and-affine-bundles)
+* [Frobenius/](Geometry/Frobenius/README.md) — Frobenius integrability theorem, flat coordinate charts, local integral manifolds, and connected, in-chart local slice uniqueness for involutive smooth rank-`k` distributions on Banach spaces and smooth manifolds (Lee GTM 218 Ch. 19)
 * [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](Geometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](Geometry/Hodge/HKR/DerivedAtiyahExponential.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean) (dimension-generic centered-cube density, measurable colorings, and compact-set periodization used by the 2D–25D unit-distance density results), [EuclideanUnitCube](Geometry/EuclideanUnitCube.lean) (unit cube Lebesgue volume and Fourier cell estimates)
@@ -120,6 +125,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GroupTheory
 
+* [HallSubgroups/](GroupTheory/HallSubgroups/README.md) — Philip Hall's theorems for finite solvable groups: existence, conjugacy, and containment of Hall $\pi$-subgroups, Sylow bases, and Hall's converse solvability criterion via Burnside's $p^a q^b$ theorem
 * [SL3Kazhdan/](GroupTheory/SL3Kazhdan/README.md) — pure-kernel Kazhdan Property (T) sum-of-squares identity in $\mathbb{R}[\mathrm{SL}_3(\mathbb{Z})]$ and uniform two-sided spectral gap / lazy-walk expander mixing on $\mathrm{SL}_3(\mathbb{F}_p)$
 * **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [CyclicPrimaryParts](GroupTheory/CyclicPrimaryParts.lean), [FiniteAbelianTwoPrimary](GroupTheory/FiniteAbelianTwoPrimary.lean), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean), [NaturalMultiples](GroupTheory/NaturalMultiples.lean) (images and quotients of natural multiplication)
 * **Transfers & topological splittings**: [AugmentationTransfer](GroupTheory/AugmentationTransfer.lean), [AugmentationTransferArithmetic](GroupTheory/AugmentationTransferArithmetic.lean) (augmentation-matched cyclic transfers for integer circulant determinants), [SplitKernelCoordinates](GroupTheory/SplitKernelCoordinates.lean) (topological split kernel coordinates)
@@ -132,6 +138,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### LinearAlgebra
 
+* [HermitianVariational/](LinearAlgebra/HermitianVariational/README.md) — Courant–Fischer min-max characterization, Cauchy interlacing, Weyl eigenvalue perturbation inequalities, Ky Fan extremal trace/sum principles and eigenvalue-sum super-/subadditivity, and Schur diagonal majorization bounds for symmetric operators and Hermitian matrices over `ℝ` and `ℂ`
 * [PerronFrobenius/](LinearAlgebra/PerronFrobenius/README.md) — Perron–Frobenius theory for irreducible and primitive nonnegative matrices: Collatz–Wielandt min-max characterization, positive right/left Perron eigenvectors, geometric and algebraic simplicity of the Perron root, strict monotonicity, rank-`1` ergodic convergence, and unique strictly positive stationary distribution of primitive finite Markov chains (Horn–Johnson Ch. 8; Seneta Ch. 1)
 * [OptimalDesign](LinearAlgebra/OptimalDesign.lean) — finite weighted test design with a cost budget.
 * [TensorPower](LinearAlgebra/Matrix/TensorPower.lean) — finite repeated-factor matrix tensor powers in product coordinates. This MIT module independently generalizes the repeated-product, scalar, and identity proofs originally in `Results/FractionalSpectrum/{Matrices,Regular}.lean` at `bf0ac8054`; the marked Transcendence tensor module retains its attribution and uses the shared construction via definitional equality.
@@ -188,6 +195,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [Burnside/](RepresentationTheory/Burnside/README.md) — finite-group complex character theory (class-function basis, `#Irr(G) = #ConjClasses(G)`, second orthogonality, central character integrality, `deg χ ∣ |G|`) and Burnside's $p^a q^b$ solvability theorem
 * [CompactBicommutant](RepresentationTheory/CompactBicommutant.lean) — auxiliary geometric argument giving nonzero irreducible summands for a separating compact integrated action in a unitary representation
 * [FiniteAdjoint/](RepresentationTheory/FiniteAdjoint/README.md) — native first group cohomology of the trace-zero adjoint representation of finite $\mathrm{SL}_2$
+* [FrobeniusKernel/](RepresentationTheory/FrobeniusKernel/README.md) — Frobenius's theorem (1901) on existence, normality, complementarity, and uniqueness of the Frobenius kernel of a finite Frobenius group, via Frobenius reciprocity, induced characters, and the Frobenius isometry lemma (Serre §8.5; Isaacs Ch. 7)
 
 ### RingTheory
 
