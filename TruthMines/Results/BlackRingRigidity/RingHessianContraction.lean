@@ -48,13 +48,13 @@ theorem dRingRing_expr {ν : ℝ} {x : E}
 theorem dLatLat_expr {ν : ℝ} {x : E} (hG : G ν (x 1)≠0) (hd : x 1-x 2≠0) :
     (RationalExpr.deriv 2 (exprX ν)).value x=2*latLat ν (x 1) (x 2)/(x 1-x 2) := by
   simp [exprX,exprF_value,exprG_value,exprF_deriv1_const,exprG_deriv1_const,
-    diff_deriv2,difference,latLat]
+    difference,latLat,e,Pi.single_apply]
   field_simp [hG,hd]
   ring
 
 theorem dAzAz_expr {ν : ℝ} {x : E} (hd : x 1-x 2≠0) :
     (RationalExpr.deriv 2 (exprP ν)).value x=2*azAz ν (x 1) (x 2)/(x 1-x 2) := by
-  simp [exprP,exprG_value,exprG_deriv1_const,diff_deriv2,difference,azAz]
+  simp [exprP,exprG_value,exprG_deriv1_const,difference,azAz,e,Pi.single_apply]
   field_simp [hd]
   ring
 
@@ -82,7 +82,7 @@ theorem etaHessian_tangent_contraction {ν : ℝ} (hν : 0<ν) (hν1 : ν<1)
         dRingRing ν (x 1) (x 2)*(u 4)^2+
         2*(latLat ν (x 1) (x 2)*(u 1)^2+azAz ν (x 1) (x 2)*(u 3)^2)/(x 1-x 2)) := by
   unfold etaHessian
-  simp only [Fin.sum_univ_five,hu,mul_zero,zero_mul,zero_add,add_zero]
+  simp only [Fin.sum_univ_five,hu,mul_zero,zero_mul,add_zero]
   have hGξ : G ν (x 1)≠0 := hx.2.2.1
   have hGη : G ν (x 2)≠0 := hx.2.2.2.1
   have hFξ : F ν (x 1)≠0 := hx.1
@@ -162,6 +162,7 @@ theorem etaHessian_stationary_tangent {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) {x u
         dRingRing ν ξ η*(F ν η*U)^2+2*W/(ξ-η)) = _
   rw [hD',hN',hCF]
   have hR : scaleSq ν≠0 := (nonzero_scales hν hν1).1
+  dsimp [ξ,η] at hFξ hFη hGη hd ⊢
   unfold radialRadial angleScaleSq
   field_simp [hFξ,hFη,hGη,hd,hR,show 1+ν^2≠0 by positivity]
   ring

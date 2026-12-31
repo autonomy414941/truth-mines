@@ -16,7 +16,7 @@ namespace TruthMines.Results.BlackRingRigidity.RingComparison
 open TruthMines.Results.BlackRingRigidity.RingModel
 open TruthMines.Results.BlackRingRigidity.Toroidal
 
-def levelDomain (ν : ℝ) : Set E := ringRegular \ ringAxis
+def levelDomain (_ν : ℝ) : Set E := ringRegular \ ringAxis
 
 theorem levelDomain_open (ν : ℝ) : IsOpen (levelDomain ν) :=
   ringRegular_open.sdiff ringAxis_closed
@@ -79,8 +79,10 @@ theorem radial_level {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈levelDomain ν) :
   have ht := transport_hasDerivAt hν hv hx
   rw [hb] at ht
   have hρ := ((contDiffOn_rho hν).contDiffAt (ringRegular_open.mem_nhds hx.1)).differentiableAt (by simp)
-  have hd := hρ.hasFDerivAt.comp_hasDerivAt (rho ν x) ht
-  rw [hb] at hd
+  have hρ' : HasFDerivAt (rho ν) (fderiv ℝ (rho ν) x) (bandTransport ν (rho ν x) x) := by
+    rw [hb]
+    exact hρ.hasFDerivAt
+  have hd := hρ'.comp_hasDerivAt (rho ν x) ht
   have he : (fun t=>rho ν (bandTransport ν t x))=ᶠ[𝓝 (rho ν x)] fun t=>t := by
     have hn := isOpen_Ioo.mem_nhds ((validLevel_iff hν).mp hv)
     filter_upwards [hn] with t ht
