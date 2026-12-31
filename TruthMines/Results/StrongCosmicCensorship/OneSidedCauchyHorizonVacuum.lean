@@ -52,6 +52,9 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  screenField4 screenField4_zero screenField4_one omegaSpin4 alphaTidal4 psiAlphaTf4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
 open TruthMines.BlackHoleUniqueness

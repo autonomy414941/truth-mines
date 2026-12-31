@@ -38,6 +38,11 @@ open scoped Manifold ContDiff NNReal Matrix
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 joinTimeSpatial4_zero_zero continuous_joinTimeSpatial4
+  norm_joinTimeSpatial4_le spatialProj4_linear joinTimeSpatialCLE4 norm_spatialProj4_le)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.BlackHoleUniqueness
@@ -47,53 +52,12 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Pointwise Lorentzian Algebra, Chart Continuity, and Pullback Smoothness -/
 
-/-- For a continuous Lorentzian metric `g_ext`, any nonzero vector orthogonal to a timelike vector
-is spacelike (`> 0`). -/
-lemma continuousMetric_positive_perpendicular
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
-    {t u : TangentSpace I₄ x}
-    (ht : g_ext.form x t t < 0) (hu : u ≠ 0) (horth : g_ext.form x t u = 0) :
-    0 < g_ext.form x u u := g_ext.positive_perpendicular ht hu horth
-
-/-- Same-cone transitivity for three `g_ext`-timelike vectors: if `⟨t, v₁⟩ < 0` and `⟨v₁, v₂⟩ < 0`
-for timelike `t, v₁, v₂`, then `⟨t, v₂⟩ < 0`. -/
-lemma continuousMetric_timelike_same_cone
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
-    {t v₁ v₂ : TangentSpace I₄ x}
-    (ht : g_ext.form x t t < 0) (hv₁ : g_ext.form x v₁ v₁ < 0) (hv₂ : g_ext.form x v₂ v₂ < 0)
-    (htv₁ : g_ext.form x t v₁ < 0) (hv₁v₂ : g_ext.form x v₁ v₂ < 0) :
-    g_ext.form x t v₂ < 0 := g_ext.timelike_same_cone ht hv₁ hv₂ htv₁ hv₁v₂
-
-/-- Orthonormal observer-adapted Lorentzian basis `b` (`b 0 = t`, `g_ext(b i, b j) = η_{ij}`)
-at a single point `x : M_ext` for any unit timelike vector `t` (`g_ext.form x t t = -1`). -/
-lemma exists_continuousObserverBasis4
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
-    {t : TangentSpace I₄ x} (ht : g_ext.form x t t = -1) :
-    ∃ b : Module.Basis (Fin 4) ℝ (TangentSpace I₄ x),
-      b 0 = t ∧
-      ∀ i j : Fin 4, g_ext.form x (b i) (b j) = minkowskiInvMat4 i j := by
-  obtain ⟨b, hb0, hb⟩ := g_ext.observer_basis_signed_indexed (0 : Fin 4)
-    (by simp [Vec4]) ht
-  refine ⟨b, hb0, fun i j => ?_⟩
-  rw [hb]
-  fin_cases i <;> fin_cases j <;> rfl
-
 lemma cMetricInChart4_symm
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext)
     (c : OpenPartialHomeomorph M_ext Vec4) (y : Vec4) (i j : Fin 4) :
     cMetricInChart4 g_ext c y i j = cMetricInChart4 g_ext c y j i :=
   g_ext.symmetric _ _ _
-
-lemma cMetricInChart4_continuousOn
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext)
-    (c : OpenPartialHomeomorph M_ext Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
-    (i j : Fin 4) :
-    ContinuousOn (fun y => cMetricInChart4 g_ext c y i j) c.target := C0ExtensionChart.chartComponents_continuousOn g_ext c hc basisVec4 i j
 
 lemma cMetricInChart4_det_ne_zero
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
@@ -306,7 +270,8 @@ theorem exists_nearlyMinkowskiBoundaryChart4
       Real.sq_sqrt (neg_nonneg.mpr hγ_time1.le)
     field_simp [hc_vel_pos.ne']
     linarith [hsq]
-  obtain ⟨b, hb0, hb_orth⟩ := exists_continuousObserverBasis4 g_ext ht₀
+  obtain ⟨b, hb0, hb_orth⟩ := g_ext.observer_basis_signed_indexed (0 : Fin 4)
+    (by simp [Vec4]) ht₀
   obtain ⟨J₀, hJ₀⟩ := AtlasConnection.mvfderiv_chart_isInvertible c₀ hc₀ hp₀
   let b_vec : Module.Basis (Fin 4) ℝ Vec4 := b.map J₀.toLinearEquiv
   let e_std : Module.Basis (Fin 4) ℝ Vec4 := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
@@ -374,7 +339,8 @@ theorem exists_nearlyMinkowskiBoundaryChart4
     have hsymm0 : c.symm 0 = p := by rw [← hc_zero, c.left_inv hp_src]
     dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
     rw [hsymm0, hfield_eq i, hfield_eq j]
-    exact hb_orth i j
+    rw [hb_orth]
+    fin_cases i <;> fin_cases j <;> rfl
   have hinv_zero : (cMetricInChart4 g_ext c 0)⁻¹ = minkowskiInvMat4 := by
     rw [hmetric_zero, minkowskiInvMat4_inv]
   -- Terminal velocity (c ∘ γ)'(1) = c_vel • basisVec4 0
@@ -402,7 +368,7 @@ theorem exists_nearlyMinkowskiBoundaryChart4
   -- Continuity of entries and inverse entries of cMetricInChart4 g_ext c at 0
   let M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ := cMetricInChart4 g_ext c
   have hM_cont0 : ∀ a b : Fin 4, ContinuousAt (fun y => M y a b) 0 := fun a b =>
-    (cMetricInChart4_continuousOn g_ext c hc_atlas a b).continuousAt
+    (C0ExtensionChart.chartComponents_continuousOn g_ext c hc_atlas basisVec4 a b).continuousAt
       (c.open_target.mem_nhds h0_target)
   have hM_mat_cont0 : ContinuousAt M 0 :=
     continuousAt_pi.mpr fun a => continuousAt_pi.mpr fun b => hM_cont0 a b
@@ -846,7 +812,7 @@ theorem homotopy_stays_in_range_of_compactDiamonds4
       have hM_a0 : Continuous (fun t : ℝ => cMetricInChart4 g_ext c (α t) a 0) := by
         rw [continuous_iff_continuousAt]
         intro t
-        exact ((cMetricInChart4_continuousOn g_ext c hc a 0).continuousAt
+        exact ((C0ExtensionChart.chartComponents_continuousOn g_ext c hc basisVec4 a 0).continuousAt
           (c.open_target.mem_nhds (hα_c t))).comp hα_smooth.continuous.continuousAt
       exact hM_a0.mul ((PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) a).comp hvT_cont)
     have hφ0 : φ 0 < 0 := by
@@ -869,7 +835,7 @@ theorem homotopy_stays_in_range_of_compactDiamonds4
       have he0_ne : AtlasChart.field c (basisVec4 0) (ι (β t)) ≠ 0 := by
         intro hz
         simp [hz] at he0_time
-      have hpos := continuousMetric_positive_perpendicular g_ext hT_time he0_ne hzero
+      have hpos := g_ext.positive_perpendicular hT_time he0_ne hzero
       linarith
     have hφ_neg : ∀ t ∈ Set.Icc (0 : ℝ) 1, φ t < 0 := by
       intro t ht
@@ -919,7 +885,7 @@ theorem homotopy_stays_in_range_of_compactDiamonds4
       · rw [← h_ext.isometry, hpush_vel]
         exact hvel_time
       · rw [← h_ext.isometry, hpush_vel]
-        exact continuousMetric_timelike_same_cone g_ext hT_time he0_time hvel_time
+        exact g_ext.timelike_same_cone hT_time he0_time hvel_time
           (hφ_neg t ht) he0_vel
     -- Conclude β t ∈ D_raw ⊆ K_diam for every t ∈ [0, 1]
     intro t ht
@@ -1511,23 +1477,6 @@ lemma exists_mcshane_extension_vec3
       linarith
     exact le_antisymm hupper hlower
 
-lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
-    ‖joinTimeSpatial4 y₀ y'‖ ≤ |y₀| + ‖y'‖ := by
-  have hnn : 0 ≤ |y₀| + ‖y'‖ := add_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  rw [← Real.sqrt_sq hnn, ← Real.sqrt_sq (norm_nonneg (joinTimeSpatial4 y₀ y'))]
-  apply Real.sqrt_le_sqrt
-  rw [EuclideanSpace.norm_sq_eq]
-  have hsp : ‖y'‖ ^ 2 = (y' 0) ^ 2 + (y' 1) ^ 2 + (y' 2) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
-  simp only [Fin.sum_univ_four, joinTimeSpatial4_zero, Real.norm_eq_abs, sq_abs]
-  have hs0 : joinTimeSpatial4 y₀ y' 1 = y' 0 := rfl
-  have hs1 : joinTimeSpatial4 y₀ y' 2 = y' 1 := rfl
-  have hs2 : joinTimeSpatial4 y₀ y' 3 = y' 2 := rfl
-  rw [hs0, hs1, hs2]
-  have hprod : 0 ≤ |y₀| * ‖y'‖ := mul_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  nlinarith [sq_abs y₀]
-
 lemma abs_apply_le_norm4 (y : Vec4) (a : Fin 4) : |y a| ≤ ‖y‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg y)]
   apply Real.sqrt_le_sqrt
@@ -1537,22 +1486,6 @@ lemma abs_apply_le_norm4 (y : Vec4) (a : Fin 4) : |y a| ≤ ‖y‖ := by
       Finset.single_le_sum (fun i _ => sq_nonneg ‖y i‖) (Finset.mem_univ a)
     simpa [Real.norm_eq_abs, sq_abs] using h1
   exact hsingle
-
-lemma norm_spatialProj4_le (y : Vec4) : ‖spatialProj4 y‖ ≤ ‖y‖ := by
-  rw [← Real.sqrt_sq (norm_nonneg y), ← Real.sqrt_sq (norm_nonneg (spatialProj4 y))]
-  apply Real.sqrt_le_sqrt
-  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-  simp only [Fin.sum_univ_three, Fin.sum_univ_four, spatialProj4_apply, Real.norm_eq_abs, sq_abs]
-  have h1 : y (Fin.succ 0) = y 1 := rfl
-  have h2 : y (Fin.succ 1) = y 2 := rfl
-  have h3 : y (Fin.succ 2) = y 3 := rfl
-  rw [h1, h2, h3]
-  nlinarith [sq_nonneg (y 0)]
-
-lemma spatialProj4_linear (a b : ℝ) (u v : Vec4) :
-    spatialProj4 (a • u + b • v) = a • spatialProj4 u + b • spatialProj4 v := by
-  ext i
-  simp [spatialProj4]
 
 /-- Linear homotopy between two smooth slope-`3/4` curves `β₀, α₁ : ℝ → Vec4` in `ball 0 R₀` with
 matching endpoints `c (ι x₀)` and `c (ι x₁)`: if `β₀ ([0, 1]) ⊆ c.symm ⁻¹' range ι`, then
@@ -2018,7 +1951,7 @@ theorem exists_firstExitGraphChart4
       rw [g_ext.symmetric, hvel_γ, ← hsymm_Fs, cMetricInChart4_form_field4 g_ext c hFs_c]
       simpa [Fin.sum_univ_four, basisVec4_apply] using hM_pair
     exact ⟨x, hx_eq, hx_src, hc_ιx,
-      continuousMetric_timelike_same_cone g_ext hT_time hv_time he0_time hx_fut hve0⟩
+      g_ext.timelike_same_cone hT_time hv_time he0_time hx_fut hve0⟩
   -- Smooth clamped stem reparametrization between any s_a < s_b in [1 - δ_s, 1)
   have hstem_curve : ∀ {s_a s_b : ℝ}, 1 - δ_s ≤ s_a → s_a < s_b → s_b < 1 →
       ∃ β₀ : ℝ → Vec4,
@@ -2414,7 +2347,7 @@ theorem exists_firstExitGraphChart4
           rw [dist_eq_norm]
           have hdiff : joinTimeSpatial4 t_u (σ_b t_u) - joinTimeSpatial4 t_u y'₂ =
               joinTimeSpatial4 0 (σ_b t_u - y'₂) := by
-            ext a; fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
+            ext a; refine Fin.cases ?_ (fun i => ?_) a <;> simp
           rw [hdiff]
           calc ‖joinTimeSpatial4 0 (σ_b t_u - y'₂)‖
               ≤ |0| + ‖σ_b t_u - y'₂‖ := norm_joinTimeSpatial4_le _ _
@@ -2546,7 +2479,7 @@ theorem exists_firstExitGraphChart4
       have h0_in := h_stepB 0 T_hi 0 y' (by linarith) (by linarith)
         (by linarith [norm_nonneg y']) hT_le (by rw [norm_zero]; exact hr_pos.le) hy'_norm
         (by simpa using hT_gt) hseg
-      have hj0 : joinTimeSpatial4 0 0 = 0 := by ext a; fin_cases a <;> simp [joinTimeSpatial4, mkVec4]
+      have hj0 : joinTimeSpatial4 0 0 = 0 := TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_zero_zero
       rw [hj0] at h0_in
       exact hc_symm_zero_not h0_in
     have h2y_lt : 2 * ‖y'‖ < h₀ / 8 := by dsimp [r] at hy'_norm; linarith
@@ -2839,7 +2772,7 @@ theorem exists_firstExitGraphChart4
       refine (continuousOn_finsetSum Finset.univ fun a _ => ?_).congr hφ_eq
       have hMa0 : ContinuousOn (fun lam => cMetricInChart4 g_ext c (γ_y lam) a 0)
           (Set.Icc (0 : ℝ) 1) :=
-        (cMetricInChart4_continuousOn g_ext c hc_atlas a 0).comp hγ_y_cont.continuousOn
+        (C0ExtensionChart.chartComponents_continuousOn g_ext c hc_atlas basisVec4 a 0).comp hγ_y_cont.continuousOn
           fun lam hlam => (hγ_y_cp lam hlam).1
       exact hMa0.mul ((PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) a).comp_continuousOn hvT_cont)
     have hφ_ne : ∀ lam ∈ Set.Icc (0 : ℝ) 1, φ lam ≠ 0 := by
@@ -2860,7 +2793,7 @@ theorem exists_firstExitGraphChart4
         simpa [Fin.sum_univ_four, basisVec4_apply] using hM00
       have he0_ne : AtlasChart.field c (basisVec4 0) (ι (β_m lam)) ≠ 0 := by
         intro hz; simp [hz] at he0_time
-      have hpos := continuousMetric_positive_perpendicular g_ext hT_time he0_ne hzero
+      have hpos := g_ext.positive_perpendicular hT_time he0_ne hzero
       linarith
     have hφ0 : φ 0 < 0 := by dsimp [φ]; rwa [hβ_m_0]
     by_contra hnot_neg

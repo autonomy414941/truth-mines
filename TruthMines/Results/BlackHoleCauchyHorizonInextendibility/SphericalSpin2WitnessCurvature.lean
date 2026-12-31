@@ -16,6 +16,13 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.NullOptics (
+  scalarRate4 screenField4 SmoothTangentFieldOn4 MDiffTangentFieldAt4 chiScreen4 omegaSpin4
+  alphaTidal4 chiScreen4_sub_comm tidal_riccati_component4)
+
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 spatialProj4_joinTimeSpatial4)
+
 open MeasureTheory Filter Topology Set Bundle Function
 open scoped ENNReal Topology Manifold ContDiff InnerProductSpace
 open TruthMines.Core.Geometry.Lorentzian

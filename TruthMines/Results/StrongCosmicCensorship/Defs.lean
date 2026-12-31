@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4
+
 public import TruthMines.Results.StrongCosmicCensorship.Statement.Defs
 
 public import TruthMines.Results.BlackHoleUniqueness.IntrinsicVacuumRealization
@@ -46,6 +48,8 @@ open scoped Manifold ContDiff Topology
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (joinTimeSpatial4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.BlackHoleUniqueness
@@ -54,22 +58,8 @@ open TruthMines.BlackHoleUniqueness.ManifoldVacuum
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
-
-
-
-
-
-
-
-
-
-
 /-- Spatial three-space `ℝ³` and insertion `(y₀, y') ↦ (y₀, y'₀, y'₁, y'₂) ∈ ℝ⁴`. -/
 abbrev Vec3 : Type := EuclideanSpace ℝ (Fin 3)
-
-def joinTimeSpatial4 (y₀ : ℝ) (y' : Vec3) : Vec4 :=
-  mkVec4 y₀ (y' 0) (y' 1) (y' 2)
-
 
 /-- Squared Euclidean Frobenius norm `∑_{μ,ν} (W_{μν})²` of a `4 × 4` matrix / bivector `W`. -/
 def bivectorFrobSq4 (W : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=

@@ -40,20 +40,16 @@ open scoped Manifold ContDiff Matrix BigOperators Classical RealInnerProductSpac
 
 namespace TruthMines.Results.AsymptoticallyKasnerInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 continuous_spatialProj4 continuous_joinTimeSpatial4
+  norm_joinTimeSpatial4_le spatialProj4_linear joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 /-! ### 1. Chart Fields, Continuous Cone Transitivity, and Collar Metric Characterization -/
-
-lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
-    ‖joinTimeSpatial4 y₀ y'‖ ≤ |y₀| + ‖y'‖ := by
-  have hnn : 0 ≤ |y₀| + ‖y'‖ := add_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  rw [← Real.sqrt_sq hnn, ← Real.sqrt_sq (norm_nonneg (joinTimeSpatial4 y₀ y'))]
-  apply Real.sqrt_le_sqrt
-  rw [norm_sq_vec4_split, joinTimeSpatial4_zero, spatialProj4_joinTimeSpatial4]
-  have hprod : 0 ≤ |y₀| * ‖y'‖ := mul_nonneg (abs_nonneg y₀) (norm_nonneg y')
-  nlinarith [sq_abs y₀]
 
 lemma abs_apply_le_norm3 (x : Vec3) (i : Fin 3) : |x i| ≤ ‖x‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg x)]
@@ -62,20 +58,6 @@ lemma abs_apply_le_norm3 (x : Vec3) (i : Fin 3) : |x i| ≤ ‖x‖ := by
   have h1 : ‖x i‖ ^ 2 ≤ ∑ j : Fin 3, ‖x j‖ ^ 2 :=
     Finset.single_le_sum (fun j _ => sq_nonneg ‖x j‖) (Finset.mem_univ i)
   simpa [Real.norm_eq_abs, sq_abs] using h1
-
-lemma spatialProj4_linear (a b : ℝ) (u v : Vec4) :
-    spatialProj4 (a • u + b • v) = a • spatialProj4 u + b • spatialProj4 v := by
-  ext i; simp [spatialProj4]
-
-/-- Continuous linear equivalence `(ℝ × Vec3) ≃L[ℝ] Vec4` given by `joinTimeSpatial4`. -/
-def joinTimeSpatialCLE4 : (ℝ × Vec3) ≃L[ℝ] Vec4 :=
-  LinearEquiv.toContinuousLinearEquiv
-    { toFun := fun p => joinTimeSpatial4 p.1 p.2
-      invFun := fun y => (y 0, spatialProj4 y)
-      map_add' := fun _ _ => by ext a; fin_cases a <;> rfl
-      map_smul' := fun _ _ => by ext a; fin_cases a <;> rfl
-      left_inv := fun ⟨t, x⟩ => by simp
-      right_inv := fun y => joinTimeSpatial4_spatialProj4 y }
 
 lemma atlasChart_field_eq_sum4
     {X : Type*} [TopologicalSpace X] [ChartedSpace Vec4 X] [IsManifold I₄ ∞ X]
@@ -1845,7 +1827,7 @@ lemma lift_nearlyMinkowski_curve_to_openBox4
     have hM_a0 : Continuous (fun t : ℝ => cMetricInChart4 g_ext c (α t) a 0) := by
       rw [continuous_iff_continuousAt]
       intro t
-      exact ((cMetricInChart4_continuousOn g_ext c hc a 0).continuousAt
+      exact ((C0ExtensionChart.chartComponents_continuousOn g_ext c hc basisVec4 a 0).continuousAt
         (c.open_target.mem_nhds (hα_c t))).comp hα_smooth.continuous.continuousAt
     exact hM_a0.mul ((PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) a).comp hvT_cont)
   have hφ0 : φ 0 < 0 := by dsimp [φ]; rwa [hβ0]
@@ -1864,7 +1846,7 @@ lemma lift_nearlyMinkowski_curve_to_openBox4
       simpa [Fin.sum_univ_four, basisVec4_apply] using hM00
     have he0_ne : AtlasChart.field c (basisVec4 0) (ι (β t)) ≠ 0 := fun hz => by
       simp [hz] at he0_time
-    linarith [continuousMetric_positive_perpendicular g_ext hT_time he0_ne hzero]
+    linarith [g_ext.positive_perpendicular hT_time he0_ne hzero]
   have hφ_neg : ∀ t ∈ Set.Icc (0 : ℝ) 1, φ t < 0 := by
     intro t ht
     by_contra hnot_neg; push Not at hnot_neg
@@ -1908,7 +1890,7 @@ lemma lift_nearlyMinkowski_curve_to_openBox4
       rw [h_ext.isometry]; exact T.timelike (β t)
     refine ⟨by rw [← h_ext.isometry, hpush_vel]; exact hvel_time, ?_⟩
     rw [← h_ext.isometry, hpush_vel]
-    exact continuousMetric_timelike_same_cone g_ext hT_time he0_time hvel_time
+    exact g_ext.timelike_same_cone hT_time he0_time hvel_time
       (hφ_neg t ht) he0_vel
   have hconf := collarBox_future_curve_confined4 B hβ_smooth
     (r₀ := B.R_star / 2) (by linarith [B.hR_pos]) (by linarith [B.hR_pos])
@@ -3301,7 +3283,7 @@ theorem exists_firstExitBoxGraph4
           have hM_a0 : ContinuousAt (fun r : Set.Icc (0 : ℝ) 1 => cMetricInChart4 g_ext c_al (α_v r.1) a 0) ⟨u, hu⟩ :=
             ContinuousAt.comp (g := fun y : Vec4 => cMetricInChart4 g_ext c_al y a 0)
               (f := fun r : Set.Icc (0 : ℝ) 1 => α_v r.1) (x := ⟨u, hu⟩)
-              ((cMetricInChart4_continuousOn g_ext c_al hc_al a 0).continuousAt
+              ((C0ExtensionChart.chartComponents_continuousOn g_ext c_al hc_al basisVec4 a 0).continuousAt
                 (c_al.open_target.mem_nhds (hcyl_target (hα_v_in u hu).1)))
               ((hα_v_smooth.continuous.comp continuous_subtype_val).continuousAt)
           exact hM_a0.mul (((PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) a).continuousAt).comp hvT_cont)
@@ -3340,7 +3322,7 @@ theorem exists_firstExitBoxGraph4
           simpa [Fin.sum_univ_four, basisVec4_apply] using hM00
         have he0_ne : AtlasChart.field c_al (basisVec4 0) (ι (β_v u)) ≠ 0 := fun hz0 => by
           simp [hz0] at he0_time
-        linarith [continuousMetric_positive_perpendicular g_ext hT_time he0_ne hzero]
+        linarith [g_ext.positive_perpendicular hT_time he0_ne hzero]
       have hφ_v1 : φ_v 1 < 0 := by
         by_contra hnot_neg; push Not at hnot_neg
         have hpos : 0 < φ_v 1 := lt_of_le_of_ne hnot_neg (hφ_v_ne 1 ⟨zero_le_one, le_rfl⟩).symm

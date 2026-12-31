@@ -21,6 +21,9 @@ open TruthMines.BlackHoleUniqueness
 
 namespace TruthMines.StrongCosmicCensorship
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  joinTimeSpatial4 joinTimeSpatial4_succ continuous_joinTimeSpatial4)
+
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
 section TerminalLabelDomination
@@ -172,7 +175,10 @@ theorem exists_pushed_crossing_measure_domination4
       have hsum := h1.fun_add h2
       have hjeq : (fun t : ℝ => (fc.f y' - t) • basisVec4 0 + y_sp) = γ_t := by
         ext t μ
-        fin_cases μ <;> simp [γ_t, y_sp, joinTimeSpatial4, basisVec4, EuclideanSpace.single]
+        refine Fin.cases ?_ (fun i => ?_) μ
+        · simp [γ_t, y_sp, basisVec4, EuclideanSpace.single]
+        · simp only [γ_t, joinTimeSpatial4_succ]
+          fin_cases i <;> simp [y_sp, basisVec4, EuclideanSpace.single]
       rw [hjeq, neg_one_smul, add_zero] at hsum
       exact hsum
     have hΦα_d : DifferentiableAt ℝ (fun w => Φ w α) (γ_t s) :=

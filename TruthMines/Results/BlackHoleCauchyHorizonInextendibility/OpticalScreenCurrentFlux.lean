@@ -22,11 +22,13 @@ open scoped Manifold ContDiff ENNReal NNReal BigOperators Matrix
 
 namespace TruthMines.Results.BlackHoleCauchyHorizonInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 continuous_spatialProj4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.ChartFrame
 open TruthMines.Results.AsymptoticallyKasnerInextendibility
 open TruthMines.StrongCosmicCensorship hiding ContinuousLorentzianMetric4 IsProperC0Extension4 Vec3
-  joinTimeSpatial4 spatialProj4
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 local notation "I₂" => 𝓘(ℝ, Vec2)
@@ -2157,7 +2159,7 @@ lemma exists_compact_localized_tube_and_conn_domain4
     obtain ⟨δ₁, hδ₁_pos, hδ₁_ug⟩ := Metric.isOpen_iff.mp (isOpen_underGraphOpen4 B) w hw_ug
     obtain ⟨δ₂, hδ₂_pos, hδ₂_xb⟩ :=
       Metric.isOpen_iff.mp
-        (Metric.isOpen_ball.preimage AsymptoticallyKasnerInextendibility.continuous_spatialProj4)
+        (Metric.isOpen_ball.preimage continuous_spatialProj4)
         w hx_b
     let seg_map : ℝ × Vec3 → Vec4 := fun p => joinTimeSpatial4 p.1 p.2
     have hseg_cont : Continuous seg_map := joinTimeSpatialCLE4.continuous
@@ -2467,7 +2469,7 @@ lemma exists_compact_localized_tube_and_conn_domain4
         let I_x : Set ℝ := {τ : ℝ | joinTimeSpatial4 τ x' ∈ U_collar_conn}
         by_cases hne : I_x.Nonempty
         · have hIx_open : IsOpen I_x :=
-            hU_conn_open.preimage (AsymptoticallyKasnerInextendibility.joinTimeSpatialCLE4.continuous.comp
+            hU_conn_open.preimage (joinTimeSpatialCLE4.continuous.comp
               (continuous_id.prodMk continuous_const))
           have hIx_bdd : BddAbove I_x := ⟨B.f x', fun τ hτ => by
             have hs_eq : spatialProj4 (joinTimeSpatial4 τ x') = x' := by ext j; fin_cases j <;> rfl
@@ -2529,7 +2531,7 @@ lemma exists_compact_localized_tube_and_conn_domain4
             · rw [Set.indicator_of_notMem hτ_in]; exact bot_le
           have hg_meas : ∀ n : ℕ, Measurable (g_seq n) := fun n =>
             ((ENNReal.measurable_ofReal.comp hF_meas).comp
-              (AsymptoticallyKasnerInextendibility.joinTimeSpatialCLE4.continuous.comp
+              (joinTimeSpatialCLE4.continuous.comp
                 (continuous_id.prodMk continuous_const)).measurable).indicator measurableSet_Icc
           have hsup_eq : ∀ τ : ℝ, ENNReal.ofReal (F_ind (joinTimeSpatial4 τ x')) = ⨆ n, g_seq n τ := by
             intro τ
@@ -2641,9 +2643,9 @@ lemma exists_compact_localized_tube_and_conn_domain4
       · change -(τ_small / 2) ≤ w 0 - B.f x_c
         rw [hw0_eq]; linarith [(abs_le.mp hlip_x).1, hs_short, hτ_pos]
       · rw [Metric.mem_ball, dist_zero_right]
-        have hsp_sub : StrongCosmicCensorship.spatialProj4 (w - w_center) = x - x_c := by
+        have hsp_sub : spatialProj4 (w - w_center) = x - x_c := by
           ext j; fin_cases j <;>
-            simp [w, w_center, StrongCosmicCensorship.spatialProj4, joinTimeSpatial4]
+            simp [w, w_center, spatialProj4, joinTimeSpatial4]
         rw [hsp_sub, ← dist_eq_norm]
         linarith only [hx_cb3, hr_sub_pos]
     exact ⟨hw_Ui, hχ_eq1⟩
@@ -2717,10 +2719,10 @@ lemma exists_compact_localized_tube_and_conn_domain4
       intro n
       obtain ⟨h0_gt, hsp_cb⟩ := hyc_supp (w_seq n - w_center) (hχ_nz n)
       have h0 : (w_seq n - w_center) 0 = (w_seq n) 0 - B.f x_c := rfl
-      have hsp_eq : StrongCosmicCensorship.spatialProj4 (w_seq n - w_center) =
+      have hsp_eq : spatialProj4 (w_seq n - w_center) =
           spatialProj4 (w_seq n) - x_c := by
         ext j; fin_cases j <;>
-          simp [w_center, StrongCosmicCensorship.spatialProj4, spatialProj4, joinTimeSpatial4]
+          simp [w_center, spatialProj4, joinTimeSpatial4]
       rw [h0] at h0_gt
       rw [Metric.mem_closedBall, dist_zero_right, hsp_eq, ← dist_eq_norm] at hsp_cb
       exact ⟨by linarith only [h0_gt], Metric.mem_closedBall.mpr hsp_cb⟩
@@ -2732,7 +2734,7 @@ lemma exists_compact_localized_tube_and_conn_domain4
       dsimp [t_bot, s_bot]; linarith only [hw_lim_t_ge, hτ_pos]
     have hw_lim_sp_cb : spatialProj4 w_lim ∈ Metric.closedBall x_c (3 * r_sub / 4) :=
       Metric.isClosed_closedBall.mem_of_tendsto
-        ((AsymptoticallyKasnerInextendibility.continuous_spatialProj4.tendsto w_lim).comp hw_sub_tend)
+        ((continuous_spatialProj4.tendsto w_lim).comp hw_sub_tend)
         (Eventually.of_forall fun n => (hw_seq_supp (φ_sub n)).2)
     have hw_lim_sp_b : spatialProj4 w_lim ∈ Metric.ball x_c r_sub :=
       lt_of_le_of_lt (Metric.mem_closedBall.mp hw_lim_sp_cb) (by linarith only [hr_sub_pos])
@@ -2771,7 +2773,7 @@ lemma exists_compact_localized_tube_and_conn_domain4
       le_of_tendsto_of_tendsto
         (((EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ).continuous.tendsto w_lim).comp hw_sub_tend)
         (((B.hf_lip.continuous.comp
-          AsymptoticallyKasnerInextendibility.continuous_spatialProj4).tendsto w_lim).comp hw_sub_tend)
+          continuous_spatialProj4).tendsto w_lim).comp hw_sub_tend)
         (Eventually.of_forall fun n => (hw_seq_Ui (φ_sub n)).1.1.1.2.2.le)
     have hw_lim_lt_f : w_lim 0 < B.f (spatialProj4 w_lim) := by
       refine lt_of_le_of_ne hw_lim_le_f fun heq_f => ?_
@@ -2835,9 +2837,9 @@ lemma exists_compact_localized_tube_and_conn_domain4
         rwa [min_eq_left hτ_hi] at hmin_t
       have hseg_n_tend : Tendsto (fun n => joinTimeSpatial4 (τ_n n) (spatialProj4 (w_seq (φ_sub n))))
           atTop (nhds (joinTimeSpatial4 τ (spatialProj4 w_lim))) :=
-        (AsymptoticallyKasnerInextendibility.joinTimeSpatialCLE4.continuous.tendsto _).comp
+        (joinTimeSpatialCLE4.continuous.tendsto _).comp
           (hτ_n_tend.prodMk_nhds
-            ((AsymptoticallyKasnerInextendibility.continuous_spatialProj4.tendsto w_lim).comp
+            ((continuous_spatialProj4.tendsto w_lim).comp
               hw_sub_tend))
       have hlim_box : joinTimeSpatial4 τ (spatialProj4 w_lim) ∈ underGraphBox4 B := by
         rw [mem_underGraphBox4_iff]

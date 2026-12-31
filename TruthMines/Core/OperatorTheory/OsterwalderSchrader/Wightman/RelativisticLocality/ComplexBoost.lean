@@ -100,9 +100,11 @@ theorem boost_realVec (u : SpatialGap) (hu : inner ℝ u u=1) (a : ℝ) (x : Euc
       Real.cosh_eq,Real.sinh_eq,Real.exp_neg]
     push_cast
     rfl
-  · simp only [boostC,Fin.cons_succ,hl,spacetimePoint,WithLp.ofLp_toLp,
+  · simp only [boostC,Fin.cons_succ,hl,spacetimePoint,
+      TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_succ,
       ←Complex.ofReal_cosh,←Complex.ofReal_sinh,Real.cosh_eq,Real.sinh_eq,Real.exp_neg,
-      PiLp.add_apply,PiLp.smul_apply,smul_eq_mul,spatialPart]
+      PiLp.add_apply,PiLp.smul_apply,smul_eq_mul,spatialPart,
+      TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_apply]
     push_cast
     rfl
 
@@ -174,7 +176,10 @@ theorem boost_imag_wick (u : SpatialGap) (x : Euclidean4) (θ : ℝ) :
         (Complex.cosh ((θ:ℂ)*I)-1)*longC u (wickFour x))*(u j:ℂ)=_
     rw [hl,Complex.cosh_mul_I,Complex.sinh_mul_I]
     simp only [wickFour,Fin.cons_succ,Fin.cons_zero,←Complex.ofReal_cos,←Complex.ofReal_sin,
-      spacetimePoint,WithLp.ofLp_toLp,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul,spatialPart]
+      spacetimePoint,
+      TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.joinTimeSpatial4_succ,WithLp.ofLp_toLp,
+      PiLp.add_apply,PiLp.smul_apply,smul_eq_mul,spatialPart,
+      TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4.spatialProj4_apply]
     push_cast
     ring_nf
     rw [Complex.I_sq]

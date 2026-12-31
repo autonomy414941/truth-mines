@@ -27,6 +27,11 @@ open scoped Manifold ContDiff Matrix BigOperators Classical
 
 namespace TruthMines.Results.AsymptoticallyKasnerInextendibility
 
+open TruthMines.Core.Geometry.Lorentzian.TimeSpatialCoordinates4 (
+  spatialProj4 joinTimeSpatial4 joinTimeSpatial4_zero spatialProj4_joinTimeSpatial4
+  joinTimeSpatial4_spatialProj4 norm_sq_vec4_split continuous_spatialProj4
+  continuous_joinTimeSpatial4 joinTimeSpatialCLE4)
+
 open TruthMines.Core.Geometry.Lorentzian
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
@@ -1215,7 +1220,7 @@ lemma continuousOn_timeOrientation_chartPairing4
         h_ext.smooth_emb.continuous.continuousAt
     have hM_ca : ContinuousAt (fun q' : M => cMetricInChart4 g_ext c (c (ι q')) a 0) q :=
       ContinuousAt.comp (f := fun q' : M => c (ι q'))
-        ((cMetricInChart4_continuousOn g_ext c hc a 0).continuousAt
+        ((C0ExtensionChart.chartComponents_continuousOn g_ext c hc basisVec4 a 0).continuousAt
           (c.open_target.mem_nhds (c.map_source hq))) hc_ca
     exact hM_ca.mul (((PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) a).continuousAt).comp hvT_ca)
   have hev_eq :
@@ -1265,7 +1270,7 @@ lemma timeOrientation_chartPairing_ne_zero4
     simpa [Fin.sum_univ_four, basisVec4_apply] using hM00
   have he0_ne : AtlasChart.field G.c_al (basisVec4 0) (ι q) ≠ 0 := fun hz => by
     simp [hz] at he0_time
-  linarith [continuousMetric_positive_perpendicular g_ext hT_time he0_ne hzero]
+  linarith [g_ext.positive_perpendicular hT_time he0_ne hzero]
 
 /-- Future-oriented overlap `U_box ⊆ B.openBox` where `ι q ∈ c_al.source`,
 `c_al (ι q) ∈ cylSet4 ε₀ R₁`, and `∂_{y₀}` is `T`-future-directed. -/
@@ -1750,7 +1755,7 @@ lemma seg_cone_bound_in_Ubox4
       rw [g_ext.symmetric]; exact horient_s
     have he0_vel : g_ext.form (γ_ext s) (AtlasChart.field G.c_al (basisVec4 0) (γ_ext s))
         (curveVelocity (I := I₄) γ_ext s) < 0 :=
-      continuousMetric_timelike_same_cone g_ext he0_time hT_time hv_ext_time he0_T hT_v
+      g_ext.timelike_same_cone he0_time hT_time hv_ext_time he0_T hT_v
     have hM_quad : ∑ a : Fin 4, ∑ b : Fin 4,
         cMetricInChart4 g_ext G.c_al (Y_al s) a b * (w_al s) a * (w_al s) b < 0 := by
       rw [← cMetricInChart4_form_field4 g_ext G.c_al (G.hcyl_target hcyl_s)]
@@ -3965,7 +3970,7 @@ lemma exists_diamondStar_upper_escape4
       rw [h_ext.isometry]; exact T.timelike (α_esc u)
     refine ⟨hU_u, hnot_W_u, by rw [← h_ext.isometry, hpush_vel]; exact hvel_time, ?_⟩
     rw [← h_ext.isometry, hpush_vel]
-    exact continuousMetric_timelike_same_cone g_ext hT_time he0_time hvel_time
+    exact g_ext.timelike_same_cone hT_time he0_time hvel_time
       hU_u.2.2.2 he0_vel
   have h3η_in : α_esc 0 ∈ G.B.innerBox := by
     rw [hα_esc_0]
