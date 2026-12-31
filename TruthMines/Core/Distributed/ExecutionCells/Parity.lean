@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Mod-two chains in the simplex of possible decisions
@@ -12,7 +13,7 @@ face. The boundary test at the empty face counts the vertices.
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement
+namespace TruthMines.Core.Distributed.ExecutionCells
 
 open Finset
 
@@ -22,4 +23,4 @@ abbrev Chain (Y : Type) := Finset Y → ZMod 2
 def boundary {Y : Type} [DecidableEq Y] [Fintype Y] (z : Chain Y) (R : Finset Y) :
     ZMod 2 := ∑ i ∈ univ \ R, z (insert i R)
 
-end TruthMines.Results.SetAgreement
+end TruthMines.Core.Distributed.ExecutionCells

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Space.Chains
+public import TruthMines.Core.Distributed.ExecutionCells.Chains
 
 /-!
 # Chain identities relative to a set of generators
@@ -8,7 +8,7 @@ public import TruthMines.Results.SetAgreement.Space.Chains
 
 @[expose] public section
 
-namespace TruthMines.Results.SetAgreement.Space
+namespace TruthMines.Core.Distributed.ExecutionCells.Space
 
 variable {X Y : Type} {P Q : X → Prop} {B : Y → Prop}
   {u v w z : Ch X}
@@ -31,4 +31,4 @@ theorem On.diff {D : X → Ch X} (h : On P (z + u)) (hd : On P (bind z D))
     (stable : ∀ x, P x → On P (D x)) : On P (bind u D) :=
   hd.elim (h.subst stable)
 
-end TruthMines.Results.SetAgreement.Space
+end TruthMines.Core.Distributed.ExecutionCells.Space

@@ -15,7 +15,7 @@ will detect exactly the simplices added by allowing a new pair.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch On pt bind cancel pt_bind zero_bind sum_bind bind_bind)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch On pt bind cancel pt_bind zero_bind sum_bind bind_bind)
 
 variable {E : Type} [DecidableEq E] {n : ℕ} {s : Finset E}
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SetAgreement.Space.Chains
+public import TruthMines.Core.Distributed.ExecutionCells.Chains
 public import Mathlib.Data.Finset.Powerset
 
 /-!
@@ -18,7 +18,7 @@ also split off its entire set of events or lose any event.
 namespace TruthMines.Results.Interference
 
 open Finset Function
-open SetAgreement.Space (Ch cancel)
+open TruthMines.Core.Distributed.ExecutionCells.Space (Ch cancel)
 
 namespace Batch
 
