@@ -167,7 +167,7 @@ theorem psiPositivePoly_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   · have hp := psi_axis_certificate_pos hs hu
     rw [← psi_axis_certificate_identity hs] at hp
     have hh := pos_of_mul_pos_right hp (by positivity : 0 ≤ (1+s)^4)
-    simpa only [eν,he,eη] using hh
+    rwa [eν,eη,he] at hh
   · let t := (1-ξ)/(1+ξ)
     have ht : 0 ≤ t := div_nonneg (sub_nonneg.mpr hξ2) (by linarith)
     have eξ : (1-t)/(1+t)=ξ := by
@@ -221,7 +221,7 @@ theorem detPositivePoly_pos {ν ξ η : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
   · have hp := det_axis_certificate_pos hs hu
     rw [← det_axis_certificate_identity hs] at hp
     have hh := pos_of_mul_pos_right hp (by positivity : 0 ≤ (1+s)^6)
-    simpa only [eν,he,eη] using hh
+    rwa [eν,eη,he] at hh
   · let t := (1-ξ)/(1+ξ)
     have ht : 0 ≤ t := div_nonneg (sub_nonneg.mpr hξ2) (by linarith)
     have eξ : (1-t)/(1+t)=ξ := by

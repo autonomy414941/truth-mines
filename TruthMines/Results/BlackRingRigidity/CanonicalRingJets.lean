@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.BlackRingRigidity.RingSymbolicCalculus
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -40,7 +41,7 @@ def exprA (ν : ℝ) : RationalExpr := -exprF ν (coord 2)/exprF ν (coord 1)
 def exprB (ν : ℝ) : RationalExpr := const (cross ν)*(1+coord 2)/exprF ν (coord 1)
 def exprC (ν : ℝ) : RationalExpr :=
   let z := const (cross ν)*(1+coord 2)
-  -z*z/(exprF ν (coord 1)*exprF ν (coord 2)) -
+  (-z)*z/(exprF ν (coord 1)*exprF ν (coord 2)) -
     const (scaleSq ν*angleScaleSq ν)*exprF ν (coord 1)*exprG ν (coord 2)/
       (difference*difference*exprF ν (coord 2))
 def exprX (ν : ℝ) : RationalExpr :=
@@ -110,7 +111,7 @@ theorem invTable_value {ν : ℝ} (hν : 0 < ν) (hν1 : ν < 1)
     rw [hM]
     ext l k
     fin_cases l <;> fin_cases k <;>
-      simp [N,sparseMetric,Matrix.mul_apply,Fin.sum_univ_five,Matrix.one_apply,hX,hY,hP] <;>
+      simp [N,sparseMetric,Matrix.mul_apply,Fin.sum_univ_five,hX,hY,hP] <;>
       field_simp [hdn] <;> change a*c-b^2=d at hdel <;> nlinarith only [hdel]
   have hdet : (metric ν x).det ≠ 0 := by
     rw [hM,sparseMetric_det,show a*c-b^2=d from hdel]

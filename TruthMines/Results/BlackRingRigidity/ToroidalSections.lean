@@ -158,7 +158,7 @@ theorem section_image {ν c : ℝ} (hν : 0 < ν) (hc : 0 < c) (hc1 : ν*c < 1) 
     refine ⟨(p,q),⟨hp,hq⟩,?_⟩
     ext i
     fin_cases i <;> simp [embed,p,q,h0,C,α]
-    all_goals field_simp [hw.ne'] <;> ring
+    all_goals field_simp [hw.ne']
 
 /-- Connectedness is proved from the actual toroidal section, not inherited
 from the spherical Myers--Perry radius. -/
