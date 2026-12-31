@@ -37,27 +37,66 @@ has zero AND complexity for either constant.
 
 ## Intended proof and verification
 
-The universal rank theorem uses the defect in the span of the linear
-input forms of the AND gates of a putative optimal circuit for $y g$.
-A triangular coordinate normalization, irredundancy at $y=1$ and the
-first redundant gate at $y=0$ show that defect at most three is impossible.
-The gate-count-four theorem combines the all-dimension orthogonal
-dimension reduction to at most seven old variables with complete finite
-prefix and quotient-oracle coverage. The recorded exact enumeration
-alone is not a Lean proof: its normalization coverage, actual membership
-witnesses and verifier correctness must be proved and all required
-checks executed before submission.
+The universal rank theorem uses the defect $2s-\dim U$, where $U$
+is the span of the projections of the linear input forms of the AND
+gates onto the **old** inputs (not including the fresh variable $y$)
+of a putative optimal $s$-gate circuit for $y g$.
+An old-input direction annihilating all these forms is a period of
+every gate on each slice; the affine output derivative vanishes
+because the $y=0$ slice is identically zero. This gives
+$\rho(g)\le\dim U$. A triangular coordinate normalization,
+irredundancy at $y=1$ and the first redundant gate at $y=0$ reduce
+defect at most three to a smaller circuit for $g$; the proof needs
+full minimality, not just independence of the gate classes on $y=1$.
+
+The gate-count-four regime follows from the general rank theorem
+without a seven-variable exhaustive enumeration. A function with
+essential rank $r$ factors through a linear quotient of dimension
+$r$ by its periods, and linear substitution is free. Thus a function
+of essential rank at most four has complexity at most three by the
+four-variable bound, and a function of essential rank at most two
+has complexity at most one. Nonconstancy ensures positive essential
+rank. For $s=4$ this forces $\rho(g)\ge5$, and for $s=3$ it forces
+$\rho(g)\ge3$; the remaining $s$ already satisfy the rank inequality.
+The proof will use a self-contained small four-variable bound, not
+a large table of individual circuit witnesses.
 
 The explicit five-gate circuit for $yg$ is
 $(ab, c(1+a+y), (d+z_1)(e+z_2),z_1z_2,(y+z_4)(f+z_3))$.
 It specializes to zero at $y=0$ and to $g$ at $y=1$.
-The lower bound uses the reviewed three-AND quartic normal-form,
-first-gate lifting and complementary quadratic-span argument (or its
-complete proof-checked finite certificate). The ANF degree bound for
+The intended lower bound uses the three-AND quartic normal-form,
+first-gate lifting and complementary quadratic-span argument, with
+kernel-checked algebra rather than a large prefix-enumeration table. The ANF degree bound for
 unrestricted circuits gives the remaining lower bounds for $m\ge1$;
 appending $m-1$ fresh literal gates gives matching upper bounds.
 
-## Prior art and intended mathematical delta
+## Published question and intended mathematical delta
+
+The fresh-variable product question is posed explicitly by
+Çalık–Sönmez Turan–Peralta, *The Multiplicative Complexity of
+6-variable Boolean Functions*, Cryptography and Communications
+11 (2019), 93–107, [§5 Conclusion, final paragraph before the
+outlook](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=924738#page=16).
+They note that, even for a six-variable function of complexity six,
+it remains unproved whether multiplication by a seventh independent
+variable increases the complexity to seven. This is a concrete
+instance of the conjunction comparison considered here.
+
+The proposed theorem fixes sharp all-dimension conditions for this
+comparison and gives an explicit counterexample to the unrestricted
+additivity principle immediately below that rank threshold and above
+the four-gate threshold. **It does not decide the specific
+six-input, six-gate case posed in the paper**; it delineates a
+provable region and the failure outside it. This distinction is
+important for the application to non-enumerative lower-bound
+propagation beyond the six-variable census.
+
+Obuchi's [point-indicator XOR padding theorem, Theorem A and the
+scope discussion](https://raw.githubusercontent.com/ObuchiYuki/small-open-problems/main/problems/mc-padding-point-indicator/README.md)
+(2026, research notes) instead studies $f(x)+1_{x_*}(x)y_1\cdots y_m$.
+The author expressly separates that construction from the product
+question in the Çalık–Sönmez Turan–Peralta paper. XOR padding does
+not prove conjunction additivity.
 
 The established multiplicative complexity literature includes the
 degree bound of Schnorr (1988/1989) and the quadratic rank theorem of
