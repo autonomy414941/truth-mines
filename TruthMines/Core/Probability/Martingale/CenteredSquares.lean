@@ -109,13 +109,13 @@ private theorem fourth_eq_centered_sq {f : Ω → ℝ} {d : ℝ} (hf : MemLp f 4
   simp
   ring
 
-/-- Exact fourth-moment identity for a deterministic quadratic variation.
-In particular, mean-square convergence and continuity of the clock imply
-that the total fourth-order error of the mesh vanishes; no separate
-fourth-increment rate is needed. -/
-theorem fourth_sum_eq_variation_error_add_clock (hM : Martingale M F μ)
+/-- Exact fourth-moment identity for deterministic conditional second
+moments, stated independently of how those moments are obtained. -/
+theorem fourth_sum_eq_variation_error_add_clock_of_condExp (hM : Martingale M F μ)
     (h4 : ∀ t, MemLp (M t) 4 μ)
-    {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
+    {a b s t : ℝ}
+    (hVariance : ∀ x y, x ∈ Icc a b → y ∈ Icc a b → x ≤ y →
+      μ[(fun ω ↦ (increment M x y ω)^2) | F x] =ᵐ[μ] (fun _ ↦ v y-v x))
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (n : ℕ) :
     (∑ i ∈ Finset.range (n+1), ∫ ω,
       (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) =
@@ -126,7 +126,6 @@ theorem fourth_sum_eq_variation_error_add_clock (hM : Martingale M F μ)
   let d (k : ℕ) := v (g (k+1))-v (g k)
   let R (k : ℕ) (ω : Ω) := D k ω^2 - d k
   have hD4 (k : ℕ) : MemLp (D k) 4 μ := (h4 _).sub (h4 _)
-  have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
   have hR2 (k : ℕ) : MemLp (R k) 2 μ :=
     (memLp_sq_of_four (hD4 k)).sub (memLp_const _)
   have hRa (k : ℕ) : StronglyMeasurable[F (g (k+1))] (R k) := by
@@ -135,9 +134,8 @@ theorem fourth_sum_eq_variation_error_add_clock (hM : Martingale M F μ)
       (hM.stronglyMeasurable (g (k+1))).sub ((hM.stronglyMeasurable (g k)).mono (F.mono hsti))
     exact (hDsm.pow 2).sub stronglyMeasurable_const
   have hRc (k : ℕ) (hk : k < n+1) : μ[R k | F (g k)] =ᵐ[μ] (0 : Ω → ℝ) := by
-    have hVar := increment_sq_condExp_eq_clock hM h2 (uniformGrid_monotone hst n (Nat.le_succ k))
-      (hQV (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk.le)
-        (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ k))).2
+    have hVar := hVariance (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk.le)
+      (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ k))
     have hI := (memLp_sq_of_four (hD4 k)).integrable (by norm_num)
     have he := condExp_sub hI (integrable_const (d k)) (F (g k))
     change μ[R k | F (g k)] =ᵐ[μ] _ at he
@@ -160,10 +158,26 @@ theorem fourth_sum_eq_variation_error_add_clock (hM : Martingale M F μ)
   have hFourth (k : ℕ) (hk : k ∈ Finset.range (n+1)) :
       (∫ ω, (D k ω)^4 ∂μ) = (∫ ω, (R k ω)^2 ∂μ)+(d k)^2 := by
     have hk' := Finset.mem_range.mp hk
-    exact fourth_eq_centered_sq (hD4 k)
-      (mean_increment_sq_of_deterministicQV hM h4 hQV (uniformGrid_mem_Icc hs ht hst hk'.le)
-        (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ k)))
+    have hVar := hVariance (g k) (g (k+1)) (uniformGrid_mem_Icc hs ht hst hk'.le)
+      (uniformGrid_mem_Icc hs ht hst (by omega)) (uniformGrid_monotone hst n (Nat.le_succ k))
+    apply fourth_eq_centered_sq (hD4 k)
+    rw [← integral_condExp (F.le (g k)), integral_congr_ae hVar]
+    simp [d]
   change (∑ k ∈ Finset.range (n+1), ∫ ω, (D k ω)^4 ∂μ) = _ + ∑ k ∈ Finset.range (n+1), (d k)^2
   rw [Finset.sum_congr rfl hFourth, Finset.sum_add_distrib, ← hRsum]
+
+/-- Deterministic partition convergence supplies the conditional second
+moments in the centered-square identity. -/
+theorem fourth_sum_eq_variation_error_add_clock (hM : Martingale M F μ)
+    (h4 : ∀ t, MemLp (M t) 4 μ)
+    {a b s t : ℝ} (hQV : HasDeterministicQuadraticVariation M μ v a b)
+    (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (n : ℕ) :
+    (∑ i ∈ Finset.range (n+1), ∫ ω,
+      (increment M (uniformGrid s t n i) (uniformGrid s t n (i+1)) ω)^4 ∂μ) =
+      (∫ ω, (uniformQuadraticVariation M s t n ω - (v t-v s))^2 ∂μ) +
+      ∑ i ∈ Finset.range (n+1), (v (uniformGrid s t n (i+1))-v (uniformGrid s t n i))^2 := by
+  have h2 (r : ℝ) := (h4 r).mono_exponent (by norm_num : (2:ℝ≥0∞) ≤ 4)
+  apply fourth_sum_eq_variation_error_add_clock_of_condExp hM h4 (a := a) (b := b) ?_ hs ht hst n
+  exact fun x y hx hy hxy ↦ increment_sq_condExp_eq_clock hM h2 hxy (hQV x y hx hy hxy).2
 
 end TruthMines.Core.Probability.Martingale
