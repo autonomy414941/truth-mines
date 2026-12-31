@@ -238,6 +238,47 @@ def Claim.kernel : Prop :=
             n • ((v z.1 * v z.2) • χ (-1) + v z.2 • χ z.1 - v z.1 • χ z.2)) = 0) →
       ∃ k : ℕ, k.Coprime 15 ∧ k • b ∈ milnorRelations K
 
+/-! ### The descended integral lattice and the dyadic tame kernel -/
+
+abbrev baseField (t : ℂ) := IntermediateField.adjoin ℚ ({t} : Set ℂ)
+
+def BaseCycle (t : ℂ) (b : P) : Prop :=
+  let U := {x : ℂ | x ∈ baseField t ∧ x ≠ 0}
+  (∀ x ∈ b.support, x ∈ U ∧ x ≠ 1) ∧
+    boundary b ∈ AddSubgroup.closure (bilateral U ∪
+      {e | ∃ x ∈ U, ∃ y ∈ U, e = pair x y + pair y x})
+
+def realValue (b : P) : ℝ := b.sum fun x a => (a : ℝ) * blochWigner x
+
+/-- Saturation in the original quintic, including the prime two.
+The right hand test takes place in the actual dilogarithm lattice. -/
+def Claim.basePrimitivity : Prop :=
+  ∀ t : ℂ, root t →
+    (∃ b, BaseCycle t b ∧ realValue b = volume t) ∧
+    (∀ p : ℕ, p = 2 ∨ p = 3 ∨ p = 5 →
+      ∀ b, BaseCycle t b → (p : ℝ) * realValue b ≠ volume t)
+
+def TameZero {K : Type} [Field K] [NumberField K] (b : Pairs K) : Prop :=
+  ∀ (q : 𝓞 K), Irreducible q → ∀ m : ℕ, 0 < m →
+    ∀ (v : K → ℤ) (χ : K → ZMod m), test m q v χ → v q = 1 →
+      (b.sum fun z n =>
+        n • ((v z.1 * v z.2) • χ (-1) + v z.2 • χ z.1 - v z.1 • χ z.2)) = 0
+
+def signs {K : Type} [Field K] (a : K) (e : Fin 3 → ZMod 2) : Pairs K :=
+  (e 0).val • pair (-1) (-1) + (e 1).val • pair (-1) a +
+    (e 2).val • pair (-1) (1 + a - a^3)
+
+/-- The full 2-primary tame subgroup, with its three specified basis
+vectors. Existence and uniqueness are both in the Matsumoto presentation. -/
+def Claim.dyadicKernel : Prop :=
+  ∀ t : ℂ, root t → ∀ (K : Type) [Field K] [NumberField K],
+    ∀ j : K →ₐ[ℚ] ℂ, j.fieldRange = baseField t →
+    ∀ a : K, j a = t →
+    (∀ e, TameZero (signs a e) ∧ 2 • signs a e ∈ milnorRelations K) ∧
+    (∀ b : Pairs K, supported b → TameZero b →
+      (∃ m : ℕ, (2^m : ℕ) • b ∈ milnorRelations K) →
+      ∃! e : Fin 3 → ZMod 2, b - signs a e ∈ milnorRelations K)
+
 end
 
 end TruthMines.Results.QuinticBlochVolume
