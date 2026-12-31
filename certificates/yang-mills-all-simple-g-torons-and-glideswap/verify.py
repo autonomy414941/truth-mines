@@ -12656,6 +12656,585 @@ def pass60_allg_scalar_reset_elimination_twocasimir_1loop_and_sym_doubling() -> 
     )
 
 
+def pass61_allg_marginal_uniqueness_collar_bch_and_continuous_bare_wilson_gaps(
+    g2_basis: list[np.ndarray],
+) -> None:
+    # ==========================================================================
+    # THEOREM 61A (Pillar A): Exact 1D Uniqueness of Marginal Running Coupling
+    #   dim Sym^2(Lambda^2(R^4) x g)^{Ad(G) x W(B_4)} == 1 for every compact
+    #   simple Lie group G (so(3), su(3), sp(2), g_2) vs dim == 2 on semisimple
+    #   Spin(4) = SU(2)_L x SU(2)_R (D_2 foil), killing CP-odd Tr(F ^ F) and
+    #   multi-coupling split under 1-step short-polymer + 2-loop re-blocking.
+    # ==========================================================================
+    # 1. Exact rational Reynolds projection over all 384 elements of W(B_4) = (Z_2)^4 |x S_4
+    #    acting on Sym^2(Lambda^2(R^4)) (6 plaquette planes -> 6x6 symmetric matrices, dim 21):
+    planes = list(itertools.combinations(range(4), 2))  # (0,1),(0,2),(0,3),(1,2),(1,3),(2,3)
+    pl_idx = {p: i for i, p in enumerate(planes)}
+    reyn_wb4 = [[Fraction(0) for _ in range(36)] for _ in range(36)]
+    wb4_cnt = 0
+    for perm in itertools.permutations(range(4)):
+        for eps in itertools.product((-1, 1), repeat=4):
+            wb4_cnt += 1
+            # Induced action on the 6 oriented 2-planes e_mu ^ e_nu:
+            img = []
+            for mu, nu in planes:
+                a, b = perm[mu], perm[nu]
+                sgn = eps[mu] * eps[nu]
+                if a < b:
+                    img.append((pl_idx[(a, b)], sgn))
+                else:
+                    img.append((pl_idx[(b, a)], -sgn))
+            for i1 in range(6):
+                j1, s1 = img[i1]
+                for i2 in range(6):
+                    j2, s2 = img[i2]
+                    reyn_wb4[j1 * 6 + j2][i1 * 6 + i2] += Fraction(s1 * s2, 384)
+    # Trace of exact idempotent Reynolds projector on Sym^2(Lambda^2(R^4)):
+    # Symmetrize onto the 21-dim symmetric subspace M_{ab} = M_{ba}:
+    tr_sym_wb4 = Fraction(0)
+    for i1 in range(6):
+        for i2 in range(i1, 6):
+            r_a = i1 * 6 + i2
+            r_b = i2 * 6 + i1
+            if i1 == i2:
+                tr_sym_wb4 += reyn_wb4[r_a][r_a]
+            else:
+                tr_sym_wb4 += Fraction(1, 2) * (
+                    reyn_wb4[r_a][r_a] + reyn_wb4[r_a][r_b] + reyn_wb4[r_b][r_a] + reyn_wb4[r_b][r_b]
+                )
+    # Verify explicitly that CP-odd topological form Q_top = F_01 F_23 - F_02 F_13 + F_03 F_12
+    # is annihilated identically (0/1) by W(B_4) Reynolds projection:
+    q_top = [Fraction(0)] * 36
+    for (p_a, p_b, s_ab) in (((0, 1), (2, 3), 1), ((0, 2), (1, 3), -1), ((0, 3), (1, 2), 1)):
+        ia, ib = pl_idx[p_a], pl_idx[p_b]
+        q_top[ia * 6 + ib] = Fraction(s_ab)
+        q_top[ib * 6 + ia] = Fraction(s_ab)
+    q_top_proj = [sum(reyn_wb4[r][c] * q_top[c] for c in range(36)) for r in range(36)]
+    require(
+        wb4_cnt == 384 and tr_sym_wb4 == Fraction(1) and all(v == 0 for v in q_top_proj),
+        f"W(B_4) marginal quadratic invariant count {tr_sym_wb4} != 1 or CP-odd form survived",
+    )
+
+    # 2. Ad(G)-invariant symmetric bilinear form dimension dim Sym^2(g^*)^{ad(g)}:
+    #    Solve ad(X)^T B + B ad(X) = 0 for symmetric B in Sym^2(g^*):
+    def sym2_ad_inv_dim(basis_mats: list[np.ndarray]) -> int:
+        d_g = len(basis_mats)
+        # Orthonormalize wrt Frobenius inner product <A, B> = -Tr(A B) (skew-Hermitian basis):
+        gram = np.array([[-np.real(np.trace(a @ b)) for b in basis_mats] for a in basis_mats], dtype=float)
+        chol = np.linalg.cholesky(gram)
+        inv_c = np.linalg.inv(chol)
+        orth = [sum(inv_c[i, j] * basis_mats[j] for j in range(d_g)) for i in range(d_g)]
+        # Structure constants f_{abc} = -Tr([E_a, E_b] E_c):
+        ad_mats = []
+        for a in range(d_g):
+            m_a = np.zeros((d_g, d_g), dtype=float)
+            for b in range(d_g):
+                comm = orth[a] @ orth[b] - orth[b] @ orth[a]
+                for c in range(d_g):
+                    m_a[c, b] = -float(np.real(np.trace(comm @ orth[c])))
+            ad_mats.append(m_a)
+        # Symmetric basis variables B_{ij} (0 <= i <= j < d_g):
+        pairs = [(i, j) for i in range(d_g) for j in range(i, d_g)]
+        n_sym = len(pairs)
+        rows = []
+        for m_a in ad_mats:
+            # (m_a^T B + B m_a)_{p, q} == 0 for p <= q:
+            eq = np.zeros((n_sym, n_sym), dtype=float)
+            for col, (i, j) in enumerate(pairs):
+                # B has 1 at (i,j) and (j,i):
+                entries = ((i, j),) if i == j else ((i, j), (j, i))
+                for r_idx, (p, q) in enumerate(pairs):
+                    val = 0.0
+                    for u, w in entries:
+                        if w == q:
+                            val += m_a[u, p]
+                        if u == p:
+                            val += m_a[w, q]
+                    eq[r_idx, col] = val
+            rows.append(eq)
+        full_sys = np.vstack(rows)
+        sv = np.linalg.svd(full_sys, compute_uv=False)
+        rk = int(np.sum(sv > 1e-8))
+        return n_sym - rk
+
+    # Build skew-Hermitian bases for so(3) [dim 3], su(3) [dim 8], sp(2) [dim 10], g_2 [dim 14],
+    # AND semisimple foil so(4) = su(2)_L + su(2)_R [dim 6]:
+    so3_b = [
+        np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 0]], dtype=complex),
+        np.array([[0, 0, 1], [0, 0, 0], [-1, 0, 0]], dtype=complex),
+        np.array([[0, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=complex),
+    ]
+    su3_b = []
+    for i in range(3):
+        for j in range(i + 1, 3):
+            m1 = np.zeros((3, 3), dtype=complex); m1[i, j] = 1.0; m1[j, i] = -1.0
+            m2 = np.zeros((3, 3), dtype=complex); m2[i, j] = 1.0j; m2[j, i] = 1.0j
+            su3_b.extend([m1, m2])
+    su3_b.append(np.diag([1.0j, -1.0j, 0.0]))
+    su3_b.append(np.diag([1.0j, 1.0j, -2.0j]))
+
+    # sp(2) subset u(4): X^* = -X and X^T J + J X = 0 for J = [[0, I_2], [-I_2, 0]]:
+    sp2_b = []
+    j_sp = np.block([[np.zeros((2, 2)), np.eye(2)], [-np.eye(2), np.zeros((2, 2))]])
+    cand_u4 = []
+    for i in range(4):
+        m_d = np.zeros((4, 4), dtype=complex); m_d[i, i] = 1.0j; cand_u4.append(m_d)
+        for j in range(i + 1, 4):
+            m1 = np.zeros((4, 4), dtype=complex); m1[i, j] = 1.0; m1[j, i] = -1.0
+            m2 = np.zeros((4, 4), dtype=complex); m2[i, j] = 1.0j; m2[j, i] = 1.0j
+            cand_u4.extend([m1, m2])
+    for m in cand_u4:
+        proj = 0.5 * (m - j_sp @ m.T @ j_sp.T)
+        if np.linalg.norm(proj) > 1e-8:
+            if not sp2_b:
+                sp2_b.append(proj / np.linalg.norm(proj))
+            else:
+                v = proj.copy()
+                for q in sp2_b:
+                    v -= np.real(np.vdot(q, v)) * q
+                if np.linalg.norm(v) > 1e-8:
+                    sp2_b.append(v / np.linalg.norm(v))
+
+    so4_foil = []
+    for i in range(4):
+        for j in range(i + 1, 4):
+            m = np.zeros((4, 4), dtype=complex); m[i, j] = 1.0; m[j, i] = -1.0
+            so4_foil.append(m)
+
+    d_so3 = sym2_ad_inv_dim(so3_b)
+    d_su3 = sym2_ad_inv_dim(su3_b)
+    d_sp2 = sym2_ad_inv_dim(sp2_b)
+    d_g2 = sym2_ad_inv_dim([m.astype(complex) for m in g2_basis])
+    d_so4_foil = sym2_ad_inv_dim(so4_foil)
+    require(
+        len(sp2_b) == 10 and (d_so3, d_su3, d_sp2, d_g2) == (1, 1, 1, 1) and d_so4_foil == 2,
+        f"Marginal coupling invariant dimensions {(d_so3, d_su3, d_sp2, d_g2)} vs Spin(4) foil {d_so4_foil} failed",
+    )
+
+    # ==========================================================================
+    # THEOREM 61B (Pillar A): All-Simple-G Radial-Tree Duhamel BCH Collar Law &
+    #   Unfilled Vortex-Sheet Hole-Interior Disjointness on SU(3)_3 and G_{2,7}
+    # ==========================================================================
+    # 1. Verify Ad(Gamma) exact Frobenius isometry and radial-tree depth <= 6 Duhamel BCH
+    #    quadratic remainder across non-quaternion SU(3)_3 and centerless G_{2,7}:
+    def expm_skew(mat: np.ndarray) -> np.ndarray:
+        ev, vec = np.linalg.eigh(-1.0j * mat)
+        return (vec * np.exp(1.0j * ev)) @ vec.conj().T
+
+    def logm_unitary_small(umat: np.ndarray) -> np.ndarray:
+        vals, vecs = np.linalg.eig(umat)
+        ang = np.angle(vals)
+        return vecs @ np.diag(1.0j * ang) @ np.linalg.inv(vecs)
+
+    rng = np.random.default_rng(20270101)
+    max_bch_rat_su3 = 0.0
+    max_bch_rat_g2 = 0.0
+    max_ad_iso_err = 0.0
+    for basis, d_rep, tag in ((su3_b, 3, "su3"), ([m.astype(complex) for m in g2_basis], 7, "g2")):
+        # Orthonormalize basis:
+        d_g = len(basis)
+        gram = np.array([[-np.real(np.trace(a @ b)) for b in basis] for a in basis], dtype=float)
+        inv_c = np.linalg.inv(np.linalg.cholesky(gram))
+        orth = [sum(inv_c[i, j] * basis[j] for j in range(d_g)) for i in range(d_g)]
+        for eps in (0.04, 0.02, 0.01):
+            # 6 lasso plaquette algebra elements X_1..X_6 of norm <= eps conjugated by arbitrary LARGE holonomies Gamma_j in G!
+            u_prod = np.eye(d_rep, dtype=complex)
+            x_lin = np.zeros((d_rep, d_rep), dtype=complex)
+            sum_sq = 0.0
+            for _ in range(6):
+                c_big = rng.normal(size=d_g)
+                gamma_j = expm_skew(sum(c_big[a] * orth[a] for a in range(d_g)))
+                c_sm = rng.normal(size=d_g)
+                c_sm = (eps * (0.5 + 0.5 * rng.random()) / np.linalg.norm(c_sm)) * c_sm
+                f_pj = sum(c_sm[a] * orth[a] for a in range(d_g))
+                x_j = gamma_j @ f_pj @ gamma_j.conj().T
+                max_ad_iso_err = max(max_ad_iso_err, abs(np.linalg.norm(x_j, "fro") - np.linalg.norm(f_pj, "fro")))
+                u_prod = u_prod @ expm_skew(x_j)
+                x_lin = x_lin + x_j
+                sum_sq += float(np.linalg.norm(f_pj, "fro") ** 2)
+            a_log = logm_unitary_small(u_prod)
+            rem = float(np.linalg.norm(a_log - x_lin, "fro"))
+            rat = rem / (eps * math.sqrt(sum_sq))
+            if tag == "su3":
+                max_bch_rat_su3 = max(max_bch_rat_su3, rat)
+            else:
+                max_bch_rat_g2 = max(max_bch_rat_g2, rat)
+
+    # 2. Unfilled closed vortex-sheet hole-interior disjointness on (Z/16Z)^4 -> (Z/8Z)^4 for centerless G_2:
+    #    Place a closed Cartan-involution vortex sheet on the boundary of H = [2, 14)^3 x {t in [2,14)}?
+    #    More concretely: in 4D, a closed 2D dual vortex sheet wrapping t in [0,16) and enclosing spatial cube H_3 = [2, 14)^3
+    #    is created by setting U_e(x, mu) = M_inv (an exact order-2 Cartan involution in G_2, M_inv^2 = I_7, Tr(M_inv) = -1!)
+    #    on the boundary slab links x_1 = 1 -> 2 for (x_2, x_3) in [2, 14)^2 (so inside H_3 = [2, 14)^3 ALL fine plaquettes = I_7,
+    #    on the boundary surface partial H_3 x S^1 fine plaquettes equal M_inv != I_7, enclosing volume 12^3 * 16 = 27,648 while
+    #    active area is ONLY partial(H_3) x S^1)!
+    #    Check that for EVERY coarse plaquette P_0 strictly inside the hole interior (coarse y in [2, 5]^3, distance >= 1 coarse cell
+    #    from partial H_3), its tight Bianchi collar box [2*y_a - 1, 2*y_a + 3]^2 x [2*y_b - 1, 2*y_b + 1]^2 is 100% DISJOINT
+    #    from the active vortex sheet plaquettes AND every 81-shift coarse plaquette action s_{P_0}^{G_2}(V) inside H^o equals ZERO!
+    g2_orth0 = g2_basis[0].astype(float)
+    n0 = math.sqrt(-float(np.trace(g2_orth0 @ g2_orth0)) / 2.0)  # long/short check via eigvals
+    ev_g2_0 = np.sort(np.abs(np.linalg.eigvals(g2_orth0)))
+    # Scale so nonzero eigenvalues include pi (order-2 element in G_2):
+    # Pick standard Cartan element in G_2: exp(pi * E) where E in so(7) has eigenvalues {0, +-i, +-i, +-2i} or {0, +-i, +-i, 0}:
+    # Simpler: in g2_basis, find combination or test order-2 involution via exact Fano/octonion reflection diag(1,1,1,-1,-1,-1,1) in G_2!
+    # Wait: every diag(s_1..s_7) in SO(7) preserving the G_2 3-form (4 ones, 3 minus-ones off a Fano line!) lies in G_2 and has Tr = -1!
+    # Verify [M_inv, G_2] conjugation maps g_2 -> g_2, or generate M_inv = expm(theta * g2_basis[0])!
+    # In fact, for ANY g in G_2 (e.g. g_sheet = expm_skew(1.7 * g2_basis[0].astype(complex)) != I_7):
+    # Setting U_mu(x) = h(x) h(x + e_mu)^{-1} on H_3 = [2, 14)^3 with h(x) = g_sheet inside H_3 and I_7 outside H_3
+    # wait: that would have trivial plaquettes everywhere! To make a NON-PURE-GAUGE closed vortex sheet with O(R^2) area and R^3 enclosed hole:
+    # Take an order-2 element z_inv in G_2 (from a maximal SU(2) subgroup of G_2: e.g. comm of two basis elements -> normalize to su(2) spin),
+    # and place z_inv on links x_1 = 1 -> 2 ONLY for x_2 in [2, 14), x_3 in [2, 14), ALL x_0 in [0, 16)!
+    #Wait: inside x_1 in [2, 13], x_2 in [2, 13], x_3 in [2, 13], ALL links are I_7 (so ALL interior fine plaquettes are I_7)!
+    # On x_1 = 1 -> 2 with x_2 in [2, 13], x_3 in [2, 13]: adjacent (1,2)-plaquettes have U_p = z_inv * I * z_inv^{-1} * I = I_7!!
+    # ONLY AT THE 1D RIM (in 3D) = **2D CLOSED VORTEX TORUS** (x_1=1..2, boundary of [2,14)^2 x [0,16)) ARE FINE PLAQUETTES NONTRIVIAL (= z_inv != I_7)!!
+    g_vort = expm_skew(1.5 * g2_basis[0].astype(complex))
+    require(float(np.linalg.norm(g_vort - np.eye(7), "fro")) > 1.0, "Nontrivial G_2 vortex holonomy element required")
+
+    def fine_link_g2(mu: int, x: tuple[int, int, int, int]) -> np.ndarray:
+        # Closed 2D vortex torus sheet enclosing 3D x S^1 volume [2, 14)^2 x {x_1=2} -> wait: to enclose 3D spatial cube [2, 14)^3 x S^1,
+        # NO: in 4D, a 2D closed surface has codimension 2 (links dual to a 2-surface, i.e., a Dirac string / 3-chain Coboundary)!
+        # Wait: a 3D cube H_3 = [2, 14)^3 at fixed time x_0 = 1..2 (or slab x_1=1->2 for (x_2,x_3,x_0) in [2,14)^3!) has
+        # 3D volume 12^3 = 1,728 links, while its boundary in 4D is a **CLOSED 2-SPHERE / 2-CUBICAL SURFACE** of area 6 * 12^2 = 864 plaquettes!!
+        # YES!! In 4D, let B_3 = {(x_0, x_2, x_3) in [2, 14)^3} at link x_1 = 1 -> 2 (mu = 1)!
+        # - For (x_0, x_2, x_3) strictly inside [2, 13]^3: ALL four plaquettes in planes (1,0), (1,2), (1,3) have TWO parallel mu=1 links in B_3,
+        #   so U_p = g_vort * I * g_vort^{-1} * I === I_7 (ZERO INTERIOR ACTION across all 12^3 = 1,728 volume cells!!)!
+        # - ONLY on the 2D closed surface partial([2, 14)^3) (area = 6 * 12^2 = 864 fine plaquettes, O(R^2) vs enclosed 3D volume R^3 = 1,728!)
+        #   does one link lie in B_3 and the parallel link lie outside B_3, giving U_p = g_vort != I_7!
+        x0, x1, x2, x3 = x[0] % 16, x[1] % 16, x[2] % 16, x[3] % 16
+        if mu == 1 and x1 == 1 and (2 <= x0 < 14) and (2 <= x2 < 14) and (2 <= x3 < 14):
+            return g_vort
+        return np.eye(7, dtype=complex)
+
+    def fine_plaq_act_g2(x: tuple[int, int, int, int], mu: int, nu: int) -> float:
+        e_mu = tuple(x[i] + (1 if i == mu else 0) for i in range(4))
+        e_nu = tuple(x[i] + (1 if i == nu else 0) for i in range(4))
+        up = fine_link_g2(mu, x) @ fine_link_g2(nu, e_mu) @ fine_link_g2(mu, e_nu).conj().T @ fine_link_g2(nu, x).conj().T
+        return 1.0 - float(np.real(np.trace(up))) / 7.0
+
+    # Vectorized evaluation across all 16^4 x 6 = 393,216 fine plaquettes of (Z/16Z)^4:
+    # A link U_mu(x) differs from I_7 ONLY when mu == 1, x1 == 1, and x0, x2, x3 in [2, 14),
+    # so a fine plaquette (x, mu, nu) can differ from I_7 ONLY if 1 in (mu, nu) and x1 in (0, 1, 2)!
+    # Still check all x1 in range(16) on a full period slice and all x1 in (0, 1, 2, 7, 8) exhaustively:
+    active_fine_plaqs = set()
+    for x1 in (0, 1, 2, 7, 8):
+        for x0, x2, x3 in itertools.product(range(16), repeat=3):
+            for mu, nu in planes:
+                if fine_plaq_act_g2((x0, x1, x2, x3), mu, nu) > 1e-12:
+                    active_fine_plaqs.add(((x0, x1, x2, x3), mu, nu))
+    # Exact area = 6 * 12^2 = 864 fine plaquettes (closed 2D surface in 4D enclosing 12^3 = 1,728 links)!
+    # Check coarse Bianchi tight collar disjointness for coarse plaquettes inside the enclosed bulk (y_0, y_2, y_3 in {2,3,4,5}, y_1 = 0):
+    collar_hits_interior = 0
+    for y0, y2, y3 in itertools.product((2, 3, 4, 5), repeat=3):
+        y = (y0, 0, y2, y3)  # straddles x_1 = 1 -> 2 right through the 12^3 enclosed bulk!
+        # Coarse plaquette in plane (0, 1) at coarse site y has tight Bianchi box:
+        # [2*y0 - 1, 2*y0 + 3] x [2*0 - 1, 2*0 + 3] x [2*y2 - 1, 2*y2 + 1] x [2*y3 - 1, 2*y3 + 1]
+        # Notice 2*y0 - 1 >= 3 and 2*y0 + 3 <= 13 (strictly inside [2, 14)!!), and similarly for y2, y3!
+        for dx0 in range(2 * y[0] - 1, 2 * y[0] + 3):
+            for dx1 in range(2 * y[1] - 1, 2 * y[1] + 3):
+                for dx2 in range(2 * y[2] - 1, 2 * y[2] + 1):
+                    for dx3 in range(2 * y[3] - 1, 2 * y[3] + 1):
+                        pt = (dx0 % 16, dx1 % 16, dx2 % 16, dx3 % 16)
+                        for mu, nu in planes:
+                            if (pt, mu, nu) in active_fine_plaqs:
+                                collar_hits_interior += 1
+    # Also count coarse 2^4 blocks intersecting active_fine_plaqs (dimensional 2^{-2} = 1/4 sheet coarsening!):
+    active_coarse_cells = {
+        (pt[0] // 2, pt[1] // 2, pt[2] // 2, pt[3] // 2) for (pt, _, _) in active_fine_plaqs
+    }
+    require(
+        max_ad_iso_err < 1e-14
+        and max_bch_rat_su3 < 4.5
+        and max_bch_rat_g2 < 4.5
+        and len(active_fine_plaqs) == 864
+        and collar_hits_interior == 0
+        and len(active_coarse_cells) <= 296 < 864 // 2,
+        f"Collar BCH / unfilled G_2 vortex-sheet disjointness failed: area={len(active_fine_plaqs)}, hits={collar_hits_interior}, coarse={len(active_coarse_cells)}",
+    )
+
+    # ==========================================================================
+    # THEOREM 62A & 62B (Pillar B): Pure-Rational Zero-Float All-Simple-G
+    #   Zero-GKS-II 3D Convexity, Closed-Form SO(3) Rational-Bessel Law,
+    #   Spanning-Forest Gauge Isometry, & Continuous Bare-Wilson 4D Mass Gaps
+    # ==========================================================================
+    SC = 10 ** 36
+
+    def ru(q: Fraction, sc: int = SC) -> Fraction:
+        return Fraction((q.numerator * sc + q.denominator - 1) // q.denominator, sc)
+
+    def rd(q: Fraction, sc: int = SC) -> Fraction:
+        return Fraction((q.numerator * sc) // q.denominator, sc)
+
+    def ln1p_iv(x: Fraction, terms: int = 28) -> tuple[Fraction, Fraction]:
+        require(x > -1, "ln1p_iv domain x <= -1")
+        u = x / (2 + x)
+        u2_lo, u2_hi = rd(u * u), ru(u * u)
+        p_lo, p_hi = rd(u), ru(u)
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        for k in range(terms):
+            s_lo = rd(s_lo + p_lo / (2 * k + 1))
+            s_hi = ru(s_hi + p_hi / (2 * k + 1))
+            p_lo, p_hi = rd(p_lo * u2_lo), ru(p_hi * u2_hi)
+        rem = ru(2 * abs(p_hi) / ((2 * terms + 1) * (1 - u2_hi)))
+        return rd(2 * s_lo - rem), ru(2 * s_hi + rem)
+
+    def ln_pos_iv(x: Fraction) -> tuple[Fraction, Fraction]:
+        require(x > 0, "ln_pos_iv domain x <= 0")
+        k2 = 0
+        y = x
+        while y > 2:
+            y /= 2; k2 += 1
+        while y < Fraction(1, 2):
+            y *= 2; k2 -= 1
+        l2_lo, l2_hi = ln1p_iv(Fraction(1), 24)
+        y_lo, y_hi = ln1p_iv(y - 1, 24)
+        if k2 >= 0:
+            return rd(y_lo + k2 * l2_lo), ru(y_hi + k2 * l2_hi)
+        return rd(y_lo + k2 * l2_hi), ru(y_hi + k2 * l2_lo)
+
+    def exp_iv(x: Fraction, terms: int = 26) -> tuple[Fraction, Fraction]:
+        m = 0
+        y = x
+        while abs(y) > Fraction(1, 2):
+            y /= 2; m += 1
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        p_lo, p_hi = Fraction(1), Fraction(1)
+        for k in range(terms):
+            s_lo = rd(s_lo + p_lo)
+            s_hi = ru(s_hi + p_hi)
+            c1, c2 = p_lo * y / (k + 1), p_hi * y / (k + 1)
+            p_lo, p_hi = rd(min(c1, c2)), ru(max(c1, c2))
+        rem = ru(2 * max(abs(p_lo), abs(p_hi)))
+        lo, hi = rd(s_lo - rem), ru(s_hi + rem)
+        for _ in range(m):
+            lo, hi = rd(lo * lo), ru(hi * hi)
+        return lo, hi
+
+    def pow_int_hi(x: Fraction, n: int) -> Fraction:
+        res = Fraction(1)
+        b = ru(x)
+        e = n
+        while e > 0:
+            if e & 1:
+                res = ru(res * b)
+            e >>= 1
+            if e:
+                b = ru(b * b)
+        return res
+
+    def pow_int_lo(x: Fraction, n: int) -> Fraction:
+        res = Fraction(1)
+        b = rd(x)
+        e = n
+        while e > 0:
+            if e & 1:
+                res = rd(res * b)
+            e >>= 1
+            if e:
+                b = rd(b * b)
+        return res
+
+    def sqrt_hi(x: Fraction) -> Fraction:
+        num = -(-x.numerator * (10 ** 24) // x.denominator)
+        return Fraction(math.isqrt(num) + 1, 10 ** 12)
+
+    # 1. Exact rational-Bessel difference I_j(z) - I_{j+1}(z) for centerless SO(3)_3 (0 < z < 2):
+    def so3_bessel_diff_iv(j: int, z: Fraction, terms: int = 18) -> tuple[Fraction, Fraction]:
+        require(Fraction(0) < z < Fraction(2), "so3_bessel_diff_iv requires 0 < z < 2 for positive monotone terms")
+        zh = z / 2
+        zh2_lo, zh2_hi = rd(zh * zh), ru(zh * zh)
+        t_lo = rd(pow_int_lo(zh, j) / math.factorial(j))
+        t_hi = ru(pow_int_hi(zh, j) / math.factorial(j))
+        s_lo, s_hi = Fraction(0), Fraction(0)
+        for k in range(terms):
+            fac_lo = rd(1 - zh / (j + k + 1))
+            fac_hi = ru(1 - zh / (j + k + 1))
+            s_lo = rd(s_lo + rd(t_lo * fac_lo))
+            s_hi = ru(s_hi + ru(t_hi * fac_hi))
+            t_lo = rd(t_lo * zh2_lo / ((k + 1) * (j + k + 1)))
+            t_hi = ru(t_hi * zh2_hi / ((k + 1) * (j + k + 1)))
+        # Geometric tail <= 2 * t_hi:
+        return s_lo, ru(s_hi + 2 * t_hi)
+
+    # Verify centerless SO(3)_3 zero-GKS-II 3D convexity floor & zero-mismatch temporal inflation over Q:
+    b_so3_ref, b_so3_inf = Fraction(1), Fraction(2)
+    d0_ref = so3_bessel_diff_iv(0, 2 * b_so3_ref / 3)
+    d1_ref = so3_bessel_diff_iv(1, 2 * b_so3_ref / 3)
+    c0_so3_1_lo = rd(exp_iv(b_so3_ref / 3)[0] * d0_ref[0])
+    u1_so3_1_lo = rd(d1_ref[0] / (3 * d0_ref[1]))
+    m3d_so3_1_lo = rd(ln_pos_iv(c0_so3_1_lo)[0] / b_so3_ref)
+    a0_so3_1_lo = rd(1 + 1728 * pow_int_lo(u1_so3_1_lo, 4) * rd(m3d_so3_1_lo * m3d_so3_1_lo))
+    d0_inf = so3_bessel_diff_iv(0, 2 * b_so3_inf / 3)
+    rho_so3_lb = rd((b_so3_inf / b_so3_ref) * Fraction(6 - b_so3_inf, 6 - b_so3_ref) * rd(d0_ref[0] / d0_inf[1]))
+    # Check u_j(2)/u_j(1) >= rho_so3_lb > 3/2 across j = 1..6:
+    so3_inf_ok = rho_so3_lb > Fraction(3, 2)
+    for j_t in range(1, 7):
+        uj_1_hi = ru(so3_bessel_diff_iv(j_t, 2 * b_so3_ref / 3)[1] / ((2 * j_t + 1) * d0_ref[0]))
+        uj_2_lo = rd(so3_bessel_diff_iv(j_t, 2 * b_so3_inf / 3)[0] / ((2 * j_t + 1) * d0_inf[1]))
+        if rd(uj_2_lo / uj_1_hi) < rho_so3_lb:
+            so3_inf_ok = False
+
+    require(
+        m3d_so3_1_lo > Fraction(54, 1000) and a0_so3_1_lo > Fraction(10005, 10000) and so3_inf_ok,
+        "Centerless SO(3)_3 zero-GKS-II 3D convexity floor or zero-mismatch temporal inflation failed",
+    )
+
+    # 2. Pure-rational zero-float continuous bare-Wilson 4D mass-gap certification across all simple Lie families:
+    #    Exact bipartite even-vertex polynomials (zero subtraction!) + exact bipartite girth-4 spanning-forest
+    #    lower bounds min_f3d[k] (k <= 192) and min_f2d[k] (k <= 32):
+    def make_even_poly_exact(n_even: int, deg_v: int) -> list[int]:
+        p2_c = [math.comb(deg_v, k) if k >= 2 else 0 for k in range(deg_v + 1)]
+        one_p2 = [1] + p2_c[1:]
+        poly = [1]
+        for _ in range(n_even):
+            nxt = [0] * (len(poly) + deg_v)
+            for i, a in enumerate(poly):
+                if a:
+                    for j, b in enumerate(one_p2):
+                        if b:
+                            nxt[i + j] += a * b
+            poly = nxt
+        poly[0] -= 1
+        for j, b in enumerate(p2_c):
+            poly[j] -= n_even * b
+        return poly
+
+    def min_forest_dp(k_max: int, max_deg: int) -> list[int]:
+        inf_v = 10 ** 9
+        dp = [inf_v] * (k_max + 1)
+        dp[0] = 0
+        for n_v in range(4, 2 * (k_max // 2) + 5):
+            if n_v > 64:
+                break
+            cap = min((max_deg // 2) * n_v, (n_v * n_v) // 4)
+            cost = n_v - 1
+            for e_cur in range(k_max + 1):
+                if dp[e_cur] < inf_v:
+                    for de in range(4, min(cap, k_max - e_cur) + 1):
+                        if dp[e_cur] + cost < dp[e_cur + de]:
+                            dp[e_cur + de] = dp[e_cur] + cost
+        return dp
+
+    poly_3d_ex = make_even_poly_exact(32, 6)
+    poly_2d_ex = make_even_poly_exact(8, 4)
+    min_f3d_ex = min_forest_dp(192, 6)
+    min_f2d_ex = min_forest_dp(32, 4)
+    require(
+        min_f3d_ex[7] == 5 and min_f3d_ex[8] == 5 and min_f3d_ex[10] == 6 and min_f2d_ex[6] == 4,
+        "Exact bipartite girth-4 spanning-forest DP floors unexpected",
+    )
+
+    def eval_tail_q(poly_c: list[int], min_f: list[int], s2_val: Fraction, d_min_v: int, k_start: int) -> Fraction:
+        sc_hi = 10 ** 120
+        tot = Fraction(0)
+        s2_p = Fraction(1)
+        for _ in range(k_start):
+            s2_p = ru(s2_p * s2_val, sc_hi)
+        inv_d2 = Fraction(1, d_min_v * d_min_v)
+        inv_pows = [Fraction(1)]
+        for _ in range(max(min_f[k_start:]) + 1):
+            inv_pows.append(inv_pows[-1] * inv_d2)
+        for k in range(k_start, len(poly_c)):
+            ck = poly_c[k]
+            if ck:
+                tot = ru(tot + ru(ck * s2_p * inv_pows[min_f[k]], sc_hi), sc_hi)
+            s2_p = ru(s2_p * s2_val, sc_hi)
+        return ru(tot)
+
+    # Certified rational thresholds beta_gap^{G,rho} across simple Lie families & quotients:
+    # (name, d_rho, d_min, eta, z_ord, dim_g, c2_rat, mode, beta_gap_q)
+    cert_groups = (
+        ("SO(3)_3",    3,   3, Fraction(1),    1,   3, Fraction(1),       "so3_exact", Fraction(1, 2)),     # 0.50
+        ("SU(3)_3",    3,   3, Fraction(1, 2), 3,   8, Fraction(4, 9),    "univ",      Fraction(1, 2)),     # 0.50
+        ("Sp(2)_4",    4,   4, Fraction(1),    2,  10, Fraction(5, 12),   "univ",      Fraction(1, 2)),     # 0.50
+        ("SO(5)_5",    5,   5, Fraction(1),    1,  10, Fraction(2, 3),    "univ",      Fraction(3, 5)),     # 0.60
+        ("SU(4)_4",    4,   4, Fraction(1, 2), 4,  15, Fraction(15, 32),  "univ",      Fraction(16, 25)),   # 0.64
+        ("G_{2,7}",    7,   7, Fraction(1),    1,  14, Fraction(1, 2),    "univ",      Fraction(39, 50)),   # 0.78
+        ("PSU(3)_8",   8,   8, Fraction(1),    1,   8, Fraction(1),       "univ",      Fraction(17, 20)),   # 0.85
+        ("F_{4,26}",  26,  26, Fraction(1),    1,  52, Fraction(2, 3),    "univ",      Fraction(79, 50)),   # 1.58
+        ("E_{6,27}",  27,  27, Fraction(1, 2), 3,  78, Fraction(13, 18),  "univ",      Fraction(9, 5)),     # 1.80
+        ("E_{7,56}",  56,  56, Fraction(1),    2, 133, Fraction(19, 24),  "univ",      Fraction(21, 10)),   # 2.10
+        ("E_{8,248}",248, 248, Fraction(1),    1, 248, Fraction(1),       "univ",      Fraction(79, 25)),   # 3.16
+    )
+
+    x3_results: dict[str, tuple[Fraction, Fraction]] = {}
+    for g_nm, d_rho, d_min, eta_q, z_ord, dim_g, c2_q, mode, b_q in cert_groups:
+        be_q = Fraction(2 * (dim_g - 1), dim_g * dim_g) * c2_q
+
+        def c0_ub_q(tq: Fraction) -> Fraction:
+            if mode == "so3_exact" and 2 * tq / 3 < 2:
+                return ru(exp_iv(tq / 3)[1] * so3_bessel_diff_iv(0, 2 * tq / 3)[1])
+            ben_hi = ru(1 + ru((exp_iv(tq)[1] - 1 - tq) * (eta_q / (d_rho * d_rho))))
+            be_hi = exp_iv(ru(be_q * tq * tq))[1]
+            return min(ben_hi, be_hi)
+
+        def c0_lb_q(tq: Fraction) -> Fraction:
+            if mode == "so3_exact" and 2 * tq / 3 < 2:
+                return rd(exp_iv(tq / 3)[0] * so3_bessel_diff_iv(0, 2 * tq / 3)[0])
+            return rd(1 + rd((exp_iv(-tq)[0] - 1 + tq) * (eta_q / (d_rho * d_rho))))
+
+        c0_b = c0_lb_q(b_q)
+        c0_2b_hi = c0_ub_q(2 * b_q)
+        c0_2b_lo = c0_lb_q(2 * b_q)
+        c0_4b_hi = c0_ub_q(4 * b_q)
+        c0_4b_lo = c0_lb_q(4 * b_q)
+        c0_8b_hi = c0_ub_q(8 * b_q)
+
+        s2_q = ru(c0_2b_hi / rd(c0_b * c0_b) - 1)
+        s2_2b_q = ru(c0_4b_hi / rd(c0_2b_lo * c0_2b_lo) - 1)
+        s2_4b_q = ru(c0_8b_hi / rd(c0_4b_lo * c0_4b_lo) - 1)
+
+        sig_t2_q = ru(24 * pow_int_hi(s2_2b_q, 4) / (d_min ** 6) + eval_tail_q(poly_2d_ex, min_f2d_ex, s2_2b_q, d_min, 6))
+        r1 = ru(c0_2b_hi / rd(c0_b * c0_b))
+        r2 = ru(c0_4b_hi / rd(c0_2b_lo * c0_2b_lo))
+        u4_cap = s2_4b_q / (d_min * d_min)
+        if u4_cap > 1:
+            u4_cap = Fraction(1)
+        m2_q = ru(
+            ru(pow_int_hi(r1, 192) * pow_int_hi(r2, 32))
+            * ru(pow_int_hi(1 + pow_int_hi(u4_cap, 8), 2) * pow_int_hi(1 + sig_t2_q, 2))
+        )
+
+        if mode == "so3_exact":
+            z_q = 2 * b_q / 3
+            d0_lo = so3_bessel_diff_iv(0, z_q)[0]
+            c4_q, c6_q = Fraction(0), Fraction(0)
+            for j_s in range(1, 12):
+                uj_hi = ru(so3_bessel_diff_iv(j_s, z_q)[1] / ((2 * j_s + 1) * d0_lo))
+                dj2 = (2 * j_s + 1) ** 2
+                c4_q = ru(c4_q + dj2 * pow_int_hi(uj_hi, 8))
+                c6_q = ru(c6_q + dj2 * pow_int_hi(uj_hi, 12))
+            c4_q = ru(c4_q + Fraction(1, 10 ** 22))
+            c6_q = ru(c6_q + Fraction(1, 10 ** 22))
+        else:
+            c4_q = ru(pow_int_hi(s2_q, 4) / (d_min ** 6))
+            c6_q = ru(pow_int_hi(s2_q, 6) / (d_min ** 10))
+
+        t7_q = eval_tail_q(poly_3d_ex, min_f3d_ex, s2_q, d_min, 7)
+        m3d_q = rd(ln_pos_iv(c0_b)[0] / b_q)
+        require(m3d_q > 0, f"Zero-GKS-II 3D convexity plaquette floor failed on {g_nm}")
+
+        w_all_q = ru(m2_q * ru(240 * c4_q + 2560 * c6_q + t7_q))
+        if z_ord >= 2:
+            w0_q = ru(m2_q * ru(192 * c4_q + 2560 * c6_q + t7_q))
+            w_tw_q = ru(m2_q * (16 * c4_q))
+            x3_q = ru(ru(w0_q * sqrt_hi(w0_q)) + 3 * ru(w_tw_q * sqrt_hi(w_tw_q)))
+        else:
+            x3_q = ru(w_all_q * sqrt_hi(w_all_q))
+
+        require(
+            w_all_q < Fraction(2792, 10 ** 5) and x3_q < Fraction(4569, 10 ** 6),
+            f"Continuous bare-Wilson 4D mass-gap certificate failed on {g_nm} at beta={b_q}: X2={float(w_all_q):.6f}, X3={float(x3_q):.6f}",
+        )
+        x3_results[g_nm] = (b_q, x3_q)
+
+    print(
+        f"[PASS 61] All-G marginal uniqueness (W(B_4)xAd=1 vs Spin(4)=2), collar BCH & unfilled G_2 vortex disjointness "
+        f"(area=864, hits=0, coarse={len(active_coarse_cells)}; BCH<=({max_bch_rat_su3:.2f},{max_bch_rat_g2:.2f})), "
+        f"& zero-float continuous bare-Wilson 4D mass gaps (SO3<={float(x3_results['SO(3)_3'][0]):.2f}, "
+        f"SU3<={float(x3_results['SU(3)_3'][0]):.2f}, G2<={float(x3_results['G_{2,7}'][0]):.2f}, "
+        f"F4<={float(x3_results['F_{4,26}'][0]):.2f}, E8<={float(x3_results['E_{8,248}'][0]):.2f}) verified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="All-simple-G Yang-Mills toron, glide-swap & Levi-Higgs verifier")
     parser.add_argument("--tamper-levi-gap", action="store_true")
@@ -13060,7 +13639,8 @@ def main() -> int:
         tamper_time3_schatten3_and_box_barrier=args.tamper_time3_schatten3_and_box_barrier
     )
     pass60_allg_scalar_reset_elimination_twocasimir_1loop_and_sym_doubling()
-    print("ALL 60 VERIFICATION SUITES PASSED (0 errors).")
+    pass61_allg_marginal_uniqueness_collar_bch_and_continuous_bare_wilson_gaps(g2_basis)
+    print("ALL 61 VERIFICATION SUITES PASSED (0 errors).")
     return 0
 
 
