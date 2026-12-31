@@ -44,14 +44,14 @@ theorem u2_pos_of_slit {ν : ℝ} {x : E} (hx : x∈slit ν) : 0<u2 x := by
 theorem strict_latitude {ν : ℝ} {x : E} (hx : x∈slit ν) :
     -1 < ringXi x ∧ ringXi x < 1 := by
   have hσ : 0<sigma0 x := hx.1
-  have hp := div_pos (mul_pos (by norm_num) (u1_pos_of_slit hx)) (sq_pos_of_pos hσ)
+  have hp : 0<4*u1 x/(sigma0 x)^2 := div_pos (mul_pos (by norm_num) (u1_pos_of_slit hx)) (sq_pos_of_pos hσ)
   rw [← ringXi_square_deficit hσ] at hp
   have hb := ringXi_bounds hσ
   constructor <;> nlinarith
 
 theorem strict_eta {ν : ℝ} {x : E} (hx : x∈slit ν) : ringEta x < -1 := by
   have hσ : 0<sigma0 x := hx.1
-  have hp := div_pos (mul_pos (by norm_num) (u2_pos_of_slit hx)) (sq_pos_of_pos hσ)
+  have hp : 0<4*u2 x/(sigma0 x)^2 := div_pos (mul_pos (by norm_num) (u2_pos_of_slit hx)) (sq_pos_of_pos hσ)
   rw [← ringEta_square_excess hσ] at hp
   have hb := ringEta_le_neg_one hσ
   by_contra! h
@@ -64,11 +64,13 @@ theorem chart_mapsTo {ν : ℝ} (hν : 0<ν) (hν1 : ν<1) : MapsTo (chart ν) (
   have hη := strict_eta hx
   change F ν (ringXi x) ≠0 ∧ F ν (ringEta x)≠0 ∧ G ν (ringXi x)≠0 ∧
     G ν (ringEta x)≠0 ∧ ringXi x-ringEta x≠0
+  have hG : G ν (ringEta x) ≠ 0 := by
+    unfold G
+    apply mul_ne_zero _ hx.2.2.2.1
+    exact (show 1-(ringEta x)^2<0 by
+      nlinarith [mul_pos (by linarith : 0 < -1-ringEta x) (by linarith : 0 < 1-ringEta x)]).ne
   exact ⟨(F_latitude_pos hν hν1 hξ₁).ne',hx.2.2.2.2,
-    (G_latitude_pos hν hν1 hξ₁ hξ₂).ne',
-    mul_ne_zero (by nlinarith [mul_pos (by linarith : 0 < -1-ringEta x)
-      (by linarith : 0 < 1-ringEta x)]) hx.2.2.2.1,
-    (by linarith : 0 < ringXi x-ringEta x).ne'⟩
+    (G_latitude_pos hν hν1 hξ₁ hξ₂).ne',hG,(by linarith : 0<ringXi x-ringEta x).ne'⟩
 
 theorem hasDerivAt_efPrimitive {ν η : ℝ} (hν : 0<ν) (hη : 1+ν*η≠0) :
     HasDerivAt (efPrimitive ν) ((η+1)/(1+ν*η)) η := by
@@ -77,7 +79,9 @@ theorem hasDerivAt_efPrimitive {ν η : ℝ} (hν : 0<ν) (hη : 1+ν*η≠0) :
   convert h using 1
   · funext y
     simp [efPrimitive]
-  · field_simp [hν.ne',hη] <;> ring
+  · have hη' : 1+η*ν≠0 := by simpa [mul_comm] using hη
+    field_simp [hν.ne',hη,hη']
+    ring
 
 theorem hasDerivAt_timeShift {ν η : ℝ} (hν : 0<ν) (hη : 1+ν*η≠0) :
     HasDerivAt (timeShift ν) (efBt ν η) η := by
@@ -107,7 +111,7 @@ theorem D_arctan_ratio {a b i : I} {x : E} (ha : x a≠0) :
   have hd := (Real.hasDerivAt_arctan (x b/x a)).comp_hasFDerivAt_of_eq x hR
     (by simp [proj,div_eq_mul_inv])
   have he : (fun y => Real.arctan (y b/y a)) =
-      Real.arctan ∘ (fun y => (proj b) y*((fun z => z⁻¹) ∘ proj a) y) := by
+      Real.arctan ∘ ((proj b : E → ℝ)*((fun z => z⁻¹) ∘ (proj a : E → ℝ))) := by
     funext y
     simp [proj,div_eq_mul_inv]
   unfold D Coordinate.partialAlong
@@ -131,13 +135,16 @@ theorem D_chart_ring {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) (i : I) 
   have hd := ((contDiffOn_ringEta.contDiffAt (ringRegular_open.mem_nhds hx.1)).differentiableAt (by simp))
   have hS := (hasDerivAt_angularShift hν hx.2.2.2.1).comp_hasFDerivAt x hd.hasFDerivAt
   have hA : DifferentiableAt ℝ (fun y : E => Real.arctan (y 4/y 3)) x :=
-    (Real.differentiableAt_arctan _).comp x ((proj 4).differentiableAt.div (proj 3).differentiableAt hx.2.2.1)
+    by
+      have hR : DifferentiableAt ℝ (fun y : E => y 4/y 3) x :=
+        (proj 4).differentiableAt.div (proj 3).differentiableAt hx.2.2.1
+      exact (Real.differentiableAt_arctan _).comp x hR
   change Coordinate.partialAlong e i (fun y => Real.arctan (y 4/y 3)+(angularShift ν ∘ ringEta) y) x=_
   rw [Coordinate.partialAlong_add e hA hS.differentiableAt]
   change D i (fun y => Real.arctan (y 4/y 3)) x + Coordinate.partialAlong e i
     (angularShift ν ∘ ringEta) x = _
   rw [D_arctan_ratio hx.2.2.1,Coordinate.partialAlong,hS.fderiv]
-  simp [D,Coordinate.partialAlong,ringOm2,u2,e,eq_comm]
+  fin_cases i <;> simp [D,Coordinate.partialAlong,ringOm2,u2,e]
 
 theorem slit_open (ν : ℝ) : IsOpen (slit ν) := by
   let U := ringRegular ∩ {x : E | x 1≠0} ∩ {x : E | x 3≠0}
@@ -150,8 +157,8 @@ theorem slit_open (ν : ℝ) : IsOpen (slit ν) := by
   have hB : ContinuousOn (fun x => F ν (ringEta x)) U := by
     unfold F
     exact continuousOn_const.add (continuousOn_const.mul hE)
-  have hoA := hA.isOpen_inter_preimage hU isOpen_compl_singleton
-  have hoB := hB.isOpen_inter_preimage hU isOpen_compl_singleton
+  have hoA := hA.isOpen_inter_preimage hU (isOpen_compl_singleton (x:= (0:ℝ)))
+  have hoB := hB.isOpen_inter_preimage hU (isOpen_compl_singleton (x:= (0:ℝ)))
   convert hoA.inter hoB using 1
   ext x
   simp [slit,U,and_assoc,and_left_comm,and_comm]
@@ -195,7 +202,7 @@ theorem chartJac_entry {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) (i : I
   have hσ : 0<sigma0 x := hx.1
   constructor
   · rw [chartJac,D_chart_time hν hx,D_ringEta hσ]
-    simp [e,eq_comm,mul_assoc]
+    fin_cases i <;> simp [e,mul_assoc]
   constructor
   · exact D_ringXi hσ i
   constructor
@@ -203,7 +210,7 @@ theorem chartJac_entry {ν : ℝ} (hν : 0<ν) {x : E} (hx : x∈slit ν) (i : I
   constructor
   · change D i (fun y => Real.arctan (y 2/y 1)) x=_
     rw [D_arctan_ratio hx.2.1]
-    simp [ringOm1,u1,e,eq_comm]
+    fin_cases i <;> simp [ringOm1,u1,e]
   · rw [chartJac,D_chart_ring hν hx,D_ringEta hσ,mul_assoc]
 
 end TruthMines.Results.BlackRingRigidity.RingModel

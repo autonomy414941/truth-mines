@@ -57,7 +57,6 @@ theorem azAz_polar {ν ξ η : ℝ} (hν : 0<ν) (hν1 : ν<1) :
   by_cases hξη : ξ-η=0
   · simp [hξη]
   · field_simp [(sub_pos.mpr hν1).ne',hξη,show 1+ν^2≠0 by positivity]
-    ring
 
 theorem ringRing_polar {ν ξ η : ℝ} (hν : 0<ν) (hν1 : ν<1)
     (hFξ : F ν ξ≠0) (hFη : F ν η≠0) (hξη : ξ-η≠0) (hη : η< -1) :
@@ -79,10 +78,10 @@ theorem timeEtaEF_factor {ν ξ η : ℝ} (hν : 0<ν) (hν1 : ν<1)
     exact hFξ (by rw [F_raw,h,zero_div])
   have hβ : 0<1-ν^2 := by nlinarith [mul_pos (sub_pos.mpr hν1) (by linarith : 0<1+ν)]
   unfold timeEtaEF timeTime timeRing cross efBt efBψ
-  rw [F_raw,F_raw,F_raw,sqrt_ratio hν hν1]
-  unfold rawF
+  simp only [F_raw,sqrt_ratio hν hν1]
   field_simp [(sub_pos.mpr hν1).ne',(sub_neg.mpr hν1).ne,hH,hf,
     (Real.sqrt_pos_of_pos hβ).ne',show 1+ν^2≠0 by positivity]
+  unfold rawF
   ring
 
 theorem psiEtaEF_factor {ν ξ η : ℝ} (hν : 0<ν) (hν1 : ν<1)
@@ -99,8 +98,8 @@ theorem psiEtaEF_factor {ν ξ η : ℝ} (hν : 0<ν) (hν1 : ν<1)
   rw [F_raw,sqrt_ratio hν hν1]
   field_simp [(sub_pos.mpr hν1).ne',(sub_neg.mpr hν1).ne,hH,hf,hξη,
     (Real.sqrt_pos_of_pos hβ).ne',show 1+ν^2≠0 by positivity]
-  rw [Real.sq_sqrt (by positivity : 0≤2*(1+ν))]
-  linear_combination ν^3*(η+1)^2*psiCrossPoly_identity ν ξ η
+  rw [Real.sq_sqrt (by positivity : 0≤(1+ν)*2)]
+  linear_combination (η+1)^2*(1-ν)*psiCrossPoly_identity ν ξ η
 
 theorem efBψ_sq {ν η : ℝ} (hν : 0<ν) (hν1 : ν<1) (hH : 1+ν*η≠0) :
     (efBψ ν η)^2 = ν^6*(η+1)^2/((1-ν)^3*(1+ν)*(1+ν*η)^2) := by
@@ -143,8 +142,9 @@ theorem etaEtaEF_polar {ν ξ η : ℝ} (hν : 0<ν) (hν1 : ν<1)
     rw [ringRing_factor hν hν1 hFξ hFη hξη,efBt_sq hν hν1,efBψ_sq hν hν1 hH,
       ef_mixed_spin hν hν1 hFξ hH]
     unfold radialRadial scaleSq G timeTime etaNumerator denom
-    rw [F_raw,F_raw,F_raw]
-    field_simp [hγ,hf,hξη,hηs,hH,show 1+ν≠0 by positivity,show 1+ν^2≠0 by positivity]
+    simp only [F_raw]
+    have hηs' : 1-η^2≠0 := sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp hηs))
+    field_simp [hγ,hf,hξη,hηs,hηs',hH,show 1+ν≠0 by positivity,show 1+ν^2≠0 by positivity]
     ring
   rw [he]
   unfold polarBy polarQy denom
