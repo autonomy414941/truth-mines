@@ -52,6 +52,10 @@ theorem scaled_radial_energy_bound {b v:E} {D G q u a C c₀:ℝ}
   have hNorm:∑ i:I,(w i)^2=(v 0)^2+∑ i:Fin 3,(v (angularIndex i))^2 := by
     rw [Fin.sum_univ_succ,Fin.sum_univ_succ]
     simp [w,angularIndex]
+    apply Finset.sum_congr rfl
+    intro a _
+    have ha : a.succ.succ ≠ (1:I) := by fin_cases a <;> decide
+    simp [ha]
   have hW:=scaled_linear_square_bound (show 0≤C by linarith) hb (v:=w)
   rw [hNorm,←hsum] at hW
   norm_num [I] at hW
@@ -76,7 +80,9 @@ theorem scaled_radial_energy_bound {b v:E} {D G q u a C c₀:ℝ}
   have hUs:u^2≤a^2*u^2 :=
     le_mul_of_one_le_left (sq_nonneg _) (by nlinarith : 1≤a^2)
   have hsum':(∑ i:I,(v i)^2)=(v 0)^2+(v 1)^2+∑ i:Fin 3,(v (angularIndex i))^2 := by
-    rw [Fin.sum_univ_succ,Fin.sum_univ_succ]; ring
+    rw [Fin.sum_univ_succ,Fin.sum_univ_succ]
+    change v 0 ^ 2 + (v 1 ^ 2 + ∑ i:Fin 3,(v (angularIndex i))^2) = _
+    ring
   rw [hsum']
   have hR:(v 1)^2≤3*D^2+15*C^2*((v 0)^2+∑ i:Fin 3,(v (angularIndex i))^2)+3*C^2*u^2 :=
     by linarith only [hr,hW,hq2]
@@ -111,9 +117,8 @@ theorem scaled_firstOrder_conjugated_bound {b v:E} {q a u C:ℝ}
       unfold w
       nlinarith [sq_nonneg (v i+(if i=1 then a*u else 0))]
     have hs:=Finset.sum_le_sum (s:=univ) (fun i _=>h i)
-    simp only [Finset.mul_sum,Finset.sum_add_distrib,ite_pow,zero_pow (by norm_num : (2:ℕ)≠0),
-      Finset.sum_ite_eq',Finset.mem_univ,ite_true,mul_pow] at hs ⊢
-    linarith only [hs]
+    rw [←Finset.mul_sum,Finset.sum_add_distrib] at hs
+    simpa only [ite_pow,zero_pow (by norm_num : (2:ℕ)≠0),Finset.sum_ite_eq',Finset.mem_univ,ite_true,mul_pow] using hs
   have hB:=scaled_linear_square_bound hC hb (v:=w)
   norm_num [I] at hB
   have hh:=mul_le_mul_of_nonneg_left hV (show 0≤5*C^2 by positivity)
@@ -125,7 +130,11 @@ theorem scaled_firstOrder_conjugated_bound {b v:E} {q a u C:ℝ}
   change ((∑ i:I,b i*w i)+q*u)^2≤_
   have hsum:((∑ i:I,b i*w i)+q*u)^2≤
       2*((∑ i:I,b i*w i)^2+(q*u)^2):=by nlinarith [sq_nonneg ((∑ i:I,b i*w i)-q*u)]
-  nlinarith only [hsum,hB,hh,hq2,
-    mul_nonneg (sq_nonneg C) (Finset.sum_nonneg (fun i _=>sq_nonneg (v i)))]
+  calc
+    _≤2*((5*C^2)*(2*((∑ i:I,(v i)^2)+a^2*u^2))+C^2*(a^2*u^2)) :=
+      hsum.trans (mul_le_mul_of_nonneg_left (add_le_add (hB.trans hh) hq2) (by norm_num))
+    _≤_ := by
+      have hnonneg : 0≤C^2*(∑ i:I,(v i)^2) := mul_nonneg (sq_nonneg C) (Finset.sum_nonneg fun _ _=>sq_nonneg _)
+      nlinarith only [hnonneg]
 
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

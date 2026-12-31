@@ -37,7 +37,7 @@ lemma chartLeadingScaledTangential_scale (g:MetricField) (Γ:E4→ℝ) (k:E4→E
   fin_cases i <;> fin_cases j <;>
     simp [cylScaleMatrix,chartLeadingScaledTangential,chartLeadingLogTangential,logBasisScale,
       chartLeadingAngularPrincipal,chartLeadingDrift,cylScaledGenerator,cylOuter,
-      e,angularLift,Matrix.sub_apply] <;> ring
+      e,angularLift,Matrix.sub_apply]
 
 lemma chartLeadingScaledColumn_radial_shift (k:E4→E4) (s:ℝ) (z:E) :
     c.chartLeadingScaledColumn k (z+s • e 1)=c.chartLeadingScaledColumn k z := by
@@ -51,8 +51,10 @@ lemma chartLeadingScaledTangential_radial_shift {Ω δ:ℝ} {g:MetricField} {Γ:
   unfold chartLeadingScaledTangential
   rw [c.chartLeadingAngularPrincipal_shift hg hΩ hz s 1 (Or.inr rfl)]
   congr 1
-  unfold cylOuter
+  ext i j
+  change (c.chartLeadingDrift k (z+s • e 1)-e 0) i * (c.chartLeadingDrift k (z+s • e 1)-e 0) j = _
   rw [c.chartLeadingDrift_shift k s z 1 (Or.inr rfl)]
+  rfl
 
 def chartLeadingScaledLieField (k:E4→E4) (z:E) : Matrix I I ℝ :=
   cylMixedOuter (fun _=>e 0) (fun y=>c.chartLeadingDrift k y-e 0) z+
@@ -96,7 +98,20 @@ theorem chartLeadingRegularLie_horizon {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ}
   have hs:c.regularScaledLie Γ X J z=cylScaledLie X J z := by
     ext i j
     unfold regularScaledLie cylScaledLie
-    simp_rw [hd (hX i) (h1X i),hd (hX j) (h1X j),hd (hJ i j) (h1J i j)]
+    change (∑ a:I,X z a*(c.regularScaledDerivative Γ a (fun y=>J y i j) z+(cylStructure a i+cylStructure a j)*J z i j)) -
+      (∑ a:I,((c.regularScaledDerivative Γ a (fun y=>X y i) z+cylStructure a i*X z i)*J z a j+J z i a*(c.regularScaledDerivative Γ a (fun y=>X y j) z+cylStructure a j*X z j))) =
+      (∑ a:I,X z a*(cylScaledPartial a (fun y=>J y i j) z+(cylStructure a i+cylStructure a j)*J z i j)) -
+      (∑ a:I,((cylScaledPartial a (fun y=>X y i) z+cylStructure a i*X z i)*J z a j+J z i a*(cylScaledPartial a (fun y=>X y j) z+cylStructure a j*X z j)))
+    congr 1
+    · apply Finset.sum_congr rfl
+      intro a _
+      have hD := hd (f:=fun y=>J y i j) (hJ i j) (h1J i j) a
+      rw [hD]
+    · apply Finset.sum_congr rfl
+      intro a _
+      have hDi := hd (f:=fun y=>X y i) (hX i) (h1X i) a
+      have hDj := hd (f:=fun y=>X y j) (hX j) (h1X j) a
+      rw [hDi,hDj]
   have hLie:=cylScaledLie_eq ho hXs hJs hz
   have he:cylScaleMatrix (cylScaledLie X J) z=cylScaledLie X J z := by
     ext i j

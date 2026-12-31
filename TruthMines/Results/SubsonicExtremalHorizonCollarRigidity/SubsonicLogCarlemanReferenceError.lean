@@ -41,7 +41,8 @@ lemma regularScaledDerivative_horizon_value {U:Set E} {R:ℝ} (hU:IsOpen U)
   by_cases hi:i=0
   · subst i
     have hflat:=((allGeneratorFlat_iff (radialCylinder_open hU R)).mp hf).2
-    simp only [regularScaledDerivative,ite_true,true_or,radialDivision_horizon hr,hflat 1 z hz hr,mul_zero]
+    have hzero : D 1 (D 0 f) z = 0 := by simpa using hflat 1 z hz hr
+    simp only [regularScaledDerivative,ite_true,true_or,radialDivision_horizon hr,hzero,mul_zero]
   · by_cases hj:i=1
     · subst i;simp [regularScaledDerivative,hr]
     · simp [regularScaledDerivative,hi,hj,hr]

@@ -24,7 +24,9 @@ namespace TruthMines.Results.SubsonicExtremalHorizonCollarRigidity
 lemma cylCoefficientPaste_of_outside {W:Set E4} {χ:E4→ℝ}
     (hχW:tsupport χ⊆W) (f:E→ℝ) (b:ℝ) {z:E} (hz:proj4 z∉W) :
     cylCoefficientPaste χ f b z=b := by
-  have hχ0:χ (proj4 z)=0:=notMem_support.mp (fun h=>hz (hχW (subset_closure h)))
+  have hχ0:χ (proj4 z)=0:= by
+    by_contra h
+    exact hz (hχW (subset_closure (show proj4 z∈Function.support χ from h)))
   simp [cylCoefficientPaste,hχ0]
 
 /-- Simultaneous extension of the wave coefficients on a compact
@@ -60,7 +62,7 @@ theorem exists_cylLocalWaveCoefficients {P:ℝ} {W K:Set E4}
   obtain ⟨V,χ,hV,hKV,hχ,hχW,hrange,h1⟩:=exists_cyl_spatial_cutoff hW hK hKW
   have hVW:V⊆W := by
     intro y hy
-    exact hχW (subset_closure (mem_support.mpr (by rw [h1 y hy];norm_num)))
+    exact hχW (subset_closure (show y∈Function.support χ from (by change χ y≠0;rw [h1 y hy];norm_num)))
   let μ':E→ℝ:=cylCoefficientPaste χ μ 1
   let X':E→E:=fun z i=>cylCoefficientPaste χ (fun y=>X y i) (e 1 i) z
   let T':E→E:=fun z i=>cylCoefficientPaste χ (fun y=>T y i) 0 z
@@ -70,7 +72,7 @@ theorem exists_cylLocalWaveCoefficients {P:ℝ} {W K:Set E4}
     (hμstat (v+P) y hy).trans (hμstat v y hy).symm
   refine ⟨V,μ',X',T',J',Q',hV,hKV,hVW,
     cylCoefficientPaste_coeff hW hχ hχW hμ hμper 1,
-    cylCoefficientPaste_pos hχW hrange hμpos (by norm_num), ?_,
+    cylCoefficientPaste_pos hrange hχW hμpos (by norm_num), ?_,
     (fun i=>cylCoefficientPaste_coeff hW hχ hχW (hX i) (hXper i) _), ?_,
     (fun i=>cylCoefficientPaste_coeff hW hχ hχW (hT i) (hTper i) 0),
     (fun i j=>cylCoefficientPaste_coeff hW hχ hχW (hJ i j) (hJper i j) 0), ?_, ?_,
@@ -83,7 +85,7 @@ theorem exists_cylLocalWaveCoefficients {P:ℝ} {W K:Set E4}
         show μ' (embed4 0 y)=1 from cylCoefficientPaste_of_outside hχW μ 1 (by simpa using hy)]
   · intro z
     by_cases hz:proj4 z∈W
-    · simp [X',cylCoefficientPaste,hx z hz,e];ring
+    · simp [X',cylCoefficientPaste,hx z hz,e]
     · simpa [X',e] using cylCoefficientPaste_of_outside hχW (fun y=>X y 1) (e 1 1) hz
   · intro z
     ext i j

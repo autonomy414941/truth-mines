@@ -45,7 +45,8 @@ lemma cylScaledDiv_eq {U:Set E} (ho:IsOpen U) {X:E→E} {μ:E→ℝ}
     rw [hdiag]
     simp [cylScaledPartial]
   unfold cylDiv cylPlainDiv cylDirection cylScaledDiv
-  simp only [hD,cylScaleVector,cylScaledPartial,Finset.sum_add_distrib]
+  simp_rw [hD]
+  simp only [cylScaleVector,cylScaledPartial,Finset.sum_add_distrib]
   congr 1
   exact Finset.sum_congr rfl fun i _=>by ring
 
@@ -139,7 +140,7 @@ theorem regularScaledDiv_log_comp {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
       (c.chartLogDomain Γ U R) :=
     ((allGeneratorFlat_iff (radialCylinder_open hU R)).mp (hX i)).1.comp
       (hF.mono fun _ hy=>hy.1) (fun _ hy=>c.chartAffineFromLog_maps hg hR hsub htrans hs hy)
-  rw [cylScaledDiv_eq ho hsm hz]
+  rw [cylScaledDiv_eq (X:=X∘c.chartAffineFromLog Γ sgn) ho hsm hz]
   have hlog:(fun y=>Real.log (Real.exp (l (c.chartAffineFromLog Γ sgn y))))=
       l∘c.chartAffineFromLog Γ sgn := funext fun y=>Real.log_exp _
   unfold cylScaledDiv regularScaledDiv
@@ -150,6 +151,7 @@ theorem regularScaledDiv_log_comp {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E
     change cylScaledPartial i (fun y=>X (c.chartAffineFromLog Γ sgn y) i) z=_ at h1
     change cylScaledPartial i (l∘c.chartAffineFromLog Γ sgn) z=_ at h2
     rw [h1,h2]
+    rfl
 
 end NormalChart4
 

@@ -89,6 +89,7 @@ theorem regularScaledFlux_log_comp {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:
   rw [show cylScaledPartial j (u∘c.chartAffineFromLog Γ sgn) z=
     c.regularScaledDerivative Γ j u (c.chartAffineFromLog Γ sgn z) from
       c.regularScaledIter_log_comp hg hR hU hsub htrans hs hu [j] hz]
+  rfl
 
 /-- Exact real geometric potentials in the normalized log
 cylinder. No boundedness of the unscaled metric entries is used. -/
@@ -118,7 +119,7 @@ theorem chartLogPotentials_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→
   have hl:=c.chartSectionDensity_log_flat hg.toGaussianNullVacuumData4 hΩ hU hsub
   have hq:=c.regularHalfDiv_flat hg hU hsub hl hXr
   let qr:=c.regularHalfDiv Γ l Xr
-  let μ':E→ℝ:=fun y=>Real.exp (l(F y))
+  let μ':E→ℝ:=fun y=>Real.exp (l (F y))
   have hμ:EqOn μ μ' W := by
     intro y hy
     have hdom:=c.chartLogDomain_horizonDomain hR hsub hy
@@ -181,7 +182,6 @@ theorem chartLogPotentials_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→
     rw [cylDiv_congr ho (fun v hv=>he hv) hz,
       c.regularScaledDiv_log_comp hg hR hU hsub htrans hs hl
         (c.regularScaledFlux_flat hg hU hsub hJr hq) hz]
-    rfl
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

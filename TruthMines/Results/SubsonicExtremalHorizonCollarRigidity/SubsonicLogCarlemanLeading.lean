@@ -43,12 +43,12 @@ lemma cylPrincipalLie_smul {U:Set E} (ho:IsOpen U)
   ext i j
   have h:=cylDirection_mul (X:=X) ho hf (hJ i j) hz
   change cylDirection X (fun y=>f y*J y i j) z-
-    (∑ k:I,D k (fun y=>X y i) z*(f z*J z k j)+
-      f z*J z i k*D k (fun y=>X y j) z)=_
+    (∑ k:I,(D k (fun y=>X y i) z*(f z*J z k j)+
+      f z*J z i k*D k (fun y=>X y j) z))=_
   rw [h]
-  simp only [Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,cylPrincipalLie,mul_sub,Finset.mul_sum]
-  have he:(∑ k:I,D k (fun y=>X y i) z*(f z*J z k j)+f z*J z i k*D k (fun y=>X y j) z)=
-      f z*(∑ k:I,D k (fun y=>X y i) z*J z k j+J z i k*D k (fun y=>X y j) z) := by
+  simp only [Matrix.add_apply,Matrix.smul_apply,smul_eq_mul,cylPrincipalLie,mul_sub]
+  have he:(∑ k:I,(D k (fun y=>X y i) z*(f z*J z k j)+f z*J z i k*D k (fun y=>X y j) z))=
+      f z*(∑ k:I,(D k (fun y=>X y i) z*J z k j+J z i k*D k (fun y=>X y j) z)) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun k _=>by ring
   rw [he]
@@ -83,10 +83,60 @@ lemma chartLeadingAngularPrincipal_aux {Ω:ℝ} {g:MetricField} {Γ:E4→ℝ}
     c.chartLeadingAngularPrincipal g Γ z=
       c.chartHorizonGamma Γ z • ((c.chartLeadingAuxMetric g z)⁻¹-angularNullInverse) := by
   rw [c.chartLeadingAuxMetric_inv_eq hg hz]
+  let G:=c.chartHorizonGamma Γ z
+  let Q:=(c.chartHorizonAngularMetric g z)⁻¹
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [chartLeadingAngularPrincipal,angularPrincipalLift,angularNullInverse,gncBlockInvMat5,
-      Matrix.smul_apply,smul_eq_mul,Matrix.sub_apply]
+  fin_cases i <;> fin_cases j
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((1:ℝ)-(1:ℝ))
+    simp
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((1:ℝ)-(1:ℝ))
+    simp
+  · change 0=G*((- (0:ℝ)+(∑ a:Fin 3,(0:ℝ)*(∑ b:Fin 3,Q a b*(0:ℝ))))-(- (0:ℝ)+(∑ a:Fin 3,(0:ℝ)*(∑ b:Fin 3,(0:ℝ)*(0:ℝ)))))
+    simp
+  · change 0=G*((-(∑ b:Fin 3,(0:ℝ)* Q b 0))-(-(∑ b:Fin 3,(0:ℝ)* (0:ℝ))))
+    simp
+  · change 0=G*((-(∑ b:Fin 3,(0:ℝ)* Q b 1))-(-(∑ b:Fin 3,(0:ℝ)* (0:ℝ))))
+    simp
+  · change 0=G*((-(∑ b:Fin 3,(0:ℝ)* Q b 2))-(-(∑ b:Fin 3,(0:ℝ)* (0:ℝ))))
+    simp
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((-(∑ b:Fin 3, Q 0 b*(0:ℝ)))-(-(∑ b:Fin 3, (0:ℝ)*(0:ℝ))))
+    simp
+  · change G*Q 0 0=G*(Q 0 0-(0:ℝ))
+    simp
+  · change G*Q 0 1=G*(Q 0 1-(0:ℝ))
+    simp
+  · change G*Q 0 2=G*(Q 0 2-(0:ℝ))
+    simp
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((-(∑ b:Fin 3, Q 1 b*(0:ℝ)))-(-(∑ b:Fin 3, (0:ℝ)*(0:ℝ))))
+    simp
+  · change G*Q 1 0=G*(Q 1 0-(0:ℝ))
+    simp
+  · change G*Q 1 1=G*(Q 1 1-(0:ℝ))
+    simp
+  · change G*Q 1 2=G*(Q 1 2-(0:ℝ))
+    simp
+  · change 0=G*((0:ℝ)-(0:ℝ))
+    simp
+  · change 0=G*((-(∑ b:Fin 3, Q 2 b*(0:ℝ)))-(-(∑ b:Fin 3, (0:ℝ)*(0:ℝ))))
+    simp
+  · change G*Q 2 0=G*(Q 2 0-(0:ℝ))
+    simp
+  · change G*Q 2 1=G*(Q 2 1-(0:ℝ))
+    simp
+  · change G*Q 2 2=G*(Q 2 2-(0:ℝ))
+    simp
 
 lemma chartLeadingAngularPrincipal_smooth {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (i j:I) :
@@ -94,7 +144,7 @@ lemma chartLeadingAngularPrincipal_smooth {Ω δ:ℝ} {g:MetricField} {Γ:E4→�
   have hInv:=Coordinate.smooth_inv (c.chartLeadingAuxMetric_smooth hg.toGaussianNullVacuumData4)
     (fun z hz=>c.chartLeadingAuxMetric_det_ne_zero hg.toGaussianNullVacuumData4 hz) i j
   refine ((c.chartHorizonGamma_smooth hg.smooth_Γ).mul
-    (hInv.sub contDiffOn_const)).congr ?_
+    (hInv.sub (contDiffOn_const (c:=angularNullInverse i j)))).congr ?_
   intro z hz
   rw [c.chartLeadingAngularPrincipal_aux hg.toGaussianNullVacuumData4 hz]
   rfl
@@ -129,30 +179,37 @@ theorem chartLeadingAngularPrincipal_killing {Ω δ:ℝ} {g:MetricField} {Γ:E4�
     c.chartLeadingDrift_D_zero (contDiffOn_pi.mpr hg.smooth_k) hz 1 i (Or.inr rfl)
   have hLieN:cylPrincipalLie K N z=0 := by
     ext i j
-    unfold cylPrincipalLie cylDirection N
-    simp only [D,Coordinate.partialAlong_const,mul_zero,Finset.sum_const_zero,zero_sub,
+    have hNd(a b d:I):D a (fun y=>N y b d) z=0:=Coordinate.partialAlong_const e a _ z
+    unfold cylPrincipalLie cylDirection
+    simp only [hNd,mul_zero,Finset.sum_const_zero,zero_sub,
       Matrix.zero_apply,neg_eq_zero]
     apply Finset.sum_eq_zero
     intro a _
     by_cases ha:a=0
     · subst a
-      simp [h0,D]
+      simp [h0]
     · by_cases ha':a=1
       · subst a
-        simp [h1,D]
-      · simp [angularNullInverse_entry,ha,ha']
+        simp [h1]
+      · simp [N,angularNullInverse_entry,ha,ha']
   have hLieQ:cylPrincipalLie K Q z=0 :=
     (c.chartLeadingKilling_density_inverse hg hΩ hz).2
   have hG:cylDirection K G z=0 := by
     unfold cylDirection K chartLeadingDrift
     rw [Fin.sum_univ_succ,Fin.sum_univ_succ]
-    simp only [angularLift_zero,angularLift_one,zero_mul,zero_add]
+    change angularLift (c.chartHorizonAngularVector k z) 0*D 0 G z+
+      (angularLift (c.chartHorizonAngularVector k z) 1*D 1 G z+
+        ∑ b:Fin 3,angularLift (c.chartHorizonAngularVector k z) (angularIndex b)*D (angularIndex b) G z)=0
+    simp only [angularLift_zero,angularLift_one,angularLift_angular,zero_mul,zero_add]
     exact c.horizonGammaKilling_projected hg hz
+  have hQN(i j:I):ContDiffOn ℝ ∞ (fun y=>(Q y-N y) i j) c.chartHorizonDomain :=
+    (hQ i j).sub (hN i j)
   rw [cylPrincipalLie_congr_local ho (fun _ _=>rfl)
       (J':=fun y=>G y • (Q y-N y))
-      (fun y hy=>c.chartLeadingAngularPrincipal_aux hg.toGaussianNullVacuumData4 hy) hz,
-    cylPrincipalLie_smul ho (c.chartHorizonGamma_smooth hg.smooth_Γ)
-      (fun i j=>(hQ i j).sub (hN i j)) hz,
+      (fun y hy=>c.chartLeadingAngularPrincipal_aux hg.toGaussianNullVacuumData4 hy) hz]
+  change cylPrincipalLie K (fun y=>G y • (Q y-N y)) z=0
+  rw [cylPrincipalLie_smul ho (f:=G) (J:=fun y=>Q y-N y)
+      (c.chartHorizonGamma_smooth hg.smooth_Γ) hQN hz,
     cylPrincipalLie_sub ho hQ hN hz,hLieQ,hLieN,hG]
   simp
 
@@ -186,16 +243,18 @@ theorem chartLeadingLogColumn_angular_lie {Ω δ:ℝ} {g:MetricField} {Γ:E4→�
       have hv:ContDiff ℝ ∞ (fun y=>V y b) := by
         unfold V cylScaledGenerator
         exact ((ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).contDiff.exp).mul contDiff_const
+      have hk':DifferentiableAt ℝ (fun y=>K y b) z:=
+        (hs.contDiffAt (c.chartHorizonDomain_open.mem_nhds hz)).differentiableAt (by simp)
+      have hv':DifferentiableAt ℝ (fun y=>V y b) z:=(hv.differentiable (by simp)).differentiableAt
+      have hsub':DifferentiableAt ℝ (fun y=>K y b-V y b) z:=hk'.sub hv'
+      change D a (fun y=>e 1 b+(K y b-V y b)) z=_
       unfold D
-      rw [Coordinate.partialAlong_add e (differentiableAt_const _)
-        (((hs.contDiffAt (c.chartHorizonDomain_open.mem_nhds hz)).differentiableAt (by simp)).sub
-          (hv.differentiable (by simp)).differentiableAt),
-        Coordinate.partialAlong_const,zero_add,Coordinate.partialAlong_sub e
-          ((hs.contDiffAt (c.chartHorizonDomain_open.mem_nhds hz)).differentiableAt (by simp))
-          (hv.differentiable (by simp)).differentiableAt]
+      rw [Coordinate.partialAlong_add e (f₁:=fun _ :E=>e 1 b)
+        (f₂:=fun y=>K y b-V y b) (differentiableAt_const _) hsub' a,
+        Coordinate.partialAlong_const,zero_add,Coordinate.partialAlong_sub e hk' hv' a]
     change (∑ a:I,(e 1+(K z-V z)) a*D a (fun y=>Q y i j) z)-
-      (∑ a:I,D a (fun y=>(e 1+(K y-V y)) i) z*Q z a j+
-        Q z i a*D a (fun y=>(e 1+(K y-V y)) j) z)=_
+      (∑ a:I,(D a (fun y=>(e 1+(K y-V y)) i) z*Q z a j+
+        Q z i a*D a (fun y=>(e 1+(K y-V y)) j) z))=_
     simp only [hD,hV]
     have hterm(a:I):(e 1+(K z-V z)) a*D a (fun y=>Q y i j) z=
         K z a*D a (fun y=>Q y i j) z := by
@@ -203,7 +262,7 @@ theorem chartLeadingLogColumn_angular_lie {Ω δ:ℝ} {g:MetricField} {Γ:E4→�
       · subst a; simp [h0]
       · by_cases h':a=1
         · subst a; simp [h1]
-        · simp [V,cylScaledGenerator,e,h,h',Ne.symm h,Ne.symm h']
+        · simp [V,cylScaledGenerator,e,h,h']
     have hterm' (a:I):
         (D a (fun y=>K y i) z-(if a=1 then Real.exp (z 1) else 0)*e 0 i)*Q z a j+
           Q z i a*(D a (fun y=>K y j) z-(if a=1 then Real.exp (z 1) else 0)*e 0 j)=
@@ -213,7 +272,6 @@ theorem chartLeadingLogColumn_angular_lie {Ω δ:ℝ} {g:MetricField} {Γ:E4→�
       · simp [h]
     simp only [hterm,hterm']
   rw [he,c.chartLeadingAngularPrincipal_killing hg hΩ hz]
-  rfl
 
 theorem chartLeadingLogTangential_commutator {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)
@@ -247,7 +305,7 @@ theorem chartLeadingLogTangential_commutator {Ω δ:ℝ} {g:MetricField} {Γ:E4�
     have hsum:(∑ a:I,e 1 a*D a (fun y=>B y i) z)=D 1 (fun y=>B y i) z := by
       rw [Finset.sum_eq_single 1]
       · simp [e]
-      · intro a _ ha;simp [e,ha,Ne.symm ha]
+      · intro a _ ha;simp [e,ha]
       · simp
     rw [hsum]
     change D 1 (fun y=>K y i-V y i) z=_

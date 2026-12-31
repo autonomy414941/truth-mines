@@ -38,7 +38,8 @@ lemma cylScale_smooth (i:I) : ContDiff ℝ ∞ (fun z:E=>NormalChart4.logBasisSc
   by_cases hi:i=0
   · simp only [NormalChart4.logBasisScale,hi,ite_true]
     exact (ContinuousLinearMap.proj (1:I) : E→L[ℝ]ℝ).contDiff.exp
-  · simp [NormalChart4.logBasisScale,hi]
+  · simp only [NormalChart4.logBasisScale,hi,ite_false]
+    exact contDiff_const
 
 lemma cylScale_D (z:E) (k i:I) :
     D k (fun y=>NormalChart4.logBasisScale y i) z=
@@ -58,7 +59,7 @@ lemma cylScaledPartial_basis (i:I) (f:E→ℝ) (z:E) :
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hj
-    simp [hj,Ne.symm hj]
+    simp [hj]
   · simp
 
 def cylScaledLie (X:E→E) (J:MetricField) (z:E) : Matrix I I ℝ :=
@@ -87,12 +88,16 @@ theorem cylScaledLie_eq {U:Set E} (ho:IsOpen U)
     unfold cylScaleMatrix
     change D k (fun y=>s y i*J y i j*s y j) z=_
     have hf:=((hJ i j).contDiffAt (ho.mem_nhds hz)).differentiableAt (by simp)
+    have h12:DifferentiableAt ℝ (fun y=>s y i*J y i j) z:=(hs i).mul hf
     unfold D
-    rw [Coordinate.partialAlong_mul e ((hs i).mul hf) (hs j),
-      Coordinate.partialAlong_mul e (hs i) hf]
+    rw [Coordinate.partialAlong_mul e (f₁:=fun y=>s y i*J y i j)
+      (f₂:=fun y=>s y j) h12 (hs j) k,
+      Coordinate.partialAlong_mul e (f₁:=fun y=>s y i)
+        (f₂:=fun y=>J y i j) (hs i) hf k]
     change (D k (fun y=>s y i) z*J z i j+s z i*D k (fun y=>J y i j) z)*s z j+
       s z i*J z i j*D k (fun y=>s y j) z=_
     rw [cylScale_D,cylScale_D]
+    dsimp only [s,D]
     ring
   have hx (k i:I):D k (fun y=>cylScaleVector X y i) z=
       s z i*(D k (fun y=>X y i) z+cylStructure k i*X z i) := by
@@ -102,26 +107,19 @@ theorem cylScaledLie_eq {U:Set E} (ho:IsOpen U)
       (((hX i).contDiffAt (ho.mem_nhds hz)).differentiableAt (by simp))]
     change D k (fun y=>s y i) z*X z i+s z i*D k (fun y=>X y i) z=_
     rw [cylScale_D]
+    dsimp only [s,D]
     ring
-  have hc (k i:I):s z k*cylStructure k i=cylStructure k i := by
-    by_cases h:k=1 ∧ i=0
-    · obtain ⟨rfl,rfl⟩:=h
-      simp [s,NormalChart4.logBasisScale,cylStructure,show (1:I)≠0 by decide]
-    · simp [cylStructure,h]
+  have hscale1:NormalChart4.logBasisScale z (1:I)=1 := by
+    simp [NormalChart4.logBasisScale,show (1:I)≠0 by decide]
   ext i j
   unfold cylPrincipalLie cylDirection
   simp_rw [hd,hx]
-  simp only [cylScaleVector,cylScaleMatrix,cylScaledLie,cylScaledPartial,mul_sub,
+  simp only [s,cylScaleVector,cylScaleMatrix,cylScaledLie,cylScaledPartial,mul_sub,
     sub_mul,Finset.sum_mul,Finset.mul_sum]
   congr 1 <;> exact Finset.sum_congr rfl (fun k _=>by
-    have hki:=hc k i
-    have hkj:=hc k j
-    change NormalChart4.logBasisScale z k*cylStructure k i=cylStructure k i at hki
-    change NormalChart4.logBasisScale z k*cylStructure k j=cylStructure k j at hkj
-    -- The only nontrivial structure coefficient has k=1.
     by_cases hk:k=1
     · subst k
-      simp only [NormalChart4.logBasisScale,show (1:I)≠0 by decide,ite_false,one_mul,mul_one] at *
+      simp only [hscale1,one_mul,mul_one]
       ring
     · simp [cylStructure,hk]
       ring)

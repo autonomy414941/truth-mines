@@ -36,10 +36,10 @@ theorem compact_angular_posDef_bound {K:Set E} (hK:IsCompact K)
   let F:E×(Fin 3→ℝ)→ℝ:=fun p=>p.2⬝ᵥ(Q p.1*ᵥp.2)
   have hF:ContinuousOn F (K×ˢ Sp) := by
     unfold F dotProduct Matrix.mulVec
-    exact continuousOn_finset_sum univ fun i _=>
+    exact continuousOn_finsetSum univ fun i _=>
       ((ContinuousLinearMap.proj i : (Fin 3→ℝ)→L[ℝ]ℝ).continuous.continuousOn.comp
         continuous_snd.continuousOn (fun _ h=>h.2)).mul
-      (continuousOn_finset_sum univ fun j _=>
+      (continuousOn_finsetSum univ fun j _=>
         ((hQ i j).comp continuous_fst.continuousOn (fun _ h=>h.1)).mul
           ((ContinuousLinearMap.proj j : (Fin 3→ℝ)→L[ℝ]ℝ).continuous.continuousOn.comp
             continuous_snd.continuousOn (fun _ h=>h.2)))

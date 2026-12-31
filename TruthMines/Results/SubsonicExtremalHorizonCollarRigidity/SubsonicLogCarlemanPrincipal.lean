@@ -104,12 +104,24 @@ theorem chartScaledPrincipal_horizon_forms {Ω δ:ℝ} {g:MetricField} {Γ:E4→
     · rw [h01]
       simp [e,hG.ne']
     · refine Fin.cases ?_ (fun a=>?_) i'
-      · rw [h11]
+      · change G*M 1 1=_
+        rw [h11]
         simp [e,hG.ne']
       · change G*M (angularIndex a) 1=_
         rw [(hK a).2.2.1]
-        simp [e,angularIndex,hG.ne']
-        field_simp [hG.ne']
+        change G*(G⁻¹*K a)=e 1 (angularIndex a)+(angularLift K (angularIndex a)-e 0 (angularIndex a))
+        have h0:angularIndex a≠0:=by
+          intro h
+          have hv:=congrArg Fin.val h
+          change a.val+2=0 at hv
+          omega
+        have h1:angularIndex a≠1:=by
+          intro h
+          have hv:=congrArg Fin.val h
+          change a.val+2=1 at hv
+          omega
+        rw [angularLift_angular]
+        simp [e,h0,h1,hG.ne']
   refine ⟨hC,?_⟩
   have hγ:c.chartHorizonAngularMetric g z=c.angularMetric g z := by
     simp [chartHorizonAngularMetric,hr]
@@ -122,9 +134,37 @@ theorem chartScaledPrincipal_horizon_forms {Ω δ:ℝ} {g:MetricField} {Γ:E4→
   ext i j
   simp only [Matrix.sub_apply,hN,chartLeadingAngularPrincipal,hγ,hΓ,cylOuter,
     chartLeadingScaledColumn,chartLeadingDrift]
+  have hK2:M 0 2=0 ∧ M 2 0=0 ∧ M 2 1=G⁻¹*K 0 ∧ M 1 2=G⁻¹*K 0:=hK 0
+  have hK3:M 0 3=0 ∧ M 3 0=0 ∧ M 3 1=G⁻¹*K 1 ∧ M 1 3=G⁻¹*K 1:=hK 1
+  have hK4:M 0 4=0 ∧ M 4 0=0 ∧ M 4 1=G⁻¹*K 2 ∧ M 1 4=G⁻¹*K 2:=hK 2
+  have hQ22:M 2 2=Q 0 0:=hQ 0 0
+  have hQ23:M 2 3=Q 0 1:=hQ 0 1
+  have hQ24:M 2 4=Q 0 2:=hQ 0 2
+  have hQ32:M 3 2=Q 1 0:=hQ 1 0
+  have hQ33:M 3 3=Q 1 1:=hQ 1 1
+  have hQ34:M 3 4=Q 1 2:=hQ 1 2
+  have hQ42:M 4 2=Q 2 0:=hQ 2 0
+  have hQ43:M 4 3=Q 2 1:=hQ 2 1
+  have hQ44:M 4 4=Q 2 2:=hQ 2 2
+  change G*M i j-(e 1 i+(angularLift K i-e 0 i))*(e 1 j+(angularLift K j-e 0 j))=
+    angularPrincipalLift (G • Q) i j-(angularLift K i-e 0 i)*(angularLift K j-e 0 j)
+  have hA22:angularPrincipalLift (G • Q) 2 2=G*Q 0 0:=rfl
+  have hA23:angularPrincipalLift (G • Q) 2 3=G*Q 0 1:=rfl
+  have hA24:angularPrincipalLift (G • Q) 2 4=G*Q 0 2:=rfl
+  have hA32:angularPrincipalLift (G • Q) 3 2=G*Q 1 0:=rfl
+  have hA33:angularPrincipalLift (G • Q) 3 3=G*Q 1 1:=rfl
+  have hA34:angularPrincipalLift (G • Q) 3 4=G*Q 1 2:=rfl
+  have hA42:angularPrincipalLift (G • Q) 4 2=G*Q 2 0:=rfl
+  have hA43:angularPrincipalLift (G • Q) 4 3=G*Q 2 1:=rfl
+  have hA44:angularPrincipalLift (G • Q) 4 4=G*Q 2 2:=rfl
+  have hL2:angularLift K 2=K 0:=rfl
+  have hL3:angularLift K 3=K 1:=rfl
+  have hL4:angularLift K 4=K 2:=rfl
   fin_cases i <;> fin_cases j <;>
-    simp [e,angularIndex,h00,h01,h10,h11,hK,hQ,K,Q,Matrix.smul_apply,smul_eq_mul,hG.ne'] <;>
-      field_simp [hG.ne'] <;> ring
+    simp [e,hL2,hL3,hL4,h00,h01,h10,h11,
+      hK2.1,hK2.2.1,hK2.2.2.1,hK2.2.2.2,hK3.1,hK3.2.1,hK3.2.2.1,hK3.2.2.2,
+      hK4.1,hK4.2.1,hK4.2.2.1,hK4.2.2.2,hQ22,hQ23,hQ24,hQ32,hQ33,hQ34,hQ42,hQ43,hQ44,
+      hA22,hA23,hA24,hA32,hA33,hA34,hA42,hA43,hA44,hG.ne']
 
 lemma chartLogPrincipal_radial_one {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ)

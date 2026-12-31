@@ -71,17 +71,22 @@ theorem chartLogPrincipal_lie_scale {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k
   have hF:ContDiffOn ℝ ∞ F W:=(c.chartAffineFromLog_smooth hg.smooth_Γ hR hsub sgn).mono
     (fun _ hy=>hy.1)
   have hmaps:MapsTo F W (radialCylinder U R):=fun _ hy=>c.chartAffineFromLog_maps hg hR hsub htrans hs hy
-  have hx(i:I):ContDiffOn ℝ ∞ (fun y=>X(F y) i) W :=
+  have hx(i:I):ContDiffOn ℝ ∞ (fun y=>X (F y) i) W :=
     ((allGeneratorFlat_iff (radialCylinder_open hU R)).mp (hX i)).1.comp hF hmaps
-  have hj(i j:I):ContDiffOn ℝ ∞ (fun y=>J(F y) i j) W :=
+  have hj(i j:I):ContDiffOn ℝ ∞ (fun y=>J (F y) i j) W :=
     ((allGeneratorFlat_iff (radialCylinder_open hU R)).mp (hJ i j)).1.comp hF hmaps
   rw [cylPrincipalLie_congr_local ho
     (fun y hy=>c.chartLogPrincipal_column_scale hg hR hsub htrans hs hy)
-    (fun y hy=>c.chartLogPrincipal_tangential_scale hg hR hsub htrans hs hy) hz,
-    cylScaledLie_eq ho hx hj hz]
+    (fun y hy=>c.chartLogPrincipal_tangential_scale hg hR hsub htrans hs hy) hz]
+  change cylPrincipalLie (cylScaleVector (fun y=>X (F y))) (cylScaleMatrix (fun y=>J (F y))) z=_
+  rw [cylScaledLie_eq ho hx hj hz]
   have he:=c.regularScaledLie_log_comp hg hR hU hsub htrans hs hX hJ hz
-  unfold cylScaleMatrix
-  simp only [he,Function.comp_apply]
+  ext i j
+  change logBasisScale z i*cylScaledLie (fun y=>X (F y)) (fun y=>J (F y)) z i j*logBasisScale z j =
+    logBasisScale z i*c.regularScaledLie Γ X J (F z) i j*logBasisScale z j
+  have hentry : cylScaledLie (fun y=>X (F y)) (fun y=>J (F y)) z i j =
+      c.regularScaledLie Γ X J (F z) i j := congrArg (fun M:Matrix I I ℝ=>M i j) he
+  rw [hentry]
 
 lemma chartLeadingScaledColumn_log_comp (Γ:E4→ℝ) (k:E4→E4) (sgn:ℝ) (z:E) :
     c.chartLeadingScaledColumn k (c.chartAffineFromLog Γ sgn z)=c.chartLeadingScaledColumn k z := by
@@ -99,14 +104,22 @@ lemma chartLeadingScaledTangential_log_comp {Ω δ:ℝ} {g:MetricField} {Γ:E4�
     ((c.chartHorizonDomain_time_shift_iff z ((sgn-1)*z 0)).mpr hz)]
   unfold chartLeadingScaledTangential
   rw [c.chartLeadingAngularPrincipal_shift hg hΩ hz _ 0 (Or.inl rfl)]
-  unfold cylOuter
+  congr 1
+  ext i j
+  change (c.chartLeadingDrift k (z+((sgn-1)*z 0) • e 0)-e 0) i*(c.chartLeadingDrift k (z+((sgn-1)*z 0) • e 0)-e 0) j=_
   rw [c.chartLeadingDrift_shift k _ z 0 (Or.inl rfl)]
+  rfl
 
 lemma chartLeadingScaledLieField_log_comp (Γ:E4→ℝ) (k:E4→E4) (sgn:ℝ) (z:E) :
     c.chartLeadingScaledLieField k (c.chartAffineFromLog Γ sgn z)=c.chartLeadingScaledLieField k z := by
-  unfold chartLeadingScaledLieField cylMixedOuter chartAffineFromLog
-  rw [c.chartLeadingDrift_shift k _ _ 1 (Or.inr rfl),
-    c.chartLeadingDrift_shift k _ _ 0 (Or.inl rfl)]
+  have hK : c.chartLeadingDrift k (c.chartAffineFromLog Γ sgn z)=c.chartLeadingDrift k z := by
+    unfold chartAffineFromLog
+    rw [c.chartLeadingDrift_shift k _ _ 1 (Or.inr rfl),c.chartLeadingDrift_shift k _ _ 0 (Or.inl rfl)]
+  ext i j
+  change e 0 i*(c.chartLeadingDrift k (c.chartAffineFromLog Γ sgn z)-e 0) j+
+    (c.chartLeadingDrift k (c.chartAffineFromLog Γ sgn z)-e 0) i*e 0 j=_
+  rw [hK]
+  rfl
 
 lemma chartLeadingScaledLieField_scale (k:E4→E4) (z:E) :
     cylScaleMatrix (c.chartLeadingScaledLieField k) z=
@@ -115,7 +128,7 @@ lemma chartLeadingScaledLieField_scale (k:E4→E4) (z:E) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [cylScaleMatrix,chartLeadingScaledLieField,cylMixedOuter,Matrix.add_apply,logBasisScale,
-      chartLeadingDrift,cylScaledGenerator,e,angularLift] <;> ring
+      chartLeadingDrift,cylScaledGenerator,e,angularLift]; ring
 
 theorem chartLogPrincipal_uniform_errors {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4→E4}
     (hg:SubsonicExtremalCollarVacuum S Ω g Γ k δ) (hΩ:Ω≠0)

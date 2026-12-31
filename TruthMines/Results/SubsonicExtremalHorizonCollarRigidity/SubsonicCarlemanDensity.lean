@@ -55,7 +55,7 @@ integrand.  The potential and explicit drift defect may have either sign.
 The defect cancels after summing the components of the true
 helical tensor system; no componentwise helical control is assumed. -/
 theorem subsonic_shifted_density_lower_defect {δ η C a a1 a3 x β u du V G K q qlie pot:ℝ}
-    (hδ:0<δ) (hη:0<η) (hηδ:η≤δ/8) (hη8:η≤1/8) (hC:0≤C)
+    (_hδ:0<δ) (hη:0<η) (hηδ:η≤δ/8) (hη8:η≤1/8) (hC:0≤C)
     (ha:1≤a) (haL:(2+2*C+η⁻¹)/η≤a)
     (ha1:0≤a1) (ha1a:a1≤a) (ha3:|a3|≤a) (hp:|pot|≤C)
     (hdef:a-a1≤β*x) (hG:0≤G)
@@ -90,8 +90,8 @@ theorem subsonic_shifted_density_lower_defect {δ η C a a1 a3 x β u du V G K q
   have hpot' : -2*a*C*u^2≤ -2*a*pot*u^2 := by
     have hp' := (abs_le.mp hp).2
     nlinarith only [mul_le_mul_of_nonneg_left hp' (show 0≤2*a*u^2 by positivity)]
-  have h3' : -a*u^2≤ -a3*u^2 :=
-    neg_le_neg (mul_le_mul_of_nonneg_right (abs_le.mp ha3).2 (sq_nonneg u))
+  have h3' : -a*u^2≤ -a3*u^2 := by
+    nlinarith only [mul_le_mul_of_nonneg_right (abs_le.mp ha3).2 (sq_nonneg u)]
   have hL' : 2+2*C+η⁻¹≤η*a := by
     have hh:=(div_le_iff₀ hη).mp haL
     simpa only [mul_comm a η] using hh

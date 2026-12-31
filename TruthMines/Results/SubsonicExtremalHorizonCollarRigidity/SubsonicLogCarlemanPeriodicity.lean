@@ -30,7 +30,7 @@ lemma chartAffineFromLog_time_shift (Γ:E4→ℝ) (sgn s:ℝ) (z:E) :
   unfold chartAffineFromLog
   rw [c.chartCalibration_add_time]
   funext i
-  fin_cases i <;> simp [e] <;> ring
+  fin_cases i <;> simp [e]; ring
 
 lemma chartLogDomain_time_shift {Γ:E4→ℝ} {U:Set E} {R:ℝ}
     (htrans:∀ s:ℝ,∀ x:E,x∈U↔HorizonShell4.vTranslationFlow s x∈U)
@@ -41,7 +41,9 @@ lemma chartLogDomain_time_shift {Γ:E4→ℝ} {U:Set E} {R:ℝ}
   refine ⟨?_,?_⟩
   · rw [he,←congrFun (HorizonShell4.vTranslationFlow_eq_add s) (radialScale 0 z)]
     exact (htrans s (radialScale 0 z)).mp hz.1
-  · simpa [e,c.chartCalibration_add_time] using hz.2
+  · change c.chartCalibration Γ (z+s • e 0)*Real.exp (-(z+s • e 0) 1)<R
+    rw [c.chartCalibration_add_time]
+    simpa [e] using hz.2
 
 lemma chartAffineFromLog_fderiv_shift {Γ:E4→ℝ} {sgn s:ℝ} {z:E}
     (hf:DifferentiableAt ℝ (c.chartAffineFromLog Γ sgn) (z+s • e 0)) :
@@ -80,7 +82,7 @@ lemma metric_signed_period {Ω:ℝ} {g:MetricField} (hg:GaussianNullVacuumData4 
       change proj4 (z+(-P) • e 0)∈c.coord.target
       have he:proj4 (z+(-P) • e 0)=proj4 z:=by
         funext i;change z i.succ+(-P)*e 0 i.succ=_
-        simp [e]
+        simp [e,proj4]
       rwa [he]
     have h:=c.spacetimeInverse_periodic hg hΩ hz'
     rw [congrFun (HorizonShell4.vTranslationFlow_eq_add P) (z+(-P) • e 0),
@@ -104,6 +106,7 @@ theorem chartLogMetric_periodic {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4�
     (c.chartAffineFromLog Γ sgn)
   have hJ:J z'=J z:=by
     ext i j
+    change Coordinate.jacobian e (fun a=>(ContinuousLinearMap.proj a:E→L[ℝ]ℝ)) (c.chartAffineFromLog Γ sgn) z' i j = Coordinate.jacobian e (fun a=>(ContinuousLinearMap.proj a:E→L[ℝ]ℝ)) (c.chartAffineFromLog Γ sgn) z i j
     rw [c.chartAffineLog_jacobian_eq (hd z' hz'),c.chartAffineLog_jacobian_eq (hd z hz),
       c.chartAffineFromLog_fderiv_shift (hd z' hz')]
   have hF:=c.chartAffineFromLog_time_shift Γ sgn P z
@@ -111,8 +114,8 @@ theorem chartLogMetric_periodic {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {k:E4�
   have hM:=c.metric_signed_period hg.toGaussianNullVacuumData4 hΩ hw hs
   have h:=c.chartLogMetric_pullback hg hR hU hsub htrans hs hz
   have h':=c.chartLogMetric_pullback hg hR hU hsub htrans hs hz'
-  change c.chartLogMetric g Γ sgn z=J zᵀ*c.metric g (c.chartAffineFromLog Γ sgn z)*J z at h
-  change c.chartLogMetric g Γ sgn z'=J z'ᵀ*c.metric g (c.chartAffineFromLog Γ sgn z')*J z' at h'
+  change c.chartLogMetric g Γ sgn z=(J z)ᵀ*c.metric g (c.chartAffineFromLog Γ sgn z)*J z at h
+  change c.chartLogMetric g Γ sgn z'=(J z')ᵀ*c.metric g (c.chartAffineFromLog Γ sgn z')*J z' at h'
   rw [h',h,hJ,hF,hM]
 
 end NormalChart4

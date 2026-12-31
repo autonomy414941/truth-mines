@@ -58,7 +58,7 @@ lemma chartSectionDensity_pos {Ω:ℝ} {g:MetricField} (hg:GaussianNullVacuumDat
 lemma chartSectionDensity_smooth {Ω:ℝ} {g:MetricField} (hg:GaussianNullVacuumData4 S Ω g) :
     ContDiffOn ℝ ∞ (c.chartSectionDensity g) c.chartHorizonDomain :=
   coordinateDensity_smooth (c.chartLeadingAuxMetric_smooth hg)
-    (fun z hz=>c.chartLeadingAuxMetric_det_ne_zero hg hz)
+    (fun _ hz=>c.chartLeadingAuxMetric_det_ne_zero hg hz)
 
 lemma chartSectionDensity_shift {Ω:ℝ} {g:MetricField} (hg:GaussianNullVacuumData4 S Ω g)
     (hΩ:Ω≠0) {z:E} (hz:z∈c.chartHorizonDomain) (s:ℝ) (i:I) (hi:i=0∨i=1) :
@@ -88,7 +88,7 @@ lemma chartHorizonDomain_time_shift_iff (z:E) (s:ℝ) :
   have he:proj4 (horizonProjectCLM z+s • e 0)=proj4 (horizonProjectCLM z) := by
     funext i
     change horizonProjectCLM z i.succ+s*e 0 i.succ=_
-    simp [e]
+    simp [e,proj4]
   rw [he]
 
 lemma chartLogDomain_horizonDomain {U:Set E} {R:ℝ} (hR:0<R)
@@ -217,11 +217,11 @@ theorem regularDensityGradient_log_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} 
   have hdSmooth:=((allGeneratorFlat_iff hA).mp hd).1.comp hF hmaps
   have hrSmooth:=((allGeneratorFlat_iff hA).mp hr).1.comp hF hmaps
   have hlSmooth:=((allGeneratorFlat_iff hA).mp hl).1.comp hF hmaps
-  have hdPos(y:E)(hy:y∈W):0<d(F y):=neg_pos.mpr (c.chartScaledBlock_det_neg hg hsub (hmaps hy))
-  have hrPos(y:E)(hy:y∈W):0<r(F y):=hp _ (hmaps hy)
+  have hdPos(y:E)(hy:y∈W):0<d (F y):=neg_pos.mpr (c.chartScaledBlock_det_neg hg hsub (hmaps hy))
+  have hrPos(y:E)(hy:y∈W):0<r (F y):=hp _ (hmaps hy)
   let f1:E→ℝ:=fun y=> -y 1
-  let f2:E→ℝ:=fun y=>(1/2:ℝ)*Real.log (d(F y))
-  let f3:E→ℝ:=fun y=>Real.log (r(F y))
+  let f2:E→ℝ:=fun y=>(1/2:ℝ)*Real.log (d (F y))
+  let f3:E→ℝ:=fun y=>Real.log (r (F y))
   let f4:E→ℝ:=l∘F
   have hf1:ContDiffOn ℝ ∞ f1 W:=
     (ContinuousLinearMap.proj (1:I):E→L[ℝ]ℝ).contDiff.neg.contDiffOn
@@ -245,14 +245,15 @@ theorem regularDensityGradient_log_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} 
   rw [heD,mul_sub,mul_add,mul_add]
   have hf1D:D i f1 z= -(if i=1 then 1 else 0) := by
     unfold f1
-    rw [cylRadialFunction_D ((hasDerivAt_id (z 1)).neg)]
+    have hneg : HasDerivAt (fun x : ℝ => -x) (-1) (z 1) := (hasDerivAt_id (z 1)).neg
+    rw [cylRadialFunction_D hneg i]
     split <;> simp
-  have hf2D:D i f2 z=(1/2:ℝ)*((d(F z))⁻¹*D i (d∘F) z) := by
+  have hf2D:D i f2 z=(1/2:ℝ)*((d (F z))⁻¹*D i (d∘F) z) := by
     unfold f2 D Coordinate.partialAlong
     change fderiv ℝ (fun y=>(1/2:ℝ)*Real.log ((d∘F) y)) z (e i)=_
     rw [((hdiff hdSmooth).hasFDerivAt.log (hdPos z hz).ne' |>.const_mul (1/2:ℝ)).fderiv]
     rfl
-  have hf3D:D i f3 z=(r(F z))⁻¹*D i (r∘F) z := by
+  have hf3D:D i f3 z=(r (F z))⁻¹*D i (r∘F) z := by
     unfold f3 D Coordinate.partialAlong
     change fderiv ℝ (fun y=>Real.log ((r∘F) y)) z (e i)=_
     rw [((hdiff hrSmooth).hasFDerivAt.log (hrPos z hz).ne').fderiv]
@@ -260,9 +261,9 @@ theorem regularDensityGradient_log_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} 
   have h1:=c.regularScaledIter_log_comp hg hR hU hsub htrans hs hd [i] hz
   have h2:=c.regularScaledIter_log_comp hg hR hU hsub htrans hs hr [i] hz
   have h3:=c.regularScaledIter_log_comp hg hR hU hsub htrans hs hl [i] hz
-  change logBasisScale z i*D i (d∘F) z=_ at h1
-  change logBasisScale z i*D i (r∘F) z=_ at h2
-  change logBasisScale z i*D i (l∘F) z=_ at h3
+  change logBasisScale z i*D i (d∘F) z=c.regularScaledDerivative Γ i d (F z) at h1
+  change logBasisScale z i*D i (r∘F) z=c.regularScaledDerivative Γ i r (F z) at h2
+  change logBasisScale z i*D i (l∘F) z=c.regularScaledDerivative Γ i l (F z) at h3
   rw [hf1D,hf2D,hf3D]
   change _-logBasisScale z i*D i (l∘F) z=_
   rw [h3]
@@ -270,11 +271,11 @@ theorem regularDensityGradient_log_eq {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} 
     by_cases hi:i=1
     · subst i;simp [logBasisScale,show (1:I)≠0 by decide]
     · simp [hi]
-  unfold regularDensityGradient
+  change _=(1/2:ℝ)*(d (F z))⁻¹*c.regularScaledDerivative Γ i d (F z)+(r (F z))⁻¹*c.regularScaledDerivative Γ i r (F z)-c.regularScaledDerivative Γ i l (F z)-(if i=1 then 1 else 0)
   simp only [mul_neg,hs1,←mul_assoc]
   nlinarith only [h1,h2,
-    congrArg (fun x:ℝ=>(1/2:ℝ)*(d(F z))⁻¹*x) h1,
-    congrArg (fun x:ℝ=>(r(F z))⁻¹*x) h2]
+    congrArg (fun x:ℝ=>(1/2:ℝ)*(d (F z))⁻¹*x) h1,
+    congrArg (fun x:ℝ=>(r (F z))⁻¹*x) h2]
 
 end NormalChart4
 

@@ -24,25 +24,29 @@ lemma angularPrincipalLift_quadratic (Q:Matrix (Fin 3) (Fin 3) ℝ) (v:E) :
     (∑ i:I,∑ j:I,angularPrincipalLift Q i j*v j*v i)=
       let ξ:=fun a:Fin 3=>v (angularIndex a)
       ξ⬝ᵥ(Q*ᵥξ) := by
-  rw [Fin.sum_univ_succ,Fin.sum_univ_succ]
-  simp only [angularPrincipalLift_left_zero,angularPrincipalLift_left_one,zero_mul,
-    Finset.sum_const_zero,zero_add]
-  have he(a:Fin 3):(∑ j:I,angularPrincipalLift Q (angularIndex a) j*v j*v (angularIndex a))=
-      ∑ b:Fin 3,Q a b*v (angularIndex b)*v (angularIndex a) := by
-    rw [Fin.sum_univ_succ,Fin.sum_univ_succ]
-    simp
-  change (∑ a:Fin 3,∑ j:I,angularPrincipalLift Q (angularIndex a) j*v j*v (angularIndex a))=_
-  simp_rw [he]
-  unfold dotProduct Matrix.mulVec
-  simp only [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>by ring
+  have h22:angularPrincipalLift Q 2 2=Q 0 0 := rfl
+  have h23:angularPrincipalLift Q 2 3=Q 0 1 := rfl
+  have h24:angularPrincipalLift Q 2 4=Q 0 2 := rfl
+  have h32:angularPrincipalLift Q 3 2=Q 1 0 := rfl
+  have h33:angularPrincipalLift Q 3 3=Q 1 1 := rfl
+  have h34:angularPrincipalLift Q 3 4=Q 1 2 := rfl
+  have h42:angularPrincipalLift Q 4 2=Q 2 0 := rfl
+  have h43:angularPrincipalLift Q 4 3=Q 2 1 := rfl
+  have h44:angularPrincipalLift Q 4 4=Q 2 2 := rfl
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,dotProduct,Matrix.mulVec,angularIndex]
+  norm_num
+  simp only [h22,h23,h24,h32,h33,h34,h42,h43,h44]
+  ring
 
 lemma angularLift_direction (V:E→(Fin 3→ℝ)) (u:E→ℝ) (z:E) :
     cylDirection (fun y=>angularLift (V y)) u z=
       V z ⬝ᵥ (fun a:Fin 3=>D (angularIndex a) u z) := by
-  unfold cylDirection dotProduct
-  rw [Fin.sum_univ_succ,Fin.sum_univ_succ]
-  simp
+  have h2:angularLift (V z) 2=V z 0 := rfl
+  have h3:angularLift (V z) 3=V z 1 := rfl
+  have h4:angularLift (V z) 4=V z 2 := rfl
+  simp only [cylDirection,dotProduct,Fin.sum_univ_succ,Fin.sum_univ_zero,angularIndex]
+  norm_num
+  simp only [h2,h3,h4]
 
 namespace NormalChart4
 variable {S:HorizonShell4} (c:NormalChart4 S)
@@ -112,7 +116,7 @@ theorem chartLeadingAngular_subsonic {Ω δ:ℝ} {g:MetricField} {Γ:E4→ℝ} {
   change _≤(1-δ/2)*(ξ⬝ᵥ(c.chartLeadingAngularPrincipal3 g Γ z*ᵥξ))+_
   unfold chartLeadingAngularPrincipal3 chartHorizonGamma chartHorizonAngularMetric
   rw [Matrix.smul_mulVec,dotProduct_smul,smul_eq_mul]
-  exact he
+  simpa only [mul_assoc] using he
 
 end NormalChart4
 end TruthMines.Results.SubsonicExtremalHorizonCollarRigidity

@@ -111,9 +111,11 @@ theorem cylLogCarleman_conjugation {P α β ε:ℝ} (hε:0<ε)
     (fun y _=>hphase y) (mem_univ z)
   have hH' : H (M u) z = m z*H u z := by
     exact congrArg (fun L:Module.End ℝ (CylTestFn P)=>L u z) hH
+  simp only [pow_two,two_mul,Module.End.mul_apply,LinearMap.add_apply,LinearMap.sub_apply]
   change cylSkewDerivative μ X (cylSkewDerivative μ X (fun y=>m y*u y)) z+
     H (M u) z=m z*(cylSkewDerivative μ X (cylSkewDerivative μ X u) z+
-      H u z+a z*(a z*u z)-2*(a z*cylSkewDerivative μ X u z)-
+      H u z+a z*(a z*u z)-
+      (a z*cylSkewDerivative μ X u z+a z*cylSkewDerivative μ X u z)-
       cylDirection X a z*u z)
   rw [hsq,hH']
   ring
