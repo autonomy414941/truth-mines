@@ -18,6 +18,7 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
+open TruthMines.Core.Combinatorics.Words (Sampling along)
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open Filter Real Finset
 open scoped Classical Topology

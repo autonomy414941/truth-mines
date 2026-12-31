@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ResidueFamily
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueFamily
 
 /-!
 # Multiplication on boxes of rational residues
@@ -15,7 +15,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Submodule
 
@@ -61,7 +63,7 @@ theorem stride (h : Acts F x R w d l z) : Acts F x (R.stride l) w d 1 z := by
   rw [Nat.succ_mul]
   exact h _
 
-theorem level (h : z ∈ MahlerPeriods.level F x d) : Acts F x R w d l z := by
+theorem level (h : z ∈ RadixActions.level F x d) : Acts F x R w d l z := by
   apply of_basis
   intro m i
   rw [mul_comm _ z]
@@ -75,7 +77,7 @@ theorem approx (h : Acts F x R w d l z) (hu : u - z ∈ growth (-w)) :
   rw [← sub_add_cancel u z, mul_add]
   have hh : complexify (R.v m i) * (u-z) ∈ growth (-w) := by
     simpa only [zero_add] using growth.mul (R.bounded m i) hu
-  exact Submodule.add_mem _ (le_sup_right (a := MahlerPeriods.level F x d * R.span F (m+l))
+  exact Submodule.add_mem _ (le_sup_right (a := RadixActions.level F x d * R.span F (m+l))
     (b := (growth (-w)).restrictScalars F) hh) (h.apply (R.mem F m i))
 
 theorem add (h : Acts F x R w d l z) (g : Acts F x R w d l u) :
@@ -87,10 +89,10 @@ theorem add (h : Acts F x R w d l z) (g : Acts F x R w d l u) :
 
 theorem extend (h : Acts F x R W d l z)
     (hg : generators F x ≤ (growth H).restrictScalars F) (hw : w + k * H ≤ W)
-    (hu : u ∈ MahlerPeriods.level F x k * R.span F m) :
-    u * z ∈ MahlerPeriods.level F x (k+d) * R.span F (m+l) ⊔
+    (hu : u ∈ RadixActions.level F x k * R.span F m) :
+    u * z ∈ RadixActions.level F x (k+d) * R.span F (m+l) ⊔
       (growth (-w)).restrictScalars F := by
-  have hh := mul_le_mul' (le_refl (MahlerPeriods.level F x k)) (h m)
+  have hh := mul_le_mul' (le_refl (RadixActions.level F x k)) (h m)
   rw [← mul_assoc, Submodule.mul_sup, ← mul_assoc] at hh
   apply (hh.trans (sup_le_sup (mul_le_mul' level_mul le_rfl) ?_))
     (mul_mem_mul hu (mem_span_singleton_self _))
@@ -129,4 +131,4 @@ theorem right (h : Acts F x S w d l z) (R : ResidueFamily C) :
     using h.left R m
 
 end Acts
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

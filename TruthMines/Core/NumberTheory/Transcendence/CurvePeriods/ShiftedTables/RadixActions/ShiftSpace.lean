@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Radices
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Radices
 
 /-!
 # Variable positions in approximants
@@ -15,7 +15,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence Filter
 
@@ -146,4 +148,4 @@ theorem ShiftApprox.mul (ha : ShiftApprox F B x k a) (hb : ShiftApprox F B x l b
   simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply]
   ring
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

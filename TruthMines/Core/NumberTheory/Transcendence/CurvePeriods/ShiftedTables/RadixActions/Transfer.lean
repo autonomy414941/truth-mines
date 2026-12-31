@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Approximation
-import TruthMines.Results.MahlerPeriods.RationalPencil
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Approximation
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.RationalPencil
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodSubspace
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Integer
 
@@ -24,7 +24,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Module Core.NumberTheory.Transcendence
 
@@ -47,7 +49,7 @@ omit [Fintype I] in
 private theorem lower_steps (hsub : ProductBound E) (hstep : RankStep F E C y)
     (hD : 0 < D) (hH : 0 < H)
     (hw : 3 * (D * H + A) ≤ w)
-    (hb : ∀ n : ℕ, HeightBound (fun a : Box ι n => monomial x a) (n * H))
+    (hb : ∀ n : ℕ, HeightBound (fun a : Powers ι n => powerProduct x _ a) (n * H))
     (ha : ∀ i, Acts F x R W d 1 (fun _ => y i)) (r m : ℕ)
     (hW : w + ((Fintype.card ι * D + m * d : ℕ) : ℝ) * H ≤ W) :
     m * boxRank R x D r ≤ 2 * (C * finrank F
@@ -84,7 +86,7 @@ private theorem transfer (hsub : ProductBound E) (hstep : RankStep F E C y)
   let M := Fintype.card ι + 1
   obtain ⟨J, hJ⟩ := exists_nat_ge (M * H + 3 * (H + A))
   let L := M + J
-  let N := 4 * C * Fintype.card (Box ι L) + 1
+  let N := 4 * C * Fintype.card (Powers ι L) + 1
   let D := N * d + 1
   let w := 3 * (D * H + A)
   let k := Fintype.card ι * D + N * d
@@ -112,8 +114,8 @@ private theorem transfer (hsub : ProductBound E) (hstep : RankStep F E C y)
     (J * D) L hj hb'
   have hle := hl.trans (Nat.mul_le_mul_left 2
     (Nat.mul_le_mul_left C (hu.trans (Nat.mul_le_mul_left _ hr))))
-  rw [show 2 * (C * (Fintype.card (Box ι L) * (2 * boxRank R x D r))) =
-    4 * C * Fintype.card (Box ι L) * boxRank R x D r by ring] at hle
+  rw [show 2 * (C * (Fintype.card (Powers ι L) * (2 * boxRank R x D r))) =
+    4 * C * Fintype.card (Powers ι L) * boxRank R x D r by ring] at hle
   exact (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self _) hp).not_ge hle
 
 theorem digit_actions (hx : ∀ i, LinearHeight (x i))
@@ -185,14 +187,4 @@ theorem independent_of_actions [Module.Finite ℚ F]
   rw [finrank_mul_finrank, finrank_mul_finrank]
   exact rational_rank_increment hy hc he (U.restrictScalars ℚ) (V.restrictScalars ℚ) h
 
-/-- Over a fixed number field of approximation coefficients the transfer
-works for every Archimedean product bound, including fields that omit
-algebraic numbers. -/
-theorem independent_of_finite_approximates [Module.Finite ℚ F]
-    [CharZero E] (hsub : ProductBound E) (hx : ∀ i, LinearHeight (x i))
-    (ha : ∀ i, ShiftApprox F B x d (y i)) (hy : LinearIndependent qbar y) :
-    LinearIndependent E y := by
-  obtain ⟨ι', fi, z, hz, hm⟩ := digit_actions hx ha
-  exact independent_of_actions hsub hz (cost_nonneg B) hm hy
-
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

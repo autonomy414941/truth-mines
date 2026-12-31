@@ -15,7 +15,7 @@ selected coordinates and annihilates the remaining ones.
 public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Module
 
@@ -83,4 +83,4 @@ theorem elimination (F : Type*) [Field F] [Algebra F L] [Module F V] [IsScalarTo
     simpa only [A, Matrix.of_apply, IsScalarTower.algebraMap_smul, f,
       Fintype.linearCombination_apply] using hz
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

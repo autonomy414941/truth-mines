@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open scoped Classical
 
 open Core.Combinatorics.Words
@@ -35,7 +36,7 @@ theorem one_exception (hK : ProductField K) (ha : ∀ i, 1 < a i)
   obtain ⟨B,hB⟩ := few_words_of_not_growth (ha j) hj
   obtain ⟨σ,hs⟩ := sampling_of_frequently hB
   have ht : Transcendental K (x j : ℂ) := fun h =>
-    hj (hK.complexity_growth (ha j) (hx j) h)
+    hj (TruthMines.MahlerPeriods.ProductField.complexity_growth hK (ha j) (hx j) h)
   refine algebraicIndependent_of_set_of_finite {j}
     ((algebraicIndependent_singleton_iff (⟨j,rfl⟩ : ({j} : Set I))).mpr ht) ?_
   intro t _ _ i hij hit

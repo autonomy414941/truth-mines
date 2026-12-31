@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Avoidance
-import TruthMines.Results.MahlerPeriods.Elimination
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Avoidance
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Elimination
 
 /-!
 # Rank retained at finite precision
@@ -18,7 +18,10 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (atScale atScale_eq)
 
 open Filter Module Core.NumberTheory.Transcendence
 
@@ -89,7 +92,7 @@ private theorem small_row (hH : 0 < H) (hw : 3 * H ≤ w)
 private theorem sample_ne_zero (hH : 0 < H) (hw : 3 * H ≤ w)
     (hp : ∀ᶠ n in along, d n ≠ 0 ∧ ‖d n‖ ≤ scale H n ∧
       ∀ i, (p n i : ℚ) = d n * x i n ∧ ‖p n i‖ ≤ scale H n)
-    (hx : LinearIndependent ℚ (germ ∘ x)) (i : ι) :
+    (hx : LinearIndependent ℚ (atScale ∘ x)) (i : ι) :
     sample w (complexify (x i)) ≠ 0 := by
   classical
   intro hi
@@ -98,7 +101,7 @@ private theorem sample_ne_zero (hH : 0 < H) (hw : 3 * H ≤ w)
   have h := small_row (p := p) (d := d) hH hw
     (hp.mono fun _ hn => ⟨hn.2.1, fun j => (hn.2.2 j).1⟩) _ he
   apply hx.ne_zero i
-  apply germ_eq_zero.mpr
+  refine ((atScale_eq (y := (0 : ℕ → ℚ))).mpr ?_).trans (map_zero _)
   filter_upwards [h, hp, (eventually_gt_atTop 0).filter_mono along_le] with n hn hm hn'
   rw [single_dotProduct, one_mul, cast_norm] at hn
   have hlt : scale (-H) n < 1 := Real.exp_lt_one_iff.mpr
@@ -117,7 +120,7 @@ private theorem sample_ne_zero (hH : 0 < H) (hw : 3 * H ≤ w)
 least half the rational dimension survives after extending scalars. -/
 theorem sample_rank {L : Type} [Field L] [Algebra L ℂ] (hsub : ProductBound L)
     (hH : 0 < H) (hw : 3 * H ≤ w)
-    (hb : HeightBound x H) (hx : LinearIndependent ℚ (germ ∘ x)) :
+    (hb : HeightBound x H) (hx : LinearIndependent ℚ (atScale ∘ x)) :
     Fintype.card ι ≤ 2 * finrank L
       (Submodule.span L (Set.range (fun i => sample w (complexify (x i))))) := by
   classical
@@ -155,4 +158,4 @@ theorem sample_rank {L : Type} [Field L] [Algebra L ℂ] (hsub : ProductBound L)
   · intro j hj
     exact hq ⟨j, Finset.mem_compl.mpr hj⟩
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

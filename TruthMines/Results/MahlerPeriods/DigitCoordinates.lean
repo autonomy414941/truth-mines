@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.CompressedSteps
-public import TruthMines.Results.MahlerPeriods.ShiftSpace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ShiftSpace
 
 /-!
 # Height and precision for digit coordinates
@@ -18,6 +18,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Filter
 

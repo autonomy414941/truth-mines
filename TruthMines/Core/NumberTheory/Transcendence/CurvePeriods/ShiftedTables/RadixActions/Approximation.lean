@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.SampledLevels
-public import TruthMines.Results.MahlerPeriods.ResidueAction
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.SampledLevels
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueAction
 
 /-!
 # Multiplication at fixed precision
@@ -16,7 +16,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -68,4 +70,4 @@ theorem Acts.sampled {W : ℝ} (h : Acts F x R W d 1 (fun _ => a))
   rw [← he, sub_add_eq_sub_sub, sub_self, zero_sub]
   exact (growth (-w)).neg_mem ht
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

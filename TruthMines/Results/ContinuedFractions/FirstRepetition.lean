@@ -17,7 +17,7 @@ noncomputable section
 namespace TruthMines.ContinuedFractions
 open TruthMines.Core.NumberTheory.ContinuedFractions
 
-open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence.CurvePeriods
+open Filter Core.Combinatorics.Words Core.NumberTheory.Transcendence.CurvePeriods
 
 variable {b n H : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 

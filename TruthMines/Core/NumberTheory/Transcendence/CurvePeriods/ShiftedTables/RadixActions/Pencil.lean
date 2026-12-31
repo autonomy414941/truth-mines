@@ -17,7 +17,7 @@ closed field with no singular member stays so under extension of scalars.
 public section
 noncomputable section
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Module
 
@@ -138,4 +138,4 @@ theorem rank_increment {y : ι → L} (hy : LinearIndependent E y)
     exact (smul_eq_zero.mp he).resolve_left hne
   exact pencil_independent a hinj hc
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

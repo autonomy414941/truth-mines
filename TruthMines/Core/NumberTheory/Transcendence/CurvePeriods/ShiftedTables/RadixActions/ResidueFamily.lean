@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ResidueBoxes
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueBoxes
 
 /-!
 # Families of rational residues
@@ -15,7 +15,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Module
 
@@ -115,7 +117,7 @@ def stride (k : ℕ) : ResidueFamily C where
 open scoped Classical in
 def digits {κ : Type} [Fintype κ] (B : Finset Radix) (f : κ → Positions) :
     ResidueFamily (∑ b ∈ B, b.cost) where
-  I m := Box κ m
+  I m := Powers κ m
   ft _ := inferInstance
   v _ a := residue B (total f a)
   nonneg := cost_nonneg B
@@ -125,8 +127,8 @@ def digits {κ : Type} [Fintype κ] (B : Finset Radix) (f : κ → Positions) :
     rintro _ ⟨a, rfl⟩
     exact ⟨fun j => ⟨(a j).val, (a j).isLt.trans_le (Nat.succ_le_succ h)⟩, rfl⟩
   bounded _ _ := residue_growth _ _
-  height m := (height_residues B).comp (fun a : Box κ m => total f a)
-  poly := ⟨1, Fintype.card κ, fun m => by simp [Box]⟩
+  height m := (height_residues B).comp (fun a : Powers κ m => total f a)
+  poly := ⟨1, Fintype.card κ, fun m => by simp [Powers]⟩
 
 end ResidueFamily
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

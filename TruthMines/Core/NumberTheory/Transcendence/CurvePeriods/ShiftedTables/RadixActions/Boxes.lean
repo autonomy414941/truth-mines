@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.Levels
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.Levels
 
 /-!
 # Comparing partial and total degrees
@@ -16,7 +16,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 open scoped Pointwise
@@ -27,22 +29,22 @@ variable {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ} {D E : ℕ}
 
 /-- Span of all the monomials with partial degrees bounded by `D`. -/
 def boxSpan (F : IntermediateField ℚ ℂ) (x : ι → ℕ → ℚ) (D : ℕ) : Submodule F (ℕ → ℂ) :=
-  Submodule.span F (Set.range fun a : Box ι D => complexify (monomial x a))
+  Submodule.span F (Set.range fun a : Powers ι D => complexify (powerProduct x _ a))
 
-theorem mem_boxSpan (x : ι → ℕ → ℚ) (a : Box ι D) : complexify (monomial x a) ∈ boxSpan F x D :=
+theorem mem_boxSpan (x : ι → ℕ → ℚ) (a : Powers ι D) : complexify (powerProduct x _ a) ∈ boxSpan F x D :=
   Submodule.subset_span (Set.mem_range_self a)
 
 theorem one_le_boxSpan : 1 ≤ boxSpan F x D := by
   rw [Submodule.one_le]
-  simpa using mem_boxSpan (F := F) x (0 : Box ι D)
+  simpa using mem_boxSpan (F := F) x (0 : Powers ι D)
 
 theorem generators_le_boxSpan : generators F x ≤ boxSpan F x 1 := by
   classical
   refine sup_le one_le_boxSpan (Submodule.span_le.mpr ?_)
   rintro _ ⟨i, rfl⟩
-  let a : Box ι 1 := fun j => if j = i then 1 else 0
-  have he : monomial x a = x i := by
-    unfold monomial
+  let a : Powers ι 1 := fun j => if j = i then 1 else 0
+  have he : powerProduct x _ a = x i := by
+    unfold powerProduct
     rw [Finset.prod_eq_single i]
     · simp [a]
     · intro j _ hj
@@ -55,10 +57,10 @@ theorem boxSpan_mul : boxSpan F x D * boxSpan F x E ≤ boxSpan F x (D + E) := b
   unfold boxSpan
   rw [Submodule.span_mul_span, Submodule.span_le]
   rintro _ ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, rfl⟩
-  let c : Box ι (D + E) := fun i =>
+  let c : Powers ι (D + E) := fun i =>
     ⟨(a i).val + (b i).val, by have := (a i).isLt; have := (b i).isLt; omega⟩
   apply Submodule.subset_span
-  exact ⟨c, by simp [monomial, c, pow_add, Finset.prod_mul_distrib]⟩
+  exact ⟨c, by simp [powerProduct, c, pow_add, Finset.prod_mul_distrib]⟩
 
 theorem pow_le_boxSpan : generators F x ^ D ≤ boxSpan F x D := by
   induction D with
@@ -68,7 +70,7 @@ theorem pow_le_boxSpan : generators F x ^ D ≤ boxSpan F x D := by
     exact (mul_le_mul' ih generators_le_boxSpan).trans boxSpan_mul
 
 omit [Fintype ι] in
-private theorem prod_generators_mem (a : Box ι D) (s : Finset ι) :
+private theorem prod_generators_mem (a : Powers ι D) (s : Finset ι) :
     ∏ i ∈ s, complexify (x i) ^ (a i).val ∈ generators F x ^ (s.card * D) := by
   classical
   induction s using Finset.induction_on with
@@ -81,10 +83,10 @@ private theorem prod_generators_mem (a : Box ι D) (s : Finset ι) :
 theorem boxSpan_le_pow : boxSpan F x D ≤ generators F x ^ (Fintype.card ι * D) := by
   apply Submodule.span_le.mpr
   rintro _ ⟨a, rfl⟩
-  simpa [monomial, map_prod] using prod_generators_mem (F := F) (x := x) a Finset.univ
+  simpa [powerProduct, map_prod] using prod_generators_mem (F := F) (x := x) a Finset.univ
 
 theorem generators_growth [Sampling] {H : ℝ}
-    (h : ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H)) :
+    (h : ∀ D : ℕ, HeightBound (fun a : Powers ι D => powerProduct x _ a) (D * H)) :
     generators F x ≤ (growth H).restrictScalars F := by
   refine generators_le_boxSpan.trans (Submodule.span_le.mpr ?_)
   rintro _ ⟨a, rfl⟩
@@ -92,19 +94,19 @@ theorem generators_growth [Sampling] {H : ℝ}
   simpa only [Nat.cast_one, one_mul] using! hu
 
 /-- Strip off a multiple of the side length in every exponent. -/
-theorem split_monomial (x : ι → ℕ → ℚ) (hD : 0 < D) (L : ℕ) (b : Box ι (L * D)) :
-    ∃ (a : Box ι L) (r : Box ι D),
-      monomial x b = monomial x a ^ D * monomial x r := by
-  let a : Box ι L := fun i => ⟨(b i).val / D, (Nat.div_lt_iff_lt_mul hD).mpr (by
+theorem split_monomial (x : ι → ℕ → ℚ) (hD : 0 < D) (L : ℕ) (b : Powers ι (L * D)) :
+    ∃ (a : Powers ι L) (r : Powers ι D),
+      powerProduct x _ b = powerProduct x _ a ^ D * powerProduct x _ r := by
+  let a : Powers ι L := fun i => ⟨(b i).val / D, (Nat.div_lt_iff_lt_mul hD).mpr (by
     rw [Nat.succ_mul]
     have := (b i).isLt
     omega)⟩
-  let r : Box ι D := fun i => ⟨(b i).val % D, (Nat.mod_lt _ hD).trans (Nat.lt_succ_self _)⟩
+  let r : Powers ι D := fun i => ⟨(b i).val % D, (Nat.mod_lt _ hD).trans (Nat.lt_succ_self _)⟩
   refine ⟨a, r, ?_⟩
-  simp only [monomial, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
+  simp only [powerProduct, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← pow_mul, ← pow_add]
   exact congrArg (fun k : ℕ => x i ^ k) (by simpa [a, r, mul_comm] using
     (Nat.div_add_mod (b i).val D).symm)
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

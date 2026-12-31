@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.ResidueCarry
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.ResidueCarry
 
 /-!
 # Products of residue shifts
@@ -16,7 +16,9 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence Filter Finset
 
@@ -24,38 +26,28 @@ variable {F : IntermediateField ℚ ℂ}
 
 variable {B : Finset Radix} {ι κ : Type} [Fintype κ] {f : κ → Positions} {m l : ℕ}
 
-def total (f : κ → Positions) (a : Box κ m) : Positions :=
+def total (f : κ → Positions) (a : Powers κ m) : Positions :=
   ∑ j, (a j).val • f j
 
-@[simp] theorem total_zero (f : κ → Positions) (m : ℕ) : total f (0 : Box κ m) = 0 := by
+@[simp] theorem total_zero (f : κ → Positions) (m : ℕ) : total f (0 : Powers κ m) = 0 := by
   simp [total]
 
-private theorem total_inc (f : κ → Positions) (a : Box κ m) (i : κ) :
-    ∃ b : Box κ (m + 1), total f b = total f a + f i := by
+private theorem total_inc (f : κ → Positions) (a : Powers κ m) (i : κ) :
+    ∃ b : Powers κ (m + 1), total f b = total f a + f i := by
   classical
-  let b : Box κ (m + 1) := fun j =>
+  let b : Powers κ (m + 1) := fun j =>
     ⟨(a j).val + if j = i then 1 else 0, by have := (a j).isLt; split <;> omega⟩
   refine ⟨b, ?_⟩
   simp [total, b, add_smul, sum_add_distrib, ite_smul]
 
 def residueSpan (F : IntermediateField ℚ ℂ) (B : Finset Radix) (f : κ → Positions) (m : ℕ) : Submodule F (ℕ → ℂ) :=
-  Submodule.span F (Set.range fun a : Box κ m => complexify (residue B (total f a)))
+  Submodule.span F (Set.range fun a : Powers κ m => complexify (residue B (total f a)))
 
-theorem mem_residueSpan (B : Finset Radix) (f : κ → Positions) (a : Box κ m) :
+theorem mem_residueSpan (B : Finset Radix) (f : κ → Positions) (a : Powers κ m) :
     complexify (residue B (total f a)) ∈ residueSpan F B f m :=
   Submodule.subset_span (Set.mem_range_self _)
 
-theorem residueSpan_mono (h : m ≤ l) : residueSpan F B f m ≤ residueSpan F B f l := by
-  apply Submodule.span_mono
-  rintro _ ⟨a, rfl⟩
-  exact ⟨fun j => ⟨(a j).val, (a j).isLt.trans_le (Nat.succ_le_succ h)⟩, rfl⟩
-
 variable [Sampling] {x : ι → ℕ → ℚ}
-
-theorem residueSpan_growth : residueSpan F B f m ≤ (growth 0).restrictScalars F := by
-  apply Submodule.span_le.mpr
-  rintro _ ⟨a, rfl⟩
-  exact residue_growth _ _
 
 theorem carry_span (h : ∀ b ∈ B, complexify b.clock ∈ parameters F x) (w : ℝ) :
     residueSpan F B f m * shiftSpan F B f ≤
@@ -70,11 +62,6 @@ theorem carry_span (h : ∀ b ∈ B, complexify b.clock ∈ parameters F x) (w :
 
 variable {H : ℝ} {k d : ℕ}
 
-theorem product_growth (hx : generators F x ≤ (growth H).restrictScalars F) :
-    level F x k * residueSpan F B f m ≤ (growth (k * H)).restrictScalars F := by
-  simpa only [add_zero] using growth_mul_le (level_growth hx k)
-    (residueSpan_growth (B := B) (f := f) (m := m))
-
 theorem multiply_shift (hx : generators F x ≤ (growth H).restrictScalars F)
     (h : ∀ b ∈ B, complexify b.clock ∈ parameters F x) (w : ℝ) :
     (level F x k * residueSpan F B f m) * (level F x d * shiftSpan F B f) ≤
@@ -88,4 +75,4 @@ theorem multiply_shift (hx : generators F x ≤ (growth H).restrictScalars F)
       (le_refl ((growth (-(w + ((k + d : ℕ) : ℝ) * H))).restrictScalars F))
     rwa [show ((k + d : ℕ) : ℝ) * H + -(w + ((k + d : ℕ) : ℝ) * H) = -w by ring] at hh
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

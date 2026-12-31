@@ -17,15 +17,16 @@ noncomputable section
 namespace TruthMines.Results.MahlerPeriods
 
 open TruthMines.MahlerPeriods
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 
 public theorem combined_disjoint : Claim.combined_disjoint :=
-  fun hK => ProductField.combined_disjoint hK
+  fun hK => TruthMines.MahlerPeriods.ProductField.combined_disjoint hK
 
 public theorem product_complexity_growth : Claim.product_complexity_growth :=
-  ProductField.complexity_growth
+  TruthMines.MahlerPeriods.ProductField.complexity_growth
 
 public theorem product_prefix_distance : Claim.product_prefix_distance :=
-  ProductField.prefix_distance
+  TruthMines.MahlerPeriods.ProductField.prefix_distance
 
 public theorem algebraic_complexity_growth : Claim.algebraic_complexity_growth :=
   fun hb hx ha => Digits.algebraic_complexity_growth hb hx ha

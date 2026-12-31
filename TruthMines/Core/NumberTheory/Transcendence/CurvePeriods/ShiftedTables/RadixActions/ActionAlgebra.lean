@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.FiniteCoefficients
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.FiniteCoefficients
+import TruthMines.Core.FieldTheory.LinearDisjointOver
 
 /-!
 # An algebra of constants acting on rational residue families
@@ -18,7 +19,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.NumberTheory.Arith
 
-namespace TruthMines.MahlerPeriods
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+
+open TruthMines.Core.Combinatorics.Words (Sampling)
 
 open Core.NumberTheory.Transcendence
 
@@ -145,8 +148,8 @@ theorem action_linearIndependent (hsub : ProductBound E) (h : ∀ i, y i ∈ act
 
 theorem action_algebraicIndependent (hsub : ProductBound E) (h : ∀ i, y i ∈ actionField)
     (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent E y := by
-  rw [monomials_iff] at hy ⊢
+  rw [TruthMines.Core.FieldTheory.algebraicIndependent_iff_monomials] at hy ⊢
   exact action_linearIndependent hsub
     (fun n => actionField.prod_mem fun i _ => actionField.pow_mem (h i) (n i)) hy
 
-end TruthMines.MahlerPeriods
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

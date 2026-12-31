@@ -37,6 +37,7 @@ open Filter
 open TruthMines.Core.Combinatorics.Words
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.ExponentialDigits
 
 def Claim.product_field : Prop :=
