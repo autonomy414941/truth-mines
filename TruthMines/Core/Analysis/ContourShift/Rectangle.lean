@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -30,7 +31,8 @@ namespace TruthMines.Core.Analysis.ContourShift.Rectangle
 open Filter Finset Function MeasureTheory intervalIntegral Set Topology
 open scoped Classical Real Interval BigOperators
 
-/-- Counterclockwise boundary integral along the bottom, right, top and left sides. -/
+/-- Oriented boundary integral along the four sides (counterclockwise when
+`a ≤ b` and `0 ≤ T`). -/
 def rectBoundary (f : ℂ → ℂ) (a b T : ℝ) : ℂ :=
   (∫ x : ℝ in a..b, f ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)) -
     (∫ x : ℝ in a..b, f ((x : ℂ) + (T : ℂ) * Complex.I)) +
