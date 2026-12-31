@@ -95,6 +95,7 @@ theorem mfderiv_fixedPoint (p : M) (hfix : ∀ g : G, g • p = p) (g : G) :
     modelWithCornersSelf_coe,Function.id_comp,Set.range_id,fderivWithin_univ]
   rfl
 
+omit [T2Space G] in
 include hAct hG in
 /-- Bochner's linearization theorem for actual smooth compact Lie group
 actions, with smooth inverse, invariant source and target, and the
