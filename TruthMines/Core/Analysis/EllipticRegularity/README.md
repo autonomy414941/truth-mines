@@ -74,6 +74,9 @@ elliptic divergence-form partial differential equations on arbitrary open sets
 The independent [Schauder chapter](Schauder/README.md) proves the whole-space shifted
 Euclidean Laplacian isomorphism on bounded Hölder Banach spaces, including the actual
 heat-resolvent inverse and full two-derivative norm bound at every finite order.
+It also proves the weighted radial product-sphere Schauder and Fredholm theorem on
+the actual even periodic Hölder spaces, for all nonnegative integer spherical weights,
+positive axis scale and nonnegative shift.
 
 ## License
 

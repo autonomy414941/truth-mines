@@ -93,11 +93,105 @@ and the documented
 This is an independent MIT implementation on the existing TruthMines
 spaces, not a first-formalization claim or a dependency on that library.
 
-Scope: this chapter covers the constant-coefficient whole-space shifted
+Scope of the Euclidean result: it covers the constant-coefficient whole-space shifted
 Laplacian, not the variable-coefficient, boundary, compact-manifold or
 weighted radial sphere-product Fredholm theorems. Uniqueness is proved
 in the indicated bounded Hölder target space, not a separate regularity
 theorem for every bounded classical or distributional solution. Those
-stronger statements require separate comparisons.
+stronger statements require separate comparisons. The weighted radial
+product-sphere case is treated independently below.
+
+## Weighted radial product-sphere Schauder and Fredholm theorem
+
+The additional chapter proves the classical solvability theorem on the
+actual even-even, separately 2π-periodic bounded Hölder Banach spaces
+`EvenPeriodic2 m α`. For arbitrary natural numbers i, j and m, k > 0,
+0 < α < 1 and ν ≥ 0, its native continuous linear operator from order
+m+2 to order m agrees, on the nonpolar cell, with
+
+    k² (∂θ² + i cot θ ∂θ) + ∂y² + j cot y ∂y − ν.
+
+The cotangent terms are extended through the poles by the actual
+removable division formula on the even functions. They are not left
+undefined, and no boundary conditions are hidden in the solver. For
+positive ν the operator is a continuous linear isomorphism. At ν = 0
+its kernel is precisely the constants, and its range is precisely
+the functions with zero weighted mean for sinⁱ θ sinʲ y on [0,π]².
+The restriction to the weighted-mean-zero spaces is itself a
+continuous linear isomorphism. In both cases it is Fredholm of index
+zero, in Mathlib's genuine Fredholm sense. The full Schauder estimate
+holds on every member of the native domain.
+
+The proof first establishes the exact weighted integration-by-parts
+identity. The resulting kernel theorem is unconditional. On cosine
+monomials the operator is triangular in total degree, so every
+polynomial forcing can be solved (subtracting its weighted mean if
+needed). For the compact elliptic estimate, the homogeneous zonal
+lifts of these polynomials are smooth on genuine ambient products
+away from the zero radial vectors, including every polar axis of the
+spheres. Four stereographic charts give uniform Hölder lift bounds;
+restriction to genuine pairs of great circles bounds the angular
+norm by the ambient norm. The full ambient Hessian calculation gives
+the weighted angular operator exactly. A thin annulus around the
+product of spheres allows the coefficient errors in the Euclidean
+partial Laplacians to be extended with arbitrarily small zeroth
+Hölder norm. The order-one cutoff commutators are explicit. The
+whole-space Euclidean result above absorbs the order-two errors, and
+compact lower-order interpolation removes the cutoff error norm.
+
+For existence the genuine Fejér kernels already present in Core
+produce uniformly bounded cosine polynomials whose actual jets
+converge uniformly. No density in the highest big-Hölder norm is
+asserted. Compactness of the bounded jet balls retains the exact
+Hölder bound in a subsequential limit of the normalized polynomial
+solutions. Pointwise convergence of the first two jets passes the
+ordinary nonpolar equation to the limit; continuity and the two
+reflection and period symmetries establish it everywhere. The
+resulting genuine solvability and kernel/range descriptions give
+the asserted isomorphisms and Fredholm index.
+
+| Main modules | Interfaces |
+| --- | --- |
+| `AngularDivision`, `AngularOperator` | `weightedAngularOperator`, `weightedAngularOperator_apply_of_nonpolar` |
+| `AngularMean`, `AngularGreen`, `AngularKernel` | `angularMeanCLM`, `AngularMeanZero`, native weighted energy and kernel identities |
+| `CosineOperator`, `PolynomialSolves` | triangular action, exact polynomial solution |
+| `ZonalGeometry` through `ZonalCutoffEquation`, `AngularSchauder` | actual homogeneous lift, ambient equation, and compact Schauder bound |
+| `FejerProbability`, `FejerModes`, `FejerJets`, `FejerPolynomials` | `fejerPolynomial_mem`, `fejerPolynomial_norm`, `fejerPolynomial_uniform_jets` |
+| `AngularCoercivity`, `AngularSolves` | normalized coercive bound and `exists_weightedAngular_solution` |
+| `AngularFredholm`, `AngularEstimateAll` | `weightedAngularEquiv_pos`, `weightedAngularEquiv_zero`, `weightedAngular_range_zero`, `weightedAngular_ker_zero_eq`, `weightedAngular_isFredholm_index_zero`, `exists_weightedAngular_schauder_estimate` |
+
+The classical spherical coefficient and eigenvalue can also be read
+from the Gegenbauer differential equation with parameter i/2, or the
+Chebyshev case when i = 0: [NIST DLMF Table 18.8.1, rows 4–5](https://dlmf.nist.gov/18.8.T1),
+which cites Szegő, *Orthogonal Polynomials*, equations (4.7.5) and
+the corresponding special cases. Our proof instead computes the true
+monomial action. For the classical freeze/absorb/interpolate method,
+see Robert Haslhofer, *PDE II – Schauder estimates*, Theorem 0.1 and
+equations (0.17)–(0.21), [pp. 1, 3](https://www.math.toronto.edu/roberth/pde2/schauder_estimates.pdf#page=3).
+That is a general local elliptic estimate, not this exact angular
+Fredholm statement. For the compact-manifold statements being realized
+in the separately rotationally invariant sphere-product model, see
+J. L. Kazdan, *Applications of Partial Differential Equations to Problems
+in Geometry*, Theorem 2.2(a) ([printed p. 16](https://www2.math.upenn.edu/~kazdan/japan/japan.pdf#page=25))
+and Theorem 2.4(b,d) ([printed p. 18](https://www2.math.upenn.edu/~kazdan/japan/japan.pdf#page=27)):
+the compact Schauder estimate and Fredholm solvability with the
+adjoint-kernel orthogonality condition. The weighted area density here
+is the rotationally invariant spherical density on the product, and
+the kernel and range are established directly by the angular argument.
+The general manifold theorem is not assumed or formalized here.
+The implementation reuses Mathlib's native
+Chebyshev identity, Fréchet derivatives, orthonormal basis and
+Laplacian, compactness tools and Fredholm API, and the already proved
+Core Fejér mass and tail estimates in
+[`Core/OperatorTheory/OperatorAlgebras/CStarKTheory/Bott.lean`](../../../OperatorTheory/OperatorAlgebras/CStarKTheory/Bott.lean).
+The ordinary big-Hölder product, division and compactness machinery
+is described in [HolderSpaces](../../HolderSpaces/README.md).
+The existing [SmoothDivision](../../SmoothDivision/README.md) handles
+smooth scalar Hadamard division and Whitney even-function factorization;
+the estimates here retain finite order and the exact Hölder exponent,
+with free transverse variables and uniform bounds. They do not
+re-prove the smooth-only factorization theorem.
+This is a classical analytic foundation; it is not a new elliptic
+regularity claim or a proof of a nonlinear geometric problem.
 
 Released under the MIT License.
